@@ -23,12 +23,14 @@
 
    where [c] is Structures.v's lift at the carrier.
 
-   These rows stand in for derived terms. The sheet derives the cells of
-   structures from (shape), a case of (lift) and (unit), so (lift₁), (lift₂)
-   and their β rows should in the end be terms built from those rules, not
-   rows of their own. Until that derivation is in Rocq, they are a separate
-   name family, cc_name, so that the trusted first-or-last rule stays as it is. Every row's result is
-   checked as a type, so the examples check that these types are formed.
+   These are not kernel rules, and Core/Kernel.v does not have them. Since
+   2026-12-23 the sheet has (tensor) in their place: the tensor of the shapes of
+   two pasting contexts is free on the pairs of their cells
+   (notes/arrows-into-limits-as-shapes.md). An arrow between maps into a limit is
+   then a map with one more input, and (lift₁), (lift₂) and (β₁) are to be terms
+   built from (lift), (unit) and (tensor). Until then this file says what types
+   those terms must have, in a table of its own (ConeCellsExamples.v). Every
+   row's result is checked as a type.
 
      (β₁)     at an operation e : W → T, k_e moved along the cells of the two lifts
               at e is ≡ [k] ▹ π_e   (υ ∘ [k] ≡ k, at e)

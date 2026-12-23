@@ -1,0 +1,30 @@
+-- Vignette 60. The canonicity evaluator on the coherence fragment
+-- (notes/canonicity-algorithm.md §2, with (coh-β)). Run with
+--   kcheck --canon vignettes/60-canon-coh-beta.ktt
+-- For each check, `--canon` prints a value v and hands the kernel a
+-- witness of type t ≡ v. The witness is made of (coh-β) cells G_beta,
+-- congruence cells (`via` heads with pattern refl, declared through the
+-- elaborator) and a transitivity coherence.
+import "52-coh-beta.ktt"
+
+-- a redex at the head: q at refl is refl (one (coh-β))
+check "q(w, refl(x)) evaluates" (x : *) (w : x == x) : x == x := q(w, refl(x))
+
+-- J at refl: J(refl(x), d) evaluates to one(d)
+check "J(refl, d) evaluates" (x z : *) (h : x -> z) (d : Fo(h) -> Fo(h)) : Fo(h) -> Fo(h)
+  := J(refl(x), d)
+
+-- a redex inside an argument: the step is carried by a congruence cell
+check "a redex under cat" (x y : *) (w : x == x) (c : x == y) : x == y
+  := cat(q(w, refl(x)), c)
+
+-- two redexes, one inside the other's argument: q at the value of q
+check "q at q(w, refl)" (x : *) (w : x == x) : x == x
+  := q(w, q(w, refl(x)))
+
+-- no redex: q at a variable c is a value
+check "q at a variable" (x y : *) (w : x == x) (c : x == y) : x == y := q(w, c)
+
+-- a redex in a directed argument: J at the value of J
+check "J at J(refl, d)" (x z : *) (h : x -> z) (d : Fo(h) -> Fo(h)) : Fo(h) -> Fo(h)
+  := J(refl(x), J(refl(x), d))

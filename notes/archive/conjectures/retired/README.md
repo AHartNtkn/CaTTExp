@@ -42,3 +42,9 @@ The answered rounds of the same lines (in `../answered/`) are unchanged. The thr
 | `weak-models-directed-interchange-every-level.md` (S49(g): a weak notion of directed interchange at every level and whether V is its sound profile) | none: moot since the kernel switched to two-tier L on 2026-12-16 (`../../kernel-uniform-vs-two-tier.md`, `../../archive/uniform-l-alternative.md`) |
 | `reversible-cylinder-extension.md` (S64(1a): extension of invertible cylinders) | Withdrawn 2026-12-22 before sending: all questions follow from Fujii–Hoshino–Maehara Theorem 3.2.12 and the r5 model structure (`../../reviews/reversible-cylinder-extension-2026-12-22.md`) |
 - `invertibility-cores-definability-r4-correction.md` (S64(c⁗)(ix), 2026-12-22): a correction to the answered r4 prompt, retired unsent. It is superseded by one clean prompt, `../outbox/invertibility-cores-definability-r5.md`, because a long patch to an answered prompt is not self-contained.
+
+**Retired 2026-12-23: asks about the former kernel.**
+
+| Retired prompt | Reason |
+|---|---|
+| `semistrict-surface-heads-r7.md` (S66) | Earlier versions were sent and answered (`../../../conjectures/answered/`). The last version was not sent. Theorem F≡ (`../../../surface-faithfulness.md`) answers its Q1 for today's kernel. The rest of Q1 to Q3 is about marks, schemes, evidence and rigid formers, which the kernel no longer has, or is covered by the rows of §3.2 there. Agreed with "Settle what the surface may identify", which owns the two questions that F≡ leaves (S66). |

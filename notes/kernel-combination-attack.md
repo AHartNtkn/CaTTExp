@@ -239,3 +239,75 @@ That is the same orientation obstruction as F1. So the repair for (nat) "one lev
 |---|---|
 | (R-1) in sheet §4 | done, at (eqv). The rule forces this reading, since s and s′ are themselves cells between maps out of the parameter, so it is not a convention |
 | (R-2), a wording note in the (prod) review | its author, "Review the conservativity reduction proof" |
+
+## 10. Third attack: the rules of the one-form proposal (2026-12-23, "Check kernel derivations and decidability")
+
+*At the coordinator's request, before the sheet changes. The rules attacked:
+- (pairs) (`arrows-into-limits-as-shapes.md`);
+- plain (lift), with (unit) at f = 1;
+- (nat) by contraction (`morphisms-by-contraction.md` §2);
+- the two multimap lines (ibid. §7 and `reviews/multimap-structures-contraction-check-2026-12-23.md`);
+- first and last structures, (prod), (img), (cells) and (effective) at ≡ and →, with P(h).
+
+Test objects as in §9: ΣM, I = ⟦D¹⟧, ⊤ ⊔ ⊤, Core([I, A]), the collage of h. Argument level.*
+
+### 10.0 Outcome
+
+- **Nothing false was derived.**
+- **One finding, about wording.** The covariance test in (nat)'s side condition has to change polarity at the sources of a cone entry, and not at the sources of an operation of a first structure (10.2). Read uniformly, it admits C := (⊤ ▸ B\A), and then every map has a retraction. This is condition N3 of `decidability-new-kernel.md` §4.8, made precise.
+- **One gain.** F1 of §3 does not arise in the contraction form. No rule forms S(k) for a directed cell k between morphisms (10.1, item 11).
+
+### 10.1 Attempts
+
+| # | Combination | Small case | What happens |
+|---|---|---|---|
+| 1 | (nat) by contraction aiming at ⟦D¹⟧ ≃ ⊤: Δ = (X, x, y : ⊤ → X, a : x → y), σ := υ on I, C := (τ_y → τ_x) | I | The premise would be a cell υ_y → υ_x in I, a cell 1 → 0. There is none, so nothing follows. The rule only carries along h what holds at 1_σ. **Holds** |
+| 2 | 0 ≡ 1 by contraction: Δ = (X, x : ⊤ → X), σ := (⊤ ⊔ ⊤, i₀), C := (h ∘ i₀ ≡ h ∘ i₁) or (τ_x ≡ h ∘ i₁) | ⊤ ⊔ ⊤ | Both premises are i₀ ≡ i₁ at 1_σ, which is not available. With target A over Γ instead, an end of type (⊤ ▸ A) cannot use h : A → B. **Holds** |
+| 3 | An automorphism used as h: σ := (⊤ ⊔ ⊤, i₀, swap) for Δ = (X, x, f : X → X), h := swap | swap | swap is a morphism σ → σ only if swap ∘ i₀ ≡ i₀, which is false. Without the point, any C that holds at 1 holds at swap. That is true, since the coslice argument gives C on every morphism. **Holds** |
+| 4 | An inverse of h by contraction: Δ = (X), σ := A, C := (B ▸ A) or (⊤ ▸ B\A) | A → B any map | The first has a source in B, and the second a contravariant target. Both are refused (note §4). With C := (⊤ ▸ A\B) one gets Λ(h) only. **Holds** |
+| 5 | Contraction with Fib data in C: transport the lift α of a fibration along a generic map of the total object | Fib(B → A) | α : T(B) → B has a source T(B) that mentions B, so it is refused. Fibration structures cannot be carried along arbitrary maps, which is right: they are not invariant under them. **Holds** |
+| 6 | Contraction with descent in C: generic h : E₀ → B over A, C := (⊤ ▸ G_→(h)) or a cell type between maps into G_→(h) | the collage of h over ⊤ | G_→(h) = (I × E₀) ⊔_{E₀} B is covariant in B, so the target passes. Its points and cells at h are carried from h = 1, where G_→(1) ≅ I × E₀. Nothing false: the conclusion holds in the collage. The inverse maps of (effective)'s Inv entries have sources ι*G_→(h) that mention B, so they are refused. **Holds** |
+| 7 | Directed cell inverted through (prod) and (pairs) | I ⊗ I, I × I | (pairs) identifies ⟦D¹ ⊗ D¹⟧ with I ⊗ I, the free lax square, with nothing inverted. (prod) inverts the mixed cell only in P(I, I). Neither speaks of the other's object. × ≃ ⊗ would need Inv of the mixed cell of I ⊗ I itself, and no rule gives that. **Holds** |
+| 8 | The Dᵏ line read on both sides: (⟦D¹⟧, ⟦D¹⟧ ▸ A) as a cell in the gap after the first input, and as a cell in the gap before the second | a square in A | The first reading is a lax transformation between maps I → A, and the second an oplax one in the other direction. In Cat_ω, I ⊗ I → A is both, with the roles of the factors swapped. **Consistent** |
+| 9 | (pairs) at a carrier with the `grpd_k` datum | Core([I, A]) | Arrows into Core([I, A]) from the derived clause: squares with Inv of the whole arrow, which is the description in C. A square with a non-invertible filler is not one. **Holds** (as `arrows-into-limits-as-shapes.md` §4 says) |
+| 10 | (pairs) and arrows into a cone with a source N ×_P X | R-cot⁺: ∀(p : X → I, e : U ×_I X → B) | Its entries are operations, so arrows come from (lift) at W ⊗ I with no clause and no (pairs): (W ⊗ I → I, U ×_I (W ⊗ I) → B). In Cat_ω this is the adjunction q* ⊣ q_* at the object W ⊗ I over I, given exponentiability. **Holds** |
+| 11 | (nat) one level up, F1's case: S(X) = X ⊗ A, a directed cell k between morphisms | I ⊗ I | Contraction carries data only along morphisms. A directed cell between morphisms is a morphism into [I, τ], which exists only if the user builds [I, τ] as a Δ-structure. For X ⊗ A with A on the right that needs [I, B] ⊗ A → [I, B ⊗ A], which exists for the cotensor I\– and not for –/I. So the false map of F1 cannot be written. **Holds, and F1's restriction is no longer a separate clause** |
+| 12 | (nat) at nested structures: T(B) := μ(Y, nil, cons : B × Y → Y), and T(B) := ∀(e : B ⊗ Y → C) | List(B), B\C | The first is covariant (B in the source of a first structure's operation), and contraction gives List(h)-transport. The second is contravariant (B in the source of a cone entry). If it passed as covariant, then C := (⊤ ▸ B\A) would give a retraction of every h. **See 10.2** |
+| 13 | Contraction with ends that pass through mixed types: u := ev ∘ ⟨Λ(1_B), h ∘ a⟩ | Λ(1_B) : ⊤ → B\B | The target of C is B, which is covariant. u is ≡ h ∘ a by β, so the conclusion is the one for h ∘ a. The rule's soundness asks that every term over Δ^σ be natural along morphisms. That is the same claim the old (nat) made for terms over Γ, Δ, whose carrier is also a variable (note §4). **No new strength** |
+| 14 | U1 uniqueness against (unit) at f = 1 only: is a map out of μΔ determined when Δ has composite cell ends? | Δ = (X, f, g : X → X, r : f ; g → g ; f) | C := (h_X ≡ [τ]) at (υ, 1) is (unit)⁻¹, so h_X ≡ [τ] for every morphism. A map k with no morphism structure is not claimed to be [anything]. This is right: in C a map out of μΔ is a lift only with its comparison cells. **Holds** |
+| 15 | (img) and (cells) under contraction: transport Img(h ∘ g) from Img(g) | g : ⊤ → Core(A) | *Corrected:* Img(g) has L as the base of its sort, and the polarity rule refuses B as a base (`reviews/polarity-of-formers-2026-12-23.md`). So C is refused, although Img is semantically covariant. Its functoriality is a derived map. **Holds (refused, safely)** |
+| 16 | (effective) at ≡ under contraction with h : B ⊔_A C → D generic | ΩS¹ | Any C transported is a cell over D natural in h. ΩS¹ ≃ ℤ is about the glued object, which contraction does not change. **Holds** |
+
+### 10.2 The covariance test
+
+Item 12 is the only place where a plausible reading of the text gives a false result. The test that a target T is covariant in B has to read polarity as follows:
+- B occurring in a *target* of an entry of μΔ′ or ∀Δ′: same polarity;
+- B occurring in a *source* of an operation of a first Δ′: same polarity (List, ⊗, colimits);
+- B occurring in a *source* of an entry of a last Δ′: polarity flips (residuals, cotensors A\F with A := B, function sets);
+- B occurring in the base of a based sort: refused. There is no uniform semantic answer (`reviews/polarity-of-formers-2026-12-23.md` §0).
+A uniform rule such as "B in any source is positive" or "only the outer target counts" admits C := (⊤ ▸ B\A). With p := Λ(1_A) at 1_A, it gives an element of B\A for every h : A → B, so a retraction of every map. In ΣM ⊗ I that is a retraction of ι₀, which does not exist. **The sheet text for (nat) should state these four cases.** This replaces the general wording of N3 in `decidability-new-kernel.md` §4.8.
+
+### 10.3 Items
+
+| Item | Owner |
+|---|---|
+| State the polarity rule of 10.2 in (nat)'s side condition | "Make the kernel uniform in CaTT style" (sheet text) |
+| Drop F1's separate restriction once (nat) is in the contraction form (item 11) | the same |
+
+## 11. Fourth attack: (unit) by contraction, with (nat), (coh′) and (tensor) (2026-12-23)
+
+*At the request of "Make the kernel uniform in CaTT style". The rule: for τ fixed and h : υ → τ generic (first) or τ → υ (last), p : C[[τ]] gives p⟦h⟧ : C, with p⟦[τ]⟧ ≡ p, for any C (`morphisms-by-contraction.md` §8, "(unit) by contraction"). The sheet's (nat) with the polarity rule is PR 3515. Argument level.*
+
+**Outcome: nothing false derived.** Two points of text are needed, U-1 and U-2 of `decidability-new-kernel.md` §4.9. Both are already true on the sheet and only need to be cited.
+
+| # | Attempt | What happens |
+|---|---|---|
+| 1 | "Any C" with objects that mention h: C := (⊤ ▸ G_→(h_X)), (⊤ ▸ Img(h_X ∘ g)), (⊤ ▸ (h_X-dependent residual)) | There is no generic object, only the generic morphism, over a contractible space. Transport along a cell of type ≡ is defined for every family (it is (coh′) along k(h) : [τ] ≡ h, which item 2 of the note derives). So objects that mention h are harmless. **Holds** |
+| 2 | A morphism used where it is not one: h := a map not over t, in a based first Δ = (X, z : ⊤ → X, p : X → A), with A having two points | The generic h is a morphism over t, and its cell to ! is part of it (sheet: "morphisms are over t"). A map that sends z to the other point is not over t, so it is not an instance. If the rule forgot t, the space would not be contractible, and C := (h_X ∘ z ≡ a₀) would be carried to a₁. **Holds, given U-2** |
+| 3 | `grpd_k` on the carrier of a last Δ: Core(Y), h : τ → υ for τ on a non-groupoid W | (lift) needs τ with the datum. So the h are morphisms from structures whose carrier has it, and the space of maps W → Core(Y) over Y is contractible for groupoid W. The cells of h at the datum's entries are cells over a property, so they do not change the space. **Holds** |
+| 4 | Lax limits: Δ = (W; a, b : W → A, r : a → b), h : τ → [I, A] | Morphisms have cells of type ≡ at a, b and r. The space of pseudo morphisms into the lax limit is contractible, so the rule never speaks of directed cells between morphisms. **Holds** |
+| 5 | (unit) with (nat): carry p⟦h⟧ along a second, directed morphism | (nat) needs C covariant in its generic B. p⟦h⟧ : C, with C over the h of (unit) only, so nothing new. The two contractions commute up to determination, since both agree at ([τ], 1). **Holds** |
+| 6 | (unit) with (coh′): two cells k, k′ : [τ] ≡ h of morphisms | Item 3 of the note: both are ≡ to the canonical one by determination, at every level. So no loop is chosen. This is the defect the rule was made for (the loop E of item 4). **Holds** |
+| 7 | (unit) at ⊗ with sides (tensor): f : (L, U ⊗ V, R ▸ A) with κ : f ∘ m ≡ σ_m | ⊗ with sides is derived by currying, so its (unit) is (unit) at U ⊗ V → L\A/R. C is carried along the currying equivalence, which is moving by (coh′). The space of such f is contractible by the tensor's universal property. **Holds** |
+| 8 | A counting attack: C := (⊤ ▸ ℕ), p := 0. Is p⟦h⟧ a new number for some h? | Determination (item 1) gives p⟦h⟧ ≡ p, since C does not mention h. **Holds** |
+| 9 | ⟦D¹⟧ ≃ ⊤ through (unit) at the Dᵏ line: h ranges over f : (⟦D¹⟧ ▸ A) with κ : f\|_{D¹} ≡ α | The space is contractible by the Dᵏ line, and C is carried along ≡ only. Nothing identifies the two ends of I. **Holds** |

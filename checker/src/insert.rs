@@ -83,7 +83,8 @@ impl Checker {
 
     fn au_tm(&mut self, au: &mut AU, t: TmId, lm: Option<usize>) -> R<TmId> {
         match self.st.tmd(t).clone() {
-            Tm::Coh(h, args) if !au.opaque.contains(&t) => {
+            // a coherence over ≡ entries (|c|, c⁻¹, λ, ρ) is a leaf
+            Tm::Coh(h, args) if !au.opaque.contains(&t) && !self.is_mixed_head(h) => {
                 let lmp = self.lm_positions(h);
                 let mut ga = vec![];
                 for (j, a) in args.iter().enumerate() {
@@ -109,7 +110,7 @@ impl Checker {
 
     fn au_ty(&mut self, au: &mut AU, a: TyId) -> R<TyId> {
         match self.st.tyv(a) {
-            Ty::Multi(..) => Err("multimap types: no insertion".into()),
+            Ty::Multi(..) | Ty::Eqv(..) => Err("multimap types: no insertion".into()),
             Ty::Star => Ok(self.st.star),
             Ty::Arr(b, s, u) => {
                 let b2 = self.au_ty(au, b)?;
@@ -207,7 +208,7 @@ impl Checker {
 
     fn au_resolve_ty(&mut self, au: &AU, a: TyId) -> TyId {
         match self.st.tyv(a) {
-            Ty::Multi(..) => a,
+            Ty::Multi(..) | Ty::Eqv(..) => a,
             Ty::Star => self.st.star,
             Ty::Arr(b, s, u) => {
                 let b2 = self.au_resolve_ty(au, b);
@@ -420,7 +421,7 @@ impl Checker {
                 continue;
             }
             match self.st.tmd(t).clone() {
-                Tm::Coh(_, a) if !common.contains(&t) => st.extend(a),
+                Tm::Coh(h, a) if !common.contains(&t) && !self.is_mixed_head(h) => st.extend(a),
                 _ => leaves.push(t),
             }
         }
@@ -479,31 +480,53 @@ impl Checker {
 
     /// the maximal coherence subterms of u that also occur in u′ (neither
     /// side itself)
-    fn common_maximal(&self, u: TmId, u2: TmId) -> std::collections::HashSet<TmId> {
-        fn subs(ck: &Checker, t: TmId, out: &mut std::collections::HashSet<TmId>) {
-            if out.insert(t) {
+    fn common_maximal(&mut self, u: TmId, u2: TmId) -> std::collections::HashSet<TmId> {
+        // coherences over ≡ entries (|c|, c⁻¹, λ, ρ) are atoms here, as the
+        // (DES) nodes they define were: neither kept whole nor entered
+        let mut atoms = std::collections::HashSet::new();
+        {
+            let mut seen = std::collections::HashSet::new();
+            let mut st = vec![u, u2];
+            while let Some(t) = st.pop() {
+                if !seen.insert(t) {
+                    continue;
+                }
+                if let Tm::Coh(h, a) = self.st.tmd(t).clone() {
+                    if self.is_mixed_head(h) {
+                        atoms.insert(t);
+                    } else {
+                        st.extend(a);
+                    }
+                }
+            }
+        }
+        fn subs(ck: &Checker, t: TmId, atoms: &std::collections::HashSet<TmId>, out: &mut std::collections::HashSet<TmId>) {
+            if out.insert(t) && !atoms.contains(&t) {
                 if let Tm::Coh(_, a) = ck.st.tmd(t) {
                     for x in a {
-                        subs(ck, *x, out);
+                        subs(ck, *x, atoms, out);
                     }
                 }
             }
         }
         let mut s2 = std::collections::HashSet::new();
-        subs(self, u2, &mut s2);
+        subs(self, u2, &atoms, &mut s2);
         let mut out = std::collections::HashSet::new();
-        fn walk(ck: &Checker, t: TmId, top: bool, s2: &std::collections::HashSet<TmId>, out: &mut std::collections::HashSet<TmId>) {
+        fn walk(ck: &Checker, t: TmId, top: bool, s2: &std::collections::HashSet<TmId>, atoms: &std::collections::HashSet<TmId>, out: &mut std::collections::HashSet<TmId>) {
+            if atoms.contains(&t) {
+                return;
+            }
             if let Tm::Coh(_, a) = ck.st.tmd(t) {
                 if !top && s2.contains(&t) {
                     out.insert(t);
                     return;
                 }
                 for x in a {
-                    walk(ck, *x, false, s2, out);
+                    walk(ck, *x, false, s2, atoms, out);
                 }
             }
         }
-        walk(self, u, true, &s2, &mut out);
+        walk(self, u, true, &s2, &atoms, &mut out);
         out.remove(&u2);
         out
     }
@@ -525,9 +548,14 @@ impl Checker {
             c
         };
         let (c0, c1) = (count(&au.lm[0]), count(&au.lm[1]));
-        let mut reps: Vec<(TmId, usize)> = c0.iter().filter_map(|(t, k)| {
-            let k = (*k).min(c1.get(t).copied().unwrap_or(0));
-            if k >= 2 { Some((*t, k)) } else { None }
+        // a term occurring on both sides, at least twice on one of them:
+        // which of its occurrences pair up is open (unequal counts arise
+        // when two names of one cell meet, e.g. inv_l(t) and inv_r(t), both
+        // |c_t⁻¹|). (t, m, n1): permutations of max(n0, n1) indices, the
+        // first n1 used; an index ≥ n0 leaves that occurrence unpaired.
+        let mut reps: Vec<(TmId, usize, usize)> = c0.iter().filter_map(|(t, k)| {
+            let n1 = c1.get(t).copied().unwrap_or(0);
+            if n1 >= 1 && (*k).max(n1) >= 2 { Some((*t, (*k).max(n1), n1)) } else { None }
         }).collect();
         reps.sort();
         fn perms(k: usize) -> Vec<Vec<usize>> {
@@ -545,16 +573,17 @@ impl Checker {
             out
         }
         let mut acc: Vec<HashMap<TmId, Vec<usize>>> = id;
-        for (t, k) in reps {
-            let mut ps = perms(k.min(5));
+        for (t, m, n1) in reps {
+            let mut ps: Vec<Vec<usize>> = perms(m.min(5)).into_iter().map(|p| p[..n1.min(p.len())].to_vec()).collect();
             ps.sort(); // the identity first
+            ps.dedup();
             let mut next = vec![];
-            for m in &acc {
+            for mm in &acc {
                 for p in &ps {
                     if next.len() >= PERM_CAP {
                         break;
                     }
-                    let mut m2 = m.clone();
+                    let mut m2 = mm.clone();
                     m2.insert(t, p.clone());
                     next.push(m2);
                 }
@@ -736,7 +765,7 @@ impl Checker {
     /// The boundary of a type as a substitution into a sphere: B = (x₀ → y₀ → …).
     fn bnd(&mut self, b: TyId) -> Vec<TmId> {
         match self.st.tyv(b) {
-            Ty::Multi(..) => vec![],
+            Ty::Multi(..) | Ty::Eqv(..) => vec![],
             Ty::Star => vec![],
             Ty::Arr(c, x, y) => {
                 let mut v = self.bnd(c);
@@ -845,7 +874,7 @@ impl Checker {
     /// c) by a (k+1)-cell w along the k-boundary: on the left (w : p′ → p)
     /// or on the right (w : q → q′). The head is the whisker over its
     /// pasting context (operation case), checked by the kernel like any head.
-    fn whisk_low(&mut self, c: TyId, w: TmId, t: TmId, left: bool) -> R<TmId> {
+    pub(crate) fn whisk_low(&mut self, c: TyId, w: TmId, t: TmId, left: bool) -> R<TmId> {
         let k = self.st.ty_dim(c);
         // t's tower down to p → q
         let mut tow = vec![];

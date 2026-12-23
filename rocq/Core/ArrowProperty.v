@@ -1,8 +1,8 @@
 (* Lemma E⁺ (spec chapter 3 §3.3; notes/invertible-cells-by-coherence.md): for c, c′ : a ≡_B b and q : |c| ≡ |c′| there is
    p : c ≡ c′ whose image under |·| is q, up to a cell. So two elements (c, h : |c| ≡ t)
-   and (c′, h′) of Inv(t) are joined, by p and a cell over p. For Inv(t) to be a property the
-   joins (p, k) must again be joined, at every level. That is argued in the note and not
-   proved here. *)
+   and (c′, h′) of Inv(t) are joined, by p and a cell over p. That |·| from
+   c ≡ c′ to |c| ≡ |c′| has an inverse on both sides, so that the joins are joined too, is in
+   Core/ArrowInverse.v. *)
 From Stdlib Require Import Arith.PeanoNat Bool.Bool Lists.List Lia.
 From CaTTExp Require Import Core.Syntax Core.Typing Core.Subst Core.Cells Core.CellsTyped Core.Contract Core.ContractInduction Core.ContractInverse Core.ContractShapes Core.InductionEvery Core.ContractLater Core.ArrowLaws Core.SameArrow Core.ContractPair.
 Import ListNotations.

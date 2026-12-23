@@ -1,6 +1,8 @@
 # Morphisms of structures by contraction: no program for their type
 
-*2026-12-23, "Make the kernel uniform in CaTT style". Question of "Prove SUB's binder laws", from the Rocq port: the clause for h_u at a composite needs a chain of coherences in dimension ≥ 2, so a naturality engine in the trusted text. Can h_u be nat_u(h) in every case? Argument level, **unread**. Not on the sheet yet.*
+*2026-12-23, "Make the kernel uniform in CaTT style". Question of "Prove SUB's binder laws", from the Rocq port: the clause for h_u at a composite needs a chain of coherences in dimension ≥ 2, so a naturality engine in the trusted text. Can h_u be nat_u(h) in every case? Argument level. §§1–5 are **read** (`reviews/morphisms-by-contraction-check-2026-12-23.md`; decidability: `decidability-new-kernel.md` §4.8) and on the sheet. §7 is read too (`reviews/multimap-structures-contraction-check-2026-12-23.md`, with its addition U1: outside the two lines (unit) is stated at f = 1 only) and on the sheet. Soundness: `reviews/morphisms-by-contraction-soundness-2026-12-23.md`.*
+
+*A second reading of §§0–5 (`reviews/morphisms-by-contraction-reading-2026-12-23.md`) agrees. Its addition P1, composition of morphisms, is §8, written by "Settle the kernel mark judgment", argument level, read (`reviews/morphisms-composition-check-2026-12-23.md`).*
 
 ## 0. Answer
 
@@ -16,12 +18,17 @@ I know no countermodel, and in the intended models the statement is true. But wi
 
 ## 2. The rule
 
-Let Δ be a signature over Γ and σ a structure of Δ over Γ, with carriers A. Write **Δ^σ** for the entries (B, τ : Δ[B], h : σ → τ), a generic morphism out of σ. Let C be a type over Γ, Δ^σ, of multimaps or of cells (→ or ≡) of any dimension between multimaps, **with all sources over Γ and a target T that is covariant in B**.
+Let Δ be a signature over Γ and σ a structure of Δ over Γ, with carriers A. Write **Δ^σ** for the entries (B, τ : Δ[B], h : σ → τ), a generic morphism out of σ. Let C be a type over Γ, Δ^σ, of multimaps or of cells (→ or ≡) of any dimension between multimaps, **with all sources over Γ and a target T that is a covariant expression in the carriers B, whose terms may mention τ and h**.
 ```
 (nat)      p : C[σ, 1_σ]           ⟹    p⟨h⟩ : C                 for the generic morphism, and so for every h : σ → τ
 (nat-β)                            ⟹    p⟨1_σ⟩ ≡ p
 ```
 In words: *to give a cell for every morphism out of σ, give it at the identity.* This is (coh′) and (coh-β), with the pair (τ, h) contracted to (σ, 1_σ) in place of (y, c) to (u, refl_u). The side condition is new: contraction along a cell of type ≡ allows any C, and contraction along a map needs C to be covariant. The ends of C are any terms.
+
+*Three precisions* (from `decidability-new-kernel.md` §4.8, which finds the rule decidable, with unique types).
+- C is displayed in the term, like the type of a coherence. The type of p does not say which occurrences of A and σ become B and τ.
+- S⃗(1) below is the substitution instance S⃗(h)[1_σ], which is 1_{S(A)}⟨1_σ⟩ and not an identity, except at a carrier.
+- The target T is an expression of the grammar of sheet §6 in the carriers B, or a linear expression N ×_P X. The terms in it may mention τ and h, as for ∀(e : W → B, r : e ; τ_f → e ; τ_g), which is covariant in (B, τ, h) because g_f is invertible for a morphism g. The test is syntactic.
 
 **Morphisms.** h : σ → τ has a map h_X : A → B for each carrier, and for each entry e with sources S⃗, *operation or cell, of any dimension*, one cell
 ```
@@ -53,7 +60,7 @@ where ⟨h⟩ is the rule for the entries before e. S(h) := h_X at a carrier, S(
 
 ## 4. Strength and soundness
 
-**The new rule from the old.** Let m : (A, σ, 1_σ) → (B, τ, h) be the morphism of structures of the signature Δ^σ, constructed in `reviews/theorem-r-new-packages-check-2026-12-23.md` §6 by means of the old program. For an end a of C, (nat) for a along m gives nat_a(m) : a[1_σ] ; T(h) ≡ a, since the sources of C do not move. So p⟨h⟩ := p ▹ T(h), moved along these cells in all lower dimensions, has type C. At h = 1_σ, (nat-β) makes all moves trivial, so it is p. This is a derived term with its β. By §3 the old rule follows from the new one. The two notions of morphism differ entry by entry by a move along a derived cell. **So the two systems prove the same, up to these moves,** and soundness, Theorem R and canonicity carry over along the translation.
+**The new rule from the old.** Let m : (A, σ, 1_σ) → (B, τ, h) be the morphism of structures of the signature Δ^σ, constructed in `reviews/theorem-r-new-packages-check-2026-12-23.md` §6 by means of the old program. For an end a of C, (nat) for a along m gives nat_a(m) : a[1_σ] ; T(h) ≡ a, since the sources of C do not move. So p⟨h⟩ := p ▹ T(h), moved along these cells in all lower dimensions, has type C. At h = 1_σ, (nat-β) makes all moves trivial, so it is p. This is a derived term with its β, by step 4 of that lemma, which makes m ≡ 1 at h = 1_σ. T(m) ≡ T(h) is one more derived move, since m has the components h_X and h_d there (step 1). *It is one induction on the length of Δ:* the type of h_e uses the rule only for the entries before e, so m is needed for that prefix only, and it is built from old morphisms, which are the translations of the new ones by the induction hypothesis. By §3 the old rule follows from the new one. The two notions of morphism differ entry by entry by a move along a derived cell. **So the two systems prove the same, up to these moves,** and soundness, Theorem R and canonicity carry over along the translation.
 
 **Directly.** In 𝒱 the pairs (τ, h) form the coslice σ/Str_Δ, with 1_σ initial. Every term over Δ^σ is natural along morphisms of structures, so C is a functor from the coslice to spaces, because its sources are fixed and its target is covariant. p⟨h⟩ is C applied to the one map 1_σ → h, at p. For h = 1_σ that is the identity. This is the Yoneda lemma. The package for Theorem R is the present one for (nat), with a prescribed value at 1_σ.
 
@@ -65,8 +72,105 @@ where ⟨h⟩ is the rule for the entries before e. S(h) := h_X at a carrier, S(
 - *It is no addition.* Two rules are replaced by two of the same strength, and one program leaves the trusted base: the case split for h_u, the recursion for T(h), the recursion for the unit cell, and mv in the type of a morphism.
 - *Uniformity.* The kernel then has one idea for coherence and for naturality: a generic arrow is contracted to an identity, and the term there is the one that was given.
 
-## 6. What is left
+## 6. Two remarks
 
-- A reading of §§2–4. The points to attack: the side condition for C (any type of multimaps, with ends that are any terms), the claim that nothing else needs h_u, and the step "the sources do not move".
-- *Structures in multimaps.* There the cells of [σ] : (L, U, R ▸ A) are still "moved along coherences" at composites. That is the same defect in one more place. Either the rule is stated for a generic multimap (L, A, R ▸ B), or the case is derived by currying (`sheet-as-one-design.md` §2). Owner: this thread.
-- Then the sheet §6, chapter 9 §9.3, `ad-hoc-primitives.md` §2.3, `decidability-new-kernel.md` and `opaque-definitions.md` §4.5. Owner: this thread.
+- *Morphisms are pseudo.* The rule needs h_e to be of type ≡. For lax morphisms it is false (`reviews/morphisms-by-contraction-soundness-2026-12-23.md` §2.2).
+- *Covariance is semantic.* By induction on the grammar, a covariant expression is a functor on the structures: carriers, μ, ∀, N ×_P X, and residuals by objects over Γ (same note, C-1).
+
+## 7. Structures in multimaps
+
+The sheet allows a structure in multimaps in two cases, for a first Δ with side inputs L, R and for a cone on a list W⃗. There it speaks of "the values that u and v take", of ends "moved along coherences", and it restricts u and v to composites, coherences and lifts. That is the same program again. **It goes if the two cases are restricted to signatures whose cells have no composite ends:**
+```
+Δ = Dᵏ  (first):             k-cells between multimaps (X⃗, Y⃗ ▸ A), in the gap after X⃗    =    multimaps (X⃗, ⟦Dᵏ⟧, Y⃗ ▸ A)
+Δ a cone of operations:      [σ] : (W₁, …, Wₙ ▸ ∀Δ)  from the multimaps  σ_d  with W₁, …, Wₙ in place of X
+```
+In the first line the ends of each entry are earlier entries. So the cells of [σ] are moved by mv along the cells at the two ends, one coherence for each. In the second line there are no ends. The second line contains the residuals.
+
+**The general cases are derived.**
+1. *⊗ with side inputs.* A multimap (L, U, V, R ▸ A) is a map from V to a residual, and so on: by the second line for A\C and C/A it curries to (U, V ▸ L\A/R). By (lift) for U ⊗ V = μ(X, m : (U, V ▸ X)) without sides it is a map U ⊗ V → L\A/R, and evaluation gives (L, U ⊗ V, R ▸ A).
+2. *First, with sides.* Let σ be a structure of Δ in the multimaps (L, –, R ▸ A), and H := L\A/R. An operation (S⃗ ▸ X) has the value (L, S⃗, R ▸ A), which curries to (S⃗ ▸ H). A k-cell between such multimaps is a multimap (L, S⃗, ⟦Dᵏ⟧, R ▸ A) by the first line, curries to (S⃗, ⟦Dᵏ⟧ ▸ H), and is a k-cell between multimaps (S⃗ ▸ H) by the first line again. So σ is a structure on H, entry by entry. Then [σ] : U → H by (lift) without sides, and evaluation gives (L, U, R ▸ A). (unit) is uniqueness of morphisms into H.
+3. *Last, on a list with cells.* Let W := W₁ ⊗ … ⊗ Wₙ. A k-cell between multimaps (L, W⃗, R ▸ T) is a multimap (L, W⃗, ⟦Dᵏ⟧, R ▸ T) by the first line, so by step 1 a multimap (L, W, ⟦Dᵏ⟧, R ▸ T), so a k-cell between multimaps (L, W, R ▸ T). So a structure on the list is a structure on W. (lift) gives W → U, and the universal multimap of W gives (W⃗ ▸ U).
+
+In 2 and 3 the ends of an entry r : u → v are u and v at the curried structure, which is a substitution and no program. So **u and v can be any terms**, and the restriction to composites and coherences goes.
+
+*No circle.* Step 1 uses the second line and (lift) without sides. Steps 2 and 3 use step 1 and the first line. The earlier objection was that the case with sides cannot be derived by currying because currying a k-cell needs (shape), which is that case at Dᵏ (`sheet-as-one-design.md` §2). That is right, and it shows that Dᵏ is the only case needed.
+
+*What it says.* The first line is what ⟦Dᵏ⟧ as an input means, for every k in one form. The second line says that a last structure is one for multimaps too. By steps 2 and 3 the sheet's present clause has the same strength.
+
+## 8. Composition of morphisms
+
+*Added by "Settle the kernel mark judgment" (P1 of `reviews/morphisms-by-contraction-reading-2026-12-23.md`). Argument level, read and holds (`reviews/morphisms-composition-check-2026-12-23.md`, with its precisions O-1 to O-5 written in by the reader).*
+
+The sheet uses composites of morphisms in three places: "nat_c(f ; h) is the composite of nat_c(f) and nat_c(h)" (§11, Determination), "Change of structure" ([σ] ; h ≡ [τ]), and Lemma U (`ad-hoc-primitives.md` §2.3). With the type of §2, composition is not a definition by a program on terms. It is proved together with two statements about the rule.
+
+**Two tools.** Both are instances of the rule.
+- *Determination up to moves.* Let t : a → b and t′ : a′ → b′ be cells over Δ^τ, with cells k_a : a ≡ a′ and k_b : b ≡ b′ over Δ^τ. If mv(t; k_a, k_b) ≡ t′ at g = 1_τ, then mv(t; k_a, k_b) ≡ t′ at every g. This is the rule at the type mv(t; k_a, k_b) ≡ t′, whose ends are any terms (§2).
+- *Moving along a cell of morphisms.* For a cell ℓ : f ≡ f′ of morphisms σ → τ and p : C[σ, 1_σ], p⟨f′⟩ ≡ mv_ℓ(p⟨f⟩). Here mv_ℓ is transport along ℓ by (coh′) in the type C[τ, –]. It moves the ends of C, and also the target if that mentions h. The statement holds at (f, refl), and the list (f′, ℓ) is made of pairs (y, c : w ≡ y). So it holds at every point of the list, by the remark in Lemma U (`ad-hoc-primitives.md` §2.3, step 2).
+
+**The statement.** Let f : σ → τ and g : τ → ρ, with σ and τ in the context and (ρ, g) generic over Δ^τ. By induction on the entries of Δ, for each prefix Δ_{≤e}:
+- **(a)** f ; g is a morphism, with (f ; g)_X := f_X ; g_X at a carrier.
+- **(b)** p⟨f ; g⟩ ≡ (p⟨f⟩)′⟨g⟩ for every C over Δ_{<e}^σ and p : C[σ, 1_σ]. The outer ⟨g⟩ is the rule over Δ_{<e}^τ at the type C_f[ρ, g] := C[ρ, f ; g]. At g = 1_τ its type is C[τ, f ; 1_τ], so (p⟨f⟩)′ is p⟨f⟩ moved there along ℓ : f ≡ f ; 1_τ, which is (c′) below.
+- **(c)** S(f ; g) ≡ S(f) ; S(g) for every covariant S, and **(c′)** f ; 1_τ ≡ f, as morphisms on Δ_{≤e}.
+
+*Proof.*
+1. *(c) on the prefix.* S(f ; g) and S(f) ; S(g) are terms of type (S(A) ▸ S(C)) over Δ_{<e}^τ. At g = 1_τ, S(f ; 1_τ) ≡ S(f) by moving along (c′), and S(f) ; S(1_τ) ≡ S(f) by (nat-β). Determination gives (c). By (nat-β) the cell (c) at g = 1_τ is this chosen one.
+2. *(b) on the prefix.* Both sides are terms of type C_f over Δ_{<e}^τ. At g = 1_τ, (p⟨f⟩)′⟨1_τ⟩ ≡ (p⟨f⟩)′ by (nat-β). And p⟨f ; 1_τ⟩ ≡ (p⟨f⟩)′ by moving along the cell (c′). Determination over Δ^τ gives (b).
+3. *(a) at e.* (f ; g)_e must have the type (S⃗(1) ; σ_e)⟨f ; g⟩ ≡ S⃗(f ; g) ; ρ_e. It is the chain
+   ```
+   (S⃗(1) ; σ_e)⟨f ; g⟩  ≡  mv( ((S⃗(1) ; σ_e)⟨f⟩)′⟨g⟩ )         (b) on Δ_{<e}
+                        ≡  mv( (S⃗(f) ; τ_e)′⟨g⟩ )               f_e, moved under ⟨g⟩ by (coh′)
+                        ≡  mv( S⃗(f) ; (S⃗(1) ; τ_e)⟨g⟩ )         determination up to moves, over Δ_{<e}^τ
+                        ≡  mv( S⃗(f) ; S⃗(g) ; ρ_e )              g_e
+                        ≡  S⃗(f ; g) ; ρ_e                       (c) on Δ_{<e}
+   ```
+   In the third step both sides are cells over Δ_{<e}^τ. At g = 1_τ, both are S⃗(f) ; τ_e moved by coherences, by (nat-β). This uses that (c) at 1_τ is the cell chosen in step 1.
+4. *(c′) at e.* At a carrier it is f_X ; 1 ≡ f_X. At an entry it compares the chain of step 3 at g = 1_τ with f_e, moved along (c′) on the prefix. There lines 1, 3, 4 and 5 are the cells given by (nat-β), and line 2 is f_e. (nat-β) is natural in the term, by contraction. So the chain is f_e so moved. ∎
+
+Steps 1 to 3 use the statements only for the entries before e, and step 4 also uses (a) at e, so the induction is well founded. After the last entry, steps 1 and 2 are done once more and give (b) and (c) over the whole of Δ. As in §2, it recurses on the length of Δ, never on the terms u, v, S or T.
+
+**Cell entries with composite ends.** This is the case that the old program handled with h_u, and the case that started the note. Let r : u → v be a cell entry, with u and v composites of earlier entries, of terms over Γ, and of coherences. At a cell entry the chain of step 3 reads as follows. Its terms are cells between cells:
+- the left end is (S⃗(1) ; σ_r)⟨f ; g⟩, from S⃗(f ; g) ; u[ρ] to S⃗(f ; g) ; v[ρ];
+- the right end is S⃗(f ; g) ◃ ρ_r, with the same ends;
+- the middle terms have the ends S⃗(f) ; S⃗(g) ; u[ρ] and S⃗(f) ; S⃗(g) ; v[ρ]. The mv in each line moves these along (c) for S⃗, whiskered by u[ρ] and v[ρ].
+
+So **u and v occur only as the substituted terms u[ρ] and v[ρ]**. The chain never splits u or v into parts. Their ends may pass through objects that are not covariant, as in a composite through A\B. The steps compare cells over Δ_{<r}^τ of the same type, so this changes nothing.
+
+*Example, dimension 2.* Take Δ = (X, f₀, g₀ : X → X, r : f₀ ; g₀ → g₀ ; f₀), as in §2. The old type of (f ; g)_r pasted h_{f₀ ; g₀}(f ; g), itself a pasting of four cells with an interchange, against h_{g₀ ; f₀}(f ; g). The chain above has five steps, none of which depends on the form of f₀ ; g₀. Steps 1 and 5 are about S⃗ = X, where S(f ; g) = f_X ; g_X syntactically, so (c) is a unit there.
+
+**Consequences.**
+- *nat_c(f ; h) is the composite of nat_c(f) and nat_c(h).* The old proof applies unchanged, with (c) for S⃗ and T: fix f : σ → τ, vary h out of τ, and the two cells agree at h = 1_τ.
+- *Change of structure.* [σ] ; h is a morphism by (a), so the uniqueness of morphisms out of υ (first) gives [σ] ; h ≡ [τ]. The case of last structures is the same.
+- *Lemma U.* Its cells k(h) : h ≡ [σ] and their composites are cells between morphisms. They are moved by the second tool, and composed by (a) and (c′).
+
+
+## 9. (unit) by contraction [in the spec; the same form was found independently by "Ask researchers for the smallest kernel"; ledger S117]
+
+*The defect* (`reviews/kernel-summary-newcomer-reading-2026-12-23.md` §2). [υ] ≡ 1_υ is a cell between two morphisms. At a carrier it is [υ]_X ≡ 1. At another entry e the cells [υ]_e and (1_υ)_e have different ends, so a cell between morphisms has to be defined first, by recursion on Δ. If only the carriers are stated, the cell there may be the right one followed by a loop, and nothing decides which.
+
+**The rule.** Let τ be a structure of Δ over Γ. Write h for a generic morphism h : υ → τ if Δ is first, and h : τ → υ if Δ is last. Let C be any type over Γ, h, of multimaps or of cells between them.
+```
+(unit)     p : C[[τ]]              ⟹    p⦃h⦄ : C          for every such h
+(unit-β)                           ⟹    p⦃[τ]⦄ ≡ p
+```
+In words: *to give something for every morphism between τ and υ, give it for the lift.* It is contraction once more. (coh′) contracts (y, c : u ≡ y) to (u, refl), (nat) contracts (τ, h : σ → τ) to (σ, 1_σ), and (unit) contracts h to [τ], with τ fixed. There is no condition on C, as for (coh′).
+
+*Why the obvious analogue is too weak.* "What is given at 1_υ is given at [υ]" speaks of one fixed morphism, so it has no β: for C := ℕ nothing compares the new number with the given one. With h generic there is a place where p was given, namely h = [τ], and (unit-β) speaks about it.
+
+**What it gives.**
+1. *Determination.* If t, t′ : C agree at [τ], they agree at every h. In particular p⦃h⦄ ≡ p if C does not mention h.
+2. *The cells of [τ] ≡ h.* At a carrier, k_X(h) := refl⦃h⦄ : [τ]_X ≡ h_X, with C := ([τ]_X ≡ h_X). At an entry e, [τ]_e⦃h⦄ has the type of h_e, and [τ]_e⦃h⦄ ≡ h_e by the rule, since at h = [τ] it is (unit-β). At h := 1_υ this is [υ] ≡ 1_υ, at every entry.
+3. *These cells fit.* Let tr(h) be [τ]_e moved along the k_d(h) for the entries d before e, however the move is written. Then tr(h) ≡ [τ]_e⦃h⦄ by determination, since at h = [τ] all k_d are ≡ refl by (unit-β) and the move is trivial by (coh-β). So there is a cell between the morphisms [τ] and h in the sense of any definition by recursion on Δ. The definition is then a matter of the library.
+4. *The loop.* For Δ = (X, x, E : 1_X ≡ 1_X) the cell k_X(1_υ) followed by E does not satisfy item 3 at x. So it is not the cell of the rule, and the loop is decided.
+5. *(uniq) for limits.* Let f, g : W → ∀Φ and θ : f ; π ≡ g ; π. With τ := f ; π, f is a morphism τ → υ with trivial cells and g is one with the cells θ. Put u := k(f)⁻¹ · k(g) : f ≡ g. Then u ▹ π ≡ θ by item 3 for f and for g.
+6. *The way back.* The rule goes from [τ] to h. Let h₀ be one morphism and q : C[h₀]. That q comes from some p : C[[τ]] is not an instance, because q depends on h₀ and the rule has no later variables, unlike (coh′). It is derived. If objects F(h) in C mention h, then 1_{F([τ])}⦃h⦄ : F([τ]) → F(h) and the same in the other direction are inverse to each other by determination, and q is composed with them at h₀. The ends of C are moved along the cells t([τ])⦃h₀⦄ ≡ t(h₀), one dimension after the other. (`reviews/unit-by-contraction-attack-2026-12-23.md` §4.)
+7. *Every level.* C may itself be a type of cells of type ≡ between data of h. So two cells between data of morphisms are joined as soon as they are joined at [τ].
+
+*(unit-β) cannot be dropped.* With C := (b ≡ b) on the circle, refl⦃h⦄ would be a closed loop that no rule decides.
+
+**Strength.** *From the rule to the universal property:* items 2 and 3. *Back:* let k be a cell [τ] ≡ h of morphisms, with components at all entries. Contract k_X and then the k_e, in the order of Δ, by (coh′), moving p along the (coh-β) cells of the earlier contractions. This gives p⦃h⦄, and at h = [τ], with k ≡ the identity cell of [τ], (coh-β) gives p back. So the rule says that the morphisms between υ and τ form a contractible space, and no more. That is what "first" and "last" mean.
+
+*Soundness.* In the model the space M of these morphisms is contractible, C is a family over M, and p⦃h⦄ is p transported along the path from [τ] to h. At h = [τ] that is p. For Theorem R this is an extension problem with p as the value on a face, over a contractible base, natural in J because υ, τ and M are.
+
+*Decidability.* Δ, τ, C and p are displayed. The checker substitutes [τ] for h in C and compares with the type of p. The type of h is that of a morphism (§2).
+
+**Inputs beside the carrier (§7).** A multimap f with cells κ_e like those of [α] or [σ] takes the place of h: f : (X⃗, ⟦Dᵏ⟧, Y⃗ ▸ A) with κ : f|_{Dᵏ} ≡ α, or f : (W⃗ ▸ ∀Δ) with κ_d : f ; υ_d ≡ σ_d. (unit) and (unit-β) are stated for these h too. Then [f|_{Dᵏ}] ≡ f and [f ; υ] ≡ f are item 2 at κ := refl.

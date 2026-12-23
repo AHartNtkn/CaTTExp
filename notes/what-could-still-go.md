@@ -174,8 +174,8 @@ This is descent as it is usually stated for ∞-topoi. It is also Rule 4 of `rul
 | **(nat) at cells** | **goes as a rule.** It is (nat) at maps, read through (shape). It stays as the definition of h_c | proof 2 |
 | (nat) at maps | stays. Without it a first structure is only weakly first | model M1 |
 | (nat-β), (coh-β) | stay, and give no equation between maps or objects that a user sees | model M2 |
-| (lift), (unit) at arrows into a limit | stays. It follows from none of the rules but possibly descent at → | `cells-of-structures.md` §3 |
-| (cells) | **open.** The new clause does not give it, as far as I can see | below |
+| (tensor) (until 2026-12-23: (lift), (unit) at arrows into a limit, which is equivalent, `arrows-into-limits-as-shapes.md`) | stays. It follows from none of the rules but possibly descent at → | `cells-of-structures.md` §3 |
+| (cells) | stays | the model 𝒩 of `cells-and-ghost-disks.md` §2.7, ω-categories with marked cells (read) |
 | (img) | stays. In the ω-categories where idempotents split, every other rule holds and a full image gains the retracts of its objects | `img-is-independent.md` (read) |
 | (effective) at ≡ | stays | model M3, gaunt ω-categories |
 | (effective) at → | stays | model M4, (∞,1)-categories with × |
@@ -187,6 +187,8 @@ This is descent as it is usually stated for ∞-topoi. It is also Rule 4 of `rul
 So the audit removes two pieces of text and no strength. The operation symbols are then: (prod) at no object and at two, (img), (cells), (universal), (effective).
 
 *Correction, 2026-12-23 ("Make the kernel uniform in CaTT style"): **n = 0 stays.** §1.1 reads a point of ⟦Θ⟧ as a map p : ⊤ → X. The sheet of the evening places the points as multimaps x : ( ▸ X). Then ⟦p⟧ is I itself, (shape) at a point says only that an input I can be added and removed, and it says nothing about ⊤. The model 𝒢 of `ordinary-math.md` Theorem 6.4 (families indexed by ℕ, with ⊗ adding degrees) satisfies the present sheet without (prod): ⟦Θ⟧ sits in degree 0, so A ⊗ ⟦Dʲ⟧, the arrow clause, Fib(X), descent, ℕ, the family of all disks D and (cells) are computed in each degree. There I = (pt, ∅, …) is not ⊤. So the assumption about products is (prod) at n = 0 and n = 2. Proof 1 below holds for n ≥ 3, and the rest of the audit is not affected.*
+
+*For the rules that are new since, (tensor) and (nat) by contraction,* see [`tensor-rule-independence.md`](tensor-rule-independence.md): (tensor) is independent of all rules but descent at ≡, for each pair of dimensions, and every rule has a wanted result (unread).
 
 *Settled since:* (universal) at → is a theorem, and so are "m is a lift" and the second variance. Descent is one rule with two clauses (`descent-is-effectivity.md`, `descent-one-rule.md`).
 
@@ -253,7 +255,7 @@ So the clause on the ends is what says that there are arrows with two different 
 - *What changed.* The disks in (cells) are the disks ⟦Dᵏ⟧. So its premise now says what a user reads: every cell of Y comes from one of X, in every dimension, in families over groupoids.
 - *Why that does not prove it.* To build Y → X one needs a way to map out of Y by giving values on its cells. The clause for arrows says how to map *into* a limit, and how to map out of a free object on finitely many cells. For a general Y the claim "a map out of Y is given by its cells" is (cells) itself. The induction over ℕ still runs in the wrong direction (`one-comparison-principle.md` §4.1).
 - *The world without (cells)* there has an object G ≃ ΣG, a disk without a bottom dimension, and no ⊗. The clause says nothing about such a G, since it speaks of the finite disks only. To make it a model of the kernel one has to build G ⊗ I. The formula for the cylinder of a suspension gives an equation for it, G ⊗ I in terms of Σ(G ⊗ I), and one would add a solution as G was added. That this gives a closed tensor with descent is not shown.
-- So the status is as before: an assumption, with a wanted result, and I expect a model without it. *Since then:* what (cells) excludes is made precise, and there is a model with a closed Gray tensor in which (cells) fails, and a model where descent at → holds, (cells) fails, and descent at ≡ fails (`cells-and-ghost-disks.md` §§2.5, 2.6, unread). So a proof would have to use descent at ≡, or (img).
+- So the status is as before: an assumption, with a wanted result, and I expect a model without it. *Since then:* what (cells) excludes is made precise, and there is a model with a closed Gray tensor in which (cells) fails, and a model where descent at → holds, (cells) fails, and descent at ≡ fails (`cells-and-ghost-disks.md` §§2.5, 2.6, read). **Then a model of all the other rules** (§2.7 there, read). So (cells) does not follow, and it stays for its result.
 
 **(universal) at →, from the other rules.** *(Settled since: it is derived in `descent-is-effectivity.md` §3. What stands here is the first attempt.)* Let F → A ⊗ I be a fibration with transport t. By (effective), L(t) is a fibration with the same ends, and can : L(t) → E is an equivalence on the ends. A map of fibrations that is an equivalence on fibres is an equivalence, by (img) and (cells). So what is missing is that can preserves transport along crossing arrows. For the free fibration (x, 0) ↓ S this says that every crossing arrow w is joined to the arrow j(w) that L(t) assigns to it. The rules give a directed cell w → j(w), and j(j(w)) ≅ j(w), but I see no inverse. At A = ⊤ the question is whether Hom_I(0, 1) is ⊤, where one gets that c is both first and last in it.
 

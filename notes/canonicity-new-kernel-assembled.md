@@ -44,7 +44,7 @@ The kernel has these rules:
 | Theorem R, relative form in Gl^J | F4; §§7–8 for the new formers | checked for today's kernel (S104); §§7–8 read (§5.4) |
 | (B2): transitions of J-points invertible | `kernel-soundness.md` §32 | checked (S104); used essentially in §8 (§5.4) |
 | Span translation of the coherence rule and (coh-β), with R1 and R2 | T1, `coh-beta-span-translation.md` | read (§5.2); R1 and R2 written in and read (§5.3) |
-| Row of (coh) with contraction and (coh-β) | O §§1–4 | argued; check owned by "Prove the whole kernel sound" (S105 (b)) |
+| Row of (coh) with contraction and (coh-β) | O §§1–4 | read (`reviews/canonicity-one-coherence-rule-check-2026-12-23.md`) |
 | (eqv) with two inverses; its η | §4, with E1 | read (§5) |
 | Lemma 1 (paths are terms) in the plain form | F2, O Lemma E | argued; with the check of O |
 | Lemma P_𝒞(Π) and Lemma L (Syn-Pair clause 1) | G1-b, `syn-pair-algebraic-gluing.md` §10 | read in every part for today's kernel (S104); its restatement for the coherence rule: §4 (read, §5) and §14 (read, review §4c, with P-a written in as §14.1) |
@@ -1018,6 +1018,8 @@ Hence P → Core_C(Y_C) is monic, being the pullback of a monic map.
 
 ## 17. (lift) and (unit) at cells of cones (`cells-of-structures.md` §5, with the correction of `fibrations-from-cells.md` §1) (2026-12-23, "Settle what the surface may identify") [argued, read once]
 
+*If the sheet adopts (pairs) (`arrows-into-limits-as-shapes.md`), this is replaced by `shape-form-metatheory.md`.*
+
 > **Read 2026-12-23** by "Find unbiased rules for the kernel" (`reviews/canonicity-cells-of-cones-check-2026-12-23.md`): correct, with six points, written in below. The rule on the sheet is now the third version (`cells-of-structures.md` §5): an arrow [κ, m] into U = ∀(Δ₀, r), for one cell entry r with source X. The text below was written for the second version, and the row covers the third as a case. Only k = 1 is needed, so item 1 of §17.2 is not used for the row.
 
 *Asked by the coordinator. The rule, in its second version: for a k-cell of cones c on W, a lift [c] with υ ∘ [c] ≡ c, and [υ ∘ f] ≡ f for a k-cell f between maps W → U. The definition of a k-cell of cones is the corrected one: at an entry whose linear source is X (alone, or in a list (L, X, R)), the component is a cell of the type of e ⊗ κ. At an entry with source N ×_P X it is the value at the apex (W, ⟦Dᵏ⟧).*
@@ -1103,6 +1105,21 @@ Whiskering after the cell is `post`, as for (lift) at maps, and whiskering befor
 The output is `scripts/lemma-p/critical_pairs.coh-beta.assoc.first-last.arrow-lift.out`. *A lesson for the model:* if [κ, m] ; p is written as a vertical composite rather than as a whiskering, the functoriality rules of the other formers fire on it, and 88 spurious open pairs appear.
 
 **For the algorithm** (`canonicity-algorithm.md` §7.1, "a limit"). The value of an arrow into U is a pair: the value of κ and the word of m. [κ, m] ; p and [κ, m] ; υ_r are evaluated as projections, and (unit) is used only in witnesses.
+
+**Today's rules (after PR 3488, 2026-12-23).** The sheet replaced the clause at arrows by (tensor), and (nat) by contraction: p⟨h⟩ for p over (σ, 1_σ), with (nat-β) p⟨1⟩ ≡ p. (unit) is now only [υ] ≡ 1, and "inputs beside the carrier" has (shape) at k-cells and a cone of operations on a list. The run drops `--cells` and `--arrow-lift`, and adds two flags:
+
+| Flag | Rules |
+|---|---|
+| `--nat-contract` (in place of nat-beta, nat-comp, nat-inv) | natc(C, H) → tr(unitc(C), H); unitc(C) → id; tr(P, id) → P, which is (nat-β); tr(tr(P, H), K) → tr(P, H ; K) and tr(id, H) → id, both derived by contraction |
+| `--shape` | restr(rlift(A)) → A and rlift(restr(F)) → F, which are (shape)'s (lift) and (unit); projall(llift(S)) → S and llift(projall(F)) → F, for the list case; restr and rlift commute with id, comp and inv |
+
+(tensor) adds no step: its Inv data are an operation's, and the inverse laws are the generic (DES) rules.
+
+| Run | Rules | Pairs | Join | Interchange | Open |
+|---|---|---|---|---|---|
+| `--coh-beta --assoc --first-last --nat-contract --shape` | 80 | 294 | 282 | 12 (the old ones) | **0** |
+
+The output is `scripts/lemma-p/critical_pairs.coh-beta.assoc.first-last.nat-contract.shape.out`. The first run had 4 open pairs, and all were artefacts of the model. One came from orienting F ; υ_d as a projection: it is written at(D, projall(F)) now. Three came from rlift not commuting with comp, id and inv. That commuting is derived, because restr is invertible with inverse rlift, and it is now entered. The older runs are unchanged.
 
 ### 17.5 The surface
 

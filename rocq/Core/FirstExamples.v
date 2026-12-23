@@ -1,9 +1,9 @@
 (* Initial models as first structures (Core/Structures.v), restating what
    Core/BrepExamples.v showed for BREP at Φ = X_i: several sorts, operations
    between them, loops and cells between operations, and the refusals. The
-   table is the one of Core/StructuresExamples.v. Cells of cells (BREP's b_lam_hi
-   and b_beta_hi) are not in the fragment of Structures.v yet; one refusal below
-   records that. *)
+   table is the one of Core/StructuresExamples.v. Cells of cells, BREP's b_lam_hi
+   and b_beta_hi, are formed below; their lifts are with the cases of
+   Core/StructuresExamples.v. *)
 From Stdlib Require Import Arith.PeanoNat Bool.Bool Lists.List.
 From CaTTExp Require Import Core.Syntax Core.Typing Core.Contract Core.Side Core.Cells Core.Brep Core.Structures Core.StructuresExamples.
 Import ListNotations.
@@ -35,9 +35,9 @@ Example into_parameter_refused : rows (n_st (mk_st s_form true 1 1)) (d_ctx Ep [
 (* A cell between operations into a parameter: the same *)
 Definition Epc := ctx [star; star; ar 1 0; ar 1 0; arr (ar 1 0) (var 2) (var 3)].
 Example cell_into_parameter_refused : rows (n_st (mk_st s_form true 1 1)) (d_ctx Epc [] d_nil) = None. Proof. reflexivity. Qed.
-(* A cell of cells: (X, a b : P → X, r s : a ⇒ b, t : r ⇛ s), not in the fragment yet *)
+(* A cell of cells: (X, a b : P → X, r s : a ⇒ b, t : r ⇛ s) *)
 Definition Ehi := ctx [star; star; ar 0 1; ar 0 1; arr (ar 0 1) (var 2) (var 3); arr (ar 0 1) (var 2) (var 3);
                        arr (arr (ar 0 1) (var 2) (var 3)) (var 4) (var 5)].
-Example cell_of_cells_not_yet : rows (n_st (mk_st s_form true 1 1)) (d_ctx Ehi [] d_nil) = None. Proof. reflexivity. Qed.
+Example cell_of_cells_formed : checks P1 (hd s_form true 1 1 Ehi (ids 1)) star = true. Proof. vm_compute. reflexivity. Qed.
 (* A sort that is a parameter is not a sort of the signature *)
 Example no_form_at_parameter : rows (n_st (mk_st s_form true 1 0)) (d_ctx E2 [] d_nil) = None. Proof. reflexivity. Qed.

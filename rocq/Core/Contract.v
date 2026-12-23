@@ -16,15 +16,17 @@
    Only the variables written in u are looked at. The types of u's variables may
    mention y as well. κ is a substitution all the same (`kappa_typed` in
    Core/ContractTyped.v).
-   What is left is found in the order of Δ, and Γ₀ may list it in another one. The
-   duality D needs that, because it changes the order of a pasting context: with it, D
-   sends typed terms to typed terms (`kernel_dual_ok` in Core/ContractDuality.v).
+   What is left is found in the order of Δ. If it is a pasting context in another order,
+   Γ₀ lists it in that one ([arranged]). There is at most one such order, and PasteOrder.v
+   computes it (Core/ContractArrange.v). The duality D needs that, because it changes the
+   order of a pasting context: with it, D sends typed terms to typed terms
+   (`kernel_dual_ok` in Core/ContractDuality.v).
 
    It is a former. The index has Δ and A, and what is computed from them: Γ₀, A[κ], and
    the variables of Δ that are left, in the order of Γ₀. They are stored because a
    term is read by recursion on its index (`read_tm`), and the row compares them
    with the contraction. That κ is a substitution from Γ₀ to Δ is a premise of the row. It
-   holds exactly when Γ₀ is a context and is Δ after contraction (`premise_iff` in Core/ContractPremise.v), so
+   holds exactly when Γ₀ is a context (`premise_iff` in Core/ContractPremise.v), so
    the rule can be read without it. Substitution, the checkers
    and the certificates hold as for every table.
 
@@ -100,8 +102,7 @@ Definition take (D : Ctx K) (s : Sub K) (c : nat) : option (Sub K) := match subs
 Fixpoint reduce (fuel : nat) (D : Ctx K) (s : Sub K) : option (Sub K) := match next D s with
   | None => Some s
   | Some c => match fuel with 0 => None | S fuel => do s <- take D s c; reduce fuel D s end end.
-(* The variables that are left, in the order of Δ. If that is not a
-   pasting context, the row refuses it, and an index can list them in another order. *)
+(* The variables that are left, in the order of Δ *)
 Definition left_over (D : Ctx K) (s : Sub K) : list nat := filter (is_left s) (seq 0 (len D)).
 (* Γ₀, κ over Γ₀, and the levels in Δ of the variables that are left *)
 Definition contract (D : Ctx K) : option (Ctx K * Sub K * Sub K) := do s <- reduce (len D) D (ids (len D));
@@ -110,8 +111,8 @@ Definition contract (D : Ctx K) : option (Ctx K * Sub K * Sub K) := do s <- redu
 End Steps.
 Definition all (c : nat) : bool := true.
 Definition marked (ls : labels) (c : nat) : bool := match label_at ls c with Some gone => true | _ => false end.
-(* Γ₀ is not always listed in the order of Δ: if it is a pasting context in another
-   order, it is listed in that one, which PasteOrder.v computes. So Δ determines the order.
+(* Γ₀ in its order: that of Δ, unless what is left is a pasting context in another
+   order, which PasteOrder.v computes. Then it is that one. So Δ determines the order.
    [reordering] renames the variables that are left, from their order in Δ (l) to that in Γ₀ (keep). *)
 Definition reordering (l keep : Sub K) : Sub K := arguments (map (fun y => var (index_in y (sub_vars keep))) (sub_vars l)).
 Definition arranged (c : Ctx K * Sub K * Sub K) : Ctx K * Sub K * Sub K := let '(G, k, l) := c in if is_pasting G || negb (pure_ctx G) then c else

@@ -12,7 +12,7 @@ with s, t the source and target of the **arrow object of L**, not [A, s] and [A,
 
 > **ι[∂Dᵐ, K] ≃ [∂Dᵐ, ιK] for every m, without (OG)**, given Proposition H (steps 1–3), Lemma P, (K2′) with (INV-fac), and the base change of point 2 below.
 
-With the outbox prompt's own remark ("If ι preserves it for every m, Question 2 has a positive answer") and the corollary on cells, this gives `trunc n` for every pasting object of dimension n. **That answers Question 2 of `conjectures/outbox/truncation-from-homs-at-points.md` in house**, at argument level. Question 1 is untouched.
+With the outbox prompt's own remark ("If ι preserves it for every m, Question 2 has a positive answer") and the corollary on cells, this gives `trunc n` for every pasting object of dimension n. **That answers Question 2 of `conjectures/answered/truncation-from-homs-at-points-request.md` in house**, at argument level. Question 1 is untouched.
 
 ## 1. The four points
 

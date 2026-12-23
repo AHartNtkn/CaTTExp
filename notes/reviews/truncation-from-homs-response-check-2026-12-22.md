@@ -1,7 +1,7 @@
 # Check of the partial response to `truncation-from-homs-at-points`
 
 2026-12-22, thread "Check the DJ over L derivation", at the coordinator's request. It is independent of the owner, "Verify coherence for homwise Steiner diagrams".
-- Read: `conjectures/answered/truncation-from-homs-at-points-analysis-2026-12-22.md` (commit c54033ea), against the prompt as sent (`conjectures/outbox/truncation-from-homs-at-points.md`, items 1–6).
+- Read: `conjectures/answered/truncation-from-homs-at-points-analysis-2026-12-22.md` (commit c54033ea), against the prompt as sent (`conjectures/answered/truncation-from-homs-at-points-request.md`, items 1–6).
 - Order: §1, §2, §3, §5, §6, then §§4 and 7.
 - Level: argument level.
 

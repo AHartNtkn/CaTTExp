@@ -19,6 +19,8 @@ The proof has three parts:
 
 ## 1. The existence table, brought up to date (2026-12-22)
 
+> **Superseded as the statement of record by §51 (Theorem K for the kernel on main, 2026-12-22).** This table stops at S-row 23 and S-rows 5, 10 and 18 describe SUB. It is kept for its citations; §51 and `kernel-coverage.md` §1 say where each current rule is proved.
+
 Against `kernel-summary.md`. "Owner" is the ledger thread that owns the row's open part. "Status" is the weakest link.
 
 | # | Rule family (summary §) | Interpretation in 𝒱 | Status | Owner of the open part |
@@ -44,7 +46,7 @@ Against `kernel-summary.md`. "Owner" is the ledger thread that owns the row's op
 | 19 | Several sorts, sorts over bases (row 8/11 extension) | initial models in a presentable category of carriers | verified INIT answer (any presentable carriers) | this thread |
 | 20 | List apices and multimap entries (E1, E2) | ⊗ of a list | `chapter8-brep.md` §§3.4, 3.6 | S40 |
 | 21 | h-level clauses T-unit, T-lim, T-hom, T-hom⁻, O-colim, O-init-g | closure of Cat_{k−1} | spec §9.1 Semantics; `marks-soundness.md` §4.3 **[cited/paper]** | — |
-| 22 | (MIX-intro) | the mixed comparison | `marks-soundness.md` §4.6; coinductive half cited | "Get the groupoid core by comprehension" |
+| 22 | (MIX-intro) | the mixed comparison | `marks-soundness.md` §4.6; both halves of the citation supplied (§2 there, F1 and F1⁻) | "Get the groupoid core by comprehension" |
 | 23 | (LOC-fib), spec §9.2 (added 2026-12-22, PR 1446) | fibrewise localisation of a cocartesian fibration at a vertical transport-stable 1-cell marking: q_L : Loc_w(G) → C in Fib(C), with the unit a map of Fib(C), and base change along **every** a : X → C commuting with localisation (comparison inv) | **[argument, two checked proofs]**: Theorem LOC (`universe-classifiers-higher.md` §13, via straightening) and the answered Θ-space proof (without straightening). The base-change line along all maps is the strongest clause: in Theorem K it is the cited statement; the coinductive transfer (§22, (P)) applies because localisation is a colimit and base change along any map in 𝒱 preserves the units' ∞-surjectivity | "Extend classifiers and fibration colimits" (rule); this thread (Theorem K, C5⁺) |
 
 **Differences from the old table (`limits-free-soundness.md` §3.3):**
@@ -208,17 +210,26 @@ the limit of Φ evaluated at the initial model. It exists by row 9 (B17), since 
 
 **Row 8 status:** sound at argument level, given C″, §9 and Lemma S. Remaining: write out Lemma S (this thread), and the independent check. Syntax-side coverage stays with "Encode BREP at general diagrams" (BinderLaws, (C4) encoding). Soundness does not need that coverage, because the semantic clauses hold for every Θ.
 
-## 13. trunc n as a datum (row 6, 2026-12-22)
+## 13. trunc n as a datum (row 6, 2026-12-22) [read 2026-12-22, `reviews/kernel-soundness-13-check-2026-12-22.md`: correct with fixes, applied]
 
-Since S74 and S78, `⋆^{≤n}` is notation for the telescope (C, s_C, ε_C, fill_C), with the `grpd_{max(n+1,1)}` datum and a filler head (`grpd-datum.md`; `trunc-definable.md` §5). Its soundness splits into three parts.
-- *The datum (C, s_C, ε_C^{inv}).* A SUB instance over the k-core plus an `inv` mark, so it is row 10 (Theorem M §10) and row 4.
-- *fill_C.* A filler of a parallel pair u₀, v₀ over P_{n+2}(C). For an n-truncated C the space of such fillers is contractible, so it is a contractible package (§6).
-- *(T-init) and (O-pd)*, now cell clauses. They are sound when μΔ and ⟦Γ′⟧ are the initial algebra and the free object, by chapter 9 §9.1's per-former facts (`marks-soundness.md`, relative to INIT's and ⟦Γ⟧'s rows). INIT's row is now at argument level (§9), and ⟦Γ⟧'s is [paper] (row 3).
-The derivability of those two clauses from other rules (S74(b), lemma W) is a separate question, about redundancy rather than soundness, and is not needed here.
+Since S74 and S78, `⋆^{≤n}` is notation for the telescope (C, s_C, ε_C, fill_C), with the `grpd_{max(n+1,1)}` datum and a filler, and at n = −2 also a point ctr_C : ⊤ → C (`grpd-datum.md`; `trunc-definable.md` §5). Its soundness splits into three parts.
+- *The datum (C, s_C, ε_C^{inv}).* The `grpd_{max(n+1,1)}` cotensor datum: data terms over the lax cotensor, with ε_C marked `inv` (§50, `grpd_k` row). *(Updated 2026-12-22: it was a SUB instance over the k-core in the old kernel.)*
+- *fill_C.* A filler of a parallel pair u₀, v₀ over P_{n+2}(C). It is an entry of the telescope, so for a variable C it is given and nothing has to be constructed. The fillers are the sections of r : [⟦D^{n+2}⟧, C] → P_{n+2}(C). If C is n-truncated, r is an equivalence, so their space is contractible, and it stays so over every parameter and every diagram shape. That makes it a contractible package (P1 of `theorem-r-proof.md`). If C is not n-truncated, there is no telescope, by the soundness of (TRUNC-intro) (spec §9.1). So the telescope denotes the property. At n = −2 the same holds for ctr_C, since C ≃ ⊤. Its higher levels are (T-fill), read in `reviews/g11-small-steps-reading-2026-12-22.md` §3.
+- *(T-init) and (O-pd)* are lemmas (rows 17 and 18 of §40.3: `truncation-of-initial-models.md`, `rule-replacements.md` Part B, with the SUB steps replaced as in §50).
 
-**Row 6 status:** sound at argument level, relative to rows 4, 9, 10 and 11.
+**Row 6 status:** sound at argument level, relative to rows 4 (marks) and 9 (the limits P_{n+2}(C) and the cotensors) of §1 and the `grpd_k` row of §50. (T-init) uses in addition row 11 and the rows of its own derivation.
 
 ## 14. The relational interpretation (after the review, 2026-12-22)
+
+> **Superseded as the statement of record by `theorem-r-proof.md` rev. 3 (PR 2296; checked in PR 2284, repairs T1–T4, T6, T7 applied by its author; T5 by §§47–48 here).** §§14–21 are kept as the history of the argument. Where they differ, the proof file governs:
+> - §14.1–14.2 (shapes, models, statement): proof §§0–1. □ is the EZ Reedy category of span cubes, with 𝔼 factors for (Core_J). The diagram objects are Y_J := Y^{NJ} (§48.1, Lemma B), replacing §21 item 3's rectification.
+> - §14.3 and §18.2 ((E) and (I) former by former; FULL, SUB, DESC): proof §4, packages P1–P10. In K_A the SUB half of P8 is dropped (§50).
+> - §18.3 (DESC in 𝒱^J): P9, with naturality in base change; in Gl, §47 item 2.
+> - §18.1 (positivity lemma) and the graph construction: P5 and P6/P6′ with repair T1 (legs through graphs) and T2 (readings).
+> - §§18.5–18.6 and §20.1 (strict choices, spines, presentations): proof §3, Lemma S, the single place where contractibility is used, with the strictification step written out.
+> - §§20–21 (repairs 1–6; (iii), (v)): absorbed into proof §§4–5; (B) is a composite of chosen cells and (C2) holds by construction.
+> - H6 is split (rev. 3): H6a, the interval 𝔼, holds in every model, C included, so **(Core_J) holds in C without restriction**. H6b, extension of `inv` cells to 𝔼, is used only in (CYL-ind) and `conj`, which is §46's scope.
+> - Scope in Gl: H3 and H5 for Gl^J are §47. The presentation is §48 with §48.1's repairs (marked gluing, Lemma A, Lemma B, one universe).
 
 This replaces C″ (§§3.1, 6) as the route to BREP-β, following review §3. What survives from §6: contractible packages give sections (one section per package), and marks hold pointwise. Choices are keyed to **semantic data** (review §1). A binder's interpretation at γ is a function of its parameters' values at γ and of the family δ ↦ ⟦c⟧(γ, δ). Strict substitution is then immediate by structural recursion, and no rank on instances is needed.
 
@@ -294,7 +305,9 @@ The repository has this argument for chapter 8 alone (Theorem S40(a)′ part 3).
 
 ## 17. Theorem K: hypotheses, revised (replaces §11)
 
-1. Theorem R (§14, §18, §20, §21): sketch, checked twice; presentations by Reedy induction over the cube category (§21 item 3). This includes BREP-β over L, also at Φ = X.
+> **Superseded by §51**, which states Theorem K for the kernel on main and lists its assumptions A1–A5. This list is for an older kernel.
+
+1. Theorem R: `theorem-r-proof.md` rev. 3, argued, checked with repairs applied (PR 2284), with T5 by §§47–48 (§§14–21 are its history); presentations by Reedy induction over the cube category (§21 item 3). This includes BREP-β over L, also at Φ = X.
 2. DESC: marked B17 exists (B17-m, closed); transfer to the coinductive theory sketched (§22), relative to Lemmas Q0 (citation to confirm) and Q1.
 3. INIT's derived lax clause: the side condition (PW), now stated (§19).
 4. Rows 5 (S78), 14, 15, 20 (S40), 22 and gap marks, \ᵐ ("Get the groupoid core by comprehension"), and 16 (S76).
@@ -373,7 +386,7 @@ The check finds the method right, and BREP-β follows at sketch level after five
 - Then each Y_J is an algebraically fibrant S_L-model presenting 𝒱^J, and every restriction (cosieve or projection) is an algebra map. So the coherence interpretation commutes strictly with restriction. Contractible packages at J are chosen *in Y*, i.e. as part of the algebra structure, so they restrict strictly too. Constant points take constant values strictly, because restriction along a projection is an algebra map.
 **[sketch]** To confirm: that Theorem L's construction is (or can be taken to be) cofibrantly generated by boundary inclusions, so that the tensored AWFS exists. That is how `models-comparison-*.md` builds algebraically fibrant models.
 
-**Status of Theorem R:** sketch, checked once, with repairs 1–6 adopted and §20.1 replacing (iii) and (v). The checker has asked for a second reader of the review's new §§2, 3 and 6. Remaining here: §20.1's confirmation, then BREP-β over L moves from open to argument level.
+**Status of Theorem R:** (historical; see the banner at §14 and `theorem-r-proof.md` rev. 3) sketch, checked once, with repairs 1–6 adopted and §20.1 replacing (iii) and (v). The checker has asked for a second reader of the review's new §§2, 3 and 6. Remaining here: §20.1's confirmation, then BREP-β over L moves from open to argument level.
 
 ### 20.2 Precision on §20.1 (self-check, 2026-12-22)
 
@@ -399,6 +412,8 @@ The second reading passes §§2, 3 and 6 of the first review (Lemma P included) 
 5. **Lemma P without (PW).** Lemma P holds for the full source grammar without (PW). In Lemma P the span only *indexes* a diagram, whereas (PW)'s failure needs a directed interval in a Gray slot. So the two do not conflict.
 
 **Status of Theorem R:** sketch, checked twice. **BREP-β over L: argument level (sketch)**, given the presentations of item 3. Row 8 moves from open to sketch.
+
+**Full proof (2026-12-22): `theorem-r-proof.md` (PR 2270), argued, every cube dimension m and cell dimension k, general Φ, and (Core_J) in §46.3's form; independent check pending.** Structure: □ is EZ Reedy with Y_J := the pseudo cotensor Y^(J), Reedy fibrant; Lemma S (strict sections of a package with contractible solution spaces, with the strictification step written out); packages P1–P9 (fillers, limits, factorisations at W ⊗ Dᵏ, INIT/rec/model cells, ∀Δ.Φ, graphs, u and w at general Φ, FULL/SUB, DESC); (B) as a composite of chosen cells, (C2) by construction; (Core_J) by walking-equivalence factors 𝔼 in the cube category. Inputs beyond the sketches: (a) H2(b), relative lifting of equivalences and Y^(–) right Quillen on poset monos (citation to pin); (b) H6, equivalences extend to 𝔼 with 𝒱^𝔼 ≃ 𝒱, which holds in D and in Gl but not in C at tower-sourced cells, (S-conj)'s scope (§46); (c) inside FULL/SUB bodies, row 10's status ((E_FULL)/(E_SUB) in 𝒱^J).
 
 ## 22. DESC: marked B17 and the coinductive transfer (2026-12-22)
 
@@ -545,7 +560,7 @@ Theorem R's proof (§14.2) uses only two things: facts 1–2 for the diagram cat
 2. **Former structure on S_L(Y_𝓕) chosen as the image.** For a former instance whose inputs lie in u's image, choose its interpretation to be u of the syntactic instance. This is well defined because u is injective: the same inputs come from the same syntactic arguments, and a former applied to given arguments is one term. Off the image, choose by §21's induction. Then u is a strict map of *kernel* models.
 3. **Gl over 𝓕.** Present Gl by Y_Gl, the comma of Y_𝒱 and Y_𝓕 along a strict model of G, with the projection π : Y_Gl → Y_𝓕 a fibration. Choose Gl's former structure over the structure chosen in 2, by lifting along π (contractible packages lift along fibrations, as in §21 item 3). Then π is a strict map of kernel models S_L(Y_Gl) → S_L(Y_𝓕).
 4. **Conclusion.** The syntax 𝓣 is the initial strict kernel model. π ∘ ⟦–⟧_Gl and u ∘ (𝓣 → 𝓕) are two strict kernel-model maps out of 𝓣, so they are equal. So the second component of ⟦e⟧_Gl is (the image of) e itself, which is what the last step of the review's §3 needs.
-**[sketch; the step to check is 1, that the replacement can be taken injective on cells]**
+**[sketch; step 1 (injectivity) is not needed: §27's strict pullback M is used instead (§49.1). (G-pres) in step 3 is not an assumption any more: (G-pres′) is proved in §48 with §48.1, and it is the form used (check, PR 2344)]**
 
 ### 26.4 C5⁺, assembled
 
@@ -1551,8 +1566,23 @@ Then the marked gluing, with "m" read on a triple as "the syntactic m-derivation
 | `grpd_k` | yes, orthogonality class | yes, relative test (PR 1550) | (c′): datum terms; (O-init-g) with ⊗ at k = 1 by the core coreflection; (T-init) §39.7 | **yes**, from the datum (PR 1675). FULL-uni accepts a datum as evidence (spec §6.8) | covered, (T-init) by §39.7 and §40 row 17 |
 | `trunc n` | yes | yes | (c′) by datum terms for the per-former lemmas; **open for (T-init) and (O-pd)**, §39.7 | yes, from the datum (Lemma Tr) | covered: (T-init) and (O-pd) by §39.7, and (T-init) is also derived (§40, rows 17–18) |
 | `linv_p` | yes | yes | (c′) via its datum terms | **yes**, from the datum (PR 1675) | covered (the carrier clause of S82 D4 is with its owner) |
-| user schemes | automatic in C | per scheme, Theorem 9.5's hypotheses | (c′) per clause | **what can fail**: closure of the scheme's clauses under transport along D | covered exactly when (d) holds for the scheme (PR 1675) |
+| user schemes | automatic in C | per scheme, Theorem 9.5′'s hypotheses (`mark-schemes.md`, the natural reading: the ∀-factor is a space of natural sections over the core of the parameter object, closed under the limits and base changes of A §3) | (c′) per clause and per evidence form, below the table | **what can fail**: closure of the scheme's clauses under transport along D; with (CYL-ind), conj also carries ind, as the pasting of ind(d) with the interchange of the two conjugations; (S-∀-nat) is the instance | covered exactly when (d) holds for the scheme (PR 1675). |
 | `inv` from towers (entailment certificates into Inv, cyclic fixE projections, (INV-clock)) | — | — | fail in C (§12, Lemma T ⇒) | — | item (h), §38.7: read as Inv-tower marks relative to the syntactic certificate, as A II does for the clock |
+
+**User schemes with (CYL-ind), and its instance (S-∀-nat): (c′) at every evidence form.** For a general invariant A, the displayed part of ind(d) is the transport of d's displayed part along the contraction of the glued E_δ (Theorem 9.5′ item 8, *Gluing*), and the forms below are the case A := the cylinders of inst(e, −) (drafted against R1–R4 of `reviews/s-forall-nat-check-2026-12-22.md`; in house). For each form, how inst(e, −) and nat(e; d) are given in the gluing:
+- *Neutral:* `!`, hyp(x) of (S-mark), (S-sub), and their (S-proj) and (S-∀) instances. nat is primitive. Its displayed part is the action of the displayed natural section on the glued path.
+- *(opq-mark):* neutral in the syntax. The C5⁺ corollary is stated for unfolded terms, and a model interprets o as its body. No cell joins o[σ] to its body.
+- *Computed* (evidence at a ∀-clause is defined as the recipe's natural section, `mark-schemes.md` Theorem 9.5′ item 9):
+  - (S-coh′) and coherence cases: nat is a coherence comparison.
+  - Closure and entailment certificates: these conclude only schemes without ∀-parameters (`mark-schemes.md` §9.2), so they have no ∀-instance of their own. Where a recipe uses a ∀-instance, its nat is the natural section of Theorem 9.5′ item 6′ (by finality over the core of the template's generic context, S2 of PR 2409), as in §46.4.
+  - conj(c; e_c, e): the pasting described in the table row.
+  - (DES) forms inv(…), dinv, dλ and dρ: inverse data, unique up to contractible choice.
+  - Trunc fillers fill_C and ctr: unique up to contractible choice.
+  - (S-intro) witnesses, (GRPD-intro) and (TRUNC-intro) with their (GLB) restrictions, and (GRPD-intro-rel): the witness term's action on d.
+- *Property-valued R:* can, rel(p; e), cut(m; s), intro(e) and the other gap-mark forms. nat is a mark, so nothing is computed.
+- *Tower-sourced:* clock (INV-clock), cyclic fixE, entailments into Inv. These are allowed as the evidence e, read as in item (h) of §38.7. They are allowed in the cells of a parameter cylinder d too (no R1, PR 2195). There the gluing displays them as equivalences (§46.3 step 1). In C's own interpretation they are not paths (§46.1).
+- *Q-comparisons on d* are the primitive judgment e ≈_c e′, at every user scheme, glued as paths over c (§46.3 step 2).
+
 
 **Status:** the lemma and table are written. Two inputs are asked of owners: the lemma for transport of `grpd_k` / `trunc` data along D (requested in grpd-datum §4), and (K2) for the map-level use rule. `mix` is covered by spec §8.1's conj evidence. `linv_p` waits on S82 D4. Item (h) is attempted in §39.6.
 
@@ -1588,6 +1618,8 @@ Then the marked gluing, with "m" read on a triple as "the syntactic m-derivation
 **Why this does not contradict Lemma T ⇒ failing in C.** Lemma T ⇒ is the absolute statement that a tower gives invertibility, and it fails in C because C is not coinductively complete. Here the tower is tested only relative to a right map whose target has every entry already an equivalence, which is exactly what R reflects.
 
 **Difference from the clock.** For (INV-clock), Part II §3 had to show that the new cancellation cells built by the clock also project to equivalences, via the strengthening in the base. Here the certificate marks every entry, so that step is immediate.
+
+**Scope (2026-12-22, `reviews/cyl-ind-attack-2026-12-22.md` §2).** The clock is not covered here but in Part II §3. If (CYL-ind) is added, projections πᵢ at ind evidence of a proof-relevant scheme need a line of their own, given here. *Projections at ind evidence* [sketch, from the review]: πᵢ(ind(A; e; δ′, c, q⃗)) is a new head, so by A3 it needs a cell in D joining it to a treated one. Apply (CYL-ind) to the telescope (a′, c, e′, q) at A := the cylinders from πᵢ(e) to πᵢ(e′), with base the identity cylinder. This turns the comparison q into an `inv` cylinder between the projections, clause by clause, each over the cylinders before it. The base is the identity cylinder for the first clause only. Later clauses' bases are moved along comp. So πᵢ(ind(e)) is joined to πᵢ(e) at the base, and the action of terms along c does the rest. Its displayed value is the transport of the displayed πᵢ(e) along these cells. For a cyclic scheme the later cylinders use the earlier ones literally, so the infinite family is compatible by construction. *Grammar condition* (`reviews/cyl-ind-final-text-check-2026-12-22.md` §1): a certificate member is `plain e` or `inst j σ`, with e and the evidence in σ complete. So the member `inst` (a call to a certificate still being checked) never occurs under ind, conj or any other form. *Finished* certificate evidence fixE is complete evidence and may occur anywhere, also in the cells of c, where §39.6's own row reads it. The condition is decidable (`inst` is a constructor of `Mem`, not of `Evd`) and stable under substitution.
 
 **Inputs.** (i) For entailment certificates, closure of the certificate under the tower's entries, as in step 1. It holds by the certificate grammar, with syntactic membership. (ii) For fixE, the scheme's substitution clause, so that each projection is natural in the scheme's parameters and the unfolded terms live over one context. It holds: (fixE F ok j σ)[τ] = fixE F ok j (σ[τ]). (iii) Projections of a certificate are the recipe's cells (spec §3.9, (S-proj)). As separate heads they would have no displayed value for a proof-relevant scheme.
 
@@ -1666,9 +1698,11 @@ This section puts the argument in one place. It is checked against `spec/kernel-
 
 The rewriting form of (SLOT-coh) is not in the kernel. It is an optional extension (`slot-coherence.md` §2.8, PR 1930), and (SLOT-coh⊗)'s base test does not admit it. **With the optional rewriting extension, the theorem and its corollaries also hold, at argument level and with no condition:** Claim D is proved (`slot-coherence.md` §2.6; checks `reviews/planar-operad-squier-comparison-check-2026-12-22.md` and `reviews/planar-operad-squier-branchings-check-2026-12-22.md`). The extension stays out of the kernel.
 
+**Displayed boundaries (spec §1.1).** The theorem and every row below are unchanged by writing each term argument with its type. The gluing, the span translation (§32) and Lemma C (§38.6) proceed by induction on derivations. Where they compare terms, they compare them up to identity, and two terms are identical exactly when their erasures are, because types are unique. Erasure is a bijection on derivable judgments, and it commutes with substitution. So the syntactic model, its marks and the term models at span vertices are isomorphic under erasure. Opaque arguments are compared literally only in the surface (Q0.3), which is outside this theorem. The corollary for opaque definitions unfolds them first. No row reads an argument's raw form beyond its identity.
+
 **Theorem C5⁺ (marked form).** Let k ≥ 0, and let w, w′ be parallel CaTT terms over Θ of dimension k − 1. (At k = 0 there are no ends.) Then every closed derivable k-cell a : e_Θ w → e_Θ w′ of the kernel is joined to e_Θ v by a cell in D, with fixed ends, for some CaTT term v : w → w′ over Θ.
 
-**Corollary (spec §8.5's form).** e_Θ is an ω-weak equivalence. It is essentially surjective at fixed ends by the theorem. It is injective up to equivalence by C5-full (§10, Theorem K; used in §26.4), : a cell in D between e_Θ v and e_Θ v′ gives a CaTT cell between v and v′.
+**Corollary (spec §8.5's form).** e_Θ is an ω-weak equivalence. It is essentially surjective at fixed ends by the theorem. It is injective up to equivalence by C5-full (§15, which replaced the withdrawn §10, and §40; used in §26.4), : a cell in D between e_Θ v and e_Θ v′ gives a CaTT cell between v and v′.
 
 **Corollary (opaque definitions).** Let a : e_Θ w → e_Θ w′ be a closed derivable k-cell that may use opaque definitions, and |a| its unfolding. Then |a| is joined to e_Θ v by a cell in D, for some v : w → w′. It has the same ends, because they contain no opaque symbol. For a itself this is false: with o opaque of type ⊤ → ⟦D¹⟧ and body η_x, no cell of D joins o to η_x or η_y (`reviews/kernel-soundness-40-check-2026-12-22.md` §2). The corollary uses the conservativity of opaque definitions (spec §1.5, S76).
 
@@ -1678,7 +1712,9 @@ The rewriting form of (SLOT-coh) is not in the kernel. It is an optional extensi
 - (G-a) Unit condition r4/r5: Mod(CaTT)[W⁻¹] ≃ ∞Cat^coind, with natural chart comparisons and right frames in the inductive presentation. Verified (§38.4).
 - (G-b) Parts I and II of A: E_D presents the marked core in C, and C has the factorisation (L, R). Checked (§38.4, PR 1579).
 - (G-c) The strictification of §34.3 and Lemma C (§38.6), with strictness on end faces only. Checked: PR 1595 is an independent reading of the external answer's steps.
-- (G-d) FULL's ms is a property: Inv, Ps, an object mark, or a scheme with a certificate of being a property (spec §6, `chosen-cells.md` §3.5). This is how the spec restricts FULL. The criterion for recognising other property schemes is ledger S35.
+- (G-d) FULL's ms is a property: Inv, Ps, an object mark, or a user scheme with a property certificate, read by (PROP) (spec §3.9). This is how the spec restricts FULL. The certificate replaces S35's semantic criterion (row 54).
+- (G-e) The cell match for DESC: the kernel's componentwise k-cells of Fib(S) and Desc^μ(Γ; γ) are the cells for which the cited descent theorems hold. Rows 19 and 37 and row 6 at R_μ use it, and it was not listed before 2026-12-22. It is now proved in `desc-cell-match.md` (argument level, checked: `reviews/desc-cell-match-check-2026-12-22.md`), relative to the cited descent theorems. The vertical cotensor lemma that it uses is checked in every degree in the same review.
+
 
 ### 40.2 Arguments for rows whose current form had no cover [in-house, 2026-12-22, argument level; independently checked, correct with fixes, applied: `reviews/kernel-soundness-40-check-2026-12-22.md`]
 
@@ -1718,7 +1754,7 @@ Base change in Gl is componentwise, since G preserves pullbacks (§26.1).
 | 3 | Contexts as bases (§3) | A §2, free objects | yes: PR 1583 | — |
 | 4 | (mark), (DES), (DES-inv), (COH) and its clauses (COH-inv), (OP-inv), (OP-ps), (INV-fac), (INV-obj), (PS-fac), (INV⇒PS) (§4) | A §1 item 2 for `inv`; §39.4's lemma for `ps` (cellwise in C) | yes: PRs 1583, 1675; `ps` in C PR 1712 | Part I |
 | 5 | (OBJ-k), (OBJ-seg), clauses that read object marks (§4) | §39.4, proof, "rules that read m" | yes: PR 1675 | (e) of §39.4 |
-| 6 | (LIFT-inv): (LAM-inv), (FULL-inv), SUB's β̄ and ē, DESC_{k+1} fillers (§4) | `marks-soundness.md` §12 cases (a′), (b′) (§38.7); A §§4, 6; §38.3 for DESC | yes: `reviews/kernel-soundness-40-check-2026-12-22.md` §4 (`marks-soundness.md` §12 (1)–(2)); PR 1646 | — |
+| 6 | (LIFT-inv): (LAM-inv), (FULL-inv), DESC_{k+1} fillers, and its instances at (G-abs) and at tr ((FIB-tr)) (§4; `one-lifting-rule.md`) | `marks-soundness.md` §12 cases (a′), (b′) (§38.7); A §§4, 6; §38.3 for DESC; at (G-abs) by row 51 and at tr by row 47, since both are LIFT-stated and their glued lifts are chosen by A §1's criterion (§32.3), so an `inv` premise gives an `inv` lift as at BREP (unread) | yes: `reviews/kernel-soundness-40-check-2026-12-22.md` §4 (`marks-soundness.md` §12 (1)–(2)); PR 1646 | — |
 | 7 | Comparison cells of formers are `inv` (§4) | each former's row below | as the rows | — |
 | 8 | Evidence `!`, inv(…), can(…), conj for `inv` (§4) | A §1, §4 | yes: PR 1583 | — |
 | 9 | Evidence clock(…) (§4) | A Part II §3, relative to the syntactic instance | yes: PR 1579 | — |
@@ -1726,31 +1762,30 @@ Base change in Gl is componentwise, since G preserves pullbacks (§26.1).
 | 11 | Evidence dinv(e), dλ(e), dρ(e) (§4) | §40.2 (d) | yes: `reviews/kernel-soundness-40-check-2026-12-22.md` §3 | A §1 item 2 |
 | 12 | Evidence for `ps`: conj(θ; e_θ, e′) (§4) | §39.4 `ps` row | yes: PRs 1675, 1712 | — |
 | 13 | Evidence for gap marks: intro(e), conj(θ; e_θ; m), cut(m; s) (§4, §8) | §39.4 `mix` row | yes: `reviews/mix-evidence-2026-12-22.md` | C1′ in C (row 33) |
-| 14 | Schemes: (S-mark), (S-proj), (S-intro), (S-∀), (S-sub), (S-coh′); certificates (§4) | §39.4 user-scheme row; tower-sourced `inv` §39.6 | yes: PRs 1675, 1725 | (d) for the scheme, which (S-conj) supplies (row 15) |
+| 14 | Schemes: (S-mark), (S-proj), (S-intro), (S-∀), (S-sub), (S-coh₁) under (COH₁) (P and every scheme its clauses name have no parametrised ∀-clause; `scheme-declarations.md`, PR 2437); all under (SCH); certificates in the one format of spec §3.9 (closure and property, former templates and limit comparisons, mutual greatest fixed point) (§4) | §39.4 user-scheme row; tower-sourced `inv` §39.6; certificates: their recipes are terms, glued as terms, and the certified family is the greatest fixed point of the glued recipes, which contains the glued instances because each template's glued recipe lands in the family (`former-certificates.md` §1, its check §6; mutual cycles are one fixed point over all templates at once) | yes: PRs 1675, 1725 | (d) for the scheme, which (S-conj) supplies (row 15) |
 | 15 | (S-conj) (§4) | `mark-schemes.md` §9.6, projections at conj evidence as terms; then §39.6 | yes: PR 1741, with fixes G1–G4 applied in PR 1755; Agda shadow PR 1761 | — |
 | 16 | Operation symbols of (DES) (§5) | A §1, Part I | yes: PR 1583 | — |
 | 17 | trinit_Δ and the (T-init) filler (§5, §9) | a derived rule: Theorem T (`truncation-of-initial-models.md`) builds it from INIT, DESC, SUB and chapter 8, so its gluing is theirs. Second route: §39.7's Proposition | Theorem T: yes, twice; §39.7: yes, PR 1698 | the current rule (capped and free sorts, `inv` operations X_i → X_i only, nested sorts as sorts of Δ) |
-| 18 | trhom_C, the filler of (T-hom-pt); (O-pd) is derived from it (`truncation-of-initial-models.md` §5.1) | `reviews/t-hom-pt-soundness-and-gluing-check-2026-12-22.md` §2 | yes: the gluing in `reviews/kernel-soundness-40-check-2026-12-22.md` §4; the derivation of (O-pd) in `archive/reviews/theorem-p-truncation-check-2026-12-22.md` | the pasting theorem for Dʲ ⊗ Dᵐ |
+| 18 | *Not an independent row since 2026-12-22.* (T-hom-pt) is a lemma (`rule-replacements.md` Part B), so trhom_C is covered by rows 33 (FULL, with 48), 51 (G-abs), 52 (DESC at v = −) and those of SUB and DESC. (O-pd) is derived from it (`truncation-of-initial-models.md` §5.1) | the lemma: `reviews/t-hom-pt-lemma-check-2026-12-22.md`. For a checker that reads the clause: `reviews/t-hom-pt-soundness-and-gluing-check-2026-12-22.md` §2 | yes: the lemma's check; the clause's gluing in `reviews/kernel-soundness-40-check-2026-12-22.md` §4; the derivation of (O-pd) in `archive/reviews/theorem-p-truncation-check-2026-12-22.md` | none beyond the rows named; for the clause, the pasting theorem for Dʲ ⊗ Dᵐ |
 | 19 | glue^μ, gp^μ, the DESC_{k+1} fillers, the (LOC-fib) data (§5, §7) | A Part III; §32.4, §38.3, §38.10 | yes: PRs 1583, 1625, 1646 | (R1), (R4′) |
 | 20 | Opaque definitions, (opq-mark) (§5) | not glued; the corollary of §40.1 unfolds them first (§40.2 (e)) | yes: `reviews/kernel-soundness-40-check-2026-12-22.md` §2 | — |
 | 21 | Positive contexts: (SORT), (OP), (CELL), base model, companions d°, r° (§6) | A §3; §39.2 with F1 | yes: PRs 1583, 1669 | — |
 | 22 | Nested sources μΔ′ (acc) (§6) | §39.1 | yes: PR 1675 (forward comparison only) | — |
-| 23 | X under Sub(F; π) in a target (§6) | §39.3 | yes: PR 1669 | conical limits only in the slice |
+| 23 | V_d(T) as a target (§6; the Sub form is deleted, SUB is not a rule), by `reviews/kernel-soundness-50-check-2026-12-22.md` §2 (§50 row), second-read in §50 (agree) | §39.3 | yes: PR 1669 | conical limits only in the slice |
 | 24 | Entry marks: `inv`/`ps` on (CELL), `inv` on unary (OP) with S lim, `mix` on a multimap (OP) (§6) | A §3 (correction to former 4); §39.4 | yes: PRs 1583, 1675 | — |
 | 25 | `grpd_k` and `⋆^{≤n}` on a sort over B, relative; absolute when B carries the mark (§6) | §39.2 F2, F4; Lemma Tr (b) relative (`grpd-datum.md` §4.1) for (d) | yes: PRs 1669, 1677; Lemma Tr (b) relative PR 1738; the lid lemma PR 1741 | — |
-| 26 | `linv_p` on a sort over B, as the entries s_d, ε_d (§6) | entries into Sub targets: §39.3; marks §39.4 `linv_p` row | yes: PRs 1669, 1675 | — |
+| 26 | `linv_p` on a sort over B, as the entries s_d, ε_d (§6) | entries into V_d targets: row 23's K_A clause (§50); marks §39.4 `linv_p` row | yes: PRs 1669, 1675 | — |
 | 27 | Relative `grpd_k` on a unary (OP) (§6) | §39.2 F3 | yes: PR 1677 | the relative mark stays primitive in the spec, so (K2) is not used |
 | 28 | BREP: form, leg, intro, β, (higher) Λ on cells, derived η and naturality (§6) | A §§5–6; §36.2; ν coherence §38.6 | yes: PRs 1550, 1583, 1595 | — |
 | 29 | (BREP-cone) at Φ = X_i, a cell of model morphisms (§6) | A §3, contractible strong maps out of the displayed initial algebra | yes: PR 1583 | — |
 | 30 | (BREP-cone) at Φ not an X_i: u and w (§6) | §40.2 (a) | yes: `reviews/kernel-soundness-40-check-2026-12-22.md` §1 | A §6 |
 | 31 | (BREP-mark) (§6) | A §3 for the generic model's marks; §39.2 F4 for the relative `grpd_k` of ∀Δ.X_i → B_i | yes: PRs 1583, 1669 | — |
 | 32 | List apices, multimap entries in Δ and Θ (§6) | A §2 (a multimap is a map out of ⊗) with A §6 | yes: PR 1583 | row 34 |
-| 33 | FULL: form, mark, uni, lift at any boundary; derived η and ⟨α⟩ (§6) | A §4 (displayed Full is a full sub-object on passing points); §39.5 for the lift at any boundary and derived η | yes: PRs 1583, 1669 | (G-d) |
-| 34 | SUB: form, mark, tail, uni, lift with its premise, (SUB-cons); derived η by (SUB-cons) (§6) | A §4, wide case; §39.3 item 5; §39.5 F5 | yes: PRs 1583, 1669 | — |
+| 33 | FULL: form, mark, uni, lift at any boundary; derived η and ⟨α⟩ (§6) | A §4 (displayed Full is a full sub-object on passing points); §39.5 for the lift at any boundary and derived η | yes: PRs 1583, 1669 | (G-d), now read from the certificate: FULL's ms is Inv, Ps, an object mark, or a user scheme with a property certificate (spec §3.9 (PROP)); see row 54 and §52 item 7 |
 | 35 | Fib(X): (CF-1) with τ_ℓ, (CF-hom) at the generic pair, (CF-wh) (§7) | A Part III; §38.10 for τ_ℓ; §40.2 (c) for the generic pair | τ_ℓ yes (PR 1646); generic pair yes (`reviews/kernel-soundness-40-check-2026-12-22.md` §3) | — |
 | 36 | Desc^μ: E_v with its boundary identification, κ_v at even and odd d, read with all components (§7) | A Part III with (R1), (R4′); §38.10; §40.2 (c) for odd d and the reading of the mark | E_v and even d: yes (PR 1646); odd d and the reading: yes (`reviews/kernel-soundness-40-check-2026-12-22.md` §3) | — |
 | 37 | (DESC₀), (DESC_{k+1}), (DESC-cc), (DESC-univ) (§7) | A Part III; §38.10 | yes: PRs 1583, 1646 | (R1), (R4′) |
-| 38 | (DESC-tr) as a lift schema (§7) | §40.2 (b) | yes: `reviews/kernel-soundness-40-check-2026-12-22.md` §3 | DESC-tr in C (cited, verified); §39.7 |
+| 38 | (DESC-tr) as a lift schema (§7). *No longer an independent row (2026-12-22): it is a lemma from rows for DESC at μ = all and INIT (`truncation-descent-derivation.md`). The direct argument stands* | §40.2 (b) | yes: `reviews/kernel-soundness-40-check-2026-12-22.md` §3 | DESC-tr in C (cited, verified); §39.7 |
 | 39 | (LOC-fib) with its functoriality line (§7) | §31 (componentwise, with the comparison into G(Loc) `inv` by the rule's own clause); A §5.3 for the transitions | yes: PR 1583 | — |
 | 40 | Multimaps, shape inputs, planar substitution (§8) | A §2, along D | yes: PR 1583 | row 41 |
 | 41 | (SLOT-coh) and its (HR) clause (§8) | `slot-coherence.md` §2.5 | bare Π: yes (the independent review of the clause, §38.8, PASS WITH FIXES; soundness of the cylinder in `reviews/kernel-soundness-40-check-2026-12-22.md` §4, reread in `reviews/kernel-soundness-40-second-reading-2026-12-22.md` §1); Π with `inv` 2-cells: **no, sketch** (PR 1719) | (SLOT-coh⊗) (`slot-coherence.md` §2.7) meets §41.2 (`reviews/slot-tensor-check-2026-12-22.md`), and its Theorem B rests on §§41–41.3, which are checked. Shapes are restricted to 𝒮 (PRs 1881, 1887, 1895, brute-force recheck passed). The rewriting test is not a base test (PR 1930). The optional rewriting extension is sound too, since Claim D is proved at argument level (§2.6, two checks). `inv` cells of dimension ≥ 3 in Π are refused by the base test: sound, but incomplete (S40) |
@@ -1760,7 +1795,13 @@ Base change in Gl is componentwise, since G preserves pullbacks (§26.1).
 | 45 | Derived rules: the instances of BREP in §6; ⊗, residuals, pairing, evaluation, (GB-cut), (GB-dcut) (§8); INIT-lax under (PW), Gray tensors of contexts, tactics (§10) | derived, so glued as their derivations | — | (PW) in its repaired form (ledger S82 D2) |
 | 46 | Object marks: the clause of Γ ⊢ D m for each object former, the entailments, the mark on μΔ, and the relative `grpd_k` of a map (§4, §6) | clauses that compute a datum are terms; (O-init-g) with ⊗ by the core coreflection; μΔ: §39.2 F4; maps: §39.2 F2, F3, and k-conservative maps compose | yes: PRs 1669, 1675, 1677; `reviews/kernel-soundness-40-check-2026-12-22.md` §4 | — |
 | 47 | (FIB-tr) in lift form: tr_c with one lax lift λ_c, (tr-mark), (tr-lift), (tr-cc); R_μ defined from it (§7, ledger E25) | §43.5 | **yes**: the lift form with the distinguished premise was checked (`reviews/fib-tr-lift-form-check-2026-12-22.md`, PR 2040); the first form had gap G1 (PR 2019) | straightening over B ⊗ ⟦D¹⟧ (spec §9.0 row G⁺; GH 2608.02592 Cor. 2.3.24) |
-
+| 48 | (INV⇒PS) at evidence, `ps by inv(e)`; and Theorem 2.2′'s criterion in the glued category relative to the syntactic image, which rows 49 and 50 cite. *(The clause for (FULL-mark) at maps is deleted: (INV-pt) is derived from (EQ-pt), itself a lemma, row 53.)* | mark transfer (§39.4) for `inv` with A §1 item 2. (c′): the glued Full is read as in row 33, so the displayed components are `inv` at every glued point by definition; Theorem 2.2′'s criterion applies to the displayed cell in the fibre over the syntactic image. `inv(e)`: row of (INV⇒PS), read at the evidence's meaning | **yes**: the criterion in `reviews/inv-pt-check-2026-12-22.md` §6 and `reviews/inv-pt-independent-check-2026-12-22.md`; the clause in `reviews/inv-pt-full-mark-merge-check-2026-12-22.md` §4 | the criterion's relative form |
+| 49 | (GLB): globe restriction of the generic parameter in (MIX-intro) and (GRPD-intro) (the clause for (SUB-uni)'s tail premise is deleted), with 𝔻 → ℕ by INIT; instance (GLB-Σ) (spec §3.9; ledger E27) | row 43 with the glued premise used only at glued globes: a displayed j-cell over a closed syntactic j-cell is a map from the glued 𝔻_j, with U := ⊤; the glued 𝔻 → ℕ is an INIT instance with a fixed base (for (GLB-Σ), the colimit row) | **yes**: `reviews/globe-tests-check-2026-12-22.md` §7 | the reading of generic parameters at points of the glued context; the relative criterion (as rows 43, 48) |
+| 50 | (GRPD-intro-rel) (spec §3.9) | syntactic part: the rule; displayed part: u ∘ q′ over the glued globe, the glued premise, then Theorem 2.2′ in the glued category as in row 48 | **yes**: `reviews/globe-tests-check-2026-12-22.md` §7 | as row 49 |
+| 51 | (G-abs), abstraction over the points of a `grpd_1` object (spec §6.10; ledger E28) | §44.2: A §1 for a LIFT-stated head; displayed solution the inverse of R̃, an equivalence by Lemma 44.1 (relative descent of sections over a glued groupoid) | **yes**: in house (§44), independently `reviews/g-abs-row-51-check-2026-12-22.md` (PR 2094), with F2 applied | Lemma 44.1 steps 1 and 4; DESC in Cat_ω at a groupoid index |
+| 52 | Variance v = − of every rule of spec §9.2 (DESC^−: the D-images of rows 19, 35–39 and 47) (ledger S64(b′)) | by transport along Φ (read by "Prove the whole kernel sound", 2026-12-22, below the table) | **yes**: the reading below, by "Prove the whole kernel sound" (not the row's author); `reviews/kernel-duality-check-2026-12-22.md` (PR 2100) for soundness of the direct rule | `kernel-duality.md` Lemma R and §3 item 5; N(DX) ≅ (N X)^∘ |
+| 53 | *Not an independent row since 2026-12-23.* (EQ-pt) is a lemma of the other rules, for every W (`conjectures/outbox/invertibility-cores-exactness-r6-eq-pt.md`, checked line by line by two threads); `eqpt` names its derived term, with the status of `trhom_C` (spec §3.3, kernel sheet). So it is glued by the rows of the rules its derivation uses: (tr-lift), (tr-cc) and (FIB-tr) (row 47), (MIX-intro) with (GLB-Σ) (rows 43, 49), (G-abs) (row 51), FULL at points (row 33), DESC₀/DESC₁ at both variances (rows 36, 37, 52), limits and cotensors. The earlier direct gluing argument (`reviews/kernel-soundness-50-check-2026-12-22.md` §1) is kept there as history | — | the derivation's checks | none beyond the rows named |
+| 54 | (PROP): the side condition "P is a property", read from a certified template for ≈_P at the generic pair (spec §3.9); used by FULL and by (CYL-ind) at certified entries. It adds no term | the certificate's recipe (the cylinder cells ζ_i with `inv` members) is a term over Δ_P², glued as a term. By the gluing reading of certificates (S91 §3; `reviews/prop-exemption-check-2026-12-22.md` §2, PR 2356), the glued recipe gives, uniformly in the glued pair, an `inv` cylinder between any two pieces of displayed P-evidence over one glued cell. So displayed P-evidence is contractible when inhabited. Repleteness of the reading comes from (S-conj) (row 15), not from the certificate. At shape J, "over one glued cell" means over the whole of J (§52 item 7). That is what row 33 needs for FULL at P, and what §46.3 step 2 needs for a supplied q. In C: for tower-free certificates only (X1 of that check) | part: soundness in D and Gl read in PR 2356; this row's form is new | — |
 ### 40.4 What is not yet checked, with owners
 
 Every row marked **no** is a ledger row:
@@ -1770,7 +1811,17 @@ Every row marked **no** is a ledger row:
 - **The optional rewriting extension** (`slot-coherence.md` §2.8, PR 1930): not part of the kernel. With it, C5⁺ holds with no condition: Claim D is proved at argument level (§2.6). The researchers' answer is `conjectures/answered/planar-operad-squier-{comparison,branchings}-2026-12-22.md`, and both checks passed with no gap (`reviews/planar-operad-squier-comparison-check-2026-12-22.md`, `reviews/planar-operad-squier-branchings-check-2026-12-22.md`). After the node and group collapses, the slot rule's systems are linear, LPO-terminating and orthogonal, with no generators of dimension ≥ 3 (Q3).
 - **E21**: rows 25 and 44, the lid lemma over B. **Closed:** the version over B is the lid lemma in the fibre object H_{B′}, and both the lid lemma (PR 1741) and the reduction (PR 1738) are checked.
 
-Two assumptions are already on the ledger and are not gaps in C5⁺. (G-d) is S35, the property criterion. (T-hom-pt) is a primitive rule whose soundness in C is proved relative to the pasting theorem (row 18), and (O-pd) is derived from it.
+**Row 52, read by "Prove the whole kernel sound" (2026-12-22, in house).** The row holds. It should be argued as a transport inside one glued model, not as "the D-image of the glued model is again a glued model". A derivation may use DESC and DESC^− together, so one Gl has to interpret both.
+
+1. *The automorphism.* Gl is the comma 𝒱 ↓ 𝓛N, and its homs are pullbacks of homs. Define Φ(S, X, s) := (S^∘, DX, s^∘), using N(DX) ≅ (N X)^∘. That isomorphism holds because D_{2,3,…} is a symmetry of CaTT (Theorem D2), so it acts on the CaTT model of closed cells as the total duality, and 𝓛 commutes with ∘ since the class D is invariant. The compatibility cells of the comma are invertible, so reversing the cells of the homs sends the comma to itself and not to the other lax comma. So Φ : Gl → Gl^D is an equivalence. This is the content of "C's coop involution is compatible with the gluing". It holds because the gluing is a pseudo comma. A lax comma would fail here.
+2. *Marks.* Each P_m, and each relative test (b) of §39.4, is invariant under ∘ (`kernel-duality.md` §1.2), so Φ preserves the marked gluing.
+3. *The other formers.* For F outside §9.2, Gl's interpretation of F^D is equivalent to Φ ∘ ⟦F⟧ ∘ Φ⁻¹, because both have the universal property of F^D(X) ≅ F(X^∘)^∘ (`kernel-duality.md` §§1–3). This holds up to equivalence only. D is not a strict involution on syntax: (DES) goes to derived terms (§1.3), and decorations go to equivalent decorations (§3 item 5). So nothing below may use strict equivariance.
+4. *DESC^−.* A §1's criterion for a head is invariant under equivalences of Gl. By 3, its Φ-transport for DESC's heads (rows 19, 35–39, 47) is the criterion for DESC^−'s heads. So DESC^− has displayed solutions, and they are universal. Its former structure is then chosen by lifting along the comma projection (§32.3, item 3 of §26), as for every other former. The strict presentation is used only there, so the lack of strict equivariance does not matter.
+5. *Lemma R* is right. It represents C(W) by induction on entries, and any composite or coherence of earlier entries is a map out of R_{<e} by Yoneda at the generic family. One addition: if a limit diagram may carry `ps`- or gap-marked generators, R needs one FULL step, Full(R; x. e(x) m), for each such entry. FULL takes any mark (spec §6.8). `inv` generators are handled by (DES), as the note says.
+6. *§3 item 5* is right. Base-fixing gives an equivalence relative to Γ, and that is all Lemma R's last clause and step 3 above use.
+
+
+(G-d) is no longer an assumption: it is read from the property certificate by (PROP) (row 54). (T-hom-pt) used to be a second one. It is a lemma now (row 18), and (O-pd) is derived from it.
 
 **Status.** *Row 47, transport along lax cells (needed for R_μ at a partial marking, E25), was added after the theorem was assembled. It has been checked in lift form (§43.5, PR 2040).* C5⁺ holds at argument level for the kernel as it stands, without opaque definitions, and with them after unfolding. It is relative to (G-a)–(G-d) and the cited inputs named in the table. With the optional rewriting extension it also holds, since Claim D is proved at argument level (§2.6, both checks passed).
 
@@ -1969,7 +2020,7 @@ So **Q2 is false for 𝒦 with opaque definitions under full congruence**, at le
   - *Conservativity (corrected after the check):* (O-i) is **not** sound outright. It reduces Q2 to **Q2 for 𝒦 with rigid heads allowed in bodies**, which is still open.
     - Lemma 3.3 needs every head rigid, and under (O-i) only o is.
     - An o applied to bound variables of a body is moved by σ in β's type c[σ]. T_≈ gets c[σ′] ≅ c[σ] by congruence of the leg, and T gets it through the (cone) cells, not through any action of o. So that case belongs to BREP's action at a body containing a rigid head.
-    - An o[σ] whose σ is typed only by conversion has no T-counterpart to abstract back to. No counterexample is known, since rigidity keeps o[σ] out of every T-type, but the reduction must show this (obligation **O2**, this thread).
+    - An o[σ] whose σ is typed only by conversion has no T-counterpart to abstract back to. **O2 is false as stated [argued 2026-12-22, `reviews/semistrict-surface-heads-r7-revised-analysis-check-2026-12-22.md` §5].** An opaque map q with a parameter a : u ⇒ u can have a type that contains a but not u, because FULL's body hides the type of a. Then q[σ] with a : f ; 1 ⇒ f typed by conversion has a T-type that T does not inhabit. The arguments of a rigid head must be compared together with the types they are used at.
     - Subject reduction survives (check §1).
 - **(O-ii) Each opaque definition exports its action.** A rule (opq-act) gives o[C] for every cylinder C : Γ → Cyl(Δ_o), checked once from the body's action b̃, at every level, with the coherences (C2′)–(C5).
   - *Cost:* the trusted base grows by one schematic rule. The action of b must exist, which is the rest of Q2 for the opaque-free kernel. Every change to the body changes b̃, but the interface stays the same, so S76's goal holds.
@@ -2124,3 +2175,457 @@ The pair υ and d of the reading are both fillers at the identity lift, so LIFT�
 **Soundness in C.** tr_c and λ_c are the collage's third component and canonical lax cell (§43.3). (tr-lift) is the collage's universal property for families: pointwise it is the cocartesian property, and at cells of W it is the hom fibrations' cartesian property. Its statement over B ⊗ ⟦D¹⟧ for families is argued, not cited. That is the point to check.
 
 **Gluing (row 47), for the lift form.** (FIB-tr) is now a head with a universal property, stated by LIFT, like DESC and FULL-lift. So A §1 applies as it does there. Choose the semantic tr_c and λ_c as the displayed solution. The (tr-lift) fillers are the inverses of the semantic equivalence R_{s,T}. Their marks hold because those maps are equivalences. (tr-cc) holds at a **distinguished** lift, where the filler is invertible at points and at each cell of W, since its naturality cells compare two cartesian lifts of one base cell. *Corrected 2026-12-22* (`reviews/semistrict-surface-heads-r7-rigid-reading-2026-12-22.md` §7, PR 2036): as first merged, (tr-mark) and (tr-cc) asked only for cocartesian components at points. That made every 2-cell `inv`: at c = 1 over ⊤, any θ with identity components and a non-invertible naturality cell α. The premise is now the whole family, distinguished, and the five derivations meet it (spec §9.2). Checked (`reviews/fib-tr-lift-form-check-2026-12-22.md`, PR 2040): (tr-lift) is sound, the five derivations meet the distinguished premise, and G1 disappears: the naturality cells of tr_c at cells of B are part of the universal solution, not free terms, and (tr-cell) is a derived statement about them.
+
+## 44. (G-abs), abstraction over the points of a groupoid: row 51 [in-house, 2026-12-22, argument level; the rule is checked (`reviews/g-abs-check-2026-12-22.md`, PR 2078), this row is not independently checked]
+
+The rule is spec §6.10, in LIFT form, with the side condition (repairs R1–R3 of the check applied):
+
+```
+(G-abs)   G grpd_1,  q : Y → G,  r : P → Y,  G, Y, P not mentioning g
+          R : Sect_Γ(P → Y) → Sect_{Γ, g : ⊤ → G}(P_g → Y_g),  restriction      ⟹  LIFT for R
+```
+
+### 44.1 Lemma (relative descent of sections over a glued groupoid)
+
+Let G̃ be a glued object whose mark `grpd_1` holds in the gluing: the syntactic derivation, and the displayed component in P_{grpd_1} relative to G(SG) (§39.4). Let Ỹ → G̃ and P̃ → Ỹ be glued maps. Then the glued restriction R̃, from sections of P̃ → Ỹ to families of sections of the fibres over the glued generic point, is an equivalence in the fibre over the syntactic image.
+
+*Proof.*
+1. *The total is a groupoid.* G(SG) is a groupoid, because G sends the syntactic `grpd_1` derivation into P_{grpd_1} ((e) of §39.4). The displayed component is relatively `grpd_1`: its cells are `inv` as soon as their images are. So the total |G̃| is a space.
+2. *Descent in Cat_ω.* A map to a space is a cocartesian fibration, because equivalences lift. Straightening exhibits the total Ỹ as colim_{g ∈ |G̃|} Ỹ_g. So, by the adjunction, maps out of Ỹ over P̃'s base, and with them sections of P̃ → Ỹ, are lim_{g ∈ |G̃|} of the sections of the fibres. Call this restriction R^•.
+3. *The point variable.* A glued term in Γ̃, g is interpreted over the glued comprehension, so it is a family over all of |G̃|, functorial along its paths. That includes the displayed points over each closed syntactic point. This is the reading that rows 33 and 48 use for point binders, here for a term premise. So a glued family over g is exactly an element of the limit in step 2.
+4. *Relative to the syntactic image* (corrected after `reviews/g-abs-row-51-check-2026-12-22.md`, F2). A glued section is a triple: the syntactic section, its image under G, and the displayed section over that image. So R̃ is the fibre product of three restrictions:
+   - R_syn, on syntax, an equivalence by the rule itself (LIFT);
+   - R_G, for the sections of G(SP) → G(SY) over the groupoid G(SG), an equivalence by Cat_ω descent over a space, the argument of step 2 for G(SG);
+   - R^•, on the displayed parts, from step 2.
+   A fibre product of equivalences is an equivalence, so R̃ is one in the fibre over the syntactic image. ∎
+
+### 44.2 Row 51, in full
+
+The criterion is A §1 for a head with a universal property stated by LIFT, as for DESC, FULL-lift and (FIB-tr) (row 47).
+
+1. *Existence of the displayed operation.* For a glued t in Γ̃, g, the displayed abs(t) is the inverse of R̃ (Lemma 44.1) applied to t's displayed component, over the syntactic abs(t). β_t is the counit of that equivalence, which is `inv`.
+2. *The higher lifts.* LIFT_{k+1} fillers are the inverse of R̃ on k-cells of the section objects. Lemma 44.1 is stated for the whole section ω-categories, so they exist at every k, with `inv` comparison cells.
+3. *Universality (C′(a)).* The chosen displayed solution is the inverse of an equivalence, so any other displayed solution is joined to it by a contractible choice. That is "choose the universal one", as in row 47. No cell is chosen separately, because LIFT₁ joins abs(t) with every section whose restriction is t.
+4. *Marks.* β_t and the LIFT comparisons are `inv`: they are comparison cells of an equivalence, and A §1 item 2 applies.
+5. *(d), transport along D.* The operations are inverses of an equivalence natural in (G, Y, P). So conjugating the inputs by `inv` cells conjugates the outputs, and terms that mention abs transport.
+6. *Substitution.* g is discharged and never substituted. Under σ : Δ → Γ, the glued G̃[σ], Ỹ[σ] and P̃[σ] satisfy the lemma's hypotheses again, since `grpd_1` is stable under substitution.
+7. *Spans (route (B)).* An (G-abs) term at each vertex of a span is given by the rule, and the comparison between vertices is by LIFT₁. This is as for (FIB-tr).
+
+| # | Rule | Gluing | Checked | Depends on |
+|---|---|---|---|---|
+| 51 | (G-abs) in LIFT form (spec §6.10; ledger E28) | A §1 for a LIFT-stated head; displayed solution = the inverse of R̃, an equivalence by Lemma 44.1; items 1–7 above | in house, not independently | Lemma 44.1 steps 1 (relative `grpd_1` gives a groupoid total) and 4 (componentwise limits); DESC in Cat_ω at a groupoid index |
+
+### 44.3 The standing constraint, and a check of the existing rules
+
+(G-abs) fixes the reading of a **term** judgment in Γ, g as a family functorial along the paths of G (step 3). That is the reading every term former already has: terms are maps out of the context object, and substitution of a moving point w := p must be sound. The pointwise reading is used only for **mark** premises at point variables: FULL-uni (and through it (INV-pt)), and the (GLB) premises. Marks are properties, so there the two readings agree on what they conclude.
+
+So the constraint is: **no rule may produce a term in a context with a point variable g whose soundness rests only on the pointwise reading.** The standard example is a path b → g at a generic point of a connected G. Over BZ, with (G-abs), it would give a section of the universal cover.
+
+**The criterion** (after the check, F3). At each instantiation, every term a rule produces is either
+- (a) built functorially from its term inputs, or
+- (b) unique up to contractible choice, given its premises.
+
+Under (b), a pointwise choice is automatically functorial. A rule that meets neither condition could produce a term that is correct at each point separately and still not functorial along the paths of G.
+
+Every former, classified (check §3):
+- *(a):* (COH) and the operations, LOC-fib, schemes (proof-relevant ones are already excluded, which is the same constraint), and opaque definitions;
+- *(b):* the truncation fillers (T-hom-pt), (T-fill) and (T-ctr), even when C depends on g; SUB and FULL, whose lifts are unique lifts into monos; (DES), linv/rinv/λ/ρ(e), dinv and the object-atom data; the LIFT-stated heads BREP, DESC, (FIB-tr), INIT, and (G-abs) itself.
+
+(T-fill) at n = −1 and (T-ctr) are safe because their output is unique up to contractible choice at each instantiation. Families over G need not be constant.
+
+No existing rule violates the constraint. It is recorded beside the rule (spec §6.10) and in ledger E28.
+
+**(EQ-pt) against the criterion** *(history: (EQ-pt) is a lemma since 2026-12-23, row 53)* (row 53; `reviews/eq-pt-check-2026-12-22.md` §4). (EQ-pt) concludes a mark. The terms it makes available, v⁻ by (DES) and its cells, are unique up to contractible choice, since v is fully faithful and so the space of lifts (j, e) at each point is empty or contractible. That is clause (b). Its inputs j and e are terms at a generic point w, so they are already families along the paths of Core(W), as (G-abs)'s step 3 reads terms. At the test case BZ the rule produces no path b → w: its first premise fails there (Hom_⊤ = ⊤, Hom_{BZ}(b, b) = ℤ). Like (INV-pt), it moves information from Core(W) to W, and the full-faithfulness premise is what makes that sound. v⁻(w) is joined to the supplied lift j[w] by w ; v⁻ ≅ j[w] ; v ; v⁻ ≅ j[w], an `inv` cell, not a reduction.
+
+## 45. Fib(X) as a finite context: the cocart scheme, and the rows that read it [in-house, 2026-12-22, argument level, unchecked]
+
+The defect, found while encoding DESC in Rocq: Fib(X) was an infinite context, because (CF-hom) is a tower. So DESC₀'s input Desc^μ(Γ; γ) and the (FIB-tr) row's (E, p, …) were not finite judgments. The repair, now in spec §9.2: `cocart`/`cart` are mutually declared proof-relevant schemes, `dist`, `dist-pres` and `cc` are property schemes, and Fib(X) := (E, p cocart). Ledger E29.
+
+**Same meaning.** Tow_cocart(p) is the final coalgebra of the clause functor (`mark-schemes.md` Theorem 9.5), and its elements are the infinite instances of the old entries. The clause cells and marks are the same, so the interpretation is the same in every model. In C, `inv` clauses inside the evidence are read as item (h) of §38.7 reads tower-sourced `inv`, exactly as the old `inv`-marked entries were.
+
+**Finite certificates and R1.** The certificates that conclude cocart are base change and maps between groupoids. Their recipes use only (DES) and coherence evidence for their `inv` clauses: pullbacks of `inv` cells, and the equivalence r^♮ for groupoids. So the towers they produce are genuine in C, with no tower-sourced `inv`. The primitive evidence heads of DESC₀, (LOC-fib) and DESC^− are interpreted by the data that rows 19, 35–39 and 52 already construct.
+
+**The rows.**
+- *Rows 19 and 35–39 (DESC), 47 ((FIB-tr)), 52 (v = −), and (LOC-fib).* Each row constructs the displayed ℓ^♮, η, ε^♮, τ_ℓ and the CF-hom tower for its outputs. Those are now read as the displayed projections of the evidence head. Mark transfer (§39.4) applies to cocart as a scheme:
+  - (a) fibrations are replete;
+  - (b) they are stable under limits and base change, by the certificate;
+  - (c′) holds by the rows' constructions;
+  - (d) fibrations are invariant under conjugation by `inv` cells, through (S-conj);
+  - (e) G sends cocart evidence to fibrations, because the projections are interpreted.
+  No row changes its argument.
+- *`cc` and `dist`* are properties. They are transported cellwise as `ps` is (§39.4 table), and their recursion runs through the cocart evidence.
+- *FULL-mark and unfolding* are unaffected. Unfolding treats cocart evidence like any scheme evidence, and FULL takes `cocart` through its property certificate (`property-certificates.md` §4.1, 2026-12-23), with the test read over the whole of j/J (§52 item 7); F4 predates certificates. Mark transfer (d) for cocart rests on (S-conj) for former schemes, which needs the formers' action on `inv` cells, (Core) (F7).
+- *Check:* `reviews/fib-finite-form-check-2026-12-22.md` passes with F1–F9, all applied here and in spec §§3.9, 9.2 and 9.4, except the owed parts of F3 (the certificate theory for former templates, and the closure of grpd_1 under the comma and the cotensor) and F6 (pinning the mate citation).
+
+**Truncated objects.** *Withdrawn* (F5): Hom_E(x, y) is a hom of [⟦D¹⟧, E], which is not a groupoid, so the hom maps above level n + 1 are not maps between groupoids. A fibrewise version is not needed, because the mark is already one finite premise.
+
+**Open.** An independent check, by "Review the Rocq port". Also: whether (S-∀-nat) is needed for `cc` and `dist`, which have ∀-clauses over generic `dist` cells. They are properties, so nat is trivial there.
+
+
+**The parameter condition S1 at `cocart`** (PR 2409). (CF-wh) is dist-pres, a ∀-clause whose parameter is marked dist, and dist is read from the same declaration's evidence. That is a name of the declaration in a parameter context, which S1 forbids in general. It is fine here because dist uses only ε^♮, which comes from the ∃-clauses: form the towers without (CF-wh), define dist from ε^♮, and then impose (CF-wh) as a property of those towers. So `cocart` and `cart` are a two-stage declaration, each stage satisfying S1.
+
+## 46. Tower-sourced `inv` in C: a counterexample to (S-conj), the rules it reaches, and the gluing case for (CYL-ind) [in-house, 2026-12-22, argument level, unchecked]
+
+Asked by the recheck of (CYL-ind) (`reviews/cyl-ind-recheck-2026-12-22.md` §3) and by the coordinator. Ledger E30.
+
+> **Checked 2026-12-22 (`reviews/kernel-soundness-46-check-2026-12-22.md`); corrections applied below.** §46.1 is correct. §46.2: every former that takes an `inv`-marked entry (INIT, BREP, FULL-uni, SUB-uni, marked limits and colimits) belongs in row (II), and (GB-cut) in row (I). What C models is the kernel without the tower sources. §46.3 holds with three repairs: the comparisons read as a primitive path, a comparison at every user scheme, and a row for ind under a binder.
+
+### 46.1 (S-conj) is unsound in C at tower evidence
+
+C is Loubaton's inductive (∞,ω)-categories (§22.2). ℰ is ORW's walking coinductive isomorphism (arXiv:2603.11005, Def. 5.14). Its tautological arrow f : 0 → 1 has a tower of inverse data (ℰ → ∗ is ∞-surjective, so the data lift against boundaries) and is not invertible in C (ORW Remark 5.15, by Lemma 5.10).
+
+*The main example: P := ps.* Suspend once, so that f has hom-dimension ≥ 1. 1_x is `ps`, and conj along the cylinder c below gives f `ps`. By Theorem 2.2′ that says x ⊗ f is invertible for every x, and for generic x that means f is. `ps` is not a tower, so there is no weaker reading to fall back on. So (S-conj) fails in C whatever is propagated.
+
+*The example at Inv, which shows that the flag is lost.*
+- Context: Γ := (E : ⋆, x, y : ⊤ → E, f : x → y P).
+- P is the proof-relevant user scheme of coinductive inverse data, which is cyclic: P(f) := ∃ g : y → x, ∃ η : 1_x → f ; g carrying P, ∃ ε : g ; f → 1_y carrying P.
+- The cyclic entailment certificate P ⊑ Inv gives f inv by cert(…). It has two templates, because P's η points the other way from Inv's r: the root t, with s = s′ = π_g(t), l := ε, r := the P-inverse of η; and the P-inverse π_g(t), with s = s′ = t, l := the P-inverse of η, r := ε. This is tower-sourced, and item (h) of §38.7 flags it.
+- c is the cylinder from 1_x to f: its sides are 1_x and f, and its filler is the unitor. Its cells are `inv` by can, by cert(…) and by (S-coh′).
+- (S-conj) gives f inv by conj(c; e_c, can).
+
+*Why this is false in C.* The evidence head is conj, which is not on §38.7's list of tower sources. So the conclusion is read as the kernel judgment `inv`, and spec §3.9 justifies conj by "in C, an `inv` cylinder is a path". Interpret Γ in C by E := ℰ, f := the tautological arrow, and P's evidence := ℰ's canonical tower. This interpretation exists, because P-marks are interpreted as P-towers (Theorem 9.5), in every model. Then the conclusion says that f is invertible, which is false in C. It is true if conj passes on the flag, since f does have a tower. So this example shows only that the flag is lost. The `ps` example above shows the failure that no flag repairs.
+
+*Conclusion.* (S-conj) is sound in C only when e_c uses no tower, and §3.9's scope sentence is wrong as stated. Item (h)'s flag does not propagate through conj, or through any evidence form that takes `inv` evidence as input. So (CYL-ind) without R1 is unsound in C for the same reason, and its soundness rests on the marked gluing alone, as for (S-conj) (§46.3).
+
+### 46.2 Every rule that reads `inv` as an equivalence in C, and whether tower evidence reaches it
+
+Tower evidence reaches every rule with an `inv` premise. (S-sub), inv-intro and the evidence forms do not track the source, and a variable marked `inv` can be instantiated by tower evidence.
+
+**(I) Rules whose conclusion is again `inv`.** These are (OP-inv), (INV-fac), (INV-obj), (DES-inv), dinv, inv-intro, (LIFT-inv) and (LAM-inv) at FULL (not at SUB, which is row (II)), (SUB-tail), can and rel. Also in row (I): (S-conj) at a P all of whose clause marks are Inv or schemes of the same kind, since P is then read as a tower throughout and §9.6's projections build the transported tower from cells that exist in C; and (GB-cut_{ρ,n}) at the five unmarked rows, where r : H → B is an equivalence that lifts towers (check §3). In C, a functor sends a tower to a tower, so the conclusion holds in C *as a tower*. These rules are sound in C exactly when their output inherits the flag. Without the flag, each one launders tower `inv` into kernel `inv`, as conj does in §46.1. (DES) itself is sound at tower evidence: its outputs are the tower's components, which exist in C as data. Its `inv` outputs inherit the flag.
+
+**(II) Rules that conclude an absolutely-read mark, or data in a sub-object.** These fail in C at tower input, whatever is propagated:
+
+| Rule | What it concludes | Failure in C at ℰ's arrow |
+|---|---|---|
+| (S-conj) at a P with an absolutely-read clause mark | P at the far end | §46.1 (`ps`) |
+| (CYL-ind), (S-∀-nat) | transport along c | c is not a path |
+| (INV⇒PS); (FULL-mark) with `ps by inv(e)` (row 48) | t ps | ps means "x ⊗ t is invertible for all x" (Theorem 2.2′); x ⊗ f is only a tower |
+| (SUB-cons) | a lift ē into Sub(L; π) with ē inv | the k-core contains only genuinely invertible cells, so there is no lift |
+| (GRPD-intro), (GRPD-intro-rel), (TRUNC-intro) | X grpd_k / trunc | X := ℰ, with inverse data from (DES) on tower evidence; ℰ is not a groupoid in C |
+| (MIX-intro), (target) | t mix | the same, at the square |
+| DESC₀ at a κ_v or a marked comparison that is `inv` by a tower; DESC_{k+1} at θ inv; (DESC-cc) | glue, or fillers | descent (GH, Loubaton) is for genuine equivalences |
+| (LOC-fib) ("up to inv cells") | a localisation that is a fibration | as for DESC |
+| **every former with an `inv`-marked entry in its input**: INIT recursion and BREP's legs at (f : x → x)^inv, marked limits and colimits, localisations | the recursor | Y := ℰ with 0 and 1 identified, f the image of u. μΔ is Bℤ, and a map Bℤ → Y sends the generator to an invertible loop, i.e. 1ₓ, which is not joined to f (no tower joins them: Y's completion is Bℤ) |
+| (FULL-uni) at c(p) := p `inv` | a lift of the point f into Full(Hom_Y(x, x); p inv) | a lift is an invertible loop joined to f |
+| (SUB-uni) at the profile `inv`; (LIFT-inv)/(LAM-inv) at SUB | a lift of Bℕ → Y (given by f) into the core | the core of Y at x is a point |
+| (GB-cut) at (×-out) and marked evaluation, when b's `mix` came from (MIX-intro) or (INV⇒PS) at a tower | the cut | the failure belongs to those two rules |
+| (EQ-pt) (row 53) | v inv | v : {0} → ℰ, with θ : const₀ ⇒ 1 lifted against boundaries: both premises hold by towers, and 0, 1 are distinct points (`reviews/eq-pt-check-2026-12-22.md` §2). Sound in D for all evidence, in C for tower-free evidence, and in the gluing | *Since 2026-12-23 (EQ-pt) is a lemma; its scope in C is that of the rules it uses, of which (MIX-intro) and (tr-cc) at `inv` premises are row (II).*
+
+Rules that take *grpd_k* as premise, such as (OBJ-k), (OBJ-seg) and (G-abs), are consumers. They are affected only through a grpd_k concluded by a row (II) rule.
+
+**(III) No `inv` premise:** (COH-inv), (T-fill), (T-inv), (T-ctr), (U-⊔), (U-∅), (A1), (C1′), (a′), (T-loc), and BREP-β and the INIT rows at signatures with no `inv`-marked entries.
+
+**BREP at an `inv`-marked entry of Θ.** Row (II), by the INIT row of the table (the legs). The separate question of BREP-cone between two given models with tower components is open, and not needed: it arises only with tower sources, where C is not used as a model.
+
+**What C still models.** *Corrected:* C models the kernel without the tower sources (INV-clock, cyclic certificates and fixE for `inv`, and entailments into Inv, which covers a user scheme shaped like Inv with an entailment into Inv; §51). Property certificates with a tower-sourced `inv` member are therefore not in that kernel either (X1 of `reviews/prop-exemption-check-2026-12-22.md`), and FULL and (CYL-ind) in C depend on this. "Every row-(II) rule restricted to tower-free evidence" is not closed under substitution, since an `inv` variable may be filled by a tower. The full kernel, with tower evidence reaching row (II), is modelled only by the marked gluing over C, in which every `inv` cell, tower-sourced included, is displayed as an equivalence (§39.6), and by D, where Lemma T ⇒ holds. So "C as a model" in the earlier soundness claims means one of two things: the restricted kernel, or the 𝒱-base of the gluing. Spec §3.9's scope sentence for (S-conj) is corrected accordingly.
+
+### 46.3 The gluing case for (CYL-ind): ind(d) at c is the transport of d, tower-sourced c included
+
+Gl is the pseudo comma 𝒱 ↓ 𝓛N, with 𝒱 = C (§23), read with the marked realization of Part I, in which every cell of D is realized as an equivalence. D includes the tower-sourced cells, by (h1).
+
+1. *Every cell of c is an equivalence of Gl.* Its syntactic component lies in D, so the marked realization makes 𝓛N(c) an equivalence. Its displayed component is an equivalence by §39.6 (and by Part II §3 of the marked-gluing answer for the clock), relative to the right map s, which every interpretation of a type satisfies. A cell of a pseudo comma is invertible when both components are.
+2. *The glued E_δ is contractible.* Both components are based path spaces of cores: the syntactic one in the marked realization, and the displayed one in C. A pseudo comma of contractible objects over a contractible object is contractible. Three points (check R1, R2):
+   - *Comparisons as a primitive path (R1).* The adopted rule has a primitive judgment e ≈_c e′. On the displayed side, q is read as a path over c between displayed towers, so (e′, q) ranges over a based path space. On the syntactic side, a closed point (δ′, c, q) is joined to (δ, 1, refl) by (CYL-ind) itself, at A := the cylinders from (δ, 1, refl) to (δ′, c, q) with d := 1. That is a derivation in the syntax, so it is not circular, and the same argument one level up gives contractibility.
+   - *Every user scheme is compared (R2).* Without a comparison at a property-certified user scheme, E_δ is contractible on the displayed side only if the scheme is a property there, and a certificate that rests on the coinductive reading does not give that (`reviews/cyl-ind-attack-2026-12-22.md` §1). So step 2 needs the comparison at every user scheme, property-certified ones included. The built-in marks are fine. This is a change to draft §5.1, owned by S66.
+   - *Supplied comparisons (spec §3.9, X4 of PR 2356; G1 of `kernel-coverage.md`).* The rule now distinguishes two kinds of compared entry. At an entry whose scheme Q has a property certificate, q is **supplied** as cert_Q(conj(c; e), e′), not free. At `trunc n`, `linv_p`, the gap marks' compared entries and every uncertified user scheme, q is free. In both cases E_δ is a based path space. At a free entry, (e′, q) ranges over a based path space as above. At a supplied entry, the certificate makes Q-evidence over one cell contractible in D and in Gl (row 54), so the pair (e′, q) with q supplied ranges over a contractible space too, and the centre (δ, 1, refl) is the instance at e′ := e. So R2 now reads: every user scheme is compared, by a free q or by the certificate's q. On the syntactic side the supplied q is a term, so substitution stability is syntactic.
+   - *Object entries.* A point is a closed object Z′ with an `inv` map from Z, and contractibility there is the univalence of the gluing at objects. It holds, because triples are taken over a univalent base.
+*(Core_J)* (stated once, used in steps 3 and 5 and in §46.4; final-text check §4). For every J in □_Λ, the interpretation of each former in J-diagrams is natural on the core of its parameters in J-diagrams, evidence and binder bodies included, compatibly with end faces (E) and projections (I).
+
+3. *The glued A is a family over the glued E_δ.* Its formers are interpreted in Gl functorially on cores, or unique up to contractible choice. This is §44.3's criterion, which Gl's formers meet because they are chosen by lifting along the comma projection (§32.3). Its marks satisfy transfer (d) along D-cells. For `grpd_k`, `trunc` and `linv` this is Lemma Tr along any D-cell (§39.4). For `inv` it is item (h). For `ps` and user schemes it is the §39.4 table. Gap marks and the bare atom are excluded by the scan.
+4. *ind(d) is the transport.* Gl interprets ind(A; d; δ′, c) as the pair: the syntactic term, and the transport of d's displayed part along c's displayed part. The criterion of A §1 asks that s of the displayed part agree with 𝓛N of the syntactic part. Both are sections of the family 𝓛N(A) over the contractible 𝓛N(E_δ), and both have the value 𝓛N(d) at the centre, up to 𝓛N(comp). Sections of a family over a contractible base with a fixed value at the centre form a contractible space. So the two agree, up to contractible choice, and comp is displayed as the transport along the constant path. This is "choose the universal one" (A §1) for a head whose universal property is the contractibility of E_δ. It needs p ↦ 𝓛N(ind(d)[p]) to be a *section*, natural along the paths of E_δ. That comes from the syntax: ind(d) at the generic point is a term over Γ, E_δ, so it acts on cylinders between points of E_δ and on their composites, by (CYL-ind) itself (`cylinder-induction.md`, Lemma 2 and Theorem 5). So step 4 is at a point, and step 5 uses it.
+5. *ind under a binder (R3)* [sketch, from the check; second reading by "Review the Rocq port"]. A term ind(…) may occur in the body of a BREP, and then Theorem R needs its value at diagrams of models, whose legs are arbitrary strong maps.
+   - For a diagram shape J, the translated cylinder c^J has `inv` cells at every vertex and `inv` transitions, so it is an equivalence of J-diagrams.
+   - Based path spaces in a category of diagrams are contractible for every J, since equivalences of diagrams are detected at the vertices. So steps 2–4 apply in Gl^J, with A a family by (Core_J).
+   - *End faces.* Write M_J for the compatible data on the end faces. A(J) → E_δ(J) ×_{M_J E_δ} M_J A is a fibration by §21's Reedy fibrant presentation, and the centre is a trivial cofibration into E_δ(J). So a section with the prescribed centre and faces exists, unique up to contractible choice. At a degenerate cube, take the section of its root. This gives (E) and (I) of Theorem R.
+   - On the syntactic side, the vertices are given by the terms ind(…), which are natural sections (step 4). Over a leg, the two composites are sections of one family over the contractible E_δ at the apex, and d's square joins them at the centre. So a square exists, unique up to contractible choice, and it is `inv` when the data is.
+   (S-conj) needs no such row, because §32.3 (B2) translates conj componentwise.
+
+*Where a failure was looked for.*
+- (i) A displayed cell over a tower-sourced cell that is not an equivalence. Excluded by §39.6, but only for objects in the right class. An object of Gl that is not the interpretation of a type is never a fibre of A, so it does not arise.
+- (ii) A mark in A whose transfer (d) fails along a tower cell. The table of §39.4 gives (d) along every D-cell for every mark except the gap marks, which the scan excludes.
+- (iii) The 𝒱-component alone. ⟦c⟧ in C's standard interpretation is not a path, which is §46.1, but Gl never uses that interpretation.
+- (iv) Q-evidence at the far end that is not compared. Excluded by the primitive comparison e ≈_c e′ (R1), at every user scheme (R2).
+- (v) Lax cylinders. Excluded by the rule.
+
+I found no case where the ind case fails and (S-conj)'s case holds: (S-conj) is the instance A := the evidence of P, by the same steps. The check agrees. **The decision of `s-forall-nat-draft.md` §5 stands, given R2 at user property schemes.**
+
+*Status.* Checked with R1–R3, which are applied here (`reviews/kernel-soundness-46-check-2026-12-22.md`). Step 5 and the §39.6 line on projections at ind evidence are sketches, and "Review the Rocq port" second-reads them. It rests on §39.6 and Part II §3 (checked), on Part I's marked realization, and on the criterion of §44.3.
+
+### 46.4 Naturality on invertible changes: BREP with an open body, and ∀-clauses [in-house, 2026-12-22, argument level, unchecked]
+
+This is what step 3 of §46.3 uses, namely (Core) at the two cases the coordinator named and at the residue of the second reading (`reviews/cyl-ind-check-2026-12-22.md` §11 item 2).
+
+- **BREP with an open body** (corrected by the final-text check §4). The problem includes BREP-β at every model, and β at x is built from ⟦c⟧ at the span shape Λ on the graph of the recursor (§14). So the induction hypothesis is (Core_J) of §46.3, at every shape. For BREP at J, let d be a path in the core of Γ at J, and pull it back along J × Λ → J.
+  - By (Core_{J×Λ}) for the body, ⟦c⟧ at J × Λ moves along it.
+  - By (E), the action at the two ends is the action on the cone and on c at x. By (I), the apex over the constant part does not move. This is strict for values in C. In Gl, where §46.3 reads the rule, (I) holds up to the cell κ_t in D (§32.1, Lemma C; §47.1 item 4), so the apex moves by the identity conjugated by κ_t. κ_t is given by a term, so it is natural along the path d, and the conclusion is unchanged.
+  - So the cone, the recursor and β move together. Higher paths are the same with a higher path in the core. Λ on cells uses the body α in place of c.
+  - If Δ depends on Γ, the initial models μΔ_x form a family over the core, since INIT is unique up to contractible choice.
+  - Status: that of Theorem R: a full argued proof, including (Core_J) by 𝔼-factors (`theorem-r-proof.md` rev. 3, PR 2296). Checked in `reviews/theorem-r-proof-check-2026-12-22.md` (PR 2284), with a second reading in `reviews/theorem-r-rev3-and-gluing-47-check-2026-12-22.md` (PR 2344). (Core_J) uses only H6a, the interval 𝔼, which holds in every model. H6b is used in ind and `conj`, not here.
+  - Tower-sourced d adds nothing: in Gl, d is an equivalence (§46.3 step 1), and the argument uses only that.
+- **∀-clauses.** The interpretation of evidence at a ∀-clause is a natural section. For a variable it is given (`mark-schemes.md` Theorem 9.5′ items 3′ and 8a). For a computed form it is *defined* as the recipe's values with the naturality data that (Core) gives the recipe, and for ind and conj it is the transported section. So inst at a neutral form, after substitution of computed evidence, is the recipe's value by definition, and so is its action: this is the substitution lemma, and `can` is not used (its interpretation would presuppose it). Certificates have no ∀-clauses (`mark-schemes.md` §9.2); Theorem 9.5′ item 6′ covers the clauses below. Parameter-free mark clauses, such as cocart's, are single instances, where natural and product readings agree.
+- **Residue of the second reading.** The second reading reduced the gluing step to "A's transport is given by a term over Γ, E_δ". What was left were neutral ∀-instances and formers whose action term is not written. Semantically, neutral ∀-instances are the previous bullet. A former whose action term is not written is covered by (Core) through its interpretation, (a) or (b) of §44.3. That is what soundness needs. The syntactic action term is Lemma 2's output and is not used by the soundness proof.
+
+*Open:* Theorem R's status bounds the BREP case and step 5 of §46.3. It is checked twice (PRs 2284, 2344). What remains is folding PR 2344's repairs into `theorem-r-proof.md` (the centre of the composite graph, §1.1 there, and the path of P10 in E_δ, §1.3), and a reading of the two new pieces, the package Gr_n and the path in E_δ for ind. Second reading of this section: `reviews/cyl-ind-final-text-check-2026-12-22.md` (PR 2249), repairs of §§1, 3, 4 applied here; reread after those repairs (2026-12-22), holds at argument level relative to Theorem R.
+
+## 47. H3 and H5 for Gl^J: Theorem R in the gluing (T5 of `reviews/theorem-r-proof-check-2026-12-22.md`) [in-house, 2026-12-22, argument level; checked with repairs, §47.1]
+
+`theorem-r-proof.md` states H3 (formers in 𝒱^J) and H5 (initial models in Mod_J(Δ)) for a presentable 𝒱. Gl is the pseudo comma 𝒱 ↓ G, G = 𝓕̂(⊤, –), and its syntactic component ranges over closed syntactic objects, so Gl is not presentable. Presentability is used only for *existence* (Adámek–Rosický). This section gets existence vertexwise from the Gl rows instead, and assembles J-diagrams by the proof's Lemma S, which needs only Reedy fibrancy.
+
+**0. Set-up.**
+- *Diagrams of a comma.* Fun(J, –) preserves pseudo commas, so Gl^J ≃ 𝒱^J ↓ G^J. An object is (S, X, s), with S : J → 𝒱, X : J → 𝓕̂ (strong transitions), and s : S ⇒ G X, pseudo-natural. G^J is G applied vertexwise.
+- *Presentation.* Y_Gl is the comma of Y_𝒱 and Y_𝓕 along a strict model of G, with π : Y_Gl → Y_𝓕 a fibration (§26.3 item 3). The proof needs (a) mapping spaces with lifting of equivalences along fibrations (its Lemma 2.3, standard in any model category) and (b) J ↦ Gl^{(J)}, the pseudo cotensor, Reedy fibrant over □. *Input (G-pres):* Y_Gl carries the gluing model structure along a right Quillen strict G, simplicial, with fibrant objects the triples with s a fibration. This is what §26.3 already assumes. It is the one hypothesis here that is not a rule row, and it is recorded below as open.
+- *Lemmas 1.2 and 1.3* (end faces, projections) hold in Gl^J. The cubes are finite, so Ran and constant diagrams need only finite limits and colimits, which Gl has componentwise (limits) or with the canonical comparison (colimits).
+
+**1. The principle: vertexwise existence plus contractible packages.** *[Corrected in §47.1 item 1: only for formers computed vertexwise.]* Let F be a former whose solution space at a single object of Gl is contractible (every former is, by §44.3's (a)/(b) and the proof's packages P1–P9). Then F exists in Gl^J:
+- At each vertex j, the Gl row gives a solution F(j).
+- Over each transition λ : j → j′ (a strong map), the comparison of λ_*F(j) with F(j′) is a solution of the problem at j′ restricted along λ, so it lies in a contractible space.
+- The cells between composites are again in contractible spaces.
+
+So the data form a package over J with contractible solution spaces, and Lemma S gives a strict section of Gl^{(J)}, with prescribed end faces by the Reedy lifting of its inductive step. This replaces "𝒱^J is presentable". The output is *pointwise* the Gl former, which is what Lemmas 1.2 and 1.3 need.
+
+**2. H3 for Gl^J, former by former.** The syntactic component of each is the kernel's own former applied at each vertex of X, with transitions by the former's action on strong maps. Like INIT and limits at the apexes, this is as in §26.2 and `parametricity.md` §6.4.
+- *Limits, cotensors, homs, residuals.* *[Corrected in §47.1 items 1–2: homs and residuals are not vertexwise and G does not preserve them.]* G preserves them (it is representable, §§26.1, 27, lax cotensors by disks). So they are componentwise in Gl, and in Gl^J they are computed vertexwise, which is the limit in a diagram category. No package is needed.
+- *Colimits and ⊗.* Displayed part colim S (resp. S ⊗ S′) with the composite comparison to G(colim X) (resp. G(X ⊗ X′)). At a vertex this is Gl's row (§23 step 2, §24). Its transitions are induced, so this is a package of type (a).
+- *INIT.* See H5 below.
+- *FULL and SUB.* *[Corrected in §47.1 items 1 and 4: FULL is an end over j/J, not vertexwise, and its syntactic side is the span translation.]* Componentwise sub-objects, at each vertex by Gl's rows. In Gl^J this needs (E_FULL) and (E_SUB) in 𝒱^J *and* in 𝓕̂^J. The syntactic side is the kernel's own FULL and SUB, which are natural along strong maps by FULL-uni and SUB-uni. The displayed side is row 10. Status: row 10's.
+- *DESC at every k.* At a vertex, rows 19 and 35–39 in Gl. Naturality in base change, which H3 asks for: the glued DESC-univ (row 37) gives that glue commutes with base change along any map of Gl. Along a strong transition λ, base change of the glued descent data is the glued descent data of the base change, by the same row. So the vertexwise equivalences Fib(colim^μ γ(j)) ≃ lim Fib(γ(j)) assemble, and the solution space of §4's DESC package is a fibre of an equivalence at each vertex, hence contractible.
+- *The LIFT-stated heads and (G-abs), (FIB-tr)* (and formerly (EQ-pt), now a lemma). Each is chosen in Gl by lifting along the comma projection with A §1's criterion (§32.3). The criterion is a universal property at each vertex, so it gives a contractible package, and principle 1 applies.
+
+**3. H5 for Gl^J.**
+- *At a point* (§§34.7–34.10). μ_Gl := (μ′, μ_𝓕, s): μ_𝓕 is the syntactic initial model, and μ′ is the initial Δ′_{μ_𝓕}-algebra in the slice 𝒱/G μ_𝓕, built with the displayed signature S′, T′ (§34.7, corrected) and the displayed terminal t_Δ for based sorts (§34.10). For a glued model σ = (σ′, σ_𝓕, s), Map_{Mod_Gl}(μ_Gl, σ) is the space of pairs: a syntactic recursion μ_𝓕 → σ_𝓕, and a displayed recursion over it. The first is contractible by the kernel's own INIT, with η and the higher (C1)–(C4) as cells (§9 (i)). The second is contractible by §34.7's displayed recursion, Map_{Δ′}(U₀′, f*U). The fibration of the first over the second has contractible fibres over a contractible base, so the total is contractible.
+- *At J.* Mod_J(Δ) has strong morphisms. Let μ_J be a J-diagram whose vertices are μ_Gl at the parameters of each vertex, with transitions given by rec along the strong transitions of the parameters. These exist and are assembled by principle 1, because rec has a contractible solution space at each vertex.
+- *μ_J is initial in Mod_J.* For σ in Mod_J, Map(μ_J, σ) is the homotopy limit over J (a finite Reedy limit, by (b) of §0) of the spaces Map(μ(j), σ(j)) and of the spaces of naturality cells over the transitions. Each Map(μ(j), σ(j)) is contractible by the point case. A naturality cell over λ : j → j′ is a cell between two model maps μ(j) → σ(j′) (σ_λ ∘ f_j and f_{j′} ∘ μ_λ), and the space of such cells is a path space of the contractible Map(μ(j), λ*σ(j′)), so it is contractible. A finite homotopy limit of contractible spaces is contractible. ∎
+- *Marked and nested signatures.* §34.11 ((PAR) sources, `grpd_k` on operations) is vertexwise as well. Its graph construction (§34.11 item 2) is the proof's §4.6 graph lemma at a point, so it is unchanged at J.
+
+**4. What this gives.** *[Corrected in §47.1: (G-pres) is proved as (G-pres′), and Theorem R in Gl is the relative form.]* With §§1–3, Theorem R holds in Gl^J at the status of `theorem-r-proof.md` with T1–T4, T6 and T7 applied, relative to (G-pres) and row 10 (FULL, SUB). So (CYL-ind) with tower evidence (§46.3), C5⁺ and conservativity inherit the same status, and not a sketch. (Core_J) holds in C without restriction (T6, H6a). H6b, the extension of `inv` cells to 𝔼, is needed only where an `inv` cylinder is read as a path (ind, conj), and it holds in Gl by §46.3 step 1.
+
+**Open.**
+- (G-pres): *replaced by (G-pres′), proved in §48*: Y_Gl is an algebraically fibrant object of 𝓜_or presenting Gl, with π a fibration, which is all that Lemmas 2.1 and 2.3 and §26.3 item 3 use. §26.3's step 1 (an injective replacement) is a separate open point.
+- An independent check of this section.
+
+### 47.1 Repairs after the check [applied 2026-12-22]
+
+Checked in `reviews/theorem-r-rev3-and-gluing-47-check-2026-12-22.md` (PR 2344), §2. The conclusion of item 4 stands, at argument level, with these four repairs.
+
+1. **Principle 1 only for vertexwise formers.** The vertexwise construction of item 1 applies to formers computed vertexwise in J-diagrams: limits, colimits, ⊗, INIT, glue and localisation. Homs, residuals and FULL are not computed vertexwise, because a strong map gives no map between the homs at the two ends. At j they are finite ends over j/J (filed answer, `conjectures/answered/` A §5.2; `theorem-r-proof.md` Lemma 1.2). Right maps are closed under these ends, so the Gl rows still apply to them.
+2. **G does not preserve homs or residuals.** Their glued interpretation uses the displayed forms of A §2, not G applied to the hom. For colimits and ⊗, the displayed part is the right factor of the composite colim S → G(colim X) (resp. S ⊗ S′ → G(X ⊗ X′)). For INIT, the displayed algebra is initial among algebras whose carrier is right over Gμ (A §3).
+3. **INIT in Mod_J.** The initial model is right when models restrict along the parameter transitions. Its homotopy limit is taken over all chains of J, not only over vertices and arrows. For signatures without that restriction, A §5.2 is cited.
+4. **The syntactic side is the span translation.** The syntactic component of a glued J-diagram is the span translation of the term, not a solution chosen at closed points. FULL, (MIX-intro), (GRPD-intro), (G-abs) and ind (and formerly (EQ-pt), now a lemma) have premises at a generic point, which closed points do not detect. So (I) holds only up to the path of Lemma C (§32.1, κ_t), and Theorem R in Gl is the relative form. (E) and (S) stay strict. The relative Lemma S chooses only the displayed part, over the translation. Its match with the kernel's β is A §6.
+
+**Status.** Theorem R in Gl^J holds at argument level in the relative form of item 4, with the plan checked (PR 2344). It rests on the package Gr_n and the path in E_δ for P10, now in `theorem-r-proof.md` rev. 4 and second-read there (PR 2355), and on row 10 for FULL. (G-pres) is no longer an assumption: §26.3 only assumed it, and §48 with §48.1 proves the weaker form (G-pres′) that is used.
+
+## 48. (G-pres) as a theorem: a fibrant presentation of Gl [in-house, 2026-12-22, argument level, unchecked]
+
+> **Checked 2026-12-22 (`reviews/kernel-soundness-48-check-2026-12-22.md`): the construction holds, with repairs to fold in.** (1) Step 3 needs that − × N[1] preserves local equivalences (Lemma A there). (2) The Gl below is §23's unmarked comma. C5⁺ (§40) and (CYL-ind) (§46.3) use the marked gluing: C, E_D, and s right. The same proof works, since the right triples form a fibration over it. (3) Over the cubes one needs a Reedy fibration over the syntax: use the powers Y^{NJ} (Lemma B there). (4) One universe suffices, so H7′ is not needed. (5) The injective replacement of §26.3 item 1 is not open: §27 withdrew it.
+
+§47 recorded the input (G-pres): "Y_Gl is a simplicial model category with Reedy-fibrant pseudo cotensors". That is more than §§26.3 and 47 use. What they use is the following weaker statement, which is provable.
+
+**What is used.** `theorem-r-proof.md` asks two things of its ambient 𝒱:
+- H1, that 𝒱 is presented by an algebraically fibrant object Y of 𝓜_or;
+- H2(b), that J ↦ 𝒱^{(J)} is an ∞-functor □^op → ∞Cat_ω.
+
+From these, its Lemma 2.1 builds the Reedy fibrant strict presentation Y_•, and its Lemma 2.3 lifts equivalences along fibrations between fibrant objects. No model structure *on* Y is used: 𝓜_or is the model category, and Y is one fibrant object in it. §26.3 item 3 asks in addition that the projection π to the syntax be a fibration. So (G-pres) can be replaced by:
+
+> **Theorem (G-pres′).** There is an algebraically fibrant object Y_Gl of 𝓜_or that presents the pseudo comma Gl = 𝒱 ↓ G, together with a fibration π : Y_Gl → Y_𝓕 that presents the projection to 𝓕̂, and a map Y_Gl → Y_𝒱 that presents the projection to 𝒱.
+
+With it, H1 holds for Gl. H2(b) holds for every (∞,ω)-category, Gl included. So Lemmas 2.1 and 2.3 apply to Gl verbatim, and so do §47 and §26.3 item 3.
+
+**Proof.**
+1. *The pieces.*
+   - Y_𝓕 is the fibrant object that presents 𝓕̂ (§26.3 item 1).
+   - Y_𝒱 is a fibrant object that presents 𝒱 (H1). 𝒱 is the large (∞,ω)-category of small ones, so Y_𝒱 lives in the copy of 𝓜_or built in a larger universe. *Size:* this uses a second Grothendieck universe U ∈ U′ in the metatheory (H7′). This is metatheory only; the kernel gets none. Alternatively, Y_𝒱 can present the full sub-(∞,ω)-category of 𝒱 on a set of objects that contains the interpretation and is closed under the formers. That is a set because the syntax is countable. Then H7 alone suffices, at the cost of restating initiality inside that sub-object, which every package of §47 does anyway.
+2. *G as a map.* G = 𝓕̂(⊤, –) is an ∞-functor 𝓕̂ → 𝒱. Every object of 𝓜_or is cofibrant, because the cofibrations are the monomorphisms (H2(a)), and Y_𝒱 is fibrant. So G is presented by a map G̃ : Y_𝓕 → Y_𝒱, unique up to homotopy.
+3. *The arrow object.* Let P := Y_𝒱^{(Δ¹)} be the cotensor of Y_𝒱 by the walking arrow, for the cartesian internal hom of 𝓜_or. This internal hom is what presents Fun(Δ¹, 𝒱) with pseudo-natural squares. It is the J = Δ¹ instance of H2(b), and it is fibrant, by Lemma 2.1's argument at the poset Δ¹. The inclusion ∂Δ¹ ↪ Δ¹ is a monomorphism, so (ev₀, ev₁) : P → Y_𝒱 × Y_𝒱 is a fibration. This is the matching map of Lemma 2.1 step 3 at this shape.
+4. *The comma.* Put Y_Gl := Y_𝒱 ×_{Y_𝒱} P ×_{Y_𝒱} Y_𝓕. Concretely, Y_Gl := P ×_{Y_𝒱 × Y_𝒱} (Y_𝒱 × Y_𝓕), along (ev₀, ev₁) and 1 × G̃.
+   - It is a strict pullback of a fibration between fibrant objects, so it is fibrant and a homotopy pullback. So it presents the pseudo comma 𝒱 ↓ G, whose objects are (X, S, s : X → GS).
+   - π : Y_Gl → Y_𝓕 is the pullback of the fibration ev₁ composed with a product projection, and it is a fibration. The same holds for the projection to Y_𝒱.
+5. *Algebraic fibrancy.* Choose lifts against the generating anodyne maps. Y_Gl is fibrant, so such a choice exists. It may be taken compatible with π: choose the lifts in Y_𝓕 first, then lift along the fibration π.
+   - This is what §26.3 item 3 needs: Gl's former structure is chosen over the syntactic one by lifting along π.
+   - It also makes π a map of algebraically fibrant objects, so S_L(π) is a strict L-model map (Theorem L's functoriality, H1). ∎
+
+**What it replaces, and what it does not.**
+- §47's open input (G-pres) is replaced by (G-pres′), proved here with the repairs of §48.1. One universe suffices (§48.1 item 4).
+- "Simplicial model category *on* Y_Gl" is not needed anywhere. The simplicial structure used is 𝓜_or's (H2(a), SM7 in Lemma 2.3).
+- §26.3 item 1 (u : 𝓕 → S_L(Y_𝓕) injective on cells) is not needed. §27's strict pullback M replaces it (§49.1).
+
+**Status.** Argued, using only H1, H2(a), H2(b) (in the form of Lemma 2.1) and H7′. Checked, with the repairs below (`reviews/kernel-soundness-48-check-2026-12-22.md`, PR 2307).
+
+### 48.1 Repairs after the check [applied 2026-12-22; Lemmas A and B second-read here]
+
+1. **Step 3: the evaluation is a fibration, by Lemma A, not by Lemma 2.1.**
+   - Δ¹ means N[1], the walking arrow y(S(∗)). It is not the simplicial interval of 𝓜_or, whose power is the path object, and with which the comma would become the space of equivalences.
+   - *Lemma A (check §1).* For an ordinary category J, L(X × NJ) ≃ LX × J, naturally in X. So − × NJ preserves local equivalences, and for a finite union K of face nerves, Y^{NJ} → Y^K ×_{Z^K} Z^{NJ} is a fibration whenever Y → Z is one. At J = [1], with K the two endpoints, this is step 3.
+   - *My second reading of Lemma A.*
+     - Both sides preserve homotopy colimits in X. The left side because L does and products of presheaves preserve colimits. The right side because 𝒱 is cartesian closed. So reduce to X = yθ.
+     - There yθ × N[n] = N(θ × [n]) by the nerve preserving products. θ × [n] is a gaunt strict oriented category, and its nerve is local (as for representables, B.3 (H1)). The ∞-categorical product θ × [n] is the strict one, because the inclusion of gaunt strict categories preserves limits.
+     - For general J, NJ = p*(N_Δ J) is the homotopy colimit of the N[n] over its simplices. p* preserves colimits. In 𝒱, J is the colimit of its simplices, because (∞,1)-Cat → (∞,ω)-Cat has a right adjoint (the maximal (∞,1)-sub-object) and so preserves colimits.
+     - The pushout-product step is two-out-of-three with left properness.
+     - **I agree with the lemma.** Its input is cartesian closedness of 𝒱, at the level of H2(b).
+2. **Present the marked gluing** (check §2). C5⁺ and (CYL-ind) use the gluing in C over the marked presentation E_D, restricted to triples with s right (Part I–II; §§40.1, 46.3), not §23's. So in steps 1–5, read C for 𝒱, E_D for 𝓕̂, and E_D(⊤, –) for G. Then let Y_Gl^r ⊂ Y_Gl be the simplices all of whose vertices are right triples. The inclusion is a fibration: "right" is invariant under equivalence, and every object of B is equivalent, after localisation, to one of A, for a trivial cofibration A → B. So Y_Gl^r is fibrant, it presents the right triples, and Y_Gl^r → Y_{E_D} is a fibration. §47 is to be read over this gluing, with the marked rows of §40.3 and closure of right maps from Part II. "Review the Rocq port" is checking §47 in that form.
+3. **Cube diagrams strictly over the syntax: Lemma B, in place of Lemma 2.1** (check §3). Put Y_J := Y^{NJ}. This is a strict functor □^op → 𝓜_or. It is Reedy fibrant, it presents J ↦ 𝒱^{(J)}, and for a fibration π the map π_• is a Reedy fibration.
+   - *My second reading of Lemma B.*
+     - The matching object at J is the limit over proper end faces. Faces of a power of spans meet in a face or not at all, so this limit is Y^{∂J}, with ∂J the union of the face nerves.
+     - The relative matching map is a fibration by Lemma A's consequence at K = ∂J.
+     - Y^{NJ} presents 𝒱^{(J)} by Lemma A and adjunction.
+     - Powers preserve pullbacks, so (Y_Gl)_J is literally the comma of the diagram objects, which is §47's Gl^J ≃ 𝒱^J ↓ G^J, and the same holds for right triples.
+     - **I agree.** One addition: for the 𝔼 factors of `theorem-r-proof.md` rev. 3, the faces of 𝔼 are its two objects, and N𝔼 is locally a point, so the same matching computation applies. Fillers and packages are then chosen over the syntax by the relative form of Lemma S, along the Reedy fibration π_•, with Lemma 2.3 as stated for a fibration.
+4. **Size: one universe** (check §4). The full 𝒱 of U-small objects, with H7 only. §49.2 becomes a remark.
+5. **Strict lifts.** Lifting along Y_Gl → Y_𝒱 × Y_𝓕 makes both projections strict at once. The structure on Y_𝓕 is fixed first, so the unit is not disturbed.
+
+## 49. §26.3 step 1: an injective strict unit, and the small-set form of §48 [in-house, 2026-12-22, argument level, unchecked]
+
+> **Checked 2026-12-22 (`reviews/kernel-soundness-48-check-2026-12-22.md` §§4, 6): §49.1 fails as written; §49.2 holds after corrections.** In §49.1 the proviso is false: B.3 interprets a head by a chosen cell, which need not be a lift of its own. Also, the maps i_h are not anodyne (for the unary composite, i_h goes from one arrow to two parallel arrows), so Y does not present 𝓕̂. A repair is given there, but injectivity is not needed: use §27's strict pullback M. In §49.2 the closure is small and initial models stay initial. The stages must also range over the maps and cells that the formers take, include the values at every cube shape, and leave out the slices 𝒱/GM. One universe also suffices with the full 𝒱.
+
+### 49.1 u : 𝓕 → S_L(Y_𝓕) injective on cells — withdrawn
+
+*Withdrawn after the check (`reviews/kernel-soundness-48-check-2026-12-22.md` §§5–6).* The argument failed in three places:
+- its proviso is false: B.3 interprets a head by evaluating a chosen cell R_L(h) of the free algebra, not by a lift against an i_h;
+- the maps i_h are not anodyne: for the unary composite, i_h adds a second arrow parallel to f, which changes the homotopy type;
+- ℜC is not defined in presheaves when a neutral cell's boundary is a composite.
+
+**Not needed.** §27 already replaced the injective unit by the strict pullback M := 𝓕 ×_{S_L(Y_𝓕)} S_L(Y_Gl), which carries the syntactic inputs as data and needs only that the unit and S_L(π) are strict. M was read twice (§28 item 1), and it works for any strict unit, E_D's included. The main line uses M. A repaired injective unit (cylinder generators j_h recording Sp Γ, built up by dimension) is in the check's §6.2. It is a remark, unchecked, and nothing uses it.
+
+### 49.2 The small-set form of §48 (no second universe)
+
+§48 step 1 offered two ways to present 𝒱. This takes the one with a small set of objects.
+
+- *The set.* Let 𝒪₀ be the objects G(A), for A a closed syntactic object, together with ⊤ and the shapes ⟦Dⁿ⟧ and R_L(Γ). Let 𝒪_{n+1} add, for each finite tuple of objects of 𝒪_n and each former kind, one chosen output in 𝒱. The former kinds are: finite limits and colimits; cotensors and tensors by finite shapes; ⊗ and residuals; INIT at each of the countably many admitted signatures with parameters in 𝒪_n, including the slice initial algebras of §34.7; FULL and SUB; DESC glue; and the slices 𝒱/GM used in §34.7. Put 𝒪 := ⋃_n 𝒪_n, closed under equivalence.
+  - 𝒪 is essentially small. Each stage adds at most |𝒪_n|^{<ω} · ℵ₀ objects up to equivalence. The syntax is countable.
+- *The sub-object.* 𝒱_𝒪 is the full sub-(∞,ω)-category of 𝒱 on 𝒪. It is small, because 𝒱's homs are small, so it is presented by a fibrant object Y_𝒱 of 𝓜_or in the universe of H7.
+- *Universal properties are unchanged.* Every former output above is computed in 𝒱 and lies in 𝒪. Its universal property in 𝒱 restricts to the full sub-object 𝒱_𝒪. Conversely, every object that a package or a soundness argument quantifies over lies in 𝒪:
+  - models σ in H5;
+  - displayed carriers in §34.7, which are pullbacks and slices of 𝒪-objects;
+  - the J-diagrams of §47, whose vertices are in 𝒪.
+
+  So H3 and H5 hold in 𝒱_𝒪 exactly as in 𝒱. Existence uses 𝒱: Adámek–Rosický is applied in 𝒱 or its slice, and the result is in 𝒪 by closure.
+- *What changes in §48.* Step 1 uses 𝒱_𝒪, and H7′ is not needed. Steps 2–5 are unchanged. G lands in 𝒪₀ ⊂ 𝒪.
+- *What it costs.* The model is no longer "all of 𝒱". It is the closure of the syntax's image. For soundness, canonicity and conservativity, this is enough: every statement concerns interpretations of syntax, or objects reached from them by formers.
+
+*Corrections after the check (§4), if this form is kept.* Each stage adds an output for each finite tuple of *parameters* (maps, cell parameters, bodies), not only of objects. The closure is still U-small, because homs are U-small and Full/Sub objects are choices of components or cells. "The slices 𝒱/GM" are struck: a slice is not an object of 𝒱. What is added is the initial algebras found in them. The closure must also contain the vertex values of the formers at every cube shape J, the middle objects of the (left, right) factorisation, and the test shapes: globes, their Gray products, and U ⊗ 𝔻_n.
+
+**Main line: one universe, the full 𝒱** (check §4). 𝒱 (or C) is the category of U-small objects. Y_𝒱 is a presheaf in the ordinary sense, and 𝓜_or is a model category with a proper class of objects, as usual. Nothing forms a set of all its objects. So H7 suffices, and neither H7′ nor this small-set form is needed. The form is kept as a remark.
+
+**Status.** §49.1 withdrawn (M is used). §49.2 is a remark, corrected. Checked: `reviews/kernel-soundness-48-check-2026-12-22.md`. Ledger E11.
+
+## 50. The target kernel K_A (no SUB): soundness, canonicity and conservativity, addition by addition [in-house, 2026-12-22, argument level; checked, F1–F6 applied 2026-12-22]
+
+> **Checked 2026-12-22 (`reviews/kernel-soundness-50-check-2026-12-22.md`): the additions are sound and glue, (EQ-pt) included, with repairs F1–F6 to apply.** F1: row 48 must stay for `ps` by inv(e) and for the criterion that rows 49 and 50 cite. F2: V_d as a *target* needs its own row in place of row 23; the check supplies it. F3: "no new term head" does not give conservativity; over CaTT it follows from canonicity (§40.1), and over the kernel without (EQ-pt) it is not claimed. F4: (EQ-pt) does bind a variable. F5: some lines are behind the spec on main. F6: rows 17 and 18 rest on proofs that name SUB; the replacements are listed there.
+
+K_A is `groupoid-core.md` §1.30, with its spec text on main (PR 2294, merged). Relative to the kernel of §40.3 it removes SUB and (FULL-mark) at maps, and it adds or changes the items below. For each, the table says what interprets it:
+- *Sound:* in C (the kernel without tower sources, §46.2) and in the coinductive model D;
+- *Canonicity:* in the marked gluing over C, restricted to right triples (§§40, 46.3, 48.1);
+- *Theorem R:* whether the item affects bodies of BREP, and through (Core_J), (CYL-ind).
+
+*Conservativity (F3 of the check).* The last column of the table records only whether an item adds a term head. That does not by itself give conservativity: (EQ-pt) makes new maps `inv`, and (DES) then gives inverses that may not have existed before, so an item can add inhabitants without a new head. *(Since 2026-12-23 (EQ-pt) is a lemma of the other rules, so this concern no longer separates two kernels: the kernel with and without it derive the same judgments.)* What holds is **conservativity over CaTT at pasting contexts**: every closed cell of ⟦Θ⟧ between CaTT terms is joined to a CaTT term. That is C5⁺ (§40.1), from the canonicity column alone, with opaque definitions unfolded by the second corollary of §40.1. Conservativity over the kernel without (EQ-pt) is now the same statement, because (EQ-pt) is derivable. Not claimed: conservativity of the surface T_≈ (`conservativity-reduction.md` §11), a separate theorem with its own open steps.
+
+*C.* "In C" below means C models the kernel without the tower sources (§46.2). The restricted reading "for tower-free evidence" is not closed under substitution, and is used below only as shorthand for that.
+
+| Addition | Sound (C, D) | Canonicity (Gl) | Theorem R / (Core_J) | Conservativity |
+|---|---|---|---|---|
+| **(EQ-pt)** | *a lemma since 2026-12-23* (`conjectures/outbox/invertibility-cores-exactness-r6-eq-pt.md`): sound by the rules it uses; in C for the kernel without tower sources | derived, so glued by the rows of the rules it uses (row 53) | derived; the rules it uses have their Theorem R cases (§52, `theorem-r-proof.md`) | evidence head only; no term head |
+| **(INV-pt) from (EQ-pt)** (replaces only row 48's clause at maps; row 48 stays for `ps` by inv(e) and for Theorem 2.2′'s criterion, F1) | derived | derived (from a lemma) | — | none |
+| **V_d(C) := Full([⟦Dᵈ⟧, C]; θ. (λ ∘ θ) inv)** and `linv_p` as the datum s_d, ε_d | FULL at the replete mark `inv` on a constructed body: row 33 (A §4) | row 33. The test (λ ∘ θ) inv is a mark of a term at the point variable, so its displayed reading is the displayed `inv`, replete. Transfer (d) for `linv_p` is transport of the data terms, since V_d is functorial and FULL is invariant | FULL bodies: row 10's status ((E_FULL) in 𝒱^J), as `theorem-r-proof.md` §8 says | data terms and FULL. Lemma V's derivation uses no SUB |
+| **V_d(T) as a target of INIT and BREP** (new row 23 of §40.3, replacing the Sub target, F2) | a full sub-object of a lax cotensor on a replete test | `reviews/kernel-soundness-50-check-2026-12-22.md` §2: V_d(T)′(U) := the full sub-object of [Dᵈ, T′(U)] ×_{G[Dᵈ,TM]} G(V_d(TM)) on points with invertible d-cell. Right over G(V_d(TM)); conical limits in the slice preserved (not lax ones); covariant; commutes with change of algebra; marked entries by (FULL-inv); computed at vertices since the test is `inv`; relative source a limit with fixed last factor. **Second reading (this thread, 2026-12-22): agree.** Items 2–7 are as stated. Item 1 needs one remark: rightness also asks for lifts of equivalences on objects, and these stay inside the full sub-object because the test (an invertible d-cell) is replete, so a point equivalent to a passing point passes. Item 6 uses that transitions are strong maps, so they preserve `inv`; for a non-replete or non-`inv` test (e.g. `ps`) it fails, as the check says | P8 (FULL), at vertices | none |
+| **`grpd_k` as the cotensor datum** s_C : C_kC → C_{k−1}C, ε_C : d_C s_C ⇒ 1 inv | the datum exists iff C ∈ Cat_{k−1}, and its space is contractible (spec §3.9). The terms are limits (lax cotensors) | the data are terms, so they are glued as terms. The glued ε_C is `inv` in Gl, so the displayed C is in Cat_{k−1}. Transfer (d): transport of a section along the induced equivalence of cotensors, which is functorial in C on equivalences. This replaces Lemma Tr's SUB-form | data terms; contractible, so (Core_J) clause (b) | data terms only |
+| **(OBJ-k)**; (OBJ-gap) at the last gap, for inputs on the left, for free shapes ⟦Θ⟧ on the right, and at k ≤ 2 (spec §3.3) | admissible from the datum: θ ≅ u_C ∘ (θ̂ ⊗ 1) and u_C `inv` (Lemma U), then (INV-fac) and (S-conj) | derived | — | none |
+| **(OBJ-gap)**, k ≥ 3: *now derived* (`reviews/globe-test-gt-check-2026-12-22.md` §§2–3, second reading `reviews/gt-prime-second-reading`), so this row is kept only as history; the derived rule has the rows of the rules it uses | Cat_{k−1} is an exponential ideal for both Gray homs (F4_C, `marks-soundness.md` §12.4; Campion Cor. 3.15). In C, if ε_C is `inv` by a tower, C need not be in Cat_{k−1}, so this is row (II) of §46.2 | the glued C has a displayed datum whose ε_C is an equivalence in Gl. So the displayed C is in Cat_{k−1}, and the displayed cell is `inv` by F4_C. The syntactic side is the rule, and the glued cell is `inv` The displayed tensor is the right reflection of S_X ⊗ S_{X′} over G(X ⊗ X′), and right objects are closed under [Dʲ, –], so maps out of it into S_C are maps out of S_X ⊗ Dʲ ⊗ S_{X′}; then F4_C (check §4). | a mark clause | none |
+| **(GRPD-intro)** at full parameter | a substitution X := C_kC, α := u_C, then Lemma U: derived | derived | — | none |
+| **(GRPD-intro) in (GLB) form**, at every k: *now derived* (same check and second reading), kept only as history | `grpd-locality.md` §9.3′: invertibility at globes U ⊗ 𝔻_n detects Cat_{k−1} | as row 49 for (MIX-intro): the glued premise at glued globes gives the displayed C invertibility at globes, so the displayed C is in Cat_{k−1} by locality, and the displayed κ_C is an equivalence. The datum s_C := r_C is a term | the conclusion is a datum, unique up to contractible choice: (b) | data terms |
+| **Core(Y) := Core_def**, an opaque limit term, with the derived (CORE-uni), (CORE-cons), (CORE-η), (CORE-tail), (CORE-grpd) | derivations, sound with the rules they use: limits, (×-out), marked evaluation, `conj`, the target clause, DESC₀, DESC₁, (FIB-tr). In C for tower-free evidence (spec §6.9), because `conj` and (MIX-intro) are in row (II) | derivations, so they are glued by the rows of the rules they use. Core_def is opaque, interpreted as its body, and C5⁺ is stated for unfolded terms | Core is not lax-functorial, but Theorem R needs only strong maps and cores. Its body is a limit term, so its package is P2 (limits) | an opaque definition, unfolded (C3) |
+| **T_k, k ≥ 2** (when exported) | from (EQ-pt); the lifting rule for each body is proved in `k-core-theorem.md`, checked with fixes K1–K3 | as for its body | INIT and coequalisers, packages P2 and P4 | opaque definitions |
+| **INIT sorts marked `grpd_k`, every k** (on an unbased sort, or one whose base is `grpd_k`: the entries s_X : C_kX → C_{k−1}X and ε_X; on a based sort the mark is relative, row 25) | INIT row 11 with the corrected hypotheses: the datum is a limit-target operation | §34.7 slice formulation, with the limit target relatively good (§34.10) | P4 | none new |
+| **(CYL-ind)**, ind(A; d; δ′, c, q), a term head of K_A | in D, and in C for tower-free evidence: c with its inverse data is a path (H6b), and ind is transport along it, P10 of `theorem-r-proof.md` with the E_δ repair (PR 2344 §1.3). Tower evidence in C is row (II) of §46.2 | §46.3, on Theorem R in Gl^J in the relative form of §47.1 item 4. It uses a comparison at every user scheme (R2) and no gap mark or bare object atom on δ′, c, q in A | package P10: the path in E_δ from (δ, 1, refl) to (δ′, c, q), prescribed constant at the centre. (Core_J) from the 𝔼 factors (`theorem-r-proof.md` §7). §46.3 step 4 shows ind(d) is the transport at a point, and step 5 is the case under a binder | a term head: canonicity in Gl gives conservativity as for BREP; the §39.6 grammar condition keeps `inst` out of its evidence |
+| **(GRPD-intro-rel)**, relative `grpd_k` of a map p : S → T (spec §3.9, E27) | a substitution into the relative reading of `grpd-locality.md` §9.3, through the collapse q′ : Dʲ ⊗ Dᵏ → Dʲ⁺ᵏ and Theorem 2.2′ of `invertibility-markings.md`. In C for tower-free evidence of its premise | row 50, which covers it (F1) | a mark clause | none |
+| **Entailments** grpd_k ⇒ grpd_{k′}, grpd_1 ⇒ linv_p, linv_p ⇒ linv_{p′} | (GRPD-intro) with (OBJ-k); FULL-uni at 1 into V_d with (OBJ-1); forgetting entries: all derived | derived | — | none |
+| **(O-colim), (O-init-g)** at every k, lemmas without SUB-uni | two routes on main (spec §9.1): (O-colim) over a finite Γ by the closure theorem of `k-test-closure.md` at h := 1 (GRPD-intro's premise; sketch); (O-colim) over an object I, and (O-init-g), by T_k's lifting rule, with T_1 = Core at k = 1. Both are derivations, so sound, glued and conservative by the rules they use | derived | — | none |
+
+**The SUB cases are dropped.** These rows and cases concern a former that K_A does not have:
+- row 34;
+- row 6's "SUB's β̄ and ē";
+- row 23 (X under Sub(F; π) in a target) is **replaced**, not dropped, by the V_d target row above, and row 26 cites it (F2);
+- the SUB routes in rows 25, 26 and 46, which are now via the datum, V_d and Core_def;
+- row 18's proof (`rule-replacements.md` Part B): in B.2 step 1 a point of W factors through Core(W) by (CORE-uni), since every cell of 𝒦(X, ⊤) is `inv`; in B.3 step 5, SUB-uni at 1_C with a tail is (GRPD-intro) at k = n + 1, with the cell clause just proved as premise; (INV-pt) in B.2–B.3 now comes from (EQ-pt) (F6);
+- row 17's proof (`truncation-of-initial-models.md` §2(d)): `linv_p` by Lemma V (checked for unbased sorts), and `grpd_k` by (O-init-g) on its new route. That file's introduction and rule table still name SUB (F6; flagged to its owner);
+- row 49's SUB-uni tail premise (only (MIX-intro) and (GRPD-intro) keep (GLB));
+- row 48's clause at maps only, replaced by (INV-pt) from (EQ-pt); row 48 stays for `ps` by inv(e) and the Theorem 2.2′ criterion (F1), and so does the (INV⇒PS) line of §46.2 row (II);
+- in §46.2, the (SUB-uni), (SUB-cons) and SUB cases of (LIFT-inv) and (LAM-inv);
+- in Theorem R, the (E_SUB) half of input (c) and the SUB package of P8.
+
+They stay in the text for the old kernel and are marked "not in K_A" there.
+
+**Verdict.** Every addition is interpreted by an existing row, a derivation, or a new row written here, which are row 53, the (OBJ-gap) and (GLB)-(GRPD-intro) rows, and the (CYL-ind) row above. So soundness (C without tower sources; D), canonicity (Gl) and conservativity hold for K_A at the status of their parts:
+- row 33 and (E_FULL) for FULL bodies;
+- Theorem R rev. 3 with T5 by §§47–48;
+- (O-colim) and (O-init-g) as derivations by the two routes of spec §9.1 (closure theorem for finite Γ, a sketch; T_k's lifting rule otherwise);
+- the V_d target row, new, with its second reading in the row (agree).
+
+*Aligned with the spec on main, 2026-12-22* (PR 2294 merged): (GRPD-intro-rel) and the entailments are added above, and the (OBJ-gap) cases admissible from the datum are listed as in spec §3.3. Check owner: "Verify the repaired inner interchange proof".
+
+Nothing in K_A needs a row that the old kernel lacked, except the ones above.
+
+**Open.** The second reading of the (OBJ-gap) and (GLB)-(GRPD-intro) derivations (owner "Derive groupoid marks from the core"); if GT′ passes, both rows go. The spec's "tower-free evidence" phrase (owner "Get the groupoid core by comprehension"). §40's pin to kernel sheet 1a00ee49 should move, with a reading of the whole sheet against the table (this thread).
+
+## 51. Theorem K for the kernel on main (G5 of `kernel-coverage.md`) [in-house, 2026-12-22, argument level; checked with fixes K1–K3, applied (`reviews/kernel-soundness-51-52-check-2026-12-22.md`, PR 2421)]
+
+This replaces §1's table and §17's hypotheses as the statement of record. The kernel is the one on main after PR 2377: `spec/kernel-summary.md`, without SUB (K_A, §50). Where each rule is proved is the table of `kernel-coverage.md` §1, which this section uses as its index and does not repeat.
+
+**Theorem K.** Let 𝒦 be the kernel on main.
+1. **(K-D) Soundness in D.** Every derivable judgment of 𝒦 holds in the coinductive model D: terms are interpreted, `inv` cells are equivalences, scheme evidence is a point of the scheme's greatest fixed point, and the computation and uniqueness cells are the ones the rules name.
+2. **(K-C) Soundness in C.** Every derivable judgment of 𝒦⁻, the kernel without the tower sources (§46.2: INV-clock, cyclic certificates and fixE for `inv`, entailments into Inv), holds in Loubaton's C. Rules that read `inv` premises (row (II) of §46.2) are sound in C for 𝒦⁻, not for tower evidence.
+3. **(K-Gl) Canonicity, C5⁺** (wording K1 of `reviews/kernel-soundness-51-52-check-2026-12-22.md`). The marked gluing Gl over C, restricted to right triples, models 𝒦 without opaque definitions. Hence C5⁺ (§40.1): let Θ be a pasting context, k ≥ 0, and w, w′ parallel CaTT terms over Θ of dimension k − 1 (no ends at k = 0). Every closed derivable k-cell a : e_Θ w → e_Θ w′ is joined to e_Θ v by a cell in D, with fixed ends, for some CaTT term v : w → w′.
+4. **(K-cons) Conservativity over CaTT at pasting contexts** (K1). e_Θ : F(Θ) → N⟦Θ⟧ is an ω-weak equivalence. It is surjective at fixed ends by 3, and injective by C5-full (§15), which uses (K-D) and not the gluing. If a uses opaque definitions, the statement holds for its unfolding |a|, and it is false for a itself. Since (EQ-pt) is a lemma (2026-12-23), 𝒦 and 𝒦 without (EQ-pt) derive the same judgments, so nothing further is excluded on that account. Not claimed: conservativity for the surface T_≈ (`conservativity-reduction.md` §11).
+
+**Proof plan.** By induction on derivations, one case per rule, in each of D, C and Gl. Binders are interpreted at every diagram shape J of the cube category □ with 𝔼 factors, by Theorem R (`theorem-r-proof.md` rev. 4, PR 2355) in D and C and its relative form in Gl (§47.1). The cases are:
+
+| Part | Where the cases are |
+|---|---|
+| Core syntax, (coh), opaque definitions, bases (ch. 1, 2, 4) | S-rows 1–3, 16; rows 1–3, 20; P1, P2 |
+| Marks and evidence (ch. 3), schemes, certificates, (S-∀), (S-coh₁), (CYL-ind), ≈, (PROP), `grpd_k` datum, (GLB), (GRPD-intro-rel) | `marks-soundness.md` Theorem M; `mark-schemes.md` Theorems 9.5, 9.5′; §§39.4, 39.6, 46, 50; rows 4–16, 43, 48–50, 53, 54; P1, P10 and "property" (§52) |
+| Limits, FULL, V_d, Core_def, T_k (ch. 6–7) | S-row 9; rows 23, 28, 33, 45, 51; P2, P3, P8; derivations (§50) |
+| Closed structure (ch. 8) | S-rows 14, 15; rows 32, 40–43; §52 for Theorem R |
+| Ordinary mathematics (ch. 9): positive contexts, BREP, INIT, DESC at both variances, (LOC-fib), (FIB-tr), truncation lemmas | S-rows 8, 11–13, 19–23; rows 17–19, 21–31, 35–39, 44–47, 52; P4–P7, P9 |
+
+**Assumptions** (each is a ledger item with an owner; none is a known unsoundness):
+- *A1 and A2 are discharged* (E31). The cell match is argued in `desc-cell-match.md` and checked; (E_FULL) in C and in 𝒱^J is `kernel-coverage.md` §5, checked (`reviews/e-full-c-diagrams-check-2026-12-22.md`), with R1 at user schemes and with its citation P1 settled under A9 below. The cell match still rests on the vertical cotensor lemma of the lax-straightening answer (round 1, Response 2), as `desc-cell-match.md` says.
+- **A3, the formation condition (SCH)** (G8): Theorem 9.5′ items 3′ and 6′ are read and right (`reviews/mark-schemes-9-5-prime-items-3-6-check-2026-12-22.md`, PR 2409) under (SCH) of `scheme-declarations.md` (PR 2437): a name of the declaration block, inline schemes included, occurs only as an ∃-clause mark or as the scheme a ∀-clause concludes, and never in Π, in a clause type, in s, or inside a former there. `cocart` is a two-stage declaration (§45). So A3 is that syntactic condition, checked by the kernel. **(S-coh₁)** carries its own condition (COH₁): P and every scheme its clauses name have no ∀-clause with parameters. Without it, P(t : u → v) := ∀ (w), (z : v → w). z Inv would make every z invertible.
+- **A4, the k-core inputs** (G10): `k-core-inputs.md` and the K1–K3 repairs of `k-core-theorem.md`, on which T_k, (O-colim) over an object, and (O-init-g) rest.
+- **A5, Theorem R in its relative form in Gl** (§47.1), resting on Gr_n and P10a/P10b (rev. 4, second-read in PR 2355) and on A2 for FULL.
+
+**Further assumptions (K2).**
+- **A6, the base of the gluing:** (G-a)–(G-c) of §40.1, checked, used in every row of (K-Gl) and, through (G-a), in C5-full.
+- **A7, the hypotheses of Theorem R:** H1–H7 of `theorem-r-proof.md` §0, one Grothendieck universe in the metatheory included. Theorem R is used in D and C as well as in Gl.
+- **A8, cited theorems:** descent (Gepner–Heine arXiv:2608.02592; Loubaton), with §22's transfer to D; Campion's cube density for (C1′).
+- **A9, the Θ-space citation (S53), settled without it.** (MIX-intro) and (GRPD-intro) in C use only F1⁻ of `marks-soundness.md` §2 (PR 2426). (E_FULL) in C does not need a Θ-space presentation of C either. Loubaton defines (∞,ω)-cat as the limit of (∞,0)-cat ← (∞,1)-cat ← … along the intelligent truncations τ_n (arXiv:2307.11931, introduction and Chapter 4), which keep the objects and replace the top homs by their cores. For a replete set S of objects of L, the full sub-(∞,n)-categories (τ_n L)_S exist at each finite n (complete Segal Θ_n-spaces, Rezk; Bergner–Rezk), and τ_n((τ_{n+1}L)_S) = (τ_n L)_S, because τ_n acts on the homs between objects of S and fixes the objects. So L_S := the compatible family is an object of the limit, with the full sub-object's universal property levelwise. This gives (E_FULL) in C from the finite-n presentations alone, so P1 of the (E_FULL) check is discharged. *Argued here, unread.*
+- **A10, the formation condition (SCH)** (spec §3.9, `scheme-declarations.md`), which contains S1. Without it a context with a variable marked by such a scheme has no interpretation, so (K-D), (K-C) and (K-Gl) all use it. It is checked by the kernel.
+
+A2 is now checked (`reviews/e-full-c-diagrams-check-2026-12-22.md`), relative to A9, with R1 of the §§51–52 check at user schemes. A4 is read: correct with small fixes F1–F5 (`reviews/k-core-inputs-check-2026-12-22.md`).
+
+*Soundness places for D and C that are not rows of §40.3* (§40.3 is about the gluing): FULL (`marks-soundness.md` §10 with `kernel-coverage.md` §5); (FIB-tr) (§43); (G-abs) (§44); Fib(X) as a finite context (§45); v = − (`kernel-duality.md`); (LAM-inv) and (BREP-mark) (S-row 17); (SLOT-coh) (`slot-coherence.md` §4).
+
+*(K3.)* What else is unread is in the *Read* column of `kernel-coverage.md` §1 and in G11 (`reviews/g11-small-steps-reading-2026-12-22.md`). Nothing is machine-checked as an assembly.
+
+**What this does not claim.** Soundness of tower evidence in C (it fails, §46.1). Conservativity of T_≈. ((EQ-pt) is a lemma since 2026-12-23, `conjectures/outbox/invertibility-cores-exactness-r6-eq-pt.md`, so the kernels with and without it coincide.)
+
+**Open.** An independent reading of this assembly against `kernel-coverage.md` and the kernel sheet. §40's pin to kernel sheet 1a00ee49 is moved here: §51 is read against the sheet on main after PR 2377.
+
+## 52. Theorem R cases for chapter 8, (MIX-intro), and FULL at a certified user scheme: the gluing side (G3 of `kernel-coverage.md`) [in-house, 2026-12-22, argument level, unchecked]
+
+`theorem-r-proof.md` has no package for these. Here are the cases in Gl^J, over the relative form of §47.1. The syntactic side (the span translation of each) is taken by "Review the conservativity reduction proof". The reasons are of three kinds: formers computed vertexwise (§47.1 item 1), contractible packages (P1, P2), and properties (conclusions that are marks holding at every shape, which need no package).
+
+1. **Multimap judgment, slot action, planar substitution.** A multimap (X₁, …, Xₙ ▸ Z) at shape J is a map out of the left-bracketed Gray tensor ⊗X (row 14, `chapter8-brep.md` §3.6). ⊗ is computed vertexwise in J-diagrams, and in Gl its displayed part is the right factor of S_{X₁} ⊗ … ⊗ S_{Xₙ} → G(⊗X) (§47.1 item 2). The right reflection is unique up to contractible choice, so it is a P2-type package at each vertex, assembled over J by Lemma S. Planar substitution f ∘ ⟪L, g, R⟫ and the slot action are composites with ⊗ of maps, so they are functorial in the diagram and need no package of their own. (E) and (I) hold for them because composition and ⊗ are functorial on strong maps.
+2. **I, \ and /.** I is the unit, vertexwise. The residuals are not vertexwise: at j they are finite ends over j/J (`theorem-r-proof.md` Lemma 1.2), with the displayed forms of A §2 (§47.1 items 1–2). Right maps are closed under those ends. Their universal property is a P2-type package (universal objects) with values the end.
+3. **(SLOT-coh), (SLOT-coh⊗).** *(Corrected, R2.)* The space of fillers in 𝒱 is not contractible (`slot-coherence.md` §2.6). What the side condition gives is that the ∞-operad O⟨Π⟩ presented by Π has discrete operation spaces, so the filler is unique in O⟨Π⟩ and its image is determined. The package: *data* the values of Π's nodes and cells; *solutions* a map φ : O⟨Π⟩ → 𝒱^{(J)} extending them, identifications of the chosen values of the type's subterms with their φ-images, and a filler identified with the φ-image of the unique path; *(S-contr)* extensions φ are contractible by O⟨Π⟩'s universal property as a presented ∞-operad, the identifications by induction on subterms (a subterm that is a (SLOT-coh) instance over Π′ has φ′ ≃ φ ∘ σ by the same uniqueness), and then the filler is a point of a based path space. Data are values, so (S) is strict, and Lemma S gives the one coherent choice that `slot-coherence.md` §4 and §34.9 left open as (S2′). *Second reading (this thread): agree.* The step to watch is that O⟨Π⟩ is presented by Π's generators and cells, so that maps out of it are exactly the extensions of their values; that is what "presented" means, and the induction on subterms then uses only uniqueness.
+4. **(A1), (C1′), (a′).** Mark rules: their conclusions are `inv` or `ps` marks on cells built from ⊗ and the slot action, holding pointwise. In Gl they hold by row 42 at each vertex, and a mark on a J-diagram holds iff it holds at the vertices (marks are invariant along 𝔼 and pointwise along transitions). So they are properties.
+5. **Gap marks: declared, target, source, closure, cells; their evidence intro, conj, cut.** The marks are properties, as in item 4, by row 43 at each vertex. The evidence forms are natural sections at every shape, as for the other evidence forms (`theorem-r-proof.md` §4.10, first row): intro is a term and cut is a term. *(Corrected, R3.)* t mix(P|Q) is interderivable with "□_t `inv`" (Lemma M of `object-mark-certificates.md`), and conj(θ; e_θ; m) is (S-conj) along the square of θ, so conj is P10 at the evidence of □_t, where nothing is excluded.
+6. **(MIX-intro)** *((EQ-pt) is a lemma since 2026-12-23, so it needs no case here: its derivation uses rules that have one. The (EQ-pt) text below is kept as history.)* (MIX-intro) concludes a mark, so it is a property, and has a premise at a generic point (or generic restricted parameter, (GLB)). In Gl^J the premise is read at the span translation of the generic point at shape J (§47.1 item 4), not at closed points. For (EQ-pt), at a vertex k the points of W(k) are the maps from ⊤ over k/J, and k/J is again a product of allowed factors, so the premises restrict to k/J and vertices detect equivalences (`reviews/kernel-soundness-50-check-2026-12-22.md` §1). For (MIX-intro), the glued premise at glued globes (row 49) is read vertexwise in the same way. The evidence head eqpt(v; e₁; w. (j, e, e₂)) binds w; it is a natural section, as in item 5.
+7. **FULL at a certified user scheme P.** *(Corrected, R1 of the §§51–52 check.)* A vertexwise test is wrong for user schemes: `cocart` is certified, and over Λ with X constant at [1], E(r) = E(e⁻) = [1], E(e⁺) = [1] × [1], p the identity and the first projection, and the transition r → e⁺ the diagonal, p is cocartesian at every vertex but has no `cocart` evidence in 𝒱^Λ, since the vertex lifts do not commute with the transition. The test is therefore:
+   - S_j := the points x of L(j) such that c, at the extension of x to j/J, has P-evidence **in 𝒱^{j/J}**.
+   - *A proposition:* that evidence is contractible when inhabited, since the certificate's recipe is a term with a value over j/J (row 54).
+   - *Replete:* evidence moves along `inv` cylinders over j/J (P10, H6b).
+   - *Functorial:* for j → j′, j′/J maps to j/J, evidence restricts, so S_j goes into S_{j′}.
+   - *End faces:* for j in an end face U, j/U = j/J, so (E) holds.
+   - *(FULL-mark):* every shape J has a vertex j₀ (the apex) with j₀/J = J up to H6a at 𝔼 factors, so a J-point of Full is its value in S_{j₀}, evidence over J, chosen by Lemma S.
+   - *(FULL-uni):* evidence at the generic point, substituted at the extension of x to j/J, gives evidence over j/J.
+   For `inv`, `ps`, `grpd_k`, `linv_p` and `mix` the two tests agree, since these are detected at vertices. In the gluing, row 33's displayed evidence at a user scheme is read over j/J in the same way. In C: tower-free certificates only (A10's kernel, §46.2). *Second reading (this thread): agree.* The counterexample is right (the lift of 0 → 1 at 0 ∈ E(r) goes to (0,0) → (1,1) under the diagonal, while the lift at (0,0) is (0,0) → (1,0)), and the apex argument for (FULL-mark) uses that the cube shapes are products of Λ and 𝔼, whose apex is initial.
+
+**Status.** Checked (`reviews/kernel-soundness-51-52-check-2026-12-22.md`, PR 2421) with R1–R3 applied above; the repaired items 3 and 7 are new and second-read here. Rests on §47.1, the corrected `kernel-coverage.md` §5 (item 7), and row 54. Open: an independent check; the syntactic side (owner "Review the conservativity reduction proof").

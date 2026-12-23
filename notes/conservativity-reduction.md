@@ -1,5 +1,7 @@
 # Conservativity of the semistrict surface for 𝒦, reduced to one coherence statement
 
+*SUB is no longer a rule (spec PR 2294, kernel K_A). This note's uses of SUB are a record of the kernel of its time; the replacements are in `groupoid-core.md` §1.30 and `kernel-soundness.md` §50.*
+
 *Thread "Settle what the surface may identify" (SID), 2026-12-22. Ledger S66(c). Status: **sketch; first version checked and refuted as stated (box below); rewritten 2026-12-22 after the check, the rewrite is unchecked**. Builds on `r222-full-kernel.md` §§3.5, 4.2, 4.3, 4.8, 4.9 and on the spec after PRs 1650, 1731 and 1763 (η, naturality in W and the (cone) cells for Φ ≠ X_i are derived; the Fib data are half-adjoint; DESC's datum over v is one boundary identification).*
 
 > **Checked 2026-12-22 (`reviews/conservativity-reduction-check-2026-12-22.md`): (GC) and Proposition L are false as stated, so Theorem R says nothing as it stands. Conservativity is not refuted.**
@@ -487,6 +489,14 @@ So (MIX) reduces to (MIX-glue) at general indices and to (MIX-body). Both are op
 - **New: Proposition G1 (check §4) [second reading: step 3 and its use are right, steps 1–2 have a gap at nested composites, `reviews/looped-index-gluing-second-reading-2026-12-22.md` (PRs 1992, 1996); repaired in `reviews/looped-index-gluing-k-mark-2026-12-22.md`, which needs a reading].** Over a finite unmarked pure Γ, invertible loops at a cone value P(u), with its type fixed, form a contractible space. The proof cones Cone(Γ; c) once more and contracts back by a substitution m. So the shape's comparison along a ≈-produced index change and any word conversion with the same values are joined. **(G) then holds for Cone and Tr₁ over every finite unmarked index, for every admissible choice of the Π's,** with no list of routes. Tr₁ uses a support lemma: an invertible cell in a free raw algebra without marks uses the same variables as its source.
 - **The gap in G1 (second reading).** Take v = coh[γ] with some γ(r) not a variable, such as (f;g);h or 1_{f;g}. Then m ∘ Cone(Cone γ) and Cone(γ) ∘ m_R are not equal on the nose. So K_v = P′(Π_R)[ρ] has computed K's where m_R had chosen cells u_r. The HSS evidence over Cone(R) does not transfer, and "transport along faces" needs joins, not only invertibility. Boundaries whose arguments are variables, such as α : 1_f → 1_f, are fine, and the gap has nothing to do with loops. *Repair (K-mark):* P′(Π)[κ] is invertible over Cone(R; c) extended by fresh `inv` variables k_r in place of the legs at p_r, and the generator types are inhabited there; then substitute k_r ↦ K. This needs a marked HSS or a localized-𝔉 computation. **Answered 2026-12-22 at argument level (`reviews/looped-index-gluing-k-mark-2026-12-22.md`).** The first half holds for every pasting context and every admissible Π, from ordinary HSS over single cones: every top cell of P′(Π) has a component at a cone cell p_s as a factor, so it is invertible once the k's are. The second half is false for free k's (k_f and k_g at α : f ⇒ g must agree). It is replaced by an induction on the generators of Γ, in which G1 for the smaller index supplies the joins. **Read and confirmed** (`reviews/looped-index-gluing-second-reading-2026-12-22.md` §7, PR 2018). Step 1's joins come from G1 for the smaller index Γ₀ (y₀⁻ ; y₁ is an invertible loop at Z = P(χ(s)) whiskered by invertible K's), with no circularity. **So (G) holds for Cone and for every Tr_n over every finite unmarked index, for every admissible choice of cone terms.** The inputs are HSS over Cone(R; c) and Tr_n(R; c) for pasting R, which is now checked: Q ⊗ D¹ meets the hypotheses of Theorem HSS for every pasting Q in every dimension (`reviews/hss-pasting-inputs-check-2026-12-22.md` §3, independently read in §8, PR 2035). The other inputs are the follow-up's §1 and (T2). (T1) is not needed; spec §5.4.3 keeps it as a harmless convention.
 - **Open in (G):** Desc^μ, whose shape has no apex, so the contraction does not apply; indices with marked generators.
+- **(G) for Desc^μ at μ = ∅: a proposed reduction to Cone (2026-12-22) [argued sketch, unchecked].** A point of Desc^∅(Γ; γ) is a lax cone with apex ⊤ over the diagram Fib(γ(−)) of fibrations, which is the lax limit that DESC presents. Here E_x is the leg at x, and E_v is the component at v: a map B_v ×_{γ(x)} E_x → E_y over γ(v), with one `inv` cell to the boundary datum E_{∂v}. E_{∂v} is assembled from the lower data, with a composite face read as the pasting of its data. That is the same recursion that gives the cone component P(v) its type from P′-images of its faces.
+  - So Desc^∅'s computed shape should be Cone(Γ; ⊤)'s shape read in the indexed setting. Cones become fibrations over the γ(x), and composition becomes composition of maps over γ composed with base change.
+  - If that identification holds literally, including the choice of pastings (as (T2) does for Tr_n), then G1's contraction applies with apex ⊤. Cone the shape once more and contract by m.
+  - What must be checked:
+    - (a) The literal match of the two recursions, in particular how base change along γ(v) enters the pasting of composite faces.
+    - (b) That "cone twice" makes sense in the indexed setting. The second cone is over the Grothendieck construction, and its contraction m must be a substitution of descent data.
+    - (c) That the HSS inputs (`reviews/hss-pasting-inputs-check-2026-12-22.md`) transfer to the fibred homs. Their homs are fibred homs of E, not homs of one object.
+- **Marked indices: the obstacle.** G1's support lemma fails with marks, because an invertible cell can use variables that its source does not. Replacing a marked generator by explicit inverse data does not give a finite unmarked index, since `inv` is a coinductive tower. At μ ≠ ∅ the components at marked v are pseudo, and κ_v is `inv`. A route that may work is to run G1 in the localized 𝔉 at the marked generators. There, invertible loops at a cone value should still be contractible, because localizing at a set of generators of a free computad gives the free (∞,ω)-category on the marked computad (to be checked against `notes/invertibility-markings.md`). Not attempted yet.
 
 **(G) for Tr_n, n ≥ 2 (2026-12-22) [second reading: right given (K-mark) and conventions (T1), (T2) below; same review].** It uses the same plan as the check's Tr₁ case: contract onto the minus cone, use G1 where the contraction cell is invertible, and use the support lemma elsewhere.
 
@@ -559,6 +569,275 @@ So the only places are opaque definitions and neutral eliminations of user schem
   - *Coverage:* it would lift the restriction where it holds.
 
 *Decision: (N2),* stated as one rule with (O-i): **≈ is a congruence only in arguments where the former has a coherent action, and the arguments of a former without one are compared literally, evidence included.** The reasons: it covers both failures; it is the most general restriction (standard 4); and it needs nothing beyond the question already asked. (N1) is a special case of the effect of (N2) on schemes. (N3), like (O-ii), stays an open extension. r7 is revised in place to state the fact, this rule, and the general question for the restricted relation.
+
+**Erased boundaries (2026-12-22, from the answer to the revised r7) [counterexample checked correct at argument level, `reviews/semistrict-surface-heads-r7-revised-analysis-check-2026-12-22.md`].**
+
+*The fact.* The researchers' answer is filed as `conjectures/answered/semistrict-surface-heads-r7-revised-analysis-2026-12-22.md`. It refutes Q1 again in dimension 1, for ≈ and for ≈_{AU}, using only the right unit law at one arrow. No two distinct rigid applications are identified. The construction:
+- A rigid application O[⊤, F_a, j, j, 1_j; b] depends on a 2-cell a only through the body of F_a = Full(⊤; y. a H).
+- A FULL body's type is inferred, not written, so the a in that body carries no record of its faces.
+- A universal clause with telescope Π = (i, k, u : i → k, a : (u ⇒ u)^H) is instantiated at a₀ : f ; 1_y ⇒ f, which has type u ⇒ u only by conversion.
+- Its result Z(a₀, e₀) no longer mentions u. So the result is a T-type, and its rigid arguments match literally, although the substitution that produced it is illegal in T.
+- A raw interpretation reads the evidence constructors and separates the two sides.
+
+*What it needs.*
+- (a) A rigid former, either an opaque definition or a neutral elimination, applied to arguments that depend on a parameter. If the former had an action, the transported instance would give the result.
+- (b) A term argument whose boundary is not displayed, here FULL's body. This is what lets the result of an illegal substitution be a T-expression.
+- (c) An instance computed by substitution into a template, at a substitution typed only by conversion. A universal clause is one source, and it is not essential. The check (`reviews/semistrict-surface-heads-r7-revised-analysis-check-2026-12-22.md`, PR 2081) replaces it by an opaque map q : ⊤ → Z(a, hyp_a) over the same telescope, with body 1_⊤, in one block with O. That variant also refutes O2 of `kernel-soundness.md` §42.1. A BREP leg π_σ has the same form.
+- (S-coh′) is not needed (the answer's §4.1).
+
+*The candidate conditions, compared.*
+- **(D) Displayed boundaries.** Every term argument of a former is written together with its boundary, as the arguments of a coherence already are. FULL's body is written x. c : A ms; a destructor of t : u → v displays u and v; and so on. Rigid applications compare these boundaries literally.
+  - *Cost to the user:* none. The surface elaborates the boundaries, and T has unique typing, so in T the displayed boundary is determined, and terms with and without display correspond bijectively.
+  - *Evidence displays its subject too (2026-12-22, `reviews/semistrict-surface-heads-r7-final-reading-2026-12-22.md`).* Evidence is written with the cell it is about and that cell's type, as spec §1.1's table already says. Without this, Q1 fails again in dimension 1: inst(hyp_α, δ) does not say at which type α is used.
+  - *General form (2026-12-22, `reviews/semistrict-surface-heads-r7-general-condition-2026-12-22.md`).* An expression names the rule that builds it, with scheme, clause and certificate, and records every premise as a complete judgment. Then every judgment recorded in a T-expression holds in T. Leaving out the scheme alone already refutes Q1 in dimension 1.
+  - *Why it covers the class:* in T_≈, a term typed by conversion now carries the boundary at which it was used. In the example, the type becomes Full(⊤; y. a₀ : (f ⇒ f) H) inside O. That is ≈ to the T-type's Full(⊤; y. a₀ : (f;1 ⇒ f) H), by congruence of FULL. But O is rigid, so the two Z's are not ≈, and the surface no longer reaches a T-type.
+  - *The display lemma (argued; corrected 2026-12-22, `reviews/semistrict-surface-heads-r7-displayed-boundaries-2026-12-22.md`):* under (D), if B is a type over Π and B[δ′] is a T-type, then the part of δ′ that B mentions *outside projections and instances that are computed under δ′* is typed in T, with marks forgotten. (The restriction in italics was added by the final reading: a projection at (S-intro) evidence is replaced by the supplied cell and drops its subject.) It gives nothing for the components and evidence that B does not mention: replacing those is Q1 itself for the rest of the telescope. An earlier version claimed a T-typed substitution into all of Π, which is equivalent to Q1.
+  - This is the standard situation for conservativity translations. Winterhalter–Sozeau–Tabareau, "Eliminating reflection from type theory" (CPP 2019), need annotated syntax for the same reason.
+- **(S) Universal clauses stable on their telescopes,** i.e. the clause term depends on Π only through formers with actions.
+  - *Cost:* opaque definitions and neutral eliminations cannot be applied to Π-variables in clause terms.
+  - *Coverage:* it does not cover (c)'s other sources. The check's opaque-map variant refutes Q1 with no universal clause at all. Requiring substitutions into rigid formers to be typed in T does not help either: it blocks that variant, but not the clause instance, which is not rigid.
+- **(E) Elaboration with transports at each instance.** This is the shape of a conservativity proof rather than a restriction. It fails exactly at a rigid former that depends on the parameter, so it needs (D) or (S) anyway.
+
+*Decision: (D)*, together with the rigidity rule. The check independently proposes the same repair: compare rigid arguments together with the types they are used at, with every subterm's type displayed, under binders and in evidence. Its limit is that the separation reads O's evidence argument, so it uses r7's convention that evidence is part of the term. It is the only one of the three that is uniform over every source in (c). It costs the user nothing, and it changes T only up to a bijection of terms.
+
+*Should the kernel write the boundaries?* Yes. It is CaTT's own style, where coh_{Δ,A}[σ] passes every face through σ, and T loses nothing by it. The spec should state (D) as the raw syntax of FULL's body and of the destructors and lifts. That is a spec edit for the thread that owns the kernel's syntax. r7 is revised in place to state (D), to give this failure as a known fact, and to ask Q1 with (D).
+
+**Design after the fourth answer: faithfulness modulo unfolding (2026-12-22) [design proposal, from the coordinator's suggestion; the (S-∀-nat) rule is unchecked].**
+
+*The fourth answer* (`conjectures/outbox/semistrict-surface-heads-r7-display-analysis.md`, under check by "Review the Rocq port") refutes Q1 as quantified, using a further pure mark rule of its own design. The rule has a generic premise over f : W → W, and uses its specialization f := 1_W in a second premise, where i ; f and f ; i become literally equal. The case of the fixed kernel stays open.
+- No kernel rule has that shape: a generic premise, its specialization at an identity in another premise, and a conclusion that records neither. (FULL-uni) and (FULL-mark) specialize FULL's body, but their evidence displays the body (D). The derived comparisons of (FIB-tr), (G-abs)'s β_t, (GLB), (GRPD-intro-rel) and (INV-pt) either display the generic premise or have no specialization.
+- **Correction (check by "Review the Rocq port", `reviews/semistrict-surface-heads-r7-display-analysis-check-2026-12-22.md` §5, PR 2148).** The statement above, that no kernel rule has that shape, is wrong. BREP/INIT has it. A bound body c over Δ is checked generically, its specialization c[σ] at a model appears in the cone cell, and c itself is not recorded there. The check's example puts an opaque head K inside the body and fills its argument by conversion. At the model (B, b, 1_B, ru_b·ℓ) the conversion's two sides become literally equal. So Q1 fails for r7 as written with no further rules.
+- **Under the unfolding design** that example's conclusion becomes trivial, because K unfolds to its body. But the mechanism does not need opaque heads: a generic premise checked by conversion, followed by a specialization that erases the conversion. The step the proof needs is that the elaborator can carry the transport through such a specialization:
+  - The elaborated body is c′ = c ∘ κ, where κ = coh_{Δ, w → w′}[τ] is the A/U/D₀ comparison that the conversion used. Its specialization is c′[σ] = c[σ] ∘ κ[σ].
+  - **Collapse lemma (argued, unchecked).** If w ≈ w′ by A, U and D₀ and w[σ] = w′[σ] literally, then κ[σ] is joined to the identity by a coherence cell of T.
+    - Reason: A never collapses, since bracketing survives substitution. A U- or D₀-difference collapses only where σ sends the variables at the difference to identities 1_t.
+    - So κ[σ] is a pure coherence applied to the disks of those t, which is a pasting context. There any two parallel coherence terms are joined, by contractibility of the free ω-category on a pasting context.
+  - With that, c′[σ] ⇝ c[σ] is an invertible cell. Every former downstream has an action, since nothing is rigid in the unfolding design. So the transport goes through INIT's and BREP's specialized premises: the cone cell, and β at a model.
+  - **Checked** (`reviews/collapse-lemma-check-2026-12-22.md`, PR 2162): the lemma holds in every dimension for **pure** conversions, by a sharper proof.
+    - Every unifier factors through the most general unifier π. So loops and formers sit in the remainder and cannot cause a collapse.
+    - π sends each disagreement variable to an identity. A and D₀ never collapse, because their sides have distinct coh heads at the disagreement. Pure U fails the occurs check.
+    - P/π is again a pasting context, and there a variable-form coherence joins coh_P[π] to the identity.
+    - Step 2 is tested (same review §3, PR 2188). 643 convertible pairs in dimensions 1–2 were enumerated, and 104 of them unify. The wording is corrected: moved cells go to unit words (empty normal form), not to identities, because f ↦ 1;1 occurs. With that wording and identification of faces, no pair falls outside. Proposition U1 proves dimension 1 and is ready for Rocq. Dimension ≥ 2 is argued, and repeated whisker words are still open.
+  - **Not covered, added to what is left:**
+    - (a) a conversion under a former, where the elaborated comparison is the former's action along κ, and collapsing it needs (C2′) compatible with the join, which is (B′);
+    - (b) conversions in the subjects of proof-relevant evidence, which need conj(κ[σ]; e) ≅ e when κ[σ] ≅ 1. That is reflexivity of (S-conj)'s transport, which spec §3.9 does not state. Property schemes and `inv` are fine.
+
+*What every counterexample used as a generic head.*
+
+| Round | Head that reads convertible data | Removed by unfolding? |
+|---|---|---|
+| (O-i) motivation, o[(f;g);k] vs o[f;(g;k)] | opaque o | yes: the body's action transports |
+| 1 (neutral instances) | inst(hyp_f, δ) at a P-marked **variable** f, proof-relevant R | **no**: no opaque definition is involved |
+| 2 (erased boundaries) and its opaque-map variant | opaque O (body ⊤), reading evidence labels | yes: O unfolds to ⊤ |
+| 3 (unnamed schemes) | opaque O reading an instance | yes |
+| 4 (specialization) | opaque O (body ⊤) reading evidence constructors | yes, and its further rule is dropped anyway |
+
+*The statement.* If the surface derives Γ ⊢ t : A, the kernel derives |Γ| ⊢ t′ : |A| for some t′, where |−| unfolds opaque definitions. Then opaque applications need not be rigid: ≈ is a congruence in their arguments, and elaboration transports along the body's action. That action exists because every actual body is a kernel term.
+
+*What opacity keeps and loses.*
+- The surface typing of a client does not read bodies, since ≈ is syntactic. So a client is accepted for every body, and only its elaborated kernel term depends on the body. Changing a body cannot make a client fail, provided every former that a body can contain has an action. Neutral instances (round 1) are the one exception, which the next rule removes.
+- What is lost is kernel-level opacity. The kernel term of a client is checked against the unfolded body, so the kernel cannot check a client once and reuse it for all bodies. The surface-level refactoring guarantee of `opaque-definitions.md` (vignette 20) is kept.
+
+*The remaining generic head: neutral instances of user schemes.* A marked variable has no body to unfold. Quantifying over its actual instances would be a statement about closed substitutions only, which is far weaker than conservativity. Instead, give the instance an action:
+- **(S-∀-nat)** For a universal clause ∀ δ : Π, s carries R, and a cylinder δ ⇝ δ′ in Π (with evidence for its marked entries), there is a cylinder inst(e, δ) ⇝ inst(e, δ′) of R-evidence over s's action, given as a lift in (FULL-lift)'s pattern.
+- *Soundness (argued):* a universal clause is interpreted as a section of R over the ∞-category of substitutions into Π, so it is functorial in δ.
+- Round 1 then fails. δ₀ ⇝ δ₁ is a cylinder in T, because both evidences are (S-coh′) at coherences related by coherence cells. So Z₀ → Z₁ is inhabited in T.
+- With (S-∀-nat), no rigid former is left.
+
+*Compared with the alternatives.*
+- *Property evidence compared only by subject and scheme* removes the separations of rounds 2–4. But it keeps opaque applications rigid, so the surface would still not be strict inside them, and (O-i)'s motivation stays. It is a partial fix.
+- *Literal comparison* is what the user sees now: strictness stops at opaque arguments and at neutral instances. Four rounds were spent on its edges.
+- *Unfolding plus (S-∀-nat)* gives the user strictness everywhere. The proof then needs only actions (item 6, now including (S-∀-nat)), (FU), (B′) and the remaining cases of (G).
+
+*Independent check* (`reviews/faithfulness-modulo-unfolding-check-2026-12-22.md`, PR 2149): the design is right, under four conditions, which are adopted.
+- **C1.** (S-∀-nat) is stated for invertible cylinders only, with (S-conj)'s scope of soundness. Along a lax change the R-structures need not be related. Add a canonicity list: at (S-coh′), certificates, conjugations, DES forms and Trunc fillers it reduces by a comparison cell. It is a new rule, not derivable now, since (S-∀) instances are syntactic.
+- **C2.** Gap marks and the bare object atom do not move along changes, so (opq-mark) exports of them, and arguments carrying them, need separate handling.
+- **C3.** No lemma name is a rigid head. The fillers of (T-init) and (T-hom-pt) are terms and not operation symbols of the kernel. Where one is exported as an opaque definition, unfold it.
+- **C4.** The kernel has no user mark rules; certificates are derivations.
+- **Attack on the design** (`reviews/faithfulness-modulo-unfolding-attack-2026-12-22.md`, PRs 2152, 2157). No counterexample was found for the fixed kernel without opaque definitions or neutral proof-relevant instances. That was a search, not a proof, and (B′) is the likeliest place for one. On (S-∀-nat):
+  - (1) The cylinder of parameters must also compare the evidence at proof-relevant marked entries of Π, not only give `inv` cells. The spec draft requires this.
+  - (2) One level is not enough. It needs (C1)–(C5) in every dimension, a block per dimension, and (C4) is the hard case.
+  - (3) mark-schemes Theorem 9.5 reads the ∀-component as a plain product over instances, which does not validate the rule. The tower semantics and the Agda towers need a *natural* ∀-component.
+- **Collapse lemma, attack:** it holds for a single coherence, by unifying w and w′ over Δ first. If the unifier's context is again pasting, κ is trivial there, and loops in the substituted terms do not matter. For 1-cells with A and U, the unifier sends letters only to closed trees of identities (29,023 pairs tested). Open: the unifier claim in dimension ≥ 2 with D₀, and conversions made of several coherences with formers in between, which is (B′).
+- **New obligation (E-act):** the formers' actions along changes of evidence. *Status (in-house, 2026-12-22, argued):* evidence enters a former in one of two ways. (1) As the evidence of a marked argument, where a change of evidence is a conjugation (S-conj) or an (S-∀-nat) comparison. (2) As the premise of a lifting rule, where FULL-uni, SUB-uni and (tr-cc) read a mark judgment, not its evidence. For property schemes the two pieces of evidence are joined by the property's uniqueness, so the former's lifting rules transport along the join, as at a change of a term argument. For a proof-relevant scheme, a change of evidence comes only from (S-conj) or (S-∀-nat), and the action is the lift at the conjugated input. Open: writing this out for BREP at a marked entry of Θ (only `inv` is allowed there, so (1) with a property) and for DESC's κ_v (`inv`, a property). Both cases reduce to property evidence, so (E-act) is expected to follow from (FU) for those formers.
+- Every filed counterexample, from r1 through the fourth answer, is blocked or out of scope (its §3 table). The only opaque-free variant is a neutral instance inside a BREP body. (S-∀-nat) blocks it, so unfolding alone is not enough, but unfolding plus (S-∀-nat) is. "Accepted for every body" restates conservativity of the unfolded kernel and is not an extra fact.
+
+*Recommendation.* Adopt faithfulness modulo unfolding and (S-∀-nat). Remove rigidity, and with it the literal-comparison parts of (D). Keep (D) itself, since it costs nothing. State Q1 for the fixed kernel. Before any new request, attempt the remaining steps in-house.
+
+## 11. What is left for faithfulness of the surface, after (CYL-ind) (2026-12-22)
+
+**The theorem.** For A, U, D₀ and clause (ii), over the whole two-tier kernel T with opaque definitions unfolded (design-decisions §19; `rocq/Kernel/Names.v` kernel_conservative), take a ≈-derivation. Elaborating it by inserting `inv` cells gives a T-derivation, and any two elaborations are joined. So T_≈ adds no inhabitant and no identification.
+
+**Since (CYL-ind) is in the spec** (spec §3.9, PR 2256), the actions of formers along `inv` cylinders are rules. So are their higher laws, (C1)–(C5), and the naturality of ∀-instances. Several steps below change status because of this.
+
+| # | Step | Status | Within reach here, or open? |
+|---|---|---|---|
+| 1 | **Pure inhabitation** (A, U, D₀, clause (ii)) in every finite context | known: AU answer (`wide-au-surface.md`), WD, clause (ii) in V_∞ (§9) | done |
+| 2 | **Collapse lemma** (one step whose ends become literally equal), plus follow-up §3.1 for loops of pure conversions (contractible pure comparisons, with its conditions) | **dimension 1 complete**. Proposition U1 is machine-checked for every signature with no axioms (`rocq/UnifierCollapse.v`, PR 2276). The repeated-whisker sub-case is closed when a surviving generator lies below it. Step 3 is corrected: P′ is the substituted context Γ′, not a sub-context. In dimension ≥ 2, that Γ′ is pasting is argued and tested on every enumerated context (`reviews/collapse-lemma-check-2026-12-22.md` §4), but not proved for fully collapsed subtrees, identity arguments or boundary slots | within reach: prove Γ′ pasting in those three cases |
+| 3 | **Actions of formers along `inv` cylinders**, old item 6 and (E-act) | now a rule, (CYL-ind). Its soundness: gluing case `kernel-soundness.md` §46.3 (checked, PR 2230 and the final-text check); naturality on cores §46.4 for BREP with an open body and for ∀-clauses (argument, resting on Theorem R) | depends on **Theorem R** (§14), a sketch being written out by "Prove the whole kernel sound" |
+| 4 | **(B′)**: conversions under a former; the collapse lemma's case (a) | **reduced** to (CYL-ind) at level 2 (argued here, below) | within reach: write out and have checked |
+| 5 | Reflexivity of (S-conj) transport; the collapse lemma's case (b) | **closed**: conj(1; e) ≈₁ e is comp | done |
+| 6 | **(FU) at changes of parameters** (BREP at changes of Δ, companions, nested μ, FULL and SUB at changes of L, c, π) | **reduced** to (FU) at fixed parameters (argued here, below). Fixed-parameter (FU) is each former's universal property: initiality for BREP and μ, (FULL-lift), (SUB-cons) with Proposition U, contractible (DES) data | within reach: check the reduction; list fixed-parameter (FU) per former with citations Also **(TR-coh)**, which is fixed-parameter (FU) for the lift structure of Fib(S). Any two parallel invertible cells between pastings of transports, over joined base cells, are joined, because cocartesian lifts are unique (PR 2318 §4). |
+| 6′ | (FU) for **planar substitution and gap marks along a moving profile** | not covered by ind, since (CYL-ind)'s side condition excludes gap marks at moving positions | **open**; next in-house attempt: through `mix` being replete (spec §3.9, ind carries `mix`) |
+| 7 | **(G)**: comparisons of computed shapes over looped indices | **Settled at generic γ** for Cone, Tr_n and Desc^μ at every μ: by G1 for Cone and Tr_n over unmarked indices, given (K-mark), (T1) and (T2); by the cocone route for Desc^μ (PR 2318 §4, checked in `reviews/desc-cocone-route-check-2026-12-22.md`, PR 2343, where (TR-coh) is an instance of (tr-lift) and the transport choice is not needed); and by Lemma M for marked indices. **Open at other γ**, for all three formers. G1 is proved over Cone(Γ; c) with γ the identity. At γ(w) = a ∗ a, with a a 3-cell scalar, there are invertible loops at p_w that are not null. So the argument must be about the one loop p_κ ; q⁻¹, not about every loop. (G) is not refuted. **Update (PR 2368):** the counterexample is confirmed: at γ(w) = a ∗ a, the invertible loops at a cone value include π₂(ℝP²) = ℤ. But the surface only produces loops p_κ ; q⁻¹. For Desc^μ, Theorem P with Lemma F (checked, holds) reduces those to loops of word conversions of γ(w), which follow-up §3.1 makes null. The non-null classes come from Eckmann–Hilton moves, which ≈ excludes. So for Desc^μ, (G) at arbitrary γ is **argued in the models but not derived in the kernel**: a kernel form of (T), §5.2's cylinder h, is missing for the spec's pullback form. **Update (PR 2426, `cylinder-contraction.md`, argued, unchecked):** Theorem K builds §5.2's cylinder h in the kernel, over any finite index, from terms of W. So for data in the **cylinder form**, (G) at arbitrary γ is argued in the kernel, with no input (E). What remains is (T), the passage to the spec's **pullback form** (§3 there). | **Owners at arbitrary γ** (settled by SID, 2026-12-22): the loop argument for Cone and Tr_n, and then the kernel form for Desc^μ, belong to "Verify coherence for homwise Steiner diagrams". The cylinder route's own inputs belong to "Find unbiased rules for the kernel". As of PR 2426, the kernel cylinder h (Theorem K) is done there, argued and awaiting a check, and (E) is no longer needed. Still open there: (T) for the pullback form, and Lemma F as stated for cylinders. That thread does **not** also carry Lemma F over to cones, so the work is not duplicated. The normalization argument (N1)–(N3) belongs to SID. Whether a user can write the non-null scalar case: "Build comparison cells for closed binders" |
+| 8 | Neutral proof-relevant ∀-instances (round 1) | blocked by (S-coh₁) plus Theorem 9 (PR 2233) | Theorem 9's full check, S89(f), owned by "Find unbiased rules for the kernel" |
+| 9 | Rounds 2–4 (erased boundaries, unnamed schemes, BREP/INIT shape) | no counterexample in the fixed kernel (attack, PRs 2152, 2157). They are instances of the theorem, not separate steps | covered once 2, 4, 6 and 7 are done |
+| 10 | **Assembly**: elaboration plus coherence gives the theorem | not written | within reach once 2, 4, 6 and 7 are done |
+
+**Step 4, (B′), reduced to (CYL-ind) [argued, unchecked].**
+- A conversion κ inside the argument of a former F is elaborated as F's action along κ, namely ind(A_F; 1; …, κ, …).
+- When a loop of such conversions collapses, the collapse lemma gives an `inv` 2-cell Θ : κ ⇒ 1 between cylinders.
+- (CYL-ind) one level up, at the type of comparisons between the actions along κ and along 1, compares F's action along κ with F's action along 1 over Θ. Its base point is the identity.
+- F's action along 1 is joined to the identity by comp.
+- So the compatibility of (C2′) with the join, which is what (B′) asked for, is ind at level 2 followed by comp. No new property of bodies is used. The gap that r7 Q3 (B) named came from actions being computed from bodies. Under (CYL-ind) they are not computed from bodies.
+
+**Step 6, (FU) at changes, reduced to fixed parameters [argued, unchecked].**
+- Let x and y be two outputs of F over a change c of its parameters. If both are terms over the variable cylinder, that is, outputs given uniformly in (δ′, c, q⃗), take A := (x → y) over E_δ.
+- Its base is a cell x[δ, 1, refl⃗] → y[δ, 1, refl⃗]. That cell is (FU) at fixed parameters.
+- (CYL-ind) then gives the comparison over every c, and its higher data come from ind at the next levels. Uniqueness up to contractible choice follows the same way, by ind on comparisons of comparisons.
+- Outputs that are only defined at literal changes, and not uniformly, are the computed shapes of step 7.
+
+**Step 7, (G), possibly bypassed [proposal, to check first].**
+- (G) arose because a conversion in Cone's, Tr_n's or Desc^μ's index argument γ was elaborated by the **computed** change of the shape, generator by generator. That computed change has to be glued over loops.
+- Instead, elaborate it by the former's action along the cylinder γ ⇝ γ′, which is ind, uniform and needs no gluing. Then (G) is needed only if ≈ also relates parts of the computed shape that are not substitution instances of conversions in γ. That is the "downstairs" case of the (G) reduction above, an ℓ-like identification.
+- So the first question is whether ≈ on Cone(Γ; γ) can relate terms across generators other than by conversions of γ. If it cannot, (G) is unnecessary. If it can, those identifications are the real content of (G) for Desc^μ and marked indices.
+
+> **Checked 2026-12-22 (`reviews/computed-shape-case-split-check-2026-12-22.md`): the case split below does not remove (G).** Two kinds of conversion are missing: in the presentation of the index itself, and under a former inside the shape (both repairable). More importantly, the split sorts single steps, while (G) is about loops that go out by an index conversion and back by a word conversion. Steps 2 and 3 do not cover such a mixed loop, and it occurs already at associativity. ≈ does relate a chosen head to a non-head (P(f ; 1_y) ≈ p_f), which is harmless once Π is unfolded. So (G) stays: settled for Cone and Tr_n over unmarked indices, **open for Desc^μ and marked indices**, where it reduces to index steps of dimension ≥ 2 such as (D₀) (that reduction is unchecked).
+
+**Step 7, first in-house attempt (2026-12-22) [argued; checked, see the box].** A computed shape value, such as Cone(Γ; γ), is a term built from three things: coherences, the former's own chosen heads Π(Q, B) applied to substitution instances, and the terms of γ. So a ≈-step inside such a value is one of three kinds.
+- (i) A conversion inside a term of γ. This is elaborated by ind along the cylinder γ ⇝ γ′ (step 3).
+- (ii) A pure conversion among the coherences, including the "downstairs" identifications across generators that (G) worried about. A loop of these is null by the collapse lemma (step 2). That lemma is about pure conversions in any context, so loops and identity boundaries in Γ are inside its scope, as the most general unifier argument shows.
+- (iii) A conversion in the arguments of a chosen head Π(Q, B). This is again a conversion in a substitution instance, so it is (i) or (ii) at a smaller term.
+
+If this case split is complete, **(G) is not a separate step**. It reduces to steps 2 and 3 for Cone, Tr_n and Desc^μ alike, over every finite index. The one place that needs care is marked indices, where a chosen head's argument can carry evidence. That is (i) with a comparison q, given by refl and (S-coh₁).
+
+*What to check.* Whether ≈ can relate a chosen head Π(Q, B) to a term that is not itself a Π application. The surface's clause (ii) and the (G) reduction's "upstairs case" suggest not. If it can, that step is the real content of (G).
+
+> **Checked 2026-12-22 (`reviews/shape-unifier-reduction-check-2026-12-22.md`): right in outline for one step at a time, but (G) for Desc^μ does not yet reduce to the one statement below.** Missing: (1) chains of steps whose ends agree while no single step is compatible, where R/π need not be pasting; (2) chains with no common pasting scheme (scalars), which need a replacement for G1 and not HSS; (3) with marks, "HSS" has to be restated, since discrete cores fail and every Desc^μ shape has the `inv` cells b_v. Also, factoring through π is modulo ≈ and does not follow from the collapse lemma; it is argued there for index dimension ≤ 2. (R, b, c) is not pasting (harmless).
+
+**Step 7, second attempt after the check: the missing join by ind, and by the most general unifier [in-house, 2026-12-22, argued, unchecked].** Let κ : w → w′ be an index step, with the shape's action p_κ and a word conversion q between P(w) and P(w′). In the check's terms, a step is *compatible* if q exists already over Shape(R), where R is the step's pasting scheme.
+- **ind closes compatible steps, with no apex.** Treat "p_c and r(c) are joined" as a family over the cylinder (b, c : w ⇒ b).
+  - (R, b, c) is not a pasting context, since c is an `inv` cell with a free end b, but this is harmless: only Shape(R, b, c)'s cell P(c) is used, and the join at c = κ is made over Shape(R). Shape(R, b, c) contains the cell P(c). So the pure comparison r(c) : P(w) → P(b) through P(c) is a family over the variable cylinder.
+  - At c = 1, r(1) is joined to the identity, and comp joins p_1 to the identity. So (CYL-ind) gives p_c ≅ r(c) for every c.
+  - At c = κ, r(κ) and q are pure comparisons with the same ends over Shape(R), so follow-up §3.1 joins them.
+  - Shape over a pasting R is a join with a point (Cone, Tr_n) or a Gray cylinder (Desc^μ). For Cone and Tr_n this closes compatible steps without G1's apex. For Desc^μ it already needs the open statement (HSS for its shapes, restated with marks) at π = 1, so it does not yet cover Desc^μ.
+- **ind does not reach incompatible steps.** There q exists only at substitution instances σ where the two values collapse. At a variable end b there is no q, so q is not a family over a cylinder. This confirms the check.
+- **The most general unifier does reach them.** This is the collapse lemma's technique.
+  - P(w)[σ] ≈ P(w′)[σ] exactly when σ unifies the parts that disagree, and every such σ factors through a most general unifier π.
+  - So q is defined uniformly over R/π, and the step is compatible over R/π.
+  - The collapse lemma shows that R/π is again pasting when π sends the moved cells to unit words. Then, if Shape(R/π) satisfies HSS, p_κ[π] and q are joined over it, and so after any further substitution.
+- **So (G) reduces to one statement:** *Shape(R/π) satisfies Theorem HSS, for R the pasting scheme of an index step and π the most general unifier of its two shape values*, for Cone, Tr_n and Desc^μ, marks included.
+  - For Cone and Tr_n, R/π is pasting, so the shape is a join of Steiner complexes, and the statement holds.
+  - For Desc^μ, it needs HSS for Gray cylinders over pasting R/π with the boundary identification and marks. That is the check's first need (§4 there), now stated only at the shapes where it is used.
+- *Another route for Desc^μ, 2026-12-22 (`reviews/hss-quotient-cylinders-2026-12-22.md`) [argued, unread].* For the cylinder with invertible transversals, the hom from (x, 0) to (y, 1) is the index's own hom from x to y, over **every** finite index. Setting the transversals to identities then turns a mixed loop into a loop of word conversions, null by follow-up §3.1. No unifier or pasting quotient is needed. Open: the kernel form at d ≥ 2, where the datum is a map out of the pullback B_v ×_{γ(x)} E_x (it holds in the models, §5.1 there; route in §5.2). For arbitrary quotients HSS is false (all four edges of a square).
+- *To check:* that shape values unify through P's recursion as words do, and HSS for the Desc^μ shapes over pasting R/π.
+- *Kinds (a) and (b) of the check:* (a), a change of the presentation, goes through a weak identity Θ ⇝ Θ′ (`r222-full-kernel.md` §§4.8–4.9), leaving kind (i). (b), a conversion under a former inside a Desc^μ shape, is step 4.
+
+> **Correction and structure (2026-12-22, `reviews/g-loops-structure-2026-12-22.md`, PR 2373, argued).** In the second attempt's unifier step, Shape(R)[π] is **not** Shape(R/π). Legs over collapsed variables stay free: for example, p_k is an endo-cell of p_z when k ↦ 1_z. So HSS over Shape(R/π) is cited at the wrong context. The structure of the loops:
+> - *Lemma W.* The word part of a (G)-loop is trivial at every diagram, so a (G)-loop is determined by p_κ.
+> - *Lemma O* (this is (N1)–(N3) made precise). If w ≈ w′, then P(w) and P(w′) have the same separators (interchanger heads) in the same order, and the same occurrence sequence in each block. They differ only by shifts of separators past blocks.
+> - *Lemma S, from O.* Only unit collapses identify values. Collisions such as a ∗ a never do, so every γ reduces to its unit collapse π_γ, and the scalar case is a generic instance.
+>
+> The open residue is **(G-U)**, at unit-collapse diagrams. My normalization attempt now aims at Lemma O: a proof for every admissible Π and every dimension, plus an enumeration up to dimension 3.
+
+**Convention (LF) adopted (2026-12-22, SID; spec §5.4.2).** Every chosen cell of every shape whiskers by the left-first linearization of its pasting tree. It costs the user nothing, since chosen cells are the kernel's own and are never supplied by a user. It is deterministic, stable under substitution, and gives equal whiskers for ≈-related heads. So Proposition C of `reviews/g-loops-lemma-o-2026-12-22.md` holds, and Example X cannot arise, whatever test 1 finds for arbitrary Π. (G) at non-generic γ then needs no argument about arbitrary Π, only Lemma T, read on (NF′) trees, and Lemma S. A chosen cell supplied from outside, which no current rule allows, would be checked syntactically against (LF).
+**(LF) can always be met: argument [in-house, 2026-12-22, argued, unchecked].** In two-tier L there are two tiers of side-by-side cells (spec §2, "L (two-tier)"), and they behave differently.
+- **Across an object** (α in 𝒦(x, y), β in 𝒦(y, z)), interchange is **directed**: χ_{α,β} : (f ◁ β) ; (α ▷ g′) → (α ▷ g) ; (f′ ◁ β) is accepted and its reverse is not. In 𝔉, a free Gray-enriched category, the two forms are **different cells**. So in a chosen cell whose type is fixed, the form at each crossing is forced by the type, which is the lax orientation. No convention is involved, and none can be imposed.
+  - *Consequence for Example X:* as stated, with α : f ⇒ f′ and β : g ⇒ g′ composed across y, its h and h′ are not equal in L's 𝔉. Let w ≈ w′. ≈ is sound in 𝔉 ((A), (U) and (D₀) hold in Gray-enriched categories), so P(w) and P(w′) have the same image. If Lemma T aligns their whiskers, then two aligned whiskers h and h′ at the same position would give different images, since Gray normal forms distinguish them. So **Example X cannot occur across an object, for any admissible Π.**
+- **Inside one hom**, interchange is an equation in 𝔉, and the side condition is plain CaTT's. There both forms are the same cell of 𝔉, and **coherences between them are accepted in both directions**, at every dimension. This is the tier where a Π could pick either form, and where (LF) chooses.
+  - *Construction.* Take RC's filler F : S → T over the join context, which exists in every dimension (ledger B19). Let S_LF and T_LF be S and T with every intra-hom side-by-side pasting rewritten to left-first form. The intra-hom interchange coherences ι_S : S_LF → S and ι_T : T → T_LF are accepted. Then ι_S ; F ; ι_T : S_LF → T_LF. The internal pieces of a cut-translation composite are treated the same way, one at a time, from lower dimension up.
+  - This adds only coherence atoms, inside chosen cells the user never writes.
+- *So (LF) is restated as:* **at every intra-hom side-by-side pasting, a chosen cell uses the left-first form.** Crossings across objects keep the form that the lax type forces. Spec §5.4.2 is to be corrected to say this.
+- *To check:*
+  - the Gray normal-form claim, that aligned whiskers with the same image in 𝔉 differ only by intra-hom interchange;
+  - that Lemma T's alignment is the one used here.
+
+  Test 1 of PR 2384 (realise Example X) should then find nothing across objects. It should be rerun with α and β side by side inside one hom, where (LF) is what excludes the example.
+
+**(LF) is compatible with (N′) [in-house, 2026-12-22, argued, unchecked].** (N′) is the weaker description of cone values that suffices for (Red) (`reviews/desc-cocone-route-check-2026-12-22.md` §4.5).
+- First choose F for the head h as §4.5 step 2 allows: one whiskered layer for each top word, so p_X occurs once.
+- The (LF) construction above replaces F by ι_S ; F ; ι_T. ι_S and ι_T are intra-hom interchange coherences over the scheme of h. They act on the boundary of F and do not touch its interior.
+- So p_X still occurs once and whiskered. The new factors are coherence heads over the scheme of h, and none of them is ≈ to another factor, since their heads differ. They depend only on h. That is (N′) with a longer prefix and suffix.
+- **So the RC output, as (LF) chooses it, meets (N′), and (LF) needs no further clause.** The compositional clauses (LF-P) in spec §5.4.2 are kept only as one admissible instance.
+- *Other sink shapes.* `reviews/g-loops-all-shapes-2026-12-22.md` gives (N_S), the form of top values for every sink shape. For Tr_n it also has distributor separators D(z; X, Y), because whiskers by cells of dimension ≥ 2 are inert. The argument above uses only that the added factors are coherence heads over the scheme of h, depending only on h. Separators are of that kind, so it should carry over.
+  - *To check:* (N_S) against the actual chosen cells of Tr_n, together with this argument.
+  - The co-shapes use the O-image of (LF) (spec §5.4.2).
+
+**(NF), the normal form of V_∞'s cells (2026-12-22) [in-house; asked by `reviews/g-loops-lemma-o-2026-12-22.md`; argued, unchecked].**
+
+*Setting.* Words are built from variables, identities, vertical composition and whiskering (r7 §3). Vertical composition ∗ₖ joins two (k+1)-cells. Whiskering u ∗ⱼ a or a ∗ⱼ u has one argument u of dimension j + 1, below the other's. V_∞ is the free algebra modulo (A), (U), (D₀) and clause (ii) at schemes. (D₀) distributes whiskering by a **1-cell** over ∗ₖ for k ≥ 1, on both sides.
+
+**(NF) as stated in PR 2384 holds in dimension ≤ 2 and fails in dimension 3.**
+- *Dimension ≤ 2.* Every whisker of a 2-cell is by a 1-cell, so (D₀) pushes all whiskers onto atoms. A top cell is then a ∗₁-sequence of whiskered atoms u ∗₀ a ∗₀ v. This is the free sesquicategory's normal form.
+- *Counterexample in dimension 3.* Take a 2-cell θ and 3-cells α, β, composable along their 2-cell boundaries, with θ whiskered along a 1-cell: θ ∗₁ (α ∗₂ β) against (θ ∗₁ α) ∗₂ (θ ∗₁ β). They are equal in every strict ω-category, since whiskering is functorial. But (D₀) covers only 1-cell whiskers, and (A), (U) and (ii) do not relate them. So in V_∞, θ ∗₁ (α ∗₂ β) is **not** a sequence of whiskered atoms.
+
+**(NF′), the form that does hold, in every dimension.** A normal top n-cell is a finite ∗_{n−1}-sequence of **blocks**. A block is u ∗₀ B ∗₀ v, where u and v are normal 1-cell words and B is one of:
+- an atom: an n-dimensional variable, or a coherence instance coh_{Q,B}[σ] that is not trivial by (ii);
+- a **j-whisker** θ ∗ⱼ N or N ∗ⱼ θ, for 1 ≤ j ≤ n − 2, where θ is a normal (j+1)-cell, not an identity, and N is a normal n-cell that is itself a sequence of length ≥ 2, or a block that is not a whisker on the same side at the same j. Same-side, same-j whiskers merge by (A).
+
+Two normal forms are equal exactly when they are equal as trees, with ≈-equal atoms and ≈-equal whiskers.
+
+*Proof sketch.*
+- Orient (A) to the right, (U) to delete units, (D₀) left to right (push 1-cell whiskers inward), and (ii) to replace trivial coherences by identities.
+- *Termination.* Use the lexicographic measure (number of units and trivial coherences; then, for each 1-cell whisker, the size of the term under it, summed; then the left-depth of compositions). (D₀) duplicates f, which is of lower dimension, and strictly lowers the second component.
+- *Local confluence.* The critical pairs are:
+  - (D₀) with (A): f ∗₀ ((a ∗ₖ b) ∗ₖ c);
+  - (D₀) with (U): f ∗₀ 1;
+  - (D₀) with itself through (A) on whiskers: (f ∗₀ g) ∗₀ (a ∗ₖ b) against f ∗₀ (g ∗₀ (a ∗ₖ b));
+  - (D₀) on the left and on the right: f ∗₀ (a ∗ₖ b) ∗₀ g.
+
+  Each joins in at most two steps, because whiskering by 1-cells and ∗ₖ are both associative and unital and (D₀) is their functoriality.
+- *Higher whiskers.* These have no rule, so they are inert, and normal forms keep them as tree nodes. Newman's lemma gives unique normal forms. They agree with the size-7 check (PR 1836 D1).
+- *What is left to check:* the termination measure, written out, and the critical pair list in every dimension. A mechanical check up to dimension 4 would settle the pattern.
+
+**Consequences for Lemma T and Lemma S.**
+- Lemma T's counts (top atom count, leg pattern, heads) are to be read on the trees of (NF′). Substitution preserves the tree shape except at a unit collapse, where a whisker θ ↦ 1 deletes its node by (U). So Lemma T should hold with "atom" read as "leaf of the tree". This is to be rechecked.
+- *Two options for the surface.*
+  - Keep ≈ as it is, with (NF′) and inert higher whiskers. The cost: θ ∗₁ (α ∗₂ β) and (θ ∗₁ α) ∗₂ (θ ∗₁ β) are not identified, and a user must write the comparison cell.
+  - Or add **(D_j)** for every j ≥ 1: whiskering by a j-cell distributes over ∗ₖ, k > j. Then (NF) holds as stated, in every dimension, and the surface is stricter. This needs pure conservativity for (D_j), which WD (D₀ only) does not give. (D_j) holds in strict ω-categories and is functoriality of whiskering, not interchange, so a WD-style argument should extend. That extension is the next thing to attempt.
+
+**Step 7, third attempt: no common diagram, by canonical normalization [in-house, 2026-12-22, argued, unchecked].** This answers the check's chains and the coordinator's suggestion to compare whole conversion classes rather than single steps.
+
+- *Canonical comparisons.* ≈ has to be decidable for the surface to be checkable at all, so every term t of a shape has a normal form nf(t). By induction on t, define a canonical pure normalization cell n(t) : t → nf(t), built from the A, U and D₀ rewrites in a fixed strategy (innermost, leftmost). n is a function of the term alone.
+- *Telescoping.* Let t₀ → t₁ → … → t_k be any chain of steps, mixing word conversions and index actions p_κ, with elaborations e_i. If every single step satisfies (N2) below, so that e_i ≅ n(t_{i−1}) ; n(t_i)⁻¹, then the composite e_1 ; … ; e_k ≅ n(t₀) ; n(t_k)⁻¹, because the inner n(t_i) cancel. The value depends only on the ends. Two chains with the same ends are therefore joined, with no common pasting scheme for the chain. Only each single step needs a scheme of its own. This covers the check's (1), chains whose ends agree while no step is compatible, and (2), scalars.
+- *What remains, all per step or per term:*
+  - **(N1) Normal forms.** Confluence and termination of A, U and D₀ on shape terms. This is also needed for decidability, and it is checked only to size 7 (PR 1836 D1). It is a requirement of the surface anyway, not of (G) alone.
+  - **(N2) The per-step square.** For a single step s : t → t′, elab(s) ≅ n(t) ; n(t′)⁻¹ over the step's own scheme R_s. For a word conversion this is a square of pure comparisons over a pasting scheme, joined by follow-up §3.1. For an index step it is the single-step case of the second attempt: compatible steps by ind, the rest through the unifier. Shape(R_s/π) must satisfy HSS, which is the open statement for Desc^μ, with marks restated as in "Verify coherence for homwise Steiner diagrams".
+  - **(N3) Substitution.** n(t[σ]) ≅ n(t)[σ] ; n(nf(t)[σ]) over R_t/π_u, where π_u collapses the generators that σ sends to unit words. Only U creates new redexes under substitution: A and D₀ redexes are stable, up to flattening, which is again pasting. So this is a per-term statement over R_t/π_u. R_t/π_u is pasting by the collapse lemma's remaining dimension ≥ 2 claim (§11 row 2).
+- *The check's item 3 (factoring through π modulo ≈).* With normal forms, unification is of normal forms, which is **syntactic** first-order unification, so a most general unifier exists in every dimension. The "modulo ≈" part is moved into (N3). So item 3 reduces to (N3) and (N1).
+- *Where this leaves (G) for Desc^μ and marked indices:* (N1), which the surface needs anyway; HSS for Shape(R/π), restated with marks, for Desc^μ; and R_t/π_u pasting in dimension ≥ 2 (collapse lemma). Each is a statement about one term or one step.
+
+**Step 7 for Desc^μ: Theorem P replaces the unifier route** (`reviews/hss-quotient-cylinders-2026-12-22.md`, PR 2326, argued, one reader so far).
+- HSS for arbitrary quotients of Gray cylinders is **false**: collapse the four edges of a square and a scalar results. But Desc^μ needs no quotient.
+- *Theorem P.* In the cylinder over any finite index Γ, loops and scalars allowed, with every transversal invertible, the hom from (x, 0) to (y, 1) is the hom from x to y in Γ itself. So setting the transversals to identities loses nothing.
+- A mixed loop is then sent, up to conjugation by trivialisations u_w, to a loop of word conversions of γ(w). That loop is null by follow-up §3.1. Lemma F (the trivialisations are natural along word conversions) gives the comparison.
+- This uses no unifier, no pasting quotient and no common scheme. So for Desc^μ, (Cut), factoring through π in dimension ≥ 3 and the scalar chains are not needed, and neither are (N1)–(N3) of the third attempt. The third attempt stays as the route for Cone and Tr_n if G1 is ever withdrawn.
+- *What it rests on:*
+  - (T), transposition to maps out of B_v ×_{γ(x)} E_x for index cells of dimension ≥ 2, is open.
+  - (E), the enriched homotopy theory behind Theorem P beyond pasting indices, is open.
+  - Both are owned by "Find unbiased rules for the kernel" (the author of PR 2326).
+  - (F), Lemma F, is argued.
+  - (C), the convention on chosen terms, is now in spec §9.2.
+- *My attack on Lemma F (2026-12-22) found no counterexample.* Its key claim is that every conversion keeps the ordered list of top-dimensional factors that are not ≈ 1. I checked each kind of conversion:
+  - (U) removes only factors that are ≈ 1.
+  - (A) rebrackets without reordering.
+  - (D₀) distributes lower-dimensional whiskers only, for example f ∗₀ (α ∗₁ β) against (f ∗₀ α) ∗₁ (f ∗₀ β), where α and β keep their order. This holds inside whiskers at every dimension.
+  - Clause (ii) relates composites of coherences, which are ≈ 1, to identities.
+  - Being ≈ 1 is invariant under ≈, so no conversion turns a factor that is not ≈ 1 into one that is.
+  - Horizontal composites are given by one whiskering order only, since ≈ has no interchange, so no reordering enters there.
+  - The one dependency is follow-up §3.1 over looped pure contexts, which Lemma F uses for the factors' arguments. Its conditions should be cited exactly.
+
+**Checks asked of this thread by the second reading (2026-12-22).**
+- *O-symmetry of ≈.*
+  - (A) and (U) are self-dual.
+  - (D₀) is stated "and its mirror image" (r7, line 302), so both whisker sides are in ≈.
+  - Under reversal of k-cells, a ∗ₖ b becomes b ∗ₖ a, and distribution is preserved.
+  - Clause (ii) relates a coherence to an identity, and the dual of a coherence is a coherence.
+
+  So ≈ is O-symmetric for every duality, and G1 dualizes.
+- *Clause (ii) introduces no destructor.* Clause (ii) is coh_{Δ, w → w′}[σ] ≈ 1_{w[σ]}. Neither side contains a (DES) head or any other destructor, and (ii) reads no mark (r7, line 328). So Lemma M's premise holds.
+
+**Request for researchers.** Not yet: the third attempt is progress, and it has not been checked. If (N1)–(N3) stall, the request will be one general question. It would ask for coherence of elaboration for the surface over the two-tier kernel, stated through canonical normalizations as above, for all three shape formers over every finite index, marked or not. Drafting starts if the check of this attempt finds a gap that does not close in-house. Each open step is either progressing here (2, 4, 6) or has a first in-house attempt not yet made (6′, 7). If step 7 is not bypassed and the in-house attempt at Desc^μ and marked indices stalls, the request will be one general question, after an in-house attack: coherence of elaboration for computed shapes over every finite index, marked or not. It will not be a Desc^μ case.
 
 ## 10. Decisions that depend on Q0.3 (owned here since 2026-12-22, from "Recheck past decisions against their context")
 

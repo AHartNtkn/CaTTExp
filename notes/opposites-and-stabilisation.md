@@ -72,11 +72,11 @@ This is the definition of `filtered-colimits-finality-lax-adjoints.md` §4 with 
 
 For Z″ the nerve with vertices the point has to be used in Lemma 1 and not the one with vertices in Core(Z″). The proof there is the same, as the point is merely every object.
 
-*Compared with the literature.* This is the stabilisation hypothesis of Baez and Dolan in the form of deloopings. For operads it is Corollary 5.1.1.7 and Example 5.1.2.3 in Lurie, *Higher Algebra*, from connectivity of the E_k operad, cited from memory. The comparison of the two forms is row E14. *Not shown:* the equivalence on maps, that pointed maps Z₁′ → Z₂′ are pointed maps Z₁ → Z₂. By the same argument they agree as maps of nerves. That maps of nerves are functors is the open end of `segal-families-by-modules.md` §4.
+*Compared with the literature.* This is the stabilisation hypothesis of Baez and Dolan in the form of deloopings. For operads it is Corollary 5.1.1.7 and Example 5.1.2.3 in Lurie, *Higher Algebra*, from connectivity of the E_k operad, cited from memory. The comparison of the two forms is row E14. *Not shown:* the equivalence on maps, that pointed maps Z₁′ → Z₂′ are pointed maps Z₁ → Z₂. By the same argument they agree as maps of nerves. That maps of nerves are functors is Theorem E of `segal-families-by-modules.md` §4a, and the statement on maps is Corollary 2 there (unread).
 
 ## 5. Open items
 
 | Item | Owner |
 |---|---|
 | A reading, above all step 4 of Theorem 2 and steps 2 to 4 of Proposition 4 | asked for, through the coordinator |
-| Maps in Theorem 5 | with "Is the nerve fully faithful", `segal-families-by-modules.md` §6 |
+| Maps in Theorem 5 | done, Corollary 2 of `segal-families-by-modules.md` §4a, unread |

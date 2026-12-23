@@ -7,10 +7,12 @@
 > **Theorem C.** Let ∫X → Δ be a Segal family of ω-categories: a cartesian fibration whose fibres X_n are objects, X₀ a groupoid, with invertible Segal maps for ×. Then there are an object L_X and j : X₀ → L_X such that Hom_{L_X}(j x, j y) ≃ X₁(x, y) as ω-categories, composition is that of X, and every object of L_X is merely some j(x).
 >
 > **Theorem D** (§4). X is the nerve of L_X, with all coherences.
+>
+> **Theorem E** (§4a, unread). Functors L_X → C are the maps X → N(C) over Δ. So the nerve is fully faithful, and L_X is the realisation of X.
 
 **No Lemma T, no coend and no new rule are needed.** The proof is Theorem A for a target made from X itself: the modules D^x = {simplices with one more vertex x at the end}, with maps over X. The Yoneda lemma for modules says that maps D^x → D^y are X₁(x, y).
 
-*What it does not give:* that L_X has the universal property of the Gray-weighted coend (§4, end). The statement asked for in `objects-from-homs.md` §4.1 is the one about homs, and Theorem C proves it.
+*Universal property.* Theorem C gives L_X by its homs. That L_X is also the Gray-weighted coend of X is Corollary 1 of §4a. The statement asked for in `objects-from-homs.md` §4.1 is the one about homs, and Theorem C proves it.
 
 *The idea in relation to §4.3 there.* That section embeds X in fibrations over R₀, the realisation of the cores. This fails because R₀ does not see the cells of the homs. It says that a target which sees them would be fibrations over R itself. There is a third choice: **fibrations over X, before any realisation.** They see all cells, and X is given.
 
@@ -134,7 +136,45 @@ The condition on the edges {i} × [1] is a condition on each side, so T_{k+1} �
 
 So T₁ is the object of pairs (f, F) with f ≡ F(1_x). Its projection to F is invertible, and its projection to f is invertible by Lemma Y. ∎
 
-**What stays open.** Is L_X the Gray-weighted coend of X? By Theorem D this asks whether functors A → A′ are the maps N(A) → N(A′) over Δ, for objects A and A′ with chosen groupoids of objects. It is a question about nerves only, and nothing in this note or in the rows C20, D32, D33 uses it.
+## 4a. The nerve is fully faithful
+
+*2026-12-23, later. Unread.* In this section an object A comes with a map j : X₀ → Core(A) from a groupoid such that every object is merely some j(x). N(A) is the nerve with vertices in X₀. A **functor with vertices** from (A, X₀) to (A′, X₀′) is a functor f : A → A′ with a map φ₀ : X₀ → X₀′ and a cell f ∘ j ≡ j′ ∘ φ₀. For X₀′ = Core(A′) this is just a functor. For X₀ = X₀′ = ⊤ it is a pointed functor.
+
+> **Theorem E.** f ↦ N(f) is an equivalence from the groupoid of functors with vertices (A, X₀) → (A′, X₀′) to the groupoid of maps N(A) → N(A′) over Δ that preserve cartesian arrows.
+
+Recall Lemma 1 of `opposites-and-stabilisation.md`: **A ≃ L_{N(A)}**, by a ↦ (D^a → ∫N(A)). There it is stated with vertices in Core(A). The proof needs only that every object is merely some j(x).
+
+*The idea.* As in Theorem D, no functor is assembled from its values on simplices. From a map Φ of nerves we write down the nerve of the collage of the functor to be found. Theorem C makes this into an object, and the functor is read off as a reflection.
+
+**1. The collage of a map of nerves.** Let X, X′ be Segal families and Φ : X → X′ a map over Δ that preserves cartesian arrows. Over Δ/[1], for (m, n) ≠ (−1, −1), put
+
+K_Φ(m, n) := X_m ×_{X′_m} X′_{[m] ⋆ [n]},
+
+the pairs of a simplex σ of X and a simplex of X′ that begins with Φ(σ). It is a pullback of families along maps of Δ/[1] to Δ₊, so it is one cartesian family. As a family over Δ it is Segal, with vertices X₀ ⊔ X₀′ and edges X₁ on the first part, X₁′ on the second, X₁′(Φ x, x′) from x to x′, and none back.
+
+**2. From Φ to a functor.** Let M := L_{K_Φ} (Theorem C). Let M₀ and M₁ be the full images of X₀ and X₀′ in M. By Theorem D, their nerves are the parts n = −1 and m = −1 of K_Φ, which are X and X′. So M₀ ≃ L_X and M₁ ≃ L_{X′}, by Lemma 1.
+
+For x in X₀ let u_x : x → Φ x be the point 1_{Φ x} of X₁′(Φ x, Φ x). Composition with u_x is Hom_M(Φ x, x′) = X₁′(Φ x, x′) → Hom_M(x, x′) = X₁′(Φ x, x′), the identity, by the last clause of Theorem C. So u_x is a universal arrow from x to M₁. For an object of M₁ the identity is one. Hence M₁ → M has a left adjoint r : M → M₁, from a universal arrow at each object (`wanted-rows-derivations.md` §3, in its dual form). Put **f_Φ := r|M₀ : L_X → L_{X′}**, with φ₀ := Φ₀.
+
+**3. N(f_Φ) ≡ Φ.** Let T_k be the object of the prisms [k] × [1] → M with vertices in X₀ at the end 0 and in X₀′ at the end 1, and with the edges {i} × [1] of the form u_x. By Lemma Q this is a Segal family. Restriction to the end 0 is an equivalence T → X: this is needed at k = 1 only, and there a square consists of g : x → y and g′ : Φ x → Φ y with g ; u_y ≡ u_x ; g′, so g′ is determined by g, as u_x is universal. There are two sections of T → X:
+- the unit of the adjunction at a chain σ, σ → r σ. Its end 1 is N(f_Φ)(σ);
+- the prism that sends a chain (τ₀, τ₁) of [k] × [1], with τ₀ in the end 0, to (σ ∘ τ₀, Φ(σ) ∘ pr ∘ (τ₀ ⋆ τ₁)) in K_Φ, for pr : [k] × [1] → [k]. Its end 1 is Φ(σ).
+
+Both are maps of families over Δ. An equivalence has only one section, so N(f_Φ) ≡ Φ.
+
+**4. f_{N(f)} ≡ f.** Let M_f be the lax collage of f : A → A′, the first object with A, A′ and an arrow a → f(a) natural in a. It is glued at → along A, and its homs are those of A, those of A′ and Hom(f a, a′), by (effective). Let r : M_f → A′ be f on A, the identity on A′, and the identity cell on the arrows a → f(a). For a chain z : [m] ⋆ [n] → M_f with its first part in A and its second in A′, the pair (z|_[m], r ∘ z) is a point of K_{N(f)}(m, n). This is a map N(M_f) → K_{N(f)} of Segal families over Δ/[1]. It is the identity on vertices, and an equivalence on each of the three kinds of edges. So it is an equivalence. By Lemma 1, L_{K_{N(f)}} ≃ M_f, compatibly with the vertices. This takes the two full images to A and A′, and the reflection to r. So f_{N(f)} ≡ f.
+
+**5.** Steps 2 to 4 are done with Φ, and f, the universal point of its groupoid. All constructions used are available in families over a groupoid. So the two maps are inverse equivalences. ∎
+
+> **Corollary 1 (L_X is the realisation).** For every Segal family X with X₀ a groupoid, and every object C, functors L_X → C are the same as maps X → N(C) over Δ, with vertices of N(C) in Core(C).
+
+*Proof.* X ≃ N(L_X) by Theorem D. Apply Theorem E with X₀′ = Core(C). ∎ This is the universal property of the Gray-weighted coend of `objects-from-homs.md` §4.2. So L_X is that coend, and when the homs are groupoids it is E[W⁻¹] of Theorem B there. It was reached without writing the coend as a localisation.
+
+> **Corollary 2 (stabilisation on maps).** Let k ≥ n + 2, and let Z₁, Z₂ be k-tuply monoidal n-categories with deloopings Z₁′, Z₂′. Then Ω gives an equivalence from pointed maps Z₁′ → Z₂′ to pointed maps Z₁ → Z₂.
+
+*Proof.* By Theorem E with vertices ⊤, pointed maps Z₁′ → Z₂′ are maps of simplicial objects X¹ → X² with X^i as in step 2 of Theorem 5 of `opposites-and-stabilisation.md`. There X¹_m is the sum of copies of Z₁ over the non-constant maps [m] → [1], by Proposition 4. So X¹ is freely generated by Z₁ at level 1, among simplicial objects that are 0 at level 0. Maps X¹ → X² are then pointed maps Z₁ → X²₁ = Z₂, by the value at level 1. ∎ This uses Proposition 4 for Y := powers of Z₂.
+
+*What is not claimed.* Theorem E is about groupoids of maps. A directed cell between maps of nerves over Δ fixes the vertices, so it is not a general natural transformation. Those are functors out of A × I, to which Theorem E applies with vertices X₀ × {0, 1}.
 
 ## 5. On §4.5 of `objects-from-homs.md`
 
@@ -151,5 +191,5 @@ Theorem C does not use these points. They matter if the coend is taken up again 
 |---|---|
 | Theorem C, Lemma Y, and §4 without step 3 | read twice, with S-1, S-2, T-1 and the precisions written in |
 | §4 step 3 (T-2): Lemmas P and Q, and T as one family over Δ | written, unread. A look is asked of "Check kernel derivations and decidability", who raised it |
-| Is the nerve fully faithful (end of §4)? Then L_X is the coend | "Find unbiased rules for the kernel", low priority |
+| Is the nerve fully faithful? | yes, Theorem E of §4a, with L_X as the realisation and stabilisation on maps. Unread, a reader is asked for through the coordinator |
 | C-1 to C-3 | written into `objects-from-homs.md` §4.5 |

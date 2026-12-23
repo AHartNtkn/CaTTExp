@@ -131,7 +131,9 @@ So no proof can derive (G-abs) from these rules uniformly in the term t. This se
 - *Truncated f.* If f is n-truncated for a numeral n, then f is `inv`, by induction on n: the diagonal of f is (n−1)-truncated and is `inv` at points, so f is monic, and Lemma GM applies.
 - *Monic p over G, with B `grpd_k` for a numeral k* [sketch]. At k = 1 this is Lemma GM. For the step use (EQ-pt). Full faithfulness of p is that the comparison p¹ over A × A is `inv`. Over Core(A × A) it is monic, with fibres the homs of B, which are `grpd_{k−1}`, so the induction applies there. Lemmas D⁺ and D⁻ then extend it over A × A.
 - *In general* I found no derivation. Full faithfulness of p is the same statement one level up, without end. The object of inverses of p over G would be monic over G, and Lemma GM would then finish. But it is a dependent product along B → G, and the kernel has no such former.
-- *No countermodel either.* In a model as in §6, (W) fails only if some map that is not invertible has invertible fibres at all global points, although monic maps are detected there.
+- *No countermodel among ∞-topos models read by global points.* Suppose monic maps in 𝒳 are detected at global points, as (tr-lift) at every χ requires (`primitive-rules.md` §4, step 1). Let D := ΔΓB, with its counit D → B. Its image is monic over B and contains every global point, so it is B. So D → B is an effective epimorphism, and pullback along it is conservative. Over D, which is a colimit of points, f is `inv` because its fibres at points are. So f is `inv`. The same argument gives (INV-grpd). A countermodel has to be of another kind.
+- *What is derivable.* The image of f, an initial model, is monic over B and lifts points, so it is B by Lemma GM. The same holds for each iterated diagonal. So f is ∞-connected. That is not enough by itself.
+- *Outbox.* The general question is written up in `conjectures/outbox/pointwise-equivalences-over-a-groupoid.md`.
 
 **What still needs the form for maps:** (Det) and (Det°) where the map is not a pullback of a constant-arrow map, so full faithfulness from homs in `k-core-theorem.md`, and the second sentence of T2, which has monic maps; and (T-hom-pt), where the maps are not monic. T1, (K1) and the first sentence of T2 are tests of cells, so Corollary 2 serves them.
 
@@ -141,7 +143,7 @@ So no proof can derive (G-abs) from these rules uniformly in the term t. This se
 
 | Item | Owner |
 |---|---|
-| (a) (W): derivation or countermodel | this thread |
+| (a) (W): derivation or countermodel | this thread, and `conjectures/outbox/pointwise-equivalences-over-a-groupoid.md` |
 | (b) Is (G-abs) admissible in the present kernel? | this thread |
 | (c) Independent reading of §§5–7 | requested from the coordinator |
 | (d) The spec change, (G-abs) to (INV-grpd) or (W), after (c). The places: spec §6.9 "(for Lemma A1 at inner gaps)", §6.10, the sheet's G-abs rows and its (LIFT-inv) instance | this thread |

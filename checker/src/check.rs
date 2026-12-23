@@ -68,6 +68,8 @@ pub struct Checker {
     pub inv_param_of: HashMap<VarId, (VarId, bool)>,
     pub inv_unbound: Vec<VarId>,
     pub cohinv_legacy: usize,
+    /// Inv built from an object's grpd₁ datum (item 2)
+    pub cohinv_datum: usize,
     pub cohinv_legacy_kinds: HashMap<String, usize>,
     pub eqv_sizes: (usize, u64),
     pub cohinv_given: u64,
@@ -128,6 +130,8 @@ pub struct Checker {
     /// a (planar) head's reading over its chain of shapes, and for each
     /// entry of that reading the entry of the head it is (None: a point)
     pub slot_l: HashMap<HeadId, (HeadId, Vec<Option<usize>>)>,
+    /// rebuild item 2: an object variable's grpd₁ datum (c_C, d_C), Inv(ev₁)
+    pub grpd_datum: HashMap<VarId, (TmId, TmId)>,
     /// the converse: fill_C or ctr_C ↦ (C, n, is ctr)
     pub fill_of: HashMap<VarId, (VarId, i32, bool)>,
     /// the truncation witnesses in the last checked item's term, by
@@ -160,6 +164,7 @@ impl Checker {
             inv_param_of: HashMap::new(),
             inv_unbound: vec![],
             cohinv_legacy: 0,
+            cohinv_datum: 0,
             cohinv_legacy_kinds: HashMap::new(),
             eqv_sizes: (0, 0),
             cohinv_given: 0,
@@ -191,6 +196,7 @@ impl Checker {
             trunc_cum: HashMap::new(),
             slot_heads: std::collections::HashSet::new(),
             slot_l: HashMap::new(),
+            grpd_datum: HashMap::new(),
             fill_of: HashMap::new(),
             last_trw: [0; 6],
         };
@@ -4171,7 +4177,7 @@ impl Checker {
     }
 
     /// hd(t) = dim t − 1, and the 0-target of t.
-    fn hd_and_target(&mut self, t: TmId) -> R<(u32, Option<TmId>)> {
+    pub(crate) fn hd_and_target(&mut self, t: TmId) -> R<(u32, Option<TmId>)> {
         let ty = self.infer(t)?;
         let d = self.st.ty_dim(ty);
         let mut a = ty;

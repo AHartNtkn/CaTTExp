@@ -32,6 +32,10 @@ pub struct Elab {
     /// names of `lim`-target cell entries that stand for other entries and
     /// name no term here: the message to give at a use
     notation: HashMap<String, String>,
+    /// item 2: give objects labelled grpd 1 their datum entries (check
+    /// contexts only, for now)
+    datum_here: bool,
+    pub no_grpd_datum: bool,
     pub defs: HashMap<String, Def>,
     scopes: Vec<HashMap<String, TmId>>,
     pub results: Vec<stats::ItemResult>,
@@ -232,6 +236,8 @@ impl Elab {
             gcoh_orders: HashMap::new(),
             item_note: None,
             notation: HashMap::new(),
+            datum_here: false,
+            no_grpd_datum: false,
             defs: HashMap::new(),
             scopes: vec![],
             results: vec![],
@@ -371,6 +377,21 @@ impl Elab {
                         got.push(ft);
                     }
                     self.ck.trunc_fill.insert(v, (tn, got[0], got.get(1).copied()));
+                }
+                // item 2: `(C : *)^{grpd 1}` carries the datum Inv(ev₁), the
+                // entries c_C : src ≡ tgt and d_C : |c_C| ≡ ev₁ (implicit)
+                if is_obj && m.grpd == Some(1) && self.datum_here {
+                    let cty = self.ck.grpd1_datum_tys(t, None)?;
+                    let cv = self.ck.st.fresh_var(&format!("c_{}", n), cty, Marks::default());
+                    let ct = self.ck.st.var(cv);
+                    vs.push(cv);
+                    imp.push(true);
+                    let dty = self.ck.grpd1_datum_tys(t, Some(ct))?;
+                    let dv = self.ck.st.fresh_var(&format!("d_{}", n), dty, Marks::default());
+                    let dt = self.ck.st.var(dv);
+                    vs.push(dv);
+                    imp.push(true);
+                    self.ck.grpd_datum.insert(v, (ct, dt));
                 }
                 // the label inv on x : a → b stands for the entries
                 // c_x : a ≡ b and d_x : |c_x| ≡ x (spec §4), implicit, filled
@@ -3415,7 +3436,18 @@ impl Elab {
                 Ok((Some(t), Some(tt)))
             }
             Item::Check { ctx, ty, body, .. } => {
-                let (vs, _) = self.open_ctx(ctx)?;
+                if !self.ck.grpd_datum.is_empty() {
+                    self.ck.grpd_datum.clear();
+                    self.ck.clear_inv_memos();
+                }
+                self.datum_here = !self.no_grpd_datum;
+                let r = self.open_ctx(ctx);
+                self.datum_here = false;
+                if !self.ck.grpd_datum.is_empty() {
+                    // Inv built here may use this item's datum entries
+                    self.ck.clear_inv_memos();
+                }
+                let (vs, _) = r?;
                 let res = (|| -> R<(TmId, TyId)> {
                     let exp = self.ty(ty)?;
                     self.ck.check_ty(exp)?;
@@ -3429,6 +3461,10 @@ impl Elab {
                     Ok((t, tt))
                 })();
                 self.scopes.pop();
+                if !self.ck.grpd_datum.is_empty() {
+                    self.ck.grpd_datum.clear();
+                    self.ck.clear_inv_memos();
+                }
                 let (t, tt) = res?;
                 self.pending_check = Some((vs, tt, t));
                 Ok((Some(t), Some(tt)))

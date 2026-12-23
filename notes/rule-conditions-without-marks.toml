@@ -40,6 +40,7 @@ conditions = [
   { proof = "The displayed side is a based path space of C's core.", rule = "b and c are fresh, and a and B do not mention them" },
   { proof = "so a ≡ b over (a, b) must be a fibration", omitted = "A property of the models, true in C, D and Gl. It asks nothing of the user of the rule." },
   { proof = "It needs each former to be natural in its parameters along paths", in = "notes/kernel-without-marks.md", omitted = "A property of the formers' rows (Theorem R), as for (CYL-ind) now." },
+  { proof = "(P) puts no condition on gap marks in the motive of (ind). (CYL-ind) does", in = "notes/reviews/kernel-without-marks-conservativity-check-2026-12-23.md", rule = "no part of A that depends on b or c contains a diagram with the label mix" },
   { proof = "*What A may be:* a cell type, a mark judgment", in = "spec/kernel-summary.md", rule = "is a cell type, a multimap type, or a fibration type" },
 ]
 
@@ -76,13 +77,14 @@ conditions = [
 ]
 
 [[rule]]
-name = "entries of type ≡"
+name = "labels on signature entries"
 proof = "notes/reviews/signatures-by-construction-2026-12-22.md"
 proves = "**(M2), `inv` on an operation.** S and T are `lim`"
-where = ["An entry of type ≡ is a (CELL)"]
+where = ["No entry of a signature has type ≡"]
 conditions = [
-  { proof = "So the clause for `inv` operations is not an extra condition.", rule = "An equivalence between objects is given by operations and cells, never by an entry S ≡ T." },
-  { proof = "and at t because d♭ is marked", rule = "with a base part of type ≡" },
+  { proof = "So the clause for `inv` operations is not an extra condition.", rule = "An entry that should be invertible is an arrow with a label `inv`, `ps` or `mix`, under the present table of allowed labels" },
+  { proof = "a sort inside A or d has no polarity", in = "notes/ind-without-marks.md", rule = "An entry d : |c| ≡ r would be an ind-term about sorts, which has no polarity" },
+  { proof = "μ(X, d : A ≡ X, e : B ≡ X) would give A ≡ B for all A and B", in = "notes/reviews/kernel-without-marks-degenerate-instances-2026-12-23.md", rule = "an entry S ≡ T would give A ≡ B for all A and B" },
 ]
 
 [[rule]]

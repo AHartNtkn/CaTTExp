@@ -75,7 +75,7 @@ Lemma dot_typed (a b : @Core.Words.cell K) : fst a = eqv star (var 0) (var 0) ->
 Proof. destruct a as [A a], b as [B b]. cbn [fst snd]. intros -> -> da db. apply (every_composite 1 0 1 1); auto. cbn. repeat econstructor; assumption. Qed.
 Lemma cycle_ok : ok_ctx K T cycle.
 Proof.
-  apply ok_extend; [exact loops_ok|]. apply ok_eqv; [reflexivity|repeat constructor| |]; repeat (apply dot_typed; [reflexivity|reflexivity| |]); apply loop_typed; auto.
+  apply ok_extend; [exact loops_ok|]. apply ok_eqv; [repeat constructor| |]; repeat (apply dot_typed; [reflexivity|reflexivity| |]); apply loop_typed; auto.
 Qed.
 Theorem twice_typed : typed_cell T surface comparable cycle (read rule_ atoms twice).
 Proof.
@@ -84,7 +84,8 @@ Proof.
     split; constructor; [apply T_ty; exact (Subst.typed_type K T _ _ _ cycle_ok d)|now apply T_tm]. }
   apply (SortedSurface.read_typed T surface comparable (surface_subst K T comparable same_value rule_) (fun _ _ => eq_refl) (fun _ _ _ e => eq_sym e) rule_ (fun c ix r e _ => e) (with_reads rule_ T _ _ (fun _ => eq_refl)) name_refl
     (fun _ => eq_refl) (fun _ _ _ _ => eq_refl) (fun _ _ _ _ => eq_refl) cycle) with (asort := fun _ => 1) (aface := ends) (m := 1).
-  - intros D c d s e size. apply surface_fixed. now apply (clause_sorted K T same_value rule_ _ _ D).
+  - intros D c d s g e size. apply surface_fixed. now apply (clause_sorted K T same_value rule_ _ _ _ D).
+  - constructor. now apply T_ctx, cycle_ok.
   - intros [|[|[|x]]]; apply word_variable; reflexivity.
   - exact at_ok.
   - intros [|[|[|x]]]; reflexivity.

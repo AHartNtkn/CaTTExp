@@ -292,6 +292,14 @@ def contains_inv_of(t, bad):
     if t[0] == "inv" and t[1] in bad: return True
     return any(contains_inv_of(a, bad) for a in t[1:])
 
+
+MIRROR = "--mirror" in sys.argv   # both sides of ⊗ at once (kernel-soundness.md S.6): a copy of every rule with its side-specific symbols renamed, so that mixed overlaps are computed
+if MIRROR:
+    SIDE = {"alift","pp","ur","lam","ev","app","happ","tens","spair","liftc","postc","atc","upsc","compc","idc","invc","natc","unitc","llift","rlift","cutap","restr","projall"}
+    def mir(t):
+        if isinstance(t,str): return t
+        f=t[0]; return ((f+"_m") if f in SIDE else f,)+tuple(mir(a) for a in t[1:])
+    R.extend([(n+"^M", r+"^M", mir(l), mir(rh)) for (n,r,l,rh) in list(R)])
 pairs = []
 for (n1, r1, l1, rh1), (n2, r2, l2, rh2) in itertools.product(R, R):
     l2r, rh2r = rename(l2, "'"), rename(rh2, "'")
@@ -301,7 +309,7 @@ for (n1, r1, l1, rh1), (n2, r2, l2, rh2) in itertools.product(R, R):
         if s is None: continue
         peak = subst(l1, s)
         # inv is formed only at invertible cells; the projections of a cone are not
-        if contains_inv_of(peak, NONINV): continue
+        if contains_inv_of(peak, NONINV | {( (x[0]+"_m",)+x[1:] if isinstance(x,tuple) else x+"_m") for x in NONINV}): continue
         a = subst(rh1, s)
         b = subst(replace(l1, p, rh2r), s)
         na, nb = nf(a), nf(b)

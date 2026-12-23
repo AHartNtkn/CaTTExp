@@ -186,6 +186,9 @@ Definition cell_case (G0 : Ctx K) (B : Ty K) (s t : Tm K) : bool :=
   | _ :: _, [(_, (n0, _))] =>
       let path := chain (length cs) cs n0 in
       Nat.eqb (length path) (S (length cs)) &&
+      (* no node is the source of two cells, so the chain does not depend on
+         the order of the cells *)
+      forallb (fun '(_, (a, _)) => Nat.leb (count a (map (fun '(_, (a', _)) => a') cs)) 1) cs &&
       Nat.eqb (length (objs G0) + length (all_nodes G0) + length cs) (length (es G0)) &&
       match node_io B, total G0 (tl path), total G0 (removelast path), value 50 G0 s, value 50 G0 t with
       | Some (xs, z), Some (ts, ls, r), Some (tg, ls', r'), Some v, Some w =>
@@ -294,13 +297,18 @@ Definition vertex_case (G0 : Ctx K) (A0 : Ty K) : bool :=
      u →Θ₀→ X_i →m̂→ M₁ →Θ₁→ M₂ → … →Θ_{r−1}→ M_r
    with m̂ the curried root and Θ_k (k ≥ 1) acting by evaluation, so it is a
    globular context Θ′, and a composite m ∘ ⟪p₀, …, p_{r−1}⟫ of points is the
-   chain p₀ ; m̂ ; p₁ ; … ; p_{r−1}. The type is accepted if its reading is
+   chain p₀ ; m̂ ; p₁ ; … ; p_{r−1}. The root may be a group too: several
+   roots of one type (X⃗ ▸ Z) and cells between them, a globular context in
+   the column X_i → M₁, so that there are cells at two vertices, the root and
+   the leaves (for (arrow)'s c[i] and its (unit)). The type is accepted if its reading is
    accepted by the globular rule at Θ′: with directed cells that is the Gray
    tensor of the shapes in the order of the word (the total cell of
    Θ₀ ⊗ … ⊗ Θ_{r−1}). A plain coherence over such a context, with the same
    block and its root and objects sent to this one's, is read the same way. *)
 Inductive slot := s_obj (k : nat) | s_root | s_entry (e : nat).
-Record leaf_data := { l_root : nat; l_ins : list nat; l_out : nat; l_i : nat; l_r : nat; l_groups : list (list nat) }.
+(* l_rgroup: the entries at the root, its nodes (X⃗ ▸ Z) and the cells between
+   them, in the order of the context; l_root is the first of them *)
+Record leaf_data := { l_root : nat; l_ins : list nat; l_out : nat; l_i : nat; l_r : nat; l_groups : list (list nat); l_rgroup : list nat }.
 Definition nullary_out (G : Ctx K) (n : nat) : option nat :=
   match lookup G n with Some B => match node_io B with Some ([], y) => Some y | _ => None end | None => None end.
 Definition group_of (ins : list nat) (i : nat) (G : Ctx K) (B : Ty K) : option nat :=
@@ -308,22 +316,32 @@ Definition group_of (ins : list nat) (i : nat) (G : Ctx K) (B : Ty K) : option n
 Definition leafy (G : Ctx K) : option leaf_data :=
   let ns := all_nodes G in
   match filter (fun '(_, (xs, _)) => match xs with [] => false | _ => true end) ns with
-  | [(m, (xs, z))] =>
+  | (m, (xs, z)) :: others =>
       let filled := map (fun x => existsb (fun '(_, (ys, y)) => match ys with [] => Nat.eqb x y | _ => false end) ns) xs in
       let idx := map fst (filter snd (combine (seq 0 (length xs)) filled)) in
       match idx with
       | i :: _ => let r := length idx in
-          if list_eqb idx (seq i r) && forallb (fun x => Nat.leb (count x xs) 1) xs && negb (mem z xs) then
+          if list_eqb idx (seq i r) && forallb (fun x => Nat.leb (count x xs) 1) xs && negb (mem z xs) &&
+             (* every other node with inputs is at the root too *)
+             forallb (fun '(_, io) => io_eqb io (xs, z)) others then
+            let rg := map fst (filter (fun '(_, B) => match B with star => false | _ =>
+                         match base_io B with Some io => io_eqb io (xs, z) | None => false end end) (es G)) in
+            (* a root group with more than the root only when one leaf fills the last
+               input: elsewhere its cells stand in a gap before an open input, which
+               the types do not record yet (S127) *)
+            if Nat.leb (length rg) 1 || (Nat.eqb r 1 && Nat.eqb (i + r) (length xs)) then
             let gs := map (fun k => map fst (filter (fun '(e, B) =>
                          negb (Nat.eqb e m) && match B with star => false | _ => match group_of xs i G B with Some g => Nat.eqb g k | None => false end end)
                          (es G))) (seq 0 r) in
-            Some {| l_root := m; l_ins := xs; l_out := z; l_i := i; l_r := r; l_groups := gs |}
+            Some {| l_root := m; l_ins := xs; l_out := z; l_i := i; l_r := r; l_groups := gs; l_rgroup := rg |}
+            else None
           else None
       | [] => None end
   | _ => None end.
-(* Θ′ in order: u, X_i, Θ₀, M₁, m̂, then M_{k+1}, Θ_k for k = 1 … r−1 *)
+(* Θ′ in order: u, X_i, Θ₀, M₁, the root group (m̂ and the cells between the
+   roots), then M_{k+1}, Θ_k for k = 1 … r−1 *)
 Definition layout (d : leaf_data) : list slot :=
-  [s_obj 0; s_obj 1] ++ map s_entry (nth 0 (l_groups d) []) ++ [s_obj 2; s_root] ++
+  [s_obj 0; s_obj 1] ++ map s_entry (nth 0 (l_groups d) []) ++ [s_obj 2] ++ map s_entry (l_rgroup d) ++
   flat_map (fun k => s_obj (S (S k)) :: map s_entry (nth k (l_groups d) [])) (seq 1 (l_r d - 1)).
 Definition slot_eqb a b := match a, b with
   | s_obj k, s_obj l => Nat.eqb k l | s_root, s_root => true | s_entry e, s_entry f => Nat.eqb e f | _, _ => false end.
@@ -348,8 +366,8 @@ Definition chain_comp (os : list (Tm K)) (ts : list (Tm K)) : option (Tm K) := m
 Definition leaf_counts (G0 : Ctx K) (A0 : Ty K) (d : leaf_data) : bool :=
   higher A0 &&
   Nat.eqb (length (objs G0) + length (all_nodes G0) + length (filter (fun '(_, C) => higher C) (es G0))) (length (es G0)) &&
-  Nat.eqb (length (layout d)) (S (S (S (l_r d))) + length (flat_map (fun x => x) (l_groups d))) &&
-  Nat.eqb (length (flat_map (fun x => x) (l_groups d)) + 1 + length (objs G0)) (length (es G0)).
+  Nat.eqb (length (layout d)) (S (S (l_r d)) + length (flat_map (fun x => x) (l_groups d)) + length (l_rgroup d)) &&
+  Nat.eqb (length (flat_map (fun x => x) (l_groups d)) + length (l_rgroup d) + length (objs G0)) (length (es G0)).
 Fixpoint lty (fuel : nat) (G : Ctx K) (d : leaf_data) (B : Ty K) {struct fuel} : option (Ty K) :=
   match fuel with 0 => None | S f =>
   match B with
@@ -357,6 +375,8 @@ Fixpoint lty (fuel : nat) (G : Ctx K) (d : leaf_data) (B : Ty K) {struct fuel} :
       | Some (xs, z) =>
           if list_eqb xs (firstn (l_i d) (l_ins d) ++ skipn (l_i d + l_r d) (l_ins d)) && Nat.eqb z (l_out d)
           then lmap_ty (lpos d (s_obj 0)) (top_obj d)
+          (* a root: m̂ : X_i → M₁ *)
+          else if list_eqb xs (l_ins d) && Nat.eqb z (l_out d) then lmap_ty (lpos d (s_obj 1)) (lpos d (s_obj 2))
           else match xs, index_of z (l_ins d) with
             | [], Some j => let '(a, b) := col d (j - l_i d) in if Nat.leb (l_i d) j then lmap_ty a b else None
             | _, _ => None end
@@ -371,12 +391,12 @@ with ltm (fuel : nat) (G : Ctx K) (d : leaf_data) (t : Tm K) {struct fuel} : opt
   | former k ix s =>
       match value 50 G t with
       | Some (Nd m cs) =>
-          if Nat.eqb m (l_root d) && Nat.eqb (length cs) (length (l_ins d)) then
+          if mem m (l_rgroup d) && Nat.eqb (length cs) (length (l_ins d)) then
             let pts := map (fun j => match nth_error cs j with Some (Nd p []) => ovar (lpos d (s_entry p)) | _ => None end)
                            (seq (l_i d) (l_r d)) in
             let rest_ok := forallb (fun j => if andb (Nat.leb (l_i d) j) (Nat.ltb j (l_i d + l_r d)) then true
                               else match nth_error cs j with Some Lf => true | _ => false end) (seq 0 (length cs)) in
-            match all_some pts, all_some (map (fun k => ovar (lpos d (s_obj k))) (seq 0 (S (S (l_r d))))), ovar (lpos d s_root) with
+            match all_some pts, all_some (map (fun k => ovar (lpos d (s_obj k))) (seq 0 (S (S (l_r d))))), ovar (lpos d (s_entry m)) with
             | Some (p0 :: pts'), Some os, Some mh => if rest_ok then chain_comp os (p0 :: mh :: pts') else None
             | _, _, _ => None end
           else None
@@ -389,7 +409,7 @@ with ltm (fuel : nat) (G : Ctx K) (d : leaf_data) (t : Tm K) {struct fuel} : opt
                 match leafy D, lctx f D with
                 | Some dD, Some D' =>
                     let same_shape := Nat.eqb (l_i dD) (l_i d) && Nat.eqb (l_r dD) (l_r d) && Nat.eqb (length (l_ins dD)) (length (l_ins d)) in
-                    let sends := match nth_error args (l_root dD) with Some (var m) => Nat.eqb m (l_root d) | _ => false end &&
+                    let sends := match nth_error args (l_root dD) with Some (var m) => mem m (l_rgroup d) | _ => false end &&
                       forallb (fun '(x, y) => match nth_error args x with Some (var y') => Nat.eqb y y' | _ => false end)
                               (combine (l_out dD :: l_ins dD) (l_out d :: l_ins d)) in
                     (* fail closed: the inner coherence must itself be a pattern of this case *)
@@ -477,6 +497,6 @@ Definition tree_rows (k : K) (ix : Data K) : option (row K) := match k with
   | rule c => coh_rows_with rule pname_eqb tree_extra tree_accept c ix
   | mmh m => mm_rows mmh m ix end.
 Definition tree_table : table K := {|
-  term_rows := tree_rows; type_rows := fun _ _ => None;
+  term_rows := tree_rows;
   same_name := pname_eqb; same_name_sound := pname_eqb_sound;
   pasting := is_pasting; coherence_case := gray_coherence; operation_case := gray_operation |}.

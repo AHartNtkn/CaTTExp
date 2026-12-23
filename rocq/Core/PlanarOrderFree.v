@@ -14,14 +14,16 @@
 
    Also coh_case, the coherence case between two maps ([coh_case_free]): the
    values of map terms are carried by the renaming ([value_free], with planar
-   substitution and nested operation-case coherences).
+   substitution and nested operation-case coherences). And cell_case, cells at
+   one vertex in a chain ([cell_case_free]): the cells are permuted too, and
+   the chain is found the same way because Core/PlanarTree.v's cell_case now
+   refuses a node that is the source of two cells (before, [find] picked one of
+   them by the order of the cells).
 
    Not here: that the reordering of Γ₀ the rule does (by keep, with the variables
-   renamed) gives the hypotheses of [op_case_free] (the objects and nodes
+   renamed) gives the hypotheses of these theorems (the objects, nodes and cells
    permuted, node_io carried by f, lookup carried by the renaming); they are
-   stated as hypotheses. And cell_case, vertex_case and leaf_case. For cell_case there is only a
-   scratch run, not committed: the note's Finding says swaps of neighbouring entries were
-   accepted there, which is not a check of every order; vertex_case and leaf_case depend on the
+   stated as hypotheses. And vertex_case and leaf_case: they depend on the
    order through the CaTT context they build, which has to be sorted into
    pasting order. *)
 From Stdlib Require Import Arith.PeanoNat Bool.Bool Lists.List Sorting.Permutation Lia.
@@ -76,6 +78,25 @@ Proof.
   unfold Generic.total, a_total, Generic.linear, a_linear, Generic.all_inputs, a_inputs, Generic.all_outputs, a_outputs.
   rewrite nodes_nil. destruct (forallb _ _); cbn [negb]; [|reflexivity].
   destruct (filter _ _) as [|z [|? ?]]; try reflexivity. rewrite grow_as. destruct (a_grow _ _ _); [|reflexivity]. now rewrite leaves_as.
+Qed.
+(* The same with nodes left out *)
+Lemma producer_as_d G d x : Generic.producer view_ G d x = a_producer (Generic.nodes view_ G d) x.
+Proof. reflexivity. Qed.
+Lemma grow_as_d G d fuel x : Generic.grow view_ G d fuel x = a_grow (Generic.nodes view_ G d) fuel x.
+Proof.
+  revert x; induction fuel as [|fu IH]; intros x; cbn; [reflexivity|]. rewrite producer_as_d.
+  destruct (a_producer _ x) as [[n [xs y]]|]; [|reflexivity]. now rewrite (map_ext _ _ IH).
+Qed.
+Lemma leaves_as_d G d fuel x : Generic.leaves_of view_ G d fuel x = a_leaves (Generic.nodes view_ G d) fuel x.
+Proof.
+  revert x; induction fuel as [|fu IH]; intros x; cbn; [reflexivity|]. rewrite producer_as_d.
+  destruct (a_producer _ x) as [[n [xs y]]|]; [|reflexivity]. apply flat_map_ext. exact IH.
+Qed.
+Theorem total_as_d G d : Generic.total view_ G d = a_total (Generic.objs G) (Generic.nodes view_ G d).
+Proof.
+  unfold Generic.total, a_total, Generic.linear, a_linear, Generic.all_inputs, a_inputs, Generic.all_outputs, a_outputs.
+  destruct (forallb _ _); cbn [negb]; [|reflexivity].
+  all: reflexivity.
 Qed.
 End Same.
 
@@ -257,7 +278,7 @@ Proof.
 Qed.
 Lemma node_io_ren B : Generic.node_io view_ (subst_ty B sg) = option_map (fun '(xs, y) => (map f xs, f y)) (Generic.node_io view_ B).
 Proof.
-  destruct B as [|C x u|C x u|]; try reflexivity. destruct C; try reflexivity. destruct u as [y| |]; cbn; try reflexivity.
+  destruct B as [|C x u|C x u]; try reflexivity. destruct C; try reflexivity. destruct u as [y| |]; cbn; try reflexivity.
   rewrite sg_var. cbn. rewrite objects_ren. now destruct (Generic.objects view_ x).
 Qed.
 
@@ -371,12 +392,115 @@ Qed.
 Theorem coh_case_free B s t : Generic.coh_case rule_ same view_ G' (subst_ty B sg) (subst_tm s sg) (subst_tm t sg) = Generic.coh_case rule_ same view_ G B s t.
 Proof.
   unfold Generic.coh_case. rewrite !value_free.
-  destruct B as [|C x y|C x y|]; try reflexivity. destruct C; try reflexivity. cbn [subst_ty option_map].
+  destruct B as [|C x y|C x y]; try reflexivity. destruct C; try reflexivity. cbn [subst_ty option_map].
   destruct (Generic.value rule_ same view_ 50 G s) as [v|]; [|reflexivity]. destruct (Generic.value rule_ same view_ 50 G t) as [w|]; [|reflexivity]. cbn -[Generic.node_io mem tr_nodes Generic.only_trees].
   rewrite only_trees_free, tr_eqb_map. f_equal; [f_equal|].
   - rewrite (forallb_perm _ _ _ pn), forallb_map_. apply forallb_ext. intros [n [xs z]]. cbn. now rewrite !tr_nodes_free, !(mem_map f f_inj).
   - rewrite (forallb_perm _ _ _ po), forallb_map_. apply forallb_ext. intros z. rewrite (mem_perm _ _ _ ends_perm), (mem_map f f_inj).
     change (arr star (subst_tm x sg) (subst_tm y sg)) with (subst_ty (arr star x y) sg). rewrite node_io_ren.
     destruct (Generic.node_io view_ (arr star x y)) as [[xs y']|]; cbn; [|reflexivity]. pose proof (mem_map f f_inj z (y' :: xs)) as h. unfold mem in h. cbn in h. now rewrite h.
+Qed.
+
+(* The cell case *)
+Definition mapc (e : nat * (nat * nat)) : nat * (nat * nat) := let '(i, (a, b)) := e in (f i, (f a, f b)).
+Hypothesis pc : Permutation (Generic.cells view_ G') (map mapc (Generic.cells view_ G)).
+Hypothesis out_obj : forall i xs y, In (i, (xs, y)) (Generic.all_nodes view_ G) -> In y (Generic.objs G).
+Definition srcs (cs : list (nat * (nat * nat))) := map (fun '(_, (a', _)) => a') cs.
+Definition tgts (cs : list (nat * (nat * nat))) := map (fun '(_, (_, b)) => b) cs.
+Lemma srcs_map cs : srcs (map mapc cs) = map f (srcs cs). Proof. unfold srcs. rewrite !map_map. apply map_ext. now intros [? [? ?]]. Qed.
+Lemma tgts_map cs : tgts (map mapc cs) = map f (tgts cs). Proof. unfold tgts. rewrite !map_map. apply map_ext. now intros [? [? ?]]. Qed.
+Lemma existsb_mem x l : existsb (Nat.eqb x) l = mem x l. Proof. reflexivity. Qed.
+Definition uniq (cs : list (nat * (nat * nat))) := forallb (fun '(_, (a, _)) => Nat.leb (count a (srcs cs)) 1) cs.
+Lemma find_src_uniq cs : uniq cs = true -> forall e, In e cs -> forall l, Permutation l cs ->
+  find (fun '(_, (a, _)) => Nat.eqb a (fst (snd e))) l = Some e.
+Proof.
+  intros u e ie. unfold uniq in u. rewrite forallb_forall in u. pose proof (u e ie) as ue. destruct e as [i [a b]]. cbn [fst snd] in *.
+  apply Nat.leb_le in ue. intros l pl. assert (ue' : count a (srcs l) <= 1) by (pose proof (count_perm a _ _ (Permutation_map (fun '((_, (a', _)) : nat * (nat * nat)) => a') pl)) as hc; unfold srcs in *; lia).
+  assert (il : In (i, (a, b)) l) by (eapply Permutation_in; [apply Permutation_sym, pl|exact ie]). clear pl ie u. unfold srcs in *.
+  induction l as [|[j [a' b']] l IH]; [destruct il|]. cbn in ue' |- *. rewrite (Nat.eqb_sym a' a). destruct (Nat.eqb_spec a a') as [<-|ne]; cbn in ue'.
+  - destruct il as [e|il]; [now rewrite e|]. exfalso. assert (0 < count a (map (fun '((_, (a', _)) : nat * (nat * nat)) => a') l)); [|lia].
+    clear -il. induction l as [|[? [? ?]] ? IH]; [destruct il|]. destruct il as [e|il]; [injection e as -> -> ->; cbn; rewrite Nat.eqb_refl; lia|]. cbn. specialize (IH il). lia.
+  - destruct il as [e|il]; [injection e as _ -> _; congruence|]. now apply IH.
+Qed.
+Lemma find_src_none cs n : mem n (srcs cs) = false -> find (fun '(_, (a, _)) => Nat.eqb a n) cs = None.
+Proof. induction cs as [|[i [a b]] cs IH]; cbn; [reflexivity|]. rewrite (Nat.eqb_sym n a). destruct (Nat.eqb a n); [discriminate|]. exact IH. Qed.
+Lemma find_src_some cs n (e : nat * (nat * nat)) : find (fun '(_, (a, _)) => Nat.eqb a n) cs = Some e -> In e cs /\ fst (snd e) = n.
+Proof.
+  induction cs as [|[i [a b]] cs IH]; cbn; [discriminate|]. destruct (Nat.eqb_spec a n) as [->|_].
+  - intros h; injection h as <-. auto.
+  - intros h. destruct (IH h). auto.
+Qed.
+Lemma mem_in x l : mem x l = true <-> In x l.
+Proof. induction l as [|y l IH]; cbn; [split; [discriminate|tauto]|]. rewrite orb_true_iff, IH, Nat.eqb_eq. intuition. Qed.
+Lemma find_free cs cs' n : uniq cs = true -> Permutation cs' (map mapc cs) ->
+  find (fun '(_, (a, _)) => Nat.eqb a (f n)) cs' = option_map mapc (find (fun '(_, (a, _)) => Nat.eqb a n) cs).
+Proof.
+  intros u p. destruct (find _ cs) as [e|] eqn:fe; cbn.
+  - apply find_src_some in fe as [ie <-]. destruct e as [i [a b]]. cbn.
+    assert (u' : uniq (map mapc cs) = true).
+    { unfold uniq in *. rewrite forallb_map_, srcs_map. rewrite forallb_forall in u |- *. intros [? [a' ?]] h. specialize (u _ h). cbn in *. now rewrite count_map. }
+    pose proof (find_src_uniq (map mapc cs) u' (mapc (i, (a, b))) (in_map _ _ _ ie) cs' p) as h. exact h.
+  - apply find_src_none. rewrite (mem_perm (f n) (srcs cs') (srcs (map mapc cs)) (Permutation_map _ p)), srcs_map, (mem_map f f_inj).
+    destruct (mem n (srcs cs)) eqn:m; [|reflexivity]. exfalso. apply mem_in in m. apply in_map_iff in m as [[i [a b]] [e ie]]. cbn in e. subst a.
+    assert (h : find (fun '(_, (a, _)) => Nat.eqb a n) cs <> None).
+    { clear -ie. induction cs as [|[j [a' b']] cs IH]; [destruct ie|]. cbn. destruct (Nat.eqb_spec a' n); [discriminate|]. destruct ie as [e|ie]; [injection e; intros; congruence|]. now apply IH. }
+    congruence.
+Qed.
+Lemma chain_free cs cs' : uniq cs = true -> Permutation cs' (map mapc cs) -> forall fuel n, Generic.chain fuel cs' (f n) = map f (Generic.chain fuel cs n).
+Proof.
+  intros u p fuel. induction fuel as [|fu IH]; intros n; cbn; [reflexivity|]. rewrite (find_free cs cs' n u p).
+  destruct (find _ cs) as [[i [a b]]|]; cbn; [|reflexivity]. now rewrite IH.
+Qed.
+Lemma nodes_free d : Permutation (Generic.nodes view_ G' (map f d)) (map (mapn f) (Generic.nodes view_ G d)).
+Proof.
+  unfold Generic.nodes. eapply perm_trans; [apply perm_filter, pn|]. rewrite filter_map_.
+  erewrite filter_ext; [reflexivity|]. intros [i [xs y]]. cbn. now rewrite (mem_map f f_inj).
+Qed.
+Lemma total_d_free d : Generic.total view_ G' (map f d) = option_map (fun '(t, ls, z) => (mapt f t, map f ls, f z)) (Generic.total view_ G d).
+Proof.
+  rewrite !total_as_d. apply (total_free f f_inj _ _ _ _ po (nodes_free d)).
+  intros i xs y h. apply filter_In in h as [h _]. eapply out_obj, h.
+Qed.
+Lemma removelast_map (l : list nat) : removelast (map f l) = map f (removelast l).
+Proof. induction l as [|x [|y l] IH]; cbn in *; congruence. Qed.
+Lemma starts_free : Permutation
+  (filter (fun '(_, (a, _)) => negb (existsb (fun '(_, (_, b)) => Nat.eqb a b) (Generic.cells view_ G'))) (Generic.cells view_ G'))
+  (map mapc (filter (fun '(_, (a, _)) => negb (existsb (fun '(_, (_, b)) => Nat.eqb a b) (Generic.cells view_ G))) (Generic.cells view_ G))).
+Proof.
+  assert (ex : forall cs a, existsb (fun '(_, (_, b)) => Nat.eqb a b) cs = mem a (tgts cs)).
+  { intros cs a. unfold tgts, mem. induction cs as [|[? [? ?]] ? IH]; cbn; congruence. }
+  eapply perm_trans; [apply perm_filter, pc|]. rewrite filter_map_. erewrite filter_ext; [reflexivity|]. intros [i [a b]]. cbn.
+  rewrite !ex. rewrite (mem_perm (f a) (tgts (Generic.cells view_ G')) (tgts (map mapc (Generic.cells view_ G))) (Permutation_map _ pc)), tgts_map. now rewrite (mem_map f f_inj).
+Qed.
+Lemma eqb_f a b : Nat.eqb (f a) (f b) = Nat.eqb a b.
+Proof. destruct (Nat.eqb_spec a b) as [->|ne]; [apply Nat.eqb_refl|]. apply Nat.eqb_neq. intros e. now apply f_inj in e. Qed.
+Lemma uniq_free cs cs' : Permutation cs' (map mapc cs) -> uniq cs' = uniq cs.
+Proof.
+  intros p. unfold uniq. rewrite (forallb_perm _ _ _ p), forallb_map_. apply forallb_ext. intros [i [a b]]. cbn.
+  rewrite (count_perm (f a) (srcs cs') (srcs (map mapc cs)) (Permutation_map _ p)), srcs_map. now rewrite count_map.
+Qed.
+Lemma tl_map (l : list nat) : tl (map f l) = map f (tl l). Proof. now destruct l. Qed.
+Theorem cell_case_free B s t : Generic.cell_case rule_ same view_ G' (subst_ty B sg) (subst_tm s sg) (subst_tm t sg) = Generic.cell_case rule_ same view_ G B s t.
+Proof.
+  unfold Generic.cell_case. cbv zeta.
+  pose proof starts_free as ps. pose proof (uniq_free _ _ pc) as uf. pose proof (Permutation_length pc) as lc. rewrite length_map in lc.
+    remember (Generic.cells view_ G) as cs eqn:ecs. remember (Generic.cells view_ G') as cs' eqn:ecs'. clear ecs ecs'.
+  destruct cs as [|c0 r]; [cbn in pc; apply Permutation_sym, Permutation_nil in pc; now subst|].
+  destruct cs' as [|c0' r']; [discriminate|].
+  remember (filter _ (c0 :: r)) as st eqn:est. remember (filter _ (c0' :: r')) as st' eqn:est'. clear est est'.
+  destruct st as [|[i [n0 b0]] [|e2 st]].
+  - cbn in ps. apply Permutation_sym, Permutation_nil in ps. now subst.
+  - cbn in ps. apply Permutation_sym, Permutation_length_1_inv in ps. subst st'. cbn [mapc].
+    change (forallb _ (c0' :: r')) with (uniq (c0' :: r')). change (forallb _ (c0 :: r)) with (uniq (c0 :: r)). rewrite uf, lc.
+    destruct (uniq (c0 :: r)) eqn:u; [|now rewrite !andb_false_r, !andb_false_l].
+    rewrite (chain_free _ _ u pc), length_map, tl_map, removelast_map, !total_d_free, node_io_ren, !value_free.
+    rewrite (Permutation_length po), (Permutation_length pn), !length_map, les. apply f_equal.
+    destruct (Generic.node_io view_ B) as [[xs z]|]; cbn [option_map]; [|reflexivity].
+    destruct (Generic.total view_ G (tl _)) as [[[ts ls] r0]|]; cbn [option_map]; [|reflexivity].
+    destruct (Generic.total view_ G (removelast _)) as [[[tg ls'] r1]|]; cbn [option_map]; [|reflexivity].
+    destruct (Generic.value rule_ same view_ 50 G s) as [v|]; cbn [option_map]; [|reflexivity].
+    destruct (Generic.value rule_ same view_ 50 G t) as [w|]; cbn [option_map]; [|reflexivity].
+    now rewrite !(list_eqb_map f f_inj), !eqb_f, !tr_eqb_map.
+  - destruct st' as [|? [|? ?]]; apply Permutation_length in ps; cbn in ps; try discriminate. now destruct p as [? [? ?]], p0 as [? [? ?]].
 Qed.
 End Values.

@@ -59,7 +59,7 @@ Definition arguments (ts : list (Tm K)) : Sub K := fold_left sub_extend ts sub_e
 Fixpoint tm_vars (t : Tm K) : list nat := match t with var i => [i] | coh _ _ s | former _ _ s => sub_vars s end
 with sub_vars (s : Sub K) : list nat := match s with sub_empty => [] | sub_extend s t => sub_vars s ++ tm_vars t end.
 Fixpoint ty_vars (A : Ty K) : list nat := match A with
-  | star => [] | arr B t u | eqv B t u => ty_vars B ++ tm_vars t ++ tm_vars u | tformer _ _ s => sub_vars s end.
+  | star => [] | arr B t u | eqv B t u => ty_vars B ++ tm_vars t ++ tm_vars u end.
 Definition is_in (i : nat) (l : list nat) := existsb (Nat.eqb i) l.
 
 Fixpoint index_in (y : nat) (l : list nat) : nat := match l with [] => 0 | x :: l => if Nat.eqb x y then 0 else S (index_in y l) end.
@@ -138,13 +138,13 @@ Context (extra : K -> bool).
 Fixpoint mixed_tm_with (t : Tm K) : bool := match t with var _ => true | coh _ _ s => mixed_sub_with s | former k _ s => (is_plain k || extra k) && mixed_sub_with s end
 with mixed_sub_with (s : Sub K) : bool := match s with sub_empty => true | sub_extend s t => mixed_sub_with s && mixed_tm_with t end.
 Fixpoint mixed_ty_with (A : Ty K) : bool := match A with
-  | star => true | arr B t u | eqv B t u => mixed_ty_with B && (mixed_tm_with t && mixed_tm_with u) | tformer _ _ _ => false end.
+  | star => true | arr B t u | eqv B t u => mixed_ty_with B && (mixed_tm_with t && mixed_tm_with u) end.
 Fixpoint mixed_ctx_with (G : Ctx K) : bool := match G with empty => true | extend G A => mixed_ctx_with G && mixed_ty_with A end.
 End Mixed.
 Fixpoint mixed_tm (t : Tm K) : bool := match t with var _ => true | coh _ _ s => mixed_sub s | former k _ s => is_plain k && mixed_sub s end
 with mixed_sub (s : Sub K) : bool := match s with sub_empty => true | sub_extend s t => mixed_sub s && mixed_tm t end.
 Fixpoint mixed_ty (A : Ty K) : bool := match A with
-  | star => true | arr B t u | eqv B t u => mixed_ty B && (mixed_tm t && mixed_tm u) | tformer _ _ _ => false end.
+  | star => true | arr B t u | eqv B t u => mixed_ty B && (mixed_tm t && mixed_tm u) end.
 Fixpoint mixed_ctx (G : Ctx K) : bool := match G with empty => true | extend G A => mixed_ctx G && mixed_ty A end.
 
 (* The first form with the entries that are left listed in a given order *)
@@ -161,7 +161,7 @@ Definition coh_in (order : list nat) (D : Ctx K) (A : Ty K) (s : Sub K) : Tm K :
 Fixpoint pick (keep : Sub K) (s : Old.Sub Empty_set) : Old.Sub Empty_set := match keep with
   | sub_empty => Old.sub_empty | sub_extend l t => Old.sub_extend (pick l s) (match t with var i => Old.sub_lookup _ s i | _ => Old.var 0 end) end.
 Fixpoint read_ty (A : Ty K) : Old.Ty Empty_set := match A with
-  | star | tformer _ _ _ => Old.star
+  | star => Old.star
   | arr B t u | eqv B t u => Old.arr (read_ty B) (read_tm t) (read_tm u) end
 with read_tm (t : Tm K) : Old.Tm Empty_set := match t with
   | var i => Old.var i | coh D A s => Old.coh (read_ctx D) (read_ty A) (read_sub s)
@@ -199,7 +199,7 @@ Definition coh_rows_with (extra : K -> bool) (accept : Ctx K -> Ty K -> bool) (k
       if reordered l keep && (Nat.eqb (len G0) (sub_len keep) && (eq_ty (subst_ty A k) A0 && (mixed_ctx_with extra D && (mixed_ctx_with extra G0 && (mixed_ty_with extra A && accept G0 A0))))) then
         Some {| premises := [is_sub G0 k D]; arity := D; result := A |} else None
   | via_name co, d_ctx D ls (d_ty A (d_ctx G0 [] (d_ctx P [] (d_ty B (d_tm b (d_sub r d_nil)))))) => do c <- contraction (marked ls) D; let '(G, k, _) := c in
-      if eq_ctx G G0 && (eq_ty (subst_ty A k) (subst_ty B r) && (of_cells A && (negb (eq_ty A star) && is_pattern P b))) then
+      if eq_ctx G G0 && (eq_ty (subst_ty A k) (subst_ty B r) && (negb (eq_ty A star) && is_pattern P b)) then
         let given := [is_ty D A; is_sub G0 k D; is_sub G0 r P; is_tm P b B] in
         Some (if co then {| premises := given; arity := G0; result := eqv (subst_ty A k) (former (cell (via_name false)) ix k) (subst_tm b r) |}
               else {| premises := given; arity := D; result := A |}) else None

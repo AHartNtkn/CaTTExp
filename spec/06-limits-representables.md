@@ -119,20 +119,26 @@ In words: *a full image has no objects besides the given ones.*
 
 *Why it is needed.* Suppose Y is given and Img is the full sub-object of [⟦D¹⟧, Y] on the invertible arrows. One wants every point of it to be an invertible arrow, and that is what (img) says. It is also used to show that a property that holds at the vertices of a free category holds at all its objects. It does not follow from the other rules: in ω-categories in which idempotents split, the full image would also contain the retracts of the given objects, and the other rules hold there.
 
-**Equivalences on cells.** The second assumption is about maps in general:
+**Equivalences on cubes.** The second assumption is about maps in general:
 
-> **(cells).** A map f : X → Y is invertible if it is one on the cells of every dimension.
+> **(cubes).** A map f : X → Y is invertible if it is one on the cubes of every dimension.
 
-The cells of X of all dimensions form one groupoid, Cell(X), and the premise is that Cell(f) is invertible. It is built as follows (sheet §8).
-- D is the family of all disks. It is the first X over ℕ with a point a over 0, two maps s, t : ℕ → X over the successor, and an arrow from p ; s to p ; t, where p : X → ℕ. So over 0 there is one point. Over n + 1 there are two points s(n), t(n), and an arrow between them for each point of the disk over n, a 2-cell for each arrow of it, and so on. That is the suspension of Dⁿ, which is Dⁿ⁺¹.
-- [D, X] is the object of pairs of a dimension q and a map from the disk of dimension q to X.
-- Cell(X) := Core([D, X]).
+The cubes of X of all dimensions form one groupoid, Cube(X), and the premise is that Cube(f) is invertible. It is built as follows (sheet §8).
+- Q is the family of all cubes. It is the first X over ℕ with a point a over 0 and a multimap m : (X, ⟦D¹⟧ ▸ X) over the successor. So Q₀ is a point, and Q_{k+1} is Q_k ⊗ ⟦D¹⟧.
+- [Q, X] is the object of pairs of a dimension q and a map from the cube of dimension q to X.
+- Cube(X) := Core([Q, X]).
+
+*Why cubes and not disks.* The familiar statement is about cells:
+
+> **(cells)**, derived. A map is invertible if it is one on the cells of every dimension.
+
+The two are equivalent (`notes/cubes-in-place-of-disks.md` §§3, 4, unread): every cube is glued from disks, and every disk is a retract of a cube. The disks of all dimensions are made by a suspension at each step, and the new cell of a suspension stands after the object or before it. So (cells) needs a choice of side. For cubes there is no such choice, since Q_k ⊗ ⟦D¹⟧ ≃ ⟦D¹⟧ ⊗ Q_k by associativity. (cells) then holds for disks built at either side.
 
 *Why it is needed.* It is the statement that a functor of ω-categories that is bijective on cells is an equivalence. From it follows the most used criterion: a fully faithful map that is surjective on objects is an equivalence.
 
 It does not follow from the other rules (below, *Independence*).
 
-*Infinite towers.* (cells) does not make a cell invertible that has only an infinite tower of inverses. Cell(X) is a core, so its points are compared by cells of type ≡.
+*Infinite towers.* (cubes) does not make a cell invertible that has only an infinite tower of inverses. Cube(X) is a core, so its points are compared by cells of type ≡.
 
 **Derived.**
 ```
@@ -144,8 +150,8 @@ It does not follow from the other rules (below, *Independence*).
 (FULL-pr)    a map W → Img(g) restricts on Core(W) to a map into G over L
 (INV-pt)     α a pseudo cell between maps W → Z,   α ∘ ι_W invertible    ⟹   α is invertible
 ```
-- *(gen).* Let M := Img(ι_B). M → B is fully faithful, and every object of B lifts to M. So Core(M) → Core(B) is invertible. A cell of dimension n + 1 in M is a cell of dimension n + 1 in B with its end points in M. So the map is invertible on cells of every dimension, and (cells) applies.
-- *(E′)* by the same argument. It says that a fully faithful map that is surjective on objects is an equivalence.
+- *(E′)* says that a fully faithful map that is surjective on objects is an equivalence. f is monic on objects, so Core(P) → Core(B) is invertible, and f is an equivalence on 0-cubes. A cube of dimension k + 1 is a map Q_k → [⟦D¹⟧, P]. Since f is fully faithful, this is a map Q_k → [⟦D¹⟧, B] together with its two ends in P, which are cubes of dimension k. So if f is an equivalence on k-cubes, it is one on (k + 1)-cubes, and (cubes) applies.
+- *(gen).* Let M := Img(ι_B). M → B is fully faithful, and every object of B lifts to M. So (E′) applies.
 - *(full).* If h is invertible, so is k, by (img). If k is, the objects of X are those of G, and (E′) applies to h. So a full sub-object and its family of objects determine each other.
 - *(FULL-uni).* The pullback Img(g) ×_L W → W is fully faithful, and it is surjective on objects by assumption. So it is an equivalence by (E′).
 - *(FULL-lift)* is that Img(g) → L is fully faithful. *(FULL-pr)* is (img) with the universal property of the core.
@@ -157,9 +163,9 @@ It does not follow from the other rules (below, *Independence*).
 
 **Tests at points.** (FULL-uni) and (INV-pt) test a map or a cell on Core(W). They cannot be tested at a generic point ⊤ → W (chapter 3, §3.8).
 
-**Meaning.** In 𝒦, Img(g) for a monic family g is the full sub-ω-category on the objects of G. (img) holds because a monic map into a groupoid is a union of components. (cells) holds because ω-categories are determined by their cells.
+**Meaning.** In 𝒦, Img(g) for a monic family g is the full sub-ω-category on the objects of G. (img) holds because a monic map into a groupoid is a union of components. (cubes) holds because ω-categories are determined by their cells, and every cell is a retract of a cube.
 
-**Independence.** Neither rule follows from the others. (img) fails in the ω-categories in which idempotents split (`notes/img-is-independent.md`). (cells) fails in the ω-categories with a set of marked cells, where every map preserves the marks (`notes/cells-and-ghost-disks.md` §2.7, read in `notes/reviews/marked-cells-model-check-2026-12-23.md`). In each of these models the other rules hold, at argument level.
+**Independence.** Neither rule follows from the others. (img) fails in the ω-categories in which idempotents split (`notes/img-is-independent.md`). (cubes) fails in the ω-categories with a set of marked cells, where every map preserves the marks (`notes/cells-and-ghost-disks.md` §2.7, read in `notes/reviews/marked-cells-model-check-2026-12-23.md`). In each of these models the other rules hold, at argument level.
 
 ## 6.9 The groupoid core
 

@@ -15,37 +15,37 @@ Local Notation ok_ctx := (ok_ctx K T). Local Notation ok_ty := (ok_ty K T). Loca
 Local Notation refl_ := (refl_ cell).
 
 (* e : S at p is moved along c : p ≡ r *)
-Lemma move G W S p r c e : ok_ctx G -> of_cells W = true -> ok_ty G W -> of_cells S = true -> is_star S = false -> ok_ty (extend G W) S ->
+Lemma move G W S p r c e : ok_ctx G -> ok_ty G W -> is_star S = false -> ok_ty (extend G W) S ->
   ok_tm G p W -> ok_tm G r W -> ok_tm G c (eqv W p r) -> ok_tm G e (subst_ty S (sub_extend (ids (len G)) p)) ->
   { t & ok_tm G t (subst_ty S (sub_extend (ids (len G)) r)) }.
 Proof.
-  intros wG cW dW cS sS dS dp dr dc de. pose proof (ty_scope K T _ _ dS) as inS. cbn [len] in inS.
+  intros wG dW sS dS dp dr dc de. pose proof (ty_scope K T _ _ dS) as inS. cbn [len] in inS.
   assert (drop : forall x y, subst_ty S (sub_extend (sub_extend (ids (len G)) x) y) = subst_ty S (sub_extend (ids (len G)) x)).
   { intros x y. apply (proj1 unused). cbn [sub_len]. now rewrite ids_len. }
   eexists. rewrite <- (drop r c).
-  apply (J_ok cell T rows name_refl G W p S wG cW dW dp cS sS); rewrite ?(proj1 (subst_ids _)), ?(proj1 (proj2 (subst_ids _))); auto.
+  apply (J_ok cell T rows name_refl G W p S wG dW dp sS); rewrite ?(proj1 (subst_ids _)), ?(proj1 (proj2 (subst_ids _))); auto.
   - unfold motive_ctx. apply wk_ty; [|exact dS]. now constructor.
   - now apply ids_into.
   - unfold at_refl. rewrite drop. exact de.
 Qed.
 
 Context (P : Ctx K) (B : Ty K) (a : Tm K).
-Hypothesis wP : ok_ctx P. Hypothesis cB : of_cells B = true. Hypothesis dB : ok_ty P B. Hypothesis da : ok_tm P a B.
+Hypothesis wP : ok_ctx P. Hypothesis dB : ok_ty P B. Hypothesis da : ok_tm P a B.
 Local Notation D zs := (later_ctx P B a zs).
 Local Notation base zs := (later_base cell P B a zs).
 Local Notation kap zs := (later_kap cell P B a zs).
 Section One.
 Context (zs : list (Ty K)) (A : Ty K) (d : Tm K).
-Hypothesis (w : ok_ctx (D zs)) (cA : of_cells A = true) (sA : is_star A = false) (dA : ok_ty (D zs) A) (dd : ok_tm (base zs) d (subst_ty A (kap zs))).
+Hypothesis (w : ok_ctx (D zs)) (sA : is_star A = false) (dA : ok_ty (D zs) A) (dd : ok_tm (base zs) d (subst_ty A (kap zs))).
 Definition at_d : Sub K := sub_extend (boundary (subst_ty A (kap zs))) d.
 Definition later_ix : Data K := via_ix (D zs) (ind_labels P) A (base zs) (disk A) (generic A) (pattern cell A) at_d.
 Definition later (s : Sub K) : Tm K := former (cell (via_name false)) later_ix s.
 Local Notation A0 := (subst_ty A (kap zs)).
 Lemma at_d_ok : ok_sub (base zs) at_d (disk A) * (subst_ty (generic A) at_d = A0) * (subst_tm (top A) at_d = d) * ok_ctx (disk A).
 Proof.
-  destruct (later_kap_ok cell T rows name_refl P B a wP cB dB da zs w) as [wb k]. pose proof (ty_subst K T _ _ _ k (ctx_scope K T _ w) _ dA) as dA0.
-  assert (cells : of_cells A0 = true) by now rewrite of_cells_subst.
-  destruct (sphere_ok T _ A0 cells dA0) as [[[wp tp] b] back]. destruct (sphere_subst A (kap zs)) as [e1 e2]. rewrite e1 in wp, tp, b. rewrite e2 in tp, back. pose proof (sub_length T _ _ _ b) as L.
+  destruct (later_kap_ok cell T rows name_refl P B a wP dB da zs w) as [wb k]. pose proof (ty_subst K T _ _ _ k (ctx_scope K T _ w) _ dA) as dA0.
+
+  destruct (sphere_ok T _ A0 dA0) as [[[wp tp] b] back]. destruct (sphere_subst A (kap zs)) as [e1 e2]. rewrite e1 in wp, tp, b. rewrite e2 in tp, back. pose proof (sub_length T _ _ _ b) as L.
   repeat split.
   - unfold at_d, disk. constructor; [exact b|now rewrite back].
   - unfold at_d. rewrite (proj1 unused); [exact back|rewrite L; exact (ty_scope K T _ _ tp)].
@@ -56,13 +56,13 @@ Lemma later_row (co : bool) : term_rows K T (cell (via_name co)) later_ix =
   Some (let given := [is_ty (D zs) A; is_sub (base zs) (kap zs) (D zs); is_sub (base zs) at_d (disk A); is_tm (disk A) (pattern cell A) (generic A)] in
     if co then {| premises := given; arity := base zs; result := eqv A0 (later (kap zs)) (subst_tm (pattern cell A) at_d) |} else {| premises := given; arity := D zs; result := A |}).
 Proof.
-  destruct at_d_ok as [[[into er] _] _]. destruct (contraction_later cell P B a (ctx_scope K T _ wP) (ty_scope K T _ _ dB) (tm_scope K T _ _ _ da) (tm_scope K T _ _ _ (refl_ok cell T rows name_refl P B a wP cB dB da)) zs (ctx_scope K T _ w)) as [l found].
-  pose proof (pattern_any cell T rows name_refl _ A cA sA dA) as [good _]. assert (not_star : eqb_ty K (same_name K T) A star = false) by (now destruct A).
-  apply rows; [|reflexivity]. unfold later_ix, via_ix, coh_rows. cbn [coh_rows_with]. rewrite found, (proj1 (proj2 (proj2 (eqb_refl K (same_name K T) name_refl)))), er, (proj1 (eqb_refl K (same_name K T) name_refl)), cA, not_star, good. cbn [andb negb]. destruct co; reflexivity.
+  destruct at_d_ok as [[[into er] _] _]. destruct (contraction_later cell P B a (ctx_scope K T _ wP) (ty_scope K T _ _ dB) (tm_scope K T _ _ _ da) (tm_scope K T _ _ _ (refl_ok cell T rows name_refl P B a wP dB da)) zs (ctx_scope K T _ w)) as [l found].
+  pose proof (pattern_any cell T rows name_refl _ A sA dA) as [good _]. assert (not_star : eqb_ty K (same_name K T) A star = false) by (now destruct A).
+  apply rows; [|reflexivity]. unfold later_ix, via_ix, coh_rows. cbn [coh_rows_with]. rewrite found, (proj1 (proj2 (proj2 (eqb_refl K (same_name K T) name_refl)))), er, (proj1 (eqb_refl K (same_name K T) name_refl)), not_star, good. cbn [andb negb]. destruct co; reflexivity.
 Qed.
 Lemma later_given : ok_all K T [is_ty (D zs) A; is_sub (base zs) (kap zs) (D zs); is_sub (base zs) at_d (disk A); is_tm (disk A) (pattern cell A) (generic A)].
 Proof.
-  destruct at_d_ok as [[[into _] _] wdisk]. destruct (later_kap_ok cell T rows name_refl P B a wP cB dB da zs w) as [wb k]. pose proof (pattern_any cell T rows name_refl _ A cA sA dA) as [_ dp].
+  destruct at_d_ok as [[[into _] _] wdisk]. destruct (later_kap_ok cell T rows name_refl P B a wP dB da zs w) as [wb k]. pose proof (pattern_any cell T rows name_refl _ A sA dA) as [_ dp].
   apply ok_and; [now constructor|]. apply ok_and; [now constructor|]. apply ok_and; [now constructor|]. apply ok_and; [now constructor|constructor].
 Qed.
 Theorem later_typed G s : ok_sub G s (D zs) -> ok_tm G (later s) (subst_ty A s).
@@ -70,24 +70,24 @@ Proof. intros args. eapply (by_row T); [exact (later_row false)|..]; cbn [arity 
 (* At a and refl_a the term is joined to d *)
 Theorem later_comp : { c & ok_tm (base zs) c (eqv A0 (later (kap zs)) d) }.
 Proof.
-  destruct at_d_ok as [[[into er] et] wdisk]. destruct (later_kap_ok cell T rows name_refl P B a wP cB dB da zs w) as [wb k]. pose proof (ty_subst K T _ _ _ k (ctx_scope K T _ w) _ dA) as dA0.
-  pose proof (pattern_any cell T rows name_refl _ A cA sA dA) as [_ dp]. pose proof (ctx_scope K T _ wdisk) as indisk.
+  destruct at_d_ok as [[[into er] et] wdisk]. destruct (later_kap_ok cell T rows name_refl P B a wP dB da zs w) as [wb k]. pose proof (ty_subst K T _ _ _ k (ctx_scope K T _ w) _ dA) as dA0.
+  pose proof (pattern_any cell T rows name_refl _ A sA dA) as [_ dp]. pose proof (ctx_scope K T _ wdisk) as indisk.
   pose proof (tm_subst K T _ _ _ into indisk _ _ dp) as dp'. rewrite er in dp'.
-  pose proof (tm_subst K T _ _ _ into indisk _ _ (unit_any cell T rows name_refl _ A cA sA dA)) as du. cbn [subst_ty] in du. rewrite er, et in du.
-  pose proof (later_typed _ _ k) as dl. assert (cells : of_cells A0 = true) by now rewrite of_cells_subst.
+  pose proof (tm_subst K T _ _ _ into indisk _ _ (unit_any cell T rows name_refl _ A sA dA)) as du. cbn [subst_ty] in du. rewrite er, et in du.
+  pose proof (later_typed _ _ k) as dl.
   assert (one : ok_tm (base zs) (former (cell (via_name true)) later_ix (ids (len (base zs)))) (eqv A0 (later (kap zs)) (subst_tm (pattern cell A) at_d))).
   { eapply (by_row T); [exact (later_row true)|..]; cbn [arity result premises]; [|exact wb|exact later_given|now apply ids_into|now rewrite (proj1 (subst_ids _))]. constructor; auto. }
-  eexists. apply (then_eqv_ok cell T rows name_refl _ _ _ (subst_tm (pattern cell A) at_d)); [exact wb|exact cells|exact dA0|exact dl|exact dp'|exact dd|exact one|exact du].
+  eexists. apply (then_eqv_ok cell T rows name_refl _ _ _ (subst_tm (pattern cell A) at_d)); [exact wb|exact dA0|exact dl|exact dp'|exact dd|exact one|exact du].
 Qed.
 End One.
 
-Theorem later_pair zs A S d e : ok_ctx (D zs) -> of_cells A = true -> is_star A = false -> ok_ty (D zs) A -> of_cells S = true -> is_star S = false -> ok_ty (extend (D zs) A) S ->
+Theorem later_pair zs A S d e : ok_ctx (D zs) -> is_star A = false -> ok_ty (D zs) A -> is_star S = false -> ok_ty (extend (D zs) A) S ->
   ok_tm (base zs) d (subst_ty A (kap zs)) -> ok_tm (base zs) e (subst_ty S (sub_extend (kap zs) d)) ->
   forall G s, ok_sub G s (D zs) -> { p & { q & ok_tm G p (subst_ty A s) * ok_tm G q (subst_ty S (sub_extend s p)) }%type }.
 Proof.
-  intros w cA sA dA cS sS dS dd de G s args. destruct (later_kap_ok cell T rows name_refl P B a wP cB dB da zs w) as [wb k]. pose proof (ctx_scope K T _ w) as inD.
-  pose proof (later_typed zs A d w cA sA dA dd) as typed. destruct (later_comp zs A d w cA sA dA dd) as [c dc].
-  pose proof (ty_subst K T _ _ _ k inD _ dA) as dA0. assert (cells : of_cells (subst_ty A (kap zs)) = true) by now rewrite of_cells_subst.
+  intros w sA dA sS dS dd de G s args. destruct (later_kap_ok cell T rows name_refl P B a wP dB da zs w) as [wb k]. pose proof (ctx_scope K T _ w) as inD.
+  pose proof (later_typed zs A d w sA dA dd) as typed. destruct (later_comp zs A d w sA dA dd) as [c dc].
+  pose proof (ty_subst K T _ _ _ k inD _ dA) as dA0.
   set (n := len (D zs)). set (S1 := subst_ty S (sub_extend (ids n) (later zs A d (ids n)))).
   pose proof (typed _ _ (ids_into K T (D zs) (D zs) (fun _ _ h => h) w)) as top_. rewrite (proj1 (subst_ids _)) in top_.
   assert (wA : ok_ctx (extend (D zs) A)) by now constructor. pose proof (ty_scope K T _ _ dS) as inS. cbn [len] in inS.
@@ -104,12 +104,12 @@ Proof.
   { intros p. unfold S0. rewrite (proj1 (assoc (K := K))) by (cbn [sub_len]; rewrite lk; exact inS). cbn [compose subst_tm]. f_equal. f_equal; [|now apply sub_last, ids_len].
     rewrite (proj2 (proj2 unused)) by (rewrite ids_len; apply inK). apply (subst_ids N). }
   assert (dl : ok_tm (base zs) (later zs A d (kap zs)) A0) by exact (typed _ _ k).
-  destruct (sym cell T rows name_refl (base zs) A0 wb cells dA0 _ _ dl dd (existT _ c dc)) as [c' dc'].
-  destruct (move (base zs) A0 S0 d (later zs A d (kap zs)) c' e wb cells dA0) as [e' de']; auto; try (unfold S0; now rewrite ?of_cells_subst; destruct S).
+  destruct (sym cell T rows name_refl (base zs) A0 wb dA0 _ _ dl dd (existT _ c dc)) as [c' dc'].
+  destruct (move (base zs) A0 S0 d (later zs A d (kap zs)) c' e wb dA0) as [e' de']; auto; try (unfold S0; now destruct S).
   { fold N. now rewrite at0. }
   fold N in de'. rewrite at0, <- at_ in de' by exact lk.
-  assert (sS1 : is_star S1 = false) by (unfold S1; now destruct S). assert (cS1 : of_cells S1 = true) by (unfold S1; now rewrite of_cells_subst).
-  destruct (later_ok cell T rows name_refl P B a wP cB dB da zs S1 e' w cS1 sS1 dS1 de' G s args) as [q dq].
+  assert (sS1 : is_star S1 = false) by (unfold S1; now destruct S).
+  destruct (later_ok cell T rows name_refl P B a wP dB da zs S1 e' w sS1 dS1 de' G s args) as [q dq].
   exists (later zs A d s), q. split; [now apply typed|]. rewrite at_ in dq by exact (sub_length T _ _ _ args). exact dq.
 Qed.
 End Pair.

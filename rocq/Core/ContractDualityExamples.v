@@ -7,7 +7,7 @@ From CaTTExp Require Import Core.Syntax Core.Typing Core.Subst Core.Cells Core.M
 Import ListNotations.
 
 Definition name_of (k : name) : option coh_name := match k with rule_ c => Some c | head_ _ => None end.
-Definition D := dual rule_ T name_of (fun _ _ _ => None) (fun _ _ => None).
+Definition D := dual rule_ T name_of (fun _ _ _ => None).
 Definition eq_t := eqb_tm name name_eqb.
 Definition eq_a := eqb_ty name name_eqb.
 Definition holds G t A := checks name T 60 G t A && (negb (eq_t (map_tm D t) junk) && checks name T 60 (map_ctx D G) (map_tm D t) (map_ty D A)).

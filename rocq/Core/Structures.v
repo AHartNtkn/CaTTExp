@@ -97,15 +97,55 @@ Definition classify q (E : Ctx K) (t : Tm K) : option part :=
   match t with
   | var j => if sort_at q E j then Some (p_sort j) else if Nat.ltb j q then Some p_const else None
   | _ =>
+      if negb (uses_from q t) then Some p_const else
       match ext_args t with
       | Some (N, P, n, var k, var d) =>
           if negb (uses_from q N || uses_from q P || uses_from q n) && sort_at q E k && Nat.ltb k d && Nat.leb q d
              && match lookup E d with Some (arr star (var k') P') => Nat.eqb k k' && eqb_tm K same P' P | _ => false end
-          then Some (p_ext k d) else if uses_from q t then None else Some p_const
-      | Some _ | None => if uses_from q t then None else Some p_const
+          then Some (p_ext k d) else None
+      | _ => None
       end
   end.
 
+
+(* What ext_args and classify say, for a test of equal heads that is sound (and reflexive) *)
+Lemma ext_args_sound (sound : forall a b, same a b = true -> a = b) t N P n X x :
+  ext_args t = Some (N, P, n, X, x) -> exists dir, t = ext_head dir N P n X x.
+Proof. unfold ext_args. destruct t as [|D A s|h ix s]; try discriminate.
+  repeat match goal with |- match ?x with _ => _ end = _ -> _ => lazymatch type of x with bool => fail | _ => destruct x; try discriminate end end.
+  destruct (same h (st (mk_st s_form false 5 5))) eqn:e1; [|discriminate]. apply sound in e1 as ->. cbn [andb].
+  destruct (eqb_ctx K same c (ext_sig true)) eqn:e2; cbn [orb].
+  - intros [= <- <- <- <- <-]. apply (proj1 (proj2 (proj2 (eqb_sound K same sound)))) in e2 as ->. now exists true.
+  - destruct (eqb_ctx K same c (ext_sig false)) eqn:e3; [|discriminate].
+    intros [= <- <- <- <- <-]. apply (proj1 (proj2 (proj2 (eqb_sound K same sound)))) in e3 as ->. now exists false. Qed.
+Lemma ext_args_head (refl : forall a, same a a = true) dir N P n X x : ext_args (ext_head dir N P n X x) = Some (N, P, n, X, x).
+Proof. unfold ext_args, ext_head. rewrite refl. cbn [andb]. pose proof (proj1 (proj2 (proj2 (eqb_refl K same refl)))) as r.
+  destruct dir; rewrite r; [reflexivity|]. now rewrite orb_true_r. Qed.
+Lemma classify_ext (sound : forall a b, same a b = true -> a = b) q E t k d : classify q E t = Some (p_ext k d) ->
+  exists dir N P n, t = ext_head dir N P n (var k) (var d) /\ uses_from q N = false /\ uses_from q P = false /\
+    uses_from q n = false /\ sort_at q E k = true /\ k < d /\ q <= d /\ lookup E d = Some (arr star (var k) P).
+Proof. unfold classify. destruct t as [j|D A s|f ix s].
+  - destruct (sort_at q E j); [discriminate|]. destruct (Nat.ltb j q); discriminate.
+  - destruct (negb _); [discriminate|]. cbn. discriminate.
+  - destruct (negb (uses_from q (former f ix s))); [discriminate|].
+    destruct (ext_args (former f ix s)) as [[[[[N P] n] X] x]|] eqn:a; [|discriminate].
+    destruct X as [k'| |]; try discriminate. destruct x as [d'| |]; try discriminate.
+    destruct (_ && _) eqn:c; [|discriminate]. intros [= <- <-].
+    rewrite !andb_true_iff in c. destruct c as ((((nu & sk) & kd) & qd) & l).
+    rewrite negb_true_iff, !orb_false_iff in nu. destruct nu as ((uN & uP) & un).
+    apply Nat.ltb_lt in kd. apply Nat.leb_le in qd.
+    destruct (lookup E d') as [B|] eqn:lB; [|discriminate].
+    destruct B as [|B0 S0 P'|B0 S0 P']; try discriminate. destruct B0; try discriminate. destruct S0 as [k''| |]; try discriminate.
+    apply andb_true_iff in l as [kk pp]. apply Nat.eqb_eq in kk as <-.
+    apply (proj1 (proj2 (eqb_sound K same sound))) in pp as ->.
+    destruct (ext_args_sound sound _ _ _ _ _ _ a) as [dir ->]. exists dir, N, P, n. repeat split; auto. Qed.
+
+Lemma classify_sort q E t k : classify q E t = Some (p_sort k) -> t = var k /\ sort_at q E k = true.
+Proof. unfold classify. destruct t as [j|D A s|f ix s].
+  - destruct (sort_at q E j) eqn:so; [now intros [= <-]|]. destruct (Nat.ltb j q); discriminate.
+  - destruct (negb _); [discriminate|]. cbn. discriminate.
+  - destruct (negb _); [discriminate|].
+    destruct (ext_args (former f ix s)) as [[[[[? ?] ?] [k'| |]] [d'| |]]|]; try discriminate. destruct (_ && _); discriminate. Qed.
 
 Definition ends_ok (first : bool) q (E : Ctx K) (Sr Tg : Tm K) : bool :=
   match classify q E Sr, classify q E Tg with

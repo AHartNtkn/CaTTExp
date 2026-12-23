@@ -34,7 +34,7 @@
 | §8 | planar trees in (coh′), composition of multimaps | Steiner, Campion; *Higher Algebra* §2.1; (higher) | P11, P2 | §9.2 | yes; (higher) once (PR 3215) |
 | §8 | (prod) at every n, (A1), (C1′) | Campion at n = 0, 2; induction (PR 3243) | §4.12 (b), read (PR 3251) | R9a | yes |
 | §9, §4 | trunc n, grpd_k (in first signatures only) | data, no rule | — | — | — |
-| §11 | derived: (tensor), (shape), (lift→), arrows into a limit (S123); (core-grpd), (k-core) (S122); (lift) and (unit) at k-cells of cones, structures in multimaps, the old nat cells and h_u (determination) | their bodies | their bodies | their bodies | the derivations: `arrows-into-limits-as-shapes.md` §3, `free-arrow-proof` (read), `signature-places.md` §3 (read), `k-core-by-classifier.md` (read once), `morphisms-by-contraction.md` §§3, 7 |
+| §11 | derived: (tensor), (shape), (lift→), arrows into a limit (S123); (core-grpd), (k-core) (S122); (lift) and (unit) at k-cells of cones, structures in multimaps, the old nat cells and h_u (determination) | their bodies | their bodies | their bodies | the derivations: `arrows-into-limits-as-shapes.md` §3, `free-arrow-proof` (read), `signature-places.md` §3 (read), `k-core-by-classifier.md` (read twice; P-1 to P-3 of the second reading), `morphisms-by-contraction.md` §§3, 7 |
 | §11 | derived: (universal), (glue-tr), (C2), the cartesian rule, (DESC), (DESC-maps), Prop. B, (arr) | their bodies | their bodies (`descent-forms-translation.md`, read) | their bodies; CN §15 is a check of (DESC-maps) | the derivations: read (sheet §11) |
 | — | the total dual D | S.3: (A ⊗ B)° ≅ A° ⊗ B°; the image of (effective) is a derived term | — | — | yes (PR 3160; the derived-term clause: `reviews/descent-single-rule-soundness-check-2026-12-23.md`) |
 | — | T5: H3 and H5 for Gl^J (conservativity) | `KS` §62 | — | — | yes (PR 3206; the (effective) row: `reviews/descent-single-rule-soundness-check-2026-12-23.md`) |
@@ -46,7 +46,6 @@
 | TR write-ins H-1 to H-4 (`rv/theorem-r-remaining-rows-check-2026-12-23`) | "Review the conservativity reduction proof" |
 | Core by X ⊗ I (S122) in Theorem R and canonicity, written out in `KS` S.5 | a reader: "Review the conservativity reduction proof" |
 | Fib(X) by a cocartesian arrow (S124): a second reading of the equivalence, and the TR line of `KS` S.5 that χ(ℓ) is pointwise | a second reader |
-| (k-core) (S122): a second reading of `k-core-by-classifier.md` | a second reader |
 | `s122-s123-metatheory.md` §5, items 1–3: the reduction of (arrow) to (Dʲ, D¹) and its Gl row (the main item); Theorem R for first structures with the weak H4′(b); K1 under the new Core. KS S.5 and these are two write-ups of overlapping rows | a reader, as that note asks |
 | The residual case of inputs beside the carrier in TR (§4.12 (a)) | "Review the conservativity reduction proof" |
 | Total dual D on the S122–S124 changes (KS S.3, argued) | a reader |

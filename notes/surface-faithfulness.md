@@ -1,6 +1,6 @@
 # What the surface may identify, and why it adds nothing to the kernel
 
-*2026-12-23, thread "Verify coherence for homwise Steiner diagrams", at the coordinator's request. Ledger S66, S99, S101. This is the one statement of the result. The proofs are in the notes cited in §4, and `conservativity-reduction.md` is the history of the search for them. New here, and **unread**: the proof of the collapse lemma (§3.1), the assembly (§3), and the list of gaps between the pieces (§5).*
+*2026-12-23, thread "Verify coherence for homwise Steiner diagrams", at the coordinator's request. Ledger S66, S99, S101. This is the one statement of the result. The proofs are in the notes cited in §4, and `conservativity-reduction.md` is the history of the search for them. New here, and **unread**: the proof of the collapse lemma (§3.1), the assembly (§3), the definition by typed congruence (§1), and the list of gaps between the pieces (§5).*
 
 ## 0. In short
 
@@ -8,7 +8,7 @@ The surface lets a user treat two expressions as the same if they differ only by
 
 > **Claimed theorem.** Every surface derivation gives a kernel derivation of the same judgment, by inserting invertible cells. Any two ways to insert them agree up to an invertible cell, in every dimension. So the surface proves nothing new, and it hides no choice.
 
-**Status: argued, not proved.** The parts about words are argued in every dimension and have been read. The part about computed shapes is argued and has been read, except for one lemma and one typing check. The assembly was missing until this note. It works for the kernel as it stands, **except for gap marks that move, and subject to five checks listed in §6**. Nothing except the unfolding of opaque definitions is machine-checked.
+**Status: argued, not proved.** The parts about words are argued in every dimension and have been read. The part about computed shapes is argued and has been read, except for one lemma and one typing check. The assembly was missing until this note. It covers the kernel as it stands, **except for gap marks that move**. The new parts have not been read by another thread, and one typing check is open (§6). Nothing except the unfolding of opaque definitions is machine-checked.
 
 Interchange is never identified. That would be wrong already in dimension 3 (`surface-conservativity.md`, Proposition 4.6).
 
@@ -18,7 +18,7 @@ Interchange is never identified. That would be wrong already in dimension 3 (`su
 
 A *word* is built from variables, identities, composition and whiskering.
 
-> **Definition.** ≈ is the smallest equivalence relation on raw expressions that is stable under substitutions typed in T_≈, is a congruence for every former, and contains:
+> **Definition.** ≈ is the smallest equivalence relation on expressions typed in T_≈ that is stable under substitutions typed in T_≈, contains (i) and (ii), and is a **typed congruence**: F(a) ≈ F(a′) for every former F, when a and a′ are ≈ in every argument, both sides are typed, and their types are ≈.
 > - **(i)** w ≈ w′ for words, each well typed in T, that are equal by
 >   - (A) associativity of ∗ₖ, for every k,
 >   - (U) units: 1 ∗ₖ x = x = x ∗ₖ 1, and a whiskered identity is an identity,
@@ -28,6 +28,7 @@ A *word* is built from variables, identities, composition and whiskering.
 > **T_≈** is T with the rule: from t : A and A ≈ B, conclude t : B. T and ≈, T_≈ are defined together.
 
 Four points that the older texts leave open or state differently:
+0. *Typed congruence.* The older texts take ≈ on raw expressions and change one argument at a time. That does not work when an index context changes (§3.5), so all arguments change together, and the types have to be ≈. For every former whose type is a template, the condition on types holds by itself. It is a restriction only for an index Θ and the legs over it. If Θ and Θ′ differ by (D₀) in the boundary of a cell τ, then lim_Θ ≈ lim_Θ′, but the legs over τ are not identified, because their types differ by a comparison that is not in ≈. A user who needs that writes the comparison. Dropping the condition is item 6 of §6.
 1. *Congruence is for every former, without exception.* It includes the bodies of binders, their bound telescopes, their index contexts, and evidence. The relation of `conjectures/outbox/semistrict-surface-heads-r7.md` §3 has rigid formers and is smaller. A smaller relation gives fewer derivations, so the theorem here implies conservativity for that one.
 2. *Filler tables.* Since S99 the index of a limit or a colimit carries a table Φ of chosen cells. The definition has to say when two tables are identified. **Two tables are ≈ if both are restrictions of one table that meets the conditions (F) below.** Otherwise they are compared literally. The elaborator uses one such table.
 3. *Marks.* No clause of ≈ reads a mark.
@@ -50,7 +51,7 @@ Part 3 follows from 1 and 2. An expression of T is an elaboration of itself. So 
 
 **Words and atoms.** Call a coherence *pure* if L accepts it without reading a mark. In an expression, a maximal subterm whose head is not a pure coherence is an *atom*. So variables and applications of formers are atoms, and so is a coherence that is accepted only because of a mark. Every expression is a word-like pure term over its atoms.
 
-The proof is an induction over the ≈-classes of atoms, in their order of formation: first the classes in the arguments and in the type of an atom, then the atom.
+The proof is an induction over the ≈-classes of atoms, in their order of formation: first the classes in the arguments and in the type of an atom, then the atom. That this order is well founded is Lemma 1 of §3.5.
 
 ### 3.1 The pure part, and the collapse lemma
 
@@ -102,7 +103,44 @@ The atom F(a°) has the type that T's rule computes, say B_F[a°]. The induction
 2. Each expression has a value in V_∞D, and ≈-related expressions have the same value. By (P) it has a decorated lift to HD, unique up to contractible choice.
 3. Put the elaborated representatives in for the variables. This is well typed by §3.3, and it is the elaboration t°.
 4. Two elaborations differ by the choice of lifts, which is contractible by (P), and by the choice of representatives, which is covered by §3.2. The two kinds of change commute, because the cylinders of atoms are natural in the word around them.
-5. A premise that is a mark is moved by (S-conj). A premise with a syntactic side condition has to hold for the elaborated arguments, see gap 6 of §5. ∎
+5. A premise that is a mark is moved by (S-conj). A syntactic side condition holds for the elaborated arguments by Lemma 2 of §3.5. ∎
+
+### 3.5 Three facts that the assembly uses [new, unread]
+
+**Typed steps.** *Why ≈ is a typed congruence.* Take the index Θ = (x, y, z, f : x → y, g, g′, g″ : y → z, α : g ⇒ g′, β : g′ ⇒ g″, k, τ : f ◃ (α ∗ β) ⇛ k), and Θ′ with (f ◃ α) ∗ (f ◃ β) in the type of τ. They are ≈ by (D₀). The leg over τ starts at P(f ◃ (α ∗ β)) for Θ, which contains one interchanger of p_f with α ∗ β. For Θ′ it starts at a value with two interchangers. The two values are joined in T by a splitting comparison, and they are not ≈. So if Θ is replaced by Θ′ in Λ_Θ c, and c is kept, the result is in general not typed, even in T_≈. A chain of one-argument steps would pass through such expressions, and nothing can be said about them. With typed congruence every member of a chain is typed, and ≈-related expressions have ≈-related types. Both are immediate by induction on ≈.
+
+> **Lemma 1 (order of formation).** Say that a class of atoms depends on the classes that occur in the arguments or in the type of one of its members, and in the types of those, and so on. This relation is well founded.
+
+*Proof.* The set of classes met in this way in an expression, its closed support, depends only on the ≈-class of the expression. The rules (A), (U), (D₀) and (ii) can drop or add an atom only inside a face of a cell that stays, so only within the closed support, and congruence keeps it by the definition. Suppose a class c depends on itself. Then every member of c has a member of c in the closed support of its arguments or its type. That one has a smaller derivation: arguments, and the types in a context, are derived before the atom, and in the list of terms that one former gives, the type of each mentions only earlier ones (for example λ_t mentions t⁻ˡ, and not conversely). Taking members of c with smaller and smaller derivations is impossible. ∎
+
+> **Lemma 2 (side conditions).** If a rule of the kernel applies to arguments in T_≈, it applies to suitable elaborations of them in T, except where a gap mark moves.
+
+*Proof, rule by rule.* Elaboration inserts invertible cells and equivalences between objects. It never changes which former stands at the head of an object, and it can be chosen to keep the head of any expression, because conversion is needed only between the parts.
+
+| Rule | Condition | Why it survives |
+|---|---|---|
+| (coh) | the type is operation-free | only pure coherences are inserted into a pure type |
+| | (SC) | inserted coherences are identities in 𝔉(Δ), and use only variables that the face already has |
+| (SLOT-coh), (SLOT-coh⊗) | allowed heads, equal images | the same |
+| index Θ, (FIL) | boundaries built by coherences | weak identities are built from coherences, with coherence inverses (`r222-full-kernel.md` §4.8) |
+| | exact keys | the elaborated Θ has more heads, and the one global table has an entry for each |
+| positive context | `acc`, `lim`, (PAR) | they read the object formers at the head, and which objects are fixed. Neither changes. Points, arrows and boundaries may be any terms |
+| | the base part, and its marks | it is the elaborated entry at t_Δ. Marks move by (S-conj) |
+| BREP | W is over Γ alone; Φ = X_i | the elaboration of an expression over Γ is over Γ. The head is kept |
+| FULL | x occurs in c, and is the only bound variable | c(x) keeps x, and the inserted cells are over Γ, x |
+| (FULL-mark) | p is a composite ending in ι | the elaboration is chosen as a composite ending in the same ι. If p is used over another L′, the evidence is moved by (S-conj) |
+| G-abs, (GLB), (MIX-intro) | g, or the generic objects, do not occur | they are not in the closed support, so they are not in the elaboration |
+| (tr-lift) | complete evidence | conj of complete evidence is complete |
+| (CYL-ind) | no moving gap mark in A | the exception, item 1 of §6 |
+| (FIB-coind) | a member concludes the mark at the cell *as written* | see below |
+
+*Certificates.* In T_≈ a member may be `inst j σ`, whose conclusion is at s_j[σ], where the clause names a cell s′ ≈ s_j[σ]. In T this member may not be moved along the comparison, since an unfinished instance may not stand inside other evidence. So the certificate itself has to be changed. For each template j, with context Θ_j and conclusion "s_j carries Q", add a template j⁺ with context (Θ_j, s″, c), where c : s_j ⇝ s″ is an `inv` cylinder, and with conclusion "s″ carries Q".
+- Its recipe takes the cells of j's recipe along c, by lids. The evidence for them is moved by conj, and is complete.
+- In a clause "∀ δ : Π", δ is moved back along c first.
+- If j has the member `inst k σ` at a clause, j⁺ has the member `inst k⁺ (σ, s′, c′)`. Here s′ is the cell that the clause of s″ names, and c′ is the comparison of s_k[σ] with s′ that c and the conversion give. The conclusion of k⁺ is at a variable, so after the substitution it is at s′ exactly as written.
+- A `plain` member is moved by conj.
+
+So a certificate in T_≈ becomes a certificate in T, in the same stages. ∎
 
 ## 4. Inputs
 
@@ -124,7 +162,7 @@ The atom F(a°) has the type that T's rule computes, say B_F[a°]. The induction
 | 9c | – matching of chosen cells (CL) | `matching-of-chosen-cells.md` | "Check kernel derivations and research answers" (`mc.md`) | argued, read, fixes applied |
 | 9d | – descent data, read through the cocone | `computed-shape-case-split-second-reading` §4, and `desc-cocone-route-check` §§1–3 | each other's authors | argued, read |
 | 10 | Unfolding of opaque definitions | `rocq/Kernel/Names.v` | honesty review | **machine-checked** |
-| 11 | Assembly | §3.4 here | nobody | argued, **unread** |
+| 11 | Assembly, with Lemmas 1 and 2 | §§3.4–3.5 here | nobody | argued, **unread** |
 
 **Not inputs, although older tables list them.**
 - *Theorem R, and the soundness of (CYL-ind).* Faithfulness is a statement about derivations. (CYL-ind) is a rule of T, so the elaboration may use it whether or not a model is known. Theorem R says that T itself is sound. If (CYL-ind) were withdrawn, then row 4 would be lost. If T were inconsistent, the theorem would hold but say nothing.
@@ -144,9 +182,9 @@ These are places where one note's conclusion was not quite the next one's hypoth
 | 2 | *Collapse lemma.* It was proved through a pasting target, and the steps that use it need every substitution, in every dimension | closed by §3.1, if a reader agrees |
 | 3 | *Loops against spheres.* Theorem G was stated for loops, and coherence in every dimension needs spheres | closed: (Σ_n), by induction on the index dimension |
 | 4 | *One change against chains.* Theorem G treats one κ and one q, and a derivation can alternate | closed in §3.3 |
-| 5 | *Untyped intermediate steps.* ≈ is defined on raw expressions, so a chain from t to t′ could pass through an expression that is not typed | **to be written out.** The needed lemma: if t is typed in T_≈ and t ≈ t′ by one step, then t′ is typed, at a type ≈ to that of t. For one changed argument this is the conversion rule, applied to the later arguments. For (i) and (ii) it is stability under typed substitution |
-| 6 | *Side conditions.* The rules have syntactic conditions: positivity of a bound telescope, pure boundary terms in an index, the bound point occurs in FULL's body, exact keys in a table. The elaborated arguments contain inserted cells, and must still meet them | **to be checked, rule by rule.** For indexes it holds, because weak identities are built from coherences only (`r222-full-kernel.md` §4.8). For BREP's Δ, §3.6 *assumes* that the new binder is well formed |
-| 7 | *Order of formation.* The nesting of formers is not invariant under ≈, because (U) can add an identity on a face, and the face can contain atoms | the induction of §3 runs over classes, closed under types. That this order is well founded is argued only by the example of DES |
+| 5 | *Untyped intermediate steps.* ≈ was defined on raw expressions, so a chain from t to t′ could pass through an expression that is not typed. At a change of an index it does | closed by the definition: typed congruence (§3.5). The wider relation is item 6 of §6 |
+| 6 | *Side conditions.* The rules have syntactic conditions, and the elaborated arguments contain inserted cells | closed by Lemma 2 (unread). Certificates for the fibration marks need an extra template for each template |
+| 7 | *Order of formation.* The nesting of formers is not invariant under ≈, because (U) can add an identity on a face, and the face can contain atoms | closed by Lemma 1 (unread) |
 | 8 | *Filler tables in ≈.* The definition of ≈ is older than the tables | point 2 of §1. The spec should say it |
 | 9 | *Gap marks.* (CYL-ind) excludes gap marks at positions that move, and congruence does not | **open.** §6, item 1 |
 | 10 | *Rigid formers.* The relation in r7 has them, and the adopted one does not | point 1 of §1 |
@@ -157,9 +195,10 @@ These are places where one note's conclusion was not quite the next one's hypoth
 |---|---|---|---|
 | 1 | **Gap marks that move,** and planar substitution along a moving profile. If gap marks become notation for one `inv` square (`gap-marks-and-one-judgment.md`, S98, E32 (5)), the exclusion in (CYL-ind) goes, and this is a case of row 4 | the surface compares arguments under a moving gap mark literally. Everything else stands | "Settle the kernel mark judgment" for the change; "Settle what the surface may identify" for the case |
 | 2 | **Units.** The typing of the binary whiskerings in (Unit), for Tr_n and coTr_n over cells of Dⁿ of positive dimension | cones and cocones (n = 0) are not affected. Transfors would need another form of the removal step | "Review the conservativity reduction proof" |
-| 3 | **Gaps 5, 6 and 7 of §5** | gap 5 would be repaired by restricting ≈ to typed steps. At a rule that fails gap 6, conversion in that argument is refused | this thread |
-| 4 | **Readings:** §3.1, §3.2 (b), §3.4, and Lemma 3 of `layer-decomposition.md` | if §3.1 fails, the collapse lemma is again open in dimension ≥ 2, for units only, with the pruning question as its route | the coordinator to assign |
+| 3 | **The definition in the spec.** The spec has no definition of ≈. It should have the one of §1, with typed congruence and the clause on tables | nothing fails, but notes can again use different relations | "Settle what the surface may identify" |
+| 4 | **Readings:** §3.1, §3.2 (b), §§3.4–3.5, and Lemma 3 of `layer-decomposition.md` | if §3.1 fails, the collapse lemma is again open in dimension ≥ 2, for units only, with the pruning question as its route | the coordinator to assign |
 | 5 | **(CL) in the spec,** in place of (LF), (LF-χ) and T-1, once the search in dimension 3 agrees | the older conditions stay, with their own argument | "Settle what the surface may identify", and "Review the conservativity reduction proof" for the search |
+| 6 | **Legs over ≈-related indexes whose types are not ≈.** Can they be identified too? Their types are joined by the comparisons p_κ, which are coherent by (Σ_n). But then ≈-related expressions no longer have the same value in V_∞, and §3.4 needs (P) for a theory in which the p_κ are identities as well | the user writes p_κ in these places, as in the theorem as stated | this thread |
 
 *Not open for this theorem:* the general question about unifiers, (S1) at a generic level, and coherence for arbitrary diagrams without a filler convention.
 
@@ -180,6 +219,7 @@ S101 proposes a type t ≡ u of invertible cells, with a coercion |c| : t → u,
 | Row 4 | (CYL-ind), with a side condition on gap marks | (ind), with no side condition. **Item 1 of §6 disappears** |
 | Premises that are marks | moved by (S-conj) | ordinary data, moved like other arguments |
 | Row 6, FULL | the body carries a property mark | the body is a telescope with a proof that it is a property. The premise is data, so moving it is a case of row 4 |
+| Certificates | the templates j⁺ of §3.5 | the same, with c of type ≡ |
 | Descent data | entries marked `inv`, forgotten by Lemma M | ≡-entries. Lemma M becomes: apply \|·\|. To be restated |
 | Labels μ on an index | read by the shape | the same |
 

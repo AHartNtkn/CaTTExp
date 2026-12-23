@@ -1,13 +1,13 @@
 # The researchers' smallest type theory, compared with our kernel
 
-*2026-12-23, ledger S112. By "Ask researchers for the smallest kernel". The answer is `conjectures/answered/smallest-uniform-type-theory-answer-2026-12-23.md`, the question is `…-prompt-2026-12-23.md` beside it. Its mathematics is checked in `reviews/smallest-type-theory-answer-math-check-2026-12-23.md` ("the check" below). Our side is `spec/kernel-summary.md` at bdfe0593. Argument level. §§3.1 and 3.2 contain new mathematics that nobody has read.*
+*2026-12-23, ledger S112. By "Ask researchers for the smallest kernel". The answer is `conjectures/answered/smallest-uniform-type-theory-answer-2026-12-23.md`, the question is `…-prompt-2026-12-23.md` beside it. Its mathematics is checked in `reviews/smallest-type-theory-answer-math-check-2026-12-23.md` ("the check" below). Our side is `spec/kernel-summary.md` with the clause of S113 for arrows into a limit, added the same day. Argument level. §§3.1 and 3.2 contain new mathematics that nobody has read.*
 
 ## 0. Outcome
 
-1. **It is not a smaller kernel.** By the count of §1 it makes about 37 separate assumptions and ours makes 12, or 13 with the repair of S113. It says itself that it doesn't claim minimality.
+1. **It is not a smaller kernel.** By the count of §1 it makes about 37 separate assumptions and ours makes 13. It says itself that it doesn't claim minimality.
 2. **⋆ is a universe in it** (§2). The type of all small spaces can be written down, with a univalence rule. So the design as a whole is excluded by "no universes", although it meets the wording of the prompt.
 3. **Canonicity is false for its rules as written.** I found this independently of the check, by the same example. The repair is our (nat-β).
-4. **One proof step shortens our own proofs now.** Full faithfulness tested on objects follows from (cells) and gluing over groupoids. Our proof used directed gluing, both variances and, for commas, the open lax square (§3.1).
+4. **One proof step shortens our own proofs now.** Full faithfulness tested on objects follows from (cells) and gluing over groupoids. Our proof used directed gluing, both variances and, for commas, the lax square (§3.1).
 5. **One idea could make our kernel smaller:** take the object of the fibres of given families as the rule, and derive gluing. It can be stated without ⋆ as a type. It reaches the results over groupoids that I tried. For directed bases I don't have it (§3.2).
 6. The other two candidates give nothing smaller (§§3.3, 3.4). Several of our rules turn up again in the answer, found independently (§4).
 
@@ -15,13 +15,13 @@
 
 ## 1. Role by role
 
-*How I count.* One assumption is one thing that could be dropped or fail by itself. Several universal properties in one table count separately. A rule with two cases for one reason counts once, and I say so. The counts are a judgment. The gap between 37 and 12 does not depend on the borderline cases.
+*How I count.* One assumption is one thing that could be dropped or fail by itself. Several universal properties in one table count separately. A rule with two cases for one reason counts once, and I say so. The counts are a judgment. The gap between 37 and 13 does not depend on the borderline cases.
 
 | Role | The answer | n | Our kernel | n |
 |---|---|---|---|---|
 | Hypotheses at arbitrary points | small and large types; Id with J; Σ; Π with function extensionality | 3 | contexts and substitution only. "For every object" is a family over a core | 0 |
 | ℕ and other inductive data | recursion for 0, 1, + and ℕ (one scheme); its use with values in large types, so in ⋆ | 2 | in the rule for first structures | – |
-| Composition and coherence | planar string diagrams; shapes given by matrices, with [P ⊗ Q] ≃ [P] ⊗ [Q]; attaching a cell to a shape | 3 | (coh′) and (coh-β). Not included: [P ⊗ Q] ≃ [P] ⊗ [Q] for disks, which is S113 | 2, and 1 pending |
+| Composition and coherence | planar string diagrams; shapes given by matrices, with [P ⊗ Q] ≃ [P] ⊗ [Q]; attaching a cell to a shape | 3 | (coh′) and (coh-β); (lift) at an arrow between maps into a limit (S113), which gives [P ⊗ Q] ≃ [P] ⊗ [Q] for disks | 3 |
 | Invertibility | univalence for ⋆; completeness in an object | 2 | (eqv), at objects and at cells | 1 |
 | Universal properties | ⊤, pullback, pushout, three function objects, sums over a space | 7 | first structures; last structures | 2 |
 | Families over a space | the fibre of a sum; the sum of the fibres | 2 | in descent at ≡ | – |
@@ -29,16 +29,16 @@
 | ⊗ against × | inverting the mixed cells, with the family b_rs of maps D(r+s) → D(r) ⊗ D(s); the converse | 2 | (prod) | 1 |
 | Cells detect equivalences | constant probes S ≃ M(D(r), iS); detection | 2 | (cells) | 1 |
 | Directed families and gluing | Fam with restriction and evaluation; Fam over a space; Edge; the action on homs with its laws; full image in C; full image of a list of fibres | 6 | (DESC); (DESC-maps); (img). The first two are read at → and ≡ and at two variances | 3 |
-| Kan extension of families | existence; the value on a representable | 2 | derived (S113) | 0 |
+| Kan extension of families | existence; the value on a representable | 2 | derived | 0 |
 | Homs of an arrow object | the square rule R, with its pasting laws | 1 | not on the sheet as a rule. Its derivation is being looked at (the check, §8) | 0 |
-| Reversal | Aᵒ on objects, maps and globes | 1 | the sign v in descent. Opposites of categories are derived (S113) | 0 |
+| Reversal | Aᵒ on objects, maps and globes | 1 | the sign v in descent. Opposites of categories are derived | 0 |
 | Naturality of open terms | N | 1 | (nat); (nat-β) | 2 |
-| **Sum** | | **37** | | **12, or 13** |
+| **Sum** | | **37** | | **13** |
 
 **What our own table hides**, by the same standard:
 - A signature has two classes of expressions, covariant and linear, and `grpd_k` is allowed on the carrier of a last structure as an exception. These are conditions of one rule, but they are clauses.
 - (DESC) and (DESC-maps) are eight statements: two operations, two types of cell, two variances.
-- Every use of a directed family rests on the telescope Fib(X), whose entry ρ still has no term (S113). The answer has no such debt. Its families are a judgment, and it never needs a comma to be a fibration.
+- Every use of a directed family rests on the telescope Fib(X), seven entries with a law. It was short of a term until the clause of S113. The answer has no such telescope. Its families are a judgment, and it never needs a comma to be a fibration.
 
 **Where the answer breaks the conditions of the question.**
 - It keeps auxiliary rows. The row on globe cotensors is there for the lemma on n-categories only ("Keep just this row for finite globes").
@@ -76,7 +76,7 @@ In the same way F : Fam(A) is a term that ranges over functors A → Cat_ω. Our
 | Descent for maps by putting both diagrams in one image (§3.2) | yes, once the image exists | yes | yes | right, for pseudo maps. Part of the previous row |
 | First and last structures from sequences (§3.3) | **no** as written: it iterates objects and arrows in ⋆ | no | yes | not a replacement |
 | Naturality read off spans (§3.4) | yes | yes | yes | it is our proof of soundness, not a smaller rule |
-| Adjoints from universal arrows without fibrations (W8) | yes: a full image over Core(B) and the square rule R | yes | yes | may free a row from S113. With "Check the strict inner interchange proof" |
+| Adjoints from universal arrows without fibrations (W8) | yes: a full image over Core(B) and the square rule R | yes | yes | may give a shorter proof of that row. With "Check the strict inner interchange proof" |
 | Reversal as an operation on objects | yes | yes | yes | larger: six clauses in place of a sign |
 | Truncations and k-cores as rows | yes | no | yes | larger: ours are instances |
 
@@ -113,7 +113,7 @@ In the answer one row does the work of descent: for a small list of fibres there
 ```
 In words: *given objects can be made the objects of one ω-category, with functors as arrows.*
 
-- *Sound.* B is the full subcategory of Cat_ω on ⊤ and the fibres. In our kernel it is a theorem, given S113 (`directed-classifier.md`, applied with ⊤ added to the family).
+- *Sound.* B is the full subcategory of Cat_ω on ⊤ and the fibres. In our kernel it is a theorem (`directed-classifier.md`, applied with ⊤ added to the family).
 - *Not a universe.* K and E are given first. The rule quantifies over no objects and mentions no type of objects.
 - *Two families and not one,* since E ⊔ E′ → K ⊔ K′ has the right fibres only if coproducts are disjoint, which is one of the results wanted. Two are enough for any finite number: repeat the rule with Core(B).
 - *Fun over a groupoid* is a last structure that we have.
@@ -155,7 +155,7 @@ The question described none of our rules beyond coherence. These came back anywa
 | (prod): × is ⊗ with its mixed cells inverted | its marked comparison |
 | two one-sided inverses, so that inverse data are a property | its bi(f) |
 | naturality of open terms as a rule of its own | N |
-| ⟦Δ ⊗ Θ⟧ ≃ ⟦Δ⟧ ⊗ ⟦Θ⟧ has to be assumed (the repair of S113) | it assumes this too, for all its finite shapes |
+| ⟦Δ ⊗ Θ⟧ ≃ ⟦Δ⟧ ⊗ ⟦Θ⟧ has to be assumed (S113, now in the spec) | it assumes this too, for all its finite shapes |
 
 The last row bears on S113. The answer had a free choice of rules and still needed this as an input. That is no proof that it can't be derived from descent at →, which the answer doesn't have.
 

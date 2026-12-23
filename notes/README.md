@@ -29,7 +29,7 @@ Read in this order. The first five are the present rules and what follows from t
 
 - [truncated-families-glue.md](truncated-families-glue.md): (DESC-tr) is derived (Theorem 4), and gluing preserves truncation, over every base at ≡ and over the cylinder (S108; unread).
 
-- [shape-form-metatheory.md](shape-form-metatheory.md): Theorem S and the Theorem R, T5 and canonicity rows for (pairs), the shape form of arrows into a limit; they apply once the sheet adopts it (unread).
+- [shape-form-metatheory.md](shape-form-metatheory.md): Theorem S and the Theorem R, T5 and canonicity rows for (pairs), the shape form of arrows into a limit; they apply once the sheet adopts it (read).
 
 *Earlier forms and steps, kept for their citations.* Each opens with a line that names what replaced it.
 - [universality-from-last-structures.md](universality-from-last-structures.md): (universal) at ≡ from last structures with an entry N ×_P X. It is row 1 of `descent-is-effectivity.md` §0 (S115; read).

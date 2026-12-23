@@ -1,16 +1,16 @@
 # Filtered colimits, finality for lax colimits, adjoints of lax transformations, recognition
 
-*2026-12-23, ledger S125 item H, second part. By "Check the strict inner interchange proof". Argument level, **read**: the derivations hold, with repairs asked for and not yet made. The remark on C/A in §3 is wrong, S in §2 has to be an object of arrows and not a set, and §§4, 5 prove less than the literature states ([check](reviews/filtered-colimits-finality-lax-adjoints-check-2026-12-23.md)). "f then g" is the order of composition, written f ; g.*
+*2026-12-23, ledger S125 item H, second part. By "Check the strict inner interchange proof". Argument level, **read** (`reviews/filtered-colimits-finality-lax-adjoints-check-2026-12-23.md`): the derivations hold, and the repairs asked for (A-1 to A-3, F-1, M-1, M-2, T-1, R-1) are made. New since the reading, and **unread**: Theorem 12 in §5, and the wording of part 3 of Theorem 9. "f then g" is the order of composition, written f ; g.*
 
 ## 0. Outcome
 
 | Row of [`wanted-results-literature-compared.md`](wanted-results-literature-compared.md) | Answer |
 |---|---|
 | B26, filtered colimits commute with finite limits | **derived** for families of groupoids, §1, with a definition of "filtered" that is one finite condition. It is a case of Quillen's Theorem B. Ind(C) needs a universe |
-| D5, finality for lax colimits | **derived** for every base and all marks, §2 |
+| D5, finality for lax colimits | **derived** for every base and all marks, §2: the condition implies that the limits agree. The converse is derived for families, not for functors alone |
 | D8, adjoints of lax transformations | **derived** for targets that are 2-categories, §3. For a pseudo transformation into any object the adjoint exists |
-| E15, recognition | **derived**, §4, with an E_n-monoid defined by its delooping |
-| E11, lax twisted field theories | **derived in the sense in which E10 is**, §5 |
+| E15, recognition | **derived for the definition by deloopings**, §4. This is weaker than the theorem about algebras over an operad, which is unknown with E14 |
+| E11, lax twisted field theories | **derived**, §5, for a free F as in E10 and any C: they are the n-dualisable objects of the object of lax arrows. That these are the arrows that are n times adjunctible is derived for n = 1 |
 | B33, D34, E14, E22, H3 | unknown, §6. Corrected there: B33 does not wait for "an object from its homs" |
 
 No rule is added.
@@ -45,7 +45,7 @@ So the definition is the right one, and there is no need to say "every finite di
 > 1. The colimit commutes with Ω and with homotopy groups. For a in E over j, Ω(|E|, a) is the colimit over j ↓ J of the loops of the transports of a.
 > 2. If the fibres of E are n-truncated, so is |E|.
 
-*Proof.* 1. Colimits over j ↓ J are those over J of the base change, since j ↓ J → J is final: its comma at x is (x ↓ J) ×_J (j ↓ J), whose free groupoid is ⊤ ×_⊤ ⊤ by Theorem 1. Now use Theorem 1 for the paths. 2. By iterated diagonals: |E| is n-truncated iff an iterated diagonal is invertible, and diagonals are pullbacks. ∎
+*Proof.* 1. Colimits over j ↓ J are those over J of the base change, since j ↓ J → J is final: its comma at x is (x ↓ J) ×_J (j ↓ J), whose free groupoid is ⊤ ×_⊤ ⊤ by Theorem 1. Now use Theorem 1 over j ↓ J for the paths. It applies: a completion in j ↓ J of a span under k is a completion of it in J, since the arrow from j to the new object is determined. So the categories Coc are the same. 2. By iterated diagonals: |E| is n-truncated iff an iterated diagonal is invertible, and diagonals are pullbacks. ∎
 
 *The sequential case.* For J = (ℕ, ≤) this is the result of `recursive-families-and-sequential-colimits.md`.
 
@@ -57,7 +57,7 @@ So the definition is the right one, and there is no need to say "every finite di
 
 ## 2. Finality with marks
 
-B is any object, f : A → B any map, and M → B a covariant family with arbitrary fibres. S is a family of arrows of A, and T one of B, with f(S) in T. A section of M over A (a map g : A → M over f) is *S-marked* if it sends the arrows in S to lifts. So S = ∅ gives lax sections, and S = all arrows gives pseudo sections.
+B is any object, f : A → B any map, and M → B a covariant family with arbitrary fibres. S is an object with an arrow s : a₀ → a₁ between two maps S → A, and T one over B, with a map S → T over f. *S need not be a groupoid* (M-1 of the reading): "g sends S to lifts" says that g(s) is a lift as a cell between maps out of S, and localising at S inverts the lax cell over S, with all its cells y ⊗ s. "All arrows" is S := [⟦D¹⟧, A] with its universal arrow. A family of k-cells to be marked is also such an S, with ⟦Dᵏ⁻¹⟧ as a factor, since a k-cell is an arrow between maps out of ⟦Dᵏ⁻¹⟧. A section of M over A (a map g : A → M over f) is *S-marked* if it sends the arrows in S to lifts. So S = ∅ gives lax sections, and S = all arrows gives pseudo sections.
 
 *Notation.* f ↓ B → B is the free family on f. Its fibre at b is the comma f ↓ b, with objects (a, u : f a → b). For s : a → a′ in S and u : f a′ → b there is a vertical arrow (a, f s ; u) → (a′, u), whose 2-cell is an identity. These arrows are closed under transport in b. Let **L_S(f)** be f ↓ B localised at all of them.
 
@@ -72,9 +72,11 @@ B is any object, f : A → B any map, and M → B a covariant family with arbitr
 
 *Proof.* Maps of families B → M are the sections that send all arrows to lifts. So B and L_T(1_B) represent the same thing. ∎
 
-*For limits and colimits.* For t : B → Z and z in Z, the marked cones with vertex z are the marked sections of the pullback of z ↓ Z along t. So under the condition of 3 the T-marked limit of t and the S-marked limit of f ; t are the same, each existing if the other does. For colimits take b ↓ f and the other variance. These are Theorems 4.2.3.21 and 4.2.3.22 of Loubaton as listed in `wanted-results-literature.md`. I compared with the statement as listed there and not with the source.
+*For limits and colimits.* For t : B → Z and z in Z, the marked cones with vertex z are the marked sections of the pullback of z ↓ Z along t. So under the condition of 3 the T-marked limit of t and the S-marked limit of f ; t are the same, each existing if the other does. For colimits take b ↓ f and the other variance. These are Theorems 4.2.3.21 and 4.2.3.22 of Loubaton as listed in `wanted-results-literature.md`. The reader compared with the source ([arXiv:2406.05425](https://arxiv.org/abs/2406.05425)): the condition is the same, and there it is an "iff" for functors.
 
 *Checks.*
+- *Why S is not a set of arrows.* Let B = ⟦D²⟧, f = 1, and mark the two arrows u, u′ : 0 → 1 only. A section sends u and u′ to lifts and may send the 2-cell u → u′ to a directed cell. So it need not be a map of families B → M, and Corollary 6 fails for this T. With T := [⟦D¹⟧, B] it holds.
+- *The converse for functors.* 3 is an "iff" for all families M. That the condition follows if the *limits of functors* B → Z agree is not derived. The usual proof takes a universe for Z.
 - Groupoid fibres of M: every arrow of f ↓ b may be inverted, and 3 is Theorem 7 of `literature-rows-written-out.md`.
 - B = ⟦D¹⟧, f the point 0. With T the arrow, both sides are ⊤ at both points: the limit of t is t(0). With T = ∅ the right side at 1 is B ↓ 1 ≃ ⟦D¹⟧, which is not ⊤: the lax limit of an arrow is not t(0). ✓
 
@@ -90,7 +92,7 @@ B is any object, f : A → B any map, and M → B a covariant family with arbitr
 
 An arrow α of A\C is a lax transformation α : A → C/⟦D¹⟧. Its components are the arrows α_a. For h : a → a′ in A it has a 2-cell σ_h between the two ways round the square, and for cells of A of higher dimension it has further mixed cells.
 
-> **Lemma 8 (over an arrow).** Let α be an arrow of ⟦D¹⟧\C with ends l, l′ and mixed cell σ. If l and l′ have right adjoints and σ is invertible, α has a right adjoint. If C has the `grpd_3` datum (C is a 2-category), the converse holds.
+> **Lemma 8 (over an arrow).** Let α be an arrow of ⟦D¹⟧\C with ends l, l′ and mixed cell σ. If l and l′ have right adjoints and σ is invertible, α has a right adjoint. If C has the `grpd_3` datum (C is a 2-category), the converse holds. The same for a family Z → V of objects over a groupoid V in place of C, with the arrow objects taken in the fibres.
 
 *Proof.* *If.* Let ρ have the ends r, r′ and as its mixed cell τ the mate of σ⁻¹. Units and counits at the ends extend to 2-cells of ⟦D¹⟧\C: the 3-cell needed is of type ≡ by the calculus of mates. The two triangle composites are 2-cells of ⟦D¹⟧\C whose ends are identities up to ≡, and whose mixed cells are composites of invertible cells. So they are invertible, and (♯) applies. *Converse.* Restrict the adjunction to the ends. The mixed 3-cells of its unit and counit are invertible, by the datum, and they say that the mate of the cell of ρ is an inverse of σ on both sides. ∎
 
@@ -106,13 +108,21 @@ An arrow α of A\C is a lax transformation α : A → C/⟦D¹⟧. Its component
 - Q(0) is the hypothesis.
 - ⟦Dⁿ⁺¹⟧ is ⟦Dⁿ ⊗ D¹⟧ with its two ends collapsed. So ⟦Dⁿ⁺¹⟧\C is the pullback of ⟦D¹⟧\(⟦Dⁿ⟧\C) → (⟦Dⁿ⟧\C)² ← C². An adjoint datum in a pullback is a compatible triple of data, and data are properties. So an arrow has a right adjoint iff its images in the three objects do. In C they do by hypothesis, in ⟦Dⁿ⟧\C by Q(n). In ⟦D¹⟧\(⟦Dⁿ⟧\C) use Lemma 8 for the object ⟦Dⁿ⟧\C: the ends are covered by Q(n), and the mixed cell is invertible, since its components and its mixed cells are mixed cells of α.
 
-n is a variable of type ℕ and the objects ⟦Dⁿ⟧\C are one family over it, so no quantifier over objects is used. This proves 1. In 2, when C is a 2-category, all mixed cells but the σ_h are invertible by the datum, so 1 gives "if". "Only if" is Lemma 8, restricted along h. In 3, let α have left adjoints at the points and invertible mates. The candidate β has the left adjoints as components and the inverses of the mates as mixed cells. Over an arrow, β has a right adjoint by Lemma 8, and this is α. The passage to Dⁿ is the same as in 1. ∎
+n is a variable of type ℕ and the objects ⟦Dⁿ⟧\C are one family over it, so no quantifier over objects is used. The step uses Lemma 8 for this family, with V := ℕ. So Q is a monic family over ℕ with a section by induction, and this gives the one map over ℕ that (cells) asks for. This proves 1. In 2, when C is a 2-category, all mixed cells but the σ_h are invertible by the datum, so 1 gives "if". "Only if" is Lemma 8, restricted along h.
 
-- *Which lax.* This is for A\C. For the other function object C/A use the duality that exchanges the sides. Then the cells σ_h point the other way, and 2 and 3 are as stated.
+*Part 3, "if".* The induction is on:
+
+> Q′(n): an arrow of ⟦Dⁿ⟧\C with left adjoints at the points and invertible mates over the arrows of ⟦Dⁿ⟧ has a left adjoint.
+
+Lemma 8 has a version for left adjoints: an arrow of ⟦D¹⟧\Z whose ends have left adjoints l, l′, and whose mixed cell σ has an invertible mate, has a left adjoint. Its mixed cell is the inverse of the mate, and the proof is the same. In the step from n to n + 1 take Z := ⟦Dⁿ⟧\C. The ends are covered by Q′(n). The mate of σ is a 2-cell of ⟦Dⁿ⟧\C. Its components are the mates over arrows, which are invertible, and its mixed cells have dimension 3 or more, so they are invertible as C is a 2-category. So the mate is invertible.
+
+*Part 3, "only if".* Let β be a left adjoint of α. Then α is a right adjoint of β, so by 2 the cells of β are invertible. The cells of α are the mates of their inverses, so the mates of the cells of α are the inverses of the cells of β. ∎
+
+- *Which lax.* This is for A\C. **In C/A parts 2 and 3 change places** (corrected, A-1 of the reading): α has a left adjoint iff every component has one and every σ_h is invertible, and a right adjoint iff every component has one and the mate of every σ_h is invertible. The dualities that exchange the sides of ⊗ reverse 1-cells or 2-cells and not both, so they exchange left and right adjoints too.
 - *Example.* "Doctrinal adjunction": a strong monoidal functor whose underlying functor has a right adjoint has one that is lax monoidal, and a lax monoidal functor has a right adjoint among the lax monoidal functors only if it is strong.
 - *For general C* the converse in 2 is not claimed. The mixed 3-cells of the unit and the counit are then directed, and they make σ_h an adjoint 2-cell where above they make it invertible. *Expected:* α has a right adjoint iff its components do and every mixed cell is an adjoint in a suitable sense. Not needed by a row.
 
-*Literature.* Haugseng, *On lax transformations, adjunctions, and monads in (∞,2)-categories*, Theorem 4.6, as listed.
+*Literature.* Theorem B of [arXiv:2404.03971](https://arxiv.org/abs/2404.03971) (Abellán, Gagna, Haugseng) has 2 and 3. Theorem 4.6 of Haugseng, *On lax transformations, adjunctions, and monads in (∞,2)-categories*, has the halves with invertible squares.
 
 ## 4. Recognition
 
@@ -135,12 +145,22 @@ Conversely a pointed (n−1)-connected groupoid is such a Z, and its n-cells are
 
 In E10 the field theories with values in C are maps out of the free symmetric monoidal n-category with duals F on a given list of generators. This presupposes a definition of symmetric monoidal n-categories, n fixed, by finitely many operations Cᵐ → C and cells of type ≡.
 
-> **Proposition 11.** Let C be a symmetric monoidal n-category in this sense. Then C/⟦D¹⟧ and ⟦D¹⟧\C have the structure pointwise. If they are n-categories, then lax natural transformations between field theories that respect the symmetric monoidal structure are the maps F → C/⟦D¹⟧ (respectively F → ⟦D¹⟧\C) that respect it. So by the universal property of F they are classified by the fully dualisable objects of the object of lax arrows.
+> **Proposition 11.** Let F be the free symmetric monoidal object on given n-dualisable generators, and let C be any symmetric monoidal object, *of any dimension*. Then C/⟦D¹⟧ and ⟦D¹⟧\C have the structure pointwise, and lax natural transformations between maps F → C that respect the structure are the maps F → C/⟦D¹⟧ (respectively F → ⟦D¹⟧\C) that respect it. So they are classified by the n-dualisable objects of the object of lax arrows.
 
-*Proof.* –/⟦D¹⟧ is a last structure in its target. So it preserves products, maps, and cells of type ≡ between maps, and carries operations and laws over. A transformation is an arrow of F\C, a multimap (F, ⟦D¹⟧ ▸ C), a map F → C/⟦D¹⟧. The rest is the universal property. ∎
+*Proof.* –/⟦D¹⟧ is a last structure in its target. So it preserves products, maps, and cells of type ≡ between maps, and carries operations and laws over. A transformation is an arrow of F\C, a multimap (F, ⟦D¹⟧ ▸ C), a map F → C/⟦D¹⟧. The rest is the universal property of F, which as a first structure it has for every C. ∎
 
-- ⟦D¹⟧\C is an n-category by the datum. For C/⟦D¹⟧ this is Proposition D of `groupoid-on-the-right.md`, which is proved at n = 1 (`literature-rows-written-out.md`, Corollary 12) and for n ≥ 2 has the gap D-1, with a partial repair in `proposition-d-by-induction.md`.
-- *Example, n = 1.* An object of the arrow category is an arrow x → y of C. As C is a 1-category, it is dualisable iff x, y are and the arrow is invertible.
+- *Corrected (T-1 of the reading).* The first version took C an n-category. Then every such transformation is invertible, so C should have dimension n + 1 at least. With C arbitrary, Proposition D of `groupoid-on-the-right.md` is not used either.
+
+> **Theorem 12 (n = 1).** An object of ⟦D¹⟧\C, that is, an arrow f : x → y of C, is dualisable iff x and y are dualisable and f has a right adjoint. In C/⟦D¹⟧ it is the same with a left adjoint.
+
+*Proof.* A dual of f consists of an arrow g : x\* → y\*, where x\* and y\* are duals of x and y as the restrictions to the ends, and two lax squares, for the evaluations and the coevaluations:
+```
+ev_x → (g ⊗ f) ; ev_y      and      coev_x ; (f ⊗ g) → coev_y .
+```
+Let g′ : y → x be the transpose of g. Under the dualities of x and y the two cells are the same as η : 1_x → f ; g′ and ε : g′ ; f → 1_y. The two zigzag laws are cells of type ≡ in ⟦D¹⟧\C. At the ends they are those of x and y, and their mixed parts are the two triangle laws for η and ε, one for f and one for g′ after transposition. So a dual gives an adjunction f ⊣ g′. Conversely, from an adjunction the two squares are defined, and the zigzag composites are arrows of ⟦D¹⟧\C that are identities at the ends, up to ≡, with an invertible mixed cell. So they are invertible, and as in (♯) this is enough for a duality. For C/⟦D¹⟧ the squares point the other way. ∎
+
+- *Example.* If C is a 1-category, an arrow with an adjoint is invertible, so the twisted theories are the isomorphisms.
+- *Left (T-2 of the reading).* For n ≥ 2 the criterion is that x, y are n-dualisable and f is n times adjunctible (Johnson-Freyd and Scheimbauer, Theorem 7.6 as reported in the review). It needs an induction in which the unit and counit of f are again looked at as objects of lax arrows. Not done. Owner: "Check the strict inner interchange proof".
 
 ## 6. The rows that stay unknown
 
@@ -158,3 +178,5 @@ In E10 the field theories with values in C are maps out of the free symmetric mo
 2. §2, Theorem 5, parts 1 and 2, for a base that is not an (∞,1)-category.
 3. §3: (♯), Lemma 8, and the step from Dⁿ to Dⁿ⁺¹ in Theorem 9.
 4. §4, step 1.
+
+These are read. Still to be read: Theorem 12, and part 3 of Theorem 9.

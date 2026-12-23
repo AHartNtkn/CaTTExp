@@ -365,9 +365,9 @@ are listed by decreasing level, as for coherence rows.
 
 **Adding a former.** One file per family, `Core/<Family>.v`:
 
-1. An inductive type of names, with a boolean equality and its soundness. What varies without bound goes in the index (`Data`: contexts with labels, types, terms, substitutions), numbers go in the name.
+1. An inductive type of names, with a boolean equality and its soundness. What varies without bound goes in the index (`Data`: contexts with marked entries, types, terms, substitutions), numbers go in the name.
 2. A function from names and indexes to `option (row K)`, over any `K` with an injection of the names into it, as `coh_rows` (`Contract.v`). It matches the exact shape of the index and returns `None` otherwise. Every part of the index that the rule needs to be typed is a premise. The arity and result of a row are checked anyway.
-3. What a rule asks of an argument, that it is invertible for example, is an entry of the arity (c : a ≡ b, d : \|c\| ≡ t), never a premise. Labels are only read by the function that computes the arity.
+3. What a rule asks of an argument, that it is invertible for example, is an entry of the arity (c : a ≡ b, d : \|c\| ≡ t), never a premise.
 4. Theorems that the rule holds in any context, by `by_row` (`CellsTyped.v`), and examples with refused terms.
 
 Substitution, uniqueness of types and the checker then hold with nothing to prove. The table of the whole kernel will take the names of all families as one sum type.

@@ -38,7 +38,7 @@ Proof. intros c. rewrite (plain_row_with same name_refl _ _ _ _ _ _ _ c), !mixed
 (* Θ, y : B, c : a ≡ y, d : A[a, refl] *)
 Definition start (P : Ctx K) (B : Ty K) (a : Tm K) : Sub K := sub_extend (sub_extend (ids (len P)) a) (refl_ B a).
 Definition ind_ctx P B a A : Ctx K := extend (motive_ctx P B a) (subst_ty A (start P B a)).
-Definition ind_labels (P : Ctx K) : labels := [(S (len P), gone)].
+Definition ind_labels (P : Ctx K) : labels := [S (len P)].
 Context (P : Ctx K) (B : Ty K) (a : Tm K) (A : Ty K) (inP : ctx_in P = true) (inB : ty_in (len P) B = true) (ina : tm_in (len P) a = true)
   (inr : tm_in (len P) (refl_ B a) = true) (inA : ty_in (S (S (len P))) A = true).
 Local Notation n := (len P).
@@ -120,7 +120,7 @@ Proof.
     apply filter_seq. intros x hx. rewrite lf by lia. destruct (Nat.eqb_spec x n) as [E_|_]; [lia|]. destruct (Nat.eqb_spec x (S n)) as [E_|_]; [lia|reflexivity].
 Qed.
 Lemma marked_ind c : marked (ind_labels P) c = Nat.eqb c (S n).
-Proof. unfold marked, label_at, ind_labels. cbn [find fst]. now destruct (Nat.eqb c (S n)). Qed.
+Proof. unfold marked, ind_labels. cbn [existsb]. apply orb_false_r. Qed.
 Lemma ind_fit : motive_labels_fit (marked (ind_labels P)).
 Proof.
   unfold motive_labels_fit. rewrite !marked_ind, Nat.eqb_refl. replace (Nat.eqb n (S n)) with false by (symmetry; apply Nat.eqb_neq; lia). split; [|split; [now destruct B|split; [reflexivity|]]].

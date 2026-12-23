@@ -176,9 +176,16 @@ python3 bench/gen.py bench/gen                        # generate the scaling ben
   later shape first). The cell after I is derived on the sheet, so its
   reverse square is refused as a primitive (review R-1). `dmove(s, t, p,
   q, r; c, κ₀, κ₁)` is c[i] moved along κ₀, κ₁, one coherence over the
-  generic cylinder checked by the rule; `dlifti` and (unit) use it. Not
-  yet: j ≥ 2, and the cell after I through j = 0 and j = 1 (vignettes
-  64–66).
+  generic cylinder checked by the rule; `dlifti` and (unit) use it. The
+  same holds at every j ≥ 1 with s, t parallel (j−1)-cells before I: ∂ᵢ
+  is read off the lax Gray cylinder, ∂^ε(c ⊗ i) = ∂^ε c ⊗ i ∪ c ⊗
+  ∂^{(−1)^j ε} i, as s_{j−1}[i] ; P(c[z⁻]) → P(c[z⁺]) ; t_{j−1}[i], where
+  P whiskers by the lower cells' cylinders. At j = 2 it is s[i] ; (p ▹
+  v[i]) → (u[i] ◃ q) ; t[i]. Each c[i] is one coherence head checked by
+  the planar rule, which reads a nested cylinder through its own reading
+  over the chain (`slot_l`), and the rule refuses the reversed head.
+  `dcyl(x)` is x[i] for a cell x before I. Not yet: the cell after I
+  through j = 0 and j = 1 (vignettes 64–66, 71).
 - **Places with carriers in them (`src/sig.rs`).** An open place may hold
   A\F or F/A with A fixed, or F ⊗ G, with carriers in F and G: sources of
   first entries and targets of last ones. In S⃗(h) such a place S gives

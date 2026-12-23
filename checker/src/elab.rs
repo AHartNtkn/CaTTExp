@@ -1485,6 +1485,15 @@ impl Elab {
                 }
                 return self.ck.arrow_move1(&f, c[0], c[1], c[2]);
             }
+            // dcyl(x) = x[i], the cell of x and the arrow of I (sheet §6)
+            "dcyl" => {
+                let xs: Vec<Expr> = g.iter().flatten().cloned().collect();
+                if xs.len() != 1 {
+                    return Err("dcyl(x)".into());
+                }
+                let a = self.exprs(&xs)?;
+                return self.ck.dcyl(a[0]);
+            }
             // mv(m, k_a, k_b): m : a → b moved along k_a : a ≡ a′ and k_b : b ≡ b′
             "mv" => {
                 let xs: Vec<Expr> = g.iter().flatten().cloned().collect();

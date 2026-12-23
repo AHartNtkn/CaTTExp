@@ -1,0 +1,51 @@
+-- Vignette 71 (rebuild item 4). (arrow) at every j ≥ 1, sheet §6: s, t
+-- parallel (j−1)-cells between multimaps (X⃗, I, Y⃗ ▸ A) before I, p : s[0]
+-- → t[0], q : s[1] → t[1], r : ∂ᵢ(s, t; p, q) give dlift(s, t, p, q, r) :
+-- s → t with dlift0, dlift1, dlifti and ArrUnit. ∂ᵢ is the type of c[i]
+-- read off the lax Gray cylinder, ∂^ε(c ⊗ i) = ∂^ε c ⊗ i ∪ c ⊗
+-- ∂^{(−1)^j ε} i: at j = 1 s[i] ; q → p ; t[i], at j = 2 s[i] ; (p ▹ v[i])
+-- → (u[i] ◃ q) ; t[i], and so on, with c[i] for lower cells one coherence
+-- each. The rule checks every such head, and refuses the reversed one.
+-- dcyl(x) is x[i] for a cell x before I.
+import "prelude.ktt"
+let I := Interval()
+check "dcyl of a multimap is s[i]" (A : *) (s : I -> A) : mcomp(s; ups(I; x0)) ->[0] mcomp(s; ups(I; x1)) := dcyl(s)
+check "dcyl of a 1-cell is the square" (A : *) (u v : I -> A) (s : u ->[0] v)
+  : vcomp(dcyl(u), mcomp(s; ups(I; x1))) -> vcomp(mcomp(s; ups(I; x0)), dcyl(v)) := dcyl(s)
+check "dcyl of a 2-cell" (A : *) (u v : I -> A) (s t : u ->[0] v) (c : s -> t)
+  : vcomp2(dcyl(s), whiskR3(mcomp(c; ups(I; x0)), dcyl(v))) -> vcomp2(whiskL3(dcyl(u), mcomp(c; ups(I; x1))), dcyl(t)) := dcyl(c)
+check "lift at j = 2" (A : *) (u v : I -> A) (s t : u ->[0] v)
+  (p : mcomp(s; ups(I; x0)) -> mcomp(t; ups(I; x0))) (q : mcomp(s; ups(I; x1)) -> mcomp(t; ups(I; x1)))
+  (r : vcomp2(dcyl(s), whiskR3(p, dcyl(v))) -> vcomp2(whiskL3(dcyl(u), q), dcyl(t)))
+  : s -> t := dlift(s, t, p, q, r)
+check "its end at 0" (A : *) (u v : I -> A) (s t : u ->[0] v)
+  (p : mcomp(s; ups(I; x0)) -> mcomp(t; ups(I; x0))) (q : mcomp(s; ups(I; x1)) -> mcomp(t; ups(I; x1)))
+  (r : vcomp2(dcyl(s), whiskR3(p, dcyl(v))) -> vcomp2(whiskL3(dcyl(u), q), dcyl(t)))
+  : mcomp(dlift(s, t, p, q, r); ups(I; x0)) == p := dlift0(s, t, p, q, r)
+check "κᵢ" (A : *) (u v : I -> A) (s t : u ->[0] v)
+  (p : mcomp(s; ups(I; x0)) -> mcomp(t; ups(I; x0))) (q : mcomp(s; ups(I; x1)) -> mcomp(t; ups(I; x1)))
+  (r : vcomp2(dcyl(s), whiskR3(p, dcyl(v))) -> vcomp2(whiskL3(dcyl(u), q), dcyl(t)))
+  : dmove(s, t, p, q, r; dlift(s, t, p, q, r), dlift0(s, t, p, q, r), dlift1(s, t, p, q, r)) == r := dlifti(s, t, p, q, r)
+check "unit-β at j = 2" (A : *) (u v : I -> A) (s t : u ->[0] v)
+  (p : mcomp(s; ups(I; x0)) -> mcomp(t; ups(I; x0))) (q : mcomp(s; ups(I; x1)) -> mcomp(t; ups(I; x1)))
+  (r : vcomp2(dcyl(s), whiskR3(p, dcyl(v))) -> vcomp2(whiskL3(dcyl(u), q), dcyl(t)))
+  : ArrUnit{ s | t, p, q, r | [d d0 d1 di => dlift(s, t, p, q, r) == d] | dlift(s, t, p, q, r), dlift0(s, t, p, q, r), dlift1(s, t, p, q, r), dlifti(s, t, p, q, r) | refl(dlift(s, t, p, q, r)) } == refl(dlift(s, t, p, q, r))
+  := ArrUnitB{ s | t, p, q, r | [d d0 d1 di => dlift(s, t, p, q, r) == d] | refl(dlift(s, t, p, q, r)) }
+fail "the reverse square at j = 2" (A : *) (u v : I -> A) (s t : u ->[0] v)
+  (p : mcomp(s; ups(I; x0)) -> mcomp(t; ups(I; x0))) (q : mcomp(s; ups(I; x1)) -> mcomp(t; ups(I; x1)))
+  (r : vcomp2(whiskL3(dcyl(u), q), dcyl(t)) -> vcomp2(dcyl(s), whiskR3(p, dcyl(v))))
+  : s -> t := dlift(s, t, p, q, r)
+check "multimaps, j = 2, I second" (A B : *) (u v : (B, I |> A)) (s t : u ->[1] v)
+  (p : mcomp(s; id(B), ups(I; x0)) -> mcomp(t; id(B), ups(I; x0))) (q : mcomp(s; id(B), ups(I; x1)) -> mcomp(t; id(B), ups(I; x1)))
+  (r : vcomp2(dcyl(s), whiskR3(p, dcyl(v))) -> vcomp2(whiskL3(dcyl(u), q), dcyl(t)))
+  : s -> t := dlift(s, t, p, q, r)
+check "j = 3: a 3-cell's own ends and cylinder are a frame" (A : *) (u v : I -> A) (s t : u ->[0] v) (f g : s -> t) (c : f -> g)
+  : f -> g := dlift(f, g, mcomp(c; ups(I; x0)), mcomp(c; ups(I; x1)), dcyl(c))
+check "j = 3: κᵢ" (A : *) (u v : I -> A) (s t : u ->[0] v) (f g : s -> t) (c : f -> g)
+  : dmove(f, g, mcomp(c; ups(I; x0)), mcomp(c; ups(I; x1)), dcyl(c); dlift(f, g, mcomp(c; ups(I; x0)), mcomp(c; ups(I; x1)), dcyl(c)), dlift0(f, g, mcomp(c; ups(I; x0)), mcomp(c; ups(I; x1)), dcyl(c)), dlift1(f, g, mcomp(c; ups(I; x0)), mcomp(c; ups(I; x1)), dcyl(c))) == dcyl(c)
+  := dlifti(f, g, mcomp(c; ups(I; x0)), mcomp(c; ups(I; x1)), dcyl(c))
+check "j = 4" (A : *) (u v : I -> A) (s t : u ->[0] v) (f g : s -> t) (h k : f -> g) (c : h -> k)
+  : h -> k := dlift(h, k, mcomp(c; ups(I; x0)), mcomp(c; ups(I; x1)), dcyl(c))
+check "j = 2 in the gap before I, with an input after it" (A B : *) (u v : (I, B |> A)) (s t : u ->[0] v) (c : s -> t)
+  : s -> t := dlift(s, t, mcomp(c; ups(I; x0), id(B)), mcomp(c; ups(I; x1), id(B)), dcyl(c))
+fail "dcyl of a cell after I" (A B : *) (u v : (I, B |> A)) (s : u ->[1] v) : A -> A := dcyl(s)

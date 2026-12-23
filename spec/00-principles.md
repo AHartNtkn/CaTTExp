@@ -41,7 +41,7 @@ The decision procedure of chapter 2 computes in a strict structure. That structu
 - operation symbols, each with a context of arguments and a type (chapter 1, §1.6);
 - judgments on syntax by induction, such as "Γ is a pasting context";
 - one rule that binds a signature (chapter 9, §9.3);
-- one judgment that is not in CaTT, for maps out of a list of objects (chapter 8). It is needed because the Gray tensor is not a limit (chapter 8, §8.0).
+- one judgment on terms that is not in CaTT, for maps out of a list of objects (chapter 8). It is needed because the Gray tensor is not a limit (chapter 8, §8.0).
 
 ## 0.4 The most general version first
 

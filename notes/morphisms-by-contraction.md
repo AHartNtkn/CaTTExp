@@ -140,33 +140,36 @@ So **u and v occur only as the substituted terms u[ρ] and v[ρ]**. The chain ne
 **Consequences.**
 - *nat_c(f ; h) is the composite of nat_c(f) and nat_c(h).* The old proof applies unchanged, with (c) for S⃗ and T: fix f : σ → τ, vary h out of τ, and the two cells agree at h = 1_τ.
 - *Change of structure.* [σ] ; h is a morphism by (a), so the uniqueness of morphisms out of υ (first) gives [σ] ; h ≡ [τ]. The case of last structures is the same.
-- *Lemma U.* Its cells k(h) : h ≡ [σ] and their composites are cells between morphisms. They are moved by the second tool, and composed by (a) and (c′).
+- *Uniqueness.* The cells k(h) : [τ] ≡ h are now item 2 of §9, and no longer Lemma U's. They are cells between morphisms. They are moved by the second tool, and composed by (a) and (c′).
 
 
-## 8. (unit) by contraction [argued, unread; ledger S117]
+## 9. (unit) by contraction [in the spec; the same form was found independently by "Ask researchers for the smallest kernel"; ledger S117]
 
 *The defect* (`reviews/kernel-summary-newcomer-reading-2026-12-23.md` §2). [υ] ≡ 1_υ is a cell between two morphisms. At a carrier it is [υ]_X ≡ 1. At another entry e the cells [υ]_e and (1_υ)_e have different ends, so a cell between morphisms has to be defined first, by recursion on Δ. If only the carriers are stated, the cell there may be the right one followed by a loop, and nothing decides which.
 
 **The rule.** Let τ be a structure of Δ over Γ. Write h for a generic morphism h : υ → τ if Δ is first, and h : τ → υ if Δ is last. Let C be any type over Γ, h, of multimaps or of cells between them.
 ```
-(unit)     p : C[[τ]]              ⟹    p⟦h⟧ : C          for every such h
-(unit-β)                           ⟹    p⟦[τ]⟧ ≡ p
+(unit)     p : C[[τ]]              ⟹    p⦃h⦄ : C          for every such h
+(unit-β)                           ⟹    p⦃[τ]⦄ ≡ p
 ```
 In words: *to give something for every morphism between τ and υ, give it for the lift.* It is contraction once more. (coh′) contracts (y, c : u ≡ y) to (u, refl), (nat) contracts (τ, h : σ → τ) to (σ, 1_σ), and (unit) contracts h to [τ], with τ fixed. There is no condition on C, as for (coh′).
 
 *Why the obvious analogue is too weak.* "What is given at 1_υ is given at [υ]" speaks of one fixed morphism, so it has no β: for C := ℕ nothing compares the new number with the given one. With h generic there is a place where p was given, namely h = [τ], and (unit-β) speaks about it.
 
 **What it gives.**
-1. *Determination.* If t, t′ : C agree at [τ], they agree at every h. In particular p⟦h⟧ ≡ p if C does not mention h.
-2. *The cells of [τ] ≡ h.* At a carrier, k_X(h) := refl⟦h⟧ : [τ]_X ≡ h_X, with C := ([τ]_X ≡ h_X). At an entry e, [τ]_e⟦h⟧ has the type of h_e, and [τ]_e⟦h⟧ ≡ h_e by the rule, since at h = [τ] it is (unit-β). At h := 1_υ this is [υ] ≡ 1_υ, at every entry.
-3. *These cells fit.* Let tr(h) be [τ]_e moved along the k_d(h) for the entries d before e, however the move is written. Then tr(h) ≡ [τ]_e⟦h⟧ by determination, since at h = [τ] all k_d are ≡ refl by (unit-β) and the move is trivial by (coh-β). So there is a cell between the morphisms [τ] and h in the sense of any definition by recursion on Δ. The definition is then a matter of the library.
+1. *Determination.* If t, t′ : C agree at [τ], they agree at every h. In particular p⦃h⦄ ≡ p if C does not mention h.
+2. *The cells of [τ] ≡ h.* At a carrier, k_X(h) := refl⦃h⦄ : [τ]_X ≡ h_X, with C := ([τ]_X ≡ h_X). At an entry e, [τ]_e⦃h⦄ has the type of h_e, and [τ]_e⦃h⦄ ≡ h_e by the rule, since at h = [τ] it is (unit-β). At h := 1_υ this is [υ] ≡ 1_υ, at every entry.
+3. *These cells fit.* Let tr(h) be [τ]_e moved along the k_d(h) for the entries d before e, however the move is written. Then tr(h) ≡ [τ]_e⦃h⦄ by determination, since at h = [τ] all k_d are ≡ refl by (unit-β) and the move is trivial by (coh-β). So there is a cell between the morphisms [τ] and h in the sense of any definition by recursion on Δ. The definition is then a matter of the library.
 4. *The loop.* For Δ = (X, x, E : 1_X ≡ 1_X) the cell k_X(1_υ) followed by E does not satisfy item 3 at x. So it is not the cell of the rule, and the loop is decided.
 5. *(uniq) for limits.* Let f, g : W → ∀Φ and θ : f ; π ≡ g ; π. With τ := f ; π, f is a morphism τ → υ with trivial cells and g is one with the cells θ. Put u := k(f)⁻¹ · k(g) : f ≡ g. Then u ▹ π ≡ θ by item 3 for f and for g.
-6. *Every level.* C may itself be a type of cells of type ≡ between data of h. So two cells between data of morphisms are joined as soon as they are joined at [τ].
+6. *The way back.* The rule goes from [τ] to h. Let h₀ be one morphism and q : C[h₀]. That q comes from some p : C[[τ]] is not an instance, because q depends on h₀ and the rule has no later variables, unlike (coh′). It is derived. If objects F(h) in C mention h, then 1_{F([τ])}⦃h⦄ : F([τ]) → F(h) and the same in the other direction are inverse to each other by determination, and q is composed with them at h₀. The ends of C are moved along the cells t([τ])⦃h₀⦄ ≡ t(h₀), one dimension after the other. (`reviews/unit-by-contraction-attack-2026-12-23.md` §4.)
+7. *Every level.* C may itself be a type of cells of type ≡ between data of h. So two cells between data of morphisms are joined as soon as they are joined at [τ].
 
-**Strength.** *From the rule to the universal property:* items 2 and 3. *Back:* let k be a cell [τ] ≡ h of morphisms, with components at all entries. Contract k_X and then the k_e, in the order of Δ, by (coh′), moving p along the (coh-β) cells of the earlier contractions. This gives p⟦h⟧, and at h = [τ], with k ≡ the identity cell of [τ], (coh-β) gives p back. So the rule says that the morphisms between υ and τ form a contractible space, and no more. That is what "first" and "last" mean.
+*(unit-β) cannot be dropped.* With C := (b ≡ b) on the circle, refl⦃h⦄ would be a closed loop that no rule decides.
 
-*Soundness.* In the model the space M of these morphisms is contractible, C is a family over M, and p⟦h⟧ is p transported along the path from [τ] to h. At h = [τ] that is p. For Theorem R this is an extension problem with p as the value on a face, over a contractible base, natural in J because υ, τ and M are.
+**Strength.** *From the rule to the universal property:* items 2 and 3. *Back:* let k be a cell [τ] ≡ h of morphisms, with components at all entries. Contract k_X and then the k_e, in the order of Δ, by (coh′), moving p along the (coh-β) cells of the earlier contractions. This gives p⦃h⦄, and at h = [τ], with k ≡ the identity cell of [τ], (coh-β) gives p back. So the rule says that the morphisms between υ and τ form a contractible space, and no more. That is what "first" and "last" mean.
+
+*Soundness.* In the model the space M of these morphisms is contractible, C is a family over M, and p⦃h⦄ is p transported along the path from [τ] to h. At h = [τ] that is p. For Theorem R this is an extension problem with p as the value on a face, over a contractible base, natural in J because υ, τ and M are.
 
 *Decidability.* Δ, τ, C and p are displayed. The checker substitutes [τ] for h in C and compares with the type of p. The type of h is that of a morphism (§2).
 

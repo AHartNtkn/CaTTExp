@@ -57,11 +57,25 @@ The coherence rule needs one thing from the tensor: composition of multimaps ove
 
 **So associativity does not fail.** The model does not fail early. Only (†) is used, and it concerns invertibility in C and not ⊠ₙ itself.
 
-### 3.2 What remains to check
+### 3.2 After `tensor-rule-independence.md` (2026-12-23)
+
+That note's models 𝒱ₙ keep the Gray tensor and satisfy every rule except descent at ≡. In them, (k, j) holds iff k + j ≤ n. So **without descent at ≡**, no finite part of (tensor) is enough, and ⊠ₙ adds nothing there. ⊠ₙ matters only if it satisfies descent at ≡, where 𝒱ₙ fails.
+
+**n = 1 is out.** ⊠₁ inverts every mixed cell, so it is the cartesian product. That is the model of `descent-comparison-form.md` §4a, where (effective) at → fails, and (cells) fails as well.
+
+**n ≥ 2 is not refuted by the same example.** That example lives in 1-categories (A = I, E₀ = I, E₁ with ends ⊤ and I). There every generator of E₀ ⊗ I has dimension ≤ 2 < n + 1, so E₀ ⊠ₙ I = E₀ ⊗ I. Its pushout is the one of C, where the rule holds.
+
+**Why descent at ≡ might hold.** Objects, maps and colimits are those of C. Only the multimaps change. The colimits of descent at ≡ glue along invertible data, which ⊠ₙ leaves alone. The fibration data (α, o, ℓ, c, Inv(P)) use T E = [I, E]_⊠ₙ, which differs from C's [I, E] only in cells of dimension ≥ n. *Plan:* show that Fib_⊠ₙ(X) is the full subcategory of the cocartesian fibrations of C cut out by a condition on cells of dimension ≥ n, and that this condition is local. A local condition descends along ≡, since descent holds in C. If the condition is not local, that gives a counterexample.
+
+**Priority.** Low. (tensor) is one statement for all lists either way, and no rule waits for this.
+
+### 3.3 What remains to check (if §3.2's plan succeeds)
 
 (†) in all dimensions. Biclosedness of ⊠ₙ: the residuals should be the sub-objects of the lax residuals whose components are invertible in dimension ≥ n + 1, and that set must be closed under composition. Then the rules that use I ⊗ – or the residuals in high dimension: descent and (effective) of sheet §7, through the ℓ-form and T E = [I, E]; (img) and (cells); and `trunc n`. If they all hold, (tensor) at (D¹, Dⁿ) is independent of the cases j < n, for every n.
 
 **Why it matters.** It decides whether the rule can be one closed statement. If ⊠ₙ fails one of these rules, that rule implies (1, n) from lower cases. That would be a real derivation, and it would show which rule carries the higher tensors.
+
+*Another model, 2026-12-23:* `tensor-rule-independence.md` §2 (unread) keeps the Gray tensor and gives the cells of dimension > n a second copy. There (k, j) holds iff k + j ≤ n, and every rule but descent at ≡ holds.
 
 ## 4. Owner
 

@@ -184,7 +184,7 @@ This is step 2 of `collage-rule.md` §5, Proposition 3, at k = 1. It uses (eqv),
 
 It is a universal property: maps W → Π over G are maps W ×_G A → C over G. So it would be one more shape of cone for BREP, with an entry whose source is the pullback W ×_G A. It is sound for a groupoid G, and it is (EXP) of `collage-rule.md` §6 in its smallest form. The owner of (J1), "Extend classifiers and fibration colimits", confirms that this shape is sound, with the condition that G is a groupoid, and that it is enough for (J1) and for the comparison map of BAut(F).
 
-**F over other bases.** Two rows of §3 use F over a base P that is not a groupoid, for a fibration N → P: an entry with source W ×_P N ((F⁺) of `wanted-rows-derivations.md` §2, unread). It is sound for a fibration, and the groupoid case is a special case, since every map to a groupoid is a fibration.
+**F over other bases.** Two rows of §3 use F over a base P that is not a groupoid, for a fibration N → P: an entry with source W ×_P N ((F⁺) of `wanted-rows-derivations.md` §2, checked, and in the spec, chapter 9 §9.3). It is sound for a fibration, and the groupoid case is a special case, since every map to a groupoid is a fibration.
 
 **C and F are the same extension.** In both, an entry of a cone has as its source something built from W: |W|, or W ×_G A. The Gray and the ordinary function objects are of this kind too: A ⊗ W and A × W. The condition is that the construction preserves colimits in W. A syntactic form of it is open (`core-and-points-operations.md` §4).
 

@@ -22,7 +22,7 @@ It is given with a direction, *first* or *last*. The Sᵢ and T are expressions 
 
 - **Covariant:** a morphism of the carriers acts on it. `lim` expressions, and initial models whose parameters are covariant, such as |X| and ⊤ ⊔ X.
 - **`lim` expressions** are as on the sheet now: objects over Γ, carriers, ⊤, limits of `lim` expressions, and cotensors A\F, F/A, A\ᵐF by an object A over Γ.
-- **Linear** expressions are the sources over the apex of the sheet now, "Cones": X, S ⊗ K, K ⊗ S, K × S, S ×_G K over a groupoid G, and |S|, |S|_k, for S linear and K over Γ.
+- **Linear** expressions are the sources over the apex of the sheet now, "Cones": X, S ⊗ K, K ⊗ S, K × S, N ×_P S for a fibration N → P, and |S|, |S|_k, for S linear and K over Γ.
 - There is no condition on the terms inside a signature, only on the sources and targets of its entries.
 - A signature with the direction *first* has a base model t, as on the sheet now. Carriers may lie over an object of Γ.
 - There is no entry S ≡ T between objects.

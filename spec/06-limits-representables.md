@@ -167,7 +167,7 @@ Conversely (img) and (gen) give (full): (⇐) k is ⟨j⟩ followed by Core(h); 
 
 **Properties as loci.** The objects with a property are given by their locus, a monic family.
 - *A cell of a fixed object.* For a cell c of a fixed Z, given over Core(L), take G := Core(L) ×_{C_k Z} C_{k−1} Z, the locus where c is degenerate up to an invertible cell. It is a limit, and it is monic by `notes/collage-rule.md` §5, Proposition 3, step 2. This covers Inv(Y), Ps(Y) and lim^pt.
-- *A map between objects that depend on the point.* For m : A → C over K := Core(L), the locus of "m_x is an equivalence" is the universal X over K with inverse data s, s′ : X ×_K C → X ×_K A on both sides. It needs the cone entry with source X ×_K C over a groupoid (`wanted-results.md` §4, (F)). It is monic, because inverse data with separate left and right inverses is a property.
+- *A map between objects that depend on the point.* For m : A → C over K := Core(L), the locus of "m_x is an equivalence" is the universal X over K with inverse data s, s′ : X ×_K C → X ×_K A on both sides. It uses the cone entry with source X ×_K C (chapter 9, §9.3). It is monic, because inverse data with separate left and right inverses is a property.
 
 **Derived.**
 ```

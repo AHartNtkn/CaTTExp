@@ -134,10 +134,10 @@ r : u → v,   r : u ≡ v                         u and v parallel, built from 
                                                the target, with the natural maps below on the side of the apex, and by coherences
 ```
 A **source over the apex** is S(W) = μ(X; Δ′) where every entry of Δ′ has the target X and is *linear* or an *inversion*.
-- *Linear:* its source is built from exactly one occurrence of W or X by A ⊗ –, – ⊗ A, A × –, and A ×_K – over a groupoid K, with A and K over Γ. For A ×_K –, the source displays the `grpd_1` datum of K, and W is an object over K, by an earlier entry W → K of the cone and not of Δ′. When the factor is X, X is a sort over K.
+- *Linear:* its source is built from exactly one occurrence of W or X by A ⊗ –, – ⊗ A, A × –, and N ×_P – over an object P, with A, N, P over Γ and N → P a fibration, of either variance (§7). For N ×_P –, the source displays the fibration data of N → P, and W is an object over P, by an earlier entry W → P of the cone and not of Δ′. When the factor is X, X is a sort over P. Every map to a groupoid is a fibration, so N ×_K – over a groupoid K is a case.
 - *Inversion:* for a globular pasting context Θ and a cell t : u → v of ⟦Θ⟧-diagrams in X, the pair c : u ≡ v, |c| ≡ t.
 
-When Δ′ has only the operation that makes S(W) one of W, (A, W, B), A × W, A ×_K W, the source is written in that way. The **natural maps** S(W) → S′(W) are: S applied to a map of parameters, the projections of ×, and the operations of Δ′.
+When Δ′ has only the operation that makes S(W) one of W, (A, W, B), A × W, N ×_P W, the source is written in that way. The **natural maps** S(W) → S′(W) are: S applied to a map of parameters, the projections of ×, and the operations of Δ′.
 
 The apex occurs nowhere else. Φ(W) is Φ at the apex W, an object or a list of objects. For f : V → W and c : Φ(W), the cone c ∘ f : Φ(V) is c with f substituted. A cell of type ≡ between two cones is a list of such cells, one for each entry, each moved along the earlier ones by a coherence. A **k-cell of cones** from c to c′ is a cone with apex (W, ⟦Dᵏ⟧) whose restrictions to the ends of ⟦Dᵏ⟧ are ≡ to c and c′.
 

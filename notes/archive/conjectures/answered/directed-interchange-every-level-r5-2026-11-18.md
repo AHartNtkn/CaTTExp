@@ -130,7 +130,7 @@ Any of the following:
 
 These are partial results. I give generators, equations, and boundaries for the tensor hom-4 generators, together with a support check for the resulting hom-3 path presentation. I have not completed the additional hom-4 coherence equations or lifted the top hom-6 generator.
 
-The finite calculations are reproducible with triple_tensor_check.py[triple_tensor_check.py](sandbox:/workspace/scratch/81530e09e7cd/triple_tensor_check.py):
+The finite calculations are reproducible with triple_tensor_check.py:
 
 ```bash
 python3 triple_tensor_check.py

@@ -725,7 +725,7 @@ M^{\otimes_C r}
  \simeq C\star G\star C\star\cdots\star G\star C.
 \]
 Consequently,
-\[
+```math
 \boxed{
 C[f](x,y)\simeq
 C(x,y)\amalg
@@ -733,7 +733,7 @@ C(x,y)\amalg
 C(x,s)\times C(t,s)^{r-1}\times C(t,y).
 }
 \tag{28}
-\]
+```
 
 The ordinary strict extension has exactly the same hom categories. A \(1\)-cell using \(f\) exactly \(r\) times has a unique expression
 \[
@@ -752,9 +752,9 @@ For compatibility with the model in the question, the enriched Segal nerve has v
 \prod_i C(x_{i-1},x_i).
 \]
 Haugseng’s comparison identifies its completion with the complete iterated-Segal model; restriction along
-\[
+```math
 ([m],[n])\longmapsto[m]([n],\ldots,[n])
-\]
+```
 identifies the strict nerve here with the corresponding \(\Theta_2\)-nerve. Thus this calculation proves the required coherent pushout statement, not merely an ordinary enriched pushout statement. [arxiv.org](https://arxiv.org/pdf/1312.3881?utm_source=chatgpt.com)
 
 The lemma follows by adjoining the new arrows successively.

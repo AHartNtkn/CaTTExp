@@ -31,6 +31,8 @@
 [statements]
 # (C1′) and the label mix read the square of a gap. It is a Gray cell built from
 # the right row and (coh) (spec §8.1), so they need no derived rule.
+# The map G → Core(Img(ι ∘ g₀)) needs that Core(L), and so G, is a groupoid.
+img = ["core-grpd"]
 
 # ---------------------------------------------------------------- invertible cells
 
@@ -435,3 +437,26 @@ proof = "notes/lost-results-still-wanted.md"
 "universal-≡" = { in = "notes/descent-comparison-form.md", quote = "Its input here is (universal)⁻ at ≡: pullback along [I, S] → S, which is cartesian over the source, preserves this pushout." }
 "lift" = "So they give α_P."
 "coh" = "The unit and associativity cells are glued in the same way."
+
+[[rule]]
+name = "core-grpd"
+proof = "notes/signature-places.md"
+[rule.uses]
+"effective" = "Use (effective) at → with A := X"
+"glue-tr" = "M(c_x) and M(c_y) are lifts (`descent-one-rule.md` §2)."
+"tr-cc" = "it is invertible, by (tr-cc)"
+"base-change" = "ι₀*G → G and ι₁*G → G preserve lifts by (base-change)"
+"eqv" = "By (eqv) a is some |c|."
+"tensor" = "the components are read off by (tensor) at the shapes"
+"lift→" = "is tested on its components, by arrows into a limit"
+
+[[rule]]
+name = "k-core"
+proof = "notes/k-core-by-classifier.md"
+[rule.uses]
+"core-grpd" = "(for m = 1 it is Core)"
+"cells" = "| Lemma F | (cells), first structures, that ℕ ≃ ⊤ ⊔ ℕ |"
+"tensor" = "| Lemma G | (cells), (tensor), limits |"
+"img" = "By (img), C → Core(T) is invertible."
+"prod" = "(img), (cells), (prod), descent at ≡ and →"
+"effective" = "| Lemma P | descent at ≡ and →, (img), encode–decode |"

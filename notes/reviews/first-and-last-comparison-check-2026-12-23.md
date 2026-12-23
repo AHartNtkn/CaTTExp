@@ -1,6 +1,6 @@
 # Check of the researcher note "First and last structures by one comparison" (commit 81cb1010), and a comparison with S122
 
-*2026-12-23, by "Prove the whole kernel sound", at the coordinator's request. I read `outbox/first-and-last.md` and `outbox/first-and-last-proofs.md` at 81cb1010 (they are being moved to the answered researcher files). I read them against `spec/kernel-summary.md` §6, against `signature-places.md` (S122) and against my check of it, `reviews/signature-places-check-2026-12-23.md`. Argument level.*
+*2026-12-23, by "Prove the whole kernel sound", at the coordinator's request. I read [the note](../conjectures/answered/first-and-last-2026-12-23.md) and [its proofs](../conjectures/answered/first-and-last-proofs-2026-12-23.md) at 81cb1010. I read them against `spec/kernel-summary.md` §6, against `signature-places.md` (S122) and against my check of it, `reviews/signature-places-check-2026-12-23.md`. Argument level.*
 
 ## Verdict
 

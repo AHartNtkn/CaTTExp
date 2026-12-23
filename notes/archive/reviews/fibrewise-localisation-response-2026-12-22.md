@@ -15,7 +15,7 @@ The prompt allows finite limits, finite-computad cotensors, commas, finite pusho
 
 | Step | What it uses | Listed? |
 |---|---|---|
-| Ambient | "unflagged complete Segal Θ-spaces" (pasting §1): every argument is a levelwise check on strings T = [n](K₁,…,K_n) and their Segal and completeness tests | no; this is a model |
+| Ambient | "unflagged complete Segal Θ-spaces" (pasting §1): every argument is a levelwise check on strings T = \[n](K₁,…,K_n) and their Segal and completeness tests | no; this is a model |
 | Pasting §1 "two-colour categories" | a category over I is *built from* a module M(x, y) with actions, by checking strings with one change of colour; "universal balanced" pairings are tested against cones on all strings | no; a nerve-level construction |
 | Pasting §2, string and suspension formulas | the statements are finite pushouts ((2): E ≃ (J₊(K) × A) ⊔_{K×A} B, where J₊(K) = Env({0} → ΣK)); the proof is an induction on the height of test shapes using B and R, i.e. on nerves | statement yes, proof no |
 | Analysis §1, "localisation with parameters" | U × – preserves the localising pushout, and cells of Fun(U, Z) are invertible iff they are pointwise invertible (cartesian closure for arbitrary U) | partly: × is listed, its closed structure is not (only ⊗'s is) |

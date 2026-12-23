@@ -302,7 +302,7 @@ L⊗ reduces to currying:
   coh_S[τ](c⃗, s, …) = coh_{S⊗}[τ](coh_M(c⃗, s), …)        (denotationally).
   ```
 
-  Then [x] of the right-hand side is coh_K(coh_K([x]s, ⌜c⃗ ⊗ –⌝), coh_{S⊗^c}[τ](../…)), where ⌜c⃗ ⊗ –⌝ := Λ_y coh_M(c⃗, y) : ⊢ Y\(P⊗Y) and P = B₁⊗…⊗B_k[τ].
+  Then [x] of the right-hand side is coh_K(coh_K([x]s, ⌜c⃗ ⊗ –⌝), coh_{S⊗^c}\[τ](../…)), where ⌜c⃗ ⊗ –⌝ := Λ_y coh_M(c⃗, y) : ⊢ Y\(P⊗Y) and P = B₁⊗…⊗B_k[τ].
 
 So **UL_I\* is full iff, for every closed term c : ⊢ P, the closed "left tensoring name" ⌜c ⊗ –⌝ : ⊢ Y\(P⊗Y) is denotable, together with its mirror ⌜– ⊗ c⌝ : ⊢ (Y⊗P)/Y.**
 

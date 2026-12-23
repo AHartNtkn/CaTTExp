@@ -135,5 +135,5 @@ The evidence is inv-intro at a, with the two cancellations oriented by (DES). Th
 
 - (EQ-pt) leaves the kernel (spec §3.3, sheet §11). The evidence head `eqpt` goes from the grammar. K_A then adds no primitive rule beyond those it kept from before SUB.
 - (INV-pt), invertibility at maps on a full sub-object, (D)^k, and the k-cores T_k now rest on this lemma, with no change in their proofs.
-- r6 (`conjectures/answered/invertibility-cores-exactness-r6.md`) is settled for every finite k. What is left is density for a W with non-invertible cells at every level. The kernel does not need it (§9 of the answer; ledger S90).
+- r6 (`conjectures/answered/invertibility-cores-exactness-r6-final-prompt-2026-12-22.md`) is settled for every finite k. What is left is density for a W with non-invertible cells at every level. The kernel does not need it (§9 of the answer; ledger S90).
 - The certificates of E1–E3 are written out in `former-certificates.md` §7 and listed in spec §9.2. They are checked (`reviews/small-certificates-collage-tr-lift-check-2026-12-23.md`, PR 2469: correct, with two sentences C1, C2 for their author, "Verify the repaired inner interchange proof").

@@ -180,7 +180,7 @@ So everything is strict or natural by a coherent family of cells from Lemma P_�
 
 ### 9.2 Reducing Lemma P
 
-**Step 1 (Yoneda in the syntax).** t ↦ t[X := ⊗⟦θ⃗⟧, f := m] identifies 𝒫(θ⃗′, θ⃗) with E_D(⊗⟦θ⃗′⟧, ⊗⟦θ⃗⟧). The inverse is h ↦ rec_f ∘ h. The two composites are joined by naturality of t along rec maps, which holds for terms over (X, f) (`reviews/conservativity-reduction-check-2026-12-23.md` §6, L := Λ(f ∘ S(rec)) with β, u and w; `r222-full-kernel.md` §3.6). So Lemma P is about maps between tensors of probes.
+**Step 1 (Yoneda in the syntax).** t ↦ t[X := ⊗⟦θ⃗⟧, f := m] identifies 𝒫(θ⃗′, θ⃗) with E_D(⊗⟦θ⃗′⟧, ⊗⟦θ⃗⟧). The inverse is h ↦ rec_f ∘ h. The two composites are joined by naturality of t along rec maps, which holds for terms over (X, f) (`reviews/conservativity-reduction-check-2026-12-22.md` §6, L := Λ(f ∘ S(rec)) with β, u and w; `r222-full-kernel.md` §3.6). So Lemma P is about maps between tensors of probes.
 
 **Step 2 (probes are free).** By INIT's universal property at every level (LIFT_k for all k), E_D(⊗⟦θ⃗′⟧, Z) is equivalent to the space of θ⃗′-shaped families of closed cells of Z. The tensor of probes on the source side is reduced by the pair row, and its maps are determined generator by generator. So Lemma P reduces to a statement about **closed cells of Z = ⟦θ₁⟧ ⊗ … ⊗ ⟦θ_n⟧ built from generic cells**.
 

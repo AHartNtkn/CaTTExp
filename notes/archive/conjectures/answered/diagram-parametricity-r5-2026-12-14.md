@@ -810,11 +810,11 @@ be any collection of cells of positive **hom** dimension. Let
 \(D[S^{-1}]\) be the enriched strict localization at those cells. Then
 the canonical map induces an isomorphism
 
-\[
+```math
 U\lambda D(x,y)\ \xrightarrow{\cong}\
 U\lambda\bigl(D[S^{-1}](x,y)\bigr)
 \tag{6.1}
-\]
+```
 
 for every pair of outer objects. Here \(U\) forgets the positive cones.
 

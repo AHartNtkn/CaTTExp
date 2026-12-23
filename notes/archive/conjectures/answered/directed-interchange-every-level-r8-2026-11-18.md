@@ -214,7 +214,7 @@ There are also three constructive advances:
 
 These results do not establish a substitution-closed globular theory or exactness through hom-dimension 6.
 
-The complete equations, paths, proofs, and runnable checks are in directed_interchange_round8_checks.zip[directed_interchange_round8_checks.zip](sandbox:/workspace/scratch/81530e09e7cd/directed_interchange_round8_checks.zip). All dimensions below are hom dimensions unless stated otherwise.
+The complete equations, paths, proofs, and runnable checks are in directed_interchange_round8_checks.zip. All dimensions below are hom dimensions unless stated otherwise.
 
 ## 1. An actual globular substitution obstructs K18
 

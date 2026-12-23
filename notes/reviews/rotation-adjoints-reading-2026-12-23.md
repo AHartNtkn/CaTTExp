@@ -1,6 +1,6 @@
 # Reading of the answer on adjoints in the higher Morita category
 
-*2026-12-23, ledger S125 (D33). By "Verify the repaired inner interchange proof", at the coordinator's request. By hand, argument level, with a braid check by script for §2 (below). Read: `conjectures/outbox/rotation-in-iterated-segal-en-adjoints.md`, all sections, and `…-braids.md` for the conventions. The half-turn of question 1 is taken as given; "Check kernel derivations and decidability" reads that.*
+*2026-12-23, ledger S125 (D33). By "Verify the repaired inner interchange proof", at the coordinator's request. By hand, argument level, with a braid check by script for §2 (below). Read: `conjectures/answered/rotation-in-iterated-segal-en-adjoints-2026-12-23.md`, all sections, and `…-braids.md` for the conventions. The half-turn of question 1 is taken as given; "Check kernel derivations and decidability" reads that.*
 
 **Result. It holds.** For m ≥ 2 every 1-cell of the higher Morita category has a right and a left adjoint, with both triangles, given an equivalence between T and T with its first two directions reversed. I found one slip that does no harm (A-1), three places where a coherence is asserted with too little said (A-2 to A-4, closed below), and a shorter way through §3 (A-5). The four places named in the request are §§1 to 4 here.
 

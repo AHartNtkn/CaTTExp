@@ -28,16 +28,17 @@ How to read the second column of §§1–3:
 | sorts over a base | families over a set and their total objects (§9.4), R-U, images. The base model is needed for soundness (`brep-without-higher-cells.md` §5) |
 | nested signatures | rose trees and R-U. Derivable for these (§4 there) |
 | `grpd_k`, `⋆^{≤n}` on a sort | truncations, quotient sets |
-| `inv` on an operation or a cell | ℤ, localisations, pseudo colimits |
+| entries of type ≡ in signatures and cones | ℤ, localisations, pseudo colimits, pullbacks |
+| inversions as sources of a cone entry | the core: ℕ is a groupoid, the objects of Y as a groupoid. Linear entries alone do not give it (`core-and-points-operations.md` §2C) |
+| the linear sources A × W and A ×_K W | function sets; functions between the members of a family |
 | (img) | an object of a full sub-object has the property that defines it (chapter 6 §6.8) |
 | (gen) | (E′), and so (FULL-uni), and (CORE-uni) for a general W (chapter 6 §6.8) |
 | multimaps, planar composites, (SLOT-coh) at invertible cells | ⊗, the closed structure, function sets |
 | (SLOT-coh) at directed cells | A\C on directed cells: naturality of evaluation and the cuts of cells (chapter 8 §8.3) |
 | (A1) | projections out of ⊗, so weakening |
 | (C1′) | function sets as they are derived now. If a cone may have an entry e : A × W → C, they need no comparison of ⊗ with ×, and the remaining uses are in Core and (EQ-pt). "Rebuild invertible cells in CaTT style" is going through them |
-| filler tables, (FIL) | for limits none (`brep-without-higher-cells.md` §1). For descent data, while these are computed from an index |
 
-**Out of the kernel since 2026-12-23**, and no longer in these tables: the fibration types with transport and descent, at both variances (what is wanted back is listed under S108 in `open-issues.md`), FULL and (G-abs), (CONN), `linv_p` on sorts with V_d(F), `grpd_k` on operations, and the class `acc`. The models of §3 stay as information.
+**Out of the kernel since 2026-12-23**, and no longer in these tables: the fibration types with transport and descent, at both variances (what is wanted back is listed under S108 in `open-issues.md`), FULL and (G-abs), (CONN), `linv_p` on sorts with V_d(F), `grpd_k` on operations, the class `acc`, the labels, and the filler tables with (FIL). The models of §3 stay as information.
 
 ## 1. Core and invertible cells
 
@@ -57,21 +58,16 @@ How to read the second column of §§1–3:
 
 | Rule or clause | Status | Reason |
 |---|---|---|
-| (LIFT) | a schema | its strength is in its rows |
 | BREP with Δ empty: limits | model | CaTT alone has models without limits |
 | BREP with Φ a sort: initial models | model | the same |
 | BREP at other Φ | **derivable**, checked | `signatures-reduced.md` §1. Its cone cells have left the kernel. The rule itself is kept, since the restriction to pure cases would be an extra condition |
 | (BREP-cone), first line | model | terms of System F (`binder-representability.md` Proposition B.2), for the fragment there |
 | (higher) | **derivable, new**, from (uniq) for maps and one statement about shapes | `brep-without-higher-cells.md` §2. §3.2 is a model of a schema without (uniq), at one limit only |
 | (SORT), bases and base parts | not an assumption | conditions on a signature |
-| labels `ps`, `mix` and `inv` on operations | **derivable, new** | `signatures-reduced.md` §2 |
-| label `inv` on a (CELL) | follows the choice for invertible cells | an entry that is an invertible cell |
 | (PAR), nested signatures | **derivable, new**, for boundaries that use the nested object through its recursor | `signatures-reduced.md` §3.2. Other boundaries: open attempt, this thread |
 | `acc`: colimits and ⊗ | **derivable, new** | they unfold into entries out of `lim` objects (`signatures-reduced.md` §3.1) |
 | `acc`: × | **derivable, new**, but for P × (U ⊗ V) | the same. No use of that case was found (§0) |
 | `acc`: homs and cotensors of the above | **derivable, new**, with the condition of (PAR) | `signatures-reduced.md` §3.2 |
-| labels of indexes | **derivable**, checked | entries of type ≡ in a cone (`brep-without-higher-cells.md` §1) |
-| filler tables, (FIL) | not an assumption | conditions |
 
 ## 3. Multimaps and full images
 

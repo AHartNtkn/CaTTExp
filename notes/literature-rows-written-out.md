@@ -142,30 +142,32 @@ In the last lines m(1 then f) is moved to m(f) along the cell of type ≡ betwee
 
 ## 5. Initial functors, and Quillen's theorems
 
+*§5 is **read and holds**, with W-1 to W-6 written in (`reviews/initial-functors-and-quillen-check-2026-12-23.md`). Its remarks G-1 (any cocartesian fibration, cocartesian sections) and G-2 (the converse) give the general form for row B15.*
+
 In this section A and B are (∞,1)-categories and f : A → B is a map. f ↓ B is the comma object of arrows f(a) → b. With its map to B it is the free fibration on f (sheet §11, (DJ-cocart_L)), and its fibre over b is f ↓ b. |X| is the free groupoid on X.
 
 *The fibrewise groupoid.* Let L(f) → B be f ↓ B localised at all its vertical arrows. By Proposition B′ of `lost-results-still-wanted.md` §2.3 (with `localisation-of-families.md` §1) it is a fibration, and its fibres are |f ↓ b|. They are groupoids since the fibres f ↓ b are (∞,1)-categories. B′ applies because the vertical arrows are closed under transport.
 
-> **Theorem 7.** Suppose |f ↓ b| ≃ ⊤ for all b in Core(B). Let M → B be a fibration whose fibres are groupoids. Then restriction along f is an equivalence from sections of M over B to sections of M over A, that is, maps A → M over f. The same with a parameter W on the left.
+> **Theorem 7.** Suppose |f ↓ b| ≃ ⊤ for all b in Core(B). Let M → B be a fibration whose fibres are groupoids. Then restriction along f is an equivalence from sections of M over B to sections of M over A, that is, maps A → M over f. The same with a parameter W that is a groupoid. (W-2: for a directed W the statement would need a family of mixed variance. Every use tests at points, so a groupoid parameter is enough.)
 
-*Proof.* Maps A → M over B are the maps of fibrations f ↓ B → M, by (DJ-sec) and (DJ-uni). M inverts vertical arrows, since its fibres are groupoids. So they are the maps of fibrations L(f) → M. The map L(f) → B is an equivalence over Core(B) by hypothesis, so it is one, by Theorem 1 of `wanted-rows-derivations.md` §2. So they are maps of fibrations B → M over B. Every section is one: the arrows of M are all lifts, as its fibres are groupoids. Going through the equivalences, the section s goes to f then s. ∎
+*Proof.* Maps A → M over B are the maps of fibrations f ↓ B → M, by (DJ-sec) and (DJ-uni). M inverts vertical arrows, since its fibres are groupoids. So they are the maps of fibrations L(f) → M. (Every map over B into M is a map of fibrations: an arrow of M is a lift followed by a vertical arrow, which is invertible, so every arrow of M is a lift. W-1.) The map L(f) → B is an equivalence over Core(B) by hypothesis, so it is one, by Theorem 1 of `wanted-rows-derivations.md` §2. So they are maps of fibrations B → M over B. Every section is one: the arrows of M are all lifts, as its fibres are groupoids. Going through the equivalences, the section s goes to f then s. ∎
 
 > **Corollary 8 (limits).** Under the same hypothesis let t : B → Z be a diagram in an (∞,1)-category. The cones on t with vertex z and on t ∘ f with vertex z are the same. So one has a limit if and only if the other has, with the same vertex.
 
 *Proof.* A cone with vertex z is a section of the pullback of z ↓ Z → Z along t, whose fibres are the groupoids Hom_Z(z, t b). For z use a variable vertex, as a parameter W. ∎
 
-For colimits and *final* functors use b ↓ f and the other variance.
+For colimits and *final* functors use b ↓ f and the other variance. This is the total dual (sheet §3), so B′ and Theorem 1 hold for it too (W-5).
 
 > **Corollary 9 (Quillen A).** Under the same hypothesis |f| : |A| → |B| is an equivalence.
 
-*Proof.* Take M := B × G for a groupoid G. Sections are maps B → G, that is maps |B| → G. So restriction along f gives maps(|B|, G) ≃ maps(|A|, G) for every groupoid G, with parameters. ∎
+*Proof.* Take M := B × G for a groupoid G. Sections are maps B → G, that is maps |B| → G. So restriction along f gives maps(|B|, G) ≃ maps(|A|, G) for every groupoid G. It is precomposition with |f|, so it is natural in G, and Yoneda among groupoids (G := |A| and G := |B|) gives the inverse of |f| (W-3). ∎
 
-- *An adjoint.* If f has a right adjoint R, then f ↓ b is A ↓ R b, which has a last object. If X has a last object x, the arrows y → x are a cell from 1_X to the constant map at x, which is inverted in |X|. So |X| ≃ ⊤, and |f| is an equivalence.
+- *An adjoint.* If f has a right adjoint R, then f ↓ b is A ↓ R b, which has a last object. If X has a last object x, the arrows y → x are a cell from 1_X to the constant map at x, which is inverted in |X|, because maps from X into a groupoid form a groupoid (W-6). So |X| ≃ ⊤, and |f| is an equivalence.
 
 > **Theorem 10 (Quillen B).** Suppose that each arrow b → b′ induces an equivalence |f ↓ b| → |f ↓ b′|. Then the fibre of |A| → |B| over b is |f ↓ b|.
 
 *Proof.*
-1. All transports of L := L(f) are equivalences. |B| is the pushout of B ← V ⊗ ⟦D¹⟧ → V, where V := Core([⟦D¹⟧, B]) is the groupoid of the arrows of B. By (DESC) at ≡ there is a family L′ over |B| that restricts to L. Its fibres are |f ↓ b|.
+1. All transports of L := L(f) are equivalences. |B| is the pushout of B ← V ⊗ ⟦D¹⟧ → V, where V := Core([⟦D¹⟧, B]) is the groupoid of the arrows of B. By (DESC) at →, the restriction of L to V ⊗ ⟦D¹⟧ is the map of families over V given by transport, and it is an equivalence, so this restriction is the constant family on ev₀*L (W-4). So by (DESC) at ≡ there is a family L′ over |B| that restricts to L. Its fibres are |f ↓ b|.
 2. L′ is a groupoid, as a family of groupoids over one.
 3. L → L′ is the localisation at all arrows, by universality of the same gluing (sheet §11, (universal) at ≡): pulling the presentation of |B| back along L′ → |B| presents L′ from L, by inverting the lifts of the arrows of B. The vertical arrows of L are invertible already.
 4. So L′ ≃ |L| ≃ |f ↓ B|, as L is a localisation of f ↓ B. The projection f ↓ B → A has the left adjoint a ↦ (a, 1_{f a}), so |f ↓ B| ≃ |A|. The map to |B| corresponds to |f|, since the arrow f(a) → b is inverted in |B|. ∎

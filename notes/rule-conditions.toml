@@ -492,35 +492,43 @@ conditions = [
 # ---- Descent (sheet §7) ----
 
 [[rule]]
-name = "universal"
-read = "a9969ae6d871"
-proof = "notes/descent-comparison-form.md"
-proves = "- **(universal)** For F : Fib(S) with ends E₀, E₁ and transport t := tr_c, the map L(t) → E given by the lifts e → t(e) and by E₁ → E is invertible."
-conditions = [
-  { proof = "2. (universal) presents the total object by E₀ ⊗ I with its vertical squares inverted, and not by the pullback (A ⊗ I) ×_A E₀.", rule = "It is E₀ ⊗ I with its vertical squares inverted, glued to E₁ along h" },
-  { proof = "*A general span at →* is a cylinder glued at its ends along ≡, so the cylinder and the checked case ≡ are enough.", rule = "so the cylinder is the only base needed at →" },
-  { proof = "The cartesian images are used too, written (universal)⁻.", rule = "So soundness at v = − follows from v = +. The kernel has no term for the duality, so both signs are in the rules." },
-]
-
-[[rule]]
 name = "effective"
-read = "017882839c7e"
-proof = "notes/descent-comparison-form.md"
-proves = "- **(effective)** For any h, L(h) → S has a fibration structure, the maps E_k → ι_k*L(h) are invertible, **and the canonical vertical comparison tr_c ⇒ h is invertible.**"
+read = "c703d0c546db"
+proof = "notes/descent-is-effectivity.md"
+proves = "> **Proposition 9.** (effective)ᴾ gives (effective)⁺ in the form of the sheet, and conversely."
 conditions = [
-  { proof = "For fibrations E₀, E₁ over A and **any** map h : E₀ → E₁ over A put", rule = "and **any** map h : E₀ → E₁ over A" },
-  { proof = "This form says directly what (effective) adds at →: **the arrows e → h(e) are lifts.**", rule = "at T = → :  m is a lift,  Inv(P_m)" },
-  { proof = "For data F_B, F_C, e as in (DESC), let E be that colimit of the totals.", in = "notes/what-could-still-go.md", rule = "h : j*E_B → k*E_C over A, with Inv(h)" },
+  { proof = "glued at the end 1 along any h : E₀ → E₁ over A, in place of L(h)", rule = "**any** h : E₀ → E₁ over A" },
+  { proof = "and that the arrows (a, 0, e) → h(e) over c are lifts.", rule = "at T = → :  the arrows e → h(e) are lifts,  Inv(P_m)" },
+  { proof = "For data F_B, F_C, e as in (DESC), let E be that colimit of the totals.", in = "notes/what-could-still-go.md", rule = "h : j*E_B → k*E_C over A **with Inv(h)**" },
+  { proof = "*A general span at →* is a cylinder glued at its ends along ≡, so the cylinder and the checked case ≡ are enough.", in = "notes/descent-comparison-form.md", rule = "so the cylinder is the only base needed at →" },
 ]
 
 [[rule]]
-name = "universal-≡"
-read = "f626cec4cc2b"
-proof = "notes/universality-from-last-structures.md"
-proves = "> **Theorem.** (universal) at T = ≡, at both variances, follows from the rule for last structures."
+name = "universal"
+read = "6b55619a6274"
+proof = "notes/descent-is-effectivity.md"
+proves = "> **Proposition 2.** P(t) → E is invertible."
 conditions = [
-  { proof = "a last structure may have an entry with source N ×_P X, for a fibration N → P (sheet §6, \"linear\")", rule = "From last structures with an entry of source N ×_P X" },
-  { proof = "Let S := B ⊔_A C be the pseudo pushout of j and k", rule = "S := B ⊔_A C the pseudo pushout" },
+  { proof = "a last structure may have an entry with source N ×_P X, for a fibration N → P (sheet §6, \"linear\")", in = "notes/universality-from-last-structures.md", rule = "At ≡ it follows from last structures with an entry of source N ×_P X" },
+  { proof = "For E cartesian, with t : E₁ → E₀, the same holds for P⁻(t)", rule = "At v = − all cells between maps are reversed, and the pushout is glued at the end 0." },
+]
+
+[[rule]]
+name = "C2"
+read = "66948e24379c"
+proof = "notes/descent-is-effectivity.md"
+proves = "3. So L(h) ≃ P(h) for every h, as a pushout of the two sides of (C2)⁺. ∎"
+conditions = [
+  { proof = "(C2)⁺: (A ⊗ I) ×_A E₀ is E₀ ⊗ I with its vertical squares inverted.", rule = "is E₀ ⊗ I with its vertical squares inverted, glued to E₁ along h" },
+]
+
+[[rule]]
+name = "effective⁻"
+read = "ae7e630b7195"
+proof = "notes/descent-is-effectivity.md"
+proves = "> **Corollary 8.** (universal)⁻ and (effective)⁻ hold with P⁻(h) as the glued object, at both types, for every base and map."
+conditions = [
+  { proof = "At → these are E₀, E₁ over A and **any** map h : E₁ → E₀ over A", rule = "the same arity with Fib^− and h in the other direction" },
 ]
 
 [[rule]]

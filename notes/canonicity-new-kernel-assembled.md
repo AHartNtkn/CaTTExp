@@ -299,3 +299,30 @@ The nearest case is the one already settled. Without (coh-β), the general coher
 1. The span translation, and the Gl^J row, of limits whose entries have source |W| (or, generally, S(W) preserving colimits). Owner: CCB.
 2. K1 and D1 (`canonicity-descent-and-image.md`), pointwise in J. Owner: a reader.
 3. A check of §7 as a whole once 1 is written.
+
+### 5.3 Reading of `canonicity-descent-and-image.md` (D1–D3, K1) and of R1 and R2 as written (2026-12-23, "Prove the whole kernel sound") [read, argument level]
+
+**R1 and R2** are written into `coh-beta-span-translation.md` §5 as intended (PR 2957). The R2 step, s : τ_y ≡ |c_r|⁻¹ ; τ_u ; |c_{r′}| with τ_y on the left, is a valid (E) step also when τ_y is directed.
+
+**D1 (level 1 glues pseudo maps): met.** `kernel-summary.md` §7 (PR 2965) states level 1 of both operations for any two fibrations over the base. A map is given by maps of fibrations between the restrictions, and a cell of **type ≡** compares them with e, or with the transports. So only pseudo maps are glued. Gl uses it exactly so:
+- ψ_B and ψ_C are maps of fibrations;
+- their compatibility with e, and for (DESC-lax) the square ψ₁ ∘ h_X ≅ φ*G(h_S) ∘ ψ₀, is the invertible cell that a glued map carries.
+
+No lax map is ever glued, and the generality "any two fibrations" is what lets F′ := φ*G(glue_S) be used. **Not a restriction.**
+
+**D2 (G preserves T and the lax cotensor): met.** G = E_D(⊤, –) is the 𝒱-hom of an enriched category with lax cotensors, so G[⟦D¹⟧, X] ≃ [⟦D¹⟧, G X] by the definition of the cotensor, in the orientation that the cotensor has. T E is a limit built from it, so G preserves T E. **Not a restriction.**
+
+**D3 (base change adds no rule): met.** It is `descent-from-algebras.md` §2.3, whose β-cells are BREP's.
+
+**K1 (G(Core S) ≃ Core(G S)): met in Gl = C ↓ G. It is a real restriction on the choice of semantic side: it can fail over D.**
+- *G(Core S) is a groupoid.* Its k-cells are the closed k-cells of Core S, which are ≡-cells with closed inverses. So the comparison exists, and it is monic by mono and limit preservation, as the note says.
+- *Essential surjectivity.* This is where the note's argument assumes what it needs. It takes "c with closed ≡-data", but Core(G S) consists of the cells of G S that are invertible **in C's sense**, and the question is whether those have closed ≡-data. They do in the inductive C. There, invertibility has finite depth: an invertible c has inverse data (s, l, s′, r) whose cells l and r are invertible at a lower depth, and the tower ends in ≡-cells. Apply (eqv) with two inverses from the top down: each level turns arrow-with-≡-inverse-data into an ≡-cell. So c has closed ≡-data. Then the note's J_k step gives the cell of Core S.
+- *In D* (coinductive), an invertible cell may have only an infinite tower of inverse data, and no finite application of (eqv) reaches it. Then K1 can fail. So **canonicity with (img), (gen) and the core has to use the gluing over the inductive C.** It does (C ↓ G), but §60 and the statement in §1 should say so.
+- *The J_k step* needs signatures with ≡-entries (S105 (f)), as the note says. Without them I see no quick replacement: |D¹| maps only into groupoids, and S is not one. So K1's proof is **conditional on S105 (f)**, which is a real dependency.
+
+**The rest of §2.** Lemma 2.1 is right: Inv-typed operations are determined by O8, which is read. The naturality of (gen) and the adjunction are right.
+
+| Condition | Met? |
+|---|---|
+| D1, D2, D3 | met |
+| K1 | met over C, given S105 (f). It fails to have a reason over D, so the gluing must be over the inductive C |

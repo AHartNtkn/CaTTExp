@@ -278,9 +278,9 @@ Example hcomp_lift_G : at_row (lc true 1 6) (sig EG) EG (ids 7) = true.
 Proof. vm_compute. reflexivity. Qed.
 Example hcomp_nat_beta_G : at_arity (natb 1) (nat_head 1 EG 6 (arr (arr (ar 1 1) fg fg) ab ab)) = true.
 Proof. vm_compute. reflexivity. Qed.
-(* Fib(X)'s Q (Core/FibData.v), a last signature over E, X, p, T, g, f, φ:
-   (W, t, e, a : t ; g → e, k : t ; f → e ; p, r : a ▹ p ≡ (the path along φ, then k)) *)
-Definition Q : Ctx name := FibData.below_sig (K := name).
+(* The last signature R of "a is cocartesian" (Core/FibData.v), over E, X, p, T, u, v, a : u → v:
+   (W, t, e, m : t ; u → e, k : (t ; v) ; p → e ; p, r : m ▹ p ≡ ((t ◃ a) ▹ p) ; k) *)
+Definition Q : Ctx name := FibData.cocart_sig (K := name).
 Definition rQ : Ty name := match lookup Q 12 with Some A => A | None => star end.
 Example Q_signature : signature false 7 Q = true.
 Proof. vm_compute. reflexivity. Qed.

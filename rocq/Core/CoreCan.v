@@ -78,3 +78,23 @@ Definition Ecore2 := ctx [star; star; arr star (var 1) (var 0); arr star XI XtI;
 Example core_with_can : checks (ctx [star]) (hl s_form 1 1 Ecore2 (ids 1)) star = true /\ ncx_ok 1 Ecore2 7 = true /\
   checks Ecore2 (hl s_lift 1 1 Ecore2 (ids 7)) (arr star (var 1) (hl s_form 1 1 Ecore2 (ids 1))) = true.
 Proof. repeat split; vm_compute; reflexivity. Qed.
+
+(* Core(Y)'s own entries, by (gen): ι : Core(Y) → Y, and k, k′ : C × I → C ⊗ I at C := Core(Y)
+   with k ; can ≡ 1 and η ; can ; k′ ≡ η, can taken at C. So Core(Y) carries the entries of
+   its own signature (notes/signature-places.md §3, Corollary): it is a groupoid in the sense
+   that replaced the grpd_k datum on a last carrier (Core/StructuresGrpd.v, `no_last_data`). *)
+Definition CoreC := hl s_form 1 1 Ecore2 (ids 1).
+Definition cgen j := hl s_gen 1 j Ecore2 (ids 1).
+Definition canC := subst_tm can (subs [CoreC]).
+Definition CI := prodAt CoreC D1.
+Definition CtI := tenAt CoreC D1.
+Definition Cl := former (m_mm (mm_list 0)) d_nil (subs [CoreC; D1]).
+Definition etaC := hd s_gen 2 3 Eten (subs [CoreC; D1]).
+Example core_entries :
+  (checks (ctx [star]) (cgen 2) (arr star CoreC (var 0)),
+   checks (ctx [star]) (cgen 3) (arr star CI CtI),
+   checks (ctx [star]) (cgen 4) (arr star CI CtI),
+   checks (ctx [star]) (cgen 5) (eqv (arr star CI CI) (comp CI CtI (cgen 3) CI canC) (one CI)),
+   checks (ctx [star]) (cgen 6) (eqv (arr star Cl CtI) (comp Cl CtI etaC CtI (comp CtI CI canC CtI (cgen 4))) etaC))
+  = (true, true, true, true, true).
+Proof. vm_compute. reflexivity. Qed.

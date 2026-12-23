@@ -146,6 +146,7 @@ The notes in this folder are **live**: the spec, a proof we rely on, the checker
 - [kernel-shortcuts.md](kernel-shortcuts.md): the rules, judgments and evidence forms that the rest of the kernel already gives: which were removed, and what removes the others (E32).
 - [kernel-coverage.md](kernel-coverage.md): for every kernel rule, where its soundness, Theorem R case and canonicity row are proved, who has read them, and the gaps (E11, E31).
 - [rule-conditions.toml](rule-conditions.toml): for every kernel rule, the conditions of its soundness proof, each with the words of the rule that state it. Checked by `tools/check_rule_conditions.py`.
+- [derived-rules.toml](derived-rules.toml): for every derived rule, the rules and derived rules that its proof uses, each with the words of the proof, and the same for proposed removals (E32). `tools/check_derived_rules.py` finds circles and uses of removed rules.
 - [rule-conditions-without-marks.toml](rule-conditions-without-marks.toml): the same for the rules proposed in `kernel-without-marks.md` (S101).
 - [semantics-gaps.md](semantics-gaps.md): what is not yet known about the models.
 - [models-comparison-extensions.md](models-comparison-extensions.md): the strict-substitution model of L that the soundness proofs use (Theorem L).

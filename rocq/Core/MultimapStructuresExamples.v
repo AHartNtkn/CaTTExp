@@ -117,10 +117,14 @@ Example shape2_cells : forall a c, In (a, c) [(1, 1); (0, 1)] ->
   forallb (fun e => checks (actx 2 a c) (shc 2 a c e)
                       (kappa_ty m_st m_mm m_rule 2 a c (sh_ 2 a c) e (map (shc 2 a c) (seq 0 e)))) (seq 0 5) = true.
 Proof. intros a c [e|[e|[]]]; injection e as <- <-; split; vm_compute; reflexivity. Qed.
-(* k = 3 waits on Structures.v: the globe of dimension 3 in ( ▸ X) has a cell of
-   dimension 4, which its signature fragment does not have, so ⟦D³⟧ is not formed *)
-Example disk3_not_formed_yet : checks empty (disk m_st m_mm 3) star = false.
+(* k = 3: the globe of dimension 3 in ( ▸ X) has a cell of dimension 4, which the
+   entries of Core/Structures.v have at every dimension, so ⟦D³⟧ is formed *)
+Example disk3_formed : checks empty (disk m_st m_mm 3) star = true.
 Proof. vm_compute. reflexivity. Qed.
+Example shape3_cells : checks (actx 3 0 0) (sh_ 3 0 0) (fmap m_st m_mm 3 0 0) = true /\
+  forallb (fun e => checks (actx 3 0 0) (shc 3 0 0 e)
+                      (kappa_ty m_st m_mm m_rule 3 0 0 (sh_ 3 0 0) e (map (shc 3 0 0) (seq 0 e)))) (seq 0 7) = true.
+Proof. split; vm_compute; reflexivity. Qed.
 (* There is no cell past the last one *)
 Example shape1_no_fourth : checks (actx 1 1 1) (shc 1 1 1 3) star = false.
 Proof. vm_compute. reflexivity. Qed.

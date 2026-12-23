@@ -22,7 +22,7 @@ Two rules fit none of the three as they are stated: (shape) and (eqv). (shape) i
 - (lift) allows a list of objects as the carrier for a cone, with no counterpart for first structures. (shape) is the missing counterpart, for free objects only.
 - For a carrier that is a list the sheet doesn't say what gives uniqueness. (nat) at c := [–] speaks of a morphism with one carrier. So the statement [π ∘ f] ≡ f for f : (W₁, …, Wₙ ▸ ∀Φ) has no source in the text.
 
-**The repair: structures in multimaps.**
+**The repair: structures in multimaps.** *(On the sheet it is now stated for disks and for cones of operations only, and the rest is derived: `morphisms-by-contraction.md` §7.)*
 ```
 Δ first, one carrier X, unbased, each operation (S₁, …, Sₙ ▸ X) with the Sᵢ over Γ:
           a structure may be taken in the multimaps (L, –, R ▸ A).    [σ] : (L, U, R ▸ A)

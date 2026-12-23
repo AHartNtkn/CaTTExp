@@ -29,7 +29,7 @@ Read in this order. The first five are the present rules and what follows from t
 
 - [truncated-families-glue.md](truncated-families-glue.md): (DESC-tr) is derived (Theorem 4), and gluing preserves truncation, over every base at ≡ and over the cylinder (S108; unread).
 
-- [shape-form-metatheory.md](shape-form-metatheory.md): Theorem S and the Theorem R, T5 and canonicity rows for (pairs), the shape form of arrows into a limit; they apply once the sheet adopts it (unread).
+- [shape-form-metatheory.md](shape-form-metatheory.md): Theorem S and the Theorem R, T5 and canonicity rows for (pairs), the shape form of arrows into a limit; they apply once the sheet adopts it (read).
 
 *Earlier forms and steps, kept for their citations.* Each opens with a line that names what replaced it.
 - [universality-from-last-structures.md](universality-from-last-structures.md): (universal) at ≡ from last structures with an entry N ×_P X. It is row 1 of `descent-is-effectivity.md` §0 (S115; read).
@@ -226,6 +226,7 @@ Read in this order. The first five are the present rules and what follows from t
 - [kernel-soundness.md](kernel-soundness.md): soundness of the whole kernel, and conservativity by gluing (E11, C5⁺).
 - [desc-cell-match.md](desc-cell-match.md): the kernel's cells of Fib(S) and Desc^μ are the ones the descent theorems are about (S59(a), E11).
 - [inv-certificates-uses.md](inv-certificates-uses.md): which derivations rest on a cyclic certificate for `inv` (none in the kernel), and the condition that would exclude them (S95).
+- [naturality-along-directed-cells.md](naturality-along-directed-cells.md): (nat) along a directed cell between morphisms is derived when cells of dimension 3 or more are invertible, open without a bound; X ⊗ A is no counterexample (S111; argument level, unread).
 - [decidability-new-kernel.md](decidability-new-kernel.md): decidability of checking and uniqueness of types for the kernel as of 2026-12-23, rule by rule, with six display repairs P1–P6 (S110; argument level, unchecked).
 - [`descent-in-any-gap.md`](descent-in-any-gap.md): gluing along a cell in any gap, L ⊗ D¹ ⊗ R. Sound, derived for cellular R, missing only for variable R (the mirror); no finite datum for R ≠ ⊤.
 - [localisation-from-descent.md](localisation-from-descent.md): (LOC-fib)'s four conclusions, derived from descent along cartesian fibrations and transport on the lax comma (E32; argument level, checked).

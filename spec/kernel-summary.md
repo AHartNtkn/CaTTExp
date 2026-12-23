@@ -145,8 +145,7 @@ For a first Δ, a structure comes with a morphism ! : σ → t, and morphisms ar
 ```
 (form)     Δ first or last                     ⟹  U : ⋆ for each carrier,   υ : Δ[U]
 (lift)     σ : Δ[A]                            ⟹  [σ] : υ → σ  if Δ is first,      [σ] : σ → υ  if Δ is last
-(unit)     f : (L, U, R ▸ A),  Δ first         ⟹  [υ ; f] ≡ f                      [υ] ≡ 1_υ is the case f = 1
-           f : (W₁, …, Wₙ ▸ U),  Δ last        ⟹  [f ; υ] ≡ f
+(unit)     Δ first or last                     ⟹  [υ] ≡ 1_υ
 (nat)      Δ any signature,  σ : Δ[A],
            C a type over Γ, B, τ : Δ[B], h : σ → τ
            p : C[σ, 1_σ]                       ⟹  p⟨h⟩ : C            for every τ and h : σ → τ
@@ -158,16 +157,18 @@ A conclusion that is a structure or a morphism stands for one term for each carr
 
 **Notation.** The first structure is μΔ, with υ written η and [σ] written rec_σ. It is the **initial model**. The last structure is ∀Δ. If all targets of Δ are over Γ, Δ is called a **cone**. Its carrier is written W and is called the apex, ∀Δ is its **limit**, υ is written π and [c] is written Λc. For f : V → W, c ∘ f is the cone c with f put before it. A last structure with the carrier in a target is a **coinductive object**. A cell written ≅ is of type ≡.
 
-**Structures in multimaps.** In two cases a structure σ may be taken in multimaps, and f in (unit) may be one:
+**Inputs beside the carrier.** Multimaps have several inputs, and (lift) and (unit) have to say what they mean when the first or last structure is one of them. Two cases are enough, the disks and the residuals:
 ```
-Δ first, with one carrier X, unbased, every target X and every Sᵢ over Γ:
-           σ a structure in the multimaps (L, –, R ▸ A)              [σ] : (L, U, R ▸ A)
-Δ last, a cone in which every linear source is X itself:
-           σ a structure on a list W₁, …, Wₙ                         [σ] : (W₁, …, Wₙ ▸ U)
+(lift)     α a k-cell between multimaps (X⃗, Y⃗ ▸ A), in the gap after X⃗,  k ≥ 0
+                                               ⟹  [α] : (X⃗, ⟦Dᵏ⟧, Y⃗ ▸ A),    [α]|_{Dᵏ} ≡ α
+           Δ a cone of operations with linear source X,  σ a structure on W₁, …, Wₙ
+                                               ⟹  [σ] : (W₁, …, Wₙ ▸ ∀Δ),    [σ] ; υ_d ≡ σ_d
+(unit)     f : (X⃗, ⟦Dᵏ⟧, Y⃗ ▸ A)                ⟹  [f|_{Dᵏ}] ≡ f
+           f : (W₁, …, Wₙ ▸ ∀Δ),  the same Δ   ⟹  [f ; υ] ≡ f
 ```
-For all other signatures (unit) has only the case f = 1. In both cases the ends of the cells of Δ must be built from the earlier entries and terms over Γ by composites and coherences, for a cone also by lifts [–] into limits. L and R are lists of objects over Γ. *In the first case* σ gives a multimap (L, S₁, …, Sₙ, R ▸ A) for each operation, and for each cell a cell between such multimaps, whose ends are the values that u and v take on the earlier ones. The cells of [σ] say that [σ] with υ_e put into its middle input is ≡ to σ_e. *In the second case* σ gives a multimap with the list in place of X for each entry. For a cone with another linear source, the carrier is the tensor of the list. υ ; f and f ; υ are υ with f after or before it, with the ends of cells moved along coherences.
+f|_{Dᵏ} is the restriction of f to the cells of Dᵏ. Its components at a cell are moved by one coherence along the components at its two ends. A cone of operations is one without cells, and an operation d : (L⃗, X, R⃗ ▸ T) has the value σ_d : (L⃗, W₁, …, Wₙ, R⃗ ▸ T) on a list. A\C and C/A are such cones. The first case says that a k-cell between multimaps is a multimap with one more input ⟦Dᵏ⟧. It is called (shape), and by it what the rule says about maps holds for cells of every dimension. For all other signatures the same is derived, by currying the other inputs away (§11).
 
-**Diagrams as inputs.** Let Θ be a finite list of points and cells, of type → or ≡, whose boundaries are parallel terms over the earlier ones, built by composites and coherences. The free object ⟦Θ⟧ is the first structure of Θ, with the points placed as x : ( ▸ X). So a Θ-diagram in the multimaps (L, –, R ▸ A) is the same as a multimap (L, ⟦Θ⟧, R ▸ A). This instance of (lift) and (unit) is called (shape). In particular a k-cell between multimaps is a multimap with one more input ⟦Dᵏ⟧, and what the rule says about maps holds for cells of every dimension (§11).
+**Diagrams as inputs.** Let Θ be a finite list of points and cells, of type → or ≡, whose boundaries are parallel terms over the earlier ones. The free object ⟦Θ⟧ is the first structure of Θ, with the points placed as x : ( ▸ X). A Θ-diagram in the multimaps (L, –, R ▸ A) is the same as a multimap (L, ⟦Θ⟧, R ▸ A) (§11).
 
 **Instances.**
 ```
@@ -184,7 +185,7 @@ lim_Θ[θ] and colim_Θ[θ], for a finite context Θ, are the limit of the cone 
 *Abbreviations in a signature.*
 - d invertible, for one input: the further entries s, s′ : T → S, l : s ; d ≡ 1, r : d ; s′ ≡ 1.
 - `grpd_k` on a sort X over B: the two entries of Inv(ev_k), for the universal **vertical** k-cell of X, that is ev_k restricted to C_kX ×_{C_kB} C_{k−1}B. They say that a cell u of X of level ≥ k is invertible as soon as its image in B is an identity, and so as soon as that image is invertible. For X unbased this is the datum of §4. A map p : S → T has the relative datum if this holds for S over T. It holds for the structure map of a sort that carries it, for invertible maps, for maps with a `grpd_k` source, and for composites. A term that uses it displays it.
-- `⋆^{≤n}` on a sort: the entries s_X, ε_X of §9.
+- `⋆^{≤n}` on a sort: the entries s_X, ε_X of §9. For a sort X : `grpd_1` over a groupoid B, *n-truncated over B* is the datum that the (n+2)-fold iterated diagonal of X → B is invertible: a section of it, and at n = −2 an inverse. Its source is a limit of X (`notes/wanted-rows-second-batch.md` §3).
 
 A sort X, and μΔ, have an absolute datum m only when X is unbased or its base carries m.
 
@@ -280,7 +281,7 @@ So a product is the tensor with its mixed cells inverted. The map is the lift of
 (tensor)   Ξ has one entry e_a⃗ for each a⃗ = (a₁, …, aₙ), aᵢ an entry of Θᵢ
                              ⟹   Inv( [a₁ ⊗ … ⊗ aₙ] : ⟦Ξ⟧ → ⟦Θ₁⟧ ⊗ … ⊗ ⟦Θₙ⟧ )
 ```
-So the tensor of free objects is free on the pairs of their cells. Here a₁ ⊗ … ⊗ aₙ is the total cell of the chain of a₁, …, aₙ, of dimension Σ dim aᵢ: a coherence of the operation case, over the generic diagrams, followed by the universal multimap. Ξ is a finite list of cells as in *Diagrams as inputs* (§6), in an order by dimension. It is displayed, and the one condition on it is that these cells are a structure of Ξ, which the coherence rule checks by SC. For Θ₁ = Θ₂ = D¹, Ξ is a square with a lax cell in it, so a multimap (⟦D¹⟧, ⟦D¹⟧ ▸ A) is a lax square of A. What is assumed are the cases (D¹, Dʲ) and (Dʲ, D¹), j ≥ 1. The other pairs of disks follow (`notes/arrows-into-limits-as-shapes.md` §3.4), and from them all pasting contexts (ch. 8 §8.0 item 3 (iv)). For n = 1 the map is [υ] ≡ 1. The rule is stated for every list because it is one statement. That a diagram of one Θ is a multimap out of ⟦Θ⟧ is no case of it, but of (lift): see (shape) in §6.
+So the tensor of free objects is free on the pairs of their cells. Here a₁ ⊗ … ⊗ aₙ is the total cell of the chain of a₁, …, aₙ, of dimension Σ dim aᵢ: a coherence of the operation case, over the generic diagrams, followed by the universal multimap. Ξ is a finite list of cells as in *Diagrams as inputs* (§6), in an order by dimension. It is displayed, and the one condition on it is that these cells are a structure of Ξ, which the coherence rule checks by SC. For Θ₁ = Θ₂ = D¹, Ξ is a square with a lax cell in it, so a multimap (⟦D¹⟧, ⟦D¹⟧ ▸ A) is a lax square of A. What is assumed are the cases (D¹, Dʲ), j ≥ 1. The other pairs of disks follow by induction (`notes/reviews/cells-of-structures-design-check-2026-12-23.md` §1.2), and from them all pasting contexts (ch. 8 §8.0 item 3 (iv)). For n = 1 the map is [υ] ≡ 1. The rule is stated for every list because it is one statement. That a diagram of one Θ is a multimap out of ⟦Θ⟧ is no case of it, but of (lift) (§6).
 
 With the rule for maps it says what an arrow into a limit is: an arrow into the limit without its last cell r, with a cell that fills the square of the arrow and r (§11).
 
@@ -313,7 +314,7 @@ Coherence insertion, tactics and every other producer of kernel terms are untrus
 | §4: object data | the `grpd_1` datum, as a context | no |
 | §5: opaque definitions | yes | yes |
 | §6: signatures, (form), (lift), (unit), (nat), (nat-β) | own table, for signatures with one source for each operation, cells of dimension ≤ 3, and no nested structures; (unit) at f = 1 | no: a rule with a limit over a variable model, for initial models, and for limits of diagrams of dimension ≤ 2 |
-| §6: structures in multimaps, coinductive objects, Core | no | no |
+| §6: (lift), (unit) with inputs beside the carrier, coinductive objects, Core | no | no |
 | §6: Img, (img), (cells) | no | no: it has a rule for full subobjects in their place |
 | §7: Fib(X), maps of fibrations | as contexts (`FibData.v`) | no |
 | §7: (effective) | no | no |
@@ -455,7 +456,8 @@ No rule or derivation may use these. Each wanted one is an open question in `not
 
 ### First and last structures (ch. 9 §9.3, `notes/ad-hoc-primitives.md` §2.3)
 
-- **Uniqueness.** Any two morphisms υ → σ (first) or σ → υ (last) are joined by a cell of type ≡, and so on at every level. For the first level: (nat-c) at c := [–], the lift over the variable structure, and (unit).
+- **Uniqueness.** Any two morphisms υ → σ (first) or σ → υ (last) are joined by a cell of type ≡, and so on at every level. For the first level: every morphism h : υ → τ has h ≡ [τ], by (nat) at the type h ≡ [τ], which at h = 1_υ is (unit). For Δ last and h : σ → τ, h ; [τ] ≡ [σ] by (nat), and τ := υ gives h ≡ [σ]. So [υ ; f] ≡ f for a map f out of a first structure, and [f ; υ] ≡ f for a map f into a last one, where υ ; f and f ; υ are the structures that make f a morphism.
+- **Structures in multimaps** (`notes/morphisms-by-contraction.md` §7). Let Δ be first, unbased, with one carrier, every target X and every source over Γ. A structure σ of Δ in the multimaps (L, –, R ▸ A) gives [σ] : (L, U, R ▸ A), unique up to ≡: curry σ to a structure on L\A/R, lift and evaluate. This covers diagrams as inputs. Let Δ be a cone in which every linear source is X. A structure on a list W₁, …, Wₙ gives [σ] : (W₁, …, Wₙ ▸ U), unique up to ≡: it is a structure on the tensor of the list.
 - **Naturality of terms.** T(h) is defined as S(h) was in §6. Let c be a term over Γ, Δ and h : σ → τ.
 ```
 (nat-c)       c : (S₁, …, Sₙ ▸ T)                ⟹  nat_c(h) : c[σ] ; T(h) ≡ (S₁(h), …, Sₙ(h)) ; c[τ]
@@ -478,7 +480,7 @@ No rule or derivation may use these. Each wanted one is an open question in `not
                                                ⟹  [φ, m] : f → f′,     [φ, m] ; p ≡ φ,     mv([φ, m] ; υ_r) ≡ m
 (unit→)    λ : f → f′                          ⟹  [λ ; p, mv(λ ; υ_r)] ≡ λ
 ```
-For r : u → v, ∂(φ, r) is (f ; υ_r) · (φ ; v) → (φ ; u) · (f′ ; υ_r). In general it is the type of the total cell of the chain of φ and r, with its faces moved along the cells nat_u(p) : u[υ|Δ₀] ≡ p ; u[υ₀]. φ and r stand in neighbouring gaps. *Proof:* an arrow into U is a structure of Δ on (W, ⟦D¹⟧). Its value at r is a multimap with the neighbouring inputs ⟦D¹⟧ and ⟦Dʲ⟧, which (tensor) turns into one cell (`notes/arrows-into-limits-as-shapes.md` §3). With the datum, or at another source, the first sentence is still right and gives the description there: with the datum, the component at the carrier must be invertible too.
+For r : u → v, ∂(φ, r) is (f ; υ_r) · (φ ; v) → (φ ; u) · (f′ ; υ_r). In general it is the type of the total cell of the chain of φ and r, with its faces moved along the cells nat_u(p) : u[υ|Δ₀] ≡ p ; u[υ₀]. φ and r stand in neighbouring gaps. *Proof:* an arrow into U is a structure of Δ on (W, ⟦D¹⟧). Its value at r is a multimap with the neighbouring inputs ⟦D¹⟧ and ⟦Dʲ⟧, which (tensor) turns into one cell (`notes/arrows-into-limits-as-shapes.md` §3). At another linear source S(X) an arrow into U is still a structure on W ⊗ ⟦D¹⟧, whose value at r has the source S(W ⊗ ⟦D¹⟧). If U has the `grpd_k` datum, W ⊗ ⟦D¹⟧ carries no structure in general, and an arrow into U of level ≥ k is |c| for a cell c of type ≡, given by uniqueness.
 
 A source written with a colimit, a ⊗ or a nested initial model can be written with `lim` sources only: a map out of a colimit is its components, a map out of a ⊗ is a multimap, and for μΔ′ in a source one adds the entries of Δ′ to Δ (`notes/signatures-reduced.md` §3).
 

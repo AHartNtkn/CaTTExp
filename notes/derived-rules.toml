@@ -275,7 +275,7 @@ proof = "notes/invertible-cells-by-coherence.md"
 
 [[rule]]
 name = "CORE-cons"
-proof = "spec/06-limits-representables.md"
+proof = "notes/spec-status.md"
 [rule.uses]
 "constant map monic" = "because |V| is one and Y → [⟦D¹⟧, Y] is monic"
 "form" = "extends to a section of E → |V|"
@@ -283,13 +283,13 @@ proof = "spec/06-limits-representables.md"
 
 [[rule]]
 name = "CORE-η"
-proof = "spec/06-limits-representables.md"
+proof = "notes/spec-status.md"
 [rule.uses]
 "CORE-cons" = "((CORE-cons) at ε_{ι∘f})"
 
 [[rule]]
 name = "CORE-uni"
-proof = "spec/06-limits-representables.md"
+proof = "notes/spec-status.md"
 [rule.uses]
 "cells" = "For a general W it uses (gen) (§6.8)."
 "CORE-cons" = "v is monic."

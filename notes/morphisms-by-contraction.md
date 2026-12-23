@@ -1,6 +1,6 @@
 # Morphisms of structures by contraction: no program for their type
 
-*2026-12-23, "Make the kernel uniform in CaTT style". Question of "Prove SUB's binder laws", from the Rocq port: the clause for h_u at a composite needs a chain of coherences in dimension ≥ 2, so a naturality engine in the trusted text. Can h_u be nat_u(h) in every case? Argument level. §§1–5 are **read** (`reviews/morphisms-by-contraction-check-2026-12-23.md`; decidability: `decidability-new-kernel.md` §4.8) and on the sheet. §7 is unread and not on the sheet.*
+*2026-12-23, "Make the kernel uniform in CaTT style". Question of "Prove SUB's binder laws", from the Rocq port: the clause for h_u at a composite needs a chain of coherences in dimension ≥ 2, so a naturality engine in the trusted text. Can h_u be nat_u(h) in every case? Argument level. §§1–5 are **read** (`reviews/morphisms-by-contraction-check-2026-12-23.md`; decidability: `decidability-new-kernel.md` §4.8) and on the sheet. §7 is read too (`reviews/multimap-structures-contraction-check-2026-12-23.md`, with its addition U1: outside the two lines (unit) is stated at f = 1 only) and on the sheet. Soundness: `reviews/morphisms-by-contraction-soundness-2026-12-23.md`.*
 
 ## 0. Answer
 
@@ -70,10 +70,10 @@ where ⟨h⟩ is the rule for the entries before e. S(h) := h_X at a carrier, S(
 - *It is no addition.* Two rules are replaced by two of the same strength, and one program leaves the trusted base: the case split for h_u, the recursion for T(h), the recursion for the unit cell, and mv in the type of a morphism.
 - *Uniformity.* The kernel then has one idea for coherence and for naturality: a generic arrow is contracted to an identity, and the term there is the one that was given.
 
-## 6. What is left
+## 6. Two remarks
 
-- A reading of §7.
-- Then the sheet's *Structures in multimaps*. Owner: this thread.
+- *Morphisms are pseudo.* The rule needs h_e to be of type ≡. For lax morphisms it is false (`reviews/morphisms-by-contraction-soundness-2026-12-23.md` §2.2).
+- *Covariance is semantic.* By induction on the grammar, a covariant expression is a functor on the structures: carriers, μ, ∀, N ×_P X, and residuals by objects over Γ (same note, C-1).
 
 ## 7. Structures in multimaps
 

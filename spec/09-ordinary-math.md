@@ -252,8 +252,7 @@ A cell of type ≡ between two morphisms is a cell for each carrier, and one lev
 ```
 (form)     Δ first or last                          ⟹   U_Δ : ⋆ for each carrier,   υ : Δ[U_Δ]
 (lift)     σ : Δ[A]                                 ⟹   [σ] : υ → σ   if Δ is first,       [σ] : σ → υ   if Δ is last
-(unit)     f : (L, U, R ▸ A),   Δ first             ⟹   [υ ; f] ≡ f                       ([υ] ≡ 1_υ is the case f = 1)
-           f : (W₁, …, Wₙ ▸ U),   Δ last            ⟹   [f ; υ] ≡ f
+(unit)     Δ first or last                          ⟹   [υ] ≡ 1_υ
 (nat)      Δ any signature,   σ : Δ[A],
            C a type over Γ, B, τ : Δ[B], h : σ → τ
            p : C[σ, 1_σ]                            ⟹   p⟨h⟩ : C            for every τ and h : σ → τ
@@ -263,17 +262,18 @@ A conclusion that is a structure or a morphism stands for one operation symbol f
 - **(nat) and (nat-β)** are stated for every signature with covariant sources and targets, whether or not it is first or last. C is a type of multimaps or of cells (→ or ≡, of any dimension) between multimaps. *Condition:* the sources of C are over Γ, and its target is a covariant expression of the grammar above in the carriers B, or a linear source over them. The terms in the target may mention τ and h, and the ends of C are any terms. C is written in the term, like the type of a coherence. h is a morphism, never a cell between morphisms.
 - **What (nat) says.** To give a cell for every morphism out of σ, give it for the identity. It has the form of the coherence rule with contraction (chapter 3, §3.2). There a cell c : u ≡ y with y a variable is contracted to refl_u, here a morphism h : σ → τ with τ generic is contracted to 1_σ. (nat-β) corresponds to (coh-β). A cell of type ≡ can be contracted in any type. A map can be contracted only in a covariant one: with a source B, or a target such as B\A, every map h would get a retraction. *In the model* the pairs (τ, h) form the coslice under σ, C is a functor on it, and p⟨h⟩ is C applied to the unique map 1_σ → h (`notes/morphisms-by-contraction.md` §4; `notes/reviews/morphisms-by-contraction-check-2026-12-23.md`).
 - **What (nat-β) is for.** Without it nothing says which cell (nat) gives, and canonicity fails.
-- **Structures in multimaps.** In two cases a structure σ may be taken in multimaps, and f in (unit) may be one. For every other signature (unit) has only the case f = 1.
+- **Inputs beside the carrier.** A multimap has several inputs, and the rule has to say what it means when the first or last structure is one of them. It says so in two cases only:
   ```
-  Δ first, with one carrier X, unbased, every target X and every Sᵢ over Γ:
-             σ a structure in the multimaps (L, –, R ▸ A)              [σ] : (L, U, R ▸ A)
-  Δ last, a cone in which every linear source is X itself:
-             σ a structure on a list W₁, …, Wₙ                         [σ] : (W₁, …, Wₙ ▸ U)
+  (lift)     α a k-cell between multimaps (X⃗, Y⃗ ▸ A), in the gap after X⃗,  k ≥ 0
+                                                 ⟹  [α] : (X⃗, ⟦Dᵏ⟧, Y⃗ ▸ A),    [α]|_{Dᵏ} ≡ α
+             Δ a cone of operations with linear source X,  σ a structure on W₁, …, Wₙ
+                                                 ⟹  [σ] : (W₁, …, Wₙ ▸ ∀Δ),    [σ] ; υ_d ≡ σ_d
+  (unit)     f : (X⃗, ⟦Dᵏ⟧, Y⃗ ▸ A)                ⟹  [f|_{Dᵏ}] ≡ f
+             f : (W₁, …, Wₙ ▸ ∀Δ),  the same Δ   ⟹  [f ; υ] ≡ f
   ```
-  - *What such a structure is.* In the first case an operation gives a multimap (L, S₁, …, Sₙ, R ▸ A), and a cell gives a cell between such multimaps, with the ends that u and v take on the earlier values. So u and v must be built from the earlier entries and terms over Γ by composites and coherences. Then X stands in them as a target only, and the coherence rule over planar trees carries L and R along. In the second case an entry gives a multimap with the list in place of X, and u and v may also use lifts [–] into limits.
-  - *Why one carrier.* With several carriers and sources over Γ, the entries at different carriers have nothing to do with each other, so the signature is a list of signatures with one carrier.
-  - *Other linear sources.* For a source A × X, or N ×_P X, and when the carrier has the `grpd_k` datum, the carrier has to be one object, and it is the tensor of the list.
-  - *No added strength.* The first case follows from the second and from (lift) without L and R, given that a k-cell between multimaps is a multimap with one more input ⟦Dᵏ⟧: curry σ to a structure on L\A/R, its cells by "Cells of maps into a limit" below, lift, and evaluate. That statement is itself the first case at Δ := Θ (*Diagrams as inputs* below). (`notes/sheet-as-one-design.md` §2; read in `notes/reviews/sheet-as-one-design-s2-check-2026-12-23.md`.)
+  - *The first case,* (shape): a k-cell between multimaps is a multimap with one more input ⟦Dᵏ⟧, in the gap where the cell stands. The ends of the cells of Dᵏ are earlier cells of Dᵏ. So [α]|_{Dᵏ} ≡ α is one cell of type ≡ for each of them, moved by one coherence along the two at its ends.
+  - *The second case* contains the residuals A\C and C/A. A cone of operations has no cells. The value of an operation d : (L⃗, X, R⃗ ▸ T) on a list is a multimap (L⃗, W₁, …, Wₙ, R⃗ ▸ T).
+  - *All other signatures* are derived by currying ("Structures in multimaps" below). The rule had them before, with a description of the values that composite ends take, which is a program in the type of a rule.
   - Below, "W" stands for a list where this is allowed.
 
 **Notation.** The rest of the spec uses these names.
@@ -289,7 +289,10 @@ A **cone** is a last signature with all targets over Γ. A structure on W is a c
 **Derived** (`notes/ad-hoc-primitives.md` §2.3; `notes/morphisms-by-contraction.md` §3).
 - **Naturality of terms, (nat-c).** For a multimap c : (S₁, …, Sₙ ▸ T) over Γ, Δ and h : σ → τ there is nat_c(h) : c[σ] ; T(h) ≡ (S₁(h), …, Sₙ(h)) ; c[τ]. It is (nat) at this type: the sources are Sᵢ(A), the target is T(B), and at h = 1_σ the two sides are joined by a unit coherence contracted along T(1) ≡ 1 and S(1) ≡ 1. For a cell c between multimaps there is nat_c(h) : (S⃗(1) ; c[σ])⟨h⟩ ≡ S⃗(h) ; c[τ] in the same way. So every term over a signature is natural.
 - **Determination.** Let t, t′ : C be terms over Γ, B, τ, h, with C as in (nat). If t ≡ t′ at h = 1_σ, then t ≡ t′: use (nat) at the type t ≡ t′. *Cases:* p⟨h⟩ ≡ p ; T(h) for a multimap p into T(A). nat_d(h) ≡ h_d at an entry d. nat_c at a composite or a coherence is any pasting of the nat of its arguments.
-- **Uniqueness.** Any two morphisms h, h′ : υ → σ (first), or σ → υ (last), are ≡, and so are any two cells of type ≡ between them, at every level (Lemma U). *Proof of the first level.* [–] is a term over the variable structure. For *first*, (nat-c) gives [υ] ; h ≡ [σ], and [υ] ≡ 1. For *last* it gives h ; [υ] ≡ [σ].
+- **Uniqueness.** Any two morphisms h, h′ : υ → σ (first), or σ → υ (last), are ≡, and so are any two cells of type ≡ between them, at every level (Lemma U). *Proof of the first level.* For *first*, let h : υ → τ be a morphism. The type h_X ≡ [τ]_X has its source U over Γ and its target B, and at h = 1_υ it is (unit). So (nat) gives h ≡ [τ]. For *last*, let h : σ → τ be a morphism. The type h ; [τ] ≡ [σ] has its source and its target over Γ, and at h = 1_σ it is a unit coherence. So (nat) gives h ; [τ] ≡ [σ], and τ := υ with [υ] ≡ 1 gives h ≡ [σ].
+- **Structures in multimaps** (`notes/morphisms-by-contraction.md` §7; read in `notes/reviews/multimap-structures-contraction-check-2026-12-23.md`).
+  - *First, with inputs beside it.* Let Δ be first, with one carrier X, unbased, every target X and every Sᵢ over Γ. A structure σ in the multimaps (L, –, R ▸ A) gives [σ] : (L, U, R ▸ A), unique up to ≡. An operation of σ is a multimap (L, S⃗, R ▸ A) and curries to (S⃗ ▸ L\A/R). A cell of σ is, by (shape), a multimap with one more input, and curries in the same way. So σ is a structure on L\A/R. Lift it and evaluate.
+  - *Last, on a list.* Let Δ be a cone in which every linear source is X itself. A structure on W₁, …, Wₙ is a structure on W₁ ⊗ … ⊗ Wₙ, by the universal property of ⊗ and (shape) for the cells. So it gives [σ] : (W₁, …, Wₙ ▸ U), unique up to ≡. For another linear source, A × X or N ×_P X, or a carrier with the `grpd_k` datum, the carrier has to be one object.
 - **Change of structure.** For h : σ → τ: [σ] ; h ≡ [τ] (first), h ; [τ] ≡ [σ] (last).
 - **Composites.** nat_c(f ; h) is the composite of nat_c(f) and nat_c(h), and T(f) ; T(h) ≡ T(f ; h).
 - **(uniq), for cones.** Λc satisfies π ∘ Λc ≡ c, which is that it is a morphism. If f, g : W → ∀Φ and θ : π ∘ f ≡ π ∘ g, there is u(θ) : f ≡ g with π ∘ u(θ) ≡ θ: f and g are both morphisms to υ from the cone π ∘ f, g by θ, and uniqueness joins them as morphisms. At θ := the cell of Λ(π ∘ f) this is η_f : Λ(π ∘ f) ≡ f. Naturality of Λ in W is derived in the same way.
@@ -306,12 +309,12 @@ A **cone** is a last signature with all targets over Γ. A structure on W is a c
 | β_σ | π ∘ Λ ≡ 1, then (nat-c) at rec_σ |
 | cone_h | rec_σ ; h ≡ rec_τ |
 
-**Diagrams as inputs, (shape).** Let Θ be a finite list of points and cells, of type → or ≡, whose boundaries are parallel terms over the earlier ones: variables, identities, refl, composites. ⟦Θ⟧ is the first structure of Θ, with the points placed as operations x : ( ▸ X). A **Θ-diagram** in the multimaps (A, –, B ▸ T) is a structure of Θ there: a multimap (A, B ▸ T) for each point and a cell for each cell. So (lift) and (unit) with inputs beside the carrier say
+**Diagrams as inputs.** Let Θ be a finite list of points and cells, of type → or ≡, whose boundaries are parallel terms over the earlier ones. ⟦Θ⟧ is the first structure of Θ, with the points placed as operations x : ( ▸ X). A **Θ-diagram** in the multimaps (A, –, B ▸ T) is a structure of Θ there: a multimap (A, B ▸ T) for each point and a cell for each cell. So "Structures in multimaps" says
 ```
               ϑ a Θ-diagram in (A, –, B ▸ T)              ⟹   [ϑ] : (A, ⟦Θ⟧, B ▸ T),   [ϑ]|_Θ ≡ ϑ
               f : (A, ⟦Θ⟧, B ▸ T)                         ⟹   [f|_Θ] ≡ f
 ```
-where f|_Θ is υ ; f, the restriction of f to the generators. This instance is called (shape), and [ϑ] is also written rec ϑ. It says that a k-cell between multimaps is a multimap with one more input ⟦Dᵏ⟧. Boundaries must be terms and not only variables: the free object on an n-loop, n ≥ 2, is Sⁿ = ⟦x, c : refl ≡ refl⟧. That points are operations ( ▸ X) and not maps ⊤ → X matters: with maps, the first line would say that an input ⊤ can be left out, which is (A1).
+where f|_Θ is υ ; f, the restriction of f to the generators. [ϑ] is also written rec ϑ. At Θ = Dᵏ this is the rule (shape), and for other Θ it is derived. Boundaries must be terms and not only variables: the free object on an n-loop, n ≥ 2, is Sⁿ = ⟦x, c : refl ≡ refl⟧. That points are operations ( ▸ X) and not maps ⊤ → X matters: with maps, the first line would say that an input ⊤ can be left out, which is (A1).
 
 **Cells of maps into a limit.** An arrow between maps W → ∀Φ is a structure of Φ on (W, ⟦D¹⟧) with given ends, by (lift) and (shape). Its value at a cell entry r of dimension j, with source the carrier, is a multimap with the neighbouring inputs ⟦D¹⟧ and ⟦Dʲ⟧, which (tensor) of chapter 8, §8.0 turns into one cell. So these arrows are given by the derived rules (lift→) and (unit→) of `kernel-summary.md` §11 (`notes/arrows-into-limits-as-shapes.md` §3), and k-cells follow by iteration. For an entry r : u → v an arrow is an arrow φ of the earlier entries with a filler of the square of φ and r. For an operation, such as the evaluation of A\C, a k-cell is a value at the sources with ⟦Dᵏ⟧ added, by the rule for maps and (shape), with its ends corrected by uniqueness. The description of a k-cell as a structure on (W, ⟦Dᵏ⟧) with given ends agrees with this (`kernel-summary.md` §11, "Cells of cones"; `notes/higher-from-lemma-u.md`). A cell so given is written Λθ. It is unique up to ≡, it has the direction of θ, and it is invertible when θ is.
 

@@ -227,15 +227,13 @@ conditions = [
 
 [[rule]]
 name = "unit"
-read = "8a5b59bdb7e7"
-proof = "notes/reviews/sheet-as-one-design-s2-check-2026-12-23.md"
-proves = "The clause [f ; υ] ≡ f does, and it is enough."
-where = ["**Structures in multimaps.** In two cases a structure σ may be taken in multimaps"]
+proof = "notes/reviews/multimap-structures-contraction-check-2026-12-23.md"
+proves = "**Currying works, and §7 holds.**"
+where = ["**Inputs beside the carrier.** Multimaps have several inputs"]
 conditions = [
-  { proof = "*Lists are for cones in which the linear source is X itself.*", rule = "Δ last, a cone in which every linear source is X itself:" },
-  { proof = "*The ends of cells* must be composites and coherences for cones too, or lifts into limits.", rule = "by composites and coherences, for a cone also by lifts [–] into limits" },
-  { proof = "*One carrier is no restriction.*", rule = "Δ first, with one carrier X, unbased" },
-  { proof = "where the boundary of a cell is a pair of parallel *terms* over the earlier entries", rule = "whose boundaries are parallel terms over the earlier ones", in = "notes/brep-without-higher-cells.md" },
+  { proof = "In the Dᵏ line every cell entry has entries as its ends.", rule = "α a k-cell between multimaps (X⃗, Y⃗ ▸ A), in the gap after X⃗" },
+  { proof = "In the cone line there are no cell entries, so nothing has ends.", rule = "A cone of operations is one without cells" },
+  { proof = "So outside the two lines, (unit) stays at f = 1", rule = "Δ first or last                     ⟹  [υ] ≡ 1_υ" },
 ]
 
 [[rule]]

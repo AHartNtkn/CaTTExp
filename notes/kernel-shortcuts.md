@@ -54,9 +54,15 @@ The elaborator does not build the terms of (T-init) and (T-hom-pt) yet. The nati
 - **10: merge** into one rule, once the side conditions at J = pt have been compared.
 
 **Not known to be derivable, and worth settling.** Each may turn out to be a shortcut.
+<<<<<<< HEAD
+- **(tr-cc)** and **(DESC-cc)**: §4 below. (EQ-pt) gives (tr-cc) at points and arrows, but not at every level.
+- **`clock`**: **argued derivable 2026-12-22** (`coh1-and-clock.md` §2, unchecked), from a cyclic certificate for Inv. The prefix stays in the finite list, and the growing degree is absorbed by replacing the generic target b with [⟦D¹⟧, b]. The format must allow a transposed member.
+- **(S-coh₁)**: **argued derivable 2026-12-22** (`coh1-and-clock.md` §1, unchecked), from (CYL-ind) and two templates per scheme. Only the rule restricted to schemes without ∀-clauses with parameters comes out.
+=======
 - **(tr-cc)** and **(DESC-cc)**: §4 below. No derivation is known, but each can be absorbed into the rule beside it. (EQ-pt) cannot be used, because its own derivation uses (tr-cc).
 - **`clock`**: a certificate for an infinite tower of inverses. Certificates of schemes are read as greatest fixed points too, so it may be an instance of a cyclic certificate. In `clock` the prefix grows at each step, and a certificate has finitely many templates, so the template needs a generic cell for the prefix.
 - **(S-coh₁)**: a certificate with one template per globe, provided that certificates may use coherences for clause cells without appealing to (S-coh₁) themselves.
+>>>>>>> origin/main
 
 **Checked and primitive:** (coh), (COH-inv), (OP-ps), (PS-fac), (INV⇒PS), (LIFT-inv), (S-mark), (S-intro), (S-proj), (S-∀), certificates and (PROP), (CYL-ind) at one entry, the five rows of (LIFT) with their objects, legs and marks, (BREP-cone), (FIB-tr), (tr-mark), (LOC-fib) (derivable only over a finite pasting base, spec §9.2), planar substitution, (SLOT-coh⊗), (A1), (C1′). "Primitive" here means that no derivation is known, or that a countermodel is cited in the chapter.
 

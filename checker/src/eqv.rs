@@ -405,7 +405,7 @@ impl Checker {
             Tm::Des(..) => Err("an inverse projection (gone: |c⁻¹| replaces it)".into()),
             Tm::Opq(..) => Err("an opaque head (opq-mark: an opaque definition exports Inv)".into()),
             Tm::Ev(..) => Err("evidence (gone: terms of type Inv replace it)".into()),
-            _ => Err("another former".into()),
+            n => Err(format!("another former: {}", format!("{:?}", n).split(|c: char| !c.is_alphanumeric()).next().unwrap_or(""))),
         }
     }
 
@@ -547,24 +547,65 @@ impl Checker {
             },
             _ => return Err("OP-inv: a top cell that is not an arrow".into()),
         };
-        for (j, e) in es.iter().enumerate() {
-            if j == i {
-                continue;
+        // the variables that move with g′: g′, and the targets of later top
+        // cells that are identities starting at a moved variable (those
+        // cells become 1_b)
+        let mut moved = vec![gt];
+        let mut ids: Vec<usize> = vec![];
+        loop {
+            let mut changed = false;
+            for (j, e) in es.iter().enumerate() {
+                if j == i || ids.contains(&j) || moved.contains(&j) {
+                    continue;
+                }
+                let mut vs = vec![];
+                self.lvls_in_ty(e.ty, &mut vs);
+                if !vs.iter().any(|v| moved.contains(&(*v as usize))) {
+                    continue;
+                }
+                let ok = tops.contains(&j) && self.is_identity(sig[j]) && match self.st.tyd(e.ty).clone() {
+                    Ty::Arr(_, a, b) => match (self.st.tmd(a).clone(), self.st.tmd(b).clone()) {
+                        (Tm::Lvl(a), Tm::Lvl(b)) if moved.contains(&(a as usize)) => {
+                            moved.push(b as usize);
+                            true
+                        }
+                        _ => false,
+                    },
+                    _ => false,
+                };
+                if !ok {
+                    // a target of an identity may be mentioned by its own cell only
+                    let is_tgt_of_id = ids.iter().any(|&k| match self.st.tyd(es[k].ty) {
+                        Ty::Arr(_, _, b) => matches!(self.st.tmd(*b), Tm::Lvl(x) if *x as usize == j),
+                        _ => false,
+                    });
+                    if !is_tgt_of_id {
+                        return Err(format!("OP-inv: the target of top cell {} occurs in entry {} (telescope ind not built)", i, j));
+                    }
+                    continue;
+                }
+                ids.push(j);
+                changed = true;
             }
-            let mut vs = vec![];
-            self.lvls_in_ty(e.ty, &mut vs);
-            if vs.contains(&(gt as u32)) {
-                return Err(format!("OP-inv: the target of top cell {} occurs in entry {} (telescope ind not built)", i, j));
+            if !changed {
+                break;
             }
         }
         let (cx, dx) = self.inv_ev(sig[i])?;
         let g = sig[gs];
         let bty = self.infer(g)?;
         let sig0 = sig.clone();
+        let ids2 = ids.clone();
+        let moved2 = moved.clone();
         let mut hb = move |ck: &mut Checker, b: TmId, al: TmId| -> R<TmId> {
             let mut s = sig0.clone();
-            s[gt] = b;
+            for &m in &moved2 {
+                s[m] = b;
+            }
             s[i] = al;
+            for &j in &ids2 {
+                s[j] = ck.id(b)?;
+            }
             let r = ck.st.tm(Tm::Coh(h, s));
             ck.infer(r)?;
             Ok(r)

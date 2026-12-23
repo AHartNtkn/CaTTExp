@@ -238,7 +238,12 @@ Wanted, by the default to the most general version. The same rule gives them, as
 
 ### 2.4 The rules about objects and their cells: final form
 
-*2026-12-23, set B of `one-comparison-principle.md`, which has passed one reading. Argued. It goes into the spec when its rows for soundness, canonicity and naturality are done.*
+*2026-12-23, set B of `one-comparison-principle.md`, which has passed one reading. Argued. The three rows are done:*
+- *soundness, also in a context, and that the fibre of D over n is the n-globe:* `reviews/cells-rule-soundness-2026-12-23.md`;
+- *canonicity:* `canonicity-new-kernel-assembled.md` §§13, 13.1. It does not need G to preserve Cell;
+- *naturality:* `theorem-r-proof.md` P8′. Cell is computed pointwise, since ℕ and D are constant.
+
+*It goes into the spec after the first-or-last rule, which it uses.*
 
 **Two objects, both made by the rule of §2.3.**
 ```

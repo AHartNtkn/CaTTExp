@@ -2837,7 +2837,9 @@ For `reviews/slot-coh-package-second-reading-2026-12-23.md` §3, last paragraph.
 
 No model structure on Gl's pairs is used. That Gl is not presentable is irrelevant, because nothing is solved for in Gl: the syntactic side is fixed, the displayed side is a lift along s, and the only solving happens in 𝒱.
 
-## 58. Does canonicity still need the span translation, and so (SLOT-coh⊗)? [in-house, 2026-12-23, argument level, unchecked]
+## 58. Does canonicity still need the span translation, and so (SLOT-coh⊗)? [in-house, 2026-12-23, argument level, unchecked; **corrected the same day, see the box**]
+
+> **Correction (after `hr-without-a-rule.md` §2.6, PR 2571).** The translation is still needed at J ≠ pt. But the step below that "(CYL-ind) cannot supply the square, because it transports only along `inv` cylinders" is wrong. The legs e are directed, but the translation's squares s_f are `inv`. So the naturality cells N_i are (CYL-ind) on the telescope δ ⇝ δ′, whose cells are the `inv` squares, substituted afterwards. The remaining cells R_i, B₁, B₂ are coherence-case (SLOT-coh) heads over Π with a unary node inserted, directed spine cells included. So every (HR) cell the translation uses is built from bare and combined-form (SLOT-coh) heads, (CYL-ind) with comp, and CaTT's `coh`, at [1], [1]ⁿ, Λ and [2]. **(SLOT-coh⊗) is then not needed by canonicity, and Claim H is not needed for that.** Both are argued and await the check of §§2.3–2.6 by "Build comparison cells for closed binders". What stays true below: J = pt needs nothing, and J ≠ pt needs the translation. The new dependency is (CYL-ind)'s own row at cube shapes (§46.3 step 5).
 
 **Answer: at J = pt no, at J ≠ pt yes.** So (SLOT-coh⊗) can leave once Claim H of `hr-without-a-rule.md` holds, and not before. The marked gluing alone does not cover chapter 8 inside binder bodies.
 
@@ -2862,6 +2864,8 @@ No model structure on Gl's pairs is used. That Gl is not presentable is irreleva
    - The head's glued value is a lift along E_A → R_A against π_• over the syntactic value k[τ]. It exists and is unique up to contractible choice.
 3. **The comparison ω (W4).** It is made in E_D. By the second clause of (Syn-Pair), the syntactic component of d at p_A is joined to k[τ] by a cell ω of D. G(ω) is invertible, and it is lifted along s relative to the boundary. ω is not made in 𝒱, because G is only lax monoidal.
 4. *(S), (E), (I)* are as in §57, with the extension to Ê_A recorded. At `inv` entries of a nested head, the extension to 𝔼 is recorded too (Z2).
+
+*Does `hr-without-a-rule.md` §2.6 give clause 1?* No, but it gives part of what clause 1 needs. It builds each comparison cell that the translation uses as a term, directed spine cells included. So the operations of the directed action exist as combined-form heads with (CYL-ind). Clause 1 asks for more than operations: a coherent pair structure at all levels, that is, rectification of the algebra over 𝒪. §2.6 constructs finitely many cells at each shape and does not produce that coherence. Even with Claim H, which would make every coherence over an aspherical context a term, the rectification step stays. Nor can clause 1 be avoided for Gl in this way. The extension of d along E_A → Ê_A (W2) produces a filler that is not a paste of existing terms, and the syntactic paste realizing p would be k[τ] itself. So Gl needs a pair target, which W3 item 3 gets from clause 1. The outbox prompt `conjectures/outbox/contractible-planar-pair-operads.md` is therefore still the open step. §2.6 supplies the operations it assumes.
 
 **(Syn-Pair) [owned here; slot side with "Settle chapter 8's multimap judgment"].** *Clause 1:* E_D, with its chosen ⊗, slot action and directed cells, is an object of Pair. *Clause 2:* for Π planar and closed τ, the map P_Π → E_D sends p to a cell joined to k[τ] by a derivable invertible cell, relative to its boundary.
 

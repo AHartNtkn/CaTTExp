@@ -254,3 +254,28 @@ Proof. vm_compute. reflexivity. Qed.
 Example root_leaf_composite_refused : accepts RL (c_ RL rl_base) rl_base = false.
 Proof. vm_compute. reflexivity. Qed.
 (* Cells at several vertices in other gaps, with open inputs: Core/PlanarWordExamples.v. *)
+
+(* A cell of dimension 2 between maps at the root over a cell at a nullary leaf.
+   X Z = 0 1, m m' : (X ▸ Z) (2, 3), α β : m ⇒ m' (4, 5), Γ : α ⇛ β (6),
+   p p' : ( ▸ X) (7, 8), a : p ⇒ p' (9). Γ ◃ p : (p ◃ α) ⇛ (p ◃ β) is the input word
+   with Γ's globe at the root, one way only. *)
+Definition GR : Ctx K := extend (extend (extend (extend (extend (extend (stars 2) (hom [0] 1)) (hom [0] 1))
+  (arr (hom [0] 1) (var 2) (var 3))) (arr (hom [0] 1) (var 2) (var 3))) (arr (arr (hom [0] 1) (var 2) (var 3)) (var 4) (var 5))) (hom [] 0).
+Definition gamma_p : Ty K := arr (arr (hom [] 1) (mp 2 7) (mp 3 7)) (wal 2 3 4 7) (wal 2 3 5 7).
+Example gamma_whisker : accepts GR (c_ GR gamma_p) gamma_p = true.
+Proof. vm_compute. reflexivity. Qed.
+Definition gamma_p_back : Ty K := arr (arr (hom [] 1) (mp 2 7) (mp 3 7)) (wal 2 3 5 7) (wal 2 3 4 7).
+Example gamma_whisker_back_refused : accepts GR (c_ GR gamma_p_back) gamma_p_back = false.
+Proof. vm_compute. reflexivity. Qed.
+(* With a at the leaf: (Γ ◃ p) ; (a ▹ m′), from (p ◃ α) ; (a ▹ m′) to (p ◃ β) ; (a ▹ m′),
+   at the level of then_. The type is well formed, and the input word reads it (Θ′ is
+   u →p,p′→ X →m,m′→ Z with a, α, β, Γ), but the globular rule refuses the reading:
+   a vertical whisker of a 3-cell by a 2-cell across the two columns is not one of
+   its operations yet (incomplete; open-issues S127). *)
+Definition GRa' : Ctx K := extend (extend GR (hom [] 0)) (arr (hom [] 0) (var 7) (var 8)).
+Definition via al := then_ (hom [] 1) (mp 2 7) (mp 3 7) (mp 3 8) (wal 2 3 al 7) (wa 3 7 8 9).
+Definition gamma_then : Ty K := arr (arr (hom [] 1) (mp 2 7) (mp 3 8)) (via 4) (via 5).
+Example gamma_then_control : ty_ok GRa' gamma_then = true.
+Proof. vm_compute. reflexivity. Qed.
+Example gamma_then_refused_yet : accepts GRa' (c_ GRa' gamma_then) gamma_then = false.
+Proof. vm_compute. reflexivity. Qed.

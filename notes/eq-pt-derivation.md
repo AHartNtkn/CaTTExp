@@ -30,6 +30,8 @@ The cotensor must be the lax one: with the pseudo cotensor the statement is fals
 
 One input is missing from this table (2026-12-23, `reviews/components-test-check-2026-12-23.md` §4): min and max as maps I × I → I. They come from the connections (I, I ▸ I) by (×-out), with mix(I | I) from the target clause at (1, 1). That clause must therefore not be derived through (OBJ-gap).
 
+FULL is needed less than the table says (2026-12-23, `primitive-rules.md` §§5.1–5.2, unchecked): the V of formula (4) is a limit, so what remains is formula (1), that every point of I is one of its ends.
+
 Not used: (EQ-pt), (INV-pt), invertibility at maps on a full sub-object, (OBJ-k) in an inner gap at k ≥ 2 (which goes through GT′), the k-cores T_k, and (COLL). Both readers checked this list independently.
 
 ## 2. Step 1: a product family that is `inv` at a point is `inv`

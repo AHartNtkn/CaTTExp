@@ -6,7 +6,7 @@
 
 Of the plan's three missing inputs, (U-⊔) is the one the most steps wait on: L2, F1, F5 and F7. Written out, (U-⊔) itself needs the `grpd_1` datum of 2 := ⊤ ⊔ ⊤. That is the same lemma that F4 needs for ℕ. So this note writes two pieces together, both by the route of T3 (the core retract, with no (LOC-fib)):
 
-- **Lemma S.** Let μΔ be an INIT carrier with no parameters whose operations have sources that are finite products of ⊤ and X. Then μΔ is `grpd_1`. This covers ℕ and 2, and also P(ℕ) through Lambek's S_P.
+- **Lemma S** ((O-init-g) at k = 1, through the core). Let μΔ be an INIT carrier with no parameters whose operations have sources that are finite products of ⊤ and X. Then μΔ is `grpd_1`. This covers ℕ and 2, and also P(ℕ) through Lambek's S_P.
 - **Lemma D.** The summands of A ⊔ B are disjoint, for all A and B. This is the input for F7.
 - **Theorem (U-⊔).** For every f : W → A ⊔ B, the comparison (W ×_{A⊔B} A) ⊔ (W ×_{A⊔B} B) → W is `inv`.
 
@@ -25,7 +25,7 @@ Nothing below uses (LOC-fib), (CONN), SUB or (T-init). The marks used are `inv` 
 *Proof, for Δ = (X; o_j : X^{k_j} → X).* Write K := Core_def(X) and ι := ι_X.
 1. *K is a model.* Take the operation o_j ∘ ι^{k_j} : K^{k_j} → X. A generic 1-cell into K^{k_j} has its components in K, which are `inv` because K is `grpd_1`. Whiskering by ι^{k_j} and then by o_j keeps `inv`, and a cell into a product with `inv` components is `inv` by (LAM-inv). So the lifting rule gives o_j′ : K^{k_j} → K and `inv` cells ω_j : ι ∘ o_j′ ≅ o_j ∘ ι^{k_j}. At k_j = 0 the source is ⊤, which is `grpd_1` (T-lim at the empty diagram).
 2. *ι is a strong model map* (K, o′) → (X, o), with comparisons ω_j.
-3. *Retraction.* INIT gives rec : X → K, a strong model map. Then ι ∘ rec is a strong model endomorphism of X, so INIT-J2 gives an `inv` cell e : ι ∘ rec ≅ 1_X.
+3. *Retraction.* INIT gives rec : X → K, a strong model map, with `inv` comparisons ρ_j : rec ∘ o_j ≅ o_j′ ∘ rec^{k_j}. Then ι ∘ rec is a strong model endomorphism of X, with comparisons the pastes (ω_j ∘ rec^{k_j}) · (ι ▹ ρ_j). So INIT-J2 gives an `inv` cell e : ι ∘ rec ≅ 1_X.
 4. The retract lemma at (i, p, e) := (rec, ι, e) gives X `grpd_1`. ∎
 
 *Instances.*
@@ -34,7 +34,7 @@ Nothing below uses (LOC-fib), (CONN), SUB or (T-init). The marks used are `inv` 
 
 *Not covered.* Sources with ⊔ inside them. In S(Y) = ∐_j A_j × Y^{k_j}, each summand is a separate operation, so this is no loss. Sources with parameters need the parameters to be `grpd_1`. Step 1 then goes through with those components as well.
 
-**To confirm.** `reviews/sub-narrowing-plan-check-2026-12-22.md` found that Core_def's own rules use (MIX-refl) and (MIX-iso). The lifting rule at level 1, as used in step 1, should be checked against the current list in `groupoid-core.md` §1.30. If it reads a mix mark, that mark is a property of a canonical multimap, and it ports to evidence or to ≡.
+**The mix mark (settled by the reader).** (CORE-uni) gets its mix(W | I) from (MIX-intro) by intro(e), built from its own premise, so the mark is already evidence (`reviews/u-coprod-lemma-s-check-2026-12-23.md`).
 
 ## 2. Lemma D: disjointness
 
@@ -86,4 +86,4 @@ Let f : W → A ⊔ B. Put q := [!_A, !_B] : A ⊔ B → 2.
 
 **New here:** Lemma S as a single argument for parameter-free set-level carriers; the correction that (U-⊔) must glue over 2, not over A ⊔ B; and the observation that the `cocart` evidence it needs is G0's closed terms at a `grpd_1` base.
 
-**Not here:** the lid lemma (T4 of the plan), which is the third piece. Also open: the mix-mark question of §1, and an independent reading.
+**Not here:** the lid lemma (T4 of the plan), which is the third piece. §1 has been read independently (`reviews/u-coprod-lemma-s-check-2026-12-23.md`). §§2–4 have not.

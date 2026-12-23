@@ -13,7 +13,7 @@ Checked rule by rule. These hold: variables, refl, path with each witness, path�
 - add the condition to (ind) in (P), for labels only. It is decidable and stable. Theorem 5.1 then holds as argued;
 - or drop it in (M) as well. `object-mark-certificates.md` §5 already suggests this for gap marks that have a datum. The label has none, so the reason must be that the diagram of marked cones is invariant under equivalence. This is (Core) for labelled diagrams, and it needs a line in the soundness argument.
 
-I recommend the second if the soundness line is written, because uses with `cocart` over a varying base want it. Until then the first is the safe reading.
+*(Later the same day: the soundness line is written and checked, `core-at-label-mix-check-2026-12-23.md`. So the second repair is available, and C1 goes.)* I recommend the second if the soundness line is written, because uses with `cocart` over a varying base want it. Until then the first is the safe reading.
 
 **C2. Variables of a fibration type at a term.** (P) allows an entry e : Cocart(t) for any term t. (M_e) marks variables only. One can send e to a marked variable p′ with an invertible cell p′ → t, but then F does not commute with substitution on the nose: conj(1; e′) is not e′. *Repair:* in contexts, bound ones included, a fibration type is about a variable declared before it. All uses have this form (Fib(X), and the ∀-clauses at a generic χ). For Inv there is no such problem, since c and d are both entries.
 

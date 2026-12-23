@@ -12,7 +12,7 @@
 
 **Why November missed it.** `archive/marking-alternatives.md` §4.3 rejected marked arrow types because an invertible t cannot be substituted for x : a → b without subtyping, duplicated terms or a separate judgment. There is a fourth way: substitute |c|. The coercion is a term, so types stay unique. November also had no cylinder induction. That rule is what makes the closure rules derivable.
 
-**What stays.** The fibration structures `cocart` and `cart`, with `dist`, `dist-pres` and `cc`. They are towers of data over all levels of homs, not statements that a cell is invertible (`fixed-marks-kernel.md`). Their `inv` entries become ≡-entries. The labels μ on the index of a limit or a colimit also stay. They say which entries of a cone are ≡ and which are →, and say nothing about the diagram. The same holds for the label for the gap mark on the diagram of A\ᵐC (`kernel-without-marks-rules.md` §7).
+**What stays.** The fibration structures `cocart` and `cart`, with `dist`, `dist-pres` and `cc`. They are towers of data over all levels of homs, not statements that a cell is invertible (`fixed-marks-kernel.md`). Their `inv` entries become ≡-entries. The labels μ on the index of a limit or a colimit also stay. They say which entries of a cone are ≡ and which are →, and say nothing about the diagram. The same holds for the label for the gap mark on the diagram of A\ᵐC (`kernel-without-marks-rules.md` §7), and for the labels on the entries of a signature. **One marked context form remains:** `inv` on a cell variable of the planar contexts of (SLOT-coh), which that rule's side condition reads. It is not propagated by any rule, and it goes if the coherences over such contexts are derived for every type (`kernel-without-marks-rules.md` §4).
 
 ## 1. What reads a mark today
 
@@ -45,7 +45,7 @@
 *Revised 2026-12-23, after `ind-without-marks.md` §§3–5 and the attack at degenerate instances (`reviews/kernel-without-marks-degenerate-instances-2026-12-23.md`, P1–P17). The first version gave coherences of the coherence case the type t ≡ u, and had |·| as a primitive. The two versions are interderivable (`ind-without-marks.md` §3.1; checked, N1 of `reviews/kernel-without-marks-revised-check-2026-12-23.md`). That check says that §§1.1–1.2 hold, with notes N1–N4. N2 and N3 are written in below, as wording.*
 
 ```
-A, B ::= ⋆ | t →_A u | t ≡_B u           For →, A is ⋆ or an arrow type. For ≡, any type, and also parallel multimaps.
+A, B ::= ⋆ | t →_A u | t ≡_B u           For →, A is ⋆ or an arrow type. For ≡, any type but a fibration type, and also parallel multimaps.
 
 (coh)    as now: CaTT's rule for L, operation case and coherence case, at arrow types
 (refl)   a : B                                                       ⟹  refl_a : a ≡_B a
@@ -81,10 +81,11 @@ A **witness** says why t is invertible. There is one form for each primitive sou
 - **(coh)** The context Δ is a pasting context with arrow variables only. The planar contexts of (SLOT-coh) keep the label `inv` on cell variables. The variables are arrows, and a substitution comes with an element of Inv(x[σ]) for each labelled x (`kernel-without-marks-rules.md` §4).
 - **(ind)** b and c are fresh, and a and B do not mention them. With both ends fixed, every c : a ≡ a would be refl.
 - **The motive A** is a cell type, a multimap type, or a fibration type (`kernel-without-marks-rules.md` §3). It is not ⋆ (P9), and nothing is lost by that: the constant object d, with comp := refl, already satisfies the rule at ⋆, and any other value would be ≡ to d (`canonicity-without-marks.md` Prop. 4, unchecked).
+- **The label mix in the motive.** For now, no part of A that depends on b or c contains a diagram with the label mix, on a cone target or on a signature entry, so A(b)\ᵐC(b) and [⟦D¹⟧, E(b)]^♮ are not allowed there. (CYL-ind) has the same condition on gap marks, and Theorem 5.1 of the rules note needs the two to agree (C1 of `reviews/kernel-without-marks-conservativity-check-2026-12-23.md`). The condition can go in both kernels once the argument of `kernel-without-marks-soundness.md` §3, point 4, is read.
 - **Entries with a fibration structure.** If b : B carries elements of fibration types, they are moved with it: the premise gives d at one choice of them, and ind gives the conclusion at any choice at the end b₀. This is the present clause of (CYL-ind). The fibration types are Cocart, Cart, Dist, DistPres and CC, and no others. It is sound because these five are properties.
 - **(path)** In `data`, l and r are ≡-cells, and s and s′ need not be equal. With arrows in their place every adjunction would be an equivalence.
 - **(LIFT)** The witness `lift(i)` is available in every row at k ≥ 1, FULL included. The lift of a ≡-cell c is path(lift |c|; lift(c, refl)), so it agrees with the lift of |c|.
-- **Signatures.** An entry of type ≡ is a (CELL), between cells S → T, with a base part of type ≡. An equivalence between objects is given by operations and cells, never by an entry S ≡ T. Such an entry would give A ≡ B for all A and B (P4).
+- **Signatures.** No entry of a signature has type ≡. An entry that should be invertible is an arrow with a label `inv`, `ps` or `mix`, under the present table of allowed labels, and the context is computed to contain the entries of Inv(r) or Inv(□_r). An entry d : |c| ≡ r would be an ind-term about sorts, which has no polarity, and an entry S ≡ T would give A ≡ B for all A and B (P4).
 - **Labels.** A label ≡ in the index of a limit or colimit is on a variable of positive dimension. On an object variable it would make any two objects ≡ (P3). A label mix is on a multimap entry of a cone target, and is read nowhere else. Index contexts have no variable of type ≡.
 - **(GLB)** U, its datum and A are fresh variables.
 - **No coinduction.** No rule concludes a cell of type ≡ from a certificate, and no rule presents the walking ≡-cell by an infinite tower. This is also a condition on every rule added later.

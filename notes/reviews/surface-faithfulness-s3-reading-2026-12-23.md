@@ -268,3 +268,15 @@ The proof for two-tier L in the variable form is R2 and R4 of `reviews/strict-su
 - **R4, Var = closed support for surface-typed terms.** The induction is the kernel one, plus the case (conv). In that case Var(t : B) = Var(t) ∪ Var(B), and Var(B) = Var(A), because ⟦A⟧ = ⟦B⟧ have the same boundary cells and the induction hypothesis applies to the boundary terms. ✓
 
 **Verdict: correct, at argument level.** So the fullness input of (P) has **no unread argued lemma left**. With §3.1 above, **every input of Theorem F has been read by a thread other than its author.** Not formalized: the partial evaluation of R2 and the (conv) case of R4.
+
+### 3.6 Last check, against PR 2635 (§§1.1–1.2 as merged)
+
+S1–S3, the two consequences of (i′), the condition on (P) in §3.1 and the inputs of row 1 are in, as asked.
+- **S2, as the author chose it.** The surface form unfolds to the kernel form over nf Θ. A kernel form over a non-normal Θ is read literally. This is consistent:
+  - an elaboration of a literal kernel form over Θ inserts only the q° of the entries, at that fixed Θ, so no N_Θ and no p_κ occur;
+  - nf is idempotent, because nf Θ ∼ Θ, so Lemma N gives nf(nf Θ) = nf Θ. So "N_Θ = id when nf Θ is Θ" is well defined, and the normal indexes are exactly the fixed points;
+  - part 3 holds unchanged.
+- **One wording point, not a gap.** The surface forms lim_Θ, Λ^Θ and ℓ^Θ must be distinguishable from the kernel forms by syntax, so that the reader knows which reading applies. §1.1 implies this ("two different expressions") but does not say how they are written.
+- §3.1's condition and row 1's five inputs match §3.1 of this addendum.
+
+**Verdict.** Nothing further to report. Theorem F is argued and every part has been read, relative to the inputs in §4, all on paper and read. Only the unfolding of opaque definitions is machine-checked.

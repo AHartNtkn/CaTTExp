@@ -115,7 +115,7 @@ The structure cells of G are Σ_node at the slot-action nodes and Σ_k at the he
    - This defines a map out of the Day product of the nerves. It factors through the Gray product, which is the reflection, uniquely, because G-images are local. So the full Gray structure of the displayed side comes from 𝒱's reflection, and needs no directed interchange in the syntax.
 
    For Lemma L this changes the generator tuples of §4 step 1. They are tuples of maps c_i : ⟦D^{k_i}⟧ → S_i, not cells of a computad. Σ_k at a tuple is then the coherence-case head over **Π with the unary nodes c_i inserted on its input wires**, followed by p. That context is linear and planar, like Π_i⁺ in the sweep, so it is a bare or combined-form head; it needs fresh colours as in X-1. Naturality in the tuple is naturality along maps of shapes. That is substitution in c, which is strict, together with p's naturality in shapes, which is BREP's (p is a BREP-derived term). So **(L1) becomes the statement S40(a)′ part 3 already uses:** 𝒱's tensor on nerves is the reflection of the Day product, and G-images are local. In the Cat_ω reading this is Campion's Gray tensor, which is biclosed and cocontinuous in each variable (arXiv:2311.00205), with the grid tests. *[paper, as cited there.]*
-2. **(L1)'s citation.** It is now the nerve form of item 1, as in S40(a)′ part 3. The precise statement to pin is that Campion's tensor of nerves of grids is the Gray reflection of their Day product.
+2. **(L1)'s citation: pinned 2026-12-23 at the level of the construction.** Campion, *The Gray tensor product of (∞,n)-categories* (arXiv:2311.00205). Using his pasting theorem, he models (∞,n)-categories, for every n ≤ ∞, as presheaves on suitable categories of computads, and constructs the Gray tensor by Day convolution followed by reflection (abstract and main construction). That is the form item 1 uses. One step is left: check that the category of computads there contains the probe shapes ⟦Θ⟧ for the Θ that occur (globes and grids), or is dense with respect to them. The theorem number is to be read off the paper.
 3. **(L3) at combined-form heads.** These are heads with directed spine cells in Π. On Steiner shapes they still compare composites with equal images, so the argument is unchanged. I have checked this only at the shapes of §2.6's sweep.
 
 ## 6. Comparison with the rectification route
@@ -133,3 +133,20 @@ The structure cells of G are Σ_node at the slot-action nodes and Σ_k at the he
 1. ~~Check §5 item 1~~ (resolved by the nerve argument; the residuals in Gl are the pullbacks of §25, which read only 𝒱's residuals and G's mate of μ).
 2. Pin (L1)'s citation in its nerve form.
 3. Write Σ_node and Σ_k at the generators of §2.6's sweep, as a test case.
+
+## 8. Test case (2026-12-23) [by hand]
+
+**The unitor.** Take Π = (x, y, f : (x ▸ y)) and k = ρ_f : f · 1_x ⇒ f, the smallest case of `hr-without-a-rule.md` §2. The glued data is closed objects S_x, S_y and a closed f̄. A generator tuple is one map c : ⟦Dᵏ⟧ → S_x.
+- *G's side.* G(ρ_f̄) at c is ρ_f̄ ▹ c : (f̄ · 1) ∘ c ⇒ f̄ ∘ c. The node "· 1" has its own Σ_node(c) : (f̄ · 1) ∘ c ⇒ (f̄ ∘ c) · 1, which is the slot-action comparison of §2.2.
+- *𝒱's side.* On the Steiner shape Dᵏ the unit is strict, so 𝒱's ρ at the G-data is joined to the identity (L3).
+- *Σ_ρ(c).* It is a 3-cell between Σ_node(c) ; ρ_{f̄ ∘ c} and ρ_f̄ ▹ c. Its context is Π_c = (x′, x, y, c : (x′ ▸ x), f), which is Π with the unary node c inserted on the input wire. Both lowest maps have image the forest f(c), and every variable occurs. So it is a bare coherence-case head, the head B₁ of `hr-without-a-rule.md` §2 with e_x renamed c.
+- *Naturality in c.* For a shape map u : ⟦D^{k′}⟧ → ⟦Dᵏ⟧, Σ_ρ(c ∘ u) is Σ_ρ(c) ▹ u, by strict substitution. No new cell is needed.
+
+**The sweep's heads.** Take R_i, a combined-form head over Π_i⁺ (`hr-without-a-rule.md` §2.6). Insert unary nodes c_y on the input wires.
+- *Linearity.* The result is linear, and each c_y needs a fresh colour, as in X-1.
+- *Spine.* A directed cell β of Π_i⁺ stays on the spine. The inserted c's are unary, so the path from β's node to the root gains no slot.
+- *Images.* The two lowest maps still have equal images, since precomposing both forests with the c's preserves equality.
+
+So Σ_{R_i} at a tuple is a combined-form coherence-case head. The N-cells are ind terms, not generators of T_slot. Their Σ comes from (CYL-ind)'s row, S102, read on the glued data.
+
+**Verdict on the test.** At the smallest head and at the sweep's heads, every Σ that Lemma L needs is an existing bare or combined-form head over Π with unary nodes inserted, followed by p. No new rule and no (SLOT-coh⊗) is used. This supports §4. It does not replace the independent check.

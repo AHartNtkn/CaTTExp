@@ -41,7 +41,7 @@ So the images exist, with exactly the types that `others` asks for. Each one is 
 ## 3. The plan in Rocq
 
 1. Generalise the map lemmas of `Core/StructuresNatural.v` to maps that reverse dimensions ≥ 1. Then D for (form), (gen) and (lift), with images the formers themselves. **Done for an index with no base:** `Core/StructuresDual.v`, `dual_rows`, machine-checked. The index with a base (`based`) is built with `comp_ty`, so it meets the same obstacle as item 3.
-2. Write (cong) and its transport as rows `via_name` of the kernel's table, and check them in Rocq.
+2. Write (cong) and its transport as rows `via_name` of the kernel's table, and check them in Rocq. **Done:** `Core/FormerAlongEqv.v`. (cong) is one `via_name` coherence, for a former of an object (`cong_ok`) and of a map (`congG_ok`). The transport needs no row of its own: it is the term composed with (cong), or with (cong) whiskered, by coherences of the first form, whose arguments contain F[f], F[f′] and (cong). It is checked for the types F[s] ≡ y (`tr_eqv_ok`), F[s] → y (`tr_arr_ok`) and a cell G[s] ; g ≡ h between maps (`tr_cell_ok`). Each has a test that the untransported type is refused.
 3. The images of the lift cell, (unit), (unit-β), (nat) and (nat-β): the former at the dual index, with the inverse coherence (item 1), `mv` along the joining cells (item 2), and the transport of step 2 (item 3).
 4. The mirror waits for cells that record their gap (S127).
 

@@ -94,6 +94,8 @@ In the counterexample S_r = ∅ and S_{e^±} = ⊤, which is a diagram. For the 
 
 Both texts say that the space of fillers is contractible. In 𝒱 it is not. `slot-coherence.md` §2.6 says so ("𝒱's own path spaces are not contractible; only the image is determined"), as does review A5 (`ks` §19). What the side condition gives is that the ∞-operad O⟨Π⟩ presented by Π has discrete operation spaces. So the filler is unique in O⟨Π⟩, and its image in 𝒱 is determined.
 
+> **Corrected 2026-12-23** (`slot-coh-package-check-2026-12-23.md`): the identifications below must be read off from the subterms' recorded solutions, not chosen, and directed cells need P_Π in place of O⟨Π⟩.
+
 **The package that works.**
 - *Data:* the values of the nodes and cells of Π. The head's type is fixed syntax over Π.
 - *Solutions:* a map φ : O⟨Π⟩ → 𝒱^{(J)} extending these values, identifications of the chosen values of the subterms of the type with their φ-images, and a filler identified with the φ-image of the unique path.

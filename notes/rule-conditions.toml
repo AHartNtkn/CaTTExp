@@ -42,7 +42,7 @@ conditions = [
 
 [[rule]]
 name = "coh′"
-read = "99cf09937f60"
+read = "c7f415b7f37f"
 proof = "notes/reviews/invertible-cells-by-coherence-s6-check-2026-12-23.md"
 proves = "## S2. (E): Δ → Γ₀ is an equivalence"
 where = ["with y a variable that u does not mention"]
@@ -52,18 +52,20 @@ conditions = [
   { proof = "a coherence over a mixed context has the value of its contraction", rule = "A coherence over a context with cells of type ≡ has the value of its contraction." },
   { proof = "SC reads syntax, but only of the pattern A₀ over Θ, never of A over Δ.", rule = "(coh′) does not occur inside a pattern." },
   { proof = "so ⋆ is excluded here too", rule = "Δ ⊢ A a type of cells" },
+  { proof = "provided that, when both ends of a cell are variables, it does not remove a member of C that has not been taken yet.", rule = "unless it is itself an entry of C that has not been contracted yet", in = "notes/reviews/contraction-and-descent-terms-check-2026-12-23.md" },
+  { proof = "always takes a cell of the highest dimension among the cells of type ≡ that are left", rule = "contract a cell of the highest dimension that is left, until none is left", in = "notes/contraction-without-display.md" },
 ]
 
 [[rule]]
 name = "coh-β"
-read = "3e23a51a9c45"
+read = "9d01966525f8"
 proof = "notes/canonicity-one-coherence-rule.md"
 proves = "Both sides have literally the same type, since A[κ] = A₀[ρ]."
 none = "It has the premises of (coh′)."
 
 [[rule]]
 name = "eqv"
-read = "eaca00c31933"
+read = "436134b0983b"
 proof = "notes/reviews/invertible-cells-by-coherence-s6-check-2026-12-23.md"
 proves = "(eqv) is sound in complete models."
 where = ["a and b are objects, arrows, or parallel multimaps"]
@@ -239,7 +241,7 @@ conditions = [
 
 [[rule]]
 name = "nat"
-read = "671dcda937b7"
+read = "dfe2988a5204"
 proof = "notes/theorem-r-proof.md"
 proves = "**Corollary 5.0 ((nat) is sound).**"
 conditions = [
@@ -306,7 +308,7 @@ conditions = [
 
 [[rule]]
 name = "prod"
-read = "e49cc2ff2157"
+read = "4e068f6aedca"
 proof = "notes/reviews/product-comparison-check-2026-12-23.md"
 proves = "It is the case n = 2 of (prod), which has (A1) as n = 0."
 conditions = [
@@ -490,25 +492,52 @@ conditions = [
 # ---- Descent (sheet §7) ----
 
 [[rule]]
-name = "universal"
-read = "0dc4d782e1e6"
-proof = "notes/descent-comparison-form.md"
-proves = "- **(universal)** For F : Fib(S) with ends E₀, E₁ and transport t := tr_c, the map L(t) → E given by the lifts e → t(e) and by E₁ → E is invertible."
+name = "effective"
+read = "8d0f6406b52c"
+proof = "notes/descent-is-effectivity.md"
+proves = "> **Proposition 9.** (effective)ᴾ gives (effective)⁺ in the form of the sheet, and conversely."
 conditions = [
-  { proof = "2. (universal) presents the total object by E₀ ⊗ I with its vertical squares inverted, and not by the pullback (A ⊗ I) ×_A E₀.", rule = "It is E₀ ⊗ I with its vertical squares inverted, glued to E₁ along h" },
-  { proof = "*A general span at →* is a cylinder glued at its ends along ≡, so the cylinder and the checked case ≡ are enough.", rule = "so the cylinder is the only base needed at →" },
-  { proof = "The cartesian images are used too, written (universal)⁻.", rule = "So soundness at v = − follows from v = +. The kernel has no term for the duality, so both signs are in the rules." },
+  { proof = "glued at the end 1 along any h : E₀ → E₁ over A, in place of L(h)", rule = "**any** h : E₀ → E₁ over A" },
+  { proof = "**With P(h) this clause follows from the other two** (§2).", in = "notes/descent-one-rule.md", rule = "Inv of the maps from the given total objects into the restrictions of G_T(h)" },
+  { proof = "For data F_B, F_C, e as in (DESC), let E be that colimit of the totals.", in = "notes/what-could-still-go.md", rule = "h : j*E_B → k*E_C over A **with Inv(h)**" },
+  { proof = "*A general span at →* is a cylinder glued at its ends along ≡, so the cylinder and the checked case ≡ are enough.", in = "notes/descent-comparison-form.md", rule = "so the cylinder is the only base needed at →" },
 ]
 
 [[rule]]
-name = "effective"
-read = "c03ff60fc4c8"
-proof = "notes/descent-comparison-form.md"
-proves = "- **(effective)** For any h, L(h) → S has a fibration structure, the maps E_k → ι_k*L(h) are invertible, **and the canonical vertical comparison tr_c ⇒ h is invertible.**"
+name = "universal"
+read = "86813c40930b"
+proof = "notes/descent-is-effectivity.md"
+proves = "> **Proposition 2.** P(t) → E is invertible."
 conditions = [
-  { proof = "For fibrations E₀, E₁ over A and **any** map h : E₀ → E₁ over A put", rule = "and **any** map h : E₀ → E₁ over A" },
-  { proof = "1. (effective) also says that the transport of the glued family is the given map.", rule = "at T = → :  Inv of the canonical vertical comparison tr_c ⇒ h" },
-  { proof = "For data F_B, F_C, e as in (DESC), let E be that colimit of the totals.", in = "notes/what-could-still-go.md", rule = "h : j*E_B → k*E_C over A, with Inv(h)" },
+  { proof = "a last structure may have an entry with source N ×_P X, for a fibration N → P (sheet §6, \"linear\")", in = "notes/universality-from-last-structures.md", rule = "At ≡ it follows from last structures with an entry of source N ×_P X" },
+  { proof = "For E cartesian, with t : E₁ → E₀, the same holds for P⁻(t)", rule = "At v = − all cells between maps are reversed, and the pushout is glued at the end 0." },
+]
+
+[[rule]]
+name = "C2"
+read = "66948e24379c"
+proof = "notes/descent-is-effectivity.md"
+proves = "3. So L(h) ≃ P(h) for every h, as a pushout of the two sides of (C2)⁺. ∎"
+conditions = [
+  { proof = "(C2)⁺: (A ⊗ I) ×_A E₀ is E₀ ⊗ I with its vertical squares inverted.", rule = "is E₀ ⊗ I with its vertical squares inverted, glued to E₁ along h" },
+]
+
+[[rule]]
+name = "glue-tr"
+read = "b70d8c2669a3"
+proof = "notes/descent-one-rule.md"
+proves = "> **Proposition.** The arrows M(a, 0, e) → M(a, 1, e) = h(e) are lifts."
+conditions = [
+  { proof = "namely Λ ; F, by Proposition 2 of that note for the fibration G. That Proposition uses no descent.", rule = "by comparing the two descriptions of maps out of G_→(h), as a pushout and by (universal)" },
+]
+
+[[rule]]
+name = "effective⁻"
+read = "ae7e630b7195"
+proof = "notes/descent-is-effectivity.md"
+proves = "> **Corollary 8.** (universal)⁻ and (effective)⁻ hold with P⁻(h) as the glued object, at both types, for every base and map."
+conditions = [
+  { proof = "At → these are E₀, E₁ over A and **any** map h : E₁ → E₀ over A", rule = "the same arity with Fib^− and h in the other direction" },
 ]
 
 [[rule]]

@@ -4,7 +4,7 @@
 
 ## Verdict
 
-- **(prod) at general n: right.** The induction as written skips one step, and the proof below goes in an order that avoids it. Inputs: Campion's n = 2 for an arbitrary pair, cartesian closure, and the detection of invertible cells of [A, Z] at objects.
+- **(prod) at general n: right.** The induction as written skips one step, and the proof below goes in an order that avoids it. Inputs: Campion's n = 2 for an arbitrary pair, cartesian closure, and the detection of invertible cells of the **cartesian** exponent [A, Z] (the right adjoint of A × –) at objects. Only the cartesian exponent is used. In a lax hom, detection at objects is false: the endo-cell γ of ΣM has identity components and is not invertible (`kernel-combination-attack.md` §9, R-2).
 - **N ×_P X: right, at citation level.** Loubaton's Thm 3.2.3.15 applies. Two points have to be written in: the passage from marked to unmarked slices, and the identification of the kernel's Fib⁺ with Loubaton's left cartesian fibrations over P♯, which are classified trivially. The variance v = − goes through the total dual.
 
 ## 1. (prod) at general n
@@ -18,7 +18,7 @@
 *Inputs to name in the row.*
 - Campion's theorem for an arbitrary pair (A, B), not only shapes.
 - Cartesian closure of C.
-- A cell of [A, Z] (cartesian) is invertible iff its components at objects are. This is standard for strong transformations, and it should be cited or derived from [colim Dⁱ, Z] = lim [Dⁱ, Z].
+- A cell of [A, Z] (cartesian) is invertible iff its components at objects are. This is used only for the cartesian exponent, in the step (⇒) above, where the transpose of a map out of A₁ × B lands in [A₁, Z]. It fails for the lax hom (ΣM's γ, R-2 of `kernel-combination-attack.md` §9). This is standard for strong transformations, and it should be cited or derived from [colim Dⁱ, Z] = lim [Dⁱ, Z].
 
 *In D.* Q is compatible with ⊗ (Q0′, `reviews/kernel-soundness-61-check-2026-12-23.md` §3) and with × (Q0), and localisations in D are Q of those in C. So the row transfers.
 

@@ -99,18 +99,37 @@ Example labelled_lam_refused :
    accepts Cx (d1i (subs [idx; idx; lunit; e_lunit; e_lunit])) (arr star (var 0) C1i)) = (false, false).
 Proof. vm_compute. reflexivity. Qed.
 
-(* ---- β: the cell of cones π ∘ Λc ⇛ c, one component per entry of Θ. At
-   the degenerate arrow, ζ := β₀ : d ∗₀ r ⇒ 1_C (notes/grpd-k-cotensor.md). *)
+(* ---- β: π ∘ Λc ≡ c, one cell of type ≡ per entry of Θ. At the degenerate
+   arrow, ζ := β₀ : d ∗₀ r ≡ 1_C (notes/grpd-k-cotensor.md). *)
 Definition c1 := subs [idx; idx; lunit].
 Definition beta1 j := former (np (mk_phi g_beta 1 j)) (d_sub sub_empty (lam_ix c1)) (subs [var 0]).
 Example zeta_typed :
-  accepts Cx (beta1 0) (arr (obs 0 0) (whisker 0 0 (arr star (var 0) C1) (d1 c1) (arr star C1 (var 0)) (leg1 0)) idx) = true.
+  accepts Cx (beta1 0) (eqv (obs 0 0) (whisker 0 0 (arr star (var 0) C1) (d1 c1) (arr star C1 (var 0)) (leg1 0)) idx) = true.
 Proof. vm_compute. reflexivity. Qed.
 Example beta_dims : map (fun j => option_map (@dim name) (typed Cx (beta1 j))) [0; 1; 2; 3] = [Some 2; Some 2; Some 3; None].
 Proof. vm_compute. reflexivity. Qed.
 (* refused: a correction where none is due *)
 Example beta_no_correction :
   typed Cx (former (np (mk_phi g_beta 1 0)) (d_sub (subs [idx]) (lam_ix c1)) (subs [var 0])) = None.
+Proof. vm_compute. reflexivity. Qed.
+(* the cell component β₂ sees |β₀| and |β₁|, and has type ≡ *)
+Definition arrow_beta j := arrow_of nc (obs 0 0) (whisker 0 0 (arr star (var 0) C1) (d1 c1) (arr star C1 (var 0)) (leg1 j)) idx (beta1 j).
+Fixpoint occ_ty (t : Tm name) (A : Ty name) : bool := match A with
+  | star => false | arr B x y | eqv B x y => occ_ty t B || occ_tm t x || occ_tm t y | tformer _ ix s => occ_data t ix || occ_sub t s end
+with occ_tm t (u : Tm name) : bool := eqb_tm name name_eqb t u || match u with
+  | var _ => false | coh G B s => occ_ctx t G || occ_ty t B || occ_sub t s | former _ ix s => occ_data t ix || occ_sub t s end
+with occ_ctx t (G : Ctx name) : bool := match G with empty => false | extend G B => occ_ctx t G || occ_ty t B end
+with occ_sub t (s : Sub name) : bool := match s with sub_empty => false | sub_extend s u => occ_sub t s || occ_tm t u end
+with occ_data t (d : Data name) : bool := match d with
+  | d_nil => false | d_ctx G _ d => occ_ctx t G || occ_data t d | d_ty B d => occ_ty t B || occ_data t d
+  | d_tm u d => occ_tm t u || occ_data t d | d_sub s d => occ_sub t s || occ_data t d end.
+Definition sees j (A : option (Ty name)) := match A with Some B => occ_ty (arrow_beta j) B | None => false end.
+Example beta_cell_sees : (is_eqv (typed Cx (beta1 2)), sees 0 (typed Cx (beta1 2)), sees 1 (typed Cx (beta1 2)),
+  sees 0 (typed Cx (beta1 1))) = (true, true, true, false).
+Proof. vm_compute. reflexivity. Qed.
+(* and the types of the β are well formed: |β₀| and |β₁| in β₂'s type are typed *)
+Definition type_ok G (A : option (Ty name)) := match A with Some B => check_ty name kernel (check_premises name kernel 12) G B | None => false end.
+Example beta_types_ok : map (fun j => type_ok Cx (typed Cx (beta1 j))) [0; 1; 2] = [true; true; true].
 Proof. vm_compute. reflexivity. Qed.
 (* β at the labelled limit: the same cells, from the cone with its Inv data *)
 Definition beta1i j := former (np (mk_phi g_beta 1 j))

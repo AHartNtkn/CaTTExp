@@ -1,6 +1,6 @@
 # The (∞,k)-core without a clause for it
 
-*2026-12-23, ledger S122. By "Check the strict inner interchange proof", at the coordinator's request. Argument level, **unread**. It replaces the proof of `k-core-theorem.md` for the present rules. f ; g is f first, I = ⟦D¹⟧.*
+*2026-12-23, ledger S122. By "Check the strict inner interchange proof", at the coordinator's request. Argument level. Read (`reviews/k-core-by-classifier-check-2026-12-23.md`): holds, with write-ins C-1 to C-5; G-1 (relative carriers) and G-2 (k = 1 needs `signature-places.md` §3) bound what the clause's removal covers. It replaces the proof of `k-core-theorem.md` for the present rules. f ; g is f first, I = ⟦D¹⟧.*
 
 ## 0. Result
 

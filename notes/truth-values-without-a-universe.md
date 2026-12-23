@@ -10,7 +10,7 @@ An **ω-poset** is a poset with suprema of increasing sequences, as an operation
 2. **The same question for categories of any height** (§2a, Theorem 3). D holds iff every (∞,1)-category with colimits of sequences is a groupoid. So one (∞,1)-category with colimits of sequences and one arrow that is not invertible gives ¬D, and with it 0 ≢ 1 in R. No other colimits and no truncation are asked. §2 is an earlier, weaker form with a different proof.
 3. **What a countermodel must avoid** (§3). If D holds somewhere, then there WLPO is false, so LPO too, and there is no subobject classifier and no set of covers of ℕ that refine all others. Passing to objects with a group action, or to sheaves on a connected and locally connected space or site, cannot produce it from a base where ¬D holds.
 4. **Whether the kernel proves ¬D is open.** I tried the constructions the kernel has besides sets (§4). Each stops at the same place: a sequence of objects that exist merely has to be lifted to codes.
-5. **The averaging form of 0 ≢ 1** (§4a, from the second answer) holds. It is equivalent to a complete premetric space with a short path between two different points (Proposition 5). Nothing made from ℕ and Bool by limits alone can be such a space, or a non-discrete ω-poset, unless WLPO holds (Proposition 6). So a construction has to use a quotient or a truncation, where sequences have to be lifted.
+5. **The averaging form of 0 ≢ 1** (§4a, from the second answer) holds. It is equivalent to a complete premetric space with a short path between two different points (Proposition 5). If WLPO is false, nothing made from ℕ and Bool by limits, function objects, dependent products and sums, sub-objects, and trees without equations is such a space or a non-discrete ω-poset (Theorem 8). So a construction has to use a quotient, or a first structure with equations. Truncation to a proposition does not help.
 
 ## 1. Reading of the answer
 
@@ -128,7 +128,7 @@ So a countermodel must fail countable choice in an essential way, and not have, 
 
 ## 4a. The averaging form (second answer)
 
-*A reading of `conjectures/outbox/truth-values-from-initial-algebras-averages.md`, 2026-12-23, and two additions. Propositions 5 and 6 are **unread**.*
+*A reading of `conjectures/outbox/truth-values-from-initial-algebras-averages.md`, 2026-12-23, and two additions. Propositions 5 and 6 are read (`reviews/truth-values-limits-reading-2026-12-23.md`): they hold. The conclusion about limits did not follow from Proposition 6. Theorem 8, from that reading, gives it, and is **unread**.*
 
 **The note on averages holds.** 0 ≢ 1 in R iff there are a rational vector space G, a symmetric convex B ⊂ G, an e ≠ 0 in B, and M : B^ℕ → B with 2M(x) = x₀ + M(Sx) and M(x/2) = M(x)/2.
 - *Separation.* For xₙ = 2ⁿv the two laws give 2M(x) = M(Sx) and 2M(x) = v + M(Sx). So v = 0.
@@ -144,7 +144,7 @@ So a countermodel must fail countable choice in an essential way, and not have, 
 
 This is for R what "every ω-poset is discrete" is for Σ. Such an X comes from an ω-poset that is not discrete (§1.1). I do not know the converse, so R may be the easier of the two.
 
-**What stops a construction without quotients.** WLPO says that a sequence in Bool is constantly 0 or is not. Call a set X *separated by tests* if x ≡ y as soon as f(x) ≡ f(y) for all f : X → Bool. Sub-objects and products of such sets are again such, and so are function objects into them. So all limits, hence last structures made from ℕ, Bool and each other as limits, are such.
+**What stops a construction without quotients.** WLPO says that a sequence in Bool is constantly 0 or is not. Call a set X *separated by tests* if x ≡ y as soon as f(x) ≡ f(y) for all f : X → Bool. Sub-objects and products of such sets are again such, and so are function objects into them. Dependent products along a map need not be (below).
 
 > **Proposition 6.** Suppose one of these:
 > 1. an ω-poset X has x ≤ y and a map f : X → Bool with f(x) ≢ f(y);
@@ -164,14 +164,34 @@ This is for R what "every ω-poset is discrete" is for Σ. Such an X comes from 
 
 *Proof.* If f(x) ≢ f(y) for one f then WLPO, by Proposition 6. So f(x) ≡ f(y) for all f, since equality in Bool is decidable, and x ≡ y. The same holds for 0 and e. ∎
 
-*Conversely,* WLPO gives an ω-poset that is separated by tests and not discrete (§4, third row), and so 0 ≢ 1. So **a construction with limits alone, from ℕ and Bool, gives exactly WLPO.** The kernel does not refute that WLPO is false, so B has to contain a quotient or a truncation in an essential way.
+*Corollary 7 does not cover all limits.* Let X be the set of the pairs (s, u) with s : ℕ → Bool and u a map to Bool from the proposition "s is constantly 0". This is the dependent product of Bool along the inclusion of the point 0 in Bool^ℕ, so a last structure. Let f : X → Bool tell (0, true) from (0, false). For any α compare f(α, const true) with f(α, const false). They differ if α is constantly 0, and agree if α has a 1. So f gives WLPO. If WLPO is false, X is not separated by tests, though it is made by limits. The next theorem uses a condition that dependent products do keep.
 
-*With a quotient.* Take the bounded rational sequences, two being equal when their sums Σ 2^{−k−1}xₖ are. The relation is a condition for all n, so it is negative. The quotient has all laws except that M is defined only on sequences that lift to representatives. This is the gap of §4 again. That such lifts can fail is known: the quotient of Cauchy sequences of rationals need not be Cauchy complete (Lubarsky, *On the Cauchy completeness of the constructive Cauchy reals*, arXiv:1510.00639). The free such algebra is R itself, where the question is whether it collapses.
+Let T be an object with a point. Call X *T-null* if every map T → X is constant, that is, if X → Fun(T, X) is invertible. Let W be the first ω-poset with two points 0 ≤ 1. Let J be the first set with points 0, 1 and a map M : J^ℕ → J such that
+
+    M(x, x, …) = x,    M(x) = M(x₀, M(Sx), M(Sx), …),    M(x, y, y, …) = M(y, x, x, …).
+
+> **Theorem 8.** Let WLPO be false, and let T be W or J.
+> 1. ℕ and Bool are T-null.
+> 2. The T-null objects are closed under limits, function objects from any object, dependent products along any map, dependent sums over a T-null base, sub-objects, and trees without equations whose shapes form a T-null object, with arities of any size. Every proposition is T-null.
+> 3. A W-null ω-poset is discrete. A J-null separated complete premetric space has γ(0) ≡ γ(1) for every short γ : ℚ ∩ [0, 1] → X. In no (G, B, M, e) is B J-null.
+
+*Proof.*
+1. For maps to ℕ compose with the decidable test "is f(0)". So let f : T → Bool. *For W:* the w with 0 ≤ w ≤ 1 contain 0 and 1 and are closed under suprema, so they are all of W. By Proposition 6.1 for 0 ≤ w, f(0) ≢ f(w) is impossible. *For J:* let t be in J with f(0) ≢ f(t), say f(0) = 0. Run the proof of Proposition 6.2 from 0 to t. For digits d₀, …, d_{n−1} put p = (d₀t, …, d_{n−1}t), where 0t = 0 and 1t = t, and lₙ = M(p, 0, 0, …), uₙ = M(p, t, t, …). By the second law M(p, z) depends only on p and M(z). So M(p, t, 0, 0, …) = M(p, 0, t, t, …), by the third law. This is the midpoint: with digit 1 it is the next l, and u stays, by the first law. With digit 0 it is the next u, and l stays. The rest is as there, with M(p, t, t, …) = uₙ and M(p, 0, 0, …) = lₙ. So WLPO, which is false.
+2. Fun(T, –) commutes with limits and with dependent products, and a dependent product over a base has as its fibres products of fibres. A map from T to a dependent sum has a constant first part, and then its second part is a map to one fibre. For a sub-object A of X, a map T → A is constant in X, and its value is in A because T has a point. A proposition is a sub-object of the point. *Trees:* show by induction on w that every g : T → Tree with g(0) = w is constant. The shape of g(t) is constant. So g(t) = sup(s, w_t), and for each position p the map t ↦ w_t(p) is constant by the hypothesis for w₀(p).
+3. *W:* x ≤ y gives a map W → X with 0 ↦ x and 1 ↦ y, so x ≡ y. *Premetric spaces:* γ extends to R as in Proposition 5. The interval [0, 1] of R has M, the limit of the partial sums, with the three laws, by Theorem 38a, whether or not 0 ≢ 1. So J → [0, 1] → X sends 0 and 1 to γ(0) and γ(1). *Balls:* the shift law gives M(x, x, …) = x and M(x, y, y, …) = (x + y)/2 in B, hence the three laws. So J → B with 0 ↦ 0 and 1 ↦ e is constant, but e ≠ 0. ∎
+
+*What this gives.* A construction of either kind by the means in 2, from ℕ and Bool, proves ¬¬WLPO. (Not WLPO itself: the hypothesis of Theorem 8 is its negation.) And ¬¬WLPO already gives ¬D, by §3. So such a construction can do no more than that assumption does. In a model where WLPO is false there is none. **What is left is a quotient that is not a sub-object of a null object, or a first structure with equations.** Images in a null object and truncations to propositions are sub-objects, so they give nothing new.
+
+*The same for categories.* If the objects and the arrows of an (∞,1)-category C with colimits of sequences form W-null objects, and WLPO is false, then C is a groupoid: the ω-posets 𝓘(C ↓ x) of Theorem 3 are made from C by limits, function objects and sub-objects, so they are discrete, and the proof of Theorem 3 uses no others.
+
+*With a quotient.* Take the bounded rational sequences, two being equal when their sums Σ 2^{−k−1}xₖ are. The relation is a condition for all n, so it is negative. The quotient has all laws except that M is defined only on sequences that lift to representatives. This is the gap of §4 again. That such lifts can fail is known: the quotient of Cauchy sequences of rationals need not be Cauchy complete (Lubarsky, *On the Cauchy completeness of the constructive Cauchy reals*, arXiv:1510.00639). The first such algebra, with e ≠ 0 not asked, maps to R, and by the above it has e = 0 iff 0 ≡ 1 in R. So there the question is again whether it collapses.
 
 ## 5. Items
 
 | Item | Owner |
 |---|---|
 | ¬D, or a model of the first structures where D holds. For researchers: `conjectures/outbox/truth-values-from-initial-algebras.md` | this note's author |
-| A reading of Propositions 5 and 6 (§4a) | asked of the coordinator |
+| A reading of Propositions 5 and 6 (§4a) | done, `reviews/truth-values-limits-reading-2026-12-23.md` |
+| A reading of Theorem 8 (§4a) | this note's author |
+| A named model of the kernel where WLPO is false (§4a). Expected: sheaves on a site where maps from sequences to Bool are continuous. Not checked | this note's author |
 | Theorem 1 for (∞,1)-categories | done, §2a |

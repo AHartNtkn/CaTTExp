@@ -1,6 +1,6 @@
 # Descent along a cell in any gap: soundness, derivability, uses
 
-*2026-12-23, "Check kernel derivations and decidability", at the coordinator's request. The question comes from `kernel-soundness.md` S.3 ("Prove the whole kernel sound", PR 3148): should (DESC) at → be stated once for a cell in any gap, that is, for gluing over L ⊗ ⟦D¹⟧ ⊗ R? Then R = ⊤ is the present rule, L = ⊤ its mirror, and the rule would be closed under all four dualities. Argument level, unchecked.*
+*2026-12-23, "Check kernel derivations and decidability", at the coordinator's request. §§1–2 read once (see Open items). The question comes from `kernel-soundness.md` S.3 ("Prove the whole kernel sound", PR 3148): should (DESC) at → be stated once for a cell in any gap, that is, for gluing over L ⊗ ⟦D¹⟧ ⊗ R? Then R = ⊤ is the present rule, L = ⊤ its mirror, and the rule would be closed under all four dualities. Argument level, unchecked.*
 
 ## 0. Answer
 
@@ -63,6 +63,6 @@
 
 | Item | Owner |
 |---|---|
-| A second reading of §§1–2 | "Prove the whole kernel sound" (offered) |
+| A second reading of §§1–2 | **done**: `reviews/descent-in-any-gap-second-reading-2026-12-23.md` (holds; R = D¹ worked out; O³ matches Hom_{Oⁿ}(0, n) ≅ D¹^{⊗(n−1)}) |
 | A citation for oplax transformations as maps of cartesian unstraightenings, and whether curved orthofibrations answer §4 | this thread |
 | Decide the final form of descent with this analysis | "Make the kernel uniform in CaTT style" |

@@ -279,15 +279,16 @@ conditions = [
 ]
 
 [[rule]]
-name = "cells"
-read = "2f7778ec7871"
-proof = "notes/reviews/cells-rule-soundness-2026-12-23.md"
-proves = "**The globes detect equivalences in C.**"
-where = ["D        := μ(X;  p : X → ℕ;", "[D, X]   := ∀(q : W → ℕ,"]
+name = "cubes"
+read = "547100504e4f"
+proof = "notes/cubes-in-place-of-disks.md"
+proves = "So (cubes) is sound wherever (cells) is"
+where = ["Q        := μ(X;  p : X → ℕ;", "[Q, X]   := ∀(q : W → ℕ,"]
 conditions = [
-  { proof = "Hence **D over n̄ is Dⁿ**.", rule = "X over ℕ, with a over 0, s and t over suc, c over 1" },
-  { proof = "with ℕ a groupoid and |W| over ℕ by q", rule = "∀(q : W → ℕ,  e : D ↓ W → X)" },
-  { proof = "Map(A, X) = Core(Fun(A, X)) is the mapping space", rule = "Cell(X) := Core([D, X])" },
+  { proof = "Q over n is the n-cube", rule = "X over ℕ, with a over 0, and m over suc" },
+  { proof = "Q ↓ W over the groupoid ℕ", rule = "∀(q : W → ℕ,  e : Q ↓ W → X)" },
+  { proof = "the globes are retracts of the cubes, and the globes detect equivalences", rule = "Cube(X) := Core([Q, X])" },
+  { proof = "Map(A, X) = Core(Fun(A, X)) is the mapping space", rule = "Cube(X) := Core([Q, X])", in = "notes/reviews/cells-rule-soundness-2026-12-23.md" },
 ]
 
 # ---- Fibration types (chapter 9 §9.2) ----
@@ -554,7 +555,7 @@ conditions = [
 
 [[rule]]
 name = "effective"
-read = "c0577985fd44"
+read = "bc4f793dc4cf"
 proof = "notes/descent-is-effectivity.md"
 proves = "> **Proposition 9.** (effective)ᴾ gives (effective)⁺ in the form of the sheet, and conversely."
 where = ["**Side.** A cell between maps W → C stands in the gap after W or before it"]
@@ -717,3 +718,22 @@ conditions = [
   { proof = "Let n : N → P be a cocartesian fibration", rule = "Let N → P be a cocartesian fibration" },
   { proof = "*and the inverse data of the interchange cell of u and r*", rule = "with the inverse of the interchange cell of u and r" },
 ]
+
+[[rule]]
+name = "cells"
+read = "7c4e7f0ebf65"
+proof = "notes/cubes-in-place-of-disks.md"
+proves = "(cubes) ⟹ (cells): if f is an equivalence on disks of every dimension, it is invertible."
+where = ["D        := μ(X;  p : X → ℕ;", "[D, X]   := ∀(q : W → ℕ,"]
+conditions = [
+  { proof = "Hence **D over n̄ is Dⁿ**.", rule = "X over ℕ, with a over 0, s and t over suc, c over 1", in = "notes/reviews/cells-rule-soundness-2026-12-23.md" },
+  { proof = "with ℕ a groupoid and |W| over ℕ by q", rule = "∀(q : W → ℕ,  e : D ↓ W → X)", in = "notes/reviews/cells-rule-soundness-2026-12-23.md" },
+  { proof = "P(0) is the hypothesis", rule = "i : Inv(Cell(f))" },
+]
+
+[[rule]]
+name = "ff-side"
+read = "755c4ce64821"
+proof = "notes/cubes-in-place-of-disks.md"
+proves = "f : X → L is ff at ◁ iff it is ff at ▷."
+none = "The proof is for every f : X → L."

@@ -13,6 +13,8 @@ In the second, κ is the cell from (e, 1) to (e, f) with the components 1_e, f a
 
 Both are properties of (E, p). So it is enough to give a map each way over the same α and o.
 
+**The unit a and its cell t are needed.** α, o and i alone do not give lifts. Let X = ⊤, so T E = E, and let α be the free groupoid on E, seen as a map E → E, with its unit as the cell ρ. Then α · ρ is invertible, but P sends v : α(x) → y to a composite x → y, and that is an equivalence only if y lies in the subobject. Here α ∘ η = α is not 1, so there is no a (example of `reviews/descent-proof-with-lifts-check-2026-12-23.md` §1a). In 1 below, a is used to define ℓ° and the map back, and t is used for the component over X.
+
 **1. From the algebra to lifts.** Put ℓ := ℓ°. Its image under p is f, by t, and this is c. It remains to invert P. Let W, t : W → T E and e : W → E be generic, with t = (e₀, f).
 - *The map back.* A point (a₀, k, r) of Q, with a₀ : e₀ → e, k : cod t → p e and r : a₀ ▹ p ≡ f ; k, is a cell w from t to η(e) of T E, with 2-cell r. Put v := α(w) ; a_e : α t → e.
 - *P(v) is the given point.* ℓ° ; α(w) is a⁻¹ ; α(κ ; w), and κ ; w and η(a₀) have joined components, so they are joined by (unit). Hence ℓ° ; v ≡ a₀. The other components are o, and what t says.
@@ -28,6 +30,8 @@ These are the statements (tr-lift), existence and uniqueness, of `descent-from-a
 **3. Maps of fibrations.** The older comparison is α′(T h(ρ)) ; a′, from α′ ∘ T h to h ∘ α. T h(ρ) has the components h ▹ ℓ and 1 and an invertible 2-cell. By Lemma 1 for E′, ℓ′ ; α′(T h(ρ)) ≡ (h ▹ ℓ) ; ℓ′_{(h α, 1)}, so ℓ′ ; α′(T h(ρ)) ; a′ ≡ h ▹ ℓ. That is the property that defines c_h. So the two comparisons are joined, and one is invertible iff the other is. ∎
 
 The cartesian case is the mirror image.
+
+*A second argument.* `reviews/descent-proof-with-lifts-check-2026-12-23.md` §§1a–3 was written independently and has the same map back (its Lemma R is 1, its Lemma T is the middle point of 2). It then proves Proposition B directly for lifts. So descent on the sheet does not depend on this note alone.
 
 ## What carries over
 

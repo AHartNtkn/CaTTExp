@@ -11,6 +11,8 @@
 
 ## 1. A correction to the definition of a k-cell of cones
 
+> *Applied 2026-12-23.* `cells-of-structures.md` §5 now has the new clause only at cell entries with source X. An operation keeps its value at the apex (W, ⟦Dᵏ⟧), as the correction below asks, and this is derived from (lift) for maps.
+
 `cells-of-structures.md` §5.1 says that at an operation k_e is a k-cell between the values. This is right for an entry with source (L, X, R), with the cell in the gap where X stands. It is wrong for a source A × X, and more generally N ×_P X.
 
 *Counterexample.* A\ᵐC = ∀(e : A × W → C). An arrow between two maps ⊤ → A\ᵐC is a map A × I → C, a transformation with invertible squares. A cell between the values f, g : A → C is a map A ⊗ I → C, with lax squares. If (lift) made an arrow [k] from every such k, with υ ∘ [k] ≡ k, then every lax transformation would be pseudo. In Cat_ω this is false, already for A = C = I ⊗ I or for the universal 2-cell.

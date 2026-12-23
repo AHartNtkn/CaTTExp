@@ -9,7 +9,7 @@ The test for a rule is Anthony's: it must give a result that we want. This note 
 1. **Every row of the list is derived from the rules on the sheet.** §3 gives the rules, the proof and the reading for each of the 53 rows.
 2. **Every rule that adds strength is needed by some row** (§3.2). (C1′) cannot be avoided for exactly one, and shortens another. Opaque definitions are needed by none, and they add no strength.
 3. **No wanted result needs a rule about a generic point.** Each such rule has a version that speaks of a family of objects instead of one arbitrary object, and that version is enough (§1).
-4. Every row has been read by someone other than its author. **20 rows wait in full or in part for the lax square, ledger S113 (§3.2a).** Also, the rows that say "lighter" had a lighter reading.
+4. Every row has been read by someone other than its author. **20 rows waited in full or in part for the lax square, ledger S113 (§3.2a).** Since 2026-12-23 the main rule has the clause for arrows into a limit, which gives it, so "S113" in a row now means that the row uses this clause. The canonicity row of the clause is still to be written. Also, the rows that say "lighter" had a lighter reading.
 
 *§§1, 2, 4 and 5 are older than the final rules. They explain how the rules were chosen. "The new transport and descent" there is what is now (DESC) and (DESC-maps), and (gen) is now a theorem from (cells) and (img).*
 

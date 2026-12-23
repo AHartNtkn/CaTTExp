@@ -198,6 +198,8 @@ Core/BrepNatural.v
 Core/StructureNames.v
 Core/Structures.v
 Core/StructuresExamples.v
+Core/StructuresContraction.v
+Core/StructuresContractionExamples.v
 Core/CoinductiveExamples.v
 Core/CotensorsExamples.v
 Core/Telescope.v

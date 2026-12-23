@@ -421,7 +421,8 @@ Definition one_sub q (E : Ctx K) j : Sub K :=
        σ_e ; T(h)  ≡  S(h) ; τ_e,
    derived from h_e by determination (spec/kernel-summary.md §6: p⟨h⟩ ≡ p ; T(h)). It is
    h_e moved along F : (S(1) ; σ_e)⟨h⟩ ≡ σ_e ; T(h), which is (nat) over the entries up to
-   e at the type of F, given at 1_σ by (nat-β) and a unit coherence S(1) ; σ_e ≡ σ_e ; T(1). *)
+   e at the type of F, given at 1_σ by (nat-β) and a unit coherence S(1) ; σ_e ≡ σ_e ; T(1).
+   At a source that is an extended carrier or a list it is h_e itself. *)
 Definition post (Sa Ta f Tb : Tm K) (hT : option (Tm K)) : Tm K :=
   match hT with Some h => comp Sa Ta f Tb h | None => f end.
 (* x y : ⋆, a b c : x → y, α : a ≡ b, β : b ≡ c  ⊢  a ≡ c *)
@@ -642,7 +643,9 @@ Definition st_rows (b : st_name) (ix : Data K) : option (row K) :=
 (* At an entry that is not an operation it is the cell of (lift) itself, and var 0 when the
    index is not a signature (no row answers there).
    The cell of (lift) at an operation in its usual form: υ_e ; T([σ]) ≡ S([σ]) ; σ_e (first)
-   or σ_e ; T([σ]) ≡ S([σ]) ; υ_e (last), over the signature that the rows read *)
+   or σ_e ; T([σ]) ≡ S([σ]) ; υ_e (last), over the signature that the rows read. At an
+   operation whose source is an extended carrier or a list it is the cell of (lift) itself,
+   of type (S(1) ; σ_e)⟨[σ]⟩ ≡ S([σ]) ; σ_e: no usual form is derived there ([usual_cell]) *)
 Definition usual_lift_cell first q i (ix : Data K) : Tm K :=
   match structure_sig first q ix with
   | Some E =>

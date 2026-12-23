@@ -59,8 +59,11 @@ Proof. vm_compute. reflexivity. Qed.
 Definition mrec := hd s_lift 0 0 Emon (ids 2).
 Example monoid_rec_typed : checks Emon mrec (arr star Mon (var 0)) = true.
 Proof. vm_compute. reflexivity. Qed.
-(* The cell at m. Its right end is S(rec) ; σ, that is σ ∘ (rec, rec): rec put by planar
-   substitution (mm_psub) into the first place of σ and then into the second *)
+(* The cell of (lift) at m, (S(1) ; m)⟨rec⟩ ≡ S(rec) ; σ. Its right end is σ ∘ (rec, rec):
+   rec put by planar substitution (mm_psub) into the first place of σ and then into the
+   second. At a list source no usual form m ; rec ≡ … is derived, so [usual_lift_cell] is
+   the cell of (lift) itself, and [monoid_cell] checks that the row's type is a type and
+   the cell has it, so that the planar substitutions are typed *)
 Definition psub2 i cur Z f g := psub_at m_mm i 2 cur [Mon; Mon] Z f g.
 Definition rec_rec := psub2 1 [Mon; var 0] (var 0) (psub2 0 [var 0; var 0] (var 0) (var 1) mrec) mrec.
 Definition mcell_row := st_rows m_st m_rule bare_same Kernel.multimap (mk_st s_lift_cell true 0 1) (d_ctx Emon [] d_nil).
@@ -72,7 +75,7 @@ Example monoid_cell : match mcell_row with
   | Some r => checks Emon (usual_lift_cell m_st m_rule bare_same Kernel.multimap true 0 1 (d_ctx Emon [] d_nil)) (result r)
   | None => false end = true.
 Proof. vm_compute. reflexivity. Qed.
-(* with rec put into the first place only, the cell is refused *)
+(* with rec put into the first place only, the type is not the cell's *)
 Example monoid_one_place_refused : match mcell_row with
   | Some r => match result r with eqv B a _ =>
       checks Emon (usual_lift_cell m_st m_rule bare_same Kernel.multimap true 0 1 (d_ctx Emon [] d_nil))

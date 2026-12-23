@@ -7,7 +7,8 @@
    - at an index with no base, d_ctx E [] d_nil, the rows (form), (gen) and
      (lift) at the mapped index are the mapped rows ([r_rows], [dual_rows]),
      when (form) and (gen) at such indexes go to the formers at the mapped
-     index (nothing is assumed about the images elsewhere).
+     index and the list formers ⟪…⟫ of Core/Multimap.v go to themselves (nothing is
+     assumed about the images elsewhere).
    - so the premise [others] of Core/ContractDuality.v holds at those rows, with the
      formers at the dual index as images ([kernel_others_plain]).
    For any sound and reflexive test of equal heads ([same]), so for the kernel's
@@ -401,7 +402,8 @@ Theorem kernel_dual_rows first q E (b : st_name) r : signature structure (same_h
   st_rows structure rule (same_head eq_name) Kernel.multimap b (map_data (dual_map tms) (d_ctx E [] d_nil)) = Some (map_row (dual_map tms) r).
 Proof. exact (dual_rows tms (same_head eq_name) (same_head_sound eq_name eq_sound) (same_head_refl eq_name eq_refl_) structure rule Kernel.multimap st_image mm_list_image first q E b r). Qed.
 (* So the premise [others] of Core/ContractDuality.v holds at these rows, when the images of
-   (form), (gen) and (lift) at an index with no base are the formers there *)
+   (form), (gen) and (lift) at an index with no base are the formers there, and those of the
+   list formers are the list formers ([mm_list_image], above) *)
 Hypothesis lift_image : forall (b : st_name) ix0 E r, s_kind b = s_lift ->
   st_rows structure rule (same_head eq_name) Kernel.multimap b (d_ctx E [] d_nil) = Some r ->
   tms (structure b) ix0 (d_ctx E [] d_nil) = Some (len (arity r), former (structure b) (d_ctx E [] d_nil) (ids (len (arity r)))).

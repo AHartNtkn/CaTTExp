@@ -1,16 +1,21 @@
 (* Unfolding definitions carries the kernel's structure rows (Core/StructuresGrpd.v)
    to the rows of the unfolded index: the premise [structures] of [kernel_natural]
-   (Core/Kernel.v), S128.
+   (Core/Kernel.v), S128. With [shape_natural] (Core/ShapeNatural.v) this makes
+   the whole kernel natural ([kernel_is_natural]), so definitions are conservative
+   over it ([kernel_definitions_conservative], by Core/Registry.v).
    - At an index that displays no data, the rows are those of Core/Structures.v and
      [st_natural] applies: [structure_natural_plain].
    - At an index with data, d_ctx E₀ [] (d_ctx D [] rest): the computed data are
      fixed by unfolding ([kfixed_all], [grades_fixed]), so the pairs that pass stay
-     data and [data_ok] holds at the unfolded index ([map_data_ok]); (form), (gen)
-     and (lift) at the unfolded index are the unfolded rows ([data_rows_fgl]),
-     and the lift cell ([data_rows_lcell]).
-     Not yet: (unit) and (unit-β) at an index with data. *)
+     data and [data_ok] holds at the unfolded index ([map_data_ok]). No entry of D
+     is a carrier ([data_entry]), so the constructions of Core/Structures.v at an
+     entry of E₀ are those over E₀ (section Prefix). Then (form), (gen), (lift)
+     ([data_rows_fgl]), the lift cell ([data_rows_lcell]), (unit) and (unit-β)
+     ([data_rows_unit]) at the unfolded index are the unfolded rows:
+     [structure_natural_data].
+   - [structures_natural]: both together, for every structure head. *)
 From Stdlib Require Import Arith.PeanoNat Bool.Bool Lists.List Lia.
-From CaTTExp Require Import Core.Syntax Core.Typing Core.Subst Core.Pure Core.Maps Core.Definitions Core.Contract Core.ContractNatural Core.Brep Core.BrepNatural Core.LastEntries Core.Structures Core.CarrierData Core.StructuresGrpd Core.StructuresNatural Core.Kernel.
+From CaTTExp Require Import Core.Syntax Core.Typing Core.Subst Core.Pure Core.Maps Core.Definitions Core.Contract Core.ContractNatural Core.Brep Core.BrepNatural Core.LastEntries Core.Structures Core.CarrierData Core.StructuresGrpd Core.StructuresNatural Core.Registry Core.Kernel Core.ShapeNatural.
 Import ListNotations.
 
 (* Over E = E₀ ++ D, where no entry of D is a carrier, the constructions of
@@ -349,6 +354,106 @@ Proof.
   pose proof m_gen_sub as gs. assert (len mE = len E) as le by (unfold mE, E; now rewrite !len_app, !map_len). rewrite le in hm_map, hc_map.
   destruct first; (rewrite (k_comp_ty q E0 _ _ _ _ _ _ sg hm_map i A g hc_map), gs, map_ids, le, map_len; reflexivity).
 Qed.
+(* (unit) and (unit-β) *)
+Lemma m_fold_ctx (f g : nat -> Ty H) l G0 : (forall j, In j l -> map_ty m (f j) = g j) ->
+  map_ctx m (fold_left (fun G j => extend G (f j)) l G0) = fold_left (fun G j => extend G (g j)) l (map_ctx m G0).
+Proof.
+  revert G0. induction l as [|j l IH]; intros G0 fg; [reflexivity|]. cbn [fold_left]. rewrite IH by (intros; apply fg; now right).
+  change (map_ctx m (extend G0 (f j))) with (extend (map_ctx m G0) (map_ty m (f j))). now rewrite (fg j (or_introl eq_refl)).
+Qed.
+Lemma lenE : len mE = len E. Proof. unfold mE, E. now rewrite !len_app, !map_len. Qed.
+Lemma len0 : len (map_ctx m E0) = len E0. Proof. apply map_len. Qed.
+Lemma lookup_E k : k < len E0 -> lookup E k = lookup E0 k. Proof. intros l. unfold E. now rewrite lookup_app. Qed.
+Lemma lookup_mE k : k < len E0 -> lookup mE k = option_map (map_ty m) (lookup E0 k).
+Proof. intros l. unfold mE. rewrite lookup_app by (now rewrite map_len). apply m_lookup. Qed.
+Lemma below0 k : q <= k < q + (len E0 - q) -> exists A, lookup E0 k = Some A.
+Proof.
+  intros kr. destruct (lookup E0 k) eqn:e; [now eexists|]. exfalso. pose proof q_le as qle. assert (k < len E0) as kl by lia. clear -e kl. revert k e kl.
+  induction E0 as [|G IH B]; cbn; intros k e kl; [lia|]. destruct (Nat.eqb_spec k (len G)); [discriminate|]. apply (IH k e). lia.
+Qed.
+Lemma m_lift_sub : map_sub m (lift_sub_d structure first q ix E (len E0)) = lift_sub_d structure first q mix mE (len E0).
+Proof.
+  unfold lift_sub_d. rewrite lenE, (m_fold_sub _ (fun k => match lookup mE k with Some star => at_head structure s_lift first q k mix (ids (len E))
+      | _ => at_head structure s_lift_cell first q k mix (ids (len E)) end)), map_ids; [reflexivity|].
+  intros k ink. apply in_seq in ink. destruct (below0 k ink) as [A lk]. pose proof q_le as qle.
+  rewrite (lookup_E k ltac:(lia)), (lookup_mE k ltac:(lia)), lk. cbn [option_map].
+  destruct A as [|B a b|B a b].
+  - rewrite (m_lift k), lenE; [reflexivity|]. unfold sort_at. rewrite lk, (proj2 (Nat.leb_le q k) ltac:(lia)). reflexivity.
+  - rewrite (m_lcell k), lenE; [reflexivity|lia|lia|now rewrite lk].
+  - rewrite (m_lcell k), lenE; [reflexivity|lia|lia|now rewrite lk].
+Qed.
+Lemma no_carrier0 : forall j A, len E0 <= j -> lookup (app_ctx E0 D) j = Some A -> A <> star.
+Proof. intros j A l lk. exact (data_entry first q E0 D j A ok l lk). Qed.
+Lemma no_carrier_m : forall j A, len (map_ctx m E0) <= j -> lookup (app_ctx (map_ctx m E0) (map_ctx m D)) j = Some A -> A <> star.
+Proof. intros j A l lk. exact (data_entry first q _ _ j A (map_data_ok _ _ _ _ ok) l lk). Qed.
+Lemma m_ucx : ctx_in E = true -> map_ctx m (ucx_d structure rule first q ix E (len E0)) = ucx_d structure rule first q mix mE (len E0).
+Proof.
+  intros sc. pose proof (signature_any _ _ _ sig0) as sg. pose proof (ctx_in_app E0 D sc) as sc0. pose proof m_gen_sub as gs.
+  pose proof no_carrier0 as nc0. pose proof no_carrier_m as ncm. pose proof lenE as le.
+  unfold ucx_d. rewrite (m_fold_ctx _ (fun k => match lookup mE k with
+    | Some star => if first then arr star (at_head structure s_form first q k mix (ids q)) (var k) else arr star (var k) (at_head structure s_form first q k mix (ids q))
+    | Some A => if first then comp_ty structure rule q mE k A (gen_sub structure first q mix mE) (ids (len mE)) (uh mE q) (uh mE q)
+                else comp_ty structure rule q mE k A (ids (len mE)) (gen_sub structure first q mix mE) (uh mE q) (uh mE q)
+    | None => star end)), mE_is; [reflexivity|].
+  intros k ink. apply in_seq in ink. destruct (below0 k ink) as [A lk]. pose proof q_le as qle.
+  rewrite (lookup_E k ltac:(lia)), (lookup_mE k ltac:(lia)), lk. cbn [option_map].
+  assert (hm : forall k', sort_at q E0 k' = true -> map_tm m (uh E q k') = uh mE q k') by (intros; unfold uh; now rewrite lenE).
+  assert (hc : forall k', q <= k' < k -> lookup E0 k' <> Some star -> map_tm m (uh E q k') = uh mE q k') by (intros; unfold uh; now rewrite lenE).
+  destruct A as [|B a b|B a b].
+  - assert (se : sort_entry q E0 k = true) by (unfold sort_entry; rewrite lk, (proj2 (Nat.leb_le q k) ltac:(lia)); reflexivity).
+    pose proof (m_form k (ids q) se (ids_len q)) as fm. rewrite map_ids in fm.
+    destruct first; change (map_ty m (arr star ?x ?y)) with (arr star (map_tm m x) (map_tm m y)); now rewrite fm.
+  - assert (g : entry_guard q E0 k (arr B a b)) by (repeat split; auto; [lia|discriminate]).
+    destruct first; rewrite (comp_ty_app _ _ E0 D nc0) by lia; rewrite (k_comp_ty q E0 _ _ _ _ _ _ sg hm k _ g hc), gs, map_ids;
+      unfold mE in *; rewrite (comp_ty_app _ _ (map_ctx m E0) (map_ctx m D) ncm) by (rewrite map_len; lia); now rewrite le.
+  - assert (g : entry_guard q E0 k (eqv B a b)) by (repeat split; auto; [lia|discriminate]).
+    destruct first; rewrite (comp_ty_app _ _ E0 D nc0) by lia; rewrite (k_comp_ty q E0 _ _ _ _ _ _ sg hm k _ g hc), gs, map_ids;
+      unfold mE in *; rewrite (comp_ty_app _ _ (map_ctx m E0) (map_ctx m D) ncm) by (rewrite map_len; lia); now rewrite le.
+Qed.
+Lemma m_st_at b iy s r : kernel_rows eq_name (structure b) (map_data m iy) = Some r -> sub_len s = len (arity r) ->
+  map_tm m (former (structure b) iy s) = former (structure b) (map_data m iy) (map_sub m s).
+Proof.
+  intros found length. change (map_tm m (former (structure b) iy s)) with (put_tm (tm_image m (structure b) iy (map_data m iy)) (map_sub m s)).
+  rewrite (separate_itself KT defs (structure b) iy (map_data m iy) r apart found). cbn [put_tm]. rewrite map_sub_len, length, Nat.eqb_refl.
+  cbn [andb tm_in]. rewrite ids_in by lia. cbn [subst_tm]. rewrite <- length, <- (map_sub_len m s). now rewrite compose_ids.
+Qed.
+Section Unit.
+Variable C : Ty H.
+Let ixf := d_ctx E0 [] (d_ctx D [] (d_ty C (@d_nil H))).
+Let L := lift_sub_d structure first q ix E (len E0).
+Let U0 := ucx_d structure rule first q ix E (len E0).
+Lemma unit_row : kernel_rows eq_name (structure (mk_st s_unit first q 0)) ixf = Some (mk_row [is_ctx E] (extend U0 (subst_ty C L)) C).
+Proof. unfold ixf. cbn [kernel_rows]. unfold grpd_rows. cbn [s_first s_q s_i s_kind]. now rewrite ok. Qed.
+Lemma unit_row_m : ctx_in E = true -> kernel_rows eq_name (structure (mk_st s_unit first q 0)) (map_data m ixf) =
+  Some (map_row m (mk_row [is_ctx E] (extend U0 (subst_ty C L)) C)).
+Proof.
+  intros sc. pose proof (m_ucx sc) as mu. pose proof m_lift_sub as ml.
+  change (map_data m ixf) with (d_ctx (map_ctx m E0) [] (d_ctx (map_ctx m D) [] (d_ty (map_ty m C) (@d_nil H)))).
+  cbn [kernel_rows]. unfold grpd_rows. cbn [s_first s_q s_i s_kind]. rewrite (map_data_ok _ _ _ _ ok). cbn [Nat.eqb].
+  unfold map_row, mk_row. cbn [premises arity result map map_premise]. fold mE mix. rewrite len0, mE_is.
+  change (map_ctx m (extend U0 (subst_ty C L))) with (extend (map_ctx m U0) (map_ty m (subst_ty C L))). unfold U0, L.
+  now rewrite mu, map_subst, ml.
+Qed.
+Theorem data_rows_unit kd i r : kd = s_unit \/ kd = s_unit_beta -> ctx_in E = true ->
+  kernel_rows eq_name (structure (mk_st kd first q i)) ixf = Some r ->
+  kernel_rows eq_name (structure (mk_st kd first q i)) (map_data m ixf) = Some (map_row m r).
+Proof.
+  intros kd' sc found. pose proof (unit_row_m sc) as um. pose proof (m_ucx sc) as mu. pose proof m_lift_sub as ml.
+  revert found. unfold ixf. cbn [kernel_rows]. unfold grpd_rows. cbn [s_first s_q s_i s_kind]. rewrite ok. fold E ix.
+  destruct (Nat.eqb_spec i 0) as [->|]; [|destruct kd' as [->| ->]; discriminate].
+  destruct kd' as [->| ->]; intros [= <-].
+  - exact um.
+  - change (map_data m (d_ctx E0 [] (d_ctx D [] (d_ty C d_nil)))) with (d_ctx (map_ctx m E0) [] (d_ctx (map_ctx m D) [] (d_ty (map_ty m C) (@d_nil H)))).
+    cbn [grpd_rows]. unfold grpd_rows. cbn [s_first s_q s_i s_kind]. rewrite (map_data_ok _ _ _ _ ok). cbn [Nat.eqb].
+    unfold map_row, mk_row. cbn [premises arity result map map_premise]. fold mE mix. rewrite len0, mE_is.
+    change (map_ctx m (extend ?G ?A)) with (extend (map_ctx m G) (map_ty m A)).
+    change (map_ty m (eqv ?A ?t ?u)) with (eqv (map_ty m A) (map_tm m t) (map_tm m u)).
+    rewrite mE_is, map_subst, ml. rewrite (m_st_at _ _ _ _ um).
+    + change (map_sub m (sub_extend ?s ?t)) with (sub_extend (map_sub m s) (map_tm m t)). rewrite ml, lenE. reflexivity.
+    + cbn [sub_len arity map_row mk_row map_ctx len]. rewrite map_len. f_equal. unfold U0, lift_sub_d, ucx_d.
+      rewrite fold_sub_len, fold_ctx_len, ids_len. reflexivity.
+Qed.
+End Unit.
 (* (form), (gen) and (lift) at an index with data *)
 Theorem data_rows_fgl (b : st_name) r : s_kind b = s_form \/ s_kind b = s_gen \/ s_kind b = s_lift -> s_first b = first -> s_q b = q ->
   kernel_rows eq_name (structure b) ix = Some r -> kernel_rows eq_name (structure b) (map_data m ix) = Some (map_row m r).
@@ -366,5 +471,60 @@ Proof.
     destruct first; change (map_ty m (arr star ?a ?b)) with (arr star (map_tm m a) (map_tm m b)); now rewrite fm.
 Qed.
 End AtData.
+
+(* All indexes *)
+Theorem structure_natural_data b ix r : shows_data ix = true ->
+  kernel_rows eq_name (structure b) ix = Some r -> ok_all H (with_definitions KT defs) (given r) ->
+  kernel_rows eq_name (structure b) (map_data m ix) = Some (map_row m r).
+Proof.
+  intros sd found all. destruct ix as [|E0 ls d| | |]; try discriminate sd. destruct ls; [|discriminate sd].
+  destruct d as [|D ls' rest| | |]; try discriminate sd. destruct ls'; [|discriminate sd].
+  destruct b as [kd first q i].
+  destruct (data_ok structure rule (same_head eq_name) first q E0 D) eqn:ok.
+  2:{ revert found. cbn [kernel_rows]. unfold grpd_rows. cbn [s_first s_q s_i s_kind]. now rewrite ok. }
+  assert (sc : forall r', kernel_rows eq_name (structure (mk_st kd first q i)) (d_ctx E0 [] (d_ctx D [] rest)) = Some r' ->
+    premises r' = [is_ctx (app_ctx E0 D)]).
+  { intros r' h. revert h. cbn [kernel_rows]. unfold grpd_rows. cbn [s_first s_q s_i s_kind]. rewrite ok.
+    destruct rest as [|? ? ?|C [|? ? ?|? ?|? ?|? ?]|? ?|? ?]; try discriminate; destruct kd; try discriminate;
+      repeat match goal with |- context [match ?x with _ => _ end] => destruct x; try discriminate end; intros [= <-]; reflexivity. }
+  pose proof (sc r found) as pr. assert (ci : ctx_in (app_ctx E0 D) = true).
+  { apply (premise_in (with_definitions KT defs) (given r)); [exact all|]. right. rewrite pr. now left. }
+  destruct rest as [|? ? ?|C rest'|? ?|? ?].
+  - destruct kd.
+    + apply (data_rows_fgl first q E0 D ok (mk_st s_form first q i) r); auto.
+    + apply (data_rows_fgl first q E0 D ok (mk_st s_gen first q i) r); auto.
+    + apply (data_rows_fgl first q E0 D ok (mk_st s_lift first q i) r); auto.
+    + exact (data_rows_lcell first q E0 D ok i r ci found).
+    + revert found. cbn [kernel_rows]. unfold grpd_rows. cbn [s_first s_q s_i s_kind]. now rewrite ok.
+    + revert found. cbn [kernel_rows]. unfold grpd_rows. cbn [s_first s_q s_i s_kind]. now rewrite ok.
+    + revert found. cbn [kernel_rows]. unfold grpd_rows. cbn [s_first s_q s_i s_kind]. now rewrite ok.
+    + revert found. cbn [kernel_rows]. unfold grpd_rows. cbn [s_first s_q s_i s_kind]. now rewrite ok.
+  - revert found. cbn [kernel_rows]. unfold grpd_rows. cbn [s_first s_q s_i s_kind]. now rewrite ok.
+  - destruct rest'; try (revert found; cbn [kernel_rows]; unfold grpd_rows; cbn [s_first s_q s_i s_kind]; rewrite ok; now destruct kd).
+    destruct kd; try (revert found; cbn [kernel_rows]; unfold grpd_rows; cbn [s_first s_q s_i s_kind]; now rewrite ok).
+    + exact (data_rows_unit first q E0 D ok C s_unit i r (or_introl eq_refl) ci found).
+    + exact (data_rows_unit first q E0 D ok C s_unit_beta i r (or_intror eq_refl) ci found).
+  - revert found. cbn [kernel_rows]. unfold grpd_rows. cbn [s_first s_q s_i s_kind]. now rewrite ok.
+  - revert found. cbn [kernel_rows]. unfold grpd_rows. cbn [s_first s_q s_i s_kind]. now rewrite ok.
+Qed.
 End Fixed.
+
+(* The premise [structures] of [kernel_natural] *)
+Theorem structures_natural b : family_natural eq_name eq_sound (structure b).
+Proof.
+  intros defs apart ix r found all. destruct (shows_data ix) eqn:sd.
+  - exact (structure_natural_data defs apart b ix r sd found all).
+  - exact (structure_natural_plain b defs apart ix r sd found all).
+Qed.
 End Natural.
+
+(* So the whole kernel is natural, and definitions are conservative over it *)
+Section Whole.
+Context {N : Type} (eq_name : N -> N -> bool) (eq_sound : forall a b, eq_name a b = true -> a = b) (eq_refl_ : forall a, eq_name a a = true).
+Theorem kernel_is_natural : natural (kernel eq_name eq_sound).
+Proof. apply kernel_natural; [exact eq_refl_|intros b; exact (structures_natural eq_name eq_sound eq_refl_ b)|intros b; exact (shape_natural eq_name eq_sound eq_refl_ b)]. Qed.
+Definition is_kernel_head (k : head N) : bool := match k with defined _ => false | _ => true end.
+Lemma only_kernel_heads k ix : is_kernel_head k = false -> term_rows (head N) (kernel eq_name eq_sound) k ix = None.
+Proof. now destruct k. Qed.
+Definition kernel_definitions_conservative := registry_conservative (kernel eq_name eq_sound) kernel_is_natural is_kernel_head only_kernel_heads.
+End Whole.

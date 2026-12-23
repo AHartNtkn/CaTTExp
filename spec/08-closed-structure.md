@@ -162,7 +162,7 @@ The side condition of chapter 2 and the type ≡ of chapter 3 are the same as be
 
 A duality D_J reverses the cells whose dimension is in J (chapter 2, §2.7).
 - **Reversing maps** has no meaning for multimaps, since a map with several inputs becomes one with several outputs. So 1 ∉ J, and only the ω-categories themselves are dualised. Let X^K be X with the cells of dimension in K reversed.
-- **The mirror.** For K the odd or the even dimensions, (X ⊗ Y)^K ≅ Y^K ⊗ X^K. The mirror sends (X₁, …, Xₙ ▸ Z) to (Xₙ^K, …, X₁^K ▸ Z^K). It exchanges A\C with C^K/A^K, and lax with oplax. For odd K, the usual op, it is a symmetry of the rules.
+- **The mirror.** For K the odd or the even dimensions, (X ⊗ Y)^K ≅ Y^K ⊗ X^K. The mirror sends (X₁, …, Xₙ ▸ Z) to (Xₙ^K, …, X₁^K ▸ Z^K). It exchanges A\C with C^K/A^K, and lax with oplax. For odd K it is a symmetry of the rules. This K is the usual op of the ω-category X. A k-cell of X is a (k+1)-cell of 𝒦, so in the numbering of chapter 2 it is J = {2, 4, 6, …}, and not the usual op {1, 3, 5, …} of 𝒦.
 - **The total dual** reverses all cells and keeps the order: (X ⊗ Y)° ≅ X° ⊗ Y°. It sends A\C to A°\C° and keeps lax cells lax. It is a symmetry of the rules, and it exchanges the two kinds of fibration (chapter 9, §9.2).
 
 A derivation can be transported along a symmetry. These are statements about derivations and not rules.

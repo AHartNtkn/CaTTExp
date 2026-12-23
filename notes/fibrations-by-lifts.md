@@ -1,6 +1,6 @@
 # Fib(X) by its lifts: α represents the arrows out of e over f
 
-*2026-12-23, "Decide whether the kernel needs marks". Argument level, by one author, and **this form is not read yet**. The condition j, in the form with u, was read and confirmed by "Extend classifiers and fibration colimits" (`reviews/fib-as-adjunction-check-2026-12-23.md`). It proposes a smaller form of Fib(X) than `fib-as-adjunction.md` §0 (third correction). "Settle the kernel mark judgment" ran its three tests against it and found no failure. Composites are written in the order of the arrows: f ; g is f first. t ◃ ℓ is t followed by the cell ℓ, and ℓ ▹ p is ℓ followed by p.*
+*2026-12-23, "Decide whether the kernel needs marks". Argument level, by one author, read and right (`reviews/fibrations-by-lifts-check-2026-12-23.md`). The condition j, in the form with u, was read and confirmed by "Extend classifiers and fibration colimits" (`reviews/fib-as-adjunction-check-2026-12-23.md`). It proposes a smaller form of Fib(X) than `fib-as-adjunction.md` §0 (third correction). "Settle the kernel mark judgment" ran its three tests against it and found no failure. Composites are written in the order of the arrows: f ; g is f first. t ◃ ℓ is t followed by the cell ℓ, and ℓ ▹ p is ℓ followed by p.*
 
 ## 1. The form
 
@@ -90,7 +90,7 @@ So (u, v, j₀) and (ℓ, c) are the same data, once a square is the same as its
 
 | Item | Owner |
 |---|---|
-| A reading of §§1–5 | "Extend classifiers and fibration colimits", asked by the coordinator |
+| A reading of §§1–5 | done, `reviews/fibrations-by-lifts-check-2026-12-23.md` |
 | The sheet §7, after the reading | "Make the kernel uniform in CaTT style" |
 | Rocq: the tests are done for bicategories. Next, Fib(X) as a context | this thread |
 | Descent proofs read with ℓ and j | "Settle the kernel mark judgment" |

@@ -857,7 +857,7 @@ The rule is (cells) : f : X → Y, Inv(Cell(f)) ⟹ Inv(f), with Cell(X) := last
 
 **(gen) and (full)** become theorems, so they add no row.
 
-## 14. Lemma P_𝒞 for the coherence rule: what is left after §4 (2026-12-23, CCB) [argued, unchecked]
+## 14. Lemma P_𝒞 for the coherence rule: what is left after §4 (2026-12-23, CCB) [argued, read]
 
 *This is the last item that CCB owns in §0.5: the rows of §2.3 marked "CCB" (§10.9 with the conjugate, and Q2). §4 ("Prove the whole kernel sound", read in §5) already gives the open-term recursion in the new kernel. This section checks what §4 leaves open.*
 
@@ -888,7 +888,7 @@ The rule is (cells) : f : X → Y, Inv(Cell(f)) ⟹ Inv(f), with Cell(X) := last
 
 **What is left.** A reading of §14 together with §4 as one restatement. Lemma P_𝒞 for the new kernel is then the S104 lemma with these rows.
 
-## 15. Descent for maps in its finite form (2026-12-23, CCB) [argued, unchecked]
+## 15. Descent for maps in its finite form (2026-12-23, CCB) [argued, read]
 
 *[2026-12-23: restated for the present rule in `descent-single-rule-soundness.md` §4. The two operations below are now (DESC-maps), a derived term, so this section is a check of its body in Gl.]*
 

@@ -24,7 +24,7 @@
 
 ## 2. Choices that the Rocq side should not reopen
 
-- **e is arbitrary at T = →.** No comparison, no Inv. This is what makes universality and (coll) work (`descent-universality-and-circle.md` §1).
+- **e is arbitrary at T = →.** No comparison, no Inv. This is what makes universality and (coll) work (`archive/descent-universality-and-circle.md` §1).
 - **Levels are for any two fibrations**, not only glued ones (H1 of `reviews/homs-of-glued-objects-check-2026-12-23.md`).
 - **One symbol with T as part of the index**, not two symbols. The index data of the former carries T, as a label does in `Core/Syntax.v`.
 - **No gluing along a cell of dimension ≥ 2.** Higher cells come from Lemma S of `descent-finite-colimits.md`. The induction over a finite index is a theorem for later, not a rule.

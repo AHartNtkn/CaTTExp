@@ -85,7 +85,7 @@ The author has since replaced (eq) by (gen): Inv(Img(ι_B) → B), with arity B 
 |---|---|
 | Adopt (img) and (gen) as two operations | "Make the kernel uniform in CaTT style" |
 | A model with (img) and without (gen), or a derivation of one from the other with the rest | this thread, low priority |
-| The outbox prompt `full-subobjects-on-points.md` | **withdrawn**, moved to `archive/conjectures/retired/` |
+| The outbox prompt `archive/conjectures/retired/full-subobjects-on-points.md` | **withdrawn**, moved to `archive/conjectures/retired/` |
 
 ## 6. Second version (PR 2845): §§4–5, and §2B of `core-and-points-operations.md`
 

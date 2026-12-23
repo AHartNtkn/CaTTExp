@@ -105,14 +105,16 @@ Definition accept (D : Ctx K) (A : Ty K) : bool :=
    x, y : B, t : x → y, s s' : y → x, l : s ; t ≡ 1_y, r : t ; s' ≡ 1_x *)
 Definition eqv_ctx (G : Ty K) : Ctx K := data_ctx G.
 
-Context (eq_name : K -> K -> bool).
+(* The rows take the acceptance test as a parameter: [accept] for globular
+   contexts, another one for planar contexts (Core/PlanarCoh.v). *)
+Context (eq_name : K -> K -> bool) (acc : Ctx K -> Ty K -> bool).
 Definition coh_rows (k : coh_name) (ix : Data K) : option (row K) := match k, ix with
   | mcoh_name, d_ctx D [] (d_ty A d_nil) =>
-      if accept D A then Some {| premises := [is_ctx D]; arity := D; result := A |} else None
+      if acc D A then Some {| premises := [is_ctx D]; arity := D; result := A |} else None
   | via_name beta, d_ctx D [] (d_ty A (d_ctx Th [] (d_ty A0 (d_sub rho d_nil)))) =>
       match is_cell A, contract D with
       | Some _, Some (D0, kappa, _) =>
-          if eqb_ty K eq_name (subst_ty A kappa) (subst_ty A0 rho) && accept Th A0
+          if eqb_ty K eq_name (subst_ty A kappa) (subst_ty A0 rho) && acc Th A0
           then Some (if beta then
             (* (coh-β): over Γ₀, the term at κ is the pattern at ρ *)
             {| premises := [is_ctx D; is_ty Th A0; is_sub D0 rho Th]; arity := D0;
@@ -132,7 +134,7 @@ End Rule.
 Section Table.
 Context (fuel : nat).
 Definition coh_table : table coh_name := {|
-  term_rows := coh_rows (fun c => c) Some fuel coh_name_eqb; type_rows := fun _ _ => None;
+  term_rows := coh_rows (fun c => c) coh_name_eqb (accept (fun c => c) Some fuel); type_rows := fun _ _ => None;
   same_name := coh_name_eqb; same_name_sound := coh_name_eqb_sound;
   pasting := is_pasting; coherence_case := gray_coherence; operation_case := gray_operation |}.
 

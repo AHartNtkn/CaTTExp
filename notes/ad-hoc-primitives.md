@@ -115,18 +115,31 @@ From `rules-from-wanted-results.md` §§6.2, 6.3, with one repair. Σ is a signa
 (lift)     σ : Σ[A]                       ⟹   [σ] : υ → σ  (first)    [σ] : σ → υ  (last)
 (unit)     [υ] ≡ 1
 (nat)      Γ, Σ ⊢ c : S ▸ T,  h : σ → τ   ⟹   nat_c(h) : c[σ] ; T(h) ≡ S(h) ; c[τ],    and one level up for cells
-(nat-β)    nat_c([υ])  ≡  the cell that (unit) gives
+(nat-β)    nat_c(1_σ)  ≡  the coherence cell  c[σ] ; T(1) ≡ S(1) ; c[σ],                 σ any structure, and one level up for cells
 ```
 - *First:* targets are `lim`. This is the initial model. *Last:* sources are linear. With targets over Γ this is the limit, and with X in the targets it is a coinductive object.
 - Uniqueness follows from (nat) at c := [X] and (unit).
 - (nat) does not depend on the direction. It speaks about any signature whose entries are covariant in X.
 
-**Why (nat-β) is needed.** Without it canonicity fails, and not only its proof. Take the circle, Σ := (X, x : ⊤ → X, w : x ≡ x), with first structure U.
-- nat_x([υ]), compared with (unit), is a closed loop at the base point of U.
-- In the standard reading it is trivial. There is a second reading: U is a group, so its loop w moves every map into U along itself, by a cell e that is natural. Replace nat_c(h) by nat_c(h) followed by c[υ] ; e ; [τ]. The other clauses still hold, and now the loop is w.
-- So no rule says which power of w it is, and it is joined to none.
+**Why (nat-β) is needed, at every structure.** Without it canonicity fails, and not only its proof. An earlier version of this section asked for it only at h = [υ]. That is too weak ("Find what was smuggled into the kernel", `rules-from-wanted-results.md` §6.2):
+- Take Σ := (X, E : 1_X ≡ 1_X). Its first structure is ∅, so a clause at [υ] says nothing about terms with a source S(X).
+- There is a second reading of (nat): nat_c(h) moved along S(E_τ) ; c[τ]. All other clauses hold.
+- For the circle with its rotation, the cell for c = 1_X and h = 1 is then the loop of the circle at the base point, where the first reading gives the trivial one. No rule says which it is.
+- The clause at every 1_σ excludes the second reading. The version at [υ] follows from it, by moving along [υ] ≡ 1.
 
-This is the same defect that (coh-β) repairs for the coherence rule, and the repair is the same: say what the new cell is at an identity. With (nat-β) every nat_c(h) is determined. Two candidates differ by a loop over the signature of a morphism. That loop is itself natural, so it comes from its value at the first such structure. There h is [υ], and the loop is trivial. In particular nat at an entry d of Σ is h_d. *The binder does not have this defect,* since its Λ_Δ c is a new term and not c[υ].
+This is the same defect that (coh-β) repairs for the coherence rule, and the repair is the same: say what the new cell is at an identity. The binder needs such a clause too. It is (C3) of `binder-representability.md` §2, that the cone cell along an identity is the identity.
+
+> **Lemma [argued, unchecked].** (nat-β) determines nat_c(h) for every signature Σ, every S and T, and every h.
+
+*Proof.* Two candidates for nat_c(h) differ by a loop δ(h) at S(h) ; c[τ], a map S(A) → T(B), for h : (A, σ) → (B, τ).
+1. Put A and σ into the context. Over it, let Σ_σ be the signature with carrier B and entries τ : Σ[B], h : A → B, and the cells h_d. Then δ is a cell over Σ_σ. Its source S(A) is over the context, and its target is T(B).
+2. (A, σ, 1_σ) is a structure of Σ_σ, and h is a morphism from it to (B, τ, h). At the entry h this is 1 ; h ≡ h. At an entry h_d it is that 1_σ composed with h is h, which is a coherence.
+3. (nat) one level up, for δ along this morphism, says that δ(h) is δ(1_σ) ; T(h), up to the squares of its ends. By (nat-β) δ(1_σ) is trivial. A trivial loop moved along cells is trivial. ∎
+
+- This is the Yoneda argument: a morphism out of σ is reached from 1_σ. No first or last structure is used, so there is no condition on S and T beyond that maps act on them. It includes the source |X| and the target ⊤ ⊔ X, which the proof in `rules-from-wanted-results.md` leaves out.
+- It uses (nat) for Σ_σ, which has the entry h : A → X and cells between maps S(A) → T(X). So (nat) must be stated for every covariant signature, and not only for those that have a first or last structure.
+- For a cell c the argument is the same one level up, with (nat-β) for cells.
+- In particular nat at an entry d of Σ is h_d.
 
 #### What naturality gives a user
 
@@ -162,7 +175,7 @@ Wanted, by the default to the most general version. The same rule gives them, as
 
 **To be checked before anything changes in the spec**
 1. (nat) at the last structure. The graph of a morphism h is a span of structures for every covariant signature, so the argument of Theorem R should apply unchanged. Its author should read this.
-2. (nat-β): the second reading above, and that the clause determines every nat_c(h).
+2. (nat-β): the lemma above, in particular step 2 at entries that are cells, and (nat) for the signature Σ_σ.
 3. The comparison with BREP in `rules-from-wanted-results.md` §6.2, with (nat-β) added.
 4. Existence of last structures, with entries that are cells.
 5. Canonicity with (nat), (nat-β) and last structures.

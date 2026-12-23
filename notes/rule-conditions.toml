@@ -227,7 +227,7 @@ conditions = [
 
 [[rule]]
 name = "unit"
-read = "abb58580460d"
+read = "7aa0c0219d58"
 proof = "notes/morphisms-by-contraction.md"
 proves = "So the rule says that the morphisms between υ and τ form a contractible space, and no more."
 where = ["**Inputs beside the carrier.** Multimaps have several inputs"]

@@ -29,7 +29,7 @@ none = "The premise is the typing of σ. Each operation symbol has its own entry
 
 [[rule]]
 name = "coh"
-read = "da6364ebcce3"
+read = "d61a3bfc3c31"
 proof = "notes/pseudo-vs-gray.md"
 proves = "Theorem 2 (two-tier L, (∞,ω) models), conditional."
 conditions = [
@@ -42,7 +42,7 @@ conditions = [
 
 [[rule]]
 name = "coh′"
-read = "ed6cc1c345b7"
+read = "74f9f9eab14e"
 proof = "notes/reviews/invertible-cells-by-coherence-s6-check-2026-12-23.md"
 proves = "## S2. (E): Δ → Γ₀ is an equivalence"
 where = ["with y a variable that u does not mention"]
@@ -509,21 +509,21 @@ conditions = [
 
 [[rule]]
 name = "DESC-po"
-read = "976a5ae6122a"
+read = "57de0cc7fd64"
 proof = "notes/descent-from-algebras.md"
 proves = "**(DESC-po), gluing over a pushout.**"
 conditions = [
   { proof = "e : a map of fibrations j*E_B → k*E_C over A,  i_e : Inv(e)", rule = "e : a map of fibrations j*F_B → k*F_C over A,  Inv(e)", in = "notes/descent-from-algebras.md" },
-  { proof = "Maps between glued fibrations are glued from maps of fibrations between the pieces that commute with e (resp. h) up to an invertible cell", rule = "maps of fibrations between the pieces that commute with e (resp. h) up to an invertible cell" },
+  { proof = "They hold for **any** two fibrations F, F′ over the glued base, not only glued ones", rule = "for **any** two fibrations F, F′ over B ⊔_A C (resp. S ⊗ ⟦D¹⟧), not only glued ones" },
 ]
 
 [[rule]]
 name = "DESC-lax"
-read = "cfdc65821cc0"
+read = "4a618a973edc"
 proof = "notes/descent-from-algebras.md"
 proves = "**(DESC-lax), gluing along a lax arrow**"
 conditions = [
   { proof = "**h is arbitrary.**", rule = "(h any map over S)" },
-  { proof = "Maps between glued fibrations are glued from maps of fibrations between the pieces that commute with e (resp. h) up to an invertible cell", rule = "maps of fibrations between the pieces that commute with e (resp. h) up to an invertible cell" },
+  { proof = "They hold for **any** two fibrations F, F′ over the glued base, not only glued ones", rule = "for **any** two fibrations F, F′ over B ⊔_A C (resp. S ⊗ ⟦D¹⟧), not only glued ones" },
   { proof = "*orientation, pinned down:*", rule = "These are the kernel's lax naturality cells (§2), so (DESC-lax) is stated over S ⊗ ⟦D¹⟧ as written." },
 ]

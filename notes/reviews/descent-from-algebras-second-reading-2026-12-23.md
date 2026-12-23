@@ -52,7 +52,9 @@ m and n are α applied to two cells of T T E. n ∘ m is α·ρ at μ, so it is 
 2. Fun^{lax}(S, Cat)(F₀, F₁) ≃ Fun_S(E₀, E₁), with arbitrary maps over S on the right. For (∞,1) this is Haugseng–Hebestreit–Linskens–Nuiten: lax transformations of Cat-valued functors are the maps over S between their unstraightenings. **For (∞,ω) it is ours**, through GH's lax functoriality of the free fibration, which is a sketch in the note.
 3. The orientation of ⊗ in step 1 has to match "lax" in step 2. That is the note's item 4, and it is still to check.
 
-**Sound in C at citation level for (∞,1). For (∞,ω) it needs a reader of step 2, and the orientation fixed.** The levels k ≥ 1 then follow from step 1 applied one level up.
+**Sound in C at citation level for (∞,1). For (∞,ω) it needs a reader of step 2, and the orientation fixed.**
+
+> **Update (same day).** Step 2 and the orientation are published for (∞,ω): Loubaton arXiv:2406.05425, Prop. 4.1.3.28 and Cor. 4.1.3.30 at I = B♭. Functors B ⊗ [1] → ω are the arbitrary maps over B, with the end 0 as source. This was read in the paper, variance included, in `desc0-unmarked-check-2026-12-23.md` §4. So (DESC-lax) is sound in C at citation level, and no argument of ours is needed. Cited in `kernel-soundness.md` §60. The levels k ≥ 1 then follow from step 1 applied one level up.
 
 ## 6. Where to send it
 

@@ -62,7 +62,6 @@ t ≡ u is the type of invertible cells from t to u. The rule for them is the co
 
 **Pattern.** (Θ, A₀), with A₀ a type of cells over Θ, is a pattern if Θ contracts along all its cells of type ≡ to a pasting context Θ₀, its types and A₀ are built from variables and coherences over patterns, and A₀ after contraction satisfies SC over Θ₀ (§2). For a type t ≡ u it has to be the coherence case.
 ```
-(coh)    (Θ, A₀) a pattern,   Γ ⊢ σ : Θ                                   ⟹  coh_{Θ, A₀}[σ] : A₀[σ]
 (coh′)   Δ contracts to Γ₀ by κ,   Δ ⊢ A a type of cells,
          (Θ, A₀) a pattern,   Γ₀ ⊢ ρ : Θ,   A[κ] = A₀[ρ],   Γ ⊢ σ : Δ     ⟹  coh_{Δ, A; Θ, A₀, ρ}[σ] : A[σ]
 (coh-β)  the same premises,   Γ ⊢ γ : Γ₀          ⟹  a cell  coh_{Δ, A; Θ, A₀, ρ}[κ][γ] ≡ coh_{Θ, A₀}[ρ][γ]
@@ -74,10 +73,10 @@ refl_a := coh at x ≡ x, over one generic cell x : B, at a : B
 Inv(t) := (c : a ≡ b, d : |c| ≡ t)             for t : a → b, with d over the arrow type a → b (ends fixed)
 ```
 **Entries that state an inverse.** An entry of a signature, a datum or a cone that says a map or cell t is invertible takes one of three forms: (i) an element of Inv(t); (ii) two one-sided inverses with one cell each, s with t ∘ s ≡ 1 and s′ with s′ ∘ t ≡ 1, as in (eqv); (iii) one inverse s with one cell, when t is already known to be monic, so that the section is unique (the `grpd_k` datum, whose d_C is monic by `collage-rule.md` §5, Proposition 3, step 2). Never one map s with both cells t ∘ s ≡ 1 and s ∘ t ≡ 1: that is not a property, and an initial model then gets a free cell that is not there in the intended object (`notes/reviews/linear-signatures-and-groupoid-clause-check-2026-12-23.md`, P3). The derived inverse c⁻¹ of (DES-inv) with its two cancellations is not an entry, so it is not affected.
-- (coh) without cells of type ≡ is the rule of §2, and it is (coh′) with Δ = Θ and A = A₀. (coh′) is for types that contain other formers. A[κ] and A₀[ρ] are equal as expressions. (coh-β) says that at identities the term is the pattern's.
+- (coh′) is the only coherence rule. For Δ = Θ, A = A₀, with nothing listed and ρ the identity, its term is written coh_{Θ, A₀}[σ] : A₀[σ], and this case is called (coh). If Θ has no cells of type ≡, it is the rule of §2. The coherences in a pattern are of this case. The general case is for types A that contain other formers. A[κ] and A₀[ρ] are equal as expressions. (coh-β) says that at identities the term is the pattern's.
 - **In SC,** a term of type ≡ and its arrow |c| have the value of an identity in 𝔉(Θ₀). A coherence over a context with cells of type ≡ has the value of its contraction.
 - **(eqv)** a and b are objects, arrows, or parallel multimaps, with t in the last gap. l and r have type ≡.
-- (coh′) does not occur inside a pattern. In a positive context (§6) it does not mention a sort.
+- Outside the case (coh), (coh′) does not occur inside a pattern. In a positive context (§6) it does not mention a sort.
 - No rule concludes a ≡ b from infinitely many cells.
 
 Induction along c : a ≡ b, inverses, composites, and closure of invertibility under every operation are derived (§11).
@@ -225,8 +224,9 @@ with β : cod ∘ η ≡ p the cell of the cotensor. Fib(X) is a property of (E,
                     γ₀ : i₀* glue → F₀,  γ₁ : i₁* glue → F₁,  maps of fibrations, each with Inv;
                     ζ : γ₁ ∘ tr_{i} ≡ h ∘ γ₀,  with tr_i the transport along the generating arrow i₀ ⇒ i₁
 ```
-- **Levels k ≥ 1.** Each operation has a level for maps and one for cells. From two glued fibrations, and maps of fibrations between the pieces that commute with e (resp. h) up to an invertible cell, the level for maps gives a map of fibrations between the glued ones, with comparison cells of the same form. The level for cells is the same, with k-cells as above. The comparisons are cells of type ≡. Uniqueness of glue is derived: glue the identity.
-- **Orientation.** h gives the cells F₁(s) ∘ h_x ⇒ h_y ∘ F₀(s). These are the kernel's lax naturality cells (§2), so (DESC-lax) is stated over S ⊗ ⟦D¹⟧ as written.
+- **Levels k ≥ 1.** Each operation has a level for maps and one for cells, for **any** two fibrations F, F′ over B ⊔_A C (resp. S ⊗ ⟦D¹⟧), not only glued ones. A map F → F′ is given by maps of fibrations between the restrictions, together with a cell of type ≡ comparing them with e (resp. with the transports tr_i of F and F′ along the generating arrow). The level for cells is the same, with k-cells as above. The comparisons are cells of type ≡. Encode–decode needs this generality: it maps a glued family to s ↓ C, which is not given as glued (`notes/reviews/homs-of-glued-objects-check-2026-12-23.md`, H1). That every fibration is the glue of its restrictions follows by lifting the identity.
+- **Cartesian fibrations.** The duality that reverses cells of every dimension keeps the order of the factors of ⊗. Its image of each operation is assumed too: (DESC-po)ᶜᵒ and (DESC-lax)ᶜᵒ, for cartesian fibrations, with T E := X ↓ p, the comma of the other variance. (COLL′) uses them (H6). Soundness carries over by the duality.
+- **Orientation.** h gives the cells F₁(s) ∘ h_x ⇒ h_y ∘ F₀(s). These are the kernel's lax naturality cells (§2), so (DESC-lax) is stated over S ⊗ ⟦D¹⟧ as written. The cylinder and the comma use the same – ⊗ I, so this agrees with the orientation of the comma, which is checked on a square in the H review, §1.
 - **Not stated.** (coll) is a lemma of (DESC-lax) (`notes/reviews/coll-vs-desc-cyl-2026-12-23.md`). Two questions are open: whether (DESC-po) reduces to gluing over a span collage plus a localisation statement, and whether truncated families (DESC-tr) and fibrewise localisation need more (ledger S108).
 - **Status.** Argument level. Reviewed twice (`notes/reviews/descent-from-algebras-check-2026-12-23.md`, `…-second-reading-2026-12-23.md`). The comparison cells are being matched to the canonicity proof by "Build comparison cells for closed binders". Soundness in Cat_ω is by straightening (Gepner–Heine arXiv:2608.02592; Loubaton arXiv:2406.05425 Thm 3.2.2.24), and for (∞,ω) at (DESC-lax) it is a sketch.
 

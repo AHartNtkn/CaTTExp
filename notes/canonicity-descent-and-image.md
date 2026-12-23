@@ -47,7 +47,7 @@ A glued object is (X, S, φ : X → G S), with X ∈ C and S closed syntax. Glue
 
 In route (B), the transitions of a J-point are derivably invertible ((B2); `coh-beta-span-translation.md` §2). An operation op with a fixed finite arity therefore has:
 - *vertex clause:* op at each vertex;
-- *transition cell:* one instance of the general coherence rule, since the cylinder of its arity contracts in solved form (`coh-beta-span-translation.md` §2.1). The contracted type is op[σ_r] ≡ conj(refl; op[σ_r]), a pure pattern at the disk of op[σ_r]'s type (§2.2 there).
+- *transition cell:* one instance of the general coherence rule, since the cylinder of its arity contracts in R2's form (`coh-beta-span-translation.md` §5). The contracted type is op[σ_r] ≡ conj(refl; op[σ_r]), a pure pattern at the disk of op[σ_r]'s type (§2.2 there).
 
 The entries of Fib in the arity are ordinary entries: ⋆, →, ≡ and Inv. Their cylinders along invertible transitions are ≡-cells, so α's cylinder is a ≡-cell α₁ ∘ T τ ≡ τ ∘ α₀. That is a pseudo map of fibrations, which is what level 1 needs. **So descent adds no comparison cell to the translation.**
 

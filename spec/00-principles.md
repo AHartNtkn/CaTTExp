@@ -78,7 +78,7 @@ Specialisation happens only for a concrete, recorded reason. The exceptions are 
 ## 0.5 The kernel and the surface are kept apart
 
 The **kernel** is an explicit, decidable system. It has:
-- no defaults (every mark, every bracketing is written out);
+- no defaults (every mark, every bracketing is written out). The fillers of computed shapes are written out too, as filler tables checked by (FIL) (§5.4.2). The only bracketing fixed by a rule is the leg formula of §5.4.1;
 - no implicit arguments, no notation, no overloading, no computation rules;
 - a checker that decides every judgment. That checker is the system's trusted base (below).
 

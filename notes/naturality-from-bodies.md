@@ -119,7 +119,7 @@ as on the sheet, where ⟨h⟩ and S(h) are the expressions of §2, over the ent
 
 **One point needs care.** In §3 the lift for Δ′_R has to have the type that the translation asks for. The translation of the type of h_e contains (x⟨h⟩)_R, and the type for Δ′_R contains x_R⟨h_R⟩. The first is made by translating the output of §2 once more, the second by applying §2 to the translated ends. They are not the same expression.
 - They have the same type, up to the cells k, and at h_R = 1 both are joined to x_R: the first by the translation of (nat-β), the second by (nat-β).
-- So they are joined by Determination for the signature of the triple (h₀, h₁, h_R), that is Δ′ at both ends with Δ′_R and the comparisons (B-2). The ends of Δ′_R have the depth of those of Δ′, so P(d) is enough, and Δ′ has depth d + 1. The translation does not raise the depth, so the output of §2 can be translated again B-3; the lemma in the clause for (effective) counts as a symbol, B-8).
+- So they are joined by Determination for the signature of the triple (h₀, h₁, h_R), that is Δ′ at both ends with Δ′_R and the comparisons (B-2). The ends of Δ′_R have the depth of those of Δ′, so P(d) is enough, and Δ′ has depth d + 1. The translation does not raise the depth, so the output of §2 can be translated again (B-3; the lemma in the clause for (effective) counts as a symbol, B-8).
 - The cells of [s]_R are the lift cells followed by this joining cell.
 
 So P(d) gives the clauses of §3 at depth d + 1, and with §2 it gives P(d + 1). ∎

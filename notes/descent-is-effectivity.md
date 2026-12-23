@@ -14,6 +14,8 @@ The sheet has (universal) and (effective), each at T ∈ {→, ≡} and v ∈ {+
 | (DESC-maps)⁺ at →, without v = − | (effective)⁺ | 4 |
 | (effective)⁻ at ≡ and → | (effective)⁺ and (DESC-maps)⁺ | 5 |
 
+The two that are left are independent of each other (§8). The rule at → can be stated without inverted squares (§7).
+
 Two notes said that at → the rule for last structures gives nothing towards (universal). That is not right. It gives nothing if one only unfolds the definition of the object of functions. It gives everything if one uses that this object is a fibration of the other variance.
 
 *One idea throughout.* For a family E over S and an object Z let
@@ -65,7 +67,7 @@ The sheet uses L(h): E₀ ⊗ I with its vertical squares inverted, glued to E�
 
 So (universal) is not an assumption at any T or v. The content of the choice of L(h) over P(h), that is (C2), sits in (effective).
 
-*If the rule were stated with P(h) in place of L(h)*, it would have fewer clauses: no invertible squares. Then (C2) would have to come from elsewhere. Whether it follows from (prod) is open (§7).
+*The rule can also be stated with P(h) in place of L(h)*, without inverted squares (§7).
 
 ## 4. (DESC-maps)⁺ at → without the cartesian sign
 
@@ -161,13 +163,56 @@ All of this is for generic points with parameters, so P is invertible as a map o
 
 *A user who wants the mirrored rule* has it as an operation with the same premises and conclusion. So nothing wanted gets harder to state. What gets longer is the elaborated term.
 
-## 7. What to check, and what is next
+## 7. The rule can use the pullback: no inverted squares
+
+Let (effective)ᴾ be the rule at → with P(h) := ((A ⊗ I) ×_A E₀) ⊔_{E₀} E₁, glued at the end 1 along any h : E₀ → E₁ over A, in place of L(h). It says that P(h) → S is a cocartesian fibration, that the ends are E₀ and E₁, and that the arrows (a, 0, e) → h(e) over c are lifts.
+
+> **Proposition 9.** (effective)ᴾ gives (effective)⁺ in the form of the sheet, and conversely.
+
+*Proof.* The converse is (C2)⁺, Corollary 3. For the first claim:
+1. *(DESC-maps)⁺.* Let E be P(t), by Proposition 2, and E′ another family. A map of fibrations n : E → E′ carries the arrow (a, 0, e) → (a, i, e) of (A ⊗ I) ×_A E₀ to a lift. So there n is e ↦ (0 → i)_! h₀(e), and n is determined by h₀, h₁ and the cell σ. Conversely these three give a map Φ over S by the same formula. It preserves lifts by §4: Lemma 4 of `descent-comparison-form.md` holds with P in place of L, since P(h) is P(η) ⊔_{T E₀} E₁ too, and the rest of §4 does not mention L.
+2. *(universal)⁺ with L(t).* `universal-from-descent.md` proves it from (DESC) and (DESC-maps), and uses no form of the glued object. The case t = 1 is (C2)⁺.
+3. So L(h) ≃ P(h) for every h, as a pushout of the two sides of (C2)⁺. ∎
+
+*What the rule then is.* At both types the glued object is a pseudo pushout of total objects over a pseudo pushout of bases:
+
+| T | S | glued object | h |
+|---|---|---|---|
+| ≡ | B ⊔_A C | E_B ⊔_{j*E_B} E_C | an equivalence over A |
+| → | A ⊗ I | (A ⊗ I) ×_A E₀ ⊔_{E₀} E₁ | any map over A |
+
+There is no Inv clause for squares, no "vertical arrow of E₀" and no multimap in it. By standard 14 this is the better statement. What it costs: a map out of the glued object is given on (A ⊗ I) ×_A E₀, and to give it as arrows e → h(e) one uses (C2)⁺, which is now a theorem.
+
+*What a user writes and sees.*
+
+| Task | With L(h) | With P(h) |
+|---|---|---|
+| Make a family over A ⊗ I | E₀, E₁ and h | the same |
+| Read its members and transport | E₀, E₁, h | the same |
+| Map out of the total object, A = ⊤ | a multimap (E₀, I ▸ Z), and a proof that its squares at the arrows of E₀ are invertible | an ordinary map I × E₀ → Z that is z₁ ∘ h at the end 1 |
+| The same, any A | the same, for the vertical arrows of E₀, lax along A | a map (A ⊗ I) ×_A E₀ → Z: a value at each (a, i) and e over a |
+| Give it by arrows e → h(e) | the definition | the operation (C2)⁺ |
+
+*Example.* The mapping cylinder of h : E₀ → E₁. To map it to Z with P(h) one gives z₁ : E₁ → Z and a homotopy-style map I × E₀ → Z ending at z₁ ∘ h. With L(h) one gives an arrow z₀(e) → z₁(h e) for each e, and then the proof about squares. If z₀ and z₁ are already there, the second is the natural input, and the user calls (C2)⁺. If E₀ is a groupoid, the squares are invertible anyway and the two inputs are the same. So P(h) is the better type in the rule, and both ways of mapping out should be offered as operations. The types that a user of families meets, E₀, E₁ and h, do not change.
+
+## 8. Neither case contains the other
+
+**→ does not follow from ≡.** In Cat_ω with × in place of ⊗, (effective) holds at ≡ and fails at → (`descent-comparison-form.md` §4a).
+
+**≡ does not follow from →.** *The model:* gaunt ω-categories, those in which every invertible cell is an identity, inside Cat_ω. Objects are gaunt, first structures are the gaunt reflections, last structures are those of Cat_ω, and ⊗ is reflected.
+- *The other rules hold.* A last structure with gaunt targets is gaunt. (eqv) holds since cells of type ≡ are identities. (prod): A ⊗ B with its mixed cells inverted is A × B in Cat_ω, which is gaunt already. (img), (cells) and lift→ speak about cells of gaunt objects.
+- *(effective) at → holds.* The glued object formed in Cat_ω is gaunt when A, E₀, E₁ are: its arrows are arrows of E₀, arrows of E₁, and pairs (u : p e → z, an arrow t(u_! e) → y), with no quotient (`universal-from-descent.md` Lemma 3, for the family h). The same holds for A ⊗ I.
+- *(effective) at ≡ fails.* The free object with one invertible loop is ⊤ here. If (effective) held at ≡, its loops would be ℤ.
+
+So both instances are needed, each for a wanted result: ΩS¹ ≃ ℤ at ≡, and the homs of a collage and the classifier at →. **The set of two is minimal.**
+
+*Checked by hand only.* The point to look at is that (effective) at → holds for gaunt data with A of any dimension.
+
+## 9. What to check
 
 | Item | Owner |
 |---|---|
-| **A reading.** First Lemma 1 and Proposition 2, on which the removal of (universal) rests. Then §4, Lemma 6, and Theorem 7 step 2 | requested from the coordinator |
+| **A reading.** First Lemma 1 and Proposition 2, on which the removal of (universal) rests. Then §4, Lemma 6, Theorem 7 step 2, and §§7, 8 | requested from the coordinator |
 | That `fibrations-from-cells.md` Proposition 5 uses (universal) at ≡ only, as I read it | the same reader |
 | Canonicity: (universal) as a derived term, so its row goes; (effective) at v = + is the only descent row | "Prove the whole kernel sound", once read |
-| The sheet: remove (universal) and the sign | "Make the kernel uniform in CaTT style", once read |
-| Can (effective) be stated with P(h), so without invertible squares? This needs (C2) from (prod) | this thread, next |
-| Is (effective) at ≡ a case of (effective) at →? | this thread, next |
+| The sheet: remove (universal) and the sign, and state (effective) with P(h) | "Make the kernel uniform in CaTT style", once read |

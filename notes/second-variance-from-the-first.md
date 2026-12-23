@@ -1,12 +1,12 @@
 # Descent for contravariant families from descent for covariant ones
 
-*2026-12-23, ledger S115. "Check the strict inner interchange proof". Argument level, **read, holds** (`reviews/second-variance-from-the-first-check-2026-12-23.md`), if (DESC-maps) at v = + is proved without v = −, which is `descent-is-effectivity.md` §4 (unread). A shorter proof of §5, without the classifier: §5 there. This replaces the sketch of the same day; its open step is closed (§§2, 5). D⁺ is (universal) and (effective) for cocartesian fibrations, D⁻ for cartesian ones. A⊗I has the ends 0 and 1. Fun is the function object for ×.*
+*2026-12-23, ledger S115. "Check the strict inner interchange proof". Argument level, **read, holds** (`reviews/second-variance-from-the-first-check-2026-12-23.md`), given (DESC-maps) at v = + without v = −, which is `descent-is-effectivity.md` §4 (read, holds). A second reading (`reviews/second-variance-from-the-first-reading-2026-12-23.md`) found the same dependency; it is recorded in §8, and its points V1 to V4 are written in. A shorter proof of §5, without the classifier: §5 there. This replaces the sketch of the same day; its open step is closed (§§2, 5). D⁺ is (universal) and (effective) for cocartesian fibrations, D⁻ for cartesian ones. A⊗I has the ends 0 and 1. Fun is the function object for ×.*
 
 ## 0. Result
 
-> **Theorem.** (universal)⁻ and (effective)⁻, at ≡ and at →, over every base and for every map h, follow from D⁺ and the rules of §6 of the sheet with (prod).
+> **Theorem.** (universal)⁻ and (effective)⁻, at ≡ and at →, over every base and for every map h, follow from D⁺, (DESC-maps)⁺ at → and the rules of §6 of the sheet with (prod). (DESC-maps)⁺ at → follows from D⁺ alone too: §8.
 
-So the sign v can leave (universal) and (effective). It stays in the definition of Fib^v and in "of either variance" for the source N ×_P X of a last structure.
+So the sign v can leave (universal) and (effective), as the circle of §8 is removed. It stays in the definition of Fib^v and in "of either variance" for the source N ×_P X of a last structure.
 
 | Statement | From | § |
 |---|---|---|
@@ -27,9 +27,9 @@ For a cartesian fibration p : E → A and v : z → p y, let v^*y be the transpo
 
 > **Lemma 1.** Let h : E₁ → E₀ be any map over A. In L⁻(h), the arrows from f in E₀ to y in E₁ are the pairs (v : z → p y, k : f → h(v^*y)), read as k, then h(v^*y) → v^*y, then χ. The arrows within an end are those of the end, and there are none from the end 1 to the end 0.
 
-*Proof.* Lemma 2 of `universal-from-descent.md` holds for L⁻(h), with the same proof: a **cocartesian** fibration F over L⁻(h) is F₀ over E₀, F₁ over E₁ and a map s : h*F₀ → F₁ over E₁ that commutes with the transport along vertical arrows. It uses D⁺ only. Define C by
+*Proof.* Lemma 2 of `universal-from-descent.md` holds for L⁻(h), with the same proof: a **cocartesian** fibration F over L⁻(h) is F₀ over E₀, F₁ over E₁ and a map s : h*F₀ → F₁ over E₁ that commutes with the transport along vertical arrows. It uses (DESC-maps)⁺ at → (§8). Define C by
 - C₀ := f ↓ E₀;
-- C₁ := the triples (y, v, k) above. This is a cocartesian fibration over E₁: it is one over A ↓ E₁, as the pullback of f ↓ E₀ along (v, y) ↦ h(v^*y), and A ↓ E₁ → E₁ is one, as a base change of the codomain map. Transport along w : y → y₂ over b is (v, k) ↦ (v ; b, k ; h(w̃)), where w̃ : v^*y → (v ; b)^*y₂ is the vertical arrow with w̃ ; χ₂ ≡ χ ; w;
+- C₁ := the triples (y, v, k) above. This is a cocartesian fibration over E₁: it is one over A ↓ E₁, as the pullback of f ↓ E₀ along (v, y) ↦ h(v^*y), and A ↓ E₁ → E₁ is one, as a base change of the codomain map. Here (v, y) ↦ v^*y is a map by the property P of E₁ at every parameter. Transport along w : y → y₂ over b is (v, k) ↦ (v ; b, k ; h(w̃)), where w̃ : v^*y → (v ; b)^*y₂ is the vertical arrow with w̃ ; χ₂ ≡ χ ; w;
 - C₀ → C₁, k ↦ (1, k). For vertical d both ways give (1, k ; h(d)). ✓
 
 *C represents the fibre at f.* A map of fibrations C → F is a point x of F₀ over f, a map of fibrations g : C₁ → F₁ and a cell σ : g ∘ s_C ≡ A, with A(y, k) := s(k_! x). Fix x. Let 𝒜 be the object of the maps A′ : h*C₀ → F₁ over E₁ that commute with transport along vertical arrows. A is in 𝒜, by the condition on s.
@@ -41,14 +41,14 @@ So Ψ is an equivalence from 𝒜 to the maps of fibrations C₁ → F₁, and t
 
 > **Proposition 2, (universal)⁻ at →.** For a cartesian fibration E → A ⊗ I, L⁻(t) → E is invertible.
 
-*Proof.* By (T). *Arrows.* An arrow of A ⊗ I from (a, 0) to (a′, 1) is a pair (u : a → z, v : z → a′) (Lemma 1 of `universal-from-descent.md`). By the property P of cartesian lifts, the arrows f → y of E over it are the vertical arrows f → u^* t(v^*y), so the arrows k : f → t(v^*y) over u. This is Lemma 1. *Cores.* Both cores are those of the ends, as in `universal-from-descent.md` §4. ∎
+*Proof.* By (T). *Arrows.* An arrow of A ⊗ I from (a, 0) to (a′, 1) is a pair (u : a → z, v : z → a′) (Lemma 1 of `universal-from-descent.md`). By the property P of cartesian lifts, the arrows f → y of E over it are the vertical arrows f → u^* t(v^*y), so the arrows k : f → t(v^*y) over u. This is Lemma 1. *Cores.* Both cores are those of the ends, as in `universal-from-descent.md` §4. This uses that {0} → I is a cartesian fibration (§8). ∎
 
 > **Corollary 3.** (C2)⁻: for a cartesian G → A, the pullback (A ⊗ I) ×_A G is G ⊗ I with its vertical squares inverted. Maps of cartesian fibrations over A ⊗ I are pairs of maps on the ends that commute with t. ∎
 
 ## 3. The classifier
 
 Let M → K be a family over a groupoid.
-1. B is its covariant classifier, with El (`directed-classifier.md`; D⁺ only, by `equivalences-without-directed-descent.md`).
+1. B is its covariant classifier, with El (`directed-classifier.md`). That it needs no D⁻ rests on `equivalences-without-directed-descent.md` §§2–4, which has been read (`reviews/equivalences-without-directed-descent-check-2026-12-23.md`).
 2. Bᵒᵖ is the opposite category (`wanted-rows-second-batch.md` §4), a full image in Fun(B, B″) with B″ the covariant classifier for the homs of B. Evaluation gives a family R over Bᵒᵖ × B, covariant in both, with R_c = c ↓ B.
 3. B⁻ := Bᵒᵖ, and
    ```
@@ -83,6 +83,7 @@ Let M → K be a family over a groupoid.
   2. By Proposition 2, E₁|_u is L⁻(u^*). So a map out of it over V ⊗ I with the given ends is a cell on (V ×_W E₁_{a′}) ⊗ I, with vertical squares invertible, from h_a u^* to h_{a′} over the generating arrow.
   3. By the property P of E₀|_u these are the vertical cells h_a u^* ⇒ u^* h_{a′}, so maps out of (V ×_W E₁_{a′}) ⊗ I into E₀_a over W with vertical squares invertible.
   4. By Corollary 3 the sources in 1 and 3 are the same.
+  5. The composite is φ ↦ tr_φ. By Lemma 4 transport in the pullback of El⁻ along a cell is precomposition with that cell, and steps 2 and 3 identify a map out of L⁻(u^*) by its values on the generating arrows. Those are the components of tr_φ.
   
   So for given u there is exactly one pair (φ, cell). ∎
 
@@ -96,7 +97,7 @@ Now let G be the pullback of El⁻ along c. It is a cartesian fibration over A �
 
 - *Rules used:* D⁺ at both types, last structures (with sources N ×_P X of either variance), (lift) at arrows, (cells), (img), (eqv), (prod).
 - *(DESC) and (DESC-maps) at v = −* follow as at v = +, since their proofs use only (universal) and (effective) at both signs.
-- *By standard 14:* the sign in the two rules is an assumption that the others give. It should go. The asymmetry that is left, D⁺ and not D⁻, is a choice. By the duality, D⁻ would do as well.
+- *By standard 14:* the sign in the two rules is an assumption that the others give (with §8). It should go. The asymmetry that is left, D⁺ and not D⁻, is a choice. By the duality, D⁻ would do as well.
 - *Canonicity and Theorem R* get shorter, since they have one variance to treat.
 - *The cost:* (universal)⁻ is short. (effective)⁻ needs the classifier, which is a long construction. A user who glues contravariant families gets terms that go through it.
 
@@ -110,3 +111,14 @@ Now let G be the pullback of El⁻ along c. It is a cartesian fibration over A �
 2. Lemma 4, that the proof of Proposition 5 of `fibrations-from-cells.md` covers R, with the extra entry.
 3. Proposition 6, that the equivalence of steps 1 to 4 is the map φ ↦ tr_φ.
 4. That no citation uses D⁻ on the way, in particular the classifier, the opposite category, and Lemma 2 of `universal-from-descent.md`.
+
+## 8. A dependency that was circular
+
+*Found by "Settle the kernel mark judgment" and by "Verify the repaired inner interchange proof", in their readings of this note.* Lemma 1 rests on Lemmas 1 and 2 of `universal-from-descent.md`. These use (DESC-maps)⁺ at →, a derived row. Its proof in `descent-comparison-form.md` §3.3 uses D⁻ twice, so with that proof this note is circular.
+
+| Use of D⁻ | Where | Replaced in `descent-is-effectivity.md` §4 by |
+|---|---|---|
+| {0} → I is a cartesian fibration | Lemma 2 there, for the end 0; the cores in Proposition 2 here | its Lemma 4 and the consequences |
+| E ×_S [I, S] is the collage of its parts, by (universal)⁻ at → | §3.3 step 1 | its Lemma 5, a cell tested on objects and on arrows between them |
+
+With that section there is no circle (`reviews/descent-is-effectivity-check-2026-12-23.md`). **So this note must be read with that proof of (DESC-maps), and not with the older one.**

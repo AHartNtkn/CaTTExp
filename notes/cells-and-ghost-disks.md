@@ -66,7 +66,7 @@ So the honest status: the tensor is not an obstacle to a ghost disk, as was fear
 3. Take Z := E₁, z₁ := 1 and z₀ := h. The identity of h is w ; v for some w : h → t.
 4. Take z₀ := t. The cells 1 and v ; w both go to v, since v ; w ; v ≅ v by 3. By 1 they are joined. So w is an inverse of v on both sides. ∎
 
-So the clause can go from the rule, **as long as (universal) at → is a rule.** If (universal) at → is derived one day, that derivation must not use this clause, or the clause has to stay. It is also what gives (DESC) its cell ζ, so it stays as a derived fact. The directed 2-cell that was left over in §3a disappears because 1 is used at z₀ := t, and not only the retraction.
+*Since then:* (universal) at → is derived from (effective) with this clause (`descent-is-effectivity.md` §3). So the two are equivalent given the rest, and the clause stays. So the clause can go from the rule, **as long as (universal) at → is a rule.** If (universal) at → is derived one day, that derivation must not use this clause, or the clause has to stay. It is also what gives (DESC) its cell ζ, so it stays as a derived fact. The directed 2-cell that was left over in §3a disappears because 1 is used at z₀ := t, and not only the retraction.
 
 *Check in the models of §3a.* In spaces (M5) the ends clause fails and this one holds, and here the ends clause is used. In (∞,1)-categories with × (M4) the first clause fails already.
 
@@ -75,6 +75,7 @@ So the clause can go from the rule, **as long as (universal) at → is a rule.**
 | Item | Owner |
 |---|---|
 | The question for researchers, `conjectures/cells-detect-equivalences-fixed-points.md`, revised with §§1, 2. It needs a reader without project context before it goes to the outbox | requested from the coordinator |
-| A reading of §1 and §3 | requested from the coordinator |
+| A reading of §1 | requested from the coordinator |
+| A reading of §3 | done, "Make the kernel uniform in CaTT style": right. In step 3 the identity cell of h, and in step 4 the identity of t, have invertible squares at vertical arrows, so both are among the cells of step 1 |
 | §2: a fixed point with bounded maps, the tensor on it, and descent | this thread |
-| The clause "m is a lift" out of (effective) on the sheet, after the reading and after (universal) at → is settled | "Make the kernel uniform in CaTT style" |
+| The clause "m is a lift" of (effective): it stays if (universal) at → goes, since `descent-is-effectivity.md` §3 derives (universal) from it. One of the two is needed | "Make the kernel uniform in CaTT style" |

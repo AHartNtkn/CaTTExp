@@ -32,6 +32,52 @@ with its map to S. This is the Grothendieck construction of h: arrows e → h(e)
 
 *A general span at →* is a cylinder glued at its ends along ≡, so the cylinder and the checked case ≡ are enough. The cartesian images are used too, written (universal)⁻.
 
+## 1a. The canonical maps as terms
+
+*Requested by "Check kernel derivations and decidability" (`decidability-new-kernel.md` §4.5, P12): the type of a symbol has to be a definite expression. Written for Fib(X) = (E, p, α, o, ℓ, c, j) of `fibrations-by-lifts.md`, at v = +. Unread. f ; g is f first. A cell written "moved" is moved along the displayed cells of type ≡ by the coherence of the sheet.* **Two changes to the statement make every type literal, so no inverse from j is written in a rule.**
+
+**Ends.** For F : Fib(S) and ι : A → S, ι*E := ∀(e : W → E, x : W → A, i : e ; p ≡ x ; ι), with projections e_ι, x_ι, i_ι. For the ends ι₀, ι₁ write e_k, x_k, i_k and E_k.
+
+**(universal) at →.**
+```
+ĉ   :=  |i₀| ; (x₀ ▹ c)                    : e₀ ; p → x₀ ; ι₁            c : ι₀ → ι₁ the generating cell of S
+τ   :=  ⟨e₀, x₀ ; ι₁, ĉ⟩                    : E₀ → T E
+t   :=  ⟨τ ; α,  x₀,  (τ ◃ o) moved⟩        : E₀ → E₁                     the transport
+λ   :=  (τ ◃ ℓ) moved                       : e₀ → t ; e₁                 from τ ; pr ≡ e₀  and  t ; e₁ ≡ τ ; α
+λ_S :=  (τ ◃ c_F) moved                     : λ ▹ p  ≡  ĉ, up to i₀, i₁
+V   :=  [I, E₀] ×_{[I, A]} A,   with its cell  vert : s → s′ between maps V → E₀
+sq  :=  the interchange cell of vert and λ, a cell between composites of maps V → E
+```
+The arity gets one more entry, **n : Inv(sq)**. The map is then the lift out of the first structure L_→(t), over S:
+```
+can  :=  rec( X := E over S by p;   i₁ := e₁, over S by i₁;   m := λ read as (E₀, I ▸ E) by (shape), over S by λ_S;
+              the cell at the end 1 := the restriction cell of (shape);   the inverse of the square := n )
+type:  Inv(can)
+```
+*Why an entry.* Inv(sq) is a property, and Lemma N of `reviews/descent-proof-with-lifts-check-2026-12-23.md` §2 proves it for every F. So the entry adds no premise in strength. With it the rule names no term made from j.
+
+**(universal) at ≡.** S = B ⊔_A C with cell c : j ; ι_B ≡ k ; ι_C. No lift is needed. j*(ι_B*E) → k*(ι_C*E) is ⟨the point of E, the point of A, i ; (x ▹ c)⟩, and can := rec(e_B, e_C, the lift cell of that pullback), over S by i_B, i_C.
+
+**(effective).** Let q : L(h) → S be the structure map, m₀ : E₀ → L(h) the restriction of m to the end 0, and i₁ : E₁ → L(h) the leg.
+```
+ends at →:     ⟨m₀, p₀, β₀⟩ : E₀ → ι₀*L(h),     ⟨i₁, p₁, β₁⟩ : E₁ → ι₁*L(h)        β_k : the cells of q at m₀ and i₁
+ends at ≡:     the same with the two legs of the pushout
+```
+*The last clause.* "The vertical comparison tr_c ⇒ h is invertible" uses j of the structure that the rule returns. Say instead: **m is a lift.** That is the literal condition of `fibrations-by-lifts.md` §1, for T := E₀, g := m₀, f := p₀ ; ι₁, the cell φ := β₀ ; (p₀ ▹ c), and
+```
+α := h ; i₁,     o := the cell of h over A, with β₁,     ℓ := m read as a cell m₀ → h ; i₁ by (shape),     c := the cell of q at m
+type of the clause:   Inv(P_m),    P_m : L_m → Q_m   as there
+```
+*The two are equivalent.* The transport of m₀ along φ is a lift of φ too. The comparison v : tr → h ; i₁ is the cell with (lift) ; v ≡ m, and P_m is P of the transport after v. So P_m is invertible iff v is, by the Yoneda argument of `fibrations-by-lifts.md` §2. This form says directly what (effective) adds at →: **the arrows e → h(e) are lifts.**
+
+**The inverse of sq as a term.** The user, or the elaborator, fills the entry n. For one vertical arrow φ := (vert, 1) : t₀ → t₁ of T E, with strong filler, let x := vert ; ℓ_{t₁} and y := ℓ_{t₀} ; α(φ), and let sq go from x to y (for the other direction exchange the roles in 2 and 3).
+1. w₀ := P⁻¹(x, the base component, its filler), with ε : ℓ_{t₀} ; w₀ ≡ x.
+2. ε followed by sq is an arrow of Q from P(w₀) to P(α(φ)), constant in t and e. P⁻¹ of it, moved along P⁻¹ ; P at the ends, is δ : w₀ → α(φ), with ℓ_{t₀} ◃ δ ≡ ε ; sq.
+3. |ε⁻¹| is the filler of an arrow of Q along φ and w₀, from P(1_{α(t₀)}) to P(1_{α(t₁)}). P⁻¹ of it, moved in the same way, is an arrow of L with filler δ′ : α(φ) → w₀.
+4. sq⁻¹ := (ℓ_{t₀} ◃ δ′) ; |ε|. The two unit cells follow, since P applied to δ ; δ′ and to δ′ ; δ gives the same as at identities, and P is invertible on cells. They are P⁻¹ at those cells, moved.
+
+At v = − all cells between maps are reversed.
+
 ## 2. Preliminaries
 
 **Lemma 1 (equivalences).** Let F, F′ be fibrations over S, with equivalences g₀, g₁ of their ends over A and a cell t′ g₀ ≡ g₁ t. Then F ≃ F′ over S, inducing these. *Proof.* The data give L(t) ≃ L(t′) over S. Apply (universal) twice. An equivalence over the base is a map of fibrations (`descent-finite-colimits.md` Lemma E). ∎ The same holds over an object glued along ≡, and so over the finite colimits below. (DESC-maps) is not used.
@@ -110,6 +156,7 @@ This applies to (DESC) and (DESC-maps) in the same way. I have no model where de
 
 | Item | Owner |
 |---|---|
+| A reading of §1a, and its two changes to the text of the rules | "Check kernel derivations and decidability"; the sheet: "Make the kernel uniform in CaTT style" |
 | A reading | done, "Extend classifiers and fibration colimits" |
 | The form on the sheet, and in Rocq (D3, D4) | "Settle the kernel mark judgment", "Move the formalization to Rocq" |
 | (lax-sq), S113 | "Settle chapter 8's multimap judgment" |

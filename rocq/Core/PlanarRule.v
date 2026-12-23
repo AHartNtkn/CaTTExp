@@ -7,7 +7,7 @@
    Multimap.v's separate (SLOT-coh) row: a planar coherence is a plain_name
    coherence like any other. The rule's heads check lets the list former and
    planar substitution through ([extra]), and its acceptance test is
-   globular_accept or [planar_side], which runs [slot_side] on (Γ₀, A₀). So
+   [globular_half] (globular_accept on patterns with no further heads) or [planar_side], which runs [slot_side] on (Γ₀, A₀). So
    contraction, the second form, (coh-β) and refl come from Contract.v as
    they are. With one input, globular_accept is the ordinary rule.
 
@@ -31,8 +31,13 @@ Definition extra (k : pname) : bool := match k with mmh (mm_list _) | mmh (mm_ps
 Definition planar_side (G0 : Ctx pname) (A0 : Ty pname) : bool := match A0 with
   | arr B s t | eqv B s t => slot_side view G0 (arr B s t)
   | _ => false end.
+(* The globular half reads (Γ₀, A₀) as a CaTT pattern, where a head it cannot
+   read would be taken for a variable; so it runs only when (Γ₀, A₀) has no
+   heads besides coherences. [planar_side] refuses what [denote] cannot read. *)
+Definition globular_half (G0 : Ctx pname) (A0 : Ty pname) : bool :=
+  andb (mixed_ctx rule pname_eqb G0) (andb (mixed_ty rule pname_eqb A0) (globular_accept G0 A0)).
 Definition accept (G0 : Ctx pname) (A0 : Ty pname) : bool :=
-  globular_accept G0 A0 || planar_side G0 A0.
+  globular_half G0 A0 || planar_side G0 A0.
 
 Definition planar_rows (k : pname) (ix : Data pname) : option (row pname) := match k with
   | rule c => coh_rows_with rule pname_eqb extra accept c ix

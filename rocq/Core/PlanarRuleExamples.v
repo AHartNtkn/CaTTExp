@@ -65,3 +65,12 @@ Definition loop : Ty K := arr (hom [0] 2) gf gf.
 Definition beta_term := via rule true E (labels_for (refl_ rule) E) h_to_gf fg loop (ids 5) (ids 5).
 Example planar_coh_beta_typed : match typed fg beta_term with Some (eqv _ _ _) => true | _ => false end = true.
 Proof. vm_compute. reflexivity. Qed.
+
+(* The globular half does not judge a pattern with a head it cannot read: over
+   a point, CaTT's condition on t ≡ t holds whatever t is, so a list former in
+   t would pass unseen. *)
+Definition lpair : Tm K := former (mmh (mm_list 0)) d_nil (sl [var 0; var 0]).
+Example point_globular : globular_accept (stars 1) (eqv star lpair lpair) = true.
+Proof. vm_compute. reflexivity. Qed.
+Example point_with_list_refused : accept (stars 1) (eqv star lpair lpair) = false.
+Proof. vm_compute. reflexivity. Qed.

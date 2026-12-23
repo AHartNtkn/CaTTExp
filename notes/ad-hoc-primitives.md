@@ -137,7 +137,7 @@ From `rules-from-wanted-results.md` §§6.2, 6.3, with one repair. Σ is a signa
 
 This is the same defect that (coh-β) repairs for the coherence rule, and the repair is the same: say what the new cell is at an identity. The binder needs such a clause too. It is (C3) of `binder-representability.md` §2, that the cone cell along an identity is the identity.
 
-> **Lemma [argued; step 2 repaired after two readings, see the list at the end].** (nat-β) determines nat_c(h) for every signature Σ, every S and T, and every h.
+> **Lemma [argued, read; step 2 repaired and read again].** (nat-β) determines nat_c(h) for every signature Σ, every S and T, and every h.
 
 *Proof.* Add the second candidate as a second former nat′. Then δ := nat′⁻¹ ; nat is a term, and (nat) applies to it. δ(h) is a loop at S(h) ; c[τ], a map S(A) → T(B), for h : (A, σ) → (B, τ).
 1. Put A and σ into the context. Over it, let Σ_σ be the signature with carrier B and entries τ : Σ[B], h : A → B, and the cells h_d. Then δ is a cell over Σ_σ. Its source S(A) is over the context, and its target is T(B).
@@ -211,11 +211,12 @@ Wanted, by the default to the most general version. The same rule gives them, as
 
 **Is the direction a second rule in disguise?** It is one idea with two instances, and neither gives the other. Signature, structure, morphism and every clause are shared. Only the condition differs, and the two conditions are mirror images: targets preserve limits, or sources preserve colimits. The ambient has no duality that exchanges them, so the direction has to be chosen. (X, s : X → X) meets both conditions, and has the first structure ∅ and the last structure ⊤.
 
-**To be checked before anything changes in the spec**
+**Checked, all at argument level. The rule can go into the spec (2026-12-23)**
 1. (nat) at the last structure. **Read: it holds** (`reviews/first-or-last-structure-check-2026-12-23.md` §§1, 2), with last structures computed pointwise as the limit of a tower. The packages of Theorem R for descent, the full image, (full) and the one coherence rule are written.
-2. (nat-β): the lemma above. Three readings. The first two found no fault. The third found step 2 circular and repaired it by the program for the type of a morphism (`reviews/theorem-r-new-packages-check-2026-12-23.md` §6). **The repaired step has not been read by a third party.**
+2. (nat-β): the lemma above. Three readings. The first two found no fault. The third found step 2 circular and repaired it by the program for the type of a morphism (`reviews/theorem-r-new-packages-check-2026-12-23.md` §6). The repaired step was read by "Review the conservativity reduction proof" and holds (`reviews/first-or-last-structure-check-2026-12-23.md` §8).
 3. The comparison with BREP. **Read: the rule contains BREP, and BREP with (C3) gives it back** (`reviews/binder-and-one-rule-check-2026-12-23.md` §§3, 6.1). The same review found a second loss without (nat): the type of a morphism has no clause for an opaque definition inside a signature.
 4. Existence of last structures, with entries that are cells. **Read for `lim` targets: it holds** (same review, §§2, 4). By colimits of structures it also holds for other targets, such as ⊤ ⊔ X, whose last structure is the conatural numbers, in presentable models (`reviews/binder-and-one-rule-check-2026-12-23.md` §6.2).
+   - *Targets that are not `lim`.* In a presentable model every covariant expression made from the present clauses gives an accessible functor, so the last structure exists. In the gluing used for canonicity it can't be built as the limit of a tower, since such a target need not preserve that limit. The construction there does not use the tower: the C-part is the last structure over G(U_syn), in a slice of the presentable model (`canonicity-new-kernel-assembled.md` §§9.1, 10.4). It needs the comparison T_C(G X) → G(T X), which exists for `lim` targets as an equivalence and for initial models by initiality. That extension to targets that are not `lim` is argued here and unread.
 5. Lemma U and "Composites" above. **Read: they hold in both directions** (`reviews/binder-and-one-rule-check-2026-12-23.md` §6.3). Step 2 of Lemma U was corrected after that by another reader, and the author of this section checked the correction.
 6. Whether an object of cells with inverses all the way up, formed as a last structure, clashes with (eqv), where the depth is finite. The argument above says no. Owner: "Prove the whole kernel sound".
 7. Canonicity with (nat), (nat-β) and last structures. **Argued: it holds, in both directions** (`canonicity-new-kernel-assembled.md` §10). **Read: it holds** (`reviews/canonicity-first-last-structures-check-2026-12-23.md`).

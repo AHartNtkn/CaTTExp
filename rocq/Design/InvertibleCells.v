@@ -287,8 +287,14 @@ Proof.
 Defined.
 End Weak.
 
+Print Assumptions data_prop.
 Print Assumptions Inv_prop.
+Print Assumptions Inv_of_data.
+Print Assumptions data_of_Inv.
 Print Assumptions co_lift_full.
+Print Assumptions Inv_comp.
+Print Assumptions Inv_conj.
+Print Assumptions Inv_inverse.
 Print Assumptions supplied_inverse.
 Print Assumptions Inv_factor.
 
@@ -316,8 +322,14 @@ Lemma path_co a b (t : H a b) (D : data I zero plus t) : I (coercion (path D)) t
 Proof. apply I_eq. rewrite (zero_of_data D). now destruct a, b. Defined.
 Definition embedding := @co_lift_full I r (@J) (@Jb) unit H zero plus
   (fun a b t => I_eq (eq_refl t)) (fun a b t => I_eq (eq_sym (Nat.add_0_r t))) path path_co.
+(* embedding uses path and path_co, and supplied the associativity law. So every
+   hypothesis of the section holds for this one instance. *)
+Definition supplied := @supplied_inverse I r (@J) (@Jb) unit H zero plus
+  (fun a b t => I_eq (eq_refl t)) (fun a b t => I_eq (eq_sym (Nat.add_0_r t)))
+  (fun a b c d s t w => I_eq (eq_sym (Nat.add_assoc s t w))).
 Lemma one_not_invertible : Inv (Id := I) (@J) zero (a := tt) (b := tt) 1 -> False.
 Proof. intros [c e]. destruct c. now apply eq_I in e. Qed.
 End Instance.
 Print Assumptions Instance.embedding.
+Print Assumptions Instance.supplied.
 Print Assumptions Instance.one_not_invertible.

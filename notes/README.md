@@ -2,6 +2,8 @@
 
 The notes in this folder are **live**: the spec, a proof we rely on, the checker, the Rocq port or an open ledger row still needs them. Everything else is in [`archive/`](archive/README.md), with one line saying what replaced it or why we don't use it. The current rules themselves are in [`../spec/`](../spec/README.md).
 
+Section numbers of the kernel sheet are the present ones in the chapters and in the notes. In `reviews/`, `archive/`, `conjectures/` and `closed-issues.md` they are those of the day the text was written. Since 2026-12-23, multimaps are §5 (they were §8), Core, (img) and (cells) are §8 (they were in §6), the data `grpd_k`, `ps` and `mix` and (prod) are in §6 (they were in §4 and §8), and opaque definitions are in §10 (they were §5).
+
 ## Start here
 
 - [open-issues.md](open-issues.md): the ledger of open items, each with its owner. Closed rows move to [closed-issues.md](closed-issues.md).
@@ -89,7 +91,8 @@ Read in this order. The first five are the present rules and what follows from t
 - [sheet-as-one-design.md](sheet-as-one-design.md): the sheet read as one design: three kinds of rule, what is a case of what, and the excuse for each exception
 - [morphisms-by-contraction.md](morphisms-by-contraction.md): (nat) in the form of the coherence rule, so that the type of a morphism needs no program (argued, read)
 - [one-contraction-rule.md](one-contraction-rule.md): can (coh′) at cells of type ≡, (nat) and (unit) be one rule? Possible, not adopted, because it is path induction and not a coherence rule; with two false closures and examples (§§3 and 4 read)
-- [signature-places.md](signature-places.md): one condition for signatures and (nat): first entries end in a carrier, last entries start from one; no displayed base; the groupoid core without an exception, from descent. Read: [§§2, 3](reviews/signature-places-check-2026-12-23.md); [§1 against every signature in use](reviews/signature-places-uses-check-2026-12-23.md)
+- [signature-places.md](signature-places.md): one condition for signatures and (nat): first entries end in a carrier, last entries start from one; no displayed base; the groupoid core without an exception, from descent. Read: [§§2, 3](reviews/signature-places-check-2026-12-23.md); [§1 against every signature in use](reviews/signature-places-uses-check-2026-12-23.md); [sources that are tensors, and the displayed type in (arrow)](reviews/tensor-sources-and-arrow-display-check-2026-12-23.md)
+- [groupoids-without-directed-descent.md](groupoids-without-directed-descent.md): pushouts of groupoids, ℕ, effective quotients and BAut(F) are groupoids by descent at ≡, without the core; the recount of the wanted results that need descent at →. Unread
 - [k-core-by-classifier.md](k-core-by-classifier.md): the (∞,k)-core for k ≥ 2 from Core, (cells), (img) and the classifier of a family, so that no last signature needs the `grpd_k` clause for k ≥ 2 (read); and why the form over a base cannot stand in a last signature (§4.1)
 - [tensor-as-lift.md](tensor-as-lift.md): (tensor) is the disk case of (lift) for several disks, so it need not be a rule of its own (§2 read)
 - [three-researcher-notes-judged.md](three-researcher-notes-judged.md): three researcher notes against the present rules: the table of places for signatures, the free arrow in place of (shape) and (tensor), and a family as a chosen cocartesian arrow over every arrow (all read, all on the sheet)
@@ -99,6 +102,8 @@ Read in this order. The first five are the present rules and what follows from t
 - [invertible-cells-by-coherence.md](invertible-cells-by-coherence.md): one coherence rule over contexts with invertible cells, in place of refl, ind, comp, path and the witnesses; first pass over the rest of the kernel (S105; argued, unchecked; examples run by `tools/contractible-contexts/`).
 - [pointwise-kan-extension.md](pointwise-kan-extension.md): the pointwise formula for Kan extensions into an object, for every target: a marked colimit, which is a last structure; and that a family representable at each object is representable (S114, read once, waits on S113).
 - [wanted-results.md](wanted-results.md): **the results we want to prove, each with the rules its proof uses, the proof and its reader; and the same table by rule** (S106).
+- [wanted-results-literature.md](wanted-results-literature.md): **a second list of wanted results, from textbooks, papers and libraries**, written before reading the kernel: 183 rows with sources, and the closest universe-free forms (S125).
+- [wanted-results-literature-compared.md](wanted-results-literature-compared.md): each of those rows against the kernel, and the rows that use something that was given up (S125, unread).
 - [rules-from-wanted-results.md](rules-from-wanted-results.md): **the smallest rule set chosen from the wanted results, and every item of the sheet that it does not have**: derivable, unneeded, or needed for a named result (S109; unchecked).
 - [what-could-still-go.md](what-could-still-go.md): an audit of the sheet after the changes of 2026-12-23: (A1) is a case of (shape), the core needs no nested sources, one groupoid datum, and descent as two comparisons (S109; unchecked).
 - [img-is-independent.md](img-is-independent.md): (img) does not follow from the other rules: in the ω-categories where idempotents split all of them hold, and a full image gains the retracts of its objects (S109; unread).
@@ -251,6 +256,7 @@ Read in this order. The first five are the present rules and what follows from t
 - [tensor-pairs-from-the-square.md](tensor-pairs-from-the-square.md): the lax square gives the homs of a lax arrow object, but not (D¹, D²); every gluing route at j = 2 is circular, and a model ⊠ₙ is conjectured to separate each (D¹, Dⁿ) from the lower cases.
 - [contraction-nat-metatheory.md](contraction-nat-metatheory.md): soundness, Theorem R, T5 and canonicity rows for (nat) in the contraction form, applying once the sheet adopts it.
 - [contraction-unit-metatheory.md](contraction-unit-metatheory.md): soundness, Theorem R, T5 and canonicity rows for (unit), (unit-β) in the contraction form: the space of morphisms is contractible, so no condition on C (S117; argued).
+- [s122-s123-metatheory.md](s122-s123-metatheory.md): soundness, Theorem R and canonicity rows for the changed §6: (arrow) reduced to the closed list (Dʲ, D¹), the one condition on signatures, carriers over an object, Core (argued).
 - [kernel-soundness.md](kernel-soundness.md): soundness of the whole kernel, and conservativity by gluing (E11, C5⁺).
 - [desc-cell-match.md](desc-cell-match.md): the kernel's cells of Fib(S) and Desc^μ are the ones the descent theorems are about (S59(a), E11).
 - [inv-certificates-uses.md](inv-certificates-uses.md): which derivations rest on a cyclic certificate for `inv` (none in the kernel), and the condition that would exclude them (S95).

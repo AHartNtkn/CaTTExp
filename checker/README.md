@@ -156,9 +156,9 @@ python3 bench/gen.py bench/gen                        # generate the scaling ben
   (nat-β), (unit), (unit-β) with C displayed; (nat) checks that C's sources
   are over Γ and its target is a carrier or fixed. Not yet: places that are
   first or last structures with carriers in them, carriers over B and X.N,
-  `lim` targets as notation, (arrow) and the residuals at inputs beside the
+  `lim` targets and tensor sources as notation, (arrow) and the residuals at inputs beside the
   carrier; `Lim{…}` and `Mu{…}` stay until the corpus moves (vignettes 61–62).
-- **Gaps (rebuild item 3, sheet §8).** `s ->[g] t` is an arrow between
+- **Gaps (rebuild item 3, sheet §5).** `s ->[g] t` is an arrow between
   multimaps with n inputs in gap g < n, after the first g inputs; `s -> t`
   (or `->[n]`) is the last gap. A planar tree's vertex puts its shape in
   the word after the subwords of its first g_v inputs, and the tree pastes

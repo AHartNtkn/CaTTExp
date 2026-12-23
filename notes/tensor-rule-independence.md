@@ -125,7 +125,7 @@ So any infinite set of j is enough, and no finite one is.
 | M3, gaunt | (effective) at ≡ | holds: all shapes are gaunt | holds |
 | M4, (∞,1)-categories with × | (effective) at → | holds: the 2-cell of ⟦D¹ ⊗ D¹⟧ is invertible there | holds |
 | M5, spaces | the ends clause | holds: all shapes are ⊤ | holds |
-| M1 | (nat) | holds: only the first structure of (X, z, s) is changed | **fails**, since the old (nat) is an instance |
+| M1 | (nat) | holds: only the first structure of (X, z, s) is changed | **fails**, since the old (nat) is an instance. The present (unit) fails too, so M1 does not separate (nat) any more |
 
 (nat) holds wherever maps out of σ behave as in a category, by the Yoneda lemma. The old and the new form have the same strength (`morphisms-by-contraction.md` §4), so nothing else could change.
 

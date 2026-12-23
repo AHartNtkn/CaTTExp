@@ -95,7 +95,7 @@ conditions = [
 
 [[rule]]
 name = "relative grpd_k on cells"
-read = "d284751191f0"
+read = "39af77c11215"
 proof = "notes/object-marks-as-data.md"
 proves = "**rel(p; e) is derived** [argued]:"
 where = ["If p : S → T has a relative `grpd_k` datum"]
@@ -129,7 +129,7 @@ conditions = [
 
 [[rule]]
 name = "covariant expressions"
-read = "4a80ab34ff87"
+read = "f28640349481"
 proof = "notes/reviews/sheet-section-6-draft-check-2026-12-23.md"
 proves = "**Covariance has to be a grammar.**"
 where = ["F ::= K | X | μΔ′ | ∀Δ′"]
@@ -141,7 +141,7 @@ conditions = [
 
 [[rule]]
 name = "entries of type ≡"
-read = "8a047fbaea91"
+read = "62f1f209b26f"
 proof = "notes/invertible-cells-by-coherence.md"
 proves = "**An entry r : u ≡ v is allowed in a signature under the condition for r : u → v.**"
 where = ["There is no entry S ≡ T between objects."]
@@ -153,7 +153,7 @@ conditions = [
 
 [[rule]]
 name = "extended carriers"
-read = "bb20da6c43a6"
+read = "78a190f774ab"
 proof = "notes/reviews/linear-signatures-and-groupoid-clause-check-2026-12-23.md"
 proves = "**The proof of the claim.**"
 where = ["**X.N** is the carrier *extended* by a fixed family"]
@@ -197,7 +197,7 @@ conditions = [
 
 [[rule]]
 name = "relative grpd_k and object data of X"
-read = "bfdb668b5114"
+read = "689e44d02ed1"
 proof = "notes/spec-chapter-9-details.md"
 proves = "It is constructed for the structure map of a sort that carries it"
 where = ["- `grpd_k` on a sort X over B, in a first Δ: the two entries of Inv(ev_k)"]
@@ -217,7 +217,7 @@ conditions = [
 
 [[rule]]
 name = "lift"
-read = "098fee473fba"
+read = "d716e2618671"
 proof = "notes/reviews/first-or-last-structure-check-2026-12-23.md"
 proves = "The last structure is the limit of ⊤ ← F(⊤) ← F²(⊤) ← …."
 conditions = [
@@ -226,7 +226,7 @@ conditions = [
 
 [[rule]]
 name = "unit"
-read = "372fa62bc865"
+read = "9793fa08c0bf"
 proof = "notes/morphisms-by-contraction.md"
 proves = "So the rule says that the morphisms between υ and τ form a contractible space, and no more."
 where = ["**Inputs beside the carrier.** Multimaps have several inputs"]
@@ -322,7 +322,7 @@ conditions = [
 
 [[rule]]
 name = "arrow"
-read = "2ab386b78b23"
+read = "e0d9819e40d7"
 proof = "notes/reviews/free-arrow-check-2026-12-23.md"
 proves = "**(arrow) for all j is equivalent to Rⱼ for all j.**"
 where = ["**Inputs beside the carrier.** Multimaps have several inputs", "The first case is called (arrow)."]
@@ -389,7 +389,7 @@ conditions = [
 
 [[rule]]
 name = "(GB-cut), (GB-dcut)"
-read = "46820e92459e"
+read = "072cb0297596"
 proof = "notes/chapter8-brep.md"
 proves = "**Lemma R [argument level].**"
 where = ["cut and directed-cut rules (GB-cut), (GB-dcut)"]
@@ -477,11 +477,11 @@ conditions = [
 
 [[rule]]
 name = "CORE-cons"
-read = "0c3a4fe6c79d"
+read = "a01df8fbb8c0"
 proof = "notes/core-and-points-operations.md"
 proves = "(CORE-cons) and (CORE-η) are mono."
 conditions = [
-  { proof = "The last clause is what gives the inverse of the diagonal", rule = "ι ▹ ē ≅ e" },
+  { proof = "The last clause is what gives the inverse of the diagonal", rule = "ē ▹ ι ≅ e" },
 ]
 
 [[rule]]
@@ -493,7 +493,7 @@ none = "It is an instance of (CORE-cons), at the cell ε."
 
 [[rule]]
 name = "lift→"
-read = "1fc6d2a3cd04"
+read = "9ff70b66974f"
 proof = "notes/arrows-into-limits-as-shapes.md"
 proves = "## 3. (pairs) gives the clause"
 conditions = [
@@ -519,7 +519,7 @@ none = "It is (nat) at one type, whose sources are over Γ and whose target is T
 
 [[rule]]
 name = "higher"
-read = "424966bc1fbb"
+read = "83b4e0cde8de"
 proof = "notes/higher-from-lemma-u.md"
 proves = "Then there is v : u → u′ with π ∘ v ≡ θ, relative to b."
 conditions = [
@@ -554,7 +554,7 @@ conditions = [
 
 [[rule]]
 name = "effective"
-read = "bff53bd4d64e"
+read = "2ade3c2c4a3c"
 proof = "notes/descent-is-effectivity.md"
 proves = "> **Proposition 9.** (effective)ᴾ gives (effective)⁺ in the form of the sheet, and conversely."
 conditions = [
@@ -566,7 +566,7 @@ conditions = [
 
 [[rule]]
 name = "universal"
-read = "bae9050a64cf"
+read = "bc415f4f553e"
 proof = "notes/descent-is-effectivity.md"
 proves = "> **Proposition 2.** P(t) → E is invertible."
 conditions = [
@@ -585,7 +585,7 @@ conditions = [
 
 [[rule]]
 name = "glue-tr"
-read = "93bc46ce5907"
+read = "97a6efb00c88"
 proof = "notes/descent-one-rule.md"
 proves = "> **Proposition.** The arrows M(a, 0, e) → M(a, 1, e) = h(e) are lifts."
 conditions = [
@@ -690,7 +690,7 @@ conditions = [
 
 [[rule]]
 name = "core-grpd"
-read = "5331defd693b"
+read = "2e6eafb7cfb4"
 proof = "notes/signature-places.md"
 proves = "> **Theorem 1.** X is a groupoid (Inv(ev₁), every arrow is |c|) iff can : X ⊗ I → X × I is invertible."
 conditions = [

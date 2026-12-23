@@ -1144,7 +1144,7 @@ impl Checker {
         }
         let opty = self.st.multi(ins, fout);
         let Some(&p) = cells.first() else { return Ok(opty) };
-        // the gap of the whiskered cell (sheet §8): a cell in gap g of f
+        // the gap of the whiskered cell (sheet §5): a cell in gap g of f
         // stands after the inputs of f's first g arguments; a cell in gap g
         // of argument p stands after the inputs of the arguments before p
         // and the first g of its own
@@ -1374,7 +1374,7 @@ impl Checker {
         let mut a = ty;
         let (s0, u0) = loop {
             match self.st.tyv(a) {
-                // a tree with no shape is a cell in every gap (sheet §8 Gaps)
+                // a tree with no shape is a cell in every gap (sheet §5 Gaps)
                 Ty::Arr(b, s, u) | Ty::Gap(_, b, s, u) => {
                     if self.op_parts(b).is_some() && self.st.tyv(b) != Ty::Star {
                         break (s, u);

@@ -107,7 +107,7 @@ pub enum Type {
     Multi(Vec<Expr>, Expr),
     /// S101 (experimental): t == u
     Eqv(Expr, Expr),
-    /// s ->[g] t: an arrow between multimaps in gap g (sheet §8)
+    /// s ->[g] t: an arrow between multimaps in gap g (sheet §5)
     ArrG(Expr, Expr, u32),
     /// `(h₁ … hₙ : Mor{ Δ | σ⃗ | τ⃗ })`: a morphism h : σ → τ of sheet §6,
     /// one binder per entry; component i, with the names of the earlier ones

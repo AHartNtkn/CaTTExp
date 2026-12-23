@@ -4,7 +4,7 @@
 
 > **Update, later on 2026-12-23:** (tensor) is now derived from the rule for the free arrow, sheet §6 (arrow), and stands in §11.
 >
-> **On the sheet since 2026-12-23** as (tensor), §8, stated for lists of pasting contexts and with the polygraph displayed and checked in place of computed. The clause is (lift→) and (unit→) of §11. Read three times: `reviews/arrows-into-limits-as-shapes-check-2026-12-23.md` (the equivalence, with repairs A-1 and A-2), `reviews/arrows-into-limits-as-shapes-consequences-check-2026-12-23.md`, `reviews/shape-form-metatheory-check-2026-12-23.md`. The pairs (1, j) alone carry the strength.
+> **On the sheet since 2026-12-23** as (tensor), §11, stated for lists of pasting contexts and with the polygraph displayed and checked in place of computed. The clause is (lift→) and (unit→) of §11. Read three times: `reviews/arrows-into-limits-as-shapes-check-2026-12-23.md` (the equivalence, with repairs A-1 and A-2), `reviews/arrows-into-limits-as-shapes-consequences-check-2026-12-23.md`, `reviews/shape-form-metatheory-check-2026-12-23.md`. The pairs (1, j) alone carry the strength.
 
 ## 0. Result
 
@@ -34,7 +34,7 @@ The boundary of the one top generator (top_k, top_j) is the type of the total ce
 
 ⟦Dᵏ ⊗ Dʲ⟧ := ⟦Q_{k,j}⟧ is its first structure (sheet §6, (shape)).
 
-**The map.** c_{k,j} := rec_σ : ⟦Q_{k,j}⟧ → ⟦Dᵏ⟧ ⊗ ⟦Dʲ⟧. Here σ sends (a, b) to the cell a ⊗ b. That is the universal multimap m : (⟦Dᵏ⟧, ⟦Dʲ⟧ ▸ ⟦Dᵏ⟧ ⊗ ⟦Dʲ⟧) applied to the generic cells a and b, which (shape) gives. It is a coherence over the planar tree with the two vertices a and b (sheet §8, "f ∘ ⟪L, g, R⟫"). Its type is the type of (a, b) in Q_{k,j}, because the coherence rule's value for it is a ⊗ b in 𝔉, which is how Steiner's formula is computed. So σ is a structure, and c_{k,j} is a closed term: it has no arity.
+**The map.** c_{k,j} := rec_σ : ⟦Q_{k,j}⟧ → ⟦Dᵏ⟧ ⊗ ⟦Dʲ⟧. Here σ sends (a, b) to the cell a ⊗ b. That is the universal multimap m : (⟦Dᵏ⟧, ⟦Dʲ⟧ ▸ ⟦Dᵏ⟧ ⊗ ⟦Dʲ⟧) applied to the generic cells a and b, which (shape) gives. It is a coherence over the planar tree with the two vertices a and b (sheet §5, "f ∘ ⟪L, g, R⟫"). Its type is the type of (a, b) in Q_{k,j}, because the coherence rule's value for it is a ⊗ b in 𝔉, which is how Steiner's formula is computed. So σ is a structure, and c_{k,j} is a closed term: it has no arity.
 
 ## 2. The clause gives (pairs)
 

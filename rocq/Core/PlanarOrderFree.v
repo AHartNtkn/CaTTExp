@@ -12,15 +12,20 @@
    The one fact about Γ₀ used besides the permutation: the output of every node is
    an object, which holds in a context (the type (X⃗ ▸ y) asks y : ⋆).
 
+   Also coh_case, the coherence case between two maps ([coh_case_free]): the
+   values of map terms are carried by the renaming ([value_free], with planar
+   substitution and nested operation-case coherences).
+
    Not here: that the reordering of Γ₀ the rule does (by keep, with the variables
    renamed) gives the hypotheses of [op_case_free] (the objects and nodes
-   permuted, node_io carried by f); they are stated as hypotheses. And the cases
-   with cells. coh_case and cell_case are tested in
-   Core/PlanarOrderExamples.v's note; vertex_case and leaf_case depend on the
+   permuted, node_io carried by f, lookup carried by the renaming); they are
+   stated as hypotheses. And cell_case, vertex_case and leaf_case. For cell_case there is only a
+   scratch run, not committed: the note's Finding says swaps of neighbouring entries were
+   accepted there, which is not a check of every order; vertex_case and leaf_case depend on the
    order through the CaTT context they build, which has to be sorted into
    pasting order. *)
 From Stdlib Require Import Arith.PeanoNat Bool.Bool Lists.List Sorting.Permutation Lia.
-From CaTTExp Require Import Core.Syntax Core.Multimap Core.PlanarTree.
+From CaTTExp Require Import Core.Syntax Core.Contract Core.Multimap Core.PlanarTree.
 Import ListNotations.
 
 Local Abbreviation node := (nat * (list nat * nat))%type.
@@ -229,3 +234,149 @@ Proof.
   destruct (Nat.eqb_spec z root); [congruence|reflexivity].
 Qed.
 End Op.
+
+(* Values of map terms, carried by a renaming of the variables: the tree of
+   ren(t) over Γ₀′ is the tree of t over Γ₀ with its vertices renamed. *)
+Section Values.
+Context {K : Type} (rule_ : coh_name -> K) (same : K -> K -> bool) (view_ : K -> option mm_name).
+Variable f : nat -> nat.
+Variable sg : Sub K.
+Hypothesis sg_var : forall i, sub_lookup sg i = var (f i).
+
+Lemma sub_terms_compose s : Generic.sub_terms (compose s sg) = map (fun a => subst_tm a sg) (Generic.sub_terms s).
+Proof. induction s as [|s IH t]; cbn; [reflexivity|]. now rewrite IH, map_app. Qed.
+Lemma var_of_ren a : Generic.var_of (subst_tm a sg) = option_map f (Generic.var_of a).
+Proof. destruct a; cbn; [now rewrite sg_var|reflexivity|reflexivity]. Qed.
+Lemma all_some_opt {A} (g : A -> option nat) l : all_some (map (fun a => option_map f (g a)) l) = option_map (map f) (all_some (map g l)).
+Proof. induction l as [|a l IH]; cbn; [reflexivity|]. destruct (g a); cbn; [|reflexivity]. rewrite IH. now destruct (all_some (map g l)). Qed.
+Lemma objects_ren x : Generic.objects view_ (subst_tm x sg) = option_map (map f) (Generic.objects view_ x).
+Proof.
+  destruct x as [i|D A r|k ix r]; cbn; [now rewrite sg_var|reflexivity|]. destruct ix; try reflexivity.
+  destruct (view_ k) as [[m| |a b c]|]; try reflexivity. rewrite sub_terms_compose, map_map.
+  rewrite (map_ext (fun x => Generic.var_of (subst_tm x sg)) (fun x => option_map f (Generic.var_of x))) by (intros; apply var_of_ren). apply all_some_opt.
+Qed.
+Lemma node_io_ren B : Generic.node_io view_ (subst_ty B sg) = option_map (fun '(xs, y) => (map f xs, f y)) (Generic.node_io view_ B).
+Proof.
+  destruct B as [|C x u|C x u|]; try reflexivity. destruct C; try reflexivity. destruct u as [y| |]; cbn; try reflexivity.
+  rewrite sg_var. cbn. rewrite objects_ren. now destruct (Generic.objects view_ x).
+Qed.
+
+Lemma mapt_repeat n : map (mapt f) (repeat Lf n) = repeat Lf n. Proof. induction n; cbn; congruence. Qed.
+Lemma fill_map t : forall cs, Generic.fill (mapt f t) (map (mapt f) cs) = option_map (fun '(v, r) => (mapt f v, map (mapt f) r)) (Generic.fill t cs).
+Proof.
+  revert t. fix IH 1. intros [|n ts] cs; cbn.
+  - destruct cs; reflexivity.
+  - assert (go : forall cs, (fix go (ts : list tr) (cs : list tr) : option (list tr * list tr) := match ts with
+        | [] => Some ([], cs)
+        | t :: ts => match Generic.fill t cs with Some (t', cs) => match go ts cs with Some (ts', cs) => Some (t' :: ts', cs) | None => None end | None => None end end) (map (mapt f) ts) (map (mapt f) cs)
+      = option_map (fun '(v, r) => (map (mapt f) v, map (mapt f) r)) ((fix go (ts : list tr) (cs : list tr) : option (list tr * list tr) := match ts with
+        | [] => Some ([], cs)
+        | t :: ts => match Generic.fill t cs with Some (t', cs) => match go ts cs with Some (ts', cs) => Some (t' :: ts', cs) | None => None end | None => None end end) ts cs)).
+    { induction ts as [|t ts IHt]; intros cs'; cbn; [reflexivity|]. rewrite IH. destruct (Generic.fill t cs') as [[t' r]|]; cbn; [|reflexivity].
+      rewrite IHt. destruct (_ ts r) as [[ts' r']|]; reflexivity. }
+    rewrite go. destruct (_ ts cs) as [[ts' r]|]; reflexivity.
+Qed.
+Lemma replace_ext (g h : nat -> option tr) t : (forall n, g n = h n) -> Generic.replace g t = Generic.replace h t.
+Proof.
+  intros e. revert t. fix IH 1. intros [|n cs]; cbn; [reflexivity|]. rewrite e.
+  replace (all_some (map (Generic.replace g) cs)) with (all_some (map (Generic.replace h) cs)); [reflexivity|].
+  f_equal. induction cs as [|c cs IHc]; cbn; [reflexivity|]. now rewrite IH, IHc.
+Qed.
+Lemma replace_map g t : Generic.replace (fun n => option_map (mapt f) (g n)) t = option_map (mapt f) (Generic.replace g t).
+Proof.
+  revert t. fix IH 1. intros [|n cs]; cbn; [reflexivity|].
+  assert (a : all_some (map (Generic.replace (fun n => option_map (mapt f) (g n))) cs) = option_map (map (mapt f)) (all_some (map (Generic.replace g) cs))).
+  { induction cs as [|c cs IHc]; cbn; [reflexivity|]. rewrite IH. destruct (Generic.replace g c); cbn; [|reflexivity]. rewrite IHc. destruct (all_some (map (Generic.replace g) cs)); reflexivity. }
+  rewrite a. destruct (g n) as [u|]; cbn; [|reflexivity]. destruct (all_some (map (Generic.replace g) cs)) as [cs'|]; cbn; [|reflexivity].
+  rewrite fill_map. destruct (Generic.fill u cs') as [[v [|? ?]]|]; reflexivity.
+Qed.
+(* The a-th leaf of t, filled by gv, as Generic.value computes it for planar substitution *)
+Definition nl (gv : tr) := fix nth_leaf (i : nat) (t : tr) {struct t} : option (tr * nat) := match t with
+  | Lf => if Nat.eqb i 0 then Some (gv, 0) else Some (Lf, i - 1)
+  | Nd n cs => let fix go (cs : list tr) (i : nat) : option (list tr * nat) := match cs with
+      | [] => Some ([], i)
+      | c :: cs => match nth_leaf i c with Some (c', j) => match go cs j with Some (cs', k) => Some (c' :: cs', k) | None => None end | None => None end end in
+      match go cs i with Some (cs', j) => Some (Nd n cs', j) | None => None end end.
+Lemma nl_map gv t : forall i, nl (mapt f gv) i (mapt f t) = option_map (fun '(v, j) => (mapt f v, j)) (nl gv i t).
+Proof.
+  revert t. fix IH 1. intros [|n cs] i; cbn.
+  - destruct (Nat.eqb i 0); reflexivity.
+  - assert (go : forall i, (fix go (cs : list tr) (i : nat) : option (list tr * nat) := match cs with
+      | [] => Some ([], i)
+      | c :: cs => match nl (mapt f gv) i c with Some (c', j) => match go cs j with Some (cs', k) => Some (c' :: cs', k) | None => None end | None => None end end) (map (mapt f) cs) i
+      = option_map (fun '(v, j) => (map (mapt f) v, j)) ((fix go (cs : list tr) (i : nat) : option (list tr * nat) := match cs with
+      | [] => Some ([], i)
+      | c :: cs => match nl gv i c with Some (c', j) => match go cs j with Some (cs', k) => Some (c' :: cs', k) | None => None end | None => None end end) cs i)).
+    { induction cs as [|c cs IHc]; intros i'; cbn; [reflexivity|]. rewrite IH. destruct (nl gv i' c) as [[c' j]|]; cbn; [|reflexivity].
+      rewrite IHc. destruct (_ cs j) as [[cs' k']|]; reflexivity. }
+    change (match (fix go (cs : list tr) (i : nat) : option (list tr * nat) := match cs with
+      | [] => Some ([], i)
+      | c :: cs => match nl (mapt f gv) i c with Some (c', j) => match go cs j with Some (cs', k) => Some (c' :: cs', k) | None => None end | None => None end end) (map (mapt f) cs) i with
+      | Some (cs', j) => Some (Nd (f n) cs', j) | None => None end =
+      option_map (fun '(v, j) => (mapt f v, j)) (match (fix go (cs : list tr) (i : nat) : option (list tr * nat) := match cs with
+      | [] => Some ([], i)
+      | c :: cs => match nl gv i c with Some (c', j) => match go cs j with Some (cs', k) => Some (c' :: cs', k) | None => None end | None => None end end) cs i with
+      | Some (cs', j) => Some (Nd n cs', j) | None => None end)).
+    rewrite go. destruct (_ cs i) as [[cs' j]|]; reflexivity.
+Qed.
+Variables (G G' : Ctx K).
+Hypothesis look : forall n, lookup G' (f n) = option_map (fun B => subst_ty B sg) (lookup G n).
+Theorem value_free fuel : forall t, Generic.value rule_ same view_ fuel G' (subst_tm t sg) = option_map (mapt f) (Generic.value rule_ same view_ fuel G t).
+Proof.
+  induction fuel as [|fu IH]; intros t; [reflexivity|]. destruct t as [i|D A r|k ix r].
+  - cbn [subst_tm]. rewrite sg_var. cbn. rewrite look. destruct (lookup G i) as [B|]; cbn; [|reflexivity]. rewrite node_io_ren.
+    destruct (Generic.node_io view_ B) as [[xs y]|]; cbn; [|reflexivity]. now rewrite length_map, mapt_repeat.
+  - reflexivity.
+  - cbn [subst_tm]. destruct ix as [|D [|? ?] [| |A [|G0 [|? ?] [| |A0 [| | | |keep [| | | |]]| |]| | |]| |]| | |]; try reflexivity.
+    + cbn. destruct (view_ k) as [[| |a b c]|]; try reflexivity. rewrite sub_terms_compose, !nth_error_map.
+      destruct (nth_error (Generic.sub_terms r) (a + c + b + 3)) as [ft|]; cbn; [|reflexivity].
+      destruct (nth_error (Generic.sub_terms r) (a + c + b + 4)) as [gt|]; cbn; [|reflexivity]. rewrite !IH.
+      destruct (Generic.value rule_ same view_ fu G ft) as [fv|]; cbn; [|reflexivity].
+      destruct (Generic.value rule_ same view_ fu G gt) as [gv|]; cbn; [|reflexivity].
+      fold (nl (mapt f gv)). fold (nl gv). rewrite nl_map. destruct (nl gv a fv) as [[v ?]|]; reflexivity.
+    + cbn -[Generic.replace Generic.op_case Generic.total]. destruct (_ && _); [|reflexivity]. destruct (Generic.total _ _ _) as [[[tree ?] ?]|]; [|reflexivity].
+      rewrite sub_terms_compose, <- replace_map. apply replace_ext. intros p. rewrite nth_error_map. destruct (nth_error _ p); cbn; [apply IH|reflexivity].
+Qed.
+
+(* The coherence case between two maps *)
+Hypothesis f_inj : forall a b, f a = f b -> a = b.
+Lemma tr_eqb_true t : forall u, Generic.tr_eqb t u = true <-> t = u.
+Proof.
+  revert t. fix IH 1. intros [|n cs] [|m ds]; cbn; split; intros h; try discriminate; try reflexivity.
+  - apply andb_true_iff in h as [e h]. apply Nat.eqb_eq in e as ->. f_equal.
+    revert ds h. induction cs as [|c cs IHc]; intros [|d ds] h; try discriminate; [reflexivity|]. apply andb_true_iff in h as [h1 h2]. f_equal; [now apply IH|now apply IHc].
+  - injection h as <- <-. rewrite Nat.eqb_refl. cbn. induction cs as [|c cs IHc]; [reflexivity|]. apply andb_true_iff. split; [now apply IH|exact IHc].
+Qed.
+Lemma mapt_inj t : forall u, mapt f t = mapt f u -> t = u.
+Proof.
+  revert t. fix IH 1. intros [|n cs] [|m ds] h; try discriminate; [reflexivity|]. injection h as e h. apply f_inj in e as ->. f_equal.
+  revert ds h. induction cs as [|c cs IHc]; intros [|d ds] h; try discriminate; [reflexivity|]. injection h as h1 h2. f_equal; [now apply IH|now apply IHc].
+Qed.
+Lemma tr_eqb_map t u : Generic.tr_eqb (mapt f t) (mapt f u) = Generic.tr_eqb t u.
+Proof.
+  destruct (Generic.tr_eqb t u) eqn:e, (Generic.tr_eqb (mapt f t) (mapt f u)) eqn:e'; try reflexivity.
+  - apply tr_eqb_true in e as ->. exfalso. assert (h : Generic.tr_eqb (mapt f u) (mapt f u) = true) by (apply tr_eqb_true; reflexivity). congruence.
+  - apply tr_eqb_true, mapt_inj in e' as ->. exfalso. assert (h : Generic.tr_eqb u u = true) by (apply tr_eqb_true; reflexivity). congruence.
+Qed.
+Hypothesis po : Permutation (Generic.objs G') (map f (Generic.objs G)).
+Hypothesis pn : Permutation (Generic.all_nodes view_ G') (map (mapn f) (Generic.all_nodes view_ G)).
+Hypothesis les : length (es G') = length (es G).
+Lemma only_trees_free : Generic.only_trees view_ G' = Generic.only_trees view_ G.
+Proof. unfold Generic.only_trees. now rewrite (Permutation_length po), (Permutation_length pn), !length_map, les. Qed.
+Lemma ends_perm : Permutation (flat_map (fun '(_, (xs, y)) => y :: xs) (Generic.all_nodes view_ G')) (map f (flat_map (fun '(_, (xs, y)) => y :: xs) (Generic.all_nodes view_ G))).
+Proof.
+  eapply perm_trans; [apply Permutation_flat_map, pn|]. clear. induction (Generic.all_nodes view_ G) as [|[i [xs y]] l IH]; cbn; [constructor|].
+  rewrite map_app. apply perm_skip. now apply Permutation_app_head.
+Qed.
+Theorem coh_case_free B s t : Generic.coh_case rule_ same view_ G' (subst_ty B sg) (subst_tm s sg) (subst_tm t sg) = Generic.coh_case rule_ same view_ G B s t.
+Proof.
+  unfold Generic.coh_case. rewrite !value_free.
+  destruct B as [|C x y|C x y|]; try reflexivity. destruct C; try reflexivity. cbn [subst_ty option_map].
+  destruct (Generic.value rule_ same view_ 50 G s) as [v|]; [|reflexivity]. destruct (Generic.value rule_ same view_ 50 G t) as [w|]; [|reflexivity]. cbn -[Generic.node_io mem tr_nodes Generic.only_trees].
+  rewrite only_trees_free, tr_eqb_map. f_equal; [f_equal|].
+  - rewrite (forallb_perm _ _ _ pn), forallb_map_. apply forallb_ext. intros [n [xs z]]. cbn. now rewrite !tr_nodes_free, !(mem_map f f_inj).
+  - rewrite (forallb_perm _ _ _ po), forallb_map_. apply forallb_ext. intros z. rewrite (mem_perm _ _ _ ends_perm), (mem_map f f_inj).
+    change (arr star (subst_tm x sg) (subst_tm y sg)) with (subst_ty (arr star x y) sg). rewrite node_io_ren.
+    destruct (Generic.node_io view_ (arr star x y)) as [[xs y']|]; cbn; [|reflexivity]. pose proof (mem_map f f_inj z (y' :: xs)) as h. unfold mem in h. cbn in h. now rewrite h.
+Qed.
+End Values.

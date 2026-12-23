@@ -88,7 +88,7 @@ The kernel needs no notion of weight. That Ψ is a fibration over Γ matters onl
 An **element** (or *point*) of C is a map ⊤ → C. An arrow between elements is a cell between two such maps, and so on. So the elements of C and their cells form the ω-category 𝒦(⊤, C), which is C itself in the model. No rule is needed: composition in C is composition of cells in the hom 𝒦(⊤, C).
 
 - A functor F : C → D acts on elements by composition: F x := x ; F. That it preserves composites is a coherence of 𝒦.
-- A transformation α : F → G has the components α_x := x ▹ α.
+- A transformation α : F → G has the components α_x := x ◃ α.
 - The naturality cell of α at an arrow f : x → y is the Gray cell f ⊗ α, from α_x ; G f to F f ; α_y. It is directed, unless α is pseudo or f is invertible.
 
 A **generic element** W → C is used in the same way as an element, with W in place of ⊤. A statement about all generic elements is stronger than one about all elements: an ω-category is not determined by its points.
@@ -107,7 +107,7 @@ A *full sub-object* of L is the full subcategory on some of its objects. It has 
 ```
 c : [⟦D¹⟧, X]  →  (X × X) ×_{L×L} [⟦D¹⟧, L]
 ```
-which sends an arrow of X to its ends and its image in L. The signature is in sheet §6.
+which sends an arrow of X to its ends and its image in L. The signature is in sheet §8.
 
 *Why two inverses and not one.* One map d with both equations is not a property of X (chapter 3, §3.3), and the first structure would get an extra cell.
 
@@ -123,7 +123,7 @@ In words: *a full image has no objects besides the given ones.*
 
 > **(cells).** A map f : X → Y is invertible if it is one on the cells of every dimension.
 
-The cells of X of all dimensions form one groupoid, Cell(X), and the premise is that Cell(f) is invertible. It is built as follows (sheet §6).
+The cells of X of all dimensions form one groupoid, Cell(X), and the premise is that Cell(f) is invertible. It is built as follows (sheet §8).
 - D is the family of all disks. It is the first X over ℕ with a point a over 0, two maps s, t : ℕ → X over the successor, and an arrow from p ; s to p ; t, where p : X → ℕ. So over 0 there is one point. Over n + 1 there are two points s(n), t(n), and an arrow between them for each point of the disk over n, a 2-cell for each arrow of it, and so on. That is the suspension of Dⁿ, which is Dⁿ⁺¹.
 - [D, X] is the object of pairs of a dimension q and a map from the disk of dimension q to X.
 - Cell(X) := Core([D, X]).
@@ -163,7 +163,7 @@ It does not follow from the other rules (below, *Independence*).
 
 ## 6.9 The groupoid core
 
-The **core** of Y is the largest groupoid with a map to Y. It consists of the objects of Y and the invertible cells between them. The **free groupoid** |W| on W makes all cells of W invertible. "G is a groupoid" is the `grpd_1` datum (chapter 3, §3.2). By the rule for signatures (sheet §6):
+The **core** of Y is the largest groupoid with a map to Y. It consists of the objects of Y and the invertible cells between them. The **free groupoid** |W| on W makes all cells of W invertible. "G is a groupoid" is the `grpd_1` datum (chapter 3, §3.2). By the rule for signatures (sheet §§6, 8):
 - Core(Y), with ι : Core(Y) → Y, is the last groupoid with a map to Y;
 - |W|, with η : W → |W|, is the first groupoid with a map from W.
 
@@ -179,7 +179,7 @@ So a map Z → Y from a groupoid Z factors through ι, essentially uniquely, and
 
 **Derived.**
 ```
-(CORE-cons)  f, g : V → Core(Y),   e : ι ∘ f ≡ ι ∘ g        ⟹   ē : f ≡ g,   ι ▹ ē ≡ e
+(CORE-cons)  f, g : V → Core(Y),   e : ι ∘ f ≡ ι ∘ g        ⟹   ē : f ≡ g,   ē ▹ ι ≡ e
 (CORE-uni)   h : W → Y  that sends every arrow of W to an invertible one
                                                             ⟹   ⟨h⟩ : W → Core(Y),   ε_h : ι ∘ ⟨h⟩ ≡ h
 (CORE-η)     f : V → Core(Y)                                ⟹   ⟨ι ∘ f⟩ ≡ f

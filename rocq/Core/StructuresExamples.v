@@ -65,9 +65,11 @@ Proof. vm_compute. reflexivity. Qed.
 (* At s : X → X: (1 ; ι_s)⟨[σ]⟩ ≡ [σ] ; s *)
 Example lift_succ : at_row (lc true 1 3) (sig Enat) Enat (ids 4) = true.
 Proof. vm_compute. reflexivity. Qed.
-(* (unit): the lift at the universal structure is the identity *)
+(* (unit): the lift at the universal structure is the identity, as (unit) at
+   C := ([τ]_X ≡ h_X) with p := refl, at h := 1_υ *)
 Definition gens := subs [var 0; U; zero; succ].
-Example unit_typed : checks P1 (hd s_unit true 1 1 Enat (ids 1))
+Definition uunit := usual_unit (K := name) n_st n_cell.
+Example unit_typed : checks P1 (uunit true 1 1 (sig Enat))
   (eqv (arr star U U) (hd s_lift true 1 1 Enat gens) (one U)) = true.
 Proof. vm_compute. reflexivity. Qed.
 
@@ -315,7 +317,9 @@ Example disks_lift_cell_s : at_row (n_st (mk_st s_lift_cell true 4 7)) dix Ebd (
 Proof. vm_compute. reflexivity. Qed.
 Example disks_lift_cell_bang : at_row (n_st (mk_st s_lift_cell true 4 11)) dix Ebd (ids 14) = true.
 Proof. vm_compute. reflexivity. Qed.
-Example disks_unit : at_row (n_st (mk_st s_unit true 4 4)) dix Gd (ids 4) = true.
+Definition UD := former (n_st (mk_st s_form true 4 4)) dix (ids 4).
+Example disks_unit : checks Gd (uunit true 4 4 dix)
+  (eqv (arr star UD UD) (former (n_st (mk_st s_lift true 4 4)) dix (gen_sub n_st true 4 dix Ebd)) (one UD)) = true.
 Proof. vm_compute. reflexivity. Qed.
 (* (X, z : P → X, p : X → A) over (P, A, f : P → A): refused without a base, accepted with one *)
 Definition base_e := subs [var 0; var 1; var 2; var 0; unit_ star (var 0); var 2].
@@ -357,4 +361,24 @@ Example usual_succ : checks Enat (usual true 1 3 (sig Enat))
 Proof. vm_compute. reflexivity. Qed.
 Example usual_fst : checks Eprod (usual false 2 3 (sig Eprod))
   (eqv (arr star (var 2) (var 0)) (var 3) (comp (var 2) Pr pair (var 0) fst_)) = true.
+Proof. vm_compute. reflexivity. Qed.
+
+(* (unit) and (unit-β) as rows: C is any type over Γ, τ, h. At ℕ, C := [τ]_X ≡ h_X *)
+Definition Cu : Ty name := eqv (arr star U (var 1)) (hd s_lift true 1 1 Enat (ids 4)) (var 4).
+Definition uix := d_ctx Enat [] (d_ty Cu d_nil).
+Example unit_row : at_arity (n_st (mk_st s_unit true 1 0)) uix = true.
+Proof. vm_compute. reflexivity. Qed.
+Example unit_beta_row : at_arity (n_st (mk_st s_unit_beta true 1 0)) uix = true.
+Proof. vm_compute. reflexivity. Qed.
+(* at an entry: [τ]_s⦃h⦄ ≡ h_s, from C := ([τ]_s moved) — here the cell type at s, whose
+   two ends are h_s's and which (unit) inhabits from the lift cell *)
+Definition Cs : Ty name := match lookup (ucx (K := name) n_st n_cell true 1 (sig Enat) Enat) 6 with Some A => A | None => star end.
+Example unit_at_s : at_arity (n_st (mk_st s_unit true 1 0)) (d_ctx Enat [] (d_ty Cs d_nil)) = true.
+Proof. vm_compute. reflexivity. Qed.
+(* last: A × B, C := h_X ≡ [τ]_X *)
+Definition Cp : Ty name := eqv (arr star (var 2) Pr) (var 5) (hd s_lift false 2 2 Eprod (ids 5)).
+Example unit_last : at_arity (n_st (mk_st s_unit false 2 0)) (d_ctx Eprod [] (d_ty Cp d_nil)) = true.
+Proof. vm_compute. reflexivity. Qed.
+(* the old row's name, at a carrier with the signature as index, is gone *)
+Example no_old_unit : rows (n_st (mk_st s_unit true 1 1)) (sig Enat) = None.
 Proof. vm_compute. reflexivity. Qed.

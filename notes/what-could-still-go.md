@@ -174,7 +174,7 @@ This is descent as it is usually stated for ∞-topoi. It is also Rule 4 of `rul
 | (prod) at n = 0 | stays (corrected) | model 𝒢, below |
 | (prod) at n = 2 | stays | model 𝒬 |
 | **(nat) at cells** | **goes as a rule.** It is (nat) at maps, read through (shape). It stays as the definition of h_c | proof 2 |
-| (nat) at maps | stays. With an unknown term, a model separates it from the other rules, as far as they can be stated without it. For terms whose body is visible each instance should be derivable, a sketch (`naturality-independence.md`, unread). Uniqueness now comes from (unit). (nat) is needed to write the type of a morphism, and for opaque terms | M1 refutes (unit) as well (`reviews/what-could-still-go-3a-present-rules-check-2026-12-23.md` V-1) |
+| (nat) at maps | stays. With an unknown term, a model separates it from the other rules, as far as they can be stated without it. For terms whose body is visible each instance is derivable (`naturality-from-bodies.md`, read, with one point left, B-7). Uniqueness now comes from (unit). (nat) is needed to write the type of a morphism, and for opaque terms | M1 refutes (unit) as well (`reviews/what-could-still-go-3a-present-rules-check-2026-12-23.md` V-1) |
 | (nat-β), (coh-β), and (unit-β) | stay, and give no equation between maps or objects that a user sees | model M2, and V-2 of the same review |
 | (arrow) (before: (tensor), which is equivalent) | stays. No case j ≥ 1 follows from the other rules and cases | the models 𝒦ₙ, `tensor-rule-independence.md` §1a, `reviews/free-arrow-check-2026-12-23.md` §4 |
 | (cells) | stays | the model 𝒩 of `cells-and-ghost-disks.md` §2.7, ω-categories with marked cells (read) |

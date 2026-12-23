@@ -180,6 +180,7 @@ Core/Raise.v
 Core/SortedComposites.v
 Core/SortedTyped.v
 Core/SortedForms.v
+Core/SortedSurface.v
 Core/ContractExamples.v
 Core/WordsExamples.v
 Core/SurfaceExamples.v

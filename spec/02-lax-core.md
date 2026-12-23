@@ -8,7 +8,7 @@ This chapter gives the side condition SC of the coherence rule. It is the only p
 ```
 Here f ◃ β whiskers β by f, and α ▹ g whiskers α by g.
 - In P they are the same cell of the free strict ω-category, so there are coherences between them in both directions, and they are invertible.
-- In L there is a coherence **β first → α first**, the *interchanger* of α and β, and none in the other direction.
+- In L there is a coherence **β first → α first**, the *interchanger* of α and β, and none in the other direction. This chapter speaks of lax cells, those in the last gap. For oplax cells, in the first gap, the direction is the opposite one (chapter 8, §8.1).
 
 The interchanger is the naturality cell of the lax transformation β at the arrow given by α. If it were invertible, every transformation would be pseudo.
 

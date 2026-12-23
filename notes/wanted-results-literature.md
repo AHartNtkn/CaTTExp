@@ -241,11 +241,14 @@ The usual form quantifies over, or names, a category whose objects are all small
 | J4 | B25 | Presentable categories, all left adjoints | For a given functor with a given small generating family (solution set), the adjoint exists |
 | J5 | B27 | Object classifier | Descent for a given family over a given colimit |
 | J6 | B31 | Hom(A,B) in Space is A → B | A type over the walking arrow is a function between its two fibres |
-| J7 | C6, C17 | Strictify by embedding in Cat or Gray | Every composite in the free structure has a normal form, and the coherences between normal forms are unique (a statement about terms) |
+| J7 | C6, C17 | Strictify by embedding in Cat or Gray | One given bicategory or tricategory is strictified directly, with lists of arrows as 1-cells (`strictification-without-a-universe.md`). No universe is needed |
 | J8 | C15 | A discrete-opfibration classifier | Yoneda structure for the families that are given |
-| J9 | C18, C19, D35 | Statements about the category of all bicategories or ω-categories | The composition operations on functors, transformations and modifications, for variable categories; C18 has no such form |
+| J9 | C18, C19 | Statements about the category of all bicategories or ω-categories | The composition operations on functors, transformations and modifications, for variable categories. For C18, two given 2-categories with a functor that is not equivalent to a strict one |
 | J10 | D7 | coCar(B) ≃ Fun(B, Cat) in four variances | The four kinds of dependent type over a 2-dimensional base, each with its lifting rule |
 | J11 | G8 | Inductive–recursive universes | Induction–recursion with values in a fixed type |
+| J12 | D30 | The object of all ω-categories is a terminal coalgebra | An object is an n-category if its homs are (n−1)-categories, and cells detect equivalences |
+| J13 | D35 | A model structure on all strict ω-categories | The two factorisations of a given functor, and the lifts |
+| J14 | E19 | The equipment of all V-categories is a free cocompletion | Each given V-category is the collage of its homs, and a map out of V extends to given ones |
 
 ## Sources
 

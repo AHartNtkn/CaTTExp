@@ -135,5 +135,5 @@ So every `inv` in it is finite, at each level. The action comparisons that `coll
 |---|---|
 | Replace (FIB-coind) by §3; W1–W4; then the spec text | "Find what was smuggled into the kernel" |
 | Refused examples for the Rocq certificates: the two of §2, beside those of F2–F4 | "Settle the kernel mark judgment" |
-| Write the certificates of W2 as library facts, "`inv` families are `dist`" for every fibration first | "Check the strict inner interchange proof" |
+| The certificates of W2 as library facts | written, `former-certificates.md` §8, unchecked |
 | §53.2, last item, for the rows of (FIB-tr) and DESC on `cocart` | "Prove the whole kernel sound" |

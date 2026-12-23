@@ -129,7 +129,7 @@ lim^{(Ψ,π)} γ := lim_{Ψ^μ}[γ ∘ π]
 
 *Replaces the former FULL, with its four rules (form, pr, uni, lift), and (G-abs) (§6.10). 2026-12-23, ledger E32 and S108. Draft and readings: `notes/full-image-and-core-draft.md`, `notes/full-by-image.md`, `notes/reviews/full-by-image-check-2026-12-23.md`, `notes/reviews/full-mark-2026-12-23.md`.*
 
-**What is wanted, and why no limit gives it.** A full sub-object of L is the full subcategory on some of its objects: it has all the arrows of L between them, in every dimension. No limit of this chapter is one. The full sub-object of the lax arrow object [⟦D¹⟧, Y] on the invertible arrows is not a marked cotensor of Y, for any shape (`notes/full-subobjects.md` §1, Theorem 1; **Agda-checked**, `Descent/InvNotMarkedCotensor`). Nor can it be stated by maps into it, as the core is (§6.9). That would need a cone entry with source the objects of the apex, W ↦ Core(W), which does not preserve colimits. So the full sub-object is given by maps **out of** it, an initial model, together with two operations that say what its objects are.
+**What is wanted, and why no limit gives it.** A full sub-object of L is the full subcategory on some of its objects: it has all the arrows of L between them, in every dimension. No limit of this chapter is one. The full sub-object of the lax arrow object [⟦D¹⟧, Y] on the invertible arrows is not a marked cotensor of Y, for any shape (`notes/full-subobjects.md` §1, Theorem 1; **Agda-checked**, `Descent/InvNotMarkedCotensor`). Nor can it be stated by maps into it, as the core is (§6.9). That would need a cone entry with source the objects of the apex, W ↦ Core(W), which does not preserve colimits. So the full sub-object is given by maps **out of** it, an initial model, together with one rule, (full), that says what its objects are.
 
 **Families of objects.** A family of objects of L is a map g : G → L, with a `grpd_1` datum on G. It is **monic** if G → Core(L) is, that is, with an element of Inv(G → G ×_{Core L} G).
 
@@ -140,20 +140,26 @@ lim^{(Ψ,π)} γ := lim_{Ψ^μ}[γ ∘ π]
 
 Here c : [⟦D¹⟧, X] → (X × X) ×_{L×L} [⟦D¹⟧, L] is the comparison. It gets an inverse on each side. One map d with both equations would not be a property, and the initial model would have an extra cell c ≡ c. So Img(g) → L is fully faithful, and it has the objects of g and all the arrows of L between them. Maps Img(g) → X over L, for X → L fully faithful, are the same as maps G → Core(X) over Core(L), by initiality.
 
-**The two operations.**
+**The rule (full).** One statement, read in both directions. Its arity is a finite context:
 ```
-(img)   arity:  L : ⋆,   G : ⋆ with a grpd_1 datum,   g : G → L,   an element of Inv(G → G ×_{Core L} G)
-        type:   Inv( ⟨j⟩ : G → Core(Img(g)) )
-(gen)   arity:  B : ⋆
-        type:   Inv( Img(ι_B) → B )
+L : ⋆,   X : ⋆,   p : X → L,   an element of Inv(c_p)          (p fully faithful; c_p the comparison above, with X for Img(g))
+G : ⋆ with a grpd_1 datum,   g : G → L,   an element of Inv(G → G ×_{Core L} G)          (g a monic family)
+k : G → Core(X),   a cell Core(p) ∘ k ≡ ⟨g⟩ over Core(L)
 ```
-Both arities are finite contexts. Neither binds a variable, and neither has a premise at a generic point. Each is two operation symbols, one for each entry of Inv.
+By initiality k gives h : Img(g) → X over L. Then
+```
+(full)    Inv(k)  ⟺  Inv(h)
+```
+As operations this is two symbols, one for each direction: (full⇒) takes an element of Inv(k) to one of Inv(h), and (full⇐) the converse. Neither binds a variable, and neither has a premise at a generic point.
 
-**They are one statement.** Initiality makes Img left adjoint to Core, between the monic families G → Core(L) and the fully faithful maps X → L. The unit is G → Core(Img g), and the counit is Img(Core X → L) ≃ Img(ι_X) → X. **(img) says that the unit is invertible, and (gen) that the counit is.** So together they say: *Img and Core are inverse equivalences between families of objects and full sub-objects.*
-- (img): taking the full image adds no objects.
-- (gen): the core misses none.
+**What it says.** Initiality makes Img left adjoint to Core, between the monic families G → Core(L) and the fully faithful maps X → L. (full) says that a map out of a full image is invertible exactly when it is so on objects, so *Img and Core are inverse equivalences between families of objects and full sub-objects*. Its two directions are its two familiar instances (`notes/rules-from-wanted-results.md` §7.2, checked in `notes/reviews/img-derivability-2026-12-23.md` §6):
+```
+(img)   Inv( ⟨j⟩ : G → Core(Img g) )        (full⇐) at X := Img(g), h := 1.           Taking the full image adds no objects.
+(gen)   Inv( Img(ι_B) → B )                 (full⇒) at L := X := B, G := Core(B), k := 1.   The core misses none.
+```
+Conversely (img) and (gen) give (full): (⇐) k is ⟨j⟩ followed by Core(h); (⇒) for k invertible, h is, up to k, Img(ι_X) → X, since p is fully faithful, and (gen) at X applies. So (full) is exactly the pair, stated once.
 
-(gen) says that Core is fully faithful from full sub-objects to families of objects, and (img) that it is essentially surjective: every monic family is the core of *some* fully faithful map (`notes/reviews/img-derivability-2026-12-23.md` §1). Whether (img) follows from (gen) and the rest is **open**. The model once offered against it, ω-categories over D¹, is not known to satisfy the closed structure (same note, §4). (img) does not come from descent, which glues fibrations, and the results about the objects of glued and free objects, such as Core(⟦D¹⟧) ≃ ⊤ ⊔ ⊤, use (img) together with descent (§3 there).
+(gen) says that Core is fully faithful from full sub-objects to families of objects, and (img) that it is essentially surjective: every monic family is the core of *some* fully faithful map (`notes/reviews/img-derivability-2026-12-23.md` §1). Whether one direction follows from the other with the rest of the kernel is **open**. The model once offered against it, ω-categories over D¹, is not known to satisfy the closed structure (same note, §4). (img) does not come from descent, which glues fibrations, and the results about the objects of glued and free objects, such as Core(⟦D¹⟧) ≃ ⊤ ⊔ ⊤, use (img) together with descent (§3 there).
 
 **Wanted results.**
 - *For (img): an object of a full sub-object has the property.* Let h : W → Inv(Y), the full image of the invertible arrows of Y. Then h ∘ ι_W factors through Core(Inv Y) by (CORE-uni), and so through the invertible arrows by (img). That gives inverse data for the arrows ι ∘ h over Core(W). Similarly, a property that holds at the vertices of a free category holds at all its objects (the homs of free categories, T-graph; `notes/full-by-image.md` §4).

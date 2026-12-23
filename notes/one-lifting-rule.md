@@ -42,7 +42,7 @@ A row is a restriction R : X → Y with a condition saying which θ it admits. F
 | FULL | (W → Full) → (W → X), by ι | at level 0, the generic-point premise; above, all | FULL-uni, FULL-lift, FULL-inv |
 | SUB *(removed from the kernel, PR 2294; the core is a limit term, spec 06 §6.9)* | (W → Sub) → (W → X), by ι | the profile's premises, or θ inv | SUB-uni, SUB-lift, SUB-cons |
 | G-abs | Sect(P → Y) → Sect_g(P_g → Y_g) | all | the conclusion of (G-abs) |
-| tr | the restriction along λ_c in (tr-lift) | all | the conclusion of (tr-lift) |
+| tr | the restriction along a distinguished χ, such as λ_c, in (tr-lift) | all | the conclusion of (tr-lift) |
 | DESC | R_μ on fibrations over glue | all; at partial μ, cocartesian θ | DESC₀, DESC_{k+1} |
 
 **Worked example, products.** The product Y₀ × Y₁ is the BREP row for two objects with no arrow. R sends f : W → Y₀ × Y₁ to the pair (f ; p₀, f ; p₁).
@@ -50,7 +50,7 @@ A row is a restriction R : X → Y with a condition saying which θ it admits. F
 - Uniqueness is not a separate rule. If f also has f ; p₀ ≅ a and f ; p₁ ≅ b, composing gives an invertible θ : R⟨a, b⟩ → R f. LIFT₁ and LIFT-inv lift it to an invertible cell ⟨a, b⟩ → f.
 - For the lax limit of §2, the same argument needs an invertible θ between the two cones. There is none, so the two maps stay distinct.
 
-**What the schema does not absorb.** The formation rules and legs; (BREP-cone), which says the legs are natural; the marks of BREP, FULL and SUB, with SUB's tail; Fib's data; (FIB-tr)'s λ_c with (tr-mark) and (tr-cc); DESC-cc and DESC-univ; LOC-fib; the truncation data. Each row also asserts that its R is an equivalence, which is the content of the former.
+**What the schema does not absorb.** The formation rules and legs; (BREP-cone), which says the legs are natural; the marks of BREP, FULL and SUB, with SUB's tail; Fib's data; (FIB-tr)'s λ_c with (tr-mark); DESC-cc and DESC-univ; LOC-fib; the truncation data. Each row also asserts that its R is an equivalence, which is the content of the former.
 
 **Lax cells.** lift θ has θ's direction. A reverse of the walking square (`design-decisions.md` §3.2(b)) would need a reversed θ, and LIFT-inv applies only when θ is inv.
 

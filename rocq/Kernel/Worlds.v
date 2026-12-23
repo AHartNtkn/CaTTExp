@@ -5,12 +5,13 @@ Import ListNotations.
 
 (* Mark lists are compared by what they grant: grpd_h grants every higher grade. *)
 Definition mark_test (tag : mark) : mark -> bool :=
-  match tag with inv => is_inv | ps_mark => is_ps | grpd h => grpd_le h | scheme n => is_scheme n end.
+  match tag with inv => is_inv | ps_mark => is_ps | grpd h => grpd_le h | scheme n => is_scheme n
+  | mix lo gap hi => is_mix lo gap hi end.
 Definition granted ms i tag := has_mark (mark_test tag) ms i.
 Definition marks_le (ms ns : marks) := forall i tag, In (i, tag) ms -> granted ns i tag = true.
 
 Lemma mark_test_refl tag : mark_test tag tag = true.
-Proof. destruct tag; try reflexivity; [apply Nat.leb_refl|apply Pos.eqb_refl]. Qed.
+Proof. destruct tag; cbn; rewrite ?Nat.leb_refl, ?Pos.eqb_refl, ?Nat.eqb_refl; reflexivity. Qed.
 
 Lemma mark_test_trans a b c :
   mark_test a b = true -> mark_test b c = true -> mark_test a c = true.
@@ -18,6 +19,7 @@ Proof.
   destruct a, b; cbn; try discriminate; destruct c; cbn; try discriminate; try trivial.
   - rewrite !Nat.leb_le. lia.
   - rewrite !Pos.eqb_eq. intros -> ->. reflexivity.
+  - rewrite !andb_true_iff, !Nat.eqb_eq. intros (-> & -> & ->) (-> & -> & ->). auto.
 Qed.
 
 Lemma has_mark_at test ms i :
@@ -128,7 +130,7 @@ Proof.
   split.
   - destruct t as [x| | |]; cbn [declared_grades]; try contradiction.
     rewrite in_flat_map. intros ([y m] & present & chosen).
-    destruct m as [| |h|]; try contradiction.
+    destruct m as [| |h| |]; try contradiction.
     destruct (Nat.eqb x y) eqn:same; [|contradiction].
     apply Nat.eqb_eq in same. subst y. destruct chosen as [<-|[]]. now exists x.
   - intros (x & -> & present). cbn [declared_grades]. rewrite in_flat_map.

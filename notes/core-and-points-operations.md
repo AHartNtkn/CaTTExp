@@ -23,7 +23,7 @@ Both are operations over a context. They bind nothing, have no computation rule,
 | (gen) | a fully faithful functor that hits every object is an equivalence; maps into a full subcategory | none found: it relates two notions that the kernel has anyway, the core and the arrows | It is a pair with (img). Both say that an object is its collection of objects with the arrows between them. One statement for both is not found |
 | (eq) | the same | reading properties at a point ⊤ → W | Yes: (gen). So (eq) should not be added |
 
-*To try for Core:* a definition from which "is a groupoid" is immediate, and see what the universal property then costs. (susp) should wait for that and for the answer on pushouts.
+**Done in §2B:** with Core given by its universal property, (susp) is not needed. *What was asked:* a definition from which "is a groupoid" is immediate, and see what the universal property then costs. (susp) should wait for that and for the answer on pushouts.
 
 ## 1. (susp)
 
@@ -91,6 +91,8 @@ In words: an object is given by its collection of objects and the arrows between
 
 > **(E′)** Let f : P → B be fully faithful, that is, [I, P] → P² ×_{B²} [I, B] is an equivalence. Let s : Core(B) → P with f s ≡ ι. Then f is an equivalence.
 
+(E′) was also proposed independently in `reviews/full-by-image-check-2026-12-23.md` §4.
+
 *(gen) gives (E′).* P is over B, with the map s from Core(B), and it has all arrows of B between its objects, because f is fully faithful. So it is a model of the signature of Img(ι_B), and initiality gives Img(ι_B) → P over B. With (gen) this is a section of f. f is monic, being fully faithful, and a monic map with a section is an equivalence. ∎
 *(E′) gives (gen),* applied to Img(ι_B) → B with s := j. So the two are equivalent.
 
@@ -113,6 +115,85 @@ In words: an object is given by its collection of objects and the arrows between
 
 Then (T-hom-pt), over the core, is the definition. What has to be proved instead is the filler: two parallel (n+1)-cells of K with any parameters agree. I have not proved it. Which of the two a wanted result needs decides the definition.
 
+## 2B. The core by its universal property
+
+*2026-12-23, argument level, unchecked. The answer to "try another definition of Core first".*
+
+**What is wanted.** Core(Y) is the largest groupoid in Y: it is a groupoid, and every map from a groupoid to Y goes through it, in one way. The present definition is a limit through Y ⊗ I, and none of this can be read off from it. Say it directly instead. Let "G is `grpd_k`" be the datum of the kernel.
+
+| Operation | Arity | Result |
+|---|---|---|
+| core | Y : ⋆ | Core(Y) : ⋆, ι : Core(Y) → Y |
+| grpd | Y : ⋆ | the `grpd_1` datum of Core(Y) |
+| mono | Y : ⋆ | Inv( Core(Y) → Core(Y) ×_Y Core(Y) ) |
+| factor | Y, G : ⋆, a `grpd_1` datum of G, h : G → Y | ⟨h⟩ : G → Core(Y), ε_h : ι ⟨h⟩ ≡ h |
+
+All arities are finite contexts. Nothing is bound and there is no gluing.
+
+**The old rules.**
+- (CORE-grpd) is given, and (CORE-tail) at the last gap follows from it. (CORE-cons) and (CORE-η) are mono.
+- *(CORE-uni), for h : W → Y with W any object, follows with (gen).* Suppose h ∘ a is invertible for every arrow a of W. Let P := W ×_Y Core(Y), with projection v : P → W.
+  1. v is monic, by mono. It is fully faithful: for the generic arrow a of W with ends in P, h ∘ a is invertible, so its two ends agree in Core(Y) by mono, and a lifts to P. That gives a section of the comparison [I, P] → P² ×_{W²} [I, W], and this comparison is monic because v is.
+  2. ι_W lifts to P, because h ∘ ι_W has a groupoid as its domain and factors.
+  3. By (E′), v is an equivalence. So h factors through Core(Y). ∎
+
+So **(susp) is not needed.**
+
+**The k-cores.** The same four operations with `grpd_k` in place of `grpd_1` give the largest `grpd_k` object T_k(Y) in Y. In Cat_ω it has the objects and the cells up to dimension k of Y, and above that the invertible ones. So one schema covers every numeral k, and the construction of T_k with its proof through D^± is not needed. Whether a wanted result uses k ≥ 2 decides if the schema is stated for k = 1 only.
+
+**Sound.** In Cat_ω, and stagewise in a presheaf model: a map from a `grpd_k` object sends cells above k to invertible ones, and these are closed under composition. A map into Y that lands in T_k(Y) does so in one way.
+
+**Compared with the limit and (susp).**
+
+| | Limit through Y ⊗ I, with (susp) | Universal property |
+|---|---|---|
+| New operations | one | four |
+| What they say | something about suspensions, from which the core is found to be a groupoid | what the core is |
+| k ≥ 2 | a separate construction, with proofs that no longer exist | the same four |
+| (CORE-uni) for a general W | part of the limit | uses (gen) |
+
+**Superseded by §2C,** which needs no operations beyond the rule for limits. Counting operations favours the limit. By what each says, and for k ≥ 2, the universal property is better, and I propose it. If an operation for homs of pushouts is adopted for its own results, (susp) comes for free, and the comparison at k = 1 should be made again.
+
+**Together.** Core with (gen) and (img) say: an object is a groupoid of objects with arrows between them, and a full subcategory is given by choosing some of the objects.
+
+## 2C. The core as a limit in the kernel's own form
+
+*2026-12-23, argument level, unchecked. It replaces the four operations of §2B by one entry of a cone. The derivations in §2B from the four operations stay valid.*
+
+**The form.** A limit is an object C with maps W → C corresponding to cones Φ(W), for every W. An entry of a cone is a map e : W → T, or e : A × W → T. The core is described by maps from *groupoids* only, and that is what stops the existing form. But the groupoid can be made from W. Let
+
+    |W| := μ( X;  η : W → X;  the grpd_1 datum of X ),
+
+the free groupoid on W, an initial model that the kernel has. Then
+
+> **Core(Y) := ∀(). ( e : |W| → Y ).**
+
+So Core(Y) is an instance of the rule for limits, if an entry may have the source |W|.
+
+**What follows, with no further rule.** Write Z for a groupoid.
+1. *Reflection:* maps |W| → Z over W ↔ maps W → Z, by initiality. So |Z| ≃ Z.
+2. *ι.* The universal cone is ε : |Core(Y)| → Y. Put ι := ε ∘ η.
+3. *factor.* For G a groupoid, h : G → Y is a map |G| → Y, so a map G → Core(Y).
+4. *grpd.* Maps W ⊗ I → Core(Y) are maps |W ⊗ I| → Y. And |W ⊗ I| ≃ |W|: both have the same maps to every groupoid Z, since maps W ⊗ I → Z are maps W → [I, Z] ≃ Z. So [I, Core(Y)] ≃ Core(Y). The other side, I ⊗ W, is the same if the datum has it.
+5. *mono.* Let f, g : |W| → Y agree on W. Their equaliser E := |W| ×_{Y×Y} Y, with a cell of type ≡, is a groupoid: every arrow of |W| is a degenerate one, and over those [I, E] asks for a cell c_{f x} ≡ c_{g x} between constant arrows, which is a cell f x ≡ g x, because Y → [I, Y] is monic. W maps to E, so |W| → E, and this is a section of E → |W|. So f ≡ g. ∎
+
+So the four operations of §2B are theorems, and neither (susp) nor (gen) is used. The k-core T_k(Y) is the same with |W|_k, the free `grpd_k` object.
+
+**What the extension is.** The kernel already has entries of this kind, one by one:
+
+| Entry e : S(W) → Y | The limit |
+|---|---|
+| A ⊗ W, W ⊗ A | the residuals A\Y, Y/A |
+| A × W, which by (C1′) is μ(X, m : (A, W ▸ X) labelled) | functions A → Y for × |
+| W ×_G A over a groupoid G | function objects between the members of a family (F of `wanted-results.md` §4) |
+| \|W\|_k | the cores |
+
+One rule covers them: *an entry may have as its source a construction S(W) that preserves colimits in W.* That condition is necessary, because maps W → C always turn colimits in W into limits. By the adjoint functor theorem it is also sufficient in a presentable model.
+
+*What is open:* a syntactic condition on S that implies it. Being an initial model in which W occurs once is not enough: S(W) = A ⊔ W does not preserve colimits. Tensors do, because every operation uses W exactly once. |W| does, because groupoids are closed under colimits. Until there is one condition for both, the rule has a list of allowed S, as in the table.
+
+**Correction to §2A, item 2.** A datum on both sides, [I, C] and I\C, gives Lemma A1 for the two outer positions of an arrow. It does not visibly give the inner position, cells of the form Z ⊗ I ⊗ W → C, since Z\C is again only known to be a groupoid on one side. What is needed there is D¹ ⊗ U ≃ D¹ × U for a groupoid U. Through the core this says that Core([I, T]) → Core(I\T) is an equivalence for every T: the arrows of T, as a groupoid, are the same from either side. Owner: "Verify the repaired inner interchange proof".
+
 ## 3. (CONN)
 
 No result that keeps its proof uses (CONN). Its uses were the certificate for Y → ⊤, (EQ-pt), Lemma GM in its old proof, the k-cores and the inner gaps for k ≥ 2. So for now it serves nothing that is proved.
@@ -128,6 +209,7 @@ No result that keeps its proof uses (CONN). Its uses were the certificate for Y 
 | Independent reading of §§1–2 | requested from the coordinator |
 | The computation in step 2 of (T-hom-pt) | this thread |
 | (gen) and (img) as the two operations for full images, in place of FULL and (EQ-pt) | this thread, with "Make the kernel uniform in CaTT style" |
-| The groupoid datum on both sides, and (CORE-grpd) for it (§2A item 2) | this thread |
+| A syntactic condition for the entries S(W) of §2C | this thread |
+| D¹ ⊗ U ≃ D¹ × U for a groupoid U (§2C, end) | "Verify the repaired inner interchange proof" |
 | Truncation by recursion, or (E″) with the hom formula (§2A) | this thread, after the list of wanted results |
 | Is min : I × I → I wanted? If so, (CONN) or a derivation of it | "Make the kernel uniform in CaTT style" |

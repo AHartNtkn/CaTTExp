@@ -59,3 +59,30 @@ The table is that of `kernel-without-marks-full-and-cores.md` §1, item 4.
 | Adopt (img) together with (E′) or (eq), not either alone | "Make the kernel uniform in CaTT style" |
 | Coverage of the varying tests (object marks, E_b trunc n) under (img) | the same |
 | Whether (img) is derivable from the rest with (E′). Low priority; the outbox prompt can be retired if (img) is adopted | this thread |
+
+## 5. (gen) of `core-and-points-operations.md` §2A, and (img)
+
+The author has since replaced (eq) by (gen): Inv(Img(ι_B) → B), with arity B : ⋆ alone. My (E′) of §4 is the (E′) of §2A there.
+
+- **(gen) ⟺ (E′).** Checked as written.
+  - (gen) ⇒ (E′): a fully faithful P over B with s : Core(B) → P over ι is a model of the signature of Img(ι_B). Initiality and (gen) then give a section of f. A monic map with a section is an equivalence.
+  - (E′) ⇒ (gen): apply it to Img(ι_B) → B with s := j. ✓
+- **(gen) gives (FULL-uni) without (EQ-pt) and without (Ends).** The pullback Img(g) ×_L W → W is fully faithful, because [I, –] preserves pullbacks. The factorization of h ∘ ι_W through G gives the lift Core(W) → G → Img(g), paired with ι_W. Then (E′) applies. ✓
+- **(INV-pt) over the core, and Lemma GM** come as the note says. ✓ So do the arities: (gen) has arity B : ⋆, and (img) has L, G, the datum, g and the monic data. Both are finite contexts. ✓
+- **Sound.** (gen) holds in Cat_ω, in presheaf models with Core computed stagewise (so in the model of `without-fibration-types.md` §3), and also in ω-Cat over D¹. In the slice, a groupoid is a map to S that inverts every cell over an identity. So Core(S × I) has all four objects, and its image is all of S × I.
+
+**Are (img) and (gen) cases of one statement? Not as far as I can see. They are independent in at least one direction.**
+- (gen) does **not** give (img). The model over D¹ satisfies (gen), as just shown, and refutes (img) at G = ⊤ ⊔ ⊤ → I, by §1.
+- (img) does not visibly give (gen). With (img) at G := Core(B), the map Img(ι_B) → B is fully faithful and an equivalence on cores. Concluding that it is an equivalence is (E′) itself. I have no model with (img) and without (gen).
+- A common generalization would have to say what Core(Img g) is for a g that is **not** monic: the image of G in Core(L). The kernel has no image factorization of groupoids to state that. So two operations stay.
+
+**So the kernel would have:** the full image Img (an initial model, no new rule), (img) and (gen). They replace FULL's four rules, (G-abs), (EQ-pt), (INV-pt) and GM.
+- What is lost is the versions *at a generic point*, which become versions over ι : Core(W) → W.
+- (T-hom-pt) needs the pairwise version (E″) and the hom formula, as the note says.
+- Lemma A1 needs the proposed change to the groupoid datum.
+
+| Item | Owner |
+|---|---|
+| Adopt (img) and (gen) as two operations | "Make the kernel uniform in CaTT style" |
+| A model with (img) and without (gen), or a derivation of one from the other with the rest | this thread, low priority |
+| The outbox prompt `full-subobjects-on-points.md` | **withdrawn**, moved to `archive/conjectures/retired/` |

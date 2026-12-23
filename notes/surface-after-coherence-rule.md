@@ -111,3 +111,47 @@ Suppose ≈ were extended by this clause: two parallel terms over Γ are ≈ if,
 | (C1)–(C5) from the coherence ind | the author of `invertible-cells-by-coherence.md` |
 | Q0.3 and spec §1 of the surface relation, once the new rule is in the spec | SID |
 | Keep box for lemma reasons or not (§4) | SID: a comparison with worked examples, when the spec changes |
+
+## 7. Reasons from lemmas: box is not needed
+
+*Added 2026-12-23, at the coordinator's request: can the one exception of §1 do without box and Claim 3?* [argued, unread]
+
+**Yes. Box can go, and so can the surface's use of Theorem 4.**
+- **A lemma already exports c.** Under the new rule, Inv(t) is the telescope (c : a ≡ b, d : |c| ≡ t). A lemma that "proves t invertible" gives a term of this telescope, so it gives c. There is no bare fact of invertibility to hide.
+- **What box bought.** box bought one thing only: two lemmas proving the same t invertible gave the same t⁻¹. Without box, the two inverses are |c₁⁻¹| and |c₂⁻¹|, joined by a cell. Below are the cases where a user meets this, and what the user sees.
+
+**The elaborator's policy.**
+1. f⁻¹ := |r(f)⁻¹|, where r is computed by recursion on the derivation of f.
+   - At |c|, r gives c.
+   - At words and formers, r combines the reasons of the parts. At a former F, the reason of F(t) is F's action on r(t), which the derived ind gives as a coherence.
+   - At a comparison cell, r gives the cell itself.
+   - At an atom, r gives the reason the derivation supplied.
+2. **A syntactic reason has priority.** A lemma's reason is used only where the user names the lemma, or where f has no syntactic reason.
+3. **A lemma hypothesis e : Inv(t) is filled with r(t)** when t has a syntactic reason. Then the lemma's t⁻¹, which is |c⁻¹| with c the first entry of e, becomes literally |r(t)⁻¹|. No cell appears.
+4. **Two different reasons for one f in one goal.** The elaborator inserts the join κ : |c₁⁻¹| ≡ |c₂⁻¹|.
+   - κ is built from d₁ and d₂ by (B) (O8 of `invertible-cells-by-coherence.md`), and it is unique up to a contractible choice. So the insertion hides no choice.
+   - κ is shown on unfolding. In the goal, the two inverses print as f⁻¹[L₁] and f⁻¹[L₂], and only when both occur.
+   - A plain f⁻¹ with two named reasons in scope is still rejected as ambiguous, as Q0.3 says now.
+
+**Worked examples, from the user's side.**
+
+| Lemma | Where the reason comes from | What the user sees |
+|---|---|---|
+| Two limits of one diagram are isomorphic | the comparison β_σ has type ≡ (new note §5) | f⁻¹ is \|β_σ⁻¹\|. Syntactic, no lemma reason |
+| A functor preserves isomorphisms: Inv(t) → Inv(F t) | F's action on ≡ (derived ind), a coherence in c | applied to t = \|c\|, by policy 3, the lemma's (F t)⁻¹ is literally \|(F c)⁻¹\|, the same term the elaborator computes. If the library defines the lemma as r, they agree also when it is opaque. No cell |
+| Composites and inverses of isomorphisms | coherences (new note §3) | (g ; f)⁻¹ and f⁻¹ ; g⁻¹ are joined by one coherence. The cell is shown on unfolding, as now |
+| 2-out-of-3: Inv(g), Inv(g ; f) ⊢ Inv(f) | the output c_f is a term in the inputs' reasons | f⁻¹ := \|c_f⁻¹\|. The reason has one source, so nothing meets |
+| A conservative functor reflects isomorphisms: Inv(F t) ⊢ Inv(t) | (LIFT) at ≡ gives lift(θ) of type ≡ | f⁻¹ := \|lift(θ)⁻¹\|. Syntactic in the lift term |
+| The counit of a fully faithful right adjoint is invertible | a lemma with an opaque proof L; its first entry is L.c | ε⁻¹ := \|(L.c)⁻¹\|, printed ε⁻¹ |
+| The same t is proved invertible by 2-out-of-3 in one file and by reflection in another, and both inverses occur in one goal | two lemma reasons | the goal shows t⁻¹[2of3] and t⁻¹[refl]. The elaborator inserts κ between them, shown on unfolding. **This is the only case where box would show something different, namely no cell** |
+
+**Why κ cannot be removed by ≈.** Identifying |c₁⁻¹| with |c₂⁻¹| is item C2 of the reading of `inverses-for-different-reasons.md`. It identifies inverses without their cancellation cells, and it is not known to be safe. Proposition 1 does not exclude it, since there both reasons have the same first entry. It is not needed for this policy. Per standard 1 it stays open as a possible later addition, not as a reason against.
+
+**What this removes.**
+- box, and Claim 3 as an input of the surface. Theorem 4 stays a result about the kernel with box, which nothing in the surface uses.
+- The row "What depends on Claim 3" of Q0.3, when the spec changes.
+- The "no named inverse" case of Q0.3. It becomes policy 1.
+
+**What it costs.** The elaborator computes r on derivations, and keeps the reason of each f⁻¹ for display. That is the bookkeeping Q0.3 already asks for, "one reason per cell and context". Beyond that, the last row of the table: two lemma reasons for one arrow in one goal give a visible, automatically inserted cell.
+
+**Owners.** Policy and examples: SID, into Q0.3 when the new rule reaches the spec. A reading of §7: together with §§2–3, by "Verify coherence for homwise Steiner diagrams" if it agrees, otherwise to be assigned.

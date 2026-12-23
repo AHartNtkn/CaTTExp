@@ -1,6 +1,6 @@
 # The pseudo part of an oriented category
 
-S139, [question E](directed-universe.md). Let H be an [oriented category](directed-universe-oriented.md) with object groupoid X. **The pseudo part represents cartesian diagrams in H acting by products on every incoming representable H(d,−).** The representables used in this requirement are those of the original H. We need no terminal object, decoding or supply of universal arrows in H.
+S139, [question E](directed-universe.md). Let H be an [oriented category](directed-universe-oriented.md) with object groupoid X. **The pseudo part represents cartesian diagrams in H acting by products on every incoming representable H(d,−).** The representables used in this requirement are those of the original H. Equivalently one can [adjoin new sources](#7-a-universal-property-using-only-extensions-of-diagrams) to the diagram carrying all the incoming homs of H. With the homs involving the new sources specified as in §7, the space of extensions of a given diagram is empty or contractible. We need no terminal object, decoding or supply of universal arrows in H.
 
 There is a canonical comparison
 
@@ -8,7 +8,7 @@ There is a canonical comparison
 
 which fixes X and induces equivalences on the cores of the homs. Here Q reads cartesian composition as Gray composition by first projecting the tensor to the product. On maps preserving pseudo families, Ps is right adjoint to Q. Even allowing a different comparison, there is no such right adjoint on arbitrary maps. A three-object example proves this.
 
-This is a paper argument relative to the coherent Gray coefficient V of ω-categories in the inductive setting. We use the [comparison of operators](directed-universe-pseudo-part.md#3-putting-cartesian-and-gray-composition-in-the-same-category) and the [action argument](directed-universe-pseudo-part.md#what-do-the-other-diagrams-describe) from the universe calculation. We work with precategories until checking completeness. All mapping objects denoted Map are spaces.
+This is a paper argument relative to the coherent Gray coefficient V of ω-categories in the inductive setting. The [hom formula](#2-the-hom-formula) takes a product over X, so large object groupoids may require a larger coefficient. A [small detecting family](#5-when-fewer-objects-suffice) avoids that increase. We use the [comparison of operators](directed-universe-pseudo-part.md#3-putting-cartesian-and-gray-composition-in-the-same-category) and the [action argument](directed-universe-pseudo-part.md#what-do-the-other-diagrams-describe) from the universe calculation. We work with precategories until checking completeness. All mapping objects denoted Map are spaces.
 
 ## 1. What the diagram must do
 
@@ -150,3 +150,65 @@ Here Ps(H) is A. The only nontrivial test is on z : Z → H(1,2) at d = 0. If z 
 over the identities of the two copies of I, the first from A and the second from B. Compose in K and apply e. This gives a map I × I → W whose restriction along q is id_W by the composition square for e. This is impossible. The proof works both for fixed labels and for varying labels. It also rules out a greatest cartesian substructure containing both restrictions.
 
 The failure comes from asking two separately allowed families to compose with one another. Formula (2) resolves exactly this conflict by testing the second family against the entire preceding hom of H.
+
+## 7. A universal property using only extensions of diagrams
+
+There is a way to state the result without mentioning actions, pseudo families or the tensor test in the mapping problem. Given F : QK → H over f, ask whether one can **adjoin sources** to the diagram. Take a separate copy of each d in X, even if it already occurs as some fy. Require a cartesian enrichment L on X ⊔ Y and a map g : QL → H over (id,f). Its restriction to Y is identified with (K,F). Require the following on the other homs, writing d⁻ for a new vertex and y⁺ for an old one.
+
+| Pair | Requirement |
+| --- | --- |
+| d⁻, e⁻ | The hom is a groupoid and g identifies it with Core H(d,e). |
+| d⁻, y⁺ | The map to H(d,fy) is an equivalence. |
+| y⁺, d⁻ | The hom is empty. |
+
+All identifications of diagrams are taken in the space of structures, so in particular the old diagram is included fully faithfully. The table imposes properties on g. Let Ext(F) be the space of these extensions with the prescribed restriction.
+
+**Extension theorem.** There is a natural equivalence over Map_f(QK,H)
+
+    Map_f(K,Ps(H)) ≃ ∑_{F : Map_f(QK,H)} Ext(F).              (6)
+
+In particular Ext(F) is empty or contractible. Thus over fixed X the pseudo part is terminal among cartesian diagrams admitting this extension. Even a weaker existence test suffices. One can allow any cartesian L, a factorization through L and, for each d, a vertex of L above d inducing equivalences onto all the incoming homs to the diagram. Indeed the composition square of g, with the first input identified by these equivalences, gives (1) through the product. This proves necessity for both tests. The rest of the proof constructs the extension and proves uniqueness for the displayed table.
+
+### A single extension for H
+
+Take two copies of X. Pull H back along the fold to obtain a Gray precategory. Inside it use the following hom subobjects, with rows denoting sources.
+
+                         e⁻                 b⁺
+          d⁻        Core H(d,e)            H(d,b)
+          a⁺             ∅                 P(a,b)
+
+Denote the resulting cartesian structure by T and its comparison to H by t. Here are the details of its construction.
+
+All four comparisons are monic on mapping spaces. For the empty hom use strictness of the initial object, since any object mapping to ∅ is a retract of its product with ∅. On lower vertices units and composition restrict to cores since products of groupoids are groupoids. An input going from upper to lower gives initial tensor. A block passing from lower to upper has unrestricted target. The remaining case is the upper block, covered by §3. Hence the restricted inputs of every block compose into the indicated subobject.
+
+To see why this gives the whole diagram, take the category of vertical arrows of M with target the given fold diagram, just as for [action chains](directed-universe-pseudo-part.md#what-do-the-other-diagrams-describe). Over each word keep the full locus of arrows equivalent over the target to the list of the specified subobjects. This locus is contractible by monicity. Over each word map the square with prescribed target arrow amounts to lifting its composite on the restricted inputs to the output subobjects. The block check gives existence and monicity gives contractibility. Thus projection to the word category is an equivalence. Take an inverse and read off the sources. On inert arrows the evident restrictions are lifts, so the diagram preserves inert lifts.
+
+For cartesian composition the only new binary case with two possibly directed inputs is
+
+    H(d,a) ⊗ P(a,b) → H(d,b).
+
+It passes by definition of P. With a groupoid input the product comparison is invertible, and the remaining nonempty case is the upper multiplication. Now use M_p as in §3. If H is complete, T is complete since its two layers have unchanged equivalences and no equivalence crosses the layers.
+
+The comparison from QT to the fold diagram is pointwise monic. Thus for an extension g as above there is a contractible choice of map to T over g with the indicated labels. On the upper layer this uses necessity and (5), on the lower layer the groupoid property, and on the other two blocks the table. Apply the pointwise argument of §4 and full faithfulness of Q. On the upper layer the comparison is the lift of F.
+
+### Replacing the upper layer
+
+We need to put K itself in the upper layer, even when the lift K → Ps(H) is far from fully faithful. For any cartesian enrichment B on Y write B⁺ for the enrichment on X ⊔ Y with upper layer B, terminal lower and forward homs, and empty backwards homs. This auxiliary construction uses precategories. Among cartesian precategories with empty backwards homs, maps into B⁺ over fixed labels are precisely maps of the upper restriction into B, as spaces.
+
+To verify this last assertion use the [Segal diagram description](directed-universe-pseudo-part.md#4-the-comparison-on-strings). On words in which lower vertices precede upper ones, take the value of B on the upper suffix, or the terminal object if there is no upper vertex. This is right Kan extension from wholly upper words. The comma of maps to upper words has initial object the restriction to that suffix whenever it exists, since every selection of upper vertices factors through it. Otherwise the comma is empty. Extend to all words by initial values on words with a backwards step. This is left Kan extension since a subsequence of an ordered word is ordered. Both prescriptions satisfy Segal by the product formula. All diagrams under consideration already have initial values on words with a backwards step. The two Kan properties give exactly the asserted equivalence of mapping spaces, including paths.
+
+Put B = f⁎Ps(H) on Y and let T_f be T restricted along (id,f) into the two copies of X. For a lift h : K → B of F form the pullback of cartesian precategories
+
+    L_h = T_f ×_{B⁺} K⁺.
+
+The maps are upper restriction followed by the preceding adjunction, using id_B and h respectively. The limit proof of §3 applies with product in place of tensor. On the upper layer the pullback is B ×_B K ≃ K. On the lower and forward homs it pulls back along the identity of 1, and on the backwards homs all three entries are empty. Projection to T_f and t therefore give the desired extension. Completeness follows for complete H and K by checking each layer separately.
+
+Conversely any extension maps to T_f by the monic comparison above and to K⁺ by its prescribed upper identification. The comparison over B⁺ is exactly the upper triangle by the adjunction for B⁺. With the lift and its identification over F included, this is a contractible choice by (5). Thus the extension maps to L_h over H and the prescribed restriction, uniquely up to contractible choice. This map is an equivalence on each of the four blocks, hence on every word. More explicitly, with h fixed, choices of the arrow to T_f over g and its upper identification with h form the fibre of a map between contractible lift spaces. Choices of the arrow to K⁺ and of the comparison over B⁺ with these upper data are contractible by the two mapping equivalences. This proves contractibility of the space of equivalences to the constructed extension, including its markings. For naturality, given a cartesian map K′ → K over u : Y′ → Y, first restrict an extension L along (id,u). Pull it back over (u⁎K)⁺ along (K′)⁺ → (u⁎K)⁺. On the upper layer this replaces u⁎K by K′ and elsewhere it preserves the required homs. These restrictions compose by pasting pullbacks. Applied to L_h the result is the construction for the composite lift, by the same pasting law. This proves (6).
+
+The extra vertices distinguish retaining **all incoming arrows as arguments** from retaining them as arrows of the pseudo part. In §6 the hom from the new copy of 1 to the old 2 is still I, even though the hom from the old 1 to the old 2 has become E.
+
+## 8. Finite checks
+
+The [finite test](directed-universe-general-pseudo-check.py) replaces both short homs in §6 by n disjoint intervals. For each pair of summands independently use a directed square or a commuting square as a summand of the long hom. Composition is the identity or the product projection on that summand. Consider restrictions keeping all endpoints and the entire long hom, choosing which interval steps to keep on either side. Compare the two mixed boundary paths to test cartesian composition. In these gaunt examples a directed square obstructs passage to the product exactly when both of its steps are present.
+
+For n = 3 the 512 patterns give 32,768 restrictions. Of these 13,009 are cartesian and 5,832 lift to the pseudo part. In every case lifting agrees with the possibility of restoring the full first hom while keeping the chosen second hom. Only the pattern with every square commuting has a greatest cartesian restriction. As an independent count, fixing r first steps and s second steps forces rs squares to commute. For a lift, each second step can be omitted with its column arbitrary or included with its column forced. This gives 2ⁿ(2ⁿ + 1)ⁿ lifts. The computation checks the obstruction and the edge tests, leaving the coherent statements to the proofs above.

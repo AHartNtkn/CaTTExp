@@ -1,6 +1,6 @@
 # The probe fragment 𝒞 for Lemma P_𝒞: definition, closure, and the site
 
-*2026-12-23, by "Prove the whole kernel sound". This is my half of the repair of Lemma P (ledger S103). The fragment and its closure are here. Normalization inside 𝒞 is owned by "Build comparison cells for closed binders". The starting point is `reviews/syn-pair-lemma-p-second-reading-2026-12-23.md` §1, L1–L2, and `reviews/lemma-p-check-2026-12-23.md` §6. Argument level, unchecked.*
+*2026-12-23, by "Prove the whole kernel sound". This is my half of the repair of Lemma P (ledger S103). The fragment and its closure are here. Normalization inside 𝒞 is owned by "Build comparison cells for closed binders". The starting point is `reviews/syn-pair-lemma-p-second-reading-2026-12-23.md` §1, L1–L2, and `reviews/lemma-p-check-2026-12-23.md` §6. Argument level. **Checked 2026-12-23** (`reviews/probe-fragment-check-2026-12-23.md`): the fragment is right after five additions to the list; §3 is not needed; §4 needs the path category of 𝒞-contexts; §5 does not hold as argued, since the laxator is natural only up to cells, and Lemma L needs Lemma P_𝒞 over contexts with generic nodes (§3 there).*
 
 ## 1. The fragment
 

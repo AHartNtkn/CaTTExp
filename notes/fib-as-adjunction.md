@@ -1,56 +1,57 @@
 # Fib(X) without ρ and without the connection: α as a left adjoint of η
 
-*2026-12-23, "Settle the kernel mark judgment", answering the Rocq port of D1 ("Move the formalization to Rocq"): ρ : 1 ⇒ η ∘ α in the sheet §7 uses the connection min : (⟦D¹⟧, ⟦D¹⟧ ▸ ⟦D¹⟧), and no term for min is known from the present rules once the shape-pair row is not derived. Argument level. **Corrected 2026-12-23** after a reading by "Move the formalization to Rocq": the first telescope (with a, t, τ₁, τ₂) was not a property. §0 now has the repaired form, which is in the sheet §7.*
+*2026-12-23, "Settle the kernel mark judgment", answering the Rocq port of D1 ("Move the formalization to Rocq"): ρ : 1 ⇒ η ∘ α in the sheet §7 uses the connection min : (⟦D¹⟧, ⟦D¹⟧ ▸ ⟦D¹⟧), and no term for min is known from the present rules once the shape-pair row is not derived. Argument level. **Corrected twice on 2026-12-23.** The first telescope (a, t, τ₁, τ₂) was not a property (reading by "Move the formalization to Rocq"). The second (u, i₁, i₂) was not one either, and its §3 failed (`reviews/fib-as-adjunction-check-2026-12-23.md`, F1–F3). **Third correction (03:05Z):** the repair "u pseudo" of PR 3224 was wrong. It excludes 1_X, whose unit has the directed filler φ as its naturality cell (the coordinator's counterexample). The review's form is right once j is read as what it says: Inv of a map of *objects*, so a bijection on W-points for every W, lax W-families included. My counterexample over ⊤ checked j only at W = ⊤. §0 gives the form, §1 the three tests, §2 the property, §3 redundancy. Older versions are in git history (PRs 3204, 3224).*
 
-## 0. Answer
+## 0. The form
 
-1. **I have no derivation of min or of ρ from the sheet.** `descent-from-algebras.md` §2.1 says "min is used only as a map out of a free object". That needs ⟦D¹⟧ ⊗ ⟦D¹⟧ ≅ ⟦D¹ ⊗ D¹⟧, the shape-pair row, so it is not a derivation if that row is not derived.
-2. **The definition can avoid ρ, and should.** Take the unit as an entry, and ask for two inverses instead of the counit and the triangles:
-   ```
-   Fib(X) :=  E : ⋆,  p : E → X,  α : T E → E,  o : p ∘ α ≡ cod,
-              u : 1_{TE} ⇒ η ∘ α,  v : (cod ▹ u) · (β ▹ α) · o ≡ 1_cod   (u is vertical over X),
-              i₁ : Inv(u ▹ η),  i₂ : Inv(α ▹ u)
-   ```
-   - *The counit.* a : α ∘ η ⇒ 1_E is the inverse of the E-component of u ▹ η, given by i₁. Its other component is t. The triangle τ₁ : (u ▹ η) ; (η ▹ a) ≡ 1 holds by this choice.
-   - *The other triangle.* Put û := (α ▹ u) ; (a ▹ α) : α ⇒ α. By τ₁, û ; û ≡ û, and û is invertible by i₂. An invertible idempotent is ≡ 1, so τ₂ holds. So α ⊣ η over X, with unit u and invertible counit a: a **lali**.
-   - *What was wrong first.* The first version took a, t, τ₁ and τ₂ as entries. That is not a property. Over X := ⊤ and E := B²ℤ, T E = E and η = 1. After contracting (α, a) and (u, τ₁), τ₂ is left as a loop 1 ≡ 1 between 2-cells of maps E → E, with ℤ values. With τ₂ dropped, E := X := B²ℤ and p := 1 give the same for τ₁. Uniqueness of adjoints covers the unit and its universality, not two independent triangles.
-3. **It is the same notion.** T E = E ×_X [⟦D¹⟧, X] is a lax idempotent (Kock–Zöberlein) monad on objects over X. For such a monad, a normal pseudo-algebra structure on E is the same as a left adjoint of the unit η with invertible counit, and it is unique when it exists (Kock, "Monads for which structures are adjoint to units", JPAA 104 (1995); Street, "Fibrations and Yoneda's lemma in a 2-category", 1974, for the comma). The algebra form (α, a, Inv(α · ρ)) of `cocart-as-comma-algebras.md` is this, with ρ the unit of the adjunction. For (∞,1)-categories this is Riehl–Verity's characterisation of cocartesian fibrations, *Elements of ∞-Category Theory* Thm 5.2.8 (dual form: E → p ↓ B has a left adjoint left inverse over B). For ω-categories it rests on T being lax idempotent there. That is the one point to check (§2).
-4. **It is a property.** (α, o, u, v) is a left adjoint of η over X together with its unit, taken as a map and a cell over X. That is unique: a unit exhibiting a left adjoint is determined up to a unique invertible cell. i₁ and i₂ are Inv, so they are properties. Both examples of item 2 are contractible in this form. η is not assumed fully faithful, which it is not, since T E has lax squares.
+```
+Fib(X) :=  E : ⋆,  p : E → X,  α : T E → E,  o : p ∘ α ≡ cod,
+           u : 1_{TE} ⇒ η ∘ α                  (a lax cell, a map T E ⊗ ⟦D¹⟧ → T E),
+           v : u lies over X,
+           j₀ : Inv(the comma component of u),
+           j  : Inv(P_u)                       (Inv of a map of objects over T E × E)
+```
+- **The hom objects.** H := (α ∘ pr₁) ↓ pr₂, the lax comma over T E × E, whose W-points are (t : W → T E, e″ : W → E, a cell α t ⇒ e″ between maps W → E). H′ := (pr_E ∘ pr₁) ↓ pr₂ ×^≡_{(p pr_E pr₁) ↓ (p pr₂)} (cod pr₁) ↓ (p pr₂), with the pseudo pullback. Both are limits, like Fib(F, F′) of the sheet §7.
+- **P_u : H → H′** over T E × E is v ↦ (v ∘ ℓ, p v, c), where ℓ := pr_E ▹ u is the E-component of u, a cell pr_E ⇒ α between maps T E → E, and c is built from the comma component of u. This is a term of (coh) and the comma structure. j₀ makes the comma component invertible, which P_u needs in order to land in the *pseudo* pullback.
+- **j is one statement for every level.** At a W-point t : W → T E, P_u composes with the whiskered cell ℓ ▹ t. For W = ⟦D¹⟧ and t an arrow w of T E, that cell contains the naturality cell σ_w of u at w. So Inv(P_u) at W-points says that ℓ is cocartesian in W-families. That is what pins σ_w, and in every dimension, as the coordinator asked. No condition per level is added.
+- **Derived** (review, "Repair"): the counit a, t, (tr-lift) (which is j), (tr-comp); for maps, Inv(c_h) with c_h := α′ · Th · u.
+- **Open under every form:** a square term from its boundary (min, the fold), to exhibit u for T Y and the comma projections (review F3). For 1_X it is not needed: see §1.
 
-## 1. What changes in `descent-from-algebras.md` §2
+## 1. The three tests
 
-- **The lift.** ℓ_f := pr_E ∘ u at (e, f): u at (e, f) is an arrow (e, f) → (α(e, f), 1) of T E, and its E-component is an arrow e → α(e, f) lying over f. So λ_c := pr_E · u at (e, ĉ), with no κ and no min.
-- **(tr-lift).** It is the universal property of the unit. A cell from s to T′ over h ∘ c is a cell of T E from (s, ĉ) to η T′. By the adjunction it factors uniquely through u, as a cell α(s, ĉ) = tr_c ∘ s ⇒ T′ over h. Existence, the comparison and uniqueness at every level are the adjunction's (mates), with the counit and triangles derived as in §0.2.
-- **The free fibration T Y** (DJ-cocart_L). α := μ_Y, and u at ((y, f), g) is the arrow ((y, f), g) → ((y, g f), 1) of T T Y with components 1_y, the arrow g, and the composition cell g ∘ f ⇒ (g f) ∘ 1. These are coherences of the cotensor. So the unit of the free fibration needs no connection either. The triangles are unit laws of composition.
-- **Composites.** u_{qp} is the composite of the two units, since adjunctions compose. This replaces the step "a_{qp} uses min on a degenerate square".
-- **Maps of fibrations.** The comparison j : Inv(α′ ∘ T_b h ⇒ h ∘ α) is the mate of η′ h ≡ T_b h ∘ η under the two adjunctions. It is the same entry as now, and Lemma E's proof becomes the usual "mate of an invertible cell".
+**(a) p = 1_X, with directed 2-cells in X.** T E = [⟦D¹⟧, X], α = cod, u at f : x₀ → x has E-component f, and at w = (a, b, φ) : f → f′ its naturality cell is φ.
+- At W = ⊤, P_u(v) = (v ∘ f, v, c). The pullback over Hom_X(x₀, e″) identifies the first component with the composite of the second with f. So P_u is invertible.
+- At W = ⟦D¹⟧, over w and an arrow g of X, a point of H is a square v from b to g. P_u(v) = (v ∘ (ℓ ▹ w), v, c), with ℓ ▹ w the square (f, f′, φ). The pullback again makes the first component the composite of the second with that square, so P_u is a bijection there too.
+- Higher W go the same way. So 1_X satisfies the entries with u lax and its directed φ.
+- This is the case that "u pseudo" wrongly excluded.
 
-## 2. To check
+**(b) The γ over ⊤** (E := ΣM, p : E → ⊤, α := 1, u with component 1 and naturality cells γ_m).
+- At W = ⊤, P_u is the identity. That was my mistake: I stopped there.
+- At W = ⟦D¹⟧, over w = x and an arrow g, a point of H is a square (a, b, ψ : g ⊗ a ⇒ b ⊗ x), and P_u sends ψ to ψ ∘ (b ⊗ γ_x) = ψ ∘ z.
+- At g = x and a = b = 1, both ψ = id and ψ = z are sent to z. So P_u is not injective on ⟦D¹⟧-points, and j fails.
+- **Excluded**, as it must be. The canonical u (γ = id) gives P_u = 1.
+
+**(c) F1's z over ΣM** (p = 1_X, u^γ with filler γ_f). Its comma component at x is γ_x = z, which is not invertible. So j₀ fails at W = ⊤. **Excluded.**
+
+## 2. A property in every dimension
+
+Fix (E, p). By j at W-points for each W, the pair (α ▹ t, ℓ ▹ t) represents, in W-families, the functor e″ ↦ H′ at (t, e″). So it is unique up to a contractible choice, for each W, naturally in W, because the hom objects are limits and their W-points are maps out of W. W ranges over the cells of T E: points (W = ⊤), arrows (W = ⟦D¹⟧) and their naturality cells σ, and so on (W = ⟦Dᵏ⟧). So (α, u) is determined on every cell of T E up to a contractible choice, and then on T E itself, which is the colimit of its cells. o and v are ≡-entries, and j₀ and j are Inv, so they are properties. ∎ (argument level, unread)
+
+*Why a section L : T E → [⟦D¹⟧, E] with a left adjoint property does not do it.* In the lax cotensor the arrows between two arrows of E are lax squares. Over ⊤, the identity arrow 1_t does not represent Hom(t, ev₀ –): the fibre over a is a coslice of Hom(t, g₁), not ⊤. The lari form is an (∞,1) statement, and at ω its homs must be read through P_u's pseudo pullback, which is j.
+
+## 3. Is anything redundant?
+
+- **u**: P_u is built from ℓ = pr_E ▹ u and from u's comma component, so j cannot be stated without u. u is determined once it exists (§2), not given by the other entries.
+- **j₀**: needed to type P_u into the pseudo pullback. Without it, F1's u^γ satisfies the rest.
+- **v**: pins the X-component of u to ≡ 1.
+- **u is lax, not pseudo**, by test (a).
+- **a, t, i, i₁, i₂** are not entries: they are derived, or implied by j.
+
+## 4. Open
 
 | Item | Owner |
 |---|---|
-| T E = E ×_X [⟦D¹⟧, X] is lax idempotent over X in the kernel: argued in §3, to be read with §§0–1 | this thread; reader requested |
-| Riehl–Verity at ω: the soundness citation for (∞,ω) | this thread, with "Prove the whole kernel sound" |
-| An independent reading of §§0–1 | done for §0 by "Move the formalization to Rocq" (it found the error and the repair); §§1, 3 requested from the coordinator |
-| Sheet §7: done with the repaired form. The matching lines of `descent-from-algebras.md` §§1–2 | this thread |
-
-*For the Rocq port:* encode `fib_ctx` with the entries of §0.2: u, v, i₁, i₂ in place of a, t and i. That needs no parameter for ρ and no connection. The only terms it uses are η, cod, β and the whiskerings, which D1 already has.
-
-## 3. T is lax idempotent (argued)
-
-A point of T T E is ((e, f), g) with f : p e → x and g : x → x′. The two maps T E → T T E are
-- η_T (e, f) = ((e, f), 1_x), and
-- T η (e, f) = ((e, 1_{pe}), f).
-
-**The cell κ : T η ⇒ η_T.** At (e, f) it is the arrow ((e, 1), f) → ((e, f), 1) of T T E with these components:
-- the T E-arrow (e, 1_{pe}) → (e, f), which is (1_e, f, the unit cell f ∘ 1 ⇒ f);
-- the X-arrow 1_x;
-- the cell 1 ∘ f ⇒ 1 · f.
-
-Each is a coherence of composition in the lax cotensor, built from (coh) and Λ-terms. No connection is used, because the squares needed are composition triangles with an identity side.
-
-**The KZ laws.** For a lax-idempotent monad, μ ∘ κ and κ ∘ η are identities, and μ is left adjoint to η_T with unit κ (Kock 1995, Def. 1.1 and Prop. 1.5).
-- μ ∘ κ at (e, f) is the arrow (e, f) → (e, f) whose X-cell is the composite of two unit cells. That composite is ≡ 1 by (coh).
-- κ ∘ η at e is κ at (e, 1), whose components are identities up to unit cells, so it is ≡ 1 too.
-
-So T is lax idempotent, with every law a coherence of type ≡. Kock's theorem then gives that a normal pseudo-algebra structure on E is the same as a left adjoint of η with invertible counit. This is the step §0.3 needs. It is argued, and has not been read.
+| A reading of §§1–2 | requested from the coordinator |
+| The sheet §7 | "Make the kernel uniform in CaTT style", after that reading, with j stated explicitly as Inv of the map of objects H → H′ |
+| Square terms from boundaries, for T Y and the comma projections | the owner of the shape-pair row |
+| Soundness in Cat_ω | "Prove the whole kernel sound" |

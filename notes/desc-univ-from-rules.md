@@ -48,3 +48,13 @@ So a separating model has to change the ambient, for instance a non-complete or 
 | The outbox question (`conjectures/outbox/universality-from-descent.md`), to send | Anthony |
 | In-house attempt: a uniform derivation, or a separating ambient (§3) | this thread |
 | Rule set: adopt B with (DESC-univ) primitive. The check of §4.1 passed (spec §9.2) | "Rewrite the kernel summary sheet" |
+
+## 5. Finite bases from descent alone (2026-12-23, after the cold read of the outbox prompt)
+
+All-map descent at μ = all, applied to maps E → Z × S over S, gives that base change along a cocartesian fibration preserves every *finite* pseudo colimit. Here "finite" means of index dimension ≤ 1, the colimits of 𝒜 as an (∞,1)-category. This is §3 of `kernel-shortcuts.md` at index dimension ≤ 1. So for a base that is a finite colimit term, the reduction of `dj-over-l.md` §16.5 runs inside the kernel.
+- *Finite B reduces to globes.* Write B as a finite cellular colimit of globes. C2(⟦D¹⟧) over B follows from C2(⟦D¹⟧) over each Dᵏ, by steps 1–3 of §16.5 with G1 of its check.
+- *Globes reduce to cylinders.* Dᵏ⁺¹ is the pushout of Dᵏ ⊗ I ← Dᵏ ⊗ ∂I → ∂I, which is a finite colimit. So C2 over Dᵏ⁺¹ follows from C2 over Dᵏ ⊗ I. Iterating, everything reduces to C2 over the Gray cubes ◻ⁿ.
+- *The base case B = I is within reach.* Fibrations over I are cartesian collages (X₀ × I) ⊔_{X₀ × {1}} X₁ (`dj-over-l.md` §15, in house). Base change preserves that pushout. So P = (X₀ × (I ⊗ I)) ⊔ (X₁ × I), while E ⊗ I = ((X₀ × I) ⊗ I) ⊔ (X₁ ⊗ I). C2 over I is then (X₀ × I) ⊗ I [A-mixed⁻¹] ≃ X₀ × (I ⊗ I). That is Loubaton Prop. 3.1.3.2 at K = [1], and `dj-over-l.md` §16.6 sketches it from (C1′) modulo (L-inv).
+- *Higher cubes* need the total-space formula over ◻ⁿ (the cone collage, G3 of the §16.5 check), which S59 records as reducing to the cosieve-pushout hom lemma. That lemma is not derivable from the present rules.
+
+**What remains for the kernel.** A *variable* base B has no presentation by globes in the kernel. So even with all finite cases derived, C2 over a variable B needs a principle that is uniform in B. The outbox question (revised after the cold read) asks this in general, with the finite case as its fallback.

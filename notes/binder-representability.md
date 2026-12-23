@@ -98,7 +98,7 @@ So the two directions differ in cost. BREP ⇒ INIT is about ten lines and uncon
 The worry was this: "the span translation is derived from INIT, so taking the limit form as primitive may be circular." It conflates two uses of the translation.
 
 - **Where the translation is used.** Only in B.3, to prove β for Λ c := c[μΔ/X, η]. With BREP primitive, β is a rule, and INIT comes from B.1, which does not use the translation. No derivation goes through the translation in a cycle.
-- **What soundness needs.** BREP-β says that the interpretation of an open term over Δ is a natural family, so it is sound exactly when the semantic interpretation is parametric. That follows from INIT's soundness (proved) together with B.3 (proved given SSC, which is settled: RC_id(∞), `relative-coherence.md`). So BREP for Φ = X is sound, with no new hypothesis. For general Φ, ∀Δ.Φ := lim_Θ[θ](μΔ) is sound by the same argument applied to the cone c **[sketch]**.
+- **What soundness needs.** BREP-β says that the interpretation of an open term over Δ is a natural family, so it is sound exactly when the semantic interpretation is parametric. That follows from INIT's soundness (proved) together with B.3 (proved given SSC, which is settled: RC_id(∞), `relative-coherence.md`). So BREP for Φ = X is sound, with no new hypothesis. For general Φ, ∀Δ.Φ := lim_Θ\[θ](μΔ) is sound by the same argument applied to the cone c **[sketch]**.
 - **The translation over a BREP kernel is still admissible.** Other items need it: Form D, S44 and the parametricity of DESC. This is Proposition B.4.
 
 ### Proposition B.4 (the R-translation of BREP's heads uses only BREP) [sketch]

@@ -37,7 +37,7 @@ The second reader's missing sentence, that Φ(h) at a lid is joined to the compo
   - k : G₁ → s ∘ G₂ an `inv` strong morphism, with rec₂ ∘ k ≅ rec₁[s] by β;
   - h := rec₁[s] ∘ k⁻, which avoids applying s to rec₂;
   - w handled by `chosen-cells.md` §3.1.
-- **M1.** Step 4 proves Φ₁(h)·q ≅ Φ₁[s](rec₂)·q by induction on θ₁. Its arrow case cites "(N_Δ) for `lim` objects … the cone f ∘ w over the enlarged bound context". That is the Δ⁺ argument, and it fails for the same reason as R3's original ν.
+- **M1.** Step 4 proves Φ₁(h)·q ≅ Φ₁\[s](rec₂)·q by induction on θ₁. Its arrow case cites "(N_Δ) for `lim` objects … the cone f ∘ w over the enlarged bound context". That is the Δ⁺ argument, and it fails for the same reason as R3's original ν.
 - *Repair.* h differs from rec₁[s] only by the equivalence k⁻. So naturality along h is ν along rec₁, by the trick over Δ₁ and then substituted by s, composed with k⁻. Naturality along rec₂ is the trick over Δ₂. The two are compared through c_{s,id} at the single-object target S′: L₁ := Λ_{Δ₁}(f ∘ S(rec₁)) and L₂ := Λ_{Δ₂}(f[s] ∘ S(rec₂)) are joined by β, as step 4 says, but now for the admissible contexts Δ₁ and Δ₂ themselves. With this, the uniqueness of (u₂, w₂) applies as claimed.
 
 ## P1: a question for the spec (not blocking)

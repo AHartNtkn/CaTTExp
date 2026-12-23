@@ -90,11 +90,11 @@ Use the model category
 \mathcal V_2=\Theta_2\mathrm{Sp}_{\infty}
 \]
 of Rezk \(\Theta_2\)-spaces. The discrete nerve of \(G\) is the representable
-\[
+```math
 X=N_{\Theta_2}G
   =\Theta_2[-,[1]([1])].
 \tag{1}
-\]
+```
 It is already fibrant: Rezk’s Proposition 11.24 says that the discrete nerve of a strict \(d\)-category is fibrant precisely when all its invertible positive-dimensional cells are identities. This holds for \(G\), its finite products, and their disjoint unions. Rezk’s §11.8 identifies (1) as the free-standing \(2\)-cell. [rezk.web.illinois.edu](https://rezk.web.illinois.edu/cs-objects-revised-arxiv.pdf?utm_source=chatgpt.com)
 
 Let \(F_1\) denote the ordinary free cartesian closed category construction. Apply it pointwise to \(X\), using a separate singleton constant family for every other primitive \(1\)-generator:
@@ -393,9 +393,9 @@ N_{\Theta_d}\!\left(
 ### Highest-dimensional uniqueness
 
 For a \(\Theta_d\)-shape
-\[
+```math
 C=[m](C_1,\ldots,C_m),
-\]
+```
 its strict hom categories are
 \[
 C(i,j)=
@@ -583,7 +583,7 @@ For the specific signature \(f,g,\alpha,\alpha',\Xi\), this gives both requested
 Step by step.
 
 1. **The model for Q1 (§1).**
-   - G = the walking 2-cell one dimension down, with objects f, g and G(f, g) = [1]. It is the free strict 2-category on the 2-globe, i.e. the Θ₂ representable [1]([1]). ✓
+   - G = the walking 2-cell one dimension down, with objects f, g and G(f, g) = [1]. It is the free strict 2-category on the 2-globe, i.e. the Θ₂ representable \[1]([1]). ✓
    - Its discrete nerve is fibrant (Rezk Prop. 11.24: no non-identity invertible cells). ✓
    - **The model 𝒦.** The pointwise free-CCC construction (2) is functorial in the set of constants, so 𝒦 is a strictly Θ₂Sp-enriched category. Its products and exponentials (4) are actual isomorphisms. ✓
    - **Its homs.** By round 1's normal-form bijection (natural in relabelling, no quotient), 𝒦(U, V) ≅ N(∐_ν G^{m_ν}).

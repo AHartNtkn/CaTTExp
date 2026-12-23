@@ -275,6 +275,7 @@ What each question asked and what the answer showed is in `conjectures/README.md
   - `conjectures/retired/uniform-inhabitation-loop-free-contexts.md`
   - `conjectures/retired/weak-models-directed-interchange-every-level.md`
 | `conjectures/retired/semistrict-surface-heads-r7.md` | a prompt on the surface over the former kernel; Theorem F≡ answers it for today's (S66) |
+| `conjectures/retired/contractible-planar-pair-operads.md` | a prompt on planar pasting contexts, never sent; (Syn-Pair) clause 1 was closed by algebraic gluing instead |
 | `conjectures/retired/pointwise-equivalences-over-a-groupoid.md` | a prompt on (W), withdrawn unsent on 2026-12-23. It described rules for fibrations that left the kernel (E28) |
 
 ## Reviews

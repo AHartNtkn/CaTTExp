@@ -42,7 +42,7 @@
    graphs, the fact that each of them rests on: a glued object has a cell that
    is not a cell of either piece. *)
 From Stdlib Require Import Arith.PeanoNat Bool.Bool Lists.List Lia.
-From CaTTExp Require Import Core.Syntax Core.Typing Core.Cells Core.Side Core.Cones.
+From CaTTExp Require Import Core.Syntax Core.Typing Core.Cones.
 Import ListNotations.
 
 Section CoreLimit.
@@ -152,12 +152,13 @@ Definition cone_ok grpd pasting (c : cone) : bool := forallb (fun p => sig_ok gr
 Definition core_cone (k : nat) (Y : Tm K) : cone := [(free_grpd_k k, Y)].
 
 (* The telescope that an inversion adds over X: Θ, c : u ≡ v, r : |c| ≡ t,
-   for t : u → v at level t of Θ. *)
-Variable (name_of : cell_name -> K).
+   for t : u → v at level t of Θ. |c| is given by the caller: in Core it is a
+   coherence over (poles, a, b, c : a ≡ b) (CoreLimitExamples.v). *)
+Variable (abs : Ty K -> Tm K -> Tm K -> Tm K -> Tm K).
 Definition inv_tele (Θ : Ctx K) (t : nat) : option (Ctx K) :=
   match lookup Θ t with
   | Some (arr A u v) => let n := len Θ in
-      Some (extend (extend Θ (eqv A u v)) (eqv (arr A u v) (bar name_of A u v (var n)) (var t)))
+      Some (extend (extend Θ (eqv A u v)) (eqv (arr A u v) (abs A u v (var n)) (var t)))
   | _ => None end.
 End CoreLimit.
 Arguments s_W {K}. Arguments s_X {K}.

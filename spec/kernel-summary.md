@@ -30,7 +30,7 @@ The comparison cells β_σ, cone_h, ε_h, E_α and β_t are `inv`, and their inv
 | Γ ⊢ q : e ≈_c e′ | the evidence e and e′ correspond along the cylinder c (§4) |
 | Γ ⊢ t : (X₁, …, Xₙ ▸ Z) | t is a multimap (§8); a map X → Z is the case n = 1 |
 
-Every judgment is decidable. Two terms are equal only if they are syntactically identical after substitution. There is no β, η or other definitional equality: every universal property is stated by cells (ch. 0, §0.3).
+Every judgment is decidable. Two terms are equal only if they are syntactically identical after substitution. No former has a β, η or other definitional equality: every universal property is stated by cells (ch. 0, §0.3). There is one exception. A projection of evidence computes under substitution (§4, "Projections"): if x carries a scheme and a cell t with explicit evidence is substituted for x, then πᵢ(x) becomes the cell that the evidence gives for clause i, and not a term πᵢ(t; e). This is a β-rule for the evidence of schemes.
 
 **Reading.** An object is an ω-category, a map is a functor, and higher cells are lax transformations. 𝒦(X, C) is the hom of maps X → C, and a level-k cell into C is a k-cell between maps into C. f ; g means f first, and g ∘ f is the same composite. ≅ marks an `inv` cell (ch. 0, §0.1).
 
@@ -114,20 +114,12 @@ grpd_1 ⇒ linv_p (every p)        linv_p ⇒ linv_p′ (p′ ≤ p)
 
 **Evidence.** The judgment `t inv` is not closed under giving explicit inverse data, because then it would not be decidable. Evidence covers that case. It is accepted wherever a premise asks for `inv`, `ps` or a gap mark, and when substituting into a marked variable. (FULL-uni) also accepts it for an object mark, where the evidence is the mark's datum, and for a declared scheme. It is checked structurally.
 ```
-inv:   ! | inv(t; s, s′, l, r; e_l, e_r) | can(coh[γ]; {eᵢ}) | clock(…) | rel(p; e) | eqpt(v; e₁; w. (j, e, e₂))
+inv:   ! | inv(t; s, s′, l, r; e_l, e_r) | can(coh[γ]; {eᵢ}) | clock(…) | rel(p; e)
        | dinv(e) | πᵢ(e) | ind(…)
 ps:    ! | inv(e) | ind(…)
 mix:   ! | intro(e) | conj(θ; e_θ; m) | cut(m; s)
 ```
-`!` is the judgment itself. `inv(…)` gives l : s ; t → 1 and r : t ; s′ → 1 with evidence for both. `can` feeds evidence for the arguments of a coherence to the clauses above, and evidence for α ps to (PS-fac). `clock` is the finite certificate of an infinite tower of inverses. `rel` concludes from t ▹ p when p is relatively `grpd_k` (§6). `dinv` is (DES-inv) at evidence: if t is `inv` by e, then its inverses, as e supplies them, are `inv` too. `πᵢ(e)` is the evidence that (S-proj) gives for the mark of a clause cell, here λ and ρ. `ind` is cylinder induction (below), which moves a mark along an invertible cell. `inv(e)` is (INV⇒PS) at evidence: t is `ps` if it is `inv` by e and hd(t) ≥ 1. `conj` moves a gap mark along an invertible cell, at fixed inputs and output. `cut` carries a gap mark through a substitution, and `intro` is (MIX-intro) (§8). `eqpt` is (EQ-pt), below.
-
-**Equivalences tested at points** (ch. 3 §3.3). A fully faithful map through which a generic point lifts is invertible:
-```
-(EQ-pt)   v : J → W,   J, W, v not mentioning w,
-          the comparison [⟦D¹⟧, J] → (J × J) ×_{W × W} [⟦D¹⟧, W]  inv by e₁,
-          Γ, w : ⊤ → W ⊢ j : ⊤ → J,   e : v ∘ j ⇒ w,   e inv by e₂          ⟹  v inv by eqpt(v; e₁; w. (j, e, e₂))
-```
-The cotensors are the lax ones. With [⟦D¹⟧, –]^♮ (§7) the rule would be false, as ∂D² → D² shows. No corecursive instance of a cyclic certificate (`clock`) may occur inside e₁ or e₂.
+`!` is the judgment itself. `inv(…)` gives l : s ; t → 1 and r : t ; s′ → 1 with evidence for both. `can` feeds evidence for the arguments of a coherence to the clauses above, and evidence for α ps to (PS-fac). `clock` is the finite certificate of an infinite tower of inverses. `rel` concludes from t ▹ p when p is relatively `grpd_k` (§6). `dinv` is (DES-inv) at evidence: if t is `inv` by e, then its inverses, as e supplies them, are `inv` too. `πᵢ(e)` is the evidence that (S-proj) gives for the mark of a clause cell, here λ and ρ. `ind` is cylinder induction (below), which moves a mark along an invertible cell. `inv(e)` is (INV⇒PS) at evidence: t is `ps` if it is `inv` by e and hd(t) ≥ 1. `conj` moves a gap mark along an invertible cell, at fixed inputs and output. `cut` carries a gap mark through a substitution, and `intro` is (MIX-intro) (§8).
 
 **Schemes.** A scheme P is a finite list of clauses about one generic cell t and its faces. It is written inline in the mark and read coinductively. A clause has one of two forms:
 - an *∃-clause* asks for a cell, whose type may mention t and the earlier clause cells, and which may itself carry a scheme;
@@ -143,7 +135,7 @@ The cotensors are the lax ones. With [⟦D¹⟧, –]^♮ (§7) the rule would b
 (S-∀)       t P by e,  δ a substitution into the clause's Π                    ⟹  s[t, δ] R by inst(e, δ)
 (S-coh₁)    P is about a cell and passes the generic check                     ⟹  1_u P by coh₁(u)
 ```
-- *Generic check:* P has no ∀-clause with parameters, and neither has any scheme that its clauses name; and at t = 1_u over the globe Dⁿ⁻¹, every clause cell can be chosen as a coherence of the coherence case.
+- *Generic check:* P has no ∀-clause at all (none with parameters, and no parameter-free mark clause), and neither has any scheme that its clauses name, inside formers included; and at t = 1_u over the globe Dⁿ⁻¹, every clause cell can be chosen as a coherence of the coherence case.
 - *Certificates.* A certificate is a finite set of templates. A template has a generic context Θ with its marks, a conclusion "s carries Q" for a term s over Θ, and a recipe: a term over Θ for each ∃-clause of Q, and a member for the mark of each clause. A member is an instance of a template of the certificate (possibly suspended), a cell of the coherence case, a clause cell of a generic cell, or a former applied to members and conjugated along named limit comparisons. The templates may cite each other, and the certified family is their greatest fixed point. Checking a certificate is type checking and the mark judgment in finite contexts. A scheme gets a closure rule ("these composites of P-cells carry P") or an entailment rule ("Q implies P") only with a checked certificate. A user cannot add any other mark rule.
 - *Projections.* πᵢ(t; e) is a new term only at *neutral* evidence, such as that of a marked variable. At (S-intro), at an instance of a certificate and at coh₁(u) it is defined as the cell that e supplies. At ind evidence it is ind at the clause, with base πᵢ(d) (below), and likewise for inst. At a rule that concludes `cocart` or `cart` it is the output of that rule.
 - *Property schemes.* P is a property if any two pieces of P-evidence for one cell are joined by an `inv` cylinder, given uniformly. ≈_P is the scheme on pairs (e, e′) of P-evidence whose ∃-clauses are the cells ζᵢ of a cylinder from e to e′, each marked `inv`. One rule reads this from a certificate:
@@ -173,10 +165,16 @@ An operation symbol h has an arity context Γ_h, a type A_h and a decidable vali
 | From | Operation symbols |
 |---|---|
 | ch. 3 | the projections πᵢ(t; e) of a scheme at neutral evidence; for `inv`, t⁻ˡ, t⁻ʳ, λ_t, ρ_t |
-| ch. 9 §9.1 | `trinit_Δ`, `trhom_C`, the fillers of (T-init) and (T-hom-pt). Both are lemmas: each symbol names a term, and the checkers read the clause until the elaborator builds it |
 | ch. 9 §9.2 | `glue^μ_Γ`, `gp^μ_Γ` with its cocartesian structure, the fillers of (DESC_{k+1}), the fibration data of (LOC-fib), `tr_c`, its lax lift λ_c, and the fillers of (tr-lift), each at both variances v ∈ {+, −} |
 
-A user cannot add an assumption to the signature. Assumptions are context variables. A user can add an **opaque definition**: a constant, possibly with parameters, whose type and marks are checked once and whose body no rule can see. It is an operation symbol o whose arity Δ_o, type B_o and marks M_o are those of its body. Its rules are (op) and
+A user cannot add an assumption to the signature. Assumptions are context variables. A user can add an **opaque definition**: a constant, possibly with parameters, whose type and marks are checked once and whose body no rule can see. It is an operation symbol o. Its *interface* is all that a rule can read about it:
+- its arity Δ_o and its type B_o, read by (op). They may mention earlier opaque definitions;
+- its marks M_o, read by (opq-mark), each with neutral evidence, so that a projection of it is a new term;
+- one bit, whether its body meets the condition of (CYL-ind) on A (§4). It is read when o occurs in such an A with an argument that depends on b, c or q.
+
+Everything in the interface is checked against the body once, when o is defined, so a new body with the same interface leaves every use of o valid. M_o may not contain a gap mark, or an object mark without its datum. No rule of this sheet needs that limit. It is there because the surface converts inside the arguments of o.
+
+The rules of o are (op) and
 ```
 (opq-mark)   Γ ⊢ σ : Δ_o   ⟹   o[σ] m     (m ∈ M_o)
 ```
@@ -376,27 +374,52 @@ P_m(C) := lim_{(∂Dᵐ)°}(const C) carries the universal parallel pair u₀, v
 n ≥ −1:   (C : ⋆)^{grpd_{max(n+1,1)}},   fill_C : u₀ → v₀ over P_{n+2}(C)
 n = −2:   (C : ⋆)^{grpd_1},   fill_C : π₁ → π₂ over C × C,   ctr_C : ⊤ → C
 ```
-No rule that concludes `trunc n` is primitive. (T-init) and (T-hom-pt) are lemmas, listed because the checkers read them as rules. Each gives a filler u₀ → v₀, and makes the cells of level ≥ max(n+1, 1) into the object `inv`:
-```
-(T-init)   n ≥ 0;  each sort of Δ, nested sorts included, is unbased, and is capped or free.  capped: carries ⋆^{≤m} with m ≤ n, and
-           an operation into it marked inv or grpd_k has no free sort in its source.  free: operations into it have sources
-           built from sorts, parameters with trunc n, coproducts, finite products and nested μΔ′, or are X_i → X_i marked inv
-           (bi-invertibility data);  no other marked operations or cell variables;  if a free sort carries grpd_k with k ≤ n, or linv_p, so does every
-           parameter and capped sort it depends on  (a lemma, notes/truncation-of-initial-models.md)              ⟹  trinit_Δ,  μΔ trunc n
-(T-hom-pt) n ≥ 1;  Γ, x y : ⊤ → C ⊢ Hom_C(x, y) trunc (n − 1)
-           (a lemma, notes/rule-replacements.md Part B)                                                              ⟹  trhom_C,  C trunc n
-```
+No rule concludes `trunc n`: to show it is to give the telescope. The usual cases are derived (§11).
+
 ## 10. Chosen cells and the trusted base
 
 **Left-first form** (LF, ch. 5 §5.4.2). The cells that the kernel chooses are the fillers of cones, cylinders and transfor shapes and the pastings of descent data. Each writes a pasting of cells that lie side by side inside one hom in one order: the top cells are listed by the leftmost-first traversal of the pasting tree. For α : f ⇒ f′ and β : g ⇒ g′ side by side, it is (α ▹ g) followed by (f′ ◃ β), never (f ◃ β) followed by (α ▹ g′). A user never supplies such a cell. Across an object there is nothing to choose, because interchange there is directed (§2).
 
-The kernel checker is the trusted base: it decides the rules of §§1–9 on the terms it is given. Coherence insertion, tactics and every other producer of kernel terms are untrusted, and the checker checks what they output.
+**The trusted base** is a checker for the rules of §§1–9, together with two programs that those rules call:
+- the algorithms that compute cones, cylinders, transfor shapes and descent data, with the cells they choose (above);
+- the duality D (§7), which takes a rule at v = − to v = +. It is proved to preserve typing for coherences only in tables without the projections of `inv`, and the kernel has these.
+
+Coherence insertion, tactics and every other producer of kernel terms are untrusted, and the checker checks what they output.
+
+**What is implemented.** No program checks the whole kernel yet. *Rocq* is the table of `rocq/Kernel/Names.v`, which has a proved checker. *Native* is `checker/`, which is not proved.
+
+| Rules | Rocq | Native |
+|---|---|---|
+| §§1–2: syntax, (coh) | yes | yes |
+| §4: marks `inv` and `ps`, without evidence | yes | yes |
+| §4: object marks | in a separate file | as a judgment, without building the data |
+| §4: evidence, schemes, certificates | the data and some forms, not used by the table | no |
+| §4: (CYL-ind) | at cell types | no |
+| §5: opaque definitions | yes | yes |
+| §6: BREP | yes for initial models, in part for other cone targets | in part: diagrams of dimension ≤ 2, no general Δ and Φ together |
+| §6: FULL | in a separate file | yes |
+| §6: (G-abs) | in a separate file | no |
+| §7: descent, (FIB-tr), (LOC-fib) | no | (DESC₀) over discrete colimits of groupoids |
+| §8: multimaps, planar substitution | yes | yes |
+| §8: (SLOT-coh) | at dimension 2, without cells in the context | no |
+| §8: (SLOT-coh⊗), gap marks, (A1), (C1′), (a′) | no | no |
+| §9: `trunc n` | no | accepted from its own decision procedure, without a term |
+
+The native checker also accepts formers and cells that are not in the kernel: sub-objects on invertible cells (SUB), and separate inverses and η for some comparison cells.
 
 ## 11. Derived rules and definitions (not part of the kernel)
 
 Nothing in this section is a rule that the checker implements. Each rule stands for a term or a piece of evidence built from §§1–9, which the elaborator writes out and the checker checks like any other. They are listed because users and other derivations refer to them by name.
 
 ### Marks
+
+**Equivalences tested at points.** A fully faithful map through which a generic point lifts is invertible:
+```
+(EQ-pt)   v : J → W,   J, W, v not mentioning w,
+          the comparison [⟦D¹⟧, J] → (J × J) ×_{W × W} [⟦D¹⟧, W]  inv,
+          Γ, w : ⊤ → W ⊢ j : ⊤ → J,   e : v ∘ j ⇒ w,   e inv                   ⟹  v inv, by evidence
+```
+The cotensors are the lax ones. With [⟦D¹⟧, –]^♮ (§7) the statement would be false, as ∂D² → D² shows. The derivation glues J and W over an arrow by descent and transports along the lax cell W ⊗ ⟦D¹⟧ → ΣW. It uses FULL at points, (GLB) in (MIX-intro), (FIB-tr) and (tr-cc). No corecursive instance of a cyclic certificate may occur in the evidence for the two premises.
 
 **Invertibility tested at a point.** From (EQ-pt):
 ```
@@ -463,6 +486,17 @@ From BREP and the rules of §8: ⊗, I, A\C, C/A and A\ᵐC with their universal
 ### h-levels
 
 (T-fill), (T-inv), (T-ctr), (TRUNC-intro), the truncation ‖A‖_n := μ(X : ⋆^{≤n}, A → X), closure of `trunc n` under limits, homs, residuals and coproducts (n ≥ 0), and ⟦Γ⟧ trunc n for a pasting context Γ of dimension n (O-pd). (T-fill) also holds at a shape input in any gap.
+
+Initial models and objects with truncated homs. Each derivation builds the filler u₀ → v₀ and shows that the cells of level ≥ max(n+1, 1) into the object are `inv`:
+```
+(T-init)   n ≥ 0;  each sort of Δ, nested sorts included, is unbased, and is capped or free.  capped: carries ⋆^{≤m} with m ≤ n, and
+           an operation into it marked inv or grpd_k has no free sort in its source.  free: operations into it have sources
+           built from sorts, parameters with trunc n, coproducts, finite products and nested μΔ′, or are X_i → X_i marked inv
+           (bi-invertibility data);  no other marked operations or cell variables;  if a free sort carries grpd_k with k ≤ n, or linv_p, so does every
+           parameter and capped sort it depends on                                                               ⟹  μΔ trunc n
+(T-hom-pt) n ≥ 1;  Γ, x y : ⊤ → C ⊢ Hom_C(x, y) trunc (n − 1)                                                    ⟹  C trunc n
+```
+(T-init) is by recursion on heights (`notes/truncation-of-initial-models.md`), and (T-hom-pt) uses (G-abs) and descent at both variances (`notes/rule-replacements.md` Part B).
 
 ### Constructions
 

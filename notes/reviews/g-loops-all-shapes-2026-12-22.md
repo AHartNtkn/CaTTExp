@@ -62,7 +62,9 @@ Step 3 is the argued step. It is PR 2343's step 2 for every shape at once. It is
 
 ## 2. The co-shapes and (LF)
 
-- coTr_n(Γ; c) := O(Tr_n(OΓ; c)), and Cocone := O(Cone(O–)), syntactically (spec §5.4.3).
+> **Correction (§5 below).** In two-tier L, coTr_n is **not** O(Tr_n(O–)). It is a decoration whose heads H_{Q,B,l} are chosen directly, by prescribed-boundary FULL over coTr_n(Q; c) (`unified-engine.md` §5.3, "Definition of coTr_n(Γ; c) in two-tier L"). Its identity with O(Tr_n(OΓ; c)) holds only in P. So (LF) applies to coTr_n's H's directly, left-first, and the O-image reading below is right **only for Cocone**.
+
+- coTr_n(Γ; c) := O(Tr_n(OΓ; c)) (in P only; see the correction), and Cocone := O(Cone(O–)), syntactically (spec §5.4.3).
 - O reverses odd dimensions, so it turns a left-first linearization in an odd direction into a right-first one.
 - The chosen cells of the co-shapes are therefore O-images of left-first cells. That is a single deterministic convention, so Proposition C's determinism holds, and so do (N_S) and (Red_S) by duality.
 - **Spec §5.4.2's (LF)** says "every chosen cell of every shape whiskers by the left-first linearization". For the co-shapes this should read "the O-image of the left-first linearization". Otherwise the definition by O contradicts (LF).
@@ -95,3 +97,65 @@ Step 3 is the argued step. It is PR 2343's step 2 for every shape at once. It is
 | (Red_S) step 3 in index dimension ≥ 3, once for all sink shapes | "Verify coherence for homwise Steiner diagrams" (already on (Red) for cones) |
 | (N_S) checked against the actual chosen cells of Tr_n, with the (LF) check of RC's output | "Settle what the surface may identify" (§11's (LF) check) |
 | Spec §5.4.2: read (LF) through O for the co-shapes | "Settle what the surface may identify" (who added (LF), PR 2392) |
+
+## 5. What (Red_S) stands on: the (LF) proof, (N′) with B-3, and Tr_n's actual cells
+
+*Checked 2026-12-22, at the coordinator's request, by this thread.* This section covers:
+- PR 2404, "(LF) can always be met", `conservativity-reduction.md` §11;
+- PR 2432, "(LF) is compatible with (N′)";
+- B-3 of `reviews/g-loops-structure-check-2026-12-22.md` (from "Build comparison cells for closed binders");
+- (N_S) compared with the cells that Tr_n and coTr_n actually choose.
+
+### 5.1 PR 2404: (LF) is achievable. Right, with one typing fix and one open check
+
+- **Typing.** As written, ι_S : S_LF → S, F : S → T and ι_T : T → T_LF compose to a cell S_LF → T_LF. But the type S → T of a chosen cell is fixed by the shape, and S may contain the user's own non-left-first pastings, for instance in the boundary of an index variable. *Fix:* take F_LF : S_LF → T_LF from RC, which exists because intra-hom coherences are accepted both ways, and put Π(h) := ι_S ; F_LF ; ι_T, with ι_S : S → S_LF and ι_T : T_LF → T. The interior is then left-first. The non-left-first parts are the two boundary coherences, which are single atoms, so they have no whisker labels of the Example X kind.
+- **Across objects.** The claim is that Example X cannot occur, because aligned whiskers with equal images in 𝔉 would be equal. This needs more than the equality of the two composites' images: it needs a Gray normal form that is unique **as a list of factors**. That is the first item of the PR's own "to check". It stays open.
+- **Inside one hom.** Right.
+
+### 5.2 PR 2432: (LF) meets (N′). Right, but **not B-3 as B-3 is worded**
+
+- The prefix/suffix part is right. p_X still occurs once, whiskered, and the added factors ι_S and ι_T depend only on h.
+- **B-3 is not met as worded.** B-3 asks that every factor of Π(h) other than p_X carry its partner's leg among its arguments. ι_S and ι_T can fail this.
+  - *Example.* Index dimension ≥ 3, with an index variable a whose boundary contains two index cells β and δ, side by side inside one hom, written right-first by the user.
+  - Then ι_S interchanges β and δ. It has no leg among its arguments.
+  - At γ with β ↦ 1, ι_S becomes ≈ 1 while a's node survives.
+- **Why this does not break Lemma B: (B-3′) [argued here].** Restate B-3 as: *each factor of Π(h) other than p_X is either h-local (a coherence head over the scheme of h, determined by the instance of h alone) or carries its partner's leg among its arguments.*
+  - An h-local factor collapses under γ exactly when the same factor collapses at every other occurrence of the same instance of h. So the reduced lists of P(w) and P(w′) drop the same h-local factors at nodes with the same occurrence.
+  - The node keeps its anchor p_X, which never collapses. So the place-based matching of B-2 is unaffected.
+  - The reviewer's failure case, a face-matching coherence whose arguments all become units, is partner-dependent. That case is the one B-3′ still covers by its second clause.
+- **So (LF) with (N′) and B-3′ holds.** *To check by the B-3 reviewer:* that B-3′ suffices for Lemma B.
+
+### 5.3 Tr_n and coTr_n: actual chosen cells against (N_S)
+
+**What the kernel actually chooses.**
+- *Tr_n:* the iterated cylinder of the cone. Its lifts are N fillers (§5.2 of the spec), chosen one cell of Dⁿ at a time.
+- *coTr_n in L:* a decoration with heads H_{Q,B,l}, chosen by prescribed-boundary FULL over the homwise strong Steiner contexts coTr_n(Q; c).
+
+In both cases the value at a coherence head h is a chosen cell over the shape at h's pasting arity. It is not the compositional rule of §3.
+
+**So (N_S) is the analogue of (LF-P): an admissible instance, not the actual choice.** The search of §3 tested that instance. What (Red_S) actually needs is the analogue of (N′):
+
+> **(N′_S).** In the chosen cell at each head h, the top generator z_{top,X} of each argument occurs once, whiskered. Every other factor is either h-local or tagged by a shape generator of a partner (B-3′).
+
+**(N′_S) can be met for Tr_n and coTr_n [argued].**
+- Over a pasting arity Q, Tr_n(Q; c) and coTr_n(Q; c) are free contexts: coherences over pasting contexts (spec §5.4.3, B18, `specified-cones.md` Theorem 4.4), and homwise strong Steiner.
+- In a free (Steiner) context, a cell whose type contains a top generator once can be written as prefix ; whiskered generator ; suffix, with prefix and suffix cells of lower generators. That is the "one whiskered layer" choice of §4.5 step 2 of the cocone-route check, made at this shape.
+- Choose the N filler or the FULL filler at h in that form. Then apply the (LF) conjugation of §5.1 inside one hom.
+- The prefix and suffix factors are of two kinds:
+  - *Tagged:* they involve the lower generators m_x, which are never substituted. The distributors and interchangers of §1 are of this kind.
+  - *h-local:* coherences of index cells alone.
+- So (N′_S) holds, with the same proof as (N′) in PR 2432.
+- *To check:* the one-whiskered-layer decomposition in Tr_n(Q; c) for index dimension ≥ 3. It is a statement about free Steiner ω-categories; the loop-free basis should give it (Steiner 2004, §2).
+
+**Spec fix.** Spec §5.4.2's (LF) paragraph calls H_{Q,B,l} "the Tr_n decorations". They are coTr_n's. In L, coTr_n is chosen directly, so (LF) applies to it left-first, as for Tr_n. The O-image clause should name **Cocone only**. Proposition C needs one deterministic convention per shape either way, so nothing else changes. *Fixed with this note.*
+
+### 5.4 What (Red_S) stands on now
+
+| Input | Status |
+|---|---|
+| (LF) achievable (PR 2404) | right, with the typing fix of §5.1. The across-object claim needs a unique Gray factor list (open, SID) |
+| (LF) ⇒ (N′) (PR 2432) | right |
+| B-3 | fails as worded for (LF)'s boundary coherences. B-3′ is argued to suffice (to check, B-3 reviewer) |
+| (N′_S) for Tr_n, coTr_n | argued via one-whiskered-layer fillers in free Steiner contexts. The decomposition is to check in dimension ≥ 3 |
+| §3 search | tests the (LF-P)-type instance only |
+| Step 3 of (Red_S), dimension ≥ 3 | "Verify coherence for homwise Steiner diagrams" |

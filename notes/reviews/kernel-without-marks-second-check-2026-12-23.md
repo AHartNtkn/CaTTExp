@@ -161,6 +161,11 @@ With Π := (Y : ⋆, …), FULL would select the points at which *some object wi
 
 **The spec change can go ahead when R1–R4 are in the draft.** R1 is a line of text. R2 changes §2 of the draft in three rows and makes it closer to the present chapter 9.
 
+**Final reading (2026-12-23, of the draft after PR 2650).** R1–R8, C1 and C2 are written in, and I found no new strength.
+- *Labels on signature entries.* An `inv` label on an operation d : S → T makes the computed context contain a cell S ≡ T between objects. That does not bring back the collapse of P4, because the present table still asks that the base part of d be invertible. So the table of allowed labels must go into the spec with the labels.
+- *One case was not covered.* The present kernel lets an index declare a variable `inv`, and it then counts as marked. The new index contexts have no such variable. It becomes a labelled arrow variable, with the same cones and the same descent data. I added this to the table, and made the definition of *plain* agree with the labels.
+- *The spec change can go ahead* from my side. What is left open in §10 of the draft does not affect it: (H), and the condition on the label `mix` in motives, which is a safe restriction.
+
 ## 8. The two Rocq lemmas
 
 They are stated in the section of `InvertibleCells.v` (PR 2534), after `Inv_factor`. Both are closed under the global context. I suggest that the author adds them there.

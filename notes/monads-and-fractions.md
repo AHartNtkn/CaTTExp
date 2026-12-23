@@ -1,6 +1,6 @@
 # Monads with all higher coherence, monadicity, and fractions
 
-*2026-12-23, ledger E28. Thread "Check the strict inner interchange proof". Argument level, **unchecked**. It closes the gaps of `wanted-results-additions.md`. Uses `directed-classifier.md`, `wanted-rows-derivations.md` §§2–3, and the encode–decode lemma of `descent-and-what-it-gives.md` §2.*
+*2026-12-23, ledger E28. Thread "Check the strict inner interchange proof". Argument level. **§§1–3 are read and hold; §§4–6 had a lighter reading** (`reviews/monads-and-fractions-check-2026-12-23.md`, points applied). It closes the gaps of `wanted-results-additions.md`. Uses `directed-classifier.md`, `wanted-rows-derivations.md` §§2–3, and the encode–decode lemma of `descent-and-what-it-gives.md` §2.*
 
 ## 0. Outcome
 
@@ -24,11 +24,11 @@ The usual data T, η, μ need an associativity cell, a pentagon, and so on, with
 - T := U j, η is the unit, and μ is the counit between j and U. Every coherence of T is a coherence of two maps and two cells with the triangle laws.
 - Hom_D(j c, j c′) ≃ Hom_C(c, T c′).
 
-*It is the right notion.* For (∞,1)-categories, monads on C are equivalent, by the Kleisli construction, to the essentially surjective left adjoints out of C ([Henry–Meadows, arXiv:2106.02706](https://arxiv.org/abs/2106.02706), stated in the introduction, proof in its §7). On the side of algebras, monads are equivalent to monadic right adjoints ([Haugseng, arXiv:2002.01037](https://arxiv.org/abs/2002.01037), Theorem 1.2 and Corollary 5.8).
+*It is the right notion.* For (∞,1)-categories, monads on C are equivalent, by the Kleisli construction, to the essentially surjective left adjoints out of C ([Henry–Meadows, arXiv:2106.02706](https://arxiv.org/abs/2106.02706), stated in the introduction, proof in its §7). On the side of algebras, monads are equivalent to monadic right adjoints ([Haugseng, arXiv:2002.01037](https://arxiv.org/abs/2002.01037), Theorem 1.2 and Corollary 5.8, numbers checked in the arXiv version; for objects alone also Lurie, *Higher Algebra*, §4.7.3).
 
-*Every adjunction gives one.* For L ⊣ R with L : C → E, let D be the full image of L on objects. D → E is fully faithful, so R restricted to D is still right adjoint.
+*Every adjunction gives one.* For L ⊣ R with L : C → E, let D be the full image of L on objects. L factors through D by (FULL-uni) (`core-and-points-operations.md` §2A). D → E is fully faithful, so R restricted to D is still right adjoint.
 
-*From T, η, μ with laws.* Let C be a 1-category with T, η, μ and the three laws. The object C^T of algebras is a limit, with entries x : W → C, a : T x → x and the two laws. Put free(c) := (T c, μ_c), and let D be the full image of free : Core(C) → C^T. By the usual computation, composing with η_c is an equivalence Hom(free c, (x, a)) ≃ Hom_C(c, x), with inverse f ↦ a ∘ T f. For a 1-category the three laws are all that this uses. So free is a left adjoint, and D is the monad. ∎ For an n-category the same works with the finitely many further cells in the definition of an algebra and its maps.
+*From T, η, μ with laws.* Let C be a 1-category with T, η, μ and the three laws. The object C^T of algebras is a limit, with entries x : W → C, a : T x → x and the two laws. Put free(c) := (T c, μ_c), and let D be the full image of free : Core(C) → C^T. By the usual computation, composing with η_c is an equivalence Hom(free c, (x, a)) ≃ Hom_C(c, x), with inverse f ↦ a ∘ T f. For a 1-category the three laws are all that this uses. So there is a universal arrow at each object of C^T. By the dual of `wanted-rows-derivations.md` §3 this gives the left adjoint C → C^T, with its action on arrows f ↦ T f. It factors through D by (FULL-uni), and D is the monad. ∎ For an n-category the same works with the finitely many further cells in the definition of an algebra and its maps.
 
 This follows the same pattern as the classifiers: a condition takes the place of an operation with coherence.
 
@@ -38,9 +38,12 @@ This follows the same pattern as the classifiers: a condition takes the place of
 
 > Let K be a groupoid and M → K × D a family whose members M_k → D are cartesian fibrations. There is an object P whose homs are Hom_P(k, k′) = maps M_k → M_k′ over D that preserve lifts. Maps I → P are the families over I × D, covariant in I and contravariant in D, whose members over Core(I) are merely equivalent to some M_k.
 
-*Proof.* The same, with E a sort over X × D, and T_n(k, x) := the maps M_k → E_n(x) over D that preserve lifts. The glue along arrows and the encode–decode of its §2 concern X only. ∎
+*Proof.* The same, with E a sort over X × D, and T_n(k, x) := the maps M_k → E_n(x) over D that preserve lifts. Read a family over X × D as a **fibration E → X together with a map E → D**, whose fibres E_x → D are cartesian and whose transports preserve lifts. It is not a fibration glued over (T ⊗ I) × D, since that is not (T × D) ⊗ I.
+1. The fibration over X is glued along arrows as in `directed-classifier.md`, and the encode–decode of its §2 concerns X only.
+2. The map to D is glued from maps on the pieces. This needs that the total object over the glued base is the glue of the total objects, which is (COLL′) (`descent-and-what-it-gives.md` §6).
+3. The two conditions are fibrewise, so they are checked on the pieces. ∎
 
-*Representables.* Take K := Core(D) and M_d := D ↓ d. By Yoneda Hom_P(d, d′) ≃ Hom_D(d, d′). The family of all commas gives D → P, fully faithful and hitting every object, so D ≃ P. So **an arrow of D, or a map into D, is the same as one between families of representables.**
+*Representables.* Take K := Core(D) and M_d := D ↓ d. By Yoneda Hom_P(d, d′) ≃ Hom_D(d, d′). The family of all commas gives D → P, fully faithful and hitting every object, so D ≃ P by (E′), which is (gen). So **an arrow of D, or a map into D, is the same as one between families of representables.**
 
 ## 3. Algebras
 
@@ -49,13 +52,13 @@ Let j : C → D be a monad. An algebra with carrier x : C is a contravariant fam
 *Why.* Such a family P has P(j c) ≃ Hom_C(c, x). An arrow j c → j c′, that is c → T c′, acts by Hom_C(c′, x) → Hom_C(c, x). At c := T x, c′ := x, and the arrow j T x → j x given by the counit, the identity of x goes to a map a : T x → x. The laws of a, with all coherence, are the functoriality of P.
 
 *The object of algebras, EM.*
-1. The members of these families are the fibres P(j c) ≃ Hom_C(c, x), so they come from one given family. By the cartesian form of `directed-classifier.md`, Theorem 2, contravariant families over D with such fibres are maps D → B⁻ for an object B⁻.
+1. The members of these families are the fibres P(j c) ≃ Hom_C(c, x), so they come from one given family. By the cartesian form of `directed-classifier.md`, Theorem 2, contravariant families over D with such fibres are maps D → B⁻ for an object B⁻. *The cartesian form* has the same proof with the arrows g reversed. (DESC) at → and the encode–decode lemma hold in both variances, and the other inputs have no direction.
 2. Put K := Core( Fun(D, B⁻) ×_{Fun(C, B⁻)} Core(C) ), where Core(C) → Fun(C, B⁻) is x ↦ C ↓ x. This is the groupoid of algebras.
 3. EM is the object of §2 for the family over K × D. Its arrows are the maps of families over D, which are the maps of algebras.
 
 > **Proposition 1.** Maps W → EM are families over W × D, covariant in W and contravariant in D, together with x : W → C and an equivalence of the restriction along j with C ↓ x. The map U : EM → C, P ↦ x, has the left adjoint c ↦ D ↓ j c. The full image of that left adjoint is D.
 
-*Proof.* The first part is the universal property in §2, with §2's remark on representables applied to C: a map x : W → C is the same as a family of representables. A map D ↓ j c → P over D is, by Yoneda, an element of P(j c) ≃ Hom_C(c, x). That is the adjunction. The last sentence is the remark on representables, for D. ∎
+*Proof.* The first part is the universal property in §2, with §2's remark on representables applied to C: a map x : W → C is the same as a family of representables. A map D ↓ j c → P over D is, by Yoneda, an element of P(j c) ≃ Hom_C(c, x). That is the adjunction. The composite is f ↦ U f ∘ η_c: the equivalence P(j c) ≃ Hom_C(c, x) is natural in maps of algebras, by the first part at W = I, and at P = D ↓ j c it sends 1_{j c} to η_c. So η_c is a universal arrow in the sense of `wanted-rows-derivations.md` §3. The last sentence is the remark on representables, for D. ∎
 
 So a monad is recovered from its algebras.
 
@@ -89,7 +92,7 @@ Let W be a family of arrows of C. An arrow c → y of C[W⁻¹] should be a clas
 2. Such a map makes the vertical cells invertible exactly when z_{n′} ≡ s(v)·z_n for all v : n → n′ in N.
 3. The pullback of F′ to N has invertible transports, since s sends arrows to arrows that F′ inverts. By (DESC) at ≡ it comes from |N| ≃ ⊤. So it is the constant family F′_c, and the z of step 2 are the constant ones, that is, the points of F′_c. ∎
 
-This is the form of the calculus of fractions in Cisinski's book *Higher Categories and Homotopical Algebra*, §7.2, as I remember it. There the condition is also that the colimit formula sends W to equivalences.
+This is the form of the calculus of fractions in Cisinski's book *Higher Categories and Homotopical Algebra*, §7.2 ("Calculus of fractions"). As I remember it, the condition there is also that the colimit formula sends W to equivalences.
 
 **The Ore conditions give the hypothesis, for 1-categories.** Let C be a 1-category, and take C[W⁻¹] as a 1-category too, so that only families of sets F′ occur. Suppose W contains identities and composites, and:
 - (O1) for t : y → y′ in W and h : c′ → y′ there are v : c″ → c′ in W and k : c″ → y with t k ≡ h v;
@@ -113,9 +116,6 @@ An adjunction, given as an equivalence L ↓ D ≃ C ↓ R over C × D, has all 
 
 | Point | Why |
 |---|---|
-| §2: the proof of `directed-classifier.md` with a base D | the maps over D that preserve lifts must be a limit, for D not a groupoid: the entry (F⁺) |
-| §3, step 2: K is an object of the kernel | B⁻ is the cartesian form of the classifier |
-| Proposition 1: maps W → EM | the restriction along j is a family of representables over W × C |
 | Theorem 3, step 3 | that |N| ≃ ⊤ gives constancy |
-| The citation in §5 | from memory |
+| The condition in Cisinski §7.2, as §5 states it | from memory. The section is the right one, its text was not read |
 | *Not done, and no row needs it:* Beck's theorem through split simplicial objects. The functor n ↦ L Tⁿ x on the simplex category has infinitely many coherences, and it has to come from a universal property | recorded here |

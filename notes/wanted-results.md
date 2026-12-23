@@ -149,11 +149,11 @@ It is true in the reference model. It is also true in the model of `without-fibr
 |---|---|---|
 | Adjoints are unique and compose; an adjunction as L ↓ D ≃ C ↓ U; adjoints preserve limits or colimits; pointwise Kan extension; a right adjoint is fully faithful iff its counit is invertible | base change, reflective subcategories | Derived |
 | Mates under adjunctions | base change maps | Derived for **pseudo** cells. For a lax α : L′ f ⇒ g L the round trip meets the naturality square of α at the unit, which is not invertible, so it gives only a comparison |
-| Algebras of a monad with their adjunction; the Kleisli object | monoids | Derived. Coherent monads with their algebras, monadicity, and coherent adjunctions: `monads-and-fractions.md` (unread), which lists what is left |
+| Algebras of a monad with their adjunction; the Kleisli object | monoids | Derived. Coherent monads with their algebras, monadicity, and coherent adjunctions: `monads-and-fractions.md` (read), which lists what is left |
 | Lax, oplax and marked limits and colimits; homs of a collage | join of two categories | Derived |
 | The total object of a family is the lax colimit of its fibres | Grothendieck construction | Over an arrow or a groupoid: derived. In general: being read |
 | The category of the fibres of a given family; functors into it are families; their limits and colimits | the category of finite sets, the simplex category | `directed-classifier.md`. It is stronger than the row on finite sets above |
-| Homs of a localisation, also at a reflective subcategory; localisation and products | zigzags, sheafification | Derived. Calculus of fractions: `monads-and-fractions.md` (unread) |
+| Homs of a localisation, also at a reflective subcategory; localisation and products | zigzags, sheafification | Derived. Calculus of fractions: `monads-and-fractions.md` (§5 had a lighter reading) |
 
 *Rows that both lists lacked:*
 

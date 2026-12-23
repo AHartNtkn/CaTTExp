@@ -40,7 +40,9 @@ Proof. exact (snd (checks_sound _ _ 60 _ _ _ core_datum_c)). Qed.
 Example datum_context_ok : ctx_ok Eg = true. Proof. vm_compute. reflexivity. Qed.
 Definition lift := hd s_lift 1 Eg (ids 5).
 Example lift_typed : checks Eg lift (arr star (var 1) Core) = true. Proof. vm_compute. reflexivity. Qed.
-Example lift_cell : checks Eg (hd s_lift_cell 2 Eg (ids 5))
+(* the lift cell in its usual form, derived by determination over the prefix E₀ = Ec *)
+Definition gsE := gen_sub st_ false 1 (d_ctx Eg [] d_nil) Eg.
+Example lift_cell : checks Eg (usual_cell st_ rl_ 1 Ec 2 (ar 1 0) (ids 3) gsE (fun k => hd s_lift k Eg (ids 5)) (fun d => hd s_lift_cell d Eg (ids 5)))
   (eqv (arr star (var 1) (var 0)) (var 2) (comp (var 1) Core lift (var 0) iota)) = true.
 Proof. vm_compute. reflexivity. Qed.
 Example unit_ok : checks Y1 (hd s_unit 1 Eg (ids 1))
@@ -105,7 +107,8 @@ Example free_groupoid_datum : checks Y1 (hf s_gen 3 Efg (ids 1)) (datum_c st_ FW
 (* The lift into a groupoid Z with f : W → Z: |W| → Z, with η ; [σ] ≡ f *)
 Definition flift := hf s_lift 1 Efg (ids 5).
 Example free_lift : checks Efg flift (arr star FW (var 1)) = true. Proof. vm_compute. reflexivity. Qed.
-Example free_lift_cell : checks Efg (hf s_lift_cell 2 Efg (ids 5))
+Definition gsF := gen_sub st_ true 1 (d_ctx Efg [] d_nil) Efg.
+Example free_lift_cell : checks Efg (usual_cell st_ rl_ 1 Ef 2 (ar 0 1) gsF (ids 3) (fun k => hf s_lift k Efg (ids 5)) (fun d => hf s_lift_cell d Efg (ids 5)))
   (eqv (arr star (var 0) (var 1)) (comp (var 0) FW eta (var 1) flift) (var 2)) = true.
 Proof. vm_compute. reflexivity. Qed.
 Example free_unit : checks Y1 (hf s_unit 1 Efg (ids 1))

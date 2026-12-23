@@ -29,7 +29,13 @@ So no rule is added for ⊗ or for function objects.
 
 Neither case follows from the other rules. The case n = 1 does, and n ≥ 3 follows from n = 2.
 
-**The tensor of shapes.** A second assumption of the same form, (tensor) of sheet §8, says what ⊗ is on cells: *the tensor of free objects is free on the pairs of their cells*. For pasting contexts Θ₁, …, Θₙ let Ξ have one cell for each tuple of cells (a₁, …, aₙ), of dimension the sum of theirs. Then the canonical map ⟦Ξ⟧ → ⟦Θ₁⟧ ⊗ … ⊗ ⟦Θₙ⟧ is invertible. For two arrows, ⟦D¹⟧ ⊗ ⟦D¹⟧ is the free object on a square with one directed cell in it. *Why it is needed:* an arrow between maps into a limit is then given by its components and the cells that fill their squares, and a lax transformation is given by its components.
+**Cells and the tensor.** The coherence rule says how a cell and an arrow in neighbouring gaps combine, and ⊗ is a first structure. The kernel has to say that the two agree. It does so for one object, the free arrow I := ⟦D¹⟧, in (arrow) of sheet §6: *a j-cell between multimaps (L, I, R ▸ Z), in the gap before I, is the same as a cylinder*, two j-cells between multimaps (L, R ▸ Z), one for each end of I, and a (j+1)-cell between them.
+- For j = 0: a multimap (L, I, R ▸ Z) is two multimaps (L, R ▸ Z) and an arrow between them.
+- For j = 1: an arrow s → t between multimaps (L, I, R ▸ Z) is an arrow at each end and a directed cell that fills the square.
+
+*Why it is needed:* an arrow between maps into a limit is then given by its components and the cells that fill their squares, and a lax transformation is given by its components. No case j ≥ 1 follows from the other rules.
+
+Two statements follow for all shapes (§8.4). A k-cell between multimaps is a multimap with one more input ⟦Dᵏ⟧, (shape). And *the tensor of free objects is free on the tuples of their cells*, (tensor): ⟦D¹⟧ ⊗ ⟦D¹⟧ is the free object on a square with one directed cell in it.
 
 ## 8.1 Multimaps and their cells
 
@@ -130,7 +136,7 @@ Each line says that composing with a fixed multimap is an equivalence between tw
 
 "Correspond" means up to ≡ and in every dimension: there is a multimap on the left for each one on the right, and cells between two on the left are the same as cells between their images. In the rows with mix, these cells have mix too (§8.1). κ is the multimap with the two projections as components.
 
-**Where they come from.** *Left*, *right*, *pair* and *marked* are the rule for signatures at the definitions of §8.0. For *pair* with nonempty L and R, first pass L and R into the target, by *left* and *right*. *Unit* is (A1), *product* is (C1′), and *shape pair* is (tensor).
+**Where they come from.** *Left*, *right*, *pair* and *marked* are the rule for signatures at the definitions of §8.0. For *pair* with nonempty L and R, first pass L and R into the target, by *left* and *right*. *Unit* is (A1), *product* is (C1′), and *shape pair* is (tensor), which is derived (§8.4).
 
 **Shape inputs keep their gap.** In the row *left*, a cell in the last gap of a map B → C\D is a multimap (B, ⟦D¹⟧ ▸ C\D). It corresponds to (C, B, ⟦D¹⟧ ▸ D), and C is put before all inputs.
 
@@ -139,7 +145,7 @@ Each line says that composing with a fixed multimap is an equivalence between tw
 ## 8.4 What is derived
 
 - **Function objects of free objects.** [⟦Θ⟧, C], the object of Θ-diagrams of chapter 6, §6.5, and C/⟦Θ⟧ represent the same maps, so there is a canonical κ_Θ : C/⟦Θ⟧ → [⟦Θ⟧, C]. It is invertible. For Θ = Dⁿ one writes an inverse on each side, using the rows *left* and *right*, and applies (eqv).
-- **Tensors of shapes.** ⟦Δ ⊗ Θ⟧ → ⟦Δ⟧ ⊗ ⟦Θ⟧ is invertible. So a multimap out of (⟦D¹⟧, ⟦D¹⟧) is a lax square. This is (tensor) for two pasting contexts. Only the pairs (D¹, Dʲ) are really assumed. From them one reaches all pairs of disks, and then all pasting contexts.
+- **Tensors of shapes.** ⟦Δ ⊗ Θ⟧ → ⟦Δ⟧ ⊗ ⟦Θ⟧ is invertible. So a multimap out of (⟦D¹⟧, ⟦D¹⟧) is a lax square. This is (tensor) for two pasting contexts, and it holds for any number. It is derived together with (shape) from (arrow), by induction on the dimension. If multimaps with an input ⟦Dʲ⟧ are j-cells, those with the inputs ⟦Dʲ⟧, I are cylinders, by (arrow). ⟦Dʲ⁺¹⟧ is ⟦Dʲ⟧ ⊗ I with its two ends collapsed, so multimaps with an input ⟦Dʲ⁺¹⟧ are (j+1)-cells. The cylinders give the pairs (Dʲ, D¹), from these one reaches all pairs of disks, and by gluing all pasting contexts (`notes/reviews/free-arrow-check-2026-12-23.md`).
 - **Associativity.** (A ⊗ B) ⊗ C ≃ A ⊗ (B ⊗ C), and (A\C)/B ≃ A\(C/B), since both sides represent the same multimaps.
 - **Functoriality.** A ⊗ – acts on lax cells and – ⊗ B on oplax cells.
 - **Tensors with groupoids.** If one of A, W is a groupoid, A ⊗ W ≃ A × W, by the lemma on groupoids and (C1′).

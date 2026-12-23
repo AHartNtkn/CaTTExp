@@ -2,6 +2,8 @@
 
 *2026-12-23, thread "Review the conservativity reduction proof", at the coordinator's request. It follows R-1 of `reviews/kernel-summary-whole-reading-2026-12-23.md`. Argument level. Read (`reviews/arrows-into-limits-as-shapes-check-2026-12-23.md`: both directions right, A-1 and A-2 repaired, P-1 to P-5 applied). Consequences read (`reviews/arrows-into-limits-as-shapes-consequences-check-2026-12-23.md`, C-1 to C-3 applied). §§2 and 4 unread. The decision about the sheet belongs to "Make the kernel uniform in CaTT style". I = ⟦D¹⟧. f ; g is f first.*
 
+> **Update, later on 2026-12-23:** (tensor) is now derived from the rule for the free arrow, sheet §6 (arrow), and stands in §11.
+>
 > **On the sheet since 2026-12-23** as (tensor), §8, stated for lists of pasting contexts and with the polygraph displayed and checked in place of computed. The clause is (lift→) and (unit→) of §11. Read three times: `reviews/arrows-into-limits-as-shapes-check-2026-12-23.md` (the equivalence, with repairs A-1 and A-2), `reviews/arrows-into-limits-as-shapes-consequences-check-2026-12-23.md`, `reviews/shape-form-metatheory-check-2026-12-23.md`. The pairs (1, j) alone carry the strength.
 
 ## 0. Result

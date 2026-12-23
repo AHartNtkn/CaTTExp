@@ -8,7 +8,7 @@ There are two sources.
 - **First and last structures** (§9.3). A *signature* is a list of operations and cells on a variable object. One rule gives its first structure, the one with a map to every other structure, and its last one, the one with a map from every other. Limits, function objects, streams and the groupoid core are last structures. Colimits, free objects, ℕ, truncations and higher inductive objects are first structures. The notation is ∀Δ for the last structure and μΔ for the first one, as in chapter 6.
 - **Descent** (§9.2). A family of ω-categories over a glued object is the same as families over the pieces that agree on the overlap. This does not follow from the first rule.
 
-The other assumptions are about single objects and maps: (img) and (cells) in chapter 6, §6.8, and (prod) and (tensor) in chapter 8, §8.0. Some results below use them too.
+The other assumptions are about single objects and maps: (img) and (cells) in chapter 6, §6.8, and (prod) in chapter 8, §8.0. Some results below use them too.
 
 None of this needs a universe. Induction, for example, comes from the universal property of ℕ, and a family over B is a map into B.
 
@@ -200,7 +200,7 @@ A **structure** of Δ on A, or **model**, gives a value to each entry, with A fo
 *Why (nat-β) and (unit-β) are needed.* Without them nothing says which cells p⟨h⟩ and p⦃h⦄ are. For example, refl⦃h⦄ could be a loop that no rule decides. They play the role of (coh-β).
 
 **Inputs beside the carrier.** A multimap has several inputs, and the rule has to say what it means that a first or last structure is one of them. It says so in two cases.
-- *Disks,* (shape): a k-cell between multimaps (X, Y ▸ A), with k ≥ 1, is the same as a multimap with one more input, (X, ⟦Dᵏ⟧, Y ▸ A). So everything that the rule says about maps holds for cells of every dimension.
+- *The free arrow,* (arrow): for I := ⟦D¹⟧, a j-cell between multimaps (X, I, Y ▸ A), in the gap before I, is the same as a j-cell at each end of I and a (j+1)-cell between them (chapter 8, §8.0). It follows that a k-cell between multimaps (X, Y ▸ A) is the same as a multimap with one more input, (X, ⟦Dᵏ⟧, Y ▸ A). This is (shape). So everything that the rule says about maps holds for cells of every dimension.
 - *Function objects:* a multimap (A, W₁, …, Wₙ ▸ C) gives a multimap (W₁, …, Wₙ ▸ A\C), and the same for C/A.
 
 The other cases follow, by passing the other inputs into the target (sheet §11, "Structures in multimaps"). *Example:* two multimaps (V, W ▸ A) and (V, W ▸ B) give one multimap (V, W ▸ A × B), because they are maps V ⊗ W → A and V ⊗ W → B.

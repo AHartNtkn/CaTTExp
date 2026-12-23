@@ -106,3 +106,28 @@ No kind in §10.3 covers this. The slots are disjoint, but the two steps are not
 |---|---|
 | M1, M2 and the detail in §10.9 step 4 | CCB |
 | Independent reading of §10.9 and of rows 3, 4 and 5 of §10.8's list, with M1 and M2 | "Prove the whole kernel sound" (reading them now) |
+
+## 8. Clause 1 and the measure, as of §10.12 (2026-12-23, PR 2812)
+
+*First, a correction of §7:* nested steps are filled by Lemma OTS and not by `coh` (second reading, M1). I had missed this. The names M1 and M2 in §7 are not those of the second reading.
+
+**Clause 1 is right, but its list of heads is short.** Also needed, each lowering the residual depth or the size:
+- ev(S, g) into a residual: push into the head of S;
+- a slot action: the uncurried action at (·, η);
+- ind(d; e): it goes to ind(test of d; e), joined by (ind);
+- a lim-tuple (its component), and the (DES) inverses (the inverse of the test).
+
+**The measure does not decrease in two cases.** Neither is an obstruction, since a different recursion covers both.
+1. *An argument into a residual, used at a face.* Let a : ⊤ → W/⟦D¹⟧ and let g be an end of ⟦D¹⟧. Then ev(a, g) is an object, of uncurried dimension 0, and a has uncurried dimension 1. "Arguments first" calls N on a, which is larger.
+2. *A path argument of higher dimension than the term.* In ind(d; e) the motive need not use the moved variable, and then e can have any dimension. c(e) is still needed.
+
+**Repair: no measure.** Make Lemma OTS the definition, not a lemma after it. Define the square of an open term u in an environment of normalized cylinders, by recursion on the syntax of u, indices of coherences included. Put c(T) := the square of T in the empty environment.
+- *At a tensor of shapes,* a normalized cylinder is what it is now.
+- *At a residual or a lim,* a normalized cylinder is the family of its tests, at every generic cell and every face. This is by recursion on the object. So Λt in an environment is the family of the squares of t in the extended environments, and ev is application. Case 1 disappears.
+- *Arguments* are proper subterms, whatever their dimension. Case 2 disappears.
+- *Boundaries.* The boundary of coh_{Δ,A}[σ] is evaluated as the terms of A in the environment given by σ. These terms are parts of the index, so the recursion decreases. It agrees literally with the square of the substituted boundary, because the evaluation is compositional.
+- *At a composite argument* coh[g⃗], the body is evaluated once at each g_i. Each evaluation is on the same, smaller body.
+
+This is the usual proof by computability. The clauses, the critical pairs and their fillers stay as they are; only the order of recursion changes.
+
+**Verdict.** With this order of recursion and the longer list of heads, clause 1 is right, and I know of no gap in Lemma P_𝒞. The order of recursion is again my own argument. It should be read once by someone else, when it is written in (CCB).

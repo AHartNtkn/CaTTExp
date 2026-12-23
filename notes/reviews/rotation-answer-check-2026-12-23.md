@@ -1,6 +1,6 @@
 # Check of the answer to the rotation prompt, question 1 (S125, D33)
 
-*2026-12-23. Thread "Check kernel derivations and decidability", at the coordinator's request. By hand, argument level, with the finite checks run. Read: `conjectures/outbox/rotation-in-iterated-segal-en-analysis.md` (here "Analysis") and `-braids.md` (here "Braids"), against the prompt `rotation-in-iterated-segal-en.md` and its Known facts as read in `lemma-delta-and-rotation-prompt-check-2026-12-23.md`. The adjoints note (question 2) is not part of this reading. The places to press were:*
+*2026-12-23. Thread "Check kernel derivations and decidability", at the coordinator's request. By hand, argument level, with the finite checks run. Read: `conjectures/answered/rotation-in-iterated-segal-en-analysis-2026-12-23.md` (here "Analysis") and `-braids.md` (here "Braids"), against the prompt `rotation-in-iterated-segal-en.md` and its Known facts as read in `lemma-delta-and-rotation-prompt-check-2026-12-23.md`. The adjoints note (question 2) is not part of this reading. The places to press were:*
 - *the equivalence (1) between product representations of the order operad P and reduced m-fold Segal objects;*
 - *the sign lemma;*
 - *contractibility of the rank choices for a whole simplex;*

@@ -150,3 +150,15 @@ This is an argument, not the finite search the author asked for. Test 2, an enum
 - (Red) in dimension ≥ 3 holds given (N′) with B-3, (LF), (Unit) at cuts j ≥ 2, and the induction on faces.
 - Proposition C of `g-loops-lemma-o-2026-12-22.md` is the right first try for the induction on faces, as the author says. With (LF), matched factors whisker by the same left-first pasting of face values. So their whiskers agree as terms, not just up to (Red) on faces.
 - No pair of terms the surface identifies is known to differ.
+
+## 9. Addendum: B-3′ (`g-loops-all-shapes-2026-12-22.md` §5.2, spec §5.4.2, PR 2455)
+
+**The objection is right.** B-3 as I worded it is not met by (LF). Take an index variable a with β and δ side by side in its boundary, written right-first. The boundary coherence ι_S interchanges them and has no leg among its arguments.
+
+**One correction to the example.** At β ↦ 1, ι_S does not become ≈ 1. Clause (ii) never applies to an interchanger (`shape-unifier-reduction-check` §2). ι_S stays in the reduced list and is only *joined* to 1, by a removal u. Lemma U makes that removal available over the head's scheme (`lemma-u-check-2026-12-23.md`). This makes the matching easier, not harder.
+
+**B-3′ is enough for Lemma B, with two points made explicit.**
+1. *The two classes stay apart after γ.* A partner factor has a leg among its arguments, and legs are variables of the cone that never collapse (§7, the correction to Lemma E). An h-local factor has only index cells as arguments. So after any γ, each surviving factor is recognised as h-local or as a partner factor. Steps 2–4 of Lemma B count only partner factors. The h-local factors are placed by their position in Π(h) relative to the anchor p_X of their own node, which never collapses.
+2. *Different instances at matched nodes.* The claim "the reduced lists drop the same h-local factors at nodes with the same occurrence" holds when w and w′ have the same instance of h at the node. When they do not, for example after (A) or (D₀) changes the whisker (B-1), the h-local factors of the two instances are not matched factor by factor. They are compared inside the node by the generic comparison of the two heads' values over one scheme. That is point 3 of §4.5, by HSS over S_h, or by Lemma U where an argument is a unit. Lemma B is only asked for partners and blocks, so this does not affect it.
+
+With these two points, (LF) with (N′) and B-3′ gives Lemma B.

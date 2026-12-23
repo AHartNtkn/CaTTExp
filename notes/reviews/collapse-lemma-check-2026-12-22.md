@@ -230,3 +230,58 @@ It runs all three checks: the allowed kinds, (N) and Γ′ pasting. Up to word s
 Then π is the iterated pruning substitution of Finster–Rice–Vicary (LICS 2022, §4), up to renaming. P//C is pasting by their pruning lemma.
 
 Dimension 1, the top dimension and the whisker slots with a surviving generator prove (a) at those positions. (b) and (c), and (a) at identity arguments, boundary slots and fully collapsed whisker words, are open. They are written as a general prompt: `conjectures/outbox/unifiers-of-coherence-words-are-prunings.md`.
+
+### 4.7 In-house attempt on the open sub-case, and what depends on it (2026-12-23)
+
+**What the lemma is used for.** The collapse lemma says that if w ≈ w′ by A, U and D₀ and w[σ] = w′[σ] literally, then κ[σ] = coh_{P, w → w′}[σ] is joined to the identity by a coherence of T. Its proof factors σ as π ; τ, with π the most general unifier, and joins κ[π] to 1 over the target Γ′ of π. That join needs Γ′ to be contractible, which is what pasting gives. The lemma is used in three places:
+- **Conservativity, step 2** (`conservativity-reduction.md` §11 table). The elaborator carries a transport through a specialization that erases a conversion, at BREP's and INIT's specialized premises (the cone cell, and β at a model).
+- **Step 4, (B′)** (same table). A collapsing loop of conversions under a former gives the `inv` 2-cell Θ : κ ⇒ 1 that (CYL-ind) is applied to.
+- **(N3)** of the third attempt at step 7. This is used only for Cone and Tr_n, and only if G1 is withdrawn. Theorem G (§4.6 of `desc-cocone-route-check`) uses no unifier, so step 7 does not depend on the lemma at present.
+
+**If the open sub-case is false,** some full ≈-pair in dimension ≥ 2 has an mgu whose target Γ′ is not pasting. Then:
+- The proof above fails for that pair, but the lemma itself need not fail.
+- An endo-coherence over a non-contractible Γ′ can be non-trivial. The Eckmann–Hilton braid is the standard example. So the lemma would need either another unifier with a pasting target through which σ factors, or a direct argument for that pair.
+- If neither exists, steps 2 and 4 hold only for conversions whose collapsing unifiers are prunings. The surface would then have to record such conversions, instead of erasing them, under BREP and INIT specializations, in dimension ≥ 2. Dimension 1 and every A- or D₀-step are unaffected: U1 covers dimension 1, and A- and D₀-steps never collapse.
+
+**Routes tried in house.**
+1. *Positional list invariant (U1 generalized).* This works wherever a surviving top cell records the position. At identity arguments, boundary slots and fully collapsed whisker words, no surviving content records the position. A disagreement there is constrained only by the types of its neighbours.
+2. *Semantic constraint.* π equalizes [w|_p] and [w′|_p] in 𝔉(Γ′) at every position p. In Steiner chains, this says that the difference of the two chains at p lies in the span of the cells that π kills or identifies. That is a restatement of (a)–(c) in chain form, and it is not a proof. It does show that (a) for a disagreement (x, t) with t compound reduces to: the chain of t at p, minus that of x, is supported on C. This holds at every position with a surviving cell, which is U1's case.
+3. *Stepwise collapse, as in Theorem G's R1.* Split κ into single steps κ_i over their own head schemes Q_i. Under σ, each U-step whose argument becomes a unit is a coherence over Q_i//X_i, which is pasting by the FRV pruning lemma (Lemma U is the same mechanism). This joins each κ_i[σ] to something over a pasting scheme. The composite still lives over the common target of σ, so joining it to 1 needs contractibility there, which brings back the original question. The route works only if there is a chain from w to w′ through words that all become literally equal after σ. Example: comp(f, 1_b) → f → comp(1_a, f) at f ↦ 1_a passes through f[σ] = 1_a ≠ comp(1_a, 1_a). So that is not available in general either.
+
+**Where this leaves it.** The three routes reduce the open sub-case to the same statement: π is a pruning, conditions (a)–(c). None of them proves it. The outbox prompt `conjectures/outbox/unifiers-of-coherence-words-are-prunings.md` states it, and its fallback Q2 asks only for Γ′ to be pasting. A weaker statement would also suffice for the lemma: σ factors through some unifier with a pasting target. I have added it to the prompt as Q2′.
+
+### 4.8 Q2′, reformulated and tested (2026-12-23)
+
+**Q2′ is a statement about the target of π alone.** Suppose σ = π factors as τ ∘ ρ with ρ = r ∘ π and Q pasting. Then τ ∘ r fixes every variable of Γ′. A word whose substitution is a variable is a variable, so r sends variables to variables, injectively. It also preserves types, so the faces of Γ′ are variables, because those of Q are. So:
+- Q2′ holds iff Γ′ is isomorphic to a face-closed sub-context of a pasting context.
+- In particular Q2′ implies (N). An unmoved variable with a collapsed face would have a unit word as a face.
+- Q2′ is strictly weaker than "Γ′ is pasting". For example, two parallel 1-cells without the 2-cell between them is not pasting, but it embeds.
+
+**Test.** `hunt2.py` adds three dimension-2 contexts:
+- a chain of two 2-cells beside a third 2-cell;
+- two disks joined by a bare 1-cell;
+- a chain of two 2-cells whiskered on both sides.
+
+Up to word size 28 it finds 219 + 44 + 179 unifiable pairs. None has an (N) violation, so none is a counterexample to Q2′. Every image is even pasting.
+
+**A route to try next: rigidity of displayed slots.** At a displayed boundary slot of a head applied to a variable argument, the slot holds that variable's face literally, because typing in a CaTT-style syntax is syntactic. So a disagreement at a boundary slot between a face of y and a unit word forces a disagreement at the neighbouring **argument** slot, between y and an argument with a unit-word face. If that argument is compound, y goes to a compound word, so by (a) y is collapsed. If it is a variable, the same step applies to its face, which is lower. This is an induction on dimension that would give (N) from (a) at argument slots. It needs the mgu to be well typed, which is the point left open in §4.2. Not written out yet.
+
+### 4.9 Corrections after the cold read of the prompt (2026-12-23)
+
+An outside reader of the outbox prompt found four errors in how (a)–(c) were stated. I checked each by hand, and each is right:
+1. **π is not p_C literally.** For f : a → b, w = comp(f, comp(1_b, 1_b)) and w′ = comp(comp(1_a, 1_a), f) have the mgu b ↦ a, f ↦ comp(1_a, 1_a). The correct conclusion is: the target is P//C, and [π(x)] = [p_C(x)]. The same holds for the dimension-1 statement in §4.1, which should also say "the mgu" and not "any unifier".
+2. **(c) must exclude C.** On a → b → c, w = comp(comp(f, 1_b), comp(g, 1_c)) and w′ = comp(comp(1_a, f), comp(1_b, g)) give π(f) = π(g) = 1_a, while the relation generated by faces only gives a ~ b ~ c.
+3. **"[π(x)] is an identity" needs a meaning before the target is known to be pasting.** C is now defined syntactically, by degenerate terms.
+4. **P//C needs more than upward closure.** It also needs: for z : u → v in C of dimension ≥ 2, u ∈ C iff v ∈ C. P//C is now defined directly, as a quotient by ~_C.
+
+The searches of §§4.4–4.8 tested three things: the kinds of moved variables, which is (a); upward closure; and whether the target is pasting. They did not test (c) in its old literal form, which is why item 2 did not show up. Every finding of §§4.7–4.8 holds with the corrected statement, because the three routes and Q2′ concern only (a), (b) and the target. The corrected statement is the prompt's Q1.
+
+### 4.10 Second cold read (2026-12-23)
+
+Applied after checking each point.
+- **P//C and p_C** are now defined with C free of objects, and p_C by induction on dimension. The old definition gave no class to u in z : u → v when u ∈ C.
+- **Q2′.** The equivalence in §4.8 ("embeds, closed under faces") is only **necessary**. A map out of a sub-context need not extend. The correct form: π factors through a well-typed unifier τ with a pasting target, equivalently the target of π is a retract of a pasting context. The consequence that Q2′ implies (N) still holds.
+- **Top dimension.** The list argument needs the two words to list their n-cells in the same order. For n ≥ 2, interchange can reorder them. U1_top2 is proved under that hypothesis, so the top-dimensional claim is observed, not proved, in general. §4.1's dimension-1 claims are unaffected.
+- **Other fixes:** the citation (pruning is a pasting context by construction, and Lemma 11 gives the factorisation), faces of composite words, an idempotent mgu, "prove also that π is well typed", and notation.
+
+The prompt is now frozen.

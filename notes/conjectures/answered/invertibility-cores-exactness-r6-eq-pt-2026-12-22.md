@@ -247,4 +247,4 @@ The fibre at 1 is $D$. The fibre at 0 is equivalent by source evaluation to $Y$,
 - *Check of (EQ-pt) independence*, §§4–5, for the hom-closure question
   <https://github.com/AHartNtkn/CaTTExp/blob/a53dcdf837e651166d7989b5b17742e212b422a4/notes/reviews/eq-pt-independence-check-2026-12-22.md>
 - *Do groupoid-parametrised globes detect equivalences?*, items 1–8 and the finite-level reduction
-  <https://github.com/AHartNtkn/CaTTExp/blob/a53dcdf837e651166d7989b5b17742e212b422a4/notes/conjectures/outbox/invertibility-cores-exactness-r6.md>
+  <https://github.com/AHartNtkn/CaTTExp/blob/a53dcdf837e651166d7989b5b17742e212b422a4/notes/conjectures/answered/invertibility-cores-exactness-r6-final-prompt-2026-12-22.md>

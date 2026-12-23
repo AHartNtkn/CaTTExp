@@ -7,6 +7,8 @@ Import ListNotations.
 Definition is_inv m := match m with inv => true | _ => false end.
 Definition is_ps m := match m with ps_mark => true | _ => false end.
 Definition is_scheme n m := match m with scheme k => Pos.eqb n k | _ => false end.
+Definition is_mix lo gap hi m :=
+  match m with mix a b c => Nat.eqb lo a && (Nat.eqb gap b && Nat.eqb hi c) | _ => false end.
 
 Definition grpd_le (h : nat) (m : mark) : bool :=
   match m with

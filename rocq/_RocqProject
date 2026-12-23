@@ -105,6 +105,7 @@ Kernel/SubResults.v
 Kernel/SubFuel.v
 Kernel/SubExamples.v
 Kernel/DualIndex.v
+Kernel/DualMarks.v
 Kernel/GAbs.v
 Kernel/GAbsNatural.v
 Kernel/GAbsResults.v
@@ -169,6 +170,8 @@ Kernel/Certificates.v
 Kernel/CertificateExamples.v
 Kernel/FibBlock.v
 Kernel/SchemeMarkExamples.v
+Kernel/Gap.v
+Kernel/GapMarkExamples.v
 Kernel/MultimapExamples.v
 Kernel/SlotCohExamples.v
 Kernel/GlobeTensorExamples.v

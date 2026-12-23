@@ -4,7 +4,7 @@ Two kinds of context appear in the kernel.
 - The context of a **coherence** must be a pasting context. That is decidable and is the only shape check `coh` makes (chapter 1, §1.3).
 - Every other well-formed context is a finite computad: variables whose boundaries may be arbitrary terms. Such contexts are the **bases** of diagrams, weights and limits (chapter 6). The kernel reads them **weakly** and checks nothing beyond well-formedness.
 
-The question this chapter settles is whether a base must be *homotopical* (its free strict ω-category F(Γ) agreeing with its free weak one Free(Γ)). It need not, and the kernel never mentions homotopicality. It enters only above the kernel, as a decidable test `⊢hpol` that lets a checker skip a resolution (§4.4).
+The question this chapter settles is whether a base must be *homotopical* (its free strict ω-category F(Γ) agreeing with its free weak one Free(Γ)). It need not, and the kernel never mentions homotopicality. It enters only above the kernel, as a decidable test `⊢hpol` used for reports and by producers (§4.4).
 
 ## 4.1 Coherence contexts
 
@@ -57,9 +57,9 @@ The weak reading needs the finite-presentation theorems for totals of weights to
 
 **Status.** Proposition W and Lemma Loc-total: **proved** (verified researcher answer, `notes/conjectures/answered/fibration-presentations-characterization-r4-2026-11-20.md`, Response 1). **Source:** `notes/design-decisions.md` §2.5; ledger B14, B25.
 
-## 4.4 Above the kernel: the fast path ⊢hpol
+## 4.4 Above the kernel: the test ⊢hpol
 
-**Layer.** This section is **not part of the kernel**. No kernel rule mentions ⊢hpol, and a kernel with only §4.1–4.3 derives exactly the same judgments. ⊢hpol is an optimisation inside the kernel checker, not a producer: it changes what the checker computes (Γ serves as its own resolution) but not what it accepts. So it belongs to the trusted base (§0.5, `notes/trust-policy.md` §4.1), and each base rule is enabled only once its correctness obligation below is formalized. Without the fast path, the checker computes a resolution, or checks one supplied by a producer.
+**Layer.** This section is **not part of the kernel, nor of its checker**. No kernel rule mentions ⊢hpol, and the checker does not use it: a weight over a base is presented over a resolution, which the checker computes or which a producer supplies and the checker checks (§4.3). ⊢hpol is a test on contexts for tools above the kernel. A report can say which bases it accepts, and a producer can use it to choose the resolution it supplies.
 
 **Test.** An inductive test Γ ⊢hpol in the style of ⊢ps.
 
@@ -78,21 +78,19 @@ Closure rules, each a proved closure theorem:
 - adjoining 1-generators in dimension 2;
 - adjoining fresh globes along two vertices (vertex-attachment lemma).
 
-**Its only effect.** When Γ ⊢hpol, the checker presents a weight over Γ using Γ itself instead of a resolution (§4.3). Failing to derive it changes only the size of the presentation, never what is derivable.
-
-**Correctness obligation (conservativity).** For each base rule and each closure rule: whenever the test accepts Γ, then F(Γ) ≃ Free(Γ), so the trivial certificate (Γ′ = Γ, W′ = ∅) of §4.3 is valid and the presentation over Γ is equivalent to the kernel's presentation over a resolution. This obligation is proved in Agda, once per rule. A rule whose obligation is not formalized is not part of the fast path. Until then, bases it would accept go through the kernel's resolution.
+**What acceptance means.** Γ ⊢hpol implies F(Γ) ≃ Free(Γ), so Γ itself would serve as a resolution. The checker does not rely on this implication, so it is not an obligation of the trusted base. It is a theorem about each base rule, cited or proved as below.
 
 **Decision procedure.** Each base rule is a decidable test on the context, and derivations are syntax-directed. The test is necessarily incomplete (§4.2). It grows as closure theorems arrive, with no change to the kernel.
 
 **Example.** The parallel pair and μ : a · a ⇒ a have ⊢hpol derivations (graph; positive path 2-polygraph). The bubble has none, and is still accepted as a base.
 
-**Semantics.** Γ ⊢hpol implies F(Γ) ≃ Free(Γ). That implication is the conservativity obligation.
+**Semantics.** Γ ⊢hpol implies F(Γ) ≃ Free(Γ). No rule or check depends on it.
 
 **Status.**
 - The decision procedure for the first base rule (positive path 2-polygraphs) is **Agda-checked** (`src/CaTTExp/Lim/Hpol.agda`).
 - That the test selects exactly that class is **proved** in the module (`hpol-sound`, `hpol-complete`).
-- The obligation for that rule is **open**. Its homotopicality is cited from Chanavat (Cor. 3.39), not formalized. Plan: `notes/hpol-obligations.md` (combinatorial core by Stong dismantling; bridge by relative coherence RC_id(∞) in Agda).
-- The remaining base rules and the closure rules are not formalized, neither tests nor obligations. This is not pursued, because nothing in the kernel uses the fast path (ledger B25, B26).
+- For that rule the implication is not formalized. It is cited from Chanavat (Cor. 3.39). A plan for a formal proof: `notes/hpol-obligations.md` (combinatorial core by Stong dismantling; bridge by relative coherence RC_id(∞) in Agda).
+- The remaining base rules and the closure rules are not formalized, neither the tests nor the implications. This is not pursued, because nothing in the kernel or its checker uses the test (ledger B25, B26).
 
 **Source.** `notes/design-decisions.md` §2.2, §2.7.
 
@@ -108,7 +106,7 @@ The encoded cone-recognition rules accept the lax cone over the bubble σ : 1_x 
 - *Option A: never.* The elaborator tries the base rules, and if they fail it builds a resolution silently. Nothing to learn; presentation sizes can jump without explanation.
 - *Option B: as an optional annotation* the user can write to assert the fast path, with an error if it does not derive. Lets an author pin presentation size; one more concept.
 - *Option C: as a report only.* The elaborator states which path it took for each limit. Explains sizes without adding syntax.
-- **Decision (evidence: `notes/surface-decisions.md`):** Option C (report only). By §4.4, ⊢hpol changes presentation sizes and never what is derivable, so an annotation (B) would assert a performance property in the source. Tested with 2-dimensional diagrams in the checker: each such base gets a report line naming the ⊢hpol rule or why none applies, with no verdict change (`checker/vignettes/14-diagrams.ktt`; `notes/kernel-checker.md` K13).
+- **Decision (evidence: `notes/surface-decisions.md`):** Option C (report only). By §4.4, ⊢hpol is outside the kernel and never changes what is derivable, so an annotation (B) would assert something no rule reads. Tested with 2-dimensional diagrams in the checker: each such base gets a report line naming the ⊢hpol rule or why none applies, with no verdict change (`checker/vignettes/14-diagrams.ktt`; `notes/kernel-checker.md` K13).
 
 **Q4.2. How bases are written.** The kernel takes any well-formed context.
 - *Option A: as contexts.* Uniform with the rest of the kernel; a base such as μ : a · a ⇒ a needs the composite a · a written as a coherence term.

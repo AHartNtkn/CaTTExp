@@ -135,5 +135,5 @@ As a term: S is σ followed by the projection Cyl → ⟦D¹⟧. For each N it i
 ## 6. Owners
 
 - This note and the k-cores: "Get the groupoid core by comprehension" (S64(c⁗)(ix)).
-- The comparisons for the k-core term, the remaining gap, which is (EF) at the diagonal (`groupoid-core.md` §1.23): same owner, and the request `conjectures/outbox/invertibility-cores-exactness-r6.md`, held.
+- The comparisons for the k-core term, the remaining gap, which is (EF) at the diagonal (`groupoid-core.md` §1.23): same owner, and the request `conjectures/answered/invertibility-cores-exactness-r6-final-prompt-2026-12-22.md`, held.
 - An independent check of this assembled write-up: to be arranged.

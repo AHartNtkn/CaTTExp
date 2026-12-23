@@ -14,7 +14,7 @@ Schemes are declared in blocks. The schemes of one block may refer to each other
 >
 > It occurs nowhere else: not in the parameters Π of a ∀-clause, neither as a mark nor inside a type; not in the type of an ∃-clause; not in the subject s of a ∀-clause. "Occurs" includes occurrences inside formers: in the marks of a FULL, in a marked variable of a bound context (BREP, μΔ, coh, ind), and in evidence.
 
-> **(COH₁).** A scheme passes the generic check of (S-coh₁) only if it has no ∀-clause with parameters, and every scheme named by its clauses passes too. The same restriction holds for (S-intro) and for the conclusion of a certificate.
+> **(COH₁).** A scheme passes the generic check of (S-coh₁) only if it has no ∀-clause at all, neither one with parameters nor a parameter-free mark clause, and every scheme named anywhere in its clauses, inside formers included, passes too. *(Corrected 2026-12-23 by the independent reading, `reviews/scheme-declarations-check-2026-12-23.md`: the first version excluded only ∀-clauses with parameters, and P(t : u → v) := (u ; 1_y) Inv then passed and collapsed the kernel.)* For (S-intro) and certificate conclusions the restriction stays at ∀-clauses with parameters, since there the user supplies the evidence for a mark clause. The same restriction holds for (S-intro) and for the conclusion of a certificate.
 
 Both are read off the declaration, so they are decidable.
 
@@ -84,7 +84,7 @@ Write P for the scheme of §4. The argument has two halves.
 | (S-coh₁) | refused by (COH₁) |
 | (CYL-ind) at A := "the target carries P", so also (S-conj) | needs the base d, which is P-evidence at the start |
 | (EQ-pt) | concludes `inv` only. The candidate J := Full(E; x. c(x) P) → E, for E the arrows of S, would need P at a generic point |
-| FULL | P has only a ∀-clause into Inv, so it is certified as a property (`property-certificates.md`, (PC-∀)), and Full(⊤; t P) is a legal object [P t]. The first half is a map [P t] → [Inv t], so [P t]\[Inv t] has a point. (FULL-uni) for a map ([P t]\[Inv t]) → [P t] asks for P-evidence again |
+| FULL | P has only a ∀-clause into Inv, so it is certified as a property (`property-certificates.md`, (PC-∀)), and [P t] := Full(⊤; x. (x ; t) P), for t a cell between points ⊤ → Y, is a legal object (its body mentions the point, as FULL-form requires since ledger S93; the constant body of the first version, Full(⊤; t P), is refused and was not needed). The first half is a map [P t] → [Inv t], so [P t]\[Inv t] has a point. (FULL-uni) for a map ([P t]\[Inv t]) → [P t] asks for P-evidence again |
 | (PROP) | concludes that P is a property. It gives no evidence |
 | DESC₀, (LOC-fib), DESC^− | conclude `cocart` and `cart` only |
 
@@ -122,4 +122,4 @@ PR 2423 put the condition on Π into spec §3.9, the kernel sheet and the settin
 ## 8. Open
 
 - §5.2 for occurrences in clause types and subjects. It matters only without (SCH), which is now in the spec.
-- An independent reading of §§3 and 5. The coordinator assigns it.
+- An independent reading of §§3 and 5: **done** (`reviews/scheme-declarations-check-2026-12-23.md`): §3 and §5.1–5.2 correct; (COH₁) corrected for parameter-free mark clauses. `coh1_ok` in Rocq to follow ("Review the Rocq port").

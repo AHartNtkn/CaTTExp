@@ -114,8 +114,8 @@ From `rules-from-wanted-results.md` §§6.2, 6.3, with one repair. Σ is a signa
 (form)     U : ⋆,   υ : Σ[U]
 (lift)     σ : Σ[A]                       ⟹   [σ] : υ → σ  (first)    [σ] : σ → υ  (last)
 (unit)     [υ] ≡ 1
-(nat)      Γ, Σ ⊢ c : S ▸ T,  h : σ → τ   ⟹   nat_c(h) : c[σ] ; T(h) ≡ S(h) ; c[τ],    and one level up for cells
-(nat-β)    nat_c(1_σ)  ≡  the coherence cell  c[σ] ; T(1) ≡ S(1) ; c[σ],                 σ any structure, and one level up for cells
+(nat)      Γ, Σ ⊢ c : S ▸ T,  h : σ → τ   ⟹   nat_c(h) : c[σ] ; T(h) ≡ S(h) ; c[τ],    and for cells c of every dimension, relative to their ends
+(nat-β)    nat_c(1_σ)  ≡  the coherence cell  c[σ] ; T(1) ≡ S(1) ; c[σ],                 σ any structure, and for cells c of every dimension
 ```
 - *Linear* sources in X are X itself, S ⊗ K, K ⊗ S, K × S, S ×_G K over a groupoid G, |S| and |S|_k, for S linear and K over Γ. |W| is needed for the core, which is the last structure of (W, e : |W| → Y). It is linear because |–| is a left adjoint.
 - *Covariant* expressions are built from objects over Γ and carriers by the clauses for `lim` and for linear expressions. A map acts on them.
@@ -142,7 +142,7 @@ This is the same defect that (coh-β) repairs for the coherence rule, and the re
 
 - This is the Yoneda argument: a morphism out of σ is reached from 1_σ. No first or last structure is used, so it holds for both directions alike, and there is no condition on S and T beyond that maps act on them. It includes the source |X| and the target ⊤ ⊔ X, which the proof in `rules-from-wanted-results.md` leaves out.
 - It uses (nat) for Σ_σ, which has the entry h : A → X and cells between maps S(A) → T(X). So (nat) must be stated for every covariant signature, and not only for those that have a first or last structure.
-- For a cell c the argument is the same one level up, with (nat-β) for cells.
+- For a cell c the argument is the same, one dimension up each time. So (nat-β) is needed at cells of every dimension. If it stopped at dimension n − 2, a second reading with an n-cell loop E : 1_X ≡ … on the sphere would come back at c of dimension n − 1 (`canonicity-new-kernel-assembled.md` §10.3).
 - In particular nat at an entry d of Σ is h_d.
 
 **Composites.** nat_c(f ; h) is the composite of nat_c(f) and nat_c(h). Fix f : ρ → σ and σ in the context, and vary h : σ → τ as in the lemma. The two cells differ by a loop, and at h = 1_σ it is trivial by (nat-β). So it is trivial at every h.
@@ -206,7 +206,7 @@ Wanted, by the default to the most general version. The same rule gives them, as
 4. Existence of last structures, with entries that are cells. **Read for `lim` targets: it holds** (same review, §§2, 4). By colimits of structures it also holds for other targets, such as ⊤ ⊔ X, whose last structure is the conatural numbers, in presentable models (`reviews/binder-and-one-rule-check-2026-12-23.md` §6.2).
 5. Lemma U and "Composites" above.
 6. Whether an object of cells with inverses all the way up, formed as a last structure, clashes with (eqv), where the depth is finite. The argument above says no. Owner: "Prove the whole kernel sound".
-7. Canonicity with (nat), (nat-β) and last structures. Owner: "Build comparison cells for closed binders".
+7. Canonicity with (nat), (nat-β) and last structures. **Argued: it holds, in both directions** (`canonicity-new-kernel-assembled.md` §10). Being read by "Prove the whole kernel sound".
 
 **The four comparisons** (§7 there). I take both reductions. A product is the tensor with its mixed cells inverted, for lists of any length, and (A1) and (C1′) are lengths 0 and 2. Img and Core are inverse to each other, which is (img) and (gen).
 

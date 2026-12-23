@@ -104,12 +104,13 @@ Proof.
   destruct t as [x| |]; try discriminate. rewrite !andb_true_iff. intros [[c d] _]. split; [split; assumption|].
   apply Nat.leb_le in c. apply Nat.ltb_lt in d. unfold sort_at. rewrite stars_at by lia. rewrite andb_true_r. apply Nat.leb_le. lia.
 Qed.
-Lemma cov_stars Γ G m C : c_covariant structure (same_head eq_name) (len G) (len Γ) (stars Γ m) C = true -> c_covariant structure (same_head eq_name) (len G) (len G) (stars G m) C = true.
+Lemma cov_stars Γ G m C : c_covariant structure (same_head eq_name) (Kernel.multimap (N := N)) (len G) (len Γ) (stars Γ m) C = true -> c_covariant structure (same_head eq_name) (Kernel.multimap (N := N)) (len G) (len G) (stars G m) C = true.
 Proof.
   unfold c_covariant. rewrite !stars_len. replace (len Γ + m - len Γ) with m by lia. replace (len G + m - len G) with m by lia.
-  destruct (bottom_of C) as [[s t]|]; [|discriminate]. rewrite !andb_true_iff, !orb_true_iff. intros [a [[b|b]|b]]; split; auto.
-  - left. right. now apply (tau_stars Γ).
-  - right. destruct (ext_args _ _ t) as [[[[[N0 P0] n0] X0] x0]|]; [|discriminate]. apply andb_true_iff in b as [b1 b2]. apply andb_true_iff. split; [exact b1|now apply (tau_stars Γ)].
+  destruct (bottom_of C) as [[s t]|]; [|discriminate]. rewrite !andb_true_iff, !orb_true_iff. intros [a [[[b|b]|b]|b]]; split; auto.
+  - left. left. right. now apply (tau_stars Γ).
+  - left. right. destruct (ext_args _ _ t) as [[[[[N0 P0] n0] X0] x0]|]; [|discriminate]. apply andb_true_iff in b as [b1 b2]. apply andb_true_iff. split; [exact b1|now apply (tau_stars Γ)].
+  - right. revert b. apply open_head_mono; [exact (fun a h => h)|]. intros a0 h. now apply (tau_stars Γ).
 Qed.
 Definition frame_ix Γ m G g C : Data H := d_ctx (stars Γ m) [] (d_ctx G [] (d_sub g (d_ty C d_nil))).
 Definition plain_ix G m C : Data H := d_ctx (stars G m) [] (d_ty C d_nil).
@@ -118,7 +119,7 @@ Theorem nat_row Γ m G g C r : sub_len g = len Γ -> rows (nat_ (len Γ)) (frame
   { r' | rows (nat_ (len G)) (plain_ix G m C) = Some r' /\ arity r' = arity r /\ result r' = result r }.
 Proof.
   intros lg. unfold frame_ix, plain_ix. cbn [kernel_rows grpd_rows]. unfold st_rows. cbn [s_kind s_first s_q s_i framed]. rewrite !stars_take, !stars_any. cbn [andb].
-  destruct (c_covariant structure (same_head eq_name) (len G) (len Γ) (stars Γ m) C) eqn:cv; [|discriminate]. rewrite (cov_stars _ _ _ _ cv). cbn [andb Nat.eqb]. intros [= <-].
+  destruct (c_covariant structure (same_head eq_name) (Kernel.multimap (N := N)) (len G) (len Γ) (stars Γ m) C) eqn:cv; [|discriminate]. rewrite (cov_stars _ _ _ _ cv). cbn [andb Nat.eqb]. intros [= <-].
   eexists. split; [reflexivity|]. cbn [arity result]. split; [|reflexivity].
   assert (li : sub_len (@ids H (len G)) = len G) by apply ids_len.
   rewrite !stars_len, !ncx_stars, (place_one Γ) by exact lg. rewrite (place_one G) by exact li.
@@ -129,7 +130,7 @@ Theorem natb_row Γ m G g C r : sub_len g = len Γ -> rows (natb (len Γ)) (fram
   exists C1 s x, result r = eqv C1 (former (nat_ (len Γ)) (frame_ix Γ m G g C) s) x /\ result r' = eqv C1 (former (nat_ (len G)) (plain_ix G m C) s) x }.
 Proof.
   intros lg. unfold frame_ix, plain_ix. cbn [kernel_rows grpd_rows]. unfold st_rows. cbn [s_kind s_first s_q s_i framed]. rewrite !stars_take, !stars_any. cbn [andb].
-  destruct (c_covariant structure (same_head eq_name) (len G) (len Γ) (stars Γ m) C) eqn:cv; [|discriminate]. rewrite (cov_stars _ _ _ _ cv). cbn [andb Nat.eqb]. intros [= <-].
+  destruct (c_covariant structure (same_head eq_name) (Kernel.multimap (N := N)) (len G) (len Γ) (stars Γ m) C) eqn:cv; [|discriminate]. rewrite (cov_stars _ _ _ _ cv). cbn [andb Nat.eqb]. intros [= <-].
   eexists. split; [reflexivity|]. cbn [arity result].
   assert (li : sub_len (@ids H (len G)) = len G) by apply ids_len.
   rewrite !stars_len, (place_one Γ) by exact lg. rewrite (place_one G) by exact li. rewrite !stars_instantiate.

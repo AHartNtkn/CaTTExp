@@ -43,14 +43,17 @@ Proof.
   rewrite (lookup_none_above E0 j ge). destruct (lookup E j) as [A|] eqn:lk; [|reflexivity].
   pose proof (no_carrier j A ge lk) as pl. destruct A as [|B a b|B a b]; try reflexivity. destruct B; try reflexivity. destruct a; try reflexivity. discriminate pl.
 Qed.
-Lemma classify_app q t : classify st same q E t = classify st same q E0 t.
+Lemma classify_app q t : classify st same mm q E t = classify st same mm q E0 t.
 Proof.
   destruct t; cbn [classify]; [now rewrite sort_at_app|..];
-    (destruct (negb _); [reflexivity|]); destruct (ext_args st same _) as [[[[[N P] n] [kk| |]] [dd| |]]|]; try reflexivity;
+    (destruct (negb _); [reflexivity|]);
+    (rewrite (open_head_ext st same mm (carrier_leaf q E) (carrier_leaf q E0)) by (intros [j| |] _; cbn [carrier_leaf]; [apply sort_at_app|reflexivity..]));
+    (destruct (open_head _ _ _ _ _ _); [reflexivity|]);
+    destruct (ext_args st same _) as [[[[[N P] n] [kk| |]] [dd| |]]|]; try reflexivity;
     now rewrite sort_at_app, ext_lookup_app.
 Qed.
-Lemma ext_below q t k d : classify st same q E0 t = Some (p_ext k d) -> d < len E0.
-Proof. intros c. destruct (classify_ext st same same_sound _ _ _ _ _ c) as (? & ? & ? & ? & _ & _ & _ & _ & _ & _ & _ & lk). exact (lookup_lt _ _ _ lk). Qed.
+Lemma ext_below q t k d : classify st same mm q E0 t = Some (p_ext k d) -> d < len E0.
+Proof. intros c. destruct (classify_ext st same mm same_sound _ _ _ _ _ c) as (? & ? & ? & ? & _ & _ & _ & _ & _ & _ & _ & lk). exact (lookup_lt _ _ _ lk). Qed.
 Lemma take_app e : e <= len E0 -> Brep.take e E = Brep.take e E0.
 Proof.
   intros le. induction D as [|D' IH A]; [reflexivity|]. cbn [app_ctx Brep.take len]. rewrite len_app.
@@ -70,15 +73,15 @@ Proof.
 Qed.
 Definition agree (f g : nat -> Tm K) := forall k, k < len E0 -> f k = g k.
 Lemma shat_app q src tgt hm hc hm' hc' t : agree hm hm' -> agree hc hc' ->
-  shat st same q E src tgt hm hc t = shat st same q E0 src tgt hm' hc' t.
+  shat st same mm q E src tgt hm hc t = shat st same mm q E0 src tgt hm' hc' t.
 Proof.
-  intros am ac. unfold shat. rewrite classify_app. destruct (classify st same q E0 t) as [[k|k d|]|] eqn:c; try reflexivity.
+  intros am ac. unfold shat. rewrite classify_app. destruct (classify st same mm q E0 t) as [[k|k d| |]|] eqn:c; try reflexivity.
   - apply classify_sort in c as [_ so]. unfold sort_at in so. destruct (lookup E0 k) eqn:lk; [|now rewrite andb_false_r in so].
     now rewrite (am k (lookup_lt _ _ _ lk)).
   - pose proof (ext_below _ _ _ _ c) as dl. unfold ext_index. rewrite take_app by lia.
     rewrite (prefix_args_app q (S d) src tgt hm hc hm' hc') by (lia || (intros; split; [apply am|apply ac]; lia)). reflexivity.
 Qed.
-Lemma all_parts_app q ts : all_parts st same q E ts = all_parts st same q E0 ts.
+Lemma all_parts_app q ts : all_parts st same mm q E ts = all_parts st same mm q E0 ts.
 Proof. induction ts as [|t ts IH]; [reflexivity|]. cbn [all_parts]. now rewrite classify_app, IH. Qed.
 Lemma list_parts_app q t : list_parts st same mm q E t = list_parts st same mm q E0 t.
 Proof. unfold list_parts. destruct (list_args same mm t); [apply all_parts_app|reflexivity]. Qed.
@@ -87,22 +90,22 @@ Lemma lpre_ext ps sa sb_ hm hm' Z g : (forall i k, nth i ps p_const = p_sort k -
   lpre mm ps sa sb_ hm Z g = lpre mm ps sa sb_ hm' Z g.
 Proof.
   intros h. unfold lpre. f_equal. generalize (sb_, g). induction (seq 0 (length ps)) as [|i l IH]; intros [cur f]; [reflexivity|].
-  cbn [fold_left]. destruct (nth i ps p_const) as [k|k d|] eqn:pi; [rewrite (h _ _ pi)|..]; apply IH.
+  cbn [fold_left]. destruct (nth i ps p_const) as [k|k d| |] eqn:pi; [rewrite (h _ _ pi)|..]; apply IH.
 Qed.
 Lemma whisk_app q src tgt hm hc hm' hc' A c : agree hm hm' -> agree hc hc' ->
   whisk st cell same mm q E src tgt hm hc A c = whisk st cell same mm q E0 src tgt hm' hc' A c.
 Proof.
   intros am ac. unfold whisk. destruct (cshape_of A) as [[|Sr Tg|ds Sr Tg]|]; rewrite ?(shat_app _ _ _ _ _ hm' hc') by assumption; try reflexivity.
-  rewrite classify_app, list_parts_app. destruct (classify st same q E0 Sr); [reflexivity|].
+  rewrite classify_app, list_parts_app. destruct (classify st same mm q E0 Sr); [reflexivity|].
   destruct (list_parts st same mm q E0 Sr) as [ps|] eqn:lp; [|reflexivity]. destruct (list_args same mm Sr) as [ts|] eqn:la; [|reflexivity].
   apply lpre_ext. intros i k pi. unfold list_parts in lp. rewrite la in lp.
-  pose proof (all_parts_sort st same _ _ _ _ _ _ lp pi) as so. unfold sort_at in so. destruct (lookup E0 k) eqn:lk; [|now rewrite andb_false_r in so].
+  pose proof (all_parts_sort st same mm _ _ _ _ _ _ lp pi) as so. unfold sort_at in so. destruct (lookup E0 k) eqn:lk; [|now rewrite andb_false_r in so].
   exact (am k (lookup_lt _ _ _ lk)).
 Qed.
 Lemma ctype_app q src tgt hm hc hm' hc' A : agree hm hm' -> agree hc hc' ->
-  ctype st cell same q E src tgt hm hc A = ctype st cell same q E0 src tgt hm' hc' A.
+  ctype st cell same mm q E src tgt hm hc A = ctype st cell same mm q E0 src tgt hm' hc' A.
 Proof. intros am ac. unfold ctype. destruct (cshape_of A) as [[]|]; now rewrite ?(shat_app _ _ _ _ _ hm' hc') by assumption. Qed.
-Lemma nat_head_app q e A : e <= len E0 -> nat_head st cell same q E e A = nat_head st cell same q E0 e A.
+Lemma nat_head_app q e A : e <= len E0 -> nat_head st cell same mm q E e A = nat_head st cell same mm q E0 e A.
 Proof. intros le. unfold nat_head. now rewrite take_app. Qed.
 Lemma one_f_app f q k : k < len E0 -> one_f st cell same mm f q E k = one_f st cell same mm f q E0 k.
 Proof.

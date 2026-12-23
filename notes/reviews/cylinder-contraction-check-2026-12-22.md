@@ -62,3 +62,34 @@ This needs nothing beyond the rule and the pasting input, and the order is well 
 - (E) is not used for the direction of Theorem P that `hss-quotient-cylinders` §4 needs. Once K-2 is written in, Lemma F gives (G) for data in the cylinder form, over every finite index, loops and scalars included.
 - The note's §3 is right that (T_R), the pasting input in the pullback form, is the remaining kernel input for the pullback form. Only single-head contexts are needed. Nothing here bears on it.
 - K-1 and K-3 are wording. K-2 is an addition to Step 2. Owner: "Find unbiased rules for the kernel".
+
+## 5. Addendum (2026-12-23): Lemma R⁺, the author's repair of K-2
+
+**Verdict.** Lemma R⁺ holds at argument level, with three precisions (R-1 to R-3). It is a better repair than my (J). The author is right that (J) has a further condition: the joining cell for u has to lie over the ones already chosen for ∂u, and the two ways of building it are different ind terms. R⁺ avoids that, because C_t is pure from the start.
+
+With R⁺, Step 2 uses no (CYL-ind) at all, so the question of which entries (CYL-ind) is used at no longer arises for Theorem K. Steps 1–3 then rest only on:
+- the pasting input over S(R) and S(Dᵈ);
+- inverses of `inv` cells;
+- the lid with filler of `mark-schemes.md` §9.6.
+
+**The proof, step by step.**
+- *Order.* The order is right: the highest dimension first. Only the pairs at cells having v as a face mention (a_v, c_v), and those have been removed already. S(R) mentions no pair. So ρ, with a_v ↦ L_v and c_v ↦ l_v, is a substitution from R⁺ to R⁺ minus the pair v.
+- *Typing of ρ.* It is well typed. L_v is the lid of D(Φ_v) along the c's of the faces, so it lies over the a's of the faces, as a_v does. Its filler l_v : D(Φ_v) ⇝ L_v lies over the c's of the faces, as c_v does.
+- *The cylinder κ from ρ to the identity.*
+  - At a_v it needs a cell L_v ≅ a_v over the *identity* at the faces, because κ is the identity there.
+  - l_v⁻ ; c_v lies over c_f⁻ ; c_f, not over 1. **R-3:** that component has to be padded with the cancellation cells of the lower c's. The note puts "the pads of the lid" only at the final composite. They are needed already in the component, in every dimension. This is routine: it is Lemma F again.
+  - At c_v the component is the triangle l_v ; (l_v⁻ ; c_v) ≅ c_v, by cancellation, which holds.
+- *The filler.* N_κ(s)⁻ ; F ; N_κ(t) is a composite of squares over N_κ(∂s)⁻ and N_κ(∂s). Straightening it to a globular cell from s to t is again a lid with filler, by induction on dimension. So the boundary is (s, t) literally, as item 1 of the note's §4 asks.
+- *The base.* Once no pair is left, the sphere is over S(R), and the pasting input fills it.
+
+**Precisions.**
+- **R-1. What "pure" must cover.** After the pairs are removed, the sphere contains:
+  - the lids L_v and their fillers l_v, including lids along identity cylinders at the lowest pairs;
+  - inverses (DES) of composites that contain Φ_v, which come from the a_v⁻ of the original sphere.
+  - So the pasting input must apply to terms over S(R) built from coherences, the Φ's, inverses of `inv` cells and those lids. Over S(R) this is what Theorem P's direct proof gives: in νT with the Φ's inverted, the invertible cells are identities. It is not HSS^μ's restriction on destructors of κ_v, which concerns the marks of the descent index. The statement of the pasting input in §2 should say "pure, with inverses of `inv` cells".
+- **R-2. N at heads.**
+  - "All of this is pure" needs N_κ, and N_{h_a}, at a coherence head coh_{R″,A}[σ] to be the standard naturality cell over the cylinder on R″, instanced at κσ. That cell is filled by the pasting input at S(R″), and R″ is pasting.
+  - This is how N is defined, but the lemma depends on it, so it should be said. It also means the pasting input is used at every R″ that occurs as a head context in s and t, and not only at R.
+- **R-3.** The padding at κ's component at a_v, above.
+
+**Consequence.** Theorem K holds as now written, with R-1 to R-3 as wording. So (E) is not needed for the cylinder form of (G). Section 3.1 of the note (the pullback form, without (T_R)) is new and is not part of this reading.

@@ -1,11 +1,11 @@
 # The squares that fibrations need, from descent at →
 
-*2026-12-23, ledger S113. Thread "Verify the repaired inner interchange proof". Argument level, **unread**. I = ⟦D¹⟧, with arrow c : 0 → 1. A square is a multimap (W, I, I ▸ X).*
+*2026-12-23, ledger S113. Thread "Verify the repaired inner interchange proof". Argument level, **§§1, 2 and 4 read and correct** (`reviews/connections-from-descent-check-2026-12-23.md`, which also proves one of the two cancellation laws of §3 and reduces the other to one invertibility). I = ⟦D¹⟧, with arrow c : 0 → 1. A square is a multimap (W, I, I ▸ X).*
 
 ## 0. Outcome
 
 1. **The two connections and the fold are derivable** from (DESC) at T = →, of both variances (§§1, 2). These are the squares whose 2-cell is an identity or a composition, and they are the ones needed for the cell u of 1_X, of comma projections, of the free fibration and of a base change.
-2. *What remains for those fibrations:* that the map P_u of the entry j is invertible for them. This needs the cancellation laws of the connections (§3).
+2. *What remains for those fibrations:* that the map P_u of the entry j is invertible for them. This needs the cancellation laws of the connections, which I could not prove (§3a). The comparison ⟦D¹ ⊗ D¹⟧ ≃ ⟦D¹⟧ ⊗ ⟦D¹⟧ gives them at once.
 3. **The general square is not obtained.** From a directed 2-cell given as a map ⟦D²⟧ → X I get no square. So the other half of S113 is open.
 4. **The entry "u is pseudo" of `fib-as-adjunction.md` §0 is too strong.** With it, 1_X is not a fibration when X has a directed 2-cell (§4).
 
@@ -52,7 +52,29 @@ In each case j₀ holds, since the 2-cells are units.
 The entry j says that P_u : v ↦ (v ℓ_t, p v, c) is invertible.
 - *1_X:* ℓ_f is f, and P_u sends v to (v f, v, 1). Its target consists of pairs (h, v) with h ≡ v f, so it is invertible. ✓
 - *Comma projections and T Y:* an arrow out of (y, g f) over b is a square with sides g f and f″ and with b below. An arrow out of (y, f) with a cell b g ≡ h below is a square with sides f and f″ and with h below. One goes from the first to the second by pasting with the fold, and back by pasting with the other connection. That the two are inverse needs **the cancellation laws**: m⁻ and m⁺ pasted along their side c, in either direction, give the degenerate square on c.
-- These laws are about maps I ⊗ I → I. They would follow if two such maps with the same boundary are joined. That is close to "Hom_I(0, 1) ≃ ⊤", whose proof uses that a comma projection is a fibration. So the order of the proofs has to be checked. **Open.**
+- I tried to prove these laws and did not succeed. §3a has what is known.
+
+## 3a. The cancellation laws: a failed attempt
+
+Put H := Hom_I(0, 1), with the point c. There are two laws:
+- **(Q)** m⁻ followed by m⁺ in the last I is a square with both u-ends c and constant sides, so an arrow Q : c → c of H. The law says Q ≡ 1.
+- **(Q′)** m⁻ followed by m⁺ in the first I is a square with both sides c. The law says that it is c ∘ pr.
+
+> **(Q′) is proved** in `reviews/connections-from-descent-check-2026-12-23.md` §3 (unread), from the interchange cell of u with m⁻ read as an arrow of [I, I]. So P_u has a section for commas and T Y, and only (Q) is left. The review has another proof of item 1 below, which does not use that Fib is a property.
+
+*What I can show.*
+1. *Q is idempotent.* m⁺ and Q followed by m⁺ are both units u for 1_I that satisfy the entries of Fib. If Fib is a property, they are joined. Pasting m⁻ on, and using interchange, gives Q ≡ Q Q. So (Q) holds as soon as Q is invertible.
+2. *c is a lax zero object of H.* Substituting g : 0 → 1 in the first or in the second slot of m⁻, and bending with m⁺, gives cells g ⇒ c and c ⇒ g. `descent-comparison-form.md` §4 found the same. It does not make H contractible.
+3. *The 2-cell read off Q is ≡ 1.* This does not make Q degenerate. That a square is known from its boundary and its 2-cell is the uniqueness half of S113.
+
+*Why descent does not finish it.* The rules of descent see an arrow of the base only through the transport of a fibration. A fibration that tells two arrows of I apart has homs of I as its fibres, so it is a comma, and that a comma is a fibration is what we want to prove. So **the proof of Hom_I(0, 1) ≃ ⊤ by encode–decode (`descent-and-what-it-gives.md` Theorem 2) is conditional on S113 too.** This is the fact (arr) of `descent-comparison-form.md`, which that note takes as proved in the present kernel. I have no model in which the laws fail, so this is not an independence proof.
+
+*What settles it.* If **⟦D¹ ⊗ D¹⟧ → ⟦D¹⟧ ⊗ ⟦D¹⟧ is invertible** (option (b) of S113), a square is the same as its boundary with its 2-cell. Then:
+- the connections, the fold and the laws (Q), (Q′) are immediate, and §§1, 2 are not needed;
+- commas are fibrations, so the rows of `wanted-results.md` §3.2a that wait for item 1 are free;
+- 2-cells are arrows of homs, which is item 2 for dimension 2. For higher disks one needs the pairs (⟦D¹⟧, ⟦Dᵏ⟧), or a proof that they follow.
+
+So this one comparison is worth more than the partial derivation above. By standard 14 it has its results: 13 rows in full and 7 in part need it or something of its strength.
 
 ## 4. u cannot be pseudo
 
@@ -69,6 +91,6 @@ Propositions 1 and 1′ use u at one point, and j₀. So they do not depend on h
 | Item | Owner |
 |---|---|
 | The entry "u pseudo" | "Settle the kernel mark judgment" |
-| The cancellation laws of §3, without comma fibrations | this thread |
+| The cancellation laws of §3a | attempted here, not proved. Settled if S113 (b) is assumed: "Settle chapter 8's multimap judgment" |
 | The square of a directed 2-cell | "Settle chapter 8's multimap judgment" |
-| A reading of §§1, 2, 4 | requested from the coordinator |
+| A reading of §§1, 2, 4 | done, `reviews/connections-from-descent-check-2026-12-23.md` |

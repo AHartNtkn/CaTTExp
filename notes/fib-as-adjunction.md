@@ -46,6 +46,13 @@ Fix (E, p). By j at W-points for each W, the pair (α ▹ t, ℓ ▹ t) represen
 - **v**: pins the X-component of u to ≡ 1.
 - **u is lax, not pseudo**, by test (a).
 - **a, t, i, i₁, i₂** are not entries: they are derived, or implied by j.
+- **ℓ and c suffice; u is derived** (revised 03:08Z). The candidate of "Decide whether the kernel needs marks" is ℓ : pr → α lax, c : (ℓ ▹ p);|o| ≡ uni, and Inv(P) with W on the left. It passes the three tests of §1, and it is the form to keep. With the repaired (lift) for cells between structures (`cells-of-structures.md` §5, unread), u comes back in one step.
+  - u is a cell 1 ⇒ η ∘ α between maps into the limit T E = E ×_X [⟦D¹⟧, X]. By (lift) at cells, it is given by a cell of structures, which has three parts.
+  - *E-component:* ℓ : pr_E ⇒ α.
+  - *[⟦D¹⟧, X]-component:* a cell from t ↦ f_t to t ↦ 1_{cod t}. For Φ = (a, b, r : a → b) a cell of structures is k_a, k_b and k_r : c_r · k_b → k_a · c′_r. Here k_a := ℓ ▹ p, moved by |o|; k_b := 1_cod, which is v; and k_r : f ; 1 → p ℓ ; 1 is the cell given by c, of type ≡, so invertible, which is j₀.
+  - *The pullback condition:* the E-component over p agrees with the dom-component, by c again.
+  
+  This uses only the case of `cells-of-structures.md` §5 whose entries are operations and 1-cells, which needs no choice of boundaries. So nothing is lost by leaving u out once that repair is in. Putting u in the definition would make (DESC) return a connection only because the definition asks for one, which the coordinator rightly calls smuggling: 1_X could not be shown to be a fibration without a connection. If the repair is not adopted, u is not derivable from ℓ and c (a square cannot be built from its boundary), and the question reopens.
 
 ## 4. Open
 

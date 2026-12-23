@@ -211,7 +211,7 @@ In dimension 2 the states are paths of 1-cells and legs, and point 3 is step 3 o
 
 ### 4.6 The remaining steps, by recursion on terms, for every sink shape [argued, read once]
 
-*Revised 2026-12-23 after two readings: `theorem-g-check-2026-12-23.md` (the whole section) and `lemma-u-check-2026-12-23.md` (Lemma U). Their points U1, U2, U-1 to U-3, R1-a, R2-a and T3 are written in. Three things are new since those readings and unread: the order used by the recursion, the paragraphs on differently bracketed blocks, and the treatment of h-local factors.*
+*Revised 2026-12-23 after two readings: `theorem-g-check-2026-12-23.md` (the whole section) and `lemma-u-check-2026-12-23.md` (Lemma U). Their points U1, U2, U-1 to U-3, R1-a, R2-a and T3 are written in. Four things are new since those readings and unread: the order used by the recursion, the paragraphs on differently bracketed blocks, the treatment of h-local factors, and coherence heads whose boundaries differ by ≈.*
 
 This replaces the induction on faces, the search for a path s, and (Unit) as an open point. It follows the method of `cylinder-contraction.md` §2: compare a computed value with a standard one by recursion on the *term*, with coherence over one head at a time. The boundary of the comparison is then the comparison of the boundary, literally, so faces need no induction of their own.
 
@@ -272,6 +272,11 @@ Steps 1 to 4 are for dim X ≥ 2, and step 5 is for dim X = 1.
 
 *h-local factors.* They are never removed and the legs are never dropped, so their places relative to all legs are known, and with them their whole blocks, units included. The number of h-local factors of a word head depends only on the head, so the count in step 4 of Lemma B applies to them. One thing is not fixed: when a whisker is composite and one of its cells b₂ is γ-unit, b₂ may be taken together with b₁ on one side and with b₃ on the other. The two splittings are then again parallel pure comparisons, over the scheme b₁ ∗ b₂ ∗ b₃ ∗ X with b₂ put to 1. Here b₂ is locally maximal, so Lemma U joins them. For 1-cell whiskers this is its case dim X = 1.
 
+*Coherence heads.* ≈ also relates heads coh_{Q,B} and coh_{Q,B′} with B ≈ B′. Their values are Π(Q, B) and Π(Q, B′), which are two different chosen cells over the same S(Q). This is where (LF), with the position rule (LF-χ), is used directly.
+- By Proposition C of `g-loops-lemma-o-2026-12-22.md`, the two chosen cells are joined by a decorated comparison d_B over S(Q), before γ is put in.
+- N° at such a head goes to the chosen cell of one fixed representative of the class of B. It is a pure comparison over S(Q), so N°_B and d_B ; N°_{B′} are joined by HSS, and this is then substituted.
+- Without Proposition C there could be values that agree only after γ, with a braiding between them. That is Example X.
+
 *Several separators.* Two splittings at different places commute, by HSS over a scheme with disk variables for the other factors. ∎
 
 > **Theorem G [argued].** Let S be a sink shape for which G1 holds over the generic diagram, with (N′) and (LF). Let κ : w → w′ be a chain of index conversions in Γ, and q a word conversion from P(w)[γ] to P(w′)[γ] over γ(κ). Then λ = p_κ[γ] ; q⁻¹ is null, for every finite Γ and every γ.
@@ -288,26 +293,28 @@ The same proof applies to higher spheres of such comparisons, since G1, follow-u
 
 | Input | Where | Status |
 |---|---|---|
-| Theorem G, R1, R2, (Unit) | here | read by "Check kernel derivations and research answers" (`theorem-g-check-2026-12-23.md`): correct relative to the inputs. **Unread:** the order of the recursion, R2-a, the h-local factors |
+| Theorem G, R1, R2, (Unit) | here | read by "Check kernel derivations and research answers" (`theorem-g-check-2026-12-23.md`): correct relative to the inputs. **Unread:** the order of the recursion, R2-a, the h-local factors, coherence heads |
 | Lemma U | here | read by the same thread, and by "Build comparison cells for closed binders" (`lemma-u-check-2026-12-23.md`). Machine-tested on small contexts. **Unread:** several units at once |
 | Lemma B | §4.4, with §4.5 | read by "Build comparison cells for closed binders" (`g-loops-structure-check-2026-12-22.md` §§7–9): holds given (N′) with B-3′. One reading |
 | (N′) with B-3′ | §4.5, and spec §5.4.2 | a convention that the algorithm for Π can meet. Read by the same thread (§8 there). That (LF)'s choice meets it was read by "Review the conservativity reduction proof" (`g-loops-all-shapes-2026-12-22.md` §5.2) |
 | (N′_S), the same for Tr_n and coTr_n | `g-loops-all-shapes-2026-12-22.md` §5.3 | argued. **Open:** the decomposition into one whiskered layer, for index dimension ≥ 3 ("Review the conservativity reduction proof") |
 | (LF) inside a hom | `conservativity-reduction.md` §11 | read by "Review the conservativity reduction proof": right, with a typing fix that is made |
-| (LF) across objects | the same; repair in `g-loops-all-shapes-2026-12-22.md` §7 | **Open.** The argument given fails. The repair is a rule on where the interchanger χ stands. It is unchecked and not in the spec ("Settle what the surface may identify") |
+| (LF) across objects: the position rule (LF-χ) | spec §5.4.2; `g-loops-all-shapes-2026-12-22.md` §7 | read by "Build comparison cells for closed binders" (`tr-actual-choice-and-late-rule-check-2026-12-23.md`): enough for Theorem G, given a tie-break **T-1** for two interchangers that pass each other. **Open:** T-1 is not in the spec yet ("Settle what the surface may identify") |
+| Proposition C, matching chosen cells for ≈-related heads | `g-loops-lemma-o-2026-12-22.md` | argued. Its use here was read by the same thread, in the same review §3 |
 | G1 at the generic diagram | `looped-index-gluing-*` | Cone and Tr_n: second reading in `looped-index-gluing-second-reading-2026-12-22.md`, relative to HSS. Cocone: the dual, checked in this note. **For coTr_n** only the duality argument |
-| Theorem HSS, and its hypotheses for pasting shapes | `theorem-hss-2026-12-22.md`, `hss-pasting-inputs-check-2026-12-22.md` | both checked. The second has an independent reading in its §8 |
+| Theorem HSS, and its hypotheses for pasting shapes | `theorem-hss-2026-12-22.md`, `hss-pasting-inputs-check-2026-12-22.md` | both checked. The replaced step of the first passed a second reading (its check, §7), and the second has an independent reading in its §8 |
 | Follow-up §3.1, decorated comparisons are contractible | researchers' answer | checked relative to its inputs by "Verify the repaired inner interchange proof" (`semistrict-surface-heads-r6-response-check-2026-12-22.md` §2 lists them). For (D₀) it uses the resolution rechecked in `whisker-distribution-resolution-recheck-2026-12-22.md` |
 | (CYL-ind) | spec §3.9 | a kernel rule. Its soundness rests on Theorem R (`theorem-r-proof.md`), checked line by line, with the gluing model left to "Prove the whole kernel sound" |
 
-So two inputs are open: (LF) across objects, for every shape, and the layer decomposition for Tr_n and coTr_n from index dimension 3 on.
+So what is open is the tie-break T-1, for every shape, and the layer decomposition for Tr_n and coTr_n from index dimension 3 on.
 
-*A remark on the repair of (LF).* `g-loops-all-shapes` §7 says that the position rule is met by conjugating with naturality coherences of χ. These would have the layer of p_X among their arguments, so they are not h-local, and they are cells one dimension higher. Conjugating is not needed. The two placements of χ have the same type and the same 𝔉-image, so one can simply choose the filler with χ late, as in step 2 of "Why (N′) holds". Nothing is added to the list, and B-3′ is not affected, if χ itself is a partner factor or h-local. When χ has a leg over a lower face of X among its arguments, it has to be counted as h-local, and then it is told apart from the partner factors by its place and not by the absence of legs. `g-loops-structure-check` §9, point 1, should say this.
+*h-local interchangers.* The review of (LF-χ) says that an interchanger with a γ-unit argument is removed by u. In the revised §4.6 this is so for partner factors only. h-local ones stay, on both sides. When χ has a leg over a lower face of X among its arguments, it counts as h-local, and then it is told apart from the partner factors by its place in Π(h), not by the absence of legs (compare `g-loops-structure-check` §9, point 1).
 
 **What a reader should look at first:**
 1. The order of the recursion, and that every use of it in R1 and R2 is at a smaller argument.
 2. "One separator" in R2, for several γ-unit cells next to each other.
 3. The h-local factors: that keeping them at units does not disturb step 3 of the theorem.
+4. Coherence heads in R2: that Proposition C gives a decorated comparison over S(Q) itself.
 
 ## 5. The two routes
 
@@ -325,7 +332,7 @@ They fail at different places. The cocone route needs a version of G1 at γ. The
 
 | Item | Owner |
 |---|---|
-| (G) for Cone, Tr_n and Cocone at an arbitrary γ: Theorem G of §4.6: argued for every sink shape and every γ, to be read. In dimension 2: a reading; it replaces (G1_γ) and (Track) of §4.1 | this thread, with "Settle what the surface may identify" (S66(c)) |
+| (G) for Cone, Tr_n and Cocone at an arbitrary γ: Theorem G of §4.6: argued for every sink shape and every γ, read once. A reading of the parts that are new since, listed there | this thread, with "Settle what the surface may identify" (S66(c)) |
 | Row 7 of §11: the settled part is generic γ; drop (T-choice); (TR-coh) is (tr-lift) | same |
 | Step 3's wording (§2) | "Review the conservativity reduction proof" |
 | A reading of §4 and of Lemma F | the coordinator to assign |

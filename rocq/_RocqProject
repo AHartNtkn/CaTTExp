@@ -180,3 +180,10 @@ Kernel/IndExamples.v
 Kernel/GlobeTensorGeneral.v
 UnifierCollapse.v
 CylinderMoves.v
+Equiv/Syntax.v
+Equiv/Rules.v
+Equiv/Catt.v
+Equiv/Examples.v
+Equiv/Subst.v
+Equiv/Derived.v
+Equiv/DerivedExamples.v

@@ -54,6 +54,33 @@ pub struct Checker {
     pub mark_memo: HashMap<(TmId, MK), bool>,
     /// some ι of a Full/Sub object was inferred (enables the FULL/SUB-mark hooks)
     pub cm_used: bool,
+    /// experimental (cohinv.rs): contracted mixed heads, values in 𝔉
+    pub contracted: HashMap<HeadId, crate::cohinv::Contracted>,
+    pub value_memo: HashMap<TmId, TmId>,
+    pub plain_heads: std::collections::HashSet<HeadId>,
+    pub inv_hyp2: HashMap<VarId, (TmId, TmId)>,
+    pub old_inv: bool,
+    pub no_ps_obj: bool,
+    pub unfold_inv: bool,
+    pub invrule_fail: std::collections::HashSet<TmId>,
+    pub renorm_memo: HashMap<TmId, TmId>,
+    pub inv_bound: std::collections::HashSet<VarId>,
+    pub inv_param_of: HashMap<VarId, (VarId, bool)>,
+    pub inv_unbound: Vec<VarId>,
+    pub cohinv_legacy: usize,
+    pub cohinv_legacy_kinds: HashMap<String, usize>,
+    pub eqv_sizes: (usize, u64),
+    pub cohinv_given: u64,
+    /// (eqv) and eqv° at each dimension of B (primitive heads)
+    pub eqv_prims: HashMap<(u32, bool), crate::syntax::OpqId>,
+    pub invcoh_memo: HashMap<TmId, (TmId, TmId)>,
+    /// (built, not built, reasons, largest dag, total dag)
+    pub cohinv_audit: Option<(u64, u64, HashMap<String, u64>, usize, u64)>,
+    /// S101: the entries c_x, d_x of Inv(x) for a hypothesis x marked inv
+    /// (three entries, rules note §1), made on first use
+    pub inv_hyp: HashMap<VarId, (TmId, TmId)>,
+    /// the audit's node budget per mark (`--cohinv-audit`)
+    pub eqv_budget: usize,
     pub obj_memo: HashMap<TmId, Marks>,
     pub brep_gens: HashMap<BrepId, Vec<VarId>>,
     /// the proposed clause (LAM-inv), ledger S67(a)
@@ -112,6 +139,27 @@ impl Checker {
             ty_memo: HashMap::new(),
             mark_memo: HashMap::new(),
             cm_used: false,
+            contracted: HashMap::new(),
+            value_memo: HashMap::new(),
+            plain_heads: Default::default(),
+            inv_hyp2: HashMap::new(),
+            old_inv: false,
+            no_ps_obj: false,
+            unfold_inv: false,
+            invrule_fail: Default::default(),
+            renorm_memo: HashMap::new(),
+            inv_bound: Default::default(),
+            inv_param_of: HashMap::new(),
+            inv_unbound: vec![],
+            cohinv_legacy: 0,
+            cohinv_legacy_kinds: HashMap::new(),
+            eqv_sizes: (0, 0),
+            cohinv_given: 0,
+            eqv_prims: HashMap::new(),
+            invcoh_memo: HashMap::new(),
+            cohinv_audit: None,
+            inv_hyp: HashMap::new(),
+            eqv_budget: usize::MAX,
             obj_memo: HashMap::new(),
             brep_gens: HashMap::new(),
             lam_inv: true,
@@ -141,7 +189,7 @@ impl Checker {
     // ---------------------------------------------------------------
     // Canonical coherence heads used in the types of DES and BREP.
 
-    fn kcell_ty(&mut self, k: u32) -> TyId {
+    pub(crate) fn kcell_ty(&mut self, k: u32) -> TyId {
         if k == 0 {
             return self.st.star;
         }
@@ -156,7 +204,7 @@ impl Checker {
     pub fn sphere_pub(&mut self, k: u32) -> Vec<Entry> {
         self.sphere(k)
     }
-    fn sphere(&mut self, k: u32) -> Vec<Entry> {
+    pub(crate) fn sphere(&mut self, k: u32) -> Vec<Entry> {
         let mut es = vec![];
         for i in 0..k {
             let t = self.kcell_ty(i);
@@ -167,9 +215,9 @@ impl Checker {
     }
     pub fn mk_head(&mut self, es: Vec<Entry>, ty: TyId, name: &str) -> HeadId {
         let c = self.st.ctxs.intern(es);
-        let h = self.st.heads.intern(Head { ctx: c, ty });
+        let h = self.st.heads.intern(Head { ctx: c, ty, disp: 0 });
         self.st.head_names.entry(h).or_insert(name.to_string());
-        h
+        self.displayed(h)
     }
     /// The binary composite of (k+1)-cells along a k-cell, any k.
     pub fn comp_head(&mut self, k: u32) -> HeadId {
@@ -308,7 +356,7 @@ impl Checker {
 
     pub fn sphere_args(&self, t: TyId) -> Vec<TmId> {
         match self.st.tyd(t).clone() {
-            Ty::Multi(..) => vec![],
+            Ty::Multi(..) | Ty::Eqv(..) => vec![],
             Ty::Star => vec![],
             Ty::Arr(a, s, u) => {
                 let mut v = self.sphere_args(a);
@@ -393,11 +441,12 @@ impl Checker {
         Ok(self.st.tm(Tm::Coh(hd, vec![x, y, f, z, g, w, h])))
     }
 
-    fn arr_parts(&self, t: TyId, what: &str) -> R<(TyId, TmId, TmId)> {
+    pub(crate) fn arr_parts(&self, t: TyId, what: &str) -> R<(TyId, TmId, TmId)> {
         match self.st.tyd(t) {
             Ty::Multi(..) => Err(format!("{}: expected an arrow type, got a multimap type", what)),
             Ty::Arr(a, s, u) => Ok((*a, *s, *u)),
             Ty::Star => Err(format!("{}: expected an arrow type, got ⋆", what)),
+            Ty::Eqv(..) => Err(format!("{}: expected an arrow type, got an ≡-type", what)),
         }
     }
     pub(crate) fn map_ty(&mut self, a: TmId, b: TmId) -> TyId {
@@ -537,7 +586,7 @@ impl Checker {
                 out.push(']');
             }
             Tm::Des(k, x) => {
-                out.push_str(match k { DesKind::L => "inv_l(", DesKind::R => "inv_r(", DesKind::Lam => "inv_lam(", DesKind::Rho => "inv_rho(" });
+                out.push_str(match k { DesKind::L => "inv_l(", DesKind::R => "inv_r(", DesKind::Lam => "inv_lam(", DesKind::Rho => "inv_rho(", DesKind::GivC => "c⟨", DesKind::GivD => "d⟨" });
                 self.pp_into(*x, out, depth + 1);
                 out.push(')');
             }
@@ -971,7 +1020,7 @@ impl Checker {
         let p = a[2 + 2 * j];
         let pi = self.comp(p, iota)?;
         let sq = self.mm(Mm::Gsq(j as u32), a.to_vec());
-        let sqi = self.st.tm(Tm::Des(DesKind::L, sq));
+        let sqi = self.des(DesKind::L, sq)?;
         let idc = self.id(pi)?;
         let e = a[1 + 2 * j];
         let lam = self.st.tm(Tm::Lam(pb, e, vec![gin, pi, p, sqi, idc]));
@@ -1098,6 +1147,7 @@ impl Checker {
             Ty::Multi(ins, out) => { let xs: Vec<String> = ins.iter().map(|x| self.pp(*x)).collect(); format!("({} |> {})", xs.join(", "), self.pp(*out)) }
             Ty::Star => "*".into(),
             Ty::Arr(_, s, u) => format!("{} -> {}", self.pp(*s), self.pp(*u)),
+            Ty::Eqv(_, s, u) => format!("{} == {}", self.pp(*s), self.pp(*u)),
         }
     }
 
@@ -1109,6 +1159,9 @@ impl Checker {
             return Ok(*i);
         }
         let hd = self.st.heads.get(h).clone();
+        if !self.plain_heads.contains(&h) && self.is_mixed_head(h) {
+            return self.check_mixed_head(h);
+        }
         if self.slot_shaped(h) {
             return self.check_slot_head(h);
         }
@@ -1132,7 +1185,7 @@ impl Checker {
         }
         // review K-R2: a head's context and type are pure CaTT (levels and
         // coherences only), checked explicitly before the side condition
-        if !self.pure_head(h) {
+        if !self.plain_heads.contains(&h) && !self.pure_head(h) {
             return Err("a coherence's context and type may contain only its variables and coherences".into());
         }
         let case = self.gray.side(&self.st, h)?;
@@ -1148,7 +1201,7 @@ impl Checker {
                 let mut hint = String::new();
                 if let Ty::Arr(a, t, u) = self.st.tyv(hd.ty) {
                     let rty = self.st.arr(a, u, t);
-                    let rh = self.st.heads.intern(Head { ctx: hd.ctx, ty: rty });
+                    let rh = self.st.heads.intern(Head { ctx: hd.ctx, ty: rty, disp: 0 });
                     if let Ok(Some(_)) = self.gray.side(&self.st, rh) {
                         hint = " The reversed type is accepted.".into();
                     }
@@ -1171,7 +1224,7 @@ impl Checker {
 
     /// A head goes to (SLOT-coh) when its context has a multimap node or its
     /// type mentions planar substitution or a list object.
-    fn slot_shaped(&mut self, h: HeadId) -> bool {
+    pub(crate) fn slot_shaped(&mut self, h: HeadId) -> bool {
         let hd = self.st.heads.get(h).clone();
         let es = self.st.ctxs.get(hd.ctx).clone();
         if es.iter().any(|e| matches!(self.op_parts(e.ty), Some((ins, _)) if ins.len() != 1)) {
@@ -1185,7 +1238,7 @@ impl Checker {
         match self.st.tyd(a).clone() {
             Ty::Star => false,
             Ty::Multi(..) => true,
-            Ty::Arr(b, s, t) => self.ty_mentions_mm(b, seen) || self.tm_mentions_mm(s, seen) || self.tm_mentions_mm(t, seen),
+            Ty::Arr(b, s, t) | Ty::Eqv(b, s, t) => self.ty_mentions_mm(b, seen) || self.tm_mentions_mm(s, seen) || self.tm_mentions_mm(t, seen),
         }
     }
 
@@ -1208,6 +1261,10 @@ impl Checker {
     /// image in the free strict monoidal category on Π (a planar forest)
     /// and each uses every variable of Π.
     fn check_slot_head(&mut self, h: HeadId) -> R<HeadInfo> {
+        // directed cells on the spine (spec §8.1 (P3))
+        if self.has_cell_entries(h) {
+            return self.check_slot_cell_head(h);
+        }
         let hd = self.st.heads.get(h).clone();
         let es = self.st.ctxs.get(hd.ctx).clone();
         for (i, e) in es.iter().enumerate() {
@@ -1291,10 +1348,10 @@ impl Checker {
         Ok(info)
     }
 
-    fn slot_allowed_ty(&mut self, a: TyId, seen: &mut std::collections::HashSet<TmId>) -> R<()> {
+    pub(crate) fn slot_allowed_ty(&mut self, a: TyId, seen: &mut std::collections::HashSet<TmId>) -> R<()> {
         match self.st.tyd(a).clone() {
             Ty::Star | Ty::Multi(..) => Ok(()),
-            Ty::Arr(b, s, t) => {
+            Ty::Arr(b, s, t) | Ty::Eqv(b, s, t) => {
                 self.slot_allowed_ty(b, seen)?;
                 self.slot_allowed_tm(s, seen)?;
                 self.slot_allowed_tm(t, seen)
@@ -1319,7 +1376,7 @@ impl Checker {
         }
     }
 
-    fn forest_vars(f: &[STree], out: &mut std::collections::HashSet<TmId>) {
+    pub(crate) fn forest_vars(f: &[STree], out: &mut std::collections::HashSet<TmId>) {
         for t in f {
             match t {
                 STree::Leaf(x) => {
@@ -1336,7 +1393,7 @@ impl Checker {
     /// The image of a map term over a bare planar context in the free
     /// strict monoidal category on its nodes: a planar forest, one tree
     /// per output, leaves the inputs in order.
-    fn slot_img(&mut self, t: TmId) -> R<Vec<STree>> {
+    pub(crate) fn slot_img(&mut self, t: TmId) -> R<Vec<STree>> {
         let ty = self.infer(t)?;
         match self.st.tmd(t).clone() {
             Tm::Var(_) => {
@@ -1415,7 +1472,7 @@ impl Checker {
         match self.st.tyd(a) {
             Ty::Multi(..) => false,
             Ty::Star => true,
-            Ty::Arr(b, s, t) => {
+            Ty::Arr(b, s, t) | Ty::Eqv(b, s, t) => {
                 let (b, s, t) = (*b, *s, *t);
                 self.pure_ty(b, seen) && self.pure_tm(s, seen) && self.pure_tm(t, seen)
             }
@@ -1446,6 +1503,9 @@ impl Checker {
         self.check_ty(ty).is_ok()
     }
 
+    pub fn head_gens_pub(&mut self, h: HeadId) -> Vec<TmId> {
+        self.head_gens(h)
+    }
     fn head_gens(&mut self, h: HeadId) -> Vec<TmId> {
         if let Some(g) = self.head_gens.get(&h) {
             return g.clone();
@@ -1483,8 +1543,37 @@ impl Checker {
                 }
                 Ok(())
             }
+            // S101: t ≡_B u for any type B
+            Ty::Eqv(a, s, u) => {
+                self.check_ty(a)?;
+                for x in [s, u] {
+                    let tx = self.infer(x)?;
+                    if tx != a {
+                        return Err(format!("{} has type {}, expected {} (≡-type)", self.pp(x), self.pp_ty(tx), self.pp_ty(a)));
+                    }
+                }
+                Ok(())
+            }
         }
     }
+
+    // ---------------------------------------------------------------
+    // S101 (kernel-without-marks.md §1.1): the ≡ layer. Experimental; it
+    // sits beside the marks and nothing reads it yet.
+
+    /// Is `t` a comparison cell (β, η, ε, cone, the descent square, …)?
+    pub fn eqv_cmp_cell_pub(&self, t: TmId) -> bool {
+        self.eqv_cmp_cell(t)
+    }
+    fn eqv_cmp_cell(&self, t: TmId) -> bool {
+        matches!(
+            self.st.tmd(t),
+            Tm::Beta(..) | Tm::BetaC(..) | Tm::BetaCL(..) | Tm::Eta(..) | Tm::Cone(..)
+                | Tm::Des(..) | Tm::MM(Mm::CutE(_) | Mm::Gsq(_), _)
+                | Tm::Cm(Cmp::Eps(_) | Cmp::Eta(_) | Cmp::LiftE, _, _)
+        )
+    }
+
 
     /// Check a substitution into a closed context. With `marks`, it must
     /// preserve the context's marks (spec §3.2).
@@ -1568,25 +1657,42 @@ impl Checker {
             Tm::Des(k, x) => {
                 let tx = self.infer(x)?;
                 let (b, u, v) = self.arr_parts(tx, "a destructor's argument")?;
+                if matches!(k, DesKind::GivC | DesKind::GivD) {
+                    if !self.obj_k_pub(x)? && !self.inv_raw_pub(x)? {
+                        return Err(format!("{} has no label to read Inv from", self.pp(x)));
+                    }
+                    let ce = self.st.ty(Ty::Eqv(b, u, v));
+                    if k == DesKind::GivC {
+                        return Ok(ce);
+                    }
+                    // types strip evidence (spec §3.7), the c in d's type too
+                    let c = self.des(DesKind::GivC, x)?;
+                    let c = self.st.strip_ev(c);
+                    let ce = self.st.ty(Ty::Eqv(b, u, v));
+                    let ac = self.coh_abs_at(c, ce)?;
+                    let xs = self.st.strip_ev(x);
+                    return Ok(self.st.ty(Ty::Eqv(tx, ac, xs)));
+                }
                 if !self.has_mark(x, MK::Inv)? {
                     return Err(format!("(DES) needs {} inv", self.pp(x)));
                 }
                 match k {
                     DesKind::L | DesKind::R => Ok(self.st.arr(b, v, u)),
                     DesKind::Lam => {
-                        let l = self.st.tm(Tm::Des(DesKind::L, x));
+                        let l = self.des(DesKind::L, x)?;
                         let c = self.comp(l, x)?;
                         let i = self.id(v)?;
                         let vv = self.st.arr(b, v, v);
                         Ok(self.st.arr(vv, c, i))
                     }
                     DesKind::Rho => {
-                        let r = self.st.tm(Tm::Des(DesKind::R, x));
+                        let r = self.des(DesKind::R, x)?;
                         let c = self.comp(x, r)?;
                         let i = self.id(u)?;
                         let uu = self.st.arr(b, u, u);
                         Ok(self.st.arr(uu, c, i))
                     }
+                    DesKind::GivC | DesKind::GivD => unreachable!(),
                 }
             }
             Tm::Obj(b) => {
@@ -1618,7 +1724,7 @@ impl Checker {
                         let es = self.st.ctxs.get(c).clone();
                         let e = es.get(g as usize).ok_or("leg index out of range")?;
                         match self.st.tyv(e.ty) {
-                            Ty::Multi(..) => return Err("a multimap entry: diagrams have none, and β, Λ on cells and the cone rule at a positive context's multimap operation are not in this slice (S77(p))".into()),
+                            Ty::Multi(..) | Ty::Eqv(..) => return Err("a multimap entry: diagrams have none, and β, Λ on cells and the cone rule at a positive context's multimap operation are not in this slice (S77(p))".into()),
                             Ty::Star => Ok(self.map_ty(o, th[g as usize])),
                             Ty::Arr(a, u, v) if a != self.st.star => {
                                 let x = match self.st.tyv(a) {
@@ -1682,7 +1788,7 @@ impl Checker {
                         let es = self.st.ctxs.get(ctx).clone();
                         let e = es.get(g as usize).ok_or("β component out of range")?;
                         match self.st.tyv(e.ty) {
-                            Ty::Multi(..) => return Err("a multimap entry: diagrams have none, and β, Λ on cells and the cone rule at a positive context's multimap operation are not in this slice (S77(p))".into()),
+                            Ty::Multi(..) | Ty::Eqv(..) => return Err("a multimap entry: diagrams have none, and β, Λ on cells and the cone rule at a positive context's multimap operation are not in this slice (S77(p))".into()),
                             Ty::Star => {
                                 let px = self.st.tm(Tm::Pi(b, vec![], g));
                                 let l = self.comp(lam, px)?;
@@ -1846,6 +1952,7 @@ impl Checker {
                         }
                         Ty::Arr(ba, x, y) => (ba, x, y),
                         Ty::Star => return Err("cone: Δ has one sort".into()),
+                        Ty::Eqv(..) => return Err("cone: an ≡-type operation of Δ is not in this slice".into()),
                     };
                     let got = self.infer(cells[j - 1])?;
                     let exp = if ba == self.st.star {
@@ -2020,7 +2127,7 @@ impl Checker {
                         for (j, e) in es.iter().enumerate() {
                             let got = self.infer(m[j])?;
                             let exp = match self.st.tyv(e.ty) {
-                                Ty::Multi(..) => return Err("a multimap entry: diagrams have none, and β, Λ on cells and the cone rule at a positive context's multimap operation are not in this slice (S77(p))".into()),
+                                Ty::Multi(..) | Ty::Eqv(..) => return Err("a multimap entry: diagrams have none, and β, Λ on cells and the cone rule at a positive context's multimap operation are not in this slice (S77(p))".into()),
                                 Ty::Star => {
                                     let base = self.map_ty(w, th[j]);
                                     self.st.arr(base, c1[j], c2[j])
@@ -2154,7 +2261,7 @@ impl Checker {
         };
         for (j, e) in es.iter().enumerate() {
             match self.st.tyv(e.ty) {
-                Ty::Multi(..) => {}
+                Ty::Multi(..) | Ty::Eqv(..) => {}
                 Ty::Star => n[0] += 1,
                 Ty::Arr(a, u, v) => {
                     if a == self.st.star {
@@ -2189,7 +2296,7 @@ impl Checker {
     fn lim_dim2(&self, b: BrepId) -> bool {
         match self.st.breps.get(b) {
             Brep::Lim(c, _) => self.st.ctxs.get(*c).iter().any(|e| match self.st.tyd(e.ty) {
-                Ty::Multi(..) => false,
+                Ty::Multi(..) | Ty::Eqv(..) => false,
                 Ty::Arr(a, _, _) => *a != self.st.star,
                 Ty::Star => false,
             }),
@@ -2311,7 +2418,7 @@ impl Checker {
                     _ => &[DesKind::Rho],
                 };
                 for &d in ks {
-                    ok.push(self.st.tm(Tm::Des(d, x)));
+                    ok.push(self.des(d, x)?);
                 }
                 if !ok.contains(&t) {
                     return Err(format!("dinv/dλ/dρ: {} is not the inverse datum of the evidenced cell", self.pp(t)));
@@ -2371,7 +2478,7 @@ impl Checker {
                 }
                 for (j, e) in es.iter().enumerate() {
                     let exp = match self.st.tyv(e.ty) {
-                        Ty::Multi(..) => return Err("a multimap entry: diagrams have none (S77(p))".into()),
+                        Ty::Multi(..) | Ty::Eqv(..) => return Err("a multimap entry: diagrams have none (S77(p))".into()),
                         Ty::Star => {
                             let pj = self.st.tm(Tm::Pi(b, vec![], j as u32));
                             let l = self.comp(u, pj)?;
@@ -2437,13 +2544,13 @@ impl Checker {
     /// primitive inverses β⁻, η⁻, cone⁻ are gone).
     pub fn des_if(&mut self, inv: bool, t: Tm) -> TmId {
         let t = self.st.tm(t);
-        if inv { self.st.tm(Tm::Des(DesKind::L, t)) } else { t }
+        if inv { self.des(DesKind::L, t).unwrap_or_else(|_| self.st.tm(Tm::Des(DesKind::L, t))) } else { t }
     }
 
     /// η_f, or (inv) its (DES) inverse.
     pub fn eta_s(&mut self, b: BrepId, inv: bool, f: TmId) -> R<TmId> {
         let e = self.brep_eta(b, f)?;
-        Ok(if inv { self.st.tm(Tm::Des(DesKind::L, e)) } else { e })
+        Ok(if inv { self.des(DesKind::L, e)? } else { e })
     }
 
     /// η_f := Λ on cells from Λ(π ∘ f) to f, with the β cells of Λ(π ∘ f)
@@ -2469,7 +2576,7 @@ impl Checker {
                 for (j, e) in es.iter().enumerate() {
                     let pj = self.st.tm(Tm::Pi(b, vec![], j as u32));
                     match self.st.tyv(e.ty) {
-                        Ty::Multi(..) => return Err("a multimap entry: diagrams have none (S77(p))".into()),
+                        Ty::Multi(..) | Ty::Eqv(..) => return Err("a multimap entry: diagrams have none (S77(p))".into()),
                         Ty::Star => cone.push(self.comp(f, pj)?),
                         Ty::Arr(_, x, _) => {
                             let xi = self.lvl_idx(x)?;
@@ -2507,7 +2614,7 @@ impl Checker {
         }
         for (j, e) in es.iter().enumerate() {
             let exp = match self.st.tyv(e.ty) {
-                Ty::Multi(..) => return Err("a multimap entry: diagrams have none, and β, Λ on cells and the cone rule at a positive context's multimap operation are not in this slice (S77(p))".into()),
+                Ty::Multi(..) | Ty::Eqv(..) => return Err("a multimap entry: diagrams have none, and β, Λ on cells and the cone rule at a positive context's multimap operation are not in this slice (S77(p))".into()),
                 Ty::Star => self.map_ty(w, th[j]),
                 Ty::Arr(a, u, v) if a != self.st.star => {
                     let x = match self.st.tyv(a) {
@@ -2546,7 +2653,7 @@ impl Checker {
                 let es = self.st.ctxs.get(c).clone();
                 for e in &es {
                     match self.st.tyv(e.ty) {
-                        Ty::Multi(..) => return Err("multimap types are not entries of diagrams or positive contexts in this slice".into()),
+                        Ty::Multi(..) | Ty::Eqv(..) => return Err("multimap types are not entries of diagrams or positive contexts in this slice".into()),
                         Ty::Star => {
                             if !e.marks.is_empty() {
                                 return Err("diagram objects carry no marks".into());
@@ -2793,6 +2900,7 @@ impl Checker {
                 }
                 Err("a cell variable of Δ must lie over a map S → X with S a source (spec §9.3)".into())
             }
+            Ty::Eqv(..) => Err("an ≡-type entry of Δ is not in this slice".into()),
             Ty::Star => Err("only the first entry of Δ is a sort in this slice".into()),
         }
     }
@@ -2801,7 +2909,7 @@ impl Checker {
     fn ty_mentions(&mut self, t: TyId, vs: &[VarId]) -> bool {
         match self.st.tyv(t) {
             Ty::Star => false,
-            Ty::Arr(b, x, y) => self.ty_mentions(b, vs) || self.st.mentions_var(x, vs) || self.st.mentions_var(y, vs),
+            Ty::Arr(b, x, y) | Ty::Eqv(b, x, y) => self.ty_mentions(b, vs) || self.st.mentions_var(x, vs) || self.st.mentions_var(y, vs),
             Ty::Multi(ins, out) => ins.iter().any(|&i| self.st.mentions_var(i, vs)) || self.st.mentions_var(out, vs),
         }
     }
@@ -3299,11 +3407,11 @@ impl Checker {
             "liftE" => cm(self, Cmp::LiftE, a),
             "epsinv" => {
                 let e = cm(self, Cmp::Eps(false), a);
-                self.st.tm(Tm::Des(DesKind::L, e))
+                self.des(DesKind::L, e)?
             }
             "etaf" | "etafinv" => {
                 let e = self.full_eta(a[0], a[1])?;
-                if n == "etaf" { e } else { self.st.tm(Tm::Des(DesKind::L, e)) }
+                if n == "etaf" { e } else { self.des(DesKind::L, e)? }
             }
             "uni" => {
                 let th = self.infer(a[1])?;
@@ -3315,7 +3423,7 @@ impl Checker {
                         let e2 = cm(self, Cmp::Eps(false), vec![a[0], h2]);
                         self.infer(e1)?;
                         self.infer(e2)?;
-                        let e2i = self.st.tm(Tm::Des(DesKind::L, e2));
+                        let e2i = self.des(DesKind::L, e2)?;
                         let r = self.comp(a[1], e2i)?;
                         let al = self.comp(e1, r)?;
                         cm(self, Cmp::Lift, vec![a[0], uh, uh2, al])
@@ -3836,6 +3944,19 @@ impl Checker {
         self.cnt.mark_calls += 1;
         self.infer(t)?;
         let mut r = match k {
+            // Inv(t) is built by the rule for invertible cells: variables
+            // carry their entries, coherences get theirs by (coh) over a
+            // mixed context. Only the formers the rebuild has not reached
+            // keep their labels (legacy_inv).
+            MK::Inv if !self.old_inv => match self.inv_coh(t) {
+                Ok(_) => true,
+                Err(e) => {
+                    if std::env::var("KC_INVDBG").is_ok() {
+                        eprintln!("inv {}: {}", self.pp(t), e);
+                    }
+                    false
+                }
+            },
             MK::Inv => self.inv_raw(t)?,
             MK::Ps => self.ps_raw(t)?,
         };
@@ -3848,7 +3969,18 @@ impl Checker {
             };
         }
         self.mark_memo.insert((t, k), r);
+        if r && k == MK::Inv && self.cohinv_audit.is_some() {
+            self.cohinv_audit(t);
+        }
         Ok(r)
+    }
+
+    pub(crate) fn obj_k_pub(&mut self, t: TmId) -> R<bool> {
+        self.obj_k(t)
+    }
+
+    pub(crate) fn inv_raw_pub(&mut self, t: TmId) -> R<bool> {
+        self.inv_raw(t)
     }
 
     fn obj_k(&mut self, t: TmId) -> R<bool> {
@@ -4054,6 +4186,9 @@ impl Checker {
             if all {
                 return Ok(true);
             }
+        }
+        if self.no_ps_obj {
+            return Ok(false);
         }
         // (PS-fac)
         {

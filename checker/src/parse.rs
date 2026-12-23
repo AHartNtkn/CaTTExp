@@ -13,7 +13,7 @@ pub fn lex(src: &str) -> Result<Vec<(Tok, usize)>, String> {
     let cs: Vec<char> = src.chars().collect();
     let mut i = 0;
     let mut line = 1;
-    let syms = ["|>", ":=", "->", "=>", "?", "(", ")", "[", "]", "{", "}", ",", ":", ";", "|", "*", "^"];
+    let syms = ["|>", ":=", "->", "==", "=>", "?", "(", ")", "[", "]", "{", "}", ",", ":", ";", "|", "*", "^"];
     while i < cs.len() {
         let c = cs[i];
         if c == '\n' {
@@ -105,6 +105,8 @@ pub enum Type {
     Arr(Expr, Expr),
     /// chapter 8: (X₁, …, Xₙ |> Z)
     Multi(Vec<Expr>, Expr),
+    /// S101 (experimental): t == u
+    Eqv(Expr, Expr),
 }
 
 #[derive(Clone, Debug)]
@@ -129,7 +131,10 @@ pub enum Expr {
 #[derive(Clone, Debug)]
 pub enum Item {
     Import(String),
-    Coh { name: String, ctx: Vec<Binder>, ty: Type, line: usize, expect_fail: bool },
+    /// `via [c₁, …] p(ρ)`: notes/invertible-cells-by-coherence.md §2, a
+    /// type with other formers: the listed cells are contracted, and the
+    /// contracted type is the pattern p's type at ρ (with its (coh-β))
+    Coh { name: String, ctx: Vec<Binder>, ty: Type, line: usize, expect_fail: bool, via: Option<(Vec<String>, Expr)>, disp: Option<(Vec<(String, String)>, Vec<String>)> },
     Let { name: String, ctx: Vec<Binder>, ty: Option<Type>, body: Expr, line: usize },
     Check { ctx: Vec<Binder>, ty: Type, body: Expr, line: usize, expect_fail: bool, label: Option<String> },
     /// `section S (assumptions)` … `end S` (spec Q3.3 option D)
@@ -205,7 +210,9 @@ impl Parser {
                 let ctx = self.ctx()?;
                 self.expect(":")?;
                 let ty = self.ty()?;
-                Ok(Item::Coh { name, ctx, ty, line, expect_fail: false })
+                let disp = self.disp()?;
+                let via = self.via()?;
+                Ok(Item::Coh { name, ctx, ty, line, expect_fail: false, via, disp })
             }
             "let" => {
                 let name = self.ident()?;
@@ -226,7 +233,9 @@ impl Parser {
                 let ctx = self.ctx()?;
                 self.expect(":")?;
                 let ty = self.ty()?;
-                Ok(Item::Coh { name, ctx, ty, line, expect_fail: true })
+                let disp = self.disp()?;
+                let via = self.via()?;
+                Ok(Item::Coh { name, ctx, ty, line, expect_fail: true, via, disp })
             }
             "check" | "fail" => {
                 let label = if let Some(Tok::Str(s)) = self.peek().cloned() {
@@ -257,6 +266,57 @@ impl Parser {
             }
             _ => Err(format!("line {}: unknown item '{}'", line, kw)),
         }
+    }
+
+    /// `contract [c y, …] order [x, …]`: a displayed contraction, each
+    /// step the ≡-entry c and the end y it removes
+    fn disp(&mut self) -> PR<Option<(Vec<(String, String)>, Vec<String>)>> {
+        if !self.is_id("contract") {
+            return Ok(None);
+        }
+        self.pos += 1;
+        self.expect("[")?;
+        let mut steps = vec![];
+        while !self.is_sym("]") {
+            let c = self.ident()?;
+            let y = self.ident()?;
+            steps.push((c, y));
+            if self.is_sym(",") {
+                self.pos += 1;
+            }
+        }
+        self.expect("]")?;
+        let mut order = vec![];
+        if self.is_id("order") {
+            self.pos += 1;
+            self.expect("[")?;
+            while !self.is_sym("]") {
+                order.push(self.ident()?);
+                if self.is_sym(",") {
+                    self.pos += 1;
+                }
+            }
+            self.expect("]")?;
+        }
+        Ok(Some((steps, order)))
+    }
+
+    fn via(&mut self) -> PR<Option<(Vec<String>, Expr)>> {
+        if !self.is_id("via") {
+            return Ok(None);
+        }
+        self.pos += 1;
+        self.expect("[")?;
+        let mut names = vec![];
+        while !self.is_sym("]") {
+            names.push(self.ident()?);
+            if self.is_sym(",") {
+                self.pos += 1;
+            }
+        }
+        self.expect("]")?;
+        let e = self.expr()?;
+        Ok(Some((names, e)))
     }
 
     pub fn ctx(&mut self) -> PR<Vec<Binder>> {
@@ -348,6 +408,11 @@ impl Parser {
             return Ok(Type::Multi(ins, out));
         }
         let a = self.expr()?;
+        if self.is_sym("==") {
+            self.pos += 1;
+            let b = self.expr()?;
+            return Ok(Type::Eqv(a, b));
+        }
         self.expect("->")?;
         let b = self.expr()?;
         Ok(Type::Arr(a, b))
@@ -542,7 +607,7 @@ pub fn idents_expr(e: &Expr, out: &mut Vec<String>) {
 
 pub fn idents_ty(t: &Type, out: &mut Vec<String>) {
     match t {
-        Type::Arr(a, b) => {
+        Type::Arr(a, b) | Type::Eqv(a, b) => {
             idents_expr(a, out);
             idents_expr(b, out);
         }

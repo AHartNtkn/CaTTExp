@@ -46,11 +46,44 @@ An index Θ is closed: its boundaries are built from its own variables by cohere
 
 - *The diagram θ needs no change.* Its entry at τ has a type that is ≈ to the one required by nf Θ.
 - *Limits and legs agree.* Let Θ have a cell τ with source f ◃ (α ∗ β), and let Θ′ have (f ◃ α) ∗ (f ◃ β) there. The user may write either. Both give the same limit and literally the same legs. Before, the limits were identified and the legs over τ were not, and the user had to write the comparison.
-- *What the user sees.* The type of the leg over τ is the one computed from L(f ◃ (α ∗ β)). L should be the split form, so that every leg type has one interchanger for each generator. It shows p_f interchanged with α and then with β. - *What is left to write.* If the user gives a cone whose entry at τ is typed with one interchanger of p_f with α ∗ β, a splitting cell is needed. That is the interchange law, which ≈ never contains.
-- *Who writes the splitting.* The user, or the elaborator under one restriction: **it inserts the cell only where the type of the entry, as it stands, is literally P(w)[γ] for the boundary w that the user wrote, and it shows the inserted cell.** Without the restriction, an entry could reach the type of the leg in two ways, by an inserted splitting and by a word conversion that exists only for this γ. That the two agree is Theorem G. So free insertion is a convenience that needs Theorem G and its inputs. Theorem F does not.
+- *What the user sees.* The type of the leg over τ is the one computed from L(f ◃ (α ∗ β)). L should be the split form, so that every leg type has one interchanger for each generator. It shows p_f interchanged with α and then with β. - *Splitting cells.* The type of a leg over a whiskered composite depends on how the index is written, with one interchanger or with two. §1.2 says who takes care of this. The user does not.
 - *Kernel terms over an index that is not normal* are still expressions of T_≈, and are compared literally in Θ. An equivalence lim_Θ[θ] ≃ lim_{nf Θ}[θ] is a term of T (`r222-full-kernel.md` §4.8).
 - *The table.* Nothing is asked of it except (FIL). The conditions (F1), (F2), (CL), (LF), (LF-χ) and T-1 of spec §5.4 served Theorem G only.
 - *For an implementation* L has to be computable. Lemma N does not need that.
+
+### 1.2 Cone entries are typed against the index as it is written [new, unread]
+
+The kernel index is nf Θ. The user wrote Θ. The two shapes S(Θ) and S(nf Θ) differ by pure cells, and these can be put in once, where the index is declared.
+
+> **Written forms.** For an index Θ as written, let N_Θ be the substitution between the generic shapes S(nf Θ) and S(Θ) that a weak identity Θ ⇝ nf Θ gives (`r222-full-kernel.md` §4.8, step 2). The elaborator chooses it once for each written Θ. Then the surface has these defined forms, for an apex W and a diagram θ:
+> - Λ^Θ c := Λ_{nf Θ}(N_Θ[c]), for a cone c **over Θ**, so with the entry at τ : w → w′ typed by P(w)[c] and P(w′)[c];
+> - ℓ^Θ_τ := the entry at τ of N_Θ⁻¹[ℓ], the leg typed by P(w) and P(w′).
+>
+> The same for transfors, cocones and descent data.
+
+- *Nothing is hidden.* Λ^Θ and ℓ^Θ are abbreviations of kernel terms, and unfolding shows them. N_Θ depends on Θ only. It does not depend on c, on θ or on how the types of the entries were converted.
+- *Theorem G does not come back.* It would be needed if an inserted cell depended on the type at which an entry arrives, since a type can be reached in two ways. Here the entry is checked against P(w)[c] by ≈, like every argument, and the one cell is added after that. ≈ does not contain any statement about N_Θ. In particular Λ^Θ c and Λ^{Θ′} c′ for two ways of writing one index are not claimed to be ≈.
+- *This replaces the restriction* that an entry's type has to be literally P(w)[γ].
+- *When a user can still meet the cell.* Only if one proof uses the legs, or the entries of a cone, of one limit in two ways of writing its index. The limits are literally equal, and so are the types of maps into them. The legs ℓ^Θ_τ and ℓ^{Θ′}_τ differ by one pure cell. A named definition of the limit fixes one way of writing.
+
+**Before and after.** Let Θ have x, y, z, f : x → y, g, g′, g″ : y → z, α : g ⇒ g′, β : g′ ⇒ g″, k : f;g ⇒ f;g″ and τ : f ◃ (α ∗ β) ⇛ k. A cone c with apex W has c_f, c_α, c_β, c_k and c_τ. Write I(c_f, –) for the interchanger with c_f.
+
+| | The user writes for the entry at τ | Its type begins at a pasting that contains |
+|---|---|---|
+| before | split(c_f; α, β) composed with c_τ, whiskered into place | I(c_f, θα) and I(c_f, θβ) |
+| after | c_τ | I(c_f, θα ∗ θβ), as the index was written |
+
+If the user writes (f ◃ α) ∗ (f ◃ β) in the index, the entry is typed with two interchangers, again without a cell. Both give the same limit.
+
+**How often it comes up.** The cell needs a 1-cell whisker of a composite of cells of dimension ≥ 2 in a boundary of the index. So it needs an index with a cell of dimension ≥ 3.
+
+| Examples | Indexes | Largest dimension | Boundaries with such a whisker |
+|---|---|---|---|
+| `checker/vignettes`, every index written out in a limit or a μ (counted by script, 47 limits and 103 μ) | 150 | 2 | 0 |
+| `ConeShapesThree`: Unit3, VComp3, Horiz3 (read by hand) | 3 | 4 | 0 |
+
+- The native checker takes diagrams of dimension ≤ 2 only, so its examples could not contain one. The count says that the examples written so far do not need it. It does not say that a larger library would not.
+- Horiz3 is a cone over θ : A ∗₀ B ⇛ C for two 3-globes A and B. In two-tier L, A ∗₀ B is written with the whiskers A ▹ g and f ◃ B, and B is a variable. So no whisker acts on a composite. The Horiz3 certificate itself is for CaTT without interchangers, and says nothing about splittings.
 
 ## 2. The theorem
 
@@ -203,7 +236,7 @@ So a certificate in T_≈ becomes a certificate in T, in the same stages. A chec
 **Not inputs, although older tables list them.**
 - *Theorem R, and the soundness of (CYL-ind).* Faithfulness is a statement about derivations. (CYL-ind) is a rule of T, so the elaboration may use it whether or not a model is known. Theorem R says that T itself is sound. If (CYL-ind) were withdrawn, then row 4 would be lost. If T were inconsistent, the theorem would hold but say nothing.
 - *The most general unifier, Proposition U1, and the normalization route (N1)–(N3).* Replaced by §3.1.
-- *Theorem G, with G1, Lemmas U and B, Theorem L, (Unit), (N′), (CL), (LF), (LF-χ) and T-1, and the change of an index (`r222-full-kernel.md` §4.8 and the second half of §4.9).* They compare values over different forms of one index. By §1.1 there is only one form. They are needed only if the elaborator is to insert splitting cells without the restriction of §1.1.
+- *Theorem G, with G1, Lemmas U and B, Theorem L, (Unit), (N′), (CL), (LF), (LF-χ) and T-1, and the change of an index (`r222-full-kernel.md` §4.8 and the second half of §4.9).* They compare values over different forms of one index. By §1.1 there is only one form. They would be needed only if the elaborator inserted splitting cells according to the type at which an entry arrives. By §1.2 it does not.
 - *(T), (T_R), (E) of the cylinder route.* Descent data go through the cocone (`cylinder-contraction.md` §3).
 - *Neutral instances of user-declared schemes, (S-coh₁), Theorem 9, comparison of evidence.* Users no longer declare schemes in the kernel (S97). They come back only with the extension of `declared-marks-extension.md`.
 - *Decidability of ≈.* The elaborator needs it. The theorem does not.
@@ -231,8 +264,8 @@ These are places where one note's conclusion was not quite the next one's hypoth
 | # | Item | If it fails | Owner |
 |---|---|---|---|
 | 2 | **The definition in the spec.** It should be the one of §1, with the literal index and the normal form | nothing fails, but notes can again use different relations | "Settle what the surface may identify" |
-| 3 | **Conditions on the table in spec §5.4,** (F1) to (T-1). Theorem F does not need them, and so not the search in dimension 3. They can go, unless free insertion of splittings is wanted (§1.1) | they are superfluous, not wrong | "Settle what the surface may identify" |
-| 4 | **(Unit) for transfors at l ≥ 1.** *The statement as written is false,* and a repair is sketched in `layer-decomposition.md` §3. It matters only for free insertion of splittings | – | this thread, if free insertion is wanted |
+| 3 | **Conditions on the table in spec §5.4,** (F1) to (T-1). Theorem F does not need them, and so not the search in dimension 3. They can go | they are superfluous, not wrong | "Settle what the surface may identify" |
+| 4 | **(Unit) for transfors at l ≥ 1.** *The statement as written is false,* and a repair is sketched in `layer-decomposition.md` §3. Not used any more | – | this thread, if Theorem G is needed again |
 | 5 | **A computable normal form L** for the elaborator | the elaborator accepts fewer pairs Θ, Θ′ as the same. Nothing unsound | "Settle what the surface may identify" |
 
 *Not open for this theorem:* the general question about unifiers, (S1) at a generic level, and coherence for arbitrary diagrams without a filler convention.

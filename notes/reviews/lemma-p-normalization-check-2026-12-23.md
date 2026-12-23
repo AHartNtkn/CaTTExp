@@ -77,7 +77,7 @@ No kind in §10.3 covers this. The slots are disjoint, but the two steps are not
 | Item | Owner |
 |---|---|
 | N1–N7 written into §10 | CCB |
-| A reading of the result, with §§2–3 here, by someone other than CCB and me | requested from the coordinator |
+| A reading of the result, with §§2–3 here, by someone other than CCB and me | "Prove the whole kernel sound" (reading them now) |
 
 ## 7. Second look: §§10.8–10.10 (2026-12-23, PR 2785)
 
@@ -97,9 +97,12 @@ No kind in §10.3 covers this. The slots are disjoint, but the two steps are not
 - *Limit 1 is not a gap.* c is a function defined by recursion on terms, and every filler is itself a term with its own clause. So each critical square has to *have* a filler, and different fillers do not have to agree. No overlap of three steps has to be examined.
 - *What it supports.* It is evidence that no first-order overlap was forgotten. It does not show that the fillers exist: that rests on the arguments for each row.
 
+- *Head against rebracketing.* The script does not exercise it. I went through it again by hand. With one directed argument x, the filler's context has one directed node, on the spine, and both ends have the same forest, so the (SLOT-coh) test passes. With two directed arguments, curry first, as in N3, so that only one is on the spine at a time. No further case appears.
+- *Directions in the Gray tensor.* The script compares multisets of pieces, which is not enough in general: f ∘ (c, 1) followed by f ∘ (1, c′) is not equal to the other order, but joined to it by a directed cell. The pairs in question do not compare these two orders. They compare two ways of splitting the one cell f ∘ (c, c′), which has the whole Gray product as its image. The slot order is fixed, so only one direction of the tensor occurs. This is N3's argument, and the script does not check it.
+
 *Row 5* (a map applied to an inverse) is right, and I had missed it. The filler is uniqueness of inverses, as said.
 
 | Item | Owner |
 |---|---|
 | M1, M2 and the detail in §10.9 step 4 | CCB |
-| Independent reading of §10.9 and of rows 3, 4 and 5 of §10.8's list, with M1 and M2 | requested from the coordinator |
+| Independent reading of §10.9 and of rows 3, 4 and 5 of §10.8's list, with M1 and M2 | "Prove the whole kernel sound" (reading them now) |

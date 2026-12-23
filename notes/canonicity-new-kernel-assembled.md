@@ -1091,8 +1091,8 @@ The output is `scripts/lemma-p/critical_pairs.coh-beta.assoc.first-last.cells.ou
 
 | Item | Owner |
 |---|---|
-| A reading of §17 | a thread other than this one |
-| Theorem R for the rule, in Gl^J | "Review the conservativity reduction proof" |
+| A reading of §17 | §§17.2–17.3 done: §18, independent, agrees |
+| Theorem R for the rule, in Gl^J | done: Theorem R §4.13 (PR 3276) |
 
 ## 18. A second argument for §17, through the slice P, and a second clash model (2026-12-23, CCB) [argued, unchecked]
 

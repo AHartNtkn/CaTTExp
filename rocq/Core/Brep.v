@@ -1,7 +1,7 @@
 (* BREP at Φ = X_i (spec 06 and 09 §9.3) as rows of a table, in the kernel
    without marks. This is the port of Kernel/Brep.v at signatures without
    labels: the names and the index computations are the same, and nothing here
-   uses the rules for ≡ (refl, ind, path), whose form may still change.
+   uses the rules for ≡ (Core/Contract.v).
 
    A signature is an index context `d_ctx E []`, whose first q entries are
    parameters, any context, and whose other entries are a positive context Δ:
@@ -15,8 +15,8 @@
    invertibility of the generic model's operation at a labelled entry, and
    of Λα when α is), and the witness rows that say that β and the other
    comparison cells are invertible. A version with labels and witness rows,
-   written against the present rules for ≡, is kept outside the repository
-   until those rules settle.
+   written against the former rules for ≡ (refl, ind, path), is kept outside
+   the repository.
 
    Substitution is admissible for every table (Core/Subst.v), so nothing here
    needs the stability proofs of Kernel/BrepNatural.v. *)

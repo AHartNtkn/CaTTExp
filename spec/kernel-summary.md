@@ -1,6 +1,33 @@
 # Kernel summary
 
-The whole kernel on one page: its syntax, its judgments and its rules, with the notation they need (§§1–10). §11 lists derived rules, which are not part of the kernel. Each section names the chapter that states it in full. That chapter has the decision procedures, examples, semantics and status, and it is authoritative. Open items are in `notes/open-issues.md`.
+The whole kernel on one page: its syntax, its judgments and its rules, with the notation they need (§§1–10). The list just below says in words what is assumed. §11 lists derived rules, which are not part of the kernel. Each section names the chapter that states it in full. That chapter has the decision procedures, examples, semantics and status, and it is authoritative. Open items are in `notes/open-issues.md`.
+
+## The assumptions
+
+The kernel makes twelve assumptions, on top of contexts, substitution and operation symbols (§1). Everything else in the notes and chapters is a definition or is derived from them.
+
+1. **(coh′), coherence** (§§2, 4, 8). Every pasting diagram has a composite, and two ways to write the same cell of a diagram are joined by an invertible cell. Interchange of cells across an object is a directed cell. A cell of type ≡ in the context may be contracted to an identity first.
+2. **(coh-β)** (§4). A term given by contracting a cell of type ≡ has, at the identity, the value it was given there.
+3. **(eqv)** (§4). An arrow, cell or map between objects that has an inverse on each side comes from a cell of type ≡.
+4. **First structures** (§6). For a signature whose operations land in the right kind of object there is an object with that structure, and it has an essentially unique morphism to every other one. Examples are ℕ, coproducts, pushouts, ⊗ and free objects.
+5. **Last structures** (§6). Dually, there is an object with the structure and an essentially unique morphism from every other one. Examples are limits, function objects, streams and the core.
+6. **(nat)** (§6). To give a cell for every morphism out of a structure, it is enough to give it for the identity, if its type is covariant. So every term is natural.
+7. **(nat-β)** (§6). At the identity, the cell that (nat) gives is the one that was put in.
+8. **(tensor)** (§8). The tensor of free objects on pasting diagrams is free on the tuples of their cells. So a map out of ⟦D¹⟧ ⊗ ⟦D¹⟧ is a lax square.
+9. **(prod)** (§8). The product is the tensor with its mixed cells inverted.
+10. **(img)** (§6). A full image has no objects besides those it was made from.
+11. **(cells)** (§6). A map that is an equivalence on cells of every dimension is an equivalence.
+12. **(effective), descent** (§7). Families on the pieces of a glued object, with a map between them over the overlap, glue to a family on the whole that restricts to the given ones.
+
+*How they are counted.* One assumption is one statement made for one reason, even if it has several rules or cases. Other ways to count give other numbers, so these are the places where it matters:
+- 4 and 5 each stand for the rules (form), (lift), (unit) and (unit-β), for every signature of their kind. The forms with inputs beside the carrier belong to them: (shape), which says that a k-cell between multimaps is a multimap with one more input ⟦Dᵏ⟧, to 4, and lists of inputs for function objects to 5. (shape) could be counted by itself, which would make thirteen.
+- 5 includes two clauses about what a signature may contain: a source N ×_P X for a fibration N → P, and the `grpd_k` datum on a carrier.
+- 3 covers objects and cells in one rule. It gives the cell of type ≡ and the cell that relates it to the arrow.
+- 9 has two independent cases, no factors and two factors. The others follow.
+- 12 has two independent cases, gluing along an equivalence (≡) and along any map (→).
+- 8 is a family of cases. All follow from the pairs (D¹, Dʲ), j ≥ 1, and no finite number of them is enough (`notes/tensor-rule-independence.md`).
+
+Fibrations (§7), invertibility and `grpd_k` (§4), and `trunc n` (§9) are definitions, and opaque definitions (§5) only hide terms. None of them is an assumption.
 
 ## 1. Syntax and judgments (ch. 1)
 
@@ -58,9 +85,9 @@ Only `coh` requires Δ ⊢ps. A diagram over any other well-formed Γ is a subst
 
 t ≡ u is the type of invertible cells from t to u. The rule for them is the coherence rule, with cells of type ≡ allowed in its context.
 
-**Contraction.** For an entry c : u ≡_B y or c : y ≡_B u, with y a variable that u does not mention: remove y and c, and put u for y and refl_u for c. A set C of entries of Δ of type ≡ is contracted by doing this for each of them, in any order. If both ends of a cell are variables, the one declared later is removed, unless it is itself an entry of C that has not been contracted yet; then the other one is. If C can be contracted, every order gives the same result: a substitution κ, and a context Γ₀ of the variables that are left, listed in the order of Δ, each after the variables that its type needs. Then κ : Γ₀ → Δ. If some entry of C cannot be contracted, the rule does not apply.
+**Contraction.** For an entry c : u ≡_B y or c : y ≡_B u, with y a variable that u does not mention: remove y and c, and put u for y and refl_u for c. A set C of entries of Δ of type ≡ is contracted by doing this for each of them, in any order. If both ends of a cell are variables, the one declared later is removed, unless it is itself an entry of C that has not been contracted yet; then the other one is. If C can be contracted, every order gives the same result: a substitution κ : Γ₀ → Δ, where Γ₀ lists the variables that are left in the order of Δ. If some entry of C cannot be contracted, or if Γ₀ in this order is not a context, the rule does not apply. The second case loses nothing. It arises when a variable that is left stands before a variable of the u that it now mentions, and then Δ can be written with its entries in another order.
 
-**Θ ⊢ct Θ₀** says that Θ contracts to the pasting context Θ₀: some contraction leaves no entry of type ≡, and what is left, listed suitably, is Θ₀. Θ₀ and κ do not depend on the contraction. So this is a property of Θ, like ⊢ps, and for Θ without entries of type ≡ it is ⊢ps. It is decided without search: contract a cell of the highest dimension that is left, until none is left.
+**Θ ⊢ct Θ₀** says that Θ contracts to the pasting context Θ₀: some contraction leaves no entry of type ≡, and what is left is Θ₀, in some order. Θ₀ and κ do not depend on the contraction. So this is a property of Θ, like ⊢ps, and for Θ without entries of type ≡ it is ⊢ps. It is decided without search: contract a cell of the highest dimension that is left, until none is left.
 
 **Pattern.** (Θ, A₀), with A₀ a type of cells over Θ, is a pattern if Θ ⊢ct Θ₀, its types and A₀ are built from variables and coherences over patterns, and A₀[κ] satisfies SC over Θ₀ (§2). For a type t ≡ u it has to be the coherence case.
 ```
@@ -99,7 +126,7 @@ Induction along c : a ≡ b, inverses, composites, and closure of invertibility 
 
 An operation symbol h has an arity context Γ_h, a type A_h and a decidable validity test. Its rule is (op). These are all of them: (img) and (cells) (§6), descent, (effective) (§7), (prod) and (tensor) (§8), and the opaque definitions below.
 
-A user cannot add an assumption to the signature. Assumptions are context variables. A user can add an **opaque definition**: a constant, possibly with parameters, whose type is checked once and whose body no rule can see. It is an operation symbol o. All that a rule can read about it is its arity Δ_o and its type B_o, which may mention earlier opaque definitions. A new body of the same type leaves every use of o valid. Data about o, such as its invertibility or an object datum, are exported as further opaque definitions.
+A user cannot add an assumption to the signature. Assumptions are context variables. A user can add an **opaque definition**: a constant, possibly with parameters, whose type is checked once and whose body no rule can see. It is an operation symbol o. All that a rule can read about it is its arity Δ_o and its type B_o, which may mention earlier opaque definitions. A new body of the same type leaves every use of o valid. The body may not be a single variable: contraction (§4) looks at whether an end of a cell is a variable, so with such a body a use of o could contract differently after o is replaced by its body. Data about o, such as its invertibility or an object datum, are exported as further opaque definitions.
 
 ## 6. Objects with a universal property (ch. 9 §9.3, ch. 6)
 

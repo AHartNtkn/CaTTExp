@@ -188,7 +188,7 @@ So the audit removes two pieces of text and no strength. The operation symbols a
 
 *Correction, 2026-12-23 ("Make the kernel uniform in CaTT style"): **n = 0 stays.** §1.1 reads a point of ⟦Θ⟧ as a map p : ⊤ → X. The sheet of the evening places the points as multimaps x : ( ▸ X). Then ⟦p⟧ is I itself, (shape) at a point says only that an input I can be added and removed, and it says nothing about ⊤. The model 𝒢 of `ordinary-math.md` Theorem 6.4 (families indexed by ℕ, with ⊗ adding degrees) satisfies the present sheet without (prod): ⟦Θ⟧ sits in degree 0, so A ⊗ ⟦Dʲ⟧, the arrow clause, Fib(X), descent, ℕ, the family of all disks D and (cells) are computed in each degree. There I = (pt, ∅, …) is not ⊤. So the assumption about products is (prod) at n = 0 and n = 2. Proof 1 below holds for n ≥ 3, and the rest of the audit is not affected.*
 
-*For the rules that are new since, (tensor) and (nat) by contraction,* see [`tensor-rule-independence.md`](tensor-rule-independence.md): (tensor) is independent of all rules but descent at ≡, for each pair of dimensions, and every rule has a wanted result (unread).
+*For the rules that are new since, (tensor) and (nat) by contraction,* see [`tensor-rule-independence.md`](tensor-rule-independence.md): (tensor) is independent of the other rules, and no finite set of pairs of dimensions is enough (read, descent at ≡ included). Every rule has a wanted result (read).
 
 *Settled since:* (universal) at → is a theorem, and so are "m is a lift" and the second variance. Descent is one rule with two clauses (`descent-is-effectivity.md`, `descent-one-rule.md`).
 

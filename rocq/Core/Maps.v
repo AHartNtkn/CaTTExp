@@ -75,8 +75,6 @@ Proof.
   - destruct t as [i|D A r|k ix r]; cbn [subst_tm map_tm]; [apply map_at|now rewrite coh_image_subst, map_compose|]. now rewrite put_tm_subst, map_compose.
   - destruct r as [|r t]; cbn; [reflexivity|]. now rewrite map_subst_tm, map_compose.
 Qed.
-Lemma dim_subst {M} (A : Ty M) s : dim (subst_ty A s) = dim A.
-Proof. induction A; cbn; auto. Qed.
 Lemma map_subst A s : map_ty (subst_ty A s) = subst_ty (map_ty A) (map_sub s).
 Proof.
   induction A as [|B IH t u|B IH t u|k ix r]; cbn [map_ty subst_ty]; rewrite ?IH, ?map_subst_tm; try reflexivity.

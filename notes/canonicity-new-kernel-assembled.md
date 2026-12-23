@@ -464,3 +464,81 @@ So the (HR) squares of the slot former stop being an input. They are instances. 
 | (nat) at sign − true in C (`rules-from-wanted-results.md` §6.2) | "Prove the whole kernel sound" |
 | Apex clause for last structures with source parameters, read | a reader, with §§7–8 |
 | "Contracts" for planar contexts with object equivalences, in the rule text | "Make the kernel uniform in CaTT style", "Settle chapter 8's multimap judgment" |
+
+## 10. Canonicity for the five-clause first-or-last rule (`ad-hoc-primitives.md` §2.3), last structures as their own case (2026-12-23, CCB) [argued, unchecked]
+
+*Asked by the coordinator. The rule has five clauses: (form), (lift), (unit), (nat), (nat-β), with (nat-β) stated at every structure. The review `reviews/one-pasting-rule-and-nat-soundness-2026-12-23.md` raised two points: N1, that determination holds at first structures only, and K2, that G must preserve last structures. Both are addressed here.*
+
+### 10.1 Result
+
+1. **The lemma "(nat-β) determines nat_c(h)" holds for last structures as well as first.** The objection N1 is about an earlier argument, which used the first structure of the signature of morphisms. The present proof does not use any first or last structure (§10.2).
+2. **The circle case is closed completely,** at every h and not only at 1_σ.
+3. **Higher spheres give a stray loop only if (nat-β) is read at cells of one dimension only.** It must be stated at every dimension (§10.3). With that reading, no stray loop is left, at first or last structures.
+4. **K2 is false in general, and canonicity does not need it** (§10.4). Streams over a shape with two closed points are a counterexample. The glued last structure is not computed componentwise, but it exists. It is the last structure in a slice, as §9.1 already constructs it. K2 is needed only where some further rule mentions a particular last structure. The one such case is the core, and there it is K1.
+5. **So canonicity holds with the five-clause rule, in both directions, at argument level.** No row is false.
+
+### 10.2 Why determination does not depend on the direction
+
+The proof in §2.3 ("Why (nat-β) is needed") works in the **coslice** under σ. Σ_σ has carrier B, with entries τ : Σ[B], h : A → B and the cells h_d. A and σ are in the context.
+- (A, σ, 1_σ) is the initial object of Σ_σ-structures, because a morphism out of it is just h. This is Yoneda, and it holds whatever the direction of Σ.
+- (nat) is applied to δ := nat′⁻¹ ; nat along g : (A, σ, 1_σ) → (B, τ, h).
+  - δ is a cell between two copies of the same term S(h) ; c[τ]. So the end squares that (nat) adds are the same square nat_{S(h);c[τ]}(g) on both sides, and δ(h) is δ(1_σ) ; T(g) conjugated by it.
+  - δ(1_σ) is trivial by (nat-β), applied to both formers. A conjugate of a trivial loop is trivial. This holds whichever former builds the square.
+- No first structure of Σ_mor is used. That was the earlier version, which N1 reads, and N1 is right about that version: 1_υ is terminal among morphisms at a last structure.
+
+**What the proof needs, and the rule has:**
+- (nat) for every covariant signature, whether or not it has a first or last structure;
+- in particular for Σ_σ, which has an entry h : A → X with A over Γ, and ≡-entries h_d. So it needs S105 (f), signatures with ≡-entries, as K1 does.
+
+*Semantically* this is the statement that a natural transformation over Str_Σ is determined on each coslice σ/Str_Σ by its value at the initial object 1_σ. The review's remark, that sections are not determined by their value at a terminal object, concerns a different category.
+
+### 10.3 Stray loops: the circle, higher spheres, last structures
+
+**Circle.** Σ = (X, E : 1_X ≡ 1_X). The second reading nat′_c(h) := nat_c(h) moved along S(E_τ) ; c[τ] gives E_σ at h = 1_σ, the loop of the circle. (nat-β) at σ excludes it. By §10.2, every nat_c(h) is then determined. **Closed.**
+
+**Higher spheres.** Σₙ = (X, E : an n-cell loop at 1_X, of type ≡), for n ≥ 2.
+- A second reading can no longer change nat_c(h) for a map c, since E_τ is a loop on a loop. It changes nat_θ(h) for θ a cell of dimension n − 1 between maps: whisker the (n−1)-cell nat_θ(h) with E_τ.
+- (nat-β) "one level up for cells" excludes this only if it is applied at dimension n − 1. So **(nat) and (nat-β) must be stated at every dimension of c**, and the proof of §10.2 runs at each dimension.
+- Write-in: "one level up for cells" → "at cells of every dimension, each relative to its ends". With that reading, no stray loop is left.
+
+**Last structures.** Σ = (X, hd : X → A, tl : X → X, E : 1_X ≡ 1_X).
+- Its last structure exists: the entry E is a map X ⊗ ⟦D¹⟧ → X, whose source is linear.
+- The second reading is the same as for the circle, and (nat-β) excludes it. §10.2 holds for it as for any Σ.
+- The same holds for Σₙ with hd and tl added. **No stray loop.**
+
+**Other cells that the rule creates.** None of them is a stray loop:
+- (unit), [σ] and their cells lie in the contractible object of Lemma U. Two candidates are joined there, and the join is a coherence at closed data.
+- "Composites" and the coherence cell of (nat-β) are derived: the latter is T(1) ≡ 1 at a limit T, which uses earlier instances of (nat-β).
+
+### 10.4 K2, and why canonicity does not need it
+
+**K2 is false in general.** Let A = ⟦D¹⟧, which has two closed points, 0 and 1, and let Str_A be its stream object.
+- G(Str_A) is made of closed terms, so it has countably many objects up to equivalence.
+- The last structure of G(A) × – in C has G(A)^ℕ among its points, so uncountably many.
+- So G(Str_A) → Str_C(G A) is not invertible.
+
+The review's argument fails at "G is a right adjoint": G = E_D(⊤, –) is defined on the syntactic category, which has only finite limits, so G has no left adjoint there. The last structure of C is a limit of an infinite tower, and the syntax has no such limit.
+
+**Canonicity needs only that Gl has last structures, and it has them without K2.** Let U_syn be the syntactic last structure. The glued last structure is (P, U_syn, x), where:
+- P is the last C-structure **over G(U_syn)**: a C-structure on X_C, over the glued parameters, with a map X_C → G(U_syn) that is a morphism across a : A_C → G A_syn;
+- P exists because those objects form a presentable category: colimits are computed on carriers, since the sources are linear (§6.3's argument, in the slice).
+
+The clauses are interpreted as follows.
+- (lift) is the pair (lift in the slice, [σ_syn]). (unit) and uniqueness hold componentwise in that sense.
+- (nat) and (nat-β) are interpreted by Theorem R in Gl^J, where the same slice construction is done in Fun(J, C).
+- A closed s : ⊤ → U has a glued point of P, so each finite observation has a semantic C-part and is canonical at free shapes (§9.1).
+
+P is **not** componentwise: it is not U_C. Canonicity never reads a last structure's C-part directly, only that of free shapes.
+
+**Where K2 is needed.** A rule other than the five clauses may speak of a particular last structure, as (gen) and (img) speak of the core. Its row in Gl then needs that structure to be componentwise, which is K2 at that structure.
+- For the core this is K1 (`canonicity-descent-and-image.md` §2.2). It holds there for a reason that streams lack: Core(G S) and G(Core S) have the same points, the closed objects of S, and only their invertible cells are compared.
+- If (img) and (gen) become derivable from the core as a last structure, K1 is no longer needed either.
+
+### 10.5 Write-ins and owners
+
+| Item | Owner |
+|---|---|
+| `ad-hoc-primitives.md` §2.3: "one level up for cells" → "at cells of every dimension" in (nat) and (nat-β) | "Make the kernel uniform in CaTT style" (the rule's text) |
+| The review's N1 concerns the earlier proof. The present lemma's proof is direction-free (§10.2) | "Prove the whole kernel sound", to amend N1 |
+| K2 is false (streams over ⟦D¹⟧), and it is not needed. The glued last structure is the last structure over G(U_syn) | "Prove the whole kernel sound", to amend K2 |
+| A reading of §§9–10 | a reader other than CCB |

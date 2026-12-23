@@ -29,7 +29,7 @@ none = "The premise is the typing of σ. Each operation symbol has its own entry
 
 [[rule]]
 name = "coh"
-read = "da6364ebcce3"
+read = "d61a3bfc3c31"
 proof = "notes/pseudo-vs-gray.md"
 proves = "Theorem 2 (two-tier L, (∞,ω) models), conditional."
 conditions = [
@@ -42,7 +42,7 @@ conditions = [
 
 [[rule]]
 name = "coh′"
-read = "ed6cc1c345b7"
+read = "a24bded499b9"
 proof = "notes/reviews/invertible-cells-by-coherence-s6-check-2026-12-23.md"
 proves = "## S2. (E): Δ → Γ₀ is an equivalence"
 where = ["with y a variable that u does not mention"]
@@ -63,13 +63,12 @@ none = "It has the premises of (coh′)."
 
 [[rule]]
 name = "eqv"
-read = "1b5db10d27b8"
+read = "eaca00c31933"
 proof = "notes/reviews/invertible-cells-by-coherence-s6-check-2026-12-23.md"
 proves = "(eqv) is sound in complete models."
 where = ["a and b are objects, arrows, or parallel multimaps"]
 conditions = [
   { proof = "give (eqv) the arity with two inverses", rule = "l : s ; t ≡ 1_b,   r : t ; s′ ≡ 1_a" },
-  { proof = "The witness `data` is stated for arrows in the last gap only.", in = "notes/gaps-and-invertible-cells.md", rule = "with t in the last gap" },
 ]
 
 [[rule]]
@@ -93,20 +92,8 @@ conditions = [
 ]
 
 [[rule]]
-name = "labels of an index"
-read = "d30177a49389"
-proof = "spec/06-limits-representables.md"
-proves = "A diagram context may **label** some of its positive-dimensional variables `inv`"
-where = ["If an entry of Φ has a label", "| μ of lim^μ, colim^μ |"]
-conditions = [
-  { proof = "A diagram context may **label** some of its positive-dimensional variables `inv`", rule = "variables of positive dimension of an index context" },
-  { proof = "At a labelled variable the component of θ must come with its element of Inv, also when θ is directed.", in = "notes/reviews/kernel-without-marks-second-check-2026-12-23.md", rule = "in cones and cocones, and in cells between them" },
-  { proof = "each of which contains the apex block Φ exactly once", in = "spec/09-ordinary-math.md", rule = "the apex is one consecutive block of inputs" },
-]
-
-[[rule]]
 name = "relative grpd_k on cells"
-read = "5a91bb86c2d2"
+read = "f5f3735c2fdf"
 proof = "notes/object-marks-as-data.md"
 proves = "**rel(p; e) is derived** [argued]:"
 where = ["If p : S → T has a relative `grpd_k` datum"]
@@ -137,68 +124,85 @@ conditions = [
   { proof = "S, T not mentioning X, α;", rule = "(S, T, p not mentioning X, α, β, γ)", in = "spec/03-invertibility-markings.md" },
 ]
 
-# ---- Lifting (chapter 7 §7.1) ----
-
-[[rule]]
-name = "LIFT"
-read = "edac4d6bd914"
-proof = "notes/one-lifting-rule.md"
-proves = "A row is a restriction R : X → Y with a condition saying which θ it admits."
-conditions = [
-  { proof = "θ an object of Y that the row admits", rule = "θ an object of Y that the row admits (k = 0)" },
-  { proof = "a condition saying which θ it admits", rule = "| Row | R | Admits |" },
-  { proof = "i gives a genuine invertible θ. R is an equivalence on homs", in = "notes/kernel-without-marks-soundness.md", rule = "for k ≥ 1 and θ : R u ≡ R u′, lift θ : u ≡ u′" },
-]
-
-# ---- Positive contexts and BREP (chapter 9 §9.3) ----
+# ---- Signatures, cones and BREP (chapter 9 §9.3) ----
 
 [[rule]]
 name = "SORT"
-read = "70de78e853f4"
+read = "ca076084ef5b"
 proof = "notes/reviews/signatures-by-construction-2026-12-22.md"
 proves = "**(SORT).** Mod(Δ, X/B) = Mod(Δ) × 𝒱/B."
 conditions = [
-  { proof = "this is where a fixed base helps", rule = "(SORT)   B : ⋆ over Γ" },
+  { proof = "this is where a fixed base helps", rule = "a sort over an object B of Γ;  t_X := B" },
 ]
 
 [[rule]]
 name = "OP"
-read = "09cf1b10092d"
+read = "fdfd9bcd7020"
 proof = "notes/reviews/signatures-by-construction-2026-12-22.md"
 proves = "**(OP).** By naturality of s along !"
 conditions = [
-  { proof = "Let M = lim M_a. As T is `lim`", rule = "(OP)     S, T lim,       d♭ : S[t] → T[t] over Γ" },
-  { proof = "t_Δ, d♭ and their marks are terms and judgments over Γ", rule = "d♭ : S[t] → T[t] over Γ" },
+  { proof = "Let M = lim M_a. As T is `lim`", rule = "where each Sᵢ and T is a **`lim` expression**" },
+  { proof = "t_Δ, d♭ and their marks are terms and judgments over Γ", rule = "a term t_d or t_r over Γ of the same type with t substituted" },
 ]
 
 [[rule]]
 name = "CELL"
-read = "4fabfe7ac81d"
+read = "5c7e30a05428"
 proof = "notes/reviews/signatures-by-construction-2026-12-22.md"
 proves = "**(CELL).** The same, with S ⊗ Dᵏ relative to S ⊗ ∂Dᵏ."
 conditions = [
-  { proof = "As T is `lim`", rule = "(CELL)   S, T lim," },
-  { proof = "t_Δ, d♭ and their marks are terms and judgments over Γ", rule = "β♭ : u[t] ⇒ v[t] over Γ" },
+  { proof = "As T is `lim`", rule = "where each Sᵢ and T is a **`lim` expression**" },
+  { proof = "t_Δ, d♭ and their marks are terms and judgments over Γ", rule = "a term t_d or t_r over Γ of the same type with t substituted" },
 ]
 
 [[rule]]
-name = "labels on entries"
-read = "c8e466d25039"
-proof = "notes/reviews/signatures-by-construction-2026-12-22.md"
-proves = "**(M1), marks that are factorisations.**"
-where = ["| `inv` or `ps` on a (CELL) | none |", "| `mix(P\\|Q)` on a multimap (OP) | none |"]
+name = "entries of type ≡"
+read = "a698195c3e28"
+proof = "notes/invertible-cells-by-coherence.md"
+proves = "**An entry r : u ≡ v is allowed in a signature under the condition for r : u → v.**"
+where = ["There is no entry S ≡ T between objects."]
 conditions = [
-  { proof = "since A → ⊤ is not `inv` unless A is contractible", rule = "So d : S → T may be labelled `inv` over T[t] = ⊤ only if S[t] → ⊤ is invertible.", in = "spec/09-ordinary-math.md" },
-  { proof = "and at t because d♭ is marked", rule = "An entry may carry a label only if its base part does" },
-  { proof = "**(M2), `inv` on an operation.** S and T are `lim`", rule = "(OP)     S, T lim," },
-  { proof = "a sort inside A or d has no polarity", in = "notes/ind-without-marks.md", rule = "Index contexts and positive contexts have no variables of type ≡" },
-  { proof = "μ(X, d : A ≡ X, e : B ≡ X) would give A ≡ B for all A and B", in = "notes/reviews/kernel-without-marks-degenerate-instances-2026-12-23.md", rule = "Index contexts and positive contexts have no variables of type ≡" },
-  { proof = "The relative `grpd_k` is orthogonality to Dᵐ → Dᵐ⁻¹ for m ≥ k.", rule = "| `grpd_k` or `⋆^{≤n}` on a sort over B | none; read relative to B; stands for entries |" },
+  { proof = "There is no entry S ≡ T between objects.", rule = "There is no entry S ≡ T between objects." },
+  { proof = "μ(X, d : A ≡ X, e : B ≡ X) would give A ≡ B for all A and B", rule = "There is no entry S ≡ T between objects.", in = "notes/reviews/kernel-without-marks-degenerate-instances-2026-12-23.md" },
+  { proof = "and at t because d♭ is marked", rule = "a term t_d or t_r over Γ of the same type with t substituted", in = "notes/reviews/signatures-by-construction-2026-12-22.md" },
+  { proof = "The relative `grpd_k` is orthogonality to Dᵐ → Dᵐ⁻¹ for m ≥ k.", rule = "On a sort X over B it is meant relative to p : X → B", in = "notes/reviews/signatures-by-construction-2026-12-22.md" },
+]
+
+[[rule]]
+name = "cones as contexts"
+read = "de29f8e50185"
+proof = "notes/reviews/uniform-kernel-s2-1-2-check-2026-12-23.md"
+proves = "**§2.1, cones as contexts: correct, the same strength, and a real simplification**"
+where = ["e : S(W) → T "]
+conditions = [
+  { proof = "Every such cone is a finite limit", rule = "T a `lim` expression over Δ" },
+]
+
+[[rule]]
+name = "sources over the apex"
+read = "d69d0fa74e56"
+proof = "notes/reviews/linear-signatures-and-groupoid-clause-check-2026-12-23.md"
+proves = "**The proof of the claim.**"
+where = ["is *linear* or an *inversion*"]
+conditions = [
+  { proof = "*Where linearity is used:* only in", rule = "its source is built from exactly one occurrence of W or X" },
+  { proof = "so it has to be mentioned", rule = "For A ×_K –, W is an object over K" },
+  { proof = "For globular pasting contexts this collapse exists, because sources and targets are variables.", rule = "for a globular pasting context Θ and a cell t", in = "notes/reviews/wanted-results-and-core-2c-check-2026-12-23.md" },
+]
+
+[[rule]]
+name = "naturality along a model morphism"
+read = "6d5d63d96692"
+proof = "notes/reviews/lemma-n-check-2026-12-23.md"
+proves = "**The lemma holds, and there is no circle."
+where = ["That naturality is derived."]
+conditions = [
+  { proof = "**h has to be a morphism over the base model.**", rule = "It is a map over the base model." },
 ]
 
 [[rule]]
 name = "relative grpd_k and object data of X"
-read = "d0ba3ba9591e"
+read = "2d06ee758f18"
 proof = "spec/09-ordinary-math.md"
 proves = "A map p : S → T has a relative `grpd_k` datum when it is the structure map of a sort that carries it"
 where = ["`grpd_k` relative to p : S → T says that a cell u of S of level ≥ k is invertible as soon as u ▹ p is."]
@@ -208,12 +212,12 @@ conditions = [
 
 [[rule]]
 name = "BREP-form"
-read = "29d68404c86e"
+read = "c2e4238d6d00"
 proof = "notes/theorem-r-proof.md"
 proves = "(BREP-form), (BREP-leg), (BREP-intro) and (higher) are P5 and P3."
 conditions = [
-  { proof = "On each object of θ, a `lim` over Δ, the leg is the action of the equivalence", rule = "whose objects are `lim` over Δ" },
-  { proof = "**Theorem.** For every signature Δ over Γ, Mod(Δ) is accessible and has all limits", rule = "Let Δ be positive, possibly empty.", in = "notes/reviews/signatures-by-construction-2026-12-22.md" },
+  { proof = "On each object of θ, a `lim` over Δ, the leg is the action of the equivalence", rule = "T a `lim` expression over Δ" },
+  { proof = "**Theorem.** For every signature Δ over Γ, Mod(Δ) is accessible and has all limits", rule = "Let Δ be a signature, possibly empty", in = "notes/reviews/signatures-by-construction-2026-12-22.md" },
 ]
 
 [[rule]]
@@ -227,7 +231,7 @@ conditions = [
 
 [[rule]]
 name = "BREP-cone"
-read = "e9dcb487ba73"
+read = "13d8012357ea"
 proof = "notes/theorem-r-proof.md"
 proves = "(BREP-cone) at Φ = X_i is a P4 cell, so (C2) holds by construction."
 conditions = [
@@ -246,7 +250,7 @@ conditions = [
 
 [[rule]]
 name = "BREP-β"
-read = "15c4088fd813"
+read = "ae3a2f4ba431"
 proof = "notes/theorem-r-proof.md"
 proves = "(BREP-β) is (B), at every k."
 conditions = [
@@ -254,33 +258,36 @@ conditions = [
 ]
 
 [[rule]]
-name = "higher"
-read = "28bd453da817"
+name = "uniq"
+read = "952da41de37e"
 proof = "notes/theorem-r-proof.md"
 proves = "k = 0 is (BREP-intro); k ≥ 1 is Λ on cells."
 conditions = [
-  { proof = "W an object over Γ alone", rule = "W ⊗ Dᵏ in place of W", in = "spec/09-ordinary-math.md" },
+  { proof = "i gives a genuine invertible θ. R is an equivalence on homs", in = "notes/kernel-without-marks-soundness.md", rule = "Γ, Δ ⊢ θ : π ∘ f ≡ π ∘ g" },
+]
+
+[[rule]]
+name = "higher"
+read = "fcf953c12783"
+proof = "notes/theorem-r-proof.md"
+proves = "k = 0 is (BREP-intro); k ≥ 1 is Λ on cells."
+conditions = [
+  { proof = "k ≥ 1 is Λ on cells", rule = "is a cone with apex (W, ⟦Dᵏ⟧) whose restrictions to the ends" },
 ]
 
 # ---- The full image (chapter 6 §6.8) ----
 
 [[rule]]
-name = "img"
-read = "125d35407f82"
+name = "full"
+read = "db5b6880874b"
 proof = "notes/reviews/full-by-image-check-2026-12-23.md"
 proves = "Img(g) is the full sub-object on the objects of G."
 where = ["Img(g) := μ( X over L;"]
 conditions = [
-  { proof = "A monic G → Core(L) is a full sub-groupoid, a union of components.", rule = "G : ⋆ grpd_1,  g : G → L,  an element of Inv(G → G ×_{Core L} G)" },
+  { proof = "A monic G → Core(L) is a full sub-groupoid, a union of components.", rule = "g : G → L with Inv(G → G ×_{Core L} G)" },
+  { proof = "(gen) holds in Cat_ω, in presheaf models with Core computed stagewise", rule = "p : X → L with Inv(c_p)" },
   { proof = "With two one-sided inverses it is correct", rule = "c ∘ d ≡ 1,  d′ ∘ c ≡ 1", in = "notes/kernel-soundness.md" },
 ]
-
-[[rule]]
-name = "gen"
-read = "5ac4626444f8"
-proof = "notes/reviews/full-by-image-check-2026-12-23.md"
-proves = "(gen) holds in Cat_ω, in presheaf models with Core computed stagewise"
-none = "The arity is one object B. The rule says that the full image of Core(B) → B is B, and Core(B) → B is monic."
 
 # ---- Fibration types (chapter 9 §9.2) ----
 
@@ -289,18 +296,17 @@ none = "The arity is one object B. The rule says that the full image of Core(B) 
 # ---- Multimaps and gaps (chapter 8) ----
 
 [[rule]]
-name = "SLOT-coh"
-read = "4d25237a7215"
-proof = "notes/slot-coherence.md"
-proves = "**Status of §2.3.** It is stated here, with the corrected condition"
+name = "planar trees"
+read = "5c32b174b3f5"
+proof = "notes/one-pasting-rule.md"
+proves = "**Proposition 1.**"
+where = ["**Planar pasting contexts.** Multimaps have no coherence rule of their own."]
 conditions = [
-  { proof = "A = (s →_B u) is a cell type of dimension ≥ 2 over Π.", rule = "Π a planar pasting context,  A a cell type s ⇒ t of dimension ≥ 2 over Π" },
-  { proof = "must form, desuspended once, a **pasting context** in that hom", rule = "They are contracted first (§4)." },
-  { proof = "the two lowest maps of A have equal forests after collapsing, and every class and every object of Π occurs in both", rule = "The condition then asks for equal forests, with every node and every object on both sides" },
-  { proof = "Only spine nodes may carry directed cells.", rule = "one may sit only at a vertex with no input of the composite to its right" },
-  { proof = "Π must also be **linear**: each node and each wire is used once, that is, the object variables on the forest's edges are distinct", rule = "in a linear context" },
-  { proof = "A node with its cells is one vertex", rule = "a vertex being a hom's multimaps with all the cells between them" },
-  { proof = "No other head is allowed.", rule = "The type is built only from variables, list objects, slot actions, `coh` and (SLOT-coh)." },
+  { proof = "its edges are object variables, x : ⋆;", rule = "its edges are object variables" },
+  { proof = "whose other cells all stand in one gap g_v", rule = "whose other cells all stand in one gap g_v" },
+  { proof = "When the shapes stand next to each other, with g objects before them, their tensor is one shape and τ_T is a **cell in gap g**", rule = "When the shapes stand together after g objects in w(T), τ_T is a cell in gap g" },
+  { proof = "and s and t each use every variable of T", rule = "each side using every variable" },
+  { proof = "Subtrees without cells are composed into their vertex first.", rule = "they follow from the one-input rule by currying" },
 ]
 
 [[rule]]
@@ -312,18 +318,18 @@ none = "It is about one map."
 
 [[rule]]
 name = "C1′"
-read = "17962a21fa89"
+read = "6ffd7fd7b401"
 proof = "notes/marks-soundness.md"
 proves = "**C1′** (the gap-marked tensor → A × W inv)."
 none = "It holds for all A and W."
 
 [[rule]]
 name = "identities at every gap"
-read = "861569aa3f35"
+read = "2644fd134cee"
 proof = "notes/reviews/derived-rules-without-marks-check-2026-12-23.md"
 proves = "**D2. The identity at a gap.**"
-where = ["So the identity 1_a of a multimap a, and |c|, are terms in every gap"]
-none = "It is about any multimap, and it is joined to a term built from the unit row."
+where = ["so 1_a, |c|, and composites of arrows exist in every gap"]
+none = "It is about any multimap: the coherence case over the tree with the one vertex a (spec §8.1)."
 
 [[rule]]
 name = "source"
@@ -434,28 +440,28 @@ none = "It is (ind) once for each entry, under the conditions of (ind)."
 
 [[rule]]
 name = "CORE-uni"
-read = "8884d60dd434"
-proof = "spec/06-limits-representables.md"
-proves = "*(CORE-uni).* Put t := m ∘ (h, 1_I)"
+read = "d20a5aeeab46"
+proof = "notes/core-and-points-operations.md"
+proves = "*(CORE-uni), for h : W → Y with W any object, follows with (gen).*"
 conditions = [
-  { proof = "(MIX-intro) gives t mix(W | I) from the premise", rule = "α a generic 1-cell of 𝒦(X, W) ⊢ (h ∘ α) invertible" },
+  { proof = "Suppose h ∘ a is invertible for every arrow a of W.", rule = "α a generic 1-cell of 𝒦(X, W) ⊢ (h ∘ α) invertible" },
 ]
 
 [[rule]]
 name = "CORE-cons"
-read = "b82887dfe5c6"
-proof = "spec/06-limits-representables.md"
-proves = "*(CORE-cons).* Whisker e with η"
+read = "0c3a4fe6c79d"
+proof = "notes/core-and-points-operations.md"
+proves = "(CORE-cons) and (CORE-η) are mono."
 conditions = [
-  { proof = "This gives an `inv` cell c into (Y ⊗ I)/I.", rule = "e : ι ∘ f ≅ ι ∘ g" },
+  { proof = "The last clause is what gives the inverse of the diagonal", rule = "ι ▹ ē ≅ e" },
 ]
 
 [[rule]]
 name = "CORE-η"
-read = "690c5b2fb423"
-proof = "spec/06-limits-representables.md"
-proves = "((CORE-cons) at ε_{ι∘f})"
-none = "It is an instance of (CORE-cons), at a cell that is always `inv`."
+read = "09d2787f3c28"
+proof = "notes/core-and-points-operations.md"
+proves = "(CORE-cons) and (CORE-η) are mono."
+none = "It is an instance of (CORE-cons), at the cell ε."
 
 [[rule]]
 name = "closure of trunc n"
@@ -468,39 +474,37 @@ conditions = [
 ]
 
 [[rule]]
-name = "BREP-label"
-read = "11ddb89de571"
-proof = "notes/generic-model-labels.md"
-proves = "This is **(BREP-label)**, a derived rule."
-conditions = [
-  { proof = "Let r be a labelled entry of a positive context Δ.", rule = "r a labelled entry of Δ" },
-  { proof = "because an entry carries a label only if its base part does", rule = "An entry may carry a label only if its base part does" },
-  { proof = "with S `lim`.** Let e be an inverse of d over Γ, Δ", rule = "(OP)     S, T lim," },
-]
-
-[[rule]]
 name = "INIT-lax"
-read = "e9645f1ccbab"
+read = "902548b6c955"
 proof = "notes/marked-init.md"
 proves = "**Theorem L [proved here, sketch;"
 where = ["**The directed universal property of μΔ.**"]
 conditions = [
   { proof = "So a marking is \"lax-admissible\" iff its unmarked variables share one orientation", rule = "all of the lax orientation at the others (INIT-lax)" },
   { proof = "every operation whose source mentions X has a right-strong source (X, X-free, ×, F ⊗ X, pseudo limits, colimits) and a right-strong target (X, ⊤, pseudo limits)", rule = "each operation whose source mentions X has a right-strong source and target" },
-  { proof = "or is an `inv` cell between right-strong objects (its boundary maps passing only through right-strong objects)", rule = "or is a cell labelled `inv` between right-strong objects (its boundary maps passing only through right-strong objects)" },
+  { proof = "or is an `inv` cell between right-strong objects (its boundary maps passing only through right-strong objects)", rule = "or is a cell of type ≡ between right-strong objects (its boundary maps passing only through right-strong objects)" },
   { proof = "every sort w involves has the datum `grpd_1` (an ∞-groupoid; over bases with that datum, or as vertical cells over a fixed base)", rule = "has only sorts with `grpd_1` (over bases that have it, or with the cells read as vertical over a fixed base)", in = "spec/09-ordinary-math.md" },
 ]
 
+# ---- Descent (sheet §7) ----
+
 [[rule]]
-name = "FIL"
-read = "ac14eaabca13"
-proof = "notes/reviews/displayed-fillers-check-2026-12-23.md"
-proves = "No step of Theorem G uses that the kernel computes the fillers."
+name = "DESC-po"
+read = "57de0cc7fd64"
+proof = "notes/descent-from-algebras.md"
+proves = "**(DESC-po), gluing over a pushout.**"
 conditions = [
-  { proof = "so none may occur in Γ", rule = "Θ consists of objects and of cells whose boundaries are built from its variables by coherences and, among multimaps, planar substitution;", in = "spec/05-derived-constructions.md" },
-  { proof = "Each Π is a term over Cone(Q; c) of the prescribed type", in = "notes/displayed-fillers.md", rule = "each entry Ξ(Q, B) is a term over the shape of Q, of the type that the shape computed with Ξ gives to the leg over coh_{Q,B};" },
-  { proof = "an entry is built from variables and coherences only", rule = "each entry is built from variables and coherences only;" },
-  { proof = "the keys are exactly the heads required by the closure condition", rule = "the keys are exactly the coherence heads that occur in Θ's boundaries and in the entries' types, each once" },
-  { proof = "(F1≈):* if B ≈ B′", omitted = "A condition on the elaborator's global table, not on the kernel (D2). Stated in ch. 5 §5.4.2, surface conditions." },
-  { proof = "the surface uses ≈ inside the values of a shape only if its table passes the syntactic check for (F2)", omitted = "A surface condition (D5), stated in ch. 5 §5.4.2; the sheet §10 says that the choice of fillers is the elaborator's convention." },
+  { proof = "e : a map of fibrations j*E_B → k*E_C over A,  i_e : Inv(e)", rule = "e : a map of fibrations j*F_B → k*F_C over A,  Inv(e)", in = "notes/descent-from-algebras.md" },
+  { proof = "They hold for **any** two fibrations F, F′ over the glued base, not only glued ones", rule = "for **any** two fibrations F, F′ over B ⊔_A C (resp. S ⊗ ⟦D¹⟧), not only glued ones" },
+]
+
+[[rule]]
+name = "DESC-lax"
+read = "4a618a973edc"
+proof = "notes/descent-from-algebras.md"
+proves = "**(DESC-lax), gluing along a lax arrow**"
+conditions = [
+  { proof = "**h is arbitrary.**", rule = "(h any map over S)" },
+  { proof = "They hold for **any** two fibrations F, F′ over the glued base, not only glued ones", rule = "for **any** two fibrations F, F′ over B ⊔_A C (resp. S ⊗ ⟦D¹⟧), not only glued ones" },
+  { proof = "*orientation, pinned down:*", rule = "These are the kernel's lax naturality cells (§2), so (DESC-lax) is stated over S ⊗ ⟦D¹⟧ as written." },
 ]

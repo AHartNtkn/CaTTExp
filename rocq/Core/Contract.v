@@ -1,13 +1,16 @@
 (* The coherence rule over contexts with invertible cells, and the operation (eqv)
-   (spec chapter 3 §3.2, sheet §4, notes/invertible-cells-by-coherence.md). They
-   replace refl, ind and path of Core/Cells.v, which stay until definitions and
-   the duality are done for these rows.
+   (spec chapter 3 §3.2, sheet §4, notes/invertible-cells-by-coherence.md).
 
    A cell c : u ≡ y of a context Δ, with y a variable that u does not mention, is
    contracted by y := u, c := refl_u. What is left is a context Γ₀ and a
    substitution κ from Γ₀ to Δ. If Γ₀ is a pasting context and CaTT's condition
    accepts A[κ] over it, then coh_{Δ,A} is a term of type A over Δ. For
    A = (t ≡ u) only the coherence case counts.
+
+   Only the variables written in u are looked at. The types of u's variables may
+   mention y as well. Then κ is not a substitution, and the premise refuses it.
+   What is left keeps the order of Δ, and Γ₀ has to be a pasting context in that
+   order.
 
    It is a former. The index has Δ with a label on each cell to contract, A, and
    the result of the contraction. The row computes the contraction again and
@@ -149,9 +152,13 @@ Definition cell_ix (B : Ty K) : Data K := d_ty (generic B) d_nil.
 (* The pattern (Θ, A₀), as the term coh_{Θ,A₀} at the variables of Θ *)
 Definition is_pattern (P : Ctx K) (b : Tm K) : bool := match b with former c _ s => is_plain c && eq_sub s (ids (len P)) | _ => false end.
 Definition via_ix D ls A G0 P B b r : Data K := d_ctx D ls (d_ty A (d_ctx G0 [] (d_ctx P [] (d_ty B (d_tm b (d_sub r d_nil)))))).
-Definition coh_rows (k : coh_name) (ix : Data K) : option (row K) := match k, ix with
+(* The condition on (Γ₀, A₀) of the first form. [coh_rows_with] takes it as a
+   parameter, so that a planar context can use its own (Core/PlanarCoh.v);
+   [coh_rows] is the globular one. *)
+Definition globular_accept (G0 : Ctx K) (A0 : Ty K) : bool := pure_ctx G0 && (is_pasting G0 && side G0 A0).
+Definition coh_rows_with (accept : Ctx K -> Ty K -> bool) (k : coh_name) (ix : Data K) : option (row K) := match k, ix with
   | plain_name, d_ctx D ls (d_ty A (d_ctx G0 [] (d_ty A0 (d_sub keep d_nil)))) => do c <- contraction D ls; let '(G, k, l) := c in
-      if eq_ctx G G0 && (eq_ty (subst_ty A k) A0 && (eq_sub l keep && (mixed_ctx D && (mixed_ty A && (pure_ctx G0 && (is_pasting G0 && side G0 A0)))))) then
+      if eq_ctx G G0 && (eq_ty (subst_ty A k) A0 && (eq_sub l keep && (mixed_ctx D && (mixed_ty A && accept G0 A0)))) then
         Some {| premises := [is_sub G0 k D]; arity := D; result := A |} else None
   | via_name co, d_ctx D ls (d_ty A (d_ctx G0 [] (d_ctx P [] (d_ty B (d_tm b (d_sub r d_nil)))))) => do c <- contraction D ls; let '(G, k, _) := c in
       if eq_ctx G G0 && (eq_ty (subst_ty A k) (subst_ty B r) && (of_cells A && (negb (eq_ty A star) && is_pattern P b))) then
@@ -164,6 +171,7 @@ Definition coh_rows (k : coh_name) (ix : Data K) : option (row K) := match k, ix
           result := if co then eqv (arr G a b) (arrow_of G a b (former (cell (eqv_name false)) ix (ids (n + 7)))) (var (n + 2)) else eqv G a b |}
       else None
   | _, _ => None end.
+Definition coh_rows := coh_rows_with globular_accept.
 (* A term of the second form. The pattern is coh_{Θ,A₀}, the labels are given. *)
 Definition via (co : bool) (D : Ctx K) (ls : labels) (A : Ty K) (P : Ctx K) (B : Ty K) (r s : Sub K) : Tm K := match contraction D ls with
   | Some (G0, _, _) => former (cell (via_name co)) (via_ix D ls A G0 P B (coh_ P B (ids (len P))) r) s | None => var 0 end.

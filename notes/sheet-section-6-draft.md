@@ -1,6 +1,6 @@
 # Draft: section 6 of the kernel sheet after the redesign
 
-*2026-12-23, ledger E34. By "Rewrite the kernel summary sheet". This is the text that will replace §6 of `spec/kernel-summary.md`. It goes in after the fibration types have left and the coherence rule over contexts with invertible cells is in (`ad-hoc-primitives.md` §4), and after the check of `brep-without-higher-cells.md`. Until then the spec is unchanged. t ≡ u, coh and Inv(t) are those of `invertible-cells-by-coherence.md` §2. Below the line is the draft, and after it a list of what it leaves out.*
+*2026-12-23, ledger E34. By "Rewrite the kernel summary sheet". This is the text that will replace §6 of `spec/kernel-summary.md`. It goes in after the fibration types have left and the coherence rule over contexts with invertible cells is in (`ad-hoc-primitives.md` §4), and after the check of `brep-without-higher-cells.md`. **In the spec since 2026-12-23:** signatures and cones as contexts, sources over the apex, the core, no labels and no filler tables. **Not in:** the rules (shape) and (shape-η), and leaving out (higher), which wait for the check of `brep-without-higher-cells.md` §2, and any change to the binder, which waits for the choice between the designs in `ad-hoc-primitives.md` §2.3. t ≡ u, coh and Inv(t) are those of `invertible-cells-by-coherence.md` §2. Below the line is the draft, and after it a list of what it leaves out.*
 
 ---
 
@@ -98,6 +98,6 @@ As on the sheet now (`spec/kernel-summary.md` §6, "The full image"), unchanged.
 
 1. The check of `brep-without-higher-cells.md` §§1–2, 4, 5.
 2. "Moved along the earlier ones by a coherence": the exact term, and that a type-checker can compute it from the entry. It depends on the coherence rule in its final form.
-3. The action T(h) of a `lim` expression on a map, at limits with arrows: `brep-without-higher-cells.md` §6. It needs no new rule. Unchecked.
+3. The action T(h) of a `lim` expression on a map, at limits with arrows: `brep-without-higher-cells.md` §6. It needs no new rule. Checked in `reviews/lemma-n-check-2026-12-23.md`.
 4. Which derived rules quote the parts left out. A first count by name is in the spec's chapters 6 and 9, and it is done when the change is made.
 5. Sources over the apex and the core are checked by two readers (`reviews/linear-signatures-and-groupoid-clause-check-2026-12-23.md`, `reviews/wanted-results-and-core-2c-check-2026-12-23.md`). The core uses (eqv), and its universal property for a general W uses (gen). Soundness is for presentable models. The boundary of a cell uses only the natural maps listed. Whether that list is enough is known for the instances above and for `full-by-image.md` §4.

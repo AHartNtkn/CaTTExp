@@ -3,7 +3,7 @@
    identity, so CaTT's condition accepts the cell between them. *)
 From Stdlib Require Import Arith.PeanoNat Bool.Bool Lists.List Lia.
 From CaTTExp Require Syntax GraySupport GraySupportFacts GrayDual.
-From CaTTExp Require Import Core.Syntax Core.Typing Core.Subst Core.Cells Core.CellsTyped Core.Pure Core.Side Core.Contract Core.Variables Core.ContractRun Core.ContractSteps Core.ContractInduction Core.ContractInverse Core.ContractNatural Core.ContractDualSide Core.ContractDualImages Core.ContractDuality.
+From CaTTExp Require Import Core.Syntax Core.Typing Core.Subst Core.Cells Core.CellsTyped Core.Pure Core.Side Core.Contract Core.Variables Core.ContractRun Core.ContractSteps Core.ContractDeep Core.ContractInduction Core.ContractInverse Core.ContractNatural Core.ContractDualSide Core.ContractDualImages Core.ContractDuality.
 Import ListNotations.
 Local Notation E := Empty_set.
 
@@ -32,7 +32,7 @@ Qed.
 
 Section Paths.
 Context {K : Type} (cell : coh_name -> K) (T : table K).
-Hypothesis rows : forall c ix r, coh_rows cell (same_name K T) c ix = Some r -> term_rows K T (cell c) ix = Some r.
+Hypothesis rows : forall c ix r, coh_rows cell (same_name K T) c ix = Some r -> deep_index cell (same_name K T) c ix = true -> term_rows K T (cell c) ix = Some r.
 Hypothesis name_refl : forall k, same_name K T k k = true.
 Hypothesis sides : (pasting K T = is_pasting) /\ (coherence_case K T = gray_coherence) /\ (operation_case K T = gray_operation).
 Local Notation same := (same_name K T).
@@ -53,10 +53,8 @@ Proof.
   assert (good := shape_refl _ _ (shapes cell T rows name_refl) B (proper_arrows B below)).
   assert (da : ok_tm D (arrow_of cell B t u c) (arr B t u)) by now apply (arrow_ok cell T rows name_refl).
   apply (clean_ok cell T rows name_refl); auto; [| |apply eqv_ok; auto].
-  - pose proof (pure_mixed_ty cell T (arr B t u) pt) as m. assert (idm : forall n, mixed_sub cell same (ids n) = true) by apply (ContractShapes.mixed_ids cell T).
-    cbn [Contract.mixed_ty] in *. rewrite m. cbn [andb]. rewrite andb_true_iff. split; [|exact (idm (len D))].
-    apply andb_true_iff in m as [mB m]. apply andb_true_iff in m as [mt mu]. unfold arrow_of, coh_. apply (mixed_coherence cell same name_refl). rewrite !mixed_snoc, (mixed_boundary cell same) by exact mB. rewrite mt, mu. cbn [andb].
-    unfold c, coh_. apply (mixed_coherence cell same name_refl), idm.
+  - destruct (pdeep_deep cell same) as (h1 & h2 & h3). pose proof (h3 _ dc) as mD. pose proof (h1 _ dt) as m. rewrite pdeep_arr in m. apply andb_true_iff in m as [mB m]. apply andb_true_iff in m as [mt mu].
+    unfold g. deepen. rewrite mD, mB, mt, mu, pdeep_ids, pdeep_arrow_of; auto. unfold c. apply pdeep_coh; auto using pdeep_ids. deepen. now rewrite mB, mt, mu.
   - destruct (arrow_former cell T (shapes cell T rows name_refl) B t u c below) as [ix [q [e _]]]. pose proof (arrow_value cell T (shapes cell T rows name_refl) B t u c ix q below e) as value.
     assert (pos : B <> star) by (intros ->; discriminate case).
     cbn [deep_ty] in dt. apply andb_true_iff in dt as [d1 dt]. apply andb_true_iff in dt as [d2 d3]. destruct (read_plain (K := K)) as [ty [tm [cx _]]].
@@ -73,6 +71,6 @@ Proof.
   assert (r : ok_tm (extend empty star) (refl_ cell star (var 0)) (eqv star (var 0) (var 0))) by (apply (refl_typed cell T); auto; constructor).
   assert (a : ok_tm (extend empty star) (arrow_of cell star (var 0) (var 0) (refl_ cell star (var 0))) (arr star (var 0) (var 0))) by (apply (arrow_ok cell T rows name_refl); auto; constructor).
   assert (o : ok_tm (extend empty star) (unit_ star (var 0)) (arr star (var 0) (var 0))) by (apply (unit_ok T); auto; [apply unit_shape_; exact sides|constructor]).
-  apply (clean_ok cell T rows name_refl); auto; [cbn; unfold is_plain; now rewrite !name_refl|now apply eqv_ok|constructor; [constructor|exact dx]].
+  apply (clean_ok cell T rows name_refl); auto; [unfold A; deepen; rewrite pdeep_arrow_of, pdeep_unit; auto using pdeep_refl|now apply eqv_ok|constructor; [constructor|exact dx]].
 Qed.
 End Paths.

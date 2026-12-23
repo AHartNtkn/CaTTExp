@@ -153,6 +153,7 @@ DesUnitLaws.v
 Core/Contract.v
 Core/Variables.v
 Core/ContractRun.v
+Core/ContractDeep.v
 Core/ContractSteps.v
 Core/ContractInduction.v
 Core/ContractInverse.v

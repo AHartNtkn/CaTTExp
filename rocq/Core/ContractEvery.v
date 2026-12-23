@@ -7,14 +7,14 @@
    them (definitions_conservative). B is any type of cells that arrows live over
    where an arrow |c| occurs, and any type of cells otherwise. *)
 From Stdlib Require Import Arith.PeanoNat Bool.Bool Lists.List Lia.
-From CaTTExp Require Import Core.Syntax Core.Typing Core.Cells Core.CellsTyped Core.Side Core.Contract Core.ContractInduction Core.ContractInverse Core.Definitions Core.ContractTable Core.InductionEvery Core.ArrowLaws Core.SameArrow Core.ArrowProperty Core.ArrowInverse Core.PropertyEvery.
+From CaTTExp Require Import Core.Syntax Core.Typing Core.Cells Core.CellsTyped Core.Side Core.Contract Core.ContractDeep Core.ContractInduction Core.ContractInverse Core.Definitions Core.ContractTable Core.InductionEvery Core.ArrowLaws Core.SameArrow Core.ArrowProperty Core.ArrowInverse Core.PropertyEvery.
 Section Kernel.
 Context {N : Type} (eq_name : N -> N -> bool) (eq_sound : forall a b, eq_name a b = true -> a = b) (eq_refl_ : forall a, eq_name a a = true).
 Local Notation K := (named N).
 Local Notation T := (kernel_table eq_name eq_sound).
 Local Notation cell := (@rule N).
 Local Notation ok_ctx := (ok_ctx K T). Local Notation ok_ty := (ok_ty K T). Local Notation ok_tm := (ok_tm K T). Local Notation ok_sub := (ok_sub K T).
-Lemma rows c ix r : coh_rows cell (same_name K T) c ix = Some r -> term_rows K T (cell c) ix = Some r. Proof. exact (fun e => e). Qed.
+Lemma rows c ix r : coh_rows cell (same_name K T) c ix = Some r -> deep_index cell (same_name K T) c ix = true -> term_rows K T (cell c) ix = Some r. Proof. exact (fun e _ => e). Qed.
 Lemma name_refl k : same_name K T k k = true. Proof. exact (same_named_refl eq_name eq_refl_ k). Qed.
 (* refl_a : a ≡ a *)
 Theorem kernel_refl G A a : ok_ctx G -> of_cells A = true -> ok_ty G A -> ok_tm G a A -> ok_tm G (refl_ cell A a) (eqv A a a).

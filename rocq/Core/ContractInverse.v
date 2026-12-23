@@ -7,7 +7,7 @@
    refl at the generic cell of the shape is a hypothesis, [refl_good]. It is
    checked up to dimension 6 in Core/ContractExamples.v. *)
 From Stdlib Require Import Arith.PeanoNat Bool.Bool Lists.List Lia.
-From CaTTExp Require Import Core.Syntax Core.Typing Core.Subst Core.Cells Core.CellsTyped Core.Pure Core.Side Core.Contract Core.Variables Core.ContractRun Core.ContractInduction.
+From CaTTExp Require Import Core.Syntax Core.Typing Core.Subst Core.Cells Core.CellsTyped Core.Pure Core.Side Core.Contract Core.Variables Core.ContractRun Core.ContractDeep Core.ContractInduction.
 From CaTTExp Require GraySupport.
 Import ListNotations.
 
@@ -44,7 +44,7 @@ Section Typed.
 Ltac subs L := cbn [subst_ty subst_tm sub_lookup sub_len]; rewrite ?L; decide_eqs.
 Ltac by_lookup := constructor; cbn [lookup len disk]; decide_eqs; reflexivity.
 Context {K : Type} (cell : coh_name -> K) (T : table K).
-Hypothesis rows : forall c ix r, coh_rows cell (same_name K T) c ix = Some r -> term_rows K T (cell c) ix = Some r.
+Hypothesis rows : forall c ix r, coh_rows cell (same_name K T) c ix = Some r -> deep_index cell (same_name K T) c ix = true -> term_rows K T (cell c) ix = Some r.
 Hypothesis name_refl : forall k, same_name K T k k = true.
 Local Notation ok_ctx := (ok_ctx K T). Local Notation ok_ty := (ok_ty K T). Local Notation ok_tm := (ok_tm K T). Local Notation ok_sub := (ok_sub K T).
 Local Notation refl_ := (refl_ cell).
@@ -58,15 +58,15 @@ Lemma pure_mixed_ctx G : pure_ctx G = true -> mixed_ctx cell same G = true.
 Proof. induction G; cbn [pure_ctx mixed_ctx]; auto. intros h. parts. now rewrite IHG, pure_mixed_ty. Qed.
 
 (* A coherence whose context has no cell to contract *)
-Theorem clean_ok D A G s : is_pasting D = true -> pure_ctx D = true -> mixed_ty cell same A = true -> side D A = true ->
+Theorem clean_ok D A G s : is_pasting D = true -> pure_ctx D = true -> pdeep_ty cell same A = true -> side D A = true ->
   ok_ctx D -> ok_ty D A -> ok_sub G s D -> ok_tm G (coh_ cell D A s) (subst_ty A s).
 Proof.
-  intros ps pc m sd wD dA args.
+  intros ps pc deep sd wD dA args. pose proof (proj1 (pdeep_mixed cell same) A deep) as m.
   pose proof (contraction_pure cell all D pc) as c. unfold coh_, coherence. change (contract refl_ all D) with (contraction cell all D). rewrite c, (proj1 (subst_ids (len D))).
   pose proof (plain_row cell same name_refl globular_accept _ A _ _ _ c) as row. rewrite (proj1 (subst_ids (len D))) in row.
   unfold globular_accept in row. rewrite (pure_mixed_ctx D pc), pc, ps, sd, m in row.
   eapply (by_row T).
-  - apply rows. exact row.
+  - apply rows; [exact row|]. cbn [deep_index index]. now rewrite (proj2 (proj2 (pdeep_deep cell same)) D (deep_ok_ctx T D wD pc)), deep.
   - exact dA.
   - exact wD.
   - repeat constructor; try assumption. now apply ids_into.
@@ -78,7 +78,7 @@ Theorem pure_eqv_ok D B u v G s : is_pasting D = true -> pure_ctx D = true -> pu
   deep_ctx D = true -> deep_ty (arr B u v) = true -> gray_coherence D B u v = true ->
   ok_ctx D -> ok_ty D (eqv B u v) -> ok_sub G s D -> ok_tm G (coh_ cell D (eqv B u v) s) (subst_ty (eqv B u v) s).
 Proof.
-  intros ps pc pt dc dt case wD dA args. apply clean_ok; auto; [exact (pure_mixed_ty (arr B u v) pt)|].
+  intros ps pc pt dc dt case wD dA args. apply clean_ok; auto; [exact (proj1 (pdeep_deep cell same) (arr B u v) dt)|].
   cbn [deep_ty] in dt. apply andb_true_iff in dt as [d1 dt]. apply andb_true_iff in dt as [d2 d3]. destruct (read_plain (K := K)) as [ty [tm [cx _]]].
   unfold side. destruct B; [discriminate case|..]; rewrite ?(cx D dc), (ty _ d1), (tm _ d2), (tm _ d3); exact case.
 Qed.
@@ -119,7 +119,9 @@ Proof.
 Qed.
 Lemma arrow_row : term_rows K T (cell plain_name) arrow_ix = Some {| premises := [is_sub (disk A) (start cell (disk A) H (var n)) D]; arity := D; result := B |}.
 Proof.
-  apply rows. unfold arrow_ix, coh_rows. rewrite <- at_disk, (plain_row cell same name_refl _ _ _ _ _ _ arrow_contracted), at_disk.
+  destruct (deep_sphere A below) as [dc0 dt0]. apply rows.
+  2:{ cbn [deep_index arrow_ix index]. destruct (pdeep_deep cell same) as (h1 & _ & h3). unfold motive_ctx, disk. deepen. now rewrite (h1 _ dt0), (h3 _ dc0). }
+  unfold arrow_ix, coh_rows. rewrite <- at_disk, (plain_row cell same name_refl _ _ _ _ _ _ arrow_contracted), at_disk.
   destruct (pure_sphere A below) as [pc pt]. destruct (deep_sphere A below) as [dc dt].
   assert (pD : pure_ctx (disk A) = true) by (unfold disk; cbn [pure_ctx]; now rewrite pc, pt).
   assert (dD : deep_ctx (disk A) = true) by (unfold disk; cbn [deep_ctx]; now rewrite dc, dt).
@@ -187,7 +189,7 @@ Lemma eqv_row co : term_rows K T (cell (eqv_name co)) (cell_ix A) = Some {| prem
   result := if co then eqv (arr H (var n) (var (n + 1))) (arrow_of cell H (var n) (var (n + 1)) (former (cell (eqv_name false)) (cell_ix A) (ids (n + 7)))) (var (n + 2))
             else eqv H (var n) (var (n + 1)) |}.
 Proof.
-  apply rows. unfold cell_ix, coh_rows. cbn [coh_rows_with]. destruct (generic_shape A) as [-> [-> _]]. rewrite (proj1 (eqb_refl K same name_refl)), (snd sphere_here). reflexivity.
+  apply rows; [|reflexivity]. unfold cell_ix, coh_rows. cbn [coh_rows_with]. destruct (generic_shape A) as [-> [-> _]]. rewrite (proj1 (eqb_refl K same name_refl)), (snd sphere_here). reflexivity.
 Qed.
 Lemma eqv_here : ok_tm (inverse_ctx H) (former (cell (eqv_name false)) (cell_ix A) (ids (n + 7))) (eqv H (var n) (var (n + 1))).
 Proof.

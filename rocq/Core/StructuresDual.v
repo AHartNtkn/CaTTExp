@@ -165,9 +165,11 @@ Proof. induction s as [|s IH t]; [reflexivity|]. cbn [sub_uses sub_list]. rewrit
 (* The nested signature of a former applied to carriers *)
 Lemma r_ty_vars A : incl (ty_vars (mT A)) (ty_vars A).
 Proof.
-  induction A as [|B IH t u|B IH t u]; [apply incl_refl| |]; cbn [map_ty]; unfold directed, directed_eqv;
+  induction A as [|B IH t u g|B IH t u]; [apply incl_refl| |];
+    [destruct g as [|g]|]; cbn [map_ty]; unfold directed, directed_gap, directed_eqv;
     destruct (reverse m (dim B)); cbn [ty_vars]; intros x h; rewrite !in_app_iff in h |- *;
-    (destruct h as [h|[h|h]]; [left; exact (IH x h)|..]); try (right; left; exact (proj1 r_vars _ x h)); try (right; right; exact (proj1 r_vars _ x h)).
+    pose proof (proj1 r_vars t x) as Ht; pose proof (proj1 r_vars u x) as Hu;
+    (destruct h as [h|[h|h]]; [left; exact (IH x h)|right; tauto|right; tauto]).
 Qed.
 Lemma r_mentions j t : mentions j t = false -> mentions j (mt t) = false.
 Proof.

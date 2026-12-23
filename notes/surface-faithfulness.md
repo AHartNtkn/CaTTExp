@@ -30,7 +30,7 @@ A coherence is **plain** if it is accepted through a pattern whose context has n
 A **word** is built from:
 - variables;
 - arrows |c| of cells c of type ≡, which count as atoms unless c is itself a word;
-- identities, composition and whiskering of arrows;
+- identities, composition and whiskering of arrows, and **unbiased composites over linear pasting contexts**, read as any bracketing of binary composites, which are all equal by (A). A pasting context is *linear* if every composite along dimension d in it has at most one factor above dimension d + 1. So comp3 and vcomp3 are words. The horizontal composite of two 2-cells is not, because identifying it with either layering would be interchange (decided 2026-12-23, S135);
 - **the same for cells of type ≡**: refl, the composite c · d, and the **mixed whiskers** f ▷ c and c ◁ g of invertible cells by arrows.
 
 The **sort** of an n-cell is the first level of its type that is ≡, or n + 1 if it is an arrow. In a word of sort m, a factor of dimension p has the sort min(m, p + 1). So an arrow can whisker a cell of type ≡, while a cell c of type ≡ must first become |c| to whisker an arrow.

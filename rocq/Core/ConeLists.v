@@ -21,7 +21,9 @@
    ⟪L⃗, W, R⃗⟫ → T (or W → T), with L⃗, R⃗ and T terms over Γ.
 
    Not here yet: cells in the cone, (nat) for these signatures, sources with
-   the carrier inside a nested list, and naturality under definitions. *)
+   the carrier inside a nested list, and naturality under definitions. The
+   rows are not yet in MultimapStructures.v's mtable or in Kernel.v's table;
+   the examples use tables of their own (ConeListsExamples.v, MixExamples.v). *)
 From Stdlib Require Import Arith.PeanoNat Bool.Bool Lists.List.
 From CaTTExp Require Import Core.Syntax Core.Typing Core.Contract Core.Brep Core.Multimap.
 Import ListNotations.

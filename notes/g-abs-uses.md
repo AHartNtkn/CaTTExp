@@ -188,9 +188,9 @@ So no proof can derive (G-abs) from these rules uniformly in the term t. This se
 |---|---|
 | (a) (W): derivation or countermodel | this thread, and `conjectures/outbox/pointwise-equivalences-over-a-groupoid.md` |
 | (b) Are (INV-grpd) and (G-abs) admissible in the present kernel? The first would be enough (§7) | this thread |
-| (g) The form of the rule in CaTT style, §9, and its reading | this thread, with "Rebuild invertible cells in CaTT style" |
+| (g) The form of the rule in CaTT style, §9 | agreed with "Rebuild invertible cells in CaTT style". An independent reading is requested from the coordinator |
 | (f) Is (T) of §3.1 weaker than (W), or derivable? | this thread, and question 3 of the outbox prompt |
-| (d) The spec change, (G-abs) to (W) in the form of §9, after (g). The derivations in the spec no longer cite (G-abs), except (T-hom-pt). The places: spec §6.9 "(for Lemma A1 at inner gaps)", §6.10, the sheet's G-abs rows and its (LIFT-inv) instance | this thread |
+| (d) The spec change, (G-abs) to (W) in the form of §9, together with the new §4 of the sheet ("Rebuild invertible cells in CaTT style"). The list of edits is in §9. The derivations in the spec no longer cite (G-abs), except (T-hom-pt). The places: spec §6.9 "(for Lemma A1 at inner gaps)", §6.10, the sheet's G-abs rows and its (LIFT-inv) instance | this thread |
 
 ## 9. The form of (W) as a CaTT operation [unchecked]
 
@@ -216,4 +216,21 @@ In words: over the part of B where the fibres are contractible, f is invertible.
 
 *The other rules of §4 in the same way.* The same step applies to (INV-grpd) for maps: take F_p := Full(G; g. Inv(p_g)) and conclude Inv(p restricted to F_p). For (G-abs) it does not apply, since the premise there is data and not a property, and FULL takes properties only. So replacing (G-abs) by (wh) also removes a binding former.
 
-*What is open.* Whether (wh) is derivable is the same question as for (W). The form as an operation does not decide it.
+*Agreed form* (with "Rebuild invertible cells in CaTT style", 2026-12-23). Inv(t) stays the telescope (c : a ≡ b, d : |c| ≡ t). So (wh) is two operation symbols with the same arity Γ_wh = (B, P : ⋆, their grpd_1 data, f : P → B). With π : P ×_B F_f → F_f the projection:
+
+```
+whc_f : P ×_B F_f ≡ F_f
+whd_f : |whc_f| ≡ π
+```
+
+There is no computation rule. The maps of (A1), (C1′) and (CONN) take the same form in that rebuild.
+
+*The spec change, to be made together with the new §4 of the sheet:*
+1. Sheet §1: delete abs(G, q, r; g. t : A) and β_t from the terms. Sheet §6: delete the block G-abs and its row in the table of (LIFT), and add the two symbols, after FULL. Sheet §10: its row in the table of what is implemented.
+2. Spec ch. 0 §0.2 and ch. 1 (Binders, the table of displayed premises, the list of extensions, the count of binding formers): four binding formers in place of five.
+3. Ch. 3 (Lifts) and ch. 7 §7.1 (Rows): delete (G-abs).
+4. Ch. 6 §6.10: replace by (wh), with (W) as the derived rule, the proposition above, and soundness. The reading of terms at a point of a groupoid (`kernel-soundness.md` §44.3) was there to justify (G-abs). (wh) concludes a property and does not need it, but whether a later rule still should obey it is to be said there.
+5. Ch. 9 §9.1 and the sheet's line on (T-hom-pt): (W) in place of (G-abs). `rule-replacements.md` B.3 step 1: the reduction of `reviews/g-abs-fixed-marks-s8-check-2026-12-23.md`.
+6. `kernel-soundness.md`: a row for (wh) in place of row 51 ("Prove the whole kernel sound"). `derived-rules.toml` and `rule-conditions.toml`. `rocq/Kernel/GAbs*.v` stays as a record and is not ported.
+
+*What is open.* Whether (wh) is derivable is the same question as for (W). The form as an operation does not decide it. The coherence rule planned for ≡-cells is not expected to give it: that rule contracts a finite context along variables, and a contractible fibre at a generic point is a statement about all points of B. This is a reason to expect independence, and not a proof.

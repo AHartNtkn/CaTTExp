@@ -176,7 +176,21 @@ Output: 4, with w : t ≡ s⁴ ∘ z. The cell is a composite of β_{π₁}, u(�
 - **The lax base is the Gray cylinder** S := A ⊗ I, with ends ι₀, ι₁ and generating cell c. "The lax pushout" in §6.1 means this cylinder. A general lax pushout is a pseudo pushout of it, and so falls under the case ≡.
 - **The glued total object is a first structure:** G_→(h) := μ(X; d : D → X, i₁ : E₁ → X, g : s₁ ; d ≡ h ; i₁), with D := (A ⊗ I) ×_A E₀, and at ≡ the pushout of the two legs. So the tagged points of §6.1 are its closed points: d(z, e) or i₁(e′). They come from the row for first structures (Lemma L), and no separate clause is needed. Maps out of G_∼(h) are rec, evaluated by its β.
 - **Fib(X) is shorter:** (E, p, α, o, ℓ, c, j), where j is a property of ℓ. Transport is the derived tr_c := α ∘ ⟨pr_E, ĉ ∘ pr_B⟩ (sheet §11), and the comparison for composites is (tr-lift) with (tr-cc). §6.1 used "a composite of a, i and coherences" for it. In the new names this is (tr-lift)'s v at the two lifts λ, which is a derived term, unfolded by B4.
-- **The value of transport along c in G_→(h).** At a point m₀(e) = d(s₀ e), the value is i₁(h(e)). The arrow is d applied to the cylinder cell from s₀ e to s₁ e, followed by g. The witness is (tr-cc), which joins this arrow to α's chosen lift λ_c. For that, the arrow must be cocartesian. *This is the one new step, and it needs a check.* It should follow from Proposition 2 of `descent-is-effectivity.md` §2 applied to G_→(h): P(t_G) → G is invertible, and under the Inv of the ends t_G corresponds to h. So the cell called ζ in §6.1 is this identification. **Open, owner CCB.**
+- **The value of transport along c in G_→(h).** At a point m₀(e) = d(s₀ e), the value is i₁(h(e)). The arrow is d applied to the cylinder cell from s₀ e to s₁ e, followed by g. The witness is (tr-cc), which joins this arrow to α's chosen lift λ_c. For that, the arrow must be cocartesian. *This is the one new step, and it needs a check.* It should follow from Proposition 2 of `descent-is-effectivity.md` §2 applied to G_→(h): P(t_G) → G is invertible, and under the Inv of the ends t_G corresponds to h. So the cell called ζ in §6.1 is this identification.
+
+  *Argument (argued, unread).*
+  1. G_→(h) is literally P(h) := D ⊔_{E₀} E₁, glued at the end 1 along h, which is the object of Proposition 2.
+  2. Let t′ : E₀ → E₁ be G's transport t_G read through the Inv of the two end maps, so that t_G ∘ m₀ ≡ i₁ ∘ t′.
+  3. Proposition 2 at G says that P(t′) → G is invertible. Composed with G = P(h), it identifies the two descriptions of maps out of G into any Z, naturally in Z:
+     - (g₀, g₁, an arrow g₀ → h ; g₁), from the μ-definition of G;
+     - (g₀, g₁, an arrow g₀ → t′ ; g₁), from P(t′).
+
+     Both are over the fixed ends E₀ ⊔ E₁.
+  4. Take Z := E₁ and g₁ := 1. The pair (h, 1_h) goes to an arrow h → t′, and (t′, 1_{t′}) goes back to an arrow v : t′ → h. The correspondence is an equivalence, so the two composites are ≡ to identities, and v is invertible.
+  5. By its construction in the proof of Proposition 2, v is the vertical arrow through which a factors after λ_c. So a = λ_c(m₀ e) followed by the invertible vertical i₁(v_e). Invertible cells are cocartesian, and so are composites of cocartesian arrows (sheet §11, "Cocartesian arrows"), so a is cocartesian.
+  6. Then (tr-cc) gives the witness, and the value is i₁(h(e)).
+
+  Step 5 identifies the v of step 4 with the factorisation through λ_c. That is where a reader should look.
 - **At ≡** the same holds with the two legs. The inverse transport goes through h's (eqv) data, as before.
 
 The rest of §6 stands, with ζ read as above, γ_B and γ_C read as the Inv of the end maps, and "(DESC-·, maps)" read as (DESC-maps)⁺, which `descent-is-effectivity.md` §4 derives from (effective)⁺.
@@ -547,4 +561,4 @@ The output witness can be checked by the checker itself, as a term of type t ≡
 | Evaluate p⦃h⦄ of (unit) by contraction | §7.8, read (`reviews/canonicity-unit-evaluation-check-2026-12-23.md`), V-1 to V-3 written in; a look at the new clause 3, "Settle the kernel mark judgment"; implementation with the structure formers, CCB |
 | Bring the algorithm to S122–S124 | done: §6.00 (descent as (effective)), §7.6 ((arrow), derived (tensor)), §7.7 (one table of places, X.N, carriers over an object), §3 and E4 (Core as a last structure); argued, unread |
 | The derived (tensor)'s inverse reduces by (arrow), residual and recursor β steps (§7.6) | checked at outline level against `conjectures/answered/free-arrow-proof-2026-12-23.md` §§2–4; a step-by-step check of the body, CCB |
-| Transport along c in the glued G_→(h) is h, the cocartesian step (§6.00) | open, CCB |
+| Transport along c in the glued G_→(h) is h, the cocartesian step (§6.00) | argued, unread (by Proposition 2 of `descent-is-effectivity.md` at G); a reading, step 5 first |

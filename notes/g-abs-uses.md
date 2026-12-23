@@ -130,7 +130,7 @@ So no proof can derive (G-abs) from these rules uniformly in the term t. This se
 
 (W) is the case A := P, B = G of (INV-grpd). It is Whitehead's theorem read at points.
 
-- *Truncated f.* If f is n-truncated for a numeral n, then f is `inv`, by induction on n: the diagonal of f is (n−1)-truncated and is `inv` at points, so f is monic, and Lemma GM applies.
+- *Truncated f* (checked, `reviews/g-abs-families-of-sets-check-2026-12-23.md`). If f is n-truncated for a numeral n, then f is `inv`, by induction on n: the diagonal of f is (n−1)-truncated and is `inv` at points, so f is monic, and Lemma GM applies.
 - *Monic p over G, with B `grpd_k` for a numeral k* [sketch]. At k = 1 this is Lemma GM. For the step use (EQ-pt). Full faithfulness of p is that the comparison p¹ over A × A is `inv`. Over Core(A × A) it is monic, with fibres the homs of B, which are `grpd_{k−1}`, so the induction applies there. Lemmas D⁺ and D⁻ then extend it over A × A.
 - *In general* I found no derivation. Full faithfulness of p is the same statement one level up, without end. The object of inverses of p over G would be monic over G, and Lemma GM would then finish. But it is a dependent product along B → G, and the kernel has no such former.
 - *No countermodel among ∞-topos models read by global points.* Suppose monic maps in 𝒳 are detected at global points, as (tr-lift) at every χ requires (`primitive-rules.md` §4, step 1). Let D := ΔΓB, with its counit D → B. Its image is monic over B and contains every global point, so it is B. So D → B is an effective epimorphism, and pullback along it is conservative. Over D, which is a colimit of points, f is `inv` because its fibres at points are. So f is `inv`. The same argument gives (INV-grpd). A countermodel has to be of another kind.
@@ -140,6 +140,8 @@ So no proof can derive (G-abs) from these rules uniformly in the term t. This se
 **What still needs the form for maps:** (Det) and (Det°) where the map is not a pullback of a constant-arrow map, so full faithfulness from homs in `k-core-theorem.md`, and the second sentence of T2, which has monic maps; and (T-hom-pt), where the maps are not monic. T1, (K1) and the first sentence of T2 are tests of cells, so Corollary 2 serves them.
 
 *Without marks:* the same. The hypothesis F_θ is the full sub-object on the points g with Inv(θ|_{V_g}).
+
+**Admissibility of (G-abs) meets the same obstacle** (a remark from the same review, not a proof). Argue by recursion on the term t(g): each former applied at g should be the fibre of a former over G. FULL is no obstacle, since Full(L_g; x. c(g, x)) is the fibre of Full(L; y. c(r y, y)) for r : L → G. The internal hom is the first obstacle. The total object of g ↦ [A_g, B_g] is a dependent product along A → G, which is the former that (W) lacks. So a proof has to show that such products can be added conservatively, or avoid them.
 
 ## 8. Open items
 

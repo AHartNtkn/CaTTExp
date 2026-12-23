@@ -437,7 +437,7 @@ The types check:
 - α's type needs p : s[0] → t[0], which is (0,0) → (1,0), and q : s[1] → t[1], which is (0,1) → (1,1). Both hold.
 - r : s[i] ; q → p ; t[i] is (0⊗i) ; (i⊗1) → (i⊗0) ; (1⊗i). This is the type of i⊗i.
 
-*There is no padding and no transport at (1, 1).* The pad/top step of §2 there enters only from (shape) at j ≥ 2. So the fourth kind of step in the outline above, the (coh′) transports, first occurs at (D²,–) and at (D¹, D²), not here.
+*There is no padding and no transport at (1, 1).* The pad/top step of §2 there enters only from (shape) at j ≥ 2. So the fourth kind of step in the outline above, the (coh′) transports, first occurs at (D², D¹), where E⁰ uses the derived (shape) at 2, and then at (D¹, D²), which §4 there gets from (D², D¹) by the collapse. It does not occur here.
 
 **Evaluation at the closed values.** Every closed cell of T is a word in m-letters at the cells of the two I's, with coherence letters (E2). The nine letters are as follows. The β of rec_T at m comes first throughout. "σ at (x, y)" means σ with x in the first slot and y in the second.
 
@@ -467,7 +467,7 @@ The witness is the composite of the cells of steps 1–4. Each is a kernel cell,
 
 **What the check shows.**
 - At (D¹, D¹) the inverse needs only the three β rules of (arrow) and the β of the recursor of ⊗. The earlier clause (the one that used l) is not needed.
-- The step-by-step check of the outline is complete for this case. For larger cases, the pad/top transports of proof notes §2 enter at (shape) at j ≥ 2. The disk induction of §4 there adds one such transport for each shifted generator, "in dimension order". These are (coh′) instances over the subglobe, whose value at closed arguments is the value of the operation at the padded ends (§2.3, general form), followed by the coherence. Their termination is by dimension. *These have not been run by hand.* The next case to run is (D¹, D²), the first with a transport.
+- The step-by-step check of the outline is complete for this case. For larger cases, the pad/top transports of proof notes §2 enter at (shape) at j ≥ 2. The disk induction of §4 there adds one such transport for each shifted generator, "in dimension order". These are (coh′) instances over the subglobe, whose value at closed arguments is the value of the operation at the padded ends (§2.3, general form), followed by the coherence. Their termination is by dimension. *These have not been run by hand.* The next case to run is (D², D¹), the first with a transport, then (D¹, D²) through the collapse.
 
 **Arrows into a limit** are derived from (shape) and the residuals (sheet §11). So after unfolding they reach the clauses above. The row of §7.2 for r_k of a limit value is the value of that derived term.
 
@@ -622,5 +622,5 @@ The output witness can be checked by the checker itself, as a term of type t ≡
 | Evaluate p⟨h⟩ of (nat) by contraction, with T(h) by the recursion tmap on T (K-3 of `reviews/contraction-nat-metatheory-check-2026-12-23.md`) | §7.7, read (`reviews/canonicity-tmap-check-2026-12-23.md`), T1–T6 written in; implementation with the structure formers, CCB |
 | Evaluate p⦃h⦄ of (unit) by contraction | §7.8, read (`reviews/canonicity-unit-evaluation-check-2026-12-23.md`), V-1 to V-3 written in; a look at the new clause 3, "Settle the kernel mark judgment"; implementation with the structure formers, CCB |
 | Bring the algorithm to S122–S124 | done: §6.00 (descent as (effective)), §7.6 ((arrow), derived (tensor)), §7.7 (one table of places, X.N, carriers over an object), §3 and E4 (Core as a last structure); argued, unread |
-| The derived (tensor)'s inverse reduces by (arrow), residual and recursor β steps (§7.6) | (D¹, D¹) run by hand to the end in §7.6.1; next (D¹, D²), the first case with a pad/top transport, CCB |
+| The derived (tensor)'s inverse reduces by (arrow), residual and recursor β steps (§7.6) | (D¹, D¹) run by hand to the end in §7.6.1; next (D², D¹), the first case with a pad/top transport, then (D¹, D²), CCB |
 | Transport along c in the glued G_→(h) is h, the cocartesian step (§6.00) | argued, unread (by Proposition 2 of `descent-is-effectivity.md` at G); a reading, step 5 first |

@@ -111,8 +111,9 @@ It is true in the reference model. It is also true in the model of `without-fibr
 | `standard-results-written-out.md` §§1–4 | adjoints unique, composition, commas, fully faithful, mates | Theorem 1, step 3 |
 | the same, §5 | limits and colimits in an object | the use of the duality for limits |
 | the same, §6 | induction | that the cell between two sections lies over the identity |
-| the same, §7 | homs of a localisation; it is also the first step of fractions | Lemma 10; the entries a, b, c |
+| the same, §7 | homs of a localisation; it is also the first step of fractions | Lemma 10 |
 | the same, §8 | functors into groupoids as colimits of representables (not one of the 53) | step 3 |
+| `recursive-families-and-sequential-colimits.md` | recursion on trees with objects as values; sequential colimits, their families and homs (chapter 9, not among the 53) | Theorem 5, steps 3 and 4 |
 | `wanted-rows-second-batch.md` §§2, 3 | connected and truncated maps; coverings. Freudenthal cites §3 | Proposition 3 |
 | `monads-and-fractions.md` §§4–6 | monadicity, fractions, coherent adjunctions | Theorem 3, step 3 |
 

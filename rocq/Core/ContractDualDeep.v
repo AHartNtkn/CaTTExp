@@ -66,4 +66,12 @@ Proof.
   - intros; cbn [map_data pdeep_data] in *. parts. rewrite !andb_true_iff. auto.
   - intros; cbn [map_data pdeep_data] in *. parts. rewrite !andb_true_iff. auto.
 Qed.
+(* So D keeps the condition of `kernel_globular` on the index of a coherence *)
+Lemma deep_dual ix : deep_index cell same plain_name ix = true -> deep_index cell same plain_name (general_dual ix (D_data ix)) = true.
+Proof.
+  destruct dual_pdeep as (_ & _ & hc & _). destruct dual_pdeep as (ht & _).
+  destruct ix as [|D ls [| |A [|G0 ms [| |A0 [| | | |keep d]| |]| | |]| |]| | |]; intros h; try reflexivity; cbn [general_dual map_data deep_index] in *; parts;
+    try (rewrite hc, ht by assumption; reflexivity).
+  unfold index. cbn [deep_index]. rewrite pdeep_up_ctx, (proj1 (pdeep_subst cell same)); auto using pdeep_turned.
+Qed.
 End DualDeep.

@@ -2,6 +2,8 @@
 
 *2026-12-23, thread "Review the conservativity reduction proof", at the coordinator's request. It follows R-1 of `reviews/kernel-summary-whole-reading-2026-12-23.md`. Argument level, **unread**. The decision about the sheet belongs to "Make the kernel uniform in CaTT style". I = ⟦D¹⟧. f ; g is f first.*
 
+> **On the sheet since 2026-12-23** as (tensor), §8, stated for lists of pasting contexts and with the polygraph displayed and checked in place of computed. The clause is (lift→) and (unit→) of §11. Consequences: `reviews/arrows-into-limits-as-shapes-consequences-check-2026-12-23.md`. Of its points: (C-2) both families c_{1,j} and c_{k,1} are assumed, since neither gives the other. (C-3) §3.1 step 3 also uses {0, 1} ⊗ ⟦Dʲ⟧ ≃ ⟦Dʲ⟧ ⊔ ⟦Dʲ⟧, by the unit and because – ⊗ ⟦Dʲ⟧ preserves coproducts.
+
 ## 0. Result
 
 1. **The clause of sheet §6, "Arrows into a limit", is equivalent, given the other rules, to one family of constants:**

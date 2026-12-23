@@ -13,7 +13,7 @@ t, u ::= x | coh_{Δ,A}[σ] | h[σ]             variable, coherence (§2), opera
 σ, τ ::= ⟨⟩ | ⟨σ, x ↦ t⟩
 Φ    ::= μ(Δ; t) | ∀(Δ)                      a signature Δ with its direction, first with a base t, or last (§6)
 ```
-X is a carrier of Δ, and e a carrier or another entry of Δ. The formers of §6 bind the entries of Δ. f in unit_e is a map out of a first structure or into a last one, by default the identity. For arrows into a limit (§6), σ is a pair [φ, m] of an arrow and a cell, and f is an arrow. A constant is an operation symbol of empty arity.
+X is a carrier of Δ, and e a carrier or another entry of Δ. The formers of §6 bind the entries of Δ. f in unit_e is a map out of a first structure or into a last one, by default the identity. A constant is an operation symbol of empty arity.
 
 **Displayed boundaries.** In raw syntax an expression names the rule that builds it and records every premise as a complete judgment. A part is left out only if it can be computed from the rest without typing. So every term argument of a former is written with its type, unless the arguments beside it fix that type. In coh_{Δ,A}[σ] and h[σ], σ passes every face as an entry. C is the set of entries of Δ that are contracted (§4). [σ]_e(Φ) carries the carriers and every entry of σ, [φ, m] carries its two ends, eqv carries its arrow with the inverse data, and a projection names its clause. This sheet omits the types that the context gives. The choice concerns the syntax only: types are unique, so terms with and without displayed types correspond one to one (ch. 1, §1.1).
 
@@ -97,7 +97,7 @@ Induction along c : a ≡ b, inverses, composites, and closure of invertibility 
 
 ## 5. Operation symbols and opaque definitions (ch. 1 §1.6)
 
-An operation symbol h has an arity context Γ_h, a type A_h and a decidable validity test. Its rule is (op). These are all of them: (img) and (cells) (§6), descent, (effective) (§7), (prod) (§8), and the opaque definitions below.
+An operation symbol h has an arity context Γ_h, a type A_h and a decidable validity test. Its rule is (op). These are all of them: (img) and (cells) (§6), descent, (effective) (§7), (prod) and (tensor) (§8), and the opaque definitions below.
 
 A user cannot add an assumption to the signature. Assumptions are context variables. A user can add an **opaque definition**: a constant, possibly with parameters, whose type is checked once and whose body no rule can see. It is an operation symbol o. All that a rule can read about it is its arity Δ_o and its type B_o, which may mention earlier opaque definitions. A new body of the same type leaves every use of o valid. Data about o, such as its invertibility or an object datum, are exported as further opaque definitions.
 
@@ -150,14 +150,6 @@ For a first Δ, a structure comes with a morphism ! : σ → t, and morphisms ar
                                                ⟹  nat_c(h) : mv(c[σ] ▹ T(h); h_a, h_b) ≡ S(h) ◃ c[τ]
 (nat-β)    the same c,   σ : Δ[A]              ⟹  nat_c(1_σ) ≡ the unit cell   c[σ] ; T(1) ≡ S(1) ; c[σ],   or its form for a cell c
 ```
-**Arrows into a limit.** (lift) and (unit) also say what an arrow between two maps into a limit is. Let Δ = (Δ₀, r) be a cone (all targets over Γ, see *Notation* below), without a `grpd_k` datum on its carrier, whose last entry r : u → v or u ≡ v is a cell of dimension j ≥ 1 between multimaps with source X. Put U := ∀Δ and U₀ := ∀Δ₀, and let p : U → U₀ forget r.
-```
-(lift)     f, f′ : W → U,   φ : f ; p → f′ ; p,   m : ∂(φ, r)
-                                               ⟹  [φ, m] : f → f′,     [φ, m] ; p ≡ φ,     mv([φ, m] ; υ_r) ≡ m
-(unit)     λ : f → f′                          ⟹  [λ ; p, mv(λ ; υ_r)] ≡ λ
-```
-In words: an arrow into U is an arrow φ into U₀ with a cell that fills the square of φ and r. φ stands in the gap after W and r in the gap after X, or both before, so that their shapes stand together. For r : u → v the type ∂(φ, r) is (f ; υ_r) · (φ ; v) → (φ ; u) · (f′ ; υ_r). In general it is A_T[ρ], for the chain T of an arrow and a cell of dimension j (§2, operation case) and ρ given by φ, f ; υ_r, f′ ; υ_r, and u and v at the structure of U₀. The checker computes it and compares syntactically. The faces at f and f′ are moved along the cells h_u : u[υ|Δ₀] ≡ p ; u[υ₀] and h_v, computed as for the type of a morphism from the components of υ|Δ₀ ≡ p ; υ₀. In the conclusions mv is the same move, for [φ, m] ; υ_r also along the cell [φ, m] ; p ≡ φ, so that the result has type ∂. It is one coherence. For r : u ≡ v it has type ≡. W may be a list where the rule for maps allows it. An operation needs no such clause, since its cells are its values at the source S(W, ⟦Dᵏ⟧), by the rule for maps and (shape). A carrier with the datum needs none either: a cell of level ≥ k into it is |c| for a cell c of type ≡, and those are given by uniqueness. For a cell entry with another source S(X), or in another gap, the signature is written with an operation S(X) → [⟦Dʲ⟧, T] in its place and entries of type ≡ for its ends. This clause is an assumption about ⊗: it says that ⟦D¹ ⊗ Dʲ⟧ → ⟦D¹⟧ ⊗ ⟦Dʲ⟧ is invertible, and from this the same follows for all pairs of disks (`notes/cells-of-structures.md` §5).
-
 A conclusion that is a structure or a morphism stands for one term for each carrier and each entry. Everything is stable under substitution in Γ. In (nat), S and T are covariant expressions, and c is any term whose context is exactly Γ, Δ. The second line of (nat) is the type that a morphism has at a cell entry r, for any cell c of any dimension. It is a definition and not an assumption: (nat) at c read as a multimap with one more input ⟦Dᵏ⟧ gives this cell (§11). It is written here because h_c in "every other case" is this term. The unit cell in (nat-β) is made from cells T(1) ≡ 1 and S(1) ≡ 1. They are found by recursion on the expression. At a carrier the map is 1. At μΔ′ and ∀Δ′ the structure moved along 1 is joined to the structure itself, by the same cells for the smaller expressions in Δ′ and by (nat-β) for the terms in it, and then (unit) for Δ′ applies.
 
 **Notation.** The first structure is μΔ, with υ written η and [σ] written rec_σ. It is the **initial model**. The last structure is ∀Δ. If all targets of Δ are over Γ, Δ is called a **cone**. Its carrier is written W and is called the apex, ∀Δ is its **limit**, υ is written π and [c] is written Λc. For f : V → W, c ∘ f is the cone c with f put before it. A last structure with the carrier in a target is a **coinductive object**. A cell written ≅ is of type ≡.
@@ -279,7 +271,14 @@ With one input, T is a chain and this is §2. **f ∘ ⟪L, g, R⟫** is notatio
 ```
 So a product is the tensor with its mixed cells inverted. The map is the lift of the projections (A₁, …, Aₙ ▸ Aᵢ), which discard the other inputs by the case n = 0, so the cases are read in order of n. The case n = 0 is called (A1): the map from the unit μ(X, x : ( ▸ X)) to ⊤ is invertible. The case n = 2 is called (C1′). These two are what is assumed: n = 1 is derivable, and n ≥ 3 follows from n = 2 (`notes/what-could-still-go.md` §3a, read). The rule is stated for every n because it is one statement. Neither case follows from the other rules (the models 𝒢 and 𝒬 there).
 
-**Pairs of shapes (derived).** ⟦Δ ⊗ Θ⟧ → ⟦Δ⟧ ⊗ ⟦Θ⟧ is invertible for pasting shapes Δ and Θ. So a multimap out of (⟦D¹⟧, ⟦D¹⟧) is a lax square. It follows from (lift) at an arrow (§6; ch. 8 §8.0 item 3 (iv)).
+**Tensors of shapes.** One operation, for pasting contexts Θ₁, …, Θₙ, n ≥ 1, gives an element of Inv of a canonical map.
+```
+(tensor)   Ξ has one entry e_a⃗ for each a⃗ = (a₁, …, aₙ), aᵢ an entry of Θᵢ
+                             ⟹   Inv( [a₁ ⊗ … ⊗ aₙ] : ⟦Ξ⟧ → ⟦Θ₁⟧ ⊗ … ⊗ ⟦Θₙ⟧ )
+```
+So the tensor of free objects is free on the pairs of their cells. Here a₁ ⊗ … ⊗ aₙ is the total cell of the chain of a₁, …, aₙ, of dimension Σ dim aᵢ: a coherence of the operation case, over the generic diagrams, followed by the universal multimap. Ξ is a finite list of cells as in *Diagrams as inputs* (§6), in an order by dimension. It is displayed, and the one condition on it is that these cells are a structure of Ξ, which the coherence rule checks by SC. For Θ₁ = Θ₂ = D¹, Ξ is a square with a lax cell in it, so a multimap (⟦D¹⟧, ⟦D¹⟧ ▸ A) is a lax square of A. What is assumed are the cases (D¹, Dʲ) and (Dʲ, D¹), j ≥ 1. The other pairs of disks follow (`notes/arrows-into-limits-as-shapes.md` §3.4), and from them all pasting contexts (ch. 8 §8.0 item 3 (iv)). For n = 1 the map is [υ] ≡ 1. The rule is stated for every list because it is one statement. That a diagram of one Θ is a multimap out of ⟦Θ⟧ is no case of it, but of (lift): see (shape) in §6.
+
+With the rule for maps it says what an arrow into a limit is: an arrow into the limit without its last cell r, with a cell that fills the square of the arrow and r (§11).
 
 ## 9. h-levels (ch. 9 §9.1)
 
@@ -310,7 +309,6 @@ Coherence insertion, tactics and every other producer of kernel terms are untrus
 | §4: object data | the `grpd_1` datum, as a context | no |
 | §5: opaque definitions | yes | yes |
 | §6: signatures, (form), (lift), (unit), (nat), (nat-β) | own table, for signatures with one source for each operation, cells of dimension ≤ 3, and no nested structures; (unit) at f = 1 | no: a rule with a limit over a variable model, for initial models, and for limits of diagrams of dimension ≤ 2 |
-| §6: (lift), (unit) at an arrow into a limit | own table: (lift) for k = 1, 2, without (unit) | no |
 | §6: structures in multimaps, coinductive objects, Core | no | no |
 | §6: Img, (img), (cells) | no | no: it has a rule for full subobjects in their place |
 | §7: Fib(X), maps of fibrations | as contexts (`FibData.v`) | no |
@@ -318,6 +316,7 @@ Coherence insertion, tactics and every other producer of kernel terms are untrus
 | §8: multimaps, composition over two-vertex trees | own table, with a list of objects as an object | yes |
 | §8: coherences over planar trees | own tables, at dimension 2, without gaps or the input word | no |
 | §8: (prod) | no | no |
+| §8: (tensor) | no. An own table has the rule that it replaced, (lift) at arrows into a limit for k = 1, 2 | no |
 | §9: `trunc n` | no | no: a mark with a filler, in a few cases |
 
 What the native checker accepts beyond the kernel is listed in `checker/README.md`.
@@ -341,7 +340,7 @@ Nothing in this section is a rule that the checker implements. Each rule stands 
 (S-conj)    t ≡ t′, t invertible  ⟹  t′ invertible
 (CYL-ind)   (ind) for a cylinder over a telescope in place of one entry
 ```
-**Pseudo cells.** t is pseudo iff y ⊗ t is invertible for every y of positive hom-dimension composed before t. This uses the row for pairs of shapes (§8). An invertible t with hd(t) ≥ 1 is pseudo. A coherence of the operation case is pseudo if each of its top generators is invertible or has a pseudo factor of hom-dimension ≥ 1.
+**Pseudo cells.** t is pseudo iff y ⊗ t is invertible for every y of positive hom-dimension composed before t. This uses (tensor) (§8). An invertible t with hd(t) ≥ 1 is pseudo. A coherence of the operation case is pseudo if each of its top generators is invertible or has a pseudo factor of hom-dimension ≥ 1.
 
 **Gaps.** For t : (A, W ▸ Z), let sq(t; a, b) be the square t ∘ (a, b), for a : (X, ⟦D¹⟧ ▸ A) and b : (⟦D¹⟧, Y ▸ W). In (cut), t has mix(P|Q).
 ```
@@ -371,7 +370,7 @@ So every map W → Y that sends the arrows of W to invertible cells factors thro
 
 ### Transport and fibrations (from the telescope of §7)
 
-Derived as terms from the entries of Fib(X), limits and (coh), at argument level. (DJ-cocart_L) also uses (lift) at an arrow into a limit (§6). The proofs are read (`notes/descent-from-algebras.md` §2, with `notes/fib-two-forms-agree.md` for the present form of Fib(X); `notes/reviews/descent-from-algebras-check-2026-12-23.md`, `…-second-reading-2026-12-23.md`). In (tr), ĉ : B → [⟦D¹⟧, X] is the map that names the cell c. In (tr-lift), s : W → c₀*E and s′ : W → c₁*E are maps, for any W, and h is a cell between their maps to B.
+Derived as terms from the entries of Fib(X), limits and (coh), at argument level. (DJ-cocart_L) also uses (lift→). The proofs are read (`notes/descent-from-algebras.md` §2, with `notes/fib-two-forms-agree.md` for the present form of Fib(X); `notes/reviews/descent-from-algebras-check-2026-12-23.md`, `…-second-reading-2026-12-23.md`). In (tr), ĉ : B → [⟦D¹⟧, X] is the map that names the cell c. In (tr-lift), s : W → c₀*E and s′ : W → c₁*E are maps, for any W, and h is a cell between their maps to B.
 ```
 (tr)            c : c₀ ⇒ c₁ : B → X,  F : Fib(X)   ⟹   tr_c := α ∘ ⟨pr_E, ĉ ∘ pr_B⟩ : c₀*E → c₁*E over B, and its lift λ_c := ⟨pr_E, ĉ ∘ pr_B⟩ ◃ ℓ
 (tr-lift)       a cell u from s to s′ over h ∘ c   ⟹   v : tr_c ∘ s ⇒ s′ over h with v ∘ λ_c ≅ u, unique at every level
@@ -464,12 +463,19 @@ No rule or derivation may use these. Each wanted one is an open question in `not
               the same with ≡ :   θ : π ∘ u ≡ π ∘ u′            ⟹  Λθ : u ≡ u′,   π ∘ Λθ ≡ θ
 ```
 Λθ is the map [θ] of (lift), moved along the cell that joins its boundary to ū (`notes/higher-from-lemma-u.md`). The pair is unique up to ≡. A lift has the direction of θ, so no reverse of a lax cell arises, and the lift of an invertible θ is invertible.
+- **Arrows into a limit.** Let Δ = (Δ₀, r) be a cone without a `grpd_k` datum, whose last entry r : u → v or u ≡ v is a cell of dimension j ≥ 1 between multimaps with source X, and let p : U → U₀ be the map ∀Δ → ∀Δ₀.
+```
+(lift→)    f, f′ : W → U,   φ : f ; p → f′ ; p,   m : ∂(φ, r)
+                                               ⟹  [φ, m] : f → f′,     [φ, m] ; p ≡ φ,     mv([φ, m] ; υ_r) ≡ m
+(unit→)    λ : f → f′                          ⟹  [λ ; p, mv(λ ; υ_r)] ≡ λ
+```
+For r : u → v, ∂(φ, r) is (f ; υ_r) · (φ ; v) → (φ ; u) · (f′ ; υ_r). In general it is the type of the total cell of the chain of φ and r, with its faces moved along the cells u[υ|Δ₀] ≡ p ; u[υ₀]. φ and r stand in neighbouring gaps. *Proof:* an arrow into U is a structure of Δ on (W, ⟦D¹⟧). Its value at r is a multimap with the neighbouring inputs ⟦D¹⟧ and ⟦Dʲ⟧, which (tensor) turns into one cell (`notes/arrows-into-limits-as-shapes.md` §3). With the datum, or at another source, the first sentence is still right and gives the description there: with the datum, the component at the carrier must be invertible too.
 
 A source written with a colimit, a ⊗ or a nested initial model can be written with `lim` sources only: a map out of a colimit is its components, a map out of a ⊗ is a multimap, and for μΔ′ in a source one adds the entries of Δ′ to Δ (`notes/signatures-reduced.md` §3).
 
 ### Multimaps
 
-An invertible cell θ in one gap, with (c, d) : Inv(θ), gives |c| in every other gap, by (ind) from the identities at every gap (§8). From this and the rule of §6: the comparison κ_n : C/⟦Dⁿ⟧ → lim_{(Dⁿ)°}(const C) is invertible, by inverse data, with (Dⁿ)° := Dⁿ with all directions reversed. The row for pairs of shapes is derived from (lift) at an arrow (§8).
+An invertible cell θ in one gap, with (c, d) : Inv(θ), gives |c| in every other gap, by (ind) from the identities at every gap (§8). From this and the rule of §6: the comparison κ_n : C/⟦Dⁿ⟧ → lim_{(Dⁿ)°}(const C) is invertible, by inverse data, with (Dⁿ)° := Dⁿ with all directions reversed.
 
 From the rules of §§6 and 8: ⊗, the unit, A\C, C/A and A\ᵐC with their universal multimaps (pairing, evaluation, the unit's point); the rows for pairs, shape pairs, the unit, evaluation on both sides, products and marked evaluation; and their cut and directed-cut rules (GB-cut), (GB-dcut). At the rows for products and marked evaluation, the multimap or cell that is cut must have the gap condition, read on the cell itself. A shape input stays in its gap: a cut never moves it past the bound object.
 

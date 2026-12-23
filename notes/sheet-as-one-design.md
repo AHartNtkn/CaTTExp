@@ -111,7 +111,7 @@ Thirteen rules, where descent has a type T and a sign. On the sheet now there ar
 | 6″ | descent is (effective) alone, for cocartesian families, with a plain pushout as the glued object. Two clauses at both types: a fibration, with the given restrictions. (universal), the transport and the cartesian sign are derived | `descent-is-effectivity.md`, `descent-one-rule.md` | read three times (the form of the glued object once), **in the spec** |
 | 7 | cartesian descent as a sign, whatever its form | §4 here | text only. **In the spec** for the present form |
 | 8 | descent in every gap | §5 here | **not adopted**, §5 |
-| 9 | (lift) and (unit) also at an arrow between maps into a limit. This is an addition, and it restores what the published rule has | `cells-of-structures.md` §5 | **in the spec.** Read; Theorem R done; the canonicity row is argued twice, independently (`canonicity-new-kernel-assembled.md` §§17, 18) |
+| 9 | the tensor of free objects is free on the pairs of their cells: (tensor), one Inv of a canonical map, in the form of (prod). What an arrow between maps into a limit is follows. Before, that was a clause of (lift) and (unit) with three exclusions | `arrows-into-limits-as-shapes.md` | **in the spec.** Equivalence and computation read; Theorem R and canonicity went through these maps already |
 | 10 | Fib(X) by its lifts: ℓ, c and Inv(P), with no connection and no unit | `fibrations-by-lifts.md` | read, **in the spec**. It agrees with the older form (`fib-two-forms-agree.md`, read), so the descent proofs stay |
 | – | (shape) at disks only (§1.5 there) | | not needed with 1, which has no diagram Θ in its statement |
 

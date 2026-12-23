@@ -9,7 +9,7 @@
 - The sketch of the monic case needs its induction hypothesis restated (W2). With that, it goes through.
 - The argument that no countermodel is an ∞-topos model read at global points is correct (W3).
 
-**For the spec change.** The evidence supports one change: replace (G-abs) by (INV-grpd) as a mark rule in its form for maps, which is (W_G), and derive the form for cells by §5. It does not yet support replacing (G-abs) by (W) alone. That needs a positive answer to question 2 of `conjectures/outbox/pointwise-equivalences-over-a-groupoid.md`, which already asks it.
+**For the spec change.** The evidence supports one change: replace (G-abs) by (INV-grpd) as a mark rule in its form for maps, which is (W_G), and derive the form for cells by §5. It does not yet support replacing (G-abs) by (W) alone. That needs a positive answer to question 2 of `archive/conjectures/retired/pointwise-equivalences-over-a-groupoid.md`, which already asks it.
 
 ## 1. §5, Theorem 1
 
@@ -87,4 +87,4 @@ The same argument gives (W_G), which agrees with §6 ("(INV-grpd) holds by the t
 | P1–P3 and W2 written into `g-abs-uses.md` | "Check the strict inner interchange proof" (author) |
 | §0 item 5 and §8 (d): (W_G) in place of (W) (W1) | the same |
 | Spec change (G-abs) → (INV-grpd) for maps, with the cell form derived by §5 | the same; this check finds no obstacle to it |
-| (W_G) from (W), or a countermodel | outbox `pointwise-equivalences-over-a-groupoid.md`, question 2 |
+| (W_G) from (W), or a countermodel | `archive/conjectures/retired/pointwise-equivalences-over-a-groupoid.md`, question 2 |

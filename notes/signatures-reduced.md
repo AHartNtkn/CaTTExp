@@ -1,0 +1,89 @@
+# Two parts of BREP that the kernel does not need
+
+*2026-12-23, ledger E34. By "Rewrite the kernel summary sheet". Argument level, unchecked. Rule names are those of the kernel sheet. The table of all rules is `why-primitive.md`.*
+
+## 0. Result
+
+1. **BREP with a binder and a diagram together is derivable** (§1). It is enough to have the two pure cases: limits (Δ empty) and initial models (Φ a sort). Then the second line of (BREP-cone), with its cells u and w, leaves the kernel, and so do these cells in the witness `cmp`. The spec says that the mixed case follows through the span translation. That is a statement about derivations. Here it is a term.
+2. **Of the labels on entries of a signature only `inv` on a (CELL) is needed** (§2). `ps`, `mix` and `inv` on an operation stand for further entries, as `grpd_k` and `linv_p` do already.
+3. **Nested signatures, (PAR), look derivable** by adding sorts (§3, sketch).
+
+## 1. BREP at a general Φ
+
+Let L be the carriers ∀Δ.X_i, G the generic model on them, and rec_σ : L → A the leg at a model σ. Used: BREP at Φ = X_i with (higher), limits with (higher), and INIT, which is derived from the first (`binder-representability.md` Proposition B.1). B.1 does not use BREP at other Φ.
+
+> **Lemma A (fixed objects).** Let C be an object over Γ, W over Γ, and c a map W → C over Γ, Δ. There is c₀ : W → C over Γ with c ≅ c₀ over Γ, Δ. The same holds for k-cells whose ends are over Γ, with the ends kept, and the lift of an invertible cell is invertible. So the restriction 𝒦(W, C) over Γ → 𝒦(W, C) over Γ, Δ satisfies (LIFT).
+
+*Proof.* Let Δ⁺ := Δ, Y : ⋆, y : C → Y, with Y unbased. It is positive. Write (L⁺, C′, y_L) for its generic model.
+1. *y_L : C → C′ is invertible.* (G, C, 1_C) is a model of Δ⁺ over Γ. Let r : C′ → C be the leg at it, so r ∘ y_L ≅ 1. The leg L⁺ → L at the Δ-part, followed by the leg L → L⁺, together with y_L ∘ r, is a morphism from the generic model of Δ⁺ to itself. By INIT it is ≅ 1, so y_L ∘ r ≅ 1. The witness `data` gives Inv(y_L).
+2. *At the variable model.* In Γ, Δ the triple (X, C, 1_C) is a model of Δ⁺. Let r_X : C′ → C be the leg at it. Then r_X ∘ y_L ≅ 1, so r_X ≅ y_L⁻¹, which is over Γ.
+3. The map y ∘ c : W → Y over Γ, Δ⁺ has a sort as its target. Put d := Λ(y ∘ c) : W → C′. By β at (X, C, 1_C), r_X ∘ d ≅ 1_C ∘ c. So c ≅ y_L⁻¹ ∘ d =: c₀.
+
+For cells use Λ on cells in step 3, and correct the ends by the cells of step 2. The lift of an invertible cell is Λ of an invertible cell, whiskered. ∎
+
+In words: a term over a signature with values in a fixed object does not depend on the signature. *Example:* over (X, x : ⊤ → X), a point c of ℕ is joined to a point over Γ.
+
+> **Lemma B.** For every `lim` object expression F over Δ, the map R_F : 𝒦(W, F(L)) over Γ → 𝒦(W, F(X)) over Γ, Δ, f ↦ F(rec_X) ∘ f, satisfies (LIFT) at every k.
+
+*Proof.* By induction on F.
+- *Sorts:* BREP at Φ = X_i. *Fixed objects:* Lemma A.
+- *Finite limits, cotensors by objects over Γ:* maps and cells into F are families of maps and cells into the parts, by the row for limits. Lift them in the order of the diagram. An arrow of the diagram is a term over Δ, and rec_X commutes with it up to an invertible cell, since it is a model morphism.
+- *Homs at points:* the points x, y : ⊤ → F(X) lift by the hypothesis at W = ⊤. A map into the hom is then a cell with these ends.
+- *V_d(F):* lift the underlying map. (FULL-uni) asks for an element of Inv at a generic point w, for a cell of F(L) over Γ, w. Its image is invertible, and lifts of invertible cells are invertible. Cells lift by (FULL-lift). ∎
+
+> **Theorem.** Let Φ = (Θ, θ) be a cone target over Γ, Δ. Put T := lim_Θ[θ], a `lim` expression over Δ, and
+> - ∀Δ.Φ := T(L) = lim_Θ[θ[G]], with its limit cone λ;
+> - π_σ := Φ(rec_σ) · λ;
+> - Λ_Δ c := the lift, by Lemma B, of the map W → T(X) that c names.
+>
+> These satisfy (BREP-leg), (BREP-intro), (BREP-β), (higher) and both lines of (BREP-cone).
+
+*Proof.* Legs and Λ have the right types. For β, Lemma B gives T(rec_X) ∘ Λc ≅ c over Γ, Δ. Substitute σ for Δ: T(rec_X) becomes T(rec_σ), since rec_X is the leg at the variable model. This is β_σ. (higher) is Lemma B at k ≥ 1. A label of Θ asks for invertible components in cells of cones. They lift to invertible ones. For h : σ → τ a model morphism, Φ(h) · π_σ = Φ(h) · Φ(rec_σ) · λ ≅ Φ(rec_τ) · λ, by h ∘ rec_σ ≅ rec_τ. The cell u is an identity up to a coherence, and w is Φ(κ) on λ. ∎
+
+*Entries that are multimaps.* The apex may be a list. In a multimap entry of Θ the sorts occur only in the output, so the entry is a map into a sort from a list over Γ. That is BREP at Φ = X_i with a list as its apex. Nothing changes.
+
+*Consequence for `generic-model-labels.md`.* Lemma 0 there has a hypothesis: the image in the base is joined to a cell over Γ. By Lemma B it always holds. It cannot be dropped there, because that lemma is used inside the construction of G, before INIT.
+
+*No circle.* The order is: BREP at sorts and limits; the generic model, with `generic-model-labels.md`; INIT for all Δ; Lemma A; Lemma B; the theorem.
+
+## 2. Labels
+
+A label on an entry adds the entries of Inv(…) to Γ, Δ. A type ≡ cannot be written as an entry of a signature. But invertibility can be given by data that use the label `inv` on cells only. Call two signatures *equivalent* if each model of one gives a model of the other on the same carriers, up to a choice from a contractible space, and the same for model morphisms. They then have the same initial model, by INIT.
+
+- **`inv` on an operation d : S → T, S `lim`.** Replace the label by the entries
+
+      s, s′ : T → S,     l : d ; s ⇒ 1_S  labelled `inv`,     r : s′ ; d ⇒ 1_T  labelled `inv`.
+
+  They are allowed: T is `lim`, hence `acc`, and S is `lim`. By (DATA) the entries say Inv(d), and they are unique up to a contractible choice. Their base parts say that d♭ is invertible. So the two conditions in the table of labels, "S `lim`" and "only if its base part does", are no longer separate conditions.
+- **`ps` on a cell r : u ⇒ v between maps S → T.** □_r = ev_S ⊗ r is a cell between maps [⟦D¹⟧, S] → T, and [⟦D¹⟧, S] is `acc`. Replace the label by
+
+      y : ∂⁻□_r ⇒ ∂⁺□_r  labelled `inv`,     z : y ⇒ □_r  labelled `inv`.
+
+  The pair (y, z) says that □_r is invertible, and is unique up to a contractible choice. The base parts are □_{r♭} and an identity.
+- **`mix(P|Q)` on a multimap m, with Q over Γ.** The same with □_m, which has the target T/(⟦D¹⟧\Q), a lax cotensor by a fixed object.
+- **`mix(P|Q)` on a multimap, with sorts in Q.** By (×-out), a multimap (…, P, Q, … ▸ T) with this label is an operation out of … ⊗ (P × Q) ⊗ …. Declare that operation. × is in the class `acc`. (×-out) rests on (C1′), and in (C1′) the block W is over Γ, so its label is of the kind before.
+
+So one label is left, `inv` on a (CELL). It cannot go: by Theorem 2.1 of `kernel-without-marks.md` no finite list of plain entries says that a cell is invertible.
+
+The labels of indexes, the label `mix` in A\ᵐC and the label `inv` in planar contexts are not touched. In A\ᵐC the block Q contains the apex, and the replacement would put the apex in a contravariant place.
+
+*Cost.* A model must now give s, s′, l, r in place of one element of Inv. The elaborator can do this, by (DATA). The other labels stay as notation in the surface language.
+
+## 3. Nested signatures [sketch]
+
+Let a source S of Δ contain μΔ′(X), as in rose trees, node : List(X) → X. Let Δ♯ be Δ with the sorts of Δ′ added as sorts L over the base μΔ′(t), the entries of Δ′ as entries, and L in place of μΔ′(X). Δ♯ is positive in the class without (PAR).
+- A model of Δ on A gives one of Δ♯ with L := μΔ′(A).
+- A model of Δ♯ gives one of Δ on the same carrier, by precomposing with rec : μΔ′(A) → L.
+- Going from Δ to Δ♯ and back gives an isomorphic model, since rec is then ≅ 1.
+
+So put ∀Δ.X := ∀Δ♯.X, with leg at σ the leg at σ♯. For c over Γ, Δ take c♯, which is c at the model of Δ that the variable model of Δ♯ gives, and Λc := Λc♯. β and the cone rule follow from the third point, by (ind) along the isomorphism, and from the action on morphisms.
+
+*What is missing:* entries of Δ whose terms use a recursor out of μΔ′(X), such as a fold List(X) → X. The first two points still seem to hold, since each such term is transported along rec. This has to be written for a general entry.
+
+## 4. What to check
+
+1. Lemma A, step 1: that the composite is a model morphism at the entry y, and that Y unbased is allowed beside sorts of Δ with bases.
+2. Lemma A for cells: the correction of the ends, at every k.
+3. Lemma B at limits: naturality of rec_X at the higher cells of a diagram, and at a filler table.
+4. §2, `ps`: that ∂^±□_r are parallel (k−1)-cells of the form that (CELL) asks for, when u and v are themselves entries.
+5. §2: that every rule that reads a label, (PW) and (T-init) among them, can read the replacement.

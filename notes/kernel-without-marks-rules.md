@@ -67,7 +67,7 @@ Notation. **Inv(t) := (c : a ≡ b, d : |c| ≡ t)** for t : a → b, and □_t 
 | `mix(P\|Q)` on a multimap (OP) | the same, a label that computes Inv(□_m) | stays, as a label |
 | (PAR): "entries not marked `inv`" | "entries without the label `inv`" | same |
 | (BREP-form, -leg, -cone, -intro, -β), (higher) | the same. β, cone_h, u, w are arrows with the witness `cmp` | same |
-| (BREP-mark) | the legs at the computed entries: an element of Inv(leg_r) at a label | same |
+| (BREP-mark) | derived: the elements at the operations of the generic model come from `lift` and `data` (`generic-model-labels.md`) | same |
 | μ in lim^μ, colim^μ | stays: it says at which variables, of positive dimension, the cone has the entries of Inv. Cells of cones θ : R u → R u′ too, in (LIFT) and (higher): the component of θ at a labelled variable comes with its element of Inv, also when θ is directed, since Φ(W ⊗ Dᵏ) is computed with its labels. A variable declared `inv` in an index today counts as marked. It becomes a labelled arrow variable, with the same cones and the same descent data. The premise that γ(v) is `inv` is dropped, and F and G keep the label | stays |
 | `mix` on the diagram of A\ᵐC | stays as a label (§7) | stays |
 | (FULL-form), (FULL-mark), (FULL-uni), (FULL-lift) | N §1.2, for Π a list of Inv(cᵢ(x)) and fibration types | same |

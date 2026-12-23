@@ -1,6 +1,6 @@
 # Canonicity for the kernel without marks
 
-*2026-12-23, ledger S101. By "Find unbiased rules for the kernel". Object: the rules of `kernel-without-marks.md` (**N**) §1.1–1.2 as revised, and `kernel-without-marks-rules.md` (**R**) §3. This continues `kernel-soundness.md` §55.3, which sketches the argument for the earlier form of the rules. Argument level. **Checked 2026-12-23** (`reviews/canonicity-without-marks-check-2026-12-23.md`): it stands. The points of that check are applied below. It is relative to what the present canonicity proof is relative to (§7).*
+*2026-12-23, ledger S101. By "Find unbiased rules for the kernel". Object: the rules of `kernel-without-marks.md` (**N**) §1.1–1.2 as revised, and `kernel-without-marks-rules.md` (**R**) §3. This continues `kernel-soundness.md` §55.3, which sketches the argument for the earlier form of the rules. Argument level. **Checked 2026-12-23** (`reviews/canonicity-without-marks-check-2026-12-23.md`): it stands. The points of that check are applied below. It is relative to what the present canonicity proof is relative to (§7). One of those inputs, (Syn-Pair) clause 1, is open, so canonicity itself is not proved: `canonicity-without-marks-assembled.md`.*
 
 ## 0. Result
 

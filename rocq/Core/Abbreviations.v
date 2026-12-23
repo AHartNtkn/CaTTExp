@@ -1,14 +1,21 @@
-(* Definitions as abbreviations. A definition is a name for a term, and a text that
-   uses the name stands for the text with the term written out. So a judgment about
-   terms with names is the judgment about their expansions, in the table without names.
+(* What a judgment about terms with names means after the names are written out. This is
+   a statement about expansion. It is not how the kernel treats definitions.
 
-   This holds for every table: nothing is asked of its rows, of the names, or of the
-   bodies. In particular a name may be used wherever its expansion may, inside a
-   coherence as well, where the older kernel had a rule for closed constants.
+   In the kernel a definition is opaque (Core/Definitions.v, spec/kernel-summary.md §5):
+   its type is checked once, no rule sees its body, and a new body of the same type leaves
+   every use valid. That is what lets a large definition be checked once and then used by
+   name. Here every judgment is about the expanded terms, so its cost grows with the
+   expansion, and a new body can break a use.
 
-   Core/Definitions.v checks a term without looking at the bodies. That accepts less,
-   and it is right only for tables whose rows do not see definitions ([natural]). It is a
-   way to check long terms with less work, and no part of the rules. *)
+   The statements hold for every table, with nothing asked of its rows, of the names or of
+   the bodies. More terms are accepted than with opaque definitions: a name may occur inside
+   a coherence, and may stand for a variable (AbbreviationsExamples.v).
+
+   That opaque definitions add no power is [registry_conservative] in Core/Registry.v: a
+   term accepted with them is accepted with every definition unfolded. It needs that the
+   rows do not see definitions ([natural]). It unfolds with [unfold], which sends a head
+   without a row to a closed junk term; [expand] below keeps such a head. That the two
+   agree on accepted terms is not proved. *)
 From Stdlib Require Import Arith.PeanoNat Bool.Bool Lists.List Lia.
 From CaTTExp Require Import Core.Syntax Core.Typing Core.Subst Core.Maps Core.Definitions.
 Import ListNotations.

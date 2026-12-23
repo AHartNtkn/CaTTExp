@@ -15,7 +15,7 @@
 | Signatures: linear sources X and N ×_P X with the fibration datum displayed; `grpd_k` on a carrier | yes | yes | §4.3, §4.5, P7 |
 | (form), (lift), (unit) by contraction, (unit-β) | yes | yes: C is displayed, and [τ] is substituted for the generic h. No condition on C | §4.9 |
 | (nat), (nat-β) by contraction | yes | yes: C is displayed, its sources are scanned for B, τ and h, and its target is checked against the grammar F (polarity) | §4.8 |
-| The two multimap lines (Dᵏ with sides; cones of operations on a list) | yes | yes: fixed formulas in k and in the list | `reviews/multimap-structures-contraction-check-2026-12-23.md` §4 |
+| The two multimap lines (Dᵏ with sides; A\C and C/A on a list, before S121 all cones of operations) | yes | yes: fixed formulas in k and in the list | `reviews/multimap-structures-contraction-check-2026-12-23.md` §4 |
 | (tensor), (prod), (img), (cells) | yes | yes: fixed arities, every premise term by a fixed formula | §5.1, §4.5 |
 | Fib(X) by lifts, maps of fibrations as lifts | yes | yes | §4.5, P11 |
 | (effective) at ≡ and →, with P(h) | yes | yes: the glued object is a fixed term, and only the maps of the ends are in the type | §4.6 |

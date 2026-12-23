@@ -1,4 +1,4 @@
-(* Definitions read as abbreviations: symmetry and its square, a name inside a
+(* Terms with names, judged after expansion (Core/Abbreviations.v): symmetry and its square, a name inside a
    coherence, and a body that is a variable. The table with opaque definitions
    refuses the last two. *)
 From Stdlib Require Import Arith.PeanoNat Bool.Bool Lists.List.

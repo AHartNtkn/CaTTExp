@@ -489,7 +489,7 @@ A map p : S → T has a relative `grpd_k` datum when it is declared with one, is
 
 **Where bases are used.** Path families over a set (§9.4), R-U's family over Θ₀ (§9.7), inductive families over a non-discrete base, fibrewise truncations, and the **image** Im_B(v) of v : A → B, μ(X over B, s : A → X over v, r : π₁ ⇒ π₂ over X ×_B X, inv), the (−1)-truncation over B. Its r lies over the pullback's own cell, which is `inv`. It is ‖A‖₋₁ (§9.1) in the slice. Its models are the sub-objects of B through which v factors (`notes/groupoid-core.md` §1.7). Through it the wide sub-object of an object on any set of levels of invertible cells is definable (`notes/groupoid-core.md` §1.7).
 
-A **model** of Δ with carrier A is a substitution σ : Δ[A/X]. A **model morphism** is a map between carriers with an **invertible** cell for each variable of Δ (the arrow context Δ^→): model morphisms are strong. The variable model (X, id_Δ) is a model in context Γ, Δ.
+A **model** of Δ with carrier A is a substitution σ : Δ[A/X]. A **model morphism** is a map between carriers with an **invertible** cell for each variable of Δ (the arrow context Δ^→): model morphisms are strong. The types of these cells are computed from the words in Δ, and a maximal subword over Γ counts there as one parameter, fixed by the morphism; the computation does not go into it. The variable model (X, id_Δ) is a model in context Γ, Δ.
 
 **Rule (BREP).** Let Γ be a context and Δ a positive context over Γ (possibly empty). A **cone target** Φ is a finite diagram context Θ with a substitution θ into Θ over Γ, Δ, such that every object in θ is `lim` over Δ. Write Φ(W) := Cone(Θ; W)[θ], the cone context of chapter 5, §5.4, with apex W.
 ```

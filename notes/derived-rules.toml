@@ -341,6 +341,30 @@ proof = "spec/06-limits-representables.md"
 
 # ---------------------------------------------------------------- tests at points
 
+# The source clause splits: with the groupoid in the left block only last-gap cells
+# of it occur. The right block needs Lemma A1.
+[[rule]]
+name = "source (groupoid on the left)"
+proof = "spec/08-closed-structure.md"
+[rule.uses]
+"use_k (last gap)" = { in = "notes/eq-pt-derivation.md", quote = "Here U is on the left, so only cells of U in the last gap occur." }
+"INV-fac" = "is `inv` (use_1 on each input), so the square is `inv` by (INV-fac)"
+"MIX-intro" = "and (MIX-intro) gives the mark by intro(e)"
+
+[[rule]]
+name = "Lemma GM"
+proof = "notes/eq-pt-derivation.md"
+[rule.uses]
+"source (groupoid on the left)" = "so γ is a product family by the source clause of ch. 8 §8.1"
+"tr-lift" = "Apply (tr-lift) over 1_⊤ with parameter B to the two ends of a"
+"tr-cc" = "By (tr-cc), the vertical factors in d₀ l ≅ 1_{a₀} and d₁ l ≅ a are `inv`."
+"×-out" = "They come from the connections (I, I ▸ I) by (×-out)"
+"CONN" = "min and max as maps I × I → I. They come from the connections"
+"certificate for groupoidal bases, Y → ⊤ included" = "m and 1_U are `cocart`, since U is a groupoid (E1)."
+"DESC₀" = "Glue them over U ⊗ I by lax DESC₀, with transition m."
+"DESC_{k+1}" = "Over M ⊗ I the datum is the constant one on 1_M"
+"S-conj" = "implicit: at a generic point γ is `inv` along m j(u) ≅ u"
+
 [[rule]]
 name = "EQ-pt"
 proof = "notes/eq-pt-derivation.md"
@@ -351,9 +375,8 @@ proof = "notes/eq-pt-derivation.md"
 "FIB-tr" = "Apply (FIB-tr) to p_E along the **lax** φ."
 "DESC₀" = "Glue a cocartesian P → S by DESC₀"
 "DESC_{k+1}" = "DESC₁ applies to the equivalence of data."
-"MIX-intro" = "*γ is `inv`.* Use (MIX-intro) on A | I with (GLB-Σ) on the left parameter X."
-"GLB" = "*γ is `inv`.* Use (MIX-intro) on A | I with (GLB-Σ) on the left parameter X."
-"G-abs" = "so every U → W with U a groupoid lifts, by (G-abs)"
+"Lemma GM" = "so every U → W with U a groupoid lifts, by Lemma GM."
+"CORE-grpd" = "Let U := Core(T) and V′ := V ×_T U."
 "FULL-mark" = "its mark from FULL at points"
 "FULL-uni" = "FULL, (FULL-uni), (FULL-lift), (FULL-mark) at points"
 "FULL-lift" = "lift the generating arrow by (FULL-lift)"
@@ -524,6 +547,7 @@ proof = "notes/u-coprod-and-set-grpd-terms.md"
 [rule.uses]
 "O-init-g at k = 1" = "By Lemma S, 2 is `grpd_1`, so §3 gives `cocart` evidence for g"
 "certificate for groupoidal bases, Y → ⊤ included" = "implicit: §3 is the certificate for a groupoidal base, with the meet as counit"
+"CONN" = "Today the mark comes from (CONN)"
 "DESC₀" = "DESC₀ on Γ₂ with γ = (⊤, ⊤) glues them to G → 2"
 "DESC_{k+1}" = "DESC₂, with (LIFT-inv), gives `inv` cells"
 "DESC-univ" = "DESC-univ makes κ_W : W_a ⊔ W_b → G_W `inv`"

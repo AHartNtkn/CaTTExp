@@ -10,7 +10,7 @@ Of the plan's three missing inputs, (U-⊔) is the one the most steps wait on: L
 - **Lemma D.** The summands of A ⊔ B are disjoint, for all A and B. This is the input for F7.
 - **Theorem (U-⊔).** For every f : W → A ⊔ B, the comparison (W ×_{A⊔B} A) ⊔ (W ×_{A⊔B} B) → W is `inv`.
 
-Nothing below uses (LOC-fib), (CONN), SUB or (T-init). The marks used are `inv` on cells, and the `grpd_1` datum. Each one becomes a ≡-cell or a telescope entry under S101 (T4 of the check).
+Nothing below uses (LOC-fib), SUB or (T-init). §3 uses (CONN), through the meet's mark mix(I | I) (corrected 2026-12-23, see §3). If (CONN) leaves the kernel, that mark comes from `connection-marks.md` instead. The marks used are `inv` on cells, and the `grpd_1` datum. Each one becomes a ≡-cell or a telescope entry under S101 (T4 of the check).
 
 **A correction to the plan's route for (U-⊔).** The plan applies (DESC₁) at (W, f) over A ⊔ B. That needs f to be a cocartesian fibration over A ⊔ B, and an arbitrary map into a non-groupoid A ⊔ B is not one. The route below glues over 2 instead, where Lemma G0 makes every map cocartesian. Over 2, the only `cocart` evidence needed is Lemma G0's explicit data at a `grpd_1` base, which are closed terms (§3).
 
@@ -40,7 +40,7 @@ Nothing below uses (LOC-fib), (CONN), SUB or (T-init). The marks used are `inv` 
 
 This is Prop. U step 1 (`universe-free-principles.md` §3.4), written as terms. Let Γ₂ = {a, b} be the discrete index, so A ⊔ B = colim_{Γ₂}(A, B). Desc(Γ₂; A, B) is a pair of cocartesian fibrations over A and over B, since Γ₂ has no positive-dimensional variables.
 
-1. e := ((A, 1_A, ℓ = 1), (∅, !_B, ℓ = !)). The evidence for 1_A is the identity adjunction. For ∅ → B, every component is the map out of ∅.
+1. e := ((A, 1_A, ℓ = 1), (∅, !_B, ℓ = !)). The evidence for 1_A is the identity adjunction. For ∅ → B, every component is the map out of ∅. This needs ∅ to be **strict** (D1 of the check). Y × ∅ ≅ ∅, by (×-out) and the closedness of ⊗, and a retract of an initial object is initial. So every object over ∅ is ∅, and the components are maps out of ∅.
 2. DESC₀ gives E := glue(e), gp : E → A ⊔ B, and an `inv` cell R(E, gp) ≅ e. In particular i_b*E ≅ ∅.
 3. DESC-univ makes colim_{Γ₂}(A, ∅) → E `inv`. Also A ≅ A ⊔ ∅, by colim uni with ∅'s universal property. Together these give an `inv` cell E ≅ A over A ⊔ B, with gp matching i_A.
 4. Hence A ×_{A⊔B} B ≅ i_b*E ≅ ∅, by pullback pasting (lim uni). ∎
@@ -52,10 +52,11 @@ Then F7's "in_L is full and mono" follows by the plan's route, with Lemma D as i
 Let C be `grpd_1`, with datum (s_C, ε_C), and let p : E → C be any map. The `cocart` evidence for p is (spec ch. 9 §9.2, Lemma G0, as corrected):
 - ℓ(e, f) := 1_e;
 - unit (1_e, f⁻¹), where f⁻¹ is the inverse of the generic arrow f of C. The universal arrow u_C is `inv` (Lemma U of `grpd-k-cotensor.md` §9), so the inverse of f is u_C's inverse at f;
-- counit ε := ev ∘ ([I, E] ⊗ m), with m the meet of ⟦D¹⟧. m is given by recursion on ⟦D¹⟧ (`truncation-of-initial-models.md` §5.2 item 1). It is a term, so it needs no (CONN) and no mix mark: only the multimap is used;
-- the triangle cells, which are cells of C, so `inv` by C's datum.
+- counit ε := ev ∘ ([I, E] ⊗ m), with m = min, the meet of ⟦D¹⟧. *Correction (2026-12-23, from "Review the Rocq port").* An earlier version said that only the multimap is used. That is wrong. ε must have `inv` naturality cells and land in the marked cotensor of E, and both need m as a map out of I × I, that is, the mark mix(I | I) (`former-certificates.md` §7.1). The recursion of `truncation-of-initial-models.md` §5.2 item 1 builds an arrow of I\ᵐI, which is a marked multimap, so it assumes that mark. Today the mark comes from (CONN). `connection-marks.md` derives it, if (GLB-Σ) is allowed for both parameters. There is no circle either way;
+- the triangle cells, which are coherences of [I, E] (precision G1 of `reviews/u-coprod-lemma-s-check-2026-12-23.md` §4);
+- the hom levels. `cocart` evidence is a tower, so the same construction is repeated on Hom_C, which is `grpd_1` when C is, with the dual construction where the tower asks for it. So the evidence is a corecursive (FIB-coind) term, not a finite one (G2 there).
 
-All four are closed terms in C's datum and p. So the "scheme instance" of the plan is, at a `grpd_1` base, an ordinary term that the checker can build once `cocart` is a telescope it can fill. This is the narrowing of T5.
+All of these are terms in C's datum and p, closed up to the corecursion of the hom levels. So the "scheme instance" of the plan is, at a `grpd_1` base, an ordinary term that the checker can build once `cocart` is a telescope it can fill. This is the narrowing of T5.
 
 ## 4. Theorem (U-⊔)
 

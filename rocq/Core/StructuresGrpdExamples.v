@@ -75,7 +75,7 @@ Proof. vm_compute. reflexivity. Qed.
 Definition E_at_param := with_data Ec [(0, grpd1 st_ rl_)].
 Example data_at_parameter : rows (structure (mk_st s_form false 1 1)) (d_ctx E_at_param [] d_nil) = None.
 Proof. vm_compute. reflexivity. Qed.
-(* data on a first signature *)
+(* (Y; W; e : W → Y) with data is not a first signature: e's target is not a carrier *)
 Example data_on_first : rows (structure (mk_st s_form true 1 1)) (d_ctx Eg [] d_nil) = None.
 Proof. vm_compute. reflexivity. Qed.
 (* labels are not read any more *)
@@ -83,3 +83,36 @@ Example label_refused : rows (structure (mk_st s_form false 1 1)) (d_ctx Ec [(1,
 Proof. vm_compute. reflexivity. Qed.
 (* Without data, Core(Y) is Y itself: the last structure (W; e : W → Y) *)
 Example undata_is_last : checks Y1 (hd s_form 1 Ec (ids 1)) star = true. Proof. vm_compute. reflexivity. Qed.
+
+(* First signatures with data: the free groupoid |W| and the truncations ‖A‖_n *)
+Definition hf k i E s : Tm name := former (structure (mk_st k true 1 i)) (d_ctx E [] d_nil) s.
+(* (W; X; η : W → X), then X's grpd_1 datum *)
+Definition Ef := ctx [star; star; ar 0 1].
+Definition Efg := with_data Ef [(1, grpd1 st_ rl_)].
+Definition FW := hf s_form 1 Efg (ids 1).
+Definition eta := hf s_gen 2 Efg (ids 1).
+Example free_groupoid_formed : checks Y1 FW star = true. Proof. vm_compute. reflexivity. Qed.
+Example eta_typed : checks Y1 eta (arr star (var 0) FW) = true. Proof. vm_compute. reflexivity. Qed.
+Example free_groupoid_datum : checks Y1 (hf s_gen 3 Efg (ids 1)) (datum_c st_ FW) = true. Proof. vm_compute. reflexivity. Qed.
+(* The lift into a groupoid Z with f : W → Z: |W| → Z, with η ; [σ] ≡ f *)
+Definition flift := hf s_lift 1 Efg (ids 5).
+Example free_lift : checks Efg flift (arr star FW (var 1)) = true. Proof. vm_compute. reflexivity. Qed.
+Example free_lift_cell : checks Efg (hf s_lift_cell 2 Efg (ids 5))
+  (eqv (arr star (var 0) (var 1)) (comp (var 0) FW eta (var 1) flift) (var 2)) = true.
+Proof. vm_compute. reflexivity. Qed.
+Example free_unit : checks Y1 (hf s_unit 1 Efg (ids 1))
+  (eqv (arr star FW FW) (hf s_lift 1 Efg (sub_extend (sub_extend (sub_extend (sub_extend (ids 1) FW) eta) (hf s_gen 3 Efg (ids 1))) (hf s_gen 4 Efg (ids 1)))) (unit_ star FW)) = true.
+Proof. vm_compute. reflexivity. Qed.
+(* Refused: the lift into a Z that is not given as a groupoid *)
+Example free_lift_needs_datum : checks Ef (hf s_lift 1 Efg (ids 3)) (arr star FW (var 1)) = false.
+Proof. vm_compute. reflexivity. Qed.
+(* ‖A‖₀ and ‖A‖₋₁, and the lift of ‖A‖₀ into a set *)
+Definition Eset := with_data Ef [(1, trunc_0 st_)].
+Definition Eprop := with_data Ef [(1, trunc_m1 st_)].
+Example set_truncation : checks Y1 (hf s_form 1 Eset (ids 1)) star = true. Proof. vm_compute. reflexivity. Qed.
+Example prop_truncation : checks Y1 (hf s_form 1 Eprop (ids 1)) star = true. Proof. vm_compute. reflexivity. Qed.
+Example set_truncation_lift : checks Eset (hf s_lift 1 Eset (ids 5)) (arr star (hf s_form 1 Eset (ids 1)) (var 1)) = true.
+Proof. vm_compute. reflexivity. Qed.
+(* data with a base is refused *)
+Example data_with_base : rows (structure (mk_st s_form true 1 1)) (d_ctx Efg [] (d_sub (ids 5) d_nil)) = None.
+Proof. vm_compute. reflexivity. Qed.

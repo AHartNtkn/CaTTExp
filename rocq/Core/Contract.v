@@ -29,8 +29,8 @@
    The second form takes A up to a pattern: A[κ] = A₀[ρ] for (Θ, A₀) accepted by
    the first. A may then contain any former. Here Δ has a mark on each cell to
    contract, because cells of type ≡ may also stay. The marked cells go in the same
-   computed order, and that this order is no restriction is not proved there. The
-   comparison cell of the second form, (coh-β), says
+   computed order, and it is no restriction either: if some order contracts them,
+   this one does, with the same κ (Core/ContractChosen.v). The comparison cell of the second form, (coh-β), says
    that at κ the term is the pattern's. *)
 From Stdlib Require Import Arith.PeanoNat Bool.Bool Lists.List.
 From CaTTExp Require Import Core.Syntax Core.Typing Core.Cells Core.Side.

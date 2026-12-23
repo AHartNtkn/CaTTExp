@@ -34,7 +34,7 @@
    type ([type_rows] is empty). One that does brings a second function, for its
    types, and [kernel] gets it as [type_rows]. *)
 From Stdlib Require Import Arith.PeanoNat Bool.Bool Lists.List Lia.
-From CaTTExp Require Import Core.Syntax Core.Typing Core.Subst Core.Pure Core.Side Core.Maps Core.Definitions Core.Contract Core.ContractNatural Core.ContractTable Core.ContractDeep Core.Multimap Core.MultimapNatural Core.PlanarTree Core.Structures Core.StructuresGrpd Core.Telescope Core.FibData Core.Desc Core.ShapeInputs.
+From CaTTExp Require Import Core.Syntax Core.Typing Core.Subst Core.Pure Core.Side Core.Maps Core.Definitions Core.Contract Core.ContractNatural Core.ContractTable Core.ContractDeep Core.Multimap Core.MultimapNatural Core.PlanarTree Core.Structures Core.CarrierData Core.StructuresGrpd Core.Telescope Core.FibData Core.Desc Core.ShapeInputs.
 Import ListNotations.
 
 Inductive head {N : Type} := rule (c : coh_name) | multimap (m : mm_name) | structure (b : st_name) | descent (d : desc_name) | shape (b : sh_name) | defined (n : N).
@@ -63,7 +63,7 @@ Definition accept : Ctx (head N) -> Ty (head N) -> bool := Generic.tree_accept r
 Definition kernel_rows (k : head N) (ix : Data (head N)) : option (row (head N)) := match k with
   | rule c => coh_rows_with rule same_head in_patterns accept c ix
   | multimap m => mm_rows multimap m ix
-  | structure b => grpd_rows structure rule b ix
+  | structure b => grpd_rows structure rule same_head b ix
   | descent d => desc_rows structure rule descent d ix
   | shape b => sh_rows structure multimap rule shape b ix
   | defined _ => None end.

@@ -32,7 +32,10 @@ Import ListNotations.
    Here every map has one input, so the three heads are plain CaTT
    coherences over pasting contexts (the inv mark of N's p is not needed at
    one input), and so are the reassociations and whiskerings that compose
-   them. `hr_filled` checks that the composite is well typed in the cylinder
+   them. N and B₂ are taken in the direction the paste uses them (N as
+   ρ_a ; p ⇛ (1 ◃ p) ; ρ_b, the reverse of the note's statement; B₂ as
+   ρ ⇛ asc' ; (ρ₀ ▹ e_y), where the note composes B₂⁻¹); each is a coherence
+   in either direction. `hr_filled` checks that the composite is well typed in the cylinder
    with exactly the (HR) type. `hr_not_one_head` checks that the (HR) type is
    not itself one coherence over the cylinder (the cylinder is not a pasting
    context), so the paste is what fills it. *)

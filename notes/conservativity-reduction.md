@@ -652,7 +652,7 @@ So the only places are opaque definitions and neutral eliminations of user schem
 *Independent check* (`reviews/faithfulness-modulo-unfolding-check-2026-12-22.md`, PR 2149): the design is right, under four conditions, which are adopted.
 - **C1.** (S-∀-nat) is stated for invertible cylinders only, with (S-conj)'s scope of soundness. Along a lax change the R-structures need not be related. Add a canonicity list: at (S-coh′), certificates, conjugations, DES forms and Trunc fillers it reduces by a comparison cell. It is a new rule, not derivable now, since (S-∀) instances are syntactic.
 - **C2.** Gap marks and the bare object atom do not move along changes, so (opq-mark) exports of them, and arguments carrying them, need separate handling.
-- **C3.** Lemma names that the checkers read as clauses until they are built (trhom_C, trinit_Δ) are rigid heads. That is harmless where uniqueness is derivable. Otherwise unfold them or give them an action.
+- **C3.** No lemma name is a rigid head. The fillers of (T-init) and (T-hom-pt) are terms and not operation symbols of the kernel. Where one is exported as an opaque definition, unfold it.
 - **C4.** The kernel has no user mark rules; certificates are derivations.
 - **Attack on the design** (`reviews/faithfulness-modulo-unfolding-attack-2026-12-22.md`, PRs 2152, 2157). No counterexample was found for the fixed kernel without opaque definitions or neutral proof-relevant instances. That was a search, not a proof, and (B′) is the likeliest place for one. On (S-∀-nat):
   - (1) The cylinder of parameters must also compare the evidence at proof-relevant marked entries of Π, not only give `inv` cells. The spec draft requires this.

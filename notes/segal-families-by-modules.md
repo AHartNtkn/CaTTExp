@@ -1,6 +1,6 @@
 # An object from a Segal family of ω-categories, by its modules
 
-*2026-12-23, ledger S125 item D. Thread "Find unbiased rules for the kernel", at the coordinator's request, as a way around Lemma T of `objects-from-homs.md` §4.5. Argument level, **read** (`reviews/segal-families-by-modules-check-2026-12-23.md`: Theorems C and D hold, with four precisions), and now the main theorem of `objects-from-homs.md` §4.4. Uses that note's Theorem A and `directed-classifier.md` (B and its Theorem 1). f ; g is f first.*
+*2026-12-23, ledger S125 item D. Thread "Find unbiased rules for the kernel", at the coordinator's request, as a way around Lemma T of `objects-from-homs.md` §4.5. Argument level, **read twice** (`reviews/segal-families-by-modules-check-2026-12-23.md`, `reviews/segal-families-by-modules-second-reading-2026-12-23.md`: Theorem C holds, and Theorem D with corrections that are written in here). New since then, and unread: §4 step 3, the prisms at a variable k. Theorem C is now the main theorem of `objects-from-homs.md` §4.4. Uses that note's Theorem A and `directed-classifier.md` (B and its Theorem 1). f ; g is f first.*
 
 ## 0. Outcome
 
@@ -30,7 +30,7 @@ By the Segal condition D^x_n ≃ X_n ×_{X₀} X₁(–, x), along the last vert
 > **Lemma Y.** ev : M(x, y) → X₁(x, y), F ↦ F(1_x), is an equivalence. Here 1_x ∈ D^x_0 is the degenerate edge at x.
 
 *The inverse.* Let Z be the object of pairs ([n], ω) with ω ∈ X_{n+2}, ω_{n+1} = x and ω_{n+2} = y. It is cartesian over Δ, by – ⋆ [1].
-- (d_{n+2}, last edge) : Z → ∫D^x × X₁(x, y) is a map of cartesian fibrations over Δ, and an equivalence on fibres by the Segal condition. So it is an equivalence.
+- (d_{n+2}, last edge) : Z → ∫D^x × X₁(x, y) preserves cartesian arrows, since restriction along θ ⋆ [1] commutes with d_{n+2} and keeps the last edge. On fibres it is a Segal map. So it is an equivalence, by B11: *a fibrewise equivalence that preserves cartesian arrows is an equivalence* (`wanted-rows-derivations.md` §2, Theorem 1). Without "preserves cartesian arrows" this is false: over [1], a lax square with a non-invertible 2-cell can be fibrewise invertible.
 - d_{n+1} : Z → ∫D^y forgets the vertex x. It is over ∫X and preserves cartesian arrows.
 
 Together they are a map a : ∫D^x × X₁(x, y) → ∫D^y over ∫X, (τ, g) ↦ τ ; g. Its source is a product, so it curries to G : X₁(x, y) → M(x, y).
@@ -42,7 +42,9 @@ Together they are a map a : ∫D^x × X₁(x, y) → ∫D^y over ∫X, (τ, g) �
 - t : τ → s τ, natural in τ, cartesian over [n] ⊂ [n + 1];
 - ℓ : 1_x → s τ, natural in τ, cartesian over the last vertex [0] → [n + 1].
 
-F(s τ) ∈ D^y_{n+1} lies over the simplex τ of X_{n+1}. Since F preserves ℓ, the restriction of F(s τ) to its last edge is F(1_x). So F(s τ) is the point of Z with components (τ, F(1_x)). Since F preserves t, F(τ) is the restriction of F(s τ) that forgets x. That is a(τ, F(1_x)). All of this is natural in τ, and in F because the cells of M are pseudo. ∎
+F(s τ) ∈ D^y_{n+1} lies over the simplex τ of X_{n+1}. Since F preserves ℓ, the restriction of F(s τ) to its last edge is F(1_x). So F(s τ) is the point of Z with components (τ, F(1_x)). Since F preserves t, F(τ) is the restriction of F(s τ) that forgets x. That is a(τ, F(1_x)). All of this is natural in τ.
+
+*Naturality in F.* Let F be the universal family M × ∫D^x → ∫D^y. It preserves cartesian arrows in the second variable, and its source is a product, so the squares of a cell of M with t and ℓ are invertible. So F(–, τ) → F(–, s τ) and F(–, 1_x) → F(–, s τ) are natural in M, and cartesian. Hence the cell G ∘ ev ≡ 1 is one between functors on M. ∎
 
 *Where the difficulty of §4.2 went.* A cell β : f ⇒ f′ of X₁(x, y) gives the cell τ ; β between the two maps. It is a cell of the function object, between maps over ∫X. No simplex coordinate i ∈ [n] occurs, so there is no square of β with 0 → 1 that could commute wrongly.
 
@@ -53,7 +55,13 @@ F(s τ) ∈ D^y_{n+1} lies over the simplex τ of X_{n+1}. Since F preserves ℓ
 
    Hom_L((x, p), (y, p′)) ≃ Fun(∫D^x, ∫D^y) ×_{Fun(∫D^x, ∫X)} {p} = Fun_{∫X}(∫D^x, ∫D^y).
    
-   The lax slice would not do: its cells contain a further directed cell in each dimension.
+   *In every dimension.* For arrows u : b → z and u′ : b′ → z′ of B,
+
+   Hom_{Fun(I,B)}(u, u′) ≃ Hom_B(b, b′) ×_{Hom_B(b, z′)} Hom_B(z, z′), with the pullback up to invertible cells.
+
+   Indeed a k-cell on the left is a map out of (ΣD_k) × I with given ends, for the disk D_k. By (prod) this is (ΣD_k) ⊗ I with its mixed cells inverted. By (tensor) and (arrow), such a map is a k-cell α of Hom_B(b, b′), a k-cell β of Hom_B(z, z′) and an invertible cell α ; u′ ≅ u ; β one dimension higher. The fibre at β = 1_z is Hom_L. In the lax slice the last cell is directed, so that slice would not do.
+
+   *Composition.* Theorem 1 of `directed-classifier.md` sends f to f · ρ(1), and transport along a composite is the composite of the transports. So Hom_B(j k, j k′) ≃ Fun(F_k, F_k′) is compatible with composition. Steps 4 and 5 use this.
 3. **g : X₀ → Core(L)**, x ↦ (x, D^x → ∫X). It exists because D^x is a family over X₀.
 4. **S** is the locus of the arrows that preserve cartesian arrows over Δ. It contains the identities and is closed under composition. By definition Hom_S(x, y) = M(x, y), with all higher cells between the chosen maps.
 5. **Theorem A** of `objects-from-homs.md` gives L_X := L_S with Hom_{L_X}(j x, j y) ≃ M(x, y), and every object merely some j(x). By Lemma Y, M(x, y) ≃ X₁(x, y).
@@ -73,27 +81,54 @@ Theorem C identifies homs and composition. This section adds the coherences. For
 
 A direct map X → N(L_X) would again need the assembly of §4.5 there. The proof uses a bimodule in place of a map.
 
-**1. Mixed simplices.** Let Δ₊ be Δ with [−1] = ∅ added, and X₋₁ := ⊤. D^x extends to Δ₊, by D^x_{−1} = {x}, and this changes nothing in §§1 to 3. Let B be made with these extended families, and El → B the evaluation family. For m, n ≥ −1 let C(m, n) be the object of the chains [n] ⋆ [0] → El such that
-- the last vertex lies over *, the others lie over points of X₀, and the arrows between these lie in S;
-- all arrows are transports, so the chain is given by its image in B and its first point;
-- the points lie at the level [m] of Δ₊;
-- the squares at the arrows into the last vertex are invertible, so that cells between chains are over ∫X.
+**1. Mixed simplices.** Let Δ₊ be Δ with [−1] = ∅ added, and X₋₁ := ⊤. D^x extends to Δ₊, by D^x_{−1} = {x}, and this changes nothing in §§1 to 3. Let L_X be made with these extended families. For m ≥ −1 and n ≥ 0, let C(m, n) be the object of pairs of
+- a chain c in N(L_X)_n. So its vertices are the g(x) = (j x, p_x), with p_x the projection to ∫X₊, and its arrows lie in S;
+- a point p of the evaluation family at c₀, whose image in Δ₊ is [m]. That is, p ∈ D^{c₀}_m.
 
-These are Inv conditions and pullbacks. C is contravariant in n, as chains, and in m, because all families are cartesian over Δ₊ and all maps preserve that. So no coherence has to be written. Its values are:
+For n = −1 put C(m, −1) := X_m, the points of ∫X₊ at the level m.
+- *In n:* restrict the chain, and transport p along its arrows. For the map to n = −1, apply p_{c₀}.
+- *In m:* cartesian restriction of p. The arrows of the chain and the p_x lie over ∫X₊, so over Δ₊, and preserve cartesian arrows. So the two actions commute.
+
+All of these are transports in one family, the evaluation family over the slice, so no coherence has to be written. The values are:
 
 | | C(m, n) |
 |---|---|
-| n = −1 | a point of F_* at the level m: X_m |
-| m = −1 | a chain in L_X: N(L_X)_n |
+| n = −1 | X_m |
+| m = −1 | N(L_X)_n |
 | m, n ≥ 0 | a chain c in N(L_X)_n and a point of D^{c₀}_m |
 
-**2. The collage.** Δ₊ × Δ₊ without (−1, −1) is Δ/[1], where (m, n) is the map [m] ⋆ [n] → [1]. So C has a total object over Δ, a cartesian fibration Ĉ with fibres Ĉ_k = Σ C(m, n) over m + n + 1 = k. It is a Segal family with Ĉ₀ = X₀ ⊔ X₀, because D^x_m ≃ X_m ×_{X₀} X₁(–, x).
+**2. The collage.** Δ₊ × Δ₊ without (−1, −1) is Δ/[1], where (m, n) is the map [m] ⋆ [n] → [1]. So C has a total object over Δ, a cartesian fibration Ĉ with fibres Ĉ_k = Σ C(m, n) over m + n + 1 = k. It is a Segal family with Ĉ₀ = X₀ ⊔ X₀, because C(m, n) ≃ X_m ×_{X₀} C(0, 0) ×_{X₀} N(L_X)_n.
 
-**3. Prisms.** Let T_k be the object of maps of the simplicial set Δ[k] × Δ[1] to Ĉ over Δ[1], such that each edge {i} × [1] is the point 1_x of C(0, 0) = Σ_{x, y} X₁(x, y), for the vertex x at (i, 0). It is a limit, contravariant in k. Restriction to the two ends gives maps of families over Δ
+**3. Prisms.** For a finite poset W let N(W) → Δ be the family of its chains, a cartesian fibration with sets as fibres. For a Segal family Z write Z(W) for the object of maps N(W) → Z over Δ that preserve cartesian arrows. So Z([n]) ≃ Z_n, since the identity of [n] is the last object of N([n]) = Δ/[n].
+
+T_k is the object of the points of Ĉ([k] × [1]) over Δ/[1] whose value at each edge {i} × [1] is the point 1_x of C(0, 0) = Σ_{x, y} X₁(x, y), for the vertex x at (i, 0).
+
+*T is one family over Δ.* The N([k] × [1]) → Δ/[1] form one family over [k] ∈ Δ, covariant in [k]. Apply §3, steps 1 and 2, to the family of the N([k] × [1]) for k ∈ ℕ, together with Ĉ, all over Δ/[1] in place of ∫X. This gives an object L′ with Hom_{L′}([k], Ĉ) = Fun_{Δ/[1]}(N([k] × [1]), Ĉ). By Theorem 2 of `directed-classifier.md` the family is a map Δ → L′. Pull back the free cartesian fibration Hom_{L′}(–, Ĉ) along it. T is the part of this on the maps that preserve cartesian arrows, with the condition on the edges {i} × [1]. Restriction along the two ends [k] → [k] × [1] gives maps of families over Δ
 
 X ← T → N(L_X).
 
-**4. Both are invertible.** Δ[k] × Δ[1] is glued from the squares Δ[1] × Δ[1] along edges {i} × [1], up to Segal conditions, so T is a Segal family. All three have X₀ at k = 0. So k = 1 is enough. A point of T₁ consists of f ∈ X₁(x, x′), F ∈ M(x, x′), a diagonal d ∈ X₁(x, x′) and two triangles:
+*T is a Segal family.* This is shown at a variable k, without an induction over the simplices of the prism.
+
+> **Lemma P.** Let W be a finite poset with a last element w, and W ⋆ {∗} the poset with one more element at the end. For every Segal family Z, restriction gives Z(W ⋆ {∗}) ≃ Z(W) ×_{Z₀} Z₁, with the edge w → ∗ on the right.
+
+*Proof.* The argument is that of Lemma Y. A chain of W ⋆ {∗} is τ ⋆ ∗^r, with τ a chain of W and ∗ repeated r times. Let s insert w: s(τ ⋆ ∗^r) := τ ⋆ w ⋆ ∗^r. This is a functor on the chains, over the map that adds one point between the two parts, and τ ⋆ ∗^r → s(τ ⋆ ∗^r) is natural and cartesian. Let F be a point of Z(W ⋆ {∗}).
+- F(s(τ ⋆ ∗^r)) is cut at the vertex w. By the Segal condition it is given by its two parts, F(τ ⋆ w) and F(w ⋆ ∗^r). The first is a value of F on W. The second is the restriction of the edge F(w → ∗) along the map to [1].
+- F(τ ⋆ ∗^r) is the restriction of F(s(τ ⋆ ∗^r)) that forgets w.
+
+So F is given by its restriction to W and the edge w → ∗, by one formula. The same formula defines an F from a point of the right side, and it returns that point: on a chain of W, forgetting w in F(τ ⋆ w) gives F(τ), and on the edge w → ∗ the inserted w is a repetition. ∎
+
+> **Lemma Q.** For a Segal family Z put G_k := Z([k] × [1]). Then G_{k+1} ≃ G_k ×_{G₀} G₁, by restriction to [k] × [1] and {k, k + 1} × [1].
+
+*Proof.* Let Q := [k + 1] × [1], a := (k + 1, 0) and b := (k + 1, 1).
+- A chain of Q that does not contain a is a chain of U := ([k] × [1]) ⋆ {b}. A chain that contains a lies in V := ([k] × {0}) ⋆ a ⋆ b, which is an ordinal, since only b is above a. So N(Q) is the union of N(U) and N(V), with intersection N(([k] × {0}) ⋆ b). Both parts are closed under restriction, and membership is decidable. So N(Q) is fibrewise a pushout of sets along an inclusion, and by B11 it is the pushout as a fibration. Hence Z(Q) ≃ Z(U) ×_{Z(U ∩ V)} Z(V).
+- By Lemma P, with last element (k, 1), Z(U) is G_k with an edge e : (k, 1) → b.
+- Cut V and U ∩ V at the vertex (k, 0). Then Z(V) is Z(U ∩ V) with a triangle on (k, 0), a, b whose long edge is the edge (k, 0) → b.
+
+So a point of G_{k+1} is a point of G_k, an edge e : (k, 1) → b, and a triangle on (k, 0), a, b whose long edge is the composite of the vertical edge at k with e. The data added to G_k depend only on its vertical edge at k, that is, on its image in G₀. At k = 0 the same description gives G₁ from G₀. ∎
+
+The condition on the edges {i} × [1] is a condition on each side, so T_{k+1} ≃ T_k ×_{T₀} T₁. "Cut at a vertex", Z_{a+b} ≃ Z_a ×_{Z₀} Z_b, is the Segal condition for variable a and b, by induction on b in ℕ.
+
+**4. Both are invertible.** All three families are Segal, and have X₀ at k = 0. So, by induction on k in ℕ and B11, k = 1 is enough. A point of T₁ consists of f ∈ X₁(x, x′), F ∈ M(x, x′), a diagonal d ∈ X₁(x, x′) and two triangles:
 - in C(1, 0): a point of D^{x′}₁ with sides f and 1_{x′}. It is determined by f, and gives d ≡ f;
 - in C(0, 1): the chain F with first point 1_x. It gives d ≡ F(1_x).
 
@@ -114,6 +149,7 @@ Theorem C does not use these points. They matter if the coend is taken up again 
 
 | Item | Owner |
 |---|---|
-| Independent reading of Theorems C and D, above all Lemma Y, step 2 of §3 and step 1 of §4 | done, `reviews/segal-families-by-modules-check-2026-12-23.md` |
+| Theorem C, Lemma Y, and §4 without step 3 | read twice, with S-1, S-2, T-1 and the precisions written in |
+| §4 step 3 (T-2): Lemmas P and Q, and T as one family over Δ | written, unread. A look is asked of "Check kernel derivations and decidability", who raised it |
 | Is the nerve fully faithful (end of §4)? Then L_X is the coend | "Find unbiased rules for the kernel", low priority |
 | C-1 to C-3 | written into `objects-from-homs.md` §4.5 |

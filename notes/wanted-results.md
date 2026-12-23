@@ -9,7 +9,7 @@ The test for a rule is Anthony's: it must give a result that we want. This note 
 1. **Every row of the list is derived from the rules on the sheet.** §3 gives the rules, the proof and the reading for each of the 53 rows.
 2. **Every rule that adds strength is needed by some row** (§3.2). (C1′) cannot be avoided for exactly one, and shortens another. Opaque definitions are needed by none, and they add no strength.
 3. **No wanted result needs a rule about a generic point.** Each such rule has a version that speaks of a family of objects instead of one arbitrary object, and that version is enough (§1).
-4. **How well each row is supported** is in the last column of §3, and §3.0 lists what still needs a reader. Of the 53 rows, 9 are a rule or an operation of the sheet and need no proof, 36 have a written proof that someone other than its author read in full, and 8 have a part that is unread or was read only lightly. **None is only a sketch any more:** the sketches are written out in `standard-results-written-out.md`.
+4. **How well each row is supported** is in the last column of §3, and §3.0 lists what still needs a reader. Of the 53 rows, 9 are a rule or an operation of the sheet and need no proof, 38 have a written proof that someone other than its author read in full, and 6 have a part that is unread or was read only lightly. **None is only a sketch any more:** the sketches are written out in `standard-results-written-out.md`.
 5. **20 rows use the clause for arrows into a limit** (sheet §6, "Arrows into a limit"), in full or in part. They are marked lift→. Until 2026-12-23 the clause was missing, and they waited for the lax square (ledger S113, §3.2a). Its canonicity row is written and read (`reviews/canonicity-cells-of-cones-check-2026-12-23.md`).
 
 *§§1, 2, 4 and 5 are older than the final rules. They explain how the rules were chosen. "The new transport and descent" there is what is now (DESC) and (DESC-maps), and (gen) is now a theorem from (cells).*
@@ -108,8 +108,7 @@ It is true in the reference model. It is also true in the model of `without-fibr
 
 | Text | Rows that rest on it | What to look at first |
 |---|---|---|
-| `standard-results-written-out.md` §§1–4 | adjoints unique, composition, commas, fully faithful, mates | Theorem 1, step 3 |
-| the same, §5 | limits and colimits in an object | the use of the duality for limits |
+| `standard-results-written-out.md` §5 | limits and colimits in an object | the use of the duality for limits |
 | the same, §6 | induction | that the cell between two sections lies over the identity |
 | the same, §7 | homs of a localisation; it is also the first step of fractions | Lemma 10 |
 | the same, §8 | functors into groupoids as colimits of representables (not one of the 53) | step 3 |
@@ -145,8 +144,8 @@ It is true in the reference model. It is also true in the model of `without-fibr
 | A pseudo-natural transformation is invertible if its components are |  | cells, D≡ | §2, Proposition 2 | `reviews/wanted-results-and-core-2c-check-2026-12-23.md` | read |
 | A map to a groupoid with contractible fibres is an equivalence; if there is exactly one y for each x, there is a function x ↦ y | inverses, choosing a limit | last | §1, the family of all fibres | `reviews/wanted-results-and-core-2c-check-2026-12-23.md` | read |
 | An adjoint from a universal arrow at each object | free monoid on each set | cells, img, D≡, C1′, lift→ | `wanted-rows-derivations.md` §3, with `equivalences-without-directed-descent.md` §2 | `reviews/wanted-rows-derivations-check-2026-12-23.md` | read |
-| Adjoints are unique and compose; an adjunction as L ↓ D ≃ C ↓ U; a right adjoint preserves every limit cone that exists; it is fully faithful iff its counit is invertible. Units and counits are pseudo | base change, reflective subcategories | last, shape, eqv | `standard-results-written-out.md` §§1–3; limit cones: `wanted-results-additions.md` §A | `reviews/wanted-results-last-rows-check-2026-12-23.md` §3 | unread; the limit cones: read |
-| Mates under adjunctions, for pseudo cells | base change maps | eqv | `standard-results-written-out.md` §4 | the statement: `reviews/wanted-results-last-rows-check-2026-12-23.md` §3 | unread |
+| Adjoints are unique and compose; an adjunction as L ↓ D ≃ C ↓ U; a right adjoint preserves every limit cone that exists; it is fully faithful iff its counit is invertible. Units and counits are pseudo | base change, reflective subcategories | last, shape, eqv; for the limit cones also C1′ (Lemma 4 of the note: adjunctions act on Fun(J, –)) | `standard-results-written-out.md` §§1–3; limit cones: `wanted-results-additions.md` §A | `reviews/standard-results-adjunctions-check-2026-12-23.md`; limit cones: `reviews/wanted-results-last-rows-check-2026-12-23.md` §3 | read |
+| Mates under adjunctions, for pseudo cells | base change maps | eqv | `standard-results-written-out.md` §4 | `reviews/standard-results-adjunctions-check-2026-12-23.md` | read |
 
 ### Cores and truncation levels
 
@@ -256,7 +255,7 @@ It is true in the reference model. It is also true in the model of `without-fibr
 
 **Findings.**
 1. **Every rule that adds strength is needed by a row,** but (A1) is a case of (shape). Opaque definitions are the only item with no row. They add no strength and are kept for a practical reason, which the sheet should say.
-2. **(C1′) is known to be indispensable for a single row.** 17 entries name it. It also shortens the proof that functors into an n-category form one. Four proofs cited it for something else, and none of them needs it. They are corrected (§3.3). So the case for (C1′) is functions on pairs. (Since it is there, other proofs may use it: that removes D→ and D⁻ from the test of full faithfulness on objects, `equivalences-without-directed-descent.md`.) The model 𝒬 shows that the row cannot be had without it.
+2. **(C1′) is known to be indispensable for a single row.** 18 entries name it. It also shortens the proof that functors into an n-category form one. Four proofs cited it for something else, and none of them needs it. They are corrected (§3.3). So the case for (C1′) is functions on pairs. (Since it is there, other proofs may use it: that removes D→ and D⁻ from the test of full faithfulness on objects, `equivalences-without-directed-descent.md`.) The model 𝒬 shows that the row cannot be had without it.
 3. **(nat-β) is needed to compute, not to prove a row.** The same can be said of no other clause: (coh-β) is used in proofs. The reason for (nat-β) is canonicity, that closed terms reduce to what they should be. That is a property of the kernel and not a row. I think the reason is good, but by standard 14 it has to be stated.
 4. **Some generality in the clauses has no row.**
    - *Targets of last structures that contain a colimit.* Streams, trees and automata have `lim` targets. Finitely branching transition systems would need more, and nobody has asked for them.

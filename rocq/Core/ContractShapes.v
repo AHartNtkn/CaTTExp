@@ -9,7 +9,7 @@
    the k-th pair to ρ_k and ρ_{k+1} = refl at ρ_k, where ρ_0 is the top cell of
    the disk, and the type becomes T_k, with T_{k+1} = (ρ_k ≡ ρ_k). *)
 From Stdlib Require Import Arith.PeanoNat Bool.Bool Lists.List Lia.
-From CaTTExp Require Import Core.Syntax Core.Typing Core.Subst Core.Cells Core.CellsTyped Core.Side Core.Contract Core.ContractInduction.
+From CaTTExp Require Import Core.Syntax Core.Typing Core.Subst Core.Cells Core.CellsTyped Core.Side Core.Contract Core.Variables Core.ContractRun Core.ContractDeep Core.ContractInduction.
 From CaTTExp Require GraySupport GraySupportFacts StrictReach DesArity DesIdentity DesUnits.
 Import ListNotations.
 
@@ -58,6 +58,8 @@ Proof.
   destruct (pure_sphere (arrows m) (all m)) as [a b]. unfold tower_ctx, disk. cbn [pure_ctx]. now rewrite a, b.
 Qed.
 
+(* Needed only when something is contracted *)
+Definition steady (r : Ty K -> Tm K -> Tm K) := (forall B u s, subst_tm (r B u) s = r (subst_ty B s) (subst_tm u s)) /\ (forall B u, is_var (r B u) = false).
 Section Contraction.
 (* refl one dimension down, and what is used of it *)
 Context (r : Ty K -> Tm K -> Tm K).
@@ -67,7 +69,6 @@ Fixpoint tower (k : nat) : Ty K * Tm K := match k with 0 => (arrows m, var (m + 
 Definition type_at k := fst (tower k).
 Definition cell_at k := snd (tower k).
 Fixpoint kappa_at (k : nat) : Sub K := match k with 0 => ids (S (m + m)) | S k => sub_extend (sub_extend (kappa_at k) (cell_at k)) (cell_at (S k)) end.
-Fixpoint labels_at (k : nat) : labels := match k with 0 => [] | S k => labels_at k ++ [(S (S ((m + k) + (m + k))), gone true)] end.
 Lemma type_step k : type_at (S k) = eqv (type_at k) (cell_at k) (cell_at k). Proof. unfold type_at, cell_at. cbn [tower]. now destruct (tower k). Qed.
 Lemma cell_step k : cell_at (S k) = r (type_at k) (cell_at k). Proof. unfold type_at, cell_at. cbn [tower]. now destruct (tower k). Qed.
 Lemma kappa_len k : sub_len (kappa_at k) = S ((m + k) + (m + k)).
@@ -104,104 +105,117 @@ Qed.
 
 Local Notation base := (tower_ctx m 0).
 Lemma base_len : len base = S (m + m). Proof. rewrite tower_len. lia. Qed.
-Lemma plan_leaves G : pure_ctx G = true -> plan r G = Some ({| kept := numbered G; image := ids (len G) |}, []).
+Lemma tower_steps j : exists P, tower_ctx m (S j) = extend (extend P (shape m j)) (shape m (S j)) /\ P = tower_ctx m j. Proof. now exists (tower_ctx m j). Qed.
+(* An entry of type ≡ has dimension at most m + j, and only the last one has it. *)
+Lemma tower_cells j c A : lookup (tower_ctx m j) c = Some A -> (exists B a b, A = eqv B a b) -> dim A <= m + j /\ (dim A = m + j -> S c = len (tower_ctx m j)).
 Proof.
-  induction G as [|G IH A]; intros pure; [reflexivity|]. cbn [pure_ctx] in pure. apply andb_true_iff in pure as [pure pA]. cbn [plan]. rewrite (IH pure). cbn [image].
-  rewrite (proj1 (subst_ids (len G))). now destruct A.
+  induction j as [|j IH]; intros at_ eq_.
+  - exfalso. pose proof (tower_pure m) as pure. revert at_ pure. generalize (tower_ctx m 0) as G. induction G as [|G IH C]; [discriminate|]. cbn [lookup pure_ctx]. intros at_ p. apply andb_true_iff in p as [p q].
+    destruct (Nat.eqb c (len G)); [injection at_ as ->; destruct eq_ as (? & ? & ? & ->); discriminate|now apply IH].
+  - cbn [tower_ctx] in *. cbn [lookup len] in at_. destruct (Nat.eqb_spec c (S (len (tower_ctx m j)))) as [->|]; [injection at_ as <-; cbn [dim len]; rewrite shape_dim; lia|].
+    destruct (Nat.eqb_spec c (len (tower_ctx m j))); [injection at_ as <-; rewrite shape_dim; lia|]. specialize (IH at_ eq_). lia.
 Qed.
-Lemma no_choice (st : state (K := K)) c T p : choose st c (eqv T p p) = None.
+Context (k : nat) (r_steady : 0 < k -> steady r).
+Local Notation D := (tower_ctx m k).
+Local Notation N := (len D).
+Local Notation kap := (kappa_at k).
+Local Notation at_ j := (S ((m + j) + (m + j))).
+Lemma lookup_tower j : j <= k -> forall i, i < at_ j -> lookup D i = lookup (tower_ctx m j) i.
 Proof.
-  unfold choose. set (ok := match p with var i => _ | _ => _ end). assert (no : ok = false); [|now rewrite no].
-  unfold ok. destruct p as [i| |]; try reflexivity. cbn. rewrite Nat.eqb_refl. cbn. apply andb_false_r.
+  clear r_steady. induction 1 as [|k' le IH]; intros i lt; [reflexivity|]. cbn [tower_ctx]. rewrite !lookup_down by (cbn [len]; rewrite tower_len; lia). now apply IH.
 Qed.
-Lemma one_choice k (y := S ((m + k) + (m + k))) im c : choose {| kept := numbered base ++ [(y, type_at k)]; image := im |} c (eqv (type_at k) (cell_at k) (var y)) = Some (gone true).
+Lemma tower_y j : j < k -> lookup D (at_ j) = Some (shape m j) /\ lookup D (S (at_ j)) = Some (shape m (S j)).
 Proof.
-  pose proof (proj1 (proj2 (tower_scope k))) as inside. unfold choose. cbn [kept].
-  assert (has : is_kept {| kept := numbered base ++ [(y, type_at k)]; image := im |} y = true) by (unfold is_kept; cbn [kept]; rewrite existsb_app; cbn; rewrite Nat.eqb_refl; apply orb_true_r).
-  rewrite has, (proj1 (proj2 vars_in) (cell_at k) y) by (refine (proj1 (proj2 (in_more _ _ _)) _ inside); unfold y; lia). cbn [negb andb].
-  rewrite numbered_lacks by (rewrite base_len; unfold y; lia). cbn [place]. rewrite Nat.eqb_refl, base_len.
-  replace (Nat.ltb _ _) with false; [now rewrite andb_false_r|]. symmetry. apply Nat.ltb_ge. destruct (cell_at k) as [i| |]; try lia. cbn [tm_in] in inside. apply Nat.ltb_lt in inside.
-  rewrite numbered_keeps by (rewrite base_len; exact inside). lia.
+  intros lt. rewrite !(lookup_tower (S j)) by lia. cbn [tower_ctx]. split; [rewrite lookup_down by (cbn [len]; rewrite tower_len; lia)|]; [pose proof (lookup_top (tower_ctx m j) (shape m j)) as h|pose proof (lookup_top (extend (tower_ctx m j) (shape m j)) (shape m (S j))) as h; cbn [len] in h]; now rewrite tower_len in h.
 Qed.
-Lemma set_next y (u : Tm K) : set_var (S y) y u = sub_extend (ids y) u.
+Lemma kappa_low j : j <= k -> forall i, i < at_ j -> sub_lookup kap i = sub_lookup (kappa_at j) i.
+Proof. clear r_steady. induction 1 as [|k' le IH]; intros i lt; [reflexivity|]. cbn [kappa_at]. rewrite !sub_before by (cbn [sub_len]; rewrite kappa_len; lia). now apply IH. Qed.
+Lemma kappa_pair j : j < k -> sub_lookup kap (at_ j) = cell_at j /\ sub_lookup kap (S (at_ j)) = cell_at (S j) /\ sub_lookup kap ((m + j) + (m + j)) = cell_at j.
 Proof.
-  unfold set_var. rewrite seq_S, map_app. cbn [map plus]. rewrite arguments_snoc, Nat.eqb_refl, arguments_ids; [reflexivity|]. intros i below. destruct (Nat.eqb_spec i y); [lia|reflexivity].
+  intros lt. rewrite !(kappa_low (S j)) by lia. pose proof (kappa_last j) as l. cbn [kappa_at]. split; [|split].
+  - rewrite sub_before by (cbn [sub_len]; rewrite kappa_len; lia). apply sub_last. apply kappa_len.
+  - apply sub_last. cbn [sub_len]. now rewrite kappa_len.
+  - now rewrite !sub_before by (cbn [sub_len]; rewrite kappa_len; lia).
 Qed.
-Lemma fixed_all y (u : Tm K) n : n <= y -> (forall A : Ty K, ty_in n A = true -> subst_ty A (sub_extend (ids y) u) = A) /\ (forall s : Sub K, sub_in n s = true -> compose s (sub_extend (ids y) u) = s).
+(* After k - j steps, tower_ctx m j is left. *)
+Record down (j : nat) (s : Sub K) : Prop := {
+  down_len : sub_len s = N;
+  down_left : forall i, i < at_ j -> sub_lookup s i = var i;
+  down_gone : forall i, at_ j <= i -> i < N -> is_left s i = false;
+  down_in : forall i, i < N -> tm_in (at_ j) (sub_lookup s i) = true;
+  down_kappa : forall i, i < N -> subst_tm (sub_lookup s i) kap = sub_lookup kap i }.
+Lemma down_start : down k (ids N).
 Proof.
-  intros le. split; intros x inside; [rewrite (proj1 unused)|rewrite (proj2 (proj2 unused))]; rewrite ?ids_len; try apply (subst_ids y).
-  - exact (proj1 (in_more _ _ le) _ inside).
-  - exact (proj2 (proj2 (in_more _ _ le)) _ inside).
+  constructor; [apply ids_len|intros; apply ids_lookup|intros; rewrite tower_len in *; lia| |intros; now rewrite ids_lookup]. intros i lt. rewrite ids_lookup. cbn [tm_in]. rewrite tower_len in lt. now apply Nat.ltb_lt.
 Qed.
-Lemma remove_next k im (y := S ((m + k) + (m + k))) : compose im (sub_extend (ids y) (cell_at k)) = im -> sub_len im = y ->
-  remove r {| kept := numbered base ++ [(y, type_at k)]; image := sub_extend im (var y) |} (S y) y (cell_at k) (type_at k) = {| kept := numbered base; image := sub_extend (sub_extend im (cell_at k)) (r (type_at k) (cell_at k)) |}.
+Lemma down_next j s : j < k -> down (S j) s -> next all D s = Some (S (at_ j)).
 Proof.
-  intros same L. destruct (tower_scope k) as (inT & _ & _). pose proof (fixed_all y (cell_at k) (S (m + m)) ltac:(unfold y; lia)) as [keep _].
-  unfold remove. rewrite set_next. cbn [kept image]. rewrite (keep _ inT), filter_app. cbn [filter fst]. rewrite Nat.eqb_refl. cbn [negb]. rewrite app_nil_r.
-  rewrite filter_below. 2: { eapply Forall_impl; [|exact (numbered_below base)]. intros e lt. cbv beta in *. rewrite base_len in lt. unfold y. lia. }
-  rewrite (numbered_map (fun T => subst_ty T (sub_extend (ids y) (cell_at k)))); [|intros i A below inside; apply keep; rewrite base_len in below; exact (proj1 (in_more i (S (m + m)) ltac:(lia)) _ inside)|exact (tower_in m)].
-  f_equal. f_equal. cbn [compose subst_tm]. rewrite same. f_equal. apply sub_last. apply ids_len.
+  intros lt d. pose proof (next_ok all D s) as h. destruct (tower_y j lt) as [_ e2]. assert (here : to_go all D s (S (at_ j)) = true) by (apply to_go_ok; split; [reflexivity|]; split; [apply (down_left _ _ d); lia|]; now exists (shape m j), (var ((m + j) + (m + j))), (var (at_ j))).
+  assert (lN : S (at_ j) < N) by (rewrite tower_len; lia). destruct (next all D s) as [c|]; [|now rewrite h in here]. destruct h as [lc [gc top]]. f_equal. pose proof gc as gc'. apply to_go_ok in gc as (_ & kc & eq_).
+  assert (lj : c < at_ (S j)) by (destruct (Nat.lt_ge_cases c (at_ (S j))) as [|ge]; [assumption|]; pose proof (down_gone _ _ d c ge lc) as no; apply is_left_ok in kc; congruence).
+  specialize (top _ lN here). unfold level in top. rewrite e2, shape_dim in top. destruct eq_ as (B & a & b & ec). rewrite ec in top. rewrite (lookup_tower (S j)) in ec by (assumption || lia).
+  destruct (tower_cells _ _ _ ec) as [u v]; [now exists B, a, b|]. specialize (v ltac:(lia)). rewrite tower_len in v. lia.
 Qed.
-Theorem plan_tower k : plan r (tower_ctx m k) = Some ({| kept := numbered base; image := kappa_at k |}, labels_at k).
+Lemma down_take j s : j < k -> down (S j) s -> exists s', take r all D s (S (at_ j)) = Some s' /\ down j s'.
 Proof.
-  induction k as [|k IH]; [rewrite plan_leaves, base_len by apply tower_pure; reflexivity|]. set (y := S ((m + k) + (m + k))).
-  cbn [tower_ctx plan]. rewrite IH. cbn [image]. rewrite kappa_shape.
-  assert (none : choose {| kept := numbered base; image := kappa_at k |} (len (tower_ctx m k)) (type_at k) = None).
-  { destruct k as [|k]; [unfold type_at; cbn; now destruct m|]. rewrite type_step. apply no_choice. }
-  rewrite none. cbn [take_entry]. unfold leave. cbn [kept image len]. rewrite tower_len, (next_shape k), one_choice. fold y. cbn [take_entry].
-  assert (has : is_kept {| kept := numbered base ++ [(y, type_at k)]; image := sub_extend (kappa_at k) (var y) |} y = true) by (unfold is_kept; cbn [kept]; rewrite existsb_app; cbn; rewrite Nat.eqb_refl; apply orb_true_r).
-  destruct (tower_scope k) as (_ & inside & ins).
-  rewrite has, (proj1 (proj2 vars_in) (cell_at k) y) by (refine (proj1 (proj2 (in_more _ _ _)) _ inside); unfold y; lia). cbn [negb andb].
-  unfold y at 1 2 3 4. rewrite remove_next; [|apply (fixed_all _ _ (S (m + m))); [lia|exact ins]|apply kappa_len].
-  cbn [kappa_at labels_at]. now rewrite cell_step.
+  intros lt d. destruct (r_steady ltac:(lia)) as [r_subst r_solid]. destruct (tower_y j lt) as [_ e2]. assert (lN : S (at_ j) < N) by (rewrite tower_len; lia). set (y := at_ j) in *. set (u := var (K := K) ((m + j) + (m + j))).
+  assert (low : forall A, ty_in (at_ (S j)) A = true -> subst_ty A s = A) by (intros A inA; apply (proj1 fixes); intros i hi; apply (down_left _ _ d); pose proof (proj1 (proj1 vars_below _ _) inA) as f; rewrite Forall_forall in f; now apply f).
+  assert (one : subst_ty (shape m j) (set_var N y u) = shape m j).
+  { apply (proj1 fixes). intros i hi. rewrite lookup_set by lia. pose proof (proj1 (proj1 vars_below _ _) (shape_in m j _ (le_n _))) as f. rewrite Forall_forall in f. specialize (f i hi). destruct (Nat.eqb_spec i y); [lia|reflexivity]. }
+  set (st := step r N y (S y) (shape m j) u).
+  assert (sa : forall i, i < N -> sub_lookup st i = if Nat.eqb i (S y) then r (shape m j) u else if Nat.eqb i y then u else var i) by (intros i hi; unfold st, step; rewrite put_at by exact hi; now rewrite one).
+  assert (t : take r all D s (S y) = Some (compose s st)).
+  { unfold take, entry. rewrite e2, low by (apply shape_in; lia). cbn [shape gone_end all Bool.eqb]. replace (Nat.ltb ((m + j) + (m + j)) (S ((m + j) + (m + j)))) with true by (symmetry; apply Nat.ltb_lt; lia). cbn [tm_vars is_in existsb].
+    replace (Nat.eqb (S ((m + j) + (m + j))) ((m + j) + (m + j))) with false by (symmetry; apply Nat.eqb_neq; lia). cbn [orb].
+    assert (no : is_in (S y) (ty_vars (shape (K := K) m (S j))) = false) by (apply (proj1 vars_in); apply shape_in; unfold y; lia). cbn [shape] in no. rewrite no. reflexivity. }
+  assert (leN : at_ (S j) <= N) by (rewrite tower_len; lia).
+  exists (compose s st). split; [exact t|]. destruct d as [dl dleft dgone din dk].
+  assert (rin : tm_in y (r (shape m j) u) = true) by (apply r_in; [unfold y; lia|rewrite boundary_of; apply ids_in; unfold y; lia|unfold u; cbn [tm_in]; apply Nat.ltb_lt; unfold y; lia]).
+  assert (stin : forall i, i < at_ (S j) -> tm_in y (sub_lookup st i) = true).
+  { intros i hi. rewrite sa by (rewrite tower_len; lia). destruct (Nat.eqb_spec i (S y)); [exact rin|]. destruct (Nat.eqb_spec i y); unfold u; cbn [tm_in]; apply Nat.ltb_lt; unfold y in *; lia. }
+  constructor.
+  - now rewrite compose_len.
+  - intros i hi. rewrite compose_at by (rewrite dl; lia). rewrite dleft by lia. cbn [subst_tm]. rewrite sa by lia. destruct (Nat.eqb_spec i (S y)); [unfold y in *; lia|]. destruct (Nat.eqb_spec i y); [unfold y in *; lia|reflexivity].
+  - intros i ge hi. unfold is_left. rewrite compose_at by lia. destruct (Nat.lt_ge_cases i (at_ (S j))) as [l|g].
+    + rewrite dleft by exact l. cbn [subst_tm]. rewrite sa by exact hi. destruct (Nat.eqb_spec i (S y)); [pose proof (r_solid (shape m j) u) as v; now destruct (r (shape m j) u)|]. destruct (Nat.eqb_spec i y) as [->|]; [apply Nat.eqb_neq; unfold y; lia|unfold y in *; lia].
+    + assert (h : tm_in y (subst_tm (sub_lookup s i) st) = true).
+      { pose proof (din i hi) as h. apply (proj1 (proj2 vars_below)). apply Forall_forall. intros x hx. apply vars_through in hx as [z [h1 h2]]. pose proof (proj1 (proj1 (proj2 vars_below) _ _) h) as f. rewrite Forall_forall in f. specialize (stin z (f z h1)). pose proof (proj1 (proj1 (proj2 vars_below) _ _) stin) as f'. rewrite Forall_forall in f'. now apply f'. }
+      destruct (subst_tm (sub_lookup s i) st) as [z| |]; [|reflexivity..]. cbn [tm_in] in h. apply Nat.ltb_lt in h. apply Nat.eqb_neq. unfold y in *. lia.
+  - intros i hi. rewrite compose_at by lia. pose proof (din i hi) as h. apply (proj1 (proj2 vars_below)). apply Forall_forall. intros x hx. apply vars_through in hx as [z [h1 h2]]. pose proof (proj1 (proj1 (proj2 vars_below) _ _) h) as f. rewrite Forall_forall in f. specialize (stin z (f z h1)). pose proof (proj1 (proj1 (proj2 vars_below) _ _) stin) as f'. rewrite Forall_forall in f'. now apply f'.
+  - intros i hi. rewrite compose_at by lia. rewrite <- (dk i hi). rewrite (proj1 (proj2 assoc)) by (unfold st, step; rewrite put_len; exact (proj1 (proj2 (in_more _ _ leN)) _ (din i hi))).
+    apply (proj1 (proj2 agree)). intros z hz. pose proof (proj1 (proj1 (proj2 vars_below) _ _) (din i hi)) as f. rewrite Forall_forall in f. specialize (f z hz). assert (zN : z < N) by (rewrite tower_len; lia).
+    rewrite compose_at by (unfold st, step; rewrite put_len; exact zN). rewrite sa by exact zN. destruct (kappa_pair j lt) as (k1 & k2 & k3).
+    destruct (Nat.eqb_spec z (S y)) as [->|]; [|destruct (Nat.eqb_spec z y) as [->|]; [unfold u; cbn [subst_tm]; unfold y; now rewrite k1, k3|reflexivity]].
+    unfold y at 1. rewrite k2, cell_step, r_subst. unfold u. cbn [subst_tm]. rewrite k3. f_equal. rewrite <- kappa_shape. apply (proj1 agree). intros x hx. apply kappa_low; [lia|]. pose proof (proj1 (proj1 vars_below _ _) (shape_in m j _ (le_n _))) as f'. rewrite Forall_forall in f'. specialize (f' x hx). lia.
+Qed.
+Lemma down_all j : j <= k -> forall fuel s, j <= fuel -> down j s -> exists s', reduce r all fuel D s = Some s' /\ down 0 s'.
+Proof.
+  induction j as [|j IH]; intros le fuel s f d.
+  - exists s. split; [|exact d]. apply reduce_done, next_none. intros c lc. destruct (to_go all D s c) eqn:g; [|reflexivity]. exfalso. apply to_go_ok in g as (_ & kc & eq_).
+    assert (l0 : c < at_ 0) by (destruct (Nat.lt_ge_cases c (at_ 0)) as [|ge]; [assumption|]; pose proof (down_gone _ _ d c ge lc) as no; apply is_left_ok in kc; congruence). destruct eq_ as (B & a & b & ec). rewrite (lookup_tower 0) in ec by (lia || assumption).
+    destruct (tower_cells _ _ _ ec) as [u v]; [now exists B, a, b|]. pose proof (tower_pure m) as pure. revert ec pure. clear. generalize (tower_ctx m 0) as G. induction G as [|G IH C]; [discriminate|]. cbn [lookup pure_ctx]. intros at_ p. apply andb_true_iff in p as [p q].
+    destruct (Nat.eqb c (len G)); [injection at_ as ->; discriminate|now apply IH].
+  - destruct fuel as [|fuel]; [lia|]. cbn [reduce]. rewrite (down_next j s) by (assumption || lia). destruct (down_take j s) as [s1 [t d1]]; [lia|exact d|]. rewrite t. apply IH; [lia|lia|exact d1].
+Qed.
+Theorem contract_tower : contract r all D = Some (tower_ctx m 0, kap, ids (S (m + m))).
+Proof.
+  destruct (down_all k (le_n _) N (ids N)) as [s [e d]]; [rewrite tower_len; lia|exact down_start|]. destruct d as [dl dleft dgone din dk]. rewrite Nat.add_0_r in *. 
+  assert (small : S (m + m) <= N) by (rewrite tower_len; lia).
+  assert (sk : s = kap).
+  { apply sub_ext; [now rewrite dl, kappa_len, tower_len|]. intros i hi. rewrite dl in hi. rewrite <- (dk i hi). symmetry. apply (proj1 (proj2 fixes)). intros x hx. pose proof (proj1 (proj1 (proj2 vars_below) _ _) (din i hi)) as f. rewrite Forall_forall in f. specialize (f x hx).
+    rewrite <- (dk x) by lia. rewrite dleft by lia. cbn [subst_tm]. rewrite (kappa_low 0) by lia. cbn [kappa_at]. apply ids_lookup. }
+  assert (xs : filter (is_left s) (seq 0 N) = seq 0 (S (m + m))).
+  { replace N with (S (m + m) + (N - S (m + m))) by lia. rewrite seq_app, filter_app. rewrite (filter_ext_in _ (fun _ => true)), filter_true; [|intros x hx; apply in_seq in hx; apply is_left_ok, dleft; lia].
+    rewrite (filter_ext_in _ (fun _ => false)), filter_false; [apply app_nil_r|]. intros x hx. apply in_seq in hx. apply dgone; lia. }
+  rewrite (contract_result r all D s _ e xs). cbn zeta. set (new := arguments (map _ (seq 0 N))).
+  assert (nx : forall i, i < S (m + m) -> sub_lookup new i = var i) by (intros i hi; unfold new; rewrite lookup_list by lia; now rewrite index_seq).
+  assert (ek : compose s new = kap).
+  { rewrite sk. apply (proj2 (proj2 fixes)). intros i hi. apply nx. pose proof (proj1 (proj2 (proj2 vars_below) _ _) (proj2 (proj2 (tower_scope k)))) as f. rewrite Forall_forall in f. now apply f. }
+  rewrite ek, (arguments_ids (S (m + m)) var) by reflexivity. f_equal. f_equal. f_equal. transitivity (context (map (entry base) (seq 0 (len base)))); [rewrite base_len; f_equal|apply context_entries]. apply map_ext_in. intros x hx. apply in_seq in hx.
+  unfold entry. rewrite (lookup_tower 0) by lia. change (match lookup base x with Some A => A | None => star end) with (entry base x).
+  apply (proj1 fixes). intros i hi. pose proof (entry_scope base x (tower_in m)) as f. apply vars_below in f. rewrite Forall_forall in f. specialize (f i hi). rewrite (kappa_low 0) by lia. apply ids_lookup.
 Qed.
 End Contraction.
-
-(* The labels that [plan] finds make [run] do the same steps. *)
-Lemma label_next ls c l i : Forall (fun e : nat * label => fst e < c) ls -> label_at (ls ++ [(c, l)]) i = if Nat.eqb i c then Some l else label_at ls i.
-Proof.
-  unfold label_at. induction 1 as [|[x l'] ls below _ IH]; cbn [app find fst].
-  - now destruct (Nat.eqb i c).
-  - cbn [fst] in below. destruct (Nat.eqb_spec i x) as [->|other]; [|exact IH]. destruct (Nat.eqb_spec x c); [lia|reflexivity].
-Qed.
-Lemma label_none ls c i : Forall (fun e : nat * label => fst e < c) ls -> c <= i -> label_at ls i = None.
-Proof. unfold label_at. induction 1 as [|[x l] ls below _ IH]; intros le; [reflexivity|]. cbn [find fst] in *. destruct (Nat.eqb_spec i x); [lia|exact (IH le)]. Qed.
-Lemma plan_run r (G : Ctx K) st ls : plan r G = Some (st, ls) -> Forall (fun e => fst e < len G) ls /\
-  forall ls', (forall i, i < len G -> label_at ls' i = label_at ls i) -> run r G ls' = Some st.
-Proof.
-  revert st ls. induction G as [|G IH A]; intros st ls; cbn [plan len].
-  - intros [= <- <-]. split; [constructor|reflexivity].
-  - destruct (plan r G) as [[st0 ls0]|]; [|discriminate]. destruct (IH st0 ls0 eq_refl) as [below runs]. clear IH.
-    set (l := choose st0 (len G) _). destruct (take_entry r st0 (len G) _ l) as [st1|] eqn:taken; [|discriminate]. intros [= <- <-].
-    assert (more : Forall (fun e => fst e < S (len G)) ls0) by (eapply Forall_impl; [|exact below]; cbn; lia).
-    split; [destruct l; [apply Forall_app; split; [exact more|repeat constructor]|exact more]|].
-    intros ls' same. cbn [run]. rewrite runs.
-    + rewrite same by lia. destruct l as [l|]; [rewrite label_next, Nat.eqb_refl by exact below|rewrite (label_none _ (len G)) by (auto; lia)]; exact taken.
-    + intros i lt. rewrite same by lia. destruct l as [l|]; [|reflexivity]. rewrite label_next by exact below. destruct (Nat.eqb_spec i (len G)); [lia|reflexivity].
-Qed.
-Lemma names_fix (f : nat -> Tm K) a n : a <= n -> (forall i, i < a -> f i = var i) ->
-  (forall A : Ty K, ty_in a A = true -> subst_ty A (arguments (map f (seq 0 n))) = A) /\ (forall s : Sub K, sub_in a s = true -> compose s (arguments (map f (seq 0 n))) = s).
-Proof.
-  intros le names. induction le as [|n le [IH1 IH2]].
-  - rewrite arguments_ids by exact names. split; intros; apply (subst_ids a).
-  - rewrite seq_S, map_app. cbn [map plus]. rewrite arguments_snoc.
-    assert (L : sub_len (arguments (map f (seq 0 n))) = n).
-    { clear. induction n as [|n IH]; [reflexivity|]. rewrite seq_S, map_app. cbn [map plus]. rewrite arguments_snoc. cbn. now rewrite IH. }
-    split; intros x inside; [rewrite (proj1 unused)|rewrite (proj2 (proj2 unused))]; rewrite ?L; auto; [exact (proj1 (in_more _ _ le) _ inside)|exact (proj2 (proj2 (in_more _ _ le)) _ inside)].
-Qed.
-Theorem contract_tower r (r_in : forall n B u, 0 < n -> sub_in n (boundary B) = true -> tm_in n u = true -> tm_in n (r B u) = true) m k :
-  labels_for r (tower_ctx m k) = labels_at m k /\ contract r (tower_ctx m k) (labels_at m k) = Some (tower_ctx m 0, kappa_at r m k, ids (S (m + m))).
-Proof.
-  pose proof (plan_tower r r_in m k) as planned. split; [unfold labels_for; now rewrite planned|].
-  destruct (plan_run _ _ _ _ planned) as [_ runs]. unfold contract. rewrite (runs _ (fun _ _ => eq_refl)). cbn [kept image]. rewrite (names (tower_ctx m 0)), base_len.
-  set (new := arguments (map _ (seq 0 _))).
-  assert (fix_ : (forall A : Ty K, ty_in (S (m + m)) A = true -> subst_ty A new = A) /\ (forall s : Sub K, sub_in (S (m + m)) s = true -> compose s new = s)).
-  { apply names_fix; [rewrite tower_len; lia|]. intros i lt. rewrite <- (base_len m) in lt. now rewrite (proj2 (numbered_has _ i lt)). }
-  destruct fix_ as [fT fs]. rewrite (fs _ (proj2 (proj2 (tower_scope r r_in m k)))). f_equal. f_equal. f_equal.
-  transitivity (context (map snd (numbered (tower_ctx m 0)))); [|apply context_numbered]. f_equal.
-  rewrite <- (numbered_map (fun T => subst_ty T new) (tower_ctx m 0)) at 2; [now rewrite map_map| |apply tower_in].
-  intros i A lt inside. apply fT. rewrite base_len in lt. exact (proj1 (in_more i (S (m + m)) ltac:(lia)) _ inside).
-Qed.
 End Tower.
 
 (* The coherences over these contexts, computed *)
@@ -211,14 +225,16 @@ Local Notation refl_at := (refl_at cell).
 Local Notation refl_ := (refl_ cell).
 Local Notation v m k := (var (K := K) ((m + k) + (m + k))).
 Lemma coherence_in (r : Ty K -> Tm K -> Tm K) D A s n : sub_in n s = true -> tm_in n (coherence cell r D A s) = true.
-Proof. intros inside. unfold coherence. now destruct (contract r D (labels_for r D)) as [[[? ?] ?]|]. Qed.
+Proof. intros inside. unfold coherence. now destruct (contract r all D) as [[[? ?] ?]|]. Qed.
 Lemma refl_at_in f n B u : 0 < n -> sub_in n (boundary B) = true -> tm_in n u = true -> tm_in n (refl_at f B u) = true.
 Proof. intros pos b t. destruct f as [|f]; [now apply Nat.ltb_lt|]. cbn [Contract.refl_at]. apply coherence_in. cbn [sub_in]. now rewrite b, t. Qed.
 Lemma refl_in n B u : 0 < n -> sub_in n (boundary B) = true -> tm_in n u = true -> tm_in n (refl_ B u) = true.
 Proof. apply refl_at_in. Qed.
-Lemma coherence_tower r (r_in : forall n B u, 0 < n -> sub_in n (boundary B) = true -> tm_in n u = true -> tm_in n (r B u) = true) m k A s :
-  coherence cell r (tower_ctx m k) A s = former (cell plain_name) (index (tower_ctx m k) (labels_at m k) A (tower_ctx m 0) (subst_ty A (kappa_at r m k)) (ids (S (m + m)))) s.
-Proof. unfold coherence. destruct (contract_tower r r_in m k) as [-> ->]. reflexivity. Qed.
+Lemma refl_steady f : steady (refl_at (S f)). Proof. split; [apply refl_at_subst|apply refl_at_no_var]. Qed.
+Lemma refl_steady_ : steady refl_. Proof. split; [apply refl_subst|apply refl_no_var]. Qed.
+Lemma coherence_tower r (r_in : forall n B u, 0 < n -> sub_in n (boundary B) = true -> tm_in n u = true -> tm_in n (r B u) = true) m k (r_steady : 0 < k -> steady r) A s :
+  coherence cell r (tower_ctx m k) A s = former (cell plain_name) (index (tower_ctx m k) A (tower_ctx m 0) (subst_ty A (kappa_at r m k)) (ids (S (m + m)))) s.
+Proof. unfold coherence. rewrite (contract_tower r r_in m k r_steady). reflexivity. Qed.
 Lemma type_dim (r : Ty K -> Tm K -> Tm K) m k : dim (type_at r m k) = m + k.
 Proof. induction k as [|k IH]; [exact (shape_dim m 0)|]. rewrite type_step. cbn [dim]. rewrite IH. lia. Qed.
 Lemma type_shape (r : Ty K -> Tm K -> Tm K) m k : generic (type_at r m k) = shape m k /\ poles (type_at r m k) = poles (shape (K := K) m k).
@@ -237,7 +253,7 @@ Proof.
   assert (c : cell_at (refl_at f) m k = cell_at refl_ m k) by (unfold cell_at; now rewrite a).
   assert (d : cell_at (refl_at f) m (S k) = cell_at refl_ m (S k)).
   { rewrite !cell_step, t, c. destruct f as [|f]; [lia|]. unfold Contract.refl_. rewrite type_dim. destruct (type_shape refl_ m k) as [g p].
-    fold refl_. rewrite !(refl_at_shape _ _ m k) by assumption. rewrite !coherence_tower by (intros; now apply refl_at_in).
+    fold refl_. rewrite !(refl_at_shape _ _ m k) by assumption. rewrite !coherence_tower by (first [intros; now apply refl_at_in|intros pos; first [destruct f as [|f]; [lia|apply refl_steady]|destruct (m + k) eqn:e_; [lia|apply refl_steady]]]).
     destruct (IH f ltac:(lia)) as [_ ->]. now destruct (IH (m + k) ltac:(lia)) as [_ ->]. }
   split.
   - transitivity (type_at (refl_at f) m (S k), cell_at (refl_at f) m (S k)); [apply surjective_pairing|]. rewrite d, type_step, t, c. rewrite <- type_step. symmetry. apply surjective_pairing.
@@ -249,7 +265,7 @@ Local Notation kappa := (kappa_at refl_).
 Lemma refl_of_shape B m k u : generic B = shape m k -> poles B = poles (shape m k) -> dim B = m + k ->
   refl_ B u = coh_ cell (tower_ctx m k) (eqv (shape m k) (v m k) (v m k)) (sub_extend (boundary B) u).
 Proof.
-  intros g p d. unfold Contract.refl_ at 1. rewrite d, (refl_at_shape _ _ m k) by assumption. unfold coh_. fold refl_. rewrite !coherence_tower; [|exact refl_in|intros; now apply refl_at_in].
+  intros g p d. unfold Contract.refl_ at 1. rewrite d, (refl_at_shape _ _ m k) by assumption. unfold coh_. fold refl_. rewrite !coherence_tower; [|exact refl_in|intros _; exact refl_steady_|intros; now apply refl_at_in|intros pos; destruct (m + k) eqn:e_; [lia|apply refl_steady]].
   now destruct (stable m k (m + k) (Nat.le_refl _)) as [_ ->].
 Qed.
 Lemma cell_next m k : rho m (S k) = coh_ cell (tower_ctx m k) (eqv (shape m k) (v m k) (v m k)) (kappa m k).
@@ -339,7 +355,7 @@ Proof.
   destruct (Nat.eqb_spec i (S (S (m + k + (m + k))))); [lia|]. destruct (Nat.eqb_spec i (S (m + k + (m + k)))); [lia|exact IH].
 Qed.
 Lemma read_coherence m k A : read_tm (coh_ cell (tower_ctx m k) A (kappa m k)) = Old.coh (DesArity.disk m) (read_ty (subst_ty A (kappa m k))) (old_ids (S (m + m))).
-Proof. unfold coh_. rewrite coherence_tower by exact (refl_in cell). cbn [read_tm index]. now rewrite read_base, pick_ids by (apply read_kappa). Qed.
+Proof. unfold coh_. rewrite coherence_tower by (first [exact (refl_in cell)|intros _; exact (refl_steady_ cell)]). cbn [read_tm index]. now rewrite read_base, pick_ids by (apply read_kappa). Qed.
 (* The composite of one cell, and the cell *)
 Lemma unit_side m k : m + k <> 0 -> side (tower_ctx m 0) (eqv (T_ m k) (coh_ cell (tower_ctx m k) (shape m k) (kappa m k)) (rho m k)) = true.
 Proof.
@@ -357,7 +373,7 @@ End Sides.
 (* The closed facts, for any table that has the rule *)
 Section Facts.
 Context {K : Type} (cell : coh_name -> K) (T : table K).
-Hypothesis rows : forall c ix, term_rows K T (cell c) ix = coh_rows cell (same_name K T) c ix.
+Hypothesis rows : forall c ix r, coh_rows cell (same_name K T) c ix = Some r -> deep_index cell (same_name K T) c ix = true -> term_rows K T (cell c) ix = Some r.
 Hypothesis name_refl : forall k, same_name K T k k = true.
 Local Notation ok_ctx := (ok_ctx K T). Local Notation ok_ty := (ok_ty K T). Local Notation ok_tm := (ok_tm K T). Local Notation ok_sub := (ok_sub K T).
 Local Notation refl_ := (refl_ cell).
@@ -398,11 +414,23 @@ Qed.
 Lemma mixed_ids n : mixed_sub cell (same_name K T) (ids n) = true. Proof. induction n as [|n IH]; [reflexivity|]. cbn [ids mixed_sub mixed_tm]. now rewrite IH. Qed.
 Lemma base_pasting m : is_pasting (tower_ctx (K := K) m 0) = true.
 Proof. assert (all : all_arrows (arrows (K := K) m) = true) by (induction m; cbn; auto). exact (proj1 (unit_shape (arrows m) all)). Qed.
-Lemma tower_coherence m k A G s : ok_sub (tower_ctx m 0) (kappa m k) (tower_ctx m k) -> mixed_ty cell (same_name K T) A = true -> side (tower_ctx m 0) (subst_ty A (kappa m k)) = true ->
+Local Notation dty := (pdeep_ty cell (same_name K T)). Local Notation dtm := (pdeep_tm cell (same_name K T)).
+Lemma deep_shape m k : dty (shape m k) = true.
+Proof. induction k as [|k IH]; cbn [shape pdeep_ty pdeep_tm]; [induction m as [|m IH]; cbn [arrows pdeep_ty pdeep_tm]; auto; now rewrite IH|now rewrite IH]. Qed.
+Lemma deep_tower m k : pdeep_ctx cell (same_name K T) (tower_ctx m k) = true.
+Proof. rewrite <- disk_shape. unfold disk. deepen. destruct (pdeep_sphere cell (same_name K T) _ (deep_shape m k)) as (h1 & h2 & _). now rewrite h1, h2. Qed.
+Lemma deep_kappa m k : pdeep_sub cell (same_name K T) (kappa m k) = true.
+Proof.
+  assert (all : dty (T_ m k) = true /\ dtm (rho m k) = true /\ pdeep_sub cell (same_name K T) (kappa m k) = true); [|apply all].
+  induction k as [|k (h1 & h2 & h3)]; [repeat split; [exact (deep_shape m 0)|apply pdeep_ids]|].
+  assert (h4 : dtm (rho m (S k)) = true) by (rewrite cell_step; now apply (pdeep_refl cell (same_name K T) name_refl)).
+  rewrite type_step. cbn [kappa_at]. deepen. now rewrite h1, h2, h3, h4.
+Qed.
+Lemma tower_coherence m k A G s : ok_sub (tower_ctx m 0) (kappa m k) (tower_ctx m k) -> pdeep_ty cell (same_name K T) A = true -> side (tower_ctx m 0) (subst_ty A (kappa m k)) = true ->
   ok_ty (tower_ctx m k) A -> ok_sub G s (tower_ctx m k) -> ok_tm G (coh_ cell (tower_ctx m k) A s) (subst_ty A s).
 Proof.
-  intros dk mixed side_ dA args. unfold coh_. rewrite coherence_tower by exact (refl_in cell). eapply (by_row T).
-  - rewrite rows. unfold coh_rows. rewrite (plain_row cell (same_name K T) name_refl _ _ _ _ _ _ _ (proj2 (contract_tower refl_ (refl_in cell) m k))).
+  intros dk deep side_ dA args. pose proof (proj1 (pdeep_mixed cell (same_name K T)) A deep) as mixed. unfold coh_. rewrite coherence_tower by (first [exact (refl_in cell)|intros _; exact (refl_steady_ cell)]). eapply (by_row T).
+  - apply rows; [|cbn [deep_index index]; now rewrite deep_tower, (proj1 (pdeep_subst cell (same_name K T)) _ _ deep (deep_kappa m k))]. unfold coh_rows. rewrite (plain_row cell (same_name K T) name_refl _ _ _ _ _ _ (contract_tower refl_ (refl_in cell) m k (fun _ => refl_steady_ cell))).
     unfold globular_accept. rewrite !mixed_tower, mixed, tower_pure, base_pasting, side_. reflexivity.
   - exact dA.
   - exact (tower_ok m k).
@@ -414,7 +442,7 @@ Lemma refl_shape m k : ok_sub (tower_ctx m 0) (kappa m k) (tower_ctx m k) -> ref
 Proof.
   intros dk. unfold refl_good, top. rewrite generic_of, disk_shape, poles_len, (refl_of_shape cell (shape m k) m k _ (generic_of m k) eq_refl (shape_dim m k)), boundary_of.
   change (sub_extend (ids ?n) (var ?n)) with (ids (K := K) (S n)). rewrite <- (proj1 (subst_ids (S ((m + k) + (m + k)))) (eqv (shape m k) _ _)) at 2. destruct (top_ok m k) as [dT dv]. apply tower_coherence; [exact dk|..].
-  - cbn [mixed_ty mixed_tm]. now rewrite mixed_shape.
+  - deepen. now rewrite deep_shape.
   - rewrite refl_type. apply refl_side.
   - constructor; auto using shape_cells.
   - rewrite <- (tower_len (K := K) m k). apply (ids_into K T); [auto|apply tower_ok].
@@ -436,8 +464,8 @@ Proof. unfold pattern. now rewrite generic_of, disk_shape, tower_len. Qed.
 Theorem pattern_every m k : m + k <> 0 -> pattern_good cell T (shape m k).
 Proof.
   intros pos. unfold pattern_good. rewrite pattern_at, generic_of, disk_shape. split.
-  - unfold coh_. rewrite coherence_tower by exact (refl_in cell). unfold is_pattern, is_plain. rewrite name_refl, tower_len. apply (eqb_refl K (same_name K T) name_refl).
-  - set (B := shape m k). rewrite <- (proj1 (subst_ids (S ((m + k) + (m + k)))) B) at 2. unfold B. destruct (top_ok m k) as [dT _]. apply tower_coherence; [apply kappa_ok|apply mixed_shape| |exact dT|].
+  - unfold coh_. rewrite coherence_tower by (first [exact (refl_in cell)|intros _; exact (refl_steady_ cell)]). unfold is_pattern, is_plain. rewrite name_refl, tower_len. apply (eqb_refl K (same_name K T) name_refl).
+  - set (B := shape m k). rewrite <- (proj1 (subst_ids (S ((m + k) + (m + k)))) B) at 2. unfold B. destruct (top_ok m k) as [dT _]. apply tower_coherence; [apply kappa_ok|apply deep_shape| |exact dT|].
     + rewrite kappa_shape. now apply type_side.
     + rewrite <- (tower_len (K := K) m k). apply (ids_into K T); [auto|apply tower_ok].
 Qed.
@@ -447,8 +475,7 @@ Theorem unit_every m k : m + k <> 0 -> ok_tm (disk (shape m k)) (unit_cell (shap
 Proof.
   intros pos. unfold unit_cell, top. rewrite generic_of, disk_shape, tower_len, poles_len. set (A := eqv _ _ _). rewrite <- (proj1 (subst_ids (S ((m + k) + (m + k)))) A) at 2. destruct (top_ok m k) as [dT dv].
   pose proof (snd (pattern_every m k pos)) as dp. rewrite generic_of, disk_shape in dp. apply tower_coherence; [apply kappa_ok|..].
-  - unfold A. cbn [mixed_ty mixed_tm]. rewrite mixed_shape, pattern_at. unfold coh_. rewrite coherence_tower by exact (refl_in cell). cbn [mixed_tm]. unfold is_plain. rewrite name_refl.
-    now rewrite mixed_ids.
+  - unfold A. deepen. now rewrite deep_shape, pattern_at, (pdeep_coh cell (same_name K T) name_refl _ _ _ (deep_tower m k) (deep_shape m k) (pdeep_ids _ _ _)).
   - unfold A. cbn [subst_ty subst_tm]. rewrite kappa_shape, kappa_last, pattern_at. unfold coh_. rewrite coherence_subst.
     rewrite <- (kappa_len refl_ m k) at 1. rewrite compose_ids. now apply unit_side.
   - unfold A. constructor; auto using shape_cells.

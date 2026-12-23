@@ -26,7 +26,7 @@
    itself; that it is the universal multimap from (A, I) is not used here.
    The rows are assumptions: nothing in this file says that they are sound. *)
 From Stdlib Require Import Arith.PeanoNat Bool.Bool Lists.List Lia.
-From CaTTExp Require Import Core.Syntax Core.Typing Core.Subst Core.Cells Core.CellsTyped Core.Contract Core.Maps Core.Brep Core.StructureNames Core.Structures Core.Telescope Core.FibData.
+From CaTTExp Require Import Core.Syntax Core.Typing Core.Subst Core.Cells Core.CellsTyped Core.Contract Core.Maps Core.Definitions Core.Brep Core.StructureNames Core.Structures Core.Telescope Core.FibData.
 Import ListNotations.
 
 Inductive glue_type := t_eqv | t_arr.
@@ -324,3 +324,45 @@ Proof.
 Qed.
 End Rows.
 End Desc.
+
+(* Unfolding definitions does not change a row of descent. A row has no data, so its arity and
+   its type are closed; in a table that has a row for every head in them, at every depth, the
+   map fixes them (Core/Telescope.v, [rooted_fixed]). That condition is a computation, of
+   [whole] below. Parts 0–5 are again by substitution into the context of a fibration. *)
+Section Natural.
+Context {K : Type} (st : st_name -> K) (cell : coh_name -> K) (sym : desc_name -> K) (T : table K).
+Hypothesis rows : forall d, term_rows K T (sym d) d_nil = desc_rows st cell sym d d_nil.
+Local Notation glued_type := (glued_type st cell sym). Local Notation gluing_of := (gluing_of st cell).
+Lemma rooted_lookup G i A : rooted_ctx T G = true -> lookup G i = Some A -> rooted_ty T A = true.
+Proof. induction G as [|G IH B]; [discriminate|]. cbn [rooted_ctx lookup]. intros h. apply andb_true_iff in h as [a b]. destruct (Nat.eqb i (len G)); [now intros [= <-]|now apply IH]. Qed.
+Lemma rooted_ids n : rooted_sub T (ids n) = true. Proof. induction n; cbn; [reflexivity|]. now rewrite IHn. Qed.
+Definition whole t : bool := let g := gluing_of t in
+  rooted_ctx T (g_ctx g) && (rooted_tm T (g_base g) && (rooted_tm T (g_total g) && (rooted_tm T (g_map g) &&
+  forallb (fun i => match glued_type t i with Some A => rooted_ty T A | None => true end) [6; 7; 8; 9]))).
+Lemma symbol_rooted t i A : glued_type t i = Some A -> rooted_tm T (symbol st cell sym t i) = true.
+Proof. intros e. unfold symbol. cbn [rooted_tm]. rewrite rows. unfold desc_rows. cbn [d_glue d_part]. rewrite e. cbn [option_map arity rooted_data]. now rewrite ids_len, Nat.eqb_refl, rooted_ids. Qed.
+Lemma fib_args_rooted t : whole t = true -> forall i, i <= 6 -> rooted_sub T (fib_args st cell sym t i) = true.
+Proof.
+  intros w. unfold whole in w. do 4 (apply andb_true_iff in w as [? w]). induction i as [|i IH]; intros le.
+  - cbn. now repeat (apply andb_true_iff; split).
+  - cbn [fib_args rooted_sub]. rewrite IH by lia. destruct (lookup (fib st cell) (3 + i)) as [A|] eqn:found.
+    + eapply symbol_rooted. unfold Desc.glued_type. replace (Nat.ltb i 6) with true by (symmetry; apply Nat.ltb_lt; lia). now rewrite found.
+    + exfalso. do 6 (destruct i as [|i]; [discriminate found|]). lia.
+Qed.
+Lemma type_rooted t i A : rooted_ctx T (fib st cell) = true -> whole t = true -> glued_type t i = Some A -> rooted_ty T A = true.
+Proof.
+  intros f w e. destruct (Nat.ltb_spec i 6) as [lt|le].
+  - unfold Desc.glued_type in e. replace (Nat.ltb i 6) with true in e by (symmetry; apply Nat.ltb_lt; lia).
+    destruct (lookup (fib st cell) (3 + i)) as [B|] eqn:found; [|discriminate]. injection e as <-. apply (proj1 (rooted_subst T)); [now apply (rooted_lookup (fib st cell) (3 + i))|apply fib_args_rooted; [exact w|lia]].
+  - unfold whole in w. do 4 (apply andb_true_iff in w as [_ w]). rewrite forallb_forall in w. specialize (w i).
+    destruct (Nat.leb_spec i 9) as [le'|gt]; [rewrite e in w; apply w; cbn; lia|]. do 10 (destruct i as [|i]; [lia|]). discriminate e.
+Qed.
+Theorem desc_natural defs d ix r : rooted_ctx T (fib st cell) = true -> whole (d_glue d) = true -> separate T defs ->
+  desc_rows st cell sym d ix = Some r -> desc_rows st cell sym d (map_data (unfold T defs) ix) = Some (map_row (unfold T defs) r).
+Proof.
+  intros f w apart found. destruct ix; try discriminate. cbn [map_data]. rewrite found.
+  unfold desc_rows in found. destruct (glued_type (d_glue d) (d_part d)) as [A|] eqn:e; [|discriminate]. cbn [option_map] in found. injection found as <-.
+  destruct (rooted_fixed T defs apart) as [ty [_ [cx _]]]. unfold map_row. cbn [arity result premises map map_premise].
+  unfold whole in w. pose proof w as w'. apply andb_true_iff in w' as [a _]. now rewrite (cx _ a), (ty _ (type_rooted _ _ _ f w e)).
+Qed.
+End Natural.

@@ -15,14 +15,26 @@
 
    Cells at one vertex ([cell_case]): a chain of 2-cells between nodes of
    the same type, so whiskering a cell (or a vertical composite of cells) by
-   the rest of the tree is the operation case at s ⇒ t. Not here yet: cells
-   at several vertices (the input word, with gaps and the Gray tensor), the
-   coherence case between cells, and dimension above 2. *)
+   the rest of the tree is the operation case at s ⇒ t. [vertex_case]: any
+   globular pasting context of cells, of any dimension, at one vertex, read
+   as a CaTT context over the hom at that vertex and accepted by the
+   globular rule, so whiskering by the rest of the tree is a functor. Not here
+   yet: cells at several vertices (the input word, with gaps and the Gray
+   tensor), the coherence case between cells across vertices, and contexts
+   where one object is the edge of several nodes (f, f′, h : (X ▸ X),
+   α : f ⇒ f′ gives no f ; h ⇒ f′ ; h here): a tree context has a variable
+   for each edge, as for the operation case, so these are refused
+   (incomplete, not unsound). *)
 From Stdlib Require Import Arith.PeanoNat Bool.Bool Lists.List.
 From CaTTExp Require Import Core.Syntax Core.Typing Core.Cells Core.Side Core.Contract Core.Multimap Core.PlanarRule.
 Import ListNotations.
 
-Local Abbreviation K := pname.
+(* Stated for any type K of heads, as PlanarRule.v's [accept_with]: [rule_]
+   names the coherence rule's heads, [same] compares heads, [view_] reads the
+   multimap heads. The names at pname follow the section. *)
+Module Generic.
+Section Generic.
+Context {K : Type} (rule_ : coh_name -> K) (same : K -> K -> bool) (view_ : K -> option mm_name).
 Inductive tr := Lf | Nd (n : nat) (cs : list tr).
 
 Fixpoint sub_terms (s : Sub K) : list (Tm K) := match s with sub_empty => [] | sub_extend s t => sub_terms s ++ [t] end.
@@ -32,7 +44,7 @@ Fixpoint all_some {A} (xs : list (option A)) : option (list A) := match xs with
 (* The input objects of a list object *)
 Definition objects (t : Tm K) : option (list nat) := match t with
   | var i => Some [i]
-  | former (mmh (mm_list _)) d_nil s => all_some (map var_of (sub_terms s))
+  | former k d_nil s => match view_ k with Some (mm_list _) => all_some (map var_of (sub_terms s)) | Some mm_nil => Some [] | _ => None end
   | _ => None end.
 (* A node (X⃗ ▸ Y) *)
 Definition node_io (B : Ty K) : option (list nat * nat) := match B with
@@ -107,7 +119,7 @@ Fixpoint replace (f : nat -> option tr) (t : tr) : option tr := match t with
       | Some u, Some cs' => match fill u cs' with Some (v, []) => Some v | _ => None end
       | _, _ => None end end.
 
-Definition is_plain (k : K) := match k with rule plain_name => true | _ => false end.
+Definition is_plain (k : K) := same k (rule_ plain_name).
 (* The value of a map term over G: a planar tree whose vertices are G's nodes *)
 Fixpoint value (fuel : nat) (G : Ctx K) (t : Tm K) {struct fuel} : option tr := match fuel with 0 => None | S f =>
   match t with
@@ -121,7 +133,7 @@ Fixpoint value (fuel : nat) (G : Ctx K) (t : Tm K) {struct fuel} : option tr := 
             replace (fun n => match nth_error args n with Some a => value f G a | None => None end) tree
         | None => None end
       else None
-  | former (mmh (mm_psub a b c)) d_nil s => let args := sub_terms s in
+  | former k0 d_nil s => match view_ k0 with Some (mm_psub a b c) => let args := sub_terms s in
       match nth_error args (a + c + b + 3), nth_error args (a + c + b + 4) with
       | Some ft, Some gt => match value f G ft, value f G gt with
           | Some fv, Some gv =>
@@ -135,6 +147,7 @@ Fixpoint value (fuel : nat) (G : Ctx K) (t : Tm K) {struct fuel} : option tr := 
               match nth_leaf a fv with Some (v, _) => Some v | None => None end
           | _, _ => None end
       | _, _ => None end
+      | _ => None end
   | _ => None end end.
 
 Fixpoint tr_eqb (t u : tr) : bool := match t, u with
@@ -175,19 +188,138 @@ Definition cell_case (G0 : Ctx K) (B : Ty K) (s t : Tm K) : bool :=
       | _, _, _, _, _ => false end
   | _, _ => false end.
 
+(* Cells at one vertex, any globular pasting context there. The vertex is
+   the set of nodes that occur in the types of the higher entries; they all
+   have one type (X⃗ ▸ Y), and the rest of the context is a tree with any one
+   of them at the vertex. Read the vertex as a CaTT context Θ′ over x, y : ⋆
+   (each node of the vertex an arrow x → y, each higher entry as it is), and
+   the type through it: a map term whose value is the tree with the node n at
+   the vertex is n, and a plain coherence over such a context, whose
+   arguments are variables that send its rest onto this rest, is the
+   coherence of its own Θ′. The type is then accepted if Θ′ and it are
+   accepted by the globular rule: whiskering by the rest of the tree is a
+   functor out of the hom at the vertex. *)
+Definition higher (B : Ty K) : bool := match B with
+  | arr star _ _ => false | arr _ _ _ | eqv _ _ _ => true | _ => false end.
+Definition vnodes (G : Ctx K) : list nat :=
+  map fst (filter (fun '(i, _) => existsb (fun '(_, B) => higher B && mem i (vars_ty B)) (es G)) (all_nodes G)).
+Definition vpos (G : Ctx K) : list nat :=
+  map fst (filter (fun '(i, B) => mem i (vnodes G) || higher B) (es G)).
+Fixpoint index_of (x : nat) (xs : list nat) : option nat := match xs with
+  | [] => None | y :: ys => if Nat.eqb x y then Some 0 else option_map S (index_of x ys) end.
+Definition venv (G : Ctx K) (p : nat) : option nat := option_map (fun i => 2 + i) (index_of p (vpos G)).
+Definition io_eqb (a b : list nat * nat) : bool := list_eqb (fst a) (fst b) && Nat.eqb (snd a) (snd b).
+(* The tree with the node n at the vertex *)
+Definition tree_at (G : Ctx K) (n : nat) : option tr :=
+  match total G (filter (fun m => negb (Nat.eqb m n)) (vnodes G)) with Some (t, _, _) => Some t | None => None end.
+Definition vertex_io (G : Ctx K) : option (list nat * nat) :=
+  match vnodes G with n :: _ => match lookup G n with Some B => node_io B | None => None end | [] => None end.
+Definition find_tree (G : Ctx K) (v : tr) : option nat :=
+  find (fun n => match tree_at G n with Some u => tr_eqb u v | None => false end) (vnodes G).
+(* The type (X⃗ ▸ Y) under the cells of a cell type *)
+Fixpoint base_io (B : Ty K) : option (list nat * nat) := match B with
+  | arr star _ _ => node_io B | arr C _ _ | eqv C _ _ => base_io C | _ => None end.
+Fixpoint bty (fuel : nat) (G : Ctx K) (io : list nat * nat) (B : Ty K) {struct fuel} : option (Ty K) :=
+  match fuel with 0 => None | S f =>
+  match B with
+  | arr star _ _ => match node_io B with Some io' => if io_eqb io io' then Some (arr star (var 0) (var 1)) else None | None => None end
+  | arr C a b => match bty f G io C, btm f G a, btm f G b with Some C', Some a', Some b' => Some (arr C' a' b') | _, _, _ => None end
+  | eqv C a b => match bty f G io C, btm f G a, btm f G b with Some C', Some a', Some b' => Some (eqv C' a' b') | _, _, _ => None end
+  | _ => None end end
+with btm (fuel : nat) (G : Ctx K) (t : Tm K) {struct fuel} : option (Tm K) :=
+  match fuel with 0 => None | S f =>
+  match t with
+  | var p => option_map var (venv G p)
+  | former k (d_ctx D [] (d_ty A _)) s =>
+      match value 50 G t with
+      | Some v => match find_tree G v with Some n => option_map var (venv G n) | None => None end
+      | None =>
+          if is_plain k then
+            let args := sub_terms s in
+            match bctx f D, vertex_io D, vnodes D with
+            | Some D', Some ioD, nD :: _ =>
+                match nth_error args nD, tree_at D nD with
+                | Some (var m), Some tD =>
+                    (* the rest of D goes onto the rest here, with m at the vertex *)
+                    let rest_ok := forallb (fun '(i, _) => mem i (vpos D) || match nth_error args i with Some (var _) => true | _ => false end) (es D) &&
+                      match replace (fun i => match nth_error args i with Some a => value 50 G a | None => None end) tD, tree_at G m with
+                      | Some u, Some w => tr_eqb u w | _, _ => false end in
+                    let ioA := match A with arr B0 _ _ | eqv B0 _ _ => base_io B0 | _ => None end in
+                    match ioA with
+                    | Some io =>
+                        match bty f D io A, all_some (map (fun i => match nth_error args i with Some a => btm f G a | None => None end) (vpos D)) with
+                        | Some A', Some args' => if rest_ok then Some (coh_ rule_ D' A' (fold_left sub_extend ([var 0; var 1] ++ args') sub_empty)) else None
+                        | _, _ => None end
+                    | None => None end
+                | _, _ => None end
+            | _, _, _ => None end
+          else None end
+  | _ => match value 50 G t with
+      | Some v => match find_tree G v with Some n => option_map var (venv G n) | None => None end
+      | None => None end end end
+with bctx (fuel : nat) (G : Ctx K) {struct fuel} : option (Ctx K) :=
+  match fuel with 0 => None | S f =>
+  match vertex_io G with
+  | Some io => option_map (fun As => fold_left extend ([star; star] ++ As) empty)
+      (all_some (map (fun '(i, B) => if mem i (vnodes G) then Some (arr star (var 0) (var 1)) else bty f G io B)
+        (filter (fun '(i, B) => mem i (vnodes G) || higher B) (es G))))
+  | None => None end end.
+Definition vertex_case (G0 : Ctx K) (A0 : Ty K) : bool :=
+  let vs := vnodes G0 in
+  match A0, vs, vertex_io G0 with
+  | (arr B _ _ | eqv B _ _), n :: _, Some io =>
+      higher A0 &&
+      forallb (fun m => match lookup G0 m with Some C => match node_io C with Some io' => io_eqb io io' | None => false end | None => false end) vs &&
+      Nat.eqb (length (objs G0) + length (all_nodes G0) + length (filter (fun '(_, C) => higher C) (es G0))) (length (es G0)) &&
+      match total G0 (tl vs), base_io B with
+      | Some (_, ls, r), Some (xs, z) =>
+          list_eqb xs ls && Nat.eqb z r &&
+          match bctx 60 G0, bty 60 G0 (xs, z) A0 with
+          | Some G', Some A' => globular_accept G' A'
+          | _, _ => false end
+      | _, _ => false end
+  | _, _, _ => false end.
+
 Definition tree_side (G0 : Ctx K) (A0 : Ty K) : bool := match A0 with
   | arr star _ _ => op_case G0 A0
-  | arr B s t => coh_case G0 B s t || cell_case G0 B s t
-  | eqv B s t => coh_case G0 B s t
+  | arr B s t => coh_case G0 B s t || cell_case G0 B s t || vertex_case G0 A0
+  | eqv B s t => coh_case G0 B s t || vertex_case G0 A0
   | _ => false end.
 Definition tree_accept (G0 : Ctx K) (A0 : Ty K) : bool :=
-  globular_half G0 A0 || tree_side G0 A0.
-Definition tree_extra (k : K) : bool := match k with mmh (mm_list _) | mmh (mm_psub _ _ _) => true | _ => false end.
+  globular_half_with rule_ same G0 A0 || tree_side G0 A0.
+Definition tree_extra (k : K) : bool := extra_with view_ k.
+End Generic.
+End Generic.
+Export Generic.
+
+(* At pname *)
+Local Abbreviation K := pname.
+Definition objects := Generic.objects view.
+Definition node_io := Generic.node_io view.
+Definition objs := @Generic.objs pname.
+Definition all_nodes := Generic.all_nodes view.
+Definition cells := Generic.cells view.
+Definition only_trees := Generic.only_trees view.
+Definition nodes := Generic.nodes view.
+Definition producer := Generic.producer view.
+Definition grow := Generic.grow view.
+Definition leaves_of := Generic.leaves_of view.
+Definition all_inputs := Generic.all_inputs view.
+Definition all_outputs := Generic.all_outputs view.
+Definition linear := Generic.linear view.
+Definition total := Generic.total view.
+Definition op_case := Generic.op_case view.
+Definition is_plain := Generic.is_plain rule pname_eqb.
+Definition value := Generic.value rule pname_eqb view.
+Definition coh_case := Generic.coh_case rule pname_eqb view.
+Definition cell_case := Generic.cell_case rule pname_eqb view.
+Definition tree_side := Generic.tree_side rule pname_eqb view.
+Definition tree_accept := Generic.tree_accept rule pname_eqb view.
+Definition tree_extra := Generic.tree_extra view.
 
 Definition tree_rows (k : K) (ix : Data K) : option (row K) := match k with
   | rule c => coh_rows_with rule pname_eqb tree_extra tree_accept c ix
-  | mmh slot_coh => None
-  | mmh m => mm_rows mmh view m ix end.
+  | mmh m => mm_rows mmh m ix end.
 Definition tree_table : table K := {|
   term_rows := tree_rows; type_rows := fun _ _ => None;
   same_name := pname_eqb; same_name_sound := pname_eqb_sound;

@@ -405,7 +405,7 @@ Fixpoint define st (es : list (K * definition)) (qs : list (K * claim)) : option
   | [] => Some es
   | (n, q) :: qs => match accept (over es) st q with
       | Some (G, t, A) => let d := {| def_arity := G; def_result := A; def_body := t |} in
-          if negb (reserved n) && (fresh_entry base n d && fresh_all base n es) then define st ((n, d) :: es) qs else None
+          if negb (reserved n || is_var t) && (fresh_entry base n d && fresh_all base n es) then define st ((n, d) :: es) qs else None
       | None => None end end.
 Definition check_certificate (c : certificate) : option (list (K * definition) * (Ctx K * Tm K * Ty K)) :=
   do st <- read (rows c); do es <- define st [] (defines c); do j <- accept (over es) st (root c); Some (es, j).
@@ -414,7 +414,7 @@ Proof.
   intros values. induction qs as [|[n q] qs IH]; intros es es'; cbn [define]; [intros [= <-]; auto|].
   destruct (accept (over es) st q) as [[[G t] A]|] eqn:typed; [|discriminate].
   destruct (_ && _) eqn:all; [|discriminate]. intros rest ok. apply (IH _ _ rest).
-  apply andb_true_iff in all as [a all]. apply andb_true_iff in all as [b c]. apply negb_true_iff in a.
+  apply andb_true_iff in all as [a all]. apply andb_true_iff in all as [b c]. apply negb_true_iff in a. apply orb_false_iff in a as [a v].
   constructor; auto. apply over_registered. exact (snd (accept_sound (over es) st values _ _ _ _ typed)).
 Qed.
 Theorem check_certificate_sound c es G t A : check_certificate c = Some (es, (G, t, A)) ->

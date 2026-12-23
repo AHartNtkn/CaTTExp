@@ -21,15 +21,15 @@ t ≡ u is formed for t and u of the same type of cells, and for parallel maps, 
 
 ### Contraction
 
-Let c : u ≡ y or c : y ≡ u be an entry of a context Δ, where y is a variable that does not occur in u. **Contracting** c removes y and c, and puts u for y and refl_u for c in the later entries. A set C of such entries is contracted one after the other. If both ends of c are variables, the later one is removed, unless it is a member of C that is still to be contracted; then the other one is. The result is a context Γ₀ of the variables that are left, in the order of Δ as far as their types allow, and a substitution κ : Γ₀ → Δ.
+Let c : u ≡ y or c : y ≡ u be an entry of a context Δ, where y is a variable that does not occur in u. **Contracting** c removes y and c, and puts u for y and refl_u for c in the later entries. A set C of such entries is contracted one after the other. If both ends of c are variables, the later one is removed, unless it is a member of C that is still to be contracted; then the other one is. The result is a context Γ₀ of the variables that are left, in the order of Δ, and a substitution κ : Γ₀ → Δ. If a variable that is left stands before a variable of u that its type now mentions, Γ₀ is not a context, and the entries of Δ have to be written in another order first.
 
-*The order does not matter.* Contracting solves the equations u = y and c = refl_u, and κ is their most general solution.
+*The order of the steps does not matter.* Contracting solves the equations u = y and c = refl_u, and κ is their most general solution.
 
 *Example.* Take x, y, z, arrows f, f′ : x → y, c : f ≡ f′ and g : y → z. Contracting c leaves x, y, f, z, g. κ sends f′ to f and c to refl_f.
 
 A loop c : x ≡ x cannot be contracted, since both ends are the same variable.
 
-**Θ ⊢ct Θ₀** says that Θ contracts until no cell of type ≡ is left, and that the rest is the pasting context Θ₀. It is a judgment on Θ, as ⊢ps is. Θ₀ is determined by Θ, because a pasting context has no symmetries. It is decided without search: contract any cell of the highest dimension, and repeat.
+**Θ ⊢ct Θ₀** says that Θ contracts until no cell of type ≡ is left, and that the rest, in some order, is the pasting context Θ₀. It is a judgment on Θ, as ⊢ps is. Θ₀ is determined by Θ, because a pasting context has no symmetries. It is decided without search: contract any cell of the highest dimension, and repeat.
 
 ### The rule
 
@@ -134,7 +134,7 @@ For an element e of Inv(t) we write t⁻¹ for the arrow of its inverse. It depe
 
 **A segment into a groupoid.** If some consecutive factors of a Gray cell form a cell of dimension ≥ k into an object with the `grpd_k` datum, the Gray cell is invertible: group these factors into one cell, which is invertible by use_k, and use (INV-fac).
 
-**Lifts.** The lift of an invertible cell into a limit is invertible (chapter 7, §7.1). A cell between cones is invertible iff its components are, naturality components included.
+**Lifts.** The lift of an invertible cell into a limit is invertible (sheet §11, (higher); chapter 7, §7.1 for the scheme). A cell between cones is invertible iff its components are, naturality components included.
 
 ## 3.4 Pseudo
 
@@ -168,9 +168,9 @@ Plain CaTT, P, is not needed as a second kernel.
 
 *Reason.* A map A₁ × … × Aₙ → Z is a map A₁ ⊗ … ⊗ Aₙ → Z that inverts the mixed cells.
 
-**Theorem 3.5.2 (given SSC).** Let L⁺ be L with every variable of hom-dimension ≥ 1 assumed pseudo. CaTT translates into L⁺, preserving types, and compatibly with substitution up to an invertible cell. Up to invertible cells, every term of L⁺ is reached.
+**Theorem 3.5.2.** Let L⁺ be L with every variable of hom-dimension ≥ 1 assumed pseudo. CaTT translates into L⁺, preserving types, and compatibly with substitution up to an invertible cell. Up to invertible cells, every term of L⁺ is reached.
 
-Composites go to the layering with the later factor first, and CaTT's reverse interchanger to the inverse that (PS-fac) gives. SSC is a coherence theorem for plain CaTT: two parallel terms over a finite strong Steiner context with the same strict image are joined (chapter 5, §5.1).
+Composites go to the layering with the later factor first, and CaTT's reverse interchanger to the inverse that (PS-fac) gives. The proof uses relative coherence, RC (chapter 5, §5.1): in plain CaTT, two parallel terms over a finite strong Steiner context with the same strict image are joined.
 
 ## 3.6 Interchange inside an object
 
@@ -183,7 +183,7 @@ The alternatives are compared in `notes/kernel-without-marks.md` §5.
 - *A free-standing invertible arrow, built from the other formers.* This is circular, because the universal properties of those formers are stated with invertible cells.
 - *A type ≡ with its own rules* for reflexivity, induction and each source of invertible cells. That is a longer list, and all of it follows from the coherence rule and (eqv).
 
-For statements that do not mention invertibility, these forms prove the same (`notes/kernel-without-marks-rules.md`, Theorem 5.1).
+For statements that do not mention invertibility, these forms prove the same (`notes/kernel-without-marks-rules.md`, Theorem 5.1). One condition remains: a fibration structure that is assumed in a context has to be one on a variable map, and not on a composite term.
 
 ## 3.8 Limits of the rules
 
@@ -201,4 +201,4 @@ In the relative form, for p : S → T, only cells whose image in T is invertible
 
 **Soundness.** t ≡ u is read as the space of paths from t to u in the space of cells. Then a context with c : u ≡ y is equivalent to its contraction, because a based path space is contractible. (eqv) holds because the models are complete: a path in them is the same thing as an invertible cell.
 
-**Canonicity.** Every closed cell of a free object ⟦Θ⟧ between CaTT terms is joined by a cell of type ≡ to a CaTT term. The proof depends on one open step. Its state, and that of the machine-checked parts, is in `notes/spec-status.md`.
+**Canonicity.** Every closed cell of a free object ⟦Θ⟧ between CaTT terms is joined by a cell of type ≡ to a CaTT term. In particular every closed natural number is joined to a numeral. The proof glues the syntax to a model (`notes/canonicity-new-kernel-assembled.md` §0). It is on paper; what is machine-checked is listed in `notes/spec-status.md`.

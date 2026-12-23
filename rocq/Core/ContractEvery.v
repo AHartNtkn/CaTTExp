@@ -7,14 +7,14 @@
    them (definitions_conservative). B is any type of cells that arrows live over
    where an arrow |c| occurs, and any type of cells otherwise. *)
 From Stdlib Require Import Arith.PeanoNat Bool.Bool Lists.List Lia.
-From CaTTExp Require Import Core.Syntax Core.Typing Core.Cells Core.CellsTyped Core.Side Core.Contract Core.ContractInduction Core.ContractInverse Core.Definitions Core.ContractTable Core.InductionEvery Core.ArrowLaws Core.SameArrow Core.ArrowProperty Core.ArrowInverse Core.PropertyEvery.
+From CaTTExp Require Import Core.Syntax Core.Typing Core.Cells Core.CellsTyped Core.Side Core.Contract Core.ContractDeep Core.ContractInduction Core.ContractInverse Core.Definitions Core.ContractTable Core.InductionEvery Core.ArrowLaws Core.SameArrow Core.ArrowProperty Core.ArrowInverse Core.PropertyEvery.
 Section Kernel.
 Context {N : Type} (eq_name : N -> N -> bool) (eq_sound : forall a b, eq_name a b = true -> a = b) (eq_refl_ : forall a, eq_name a a = true).
 Local Notation K := (named N).
 Local Notation T := (kernel_table eq_name eq_sound).
 Local Notation cell := (@rule N).
 Local Notation ok_ctx := (ok_ctx K T). Local Notation ok_ty := (ok_ty K T). Local Notation ok_tm := (ok_tm K T). Local Notation ok_sub := (ok_sub K T).
-Lemma rows c ix : term_rows K T (cell c) ix = coh_rows cell (same_name K T) c ix. Proof. reflexivity. Qed.
+Lemma rows c ix r : coh_rows cell (same_name K T) c ix = Some r -> deep_index cell (same_name K T) c ix = true -> term_rows K T (cell c) ix = Some r. Proof. exact (fun e _ => e). Qed.
 Lemma name_refl k : same_name K T k k = true. Proof. exact (same_named_refl eq_name eq_refl_ k). Qed.
 (* refl_a : a ≡ a *)
 Theorem kernel_refl G A a : ok_ctx G -> of_cells A = true -> ok_ty G A -> ok_tm G a A -> ok_tm G (refl_ cell A a) (eqv A a a).
@@ -78,15 +78,15 @@ Lemma rows_defined c ix : term_rows K D (cell c) ix = coh_rows cell (same_name K
 Proof.
   cbn [term_rows with_definitions same_name]. destruct (defs (cell c)) as [d|] eqn:here; [|reflexivity].
   assert (some : { ix' & { r | term_rows K T (cell c) ix' = Some r } }) by exact (every_name c).
-  destruct some as [ix' [r found]]. rewrite (apart _ _ _ found) in here. discriminate.
+  destruct some as [ix' [r found]]. rewrite (proj1 apart _ _ _ found) in here. discriminate.
 Qed.
 Theorem defined_induction P B a A : Typing.ok_ctx K D P -> of_cells B = true -> Typing.ok_ty K D P B -> Typing.ok_tm K D P a B -> of_cells A = true -> is_star A = false -> Typing.ok_ty K D (motive_ctx P B a) A ->
   forall G s d b c, Typing.ok_sub K D G s P -> Typing.ok_tm K D G d (subst_ty (at_refl cell P B a A) s) -> Typing.ok_tm K D G b (subst_ty B s) -> Typing.ok_tm K D G c (eqv (subst_ty B s) (subst_tm a s) b) ->
   Typing.ok_tm K D G (J cell P B a A s d b c) (subst_ty A (sub_extend (sub_extend s b) c)).
-Proof. exact (J_ok cell D rows_defined name_refl P B a A). Qed.
+Proof. exact (J_ok cell D (has_rows cell D rows_defined) name_refl P B a A). Qed.
 Theorem defined_same_arrow G B a b c c' h : Typing.ok_ctx K D G -> has_arrows B = true -> Typing.ok_ty K D G B -> Typing.ok_tm K D G a B -> Typing.ok_tm K D G b B -> Typing.ok_tm K D G c (eqv B a b) -> Typing.ok_tm K D G c' (eqv B a b) ->
   Typing.ok_tm K D G h (eqv (arr B a b) (arrow_of cell B a b c) (arrow_of cell B a b c')) -> { p & Typing.ok_tm K D G p (eqv (eqv B a b) c c') }.
-Proof. intros. eapply (same_arrow cell D rows_defined name_refl unit_shape then_shape); eassumption. Qed.
+Proof. intros. eapply (same_arrow cell D (has_rows cell D rows_defined) name_refl unit_shape then_shape); eassumption. Qed.
 End Defined.
 End Kernel.
 Print Assumptions defined_same_arrow.

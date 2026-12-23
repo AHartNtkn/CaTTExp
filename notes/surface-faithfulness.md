@@ -33,6 +33,8 @@ A **word** is built from:
 - identities, composition and whiskering of arrows;
 - **the same for cells of type ≡**: refl, the composite c · d, and the **mixed whiskers** f ▷ c and c ◁ g of invertible cells by arrows.
 
+The **sort** of an n-cell is the first level of its type that is ≡, or n + 1 if it is an arrow. In a word of sort m, a factor of dimension p has the sort min(m, p + 1). So an arrow can whisker a cell of type ≡, while a cell c of type ≡ must first become |c| to whisker an arrow.
+
 > **Definition.** ≈ is the smallest equivalence relation on expressions typed in T_≈ that is stable under substitutions typed in T_≈, is a typed congruence for every former, and contains:
 > - **(i)** w ≈ w′ for words that are equal by (A) associativity, (U) units, and (D₀) distribution of a 1-cell whisker over a composite, at every cut, for arrows, for cells of type ≡, and for mixed whiskers alike. So (c · d) · e ≈ c · (d · e), refl · c ≈ c, f ▷ refl ≈ refl, and f ▷ (c · d) ≈ (f ▷ c) · (f ▷ d) for a 1-cell f;
 > - **(u)** |refl_t| ≈ 1_t;
@@ -221,7 +223,7 @@ Steps 1–4 of the old note are unchanged, with Proposition 3 for the pure part.
 |---|---|---|
 | 1 | old (P) for (A), (U), (D₀), finite directed computads, also for e_∞ | argued, read (old note §4 rows 1–2) |
 | 2 | Lemma 3′ and Proposition 3 (§3.1) | Proposition 3 argued, read three times (the check's §4; a second thread on §§1, 4; `reviews/surface-faithfulness-rewrite-check-2026-12-23.md`). Lemma 3′ argued by the third reader, read by a fourth (`reviews/lemma-3-prime-check-2026-12-23.md`), dimension-1 case added |
-| 3 | collapse lemma | from 1 and Lemma 3′. Rocq: `Collapse.v` from (P), plain coherences only |
+| 3 | collapse lemma | from 1 and Lemma 3′. Rocq: `rocq/Core/Collapse.v` from (P) and Lemma 3′, plain coherences only |
 | 4 | change of a parameter | derived induction (kernel note §4, checked); (C1)–(C5) to be derived from it (author of the kernel note) |
 | 5 | change of a body | as before, with (LIFT) at ≡ |
 | 6 | FULL: moving the premise | open with FULL |
@@ -253,9 +255,9 @@ Nothing has become opt-in. The one place where the user sees more than before is
 
 | # | Item | Owner |
 |---|---|---|
-| 1 | `Collapse.v` and `TrivialCoherences.v` for the new coherence rule: plain coherences over contexts with ≡, conditions 1 and 2 of (ii) | "Verify coherence for homwise Steiner diagrams", once the Rocq kernel has the new rule |
+| 1 | Rocq, over the kernel without marks. Done: T_≈ with all clauses of §1, for arrows and cells of type ≡ (\|coh\| ≈ 1 in (ii) is derived from the others on paper), substitution, the collapse lemma (from (P) and Lemma 3′) and Lemma N (from typed lifts), in `rocq/Core/SurfaceTheory.v`, `SortedWords.v`, `SurfaceClauses.v`, `Collapse.v` and `IndexNormal.v`. Left: the composites of cells of type ≡ and the mixed whiskers are accepted by the kernel in every dimension (checked up to dimension 4), and (NF′) for them as kernel terms | "Verify coherence for homwise Steiner diagrams" |
 | 2 | (β) as a strict law: a proof that identifying the two ends of (coh-β) is faithful, or a reason it is not | SID |
-| 3 | (NF′) for words with cells of type ≡, mixed whiskers, (u) and (i≡), and deciding (ii) with condition 2 | SID. One sort and two rewrites more. `equal_iff_nf` should extend unchanged |
+| 3 | Deciding (ii) with condition 2 | SID. (NF′) for words with cells of type ≡, mixed whiskers, (u) and (i≡) is done for formal words, `equal_iff` in `rocq/Surface/TwoSorts.v`: two words of one sort are ≈ exactly when their arrows have the same normal form. As kernel terms they are part of item 1 |
 | 4 | (C1)–(C5) from the derived induction | author of `invertible-cells-by-coherence.md` |
 | 5 | Lemma N and §1.2 for tables and labels as contexts; the BREP-cone condition for signatures as contexts (`drafts/spec-00-surface-signatures.md`) | SID, with the sheet's §6 change |
 | 7 | When the first-or-last rule enters the spec: the row for (nat) in §3.2, drop the BREP-cone exception, and the comparison the elaborator inserts once at each entry (review §4, point 3) | SID |

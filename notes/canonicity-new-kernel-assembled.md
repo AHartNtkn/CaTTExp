@@ -44,7 +44,7 @@ The kernel has these rules:
 | Theorem R, relative form in Gl^J | F4; §§7–8 for the new formers | checked for today's kernel (S104); §§7–8 read (§5.4) |
 | (B2): transitions of J-points invertible | `kernel-soundness.md` §32 | checked (S104); used essentially in §8 (§5.4) |
 | Span translation of the coherence rule and (coh-β), with R1 and R2 | T1, `coh-beta-span-translation.md` | read (§5.2); R1 and R2 written in and read (§5.3) |
-| Row of (coh) with contraction and (coh-β) | O §§1–4 | argued; check owned by "Prove the whole kernel sound" (S105 (b)) |
+| Row of (coh) with contraction and (coh-β) | O §§1–4 | read (`reviews/canonicity-one-coherence-rule-check-2026-12-23.md`) |
 | (eqv) with two inverses; its η | §4, with E1 | read (§5) |
 | Lemma 1 (paths are terms) in the plain form | F2, O Lemma E | argued; with the check of O |
 | Lemma P_𝒞(Π) and Lemma L (Syn-Pair clause 1) | G1-b, `syn-pair-algebraic-gluing.md` §10 | read in every part for today's kernel (S104); its restatement for the coherence rule: §4 (read, §5) and §14 (read, review §4c, with P-a written in as §14.1) |
@@ -331,7 +331,7 @@ The reduction of P_𝒞(Π) to P_𝒞 is then rec at the initial model of the po
 
 | Part of the current proof | Without the binder |
 |---|---|
-| Theorem R, relative form in Gl^J (F4) | **goes.** It existed for β at open terms |
+| Theorem R, relative form in Gl^J (F4) | **goes** *for the kernel of this section only*. It existed for β at open terms. *[2026-12-23: today's sheet has (nat) by contraction, whose p⟨h⟩ is a term over the generic morphism, so Theorem R in Gl^J is an input there, as §0.3 says (`reviews/theorem-r-remaining-rows-check-2026-12-23.md`).]* |
 | Gl^J, cubes □_Λ, cube diagrams in (G-pres′) (F3) | **goes.** F3 reduces to Gl being presented, with evaluation a fibration |
 | The span translation t^J (T1), with `coh-beta-span-translation.md` | **goes as an input.** It stays as a method of proof (`rules-from-wanted-results.md` §4.1, last line) |
 | (HR) cells (T2), and (SLOT-coh⊗) admissibility through Claim H | **goes as an input.** It served only the span translation |
@@ -1105,6 +1105,21 @@ Whiskering after the cell is `post`, as for (lift) at maps, and whiskering befor
 The output is `scripts/lemma-p/critical_pairs.coh-beta.assoc.first-last.arrow-lift.out`. *A lesson for the model:* if [κ, m] ; p is written as a vertical composite rather than as a whiskering, the functoriality rules of the other formers fire on it, and 88 spurious open pairs appear.
 
 **For the algorithm** (`canonicity-algorithm.md` §7.1, "a limit"). The value of an arrow into U is a pair: the value of κ and the word of m. [κ, m] ; p and [κ, m] ; υ_r are evaluated as projections, and (unit) is used only in witnesses.
+
+**Today's rules (after PR 3488, 2026-12-23).** The sheet replaced the clause at arrows by (tensor), and (nat) by contraction: p⟨h⟩ for p over (σ, 1_σ), with (nat-β) p⟨1⟩ ≡ p. (unit) is now only [υ] ≡ 1, and "inputs beside the carrier" has (shape) at k-cells and a cone of operations on a list. The run drops `--cells` and `--arrow-lift`, and adds two flags:
+
+| Flag | Rules |
+|---|---|
+| `--nat-contract` (in place of nat-beta, nat-comp, nat-inv) | natc(C, H) → tr(unitc(C), H); unitc(C) → id; tr(P, id) → P, which is (nat-β); tr(tr(P, H), K) → tr(P, H ; K) and tr(id, H) → id, both derived by contraction |
+| `--shape` | restr(rlift(A)) → A and rlift(restr(F)) → F, which are (shape)'s (lift) and (unit); projall(llift(S)) → S and llift(projall(F)) → F, for the list case; restr and rlift commute with id, comp and inv |
+
+(tensor) adds no step: its Inv data are an operation's, and the inverse laws are the generic (DES) rules.
+
+| Run | Rules | Pairs | Join | Interchange | Open |
+|---|---|---|---|---|---|
+| `--coh-beta --assoc --first-last --nat-contract --shape` | 80 | 294 | 282 | 12 (the old ones) | **0** |
+
+The output is `scripts/lemma-p/critical_pairs.coh-beta.assoc.first-last.nat-contract.shape.out`. The first run had 4 open pairs, and all were artefacts of the model. One came from orienting F ; υ_d as a projection: it is written at(D, projall(F)) now. Three came from rlift not commuting with comp, id and inv. That commuting is derived, because restr is invertible with inverse rlift, and it is now entered. The older runs are unchanged.
 
 ### 17.5 The surface
 

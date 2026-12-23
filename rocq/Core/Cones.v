@@ -270,13 +270,4 @@ Definition precomp_sub (Θ : Ctx K) (qs : list (Tm K)) : Sub K :=
 End ConeOf.
 End Cones.
 
-(* Unfolding definitions, and every map that keeps coherences, fixes pure data.
-   So a row computed from pure data does not see definitions. *)
-Lemma straight_deep {K} (m : @table_map K K) (kept : forall n, reverse m n = false) (to_coh : forall D0 A0 D A s, coh_image m D0 A0 D A s = coh D A s) :
-  (forall A, deep_ty A = true -> map_ty m A = A) /\ (forall t, deep_tm t = true -> map_tm m t = t) /\
-  (forall G, deep_ctx G = true -> map_ctx m G = G) /\ (forall s, deep_sub s = true -> map_sub m s = s) /\ (forall d : Data K, True).
-Proof.
-  apply syntax_data_ind; intros; cbn [deep_ty deep_tm deep_ctx deep_sub] in *; try discriminate; try exact I; rewrite ?andb_true_iff in *;
-    repeat match goal with H : _ /\ _ |- _ => destruct H end; simpl; rewrite ?kept, ?to_coh; simpl;
-    repeat match goal with H : ?b = true -> _ = _, h : ?b = true |- _ => rewrite (H h); clear H end; reflexivity.
-Qed.
+(* straight_deep is in Core/Maps.v. *)

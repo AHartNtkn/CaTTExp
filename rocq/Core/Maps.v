@@ -75,8 +75,6 @@ Proof.
   - destruct t as [i|D A r|k ix r]; cbn [subst_tm map_tm]; [apply map_at|now rewrite coh_image_subst, map_compose|]. now rewrite put_tm_subst, map_compose.
   - destruct r as [|r t]; cbn; [reflexivity|]. now rewrite map_subst_tm, map_compose.
 Qed.
-Lemma dim_subst {M} (A : Ty M) s : dim (subst_ty A s) = dim A.
-Proof. induction A; cbn; auto. Qed.
 Lemma map_subst A s : map_ty (subst_ty A s) = subst_ty (map_ty A) (map_sub s).
 Proof.
   induction A as [|B IH t u|B IH t u|k ix r]; cbn [map_ty subst_ty]; rewrite ?IH, ?map_subst_tm; try reflexivity.
@@ -185,3 +183,14 @@ Lemma map_given {K L} (m : @table_map K L) r : map (map_premise m) (given r) = g
 Proof. reflexivity. Qed.
 Lemma map_type_given {K L} (m : @table_map K L) r : map (map_premise m) (type_given r) = type_given (map_type_row m r).
 Proof. reflexivity. Qed.
+
+(* Unfolding definitions, and every map that keeps coherences, fixes pure data.
+   So a row computed from pure data does not see definitions. *)
+Lemma straight_deep {K} (m : @table_map K K) (kept : forall n, reverse m n = false) (to_coh : forall D0 A0 D A s, coh_image m D0 A0 D A s = coh D A s) :
+  (forall A, deep_ty A = true -> map_ty m A = A) /\ (forall t, deep_tm t = true -> map_tm m t = t) /\
+  (forall G, deep_ctx G = true -> map_ctx m G = G) /\ (forall s, deep_sub s = true -> map_sub m s = s) /\ (forall d : Data K, True).
+Proof.
+  apply syntax_data_ind; intros; cbn [deep_ty deep_tm deep_ctx deep_sub] in *; try discriminate; try exact I; rewrite ?andb_true_iff in *;
+    repeat match goal with H : _ /\ _ |- _ => destruct H end; simpl; rewrite ?kept, ?to_coh; simpl;
+    repeat match goal with H : ?b = true -> _ = _, h : ?b = true |- _ => rewrite (H h); clear H end; reflexivity.
+Qed.

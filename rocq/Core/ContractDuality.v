@@ -4,15 +4,13 @@
    with the rows of the rule, given images for the other formers; the table of
    Core/ContractTable.v has none, so there nothing is assumed. *)
 From Stdlib Require Import Arith.PeanoNat Bool.Bool Lists.List Lia.
-From CaTTExp Require Import Core.Syntax Core.Typing Core.Subst Core.Cells Core.CellsTyped Core.Pure Core.Side Core.Maps Core.DualCoh Core.Contract Core.ContractInduction Core.ContractShapes Core.ContractTable Core.ContractDual Core.ContractDualSide Core.ContractDualRow Core.ContractDualImages.
+From CaTTExp Require Import Core.Syntax Core.Typing Core.Subst Core.Cells Core.CellsTyped Core.Pure Core.Side Core.Maps Core.DualCoh Core.Contract Core.Variables Core.ContractRun Core.ContractSteps Core.ContractDeep Core.ContractInduction Core.ContractShapes Core.ContractTable Core.ContractDual Core.ContractDualSide Core.ContractDualRow Core.ContractDualImages.
 Import ListNotations.
 
-Section Duality.
+Section Shapes.
 Context {K : Type} (cell : coh_name -> K) (T : table K).
-Hypothesis rows : forall c ix, term_rows K T (cell c) ix = coh_rows cell (same_name K T) c ix.
+Hypothesis rows : forall c ix r, coh_rows cell (same_name K T) c ix = Some r -> deep_index cell (same_name K T) c ix = true -> term_rows K T (cell c) ix = Some r.
 Hypothesis name_refl : forall k, same_name K T k k = true.
-Hypothesis sides : (pasting K T = is_pasting) /\ (coherence_case K T = gray_coherence) /\ (operation_case K T = gray_operation).
-
 (* Every type of cells has a shape. *)
 Lemma proper_code (A : Ty K) : proper A = true -> { mk | generic A = shape (fst mk) (snd mk) /\ dim A = fst mk + snd mk /\ len (poles A) = dim A + dim A }.
 Proof.
@@ -24,15 +22,26 @@ Qed.
 Lemma shapes : shapes_good cell T.
 Proof.
   constructor.
-  - intros A p. destruct (proper_code A p) as [[m k] [g _]]. apply (shape_facts cell T A). rewrite g. now apply refl_every.
+  - intros A p. destruct (proper_code A p) as [[m k] [g _]]. apply (shape_facts cell T A). rewrite g. apply refl_every; auto.
   - intros A p star_. destruct (proper_code A p) as [[m k] [g [e _]]]. cbn [fst snd] in *. apply (shape_facts cell T A). rewrite g. apply pattern_every; auto. rewrite <- e. now destruct A.
   - intros A p. destruct (proper_code A p) as [[m k] [g _]]. cbn [fst snd] in *. destruct (generic_shape A) as [_ [ep _]]. pose proof (shape_ok T m k) as h. rewrite <- g, ep in h. exact h.
 Qed.
+End Shapes.
+
+Section Duality.
+Context {K : Type} (cell : coh_name -> K) (T : table K).
+Hypothesis rows : forall c ix, term_rows K T (cell c) ix = coh_rows cell (same_name K T) c ix.
+Hypothesis name_refl : forall k, same_name K T k k = true.
+Local Notation shapes := (shapes cell T (has_rows cell T rows) name_refl).
+Hypothesis sides : (pasting K T = is_pasting) /\ (coherence_case K T = gray_coherence) /\ (operation_case K T = gray_operation).
+
 
 (* The images of the other formers *)
 Context (name_of : K -> option coh_name) (name_of_cell : forall c, name_of (cell c) = Some c) (name_of_sound : forall k c, name_of k = Some c -> k = cell c).
 Context (terms : K -> Data K -> Data K -> option (nat * Tm K)) (types_ : K -> Data K -> option (nat * Ty K)).
 Hypothesis type_image : forall k ix n A, types_ k ix = Some (n, A) -> exists l iy s, A = tformer l iy s.
+(* No other former is sent to a variable. *)
+Hypothesis solid_terms : forall k ix0 ix n t, terms k ix0 ix = Some (n, t) -> is_var t = false.
 Local Notation D := (dual cell T name_of terms types_).
 Hypothesis others : forall k ix r, name_of k = None -> term_rows K T k ix = Some r -> ok_all K T (given r) -> ok_all K T (map (map_premise D) (given r)) ->
   { t & (terms k ix (map_data D ix) = Some (len (arity r), t)) * ok_tm K T (map_ctx D (arity r)) t (map_ty D (result r)) }%type.
@@ -44,8 +53,8 @@ Lemma dual_images k ix r : term_rows K T k ix = Some r -> ok_all K T (given r) -
 Proof.
   intros found all all'. change (tm_image D k ix (map_data D ix)) with (dual_image cell T name_of terms k ix (map_data D ix)). destruct (name_of k) as [c|] eqn:nk.
   - apply name_of_sound in nk. subst k. rewrite rows in found. destruct c as [|co|co].
-    + eexists. now apply (plain_image cell T rows name_refl sides shapes name_of name_of_cell terms types_ type_image).
-    + eexists. now apply (via_image cell T rows name_refl sides shapes name_of name_of_cell terms types_ type_image).
+    + eexists. now apply (plain_image cell T rows name_refl sides shapes name_of name_of_cell terms types_ type_image solid_terms).
+    + eexists. now apply (via_image cell T rows name_refl sides shapes name_of name_of_cell terms types_ type_image solid_terms).
     + assert (form : {G | ix = d_ty G d_nil}) by (destruct ix as [| |G [| | | |]| |]; try (exfalso; discriminate found); now exists G). destruct form as [G ->].
       eexists. now apply (eqv_image cell T rows name_refl sides name_of name_of_cell terms types_ type_image).
   - destruct (others k ix r nk found all all') as [t [e d]]. exists t. split; [|exact d]. unfold dual_image. now rewrite nk.
@@ -72,6 +81,7 @@ Proof.
   - repeat split.
   - reflexivity.
   - intros [c|n] c'; [now intros [= ->]|discriminate].
+  - discriminate.
   - discriminate.
   - intros [c|n] ix r none; discriminate.
   - discriminate.

@@ -1,7 +1,7 @@
 (* Examples for Core/Structures.v: the first and the last structure, with
    naturality by contraction, beside the coherence rule for ≡, in the kernel's table. *)
 From Stdlib Require Import Arith.PeanoNat Bool.Bool Lists.List.
-From CaTTExp Require Import Core.Syntax Core.Typing Core.Contract Core.Side Core.Cells Core.Brep Core.StructureNames Core.Structures Core.Kernel.
+From CaTTExp Require Import Core.Syntax Core.Typing Core.Contract Core.ContractInduction Core.Side Core.Cells Core.Brep Core.StructureNames Core.Structures Core.Kernel.
 From CaTTExp Require Core.FibData.
 Import ListNotations.
 (* The kernel's table, with no definitions *)
@@ -69,6 +69,18 @@ Proof. vm_compute. reflexivity. Qed.
 Definition gens := subs [var 0; U; zero; succ].
 Example unit_typed : checks P1 (hd s_unit true 1 1 Enat (ids 1))
   (eqv (arr star U U) (hd s_lift true 1 1 Enat gens) (one U)) = true.
+Proof. vm_compute. reflexivity. Qed.
+
+(* The second form of the coherence rule at a type with terms of a structure in it:
+   over y : P → U and c : zero ≡ y, the cell zero ; succ ≡ y ; succ, by induction
+   on c from refl. An arrow c : zero ⇒ y does not do. *)
+Definition over (c : Ty name -> Tm name -> Tm name -> Ty name) := ctx [star; arr star (var 0) U; c (arr star (var 0) U) zero (var 1)].
+Definition after t := comp (var 0) U t U succ.
+Definition moved := eqv (arr star (var 0) U) (after zero) (after (var 1)).
+Definition whisker := ind n_cell P1 (arr star (var 0) U) zero moved false (subs [var 0; var 1; var 2; refl_ n_cell (arr star (var 0) U) (after zero)]).
+Example whisker_typed : checks (over eqv) whisker moved = true.
+Proof. vm_compute. reflexivity. Qed.
+Example whisker_arrow : checks (over arr) (var 1) (arr star (var 0) U) && negb (checks (over arr) whisker moved) = true.
 Proof. vm_compute. reflexivity. Qed.
 
 (* The context of (nat) at ℕ: P, σ, τ, h with h_z : σ_z⟨h⟩ ≡ τ_z and

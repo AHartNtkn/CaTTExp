@@ -2,8 +2,7 @@
    contraction, does not see definitions: a row computed from mapped
    data is the mapped row (Core/Definitions.v, [natural]). *)
 From Stdlib Require Import Arith.PeanoNat Bool.Bool Lists.List Lia.
-From CaTTExp Require Import Core.Syntax Core.Typing Core.Subst Core.Cells Core.CellsTyped Core.Pure Core.Maps Core.CellsNatural Core.Contract Core.ContractInduction.
-From CaTTExp Require Core.Cones.
+From CaTTExp Require Import Core.Syntax Core.Typing Core.Subst Core.Cells Core.CellsTyped Core.Pure Core.Maps Core.CellsNatural Core.Contract Core.Variables Core.ContractRun Core.ContractInduction.
 Import ListNotations.
 
 Section Lists.
@@ -41,6 +40,14 @@ Proof.
   - apply incl_refl.
   - apply incl_app; [now apply incl_appl|now apply incl_appr].
 Qed.
+Lemma map_ty_vars A : incl (ty_vars (map_ty m A)) (ty_vars A).
+Proof.
+  induction A as [|B IH t u|B IH t u|k ix s]; [apply incl_refl|..].
+  - change (map_ty m (arr B t u)) with (directed (reverse m (dim B)) (map_ty m B) (map_tm m t) (map_tm m u)). pose proof (proj1 map_vars t). pose proof (proj1 map_vars u). unfold directed. intros x. destruct (reverse m (dim B)); cbn [ty_vars]; rewrite !in_app_iff; intuition.
+  - change (map_ty m (eqv B t u)) with (directed_eqv (reverse m (dim B)) (map_ty m B) (map_tm m t) (map_tm m u)). pose proof (proj1 map_vars t). pose proof (proj1 map_vars u). unfold directed_eqv. intros x. destruct (reverse m (dim B)); cbn [ty_vars]; rewrite !in_app_iff; intuition.
+  - change (map_ty m (tformer k ix s)) with (put_ty (ty_image m k (map_data m ix)) (map_sub m s)). unfold put_ty. destruct (ty_image m k _) as [[n A]|]; [|apply incl_nil_l]. destruct (_ && _) eqn:e; [|apply incl_nil_l].
+    apply andb_true_iff in e as [e1 e2]. apply Nat.eqb_eq in e1 as <-. intros x h. apply (proj1 vars_through) in h as [i [hi h]]. apply (proj2 map_vars s). apply vars_below in e2. rewrite Forall_forall in e2. exact (lookup_vars _ i (e2 i hi) _ h).
+Qed.
 End Lists.
 
 Section Natural.
@@ -71,33 +78,19 @@ Lemma mixed_boundary A : mixed_ty cell same A = true -> mixed_sub cell same (bou
 Proof. unfold boundary. induction A as [|B IH t u|B IH t u|]; cbn [mixed_ty sphere]; try reflexivity; intros h; parts; destruct (sphere B) as [[P G] s]; cbn [fst snd] in *; 
   change ((mixed_sub cell same s && mixed_tm cell same t) && mixed_tm cell same u = true); rewrite !andb_true_iff; auto. Qed.
 Lemma mixed_coherence r D A s : mixed_sub cell same s = true -> mixed_tm cell same (coherence cell r D A s) = true.
-Proof. intros h. unfold coherence. destruct (contract r D (labels_for r D)) as [[[G k] l]|]; cbn; [|exact h]. unfold is_plain. now rewrite name_refl. Qed.
+Proof. intros h. unfold coherence. destruct (contract r all D) as [[[G k] l]|]; cbn; [|exact h]. unfold is_plain. now rewrite name_refl. Qed.
 Lemma mixed_refl B u : mixed_ty cell same B = true -> mixed_tm cell same u = true -> mixed_tm cell same (refl_ cell B u) = true.
 Proof. intros b t. unfold refl_. cbn [refl_at]. apply mixed_coherence. rewrite mixed_snoc. now rewrite mixed_boundary, t. Qed.
 Lemma mixed_set n y u : mixed_tm cell same u = true -> mixed_sub cell same (set_var n y u) = true.
 Proof. intros h. apply mixed_arguments. intros i. destruct (Nat.eqb i y); [exact h|reflexivity]. Qed.
-Lemma mixed_run D ls st : mixed_ctx cell same D = true -> run (refl_ cell) D ls = Some st -> mixed_sub cell same (image st) = true.
+Lemma gone_end_of chosen (a b : Tm K) y u : gone_end chosen a b = Some (y, u) -> (a = var y /\ b = u) \/ (b = var y /\ a = u).
 Proof.
-  revert st. induction D as [|D IH A]; cbn [mixed_ctx run]; [now intros st _ [= <-]|]. intros st h. parts. destruct (run (refl_ cell) D ls) as [s0|]; [|discriminate].
-  specialize (IH s0 H eq_refl). pose proof (proj1 mixed_subst A _ H0 IH) as mA. set (T := subst_ty A (image s0)) in *. clearbody T.
-  assert (step : forall y u B, mixed_ty cell same B = true -> mixed_tm cell same u = true ->
-    (if is_kept s0 y && negb (is_in y (tm_vars u)) then Some (remove (refl_ cell) s0 (len D) y u B) else None) = Some st -> mixed_sub cell same (image st) = true).
-  { intros y u B b t. destruct (_ && _); [|discriminate]. intros [= <-]. cbn [remove image]. rewrite mixed_snoc. pose proof (mixed_set (len D) y u t) as one.
-    rewrite (proj2 (proj2 mixed_subst) _ _ IH one). cbn [andb]. apply mixed_refl; [now apply mixed_subst|exact t]. }
-  unfold take_entry. destruct (label_at ls (len D)) as [[| | |[|]]|]; try discriminate; destruct T as [|B t u|B t u|]; try discriminate;
-    try (intros [= <-]; cbn [leave image]; rewrite mixed_snoc; now rewrite IH); cbn [mixed_ty] in mA; apply andb_true_iff in mA as [b mA]; apply andb_true_iff in mA as [mt mu].
-  - destruct u as [y| |]; try discriminate. now apply step.
-  - destruct t as [y| |]; try discriminate. now apply step.
+  destruct a as [x| |], b as [z| |]; cbn [gone_end]; try discriminate; try (intros [= <- <-]; auto). destruct (if Bool.eqb _ _ then _ else _); intros [= <- <-]; auto.
 Qed.
-Lemma contraction_parts D ls G k l : contraction cell D ls = Some (G, k, l) -> exists st, run (refl_ cell) D ls = Some st /\
-  let new := arguments (map (fun i => var (place i (kept st))) (seq 0 (len D))) in
-  G = context (map (fun e => subst_ty (snd e) new) (kept st)) /\ k = compose (image st) new /\ l = arguments (map (fun e => var (fst e)) (kept st)).
-Proof. unfold contraction, contract. destruct (run (refl_ cell) D ls) as [st|]; [|discriminate]. intros [= <- <- <-]. exists st. now repeat split. Qed.
-Lemma mixed_contraction D ls G k l : mixed_ctx cell same D = true -> contraction cell D ls = Some (G, k, l) -> mixed_sub cell same k = true.
+Lemma take_parts r chosen (D : Ctx K) s c s' : take r chosen D s c = Some s' -> exists B a b y u, subst_ty (entry D c) s = eqv B a b /\ gone_end chosen a b = Some (y, u) /\ is_in y (tm_vars u) = false /\ is_in c (ty_vars (eqv B a b)) = false /\ s' = compose s (step r (len D) y c B u).
 Proof.
-  intros h c. destruct (contraction_parts _ _ _ _ _ c) as [st [r [-> [-> _]]]]. apply mixed_subst; [now apply (mixed_run D ls)|]. now apply mixed_arguments.
+  unfold take. destruct (subst_ty (entry D c) s) as [|B a b|B a b|]; try discriminate. destruct (gone_end chosen a b) as [[y u]|] eqn:e; [|discriminate]. destruct (_ || _) eqn:o; [discriminate|]. apply orb_false_iff in o as [o1 o2]. intros [= <-]. exists B, a, b, y, u. auto.
 Qed.
-
 (* The same with extra heads *)
 Section MixedWith.
 Context (extra : K -> bool).
@@ -116,104 +109,127 @@ Lemma mixed_boundary_w A : mixed_ty_with cell same extra A = true -> mixed_sub_w
 Proof. unfold boundary. induction A as [|B IH t u|B IH t u|]; cbn [mixed_ty_with sphere]; try reflexivity; intros h; parts; destruct (sphere B) as [[P G] s]; cbn [fst snd] in *; 
   change ((mixed_sub_with cell same extra s && mixed_tm_with cell same extra t) && mixed_tm_with cell same extra u = true); rewrite !andb_true_iff; auto. Qed.
 Lemma mixed_coherence_w r D A s : mixed_sub_with cell same extra s = true -> mixed_tm_with cell same extra (coherence cell r D A s) = true.
-Proof. intros h. unfold coherence. destruct (contract r D (labels_for r D)) as [[[G k] l]|]; cbn; [|exact h]. unfold is_plain. now rewrite name_refl. Qed.
+Proof. intros h. unfold coherence. destruct (contract r all D) as [[[G k] l]|]; cbn; [|exact h]. unfold is_plain. now rewrite name_refl. Qed.
 Lemma mixed_refl_w B u : mixed_ty_with cell same extra B = true -> mixed_tm_with cell same extra u = true -> mixed_tm_with cell same extra (refl_ cell B u) = true.
 Proof. intros b t. unfold refl_. cbn [refl_at]. apply mixed_coherence_w. rewrite mixed_snoc_w. now rewrite mixed_boundary_w, t. Qed.
 Lemma mixed_set_w n y u : mixed_tm_with cell same extra u = true -> mixed_sub_with cell same extra (set_var n y u) = true.
 Proof. intros h. apply mixed_arguments_w. intros i. destruct (Nat.eqb i y); [exact h|reflexivity]. Qed.
-Lemma mixed_run_w D ls st : mixed_ctx_with cell same extra D = true -> run (refl_ cell) D ls = Some st -> mixed_sub_with cell same extra (image st) = true.
+Lemma mixed_entry_w (D : Ctx K) c : mixed_ctx_with cell same extra D = true -> mixed_ty_with cell same extra (entry D c) = true.
+Proof. unfold entry. induction D as [|D IH A]; cbn [mixed_ctx_with lookup]; [reflexivity|]. intros h. parts. destruct (Nat.eqb c (len D)); auto. Qed.
+Lemma mixed_step_w n y c B u : mixed_ty_with cell same extra B = true -> mixed_tm_with cell same extra u = true -> mixed_sub_with cell same extra (step (refl_ cell) n y c B u) = true.
 Proof.
-  revert st. induction D as [|D IH A]; cbn [mixed_ctx_with run]; [now intros st _ [= <-]|]. intros st h. parts. destruct (run (refl_ cell) D ls) as [s0|]; [|discriminate].
-  specialize (IH s0 H eq_refl). pose proof (proj1 mixed_subst_w A _ H0 IH) as mA. set (T := subst_ty A (image s0)) in *. clearbody T.
-  assert (step : forall y u B, mixed_ty_with cell same extra B = true -> mixed_tm_with cell same extra u = true ->
-    (if is_kept s0 y && negb (is_in y (tm_vars u)) then Some (remove (refl_ cell) s0 (len D) y u B) else None) = Some st -> mixed_sub_with cell same extra (image st) = true).
-  { intros y u B b t. destruct (_ && _); [|discriminate]. intros [= <-]. cbn [remove image]. rewrite mixed_snoc_w. pose proof (mixed_set_w (len D) y u t) as one.
-    rewrite (proj2 (proj2 mixed_subst_w) _ _ IH one). cbn [andb]. apply mixed_refl_w; [now apply mixed_subst_w|exact t]. }
-  unfold take_entry. destruct (label_at ls (len D)) as [[| | |[|]]|]; try discriminate; destruct T as [|B t u|B t u|]; try discriminate;
-    try (intros [= <-]; cbn [leave image]; rewrite mixed_snoc_w; now rewrite IH); cbn [mixed_ty_with] in mA; apply andb_true_iff in mA as [b mA]; apply andb_true_iff in mA as [mt mu].
-  - destruct u as [y| |]; try discriminate. now apply step.
-  - destruct t as [y| |]; try discriminate. now apply step.
+  intros mB mu. unfold step, put. apply mixed_arguments_w. intros i. destruct (Nat.eqb i c); [|destruct (Nat.eqb i y); [exact mu|reflexivity]]. apply mixed_refl_w; [|exact mu]. apply mixed_subst_w; [exact mB|now apply mixed_set_w].
 Qed.
-Lemma mixed_contraction_w D ls G k l : mixed_ctx_with cell same extra D = true -> contraction cell D ls = Some (G, k, l) -> mixed_sub_with cell same extra k = true.
+Lemma mixed_reduce_w chosen D fuel : mixed_ctx_with cell same extra D = true -> forall s s', mixed_sub_with cell same extra s = true -> reduce (refl_ cell) chosen fuel D s = Some s' -> mixed_sub_with cell same extra s' = true.
 Proof.
-  intros h c. destruct (contraction_parts _ _ _ _ _ c) as [st [r [-> [-> _]]]]. apply mixed_subst_w; [now apply (mixed_run_w D ls)|]. now apply mixed_arguments_w.
+  intros mD. induction fuel as [|fuel IH]; intros s s' ms; cbn [reduce]; destruct (next chosen D s) as [c|]; try discriminate; try (intros [= <-]; exact ms).
+  destruct (take _ _ _ _ _) as [s1|] eqn:t; [|discriminate]. apply IH. apply take_parts in t as (B & a & b & y & u & e & g & _ & _ & ->). pose proof (proj1 mixed_subst_w _ _ (mixed_entry_w D c mD) ms) as m1. rewrite e in m1. cbn [mixed_ty_with] in m1. parts.
+  apply mixed_subst_w; [exact ms|]. apply mixed_step_w; [assumption|]. apply gone_end_of in g as [[_ <-]|[_ <-]]; assumption.
+Qed.
+Lemma mixed_ids_w n : mixed_sub_with cell same extra (ids n) = true. Proof. induction n as [|n IH]; [reflexivity|]. change (mixed_sub_with cell same extra (sub_extend (ids n) (var n)) = true). now rewrite mixed_snoc_w, IH. Qed.
+Lemma mixed_contraction_w chosen D G k l : mixed_ctx_with cell same extra D = true -> contraction cell chosen D = Some (G, k, l) -> mixed_sub_with cell same extra k = true.
+Proof.
+  intros h c. apply contract_names in c as (s & xs & r & _ & _ & _ & -> & _). apply mixed_subst_w; [exact (mixed_reduce_w _ _ _ h _ _ (mixed_ids_w _) r)|now apply mixed_arguments_w].
 Qed.
 End MixedWith.
+Lemma mixed_contraction chosen D G k l : mixed_ctx cell same D = true -> contraction cell chosen D = Some (G, k, l) -> mixed_sub cell same k = true.
+Proof. rewrite <- mixed_none_ctx, <- (proj2 (mixed_none cell same)). apply mixed_contraction_w. Qed.
 
-(* Contraction commutes with every map that commutes with refl_ and brings in no
-   variables. If the map reverses a type t ≡ u, a cell of that type is contracted
-   from its other end: gone true and gone false are exchanged. *)
-Definition turn_label (back : bool) (l : label) : label := match l with gone b => gone (if back then negb b else b) | l => l end.
-Section Turn.
-Context (back : nat -> bool).
-Definition turn_at (T : Ty K) (l : label) : label := match T with eqv B _ _ => turn_label (back (dim B)) l | _ => l end.
-Definition turn_labels (D : Ctx K) (ls : labels) : labels := map (fun e => (fst e, match lookup D (fst e) with Some T => turn_at T (snd e) | None => snd e end)) ls.
-End Turn.
+(* Contraction commutes with every map that commutes with refl_, brings in no
+   variables, and sends no other term to a variable. A map may reverse the types
+   t ≡ u: the end that goes is the same. *)
+Definition is_eqv (A : Ty K) : bool := match A with eqv _ _ _ => true | _ => false end.
 Section Commute.
-Context (m : @table_map K K) (free : forall t, incl (tm_vars (map_tm m t)) (tm_vars t)).
+Context (m : @table_map K K) (free : forall t, incl (tm_vars (map_tm m t)) (tm_vars t)) (free_ty : forall A, incl (ty_vars (map_ty m A)) (ty_vars A)).
+Context (solid : forall t, is_var (map_tm m t) = is_var t).
 Context (fine : Tm K -> Prop) (fine_before : forall t s, fine (subst_tm t s) -> fine t).
 Hypothesis refl_map : forall B u, fine (refl_ cell B u) -> map_tm m (refl_ cell B u) = refl_ cell (map_ty m B) (map_tm m u).
+(* The types that a table declares go to types that are not cells. *)
+Hypothesis declared : forall k ix s, dim (map_ty m (tformer k ix s)) = 0.
 Fixpoint all_fine (s : Sub K) : Prop := match s with sub_empty => True | sub_extend s t => all_fine s /\ fine t end.
 Lemma all_fine_before r s : all_fine (compose r s) -> all_fine r.
 Proof. induction r as [|r IH t]; cbn; [auto|]. intros [a b]. split; [auto|]. now apply fine_before in b. Qed.
-Lemma turn_label_at D ls c : label_at (turn_labels (reverse m) D ls) c = option_map (fun l => match lookup D c with Some T => turn_at (reverse m) T l | None => l end) (label_at ls c).
-Proof.
-  unfold label_at, turn_labels. induction ls as [|[i l] ls IH]; [reflexivity|]. cbn [map find fst snd]. destruct (Nat.eqb_spec c i) as [->|_]; [reflexivity|exact IH].
-Qed.
+Lemma fine_at s i : all_fine s -> i < sub_len s -> fine (sub_lookup s i).
+Proof. induction s as [|s IH t]; cbn [sub_len sub_lookup all_fine]; [lia|]. intros [a b] h. destruct (Nat.eqb_spec i (sub_len s)); [exact b|apply IH; [exact a|lia]]. Qed.
 Lemma map_set n y u : map_sub m (set_var n y u) = set_var n y (map_tm m u).
 Proof. unfold set_var. rewrite map_arguments, map_map. f_equal. apply map_ext. intros i. now destruct (Nat.eqb i y). Qed.
-Definition map_entries : list (nat * Ty K) -> list (nat * Ty K) := map (fun e => (fst e, map_ty m (snd e))).
-Definition map_state (st : @state K) : state := {| kept := map_entries (kept st); image := map_sub m (image st) |}.
-Lemma place_map y es : place y (map_entries es) = place y es.
-Proof. induction es as [|[x A] es IH]; [reflexivity|]. cbn. now rewrite <- IH. Qed.
-Lemma kept_map st y : is_kept (map_state st) y = is_kept st y.
-Proof. unfold is_kept, map_state, map_entries. cbn [kept]. induction (kept st) as [|[x A] es IH]; [reflexivity|]. cbn. now rewrite IH. Qed.
-Lemma remove_map st c y u B : fine (refl_ cell (subst_ty B (set_var c y u)) u) ->
-  map_state (remove (refl_ cell) st c y u B) = remove (refl_ cell) (map_state st) c y (map_tm m u) (map_ty m B).
-Proof.
-  intros h. unfold remove, map_state. cbn [kept image]. f_equal.
-  - unfold map_entries. rewrite !map_map. cbn [fst snd]. induction (kept st) as [|[x A] es IH]; [reflexivity|]. cbn [filter map fst snd].
-    destruct (negb (Nat.eqb y x)); cbn [map fst snd]; [|exact IH]. now rewrite IH, map_subst, map_set.
-  - match goal with |- map_sub m (sub_extend ?r ?t) = _ => change (sub_extend (map_sub m r) (map_tm m t) = sub_extend (compose (map_sub m (image st)) (set_var c y (map_tm m u))) (refl_ cell (subst_ty (map_ty m B) (set_var c y (map_tm m u))) (map_tm m u))) end.
-    now rewrite map_compose, refl_map, map_subst, map_set.
-Qed.
 Lemma eqv_map A t u : map_ty m (eqv A t u) = if reverse m (dim A) then eqv (map_ty m A) (map_tm m u) (map_tm m t) else eqv (map_ty m A) (map_tm m t) (map_tm m u).
 Proof. reflexivity. Qed.
-Lemma run_map ls D : forall ls' st, (forall c, c < len D -> label_at ls' c = label_at (turn_labels (reverse m) D ls) c) ->
-  run (refl_ cell) D ls = Some st -> all_fine (image st) -> run (refl_ cell) (map_ctx m D) ls' = Some (map_state st).
+Lemma arr_map A t u : map_ty m (arr A t u) = if reverse m (dim A) then arr (map_ty m A) (map_tm m u) (map_tm m t) else arr (map_ty m A) (map_tm m t) (map_tm m u).
+Proof. reflexivity. Qed.
+Lemma dim_kept A : dim (map_ty m A) = dim A.
+Proof. induction A as [|B IH t u|B IH t u|k ix s]; [reflexivity| | |apply declared]; [rewrite arr_map|rewrite eqv_map]; destruct (reverse m (dim B)); cbn [dim]; now rewrite IH. Qed.
+Lemma eqv_kept A : is_eqv (map_ty m A) = is_eqv A.
 Proof.
-  induction D as [|D IH A]; cbn [run]; [now intros ls' st _ [= <-]|]. intros ls' st same_labels h ok. destruct (run (refl_ cell) D ls) as [s0|]; [|discriminate].
-  change (map_ctx m (extend D A)) with (extend (map_ctx m D) (map_ty m A)). cbn [run]. rewrite map_len.
-  assert (before : all_fine (image s0)).
-  { unfold take_entry in h. set (T := subst_ty A (image s0)) in h. clearbody T. destruct (label_at ls (len D)) as [[| | |[|]]|]; try discriminate; destruct T as [|B t u|B t u|]; try discriminate;
-      try (injection h as <-; exact (proj1 ok)).
-    - destruct u as [y| |]; try discriminate. destruct (_ && _); [|discriminate]. injection h as <-. exact (all_fine_before _ _ (proj1 ok)).
-    - destruct t as [y| |]; try discriminate. destruct (_ && _); [|discriminate]. injection h as <-. exact (all_fine_before _ _ (proj1 ok)). }
-  rewrite (IH ls' s0); [|intros c below; rewrite same_labels by (cbn [len]; lia); rewrite !turn_label_at; cbn [lookup]; destruct (Nat.eqb_spec c (len D)); [lia|reflexivity]|reflexivity|exact before].
-  cbn [map_state image]. rewrite <- map_subst. rewrite same_labels by (cbn [len]; lia). rewrite turn_label_at. cbn [lookup]. rewrite Nat.eqb_refl.
-  assert (turn : forall l, turn_at (reverse m) A l = turn_at (reverse m) (subst_ty A (image s0)) l) by (intros l; destruct A; cbn [subst_ty turn_at]; now rewrite ?dim_subst).
-  set (T := subst_ty A (image s0)) in *. clearbody T.
-  assert (leaves : forall T, Some (leave s0 (len D) T) = Some st -> Some (leave (map_state s0) (len D) (map_ty m T)) = Some (map_state st)).
-  { intros T' [= <-]. unfold leave, map_state, map_entries. cbn [kept image]. now rewrite map_app. }
-  assert (step : forall y u B, (if is_kept s0 y && negb (is_in y (tm_vars u)) then Some (remove (refl_ cell) s0 (len D) y u B) else None) = Some st ->
-    (if is_kept (map_state s0) y && negb (is_in y (tm_vars (map_tm m u))) then Some (remove (refl_ cell) (map_state s0) (len D) y (map_tm m u) (map_ty m B)) else None) = Some (map_state st)).
-  { intros y u B. rewrite kept_map. destruct (is_kept s0 y); [|discriminate]. destruct (is_in y (tm_vars u)) eqn:no; [discriminate|].
-    assert (no' : is_in y (tm_vars (map_tm m u)) = false).
-    { apply not_true_is_false. intros yes. apply not_true_iff_false in no. apply no. unfold is_in in *. apply existsb_exists in yes as [x [here e]]. apply existsb_exists. exists x. split; [exact (free u x here)|exact e]. }
-    rewrite no'. cbn [andb negb]. intros [= <-]. rewrite <- remove_map; [reflexivity|exact (proj2 ok)]. }
-  unfold take_entry in *. destruct (label_at ls (len D)) as [l|]; cbn [option_map]; [rewrite turn|now apply leaves].
-  destruct l as [| | |[|]]; try discriminate; destruct T as [|B t u|B t u|]; try discriminate; cbn [turn_at turn_label]; rewrite eqv_map.
-  - destruct u as [y| |]; try discriminate. destruct (reverse m (dim B)); cbn [negb]; now apply step.
-  - destruct t as [y| |]; try discriminate. destruct (reverse m (dim B)); cbn [negb]; now apply step.
+  destruct A as [|B t u|B t u|k ix s]; [reflexivity| | |]; [rewrite arr_map; now destruct (reverse m (dim B))|rewrite eqv_map; now destruct (reverse m (dim B))|].
+  pose proof (declared k ix s) as d. now destruct (map_ty m (tformer k ix s)).
 Qed.
-Theorem contraction_commutes D ls G k l : contraction cell D ls = Some (G, k, l) -> all_fine k ->
-  contraction cell (map_ctx m D) (turn_labels (reverse m) D ls) = Some (map_ctx m G, map_sub m k, l).
+Lemma lookup_map (D : Ctx K) c : lookup (map_ctx m D) c = option_map (map_ty m) (lookup D c).
+Proof. induction D as [|D IH A]; [reflexivity|]. change (map_ctx m (extend D A)) with (extend (map_ctx m D) (map_ty m A)). cbn [lookup]. rewrite map_len, IH. now destruct (Nat.eqb c (len D)). Qed.
+Lemma entry_map (D : Ctx K) c : entry (map_ctx m D) c = map_ty m (entry D c).
+Proof. unfold entry. rewrite lookup_map. now destruct (lookup D c). Qed.
+Lemma sub_lookup_map s i : sub_lookup (map_sub m s) i = map_tm m (sub_lookup s i).
+Proof. induction s as [|s IH t]; [reflexivity|]. change (map_sub m (sub_extend s t)) with (sub_extend (map_sub m s) (map_tm m t)). cbn [sub_lookup]. rewrite map_sub_len, IH. now destruct (Nat.eqb i (sub_len s)). Qed.
+Lemma left_map s x : is_left (map_sub m s) x = is_left s x.
+Proof. unfold is_left. rewrite sub_lookup_map. pose proof (solid (sub_lookup s x)) as h. destruct (sub_lookup s x) as [y| |]; [reflexivity|..]; now destruct (map_tm m _). Qed.
+Lemma to_go_map chosen D s c : to_go chosen (map_ctx m D) (map_sub m s) c = to_go chosen D s c.
 Proof.
-  intros c ok. destruct (contraction_parts _ _ _ _ _ c) as [st [r [-> [-> ->]]]]. apply all_fine_before in ok.
-  unfold contraction, contract. rewrite (run_map ls D _ _ (fun _ _ => eq_refl) r ok), map_len. cbn [kept image map_state].
-  assert (new : arguments (map (fun i => var (place i (map_entries (kept st)))) (seq 0 (len D))) = map_sub m (arguments (map (fun i => var (K := K) (place i (kept st))) (seq 0 (len D))))).
-  { rewrite map_arguments, map_map. f_equal. apply map_ext. intros i. now rewrite place_map. }
-  rewrite new, map_compose, map_context. unfold map_entries. rewrite !map_map. cbn [fst snd]. do 3 f_equal. f_equal. apply map_ext. intros e. now rewrite map_subst.
+  unfold to_go. rewrite left_map, lookup_map. do 2 f_equal. destruct (lookup D c) as [A|]; [|reflexivity]. pose proof (eqv_kept A) as h. cbn [option_map]. now destruct (map_ty m A), A.
+Qed.
+Lemma level_map D c : level (map_ctx m D) c = level D c.
+Proof. unfold level. rewrite lookup_map. destruct (lookup D c); [apply dim_kept|reflexivity]. Qed.
+Lemma next_map chosen D s : next chosen (map_ctx m D) (map_sub m s) = next chosen D s.
+Proof.
+  unfold next. rewrite map_len, (filter_ext _ _ (to_go_map chosen D s)). generalize (filter (to_go chosen D s) (seq 0 (len D))) as cs. induction cs as [|c cs IH]; [reflexivity|]. cbn [highest]. rewrite IH. destruct (highest D cs); [|reflexivity]. now rewrite !level_map.
+Qed.
+Lemma gone_end_sym chosen (a b : Tm K) : gone_end chosen a b = gone_end chosen b a.
+Proof.
+  destruct a as [x| |], b as [z| |]; try reflexivity. cbn [gone_end]. destruct (chosen x), (chosen z); cbn [Bool.eqb]; try reflexivity; destruct (Nat.ltb_spec x z), (Nat.ltb_spec z x); try reflexivity; try lia; now replace z with x by lia.
+Qed.
+Lemma gone_end_map chosen (a b : Tm K) : gone_end chosen (map_tm m a) (map_tm m b) = option_map (fun e => (fst e, map_tm m (snd e))) (gone_end chosen a b).
+Proof.
+  pose proof (solid a) as ha. pose proof (solid b) as hb. destruct a as [x| |], b as [z| |];
+    [change (map_tm m (var x)) with (@var K x); change (map_tm m (var z)) with (@var K z); cbn [gone_end]; now destruct (if Bool.eqb _ _ then _ else _)|..]; cbn [gone_end option_map]; 
+    repeat match goal with |- context [map_tm m (var ?x)] => change (map_tm m (var x)) with (@var K x) end; destruct (map_tm m _); try discriminate; try reflexivity; destruct (map_tm m _); try discriminate; reflexivity.
+Qed.
+Lemma step_map n y c B u : fine (refl_ cell (subst_ty B (set_var n y u)) u) -> map_sub m (step (refl_ cell) n y c B u) = step (refl_ cell) n y c (map_ty m B) (map_tm m u).
+Proof.
+  intros f. unfold step, put. rewrite map_arguments, map_map. f_equal. apply map_ext. intros i. destruct (Nat.eqb i c); [|now destruct (Nat.eqb i y)]. now rewrite refl_map, map_subst, map_set.
+Qed.
+Lemma not_in_map y (u : list nat) v : incl v u -> is_in y u = false -> is_in y v = false.
+Proof. intros h e. destruct (is_in y v) eqn:g; [|reflexivity]. apply is_in_ok, h, is_in_ok in g. congruence. Qed.
+Lemma take_map chosen D s c s' : sub_len s = len D -> c < len D -> sub_lookup s c = var c -> take (refl_ cell) chosen D s c = Some s' -> all_fine s' -> take (refl_ cell) chosen (map_ctx m D) (map_sub m s) c = Some (map_sub m s').
+Proof.
+  intros L lc sc t f. apply take_parts in t as (B & a & b & y & u & e & g & o1 & o2 & ->).
+  assert (fr : fine (refl_ cell (subst_ty B (set_var (len D) y u)) u)).
+  { pose proof (fine_at _ c f ltac:(rewrite compose_len; lia)) as h. rewrite compose_at, sc in h by lia. cbn [subst_tm] in h. unfold step in h. now rewrite put_at, Nat.eqb_refl in h by exact lc. }
+  unfold take. rewrite entry_map, <- map_subst, e, eqv_map.
+  assert (g' : gone_end chosen (map_tm m a) (map_tm m b) = Some (y, map_tm m u)) by (now rewrite gone_end_map, g).
+  assert (o3 : is_in y (tm_vars (map_tm m u)) = false) by exact (not_in_map _ _ _ (free u) o1).
+  assert (o4 : is_in c (ty_vars (map_ty m (eqv B a b))) = false) by exact (not_in_map _ _ _ (free_ty _) o2). rewrite eqv_map in o4.
+  assert (k : compose (map_sub m s) (step (refl_ cell) (len (map_ctx m D)) y c (map_ty m B) (map_tm m u)) = map_sub m (compose s (step (refl_ cell) (len D) y c B u))) by (now rewrite map_len, map_compose, step_map).
+  destruct (reverse m (dim B)); [rewrite gone_end_sym|]; now rewrite g', o3, o4, <- k.
+Qed.
+Lemma take_len r chosen (D : Ctx K) s c s' : take r chosen D s c = Some s' -> sub_len s' = sub_len s.
+Proof. intros t. apply take_parts in t as (B & a & b & y & u & _ & _ & _ & _ & ->). apply compose_len. Qed.
+Lemma reduce_map chosen D fuel : forall s s', sub_len s = len D -> reduce (refl_ cell) chosen fuel D s = Some s' -> all_fine s' ->
+  all_fine s /\ reduce (refl_ cell) chosen fuel (map_ctx m D) (map_sub m s) = Some (map_sub m s').
+Proof.
+  induction fuel as [|fuel IH]; intros s s' L; cbn [reduce]; rewrite next_map; pose proof (next_ok chosen D s) as nx; destruct (next chosen D s) as [c|]; try discriminate; try (intros [= <-] f; now split).
+  destruct (take _ _ _ _ _) as [s1|] eqn:t; [|discriminate]. intros h f. destruct (IH s1 s' ltac:(now rewrite (take_len _ _ _ _ _ _ t)) h f) as [f1 h1]. split.
+  - pose proof t as t'. apply take_parts in t' as (B & a & b & y & u & _ & _ & _ & _ & ->). exact (all_fine_before _ _ f1).
+  - destruct nx as [lc [gc _]]. apply to_go_ok in gc as [_ [sc _]]. now rewrite (take_map chosen D s c s1 L lc sc t f1).
+Qed.
+Lemma map_ids n : map_sub m (ids n) = ids n.
+Proof. induction n as [|n IH]; [reflexivity|]. change (sub_extend (map_sub m (ids n)) (var n) = sub_extend (ids n) (var n)). now rewrite IH. Qed.
+Theorem contraction_commutes chosen D G k l : contraction cell chosen D = Some (G, k, l) -> all_fine k ->
+  contraction cell chosen (map_ctx m D) = Some (map_ctx m G, map_sub m k, l).
+Proof.
+  unfold contraction, contract. destruct (reduce _ _ _ D _) as [s|] eqn:r; [|discriminate]. intros [= <- <- <-] ok. apply all_fine_before in ok.
+  destruct (reduce_map chosen D _ _ _ (ids_len _) r ok) as [_ r']. rewrite map_ids in r'. rewrite map_len, r'.
+  assert (e : left_over (map_ctx m D) (map_sub m s) = left_over D s) by (unfold left_over; rewrite map_len; apply filter_ext; intros x; apply left_map). rewrite e.
+  set (new := arguments _). assert (n' : map_sub m new = new) by (unfold new; rewrite map_arguments, map_map; reflexivity).
+  rewrite map_context, map_map, map_compose, n'. do 4 f_equal. apply map_ext. intros x. now rewrite entry_map, map_subst, map_compose, n'.
 Qed.
 End Commute.
 
@@ -226,6 +242,8 @@ Hypothesis to_coherence : forall D0 A0 D A s, coh_image m D0 A0 D A s = coh D A 
 Hypothesis cell_image : forall c ix0 ix r, rows c ix = Some r ->
   tm_image m (cell c) ix0 ix = Some (len (arity r), former (cell c) ix (ids (len (arity r)))).
 Hypothesis type_image : forall k ix n A, ty_image m k ix = Some (n, A) -> exists l iy s, A = tformer l iy s.
+(* No term but a variable goes to a variable. *)
+Hypothesis solid_image : forall k ix0 ix n t, tm_image m k ix0 ix = Some (n, t) -> is_var t = false.
 Lemma map_arr A t u : map_ty m (arr A t u) = arr (map_ty m A) (map_tm m t) (map_tm m u).
 Proof. change (directed (reverse m (dim A)) (map_ty m A) (map_tm m t) (map_tm m u) = arr (map_ty m A) (map_tm m t) (map_tm m u)). now rewrite kept_. Qed.
 Lemma map_eqv A t u : map_ty m (eqv A t u) = eqv (map_ty m A) (map_tm m t) (map_tm m u).
@@ -253,15 +271,15 @@ Definition fixed (p : premise K) : Prop := match p with
 Fixpoint all_fixed hs : Prop := match hs with [] => True | p :: hs => fixed p /\ all_fixed hs end.
 Lemma index_fixed ix r : rows plain_name ix = Some r -> all_fixed (given r) -> map_data m ix = ix /\ map_row m r = r.
 Proof.
-  destruct ix as [|D ls [| |A [|G0 [|? ?] [| |A0 [| | | |keep [| | | |]]| |]| | |]| |]| | |]; try discriminate. cbn [coh_rows_with]; rewrite ?mixed_none_ctx, ?mixed_none_ty.
-  destruct (contraction cell D ls) as [[[G k0] l]|] eqn:c; [|discriminate]. set (k := compose k0 (reordering l keep)). destruct (_ && _) eqn:e; [|discriminate]. intros [= <-]. unfold given. cbn [premises arity result all_fixed fixed].
+  destruct ix as [|D [|? ?] [| |A [|G0 [|? ?] [| |A0 [| | | |keep [| | | |]]| |]| | |]| |]| | |]; try discriminate. cbn [coh_rows_with]; rewrite ?mixed_none_ctx, ?mixed_none_ty.
+  destruct (contraction cell all D) as [[[G k0] l]|] eqn:c; [|discriminate]. set (k := compose k0 (reordering l keep)). destruct (_ && _) eqn:e; [|discriminate]. intros [= <-]. unfold given. cbn [premises arity result all_fixed fixed].
   intros [[fD fA] [[fG fk] _]]. apply andb_true_iff in e as [e1 e]. apply andb_true_iff in e as [e2 e]. apply andb_true_iff in e as [e3 e]. apply andb_true_iff in e as [mD e]. apply andb_true_iff in e as [mG e]. apply andb_true_iff in e as [mA _].
   apply (eqb_sound K same name_sound) in e3. subst A0. unfold reordered in e1. apply andb_true_iff in e1 as [e1 _]. apply (eqb_sound K same name_sound) in e1.
   assert (mk : mixed_sub_with cell same extra k = true) by (apply mixed_subst_w; [exact (mixed_contraction_w extra _ _ _ _ _ mD c)|now apply mixed_arguments_w]). pose proof (fk mk) as fk'.
   split.
   2: { change (map_row m _) with {| premises := [is_sub (map_ctx m G0) (map_sub m k) (map_ctx m D)]; arity := map_ctx m D; result := map_ty m A |}. now rewrite (fD mD), (fA mA), fk', (fG mG). }
-  match goal with |- map_data m (d_ctx D ls (d_ty A (d_ctx G0 [] (d_ty ?A0 (d_sub ?l d_nil))))) = _ =>
-    change (d_ctx (map_ctx m D) ls (d_ty (map_ty m A) (d_ctx (map_ctx m G0) [] (d_ty (map_ty m A0) (d_sub (map_sub m l) d_nil)))) = index D ls A G0 A0 l) end.
+  match goal with |- map_data m (d_ctx D [] (d_ty A (d_ctx G0 [] (d_ty ?A0 (d_sub ?l d_nil))))) = _ =>
+    change (d_ctx (map_ctx m D) [] (d_ty (map_ty m A) (d_ctx (map_ctx m G0) [] (d_ty (map_ty m A0) (d_sub (map_sub m l) d_nil)))) = index D A G0 A0 l) end.
   rewrite (fD mD), map_subst, (fA mA), fk', (fG mG).
   replace (map_sub m keep) with keep; [reflexivity|]. rewrite e1, map_arguments, map_map. reflexivity.
 Qed.
@@ -277,7 +295,7 @@ Proof.
       apply andb_true_iff in h as [h1 h]; apply andb_true_iff in h as [h2 h3]; [rewrite map_arr|rewrite map_eqv];
       now rewrite (typed_ty _ _ a h1), (typed_tm _ _ _ b h2), (typed_tm _ _ _ c h3).
   - destruct d as [|G D A t u s pas pc pt side wd ty args|G k ix r s found all args]; [reflexivity|..].
-    + cbn [mixed_tm_with]. intros h. destruct (Cones.straight_deep m kept_ to_coherence) as [fty [_ [cx _]]].
+    + cbn [mixed_tm_with]. intros h. destruct (straight_deep m kept_ to_coherence) as [fty [_ [cx _]]].
       pose proof (deep_ok_ctx T D wd pc) as dc. pose proof (deep_ok_ty T D _ ty pt) as dt.
       change (coh_image m D (arr A t u) (map_ctx m D) (map_ty m (arr A t u)) (map_sub m s) = coh D (arr A t u) s). rewrite to_coherence, (cx D dc), (fty _ dt), (typed_sub _ _ _ args h). reflexivity.
     + cbn [mixed_tm_with]. unfold is_plain. intros h. apply andb_true_iff in h as [n h]. apply orb_true_iff in n as [n|n].
@@ -312,16 +330,16 @@ Proof.
   destruct (generic_fixed A) as [p g]. rewrite (map_poles m kept_ type_image), (map_generic m kept_ type_image), (map_boundary m kept_ type_image). repeat split; auto.
   rewrite <- (generic_dim (map_ty m A)), (map_generic m kept_ type_image), g. apply generic_dim.
 Qed.
-Lemma row_arity ix r : rows plain_name ix = Some r -> forall D ls A G0 A0 l, ix = index D ls A G0 A0 l -> arity r = D.
+Lemma row_arity ix r : rows plain_name ix = Some r -> forall D A G0 A0 l, ix = index D A G0 A0 l -> arity r = D.
 Proof.
-  intros found D ls A G0 A0 l ->. unfold index in found. cbn [coh_rows_with] in found; rewrite ?mixed_none_ctx, ?mixed_none_ty in found.
-  destruct (contraction cell D ls) as [[[? ?] ?]|]; [|discriminate]. destruct (_ && _); [|discriminate]. now injection found as <-.
+  intros found D A G0 A0 l ->. unfold index in found. cbn [coh_rows_with] in found; rewrite ?mixed_none_ctx, ?mixed_none_ty in found.
+  destruct (contraction cell all D) as [[[? ?] ?]|]; [|discriminate]. destruct (_ && _); [|discriminate]. now injection found as <-.
 Qed.
 Lemma map_coherence r D A s : settled (coherence cell r D A s) -> sub_len s = len D -> map_tm m (coherence cell r D A s) = coherence cell r D A (map_sub m s).
 Proof.
-  unfold coherence. destruct (contract r D (labels_for r D)) as [[[G k] l]|].
+  unfold coherence. destruct (contract r all D) as [[[G k] l]|].
   - intros [e [r0 found]]; [reflexivity|]. intros length. rewrite (map_row_former plain_name _ _ r0); [now rewrite e|now rewrite e|].
-    now rewrite (row_arity _ _ found _ _ _ _ _ _ eq_refl).
+    now rewrite (row_arity _ _ found _ _ _ _ _ eq_refl).
   - intros _ _. exact (to_coherence empty star empty star (map_sub m s)).
 Qed.
 Lemma map_refl B u : settled (refl_ cell B u) -> map_tm m (refl_ cell B u) = refl_ cell (map_ty m B) (map_tm m u).
@@ -329,13 +347,20 @@ Proof.
   destruct (shape_map B) as [p [g [b d]]]. unfold refl_. rewrite d. cbn [refl_at]. intros h. rewrite p, g, b.
   rewrite map_coherence; [reflexivity|exact h|]. cbn [sub_len len]. now rewrite boundary_len.
 Qed.
-(* So contraction commutes with the map. *)
-Theorem contraction_map D ls G k l : contraction cell D ls = Some (G, k, l) -> all_settled k ->
-  contraction cell (map_ctx m D) ls = Some (map_ctx m G, map_sub m k, l).
+(* A term that is no variable stays none, if no head is mapped to a variable. *)
+Lemma solid t : is_var (map_tm m t) = is_var t.
 Proof.
-  intros c fine. rewrite <- (contraction_commutes m (proj1 (map_vars m to_coherence)) settled settled_before map_refl D ls G k l c fine). f_equal. symmetry.
-  unfold turn_labels. rewrite <- (map_id ls) at 2. apply map_ext. intros [c' x]. cbn [fst snd]. unfold turn_at, turn_label. destruct (lookup D c') as [[| |B t u|]|]; try reflexivity. rewrite kept_. now destruct x.
+  destruct t as [i|D A s|k ix s]; [reflexivity|change (is_var (coh_image m D A (map_ctx m D) (map_ty m A) (map_sub m s)) = false); now rewrite to_coherence|].
+  change (is_var (put_tm (tm_image m k ix (map_data m ix)) (map_sub m s)) = false). unfold put_tm. destruct (tm_image m k ix (map_data m ix)) as [[n t]|] eqn:e; [|reflexivity]. destruct (_ && _); [|reflexivity]. apply still_no_var. exact (solid_image _ _ _ _ _ e).
 Qed.
+Lemma declared k ix s : dim (map_ty m (tformer k ix s)) = 0.
+Proof.
+  change (dim (put_ty (ty_image m k (map_data m ix)) (map_sub m s)) = 0). unfold put_ty. destruct (ty_image m k _) as [[n t]|] eqn:e; [|reflexivity]. destruct (_ && _); [|reflexivity]. rewrite dim_subst. now destruct (type_image _ _ _ _ e) as (? & ? & ? & ->).
+Qed.
+(* So contraction commutes with the map. *)
+Theorem contraction_map chosen D G k l : contraction cell chosen D = Some (G, k, l) -> all_settled k ->
+  contraction cell chosen (map_ctx m D) = Some (map_ctx m G, map_sub m k, l).
+Proof. apply (contraction_commutes m (proj1 (map_vars m to_coherence)) (map_ty_vars m to_coherence) solid settled settled_before map_refl declared). Qed.
 
 Lemma map_arrow_of B a b c : settled (arrow_of cell B a b c) -> map_tm m (arrow_of cell B a b c) = arrow_of cell (map_ty m B) (map_tm m a) (map_tm m b) (map_tm m c).
 Proof.
@@ -352,7 +377,7 @@ Proof.
   intros found all. destruct c as [|co|co].
   - destruct (index_fixed ix r found (typed_all T rowsT extra_fixed _ all)) as [-> ->]. exact found.
   - destruct ix as [|D ls [| |A [|G0 [|? ?] [|P [|? ?] [| |B [| | |b [| | | |q [| | | |]]|]| |]| | |]| | |]| |]| | |]; try discriminate.
-    cbn [coh_rows_with] in found; rewrite ?mixed_none_ctx, ?mixed_none_ty in found. destruct (contraction cell D ls) as [[[G k] l]|] eqn:c; [|discriminate].
+    cbn [coh_rows_with] in found; rewrite ?mixed_none_ctx, ?mixed_none_ty in found. destruct (contraction cell (marked ls) D) as [[[G k] l]|] eqn:c; [|discriminate].
     destruct (_ && _) eqn:e; [|discriminate]. apply andb_true_iff in e as [e1 e]. apply andb_true_iff in e as [e2 e]. apply andb_true_iff in e as [e3 e]. apply andb_true_iff in e as [e4 e5].
     apply (eqb_sound K same name_sound) in e1, e2. subst G. apply negb_true_iff in e4. destruct (of_cells_map A e3 e4) as [f3 f4].
     assert (parts_ : all_settled k /\ map_tm m b = b /\ sub_len k = len D).
@@ -398,8 +423,9 @@ Hypothesis to_coherence : forall D0 A0 D A s, coh_image m D0 A0 D A s = coh D A 
 Hypothesis cell_image : forall c ix0 ix r, rows0 c ix = Some r ->
   tm_image m (cell c) ix0 ix = Some (len (arity r), former (cell c) ix (ids (len (arity r)))).
 Hypothesis type_image : forall k ix n A, ty_image m k ix = Some (n, A) -> exists l iy s, A = tformer l iy s.
+Hypothesis solid_image : forall k ix0 ix n t, tm_image m k ix0 ix = Some (n, t) -> is_var t = false.
 Theorem coh_natural (T : table K) (rowsT : forall ix, term_rows K T (cell plain_name) ix = rows0 plain_name ix) c ix r :
   rows0 c ix = Some r -> ok_all K T (given r) -> rows0 c (map_data m ix) = Some (map_row m r).
-Proof. apply (coh_natural_with (fun _ => false) m kept_ to_coherence cell_image type_image T rowsT). intros k ix' r' s e. discriminate. Qed.
+Proof. apply (coh_natural_with (fun _ => false) m kept_ to_coherence cell_image type_image solid_image T rowsT). intros k ix' r' s e. discriminate. Qed.
 End NoExtra.
 End Natural.

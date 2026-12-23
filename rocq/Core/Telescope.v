@@ -155,6 +155,18 @@ with rooted_sub (s : Sub K) : bool := match s with sub_empty => true | sub_exten
 with rooted_data (d : Data K) : bool := match d with
   | d_nil => true | d_ctx G _ d => rooted_ctx G && rooted_data d | d_ty A d => rooted_ty A && rooted_data d
   | d_tm t d => rooted_tm t && rooted_data d | d_sub s d => rooted_sub s && rooted_data d end.
+(* Substitution keeps this *)
+Lemma rooted_at s i : rooted_sub s = true -> rooted_tm (sub_lookup s i) = true.
+Proof. induction s as [|s IH t]; cbn [rooted_sub sub_lookup]; [reflexivity|]. intros h. apply andb_true_iff in h as [a b]. destruct (Nat.eqb i (sub_len s)); auto. Qed.
+Theorem rooted_subst :
+  (forall A, rooted_ty A = true -> forall s, rooted_sub s = true -> rooted_ty (subst_ty A s) = true) /\
+  (forall t, rooted_tm t = true -> forall s, rooted_sub s = true -> rooted_tm (subst_tm t s) = true) /\
+  (forall G : Ctx K, True) /\ (forall r, rooted_sub r = true -> forall s, rooted_sub s = true -> rooted_sub (compose r s) = true) /\ (forall d : Data K, True).
+Proof.
+  apply syntax_data_ind; intros; try exact I; cbn [rooted_ty rooted_tm rooted_sub subst_ty subst_tm compose] in *; try discriminate; try reflexivity;
+    try (now apply rooted_at); repeat match goal with H : _ && _ = true |- _ => apply andb_true_iff in H as [? ?] end;
+    rewrite ?compose_len; repeat (apply andb_true_iff; split); auto.
+Qed.
 Context (defs : @definitions K) (apart : separate T defs).
 Local Notation m := (unfold T defs).
 Theorem rooted_fixed :

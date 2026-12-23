@@ -95,6 +95,8 @@ If there are more inputs, t : (L, P, Q, R ▸ Z) with blocks P and Q that are no
 
 For a transformation, that is t : (B, ⟦D¹⟧ ▸ C), t mix(B|⟦D¹⟧) says that t is pseudo.
 
+For a cell between multimaps, mix(P|Q) is asked of the cell itself, read as a multimap with one more input. It is not enough that its two ends have it: a transformation between functors on A × W that is given on (A, W) can have directed mixed cells of its own.
+
 ## 8.2 The universal multimaps
 
 The objects of this chapter come with the multimaps of their signatures:
@@ -126,7 +128,7 @@ Each line says that composing with a fixed multimap is an equivalence between tw
 | marked | (Φ ▸ A\ᵐC) | (A, Φ ▸ C) with mix(A\|Φ) | e^m |
 | shape pair | (L, ⟦Δ ⊗ Θ⟧, R ▸ Z) | (L, ⟦Δ⟧, ⟦Θ⟧, R ▸ Z) | p |
 
-"Correspond" means up to ≡ and in every dimension: there is a multimap on the left for each one on the right, and cells between two on the left are the same as cells between their images. κ is the multimap with the two projections as components.
+"Correspond" means up to ≡ and in every dimension: there is a multimap on the left for each one on the right, and cells between two on the left are the same as cells between their images. In the rows with mix, these cells have mix too (§8.1). κ is the multimap with the two projections as components.
 
 **Where they come from.** *Left*, *right*, *pair* and *marked* are the rule for signatures at the definitions of §8.0. For *pair* with nonempty L and R, first pass L and R into the target, by *left* and *right*. *Unit* is (A1), *product* is (C1′), and *shape pair* is (tensor).
 
@@ -146,7 +148,7 @@ Each line says that composing with a fixed multimap is an equivalence between tw
 
 **The question.** Do the rules of this chapter give new operations on cells of an ω-category?
 
-A *pure* multimap is one from shapes ⟦Δ₁⟧, …, ⟦Δₖ⟧ to a shape ⟦Θ⟧, with no hypotheses. The answer is that pure multimaps are exactly the Δ₁ ⊗ … ⊗ Δₖ-diagrams in the free ω-category on Θ, up to invertible cells. So one gets what CaTT gives in one hom, and nothing else. It is proved under the assumption that every cell of ⟦Θ⟧ comes from CaTT (chapter 3, §3.10).
+A *pure* multimap is one from shapes ⟦Δ₁⟧, …, ⟦Δₖ⟧ to a shape ⟦Θ⟧, with no hypotheses. The answer is that pure multimaps are exactly the Δ₁ ⊗ … ⊗ Δₖ-diagrams in the free ω-category on Θ, up to invertible cells. So one gets what CaTT gives in one hom, and nothing else. It is proved from canonicity, that every cell of ⟦Θ⟧ comes from CaTT (chapter 3, §3.10).
 
 *A point to note.* These diagrams are more than the substitutions of the kernel's contexts. In ⟦D² ∨ D²⟧, with the two 2-cells composed along an object of this ω-category, interchange holds in both directions, since we are inside one object (chapter 2, §2.3 (c)).
 
@@ -160,13 +162,13 @@ The side condition of chapter 2 and the type ≡ of chapter 3 are the same as be
 
 A duality D_J reverses the cells whose dimension is in J (chapter 2, §2.7).
 - **Reversing maps** has no meaning for multimaps, since a map with several inputs becomes one with several outputs. So 1 ∉ J, and only the ω-categories themselves are dualised. Let X^K be X with the cells of dimension in K reversed.
-- **The mirror.** For K the odd or the even dimensions, (X ⊗ Y)^K ≅ Y^K ⊗ X^K. The mirror sends (X₁, …, Xₙ ▸ Z) to (Xₙ^K, …, X₁^K ▸ Z^K). It exchanges A\C with C^K/A^K, and lax with oplax. For odd K, the usual op, it is a symmetry of the rules.
+- **The mirror.** For K the odd or the even dimensions, (X ⊗ Y)^K ≅ Y^K ⊗ X^K. The mirror sends (X₁, …, Xₙ ▸ Z) to (Xₙ^K, …, X₁^K ▸ Z^K). It exchanges A\C with C^K/A^K, and lax with oplax. For odd K it is a symmetry of the rules. This K is the usual op of the ω-category X. A k-cell of X is a (k+1)-cell of 𝒦, so in the numbering of chapter 2 it is J = {2, 4, 6, …}, and not the usual op {1, 3, 5, …} of 𝒦.
 - **The total dual** reverses all cells and keeps the order: (X ⊗ Y)° ≅ X° ⊗ Y°. It sends A\C to A°\C° and keeps lax cells lax. It is a symmetry of the rules, and it exchanges the two kinds of fibration (chapter 9, §9.2).
 
 A derivation can be transported along a symmetry. These are statements about derivations and not rules.
 
 ## 8.8 One sort of objects
 
-Shapes, free objects and all other objects are of one sort, and any object may stand in any place of a multimap. So the following hold by definition: a point ( ▸ C) is a map ⊤ → C, by (A1); a map out of ⟦Θ⟧ is a Θ-diagram; and an input can be discarded, by the row *unit*.
+Shapes, free objects and all other objects are of one sort, and any object may stand in any place of a multimap. So the following hold with no further rule: a point ( ▸ C) is a map ⊤ → C, by (A1); a map out of ⟦Θ⟧ is a Θ-diagram; and an input can be discarded, by the row *unit*.
 
 *Why.* With a separate sort for shapes, one would need a second terminal object, a rule for every shape that connects the two sorts, and a condition on contexts.

@@ -19,6 +19,8 @@ COH_BETA = "--coh-beta" in sys.argv
 FIRST_LAST = "--first-last" in sys.argv   # the first-or-last rule: (lift), (unit), (nat), (nat-beta), with nat at [sigma] as the beta atom
 ARROW_LIFT = "--arrow-lift" in sys.argv   # (lift) and (unit) at arrows between structures (cells-of-structures.md §5): [κ, m] with its two projections, the unit, and g ; [κ, m] compared with [g ; κ, g ; m]
 CELLS = "--cells" in sys.argv   # (lift) and (unit) at a 1-cell of cones (cells-of-structures.md §5): the old shape-pair / Lambda-on-cells row, restored
+NAT_CONTRACT = "--nat-contract" in sys.argv   # (nat) by contraction (sheet §6 since PR 3488): p<h> with (nat-beta) p<1> == p; the naturality cell of a term is p<h> at its unit cell
+SHAPE = "--shape" in sys.argv   # inputs beside the carrier (sheet §6 since PR 3488): (shape) at k-cells, and a cone of operations on a list
 ASSOC = "--assoc" in sys.argv   # orient L's associativity as a rule (a coh step), to close the associativity pairs   # the kernel with the coherence rule and (coh-beta)
 
 # ---- terms: tuples (f, args...) ; variables: strings starting with uppercase
@@ -178,9 +180,36 @@ if FIRST_LAST:
     rule("post-cancel-r", "first-last", T("post", T("inv", "C"), T("post", "C", "X")), "X")
     # beta read backwards along an invertible lift (only formed when [S] is invertible): fl-beta followed by post-cancel-r
     rule("fl-beta-inv", "first-last", T("post", T("inv", T("lift", "S")), T("at", "C", "S")), T("at", "C", T("ups")))
-    rule("nat-beta", "first-last", T("natc", "C", T("id")), T("id"))
-    rule("nat-comp", "first-last", T("natc", "C", T("comp", "A", "B")), T("comp", T("natc", "C", "A"), T("natc", "C", "B")))
-    rule("nat-inv", "first-last", T("natc", "C", T("inv", "A")), T("inv", T("natc", "C", "A")))
+    if NAT_CONTRACT:
+        # tr(P, H) = P<H>: the datum P over (sigma, 1_sigma) carried to (tau, H).  unitc(C): the unit cell of C at 1_sigma.
+        # natc(C, H) is the case where C is the naturality type of a term: the unit cell carried along H.
+        rule("natc-def", "nat", T("natc", "C", "H"), T("tr", T("unitc", "C"), "H"))
+        rule("unitc-id", "nat", T("unitc", "C"), T("id"))
+        rule("tr-beta", "nat", T("tr", "P", T("id")), "P")
+        # derived, as composition of transports for (coh'): carrying along H then K is carrying along H ; K
+        rule("tr-comp", "nat", T("tr", T("tr", "P", "H"), "K"), T("tr", "P", T("comp", "H", "K")))
+        # carrying an identity cell along any morphism is the identity at the new end (the unit-cell instance of p<h>)
+        rule("tr-id", "nat", T("tr", T("id"), "H"), T("id"))
+    else:
+        rule("nat-beta", "first-last", T("natc", "C", T("id")), T("id"))
+        rule("nat-comp", "first-last", T("natc", "C", T("comp", "A", "B")), T("comp", T("natc", "C", "A"), T("natc", "C", "B")))
+        rule("nat-inv", "first-last", T("natc", "C", T("inv", "A")), T("inv", T("natc", "C", "A")))
+if SHAPE:
+    # rlift(A) = [alpha] for a k-cell alpha between multimaps; restr(F) = F|_{D^k}; llift(S) = [sigma] on a list for a cone
+    # of operations, with proj(D, F) = F ; upsilon_d
+    rule("shape-beta", "shape", T("restr", T("rlift", "A")), "A")
+    rule("shape-unit", "shape", T("rlift", T("restr", "F")), "F")
+    # projall(F) = F ; upsilon, the structure on the list that F gives; F ; upsilon_d is at(D, projall(F))
+    rule("list-beta", "shape", T("projall", T("llift", "S")), "S")
+    rule("list-unit", "shape", T("llift", T("projall", "F")), "F")
+    # restriction and lift commute with composites of cells (the shape is a first structure, so this is (nat) at its entries)
+    rule("restr-comp", "shape", T("restr", T("comp", "F", "G")), T("comp", T("restr", "F"), T("restr", "G")))
+    rule("restr-id", "shape", T("restr", T("id")), T("id"))
+    rule("restr-inv", "shape", T("restr", T("inv", "F")), T("inv", T("restr", "F")))
+    # the same for the lift: derived, since restr is invertible with inverse rlift (the completion shape-unit needs)
+    rule("rlift-comp", "shape", T("rlift", T("comp", "A", "B")), T("comp", T("rlift", "A"), T("rlift", "B")))
+    rule("rlift-id", "shape", T("rlift", T("id")), T("id"))
+    rule("rlift-inv", "shape", T("rlift", T("inv", "A")), T("inv", T("rlift", "A")))
 if ARROW_LIFT:
     # whiskering by a map is post(map, cell), as for (lift) at maps: post(P, X) = X ; P.
     # pp forgets r, ur projects to r; pre(G, X) = G ; X for a map G into the source W

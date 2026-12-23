@@ -104,7 +104,7 @@ Limits, colimits, free objects and function objects are not operation symbols. T
 
 **Users cannot add assumptions to this list.** What a development assumes is a variable of its context, so a theorem always shows its hypotheses.
 
-**Opaque definitions.** A user can name a term and hide its body. An opaque definition o has an arity Δ_o, a type B_o, which may mention earlier opaque definitions, and a body b_o : B_o over Δ_o that is checked once. After that o is an operation symbol, and no rule reads the body.
+**Opaque definitions.** A user can name a term and hide its body. An opaque definition o has an arity Δ_o, a type B_o, which may mention earlier opaque definitions, and a body b_o : B_o over Δ_o that is checked once. After that o is an operation symbol, and no rule reads the body. The body may not be a single variable. Contraction (chapter 3, §3.2) asks whether an end of a cell is a variable, so putting such a body in place of o could change its result.
 - *Why.* A proof that uses o depends only on its type. A new body of the same type leaves every use of o valid.
 - *Several entries.* An opaque definition may be a list o₁ : B₁, o₂ : B₂[o₁], and so on. A cell is exported in this way with the data that it is invertible, and an object with the data that it is a groupoid.
 - *It asserts nothing.* Replacing each o[σ] by b_o[σ] gives a derivation without o. But o[σ] and b_o[σ] are not equal terms, and no cell joins them.

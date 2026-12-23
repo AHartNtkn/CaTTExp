@@ -109,6 +109,14 @@ Example no_cell_from_an_arrow : refused F1 (e (v 0) (v 1)) = true. Proof. vm_com
 Example a_loop_is_not_refl : refused (ctx [star; e (v 0) (v 0)]) (eqv (e (v 0) (v 0)) (v 1) (rf star (v 0))) = true. Proof. vm_compute. reflexivity. Qed.
 Example two_cells_not_joined : refused (ctx [star; star; e (v 0) (v 1); e (v 0) (v 1)]) (eqv (e (v 0) (v 1)) (v 2) (v 3)) = true. Proof. vm_compute. reflexivity. Qed.
 (* Inverse data in the context is not contracted. Only (eqv) uses it. *)
+(* c, c' : a ≡ b and d : c ≡ c', all to be contracted: d can go first, and then c
+   ends the contraction. After c, no step at c' is left to make (ContractChosen.v). *)
+Example order_matters : let D := ctx [star; star; e (v 0) (v 1); e (v 0) (v 1); eqv (e (v 0) (v 1)) (v 2) (v 3)] in
+  let next_ c s := match s with Some s => take (refl_ rule_) all D s c | None => None end in
+  let start := Some (ids 5) in
+  (match next_ 2 (next_ 4 start) with Some s => next all D s | None => Some 0 end,
+   match next_ 2 start with Some _ => true | None => false end, match next_ 3 (next_ 2 start) with Some _ => true | None => false end) = (None, true, false).
+Proof. vm_compute. reflexivity. Qed.
 Example inverse_data_stays : refused Inv (e (v 0) (v 1)) = true. Proof. vm_compute. reflexivity. Qed.
 Example no_move_backwards : refused Mv (o (v 1) (v 3)) = true. Proof. vm_compute. reflexivity. Qed.
 
@@ -116,11 +124,11 @@ Example no_move_backwards : refused Mv (o (v 1) (v 3)) = true. Proof. vm_compute
    f : x → z moved along c : x ≡ y through the pattern x → z over (x, z, f), with
    the comparison cells. *)
 Definition point_sub := args [v 0; v 0; rf star (v 0)].
-Definition through co := via rule_ co C1 (labels_for (refl_ rule_) C1) (e (v 1) (v 0)) C1 (e (v 1) (v 0)) point_sub.
+Definition through co := via rule_ co C1 [(2, gone)] (e (v 1) (v 0)) C1 (e (v 1) (v 0)) point_sub.
 Example second_form : in_ C1 (through false (ids 3)) (e (v 1) (v 0)) = true. Proof. vm_compute. reflexivity. Qed.
 Example second_form_value : in_ (ctx [star]) (through true (ids 1)) (eqv (e (v 0) (v 0)) (through false point_sub) (inverse (v 0) (v 0) (rf star (v 0)))) = true.
 Proof. vm_compute. reflexivity. Qed.
-Definition moved P B r := via rule_ false Mv (labels_for (refl_ rule_) Mv) (o (v 3) (v 1)) P B r (ids 5).
+Definition moved P B r := via rule_ false Mv [(4, gone)] (o (v 3) (v 1)) P B r (ids 5).
 Example second_form_moves : in_ Mv (moved F1 H (ids 3)) (o (v 3) (v 1)) = true. Proof. vm_compute. reflexivity. Qed.
 (* Refused: 1_x : x → x over a point, taken at z and at x. The type has to be x → z. *)
 Example wrong_instance : map (fun i => in_ Mv (moved (ctx [star]) (o (v 0) (v 0)) (args [v i])) (o (v 3) (v 1))) [0; 1] = [false; false]. Proof. vm_compute. reflexivity. Qed.
@@ -131,24 +139,15 @@ Definition Late := ctx [star; star; H; star; o (v 0) (v 3); o (v 3) (v 1); eqv H
 Example late : map (fun order => in_order order Late H) [[0; 1; 3; 4; 5]; [0; 3; 4; 1; 5]] = [false; true]. Proof. vm_compute. reflexivity. Qed.
 (* Refused: an entry left out, listed twice, or one that was contracted *)
 Example late_wrong : map (fun order => in_order order Late H) [[0; 3; 4; 1]; [0; 3; 4; 1; 1]; [0; 2; 4; 1; 5]; [0; 3; 4; 1; 5; 5]] = [false; false; false; false]. Proof. vm_compute. reflexivity. Qed.
-(* A cell between two variables can be contracted in two ways. The order of what is
-   left makes both possible, where the order inherited from the context does not.
-   In Ends1, x, z, f : x → z, y, c : y ≡ x, only removing y leaves a pasting context
-   in the inherited order. In Ends2, x, z, y, f : x → y, w, g : y → w, c : z ≡ w,
-   only removing z does, the variable that is declared first. *)
-Definition coh_by (ls : labels) order D (A : Ty name) : Tm name := match contraction rule_ D ls with
-  | Some (G, k, l) => let keep := args (map v order) in let new := reordering l keep in
-      let entry y := match lookup G (index_in y (sub_vars l)) with Some B => subst_ty B new | None => star end in
-      former (rule_ plain_name) (index D ls A (ctx (map entry order)) (subst_ty A (compose k new)) keep) (ids (len D))
-  | None => coh empty star sub_empty end.
-Definition by_end D A c end_ order := checks name T 40 D (coh_by [(c, end_)] order D A) A.
+(* A cell between two variables removes the later one (the examples of the two ends,
+   notes/contraction-without-display.md). In Ends1, x, z, f : x → z, y, c : y ≡ x,
+   that is y, and what is left is a pasting context. In Ends2, x, z, y, f : x → y, w,
+   g : y → w, c : z ≡ w, it is w, and what is left has to be listed as x, y, f, z, g. *)
 Definition Ends1 := ctx [star; star; H; star; e (v 3) (v 0)].
 Definition Ends2 := ctx [star; star; star; o (v 0) (v 2); star; o (v 2) (v 4); e (v 1) (v 4)].
 Example ends_typed : typed Ends1 (o (v 3) (v 1)) && typed Ends2 H = true. Proof. vm_compute. reflexivity. Qed.
-Example remove_y : by_end Ends1 (o (v 3) (v 1)) 4 (gone false) [0; 1; 2] = true. Proof. vm_compute. reflexivity. Qed.
-Example remove_x : map (by_end Ends1 (o (v 3) (v 1)) 4 (gone true)) [[1; 2; 3]; [3; 1; 2]] = [false; true]. Proof. vm_compute. reflexivity. Qed.
-Example remove_z : by_end Ends2 H 6 (gone false) [0; 2; 3; 4; 5] = true. Proof. vm_compute. reflexivity. Qed.
-Example remove_w : map (by_end Ends2 H 6 (gone true)) [[0; 1; 2; 3; 5]; [0; 2; 3; 1; 5]] = [false; true]. Proof. vm_compute. reflexivity. Qed.
+Example ends_1 : in_order [0; 1; 2] Ends1 (o (v 3) (v 1)) = true. Proof. vm_compute. reflexivity. Qed.
+Example ends_2 : map (fun order => in_order order Ends2 H) [[0; 1; 2; 3; 5]; [0; 2; 3; 1; 5]] = [false; true]. Proof. vm_compute. reflexivity. Qed.
 (* The dual of a composite of two 2-cells: x, y, f, g, a : g → f, h, b : h → g *)
 Definition Down := ctx [star; star; H; H; arr H (v 3) (v 2); H; arr H (v 5) (v 3)].
 Definition down := then_ H (v 5) (v 3) (v 2) (v 6) (v 4).
@@ -189,16 +188,16 @@ Proof.
 Qed.
 Context (P : Ctx name) (B : Ty name) (a : Tm name) (A : Ty name) (wP : ok_ctx name S P) (cB : of_cells B = true) (dB : ok_ty name S P B) (da : ok_tm name S P a B)
   (cA : of_cells A = true) (sA : is_star A = false) (dA : ok_ty name S (motive_ctx P B a) A) (sB6 : dim B <= 6) (sA6 : dim A <= 6).
-Definition induction := ind_ok rule_ S (fun _ _ => eq_refl) name_eqb_refl P B a A wP cB dB da cA sA dA (fst (shape_of P B cB dB sB6)) (snd (shape_of _ A cA dA sA6) sA).
-Definition induction_at_base := ind_at_base rule_ S (fun _ _ => eq_refl) name_eqb_refl P B a A wP cB dB da cA sA dA (fst (shape_of P B cB dB sB6)) (snd (shape_of _ A cA dA sA6) sA).
+Definition induction := ind_ok rule_ S (fun _ _ _ e _ => e) name_eqb_refl P B a A wP cB dB da cA sA dA (fst (shape_of P B cB dB sB6)) (snd (shape_of _ A cA dA sA6) sA).
+Definition induction_at_base := ind_at_base rule_ S (fun _ _ _ e _ => e) name_eqb_refl P B a A wP cB dB da cA sA dA (fst (shape_of P B cB dB sB6)) (snd (shape_of _ A cA dA sA6) sA).
 End Six.
 
 (* |c| and (eqv), at types of dimension up to 6, over any heads *)
 Section Inverses.
 Context (hs : list (Ctx name * Ty name)) (G : Ctx name) (A : Ty name) (shape : has_arrows A = true) (dA : ok_ty name (table_with hs) G A) (small : dim A <= 6).
-Definition arrow_of_cell a b c wfG := arrow_ok rule_ (table_with hs) (fun _ _ => eq_refl) name_eqb_refl G A a b c (fst (shape_of hs G A (arrows_cells A shape) dA small)) wfG shape dA.
-Definition cell_of_inverse a b t s s' l r := eqv_of_ok rule_ (table_with hs) (fun _ _ => eq_refl) name_eqb_refl unit_shape then_shape G A a b t s s' l r shape dA.
-Definition arrow_of_inverse a b t s s' l r da db dt ds ds' dl dr := eqv_arrow_ok rule_ (table_with hs) (fun _ _ => eq_refl) name_eqb_refl unit_shape then_shape G A a b t s s' l r shape dA
+Definition arrow_of_cell a b c wfG := arrow_ok rule_ (table_with hs) (fun _ _ _ e _ => e) name_eqb_refl G A a b c (fst (shape_of hs G A (arrows_cells A shape) dA small)) wfG shape dA.
+Definition cell_of_inverse a b t s s' l r := eqv_of_ok rule_ (table_with hs) (fun _ _ _ e _ => e) name_eqb_refl unit_shape then_shape G A a b t s s' l r shape dA.
+Definition arrow_of_inverse a b t s s' l r da db dt ds ds' dl dr := eqv_arrow_ok rule_ (table_with hs) (fun _ _ _ e _ => e) name_eqb_refl unit_shape then_shape G A a b t s s' l r shape dA
   da db dt ds ds' dl dr (fst (shape_of hs G A (arrows_cells A shape) dA small)).
 End Inverses.
 

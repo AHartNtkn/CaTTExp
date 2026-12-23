@@ -182,6 +182,14 @@ Let T be an object with a point. Call X *T-null* if every map T → X is constan
 
 *What this gives.* A construction of either kind by the means in 2, from ℕ and Bool, proves ¬¬WLPO. (Not WLPO itself: the hypothesis of Theorem 8 is its negation.) And ¬¬WLPO already gives ¬D, by §3. So such a construction can do no more than that assumption does. In a model where WLPO is false there is none. **What is left is a quotient that is not a sub-object of a null object, or a first structure with equations.** Images in a null object and truncations to propositions are sub-objects, so they give nothing new.
 
+> **Proposition 9.** Let 𝔛 be the ∞-topos of sheaves on the Cantor space K := Bool^ℕ. The rules hold in 𝒱_𝔛, and WLPO is false there.
+
+*Proof.* *The rules.* They hold over every ∞-topos (`whitehead-and-cells.md`, Proposition 1), with (cells) in place of (fill). For (fill): in terms of the objects of cells in 𝔛, the hypothesis says that a map and all its iterated diagonals are covers, as "merely" is meant locally. So the map is ∞-connected, and it is invertible if 𝔛 is hypercomplete. K is compact Hausdorff and totally disconnected, so its covering dimension is 0, and the same holds for each clopen part. So 𝔛 is locally of homotopy dimension 0, hence hypercomplete (Lurie, *Higher Topos Theory*, §§7.2.1 to 7.2.3).
+
+*WLPO.* Suppose WLPO holds on an open U that is not empty. U contains a clopen V that is not empty. V has a point x₀ and it is not isolated, so V minus x₀ is a disjoint sum of non-empty clopen V₀, V₁, … that shrink to x₀. Let α : V → Bool^ℕ be constantly 0 on Vₙ for even n and at x₀, and on Vₙ for odd n the sequence with its only 1 at n. It is continuous, so it is a sequence in Bool over V. The largest open set on which α is constantly 0 is the sum of the Vₙ with n even, and the largest on which it is not constantly 0 is the sum of those with n odd. Neither contains x₀. This contradicts WLPO on V. So WLPO holds on no such U, which says that it is false. ∎
+
+So by Theorem 8 the kernel does not prove, by the means in 2 there, that a separating space or poset exists. ¬D does hold in this model, as 𝔛 has a subobject classifier. So it says something about these means only, and is no countermodel.
+
 *The same for categories.* If the objects and the arrows of an (∞,1)-category C with colimits of sequences form W-null objects, and WLPO is false, then C is a groupoid: the ω-posets 𝓘(C ↓ x) of Theorem 3 are made from C by limits, function objects and sub-objects, so they are discrete, and the proof of Theorem 3 uses no others.
 
 *With a quotient.* Take the bounded rational sequences, two being equal when their sums Σ 2^{−k−1}xₖ are. The relation is a condition for all n, so it is negative. The quotient has all laws except that M is defined only on sequences that lift to representatives. This is the gap of §4 again. That such lifts can fail is known: the quotient of Cauchy sequences of rationals need not be Cauchy complete (Lubarsky, *On the Cauchy completeness of the constructive Cauchy reals*, arXiv:1510.00639). The first such algebra, with e ≠ 0 not asked, maps to R, and by the above it has e = 0 iff 0 ≡ 1 in R. So there the question is again whether it collapses.
@@ -192,6 +200,7 @@ Let T be an object with a point. Call X *T-null* if every map T → X is constan
 |---|---|
 | ¬D, or a model of the first structures where D holds. For researchers: `conjectures/outbox/truth-values-from-initial-algebras.md` | this note's author |
 | A reading of Propositions 5 and 6 (§4a) | done, `reviews/truth-values-limits-reading-2026-12-23.md` |
-| A reading of Theorem 8 (§4a) | done, `reviews/truth-values-theorem-8-reading-2026-12-23.md`: holds; K-1 to K-3 to write in, this note's author |
-| A named model of the kernel where WLPO is false (§4a). Expected: sheaves on a site where maps from sequences to Bool are continuous. Not checked | this note's author |
+| A reading of Theorem 8 (§4a) | an independent reading too, `reviews/truth-values-theorem-8-reading-2026-12-23.md`: holds, and K-1 to K-3 are still to write in (K-1: first structures with a cell of type → escape it as well), this note's author. Also done by this note's author, who did not write it: it holds, with all closure properties. In 1 for J, the sequences of the next l and u are literally those of the midpoint, so the first law is not used |
+| A reading of Proposition 9 (§4a) | asked of the coordinator |
+| A named model of the kernel where WLPO is false | done, Proposition 9 |
 | Theorem 1 for (∞,1)-categories | done, §2a |

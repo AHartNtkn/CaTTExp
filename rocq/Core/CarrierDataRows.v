@@ -52,7 +52,7 @@ Proof.
   unfold entry_ok. rewrite e, cshape_arr, <- e, tower_ghom. destruct p as [|p].
   - cbn [seq map]. unfold op_ends_ok. rewrite (classify1 E l). now apply ends01.
   - assert (up : upright (map (fun '(d, _, _) => d) (map (fun i => (true, @var K (2 + 2 * i), @var K (3 + 2 * i))) (seq 0 (S p)))) = true) by (rewrite map_map; exact (upright_true _)).
-    rewrite up. cbn [seq map]. now apply ends01.
+    rewrite up. cbn [seq map]. unfold cell_source_ok, op_ends_ok. rewrite (classify1 E l). now apply ends01.
 Qed.
 Lemma sig_of As : (forall A, In A As -> A = star \/ exists p, A = ghom p) -> 2 <= length As -> nth_error As 1 = Some star ->
   signature st same mm false 1 (cxs As) = true.

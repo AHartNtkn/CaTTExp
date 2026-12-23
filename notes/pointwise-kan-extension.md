@@ -1,6 +1,6 @@
 # The pointwise formula for Kan extensions, in general
 
-*2026-12-23, ledger S114. Thread "Find unbiased rules for the kernel", at the coordinator's request. Argument level, **unchecked**. It replaces §4 (Kan extension) of `reviews/wanted-results-last-rows-check-2026-12-23.md`, which did the case where the homs of B are groupoids. Theorem 1, Corollary 2 and (E′) are those of `wanted-rows-derivations.md` §2.*
+*2026-12-23, ledger S114. Thread "Find unbiased rules for the kernel", at the coordinator's request. Argument level, **read once** (`reviews/wanted-results-lemmas-and-kan-second-reading-2026-12-23.md` §4): it holds, given the open input of §5. Its points K-2 and K-3 are written in. It replaces §4 (Kan extension) of `reviews/wanted-results-last-rows-check-2026-12-23.md`, which did the case where the homs of B are groupoids. Theorem 1, Corollary 2 and (E′) are those of `wanted-rows-derivations.md` §2.*
 
 ## 0. Answer
 
@@ -8,7 +8,7 @@
 
 > **Theorem A (a family that is representable at each object is representable).** Let M be a family over B × C, contravariant in B and covariant in C. Let c₀ : Core(B) → C be a map with an equivalence c₀ ↓ C ≃ M over Core(B) × C. Then there is L : B → C with L ↓ C ≃ M over B × C, and L restricts to c₀.
 
-> **Theorem B (pointwise left Kan extension).** Let f : A → B and d : A → C. Suppose that for b in Core(B) there is a colimit L₀(b) of d ∘ pr over f ↓ b, *lax, with ≡ at the arrows of f ↓ b that are cartesian over A*. Then there is L : B → C with these values, and a pseudo cell u : d → L f, such that composition with u is an equivalence Nat(L, e) ≃ Nat(d, e f) for every e : B → C. Nat is the object of pseudo cells. For lax cells d → e f see Theorem C in §4.
+> **Theorem B (pointwise left Kan extension).** Let f : A → B and d : A → C. Suppose that for b in Core(B) there is a colimit L₀(b) of d ∘ pr over f ↓ b, *lax, with ≡ at the arrows of f ↓ b that are cartesian over A*. Then there is L : B → C with these values, and a pseudo cell u : d → L f, such that composition with u is an equivalence Nat(L, e) ≃ Nat(d, e f) for every e : B → C. Nat is the object of pseudo cells. *Pseudo* means that the squares of the cell at arrows are invertible, as cells in a gap (the condition mix of spec ch. 8). This form does not use S113. For lax cells d → e f see Theorem C in §4.
 
 *For users.*
 - If the homs of B are groupoids, every arrow of f ↓ b is cartesian over A, so this is the ordinary colimit over f ↓ b.
@@ -52,7 +52,7 @@ C ↓ C → C (the source) and M → B are fibrations, so all sources are linear
    - w^* : c′ ↓ C → c ↓ C, composition with w, and
    - v^* : M_{b′} → M_b,
 
-   read through θ and θ′. All of these are maps of families over C that preserve transport. By the Yoneda lemma with the parameter W, such maps c′ ↓ C → c ↓ C are the arrows c → c′. So the pairs (w, cell) form a contractible object. ✓
+   read through θ and θ′. All of these are maps of families over C that preserve transport. By the Yoneda lemma with the parameter W (directed path induction, `descent-from-algebras.md` §2.5, for the free cartesian fibration on c : W → C, where W need not be a groupoid), such maps c′ ↓ C → c ↓ C are the arrows c → c′. So the pairs (w, cell) form a contractible object. ✓
 2. *Objects lift.* (c₀, the given equivalence) is a lift of Core(B) → B to Rep.
 3. By (E′), p is an equivalence. Put L := c ∘ p⁻¹. Then θ is the equivalence L ↓ C ≃ M. ∎
 
@@ -64,11 +64,11 @@ Step 1 is the argument of `directed-classifier.md` §3, step 1, with C in place 
 
     U : pr ; d → cod ; L       between maps E → C.
 
-It is the colimit cocone at every b. Put u := U at s, where s : A → E, a ↦ (a, 1_{f a}). At an arrow t : a′ → a the arrow s(t) of E is a cocartesian arrow (a′, 1) → (a′, f t) followed by the cartesian arrow ρ : (a′, f t) → (a, 1), by the universal property of the first. U is pseudo at both. At cocartesian arrows, this is the equation U_{b′} ∘ (v_* –) ≡ L(v) ∘ U_b that says that L(v) corresponds to v^*. So u is pseudo.
+It is the colimit cocone at every b. Put u := U at s, where s : A → E, a ↦ (a, 1_{f a}). At an arrow t : a′ → a the arrow s(t) of E is a cocartesian arrow (a′, 1) → (a′, f t) followed by the cartesian arrow ρ : (a′, f t) → (a, 1), by the universal property of the first. U is pseudo at both. *Cocartesian arrows:* θ : L ↓ C ≃ M is a map of families over B × C, so it keeps the fibre part of an arrow over v. The arrow of L ↓ C that 1_L gives at v has an identity as its fibre part. So the arrow of M that U gives at v has an invertible one, and this fibre part is the square of U at the lifts of v, from L(v) ∘ U_b to U_{b′} ∘ (v_* –). *Arrows ρ:* by the entries of M. So u is pseudo.
 
 **The universal property.** Let e : B → C.
 1. The points of L ↓ C ≃ M over (1_B, e) are: lax cells x : L → e on one side, and on the other cells m : pr ; d → cod ; e on E that are pseudo at ρ. The correspondence is m = (x at cod) ∘ U.
-2. *x is pseudo iff m is pseudo at the cocartesian arrows.* The square of m at v is the square of x at v composed with U_b. Composition with U_b is an equivalence, with every parameter, so it reflects invertible cells. ✓
+2. *x is pseudo iff m is pseudo at the cocartesian arrows.* The square of m at v is the square of x at v composed with U_b, followed by the square of U at v, which is invertible by "L and u" above. Composition with U_b is an equivalence, with every parameter, so it reflects invertible cells. ✓
 3. *Cells m that are pseudo at ρ and at the cocartesian arrows are the pseudo cells d → e f, by m ↦ m at s.* A cell m : pr ; d → cod ; e is a map h : E → d ↓ e over A × B. It is pseudo at the cocartesian arrows iff h preserves transport over B. E is the free fibration on f : A → B. So by Yoneda, in the form with a parameter X → B, preserving maps h over B are the maps A → d ↓ e over f. The projection to A is preserved, because it agrees on s. So h corresponds to a cell y : d → e f. By the factorisation of s(t) above, y is pseudo iff m is pseudo at the arrows ρ : (a′, f t) → (a, 1). The other values of ρ are transports of these, so this is so iff m is pseudo at ρ. ✓
 
 Together x ↦ (x at f) ∘ u is the equivalence Nat(L, e) ≃ Nat(d, e f). All steps hold with a parameter, so it is an equivalence of objects. ∎
@@ -116,8 +116,4 @@ S113 asks for a square, a map ⟦D¹⟧ ⊗ ⟦D¹⟧ → X, built from its four
 
 *Open input:* that the three projections of §5 are fibrations, which waits on S113 or a weaker form of it.
 
-*To check first:*
-1. That M is a family of both variances (§1), in particular the algebra over B.
-2. Step 1 of §2, with a parameter W that is not a groupoid.
-3. Step 2 of §3, that composition with U_b reflects invertible cells, which is used at the parameter [⟦D¹⟧, B].
-4. Theorem C and the counterexample in §4.
+*Read:* the four points that stood here (M as a family of both variances; Theorem A step 1 for a general W; composition with U_b; Theorem C and its counterexample) hold, by the reading named at the top.

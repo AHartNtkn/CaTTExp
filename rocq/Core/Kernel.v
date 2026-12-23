@@ -25,10 +25,7 @@
       that it is given;
    3. for definitions: [family_natural] below, that unfolding definitions
       carries a row to the row of the unfolded index.
-   Descent, (effective) of Core/Desc.v, is in the table. Its arity mentions the structure Q of
-   Core/FibData.v, which Core/Structures.v refuses so far, so no term with a head [descent]
-   is typed in this table yet ([descent_waits_for_Q] in Core/DescExamples.v, which also has
-   the rows with stand-ins for Q).
+   Descent, (effective) of Core/Desc.v, is in the table (Core/DescExamples.v).
    To add one: a constructor of [head], a line of [same_head] and of
    [kernel_rows], and a premise of [kernel_natural]. No former
    adds a type: the types are ⋆, → and ≡. *)
@@ -96,15 +93,18 @@ Proof.
 Qed.
 Lemma multimap_natural m : family_natural (multimap m).
 Proof. intros defs apart ix r found _. exact (mm_natural kernel multimap (fun _ _ => eq_refl) defs apart m ix r found). Qed.
-(* For descent it is a computation: every head in Fib(X) and in the two gluings has a row. That
-   fails while Core/Structures.v refuses Q. Core/DescExamples.v has it with the stand-in rows. *)
-Lemma descent_natural d : rooted_ctx kernel (fib structure rule) = true -> whole structure rule descent kernel (d_glue d) = true -> family_natural (descent d).
-Proof. intros f w defs apart ix r found _. exact (desc_natural structure rule descent kernel (fun _ => eq_refl) defs d ix r f w apart found). Qed.
-Theorem kernel_natural (structures : forall b, family_natural (structure b)) (descents : forall d, family_natural (descent d))
+(* For descent it is a computation: every head in Fib(X) and in the two gluings has a row. *)
+Lemma descent_natural d : family_natural (descent d).
+Proof.
+  assert (f : rooted_ctx kernel (fib structure rule) = true) by (vm_compute; reflexivity).
+  assert (w : whole structure rule descent kernel (d_glue d) = true) by (destruct (d_glue d); vm_compute; reflexivity).
+  intros defs apart ix r found _. exact (desc_natural structure rule descent kernel (fun _ => eq_refl) defs d ix r f w apart found).
+Qed.
+Theorem kernel_natural (structures : forall b, family_natural (structure b)) 
   (shapes : forall b, family_natural (shape b)) : natural kernel.
 Proof.
   constructor.
-  - intros defs apart [c|m|b|d|b|n] ix r found all; [now apply rule_natural|now apply multimap_natural|now apply structures|now apply descents|now apply shapes|discriminate].
+  - intros defs apart [c|m|b|d|b|n] ix r found all; [now apply rule_natural|now apply multimap_natural|now apply structures|now apply descent_natural|now apply shapes|discriminate].
   - intros defs D m dc. cbn. unfold is_pasting. destruct (plain_map m (fun _ => eq_refl) (fun _ _ _ _ _ => eq_refl)) as [_ [_ [cx _]]]. now rewrite (cx D dc).
   - intros defs D A t u m dc dt. cbn. unfold gray_coherence, gray_operation. destruct (plain_map m (fun _ => eq_refl) (fun _ _ _ _ _ => eq_refl)) as [ty [tm [cx _]]].
     cbn [deep_ty] in dt. apply andb_true_iff in dt as [a dt]. apply andb_true_iff in dt as [b d]. now rewrite (cx D dc), (ty A a), (tm t b), (tm u d).

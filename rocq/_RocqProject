@@ -162,6 +162,7 @@ Core/Variables.v
 Core/ContractRun.v
 Core/ContractDeep.v
 Core/ContractSteps.v
+Core/ContractArrange.v
 Core/ContractInduction.v
 Core/ContractInverse.v
 Core/ContractNatural.v
@@ -236,6 +237,7 @@ Core/BrepNatural.v
 Core/StructureNames.v
 Core/Structures.v
 Core/StructuresExamples.v
+Core/StructuresSlowExamples.v
 Core/FirstExamples.v
 Core/CoinductiveExamples.v
 Core/CotensorsExamples.v
@@ -248,6 +250,7 @@ Core/InvertibleLift.v
 Core/CocartesianForm.v
 Core/Desc.v
 Core/DescExamples.v
+Core/DescUniversalExamples.v
 Core/CircleExamples.v
 Core/ConeCells.v
 Core/CarrierData.v
@@ -264,6 +267,7 @@ Core/PlanarOrderFree.v
 Core/StructuresGrpdExamples.v
 Core/StructuresNatural.v
 Core/GrpdSeesDefinitions.v
+Core/StructuresDual.v
 Core/LastEntries.v
 Core/CarrierDataExamples.v
 Core/ConeCellsExamples.v

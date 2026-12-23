@@ -92,6 +92,9 @@ By standard 1 that is no reason against the schema. By standard 14 the schema is
 | A reading of Lemma R | **read**, `reviews/lemma-r-mirror-disks-check-2026-12-23.md`: open at Lemma G (Hom^◁ of Hom^▷ is Hom^▷ of Hom^◁, ends exchanged), used in the construction and in κ. Both routes are tried in §8 |
 | Decide how (cells) and (img) are stated: at both sides, as §8 recommends | "Make the kernel uniform in CaTT style", or whoever the coordinator names |
 | Lemma G, which would show that the two sides of (cells) and (img) are equivalent (§8.1) | this thread, open. No route is known |
+| Whether (swap) (§9.3) should be adopted | low priority. The cubes made it unnecessary for closure, and the join does not need it (§11) |
+| Associativity of the join: the inverse of the comparison of §11 | "List wanted results from the literature" (row D12), with §11 as input |
+| Whether f^{op k} is a fibration in the kernel's sense (§12) | the reader of `opposites-and-stabilisation.md` |
 | The mirror of the coherence rule | **done**, `reviews/coherence-rule-mirror-check-2026-12-23.md` (read) |
 
 ## 6. After the reading: the source X.N, and the separating model again
@@ -107,6 +110,8 @@ By standard 1 that is no reason against the schema. By standard 14 the schema is
 - This is a question about the kernel's own rules, so it cannot be posed to an outside researcher without stating the whole kernel. It stays here, owned by this thread.
 
 ## 7. The mirror of (cells), (img), `grpd_k` and `trunc n` (V-3, V-5)
+
+*[Superseded for closure, 2026-12-23: the sheet now states (cubes) in place of (cells), and cubes have no side, so the mirrors of (cubes) and (img) follow without Lemma R or Lemma G (`cubes-in-place-of-disks.md`, read). §§7 to 9 stay as the record of the disk route. Lemma G and (swap) are kept at low priority.]*
 
 *At the coordinator's request, after the second reading (V-3 to V-5). Argument level. Read once (`reviews/mirror-cells-img-check-2026-12-23.md`); V-3a rewritten after it, unread.* These four have one-sided definitions in their types: the disks D are built with a cell after the object, and Img and `grpd_k` use the cotensor at ◁. Their mirror images follow from the present forms and Lemma R below, which identifies the mirror disks with the disks. No new rule is needed.
 
@@ -149,6 +154,8 @@ D is the first structure, so there is a map φ : D → Y over ℕ. This is the r
 **What is left of closure under M.** With §§3 and 6, V-3 and V-5, every clause of the sheet has its mirror as a rule or a derived one. The coherence rule was the last step: every instance of (coh′) goes to an instance (`reviews/coherence-rule-mirror-check-2026-12-23.md`, read in `reviews/coherence-rule-mirror-second-reading-2026-12-23.md`).
 
 ## 8. Lemma G, and disks without a side
+
+> **Decided 2026-12-23:** none of the options of §§8.3 and 9.3. `cubes-in-place-of-disks.md` derives (cells) and (img) at the other side without Lemma G, through the family of cubes, which has no side. The sheet states the assumption with cubes. "No family without a side" in §8.2 holds for disks only.
 
 *After `reviews/lemma-r-mirror-disks-check-2026-12-23.md`, which found that Lemma R needs Lemma G. At the coordinator's request both of its routes are tried here, and they are judged by whether the sheet gets simpler. Argument level, unread.*
 
@@ -197,3 +204,134 @@ Cell_◁ := Core([D, X]) as now, and Cell_▷ := Core([D^M, X]) with the mirror 
 *Standard 14.* The schema gives what the two-sided (effective) was adopted for: every derived statement has its mirror, by the mirrored derivation. It is not a rule per case, and it removes an arbitrary choice, the side of the disks, from the statement of two rules.
 
 **Recommendation.** Put (cells_w) and (img_w) on the sheet, with the reservation, and keep Lemma G open as the question whether the two sides agree. The decision is for whoever holds the sheet's final form, as with (effective).
+
+## 9. Is Lemma G a case of a more general (arrow)?
+
+*At the coordinator's request, for "Make the kernel uniform in CaTT style", which decides the sheet change of §8.3. The sheet is unchanged. Argument level, unread.*
+
+**Answer.** Not of (arrow) in its present form. The obvious generalisation is not well typed. The present rule, applied with the middle input among the other inputs, only moves the question. A sound rule that gives Lemma G has to move one shape input past the others, and it needs a condition on the ends. It would be a new case of (lift) and (unit), not a reading of (arrow).
+
+### 9.1 The obvious generalisation
+
+(arrow) at j ≥ 1 is about a j-cell c : s → t between multimaps (X⃗, I, Y⃗ ▸ A) *in the gap after X⃗*, the gap right before I. It gives c[0], c[1] and c[i], the total cell of c and i, "which stand in neighbouring gaps" (sheet §6). The generalisation would allow c in a gap that is separated from I by inputs V⃗, for example c in the gap after V for multimaps (X⃗, I, V, Y⃗ ▸ A).
+- Then c and i stand in two gaps with V between them. A total cell of the two would be a (j+1)-cell that lies in both gaps at once. The kernel has such things only as multimaps with two shape inputs on either side of V. By (shape), that is (X⃗, I, V, ⟦Dʲ⟧, Y⃗ ▸ A), which is c itself.
+- So the generalised c[i] is either not a cell, or it is c again. The rule would be ill-typed or circular. The interchanger of the coherence rule is a cell of this mixed kind, but it is a coherence between composites. It does not identify one multimap type with another.
+
+### 9.2 What the present (arrow) gives with the middle input in place
+
+Take Lemma G's left side, a multimap M : (I₁, V, I₂ ▸ Z) with the ends of I₁ at a, b and the ends of I₂ at f, g.
+1. (arrow) at j = 0 allows any inputs after I, so it applies at I₁ with Y⃗ := (V, I₂). It gives p, q : (V, I₂ ▸ Z), which are the constants a and b, and a cell r : p → q in the gap before V.
+2. To unfold r further one would apply (arrow) at j = 1 to r with respect to I₂. But r is in the gap before V, and I₂ is after V. They are not neighbours, which is the case of §9.1.
+
+The right side, (I₂′, V, I₁′ ▸ Z), unfolds in the same way to a cell r′ in the gap after V, between multimaps whose input I₂′ is before V. So the present rule turns Lemma G into this: *cells in the gap before V between multimaps with a free arrow after V are the same as cells in the gap after V between multimaps with a free arrow before V.* That is Lemma G again, one level down.
+
+*V in the context instead of among the inputs.* In this kernel a generic point of V is the input V itself, the identity of V, and not a variable of the context. Putting V : ⋆ into the context changes nothing, because V still has to be an input for the result to be a map out of V. With a point v : ⊤ → V in place of V, the two shape inputs are neighbours, and (arrow) at the other side of I gives Lemma G at v (§8.1). But a statement at every point is not a map out of V. Getting that map is the step the review found missing, and getting it from points would need (cells) for the map in question, which is what we are trying to mirror.
+
+### 9.3 A rule that does give it
+
+```
+(swap)   M : (X⃗, I, V⃗, I′, Y⃗ ▸ A), with the ends of I constant in all other inputs, and those of I′ too
+         ⟺   M^σ : (X⃗, I′, V⃗, I, Y⃗ ▸ A), with the same ends, those of I′ exchanged
+         by (lift) and (unit) in the form of (arrow): the two are joined by unique-up-to-≡ cells
+```
+- *What it says.* For V⃗ empty it is (arrow) at the other side of I, read with constant ends: the transposed square. With V⃗ = V it is Lemma G, in the form Σ_L Σ_R V ≃ Σ_R Σ_L V of §8.1, for every V.
+- *Soundness.* It is true in Cat_ω. Σ_L V ≅ Σ_R(V°) (`reviews/lemma-r-mirror-disks-check-2026-12-23.md` §3), so both sides are maps out of Σ Σ (V°) with the same collapses, naturally in V.
+- *The condition on the ends is needed.* Without it the statement is false already at V⃗ empty: I ⊗ I with its two factors exchanged is the square with its cell reversed, so the exchange is not a map. With the ends constant, the 2-cell between f and g reverses together with the exchange of f and g, and the statement holds.
+- *What it gives.* Lemma G for every V, so Lemma R (§7 with the review's §2), and so the mirrors of (cells), (img), `grpd_k` and `trunc n` with (cells) and (img) kept one-sided. It would also settle whether the two sides of (cells) and (img) are equivalent, which the schema of §8.3 leaves open.
+- *It is a new assumption.* Under the counting of the sheet it belongs to assumption 4, next to (arrow), as one more case of inputs beside the carrier. I see no derivation. It is Lemma G, and §8.1 found none.
+
+### 9.4 Comparison, by whether the sheet gets simpler
+
+| | (cells) and (img) at either side (§8.3) | (swap) (§9.3) |
+|---|---|---|
+| Change to the sheet | the phrase "at either side w" on two rules, with the parameter the sheet has | a new case of (lift) and (unit), with a condition on the ends |
+| Closure under the mirror | immediate | through Lemma G, Lemma R and §7 |
+| Are the two sides of (cells) and (img) equivalent? | open (Lemma G) | yes |
+| Strength | an assumption only if the sides differ, which is unknown | a new assumption, true in Cat_ω, with no derivation known |
+| Other uses | none beyond closure | every statement that moves a shape input past an object, such as homs of iterated suspensions on both sides |
+
+The schema is the smaller change to the sheet. (swap) is the stronger result: it says something true about the tensor that no rule now says, and it removes the open question for (cells) and (img). By standard 14, (swap) has to earn its place by a wanted result beyond the mirror. I know of none yet. **So I recommend the schema of §8.3, with (swap) recorded as the rule that would prove the two sides equal.** If a wanted result appears that moves a shape input past an object, (swap) should be judged again.
+
+## 10. Do cubes help with (effective) on one side from the other?
+
+*At the coordinator's request, after `cubes-in-place-of-disks.md`. Argument level, unread.*
+
+**Answer: they remove nothing from that question, but they make its first case small.** For (cells) the side was in the *base* of the statement, the disks, and cubes have no side because I ⊗ Q_k ≃ Q_{k+1} ≃ Q_k ⊗ I is just associativity. In (effective) the side is in the *families*: Fib at ◁ uses the comma with the cell after W, and Fib at ▷ the one before. §2's obstacle was that every internal construction keeps the side of a family, and that is not about disks. So cubes do not give a derivation.
+
+**What they do give: the two cylinders agree on cubes.** Over a base A = Q_k, the cylinder of (effective) at ◁, A ⊗ I, and the one at ▷, I ⊗ A, are the same object Q_{k+1}, by Lemma 1 of `cubes-in-place-of-disks.md`. So on cubes the question has no side in its base, only in its families. Families over I are the same at both sides (§1, over a base with no 2-cells). So the first case where (effective) at ▷ says something not obviously given by (effective) at ◁ is A = I, the base being the square Q₂:
+
+> *Do families at ▷ over the square I ⊗ I glue, along the first factor, from two families at ▷ over I and any map between them over I?*
+
+Here a family at ▷ over I is a functor E₀ → E₁, and (effective) at ◁ glues families at ◁ over the same square along the second factor. That is a finite question about one square, so it can be attacked by hand: either a derivation for this A, or a model that satisfies the kernel and fails it here. Neither is done. A derivation for A = I would not yet give the general case: (effective) is about a variable A, and families over a variable base are not determined by their restrictions to cubes.
+
+**Status.** The question stays open, owned by this thread. The next step is the square.
+
+## 11. Associativity of the join: is it the obstacle of Lemma G?
+
+*At the coordinator's request, for "List wanted results from the literature" (row D12; `remaining-literature-rows.md`, "the join is associative"). Argument level, unread.*
+
+**Answer.** It meets the same *step* as Lemma G, a cell that is not next to the free arrow it has to be unfolded along. But it is a different statement, and neither (swap) nor Lemma G gives it. One of the two comparison maps is derived here, by a connection. Its inverse is what is open. So no wanted result needs (swap) yet.
+
+**The two data.** By the residuals, a map out of (A ⋆ B) ⋆ C, and one out of A ⋆ (B ⋆ C), are maps a, b, c from A, B, C, multimaps n_AB : (A, I, B ▸ X), n_BC : (B, I′, C ▸ X), n_AC, and one multimap (A, I, B, I′, C ▸ X). The input lists are the same. Only the faces differ.
+
+| face | (A ⋆ B) ⋆ C, pattern 1 | A ⋆ (B ⋆ C), pattern 2 |
+|---|---|---|
+| i = 0 | n_AC, constant in B | a, constant in B, I′, C |
+| i = 1 | n_BC, constant in A | n_BC, constant in A |
+| i′ = 0 | n_AB, constant in C | n_AB, constant in C |
+| i′ = 1 | c, constant in A, I, B | n_AC, constant in B |
+
+**Unfolding at I.** (arrow) at j = 0, with the later inputs (B, I′, C), turns the 5-ary multimap into its two ends and a cell in the gap after A, between multimaps (A, B, I′, C ▸ X):
+- pattern 1: r : n_AC → n_BC, with r at i′ = 0 equal to n_AB and r at i′ = 1 the identity of c;
+- pattern 2: r′ : a → n_BC, with r′ at i′ = 0 equal to n_AB and r′ at i′ = 1 equal to n_AC.
+
+To go on, one would unfold r along I′. But r is in the gap after A and I′ stands after B, so they are not neighbours. That is the step of §9.1, and in this sense the obstacle is the same.
+
+**Why (swap) and Lemma G do not give it.**
+- Neither exchanges anything here. The input list stays (A, I, B, I′, C). What changes is which faces are collapsed, a reparametrisation of the two arrows, not a transposition.
+- (swap) needs the ends of both arrows constant in *all* other inputs. The join's faces forget only some inputs: n_AC at i = 0 still depends on A, I′ and C.
+- In Cat_ω, associativity of the join needs no reversal of cells: the join of Steiner complexes is strictly associative (Ara–Maltsiniotis). Lemma G does, since it is proved by °. So the two are different facts, and a rule for one is not a rule for the other.
+
+**One comparison is derived, by a connection.** Let Γ : (I, I′ ▸ I′) be the map of the square with Γ(0, i′) = 0, Γ(1, i′) = i′, Γ(i, 0) = 0 and Γ(i, 1) = i, and with the identity cell. It exists by (arrow): its edges are given, and the cell between the two paths, both equal to i, is the identity. Put ρ := n_AC ∘ (A, Γ, C), a cell a → n_AC in the gap after A between multimaps (A, I′, C ▸ X). Its faces are: at i′ = 0 the identity of a, and at i′ = 1 n_AC itself.
+
+    r ↦ r′ := (ρ whiskered by B) · r
+
+This is a composite of two cells in the same gap, so the coherence rule gives it, and it is natural in B because B is only whiskered. Its faces are: at i′ = 0, 1 · n_AB = n_AB, and at i′ = 1, n_AC · 1 = n_AC. So it is a pattern-2 datum. By Yoneda this gives a map A ⋆ (B ⋆ C) → (A ⋆ B) ⋆ C under A, B and C, for all A, B, C.
+
+**Its inverse** *(derived since, for all A, B, C, by another route: `last-literature-rows.md` Theorem 12, unread).* The inverse would reparametrise r′ by the other connection, (i, i′) ↦ (max(i, i′), i′). That mixes I and I′ across B, which no rule does. Equivalently, every r′ out of a factors uniquely as ρ · r, a lifting property along I′ for a cell that is not next to I′. Two ways to try it:
+- *By homs.* Show the map invertible by (cubes) or by homs, with the homs of a join. Those are derived for cellular B (`descent-in-any-gap.md` §3), so this would give associativity for cellular B. For a variable B the homs of the join need the gap rule, which is open.
+- *By a rule.* A rule that unfolds a cell along a free arrow across an input would give both this and Lemma G. §9.1 shows that it has no form as one cell. A form as a lifting property, "ρ is cocartesian for the restriction to the faces of I′", would be the thing to state. It is not written.
+
+**Cubes.** They remove nothing here. They work for (cells) because no face is collapsed, so the exchange is associativity of ⊗. The join is defined by its collapses, and the two bracketings differ only in them.
+
+**Consequence for §9.4.** Associativity of the join is not a use of (swap). A rule that would give it is the lifting property just described, and it would also give Lemma G. If that rule is stated, (swap) should be judged as a case of it.
+
+## 12. The opposites of `opposites-and-stabilisation.md`
+
+*At the coordinator's request. That note (PR 3778, unread) gives C^{op k}, the cells of one dimension k reversed, for every external k. Argument level, unread.*
+
+1. **Lemma G, (swap) and the join.** Lemma G is proved in Cat_ω with V°, which reverses *every* dimension ≥ 1 of a variable V. The note's Theorem 2 gives one dimension at a time, and says that the induction does not end for an infinite set of dimensions. So it does not give V° for a variable V, and not Lemma G. For V of bounded dimension n, V° would be op 1 ∘ … ∘ op n. But Lemma G also needs Σ_L V ≅ Σ_R(V°), a statement about ⊗, and Theorem 2 says nothing about how op k meets ⊗. The join (§11) needs no reversal at all.
+2. **(effective) at ▷ from ◁ by opposites.** The sides are exchanged by co, which reverses every even dimension. That is an infinite set, so Theorem 2 does not give it. Even for objects of bounded dimension it would need (A ⊗ B)^co ≅ B^co ⊗ A^co. Ara–Maltsiniotis show that, of the dualities of ω-categories, only the identity, op, co and ° are compatible with the Gray tensor. So a single op k, for k ≥ 2, does not meet ⊗ well, and a finite product of them meets it only up to the dimension where it agrees with co. Also, A ⊗ I has dimension one more than A, so a bound does not survive the cylinder. So this does not give (effective) at ▷ for ω-categories, and the kernel still needs both sides as stated.
+3. **Circularity.** The construction uses Theorems C and D of `segal-families-by-modules.md` and `directed-classifier.md`. Both use (effective) for cocartesian families at ◁ (and (img)). So using opposites to get ▷ would not be circular. It just does not reach far enough.
+
+**A point for the reader of that note.** Theorem 2 says that f^{op k} is a fibration of the same variance as f, for k ≥ 2, and checks this on homs, arrow by arrow. The kernel's Fib asks the cocartesian condition for whole objects W of arrows and their cells, and that condition is stated with cells in a gap, so it involves ⊗. Since op k, for k ≥ 2 and not part of co, is not compatible with ⊗, the check on homs may not give Fib in the kernel's sense, and the side of the result should be stated. I have not decided whether the claim holds.
+
+## 13. Does the method of the join give Lemma G?
+
+*At the coordinator's request, after Theorem 12 of `last-literature-rows.md` (PR 3805), which proves the comparison κ of §11 invertible. Argument level, unread.*
+
+**The method.** Curry the middle input: a multimap (I, B, I′ ▸ X) is a map B → I\X/I′, and the faces are equations. So κ becomes a map κ* : P₁(X) → P₂(X) between two objects that do not mention B. B is good iff maps out of B do not tell P₁ and P₂ apart. That holds for disks, by induction on the cone, and then κ* is invertible by (cells). So the method has two parts: **a map κ* that exists for every X**, and a check of it on disks.
+
+**Lemma G in the same form.** Curry V in the same way:
+- the left side of Lemma G is the object P₁(Z) := Hom^◁_{Hom^▷_Z(a,b)}(f, g), whose W-points are the multimaps (I₁, W, I₂ ▸ Z) with the ends of I₁ at a, b and those of I₂ at f, g;
+- the right side is P₂(Z) := Hom^▷_{Hom^◁_Z(a,b)}(g, f), whose W-points are the multimaps (I₂, W, I₁ ▸ Z) with the same ends, those of I₂ exchanged.
+
+So Lemma G says P₁(Z) ≃ P₂(Z). The check on disks holds: at W = Dₖ the two free arrows and the disk are shapes, and (arrow) with (shape) unfolds both sides into the same cells of Z. That is Lemma G at points, one dimension at a time.
+
+**What is missing is the first part, the map.** For the join, κ was built by composing two cells in the *same* gap (§11), and the input list (A, I, B, I′, C) was the same on both sides. In Lemma G the two free arrows stand in the *opposite order* around W. A map P₁(Z) → P₂(Z) is a multimap (I₂, P₁(Z), I₁ ▸ Z) with these ends, and the only multimap we have on P₁(Z) is its evaluation (I₁, P₁(Z), I₂ ▸ Z). Turning one into the other moves a free arrow across P₁(Z), which is Lemma G at the generic point. Composing in one gap, which is what made κ, never changes the order of the inputs. So there is no candidate map for (cells) to make invertible, and checking on disks does not help.
+
+In the model the map exists, but only through V ↦ V°, which reverses the cells of a variable object (§8.1). So the obstacle is the same one as before, now stated sharply: **Lemma G is the construction of one map P₁(Z) → P₂(Z), natural in Z.** Once one is given, (cells) and the check on disks would show it invertible, as for the join.
+
+**(effective) at ▷.** The method needs a comparison map in the same way. Here the statements to prove are invertibility statements: the candidate total object P(h), glued along ⟦D¹⟧ ⊗ A, has to be a fibration at ▷, so certain maps χ(a) have to be invertible, and those maps exist. But the lifts themselves have to be given first, as a cell on the whole comma at ▷, P ×_S [⟦D¹⟧, S]_▷. Computing maps out of that comma over the glued base S is itself a gluing statement at ▷. So here too the first part, the data to be checked, is what is missing, and §2's observation that every internal construction keeps the side is the reason.
+
+**Status.** Lemma G is reduced to constructing one map P₁(Z) → P₂(Z). It stays at low priority, since closure no longer needs it. The square case of §10 is next for (effective).

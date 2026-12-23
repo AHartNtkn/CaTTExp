@@ -1,13 +1,13 @@
 # Parallel cells of the free ω-equivalence, and the orientals as one family
 
-*2026-12-23, ledger S125, items C and F. "List wanted results from the literature". By hand, argument level, **unread**. These are the two statements that `literature-rows-written-out.md` §7 left open. Notation is as there: E is the free ω-equivalence, F the functor of its Theorem 1.*
+*2026-12-23, ledger S125, items C and F. "List wanted results from the literature". By hand, argument level. **Read** (`reviews/joined-cells-and-orientals-reading-2026-12-23.md`): §1 holds; §§2, 4, 4a and 4b hold; in Theorem 5 step 3, uniqueness was shown only for chains c of length ≤ 1 (J-4 there). **Step 3 has a new proof since, Lemma 5a, read** (`reviews/lemma-5a-unital-cones-reading-2026-12-23.md`): it holds, so Theorem 6 holds for all n. These are the two statements that `literature-rows-written-out.md` §7 left open. Notation is as there: E is the free ω-equivalence, F the functor of its Theorem 1.*
 
 ## 0. Outcome
 
 1. **Any two parallel cells of E are merely joined by a cell** (Theorem 1). No new rule. In the reference model this is known: V. Ozornova, M. Rovelli, T. Walde, [*Cores and localizations of (∞, ∞)-categories*](https://arxiv.org/abs/2603.11005), Corollary 5.39 with Definition 5.12 and Lemma 5.13, for the same cell complex. The stages in Lemma 2 are theirs (Lemma 5.38). Their proof that this gives fillers uses n-surjective maps. Lemma 3 replaces that by the classifier of `directed-classifier.md`.
 2. **E is still not a point,** and this cannot be improved: in the same paper E is not coinductively complete (Corollary 5.40). So "joined by a cell" and "identified" really differ for E.
 3. **The orientals are one family, for all n at once,** as a first signature with two entries over the category of finite ordinals and injections (Theorem 4). It uses no list of boundaries: each oriental is the cone on the one before.
-4. **Degeneracies come from a condition,** that the top cells at chains with an identity are invertible (Theorem 5). So the orientals are a family over all of Δ, and **there is one object R(A, K) whose maps into any ω-category B are the normalised lax functors with directed associativity** (Theorem 6). The step to read most carefully is step 3 of Theorem 5.
+4. **Degeneracies come from a condition,** that the top cells at chains with an identity are invertible (Theorem 5). So the orientals are a family over all of Δ, and **there is one object R(A, K) whose maps into any ω-category B are the normalised lax functors with directed associativity** (Theorem 6). The step to read most carefully is Lemma 5a.
 5. **Directed units** are covered by the same construction for a larger nerve (§4a), and **the homs of the classifier ⟦A, K⟧ₗ are the categories of chains** (§4b).
 
 ## 1. Any two parallel cells of E are joined
@@ -63,7 +63,7 @@ All entries end in O. So this is a first signature, with two entries besides tra
 1. An arrow of J into 1 + n either hits the first element, and then it is 1 + f for exactly one f, or it misses it, and then it is f then δ for exactly one f. No arrow goes from an ordinal 1 + n to 0.
 2. Define P by recursion on ℕ with P(0) := ∅ and P(1 + n) := ⊤ ⋆ P(n) (Theorem 1 of `recursive-families-and-sequential-colimits.md`), and transport by the two cases of 1: ⊤ ⋆ f_!, and f_! followed by the inclusion. The composite of two arrows falls into the same cases, and ⋆ is functorial, so P is a fibration over J. As J has only identities as isomorphisms and is glued from its arrows 1 + f and δ in this way, this is again a recursion on n. The apex and the cylinder of the cone are o and t.
 3. A map of structures P → W is unique and exists, by recursion on n: on P(0) there is nothing to give, and on ⊤ ⋆ P(n) it is o_W on the apex, t_W of the map on P(n) on the cylinder, and the map on P(n) followed by δ_! at the end. So P is the first structure.
-4. ⟦D¹⟧ = ⊤ ⋆ ⊤. For strict ω-categories the orientals are the iterated cones on the empty one (D. Ara, Y. Lafont, F. Métayer, [*Orientals as free algebras*](https://arxiv.org/abs/2209.08022), and the references there), with the same generating cells, one for each non-empty subset. ∎
+4. ⟦D¹⟧ = ⊤ ⋆ ⊤. For strict ω-categories the orientals are the iterated cones on the empty one (D. Ara, Y. Lafont, F. Métayer, [*Orientals as free algebras*](https://arxiv.org/abs/2209.08022), and the references there), with the same generating cells, one for each non-empty subset. *The cone here is the join with a point* (J-2): both have the cells 1, X_k and X_{k−1}, and the boundary of the cone on x is the cone on the boundary of x, and x, up to the signs that say which side is lax. ∎
 
 *Top cells.* The top cell x_k : D_k → O(k+1) is given by recursion on k: x_{k+1} is t on x_k, read as a (k+1)-cell by Lemma 3 of `literature-rows-written-out.md`.
 
@@ -83,20 +83,39 @@ R keeps colimits in C, because C ↦ C_k does for each k, and the pushouts and l
 
 > **Theorem 5.** R⁻¹ ≃ ∅ and Rⁿ ≃ ⊤ ⋆ Rⁿ⁻¹. So Rⁿ ≃ O(n+1), and n ↦ Rⁿ is a family over Δ whose restriction to injections is O.
 
-*Proof.* The chains of [n] = {0} ∪ P are the words 0ʲc, with j ≥ 0 and c a chain of P, possibly empty, but not both empty.
-1. *j = 0* gives R(N(P)) ≃ Rⁿ⁻¹.
-2. *j = 1.* The words 0 and 0c add the cone: the oriental at 0c is ⊤ ⋆ that of c, by Theorem 4, and its faces are c, the words 0c′ for c′ a face of c, and 0 for c of length one. If c is degenerate, 0c is so too, and inverting both top cells is inverting x and x ⊗ I. So 1 and 2 together give ⊤ ⋆ Rⁿ⁻¹.
-3. *j ≥ 2 adds nothing.* Take the words in pairs (0²ⁱc, 0²ⁱ⁺¹c), for i ≥ 1, ordered by the length of c and then by i. Let Q be what has been built before the pair. The pair adds two invertible cells: φ, the top cell at 0²ⁱc, and ψ, the top cell at 0²ⁱ⁺¹c, which has 2i + 1 faces 0²ⁱc. All other faces are in Q. *Claim:* for every map Q → B the data (φ, ψ) are contractible.
-   - *They exist.* The connection of I gives a map μ_X : ⊤ ⋆ ⊤ ⋆ X → ⊤ ⋆ X, (x, r, s) ↦ (x, r ∧ s), natural in X. The unit laws of ∧ say that μ_X is the identity on both faces that leave out one of the two apexes. Iterating it gives ⊤ ⋆ … ⊤ ⋆ X → ⊤ ⋆ X for every number j of apexes. So the words 0ʲc are filled by the cells of ⊤ ⋆ Rⁿ⁻¹, compatibly with the faces, and top cells at j ≥ 2 go to cells that the connection makes invertible. By the claim for the earlier pairs, the map Q → B is this one on the words with j ≥ 2.
-   - *They are unique.* Fix the solution φ₀, ψ₀. Any other φ differs from it by an automorphism z of the degenerate cell. The faces 0²ⁱc occur in the boundary of ψ with alternating signs, i + 1 of them on one side and i on the other. All cells around them are identities up to ≡, by the earlier pairs. So a ψ is an identification z^{i+1} ≡ z^i, relative to ψ₀. As z is invertible, that is an identification z ≡ 1. The pairs (z, z ≡ 1) are contractible.
+**Unital cones.** Let X be an object. A *cone structure* on Z under X is a map X → Z, a point o of Z and a cell t : Z ⊗ I → Z from the constant map o to 1_Z. So t gives an arrow t_z : o → z for each z, lax natural in z. In particular t_o : o → o, and at the arrow t_z naturality gives a 2-cell between (t_o then t_z) and t_z. Together these are one cell Θ, with z in Z as a parameter. To say this exactly, let o ↓ Z → Z be the slice, a fibration, and read t as a map s : Z → o ↓ Z, z ↦ t_z, over Z. Then s applied to the cell t is an arrow
 
-   So maps out of what is built with the pair are the maps out of Q, and the pair adds nothing.
+    σ_z : s(o) → s(z)     over t_z,        σ_z ≡ (λ_z then Θ_z),
 
-The colimit over all pairs is ⊤ ⋆ Rⁿ⁻¹. Rⁿ is functorial in [n] by definition, and on injections it is the functoriality of O by 1 and 2. ∎
+where λ_z is the lift of t_z at s(o), and Θ_z is an arrow of the fibre at z from (t_o then t_z) to t_z. All of this is lax natural in z. Call the structure *unital* if t_o and Θ are invertible. This is a property.
 
-*Example, n = 0.* The words are 0, 00, 000, …. The data are a point u, an invertible arrow m : u → u, an invertible 2-cell between (m then m) and m, and so on. The first pair says (m, m ≡ 1), which is contractible. So R⁰ ≃ ⊤, as it should be. This is the unit of a monad in normalised form.
+> **Lemma 5a.** The first unital cone structure under X is ⊤ ⋆ X, with t given by the connection.
 
-*In the literature* the fact behind step 3 is that units are a property: in a semi-simplicial object it is enough to ask that the cells at would-be degenerate simplices are invertible (Y. Harpaz, [*Quasi-unital ∞-categories*](https://arxiv.org/abs/1210.0212), for Segal spaces).
+*Proof.*
+1. *Θ is trivial.* Let (Z, o, t) be unital.
+   - At z = o the cell Θ_o is (t_o then t_o) ≡ t_o. As t_o is invertible, this is the same as a cell t_o ≡ 1, and in terms of it Θ_o is the identity. So take t_o to be 1, with Θ_o trivial.
+   - Now Θ is a cell of type ≡ from s to s, over Z: both ends are z ↦ t_z. A cell of type ≡ between two maps can be composed with any cell between maps into their source. Compose Θ with t : const o ⇒ 1_Z. The square says (Θ_o then σ_z) ≡ (σ_z then Θ_z), so σ_z ≡ (σ_z then Θ_z).
+   - Put in σ_z ≡ (λ_z then Θ_z). This gives (λ_z then Θ_z) ≡ (λ_z then Θ_z then Θ_z). λ_z is a lift, so Θ_z ≡ (Θ_z then Θ_z), and Θ_z is invertible. So **Θ ≡ 1**, naturally in z.
+2. *The standard structure.* ⊤ ⋆ X has the apex as o, and t is (x, r, s) ↦ (x, r ∧ s) on the cylinder and constant on the apex. The unit laws of ∧ give the ends. Here t_o is 1, and σ is the lift: the square r ∧ s is the lift of t_x at 1_o. So Θ ≡ 1, and the structure is unital.
+3. *It is the first one.* Let (Z, o, t) be the first unital structure under X. Recursion gives a morphism ρ : Z → ⊤ ⋆ X. In the other direction let i : ⊤ ⋆ X → Z be o on the apex and t on X ⊗ I. Then ρ ∘ i ≡ 1, since ρ is a morphism.
+   - *i is a morphism.* Two cells (⊤ ⋆ X) ⊗ I → Z have to agree: t ∘ (i ⊗ I), and i after the t of 2. At the apex both are 1, by the choice in 1. On X ⊗ I, read in o ↓ Z, the first is x ↦ σ_x and the second is x ↦ λ_x, the lift of t_x at 1_o. They agree by Θ ≡ 1, and at the apex end by Θ_o ≡ 1.
+   - So i ∘ ρ is an endomorphism of the first structure, and i ∘ ρ ≡ 1. ∎
+
+*Why this has no problem with whiskers.* The words 00c for all c at once are one cell Θ, natural in all of Z, and the words 000c are its naturality at the arrows t_z, which it has already. So no composite of cells of varying dimension is written.
+
+*Proof of Theorem 5.* The chains of [n] = {0} ∪ P are the words 0ʲc, with j ≥ 0 and c a chain of P, not both empty.
+1. *Without the condition.* A chain of {0} ∪ P is a chain of P, or 0w for a word w, possibly empty, in {0} ∪ P. The faces of 0w are w and the words 0w′ for faces w′ of w (0 itself, if w is one letter). By Theorem 4 the oriental at 0w is the cone on the one at w. So Z′ := R′(N([n])) is glued from X′ := R′(N(P)) and the cone on Z′ itself, whose base goes to Z′ by the identity. In other words, Z′ is the first cone structure under X′.
+2. *The condition.* The degenerate chains are those of P, the words 0c with c degenerate in P, and all words 00w, with w possibly empty.
+   - Inverting the first ones replaces X′ by X := R(N(P)) = Rⁿ⁻¹.
+   - The cell at 0c is the cell t at the cell of c. It is invertible as soon as the cell of c is: t is natural, its values paste along composites and are identities at identities, so the values at a cell and at its inverse are inverse to each other, up to the values at the witnesses, and (cells) finishes this (J-3). So the second ones follow.
+   - The cell at 00 is t_o. The cell at 00w is, up to t_o, the value of Θ at the top cell of w. By 1 the orientals at all w generate Z′. So these cells are invertible iff t_o and Θ are, by (cells).
+3. So Rⁿ is the first unital cone structure under Rⁿ⁻¹, and by Lemma 5a it is ⊤ ⋆ Rⁿ⁻¹. For n = 0, X = ∅ and R⁰ ≃ ⊤.
+
+Rⁿ is functorial in [n] by definition, and on injections it is the functoriality of O, by Theorem 4. ∎
+
+*Example, n = 0.* The words are 0, 00, 000, …. The data are a point u, an invertible arrow m : u → u, an invertible 2-cell between (m then m) and m, and so on. The first two cells say (m, m ≡ 1), which is contractible, and Θ ≡ 1 takes care of the others. So R⁰ ≃ ⊤, as it should be. This is the unit of a monad in normalised form.
+
+*In the literature* the fact behind Lemma 5a is that units are a property: in a semi-simplicial object it is enough to ask that the cells at would-be degenerate simplices are invertible (Y. Harpaz, [*Quasi-unital ∞-categories*](https://arxiv.org/abs/1210.0212), for Segal spaces).
 
 ## 4. Lax functors for all n at once
 
@@ -107,7 +126,7 @@ Let A be a category, K a groupoid and K → A a map, as in `literature-rows-writ
 *Proof.* A simplicial groupoid is the colimit of the simplices over its elements: C_k is the colimit over (n, c) in ∫C of the sets Δ([k], [n]), by the Yoneda lemma, for each k. R keeps colimits, so R(C) is the colimit of Rⁿ over (n, c) in ∫C, and this is the pullback of the family n ↦ Rⁿ to ∫C with its transport arrows inverted. A map out of it is a map Rⁿ ≃ O(n+1) → B for each c in C_n, compatible with the transport along all arrows of Δ, by Theorem 5. ∎
 
 *Compared with what was there.*
-- *Finite categories with finitely many chains* (chapter 9, §9.8): the degenerate chains add nothing, so R(A, K) is ⟦A^lax⟧ for K the set of objects.
+- *Finite categories with finitely many chains* (chapter 9, §9.8): the degenerate chains add nothing, so R(A, K) is ⟦A^lax⟧ for K the set of objects. This uses that a face of a non-degenerate chain is non-degenerate, which holds here: if f then g is 1 and neither is an identity, then f, g, f, g, … are chains of every length.
 - *Proposition 5a.* For an n-category B, the entries x_{k,S} say that the cell at a chain with identities at the places S is the degenerate one, coherently in S. This is a map that is compatible with degeneracies. So 5a is the finite presentation of the same thing for bounded dimension.
 - *2-categories.* For 2-categories B this is Bénabou's notion, by 5a and Theorem 5 of that note, up to normalising the unit cells e: a lax functor whose e is not invertible is not normalised, so R(A, K) covers only the normalised ones. For the others see §4a.
 
@@ -157,10 +176,10 @@ It is the part of the family ∫N(A, K) over the maps of Δ that keep both ends,
 | Step | Rules |
 |---|---|
 | Lemma 2 | first structures, sequential colimits, (eqv) |
-| Lemma 3, step 1 | Proposition B′ for a groupoid of cells, so (effective) at ≡; (k-core), (cells) |
+| Lemma 3, step 1 | Proposition B′ for a groupoid of cells, so (effective) at ≡; (k-core) for n ≥ 2 and (core-grpd) for n = 1; (cells) |
 | Lemma 3, step 2 | the directed classifier, so (effective)⁺ at → and at ≡, (img) |
 | Theorem 4 | first structures, recursion over ℕ, the cell across ⊗ |
-| Theorem 5 | the connection on I, invertible cells |
+| Lemma 5a, Theorem 5 | the connection on I, lifts in the slice, naturality of cells of type ≡, (cells) |
 | Theorem 6 | the Yoneda lemma for families, colimits fibre by fibre |
 | Theorem 8 | the directed classifier, recursion on lists, encode–decode |
 
@@ -170,4 +189,4 @@ Nothing is added to the kernel.
 
 | Item | Owner |
 |---|---|
-| A reading of §§1 to 4b, above all Lemma 3 and step 3 of Theorem 5 | asked for, through the coordinator |
+| A reading of Lemma 5a and the new proof of Theorem 5 | asked for, through the coordinator |

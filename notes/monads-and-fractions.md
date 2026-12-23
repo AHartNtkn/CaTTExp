@@ -126,4 +126,4 @@ An adjunction, given as an equivalence L ↓ E ≃ C ↓ R over C × E, has all 
 |---|---|
 | Lemma M, and the proof of Theorem 3 | read 2026-12-23, both hold. N-1 and N-2 are written in |
 | The condition in Cisinski §7.2 | checked in the source 2026-12-23: Definitions 7.2.2 and 7.2.6, Theorem 7.2.8 |
-| *Not done, and no row needs it:* Beck's theorem through split simplicial objects. The functor n ↦ L Tⁿ x on the simplex category has infinitely many coherences, and it has to come from a universal property | recorded here |
+| *Not done, and no row needs it:* Beck's theorem through split simplicial objects. The functor n ↦ L Tⁿ x, with all coherences, is now in `last-literature-rows.md` §1 (unread) | recorded here |

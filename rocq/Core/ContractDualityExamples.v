@@ -29,13 +29,13 @@ Proof. vm_compute. reflexivity. Qed.
 Example interchange_dual : both (Ich eqv) (ich eqv (way_1 arrow_2) (way_2 arrow_2)) = true. Proof. vm_compute. reflexivity. Qed.
 (* The directed interchange and its dual are accepted, in the one direction that D gives, and the other direction is refused. *)
 Example interchange_reversed : let G := map_ctx D (Ich arr) in let A := map_ty D (ich arr (way_2 (v 4)) (way_1 (v 4))) in let B := map_ty D (ich arr (way_1 (v 4)) (way_2 (v 4))) in
-  let in_dual_order A := existsb (fun order => in_order order G A) [[0; 1; 3; 2; 4; 5; 7; 6; 8]] in (both (Ich arr) (ich arr (way_2 (v 4)) (way_1 (v 4))), in_dual_order A, in_dual_order B) = (true, true, false).
+  (both (Ich arr) (ich arr (way_2 (v 4)) (way_1 (v 4))), accepted G A && in_order [0; 1; 3; 2; 4; 5; 7; 6; 8] G A, accepted G B) = (true, true, false).
 Proof. vm_compute. reflexivity. Qed.
-(* The composite of two 2-cells with itself: the dual is over what is left in the dual order, and not over the old order. *)
+(* The composite of two 2-cells with itself: the dual is the coherence over the dual context, where the rule lists what is left in the dual order. *)
 Definition Up := ctx [star; star; H; H; arr H (v 2) (v 3); H; arr H (v 3) (v 5)].
 Definition up := then_ H (v 2) (v 3) (v 5) (v 4) (v 6).
 Example order : let A := eqv (arr H (v 2) (v 5)) up up in let t := map_tm D (c_ Up A (ids 7)) in
-  (eq_t t (coh_in rule_ [0; 1; 5; 3; 6; 2; 4] Down (eqv (arr H (v 5) (v 2)) down down) (ids 7)), checks name T 40 Down (coh_in rule_ (seq 0 7) Down (eqv (arr H (v 5) (v 2)) down down) (ids 7)) (eqv (arr H (v 5) (v 2)) down down)) = (true, false).
+  (eq_t t (c_ Down (eqv (arr H (v 5) (v 2)) down down) (ids 7)) && eq_t t (listed_as [0; 1; 5; 3; 6; 2; 4] Down (eqv (arr H (v 5) (v 2)) down down)), in_order (seq 0 7) Down (eqv (arr H (v 5) (v 2)) down down)) = (true, false).
 Proof. vm_compute. reflexivity. Qed.
 (* Inverse data in dimension 1 and in dimension 2, where the two inverses are exchanged, with the comparison cells *)
 Example inverse_data : holds Inv (eqv_of rule_ star (ids 7)) (e (v 0) (v 1)) && holds Inv (eqv_arrow rule_ star (ids 7)) (eqv (o (v 0) (v 1)) (arrow (v 0) (v 1) (eqv_of rule_ star (ids 7))) (v 2)) = true.

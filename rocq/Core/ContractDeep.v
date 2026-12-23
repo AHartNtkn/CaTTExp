@@ -82,9 +82,15 @@ Proof.
   assert (mk : psub (compose s (arguments (map (fun i => var (index_in i xs)) (seq 0 (len D))))) = true) by (apply pdeep_subst; [exact (pdeep_reduce _ _ _ mD _ _ (pdeep_ids _) e)|now apply pdeep_arguments]).
   split; [|split; [exact mk|now apply pdeep_arguments]]. apply pdeep_context. intros x. apply pdeep_subst; [now apply pdeep_entry|exact mk].
 Qed.
+Lemma pdeep_arranged D G k l G0 k0 keep : pctx D = true -> contract r all D = Some (G, k, l) -> arranged (G, k, l) = (G0, k0, keep) -> pctx G0 = true /\ psub k0 = true /\ psub keep = true.
+Proof.
+  intros mD c a. destruct (pdeep_contract _ _ _ _ _ mD c) as (_ & h2 & _). destruct (arranged_ok _ _ _ _ _ _ _ _ _ c a) as (-> & ys & xs & _ & _ & _ & -> & _ & _ & _ & _ & _ & ->).
+  assert (mr : psub (reordering l (arguments (map var xs))) = true) by (now apply pdeep_arguments). split; [|split; [now apply pdeep_subst|now apply pdeep_arguments]].
+  apply pdeep_context. intros x. apply pdeep_subst; [|exact mr]. apply pdeep_subst; [now apply pdeep_entry|exact h2].
+Qed.
 Lemma pdeep_coherence D A s : pctx D = true -> pty A = true -> psub s = true -> ptm (coherence cell r D A s) = true.
 Proof.
-  intros mD mA ms. unfold coherence. destruct (contract r all D) as [[[G k] l]|] eqn:c; [|exact ms]. destruct (pdeep_contract _ _ _ _ _ mD c) as (h1 & h2 & h3).
+  intros mD mA ms. unfold coherence. destruct (contract r all D) as [[[G' k'] l']|] eqn:c; [|exact ms]. cbn [option_map]. destruct (arranged (G', k', l')) as [[G k] l] eqn:a. destruct (pdeep_arranged _ _ _ _ _ _ _ mD c a) as (h1 & h2 & h3).
   pose proof (proj1 pdeep_subst _ _ mA h2) as h4.
   change (plain_head cell same (cell plain_name) && ((pctx D && (pty A && (pctx G && (pty (subst_ty A k) && (psub l && true))))) && psub s) = true).
   unfold plain_head. now rewrite name_refl, mD, mA, h1, h3, h4, ms.
@@ -117,7 +123,7 @@ Theorem wider_rows c ix r : coh_rows cell same c ix = Some r -> deep_index cell 
 Proof.
   destruct c as [|co|co]; [|intros e _; exact e..]. unfold coh_rows. cbn [coh_rows_with deep_index].
   destruct ix as [|D [|? ?] [|? ? ?|A [|G0 [|? ?] [|? ? ?|A0 [|? ? ?|? ?|? ?|keep [|? ? ?|? ?|? ?|? ?]]|? ?|? ?]|? ?|? ?|? ?]|? ?|? ?]|? ?|? ?|? ?]; try discriminate.
-  destruct (contraction cell all D) as [[[G k] l]|]; [|discriminate]. cbn. intros e deep.
+  destruct (full_contraction cell D) as [[[G k] l]|]; [|discriminate]. cbn. intros e deep.
   match type of e with (if ?b then _ else _) = _ => destruct b eqn:t; [|discriminate] end. rewrite <- e. parts.
   match goal with |- (if ?b then _ else _) = _ => replace b with true; [reflexivity|symmetry] end.
   repeat match goal with h : mixed_ctx_with _ _ _ _ = true |- _ => rewrite (mixed_none_ctx cell same) in h | h : mixed_ty_with _ _ _ _ = true |- _ => rewrite (mixed_none_ty cell same) in h end.

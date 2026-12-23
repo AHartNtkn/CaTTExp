@@ -228,6 +228,7 @@ Core/Mix.v
 Core/MixExamples.v
 Core/MultimapStructures.v
 Core/MultimapStructuresExamples.v
+Core/CoreCan.v
 Core/ArrowExamples.v
 Core/Products.v
 Core/ProductsExamples.v
@@ -337,6 +338,7 @@ Core/PlanarChain.v
 Core/PlanarCellCheck.v
 Core/ContractDualPlanar.v
 Core/ContractDualPlanarCases.v
+Core/ContractDualWord.v
 Core/ContractDualPlanarExamples.v
 Core/MultimapNatural.v
 Core/PlanarNatural.v

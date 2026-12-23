@@ -8,6 +8,8 @@ Reviews are in `reviews/`.
 
 ## 1. Removed from the kernel
 
+What each derivation uses, rule by rule, is in `derived-rules.toml`. `tools/check_derived_rules.py` checks it for circles, and also tests the removals proposed in §2 and in `primitive-rules.md`, alone and together. Update it with every removal.
+
 These have a checked derivation, or are only a second name, and no kernel rule has them as a premise. They are now in §11 of the sheet, "Derived rules and definitions (not part of the kernel)", or are gone.
 
 | Item | Derivation | Checked |

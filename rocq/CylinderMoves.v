@@ -166,12 +166,62 @@ Proof.
 Defined.
 End RightInverse.
 
+(** ** The rule at a type with two entries
+
+    A telescope is not a type of the kernel. The rule at y : A1, A2 y is the rule at A1 and then at
+    A2, with the base value of the second entry moved to the computed first one. *)
+
+Section Pair.
+Context {B : Type} {a : B} (A1 : forall x, a ~ x -> Type) (A2 : forall x c, A1 x c -> Type)
+  (d1 : A1 a (one a)) (d2 : A2 a (one a) d1).
+
+Definition ind_snd {x} (c : a ~ x) : A2 x c (ind A1 d1 c) :=
+  ind (fun x c => A2 x c (ind A1 d1 c)) (move (A2 a (one a)) (inv (kappa A1 d1)) d2) c.
+
+Lemma ind_snd_kappa : move (A2 a (one a)) (kappa A1 d1) (ind_snd (one a)) ~ d2.
+Proof.
+  refine (ap (move (A2 a (one a)) (kappa A1 d1))
+             (kappa (fun x c => A2 x c (ind A1 d1 c)) _) ** _).
+  apply move_forth.
+Defined.
+End Pair.
+
+(** ** The rule in a context that depends on the entry
+
+    The conclusion may have further variables z : T x c, whose type mentions the entry and the
+    cylinder. The type A of the rule has no place for them, and the kernel has no function types.
+    [d] stands for a term with a free variable z. It is only used at instances of z. *)
+
+Lemma move_section {B} (A : B -> Type) (f : forall z, A z) {a b : B} (p : a ~ b) :
+  move A p (f a) ~ f b.
+Proof. revert b p. apply ind. exact (move_one A (f a)). Defined.
+
+Section Context_form.
+Context {B : Type} {a : B} (T : forall x, a ~ x -> Type) (A : forall x c, T x c -> Type)
+  (d : forall z : T a (one a), A a (one a) z).
+
+Definition ind_in {x} (c : a ~ x) (z : T x c) : A x c z :=
+  move (A x c) (shift_unshift T c z)
+    (ind (fun y u => A y u (shift T u (unshift T c z)))
+         (move (A a (one a)) (inv (kappa T (unshift T c z))) (d (unshift T c z))) c).
+
+Lemma ind_in_kappa (z : T a (one a)) : ind_in (one a) z ~ d z.
+Proof.
+  unfold ind_in. set (w := unshift T (one a) z).
+  refine (ap (move (A a (one a)) (shift_unshift T (one a) z))
+             (kappa (fun y u => A y u (shift T u w)) _) ** _).
+  refine (move_comp (A a (one a)) _ _ (d w) ** _).
+  exact (move_section (A a (one a)) d _).
+Defined.
+End Context_form.
+
 (** ** Proposition 0, the induction step
 
     [Based E e] is the rule for a telescope whose points are the elements of E, based at e, with its
     computation cell. The step adds one entry B over E, with base value a. A point over z consists of
     a value x in B z and a cylinder over the one of z from a to x. Here such a cylinder is given as a
-    cylinder from the carried value of a. *)
+    cylinder from the carried value of a. The note gives it as a cylinder over the one of z. That the
+    two presentations agree is not checked here. *)
 
 Record Based (E : Type) (e : E) := mk_based {
   bind : forall (A : E -> Type), A e -> forall z, A z;

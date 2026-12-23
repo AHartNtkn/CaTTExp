@@ -61,7 +61,23 @@ A route that uses only the formers the checker has is the cube:
    - N ⊗ i ⊗ i gets Inv by the rule, twice.
    - The chain back to θ goes through Φ's cylinder, κᵢ(Φ), Θ's cylinder and κᵢ(Θ). These are the level-2 chain's steps, plus one more layer of cylinder and move coherences, one dimension up.
 
-At level ℓ the cube has ℓ copies of I, and N is always a level-1 cell. So level ℓ reduces to level 1 directly, with no induction through level ℓ − 1. The heads are new at each level, because their dimension grows. A generic construction of them, by level, is the general form. The corpus has 65 level-3 reads with a datum, all in vignettes 39–41, and all β-cells or variables of the trunc construction.
+At level ℓ the cube has ℓ copies of I, and N is always a level-1 cell. So level ℓ reduces to level 1 directly, with no induction through level ℓ − 1. The heads are new at each level, because their dimension grows. A generic construction of them, by level, is the general form. Of the corpus's 65 level-3 reads with a datum (all in vignettes 39–41), 61 are β-cells (`betaC`). Those go with rebuild item 4: in BREP, β becomes a cell of type ≡, and such a cell carries its own Inv. Only 4 reads are a variable at level 3 (`Th`, a let parameter in vignettes 40 and 41), and only those need the cube.
+
+**Prototype so far** (surface, `/mnt/project-files/scratch-checker/level3-prototype.ktt`). These steps check:
+- Θ := [R(m), R(n); p₃, q₃, r₃] by (arrow) at j = 2. Here R is the level-2 R at m and n, and r₃ is a composite G1 ; (rr(θ) whiskered) ; G2.
+- Φ := [M(m), M(n); p_Φ, q_Φ, r_Φ] at j = 1. Its ends are gap cells |κ₀(M(m))| ; |κ₀(M(n))|⁻¹, and r_Φ := H1 ; (Θ whiskered) ; H2.
+- the cube [M(m), M(n), Φ];
+- Inv(N₃) from the datum, with three inputs;
+- Inv(N₃ ⊗ i) by the rule;
+- N₃ ⊗ i ⊗ i as the Gray cell `sqa2`, which is a coherence.
+
+The squares r₃ and r_Φ have to be glued from coherences: a coherence head cannot have a cell between composites (the planar reading refuses such a context), and the two ends of p₃ share a κ-target, which no single context can contract. G1, G2, H1 and H2 work around this with a variable v and l : v ≡ u, which is substituted by the other cell's end.
+
+**Still to do:**
+- the ≡ between the cube's two readings, (N₃ ⊗ i ⊗ i), and the triple cylinder of the cube;
+- the chain back through κᵢ(cube), κᵢ(Φ) and κᵢ(Θ), and out of the composites r_Φ and r₃.
+
+Each step is a transport of a 3-cell along coherences on its boundary. The boundary terms differ only in how mcomp is nested. The general form is therefore a routine in the checker that builds these transports and ≡ coherences at any dimension, and checks each one as a head. With that routine, the construction is the same program at every level ℓ: ℓ lifts, a cube of ℓ copies of I, a level-1 N, and the rule ℓ − 1 times.
 
 ## What this does not cover
 

@@ -1,5 +1,7 @@
 # Fib(X) by its lifts: α represents the arrows out of e over f
 
+> **Update, 2026-12-23.** The last entry on the sheet is now "ℓ is cocartesian", Inv(χ(ℓ)), in place of Inv(P). The two are equivalent over the same α, o, ℓ, c (`fib-by-a-cocartesian-arrow.md` §3, read), so what is proved here holds for the sheet, with `move` where P is used.
+
 *2026-12-23, "Decide whether the kernel needs marks". Argument level, by one author, and **read, and right** ("Extend classifiers and fibration colimits", `reviews/fibrations-by-lifts-check-2026-12-23.md`; its points are written in). It proposes a smaller form of Fib(X) than `fib-as-adjunction.md` §0 (third correction). "Settle the kernel mark judgment" ran its three tests against it and found no failure. Composites are written in the order of the arrows: f ; g is f first. t ◃ ℓ is t followed by the cell ℓ, and ℓ ▹ p is ℓ followed by p.*
 
 ## 1. The form

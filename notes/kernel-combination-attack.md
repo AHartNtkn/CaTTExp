@@ -1,6 +1,6 @@
 # Attacking the new kernel as a whole
 
-*2026-12-23, ledger S110. Thread "Get the groupoid core by comprehension", at the coordinator's request: try to derive something false from combinations of the new rules. Argument level.*
+*2026-12-23, ledger S111. Thread "Get the groupoid core by comprehension", at the coordinator's request: try to derive something false from combinations of the new rules. Argument level.*
 
 ## 0. Outcome
 

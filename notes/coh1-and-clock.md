@@ -1,6 +1,6 @@
 # (S-coh₁) and `clock` from certificates
 
-*2026-12-22, thread "Find unbiased rules for the kernel", ledger E32. Two rows of `kernel-shortcuts.md` that were "not known to be derivable". [argued, unchecked]*
+*2026-12-22, thread "Find unbiased rules for the kernel", ledger E32. Two rows of `kernel-shortcuts.md` that were "not known to be derivable". [argued; §1 checked 2026-12-23, `reviews/proof-versus-spec-conditions-2026-12-23.md` §8]*
 
 **Answer.**
 - **(S-coh₁)** follows from (CYL-ind) and a certificate with two templates per scheme. It had not been derived before. `cylinder-induction.md` §5 derives other things *from* it: the evidence at every other coherence, and the comparison of two such pieces of evidence. The derivation here gives only the restricted rule (§1.3).

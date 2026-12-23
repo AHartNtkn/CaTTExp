@@ -88,3 +88,35 @@ Tried on the old texts, it reports (source) in its first form, (PROP) without it
 It caught two the first time it was run on a new main. While it was being written, the object marks became data (S90(o)). The sheet's new (GRPD-intro-rel) had again lost "S, T, p do not mention X, α" (F7), and the new evidence form `tgt` said "the inputs of P" where its proof needs every input. Both are restored.
 
 **What it does not do.** It cannot know that a list of conditions is complete, or that two quoted conditions mean the same. Both are for the reader who runs `--accept`. It reads the sheet, and compares the spec only where an entry quotes it.
+
+## 7. Are the lists complete? Third pass, at degenerate instances (2026-12-23)
+
+*By the same thread. The check of §6 cannot see a condition that nobody quoted. So each primitive rule was read once more only for conditions that its proof uses without saying so (generic variables, nonempty blocks, every versus some, closed contexts, complete evidence), and each was tried at ⊤, ∅, one point, dimension 0, the empty diagram, a repeated variable and a self-reference. By hand, from the text of the rules and of the soundness arguments that the list cites. I did not reread every line of every cited proof.*
+
+Three texts collapse the kernel if read as they stood. In each the proof has the condition.
+
+| # | Rule | What was missing | Collapse when read without it |
+|---|---|---|---|
+| **G1** | (GLB) | U is a fresh variable. The text said "U and its grpd_1 datum", next to an n that is called generic | Take U := ∅. Then X = ∅ ⊗ 𝔻_n is initial, every cell out of (X, …) is `inv` by INIT, and every multimap t has mix(A\|W). At t := m : (A, W ▸ A ⊗ W) every interchanger is `inv` |
+| **G2** | `inv` on an (OP), sheet only | At T[t] = ⊤ the base part is "omitted", so the condition "only if its base part does" had nothing to check. The spec has the case (d : A → X)^inv in its list of exclusions | μ(X, d : A → X, e : B → X), both `inv`, gives A ≅ B for all A and B, for example ⊤ ⊔ ⊤ ≅ ⊤ |
+| **G3** | certificates, in the form with "a coherence-case cell" as a member | the scheme that the clause asks for must be one that the cell carries (`mark-schemes.md` §9.2: "of a passing scheme") | Q(t : u ⇒ v) := "u carries Inv", P(u) := ∃ c : u ⇒ u marked Q, recipe c := 1_u. Every u carries P, and (S-proj) with (S-∀) makes u `inv` |
+
+G3 was in the spec until S97 landed, during this pass. (FIB-coind) has replaced it: `plain e` needs evidence for the mark asked for. The new text now also says that an instance must conclude the mark asked for at the cell that the clause names. The condition is added to the old rule in `declared-marks-extension.md`.
+
+Conditions that were implicit and are now stated, with no collapse known:
+- **G4.** (MIX-intro): t, A, W and Z do not mention X, Y, a, b.
+- **G5.** (FIL): the shape Θ has only objects and cells with boundaries built by coherences (and planar substitution). The text said "any finite context". The recursion that computes a cone has no clause for an operation symbol, a former or evidence, so at such a Θ the rule has no meaning.
+- **G6.** The list apex may be empty, while a gap mark needs nonempty blocks. At A\ᵐC with an empty apex the entry has no mark to carry, so the apex is read as the unit.
+- **G7.** No template concludes `inv` ((No Inv templates)), which soundness in C uses. It was missing here too, and S97 has added it: (FIB-coind) cannot conclude `inv`.
+
+*Tried, with no break found:* (coh) at a point and in dimension 0; (COH-inv), (OP-inv), (OP-ps), where the lists of top generators are never empty by the side condition of (coh); (INV-fac), (INV-obj), (PS-fac), (DES-inv); (LIFT-inv) at the empty tuple; (CYL-ind) at a loop and at an object variable; (S-intro), (S-∀); (SORT), (OP), (CELL) with no sorts and with fixed S and T, where d° and r° make the entry contractible; BREP at an empty Δ, an empty Θ and a fixed Φ; FULL at an empty list of marks; (G-abs) at G = ⊤ and ∅; descent at an empty Γ, one point and a loop; (FIB-tr) and (tr-lift) at X = ⊤, where the known assumption is stated; (LOC-fib) at C = ⊤ and at an empty W; `tgt`, (closure) at nullary cuts, `conj`, `cut`; (A1), (C1′), (a′) at n = 0; (SLOT-coh) at nullary nodes and the empty context; opaque definitions with a mark.
+
+*A pattern.* In G1 and G2 the word that carried the condition was "generic" or "omitted". Both read as notation, and at an empty object they carry the whole rule. When a rule is changed, these are the words to test first.
+
+## 8. (S-coh₁) from (CYL-ind)
+
+Check of `coh1-and-clock.md` §1, at the coordinator's request. **It holds, for the extension of user-declared marks.**
+- *No circle.* The soundness argument of (CYL-ind) (`kernel-soundness.md` §46) reads an `inv` cylinder as a path and uses no evidence at identities. I searched `kernel-soundness.md` and `marks-soundness.md` for (S-coh₁). It occurs only in rows of tables that list it beside (CYL-ind), and never as an input. The templates T1 use (CYL-ind), (COH-inv) and (OP-inv), and T0 uses T1.
+- *The two collapsing schemes do not get through.* For P(t) := ∀ (z : v → w). z Inv, T0 needs a member that z is `inv` for a generic z. For P(t) := (u ; 1_y) Inv, it needs evidence that u ; 1_y is `inv` for a generic u. That cell is in the operation case, so (COH-inv) does not apply, and (OP-inv) asks for u `inv`. Neither exists. T1 does not help, because P is not in 𝒮 when it fails the generic check. The scheme of G3 fails too, since its clause names a Q that fails.
+- *Two precisions.* (1) In the member grammar of (FIB-coind), T1's instance at x := cᵢ(x) is `inst j σ` with ind evidence in σ, which is complete. The certificate concludes a declared scheme, so it belongs to the extension. (2) A clause marked `ps` must be on a cell of hom-dimension at least 1, because (INV⇒PS) needs that.
+- *It is not needed for any mark on the fixed list.* An identity is `inv` by (COH-inv), and `ps` by (INV⇒PS) at hd ≥ 1. At `cocart`, `cart`, `dist`, `dist-pres` and `cc` the identity cases come from certificates of (FIB-coind), from finite `inv` evidence. So the kernel has lost nothing by dropping it, and the extension can list it as derived.

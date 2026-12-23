@@ -12,7 +12,7 @@ t, u ::= x | coh_{Δ,A}[σ] | h[σ]             variable, coherence (§2), opera
        | Full(L; x. c : A ms) | ι | ⟨h⟩ | ε_h | ᾱ | E_α                        FULL (§6)
        | abs(G, q, r; g. t : A) | β_t                                          G-abs (§6)
        | f ∘ ⟪L, g, R⟫ | coh_{Π,A}[σ]                                          planar composite and its coherences (§8)
-       | πᵢ(t; e) | ind(A; d; b, c, q) | comp(A; d)                           projection of evidence, cylinder induction (§4)
+       | πᵢ(t; e) | ind(A; d; b, c) | comp(A; d)                           projection of evidence, cylinder induction (§4)
 σ, τ ::= ⟨⟩ | ⟨σ, x ↦ t⟩
 β    ::= X₁ … X_m. Δ                         binder: a positive context with its sorts
 Φ    ::= (Θ, Ξ, θ)                           cone target: a finite diagram, with a filler table Ξ for its shape Θ (§6)
@@ -26,8 +26,7 @@ The comparison cells β_σ, cone_h, ε_h, E_α and β_t are `inv`, and their inv
 | Γ ⊢, Γ ⊢ A, Γ ⊢ t : A, Δ ⊢ σ : Γ | contexts, types, terms, substitutions |
 | Γ ⊢ps | Γ is a pasting context |
 | Γ ⊢ t m | the cell t has the mark m |
-| Γ ⊢ t m by e | the same, by evidence e (m = `inv`, `ps`, a gap mark or a declared scheme) |
-| Γ ⊢ q : e ≈_c e′ | the evidence e and e′ correspond along the cylinder c (§4) |
+| Γ ⊢ t m by e | the same, by evidence e (m = `inv`, `ps`, a gap mark or a fibration mark) |
 | Γ ⊢ t : (X₁, …, Xₙ ▸ Z) | t is a multimap (§8); a map X → Z is the case n = 1 |
 
 Every judgment is decidable. Two terms are equal only if they are syntactically identical after substitution. No former has a β, η or other definitional equality: every universal property is stated by cells (ch. 0, §0.3). There is one exception. A projection of evidence computes under substitution (§4, "Projections"): if x carries a scheme and a cell t with explicit evidence is substituted for x, then πᵢ(x) becomes the cell that the evidence gives for clause i, and not a term πᵢ(t; e). This is a β-rule for the evidence of schemes.
@@ -95,7 +94,7 @@ No clause reads an object mark. Cells into an object with a `grpd_k` datum are `
 - (LIFT-inv) covers five kinds of lift: BREP's Λ on cells, FULL's ᾱ, the fillers of (DESC_{k+1}), and the lifts of (G-abs) and (tr-lift) at k ≥ 1. If θ is a tuple of components, θ `inv` means that every component is `inv`.
 - Every comparison cell of a former is `inv`.
 
-**Evidence.** The judgment `t inv` is not closed under giving explicit inverse data, because then it would not be decidable. Evidence covers that case. It is accepted wherever a premise asks for `inv`, `ps` or a gap mark, and when substituting into a marked variable. (FULL-uni) also accepts it for a declared scheme. It is checked structurally.
+**Evidence.** The judgment `t inv` is not closed under giving explicit inverse data, because then it would not be decidable. Evidence covers that case. It is accepted wherever a premise asks for `inv`, `ps` or a gap mark, and when substituting into a marked variable. (FULL-uni) also accepts it for a fibration mark. It is checked structurally.
 ```
 inv:   ! | inv(t; s, s′, l, r; e_l, e_r) | can(coh[γ]; {eᵢ}; {g ↦ e_g})
        | dinv(e) | πᵢ(e) | ind(…)
@@ -104,45 +103,39 @@ mix:   ! | intro(e) | conj(θ; e_θ; m) | cut(m; s) | tgt(d_Z; d_P; d_Q)
 ```
 `!` is the judgment itself. `inv(…)` gives l : s ; t → 1 and r : t ; s′ → 1 with evidence for both. `can` feeds evidence for the arguments of a coherence, and for its top generators g, to the clauses above, and evidence for α ps to (PS-fac). The term g[γ] is fixed: the coherence over g's sub-pasting context at γ, which the checker computes; a keyed generator is inverted in F(Δ, μ_γ). `dinv` is (DES-inv) at evidence: if t is `inv` by e, then its inverses, as e supplies them, are `inv` too. `πᵢ(e)` is the evidence that (S-proj) gives for the mark of a clause cell, here λ and ρ. `ind` is cylinder induction (below), which moves a mark along an invertible cell. `inv(e)` is (INV⇒PS) at evidence: t is `ps` if it is `inv` by e and hd(t) ≥ 1. `conj` moves a gap mark along an invertible cell, at fixed inputs and output. `cut` carries a gap mark through a substitution, and `intro` is (MIX-intro) (§8).
 
-**Schemes.** A scheme P is a finite list of clauses about one generic cell t and its faces. It is written inline in the mark and read coinductively. A clause has one of two forms:
-- an *∃-clause* asks for a cell, whose type may mention t and the earlier clause cells, and which may itself carry a scheme;
-- a *∀-clause* "∀ δ : Π, s carries R" says that the term s, built from t and the parameters δ, always carries the scheme R.
-- *No scheme marks its own ∀-parameters:* names of one declaration, mutual ones included, occur only as ∃-clause marks and as the R of a ∀-clause, never in Π, in a clause type or in s, also not inside a former there (ch. 3 §3.9; `cocart` is read in two stages there).
+**The cell marks as schemes.** A scheme is a finite list of clauses about one generic cell t or map p, read coinductively. An *∃-clause* asks for a cell, which may itself carry a scheme. A *∀-clause* "∀ δ : Π, s carries R" says that s carries R for all parameters δ. The kernel has seven schemes, and no others can be declared:
 
-`inv` and `ps` are the two built-in schemes, and a user may declare others. For example, Inv(t : u → v) has the ∃-clauses s, s′ : v → u, l : s ; t → 1_v and r : t ; s′ → 1_u, with l and r again Inv. A *former scheme* is about a generic map p : E → X, and its clauses may apply the formers of §6 to E and X. Its instances are `cocart` and `cart` (§7).
+| Scheme | On | Clauses |
+|---|---|---|
+| `inv` | a cell t : u → v | ∃ s, s′ : v → u, l : s ; t → 1_v and r : t ; s′ → 1_u, with l and r `inv` |
+| `ps` | a cell t | ∀ y with hd(y) ≥ 1 before t: y ⊗ t is `inv` |
+| `cocart`, `cart` | a map p over a base T | (CF-1), (CF-hom) and (CF-wh) (§7) |
+| `dist`, `dist-pres`, `cc` | a family of cells in a fibration; a map of fibrations; a cell of Fib(X) | §7 |
+
+They are read in stages: `inv` and `ps`; `cocart` and `cart` without (CF-wh); `dist`; then `dist-pres`, (CF-wh) and `cc`. No mark of a stage occurs in a parameter Π of its own ∀-clauses. A *property* is a mark whose evidence is unique up to `inv` cylinders, given uniformly. Every mark of the kernel is one, by a theorem that no rule states (ch. 3 §3.9). Marks that a user declares are an extension and not part of the kernel (`notes/declared-marks-extension.md`).
 ```
 (S-mark)    (x : A)^P ∈ Γ                                                      ⟹  x P
 (S-intro)   P has no ∀-clause with parameters;  a cell for each ∃-clause,
             with evidence for its marks and for each parameter-free mark clause  ⟹  t P
 (S-proj)    t P by e,  clause i an ∃-clause                                    ⟹  πᵢ(t; e), the cell of clause i, with evidence for its mark
 (S-∀)       t P by e,  δ a substitution into the clause's Π                    ⟹  s[t, δ] R by inst(e, δ)
-(S-coh₁)    P is about a cell and passes the generic check                     ⟹  1_u P by coh₁(u)
+(FIB-coind) a certificate with a template whose conclusion is "s carries Q",
+            Q one of cocart, cart, dist, dist-pres, cc                         ⟹  s[σ] Q for every substitution σ into its context
 ```
-- *Generic check:* P has no ∀-clause at all (none with parameters, and no parameter-free mark clause), and neither has any scheme that its clauses name, inside formers included; and at t = 1_u over the globe Dⁿ⁻¹, every clause cell can be chosen as a coherence of the coherence case.
-- *Certificates.* A certificate is a finite set of templates. A template has a generic context Θ with its marks, a conclusion "s carries Q" for a term s over Θ, and a recipe: a term over Θ for each ∃-clause of Q, and a member for the mark of each clause. A member is an instance of a template of the certificate (possibly suspended), a cell of the coherence case, a clause cell of a generic cell, or one of these moved along named limit comparisons. A former is not applied to an instance. The templates may cite each other, and the certified family is their greatest fixed point. Checking a certificate is type checking and the mark judgment in finite contexts. A scheme gets a closure rule ("these composites of P-cells carry P") or an entailment rule ("Q implies P") only with a checked certificate. A user cannot add any other mark rule.
-  - *What Q may be:* no ∀-clause of Q has parameters, because a recipe proves nothing for one. A parameter-free mark clause of Q needs a member, as an ∃-clause's mark does. At `cocart` and `cart` the recipe also gives `dist-pres`, as a member over Θ and that clause's parameters.
-  - *Guardedness:* an instance of a template that the certificate is defining occurs only as a member itself. It never occurs inside other evidence: not in the evidence of a substitution, and not under a projection, (S-∀), `ind` or a derived rule. A finished certificate may be used anywhere.
-- *Projections.* πᵢ(t; e) is a new term only at *neutral* evidence, such as that of a marked variable. At (S-intro), at an instance of a certificate and at coh₁(u) it is defined as the cell that e supplies. At ind evidence it is ind at the clause, with base πᵢ(d) (below), and likewise for inst. At a rule that concludes `cocart` or `cart` it is the output of that rule.
-- *Property schemes.* P is a property if any two pieces of P-evidence for one cell are joined by an `inv` cylinder, given uniformly. ≈_P is the scheme on pairs (e, e′) of P-evidence whose ∃-clauses are the cells ζᵢ of a cylinder from e to e′, each marked `inv`. One rule reads this from a certificate:
-```
-(PROP)      a certificate with one template:  Θ a generic cell with two generic pieces e, e′ of P-evidence,
-            conclusion "(e, e′) carries ≈_P",  recipe the ζᵢ, with inv members;
-            every scheme that marks an ∃-clause of P, or is the R of a ∀-clause of P, is a property      ⟹  P is a property
-```
-  The last condition is read as a greatest fixed point over mutually declared schemes. Without it, a P whose only clause is "t carries R" would pass with an empty recipe for every R.
-  It adds no term. Every built-in mark is a property: `inv` and `ps` by their own rules, and the gap marks by certificates. The data that object marks stand for are a property too: any two are joined by `inv` cells. FULL (§6) admits a scheme only if it is a property, and cylinder induction uses the certificate to compare evidence.
+At `cocart` and `cart`, (S-intro) counts (CF-wh) as a parameter-free mark clause, with evidence for `dist-pres`.
+- *Certificates.* A certificate is a finite set of templates. A template has a generic context Θ with its marks, a conclusion "s carries Q" for a term s over Θ, and a recipe. The recipe gives a term over Θ for each cell that Q asks for, complete evidence for each `inv` or `ps`, a member for each fibration mark, and for each clause "∀ δ : Π, …" the same over Θ extended by δ, with δ's marks as hypotheses. No clause is left unfilled.
+- *Members.* A member has as its conclusion the mark that the clause asks for, at the cell that the clause names, as written. A member is `plain e`, with e complete evidence; or `inst j σ`, an instance of template j with complete evidence in σ; or a member moved along a displayed limit comparison that has complete evidence.
+- *Complete* evidence, and every term, contains no instance of a template of the same certificate, so no projection, (S-∀) or former is applied to one. Instances of templates of an earlier stage count as finished in later stages. A finished certificate may be used anywhere, and one in an opaque definition only after the definition is checked.
+- *Projections.* πᵢ(t; e) is a new term only at *neutral* evidence, such as that of a marked variable. At (S-intro) and at an instance of a certificate it is defined as the cell that e supplies. At ind evidence it is ind at the clause, with base πᵢ(d) (below), and likewise for inst. At a rule that concludes `cocart` or `cart` it is the output of that rule.
 
 **Cylinder induction.** A term or a mark that is given at a can be moved along any invertible cell a → b.
-- *Comparison of evidence.* For evidence e at a and e′ at b for one scheme Q, and c : a → b `inv`, e ≈_c e′ is a judgment that they correspond along c. A telescope may declare it. Its only introduction rule is refl_e : e ≈_1 e. Two comparisons are compared in the same way, one level up.
-  - If Q is a property, as every built-in mark is, the comparison is not free data. It is supplied as the certificate's instance at the pair (conj(c; e), e′), where conj(c; e) is e moved along c by the rule below.
-  - At every other scheme, `cocart` and `cart` included unless certified, the comparison is free data. These are the *compared* schemes.
-- For Γ ⊢ a : B, E_a is the telescope (b : B, c : a ⇝ b, q : e ≈_c e′). Here c is an `inv` cylinder over the identity of the boundary of B, that is, a cell a → b up to unitors. q is present only if a and b carry evidence e and e′ for a scheme, or are themselves comparisons, and it is free data only at a compared scheme.
+- For Γ ⊢ a : B, E_a is the telescope (b : B, c : a ⇝ b), where b carries the marks of its entry, with its own evidence. Here c is an `inv` cylinder over the identity of the boundary of B, that is, a cell a → b up to unitors. No comparison of the evidence at b with that at a is asked, because every mark is a property.
 ```
-(CYL-ind)   Γ, E_a ⊢ A,   Γ ⊢ d : A[a, 1, refl],   Γ ⊢ (b, c, q) : E_a
-            ⟹  ind(A; d; b, c, q) : A[b, c, q],   comp(A; d) : ind(A; d; a, 1, refl) → d,  inv
+(CYL-ind)   Γ, E_a ⊢ A,   Γ ⊢ d : A[a, 1],   Γ ⊢ (b, c) : E_a
+            ⟹  ind(A; d; b, c) : A[b, c],   comp(A; d) : ind(A; d; a, 1) → d,  inv
 ```
-- *What A may be:* a cell type, a mark judgment, a comparison, or a cylinder of these. No part of A that depends on b, c or q may be a gap mark, because a gap mark moves only by its own `conj`. An object mark is its datum (above), so it moves along c as cells do. An opaque definition (§5) records whether its body meets this condition.
-- comp is a comparison over 1 when A is a judgment of evidence, and it is absent when A is a mark whose scheme is not compared. ind carries every mark that d has. Nothing reduces.
+- *What A may be:* a cell type, a mark judgment, or a cylinder of these. No part of A that depends on b or c may be a gap mark, because a gap mark moves only by its own `conj`. An object mark is its datum (above), so it moves along c as cells do. An opaque definition (§5) records whether its body meets this condition.
+- comp is absent when A is a mark judgment. ind carries every mark that d has. Nothing reduces.
 - ind binds E_a in A. Like every binding former, it may occur in the substitution of a coherence, but not in its context or type (§2).
 
 ## 5. Operation symbols and opaque definitions (ch. 1 §1.6)
@@ -201,9 +194,9 @@ In Hom_F, the cotensors and V_d(F), F is `lim`, except that `acc` allows F `acc`
 (CELL)   S acc,  T lim,  u, v parallel (k−1)-cells S → T over Δ,
          β♭ : u[t] ⇒ v[t] over Γ                                           ⟹  r : u ⇒ v,  r° : r ▹ T(!) ≅ β         t := β♭
 ```
-Here s : S → T[t] is a term over the earlier entries with an `inv` cell s[t] ≅ d♭, for example s := S(!) ; d♭, and β is the same one level up. A sort over B = ⊤ is unbased. When T[t] is ⊤, the base part (d♭, d° or β♭, r°) is omitted. An (OP) may be a multimap, with S the tensor of its inputs.
+Here s : S → T[t] is a term over the earlier entries with an `inv` cell s[t] ≅ d♭, for example s := S(!) ; d♭, and β is the same one level up. A sort over B = ⊤ is unbased. When T[t] is ⊤, the base part (d♭, d° or β♭, r°) is omitted, since it is the map S[t] → ⊤ or a cell between such maps. An (OP) may be a multimap, with S the tensor of its inputs.
 
-An entry may carry a mark only if its base part does, and only in these cases:
+An entry may carry a mark only if its base part does, an omitted base part included, and only in these cases. So d : S → T may be `inv` over T[t] = ⊤ only if S[t] → ⊤ is `inv`.
 
 | Mark | Extra condition |
 |---|---|
@@ -226,7 +219,8 @@ A **model** of Δ with carrier A is a substitution σ : Δ[A/X]. A **model morph
 
 The cones, transfor shapes and descent data that the rules below mention are computed from a finite context Θ (ch. 5 §5.4, ch. 9 §9.2; ch. 5 writes Φ for the table Ξ). The leg over a variable has a fixed type. The leg over a coherence term needs a cell that fills its shape, and the kernel does not choose that cell. It is supplied in a **filler table** Ξ, which is part of the index of every former and rule that mentions such a shape: a finite list of entries (Q, B) ↦ Ξ(Q, B). The leg over coh_{Q,B}[γ] is Ξ(Q, B) with the legs over γ substituted. At a transfor shape, an entry is also indexed by a cell l of Dⁿ. Every rule that takes a table has the premise
 ```
-(FIL)   each entry Ξ(Q, B) is a term over the shape of Q, of the type that the shape computed with Ξ gives to the leg over coh_{Q,B};
+(FIL)   Θ consists of objects and of cells whose boundaries are built from its variables by coherences and, among multimaps, planar substitution;
+        each entry Ξ(Q, B) is a term over the shape of Q, of the type that the shape computed with Ξ gives to the leg over coh_{Q,B};
         each entry is built from variables and coherences only;
         the keys are exactly the coherence heads that occur in Θ's boundaries and in the entries' types, each once;
         a composite face of descent data is read through the entries for its heads, never through an entry for the face;
@@ -251,7 +245,7 @@ Let Δ be positive, possibly empty. Let Φ = (Θ, θ) be a finite diagram whose 
 ```
 Uniqueness is derived: for f : W → ∀Δ.Φ, the cell η_f : Λ_Δ(π_{X,Δ} ∘ f) ≅ f is Λ on cells at β, with the comparison of Λ as its triangle. Naturality of Λ in W is derived in the same way, and so are the laws of the cone cells for composites and identities. In (BREP-cone), G is the generic model on the carriers ∀Δ.X_i, rec_X : G → X is the leg over Γ, Δ, and κ : rec_G ≅ 1 is derived from the case X_i. For Φ not an X_i, cone_h : Φ(h)·π_σ ≅ π_τ is notation for the composite of Φ(h)·u_σ⁻ˡ, Φ at the cell cone_h of the case X_i, and u_τ.
 
-The apex may be a list of objects, and Δ and Θ may have multimap entries (§8). In a multimap entry of Θ, the apex is one consecutive block of inputs and the sorts occur only in the output.
+The apex may be a list of objects, possibly empty (a gap mark that has the apex as a block needs it nonempty, or the unit as its one input), and Δ and Θ may have multimap entries (§8). In a multimap entry of Θ, the apex is one consecutive block of inputs and the sorts occur only in the output.
 
 **Instances.** With Δ empty, ∀().Φ is the limit lim_Θ[θ] (ch. 6). With Φ = X, μΔ := ∀Δ.X is the initial model, with its generic model η, its recursor rec_σ := π_σ and its uniqueness (INIT). The other universal objects are instances of these two:
 ```
@@ -264,7 +258,7 @@ U ⊗ V := μ(X, m : (U, V ▸ X))             A\C := ∀().(e : (A, Φ ▸ C)) 
 
 (FULL-uni) and (FULL-lift) are the row FULL of (LIFT).
 
-Γ ⊢ L : ⋆, c(x) is a term of type A over Γ, x : ⊤ → L, and ms is a list of marks, each a cell mark (`inv`, `ps` or a gap mark) or a property scheme (§4). An object mark on an object C(x) is tested by `inv` on cells and maps built from C(x), with one FULL inside another where there are several: κ_{C(x)} for `grpd_k` (§4); ι : V_d(C(x)) → [⟦Dᵈ⟧, C(x)] for `linv_p`, at each d with 1 ≤ d < p; and for `trunc n`, κ_{C(x)} at k = max(n+1, 1) with the boundary map [⟦Dⁿ⁺²⟧, C(x)] → P_{n+2}(C(x)) (§9; P₀(C) := ⊤).
+Γ ⊢ L : ⋆, c(x) is a term of type A over Γ, x : ⊤ → L, and ms is a list of marks, each a cell mark (`inv`, `ps` or a gap mark) or a fibration mark (§4). An object mark on an object C(x) is tested by `inv` on cells and maps built from C(x), with one FULL inside another where there are several: κ_{C(x)} for `grpd_k` (§4); ι : V_d(C(x)) → [⟦Dᵈ⟧, C(x)] for `linv_p`, at each d with 1 ≤ d < p; and for `trunc n`, κ_{C(x)} at k = max(n+1, 1) with the boundary map [⟦Dⁿ⁺²⟧, C(x)] → P_{n+2}(C(x)) (§9; P₀(C) := ⊤).
 ```
 (FULL-form)   Full(L; x. c : A ms) : ⋆,   ι : Full(L; x. c : A ms) → L      (x occurs in c, and is c's only bound variable)
 (FULL-mark)   p : ⊤ → L a composite ending in ι            ⟹  c(p) ms
@@ -295,8 +289,8 @@ Fib(X) := (E : ⋆, p : E → X cocart)
 - **(CF-wh)** the whiskering map Hom_E(x, y) ×_E Hom_E(y, z) → Hom_E(x, z), at the generic triple, sends distinguished families to distinguished families.
 
 The data of the fibration at every level (ℓ^♮, the unit, ε^♮, τ_ℓ and those of the hom maps) are the projections of p's evidence.
-- *Distinguished.* A k-cell of E is distinguished if its comparison with the lift of its image, given by ε^♮ or its dual at that level, is `inv`. A family of cells indexed by W is distinguished if its components are, and its naturality cells at the cells of W are distinguished in the hom fibration. This is the property scheme `dist`.
-- *Cells.* A k-cell of Fib(X) is a k-cell over X between maps of total spaces whose mixed cell at every distinguished cell, of every level, is `inv`. This is the property scheme `cc`.
+- *Distinguished.* A k-cell of E is distinguished if its comparison with the lift of its image, given by ε^♮ or its dual at that level, is `inv`. A family of cells indexed by W is distinguished if its components are, and its naturality cells at the cells of W are distinguished in the hom fibration. This is the mark `dist`.
+- *Cells.* A k-cell of Fib(X) is a k-cell over X between maps of total spaces whose mixed cell at every distinguished cell, of every level, is `inv`. This is the mark `cc`.
 - *Which maps are `cocart`:* gp(e) of (DESC₀) and L → C of (LOC-fib), each by its own rule; and, by certificates (§4), every base change of a `cocart` map, every map between `grpd_1` objects, which is also `cart`, and the projections of lax commas. For G : D → B and a family b : T → B, the projection b ↓ G → T × D is `cocart` over T, and G ↓ b → T × D is `cart` over T. The rules at v = − conclude `cart`.
 
 **Descent data.** Γ is a finite context with a marking μ of some of its variables of positive dimension, a variable declared `inv` in Γ counting as marked, γ is a diagram over Γ, and S := colim^μ_Γ[γ]. Desc^μ(Γ; γ) has:
@@ -314,7 +308,7 @@ The data of the fibration at every level (ℓ^♮, the unit, ε^♮, τ_ℓ and 
            e complete evidence that χ is distinguished:  (LIFT) for
                R_{χ,T′} := (pr₁ ▹ –) ∘ χ :  cells T ⇒ T′ over B  →  2-cells pr₀ ∘ s ⇒ pr₁ ∘ T′ over c ▹ (π ∘ s)
 ```
-The evidence e is an argument of the fillers, because they are cells. *Complete* means that no corecursive instance of a cyclic certificate occurs in e. (tr-lift) says that a distinguished family is cocartesian as a family. χ := λ_c ▹ s is an instance, by (tr-mark), and gives the universal property of tr_c. The rule contains an assumption that the other rules for fibrations do not give over the base ⊤: there it says that a cell between maps is `inv` if it is `inv` at points and has `inv` naturality.
+The evidence e is an argument of the fillers, because they are cells. *Complete* means that no instance of a certificate that is still being defined occurs in e. (tr-lift) says that a distinguished family is cocartesian as a family. χ := λ_c ▹ s is an instance, by (tr-mark), and gives the universal property of tr_c. The rule contains an assumption that the other rules for fibrations do not give over the base ⊤: there it says that a cell between maps is `inv` if it is `inv` at points and has `inv` naturality.
 
 Two distinguished cells χ, χ′ out of one s are compared by an `inv` cell, the derived (tr-cc) (§11). No comparison cell is chosen separately: (tr-ps), (tr-nat), (tr-comp), (tr-map) and (tr-cell) are fillers of (tr-lift) at k = 0, joined by its fillers at k = 1. Those between distinguished cells are `inv` by the evidence of (tr-cc), not by a mark clause (spec §9.2).
 
@@ -369,8 +363,9 @@ tgt(d_Z; d_P; d_Q)   evidence: linv_p data of every input of P, linv_q of every 
 (cells)       for a cell at a shape input, the mark is read on the cell itself
 (MIX-intro)   inverse data for the square t ∘ (a, b), for generic a : (X, ⟦D¹⟧ ▸ A) and b : (⟦D¹⟧, Y ▸ W)   ⟹  t mix(A|W)
 (GLB)         in (MIX-intro), each of the generic X, Y : ⋆ may be replaced by
-              U ⊗ 𝔻_n with U and its grpd_1 datum, n : ⊤ → ℕ generic (𝔻 → ℕ the INIT family of globes)
+              U ⊗ 𝔻_n with U : ⋆ generic with its grpd_1 datum, n : ⊤ → ℕ generic (𝔻 → ℕ the INIT family of globes)
 ```
+In (MIX-intro), X, Y, a and b are fresh variables, so t, A, W and Z do not mention them. In (GLB), U, its datum and n are fresh variables too, not chosen by the user: at U := ∅ the premise would be empty.
 Evidence for a gap mark is `!` or one of `tgt`, `intro` (which is (MIX-intro)), `conj` and `cut` (which is (closure)) (§4). At p = q = 1, `tgt` is derivable from (MIX-intro).
 
 ## 9. h-levels (ch. 9 §9.1)
@@ -454,16 +449,14 @@ use_1 makes every factor of each square along that block `inv`, so the square is
 
 ### Cylinder induction
 
-**On telescopes.** Let Π be a telescope and δ a substitution into Π. A *cylinder* c : δ ⇝ δ′ is a cell of the lax cotensor from δ to δ′, given entry by entry, all of whose cells are `inv` by evidence. 1 is the identity cylinder. E_δ is the telescope (δ′ : Π, c : δ ⇝ δ′, q⃗), where q⃗ has one comparison over c for each entry of Π marked by a scheme. (CYL-ind) holds with E_δ in place of E_a, by induction on the entries, with the same condition on A:
+**On telescopes.** Let Π be a telescope and δ a substitution into Π. A *cylinder* c : δ ⇝ δ′ is a cell of the lax cotensor from δ to δ′, given entry by entry, all of whose cells are `inv` by evidence. 1 is the identity cylinder. E_δ is the telescope (δ′ : Π, c : δ ⇝ δ′). (CYL-ind) holds with E_δ in place of E_a, by induction on the entries, with the same condition on A:
 ```
-Γ, E_δ ⊢ A,   Γ ⊢ d : A[δ, 1, refl⃗],   Γ ⊢ (δ′, c, q⃗) : E_δ
-⟹  ind(A; d; δ′, c, q⃗) : A[δ′, c, q⃗],   comp(A; d) : ind(A; d; δ, 1, refl⃗) → d,  inv
+Γ, E_δ ⊢ A,   Γ ⊢ d : A[δ, 1],   Γ ⊢ (δ′, c) : E_δ
+⟹  ind(A; d; δ′, c) : A[δ′, c],   comp(A; d) : ind(A; d; δ, 1) → d,  inv
 ```
 
 **Consequences.**
 - **(S-conj)** If t P by e and c : t ⇝ t′ is a cylinder, then t′ P by conj(c; e), which is ind at A := "the target carries P" with base e. The top cell of c must be `inv` too. This covers `ps`, with no comp, but not the gap marks.
-- Every coherence κ : p ⇒ q of the coherence case carries P if P passes the generic check, by conj along the cylinder from 1_p to κ.
-- Instances of a ∀-clause are natural along cylinders of its parameters, at every level.
 
 ### Transport
 

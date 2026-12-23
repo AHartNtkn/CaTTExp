@@ -20,6 +20,7 @@ The notes in this folder are **live**: the spec, a proof we rely on, the checker
 - [`connection-marks.md`](connection-marks.md): the marks mix(I \| I) of min and max derived, with (GLB-Σ) on both sides (S90(o); unchecked).
 - [`primitive-rules.md`](primitive-rules.md): every rule still primitive in the kernel, each with a derivation, a model, or "unknown"; (GLB) on the left and (A1) derived (E32; unchecked).
 - `g-abs-uses.md`: every use of (G-abs), and what can replace it: a lemma on monic maps to a groupoid, or one mark rule (unchecked).
+- `g-abs-one-type-fibres.md`: a model where (G-abs) fails for a family of 1-types over ℕ and the other rules hold (unchecked).
 - [eq-pt-derivability.md](eq-pt-derivability.md): can (EQ-pt) be derived? Answered yes by `eq-pt-derivation.md`. Earlier: Checked: it is equivalent to the lifting condition (CF-1) for the map in question, and a counterexample reproduces itself on an explicit limit.
 - [collage-rule.md](collage-rule.md): objects over an arrow are their fibres and crossing arrows (COLL), and what (EQ-pt) gives; both are lemmas of the kernel. Also the groupoid core's rules without SUB (§8), and dependent products along fibrations (EXP, §6).
 - [inner-gap-without-globes.md](inner-gap-without-globes.md): cells in a `grpd_k` object are invertible at every slot, by induction through homs and without the family of all globes (unchecked).

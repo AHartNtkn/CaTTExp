@@ -25,7 +25,7 @@
 | L2 | Arrows into a limit, (lift→), and (tensor) | sheet §11 | 133 | 4 | L1 |
 | L3 | Commas, free families, base changes and composites are fibrations | `fibrations-from-cells.md` §3 | 130 | 6 | L2 |
 | L4 | A family over a pushout is the pushout of its restrictions | `universality-from-last-structures.md` | 113 | 7 | L2, L3 |
-| L5 | Yoneda for families | `fibrations-from-cells.md` §5 | 111 | 24 | L2, L3 |
+| L5 | Yoneda for families | `fibrations-from-cells.md` §5 | 111 | 23 | L2, L3 |
 | L6 | Gluing families and their maps at ≡, over a groupoid or a coproduct | `wanted-rows-by-the-single-rule.md` §§1, 2 | 110 | 7 | L4 |
 | L7 | Inverse data are a property | `invertible-cells-by-coherence.md` §§3, 4, Lemmas E, E⁺ | 109 | 6 | L1 |
 | L8 | Core(Y) is a groupoid | `signature-places.md` §3; sheet §11, (core-grpd) | 97 | 4 | L3, L7, L9 |
@@ -34,52 +34,52 @@
 | L11 | For a groupoid K, K ⊗ W is K × W | `groupoid-on-the-left.md`, Theorem C′, second part | 96 | 0 | L9 |
 | L12 | Equivalences of families, and full faithfulness, are tested on objects | `equivalences-without-directed-descent.md` §§1, 2; `wanted-rows-derivations.md` §2 | 93 | 3 | L2, L3, L6, L10, L11 |
 | L13 | Induction on a first structure | `standard-results-written-out.md` §6, Theorem 9 | 90 | 15 | – |
-| L14 | A first structure in stages over ℕ | `descent-and-what-it-gives.md` §3.1, Lemma S; `recursive-families-and-sequential-colimits.md` §1 | 83 | 3 | L6, L13 |
-| L15 | Gluing families and their maps at →, and at ≡ over any base | sheet §11, (DESC), (DESC-maps), (universal), (C2) | 83 | 3 | L2, L3, L6, L12, L16 |
+| L14 | Gluing families and their maps at →, and at ≡ over any base | sheet §11, (DESC), (DESC-maps), (universal), (C2) | 83 | 3 | L2, L3, L6, L12, L16 |
+| L15 | A first structure in stages over ℕ | `descent-and-what-it-gives.md` §3.1, Lemma S; `recursive-families-and-sequential-colimits.md` §1 | 83 | 2 | L6, L13 |
 | L16 | Left Kan extension and colimits of families | `yoneda-kan-and-quotients.md` §3; `lost-results-still-wanted.md` §2.2 | 83 | 2 | L3, L4, L5 |
 | L17 | Encode and decode | `descent-and-what-it-gives.md` §2, Lemma 1 | 79 | 0 | L5 |
 | L18 | Full subcategories | `full-by-image.md` §§3, 4 | 76 | 13 | L10 |
-| L19 | The category of the fibres of a given family | `directed-classifier.md`, Theorems 1, 2 | 59 | 18 | L5, L6, L12, L14, L15, L17, L18 |
-| L20 | Localisation of a family, fibre by fibre | `localisation-of-families.md` §1; `lost-results-still-wanted.md` §2.3 | 40 | 10 | L15, L16 |
-| L21 | Homs of an object glued along arrows | `descent-and-what-it-gives.md` §§3, 4.3 to 4.5, 4.8 | 21 | 3 | L6, L14, L15, L17 |
-| L22 | Colimits of groupoids at ≡, and ℕ, are groupoids | `groupoids-without-directed-descent.md` §§1 to 4 | 20 | 1 | L3, L6 |
-| L23 | An object over the arrow is a collage, (COLL′) | `descent-and-what-it-gives.md` §6 | 20 | 0 | L10, L18, L21 |
-| L24 | An adjunction is an equivalence of commas; uniqueness, composition | `standard-results-written-out.md` §§1 to 3 | 19 | 15 | L3, L5, L7 |
-| L25 | A sub-object with chosen arrows; the realisation of a Segal family of groupoids | `objects-from-homs.md`, Theorems A, A′, A_k, B | 19 | 11 | L6, L14, L15, L17, L18, L19, L20 |
-| L26 | Paths in a glued groupoid, and in a quotient | `descent-and-what-it-gives.md` §§4.1, 4.2, 4.6, 4.10 | 19 | 10 | L4, L6, L14, L17, L22 |
-| L27 | The (∞,k)-core, k ≥ 2 | `k-core-by-classifier.md` | 19 | 2 | L2, L8, L9, L10, L18, L19 |
-| L28 | An adjoint from a universal arrow at each object | `wanted-rows-derivations.md` §3 | 18 | 11 | L12, L18 |
-| L29 | The category Δ | `directed-classifier.md` §0 | 18 | 5 | L19, L27 |
+| L19 | The category of the fibres of a given family | `directed-classifier.md`, Theorems 1, 2 | 59 | 17 | L5, L6, L12, L14, L15, L17, L18 |
+| L20 | Localisation of a family, fibre by fibre | `localisation-of-families.md` §1; `lost-results-still-wanted.md` §2.3 | 40 | 10 | L14, L16 |
+| L21 | Homs of an object glued along arrows | `descent-and-what-it-gives.md` §§3, 4.3 to 4.5, 4.8 | 22 | 3 | L6, L14, L15, L17 |
+| L22 | An object over the arrow is a collage, (COLL′) | `descent-and-what-it-gives.md` §6 | 21 | 0 | L10, L18, L21 |
+| L23 | An adjunction is an equivalence of commas; uniqueness, composition | `standard-results-written-out.md` §§1 to 3 | 19 | 15 | L3, L5, L7 |
+| L24 | A sub-object with chosen arrows; the realisation of a Segal family of groupoids | `objects-from-homs.md`, Theorems A, A′, A_k, B | 19 | 11 | L6, L14, L15, L17, L18, L19, L20 |
+| L25 | The (∞,k)-core, k ≥ 2 | `k-core-by-classifier.md` | 19 | 2 | L2, L8, L9, L10, L18, L19 |
+| L26 | Colimits of groupoids at ≡, and ℕ, are groupoids | `groupoids-without-directed-descent.md` §§1 to 4 | 19 | 1 | L3, L6 |
+| L27 | An adjoint from a universal arrow at each object | `wanted-rows-derivations.md` §3 | 18 | 11 | L12, L18 |
+| L28 | Paths in a glued groupoid, and in a quotient | `descent-and-what-it-gives.md` §§4.1, 4.2, 4.6, 4.10 | 18 | 9 | L4, L6, L15, L17, L26 |
+| L29 | The category Δ | `directed-classifier.md` §0 | 18 | 4 | L19, L25 |
 | L30 | Connected and truncated maps | `wanted-rows-second-batch.md` §3 | 16 | 8 | L2, L4 |
-| L31 | The opposite category | `wanted-rows-second-batch.md` §4 | 14 | 12 | L5, L18, L19 |
-| L32 | An object from a Segal family, and the nerve | `segal-families-by-modules.md`, Theorems C to F | 13 | 11 | L5, L12, L18, L19, L23, L25, L29 |
+| L31 | The opposite category | `wanted-rows-second-batch.md` §4 | 15 | 13 | L5, L18, L19 |
+| L32 | An object from a Segal family, and the nerve | `segal-families-by-modules.md`, Theorems C to F | 14 | 12 | L5, L12, L18, L19, L22, L24, L29 |
 | L33 | Limits of n-categories, and functors into one | `wanted-results.md` §3.1, Lemmas 1, 2 | 12 | 1 | L2 |
 | L34 | Initial and final functors; Quillen's Theorem A | `literature-rows-written-out.md` §5, Theorem 7 to Corollary 9 | 11 | 9 | L5, L12, L20 |
-| L35 | A family representable at each object is represented by a functor | `pointwise-kan-extension.md` §2, Theorem A | 11 | 6 | L5, L10, L12, L15 |
-| L36 | A category from a groupoid of objects and sets of arrows | `literature-rows-written-out.md` §4, Theorems 6, 6a | 10 | 10 | L5, L10, L15, L18, L19 |
-| L37 | The classifier of lax functors | `literature-rows-written-out.md` §3, Theorem 5 | 10 | 6 | L33 |
-| L38 | The free ω-equivalence | `literature-rows-written-out.md` §1, Theorems 1 to 3d | 9 | 3 | L2, L13, L14 |
-| L39 | The classifier of a family of groupoids | `wanted-rows-derivations.md` §5, Theorem 4 | 9 | 1 | L14, L26 |
-| L40 | Families over a truncation; paths in a truncation | `wanted-rows-second-batch.md` §§5.1, 5.1a | 8 | 4 | L26, L30, L39 |
+| L35 | A family representable at each object is represented by a functor | `pointwise-kan-extension.md` §2, Theorem A | 11 | 6 | L5, L10, L12, L14 |
+| L36 | The classifier of lax functors | `literature-rows-written-out.md` §3, Theorem 5 | 10 | 6 | L33 |
+| L37 | A category from a groupoid of objects and sets of arrows | `literature-rows-written-out.md` §4, Theorems 6, 6a | 9 | 9 | L5, L10, L14, L18, L19 |
+| L38 | The free ω-equivalence | `literature-rows-written-out.md` §1, Theorems 1 to 3d | 9 | 3 | L2, L13, L15 |
+| L39 | The classifier of a family of groupoids | `wanted-rows-derivations.md` §5, Theorem 4 | 9 | 1 | L15, L28 |
+| L40 | Families over a truncation; paths in a truncation | `wanted-rows-second-batch.md` §§5.1, 5.1a | 8 | 4 | L28, L30, L39 |
 | L41 | Mates | `standard-results-written-out.md` §4 | 7 | 7 | L7 |
-| L42 | Orientals as one family; lax functors for all n | `joined-cells-and-orientals.md` §§2 to 4b | 6 | 6 | L14, L17, L19, L20, L37, L38 |
-| L43 | The wedge lemma, Freudenthal, πₙ(Sⁿ) | `wanted-rows-second-batch.md` §§5.2 to 5.4 | 6 | 5 | L4, L6, L26, L30, L40 |
-| L44 | A groupoid on the right does; lax cells into an n-category | `groupoid-on-the-right.md`, Theorem C, Propositions D, D1 | 6 | 4 | L6, L11, L23 |
-| L45 | Coherent monads, their algebras, monadicity | `monads-and-fractions.md` §§1 to 4 | 5 | 5 | L5, L12, L18, L19, L28 |
+| L42 | Orientals as one family; lax functors for all n | `joined-cells-and-orientals.md` §§2 to 4b | 6 | 6 | L15, L17, L19, L20, L36, L38 |
+| L43 | The wedge lemma, Freudenthal, πₙ(Sⁿ) | `wanted-rows-second-batch.md` §§5.2 to 5.4 | 6 | 5 | L4, L6, L28, L30, L40 |
+| L44 | A groupoid on the right does; lax cells into an n-category | `groupoid-on-the-right.md`, Theorem C, Propositions D, D1 | 6 | 4 | L6, L11, L22 |
+| L45 | Coherent monads, their algebras, monadicity | `monads-and-fractions.md` §§1 to 4 | 5 | 5 | L5, L12, L18, L19, L27 |
 | L46 | Grouplike E_n-monoids are connected groupoids | `filtered-colimits-finality-lax-adjoints.md` §4, Theorem 10 | 5 | 5 | L7, L30 |
-| L47 | Limits and colimits as functors, and that they commute | `standard-results-written-out.md` §5 | 5 | 5 | L24, L28 |
+| L47 | Limits and colimits as functors, and that they commute | `standard-results-written-out.md` §5 | 5 | 5 | L23, L27 |
 | L48 | Pointwise Kan extension | `pointwise-kan-extension.md` §§3, 4 | 5 | 5 | L35 |
 | L49 | A category with reflected homs | `remaining-literature-rows.md` §5, Propositions 5, 5a | 3 | 3 | L5, L18, L19, L31 |
-| L50 | An object from its squares | `objects-from-their-squares.md`, Theorems 1 to 3 | 3 | 3 | L5, L12, L19, L20, L25, L32 |
+| L50 | An object from its squares | `objects-from-their-squares.md`, Theorems 1 to 3 | 3 | 3 | L5, L12, L19, L20, L24, L32 |
 | L51 | Filtered colimits commute with finite limits | `filtered-colimits-finality-lax-adjoints.md` §1, Theorem 1 | 3 | 3 | L6, L20, L34 |
-| L52 | Homs of a localisation; fractions | `standard-results-written-out.md` §7; `monads-and-fractions.md` §5 | 3 | 3 | L5, L6, L15, L20 |
+| L52 | Homs of a localisation; fractions | `standard-results-written-out.md` §7; `monads-and-fractions.md` §5 | 3 | 3 | L5, L6, L14, L20 |
 | L53 | An object is an n-category if its homs are | `wanted-rows-derivations.md` §4, Theorem 3 | 2 | 2 | L12 |
 | L54 | Eilenberg–Mac Lane objects | `blakers-massey-and-pi4.md` §3, Lemma 2a | 2 | 2 | L6, L43, L57 |
 | L55 | Into an (∞,1)-category, lax is pseudo | `literature-rows-written-out.md` §6, Theorem 11 | 2 | 2 | L2, L12, L33, L44 |
-| L56 | The total object of a family is a lax colimit | `universality-new-kernel.md` §5 | 2 | 2 | L4, L15, L23 |
+| L56 | The total object of a family is a lax colimit | `universality-new-kernel.md` §5 | 2 | 2 | L4, L14, L22 |
 | L57 | A monoid as a category with one object | `wanted-rows-second-batch.md` §1 | 2 | 0 | L10, L18, L19 |
 | L58 | A transformation is invertible if its components are | `wanted-results.md` §2, Proposition 2 | 1 | 1 | L10 |
-| L59 | Colimits of (∞,k)-categories are (∞,k)-categories | `lost-results-still-wanted.md` §1, Proposition A | 0 | 0 | L11, L22, L27 |
+| L59 | Colimits of (∞,k)-categories are (∞,k)-categories | `lost-results-still-wanted.md` §1, Proposition A | 0 | 0 | L11, L25, L26 |
 
 <!-- end: lemmas -->
 
@@ -259,33 +259,33 @@ Use is not yet need. The third column names a model where the other rules hold a
 | A1 | `wanted-results.md` §3 | arrow₊ | L5 |
 | A2 | `monads-and-fractions.md` §2 | arrow₊ | L5 |
 | A3 | `wanted-results.md` §3 | first, last | – |
-| A4 | `wanted-results-additions.md` §A | arrow₊, prod₂ | L24 |
+| A4 | `wanted-results-additions.md` §A | arrow₊, prod₂ | L23 |
 | A5 | `wanted-results.md` §3 | arrow₊, prod₂, (cubes), D≡, D→† | L10 |
-| A6 | `remaining-literature-rows.md` §1 | arrow₊, prod₂, (img), (cubes), D≡, D→ | L18, L28, L34 |
+| A6 | `remaining-literature-rows.md` §1 | arrow₊, prod₂, (img), (cubes), D≡, D→ | L18, L27, L34 |
 | A7 | `wanted-results.md` §3 | arrow₊, prod₂, (img), (cubes), D≡, D→ | L45 |
 | A8 | `wanted-results.md` §3 | arrow₊, prod₂, (img), (cubes), D≡, D→ | L45 |
-| A9 | `sketched-rows-written-out.md` §1.5 | arrow₊, prod₂, (img), (cubes), D≡, D→ | L5, L24, L48 |
+| A9 | `sketched-rows-written-out.md` §1.5 | arrow₊, prod₂, (img), (cubes), D≡, D→ | L5, L23, L48 |
 | A10 | `standard-results-written-out.md` §8 | arrow₊, prod₂, (img), (cubes), D≡, D→ | L5, L20 |
 | A11 | `sketched-rows-written-out.md` §1.1 | arrow₊, prod₂, (img), (cubes), D≡, D→ | L5, L31, L35 |
 | A12 | `sketched-rows-written-out.md` §1.2 | arrow₊, prod₂, (img), (cubes), D≡, D→ | L20, L34 |
 | A13 | `wanted-results-literature-compared.md` §3 | arrow₊, prod₂, (img), (cubes), D≡, D→ | L5, L18, L19 |
 | A14 | `wanted-results.md` §3 | arrow₊, prod₂, (img), (cubes), D≡, D→ | L52 |
-| A15 | `sketched-rows-written-out.md` §2.2 | arrow₊, prod₂, (img), (cubes), D≡, D→† | L28 |
-| A16 | `sketched-rows-written-out.md` §10.1 | arrow₊, prod₂, (img), (cubes), D≡, D→† | L13, L28 |
+| A15 | `sketched-rows-written-out.md` §2.2 | arrow₊, prod₂, (img), (cubes), D≡, D→† | L27 |
+| A16 | `sketched-rows-written-out.md` §10.1 | arrow₊, prod₂, (img), (cubes), D≡, D→† | L13, L27 |
 | A17 | `literature-rows-written-out.md` §5 | arrow₊, prod₂, (img), (cubes), D≡, D→ | L34 |
-| A18 | `literature-rows-written-out.md` §5, Theorem 10 | arrow₊, prod₂, (img), (cubes), D≡, D→ | L4, L6, L12, L20, L22, L24, L44 |
-| A19 | `wanted-results-literature-compared.md` §3, §2.5 | arrow₊, prod₂, (img), (cubes), D≡, D→ | L36 |
-| A20 | `remaining-literature-rows.md` §2 | arrow₊, prod₂, (img), (cubes), D≡, D→ | L13, L36 |
-| A21 | `wanted-results-literature-compared.md` §3, §3.2 | arrow₊, prod₂, (img), (cubes), D≡, D→ | L36 |
+| A18 | `literature-rows-written-out.md` §5, Theorem 10 | arrow₊, prod₂, (img), (cubes), D≡, D→ | L4, L6, L12, L20, L23, L26, L44 |
+| A19 | `wanted-results-literature-compared.md` §3, §2.5 | arrow₊, prod₂, (img), (cubes), D≡, D→ | L37 |
+| A20 | `remaining-literature-rows.md` §2 | arrow₊, prod₂, (img), (cubes), D≡, D→ | L13, L37 |
+| A21 | `wanted-results-literature-compared.md` §3, §3.2 | arrow₊, prod₂, (img), (cubes), D≡, D→ | L37 |
 | A22 | `wanted-results.md` §3 | arrow₊ | L3 |
 | A23 | `directed-classifier.md` §0 | arrow₊, prod₂, (img), (cubes), D≡, D→ | L29, L31 |
-| A24 | `sketched-rows-written-out.md` §19 | arrow₊, prod₂, (img), (cubes), D≡, D→ | L13, L29, L31, L36 |
+| A24 | `sketched-rows-written-out.md` §19 | arrow₊, prod₂, (img), (cubes), D≡, D→ | L13, L29, L31, L37 |
 | B1 | `wanted-results.md` §3 | coherence only | – |
 | B2 | sheet §11 | arrow₊ | L5 |
 | B3 | `wanted-results.md` §3 | arrow₊, prod₂, (cubes), D≡, D→† | L7, L58 |
-| B4 | `wanted-results.md` §3 | arrow₊ | L24 |
-| B5 | `last-literature-rows.md` §1 | arrow₊, prod₂, (img), (cubes), D≡, D→ | L5, L18, L19, L24, L27, L32, L42 |
-| B6 | `wanted-results.md` §3 | arrow₊, prod₂, (img), (cubes), D≡, D→† | L28 |
+| B4 | `wanted-results.md` §3 | arrow₊ | L23 |
+| B5 | `last-literature-rows.md` §1 | arrow₊, prod₂, (img), (cubes), D≡, D→ | L5, L18, L19, L23, L25, L32, L42 |
+| B6 | `wanted-results.md` §3 | arrow₊, prod₂, (img), (cubes), D≡, D→† | L27 |
 | B7 | `wanted-results.md` §3 | last, arrow₀ | – |
 | B8 | `sketched-rows-written-out.md` §11.1 | arrow₊, prod₂, (img), (cubes), D≡, D→ | L21, L55 |
 | B9 | `wanted-results.md` §3 | arrow₊ | L3 |
@@ -298,19 +298,19 @@ Use is not yet need. The third column names a model where the other rules hold a
 | B16 | `sketched-rows-written-out.md` §11.2 | arrow₊, prod₂, (img), (cubes), D≡, D→ | L3, L34, L48 |
 | B17 | `sketched-rows-written-out.md` §3.1 | arrow₊, prod₂, (img), (cubes), D≡, D→† | L47 |
 | B18 | `sketched-rows-written-out.md` §12.2 | arrow₊, prod₂, (img), (cubes), D≡, D→ | L47, L49 |
-| B19 | `sketched-rows-written-out.md` §12.1 | arrow₊, prod₂, (img), (cubes), D≡, D→† | L13, L24, L28, L47 |
-| B20 | `sketched-rows-written-out.md` §3.2 | arrow₊, prod₂, (img), (cubes), D≡, D→† | L28 |
+| B19 | `sketched-rows-written-out.md` §12.1 | arrow₊, prod₂, (img), (cubes), D≡, D→† | L13, L23, L27, L47 |
+| B20 | `sketched-rows-written-out.md` §3.2 | arrow₊, prod₂, (img), (cubes), D≡, D→† | L27 |
 | B21 | `wanted-results.md` §3 | arrow₊, prod₂, (img), (cubes), D≡, D→ | L45 |
-| B22 | `sketched-rows-written-out.md` §2.1 | arrow₊, prod₂, (img), (cubes), D≡, D→ | L5, L18, L24, L28, L45 |
+| B22 | `sketched-rows-written-out.md` §2.1 | arrow₊, prod₂, (img), (cubes), D≡, D→ | L5, L18, L23, L27, L45 |
 | B26 | `filtered-colimits-finality-lax-adjoints.md` §1 | arrow₊, prod₂, (img), (cubes), D≡, D→ | L51 |
-| B27 | `wanted-results.md` §3 | arrow₊, prod₂, (img), (cubes), D≡, D→ | L6, L15 |
+| B27 | `wanted-results.md` §3 | arrow₊, prod₂, (img), (cubes), D≡, D→ | L6, L14 |
 | B28 | `sketched-rows-written-out.md` §11.3 | arrow₊, prod₂, (img), (cubes), D≡, D→ | L3, L31 |
 | B29 | `wanted-results.md` §3 | arrow₊, prod₂, (img), (cubes), D≡, D→ | L8, L31 |
 | B30 | `extension-by-comma.md` §3 | arrow₊, prod₂, (img), (cubes), D≡, D→ | L18, L19, L31, L34 |
-| B31 | `wanted-results-literature-compared.md` §3 | arrow₊, prod₂, (img), (cubes), D≡, D→ | L15 |
+| B31 | `wanted-results-literature-compared.md` §3 | arrow₊, prod₂, (img), (cubes), D≡, D→ | L14 |
 | B32 | `wanted-results.md` §3 | arrow₊, prod₂, (img), (cubes), D≡, D→ | L52 |
-| B33 | `k-theory-additivity.md` | arrow₊, prod₂, (img), (cubes), D≡, D→ | L4, L6, L18, L19, L20, L25, L28, L34, L51, L52 |
-| C1 | `sketched-rows-written-out.md` §6.1 | arrow₊ | L24, L41 |
+| B33 | `k-theory-additivity.md` | arrow₊, prod₂, (img), (cubes), D≡, D→ | L4, L6, L18, L19, L20, L24, L27, L34, L51, L52 |
+| C1 | `sketched-rows-written-out.md` §6.1 | arrow₊ | L23, L41 |
 | C2 | `wanted-results.md` §3 | (eqv) | L7 |
 | C3 | `wanted-results.md` §3 | coherence only | – |
 | C4 | `wanted-results.md` §3 | arrow₊, prod₂, (cubes), D≡, D→† | L10 |
@@ -318,72 +318,72 @@ Use is not yet need. The third column names a model where the other rules hold a
 | C7 | `cocart-as-comma-algebras.md` | arrow₊ | L3, L5 |
 | C8 | `wanted-results.md` §3 | arrow₊, prod₂, (img), (cubes), D≡, D→ | L56 |
 | C10 | `sketched-rows-written-out.md` §17.4 | arrow₊, prod₂, (img), (cubes), D≡, D→ | L19, L35 |
-| C11 | `sketched-rows-written-out.md` §6.3 | arrow₊, prod₂, (img), (cubes), D≡, D→† | L28, L37 |
-| C12 | `sketched-rows-written-out.md` §14.2 | arrow₊, prod₂ | L2, L37 |
-| C13 | `sketched-rows-written-out.md` §14.1 | arrow₊ | L24, L41 |
+| C11 | `sketched-rows-written-out.md` §6.3 | arrow₊, prod₂, (img), (cubes), D≡, D→† | L27, L36 |
+| C12 | `sketched-rows-written-out.md` §14.2 | arrow₊, prod₂ | L2, L36 |
+| C13 | `sketched-rows-written-out.md` §14.1 | arrow₊ | L23, L41 |
 | C14 | `sketched-rows-written-out.md` §6.2 | arrow₊, prod₂, (img), (cubes), D≡, D→ | L5, L16, L32 |
-| C16 | `sketched-rows-written-out.md` §16.2 | arrow₊ | L7, L24 |
-| C20 | `sketched-rows-written-out.md` §17.3 | arrow₊, prod₂, (img), (cubes), D≡, D→ | L24, L25, L50, L53 |
-| C21 | `objects-from-homs.md` §2.3 | arrow₊, prod₂, (img), (cubes), D≡, D→ | L25 |
-| C22 | `objects-from-homs.md` §2.2 | arrow₊, prod₂, (img), (cubes), D≡, D→ | L25 |
-| C23 | `sketched-rows-written-out.md` §16.1 | arrow₊, prod₂, (img), (cubes), D≡, D→ | L35, L36 |
-| D1 | `literature-rows-written-out.md` §3 | arrow₊, prod₂ | L37 |
-| D2 | `literature-rows-written-out.md` §3; `remaining-literature-rows.md` §3 | arrow₊, prod₂, (img), (cubes), D≡, D→ | L37, L42 |
-| D3 | `literature-rows-written-out.md` §3; `joined-cells-and-orientals.md` §§4, 4a | arrow₊, prod₂, (img), (cubes), D≡, D→ | L37, L42 |
+| C16 | `sketched-rows-written-out.md` §16.2 | arrow₊ | L7, L23 |
+| C20 | `sketched-rows-written-out.md` §17.3 | arrow₊, prod₂, (img), (cubes), D≡, D→ | L23, L24, L50, L53 |
+| C21 | `objects-from-homs.md` §2.3 | arrow₊, prod₂, (img), (cubes), D≡, D→ | L24 |
+| C22 | `objects-from-homs.md` §2.2 | arrow₊, prod₂, (img), (cubes), D≡, D→ | L24 |
+| C23 | `sketched-rows-written-out.md` §16.1 | arrow₊, prod₂, (img), (cubes), D≡, D→ | L35, L37 |
+| D1 | `literature-rows-written-out.md` §3 | arrow₊, prod₂ | L36 |
+| D2 | `literature-rows-written-out.md` §3; `remaining-literature-rows.md` §3 | arrow₊, prod₂, (img), (cubes), D≡, D→ | L36, L42 |
+| D3 | `literature-rows-written-out.md` §3; `joined-cells-and-orientals.md` §§4, 4a | arrow₊, prod₂, (img), (cubes), D≡, D→ | L36, L42 |
 | D4 | `wanted-results.md` §3 | first, last, arrow₀ | – |
 | D5 | `filtered-colimits-finality-lax-adjoints.md` §2; `remaining-literature-rows.md` §4 | arrow₊, prod₂, (img), (cubes), D≡, D→ | L5, L12, L19, L20 |
 | D6 | `wanted-results.md` §3 | arrow₊, prod₂, (img), (cubes), D≡, D→ | L20, L56 |
 | D7 | `descent-four-variances.md` | arrow₊ | L3 |
 | D8 | `filtered-colimits-finality-lax-adjoints.md` §3 | arrow₊, (cubes) | L2, L13, L41 |
-| D9 | `filtered-colimits-finality-lax-adjoints.md` §3.1 to 3.3 | arrow₊, prod₂, (img), (cubes), D≡, D→ | L20, L25, L32, L41, L44 |
+| D9 | `filtered-colimits-finality-lax-adjoints.md` §3.1 to 3.3 | arrow₊, prod₂, (img), (cubes), D≡, D→ | L20, L24, L32, L41, L44 |
 | D10 | `wanted-results.md` §3 | last | – |
 | D11 | `wanted-results.md` §3 | first, last | – |
 | D12 | `last-literature-rows.md` §4 | arrow₊, prod₂, (img), (cubes), D≡, D→ | L2, L42 |
 | D13 | `sketched-rows-written-out.md` §17.2 | arrow₊, prod₂, (img), (cubes), D≡, D→ | L19, L35 |
 | D15 | `wanted-results.md` §3 | arrow₊ | L5 |
 | D16 | `sketched-rows-written-out.md` §17.1 | arrow₊, prod₂, (img), (cubes), D≡, D→ | L2, L31, L55 |
-| D17 | `wanted-results.md` §3 | arrow₊, prod₂, (img), (cubes), D≡, D→ | L28, L48 |
-| D18 | `wanted-results-literature-compared.md` §3, §2.2 | arrow₊, prod₂, (img), (cubes), D≡, D→ | L33, L37, L44 |
+| D17 | `wanted-results.md` §3 | arrow₊, prod₂, (img), (cubes), D≡, D→ | L27, L48 |
+| D18 | `wanted-results-literature-compared.md` §3, §2.2 | arrow₊, prod₂, (img), (cubes), D≡, D→ | L33, L36, L44 |
 | D20 | `wanted-results-literature-compared.md` §3 | arrow₊, prod₂, (img), (cubes), D≡, D→ | L21 |
 | D21 | `joined-cells-and-orientals.md` §§2, 3 | arrow₊, prod₂, (img), (cubes), D≡, D→ | L29, L42 |
 | D22 | `literature-rows-written-out.md` §1 | arrow₊, D≡ | L38 |
 | D23 | `sketched-rows-written-out.md` §16.3 | arrow₊, D≡ | L38 |
-| D24 | `literature-rows-written-out.md` §1; `joined-cells-and-orientals.md` §1 | arrow₊, prod₂, (img), (cubes), D≡, D→ | L19, L20, L25, L38 |
-| D26 | `wanted-results.md` §3 | arrow₊, prod₂, (img), (cubes), D≡, D→ | L8, L27 |
+| D24 | `literature-rows-written-out.md` §1; `joined-cells-and-orientals.md` §1 | arrow₊, prod₂, (img), (cubes), D≡, D→ | L19, L20, L24, L38 |
+| D26 | `wanted-results.md` §3 | arrow₊, prod₂, (img), (cubes), D≡, D→ | L8, L25 |
 | D27 | `wanted-results.md` §3 | coherence only | – |
 | D28 | sheet §11, (nat-c) | first, last | – |
 | D29 | `opposites-and-stabilisation.md` §2 | arrow₊, prod₂, (img), (cubes), D≡, D→ | L21, L31, L32 |
 | D31 | `remaining-literature-rows.md` §5; `last-literature-rows.md` §3 | arrow₊, prod₂, (img), (cubes), D≡, D→ | L5, L13, L18, L19, L31, L49 |
 | D32 | `iterated-spans-and-morita.md` §§1 to 3, 5.1 | arrow₊, prod₂, (img), (cubes), D≡, D→ | L8, L32, L48, L53 |
 | D34 | `objects-from-their-squares.md` | arrow₊, prod₂, (img), (cubes), D≡, D→ | L50 |
-| E1 | `sketched-rows-written-out.md` §7 | arrow₊, D≡ | L13, L26 |
-| E2 | `sketched-rows-written-out.md` §14.3 | arrow₊ | L24, L41 |
+| E1 | `sketched-rows-written-out.md` §7 | arrow₊, D≡ | L13, L28 |
+| E2 | `sketched-rows-written-out.md` §14.3 | arrow₊ | L23, L41 |
 | E3 | `wanted-results-literature-compared.md` §3 | first, last | – |
 | E4 | `sketched-rows-written-out.md` §18.1 | arrow₊, prod₂, (img), (cubes), D≡, D→ | L32 |
-| E5 | `opposites-and-stabilisation.md` §§3, 4; `blakers-massey-and-pi4.md` §5 | arrow₊, prod₂, (img), (cubes), D≡, D→ | L25, L32, L43, L46 |
-| E6 | `remaining-literature-rows.md` §6 | arrow₊, prod₂, (img), (cubes), D≡, D→ | L19, L25, L46 |
+| E5 | `opposites-and-stabilisation.md` §§3, 4; `blakers-massey-and-pi4.md` §5 | arrow₊, prod₂, (img), (cubes), D≡, D→ | L24, L32, L43, L46 |
+| E6 | `remaining-literature-rows.md` §6 | arrow₊, prod₂, (img), (cubes), D≡, D→ | L19, L24, L46 |
 | E7 | `wanted-results-literature-compared.md` §3 | first, last | – |
-| E8 | `sketched-rows-written-out.md` §5 | arrow₊, prod₂, (img), (cubes), D≡, D→ | L18, L24, L31, L35 |
-| E9 | `sketched-rows-written-out.md` §18.2 | arrow₊, prod₂, (img), (cubes), D≡, D→ | L36, L41 |
+| E8 | `sketched-rows-written-out.md` §5 | arrow₊, prod₂, (img), (cubes), D≡, D→ | L18, L23, L31, L35 |
+| E9 | `sketched-rows-written-out.md` §18.2 | arrow₊, prod₂, (img), (cubes), D≡, D→ | L37, L41 |
 | E10 | `wanted-results-literature-compared.md` §3 | first | – |
-| E11 | `filtered-colimits-finality-lax-adjoints.md` §5 | arrow₊, prod₂, (img), (cubes), D≡, D→ | L24, L41, L44 |
+| E11 | `filtered-colimits-finality-lax-adjoints.md` §5 | arrow₊, prod₂, (img), (cubes), D≡, D→ | L23, L41, L44 |
 | E12 | `wanted-results-literature-compared.md` §3; `remaining-literature-rows.md` §7 | arrow₊, prod₂, (img), (cubes), D≡, D→ | L18, L19 |
 | E13 | `wanted-results-literature-compared.md` §3 | first | – |
-| E14 | `en-algebras-and-additivity.md` | arrow₊, prod₂, (img), (cubes), D≡, D→ | L19, L25, L32, L46, L50 |
+| E14 | `en-algebras-and-additivity.md` | arrow₊, prod₂, (img), (cubes), D≡, D→ | L19, L24, L32, L46, L50 |
 | E15 | `filtered-colimits-finality-lax-adjoints.md` §4 | arrow₊, (cubes) | L46 |
-| E16 | `remaining-literature-rows.md` §7; `last-literature-rows.md` §5 | arrow₊, prod₂, (img), (cubes), D≡, D→ | L5, L20, L25, L32 |
+| E16 | `remaining-literature-rows.md` §7; `last-literature-rows.md` §5 | arrow₊, prod₂, (img), (cubes), D≡, D→ | L5, L20, L24, L32 |
 | E17 | `sketched-rows-written-out.md` §18.3 | arrow₊, prod₂, (img), (cubes), D≡, D→ | L5, L16, L18, L19 |
 | E18 | `remaining-literature-rows.md` §7; `last-literature-rows.md` §2 | arrow₊, prod₂, (img), (cubes), D≡, D→ | L5, L18, L19, L29, L42 |
-| E20 | `sketched-rows-written-out.md` §18.4 | arrow₊, prod₂, (img), (cubes), D≡, D→ | L5, L19, L28, L32, L36, L45 |
+| E20 | `sketched-rows-written-out.md` §18.4 | arrow₊, prod₂, (img), (cubes), D≡, D→ | L5, L19, L27, L32, L37, L45 |
 | E21 | `sketched-rows-written-out.md` §14.4 | (eqv), first, last, arrow₀ | L7 |
-| E22 | `tannaka-reconstruction.md` | arrow₊, prod₂, (img), (cubes), D≡, D→ | L10, L26, L36 |
-| F1 | `wanted-results.md` §3 | arrow₊, D≡ | L26 |
+| E22 | `tannaka-reconstruction.md` | arrow₊, prod₂, (img), (cubes), D≡, D→ | L10, L28, L37 |
+| F1 | `wanted-results.md` §3 | arrow₊, D≡ | L28 |
 | F2 | `wanted-results.md` §3 | coherence only | – |
 | F3 | `wanted-results.md` §3 | arrow₊ | L30 |
 | F4 | `sketched-rows-written-out.md` §4 | arrow₊, D≡ | L40 |
 | F5 | `sketched-rows-written-out.md` §13.2 | arrow₊, prod₂, (img), (cubes), D≡, D→† | L4, L6, L40, L43, L47 |
 | F6 | `wanted-results.md` §3 | arrow₊, prod₂, D≡ | L43 |
-| F7 | `wanted-results.md` §3 | arrow₊, D≡ | L26 |
+| F7 | `wanted-results.md` §3 | arrow₊, D≡ | L28 |
 | F8 | `blakers-massey-and-pi4.md` §2 | arrow₊, prod₂, D≡ | L4, L6, L30, L43 |
 | F9 | `blakers-massey-and-pi4.md` §4 | arrow₊, prod₂, (img), (cubes), D≡, D→ | L4, L6, L43, L54 |
 | F10 | `sketched-rows-written-out.md` §13.3 | arrow₊, prod₂, (img), (cubes), D≡, D→ | L30, L40, L54 |
@@ -391,9 +391,9 @@ Use is not yet need. The third column names a model where the other rules hold a
 | F12 | `sketched-rows-written-out.md` §13.4 | arrow₊, (cubes), D≡ | L4, L30, L39, L46 |
 | F13 | `wanted-results-literature-compared.md` §3 | arrow₊, prod₂, (img), (cubes), D≡, D→ | L4, L6, L14, L15 |
 | F14 | `sketched-rows-written-out.md` §10.2 | arrow₊, prod₂, (img), (cubes), D≡, D→ | L13, L49 |
-| F15 | `wanted-results.md` §3 | arrow₊, D≡ | L26, L30 |
+| F15 | `wanted-results.md` §3 | arrow₊, D≡ | L28, L30 |
 | F16 | `sketched-rows-written-out.md` §13.1 | arrow₊, prod₂, (img), (cubes), D≡, D→† | L47 |
-| F19 | `literature-rows-written-out.md` §5, after Corollary 9 | arrow₊, prod₂, (img), (cubes), D≡, D→ | L24, L34 |
+| F19 | `literature-rows-written-out.md` §5, after Corollary 9 | arrow₊, prod₂, (img), (cubes), D≡, D→ | L23, L34 |
 | F20 | `sketched-rows-written-out.md` §12.3 | arrow₊, prod₂, (img), (cubes), D≡, D→ | L30, L40, L51 |
 | G1 | `wanted-results.md` §3 | first, last | L13 |
 | G2 | `wanted-results.md` §3 | first, last | L13 |
@@ -403,23 +403,23 @@ Use is not yet need. The third column names a model where the other rules hold a
 | G6 | `sketched-rows-written-out.md` §15.3 | first, last | – |
 | G7 | `wanted-results-literature-compared.md` §3 | first | – |
 | G8 | `wanted-results-literature-compared.md` §3 | first | – |
-| G9 | `sketched-rows-written-out.md` §15.2 | arrow₊, D≡ | L13, L26 |
-| G10 | `wanted-results.md` §3 | arrow₊, D≡ | L26 |
+| G9 | `sketched-rows-written-out.md` §15.2 | arrow₊, D≡ | L13, L28 |
+| G10 | `wanted-results.md` §3 | arrow₊, D≡ | L28 |
 | G11 | `wanted-results.md` §3 | first | – |
-| G12 | `sketched-rows-written-out.md` §15.6, 15.7 | arrow₊, D≡ | L13, L26 |
+| G12 | `sketched-rows-written-out.md` §15.6, 15.7 | arrow₊, D≡ | L13, L28 |
 | G13 | `sketched-rows-written-out.md` §15.1 | first, last | L1 |
 | G14 | `wanted-results.md` §3 | first, arrow₀ | – |
 | G15 | `wanted-results-literature-compared.md` §3 | first | – |
 | G16 | `wanted-results-literature-compared.md` §3 | last | – |
 | H1 | `sketched-rows-written-out.md` §9 | arrow₊, prod₂, (img), (cubes), D≡, D→ | L7, L19 |
 | H2 | `segal-families-by-modules.md` | arrow₊, prod₂, (img), (cubes), D≡, D→ | L32 |
-| H3 | `opetopic-types-in-the-kernel.md`; `free-operads-and-slices.md`; `opetopic-types-without-truncation.md` | arrow₊, prod₂, (img), (cubes), D≡, D→ | L5, L13, L14, L18, L19, L25, L26, L29, L30, L35, L36 |
-| H4 | `wanted-results-literature-compared.md` §3 | arrow₊, D≡ | L14 |
+| H3 | `opetopic-types-in-the-kernel.md`; `free-operads-and-slices.md`; `opetopic-types-without-truncation.md` | arrow₊, prod₂, (img), (cubes), D≡, D→ | L13, L18, L24, L30, L31, L32, L35 |
+| H4 | `wanted-results-literature-compared.md` §3 | arrow₊, D≡ | L15 |
 | H5 | `wanted-results-literature-compared.md` §3 | last | – |
 | H6 | `wanted-results-literature-compared.md` §3 | last | – |
 | H7 | `sketched-rows-written-out.md` §15.5 | arrow₊, prod₂, (img), (cubes), D≡, D→ | L5, L18, L19 |
 | H9 | `sketched-rows-written-out.md` §15.4 | last | – |
-| H10 | `sketched-rows-written-out.md` §15.6 | arrow₊, prod₂, (img), (cubes), D≡, D→ | L26, L36 |
+| H10 | `sketched-rows-written-out.md` §15.6 | arrow₊, prod₂, (img), (cubes), D≡, D→ | L28, L37 |
 
 <!-- end: rows -->
 

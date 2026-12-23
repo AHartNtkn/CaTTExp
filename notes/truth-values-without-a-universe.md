@@ -1,6 +1,6 @@
 # Truth values closed under joins, without a universe
 
-*2026-12-23, ledger S125-R (G38-2). "List wanted results from the literature", at the coordinator's request. By hand, argument level. §1 is a reading of the researcher's answer ([descent](conjectures/answered/families-over-infinitary-initial-algebras-analysis-2026-12-23.md), [joins](conjectures/answered/families-over-infinitary-initial-algebras-joins-2026-12-23.md)). §§2 to 4 are new and **unread**; §2a was added later the same day, and gives more than §2.*
+*2026-12-23, ledger S125-R (G38-2). "List wanted results from the literature", at the coordinator's request. By hand, argument level. §1 is a reading of the researcher's answer ([descent](conjectures/answered/families-over-infinitary-initial-algebras-analysis-2026-12-23.md), [joins](conjectures/answered/families-over-infinitary-initial-algebras-joins-2026-12-23.md)). §§2 and 3 are read and hold (`reviews/truth-values-prompt-check-2026-12-23.md`). §4 is unread, and so is §2a, which was added later the same day and gives more than §2.*
 
 An **ω-poset** is a poset with suprema of increasing sequences, as an operation. It is *discrete* if x ≤ y implies x = y. Σ is the first poset with ⊥, ⊤ and countable joins, and D is the proposition ⊥ = ⊤ in Σ. "n-category" means a category whose homs between objects are (n−1)-truncated groupoids, for a numeral n ≥ 1.
 
@@ -61,7 +61,7 @@ The kernel has first structures that are not sets, among them free categories wi
 
 *Proof.* 1 ⟺ 2 is §4 of the answer. 3 ⟹ 1: Σ is a 1-category with finite colimits and colimits of sequences.
 
-2 ⟹ 3. Let C be such a category. By Lemma 1, with a as a parameter, every a → x in E(a) is invertible: 1_a is the least element of E(a), so 1_a ≤ x is an equality. Let m ≥ 0 and let all groupoids Map(b, z) be m-truncated. Define b ⊗ S⁻¹ := ∅ and b ⊗ S^{k+1} as the pushout of b ← b ⊗ S^k → b. Then Map(b ⊗ S^m, z) is the groupoid of maps from S^m to X := Map(b, z). The projection b ⊗ S^m → b gives the constant maps X → X^{S^m}. The fibre of the evaluation X^{S^m} → X at x is Ω^m(X, x), which is a set. So the constant maps are monic, and b ⊗ S^m → b is in E(b ⊗ S^m). Hence it is invertible, and Ω^m(X, x) is a point for all x. So X is (m−1)-truncated. After finitely many steps all Map(b, z) are propositions. Then C is an ω-poset, so it is discrete by 2. It has a first object, so it is the point. ∎
+2 ⟹ 3. Let C be such a category. By Lemma 1, with a as a parameter, every a → x in E(a) is invertible: 1_a is the least element of E(a), so 1_a ≤ x is an equality. Let m ≥ 0 and let all groupoids Map(b, z) be m-truncated. Define b ⊗ S⁻¹ := ∅ and b ⊗ S^{k+1} as the pushout of b ← b ⊗ S^k → b. Then Map(b ⊗ S^m, z) is the groupoid of maps from S^m to X := Map(b, z). The projection b ⊗ S^m → b gives the constant maps X → X^{S^m}. The fibre of the evaluation X^{S^m} → X at x is Ω^m(X, x), which is a set. The constant maps are a section of this evaluation, so they are monic, and b ⊗ S^m → b is in E(b ⊗ S^m). Hence it is invertible, and Ω^m(X, x) is a point for all x. So X is (m−1)-truncated. After finitely many steps all Map(b, z) are propositions. Then C is an ω-poset, so it is discrete by 2. It has a first object, so it is the point. ∎
 
 *Example.* The category of the sets in a given family (`directed-classifier.md`) that has ∅ and ⊤ is not the point. So if D is not refuted, no such category can be shown to have finite colimits and colimits of sequences, whatever the family is.
 
@@ -130,5 +130,5 @@ So a countermodel must fail countable choice in an essential way, and not have, 
 | Item | Owner |
 |---|---|
 | ¬D, or a model of the first structures where D holds. For researchers: `conjectures/outbox/truth-values-from-initial-algebras.md` | this note's author |
-| A reading of §§2, 2a and 3 | "Verify the repaired inner interchange proof" |
+| A reading of §2a, and of item 6 of the prompt | asked of the coordinator |
 | Theorem 1 for (∞,1)-categories | done, §2a |

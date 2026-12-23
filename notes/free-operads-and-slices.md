@@ -134,14 +134,14 @@ An opetopic type over M is a tower: M₀ = M, families X_n over the colours of M
 
 *What this is a statement about.* For each external n the first n levels of the tower of A are built by using §5 n times. **For n a variable (T-1),** the levels should be one object over ℕ, and I have not built it: this is a recursion whose values are operads. So in part 1 the tower of A, with its algebras A_n and Φ(A_n) ≡ A_{n+1} as families over ℕ, is a hypothesis if k is a variable. Part 2 needs no such thing, since X gives the tower. For each numeral k both parts are without it.
 
-*T-1 is done for categories* in [`opetopic-tower-of-a-category.md`](opetopic-tower-of-a-category.md), unread: the nerve of each A_n is the nerve of C pulled back along a map from a fixed category of finite trees to Δ. So for categories k can be a variable in both parts.
+*T-1 is done for categories* in [`opetopic-tower-of-a-category.md`](opetopic-tower-of-a-category.md), read: the nerve of each A_n is the nerve of C pulled back along a map from a fixed category of finite trees to Δ. So for categories k can be a variable in both parts.
 
 ## 7. What is left
 
 | Item | State | Owner |
 |---|---|---|
-| T-1: the tower of an algebra as one object over ℕ | done for categories (`opetopic-tower-of-a-category.md`, unread). Open for algebras of other operads, low priority | "Check the strict inner interchange proof" |
-| Homs that are not truncated, from the tower to the algebra | done for categories (`opetopic-types-without-truncation.md`, unread) | the same |
+| T-1: the tower of an algebra as one object over ℕ | done for categories (`opetopic-tower-of-a-category.md`, read). Open for algebras of other operads, low priority | "Check the strict inner interchange proof" |
+| Homs that are not truncated, from the tower to the algebra | done for categories (`opetopic-types-without-truncation.md`, read) | the same |
 
 ## 8. Read
 

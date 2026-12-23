@@ -276,7 +276,7 @@ ROWS = {
     'G16': (C, 'last', ''),
     'H1': (S + '9', '', 'prop cls'),
     'H2': ('`segal-families-by-modules.md`', '', 'seg'),
-    'H3': ('`opetopic-types-in-the-kernel.md`; `free-operads-and-slices.md`; `opetopic-types-without-truncation.md`', 'first last', 'homs cls rep yon fullimg stage induct path conn arr delta'),
+    'H3': ('`opetopic-types-in-the-kernel.md`; `free-operads-and-slices.md`; `opetopic-types-without-truncation.md`', '', 'seg homs rep opp fullimg conn induct'),
     'H4': (C, 'first', 'stage'),
     'H5': (C, 'last', ''),
     'H6': (C, 'last', ''),

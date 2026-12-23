@@ -98,7 +98,7 @@ It keeps the family Q and adds S. It needs 2 entries of evidence and applies to 
 
 ## 4. As a design, under standard 14
 
-**What it adds.** Exactly (W). Of the lists that is one row, F11. H3, which had seemed to need it, does not ([`opetopic-types-without-truncation.md`](../opetopic-types-without-truncation.md), unread). So the gain is one theorem and what users get from it: a map can be tested on homotopy groups with no bound on the degree given first.
+**What it adds.** Exactly (W). Of the lists that is one row, F11. H3, which had seemed to need it, does not ([`opetopic-types-without-truncation.md`](../opetopic-types-without-truncation.md), read). So the gain is one theorem and what users get from it: a map can be tested on homotopy groups with no bound on the degree given first.
 
 **Is F11 a result we want?** I had answered this too quickly. In `whitehead-and-cells.md` §5 I gave two reasons against (W).
 1. *"No row needs it but F11 itself."* This is true. But F11 is a standard theorem of ordinary mathematics, and it is on the list because we want such theorems. It is weak evidence, not none.

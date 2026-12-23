@@ -1,6 +1,6 @@
 # Reading: the answer on literal representatives of indexes, and what it gives for the kernel
 
-*2026-12-23, thread "Settle what the surface may identify". This reads `conjectures/outbox/sections-of-values-analysis.md`, `sections-of-values-criterion.md` and `sections-of-values-check.py` (commit 39c7afab), on paper, and runs the script. §4 is new work, at sketch level.*
+*2026-12-23, thread "Settle what the surface may identify". This reads `conjectures/outbox/sections-of-values-analysis.md`, `sections-of-values-criterion.md` and `sections-of-values-check.py` (commit 39c7afab), on paper, and runs the script. §4 is new work. It was read independently, and it holds with precisions P-1 to P-3, which are written in below (`sections-of-values-kernel-reading-2026-12-23.md`).*
 
 ## 1. The obstruction in plain CaTT: holds
 
@@ -27,20 +27,28 @@ The invariant is the count I on raw 2-cells: +c(t U) at an exposed O(U, V) of va
 
 I read it first. It builds D, α, X, Y and the three comparison heads with `tools/catt.py`, and checks their typing. It also checks that the faces of b and d have equal types and equal lists of exposed atoms, that b's seams are literally equal while d's are (p·q)·k and p·(q·k), and that the differences are 0 and 1. So it checks the displayed instances. The universal claim rests on §1.
 
-## 4. The kernel T (sketch; not yet read independently)
+## 4. The kernel T (read)
+
+- **P-1. Pure terms of T are CaTT terms, and T has no head that CaTT lacks.** The coherence clause of the side condition is CaTT fullness plus ⟦s⟧ = ⟦t⟧. The operation clause ⟦s⟧ = ∂⁻τ forces s onto the source boundary, as CaTT's operation rule does. So the count of §1 covers every head of T, and no extra head of T can create a representative. K-3 then reduces to two checks: that ΣO, ΣB, ΣL and ΣR are terms of T, and that the suspended count holds. It also shows that dimension 5 is sharp. T drops only the horizontal 2-head, and ΣO is the first head of that kind that it keeps.
 
 - **K-1. T has no pure 2-dimensional head.**
-  - *Operations.* A 2-dimensional operation of T is accepted when ⟦s⟧ = ∂⁻τ in the free Gray-enriched category. Over a linear pasting context it is a word (S135). Over two 2-cells side by side along an object there is no top cell, and the term is refused (`rocq/Core/UnbiasedExamples.v`, `horizontal_refused`).
+  - *Operations.* A 2-dimensional operation needs a top cell of dimension 2 in the free Gray-enriched category. When the context has 2-cells in two columns, the total cell of their Gray tensor has dimension at least 3. So the operation is refused, and `horizontal_refused` in `rocq/Core/UnbiasedExamples.v` is one instance. Otherwise the context is linear, and the operation is a word (S135).
   - *Coherences.* A 2-dimensional coherence has 1-cell ends with equal strict values. These are paths over its context, so it is trivial by (ii).
 - **K-2. Every index of T whose variables have dimension at most 4 has a literal member.**
   - The dimension-three argument of §2 goes one level up. It needs any two pure raw 2-cells of one value to be joined by a 3-cell of value 1.
-  - By K-1, such 2-cells are words over generators and cells of value 1. Steps in the same column are carried by whiskers, as with γ ∗₁ g.
-  - A move of a cell τ of value 1 past a generator in another column is a coherence over a context with τ's letters in one column and the generator, with its compound faces as variables, in the next. There its ends have one value, so it is trivial by (ii). The kernel accepts it, since the strict values agree.
+  - By K-1, such 2-cells are words over generators and cells of value 1. A cell of value 1 has only arrows as letters, since its trivial coherences have path contexts. Three kinds of move join two such words:
+    1. word laws, over contexts in which compound faces are variables, whiskered by the rest of the word;
+    2. changes in one column, carried by whiskers, as γ ∗₁ g joins α ∗₁ g and α′ ∗₁ g;
+    3. moving a cell τ of value 1 past a generator in another column. This is a coherence over a context with τ's letters in one column and the generator, with its compound faces as variables, in the next. There its ends have one value, so it is trivial by (ii). T accepts it, since the strict values agree.
   - The obstruction of reading 1 of Lemma N needs a 2-head, and T has none.
 - **K-3. In dimension 5 it fails.**
   - Suspend the obstruction of §1. D becomes ΣD with two objects N and S. O becomes the composite of two 3-cells side by side along an arrow, which T accepts and which is a head (`horizontal_filler`).
   - B, L, R become coherences at equal values in the strict hom 𝔉(N, S), so T accepts them, and they are not trivial by (ii).
-  - The count I moves up one dimension, and its proof carries over. All cells that could contain ΣF lie in Hom(N, S). A pasting context mapping into ΣD′ has its arrows over N → S in one column, mapped weakly forward. Its other columns lie over identities and cannot contain ΣF.
+  - B, L, R suspended have the single-factor strict hom ν(λΘ) as decision device, so ⟦ΣO⟧ = ⟦ΣW⟧ there.
+  - The count I moves up one dimension (P-2):
+    1. ΣD′ has no arrow S → N, so cells over 1_N or 1_S have no generators. Only one column of a pasting context lies over N → S. Head atoms at identities in the other columns count 0, and they cannot survive into a representative of [Σb] or [Σd].
+    2. Units become 2-cells of value 1 and arrows such as 1_N · xᵢ. The count c(m) still works: those leaves are ignored, and subtrees are nested or disjoint.
+    3. "Weakly forward" now holds by the values xᵢ. So "no object of P maps to 1" becomes "no arrow of the column has value x₁".
   - So no index of T with a 5-variable z : Σb → Σd has a literal member.
 - **K-4. The criterion applies to T** by S-2. Through dimension 4 the construction of K-2 computes nf Θ directly. Above dimension 4 the elaborator searches the relations of the criterion, starting from the member that Lemma N_J gives.
 

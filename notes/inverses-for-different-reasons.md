@@ -117,7 +117,7 @@ So box(t)[σ] = box(t[σ]), whatever the reasons. There is no equation between b
 3. H1 for a list of types that is not that of a type theory, multimap types included.
 4. (f), if the full spec has a condition that reads more than the summary says.
 
-*A dependency.* H1 needs (ind) without the condition on the label `mix`. That change is agreed for both kernels but is not yet in the spec.
+*A dependency.* H1 needs (ind) without the condition on the label `mix`. The spec's (CYL-ind) no longer has it (2026-12-23, spec §3.9). The text of `kernel-without-marks.md` §1.1 for (ind) has to say the same.
 
 *Literature.* The method of strict choices in the injective model structure is Shulman's, [arXiv:1904.07004](https://arxiv.org/abs/1904.07004). Conservativity of added strict equalities for type theories without uniqueness of identity proofs is Bocquet's subject, [arXiv:2010.14166](https://arxiv.org/abs/2010.14166) and [arXiv:2304.10343](https://arxiv.org/abs/2304.10343). As far as I read them (the abstract of the first and most of the second), they reduce it to a coherence condition and leave a general step as a conjecture. No theorem there applies as it stands: this kernel has binding formers and no Π-types.
 

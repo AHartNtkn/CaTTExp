@@ -626,7 +626,7 @@ none = "It is (ind) once for each entry, under the conditions of (ind)."
 
 [[rule]]
 name = "EQ-pt"
-read = "f009de5cf3de"
+read = "130ed5148d50"
 proof = "notes/eq-pt-derivation.md"
 proves = "**Lemma (EQ-pt).** Let Γ ⊢ v : J → W"
 conditions = [

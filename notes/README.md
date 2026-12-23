@@ -152,6 +152,7 @@ The notes in this folder are **live**: the spec, a proof we rely on, the checker
 - [kernel-coverage.md](kernel-coverage.md): for every kernel rule, where its soundness, Theorem R case and canonicity row are proved, who has read them, and the gaps (E11, E31).
 - [rule-conditions.toml](rule-conditions.toml): for every kernel rule, the conditions of its soundness proof, each with the words of the rule that state it. Checked by `tools/check_rule_conditions.py`.
 - [derived-rules.toml](derived-rules.toml): for every derived rule, the rules and derived rules that its proof uses, each with the words of the proof, and the same for proposed removals (E32). `tools/check_derived_rules.py` finds circles and uses of removed rules.
+- [derived-rules-without-marks.md](derived-rules-without-marks.md): the same derived rules in the kernel without marks (S101): which carry over, which are restated ((LOC-fib), (EQ-pt), (INV-pt), the templates for constructed fibrations), and where the draft still lists removed rules. Its table was merged into `derived-rules.toml` when the spec changed.
 - [semantics-gaps.md](semantics-gaps.md): what is not yet known about the models.
 - [models-comparison-extensions.md](models-comparison-extensions.md): the strict-substitution model of L that the soundness proofs use (Theorem L).
 - [strict-omega-soundness.md](strict-omega-soundness.md): CaTT is sound in every strict ω-category.

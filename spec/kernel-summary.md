@@ -400,7 +400,7 @@ It uses (tr-lift), (G-abs), a certificate, Core and (CONN).
           Γ, w : ⊤ → W ⊢ j : ⊤ → J,   e : v ∘ j ≅ w                            ⟹  v invertible
 (INV-pt)  α a k-cell between maps W → Z,  k ≥ 1,  α pseudo,  W, Z, α not mentioning w,   Γ, w : ⊤ → W ⊢ (w ; α) invertible   ⟹  α invertible
 ```
-The cotensors are the lax ones. With [⟦D¹⟧, –]^♮ (§7) (EQ-pt) would be false, as ∂D² → D² shows. Its derivation glues J and W over an arrow by descent and transports along the lax cell W ⊗ ⟦D¹⟧ → ΣW. It uses FULL at points, Core, (FIB-tr) and (tr-lift). (INV-pt) is (EQ-pt) at the pullback J → W of the degenerate cells [⟦Dᵏ⁻¹⟧, Z] → [⟦Dᵏ⟧, Z] along the transpose of α.
+The cotensors are the lax ones. With [⟦D¹⟧, –]^♮ (§7) (EQ-pt) would be false, as ∂D² → D² shows. Its derivation glues J and W over an arrow by descent and transports along the lax cell W ⊗ ⟦D¹⟧ → ΣW. It uses FULL at points, (CONN), Core, (FIB-tr) and (tr-lift). (INV-pt) is (EQ-pt) at the pullback J → W of the degenerate cells [⟦Dᵏ⁻¹⟧, Z] → [⟦Dᵏ⟧, Z] along the transpose of α.
 
 **Groupoid data.** Let C have the `grpd_k` datum. Then every cell into C of level ≥ k is invertible, at a shape input in any gap. This is use_k. The datum is introduced by a substitution at the universal level-k cell of C:
 ```

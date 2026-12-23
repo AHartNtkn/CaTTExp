@@ -2,7 +2,7 @@
 
 Response to [the question](directed-universe.md), S139. Paper proposal for the inductive model. The results below distinguish consequences in the old calculus, a proposed extension, and arguments in the model. No change to the kernel is required to use the results with hypotheses.
 
-**Start with [the revised rule](directed-universe-closure.md).** I recommend unique classification over groupoids, with the directed universe obtained by the existing given-family theorem. The new note gives the rule, the identity case deriving ordinary univalence, examples and its gluing calculation. The relative universal property below and the [twelve tests](directed-universe-tests.md) apply to the resulting classifier. The [supplement](directed-universe-extensions.md) covers weighted sums, lax enrichment and strength.
+**Start with [mere closure and the univalent completion](directed-universe-mere-closure.md).** The new proposal assumes only fibrewise membership and derives unique classification for the completion. The [unique presentation](directed-universe-closure.md) remains the comparison theory for the relative canonicity argument. The relative universal property below and the [twelve tests](directed-universe-tests.md) apply to the resulting classifier. The [supplement](directed-universe-extensions.md) covers weighted sums, lax enrichment and strength.
 
 The direct pair and the two-tree certificate scheme below are retained as a comparison. They are **not** additional premises of the revised proposal. The [earlier gluing note](directed-universe-gluing.md) supplies the common metatheory inputs and the relative size lemma. These are research notes awaiting independent review.
 

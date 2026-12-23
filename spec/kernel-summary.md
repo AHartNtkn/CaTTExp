@@ -398,7 +398,7 @@ Coherence insertion, tactics and every other producer of kernel terms are untrus
 | §4: (CYL-ind) | at cell types | no |
 | §5: opaque definitions | yes | yes |
 | §6: BREP | yes for initial models, in part for other cone targets | in part: diagrams of dimension ≤ 2, no general Δ and Φ together |
-| §6: filler tables, (FIL) | yes for cones, without the condition of exact keys | no: diagrams of dimension ≤ 2, with its own fillers |
+| §6: filler tables, (FIL) | yes for cones | no: diagrams of dimension ≤ 2, with its own fillers |
 | §6: FULL | in a separate file | yes |
 | §6: (G-abs) | in a separate file | no |
 | §7: descent, (FIB-tr), (LOC-fib) | no | (DESC₀) over discrete colimits of groupoids |

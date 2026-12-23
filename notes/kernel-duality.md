@@ -190,7 +190,7 @@ So "D extends to DESC" says exactly that DESC^∘ := D(§9.2 block) is derivable
 - **DESC_{k+1}^∘ at a partial μ.**
 
 The three routes one would try all fail:
-1. *D on the terms.* glue^μ_Γ, gp^μ_Γ, tr_c, λ_c and the LOC-fib data are operation symbols (spec kernel summary §5), not BREP terms. So D(glue) is not an instance of any former, unlike D(μΔ) in §2.1. The earlier hope that DESC's gluing was "INIT-based" does not match the kernel: spec §9.2 says DESC "is not a universal construction".
+1. *D on the terms.* glue^μ_Γ, gp^μ_Γ, tr_c, λ_c and the LOC-fib data are operation symbols (spec kernel summary §10), not BREP terms. So D(glue) is not an instance of any former, unlike D(μΔ) in §2.1. The earlier hope that DESC's gluing was "INIT-based" does not match the kernel: spec §9.2 says DESC "is not a universal construction".
 2. *Turning a cartesian fibration into a cocartesian one.* That needs the op of the base or of the fibres, or a twisted-arrow construction. The kernel has no internal object duality: spec §8.7 says the dualities are meta-operations, not formers. The dual fibration of Barwick–Glasman–Nardin uses fibrewise op.
 3. *The retract method.* As in 4.2, it gives universality, but not effectivity. `truncation-from-homs.md` §8.4 already observes this for the one pushout: "It gives no map Y → X".
 

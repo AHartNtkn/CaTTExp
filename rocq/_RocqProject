@@ -234,8 +234,6 @@ Core/StructureNames.v
 Core/Structures.v
 Core/StructuresExamples.v
 Core/FirstExamples.v
-Core/StructuresContraction.v
-Core/StructuresContractionExamples.v
 Core/CoinductiveExamples.v
 Core/CotensorsExamples.v
 Core/LimitsExamples.v
@@ -243,6 +241,8 @@ Core/ShapeTensorExamples.v
 Core/Telescope.v
 Core/FibData.v
 Core/FibDataExamples.v
+Core/InvertibleLift.v
+Core/CocartesianForm.v
 Core/Desc.v
 Core/DescExamples.v
 Core/CircleExamples.v

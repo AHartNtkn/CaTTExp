@@ -10,7 +10,7 @@
    - Inv(u) for the universal cell u of C₁C: c : a ≡ b and w : |c| ≡ u,
      which is the groupoid entries (c_f, r_f) of
      notes/core-and-points-operations.md §2C at the generic arrow. This is
-     the datum of spec/kernel-summary.md §4 now, Inv(ev_1).
+     the datum of spec/kernel-summary.md §6 now, Inv(ev_1).
    The datum at every k, and on a carrier of a last signature in general, is
    not here (port item N11, open).
    rocq/Equiv/Grpd.v derives the second from the first (the step (a ⇒ b) of

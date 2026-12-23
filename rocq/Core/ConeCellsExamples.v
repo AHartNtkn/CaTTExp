@@ -80,11 +80,8 @@ Proof. vm_compute. reflexivity. Qed.
 Definition pa := at_head n_st s_gen false 1 2 (sig_ix E) (ids 1).
 Definition beta_at j := former (n_cc (mk_cc 1 1 j)) (cc_ix E) (ids (len (ctx1 1 E))).
 Definition lc j s := at_head n_st s_lift_cell false 1 j (sig_ix E) s.
-Example beta_a : checks (ctx1 1 E) (beta_at 2)
-  (eqv (arr (ar 1 0) (comp (var 1) U l (var 0) pa) (comp (var 1) U l' (var 0) pa))
-     (mv n_cell true (var 1) (var 0) (var 2) (comp (var 1) U l (var 0) pa) (lc 2 (ids 5))
-        (var 5) (comp (var 1) U l' (var 0) pa) (lc 2 (block_sub 1 E 1)) (var 8))
-     (whiskR n_cell true (var 1) U l l' lift1 (var 0) pa)) = true.
+(* (β₁) is withdrawn with morphisms by contraction (Core/ConeCells.v) *)
+Example beta_a_withdrawn : rows (n_cc (mk_cc 1 1 2)) (cc_ix E) = None.
 Proof. vm_compute. reflexivity. Qed.
 Example no_beta_at_cell : rows (n_cc (mk_cc 1 1 4)) (cc_ix E) = None.
 Proof. vm_compute. reflexivity. Qed.

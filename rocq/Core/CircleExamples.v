@@ -8,8 +8,8 @@
    restrictions to the points are F.
 
    Not here: the instance with fibre ℤ and the successor, which gives ΩS¹ ≃ ℤ. It needs ℤ,
-   whose signature has entries l ; s ≡ 1 and s ; r ≡ 1, and Core/Structures.v does not accept
-   an identity as an end ([Z_refused]); the data of a fibration for ℤ → ⊤; and the map h from
+   whose signature has entries l ; s ≡ 1 and s ; r ≡ 1 (Core/Structures.v accepts it since
+   ends are any terms; [Z_refused] is to be renamed); the data of a fibration for ℤ → ⊤; and the map h from
    the two equivalences, by cases on ⊤ ⊔ ⊤ under a base change. *)
 From Stdlib Require Import Arith.PeanoNat Bool.Bool Lists.List.
 From CaTTExp Require Import Core.Syntax Core.Typing Core.CellsTyped Core.Contract Core.Side Core.Cells Core.Maps Core.Definitions Core.Brep Core.Structures Core.Telescope Core.FibData Core.Desc Core.DescExamples.
@@ -49,6 +49,7 @@ Proof. vm_compute. reflexivity. Qed.
 (* ℤ over a parameter: a point and a map s with a left and a right inverse *)
 Definition Z_sig : Ctx name := ctx_of [star; star; ob 0 1; ob 1 1; ob 1 1; ob 1 1;
   eqv (ob 1 1) (comp (v 1) (v 1) (v 4) (v 1) (v 3)) (unit_ star (v 1)); eqv (ob 1 1) (comp (v 1) (v 1) (v 3) (v 1) (v 5)) (unit_ star (v 1))].
-Example Z_refused : closed_ok Z_sig = true /\ signature true 1 Z_sig = false.
+(* Accepted now that ends are any terms; the name stays until the owner renames it *)
+Example Z_refused : closed_ok Z_sig = true /\ signature true 1 Z_sig = true.
 Proof. vm_compute. split; reflexivity. Qed.
 Print Assumptions circle_part.

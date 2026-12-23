@@ -17,7 +17,7 @@
 
 ### 1.1 The side
 
-- **Cells of maps.** A k-cell between maps W → U is a multimap (W, ⟦Dᵏ⟧ ▸ U) (sheet §8), so a map W ⊗ ⟦Dᵏ⟧ → U in C.
+- **Cells of maps.** A k-cell between maps W → U is a multimap (W, ⟦Dᵏ⟧ ▸ U) (sheet §5), so a map W ⊗ ⟦Dᵏ⟧ → U in C.
 - **Cells after κ.** A j-cell r between maps out of U is (U, ⟦Dʲ⟧ ▸ T). Its composite with κ is W ⊗ ⟦Dᵏ⟧ ⊗ ⟦Dʲ⟧ → T, so ⟦Dᵏ⟧ stands on the left.
 - **Check at k = j = 1.** Put α := κ and β := r in the sheet's interchanger (§2), (f ◁ β) ; (α ▷ g′) → (α ▷ g) ; (f′ ◁ β). That gives c_r · (v ◃ κ) → (u ◃ κ) · c′_r, which is the row of §5.1's table. The orientation of the Gray tensor is the one fixed in S.3 ("Orientation").
 

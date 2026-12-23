@@ -119,11 +119,11 @@ From `rules-from-wanted-results.md` §§6.2, 6.3, with one repair. Σ is a signa
 ```
 - *Linear* sources in X are X itself, S ⊗ K, K ⊗ S, K × S, S ×_G K over a groupoid G, |S| and |S|_k, for S linear and K over Γ. |W| is needed for the core, which is the last structure of (W, e : |W| → Y). It is linear because |–| is a left adjoint.
 - *Covariant* expressions are built from objects over Γ and carriers by the clauses for `lim` and for linear expressions. A map acts on them.
-- The two conditions are mirror images. *First:* targets are `lim`, sources covariant. *Last:* sources are linear, targets covariant. There is no condition on the terms inside Σ, which may use opaque definitions.
+- The two conditions are mirror images. *First:* targets are `lim`, sources covariant. *Last:* sources are linear, targets covariant. The covariant expressions are needed for (nat) in any case, so this adds no class. With `lim` targets only, one would get the same polynomial examples in another form: the conatural numbers, X → ⊤ ⊔ X, are also a : X → {zero, succ} with b : X ×_A E → X. What would be lost are targets that are not polynomial, such as finite sets of elements of X, as in transition systems with finite branching. There is no condition on the terms inside Σ, which may use opaque definitions.
 - *First* is the initial model. *Last* is the following. With targets over Γ this is the limit, and with X in the targets it is a coinductive object.
 - Uniqueness follows from (nat) at c := [X] and (unit), at every level (Lemma U below).
 - The premise of (nat) is over exactly Γ, Σ. A further variable whose type mentions X, such as p : ⊤ → X or f : X → A, is not allowed: the statement could not be formed, or would be false.
-- (nat) does not depend on the direction. It speaks about any signature whose entries are covariant in X.
+- **(nat) and (nat-β) are stated for every signature whose sources and targets are covariant expressions,** also for one that has no first or last structure. The lemma below uses this, for a signature with an entry A → X. Theorem R proves it in this generality.
 
 **Why (nat-β) is needed, at every structure.** Without it canonicity fails, and not only its proof. An earlier version of this section asked for it only at h = [υ]. That is too weak ("Find what was smuggled into the kernel", `rules-from-wanted-results.md` §6.2):
 - Take Σ := (X, E : 1_X ≡ 1_X). Its first structure is ∅, so a clause at [υ] says nothing about terms with a source S(X).
@@ -198,8 +198,8 @@ Wanted, by the default to the most general version. The same rule gives them, as
 **Is the direction a second rule in disguise?** It is one idea with two instances, and neither gives the other. Signature, structure, morphism and every clause are shared. Only the condition differs, and the two conditions are mirror images: targets preserve limits, or sources preserve colimits. The ambient has no duality that exchanges them, so the direction has to be chosen. (X, s : X → X) meets both conditions, and has the first structure ∅ and the last structure ⊤.
 
 **To be checked before anything changes in the spec**
-1. (nat) at the last structure. **Read: it holds** (`reviews/first-or-last-structure-check-2026-12-23.md` §§1, 2), with last structures computed pointwise as the limit of a tower. Left there: packages for (full), the one coherence rule and the new descent operations, with "Prove the whole kernel sound".
-2. (nat-β): the lemma above. **Read once: it holds.** A second reading is asked of "Review the conservativity reduction proof".
+1. (nat) at the last structure. **Read: it holds** (`reviews/first-or-last-structure-check-2026-12-23.md` §§1, 2), with last structures computed pointwise as the limit of a tower. The packages of Theorem R for descent, the full image, (full) and the one coherence rule are written.
+2. (nat-β): the lemma above. **Read twice: it holds,** at entries that are cells too, and the clause is sound (`reviews/first-or-last-structure-check-2026-12-23.md` §7).
 3. The comparison with BREP. **Read: the rule contains BREP, and BREP with (C3) gives it back** (`reviews/binder-and-one-rule-check-2026-12-23.md` §§3, 6.1). The same review found a second loss without (nat): the type of a morphism has no clause for an opaque definition inside a signature.
 4. Existence of last structures, with entries that are cells. **Read for `lim` targets: it holds** (same review, §§2, 4). By colimits of structures it also holds for other targets, such as ⊤ ⊔ X, whose last structure is the conatural numbers, in presentable models (`reviews/binder-and-one-rule-check-2026-12-23.md` §6.2).
 5. Lemma U and "Composites" above.

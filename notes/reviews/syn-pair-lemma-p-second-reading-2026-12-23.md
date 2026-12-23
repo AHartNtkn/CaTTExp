@@ -23,7 +23,7 @@ I found no small case where Lemma P is false for the listed formers.
 
 So 𝒫(θ⃗′, θ⃗) is the space of *all* closed multimaps (⟦θ⃗′⟧ ▸ ⊗⟦θ⃗⟧). At θ⃗ = (θ) and θ⃗′ = (Dᵏ), for all k, Lemma P says that the closed cells of ⟦θ⟧ are the cells of the strict θ. That is C5⁺ (spec §8.5: for pure judgments the statement is relative to C5⁺). §9.3 item 3 sees the danger and says that step 3 only treats cells built from generic cells by the listed formers. But then step 3 proves less than Lemma P states, and "Lemma P is complete at argument level" does not follow.
 
-**The restriction.** Let 𝒞 be a class of terms, and let 𝒫_𝒞 have the same objects, with the 𝒞-terms as maps and the `inv` 𝒞-cells as paths. G X(θ⃗) can stay the space of all closed multimaps, restricted along 𝒫_𝒞. The laxator m ∘ (a, b) is still strict. So Lemma L needs only
+**The restriction.** Let 𝒞 be a class of terms, and let 𝒫_𝒞 have the same objects, with the 𝒞-terms as maps and the `inv` 𝒞-cells as paths. G X(θ⃗) can stay the space of all closed multimaps, restricted along 𝒫_𝒞. ~~The laxator m ∘ (a, b) is still strict.~~ *(Wrong, corrected 2026-12-23: it is natural in the site only up to cells, `probe-fragment-check-2026-12-23.md` §3. Lemma L needs P_𝒞 over contexts with generic nodes.)* So Lemma L needs
 
 > **Lemma P_𝒞.** For some class 𝒞 that contains the generic cells, L's `coh`, p, m and tt, and is closed under substitution, concatenation and the rows' cuts, 𝒫_𝒞 → S_Θ is an equivalence on hom spaces.
 
@@ -48,6 +48,7 @@ This is a normalization proof for a small fragment. It uses no C5⁺, since ever
 Take f ∘ (1, c, 1) with c = coh[g₁, …, g_r] in slot i.
 - *Slots to the right.* Curry them into W := Z/⟦θ_{>i}⟧. This is a lax cotensor by (CEN), first by one disk, then by general shapes through Prop. P's reduction. Right.
 - *Slots to the left.* The note curries "the other slots" and gets a map out of ⟦θ_i⟧. That is right only for i = 1. For i > 1 the slots θ_{<i} remain, and residuals on the left are not covered by κ_n, which concerns C/⟦Dⁿ⟧. **Repair:** do not curry them. After currying the right side, slot i is the last slot, so c is on the spine, and ⟪[θ_{<i}], c, []⟫ on a composite is joined to the composite of the ⟪[θ_{<i}], g_j, []⟫ by the directed form of (SLOT-coh) (`slot-coherence.md` §2.3, second instance). The head applies because a k-cell c : (⟦Dᵏ⟧ ▸ ⟦θ_i⟧) is a k-cell between nullary multimaps ( ▸ ⟦θ_i⟧), so it is a cell of a node and not only an input.
+- *Several left slots.* The chain below needs a single arrow. So with two or more slots on the left, first combine them into one shape by the cut, and evaluate at its generic cell (remark of `lemma-p-check-2026-12-23.md` §6).
 - *Reading the result in Z.* It is a composite of cells in the hom from ⟦θ_{<i}⟧ to W, and it has to be evaluated at generic cells on both sides.
   - On the left, one precomposes with a generic η_x : ⟦Dᵐ⟧ → ⟦θ⟧. This commutes with `coh` in the hom. It leaves a composite of k-cells between maps ⟦Dᵐ⟧ → W, to be evaluated at the generic m-cell. That is L's coherence over the chain ⊤ → ⟦Dᵐ⟧ → W, with a disk on the first arrow and a pasting context on the second.
   - On the right, the legs of W are directed cells λ_y, and one needs λ_y ▹ coh[…] as a composite in Z. This is L's coherence over a chain ⊤ → W → Z, with a pasting context on the first arrow and a disk on the second. Its strict image is the Gray product, i.e. the Leibniz formula for (u ⊗ 1)(x ⊗ y).
@@ -97,3 +98,4 @@ Written after §§0–6, when I read `lemma-p-check-2026-12-23.md` ("Prove the w
 - **F3 is not needed** if Step 1 uses Λ with a list apex (§1, first paragraph). Then no reading of multimap types as lims is used.
 - **F2** (gap marks in the motive of (CYL-ind)) I had not seen. It stands.
 - **Disagreement.** The first reading finds no circularity and concludes that Lemma P holds up to G1. It checks the steps and does not discuss which terms 𝒫 contains. With all terms, step 3 does not cover them, and the case θ⃗ = (θ), θ⃗′ = (Dᵏ) is C5⁺. With the listed terms, the comparison cells are outside the list. So I hold that L1 and L2 have to be settled before Lemma P is used for canonicity.
+- **Update, the same day.** The first reader agrees with L1 and L2, and that the construction of §2 closes G1 (`lemma-p-check-2026-12-23.md` §6). The disagreement is settled.

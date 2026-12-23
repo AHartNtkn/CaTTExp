@@ -47,3 +47,16 @@ I found no other use of rightness. KS §52's ≡-as-fibration line (line "In Gl 
 - `coh` (§3 table): at a (SLOT-coh) head the row is KS §57, which is conditional on (Syn-Pair) clause 1, and not P1. §7 says so. The table should too.
 - `cmp`: the same fixed list is needed as in `kernel-without-marks-soundness-read-2026-12-23.md` §2. Exclude the unit η of (CF-1) and its `cart` mirror, and lax legs. Carry the premise for comparisons that are invertible only conditionally.
 - Proposition 3: the theorem number in van den Berg (1604.06001) should be checked against the paper. Theorem 5 part 2 is right. Its last step is the reification e_P : P → G(Θ) sending the constant displayed paths to refl, and it would read better said that way.
+
+## 6. Reading of §8 (row R12 of the assembled note), 2026-12-23
+
+**Both additions hold, with two remarks.**
+
+1. **Proposition 3 at multimap and fibration types.**
+   - *Multimap types:* right. Nothing in van den Berg's argument depends on what the types are.
+   - *Fibration types:* the elimination rule for the one-element identity type is right. It comes from the entry clause of (ind) with base (p, e) and conclusion at (p, e′, refl). Its comp is the clause's comp at (p, e, refl).
+   - *Remark (a).* A path category also needs the diagonal Q(p) → Q(p) × Q(p) to factor as a weak equivalence followed by a fibration. With the one-element type as identity type, the path object is Q(p) × Q(p) itself, so the reflexivity map is a weak equivalence only if Q(p) is a proposition. Syntactically this is the entry clause, which joins any two elements. Its soundness is Theorem P of `certificates-give-properties.md` (checked, PR 2666). Say so, because this is where a non-property would break Proposition 3.
+   - *Remark (b).* "B the type of p" needs p to be an entry. That is C2 of `reviews/kernel-without-marks-conservativity-check-2026-12-23.md`: a fibration type in a context is about a variable declared before it. Cite it.
+2. **Motives that mention `mix` through A\ᵐC.** Right. It is the same argument as `kernel-soundness.md` §55.3, "(Core) at a diagram with the label mix" (PR 2649): by Lemma M, the label is the full sub-object cut out by Inv(□), which is replete, so it moves along paths. The status is that of Lemma M, (MIX-intro) and C1′. Cite §55.3 for the glued and cubical cases, which §8 item 2 does not spell out.
+
+So R12 can be marked as read, with remarks (a) and (b) to be added.

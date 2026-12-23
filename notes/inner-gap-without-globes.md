@@ -83,6 +83,41 @@ At k = 2, Lemma 3 at k − 1 = 1 reads D₀K = K, as it should.
 
 **Proof of the Theorem.** X\C is `grpd_k` (P6 of the second reading), so take X = ⊤. For j ≥ k, C is `grpd_j`. By A(j) the map X′ → D_jC factors through σ*, up to an `inv` cell. So the cell is joined to a degenerate cell by an `inv` cylinder, and it is `inv` by (S-conj). ∎
 
+### 4.1 Full faithfulness without (Det) [new 2026-12-23, unchecked]
+
+*By "Check the strict inner interchange proof", after a suggestion in `reviews/g-abs-fixed-marks-s2-5-check-2026-12-23.md` Q1.* This replaces the bullet "Full faithfulness" above. It uses no (Det), (G-abs), (W) or (INV-grpd). A(1) does not use (G-abs) either: v is monic (`collage-rule.md` §5, Proposition 3) and D₁C is a groupoid, so Lemma GM of `eq-pt-derivation.md` §2.1 replaces the section.
+
+The idea is to compute the homs with both ends varying over a groupoid, instead of at a pair of points. Let k ≥ 2 and let C be `grpd_k`.
+
+**Notation.** Let U be `grpd_1`. For families a, b : U → M put Hom_M(a, b) := U ×_{M × M} [I, M] over U. For an object K → U let D_j^U K be the object over U with
+
+    Map_{/U}(W, D_j^U K)  =  the maps Dʲ ⊗ W → K whose composite to U is the constant one, through W → U.
+
+So D_j^U K = D_jK ×_{D_jU} U, along the constant cells U → D_jU. In the same way I\_U K := D₁^U K.
+
+1. **D_jU ≃ U.** U is `grpd_1`, so every cell into U is `inv` at every gap, by Lemma A1. So D_j^U K ≃ D_jK, over U, and σ* : D_{j−1}^U K → D_j^U K is the absolute σ* of the total object K.
+
+2. **Lemmas 1–3 with a groupoid of parameters.**
+   - *Lemma 1.* Let E → U × I be such that E → I is cocartesian with lifts constant in U. Apply Lemma 1 to E → I and to U × I → I, and take the fibre over the given map T → U. This gives Lemma 1 with Map_{/U × I} and Map_{/U} in place of Map_{/I} and Map.
+   - *Lemma 2.* Let u, v : U → I\M, that is, maps U × I → M, since I ⊗ U ≃ I × U. A map W → Hom_{I\M}(u, v) over U is a map I ⊗ W → [I, M] over the ends (u, v). It is a map into 𝓔 := (U × I × I) ×_{M × M} [I, M], over U and over the diagonal of I. 𝓔 is cocartesian over the second I and, at an end of it, cartesian over the first. The lifts are constant in U. So the proof of Lemma 2 applies, with Lemma 1 over U.
+   - *Lemma 3.* Let u, v : U → D_kC with 0-ends x₀, x₁, y₀, y₁ : U → C, and K := Hom_C(x₀, y₁) → U. Then, over U,
+
+         Hom_{D_kC}(u, v)  ≃  Hom_C(x₀, y₀) ×_{D_{k−1}K} I\_U(D_{k−1}K) ×_{D_{k−1}K} Hom_C(x₁, y₁),
+
+     with D_{k−1}K for D_{k−1}^U K, by step 1. In step 2 of the proof of Lemma 3, a map Dᵏ⁻¹ ⊗ W ⊗ I → C that is constant at the ends of I, with ends x and y, is a map Dᵏ⁻¹ ⊗ W → Hom_C(x, y) over the constant map to U. That is the definition of D_{k−1}^U. The naturality in M is as before, so σ* acts through σ* : D_{k−2}K → D_{k−1}K.
+
+3. **The total K is `grpd_{k−1}`.** Here U := Core(J)², J := D_{k−1}C. By (GRPD-intro) it is enough that the universal (k−1)-cell of K at the last gap is `inv`. For k = 2 this is a 1-cell of K, and it lies over a constant cell of U. By `g-abs-uses.md` §5, Corollary 2, it is enough on the fibre over a generic point of U. That fibre is a hom of C at two points, which is `grpd_{k−1}` by the bullet "*K is `grpd_{k−1}`*".
+
+4. **Over U.** By A(k − 1) for the total K, the map σ* : D_{k−2}K → D_{k−1}K is `inv`. So by 2 the map Hom_J(u, v) → Hom_F(σ*u, σ*v) over U = Core(J)², at the two projections u and v, is `inv`. This map is the restriction of Δ to Core(J)².
+
+5. **From U to J².** Δ is a map over J × J. Restrict it to J × Core(J). Over this base both sides are cartesian (Core(J) is a groupoid), and Δ preserves the lifts. Core(J × Core(J)) ≃ Core(J)², so Lemma D⁻ of `rule-replacements.md` B.2 makes the restriction `inv`. Over the target copy of J both sides are cocartesian, Δ preserves the lifts, and Δ is `inv` over Core(J) by what was just shown. So Lemma D⁺ makes Δ `inv`. ∎
+
+*The base I in Lemma 1.* Its step 4 tests a map at the two vertices of I by DESC₁. This uses no (G-abs).
+
+*No circle.* A(k) uses A(k − 1) for another object, in the same context. Corollary 2, D^±, Lemma GM and (EQ-pt) do not use (OBJ-k) in an inner gap for k ≥ 2.
+
+*Check hardest:* step 2 for Lemma 2, that the variances of 𝓔 are right when u and v vary over U; and step 3, that the datum of K read at the last gap is what A(k − 1) takes as its premise.
+
 ## 5. Checks
 
 - *Circularity.* (EQ-pt) uses (GLB-Σ), (tr-lift), (FIB-tr) and FULL at points. (Det) uses (INV-pt) and (G-abs). None of them uses (OBJ-k) in an inner gap: where r6-eq-pt §4 needs a groupoid of pseudo arrows, it reads the square from the product mark. The induction is on an external numeral, so the evidence given to (EQ-pt) is complete each time.

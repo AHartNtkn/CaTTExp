@@ -13,35 +13,42 @@
    is added for it here.
 
    Here: the case j = 1. s, t : (X⃗, I, Y⃗ ▸ A); s[0], s[1] and s[i] are
-   ShapeInputs' restrictions of s at the two points and at the arrow of I;
-   ∂ᵢ(s, t; p, q) is the square s[i] ; q → p ; t[i], with the composites
-   Core/Brep.v's comp2 of cells between multimaps (X⃗, Y⃗ ▸ A). c[0] and c[1]
-   for a cell c : s → t are coherences over the planar tree with c at the
-   vertex and the point of I at the leaf below it (PlanarTree.v's
+   ShapeInputs' restrictions of s at the two points and at the arrow of I.
+   For a cell c : s → t, c[0] and c[1] are coherences over the planar tree
+   with c at the vertex and a point of I at the leaf below it (PlanarTree.v's
    vertex_case), [at_point].
+
+   Orientation. Core has no gaps, and a cell c : s → t is read in the last
+   gap: the interchange of cells between maps (Mix.v's gray at i and c) has
+   the type c[0] ; t[i] → s[i] ; c[1]. So ∂ᵢ here is the sheet's square for that side, p ; t[i] → s[i] ; q
+   (sheet §11, "The other side of I", the transposed square), with the
+   composites Core/Cells.v's then_ of cells between multimaps (X⃗, Y⃗ ▸ A). The
+   sheet's (arrow) is stated in the gap before I, s[i] ; q → p ; t[i]; that
+   square is refused here (ArrowExamples' square_back_refused): with it, r and
+   the interchange at [p, q, r] would give a square and its reverse, so at
+   p, q identities every directed cell would be reversed (review of PR 3661;
+   the defect without gaps is Core/GapDefect.v, open-issues S127).
 
    The term [p, q, r] displays ∂ᵢ as a type D over s, t, p, q, in its index
    (d_ty D d_nil), as a coherence carries its type (sheet §6, PR 3641).
    Rows: the lift [p, q, r] (ar_lift a c) and its cells at the two points,
-   [p, q, r][0] ≡ p and [p, q, r][1] ≡ q (ar_cell a c 0, ar_cell a c 1).
+   [p, q, r][0] ≡ p and [p, q, r][1] ≡ q (ar_cell a c 0, 1).
    Which D are accepted is restricted: the sheet accepts every D for which
    c[i] : D(s, t; c[0], c[1]) at the generic c is an operation of SC; here
-   only D = the square is accepted ([boundary_ok]), since that check needs
-   the cell c[i] below. So the rows are a subset of the sheet's.
+   only D = the square above is accepted ([boundary_ok]). So the rows are a
+   subset of the sheet's.
 
    Not here yet:
-   - the cell [p, q, r][i] ≡ r, and the check of D by SC. c[i] is the total cell of c and i, a cell at
-     the vertex and a cell at the leaf below it; PlanarTree.v refuses cells at
-     two vertices (PlanarTreeExamples' two_vertices_refused). Its type also
-     moves the left side along the two cells before, as ShapeInputs' [move];
-   - (unit) and (unit-β), which contract (c, κ₀, κ₁, κᵢ) and so need κᵢ;
+   - the cell [p, q, r][i] ≡ r: c[i] has a cell at each of two vertices of a
+     planar tree, which PlanarTree.v accepts only from PR 3707 on;
+   - (unit) and (unit-β) at j = 1, which contract (c, κ₀, κ₁, κᵢ);
    - j ≥ 2, where s and t are cells and ∂ᵢ is the Gray boundary of ∂(1, j);
    - gaps: the sheet's "in the gap after X⃗" is not read (Core has no gaps);
    - joining Core/Kernel.v. The rows have the form a former of the kernel
      provides (names with a sound equality, rows over any K given
      injections), and ArrowExamples.v checks them in a table of their own. *)
 From Stdlib Require Import Arith.PeanoNat Bool.Bool Lists.List.
-From CaTTExp Require Import Core.Syntax Core.Typing Core.Contract Core.Brep Core.Multimap Core.StructureNames Core.Structures Core.ShapeInputs.
+From CaTTExp Require Import Core.Syntax Core.Typing Core.Cells Core.Contract Core.Brep Core.Multimap Core.StructureNames Core.Structures Core.ShapeInputs.
 Import ListNotations.
 
 Inductive ar_name := ar_lift (a c : nat) | ar_cell (a c e : nat).
@@ -70,12 +77,15 @@ Definition ar_base a c : Ctx K :=
   cx (repeat star (S n) ++ [FI a c; FI a c;
       arr (M a c) (rs a c s 0) (rs a c t 0);
       arr (M a c) (rs a c s 1) (rs a c t 1)]).
-(* ∂ᵢ(s, t; p, q) at j = 1: the square s[i] ; q → p ; t[i] *)
+(* ∂ᵢ(s, t; p, q) at j = 1. Core has no gaps, and its planar trees read a cell c : s → t
+   in the gap after I: c[i] is the interchanger (c ◃ 0) ; (i ▹ t) ⇛ (i ▹ s) ; (c ◃ 1)
+   (PlanarTreeExamples' root_and_leaf). So ∂ᵢ is the square of the sheet's "other side
+   of I" (§11), the transposed one: p ; t[i] → s[i] ; q. *)
 Definition square a c : Ty K :=
   let n := a + c in let s := var (n + 1) in let t := var (n + 2) in
   arr (arr (M a c) (rs a c s 0) (rs a c t 1))
-      (comp2 (XY mm a c) (var n) (rs a c s 0) (rs a c s 1) (rs a c s 2) (rs a c t 1) (var (n + 4)))
-      (comp2 (XY mm a c) (var n) (rs a c s 0) (rs a c t 0) (var (n + 3)) (rs a c t 1) (rs a c t 2)).
+      (then_ (M a c) (rs a c s 0) (rs a c t 0) (rs a c t 1) (var (n + 3)) (rs a c t 2))
+      (then_ (M a c) (rs a c s 0) (rs a c s 1) (rs a c t 1) (rs a c s 2) (var (n + 4))).
 (* The arity, with r : D for the displayed type D = ∂ᵢ *)
 Definition ar_ctx a c (D : Ty K) : Ctx K := extend (ar_base a c) D.
 (* Which displayed types are accepted. The sheet: those D for which c[i] : D(s, t; c[0], c[1]),
@@ -111,11 +121,13 @@ Definition ar_rows (b : ar_name) (ix : Data K) : option (row K) :=
                 result := arr (FI a c) (var (n a c + 1)) (var (n a c + 2)) |}
       else None
   | ar_cell a c e, d_ty D d_nil =>
-      if Nat.ltb e 2 && boundary_ok a c D then
-        let s := var (n a c + 1) in let t := var (n a c + 2) in
-        Some {| premises := [is_ty (ar_base a c) D]; arity := ar_ctx a c D;
-                result := eqv (arr (M a c) (rs a c s e) (rs a c t e))
-                              (at_point a c s t (lift_ar a c D) e) (var (n a c + 3 + e)) |}
+      if boundary_ok a c D then
+        let s := var (n a c + 1) in let t := var (n a c + 2) in let L := lift_ar a c D in
+        let cellk k := former (self (ar_cell a c k)) (d_ty D d_nil) (ids (len (ar_ctx a c D))) in
+        match e with
+        | 0 | 1 => Some {| premises := [is_ty (ar_base a c) D]; arity := ar_ctx a c D;
+                result := eqv (arr (M a c) (rs a c s e) (rs a c t e)) (at_point a c s t L e) (var (n a c + 3 + e)) |}
+        | _ => None end
       else None
   | _, _ => None end.
 End Arrow.

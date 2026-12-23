@@ -49,7 +49,7 @@ Definition cell_ty a c e := eqv (arr (M a c) (rs a c (s a c) e) (rs a c (t a c) 
 Example ends_typed : map (fun '(a, c, e) => checks (G a c) (cell_ a c e) (cell_ty a c e))
   [(0, 0, 0); (0, 0, 1); (1, 1, 0); (1, 1, 1)] = [true; true; true; true].
 Proof. vm_compute. reflexivity. Qed.
-(* c[e] is a coherence for every cell c : s → t, here at the lift itself and in the other direction refused *)
+(* c[e] is a coherence for every cell c : s → t, here at the lift itself *)
 Example at_point_typed : checks (G 0 0) (at_ 0 0 (s 0 0) (t 0 0) (L 0 0) 0) (arr (M 0 0) (rs 0 0 (s 0 0) 0) (rs 0 0 (t 0 0) 0)) = true.
 Proof. vm_compute. reflexivity. Qed.
 
@@ -61,12 +61,13 @@ Example ends_swapped_refused : (checks (G 0 0) (cell_ 0 0 0) (eqv (arr (M 0 0) (
 Proof. vm_compute. reflexivity. Qed.
 Example cell_i_not_yet : infer name T (check_premises name T 60) (G 0 0) (cell_ 0 0 2) = None.
 Proof. vm_compute. reflexivity. Qed.
-(* A displayed D other than the square is refused (the square the wrong way), though D is a type there *)
+(* A displayed D other than the square is refused: here the square the other way, s[i] ; q → p ; t[i]
+   (the sheet's square for the gap before I, which Core does not read), though D is a type there *)
 Definition back a c : Ty name :=
   let n := a + c in let s := var (n + 1) in let t := var (n + 2) in
   arr (arr (M a c) (rs a c s 0) (rs a c t 1))
-      (comp2 (XY n_mm a c) (var n) (rs a c s 0) (rs a c t 0) (var (n + 3)) (rs a c t 1) (rs a c t 2))
-      (comp2 (XY n_mm a c) (var n) (rs a c s 0) (rs a c s 1) (rs a c s 2) (rs a c t 1) (var (n + 4))).
+      (then_ (M a c) (rs a c s 0) (rs a c s 1) (rs a c t 1) (rs a c s 2) (var (n + 4)))
+      (then_ (M a c) (rs a c s 0) (rs a c t 0) (rs a c t 1) (var (n + 3)) (rs a c t 2)).
 Definition G' := ar_ctx n_st n_mm n_rule 0 0 (back 0 0).
 Example square_back_control : ctx_ok G' = true.
 Proof. vm_compute. reflexivity. Qed.

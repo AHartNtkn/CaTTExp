@@ -2,6 +2,8 @@
 
 *2026-12-23, ledger E32, S90. By "Verify the repaired inner interchange proof", at the coordinator's request. By hand, argument level, **unchecked**. It replaces Theorem GT′ of `reviews/globe-test-gt-check-2026-12-22.md` §2 for the use that the kernel makes of it. I = ⟦D¹⟧. A cell (X, ⟦Dʲ⟧, X′ ▸ C) has its slot between X and X′.*
 
+> **Read 2026-12-23 (`reviews/components-test-check-2026-12-23.md` §§2–4), as an input to that check.** No error found in Lemmas 1–3 and the induction. A(1) has a proof by (G-abs) alone, without the target clause (Lemma A1 there). The target clause at (1, 1) is still needed before (EQ-pt), for the connections of I, which Lemma 1 here uses too.
+
 ## 0. Outcome
 
 > **Theorem.** Let C be `grpd_k`, k ≥ 2. Then every cell (X, ⟦Dʲ⟧, X′ ▸ C) with j ≥ k is `inv`. The proof is by induction on the numeral k, through the homs of C. It uses (EQ-pt), (Det), and the target clause of the gap mark at p = q = 1. It uses no family 𝔻 → ℕ.

@@ -24,8 +24,9 @@ The notes in this folder are **live**: the spec, a proof we rely on, the checker
 - [property-certificates.md](property-certificates.md): how a scheme is certified as a property, with the certificate for `cocart`.
 - [parametricity-axiom.md](parametricity-axiom.md): Lord's parametricity axiom compared with the kernel, and a candidate induction rule for scheme instances.
 - [s-forall-nat-draft.md](s-forall-nat-draft.md): draft of the naturality rule for scheme instances, and the decision to state it as (CYL-ind).
-- [cylinder-contraction.md](cylinder-contraction.md): the cylinder over any finite index is contracted inside the kernel, for (G) at Desc^μ (S66; argued, unchecked).
+- [cylinder-contraction.md](cylinder-contraction.md): the cylinder over any finite index is contracted inside the kernel, for (G) at Desc^μ (S66; argued, checked except §3.1).
 - [coh1-and-clock.md](coh1-and-clock.md): (S-coh₁) and `clock` derived from certificates and (CYL-ind) (E32; argued, unchecked).
+- [dj-from-transport.md](dj-from-transport.md): directed J at every level from (tr-lift) and (tr-cc), without coinduction on homs (S95, S58; argued, unchecked).
 - [cylinder-induction.md](cylinder-induction.md): (CYL-ind), its coherences (C1)–(C5) in every dimension, opaque definitions, the comparison of evidence, and the rules it makes derivable.
 - [closed-binder-changes-under-binder.md](closed-binder-changes-under-binder.md): comparison cells for changes under a binder: body changes are (CYL-ind) over Γ, Δ followed by LIFT; changes of the bound telescope need a re-indexing rule.
 - [chosen-cells.md](chosen-cells.md): every cell a rule chooses, and what relates it to other cells with the same boundary. Adding a rule adds a row.
@@ -41,9 +42,11 @@ The notes in this folder are **live**: the spec, a proof we rely on, the checker
 
 ## Marks and invertibility
 
+- [kernel-without-marks.md](kernel-without-marks.md): a type of invertible cells in place of every mark on cells, compared with evidence only and with a walking equivalence (S101; key lemmas in Rocq, the rest unchecked).
 - [invertibility-markings.md](invertibility-markings.md): the mark rules, their soundness, and pseudo as L plus marks.
 - [marks-soundness.md](marks-soundness.md): soundness of the mark judgment in the weak model.
-- [fixed-marks-kernel.md](fixed-marks-kernel.md): the kernel with a fixed list of marks and one coinduction rule for fibrations, and user-declared marks as an extension (S97; unchecked).
+- [declared-marks-extension.md](declared-marks-extension.md): the rules for marks that a user declares, taken out of the kernel, with their soundness statement (S97).
+- [fixed-marks-kernel.md](fixed-marks-kernel.md): the kernel with a fixed list of marks and one coinduction rule for fibrations, and user-declared marks as an extension (S97).
 - [mark-schemes.md](mark-schemes.md): marks as coinductive schemes, and what is special about invertibility.
 - [marking-alternatives.md](marking-alternatives.md): why invertibility is a judgment plus evidence, and why it has no finite certificates.
 - [object-marks.md](object-marks.md): marks on objects (`grpd_k`, `trunc n`) and their closure rules.

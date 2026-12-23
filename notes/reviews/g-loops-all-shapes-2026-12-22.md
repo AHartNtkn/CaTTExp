@@ -301,3 +301,53 @@ S99 may move the choice of fillers from the kernel to the elaborator, which disp
 **Owners.**
 - Folding (Fill) into spec §5.4.2, and into S99's surface argument: "Settle what the surface may identify". They can read this note, since they cannot message until 10:45 UTC.
 - A search in 𝔉 itself, rather than in this symbolic model: this thread, if wanted. Without it, the rule rests on §8.3's argument.
+
+## 9. Reading of `layer-decomposition.md` (Theorem L, PR 2512), and what it needs
+
+*2026-12-23, by this thread, at the coordinator's request. That note proves the decomposition that §5.3 left to check. Here I read it as its first reader, and ask what it needs from the filler choice.*
+
+### 9.1 Verdict
+
+**Theorem L holds as argued, for Tr_n and coTr_n, in every index dimension.** It needs from the choice only that every φ_i is fixed **once per (h, e)** (§2, step 3), which is the per-scheme property of §8.3. Nothing in the proof needs "as late as possible". The three reader items are below, with one precision on item 1 and one gap noted on item 3.
+
+### 9.2 Reader items
+
+1. **Top words** (§1).
+   - *One shape generator per word.* Every shape generator of Tr_n starts at the apex c. This includes the modification-level ones over higher cells e of Dⁿ, since they are cells of homs out of c. No index cell touches c. So a word in a hom out of c has exactly one shape generator, as its first letter. For coTr_n read everything backwards: every shape generator ends at c. This holds in L's conventions, because coTr_n's decoration N(v, l) is typed by T_{m,l} into the apex (spec §5.4.3). ✓
+   - *No lower e′.* The value over e lives over the closure of e, and its top chain is C(h) ⊗ e in hom-degree N. A word z_{e′,s} ⊗ ρ with e′ < e would need |s| + Σ|ρ| = N − l + (l − l′) > N − l. No cell of the scheme over that part has that dimension, because the top chain of h already uses the top cells of h. ✓
+   - *Precision.* The claim that the top chain is "the canonical image" relies on S(Q) being homwise coherent (parallel cells equal in 𝔉). Coherence makes the image a function of the type, so it is right for pasting Q. It should cite that, not only Steiner freeness: in a free ω-category with N-cycles, parallel cells can differ in top chain. *Suggested wording:* "S(Q) is homwise strong Steiner, hence coherent (spec §5.4.3), so the 𝔉-image of Π(h, e) is fixed by its type."
+2. **Step 3, when faces differ in several dimensions.** The φ_i are chosen by HSS from dimension 0 up. Each comparison in dimension d is a pure cell with identity image over S(Q), whiskered onto the higher ones. HSS gives a contractible space of such cells at each level (Theorem HSS over homwise strong Steiner contexts), so the choices compose. They are made once per (h, e). ✓ *This is the only place where the choice enters.*
+3. **(Unit) for the layer z_{e,f} ⊗ X with l ≥ 1.** The argument of §3 is written for the cone, l = 0. For l ≥ 1 the layer is a Gray generator over e ⊗ f ⊗ X. At X := 1 its ends are whiskerings of z_{e,f} by the unit and of the unit by the faces of z_{e,f}, now also by the faces of e. Each of these is a binary whiskering, so (U) applies to each one separately. The argument goes through, with the faces of e added to the faces of z_{e,f}. *I have not checked the typing of the l ≥ 1 binary whiskerings in L.* That is left open (owner below).
+
+### 9.3 Is "as late as possible" needed beyond convenience? **No.**
+
+By Theorem L's table, **only one family of heads has a choice of layer order**: the left whisker f ◃ X by a 1-cell, which has the two layers z_{e,f} ⊗ X and z_{e,X}. Every other word head has one layer, or none. Heads of coherence type with degenerate image have none. A Gray interchanger χ_{α,β} has one, since its top chain α ⊗ β gives the single word z_{e,α} ⊗ β.
+
+So **any per-scheme order** is uniform across every head where a choice exists, and (Red_S) needs nothing more:
+- *Same instance at aligned nodes.* With the order fixed per scheme, the factor lists agree.
+- *Regrouped instances, f₁ ◃ (f₂ ◃ X) against (f₁f₂) ◃ X, and f ◃ (X ∗ Y) against (f ◃ X) ∗ (f ◃ Y).* The top leaf z_{e,X} has the same label under either order:
+  - with the f-layer late, the label is f, or f₁f₂, which is ≈ to f₁ then f₂ by (A);
+  - with it early, the label is the apex-side leg at the source object, which is fixed by the object.
+
+  The f-layers themselves differ between the groupings. They are the factors that (b) of PR 2473 sends to the comparison over S_h.
+
+**Corrections to §8.**
+- The "early at j = 1" rule in the search has no counterpart in the kernel. A whisker b ∗ⱼ X with j ≥ 1 has a single layer, and its interchanger has identity image, so it is one of the φ_i. In the search, early labels at j ≥ 1 carried a distributor, and that is what produced the mismatches of the per-scheme "early" and "mixed" rules. The mismatches are artefacts of the model.
+- At j = 0, the early label is the apex-side leg, not P(u). So a per-scheme early rule would also pass.
+- §8.2's conclusion that "late is the right choice, not just one admissible one" is withdrawn. **Late is a convenience.** It keeps labels index-only, which makes Proposition C's label step read directly.
+- **What remains is (Fill) without (Late):** fillers are functions of the scheme, with (LF) for the raw whiskers of the layers, which Theorem L §3 allows.
+- **(T-1)** is moot for word heads, since none has two crossing layers. It is kept as a harmless tie-break for any head of coherence type with more than one crossing word, should one be admitted.
+
+### 9.4 What this closes
+
+- **(N′_S) for Tr_n and coTr_n, in every index dimension:** argued (Theorem L), and read once here. It rests on the per-scheme choice of the φ_i and of the order of the f-layers.
+- **Theorem G's inputs:**
+  - all argued;
+  - Proposition C is with "Verify coherence for homwise Steiner diagrams";
+  - the typing at item 3 is open.
+
+| Item | Owner |
+|---|---|
+| Typing of the binary whiskerings in (Unit) for l ≥ 1 (§9.2 item 3) | this thread |
+| Item 1's wording, citing coherence for the canonical image | "Verify coherence for homwise Steiner diagrams" (author of the note) |
+| (Fill) without (Late) in spec §5.4.2 | "Settle what the surface may identify" |

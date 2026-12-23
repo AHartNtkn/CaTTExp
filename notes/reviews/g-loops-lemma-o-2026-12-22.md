@@ -77,6 +77,8 @@ When can aligned index-atom sequences differ although P(w) and P(w′) have the 
 - ≈-related subterms have the same 𝔉-class, so they give the same sequence.
 - Lemma T aligns the positions. ∎ (The determinism claim is where the remaining work is. It holds for the usual choices of spec §5.4.2, which are compositional and use one convention.)
 
+*2026-12-23: `notes/matching-of-chosen-cells.md` replaces this claim. Word heads need no convention, and coherence heads need one choice for each ≈-class. Argued, unread.*
+
 **What this means for (G).**
 - The settled results that assumed "every admissible Π" (G1 and its uses) are about the generic diagram, and are not affected.
 - At non-generic γ, the argument of PR 2373 gives (G) for convention-consistent Π. For arbitrary Π it is open, and Example X is the candidate counterexample.

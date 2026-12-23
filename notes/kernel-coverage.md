@@ -2,6 +2,8 @@
 
 *Audit of 2026-12-22, by "Verify the repaired inner interchange proof", at the coordinator's request (ledger E11, E31). Read against the spec on main after PR 2377. It records where each proof is and who has read it. It is not a new check of those proofs, and everything it cites is at argument level. The one new argument is §5.*
 
+*2026-12-23 (S97): the rules for user-declared schemes, (S-coh₁), (PROP) and the comparison e ≈_c e′ left the kernel. Their rows are gone from the table, and the gaps below that name them concern `declared-marks-extension.md` only.*
+
 **How to read the table.**
 - `ks` is `kernel-soundness.md`, `ms` is `marks-soundness.md`, `TR` is `theorem-r-proof.md`, `rv/` is `reviews/` with the date 2026-12-22 left out. "Row n" is a row of `ks` §40.3. "S-row n" is a row of the soundness table in `ks` §1.
 - **Theorem R case.** P1–P10 are the packages of `TR` §4. "Property" means that the rule only concludes a mark that holds at every diagram shape, so it needs no package. "Derived" means that the rule is a derivation, so it has the cases of the rules it uses.
@@ -21,10 +23,8 @@
 | (CYL-ind) at one entry, with comp (ch. 3 §3.9) | `rv/cyl-ind-check` §1, `ks` §46.3 | P10a, P10b, relative to H6b | `ks` §46.3, §50 row | yes: `rv/cyl-ind-check`, `rv/cyl-ind-final-text-check`, `rv/kernel-soundness-46-check`, PR 2355 | G1 | same in the spec |
 | (CYL-ind) for a telescope without gap marks | derived: `cylinder-induction.md` Prop. 0 | derived | derived | yes: `rv/cylinder-induction-prop0-second-check` (schemes with a free q); the lines on certified entries and object marks no | G9 | same |
 | (CYL-ind) for a telescope with a gap mark (part of the rule) | `ks` §46.3, stated for every Π | P10a, P10b | `ks` §46.3 | yes, as for one entry; nobody has read it for gap marks in particular | G9 | same |
-| Comparison e ≈_c e′, refl; supplied q at certified entries | `rv/prop-exemption-check` §2; Theorem 9.5′ item 8 | in P10a as part of E_δ, for free q only | `ks` §46.3 step 2, for free q only | part: the supplied case is read semantically in `rv/prop-exemption-check` | G1 | same |
 | (S-conj), conj evidence | derived from (CYL-ind) | P10 | row 15 | yes: PR 1741, `rv/kernel-soundness-39-7-check` | none | same |
-| (PROP) | `property-certificates.md`; `rv/property-certificates-check`, `rv/prop-exemption-check` | no line needed. It adds no term | row 54 | yes: `rv/kernel-soundness-51-52-check` §4 | none | **F2, unsound as written**: every clause mark, and every R of a ∀-clause, must be a property. Restored |
-| Certificates: closure, entailment, property; former templates; mutual greatest fixed point | `former-certificates.md`; `mark-schemes.md` Thm 9.5, 9.5′ item 6′ | `TR` §4.10 ("their recipes are terms") | row 14, written before former templates and mutual cycles | yes: `rv/former-certificates-check` (R1, W1, W2 applied); item 6′: `rv/mark-schemes-9-5-prime-items-3-6-check` (S2, S3 applied) | G2, G8 | **F3, unsound as written**: no ∀-clause of the conclusion Q may have parameters. Restored. F4: the sheet lacked guardedness. Restored |
+| (FIB-coind): certificates that conclude `cocart`, `cart`, `dist`, `dist-pres`, `cc` | `rv/fixed-marks-kernel-check-2026-12-23` §4; `rv/fib-coind-check-2026-12-23`; `ks` §56 | `TR` §4.10 ("their recipes are terms") | `ks` §56 | yes: `rv/fib-coind-check-2026-12-23` | none | same; the conditions are listed in `rule-conditions.toml` |
 | The one lifting rule (LIFT): BREP, FULL, (G-abs), tr, DESC | `one-lifting-rule.md`; each instance as its own row | each instance | rows 28, 33, 51, 47, 37 | yes, instance by instance | none | same |
 | (LIFT-inv), k ≥ 1; at (G-abs) and tr too | `ms` §§4.1, 11 | property | row 6, which lists neither (G-abs) nor tr | soundness yes; the two new instances in row 6 no | G2 | same |
 | V_d(T) as a target; the `grpd_k` cotensor datum | `ks` §50; `grpd-k-cotensor.md` | P8, P1 | row 23 (new form), §50 | yes: `rv/kernel-soundness-50-check` §2, second-read in §50; `rv/grpd-k-cotensor-check` | none | same |
@@ -60,7 +60,6 @@
 | Evidence intro, conj, cut for gap marks | `ms` §4.6 | `TR` §4.11, `ks` §52 item 5 | row 13 | yes: `rv/mix-evidence`, `rv/kernel-soundness-51-52-check` (R3, wording) | none | same |
 | (S-mark), (S-proj), (S-intro), (S-sub) | `mark-schemes.md` Thm 9.5 | `TR` §4.10 | row 14 | yes: PRs 1675, 1725 | none | F7: the spec's (S-intro) line did not say "no ∀-clause with parameters". Restored |
 | (S-∀), at computed evidence | Thm 9.5′ items 3′ and 9 | `TR` §4.10 (natural section) | row 14, `ks` §46.4 | part: item 9 read in `rv/cyl-ind-final-text-check` §4; item 3′: `rv/mark-schemes-9-5-prime-items-3-6-check`, right given S1 | G8 | same (S1 is in the spec) |
-| (S-coh₁) | `cylinder-induction.md` Thm 9 | derived with conj | row 14 names (S-coh′) | yes: `rv/cylinder-induction-s89f-check` | G2 | **unsound as written until 2026-12-22/23**: no ∀-clause at all, (COH₁). Restored by PRs 2437 and 2457 |
 
 ### Chapters 6 and 7: limits, FULL, free objects
 
@@ -68,7 +67,7 @@
 |---|---|---|---|---|---|---|
 | lim and cone rules | S-row 9 | P2, P3 | rows 28, 45 | yes: PRs 1550, 1583, 1595 | none | same |
 | FULL: form, mark, uni, lift | `ms` §10.2, for D only; `ms` §10.6 relative to (E_FULL) | P8, relative to (E_FULL) in 𝒱^J | row 33 | yes for D and Gl; (E_FULL) in C and 𝒱^J: §5, checked (`rv/e-full-c-diagrams-check`: correct with precisions P1–P6; C relative to the owed Θ-space citation P1) | G4 (closed relative to P1) | same: (FULL-mark) only at domain ⊤ |
-| FULL at a certified user scheme | `rv/property-certificates-check` | `TR` §4.11, `ks` §52 item 7 | rows 33, 54 | yes, **wrong as argued**; repair in `rv/kernel-soundness-51-52-check` R1 | G3 | relies on (PROP), F2 |
+| FULL at a fibration mark | `rv/property-certificates-check`; `rv/cocart-certificate-check-2026-12-23` | `TR` §4.11, `ks` §52 item 7 | rows 33, 54 | yes; the test is evidence over j/J (`rv/kernel-soundness-51-52-check` R1) | G3 | same |
 | (LIFT₀), (LIFT_{k+1}), (FREE), (GEN), (ATTACH) | derived from BREP; S-rows 3, 9 | derived | row 45 | yes | none | same: instances of INIT and of (LIFT) at BREP |
 
 ### Chapter 8: closed structure

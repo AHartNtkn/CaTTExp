@@ -441,7 +441,7 @@ As a general rule this would need a condition that says for which objects and si
 
 For groups that are not trivial, the first structure of Σ_Γ has Γ as the loops at its point, so it is not ⊤. For Γ trivial it may still have higher cells. Adding a filler for them, X `trunc 1`, makes "only if" into "if and only if". So any general rule has to list the cases that it accepts, and (prod) and (full) are such a list.
 
-**A common reason exists, but it is not finite.** In ω-categories all four hold because a map is invertible if it is so on cells of every shape Dⁿ. That principle has a premise for each n. Its finite part for objects and arrows is (gen).
+**A common reason exists, but it is not finite.** In ω-categories all four hold because a map is invertible if it is so on cells of every shape Dⁿ. That principle has a premise for each n. (*Later:* with the disks as one family over ℕ it is one premise, `one-comparison-principle.md`.) Its finite part for objects and arrows is (gen).
 
 **The two are about different things.** (prod) compares two ways to combine objects. (full) compares an object with its objects and arrows. The models 𝒢 and 𝒬 of Theorem 6.4 change only the tensor, and limits, colimits, Core and Img are computed in each degree. So (img) and (gen) hold there [argued], while (prod) fails at n = 0 in 𝒢 and at n = 2 in 𝒬. So (full) does not give (prod). That (prod) does not give (full) I have not shown. Whether (C1′) follows from (gen) *together with descent* is a different question and stays open (§5).
 

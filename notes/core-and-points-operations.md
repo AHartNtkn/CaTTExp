@@ -115,7 +115,7 @@ In words: an object is given by its collection of objects and the arrows between
 
 *Correction:* for n ≥ 0 this is not the usual notion, since the walking arrow is `trunc 0` by it. Start at `trunc 0` := K → [∂D², K]_U is an equivalence, and use the homs for n ≥ 1 only (`reviews/wanted-rows-derivations-check-2026-12-23.md` §5).
 
-Then (T-hom-pt), over the core, is the definition. What has to be proved instead is the filler: two parallel (n+1)-cells of K with any parameters agree. *Update:* it is proved in `wanted-rows-derivations.md` §4, given the entry (F⁺) of §2 there. (E″) of item 3 is Corollary 2 there. Both unchecked.
+Then (T-hom-pt), over the core, is the definition. What has to be proved instead is the filler: two parallel (n+1)-cells of K with any parameters agree. *Update:* `wanted-rows-derivations.md` §4 has the corrected definition, which starts at sets, and proves it equal to the usual one, given the entry (F⁺) of §2 there. (E″) of item 3 is Corollary 2 there. Both checked.
 
 ## 2B. The core by its universal property
 

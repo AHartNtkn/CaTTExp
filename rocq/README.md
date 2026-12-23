@@ -319,9 +319,9 @@ are listed by decreasing level, as for coherence rows.
 | `Shared.v` | a checker for certificates in which each context, type, term and head is written once and checked once in each context where it is used. An accepted certificate gives a derivation, for any table (`accept_sound`), and with definitions a checked list as in `Registry.v` (`check_certificate_sound`). Comparing two types still walks the unfolded terms |
 | `SharedProduce.v`, `SharedExamples.v` | a producer of certificates, not trusted and with no theorem, and accepted and refused certificates. No program outside Rocq writes this format yet; `kcheck` writes that of `Kernel/Shared.v` |
 | `Dag.v` | certificates for (coh): a certificate accepted by the pure-CaTT checker of `DagGray.v` is a derivation in every table with the side conditions of `Side.v` (`check_scheduled_gray_core`). No mark table is read. It certifies pure terms over pure contexts; a coherence with another former in its substitution follows from the generic instance by `Subst.v` |
-| `Contract.v` | the coherence rule over contexts with cells of type ≡ (`notes/invertible-cells-by-coherence.md`): its two forms with (coh-β), and (eqv), as rows. These are the only rules for ≡. The index lists the contracted cells; the row computes Γ₀ and κ and compares, and that κ is a substitution is a premise. The Gray side condition is read on the contracted type |
+| `Contract.v` | the coherence rule over contexts with cells of type ≡ (`notes/invertible-cells-by-coherence.md`): its two forms with (coh-β), and (eqv), as rows. These are the only rules for ≡. The index lists the contracted cells and what is left, in any order; the row computes Γ₀ and κ and compares, and that κ is a substitution is a premise. The Gray side condition is read on the contracted type |
 | `ContractInduction.v` | induction on ≡ as one instance: over any context, for a : B and any type of cells A with any formers in it (`ind_ok`). At refl it is joined to the pattern at d, the composite of the one cell d, not yet to d itself (`ind_at_base`). It asks two closed facts about the shapes of A and B |
-| `ContractInverse.v` | the arrow \|c\| : a → b of c : a ≡ b (`arrow_ok`), the cell eqv(t; …) : a ≡ b from a left and a right inverse (`eqv_of_ok`), and \|eqv(t; …)\| ≡ t (`eqv_arrow_ok`), for every type of cells in every context. The two about \|c\| ask for refl at the generic cell of the shape |
+| `ContractInverse.v` | t ≡ u for every pure coherence in the coherence case (`pure_eqv_ok`), the arrow \|c\| : a → b of c : a ≡ b (`arrow_ok`), the cell eqv(t; …) : a ≡ b from a left and a right inverse (`eqv_of_ok`), and \|eqv(t; …)\| ≡ t (`eqv_arrow_ok`), for every type of cells in every context. The two about \|c\| ask for refl at the generic cell of the shape |
 | `ContractNatural.v`, `ContractTable.v`, `RegistryExamples.v` | the coherence rule does not see definitions: contraction commutes with every map of tables that keeps directions (`contraction_map`), and a row computed from unfolded data is the unfolded row (`coh_natural`). So `natural` holds for the table with these rows and any names for definitions, and lists of definitions are conservative over it; a checked list, with refused ones |
 | `ContractExamples.v` | the examples and refusals of the note, both forms, interchange with one invertible factor in both directions, and the two closed facts for all shapes up to dimension 6. `induction` and `arrow_of_cell` use them, so they are for types of dimension ≤ 6 over tables whose other formers are heads without premises (`table_with`). For another table use `ind_ok` with the two facts. For every dimension the facts are not proved |
 | `DagExamples.v` | a certificate for 1_f carried into a derivation |
@@ -331,16 +331,16 @@ are listed by decreasing level, as for coherence rows.
 **Adding a former.** One file per family, `Core/<Family>.v`:
 
 1. An inductive type of names, with a boolean equality and its soundness. What varies without bound goes in the index (`Data`: contexts with labels, types, terms, substitutions), numbers go in the name.
-2. A function from names and indexes to `option (row K)`, over any `K` with an injection of the names into it, as `cell_rows`. It matches the exact shape of the index and returns `None` otherwise. Every part of the index that the rule needs to be typed is a premise. The arity and result of a row are checked anyway.
+2. A function from names and indexes to `option (row K)`, over any `K` with an injection of the names into it, as `coh_rows` (`Contract.v`). It matches the exact shape of the index and returns `None` otherwise. Every part of the index that the rule needs to be typed is a premise. The arity and result of a row are checked anyway.
 3. What a rule asks of an argument, that it is invertible for example, is an entry of the arity (c : a ≡ b, d : \|c\| ≡ t), never a premise. Labels are only read by the function that computes the arity.
 4. For a declared type, the same with `type_row` and `tformer`.
 5. Theorems that the rule holds in any context, by `by_row` (`CellsTyped.v`), and examples with refused terms.
 
 Substitution, uniqueness of types and the checker then hold with nothing to prove. The table of the whole kernel will take the names of all families as one sum type.
 
-Missing against the sheet: multimap motives, and closed constants in the context and type of a coherence (§2; `pure_tm` refuses every former). (ind) accepts a declared type as motive. Its computation cell exists only when the motive is a type of cells, since ≡ is not formed at declared types.
+Missing against the sheet: multimap motives, and closed constants in the context and type of a coherence (§2).
 
-The Gray condition as programmed (`GraySupport.v`) has no coherence case between objects. It is stricter there than the sheet, where 1_x over the context x is in the coherence case. So `path` with the witness `coh` refuses 1_x at an object x. refl_x serves there.
+The Gray condition as programmed (`GraySupport.v`) has no coherence case between objects. It is stricter there than the sheet, where 1_x over the context x is in the coherence case. 1_x is accepted there in the operation case.
 
 ### Naturality cylinders (port part R4, in progress)
 

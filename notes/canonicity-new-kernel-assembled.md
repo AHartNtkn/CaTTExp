@@ -57,11 +57,11 @@ Status in brackets is the status of the *new* argument.
 | R6a | Labels `inv`, `ps`, `mix` in signatures | goes | no labels | — |
 | R6b | FULL | replaced [argued, unchecked] | by the full image with (img) and (gen) (`full-image-and-core-draft.md`), and the core as a limit (`core-and-points-operations.md` §2C). `canonicity-descent-and-image.md` §2: Inv-typed operations are determined by O8, and the rows hold in Gl given **K1** (G commutes with Core, argued through the walking invertible disks J_k) | check of K1 |
 | R7 | BREP, INIT, positive contexts, nested sources, V_d | stays | (LIFT) at ≡: restriction is fully faithful, so pairs (lift, comparison) form a contractible space (O §3 table). This replaces `lift(i)` | — |
-| R8 | Descent: (DESC-po) and (DESC-lax), or (DESC-span) with (DESC-loc) (`descent-from-algebras.md`) | stays, componentwise [argued, unchecked] | `canonicity-descent-and-image.md` §1. The rows in Gl are componentwise: G preserves fibrations given as finite data, and the structure map is glued by level 1 (pseudo maps) after base change. The translation needs no comparison cell. Condition D1: level 1 glues pseudo maps, never lax ones | check of that note |
+| R8 | Descent: (DESC-po) and (DESC-lax), or (DESC-span) with (DESC-loc) (`descent-from-algebras.md`); the one (DESC) rule with levels for any two fibrations and both variances (§11.2) | stays, componentwise [argued, unchecked] | `canonicity-descent-and-image.md` §1. The rows in Gl are componentwise: G preserves fibrations given as finite data, and the structure map is glued by level 1 (pseudo maps) after base change. The translation needs no comparison cell. Condition D1: level 1 glues pseudo maps, never lax ones | check of that note |
 | R9a | Multimaps, shape inputs, planar substitution, (A1), (CEN) | stays | — | — |
 | R9b | (C1′), and (CONN) | goes (probably) | no wanted result uses them (`wanted-results.md`) | — |
 | R10 | (SLOT-coh) heads in Gl | stays | still conditional on G1 | — |
-| R11 | Derived formers (truncation, (T-hom-pt), (DESC-tr), opaque definitions) | simpler | derivations that used ind, comp or path become coherence instances. (T-hom-pt) is taken in its version with families, through (gen) (`wanted-results.md`; `core-and-points-operations.md` §0), so (wh) and (W) are not needed. (DESC-tr) waits with R8 | — |
+| R11 | Derived formers (truncation, (T-hom-pt), (DESC-tr), opaque definitions) | simpler | derivations that used ind, comp or path become coherence instances. (T-hom-pt) is taken in its version with families, through (gen) (`wanted-results.md`; `core-and-points-operations.md` §0), so (wh) and (W) are not needed. (DESC-tr) is derived and adds no row (§11.3); its derivation is to be ported from marks to data | — |
 | **new** | (G-abs) | goes | no wanted result needs it (`wanted-results.md`). Its last use, (T-hom-pt), goes through (gen) | — |
 | R12 | `canonicity-without-marks.md` §8 additions | mostly goes | Proposition 3 at fibration types goes (R5), and motives with `mix` go (R6a). Proposition 3 at multimap types stays: ≡ exists at every entry type, so contexts form a path category directly (O §5) | — |
 
@@ -542,3 +542,123 @@ P is **not** componentwise: it is not U_C. Canonicity never reads a last structu
 | The review's N1 concerns the earlier proof. The present lemma's proof is direction-free (§10.2) | "Prove the whole kernel sound", to amend N1 |
 | K2 is false (streams over ⟦D¹⟧), and it is not needed. The glued last structure is the last structure over G(U_syn) | "Prove the whole kernel sound", to amend K2 |
 | A reading of §§9–10 | a reader other than CCB |
+
+## 11. The rows still open: (DESC-tr), the cone shape (F), the general descent row, (full); and decidability's repairs (2026-12-23, CCB) [argued, unchecked]
+
+*Asked by the coordinator. These are the open rows of §5.4 item 4, with the full image and (full), plus a check that the finite indexes and displayed data of `decidability-new-kernel.md` change nothing.*
+
+### 11.1 Result
+
+**All four rows hold, and none adds a new input. No row is false.**
+- (full) is the only one that needs K1, and it needs nothing else.
+- Decidability's repairs P1–P6 and the displayed levels change no canonicity row.
+
+### 11.2 The general descent row: (DESC) of `descent-and-what-it-gives.md` §1
+
+**The rule.** One gluing operation along a cell c of type T ∈ {→, ≡}, with:
+- level 0, glue;
+- levels k ≥ 1 for **any** two fibrations F, F′ : Fib(S), with the cell σ : h_C ∘ tr_c(F) ≡ tr_c(F′) ∘ h_B of type ≡;
+- both variances, Fib and Fib⁻.
+
+`canonicity-descent-and-image.md` §1 treats (DESC-po) and (DESC-lax), which are the cases T = ≡ and T = →. What is new is "any two fibrations" and the cartesian variance.
+
+- **Any two fibrations.** A glued fibration over a glued S is componentwise (§1.1 there), whether or not it was produced by glue. So a level-k datum between glued F and F′ is interpreted the same way:
+  - the semantic level k in C, at the semantic components;
+  - the syntactic level-k term;
+  - a structure cell given by level k + 1 in C. It glues the cells of the pieces h_B, h_C and σ, which are invertible, since glued maps carry invertible cells.
+
+  Condition D1 is met: σ has type ≡ at both T, so only pseudo maps are glued. At T = → the transports are arbitrary maps, but σ is still ≡.
+- **The cartesian variance.** The duality D reverses cells of every dimension. It acts on C and on syntax, and G ∘ D ≅ D ∘ G, since D(⊤) = ⊤ and G preserves the lax cotensor in both forms (p ↓ X and X ↓ p). So Gl has D, and the rows for Fib⁻ are D of the rows for Fib.
+- **Span translation.** Each level is an operation symbol with a fixed finite arity, and k is displayed. So §1.2 there applies at each k: the transition cell is one coherence instance.
+
+**Verdict: stays, componentwise.** The conditions are D1 (met, §5.3), D2 and D3.
+
+### 11.3 (DESC-tr)
+
+(DESC-tr) is a lemma (`truncation-descent-derivation.md`, checked). Its derivation uses:
+- finite descent over groupoid bases;
+- INIT with one sort over ℕ;
+- finite limits;
+- the relative filler of `trunc n`;
+- the core rules (CORE-uni), (CORE-cons), (CORE-grpd);
+- (GRPD-intro-rel), (O-colim), and fibrewise homs over ℕ.
+
+So in the new kernel it is a **derived term, and adds no row**, once its derivation is restated without labels. Each ingredient is a row above:
+
+| Used in the derivation | In the new kernel | Its row |
+|---|---|---|
+| DESC at μ = all over groupoid bases | (DESC) at T = ≡, composed over the finite colimits it builds | §11.2 |
+| INIT over ℕ, sources with cotensors X^S_ℕ | first structure, covariant sources | R7, §10 |
+| the cell r marked `inv` | an entry r of type ≡ (S105 (f)) | as K1 |
+| (CORE-uni), (CORE-cons), (CORE-grpd) | derived from the core as a last structure (`canonicity-descent-and-image.md` §2, FI §1) | R6b, K1 |
+| relative filler of `trunc n`, (GRPD-intro-rel) | displayed data (decidability P4) | §11.6 |
+
+**Verdict: goes as a row.** It is derived, so its glued value is the value of its derivation.
+- What is left is a port of the derivation from marks to data. Owner: the owner of `truncation-descent-derivation.md`, or "Rewrite the kernel summary sheet".
+- The port does not touch canonicity, unless some step there turns out to need a mark that has no datum. None of the steps does: r's mark is a ≡-entry, and the `trunc n` filler is a datum.
+
+### 11.4 The cone shape (F): entries with source W ×_G A over a groupoid G
+
+This is a linear source in §2.3's grammar (S ×_G K over a groupoid G).
+- **Span translation:** §8. S acts on maps of apexes by pullback functoriality, and the transitions are β and u(θ) cells. That they are ≡-cells relies on (B2).
+- **The row in Gl.** The limit with such an entry is a last structure with a linear source. G need not preserve it: this is a dependent product over G, and global sections do not preserve exponentials, for the same reason as K2 (§10.4). So it is not componentwise. Its glued value is the last structure over G(U_syn) (§10.4), which exists by presentability, with W ×_G A computed componentwise because G preserves pullbacks. The `grpd_1` datum of G is displayed (P3) and componentwise.
+- **The varying tests of FI §4** (loci over Core(L) with shape (F)) are limits of this shape, so they have glued values. (img) and (gen) do not need them to be componentwise: their rows rest on K1 at the walking invertible disks J_k only (`canonicity-descent-and-image.md` §2.2).
+
+**Verdict: holds, not componentwise, and no new input.**
+
+### 11.5 The full image with (full) (`decidability-new-kernel.md` §5)
+
+(full) is two operation symbols, Inv(k) → Inv(h) and back, with a fixed arity. Each entry has a componentwise row in Gl:
+- p, g, k, and the cell Core(p) ∘ k ≡ ⟨g⟩: maps and a ≡-cell;
+- Inv(c_p) and Inv(G → G ×_{Core L} G): c_p is a fixed limit term, and the diagonal involves Core, which is componentwise by **K1**;
+- Img(g): a first structure, so componentwise;
+- h := rec at the model built from p, k and Inv(c_p): a rec;
+- the `grpd_1` datum of G, displayed by P6.
+
+**The operation in Gl** has:
+- a semantic component: (full) in C;
+- a syntactic component: the (full) term;
+- a structure cell. Both results have type Inv(–), so the cell is determined by O8 (`canonicity-descent-and-image.md` Lemma 2.1, through (eqv) with two inverses). Nothing has to be chosen.
+
+The span translation is a coherence instance at invertible transitions (fixed arity, §1.2 there). (img) and (gen) are (full) at fixed arguments, so their rows are instances.
+
+**Verdict: holds, given K1.** This is the row R6b, now with (full) in place of the separate (img) and (gen).
+
+### 11.6 Decidability's finite indexes and displayed data change nothing
+
+Each repair of `decidability-new-kernel.md` §8 turns a premise the checker would have to find into an argument of the term. For canonicity:
+- **A displayed argument is a term of a type that already has a row.** So the rule's interpretation in Gl is the same, with the argument's glued value passed along. No row changes.
+- **Different displayed choices give different closed terms of the same type.** Examples are two contraction lists for one pattern (P1), or two `grpd_1` data (P3, P6). Canonicity is a statement up to ≡, and both terms have glued values, so nothing is affected. Where the choices lie in a contractible space, such as contraction lists, the two terms are also joined by a coherence. Where they need not, such as two `grpd_1` data for one object, the terms may differ, and the theorem never claims otherwise.
+- **P1's order condition** (Γ₀ ⊢ in the inherited order) accepts fewer terms. Canonicity's witnesses must still be formable:
+  - The CaTT terms v of parts 2–3 are plain coherences over pasting contexts, which P1 does not affect.
+  - Lemma 1 (paths are terms) uses the general form only at contractions that the elaborator writes, and it can choose an order that works.
+
+  So no witness is lost.
+- **P2 with (nat).** The naturality cell inside a morphism type is an instance of (nat). It has a glued value by §10.
+- **Levels k displayed, one symbol per k** (finite indexes). Each row is per symbol, and §11.2 is uniform in k. A finite index adds nothing.
+
+**Verdict: no change.**
+
+### 11.7 Table updates
+
+| Row | New verdict |
+|---|---|
+| R8 descent | stays, componentwise, for the one (DESC) rule: levels for any two fibrations and both variances (§11.2) |
+| R11 (DESC-tr) | goes as a row (derived). Its derivation must be ported from marks to data (§11.3) |
+| (F) | holds, not componentwise, through the last-structure row (§11.4) |
+| R6b | (full), given K1 (§11.5) |
+| decidability P1–P6 | no change (§11.6) |
+
+**What canonicity for the new kernel rests on now:**
+- K1, read in §5.3;
+- S105 (f), signatures with ≡-entries;
+- the gluing over the inductive C;
+- (B2);
+- a reading of §§9–11.
+
+### 11.8 Open
+
+| Item | Owner |
+|---|---|
+| Port of the (DESC-tr) derivation from marks to data | the owner of `truncation-descent-derivation.md` or "Rewrite the kernel summary sheet" |
+| A reading of §11 | a reader other than CCB |

@@ -8,10 +8,12 @@
 |---|---|
 | A monoid M (a set) is a category BM with one object and Hom(∗, ∗) ≃ M | **Yes**, §1, as a full image in M-sets. No truncation is needed |
 | BG for a group G; a pointed connected 1-type is BG for its loops | **Yes**, §1 |
-| Connected coverings are subgroups of the fundamental group | **Yes** for a pointed connected 1-type, §2. For other groupoids one passes to the 1-truncation, which is open |
+| Connected coverings are subgroups of the fundamental group | **Yes** for every pointed connected groupoid, §2, with the descent along a truncation of §5.1 |
 | Every map to a groupoid factors as n-connected, then n-truncated, and this is computed in the fibres | **Yes**, §3 |
 | The opposite category as an object | **Yes** for every C, §4, reversing the arrows and keeping the higher cells |
-| Freudenthal, πₙ(Sⁿ) ≃ ℤ | Expected, not written, §5 |
+| Families of n-types over X are families over ‖X‖ₙ₊₁; paths in a truncation | **Yes**, §5.1, from the classifiers |
+| Freudenthal | §5.3: the book's proof goes through, with descent in the place of the universe [sketch] |
+| πₙ(Sⁿ) ≃ ℤ | needs π₂(S²) as well, not written |
 
 ## 1. BM
 
@@ -33,7 +35,9 @@ Let M be a monoid that is a set. Take the family M → ⊤ and its object B := B
 
 *Proof.* The family (x₀ ≡ x) over X has sets as fibres, merely equivalent to G, and G acts by composition. By Theorem 2 of `directed-classifier.md` this is a map X → Act, and its values are merely equivalent to ∗, so it lands in BG. It is an equivalence on homs at x₀: G → G is the identity. By connectedness it is so at every pair. It hits every object, again by connectedness. So it is an equivalence by (E′). ∎
 
-*Not claimed:* that functors BM → C are the same as monoid maps M → Hom_C(c, c). It is true for a 1-category C, and BM is then also the 1-truncation of the object presented by M's multiplication. To show it one has to extend a family of sets along that truncation.
+*Functors out of BM.* That functors BM → C, for a 1-category C, are monoid maps M → Hom_C(c, c) means that BM is the 1-truncation of the object presented by M's multiplication. The comparison is a family of sets over that object, and §5.1 in its directed form should extend it. Not written.
+
+*A coherent monoid,* not a set, can be taken to **be** a category with one object, as a monad is taken to be its Kleisli object in `monads-and-fractions.md`. Then only the comparison with a multiplication and laws is a question. For the monoid Fun(F, F), `directed-classifier.md` with K = ⊤ gives the category directly.
 
 ## 2. Coverings
 
@@ -48,7 +52,7 @@ A covering of a groupoid X is a family E → X of sets.
 
 *Example.* X = S¹, G = ℤ. The subgroup nℤ gives the n-fold covering.
 
-*For a groupoid X that is not a 1-type,* families of sets over X should be the same as those over ‖X‖₁. That is descent along a truncation. `wanted-rows-derivations.md` §6 says that no row uses it. **This is a row that uses it.** For X given by gluing, the coverings are given directly by descent, so the examples do not need it.
+*For a groupoid X that is not a 1-type,* families of sets over X are the same as those over ‖X‖₁, by Theorem 4 in §5.1. So Proposition 2 holds for every pointed connected groupoid X, with G the loops of ‖X‖₁, that is, π₁(X).
 
 ## 3. Connected and truncated maps
 
@@ -82,20 +86,52 @@ For an object C let F be the family Hom_C(c, c′) over the groupoid K := Core(C
 
 *To check first:* arrows of Fun(C, B) are pseudo-natural, and so are the maps of fibrations here, by the condition Inv in the definition of a map of fibrations. The two should be the same for families with ω-categories as fibres.
 
-## 5. Freudenthal
+## 5. Truncation, and Freudenthal
 
-The proof in the HoTT book (§8.6) has three ingredients:
-1. *Families over ΣX defined by a recursion into the universe.* Descent at ≡ replaces this: a family over ΣX is two families and an equivalence over X.
-2. *Connectivity.* §3 gives it, for maps between groupoids.
-3. *The wedge lemma,* which extends a section over A ∨ B to A × B, for A and B connected. Its proof eliminates into the family over A of the extensions B → P(a, –). This is a function object with entries of shape (F), so it exists here.
+### 5.1 Families extend along a truncation
 
-I see no obstruction. πₙ(Sⁿ) ≃ ℤ follows for n ≥ 2 from Freudenthal, n = 1, and π₂(S²) ≃ ℤ, which uses the Hopf fibration, a family over S² glued by descent. **Not written.** The connectivity estimate for joins (`universe-classifiers-higher.md` §3.4) uses the same lemma, so the wedge lemma is the first thing to write.
+> **Theorem 4.** Let X be a groupoid and E → X a family of n-types, n ≥ −1. Then E is the pullback of a family of n-types over ‖X‖ₙ₊₁, unique up to a unique equivalence.
+
+*Proof.* Let B := B(E → X) be the groupoid classifier (`wanted-rows-derivations.md` §5), with the family E itself, over K := X, as the family of fibres. So E is classified by j : X → B. The paths of B are y ≡ y′ ≃ Iso(El_y, El_y′), which is an n-type, since El_y and El_y′ are. So B is an (n+1)-type, and j extends along X → ‖X‖ₙ₊₁. Pull El back along the extension.
+*Uniqueness.* Let E′, E″ be two such families over T := ‖X‖ₙ₊₁, with an equivalence between them over X. The family Iso_T(E′, E″) consists of n-types, so it is (n+1)-truncated over T, and its section over X extends uniquely to T, by the last part of §3. ∎
+
+This is (DESC-trunc), which `wanted-rows-derivations.md` §6 left without a use. **It is a theorem, and no rule is needed.**
+
+> **Corollary 5.** For n ≥ 0 and x, y in X, ‖x ≡ y‖ₙ₋₁ ≃ (|x| ≡ |y|) in ‖X‖ₙ.
+
+*Proof.* Fix x. Both sides are families of (n−1)-types over y in X. The right side is pulled back from T := ‖X‖ₙ by definition, and by Theorem 4 (at n − 1) the left side is pulled back from a family R → T, with a point r₀ over |x|.
+- Path induction in T gives a map from (|x| ≡ t) to R_t over T, with refl ↦ r₀.
+- Path induction in X, then truncation, gives a map from ‖x ≡ y‖ₙ₋₁ to (|x| ≡ |y|) over X. By the uniqueness in §3, maps between families of (n−1)-types over T are the same as maps between their pullbacks to X. So this is a map R → (|x| ≡ –) over T.
+- Both composites fix the base point. On (|x| ≡ –) this makes the composite the identity by path induction in T. On R it does so over X, by path induction in X and truncation, and hence over T. ∎
+
+### 5.2 The wedge lemma
+
+> **Lemma 6.** Let A be pointed and m-connected, B pointed and k-connected, and P → A × B a family of (m + k)-types. Then sections of P over A × {b₀} and {a₀} × B that agree at (a₀, b₀) extend to a section over A × B.
+
+*Proof.* As in the HoTT book, Lemma 8.6.2.
+1. If A is m-connected, then a₀ : ⊤ → A is (m−1)-connected: its fibre truncated is ‖a₀ ≡ a‖ₘ₋₁ ≃ (|a₀| ≡ |a|) in ‖A‖ₘ ≃ ⊤, by Corollary 5. So for a family of (m−1)-types over A, a point over a₀ extends to a section.
+2. For a in A let Q(a) be the object of sections of P(a, –) over B with a given value at b₀. It is a family over A, with entries of shape (F). The restriction along a (k−1)-connected map ⊤ → B has (m + k − (k − 1) − 2) = (m−1)-truncated fibres on sections of (m+k)-types. This is the book's Lemma 8.6.1, by induction on the level. So Q is a family of (m−1)-types.
+3. Q has a point over a₀, so a section, by 1. ∎
+
+No universe is used: Q is one object over A.
+
+### 5.3 Freudenthal
+
+> **Theorem 7** [sketch]. Let X be a pointed n-connected groupoid, n ≥ 0. Then σ : X → ΩΣX is 2n-connected.
+
+*Proof.* The book's proof of Theorem 8.6.4. Write N, S for the poles and mer(x) : N ≡ S.
+1. *Codes.* The book defines code(y, p), for y in ΣX and p : N ≡ y, by recursion on y into the universe. Here it is a family over the total object T of (N ≡ y). T is glued from (N ≡ N) and (N ≡ S) along X × (N ≡ N), by universality for a pushout (`descent-and-what-it-gives.md` §5). So by descent the family is given by
+   - ‖fib_σ(p)‖₂ₙ over p : N ≡ N, where fib_σ(p) is the object of x with mer(x₀)⁻¹ · mer(x) ≡ p;
+   - ‖fib_mer(q)‖₂ₙ over q : N ≡ S;
+   - for x₁ in X an equivalence of the first at p with the second at mer(x₁) · p.
+2. *The equivalence* is a map that Lemma 6 defines at A = B = X and m = k = n, from its values at x₁ = x₀ and at x₂ = x₀. It is an equivalence for x₁ = x₀. Being one is a proposition, so it is one for every x₁, since X is connected.
+3. *Contractibility.* The code over (y, p) has a centre, by transport from (N, refl). Every point of it is equal to the centre: at S this is a computation for p = mer(x₁), and it extends to N since X is connected. So the truncated fibres of σ are contractible. ∎
+
+*What replaced the universe:* descent in step 1, and nothing else. *Not redone here:* the computation of the transport in step 3, which is the book's, on ordinary paths. πₙ(Sⁿ) ≃ ℤ then follows for n ≥ 2 from π₂(S²) ≃ ℤ. For that one needs the Hopf family and the long exact sequence. Not written.
 
 ## 6. Items
 
 | Item | Owner |
 |---|---|
-| Independent reading. Weak points: §1 (arrows of Act), §4 (first check), §2 (the family (x₀ ≡ x)/H) | requested from the coordinator |
-| Descent along the 1-truncation, for coverings of a general groupoid | "Verify the repaired inner interchange proof" |
-| The wedge lemma, then Freudenthal | "Verify the repaired inner interchange proof" |
-| A signature with functors BM → C as monoid maps | the same, with the descent item |
+| Independent reading. Weak points: §1 (arrows of Act), §4 (first check), §2 (the family (x₀ ≡ x)/H), Theorem 4 with K := X, Corollary 5 | requested from the coordinator |
+| π₂(S²) ≃ ℤ; functors BM → C as monoid maps | "Verify the repaired inner interchange proof" |

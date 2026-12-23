@@ -92,6 +92,9 @@ pub struct Checker {
     pub sig_cty_memo: HashMap<(BrepId, u32, Vec<TmId>), TyId>,
     pub cone_lueq_head: Option<HeadId>,
     pub cone_heads: HashMap<String, HeadId>,
+    /// slice 5: the generic variables of a first signature, and G : [υ] ≡ 1
+    pub mf_gen_vars: HashMap<BrepId, Vec<VarId>>,
+    pub mf_g_memo: HashMap<BrepId, TmId>,
     /// Λ on cells into a cone (item 4) is a built term; its components, so
     /// that a coercion can close a gap leg by leg
     pub cone_lamc_of: HashMap<TmId, (BrepId, TmId, Vec<TmId>, Vec<TmId>, Vec<TmId>)>,
@@ -190,6 +193,8 @@ impl Checker {
             sig_cty_memo: HashMap::new(),
             cone_lueq_head: None,
             cone_heads: HashMap::new(),
+            mf_gen_vars: HashMap::new(),
+            mf_g_memo: HashMap::new(),
             cone_lamc_of: HashMap::new(),
             sig_table_ok: std::collections::HashSet::new(),
             op_head_memo: HashMap::new(),
@@ -2868,6 +2873,10 @@ impl Checker {
 
     /// η_f, or (inv) its (DES) inverse.
     pub fn eta_s(&mut self, b: BrepId, inv: bool, f: TmId) -> R<TmId> {
+        if let Brep::Sig(false, _) = self.st.breps.get(b) {
+            // item 4, slice 5: η over a first structure, by (unit)
+            return self.mf_eta(b, f, inv);
+        }
         if let Brep::Sig(true, _) = self.st.breps.get(b) {
             // item 4: η of a cone, by (unit)
             let e = self.cone_eta_eq(b, f)?;
@@ -3893,6 +3902,9 @@ impl Checker {
                 }
                 acc.close_obj()
             }
+            // a first structure's carrier (slice 5): no object marks (a
+            // marked Δ stays on the old former)
+            Tm::Sg(SgK::Car(_), b, a) if a.is_empty() && matches!(self.st.breps.get(b), Brep::Sig(false, _)) => Marks::default().close_obj(),
             Tm::Obj(b) => {
                 self.check_brep(b)?;
                 match self.st.breps.get(b).clone() {

@@ -31,6 +31,7 @@ Read in this order. The first five are the present rules and what follows from t
 8. [directed-classifier.md](directed-classifier.md): from a family of ω-categories, the object whose homs are the functors between the fibres, and what it classifies, against the present rules (E28; checked).
 9. [equivalences-without-directed-descent.md](equivalences-without-directed-descent.md): full faithfulness and maps of fibrations tested on objects, and which wanted rows still need directed descent (S115, S109; read).
 
+- [iterated-spans-and-morita.md](iterated-spans-and-morita.md): iterated spans Span_n(C) and higher Morita categories Mor_n(S) by iterating Theorem C through Theorem F, with homs Span_{n−1}(C/x×y) and Mor_{n−1}(BMod); duals at the first level (S125, D32, D33; unread).
 - [objects-from-homs.md](objects-from-homs.md): a sub-object with chosen arrows, or with any monic family of homs, is derived (Theorems A, A′, A_k); relations, spans for every (∞,1)-category with pullbacks, bimodules; the realisation of a Segal family of groupoids has the right homs (Theorem B); homs that are ω-categories are open (S125 D; read).
 - [segal-families-by-modules.md](segal-families-by-modules.md): a Segal family X of ω-categories with a groupoid of objects gives an object with homs X₁(x, y) (Theorem C), by the Yoneda lemma for its modules and Theorem A; X is its nerve (Theorem D); the nerve is fully faithful, so the object is the realisation, and stabilisation holds on maps (§4a); no realisation is used; three points on the Gray coend of objects-from-homs.md §4.5. Read twice, except §4a.
 
@@ -134,7 +135,10 @@ Read in this order. The first five are the present rules and what follows from t
 - [opetopic-structures-are-algebras.md](opetopic-structures-are-algebras.md): in spaces, a fibrant opetopic structure over a polynomial monad is an algebra of it, and category-like ones are Segal spaces; what is left for the kernel (S125, row H3, unread).
 - [tannaka-reconstruction.md](tannaka-reconstruction.md): an abelian category with an exact faithful functor to finite dimensional spaces is the category of comodules of a coalgebra, and the monoidal form (S125, row E22, read).
 - [en-algebras-and-additivity.md](en-algebras-and-additivity.md): E_n-algebras by nested Segal conditions, additivity, and their equivalence with pointed (∞,n)-categories with one cell below n (S125, rows E14 and E15, read; the comparison with little cubes is open).
-- [opetopic-types-in-the-kernel.md](opetopic-types-in-the-kernel.md): a category-like opetopic type with truncated homs gives a Segal family, by a recursion down the slices (S125, row H3, unread).
+- [opetopic-types-in-the-kernel.md](opetopic-types-in-the-kernel.md): a category-like opetopic type with truncated homs gives a Segal family, by a recursion down the slices (S125, row H3, read).
+- [free-operads-and-slices.md](free-operads-and-slices.md): free operads as sub-objects of categories of algebras; operads on X₀ over M are the algebras of the slice M/X₀, with no truncation; opetopic types from categories (S125, row H3, unread).
+- [opetopic-tower-of-a-category.md](opetopic-tower-of-a-category.md): all levels of the opetopic type of a category as one object over ℕ, by pulling its nerve back along a map from finite trees to Δ; operads as Segal families over trees (S125, row H3, unread).
+- [opetopic-types-without-truncation.md](opetopic-types-without-truncation.md): opetopic types with any homs need neither Whitehead's theorem nor the convergence of Postnikov towers; how those two relate (S125, row H3, unread).
 - [whitehead-and-cells.md](whitehead-and-cells.md): Whitehead's theorem without truncation is not derivable (ω-categories in the topos of parametrised spectra), and it and (cells) are independent of each other. Read.
 - [ad-hoc-primitives.md](ad-hoc-primitives.md): what is in the kernel because "no finite list can say it", because a list grew, or because another rule had to mention it, with what happens to each (S105).
 - [full-by-image.md](full-by-image.md): full sub-objects as full images of a family of objects, an initial model with one operation of fixed arity, in place of FULL (S105; proposal, unchecked).
@@ -262,7 +266,8 @@ Read in this order. The first five are the present rules and what follows from t
 - [truncation-of-initial-models.md](truncation-of-initial-models.md): truncation of initial models, derived.
 - [t-init-terms-plan.md](t-init-terms-plan.md): building the term trinit in the native checker, step by step, with owners.
 - [eqv-checker.md](eqv-checker.md): the ≡ layer in the native checker (rebuild item 1): contraction, (coh′) with (coh-β), (eqv), planar cells by the input word, and what is left.
-- [checker-use1-higher-levels.md](checker-use1-higher-levels.md): a plan for use₁ above level 1 in the native checker (rebuild item 2), through the cell after I; unread.
+- [checker-use1-higher-levels.md](checker-use1-higher-levels.md): use₁ above level 1 in the native checker (rebuild item 2): level 2 as built through the cell after I (reviewed, PR 3973), and the cube route for level 3 and up.
+- [checker-lim-mu-retirement.md](checker-lim-mu-retirement.md): a plan for retiring the old `Lim{…}`/`Mu{…}` formers in the native checker (rebuild item 4): each becomes notation for the sheet's last and first structures, (lift→) and (unit→); unread.
 - [truncation-from-homs.md](truncation-from-homs.md): whether truncation follows from the homs at points.
 - [rule-replacements.md](rule-replacements.md): (INV-pt) from a clause of (FULL-mark) (in the spec), and (T-hom-pt) as a lemma (checked).
 - `k-core-closure.md`: closure of the k-test under pseudo pushouts without SUB's tail (S64(c⁗)(ix)); proved for k = 1 only, its word quotient fails (`reviews/k-core-closure-check-2026-12-22.md`); k = 2 is proved by gluing marked commas, and closure at k is reduced to the (k − 1)-core (`reviews/k-core-closure-k2-check-and-rel-2026-12-22.md`)

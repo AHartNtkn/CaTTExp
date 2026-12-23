@@ -1,0 +1,118 @@
+-- Vignette 74 (rebuild item 2, level 2). use₁ at level 2 derived from the
+-- grpd₁ datum: for θ : a → b with a, b : f → g in (W⃗ ▸ C), C carrying
+-- Inv(ev₁), Inv(θ) is built from Inv(N) for N the level-1 cell
+-- M[x₀ → x₁] of a cylinder M over the interval (use₁ at level 1, vignette
+-- 72), by the chain of sheet §4 "Higher levels": P := [f, f, 1_f],
+-- Q := [g, g, 1_g], R := [P, Q; p′, q′, r′] with r′ the unit-padded θ moved
+-- along Ks, Kt, M := [P, Q, R]; then N ⊗ i moved (rule), S12, CYLMV, MVI,
+-- κᵢ(R), MVB and UNIT, each a (S-conj) step along a ≡ coherence.
+--
+-- Part 1 writes the steps in the surface language at one input; part 2
+-- states the generic coherences the checker uses (src/grpd2.rs) at any
+-- input J; part 3 checks that inv_l at level 2 now reads no label
+-- (`--cohinv-audit`: legacy 0) for 1, 2 and 3 inputs; part 4 checks that
+-- Inv of a let's parameter, substituted, is Inv of the argument.
+import "prelude.ktt"
+-- Part 1: the steps, at one input
+let I := Interval()
+coh esym (x y : *) (a b : x -> y) (k : a == b) : b == a
+-- step 1–2: P, Q and the frame of R
+check "P" (W C : *) (f : W -> C) : (W, I |> C) := dlift(f, f, id2(f))
+let P {W C : *} (f : W -> C) := dlift(f, f, id2(f))
+check "p′" (W C : *) (f g : W -> C) (a b : f -> g) (t : a -> b)
+  : mcomp(P(f); id(W), ups(I; x0)) -> mcomp(P(g); id(W), ups(I; x0)) := mv(b, esym(dlift0(f, f, id2(f))), esym(dlift0(g, g, id2(g))))
+coh mv2 (W C : *) (f f2 : W -> C) (kf : f == f2) (g g2 : W -> C) (kg : g == g2)
+  (s : f -> g) (s2 : f2 -> g2) (ks : mv(s, kf, kg) == s2) (t : f -> g) (t2 : f2 -> g2) (kt : mv(t, kf, kg) == t2) (m : s -> t) : s2 -> t2
+coh Ks (W C : *) (x0 x1 : W -> C) (pe : x0 -> x1) (f0 : W -> C) (k0P : x0 == f0) (f1 : W -> C) (k1P : x1 == f1) (u : f0 -> f1) (kiP : mv(pe, k0P, k1P) == u)
+  (y1 g1 : W -> C) (k1Q : y1 == g1) (a : f1 -> g1)
+  : mv(vcomp(u, a), esym(k0P), esym(k1Q)) == vcomp(pe, mv(a, esym(k1P), esym(k1Q)))
+coh Kt (W C : *) (x0 f0 : W -> C) (k0P : x0 == f0) (y0 g0 : W -> C) (k0Q : y0 == g0) (b : f0 -> g0)
+  (y1 : W -> C) (qe : y0 -> y1) (g1 : W -> C) (k1Q : y1 == g1) (v : g0 -> g1) (kiQ : mv(qe, k0Q, k1Q) == v)
+  : mv(vcomp(b, v), esym(k0P), esym(k1Q)) == vcomp(mv(b, esym(k0P), esym(k0Q)), qe)
+coh lun2 (x y : *) (f g : x -> y) (a : f -> g) : vcomp(id2(f), a) -> a
+coh run2' (x y : *) (f g : x -> y) (a : f -> g) : a -> vcomp(a, id2(g))
+let f2 {W C : *} (f : W -> C) := id2(f)
+let Pf {W C : *} (f : W -> C) := dlift(f, f, id2(f))
+let pp {W C : *} {f g : W -> C} (b : f -> g) := mv(b, esym(dlift0(f, f, id2(f))), esym(dlift0(g, g, id2(g))))
+let qq {W C : *} {f g : W -> C} (a : f -> g) := mv(a, esym(dlift1(f, f, id2(f))), esym(dlift1(g, g, id2(g))))
+let Ksi {W C : *} {f g : W -> C} (a : f -> g) := Ks[W, C, mcomp(Pf(f); id(W), ups(I; x0)), mcomp(Pf(f); id(W), ups(I; x1)), mcomp(Pf(f); id(W), ups(I; i)), f, dlift0(f, f, id2(f)), f, dlift1(f, f, id2(f)), id2(f), dlifti(f, f, id2(f)), mcomp(Pf(g); id(W), ups(I; x1)), g, dlift1(g, g, id2(g)), a]
+let Kti {W C : *} {f g : W -> C} (b : f -> g) := Kt[W, C, mcomp(Pf(f); id(W), ups(I; x0)), f, dlift0(f, f, id2(f)), mcomp(Pf(g); id(W), ups(I; x0)), g, dlift0(g, g, id2(g)), b, mcomp(Pf(g); id(W), ups(I; x1)), mcomp(Pf(g); id(W), ups(I; i)), g, dlift1(g, g, id2(g)), id2(g), dlifti(g, g, id2(g))]
+let rr {W C : *} {f g : W -> C} {a b : f -> g} (t : a -> b) :=
+  mv2[W, C, f, mcomp(Pf(f); id(W), ups(I; x0)), esym(dlift0(f, f, id2(f))), g, mcomp(Pf(g); id(W), ups(I; x1)), esym(dlift1(g, g, id2(g))),
+    vcomp(id2(f), a), vcomp(mcomp(Pf(f); id(W), ups(I; i)), qq(a)), Ksi(a),
+    vcomp(b, id2(g)), vcomp(pp(b), mcomp(Pf(g); id(W), ups(I; i))), Kti(b),
+    vcomp2(vcomp2(lun2(a), t), run2'(b))]
+check "R : P(f) → P(g) before I" (W C : *) (f g : W -> C) (a b : f -> g) (t : a -> b)
+  : Pf(f) ->[1] Pf(g) := dlift(Pf(f), Pf(g), pp(b), qq(a), rr(t))
+let R {W C : *} {f g : W -> C} {a b : f -> g} (t : a -> b) := dlift(Pf(f), Pf(g), pp(b), qq(a), rr(t))
+let M {W C : *} {f g : W -> C} {a b : f -> g} (t : a -> b) := dlift(Pf(f), Pf(g), R(t))
+check "M" (W C : *) (f g : W -> C) (a b : f -> g) (t : a -> b) : (W, I, I |> C) := M(t)
+let N {W C : *} {f g : W -> C} {a b : f -> g} (t : a -> b) := mcomp(M(t); id(W), id(I), ups(I; i))
+check "N is invertible from the datum" (W : *) (C : *)^{grpd 1} (f g : W -> C) (a b : f -> g) (t : a -> b) : mcomp(M(t); id(W), id(I), ups(I; x1)) -> mcomp(M(t); id(W), id(I), ups(I; x0)) := inv_l(N(t))
+coh sqa (W J C : *) (s t : (W, J |> C)) (x : s -> t) (p0 p1 : ( |> J)) (e : p0 -> p1)
+  : vcomp(mcomp(x; id(W), p0), mcomp(t; id(W), e)) -> vcomp(mcomp(s; id(W), e), mcomp(x; id(W), p1))
+fail coh sqa_rev (W J C : *) (s t : (W, J |> C)) (x : s -> t) (p0 p1 : ( |> J)) (e : p0 -> p1)
+  : vcomp(mcomp(s; id(W), e), mcomp(x; id(W), p1)) -> vcomp(mcomp(x; id(W), p0), mcomp(t; id(W), e))
+check "N plain" (W : *) (C : *)^{grpd 1} (f g : W -> C) (a b : f -> g) (t : a -> b) : mcomp(M(t); id(W), id(I), ups(I; x0)) -> mcomp(M(t); id(W), id(I), ups(I; x1)) := N(t)
+
+let Sq1 {W C : *} {f g : W -> C} {a b : f -> g} (t : a -> b) := dcyl(mcomp(M(t); id(W), ups(I; i), id(I)))
+let Sq2 {W C : *} {f g : W -> C} {a b : f -> g} (t : a -> b) := sqa[W, I, C, mcomp(M(t); id(W), id(I), ups(I; x0)), mcomp(M(t); id(W), id(I), ups(I; x1)), N(t), ups(I; x0), ups(I; x1), ups(I; i)]
+check "the two readings have one type" (W : *) (C : *)^{grpd 1} (f g : W -> C) (a b : f -> g) (t : a -> b) : Sq1(t) == Sq1(t) := refl(Sq1(t))
+coh reo (W J K C : *) (p : ( |> J)) (q : ( |> K)) (M : (W, J, K |> C)) : mcomp(mcomp(M; id(W), id(J), q); id(W), p) == mcomp(mcomp(M; id(W), p, id(K)); id(W), q)
+let Sq1g {W J K C : *} {p0 p1 : ( |> J)} (e : p0 -> p1) {q0 q1 : ( |> K)} (e2 : q0 -> q1) (M : (W, J, K |> C)) := gcyl(mcomp(M; id(W), e, id(K)), e2)
+let Sq2g {W J K C : *} {p0 p1 : ( |> J)} (e : p0 -> p1) {q0 q1 : ( |> K)} (e2 : q0 -> q1) (M : (W, J, K |> C)) := sqa[W, J, C, mcomp(M; id(W), id(J), q0), mcomp(M; id(W), id(J), q1), mcomp(M; id(W), id(J), e2), p0, p1, e]
+check "gcyl at I is dcyl" (W C : *) (M : (W, I, I |> C)) : Sq1g(ups(I; i), ups(I; i), M) == dcyl(mcomp(M; id(W), ups(I; i), id(I))) := refl(dcyl(mcomp(M; id(W), ups(I; i), id(I))))
+
+coh rvs (W J K C : *) (p0 p1 : ( |> J)) (e : p0 -> p1) (q0 q1 : ( |> K)) (e2 : q0 -> q1) (M : (W, J, K |> C)) : mv(vcomp(mcomp(mcomp(M; id(W), id(J), e2); id(W), p0), mcomp(mcomp(M; id(W), id(J), q1); id(W), e)), reo[W, J, K, C, p0, q0, M], reo[W, J, K, C, p1, q1, M]) == vcomp(mcomp(mcomp(M; id(W), p0, id(K)); id(W), e2), mcomp(mcomp(M; id(W), e, id(K)); id(W), q1))
+coh rvt (W J K C : *) (p0 p1 : ( |> J)) (e : p0 -> p1) (q0 q1 : ( |> K)) (e2 : q0 -> q1) (M : (W, J, K |> C)) : mv(vcomp(mcomp(mcomp(M; id(W), id(J), q0); id(W), e), mcomp(mcomp(M; id(W), id(J), e2); id(W), p1)), reo[W, J, K, C, p0, q0, M], reo[W, J, K, C, p1, q1, M]) == vcomp(mcomp(mcomp(M; id(W), e, id(K)); id(W), q0), mcomp(mcomp(M; id(W), p1, id(K)); id(W), e2))
+let Sq2m {W J K C : *} {p0 p1 : ( |> J)} (e : p0 -> p1) {q0 q1 : ( |> K)} (e2 : q0 -> q1) (M : (W, J, K |> C)) := mv2[W, C, mcomp(mcomp(M; id(W), id(J), q0); id(W), p0), mcomp(mcomp(M; id(W), p0, id(K)); id(W), q0), reo[W, J, K, C, p0, q0, M], mcomp(mcomp(M; id(W), id(J), q1); id(W), p1), mcomp(mcomp(M; id(W), p1, id(K)); id(W), q1), reo[W, J, K, C, p1, q1, M], vcomp(mcomp(mcomp(M; id(W), id(J), e2); id(W), p0), mcomp(mcomp(M; id(W), id(J), q1); id(W), e)), vcomp(mcomp(mcomp(M; id(W), p0, id(K)); id(W), e2), mcomp(mcomp(M; id(W), e, id(K)); id(W), q1)), rvs[W, J, K, C, p0, p1, e, q0, q1, e2, M], vcomp(mcomp(mcomp(M; id(W), id(J), q0); id(W), e), mcomp(mcomp(M; id(W), id(J), e2); id(W), p1)), vcomp(mcomp(mcomp(M; id(W), e, id(K)); id(W), q0), mcomp(mcomp(M; id(W), p1, id(K)); id(W), e2)), rvt[W, J, K, C, p0, p1, e, q0, q1, e2, M], sqa[W, J, C, mcomp(M; id(W), id(J), q0), mcomp(M; id(W), id(J), q1), mcomp(M; id(W), id(J), e2), p0, p1, e]]
+coh S12 (W J K C : *) (p0 p1 : ( |> J)) (e : p0 -> p1) (q0 q1 : ( |> K)) (e2 : q0 -> q1) (M : (W, J, K |> C)) : Sq2m(e, e2, M) == gcyl(mcomp(M; id(W), e, id(K)), e2)
+
+-- Part 2: the generic coherences, at any input J
+coh csqa (W J C : *) (s t : (W, J |> C)) (x : s -> t) (p0 p1 : ( |> J)) (e : p0 -> p1) (cx : s == t) (dx : abs(cx) == x)
+  : vcomp(mcomp(x; id(W), p0), mcomp(t; id(W), e)) == vcomp(mcomp(s; id(W), e), mcomp(x; id(W), p1))
+coh idm (W J C : *) (s : (W, J |> C)) (p0 p1 : ( |> J)) (e : p0 -> p1)
+  : vcomp(id2(mcomp(s; id(W), p0)), mcomp(s; id(W), e)) == vcomp(mcomp(s; id(W), e), id2(mcomp(s; id(W), p1)))
+coh idm2 (W J C : *) (s : (W, J |> C)) (p0 p1 : ( |> J)) (e : p0 -> p1)
+  : vcomp(mcomp(id2(s); id(W), p0), mcomp(s; id(W), e)) == vcomp(mcomp(s; id(W), e), mcomp(id2(s); id(W), p1))
+coh ept (X J C : *) (a b : (X, J |> C)) (r : a == b) (p : ( |> J)) : mcomp(a; id(X), p) == mcomp(b; id(X), p)
+check "the generic cylinder x ⊗ e" (W J C : *) (s t : (W, J |> C)) (x : s ->[1] t) (p0 p1 : ( |> J)) (e : p0 -> p1)
+  : vcomp(mcomp(s; id(W), e), mcomp(x; id(W), p1)) -> vcomp(mcomp(x; id(W), p0), mcomp(t; id(W), e)) := gcyl(x, e)
+coh Kc1 (W J C : *) (s t : (W, J |> C)) (x : s ->[1] t) (s2 : (W, J |> C)) (ks : s == s2) (t2 : (W, J |> C)) (kt : t == t2) (y : s2 ->[1] t2) (ky : mv(x, ks, kt) == y) (p0 p1 : ( |> J)) (e : p0 -> p1)
+  : mv(vcomp(mcomp(s; id(W), e), mcomp(x; id(W), p1)), ept(ks, p0), ept(kt, p1)) == vcomp(mcomp(s2; id(W), e), mcomp(y; id(W), p1))
+coh Kc2 (W J C : *) (s t : (W, J |> C)) (x : s ->[1] t) (s2 : (W, J |> C)) (ks : s == s2) (t2 : (W, J |> C)) (kt : t == t2) (y : s2 ->[1] t2) (ky : mv(x, ks, kt) == y) (p0 p1 : ( |> J)) (e : p0 -> p1)
+  : mv(vcomp(mcomp(x; id(W), p0), mcomp(t; id(W), e)), ept(ks, p0), ept(kt, p1)) == vcomp(mcomp(y; id(W), p0), mcomp(t2; id(W), e))
+coh CYLMV (W J C : *) (s t : (W, J |> C)) (x : s ->[1] t) (s2 : (W, J |> C)) (ks : s == s2) (t2 : (W, J |> C)) (kt : t == t2) (y : s2 ->[1] t2) (ky : mv(x, ks, kt) == y) (p0 p1 : ( |> J)) (e : p0 -> p1)
+  : mv2[W, C, mcomp(s; id(W), p0), mcomp(s2; id(W), p0), ept(ks, p0), mcomp(t; id(W), p1), mcomp(t2; id(W), p1), ept(kt, p1),
+      vcomp(mcomp(s; id(W), e), mcomp(x; id(W), p1)), vcomp(mcomp(s2; id(W), e), mcomp(y; id(W), p1)), Kc1[W, J, C, s, t, x, s2, ks, t2, kt, y, ky, p0, p1, e],
+      vcomp(mcomp(x; id(W), p0), mcomp(t; id(W), e)), vcomp(mcomp(y; id(W), p0), mcomp(t2; id(W), e)), Kc2[W, J, C, s, t, x, s2, ks, t2, kt, y, ky, p0, p1, e], gcyl(x, e)] == gcyl(y, e)
+check "the moved cylinder" (W C : *) (P Q : (W, I |> C)) (R : P ->[1] Q) (p : mcomp(P; id(W), ups(I; x0)) -> mcomp(Q; id(W), ups(I; x0))) (k0 : mcomp(R; id(W), ups(I; x0)) == p) (q : mcomp(P; id(W), ups(I; x1)) -> mcomp(Q; id(W), ups(I; x1))) (k1 : mcomp(R; id(W), ups(I; x1)) == q) (r : vcomp(mcomp(P; id(W), ups(I; i)), q) -> vcomp(p, mcomp(Q; id(W), ups(I; i)))) 
+  : vcomp(mcomp(P; id(W), ups(I; i)), q) -> vcomp(p, mcomp(Q; id(W), ups(I; i))) := dmove(P, Q, p, q, r; R, k0, k1)
+coh evcr (x y : *) (f g : x -> y) (a : f -> g) (h : x -> y) (b b2 : g -> h) (k : b == b2) : vcomp(a, b) == vcomp(a, b2)
+coh evcl (x y : *) (f g : x -> y) (a a2 : f -> g) (k : a == a2) (h : x -> y) (b : g -> h) : vcomp(a, b) == vcomp(a2, b)
+coh mvh (W C : *) (f g : W -> C) (s s2 : f -> g) (ks : s == s2) (t t2 : f -> g) (kt : t == t2) (m : s -> t) : s2 -> t2
+coh MVI (W J C : *) (P Q : (W, J |> C)) (R : P ->[1] Q) (p0 p1 : ( |> J)) (e : p0 -> p1) (p : mcomp(P; id(W), p0) -> mcomp(Q; id(W), p0)) (k0 : mcomp(R; id(W), p0) == p) (q : mcomp(P; id(W), p1) -> mcomp(Q; id(W), p1)) (k1 : mcomp(R; id(W), p1) == q)
+  : gmv(R, e, k0, k1) == mvh(evcr(mcomp(P; id(W), e), k1), evcl(k0, mcomp(Q; id(W), e)), gcyl(R, e))
+check "dmv is gmv at i" (W C : *) (P Q : (W, I |> C)) (R : P ->[1] Q) (p : mcomp(P; id(W), ups(I; x0)) -> mcomp(Q; id(W), ups(I; x0))) (k0 : mcomp(R; id(W), ups(I; x0)) == p) (q : mcomp(P; id(W), ups(I; x1)) -> mcomp(Q; id(W), ups(I; x1))) (k1 : mcomp(R; id(W), ups(I; x1)) == q)
+  : dmv(R, k0, k1) == gmv(R, ups(I; i), k0, k1) := refl(dmv(R, k0, k1))
+coh KSB (W C : *) (f f2 : W -> C) (kf : f == f2) (g g2 : W -> C) (kg : g == g2) (s : f -> g) (s2 : f2 -> g2) (ks : mv(s, kf, kg) == s2)
+  : mv(s2, esym(kf), esym(kg)) == s
+coh MVB (W C : *) (f f2 : W -> C) (kf : f == f2) (g g2 : W -> C) (kg : g == g2)
+  (s : f -> g) (s2 : f2 -> g2) (ks : mv(s, kf, kg) == s2) (t : f -> g) (t2 : f2 -> g2) (kt : mv(t, kf, kg) == t2) (m : s -> t)
+  : mv2[W, C, f2, f, esym(kf), g2, g, esym(kg), s2, s, KSB(ks), t2, t, KSB(kt), mv2(ks, kt, m)] == m
+coh lun2' (x y : *) (f g : x -> y) (a : f -> g) : a -> vcomp(id2(f), a)
+coh run2'' (x y : *) (f g : x -> y) (a : f -> g) : vcomp(a, id2(g)) -> a
+coh UNIT (x y : *) (f g : x -> y) (a b : f -> g) (t : a -> b)
+  : t == vcomp2(vcomp2(lun2'(a), vcomp2(vcomp2(lun2(a), t), run2'(b))), run2''(b))
+
+-- Part 3: use₁ at level 2 in the checker
+check "use₁ at level 2" (W : *) (C : *)^{grpd 1} (f g : W -> C) (a b : f -> g) (t : a -> b) : b -> a := inv_l(t)
+check "use₁ at level 2, a multimap" (V W : *) (C : *)^{grpd 1} (f g : (V, W |> C)) (a b : f -> g) (t : a -> b) : b -> a := inv_l(t)
+check "use₁ at level 2, three inputs" (U V W : *) (C : *)^{grpd 1} (f g : (U, V, W |> C)) (a b : f -> g) (t : a -> b) : b -> a := inv_l(t)
+fail "no datum at level 2" (W C : *) (f g : W -> C) (a b : f -> g) (t : a -> b) : b -> a := inv_l(t)
+
+-- Part 4: a let parameter's Inv, substituted
+coh id4 (x y : *) (f g : x -> y) (a b : f -> g) (m : a -> b) : m -> m
+let L {W : *} {C : *}^{grpd 1} {f g : W -> C} {a b : f -> g} (t : a -> b) : inv_l(t) -> inv_l(t) := id4(inv_l(t))
+check "a let's Inv at level 2, at a composite" (W : *) (C : *)^{grpd 1} (f g : W -> C) (a b c : f -> g) (t : a -> b) (u : b -> c) : inv_l(vcomp2(t, u)) -> inv_l(vcomp2(t, u)) := L(vcomp2(t, u))
+check "and at a variable" (W : *) (C : *)^{grpd 1} (f g : W -> C) (a b : f -> g) (t : a -> b) : inv_l(t) -> inv_l(t) := L(t)

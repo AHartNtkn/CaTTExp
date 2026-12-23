@@ -120,7 +120,7 @@ The state of Rocq is that of `rocq-kernel-against-sheet.md`. The native checker 
 
 **L8. Core(Y) is a groupoid.** can : X ⊗ I → X × I is invertible iff every arrow of X is |c| for a cell c of type ≡. So Core(Y), the last X over Y with an inverse of can, is a groupoid, and every map from a groupoid to Y factors through it, uniquely up to ≡.
 - *Proof:* `signature-places.md` §3, Theorem 1. One direction uses (effective) at → once, for the diagonal X → X × X. The other, which gives the maps from groupoids, is L9. *Read:* `signature-places-check`.
-- *Rocq:* only the earlier definition of the core, with groupoid data on a last carrier (`StructuresGrpd.v`). *Needs:* last entries from the lists (X, I) and from X × I (N19); (effective) at → (`Desc.v`), with its clause that the ends keep lifts; L2 for a cell into a product.
+- *Rocq:* the new Core(Y), with can, both cells and its own entries, in `CoreCan.v`; the earlier core with groupoid data on a last carrier is refused (`StructuresGrpd.v`, `no_last_data`). *Needs:* last entries from the lists (X, I) and from X × I (N19); (effective) at → (`Desc.v`), with its clause that the ends keep lifts; L2 for a cell into a product.
 
 **L9. A groupoid on the left has invertible mixed cells.** If K is a groupoid, every t : (K, W ▸ Z) has invertible mixed cells. So K ⊗ ⟦Dʲ⟧ ≃ K × ⟦Dʲ⟧.
 - *Proof:* `groupoid-on-the-left.md` §1, steps 1 to 3. No descent and no (prod) for two factors. *Read:* `groupoid-on-the-left-check`.

@@ -46,7 +46,7 @@ From CaTTExp Require Import Core.Syntax Core.Typing Core.Cells Core.Contract Cor
 Import ListNotations.
 
 Section Grpd.
-Context {K : Type} (st : st_name -> K) (cell : coh_name -> K) (eqK : K -> K -> bool).
+Context {K : Type} (st : st_name -> K) (cell : coh_name -> K) (eqK : K -> K -> bool) (mm : Multimap.mm_name -> K).
 
 Fixpoint eqb_tys (As Bs : list (Ty K)) : bool := match As, Bs with
   | [], [] => true | A :: As, B :: Bs => eqb_ty K eqK A B && eqb_tys As Bs | _, _ => false end.
@@ -74,7 +74,7 @@ Definition datum_at first q (E0 E : Ctx K) (l : nat) : bool :=
 Fixpoint app_ctx (G D : Ctx K) : Ctx K := match D with empty => G | extend D A => extend (app_ctx G D) A end.
 Definition data_ok first q (E0 D : Ctx K) : bool :=
   let n0 := len E0 in let m := len D in
-  Nat.ltb 0 m && (Nat.even m && (signature st eqK first q E0 &&
+  Nat.ltb 0 m && (Nat.even m && (signature st eqK mm first q E0 &&
   forallb (fun k => datum_at first q E0 (app_ctx E0 D) (n0 + 2 * k)) (seq 0 (Nat.div2 m)))).
 
 (* (unit) over a signature E with data, from its prefix E₀ of n0 entries: Core/Structures.v's
@@ -86,7 +86,7 @@ Definition ucx_d first q (sx : Data K) (E : Ctx K) n0 : Ctx K :=
   let ent k := match lookup E k with
     | Some star => let U := at_head st s_form first q k sx (ids q) in
                    if first then arr star U (var k) else arr star (var k) U
-    | Some A => if first then comp_ty st cell eqK q E k A gs (ids n) (uh E q) (uh E q) else comp_ty st cell eqK q E k A (ids n) gs (uh E q) (uh E q)
+    | Some A => if first then comp_ty st cell eqK mm q E k A gs (ids n) (uh E q) (uh E q) else comp_ty st cell eqK mm q E k A (ids n) gs (uh E q) (uh E q)
     | None => star end in
   fold_left (fun G k => extend G (ent k)) (seq q (n0 - q)) E.
 Definition lift_sub_d first q (sx : Data K) (E : Ctx K) n0 : Sub K :=
@@ -98,7 +98,7 @@ Definition lift_sub_d first q (sx : Data K) (E : Ctx K) n0 : Sub K :=
 Definition grpd_rows (b : st_name) (ix : Data K) : option (row K) :=
   let first := s_first b in let q := s_q b in let i := s_i b in
   match ix with
-  | d_ctx _ [] (d_ctx _ [] (d_sub _ _)) => st_rows st cell eqK b ix
+  | d_ctx _ [] (d_ctx _ [] (d_sub _ _)) => st_rows st cell eqK mm b ix
   | d_ctx E0 [] (d_ctx D [] rest) =>
       if data_ok first q E0 D then
         let E := app_ctx E0 D in let n0 := len E0 in let n := len E in
@@ -119,8 +119,8 @@ Definition grpd_rows (b : st_name) (ix : Data K) : option (row K) :=
                 let lcell d := at_head st s_lift_cell first q d ix (ids n) in
                 if op_entry q E0 i then
                   Some (mk_row [is_ctx E] E
-                    (if first then comp_ty st cell eqK q E0 i A gs (ids n0) lift lcell
-                     else comp_ty st cell eqK q E0 i A (ids n0) gs lift lcell))
+                    (if first then comp_ty st cell eqK mm q E0 i A gs (ids n0) lift lcell
+                     else comp_ty st cell eqK mm q E0 i A (ids n0) gs lift lcell))
                 else None
             | None => None end
         | _, s_unit | _, s_unit_beta =>
@@ -138,7 +138,7 @@ Definition grpd_rows (b : st_name) (ix : Data K) : option (row K) :=
             | None => None end
         | _, _ => None end
       else None
-  | _ => st_rows st cell eqK b ix
+  | _ => st_rows st cell eqK mm b ix
   end.
 
 (* The old carrier row [υ]_X ≡ 1, derived from (unit) as in Core/Structures.v's
@@ -151,7 +151,7 @@ Definition usual_unit_d first q i (E0 D : Ctx K) : Tm K :=
   let U := at_head st s_form first q i sx (ids q) in
   let AU := if first then arr star U (var i) else arr star (var i) U in
   let C := eqv AU (at_head st s_lift first q i sx (ids n)) (uh E q i) in
-  let one_k k := match lookup E k with Some star => one (at_head st s_form first q k sx (ids q)) | _ => subst_tm (one_at st cell eqK q E k) gs end in
+  let one_k k := match lookup E k with Some star => one (at_head st s_form first q k sx (ids q)) | _ => subst_tm (one_at st cell eqK mm q E k) gs end in
   let args := fold_left (fun s k => sub_extend s (one_k k)) (seq q (n0 - q)) gs in
   former (st (mk_st s_unit first q 0)) (d_ctx E0 [] (d_ctx D [] (d_ty C d_nil)))
     (sub_extend args (refl_ cell (arr star U U) (at_head st s_lift first q i sx gs))).

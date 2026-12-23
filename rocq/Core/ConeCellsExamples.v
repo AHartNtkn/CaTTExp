@@ -2,15 +2,17 @@
    cone of an arrow of A, U = [I, A] (the disk pairs (1, 1) and (2, 1) of
    notes/reviews/cells-of-structures-ch8-uses-2026-12-23.md §4). *)
 From Stdlib Require Import Arith.PeanoNat Bool.Bool Lists.List.
-From CaTTExp Require Import Core.Syntax Core.Typing Core.Contract Core.Side Core.Cells Core.Brep Core.Structures Core.ConeCells.
+From CaTTExp Require Import Core.Syntax Core.Typing Core.Contract Core.Side Core.Cells Core.Brep Core.Structures Core.ConeCells Core.Multimap.
 Import ListNotations.
 
-Inductive name := n_cell (c : coh_name) | n_st (b : st_name) | n_cc (b : cc_name).
+(* n_mm: the multimap heads, which Structures.v reads in list sources; they have no rows here *)
+Inductive name := n_cell (c : coh_name) | n_st (b : st_name) | n_cc (b : cc_name) | n_mm (m : mm_name).
 Definition name_eqb a b :=
   match a, b with
   | n_cell c, n_cell d => coh_name_eqb c d
   | n_st p, n_st q => st_eqb p q
   | n_cc p, n_cc q => cc_eqb p q
+  | n_mm p, n_mm q => mm_eqb p q
   | _, _ => false
   end.
 Lemma name_eqb_sound a b : name_eqb a b = true -> a = b.
@@ -19,12 +21,14 @@ Proof.
   - now apply coh_name_eqb_sound.
   - now apply st_eqb_sound.
   - now apply cc_eqb_sound.
+  - now apply mm_eqb_sound.
 Qed.
 Definition rows (k : name) (ix : Data name) : option (row name) :=
   match k with
   | n_cell c => coh_rows n_cell name_eqb c ix
-  | n_st b => st_rows n_st n_cell name_eqb b ix
+  | n_st b => st_rows n_st n_cell name_eqb n_mm b ix
   | n_cc b => cc_rows n_st n_cell n_cc b ix
+  | n_mm _ => None
   end.
 Definition T : table name :=
   {| term_rows := rows; same_name := name_eqb; same_name_sound := name_eqb_sound;

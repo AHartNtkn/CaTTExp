@@ -1,8 +1,8 @@
 (* (shape) with inputs beside the shape: the first of the sheet's two lines for
    inputs beside the carrier (spec/kernel-summary.md §6, "Inputs beside the
-   carrier"), at every k. The examples check k = 0, 1, 2; at k ≥ 3 the free
-   object ⟦Dᵏ⟧ has a cell of dimension k + 1 ≥ 4, which Structures.v's
-   fragment does not form yet, so those rows have no well-formed instance.
+   carrier"), at every k. The examples check k = 0, 1, 2, and at k = 3 the
+   free object ⟦D³⟧ (a cell of dimension 4) with the lift and its cells
+   (`disk3_formed`, `shape3_cells` in Core/MultimapStructuresExamples.v).
 
      (lift)     α a k-cell between multimaps (X⃗, Y⃗ ▸ A), in the gap after X⃗
                                      ⟹  [α] : (X⃗, ⟦Dᵏ⟧, Y⃗ ▸ A),   [α]|_{Dᵏ} ≡ α
@@ -36,8 +36,7 @@
    (unit-β), whose index carries C (d_ty C d_nil), as a coherence carries
    its type.
 
-   Not here yet: k ≥ 3 (above; `disk3_not_formed_yet` in the examples fails as
-   soon as Structures.v forms ⟦D³⟧, and a k = 3 example goes there then); α and its boundary of type ≡ (only →); at k ≥ 2 with an input after the disk (c ≥ 1), the top
+   Not here yet: α and its boundary of type ≡ (only →); at k ≥ 2 with an input after the disk (c ≥ 1), the top
    cell's κ: its move at level k over maps in a gap other than the last is a coherence
    over cells of type ≡ there, which neither contraction (last gap only) nor the input
    word accepts yet (MultimapStructuresExamples' shape2_other_gap, open-issues S127); the second

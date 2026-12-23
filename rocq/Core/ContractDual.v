@@ -3,7 +3,7 @@
    ≥ 1 become D u → D t and D u ≡ D t. *)
 From Stdlib Require Import Arith.PeanoNat Bool.Bool Lists.List Lia.
 From CaTTExp Require Syntax TypingWith Pasting PastingCheck GraySupport Duality PasteDual GrayDual GrayDualRaw DualShapes Pure.
-From CaTTExp Require Import Core.Syntax Core.Typing Core.Subst Core.Cells Core.CellsTyped Core.Pure Core.Side Core.Maps Core.CellsNatural Core.DualCoh Core.Contract Core.ContractInduction Core.ContractInverse Core.ContractNatural.
+From CaTTExp Require Import Core.Syntax Core.Typing Core.Subst Core.Cells Core.CellsTyped Core.Pure Core.Side Core.Maps Core.CellsNatural Core.DualCoh Core.Contract Core.Variables Core.ContractRun Core.ContractSteps Core.ContractInduction Core.ContractInverse Core.ContractNatural.
 Import ListNotations.
 Module Old := CaTTExp.Syntax.
 Notation pcd := PasteDual.pcd.
@@ -36,8 +36,8 @@ Definition arrow_shape (ix : Data K) : bool := match ix with
   | d_ctx (extend (extend (extend P H) _) _) _ _ => eqb_tm K same (arrow_of H (var (len P)) (var (S (len P))) (var (S (S (len P))))) (former (cell plain_name) ix (ids (S (S (S (len P)))))) | _ => false end.
 Definition turned_arrow (H : Ty K) (a b c : Tm K) : Tm K := if back (dim H) then arrow_of H b a c else arrow_of H a b c.
 Definition general_dual (ix0 ix : Data K) : Data K := match ix0, ix with
-  | d_ctx D ls (d_ty _ (d_ctx G0 _ (d_ty _ (d_sub keep _)))), d_ctx D' _ (d_ty A' (d_ctx _ _ (d_ty A0' _))) =>
-      index D' (turn_labels back D ls) A' (dual_ctx G0) (subst_ty A0' (turned G0)) (reorder (pcq (plain_ctx G0)) keep)
+  | d_ctx D _ (d_ty _ (d_ctx G0 _ (d_ty _ (d_sub keep _)))), d_ctx D' _ (d_ty A' (d_ctx _ _ (d_ty A0' _))) =>
+      index D' A' (dual_ctx G0) (subst_ty A0' (turned G0)) (reorder (pcq (plain_ctx G0)) keep)
   | _, _ => ix end.
 Definition arity_of (ix : Data K) : Ctx K := match ix with d_ctx D _ _ => D | _ => empty end.
 Definition result_of (ix : Data K) : Ty K := match ix with d_ctx _ _ (d_ty A _) => A | _ => star end.
@@ -53,9 +53,9 @@ Definition turn_cell (A : Ty K) (a b c : Tm K) : Tm K := let n := len (poles A) 
 (* The second form: the pattern is replaced by the dual pattern. *)
 Definition via_dual (co : bool) (ix0 ix : Data K) : Tm K := match ix0, ix with
   | d_ctx D ls _, d_ctx D' _ (d_ty A' (d_ctx G0' _ (d_ctx _ _ (d_ty _ (d_tm (former _ ixb s) (d_sub r _)))))) =>
-      let ls' := turn_labels back D ls in let P := arity_of ixb in let B := result_of ixb in let r' := compose s r in
-      let b := former (cell plain_name) ixb (ids (len P)) in let iv := via_ix D' ls' A' G0' P B b r' in
-      if co then match contraction cell D' ls' with
+      let P := arity_of ixb in let B := result_of ixb in let r' := compose s r in
+      let b := former (cell plain_name) ixb (ids (len P)) in let iv := via_ix D' ls A' G0' P B b r' in
+      if co then match contraction cell (marked ls) D' with
         | Some (_, k, _) => turn_cell (subst_ty A' k) (former (cell (via_name false)) iv k) (subst_tm b r') (former (cell (via_name true)) iv (ids (len G0')))
         | None => junk end
       else former (cell (via_name false)) iv (ids (len D'))
@@ -92,15 +92,10 @@ Lemma dim_dual A : dim (D_ty A) = match A with tformer _ _ _ => 0 | _ => dim A e
 Proof.
   induction A as [|B IH t u|B IH t u|k ix s]; [reflexivity|..].
   1: rewrite step_arr. 2: rewrite step_eqv. 1,2: destruct (back (dim B)); cbn [dim]; f_equal; rewrite IH; now destruct B.
-  destruct (declared dual type_image k ix s) as [->|[l [iy [r ->]]]]; reflexivity.
+  destruct (CellsNatural.declared dual type_image k ix s) as [->|[l [iy [r ->]]]]; reflexivity.
 Qed.
 Lemma dual_dim_ A : dim (D_ty A) = dim A. Proof. rewrite dim_dual. now destruct A. Qed.
 
-(* The sphere of a type one level up *)
-Lemma sphere_arr B t u : let P := @poles K B in let G := generic B in poles (arr B t u) = extend (extend P G) G /\ generic (arr B t u) = arr G (var (len P)) (var (S (len P))) /\ boundary (arr B t u) = sub_extend (sub_extend (boundary B) t) u.
-Proof. unfold poles, generic, boundary. cbn [sphere]. now destruct (sphere B) as [[P G] s]. Qed.
-Lemma sphere_eqv B t u : let P := @poles K B in let G := generic B in poles (eqv B t u) = extend (extend P G) G /\ generic (eqv B t u) = eqv G (var (len P)) (var (S (len P))) /\ boundary (eqv B t u) = sub_extend (sub_extend (boundary B) t) u.
-Proof. unfold poles, generic, boundary. cbn [sphere]. now destruct (sphere B) as [[P G] s]. Qed.
 Lemma D_var i : D_tm (var i) = var i. Proof. reflexivity. Qed.
 
 (* The generic cell of the dual type. Its poles are those of A in another
@@ -135,17 +130,14 @@ Proof.
       match goal with |- context [eqv (D_ty (generic B)) ?x ?y] => destruct (sphere_eqv (D_ty (generic B)) x y) as [q1 [q2 q3]]; rewrite ?q1, ?q2, ?q3 | _ => idtac end;
       try match goal with |- context [eqv (D_ty B) ?x ?y] => destruct (sphere_eqv (D_ty B) x y) as [r1 [r2 r3]]; rewrite ?r1, ?r2, ?r3 end;
       rewrite ?i1, ?i2, ?D_var; cbn [len compose subst_tm sub_in ty_in tm_in]; rewrite ?i3, ?at1, ?at2, ?w1, ?w2, ?w3, ?v1, ?v2; try reflexivity; now split.
-  - destruct (declared dual type_image k ix s) as [e|[l [iy [r e]]]]; constructor; rewrite ?e; try reflexivity; split; reflexivity.
+  - destruct (CellsNatural.declared dual type_image k ix s) as [e|[l [iy [r e]]]]; constructor; rewrite ?e; try reflexivity; split; reflexivity.
 Qed.
 
 (* refl and |c| depend on the type only by its sphere. *)
 Lemma refl_poles A B u w : poles A = poles B -> generic A = generic B -> dim A = dim B -> boundary A = boundary B -> u = w -> refl_ A u = refl_ B w.
 Proof. intros p g d b <-. unfold Contract.refl_. rewrite d. cbn [refl_at]. now rewrite p, g, b. Qed.
-Lemma coherence_form r D A s : (exists G k l, contract r D (labels_for r D) = Some (G, k, l) /\ coherence cell r D A s = former (cell plain_name) (index D (labels_for r D) A G (subst_ty A k) l) s) \/
-  coherence cell r D A s = coh empty star s.
-Proof. unfold coherence. destruct (contract r D (labels_for r D)) as [[[G k] l]|]; [left; now exists G, k, l|now right]. Qed.
 Lemma coherence_scope r D A s n : sub_in n s = true -> tm_in n (coherence cell r D A s) = true.
-Proof. intros h. destruct (coherence_form r D A s) as [[G [k [l [_ ->]]]]| ->]; exact h. Qed.
+Proof. intros h. destruct (coherence_form cell r D A s) as [[G [k [l [_ ->]]]]| ->]; exact h. Qed.
 Definition fine (t : Tm K) : Prop := match t with coh empty _ _ => False | _ => True end.
 Lemma fine_before t s : fine (subst_tm t s) -> fine t. Proof. now destruct t. Qed.
 Lemma eq_true t : eqb_tm K same t t = true. Proof. apply (eqb_refl K same name_refl). Qed.
@@ -157,12 +149,12 @@ Proof.
   destruct (dual_sphere A) as [p g l b [s1 s2]]. set (H := D_ty (generic A)) in *.
   assert (d : dim H = dim (D_ty A)) by (unfold H; now rewrite !dual_dim_, generic_dim).
   unfold Contract.refl_ at 1 2. cbn [refl_at]. set (D := extend (poles A) (generic A)). set (v := var (len (poles A))).
-  destruct (coherence_form (refl_at cell (dim A)) D (eqv (generic A) v v) (sub_extend (boundary A) u)) as [[G0 [k [l0 [c ->]]]]| ->]; [|intros []]. intros _.
-  set (ix := index D _ _ _ _ _). rewrite step_former. unfold dual_image. rewrite name_of_cell.
+  destruct (coherence_form cell (refl_at cell (dim A)) D (eqv (generic A) v v) (sub_extend (boundary A) u)) as [[G0 [k [l0 [c ->]]]]| ->]; [|intros []]. intros _.
+  set (ix := index D _ _ _ _). rewrite step_former. unfold dual_image. rewrite name_of_cell.
   assert (shape : refl_shape ix = true).
   { unfold ix, index, refl_shape, D. fold D. fold v. replace (refl_ (generic A) v) with (former (cell plain_name) ix (ids (S (len (poles A))))); [apply eq_true|].
     unfold Contract.refl_. cbn [refl_at]. destruct (generic_shape A) as [-> [-> ->]]. rewrite generic_dim. fold D. fold v. unfold coherence. rewrite c. reflexivity. }
-  change (D_data ix) with (d_ctx (extend (D_ctx (poles A)) H) (labels_for (refl_at cell (dim A)) D) (D_data (d_ty (eqv (generic A) v v) (d_ctx G0 [] (d_ty (subst_ty (eqv (generic A) v v) k) (d_sub l0 d_nil)))))).
+  change (D_data ix) with (d_ctx (extend (D_ctx (poles A)) H) [] (D_data (d_ty (eqv (generic A) v v) (d_ctx G0 [] (d_ty (subst_ty (eqv (generic A) v v) k) (d_sub l0 d_nil)))))).
   unfold plain_dual. rewrite shape. cbn [arity_of len]. rewrite map_len, step_snoc. rewrite put_scoped.
   - unfold Contract.refl_. cbn [refl_at]. rewrite coherence_subst, d. cbn [refl_at]. rewrite <- p, <- g. f_equal. cbn [compose subst_tm]. f_equal; [|apply sub_last, dual_len].
     rewrite (proj2 (proj2 unused)); [exact b|]. now rewrite dual_len.
@@ -174,15 +166,15 @@ Proof.
   destruct (dual_sphere A) as [p g l bd [s1 s2]]. set (H := D_ty (generic A)) in *.
   assert (d : dim H = dim A) by (unfold H; now rewrite !dual_dim_, generic_dim).
   unfold Contract.arrow_of at 1 2, coh_. set (n := len (poles A)). set (D := extend (extend (extend (poles A) (generic A)) (generic A)) (eqv (generic A) (var n) (var (S n)))).
-  destruct (coherence_form refl_ D (arr (generic A) (var n) (var (S n))) (sub_extend (sub_extend (sub_extend (boundary A) a) b) c)) as [[G0 [k [l0 [e ->]]]]| ->]; [|intros []]. intros _.
-  set (ix := index D _ _ _ _ _). rewrite step_former. unfold dual_image. rewrite name_of_cell.
+  destruct (coherence_form cell refl_ D (arr (generic A) (var n) (var (S n))) (sub_extend (sub_extend (sub_extend (boundary A) a) b) c)) as [[G0 [k [l0 [e ->]]]]| ->]; [|intros []]. intros _.
+  set (ix := index D _ _ _ _). rewrite step_former. unfold dual_image. rewrite name_of_cell.
   assert (shape : arrow_shape ix = true).
   { unfold ix, index, arrow_shape, D. fold D. fold n. replace (arrow_of (generic A) (var n) (var (S n)) (var (S (S n)))) with (former (cell plain_name) ix (ids (S (S (S n))))); [apply eq_true|].
     unfold Contract.arrow_of, coh_. destruct (generic_shape A) as [-> [-> ->]]. fold n. fold D. unfold coherence. rewrite e. reflexivity. }
   assert (other_shape : refl_shape ix = false).
   { apply not_true_is_false. intros yes. unfold ix, index, refl_shape, D in yes. apply (eqb_sound K same (same_name_sound K T)) in yes. revert yes. unfold Contract.refl_. cbn [refl_at]. fold D.
-    match goal with |- coherence cell ?r ?D' ?A' ?s' = _ -> _ => destruct (coherence_form r D' A' s') as [(G1 & k1 & l1 & _ & ->)| ->] end; intros yes; [|discriminate]. unfold index in yes. discriminate. }
-  change (D_data ix) with (d_ctx (extend (extend (extend (D_ctx (poles A)) H) H) (D_ty (eqv (generic A) (var n) (var (S n))))) (labels_for refl_ D) (D_data (d_ty (arr (generic A) (var n) (var (S n))) (d_ctx G0 [] (d_ty (subst_ty (arr (generic A) (var n) (var (S n))) k) (d_sub l0 d_nil)))))).
+    match goal with |- coherence cell ?r ?D' ?A' ?s' = _ -> _ => destruct (coherence_form cell r D' A' s') as [(G1 & k1 & l1 & _ & ->)| ->] end; intros yes; [|discriminate]. unfold index in yes. discriminate. }
+  change (D_data ix) with (d_ctx (extend (extend (extend (D_ctx (poles A)) H) H) (D_ty (eqv (generic A) (var n) (var (S n))))) [] (D_data (d_ty (arr (generic A) (var n) (var (S n))) (d_ctx G0 [] (d_ty (subst_ty (arr (generic A) (var n) (var (S n))) k) (d_sub l0 d_nil)))))).
   unfold plain_dual. rewrite shape, other_shape. cbn [arity_of len]. rewrite map_len, !step_snoc.
   set (s := sub_extend (sub_extend (sub_extend (D_sub (boundary A)) (D_tm a)) (D_tm b)) (D_tm c)).
   assert (L : sub_len (D_sub (boundary A)) = n) by apply dual_len.
@@ -200,14 +192,14 @@ Lemma refl_shape_spec ix : refl_shape ix = true -> exists H ls rest, ix = d_ctx 
   refl_ H (var (len (poles H))) = former (cell plain_name) ix (ids (S (len (poles H)))).
 Proof.
   unfold refl_shape. destruct ix as [|[|P H] ls rest| | |]; try discriminate. intros e. apply (eqb_sound K same (same_name_sound K T)) in e. pose proof e as e'.
-  unfold Contract.refl_ in e'. cbn [refl_at] in e'. match type of e' with coherence cell ?r ?D ?A ?s = _ => destruct (coherence_form r D A s) as [[G [k [l [_ f]]]]|f] end; rewrite f in e'; [|discriminate].
+  unfold Contract.refl_ in e'. cbn [refl_at] in e'. match type of e' with coherence cell ?r ?D ?A ?s = _ => destruct (coherence_form cell r D A s) as [[G [k [l [_ f]]]]|f] end; rewrite f in e'; [|discriminate].
   unfold index in e'. injection e' as e1 e2 <- <- _. rewrite <- e1 in *. rewrite e2 in *. exists H. eexists. eexists. split; [reflexivity|]. split; [exact e2|exact e].
 Qed.
 Lemma arrow_shape_spec ix : arrow_shape ix = true -> exists H ls rest, let n := len (poles H) in ix = d_ctx (extend (extend (extend (poles H) H) H) (eqv H (var n) (var (S n)))) ls (d_ty (arr H (var n) (var (S n))) rest) /\ generic H = H /\
   arrow_of H (var n) (var (S n)) (var (S (S n))) = former (cell plain_name) ix (ids (S (S (S n)))).
 Proof.
   unfold arrow_shape. destruct ix as [|[|[|[|P H] H1] C] ls rest| | |]; try discriminate. intros e. apply (eqb_sound K same (same_name_sound K T)) in e. pose proof e as e'.
-  unfold Contract.arrow_of, coh_ in e'. match type of e' with coherence cell ?r ?D ?A ?s = _ => destruct (coherence_form r D A s) as [[G [k [l [_ f]]]]|f] end; rewrite f in e'; [|discriminate].
+  unfold Contract.arrow_of, coh_ in e'. match type of e' with coherence cell ?r ?D ?A ?s = _ => destruct (coherence_form cell r D A s) as [[G [k [l [_ f]]]]|f] end; rewrite f in e'; [|discriminate].
   unfold index in e'. injection e' as e1 e2 e3 e4 <- <- _. rewrite <- e1 in *. rewrite e2 in *. subst C H1. exists H. eexists. eexists. split; [reflexivity|]. split; [exact e2|exact e].
 Qed.
 (* The image of a coherence with the right number of arguments *)
@@ -225,11 +217,28 @@ Proof.
   cbn [arity_of len]. rewrite map_len. apply put_scoped; [now rewrite map_sub_len|]. destruct (dual_sphere H) as [_ _ _ _ [s1 _]]. rewrite g in s1. fold n in s1 |- *.
   unfold turned_arrow. destruct (back _); unfold Contract.arrow_of, coh_; apply coherence_scope; cbn [sub_in tm_in]; rewrite (proj2 (proj2 (in_more n (S (S (S n))) ltac:(lia))) _ s1), !(proj2 (Nat.ltb_lt _ _)) by lia; reflexivity.
 Qed.
-Lemma general_image D ls A G0 A0 keep q : let ix := index D ls A G0 A0 keep in refl_shape ix = false -> arrow_shape ix = false -> sub_len q = len D ->
-  D_tm (former (cell plain_name) ix q) = former (cell plain_name) (index (D_ctx D) (turn_labels back D ls) (D_ty A) (dual_ctx G0) (subst_ty (D_ty A0) (turned G0)) (reorder (pcq (plain_ctx G0)) keep)) (D_sub q).
+Lemma general_image D A G0 A0 keep q : let ix := index D A G0 A0 keep in refl_shape ix = false -> arrow_shape ix = false -> sub_len q = len D ->
+  D_tm (former (cell plain_name) ix q) = former (cell plain_name) (index (D_ctx D) (D_ty A) (dual_ctx G0) (subst_ty (D_ty A0) (turned G0)) (reorder (pcq (plain_ctx G0)) keep)) (D_sub q).
 Proof.
   intros ix o1 o2 L. rewrite step_former. unfold dual_image. rewrite name_of_cell. unfold plain_dual. rewrite o1, o2.
   assert (ar : arity_of (D_data ix) = D_ctx D) by reflexivity. rewrite ar, map_len, put_scoped; [|now rewrite map_sub_len|cbn [tm_in]; apply ids_in; lia].
   cbn [subst_tm]. f_equal. rewrite <- L, <- (map_sub_len dual). apply compose_ids.
+Qed.
+(* D sends no other term to a variable. *)
+Hypothesis solid_terms : forall k ix0 ix n t, terms k ix0 ix = Some (n, t) -> is_var t = false.
+Lemma coherence_no_var r D A s : is_var (coherence cell r D A s) = false.
+Proof. destruct (coherence_form cell r D A s) as [[G [k [l [_ ->]]]]| ->]; reflexivity. Qed.
+Lemma via_no_var co D ls A P B r s : is_var (via cell co D ls A P B r s) = false.
+Proof. unfold via. now destruct (contraction cell (marked ls) D) as [[[G k] l]|]. Qed.
+Lemma dual_solid t : is_var (D_tm t) = is_var t.
+Proof.
+  destruct t as [i|G A s|k ix s]; [reflexivity|reflexivity|]. rewrite step_former. unfold put_tm. destruct (dual_image k ix (D_data ix)) as [[n t]|] eqn:e; [|reflexivity]. destruct (_ && _); [|reflexivity]. apply still_no_var. revert e.
+  unfold dual_image. destruct (name_of k) as [[|[|]|co]|]; [| | | |apply solid_terms].
+  - intros [= _ <-]. unfold plain_dual. destruct (refl_shape ix); [destruct (D_data ix) as [|[|]| | |]; try reflexivity; apply coherence_no_var|].
+    destruct (arrow_shape ix); [|reflexivity]. destruct (D_data ix) as [|[|[|[|]]]| | |]; try reflexivity. unfold turned_arrow. destruct (back _); apply coherence_no_var.
+  - destruct (D_data ix) as [|? ? [| |? [|? ? ?| | |]| |]| | |]; try discriminate. intros [= _ <-]. unfold via_dual.
+    repeat match goal with |- is_var (match ?x with _ => _ end) = false => destruct x; try reflexivity end; apply via_no_var.
+  - intros [= _ <-]. unfold via_dual. repeat match goal with |- is_var (match ?x with _ => _ end) = false => destruct x; try reflexivity end.
+  - destruct ix as [| |G0 ?| |]; try discriminate. destruct (D_data _) as [| |G ?| |]; try discriminate. intros [= _ <-]. unfold eqv_dual. destruct co; [apply via_no_var|reflexivity].
 Qed.
 End Dual.

@@ -320,7 +320,7 @@ Definition brep_table : table (named N) := {|
 Definition is_rule (k : named N) : bool := match k with defined _ => false | _ => true end.
 
 Lemma some_row : { ix & { r | term_rows (named N) brep_table (rule plain_name) ix = Some r } }.
-Proof. exists (index (extend empty star) [] (eqv star (var 0) (var 0)) (extend empty star) (eqv star (var 0) (var 0)) (sub_extend sub_empty (var 0))). eexists. reflexivity. Qed.
+Proof. exists (index (extend empty star) (eqv star (var 0) (var 0)) (extend empty star) (eqv star (var 0) (var 0)) (sub_extend sub_empty (var 0))). eexists. reflexivity. Qed.
 Theorem brep_table_natural : natural brep_table.
 Proof.
   constructor.
@@ -328,7 +328,8 @@ Proof.
     + apply (coh_natural rule same_named same_named_refl same_named_sound globular_accept (unfold brep_table defs) (fun _ => eq_refl) (fun _ _ _ _ _ => eq_refl)) with (T := with_definitions brep_table defs).
       * intros c' ix0 ix' r' here. exact (separate_itself brep_table defs (rule c') ix0 ix' r' apart here).
       * intros k iy n A e. discriminate.
-      * intros ix'. destruct some_row as [iy [r' here]]. cbn [term_rows with_definitions]. now rewrite (apart _ _ _ here).
+      * intros k ix0 iy n t. now apply unfold_solid_image.
+      * intros ix'. destruct some_row as [iy [r' here]]. cbn [term_rows with_definitions]. now rewrite (proj1 apart _ _ _ here).
       * exact found.
       * exact all.
     + apply (brep_natural rep (unfold brep_table defs) (fun _ => eq_refl) (fun _ _ _ _ _ => eq_refl)); [|exact found].

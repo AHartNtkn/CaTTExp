@@ -58,6 +58,7 @@ The last two are the ones that are easy to write by accident, since they read as
 |---|---|---|---|
 | (SORT), (OP), (CELL) | variables, with companions d°, r° | | inputs, not choices. A model morphism has a component at each companion |
 | (BREP-form), (BREP-leg), (BREP-intro) | object, legs, maps | | the comparison cells are below |
+| (BREP-label), derived | elements of Inv at the labelled operations of the generic model | another element for the same operation | (P) |
 | (BREP-β) | β_σ for each σ | β_X substituted at σ | the same term, since the variable model substitutes |
 | (higher) | Λ on cells, with its comparison | η; naturality of Λ | (F). η and (C1) are derived, not given |
 | (BREP-cone) at Φ = X_i | cone_h, with one cell for each entry of Δ (C2) | β at the operations of Δ | (D), by initiality: §3.1 |

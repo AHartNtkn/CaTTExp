@@ -45,9 +45,31 @@ Proof. apply syntax_ind; intros; gap_cases; cbn [subst_ty subst_tm compose wm_ty
 Lemma wm_arguments (f : nat -> Tm K) l : (forall i, wm_tm (f i) = true) -> wm_sub (arguments (map f l)) = true.
 Proof. intros all. induction l as [|i l IH] using rev_ind; [reflexivity|]. rewrite map_app. cbn [map]. rewrite arguments_snoc. change (wm_sub (arguments (map f l)) && wm_tm (f i) = true). now rewrite IH, all. Qed.
 Lemma wm_ids n : wm_sub (ids n) = true. Proof. induction n as [|n IH]; [reflexivity|]. change (wm_sub (sub_extend (ids n) (var n)) = true). cbn [wm_sub]. now rewrite IH. Qed.
+Lemma wm_stars n G : wm_ctx G = true -> wm_ctx (fold_left extend (repeat (@star K) n) G) = true.
+Proof. revert G. induction n as [|n IH]; intros G h; [exact h|]. cbn [repeat fold_left]. apply IH. cbn [wm_ctx]. now rewrite h. Qed.
+(* In a middle gap the generic type keeps the former of the source at the identity
+   arguments (Cells.v, sphere_at); wm_ty asks it to be plain *)
+Lemma wm_sphere_at mid B : wm_ty B = true ->
+  (strict = false -> wm_ctx (fst (fst (sphere_at mid B))) = true /\ wm_ty (snd (fst (sphere_at mid B))) = true) /\ wm_sub (snd (sphere_at mid B)) = true.
+Proof.
+  revert mid. induction B as [|B IH t u g|B IH t u]; intros mid hB; [now split|..].
+  - assert (parts_ : wm_ty B = true /\ wm_tm t = true /\ wm_tm u = true)
+      by (destruct g; cbn [wm_ty] in hB; rewrite ?andb_true_iff in hB; tauto).
+    destruct parts_ as (b & ht & hu).
+    destruct (sphere_arrg_cases mid B t u g) as [(k0 & ix & l & _ & -> & -> & ->) | ->].
+    + cbn [wm_tm] in ht. apply andb_true_iff in ht as [hk ht]. apply andb_true_iff in ht as [hl hd]. cbn [fst snd]. split.
+      * intros es. split; [apply wm_stars; reflexivity|]. destruct g; cbn [wm_ty wm_tm]; rewrite hk, wm_ids, es; reflexivity.
+      * cbn [wm_sub]. now rewrite hl, hu.
+    + specialize (IH (match g with S (S _) => true | _ => mid end) b). destruct (sphere_at _ B) as [[P G] r]. cbn [fst snd] in *. destruct IH as [IHc IHs]. split.
+      * intros es. destruct (IHc es) as [p q]. split; [cbn [wm_ctx]; now rewrite p, q|]. destruct g; cbn [wm_ty wm_tm]; rewrite ?es, q; reflexivity.
+      * cbn [wm_sub]. now rewrite IHs, ht, hu.
+  - cbn [wm_ty] in hB. apply andb_true_iff in hB as [b h]. apply andb_true_iff in h as [ht hu].
+    specialize (IH mid b). cbn [sphere_at]. destruct (sphere_at mid B) as [[P G] r]. cbn [fst snd] in *. destruct IH as [IHc IHs]. split.
+    + intros es. destruct (IHc es) as [p q]. split; [cbn [wm_ctx]; now rewrite p, q|]. cbn [wm_ty wm_tm]. now rewrite q.
+    + cbn [wm_sub]. now rewrite IHs, ht, hu.
+Qed.
 Lemma wm_boundary A : wm_ty A = true -> wm_sub (boundary A) = true.
-Proof. unfold boundary. induction A as [|B IH t u [|g]|B IH t u]; cbn [wm_ty sphere]; try reflexivity; intros h; try discriminate; parts; destruct (sphere B) as [[P G] s]; cbn [fst snd] in *;
-  change ((wm_sub s && wm_tm t) && wm_tm u = true); rewrite !andb_true_iff; auto. Qed.
+Proof. intros h. exact (proj2 (wm_sphere_at false A h)). Qed.
 Lemma v_wm_ty A : v_ty A = true -> wm_ty A = true.
 Proof.
   induction A as [|B IH t u [|g]|B IH t u]; cbn [v_ty]; intros h; parts; try discriminate; [reflexivity|..];
@@ -63,19 +85,16 @@ Lemma wm_coherence r D A s : wm_base D = true -> wm_ty A = true -> wm_sub s = tr
 Proof. intros d a h. unfold coherence. destruct (option_map arranged (contract r all D)) as [[[G k] l]|]; cbn; [|exact h]. unfold is_plain. unfold wm_base in d. rewrite name_refl, h, d, a. now destruct strict. Qed.
 Lemma v_sphere B : strict = true -> wm_ty B = true -> v_ctx (poles B) = true /\ v_ty (generic B) = true.
 Proof.
-  intros es. unfold poles, generic. induction B as [|B IH t u [|g]|B IH t u]; intros hB; [now split|..]; cbn [sphere wm_ty] in *; destruct (sphere B) as [[P G] r]; cbn [fst snd v_ctx v_ty is_var] in *;
+  intros es. unfold poles, generic. induction B as [|B IH t u [|g]|B IH t u]; intros hB; [now split|..]; cbn [sphere_at wm_ty] in *; destruct (sphere B) as [[P G] r]; cbn [fst snd v_ctx v_ty is_var] in *;
     parts; try (rewrite es in *; discriminate); destruct (IH ltac:(assumption)) as [-> ->]; now split.
 Qed.
-Lemma lax_sphere B : strict = false -> wm_ctx (poles B) = true /\ wm_ty (generic B) = true.
-Proof.
-  intros es. unfold poles, generic. induction B as [|B IH t u [|g]|B IH t u]; [now split|..]; cbn [sphere]; destruct (sphere B) as [[P G] r]; cbn [fst snd wm_ctx wm_ty wm_tm] in *;
-    destruct IH as [-> ->]; rewrite ?es; now split.
-Qed.
+Lemma lax_sphere B : strict = false -> wm_ty B = true -> wm_ctx (poles B) = true /\ wm_ty (generic B) = true.
+Proof. intros es h. exact (proj1 (wm_sphere_at false B h) es). Qed.
 Lemma wm_sphere B : wm_ty B = true -> wm_base (extend (poles B) (generic B)) = true /\ wm_ty (generic B) = true.
 Proof.
   intros hB. unfold wm_base. destruct strict eqn:es.
   - destruct (v_sphere B es hB) as [p g]. cbn [v_ctx]. rewrite p, g. split; [reflexivity|now apply v_wm_ty].
-  - destruct (lax_sphere B es) as [p g]. cbn [wm_ctx]. now rewrite p, g.
+  - destruct (lax_sphere B es hB) as [p g]. cbn [wm_ctx]. now rewrite p, g.
 Qed.
 Lemma wm_refl B u : wm_ty B = true -> wm_tm u = true -> wm_tm (refl_ cell B u) = true.
 Proof.

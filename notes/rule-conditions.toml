@@ -29,7 +29,7 @@ none = "The premise is the typing of σ. Each operation symbol has its own entry
 
 [[rule]]
 name = "coh"
-read = "6e99cffafa23"
+read = "b864d0afc9b5"
 proof = "notes/pseudo-vs-gray.md"
 proves = "Theorem 2 (two-tier L, (∞,ω) models), conditional."
 conditions = [
@@ -62,7 +62,7 @@ conditions = [
 
 [[rule]]
 name = "path"
-read = "402eb7bf2677"
+read = "d2378ac853ae"
 proof = "notes/kernel-soundness.md"
 proves = "- The introduction rule asks for λ and ρ as ≡-cells, which the model reads as genuine invertible cells."
 where = ["| `coh` | a coherence of the coherence case", "| `data(s, s′; l, r)` |", "| `lift(i)` |", "| `cmp` |", "| `const` |", "Not covered by `cmp`"]
@@ -71,7 +71,7 @@ conditions = [
   { proof = "t has equal ends in 𝔉(Δ) and is full", in = "notes/kernel-without-marks-soundness.md", rule = "a coherence of the coherence case" },
   { proof = "i gives a genuine invertible θ. R is an equivalence on homs", in = "notes/kernel-without-marks-soundness.md", rule = "the lift of θ at a row of (LIFT), k ≥ 1 (§6), with i an element of Inv(θ)" },
   { proof = "It does not cover the lift at k = 0 of (tr-lift), the cell λ_c of (FIB-tr), or the counit ε of a fibration.", in = "notes/kernel-without-marks-soundness.md", rule = "Not covered by `cmp`: the filler of (tr-lift) at k = 0, λ_c, and the counit ε of a fibration." },
-  { proof = "It is contractible, so L ⊗ E¹ ⊗ R ≃ L ⊗ R for all L and R.", in = "notes/gaps-and-invertible-cells.md", rule = "or a multimap type (there, at each gap)" },
+  { proof = "The witness `data` is stated for arrows in the last gap only.", in = "notes/gaps-and-invertible-cells.md", rule = "in the last gap if a and b are multimaps" },
   { proof = "**comparisons that are invertible only under a premise.**", in = "notes/reviews/kernel-without-marks-soundness-read-2026-12-23.md", rule = "under the premises of those rules" },
 ]
 

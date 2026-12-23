@@ -1,11 +1,11 @@
 # Gaps and invertible cells: the square □_t, and moving an invertible cell between gaps
 
-*2026-12-23, ledger S101. By "Decide whether the kernel needs marks". Argument level, unchecked. Two points that came up when the kernel sheet was rewritten for the kernel without marks. Rule names are those of spec chapters 3 and 8.*
+*2026-12-23, ledger S101. By "Decide whether the kernel needs marks". Argument level. **Read once** (`reviews/spec-without-marks-final-reading-2026-12-23.md` §3): Lemma 1 and the three points of §3 are right. The lemma on inner gaps still needs a reader. Two points that came up when the kernel sheet was rewritten for the kernel without marks. Rule names are those of spec chapters 3 and 8.*
 
 ## 0. Result
 
 1. **□_t for a gap can be written with primitive formers only.** The older text read it through the shape-pair row. That row is derived, and one of its derivations uses (C1′), whose statement mentions □_t. With the definition below there is no such circle.
-2. **An invertible cell between multimaps can be moved from one gap to any other by (path) and (ind).** So (CEN), the clause of (SLOT-coh) that forgets the gaps of invertible entries, follows from the rest at every type where the clause for labelled entries does. At types whose heads contain an earlier instance it stays a rule.
+2. **An invertible cell between multimaps can be moved from one gap to any other by (path) and (ind).** So (CEN), the clause of (SLOT-coh) that forgets the gaps of invertible entries, follows from the rest at every type where the clause for labelled entries does. At types with an earlier instance at a coherence it stays a rule.
 
 ## 1. The square
 
@@ -36,9 +36,15 @@ Lemma M of chapter 8 §8.1 needs no more than this: it cuts □_t along X → A/
 
     |c|_g := ind(a →_g b; 1_a; b, c),        Inv_g(θ) := (c : a ≡ b, d : |c|_g ≡ θ).
 
-**(path) at a gap.** For θ : a →_g b and a witness w, path(θ; w) : a ≡ b, and path° : |path(θ; w)|_g ≡ θ. In the witness `data` the inverses are arrows in the same gap g.
+**(path) at a gap.** The witness `data` is stated for arrows in the last gap only. In an inner gap s ; t is not a term, since (SLOT-coh) takes directed cells in last slots. The other gaps follow:
 
-*Soundness.* Let E¹ be the walking invertible arrow. It is contractible, so L ⊗ E¹ ⊗ R ≃ L ⊗ R for all L and R. By the witness, θ : L ⊗ D¹ ⊗ R → Z extends to L ⊗ E¹ ⊗ R. (For `data` this is the bi-inverse lemma in the hom of the internal hom that keeps the slot last or first.) So θ is a path from a to b, for the same reason at each gap. |c|_g reads that path back as a cell in gap g.
+> **Lemma (inner gaps).** Let θ : a →_g b be an arrow (L, ⟦D¹⟧, R ▸ Z) whose currying θ̂ : (L, ⟦D¹⟧ ▸ Z/R) has inverse data. Then there are c : a ≡ b and d : |c|_g ≡ θ.
+
+*Argument* (from `reviews/spec-without-marks-final-reading-2026-12-23.md` §2, which found that the first version of this note had no term for the premise). (path) at θ̂ gives p : â ≡ b̂ with |p| ≡ θ̂. Let U(x) := e^r ∘ ⟪x, R⟫. (ind) on p gives U(p) : U(â) ≡ U(b̂) with |U(p)|_g ≡ U(|p|) ≡ U(θ̂). β of the right row gives U(θ̂) ≡ θ over the multimap type of θ. Move the pair (U(p), its comparison) along β by (ind), at the motive x ↦ (c : x₀ ≡ x₁, d : |c|_g ≡ x), with x₀, x₁ the faces of x. ∎
+
+*Soundness of the result.* The walking invertible arrow E¹ is contractible, so L ⊗ E¹ ⊗ R ≃ L ⊗ R for all L and R. So an invertible θ in any gap is a path from a to b.
+
+*Two types.* In d the type is a →_g b, with the ends fixed. β is over the multimap type, with the ends free. The two must be kept apart: in S¹ the loop and the identity are joined over the second and not over the first.
 
 **Proposition 3 (transport).** For θ : a →_g b with (c, d) : Inv_g(θ), the cell θ^{g′} := |c|_{g′} : a →_{g′} b is invertible, with (c, refl) : Inv_{g′}(θ^{g′}). Moving back gives θ up to d. Any two choices of (c, d) give joined results.
 
@@ -46,11 +52,11 @@ Lemma M of chapter 8 §8.1 needs no more than this: it cuts □_t along X → A/
 
 For a higher cell θ whose boundary contains invertible arrows in gap g, move the boundary first. By (ind) at those arrows one may take them to be identities, and then Proposition 3 applies one dimension higher.
 
-**Proposition 4 ((CEN) from the rest).** Let Π be a planar context with labelled cells in any gaps, and A a type over Π whose heads are bare. Then the instance of (SLOT-coh) at A, with the gaps of labelled entries forgotten as (CEN) allows, is given by the bare rule over Π₀ and (ind).
+**Proposition 4 ((CEN) from the rest).** Let Π be a planar context with labelled cells in any gaps, and A a type over Π whose heads are bare, or of the `inv` form at cell variables (`hr-without-a-rule.md` §2.8). Then the instance of (SLOT-coh) at A, with the gaps of labelled entries forgotten as (CEN) allows, is given by the bare rule over Π₀ and (ind).
 
 *Argument.* This is Claim 4.1 of `kernel-without-marks-rules.md` with one change. There a labelled z : x → y comes in a group (y, z, c : x ≡ y, d : |c| ≡ z). Here z is in gap g and d has type |c|_g ≡ z. The group is contractible all the same, with centre (x, 1_x, refl, comp): use (ind) at d and then at c. After all groups are contracted, a labelled cell in any gap is an identity in that gap, and an identity in a gap is an identity coherence that leaves no trace in the forest. So the condition of (CEN), equal forests after the gaps of labelled entries are forgotten, becomes the condition of the bare rule over Π₀. ∎
 
-**What stays open.** Claim 4.1 has the restriction that the heads of A are bare, and so has Proposition 4. A type such as the pentagon contains an associator in a slot, which is an earlier instance. For those the clause stays in (SLOT-coh). (β at the second gap, and the transport of β that `residual-beta-gap.md` §3 uses, are instances of Proposition 3 and do not need the clause.)
+**What stays open.** A type such as the pentagon contains an associator in a slot, which is an earlier instance at a coherence and not at a variable. For those the clause stays in (SLOT-coh). (β at the second gap, and the transport of β that `residual-beta-gap.md` §3 uses, are instances of Proposition 3 and do not need the clause.)
 
 ## 3. What to check
 

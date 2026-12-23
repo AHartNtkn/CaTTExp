@@ -4,13 +4,19 @@
    uses the rules for ≡ (refl, ind, path), whose form may still change.
 
    A signature is an index context `d_ctx E []`, whose first q entries are
-   parameters and whose other entries are a positive context Δ of sorts,
-   operations S → X into a sort, with S a sort or free of the sorts, and cells
-   between them of any level. Not here, as they need labels or ≡: based sorts
-   and their companions, operations into a parameter, the labels inv, and the
-   witness rows that say that β and the other comparison cells are
-   invertible. A version with all of them, written against the present rules
-   for ≡, is kept outside the repository until those rules settle.
+   parameters, any context, and whose other entries are a positive context Δ:
+   sorts X : ⋆, operations S → X into a sort, with S a sort or free of the
+   sorts, and cells of any level whose underlying 1-cell type is S → X with
+   S and X as for operations (their boundaries are any terms of that type).
+   No entry of Δ has a ≡ type. Not here, as they need labels or ≡: based
+   sorts and their companions, operations and cells into a parameter or a
+   based sort with their companions r°, the label inv and everything that
+   reads it (the premise that a base part d♭ or β♭ is invertible, the
+   invertibility of the generic model's operation at a labelled entry, and
+   of Λα when α is), and the witness rows that say that β and the other
+   comparison cells are invertible. A version with labels and witness rows,
+   written against the present rules for ≡, is kept outside the repository
+   until those rules settle.
 
    Substitution is admissible for every table (Core/Subst.v), so nothing here
    needs the stability proofs of Kernel/BrepNatural.v. *)
@@ -137,8 +143,8 @@ Definition forall_at E q i s : Tm K := former (brep (mk_brep b_all 0 q i)) (d_ct
 Definition leg_at E q i s : Tm K := former (brep (mk_brep b_leg 0 q i)) (d_ctx E [] d_nil) s.
 
 (* Positivity. An entry of Δ is a sort X : ⋆, an operation S → X with X a
-   sort and S a sort or free of the sorts, or a cell of any level between
-   such operations. *)
+   sort and S a sort or free of the sorts, or a cell of any level whose
+   underlying 1-cell type is such an S → X. *)
 Fixpoint uses_from q (t : Tm K) : bool :=
   match t with
   | var i => Nat.leb q i

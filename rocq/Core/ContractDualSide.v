@@ -32,7 +32,11 @@ Record shapes_good {K} (cell : coh_name -> K) (T : table K) : Type := {
 
 Section Side.
 Context {K : Type} (cell : coh_name -> K) (T : table K).
-Hypothesis rows : forall c ix, term_rows K T (cell c) ix = coh_rows cell (same_name K T) c ix.
+(* The heads besides coherences that a pattern may hold, and the acceptance test
+   of the first form: for Core/ContractTable.v none and globular_accept, for the
+   kernel the multimap heads and the planar test (Core/Kernel.v). *)
+Context (extra : K -> bool) (accept : Ctx K -> Ty K -> bool).
+Hypothesis rows : forall c ix, term_rows K T (cell c) ix = coh_rows_with cell (same_name K T) extra accept c ix.
 Hypothesis name_refl : forall k, same_name K T k k = true.
 Hypothesis sides : (pasting K T = is_pasting) /\ (coherence_case K T = gray_coherence) /\ (operation_case K T = gray_operation).
 Context (facts : shapes_good cell T).
@@ -51,14 +55,26 @@ Record plain_facts D A G0 A0 keep (r : row K) : Prop := {
   pf_row : exists G k l ys, contraction cell all D = Some (G, k, l) /\ l = arguments (map (var (K := K)) ys) /\ NoDup ys /\ Forall (fun y => y < len D) ys /\
     exists xs, keep = arguments (map (var (K := K)) xs) /\ length xs = length ys /\ length xs = len G0 /\ incl ys xs /\ A0 = subst_ty A (compose k (reordering l keep)) /\
     r = {| premises := [is_sub G0 (compose k (reordering l keep)) D]; arity := D; result := A |} /\ G0 = laid_out D k l keep xs;
-  pf_mixed : mixed_ctx cell same D = true /\ mixed_ctx cell same G0 = true /\ mixed_ty cell same A = true;
+  pf_mixed : mixed_ctx_with cell same extra D = true /\ mixed_ctx_with cell same extra G0 = true /\ mixed_ty_with cell same extra A = true;
   pf_accept : pure_ctx G0 = true /\ is_pasting G0 = true /\ side G0 A0 = true }.
-Lemma plain_facts_of D A G0 A0 keep r : coh_rows cell same plain_name (index D A G0 A0 keep) = Some r -> plain_facts D A G0 A0 keep r.
+(* A pattern that the acceptance test takes and the globular rule does not *)
+Record planar_facts D A G0 A0 keep (r : row K) : Prop := {
+  pl_row : exists G k l, full_contraction cell D = Some (G, k, l) /\ G = G0 /\ keep = l /\ A0 = subst_ty A k /\
+    r = {| premises := [is_sub G0 k D]; arity := D; result := A |};
+  pl_mixed : mixed_ctx_with cell same extra D = true /\ mixed_ctx_with cell same extra G0 = true /\ mixed_ty_with cell same extra A = true;
+  pl_accept : accept G0 A0 = true /\ globular_accept G0 A0 = false }.
+Lemma plain_facts_of D A G0 A0 keep r : coh_rows_with cell same extra accept plain_name (index D A G0 A0 keep) = Some r -> globular_accept G0 A0 = true -> plain_facts D A G0 A0 keep r.
 Proof.
-  unfold index, coh_rows. cbn [coh_rows_with]; rewrite ?mixed_none_ctx, ?mixed_none_ty. destruct (full_contraction cell D) as [[[G1 k0] keep1]|] eqn:f; [|discriminate]. destruct (_ && _) eqn:e; [|discriminate]. intros [= <-].
-  unfold globular_accept in e. rewrite !andb_true_iff in e. destruct e as (e1 & e2 & e3 & m1 & m2 & m3 & a1 & a2 & a3). apply (eqb_sound K same (same_name_sound K T)) in e1, e2, e3. subst keep1 G1.
+  unfold index. cbn [coh_rows_with]. destruct (full_contraction cell D) as [[[G1 k0] keep1]|] eqn:f; [|discriminate]. destruct (_ && _) eqn:e; [|discriminate]. intros [= <-] ga.
+  unfold globular_accept in ga. rewrite !andb_true_iff in e. rewrite !andb_true_iff in ga. destruct e as (e1 & e2 & e3 & m1 & m2 & m3 & _). destruct ga as (a1 & a2 & a3). apply (eqb_sound K same (same_name_sound K T)) in e1, e2, e3. subst keep1 G1.
   destruct (full_ok cell D _ _ _ f) as (G & k & l & c & -> & ys & xs & el & nd & below & ek & l1 & l2 & _ & inc & _ & e0). constructor; auto. exists G, k, l, ys.
   split; [exact c|]. split; [exact el|]. split; [exact nd|]. split; [now apply Forall_forall|]. exists xs. repeat split; auto.
+Qed.
+Lemma planar_facts_of D A G0 A0 keep r : coh_rows_with cell same extra accept plain_name (index D A G0 A0 keep) = Some r -> globular_accept G0 A0 = false -> planar_facts D A G0 A0 keep r.
+Proof.
+  unfold index. cbn [coh_rows_with]. destruct (full_contraction cell D) as [[[G1 k0] keep1]|] eqn:f; [|discriminate]. destruct (_ && _) eqn:e; [|discriminate]. intros [= <-] ga.
+  rewrite !andb_true_iff in e. destruct e as (e1 & e2 & e3 & m1 & m2 & m3 & ac). apply (eqb_sound K same (same_name_sound K T)) in e1, e2, e3. subst keep1 G1.
+  constructor; [|now auto|now auto]. exists G0, k0, keep. now repeat split.
 Qed.
 Lemma pf_perm D A G0 A0 keep r (p : plain_facts D A G0 A0 keep r) : exists xs, keep = arguments (map (var (K := K)) xs) /\ length xs = len G0 /\ NoDup xs /\ Forall (fun y => y < len D) xs.
 Proof.
@@ -73,9 +89,12 @@ Fixpoint good_ty (A : Ty K) : Prop := match A with
 with good_tm (t : Tm K) : Prop := match t with
   | var _ => True
   | coh D A s => deep_ctx D = true /\ deep_ty A = true /\ is_pasting D = true /\ good_ty A /\ sub_len s = len D /\ good_sub s
-  | former k (d_ctx D ls (d_ty A (d_ctx G0 ms (d_ty A0 (d_sub keep d))))) s =>
-      k = cell plain_name /\ ls = [] /\ ms = [] /\ d = d_nil /\ proper A = true /\ (exists r, plain_facts D A G0 A0 keep r) /\ deep_ctx G0 = true /\ good_ty A0 /\ sub_len s = len D /\ good_sub s
-  | former _ _ _ => False end
+  | former k ix s => (extra k = true /\ good_sub s) \/ match ix with
+    | d_ctx D ls (d_ty A (d_ctx G0 ms (d_ty A0 (d_sub keep d)))) =>
+      k = cell plain_name /\ ls = [] /\ ms = [] /\ d = d_nil /\
+      ((proper A = true /\ (exists r, plain_facts D A G0 A0 keep r) /\ deep_ctx G0 = true /\ good_ty A0) \/ (exists r, planar_facts D A G0 A0 keep r)) /\
+      sub_len s = len D /\ good_sub s
+    | _ => False end end
 with good_sub (s : Sub K) : Prop := match s with sub_empty => True | sub_extend s t => good_sub s /\ good_tm t end.
 Lemma good_at s i : good_sub s -> good_tm (sub_lookup s i).
 Proof. induction s as [|s IH t]; intros h; [exact I|]. cbn [sub_lookup]. destruct h as [a b]. destruct (Nat.eqb i (sub_len s)); auto. Qed.
@@ -85,7 +104,8 @@ Proof.
   apply syntax_ind; intros; gap_cases; cbn [subst_ty subst_tm compose good_ty good_sub] in *; auto; try tauto; try (now intuition auto).
   - now apply good_at.
   - cbn [good_tm] in *. rewrite compose_len. intuition auto.
-  - cbn [good_tm] in *. destruct ix as [|D ls [| |A [|G0 ms [| |A0 [| | | |keep d]| |]| | |]| |]| | |]; try tauto. rewrite compose_len. intuition auto.
+  - cbn [good_tm] in *. destruct H0 as [[e g]|H0]; [left; split; [exact e|now apply H]|right].
+    destruct ix as [|D ls [| |A [|G0 ms [| |A0 [| | | |keep d]| |]| | |]| |]| | |]; try tauto. rewrite compose_len. intuition auto.
 Qed.
 Lemma good_arguments (f : nat -> nat) l : good_sub (arguments (map (fun i => var (f i)) l)).
 Proof. induction l as [|i l IH] using rev_ind; [exact I|]. rewrite map_app. cbn [map]. rewrite arguments_snoc. now split. Qed.
@@ -97,34 +117,48 @@ Proof.
   - change (mixed_sub cell same s = true). auto.
   - change (mixed_sub cell same s && mixed_tm cell same t = true). now rewrite H, H0.
 Qed.
+(* No extra head is needed where there is none *)
+Lemma mixed_widen : (forall A, mixed_ty cell same A = true -> mixed_ty_with cell same extra A = true) /\ (forall t, mixed_tm cell same t = true -> mixed_tm_with cell same extra t = true) /\
+  (forall s, mixed_sub cell same s = true -> mixed_sub_with cell same extra s = true).
+Proof.
+  apply syntax_ind; intros; gap_cases; cbn [mixed_ty mixed_tm mixed_sub mixed_ty_with mixed_tm_with mixed_sub_with] in *; rewrite ?andb_true_iff in *; try tauto; try (now intuition auto).
+  all: try (destruct H0 as [p q]; rewrite p; cbn [orb]; auto).
+Qed.
 (* What a premise gives *)
 Definition good_premise (p : premise K) : Prop := match p with
-  | is_ctx _ => True | is_ty _ A => mixed_ty cell same A = true -> good_ty A | is_tm _ t _ => mixed_tm cell same t = true -> good_tm t
-  | is_sub _ s _ => mixed_sub cell same s = true -> good_sub s end.
+  | is_ctx _ => True | is_ty _ A => mixed_ty_with cell same extra A = true -> good_ty A | is_tm _ t _ => mixed_tm_with cell same extra t = true -> good_tm t
+  | is_sub _ s _ => mixed_sub_with cell same extra s = true -> good_sub s end.
 Fixpoint good_all hs : Prop := match hs with [] => True | p :: hs => good_premise p /\ good_all hs end.
-Fixpoint typed_good_ty G A (d : ok_ty G A) {struct d} : mixed_ty cell same A = true -> good_ty A
-with typed_good_tm G t A (d : ok_tm G t A) {struct d} : mixed_tm cell same t = true -> good_tm t
-with typed_good_sub G s D (d : ok_sub G s D) {struct d} : mixed_sub cell same s = true -> good_sub s
+Fixpoint typed_good_ty G A (d : ok_ty G A) {struct d} : mixed_ty_with cell same extra A = true -> good_ty A
+with typed_good_tm G t A (d : ok_tm G t A) {struct d} : mixed_tm_with cell same extra t = true -> good_tm t
+with typed_good_sub G s D (d : ok_sub G s D) {struct d} : mixed_sub_with cell same extra s = true -> good_sub s
 with typed_good_premise p (d : ok_premise K T p) {struct d} : good_premise p
 with typed_good_all hs (d : ok_all K T hs) {struct d} : good_all hs.
 Proof.
-  - destruct d as [|G A t u ? a b c|G A t u a b c|G A t u g ? a b c]; cbn [mixed_ty]; [exact (fun _ => I)|..]; intros h;
+  - destruct d as [|G A t u ? a b c|G A t u a b c|G A t u g ? a b c]; cbn [mixed_ty_with]; [exact (fun _ => I)|..]; intros h;
       apply andb_true_iff in h as [h1 h]; apply andb_true_iff in h as [h2 h3]; exact (conj (typed_good_ty _ _ a h1) (conj (typed_good_tm _ _ _ b h2) (typed_good_tm _ _ _ c h3))).
   - destruct d as [|G D A t u s pas pc pt side_ wd ty args|G k ix r s found all args]; [exact (fun _ => I)|..].
-    + intros h. pose proof (deep_ok_ctx T D wd pc) as dc. pose proof (deep_ok_ty T D _ ty pt) as dt. pose proof (typed_good_ty _ _ ty (proj1 mixed_deep _ dt)) as gA.
+    + intros h. pose proof (deep_ok_ctx T D wd pc) as dc. pose proof (deep_ok_ty T D _ ty pt) as dt. pose proof (typed_good_ty _ _ ty (proj1 mixed_widen _ (proj1 mixed_deep _ dt))) as gA.
       split; [exact dc|]. split; [exact dt|]. split; [destruct sides as [e _]; now rewrite e in pas|]. split; [exact gA|]. split; [exact (sub_length T _ _ _ args)|exact (typed_good_sub _ _ _ args h)].
-    + intros h. change (is_plain cell same k && mixed_sub cell same s = true) in h. apply andb_true_iff in h as [n h]. unfold is_plain in n. apply (same_name_sound K T) in n. subst k. rewrite rows in found.
+    + intros h. change ((is_plain cell same k || extra k) && mixed_sub_with cell same extra s = true) in h. apply andb_true_iff in h as [n h].
+      destruct (extra k) eqn:xk; [left; exact (conj xk (typed_good_sub _ _ _ args h))|right]. rewrite orb_false_r in n.
+      unfold is_plain in n. apply (same_name_sound K T) in n. subst k. rewrite rows in found.
       assert (shape : exists D A G0 A0 keep, ix = index D A G0 A0 keep) by (destruct ix as [|D [|? ?] [| |A [|G0 [|? ?] [| |A0 [| | | |keep [| | | |]]| |]| | |]| |]| | |]; try discriminate found; repeat eexists).
-      destruct shape as [D [A [G0 [A0 [keep ->]]]]]. pose proof (plain_facts_of _ _ _ _ _ _ found) as pf. pose proof pf as [(G1 & k & l & ys & c & el & _ & _ & xs & ek & _ & _ & _ & eA & er & _) [m1 [m2 m3]] [a1 a3]]. subst r.
-      pose proof (typed_good_all _ all) as [gA [gk _]]. pose proof (sub_length T _ _ _ args) as L. cbn [good_premise arity result] in *.
-      assert (mk : mixed_sub cell same (compose k (reordering l keep)) = true) by (apply (mixed_subst cell same); [exact (mixed_contraction cell same name_refl _ _ _ _ _ m1 c)|unfold reordering; apply mixed_arguments; intros; reflexivity]).
-      split; [reflexivity|]. split; [reflexivity|]. split; [reflexivity|]. split; [reflexivity|]. split.
+      destruct shape as [D [A [G0 [A0 [keep ->]]]]]. pose proof (sub_length T _ _ _ args) as L.
+      split; [reflexivity|]. split; [reflexivity|]. split; [reflexivity|]. split; [reflexivity|].
+      destruct (globular_accept G0 A0) eqn:ga.
+      2:{ pose proof (planar_facts_of _ _ _ _ _ _ found ga) as pl. assert (ar : arity r = D) by (destruct pl as [(? & ? & ? & _ & _ & _ & _ & ->) _ _]; reflexivity).
+          rewrite ar in L. split; [right; exists r; exact pl|exact (conj L (typed_good_sub _ _ _ args h))]. }
+      pose proof (plain_facts_of _ _ _ _ _ _ found ga) as pf. pose proof pf as [(G1 & k & l & ys & c & el & _ & _ & xs & ek & _ & _ & _ & eA & er & _) [m1 [m2 m3]] [a1 a3]]. subst r.
+      pose proof (typed_good_all _ all) as [gA [gk _]]. cbn [good_premise arity result] in *.
+      assert (mk : mixed_sub_with cell same extra (compose k (reordering l keep)) = true) by (apply (mixed_subst_w cell same extra); [exact (mixed_contraction_w cell same name_refl extra _ _ _ _ _ m1 c)|unfold reordering; apply (mixed_arguments_w cell same extra); intros; reflexivity]).
+      split; [left; split|exact (conj L (typed_good_sub _ _ _ args h))].
       { inversion all as [|? ? one _]; subst. inversion one; subst. apply (typed_proper T D); [assumption|].
         destruct a3 as [_ sd]. unfold side in sd. apply andb_true_iff in sd as [lA0 _]. rewrite last_subst in lA0. exact lA0. }
       split; [eexists; exact pf|]. split.
       { assert (wG : ok_ctx G0) by (inversion all as [|? ? _ all1]; subst; inversion all1 as [|? ? one _]; subst; now inversion one). exact (deep_ok_ctx T G0 wG a1). }
-      split; [|exact (conj L (typed_good_sub _ _ _ args h))]. rewrite eA. now apply good_subst; auto.
-  - destruct d as [|G s D t A a b]; [exact (fun _ => I)|]. intros h. change (mixed_sub cell same s && mixed_tm cell same t = true) in h. apply andb_true_iff in h as [h1 h2].
+      rewrite eA. now apply good_subst; auto.
+  - destruct d as [|G s D t A a b]; [exact (fun _ => I)|]. intros h. change (mixed_sub_with cell same extra s && mixed_tm_with cell same extra t = true) in h. apply andb_true_iff in h as [h1 h2].
     exact (conj (typed_good_sub _ _ _ a h1) (typed_good_tm _ _ _ b h2)).
   - destruct d; cbn [good_premise]; [exact I|eauto..].
   - destruct d; [exact I|]. split; eauto.

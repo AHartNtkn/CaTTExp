@@ -1,33 +1,18 @@
 # An object from a groupoid of objects and its homs
 
-*2026-12-23, ledger S125, item D (`wanted-results-literature-compared.md` §2.5, §6). Thread "Extend classifiers and fibration colimits", at the coordinator's request. Argument level. **Read** (`reviews/objects-from-homs-check-2026-12-23.md`): §1 holds. The examples in §§2.1–2.3 need another L, given there, and spans then work for every (∞,1)-category C. L1 and L2 of §3 are proved there in the other variance, for homs that are groupoids (Theorem B, unread). The corrections are not yet written in here. The rules are those of `spec/kernel-summary.md` as of tonight: (tensor) and (lift→) are derived (§§6, 11), descent is the one rule (effective) (§7), and the full image is Img with (img) and (cells) (§6).*
+*2026-12-23, ledger S125, item D (`wanted-results-literature-compared.md` §2.5, §6). Thread "Extend classifiers and fibration colimits", at the coordinator's request. Argument level. **Read** (`reviews/objects-from-homs-check-2026-12-23.md`), and its corrections are written in here: Lemma F and Theorem A′ (§1.2), Lemma G (§1.4), the examples of §2, and Theorem B (§3). Theorem B and Lemmas F, G were then read by this note's author as their independent reader (§3.3), with no break found. The rules are those of `spec/kernel-summary.md` as of tonight: (tensor) and (lift→) are derived (§§6, 11), descent is the one rule (effective) (§7), and the full image is Img with (img) and (cells) (§6).*
 
 ## 0. Outcome
 
-1. **A sub-object with chosen arrows is derived, with no new rule** (§1, Theorem A). Let L be any object, g : K → Core(L) a groupoid of objects, and S a class of arrows between them that contains the identities and is closed under composition. Then there is an object L_S → L with these properties:
-   - its objects are those of K, after completion;
-   - its arrows from k to k′ are the arrows of S;
-   - its higher cells are all the cells of L between those arrows.
-
-   The proof is the staged construction of the directed classifier (`directed-classifier.md` §§1, 2), with a target L in place of the family's fibres. (img) is used only at the end, for the objects.
-2. **For every k, (img) at the level of objects gives the statement at level k** (§1.4, Theorem A_k). The chosen cells may be k-cells, closed under all compositions, and full above k. The proof is induction on k, with A_{k−1} applied to the homs, in families over K × K. So the "statement for every k" of which (img) is the case k = 0 is a theorem. It does not replace (img), and it adds nothing to the sheet.
-3. **What this gives** (§2):
-   - Rel(C) for a regular C (A19);
-   - the Morita category of algebras and bimodules (C21, and D33 at n = 1), by Eilenberg–Watts (Lurie, *Higher Algebra* Thm 4.8.4.1);
-   - Span(C) when C is a 1-category (C22);
-   - every row with set homs (§3.2 of the comparison), now without the Act construction.
-
-   Span(C) for an (∞,1)-category C does not follow this way. The map from span maps to natural transformations is split but need not be monic (§2.3).
-4. **Realisation of a general Segal family (H2, C20, D32, E4) is not derived. It is reduced to two lemmas** (§3). Write E := ∫_{∫X} [n], whose objects are a simplex of X with a vertex, and W for its cocartesian arrows. Take R := E[W⁻¹] as the realisation. Then:
-   - **L1:** the décalage family P_x exists over E, with invertible transport along W;
-   - **L2:** the descended family is free on the point (x, id_x).
-
-   Together they give Hom_R(x, y) ≃ H(x, y) by the encode–decode lemma. They also give the objects after completion, by (img).
-
-   The literature has the theorem in ∞-categories: Ayala–Francis, *Flagged higher categories* (arXiv:1801.08973), and Gepner–Haugseng (arXiv:1312.3178) §5 for enriched homs. Neither proof uses only descent.
-5. **Standard 14.** Statement 1 needs nothing new. For statement 2 I found no model of the sheet in which the realisation has the wrong homs.
-   - Every model in `what-could-still-go.md` §3a, and 𝒱₁, 𝒩 and M, computes colimits of free objects as Cat_ω does. So the realisation is the one of Cat_ω there.
-   - If L1 or L2 cannot be derived, the smallest statement that would give them is not a new idea. It is (effective) for a localisation of a total object, which is how the sheet already obtains the classifier B (`directed-classifier.md` §1, the last paragraph). See §4.
+1. **A sub-object with chosen arrows is derived, with no new rule** (§1, Theorems A and A′). Let L be any object, g : K → Core(L) a groupoid of objects, and H(k, k′) → Hom_L(g k, g k′) a **monic** family over K × K that contains the identities and through which composition factors. Then there is q : L_H → L whose objects are merely the j(k) and whose homs are Hom_{L_H}(j k, j k′) ≃ H(k, k′). Theorem A is the case of a chosen class S of arrows, with all higher cells between them, H = Hom_S. Every coherence of composition comes from L: by Lemma F, a factorisation through a monic map is a property, so no associativity cell is ever written. (img) is used for the objects only. Core(L_H) ≃ K when g is monic.
+2. **Chosen cells of every dimension k** (§1.4, Theorem A_k) follow by induction, A_{k−1} applied to the homs. The step uses (cells), through Lemma G. So the "statement for every k" of which (img) is the case k = 0 is a theorem from (img) and (cells). Nothing is added to the sheet.
+3. **What this gives** (§2), each with a target L chosen so that the class is a property:
+   - Rel(C) for a regular C (A19), with L built from the posets Sub(z × x);
+   - **Span(C) for every (∞,1)-category C with pullbacks** (C22), with L built from the categories C/(z, x) of spans;
+   - the Morita category of algebras and bimodules over a monoidal 𝒞 (C21, D33 at n = 1), with L of 𝒞-linear functors, 𝒞 as an object with one point;
+   - every row with set homs (§3.2 of the comparison).
+4. **The realisation of a Segal family of groupoids has the right homs, with the present rules** (§3, Theorem B of the review). R := E[W⁻¹] for E := ∫_{∫X}[n] and W its cocartesian arrows; the family Q of arrows *into* y, pulled back along initial segments, descends to R and is free on 1_y. So Hom_R(j x, j y) ≃ X₁(x, y), and Core(R) is the completion of X₀. This gives H2 and E4 for homs that are groupoids.
+5. **Open: homs that are ω-categories** (§4). This R inverts the cells inside the X_n, so it loses them. Iterated spans (D32), framed bicategories (C20) and higher Morita categories (D33) wait for this case, which this thread takes next.
 
 ## 1. A sub-object with chosen arrows
 
@@ -62,20 +47,27 @@ Then:
 2. **p_{n+1}** : X_{n+1} → L is g on K and p_n on X_n. At g_t it is φ_n(t) : g k → p_n x. At the inverted 2-cells it is the cell of φ_n at the lift. These are a map out of a lax pushout (first structures).
 3. **T_{n+1}(k, –)** is glued by (effective) at → and at ≡. It is Hom_S(k, –) on K and T_n(k, –) on X_n. Transport along g_t, for t ∈ T_n(k′, x), is m_n(t, –) : Hom_S(k, k′) → T_n(k, x). Inverting the 2-cells asks that m_n preserve transport, which it does as a map of fibrations.
 4. **φ_{n+1}** is glued by (DESC-maps) from φ_0 on K and φ_n on X_n. The cell over the overlap is the cell of (b). φ_{n+1} is a locally full inclusion, because Inv of a map of fibrations over a glued base can be read on the pieces (`directed-classifier.md` §1, Claim step 5; (DESC-maps)⁺, `descent-is-effectivity.md` §4).
-5. **m_{n+1}** is glued in the same way:
-   - on K, it is composition in Hom_S, which lands in it by closure;
-   - on X_n, it is m_n;
-   - over the overlap, it needs a cell m_n(m_n(t, s′), s) ≡ m_n(t, s′ ∘ s), which is associativity.
+5. **m_{n+1}** (review §1.2). Let h := (composition in L) ∘ (φ_{n+1} × incl) : T_{n+1}(k′, –) ×_K Hom_S(k, k′) → Hom_L(g k, p_{n+1} –). It is one map over X_{n+1}, since composition in L is natural.
 
-   **This cell, and every higher cell the gluing needs, comes from L.** φ_n is a locally full inclusion, so maps of fibrations into T_n(k, –) form a full sub-object of the maps into Hom_L(g k, p_n –). Hence a cell between two maps into T_n is the same as a cell between their images. The images are composites in L, and (coh) gives associativity and all its coherences. This is the step at which the general case of §3 has no supply of coherences.
+   > **Lemma F.** Let φ : T → H be a monic map of fibrations over X, and h : A → H a map of fibrations over X. A factorisation of h through φ is a property. If X is glued from pieces, it exists as soon as it exists over the pieces.
+
+   *Proof.* Factorisations are the sections of A ×_H T → A, which is monic. So one exists iff this map is invertible. It is a map of fibrations over X, so this can be read on the pieces ((DESC-maps)⁺). ∎
+
+   On K, h factors by the closure of S, and on X_n by m_n. So m_{n+1} exists, with the cell of (b). **No condition over the overlap is needed,** so the associativity cell and its higher coherences are never written: they are contained in the fact that composition in L is one map. For general homs (§4) there is no such L.
+
+> **Theorem A′** (review §1.2). Let g : K → Core(L), and H(k, k′) → Hom_L(g k, g k′) a **monic** family over K × K that contains the identities and through which composition factors. Then §§1.2, 1.3 with H for Hom_S give q : L_H → L, with objects merely the j(k), and Hom_{L_H}(j k, j k′) ≃ H(k, k′).
+
+"Fully faithful" in (a) was used only in steps 4 and 5, and Lemma F needs only "monic". The hypotheses are properties. Theorem A is the case H = Hom_S.
+
+*Composition at stage 0* (review §1.1). Hom_S × Hom_S is not a groupoid, so composition into Hom_S is by recursion: Img(S(k, k′)) maps to Fun(Hom_S(k″, k), Hom_S(k″, k′)) by the entries j and d of Img, since Fun(A, –) keeps fully faithful maps. No (img) or (cells) is used.
 
 ### 1.3 The object and its homs
 
 Let X_∞ be the sequential colimit, with p_∞ and T_∞. Families and maps over it are given stage by stage, as in `directed-classifier.md` §1, which uses descent over ℕ.
 
-Put e_n := g_{ρ(1_k)} : j_{n+1}(k) → i j_n(k), where ρ(1_k) ∈ T_{n+1}(k, j_{n+1} k) = Hom_S(k, k) is the unit. Let **L_S** be the localisation of X_∞ at all e_n. Then:
+Put e_n := g_{ρ(1_k)} : j_{n+1}(k) → i j_n(k), where ρ(1_k) ∈ T_n(k, j_n k) = Hom_S(k, k) is the unit. Let **L_S** be the localisation of X_∞ at all e_n. Then:
 - p_∞ sends e_n to 1_{g k}, so it factors through a map q : L_S → L;
-- transport of T along e_n is m(–, 1) ≡ 1, so T descends to L_S, by (effective) at ≡.
+- transport of T along e_n is m(1, –) ≡ 1, so T descends to L_S, by (effective) at ≡.
 
 > **Theorem A.** For k in K and y in L_S:
 > - Hom_{L_S}(j k, y) ≃ T(k, y), over L_S;
@@ -97,7 +89,7 @@ Put e_n := g_{ρ(1_k)} : j_{n+1}(k) → i j_n(k), where ρ(1_k) ∈ T_{n+1}(k, j
 
 **Core and completion.**
 - Core(L_S) has the j(k), with the arrows of S that are invertible in L_S as its cells of type ≡ (by (eqv)).
-- If S contains every invertible arrow of L between objects of K and g is monic, then Core(L_S) ≃ K.
+- If g is monic, then Core(L_S) ≃ K. S contains the identities, so it contains |g(c)| for every path c : k ≡ k′, and when g is monic every invertible arrow g k → g k′ of L is one of these (review §1.1).
 - For K := Core(L), S is the classical **wide sub-object on the arrows of S**. q is then monic, and fully faithful on every hom.
 
 **Rules used:**
@@ -117,84 +109,147 @@ No universe is used. S is a given locus, and every object is built from L, K and
 - k = 1 is Theorem A.
 - For k ≥ 2, apply A_{k−1} in families over the groupoid K × K. Take L := Hom_L(g k, g k′), its groupoid of objects S₁(k, k′), and its chosen cells S_{≥2} shifted down by one. This gives a family Hom_S(k, k′) of objects.
 - Run §1.2 with this Hom_S in place of the full sub-family. Composition Hom_S(k′, k″) × Hom_S(k, k′) → Hom_S(k, k″) exists because the class S is closed under horizontal composition and whiskering, and A_{k−1} is functorial for maps that preserve the chosen cells.
-- φ_n is now monic, but fully faithful only above level k. Steps 4 and 5 of §1.2 need only this: maps of fibrations into a sub-family whose inclusion is monic, with Inv of the comparison above level k, are a sub-object of the maps into the ambient one, and cells between them above level k are cells in L. Cells at levels ≤ k between such maps are again chosen cells, and so lie in the image. ∎
+- By Theorem A′ only "monic" is needed of H(k, k′) → Hom_L(g k, g k′). What has to be shown is that composition factors through H (review §1.4):
 
-So the statement "for every k" of which (img) looks like the case k = 0 is derived from (img) itself. This answers the coordinator's question. It is not one rule exchanged for another: there is nothing to exchange.
+  > **Lemma G.** Let H → M be the sub-object given by A_{k−1}, and h : A → M a map from any object that sends the objects and the j-cells of A, j ≤ k − 1, to chosen ones. Then h factors through H.
+
+  *Proof.* A ×_M H → A is monic, and every cell of A lifts to it, since a cell of M is in H iff its faces of dimension ≤ k − 1 are chosen. So it is invertible on cells of every dimension, and invertible by **(cells)**. ∎
+
+  For A := H(k′, k″) × H(k, k′) the hypothesis is closure under horizontal composition. ∎
+
+So the statement "for every k" of which (img) looks like the case k = 0 is derived from (img), with (cells) for k ≥ 2. This answers the coordinator's question. It is not one rule exchanged for another: there is nothing to exchange.
 
 ## 2. What Theorem A gives
 
+*Each example needs a target L in which the chosen class is a property. The first version of this section chose L badly in three of the four cases; the repairs are those of the review, §2.*
+
 ### 2.1 Relations (A19)
 
-C is regular. For a fixed small family of objects, take L := the category of fibres (`directed-classifier.md`) of the family x ↦ Sub(x) of subobject posets. Its homs are monotone maps Sub(x) → Sub(y). S is the class of maps of the form ∃_b a* for a relation x ← r → y. These contain the identities and are closed under composition, since images are stable in a regular category.
-- Two relations give the same map iff they are equal. Evaluate at the top element and use the stability of images.
-- 2-cells are the natural transformations, that is, pointwise ≤, which is inclusion of relations.
+C is regular.
+- *The first choice fails.* Monotone maps Sub(x) → Sub(y) do not determine the relation. In G-sets with x = G, Sub(x) = {∅, G}, and every non-empty relation G ⇸ G acts as the identity.
+- *L.* Take the family (z, x) ↦ Sub(z × x) over Core(C) × Core(C), B its category of fibres, L := Fun(Core(C), B), and g x := (z ↦ Sub(z × x)). S is the class of the maps r ∘ –.
+- The value of r ∘ – at z = x on the diagonal is r, so r ↦ (r ∘ –) is monic, and r ∘ – ≤ r′ ∘ – iff r ≤ r′. All homs are posets.
 
 So Rel(C) := L_S.
 
-### 2.2 Algebras and bimodules (C21; D33 at n = 1)
+### 2.2 Spans (C22)
 
-Take a groupoid of algebras A in a presentably monoidal object, and the family A ↦ LMod_A of module objects. Let L be its category of fibres. Its homs are Fun(LMod_A, LMod_B). S is the class of colimit-preserving R-linear functors, which is a property.
+- *The first choice fails.* With L built from x ↦ C/x and S the functors Σ_b a*, take C := abelian groups and b ≠ −b. The spans (1, b) and (1, −b) from x to y are not isomorphic, but Σ_b ≅ Σ_{−b} by −1 at every u → x.
+- *L.* Take the family (z, x) ↦ C/(z, x) of spans z ← t → x over Core(C) × Core(C), B its category of fibres, L := Fun(C, B), and g x := (z ↦ C/(z, x)), covariant in z by composition. S is the class of the functors s ∘ – := (t ↦ t ×_x s), for spans x ← s → y. It contains the identity spans and is closed under composition, by associativity of pullbacks.
 
-By Eilenberg–Watts in the ∞-categorical form, BMod_{A,B} → Fun^L(LMod_A, LMod_B) is an equivalence of ∞-categories (Lurie, *Higher Algebra* Thm 4.8.4.1). So the homs of L_S are the bimodules, with all bimodule maps. L_S is the Morita (∞,2)-category, as a sub-object with chosen arrows and full on 2-cells.
+> **Proposition** (review §2.2). For every (∞,1)-category C with pullbacks, natural transformations s ∘ – ⇒ s′ ∘ – in L are the maps of spans s → s′.
 
-Iterating this for E_n-algebras, by Theorem A_k, is D33 in general. That needs the n-fold module categories as a family, which I have not written out.
+*Proof.* The fibration over C that belongs to g x is the free cocartesian fibration on C/x → C. So maps and cells out of it are maps out of C/x over C. A transformation is then a natural family of maps t ×_x s → t ×_x s′ over t and y, that is, maps t ×_x s → s′ over x and y, natural in t ∈ C/x. C/x has the terminal object x, so the family is its value there: a map s → s′ over x and y. ∎ The −1 of the counterexample is not over t.
 
-### 2.3 Spans (C22, D32)
+So **Span(C), with maps of spans as 2-cells, is L_S for every (∞,1)-category C with pullbacks.** Iterated spans (D32) need chosen cells of homs that are not groupoids, and wait for §4.
 
-For a 1-category C with pullbacks:
-- take L := the category of fibres of x ↦ C/x, and S := the functors Σ_b a* for spans x ← s → y;
-- these compose by Beck–Chevalley, and contain the identities;
-- a natural transformation Σ_b a* ⇒ Σ_{b′} a′* gives the map s → s′ obtained from its component at (s, a) after the diagonal. That component is over y by its type, and over x through the second projection.
+### 2.3 Algebras and bimodules (C21; D33 at n = 1)
 
-So span maps form a retract of the natural transformations.
-- **In a 1-category,** together with naturality this is enough: the transformation is determined by that component, by Yoneda in C/x applied to each u → x through u ← s ×_x u. So Span(C) is L_S, with the span maps as its 2-cells.
-- **For an (∞,1)-category C,** a retract of mapping spaces need not be a sub-space (⊤ → S¹ has a retraction). So whether span maps form a full sub-object of the natural transformations is a question, and Theorem A_2 needs it. Span(C) for (∞,1)-categories C, and iterated spans (D32), are left to §3. Haugseng (arXiv:1409.0837) builds them as Segal objects.
+- *The first choice fails.* For a general monoidal 𝒞, being 𝒞-linear is a structure, not a property, and "preserves all colimits" quantifies over all index objects, which no rule can say.
+- *L.* Take 𝒞 as an object ℂ with one point. LMod_A(𝒞) has an action of 𝒞, so it is a fibration over ℂ. Let B be the category of fibres of the family A ↦ LMod_A, and L := Fun(ℂ, B). Its arrows are 𝒞-linear functors, and its 2-cells are linear transformations.
+- S is the locus of the functors that are merely M ⊗_A – for a bimodule M. The part of Eilenberg–Watts that is needed (Lurie, *Higher Algebra* Thm 4.8.4.1) is that maps M ⊗_A – ⇒ N ⊗_A – are the bimodule maps, so no quantifier over colimits occurs.
+
+So the Morita (∞,2)-category is L_S, as a sub-object with chosen arrows and full on 2-cells. D33 for E_n-algebras in general needs §4.
 
 ### 2.4 Set homs (A21; §3.2 of the comparison)
 
-Given K and a family H of sets with composition, the sketch of §3.2 of the comparison builds Act and takes a full image. With Theorem A, take L := the category of fibres of the family k ↦ H(–, k) of sets over K, and S := the H-equivariant maps. This is a property, since H has set homs. The result is the same.
+Given K and a family H of sets with composition, take L := Fun(K, B) with B the category of fibres of the family H over K × K, so that maps are over K. (In the total object Σ_{k₀} H(k₀, k), the automorphisms of k₀ would give more cells between maps.) S is the H-equivariant maps, a property since the homs are sets. The result is the object of the sketch of §3.2 of the comparison, without the Act construction.
 
-## 3. Realisation of a Segal family
+## 3. Realisation of a Segal family of groupoids
 
-### 3.1 What is missing
+### 3.1 The setting
 
-§1.2 step 5 takes every coherence of composition from L. For a family H of homs with only a composition, there is no L. The coherences have to come from the data, and for homs that are not sets this is a Segal family: X → Δ^op, with groupoid fibres X_n and with the Segal maps X_n → X₁ ×_{X₀} … ×_{X₀} X₁ invertible. Here Δ is available: it is the category of fibres of the family of ordinals [n] over ℕ (`directed-classifier.md` §0). (For homs that are ω-categories, X_n takes values in objects, with the same condition.)
+A **Segal family** is a cartesian fibration ∫X → Δ with groupoid fibres X_n whose Segal maps X_n → X₁ ×_{X₀} … ×_{X₀} X₁ are invertible. Δ is the category of fibres of the family of ordinals [n] over ℕ (`directed-classifier.md` §0). f ; g is f first.
 
-### 3.2 The realisation as a localisation
+- E := ∫_{∫X}[n]: objects (σ, i), σ ∈ X_n, i ∈ [n]; an arrow (σ, i) → (σ′, i′) is an arrow σ → σ′ over θ : [n] → [m] with θ(i) ≤ i′. W is the class with θ(i) = i′.
+- **R := E[W⁻¹]**, a first structure. It is the colimit of σ ↦ [n] over ∫X (HTT 3.3.4.3), the realisation of a Segal space as an (∞,1)-category. j : X₀ → R is the inclusion at the 0-simplices.
 
-Let ∫X → Δ be the total object, the Grothendieck construction (row "the total object as a lax colimit", read). Let E := ∫_{∫X} [n]. Its objects are pairs (σ ∈ X_n, i ∈ [n]), and W is its arrows that are cocartesian over ∫X. Put **R := E[W⁻¹]**, a first structure. It is the colimit of σ ↦ ⟦Δⁿ⟧ over ∫X (HTT 3.3.4.3, as recalled in `ordinary-math.md`, checked in G4). This is also the left Kan extension along Δ → objects, which is the realisation of a Segal space as an (∞,1)-category. Let j : X₀ → R be the inclusion at the 0-simplices.
+*Why groupoid fibres.* The vertical arrows of ∫X lie over identities, so they are in W, and R inverts every cell inside the X_n. For homs that are not groupoids this R is wrong (§4). The first version of this note said otherwise in a bracket, and that was a mistake.
 
-### 3.3 Encode–decode
+### 3.2 Theorem B (review §3.2)
 
-- **L1 (the family).** For a point x of X₀, let P_x be the family over E whose fibre at (σ, i) is Dec_x(σ|_[i,n]): the simplices τ of X_{n−i+1} with τ₀ = x and d₀τ = σ|_[i,n]. By the Segal condition this is H(x, σ_i).
-  - Transport along i ≤ i′ in [n] is the face map that deletes the vertices from 1 to i′ − i, that is, composition with σ_{i i′}.
-  - Transport along an arrow of W is restriction along a face that keeps the first vertex, which is invertible by the Segal condition.
+The first version used arrows *out of* x, with final segments [i, n]. These are not functorial in (σ, i): for θ(i) < i′ no map [i, n] → [i′, m] gives the transport. The review uses arrows *into* y, with initial segments.
 
-  *To be shown:* that this is a fibration over E, written as a total object over Δ with the mixed variance displayed. Then P_x descends to P̄_x over R, by (effective) at ≡, exactly as T descends to B in `directed-classifier.md`.
-- **L2 (freeness).** P̄_x is the free fibration on the point (x, 0, s₀x). So for every fibration F over R, maps of fibrations P̄_x → F are the points of F over j(x).
-  - *Sketch.* Maps over R are maps over E, since families over a localisation are a full sub-object.
-  - A map P_x → F|_E is determined on the fibre over (σ, i) by its value on the generic simplex: τ is the transport of s₀x along the edge τ_{0,1} …, and then along W.
-  - This is steps 1 to 3 of Theorem 1 of `directed-classifier.md`, with the simplices of X in place of the stages. Writing it uses the Segal condition at every level, and that is where the coherences come from.
+- **r : E → ∫X,** (σ, i) ↦ σ|_[0,i]. θ with θ(i) ≤ i′ restricts to [i] → [i′], and σ|_[0,i] = (θ|)*(σ′|_[0,i′]). So r is a functor.
+- **Dec over ∫X:** ρ ↦ {ρ⁺ ∈ X_{i+1} : ρ⁺|_[0,i] = ρ, last vertex y}, cartesian by – ⋆ [0] : Δ → Δ. It is the total object of the simplicial groupoid i ↦ X_{i+1} ×_{X₀} {y}, mapped to ∫X. That map is a cartesian fibration with groupoid fibres, since a cartesian lift over Δ is cartesian over ∫X.
+- **Q := r*Dec.** Q(σ, i) = {τ ∈ X_{i+1} : τ|_[0,i] = σ|_[0,i], τ_{i+1} = y} ≃ X₁(σ_i, y), by the Segal condition. Transport along θ is restriction along θ|_[i] ⋆ [0]. On W, this map [i+1] → [i′+1] sends i ↦ i′ and i + 1 ↦ i′ + 1, so it is the identity of X₁(σ_i, y), and invertible.
 
-With L1 and L2, Lemma 1 of `descent-and-what-it-gives.md` gives Hom_R(j x, y) ≃ P̄_x(y). So Hom_R(j x, j y) ≃ H(x, y). The objects are merely in j(X₀), by (img) as in §1.3. Core(R) is the completion of X₀, as in Rezk's completion.
+> **Theorem B.** Let X be a Segal family with groupoid fibres. Then Q descends to Q̄ over R, and Q̄ ≃ R ↓ y. So **Hom_R(j x, j y) ≃ X₁(x, y)**, and Core(R) is the completion of X₀.
 
-*Status.* L1 is a construction with no step I expect to fail: Δ, total objects and localisations are all on the sheet or derived. L2 is the encode–decode, and it is the real work. I have not written either in full.
+*Proof* (review §3.2, steps 1 to 4).
+- *Decode.* On Q there are two functors to E, a := (τ, i) and b := (τ, i + 1), with an arrow a → b. In R, a ≅ (σ, i) and b ≅ y by arrows of W, naturally. This gives D : Q̄ → R ↓ y, a map of cartesian fibrations.
+- *Encode.* R ↓ y is the free cartesian fibration on 1_y. Let e(1_y) := s_y, the degenerate 1-simplex in Q(y, 0).
+- *D ∘ e ≡ 1* at 1_y, and *e ∘ D ≡ 1*, since restriction along [i] ⋆ [0] → [i + 1] ⋆ [0] followed by the degeneracy is the identity of [i + 1].
+- *Objects.* Every (σ, i) is joined by an arrow of W to (σ_i, 0), and (img) gives that R has no other objects. ∎
 
-## 4. Standard 14
+### 3.3 The independent reading
 
-- **Statement 1** is a theorem (§1). The sheet stays as it is. The line in §2.5 of the comparison, "a full image has too many arrows", is right, and the answer is the staged construction, not a rule.
-- **Statement 2.** The proof is reduced to L1 and L2, and the next step is to write them. If L2 does not go through, the statement it uses is that a family over E with invertible transport along W, which is free over E relative to W, descends to a free family over E[W⁻¹].
-  - That is (effective) at ≡ for a localisation, already used for B.
-  - It is also Lemma 1 of `descent-and-what-it-gives.md`.
+Asked by the coordinator to read Theorem B critically before taking it over. I tried to break it at the two places the review names, and at step 3.
 
-  So I expect no new rule. A model in which the realisation has the wrong homs would have to break descent for localisations, and every known model satisfies that.
-- *Why not take "Segal families have realisations" as a rule.* It would be a rule about one shape, Δ, and it would not explain the others: iterated spans need Θ_n, and Gray-type data need cubes. If something has to be added, it should be (effective) for a localisation of a total object, which covers all of them.
+1. **Descent of Q along W.** E[W⁻¹] is the pseudo pushout of E ← W ⊗ I → W, where W ⊂ [I, E] is the locus of the arrows in W, the left map is evaluation and the right one is the projection. "θ(i) = i′" is a property of an arrow, so W is a locus.
+   - By (effective⁻) at ≡, a cartesian family over R is a family over E, a family over W, and an equivalence of their pullbacks to W ⊗ I.
+   - Over the cylinder W ⊗ I, by (DESC-maps) at →, a family with invertible transport along I is the pullback of its end 0.
+   - So a family over E with invertible transport along W descends, uniquely. Q is such a family. ✓
+2. **Maps over R are maps over E.** This uses the same two steps for maps. Over W ⊗ I, a map between families with invertible transport is determined by its end 0, since h₁ ∘ t ≡ t′ ∘ h₀ with t and t′ invertible. ✓
+3. **D ∘ e ≡ 1, written out.** D(s_y) is the arrow (s₀y, 0) → (s₀y, 1) of E, between these isomorphisms in R:
+   - u : (y, 0) → (s₀y, 0), the inclusion of vertex 0, which identifies a with (σ, i) = (y, 0);
+   - v : (y, 0) → (s₀y, 1), the inclusion of vertex 1, which identifies b with y.
 
-## 5. Items
+   The degeneracy gives w₀ : (s₀y, 0) → (y, 0) and w₁ : (s₀y, 1) → (y, 0), both in W. The triangle (s₀y, 0) → (s₀y, 1) → (y, 0) equals w₀, since it is one arrow of ∫X. So D(s_y) = v⁻¹ ∘ w₁⁻¹ ∘ w₀ ∘ u = (w₁ ∘ v)⁻¹ ∘ (w₀ ∘ u) = 1, as w₁ ∘ v and w₀ ∘ u lie over identities of [0]. ✓
+4. **e ∘ D ≡ 1, written out.** Transporting s_y back along the W-arrow (y, 0) → (τ, i + 1) gives s_{i+1}τ ∈ X_{i+2}, the simplex that repeats the last vertex. Restricting along a → b keeps the vertices 0, …, i and i + 2, and d_{i+1} s_{i+1} τ = τ. ✓
+
+No break found. Lemma F and Lemma G (§§1.2, 1.4) were read in the same way: F is the statement that a monic map with a section is invertible, read over the pieces; G is (cells) applied to a monic map that is surjective on cells of every dimension. Both hold.
+
+*Rules used by Theorem B:* Δ and total objects, first structures for R, (effective) at ≡ in its cartesian form with (DESC-maps), free fibrations, and (img) for the objects. No new rule is needed.
+
+## 4. Homs that are ω-categories
+
+This is the case of C20 (framed bicategories), D32 (iterated spans) and D33 (higher Morita categories), and of H2 beyond groupoid homs. First findings, 2026-12-23; the proof is not done.
+
+### 4.1 Which form of composition data is "the homs of an object"
+
+- **Cartesian (pseudo).** Inside an object, interchange is an equation (sheet §2: "a directed cell across objects and an equation inside a hom"). So the homs of an object compose by Hom(y, z) × Hom(x, y) → Hom(x, z). The data are a **Segal family of ω-categories**: a cartesian fibration ∫X → Δ with fibres X_n that are objects, X₀ a groupoid, and invertible Segal maps for ×. This is the form to realise.
+- **Gray (⊗).** Composition by H(y, z) ⊗ H(x, y) → H(x, z) with directed interchangers is the shape of the ambient 𝒦 of objects and lax cells, not of an object. No object has it unless its interchangers are invertible. Then it is the cartesian form, reached by inverting the mixed cells, which (prod) does for products. So the Gray form needs no statement of its own: its realisation as an object is the realisation of its cartesian quotient.
+- **Lax.** Lax functors are the row of §2.6 of the comparison, a different question.
+
+So the statement wanted is: *a Segal family of ω-categories, with X₀ a groupoid, has an object R with Hom_R(j x, j y) ≃ X₁(x, y), and Core(R) the completion of X₀.*
+
+### 4.2 Why the R of §3 loses the cells
+
+R of §3 is the colimit of σ ↦ [n] over ∫X, that is, the coend ∫^n X_n × [n] with the **cartesian** weight.
+
+Let β : f ⇒ f′ be a cell of X₁ between edges x → y. In X₁ × [1] the two composites around the square of β and 0 → 1 are both the cell (β, 0 → 1), so the square commutes. In the coend, (β, 0) and (β, 1) are identified with cells of X₀, which are invertible. So f ≅ f′. This is the inversion that the review saw in §3.1.
+
+The weight has to be the Gray tensor. The kernel's cotensor [A, C] is the residual of ⊗: its arrows are lax squares, sheet §6. So the nerve n ↦ [[n], C] ×_{C^{n+1}} Core(C)^{n+1} is right adjoint to the coend **R := ∫^n X_n ⊗ [n]**. There, β ⊗ (0 → 1) is a square with a directed filler. Its sides at the ends are cells of X₀, so by (tensor) it is a 2-cell f ⇒ f′. R is a first structure: its entry is a map out of the total object of n ↦ X_n ⊗ [n], with cells of type ≡ for the identifications of the coend.
+
+*The nerve is Segal for ×.* A cell of N(C)_2 is three lax naturality cells α, β, γ on the edges of [2] with a cell γ ≅ β ∗ α, which is invertible: it is the functoriality of a transformation on a composite. So N(C)_2 ≃ N(C)_1 ×_{Core C} N(C)_1, and the adjunction is between Segal families.
+
+### 4.3 A route that fails: Theorem A′ in a category of presheaves
+
+Let R₀ be the realisation of the fibrewise core X^≃, by Theorem B. Let Q_x be the family of §3.2 with ω-category fibres X₁(z, x), over R₀. Postcomposition gives Φ : X₁(x, y) → Fib_{R₀}(Q_x, Q_y), and evaluation at 1_x is a retraction of it. So:
+- the fibrewise core of Q_x is R₀ ↓ x, by Theorem B;
+- Φ is a split monomorphism.
+
+But Theorem A′ needs Φ **monic**, and a split monomorphism of objects need not be one (⊤ → S¹). The automorphisms of Φ(h) over R₀ have components fixed by their value at 1_x. Their naturality cells along the *non-invertible* cells of X₁(z, x) are further data, which R₀ does not see. So Theorem A′ does not apply with this L. A target that sees those cells would be a category of fibrations over R itself, which is what is being built.
+
+### 4.4 The route to try: Theorem B with the Gray weight
+
+- **C1.** Write R := ∫^n X_n ⊗ [n] as a localisation of a total object E^⊗, as §3 writes the cartesian one as E[W⁻¹]. Show that the family Q^ω with fibres Q^ω(σ, i) = X_{i+1}(σ|_[0,i], –, y), the ω-category version of Q, descends to it. Its transport along the 2-cells β ⊗ (0 → 1) is whiskering by β, read through (tensor).
+- **C2.** Show that Q^ω is free on 1_y, as in Theorem B. The decode map a → b of §3.2 is unchanged. Cells of the fibres are carried along it by the cotensor.
+
+Both use only first structures, (effective), (tensor) and free fibrations. If C1 cannot be done with a localisation, the statement needed is descent over the coend, which is (effective) over a colimit that the kernel already forms. So I expect no new rule. Standard 14 is met in either case: the realisation gives the rows C20, D32 and D33.
+
+## 5. Standard 14
+
+- **Statement 1** is a theorem: Theorems A, A′ and A_k (§1). The sheet stays as it is. The line in §2.5 of the comparison, "a full image has too many arrows", is right, and the answer is the staged construction, not a rule.
+- **Statement 2, for groupoid homs,** is a theorem: Theorem B (§3). Nothing is added.
+- *Why not take "Segal families have realisations" as a rule.* It would be a rule about one shape, Δ, and would not explain iterated spans (Θ_n) or Gray-type data (cubes). For ω-category homs the question is open (§4). If something has to be added there, it should be stated for the weighted colimits that the kernel already forms, not for one shape.
+
+## 6. Items
 
 | Item | Owner |
 |---|---|
-| A reading of §1, Theorem A and A_k | the coordinator is asked to name a reader |
-| L1 and L2 of §3, written in full | this thread, next |
-| Span(C) for (∞,1)-categories C: are span maps a sub-object of the natural transformations between pull-push functors? (§2.3) If not, spans need §3 | this thread, with §3 |
-| n-fold module categories for D33, by A_k | this thread, after §3 |
+| Theorems A, A′, A_k, Lemmas F, G and the examples of §2 | **read**: `reviews/objects-from-homs-check-2026-12-23.md`, with its corrections written in |
+| Theorem B | read twice: the review, and §3.3 here |
+| Homs that are ω-categories: C1 and C2 of §4.4 (§4.1 settles which form) | this thread, next |
+| n-fold module categories for D33, and iterated spans for D32 | this thread, with §4 |

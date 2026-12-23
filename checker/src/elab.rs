@@ -497,7 +497,8 @@ impl Elab {
                 let ts = self.ck.infer(s)?;
                 let n = match self.ck.st.tyv(ts) {
                     Ty::Multi(ins, _) => ins.len() as u32,
-                    _ => 1,
+                    Ty::Arr(b, _, _) if b == self.ck.st.star => 1,
+                    _ => return Err("a gap is named only at a cell between maps or multimaps; a cell above it is written ->".into()),
                 };
                 let t = if *g == n { self.ck.st.arr(ts, s, u) } else { self.ck.st.ty(Ty::Gap(*g, ts, s, u)) };
                 self.ck.check_ty(t)?;

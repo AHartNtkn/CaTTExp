@@ -64,6 +64,6 @@ Proof. vm_compute. reflexivity. Qed.
 Example d2_cells : map (fun i => is_eqv (typed Cx (hd s_lift_cell false 1 i E2 deg2))) [2; 3; 4; 5; 6] = [true; true; true; true; true].
 Proof. vm_compute. reflexivity. Qed.
 (* (unit): the lift at the universal structure of C₁C is the identity *)
-Example C1_unit : checks Cx (hd s_unit false 1 1 E1 (ids 1))
+Example C1_unit : checks Cx (uunit false 1 1 (sig E1))
   (eqv (arr star C1 C1) (hd s_lift false 1 1 E1 (subs [var 0; C1; src; tgt; ucell])) (one C1)) = true.
 Proof. vm_compute. reflexivity. Qed.

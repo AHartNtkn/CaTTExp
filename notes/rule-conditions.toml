@@ -298,7 +298,7 @@ conditions = [
 
 [[rule]]
 name = "planar trees"
-read = "af6ee656bc30"
+read = "878e93893d2e"
 proof = "notes/one-pasting-rule.md"
 proves = "**Proposition 1.**"
 where = ["**Planar pasting contexts.** Multimaps have no coherence rule of their own."]
@@ -554,7 +554,7 @@ conditions = [
 
 [[rule]]
 name = "effective"
-read = "b6c20f7de692"
+read = "8f5f003c8ee4"
 proof = "notes/descent-is-effectivity.md"
 proves = "> **Proposition 9.** (effective)ᴾ gives (effective)⁺ in the form of the sheet, and conversely."
 where = ["**Side.** A cell between maps W → C stands in the gap after W or before it"]

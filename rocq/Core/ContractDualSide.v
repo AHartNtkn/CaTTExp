@@ -15,6 +15,8 @@ Local Notation ren := GrayDual.ren.
 
 (* Types of cells over ⋆: first levels of →, then levels of ≡ *)
 Fixpoint proper {K} (A : Ty K) : bool := match A with star => true | arr B _ _ => all_arrows B | eqv B _ _ => proper B | arrg _ _ _ (S _) => false end.
+Lemma proper_low {K} (A : Ty K) : proper A = true -> low_gaps A = true.
+Proof. induction A as [|B IH t u [|g]|B IH t u]; cbn; auto; intros h; [now apply last_low, all_last|discriminate]. Qed.
 Lemma proper_arrows {K} (A : Ty K) : all_arrows A = true -> proper A = true. Proof. now destruct A as [|? ? ? []|]. Qed.
 Lemma proper_last {K} (A : Ty K) : proper A = true -> last_gaps A = true.
 Proof. induction A as [|B IH t u [|g]|B IH t u]; cbn; auto; try discriminate; intros h; exact (all_last B h). Qed.
@@ -287,11 +289,11 @@ Proof.
     destruct good as [-> [-> [-> [-> [pA [[row pf] [dc [gA0 [L gq]]]]]]]]]. change (d_ctx D [] (d_ty A (d_ctx G0 [] (d_ty A0 (d_sub keep d_nil))))) with (index D A G0 A0 keep) in *. set (ix := index D A G0 A0 keep) in *.
     destruct (refl_shape cell T ix) eqn:e1; [|destruct (arrow_shape cell T ix) eqn:e2].
     + destruct (refl_shape_spec cell T ix e1) as [H [ls' [rest [e [g f]]]]]. pose proof e as e'. unfold ix, index in e'. injection e' as eD _ eA _. assert (pH : proper H = true) by (rewrite eA in pA; exact pA).
-      rewrite e in e1 |- *. rewrite eD in L. rewrite (refl_image cell T name_of name_of_cell terms H ls' _ q e1 g L), <- e.
+      rewrite e in e1 |- *. rewrite eD in L. rewrite (refl_image cell T name_of name_of_cell terms H ls' _ q (proper_low H pH) e1 g L), <- e.
       destruct (refl_former (D_ty H) (var (len (poles H))) (proj2 (proper_dual H) pH)) as [ix' [q' [e3 there]]]. rewrite e3. cbn [subst_tm].
       apply dual_values; [exact (there _)|intros o; reflexivity|]. rewrite (refl_value _ _ _ _ (proj2 (proper_dual H) pH) e3), (refl_value _ _ _ _ pH f), dim_D. apply identity_ren.
     + destruct (arrow_shape_spec cell T ix e2) as [H [ls' [rest [e [g f]]]]]. pose proof e as e'. unfold ix, index in e'. injection e' as eD _ eA _. assert (pH : all_arrows H = true) by (rewrite eA in pA; exact pA).
-      rewrite e in e1, e2 |- *. rewrite eD in L. rewrite (arrow_image cell T name_of name_of_cell terms H _ ls' _ q e1 e2 g L), <- e.
+      rewrite e in e1, e2 |- *. rewrite eD in L. rewrite (arrow_image cell T name_of name_of_cell terms H _ ls' _ q (last_low _ (all_last H pH)) e1 e2 g L), <- e.
       pose proof (proj1 (proper_dual H) pH) as pH'.
       assert (form : exists ix' q', turned_arrow cell (D_ty H) (var (len (poles H))) (var (S (len (poles H)))) (var (S (S (len (poles H))))) = former (cell plain_name) ix' q' /\
         (forall q'' o, GraySupport.var_at (read_tm (former (cell plain_name) ix' q'')) o = false) /\ forall q'', top_ (read_tm (former (cell plain_name) ix' q'')) = identity_value (dim (D_ty H))).

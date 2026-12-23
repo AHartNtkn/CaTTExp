@@ -31,7 +31,7 @@
    the note asks for words. For pure ends and the true V_∞ in (i′) this should add
    nothing, but [same_value] is a parameter, so it is not proved. *)
 From Stdlib Require Import Arith.PeanoNat Bool.Bool Lists.List Lia.
-From CaTTExp Require Import Core.Syntax Core.Typing Core.Subst Core.Words Core.SurfaceTheory Core.Contract Core.ArrowLaws Core.SortedWords Core.PastingTree.
+From CaTTExp Require Import Core.Syntax Core.Typing Core.Subst Core.Cells Core.CellsTyped Core.Words Core.SurfaceTheory Core.Contract Core.ArrowLaws Core.SortedWords Core.PastingTree.
 Import ListNotations.
 
 (* ** A larger relation gives a larger theory *)
@@ -293,12 +293,14 @@ Lemma between_scope b D t A l r : inhabited (ok_ctx K T D) -> in_T D t (between 
 Proof.
   intros [g] [d]. pose proof (ty_scope K T _ _ (typed_type K T D t _ g d)) as sc. destruct b; cbn [between ty_in] in sc; now parts.
 Qed.
-Lemma trivial_subst b (D : Ctx K) (A : Ty K) l r s : sub_len r = len D -> ty_in (len D) A = true /\ tm_in (len D) l = true ->
+Lemma between_lists b D t A l r : inhabited (ok_ctx K T D) -> in_T D t (between b A l r) -> lists_at false A = true.
+Proof. intros [g] [d]. pose proof (typed_type K T D t _ g d) as ty. destruct b; cbn [between] in ty; inversion ty; subst; eapply typed_lists; eassumption. Qed.
+Lemma trivial_subst b (D : Ctx K) (A : Ty K) l r s : lists_at false A = true -> sub_len r = len D -> ty_in (len D) A = true /\ tm_in (len D) l = true ->
   subst_tm (trivial b A l r) s = trivial b A l (compose r s).
 Proof.
-  intros size [a h]. destruct b; cbn [trivial].
+  intros lA size [a h]. destruct b; cbn [trivial].
   - rewrite (proj1 (proj2 assoc)) by (rewrite size; now apply identity_scope). reflexivity.
-  - rewrite refl_subst, (proj1 assoc), (proj1 (proj2 assoc)) by now rewrite size. reflexivity.
+  - rewrite refl_subst by (now apply lists_subst). rewrite (proj1 assoc), (proj1 (proj2 assoc)) by now rewrite size. reflexivity.
 Qed.
 Theorem clauses_subst P t u s : clauses (context_with P) (typed_with P) (approx K T P comparable) t u -> clauses (context_with P) (typed_with P) (approx K T P comparable) (subst_tm t s) (subst_tm u s).
 Proof.
@@ -317,8 +319,8 @@ Proof.
     apply (clause_sorted _ _ _ G); [exact g|exact e|now rewrite compose_len].
   - pose proof (sf_tm_scope _ _ _ _ _ _ _ tw) as sc. pose proof (tm_scope _ _ _ _ _ x) as sc'. rewrite !(proj1 (proj2 assoc)) by now rewrite size.
     apply (clause_linear _ _ _ D A); auto; try (now constructor). now rewrite compose_len.
-  - rewrite (trivial_subst b D A l r s) by eauto using between_scope. apply clause_plain; auto. now rewrite compose_len.
-  - rewrite (trivial_subst b D A l r s) by eauto using between_scope. apply clause_via; auto. now rewrite compose_len.
+  - rewrite (trivial_subst b D A l r s) by eauto using between_scope, between_lists. apply clause_plain; auto. now rewrite compose_len.
+  - rewrite (trivial_subst b D A l r s) by eauto using between_scope, between_lists. apply clause_via; auto. now rewrite compose_len.
 Qed.
 Theorem surface_subst t u s : surface t u -> surface (subst_tm t s) (subst_tm u s).
 Proof. intros h. apply surface_fixed, clauses_subst, surface_fixed, h. Qed.

@@ -4,7 +4,7 @@ The whole kernel on one page: its syntax, its judgments and its rules, with the 
 
 ## The assumptions
 
-The kernel makes twelve assumptions, on top of contexts, substitution and operation symbols (§1). Everything else in the notes and chapters is a definition or is derived from them.
+The kernel makes eleven assumptions, on top of contexts, substitution and operation symbols (§1). Everything else in the notes and chapters is a definition or is derived from them.
 
 1. **(coh′), coherence** (§§2, 4, 8). Every pasting diagram has a composite, and two ways to write the same cell of a diagram are joined by an invertible cell. Interchange of cells across an object is a directed cell. A cell of type ≡ in the context may be contracted to an identity first.
 2. **(coh-β)** (§4). A term given by contracting a cell of type ≡ has, at the identity, the value it was given there.
@@ -13,19 +13,17 @@ The kernel makes twelve assumptions, on top of contexts, substitution and operat
 5. **Last structures** (§6). Dually, for a signature whose entries all start from the object there is an object with the structure and an essentially unique morphism from every other one. Examples are limits, function objects, streams and the core.
 6. **(nat)** (§6). To give a cell for every morphism out of a structure, it is enough to give it for the identity, if its type is covariant. So every term is natural.
 7. **(nat-β)** (§6). At the identity, the cell that (nat) gives is the one that was put in.
-8. **(tensor)** (§8). The tensor of free objects on pasting diagrams is free on the tuples of their cells. So a map out of ⟦D¹⟧ ⊗ ⟦D¹⟧ is a lax square.
-9. **(prod)** (§8). The product is the tensor with its mixed cells inverted.
-10. **(img)** (§6). A full image has no objects besides those it was made from.
-11. **(cells)** (§6). A map that is an equivalence on cells of every dimension is an equivalence.
-12. **(effective), descent** (§7). Families on the pieces of a glued object, with a map between them over the overlap, glue to a family on the whole that restricts to the given ones.
+8. **(prod)** (§8). The product is the tensor with its mixed cells inverted.
+9. **(img)** (§6). A full image has no objects besides those it was made from.
+10. **(cells)** (§6). A map that is an equivalence on cells of every dimension is an equivalence.
+11. **(effective), descent** (§7). Families on the pieces of a glued object, with a map between them over the overlap, glue to a family on the whole that restricts to the given ones.
 
 *How they are counted.* One assumption is one statement made for one reason, even if it has several rules or cases. Other ways to count give other numbers, so these are the places where it matters:
-- 4 and 5 each stand for the rules (form), (lift), (unit) and (unit-β), for every signature of their kind. The forms with inputs beside the carrier belong to them: (shape), which says that a k-cell between multimaps is a multimap with one more input ⟦Dᵏ⟧, to 4, and lists of inputs for function objects to 5. (shape) could be counted by itself, which would make thirteen.
+- 4 and 5 each stand for the rules (form), (lift), (unit) and (unit-β), for every signature of their kind. The forms with inputs beside the carrier belong to them: (arrow), which says what a cell between multimaps with the free arrow ⟦D¹⟧ as an input is, to 4, and lists of inputs for function objects to 5. (arrow) could be counted by itself, which would make twelve. It is a family of cases, one for each dimension j ≥ 0 of the cell. No case with j ≥ 1 follows from the other rules and cases (`notes/reviews/free-arrow-check-2026-12-23.md` §4).
 - 5 includes a clause about what an entry may start from: X.N, the object extended by a fixed family.
 - 3 covers objects and cells in one rule. It gives the cell of type ≡ and the cell that relates it to the arrow.
-- 9 has two independent cases, no factors and two factors. The others follow.
-- 12 has two independent cases, gluing along an equivalence (≡) and along any map (→).
-- 8 is a family of cases. All follow from the pairs (D¹, Dʲ), j ≥ 1, and no finite number of them is enough (`notes/tensor-rule-independence.md`).
+- 8 has two independent cases, no factors and two factors. The others follow.
+- 11 has two independent cases, gluing along an equivalence (≡) and along any map (→).
 
 Fibrations (§7), invertibility and `grpd_k` (§4), and `trunc n` (§9) are definitions, and opaque definitions (§5) only hide terms. None of them is an assumption.
 
@@ -124,7 +122,7 @@ Induction along c : a ≡ b, inverses, composites, and closure of invertibility 
 
 ## 5. Operation symbols and opaque definitions (ch. 1 §1.6)
 
-An operation symbol h has an arity context Γ_h, a type A_h and a decidable validity test. Its rule is (op). These are all of them: (img) and (cells) (§6), descent, (effective) (§7), (prod) and (tensor) (§8), and the opaque definitions below.
+An operation symbol h has an arity context Γ_h, a type A_h and a decidable validity test. Its rule is (op). These are all of them: (img) and (cells) (§6), descent, (effective) (§7), (prod) (§8), and the opaque definitions below.
 
 A user cannot add an assumption to the signature. Assumptions are context variables. A user can add an **opaque definition**: a constant, possibly with parameters, whose type is checked once and whose body no rule can see. It is an operation symbol o. All that a rule can read about it is its arity Δ_o and its type B_o, which may mention earlier opaque definitions. A new body of the same type leaves every use of o valid. The body may not be a single variable: contraction (§4) looks at whether an end of a cell is a variable, so with such a body a use of o could contract differently after o is replaced by its body. Data about o, such as its invertibility or an object datum, are exported as further opaque definitions.
 
@@ -203,18 +201,23 @@ A conclusion that is a structure or a morphism stands for one term for each carr
 
 **Notation.** The first structure is μΔ, with υ written η and [σ] written rec_σ. It is the **initial model**. The last structure is ∀Δ. If all targets of Δ are over Γ, Δ is called a **cone**. Its carrier is written W and is called the apex, ∀Δ is its **limit**, υ is written π and [c] is written Λc. For f : V → W, c ∘ f is the cone c with f put before it. A last structure with the carrier in a target is a **coinductive object**. A cell written ≅ is of type ≡.
 
-**Inputs beside the carrier.** Multimaps have several inputs, and (lift) and (unit) have to say what they mean when the first or last structure is one of them. Two cases are enough, the disks and the residuals:
+**Inputs beside the carrier.** Multimaps have several inputs, and (lift) and (unit) have to say what they mean when the first or last structure is one of them. Two cases are enough, the free arrow and the residuals. Let I := ⟦D¹⟧ be the free arrow, the first structure of two points and an arrow i : 0 → 1.
 ```
-(lift)     α a k-cell between multimaps (X⃗, Y⃗ ▸ A), in the gap after X⃗,  k ≥ 1
-                                               ⟹  [α] : (X⃗, ⟦Dᵏ⟧, Y⃗ ▸ A),    [α]|_{Dᵏ} ≡ α
+(lift)     j = 0:  p, q : (X⃗, Y⃗ ▸ A),  r : p → q in the gap after X⃗
+                                               ⟹  [p, q, r] : (X⃗, I, Y⃗ ▸ A)
+           j ≥ 1:  s, t parallel (j−1)-cells between multimaps (X⃗, I, Y⃗ ▸ A), in the gap after X⃗,
+                   p : s[0] → t[0],  q : s[1] → t[1],  r : ∂ᵢ(s, t; p, q)
+                                               ⟹  [p, q, r] : s → t
+                   in both,  [p, q, r][0] ≡ p,  [p, q, r][1] ≡ q,  [p, q, r][i] ≡ r
            σ : (A, W₁, …, Wₙ ▸ C),  n ≥ 0      ⟹  [σ] : (W₁, …, Wₙ ▸ A\C),    [σ] ; υ ≡ σ,    and the same for C/A
 (unit), (unit-β)   the same, where h is
-           a multimap f : (X⃗, ⟦Dᵏ⟧, Y⃗ ▸ A)  with cells  κ : f|_{Dᵏ} ≡ α,        (f, κ) contracted to [α] with the cells of (lift)
+           a c : (X⃗, I, Y⃗ ▸ A)  or  c : s → t  with cells  κ₀ : c[0] ≡ p,  κ₁ : c[1] ≡ q,  κᵢ : c[i] ≡ r,
+                                                             (c, κ₀, κ₁, κᵢ) contracted to [p, q, r] with the cells of (lift)
            a multimap f : (W₁, …, Wₙ ▸ A\C)  with a cell  κ : f ; υ ≡ σ,        (f, κ) contracted to [σ] with the cell of (lift)
 ```
-Here υ : (A, A\C ▸ C) is the evaluation, and f ; υ is υ with f in its slot. At κ := refl this gives [f|_{Dᵏ}] ≡ f and [f ; υ] ≡ f. For a disk, κ and the cells of (lift) are one for each cell of Dᵏ.
+The first case is called (arrow). c[0], c[1] and c[i] are c with the cells of I put into the slot of I. For a j-cell c the first two are j-cells, and c[i] is a (j+1)-cell, the total cell of c and i, which stand in neighbouring gaps. ∂ᵢ is a displayed type over s, t, p, q such that c[i] : ∂ᵢ(s, t; c[0], c[1]) for the generic c is an operation, which SC checks. At j = 1 it is s[i] · q → p · t[i], a square with a directed filler (formulas: ch. 5 §5.3.1). The cell κᵢ and the last cell of (lift) have the left side moved along the two cells before. At c := [p, q, r] with p := c[0], q := c[1], r := c[i] and κ := refl this gives [c[0], c[1], c[i]] ≡ c. In words: *a j-cell between multimaps with one more input I is a cylinder: its two ends and the cell between them.* What is contracted is c with all three cells, so r is part of the data and nothing says that it is unique.
 
-f|_{Dᵏ} is the restriction of f to the cells of Dᵏ. Its components at a cell are moved by one coherence along the components at its two ends. The first case says that a k-cell between multimaps is a multimap with one more input ⟦Dᵏ⟧. It is called (shape), and by it what the rule says about maps holds for cells of every dimension. The second case says that A\C is the residual for lists of inputs too. Everything else is derived by currying the other inputs away (§11): the input ⟦D⁰⟧, other first structures, and all other limits on a list.
+The second case says that A\C is the residual for lists of inputs too. Here υ : (A, A\C ▸ C) is the evaluation, and f ; υ is υ with f in its slot. At κ := refl this gives [f ; υ] ≡ f. Everything else is derived (§11): that a k-cell between multimaps is a multimap with one more input ⟦Dᵏ⟧, (shape), so that what the rule says about maps holds for cells of every dimension; that the tensor of free objects is free on the tuples of their cells, (tensor); and, by currying the other inputs away, the input ⟦D⁰⟧, other first structures, and all other limits on a list.
 
 **Diagrams as inputs.** Let Θ be a finite list of points and cells, of type → or ≡, whose boundaries are parallel terms over the earlier ones. The free object ⟦Θ⟧ is the first structure of Θ, with the points placed as x : ( ▸ X). A Θ-diagram in the multimaps (L, –, R ▸ A) is the same as a multimap (L, ⟦Θ⟧, R ▸ A) (§11).
 
@@ -338,14 +341,7 @@ With one input, T is a chain and this is §2. **f ∘ ⟪L, g, R⟫** is notatio
 ```
 So a product is the tensor with its mixed cells inverted. The map is the lift of the projections (A₁, …, Aₙ ▸ Aᵢ), which discard the other inputs by the case n = 0, so the cases are read in order of n. The case n = 0 is called (A1): the map from the unit μ(X, x : ( ▸ X)) to ⊤ is invertible. The case n = 2 is called (C1′). These two are what is assumed: n = 1 is derivable, and n ≥ 3 follows from n = 2 (`notes/what-could-still-go.md` §3a, read). The rule is stated for every n because it is one statement. Neither case follows from the other rules (the models 𝒢 and 𝒬 there).
 
-**Tensors of shapes.** One operation, for globular pasting contexts Θ₁, …, Θₙ, n ≥ 1, gives an element of Inv of a canonical map.
-```
-(tensor)   Ξ has one entry e_a⃗ for each a⃗ = (a₁, …, aₙ), aᵢ an entry of Θᵢ
-                             ⟹   Inv( [a₁ ⊗ … ⊗ aₙ] : ⟦Ξ⟧ → ⟦Θ₁⟧ ⊗ … ⊗ ⟦Θₙ⟧ )
-```
-So the tensor of free objects is free on the pairs of their cells. Here a₁ ⊗ … ⊗ aₙ is the total cell, of dimension Σ dim aᵢ, of the tree with the vertices a₁, …, aₙ, which have no inputs, under one vertex for the universal multimap (⟦Θ₁⟧, …, ⟦Θₙ⟧ ▸ ⟦Θ₁⟧ ⊗ … ⊗ ⟦Θₙ⟧). It is a coherence of the operation case. Ξ is a finite list of cells as in *Diagrams as inputs* (§6), in an order by dimension. It is displayed, and the one condition on it is that these cells are a structure of Ξ, which the coherence rule checks by SC. For Θ₁ = Θ₂ = D¹, Ξ is a square with a lax cell in it, so a multimap (⟦D¹⟧, ⟦D¹⟧ ▸ A) is a lax square of A. What is assumed are the cases (D¹, Dʲ), j ≥ 1. The other pairs of disks follow by induction (`notes/reviews/cells-of-structures-design-check-2026-12-23.md` §1.2), and from them all pasting contexts (ch. 8 §8.4). For n = 1 the map is [υ] ≡ 1. The rule is stated for every list because it is one statement. That a diagram of one Θ is a multimap out of ⟦Θ⟧ is no case of it, but of (lift) (§6).
-
-With the rule for maps it says what an arrow into a limit is: an arrow into the limit without its last cell r, with a cell that fills the square of the arrow and r (§11).
+**Tensors of shapes.** Nothing is assumed about them. That ⟦D¹⟧ ⊗ ⟦D¹⟧ is a square with a directed cell in it, and what an arrow into a limit is, follow from (arrow): (tensor), (lift→) in §11.
 
 ## 9. h-levels (ch. 9 §9.1)
 
@@ -384,7 +380,7 @@ Coherence insertion, tactics and every other producer of kernel terms are untrus
 | §8: multimaps, composition over two-vertex trees | own table, with a list of objects as an object | yes |
 | §8: coherences over planar trees | own tables, at dimension 2, without gaps or the input word | no |
 | §8: (prod) | no | no |
-| §8: (tensor) | the context Ξ only, at the cases (D¹, Dʲ), j ≤ 3. An own table has the rule that (tensor) replaced, (lift) at arrows into a limit for k = 1, 2 | no |
+| §6: (arrow) | no. Of the derived (tensor) it has the context Ξ, at (D¹, Dʲ), j ≤ 3, and an own table has (lift) at arrows into a limit for k = 1, 2 | no |
 | §9: `trunc n` | no | no: a mark with a filler, in a few cases |
 
 What the native checker accepts beyond the kernel is listed in `checker/README.md`.
@@ -408,7 +404,7 @@ Nothing in this section is a rule that the checker implements. Each rule stands 
 (S-conj)    t ≡ t′, t invertible  ⟹  t′ invertible
 (CYL-ind)   (ind) for a cylinder over a telescope in place of one entry
 ```
-**Pseudo cells.** t is pseudo iff y ⊗ t is invertible for every y of positive hom-dimension composed before t. This uses (tensor) (§8). An invertible t with hd(t) ≥ 1 is pseudo. A coherence of the operation case is pseudo if each of its top generators is invertible or has a pseudo factor of hom-dimension ≥ 1.
+**Pseudo cells.** t is pseudo iff y ⊗ t is invertible for every y of positive hom-dimension composed before t. This uses (tensor) (§11). An invertible t with hd(t) ≥ 1 is pseudo. A coherence of the operation case is pseudo if each of its top generators is invertible or has a pseudo factor of hom-dimension ≥ 1.
 
 **Gaps.** For t : (A, W ▸ Z), let sq(t; a, b) be the square t ∘ (a, b), for a : (X, ⟦D¹⟧ ▸ A) and b : (⟦D¹⟧, Y ▸ W). In (cut), t has mix(P|Q).
 ```
@@ -519,6 +515,15 @@ No rule or derivation may use these.
 ### First and last structures (ch. 9 §9.3, `notes/ad-hoc-primitives.md` §2.3)
 
 - **Uniqueness.** Any two morphisms υ → σ (first) or σ → υ (last) are joined by a cell of type ≡, and so on at every level. Both are joined to the lift by (unit), at the carriers by k_X(h) := refl⦃h⦄ : [τ]_X ≡ h_X. At another entry e, [τ]_e⦃h⦄ ≡ h_e, and [τ]_e⦃h⦄ is [τ]_e moved along the k(h) of the earlier entries, since this holds at h = [τ] by (unit-β). Two terms of any type C that are ≡ at h = [τ] are ≡ at every h, by (unit) at the type t ≡ t′. This gives the higher levels (`notes/morphisms-by-contraction.md` §9). So [υ ; f] ≡ f for a map f out of a first structure, and [f ; υ] ≡ f for a map f into a last one, where υ ; f and f ; υ are the structures that make f a morphism.
+- **Cells and shapes as inputs** (`notes/conjectures/answered/free-arrow-proof-2026-12-23.md`; read in `notes/reviews/free-arrow-check-2026-12-23.md`). From (arrow), the residuals and ordinary first structures:
+```
+(shape)    α a k-cell between multimaps (X⃗, Y⃗ ▸ A), in the gap after X⃗,  k ≥ 0
+                                               ⟹  [α] : (X⃗, ⟦Dᵏ⟧, Y⃗ ▸ A),    [α]|_{Dᵏ} ≡ α,    and (unit), (unit-β) for f with κ : f|_{Dᵏ} ≡ α
+(tensor)   Θ₁, …, Θₙ globular pasting contexts, n ≥ 1,
+           Ξ with one entry e_a⃗ for each a⃗ = (a₁, …, aₙ), aᵢ an entry of Θᵢ
+                                               ⟹  Inv( [a₁ ⊗ … ⊗ aₙ] : ⟦Ξ⟧ → ⟦Θ₁⟧ ⊗ … ⊗ ⟦Θₙ⟧ )
+```
+  f|_{Dᵏ} is the restriction of f to the cells of Dᵏ. Its components at a cell are moved by one coherence along the components at its two ends. Here a₁ ⊗ … ⊗ aₙ is the total cell, of dimension Σ dim aᵢ, of the tree with the vertices a₁, …, aₙ, which have no inputs, under one vertex for the universal multimap (⟦Θ₁⟧, …, ⟦Θₙ⟧ ▸ ⟦Θ₁⟧ ⊗ … ⊗ ⟦Θₙ⟧). It is a coherence of the operation case. Ξ is a finite list of cells as in *Diagrams as inputs* (§6), in an order by dimension, and SC checks that these cells are a structure of it. For Θ₁ = Θ₂ = D¹, Ξ is a square with a lax cell in it. So a multimap (X⃗, ⟦Θ₁⟧, …, ⟦Θₙ⟧, Y⃗ ▸ A) is the same as a Ξ-diagram in the multimaps (X⃗, –, Y⃗ ▸ A) (`notes/tensor-as-lift.md`). This is the form to use in proofs. *Proof idea:* ⟦Dʲ⁺¹⟧ is ⟦Dʲ⟧ ⊗ I with its two ends collapsed, so (shape) at j and (arrow) at j give (shape) at j + 1. The disks and I then give all pasting contexts by gluing.
 - **Structures in multimaps** (`notes/morphisms-by-contraction.md` §7; with their comparison cells, `notes/reviews/kernel-assumptions-sections-1-2-check-2026-12-23.md` §2). Let Δ be first, unbased, with one carrier, every target X and every source over Γ. A structure σ of Δ in the multimaps (L, –, R ▸ A) gives [σ] : (L, U, R ▸ A), unique up to ≡: curry σ to a structure on L\A/R, lift and evaluate. This covers diagrams as inputs, and ⟦D⁰⟧ is the case of one point. Let Δ be a cone in which no source is an extension X.N. A structure on a list W₁, …, Wₙ gives [σ] : (W₁, …, Wₙ ▸ U), unique up to ≡: it is a structure on the tensor of the list.
 - **Naturality of terms.** T(h) is defined as S(h) was in §6. Let c be a term over Γ, Δ and h : σ → τ.
 ```

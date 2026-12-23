@@ -1,6 +1,6 @@
 # (tensor) as the disk case of (lift), for several disks
 
-*2026-12-23, ledger S123. By "Make the kernel uniform in CaTT style". Argument level. §2 is read (`reviews/tensor-as-lift-check-2026-12-23.md`): it holds, with write-ins T-1 to T-3. *Update:* a researcher's rule about the arrow alone gives this one. I would put that on the sheet and keep this as the derived rule (`three-researcher-notes-judged.md` §2). The sheet is not changed yet. The question: SC computes the Gray tensor of shapes, and ⊗ of objects is defined separately, by multimaps. Is there an earlier choice for which (tensor) holds by the form of the rules?*
+*2026-12-23, ledger S123. By "Make the kernel uniform in CaTT style". Argument level. §2 is read (`reviews/tensor-as-lift-check-2026-12-23.md`): it holds, with write-ins T-1 to T-3. *Update:* a researcher's rule about the arrow alone gives this one. That one is on the sheet since 2026-12-23, §6 (arrow), and this is the derived rule for proofs, §11 (`three-researcher-notes-judged.md` §2). The question: SC computes the Gray tensor of shapes, and ⊗ of objects is defined separately, by multimaps. Is there an earlier choice for which (tensor) holds by the form of the rules?*
 
 ## 0. Result
 

@@ -26,7 +26,7 @@ The uses in §§4.1, 4.7, 4.8 and 4.10 of `descent-and-what-it-gives.md` meet th
 
 **DESC-tr: right, and wanted.** The cited proof is archived and superseded. The live one is Theorem 4 of `wanted-rows-second-batch.md` §5.1, by classifiers, and it is checked. It covers families of n-categories with all maps and cells. "Not needed by a wanted result" is wrong: "a family of n-categories over a groupoid X is one over its (n+1)-truncation" is a row of `wanted-results.md`, and connected coverings and Freudenthal use it.
 
-*Stale paths:* `descent-universality-and-circle.md` and `truncation-descent-derivation.md` are in `archive/`.
+*Stale paths:* `archive/descent-universality-and-circle.md` and `archive/truncation-descent-derivation.md` are in `archive/`.
 
 ## 2. The sorting
 

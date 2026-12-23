@@ -2,6 +2,29 @@
 
 *2026-12-23, ledger S115, S109. "Verify the repaired inner interchange proof", which has the question whether the sign v can go. By hand, argument level. **Read, holds** (`reviews/descent-is-effectivity-check-2026-12-23.md`, and `reviews/descent-is-effectivity-second-check-2026-12-23.md`; their precisions written in), except for §§7 and 8, which are later and **unread**. It uses `second-variance-from-the-first.md` only for comparison; that note is read in `reviews/second-variance-from-the-first-check-2026-12-23.md`. I = ⟦D¹⟧ with generating arrow c : 0 → 1, S := A ⊗ I, q : S → A the projection, f ; g is f first. w_! is transport of a cocartesian family, w^* of a cartesian one.*
 
+## Reading path
+
+This note is the reference for descent. A newcomer needs only these, in order:
+1. Fib(X) by lifts: [`fibrations-by-lifts.md`](fibrations-by-lifts.md). Commas, free fibrations and Yoneda: [`fibrations-from-cells.md`](fibrations-from-cells.md).
+2. This note, §§0–5. Then the sheet text, [`descent-one-rule.md`](descent-one-rule.md), where (effective) has two clauses at both types.
+3. What descent gives: [`descent-and-what-it-gives.md`](descent-and-what-it-gives.md). The classifier: [`directed-classifier.md`](directed-classifier.md).
+
+Where the cited proofs live:
+
+| Fact | Proof |
+|---|---|
+| (universal) at ≡ | [`universality-from-last-structures.md`](universality-from-last-structures.md), with step 3 written out in [`reviews/universality-from-last-structures-check-2026-12-23.md`](reviews/universality-from-last-structures-check-2026-12-23.md) |
+| (universal) at →, both signs | §§1–2 here |
+| (DESC-maps)⁺ at → | [`descent-comparison-form.md`](descent-comparison-form.md) §3, with step 1 replaced by §4 here |
+| (DESC-maps) at ≡ | [`what-could-still-go.md`](what-could-still-go.md) §2 |
+| (effective)⁻ and the cartesian sign | §5 here |
+| (C2)⁺ | Corollary 3 here. (C2)⁻: Corollary 3 of [`second-variance-from-the-first.md`](second-variance-from-the-first.md) |
+| (lax-sq), S113 | Lemma 2 step 1 of [`universal-from-descent.md`](universal-from-descent.md), from (lift) at arrows |
+| Lemma E, Lemma S, finite colimits | [`descent-finite-colimits.md`](descent-finite-colimits.md) |
+| The older Fib(X) gives the same fibrations | [`fib-two-forms-agree.md`](fib-two-forms-agree.md) |
+
+Earlier statements of the rule (`descent-comparison-form.md`, `descent-forms-translation.md`, `descent-from-algebras.md`, `second-variance-from-the-first.md`) are superseded. They stay live only for the citations in this table and in `spec/`.
+
 ## 0. Outcome
 
 The sheet has (universal) and (effective), each at T ∈ {→, ≡} and v ∈ {+, −}: eight instances. **Two are enough: (effective) at v = +, at ≡ and at →.** The other six follow from them with last structures, lift→, (cells), (img), (eqv) and (prod).

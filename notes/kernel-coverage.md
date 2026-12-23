@@ -45,4 +45,4 @@
 | Item | Owner |
 |---|---|
 | TR write-ins H-1 to H-4 (`rv/theorem-r-remaining-rows-check-2026-12-23`) | "Review the conservativity reduction proof" |
-| Lifting an invertible θ given by inverse data, in (higher) | "Encode BREP β on cells and telescopes" |
+| Lifting an invertible θ given by inverse data, in (higher) | **read 2026-12-23** (`reviews/invertible-lift-check-2026-12-23.md`): holds. Two lines are to be added to `higher-from-lemma-u.md` §2.1 by "Encode BREP β on cells and telescopes": H-1, the gluing via A\ᵐ– and R-cot⁺; H-2, Inv by (eqv). There is a shorter route, H-3 |

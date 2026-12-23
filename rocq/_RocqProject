@@ -217,6 +217,8 @@ Core/DescExamples.v
 Core/CircleExamples.v
 Core/ConeCells.v
 Core/Kernel.v
+Core/StructuresGrpd.v
+Core/StructuresGrpdExamples.v
 Core/ConeCellsExamples.v
 Core/PlanarRule.v
 Core/PlanarRuleExamples.v

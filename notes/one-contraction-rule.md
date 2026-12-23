@@ -1,10 +1,12 @@
 # Can (coh′), (nat) and (unit) be one rule?
 
-*2026-12-23, "Make the kernel uniform in CaTT style", at the coordinator's request. Argument level, unread. A proposal, not in the spec. Background: `morphisms-by-contraction.md` §§2, 9.*
+*2026-12-23, "Make the kernel uniform in CaTT style", at the coordinator's request. Argument level, unread. Examined and not adopted (§§7, 8). Background: `morphisms-by-contraction.md` §§2, 9.*
 
 ## 0. Answer
 
-**Yes, with the coherence rule kept beside it.** The part of (coh′) that contracts cells of type ≡, and (nat) and (unit), are one rule (con) with one β, over a judgment Γ ⊢ E ▷ δ with three cases. What remains of (coh′) is CaTT's own rule (coh), over a plain pasting context. That part does not contract to a point, so it is not a case of (con).
+**It can be done, and it should not be adopted.** The part of (coh′) that contracts cells of type ≡, and (nat) and (unit), are one rule (con) with one β, over a judgment Γ ⊢ E ▷ δ with three cases. CaTT's own rule (coh) over a plain pasting context stays beside it. But (con) at a cell of type ≡ is path induction, one cell at a time. The present rule says that a whole context is contractible and has one coherence, and that is CaTT's design (§7). The middle option, one rule for (nat) and (unit) only, is right but saves little (§8). **So the sheet stays as it is.** What is worth keeping from this note is §3, the two closures that are false.
+
+The first version of this note recommended (con), by three tests: length, the condition of (nat), and mixing. They leave out the form of the coherence rule. By those tests alone:
 
 - *Shorter:* six rules become three, with the three cases of the judgment. The judgment ⊢ct, the patterns (Θ, A₀) and ρ, and the set C of contracted entries go (§5).
 - *The condition of (nat)* becomes a clause that all cases have. For ≡ and (unit) it is empty (§2).
@@ -99,12 +101,65 @@ So over (≡) the two forms have the same strength, up to moves.
 
 ## 6. Two objections, and the verdict
 
-1. *Is it in CaTT's style?* (coh) becomes literally the published rule, extended only by t ≡ u in the coherence case. (con) is a rule with a given term p, and that is not the form of CaTT's rule, whose conclusion has no term as input. But (nat) and (unit) have that form already. The present (coh′) avoids it for cells of type ≡ only by the pattern, which says in effect "p is a coherence". `ad-hoc-primitives.md` §2 explains why the pattern may not be a plain pasting context: a given cell d : P ≡ Q has to be moved. With (con) one takes p := d.
+1. *Is it in CaTT's style?* (coh) becomes nearly the published rule, extended by t ≡ u in the coherence case and by the value of con in SC (§7, example 2). (con) is a rule with a given term p, and that is not the form of CaTT's rule, whose conclusion has no term as input. But (nat) and (unit) have that form already. The present (coh′) avoids it for cells of type ≡ only by the pattern, which says in effect "p is a coherence". `ad-hoc-primitives.md` §2 explains why the pattern may not be a plain pasting context: a given cell d : P ≡ Q has to be moved. With (con) one takes p := d.
 2. *Is it only three rules under one name?* The cases of ▷ are three statements of the same kind, "this is a first instance", and each has its own reason. A new universal property would need a new case. But the parts that were stated three times, namely types, terms, β, stability and the reading in words, are stated once. The soundness, canonicity and Theorem R arguments also share one shape: a value prescribed at the point is extended along δ → e.
 
-**Verdict.** By the three tests that were set, (con) is better: the text is shorter, the condition of (nat) is a clause of the common rule, and mixing adds nothing. The gain is mostly in (coh′), where patterns and ⊢ct go. The gain for (nat) and (unit) alone would be small.
+**Verdict.** On length, on the condition of (nat) and on mixing, (con) does well. The gain is mostly in (coh′). There it is bought by giving up the coherence rule over contractible contexts, and §7 shows that this is the wrong trade.
 
-**Before it goes on the sheet:**
-- an independent reading of §§3 and 4;
-- the clause for con in the value of a term (§4), against Theorem R and canonicity, which now treat coh over ⊢ct as one head;
-- the size of the Rocq change, since the checker implements ⊢ct.
+## 7. Is it closer to CaTT? Examples
+
+In CaTT, contractibility is a property of a whole context, and each type over it that satisfies the side condition has one coherence. Θ ⊢ct Θ₀ keeps that for cells of type ≡. (con) replaces it by a rule with a given term p, used once for each cell. Four examples, with "now" for (coh′) and "(con)" for the proposal.
+
+**1. Associativity of three cells.** Let Δ₃ := (x, y, c : x ≡ y, z, d : y ≡ z, w, e : z ≡ w).
+```
+now      c · d   :=  coh_{(x,y,c,z,d), x ≡ z}
+         assoc   :=  coh_{Δ₃, (c · d) · e ≡ c · (d · e)}
+(con)    c · d   :=  con_{(z,d), x ≡ z}(c)
+         assoc   :=  con_{(y,c), (z,d,w,e), A}( con_{(z,d), (w,e), A₁}( con_{(w,e), A₂}( coh_{(x), A₃} ) ) )
+```
+Here A is the type of assoc, and A₁, A₂, A₃ are its instances after one, two and three contractions. A₃ is (refl · refl) · refl ≡ refl · (refl · refl).
+- The new term has three nested binders and three intermediate types. The order of the three contractions is a choice, and each order gives another term. The composite c · d is also a choice: contracting c instead of d gives another one.
+- For the pentagon it is one coherence now, and four nested binders then.
+
+**2. Interchange with one invertible cell.** Let Θ := (x, y, f, f′ : x → y, α : f ≡ f′, z, g, g′ : y → z, β : g → g′).
+```
+now      coh_{Θ, (f ◁ β) ; (|α| ▷ g′) ≡ (|α| ▷ g) ; (f′ ◁ β)}
+(con)    con_{(f′,α), (z,g,g′,β), A}( coh_{(x,y,f,z,g,g′,β), (f ◁ β) ; (|refl| ▷ g′) ≡ (|refl| ▷ g) ; (f ◁ β)} )
+```
+The two are nearly the same length, since one cell is contracted. But the inner coherence has |refl| in its type. That is a term made with (con), so SC has to know its value. So (coh) does **not** become CaTT's published rule literally, as §6 says. Without a cell of type ≡ in the context it still needs the clause for them.
+
+**3. A triangle identity.** Over (x, y, c : x ≡ y) let η : refl_x ≡ c · c⁻¹ and ε : c⁻¹ · c ≡ refl_y be the coherences of these types.
+```
+now      coh_{(x,y,c), T}                T := the pasting of η ▷ c, the associator and c ◁ ε is ≡ to the pasting of the unitors
+(con)    con_{(y,c), T}( coh_{(x), T[x, refl]} )
+```
+One more layer in (con), and here also η, ε, the inverse, the composite, the associator and the unitors inside T are nested terms. So T[x, refl] is a type between terms con(…) at refl. None of them reduces, and SC evaluates them all. Now, the same evaluation is done once, for a coherence whose type mentions coherences only.
+
+*A triangle for given data* (t, s, l, r of (eqv) as variables) is no coherence in either system, since that context does not contract. It is derived in the same way in both.
+
+**4. Moving a given cell.** Let d : P(u) ≡ Q(u), where P and Q contain other formers, and move d along c : u ≡ y.
+```
+now      coh_{Δ, P(y) ≡ Q(y); {c}; (p, q, d : p ≡ q), p ≡ q, (P(u), Q(u), d)}         Δ := (…, d, y, c)
+(con)    con_{(y,c), P(y) ≡ Q(y)}(d)
+```
+Here (con) is better. The general form of (coh′) has to describe d as an instance of a pattern.
+
+| | (coh′) with ⊢ct | (con) |
+|---|---|---|
+| 1–3, coherences | one term for one context and type, found without search | nested, with choices of order |
+| 4, moves over other formers | five displays | one step |
+| what is contractible | a whole context, as in CaTT | one entry, as in path induction |
+
+Examples 1 to 3 are the everyday use, and they are what CaTT is about. Example 4 is what elaborators write. So (coh′) stays. That it needs a pattern in example 4 is a cost of having other formers beside coherences, and not a sign that the coherence rule is wrong.
+
+*Both together?* One could keep (coh) over ⊢ct, for examples 1 to 3, and use (con) at ≡ in place of the general form of (coh′), for example 4. Then every coherence over ⊢ct is derivable from the others in a second way (§4). So the kernel would have one rule more than it needs, and path induction would be primitive. Now it is derived.
+
+## 8. The middle option: (nat) and (unit) as one rule
+
+Keep (coh′) and (coh-β). Take (con) and (con-β) with the cases (mor) and (lift) only, and Φ empty.
+
+- *It holds.* §3 shows that nothing is added.
+- *Two rules and two formers go.* In their place come the judgment ▷ with its cases, and the clause "covariant in E". The cases have to be written out with the same premises that the two rules have now. The reading in words and the β are said once instead of twice.
+- *The clause stays an exception.* It speaks about free carriers, only (mor) has them, and there are only two kinds of case left. The two situations differ: in (unit) τ is fixed and nothing but a point of a contractible space varies, and in (nat) τ varies too and 1_σ is only the first.
+
+So it is the same content with a common name. The sheet already says in one sentence that (coh′), (nat) and (unit) have the same form, and what is contracted to what in each. I would leave it at that. If a third universal property ever needs such a rule, the judgment ▷ is the place for it, and then the common rule pays.

@@ -61,3 +61,7 @@ let swap2 (A B : *) : comp(swap(A, B), swap(B, A)) -> id(Pr(A, B))
 -- Inv of Λ on cells with invertible legs is still (LAM-inv), a read
 -- (audit kind "LamC (cone)") until slice 6
 check "swap2 is invertible" (A B : *) : id(Pr(A, B)) -> comp(swap(A, B), swap(B, A)) := inv_l(swap2(A, B))
+
+-- review K-1: without KLIM_SHEET a Last{…} cone gains notation only, not
+-- the limit's (T-lim) decision
+fail "no (T-lim) at a cone by default" (A B : *)^{grpd 1} (W : *) (f g : W -> Pr(A, B)) (t : f -> g) : g -> f := inv_l(t)

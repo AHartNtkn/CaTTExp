@@ -3018,7 +3018,7 @@ impl Checker {
         }
         if let Tm::Sg(SgK::Car(0), cb, a0) = self.st.tmd(s).clone() {
             // item 4, slice 1: a discrete cone, as the limit it stands for
-            if let (true, Some(legs)) = (a0.is_empty(), self.cone_legs(cb)) {
+            if let (true, true, Some(legs)) = (a0.is_empty(), crate::elab::lim_sheet(), self.cone_legs(cb)) {
                 return legs.iter().all(|&l| self.positive_src(gens, x, l));
             }
         }
@@ -3086,7 +3086,7 @@ impl Checker {
         match self.st.tmd(s).clone() {
             Tm::MM(Mm::LRes, a) => !self.st.mentions_var(a[0], gens) && self.limit_src(gens, x, a[1]),
             Tm::MM(Mm::RRes, a) => !self.st.mentions_var(a[1], gens) && self.limit_src(gens, x, a[0]),
-            Tm::Sg(SgK::Car(0), cb, a0) if a0.is_empty() && self.cone_legs(cb).is_some() => {
+            Tm::Sg(SgK::Car(0), cb, a0) if a0.is_empty() && crate::elab::lim_sheet() && self.cone_legs(cb).is_some() => {
                 let legs = self.cone_legs(cb).unwrap();
                 legs.iter().all(|&l| self.limit_src(gens, x, l))
             }
@@ -3243,7 +3243,7 @@ impl Checker {
         }
         if let Tm::Sg(SgK::Up(j), lb, a0) = self.st.tmd(e).clone() {
             // item 4, slice 1: a projection of a cone, as `usize::MAX - (j - 1)`
-            if a0.is_empty() && j >= 1 && self.st.tm(Tm::Sg(SgK::Car(0), lb, vec![])) == src {
+            if a0.is_empty() && j >= 1 && crate::elab::lim_sheet() && self.st.tm(Tm::Sg(SgK::Car(0), lb, vec![])) == src {
                 if let Some(legs) = self.cone_legs(lb) {
                     if legs.get(j as usize - 1) == Some(&x) {
                         return Some(usize::MAX - (j as usize - 1));
@@ -3281,7 +3281,7 @@ impl Checker {
             return self.id(s);
         }
         if let Tm::Sg(SgK::Car(0), cb, a0) = self.st.tmd(s).clone() {
-            if let (true, Some(legs)) = (a0.is_empty(), self.cone_legs(cb)) {
+            if let (true, true, Some(legs)) = (a0.is_empty(), crate::elab::lim_sheet(), self.cone_legs(cb)) {
                 // item 4, slice 1: at a discrete cone, [π_j ; θ_j(h)]
                 let (mut ma, mut mb) = (HashMap::new(), HashMap::new());
                 ma.insert(xv, a);
@@ -3842,7 +3842,10 @@ impl Checker {
             Tm::Var(v) => self.st.vars[v as usize].marks.obj_part().close_obj(),
             // (T-lim) at a cone (item 4, slice 1): as at the limit it stands
             // for, a decision only until slice 6 derives the datum
-            Tm::Sg(SgK::Car(0), b, a) if a.is_empty() && self.cone_legs(b).is_some() => {
+            // without KLIM_SHEET a cone gains notation only: no object marks
+            // (review K-1)
+            Tm::Sg(SgK::Car(0), b, a) if a.is_empty() && !crate::elab::lim_sheet() && self.cone_legs(b).is_some() => Marks::default().close_obj(),
+            Tm::Sg(SgK::Car(0), b, a) if a.is_empty() && crate::elab::lim_sheet() && self.cone_legs(b).is_some() => {
                 let legs = self.cone_legs(b).unwrap();
                 let mut acc = Marks { trunc: Some(-2), ..Marks::default() }.close_obj();
                 for l in legs {

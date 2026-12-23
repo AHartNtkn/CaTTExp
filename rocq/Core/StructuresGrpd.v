@@ -5,8 +5,10 @@
    that Core/Structures.v reads (its prefix E₀), pairs of entries, each equal
    to the datum of a grade at a carrier X_j of E₀, as Core/CarrierData.v
    computes it:
-     grpd_1, grpd_2      c : u_k ≡ v_k,  r : |c| ≡ ev_k        (Inv(ev_k))
-     trunc n, n = −2..1  s : P_{n+2}X → C_mX,  ε : δ_n ∘ s ≡ 1  (s ∘ ! ≡ 1 at −2).
+     grpd_k, k ≥ 1       c : u_k ≡ v_k,  r : |c| ≡ ev_k        (Inv(ev_k))
+     trunc n, n ≥ −2     s : P_{n+2}X → C_mX,  ε : δ_n ∘ s ≡ 1  (s ∘ ! ≡ 1 at −2).
+   The grade of a pair is read from its first entry (`grade_of`), so every k and n
+   is recognised and nothing is searched.
    The index displays the data as a part of their own: d_ctx E₀ [] (d_ctx D [] rest),
    with E = E₀ ++ D (`data_ok`). Data are never found by shape: a plain index
    d_ctx E [] rest has none, whatever its last entries are, so unfolding a
@@ -39,7 +41,7 @@
    linear signatures with the datum, at argument level, not proved here.
 
    Refused: trunc n on a carrier of a last signature (only grpd_k there, see
-   [grades_for]), data on a first signature with a base, data at an entry that is not a carrier
+   [allowed]), data on a first signature with a base, data at an entry that is not a carrier
    of E₀, a pair of entries that is no grade's datum, and an empty D. *)
 From Stdlib Require Import Arith.PeanoNat Bool.Bool Lists.List.
 From CaTTExp Require Import Core.Syntax Core.Typing Core.Cells Core.Contract Core.Brep Core.StructureNames Core.Structures Core.CarrierData.
@@ -58,13 +60,16 @@ Fixpoint eqb_tys (As Bs : list (Ty K)) : bool := match As, Bs with
    carrier of (Y; X; ι : X → Y), every point y : ⊤ → Y would lift to the
    contractible U, so any two points of any Y would be joined by a cell ≡.
    That is refused (StructuresGrpdExamples.v, `trunc_last_refused`). *)
-Definition grades_for (first : bool) (X : Tm K) (l : nat) : list (list (Ty K)) :=
-  if first then grades st cell X l else [grpd1 st cell X l; grpd2 st cell X l].
-(* The entries at levels l, l + 1 of E are a grade's datum at a carrier x of E₀ *)
+Definition allowed (first : bool) (g : grade) : bool := first || match g with g_grpd _ => true | g_trunc _ => false end.
+(* The entries at levels l, l + 1 of E are the datum of an allowed grade at a carrier x of E₀.
+   The grade is read from the first entry ([grade_of]); the pair is then compared with
+   the computed datum. *)
 Definition datum_at first q (E0 E : Ctx K) (l : nat) : bool :=
   match lookup E l, lookup E (S l) with
   | Some A, Some B =>
-      existsb (fun x => sort_entry q E0 x && existsb (eqb_tys [A; B]) (grades_for first (var x) l)) (seq q (len E0 - q))
+      match grade_of A with
+      | Some g => allowed first g && existsb (fun x => sort_entry q E0 x && eqb_tys [A; B] (datum st cell g (var x) l)) (seq q (len E0 - q))
+      | None => false end
   | _, _ => false end.
 (* The index displays the data: d_ctx E₀ [] (d_ctx D [] rest), with E₀ the signature
    that Core/Structures.v reads and D the data, in pairs, whose levels go on from E₀'s;
@@ -128,11 +133,11 @@ Definition grpd_rows (b : st_name) (ix : Data K) : option (row K) :=
             | Some (G, g, prem, C) =>
                 if Nat.eqb i 0 then
                   let sx := d_ctx E0 [] (d_ctx D [] d_nil) in
-                  let L := place q E G g (lift_sub_d first q sx E n0) in let C1 := subst_ty C L in
+                  let L := place E G g (lift_sub_d first q sx E n0) in let C1 := subst_ty C L in
                   match s_kind b with
-                  | s_unit => Some (mk_row (is_ctx E :: prem) (extend (instantiate G q g (ucx_d first q sx E n0)) C1) C)
-                  | _ => Some (mk_row (is_ctx E :: prem) (extend (instantiate G q g E) C1)
-                                 (eqv C1 (former (st (mk_st s_unit first q 0)) ix (sub_extend L (var (len G + (n - q))))) (var (len G + (n - q)))))
+                  | s_unit => Some (mk_row (is_ctx E :: prem) (extend (instantiate G (sub_len g) g (ucx_d first q sx E n0)) C1) C)
+                  | _ => Some (mk_row (is_ctx E :: prem) (extend (instantiate G (sub_len g) g E) C1)
+                                 (eqv C1 (former (st (mk_st s_unit first q 0)) ix (sub_extend L (var (len G + (n - sub_len g))))) (var (len G + (n - sub_len g)))))
                   end
                 else None
             | None => None end

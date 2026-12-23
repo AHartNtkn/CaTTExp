@@ -74,9 +74,9 @@ Proof.
   induction k as [|k IH]; [reflexivity|]. intros le. rewrite !seq_S, !fold_left_app, IH by lia. cbn [fold_left]. unfold one_at. cbn [one_f]. now rewrite stars_at by lia.
 Qed.
 Lemma place_one Γ G g m : sub_len g = len Γ ->
-  place (len Γ) (stars Γ m) G g (one_sub structure rule (same_head eq_name) (Kernel.multimap (N := N)) (len Γ) (stars Γ m) (len Γ + m)) = one_sub structure rule (same_head eq_name) (Kernel.multimap (N := N)) (len G) (stars G m) (len G + m).
+  place (stars Γ m) G g (one_sub structure rule (same_head eq_name) (Kernel.multimap (N := N)) (len Γ) (stars Γ m) (len Γ + m)) = one_sub structure rule (same_head eq_name) (Kernel.multimap (N := N)) (len G) (stars G m) (len G + m).
 Proof.
-  intros lg. rewrite !one_stars. unfold place. rewrite stars_len. replace (len Γ + m - len Γ) with m by lia.
+  intros lg. rewrite !one_stars. unfold place. rewrite stars_len, lg. replace (len Γ + m - len Γ) with m by lia.
   set (v := extend_sub g (len G) m).
   assert (at_ : forall i, i < m -> sub_lookup v (len Γ + i) = var (len G + i)) by (intros; unfold v; rewrite <- lg; now apply lookup_added).
   set (one_ := fun (q k : nat) (X : Sub H) => fold_left (fun s i => sub_extend s (one (var i))) (seq q k) X).
@@ -98,13 +98,13 @@ Proof.
   induction k as [|k IH]; [reflexivity|]. intros le. unfold one_ at 2. rewrite !seq_S, !fold_left_app, IH by lia. cbn [fold_left]. fold (one_ (len G) k (extend_sub (ids (len G + m)) (len G) m)). f_equal.
   rewrite <- (el (len Γ + m) (len Γ) m). rewrite high by lia. change (subst_tm (one (var (len Γ + k))) v) with (one (sub_lookup v (len Γ + k))). now rewrite at_ by lia.
 Qed.
-Lemma tau_stars Γ G m t : tau_carrier (len G) (len Γ) (stars Γ m) t = true -> tau_carrier (len G) (len G) (stars G m) t = true.
+Lemma tau_stars Γ G m t : tau_carrier (len G) (len Γ) (len Γ) (stars Γ m) t = true -> tau_carrier (len G) (len G) (len G) (stars G m) t = true.
 Proof.
   unfold tau_carrier. rewrite !stars_len. replace (len Γ + m - len Γ) with m by lia. replace (len G + m - len G) with m by lia.
   destruct t as [x| |]; try discriminate. rewrite !andb_true_iff. intros [[c d] _]. split; [split; assumption|].
   apply Nat.leb_le in c. apply Nat.ltb_lt in d. unfold sort_at. rewrite stars_at by lia. rewrite andb_true_r. apply Nat.leb_le. lia.
 Qed.
-Lemma cov_stars Γ G m C : c_covariant structure (same_head eq_name) (Kernel.multimap (N := N)) (len G) (len Γ) (stars Γ m) C = true -> c_covariant structure (same_head eq_name) (Kernel.multimap (N := N)) (len G) (len G) (stars G m) C = true.
+Lemma cov_stars Γ G m C : c_covariant structure (same_head eq_name) (Kernel.multimap (N := N)) (len G) (len Γ) (len Γ) (stars Γ m) C = true -> c_covariant structure (same_head eq_name) (Kernel.multimap (N := N)) (len G) (len G) (len G) (stars G m) C = true.
 Proof.
   unfold c_covariant. rewrite !stars_len. replace (len Γ + m - len Γ) with m by lia. replace (len G + m - len G) with m by lia.
   destruct (bottom_of C) as [[s t]|]; [|discriminate]. rewrite !andb_true_iff, !orb_true_iff. intros [a [[[b|b]|b]|b]]; split; auto.
@@ -118,36 +118,36 @@ Definition plain_ix G m C : Data H := d_ctx (stars G m) [] (d_ty C d_nil).
 Theorem nat_row Γ m G g C r : sub_len g = len Γ -> rows (nat_ (len Γ)) (frame_ix Γ m G g C) = Some r ->
   { r' | rows (nat_ (len G)) (plain_ix G m C) = Some r' /\ arity r' = arity r /\ result r' = result r }.
 Proof.
-  intros lg. unfold frame_ix, plain_ix. cbn [kernel_rows grpd_rows]. unfold st_rows. cbn [s_kind s_first s_q s_i framed]. rewrite !stars_take, !stars_any. cbn [andb].
-  destruct (c_covariant structure (same_head eq_name) (Kernel.multimap (N := N)) (len G) (len Γ) (stars Γ m) C) eqn:cv; [|discriminate]. rewrite (cov_stars _ _ _ _ cv). cbn [andb Nat.eqb]. intros [= <-].
+  intros lg. unfold frame_ix, plain_ix. cbn [kernel_rows grpd_rows]. unfold st_rows. cbn [s_kind s_first s_q s_i framed]. rewrite lg, ?ids_len, !stars_take, !stars_any, !stars_len, Nat.leb_refl, (proj2 (Nat.leb_le _ _) (Nat.le_add_r _ m)). cbn [andb]. rewrite ?lg, ?ids_len.
+  destruct (c_covariant structure (same_head eq_name) (Kernel.multimap (N := N)) (len G) (len Γ) (len Γ) (stars Γ m) C) eqn:cv; [|discriminate]. rewrite (cov_stars _ _ _ _ cv). cbn [andb Nat.eqb]. intros [= <-].
   eexists. split; [reflexivity|]. cbn [arity result]. split; [|reflexivity].
   assert (li : sub_len (@ids H (len G)) = len G) by apply ids_len.
-  rewrite !stars_len, !ncx_stars, (place_one Γ) by exact lg. rewrite (place_one G) by exact li.
+  rewrite ?stars_len, !ncx_stars, (place_one Γ) by exact lg. rewrite (place_one G) by exact li.
   now rewrite (maps_instantiate Γ), (maps_instantiate G) by auto.
 Qed.
 Theorem natb_row Γ m G g C r : sub_len g = len Γ -> rows (natb (len Γ)) (frame_ix Γ m G g C) = Some r ->
   { r' | rows (natb (len G)) (plain_ix G m C) = Some r' /\ arity r' = arity r /\
   exists C1 s x, result r = eqv C1 (former (nat_ (len Γ)) (frame_ix Γ m G g C) s) x /\ result r' = eqv C1 (former (nat_ (len G)) (plain_ix G m C) s) x }.
 Proof.
-  intros lg. unfold frame_ix, plain_ix. cbn [kernel_rows grpd_rows]. unfold st_rows. cbn [s_kind s_first s_q s_i framed]. rewrite !stars_take, !stars_any. cbn [andb].
-  destruct (c_covariant structure (same_head eq_name) (Kernel.multimap (N := N)) (len G) (len Γ) (stars Γ m) C) eqn:cv; [|discriminate]. rewrite (cov_stars _ _ _ _ cv). cbn [andb Nat.eqb]. intros [= <-].
+  intros lg. unfold frame_ix, plain_ix. cbn [kernel_rows grpd_rows]. unfold st_rows. cbn [s_kind s_first s_q s_i framed]. rewrite lg, ?ids_len, !stars_take, !stars_any, !stars_len, Nat.leb_refl, (proj2 (Nat.leb_le _ _) (Nat.le_add_r _ m)). cbn [andb]. rewrite ?lg, ?ids_len.
+  destruct (c_covariant structure (same_head eq_name) (Kernel.multimap (N := N)) (len G) (len Γ) (len Γ) (stars Γ m) C) eqn:cv; [|discriminate]. rewrite (cov_stars _ _ _ _ cv). cbn [andb Nat.eqb]. intros [= <-].
   eexists. split; [reflexivity|]. cbn [arity result].
   assert (li : sub_len (@ids H (len G)) = len G) by apply ids_len.
-  rewrite !stars_len, (place_one Γ) by exact lg. rewrite (place_one G) by exact li. rewrite !stars_instantiate.
+  rewrite ?stars_len, (place_one Γ) by exact lg. rewrite (place_one G) by exact li. rewrite !stars_instantiate.
   split; [reflexivity|]. do 3 eexists. split; [reflexivity|]. now replace (len G + (len G + m - len G)) with (len G + (len Γ + m - len Γ)) by lia.
 Qed.
 Local Abbreviation ok_tm := (ok_tm H T). Local Abbreviation ok_sub := (ok_sub H T).
 (* So each term of the rule with a frame is one of the rule without, with the same arguments and type *)
-Theorem nat_frame_typed Γ m G g C D s A : ok_tm D (former (nat_ (len Γ)) (frame_ix Γ m G g C) s) A ->
+Theorem nat_frame_typed Γ m G g C D s A : sub_len g = len Γ -> ok_tm D (former (nat_ (len Γ)) (frame_ix Γ m G g C) s) A ->
   ok_tm D (former (nat_ (len G)) (plain_ix G m C) s) A.
 Proof.
-  intros d. inversion d as [| |? ? ? r ? found all args]; subst. cbn [term_rows] in found.
-  assert (parts : ok_ctx H T G * (sub_len g = len Γ)).
+  intros lg d. inversion d as [| |? ? ? r ? found all args]; subst. cbn [term_rows] in found.
+  assert (wG : ok_ctx H T G).
   { pose proof found as f. unfold frame_ix in f. cbn [term_rows kernel kernel_rows grpd_rows] in f. unfold st_rows in f. cbn [s_kind s_first s_q s_i framed] in f.
+    destruct (_ && _) in f; [|discriminate f].
     match type of f with (if ?c then _ else _) = _ => destruct c; [|discriminate f] end. injection f as <-. cbn [given premises] in all.
-    inversion all as [|? ? _ all1]; subst. inversion all1 as [|? ? _ all2]; subst. inversion all2 as [|? ? fr _]; subst. inversion fr; subst. split; [assumption|].
-    match goal with x : Typing.ok_sub _ _ G g _ |- _ => pose proof (sub_length _ _ _ _ x) as l end. now rewrite stars_take in l. }
-  destruct parts as [wG lg]. destruct (nat_row _ _ _ _ _ _ lg found) as [r' [found' [ea er]]].
+    inversion all as [|? ? _ all1]; subst. inversion all1 as [|? ? _ all2]; subst. inversion all2 as [|? ? fr _]; subst. inversion fr; subst. assumption. }
+  destruct (nat_row _ _ _ _ _ _ lg found) as [r' [found' [ea er]]].
   destruct (row_scope _ _ r all) as [wa dr]. rewrite <- er.
   apply (by_row T D _ _ r' s _ found'); rewrite ?ea, ?er; auto.
   unfold plain_ix in found'. cbn [kernel_rows grpd_rows] in found'. unfold st_rows in found'. cbn [s_kind s_first s_q s_i framed] in found'.

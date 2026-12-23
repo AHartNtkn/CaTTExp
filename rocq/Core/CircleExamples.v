@@ -7,10 +7,8 @@
    ≡ applies there ([circle_part]), so the glued object is a fibration over S¹ and its
    restrictions to the points are F.
 
-   Not here: the instance with fibre ℤ and the successor, which gives ΩS¹ ≃ ℤ. The signature of
-   ℤ is accepted ([Z_accepted]). The data of a fibration for ℤ → ⊤ are those of
-   Core/TopGroupoid.v at A := ℤ. Missing is the map h from the two equivalences 1 and s, by cases
-   on ⊤ ⊔ ⊤ under a base change. *)
+   The instance with fibre ℤ and the successor is in Core/CircleZ.v. Here only the signature of ℤ
+   is accepted ([Z_accepted]). *)
 From Stdlib Require Import Arith.PeanoNat Bool.Bool Lists.List.
 From CaTTExp Require Core.Kernel.
 From CaTTExp Require Import Core.Syntax Core.Typing Core.CellsTyped Core.Contract Core.Side Core.Cells Core.Maps Core.Definitions Core.Brep Core.Structures Core.Telescope Core.FibData Core.Desc Core.DescExamples.

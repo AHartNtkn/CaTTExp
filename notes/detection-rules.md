@@ -1,6 +1,6 @@
 # The three detection rules: (GLB), (tr-cc), (FIB-tr)
 
-*2026-12-23, ledger E32 (also S90, E25, E27). By "Check the strict inner interchange proof", at the coordinator's request. By hand, argument level, **not independently checked**. (EQ-pt) is now derived from the other rules (`conjectures/answered/invertibility-cores-exactness-r6-eq-pt-2026-12-22.md`; first reading `reviews/eq-pt-derivation-check-first-reader-2026-12-22.md`). This note asks what the three rules that carry that proof really assume.*
+*2026-12-23, ledger E32 (also S90, E25, E27). By "Check the strict inner interchange proof", at the coordinator's request. By hand, argument level. Checked in `reviews/detection-rules-check-2026-12-23.md`; its G1–G3 and the remark on (DESC-cc) are applied. (EQ-pt) is now derived from the other rules (`conjectures/answered/invertibility-cores-exactness-r6-eq-pt-2026-12-22.md`; first reading `reviews/eq-pt-derivation-check-first-reader-2026-12-22.md`). This note asks what the three rules that carry that proof really assume.*
 
 ## 0. Outcome
 
@@ -13,7 +13,7 @@
 | Soundness checked? | yes | yes, after a repair | yes, relative to straightening, which is cited |
 | Spec = what the proof proves? | yes. Two stale remarks | yes | yes. One stale status line and one missing certificate |
 
-**None of the three is unsound as far as I can see, and none is shown to be redundant.** They are assumptions of the kernel, and the spec should name them as such. The honest list of detection assumptions of K_A without (EQ-pt) is these three, and (FULL-mark) at points with (G-abs), which fix what a point is.
+**None of the three is unsound as far as I can see, and none is shown to be redundant.** They are assumptions of the kernel, and the spec should name them as such. The honest list of detection assumptions of K_A without (EQ-pt) is these three, and (FULL-mark) at points with (G-abs), which fix what a point is. (DESC-cc) stands beside them: it recognises a preserving map over a glued base from its pieces. That is detection along a cover, not at points.
 
 ## 1. (GLB)
 
@@ -21,7 +21,7 @@
 
 **What it hides.** Let A_good → A be the pullback of the monic map from the cartesian to the lax cotensor, Z^W → [W, Z], along the curried t. A map V → A factors through it exactly when t is good on V. The premise of (GLB) says that A_good receives all globes. The conclusion says that A_good ≃ A.
 - So (GLB) is an instance of density (D), "a mono that receives all globes is an equivalence", for monos of this form.
-- In the other direction, (GLB) gives only half of (D). For a mono J → A that receives all globes, the argument of r6-eq-pt §2 makes the two maps A ⇉ (A ⊗ I) ⊔_{J ⊗ I} J agree. So maps out of A are *determined* by their restriction to J. It does not *produce* a map A → J. That is the part that (EQ-pt) adds, for J fully faithful.
+- In the other direction, (GLB) gives only half of (D), and this is a statement *about the models*, not a kernel derivation. The premise tests maps out of the cylinders U ⊗ 𝔻_n ⊗ I, and a mono that receives globes need not lift those for a generic n (G2 of the check). For a mono J → A that receives all globes, the argument of r6-eq-pt §2 makes the two maps A ⇉ (A ⊗ I) ⊔_{J ⊗ I} J agree. So maps out of A are *determined* by their restriction to J. It does not *produce* a map A → J. That is the part that (EQ-pt) adds, for J fully faithful.
 - So "close to density" is right for uniqueness, and wrong for existence.
 
 **Derivable from (EQ-pt)?**
@@ -31,10 +31,10 @@
 
 **A weaker rule is enough for (EQ-pt).** The proof uses (MIX-intro) once, at t : (A, ⟦D¹⟧ ▸ P), with X := U and X := U ⊗ ΣC, and Y arbitrary. So this is all it needs:
 ```
-(GLB₁)   α a 1-cell between maps A → Z.  Γ, U grpd_1, C : ⋆ ⊢ the square of α at a : (X, ⟦D¹⟧ ▸ A) is inv,
-         for X := U and for X := U ⊗ ΣC, a generic      ⟹   α ps
+(GLB₁)   α a 1-cell between maps A → Z.  Γ, U grpd_1, C, Y : ⋆ ⊢ the square of α ∘ (a, b) is inv,
+         for a : (X, ⟦D¹⟧ ▸ A) and b : (⟦D¹⟧, Y ▸ ⟦D¹⟧) generic, at X := U and at X := U ⊗ ΣC      ⟹   α ps
 ```
-It says: a lax transformation is pseudo if it is pseudo on arrows with groupoid parameters and on arrow families between fixed points. It is finite and has no 𝔻 → ℕ. It is sound by the same proof, since D⁰ = ⊤ and Dʲ⁺¹ = ΣDʲ.
+It says: a lax transformation is pseudo if it is pseudo on arrows with groupoid parameters and on arrow families between fixed points. With Y and b generic it is an instance of (MIX-intro) with (GLB-Σ), and it is what the derivation of (EQ-pt) proves. (An earlier version had b = 1. That has a weaker premise, so it is a stronger rule; G1.) It is finite and has no 𝔻 → ℕ. It is sound by the same proof, since D⁰ = ⊤ and Dʲ⁺¹ = ΣDʲ.
 
 **Who else uses (GLB).**
 
@@ -46,7 +46,7 @@ It says: a lax transformation is pseudo if it is pseudo on arrows with groupoid 
 | (GRPD-intro-rel) with (GLB) | its own primitive clause | no use left (`object-marks-as-data.md` §2.3) |
 | `k-core-theorem.md`, `collage-rule.md` §§4, 8 | none | – |
 
-So the full family 𝔻 stays in the kernel only for (OBJ-gap). A proof of GT′ at k = 1 with right parameters U′ and ΣC ⊗ U′ would remove it.
+So the full family 𝔻 stays in the kernel only for (OBJ-gap). A proof of GT′ at k = 1 with right parameters U′ and ΣC ⊗ U′ would remove it. The present method does not give one: for an arbitrary C, the step of Lemma 1 leads back to the same claim for all right parameters, with no base case (G3).
 
 **Soundness against the text.** `no-go-reexamined.md` §1.6, checked in `reviews/globe-tests-check-2026-12-22.md`.
 - *It proves what the rule states.* Step 2 there instantiates X and Y at globes only, with U = ⊤. So the restricted premise is what the proof uses. It covers a context Γ because a mark is judged at each instance.
@@ -118,8 +118,7 @@ So there is a real choice of where the assumption sits: in (FIB-tr) with a pseud
 
 **Soundness against the text.** Spec §9.2 and `kernel-soundness.md` §43.5, checked in PR 2040.
 - *It proves what the rule states:* any X, any B, any lax c, and (tr-lift) for all W.
-- *Relative to:* the mixed collage form, that every fibration over B ⊗ I is a map E₀ → E₁ over B (Gepner–Heine 2608.02592, Cor. 2.3.24, cited), and the identification of the kernel's `cocart` with their notion. The second is where the pseudo premise is matched with a lax conclusion, so it is the citation to look at again.
-- *Stale in the spec:* "The statement of (tr-lift) for families over B ⊗ ⟦D¹⟧ is argued, and its independent check is ledger E25." It has been checked. "Higher cells of W" is by a routine induction that is not written out.
+- *Relative to:* one theorem of Gepner–Heine (arXiv:2607.18418, Theorem 4.2.5 with Corollary 4.2.7), and the match of the kernel's `cocart` with their notion. Both are worked out in `kernel-soundness.md` §43.6 (2026-12-23, unchecked). The mixed collage form is no longer needed here, and the corollary cited for it before does not state it.
 
 ## 4. Check of `eq-pt-independence.md` §7
 
@@ -134,9 +133,9 @@ So there is a real choice of where the assumption sits: in (FIB-tr) with a pseud
 
 | Item | Owner |
 |---|---|
-| Independent check of §§1–3 | the coordinator assigns it |
+| Independent check of §§1–3 | done, `reviews/detection-rules-check-2026-12-23.md` |
 | (tr-cc): choose between the strong rule and the split of §2; show or refute that (tr-cc) follows from the three clauses | "Rewrite the kernel summary sheet", who has the question, with this thread |
-| GT′ at k = 1 with right parameters U′ and ΣC ⊗ U′, which would remove 𝔻 from (GLB) | "Check the strict inner interchange proof" |
-| Whether `cocart` in the spec is Gepner–Heine's notion in the sense that (FIB-tr) needs | "Check the strict inner interchange proof" |
+| GT′ at k = 1 with right parameters U′ and ΣC ⊗ U′, which would remove 𝔻 from (GLB), or a proof that it cannot be done | "Verify the repaired inner interchange proof" |
+| Whether `cocart` in the spec is Gepner–Heine's notion in the sense that (FIB-tr) needs | yes, `kernel-soundness.md` §43.6; needs a check |
 | Spec: name the hidden principle next to each rule, the stale lines of §§1 and 3, and A1 | with the (EQ-pt) change, "Get the groupoid core by comprehension" |
 | The precision of §4 | "Prove the whole kernel sound" |

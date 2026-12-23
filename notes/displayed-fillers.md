@@ -1,6 +1,6 @@
 # Displayed fillers: kernel rules that choose nothing (S99)
 
-*2026-12-23, thread "Settle what the surface may identify", ledger S99, from `reviews/kernel-smuggling-review-2026-12-22.md` item 8. [in-house, argued, unchecked]*
+*2026-12-23, thread "Settle what the surface may identify", ledger S99, from `reviews/kernel-smuggling-review-2026-12-22.md` item 8. [argued; checked by the author of Theorem G, `reviews/displayed-fillers-check-2026-12-23.md`, PR 2496: holds with conditions D1–D6, now in spec §5.4.2]*
 
 ## 0. The problem and the proposal
 
@@ -33,7 +33,7 @@ A missing or ill-typed entry makes the rule's premise fail. Nothing is searched 
 
 **Stable under substitution, for free.** Substitution along γ never changes (Q, B), so Φ(Q, B) is looked up by the same key before and after. P_Φ(t[γ]) = P_Φ(t)[Cone(γ)] then holds by the same induction as now, with Φ in place of the RC call.
 
-**Different tables.** Cone_Φ(Θ) and Cone_Φ′(Θ) are different types, and the kernel does not identify them, because there are no definitional equalities. They are joined by a pure comparison: Φ(Q, B) and Φ′(Q, B) are parallel over Cone(Q; c), so RC joins them, in every dimension (ledger B19). The comparison is an ordinary term, which the elaborator can emit. The kernel needs no new rule.
+**Different tables (corrected after the check, D6).** Φ(Q, B) and Φ′(Q, B) are **not** parallel in general: the type P_Φ(τc₀) uses Φ at the heads in B. Instead there is a map of shapes τ : S_Φ(Γ) → S_Φ′(Γ), with comparisons θ_w : P_Φ(w) ⇝ P_Φ′(w)[τ]. Both are built by recursion on dimension from pure comparisons over S(Q), which HSS gives (check §3). They are ordinary terms, and the kernel needs no new rule.
 
 ## 2. What the faithfulness argument then assumes
 
@@ -49,16 +49,20 @@ With displayed fillers:
 
 **(G) survives** when the elaborator picks the convention and the kernel only checks it. (G), Lemma T and (Red) read the value P(w) through the recursion P(coh_{Q,B}[γ]) = Π(Q, B)[Cone(γ)], and use only (F1)–(F3) about Π. None of them uses the fact that Π was computed inside the kernel. So each proof goes through verbatim with Φ in place of RC.
 
-**Mixed tables.** Suppose a surface term meets kernel terms elaborated with another table Φ′, for example a library built by another elaborator version. Then the loops λ = p_κ ; q⁻¹ also contain comparisons Φ(Q, B) ⇝ Φ′(Q, B).
-- Each such comparison is a pure cell over the generic scheme Cone(Q; c). Two such comparisons are joined there by RC, and the joining survives substitution along Cone(γ), since a cell substitutes to a cell.
-- So (G) for mixed tables reduces to (G) for one table, together with these generic joins.
-- *To check:* that the reduction commutes with the telescoping of (N1)–(N3). That is, the comparison cells must be inserted at the ends of a chain, not inside a single step.
-- If a foreign table violates (F2), the surface does not elaborate through it. It uses the comparison to its own table, so (G) is never applied to a non-(LF) table.
+**Mixed tables (corrected after the check).** The argument first given here assumed one comparison cell per head. It is replaced by Proposition M of the check: if both tables satisfy D1, (F1), (F1≈) and (F2), every loop of index conversions, word conversions and comparisons θ is null, and comparisons may stand anywhere in a chain. A table that fails (F2) must be **opaque to ≈** inside its values (D5). Skipping it in the elaborator is not enough.
+
+**What the check added (D1–D6).** These are now in spec §5.4.2:
+- D1: entries are pure;
+- D2: (F1≈), with the tie-break T-1;
+- D3: descent faces are read through entries for heads;
+- D4: exact keys;
+- D5: above;
+- D6: above.
 
 ## 3. Costs and what changes in the spec
 
 - **Larger indices.** The table holds one entry per head that occurs, closed under boundaries. The elaborator can bind entries as transparent abbreviations, so the printed size stays small.
-- **Spec changes, to be made after a check:**
+- **Spec changes (made 2026-12-23 after the check, spec §5.4.2 and §0.5):**
   - §0.5 becomes true again: the kernel chooses nothing.
   - §5.4.2, §5.4.3 and chapter 9 §9.2 (C): the shape rules take Φ, with premise (FIL).
   - (LF) and (LF-P) move to the elaborator's section, with (F1)–(F3).

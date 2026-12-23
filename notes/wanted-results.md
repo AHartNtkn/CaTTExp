@@ -280,7 +280,7 @@ So every row stays whose families live over groupoids: ΩS¹, free groups, van K
 | homs of glued objects | arrows: graphs, suspensions, collages, lax pushouts | paths in a pushout of groupoids |
 | localisations | homs in general; fractions | products; a reflective subcategory |
 
-*What settles it.* An arrow between two maps into a limit is an arrow between their images with a filled square at the last cell entry (`cells-of-structures.md` §5; read in `reviews/cells-of-structures-check-2026-12-23.md` and `reviews/cells-of-structures-second-reading-2026-12-23.md`). Then a square is the same as its sides with a 2-cell, 2-cells are arrows of homs, and ⟦Δ ⊗ Θ⟧ ≃ ⟦Δ⟧ ⊗ ⟦Θ⟧ for disks. Commas, free fibrations and Yoneda are derived from it in `fibrations-from-cells.md` (read twice, `reviews/fibrations-from-cells-check-2026-12-23.md`, `reviews/fibrations-from-cells-second-check-2026-12-23.md`). **So all 20 rows are free,** with no other new assumption. Without the clause I know no derivation (`connections-from-descent.md` §§0a, 3a).
+*What settles it.* An arrow between two maps into a limit is an arrow between their images with a filled square at the last cell entry (`cells-of-structures.md` §5; read in `reviews/cells-of-structures-check-2026-12-23.md` and `reviews/cells-of-structures-second-reading-2026-12-23.md`). Then a square is the same as its sides with a 2-cell, 2-cells are arrows of homs, and ⟦Δ ⊗ Θ⟧ ≃ ⟦Δ⟧ ⊗ ⟦Θ⟧ for disks. Commas, free fibrations and Yoneda are derived from it in `fibrations-from-cells.md` (read twice, `reviews/fibrations-from-cells-check-2026-12-23.md`, `reviews/fibrations-from-cells-second-check-2026-12-23.md`). **So all 20 rows are free,** with no other new assumption. Each row's proof was read again against the present rules (`reviews/wanted-rows-against-present-rules-2026-12-23.md`): all stand. Both definitions of a fibration serve (§1 there), and the step over an inverted 2-cell is Lemma 2 of `universal-from-descent.md` (§2 there). Without the clause I know no derivation (`connections-from-descent.md` §§0a, 3a).
 
 *With the definition of Fib by ℓ, c and Inv(P)* (`fib-as-adjunction.md` §3), 1_X and base changes are fibrations without any square. Comma projections and the free fibration still need the fold and its laws.
 
@@ -357,6 +357,6 @@ The converse is the source clause of spec §8.1, whose factor on the side of K i
 
 | Open | Owner |
 |---|---|
-| Pointwise Kan extension along f : A → B when B has directed 2-cells: `wanted-results-additions.md` §B | "Find unbiased rules for the kernel", S114: argued in `pointwise-kan-extension.md`, needs a reader |
+| Pointwise Kan extension along f : A → B when B has directed 2-cells: `wanted-results-additions.md` §B | "Find unbiased rules for the kernel", S114: done, `pointwise-kan-extension.md` with `fibrations-from-cells.md` §4, both read |
 | Does (cells) follow from the other rules when ⊗ is present? | "Check the strict inner interchange proof" |
 | The clauses in finding 4 of §3.2, and the reasons to write on the sheet for (nat-β) and opaque definitions | "Find what was smuggled into the kernel" |

@@ -22,7 +22,7 @@ Let M be a monoid that is a set. Take the family M → ⊤ and its object B := B
 
 *M-sets.* Let Act be the limit with entries k : W → B and a : M × (W ×_B El) → W ×_B El over W, an action, with its two laws as cells of type ≡. The sources are of the shape (F⁺). The laws are a property, since the fibres are sets.
 
-*Arrows of Act.* By (DESC) at →, El over W ⊗ I is a map h : E₀ → E₁ over W, and a map M × El → El over W ⊗ I is a pair a₀, a₁ with h a₀ ≡ a₁ h. So an arrow of Act is an equivariant map.
+*Arrows of Act.* By (DESC) at →, El over W ⊗ I is a map h : E₀ → E₁ over W, and a map M × El → El over W ⊗ I is a pair a₀, a₁ with h a₀ ≡ a₁ h. ((DESC-maps) speaks of maps that preserve lifts. Between families of sets every map over W ⊗ I does, since the comparison is an arrow of a set.) So an arrow of Act is an equivariant map.
 
 *BM.* Let ∗ : ⊤ → Act be M acting on itself by multiplication on the side for which the equivariant maps M → M are the multiplications by elements of M in the right order. Its composite to Core(Act) need not be monic, so let G → Core(Act) be the (−1)-truncation of ∗ over Core(Act). Put BM := Img(G → Act).
 
@@ -132,7 +132,7 @@ For n = −2 a family with contractible fibres is the base, and there is nothing
 
 ### 5.1a The same over a connected groupoid, without the directed classifier
 
-*2026-12-23, by the author. Argument level. **Checked** (`reviews/freudenthal-without-lax-square-check-2026-12-23.md`: holds; its three points are in the text). Theorem 4 uses `directed-classifier.md`, whose proof waits for the lax square (ledger S113). The uses in §§2, 5.2–5.4 need only the following case, which uses descent at ≡ and no lax square.*
+*2026-12-23, by the author. Argument level. **Checked** (`reviews/freudenthal-without-lax-square-check-2026-12-23.md`: holds; its three points are in the text). Theorem 4 uses `directed-classifier.md`, whose proof needs the clause for arrows into a limit (sheet §6) and descent at →. The uses in §§2, 5.2–5.4 need only the following case, which uses descent at ≡ and no lax square.*
 
 > **Theorem 4a.** Let X be a pointed connected groupoid, n ≥ −1, T := ‖X‖ₙ₊₁ and η : X → T. Pullback along η is an equivalence from families of n-types over T to families of n-types over X, with maps over the base and their cells of type ≡.
 

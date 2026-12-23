@@ -68,6 +68,9 @@ The spine inclusion is fully faithful onto its image, so step 5 applies.
 - **The top level** holds: an n-cell has adjoints iff it is a dualizable bimodule, and an infinite-dimensional M over a field has no dual.
 - **C-1.** The citations arXiv:2603.05688 and arXiv:2607.16953, for Lurie's conjecture on (n+1)-dualizability, could not be checked from here. A search did not find them. Give authors and titles, so that a reader can find them, or drop the sentence, since it is not used.
 
+
+*Addendum (later the same day).* (Glue) as stated here is false: restriction is not full (counterexample in the note, checked in `lemma-k-step-4-check-2026-12-23.md`). Step 4 now has a proof over the full slices that needs no gluing, and K-1 is closed.
+
 ## 4. Items
 
 | Item | Owner |

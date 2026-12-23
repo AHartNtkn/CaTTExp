@@ -24,6 +24,13 @@ pub enum Def {
     Let { params: Vec<VarId>, explicit: Vec<bool>, body: TmId },
 }
 
+/// item 4, slice 1: discrete limits as cones, on with KLIM_SHEET until
+/// the corpus passes with it (`notes/checker-lim-mu-retirement.md`)
+pub fn lim_sheet() -> bool {
+    static ON: std::sync::OnceLock<bool> = std::sync::OnceLock::new();
+    *ON.get_or_init(|| std::env::var("KLIM_SHEET").is_ok())
+}
+
 pub struct Elab {
     pub ck: Checker,
     /// `via` declarations whose contracted context was permuted: the order used
@@ -1120,6 +1127,17 @@ impl Elab {
             }
             Expr::Lim(ctx, args) => {
                 let (es, names, _) = self.closed_ctx(ctx, true)?;
+                let star = self.ck.st.star;
+                if lim_sheet() && es.iter().all(|e| e.ty == star && e.marks == Marks::default()) {
+                    // rebuild item 4, slice 1: a discrete limit is the cone
+                    // Last{ (W : *) (a_v : W -> A_v) … } (sheet §6)
+                    let th = self.exprs(args)?;
+                    if th.len() != es.len() {
+                        return Err(format!("Lim{{ Θ | θ }}: {} entries and {} objects", es.len(), th.len()));
+                    }
+                    let b = self.ck.cone_brep(&th, &names)?;
+                    return Ok(self.ck.st.tm(Tm::Sg(SgK::Car(0), b, vec![])));
+                }
                 let c = self.ck.st.ctxs.intern(es);
                 self.ck.st.name_ctx(c, names);
                 let th = self.exprs(args)?;
@@ -1558,6 +1576,35 @@ impl Elab {
                 let bi = self.ck.interval()?;
                 return Ok(self.ck.st.tm(Tm::Sg(SgK::Car(0), bi, vec![])));
             }
+            // rebuild item 4, slice 0 (cone.rs): β and η of a cone as the
+            // sheet's terms. betaSE/etaSE are the cells of type ≡, betaS,
+            // betaS' and etaS the cells → they give
+            "betaS" | "betaS'" | "betaSE" | "etaS" | "etaSE" => {
+                let b = self.brep_of(&g[0][0])?;
+                if n.starts_with("beta") {
+                    one(g, 3)?;
+                    let sg = self.exprs(&g[1])?;
+                    let nm = match g[2].first() {
+                        Some(Expr::Id(s, _)) => s.clone(),
+                        _ => return Err("betaS(Δ; σ⃗; e) takes the name of an entry of Δ".into()),
+                    };
+                    let names = self.ck.st.brep_names.get(&b).cloned().unwrap_or_default();
+                    let j = names.iter().position(|x| *x == nm).ok_or(format!("no entry '{}' in the signature", nm))?;
+                    let e = self.ck.cone_beta_eq(b, &sg, j)?;
+                    return match n {
+                        "betaSE" => Ok(e),
+                        "betaS" => self.ck.coh_abs(e),
+                        _ => {
+                            let s = self.ck.esym1(e)?;
+                            self.ck.coh_abs(s)
+                        }
+                    };
+                }
+                one(g, 2)?;
+                let h = self.expr(&g[1][0])?;
+                let e = self.ck.cone_eta_eq(b, h)?;
+                return if n == "etaSE" { Ok(e) } else { self.ck.coh_abs(e) };
+            }
             "liftS" => {
                 let b = self.brep_of(&g[0][0])?;
                 if !matches!(self.ck.st.breps.get(b), Brep::Sig(..)) {
@@ -1581,6 +1628,10 @@ impl Elab {
                     Expr::Id(s, _) => s.clone(),
                     _ => return Err("pi(B; g) takes the name of a diagram entry".into()),
                 };
+                if self.is_cone(b) {
+                    let j = self.cone_entry(b, &g[1][0])?;
+                    return Ok(self.ck.st.tm(Tm::Sg(SgK::Up(j as u32), b, vec![])));
+                }
                 if !matches!(self.ck.st.breps.get(b), Brep::Lim(..)) {
                     return Err("pi(B; g) is for limits; use rec(B; model) for initial models".into());
                 }
@@ -1597,6 +1648,13 @@ impl Elab {
                 one(g, 3)?;
                 let b = self.brep_of(&g[0][0])?;
                 let w = self.expr(&g[1][0])?;
+                if self.is_cone(b) {
+                    let mut sg = vec![w];
+                    sg.extend(self.exprs(&g[2])?);
+                    let t = self.ck.st.tm(Tm::Sg(SgK::Lift(0), b, sg));
+                    self.ck.infer(t)?;
+                    return Ok(t);
+                }
                 let c = if self.is_mu(b) {
                     self.under(b, &g[2])?
                 } else {
@@ -1607,6 +1665,15 @@ impl Elab {
             "beta" | "beta'" => {
                 let inv = n == "beta'";
                 let b = self.brep_of(&g[0][0])?;
+                if self.is_cone(b) {
+                    one(g, 4)?;
+                    let mut sg = vec![self.expr(&g[1][0])?];
+                    sg.extend(self.exprs(&g[2])?);
+                    let j = self.cone_entry(b, &g[3][0])?;
+                    let e = self.ck.cone_beta_eq(b, &sg, j)?;
+                    let e = if inv { self.ck.esym1(e)? } else { e };
+                    return self.ck.coh_abs(e);
+                }
                 if self.is_mu(b) {
                     one(g, 4)?;
                     let m = self.model_exprs(b, &g[1])?;
@@ -1699,6 +1766,13 @@ impl Elab {
                 } else {
                     one(g, 5)?;
                     let w = self.expr(&g[1][0])?;
+                    if self.is_cone(b) {
+                        // item 4, slices 0 and 3: (lift→) through (lift) in (V, I ▸ –)
+                        let c = self.exprs(&g[2])?;
+                        let c2 = self.exprs(&g[3])?;
+                        let m = self.cone_legs_want(&g[4], &c, &c2)?;
+                        return self.ck.cone_lamc(b, w, &c, &c2, &m);
+                    }
                     let mut c = self.lim_cone(b, w, &g[2])?;
                     c.extend(self.lim_cone(b, w, &g[3])?);
                     // component j has the type the (Λ on cells) rule gives it
@@ -2272,11 +2346,16 @@ impl Elab {
                     Tm::Obj(t) => matches!(self.ck.st.breps.get(t), Brep::Lim(c, _) if self.ck.st.ctxs.get(*c).is_empty()),
                     _ => false,
                 };
-                if !is_top {
+                let top_cone = self.ck.is_top_cone(a);
+                if !is_top && top_cone.is_none() {
                     return Err(format!("the clause for {} is an object, but its piece {} is not ⊤: give the map E -> {}", nm, self.ck.pp(a), self.ck.pp(a)));
                 }
-                let tb = match self.ck.st.tmd(a) { Tm::Obj(t) => *t, _ => unreachable!() };
-                let bang = self.ck.st.tm(Tm::Lam(tb, v, vec![]));
+                let bang = if let Some(tb) = top_cone {
+                    self.ck.st.tm(Tm::Sg(SgK::Lift(0), tb, vec![v]))
+                } else {
+                    let tb = match self.ck.st.tmd(a) { Tm::Obj(t) => *t, _ => unreachable!() };
+                    self.ck.st.tm(Tm::Lam(tb, v, vec![]))
+                };
                 args.push(v);
                 args.push(bang);
             } else {
@@ -2571,6 +2650,48 @@ impl Elab {
             }
             _ => false,
         }
+    }
+
+    /// a limit read as a cone (slice 1): its signature
+    fn is_cone(&self, b: BrepId) -> bool {
+        self.ck.cone_legs(b).is_some()
+    }
+
+    /// the entry of a cone a vertex name stands for (1 + its index)
+    fn cone_entry(&self, b: BrepId, e: &Expr) -> R<usize> {
+        let name = match e {
+            Expr::Id(s, _) => s.clone(),
+            _ => return Err("expected the name of a diagram entry".into()),
+        };
+        let mut found: Option<usize> = None;
+        let mut als = self.ck.st.sig_alias.get(&b).cloned().unwrap_or_default();
+        if let Some(ns) = self.ck.st.brep_names.get(&b) {
+            als.push(ns[1..].to_vec());
+        }
+        for names in &als {
+            if let Some(i) = names.iter().position(|x| *x == name) {
+                match found {
+                    Some(j) if j != i + 1 => return Err(format!("diagram entry '{}' names two entries under different namings of this diagram", name)),
+                    _ => found = Some(i + 1),
+                }
+            }
+        }
+        found.ok_or(format!("no diagram entry '{}'", name))
+    }
+
+    /// the legs m_j : c_j → c′_j of Λ on cells into a cone, each
+    /// elaborated against its type
+    fn cone_legs_want(&mut self, es: &[Expr], c: &[TmId], c2: &[TmId]) -> R<Vec<TmId>> {
+        if es.len() != c.len() || c.len() != c2.len() {
+            return Err(format!("Λ on cells into a cone: {} legs, {} and {} ends", es.len(), c.len(), c2.len()));
+        }
+        let mut out = vec![];
+        for (j, e) in es.iter().enumerate() {
+            let t = self.ck.infer(c[j])?;
+            let want = self.ck.st.arr(t, c[j], c2[j]);
+            out.push(self.expr_want(e, Some(want))?);
+        }
+        Ok(out)
     }
 
     fn is_mu(&self, b: BrepId) -> bool {

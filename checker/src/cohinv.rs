@@ -768,7 +768,8 @@ impl Checker {
         }
         if self.legacy_inv(t)? {
             self.cohinv_legacy += 1;
-            let k = if self.obj_k_pub(t)? { format!("grpd_k object ({})", self.grpd1_why(t)) } else { format!("{:?}", self.st.tmd(t)).split(|c: char| !c.is_alphanumeric()).next().unwrap_or("").to_string() };
+            let cone_tgt = self.hd_and_target(t).ok().and_then(|(_, c)| c).map_or(false, |c| matches!(self.st.tmd(c), Tm::Sg(SgK::Car(0), b, a) if a.is_empty() && self.cone_legs(*b).is_some()));
+            let k = if self.cone_lamc_cyl(t).is_some() { "LamC (cone)".to_string() } else if cone_tgt && self.obj_k_pub(t)? { "(T-lim) at a cone".to_string() } else if self.obj_k_pub(t)? { format!("grpd_k object ({})", self.grpd1_why(t)) } else { format!("{:?}", self.st.tmd(t)).split(|c: char| !c.is_alphanumeric()).next().unwrap_or("").to_string() };
             if std::env::var("KLEG_DBG").is_ok() { let ty = self.infer(t)?; eprintln!("LEGACY {} : {} [{}]", self.pp(t), self.pp_ty(ty), k); }
             *self.cohinv_legacy_kinds.entry(k).or_insert(0) += 1;
             return self.given_entries(t);

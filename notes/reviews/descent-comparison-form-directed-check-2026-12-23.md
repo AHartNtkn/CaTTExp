@@ -60,3 +60,43 @@ The Yoneda route of `yoneda-kan-and-quotients.md` §2 fails exactly where the no
 - The two lax cells give c as a retract of every u, with λ_u κ_u an idempotent on u. That is a zero object, not contractibility, as the note says.
 
 I have no derivation and no model.
+
+## 6. The new version (PR 3223)
+
+*Same day. The note now proves the directed case with Lemmas 4 and 5 and drops (arr) and (lax-sq). §§2–5 above are about the earlier version. §4's (cyl-hom) at the crossings is what Lemma 5 now proves.*
+
+**Verdict: right, with one repair in §3.3 step 1. Not circular.**
+
+**Lemma 4 ✓.**
+- The pushout L(η) ⊔_{T E₀} E₁ along ĥ has L(h)'s universal property: given i₁ and m with m|₁ ≡ h ; i₁, put i₁′ := ĥ ; i₁, and then m|₁ ≡ η ; ĥ ; i₁. Conversely, restrict.
+- Lemma 3 applies. T E₀ and E₁ are fibrations over S through the monic fibration ι₁ (Lemma 2), and fibrations compose. Over S, T E₀ → L(η) at the end 1 preserves transport, because:
+  - every arrow of S out of the end 1 is an arrow of A there (Lemma 2);
+  - ι₁*L(η) ≃ T E₀ is an equivalence over A (effective), so it is a map of fibrations (Lemma E);
+  - lifts in a pullback are lifts.
+- ĥ = α₁ ∘ T h preserves transport over A, so also over S.
+
+**Lemma 5 ✓.**
+- (x, 0) ↓ S has ends x ↓ A (Lemma 2) and X, with transport a ↦ c ∘ (a, 0). So it is L(t) by (universal), and Lemma 1 makes the equivalence a map of fibrations.
+- Transporting 1_x along w in the free fibration on a point gives w.
+- k_t preserves transport (Lemma 4) and is 1 at the end 0. So its comparison at (1_x, w) is an invertible cell t̂(a_w, b_w) → w, and as a family over X it is invertible.
+- Write ≅ for this cell, not ≡. Nothing downstream needs more.
+- Corollary 2 ✓. At A = ⊤ the family w ≅ c over X is a cell 1_X ≅ const_c, so X ≃ ⊤.
+
+**§3.3 step 1: the stated reason is false. The step holds with one more line.**
+- "A cell between maps out of a collage is invertible iff it is on both ends" is wrong. Take Z with c, c′ : 0 → 1 and γ : c ⇒ c′, and the cell γ between c, c′ : I → Z, with I = L(1_⊤). Its ends are identities, and it is not invertible.
+- C-3 does not say it either. C-3 is about pseudo pushouts, where the gluing is ≡. Over a collage the rule is R2: **the two ends and the filler** at the generating arrows of the collage.
+- Here the fillers are invertible.
+  - By (universal)⁻, the generating arrows of the collage X = E ×_S [I, S] over E₀, E₁ are the cartesian arrows (e, w ∘ c) → (t e, w), and those of the part over E₀ are the arrows (e, w) → (e, c ∘ w).
+  - At either kind, the naturality cell of c_n compares c_n at a composite with the pasting of c_n at its factors. That is the coherence cell of (tr-comp), and it is invertible.
+- So: add "and the filler, which at the generating arrows is the coherence of (tr-comp)" to step 1, cite R2 in place of C-3, and the proof stands. Steps 2 and 3 ✓.
+
+**Circularity: none.**
+- Proposition B (part 1, which is all that Lemma 3 uses) has four inputs:
+  - the fibration data with Inv(α·ρ), through its Lemma 1, which uses only a and Inv(α·ρ);
+  - the universal property of a colimit on cells (R2);
+  - C ↓ c → C being a cartesian fibration, a fact about the cotensor;
+  - (U1)⁻, which the note replaces by (universal)⁻ at ≡. That is right, since the old (U1) was derived through (DESC-maps) (`universality-new-kernel.md`).
+- None of these uses (DESC-maps), (C2) or (lax-sq). ✓
+- The rest of the note also uses that the free fibration T and the comma (x, 0) ↓ S are fibrations. These are the cotensor facts used throughout, and they are not descent.
+
+**So the comparison form needs only (universal), (effective), their cartesian images and the case ≡.** (arr) is a theorem and (lax-sq) is not used. §4a's remark on (lax-sq) still stands on its own (S113).

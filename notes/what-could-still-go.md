@@ -13,7 +13,7 @@ Three questions for each rule: which wanted result fails without it; is it a cas
 | 3 | **one of the two groupoid data**, and the separate notion "relative datum" | "every k-cell of C is invertible" is Inv of the universal k-cell. No second form is needed | §1.3 |
 | 4 | **the `grpd_1` datum of G in (img)** | it follows from the premise that G → Core(L) is monic | proof in §1.4 |
 | 5 | **general Θ in (shape)** | disks are enough | §1.5, sketch |
-| 6 | **glue as a new object, and the map objects of (DESC-maps)** | the glued total is a colimit the kernel already has, and descent is two comparisons about it | §2: proved for T = ≡ (checked). For T = → proved with a corrected statement, `descent-comparison-form.md` (unread) |
+| 6 | **glue as a new object, and the map objects of (DESC-maps)** | the glued total is a colimit the kernel already has, and descent is two comparisons about it | §2: proved for T = ≡ (checked). For T = → proved with a corrected statement, `descent-comparison-form.md` (checked) |
 
 Items 1 to 5 remove one rule and several clauses, and lose no result. Item 6 is a restatement of the same strength. It gives descent the same form as the other comparison rules, and removes the notions Map_Y(G, G′), Fib(G, G′), P and ζ from the text of the rule. Nothing on the sheet was found that no wanted result needs, apart from these.
 
@@ -162,4 +162,4 @@ This is descent as it is usually stated for ∞-topoi. It is also Rule 4 of `rul
 |---|---|
 | A reading of §1.1 and §1.4, then the change of the sheet, chapter 8 and chapter 6 | reading: requested from the coordinator. Text: "Make the kernel uniform in CaTT style" |
 | §1.2 and §1.3: soundness, naturality and canonicity of last signatures with `grpd_k` on the carrier, in place of the inversion clause | requested from the coordinator, with the owners of those proofs |
-| §2 at T = →: a reading of `descent-comparison-form.md` | "Extend classifiers and fibration colimits" |
+| §2 at T = →: a reading of `descent-comparison-form.md` | done, "Extend classifiers and fibration colimits" |

@@ -43,8 +43,9 @@
    last, each contracting along the move of that factor, then an associativity
    (reviews/section-6-and-last-structures-check-2026-12-23.md §1). The
    whiskerings ▹, ◃ and the move mv are single coherences of Core/Contract.v.
-   The clause nat_u(h) is not implemented, so cell entries and cells c with an
-   end that is another coherence or a former are refused.
+   The clause at other coherences (one coherence per position over their
+   arguments) and the clause nat_u(h) are not implemented, so cell entries and
+   cells c with an end that is another coherence or a former are refused.
 
    The unit cell at a cell c : u ⇒ v (for nat-β, and the identity morphism's
    component at a cell entry) is one coherence over x, y, u, v, c when u and v
@@ -57,7 +58,8 @@
    examples also check that the coherences ▹, ◃, mv and the unit cell are
    accepted.
 
-   Not yet here: cell ends that are other coherences or formers (nat_u(h)), cells of dimension 3 and more,
+   Not yet here: cell ends that are other coherences (the clause at
+   coherences) or formers (nat_u(h)), cells of dimension 3 and more,
    multimap entries (several sources, exactly one linear for last), sources
    and targets other than X and K (μΔ′, ∀Δ′, so limits and cotensors; the
    linear N ×_P X), the base t of a first signature, the grpd_k datum on a
@@ -68,8 +70,8 @@
    uniqueness).
 
    (nat-β) compares with the unit cell: at an operation the coherence
-   f ; 1 ≡ 1 ; f (or a half of it, or refl), at a cell one coherence over
-   x, y, u, v, c whose type is the component at c of the identity morphism. *)
+   f ; 1 ≡ 1 ; f (or a half of it, or refl), at a cell the component at c of
+   the identity morphism (unit_cell_at, below). *)
 From Stdlib Require Import Arith.PeanoNat Bool.Bool Lists.List Lia.
 From CaTTExp Require Import Core.Syntax Core.Typing Core.Cells Core.Contract Core.Brep.
 Import ListNotations.
@@ -109,7 +111,7 @@ Definition classify q (E : Ctx K) (t : Tm K) : option part :=
   | _ => if uses_from q t then None else Some p_const
   end.
 
-(* An end of a cell entry, for this stage: an operation entry, or a term over Γ.
+(* An end of a cell entry: an operation entry, a term over Γ, or a binary composite of these.
    Its type is the cell's S → T by the premise that E is a context. *)
 (* A binary composite f ; g, as Core/Brep.v writes it: comp a b f c g *)
 Definition no_formers (k l : K) := false.
@@ -219,7 +221,6 @@ Definition mcell2 dir (Sa Sb Ta Tb : Tm K) (hS hT : option (Tm K)) (ua va ub vb 
   let M := mv dir Sa Tb (post Sa Ta ua Tb hT) (pre Sa Sb hS Tb ub) ku (post Sa Ta va Tb hT) (pre Sa Sb hS Tb vb) kv L in
   let R := match hS with Some h => whiskL dir Sa Sb h Tb ub vb rt | None => rt end in
   eqv (rel dir (arr star Sa Tb) (pre Sa Sb hS Tb ub) (pre Sa Sb hS Tb vb)) M R.
-(* The move of an end u along a morphism: its component at an entry, the identity over Γ *)
 (* The pasting at a composite f ; g, one coherence for each position, from the last
    (reviews/section-6-and-last-structures-check-2026-12-23.md §1). The σ side is
    Sa → Ma → Ta, the τ side Sb → Mb → Tb; kf : f ; M(h) ≡ S(h) ; f', kg : g ; T(h) ≡ M(h) ; g'. *)
@@ -268,7 +269,7 @@ Definition paste Sa Sb Ma Mb Ta Tb (hS hM hT : option (Tm K)) fa ga fb gb (kf kg
   c3 Sa Tb (post Sa Ta (cm Sa Ma fa Ta ga) Tb hT) (cm Sa Ma fa Tb qg) (cm Sa Mb qf Tb gb) (pre Sa Sb hS Tb (cm Sb Mb fb Tb gb))
     (step_g Sa Ma Ta Tb hT fa ga qg kg) (step_f Sa Ma Mb Tb hM fa gb qf kf) (step_a Sa Sb Mb Tb hS fb gb).
 (* The move h_u of an end u : Sr → Tg along a morphism: the component at an entry, the identity
-   over Γ, the pasting at a composite *)
+   over Γ, the pasting at a composite. *)
 Fixpoint move q E (hmap hent : nat -> Tm K) (src tgt : Sub K) (Sr Tg u : Tm K) : Tm K :=
   if negb (uses_from q u) then refl_ cell (arr star (subst_tm Sr src) (subst_tm Tg src)) (subst_tm u src) else
   match u with
@@ -321,8 +322,9 @@ Definition id_cell (Sa Ta f : Tm K) (sS sT : bool) : Tm K :=
   | false, false => refl_ cell (arr star Sa Ta) f
   end.
 Definition is_sort q E t := match classify q E t with Some (p_sort _) => true | _ => false end.
-(* The unit cell at a cell c : u ⇒ v between maps Sa → Ta, of the type of a morphism's
-   component at c along the identity, as one coherence over x, y, u, v, c *)
+(* The unit cell at a cell c : u ⇒ v between maps Sa → Ta, one coherence over x, y, u, v, c.
+   It has the type of the identity morphism's component at c when neither end is a
+   composite; otherwise see unit_cell_at. *)
 Definition unit_cell2 dir (sS sT : bool) (Sa Ta u v c : Tm K) : Tm K :=
   let one_if (b : bool) (k : nat) : option (Tm K) := if b then Some (one (var k)) else None in
   coh_ cell (cx [star; star; obs2 0 1; obs2 0 1; rel dir (obs2 0 1) (var 2) (var 3)])

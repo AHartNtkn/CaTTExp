@@ -585,6 +585,47 @@ Proof.
       rewrite ls. exact (ty_scoped sig side closed D B (ctx_type sig side D B wD)).
 Defined.
 
+(* The renaming behind pct, from pcd D into the dual of D *)
+Theorem pasting_turn D : pasting D -> wf_ctx sig side D -> wf_ctx sig side (dctx D) ->
+  wf_sub sig side (pcd D) (reorder (pcq (pcd D)) (id_sub_n K (len D))) (dctx D).
+Proof.
+  intros p wD wdD. pose proof (inhabits p) as ip. set (n := len D).
+  assert (lenp : len (pcd D) = n) by exact (pcd_len D ip).
+  assert (ipp : inhabited (pasting (pcd D))) by exact (inhabits (pcd_pasting D)).
+  assert (wcd : wf_ctx sig side (pcd D)) by exact (pasting_wf sig side closed const_ty_wf _ (pcd_pasting D)).
+  assert (eD : ctx_of (parse D) = D) by exact (pasting_parse D p).
+  assert (voD : forall i T, lookup D i = Some T -> vo T).
+  { intros i T. rewrite <- eD. apply ctx_of_vo. }
+  assert (voc : forall j T, lookup (pcd D) j = Some T -> vo T) by (intros j T; apply ctx_of_vo).
+  assert (back : forall k, k < n -> pcq (pcd D) (pcq D k) = k).
+  { intros k bk. pose proof (pcq_invol (pcd D) k ipp) as e. rewrite pcd_invol in e by exact ip.
+    apply e. lia. }
+  set (rho := reorder (pcq (pcd D)) (id_sub_n K n)).
+  assert (rho_at : forall i, i < n -> sub_lookup K rho i = var (pcq (pcd D) i)).
+  { intros i bi. apply reorder_id_lookup; [exact bi|]. rewrite <- lenp. apply pcq_range; [exact ipp|lia]. }
+  apply wf_sub_pointwise; [exact wcd|exact wdD| |].
+    - unfold rho. now rewrite reorder_len, id_sub_len, dual_ctx_len.
+    - intros i Y found. rewrite dual_ctx_lookup in found.
+      destruct (lookup D i) as [T|] eqn:fT; [|discriminate]. injection found as <-.
+      pose proof (lookup_bound D i T fT) as bi. fold n in bi.
+      rewrite (rho_at i bi).
+      set (j := pcq (pcd D) i).
+      assert (bj : j < len (pcd D)) by (rewrite lenp; unfold j; rewrite <- lenp; apply pcq_range; [exact ipp|lia]).
+      destruct (lookup (pcd D) j) as [T'|] eqn:fT';
+        [|exfalso; destruct (lookup_exists _ _ bj) as [T'' e]; congruence].
+      assert (ei : pcq D j = i).
+      { unfold j. pose proof (pcq_invol D i ip bi) as e. exact e. }
+      assert (flipT : flip T = vren (pcq D) T').
+      { destruct (pcd_entry D j T' ip fT') as [T0 [e0 f0]]. rewrite ei, fT in e0.
+        now injection e0 as <-. }
+      rewrite (dual_vo T (voD i T fT)), flipT.
+      rewrite (subst_vren T' n (pcq D) rho (id_sub_n K n) (voc j T' fT')).
+      + rewrite (proj1 (subst_identity n)). apply wf_var; [exact wcd|exact fT'].
+      + rewrite <- lenp. exact (ctx_lookup_scoped sig side closed _ wcd j T' fT').
+      + intros k bk. rewrite lookup_id_sub, (rho_at (pcq D k)) by (apply pcq_range; [exact ip|exact bk]).
+        now rewrite back.
+Defined.
+
 Theorem pasting_coh_dual : forall G D A t u s,
   pasting D -> wf_ctx sig side D -> wf_ty sig side D (arr A t u) ->
   side D A t u = true ->
@@ -615,28 +656,7 @@ Proof.
   { intros j bj. unfold r', reorder. rewrite reorder_upto_lookup by lia.
     rewrite ls, (proj2 (Nat.ltb_lt _ _) (pcq_range D j ip bj)). reflexivity. }
   (* rho moves the dual of D onto pcd D. *)
-  assert (wrho : wf_sub sig side (pcd D) rho (dctx D)).
-  { apply wf_sub_pointwise; [exact wcd|exact wdD| |].
-    - unfold rho. now rewrite reorder_len, id_sub_len, dual_ctx_len.
-    - intros i Y found. rewrite dual_ctx_lookup in found.
-      destruct (lookup D i) as [T|] eqn:fT; [|discriminate]. injection found as <-.
-      pose proof (lookup_bound D i T fT) as bi. fold n in bi.
-      rewrite (rho_at i bi).
-      set (j := pcq (pcd D) i).
-      assert (bj : j < len (pcd D)) by (rewrite lenp; unfold j; rewrite <- lenp; apply pcq_range; [exact ipp|lia]).
-      destruct (lookup (pcd D) j) as [T'|] eqn:fT';
-        [|exfalso; destruct (lookup_exists _ _ bj) as [T'' e]; congruence].
-      assert (ei : pcq D j = i).
-      { unfold j. pose proof (pcq_invol D i ip bi) as e. exact e. }
-      assert (flipT : flip T = vren (pcq D) T').
-      { destruct (pcd_entry D j T' ip fT') as [T0 [e0 f0]]. rewrite ei, fT in e0.
-        now injection e0 as <-. }
-      rewrite (dual_vo T (voD i T fT)), flipT.
-      rewrite (subst_vren T' n (pcq D) rho (id_sub_n K n) (voc j T' fT')).
-      + rewrite (proj1 (subst_identity n)). apply wf_var; [exact wcd|exact fT'].
-      + rewrite <- lenp. exact (ctx_lookup_scoped sig side closed _ wcd j T' fT').
-      + intros k bk. rewrite lookup_id_sub, (rho_at (pcq D k)) by (apply pcq_range; [exact ip|exact bk]).
-        now rewrite back. }
+  assert (wrho : wf_sub sig side (pcd D) rho (dctx D)) by exact (pasting_turn D p wD wdD).
   (* the arguments, reordered, are a substitution into pcd D *)
   assert (wr : wf_sub sig side (dctx G) r' (pcd D)).
   { apply wf_sub_pointwise; [exact (substitution_ambient sig side _ _ _ ws)|exact wcd| |].

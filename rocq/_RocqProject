@@ -226,6 +226,16 @@ Core/ContractExamples.v
 Core/DagExamples.v
 Core/RegistryExamples.v
 Core/DualCoh.v
+DualShapes.v
+GrayDualRaw.v
+Core/ContractDual.v
+Core/ContractDualSide.v
+Core/ContractDualRow.v
+Core/ContractDualCells.v
+Core/ContractDualImages.v
+Core/ContractDuality.v
+Core/ContractDualityExamples.v
+Core/ContractPaths.v
 Core/Multimap.v
 Core/MultimapExamples.v
 Core/Cones.v
@@ -245,6 +255,8 @@ Core/PlanarCoh.v
 Core/PlanarCohExamples.v
 Core/PlanarRule.v
 Core/PlanarRuleExamples.v
+Core/PlanarTree.v
+Core/PlanarTreeExamples.v
 Core/Cylinders.v
 Core/BrepPhi.v
 Core/BrepPhiExamples.v

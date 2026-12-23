@@ -1,0 +1,47 @@
+(* The duality D of Core/ContractDual.v, computed on the examples of
+   Core/ContractExamples.v. [holds G t A] says that the checker accepts t : A
+   over G, that D t is not the failure value, and that the checker accepts
+   D t : D A over D G. *)
+From Stdlib Require Import Arith.PeanoNat Bool.Bool Lists.List.
+From CaTTExp Require Import Core.Syntax Core.Typing Core.Subst Core.Cells Core.Maps Core.Contract Core.ContractInduction Core.ContractInverse Core.ContractDual Core.ContractExamples.
+Import ListNotations.
+
+Definition name_of (k : name) : option coh_name := match k with rule_ c => Some c | head_ _ => None end.
+Definition D := dual rule_ T name_of (fun _ _ _ => None) (fun _ _ => None).
+Definition eq_t := eqb_tm name name_eqb.
+Definition eq_a := eqb_ty name name_eqb.
+Definition holds G t A := checks name T 60 G t A && (negb (eq_t (map_tm D t) junk) && checks name T 60 (map_ctx D G) (map_tm D t) (map_ty D A)).
+Definition both G A := holds G (c_ G A (ids (len G))) A.
+
+(* Arrows and cells between objects keep their direction, those above are reversed. *)
+Example directions : map (map_ty D) [H; arr H (v 2) (v 3); e (v 0) (v 1); eqv H (v 2) (v 3); arr (eqv H (v 2) (v 3)) (v 4) (v 5)] =
+  [H; arr H (v 3) (v 2); e (v 0) (v 1); eqv H (v 3) (v 2); arr (eqv H (v 3) (v 2)) (v 5) (v 4)].
+Proof. reflexivity. Qed.
+(* p ; q of 2-cells goes to D q ; D p, and |c| to |c| at the exchanged ends. *)
+Example composites : eq_t (map_tm D (then_ H (v 2) (v 3) (v 5) (v 4) (v 6))) (then_ H (v 5) (v 3) (v 2) (v 6) (v 4)) = true. Proof. vm_compute. reflexivity. Qed.
+Example arrows : eq_t (map_tm D (arrow_of rule_ H (v 2) (v 3) (v 4))) (arrow_of rule_ H (v 3) (v 2) (v 4)) && eq_t (map_tm D (arrow (v 0) (v 1) (v 2))) (arrow (v 0) (v 1) (v 2)) = true.
+Proof. vm_compute. reflexivity. Qed.
+Example coherences : forallb (fun p => both (fst p) (snd p)) [
+  (C1, e (v 1) (v 0)); (C2, e (v 0) (v 3)); (C1, eqv (e (v 0) (v 0)) (trans (v 0) (v 1) (v 2) (v 0) (inverse (v 0) (v 1) (v 2))) (rf star (v 0)));
+  (Mv, o (v 3) (v 1)); (Wh, eqv (o (v 0) (v 5)) (comp (v 0) (v 1) (v 5) (v 2) (v 6)) (comp (v 0) (v 1) (v 5) (v 3) (v 6)));
+  (A3, eqv (o (v 0) (v 5)) assoc_l assoc_r); (A3, arr (o (v 0) (v 5)) assoc_l assoc_r); (Hy, eqv (o (v 0) (v 1)) (arrow (v 0) (v 1) (v 2)) (v 5))] = true.
+Proof. vm_compute. reflexivity. Qed.
+Example interchange_dual : both (Ich eqv) (ich eqv (way_1 arrow_2) (way_2 arrow_2)) = true. Proof. vm_compute. reflexivity. Qed.
+(* The directed interchange and its dual are accepted, in the one direction that D gives, and the other direction is refused. *)
+Example interchange_reversed : let G := map_ctx D (Ich arr) in let A := map_ty D (ich arr (way_2 (v 4)) (way_1 (v 4))) in let B := map_ty D (ich arr (way_1 (v 4)) (way_2 (v 4))) in
+  let in_dual_order A := existsb (fun order => in_order order G A) [[0; 1; 3; 2; 4; 5; 7; 6; 8]] in (both (Ich arr) (ich arr (way_2 (v 4)) (way_1 (v 4))), in_dual_order A, in_dual_order B) = (true, true, false).
+Proof. vm_compute. reflexivity. Qed.
+(* The composite of two 2-cells with itself: the dual is over what is left in the dual order, and not over the old order. *)
+Definition Up := ctx [star; star; H; H; arr H (v 2) (v 3); H; arr H (v 3) (v 5)].
+Definition up := then_ H (v 2) (v 3) (v 5) (v 4) (v 6).
+Example order : let A := eqv (arr H (v 2) (v 5)) up up in let t := map_tm D (c_ Up A (ids 7)) in
+  (eq_t t (coh_in rule_ [0; 1; 5; 3; 6; 2; 4] Down (eqv (arr H (v 5) (v 2)) down down) (ids 7)), checks name T 40 Down (coh_in rule_ (seq 0 7) Down (eqv (arr H (v 5) (v 2)) down down) (ids 7)) (eqv (arr H (v 5) (v 2)) down down)) = (true, false).
+Proof. vm_compute. reflexivity. Qed.
+(* Inverse data in dimension 1 and in dimension 2, where the two inverses are exchanged, with the comparison cells *)
+Example inverse_data : holds Inv (eqv_of rule_ star (ids 7)) (e (v 0) (v 1)) && holds Inv (eqv_arrow rule_ star (ids 7)) (eqv (o (v 0) (v 1)) (arrow (v 0) (v 1) (eqv_of rule_ star (ids 7))) (v 2)) = true.
+Proof. vm_compute. reflexivity. Qed.
+Example inverse_data_2 : holds Inv2 (eqv_of rule_ H (ids 9)) (eqv H (v 2) (v 3)) && holds Inv2 (eqv_arrow rule_ H (ids 9)) (eqv (arr H (v 2) (v 3)) (arrow_of rule_ H (v 2) (v 3) (eqv_of rule_ H (ids 9))) (v 4)) = true.
+Proof. vm_compute. reflexivity. Qed.
+(* The second form and (coh-β) *)
+Example second_forms : holds C1 (through false (ids 3)) (e (v 1) (v 0)) && holds (ctx [star]) (through true (ids 1)) (eqv (e (v 0) (v 0)) (through false point_sub) (inverse (v 0) (v 0) (rf star (v 0)))) = true.
+Proof. vm_compute. reflexivity. Qed.

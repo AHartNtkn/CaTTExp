@@ -140,7 +140,7 @@ conditions = [
 
 [[rule]]
 name = "entries of type ≡"
-read = "024b26f3ace6"
+read = "73a3e24fa567"
 proof = "notes/invertible-cells-by-coherence.md"
 proves = "**An entry r : u ≡ v is allowed in a signature under the condition for r : u → v.**"
 where = ["There is no entry S ≡ T between objects."]
@@ -165,7 +165,7 @@ conditions = [
 
 [[rule]]
 name = "first signatures"
-read = "610b4acc2cfe"
+read = "35a18128a227"
 proof = "notes/reviews/signatures-by-construction-2026-12-22.md"
 proves = "**Theorem.** For every signature Δ over Γ, Mod(Δ) is accessible and has all limits"
 where = ["- Δ is **first** if every target T is `lim`."]
@@ -187,13 +187,13 @@ conditions = [
 
 [[rule]]
 name = "the type of a morphism"
-read = "0766442fb74b"
+read = "1afa878449b3"
 proof = "notes/reviews/theorem-r-new-packages-check-2026-12-23.md"
 proves = "**The repair.** Change only the program that computes the type of a morphism."
 where = ["*h_u* : u[σ] ; T(h) ≡ S(h) ; u[τ] moves a term u over the earlier entries."]
 conditions = [
   { proof = "- an entry d by h_d, and a term over Γ by the identity;", rule = "It is h_d at an entry d, and an identity at a term over Γ.", in = "notes/ad-hoc-primitives.md" },
-  { proof = "- a composite or a coherence by pasting the cells of its arguments.", rule = "At a composite or a coherence it is the pasting of the cells of the arguments.", in = "notes/ad-hoc-primitives.md" },
+  { proof = "- a composite or a coherence by pasting the cells of its arguments.", rule = "At a composite or a coherence whose object arguments are all covariant expressions, it is the composite of the cells of the arguments", in = "notes/ad-hoc-primitives.md" },
 ]
 
 [[rule]]
@@ -234,7 +234,7 @@ none = "It is an instance of uniqueness of morphisms out of the first, or into t
 
 [[rule]]
 name = "nat"
-read = "e37c1673b978"
+read = "9dc8df82f20c"
 proof = "notes/theorem-r-proof.md"
 proves = "**Corollary 5.0 ((nat) is sound).**"
 conditions = [
@@ -246,7 +246,7 @@ conditions = [
 
 [[rule]]
 name = "nat-β"
-read = "b454589bc438"
+read = "5f47586540ee"
 proof = "notes/theorem-r-proof.md"
 proves = "**(nat-β) at every identity.**"
 conditions = [

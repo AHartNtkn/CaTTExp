@@ -209,7 +209,7 @@ With these, the Agda proof of decidability for CaTT with operation symbols and a
 
 | Item | Owner |
 |---|---|
-| P7, P8 written into the sheet's §6 | "Rewrite the kernel summary sheet" |
+| P7, P8 written into the sheet | **done**: §6 has the fibration data in N ×_P –; §1's grammar κ ::= μ(Δ; t) \| ∀(Δ) puts the direction in every term |
 | P1–P6 written into the sheet and chapters | "Rewrite the kernel summary sheet" (sheet); "Make the kernel uniform in CaTT style" (P1, P2 in chapters 1 and 6); "Settle the kernel mark judgment" (P6, with §7) |
 | An Agda or Rocq statement of decidability for the new set | "Move the formalization to Rocq", after P1–P6 |
 | An independent reading of this note | **done**: `reviews/decidability-new-kernel-check-2026-12-23.md` (C1–C3, now in the text) |

@@ -60,7 +60,7 @@ The last two are the ones that are easy to write by accident, since they read as
 | (form), (lift) | the object and its structure; the morphism [σ], with a cell for each entry | another morphism υ → σ (first), σ → υ (last) | (F): Lemma U of `ad-hoc-primitives.md` §2.3 joins any two, at every level |
 | (unit) | [υ] ≡ 1 | the cell that Lemma U gives | (F), by Lemma U one level up |
 | (nat) | nat_c(h) | h_d at an entry d; the pasting at a composite; nat_c(f) and nat_c(h) at f ; h; any other cell natural in h | (F): (nat-β) determines nat_c(h), so each of these is joined to it (the Lemma and "Composites", §2.3 there) |
-| (nat-β) | nat_c(1_σ) ≡ the coherence cell | a loop on nat_c(1_σ) that is given for every c, for example by (nat-β) for a composite | (F) for the cells that are natural in c and σ, by the same lemma one dimension up |
+| (nat-β) | nat_c(1_σ) ≡ the unit cell | a loop on nat_c(1_σ) that is given for every c, for example by (nat-β) for a composite | (F) for the cells that are natural in c and σ, by the same lemma one dimension up |
 | (uniq) (derived) | u(θ), with π ∘ u(θ) ≡ θ | another cell with the same image | (F), by the theorem of `brep-without-higher-cells.md` §2 |
 | (shape) | rec ϑ with its cell, and rec(f\|_Θ) ≡ f | another map with the same restriction | (F): the two lines are inverse operations over Γ |
 | (higher) (derived) | Λ on cells, with its comparison | η; naturality of Λ | (F). η and (C1) are derived, not given |

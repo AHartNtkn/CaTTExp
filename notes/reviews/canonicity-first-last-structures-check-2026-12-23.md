@@ -83,6 +83,34 @@ So F1's repair, which restricts (nat) at cells between morphisms to type ≡, re
 - *§11.5, (full).* Right. One remark: since P3, Img(g) is a first structure whose existence in C is a factorisation and not an INIT instance. It is still componentwise in Gl, because an initial glued structure is (I_C, I_syn, the unique map I_C → G I_syn), and G I_syn is a C-structure. The structure cell is determined by O8.
 - *§11.6.* Right.
 
+## 4c. §§13–15 (PRs 3113, 3123, 3134, 3143)
+
+**They hold, with one precision (P-a, in §14).** The step pressed hardest, the glued map object of §15 and its mixed part, is right.
+
+**§13.1, (cells) with the glued Cell(X).** Right.
+- P_X → Cell_C(X_C) is an equivalence. The argument is the fibre over a semantic point (n, u). It consists of a closed m with a path to the numeral n, which is a based path space and so contractible, and a v with G(v) ∘ e_n ≃ x ∘ u, which is the fibre of K_n → H_n and also contractible.
+- So no closed point of ℕ_syn other than a numeral ever has to be excluded. A non-numeral closed term, if there were one, would lie over no semantic n and would not appear in P_X. That is why the step needs no canonicity for ℕ.
+- *Precision of statement.* D enters Cell's source, so it is a contravariant parameter, and P_X is not the plain pullback of §2 above. The fibre argument does not need that form: it uses only the compatibility square x ∘ u ≃ G(v) ∘ e_n, which has the right direction for a source parameter.
+- K_n → H_n is an equivalence of spaces, not only on points. Its paths are ≡-cells between closed n-cells on both sides, by (shape) at every level.
+
+**§15, the glued map object and the mixed part.** Right, with the following check written out.
+1. *Limits in Gl.* G preserves finite limits, so the C-part of a finite limit in Gl is the limit of the C-parts. The comparison's target is such a limit of glued map objects, each the three-part pullback A ×_M S: semantic hom, mixed hom, and G of the syntactic hom.
+2. *Rearranging.* A finite limit of cospans A_i → M_i ← S_i is the cospan of the limits, since limits commute with limits. So the C-part of the comparison is a map of cospans A → lim A_i, M → lim M_i, S → lim S_i. A map of cospans that is invertible in each part induces an invertible map of pullbacks.
+3. *The mixed part, pressed.* M → lim M_i is (DESC-·, maps) in C for the pair (F_C, φ′* G F′_syn) over S_C. Three things have to hold.
+   - *S_C is the C-pushout* (respectively the C-Gray cylinder). It is: both are first structures, so they are componentwise.
+   - *The restriction of φ′* G F′_syn to a piece is the mixed target of the pieces.* ι_{B,C}* φ′* G F′_syn ≃ φ_B′* G(ι_B,syn)* G F′_syn ≃ φ_B′* G(ι_B,syn* F′_syn). The first step is the glued map ι_B's invertible structure square, and the second holds because G preserves pullbacks. ✓
+   - *DESC-·, maps in C holds for any two fibrations*, not only glued ones (§61.2). φ′* G F′_syn is not glued from anything. ✓
+   - *For (DESC-lax, maps) only:* the transport of φ′* G F′_syn along the semantic generating arrow is G of the syntactic transport. Transport of a base change is transport along the image arrow. The structure map sends the semantic generator of ⟦D¹⟧ to the syntactic one, by e at D¹. G preserves the lax comma and α. ✓
+
+   So the mixed part is invertible.
+4. *The semantic part* is DESC in C. *The syntactic part* is G of the syntactic operation, and G preserves the pullback in its target. ✓
+5. *The formula for H is terminal.* The compatibility of a C-structure (W_C, m_C) with w compares two maps W_C ⊗ E_C → G E′_syn: x_{E′} ∘ m_C, and G(ev) ∘ (lax comparison) ∘ (w ⊗ x_E). Curried, these are the two maps into the mixed hom. ✓
+
+**§14, Lemma P_𝒞.** Right, with **P-a**. The table renames β to nat at [σ] and Λ to substitution, but (unit) and (nat-β) have no old counterpart, and they are missing.
+- Both are step cells of type ≡ with displayed arities, so as atoms they take the old β-atom clause, and they add no recursive call.
+- The claim "the overlaps are the same" is then not a renaming. (nat-β) relates nat_c([υ]) to a coherence cell, and with (unit) a term may contain nat_c([υ]) or nat_c(1).
+- I recommend running the clash script once with the two rules added, as it was run for (coh-β), rather than arguing from the arities.
+
 ## 5. Open, with owners
 
 | Item | Owner |
@@ -90,4 +118,5 @@ So F1's repair, which restricts (nat) at cells between morphisms to type ≡, re
 | "at cells of every dimension" in (nat) and (nat-β) | "Make the kernel uniform in CaTT style" |
 | "contracts" for planar contexts with object equivalences, in the rule text | "Make the kernel uniform in CaTT style", "Settle chapter 8's multimap judgment" |
 | The apex clause of §9.1, read | a reader other than CCB and this thread, since I did not read it here |
+| P-a: the clash script with (unit) and (nat-β) added | CCB |
 | §6.3: last structures exist in C, with entries that are cells | the owner of `ad-hoc-primitives.md` §2.3, check item 4 |

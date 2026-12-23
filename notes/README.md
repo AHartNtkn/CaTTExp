@@ -23,6 +23,7 @@ The notes in this folder are **live**: the spec, a proof we rely on, the checker
 - [`without-fibration-types.md`](without-fibration-types.md): which derived rules survive the removal of the fibration types, which are open, and a model that shows which need a test at points (E28; unchecked).
 - [`core-and-points-operations.md`](core-and-points-operations.md): two finite operations, (susp) and (eq), that give back the core as a groupoid, (EQ-pt), (INV-pt) and most of (T-hom-pt) without fibrations (E28; proposals, unchecked).
 - [`pushout-homs-operation.md`](pushout-homs-operation.md): the operation (coll) for homs of a pushout along a cosieve, and why (susp), (J-hom) and (arr-loc) are not rules (unchecked).
+- [`groupoid-on-the-left.md`](groupoid-on-the-left.md): K ⊗ W ≃ K × W for a groupoid K on the left, from the groupoid datum, conj and (C1′) alone (unchecked).
 - [`gen-from-cells.md`](gen-from-cells.md): (gen) holds at every cellular object, with no descent; not derived for a variable or a limit; no countermodel (unchecked).
 - [`yoneda-kan-and-quotients.md`](yoneda-kan-and-quotients.md): Yoneda (preserving maps a ↓ C → E ≃ E_a, no descent) and left Kan extension along any f, from the new fibrations; §1 quotients (§§2–3 checked).
 - [`alpha-lift-cocartesian.md`](alpha-lift-cocartesian.md): N3: the α-lift is cocartesian at every level, from the finite fibration data (checked).
@@ -47,6 +48,7 @@ The notes in this folder are **live**: the spec, a proof we rely on, the checker
 - [cylinder-contraction.md](cylinder-contraction.md): the cylinder over any finite index is contracted inside the kernel, for (G) at Desc^μ (S66; argued, checked except §3.1).
 - [coh1-and-clock.md](coh1-and-clock.md): (S-coh₁) and `clock` derived from certificates and (CYL-ind) (E32; argued, unchecked).
 - [dj-from-transport.md](dj-from-transport.md): directed J at every level from (tr-lift) and (tr-cc), without coinduction on homs (S95, S58; checked, with Lemma N).
+- [sheet-as-one-design.md](sheet-as-one-design.md): the sheet read as one design: three kinds of rule, what is a case of what, and the excuse for each exception
 - [invertible-cells-by-coherence.md](invertible-cells-by-coherence.md): one coherence rule over contexts with invertible cells, in place of refl, ind, comp, path and the witnesses; first pass over the rest of the kernel (S105; argued, unchecked; examples run by `tools/contractible-contexts/`).
 - [wanted-results.md](wanted-results.md): **the results we want to prove, and the least each one needs from the kernel**; no listed result needs a rule about a generic point (S106; checked).
 - [rules-from-wanted-results.md](rules-from-wanted-results.md): **the smallest rule set chosen from the wanted results, and every item of the sheet that it does not have**: derivable, unneeded, or needed for a named result (S109; unchecked).

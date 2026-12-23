@@ -74,8 +74,8 @@ Definition tree_cell_side := dual_cell_side rule tree_table view name_of mm_term
 (* Contexts Δ with only coherence heads out of pasting order. The planar rule
    reads them in any order (a 1-cell between variables is a node with one
    input), and globular_accept refuses Δ itself; but the pattern Γ₀ of the
-   coherence is the contraction of Δ put in pasting order (arranged), which the
-   globular rule accepts. D sends the terms, and a globular ≡ with one of them
+   coherence is the contraction of Δ, put in pasting order since it is pure
+   (arranged), which the globular rule accepts. D sends the terms, and a globular ≡ with one of them
    in its type, to accepted terms (notes/open-issues.md S129). *)
 Definition pattern_of (t : Tm K) : option (Ctx K * Ty K) := match t with former _ (d_ctx _ _ (d_ty _ (d_ctx G0 _ (d_ty A0 _)))) _ => Some (G0, A0) | _ => None end.
 Definition pattern_globular (t : Tm K) : bool := match pattern_of t with Some (G0, A0) => globular_accept G0 A0 | None => false end.

@@ -25,7 +25,7 @@ How to read the second column of §§1–3:
 | BREP with Δ and Φ both present | none, and none is needed: it is one rule in place of the last two |
 | (uniq) for maps | induction on ℕ and shapes (chapter 9 §9.4) |
 | (higher) for directed cells | that a lax limit classifies lax cones with their directed cells, an aim of chapters 0 and 6. Derivable, unchecked (`brep-without-higher-cells.md`) |
-| sorts over a base | families over a set and their total objects (§9.4), R-U, images. Notation for entries (`brep-without-higher-cells.md` §5) |
+| sorts over a base | families over a set and their total objects (§9.4), R-U, images. The base model is needed for soundness (`brep-without-higher-cells.md` §5) |
 | nested signatures | rose trees and R-U. Derivable for these (§4 there) |
 | `acc`: P × (U ⊗ V) with sorts, and nested signatures with other boundaries | **I found none** |
 | **`linv_p` on a sort, p ≥ 2, with V_d(F)** | **I found none.** It feeds contraction (A, A ▸ B) → B at targets B with a `grpd_{p+q}` datum. For function sets and for contraction at (∞,1)-categories p = q = 1 is enough, and `linv_1` is empty |

@@ -150,7 +150,13 @@ By (coh) alone this fails, since c and c′ are two unrelated cells. It is a con
 
 ## 6. What it costs, and what is not covered
 
-- **What the checker does not cover.** It is the globular core, and contexts where two homs have cells of dimension ≥ 2 are refused, not decided (§3). (eqv) is run for objects only.
+- **Trial on the whole corpus** (2026-12-23, by "Build a runnable kernel checker and dogfood proofs", with the kernel's own Gray side condition; pattern case Θ = Δ only). For each `inv` mark on a cell t the native checker tried to build c : S ≡ T and d : |c| ≡ t.
+  - *Built:* 2265 of 2506 marks, of which 623 are comparison cells, lifts and chosen inverses whose element is given directly. Without vignette 41, which the old rules could not finish for lack of memory, it is 1478 of 1678, against 1461 with refl, ind and path.
+  - *Not built:* 241. They are Λ on cells, opaque heads, objects with `grpd_k`, `ps` factors and evidence nodes, plus 3 that the old rules did build. Of the 3, two are contractions refused by the transitive dependency check, and one is a (SLOT-coh) head inside a contracted type. Whether these 3 are a limit of the rule or of the trial is open.
+  - *Size:* final terms are about a third smaller. No mark reached the node limit, where about 50 did before.
+  - *Interchange:* with one invertible factor it is a coherence of type ≡. With two directed factors the ≡ form is refused, and the → form is accepted in one direction only.
+  - *Not tried:* (coh-β), Θ ≠ Δ, the planar case, (eqv).
+- **What `tools/contractible-contexts/` does not cover.** It is the globular core, and contexts where two homs have cells of dimension ≥ 2 are refused, not decided (§3). (eqv) is run for objects only.
 - **(eqv) is an assumption** (completeness), kept for the reason in §2.1.
 - **Fibration structures.** The present (ind) also moves elements of Cocart, Cart, Dist, DistPres and CC. (coh) has no counterpart, since they are not cell types. So the change goes in together with the end of those types.
 - **Conditions that name ind** carry over to coherences whose type contains formers. They may occur in the substitution of a pattern and not in its type, and in a positive context they may not mention a sort.

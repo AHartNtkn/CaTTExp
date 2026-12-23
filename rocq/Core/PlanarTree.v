@@ -187,8 +187,11 @@ Definition cell_case (G0 : Ctx K) (B : Ty K) (s t : Tm K) : bool :=
       let path := chain (length cs) cs n0 in
       Nat.eqb (length path) (S (length cs)) &&
       (* no node is the source of two cells, so the chain does not depend on
-         the order of the cells *)
+         the order of the cells; and none is the target of two, so the chain
+         visits no node twice and reads the same backwards (the case is its own
+         dual, Core/ContractDualPlanarCases.v) *)
       forallb (fun '(_, (a, _)) => Nat.leb (count a (map (fun '(_, (a', _)) => a') cs)) 1) cs &&
+      forallb (fun '(_, (_, b)) => Nat.leb (count b (map (fun '(_, (_, b')) => b') cs)) 1) cs &&
       Nat.eqb (length (objs G0) + length (all_nodes G0) + length cs) (length (es G0)) &&
       match node_io B, total G0 (tl path), total G0 (removelast path), value 50 G0 s, value 50 G0 t with
       | Some (xs, z), Some (ts, ls, r), Some (tg, ls', r'), Some v, Some w =>

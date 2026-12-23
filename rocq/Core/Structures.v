@@ -89,8 +89,9 @@ Definition ext_args (t : Tm K) : option (Tm K * Tm K * Tm K * Tm K * Tm K) :=
       then Some (N, P, n, X, x) else None
   | _ => None
   end.
-(* A source or target of an operation: a carrier, a carrier extended at the earlier entry
-   d, or an object over the parameters *)
+(* A source or target of an operation: a carrier k, the carrier k extended at an entry
+   d : k → P along n : N → P with N, P, n over the parameters, or an object over the
+   parameters (comma objects over the parameters included) *)
 Inductive part := p_sort (k : nat) | p_ext (k d : nat) | p_const.
 Definition classify q (E : Ctx K) (t : Tm K) : option part :=
   match t with
@@ -99,22 +100,28 @@ Definition classify q (E : Ctx K) (t : Tm K) : option part :=
       match ext_args t with
       | Some (N, P, n, var k, var d) =>
           if negb (uses_from q N || uses_from q P || uses_from q n) && sort_at q E k && Nat.ltb k d && Nat.leb q d
-             && match lookup E d with Some (arr star (var k') _) => Nat.eqb k k' | _ => false end
-          then Some (p_ext k d) else None
-      | Some _ => None
-      | None => if uses_from q t then None else Some p_const
+             && match lookup E d with Some (arr star (var k') P') => Nat.eqb k k' && eqb_tm K same P' P | _ => false end
+          then Some (p_ext k d) else if uses_from q t then None else Some p_const
+      | Some _ | None => if uses_from q t then None else Some p_const
       end
   end.
 
 
 Definition ends_ok (first : bool) q (E : Ctx K) (Sr Tg : Tm K) : bool :=
   match classify q E Sr, classify q E Tg with
+  | Some _, Some (p_ext _ _) => false
   | Some cs, Some ct => match (if first then ct else cs) with p_sort _ => true | p_ext _ _ => negb first | p_const => false end
   | _, _ => false
   end.
-(* (nat) is for every signature of the fragment *)
-Definition covariant_ends q (E : Ctx K) (Sr Tg : Tm K) : bool :=
-  match classify q E Sr, classify q E Tg with Some _, Some _ => true | _, _ => false end.
+(* (nat) is for every signature of the fragment. An extended carrier is never a target,
+   and is a source only if ext (it is not, for a first signature with a base) *)
+Definition covariant_ends (ext : bool) q (E : Ctx K) (Sr Tg : Tm K) : bool :=
+  match classify q E Sr, classify q E Tg with
+  | Some _, Some (p_ext _ _) => false
+  | Some (p_ext _ _), Some _ => ext
+  | Some _, Some _ => true
+  | _, _ => false
+  end.
 (* The entries: carriers, operations S → T, cells between maps, cells between cells,
    with ends that are any terms *)
 Inductive cshape := c_sort | c_op (Sr Tg : Tm K) | c_cell (d : bool) (Sr Tg u v : Tm K)
@@ -140,14 +147,14 @@ Definition entry_ok (first : bool) q (E : Ctx K) (A : Ty K) : bool :=
 Definition signature (first : bool) q (E : Ctx K) : bool :=
   Nat.leb q (len E) && forallb (fun j => match lookup E j with Some A => entry_ok first q E A | None => false end)
                                 (seq q (len E - q)).
-Definition covariant_entry q (E : Ctx K) (A : Ty K) : bool :=
+Definition covariant_entry ext q (E : Ctx K) (A : Ty K) : bool :=
   match cshape_of A with
   | Some c_sort => true
-  | Some (c_op Sr Tg) | Some (c_cell _ Sr Tg _ _) | Some (c_cell3 _ _ Sr Tg _ _ _ _) => covariant_ends q E Sr Tg
+  | Some (c_op Sr Tg) | Some (c_cell _ Sr Tg _ _) | Some (c_cell3 _ _ Sr Tg _ _ _ _) => covariant_ends ext q E Sr Tg
   | None => false
   end.
-Definition any_signature q (E : Ctx K) : bool :=
-  Nat.leb q (len E) && forallb (fun j => match lookup E j with Some A => covariant_entry q E A | None => false end)
+Definition any_signature ext q (E : Ctx K) : bool :=
+  Nat.leb q (len E) && forallb (fun j => match lookup E j with Some A => covariant_entry ext q E A | None => false end)
                                 (seq q (len E - q)).
 
 Definition sort_entry q (E : Ctx K) i := Nat.leb q i && match lookup E i with Some star => true | _ => false end.
@@ -394,7 +401,7 @@ Definition structure_sig first q (ix : Data K) : option (Ctx K) :=
   match ix with
   | d_ctx E [] d_nil => if signature first q E then Some E else None
   | d_ctx E [] (d_sub t d_nil) =>
-      if first && (base_ok q E t && any_signature q (based q E t)) then Some (based q E t) else None
+      if first && (base_ok q E t && any_signature false q (based q E t)) then Some (based q E t) else None
   | _ => None
   end.
 
@@ -487,12 +494,12 @@ Definition st_rows (b : st_name) (ix : Data K) : option (row K) :=
       | None => None
       end
   | s_nat, d_ctx E [] (d_ty C d_nil) =>
-      if any_signature q E && (c_covariant q E C && (Nat.eqb i 0 && first)) then
+      if any_signature true q E && (c_covariant q E C && (Nat.eqb i 0 && first)) then
         let n := len E in
         Some (mk_row [is_ctx E] (extend (ncx q E n) (subst_ty C (one_sub q E n))) C)
       else None
   | s_nat_beta, d_ctx E [] (d_ty C d_nil) =>
-      if any_signature q E && (c_covariant q E C && (Nat.eqb i 0 && first)) then
+      if any_signature true q E && (c_covariant q E C && (Nat.eqb i 0 && first)) then
         let n := len E in let C1 := subst_ty C (one_sub q E n) in
         Some (mk_row [is_ctx E] (extend E C1)
                 (eqv C1 (former (st (mk_st s_nat true q 0)) ix (sub_extend (one_sub q E n) (var n))) (var n)))

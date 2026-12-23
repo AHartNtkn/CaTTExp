@@ -30,16 +30,34 @@ Example ext_dual_lift_cell : at_arity (lc false 4 6) (sig (Ecm false)) = true.
 Proof. vm_compute. reflexivity. Qed.
 Example ext_dual_nat_context : ctx_ok (ncx 4 (Ecm false) 7) = true.
 Proof. vm_compute. reflexivity. Qed.
-(* Refused: N ↓ W as the target of an entry of a first signature, a fixed object N that
-   uses the carrier, and an x that is not an entry *)
-Definition Ecm_first := ctx [star; star; ar 0 1; star; star; ar 4 1; arr star (var 3) (NW true)].
-Example ext_first_refused : rows (n_st (mk_st s_form true 4 4)) (sig Ecm_first) = None.
-Proof. vm_compute. reflexivity. Qed.
+(* N ↓ W is a source of a last entry only: as a target (here of e : W → N ↓ W), and in a
+   first signature, it is refused. (No first signature has x : W → P, so the refusal is tested on the ends.) *)
+Example ext_first_ends : ends_ok (K := name) n_st bare_same true 4 (Ecm true) (var 3) (NW true) = false /\
+  ends_ok (K := name) n_st bare_same false 4 (Ecm true) (NW true) (var 3) = true.
+Proof. vm_compute. split; reflexivity. Qed.
+Definition Ecm_target := ctx [star; star; ar 0 1; star; star; ar 4 1; arr star (var 4) (NW true)].
+Example ext_target_refused : ctx_ok Ecm_target = true /\ rows (n_st (mk_st s_form false 4 4)) (sig Ecm_target) = None.
+Proof. vm_compute. split; reflexivity. Qed.
+(* A first signature with a base asks for the test of (nat) without extended sources *)
+Example ext_based_refused : any_signature (K := name) n_st bare_same false 4 (Ecm true) = false /\
+  any_signature (K := name) n_st bare_same true 4 (Ecm true) = true.
+Proof. vm_compute. split; reflexivity. Qed.
+(* Refused: an N that uses the carrier, an X that is not a carrier, an x that is not an entry *)
 Definition Ecm_moving := ctx [star; star; ar 0 1; star; star; ar 4 1;
   arr star (ext_head (K := name) n_st true (var 4) (var 1) (var 5) (var 4) (var 5)) (var 3)].
-Example ext_moving_refused : rows (n_st (mk_st s_form false 4 4)) (sig Ecm_moving) = None.
-Proof. vm_compute. reflexivity. Qed.
-Definition Ecm_param := ctx [star; star; ar 0 1; star; star; ar 0 1;
+Example ext_moving_refused : ctx_ok Ecm_moving = true /\ rows (n_st (mk_st s_form false 4 4)) (sig Ecm_moving) = None.
+Proof. vm_compute. split; reflexivity. Qed.
+Definition Ecm_param := ctx [star; star; ar 0 1; star; star; ar 4 1;
   arr star (ext_head (K := name) n_st true (var 0) (var 1) (var 2) (var 0) (var 2)) (var 3)].
 Example ext_param_refused : rows (n_st (mk_st s_form false 4 4)) (sig Ecm_param) = None.
 Proof. vm_compute. reflexivity. Qed.
+Definition Ecm_term := ctx [star; star; ar 0 1; star; star; ar 4 1;
+  arr star (ext_head (K := name) n_st true (var 0) (var 1) (var 2) (var 4) (comp (var 4) (var 4) (one (var 4)) (var 1) (var 5))) (var 3)].
+Example ext_term_refused : ctx_ok Ecm_term = true /\ rows (n_st (mk_st s_form false 4 4)) (sig Ecm_term) = None.
+Proof. vm_compute. split; reflexivity. Qed.
+(* A comma object over the parameters alone is an object over Γ: (W, e : W → N ↓ T) over
+   N, P, n, T, t : T → P *)
+Definition Ecm_const := ctx [star; star; ar 0 1; star; ar 3 1; star;
+  arr star (var 5) (ext_head (K := name) n_st true (var 0) (var 1) (var 2) (var 3) (var 4))].
+Example ext_const_ok : ctx_ok Ecm_const = true /\ at_arity (n_st (mk_st s_form false 5 5)) (sig Ecm_const) = true.
+Proof. vm_compute. split; reflexivity. Qed.

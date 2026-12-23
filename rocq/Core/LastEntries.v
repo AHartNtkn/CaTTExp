@@ -24,9 +24,12 @@ Section LastEntries.
 Context {K : Type} (st : st_name -> K) (cell : coh_name -> K) (eqK : K -> K -> bool) (eqK_sound : forall a b, eqK a b = true -> a = b).
 (* The two ends, objects, at the bottom of a type *)
 Fixpoint base (A : Ty K) : option (Tm K * Tm K) := match A with arr star s t => Some (s,t) | arr B _ _ | eqv B _ _ => base B | _ => None end.
-(* The carrier k, or the carrier k extended at the entry d, N ↓ X or X ↓ N *)
+(* The carrier k, or the carrier k extended at an entry d : k → P after the parameters,
+   along n : N → P with N, P, n over the parameters: N ↓ X or X ↓ N *)
 Definition at_carrier q (E : Ctx K) (S : Tm K) k := @Brep.sort_at K q E k = true /\
-  (S = var k \/ exists dir (N P n : Tm K) d, S = ext_head st dir N P n (var k) (var d)).
+  (S = var k \/ exists dir (N P n : Tm K) d, S = ext_head st dir N P n (var k) (var d) /\
+     uses_from q N = false /\ uses_from q P = false /\ uses_from q n = false /\ k < d /\ q <= d /\
+     lookup E d = Some (arr star (var k) P)).
 (* A carrier, or an operation or cell whose source is at a carrier *)
 Definition from_carrier q (E : Ctx K) (A : Ty K) := A = star \/ exists (S T : Tm K) k, base A = Some (S, T) /\ at_carrier q E S k.
 Lemma ext_args_sound t N P n X x : ext_args st eqK t = Some (N, P, n, X, x) -> exists dir, t = ext_head st dir N P n X x.
@@ -37,18 +40,29 @@ Proof. unfold ext_args. destruct t as [|D A s|h ix s]; try discriminate.
   - intros [= <- <- <- <- <-]. apply (proj1 (proj2 (proj2 (eqb_sound K eqK eqK_sound)))) in e2 as ->. now exists true.
   - destruct (eqb_ctx K eqK c (ext_sig (K := K) false)) eqn:e3; [|discriminate].
     intros [= <- <- <- <- <-]. apply (proj1 (proj2 (proj2 (eqb_sound K eqK eqK_sound)))) in e3 as ->. now exists false. Qed.
+Ltac const_case e := cbn iota in e;
+  lazymatch type of e with context [uses_from ?q ?t] => destruct (uses_from q t) end; [discriminate e|injection e as <-; cbn in *; discriminate].
 Lemma ends_src q (E : Ctx K) S T : ends_ok st eqK false q E S T = true -> exists k, at_carrier q E S k.
 Proof. unfold ends_ok. destruct (classify st eqK q E S) as [c|] eqn:e; [|discriminate].
-  destruct (classify st eqK q E T); [|discriminate]. intros h. unfold classify in e.
+  destruct (classify st eqK q E T) as [ct|]; [|discriminate]. intros h0.
+  assert (h : match c with p_const => false | _ => true end = true) by (destruct ct, c; cbn in *; congruence). clear h0.
+  unfold classify in e.
   destruct S as [j|D A s|f ix s].
   - destruct (sort_at q E j) eqn:sj; [injection e as <-; exists j; split; auto|].
     destruct (Nat.ltb j q); [injection e as <-|]; discriminate.
   - cbn in e. destruct (sub_uses q s); [discriminate|injection e as <-; discriminate].
-  - destruct (ext_args st eqK (former f ix s)) as [[[[[N P] n] X] x]|] eqn:a; [|destruct (uses_from _ _); [discriminate|injection e as <-; discriminate]].
-    destruct X as [k| |]; try discriminate; destruct x as [d| |]; try discriminate.
-    destruct (_ && _) eqn:c'; [|discriminate]. injection e as <-.
-    rewrite !andb_true_iff in c'. destruct c' as ((((_ & sk) & _) & _) & _).
-    destruct (ext_args_sound _ _ _ _ _ _ a) as [dir ->]. exists k; split; [exact sk|right; exists dir, N, P, n, d; reflexivity]. Qed.
+  - destruct (ext_args st eqK (former f ix s)) as [[[[[N P] n] X] x]|] eqn:a; [|const_case e].
+    destruct X as [k| |]; [|const_case e|const_case e]. destruct x as [d| |]; [|const_case e|const_case e].
+    destruct (_ && _) eqn:c'; [|const_case e]. injection e as <-.
+    rewrite !andb_true_iff in c'. destruct c' as ((((nu & sk) & kd) & qd) & l).
+    rewrite negb_true_iff, !orb_false_iff in nu. destruct nu as ((uN & uP) & un).
+    apply Nat.ltb_lt in kd. apply Nat.leb_le in qd.
+    destruct (lookup E d) as [B|] eqn:lB; [|discriminate].
+    destruct B as [|B0 S0 P'|B0 S0 P'|]; try discriminate. destruct B0; try discriminate. destruct S0 as [k'| |]; try discriminate.
+    apply andb_true_iff in l as [kk pp]. apply Nat.eqb_eq in kk as <-.
+    apply (proj1 (proj2 (eqb_sound K eqK eqK_sound))) in pp as ->.
+    destruct (ext_args_sound _ _ _ _ _ _ a) as [dir ->]. exists k; split; [exact sk|right].
+    exists dir, N, P, n, d. repeat split; auto. Qed.
 Lemma entry_source q (E : Ctx K) A : entry_ok st eqK false q E A = true -> from_carrier q E A.
 Proof.
   unfold entry_ok. intros h.

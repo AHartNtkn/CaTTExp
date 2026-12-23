@@ -80,7 +80,9 @@ Definition glue : Tm := push_head s_gen 8 [A; B; C; j; k].
 Section Rec.
 Context (X f g c : Tm).
 Definition rec : Tm := push_head s_lift 5 [A; B; C; j; k; X; f; g; c].
-(* ι_B ; rec ≡ f and ι_C ; rec ≡ g *)
+(* ι_B ; rec ≡ f and ι_C ; rec ≡ g. The signatures here have no extended carrier, so the
+   test for equal heads that Structures.v takes is not needed: `fun _ _ => false` gives the
+   same terms as the kernel's. *)
 Definition rec_l : Tm := usual_lift_cell_at st cell (fun _ _ => false) true 5 6 (sig_ix push_sig) (subs [A; B; C; j; k; X; f; g; c]).
 Definition rec_r : Tm := usual_lift_cell_at st cell (fun _ _ => false) true 5 7 (sig_ix push_sig) (subs [A; B; C; j; k; X; f; g; c]).
 End Rec.

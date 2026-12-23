@@ -115,7 +115,7 @@ Both compare an object with a universal property on one side with one that has i
 - *(A1) as a rule about lists.* It is equivalent to weakening, "from f : (Φ ▸ C) get (Φ, A ▸ C)", with its naturality. From I → ⊤ invertible, weakening is composition with A → ⊤ ≃ I. Conversely, weakening of x : ( ▸ I) gives a constant map κ_A : A → I, natural in A. κ_I and 1_I agree at x, so κ_I ≡ 1_I by uniqueness out of I. Then every g : A → I is ≡ g ; κ_I ≡ κ_A, and I is terminal. *Neither form is shorter.* The operation has no premise and no new term former, so I would keep it.
 - *(C1′)* is the only other statement of this kind. Whether descent or (gen) gives it is open. Its owner is named in §5.
 
-So these two are not a list that will grow by itself. There are two monoidal structures, and each has one comparison.
+So these two are not a list that will grow by itself. They are the cases n = 0 and n = 2 of one statement (§7.1).
 
 ## 4. The proposals
 
@@ -212,7 +212,7 @@ Let c be a cone with the apex list (A, V). By (rec) out of A ⊗ V := μ(X, m : 
 | comparisons | (A1), (C1′), (img), (gen) |
 | gluing | descent, in the form being worked out |
 
-This has the kinds of §1, with two corrections. One lifting statement became two of the same form, because a common schema needs the binder. And there are four comparisons where I expected at most one, each with its wanted result in §3.
+This has the kinds of §1, with two corrections. One lifting statement became two of the same form. §6 states them as one rule with a sign, without the binder. And there are four comparisons where I expected at most one, each with its wanted result in §3. §7 reduces them to two.
 
 | To do | Owner |
 |---|---|
@@ -222,3 +222,108 @@ This has the kinds of §1, with two corrections. One lifting statement became tw
 | §4.4: chapter 9 §9.1 and the signature of ‖A‖ₙ | "Rewrite the kernel summary sheet" |
 | §3.1: (C1′) from (gen) or descent | proposed to "Verify the repaired inner interchange proof", which has (cen) |
 | An independent reading of §4 | requested from the coordinator |
+
+## 6. Limits and initial models as one rule, without a binder
+
+*Added 2026-12-23, after a question of the coordinator. Argument level, unchecked.*
+
+**Yes.** A cone and a model are the same kind of thing: structure on a carrier. The limit is the last such structure and the initial model is the first.
+
+**One notion of signature.** Σ has a carrier X (or several) and entries
+```
+d : (S(X) ▸ T(X))        r : u → v        r : u ≡ v
+```
+with u, v built from the earlier entries. A *structure* σ on A is an instance of Σ at X := A. A *morphism* h : σ → τ is a map of carriers with a cell for each entry:
+```
+σ_d ; T(h)  ≡  S(h) ; τ_d,        and one level up for each r
+```
+- *Model of ℕ:* z : ⊤ → X, s : X → X. The formula says that h preserves z and s.
+- *Cone over A, B:* a : X → A, b : X → B. Here T is constant, so the formula says σ_a ≡ h ; τ_a. That is a map of cones.
+
+**The rule.** Σ has a sign.
+
+| Sign | Condition on the entries | Universal structure |
+|---|---|---|
+| + | X occurs in each target T only through limits (`lim`) | the first one |
+| − | each source S contains X linearly, and each target is over Γ | the last one |
+
+```
+(form)     U_Σ : ⋆,   υ : Σ[U_Σ]
+(lift)     σ : Σ[A]                              ⟹   [σ] : υ → σ  (sign +)      [σ] : σ → υ  (sign −),   a morphism
+(uniq)     h, h′ two morphisms as in (lift)      ⟹   h ≡ h′, as morphisms
+```
+At sign − these are Λ, π ∘ Λc ≡ c and (uniq) of §4.1: that [σ] is a morphism is the β cell. At sign + they are rec, its β cells and uniqueness. Nothing is bound.
+
+*Why the two conditions match.* Limits of structures are computed on the carrier when every T preserves limits, and then a first structure exists. Colimits of structures are computed on the carrier when every S preserves colimits, and then a last structure exists. "Linear" is the syntactic form of the second (`reviews/linear-signatures-and-groupoid-clause-check-2026-12-23.md` §2). The spec's warning that final models are unsound (§9.3) concerns a source that does not preserve colimits, a base change along a functor that is not exponentiable. The condition excludes it.
+
+*What is not symmetric.*
+- The kernel has no duality that turns one sign into the other. Function objects exist for ⊗ on one side only. So neither half gives the other, and the sign is part of the rule.
+- Sign + may need a base (§4.6). The mirror image would be a cone with an entry whose source is over Γ, such as a point of the apex. No use of it is known, so it is left out.
+- At sign − a target could also contain X. That would give coinductive objects such as streams. No wanted result needs it as a rule, since the streams in use are derived (`coinductive.md`).
+
+*What it saves.* One notion of signature, structure and morphism in place of two, and three rules in place of six. The type of a morphism is computed by one program for both signs.
+
+## 7. The four comparisons
+
+**Four become two.** Each of the two is a general statement. I do not think that one statement covers both, for the reasons in §7.3.
+
+### 7.1 (A1) and (C1′): products are tensors with the mixed cells inverted
+
+For a list A₁, …, Aₙ of objects, n ≥ 0, let
+```
+P(A₁, …, Aₙ) := μ( X;  m : (A₁, …, Aₙ ▸ X),  Inv(□^{i}_m) for each cut A₁ … Aᵢ | Aᵢ₊₁ … Aₙ )
+(prod)    A₁, …, Aₙ : ⋆        ⟹   Inv( P(A₁, …, Aₙ) → A₁ × … × Aₙ )
+```
+- *n = 0:* there is no cut, and P() is I. This is (A1).
+- *n = 1:* derivable, both sides are A₁.
+- *n = 2:* one cut. This is (C1′).
+- *n ≥ 3:* derivable from n = 2. The last cut makes m factor through A₁ × … on the left block and Aₙ, and the earlier cuts split the left block.
+
+*One reservation.* The map in (prod) uses the projections (A₁, …, Aₙ ▸ Aᵢ), which discard inputs. Those come from the case n = 0. So the family has to be read in order of n. It is one statement, but its cases are not independent of each other as expressions.
+
+*Neither case gives the other.* The model 𝒬 of `ordinary-math.md` Theorem 6.4 has unit ⊤ and refutes the comparison at n = 2. In the other direction the case n = 2 cannot be stated without n = 0.
+
+### 7.2 (img) and (gen): a map out of an image is invertible when it is so on objects
+
+Let p : X → L be fully faithful, g : G → L a monic family of objects, and k : G → Core(X) a map over L. By initiality k corresponds to one map h : Img(g) → X over L.
+```
+(full)    k is invertible   if and only if   h is invertible
+```
+- *From right to left* gives (img): take X := Img(g) and h the identity. Then k is G → Core(Img(g)). Conversely (img) gives this direction, since k is that map followed by Core(h).
+- *From left to right* gives (gen): take X := L := B, G := Core(B), and k the identity. Then h is Img(ι_B) → B. Conversely, for k invertible h is, up to k, the map Img(Core(X) → L) → X. As p is fully faithful, that image is the same as the image over X, and (gen) at X applies.
+
+So the two are one statement, that Core and Img are inverse to each other. As operations they remain two, one for each direction. They are independent in at least one direction: the model over D¹ satisfies (gen) and refutes (img) (`reviews/full-by-image-check-2026-12-23.md` §5).
+
+### 7.3 Why not one
+
+**They have a common form, but it is not a rule.** Each of the four says: *this object, with this structure, is the first structure of that signature.*
+
+| | Object | Signature |
+|---|---|---|
+| (A1) | ⊤ | a point |
+| (C1′) | A × W | a multimap out of (A, W) with mixed cells inverted |
+| (gen) | B | the image of its core |
+| (img) | Core(Img(g)) | a map from G |
+
+As a general rule this would need a condition that says for which objects and signatures it holds. It is false for most, for example for ⊤ and the signature of ℕ. There is no decidable condition that is both correct and complete:
+
+> For a finitely presented group Γ, let Σ_Γ be a point with a loop of type ≡ for each generator and a cell for each relation. ⊤ is a structure of Σ_Γ. It is the first one only if Γ is trivial, and that is undecidable (Adian–Rabin).
+
+For groups that are not trivial, the first structure of Σ_Γ has Γ as the loops at its point, so it is not ⊤. For Γ trivial it may still have higher cells. Adding a filler for them, X `trunc 1`, makes "only if" into "if and only if". So any general rule has to list the cases that it accepts, and (prod) and (full) are such a list.
+
+**A common reason exists, but it is not finite.** In ω-categories all four hold because a map is invertible if it is so on cells of every shape Dⁿ. That principle has a premise for each n. Its finite part for objects and arrows is (gen).
+
+**The two are about different things.** (prod) compares two ways to combine objects. (full) compares an object with its objects and arrows. The models 𝒢 and 𝒬 of Theorem 6.4 change only the tensor, and limits, colimits, Core and Img are computed in each degree. So (img) and (gen) hold there [argued], while (prod) fails at n = 0 in 𝒢 and at n = 2 in 𝒬. So (full) does not give (prod). That (prod) does not give (full) I have not shown. Whether (C1′) follows from (gen) *together with descent* is a different question and stays open (§5).
+
+## 8. The set after this
+
+| Kind | Rules |
+|---|---|
+| structure | contexts, substitution, definitions |
+| coherence | one rule with its comparison cell |
+| equivalences | (eqv) |
+| universal objects | one rule with a sign; (shape) |
+| comparisons | (prod), (full) |
+| gluing | descent |
+
+*To check:* §6, that the formula for morphisms is right for cones with entries S(W) and natural maps on the side of the apex; §7.1 at n ≥ 3; §7.2, that the image over L and over X agree.

@@ -52,6 +52,9 @@ For this to be an instance, Δ^{r→r′} must contract to Γ₀^{r→r′}, and
 
 ### 2.1 The cylinder context contracts (solved form)
 
+*Superseded by R2 in §5: solve for τ_y instead, at every J.*
+
+
 Δ^{r→r′} has, for each entry x of Δ:
 - copies x_r and x_{r′};
 - a transition τ_x : x_r ≡ x_{r′} (invertible by (B2));
@@ -92,6 +95,9 @@ It is again one (coh-β) followed by a plain coherence, so the translation is cl
 
 ### 2.4 Directed J
 
+*Withdrawn, and replaced by R2 in §5.*
+
+
 For J with directed edges, the (B2) transitions of a J-point are still invertible. Directed edges of J act on the cells of the data through the Gray cylinder, and on ≡-entries through invertible squares. So §§2.1–2.3 apply, with solved forms at the invertible transitions. A directed square of a variable y with c : a ≡ y is then determined through c, as in §2.1. *A reader should check this for J = [1] at an entry whose type is directed*, since there the transition of y is a directed cell and solved form is stated relative to c.
 
 ## 3. The clash script under (coh-β)
@@ -109,3 +115,25 @@ Run of 2026-12-23: **160 pairs, of which 146 join, 12 are interchanges and 2 are
 |---|---|
 | Check of §§1–2, first the solved form (§2.1) at points from (B5), and at directed J (§2.4) | a thread other than CCB |
 | §10 of `syn-pair-algebraic-gluing.md` restated for the new rule (O §4 table) | CCB, after the check |
+
+## 5. Repairs after the reading (2026-12-23) [read]
+
+*From §5.2 of `canonicity-new-kernel-assembled.md` (PR 2940, "Prove the whole kernel sound"). R1 and R2 are adopted as given there. Where they differ, they govern §§2.1–2.4.*
+
+**R2: solve for the transition of y, at every J (replaces the solved form of §2.1, and §2.4).** For a ≡-entry c : u ≡ y, contract each copy by its own cell, (y_r, c_r) and (y_{r′}, c_{r′}). Then state the cylinder of y as
+
+    s : τ_y ≡ |c_r|⁻¹ ; τ_u ; |c_{r′}|,
+
+with τ_y a variable on the left that does not occur on the right. That is a contraction step of (E) at the cell type of τ_y, and it inverts only the c's, which are always invertible. So it works whether τ_u is invertible or directed. After contraction, τ_y becomes τ_u up to units.
+
+The form of §2.1, s_c : c_{r′} ≡ τ_u⁻¹ · c_r · τ_y, needs τ_u⁻¹, which does not exist along a directed edge. §2.4's claim that "(B2) transitions are still invertible" holds for the transitions of the invertible data, not for directed edges of J. So §2.4 is withdrawn, and R2 covers directed J with no separate argument.
+
+*(B5) points.* Theorem R's graphs give the transitions as ordinary squares. Putting them in R2's form is an equivalence of contexts that moves invertible cells across, of the same kind as E1 in `canonicity-new-kernel-assembled.md` §5. Its cell is a coherence with invertible arguments, so it lies in D, and κ_γ stays in D after composing with it. That answers the first check asked for in §2.1.
+
+**R1: the base takes the comparisons of A's ends.** HR(A)[κ^{r→r′}] has as its sides the transitions of A's ends. When those ends are themselves general instances, their transitions are ind(base′) at κ, which is not literally base′. So the base of §2 is the composite, formed by `coh` over HR(A)'s ends, of:
+- β_r, HR_{Θ,A₀}[ρ^{r→r′}] and β_{r′}⁻¹;
+- the comparisons comp = (coh-β) of the ind instances that translate A's ends, one dimension down.
+
+With these arguments, "formed by `coh` with HR(A)'s ends as its boundary" is literal. The recursion is on the dimension of A's ends, and it terminates at ends that are variables or plain coherences, where no comparison is needed.
+
+**Status.** With R1 and R2, the reader finds §1 and §§2.1–2.3 right, and no obstruction to T1. T1 is read at argument level.

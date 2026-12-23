@@ -298,7 +298,7 @@ To go on, one would unfold r along I′. But r is in the gap after A and I′ st
 
 This is a composite of two cells in the same gap, so the coherence rule gives it, and it is natural in B because B is only whiskered. Its faces are: at i′ = 0, 1 · n_AB = n_AB, and at i′ = 1, n_AC · 1 = n_AC. So it is a pattern-2 datum. By Yoneda this gives a map A ⋆ (B ⋆ C) → (A ⋆ B) ⋆ C under A, B and C, for all A, B, C.
 
-**What is open: its inverse.** The inverse would reparametrise r′ by the other connection, (i, i′) ↦ (max(i, i′), i′). That mixes I and I′ across B, which no rule does. Equivalently, every r′ out of a factors uniquely as ρ · r, a lifting property along I′ for a cell that is not next to I′. Two ways to try it:
+**Its inverse** *(derived since, for all A, B, C, by another route: `last-literature-rows.md` Theorem 12, unread).* The inverse would reparametrise r′ by the other connection, (i, i′) ↦ (max(i, i′), i′). That mixes I and I′ across B, which no rule does. Equivalently, every r′ out of a factors uniquely as ρ · r, a lifting property along I′ for a cell that is not next to I′. Two ways to try it:
 - *By homs.* Show the map invertible by (cubes) or by homs, with the homs of a join. Those are derived for cellular B (`descent-in-any-gap.md` §3), so this would give associativity for cellular B. For a variable B the homs of the join need the gap rule, which is open.
 - *By a rule.* A rule that unfolds a cell along a free arrow across an input would give both this and Lemma G. §9.1 shows that it has no form as one cell. A form as a lifting property, "ρ is cocartesian for the restriction to the faces of I′", would be the thing to state. It is not written.
 

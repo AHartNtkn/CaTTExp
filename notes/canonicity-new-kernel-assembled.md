@@ -15,7 +15,7 @@ The kernel has these rules:
 - **Universal structures**, in one of the two forms still open:
   - (a) the binder BREP with INIT (§§7–8);
   - (b) the first-or-last rule of `ad-hoc-primitives.md` §2.3: (form), (lift), (unit), and (nat), (nat-β) for terms of every dimension along morphisms (§10).
-- **Descent**: the one rule (DESC) at → and ≡, with levels for any two fibrations and both variances.
+- **Descent**: the one rule (DESC) at → and ≡. Level 0 is glue. Maps and cells are given by **two finite operations**, (DESC-po, maps) and (DESC-lax, maps), each stating Inv of one comparison of map objects (`reviews/descent-maps-finite-form-check-2026-12-23.md`, with D1-a and D1-b and P := all maps over A). Both variances are included.
 - **The full image**: Img, the core as a last structure, and (full), with (img) and (gen) as instances.
   - *Slot, if set B of `one-comparison-principle.md` is adopted:* (img) and (cells) in place of (full), with (gen) a theorem. Its row is §13.
 - (CEN).
@@ -33,7 +33,7 @@ The kernel has these rules:
 
 **Proof.** Glue along G = E_D(⊤, –), with Gl = C ↓ G over the inductive C. Every rule has a row in Gl (§0.3), and route (B) handles open terms. Read off at free shapes by fullness at probe objects and Lemma 1.
 
-**Status: argued in every part, read in every part except those marked below. Nothing is machine-checked except the clash script.**
+**Status (2026-12-23): read in full, at argument level, for the kernel on the sheet.** With §§13–15 read (`reviews/canonicity-first-last-structures-check-2026-12-23.md` §4c, PR 3162) and repair P-a written in (§14.1), every row of the table below has had a reading by a thread other than its author. Nothing is machine-checked except the clash script, which now includes the first-or-last rule (§14.1).
 
 ### 0.3 Inputs, and the readings each has had
 
@@ -47,12 +47,14 @@ The kernel has these rules:
 | Row of (coh) with contraction and (coh-β) | O §§1–4 | argued; check owned by "Prove the whole kernel sound" (S105 (b)) |
 | (eqv) with two inverses; its η | §4, with E1 | read (§5) |
 | Lemma 1 (paths are terms) in the plain form | F2, O Lemma E | argued; with the check of O |
-| Lemma P_𝒞(Π) and Lemma L (Syn-Pair clause 1) | G1-b, `syn-pair-algebraic-gluing.md` §10 | read in every part for today's kernel (S104); **its restatement for the coherence rule (§2.3 rows: Lemma OTS with the conjugate, comp as (coh-β)) is open, owner CCB** |
-| Clash list for the fragment | script, `--coh-beta --assoc` | machine run: 0 open pairs |
+| Lemma P_𝒞(Π) and Lemma L (Syn-Pair clause 1) | G1-b, `syn-pair-algebraic-gluing.md` §10 | read in every part for today's kernel (S104); its restatement for the coherence rule: §4 (read, §5) and §14 (read, review §4c, with P-a written in as §14.1) |
+| Clash list for the fragment | script, `--coh-beta --assoc`, and with `--first-last` | machine run: 0 open pairs in both (§14.1) |
 | Descent rows (D1–D3), including any two fibrations and Fib⁻ via X ↓ p | `canonicity-descent-and-image.md` §1, §11.2 | read (§5.3; review §4b) |
+| Descent for maps as two finite operations; map objects glued as last structures | §15 | read (review §4c), the mixed part included |
 | K1: G commutes with Core, over the inductive C | `canonicity-descent-and-image.md` §2.2 | read (§5.3); needs S105 (f) |
+| *If Core is the last groupoid over Y* (`what-could-still-go.md` §§1.2–1.3): K1 is no longer an input; only the monicity of G(Core S) → Core(G S) is used, and it is derived | §16 | argued (CCB), unread |
 | (full), (img), (gen) | §11.5 | read (review §4b) |
-| *Slot:* (img) and (cells) in the form of `ad-hoc-primitives.md` §2.4, with Cell(X) a last structure | §§13, 13.1 | argued (CCB), unread |
+| (img) and (cells) in the form of `ad-hoc-primitives.md` §2.4, with Cell(X) a last structure | §§13, 13.1 | read (review §4c) |
 | Limits with linear entries, \|W\| and W ×_G A | §8, §11.4 | read (§5.4; review §4b) |
 | Universal structures (a): BREP, INIT | R7, §7 | checked (S104); §7 read (§5.4) |
 | Universal structures (b), first structures | §9.1, §10 | read (review PR 3077) |
@@ -75,7 +77,7 @@ The kernel has these rules:
 
 ### 0.5 Open, with owners
 
-1. The restatement of Lemma P_𝒞 for the coherence rule: Lemma OTS with the conjugate by p(u) ≡ p(y), and comp as (coh-β). Owner: CCB.
+1. ~~The restatement of Lemma P_𝒞 for the coherence rule.~~ Argued: §4 with §14. A reading of §14 is needed, by a thread other than CCB.
 2. ~~The apex clause of §9.1, read.~~ Read, corrected (pullback).
 3. (DESC-tr) Theorem 4 and `directed-classifier.md`, read. Owner: "Review the checker's new features".
 4. The check of O §§1–4. Owner: "Prove the whole kernel sound".
@@ -137,7 +139,7 @@ Status in brackets is the status of the *new* argument.
 | R6a | Labels `inv`, `ps`, `mix` in signatures | goes | no labels | — |
 | R6b | FULL | replaced [argued, unchecked] | by the full image with (img) and (gen) (`full-image-and-core-draft.md`), and the core as a limit (`core-and-points-operations.md` §2C). `canonicity-descent-and-image.md` §2: Inv-typed operations are determined by O8, and the rows hold in Gl given **K1** (G commutes with Core, argued through the walking invertible disks J_k) | check of K1 |
 | R7 | BREP, INIT, positive contexts, nested sources, V_d | stays | (LIFT) at ≡: restriction is fully faithful, so pairs (lift, comparison) form a contractible space (O §3 table). This replaces `lift(i)` | — |
-| R8 | Descent: (DESC-po) and (DESC-lax), or (DESC-span) with (DESC-loc) (`descent-from-algebras.md`); the one (DESC) rule with levels for any two fibrations and both variances (§11.2) | stays, componentwise [argued, unchecked] | `canonicity-descent-and-image.md` §1. The rows in Gl are componentwise: G preserves fibrations given as finite data, and the structure map is glued by level 1 (pseudo maps) after base change. The translation needs no comparison cell. Condition D1: level 1 glues pseudo maps, never lax ones | check of that note |
+| R8 | Descent: (DESC-po) and (DESC-lax), or (DESC-span) with (DESC-loc) (`descent-from-algebras.md`); the one (DESC) rule with glue at level 0 and two finite operations for maps (§15) | stays; glue componentwise, the map objects glued as last structures (§15) [argued, unchecked] | `canonicity-descent-and-image.md` §1. The rows in Gl are componentwise: G preserves fibrations given as finite data, and the structure map is glued by level 1 (pseudo maps) after base change. The translation needs no comparison cell. Condition D1: level 1 glues pseudo maps, never lax ones | check of that note |
 | R9a | Multimaps, shape inputs, planar substitution, (A1), (CEN) | stays | — | — |
 | R9b | (C1′), and (CONN) | goes (probably) | no wanted result uses them (`wanted-results.md`) | — |
 | R10 | (SLOT-coh) heads in Gl | stays | still conditional on G1 | — |
@@ -795,7 +797,7 @@ So by the review's simplification, the terminal object exists. Terminality is ch
 
 **What it does not give.** There is no claim that a closed conatural is ≡ to a numeral or to ∞. Canonicity speaks of finite observations only.
 
-**Close.** The item in `ad-hoc-primitives.md` §2.3 check item 4 for targets that are not `lim` is read, and it holds, with the comparison in the lax direction as above.
+**Close.** The item in `ad-hoc-primitives.md` §2.3 check item 4 for targets that are not `lim` is read, and it holds, with the comparison in the lax direction as above. §10.6 ("Review the conservativity reduction proof", PR 3107) reaches the same conclusion independently. It adds the step for nested last structures: P ↦ ν(P) is accessible, as the carrier of a right adjoint between presentable categories, so T_C stays accessible.
 
 ## 13. (cells) in the gluing: a map is an equivalence if it is one on cells of every dimension (2026-12-23, CCB) [argued, unchecked]
 
@@ -854,3 +856,160 @@ The rule is (cells) : f : X → Y, Inv(Cell(f)) ⟹ Inv(f), with Cell(X) := last
 **(img) in the final form** is the R6b row: Img(g) is a first structure and componentwise, the core is componentwise by K1, and the result has Inv type. Unchanged.
 
 **(gen) and (full)** become theorems, so they add no row.
+
+## 14. Lemma P_𝒞 for the coherence rule: what is left after §4 (2026-12-23, CCB) [argued, unchecked]
+
+*This is the last item that CCB owns in §0.5: the rows of §2.3 marked "CCB" (§10.9 with the conjugate, and Q2). §4 ("Prove the whole kernel sound", read in §5) already gives the open-term recursion in the new kernel. This section checks what §4 leaves open.*
+
+**Result: nothing beyond §4 needs a new clause.** The two CCB rows are covered by §4's general coh case, and the formers of 𝒞 that change get the old clauses under new names.
+
+**§10.9: transport whose motive contains a cut, ev, Λ or a leg.** In the new kernel this transport is a general coherence T = coh_{Δ,A}[σ], with Δ ⊇ (x, y, c : x ≡ y). Its motive A contains non-coherence terms. These enter **through ρ**: A[κ] = A₀[ρ] with A₀ over a pattern Θ, so the cut, ev, Λ and leg subterms of A[κ] are values of ρ at pattern variables.
+- §4's pattern square is computed by the plain coh case, in the environment that gives each pattern variable the cylinder of its ρ-value. Those cylinders are computed by the recursion's own clauses for cut, ev, Λ and legs (§10.13, with L1's ev dispatch).
+- The conjugate by p(u) ≡ p(y) of Lemma OTS is **§4's leg**, T ≡ T_pat conjugated by σ(c) at the contracted entries. No separate conjugation lemma is needed.
+- L1 holds by §4's argument: the leg is chosen relative to the legs of A's ends, and A[κ] = A₀[ρ] literally.
+- **Row update:** "§10.9 mostly goes; the cut/ev/Λ/leg motives stay as Lemma OTS with the conjugate" becomes **goes, covered by §4's general coh case**.
+
+**Q2: comp as an atom.** §4 already states that at σ(c) = refl the leg is (coh-β), or under R a refl instance. **Row update:** done by §4.
+
+**The formers of 𝒞 that change, and their clauses.**
+
+| Former in today's 𝒞 | In the new kernel | Clause |
+|---|---|---|
+| f ∘ ⟪L, g, R⟫, (SLOT-coh) heads | coherences over planar trees (one pasting rule) | the plain or general coh case; cells at several vertices through Lemma L's m-ary comparison (§9.2) |
+| BREP's Λ c, π_σ, β, cone, u(θ) | form (a): unchanged. Form (b): Λ c := c[υ] is a substitution; π_σ := [σ] is a lift; β is nat_c([σ]); u(θ) is derived from (nat) and (unit) (Lemma U) | form (b): a substitution adds no clause. [σ] gets the old leg clause. nat_c(h) gets the old β clause: it is a step cell of type ≡, used as a step and computed only as an atom, like §4's leg |
+| `data`, (DES) | (eqv) with two inverses | §4: the leg is the derived η, and O8 |
+| ind, comp, (CYL-ind), c⁻¹, path, path°, \|q\| | coherence instances | §4 |
+
+*Why nat as a step cell is safe.* nat_c(h) is an instance of one rule whose type is fixed by c and h, and it is determined (§10.2). As an atom in another term, its square is that of a ≡-cell between the cylinders of its ends. That is the clause the old β cells had (N1–N7), and the normal forms by output object are unchanged.
+
+**The clash script.** Under form (b) the step rules are renamed (β ↦ nat at [σ], Λ ↦ substitution at υ). The overlaps are the same, because [σ] and nat have the arities of π and β. So the 0-open run of `--coh-beta --assoc` stands. A rerun with the renamed rules would confirm this mechanically, but it is not needed for the argument.
+
+**Termination.** Unchanged from §4. Form (b) adds no recursive call: [σ] recurses on σ, and nat_c(h) recurses on c and h, all of which are displayed subterms.
+
+**What is left.** A reading of §14 together with §4 as one restatement. Lemma P_𝒞 for the new kernel is then the S104 lemma with these rows.
+
+## 15. Descent for maps in its finite form (2026-12-23, CCB) [argued, unchecked]
+
+*The rule now has two finite operations in place of the levels k ≥ 1:*
+```
+(DESC-po, maps)    Inv( Fib(F, F′)  →  Fib(F_B, F′_B) ×_{Map_A(j*E_B, k*E′_C)} Fib(F_C, F′_C) )          over B ⊔_A C
+(DESC-lax, maps)   Inv( Fib(F, F′)  →  { (h₀, h₁, σ) : σ : h₁ ∘ tr(F) ≡ tr(F′) ∘ h₀ in Map_S } )          over the Gray cylinder
+```
+*Fib(F, F′) := ∀(m : (W, E ▸ E′), s, c′, r), with the parameter on the left (D1-a) and Inv as ≡-entries (D1-b). Map_A is the same cone without the Inv entries. This replaces the levels part of §11.2.*
+
+**Verdict: the rows get shorter and hold.** Each operation is one comparison, and its result has Inv type. In Gl:
+- an Inv-typed operation holds iff the comparison is invertible on each component;
+- its structure cell is determined by O8.
+
+What has to be said is how the map objects are glued, since they are last structures.
+
+**The glued map objects.** Fib(F, F′) and Map_A(G, G′) are last structures whose source W ⊗ E is linear, with W on the left. By §10.4 the glued value is (H, Fib_syn(F, F′), w), where H is the last C-structure over G(Fib_syn(F, F′)). Here it has an explicit form, because C is closed for the Gray tensor on the left (D1-a). That makes the semantic hom H_C(F_C, F′_C) a right adjoint construction. Then
+```
+H  =  H_C(F_C, F′_C)  ×_{H_C(F_C, φ′* G F′_syn)}  G(Fib_syn(F_syn, F′_syn)).
+```
+- φ′* G F′_syn is a semantic fibration over the semantic base. G preserves fibrations given as finite data, and base change is used.
+- A closed syntactic m gives G(m), and precomposition with the structure map of F gives its image in the middle.
+- *Terminality.* A C-structure (W_C, m_C) over G(Fib_syn), with compatibility, maps into the first factor by currying m_C and into the third by w. The pullback square is the compatibility.
+- So the map object is **not componentwise**: H ≠ H_C(F_C, F′_C) in general. It has three semantic parts: the semantic hom, the mixed hom into φ′* G F′_syn, and G of the syntactic hom.
+
+**The comparison in Gl is invertible.** The target of each comparison is a limit in Gl (a pullback, or a limit of maps with a ≡-cell), so it is computed componentwise from glued map objects. The comparison is then a map between diagrams of pullbacks of the form above, componentwise in the three parts:
+1. *Semantic homs:* (DESC-·, maps) in C, for the pair (F_C, F′_C).
+2. *Mixed homs:* (DESC-·, maps) in C, for the pair (F_C, φ′* G F′_syn). The restrictions of φ′* G F′_syn to the pieces are φ_B′* G(ι_B* F′_syn), up to G of the syntactic restriction maps. The glued structure supplies those maps, and they are invertible.
+3. *G of syntactic homs:* G applied to the syntactic operation, which is invertible.
+
+Limits commute with limits, and a map of pullback diagrams that is invertible in each part is invertible. So the C-part of the comparison is invertible. Its syntactic part is the rule. ∎
+
+**The (DESC-lax, maps) target** uses Map_S, all maps over S, for σ (review §5). Map_S is the same kind of last structure without the Inv entries, so it is glued by the same formula, and the argument is the same.
+
+**What changed in the inputs.**
+- The levels k ≥ 1 and the old condition D1 ("level 1 glues pseudo maps") are replaced by: (DESC-·, maps) in C, at the semantic pairs and the mixed pairs. σ is still of type ≡, so only pseudo squares occur. The old D1 is now part of the operation's statement.
+- D1-a is used twice: for the semantic hom H_C to be the right adjoint construction, and for V_W of the review. D1-b makes Fib(F, F′) a sub-object of Map_A, so its glued value is the sub-object of the glued Map_A cut out by the Inv entries, each glued componentwise.
+- *Both variances* run directly with X ↓ p, as in §11.2 after Q1.
+- *Span translation:* each operation has a fixed arity and an Inv-typed result, so its transition cell is a coherence instance (`canonicity-descent-and-image.md` §1.2).
+- *Level 0 (glue)* is unchanged: `canonicity-descent-and-image.md` §1.1. Its structure map ψ_glue used level 1 in C to glue the pieces. It now uses (DESC-po, maps) in C at W = ⊤, which is level 1.
+
+**No row is false.** The point to watch was that the map objects are last structures, so that Inv in Gl could depend on a non-componentwise part. It does not. Every one of H's three parts is compared by an instance of the same operation, in C or in the syntax.
+
+### 14.1 Repair P-a: (unit) and (nat-β) in the clash list (2026-12-23)
+
+*From the reading in `reviews/canonicity-first-last-structures-check-2026-12-23.md` §4c. The §14 table lacked (unit) and (nat-β), which have no old counterpart. They take the clause for β-atoms. But "same overlaps" is no longer just a renaming, so the script was rerun with them added.*
+
+**The rules added** (`scripts/lemma-p/critical_pairs.py --first-last`):
+
+| Rule | Meaning |
+|---|---|
+| fl-beta: post([σ], c[υ]) → c[σ] | β: nat at [σ], the β-atom |
+| fl-unit: [υ] → 1 | (unit) |
+| post-id, post-comp | whiskering by a morphism is functorial |
+| nat-beta: nat_c(1) → 1 | (nat-β) |
+| nat-comp, nat-inv | "Composites" of `ad-hoc-primitives.md` §2.3, and the inverse case |
+| post-cancel-l/r | whiskering respects inverses. This is a coherence, and the completion the inverse laws need |
+| fl-beta-inv: post([σ]⁻¹, c[σ]) → c[υ] | β read backwards along an invertible lift. It is a derived completion (fl-beta, then post-cancel-r) |
+
+Whiskering by a morphism is a separate symbol `post`. It is not the vertical composite `comp` of cells. A first run that conflated the two produced spurious overlaps with the functoriality rules for cells.
+
+**Result.**
+
+| Run | Rules | Pairs | Join | Interchange | Open |
+|---|---|---|---|---|---|
+| `--coh-beta --assoc --first-last` | 68 | 267 | 255 | 12 | **0** |
+| `--coh-beta --assoc` (unchanged) | 58 | 229 | 217 | 12 | 0 |
+| `--assoc`, base (unchanged) | — | — | — | — | 4, 4 (the §10.9 transport pairs) |
+
+The output is `scripts/lemma-p/critical_pairs.coh-beta.assoc.first-last.out`.
+
+**What the run found.** Two completions were needed:
+- post-cancel-l/r, the analogue of des-l2/des-r2;
+- fl-beta-inv.
+
+Both are derived, a coherence and a composite of two steps. So no new rule enters the kernel, and §14's clause list gets these steps. The new overlaps are all joined:
+- (nat-β) and nat-comp against the units, associativity and the inverse laws;
+- (unit) against β, through post-id.
+
+The script's limits (`syn-pair-algebraic-gluing.md` §10.10) still apply: it is first-order, and it does not model the types.
+
+## 16. Core as the last groupoid over Y: K1 is no longer an input (2026-12-23, CCB) [argued, unchecked]
+
+*This checks the candidate of `what-could-still-go.md` §§1.2–1.3 (PR 3172):*
+```
+Core(Y) := ∀( e : X → Y;  Inv(ev₁) on the carrier )
+```
+*a last structure whose groupoid datum sits on the carrier, with |W| no longer a source. K1 was "G(Core S) → Core(G S) is invertible", and it was needed so that the glued core is componentwise.*
+
+**Verdict: K1 is no longer an input.** The core's own row, and every row that used K1, hold with less: the map G(Core S) → Core(G S) only has to be **monic**, and that is derived. No row breaks.
+
+**The glued core.** Core is a last structure, so its glued value is (P, Core(Y_syn), x) with P the last C-groupoid over G(Core(Y_syn)), across y : Y_C → G(Y_syn) (§10.4). The parameter Y occurs covariantly, in a target, so the review's explicit form applies:
+```
+P  =  Core_C(Y_C)  ×_{Core_C(G Y_syn)}  G(Core(Y_syn)).
+```
+- The map G(Core Y_syn) → Core_C(G Y_syn) exists, because G(Core Y_syn) is a groupoid in C. Inv(ev₁) is a finite datum of ≡-entries, and G preserves it. A map from a groupoid factors through the core.
+- P is a groupoid, being a limit of groupoids. A C-groupoid over G(Core Y_syn) maps into it by the two factorisations, and uniqueness holds in each factor.
+- The category is presentable, since groupoids are reflective in Cat_ω and closed under colimits. So P is also the slice-last object of §10.4.
+
+**P is not Core_C(Y_C) in general.** That would be K1. It is not needed, because canonicity reads the core only through rules, and those rules need only the following.
+
+**The one fact used: G(Core S) → Core_C(G S) is monic.**
+- ι : Core(S) → S is monic in the syntax: Inv of its diagonal is derived, from (eqv).
+- G preserves limits and ≡, so G(ι) is monic.
+- G(ι) factors through the monic Core_C(G S) → G S, so the first factor is monic.
+
+Hence P → Core_C(Y_C) is monic, being the pullback of a monic map.
+
+**The rows that used K1.**
+- **(img)**, with Inv(G → Core(Img(g))). The C-part asks that G_C → P be invertible, with P = Core_C(Img_C) ×_{Core_C(G Img_syn)} G(Core(Img_syn)).
+  - The composite G_C → P → Core_C(Img_C) is (img) in C, so it is invertible.
+  - Then P → Core_C(Img_C) is monic and has a section, so it is invertible, and by two-out-of-three G_C → P is invertible too.
+  - The syntactic part is the rule, and the cell is determined by O8.
+
+  **So (img) holds in Gl without K1.**
+- **(cells)** in the form with Cell(X) (§13.1) never used K1: Cell's universal property at ⊤ gives P_X ≃ Cell_C(X_C) directly.
+- **(gen) and (full)** are theorems in set B, so they have no row.
+- **§8**, the core as a limit with source |W|, goes: |W| is no longer a source. Its replacement is the core's row above, which is a last structure with a covariant parameter.
+- **Gl^J and the span translation.** The core is a last structure, so §9.1's vertex and transition clauses apply, with Y in a target. There is no source parameter, so no apex clause is needed. The (B2) remark of §5.4 stays: factor(c) at a transition needs c's transition to be a ≡-cell.
+
+**What changes in the inputs of §0.**
+- K1 is replaced by the monicity above, which is derived.
+- S105 (f), signatures with ≡-entries, is still used, for Inv(ev₁) on the carrier, but now as an entry and not as the walking disks J_k of K1's argument.
+- *The inductive C.* §1 records that K1 needed the gluing over the inductive model. With K1 gone, nothing in §0's table forces that choice. Whether the gluing also works over the coinductive model D has not been checked. (cells) holds in both models (`one-comparison-principle.md` §4).
+
+**No row is false.** The step that could have failed is (img). Its C-part compares G_C with a pullback that contains the syntactic core. It holds because a monic map with a section is invertible, and monicity is preserved by G.

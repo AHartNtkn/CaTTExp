@@ -239,5 +239,11 @@ Core/SharedExamples.v
 Core/Brep.v
 Core/BrepExamples.v
 Core/BrepNatural.v
+Core/Structures.v
+Core/StructuresExamples.v
 Core/PlanarCoh.v
 Core/PlanarCohExamples.v
+Core/Cylinders.v
+Core/BrepPhi.v
+Core/BrepPhiExamples.v
+Core/GrpdDatum.v

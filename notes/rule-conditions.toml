@@ -42,7 +42,7 @@ conditions = [
 
 [[rule]]
 name = "coh′"
-read = "c9757e7f4517"
+read = "99cf09937f60"
 proof = "notes/reviews/invertible-cells-by-coherence-s6-check-2026-12-23.md"
 proves = "## S2. (E): Δ → Γ₀ is an equivalence"
 where = ["with y a variable that u does not mention"]
@@ -124,81 +124,76 @@ conditions = [
   { proof = "S, T not mentioning X, α;", rule = "(S, T, p not mentioning X, α, β, γ)", in = "spec/03-invertibility-markings.md" },
 ]
 
-# ---- Signatures, cones and BREP (chapter 9 §9.3) ----
+# ---- Signatures, and their first and last structures (chapter 9 §9.3) ----
 
 [[rule]]
-name = "SORT"
-read = "ca076084ef5b"
-proof = "notes/reviews/signatures-by-construction-2026-12-22.md"
-proves = "**(SORT).** Mod(Δ, X/B) = Mod(Δ) × 𝒱/B."
+name = "covariant expressions"
+read = "46a08667fda1"
+proof = "notes/reviews/sheet-section-6-draft-check-2026-12-23.md"
+proves = "**Covariance has to be a grammar.**"
+where = ["F ::= K | X | μΔ′ | ∀Δ′"]
 conditions = [
-  { proof = "this is where a fixed base helps", rule = "a sort over an object B of Γ;  t_X := B" },
-]
-
-[[rule]]
-name = "OP"
-read = "fdfd9bcd7020"
-proof = "notes/reviews/signatures-by-construction-2026-12-22.md"
-proves = "**(OP).** By naturality of s along !"
-conditions = [
-  { proof = "Let M = lim M_a. As T is `lim`", rule = "where each Sᵢ and T is a **`lim` expression**" },
-  { proof = "t_Δ, d♭ and their marks are terms and judgments over Γ", rule = "a term t_d or t_r over Γ of the same type with t substituted" },
-]
-
-[[rule]]
-name = "CELL"
-read = "5c7e30a05428"
-proof = "notes/reviews/signatures-by-construction-2026-12-22.md"
-proves = "**(CELL).** The same, with S ⊗ Dᵏ relative to S ⊗ ∂Dᵏ."
-conditions = [
-  { proof = "As T is `lim`", rule = "where each Sᵢ and T is a **`lim` expression**" },
-  { proof = "t_Δ, d♭ and their marks are terms and judgments over Γ", rule = "a term t_d or t_r over Γ of the same type with t substituted" },
+  { proof = "in which the carriers of Σ occur only in sources, covariantly", rule = "Δ′ first, with the carriers of Δ in its sources only and its base over Γ" },
+  { proof = "The base model of Σ′ is over Γ.", rule = "Δ′ first, with the carriers of Δ in its sources only and its base over Γ" },
+  { proof = "Σ′ last, with X only in targets", rule = "Δ′ last, with the carriers of Δ in its targets only", in = "notes/ad-hoc-primitives.md" },
 ]
 
 [[rule]]
 name = "entries of type ≡"
-read = "f60f54686916"
+read = "73a3e24fa567"
 proof = "notes/invertible-cells-by-coherence.md"
 proves = "**An entry r : u ≡ v is allowed in a signature under the condition for r : u → v.**"
 where = ["There is no entry S ≡ T between objects."]
 conditions = [
   { proof = "There is no entry S ≡ T between objects.", rule = "There is no entry S ≡ T between objects." },
   { proof = "μ(X, d : A ≡ X, e : B ≡ X) would give A ≡ B for all A and B", rule = "There is no entry S ≡ T between objects.", in = "notes/reviews/kernel-without-marks-degenerate-instances-2026-12-23.md" },
-  { proof = "and at t because d♭ is marked", rule = "a term t_d or t_r over Γ of the same type with t substituted", in = "notes/reviews/signatures-by-construction-2026-12-22.md" },
   { proof = "The relative `grpd_k` is orthogonality to Dᵐ → Dᵐ⁻¹ for m ≥ k.", rule = "On a sort X over B it is meant relative to p : X → B", in = "notes/reviews/signatures-by-construction-2026-12-22.md" },
 ]
 
 [[rule]]
-name = "cones as contexts"
-read = "de29f8e50185"
-proof = "notes/reviews/uniform-kernel-s2-1-2-check-2026-12-23.md"
-proves = "**§2.1, cones as contexts: correct, the same strength, and a real simplification**"
-where = ["e : S(W) → T "]
-conditions = [
-  { proof = "Every such cone is a finite limit", rule = "T a `lim` expression over Δ" },
-]
-
-[[rule]]
-name = "sources over the apex"
-read = "f6f5575e1978"
+name = "linear expressions"
+read = "a916e237ec8e"
 proof = "notes/reviews/linear-signatures-and-groupoid-clause-check-2026-12-23.md"
 proves = "**The proof of the claim.**"
-where = ["is *linear* or an *inversion*"]
+where = ["where every entry of Δ′ has the target Y, in one of two forms"]
 conditions = [
-  { proof = "*Where linearity is used:* only in", rule = "its source is built from exactly one occurrence of W or X" },
-  { proof = "so it has to be mentioned", rule = "and W is an object over P" },
+  { proof = "*Where linearity is used:* only in", rule = "is built from exactly one occurrence of X or Y" },
+  { proof = "so it has to be mentioned", rule = "and X is an object over P by an earlier entry X → P of Δ" },
   { proof = "every cocartesian fibration of (∞,∞)-categories is exponentiable", rule = "N → P a fibration, of either variance", in = "notes/reviews/wanted-rows-derivations-check-2026-12-23.md" },
   { proof = "For globular pasting contexts this collapse exists, because sources and targets are variables.", rule = "for a globular pasting context Θ and a cell t", in = "notes/reviews/wanted-results-and-core-2c-check-2026-12-23.md" },
 ]
 
 [[rule]]
-name = "naturality along a model morphism"
-read = "e743318ce6fd"
-proof = "notes/reviews/lemma-n-check-2026-12-23.md"
-proves = "**The lemma holds, and there is no circle."
-where = ["That naturality is derived for every term"]
+name = "first signatures"
+read = "35a18128a227"
+proof = "notes/reviews/signatures-by-construction-2026-12-22.md"
+proves = "**Theorem.** For every signature Δ over Γ, Mod(Δ) is accessible and has all limits"
+where = ["- Δ is **first** if every target T is `lim`."]
 conditions = [
-  { proof = "**h has to be a morphism over the base model.**", rule = "A model morphism is a map over the base model." },
+  { proof = "Let M = lim M_a. As T is `lim`", rule = "- Δ is **first** if every target T is `lim`." },
+  { proof = "**First: targets over Γ.**", rule = "A structure t of Δ over Γ, the **base**, is then displayed.", in = "notes/reviews/sheet-section-6-draft-check-2026-12-23.md" },
+  { proof = "This uses only words that the text has already defined.", rule = "a structure comes with a morphism ! : σ → t, and morphisms are over t", in = "notes/reviews/sheet-section-6-draft-check-2026-12-23.md" },
+]
+
+[[rule]]
+name = "last signatures"
+read = "382540caf1fa"
+proof = "notes/reviews/sheet-section-6-draft-check-2026-12-23.md"
+proves = "**Last: one occurrence.**"
+where = ["- Δ is **last** if in every entry exactly one Sᵢ is linear"]
+conditions = [
+  { proof = "*Correction:* exactly one of the Sᵢ is linear, and the others are objects over Γ.", rule = "in every entry exactly one Sᵢ is linear, and the others are objects over Γ" },
+]
+
+[[rule]]
+name = "the type of a morphism"
+read = "1afa878449b3"
+proof = "notes/reviews/theorem-r-new-packages-check-2026-12-23.md"
+proves = "**The repair.** Change only the program that computes the type of a morphism."
+where = ["*h_u* : u[σ] ; T(h) ≡ S(h) ; u[τ] moves a term u over the earlier entries."]
+conditions = [
+  { proof = "- an entry d by h_d, and a term over Γ by the identity;", rule = "It is h_d at an entry d, and an identity at a term over Γ.", in = "notes/ad-hoc-primitives.md" },
+  { proof = "- a composite or a coherence by pasting the cells of its arguments.", rule = "At a composite or a coherence whose object arguments are all covariant expressions, it is the composite of the cells of the arguments", in = "notes/ad-hoc-primitives.md" },
 ]
 
 [[rule]]
@@ -212,64 +207,55 @@ conditions = [
 ]
 
 [[rule]]
-name = "BREP-form"
-read = "c2e4238d6d00"
-proof = "notes/theorem-r-proof.md"
-proves = "(BREP-form), (BREP-leg), (BREP-intro) and (higher) are P5 and P3."
+name = "form"
+read = "371d77abe903"
+proof = "notes/reviews/first-or-last-structure-check-2026-12-23.md"
+proves = "## 0. Verdict"
 conditions = [
-  { proof = "On each object of θ, a `lim` over Δ, the leg is the action of the equivalence", rule = "T a `lim` expression over Δ" },
-  { proof = "**Theorem.** For every signature Δ over Γ, Mod(Δ) is accessible and has all limits", rule = "Let Δ be a signature, possibly empty", in = "notes/reviews/signatures-by-construction-2026-12-22.md" },
+  { proof = "Colimits of structures are computed on carriers, cells included", rule = "Δ first or last" },
+  { proof = "**Verdict: it holds.** The construction of §§9.1 and 10.4 works for every covariant target, not only `lim` ones.", rule = "Δ first or last", in = "notes/canonicity-new-kernel-assembled.md" },
 ]
 
 [[rule]]
-name = "BREP-leg"
-read = "10275fe45621"
-proof = "notes/theorem-r-proof.md"
-proves = "**Definition.** π_σ := a₊ ∘ a₋⁻¹ ∘ λ"
+name = "lift"
+read = "c78c2a465cb2"
+proof = "notes/reviews/first-or-last-structure-check-2026-12-23.md"
+proves = "The last structure is the limit of ⊤ ← F(⊤) ← F²(⊤) ← …."
 conditions = [
-  { proof = "Let σ be a J-model", rule = "(BREP-leg)    σ : Δ[A/X]" },
+  { proof = "**First: targets over Γ.**", rule = "[σ] : υ → σ if Δ is first", in = "notes/reviews/sheet-section-6-draft-check-2026-12-23.md" },
 ]
 
 [[rule]]
-name = "BREP-cone"
-read = "13d8012357ea"
+name = "unit"
+read = "609e7c8d93c0"
+proof = "notes/reviews/sheet-section-6-draft-check-2026-12-23.md"
+proves = "gives only that [υ] is idempotent"
+none = "It is an instance of uniqueness of morphisms out of the first, or into the last, structure."
+
+[[rule]]
+name = "nat"
+read = "9dc8df82f20c"
 proof = "notes/theorem-r-proof.md"
-proves = "(BREP-cone) at Φ = X_i is a P4 cell, so (C2) holds by construction."
+proves = "**Corollary 5.0 ((nat) is sound).**"
 conditions = [
-  { proof = "*Data:* a strong J-model morphism h : σ → τ.", rule = "(BREP-cone)   h : σ → τ a model morphism" },
-  { proof = "This gives cone_h at Φ = X_i", rule = "Φ = X_i         ⟹  cone_h" },
+  { proof = "**(b) holds for every source and target the kernel admits.**", rule = "In (nat), S and T are covariant expressions" },
+  { proof = "**What is not needed.** The category of Σ-structures need be neither presentable nor complete.", rule = "Δ any signature" },
+  { proof = "The premise of (nat) is over exactly Γ, Σ.", rule = "c is any term whose context is exactly Γ, Δ", in = "notes/ad-hoc-primitives.md" },
+  { proof = "h is always a morphism, never a cell between morphisms.", rule = "h : σ → τ", in = "notes/ad-hoc-primitives.md" },
 ]
 
 [[rule]]
-name = "BREP-intro"
-read = "5b848a668c10"
+name = "nat-β"
+read = "5f47586540ee"
 proof = "notes/theorem-r-proof.md"
-proves = "k = 0 is (BREP-intro); k ≥ 1 is Λ on cells."
+proves = "**(nat-β) at every identity.**"
 conditions = [
-  { proof = "W an object over Γ alone", rule = "W over Γ alone", in = "spec/09-ordinary-math.md" },
-]
-
-[[rule]]
-name = "BREP-β"
-read = "ae3a2f4ba431"
-proof = "notes/theorem-r-proof.md"
-proves = "(BREP-β) is (B), at every k."
-conditions = [
-  { proof = "Let σ be a J-model", rule = "(BREP-β)      σ : Δ[A/X]" },
-]
-
-[[rule]]
-name = "uniq"
-read = "952da41de37e"
-proof = "notes/theorem-r-proof.md"
-proves = "k = 0 is (BREP-intro); k ≥ 1 is Λ on cells."
-conditions = [
-  { proof = "i gives a genuine invertible θ. R is an equivalence on homs", in = "notes/kernel-without-marks-soundness.md", rule = "Γ, Δ ⊢ θ : π ∘ f ≡ π ∘ g" },
+  { proof = "- The clause at every 1_σ excludes the second reading.", rule = "the same c,   σ : Δ[A]", in = "notes/ad-hoc-primitives.md" },
 ]
 
 [[rule]]
 name = "shape"
-read = "329959e9ed4c"
+read = "50580c9279da"
 proof = "notes/brep-without-higher-cells.md"
 proves = "**Step 0. (S) is an equivalence of spaces**"
 conditions = [
@@ -279,15 +265,26 @@ conditions = [
 # ---- The full image (chapter 6 §6.8) ----
 
 [[rule]]
-name = "full"
-read = "847768fa039b"
+name = "img"
+read = "bcb8984e9b53"
 proof = "notes/reviews/full-by-image-check-2026-12-23.md"
 proves = "Img(g) is the full sub-object on the objects of G."
 where = ["Img(g) := μ( X over L;"]
 conditions = [
-  { proof = "A monic G → Core(L) is a full sub-groupoid, a union of components.", rule = "g : G → L with Inv(G → G ×_{Core L} G)" },
-  { proof = "(gen) holds in Cat_ω, in presheaf models with Core computed stagewise", rule = "p : X → L with Inv(c_p)" },
+  { proof = "A monic G → Core(L) is a full sub-groupoid, a union of components.", rule = "i : Inv(G → G ×_{Core L} G)" },
   { proof = "With two one-sided inverses it is correct", rule = "c ∘ d ≡ 1,  d′ ∘ c ≡ 1", in = "notes/kernel-soundness.md" },
+]
+
+[[rule]]
+name = "cells"
+read = "fa4c9f559472"
+proof = "notes/reviews/cells-rule-soundness-2026-12-23.md"
+proves = "**The globes detect equivalences in C.**"
+where = ["D        := μ(X;  p : X → ℕ;", "[D, X]   := ∀(q : W → ℕ,"]
+conditions = [
+  { proof = "Hence **D over n̄ is Dⁿ**.", rule = "base (ℕ; 1; 0; suc, suc; 1)" },
+  { proof = "with ℕ a groupoid and |W| over ℕ by q", rule = "∀(q : W → ℕ,  e : D ×_ℕ W → X)" },
+  { proof = "Map(A, X) = Core(Fun(A, X)) is the mapping space", rule = "Cell(X) := Core([D, X])" },
 ]
 
 # ---- Fibration types (chapter 9 §9.2) ----
@@ -298,7 +295,7 @@ conditions = [
 
 [[rule]]
 name = "planar trees"
-read = "5c32b174b3f5"
+read = "af6ee656bc30"
 proof = "notes/one-pasting-rule.md"
 proves = "**Proposition 1.**"
 where = ["**Planar pasting contexts.** Multimaps have no coherence rule of their own."]
@@ -362,7 +359,7 @@ conditions = [
 
 [[rule]]
 name = "(GB-cut), (GB-dcut)"
-read = "11aaee897ee7"
+read = "49d7f329611f"
 proof = "notes/chapter8-brep.md"
 proves = "**Lemma R [argument level].**"
 where = ["cut and directed-cut rules (GB-cut), (GB-dcut)"]
@@ -466,12 +463,12 @@ none = "It is an instance of (CORE-cons), at the cell ε."
 
 [[rule]]
 name = "higher"
-read = "37eafa46391a"
+read = "dde8e5a9b0e4"
 proof = "notes/brep-without-higher-cells.md"
 proves = "Then there is v : u → u′ with R v ≡ θ."
 conditions = [
   { proof = "A *k-cell of cones* from c to c′ is a cone with apex (W, ⟦Dᵏ⟧) and with the given ends.", rule = "is a cone with apex (W, ⟦Dᵏ⟧) whose restrictions to the ends" },
-  { proof = "let u, u′ be parallel (k−1)-cells of 𝒦(W, L)", rule = "Let u, u′ be parallel (k−1)-cells of maps W → ∀Δ.Φ, k ≥ 1." },
+  { proof = "let u, u′ be parallel (k−1)-cells of 𝒦(W, L)", rule = "u, u′ parallel (k−1)-cells of maps W → ∀Δ, k ≥ 1." },
 ]
 
 [[rule]]
@@ -501,14 +498,14 @@ conditions = [
 
 [[rule]]
 name = "DESC"
-read = "faf432b2cb25"
+read = "71b6479a8c10"
 proof = "notes/descent-and-what-it-gives.md"
 proves = "**(DESC) Gluing along a cell of type T**, for T one of → and ≡."
 conditions = [
   { proof = "At T = → the map e is **arbitrary**: no Inv of its comparison.", rule = "(e any map over A)" },
   { proof = "and, if T is ≡, Inv(e).", rule = "and, if T is ≡, Inv(e)" },
-  { proof = "**Levels k ≥ 1, for any two fibrations.**", rule = "for **any** two fibrations F, F′ over S_T, not only glued ones" },
-  { proof = "The same rule holds for Fib⁻, the cartesian fibrations", rule = "Its image (DESC)ᶜᵒ, for cartesian fibrations with T E := X ↓ p, is assumed too." },
+  { proof = "**Levels k ≥ 1, for any two fibrations.**", rule = "It holds for **any** two fibrations over S_T, not only glued ones" },
+  { proof = "The same rule holds for Fib⁻, the cartesian fibrations", rule = "Its images (DESC)ᶜᵒ and (DESC-maps)ᶜᵒ, for cartesian fibrations with T E := X ↓ p, are assumed too" },
 ]
 
 # ---- Transport and fibrations (sheet §11) ----
@@ -574,4 +571,16 @@ proof = "notes/descent-from-algebras.md"
 proves = "**DJ-uni_L.** Let h′ : a ↓ C → E be any map of fibrations"
 conditions = [
   { proof = "Let h′ : a ↓ C → E be any map of fibrations", rule = "every map of fibrations a ↓ C → E" },
+]
+
+[[rule]]
+name = "DESC-maps"
+read = "ad2096ce039a"
+proof = "notes/reviews/descent-maps-finite-form-check-2026-12-23.md"
+proves = "Right, with one repair (D1-a, the side of the parameter) and one precision (D1-b, how Inv is an entry)."
+conditions = [
+  { proof = "Fib(F, F′) has to be ∀(m : (W, E ▸ E′), …), with source W ⊗ E.", rule = "with the parameter on the left" },
+  { proof = "Write Inv(c_m) as the pair c′ : α′ ∘ Tm ≡ m ∘ (W ⊗ α), r : |c′| ≡ c_m.", rule = "c′ : α′ ∘ Tm ≡ m ∘ (W ⊗ α),   r : |c′| ≡ c_m" },
+  { proof = "P := Map_A(j*E_B, k*E′_C), all maps over A", rule = "P := Map_A(j*E_B, k*E′_C)" },
+  { proof = "for maps between any two fibrations over the glued base", rule = "It holds for **any** two fibrations over S_T, not only glued ones" },
 ]

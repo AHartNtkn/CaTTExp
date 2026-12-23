@@ -16,6 +16,7 @@ together with the rows of the two rules, which gives its kind in §10.3.
 import itertools, sys
 
 COH_BETA = "--coh-beta" in sys.argv
+FIRST_LAST = "--first-last" in sys.argv   # the first-or-last rule: (lift), (unit), (nat), (nat-beta), with nat at [sigma] as the beta atom
 ASSOC = "--assoc" in sys.argv   # orient L's associativity as a rule (a coh step), to close the associativity pairs   # the kernel with the coherence rule and (coh-beta)
 
 # ---- terms: tuples (f, args...) ; variables: strings starting with uppercase
@@ -161,6 +162,23 @@ if ASSOC:
     # the inverse laws under a right-associated composite (the completion that associativity needs)
     rule("des-l2", "des", T("comp", T("inv", "C"), T("comp", "C", "D")), "D")
     rule("des-r2", "des", T("comp", "C", T("comp", T("inv", "C"), "D")), "D")
+
+if FIRST_LAST:
+    # at(C, S): the open term C at the structure S (a substitution); lift(S): the morphism [S]; ups: the universal
+    # structure; post(H, X): X postcomposed with the morphism H (whiskering by a map, not the vertical comp of cells);
+    # natc(C, H): the naturality cell of C at a morphism H.  nat at a lift is the beta atom, so it has no rule of its own.
+    rule("fl-beta", "first-last", T("post", T("lift", "S"), T("at", "C", T("ups"))), T("at", "C", "S"))
+    rule("fl-unit", "first-last", T("lift", T("ups")), T("id"))
+    rule("post-id", "first-last", T("post", T("id"), "X"), "X")
+    rule("post-comp", "first-last", T("post", T("comp", "H", "K"), "X"), T("post", "K", T("post", "H", "X")))
+    # whiskering by a morphism respects inverses (functoriality of post, a coherence): the completion the inverse laws need
+    rule("post-cancel-l", "first-last", T("post", "C", T("post", T("inv", "C"), "X")), "X")
+    rule("post-cancel-r", "first-last", T("post", T("inv", "C"), T("post", "C", "X")), "X")
+    # beta read backwards along an invertible lift (only formed when [S] is invertible): fl-beta followed by post-cancel-r
+    rule("fl-beta-inv", "first-last", T("post", T("inv", T("lift", "S")), T("at", "C", "S")), T("at", "C", T("ups")))
+    rule("nat-beta", "first-last", T("natc", "C", T("id")), T("id"))
+    rule("nat-comp", "first-last", T("natc", "C", T("comp", "A", "B")), T("comp", T("natc", "C", "A"), T("natc", "C", "B")))
+    rule("nat-inv", "first-last", T("natc", "C", T("inv", "A")), T("inv", T("natc", "C", "A")))
 
 ETA = [("res-eta", "res"), ("lim-eta", "lim"), ("shape-pair-eta", "shape-pair"), ("unit-eta", "unit")]
 

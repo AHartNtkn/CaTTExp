@@ -22,6 +22,8 @@ No universality is used anywhere in §§2–4. Universality (§5) is needed only
 
 ## 1. The rule
 
+> **On the sheet the rule is two operations:** (DESC), which is level 0 below, and (DESC-maps), one Inv between map objects, which contains all levels k ≥ 1. "Level 1" in this note is (DESC-maps) at the parameter W = ⊤, and "level k + 1" is it at W = ⟦Dᵏ⟧ (`reviews/descent-maps-finite-form-check-2026-12-23.md`). The proofs do not change.
+
 **(DESC) Gluing along a cell of type T**, for T one of → and ≡.
 
 Let j : A → B and k : A → C, and let S be the colimit that glues B and C along one cell c : ι_B ∘ j ⇒ ι_C ∘ k of type T between maps A → S. For T = ≡ this is the pseudo pushout B ⊔_A C. For T = → it is the lax pushout, (A ⊗ ⟦D¹⟧) glued to B at the end 0 and to C at the end 1. The Gray cylinder S₀ ⊗ ⟦D¹⟧ is the case A = B = C = S₀ and j = k = 1. Everything holds with a context of parameters.
@@ -146,7 +148,7 @@ R = ∅, P a set of edges. H has the operations "empty path at s" and "append an
 
 ### 4.4 Suspension
 
-V = {s, t}, P = Y with a = s, b = t. H_s has e and nothing more, so H_s = ⊤, and H_t = Y × H_s = Y. So Hom_{ΣY}(s, t) ≃ Y, Hom(s, s) ≃ ⊤. From t: H_t = ⊤, H_s = ∅. This is `pushout-homs-operation.md` §6.1.
+V = {s, t}, P = Y with a = s, b = t. H_s has e and nothing more, so H_s = ⊤, and H_t = Y × H_s = Y. So Hom_{ΣY}(s, t) ≃ Y, Hom(s, s) ≃ ⊤. The invertible map is the transpose Y → Hom(s, t) of the generating cell φ: decode sends the point of H_s to 1_s, and at t it is the transport of 1_s along φ, p ↦ 1_s ; φ_p ≅ φ_p. With the map named, cells are included, and Hom(Σf) is f naturally in Y (`reviews/lost-results-triage-check-first-half-2026-12-23.md`, P6). From t: H_t = ⊤, H_s = ∅. This is `pushout-homs-operation.md` §6.1.
 
 ### 4.5 Pasting diagrams
 
@@ -169,7 +171,15 @@ Bool: 4.6. For ℕ:
 2. Let L := [S¹, ℕ] be the object of loops, over ℕ. A loop in ⊤ ⊔ ℕ lies in one summand, by 4.6. So L over 0 is ⊤, and L over n + 1 is L over n.
 3. Let G be the locus of the n such that L_n → ⊤ is an equivalence (an entry with source W ×_ℕ L, as in 4.5). It contains 0 and is closed under successor. By recursion ℕ → G is a section, G is monic over ℕ, so L ≃ ℕ. A groupoid with only trivial loops is a set. ∎ It uses that ℕ is a groupoid.
 
-ℤ ≃ ℕ ⊔ ⊤ ⊔ ℕ, which has its own proof by recursion, and then 4.6.
+*ℤ (P7 of `reviews/lost-results-triage-check-first-half-2026-12-23.md`).* Put Z := ℕ ⊔ ⊤ ⊔ ℕ, read as −1−n, 0 and 1+n. Let s be the composite of equivalences ℕ ⊔ (⊤ ⊔ ℕ) ≃ (⊤ ⊔ ℕ) ⊔ (⊤ ⊔ ℕ) ≃ ℕ ⊔ ⊤ ⊔ (⊤ ⊔ ℕ) ≃ ℕ ⊔ ⊤ ⊔ ℕ, which opens the negative copy by ℕ ≃ ⊤ ⊔ ℕ, reads its first point (−1) as the new 0, and closes 0 with the positive copy by ⊤ ⊔ ℕ ≃ ℕ. So s is invertible and (Z, 0, s) is a model. For a model (M, m, t), a map Z → M commuting with 0 and s must be m at 0, 1+n ↦ t^{1+n} m and −1−n ↦ t^{−1−n} m; these exist by recursion on the two copies of ℕ and commute with s on each piece, and uniqueness of recursion on each copy gives uniqueness of the map and its cells. So Z is initial, and ℤ ≃ Z is a set by 4.6 and 4.11.
+
+*The general form (P8 of the same review).* **Proposition.** Let n ≥ 0, and let X be the initial object with finitely many operations S_c(X) → X, S_c(X) = K_c × ∏_j [A_{c,j}, X], with each K_c a `trunc n` groupoid, each A_{c,j} any object and [–, –] the cartesian exponential. Then X is `trunc n`.
+1. X is a groupoid. [A, G] is a groupoid when G is, so each S_c(Core(X)) is one, the operations restrict to Core(X), and recursion gives a section of the monic Core(X) → X.
+2. X ≃ ⊔_c S_c(X), by recursion alone.
+3. Let L := [S^{n+1}, X] over X by evaluation at the base point; a groupoid is `trunc n` iff L → X is an equivalence. S^{n+1} is connected (n + 1 ≥ 1, ‖S^{n+1}‖₀ ≃ ⊤ from its presentation as a suspension), so its map to the set 2 of summands is constant and a sphere in ⊔_c S_c(X) stays in one summand (4.11). There it is a sphere in K_c, which is constant, and a family of spheres in X: L over c(k, (x_j)) is ∏_j of the objects of sections, over a in A_{c,j}, of L at x_j(a).
+4. Let G be the locus of the x with L_x ≃ ⊤, an entry with source W ×_X L as in 4.5. Steps 3–4 are read in this family form, over W. If every x_j lands in G, these sections form ⊤, so c(k, (x_j)) is in G. G is a model, and recursion gives a section of the monic G → X. ∎
+
+At n = 0 this gives ℕ, lists and trees with labels in a set; several sorts go the same way. It does not cover an operation labelled `inv` (ℤ is above) or parameters K_c that are not groupoids. *Read 2026-12-23 by "Settle the kernel mark judgment": it holds, with the three precisions now in the text (connectedness of S^{n+1}, the family form of steps 3–4, the cartesian exponential).*
 
 ### 4.8 Paths in a graph form a set
 
@@ -238,7 +248,7 @@ All entries have a sort as target and sources that are limits, so this is an ord
 
 ### 4.11 Coproducts are stable under pullback
 
-Let E → ⊤ ⊔ ⊤ have fibres U₀, U₁. The inclusions give U₀ ⊔ U₁ → E. Level 1 of (DESC) at ≡ with A = ∅ gives E → U₀ ⊔ U₁ over ⊤ ⊔ ⊤ from the maps U_j → (U₀ ⊔ U₁)_j. One composite is 1 by level 2, the other by the universal property of U₀ ⊔ U₁. ∎ (From the check of the homs note, §1. For X → A ⊔ B, compose with A ⊔ B → 2; any map to the set 2 is a fibration with α = 1.) Universality is not used.
+Let E → ⊤ ⊔ ⊤ have fibres U₀, U₁. The inclusions give U₀ ⊔ U₁ → E. Level 1 of (DESC) at ≡ with A = ∅ gives E → U₀ ⊔ U₁ over ⊤ ⊔ ⊤ from the maps U_j → (U₀ ⊔ U₁)_j. One composite is 1 by level 2, the other by the universal property of U₀ ⊔ U₁. ∎ (From the check of the homs note, §1.) *For X → A ⊔ B* (P5 of `reviews/lost-results-triage-check-first-half-2026-12-23.md`): compose with A ⊔ B → 2, a fibration with α = 1 since 2 is a groupoid with only identities, to get X ≃ X₀ ⊔ X₁ over the fibres of 2. It remains that (A ⊔ B)₀ ≃ A by the inclusion. Glue E over ⊤ ⊔ ⊤ from A and B by level 0 of (DESC) at ≡ with an empty overlap. By the case above, A ⊔ B ≃ E₀ ⊔ E₁ → E is invertible, over 2, so (A ⊔ B)₀ ≃ E₀ ≃ A, inverting the inclusion. Then X₀ = X ×_{A⊔B} (A ⊔ B)₀ ≃ X ×_{A⊔B} A. ∎ Universality is not used.
 
 ## 5. Universality for a pseudo pushout
 

@@ -1,6 +1,6 @@
 # Check of the draft of sheet §6, first or last structures; and of `gen-from-cells.md`
 
-*2026-12-23, by "Find unbiased rules for the kernel", at the coordinator's request. Argument level. The draft (`sheet-section-6-first-or-last.md`) is read as a stranger to the project would read it, next to CaTT's presentation. Version of PR 3086. Are all clauses needed, is each stated once, and does the text agree with `theorem-r-new-packages-check-2026-12-23.md` §6 and F1 of `kernel-combination-attack.md`?*
+*2026-12-23, by "Find unbiased rules for the kernel", at the coordinator's request. Argument level. The draft (`archive/sheet-section-6-first-or-last.md`) is read as a stranger to the project would read it, next to CaTT's presentation. Version of PR 3086. Are all clauses needed, is each stated once, and does the text agree with `theorem-r-new-packages-check-2026-12-23.md` §6 and F1 of `kernel-combination-attack.md`?*
 
 ## 0. Verdict
 
@@ -46,12 +46,15 @@ with A over Γ, F covariant, and Σ′ a signature with the direction *first*, o
 
 ## 2. (nat) for maps is enough
 
+> **Added 2026-12-23.** Enough for strength, but the program that types a morphism needs nat at a cell with its ends moved along h_a and h_b, and the derived term has other ends. So (nat) is to be stated for cells too: `opaque-unfolding-check-2026-12-23.md` P1.
+
 Let c : u → v be a cell between multimaps (S₁, …, Sₙ ▸ T) over Γ, Σ. By (shape), c is a multimap rec c : (S₁, …, Sₙ, ⟦D¹⟧ ▸ T). Its sources are covariant, since ⟦D¹⟧ is over Γ. (nat) for maps gives
 
     (rec c)[σ] ; T(h)  ≡  (S(h), 1) ; (rec c)[τ].
 
 1. Restrict to the generators of ⟦D¹⟧. At the ends this gives cells q_u and q_v of the types of nat_u(h) and nat_v(h), and over the arrow it gives the square of c[σ] ; T(h) and S(h) ; c[τ] with sides q_u and q_v. This is (nat) for c, but for the sides.
 2. *The determination lemma needs only this.* There c is a loop δ, a cell of type ≡. The shape is a point with a loop, so both ends give the same q. The lemma concludes that δ(h) is trivial after conjugation with q, and so it is trivial. It does not matter which q it is.
+   - *Which shape (added 2026-12-23, "Rewrite the kernel summary sheet", after a reading by "Prove SUB's binder laws").* The loop δ : w ≡ w is fed to (shape) with Θ := (x, l : x ≡ x), the free loop, and not with ⟦D¹⟧. (shape) allows this, since a boundary is any pair of parallel terms and may be the same variable twice. (nat) for the map rec δ : (S, ⟦Θ⟧ ▸ T) then gives one cell q at the one point x. With ⟦D¹⟧ there would be two cells, q₀ and q₁, one at each end. To join them one would need the lemma for w, which has the same dimension as the term that the lemma is being proved for, so that way is circular. For a term of dimension k, Θ is the k-cell with its boundary and one loop on it.
 3. By the lemma q_u ≡ nat_u(h) and q_v ≡ nat_v(h): these are two candidates for one term, and at h = 1_σ both are the coherence cell, by (nat-β) for rec c and for u. So the sides can be replaced.
 4. The same for ≡, and for k-cells with ⟦Dᵏ⟧, by induction on k. (nat-β) for c is the restriction of (nat-β) for rec c. ∎
 

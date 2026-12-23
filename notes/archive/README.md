@@ -6,6 +6,8 @@ The text of an archived note is not maintained: it describes the design at the t
 
 ## Notes
 
+- [sheet-section-6-first-or-last.md](sheet-section-6-first-or-last.md): Draft of the kernel sheet's section 6 with one rule for the first or the last structure of a signature. The text is in `spec/kernel-summary.md` §6 and chapter 9 §9.3 since 2026-12-23, with the corrections of `reviews/sheet-section-6-draft-check-2026-12-23.md`.
+- [sheet-section-6-draft.md](sheet-section-6-draft.md): The earlier draft of the same section, with the binder ∀Δ.Φ. That form left the kernel on 2026-12-23.
 - [spec-chapter-3-marks-2026-12-23.md](spec-chapter-3-marks-2026-12-23.md): Spec chapter 3 as it stood with the mark judgment. The kernel has the type t ≡ u in its place since 2026-12-23 (S101).
 - [dcoh-non-ord.md](dcoh-non-ord.md): Lax functors into non-`ord` targets of uniform L. In the two-tier kernel every object is `ord`, and spec §9.8's support criterion is exact.
 - [design-ambiguity-map.md](design-ambiguity-map.md): Snapshot of open design questions on 2026-12-14. Replaced by `open-issues.md`.

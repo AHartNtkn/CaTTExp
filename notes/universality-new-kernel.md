@@ -65,7 +65,7 @@ The cartesian statement is the total dual, and it needs both variances of (DESC-
 
 | Row | Through | Status |
 |---|---|---|
-| **Coproducts are stable under pullback** | (U1) over 2 = ⊤ ⊔ ⊤. 2 is a set by Theorem 2 of `homs-of-glued-objects.md` (Hom_2 by (DESC-po) and its Lemma 1), so any map X → 2 is a fibration by Lemma G0 (any map into a groupoid) (U-3; no (coll), no N2). For X → A ⊔ B, compose with A ⊔ B → 2. (A ⊔ B) ×_2 {0} ≅ A is the restriction clause of the glued family with (U1) for its total. The empty coproduct (∅ strict) is not binary (DESC-po): it is the lemma from (C1′), X → ∅ makes X a retract of X × ∅ ≃ ∅ (U-2) | **yes**, from §1 only |
+| **Coproducts are stable under pullback** | (U1) over 2 = ⊤ ⊔ ⊤. 2 is a set by Theorem 2 of `homs-of-glued-objects.md` (Hom_2 by (DESC-po) and its Lemma 1), so any map X → 2 is a fibration by Lemma G0 (any map into a groupoid) (U-3; no (coll), no N2). For X → A ⊔ B, compose with A ⊔ B → 2. (A ⊔ B) ×_2 {0} ≅ A is the restriction clause of the glued family with (U1) for its total. The empty coproduct (∅ strict) is not binary (DESC-po): it is the lemma that X → ∅ makes X a retract of X × ∅ ≃ ∅, since X × – has a right adjoint (U-2) | **yes**, from §1 only |
 | **A family over a colimit is given piece by piece, with its total space** | Gluing is (DESC-po) itself. The total space is the colimit of the pieces by (U1) for pushouts, and for coequalisers and cell attachments **at full marking by iterated (U1)** (U-4): each attachment is along X × ∂Dⁿ_inv → X × Dⁿ_inv, Dⁿ_inv contractible, and a fibration over X × Dⁿ_inv is pulled back from X. No (C2) | **yes** |
 | **ΩS¹ ≃ ℤ** | Theorem 2 of `homs-of-glued-objects.md`, with no universality. (Alternatively: the cover's total space is coeq(ℤ ⇇ ℤ; 1, +1) by iterated (U1), contractible by the null-sequence lemma, Q-3 of `reviews/u1-and-effective-quotients-check-2026-12-23.md`) | **yes** |
 | **(J2), joins** | A ∗ B = A ⊔_{A×B} B is a pseudo pushout. The total space of the code family is the pushout of the totals by (U1). The connectivity estimate runs on pushouts of totals and uses truncations: ‖–‖ₙ as initial models and their universal property for maps into n-types (U-5) | **yes** |
@@ -86,7 +86,7 @@ The cartesian statement is the total dual, and it needs both variances of (DESC-
 
 > **(U-lax).** Let Γ be a finite index context with any marking μ, with a family E of fibrations glued to G → S. Then colim^μ_Γ[E] → G is the **localisation at N := ∪_v N_v**, over the unmarked variables v. Here N_v is *defined* as the family that c_{D^{d−1}⊗I} inverts, as produced by the induction of step 3 (P-1). *Lemma (P-3):* N_v is the generic family of naturality cells over the object of vertical arrows of the base-changed fibrations. For d ≥ 2 it also contains the mixed cells with the D^{d−1} directions, and the triple mixed cells. Read at arrows only, point by point, it is too small (`dj-over-l.md` (L1)). Equivalently, G is the colimit of the fibres with cocones that are lax along the unmarked cells of Γ and pseudo along the arrows inside the fibres. At full marking N is empty, and this is (U).
 
-**Why the localisation is needed.** Over Γ = one unmarked arrow, the data is h : F₀ → F₁. The Gray lax colimit is (F₀ ⊗ I) ⊔_{F₀} F₁, while the total object G is the collage (F₀ × I) ⊔_{F₀} F₁. These differ by the mixed cells of F₀ ⊗ I, which are exactly N, and F₀ ⊗ I[N⁻¹] ≃ F₀ × I is (C1′) (`groupoid-on-the-right.md` §7). So "invertible" is false at partial marking. The Grothendieck construction is the colimit with mixed cells inverted. In Cat_1 the difference does not show, because the components of a lax transformation are strictly natural in the fibre.
+**Why the localisation is needed.** Over Γ = one unmarked arrow, the data is h : F₀ → F₁. The Gray lax colimit is (F₀ ⊗ I) ⊔_{F₀} F₁, while the total object G is the collage (F₀ × I) ⊔_{F₀} F₁. These differ by the mixed cells of F₀ ⊗ I, which are exactly N, and F₀ ⊗ I[N⁻¹] ≃ F₀ × I is Theorem 1 of `product-comparison.md`. So "invertible" is false at partial marking. The Grothendieck construction is the colimit with mixed cells inverted. In Cat_1 the difference does not show, because the components of a lax transformation are strictly natural in the fibre.
 
 **Proof.** This is K §7, steps 1–3, changed at each unmarked v of dimension d.
 1. *The base.* The remaining datum of a cocone is now a *lax* path, relative to the boundary. So the new colimit is S′ ⊔ (B_v ⊗ I), glued along B_v ⊗ ∂I ∪ ∂B_v ⊗ I. This replaces the fold.
@@ -112,13 +112,17 @@ The cartesian statement is the total dual, and it needs both variances of (DESC-
 
 > Let F → S ⊗ I be a fibration, glued by (DESC-lax) from (F₀, F₁, h). Then its total object is the collage of h over S ⊗ I: the pseudo pushout ((S ⊗ I) ×_S F₀) ⊔_{F₀-over-1} F₁, along h.
 
-*Proof, through (COLL′).*
-- Both objects are objects T, T′ over I, through S ⊗ I → I.
-- *Ends.* Over 0 both are F₀; over 1 both are F₁, by the restriction clause of (DESC-lax) and by construction.
-- *Crossings.* H_T(f, y) is a crossing c of S ⊗ I from pf to py together with an arrow of F over c. By N3 such an arrow is an arrow c_! f → y in F₁. Here c_! is transport along c, which by (DESC-lax) is h followed by transport in F₁ along the S-part of c. The crossings of S ⊗ I are [I, S] ×_{t,S,s} [I, S] (K's (3)).
-  - For T′ the same computation holds: its crossings are those of S ⊗ I, together with an arrow from h of the S-transported point.
-  - So H_T ≃ H_{T′} over L × R.
-- (COLL′) gives T ≃ K(H_T) ≃ K(H_{T′}) ≃ T′, over S ⊗ I. ∎
+*Proof, through (COLL′).* Checked in `reviews/u-lax-check-2026-12-23.md` §6; its S-1 to S-3 are applied here.
+- *The comparison map first (S-1).* Level 1 of (DESC-lax) gives a map (S ⊗ I) ×_S F₀ → F over S ⊗ I: the identity at the end 0, h at the end 1, and σ = refl. Together with F₁ → F, and the pushout property, this gives κ : T′ → T over S ⊗ I, hence over I. Building κ first means the actions on crossings match automatically, which a separate comparison of H_T with H_{T′} would also have to show.
+- *Ends.* Over 0 and over 1, κ is the identity of F₀ and of F₁, by the restriction clause of (DESC-lax).
+- *Crossings.* A crossing of S ⊗ I factors as c = (b, 1) ∘ (m ⊗ i) ∘ (a, 0) (K's (3)). Transport along it is b_! ∘ h ∘ a_! (S-2). The point where c crosses matters, because h does not commute with transport. By N3, an arrow of F over c from f to y is an arrow b_! h a_! f → y in F₁, so H_T(f, y) is that hom family over the crossings.
+- *The same for T′ (S-3).* The inputs are:
+  - the end fibres over I preserve pushouts (`groupoid-on-the-right.md`);
+  - the homs of a pushout along a cosieve, by (coll), which is a lemma of (DESC-lax);
+  - N3 for the pulled-back fibration (S ⊗ I) ×_S F₀;
+  - the co-Yoneda reduction along the 1-end, which moves the crossing point to give b_! h a_!.
+  Then κ induces H_{T′} ≃ H_T.
+- So κ is fully faithful on crossings and the identity on the ends. (COLL′) gives T′ ≃ K(H_{T′}) ≃ K(H_T) ≃ T, and the composite is κ. ∎
 
 *Inputs:* (COLL′) (N2, `collage-equivalence-new-kernel.md`), N3, (DESC-lax) and K's (3). This settles the item "the collage as total space at →" of `descent-and-what-it-gives.md` §7, modulo a check.
 

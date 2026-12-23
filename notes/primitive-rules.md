@@ -70,7 +70,7 @@ This gives the left half of (GLB). For t : (A, W′ ▸ Z), take θ := the squar
 | **(CONN)** | (GLB) on both sides | two closed marks, and no premise with restricted parameters. The better one |
 | (GLB) on the right | (CONN), (GLB) on the left | `connection-marks.md`. But step 1 here needs the minimum connection, so the order must be: right (GLB), connections, then this claim |
 
-**Decision: keep (CONN) and drop (GLB) on both sides** (recommended by the check, and I agree). `connection-marks.md` is then a theorem: given the rest, the two marks and right (GLB-Σ) imply each other in the direction it states, and no rule changes because of it. Both cannot go by these arguments, since step 1 needs the mark of min, and its other source, the target clause at (1, 1), comes after (EQ-pt).
+**Decision: keep (CONN) and drop (GLB) on both sides** (recommended by the check, and I agree). `connection-marks.md` stays as a theorem: right (GLB-Σ) implies the two marks. No rule changes because of it. Both cannot go by these arguments, since step 1 needs the mark of min, and its other source, the target clause at (1, 1), comes after (EQ-pt).
 
 **Uses of the left form that the claim covers:** `eq-pt-derivation.md` Step 4; (GRPD-intro-rel) (E27); `grpd-k-cotensor.md` item G (iv); `k-core-closure.md` K1, whose citation of (SUB-uni) is stale, since SUB is no longer a rule.
 
@@ -84,9 +84,9 @@ This gives the left half of (GLB). For t : (A, W′ ▸ Z), take θ := the squar
 ## 3. (A1) from (a′)
 
 Write 𝟙 for the BREP unit μ(X, x : ( ▸ X)), with u : ( ▸ 𝟙), and tt : ( ▸ ⊤) is the image of u under 𝟙 → ⊤. Suppose that κ₁ : C/⟦D¹⟧ → [⟦D¹⟧, C] is `inv`, where the legs over the two objects evaluate at the points 0 ∘ tt, 1 ∘ tt : ( ▸ ⟦D¹⟧).
-1. Take C := 𝟙. The degenerate arrow 𝟙 → [⟦D¹⟧, 𝟙] lifts through κ₁. It gives c : (𝟙, ⟦D¹⟧ ▸ 𝟙) with c ∘ (1, 0 ∘ tt) ≅ 1_I.
+1. Take C := 𝟙. The degenerate arrow 𝟙 → [⟦D¹⟧, 𝟙] lifts through κ₁. It gives c : (𝟙, ⟦D¹⟧ ▸ 𝟙) with c ∘ (1, 0 ∘ tt) ≅ 1_𝟙.
 2. Put r := c ∘ (1, 0) : (𝟙, ⊤ ▸ 𝟙) and s := r ∘ (u, 1_⊤) : ⊤ → 𝟙. Then s ∘ tt ≅ c ∘ (u, 0 ∘ tt) ≅ u.
-3. 𝟙 → ⊤ → 𝟙 sends u to u, so it is ≅ 1_I, by the uniqueness of the initial model 𝟙. ⊤ → 𝟙 → ⊤ is ≅ 1, since ⊤ is terminal. ∎
+3. 𝟙 → ⊤ → 𝟙 sends u to u, so it is ≅ 1_𝟙, by the uniqueness of the initial model 𝟙. ⊤ → 𝟙 → ⊤ is ≅ 1, since ⊤ is terminal. ∎
 
 So (A1) is not a separate assumption beside (a′). In words: if arrows between maps are maps out of a cylinder, then an input ⊤ can be discarded, and so ⊤ is the unit.
 

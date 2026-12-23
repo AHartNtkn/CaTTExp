@@ -129,6 +129,8 @@ Surface/CompositeSide.v
 Surface/CompositesTyped.v
 Surface/NormalForm.v
 Surface/NormalFormSound.v
+Surface/TwoSorts.v
+Surface/TwoSortsExamples.v
 Surface/TrivialCoherences.v
 Surface/WordTerms.v
 Surface/WordExamples.v

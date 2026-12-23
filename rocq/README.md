@@ -317,6 +317,7 @@ are listed by decreasing level, as for coherence rows.
 | `Definitions.v`, `Registry.v` | opaque definitions, and lists of them that are checked one after another. Unfolding all of them is a map of tables, so they are conservative (`registry_conservative`). The table has to satisfy `natural`: its rules do not see definitions |
 | `CellsNatural.v`, `CellsTable.v`, `RegistryExamples.v` | `natural` for the table with the rules for ≡ and any names for definitions, and a checked list with refused ones |
 | `DualCoh.v` | the duality D (every cell of dimension ≥ 2 reversed) on coherences, for any table with the Gray side condition, from `GrayDual.v`. It is the coherence half of D as a map of tables. The images of the formers are not done |
+| `Cones.v`, `Fillers.v`, `FillersExamples.v` | the context of cones over a pure diagram, and the premise (FIL) of spec §5.4.2 for composite boundaries: `table_ok` (purity, and exactly the heads that occur, each once) with `table_premises` (each entry typed over its own cone), and that unfolding definitions keeps them (`premises_kept`). The diagram has no labels yet. No theorem says that a cone context is typed; a rule has it as a premise, and the examples check it |
 | `Reference.v` | a derivation in the table with only these rows gives a derivation in `Equiv/Rules.v` (`forget`), for any side conditions. The converse is rule by rule, in `CellsTyped.v`; it is not stated as a map of derivations |
 | `Examples.v` | the checker on accepted and refused terms |
 

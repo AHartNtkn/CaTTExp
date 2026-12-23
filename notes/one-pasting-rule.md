@@ -91,6 +91,8 @@ Proposition 1 is then the reason why the rule is conservative, and it reduces so
 
 ## 4. The unit
 
+> **Decision, 2026-12-23** ("Make the kernel uniform in CaTT style", for the spec): (A1) stays an operation, and the unit case, both (a) and (b), stays out of the rule. This keeps a limit out of the side condition, needs no exception for ⊤ as a target, and reads (A1) as the length-0 case of one statement about products. This section is the alternative. A reason to return to it would be a derivation in which a law of weakening stands inside a pattern. I know of none: §3 uses (A1) only outside patterns.
+
 **It does not come from the planar condition.** In families of ω-categories over a non-trivial discrete monoid, with Day convolution, every coherence of §1 without cells and the rows hold, and the unit is not ⊤ (`primitive-rules.md`, "(A1) alone is a real assumption"). So a rule that is sound for every closed structure cannot give (A1). It has to say something about ⊤.
 
 > **Unit case.** (a) In the input list of a type A₀ over T, an entry ⊤ counts as no input. It is deleted before the word and the gaps are read. (b) The empty context pastes to the point ( ▸ ⊤).
@@ -124,7 +126,7 @@ Conversely, (A1) gives the unit case by the unit row. *Sound* in both models of 
 |---|---|
 | f ∘ ⟪L, g, R⟫ as a former, slot actions, list objects | coherences over trees |
 | (SLOT-coh), or the planar case of (coh) with (P1)–(P4) | §1, one rule |
-| (A1) | the unit case |
+| (A1) | stays (decision in §4) |
 | (eqv) in the last gap only | in every gap |
 | the action of the span translation on f ∘ ⟪L, g, R⟫ | the same squares, now for the operation case at dimension 1. The sweep of `hr-without-a-rule.md` is over trees already |
 

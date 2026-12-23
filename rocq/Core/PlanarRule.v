@@ -34,8 +34,22 @@ Definition planar_side (G0 : Ctx pname) (A0 : Ty pname) : bool := match A0 with
 (* The globular half reads (Γ₀, A₀) as a CaTT pattern, where a head it cannot
    read would be taken for a variable; so it runs only when (Γ₀, A₀) has no
    heads besides coherences. [planar_side] refuses what [denote] cannot read. *)
+(* The check is deep: it also descends into the index of a nested plain
+   coherence, which [read_tm] reads through its (Γ₀, A₀). It checks the whole
+   index, which is more than read_tm reads, so it only refuses more. *)
+Definition plain_head (k : pname) : bool := match k with rule plain_name => true | _ => false end.
+Fixpoint deep_ty (A : Ty pname) : bool := match A with
+  | star => true | arr B t u | eqv B t u => andb (deep_ty B) (andb (deep_tm t) (deep_tm u)) | tformer _ _ _ => false end
+with deep_tm (t : Tm pname) : bool := match t with
+  | var _ => true | coh D A s => andb (deep_ctx D) (andb (deep_ty A) (deep_sub s))
+  | former k ix s => andb (plain_head k) (andb (deep_data ix) (deep_sub s)) end
+with deep_ctx (G : Ctx pname) : bool := match G with empty => true | extend G A => andb (deep_ctx G) (deep_ty A) end
+with deep_sub (s : Sub pname) : bool := match s with sub_empty => true | sub_extend s t => andb (deep_sub s) (deep_tm t) end
+with deep_data (d : Data pname) : bool := match d with
+  | d_nil => true | d_ctx G _ d => andb (deep_ctx G) (deep_data d) | d_ty A d => andb (deep_ty A) (deep_data d)
+  | d_tm t d => andb (deep_tm t) (deep_data d) | d_sub s d => andb (deep_sub s) (deep_data d) end.
 Definition globular_half (G0 : Ctx pname) (A0 : Ty pname) : bool :=
-  andb (mixed_ctx rule pname_eqb G0) (andb (mixed_ty rule pname_eqb A0) (globular_accept G0 A0)).
+  andb (deep_ctx G0) (andb (deep_ty A0) (globular_accept G0 A0)).
 Definition accept (G0 : Ctx pname) (A0 : Ty pname) : bool :=
   globular_half G0 A0 || planar_side G0 A0.
 

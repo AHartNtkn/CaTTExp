@@ -2,7 +2,7 @@
 
 *Thread "Unify INIT, colimits and ⟦Γ⟧ via representability", 2026-12-15. Anthony (2026-12-15): "What now is standing in the way of unifying/simplifying/defining away complexity in the current design?" `archive/simplification-blockers.md` §2 item 1 listed S52: redo the comparison of `unified-engine.md` §5.5 now that S46 has closed, and settle whether one representability schema with a binder can replace INIT, colim and ⟦Γ⟧ as primitives, or whether the limit form is circular because the span translation is derived from INIT.*
 
-*Markers as in the other notes. **[proved here]** a proof written out here. **[sketch]** steps given, not all checked. **[agda]** machine-checked in `src/`. **[recall]** background, not re-checked.*
+*Markers as in the other notes. **[proved here]** a proof written out here. **[sketch]** steps given, not all checked. **[agda]** machine-checked in `archive/agda/src/`. **[recall]** background, not re-checked.*
 
 ---
 
@@ -98,7 +98,7 @@ So the two directions differ in cost. BREP ⇒ INIT is about ten lines and uncon
 The worry was this: "the span translation is derived from INIT, so taking the limit form as primitive may be circular." It conflates two uses of the translation.
 
 - **Where the translation is used.** Only in B.3, to prove β for Λ c := c[μΔ/X, η]. With BREP primitive, β is a rule, and INIT comes from B.1, which does not use the translation. No derivation goes through the translation in a cycle.
-- **What soundness needs.** BREP-β says that the interpretation of an open term over Δ is a natural family, so it is sound exactly when the semantic interpretation is parametric. That follows from INIT's soundness (proved) together with B.3 (proved given SSC, which is settled: RC_id(∞), `relative-coherence.md`). So BREP for Φ = X is sound, with no new hypothesis. For general Φ, ∀Δ.Φ := lim_Θ[θ](μΔ) is sound by the same argument applied to the cone c **[sketch]**.
+- **What soundness needs.** BREP-β says that the interpretation of an open term over Δ is a natural family, so it is sound exactly when the semantic interpretation is parametric. That follows from INIT's soundness (proved) together with B.3 (proved given SSC, which is settled: RC_id(∞), `relative-coherence.md`). So BREP for Φ = X is sound, with no new hypothesis. For general Φ, ∀Δ.Φ := lim_Θ\[θ](μΔ) is sound by the same argument applied to the cone c **[sketch]**.
 - **The translation over a BREP kernel is still admissible.** Other items need it: Form D, S44 and the parametricity of DESC. This is Proposition B.4.
 
 ### Proposition B.4 (the R-translation of BREP's heads uses only BREP) [sketch]

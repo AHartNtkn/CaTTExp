@@ -1,6 +1,6 @@
 # Opaque definitions: opacity without postulates (2026-12-16, ledger S76)
 
-*Thread "Add opaque definitions without postulates". Prompted by point 1 of the external "blind spot" review that Anthony forwarded on 2026-12-16: under `trust-policy.md` §4.2 every `let` is a transparent shared node, so a change to a proof can break clients that used its unfolding. Companion files: `checker/vignettes/19-opaque.ktt`, `20-opaque-refactor.ktt`, `checker/vignettes/opaque/`; Agda `src/CaTTExp/Opaque/`.*
+*Thread "Add opaque definitions without postulates". Prompted by point 1 of the external "blind spot" review that Anthony forwarded on 2026-12-16: under `trust-policy.md` §4.2 every `let` is a transparent shared node, so a change to a proof can break clients that used its unfolding. Companion files: `checker/vignettes/19-opaque.ktt`, `20-opaque-refactor.ktt`, `checker/vignettes/opaque/`; Agda `archive/agda/src/CaTTExp/Opaque/`.*
 
 ## 0. Result
 
@@ -192,7 +192,7 @@ For cells, ϑ needs (nat) stated at cells with the program's type. That gap is i
 
 ### 4.4 What the Agda covers
 
-`src/CaTTExp/Opaque/`:
+`archive/agda/src/CaTTExp/Opaque/`:
 - `Syntax` and `Typing`: CaTT with heads `hd j σ` typed by an interface list, as in `Ops.Typing`. Contexts are marked, as in `Binder.TypingWith`. The pasting predicate, side condition and mark judgment are parameters.
 - `Subst`: the substitution lemma, given scoped interfaces (`WFI`) and mark stability under substitution (`MarkSub`).
 - `Conservative`:

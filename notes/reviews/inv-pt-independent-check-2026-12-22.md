@@ -82,7 +82,7 @@
 
 ## Appendix: honesty review of `Descent/FibTrPointwiseCC` (PR 2048)
 
-PR 2048 was already merged when I reviewed it. I type-checked the module and `src/Core.agda` locally with Agda 2.7.0.1, `--safe` from the library file, and both passed.
+PR 2048 was already merged when I reviewed it. I type-checked the module and `archive/agda/src/Core.agda` locally with Agda 2.7.0.1, `--safe` from the library file, and both passed.
 - **No postulates.** There is no TERMINATING pragma, and no trustMe.
 - **The model** reuses D² from `DJCocartFamilies`: O = {o0, o1}, H with hid, φ, ψ, and L with lrefl and α : L φ ψ. So L is propositional and antisymmetric, and the "equations on naturality cells hold automatically" claim is honest.
 - **`Cell`** has components c₀, c₁ and a naturality cell L (c₁ ∘ s) (T ∘ c₀). That is a lax transformation between maps D¹ → D².

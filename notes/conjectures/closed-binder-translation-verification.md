@@ -1,6 +1,6 @@
 # Verification of the full closed-binder translation response (S79 (b′), 2026-12-22, CCB)
 
-Response files: [prompt](../archive/conjectures/answered/closed-binder-translation-full-prompt-2026-12-22.md), [analysis](answered/closed-binder-translation-full-analysis-2026-12-22.md), [comparisons](answered/closed-binder-translation-full-comparisons-2026-12-22.md), [scope script](answered/closed-binder-translation-full-check-2026-12-22.py). Agda: `src/CaTTExp/Binder/LiftBetaCellObs.agda` (all statements by `refl`).
+Response files: [prompt](../archive/conjectures/answered/closed-binder-translation-full-prompt-2026-12-22.md), [analysis](answered/closed-binder-translation-full-analysis-2026-12-22.md), [comparisons](answered/closed-binder-translation-full-comparisons-2026-12-22.md), [scope script](answered/closed-binder-translation-full-check-2026-12-22.py). Agda: `archive/agda/src/CaTTExp/Binder/LiftBetaCellObs.agda` (all statements by `refl`).
 
 ## 1. The β obstruction occurs in our kernel
 

@@ -88,8 +88,10 @@ Read in this order. The first five are the present rules and what follows from t
 - [sheet-as-one-design.md](sheet-as-one-design.md): the sheet read as one design: three kinds of rule, what is a case of what, and the excuse for each exception
 - [morphisms-by-contraction.md](morphisms-by-contraction.md): (nat) in the form of the coherence rule, so that the type of a morphism needs no program (argued, read)
 - [one-contraction-rule.md](one-contraction-rule.md): can (coh′) at cells of type ≡, (nat) and (unit) be one rule? Possible, not adopted, because it is path induction and not a coherence rule; with two false closures and examples (§§3 and 4 read)
-- [signature-places.md](signature-places.md): one condition for signatures and (nat): first entries end in a carrier, last entries start from one; no displayed base; the groupoid core without an exception, from descent (unread)
-- [tensor-as-lift.md](tensor-as-lift.md): (tensor) is the disk case of (lift) for several disks, so it need not be a rule of its own (unread)
+- [signature-places.md](signature-places.md): one condition for signatures and (nat): first entries end in a carrier, last entries start from one; no displayed base; the groupoid core without an exception, from descent. Read: [§§2, 3](reviews/signature-places-check-2026-12-23.md); [§1 against every signature in use](reviews/signature-places-uses-check-2026-12-23.md)
+- [k-core-by-classifier.md](k-core-by-classifier.md): the (∞,k)-core for k ≥ 2 from Core, (cells), (img) and the classifier of a family, so that no last signature needs the `grpd_k` clause for k ≥ 2 (read); and why the form over a base cannot stand in a last signature (§4.1)
+- [tensor-as-lift.md](tensor-as-lift.md): (tensor) is the disk case of (lift) for several disks, so it need not be a rule of its own (§2 read)
+- [three-researcher-notes-judged.md](three-researcher-notes-judged.md): three researcher notes against the present rules: the table of places for signatures, the free arrow in place of (shape) and (tensor), families as sections with a cocartesian arrow (the descent note is read, the others are being read)
 - [smaller-premises.md](smaller-premises.md): a researcher's note derives several rules from fewer instances; which of that belongs on the sheet, and which is a tool for proofs (judgment, correctness being checked)
 - [cells-and-ghost-disks.md](cells-and-ghost-disks.md): (cells) does not follow from the other rules, by a model with marked cells (§2.7, read); weaker models; the last clause of (effective) and (universal) follow from each other (S109)
 - [cells-of-structures.md](cells-of-structures.md): the lax square (S113): a model without it, and (lift) and (unit) at arrows into a limit as the repair, now in the spec. Design review: [reviews/cells-of-structures-design-check-2026-12-23.md](reviews/cells-of-structures-design-check-2026-12-23.md)
@@ -121,6 +123,11 @@ Read in this order. The first five are the present rules and what follows from t
 - [catt-aesthetic-audit.md](catt-aesthetic-audit.md): the kernel against CaTT's style, and closed binders (S79).
 - [icatt-and-rice-rules.md](icatt-and-rice-rules.md): the rules of ICaTT and of Rice's strict theories, transcribed.
 - [icatt-rec-admissibility.md](icatt-rec-admissibility.md): ICaTT's recursor is admissible without β/η.
+- [desc-univ-from-rules.md](desc-univ-from-rules.md): Is (DESC-univ) derivable? C2 over ⟦D¹⟧ from the kernel's rules.
+- [coll-ambient-homs.md](coll-ambient-homs.md): The fibred homs of a double comma, for the ambient (COLL): superseded by Lemma C.
+- [full-image-and-core-draft.md](full-image-and-core-draft.md): Full sub-objects by the full image: draft of the sheet section and the chapter text.
+- [higher-from-lemma-u.md](higher-from-lemma-u.md): (higher) from the first-or-last rule.
+- [pointwise-structures.md](pointwise-structures.md): Pointwise structures on cotensors, and uniqueness at every level.
 
 ## Marks and invertibility
 
@@ -155,24 +162,36 @@ Read in this order. The first five are the present rules and what follows from t
 - [grpd-locality.md](grpd-locality.md): `grpd_k` as locality, and what that cannot remove.
 - [trunc-definable.md](trunc-definable.md): `trunc n` defined by a filler datum.
 - [object-mark-certificates.md](object-mark-certificates.md): property certificates for `grpd_k`, `linv_p`, `trunc n` and `mix` (S91; argument level, checked).
+- [certificates-give-properties.md](certificates-give-properties.md): Certificates give properties: the general argument, for every mark on the fixed list.
+- [components-test.md](components-test.md): Invertible components: a cell over any parameter is `inv` when its components are, for bounded targets.
+- [displayed-fillers.md](displayed-fillers.md): Displayed fillers: kernel rules that choose nothing (S99).
+- [gap-marks-and-one-judgment.md](gap-marks-and-one-judgment.md): E32 (5) and (7): gap marks as one `inv` square, and one `inv` judgment with evidence.
+- [grpd-items-under-equiv.md](grpd-items-under-equiv.md): Three object-data items, restated for the kernel without marks (S101).
+- [grpd-k-cotensor.md](grpd-k-cotensor.md): `grpd_k` as its cotensor datum, at every k (kernels K_A and K_B).
+- [invertible-coherence-test-cases.md](invertible-coherence-test-cases.md): Test cases for a coherence rule over contexts with ≡-cells.
+- [k-test-closure.md](k-test-closure.md): Closure of the k-test under pseudo colimits, from the (k − 1)-core.
+- [object-marks-as-data.md](object-marks-as-data.md): Object marks out of the kernel: data only, no judgment.
+- [s92-projection-rule.md](s92-projection-rule.md): S92: projections of evidence do not compute.
+- [scheme-declarations.md](scheme-declarations.md): Which schemes may be declared.
 
 ## Coherence, naturality and contexts
 
 - [relative-coherence.md](relative-coherence.md): relative coherence (RC), and what it gives for Gray contexts and naturality.
 - [rc-generator.md](rc-generator.md): the program that produces RC terms.
 - [dag-certificates.md](dag-certificates.md): certificates with sharing for very large terms.
-- [gray-cylinders.md](gray-cylinders.md): cylinders, vertical composition and the Gray cube in Agda.
 - [parametricity.md](parametricity.md): naturality of every term in its variables.
 - [specified-cones.md](specified-cones.md): specified cones, cocones and transfor shapes.
 - [homotopy-polygraphs.md](homotopy-polygraphs.md): which polygraphs present the same strict and weak category.
 - [hpol-obligations.md](hpol-obligations.md): what must be proved before the ⊢hpol fast path accepts anything.
+- [layer-decomposition.md](layer-decomposition.md): One whiskered layer for each moving generator, in every index dimension.
+- [lemma-l-all-dimensions.md](lemma-l-all-dimensions.md): Lemma (L) at every globe dimension: C2 for every second factor.
+- [planar-order-of-gamma0.md](planar-order-of-gamma0.md): The order of Γ₀ for planar patterns.
 
 ## Limits, free objects and representability
 
 - [limits-representables.md](limits-representables.md): the limit, colimit and representable rules and their sources.
 - [limits-metatheory.md](limits-metatheory.md): limits over L, their metatheory, and the finite fibration test.
 - [limits-free-soundness.md](limits-free-soundness.md): soundness of limits and free objects.
-- [catt-lim-formalization.md](catt-lim-formalization.md): the defects in CaTT_lim's printed rules, and the repair, in Agda.
 - [free-objects.md](free-objects.md): free ω-categories as objects.
 - [free-objects-proofs.md](free-objects-proofs.md): the proofs behind the free-object rules.
 - [binder-representability.md](binder-representability.md): BREP, the one universal-construction rule.
@@ -181,7 +200,6 @@ Read in this order. The first five are the present rules and what follows from t
 - [brep-uni-y.md](brep-uni-y.md): the uniqueness cell uni_y built from BREP.
 - [brep-compound-faces.md](brep-compound-faces.md): BREP at generators with compound faces.
 - [opaque-definitions.md](opaque-definitions.md): opaque definitions without postulates.
-- [operation-heads.md](operation-heads.md): operation heads in the Agda kernel.
 
 ## Closed structure (chapter 8)
 
@@ -189,7 +207,6 @@ Read in this order. The first five are the present rules and what follows from t
 - [internal-hom.md](internal-hom.md): lax and pseudo homs, and the Gray tensor of contexts.
 - [one-sort-closed-structure.md](one-sort-closed-structure.md): why chapter 8 has one sort.
 - [chapter8-brep.md](chapter8-brep.md): chapter 8 read as BREP over the multimap judgment.
-- [chapter8-brep-agda.md](chapter8-brep-agda.md): the Agda encoding of that reading.
 - [residuals-unary.md](residuals-unary.md): the residuals as single-input rules.
 - [slot-coherence.md](slot-coherence.md): (SLOT-coh), the coherence of planar substitution.
 - [one-pasting-rule.md](one-pasting-rule.md): one coherence rule for maps with several inputs: planar trees as pasting contexts, with the ordinary rule as the case of one input.
@@ -254,7 +271,18 @@ Read in this order. The first five are the present rules and what follows from t
 - [semantics-gaps.md](semantics-gaps.md): what is not yet known about the models.
 - [models-comparison-extensions.md](models-comparison-extensions.md): the strict-substitution model of L that the soundness proofs use (Theorem L).
 - [strict-omega-soundness.md](strict-omega-soundness.md): CaTT is sound in every strict ω-category.
-- [gray-model-formal-plan.md](gray-model-formal-plan.md): the strict Gray model in Agda.
+- [canonicity-descent-and-image.md](canonicity-descent-and-image.md): Canonicity with descent, the full image, (img), (gen) and the core as a limit.
+- [cells-and-fib-soundness.md](cells-and-fib-soundness.md): Soundness of (lift) and (unit) at cells, and of Fib(X) in the ℓ-form.
+- [coh-beta-span-translation.md](coh-beta-span-translation.md): The span translation of the general coherence rule and of (coh-β).
+- [cyl-ind-row-slot-heads.md](cyl-ind-row-slot-heads.md): The Theorem R row for (CYL-ind) at motives with (SLOT-coh) heads.
+- [descent-single-rule-soundness.md](descent-single-rule-soundness.md): Soundness, Theorem R and canonicity for descent as one rule.
+- [eq-pt-independence.md](eq-pt-independence.md): Is (EQ-pt) independent of the other rules? Where a countermodel cannot be, and where the rule is admissible.
+- [free-case-undirected.md](free-case-undirected.md): The free case of (Syn-Pair) clause 1 without directed cells.
+- [kernel-combination-attack.md](kernel-combination-attack.md): Attacking the new kernel as a whole.
+- [matching-of-chosen-cells.md](matching-of-chosen-cells.md): Proposition C without a whiskering convention.
+- [probe-fragment.md](probe-fragment.md): The probe fragment 𝒞 for Lemma P_𝒞: definition, closure, and the site.
+- [syn-pair-algebraic-gluing.md](syn-pair-algebraic-gluing.md): (Syn-Pair) clause 1 by algebraic gluing: a route with no Pair target for Gl.
+- [theorem-r-proof.md](theorem-r-proof.md): Theorem R: every term is strictly natural in diagram models.
 
 ## The surface
 
@@ -268,17 +296,20 @@ Read in this order. The first five are the present rules and what follows from t
 - [raw-inner-interchange-gray.md](raw-inner-interchange-gray.md): raw-parallel inner interchange is conservative over L.
 - [surface-producers.md](surface-producers.md): the surface's producers in the native checker.
 - [directed-rewriting.md](directed-rewriting.md): directed rewriting and the goal display.
+- [higher-whisker-distribution.md](higher-whisker-distribution.md): Pure conservativity for higher whisker distribution (D_j).
+- [surface-after-coherence-rule.md](surface-after-coherence-rule.md): The surface after the coherence rule for invertible cells.
+- [surface-decision-procedure.md](surface-decision-procedure.md): Deciding ≈, and turning a ≈-step into the cell the elaborator inserts.
 
 ## Formalization and checkers
 
-- [integrated-kernel.md](integrated-kernel.md): the one Agda kernel that holds all formers.
 - [kernel-checker.md](kernel-checker.md): the native checker, with findings from using it.
 - [trust-policy.md](trust-policy.md): trust comes from the kernel checker.
-- [agda-sketch-findings.md](agda-sketch-findings.md): core CaTT in Agda.
-- [agda-gray-findings.md](agda-gray-findings.md): the two-tier core in Agda.
 - [port-scope.md](port-scope.md): the plan and status of the move to Rocq, and what happens to each part of the Agda.
 - [rocq-kernel-design.md](rocq-kernel-design.md): how the formers enter the Rocq kernel (proposed).
 - [rocq-evidence-substitution.md](rocq-evidence-substitution.md): evidence under substitution in the Rocq kernel.
+- [g-abs-rocq.md](g-abs-rocq.md): (G-abs) in Rocq: the former side.
+- [rocq-desc-plan.md](rocq-desc-plan.md): Plan: (DESC) and the finite fibration data in Rocq `Core/`.
+- [rocq-kernel-against-sheet.md](rocq-kernel-against-sheet.md): The Rocq kernel against the kernel summary sheet.
 
 ## Subfolders
 
@@ -314,8 +345,8 @@ A counterexample or failed route that explains why a current rule has its form c
 
 **Reviews and prompts.** A review is a record once its fixes are applied. Copy any proof or counterexample that is found only there into the note it checks, and archive the review in the same PR. The ledger may link to the archive. An answered prompt, and the correction and check files that come with an answer, go to the archive when the answer is filed. The answer stays only while a live note relies on its theorem.
 
-**Agda notes.** The formalization is moving to Rocq (2026-12-22). These notes only describe the Agda encoding, and they stay here until the Agda code they describe is archived. The PR that moves the code to `archive/agda/` moves the note to `notes/archive/`: `agda-sketch-findings.md`, `agda-gray-findings.md`, `integrated-kernel.md`, `operation-heads.md`, `chapter8-brep-agda.md`, `gray-cylinders.md`, `gray-model-formal-plan.md`, `catt-lim-formalization.md`. If such a note also holds a mathematical finding that the spec or a proof cites, that part stays live. `port-scope.md` stays live.
+**Agda.** The formalization is in Rocq (`rocq/`). The Agda development is archived in `archive/agda/` (2026-12-23), and the notes that only describe its encoding are in `notes/archive/`.
 
-The Agda stays in `src/` until Rocq covers the integrated kernel, and then moves as a whole. Until then, new text cites Agda by module name (such as `CaTTExp.Binder.Brep`) and not by path.
+Text cites an Agda module by its name (such as `CaTTExp.Binder.Brep`) or by its path under `archive/agda/src/`.
 
-If an archived note is needed again, move it back the same way. A new note gets a line in this file in the PR that adds it. `python3 tools/check_note_links.py` checks the links, the mentions of notes by name, and both indexes.
+If an archived note is needed again, move it back the same way. A new note gets a line in this file in the PR that adds it. `python3 tools/check_links.py` checks the links, and has to report 0 before a merge. `python3 tools/check_note_links.py` checks the mentions of notes by name, and both indexes.

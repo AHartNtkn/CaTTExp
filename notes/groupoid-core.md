@@ -2,7 +2,7 @@
 
 *Thread "Get the groupoid core by comprehension", 2026-12-16. Follows `full-any-mark.md` §5, which recorded that comprehension on k-cells is a different former from FULL (wide, not full, and needing closure of the mark under composition), and that its `inv` case is the groupoid core Y^≃ that `universe-free-principles.md` §6a (T-init-grpd) and ledger S43(b) (A^lax over (∞,1)-categories) lack. Task: first decide whether the core is derivable from the existing formers; then settle the former's rules and soundness. Kernel: two-tier L. No universe (standard 5).*
 
-*Markers as in the other notes. **[proved here]** a proof written out here. **[sketch]** steps given, not all checked. **[conj]** unproved. **[agda]** machine-checked in `src/`. **[paper]** checked against the cited source this session.*
+*Markers as in the other notes. **[proved here]** a proof written out here. **[sketch]** steps given, not all checked. **[conj]** unproved. **[agda]** machine-checked in `archive/agda/src/`. **[paper]** checked against the cited source this session.*
 
 ---
 
@@ -1329,7 +1329,7 @@ This removes the "no core former" obstruction of §6a step 1. The rest of the T-
 
 ## 4. Agda
 
-`src/CaTTExp/Descent/WideSemantic.agda` (type-checked locally, Agda 2.7.0.1, `--safe`, no postulates), in locally posetal 2-categories, the shape of `FullSemantic`:
+`archive/agda/src/CaTTExp/Descent/WideSemantic.agda` (type-checked locally, Agda 2.7.0.1, `--safe`, no postulates), in locally posetal 2-categories, the shape of `FullSemantic`:
 - `Profile`, `Wide`: SUB for any closed profile: SUB-mark (`mark₁`, `mark₂`); SUB-uni at level 0 (`intro`, `eps₀`, `eps₁`, `ι-faithful`) and SUB-η on 1-cells (`sub-η`); level 1, lax transformations into Sub are exactly those into L with premise-satisfying components and naturality cells (`lowerTr`, `liftTr`, `lift-lower`, `lower-lift`). Closure is asked only among cells of the sub-object, as in §2.1.
 - `CoreOf`: the core (P = invertible 1-cell, Q = invertible 2-cell). It is a groupoid (`core-grpd₁`, `core-grpd₂`), and 2-functors out of groupoids factor through it (`core-from-grpd`). It also has the locally full variant (`Loc`).
 - `Obstruction`: Proposition N1's test case in the walking 2-cell.

@@ -126,6 +126,7 @@ CylinderMoves.v
 Surface/Words.v
 Surface/Composites.v
 Surface/CompositeSide.v
+Surface/CompositeFull.v
 Surface/CompositesTyped.v
 Surface/NormalForm.v
 Surface/NormalFormSound.v
@@ -174,6 +175,11 @@ Core/ArrowProperty.v
 Core/ArrowInverse.v
 Core/PropertyEvery.v
 Core/ContractEvery.v
+Core/PairContexts.v
+Core/Raise.v
+Core/SortedComposites.v
+Core/SortedTyped.v
+Core/SortedForms.v
 Core/ContractExamples.v
 Core/WordsExamples.v
 Core/SurfaceExamples.v
@@ -229,6 +235,7 @@ Core/StructuresExamples.v
 Core/FirstExamples.v
 Core/CoinductiveExamples.v
 Core/CotensorsExamples.v
+Core/LimitsExamples.v
 Core/ShapeTensorExamples.v
 Core/Telescope.v
 Core/FibData.v
@@ -243,8 +250,10 @@ Core/Kernel.v
 Core/ShapeNatural.v
 Core/KernelCells.v
 Core/KernelContraction.v
+Core/KernelComposites.v
 Core/KernelPlanarExamples.v
 Core/PlanarOrderExamples.v
+Core/PlanarOrderFree.v
 Core/StructuresGrpdExamples.v
 Core/LastEntries.v
 Core/CarrierDataExamples.v

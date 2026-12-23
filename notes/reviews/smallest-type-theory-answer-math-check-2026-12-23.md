@@ -62,7 +62,7 @@ with the legs "compose with v" and "compose with u". ✓ This is for the **carte
 
 So N is sound. It allows **every** term as body, with no condition on types that contain X in both variances. That agrees with our Theorem R.
 
-*It says less than our (nat).* The conclusion is about points of X. For a term t : M(K, X), with K over Γ, one gets a path f t[X](k) = t[Y](k) at each object k of K, and not a path of maps K → Y, nor the statement for directed cells of X. The question asked only for points. The same proof gives the stronger rule for a carrier expression as source, which is what we have.
+*It says less than our (nat).* The conclusion is about points of X. For a term t : M(K, X), with K over Γ, one gets a path f t\[X](k) = t\[Y](k) at each object k of K, and not a path of maps K → Y, nor the statement for directed cells of X. The question asked only for points. The same proof gives the stronger rule for a carrier expression as source, which is what we have.
 
 ## 5. Canonicity fails without a law at the identity
 

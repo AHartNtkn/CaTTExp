@@ -148,6 +148,6 @@ if __name__ == '__main__':
     emitter = Emitter() if args.emit else None
     check(emitter)
     if args.emit:
-        target = Path(__file__).resolve().parents[1] / 'src/CaTTExp/Generated/CanonicalGrayTwoDiscs.agda'
+        target = Path(__file__).resolve().parents[1] / 'archive/agda/src/CaTTExp/Generated/CanonicalGrayTwoDiscs.agda'
         target.write_text(emitter.module('CaTTExp.Generated.CanonicalGrayTwoDiscs',
                                          'From tools/canonical_gray_two_discs.py.'))

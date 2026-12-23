@@ -302,7 +302,7 @@ L⊗ reduces to currying:
   coh_S[τ](c⃗, s, …) = coh_{S⊗}[τ](coh_M(c⃗, s), …)        (denotationally).
   ```
 
-  Then [x] of the right-hand side is coh_K(coh_K([x]s, ⌜c⃗ ⊗ –⌝), coh_{S⊗^c}[τ](../…)), where ⌜c⃗ ⊗ –⌝ := Λ_y coh_M(c⃗, y) : ⊢ Y\(P⊗Y) and P = B₁⊗…⊗B_k[τ].
+  Then [x] of the right-hand side is coh_K(coh_K([x]s, ⌜c⃗ ⊗ –⌝), coh_{S⊗^c}\[τ](../…)), where ⌜c⃗ ⊗ –⌝ := Λ_y coh_M(c⃗, y) : ⊢ Y\(P⊗Y) and P = B₁⊗…⊗B_k[τ].
 
 So **UL_I\* is full iff, for every closed term c : ⊢ P, the closed "left tensoring name" ⌜c ⊗ –⌝ : ⊢ Y\(P⊗Y) is denotable, together with its mirror ⌜– ⊗ c⌝ : ⊢ (Y⊗P)/Y.**
 
@@ -610,7 +610,7 @@ There is **no fullness condition**. With no n-dimensional hypotheses, *every* pa
 
 ## D.4 Dualities of the uniform core V + S (D8, uniform part)
 
-*Setting: spec chapter 2, §2.3. The side condition computes in V + S, S ⊆ {inner law, R}. Agda: `src/CaTTExp/GrayDualityUniform.agda` (no postulates).*
+*Setting: spec chapter 2, §2.3. The side condition computes in V + S, S ⊆ {inner law, R}. Agda: `archive/agda/src/CaTTExp/GrayDualityUniform.agda` (no postulates).*
 
 ### D.4.1 What a duality does to an interchanger
 

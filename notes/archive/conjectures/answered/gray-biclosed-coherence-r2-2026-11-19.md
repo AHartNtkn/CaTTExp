@@ -601,12 +601,12 @@ C(c,r)\xrightarrow{\sim}C(c\otimes a,b)
 for **every old type \(c\)** and every old arrow, naturally in \(c\).
 
 Then Day–Yoneda gives
-\[
+```math
 [ya,yb](c)
 \cong C(c\otimes a,b)
 \cong C(c,r)
 =yr(c).
-\]
+```
 The residual is therefore already representable and local for the designated colimit cones. The gluing proof of item 31 extends while preserving this partial adjunction. The mirrored condition handles left residuals.
 
 Merely replacing residual formulas by atomic names and adding evaluation arrows does not satisfy (5). For example, in the free monoidal category on \(a,b,r\) and distinct arrows

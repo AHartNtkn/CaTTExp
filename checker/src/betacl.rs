@@ -7,7 +7,7 @@
 //! β_c(g) along Λm. The principled form is the naturality cylinder of
 //! β_c(g) (`Cy.cylTy` for 2-dimensional coherences), which needs Kω and is
 //! conditional on RCq. This module fixes one bracketing instead (option
-//! (ii) of `notes/integrated-kernel.md` K-I29), the same in both checkers:
+//! (ii) of `notes/archive/integrated-kernel.md` K-I29), the same in both checkers:
 //!
 //!   Z := ((Λc ◃ π_g) ; (Λm ▹ (π_x ; θ_g))) ; (assoc′(Λc′, π_x, θ_g) ; (β_{c′}(x) ▹ θ_g))
 //!   Y := β_c(y) ; (m_y ; c′_g)

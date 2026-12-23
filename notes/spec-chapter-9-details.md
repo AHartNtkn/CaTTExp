@@ -49,7 +49,7 @@ Inside an object, interchange is an equation in both, as in 𝒦 (chapter 2).
 
 | § | Statement | Over L | Status over L |
 |---|---|---|---|
-| 9.1 | `trunc n`, T-fill, T-inv, T-ctr | native: defined as the datum that δ_n is invertible (§9.1); a level-k cell into C is a lax transfor c ⊗ Dᵏ → C | definitions over L; T-fill above level n + 1 sketch (S74). The Agda instance (`src/CaTTExp/Trunc/`) has `trunc n` as a primitive and extends the P checker |
+| 9.1 | `trunc n`, T-fill, T-inv, T-ctr | native: defined as the datum that δ_n is invertible (§9.1); a level-k cell into C is a lax transfor c ⊗ Dᵏ → C | definitions over L; T-fill above level n + 1 sketch (S74). The Agda instance (`archive/agda/src/CaTTExp/Trunc/`) has `trunc n` as a primitive and extends the P checker |
 | 9.1 | T-var, T-cum, (O-init), entailments with `grpd_k` | library definitions of data (chapter 3, §3.2); `Uniform/ObjectMarks.agda` is the elaborator's algorithm | as stated |
 | 9.1 | T-lim | native: closure under genuine lax limits, any marking | proved by the transfor entry lemma in V (`notes/vestigial-review.md` §8.2) |
 | 9.1 | T-hom | verbatim: Hom_C(a, b) is the pullback of the lax cotensor, a marked limit, so (M) applies at its legs | as stated (proof reads only the horn shapes of §6.2, shared by P and L, and (M)) |

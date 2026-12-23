@@ -1,6 +1,6 @@
 # Review: the swallowtail in step (a) of §5.1 (PR 991)
 
-Independent review, 2026-12-16. Scope: `notes/dj-over-l.md` §5.1 (a) items 1–9 and item 0's correction, the spec §9.2 sentence added to CF-L, and `src/CaTTExp/Descent/LaxAdjSwallowtail.agda` (standard 8 honesty review). Reviewed at branch `claude/s58-hom-adj-1797407813`, commit `caf66505`.
+Independent review, 2026-12-16. Scope: `notes/dj-over-l.md` §5.1 (a) items 1–9 and item 0's correction, the spec §9.2 sentence added to CF-L, and `archive/agda/src/CaTTExp/Descent/LaxAdjSwallowtail.agda` (standard 8 honesty review). Reviewed at branch `claude/s58-hom-adj-1797407813`, commit `caf66505`.
 
 **Verdict: PASS.** The Agda is honest and checks. The paper argument is correct. There are four precisions (P1–P4), none of which changes a conclusion. This review also withdraws a point of my earlier review (`dj-sec-general-and-fib-cells-2026-12-16.md` §1). That review accepted item 0's claim that ε's naturality cell at its own components is the identity "by the triangle identity and the modification axiom". PR 991 is right that the claim does not follow from those.
 

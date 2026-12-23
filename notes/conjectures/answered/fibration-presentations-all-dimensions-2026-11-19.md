@@ -593,7 +593,7 @@ This is exactly the inverse that is unavailable at the required unlocalised atta
 
 ### 1.5 Finite verification and scope
 
-The complete checker is q1_pentagon_certificate.py[q1_pentagon_certificate.py](sandbox:/workspace/scratch/14127eabc9f1/q1_pentagon_certificate.py). It uses only Python’s standard library. Running it gives:
+The complete checker is q1_pentagon_certificate.py. It uses only Python’s standard library. Running it gives:
 ```text
 2-paths 18 2-diagrams 8 3-edges 8
 positive pentagon boundary pairs 0

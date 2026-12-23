@@ -14,5 +14,5 @@ s_up = lift_comp(G, ident(G,n['x0m']), V('f1m'), ident(G,n['x0p']), V('f1p'), V(
 L = comp2(G, 1, comp2(G, 0, lm, V('v1')), V('F1'))
 R = comp2(G, 1, s_up, comp2(G, 0, V('v0'), lp))
 K = rc2(G, L, R)
-open('../src/CaTTExp/Generated/UnitorNaturality.agda','w').write(emit('CaTTExp.Generated.UnitorNaturality', G, K, infer(G,K), 'Left unitor naturality 3-cell at depth 2 over the lax square, built by tools/rc2.py.'))
+open('../archive/agda/src/CaTTExp/Generated/UnitorNaturality.agda','w').write(emit('CaTTExp.Generated.UnitorNaturality', G, K, infer(G,K), 'Left unitor naturality 3-cell at depth 2 over the lax square, built by tools/rc2.py.'))
 print('ok')

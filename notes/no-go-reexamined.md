@@ -184,7 +184,7 @@ Still open, unchanged: the witnessed intro of the gap mark (§1.3, item 4 of §1
 - Type-checked locally, Agda 2.6.3, with the library's `--safe` flag. No `postulate`, no pragmas, nothing imported that postulates (FunSets, FunSetsLoc, Model checked).
 - The statements match the claims: `clauses⇒graded` really produces FunSetsLoc's `LxGraded`, and `ExpMix` gives ev, λ, β, η and uniqueness at every pair from `MixRow` + `MixRes`. `MixRow.unK-l` has no premise, which is stronger than `ContrLoc`'s and sound (x ∘ κ is always marked).
 - What the module does not show, now stated in its header and here: (a) the derivation of L-× is a repackaging, since `mix-graded` is `LxGraded.loc` in pointwise form; the content is in the fields, whose soundness is §4.1, on paper. (b) It covers only binary multimaps with L, R empty and no time slot, 1-truncated, so neither the row at every gap nor the cell-level mark (F2) nor block gaps (F1) are represented. (c) No instance is built.
-- Fixes applied: the header states (a)–(c); the module is added to `src/Everything.agda`.
+- Fixes applied: the header states (a)–(c); the module is added to `archive/agda/src/Everything.agda`.
 
 ### 4.3 S54: Proposition 8.2′. Verdict: holds; the R_par case is Part C §3–4
 

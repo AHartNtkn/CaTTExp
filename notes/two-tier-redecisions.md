@@ -133,7 +133,7 @@ Option B ("report the two strict images and their supports") was costed as "usef
 
 ## 2. Decisions that become moot
 
-Each item below was a decision about objects whose inner interchange is directed. With every object ordinary it has no instances. The material stays in the notes and in `src/CaTTExp/Uniform/` as a record of the studied alternative (the restatement thread moves the spec text).
+Each item below was a decision about objects whose inner interchange is directed. With every object ordinary it has no instances. The material stays in the notes and in `archive/agda/src/CaTTExp/Uniform/` as a record of the studied alternative (the restatement thread moves the spec text).
 
 | Decision | Where | Why moot |
 |---|---|---|

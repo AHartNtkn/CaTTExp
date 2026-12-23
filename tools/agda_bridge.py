@@ -11,13 +11,13 @@ Usage, answering every rc call a module lists and writing a table:
 
   python3 tools/agda_bridge.py answer <module.agda> <expr> <TableModuleName>
 
-writes src/CaTTExp/Generated/<TableModuleName>.agda (see rc_oracle.emit_table).
+writes archive/agda/src/CaTTExp/Generated/<TableModuleName>.agda (see rc_oracle.emit_table).
 """
 import os, re, subprocess, sys
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 from catt import STAR, arr, v
 
-SRC = os.environ.get('CATT_SRC') or os.path.join(os.path.dirname(os.path.abspath(__file__)), '..', 'src')
+SRC = os.environ.get('CATT_SRC') or os.path.join(os.path.dirname(os.path.abspath(__file__)), '..', 'archive', 'agda', 'src')
 
 def normalize(path, expr, includes=()):
     path = os.path.abspath(path)

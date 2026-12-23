@@ -233,7 +233,7 @@ The orientation convention of the Godement formula (right factor first, or left 
 2. *T is well-typed.* The endpoints T(t), T(u) of a head are translations of strictly smaller terms, so by induction they are L^V terms over Δ with images π⟦t⟧, π⟦u⟧. Then π(c) is a cell between images of terms, and Theorem 1 gives e of type T(t) → T(u). T commutes with substitution by its definition (T(w[σ]) = T(w)[Tσ], induction on w), so T(coh[σ]) = e[Tσ] has type T(t)[Tσ] → T(u)[Tσ] = T(t[σ]) → T(u[σ]).
 3. *Independence of the choice of e.* Shown in the proof (strict: equal 𝔉-images; (∞,ω): EL connectors, invertible there).
 
-The abstract part of this argument (a head-wise realization of one CaTT-style system in another gives a typing-preserving translation commuting with substitution) is machine-checked in `src/CaTTExp/Surface/HeadTranslation.agda` (see §7). The semantic input, Theorem 1, stays on paper.
+The abstract part of this argument (a head-wise realization of one CaTT-style system in another gives a typing-preserving translation commuting with substitution) is machine-checked in `archive/agda/src/CaTTExp/Surface/HeadTranslation.agda` (see §7). The semantic input, Theorem 1, stays on paper.
 
 ## 7. Open items
 

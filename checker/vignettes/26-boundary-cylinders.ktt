@@ -1,5 +1,5 @@
 -- Vignette 26. The cone rule at a cell variable with composite ends
--- (boundary corrections, integrated-kernel.md K-I24). Its structure cell
+-- (boundary corrections, notes/archive/integrated-kernel.md K-I24). Its structure cell
 -- c_l : (σ_l ▹ h) ; y↑ ⇛ x↑ ; (S(h) ◃ τ_l) needs the naturality cylinder
 -- e↑ : e[σ] ; h ⇒ S(h) ; e[τ] of a composite end e. The checker builds it as
 -- Agda's INIT does (CaTTExp.Binder.Cyl with the filler K₁ of

@@ -186,7 +186,7 @@ For Q1–Q2, I also obtain:
 
 The hom-4 and hom-5 support checks required to complete Q1 remain unresolved.
 
-All finite calculations, exact boundaries, and verification programs are in directed_interchange_round7_checks.zip[directed_interchange_round7_checks.zip](sandbox:/workspace/scratch/81530e09e7cd/directed_interchange_round7_checks.zip). The programs use only Python’s standard library. All dimensions below are **hom dimensions**.
+All finite calculations, exact boundaries, and verification programs are in [directed_interchange_round7_checks.zip](../../../../scripts/e6/r7_archive/directed_interchange_round7_checks.zip). The programs use only Python’s standard library. All dimensions below are **hom dimensions**.
 
 ## 1. Q3: a finite source-only completion with unique normal forms
 

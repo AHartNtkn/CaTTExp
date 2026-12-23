@@ -37,7 +37,7 @@
 
 - **Lax cells.** Take the walking 2-cell Z = D², W = D¹, and θ̂ : φ ⇒ ψ with identity components and naturality cell α.
   - The point premise holds, and θ̂ is not invertible. So **without the ps premise the rule collapses**: every 2-cell would be `inv`, through the same derivation as the r7 reading §7.
-  - That is the pointwise (tr-cc) defect, machine-checked in `src/CaTTExp/Descent/FibTrPointwiseCC.agda` (`pointwise-unsound`).
+  - That is the pointwise (tr-cc) defect, machine-checked in `archive/agda/src/CaTTExp/Descent/FibTrPointwiseCC.agda` (`pointwise-unsound`).
   - With ps, θ̂ is excluded (`θ̂-not-distinguished`, read over ⊤: there the distinguished premise is the ps premise).
   - A lax W is not a problem, because ps is top-only, and the criterion asks nothing of W's cells beyond x ⊗ τ.
 - **Hom-dimension.** k ≥ 1 is needed. At k = 0, α is a map, and "inv" of a map is a different property, which points do not detect.

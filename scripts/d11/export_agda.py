@@ -1,5 +1,5 @@
 """Export the critical-pair instances of the 2026-11-19 table (both orientations) and random
-multi-redex terms from nbe_rewrite.py to src/CaTTExp/Gray/BiclosedNFData.agda, after checking each
+multi-redex terms from nbe_rewrite.py to archive/agda/src/CaTTExp/Gray/BiclosedNFData.agda, after checking each
 in Python (well typed, overlapping, single normal form)."""
 import importlib.util, random, os, sys
 here=os.path.dirname(os.path.abspath(__file__))
@@ -123,5 +123,5 @@ for k,src,w in cases:
     out.append('-- normal form computed independently by nbe_rewrite.py')
     out.append('%s-nf : Word'%nm); out.append('%s-nf = %s'%(nm,aw(nf)))
     out.append('%s-agrees : T (allSame (%s-nf ∷ fst (nfs 30 %s)))'%(nm,nm,nm)); out.append('%s-agrees = tt'%nm); out.append('')
-open(os.path.join(here,'..','..','src','CaTTExp','Gray','BiclosedNFData.agda'),'w').write('\n'.join(out))
+open(os.path.join(here,'..','..','archive','agda','src','CaTTExp','Gray','BiclosedNFData.agda'),'w').write('\n'.join(out))
 print(len(cases),'cases exported')

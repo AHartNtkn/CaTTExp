@@ -1,6 +1,6 @@
 # Limit-rule metatheory, and limits over the Gray core (L)
 
-*Design and proof note, 2026-11-18. Owner thread: "Develop limit-rule metatheory and limits over L" (`cmsg_018pe2CvdFGDdsWgn8Tjn5gbD4wzRQd7hPxxsf6RGVQJT9`). Covers ledger items B4, B7, B8 (internal attempt), B9–B14 of `notes/open-issues.md`. Companion to `limits-representables.md` (§4, §10), `pseudo-vs-gray.md` (§3, §4.4, R11), `conjectures/catt-lim-pseudo-vs-gray.md` and the Agda findings in `catt-lim-formalization.md` (PR #22).*
+*Design and proof note, 2026-11-18. Owner thread: "Develop limit-rule metatheory and limits over L" (`cmsg_018pe2CvdFGDdsWgn8Tjn5gbD4wzRQd7hPxxsf6RGVQJT9`). Covers ledger items B4, B7, B8 (internal attempt), B9–B14 of `notes/open-issues.md`. Companion to `limits-representables.md` (§4, §10), `pseudo-vs-gray.md` (§3, §4.4, R11), `conjectures/catt-lim-pseudo-vs-gray.md` and the Agda findings in `archive/catt-lim-formalization.md` (PR #22).*
 
 *Markers as in the other notes. **[paper]**: checked against the cited source this session (for Loubaton, arXiv 2406.05425v2, the PDF was read at the cited numbers). **[conj]**: unproved, with an attempt recorded. **Proved** means a complete argument is written here; **proved (strict)** means it is proved in the strict model only.*
 
@@ -436,7 +436,7 @@ See `conjectures/answered/finite-fibration-test-higher-base-2026-11-18.md` (PR #
 
 ### 9.5 Bases of dimension ≥ 4: which auxiliary generators the checker accepts (FTX, 2026-11-19)
 
-**The problem.** The uniform presentation with one relative Gray generator q ⊗ g per (base generator, fibre generator) pair is **false** from base dimension 4. The counterexample is in `conjectures/answered/fibration-presentations-all-dimensions-2026-11-19.md` §1 (Followup). It is machine-checked in `src/CaTTExp/Fibration/PentagonCounterexample.agda`: every positive 3-cell of the relevant hom is enumerated, and the short side R → E → L of P ⊗ x has no positive lift, because it needs the inverse of the mixed generator M = μ ⊗ g. After localisation the boundary exists (V ; M⁻¹ ; V). What fails is only the attaching map in the unlocalised Free(Ψ).
+**The problem.** The uniform presentation with one relative Gray generator q ⊗ g per (base generator, fibre generator) pair is **false** from base dimension 4. The counterexample is in `conjectures/answered/fibration-presentations-all-dimensions-2026-11-19.md` §1 (Followup). It is machine-checked in `archive/agda/src/CaTTExp/Fibration/PentagonCounterexample.agda`: every positive 3-cell of the relevant hom is enumerated, and the short side R → E → L of P ⊗ x has no positive lift, because it needs the inverse of the mixed generator M = μ ⊗ g. After localisation the boundary exists (V ; M⁻¹ ; V). What fails is only the attaching map in the unlocalised Free(Ψ).
 
 **Options.**
 
@@ -511,7 +511,7 @@ This supersedes the "existence" paragraph above, i.e. the compactness sketch, th
 |---|---|---|
 | 1 | Shapes `Cone`, `Tr_n` (transfor-first) and cocone shapes (diagram-first) as functions, matched to the cell-attachment formula of §1.3; the [conj] `Tr_n(Γ) = Cone(Dⁿ ⊗ Γ)[π]`. Needed by B4.2 (higher generators), B4.3, B7, B13. | B5, "Define canonical cone constructions" (`cmsg_018pe2CvdFGDdsWgn8Tjn5gbLYSyekUerAT8DpXZFBCtrp`) |
 | 2 | Agda: encode the horn form (§5.3) for P on top of PR #22. Under LCORE's core (PR #26), encode the L version with `F(w)_g` as operation-case cohs, and machine-check that the forced-invertibility derivation is blocked, i.e. that no inverse of the interchanger is derivable. | ledger B15, LIM-F (accepted 2026-11-18) |
-| 3 | Agda: machine-check the B9 induction for d = 4 in the *intended* rules (selector and copy fixed, unrestricted transfors), inside the horn encoding. The printed rules cannot run the collapse at all, since over an arrow they never produce the needed transfors (`catt-lim-formalization.md` D1/D3). | ledger B16, LIM-F (accepted 2026-11-18) |
+| 3 | Agda: machine-check the B9 induction for d = 4 in the *intended* rules (selector and copy fixed, unrestricted transfors), inside the horn encoding. The printed rules cannot run the collapse at all, since over an arrow they never produce the needed transfors (`archive/catt-lim-formalization.md` D1/D3). | ledger B16, LIM-F (accepted 2026-11-18) |
 | 4 | (∞,ω) version of Theorem A for general Γ, matched to the specified shapes. The arrow case is done (researcher, verified). | ledger B17, LMETA |
 | 5 | Composition of transfors over higher generators (B4.2). | C1 / B5 |
 | 6 | Dualities under L: the parity table of §8.3, extended to higher Gray cells. | D8 |

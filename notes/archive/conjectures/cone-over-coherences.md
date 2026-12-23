@@ -50,7 +50,7 @@ Consequence: for every CaTT context Γ, the extension `Cone(Γ; c)` (with P in p
    ```
    Π := p_{f_m} ∗₁ ((p_{f_{m−1}} ∗₀ f_m) ∗₁ ( … ((p_{f_1} ∗₀ f_2) ∗₀ …) ∗₀ f_m)) ∗₁ κ
    ```
-   with κ the coherence over `c → x₀ → … → x_m` from the left-nested composite to `p_{x₀} ∗₀ comp(f)`. This is machine-checked in Agda (`src/CaTTExp/ConesExamples.agda`, module `NonGlobular`) on `τ : f ∗₀ g ⇒ h`.
+   with κ the coherence over `c → x₀ → … → x_m` from the left-nested composite to `p_{x₀} ∗₀ comp(f)`. This is machine-checked in Agda (`archive/agda/src/CaTTExp/ConesExamples.agda`, module `NonGlobular`) on `τ : f ∗₀ g ⇒ h`.
 
 2. **Coherence case reduces to relative coherence.** Let c₀ be a coherence-case coherence (`π(c₀)` is an identity). Then `π(T(c₀)) = π(P(σc₀))`, and by the strict-image clause at lower dimension `π(P(σc₀)) = c ⋆ π(σc₀) = c ⋆ π(τc₀) = π(P(τc₀))`. So `P(τc₀)` and `T(c₀)` are parallel n-terms with equal strict images, and Π is exactly an instance of
    > **RC(n) for Δ.** Any two parallel n-terms of Δ with equal strict images are connected by an (n+1)-term,

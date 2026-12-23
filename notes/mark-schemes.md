@@ -79,7 +79,7 @@ Grpd_k(C : ⋆)   :=  ∀ t with 0-target C and hd(t) ≥ k.  t [Inv].
 - x is not derivably inv, and the same data is rejected as Inv evidence.
 - One level up, Γ₄ adds s₂ : 1_a ⇒ x ; s and ρ₂ : r ; s₂ ⇛ 1_{x;s}, with the hypothesis only on ρ₂. Then x carries RInv by intro(s, r; intro(s₂, ρ₂; hyp)). The nested level is checked: the hypothesis on the wrong cell fails.
 
-`src/CaTTExp/Gray/MarkSchemes.agda`.
+`archive/agda/src/CaTTExp/Gray/MarkSchemes.agda`.
 
 ## 4. What is special about invertibility
 
@@ -132,7 +132,7 @@ Ps and Grpd_k quantify over cells that do not exist yet: every y composed before
 
 ## 5. Machine check
 
-`src/CaTTExp/Gray/MarkSchemes.agda` (checks under `--safe`, Agda 2.7.0.1, no postulates):
+`archive/agda/src/CaTTExp/Gray/MarkSchemes.agda` (checks under `--safe`, Agda 2.7.0.1, no postulates):
 - **Schemes as data.** Clause types over the disk context, clause marks naming schemes. Inv and RInv are presented at dimensions 1 and 2. Clause marks that land in dimension 3 name schemes without a presentation, which accept `hyp`, the existing evidence layer for Inv, and (since §9.1) `cohS` through suspension invariance (§9.1 Corollary, on paper, not encoded).
 - **Generic checker `checkS`.** Evidence `hyp`, `old e` (the S21 layer, Inv schemes only) and `intro cs es`. Clause cells are type-checked with the certified checker, and their types are compared with the instantiated clause types.
 - **`inv₁-instance`, `inv₂-instance`.** For every marked context, term t, candidate cells s, s′, l, r and S21 evidence eL, eR, the generic intro of the Inv scheme, with the unit cells' evidence given as `old eL`, `old eR`, gives the same answer as `inv₁` / `inv₂` of `Gray/MarksSaturation.agda`. So ICaTT's inv-intro is the generic intro of one scheme. Scheme evidence of other forms on the unit cells (`hyp`, nested `intro`) is outside the theorem and can accept more, since scheme hypotheses are invisible to the S21 layer.
@@ -384,7 +384,7 @@ Here cᵢ ranges over the cells of the instantiated clause type, and ⟦Π⟧(x)
 - *Scheme-specific closure rules* (Inv's (INV-fac), (OP-inv), Ps's (PS-fac), (OBJ-k), (OBJ-seg)) keep their own soundness proofs, as before. The built-in ones are recorded as built-in certificates (`design-decisions.md` §9.1). The certificate form of each is item S35(f), which is Agda work.
 - *Weak models.* Nothing above uses strictness. The theorem holds in any model of the unmarked kernel. Towers there are towers of cells of that model.
 
-**Agda** (`src/CaTTExp/Schemes/Tower.agda`, 2026-12-14). Over an abstract scheme signature (the data of F), `Tow` is a coinductive record. The module has:
+**Agda** (`archive/agda/src/CaTTExp/Schemes/Tower.agda`, 2026-12-14). Over an abstract scheme signature (the data of F), `Tow` is a coinductive record. The module has:
 - projections and their towers (S-proj), the ∀-component (S-∀), and `intro` with its computation laws (S-intro, only where there are no ∀-instances);
 - `Cert R` and `unfold` for closure certificates, and `Entail` for entailment certificates.
 

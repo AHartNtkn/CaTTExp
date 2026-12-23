@@ -1,6 +1,6 @@
 # tools/: term generators for machine checks
 
-These Python scripts *generate* CaTT terms, which are then checked by the certified Agda checker (`src/CaTTExp/Check.agda`). The Python side is not trusted. Each generated module asks the Agda checker to infer the term's type, and asserts by `refl` that the inferred type is the stated one. If Agda typechecks the module, the term is a genuine CaTT derivation of that type.
+These Python scripts *generate* CaTT terms, which are then checked by the certified Agda checker (`archive/agda/src/CaTTExp/Check.agda`). The Python side is not trusted. Each generated module asks the Agda checker to infer the term's type, and asserts by `refl` that the inferred type is the stated one. If Agda typechecks the module, the term is a genuine CaTT derivation of that type.
 
 ## Layout
 
@@ -21,7 +21,7 @@ Module names are unique across `tools/`, so the scripts still import each other 
 - `catt.py`: a small CaTT kernel. It uses the same de Bruijn-level syntax as `Syntax.agda` and provides pasting contexts from trees, unbiased composites, binary composites and whiskerings, and substitutions found by unification. Its `infer` mirrors the Agda checker and is used to fail fast.
 - `rc2.py`: Theorem A of `notes/relative-coherence.md` (RC(2)) as an algorithm. It covers contexts whose 1-skeleton is acyclic. It implements sequentialization, the normal form of whiskered generators (Lemma G), canonical path cells (Lemma P), and exchange moves (Lemma E).
   - *Not implemented:* positional pull-back for 1-skeleta with cycles. The proof covers them; the tool does not. So the Eckmann–Hilton example is not generated.
-- `rc_oracle.py`: the relative-coherence oracle `rc(G, A, t, u)` (`notes/rc-generator.md`). Strict images by Steiner tableaux; identity; one-coherence answers on globular supports in every dimension (r9 Response 2); RC(1) in every context; Theorem A through `rc2.py`. `write_table` writes `src/CaTTExp/Generated/<T>.agda` (an `Oracle` for `CaTTExp.RCOracle`) and `<T>Check.agda`, whose `all-certified : certified? entries ≡ true` runs the certified checker on every answer.
+- `rc_oracle.py`: the relative-coherence oracle `rc(G, A, t, u)` (`notes/rc-generator.md`). Strict images by Steiner tableaux; identity; one-coherence answers on globular supports in every dimension (r9 Response 2); RC(1) in every context; Theorem A through `rc2.py`. `write_table` writes `archive/agda/src/CaTTExp/Generated/<T>.agda` (an `Oracle` for `CaTTExp.RCOracle`) and `<T>Check.agda`, whose `all-certified : certified? entries ≡ true` runs the certified checker on every answer.
 - `agda_bridge.py`: normalizes a closed Agda expression with `agda --interaction` and parses the printed normal form into `catt.py` values (contexts, types, terms, lists, `Query`, `Maybe Query`). `rc_loop.py`: answers the rc calls of a construction whose later calls contain earlier answers (`ConeRC.firstMiss`), by rounds of normalize, answer, extend the table. Example: `CATT_SRC=<src> RC_WORKDIR=<dir> python3 tools/rc_loop.py RCCone2 "map (λ Γ → ConeRC.firstMiss (TBL orRC rc1) Γ) TermCones2.twoTerm" CaTTExp.Cones CaTTExp.ConeRC CaTTExp.ConesExamples`.
 - `steiner.py`: the strict layer of the r9 Response 15 descent: Steiner complex of a context, the strong-Steiner test, cells of ν(K), Steiner's cut formula and strict words (r9 Response 2). `rc_lift.py`: word lifting at prescribed raw poles, given lower-rank comparisons. `steiner.Sd` enumerates Sd(c). `rc_heur.py`: local rank ≥ 3 reductions for `rc` on nonglobular supports (top-slot congruence, identity slots, distribution, rebracketing, abstraction to a pasting context); see `notes/rc-generator.md` §3.
 - `ladder.py`: the cylinder `L(Q)` of a chain, BMOSV-style lifts of binary composites, and the associator's naturality 3-cell (C1b).
@@ -31,11 +31,12 @@ Module names are unique across `tools/`, so the scripts still import each other 
 - `rc3_grid.py`: RC(3) on the 2 × 2 grid (`notes/relative-coherence.md` §7.8): the strict-cell classification, head shapes, normal forms, every multiplication μ (with block merges), the exchange, the raw law (12) and a mixed interchange 4-cell. `rc3_d2d2.py`: the 2-skeleton of the D² ∗₀ D² cylinder (§7.9): the factorisation lemma, normal forms, every multiplication (with the exchange χ_M), transfers, and (36) on the full cylinder. `rc3_r6.py`: constructions from three verified round-4/6 answers (§7.10). `rc3_exch.py`: general exchange in dimension 2 (§7.11): event posets and the square/hexagon homotopy basis checked fibre by fibre on grids up to 3 × 3 and other small contexts, plus the block-form hexagon and square coherences. Each takes `emit` or `neg` like `rc3_wedge.py`.
 - `check_rule_conditions.py`: checks `notes/rule-conditions.toml`, which lists for each rule of the kernel sheet the conditions of its soundness proof and the words of the rule that state them. It fails when a rule has no entry, a quoted condition is gone, a rule or a quoted line of its proof has changed since they were last compared, or `notes/kernel-coverage.md` records a fix as still to apply. `--accept NAME` records a new comparison. Run it, with `check_chosen_cells.py`, in every PR that changes `spec/kernel-summary.md` or a proof it cites. With `--proposal FILE` it checks the quotes of such a list for rules that are only proposed.
 - `check_derived_rules.py`: checks `notes/derived-rules.toml`, which lists what the proof of each derived rule uses. It fails on a circle, on a use of a rule that is neither on the sheet nor derived, on a derived rule of the sheet without an entry, and on a quoted use that is gone from the proof. It tests proposed removals one by one and in named combinations, and lists the pairs that exclude each other. `--uses NAME` and `--used-by NAME` list everything a rule rests on, or everything that rests on it. Run it in every PR that removes a rule or changes the proof of a derived one.
+- `check_links.py`: checks every Markdown link (files, headings, reference-style links, and permalinks to this repository at commits in the clone), and finds formulas that Markdown reads as links. Run it before merging; its header says how to write such formulas. It does not test links to other sites.
 - `check_note_links.py`: checks the links between notes, every mention of a note by name, and the two indexes (`notes/README.md`, `notes/archive/README.md`). `--fix` rewrites the mentions of a note that moved.
 - `planar-pasting/reading_word.py`: the input word of a planar pasting context, compared with the clauses of spec §8.1 on all small trees (`notes/one-pasting-rule.md` §2).
 - `emit_agda.py`: writes a module with hash-consed definitions (one Agda definition per distinct subterm).
 
-Generated modules (`src/CaTTExp/Generated/`, entry point `All.agda`). They are not imported by `Everything.agda`, because they take minutes to check.
+Generated modules (`archive/agda/src/CaTTExp/Generated/`, entry point `All.agda`). They are not imported by `Everything.agda`, because they take minutes to check.
 
 | Module | Statement checked | Agda time |
 |---|---|---|
@@ -58,7 +59,7 @@ To regenerate and check:
 
 ```
 cd tools && python3 -c "import rc3_square; rc3_square.emit_module()" && python3 unitor.py && python3 exch_test.py && python3 ladder.py && python3 -c "import ladder; ladder.emit_assoc()"
-cd ../src && LC_ALL=C.UTF-8 agda +RTS -M12G -RTS CaTTExp/Generated/All.agda
+cd ../archive/agda/src && LC_ALL=C.UTF-8 agda +RTS -M12G -RTS CaTTExp/Generated/All.agda
 ```
 
 `lax_gluing_two_tops.py` checks the chain-level claims of `notes/reviews/lax-cotensor-pushouts-gluing-check-2026-12-22.md` §1 (doubled last atom, projected comparison faces, loop-freeness of Dʳ ⊗ M) on 12 shapes. Run `python3 -I tools/lax_gluing_two_tops.py`.
@@ -91,7 +92,7 @@ cd ../src && LC_ALL=C.UTF-8 agda +RTS -M12G -RTS CaTTExp/Generated/All.agda
 
 ## Sharing-aware certificates (`dag_cert.py`)
 
-`dag_cert.py` exports a typing problem Γ ⊢ w : A as a certificate for the DAG checker of `src/CaTTExp/Dag/` (design and soundness argument in `notes/dag-certificates.md`): a hash-consed item table plus untrusted typing and free-variable claims, each checked once by `refl` without unfolding any term. It is for answers too large to check as trees. `gen_dag_trie.py` and `gen_dag_natmap.py` generate `Dag/Trie.agda` and `Dag/NatMap.agda`.
+`dag_cert.py` exports a typing problem Γ ⊢ w : A as a certificate for the DAG checker of `archive/agda/src/CaTTExp/Dag/` (design and soundness argument in `notes/dag-certificates.md`): a hash-consed item table plus untrusted typing and free-variable claims, each checked once by `refl` without unfolding any term. It is for answers too large to check as trees. `gen_dag_trie.py` and `gen_dag_natmap.py` generate `Dag/Trie.agda` and `Dag/NatMap.agda`.
 
 `dag_horiz3_q2.py ANSWER.pkl OUTDIR [N PREFIX]` certifies the relative-coherence answer to Horiz3 query (2) (`fixtures/rc_horiz3_query2.txt.gz`; the answer pickle is kept by the cone thread, not in git). The full certificate (779,079 items) is about 82 MB of data, so it is not committed. With `N PREFIX` it certifies a subterm with at most N distinct subterms instead; the committed tests `DagSmall` (N = 164) and `DagMid` (N = 20000) were made this way and are checked from `CaTTExp/Generated/All.agda`.
 

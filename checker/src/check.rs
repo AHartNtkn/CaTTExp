@@ -1705,23 +1705,6 @@ impl Checker {
         Ok(gap)
     }
 
-    /// the number of inputs of the multimaps that the gap cells of an
-    /// instance lie over
-    fn gap_arity(&mut self, sig: &[TmId]) -> R<usize> {
-        for &x in sig {
-            let tx = self.infer(x)?;
-            let mut a = tx;
-            loop {
-                match self.st.tyd(a).clone() {
-                    Ty::Gap(_, b, _, _) => return Ok(self.op_parts(b).map_or(0, |p| p.0.len())),
-                    Ty::Arr(b, _, _) | Ty::Eqv(b, _, _) if b != self.st.star => a = b,
-                    _ => break,
-                }
-            }
-        }
-        Err("internal: no cell in a gap".into())
-    }
-
     fn ty_globular(&self, a: TyId) -> bool {
         match self.st.tyd(a) {
             Ty::Star => true,
@@ -1831,16 +1814,15 @@ impl Checker {
                 let ty = self.st.inst_ty(hd.ty, &ss);
                 match self.sub_gap(hd.ctx, &sig)? {
                     Some(g) => {
-                        // S127: across objects the gap matters. In gap 0 of
-                        // unary maps (oplax cells) the instance is that of
-                        // the 1-dual; between multimaps, mcomp says it
-                        if self.head_objects(h) >= 3 {
-                            let n = self.gap_arity(&sig)?;
-                            if n == 1 && g == 0 {
-                                self.op_head(h)?;
-                            } else {
-                                return Err(format!("a globular coherence across objects with cells in gap {} of multimaps: compose them with mcomp, which places the gap", g));
-                            }
+                        // S127: across objects the gap matters. In gap 0
+                        // the word lists the later map's shape first, so the
+                        // instance is that of the 1-dual, which the rule must
+                        // accept. In a gap g ≥ 1 only the first map of the
+                        // chain can be a multimap (the others go from one
+                        // object), so only its cells stand in gap g, and the
+                        // word keeps the order of the chain.
+                        if self.head_objects(h) >= 3 && g == 0 {
+                            self.op_head(h)?;
                         }
                         Ok(self.regap(ty, g))
                     }

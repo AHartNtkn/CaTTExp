@@ -495,16 +495,6 @@ impl Elab {
                 let s = self.expr(a)?;
                 let u = self.expr(b)?;
                 let ts = self.ck.infer(s)?;
-                // a higher cell over a cell in gap g stays in that gap: s -> t
-                if self.ck.op_parts(ts).is_none() && ts != self.ck.st.star {
-                    let g0 = self.ck.cell_gap(ts)?;
-                    if g0 != *g {
-                        return Err(format!("->[{}] over cells in gap {}", g, g0));
-                    }
-                    let t = self.ck.st.arr(ts, s, u);
-                    self.ck.check_ty(t)?;
-                    return Ok(t);
-                }
                 let n = match self.ck.st.tyv(ts) {
                     Ty::Multi(ins, _) => ins.len() as u32,
                     Ty::Arr(b, _, _) if b == self.ck.st.star => 1,

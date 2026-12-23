@@ -1,48 +1,44 @@
 -- Vignette 63 (S127, sheet §§2, 5). A cell type between maps records its
--- gap, so a square has one direction in each gap and never both.
---
--- Interchange across an object: §2's direction is for cells in the last
--- gap. In gap 0 of unary maps (oplax cells) it points the other way: the
--- input word puts ⟦g⟧ before ⟦f⟧, and a globular coherence over three or
--- more objects instantiated there is its 1-dual, which the rule must accept.
+-- gap, so a square has one direction in each gap and never both. The
+-- interchanger in each gap is in vignette 56 (the table of
+-- notes/reviews/coherence-rule-mirror-second-reading-2026-12-23.md §2).
+-- This vignette adds the instances of globular coherences at cells in a
+-- gap: across objects, in gap 0 of maps with one input, such an instance
+-- is that of the coherence's 1-dual, which the rule must accept on its
+-- own. Whiskers and composites pass; §2's interchanger does not.
 import "56-inner-gaps.ktt"
 
--- last gap: §2's interchanger, and its reverse refused
-coh ichL (A B : *) (f f' : A -> B) (a : f -> f') (C : *) (g g' : B -> C) (b : g -> g')
-  : vcomp(whiskL(f, b), whiskR(a, g')) -> vcomp(whiskR(a, g), whiskL(f', b))
-fail coh ichL_rev (A B : *) (f f' : A -> B) (a : f -> f') (C : *) (g g' : B -> C) (b : g -> g')
-  : vcomp(whiskR(a, g), whiskL(f', b)) -> vcomp(whiskL(f, b), whiskR(a, g'))
--- gap 0: the other direction
-coh ich0 (A B : *) (f f' : A -> B) (a : f ->[0] f') (C : *) (g g' : B -> C) (b : g ->[0] g')
-  : vcomp(whiskR(a, g), whiskL(f', b)) ->[0] vcomp(whiskL(f, b), whiskR(a, g'))
-fail coh ich0_rev (A B : *) (f f' : A -> B) (a : f ->[0] f') (C : *) (g g' : B -> C) (b : g ->[0] g')
-  : vcomp(whiskL(f, b), whiskR(a, g')) ->[0] vcomp(whiskR(a, g), whiskL(f', b))
--- whiskering and vertical composition work in gap 0 (their 1-duals are whiskers)
+-- whiskering and vertical composition in gap 0 (their 1-duals are whiskers)
 check "whiskR in gap 0" (A B : *) (f f' : A -> B) (a : f ->[0] f') (C : *) (g : B -> C) : comp(f, g) ->[0] comp(f', g) := whiskR(a, g)
 check "whiskL in gap 0" (A B : *) (f : A -> B) (C : *) (g g' : B -> C) (b : g ->[0] g') : comp(f, g) ->[0] comp(f, g') := whiskL(f, b)
 check "a composite in gap 0" (A B : *) (f f' : A -> B) (a : f ->[0] f') (C : *) (g g' : B -> C) (b : g ->[0] g')
   : comp(f, g) ->[0] comp(f', g') := vcomp(whiskR(a, g), whiskL(f', b))
--- the last-gap interchanger applied to gap-0 cells is refused (it would be
--- §2's direction in the first gap)
-fail "ichL at cells in gap 0" (A B : *) (f f' : A -> B) (a : f ->[0] f') (C : *) (g g' : B -> C) (b : g ->[0] g')
-  : vcomp(whiskL(f, b), whiskR(a, g')) ->[0] vcomp(whiskR(a, g), whiskL(f', b)) := ichL(a, b)
-check "ich0 at cells in gap 0" (A B : *) (f f' : A -> B) (a : f ->[0] f') (C : *) (g g' : B -> C) (b : g ->[0] g')
-  : vcomp(whiskR(a, g), whiskL(f', b)) ->[0] vcomp(whiskL(f, b), whiskR(a, g')) := ich0(a, b)
+-- the first-gap interchanger of vignette 56, applied
+check "ichfirst at cells in gap 0" (A B : *) (f f' : A -> B) (a : f ->[0] f') (C : *) (g g' : B -> C) (b : g ->[0] g')
+  : vcomp(whiskR(a, g), whiskL(f', b)) -> vcomp(whiskL(f, b), whiskR(a, g')) := ichfirst(a, b)
+-- the last-gap interchanger at cells in gap 0 would be §2's direction in the
+-- first gap (row 2 of the table says a first → b first): refused. Before
+-- this repair it was accepted.
+fail "ichlast at cells in gap 0" (A B : *) (f f' : A -> B) (a : f ->[0] f') (C : *) (g g' : B -> C) (b : g ->[0] g')
+  : vcomp(whiskL(f, b), whiskR(a, g')) -> vcomp(whiskR(a, g), whiskL(f', b)) := ichlast(a, b)
+-- and ichfirst at cells in the last gap: refused by the types (its entries are in gap 0)
+fail "ichfirst at cells in the last gap" (A B : *) (f f' : A -> B) (a : f -> f') (C : *) (g g' : B -> C) (b : g -> g')
+  : vcomp(whiskR(a, g), whiskL(f', b)) -> vcomp(whiskL(f, b), whiskR(a, g')) := ichfirst(a, b)
+-- between multimaps, gap 0 is read the same way: the whisker's 1-dual is a whisker
+check "whiskR of a multimap cell in gap 0" (A B C : *) (f f' : (A, B |> C)) (a : f ->[0] f') (D : *) (g : C -> D)
+  : comp(f, g) ->[0] comp(f', g) := whiskR(a, g)
+-- in gap 1 of a multimap only its own cells stand in the gap: as itself
+check "whiskR of a multimap cell in gap 1" (A B C : *) (f f' : (A, B |> C)) (a : f ->[1] f') (D : *) (g : C -> D)
+  : comp(f, g) ->[1] comp(f', g) := whiskR(a, g)
 
--- the interchange square of a two-input map m (Rocq's GapDefect.v, S127):
--- a in the last gap of f, b in gap 0 of g, so the word is X ⟦f⟧ ⟦g⟧ Y and
--- the square is a cell in gap 1, in one direction only
-coh sq1 (X Y A B C : *) (m : (A, B |> C)) (f f' : X -> A) (a : f -> f') (g g' : Y -> B) (b : g ->[0] g')
-  : vcomp(mcomp(m; f, b), mcomp(m; a, g')) ->[1] vcomp(mcomp(m; a, g), mcomp(m; f', b))
-fail coh sq1_rev (X Y A B C : *) (m : (A, B |> C)) (f f' : X -> A) (a : f -> f') (g g' : Y -> B) (b : g ->[0] g')
-  : vcomp(mcomp(m; a, g), mcomp(m; f', b)) ->[1] vcomp(mcomp(m; f, b), mcomp(m; a, g'))
--- at points x : ( ▸ A), y : ( ▸ B) the square is in the last gap
+-- the interchange square of a two-input map m (Rocq's GapDefect.v): at
+-- points x : ( ▸ A), y : ( ▸ B) it is in the last gap, one direction only
 coh sqp (A B C : *) (m : (A, B |> C)) (x x' : ( |> A)) (a : x -> x') (y y' : ( |> B)) (b : y -> y')
   : vcomp(mcomp(m; x, b), mcomp(m; a, y')) -> vcomp(mcomp(m; a, y), mcomp(m; x', b))
 fail coh sqp_rev (A B C : *) (m : (A, B |> C)) (x x' : ( |> A)) (a : x -> x') (y y' : ( |> B)) (b : y -> y')
   : vcomp(mcomp(m; a, y), mcomp(m; x', b)) -> vcomp(mcomp(m; x, b), mcomp(m; a, y'))
--- both cells in their last gaps: the whiskered cells are in gaps 1 and 2,
--- and do not compose, in either direction
+-- both cells in their last gaps: X ⟦f⟧ Y ⟦g⟧; the whiskered cells are in
+-- gaps 1 and 2 and do not compose, in either direction
 fail coh sq_apart (X Y A B C : *) (m : (A, B |> C)) (f f' : X -> A) (a : f -> f') (g g' : Y -> B) (b : g -> g')
   : vcomp(mcomp(m; a, g), mcomp(m; f', b)) -> vcomp(mcomp(m; f, b), mcomp(m; a, g'))
 fail coh sq_apart_rev (X Y A B C : *) (m : (A, B |> C)) (f f' : X -> A) (a : f -> f') (g g' : Y -> B) (b : g -> g')

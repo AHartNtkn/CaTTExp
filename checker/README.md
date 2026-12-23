@@ -172,9 +172,9 @@ python3 bench/gen.py bench/gen                        # generate the scaling ben
   maps X → Y (`whiskR`, `whiskL`) are read by the spine. Outside one, a
   globular coherence over three or more objects instantiated with gap-0
   cells of unary maps is the instance of its 1-dual (`ophead.rs`), checked
-  by the rule, so §2's interchanger is refused there (S127); between
-  multimaps in an inner gap such heads are refused in favour of mcomp
-  (vignette 63).
+  by the rule, so §2's interchanger is refused there (S127); the same
+  holds in gap 0 of a multimap, and in a gap g ≥ 1 only the first map of
+  the chain has cells in it, so the instance is read as itself (vignette 63).
   `--cohinv-audit` builds Inv(t) by the rule for each `inv` mark. The marks
   stay until the other sources are rebuilt.
 

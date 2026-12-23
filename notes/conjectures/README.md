@@ -38,6 +38,7 @@ Questions and answers that we no longer use, and prompts that were never sent, a
 Owners and status of the follow-up work these problems leave are tracked in `notes/open-issues.md`.
 
 
+- **Partly answered at argument level (S125-R).** [Families over infinitary initial algebras](outbox/families-over-infinitary-initial-algebras.md). The [descent argument](outbox/families-over-infinitary-initial-algebras-analysis.md) handles flat equations, including the homotopy version. The [order argument](outbox/families-over-infinitary-initial-algebras-joins.md) gives a criterion for the fragment with finite conjunctions and specified joins, and a sufficient condition for rational separation. General nested equations and both unconditional examples remain open.
 - **Answered in plain CaTT, argument level (S66).** [Literal representatives of indexes](outbox/sections-of-values-in-free-weak-omega-categories.md) exist through dimension three and can fail in dimension four. The [obstruction](outbox/sections-of-values-analysis.md) separates every pair of representatives by a count on their faces. The [criterion](outbox/sections-of-values-criterion.md) treats arbitrary dimensions. The [finite check](outbox/sections-of-values-check.py) verifies the displayed instances. The Gray kernel question is separate.
 
 - **Answered 2026-12-23, checked (filed by "Ask researchers for the smallest kernel"):**

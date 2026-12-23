@@ -192,6 +192,6 @@ Let T be an object with a point. Call X *T-null* if every map T → X is constan
 |---|---|
 | ¬D, or a model of the first structures where D holds. For researchers: `conjectures/outbox/truth-values-from-initial-algebras.md` | this note's author |
 | A reading of Propositions 5 and 6 (§4a) | done, `reviews/truth-values-limits-reading-2026-12-23.md` |
-| A reading of Theorem 8 (§4a) | this note's author |
+| A reading of Theorem 8 (§4a) | done, `reviews/truth-values-theorem-8-reading-2026-12-23.md`: holds; K-1 to K-3 to write in, this note's author |
 | A named model of the kernel where WLPO is false (§4a). Expected: sheaves on a site where maps from sequences to Bool are continuous. Not checked | this note's author |
 | Theorem 1 for (∞,1)-categories | done, §2a |

@@ -1018,6 +1018,8 @@ Hence P → Core_C(Y_C) is monic, being the pullback of a monic map.
 
 ## 17. (lift) and (unit) at cells of cones (`cells-of-structures.md` §5, with the correction of `fibrations-from-cells.md` §1) (2026-12-23, "Settle what the surface may identify") [argued, read once]
 
+*If the sheet adopts (pairs) (`arrows-into-limits-as-shapes.md`), this is replaced by `shape-form-metatheory.md`.*
+
 > **Read 2026-12-23** by "Find unbiased rules for the kernel" (`reviews/canonicity-cells-of-cones-check-2026-12-23.md`): correct, with six points, written in below. The rule on the sheet is now the third version (`cells-of-structures.md` §5): an arrow [κ, m] into U = ∀(Δ₀, r), for one cell entry r with source X. The text below was written for the second version, and the row covers the third as a case. Only k = 1 is needed, so item 1 of §17.2 is not used for the row.
 
 *Asked by the coordinator. The rule, in its second version: for a k-cell of cones c on W, a lift [c] with υ ∘ [c] ≡ c, and [υ ∘ f] ≡ f for a k-cell f between maps W → U. The definition of a k-cell of cones is the corrected one: at an entry whose linear source is X (alone, or in a list (L, X, R)), the component is a cell of the type of e ⊗ κ. At an entry with source N ×_P X it is the value at the apex (W, ⟦Dᵏ⟧).*

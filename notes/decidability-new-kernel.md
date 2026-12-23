@@ -188,7 +188,7 @@ The symbol (effective) has the displayed index T ∈ {≡, →} and no sign. Its
 
 *What this changes in the tables.* §0 and §8: P12 is superseded by this section, with map 1 gone, map 3 gone with the clause, and map 2 as the sheet writes it. P13 is unchanged.
 
-## 4.7 Moving an end by nat over the prefix (proposal (a) of "Prove SUB's binder laws")
+## 4.7 Moving an end by nat over the prefix (proposal (a) of "Prove SUB's binder laws"). *Withdrawn: that proposal is circular; see §4.8.*
 
 *2026-12-23, at the coordinator's request. The proposal: at a coherence end u of dimension ≥ 2 (perhaps in every dimension), h_u := nat_u(h) taken over the prefix of the signature, in place of the sheet's clause "the composite of the cells of the arguments, … each by one coherence that contracts along it" (sheet §6, *Structures and morphisms*). Read against the sheet on main after PR 3420 and that thread's account of the failure in dimension 2. Argument level.*
 
@@ -227,6 +227,52 @@ The order is well-founded, and every step is a syntactic case split.
 **6. What the checker compares.** As before: the computed type A_h, syntactically. nat_u(h) ≡ the pasting is not needed by the checker. It is only needed to compare the new reading with the old one, and that is the determination lemma, not a judgment of the checker.
 
 **Dimension 1.** All of the above holds when the pasting clause also goes in dimension 1, and then it is simpler: the split has three cases and no dimension test. Nothing in items 1–5 uses the pasting clause. If it stays in dimension 1, the split adds the test "dimension ≥ 2", which is read off the type, and item 1's base case is the pasting clause, which stage 2b already computes.
+
+## 4.8 Morphisms by contraction (`morphisms-by-contraction.md`), in place of §4.7
+
+*2026-12-23, at the coordinator's request. §4.7 checked h_u := nat_u(h). That version is withdrawn as circular (`morphisms-by-contraction.md` §1), so §4.7 no longer matters. The new proposal states (nat) in the form of the coherence rule: a cell given at 1_σ gives one at every h : σ → τ. Read against that note §§2–3 (unread) and the sheet on main. Argument level.*
+
+**Verdict: decidable, with unique types and no program for the type of a morphism, under three conditions on the text (N1–N3).** Fib(X)'s Q types, and so does every type that used the program. Only structures in multimaps still use it, as the note says (§6 there).
+
+**The rule as the checker sees it.** The rule gives the term nat_{Δ,σ,C}(p; τ, h). From Δ and σ the checker forms the context Δ^σ = (B, τ : Δ[B], h : σ → τ). It then checks four things:
+1. C is a well-formed type over Γ, Δ^σ;
+2. no source of C mentions B, τ or h (a free-variable scan);
+3. the target of C is covariant in B (a scan of the grammar);
+4. p : C[σ, 1_σ], by substituting and comparing syntactically.
+The conclusion's type is C[τ, h]. (nat-β) is nat_{Δ,σ,C}(p; σ, 1_σ) ≡ p, with the same data.
+
+**Termination.** Δ^σ and 1_σ are defined together by recursion on the length of Δ.
+- The type of h_e is (S⃗(1) ; σ_e)⟨h⟩ ≡ S⃗(h) ; τ_e. It is an instance of the rule at the prefix Δ_{<e}, with h|<e and with C_e a fixed formula in the entry: (S⃗(A) ▸ T(B)) at an operation, and S⃗(h) ; u[τ] → S⃗(h) ; v[τ] (or ≡) at a cell.
+- S(h) := 1_{S(A)}⟨h⟩ is also an instance at a prefix, with h_X at a carrier.
+- 1_σ at e is (nat-β) at Δ_{<e}.
+So every call is at a strictly shorter signature. There is no recursion on u, v, S or T, and no case split on the form of a term. **The program of §4.7 and of the sheet's h_u clause is gone, and with it mv, the recursion for T(h) and the recursion for the unit cell.**
+
+**Uniqueness of types.** Given the displayed (Δ, σ, C), the type is C[τ, h], a function of the term. Three conditions make this literal:
+- **N1. C is displayed in the term,** as coh displays its type and (ind) its motive. From p's type C[σ, 1_σ] alone the checker cannot recover C. It cannot tell which occurrences of A and σ are to become B and τ. So the term has to carry C. In the morphism's own entries C is the fixed C_e above, so nothing is written there.
+- **N2. "S⃗(1)" means the literal substitution S⃗(h)[1_σ] = 1_{S(A)}⟨1_σ⟩, not the identity.** Only then is S⃗(1) ; σ_r of type C_r[σ, 1_σ] on the nose. At a carrier S(h) is h_X, so S(1) is 1_A, and the two readings agree there. Elsewhere 1⟨1_σ⟩ is ≡ to 1 only by (nat-β). The premise has to use the substituted term.
+- **N3. The covariance test in condition 3 is stated syntactically,** including whether the target T may mention τ (earlier entries, as in based or fibred targets) or h. The note's model argument (C is a functor on the coslice σ/Str_Δ) covers a target built covariantly from B and τ. The checker needs the grammar: B occurs only positively, as in sheet §6's covariant expressions, with parameters over Γ, Δ^σ. If T may not mention τ or h, say so. Either way the test is a scan.
+
+*Prefixes.* An instance at Δ_{<e} weakened to Δ, and the same instance taken at Δ, are two terms with the same type. They are joined by determination (§3.2 there), which is one instance of the rule at the type t ≡ t′. So no restriction lemma is owed. This is the difference from §4.7, where the same question needed an extra lemma. The text should still say that h_e uses the rule at Δ_{<e}, as the note does ("the rule for the entries before e").
+
+**Fib(X)'s Q.** Q := ∀(W; t, e, a, k, r : p ▹ a ≡ k · (t ◃ uni)) is a cone, with every source the carrier and every target over Γ.
+- At t, e and k, C is (A ▸ T E), (A ▸ E) or a cell type over Γ with source A. C does not mention B at all, so condition 3 holds trivially.
+- At r it is h_X ; (p ▹ τ_a) ≡ h_X ; (τ_k · (τ_t ◃ uni)), with source A and target X. The premise 1_A ; σ_r has type C_r[σ, 1_σ] literally, by N2 at a carrier.
+- No end is moved, and the dimension-2 ends that blocked stage 2b need nothing.
+- P : L → Q is still a lift [σ], and its type is unchanged.
+
+**The other types that used the program.**
+
+| Type | Now |
+|---|---|
+| Morphisms of structures (sheet §6) | the fixed formula above, recursion on length |
+| (nat), (nat-β) at maps and cells | instances, by the note's §3.1, with C displayed |
+| Arrows into a limit: the faces of ∂(κ, r) | f ; υ_r⟨p⟩ and f′ ; υ_r⟨p⟩ for the forgetful morphism p (note §3.4). These are definite terms, which settles P9's move h_u |
+| Maps of fibrations (P11, lift form) | unchanged: ℓ ▹ h is a lift, with its own Inv(P_h). It never used h_u |
+| Descent's ends ⟨m₀, p₀, β₀⟩ | unchanged: no morphism type in them |
+| Opaque definitions, §4.5 transports ϑ | not needed (note §3.3). The type no longer reads u, so unfolding commutes literally |
+| **Structures in multimaps** | **still the old move** at composites (note §6). Until it is replaced or derived by currying, the checker keeps the pasting clause there, and in dimension 2 it has the defect found in stage 2b. Owner: "Make the kernel uniform in CaTT style" |
+
+**What the checker compares.** As in §4: the computed type, now C[τ, h] or a fixed C_e, syntactically. Determination, nat_d(h) ≡ h_d and the old pasting are derived cells. The checker never needs them.
 
 ## 5. (full)
 

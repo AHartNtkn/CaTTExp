@@ -1,114 +1,54 @@
-# Chapter 4. Context checking
+# Chapter 4. Which contexts are checked
 
-Two kinds of context appear in the kernel.
-- The context of a **coherence** must be a pasting context, once its cells of type ≡ are contracted (chapter 3, §3.2). That is decidable and is the only shape check `coh` makes (chapter 1, §1.3).
-- Every other well-formed context is a finite computad: variables whose boundaries may be arbitrary terms. Such contexts are the **bases** of diagrams, weights and limits (chapter 6). The kernel reads them **weakly** and checks nothing beyond well-formedness.
+Two kinds of context occur in the kernel.
+- The context of a **coherence** has to be a pasting context, after its invertible cells are contracted (chapter 1, §1.3; chapter 3, §3.2).
+- Every other context may be any well-formed one. A context such as (x, y, f : x → y, g : x → y) is then a **base**: a shape for diagrams, limits and colimits (chapter 6).
 
-The question this chapter settles is whether a base must be *homotopical* (its free strict ω-category F(Γ) agreeing with its free weak one Free(Γ)). It need not, and the kernel never mentions homotopicality. It enters only above the kernel, as a decidable test `⊢hpol` used for reports and by producers (§4.4).
+This chapter explains why nothing more is asked of a base.
 
 ## 4.1 Coherence contexts
 
-**Rule.** (coh) has the premise Δ ⊢ps (chapter 1, §1.4).
-
-**Side condition and decision procedure.** Δ ⊢ps is decided by the deterministic pasting checker (chapter 1, §1.3).
-
-**Example.** The composable pair is accepted; the 2-sphere is rejected (chapter 1, §1.3). The parallel pair `(x, y : ⋆, f, g : x → y)` is rejected as a coherence context.
-
-**Semantics.** Coherences are only ever generated over pasting diagrams, whose free strict and free weak ω-categories agree, and whose free objects in every row of chapter 2 have the combinatorial descriptions that side conditions compute in.
-
-**Status.** **Agda-checked** (`CaTTExp.PastingCheck`). **Source:** chapter 1.
+Only for pasting contexts do the strict and the weak free ω-category agree for a reason that can be checked, and the side condition of chapter 2 is computed in a strict one. That is why coherences are restricted to them. The pair f, g : x → y above is refused.
 
 ## 4.2 Bases are read weakly
 
-**Rule.** For a well-formed context Γ (Γ ⊢, chapter 1, §1.2), a diagram over Γ in an object or hom is a substitution out of Γ. The kernel interprets it as a functor out of **Free(Γ)**, the free weak ω-category on the computad Γ, never out of the free strict ω-category F(Γ). No kernel rule has homotopicality of Γ as a premise.
+**Statement.** A diagram of shape Γ in an ω-category is a substitution out of Γ. The kernel reads it as a functor out of **Free(Γ)**, the free *weak* ω-category on Γ. No rule asks whether Free(Γ) agrees with the free *strict* ω-category F(Γ).
 
-**Side condition and decision procedure.** None beyond Γ ⊢, which is decidable (chapter 1, §1.5).
+*Why the question comes up.* Γ is called **homotopical** if F(Γ) ≃ Free(Γ). For such a Γ, diagrams can be presented by strict means. One could think that a limit rule needs this.
 
-**Example.**
+*Why it is not asked.* It is undecidable, already for contexts of dimension 3 whose cells have no identities in their boundaries. No decidable test is exact, and no list of certificates covers all cases. Any check would refuse some good bases. And nothing is lost without it: a strict diagram over a base that is not homotopical cannot be expressed in CaTT at all.
 
-| Base | Accepted? | Meaning |
-|---|---|---|
-| parallel pair x ⇉ y (equalizers) | yes | homotopical; the fast path above the kernel applies (§4.4) |
-| μ : a · a ⇒ a on a loop a | yes | homotopical (positive 2-polygraph); the fast path applies |
-| bubble σ : 1_x ⇒ 1_x | yes | weak meaning, presented over a resolution; F(σ) = B²ℕ is never used |
-| A : α₀g ⇛ α₁g, B : gβ₀ ⇛ gβ₁ (positive, bubble-free, not homotopical: it has a circle fibre) | yes | weak meaning, over a resolution |
-| the semi-Thue family G(T, w, v) of HPOL r4 | yes | weak meaning, over a resolution; no decidable test could sort these |
+**Examples.** All of these are accepted.
 
-**Semantics.** A CaTT diagram over Γ is a context morphism out of Γ, i.e. a functor out of Free(Γ). Over a homotopical base this agrees with the strict reading. Over a non-homotopical base the strict reading is not expressible in CaTT at all, so nothing expressible is lost.
+| Base | Homotopical? |
+|---|---|
+| f, g : x → y, the shape of an equaliser | yes |
+| a loop a with a cell μ : a ; a → a | yes |
+| σ : 1_x → 1_x | no: in F(Γ) the powers of σ commute strictly, and in Free(Γ) they have a braiding |
 
-**Why nothing is checked.** Homotopicality of finite polygraphs is co-r.e.-complete already on positive 3-polygraphs (HPOL r4). So no decidable test is exact, and no sound and complete r.e. certificate system exists. Bubble-freeness, the obvious candidate, is undecidable in dimension 2 and unsound in dimension 3 (the circle-fibre example above is bubble-free). Any check would reject some homotopical bases, and no extension could close that gap.
+## 4.3 Every base has a finite presentation
 
-**Status.** The undecidability results that rule out a complete check are **proved** (verified researcher answers). The weak reading itself is a design decision, and what would overturn it is a weight over a non-homotopical base with no finite presentation, which Proposition W (§4.3) excludes. **Source:** `notes/design-decisions.md` §2.1–2.4, §2.7; ledger B24, B25.
+For computing with families over a base, one wants the total object of a family to have a finite presentation. This holds for every finite base.
 
-## 4.3 Finite presentations over every base
+**Proposition W.** Let Γ be a finite context of dimension n, and T a family over Free(Γ) whose values are free ω-categories of dimension ≤ m, with some cells inverted. Then the total object of T has a finite presentation of dimension ≤ n + m, with some cells inverted.
 
-The weak reading needs the finite-presentation theorems for totals of weights to hold over arbitrary bases.
+*Idea.*
+1. There is a finite homotopical context Γ′ with a finite set W′ of cells such that Free(Γ) is Free(Γ′) with W′ inverted. (Γ′, W′) is called a *resolution* of Γ.
+2. Over Γ′ the total object has a strict presentation of dimension ≤ n + m.
+3. The total object over Γ is the one over Γ′ with the lifts of W′ inverted.
 
-**Proposition W.** Let Γ be any finite n-polygraph and T : Free(Γ) → ω a coherent weight whose values are Free(Π_b)[W_b⁻¹] with dim Π_b ≤ m. Then the total ∫T has a finite marked presentation of dimension ≤ n + m.
+A resolution is found by a search that terminates. If Γ is homotopical, Γ itself is one.
 
-*Proof outline.*
-1. *Resolve the base.* Free(Γ) is an iterated homotopy pushout of globes along their boundaries, by the definition of Free. The bounded-model calculus gives a finite complicial model of dimension ≤ n, and its conversion gives a finite **homotopical** polygraph Γ′ (an oriental of a semisimplicial set, Chanavat Thm 3.35) with a finite set W′ of generators such that Free(Γ′)[W′⁻¹] ≃ Free(Γ).
-2. *Pull back and present.* T composed with the localisation is a weight over the homotopical base Γ′; the uniform presentation gives (Ω′, S′) of dimension ≤ n + m.
-3. *Localise the total.* By Lemma Loc-total, ∫T is ∫(T∘ℓ) localised at the cartesian lifts of W′. Localising adds no generators.
+## 4.4 A test above the kernel
 
-**Lemma Loc-total.** For B an (∞,ω)-category, S a set of cells, ℓ : B → B[S⁻¹] and T : B[S⁻¹] → ω, the map ∫(T∘ℓ) → ∫T exhibits ∫T as the localisation of ∫(T∘ℓ) at the cartesian lifts of S.
-
-**Decision procedure.** A resolution (Γ′, W′) always exists and is found by a terminating search; a finite equivalence certificate is checkable. The trivial certificate (Γ′ = Γ, W′ = ∅) is valid exactly when Γ is homotopical, which is undecidable (§4.2), so the kernel's procedure does not test for it. The fast path of §4.4 recognises some homotopical Γ and uses the trivial certificate for them.
-
-**Status.** Proposition W and Lemma Loc-total: **proved** (verified researcher answer, `notes/conjectures/answered/fibration-presentations-characterization-r4-2026-11-20.md`, Response 1). **Source:** `notes/design-decisions.md` §2.5; ledger B14, B25.
-
-## 4.4 Above the kernel: the test ⊢hpol
-
-**Layer.** This section is **not part of the kernel, nor of its checker**. No kernel rule mentions ⊢hpol, and the checker does not use it: a weight over a base is presented over a resolution, which the checker computes or which a producer supplies and the checker checks (§4.3). ⊢hpol is a test on contexts for tools above the kernel. A report can say which bases it accepts, and a producer can use it to choose the resolution it supplies.
-
-**Test.** An inductive test Γ ⊢hpol in the style of ⊢ps.
-
-Base rules, one per decidable homotopical class:
+A tool can use a test **Γ ⊢hpol** that recognises some homotopical contexts, and then take Γ as its own resolution. It is an inductive test, with one base rule for each known decidable class, for example:
 - pasting contexts and their Gray tensors;
-- graphs (all 1-polygraphs, loops allowed);
-- positive 2-polygraphs (Chanavat Cor. 3.39);
-- positive-to-one polygraphs and their duals;
-- positive 3-polygraphs without matching idle overlaps (relative-coherence r6 Responses 4–5);
-- orientals of finite semisimplicial sets (Chanavat Thm 3.35);
-- top weight ≤ 2 in any dimension, finite strict cells with abelian tests, one-resource semaphores (homotopy-polygraphs r5);
-- the partition test.
+- graphs;
+- contexts of dimension 2 in which no cell has an identity in its boundary;
+- orientals of finite semisimplicial sets;
 
-Closure rules, each a proved closure theorem:
-- suspension;
-- adjoining 1-generators in dimension 2;
-- adjoining fresh globes along two vertices (vertex-attachment lemma).
+and closure under suspension and under attaching free cells. No rule of the kernel uses it, and the checker does not contain it. The full list is in `notes/spec-status.md`.
 
-**What acceptance means.** Γ ⊢hpol implies F(Γ) ≃ Free(Γ), so Γ itself would serve as a resolution. The checker does not rely on this implication, so it is not an obligation of the trusted base. It is a theorem about each base rule, cited or proved as below.
+## 4.5 What limits need from a base
 
-**Decision procedure.** Each base rule is a decidable test on the context, and derivations are syntax-directed. The test is necessarily incomplete (§4.2). It grows as closure theorems arrive, with no change to the kernel.
-
-**Example.** The parallel pair and μ : a · a ⇒ a have ⊢hpol derivations (graph; positive path 2-polygraph). The bubble has none, and is still accepted as a base.
-
-**Semantics.** Γ ⊢hpol implies F(Γ) ≃ Free(Γ). No rule or check depends on it.
-
-**Status.**
-- The decision procedure for the first base rule (positive path 2-polygraphs) is **Agda-checked** (`src/CaTTExp/Lim/Hpol.agda`).
-- That the test selects exactly that class is **proved** in the module (`hpol-sound`, `hpol-complete`).
-- For that rule the implication is not formalized. It is cited from Chanavat (Cor. 3.39). A plan for a formal proof: `notes/hpol-obligations.md` (combinatorial core by Stong dismantling; bridge by relative coherence RC_id(∞) in Agda).
-- The remaining base rules and the closure rules are not formalized, neither the tests nor the implications. This is not pursued, because nothing in the kernel or its checker uses the test (ledger B25, B26).
-
-**Source.** `notes/design-decisions.md` §2.2, §2.7.
-
-## 4.5 What the limit rules actually need from a base
-
-The encoded cone-recognition rules accept the lax cone over the bubble σ : 1_x ⇒ 1_x, so nothing in them requires homotopicality (`src/CaTTExp/Lim/WeakBase.agda`). What the limit rules need from a base is a cone over it, that is, a cone construction for its boundary terms (chapter 5, §5.4.2), not homotopicality. On paper the specified cone exists over every finite context, by relative coherence on join contexts. In Agda, `ConeT.cone` builds it whenever the boundary terms are variables, identities or composites of 1-cells, which covers both the bubble and μ : a · a ⇒ a. Boundaries that are 2-dimensional composites are not built there (ledger B5, B19). That restriction belongs to chapters 5 and 6.
-
-**Status.** **Agda-checked** for the two instances (`Lim/WeakBase.agda`, independently reviewed). **Source:** `notes/design-decisions.md` §2.6.
-
-## 4.6 Open surface questions
-
-**Q4.1. Whether the user sees ⊢hpol.**
-- *Option A: never.* The elaborator tries the base rules, and if they fail it builds a resolution silently. Nothing to learn; presentation sizes can jump without explanation.
-- *Option B: as an optional annotation* the user can write to assert the fast path, with an error if it does not derive. Lets an author pin presentation size; one more concept.
-- *Option C: as a report only.* The elaborator states which path it took for each limit. Explains sizes without adding syntax.
-- **Decision (evidence: `notes/surface-decisions.md`):** Option C (report only). By §4.4, ⊢hpol is outside the kernel and never changes what is derivable, so an annotation (B) would assert something no rule reads. Tested with 2-dimensional diagrams in the checker: each such base gets a report line naming the ⊢hpol rule or why none applies, with no verdict change (`checker/vignettes/14-diagrams.ktt`; `notes/kernel-checker.md` K13).
-
-**Q4.2. How bases are written.** The kernel takes any well-formed context.
-- *Option A: as contexts.* Uniform with the rest of the kernel; a base such as μ : a · a ⇒ a needs the composite a · a written as a coherence term.
-- *Option B: as polygraph presentations* (generators with source and target words), elaborated to contexts. Closer to how ordinary diagrams are drawn; needs a word-to-term elaborator that chooses bracketings, and different bracketings give different (equivalent) contexts.
-- **Decision (evidence: `notes/surface-decisions.md`):** Option A (contexts). With named coherences (Q1.2) a context reads as a presentation, the name fixing the bracketing (`10-surface`, the monoid-shaped context), and Q0.3's insertion connects bracketings. Tested with 2-dimensional limit diagrams (`checker/vignettes/14-diagrams.ktt`): the bracketing written in a diagram 2-cell's boundary determines its legs' types, through the cone's extension to paths (chapter 5, §5.4.2).
+The limit of a diagram over Γ needs the *cone* over Γ, which is a context (chapter 5, §5.4). A cone exists over every finite context, also over σ : 1_x → 1_x. So this asks nothing of the base either.

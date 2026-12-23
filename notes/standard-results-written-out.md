@@ -1,6 +1,6 @@
 # Adjunctions, limits, induction and localisations, written out
 
-*2026-12-23, ledger S106. "Verify the repaired inner interchange proof", at the coordinator's request. By hand, argument level, **unread**. These are the rows of `wanted-results.md` §3 that so far had one line in place of a proof. The order is by how much ordinary mathematics uses them. Rules: `../spec/kernel-summary.md` as of this day.*
+*2026-12-23, ledger S106. "Verify the repaired inner interchange proof", at the coordinator's request. By hand, argument level. **§§1–4 are read and hold** (`reviews/standard-results-adjunctions-check-2026-12-23.md`; its points A-1 to A-5 are written in). **§§5–8 are read and hold** (`reviews/standard-results-5-8-check-2026-12-23.md`), with its corrections made. These are the rows of `wanted-results.md` §3 that so far had one line in place of a proof. The order is by how much ordinary mathematics uses them. Rules: `../spec/kernel-summary.md` as of this day.*
 
 *Notation.* f ; g is f first, and α · β is α first. f ◃ α and α ▹ g put a map before or after a cell. I = ⟦D¹⟧. For L : C → D, the comma L ↓ D has the points (c, d, g : L c → d), and C ↓ U the points (c, d, f : c → U d).
 
@@ -10,6 +10,7 @@
 |---|---|---|
 | An adjunction is an equivalence L ↓ D ≃ C ↓ U | §1, Theorem 1 | last structures, (eqv), lift→ for commas as fibrations |
 | Adjoints are unique; adjunctions compose | §2 | the same |
+| Adjunctions act on Fun(J, –) | §2, Lemma 4 | (prod), to read a pseudo cell on C as a map C × I → C |
 | Fully faithful iff the counit is invertible | §3 | the same |
 | Mates | §4 | last structures only |
 | Limits and colimits in an object | §5 | the theorem on adjoints from universal arrows |
@@ -34,7 +35,9 @@ A cell α : f → g of maps X → Y has a naturality square at every arrow of X,
 
 *Proof.* The first sentence is the Yoneda lemma with parameters (`yoneda-kan-and-quotients.md` §2) over the base D, for X = C with the map L. That the map lies over C is kept, since the lifts lie over identities of C. A section of L′ ↓ D over (1, L) is a cell L′ → L by the rule for limits, and the same for C ↓ U. The formula is the transport of the chosen point along g. ∎
 
-> **Theorem 1.** Let L : C → D and U : D → C. To give η and ε as in the definition is to give an equivalence Φ : L ↓ D ≃ C ↓ U over C × D. It is Φ(g) = η_c · U g, with inverse Ψ(f) = L f · ε_d.
+> **Theorem 1.** Let L : C → D and U : D → C. A cell η : 1 → L ; U is the unit of an adjunction iff the map Φ : L ↓ D → C ↓ U, Φ(g) = η_c · U g, is an equivalence. Every equivalence L ↓ D ≃ C ↓ U over C × D is of this form. Given η, the pair (ε, T1) is then unique, and the inverse is Ψ(f) = L f · ε_d.
+
+*It is not an equivalence of data.* (T2) can be changed by an automorphism of 1_U. The coherent notion is the equivalence itself (`monads-and-fractions.md` §6).
 
 *Proof, from the adjunction.* Φ and Ψ are maps into last structures, given by the formulas at the universal point.
 - Ψ Φ(g) = L η_c · L U g · ε_d. The square of ε at g is ε_{L c} · g ≡ L U g · ε_d, since ε is pseudo. So this is L η_c · ε_{L c} · g, and that is g by (T1).
@@ -45,7 +48,7 @@ These are cells of type ≡ between the last entries, over identities of c and d
 *Proof, from the equivalence.* Φ and Ψ are inverse maps over C × D, so they preserve lifts over D and over C, because a lift is defined by a property.
 1. *The formulas.* Let η be the image of the points (c, L c, 1) under Φ. By Lemma 0, Φ(g) ≡ η_c · U g. Let ε be the image of the points (U d, d, 1) under Ψ. By the dual of Lemma 0, over the base C, Ψ(f) ≡ L f · ε_d.
 2. *The laws.* Ψ Φ ≡ 1 at the points (c, L c, 1) is L η_c · ε_{L c} ≡ 1. Φ Ψ ≡ 1 at (U d, d, 1) is η_{U d} · U ε_d ≡ 1. As cells of type ≡ over C, and over D, these are (T1) and (T2).
-3. *η is pseudo.* Let u : c → c′ be the universal arrow of C. In L ↓ D the arrow (u, L u) from (c, L c, 1) to (c′, L c′, 1) is the lift (1_c, L u) to (c, L c′, L u), and then the lift (u, 1) to (c′, L c′, 1). Its 2-cell is a composite of units, so by (unit) at an arrow this is the arrow that the section c ↦ (c, L c, 1) has at u. Φ sends both lifts to lifts, and these have invertible 2-cells. So the 2-cell of the image is invertible, and it is the filler of the square of η at u. The proof for ε is the dual one. ∎
+3. *η is pseudo.* Let u : c → c′ be the universal arrow of C. In L ↓ D the arrow (u, L u) from (c, L c, 1) to (c′, L c′, 1) is the cocartesian lift (1_c, L u) over D, to (c, L c′, L u), and then the cartesian lift (u, 1) over C, to (c′, L c′, 1). Its 2-cell is a composite of units, so by (unit) at an arrow this is the arrow that the section c ↦ (c, L c, 1) has at u. Φ sends both lifts to lifts, and these have invertible 2-cells. So the 2-cell of the image is invertible, and it is the filler of the square of η at u. The proof for ε is the dual one. ∎
 
 *So "pseudo" is no extra demand.* An equivalence of commas gives it, and without it the formulas do not give one.
 
@@ -69,7 +72,7 @@ These are cells of type ≡ between the last entries, over identities of c and d
 
 > **Proposition 5.** Let L ⊣ U. U is fully faithful iff ε is invertible, and L is iff η is.
 
-*Proof.* U is fully faithful iff D ↓ D → U ↓ U, v ↦ U v, is an equivalence over D × D. Here U ↓ U is the pullback of C ↓ U along U in the first place. By Theorem 1 it is equivalent to (U ; L) ↓ D, by Ψ. *Without lift→:* if ε is invertible, v ↦ U v has the inverse f ↦ ε_d⁻¹ · L f · ε_{d′}. If U is fully faithful, let b : d → L U d be the arrow with U b ≡ η_{U d}, which is pseudo since η is. Then U(b · ε_d) ≡ 1, so b · ε_d ≡ 1, and ε_d · b ≡ L U b · ε_{L U d} ≡ L η_{U d} · ε_{L U d} ≡ 1.
+*Proof.* U is fully faithful iff D ↓ D → U ↓ U, v ↦ U v, is an equivalence over D × D. Here U ↓ U is the pullback of C ↓ U along U in the first place. By Theorem 1 it is equivalent to (U ; L) ↓ D, by Ψ. *Without lift→:* if ε is invertible, v ↦ U v has the inverse f ↦ ε_d⁻¹ · L f · ε_{d′}. If U is fully faithful, let b : d → L U d be the arrow with U b ≡ η_{U d}. Then U(b · ε_d) ≡ 1, so b · ε_d ≡ 1, and ε_d · b ≡ L U b · ε_{L U d} ≡ L η_{U d} · ε_{L U d} ≡ 1.
 
 *By commas.* The composite sends v : d → d′ to L U v · ε_{d′} ≡ ε_d · v. So it is the map D ↓ D → (U ; L) ↓ D that belongs to the cell ε : U ; L → 1 in Lemma 0. If ε is invertible, composition with ε⁻¹ is an inverse. If the map is an equivalence, its inverse is g ↦ b · g for a cell b, and at identities b and ε are inverse to each other, as in Proposition 2. The second claim is the dual. ∎
 
@@ -93,11 +96,11 @@ Composites of pseudo cells are pseudo, so each of σ, ρ, τ is if one of the ot
 
 *Pasting along the adjunctions' direction.* Let M ⊣ V between D and E, M′ ⊣ V′ between D′ and E′, h : E → E′ and σ̂ : g ; M′ → M ; h, with ρ̂ and τ̂. The pasted cell is M′ σ_c · σ̂_{L c}. Its ρ is η′ · U′ η̂′ · U′ V′ M′ σ · U′ V′ σ̂_L ≡ η′ · U′ σ · U′ η̂′_{g L} · U′ V′ σ̂_L = ρ · U′ ρ̂_L, by the square of η̂′ at σ. From the side of τ, the pasted cell is τ_{V e} · U′ τ̂_e, and its ρ is f η · f U η̂_L · τ_{V M L} · U′ τ̂_{M L} ≡ f η · τ_L · U′(g η̂_L · τ̂_{M L}) = ρ · U′ ρ̂_L, by the square of τ at η̂. They agree.
 
-*Pasting in the other direction.* Let σ₂ : f₂ ; L″ → L′ ; g₂ be a second square, after f and g. The pasted cell is (σ₂ at f c) · g₂ σ_c. Its mate is η″ · U″ σ₂ · U″ g₂ σ · U″ g₂ g ε. The composite of the mates is f₂ τ_d · τ₂ at g d, which is f₂ τ_d · η″ · U″ σ₂ · U″ g₂ ε′_g. Move f₂ τ_d past η″ and σ₂ by their squares. This gives η″ · U″ σ₂ · U″ g₂ (L′ τ_d · ε′_{g d}), and L′ τ_d · ε′_{g d} ≡ σ_{U d} · g ε_d by the first two formulas. So it is the mate of the pasted cell. ∎
+*Pasting in the other direction.* Let σ₂ : f₂ ; L″ → L′ ; g₂ be a second square, after f and g. The pasted cell is (σ₂ at f c) · g₂ σ_c. Its mate is η″ · U″ σ₂ · U″ g₂ σ · U″ g₂ g ε. The composite of the mates is f₂ τ_d · τ₂ at g d, which is f₂ τ_d · η″ · U″ σ₂ · U″ g₂ ε′_g. Move f₂ τ_d past η″ and σ₂ by their squares. This gives η″ · U″ σ₂ · U″ g₂ (L′ τ_d · ε′_{g d}), and L′ τ_d · ε′_{g d} ≡ σ_{U d} · g ε_d by the first two formulas and the square of ε′ at g ε_d. So it is the mate of the pasted cell. ∎
 
 **The mate of an invertible cell need not be invertible.** Take L′ = U′ = 1 on D, f = L, g = 1 and σ = 1. Then τ = ε. That the mate is invertible is the Beck–Chevalley condition, and it has to be assumed or proved in each case.
 
-*For lax σ* the first half still holds, and the second fails: the square of ρ at η_c then has only a direction.
+*For lax σ* the first half still holds, and the second is false. *Example* (from the review): D = ⊤, C = I and U the end 1, so L ⊣ U says that 1 is terminal in I; L′ = U′ = 1, and g picks an object x of C′. Then τ is one arrow f(1) → x, and a lax ρ is two arrows f(0) → x, f(1) → x with a directed 2-cell between the first one and the composite f(0) → f(1) → x. Going from ρ to τ and back replaces the first arrow by the composite.
 
 ## 5. Limits and colimits in an object
 
@@ -123,7 +126,7 @@ Let J be an object and Δ : C → Fun(J, C) the constant diagrams, the transpose
 
 *Proof.* Let s := [σ], the morphism η → σ of (lift). The composite s ; p is a morphism η → η. A morphism out of η is unique: (nat) at the term [–] gives [η] ; h ≡ [τ] for h : η → τ, and [η] ≡ 1 by (unit). So s ; p ≡ 1, and this is a cell of morphisms. That is, on each constructor it agrees with the cells that make s and p morphisms.
 
-Let s′ be a second one, with q′ : s′ ; p ≡ 1 a cell of morphisms. By uniqueness there is a cell k : s ≡ s′ of morphisms. Then (k ▹ p) · q′ and q : s ; p ≡ 1 are two cells of type ≡ between the same morphisms η → η. They are joined by uniqueness for the structure on the object of paths of U, whose points are cells between two maps to U. So k lies over the identity. ∎
+Let s′ be a second one, with q′ : s′ ; p ≡ 1 a cell of morphisms, and q the one for s. Let E₂ be the object of cells s n ≡ s′ n over the identity of n: the last structure with n : W → U, k : n ; s ≡ n ; s′ and t : (k ▹ p) · (n ◃ q′) ≡ n ◃ q. The targets of Δ are `lim`, so s, s′, q and q′ make E₂ a structure of Δ over η. By the first part E₂ → U has a section, and this is a cell s ≡ s′ over the identity. ∎
 
 **The form that is used.** For ℕ, with (0, suc): let p : E → ℕ be any family, e₀ a point of E over 0, and step : E → E a map with step ; p ≡ p ; suc. Then there is s : ℕ → E with s ; p ≡ 1, s(0) ≡ e₀ and s(suc n) ≡ step(s n). A map step over suc is the same as a map of families from E(n) to E(suc n), by the universal property of the pullback. So this is the usual rule: from E(0) and E(n) → E(n + 1), a section.
 
@@ -133,7 +136,7 @@ Let s′ be a second one, with q′ : s′ ; p ≡ 1 a cell of morphisms. By uni
 
 *Example.* 0 + n ≡ n, with n + 0 := n and n + suc m := suc(n + m). Let E have the points n with a cell r : 0 + n ≡ n. e₀ is the computation cell at 0. The step sends r to 0 + suc n ≡ suc(0 + n) ≡ suc n, by suc r. The section is a cell between the two maps n ↦ 0 + n and n ↦ n.
 
-*Other first structures.* For lists, step takes A × E → E. For a pushout or a localisation, a structure on E over η is a map on each piece and a cell over each cell constructor. If the signature has the datum of ‖–‖ₙ, E has to have it too. That is the case when the family has n-truncated fibres.
+*Other first structures.* For lists, step takes A × E → E. For a pushout or a localisation, a structure on E over η is a map on each piece and a cell over each cell constructor. If the signature has the datum of ‖–‖ₙ, E has to have it too. That is the case when p has the datum relative to U, for U a groupoid when the family has n-truncated fibres.
 
 ## 7. Homs of a localisation
 
@@ -146,7 +149,7 @@ Let w : G ⊗ I → C be a family of arrows, with ends w₀, w₁ : G → C, and
 *Proof.*
 1. *Maps over the cylinder.* For fibrations M, N over G, the maps pr*M → pr*N over G ⊗ I are the pairs m₀, m₁ : M → N with a cell m₁ ≡ m₀, by the rule for maps at →, since the transports are identities. So pullback along pr is an equivalence on maps.
 2. *Maps.* By the rule for maps at ≡, Map_S(M, N) is the pullback of Map_C(γ*M, γ*N) and Map_G(M|G, N|G) over the maps on G ⊗ I. One leg is an equivalence by 1. So Map_S(M, N) ≃ Map_C(γ*M, γ*N).
-3. *Objects.* γ*M inverts W, since w ; γ is invertible. Conversely let F invert W. Over G ⊗ I take w*F → pr*w₁*F, given by h_F at 0 and by the identity at 1. The square commutes. It is an equivalence, with inverse (h_F⁻¹, 1). By (DESC) at ≡, F and w₁*F are glued to a fibration F̄ over S with γ*F̄ ≃ F. ∎
+3. *Objects.* γ*M inverts W, since w ; γ is invertible. Conversely let F invert W. Over G ⊗ I take w*F → pr*w₁*F, given by h_F at 0 and by the identity at 1. The square commutes. Since h_F is an equivalence over G it preserves lifts, so this is a map of fibrations. It is an equivalence, with inverse (h_F⁻¹, 1). By (DESC) at ≡, F and w₁*F are glued to a fibration F̄ over S with γ*F̄ ≃ F. ∎
 
 > **Theorem 11.** Let x : X → C. The family T := γ*(γ x ↓ S), with its section 1_{γ x} over x, is the free fibration on x among those that invert W: for every F over C that inverts W, restriction to the section is an equivalence from maps T → F to sections of F over x. So if H, with a section u over x, inverts W and has this property, then for every y : V → C
 >
@@ -158,14 +161,13 @@ Let w : G ⊗ I → C be a family of arrows, with ends w₀, w₁ : G → C, and
 
 *Example.* C = BN. A family over C is an object with an endomorphism, and it inverts W if that is invertible. H = ℤ with n ↦ n + 1 and u = 0: a map from it to (F, f) with f invertible is a point of F. So the loops of the circle are ℤ.
 
-**H as a first structure.** T exists already, so the theorem needs no construction of H. A user who wants to write H as a first signature over C has to say that transport along w is invertible. The inverse has the source w₁*X = G ×_C X, and this is linear only if w₁ : G → C is a fibration, which it usually is not. *An earlier text missed this* (`reviews/wanted-results-last-rows-check-2026-12-23.md` §5). The repair is to use the cartesian fibration N := C ↓ w₁ → C, with the points (y, g, f : y → w₁ g). The entry is
+**H as a first structure.** T exists already, so the theorem needs no construction of H. A user can also write H as a first signature over C: a sort X over C with the data of a fibration, a point u over x, and an inverse of h : w₀*X → w₁*X on each side,
 
-    s(y, g, f, e) over w₀ g,          for f : y → w₁ g and e over y
-    a : h(s(y, g, f, e)) ≡ f_! e
-    b : s(w₁ g, g, 1, h(f_! e)) ≡ f_! e,      for f : y → w₀ g and e over y
-    c : h(b) ≡ a at (w₁ g, g, 1, h(f_! e)).
+    s, s′ : w₁*X → X over w₀,      h(s(g, e)) ≡ e,      s′(g, h(e)) ≡ e.
 
-The source of b and c is linear in the same way, with C ↓ w₀. At f = 1, a and b say that s is an inverse of h on both sides. Conversely, let h be invertible. Then a determines s, and c determines b, so there is exactly one choice of all four. So these entries say that X inverts W, and nothing more. (Without c they would add a choice of b, and the first structure would be a different one. Two separate one-sided inverses do not work here, because the left one would be free at f ≠ 1.)
+The source w₁*X = G ×_C X is a limit in which X occurs in a target only, so it is a covariant expression, and the targets are X. That is all the sheet asks of a first signature. **G → C need not be a fibration:** "linear" is a condition on *last* signatures only.
+
+*Corrected 2026-12-23.* The first version of this paragraph said that the source had to be linear, called the obvious signature illegal, and replaced it by a longer one. That was wrong, and the remark against `reviews/wanted-results-last-rows-check-2026-12-23.md` §5 is withdrawn.
 
 ## 8. Every functor into groupoids is a colimit of representables
 
@@ -175,7 +177,7 @@ A functor from C to small groupoids is, without a universe, a cocartesian fibrat
 >
 >     (v, 1) : (e, p v · f) → (e′, f),       f : p e′ → c.
 >
-> If the fibres of E are groupoids, every arrow of E is a lift. So then E is the colimit over e in E of the representables p e ↓ C.
+> ("At the arrows" means that the whole cell over this object is inverted, with its naturality cells.) If the fibres of E are groupoids, that is, if p has the relative `grpd_1` datum, every arrow of E is a lift. So then E is the colimit over e in E of the representables p e ↓ C.
 
 *Proof.* Let F be a fibration over C.
 1. By the Yoneda lemma with parameters, maps T E → F over C that preserve lifts are all maps z : E → F over C, and z gives ẑ(e, f) = f_! z(e).
@@ -190,4 +192,5 @@ This replaces `universe-classifiers.md` (d), whose proof used rules that are no 
 
 | Item | Owner |
 |---|---|
-| A reading. The steps to look at first: Theorem 1 step 3 (η is pseudo), Lemma 10 steps 1 and 3, Theorem 12 step 3 | requested from the coordinator |
+| A reading of §§1–4 | done (`reviews/standard-results-adjunctions-check-2026-12-23.md`) |
+| A reading of §§5–8 | done (`reviews/standard-results-5-8-check-2026-12-23.md`), corrections made |

@@ -5,7 +5,7 @@
    variables renamed. *)
 From Stdlib Require Import Arith.PeanoNat Bool.Bool Lists.List Lia.
 From CaTTExp Require Syntax TypingWith Pasting PastingCheck GraySupport Duality PasteDual GrayDual GrayDualRaw DualShapes Pure.
-From CaTTExp Require Import Core.Syntax Core.Typing Core.Subst Core.Cells Core.CellsTyped Core.Pure Core.Side Core.Maps Core.CellsNatural Core.DualCoh Core.Contract Core.Variables Core.ContractRun Core.ContractSteps Core.ContractArrange Core.ContractInduction Core.ContractInverse Core.ContractNatural Core.ContractDual.
+From CaTTExp Require Import Core.Syntax Core.Typing Core.Subst Core.Cells Core.CellsTyped Core.Pure Core.Side Core.Maps Core.CellsNatural Core.DualCoh Core.Contract Core.Variables Core.ContractRun Core.ContractSteps Core.ContractArrange Core.ContractInduction Core.ContractInverse Core.ContractNatural Core.ContractStrict Core.ContractDual.
 Import ListNotations.
 Local Notation E := Empty_set.
 Local Notation seteq := GrayDual.seteq.
@@ -101,38 +101,60 @@ Proof.
   - change (mixed_sub cell same s = true). auto.
   - change (mixed_sub cell same s && mixed_tm cell same t = true). now rewrite H, H0.
 Qed.
-(* What a premise gives *)
-Definition good_premise (p : premise K) : Prop := match p with
-  | is_ctx _ => True | is_ty _ A => mixed_ty cell same A = true -> good_ty A | is_tm _ t _ => mixed_tm cell same t = true -> good_tm t
-  | is_sub _ s _ => mixed_sub cell same s = true -> good_sub s end.
-Fixpoint good_all hs : Prop := match hs with [] => True | p :: hs => good_premise p /\ good_all hs end.
-Fixpoint typed_good_ty G A (d : ok_ty G A) {struct d} : mixed_ty cell same A = true -> good_ty A
-with typed_good_tm G t A (d : ok_tm G t A) {struct d} : mixed_tm cell same t = true -> good_tm t
-with typed_good_sub G s D (d : ok_sub G s D) {struct d} : mixed_sub cell same s = true -> good_sub s
-with typed_good_premise p (d : ok_premise K T p) {struct d} : good_premise p
-with typed_good_all hs (d : ok_all K T hs) {struct d} : good_all hs.
+(* What a premise gives. The rows that type a plain former are read back as the
+   globular ones at the indices [reads] names: every index at a lax reading, the
+   indices whose Δ and A have coherence heads all the way down at a strict one. *)
+Section Typed.
+Context (strict : bool).
+Hypothesis reads : forall ix r, negb strict || wm_data cell same strict ix = true -> term_rows K T (cell plain_name) ix = Some r -> coh_rows cell same plain_name ix = Some r.
+Local Notation wty := (wm_ty cell same strict). Local Notation wtm := (wm_tm cell same strict). Local Notation wsub := (wm_sub cell same strict). Local Notation wctx := (wm_ctx cell same strict).
+Definition good_premise_w (p : premise K) : Prop := match p with
+  | is_ctx _ => True | is_ty _ A => wty A = true -> good_ty A | is_tm _ t _ => wtm t = true -> good_tm t
+  | is_sub _ s _ => wsub s = true -> good_sub s end.
+Fixpoint good_all_w hs : Prop := match hs with [] => True | p :: hs => good_premise_w p /\ good_all_w hs end.
+Lemma wm_index D A G0 A0 keep : negb strict || wm_data cell same strict (index D A G0 A0 keep) = true -> mixed_ctx cell same D = true -> mixed_ty cell same A = true -> wctx D = true /\ wty A = true.
 Proof.
-  - destruct d as [|G A t u ? a b c|G A t u a b c|G A t u g ? a b c]; cbn [mixed_ty]; [exact (fun _ => I)|..]; intros h;
-      apply andb_true_iff in h as [h1 h]; apply andb_true_iff in h as [h2 h3]; exact (conj (typed_good_ty _ _ a h1) (conj (typed_good_tm _ _ _ b h2) (typed_good_tm _ _ _ c h3))).
+  intros h mD mA. destruct strict eqn:es; cbn [negb orb index wm_data] in h.
+  - parts. now split.
+  - rewrite (wm_lax_ctx cell same false D eq_refl), (proj1 (wm_lax cell same false eq_refl)). now split.
+Qed.
+Fixpoint typed_wm_ty G A (d : ok_ty G A) {struct d} : wty A = true -> good_ty A
+with typed_wm_tm G t A (d : ok_tm G t A) {struct d} : wtm t = true -> good_tm t
+with typed_wm_sub G s D (d : ok_sub G s D) {struct d} : wsub s = true -> good_sub s
+with typed_wm_premise p (d : ok_premise K T p) {struct d} : good_premise_w p
+with typed_wm_all hs (d : ok_all K T hs) {struct d} : good_all_w hs.
+Proof.
+  - destruct d as [|G A t u ? a b c|G A t u a b c|G A t u g ? a b c]; cbn [wm_ty]; [exact (fun _ => I)|..]; intros h;
+      apply andb_true_iff in h as [h1 h]; apply andb_true_iff in h as [h2 h3]; exact (conj (typed_wm_ty _ _ a h1) (conj (typed_wm_tm _ _ _ b h2) (typed_wm_tm _ _ _ c h3))).
   - destruct d as [|G D A t u s pas pc pt side_ wd ty args|G k ix r s found all args]; [exact (fun _ => I)|..].
-    + intros h. pose proof (deep_ok_ctx T D wd pc) as dc. pose proof (deep_ok_ty T D _ ty pt) as dt. pose proof (typed_good_ty _ _ ty (proj1 mixed_deep _ dt)) as gA.
-      split; [exact dc|]. split; [exact dt|]. split; [destruct sides as [e _]; now rewrite e in pas|]. split; [exact gA|]. split; [exact (sub_length T _ _ _ args)|exact (typed_good_sub _ _ _ args h)].
-    + intros h. change (is_plain cell same k && mixed_sub cell same s = true) in h. apply andb_true_iff in h as [n h]. unfold is_plain in n. apply (same_name_sound K T) in n. subst k. rewrite rows in found.
+    + intros h. pose proof (deep_ok_ctx T D wd pc) as dc. pose proof (deep_ok_ty T D _ ty pt) as dt. pose proof (typed_wm_ty _ _ ty (proj1 (wm_deep cell same strict) _ dt)) as gA.
+      split; [exact dc|]. split; [exact dt|]. split; [destruct sides as [e _]; now rewrite e in pas|]. split; [exact gA|]. split; [exact (sub_length T _ _ _ args)|exact (typed_wm_sub _ _ _ args h)].
+    + intros h. change (is_plain cell same k && (wsub s && (negb strict || wm_data cell same strict ix)) = true) in h. apply andb_true_iff in h as [n h]. apply andb_true_iff in h as [h hd].
+      unfold is_plain in n. apply (same_name_sound K T) in n. subst k. apply (reads _ _ hd) in found.
       assert (shape : exists D A G0 A0 keep, ix = index D A G0 A0 keep) by (destruct ix as [|D [|? ?] [| |A [|G0 [|? ?] [| |A0 [| | | |keep [| | | |]]| |]| | |]| |]| | |]; try discriminate found; repeat eexists).
       destruct shape as [D [A [G0 [A0 [keep ->]]]]]. pose proof (plain_facts_of _ _ _ _ _ _ found) as pf. pose proof pf as [(G1 & k & l & ys & c & el & _ & _ & xs & ek & _ & _ & _ & eA & er & _) [m1 [m2 m3]] [a1 a3]]. subst r.
-      pose proof (typed_good_all _ all) as [gA [gk _]]. pose proof (sub_length T _ _ _ args) as L. cbn [good_premise arity result] in *.
-      assert (mk : mixed_sub cell same (compose k (reordering l keep)) = true) by (apply (mixed_subst cell same); [exact (mixed_contraction cell same name_refl _ _ _ _ _ m1 c)|unfold reordering; apply mixed_arguments; intros; reflexivity]).
+      destruct (wm_index _ _ _ _ _ hd m1 m3) as [w1 w3].
+      pose proof (typed_wm_all _ all) as [gA [gk _]]. pose proof (sub_length T _ _ _ args) as L. cbn [good_premise_w arity result] in *.
+      assert (mk : wsub (compose k (reordering l keep)) = true) by (apply (wm_subst cell same strict); [exact (wm_contraction cell same name_refl strict _ _ _ _ _ w1 c)|unfold reordering; apply wm_arguments; intros; reflexivity]).
       split; [reflexivity|]. split; [reflexivity|]. split; [reflexivity|]. split; [reflexivity|]. split.
       { inversion all as [|? ? one _]; subst. inversion one; subst. apply (typed_proper T D); [assumption|].
         destruct a3 as [_ sd]. unfold side in sd. apply andb_true_iff in sd as [lA0 _]. rewrite last_subst in lA0. exact lA0. }
       split; [eexists; exact pf|]. split.
       { assert (wG : ok_ctx G0) by (inversion all as [|? ? _ all1]; subst; inversion all1 as [|? ? one _]; subst; now inversion one). exact (deep_ok_ctx T G0 wG a1). }
-      split; [|exact (conj L (typed_good_sub _ _ _ args h))]. rewrite eA. now apply good_subst; auto.
-  - destruct d as [|G s D t A a b]; [exact (fun _ => I)|]. intros h. change (mixed_sub cell same s && mixed_tm cell same t = true) in h. apply andb_true_iff in h as [h1 h2].
-    exact (conj (typed_good_sub _ _ _ a h1) (typed_good_tm _ _ _ b h2)).
-  - destruct d; cbn [good_premise]; [exact I|eauto..].
+      split; [|exact (conj L (typed_wm_sub _ _ _ args h))]. rewrite eA. now apply good_subst; auto.
+  - destruct d as [|G s D t A a b]; [exact (fun _ => I)|]. intros h. change (wsub s && wtm t = true) in h. apply andb_true_iff in h as [h1 h2].
+    exact (conj (typed_wm_sub _ _ _ a h1) (typed_wm_tm _ _ _ b h2)).
+  - destruct d; cbn [good_premise_w]; [exact I|eauto..].
   - destruct d; [exact I|]. split; eauto.
 Qed.
+End Typed.
+(* At a table whose rows are the globular ones, the lax reading *)
+Lemma reads_rows ix r : negb false || wm_data cell same false ix = true -> term_rows K T (cell plain_name) ix = Some r -> coh_rows cell same plain_name ix = Some r.
+Proof. intros _. now rewrite rows. Qed.
+Lemma typed_good_ty G A (d : ok_ty G A) : mixed_ty cell same A = true -> good_ty A.
+Proof. rewrite <- (proj1 (wm_lax cell same false eq_refl)). exact (typed_wm_ty false reads_rows G A d). Qed.
+Lemma typed_good_tm G t A (d : ok_tm G t A) : mixed_tm cell same t = true -> good_tm t.
+Proof. rewrite <- (proj1 (proj2 (wm_lax cell same false eq_refl))). exact (typed_wm_tm false reads_rows G t A d). Qed.
 
 (* Readings *)
 Lemma up_deep : (forall A, deep_ty (up_ty (K := K) A) = true) /\ (forall t, deep_tm (up_tm (K := K) t) = true) /\ (forall G, deep_ctx (up_ctx (K := K) G) = true) /\ (forall s, deep_sub (up_sub (K := K) s) = true).

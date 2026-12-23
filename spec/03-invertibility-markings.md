@@ -31,6 +31,8 @@ Let Δ be a context, and let c : u ≡_B y or c : y ≡_B u be an entry of it, w
 
 *Example.* Take f, f′ : x → y, c : f ≡ f′ and g : y → z. Contracting c gives f : x → y and g : y → z.
 
+*Example (objects in a planar context).* In a planar context (chapter 8, §8.1) the cell may be an equivalence c : x ≡ y between objects, with y an edge of the tree. Contracting it puts x for y in every later entry, including the input lists and outputs of multimap types. Take x, z, y, c : x ≡ y, w, f : (y, w ▸ z). Contracting c, removing y, gives x, z, w, f : (x, w ▸ z). This is the contraction that the cylinder of a tree context uses (T_r, T_{r′}, e_x : x_r ≡ x_{r′} contracts to T).
+
 A loop c : x ≡ x cannot be contracted, since both ends are the same variable.
 
 ### The rule

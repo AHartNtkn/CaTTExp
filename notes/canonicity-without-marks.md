@@ -215,6 +215,8 @@ By `kernel-soundness.md` §53.2 the present kernel has no tower source of `inv` 
 
 Closed: Lemma 1 for spaces, the direction (⇐) of Lemma 2, saturation, the missing row of Proposition 6. The theorem number in §4.2 was compared with the text of the paper.
 
-Left:
-1. Proposition 3 at the fibration types (with trivial identity types) and at multimap types, which are not in van den Berg's paper.
+Added after the check, and not read by anyone else:
+1. *Proposition 3 at the types that van den Berg's paper does not have.* The proof there uses contexts, substitution and the rules for identity types, and nothing about what the types are.
+   - *Multimap types* have ≡, refl and (ind) like the others, so nothing changes.
+   - *Fibration types.* For e, e′ : Q(p) let the identity type be the type with one element. Its elimination rule says: from d : A[e] over Γ, a term of A[e′] over Γ, e′ : Q(p), Δ. Take the clause of (ind) for entries that carry Q, with B the type of p, the base (p, e), and the conclusion at (p, e′, refl). This gives the term, and its comp is the one at (p, e, refl). Δ is handled by Proposition 1 of `ind-without-marks.md`, as before.
 2. A motive that mentions the label `mix` through A\ᵐC (I1′ of `reviews/ind-without-marks-check-2026-12-23.md`). The label selects, among cones, those with the entries of Inv(□_e). This condition is invariant under paths, so A(b)\ᵐC(b) is a family over the path space as in step 2 of §4.1. [argued, new]

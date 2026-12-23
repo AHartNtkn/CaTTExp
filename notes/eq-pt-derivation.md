@@ -49,7 +49,7 @@ By (tr-cc), the vertical factors in d₀ l ≅ 1_{a₀} and d₁ l ≅ a are `in
 
 ## 2.1 Step 1′: monic maps to a groupoid
 
-*From §7 of the researchers' note `conjectures/outbox/g-abs-and-proof-relevant-schemes.md`; checked in `reviews/g-abs-section-7-check-2026-12-23.md` §1.*
+*From §7 of the researchers' note `conjectures/answered/g-abs-and-proof-relevant-schemes.md`; checked in `reviews/g-abs-section-7-check-2026-12-23.md` §1.*
 
 > **Lemma GM.** Let m : M → U be monic, U with its `grpd_1` datum, and suppose that a generic point of U lifts through m. Then m is `inv`.
 

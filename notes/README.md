@@ -16,7 +16,8 @@ The notes in this folder are **live**: the spec, a proof we rely on, the checker
 - [pseudo-vs-gray.md](pseudo-vs-gray.md): the Gray-style coherence rule, its soundness theorems, and how it handles the main constructions.
 - [lax-sc-completeness.md](lax-sc-completeness.md): the lax side condition accepts everything the weak model has.
 - [one-lifting-rule.md](one-lifting-rule.md): one lifting schema with a row per former, in place of about twelve universal-property rules; why Mimram's contractible types do not transfer.
-- [eq-pt-derivability.md](eq-pt-derivability.md): can (EQ-pt) be derived? Open. Checked: it is equivalent to the lifting condition (CF-1) for the map in question, and a counterexample reproduces itself on an explicit limit.
+- [eq-pt-derivation.md](eq-pt-derivation.md): (EQ-pt) is derived from the other rules, for every W (checked twice); it is no longer a kernel rule.
+- [eq-pt-derivability.md](eq-pt-derivability.md): can (EQ-pt) be derived? Answered yes by `eq-pt-derivation.md`. Earlier: Checked: it is equivalent to the lifting condition (CF-1) for the map in question, and a counterexample reproduces itself on an explicit limit.
 - [collage-rule.md](collage-rule.md): proposal, main parts checked: a fully faithful and essentially surjective map is invertible (EQ-pt); it is equivalent to the collage rule (COLL), gives the k-cores without SUB, and gives (INV-pt). Also the groupoid core's rules without SUB (§8, checked). Also dependent products along fibrations (EXP).
 - [parametricity-axiom.md](parametricity-axiom.md): Lord's parametricity axiom compared with the kernel, and a candidate induction rule for scheme instances.
 - [s-forall-nat-draft.md](s-forall-nat-draft.md): draft of the naturality rule for scheme instances, and the decision to state it as (CYL-ind).
@@ -119,6 +120,7 @@ The notes in this folder are **live**: the spec, a proof we rely on, the checker
 - [kernel-duality.md](kernel-duality.md): the total duality D on the whole kernel, extended to chapters 1–9 except descent (S64(b′)).
 - [kernel-soundness.md](kernel-soundness.md): soundness of the whole kernel, and conservativity by gluing (E11, C5⁺).
 - [desc-cell-match.md](desc-cell-match.md): the kernel's cells of Fib(S) and Desc^μ are the ones the descent theorems are about (S59(a), E11).
+- [kernel-shortcuts.md](kernel-shortcuts.md): the rules, judgments and evidence forms that the rest of the kernel already gives: which were removed, and what removes the others (E32).
 - [kernel-coverage.md](kernel-coverage.md): for every kernel rule, where its soundness, Theorem R case and canonicity row are proved, who has read them, and the gaps (E11, E31).
 - [semantics-gaps.md](semantics-gaps.md): what is not yet known about the models.
 - [models-comparison-extensions.md](models-comparison-extensions.md): the strict-substitution model of L that the soundness proofs use (Theorem L).

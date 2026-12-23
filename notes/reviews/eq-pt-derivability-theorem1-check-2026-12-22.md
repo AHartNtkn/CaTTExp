@@ -1,6 +1,6 @@
 # Second reading of Theorem 1 of `eq-pt-derivability.md`
 
-*Thread "Check kernel derivations and research answers", 2026-12-22. By hand, argument level. Read against r6's items 1–8 (`conjectures/outbox/invertibility-cores-exactness-r6.md`) and `collage-rule.md` §4, Proposition 2. Ledger S90.*
+*Thread "Check kernel derivations and research answers", 2026-12-22. By hand, argument level. Read against r6's items 1–8 (`conjectures/answered/invertibility-cores-exactness-r6-final-prompt-2026-12-22.md`) and `collage-rule.md` §4, Proposition 2. Ledger S90.*
 
 **Verdict: CORRECT, with four precisions.** Theorem 1 holds in every structure: for a fully faithful v that hits every groupoid point, (a) ⟺ (b) ⟺ (c) ⟺ (d) ⟺ (d′). So (EQ-pt)'s content is exactly (CF-1) for v. The Lemma holds too, so a failure of (EQ-pt) at v gives a failure at r_v, and §2's test on counterexamples is valid.
 

@@ -195,4 +195,4 @@ As a check, over two terminal ends the action conditions reduce to the unit comp
 - *DJ and cocartesian fibrations over L*, §§15.2–15.3, for Lemma L and L3
   <https://github.com/AHartNtkn/CaTTExp/blob/a2f867a42918868c0bd6b9684ab585a7a7139637/notes/dj-over-l.md>
 - *Do groupoid-parametrised globes detect equivalences?*, “The language” and “A sufficient form”, for the earlier question
-  <https://github.com/AHartNtkn/CaTTExp/blob/a2f867a42918868c0bd6b9684ab585a7a7139637/notes/conjectures/outbox/invertibility-cores-exactness-r6.md>
+  <https://github.com/AHartNtkn/CaTTExp/blob/a2f867a42918868c0bd6b9684ab585a7a7139637/notes/conjectures/answered/invertibility-cores-exactness-r6-final-prompt-2026-12-22.md>

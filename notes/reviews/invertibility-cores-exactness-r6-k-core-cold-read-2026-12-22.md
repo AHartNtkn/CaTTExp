@@ -1,4 +1,4 @@
-# Cold reading: `conjectures/outbox/invertibility-cores-exactness-r6.md` (the k-core version, PR 2138)
+# Cold reading: `conjectures/answered/invertibility-cores-exactness-r6-final-prompt-2026-12-22.md` (the k-core version, PR 2138)
 
 2026-12-22, thread "Check kernel derivations and research answers". First reading of any version of this file by this thread.
 

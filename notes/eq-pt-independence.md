@@ -58,7 +58,7 @@ So the obvious semantic variations all satisfy (EQ-pt). The two variations found
 
 ## 4. What a countermodel must be
 
-*(Corrected, N2.)* A countermodel is a model 𝓜 of K⁻ with a fully faithful mono v : J → W receiving every groupoid point, which is not an equivalence. Then (D)_W fails. The converse does not hold at a single W: (D) can fail at ΣA while (EQ-pt) holds there. So a countermodel to (EQ-pt) is one to (D), and the question is at least as hard as (D) for models of K⁻, the main question of `conjectures/outbox/invertibility-cores-exactness-r6.md`, but not known to be the same.
+*(Corrected, N2.)* A countermodel is a model 𝓜 of K⁻ with a fully faithful mono v : J → W receiving every groupoid point, which is not an equivalence. Then (D)_W fails. The converse does not hold at a single W: (D) can fail at ΣA while (EQ-pt) holds there. So a countermodel to (EQ-pt) is one to (D), and the question is at least as hard as (D) for models of K⁻, the main question of `conjectures/answered/invertibility-cores-exactness-r6-final-prompt-2026-12-22.md`, but not known to be the same.
 
 *What K⁻ adds to r6's eight items.* The kernel has more than r6's axioms: INIT, BREP, (G-abs), FULL with generic-point tests, the `grpd_k` datum with (GRPD-intro) in (GLB) form, and DESC at every level. Of these, the (GLB) form of (GRPD-intro) is a density statement for the property "cells at level ≥ k invertible": invertibility at the globes U ⊗ 𝔻_n implies it everywhere. This is (D) for one specific class of monos, the inclusions of k-cores, and it is why the k-cores T_k come out of (EQ-pt) and the closure theorem. A countermodel must therefore satisfy (GLB)-detection for cell invertibility while failing (D) for general monos. That is a precise shape:
 
@@ -100,3 +100,49 @@ The check proves three new results. I read each step against the spec on main.
 - None of these steps uses (EQ-pt), (INV-pt) or density. 𝒫 is closed under equivalence (transport of the mark by (S-conj)), so A ∈ 𝒫 for a variable A, which is (E).
 
 **What this means for the line.** The whole question is one sequent, (E), equivalently closure of 𝒫 under homs. Theorem 3 also says that no partial derivation for limits or cotensors can be easier than the full rule, so the next in-house step is a model, not more closure lemmas. The FULL case is with "Check the strict inner interchange proof".
+
+## 7. The researchers' derivation run in weakened models (2026-12-22) [this thread, argument level, unchecked]
+
+The derivation is `conjectures/answered/invertibility-cores-exactness-r6-eq-pt-2026-12-22.md` ("r6-eq-pt" below). Two other threads read it line by line. This section does not. It runs the proof in structures where (EQ-pt) fails or may fail, and names the step that breaks there and the rule whose absence breaks it. If a structure satisfied every rule the proof uses and (EQ-pt) still failed, the proof would be wrong. No such structure appears below.
+
+### 7.1 In 𝒞_M (modules over (ℤ, ≤), review §7.2)
+
+Take W := M acting on itself and J := ∅. Then v : ∅ → M is fully faithful, and M has no point and no groupoid point, so v meets (EQ-pt)'s premises and is not `inv` (review Theorem 5.3).
+
+**A correction to review Theorem 5.1 first.** The pseudo cotensor [I, X]^♮ is not computed on underlying objects in 𝒞_M. It is the right adjoint of – × I, which exists because – × I preserves colimits, but its value differs from the underlying one. *Example:* the fibre of [I, ΣM]^♮ at (s, t) is ∅ in 𝒞_M, although underlying it is the discrete set ℤ. A module map B → that fibre is a module map B × I → ΣM with ends at the poles, i.e. a module map f : B → M that inverts the images of B's cells. For a point x of B, the action arrow x → 1·x would go to f(x) ≤ f(x) + 1, which is not invertible. So B = ∅. The lax cotensor [K, X], which the review lists, is underlying, as it says. Item 4 of the review's Theorem 5 is unaffected.
+
+**Running r6-eq-pt §4 at W = M.**
+- *P.* The fibration P → ΣM with fibres ⊤ and M exists without DESC₀: it is the comma s ↓ ΣM := ⊤ ×_{ΣM} [I, ΣM], a limit, and its cocartesian structure is the comma certificate's recipe, made of compositions (`former-certificates.md` §5). Its fibres are Hom(s, s) = ⊤ and Hom(s, t) = M.
+- *E.* E = P ×_{W^◁} J^◁ with J = ∅ is the part of P over s, so E ≅ ⊤ and p_E : ⊤ → ΣM picks s.
+- *p_E is cocartesian in 𝒞_M.* (p_E ↓ ΣM)^♮ = ⊤ ×_{ΣM} [I, ΣM]^♮ is the pseudo arrows out of s. By the correction above it has nothing over t, so it is ⊤, and r^♮ : [I, ⊤]^♮ → ⊤ is an equivalence. The hom clauses are trivial. This agrees with r6-eq-pt: there A = K_{target t} has A₀ = ∅ (the fixed-end pseudo arrow object, groupoidal as the proof says) and A₁ ≃ J = ∅. So §3 is vacuous and every lift exists.
+- *The step that breaks: (FIB-tr) along the lax φ : M ⊗ I → ΣM.* It would give c₀*E → c₁*E over M, i.e. M × ⊤ → M × ∅, a map M → ∅. No such map exists. So (FIB-tr) fails in 𝒞_M: **p_E is a cocartesian map of 𝒞_M with no transport along φ.**
+
+**Why (FIB-tr) fails there.** A cocartesian structure in 𝒞_M lifts the arrow families that the pseudo cotensor sees, i.e. module maps B × I → S. The arrows of the lax family φ are not such a family: a family M × I → ΣM would have to invert M's cells. (FIB-tr) needs transport along lax families with a directed parameter. Its soundness in C goes through straightening over W ⊗ I, which is descent with a directed transport parameter. That is the rule the review found missing in 𝒞_M ("DESC over ΣA").
+
+**Verdict for 𝒞_M.** The proof breaks at its last step, (FIB-tr) along a lax family, and nowhere earlier at this W. (FIB-tr) is unsound in 𝒞_M, so 𝒞_M is not a model of K⁻ for a reason independent of ⊗. This is a finer statement than the review's (no ⊗, no DESC over ΣA). It also makes precise r6-eq-pt §6's remark that "descent supplies transport along the **whole** lax family on W". The proof is consistent with this structure.
+
+At a general W in 𝒞_M, §2 of r6-eq-pt also uses tensors of two modules: U ⊗ ΣC in (GLB-Σ), and lax DESC₀ over A ⊗ I. These are undefined or unsound in 𝒞_M, so §2 breaks there too. At W = M, §2 is reached only with A = ∅, where it is vacuous.
+
+### 7.2 Which rules the proof uses, step by step
+
+This is a map for building further test structures. Each line names the rules a structure must have for that step to go through.
+
+| Step of r6-eq-pt | Rules used | A structure lacking them |
+|---|---|---|
+| §1.1 point detection for a pseudo arrow | (tr-lift), (tr-cc) over ⊤; product mixed marks ((MIX-intro)/(×-out)) | without (FIB-tr) over the terminal base, no point-to-family invertibility |
+| §1.2 lifts with groupoid parameters | (G-abs); (FF) | without (G-abs), the point premise gives only closed points (the "global points" structures of §3, which also fail (G-abs)) |
+| §1.3 and (4), the interval and partial cylinders | FULL at points with FULL-uni and FULL-lift; cartesian DESC₀/DESC₁ over I; directed Yoneda (free cartesian family) | without FULL at points, (1) and (4) are not available; the proof then has no way to cut a family at c(b) |
+| §2 detection for a cocartesian fully faithful map | (MIX-intro) with (GLB-Σ), so ⊗ of a groupoid and a suspension; **lax** DESC₀ over A ⊗ I; DESC₁ | without lax descent, P cannot be glued and the two legs a₀, a₁ are not identified |
+| §3 (SEG) with a groupoidal lower end | pseudo (FF), the pseudo cotensor, max-time products, §§1.1, 2 | as above |
+| §4 the suspension | DESC₀ over ΣW (or the comma), cartesian W^◁, (FIB-tr) **along the lax φ**, (tr-cc) | 𝒞_M (§7.1): (FIB-tr) along lax families fails |
+
+**Two further weakenings, by inspection.**
+- *Descent at pseudo colimits only.* §2 glues over A ⊗ I with a non-invertible transition, and §4 transports along the lax φ. Both need lax descent. In a structure with only pseudo descent, both break, and no other step does. This matches r6-eq-pt §6, and r6's own countable structure (items 1–6, pseudo descent only), where (EQ-pt) is open. So the proof cannot be run there, which is consistent.
+- *No FULL at points.* The interval formulas (1) and (4) are built from FULL over I × D at a pseudo-comparison test. Without them, §3's cut at the target, Step 2, has no T_c to glue over, so §3 breaks. FULL at points is in K_A. A test structure here would need everything else, including lax descent. I have not built one.
+
+**Outcome for S90.** In every weakened structure examined, the derivation breaks exactly where the structure lacks a rule of K⁻ that the proof names:
+- in 𝒞_M, (FIB-tr) along a lax family, which is newly shown to fail there;
+- under pseudo-only descent, lax DESC₀ and (FIB-tr);
+- without FULL at points, the interval cut.
+
+None of these is a sign of an error in the proof. The test does not replace the line-by-line readings.

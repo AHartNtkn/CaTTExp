@@ -573,7 +573,7 @@ So the only places are opaque definitions and neutral eliminations of user schem
 **Erased boundaries (2026-12-22, from the answer to the revised r7) [counterexample checked correct at argument level, `reviews/semistrict-surface-heads-r7-revised-analysis-check-2026-12-22.md`].**
 
 *The fact.* The researchers' answer is filed as `conjectures/answered/semistrict-surface-heads-r7-revised-analysis-2026-12-22.md`. It refutes Q1 again in dimension 1, for ≈ and for ≈_{AU}, using only the right unit law at one arrow. No two distinct rigid applications are identified. The construction:
-- A rigid application O[⊤, F_a, j, j, 1_j; b] depends on a 2-cell a only through the body of F_a = Full(⊤; y. a H).
+- A rigid application O[⊤, F_a, j, j, 1_j; b] depends on a 2-cell a only through the body of F_a = Full(⊤; y. a H). *(Since ledger S93 FULL-form requires y to occur in the body. The construction needs the body to be y ; a for a between points; whether the counterexample survives is for "Settle what the surface may identify".)*
 - A FULL body's type is inferred, not written, so the a in that body carries no record of its faces.
 - A universal clause with telescope Π = (i, k, u : i → k, a : (u ⇒ u)^H) is instantiated at a₀ : f ; 1_y ⇒ f, which has type u ⇒ u only by conversion.
 - Its result Z(a₀, e₀) no longer mentions u. So the result is a T-type, and its rigid arguments match literally, although the substitution that produced it is illegal in T.
@@ -652,7 +652,7 @@ So the only places are opaque definitions and neutral eliminations of user schem
 *Independent check* (`reviews/faithfulness-modulo-unfolding-check-2026-12-22.md`, PR 2149): the design is right, under four conditions, which are adopted.
 - **C1.** (S-∀-nat) is stated for invertible cylinders only, with (S-conj)'s scope of soundness. Along a lax change the R-structures need not be related. Add a canonicity list: at (S-coh′), certificates, conjugations, DES forms and Trunc fillers it reduces by a comparison cell. It is a new rule, not derivable now, since (S-∀) instances are syntactic.
 - **C2.** Gap marks and the bare object atom do not move along changes, so (opq-mark) exports of them, and arguments carrying them, need separate handling.
-- **C3.** Lemma names that the checkers read as clauses until they are built (trhom_C, trinit_Δ) are rigid heads. That is harmless where uniqueness is derivable. Otherwise unfold them or give them an action.
+- **C3.** No lemma name is a rigid head. The fillers of (T-init) and (T-hom-pt) are terms and not operation symbols of the kernel. Where one is exported as an opaque definition, unfold it.
 - **C4.** The kernel has no user mark rules; certificates are derivations.
 - **Attack on the design** (`reviews/faithfulness-modulo-unfolding-attack-2026-12-22.md`, PRs 2152, 2157). No counterexample was found for the fixed kernel without opaque definitions or neutral proof-relevant instances. That was a search, not a proof, and (B′) is the likeliest place for one. On (S-∀-nat):
   - (1) The cylinder of parameters must also compare the evidence at proof-relevant marked entries of Π, not only give `inv` cells. The spec draft requires this.

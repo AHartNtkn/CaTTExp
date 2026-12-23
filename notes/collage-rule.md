@@ -1,6 +1,6 @@
 # Objects over an arrow, and equivalences tested at points
 
-*2026-12-22, S90. By "Verify the repaired inner interchange proof", as a proposal. In-house, argument level. **§§2–5 are checked** (`reviews/collage-rule-check-2026-12-22.md`, `reviews/eq-pt-check-2026-12-22.md`; §4.1's source in `reviews/collage-without-sub-check-2026-12-22.md`), and the corrections are applied. §8 is checked and repaired (`reviews/core-without-sub-check-2026-12-22.md`). §6 and §9 are unchecked. Citations are marked. Items 1–8, (EF), (SEG) and (D)^k are those of `conjectures/outbox/invertibility-cores-exactness-r6.md` (r6) and `k-core-by-homs.md`. All constructions are at sketch level.*
+*2026-12-22, S90. By "Verify the repaired inner interchange proof", as a proposal. In-house, argument level. **§§2–5 are checked** (`reviews/collage-rule-check-2026-12-22.md`, `reviews/eq-pt-check-2026-12-22.md`; §4.1's source in `reviews/collage-without-sub-check-2026-12-22.md`), and the corrections are applied. §8 is checked and repaired (`reviews/core-without-sub-check-2026-12-22.md`). §6 and §9 are unchecked. Citations are marked. Items 1–8, (EF), (SEG) and (D)^k are those of `conjectures/answered/invertibility-cores-exactness-r6-final-prompt-2026-12-22.md` (r6) and `k-core-by-homs.md`. All constructions are at sketch level.*
 
 ## 0. Outcome
 
@@ -50,7 +50,7 @@ This uses that the two sides are functors and that straightening is an equivalen
 
 **The coinductive model.** It is a full reflective subcategory of the ambient, closed under limits, and it contains I. So Z₀, Z₁, H_Z and the maps between them are the same in both, and (COLL) restricts. For cells one also needs (L(Z ⊗ Dᵏ))_ε = L(Z_ε ⊗ Dᵏ), with L the completion. X → LX is ∞-surjective, ∞-surjective maps are stable under pullback, (LX)_ε is complete, and L inverts ∞-surjective maps (Ozornova–Rovelli–Walde, arXiv:2603.11005, Lemma 5.28 to Corollary 5.31, as read in the r6 response check §5).
 
-**A second proof of soundness.** `conjectures/outbox/invertibility-cores-exactness-r6-collage.md` proves (COLL) in the coinductive ambient without two-variable straightening. It uses free bimodules, whose crossing object is a double comma, and then the bar resolution. Preservation at the higher levels of (CF-hom) is Lemma C of `reviews/cores-r6-partial-answer-check-2026-12-22.md` §1A: a map of lax commas induced by a morphism of cospans preserves the universal cells over a leg, at every level, when its comparison on that leg is invertible. `coll-ambient-homs.md` has a second reading of Lemma C and another proof of the same step. The remaining inputs are the ambient facts (h), (u), (n) listed there, Haugseng's bimodules over Δ^op_{/[1]}, and monadicity. All of it is at argument level.
+**A second proof of soundness.** `conjectures/answered/invertibility-cores-exactness-r6-collage-2026-12-22.md` proves (COLL) in the coinductive ambient without two-variable straightening. It uses free bimodules, whose crossing object is a double comma, and then the bar resolution. Preservation at the higher levels of (CF-hom) is Lemma C of `reviews/cores-r6-partial-answer-check-2026-12-22.md` §1A: a map of lax commas induced by a morphism of cospans preserves the universal cells over a leg, at every level, when its comparison on that leg is invertible. `coll-ambient-homs.md` has a second reading of Lemma C and another proof of the same step. The remaining inputs are the ambient facts (h), (u), (n) listed there, Haugseng's bimodules over Δ^op_{/[1]}, and monadicity. All of it is at argument level.
 
 *Cells in this proof.* It covers k-cells in the form used above, as maps out of Z ⊗ Dᵏ, with the crossing object of the whole cylinder. It does not show the other statement, marked "not claimed" above, about cells H_Z ⊗ Dᵏ → H_A. That one stays unclaimed, and the rule does not need it.
 
@@ -113,7 +113,7 @@ Density (D)^k is what (EF) gives by induction through homs at finite k. Converse
 
 ### 4.1 (COLL) as a lemma of the kernel, without SUB and without a core
 
-*Adapted from the researchers' note `conjectures/outbox/invertibility-cores-exactness-r6-collage-without-sub.md`, checked in `reviews/collage-without-sub-check-2026-12-22.md` (correct at argument level, R1–R6, which are included here).*
+*Adapted from the researchers' note `conjectures/answered/invertibility-cores-exactness-r6-collage-without-sub-2026-12-22.md`, checked in `reviews/collage-without-sub-check-2026-12-22.md` (correct at argument level, R1–R6, which are included here).*
 
 Propositions 1 and 2 use the core at two places: step 6 of Proposition 1 tests over Core(K(Z)), and the points of Z are sorted by Core(I). Neither is needed.
 

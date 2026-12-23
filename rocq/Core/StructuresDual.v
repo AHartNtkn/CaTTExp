@@ -321,11 +321,25 @@ Proof.
   apply existsb_exists. exists (var k). split; [|exact ux]. rewrite r_sub_list. change (var k) with (mt (var k)). now apply in_map.
 Qed.
 
+Lemma r_prod_sig : mC (prod_sig (K := K)) = prod_sig.
+Proof. unfold prod_sig. cbn. unfold directed. rewrite rev0. reflexivity. Qed.
+Lemma r_prod_source q E t : classify st same mm q E t = Some p_open -> prod_source st same q E t = true -> prod_source st same q (mC E) (mt t) = true.
+Proof.
+  intros c ps. destruct (classify_open st same mm _ _ _ c) as [_ oh].
+  destruct (open_head_elim st same mm same_sound _ _ _ oh) as (f & i & E' & s & -> & ns & se & oa).
+  rewrite (open_image f i E' s ns se). cbn [prod_source] in ps |- *. rewrite !andb_true_iff in ps |- *. destruct ps as [[hs es] n1].
+  apply (proj1 (proj2 (proj2 (eqb_sound K same same_sound)))) in es as ->. rewrite r_prod_sig. split; [split; [exact hs|apply (proj1 (proj2 (proj2 (eqb_refl K same same_refl))))]|].
+  rewrite r_sub_list, (filter_leaf_map q E (mC E)); [exact n1|]. intros a ia.
+  destruct (open_args_in same mm _ _ _ _ _ _ _ (length_sub_list s) oa ia) as [fa|la].
+  - apply negb_true_iff in fa. rewrite !carrier_leaf_fixed; [reflexivity|exact fa|now apply r_uses].
+  - destruct a as [k| |]; try discriminate. cbn [carrier_leaf] in la |- *. change (mt (var k)) with (@var K k). cbn [carrier_leaf]. now rewrite la, (r_sort_at _ _ _ la).
+Qed.
 (* The checks read only the ends Sr, Tg of the shape, which D maps as terms *)
 Lemma r_ends_ok first q E Sr Tg : ends_ok st same mm first q E Sr Tg = true -> ends_ok st same mm first q (mC E) (mt Sr) (mt Tg) = true.
 Proof.
   unfold ends_ok. destruct (classify st same mm q E Sr) as [p1|] eqn:c1; [|discriminate].
-  destruct (classify st same mm q E Tg) as [p2|] eqn:c2; [|destruct p1; discriminate]. now rewrite (r_classify _ _ _ _ c1), (r_classify _ _ _ _ c2).
+  destruct (classify st same mm q E Tg) as [p2|] eqn:c2; [|destruct p1; discriminate]. rewrite (r_classify _ _ _ _ c1), (r_classify _ _ _ _ c2).
+  destruct p2; try discriminate; destruct first, p1; auto; cbn [negb andb]; intros h; now apply r_prod_source.
 Qed.
 Lemma r_op_ends_ok first q E Sr Tg : op_ends_ok st same mm first q E Sr Tg = true -> op_ends_ok st same mm first q (mC E) (mt Sr) (mt Tg) = true.
 Proof.

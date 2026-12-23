@@ -80,6 +80,20 @@ Proof.
     now rewrite (am k (lookup_lt _ _ _ lk)).
   - pose proof (ext_below _ _ _ _ c) as dl. unfold ext_index. rewrite take_app by lia.
     rewrite (prefix_args_app q (S d) src tgt hm hc hm' hc') by (lia || (intros; split; [apply am|apply ac]; lia)). reflexivity.
+  - destruct (classify_open st same mm _ _ _ c) as [u oh].
+    destruct (open_head_elim st same mm same_sound _ _ _ oh) as (f & i & E' & s & et & _ & _ & oa).
+    assert (tops : open_top q E t = open_top q E0 t).
+    { rewrite et. cbn [open_top]. rewrite <- (map_id (sub_list s)) at 1. apply fold_leaf_top_map. intros a j _.
+      destruct a as [k| |]; [cbn [leaf_top]; now rewrite sort_at_app|reflexivity..]. }
+    assert (qe : q <= len E0).
+    { rewrite et in u. cbn [uses_from] in u. rewrite sub_uses_args in u. apply existsb_exists in u as [a [ia ua]].
+      destruct (open_args_in same mm _ _ _ _ _ _ _ (length_sub_list s) oa ia) as [fa|la]; [rewrite ua in fa; discriminate|].
+      destruct a as [k| |]; try discriminate. cbn [carrier_leaf] in la. pose proof (sort_at_len _ _ _ la).
+      cbn [uses_from] in ua. apply Nat.leb_le in ua. lia. }
+    pose proof (open_top_le q E0 t qe) as je. pose proof (fold_leaf_top_ge q E0 (sub_list s) q) as qj.
+    unfold open_index. rewrite tops, take_app by lia.
+    rewrite (prefix_args_app q (open_top q E0 t) src tgt hm hc hm' hc'); [reflexivity|exact je|].
+    intros k kj. split; [apply am|apply ac]; lia.
 Qed.
 Lemma all_parts_app q ts : all_parts st same mm q E ts = all_parts st same mm q E0 ts.
 Proof. induction ts as [|t ts IH]; [reflexivity|]. cbn [all_parts]. now rewrite classify_app, IH. Qed.

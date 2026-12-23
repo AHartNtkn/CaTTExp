@@ -34,13 +34,16 @@
      - last: the one source is a carrier, the linear case with one input; a list
        source has exactly one carrier and fixed objects at its other places
        (spec/kernel-summary.md §6, (K⃗, X, K⃗′ ▸ F)). For first every place is open.
-     - the target of a last entry may also be a former U of a first or last structure (μΔ′,
-       ∀Δ′ of the grammar) applied to carriers at its open parameters and to objects over Γ
-       at the others (`open_head`, `p_open`): X ⊗ V, X × V, ℕ over X. A parameter of Δ′ is
-       open if it is in no parameter's type and occurs only in the sources of a first Δ′, or
-       only in the targets of a last Δ′. One level: Δ′ is in the simplest form
-       (`nested_sig`, a signature by `nested_signature`). Not yet as a source (S(h) at it is
-       not built), and the lift cell there is the raw one.
+     - a former U of a first or last structure (μΔ′, ∀Δ′ of the grammar) applied to
+       carriers at its open parameters and to objects over Γ at the others (`open_head`,
+       `p_open`): X ⊗ V, X × V, ℕ over X. A parameter of Δ′ is open if it is in no
+       parameter's type and occurs only in the sources of a first Δ′, or only in the targets
+       of a last Δ′. One level: Δ′ is in the simplest form (`nested_sig`, a signature by
+       `nested_signature`). Such a former may be the target of a last entry, the source of a
+       first entry, and the source of a last entry when it is X × K (`prod_source`: the
+       product ∀(Z; p₁ : Z → A, p₂ : Z → B) with one carrier, X.N of the sheet at P := ⊤).
+       S(h) at it is 1⟨h⟩ by (nat) over the entries up to its last carrier (`open_index`).
+       It is not a place of a list, and the lift cell there is the raw one.
 
    Morphisms. (nat) and (nat-β) are over the context of (nat), Γ, σ, τ, h, a
    generic morphism h : σ → τ of structures of E. Their index displays C:
@@ -298,21 +301,30 @@ Proof. unfold classify. destruct t as [j|D A s|f ix s].
     destruct (ext_args (former f ix s)) as [[[[[? ?] ?] [k'| |]] [d'| |]]|]; try discriminate.
     destruct (_ && _); discriminate. Qed.
 
+(* X × K := ∀(Z; p₁ : Z → A, p₂ : Z → B) at a carrier X in one place and an object K over Γ in
+   the other: X.N of the sheet (spec/kernel-summary.md §6) at P := ⊤, N := K, which a last
+   entry may start from *)
+Definition prod_sig : Ctx K := fold_left extend [star; star; star; arr star (var 2) (var 0); arr star (var 2) (var 1)] empty.
+Definition prod_source q (E : Ctx K) (t : Tm K) : bool :=
+  match t with
+  | former h (d_ctx E' [] d_nil) s =>
+      same h (st (mk_st s_form false 2 2)) && eqb_ctx K same E' prod_sig && Nat.eqb (length (filter (carrier_leaf q E) (sub_list s))) 1
+  | _ => false
+  end.
+(* A former applied to carriers is a source of any first entry, and of a last entry when it is
+   X × K; and a target of a last entry *)
 Definition ends_ok (first : bool) q (E : Ctx K) (Sr Tg : Tm K) : bool :=
   match classify q E Sr, classify q E Tg with
   | Some _, Some (p_ext _ _) => false
-  | Some p_open, Some _ => false
-  | Some cs, Some ct => match (if first then ct else cs) with p_sort _ => true | p_ext _ _ => negb first | _ => false end
+  | Some cs, Some ct => match (if first then ct else cs) with
+      | p_sort _ => true | p_ext _ _ => negb first | p_open => negb first && prod_source q E Sr | p_const => false end
   | _, _ => false
   end.
-(* A former applied to carriers is a target of a last entry only, not yet a source, here
-   and for (nat): S(h) at it is not built.
-   (nat) is for every signature of the fragment. An extended carrier is never a target,
+(* (nat) is for every signature of the fragment. An extended carrier is never a target,
    and is a source only if ext (it is not, for a first signature with a base) *)
 Definition covariant_ends (ext : bool) q (E : Ctx K) (Sr Tg : Tm K) : bool :=
   match classify q E Sr, classify q E Tg with
   | Some _, Some (p_ext _ _) => false
-  | Some p_open, Some _ => false
   | Some (p_ext _ _), Some _ => ext
   | Some _, Some _ => true
   | _, _ => false
@@ -414,7 +426,7 @@ Proof.
   apply e. intros [j a] i. exact (in_combine_r _ _ _ _ i).
 Qed.
 Lemma open_head_map leaf fixed leaf' fixed' (g : Tm K -> Tm K) h E' s s' : sub_list s' = map g (sub_list s) ->
-  (forall a, fixed a = true -> fixed' (g a) = true) -> (forall a, leaf a = true -> leaf' (g a) = true) ->
+  (forall a, fixed a = true -> fixed' (g a) = true) -> (forall a, In a (sub_list s) -> leaf a = true -> leaf' (g a) = true) ->
   open_head leaf fixed (former h (d_ctx E' [] d_nil) s) = true -> open_head leaf' fixed' (former h (d_ctx E' [] d_nil) s') = true.
 Proof.
   intros e hf hl. assert (l : sub_len s' = sub_len s) by (rewrite <- !length_sub_list, e; apply length_map).
@@ -422,7 +434,7 @@ Proof.
   { intros f o. rewrite l. apply open_args_iff; [rewrite e, length_map; apply length_sub_list|]. intros j a ea.
     rewrite e, nth_error_map in ea. destruct (nth_error (sub_list s) j) as [a0|] eqn:e0; [|discriminate]. injection ea as <-.
     destruct (proj1 (open_args_iff leaf fixed f (sub_len s) E' (sub_list s) (length_sub_list s)) o j a0 e0) as [fa|[po la]];
-      [left; now apply hf|right; split; [exact po|now apply hl]]. }
+      [left; now apply hf|right; split; [exact po|apply hl; [exact (nth_error_In _ _ e0)|exact la]]]. }
   unfold open_head. rewrite l. intros x. apply existsb_exists in x as [f [i x]]. apply existsb_exists. exists f. split; [exact i|].
   rewrite !andb_true_iff in x |- *. destruct x as [[x y] z]. repeat split; [exact x|exact y|]. rewrite <- l. apply oa. exact z.
 Qed.
@@ -430,7 +442,7 @@ Lemma open_head_mono leaf fixed leaf' fixed' t : (forall a, fixed a = true -> fi
   open_head leaf fixed t = true -> open_head leaf' fixed' t = true.
 Proof.
   intros hf hl. destruct t as [|D A r|h ix r]; try discriminate. destruct ix as [|E' [|] [| | | |]| | |]; try discriminate.
-  apply (open_head_map leaf fixed leaf' fixed' (fun a => a)); [symmetry; apply map_id|exact hf|exact hl].
+  apply (open_head_map leaf fixed leaf' fixed' (fun a => a)); [symmetry; apply map_id|exact hf|intros a _; exact (hl a)].
 Qed.
 Lemma sub_list_compose r s : sub_list (compose r s) = map (fun t => subst_tm t s) (sub_list r).
 Proof. induction r as [|r IH t]; [reflexivity|]. cbn [compose sub_list]. now rewrite IH, map_app. Qed.
@@ -596,7 +608,8 @@ Definition mk_row ps ar res : row K := {| premises := ps; arity := ar; result :=
    source is over Γ *)
 Definition one (a : Tm K) : Tm K := unit_ star a.
 (* S(h) : S(A) → S(B) at a source S: h_X at a carrier, 1⟨h⟩ at an extended carrier (by (nat)
-   at C := (S(A) ▸ S(B)) over the entries up to d, at p := 1), nothing over Γ *)
+   at C := (S(A) ▸ S(B)) over the entries up to d, at p := 1) and at a former applied to
+   carriers (the same, over the entries up to its last variable), nothing over Γ *)
 Definition tsub q j : Sub K := extend_sub (ids q) j (j - q).
 Definition hv q j k : Tm K := var (j + (j - q) + (k - q)).
 Definition prefix_args q (E : Ctx K) e (src tgt : Sub K) (hm hc : nat -> Tm K) (p : Tm K) : Sub K :=
@@ -608,13 +621,61 @@ Definition prefix_args q (E : Ctx K) e (src tgt : Sub K) (hm hc : nat -> Tm K) (
     p.
 Definition ext_index q (E : Ctx K) d (Sr : Tm K) : Data K :=
   let j := S d in d_ctx (Brep.take j E) [] (d_ty (arr star Sr (subst_tm Sr (tsub q j))) d_nil).
+(* At a former applied to carriers, over the entries up to its last carrier *)
+Definition leaf_top q (E : Ctx K) (j : nat) (a : Tm K) : nat :=
+  match a with var k => if sort_at q E k then Nat.max j (S k) else j | _ => j end.
+Definition open_top q (E : Ctx K) (t : Tm K) : nat :=
+  match t with former _ _ s => fold_left (leaf_top q E) (sub_list s) q | _ => q end.
+Definition open_index q (E : Ctx K) (Sr : Tm K) : Data K :=
+  let j := open_top q E Sr in d_ctx (Brep.take j E) [] (d_ty (arr star Sr (subst_tm Sr (tsub q j))) d_nil).
 Definition shat q E (src tgt : Sub K) (hm hc : nat -> Tm K) (t : Tm K) : option (Tm K) :=
   match classify q E t with
   | Some (p_sort k) => Some (hm k)
   | Some (p_ext k d) =>
       Some (former (st (mk_st s_nat true q 0)) (ext_index q E d t) (prefix_args q E (S d) src tgt hm hc (one (subst_tm t src))))
+  | Some p_open =>
+      Some (former (st (mk_st s_nat true q 0)) (open_index q E t) (prefix_args q E (open_top q E t) src tgt hm hc (one (subst_tm t src))))
   | _ => None
   end.
+Lemma sub_uses_args q (s : Sub K) : sub_uses q s = existsb (uses_from q) (sub_list s).
+Proof. induction s as [|s IH t]; [reflexivity|]. cbn [sub_uses sub_list]. rewrite existsb_app, IH. cbn [existsb]. now rewrite orb_false_r. Qed.
+Lemma carrier_leaf_fixed q (E : Ctx K) a : uses_from q a = false -> carrier_leaf q E a = false.
+Proof. destruct a as [k| |]; [|reflexivity..]. cbn [uses_from carrier_leaf]. intros u. unfold sort_at. now rewrite u. Qed.
+Lemma filter_leaf_map q (E E' : Ctx K) (g : Tm K -> Tm K) l : (forall a, In a l -> carrier_leaf q E' (g a) = carrier_leaf q E a) ->
+  length (filter (carrier_leaf q E') (map g l)) = length (filter (carrier_leaf q E) l).
+Proof.
+  induction l as [|a l IH]; intros h; [reflexivity|]. cbn [map filter]. rewrite (h a (or_introl eq_refl)).
+  destruct (carrier_leaf q E a); cbn [length]; rewrite IH; auto; intros b i; exact (h b (or_intror i)).
+Qed.
+Lemma leaf_top_fixed q E j a : uses_from q a = false -> leaf_top q E j a = j.
+Proof.
+  destruct a as [k| |]; [|reflexivity..]. cbn [uses_from leaf_top]. intros u. unfold sort_at. now rewrite u.
+Qed.
+Lemma fold_leaf_top_map q E E' (g : Tm K -> Tm K) l j : (forall a j, In a l -> leaf_top q E' j (g a) = leaf_top q E j a) ->
+  fold_left (leaf_top q E') (map g l) j = fold_left (leaf_top q E) l j.
+Proof.
+  revert j. induction l as [|a l IH]; intros j h; [reflexivity|]. cbn [map fold_left]. rewrite (h a j (or_introl eq_refl)).
+  apply IH. intros b j' i. exact (h b j' (or_intror i)).
+Qed.
+Lemma fold_leaf_top_ge q E l j : j <= fold_left (leaf_top q E) l j.
+Proof.
+  revert j. induction l as [|a l IH]; intros j; [reflexivity|]. cbn [fold_left]. etransitivity; [|apply IH].
+  destruct a as [k| |]; cbn [leaf_top]; [destruct (sort_at q E k)|..]; lia.
+Qed.
+Lemma fold_leaf_top_in q E l j k : In (var k) l -> sort_at q E k = true -> k < fold_left (leaf_top q E) l j.
+Proof.
+  revert j. induction l as [|a l IH]; intros j i so; [destruct i|]. cbn [fold_left]. destruct i as [->|i]; [|now apply IH].
+  eapply Nat.lt_le_trans; [|apply fold_leaf_top_ge]. cbn [leaf_top]. rewrite so. lia.
+Qed.
+Lemma fold_leaf_top_le q E l j n : j <= n -> (forall k, sort_at q E k = true -> k < n) -> fold_left (leaf_top q E) l j <= n.
+Proof.
+  revert j. induction l as [|a l IH]; intros j jn h; [exact jn|]. cbn [fold_left]. apply IH; [|exact h].
+  destruct a as [k| |]; cbn [leaf_top]; [destruct (sort_at q E k) eqn:so; [specialize (h k so); lia|]|..]; exact jn.
+Qed.
+Lemma sort_at_len q (E : Ctx K) k : sort_at q E k = true -> k < len E.
+Proof. unfold sort_at. destruct (lookup E k) eqn:l; [intros _; exact (lookup_below _ _ _ l)|now rewrite andb_false_r]. Qed.
+Lemma open_top_le q (E : Ctx K) t : q <= len E -> open_top q E t <= len E.
+Proof. intros qe. destruct t as [| |h ix s]; cbn [open_top]; [exact qe..|]. apply fold_leaf_top_le; [exact qe|apply sort_at_len]. Qed.
 Definition whisk q E (src tgt : Sub K) (hm hc : nat -> Tm K) (A : Ty K) (c : Tm K) : Tm K :=
   match cshape_of A with
   | Some (c_op Sr Tg) =>
@@ -720,7 +781,7 @@ Definition usual_index q (E : Ctx K) e (A : Ty K) : Data K :=
 Definition usual_cell q (E : Ctx K) e (A : Ty K) (src tgt : Sub K) (hm hc : nat -> Tm K) : Tm K :=
   match A with
   | arr star Sr Tg =>
-      if match classify q E Sr with Some (p_ext _ _) | None => true | _ => false end ||
+      if match classify q E Sr with Some (p_ext _ _) | Some p_open | None => true | _ => false end ||
          match classify q E Tg with Some p_open => true | _ => false end then hc e else
       let n := S e in let Ee := Brep.take n E in
       let p := whisk q Ee (ids n) (ids n) (fun k => one (var k)) (one_at q Ee) A (var e) in

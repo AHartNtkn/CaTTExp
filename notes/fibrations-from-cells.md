@@ -1,30 +1,34 @@
 # Commas, free fibrations, cocone families and Yoneda, from (lift) at cells
 
-*2026-12-23, ledger S113, S114. By "Find unbiased rules for the kernel", at the coordinator's request. Argument level, **unread**. It assumes (lift) and (unit) at cells of cones (`cells-of-structures.md` §5), with the correction of §1 below. I = ⟦D¹⟧. In diagrammatic order f ; g is f first. A cell of the cone (a, b, r : a → b) from f to f′ is (k_a, k_b, φ : f ; k_b → k_a ; f′).*
+*2026-12-23, ledger S113, S114. By "Find unbiased rules for the kernel", at the coordinator's request. Argument level, **read and correct** (`reviews/fibrations-from-cells-check-2026-12-23.md`; its F-1 to F-4 are written in). It assumes (lift) and (unit) at arrows into a limit (sheet §6, `cells-of-structures.md` §5). I = ⟦D¹⟧. In diagrammatic order f ; g is f first. A cell of the cone (a, b, r : a → b) from f to f′ is (k_a, k_b, φ : f ; k_b → k_a ; f′).*
 
 ## 0. Outcome
 
-1. **The definition needs one correction.** At an entry whose source is N ×_P X, a k-cell of cones must not be "a k-cell between the values". With that text the rule is unsound (§1). The correction costs nothing.
+1. **Every arrow built here is of one of the two kinds that the rule allows** (§1): a filled square at a cell entry with source X, or a map out of (W, I). An earlier text of the rule was unsound at sources N ×_P X. That is corrected.
 2. With Fib(X) in the ℓ-form, these are fibrations, with ℓ and c as terms: 1_X, the free fibration T Y, comma projections of both variances, base changes, composites, and the family of cocones M of `pointwise-kan-extension.md` (§§3, 4).
 3. **Yoneda** follows, for every parameter (§5).
 4. So no row of `wanted-results.md` §3.2a waits for item 1 there. Item 2 is §5.3 of `cells-of-structures.md` (§6).
 
-## 1. A correction to the definition of a k-cell of cones
+## 1. Which arrows the rule gives
 
-> *Applied 2026-12-23.* `cells-of-structures.md` §5 now has the new clause only at cell entries with source X. An operation keeps its value at the apex (W, ⟦Dᵏ⟧), as the correction below asks, and this is derived from (lift) for maps.
+Let U be the limit of a cone. An arrow between two maps W → U can be given in two ways.
+- **(M), a map out of (W, I).** It is a cone with apex (W, I) and the given ends. This is (lift) for maps with (shape), and it holds for every kind of entry. At an entry with source S(X) the value is a term with source S(W ⊗ I).
+- **(A), the new clause.** At a last entry r that is a cell with source X, it is an arrow κ of the limit without r, and a cell that fills the square of κ and r.
 
-`cells-of-structures.md` §5.1 says that at an operation k_e is a k-cell between the values. This is right for an entry with source (L, X, R), with the cell in the gap where X stands. It is wrong for a source A × X, and more generally N ×_P X.
+| Arrow below | Entries | Kind |
+|---|---|---|
+| lifts of T Y and commas, and the inverse of P (§3) | y, x operations; f : q y → x a cell with source X | (M) at y and x, (A) at f |
+| base change (§3) | x, e operations; i of type ≡ with source X | (M), and (A) at i |
+| the squares (1, g), (g, 1), (1, g, 1) in C (§4) | [I, C] and its version for [2]: a, b operations, r a cell with source X | (A) |
+| arrows of M (§4) | b, c operations; m a **directed** cell with source E ×_B X, and Inv entries with source Q ×_B X | **(M) only**: m̂ is a term with source E ×_B (W ⊗ I) |
+| transport R_v, τ (§4) | terms of the fibration E, along the squares above | – |
 
-*Counterexample.* A\ᵐC = ∀(e : A × W → C). An arrow between two maps ⊤ → A\ᵐC is a map A × I → C, a transformation with invertible squares. A cell between the values f, g : A → C is a map A ⊗ I → C, with lax squares. If (lift) made an arrow [k] from every such k, with υ ∘ [k] ≡ k, then every lax transformation would be pseudo. In Cat_ω this is false, already for A = C = I ⊗ I or for the universal 2-cell.
+So no arrow here uses (A) at an entry with source N ×_P X.
 
-*A second problem of the same kind.* If κ moves the map b : X → P, the two values have different sources N ×_P W, over b and over b′, and a cell between them has no type.
+*Why it must not.* Take A\ᵐC = ∀(e : A × W → C). An arrow between two points of it is a map A × I → C, a transformation with invertible squares. If every cell between the values f, g : A → C gave an arrow, every lax transformation would be pseudo.
 
-> **Correction.** At an entry whose linear source is N ×_P X, the component of a k-cell is the value of the entry at the apex (W, ⟦Dᵏ⟧): a term with source N ×_P (W ⊗ ⟦Dᵏ⟧), over κ, with the given ends. At an entry whose linear source is X, it is as in §5.1.
-
-- For P = ⊤ this is a k-cell between the values whose mixed cells against N are invertible.
-- It is sound: both descriptions of a k-cell W → U are true at their entries, and U is built entry by entry.
-- It loses nothing. All that §5.3 there derives comes from entries with source X.
-- Theorem R §4.13, soundness and canonicity should use this definition. (Fib(F, F′) and Map_Y have sources (W, E), which are of the first kind.)
+**Directed cell entries with such a source cannot be curried.** `cells-of-structures.md` §5.2 says that a cell r : u → v between maps A × X → T is a cell with source X into the function object. For type ≡ this is right. For type → it is not: r is a map (A × X) ⊗ I → T, lax along A, and a cell between maps X → A\ᵐT is a map A × (X ⊗ I) → T, pseudo along A. The entry m of M is of this kind, since it is lax along the fibres of E. The same holds for a cell in the last gap of (X, E ▸ T), whose curried form stands in the gap between X and E.
+- *What to do instead:* r is an **operation** S(X) → [⟦Dʲ⟧, T], with its ends given by entries of type ≡. Those can be curried. So such an entry needs only (M), and nothing is lost.
 
 *Two facts used below.* (i) A cell of cones is composed component by component, and υ carries composites to composites up to coherence. (ii) Two cells W → U with components joined by ≡, moved along the earlier ones, are joined: contract the components, and use (unit).
 
@@ -40,7 +44,7 @@ P goes from α ↓ E to the object of (t = (e, f), e″, h : e → e″, b : cod
 **Lemma 1 (naturality).** Let w : t → t′ be an arrow of T E whose 2-cell is invertible. Then the interchange cell σ_w of ℓ with w, from w_E ; ℓ_{t′} to ℓ_t ; α(w), is invertible.
 *Proof.*
 1. By Inv(P) at ⊤ (with a parameter) there is v : α t → α t′ with ℓ_t ; v ≡ w_E ; ℓ_{t′}, over cod w. Read σ_w as a 2-cell ℓ_t ; v → ℓ_t ; α(w). P is an equivalence on 2-cells, so σ_w ≡ ℓ_t ▹ τ for a unique τ : v → α(w).
-2. Inv(P) at the parameter I, at the point w : I → T E and at v : I → E: the square from w_E to v with sides ℓ_t, ℓ_{t′} and filler ≡ has a unique factor through ℓ_w. The factor is a square from α(w) to v with sides ≡ 1, that is, a cell τ′ : α(w) → v with σ_w ; (ℓ_t ▹ τ′) ≡ 1.
+2. Inv(P) at the parameter I, at the point w : I → T E and at v : I → E. The target of P is a pseudo pullback, so the X-part has to be joined to the 2-cell of w by a cell of type ≡. This is where that 2-cell has to be invertible. So the square from w_E to v with sides ℓ_t, ℓ_{t′} and filler ≡ has a unique factor through ℓ_w. The factor is a square from α(w) to v with sides ≡ 1, that is, a cell τ′ : α(w) → v with σ_w ; (ℓ_t ▹ τ′) ≡ 1.
 3. So ℓ_t ▹ (τ ; τ′) ≡ 1, and τ ; τ′ ≡ 1. Then τ′ ; τ is sent by ℓ_w to σ_w ; (ℓ_t ▹ τ′) ; (ℓ_t ▹ τ) ≡ ℓ_t ▹ τ ≡ σ_w, and so is 1. By uniqueness at the parameter I, τ′ ; τ ≡ 1. ∎
 
 **Lemma 2 (composition).** ℓ_{(e,f)} ; ℓ_{(f_!e, g)} has the property P over f ; g. So g_! f_! e ≅ (f ; g)_! e. *Proof.* P for the composite is the composite of the two P's, by associativity. ∎
@@ -79,7 +83,7 @@ Notation of `pointwise-kan-extension.md` §1: E = f ↓ B, and M = ∀(b, c, m :
 
     m̂ : pr ; d → pr ; k̂     between maps Y_w → C,     Y_w := E ×_B (W ⊗ I) along ŵ : W ⊗ I → B,
 
-with ends m and m″, and with invertible square at ρ. Hats are the multimaps (W, I ▸ –). For a path (w, v) of two arrows let Y_{w,v} := E ×_B (W ⊗ [2]). Since E → B is a fibration, it is the pushout of Y_w and Y_v along the middle fibre. The composite of two arrows of M is the restriction to the long edge.
+with ends m and m″, and with invertible square at ρ. Hats are the multimaps (W, I ▸ –). For a path (w, v) of two arrows let Y_{w,v} := E ×_B (W ⊗ [2]). Since E → B is a fibration, it is the pushout of Y_w and Y_v along the middle fibre: ⟦[2]⟧ = I ⊔_⊤ I, W ⊗ – preserves this pushout, and so does pulling back along the fibration E → B ((U1) of `universality-new-kernel.md` at ≡). The composite of two arrows of M is the restriction to the long edge.
 
 **Squares used.** By (lift) at cells, for paths in an object C the arrows between two paths are given by components and 2-cells. I write (k₀, k₁) for the square with components k₀, k₁ and an identity or a composition as 2-cell, and (k₀, k₁, k₂) for a path of length 2. Two such with the same components are joined, by (unit).
 
@@ -110,7 +114,7 @@ The lifts over C have b constant and those over B have c constant, and g ∘ (v_
 *Proof.*
 1. *The extension.* For g : Y → E over X put ĝ(y, f) := α(g y, f). It is over X by o.
 2. *It is a map of fibrations.* That is, ĝ(ℓ_{((y,f),f′)}) has the property P. The arrow w := (1, f′) : (g y, f) → (g y, f ; f′) of T E has a coherence as 2-cell. So by Lemma 1, ℓ_{(gy, f)} ; α(w) ≡ ℓ_{(gy, f;f′)}. By Lemma 2 and uniqueness, α(w) is the lift of f′ at α(g y, f), up to an invertible cell.
-3. *ĝ ∘ s ≡ g.* α(e, 1) ≡ e, because ℓ_{(e,1)} is invertible: 1_e also has the property P over an identity.
+3. *ĝ ∘ s ≅ g.* α(e, 1) ≅ e by ℓ_{(e,1)}, which is invertible: 1_e also has the property P over an identity.
 4. *Uniqueness.* Let h be a map of fibrations T Y → E. The arrow ℓ_{((y,1),f)} : (y, 1) → (y, f) of T Y is sent by h to an arrow h(s y) → h(y, f) over f with the property P. This is one cell between maps out of T Y. By P at the parameter T Y it factors through ℓ_{(h s y, f)} by a cell α(h s y, f) → h(y, f) over X, and this cell is invertible, since both have the property. So h ≡ (h ∘ s)^.
 5. *Parameters.* With W on the left the same terms are used at W ⊗ T Y, with the projection to T Y. The property P is stated for every parameter. So the two maps of objects are inverse to each other. ∎
 
@@ -120,7 +124,7 @@ The lifts over C have b constant and those over B have c constant, and g ∘ (v_
 
 ## 6. What this frees
 
-*Where "a fibration over an object that is not a groupoid" was needed,* the instances in `wanted-results.md` §3.2a are 1_X, comma projections, the free fibration and base changes. All are in §3. So item 1 there is settled, given the rule. Item 2 (disks, homs) is `cells-of-structures.md` §5.3: its entries have source X, so the correction of §1 does not touch it.
+*Where "a fibration over an object that is not a groupoid" was needed,* the instances in `wanted-results.md` §3.2a are 1_X, comma projections, the free fibration and base changes. All are in §3. So item 1 there is settled, given the rule. Item 2 (disks, homs) is `cells-of-structures.md` §5.3: its entries have source X, so the new clause applies to it.
 
 | Freed by | Rows |
 |---|---|
@@ -130,9 +134,6 @@ The lifts over C have b constant and those over B have c constant, and g ∘ (v_
 
 I looked for what each row waited for, as listed in §3.2a. I did not read the proofs of the rows again. **All of this is conditional on the rule being adopted,** and on its canonicity and naturality.
 
-## 7. To check
+## 7. Status
 
-1. §1: the counterexample and the correction. "Make the kernel uniform in CaTT style" owns the definition.
-2. Lemma 1. It replaces the entry "u pseudo", and is the step where a wrong type would show.
-3. Propositions 4 and 5: the pairs on Y_{w,v}, and "Two such with the same components are joined".
-4. §5, point 5.
+Read on 2026-12-23 (the review named at the top): §1 in its earlier form, Lemma 1, Propositions 1, 4, 5 and §5. In Proposition 5 not every edge was redone. **Unread:** the table of §1 and its paragraph on currying.

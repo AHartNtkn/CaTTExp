@@ -19,7 +19,7 @@ If the spec and a note disagree, that is a bug in one of them. It is recorded in
 | 6 | [`06-limits-representables.md`](06-limits-representables.md) | Limits (BREP with empty bound part), representables, colimits as initial models | kernel extension |
 | 7 | [`07-free-objects.md`](07-free-objects.md) | Free objects ⟦Γ⟧ = μ(Δ_Γ) and their derived rules; one sort for objects and shapes | kernel extension |
 | 8 | [`08-closed-structure.md`](08-closed-structure.md) | Gray biclosed rules, pseudo gaps and (×-out), marked evaluation A\ᵐC | kernel extension |
-| 9 | [`09-ordinary-math.md`](09-ordinary-math.md) | Ordinary mathematics: descent (DESC), BREP and the derived INIT, h-levels, and what they derive | kernel extension |
+| 9 | [`09-ordinary-math.md`](09-ordinary-math.md) | Ordinary mathematics: BREP and the derived INIT, h-levels, and what they derive (descent was removed, ledger S107) | kernel extension |
 
 ## The two layers
 

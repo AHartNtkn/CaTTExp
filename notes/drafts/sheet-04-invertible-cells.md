@@ -37,12 +37,4 @@ Induction along c : a ≡ b, inverses, composites, and closure of invertibility 
 
 ---
 
-## Edits elsewhere on the sheet
-
-- **§1, syntax.** The line "refl_a | ind(…) | comp(…) | path(…) | path°(…)" becomes "coh_{Δ, A; Θ, A₀, ρ}[σ] | cohβ(…) | eqv(…) | eqv°(…)".
-- **§2.** "Every variable of Δ is an object or an arrow" becomes "Cells of type ≡ in Δ are contracted first (§4)". "Coherence-case cells are invertible, by the witness `coh`" becomes "In the coherence case the type may be t ≡ u".
-- **§8, (SLOT-coh).** The item on cells labelled `inv` goes, and σ needs no i. In its place: "Cells of type ≡ in Π are contracted first (§4)". The paragraph **Gaps** becomes: "All arrows in Π and in the type are in the last gap, with one exception: Π₀ may be the cells of one multimap, all in one gap g, with the type in the same gap. So 1_a and |c| exist in every gap, and invertible cells are central (§11)."
-- **§8, (A1), (C1′), (CONN).** "(witness `const`)" goes. Each gives an element of Inv of the map or square.
-- **§6, (LIFT).** One row more: θ : R u ≡ R u′ gives a cell u ≡ u′, with its comparison. Comparison cells have type ≡.
-- **§11, closure.** "From (refl), (ind) and (path)" becomes "From (coh), (coh′), (coh-β) and (eqv)". Add (ind) and comp to the list of derived rules, with the statement of Proposition 3.3.1 of chapter 3.
-- **§10, trusted base.** The row "refl, (ind), (path)" becomes a row for (coh′), (coh-β) and (eqv), with the state of the Rocq encoding.
+The edits elsewhere on the sheet are in `switch_invertible_cells.py`.

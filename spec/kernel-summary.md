@@ -109,7 +109,7 @@ Index contexts, positive contexts and pasting contexts have no variables of type
 
 ## 5. Operation symbols and opaque definitions (ch. 1 §1.6)
 
-An operation symbol h has an arity context Γ_h, a type A_h and a decidable validity test. Its rule is (op). The kernel has no primitive ones: the opaque definitions below are all of them. (The symbols of descent and transport went with the fibration types, 2026-12-23; ledger S107.)
+An operation symbol h has an arity context Γ_h, a type A_h and a decidable validity test. Its rule is (op). The kernel has no primitive ones: the opaque definitions below are all of them. (The symbols of descent and transport went with the fibration types, 2026-12-23; ledger S108.)
 
 A user cannot add an assumption to the signature. Assumptions are context variables. A user can add an **opaque definition**: a constant, possibly with parameters, whose type is checked once and whose body no rule can see. It is an operation symbol o. All that a rule can read about it is its arity Δ_o and its type B_o, which may mention earlier opaque definitions. A new body of the same type leaves every use of o valid. Data about o, such as its invertibility or an object datum, are exported as further opaque definitions.
 
@@ -225,7 +225,7 @@ At k = 0 it gives abs(t) and β_t : abs(t)|_{Y_g} ≅ t.
 
 ## 7. Fibrations and descent (removed)
 
-The fibration types (Cocart, Cart, Dist, DistPres, CC), their projections and instances, certificates and (fib), descent (DESC₀, DESC_{k+1}, DESC-univ, both variances) and transport along lax cells ((FIB-tr), (tr-mark), (tr-lift)) were removed on 2026-12-23 (ledger S107). They had been added because no finite list of entries could state a cocartesian fibration, and that is not accepted as a reason for a primitive. What is wanted back, about ω-categories, is listed as open questions in `notes/open-issues.md` (S107). The candidate replacement states a cocartesian fibration as finite data: an algebra α : p ↓ X → E over X with α ∘ η ≡ 1 and the canonical cell α · ρ invertible (`descent-from-algebras.md` §1).
+The fibration types (Cocart, Cart, Dist, DistPres, CC), their projections and instances, certificates and (fib), descent (DESC₀, DESC_{k+1}, DESC-univ, both variances) and transport along lax cells ((FIB-tr), (tr-mark), (tr-lift)) were removed on 2026-12-23 (ledger S108). They had been added because no finite list of entries could state a cocartesian fibration, and that is not accepted as a reason for a primitive. What is wanted back, about ω-categories, is listed as open questions in `notes/open-issues.md` (S108). The candidate replacement states a cocartesian fibration as finite data: an algebra α : p ↓ X → E over X with α ∘ η ≡ 1 and the canonical cell α · ρ invertible (`descent-from-algebras.md` §1).
 
 ## 8. Multimaps and the closed structure (ch. 8)
 
@@ -287,7 +287,7 @@ Coherence insertion, tactics and every other producer of kernel terms are untrus
 | §8: (A1), (C1′), (CONN) | no | no |
 | §9: `trunc n` | no | a filler term at every use: the declared one, or one built from it (T-lim at n ≤ −1, T-cum from registered lemmas); every other derived case is refused. A coherence head's substitution does not keep the filler |
 
-Beyond the kernel, the native checker still decides object marks by a judgment and reads them in (OBJ-k) and (OBJ-seg) (row §4 above), drops a coherence head's `trunc n` filler from its substitution, and accepts (DESC₀) over discrete colimits of groupoids, which was removed from the kernel with the fibration types (ledger S107) (`checker/README.md`, "What the checker accepts beyond the kernel"). SUB, the separate inverses and η, the (T-init) clause and the truncation witness atoms are gone from it.
+Beyond the kernel, the native checker still decides object marks by a judgment and reads them in (OBJ-k) and (OBJ-seg) (row §4 above), drops a coherence head's `trunc n` filler from its substitution, and accepts (DESC₀) over discrete colimits of groupoids, which was removed from the kernel with the fibration types (ledger S108) (`checker/README.md`, "What the checker accepts beyond the kernel"). SUB, the separate inverses and η, the (T-init) clause and the truncation witness atoms are gone from it.
 
 ## 11. Derived rules and definitions (not part of the kernel)
 
@@ -338,9 +338,9 @@ Core(Y) := lim( Y --η--> (Y ⊗ ⟦D¹⟧)/⟦D¹⟧ <--j-- ⟦D¹⟧\ᵐ(Y ⊗
 ```
 So every map W → Y that sends the arrows of W to invertible cells factors through Core(Y), essentially uniquely. That Core(Y) is itself a groupoid is no longer derived (§ "Lost" below).
 
-### Lost with the fibration types (open, ledger S107)
+### Lost with the fibration types (open, ledger S108)
 
-These were derived from the fibration types, (FIB-tr), (tr-lift) or descent, which are gone (§7). They are not derived now, and no rule or derivation may use them. Each wanted one is an open question in `notes/open-issues.md` (S107); `notes/without-fibration-types.md` sorts them by whether a finite notion of transport could give them back.
+These were derived from the fibration types, (FIB-tr), (tr-lift) or descent, which are gone (§7). They are not derived now, and no rule or derivation may use them. Each wanted one is an open question in `notes/open-issues.md` (S108); `notes/without-fibration-types.md` sorts them by whether a finite notion of transport could give them back.
 - **Tests at points:** (GLB), cells tested at points and arrows; (EQ-pt), equivalences tested at points; (INV-pt); Lemma GM; cells over a groupoid; Theorem C (components at points).
 - **The core:** (CORE-tail), (CORE-grpd) (Core(Y) is a groupoid), the homs of a suspension, and the k-cores T_k(Y), k ≥ 2.
 - **Gaps:** the source clause with the groupoid in the right block (Lemma A1), the target clause, use_k at every gap for k ≥ 2.

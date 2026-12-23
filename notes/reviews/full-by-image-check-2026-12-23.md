@@ -86,3 +86,13 @@ The author has since replaced (eq) by (gen): Inv(Img(ι_B) → B), with arity B 
 | Adopt (img) and (gen) as two operations | "Make the kernel uniform in CaTT style" |
 | A model with (img) and without (gen), or a derivation of one from the other with the rest | this thread, low priority |
 | The outbox prompt `full-subobjects-on-points.md` | **withdrawn**, moved to `archive/conjectures/retired/` |
+
+## 6. Second version (PR 2845): §§4–5, and §2B of `core-and-points-operations.md`
+
+- **§4, tests on varying objects.** The universal X with k : X → K and s, s′ : X ×_K C → X ×_K A over X, with cells of type ≡.
+  - *Legal as a cone* once the shape (F) of `wanted-results.md` §4 is admitted. The source X ×_K C is a finite limit of the sort with fixed objects, so it is `acc`, and the target X ×_K A is `lim`. Without (F) it is not a present cone shape. The note says this.
+  - *Sound.* Over a groupoid K, Cat_ω/K ≃ Fun(K, Cat_ω), so – ×_K C preserves colimits, has a right adjoint, and the functor of data is representable. The same holds stagewise in presheaf models. ✓
+  - *Monic* over K: inverse data with separate left and right inverses is a property. ✓
+  - *The graph example* is correct, and it is a genuine wanted use of (img). It is now in §3 of `full-image-and-core-draft.md`.
+- **§5, (C1′) kept as an operation without its label.** Correct. Both uses (natural transformations as maps out of A × ⟦D¹⟧, and functors into a groupoid) are wanted results.
+- **§2B, Core by its universal property.** Its derivation of (CORE-uni) for a general W from (gen) is correct, with one step to spell out. In step 1 an invertible h ∘ a between the images of two maps into Core(Y) lifts to Core(Y) because invertible cells are cells of type ≡, and *mono* makes ι an equivalence on paths. That is what "its two ends agree in Core(Y) by mono" should say. ✓

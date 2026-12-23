@@ -180,7 +180,7 @@ The three rows have had one second reading (2026-12-23), which found no error.
 
 **Side condition and decision procedure.** There is none beyond typing. pr(q) names the point q, so nothing is searched for, and a body that ignores x is harmless: Full(L; x. Inv(t)) with t not mentioning x has pr(q) : Inv(t) at every point q. *(The former rule read the point off the marked cell, and needed the condition that x occurs in c; ledger S93.)* Every coherence the rule builds (the composites w ; h and ι ∘ ⟨h⟩) has a pure, operation-free pasting context and type, and operation symbols occur only in its substitution (chapter 1, §1.4; ledger S69).
 
-*Invertibility on F at maps* (for F := Full(L; x. Inv(x ; α)), α ps, h = u ; ι: h ; α `inv`) was derived from (INV-pt) (`notes/collage-rule.md` §5, Corollary), and is **not derived** since the removal of the fibration types (ledger S107).
+*Invertibility on F at maps* (for F := Full(L; x. Inv(x ; α)), α ps, h = u ; ι: h ; α `inv`) was derived from (INV-pt) (`notes/collage-rule.md` §5, Corollary), and is **not derived** since the removal of the fibration types (ledger S108).
 
 (`notes/rule-replacements.md` Part A; checked in `notes/reviews/inv-pt-full-mark-merge-check-2026-12-22.md`; ledger E26.)
 
@@ -206,7 +206,7 @@ Core(Y) := lim( Y --η--> (Y ⊗ I)/I <--j-- I\ᵐ(Y ⊗ I) ),     ι := pr₁ :
 ```
 It is the **all-marked** limit over the cospan, the pullback of §6.5. With the unmarked limit, the lax pullback, it is not the core. η is the unit of the cylinder. j is the comparison from the marked residual to the cotensor, built from the marked evaluation e^m by the (×-out) cut, the swap and κ (`notes/groupoid-core.md` §1.6, "Auxiliary terms"). No primitive rule mentions Core.
 
-**Derived rules.** Each is a derivation from limits, chapter 8's rows (×-out) and marked evaluation, (MIX-intro), closure and `conj` for `mix`, (S-conj) and (LIFT-inv). (CORE-uni), (CORE-cons) and (CORE-η) keep their proofs. (CORE-tail) and (CORE-grpd) used DESC₀, DESC₁ with DJ-cocart_L and (FIB-tr) (`notes/collage-rule.md` §8.4), and are **not derived** since the removal of the fibration types (ledger S107); whether Core(Y) is a groupoid by the remaining rules is an open question there. It reduces to: ι ∘ θ invertible for cells θ into Core(Y) (`notes/reviews/without-fibration-types-check-2026-12-23.md`). None uses (EQ-pt), (INV-pt), FULL or an object mark defined from Core.
+**Derived rules.** Each is a derivation from limits, chapter 8's rows (×-out) and marked evaluation, (MIX-intro), closure and `conj` for `mix`, (S-conj) and (LIFT-inv). (CORE-uni), (CORE-cons) and (CORE-η) keep their proofs. (CORE-tail) and (CORE-grpd) used DESC₀, DESC₁ with DJ-cocart_L and (FIB-tr) (`notes/collage-rule.md` §8.4), and are **not derived** since the removal of the fibration types (ledger S108); whether Core(Y) is a groupoid by the remaining rules is an open question there. It reduces to: ι ∘ θ invertible for cells θ into Core(Y) (`notes/reviews/without-fibration-types-check-2026-12-23.md`). None uses (EQ-pt), (INV-pt), FULL or an object mark defined from Core.
 ```
 (CORE-uni)   h : W → Y,   Γ, X : ⋆, α : a generic 1-cell of 𝒦(X, W) ⊢ an element of Inv(h ∘ α)
              ⟹  ⟨h⟩ : W → Core(Y),   ε_h : ι ∘ ⟨h⟩ ⇒ h,  inv
@@ -218,17 +218,17 @@ It is the **all-marked** limit over the cospan, the pullback of §6.5. With the 
 
 *Order of definitions.* The rows and `mix` come first, then Core(Y) with (CORE-uni), (CORE-cons) and (CORE-η).
 
-*Universal property.* Every map from an object with a `grpd_1` datum factors through Core(Y), by use_1 and (CORE-uni). That every cell of Core(Y) above level 0 is `inv`, so that Core(Y) is the coreflection of Y into `grpd_1` objects, is **not derived** since the removal of the fibration types (ledger S107).
+*Universal property.* Every map from an object with a `grpd_1` datum factors through Core(Y), by use_1 and (CORE-uni). That every cell of Core(Y) above level 0 is `inv`, so that Core(Y) is the coreflection of Y into `grpd_1` objects, is **not derived** since the removal of the fibration types (ledger S108).
 
 *Why the core is not one of the lax-functorial formers.* It does not act on non-invertible transformations (`notes/groupoid-core.md` Proposition N1; test case **Agda-checked**, `Descent/WideSemantic`). The definition uses the oplax-functorial – ⊗ I and –/I and the marked residual, which is not lax-functorial.
 
 **Semantics.** In Cat_ω, Core(Y) is the maximal sub-∞-groupoid (`groupoid-core.md` §1.4, Theorem P, independently checked). The derived rules hold wherever the rules they use hold: in the coinductive model, in the marked gluing, and in C (`notes/kernel-soundness.md` §53.2; no cell of type ≡ comes from an infinite tower, chapter 3, §3.2). The duality D_S sends Core(Y) to Core(Y^D).
 
-**Uses.** (O-colim) and (O-init-g) at k = 1 computed their data by (CORE-uni); both are **not derived** since the removal of the fibration types (ledger S107). The (∞,1) coend in A ↦ A^lax (§9.8, not part of the system) uses Core.
+**Uses.** (O-colim) and (O-init-g) at k = 1 computed their data by (CORE-uni); both are **not derived** since the removal of the fibration types (ledger S108). The (∞,1) coend in A ↦ A^lax (§9.8, not part of the system) uses Core.
 
 **Status.** The rules are derivations at argument level, checked. Agda: `Descent/WideSemantic` for the universal property in locally posetal 2-categories. The binder former `Binder/Sub` encodes a former that the kernel no longer has. Its results are about that former. Rocq: no comprehension former.
 
-**The k-cores, k ≥ 2** (formerly from (EQ-pt), `notes/k-core-theorem.md`): T_k(Y) with t : T_k(Y) → Y, through which every map sending cells of level ≥ k to `inv` cells factors. **Not derived** since the removal of the fibration types (ledger S107).
+**The k-cores, k ≥ 2** (formerly from (EQ-pt), `notes/k-core-theorem.md`): T_k(Y) with t : T_k(Y) → Y, through which every map sending cells of level ≥ k to `inv` cells factors. **Not derived** since the removal of the fibration types (ledger S108).
 
 ## 6.10 Abstraction over the points of a groupoid (G-abs)
 
@@ -246,5 +246,5 @@ LIFT₀ gives, for a section t of P_g → Y_g in Γ, g, a section abs(t) of P �
 - *Sound in Cat_ω.* G is a space, so it is the colimit of its points. Y = colim_g Y_g, because pullback along Y → G preserves colimits over a groupoid. So the sections of P → Y are the limit over g ∈ G of the sections of the fibres. A term in Γ, g is a family over G, functorial along its paths, and so it is an element of that limit.
 - *G grpd_1 is needed.* At G = ⟦D¹⟧, with P = Y = G and fibres ⊤, ⊤, the conclusion fails.
 - *Admissible* for finitely presented G. Its content is at abstract G such as Core(C).
-- *Uses.* Sections and inverses over groupoid bases. Example: a map over G with an inverse at the generic point has an inverse over G (two uses, the second through the marked cotensor and (INV-pt)). The second use goes through (INV-pt), which is **not derived** since the removal of the fibration types (ledger S107).
+- *Uses.* Sections and inverses over groupoid bases. Example: a map over G with an inverse at the generic point has an inverse over G (two uses, the second through the marked cotensor and (INV-pt)). The second use goes through (INV-pt), which is **not derived** since the removal of the fibration types (ledger S108).
 - *Reading of terms.* A term judgment in Γ, g denotes a family functorial along the paths of G. A rule may read a term at a point variable of a groupoid pointwise only if the type of the term is a property. The premises Inv(…) are properties, and no other rule reads a term that way. This is a condition on every rule added later. What this asks of the soundness proof of each term rule is in `notes/kernel-soundness.md` §44.3.

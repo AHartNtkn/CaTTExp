@@ -8,7 +8,7 @@ The test for a rule is Anthony's: it must give a result that we want. This note 
 
 1. **No wanted result was found that needs a rule about a generic point.** The rules in question are (W), (wh), (G-abs), and (EQ-pt), (INV-pt), (T-hom-pt) as they are stated now. Each of them has a version that speaks of a *family of objects* instead of one arbitrary object, and that version is enough (§1). For groupoids, the version with families is trivial.
 2. **Most of what is missing needs one thing: transport and descent.** ΩS¹ ≃ ℤ, disjoint coproducts, effective quotients, "ℕ is a set", Yoneda, and gluing of families all wait for it.
-3. **One more statement is wanted:** *an ω-category is determined by its objects and all the arrows between them.* It gives "fully faithful and essentially surjective implies equivalence". It can be an operation with one argument, called (obj) in §2. It might also follow from transport and descent, if these include the lax case.
+3. **One more statement is wanted:** *an ω-category is determined by its objects and all the arrows between them.* It gives "fully faithful and essentially surjective implies equivalence". It can be an operation with one argument, called (gen), §2. It might also follow from transport and descent, if these include the lax case.
 4. **Two smaller needs:** that the core of an object is a groupoid, and function objects between the members of a family (§4).
 
 ## 1. "For every object" as one map
@@ -37,30 +37,32 @@ In the cases I looked at, the second proof is the first one written with b : G �
 | Lemma GM: a monic map to a groupoid that lifts every point is invertible | a monic map with a section | nothing, it is known |
 | (INV-grpd), cells over a groupoid | the same as (W) | nothing |
 | (G-abs): a section over a groupoid from its value at a point | the value on the family 1_G is the section | nothing |
-| (EQ-pt): fully faithful, and every object lifts | Core(W) → W lifts through v : J → W | (obj), §2 |
-| (INV-pt): a pseudo cell between maps W → Z that is invertible at every object | it is invertible after restriction to Core(W) | (obj), §2 |
-| (T-hom-pt): C is an n-category if its homs are (n−1)-categories | the homs over Core(C) × Core(C) | (obj), and transport in both directions |
+| (EQ-pt): fully faithful, and every object lifts | Core(W) → W lifts through v : J → W | (gen), §2 |
+| (INV-pt): a pseudo cell between maps W → Z that is invertible at every object | it is invertible after restriction to Core(W) | (gen), §2 |
+| (T-hom-pt): C is an n-category if its homs are (n−1)-categories | the homs over Core(C) × Core(C) | (gen), and transport in both directions |
 
-*Limits of this.* The rewriting from the left column to the right is done by the user, or by the surface. It is not automatic in one case: a construction at b that uses functions *out of* an object depending on b (§4). There is also one use inside the kernel's own theory for which I have no version with families: moving an invertible cell past a groupoid on its right (§5).
+*Limits of this.* The rewriting from the left column to the right is done by the user, or by the surface. It is not automatic in one case: a construction at b that uses functions *out of* an object depending on b (§4). There is also one use inside the kernel's own theory for which I have no version with families: moving an invertible cell past a groupoid on its right (§5.1).
 
 ## 2. Objects and all arrows determine an ω-category
 
 Write ι : Core(W) → W for the collection of objects of W, and Img(ι) for the full image of `full-by-image.md` §1: the initial object over W that contains the objects of W and has all arrows of W between them.
 
+*This is the operation (gen) of `core-and-points-operations.md` §2A, found there and in `reviews/full-by-image-check-2026-12-23.md` §4 independently. An earlier version of this note called it (obj).*
+
 ```
-(obj)   arity:   W : ⋆
+(gen)   arity:   W : ⋆
         type:    Inv( Img(ι) → W )
 ```
 In words: W has no more in it than its objects and the arrows between them.
 
-> **Proposition 1.** Given (obj): if v : J → W is fully faithful and Core(W) → W lifts through v, then v is an equivalence. Conversely, this statement gives (obj).
+> **Proposition 1.** Given (gen): if v : J → W is fully faithful and Core(W) → W lifts through v, then v is an equivalence. Conversely, this statement gives (gen).
 
 *Proof.*
-- J is fully faithful over W and receives Core(W). So it has the structure that Img(ι) is the initial example of. This gives a map Img(ι) → J over W, and by (obj) a map s : W → J with v s ≅ 1.
+- J is fully faithful over W and receives Core(W). So it has the structure that Img(ι) is the initial example of. This gives a map Img(ι) → J over W, and by (gen) a map s : W → J with v s ≅ 1.
 - A fully faithful map is monic, by lifting the equivalence between two images, its inverse and the cancellations (`eq-pt-derivation.md` §3). From v s v ≅ v we get s v ≅ 1.
 - Conversely, Img(ι) → W is fully faithful by its construction, and Core(W) lifts to it, also by construction. ∎
 
-> **Proposition 2.** Given (obj): a pseudo cell α between maps W → Z that is invertible on Core(W) is invertible.
+> **Proposition 2.** Given (gen): a pseudo cell α between maps W → Z that is invertible on Core(W) is invertible.
 
 *Proof.* This is Proposition 3 of `collage-rule.md` §5, with one change. There J → W is the part of W on which α is invertible. It is shown to be fully faithful by the calculus of invertible cells, which the reduced kernel has. Step 4 there lifts a generic point. Here ι lifts, because ι ; α is invertible. Then use Proposition 1 in place of (EQ-pt). ∎
 
@@ -70,14 +72,14 @@ In words: W has no more in it than its objects and the arrows between them.
 - a functor into a full subcategory is a functor whose values lie in it (`full-by-image.md` §3, where it replaces (EQ-pt)).
 
 *Is it a new rule?* Statements of this kind were derived in the old kernel, by gluing over an arrow. `collage-rule.md` §4 records that the pseudo half of descent cannot give it, and that the lax half does. So:
-- if the new transport and descent include gluing over a **lax** arrow, (obj) may be a lemma. The old proof has to be redone, because some of its steps test at points;
-- if they do not, (obj) is one operation with one argument, no binder and no FULL.
+- if the new transport and descent include gluing over a **lax** arrow, (gen) may be a lemma. The old proof has to be redone, because some of its steps test at points;
+- if they do not, (gen) is one operation with one argument, no binder and no FULL.
 
 It is true in the reference model. It is also true in the model of `without-fibration-types.md` §3, so that model is no reason to expect it to be independent of transport.
 
 ## 3. The list
 
-**Yes**: the reduced kernel proves it. **T**: needs transport and descent. **O**: needs (obj). **C**: needs "the core is a groupoid". **F**: needs function objects between the members of a family.
+**Yes**: the reduced kernel proves it. **T**: needs transport and descent. **O**: needs (gen). **C**: needs "the core is a groupoid". **F**: needs function objects between the members of a family.
 
 ### Composition and constructions
 
@@ -113,7 +115,7 @@ It is true in the reference model. It is also true in the model of `without-fibr
 | ℕ is a groupoid | recursion gives ℕ → Core(ℕ), with composite 1 on ℕ | **C** only |
 | ℕ, ℤ, Bool are sets | 0 ≠ 1 | **T**: descent over ⊤ ⊔ ⊤. In posets ⊤ ⊔ ⊤ is ⊤, so limits and colimits alone do not give it |
 | Limits of n-categories are n-categories; homs lower the level | | Yes |
-| Functions into a set form a set | sequences ℕ → ℚ | Yes for A\C and for ×, since the new cells stay in the last slot. For C/A see §5 |
+| Functions into a set form a set | sequences ℕ → ℚ | Yes for A\C and for ×, since the new cells stay in the last slot. For C/A see §5.1 |
 | An object is an n-category if its homs are (n−1)-categories | ⟦D¹⟧ is a category | for a groupoid, Yes. In general **O** and **T**, both directions |
 | Pasting diagrams of dimension n are n-categories; a free category on a graph is a category | | **T**, and the row above |
 | The (∞,k)-core for k ≥ 2 | the (∞,1)-part of an ω-category | **O** and **T** |
@@ -129,44 +131,69 @@ It is true in the reference model. It is also true in the model of `without-fibr
 | Families by recursion on ℕ, with known fibres | Aⁿ | **T**, over a set |
 | The Yoneda lemma | maps of families out of a ↓ C | **T**, already to state it |
 | Left Kan extension along f, as a comma followed by a localisation | | the object: Yes. That it is the Kan extension: **T** |
-| Full subcategory on the objects with a property | commutative monoids | FULL, or (img) of `full-by-image.md` with (obj) |
+| Full subcategory on the objects with a property | commutative monoids | FULL, or (img) of `full-by-image.md` with (gen) |
 | The object of finite sets classifies families of finite sets | | **T**, and **F** unless the base is a set or built from finitely many cells |
-| BAut(F) classifies families with fibre F, F an n-type | | **T** and **F** |
+| BAut(F) classifies families with fibre F, F an n-type | | **T** and **F**. Building BAut(F) also uses an estimate about joins (J2), which are general pushouts, so it is the part most at risk |
 
 *Not wanted from the kernel:* objects of all sets, of all presheaves, or of truth values. There are no universes.
 
 ## 4. The two smaller needs
 
-**C: the core is a groupoid.** Without it, "groupoid" and "maps into the core" do not match, and ℕ is not known to be a groupoid. The old proof used one fact about suspensions: the arrows of ΣY from its first pole to its second are Y. This is a case of descent. Whether it follows from less is O2 of `without-fibration-types.md`, which is open.
+**C: the core is a groupoid.** Without it, "groupoid" and "maps into the core" do not match, and ℕ is not known to be a groupoid. The old proof used gluing over a suspension. *There is now a proposal that needs no gluing* (`core-and-points-operations.md` §2C, unchecked by another thread; I read it and found no error). Core(Y) is the limit whose cones over W are the maps |W| → Y, with |W| the free groupoid on W. That it is a groupoid is then immediate: |W ⊗ D¹| and |W| are the same, because a groupoid does not see the extra arrow.
 
 **F: functions between the members of a family.** For families A and C over a groupoid G, the object over G whose fibre at g is the function object from A_g to C_g. The kernel has it when A does not depend on g, and, given descent, when G is a set. The general form is wanted for two reasons:
 - *Isomorphisms between the members of two families.* They are what a map into BAut(F) consists of.
 - *The rewriting of §1.* A proof about one object b may use functions out of A_b. Its version with families uses F.
 
-It is a universal property: maps W → Π over G are maps W ×_G A → C over G. So it would be one more shape of cone for BREP, with an entry whose source is the pullback W ×_G A. It is sound for a groupoid G, and it is (EXP) of `collage-rule.md` §6 in its smallest form. Nothing else in this note asks for a new shape of cone.
+It is a universal property: maps W → Π over G are maps W ×_G A → C over G. So it would be one more shape of cone for BREP, with an entry whose source is the pullback W ×_G A. It is sound for a groupoid G, and it is (EXP) of `collage-rule.md` §6 in its smallest form. The owner of (J1), "Extend classifiers and fibration colimits", confirms that this shape is sound, with the condition that G is a groupoid, and that it is enough for (J1) and for the comparison map of BAut(F).
+
+**C and F are the same extension.** In both, an entry of a cone has as its source something built from W: |W|, or W ×_G A. The Gray and the ordinary function objects are of this kind too: A ⊗ W and A × W. The condition is that the construction preserves colimits in W. A syntactic form of it is open (`core-and-points-operations.md` §4).
 
 ## 5. What this says about the open questions
 
 | Question | Answer from the wanted end |
 |---|---|
-| Which test at points should the kernel have? (O3) | None. Use families, and (obj) if transport does not give it |
+| Which test at points should the kernel have? (O3) | None. Use families, and (gen) if transport does not give it |
 | Does (EQ-pt) give (wh), or the other way round? (O4) | No longer needed. (wh) has no use in the version with families |
 | Is (G-abs) needed? | No wanted result needs it |
 | Is (T-hom-pt) needed? | The version with families is. Step 1 of its proof (`rule-replacements.md` B.3), the one that used (G-abs), becomes the premise. Lemmas D⁺ and D⁻ (B.2 there) already assume an inverse over Core(W), and the point test in their step 1 becomes Proposition 2 above |
-| What must the new transport do? | Give the rows marked T: gluing over a finite colimit, transport in both directions, homs of ΣY and of a graph. If it also glues over a lax arrow, try to derive (obj) |
+| What must the new transport do? | Give the rows marked T: gluing over a finite colimit, transport in both directions, homs of ΣY and of a graph. If it also glues over a lax arrow, try to derive (gen) |
 
-**One use of points that I could not rewrite.** Let U be a groupoid. For U on the left, the comparison U ⊗ D¹ → U × D¹ is invertible by the present rules. For U on the right, D¹ ⊗ U → D¹ × U, the known proof looks at one point of U and then uses Lemma GM. It is wanted for this: functors into a groupoid form a groupoid also for the other function object, C/A. It is true in the model of `without-fibration-types.md` §3, so it may follow from transport. If it does not, it is a statement about all groupoids and can be one operation.
+### 5.1 The one use of points that is left
+
+Let U be a groupoid. For U on the left, the comparison U ⊗ W → U × W is invertible by the present rules. For U on the right, the known proof (Lemma A1 of `reviews/components-test-check-2026-12-23.md` §3) looks at one point of a groupoid and then uses Lemma GM. The version with families does not help here: the family stands on the wrong side of D¹, and moving it across is the claim itself.
+
+*What it is wanted for.* Functors into a groupoid form a groupoid also for the other function object, C/A. More generally, a cell into a groupoid is invertible in every slot, and not only in the last one.
+
+**One operation is enough.**
+```
+(cen)   arity:   W, K : ⋆,  the grpd_1 data of K
+        type:    Inv( κ : W ⊗ K → W × K )
+```
+In words: a groupoid on the right has no direction to interchange with.
+
+> **Proposition 3.** Given (cen), every cell (X, ⟦Dʲ⟧, Y ▸ C) into a groupoid C is invertible, for j ≥ 1. Conversely, this gives (cen).
+
+*Proof.* X\C is a groupoid, so take X = ⊤. Let G := ⟦Dʲ⟧\C, with evaluation e : (⟦Dʲ⟧, G ▸ C). An arrow of G is a cell (⟦Dʲ⟧, V, ⟦D¹⟧ ▸ C) in the last slot, so G is a groupoid.
+1. By (cen) at K := G, e comes from a map e′ : ⟦Dʲ⟧ × G → C.
+2. Swap the factors and restrict to (G, ⟦Dʲ⟧ ▸ C). This is a cell in the last slot, so it is invertible, and it is joined to the degenerate cell on its source face.
+3. Maps out of a product are determined by their restriction along κ, so e′ is joined to a map that forgets the top cell of ⟦Dʲ⟧. Hence so is e.
+4. So the identity of G factors through the degenerate cells, and so does every Y → G. By (S-conj) every cell (⟦Dʲ⟧, Y ▸ C) is invertible.
+
+The converse is the source clause of spec §8.1, whose factor on the side of K is then invertible. ∎
+
+(cen) is true in the reference model and in the model of `without-fibration-types.md` §3. So it may follow from the new descent. In a model the reason is that a groupoid is glued from its points. I have no derivation. No row of §3 needs it, except function objects on the other side, and there a user can take A\C, which has the result. **So (cen) should not be added now.** The kernel can stay without it until a result needs it.
 
 ## 6. What to check
 
-1. Propositions 1 and 2, and that Img(ι) → W is a legal signature.
+1. Propositions 1 to 3, and that Img(ι) → W is a legal signature.
 2. The rows marked Yes that are not in a vignette: limits and homs of n-categories, functions into a set, and "ℕ is a groupoid" from C.
 3. The claim of §0.1 is a survey and not a theorem. A wanted result that is missing here, and that needs a point, would refute it.
 
 | Open | Owner |
 |---|---|
-| (obj) from the new transport and descent | "Settle the kernel mark judgment", with this thread |
-| C, from less than descent (O2) | "Check the strict inner interchange proof" |
-| D¹ ⊗ U ≃ D¹ × U for a groupoid U without points | this thread |
+| (gen) from the new transport and descent | "Settle the kernel mark judgment", with this thread |
+| C: a check of `core-and-points-operations.md` §2C, and the syntactic condition on entries | "Check the strict inner interchange proof" |
+| (cen) from the new descent | this thread, once there is a form of descent |
 | F as a shape of cone for BREP | "Extend classifiers and fibration colimits" |
 | An independent check of this note | to be asked from the coordinator |

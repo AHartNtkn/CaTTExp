@@ -267,7 +267,8 @@ Hypothesis presupposed : forall w G t A, fitting sig w G -> oktm w G t A -> okty
 (* The side condition of T accepts a well typed coherence only if its context has
    no cells above its own dimension.
 
-   This is argued on paper for the kernel's tables, and not proved. It is false
+   This is proved in CoherenceDim.v for tables without shapes, so without (DES),
+   and argued on paper for the kernel's tables with (DES). It is false
    for some tables [kit]: a table can give a head a [shape] of higher dimension
    than the head has. So the lemma is about tables where it holds. *)
 Hypothesis coherence_dim : forall D A t u i B, pasting D -> okty (alone D) D (arr A t u) ->

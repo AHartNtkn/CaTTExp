@@ -117,7 +117,7 @@ Proof.
       * unfold Typing.premises_at, argument_world, parameter_marks, granted, has_mark. cbn [given].
         rewrite existsb_app. apply orb_true_iff. left. apply has_mark_at. exists tag.
         split; [|apply mark_test_refl]. apply filter_In. split; [exact required|now apply Nat.ltb_lt].
-      * destruct tag as [| |g|]; try exact I. destruct (kept i g ltac:(lia) required) as (g' & le & yes).
+      * destruct tag as [| |g| |]; try exact I. destruct (kept i g ltac:(lia) required) as (g' & le & yes).
         apply object_ok_at. exists g'. split; [exact le|]. unfold grades.
         replace (tm_scoped _ (var i)) with true.
         -- cbn [Typing.premises_at argument_world ambient values subst_tm]. now rewrite lookup_compose by lia.

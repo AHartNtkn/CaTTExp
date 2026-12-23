@@ -85,6 +85,11 @@ Proposition G of `full-any-mark.md` makes every FULL rule sound in strict models
 
 ### 4.3 SUB (S_inv) and the object datum
 
+> **SUB is no longer a rule (spec PR 2294, kernel K_A).** Its soundness below and in §10.3, §10.6 is kept as a record. What the current rules need is the meaning of the data, which no longer goes through SUB:
+> - `grpd_k` is the cotensor datum (s_C : C_kC → C_{k−1}C, ε_C : d_C ∘ s_C ⇒ 1 `inv`). It exists iff C ∈ Cat_{k−1}, and its space is contractible (`grpd-k-cotensor.md` §1, from the checked answer filed in `grpd-datum.md` §7.1.4). Its use rule at level k is Lemma U there, a substitution at the universal cell, with F2. (O-colim) and (O-init-g) use that the k-core is a coreflection in 𝒱; in the kernel it is the term T_k (`groupoid-core.md` §1.31, `k-core-theorem.md`).
+> - `linv_p` is the datum over V_d(C) = Full([⟦Dᵈ⟧, C]; θ.(λ ∘ θ) inv), d < p. V_d(C) is a full sub-object (FULL's soundness, §4.2 and §10.2), and the datum, a section of it, exists iff every cell of C of level 1 ≤ d < p is invertible (`groupoid-core.md` §1.30).
+> - Core(Y) and its rules are derived (spec §6.9), so they need no soundness of their own.
+
 S_inv profiles are invertibility profiles (spec §6.9, adopted 2026-12-22). Proposition W of `groupoid-core.md` §2.2 proves every SUB rule sound for strict Cat_ω and the locally posetal models, with the tail read as coinductive invertibility. Its SUB-uni step uses Lemma L and the collapse q of `grpd-locality.md` §9.3′. Lemma L is a sketch there; F1 and F4 now supply its inputs in the coinductively complete theory, and F4's "only if" half is Lemma L. Its "factors through a sub-object iff on cells" step needs, in (∞,ω), that the selected cells at each level form a union of components of the cell space, contain every invertible cell and are closed under composition. An invertibility profile gives that: F2 for closure, and repleteness because invertibility is invariant under invertible cells. The mark clauses (SUB-mark) and (SUB-tail) with their term hooks (whiskers α ▹ (u ; v′), and left whiskers x ▹ (α ▹ v), spec §6.9) are sound by the spec's conjugation-by-associators argument together with F2. **[cited, proved for strict models; proved in ∞Cat^coind in §10.3, every invertibility profile.]**
 
 **The datum's meaning [proved, given §10.3 and the retract argument of `grpd-datum.md` §5].** With the k-core C^{≃k} = Sub(C; [], …, []; inv):
@@ -111,7 +116,7 @@ So the datum holds iff every cell of hom-dimension ≥ k into C is invertible, i
 Reading: §1.2. Gap marks sit in chapter 8's multimap judgment. Proposition C′ does not yet interpret that judgment (S40, multimap judgment; `residuals-unary.md` §9, R5). So this section proves the clauses sound for the semantic reading of multimaps as maps out of Gray tensors, and it becomes part of C′(b) when S40 does. Each clause of spec §8.1:
 - *declared*: definition of a point. **[proved here.]**
 - *target (graded)*: Theorem 1.3 of `conjectures/answered/gray-cartesian-locality-classes-2026-12-15.md` (verified 2026-12-15) with C1′, and the exponential-ideal step (Campion Thm 3.14). **[cited, verified.]**
-- *source*: `vestigial-review.md` Prop. 9.3 (κ_{A,W} an equivalence when an input is an ∞-groupoid), stated for the coinductively complete model. **[cited, proved there.]**
+- *source*: `vestigial-review.md` Prop. 9.3 (κ_{A,W} an equivalence when A or W is an ∞-groupoid), stated for the coinductively complete model. A and W are the whole blocks ⊗P and ⊗Q, so the clause asks for `grpd_1` at every input of one block; a tensor of ∞-groupoids is one. (Spec §8.1 asked for one input until 2026-12-23, which is unsound: `reviews/proof-versus-spec-conditions-2026-12-23.md` F1.) **[cited, proved there.]**
 - *closure*: precomposition with any map preserves "inverts every mixed cell", since mixed cells go to mixed cells or to their whiskerings, which F2 keeps invertible. A multi-input cut into a block enlarges the block, and the mixed cells of the larger block include the old ones. The clause's last part, that every cut along κ produces the mark, is C1′: κ inverts the mixed cells. **[proved here, with C1′ cited.]**
 - *cells*: a reading convention, not a rule that concludes a mark from endpoints. **[nothing to prove.]**
 - *(MIX-intro)*: two-sided Lemma L with the collapses q_{k,1}, q_{1,k} (`no-go-reexamined.md` §1.6, independent check §4.5). The citation owed there is completeness of the two Campion models. For the coinductive model it is F1 (and F4 for the two-sided form), and for the inductive one F1⁻. **[cited, checked; both halves of the citation supplied.]**
@@ -178,6 +183,8 @@ Proposition C′ needs (b): each clause of (VAR), (CST), (HEAD), (COH) is sound 
 2026-12-22, third independent reviewer agent, on §10.5 (Lemma R1): **CORRECT WITH FIXES**, all applied: mapping spaces via a simplicial frame and point spaces as iterated Kan fibres (not Theorem L); completeness of the homs, not of Y; fillers chosen by sections of the solution fibrations, jointly for packages contractible only as a whole (DES towers, LIFT with β), which makes every term a simplicial map and fixes the induction; paths in the total cell space with moving boundary; Y presents the univalent 𝒱; INIT/DESC conditional; S defined on the Θ-space object space.
 
 ## 10. FULL and SUB in the reference model [proved here; scope and inputs in §10.4]
+
+*SUB is no longer a rule (spec PR 2294). Its parts of this section are kept as a record; FULL's parts are current. The core is derived and the k-cores are terms, so they need no former row.*
 
 Propositions G (`full-any-mark.md`) and W (`groupoid-core.md` §2.2) are proved for strict models: factorisation through a strict sub-ω-category is checked on cells, and ε is an identity. This section proves the same rules in the reference instance 𝒱 = ∞Cat^coind with Fun^lax homs, for the readings of §1.2. Present ∞Cat^coind as the full subcategory of complete Segal Θ-spaces that are local for the coinductive collapses ℰⁿ → Dⁿ⁻¹ (Campion Def. 1.33; ORW Def. 5.25; Rezk's Θ-spaces). "Mono" means a monomorphism: Map(A, C) → Map(A, B) is an inclusion of path components for every A. Following the spec's lax convention, a level-k cell of Fun^lax(W, B) is a map W ⊗ Dᵏ → B, so a mono induces monos on every Fun^lax(W, −).
 
@@ -301,7 +308,7 @@ Some primitive formers state their universal property as lifts against a compari
 | SUB (higher) and (SUB-cons) (§6.9) | ι ∘ − onto Adm_J(W), mono | ⟨β⟩, ē |
 | DESC_{k+1} (§9.2), every marking μ | R_μ, mono (§11.2) | v |
 | (G-abs) at k ≥ 1 (§6.10) | restriction Sect(P → Y) → Sect_g(P_g → Y_g) | the lifts of G-abs |
-| (tr-lift) at k ≥ 1 (§9.2) | R_{s,T} | its fillers |
+| (tr-lift) at k ≥ 1 (§9.2) | R_{χ,T′}, χ distinguished | its fillers |
 
 Several formers are derived through BREP: FREE, INIT (Proposition B.1), colimits (initial models, §6.3), and the localisation of §9.7, which is a pushout. Their lifting cells are Λ-terms, so (LAM-inv) covers them, with body-cell premises. They need no clause of their own. The clause is:
 
@@ -336,7 +343,7 @@ Several formers are derived through BREP: FREE, INIT (Proposition B.1), colimits
 
 **The rows G-abs and tr** *[added 2026-12-22, ledger S88(d); argued, checked by "Settle the kernel mark judgment"].* Both rows admit every θ, so LIFT holds at every level and case (a) applies.
 - *G-abs.* Y is a limit over the space G of the section spaces of the fibres. A cell of a limit is invertible iff its components are. So "θ inv" judged in Γ, g, at the generic point, says that θ is invertible in Y. This uses that G is `grpd_1`: every arrow of G is invertible, so the lax naturality cells of a cell of Y are too. Over a base like D¹, a cell that is `inv` at each point need not be invertible, which is the (INV-pt) collapse of E26. The conclusion is a mark in Γ and not a new term, so the standing constraint of spec §6.10 is not touched.
-- *tr.* X and Y are categories of 2-cells between fixed maps, so for k ≥ 1 θ is a cell of dimension k + 2 of the kernel, and its mark is the judgment. At k = 0, θ is an object of Y, a 2-cell over c. R_{s,T} is an equivalence between categories whose objects are lax 2-cells, and this says nothing about whether the 2-cell R⁻¹θ is invertible as a 2-cell. That mark is (tr-cc), and (LIFT-inv) must not be read at k = 0.
+- *tr.* X and Y are categories of 2-cells between fixed maps, so for k ≥ 1 θ is a cell of dimension k + 2 of the kernel, and its mark is the judgment. At k = 0, θ is an object of Y, a 2-cell over c. R_{χ,T′} is an equivalence between categories whose objects are lax 2-cells, and this says nothing about whether the 2-cell R⁻¹θ is invertible as a 2-cell. That mark is the derived (tr-cc), at a distinguished θ, and (LIFT-inv) must not be read at k = 0.
 - *Why the clause is needed.* The cell that joins two lifts of one θ, and η for G-abs, are lifts at k = 1 of `inv` cells. Without the clause, LIFT gives inverses for them up to further lifts at every level, but no finite derivation of the mark.
 
 *Check (2026-12-22, independent reviewer agent): CORRECT WITH FIXES, applied.*
@@ -471,7 +478,7 @@ The following do not depend on Lemma T in C:
 | (OP-inv) | γ a functor; Steiner decomposition of T; F2 | holds. The decomposition is strict (F3_C) |
 | (OP-ps) | F3, Lemma 2.1, (PS-fac), F2 | holds |
 | (COH-inv) | the contractible fibre of ε_Δ, F2 | holds, given §38's model (the fibre is contractible in the model, independently of completeness) |
-| (OBJ-k), no gap | the Cat_{k−1} reading | holds with F4_C, which gives the reading at every W. The datum reading: §4.3, whose proofs use (SUB) and F2 only |
+| (OBJ-k), no gap | the Cat_{k−1} reading | holds with F4_C, which gives the reading at every W. The datum reading: the cotensor datum's meaning (§4.3's box, `grpd-k-cotensor.md` §1) and F2; no SUB |
 | (OBJ-k), at a gap | the exponential ideal | holds with F4_C (cited, confirmed) |
 | (OBJ-seg) | (OBJ-k), Lemma 2.1 | holds, as (OBJ-k) does |
 | (mark), (CST), (HEAD), (opq-mark) | condition (a) of C′ | hold, given §38's fillers |

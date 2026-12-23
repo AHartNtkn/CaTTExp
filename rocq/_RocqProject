@@ -90,6 +90,7 @@ Kernel/BrepResults.v
 Kernel/BrepFuel.v
 Kernel/BrepDerived.v
 Kernel/FunPasting.v
+Kernel/HRUnitPaste.v
 Kernel/EndsIota.v
 Kernel/Full.v
 Kernel/FullMark.v
@@ -189,6 +190,7 @@ Surface/WordExamples.v
 Surface/Equivalence.v
 Surface/Index.v
 Surface/Collapse.v
+Surface/CoherenceDim.v
 Equiv/Syntax.v
 Equiv/Rules.v
 Equiv/Catt.v

@@ -1,6 +1,6 @@
 # What (G-abs) is still needed for
 
-*2026-12-23, ledger E28. Thread "Check the strict inner interchange proof". Argument level. It starts from the researchers' note `conjectures/answered/g-abs-and-proof-relevant-schemes.md` (the Note). The Note is checked: §§2–5 in `reviews/g-abs-germ-separation-check-2026-12-23.md`, §7 in `reviews/g-abs-section-7-check-2026-12-23.md`. **All sections are checked:** §§2–4 in `reviews/g-abs-uses-check-2026-12-23.md` (N1–N4 applied), §6 in `reviews/g-abs-uses-s6-check-2026-12-23.md`, §§5 and 7 in `reviews/g-abs-uses-s5-s7-check-2026-12-23.md` (P1–P3, W1 and W2 applied). Unchecked are only the paragraphs marked so in §§3.1 and 7.*
+*2026-12-23, ledger E28. Thread "Check the strict inner interchange proof". Argument level. It starts from the researchers' note `conjectures/answered/g-abs-and-proof-relevant-schemes.md` (the Note). The Note is checked: §§2–5 in `reviews/g-abs-germ-separation-check-2026-12-23.md`, §7 in `reviews/g-abs-section-7-check-2026-12-23.md`. **All sections are checked:** §§2–4 in `reviews/g-abs-uses-check-2026-12-23.md` (N1–N4 applied), §6 in `reviews/g-abs-uses-s6-check-2026-12-23.md`, §§5 and 7 in `reviews/g-abs-uses-s5-s7-check-2026-12-23.md` (P1–P3, W1 and W2 applied). Unchecked are §9 and the paragraph on ℕ in §3.1.*
 
 ## 0. Outcome
 
@@ -84,9 +84,11 @@ So if the reading of the inner-gap step passes:
 - (W) is needed only for statements about `trunc`. The cores, the marks and descent do not need it.
 - Pasting objects may not need it either. `truncation-of-initial-models.md` has an argued proof of (O-pd) without (T-hom-pt).
 
-*What (T-hom-pt) needs exactly* [unchecked]. For a groupoid X it is the statement **(T)**: if the paths between generic points of X are (n−1)-truncated, then X is n-truncated. (W) implies (T). Conversely (T) implies (W) when B is truncated: apply (T) from the top level down to P, which becomes truncated, and use the truncated case of §7. Whether (T) is weaker than (W) in general is open.
+*What (T-hom-pt) needs exactly* (checked, `reviews/pointwise-equivalences-known-facts-check-2026-12-23.md`). For a groupoid X it is the statement **(T)**: if the paths between generic points of X are (n−1)-truncated, then X is n-truncated. (W) implies (T). Conversely (T) implies (W) when B is truncated: by induction on the truncation level of B the paths of P are truncated, so P is by (T), and then use the truncated case of §7. Whether (T) is weaker than (W) in general is open.
 
-R §6 and R §7 (sections when the arrow comparison is fully faithful, and maps over G with complemented diagonal) are results beyond these uses. They replace none of the rows.
+R §6 and R §7 (sections when the arrow comparison is fully faithful, and maps over G with complemented diagonal) are results beyond these uses. They replace none of the rows. Both are checked (`reviews/g-abs-fixed-marks-s6-s7-check-2026-12-23.md`, F1–F4).
+
+*F4 there: ℕ has a complemented diagonal* [unchecked]. Put A := 1 ⊔ ℕ ⊔ ℕ and let e : ℕ × A → ℕ² send (n, ∗) to (n, n), (n, l k) to (n, n+1+k) and (n, r k) to (n+1+k, n). ℕ × A is the initial object with a map from A and an endomorphism, by recursion with parameters, and e commutes with this structure, ℕ² having A → ℕ² and s × s. By recursion on both variables there is d : ℕ² → ℕ × A with d(0, 0) = (0, ∗), d(0, m+1) = (0, l m), d(m+1, 0) = (0, r m) and d(sm, sn) = (s × 1) d(m, n). The nested recursion is legal through the residual ℕ\(–). Then d e ≡ 1 by uniqueness of maps out of ℕ × A, and e d ≡ 1 by uniqueness of the recursion on both variables. So ℕ² ≃ ℕ ⊔ (ℕ ⊔ ℕ) × ℕ, with the diagonal as the first part.
 
 **No rule changes until that reading is in.** If it fails, the replacement is (INV-grpd) for maps.
 
@@ -163,7 +165,7 @@ So no proof can derive (G-abs) from these rules uniformly in the term t. This se
 - *Monic p over G, with B `grpd_k` for a numeral k.* Here (W) is not needed. The induction hypothesis keeps the form "over a groupoid, and `inv` on the fibre at a generic point". Without that it is false for k ≥ 2, since Core(B) → B is monic and lifts points. At k = 1 this is Lemma GM. For the step, argue as in the next item: every map met there is monic.
 - *In general* there is no derivation, and none of (INV-grpd) from (W) when the target has no height bound (`reviews/g-abs-uses-s5-s7-check-2026-12-23.md` W1 lists three routes that fail). Full faithfulness of p is the same statement one level up, without end. The object of inverses of p over G would be monic over G, and Lemma GM would then finish. But it is a dependent product along B → G, and the kernel has no such former.
 - *No countermodel among ∞-topos models read by global points.* Suppose monic maps in 𝒳 are detected at global points, as (tr-lift) at every χ requires (`primitive-rules.md` §4, step 1). Let D := ΔΓB, with its counit D → B. Its image is monic over B and contains every global point, so it is B. So D → B is an effective epimorphism, and pullback along it is conservative. Over D, which is a colimit of points, f is `inv` because its fibres at points are. So f is `inv`. The same argument gives (INV-grpd). A countermodel has to be of another kind.
-- *One may assume that P is a loop object* [unchecked]. Fix a numeral n. If (W) holds for every P that is an n-fold loop object over B, then it holds in general. First, (W) for maps with a section is enough: P ×_B P → P has the diagonal as a section and contractible fibres at points, so it is `inv`, f is monic, and Lemma GM applies. Second, let f have a section s. Then B ×_P B → B is the loop object of P at s, with contractible fibres at points. If it is `inv`, then s is monic. A generic point p of P lifts through s, since the fibre over f p is contractible. So s is `inv` by Lemma GM, and f is too. Repeat n times.
+- *One may assume that P is a loop object* (checked, `reviews/pointwise-equivalences-known-facts-check-2026-12-23.md`). Fix a numeral n. If (W) holds for every P that is an n-fold loop object over B, then it holds in general. First, (W) for maps with a section is enough: P ×_B P → P has the diagonal as a section and contractible fibres at points, so it is `inv`, f is monic, and Lemma GM applies. Second, let f have a section s. Then B ×_P B → B is the loop object of P at s, with contractible fibres at points. If it is `inv`, then s is monic. A generic point p of P lifts through s, since the fibre over f p is contractible. So s is `inv` by Lemma GM, and f is too. Repeat n times.
 - *Targets of finite height.* (W) implies (INV-grpd) when B is `grpd_d` for a numeral d (`conjectures/answered/g-abs-fixed-marks.md` §8, checked). The proof is by induction on d, through homs over Core(A)², with D⁺, D⁻ and (EQ-pt).
 - *What is derivable.* The image of f, an initial model, is monic over B and lifts points, so it is B by Lemma GM. The same holds for each iterated diagonal. So f is ∞-connected. That is not enough by itself.
 - *Outbox.* The general question is written up in `conjectures/outbox/pointwise-equivalences-over-a-groupoid.md`.
@@ -186,7 +188,33 @@ So no proof can derive (G-abs) from these rules uniformly in the term t. This se
 |---|---|
 | (a) (W): derivation or countermodel | this thread, and `conjectures/outbox/pointwise-equivalences-over-a-groupoid.md` |
 | (b) Are (INV-grpd) and (G-abs) admissible in the present kernel? The first would be enough (§7) | this thread |
-| (c) Independent reading of `inner-gap-without-globes.md` §4.1, and of the unchecked paragraphs of §§3.1 and 7 | requested |
-| (e) R §§6–7 (no use here depends on them) | "Check kernel derivations and research answers" |
+| (c) Independent reading of `inner-gap-without-globes.md` §4.1 | "Get the groupoid core by comprehension" |
+| (g) The form of the rule in CaTT style, §9, and its reading | this thread, with "Rebuild invertible cells in CaTT style" |
 | (f) Is (T) of §3.1 weaker than (W), or derivable? | this thread, and question 3 of the outbox prompt |
 | (d) The spec change, (G-abs) to (W), or to (INV-grpd) if the inner-gap step fails, after (c). The places: spec §6.9 "(for Lemma A1 at inner gaps)", §6.10, the sheet's G-abs rows and its (LIFT-inv) instance | this thread |
+
+## 9. The form of (W) as a CaTT operation [unchecked]
+
+(W) as stated has a premise in a longer context, Γ, b : ⊤ → B. A CaTT operation has an arity, which is a context, and a type over it, and no premise that binds a variable. (W) has such a form, because FULL already turns the premise into an object.
+
+For a map f : P → B of groupoids let
+
+    F_f := Full(B; b. Inv(P_b → ⊤)),      ι : F_f → B.
+
+```
+(wh)   arity:   B, P : ⋆,  the grpd_1 data of B and P,  f : P → B
+       type:    wh_f : Inv(P ×_B F_f → F_f)
+```
+In words: over the part of B where the fibres are contractible, f is invertible. `wh` is one operation symbol. It binds nothing, and it needs no judgment about a generic point.
+
+> **Proposition.** Given FULL, limits and (S-conj), (wh) and (W) prove the same.
+
+*Proof.*
+- *(W) gives (wh).* F_f is a groupoid: it is full in B, so an arrow of F_f is an arrow of B between points of F_f, which is `inv`, and its inverse lifts by (FULL-lift). P ×_B F_f is a limit of groupoids. At a generic point q of F_f the fibre of the projection is P_{ι q}, and it is contractible by (FULL-pr). So (W) applies.
+- *(wh) gives (W).* Let P_b → ⊤ be invertible for a generic b. Then (FULL-uni) at 1_B gives s : B → F_f with ι s ≡ 1. Pull the equivalence P ×_B F_f → F_f back along s. The result is P ×_B B → B, along ι s ≡ 1, so it is f up to ≡. ∎
+
+*Another reading.* (FULL-pr) says that a **point** q of F_f gives an element of Inv(P_{ι q} → ⊤). (wh) says the same for a map q : U → F_f from any **groupoid** U: it gives an element of Inv(U ×_B P → U). So (wh) extends the projection of FULL from points to groupoids of points, at bodies of this kind.
+
+*The other rules of §4 in the same way.* The same step applies to (INV-grpd) for maps: take F_p := Full(G; g. Inv(p_g)) and conclude Inv(p restricted to F_p). For (G-abs) it does not apply, since the premise there is data and not a property, and FULL takes properties only. So replacing (G-abs) by (wh) also removes a binding former.
+
+*What is open.* Whether (wh) is derivable is the same question as for (W). The form as an operation does not decide it.

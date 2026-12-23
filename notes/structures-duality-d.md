@@ -13,7 +13,7 @@ For (form), (gen) and (lift), the row at D ix is the D-image of the row at ix, l
 - (gen): the result is A[gs], and D(A[gs]) = (D A)[D gs] with D gs the generic structure of D E;
 - (lift): the result is U → X_i or X_i → U, which D keeps.
 
-So the image of such a former is the former at the dual index. The proof is the one of `Core/StructuresNatural.v` with `reverse` allowed to be true. Those lemmas assume `reverse m n = false` and have to be generalised first.
+So the image of such a former is the former at the dual index. The proof is the one of `Core/StructuresNatural.v` with `reverse` allowed to be true (`Core/StructuresDual.v`, for an index with no base).
 
 ## 2. Where the rows and D disagree
 
@@ -27,13 +27,22 @@ So for these formers there is no image with the type that `others` asks for, unl
 
 > **(cong)** For a former F and substitutions s, s′ into its arity that agree up to cells of type ≡ entrywise, there is a cell F[s] ≡ F[s′], and a term t of a type A[F[s]] gives a term of A[F[s′]].
 
-For (nat) itself, F[s] ≡ F[s′] along s ≡ s′ at the morphism positions is (nat) along a cell h ≡ h′, which follows from (nat) (`naturality-along-directed-cells.md`, the invertible case). The transport of t along it is (nat) again, at the type A, when A is covariant in the position. So (cong) holds for the formers that matter here, at argument level. A Rocq proof would use the derived (nat) along ≡.
+(cong) is (nat) along a cell of type ≡, which follows from moving along ≡ (`open-issues.md` S111, first sentence; the open part of S111 is about directed cells only). In the kernel, the move is one coherence of the contraction rule:
+- Its context is the arity of F, extended by s′ and by cells k_e : s_e ≡ s′_e at the positions where s and s′ differ.
+- Its type is F[s] ≡ F[s′].
+- Contracting each pair (s′_e, k_e) leaves F[s] ≡ F[s], whose two sides are equal. So the rule's test on what is left after contraction (`accept` in `Core/ContractNatural.v`) has to admit this pattern, a former with extra heads on both sides.
+
+The transport of a term of A[F[s]] to A[F[s′]] is the same kind of coherence, at the type A.
+
+**The sheet and Rocq both have this coherence.** It is the general case of (coh′) (`spec/kernel-summary.md` §4). That case exists for types A that contain other formers. Δ contracts along the cells k_e to Γ₀, and A[κ] = (F[s] ≡ F[s]) is A₀[ρ] for the pattern Θ = (x : B), A₀ = (x ≡ x), with ρ := F[s]. In Rocq it is the row `via_name` of `coh_rows_with` (`Core/Contract.v`). That row asks for A[κ] = B[ρ] with `is_pattern P b`, and puts no condition on the heads in A. The restriction to multimap heads (`in_patterns`) is only for the plain case (coh). *Correction:* an earlier version of this paragraph read only that case and concluded that the move was unavailable. That was wrong.
+
+So the images exist, with exactly the types that `others` asks for. Each one is the former at the dual index, with a coherence of the case `via_name` before or after it, because a coherence's type is written out in full.
 
 ## 3. The plan in Rocq
 
-1. Generalise the map lemmas of `Core/StructuresNatural.v` to maps that reverse dimensions ≥ 1. Then D for (form), (gen) and (lift), with images the formers themselves.
-2. Derive (nat) along a cell h ≡ h′ of morphisms in Rocq, as a term built from (nat) and (nat-β) (with the comparison of 1_σ). Then the transport of item 3.
+1. Generalise the map lemmas of `Core/StructuresNatural.v` to maps that reverse dimensions ≥ 1. Then D for (form), (gen) and (lift), with images the formers themselves. **Done for an index with no base:** `Core/StructuresDual.v`, `dual_rows`, machine-checked. The index with a base (`based`) is built with `comp_ty`, so it meets the same obstacle as item 3.
+2. Write (cong) and its transport as rows `via_name` of the kernel's table, and check them in Rocq.
 3. The images of the lift cell, (unit), (unit-β), (nat) and (nat-β): the former at the dual index, with the inverse coherence (item 1), `mv` along the joining cells (item 2), and the transport of step 2 (item 3).
 4. The mirror waits for cells that record their gap (S127).
 
-If step 2 fails, the duality holds only up to ≡ of types, and the kernel is not closed under D syntactically. That would be a finding about the rows of `Structures.v`, which fix one orientation of each component.
+If they don't check, the duality holds only up to ≡ of types, and the kernel is not closed under D syntactically. That would be a finding about the rows of `Structures.v`, which fix one orientation of each component.

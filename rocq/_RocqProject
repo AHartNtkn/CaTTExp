@@ -250,6 +250,7 @@ Core/InvertibleLift.v
 Core/CocartesianForm.v
 Core/Desc.v
 Core/DescExamples.v
+Core/DescUniversalExamples.v
 Core/CircleExamples.v
 Core/ConeCells.v
 Core/CarrierData.v
@@ -266,6 +267,7 @@ Core/PlanarOrderFree.v
 Core/StructuresGrpdExamples.v
 Core/StructuresNatural.v
 Core/GrpdSeesDefinitions.v
+Core/StructuresDual.v
 Core/LastEntries.v
 Core/CarrierDataExamples.v
 Core/ConeCellsExamples.v

@@ -2,6 +2,8 @@
 
 *2026-12-23, "Check kernel derivations and decidability", at the coordinator's request. Chapters 0–9 were read against `spec/kernel-summary.md` on main, rule by rule, for the parts that changed today: the coherence term, signatures and (lift) at arrows, Fib(X), descent, (prod), (img), (cells) and the core. Descent's variance and (universal) are skipped, as asked. The edits are for "Rewrite the kernel summary sheet".*
 
+*Status: all 18 edits are made in the chapters (2026-12-23, "Rewrite the kernel summary sheet"). Two differ from the table. In 2 the cells into a residual come from the rule for maps and (shape), since an operation needs no clause at arrows. In 15, R-cot⁺ is now a last structure with source U ×_I X, so it needs no proof to redo; R-U and sequential colimits do (S108).*
+
 ## Already in step with the sheet
 
 - the coherence term and ⊢ct (ch. 1 §1.2 grammar and table, ch. 3 §3.2, with the set C);

@@ -141,7 +141,7 @@ An opetopic type over M is a tower: M₀ = M, families X_n over the colours of M
 | Item | State | Owner |
 |---|---|---|
 | T-1: the tower of an algebra as one object over ℕ | done for categories (`opetopic-tower-of-a-category.md`, unread). Open for algebras of other operads, low priority | "Check the strict inner interchange proof" |
-| Homs that are not truncated, from the tower to the algebra | open, low priority | the same |
+| Homs that are not truncated, from the tower to the algebra | done for categories (`opetopic-types-without-truncation.md`, unread) | the same |
 
 ## 8. Read
 

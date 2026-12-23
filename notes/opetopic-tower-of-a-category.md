@@ -99,7 +99,7 @@ By the formula, with n a variable: if ℤ_n is the nerve of an operad 𝕄_n on 
 | Item | State | Owner |
 |---|---|---|
 | The same for an algebra A of any operad M in place of C over Id. Com⁺ⁿ has trees with automorphisms, so W_n has groupoids and not sets of objects, and §4 has to be done for finite groupoids. Not needed for categories | open, low priority | "Check the strict inner interchange proof" |
-| Homs that are not truncated, from the tower to the algebra | open, low priority | the same |
+| Homs that are not truncated, from the tower to the algebra | done (`opetopic-types-without-truncation.md`, unread) | the same |
 
 ## 7. Read
 

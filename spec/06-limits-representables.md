@@ -123,13 +123,20 @@ In words: *a full image has no objects besides the given ones.*
 
 > **(fill).** A map f : X → Y is invertible if every cube of Y, given with a sphere of lifts to X, merely has a lift that fills the sphere.
 
-*What it says.* For spheres of dimension −1, 0, 1, … in turn: every cube of Y merely has a lift; any two lifts are merely joined by a cell of type ≡; any two such cells are merely joined; and so on. This is the usual definition of an equivalence by lifting of cells, for cells of both types. "Merely" means that the projection of the image of a map of groupoids is invertible. No lift is chosen, and the premise is a property.
+*What it says.* For spheres of dimension −1, 0, 1, … in turn:
+- every cube of Y merely has a lift;
+- any two lifts, with a cell c of type ≡ between their images, are merely joined by a cell over c;
+- any two such cells over c, with a cell between their images, are merely joined by a cell over that one, and so on.
+
+The words "over c" are needed. Without them the map ⊤ → S¹ would pass the second test, since any two points of ⊤ are joined.
+
+ This is the usual definition of an equivalence by lifting of cells, for cells of both types. "Merely" means that the projection of the image of a map of groupoids is invertible. No lift is chosen, and the premise is a property.
 
 It is built as follows (sheet §8). The cubes of X of all dimensions form one groupoid, Cube(X).
 - Q is the family of all cubes. It is the first X over ℕ with a point a over 0 and a multimap m : (X, ⟦D¹⟧ ▸ X) over the successor. So Q₀ is a point, and Q_{k+1} is Q_k ⊗ ⟦D¹⟧.
 - [Q, X] is the object of pairs of a dimension q and a map from the cube of dimension q to X.
-- Cube(X) := Core([Q, X]).
-- S is the family of all spheres over ℕ. S₀ is empty, and S_{j+1} is the suspension of S_j by cells of type ≡.
+- Cube(X) := Core([Q, X]). It is the sum over k of the groupoids of maps Q_k → X, since every arrow of [Q, X] lies over an identification in ℕ.
+- S is the family of all spheres over ℕ. S₀ is empty, and S_{j+1} is the suspension of S_j by cells of type ≡. So S_j is the sphere of dimension j − 1.
 - For a map g : G → H of groupoids, Lifts(g) is the object of the points y of H with a j and a map S_j → G over y. The map gap(g) : G × ℕ → Lifts(g) sends x to g x with the constant sphere at x. A preimage of a sphere of lifts is a filling of it.
 - Im(a) is the image of a map a. The premise of (fill) is that Im(gap(Cube(f))) → Lifts(Cube(f)) is invertible.
 
@@ -178,7 +185,7 @@ It does not follow from the other rules (below, *Independence*).
 
 **Meaning.** In 𝒦, Img(g) for a monic family g is the full sub-ω-category on the objects of G. (img) holds because a monic map into a groupoid is a union of components. (fill) holds because ω-categories are determined by their cells, every cell is a retract of a cube, and the cubes of an ω-category form a space, for which Whitehead's theorem holds.
 
-**Independence.** Neither rule follows from the others. (img) fails in the ω-categories in which idempotents split (`notes/img-is-independent.md`). (fill) fails in the ω-categories with a set of marked cells, since (cubes) does, where every map preserves the marks (`notes/cells-and-ghost-disks.md` §2.7, read in `notes/reviews/marked-cells-model-check-2026-12-23.md`). (fill) also fails in the ω-categories in parametrised spectra, where (cubes) holds and Whitehead's theorem does not (`notes/whitehead-and-cells.md`, read). In each of these models the other rules hold, at argument level.
+**Independence.** Neither rule follows from the others. (img) fails in the ω-categories in which idempotents split (`notes/img-is-independent.md`). (fill) fails in the ω-categories with a set of marked cells, since (cubes) does, where every map preserves the marks (`notes/cells-and-ghost-disks.md` §2.7, read in `notes/reviews/marked-cells-model-check-2026-12-23.md`). (fill) also fails in the ω-categories in parametrised spectra, where (cubes) holds and Whitehead's theorem does not (`notes/whitehead-and-cells.md`, read). In the model with marked cells Whitehead's theorem holds, since its groupoids are spaces with the least marks (§3 there). So neither half of (fill) gives the other. In each of these models the other rules hold, at argument level.
 
 ## 6.9 The groupoid core
 

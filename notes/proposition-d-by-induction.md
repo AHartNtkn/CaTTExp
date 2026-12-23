@@ -66,6 +66,17 @@ So **G(2) holds, and only k ≥ 3 is open.** In the terms of §2, G(k) for k ≥
 
 Its natural proof is Theorem 11 over B: (A, W ▸ H) over (A, W ▸ B) agrees with A × W → H over A × W → B. That needs (prod) at n = 2 in the slice over B, and relative versions of Theorem C and of Corollary 2. All of these are statements about maps over B, so this route looks shorter than a relative Corollary B. I have not written it.
 
+### 3.2 The attempt at relative Theorem 11, and where it stalls
+
+Let q : H → B have the relative `grpd_2` datum. The claim is that A\ᵐH → A\H ×_{A\B} A\ᵐB is invertible.
+- *Cores.* For a groupoid V, A ⊗ V ≃ A × V (Theorem C) in H and in B, so the cores agree. No relative form is needed. ✓
+- *V-families of arrows.* The mixed cells of A against I are top cells of (V, A/I, I ⊗ I ▸ H), in the last slot. Their images in B are invertible, since the map into B factors through A × I. By the relative datum, which holds "as soon as the image is invertible", they are invertible. Then (prod) at n = 2 applies to maps into H as it stands. ✓ No relative (prod) is needed.
+- *The last step does not carry over.* The absolute proof concluded from V-families because the homs of C are groupoids. Relatively, the homs of H are not groupoids, only their fibres over B, so V-families do not suffice. Lemma F needs R(A\H) as an object, at a generic W: multimaps (A, W, I ▸ H) with core ends. The mixed cells of A against I then have W between them. A ⊗ W ⊗ I is not a shape, and the datum does not apply to a cell with an input to its right. **This is the same obstacle as Proposition D itself**, one level down.
+
+So the relative forms of Theorem C and (prod) are not the problem. They are not even needed. The missing piece is a relative Corollary 2 ("an equivalence on homs is fully faithful"), in a form that tests homs only on groupoid families when the *fibres* of the homs over B are groupoids. That would need the homs of H → B to be fibred in groupoids over the homs of B, which is the relative datum one level down. I have not found how to use it without again putting a generic W between the disks.
+
+Per the coordinator's instruction, the general statement (every k, over any base) is written up as an outbox prompt: `conjectures/outbox/use-k-in-every-gap.md`. It still needs the collapse test of `conjectures/README.md`, done by another reader, before it is called ready. I will keep working on it.
+
 ### 3.1 The earlier base case
 
 > **G_rel(1) (relative Corollary B).** Let q : H → B have the relative `grpd_1` datum: an arrow of H whose image is an identity, or invertible, is invertible. Then for every k′ ≥ 2, a k′-cell (⟦D^{k′}⟧, W ▸ H) whose image in B is degenerate is degenerate. In particular, for an arrow with W to its right, at k′ = 1 at the level of arrows: ⟦D⁰⟧\H → ⟦D¹⟧\H ×_{⟦D¹⟧\B} B is invertible.

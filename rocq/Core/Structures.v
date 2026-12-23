@@ -31,6 +31,8 @@
        ! : σ → t (`based`), so structures come with ! and morphisms are over t.
        The base of a cell entry gives an entry of dimension 3, which is not in
        yet, so a based signature with cell entries is refused.
+       A base is also accepted when no target is over Γ; that is sound (the
+       first structure over t is then 0 → t) but not needed, since t is ⊤ there.
      - last: the one source is a carrier, the linear case with one input.
    (nat) and (nat-β) are for every signature of the fragment, whatever the
    direction and with no universal structure, at maps c : S → T and at cells

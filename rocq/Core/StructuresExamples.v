@@ -133,7 +133,7 @@ Proof. vm_compute. reflexivity. Qed.
 
 (* The conditions of notes/reviews/sheet-section-6-draft-check-2026-12-23.md §1.
    First, with a target over Γ: (X, z : P → X, p : X → A) has no first
-   structure without its base, which is not encoded, so it is refused. *)
+   structure without its base, so it is refused without one (with one, see based_formed). *)
 Definition Ebase := ctx [star; star; star; ar 0 2; ar 2 1].
 Example no_first_without_base : rows (n_st (mk_st s_form true 2 2)) (d_ctx Ebase [] d_nil) = None.
 Proof. vm_compute. reflexivity. Qed.
@@ -313,14 +313,18 @@ Example disks_bang_X : lookup Ebd 9 = Some (ar 4 1).
 Proof. vm_compute. reflexivity. Qed.
 Example disks_bang_a_ty : lookup Ebd 11 = Some (eqv (ar 0 1) (comp (var 0) (var 4) (var 6) (var 1) (var 9)) (var 2)).
 Proof. vm_compute. reflexivity. Qed.
-(* (X, z : P → X, p : X → A) is refused without a base (no_first_without_base), and accepted with one *)
+(* (X, z : P → X, p : X → A) over (P, A, f : P → A): refused without a base, accepted with one *)
 Definition base_e := subs [var 0; var 1; var 2; var 0; unit_ star (var 0); var 2].
 Definition Gb := ctx [star; star; ar 0 1].
 Definition Eb := ctx [star; star; ar 0 1; star; ar 0 3; ar 3 1].
+Example no_first_Eb : rows (n_st (mk_st s_form true 3 3)) (d_ctx Eb [] d_nil) = None.
+Proof. vm_compute. reflexivity. Qed.
 Example based_formed : at_row (n_st (mk_st s_form true 3 3)) (d_ctx Eb [] (d_sub base_e d_nil)) Gb (ids 3) = true.
 Proof. vm_compute. reflexivity. Qed.
 (* A base is for the first direction only, and must be over Γ and fix the parameters *)
 Example no_last_base : rows (n_st (mk_st s_form false 3 3)) (d_ctx Eb [] (d_sub base_e d_nil)) = None.
+Proof. vm_compute. reflexivity. Qed.
+Example no_base_moving_parameters : rows (n_st (mk_st s_form true 3 3)) (d_ctx Eb [] (d_sub (subs [var 1; var 1; var 2; var 0; unit_ star (var 0); var 2]) d_nil)) = None.
 Proof. vm_compute. reflexivity. Qed.
 Example no_base_with_entries : rows (n_st (mk_st s_form true 3 3)) (d_ctx Eb [] (d_sub (subs [var 0; var 1; var 2; var 3; var 4; var 5]) d_nil)) = None.
 Proof. vm_compute. reflexivity. Qed.

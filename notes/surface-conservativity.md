@@ -1,6 +1,6 @@
 # Surface conservativity: which strictifications are safe over the kernel
 
-*Thread "Prove the strictified surface language conservative", 2026-11-22. Ledger item S19 (a)–(c); see S6 and S19, and §5.5 for the corrected record of what Anthony said. Agda: `src/CaTTExp/Surface/Conservativity.agda` and `src/CaTTExp/Surface/StrictInterchange.agda`, type-checked locally with Agda 2.6.3 under `--safe`, with no postulates or holes. Status tags: **[Agda]** machine-checked; **[proved]** a paper proof written out here; **[cited]** a result of another note or paper, carrying that source's status; **[argued]** a short argument that still needs an independent check; **[conj]**; **[open]**.*
+*Thread "Prove the strictified surface language conservative", 2026-11-22. Ledger item S19 (a)–(c); see S6 and S19, and §5.5 for the corrected record of what Anthony said. Agda: `archive/agda/src/CaTTExp/Surface/Conservativity.agda` and `archive/agda/src/CaTTExp/Surface/StrictInterchange.agda`, type-checked locally with Agda 2.6.3 under `--safe`, with no postulates or holes. Status tags: **[Agda]** machine-checked; **[proved]** a paper proof written out here; **[cited]** a result of another note or paper, carrying that source's status; **[argued]** a short argument that still needs an independent check; **[conj]**; **[open]**.*
 
 ## 0. Summary
 
@@ -354,7 +354,7 @@ Two results fix what a surface equality may do over the kernel. Neither is a mat
 
 **In one sentence:** in the uniform kernel an inner square with an invertible input need not be invertible (`archive/uniform-marks.md` §8.6), so declaring an equivalence to be an identity is unsound inside any hom where inner squares are directed.
 
-**Agda** (`src/CaTTExp/Surface/SemistrictCounterexampleA.agda`, no postulates, `--safe`) checks the A/B side of this:
+**Agda** (`archive/agda/src/CaTTExp/Surface/SemistrictCounterexampleA.agda`, no postulates, `--safe`) checks the A/B side of this:
 - the hom(0, 2) data of A, and that the inner square is a well-defined 4-cell;
 - the right split law, and the failure of the left split law;
 - the arithmetic of the degree-5 equal-face table;
@@ -624,7 +624,7 @@ Not formalized: a candidate generator (the finite enumeration above), any instan
 
 ## 6. Formalization (S19 (c))
 
-`src/CaTTExp/Surface/Conservativity.agda` is parameterised by a signature with closed constant types and an arbitrary side condition, so it applies to P, two-tier L and uniform L alike. Contents:
+`archive/agda/src/CaTTExp/Surface/Conservativity.agda` is parameterised by a signature with closed constant types and an arbitrary side condition, so it applies to P, two-tier L and uniform L alike. Contents:
 - `SurfaceEq`: hypothesis (E), with ≈ indexed by the context. `Pw` is the pointwise extension to substitutions. `sub-cong-ty/tm/sub` (substitution of ≈-related substitutions) are **proved**.
 - `_⊢ˢty_`, `_⊢ˢtm_∶_`, `_⊢ˢsub_∶_`: the surface judgments, with (conv).
 - `SideResp` is (SC). `KCAt Γ` is (KC) at Γ.
@@ -633,11 +633,11 @@ Not formalized: a candidate generator (the finite enumeration above), any instan
 - `ConservativeAt`, `Converse.RelCohAt` (with the ≈ 1 half) and `Converse.necessary` give Theorem C.
 - `Trivial` checks non-vacuity.
 
-`src/CaTTExp/Surface/StrictInterchange.agda` contains `strict-interchange-not-conservative` (Proposition 4.6, two-tier L).
+`archive/agda/src/CaTTExp/Surface/StrictInterchange.agda` contains `strict-interchange-not-conservative` (Proposition 4.6, two-tier L).
 
-`src/CaTTExp/Surface/TheoremB.agda`: Theorem B. By recursion on a kernel type B ≈ B′ it builds a transport map on all cells over B (transport over the base, then whisker with the EL-cells), so a term of type A goes to a term of type exactly A′ (`kc-from-el`); `conservative-from-el` combines it with Theorem A. Hypotheses, all explicit module parameters: arr-inversion, dimension preservation, presupposition, an abstract predicate `Unit` ("≈ an identity"), and a whiskering operation `wh Γ j p x q`, which sees the context Γ, with its typing rule (`Wh-wf`, stated with the explicit type transformer `whTy`) and unit law (`Wh-≈`). An earlier version gave `wh` no context; independent review showed that `Wh-wf` was then unsatisfiable, because a variable's dimension depends on Γ. `ELAt` is undimensioned.
+`archive/agda/src/CaTTExp/Surface/TheoremB.agda`: Theorem B. By recursion on a kernel type B ≈ B′ it builds a transport map on all cells over B (transport over the base, then whisker with the EL-cells), so a term of type A goes to a term of type exactly A′ (`kc-from-el`); `conservative-from-el` combines it with Theorem A. Hypotheses, all explicit module parameters: arr-inversion, dimension preservation, presupposition, an abstract predicate `Unit` ("≈ an identity"), and a whiskering operation `wh Γ j p x q`, which sees the context Γ, with its typing rule (`Wh-wf`, stated with the explicit type transformer `whTy`) and unit law (`Wh-≈`). An earlier version gave `wh` no context; independent review showed that `Wh-wf` was then unsatisfiable, because a variable's dimension depends on Γ. `ELAt` is undimensioned.
 
-`src/CaTTExp/Surface/WhiskerPure.agda` instantiates the interface for plain CaTT.
+`archive/agda/src/CaTTExp/Surface/WhiskerPure.agda` instantiates the interface for plain CaTT.
 - `wh Γ k p x q = (p ◃ₖ x) ▹ₖ q` is built from the derived whiskers `lwT` and `rwT` of `Derived`/`DerivedBoundary`. It reads the types of its arguments off Γ (`tyOf`).
 - `Wh-wf-pure` proves TheoremB's `Wh-wf` for every E. The type equality is syntactic, as `Wh-wf` demands: the boundaries of (p ◃ₖ x) ▹ₖ q are literally the whiskers of the boundaries of x.
 - `Consistent` instantiates every hypothesis of `Hyp`/`Thm` at once: a coarse E (types related iff of equal dimension, all terms related) with `Unit = ⊤`. So the module parameters are jointly satisfiable. There `Wh-≈` and `Unit` hold trivially, since all terms are related; that `Wh-≈` holds together with `Wh-wf` for a non-trivial ≈ is proved separately (`Surface/ImageCatt`, `Surface/ImageGray`, below). That E is not the instance of interest; for it, `ELAt` fails in most contexts (already at D¹: x ≈ y, but there is no cell y → x).

@@ -1088,7 +1088,7 @@ Thus requirements 1–5 **through dimension \(4\)** do not force the convention 
 - the cut invariant of §6.3;
 - the substitution closure (38).
 
-Owner: LCORE (the E6 Agda thread, `src/CaTTExp/Join/`). Done 2026-11-19: `Join/SepAlgebra.agda` (M, T's dimension-4 schemas, (63)), `Join/CutInvariant.agda` (§6.3, (47)–(50)), `Join/SupportSubst.agda` ((38)); scope in `../../joining-completion.md` §4.
+Owner: LCORE (the E6 Agda thread, `archive/agda/src/CaTTExp/Join/`). Done 2026-11-19: `Join/SepAlgebra.agda` (M, T's dimension-4 schemas, (63)), `Join/CutInvariant.agda` (§6.3, (47)–(50)), `Join/SupportSubst.agda` ((38)); scope in `../../joining-completion.md` §4.
 
 **Follow-up (corrected 2026-11-19).** The general follow-up is `outbox/lax-interchange-every-dimension-r2.md`: every dimension or an impossibility proof aimed at global dimension 5 and up, building on T. The earlier note below, which held the prompt back, is superseded.
 

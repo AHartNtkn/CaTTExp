@@ -1,6 +1,6 @@
 //! Export of accepted checks, binder terms included, to the integrated
 //! Agda kernel `CaTTExp.Kernel` (ledger S75, review blind spot 5;
-//! `notes/integrated-kernel.md`).
+//! `notes/archive/integrated-kernel.md`).
 //!
 //! For every accepted check `Γ ⊢ w : A` of a run, the context, the term
 //! and this checker's type are translated into the Agda kernel's syntax
@@ -995,7 +995,7 @@ impl KExport {
         self.defs.push_str(&format!("-- {label} (negative control)\n{n}-Γ : Ctx\n{n}-Γ = {ctx}\n{n}-t : Tm\n{n}-t = {ts}\n{n}-A : Ty\n{n}-A = {tys}\n\n"));
         let tag = self.n_claims;
         self.n_claims += 1;
-        // Known divergences (integrated-kernel.md): items native rejects by
+        // Known divergences (notes/archive/integrated-kernel.md): items native rejects by
         // a rule the Agda kernel deliberately does not have. They are
         // claimed in the other direction, so a change on either side shows.
         let known = KNOWN_ACCEPTED.iter().find(|(l, _)| label.ends_with(l));

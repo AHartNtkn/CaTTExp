@@ -4,7 +4,7 @@
 
 *Design notes, 2026-11-18. Owner of ledger items F1–F6 at the time of writing: thread "Extend toward ordinary mathematics". Companion to `limits-representables.md` (limits, colimits, shapes ⟦Γ⟧, hom objects, the ℕ-like object) and `pseudo-vs-gray.md` (P vs L). Fixed constraints: no universes; no definitional β/η; universal properties witnessed by generated cells; rules in the style of published CaTT variants; no algebraic structure in the meta-theory (`catt-survey.md` §13).*
 
-*Markers, as in the other notes. **[paper]**: checked against the cited source this session (for an abstract-level check, the marker says so). **[recall]**: background knowledge, not re-checked. **[proved here]**: a proof written out in this note. **[conj]**: unproved; each has a proof attempt here and, where the design hinges on it, a problem in `notes/conjectures/`. **[proposal]**: a design choice. **[agda]**: machine-checked in `src/`.*
+*Markers, as in the other notes. **[paper]**: checked against the cited source this session (for an abstract-level check, the marker says so). **[recall]**: background knowledge, not re-checked. **[proved here]**: a proof written out in this note. **[conj]**: unproved; each has a proof attempt here and, where the design hinges on it, a problem in `notes/conjectures/`. **[proposal]**: a design choice. **[agda]**: machine-checked in `archive/agda/src/`.*
 
 ---
 
@@ -236,7 +236,7 @@ The free-on-graph response proves more than it was asked: for **every globular s
 
 The algorithm needs strict normal forms (labelled pasting trees, i.e. tree substitution, the operad structure of T), which is more than the path computation of the graph case.
 
-**Implementation [agda] (2026-11-18, F2b).** `src/CaTTExp/GlobularFiller.agda` implements Theorem 3.2 as a tactic with certified output:
+**Implementation [agda] (2026-11-18, F2b).** `archive/agda/src/CaTTExp/GlobularFiller.agda` implements Theorem 3.2 as a tactic with certified output:
 - a strict normal form is a labelled tree `lt os cs`: the 0-cells o₀ … oₘ with their labels, and for each consecutive pair the diagram of its hom, one dimension up. A cell and its identities have the same tree;
 - k-composition merges trees (concatenation at k = 0, childwise below). The image of `coh_{Θ,A}[σ]` composes Θ's own tree with each locally maximal variable y replaced by the image of σ(y). This is the multiplication of T, and it is the same whether the coh is a composite or a coherence, because in the free strict ω-category on a pasting diagram every cell is the composite of the sub-diagram it covers. The image of a variable is its globe, which is where globularity is used;
 - the lift runs the same recursion on *position trees*, whose labels are variables of Θ_τ. Splitting a position tree along a composite gives each argument the cells it occupies (`split`, `assign`).
@@ -247,13 +247,13 @@ For *non-globular* contexts the statement fails in general **[conj]**. Expected 
 
 ### 3.4 Formalisation [agda]
 
-`src/CaTTExp/GraphFiller.agda` implements path, lift, σ_p and the candidate filler on raw syntax, then runs the existing **certified checker**: `fill Γ u v A` returns a term together with a derivation of `Γ ⊢ fill ∶ u →_A v`. So every filler it returns is a theorem of plain CaTT; soundness needs no proof about the tactic. `src/CaTTExp/GraphFillerExamples.agda` checks:
+`archive/agda/src/CaTTExp/GraphFiller.agda` implements path, lift, σ_p and the candidate filler on raw syntax, then runs the existing **certified checker**: `fill Γ u v A` returns a term together with a derivation of `Γ ⊢ fill ∶ u →_A v`. So every filler it returns is a theorem of plain CaTT; soundness needs no proof about the tactic. `archive/agda/src/CaTTExp/GraphFillerExamples.agda` checks:
 - in L: the associator of `s;s;s` (and that it *is* the associator of `CaTTExp.Examples` substituted along the path s, s, s, by `refl`); the two unit laws; `1;1 ⇒ 1`; a four-letter word with units in two bracketings;
 - dimension 3: a 3-cell between the associator and the associator composed with an identity 2-cell; dimension 4: a 4-cell between two different 3-cells (that one, and its composite with a filler of the associator with itself);
 - a two-vertex graph `x ⇄ y`: `(f;g);f ⇒ f;(g;f)`;
 - negative: the tactic rejects `s;s` vs `s`, `s` vs `1_x`, and two different loops at x (their paths differ). That no cell exists at all is the paper argument via the path invariant, not a machine-checked statement.
 
-**Totality for 1-cells [agda] (2026-11-18).** `src/CaTTExp/GraphFillerTotal.agda` proves Theorem 3.1 for 1-cells, for all inputs:
+**Totality for 1-cells [agda] (2026-11-18).** `archive/agda/src/CaTTExp/GraphFillerTotal.agda` proves Theorem 3.1 for 1-cells, for all inputs:
 
 ```
 total : Γ ⊢ u ∶ a → b   →   Γ ⊢ v ∶ a → b   →   path u ≡ path v   →   Γ ⊢ fill₁ Γ u v (a → b) ∶ u → v
@@ -268,7 +268,7 @@ total : Γ ⊢ u ∶ a → b   →   Γ ⊢ v ∶ a → b   →   path u ≡ pat
 
 It uses the scoping lemmas and `lookup-sub` from `CaTTExp.Subst`, and weakening; it does not need the full substitution theorem.
 
-**Totality for higher cells [agda] (2026-11-18).** `src/CaTTExp/GraphFillerTotal/Higher.agda` proves Theorem 3.1 for parallel n-cells, n ≥ 2, in every graph context (no variable of dimension ≥ 2; `Graph Γ`, decidable by `isGraph`):
+**Totality for higher cells [agda] (2026-11-18).** `archive/agda/src/CaTTExp/GraphFillerTotal/Higher.agda` proves Theorem 3.1 for parallel n-cells, n ≥ 2, in every graph context (no variable of dimension ≥ 2; `Graph Γ`, decidable by `isGraph`):
 
 ```
 totalN : Graph Γ → Γ ⊢ u ∶ A → Γ ⊢ v ∶ A → Γ ⊢ fillN Γ u v A ∶ u →_A v      (A = (B, s, t) → … of dimension ≥ 2)
@@ -470,7 +470,7 @@ zero is `1_x`, successor is `– ; s`, predecessor is `– ; s⁻¹`, and **canc
 
 This justifies **T-loc** and gives ℤ trunc 0 by T-hom. It also gives a filler tactic for localised graphs in principle (paths become reduced words in G ∪ M̄), but the proof of §3 does not transfer as it stands: the weak-to-strict comparison for a localised graph is not a globular-set instance of the trivial-fibration theorem. Recorded as F4a.
 
-**Filler on 1-cells [agda] (2026-11-18, F4a).** `src/CaTTExp/LocalisedFiller.agda` works in plain CaTT. The context holds a graph together with the 2-dimensional part of a walking equivalence on each m ∈ M: `m̄`, `ρ : m;m̄ ⇒ 1`, `ρ̄ : 1 ⇒ m;m̄`, `λ : m̄;m ⇒ 1` and `λ̄ : 1 ⇒ m̄;m`. Under the marking of `invertibility-markings.md` §1.2, these are the destructors of `m inv` and their inverses. Two parallel 1-cells with the same **reduced word** are connected by an explicit 2-cell:
+**Filler on 1-cells [agda] (2026-11-18, F4a).** `archive/agda/src/CaTTExp/LocalisedFiller.agda` works in plain CaTT. The context holds a graph together with the 2-dimensional part of a walking equivalence on each m ∈ M: `m̄`, `ρ : m;m̄ ⇒ 1`, `ρ̄ : 1 ⇒ m;m̄`, `λ : m̄;m ⇒ 1` and `λ̄ : 1 ⇒ m̄;m`. Under the marking of `invertibility-markings.md` §1.2, these are the destructors of `m inv` and their inverses. Two parallel 1-cells with the same **reduced word** are connected by an explicit 2-cell:
 
 ```
 u ⇒ canon(path u) ⇒ … ⇒ canon(r) ⇒ … ⇒ canon(path v) ⇒ v
@@ -797,7 +797,7 @@ So L-× is stated for the largest class of targets on which it is sound (standar
 
 F8 under P (the pseudo ambient) keeps its statement in §6.5.1, since it is the general cartesian exponential there. Under L, F8 for targets that are not (∞,1)-categories is not sound (Part E), and A\B replaces it.
 
-**Formalization (standard 9).** `src/CaTTExp/Gray/Biclosed/FunSets.agda` (F8d) works over the abstract model interface of `Gray/Biclosed/Model.agda`. It extends the interface with ⊤, binary products, the weakening row and the contraction row at a predicate of set-like targets. It derives κ, ev, λ and β, and proves that λ is a bijection up to ≈ (exp-λ with exp-uni at level 1). It is a 1-truncated check: cells above level 1 and the countermodels 𝒢, 𝒬 are not encoded there. It type-checks locally (Agda 2.6.3, `--safe`, no postulates) and goes in a separate PR that waits for the honesty review.
+**Formalization (standard 9).** `archive/agda/src/CaTTExp/Gray/Biclosed/FunSets.agda` (F8d) works over the abstract model interface of `Gray/Biclosed/Model.agda`. It extends the interface with ⊤, binary products, the weakening row and the contraction row at a predicate of set-like targets. It derives κ, ev, λ and β, and proves that λ is a bijection up to ≈ (exp-λ with exp-uni at level 1). It is a 1-truncated check: cells above level 1 and the countermodels 𝒢, 𝒬 are not encoded there. It type-checks locally (Agda 2.6.3, `--safe`, no postulates) and goes in a separate PR that waits for the honesty review.
 
 ### 6.6 Θ-density as an object-indexed colimit (F5b)
 

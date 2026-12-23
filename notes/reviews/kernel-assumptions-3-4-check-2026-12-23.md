@@ -1,4 +1,4 @@
-# Check of §§3–4 of `outbox/kernel-assumptions.md` (commit 795d9dc2): (nat) at fewer types
+# Check of §§3–4 of `conjectures/answered/kernel-assumptions-2026-12-23.md` (commit 795d9dc2): (nat) at fewer types
 
 *2026-12-23, by "Prove the whole kernel sound", at the coordinator's request. Independent reading. I read §§3–4 against the sheet of that day: (nat) by contraction, (unit) by contraction, (A1), and the polarity rule of `reviews/polarity-of-formers-2026-12-23.md`. Argument level.*
 

@@ -139,6 +139,6 @@ if __name__ == '__main__':
     for label, term, expected in checks:
         emitter.check_type(label, context, term, expected)
     module = emitter.module('CaTTExp.Generated.CanonicalGrayCube', 'From tools/canonical_gray_cube.py.')
-    target = Path(__file__).resolve().parents[1] / 'src/CaTTExp/Generated/CanonicalGrayCube.agda'
+    target = Path(__file__).resolve().parents[1] / 'archive/agda/src/CaTTExp/Generated/CanonicalGrayCube.agda'
     target.write_text(module)
     print(f'{target.name}: 27 declarations, 30 paths, 18 nonidentity 2-cells, 1 top cell.')

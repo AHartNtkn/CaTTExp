@@ -21,7 +21,7 @@ The type of x⊗e is a whiskered square:
 - one of these composites involves x₀ whiskered by the generators of lower dimension, the other x₁;
 - the orientation alternates with the dimension for Γ ⊗ D¹ and is fixed for D¹ ⊗ Γ.
 
-A map Γ ⊗ D¹ → C is a lax transformation (Ara–Maltsiniotis), and D¹ ⊗ Γ gives an oplax one. The explicit types are `TsE` in `src/CaTTExp/GrayCtx/NaturalExplicit.agda`. They are proved well formed for every globular Γ and every dimension.
+A map Γ ⊗ D¹ → C is a lax transformation (Ara–Maltsiniotis), and D¹ ⊗ Γ gives an oplax one. The explicit types are `TsE` in `archive/agda/src/CaTTExp/GrayCtx/NaturalExplicit.agda`. They are proved well formed for every globular Γ and every dimension.
 
 **Vertical composition.** Γ ⊗ (D¹ ∨ D¹) has:
 - copies 0, 1 and 2 of Γ;
@@ -43,12 +43,12 @@ The **lift** of img(a) along x moves each copy of a to the corresponding copy of
 - **derivatives:** x₀, x₁, x₂, each a cell a_k → b_k;
 - **squares:** x⊗i and x⊗j, whose boundaries themselves move.
 
-The lift L is defined on coherence terms in three cases (`src/CaTTExp/GrayCtx/Lift.agda`):
+The lift L is defined on coherence terms in three cases (`archive/agda/src/CaTTExp/GrayCtx/Lift.agda`):
 1. **Every moving argument has a derivative lift.** L is a single coherence over P with those arguments raised by one dimension. Its type is computed by L inside the raised scheme.
 2. **A vertical chain of squares.** L is the pasting of the squares, with regroupings.
 3. **A whiskering of one square.** L is the whiskered square, between two functoriality coherences.
 
-Iterating from the dimension-2 images gives img(x) for every disk (`src/CaTTExp/GrayCtx/VCompLift.agda`, `imgN`).
+Iterating from the dimension-2 images gives img(x) for every disk (`archive/agda/src/CaTTExp/GrayCtx/VCompLift.agda`, `imgN`).
 
 ## Statement
 

@@ -774,7 +774,7 @@ The semantic Steiner statement in §7 remains valid in its stated strict setting
 - *Proposed repair.* With `y ∝ σ(p)` on the source side, τCond selects v, because b ∝ σ(v). The supports become `{a, b, f, v, b′}` and `{a, a′, b′, u, f′}`. These match the intended square `p_f : f;v ⇒ u;f′`. Confirmed for this example only.
 - *Unrenamed reading.* `f′ : a → b` and `p_f : f ⇒ f′` satisfy the conditions. The resulting 1-skeleton has two sink vertices, a′ and b′, while the Gray square has one. So this reading does not present the Gray square. Confirmed.
 - *Linearity predicate.* By Def. 3.1 (OP), `ℓ ∝ c(c(ℓ, ℓ), ℓ)` holds: only the right argument satisfies ∝, because ℓ is not linear in `c(ℓ, ℓ)`. So the predicate does not enforce multiplicity one. Confirmed.
-- The selector defect and the degenerate unrenamed reading were also found independently, and machine-checked in Agda, as D3 and D4 of `notes/catt-lim-formalization.md`. The linearity-predicate defect is new.
+- The selector defect and the degenerate unrenamed reading were also found independently, and machine-checked in Agda, as D3 and D4 of `notes/archive/catt-lim-formalization.md`. The linearity-predicate defect is new.
 - These defects are in the printed rules. Mikhail's Theorem 4.4 constructs specific contexts and is not refuted by them.
 
 **§6, scope.** Mikhail's Theorem 4.4 is stated for globular contexts and n = 1. Confirmed.

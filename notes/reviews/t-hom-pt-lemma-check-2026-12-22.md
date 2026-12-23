@@ -66,7 +66,7 @@ The proof does not go through at n = 0, as it should not: r then has no map to C
 
 ## 6. Every use of the rule
 
-I searched the spec, the notes, `checker/`, `rocq/` and `src/`. The rule is in no checker, and no Agda or Rocq module refers to it.
+I searched the spec, the notes, `checker/`, `rocq/` and `archive/agda/src/`. The rule is in no checker, and no Agda or Rocq module refers to it.
 
 | Use | What it needs | Covered |
 |---|---|---|
@@ -90,4 +90,4 @@ Yes. Γ, C and n are as in the rule, and all the terms used commute with substit
 
 ## 8. For the edits of B.4
 
-Besides the places that B.4 lists, these call the rule primitive: `truncation-of-initial-models.md` (the table before §5.1, and §§5.1, 5.3), `truncation-from-homs.md` (§8.4 and the outcome in §9.2), and `kernel-soundness.md` (the paragraph on assumptions that are not gaps in C5⁺). The request `semistrict-surface-heads-r7.md` lists the rule among the kernel's rules. That stays correct, since a derivable rule may be listed, and the request should not be changed for this.
+Besides the places that B.4 lists, these call the rule primitive: `truncation-of-initial-models.md` (the table before §5.1, and §§5.1, 5.3), `truncation-from-homs.md` (§8.4 and the outcome in §9.2), and `kernel-soundness.md` (the paragraph on assumptions that are not gaps in C5⁺). The request `archive/conjectures/retired/semistrict-surface-heads-r7.md` lists the rule among the kernel's rules. That stays correct, since a derivable rule may be listed, and the request should not be changed for this.

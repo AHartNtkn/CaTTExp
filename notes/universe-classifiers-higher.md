@@ -1,6 +1,6 @@
 # Higher classifiers and colimits of fibrations over two-tier L (ledger S64(a′), S64(a-agda), S64(d′))
 
-*Thread "Extend classifiers and fibration colimits", 2026-12-16. Follows `universe-classifiers.md` (PR 950), which left these three items open. The kernel is two-tier L. No universe is proposed (standard 5). Agda: `src/CaTTExp/Descent/EffectiveGroupoidQuotient.agda`.*
+*Thread "Extend classifiers and fibration colimits", 2026-12-16. Follows `universe-classifiers.md` (PR 950), which left these three items open. The kernel is two-tier L. No universe is proposed (standard 5). Agda: `archive/agda/src/CaTTExp/Descent/EffectiveGroupoidQuotient.agda`.*
 
 ## 0. Results
 
@@ -220,7 +220,7 @@ The fibrewise use needs m-connectivity to be stable under constant base change. 
 
 ### 5.3 Agda (standard 9)
 
-`src/CaTTExp/Descent/FrameUnivalence.agda` (1-truncated, `--safe`) checks:
+`archive/agda/src/CaTTExp/Descent/FrameUnivalence.agda` (1-truncated, `--safe`) checks:
 - the §3 twist as a map of spans, on objects and arrows, with its round trips;
 - §4's transport-fibre identification;
 - the two directions "contractible frame space ⇒ univalent", which is the final step of the answer's §5 check, and "univalent ⇒ contractible frame space", which is the case I = 1, H = F of §6.
@@ -279,7 +279,7 @@ The proof is the review's §5: Cl := Iso_{I×B}(H, El), descended as in §6.1; i
 
 ### 6.3 Agda
 
-`src/CaTTExp/Descent/DescTrInterface.agda` (`--safe`) checks the category-theoretic skeleton of the review's §3 and §4 against DESC-tr taken as an interface. That interface is a restriction functor that is an equivalence, i.e. fully faithful and essentially surjective, so maps are included.
+`archive/agda/src/CaTTExp/Descent/DescTrInterface.agda` (`--safe`) checks the category-theoretic skeleton of the review's §3 and §4 against DESC-tr taken as an interface. That interface is a restriction functor that is an equivalence, i.e. fully faithful and essentially surjective, so maps are included.
 - From the review's §3: the retract lifts along a fully faithful restriction. Since the total space of b₀ is terminal, the total spaces of S and b₀ are then isomorphic, and so are S and b₀ over B if taking total spaces reflects isomorphisms (`contractible-by-descent`, `contractible-by-descent-over`). b₀ is not terminal among n-families over B; the hypothesis is on its total space, as in the review.
 - From its §4: two out of three for equivalences, composition of equivalences, slices of an equivalence, and their assembly (`base-change`). DESC-tr along W × X is assumed there for the composite restriction, so that restrictions compose is a hypothesis.
 
@@ -626,7 +626,7 @@ So the derivation reduces exactly to S59's **cosieve-pushout hom lemma**, in the
 
 ### 14.7 Agda (standard 9)
 
-`src/CaTTExp/Descent/LocFib.agda` (`--safe`, type-checked locally with Agda 2.6.3) encodes (LOC-fib) in its thin (0-truncated) shadow. The setting is preorders: q monotone, with chosen lifts cocartesian in the thin sense, and W vertical and transport stable. The module proves the whole clause for every such datum:
+`archive/agda/src/CaTTExp/Descent/LocFib.agda` (`--safe`, type-checked locally with Agda 2.6.3) encodes (LOC-fib) in its thin (0-truncated) shadow. The setting is preorders: q monotone, with chosen lifts cocartesian in the thin sense, and W vertical and transport stable. The module proves the whole clause for every such datum:
 - q_L exists, and the lifts of G are q_L-cocartesian, so the unit preserves them;
 - the fibre clause holds;
 - base change holds along **every** function a : X → C. The key step is a normal form for zigzags, a G-arrow followed by a zigzag in the last fibre. Transport stability is used exactly there.

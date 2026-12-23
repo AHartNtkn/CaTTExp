@@ -1,6 +1,6 @@
 # (tensor) as the disk case of (lift), for several disks
 
-*2026-12-23, ledger S123. By "Make the kernel uniform in CaTT style". Argument level, **unread**. The sheet is not changed yet. The question: SC computes the Gray tensor of shapes, and ⊗ of objects is defined separately, by multimaps. Is there an earlier choice for which (tensor) holds by the form of the rules?*
+*2026-12-23, ledger S123. By "Make the kernel uniform in CaTT style". Argument level. §2 is read (`reviews/tensor-as-lift-check-2026-12-23.md`): it holds, with write-ins T-1 to T-3. The sheet is not changed yet. The question: SC computes the Gray tensor of shapes, and ⊗ of objects is defined separately, by multimaps. Is there an earlier choice for which (tensor) holds by the form of the rules?*
 
 ## 0. Result
 

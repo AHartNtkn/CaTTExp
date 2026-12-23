@@ -20,7 +20,7 @@
 
   The switches R and the inner law act only inside lower labels. Guarded rows reduce to unit specializations on free objects (K58). Every other proper head (squares, positive-cut unaries, joins, seeds, raising bridges) is a free generator at the top.
 - **Normal forms.** Two constructions are known, and both are procedures:
-  - the first word per connected component of the one-step graph on a weight layer (r10 Response 3, (K65); formalized as `src/CaTTExp/Uniform/Present.agda`);
+  - the first word per connected component of the one-step graph on a weight layer (r10 Response 3, (K65); formalized as `archive/agda/src/CaTTExp/Uniform/Present.agda`);
   - (K52)'s convergent rewriting systems, whose forbidden-factor lists are produced recursively.
 - **The "closed form" of Response 1, §4.** It encodes a cell by its action on every transformation array in [N]^{A×[N]} that satisfies the pair list. This is correct but is only the regular-representation embedding of a finite quotient. It is not a description of the cells.
 - **One case with a genuinely closed form.** In degree 5 on two-chain grids Σ[m] ∨ Σ[n] there are no top relations. A cell there is simply a typed list of δ, N_L, N_R, h₁ records over normalized lower labels (Response 1, §5).

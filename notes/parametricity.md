@@ -2,7 +2,7 @@
 
 *Thread "Find a parametricity rule for non-coherence terms", 2026-12-14. Anthony asked (project chat, 2026-12-14) what stands in the way of making the theory significantly more elegant and uniform. One blocker had no owner: the kernel builds naturality of a term in its variables only for coherences (the RC construction, `relative-coherence.md`), not for terms built from lim, colim, INIT, inverses or the closed-structure formers. That is why universal constructions cannot all be presented as limits: the limit form of INIT needs a family over every model that is natural along every model morphism (thread "Decide colimit and free-object primitives", Proposition U4.4, `unified-engine.md` §5.5). Fixed constraints: no universes, no definitional equalities beyond CaTT's, universal properties witnessed by cells, rule classes in the style of published CaTT variants, most general version first.*
 
-*Markers as in the other notes. **[paper]** checked against the cited source this session (abstract or introduction level unless said). **[recall]** background, not re-checked. **[proved here]** a proof written out here. **[sketch]** a proof whose steps are given but not all checked. **[conj]** unproved. **[agda]** machine-checked in `src/`.*
+*Markers as in the other notes. **[paper]** checked against the cited source this session (abstract or introduction level unless said). **[recall]** background, not re-checked. **[proved here]** a proof written out here. **[sketch]** a proof whose steps are given but not all checked. **[conj]** unproved. **[agda]** machine-checked in `archive/agda/src/`.*
 
 ---
 

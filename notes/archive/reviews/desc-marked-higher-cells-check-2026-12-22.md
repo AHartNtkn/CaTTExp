@@ -3,7 +3,7 @@
 Independent check of the uncommitted changes:
 - `notes/desc-marked-higher-cells.md`;
 - spec §9.2, the new κ_v clause, "Why the clause is needed" and "Soundness of the repaired shape";
-- `src/CaTTExp/Descent/DescMarkedTwoCell.agda`, and its import in `src/Core.agda`.
+- `archive/agda/src/CaTTExp/Descent/DescMarkedTwoCell.agda`, and its import in `archive/agda/src/Core.agda`.
 
 **Verdict: PASS WITH FIXES.**
 - The hole is real and the counterexample is correct.

@@ -18,7 +18,7 @@ The fallback, if the internal route stalls, is a combinatorial model of (∞,2)-
 
 ## 2. First rule: positive path 2-polygraphs
 
-**L1: done** (`src/CaTTExp/Lim/Hpol.agda`, `--safe`, type-checked locally 2026-11-23).
+**L1: done** (`archive/agda/src/CaTTExp/Lim/Hpol.agda`, `--safe`, type-checked locally 2026-11-23).
 - `PosPath2` specifies the class inductively. Its pieces are fresh names, objects, 1-cells between objects, and 2-cells α : s ⇒ t where s and t are `IsPath` derivations: nonempty binary `comp` trees of 1-cell variables with the endpoints of α.
 - The decision procedure `hpolC` returns a derivation, so `hpol-sound : Γ ⊢hpol → PosPath2 Γ` holds by construction.
 - `hpol-complete : PosPath2 Γ → Γ ⊢hpol` proves the converse, using `ends-unique` (a path's endpoints are determined by the term).

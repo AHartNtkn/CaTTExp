@@ -1,4 +1,4 @@
-# Honesty review: `src/CaTTExp/Schemes/ConjLid.agda` (PR 1761), the bicategorical shadow of Lemma F
+# Honesty review: `archive/agda/src/CaTTExp/Schemes/ConjLid.agda` (PR 1761), the bicategorical shadow of Lemma F
 
 *Thread "Check the DJ over L derivation", 2026-12-22. Reviewed at the PR's head (branch `claude/project-thread-7o3gy9`).*
 

@@ -1,6 +1,6 @@
 # FULL by any mark; FULL-uni's premise checked by the kernel's mark judgment (ledger S64(c‴), S64(c⁗))
 
-*Thread "Generalize FULL-inv to any mark", 2026-12-16. Follows `full-subobjects.md` §2 and spec §6.8, which adopted FULL-inv: the full sub-object of L on the points x at which a cell c(x) is `inv`. An external review (2026-12-16) asked two things before the former hardens: (a) should it be comprehension by **any** cell or scheme mark, Full(L; x. c m), rather than a special case for `inv`; (b) can the Agda premise check be made to see the marked variables of Γ (kernel-summary §11 item 2). Kernel: two-tier L. No universe is involved (standard 5). Agda: `src/CaTTExp/Binder/Full.agda`, `src/CaTTExp/Binder/FullExamples.agda`, type-checked locally with Agda 2.7.0.1.*
+*Thread "Generalize FULL-inv to any mark", 2026-12-16. Follows `full-subobjects.md` §2 and spec §6.8, which adopted FULL-inv: the full sub-object of L on the points x at which a cell c(x) is `inv`. An external review (2026-12-16) asked two things before the former hardens: (a) should it be comprehension by **any** cell or scheme mark, Full(L; x. c m), rather than a special case for `inv`; (b) can the Agda premise check be made to see the marked variables of Γ (kernel-summary §11 item 2). Kernel: two-tier L. No universe is involved (standard 5). Agda: `archive/agda/src/CaTTExp/Binder/Full.agda`, `archive/agda/src/CaTTExp/Binder/FullExamples.agda`, type-checked locally with Agda 2.7.0.1.*
 
 ## 0. Results
 

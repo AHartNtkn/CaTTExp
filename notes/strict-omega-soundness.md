@@ -34,7 +34,7 @@ The formalisation follows the answered outside prompt (`conjectures/answered/str
 
 ## 5. Modules
 
-All are under `src/CaTTExp/Strict/` and imported by `Everything.agda`. All check with `--safe`, and nothing is postulated.
+All are under `archive/agda/src/CaTTExp/Strict/` and imported by `Everything.agda`. All check with `--safe`, and nothing is postulated.
 
 | Module | Content |
 |---|---|

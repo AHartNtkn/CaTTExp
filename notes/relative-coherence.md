@@ -233,7 +233,7 @@ The layers are `Γ, Γ′`, then `P, P′, M` for n = 2, and in general 2n+1 lay
 - **Boundary formulas.** For globular Γ and n = 1, Mikhail's Thm 4.4 gives `σ(p_x) = x ∗₀ 1^{d−1}_{p_{τᵈx}} ∗₁ ⋯ ∗_{d−1} p_{τx}` and `τ(p_x) = p_{σx} ∗_{d−1} ⋯ ∗₀ x′`. This is the same pasting as our `a_x`, `b_x`, written with identity-padded binary composites instead of whiskerings.
   - The two versions are different terms with equal strict images. For generators of dimension ≤ 3 they are connected by RC(2). In higher dimensions this needs RC(d).
   - So our contexts and Mikhail's T(Γ) agree up to transport along invertible cells for dim Γ ≤ 2. Syntactic equality would require adopting his composite convention.
-- **Free-variable conditions.** Mikhail's printed conditions are defective, as found by LIM-F (machine-checked, `catt-lim-formalization.md` D3/D4) and by a verified researcher response (`conjectures/gray-contexts-in-catt.md`, verification §5; ledger D3b):
+- **Free-variable conditions.** Mikhail's printed conditions are defective, as found by LIM-F (machine-checked, `archive/catt-lim-formalization.md` D3/D4) and by a verified researcher response (`conjectures/gray-contexts-in-catt.md`, verification §5; ledger D3b):
   - the source-side selector must read `y ∝ σ(p)`, and copies must be renamed;
   - the linearity predicate ∝ does not enforce multiplicity one.
   
@@ -380,7 +380,7 @@ This is exactly the (CN) programme of §7.1. The researcher's choice of ν, whos
 
 ### 7.5 Machine checks of the lax-square proof, and the cylinder of a composable pair (2026-11-18)
 
-**Machine checks** (`tools/rc3_square.py`, `tools/rc3_pair.py`, `src/CaTTExp/Generated/LaxSquareRC3.agda`; the certified checker plus `refl`):
+**Machine checks** (`tools/rc3_square.py`, `tools/rc3_pair.py`, `archive/agda/src/CaTTExp/Generated/LaxSquareRC3.agda`; the certified checker plus `refl`):
 - *Active-column factorisation (13).* 43 generated terms of S with strict image F are checked: 40 random 2-terms (random vertical words of path cells and F, random bracketings, random point whiskers) and 3 terms over 3-dimensional arities. For each one:
   - T is a term of S;
   - `H = coh_{P,A}[δ]` is a term of the retained one-column context R;
@@ -467,7 +467,7 @@ Right cancellation of the invertible ν then gives RC(3), exactly as in §7.4.
 - *Chains.* The argument uses only that y is a cut vertex. On a chain, an unselected vertex x_i is always a cut vertex of `Q↑Y`, so every selection on a chain splits as a wedge of segments, each a forced-order piece in the sense of round 5. So I expect **RC(3) for every up-closed selection on every finite chain**, given the wedge fusion above and forced-order RC(3) for segments with unselected ends.
 - *The 2 × 2 grid* (question 2 of the r6 prompt, and the Gray-contexts case) has no cut vertex: y is selected, so `y⁻ ≠ y⁺`. Exchange there is not removed by this device and stays open.
 
-**Machine checks** (`tools/rc3_wedge.py`, `src/CaTTExp/Generated/WedgeRC3.agda`, 381 checks, about 13 s):
+**Machine checks** (`tools/rc3_wedge.py`, `archive/agda/src/CaTTExp/Generated/WedgeRC3.agda`, 381 checks, about 13 s):
 - *Python:* Lemma W1 on 688 crossing subterms of generated 2-, 3- and 4-terms (380 splits, 308 crossing columns), and frame stability on 15 instances.
 - *Agda:*
   - 56 literal factorisations `γ = δ[η]` through one- or two-column frames, with H typed and η a well-typed substitution;
@@ -478,7 +478,7 @@ Right cancellation of the invertible ν then gives RC(3), exactly as in §7.4.
 
 ### 7.7 Machine checks of the chain-cylinder construction (round 5, 2026-11-18)
 
-`tools/rc3_chain.py` and `src/CaTTExp/Generated/ChainCylinderRC3.agda` (172 checks, about 36 s) instantiate §§1–2 of the round-5 answer on the full cylinder of `x₀ → x₁ → x₂ → x₃`. The Agda checker accepts:
+`tools/rc3_chain.py` and `archive/agda/src/CaTTExp/Generated/ChainCylinderRC3.agda` (172 checks, about 36 s) instantiate §§1–2 of the round-5 answer on the full cylinder of `x₀ → x₁ → x₂ → x₃`. The Agda checker accepts:
 - the raw letters `E_i^{a,b} = L_i⁻ ∗₀ (F_i ∗₀ R_i⁺)`, and 22 normal forms N_w (3), for every forced word on the endpoint pairs (0,3), (1,3) and (0,2). This includes the boxed three-letter form (5), with its seven list entries;
 - the multiplication `μ_{u,v} : N_u(A,B) · N_v(B,C) ⇛ N_{uv}(A,C)` (7), for all 20 splits of all words on (0,3), including the empty-word cases. Each is the reassociation coherence on `C_N`, followed by the contraction `m_p` inserted as a composition coherence on `V_N(0,…,1,…,0)`. Each has exactly the stated type;
 - the two fold 4-cells of §2.2: overlapping pairs (a direct 4-coherence on the path `P₃`) and disjoint pairs (interchange on `V(1,1)`);
@@ -580,7 +580,7 @@ This is the 2 × 2 case of question 1 of the gray-contexts r7 prompt: RC(3) in a
 
 **Why this works, and what it does not reach.** In the grid, the trace poset of every strict cell is series-parallel: S₁₀ ; (S₀₀ ∥ S₁₁) ; S₀₁. A series-parallel poset has a canonical normal form, a vertical list of horizontal products, with no choices. That is why the round-5 and round-6 pieces glue with no new law. The 2-skeleton of the D² ∗₀ D² cylinder (§7.9) contains the N-shaped poset, which is not series-parallel, so a choice is needed there.
 
-**Machine checks** (`tools/rc3_grid.py`, `src/CaTTExp/Generated/GridRC3.agda`, 261 checks, about 3 min):
+**Machine checks** (`tools/rc3_grid.py`, `archive/agda/src/CaTTExp/Generated/GridRC3.agda`, 261 checks, about 3 min):
 - *Python:* the classification of Lemma G1; Lemma G2 on 1064 subterms; frame stability.
 - *Agda:*
   - the 20 normal forms;
@@ -663,7 +663,7 @@ Each of these is a direct coherence over the named pasting context after the rou
 - The fusion laws for ψ_M and τ are named with their arities but not written out. **Not verified.**
 - If the sketch is right, RC(3) holds for W₂. Combined with a two-generator extension lemma, which is still open (U_A and U_B interchange through (36), so item 20 of the gray-contexts prompt does not apply), it would give RC(3) for the full cylinder of D² ∗₀ D². **Both are now settled** by the verified naturality round-7 answer (`archive/conjectures/answered/naturality-arbitrary-depth-r7-2026-11-18.md`), which proves RC(3) on the full cylinder; the cone round-5 extension theorem (`archive/conjectures/answered/cone-over-coherences-r5-2026-11-18.md`) reduces any cylinder of a 2-dimensional Q to its 2-skeleton. This subsection is kept as an independent route.
 
-**Machine checks** (`tools/rc3_d2d2.py`, `src/CaTTExp/Generated/TwoDiscCylinderRC3.agda`, 468 checks):
+**Machine checks** (`tools/rc3_d2d2.py`, `archive/agda/src/CaTTExp/Generated/TwoDiscCylinderRC3.agda`, 468 checks):
 - the 67 normal forms;
 - all 203 multiplications at their exact types;
 - χ_M and four transfers;
@@ -674,7 +674,7 @@ Each of these is a direct coherence over the named pasting context after the rou
 
 ### 7.10 Machine checks of constructions from three verified answers (thread RCX, 2026-11-18)
 
-`tools/rc3_r6.py` and `src/CaTTExp/Generated/RoundSixChecks.agda`. The certified checker accepts the following.
+`tools/rc3_r6.py` and `archive/agda/src/CaTTExp/Generated/RoundSixChecks.agda`. The certified checker accepts the following.
 - **Cone, round 4** (`conjectures/answered/cone-over-coherences-r4-2026-11-18.md`), in `Cone(D² ∗₁ D²; c)`:
   - `S₁²` (2), with its target associator;
   - the 4-cell (14), formed over `D³ ∗₁ D³` with `M₁` and the right-frame comparison δ substituted. Its type is checked in Agda against the displayed type, built independently from M₁, R, δ and the frame cells (check `cone-e14-ty`).
@@ -1178,7 +1178,7 @@ The generator does not implement positional pull-back for 1-skeleta with cycles,
 
 ## 10. The naturality filler in Agda, every dimension (C1d)
 
-*Thread NATF, 2026-11-23.* `src/CaTTExp/Naturality/` states and proves, over the pure kernel, the recursion of §4.1 for all terms. The recursion takes the filler family K as a parameter (assumed scoped, and typed via `FillerOK`), and the datum D is assumed valid; the typing theorem also assumes `AllGood` (every coherence in the term is one K is typed on). The fillers are constructed for every coherence of dimension 1 (below); for dimension ≥ 2 they are open.
+*Thread NATF, 2026-11-23.* `archive/agda/src/CaTTExp/Naturality/` states and proves, over the pure kernel, the recursion of §4.1 for all terms. The recursion takes the filler family K as a parameter (assumed scoped, and typed via `FillerOK`), and the datum D is assumed valid; the typing theorem also assumes `AllGood` (every coherence in the term is one K is typed on). The fillers are constructed for every coherence of dimension 1 (below); for dimension ≥ 2 they are open.
 
 - **Cylinder data.** A datum D on a context Γ, landing in Δ, is a pair of substitutions mm, mp : Δ → Γ (the copies t⁻, t⁺), a selection Y of the variables of Γ, and a cell θ_x for each selected x. Validity (`ValidD`) says: mm and mp are typed, θ_x : a_x → b_x, unselected variables have equal copies, and Y is up-closed. Γ is any context, not only a pasting context. This is the shape a model morphism of INIT has (ledger S26b): mm, mp are the two models, θ the components.
 - **The recursion** (`Raw`): `cyl D (var x) = θ_x` and `cyl D (coh Q B γ) = K Q B Y' [γ↑]`, where Y' = {q : γ(q) uses Y} and γ↑ : Δ → Q↑Y' sends q to γ(q)⁻, γ(q)⁺, γ(q)↑, or to γ(q)⁻ alone when q ∉ Y'. The boundary cells a_t, b_t are the nested whiskers of `conjectures/naturality-arbitrary-depth.md` §2.2, built from the typed whiskers of `DerivedBoundary`. A factor w↑ with w untouched is omitted, not replaced by an identity.

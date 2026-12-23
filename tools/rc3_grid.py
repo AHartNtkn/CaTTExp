@@ -31,7 +31,7 @@ We check:
   * the core interchange 4-cell of the mixed mu-law (a block merge and a
     separator contraction at disjoint positions).
 Everything is re-checked by catt.infer here and by the certified Agda
-checker in src/CaTTExp/Generated/GridRC3.agda.
+checker in archive/agda/src/CaTTExp/Generated/GridRC3.agda.
 """
 import random, itertools
 from catt import *
@@ -634,7 +634,7 @@ def emit_module():
         E.check_eq('fact%d' % i, H, e, T_)
     src = E.module('CaTTExp.Generated.GridRC3',
                    'Checks toward RC(3) on the 2 x 2 grid (relative-coherence.md §7.8): normal forms for every interval of the path lattice, the multiplication mu for every composable pair (with block merges), the exchange and its compatibility 4-term, the raw law (12), Z_3, zeta, a disjoint-interchange 4-cell, and frame factorisations. Built by tools/rc3_grid.py.')
-    open('../src/CaTTExp/Generated/GridRC3.agda', 'w').write(src)
+    open('../archive/agda/src/CaTTExp/Generated/GridRC3.agda', 'w').write(src)
     print('emitted', len(E.defs), 'definitions,', len(E.checks), 'checks')
 
 def emit_negative():
@@ -642,7 +642,7 @@ def emit_negative():
     from emit_agda import Emitter
     m_, ty = mu('bot', (1, 0), 'top', lnest_path('bot'), lnest_path((1, 0)), rep('top'))
     E = Emitter(); E.check_type('bad', G, m_, arr(ty[1], ty[3], ty[2]))
-    open('../src/CaTTExp/Generated/NegGrid.agda', 'w').write(
+    open('../archive/agda/src/CaTTExp/Generated/NegGrid.agda', 'w').write(
         E.module('CaTTExp.Generated.NegGrid', 'Negative control: must be rejected.'))
 
 if __name__ == '__main__':

@@ -1,10 +1,10 @@
 # (tensor) is independent, no finite part of it is enough, and the four comparison rules do not merge
 
-*2026-12-23, ledger S109, S113′, S118. By "Find what was smuggled into the kernel", at the coordinator's request: the audit of `what-could-still-go.md` §3a done again for the two rules that are new on the sheet, (tensor) and (nat) by contraction. Argument level. **§§1 to 5 are read and hold** (`reviews/tensor-rule-independence-check-2026-12-23.md` and `reviews/tensor-rule-independence-second-check-2026-12-23.md`, corrections made). **§1a is new and unread.** I = ⟦D¹⟧. (k, j) is the case (Dᵏ, Dʲ) of (tensor): Inv(⟦Dᵏ ⊗ Dʲ⟧ → ⟦Dᵏ⟧ ⊗ ⟦Dʲ⟧).*
+*2026-12-23, ledger S109, S113′, S118. By "Find what was smuggled into the kernel", at the coordinator's request: the audit of `what-could-still-go.md` §3a done again for the two rules that are new on the sheet, (tensor) and (nat) by contraction. Argument level. **§§1 to 5 are read and hold** (`reviews/tensor-rule-independence-check-2026-12-23.md` and `reviews/tensor-rule-independence-second-check-2026-12-23.md`, corrections made). **§1a is read and holds** (`reviews/acyclic-families-model-check-2026-12-23.md`). I = ⟦D¹⟧. (k, j) is the case (Dᵏ, Dʲ) of (tensor): Inv(⟦Dᵏ ⊗ Dʲ⟧ → ⟦Dᵏ⟧ ⊗ ⟦Dʲ⟧).*
 
 ## 0. Outcome
 
-1. **(tensor) does not follow from the other rules** (§1a, unread). In the model 𝒦₁ every other rule holds, descent of both kinds, (cells), (img) and (prod) included, and (1, 1) fails. This answers S113′. The older model of §1 (read) shows it for all rules but descent at ≡.
+1. **(tensor) does not follow from the other rules** (§1a, read). In the model 𝒦₁ every other rule holds, descent of both kinds, (cells), (img) and (prod) included, and (1, 1) fails. This answers S113′. The older model of §1 (read) shows it for all rules but descent at ≡.
 2. **No finite number of cases of (tensor) gives the others** (§1a; §2 for all rules but descent at ≡). For each n the model 𝒦ₙ satisfies (k, j) for k + j ≤ n and refutes (k, j) for k, j ≥ 1 with k + j > n. The cases form a chain: each follows from the next one (§2). So the rule has to stay a family.
 3. (tensor) and (nat) by contraction **hold in each earlier counter-model** in which their predecessors held (§3). So every verdict of the audit stands.
 4. **(tensor), "inputs beside the carrier" at disks, (prod) and (cells) are three statements, not two** (§4): one about shapes, one about products, one about equivalences. The first two of the list are one sentence.
@@ -12,7 +12,7 @@
 
 ## 1a. A model of all the other rules, descent at ≡ included
 
-*Added 2026-12-23, **unread**. It answers S113′ and S118, and it makes §1 and the models of §2 unnecessary. They are kept because they are read and because §4 cites them.*
+*Added 2026-12-23, read (`reviews/acyclic-families-model-check-2026-12-23.md`: holds, with write-ins M-1 to M-4). It answers S113′ and S118, and it makes §1 and the models of §2 unnecessary. They are kept because they are read and because §4 cites them.*
 
 **Idea.** Leave objects, maps, ⊗, × and arrows exactly as in Cat_ω. Read a 2-cell as a *family* of 2-cells f → g, indexed by a space K. Interchange acts on each member. The one danger is (eqv): an invertible family has to be one cell of type ≡. A family of invertible cells f → g is a map from K to a space of paths. If K is acyclic, every such map is constant. A family of cells that are not invertible need not be.
 
@@ -31,7 +31,7 @@ Then ⟦Θ⟧ = Φₙ(Θ) for directed Θ, and ⟦Dᵏ⟧ = Dᵏ for k ≤ n. In
 
 > **Theorem.** 𝒦ₙ satisfies every rule of the sheet except (tensor). For k, j ≥ 1 it satisfies (k, j) iff k + j ≤ n.
 
-**(tensor).** If k + j ≤ n, nothing is changed. Let k + j > n. If k, j ≤ n, the right side of (k, j) is Dᵏ ⊗ Dʲ, and the left side has a K-family of cells in place of its top cell, or of each cell above dimension n. The space of (n + 1)-cells with the boundary of a generator is ⊤ on the right and K on the left. Now let k > n or j > n. The right side Φₙ(Dᵏ) ⊗ Φₙ(Dʲ) contains a generator a ⊗ b with dim a, dim b in 1, …, n and dim a + dim b = n + 1. It occurs once there, and in a K-family on the left. ∎ For n = 1 and k = j = 1: a square I ⊗ I → Z has one 2-cell, and a diagram ⟦D¹ ⊗ D¹⟧ → Z has a family. At Z := ⟦D¹ ⊗ D¹⟧ the generic family is not constant.
+**(tensor).** If k + j ≤ n, nothing is changed. Let k + j > n. If k, j ≤ n, the right side of (k, j) is Dᵏ ⊗ Dʲ, and the left side has a K-family of cells in place of its top cell, or of each cell above dimension n. The space of (n + 1)-cells with the boundary of a generator is ⊤ on the right and K on the left. Now let k > n or j > n. The right side Φₙ(Dᵏ) ⊗ Φₙ(Dʲ) contains a generator a ⊗ b with dim a, dim b in 1, …, n and dim a + dim b = n + 1. It occurs once there, and in a K-family on the left. ∎ *(M-4 of the reading: the comparison map makes the family of a ⊗ b constant, and it is not constant on the left, as a map to an ω-category with the free E_{n+1}-monoid on K as (n + 1)-cells shows.)* For n = 1 and k = j = 1: a square I ⊗ I → Z has one 2-cell, and a diagram ⟦D¹ ⊗ D¹⟧ → Z has a family. At Z := ⟦D¹ ⊗ D¹⟧ the generic family is not constant.
 
 **(coh′), (coh-β).** K is a colimit of points and ⊗ preserves colimits, so K ⊗ A ≃ K × A ≃ A ⊗ K. The diagonal of K gives
 ```
@@ -46,7 +46,7 @@ It is well defined, since a cell of dimension ≤ n of W ⊗ W′ is a product o
 
 So Inv(t) is a property, and it says that each t_x is invertible. In particular, for a constant family Inv(t) is Inv of its one value.
 
-**The remaining rules** mention ⊗, ×, maps, arrows and cells of type ≡, and otherwise only the clause for ⟦Dᵏ⟧.
+**The remaining rules** mention ⊗, ×, maps, arrows and cells of type ≡, and otherwise only the clause for ⟦Dᵏ⟧. *(M-3 of the reading: the data `grpd_k` and `trunc n` also mention ⟦Dᵏ⟧ for k ≥ 2. By Lemma A they mean the same as in Cat_ω.)*
 - *First and last structures, inputs beside the carrier, (nat), (nat-β).* A k-cell between multimaps (L, R ▸ A) is a map L ⊗ Φₙ(Dᵏ) ⊗ R → A relative to the boundary, and ⊗ preserves colimits. So entries are maps out of colimit-preserving constructions as in Cat_ω, and the clause for ⟦Dᵏ⟧ holds by definition.
 - *(prod).* The cells to be inverted are Gray cells x ⊗ y of arrows, so constant families, and inverting them means the same as in Cat_ω.
 - *(img), (cells).* `grpd_1`, Core, Img and the family D of all disks are written with [I, –], ⊗ and arrows only. They are those of Cat_ω, and so are the two rules.
@@ -183,4 +183,4 @@ From `wanted-results.md` §3.2, checked for the two new rules. Each entry is a r
 | A reading of the Proposition of §2 (short) and of §§3 to 5 | done, `reviews/tensor-rule-independence-second-check-2026-12-23.md` |
 | Whether "a 2-cell is an arrow of a hom" fails without (tensor) | done: it fails, in 𝒦₁ and in 𝒱₁ (§1a, consequence 3) |
 | (tensor) from all rules, descent at ≡ included | answered by §1a: no |
-| A reading of §1a. To press: Lemma A and its use in (eqv), the diagonal in (coh′), and that no other rule mentions ⟦Dᵏ⟧ for k ≥ 2 | requested from the coordinator |
+| A reading of §1a | done, `reviews/acyclic-families-model-check-2026-12-23.md` |

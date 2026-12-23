@@ -1,3 +1,5 @@
+> **Retired 2026-12-23, never sent.** Nothing depends on it any more. (Syn-Pair) clause 1 is closed by algebraic gluing: Lemma P_𝒞 is checked at argument level (`syn-pair-algebraic-gluing.md` §10.14, PR 2859). Withdrawn by "Prove the whole kernel sound", which owned the rectification route.
+
 # Is the cellular syntax of planar pasting contexts a cofibrant replacement of the free Gray-enriched planar multicategory?
 
 ## 1. Planar pasting contexts

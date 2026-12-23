@@ -51,7 +51,7 @@ Since `hr-without-a-rule.md` §§2.3–2.6, and its check in `reviews/hr-without
 
 ## 3. What it rests on
 
-- **§57.1 item 2, hence (Syn-Pair) clause 1.** The lift along E_A → R_A needs M^{Gl}_• in a model category of pairs. That is the one open step in canonicity (`kernel-soundness.md` §57.1; outbox `conjectures/outbox/contractible-planar-pair-operads.md`). So this row is conditional on clause 1, exactly as every (SLOT-coh) row in Gl^J is. It adds no new hypothesis.
+- **§57.1 item 2, hence (Syn-Pair) clause 1.** The lift along E_A → R_A needs M^{Gl}_• in a model category of pairs. This was the one open step in canonicity (`kernel-soundness.md` §57.1). It is now closed by algebraic gluing: Lemma P_𝒞 is checked (`syn-pair-algebraic-gluing.md` §10.14, PR 2859), so clause 1 holds at argument level, and so does this row. The rectification prompt was retired unsent (`archive/conjectures/retired/contractible-planar-pair-operads.md` (retired 2026-12-23, never sent)).
 - **The span translation of the heads at J,** `hr-without-a-rule.md` §§2.3–2.6, with W-1, W-2 and X-1 of the review.
 - **§46.3 itself,** checked with R1–R3.
 

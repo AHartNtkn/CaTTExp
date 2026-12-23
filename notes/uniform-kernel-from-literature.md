@@ -1,15 +1,15 @@
 # A more uniform kernel, with ideas from the published type theories
 
-*2026-12-23, ledger E34. By "Rewrite the kernel summary sheet", for "Make the kernel uniform in CaTT style". The papers in §1 were read for this note, for the parts named there. The proposals in §2 are argument level and unchecked. Invertible cells (§4 of the sheet) are treated by the other thread, so here is only what they share with the rest.*
+*2026-12-23, ledger E34. By "Rewrite the kernel summary sheet", for "Make the kernel uniform in CaTT style". The papers in §1 were read for this note, for the parts named there. The proposals in §2 are argument level. §§2.1–2.2 are checked in `reviews/uniform-kernel-s2-1-2-check-2026-12-23.md`: §2.1 holds, with S1–S3, applied here and in `brep-without-higher-cells.md`, and §2.2 is dropped. Invertible cells (§4 of the sheet) are treated by the other thread, so here is only what they share with the rest.*
 
 ## 0. Proposals
 
-1. **Signatures and cones are contexts.** An entry is an operation, an arrow, or a cell of type ≡. The labels on entries go away, and limits need no filler table (§2.1).
-2. **FULL is an instance of BREP.** A cone may have an entry that asks for a property at each point of the apex. Then FULL and limits have one rule (§2.2).
+1. **Signatures and cones are contexts.** An entry is an operation, an arrow, or a cell of type ≡. The labels on entries go away, and limits need no filler table (§2.1). Descent data keep theirs. The rule for higher cells of cones is derivable (`brep-without-higher-cells.md`).
+2. *Dropped:* FULL as an instance of BREP (§2.2).
 3. **Fibrations are not built in.** §2.3 collects how others state them. The work is in "Settle the kernel mark judgment".
 4. **Every former has the form of (coh):** closed data, a condition that is decided on the closed data, and a substitution (§2.4).
 
-After this the kernel has these kinds of rule: coherences; one rule for objects with a universal property; transport and descent; planar composition.
+After this the kernel has these kinds of rule: coherences; one rule for objects with a universal property; FULL; transport and descent; planar composition.
 
 ## 1. What the papers do
 
@@ -41,7 +41,7 @@ I found no published rules for a binder over a signature (∀Δ.X as an object o
 
     X : ⋆        d : (S₁, …, Sₙ ▸ T)        r : u → v        r : u ≡ v
 
-with u, v parallel terms over the earlier entries. By `signatures-reduced.md` §2 all labels on entries are abbreviations for entries r : u ≡ v, with the one exception below. By §3 there sources need only be `lim`.
+with u, v parallel terms over the earlier entries. By `signatures-reduced.md` §2 all labels on entries are abbreviations for entries r : u ≡ v, with the one exception below. By §3 there sources need only be `lim`, except for two kinds of signature. No construction in the spec is of either kind (`brep-without-higher-cells.md` §4). A signature keeps its base model, since a target over Γ is unsound without one (§5 there).
 
 **Cones.** Now Φ is a diagram Θ with labels and a filler table, and the cone context Φ(W) is computed from them. Instead let Φ be the cone context itself. Over an apex W its entries are
 
@@ -50,7 +50,7 @@ with u, v parallel terms over the earlier entries. By `signatures-reduced.md` §
 where T is `lim` over Δ, and u, v are built from the earlier entries by composing with terms T → T′ over Γ, Δ, and by coherences.
 - *Every such Φ is a limit.* An entry e is a factor T of a product. An entry r : u → v between maps into T is the pullback of [⟦D¹⟧, T] → T × T along (u, v), and the same with ⟦Dᵏ⟧ for a k-cell. For ≡ the marked cotensor takes the place of the cotensor. So semantically this adds finite limits only.
 - *Every labelled limit is such a Φ.* A lax limit has arrows at the variables of the index, and a pseudo limit has cells of type ≡. The labels of the index are now visible in the types.
-- *The filler table is no longer needed.* It chose cells to write a boundary such as p_{g∘f}. Here that boundary is written out as a term by the user or the elaborator. (higher) needs no table either: it is the same Φ with W ⊗ Dᵏ in place of W and prescribed ends.
+- *The filler table is no longer needed.* It chose cells to write a boundary such as p_{g∘f}. Here that boundary is written out as a term by the user or the elaborator. (higher) needs no table either: it is the same Φ with W ⊗ Dᵏ in place of W and prescribed ends. It is derivable from the case of maps and one statement about shapes (`brep-without-higher-cells.md` §2).
 - This is the method of CaTT_lim, where K is a context that is recognised, with a wider condition.
 
 *Example.* The pseudo pullback of f : A → C ← B : g is ∀().(a : W → A, b : W → B, r : a ; f ≡ b ; g). The comma object has r : a ; f → b ; g.
@@ -58,10 +58,12 @@ where T is `lim` over Δ, and u, v are built from the earlier entries by composi
 Colimits are signatures already, so the same holds for them: the pseudo pushout is μ(X, a : A → X, b : B → X, r : f ; a ≡ g ; b).
 
 *What is left of labels.*
-- `mix(A|Φ)` in the entry of A\ᵐC, and `mix` with sorts in the second block. Both ask that the exchange of two blocks is invertible.
-- Descent data are still computed from an index, with a filler table. Kaposi–Kovács compute the type of families over an algebra by recursion on the signature. A version of that for fibrations would give descent for a signature with one sort, straight from its entries. The step to work out is the value at a boundary that is a composite.
+- `mix(A|Φ)` in the entry of A\ᵐC. It goes if the entry is written e : A × W → C, by (×-out).
+- **Descent keeps its filler table.** Descent data are still computed from an index, with a filler table. Kaposi–Kovács compute the type of families over an algebra by recursion on the signature. A version of that for fibrations would give descent for a signature with one sort, straight from its entries. The step to work out is the value at a boundary that is a composite.
 
 ### 2.2 FULL as an instance of BREP
+
+> **Not proposed any more.** The check (`reviews/uniform-kernel-s2-1-2-check-2026-12-23.md`, F1, F2) shows that an entry π needs its own rule for cells, and its own restriction in `lim`. So the complexity moves and does not shrink. FULL stays a former of its own.
 
 Allow one more kind of entry in a cone:
 
@@ -110,9 +112,8 @@ The rows ∀, tr and glue all have the rule (LIFT): a cell in the image of a res
 
 ## 3. To be checked or worked out
 
-1. §2.1: that the condition on Φ gives (higher) at every k, and that each use of labelled limits in the spec has its cone context. Then what the elaborator must write for a diagram with composite boundaries.
+1. §2.1: the cone contexts for the uses in the spec, (higher) at every k, and sorts over a base are in `brep-without-higher-cells.md`, with its list of what to check.
 2. §2.1: signatures with entries of type ≡ under model morphisms: that the cell of a model morphism at r : u ≡ v is determined.
-3. §2.2: the entry π in a cone together with other entries, and Π with fibration types.
-4. §2.3: whether an action of the lax comma gives the condition on homs.
-5. Descent from the entries of a signature (§2.1, end).
-6. Whether (DESC₀) follows from the case of groupoid fibres, as in Sattler–Wärn.
+3. §2.3: whether an action of the lax comma gives the condition on homs.
+4. Descent from the entries of a signature (§2.1, end).
+5. Whether (DESC₀) follows from the case of groupoid fibres, as in Sattler–Wärn.

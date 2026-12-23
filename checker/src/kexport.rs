@@ -297,7 +297,6 @@ impl KExport {
             }
             Mm::Comp => self.mcomp(ck, cx, a, sh, loc),
             Mm::Lst => self.lst(ck, cx, a, sh, loc),
-            Mm::TrW(_, _) => Err("a truncation witness atom (fill_w/ctr_w of a derived trunc n: no Agda kernel term, K-I15)".into()),
             Mm::CutC(row) | Mm::CutE(row) => {
                 let cut = matches!(k, Mm::CutC(_));
                 let b = a[0];
@@ -499,29 +498,24 @@ impl KExport {
         }
     }
 
-    /// FULL's and SUB's formers (CaTTExp.Kernel's kf, ks; ledger S77(i)).
+    /// FULL's formers (CaTTExp.Kernel's kf; ledger S77(i)). SUB is not a
+    /// kernel former (K33).
     fn cm_tm(&mut self, ck: &mut Checker, cx: &Cx, t: TmId, k: Cmp, a: &[TmId]) -> R<String> {
         if ck.st.has_dangling_bvar(t) {
-            return Err("a FULL/SUB comprehension under a binder (its type is not computed here)".into());
+            return Err("a FULL comprehension under a binder (its type is not computed here)".into());
         }
         match k {
-            Cmp::Full(_) | Cmp::Sub(..) => {
-                let (tel, sub) = self.cm_tel(ck, cx, t)?;
-                Ok(match sub {
-                    None => format!("(bnd (kf Fu.kFull) 0 {tel} ⟨⟩)"),
-                    Some(n) => format!("(bnd (ks Su.sSub) {n} {tel} ⟨⟩)"),
-                })
+            Cmp::Full(_) => {
+                let tel = self.cm_tel(ck, cx, t)?;
+                Ok(format!("(bnd (kf Fu.kFull) 0 {tel} ⟨⟩)"))
             }
             Cmp::Iota => {
-                let (tel, sub) = self.cm_tel(ck, cx, a[0])?;
-                Ok(match sub {
-                    None => format!("(bnd (kf Fu.kIota) 0 {tel} ⟨⟩)"),
-                    Some(n) => format!("(bnd (ks Su.sIota) {n} {tel} ⟨⟩)"),
-                })
+                let tel = self.cm_tel(ck, cx, a[0])?;
+                Ok(format!("(bnd (kf Fu.kIota) 0 {tel} ⟨⟩)"))
             }
-            Cmp::Lift | Cmp::LiftE => Err("a FULL/SUB lift (S83; the Agda Binder/Full lift is not in CaTTExp.Kernel's signature yet)".into()),
+            Cmp::Lift | Cmp::LiftE => Err("a FULL lift (S83; the Agda Binder/Full lift is not in CaTTExp.Kernel's signature yet)".into()),
             Cmp::Uni | Cmp::Eps(_) | Cmp::Eta(_) => {
-                let (tel, sub) = self.cm_tel(ck, cx, a[0])?;
+                let tel = self.cm_tel(ck, cx, a[0])?;
                 let h = a[1];
                 let bty = ck.infer(h)?;
                 // W: the source of the maps at the base of h's type
@@ -530,62 +524,36 @@ impl KExport {
                     match ck.st.tyv(base) {
                         Ty::Arr(b, x, _) if b == ck.st.star => break x,
                         Ty::Arr(b, _, _) => base = b,
-                        _ => return Err("internal: a FULL/SUB argument that is not a map or cell".into()),
+                        _ => return Err("internal: a FULL argument that is not a map or cell".into()),
                     }
                 };
                 let ws = self.tm(ck, cx, w, 0, 0)?;
                 let bs = self.ty(ck, cx, bty, 0, 0)?;
                 let hs = self.tm(ck, cx, h, 0, 0)?;
-                let (fk, sk) = match k {
-                    Cmp::Uni => ("Fu.kIntro", "Su.sIntro"),
-                    Cmp::Eps(false) => ("Fu.kEps", "Su.sEps"),
-                    Cmp::Eps(true) => ("Fu.kEpsI", "Su.sEpsI"),
-                    Cmp::Eta(false) => ("Fu.kEta", "Su.sEta"),
-                    _ => ("Fu.kEtaI", "Su.sEtaI"),
-                };
-                let eta = matches!(k, Cmp::Eta(_));
                 // FULL has no primitive ε⁻, η, η⁻ in the Agda kernel (ledger
                 // S83): η_f is the derived lift of ε (Kernel.fullEtaK, at
                 // maps), and the inverses are (DES)'s, which this export
                 // does not build.
-                if sub.is_none() && matches!(k, Cmp::Eps(true) | Cmp::Eta(true)) {
-                    return Err("FULL's ε⁻/η⁻ are (DES)'s in the Agda kernel (S83), not exported".into());
+                match k {
+                    Cmp::Uni => Ok(format!("(fullIntroK Fu.kIntro {tel} {ws} {bs} {hs})")),
+                    Cmp::Eps(false) => Ok(format!("(fullIntroK Fu.kEps {tel} {ws} {bs} {hs})")),
+                    Cmp::Eps(true) | Cmp::Eta(true) => Err("FULL's ε⁻/η⁻ are (DES)'s in the Agda kernel (S83), not exported".into()),
+                    _ => {
+                        if !matches!(ck.st.tyv(bty), Ty::Arr(b, _, _) if b == ck.st.star) {
+                            return Err("FULL's η on cells is not encoded in the Agda kernel (S83)".into());
+                        }
+                        Ok(format!("(fullEtaK {tel} {ws} {hs})"))
+                    }
                 }
-                if sub.is_none() && eta && !matches!(ck.st.tyv(bty), Ty::Arr(b, _, _) if b == ck.st.star) {
-                    return Err("FULL's η on cells is not encoded in the Agda kernel (S83)".into());
-                }
-                Ok(match (sub, eta) {
-                    (None, false) => format!("(fullIntroK {fk} {tel} {ws} {bs} {hs})"),
-                    (None, true) => format!("(fullEtaK {tel} {ws} {hs})"),
-                    (Some(n), false) => format!("(subIntroK {sk} {n} {tel} {ws} {hs})"),
-                    (Some(n), true) => format!("(subEtaK {sk} {n} {tel} {ws} {bs} {hs})"),
-                })
             }
         }
     }
 
-    /// The base telescope of a Full or Sub object, and SUB's level count.
-    fn cm_tel(&mut self, ck: &mut Checker, cx: &Cx, f: TmId) -> R<(String, Option<u8>)> {
+    /// The base telescope of a Full object.
+    fn cm_tel(&mut self, ck: &mut Checker, cx: &Cx, f: TmId) -> R<String> {
         match ck.st.tmd(f).clone() {
-            Tm::Cm(Cmp::Full(_), _, _) => Ok((self.full_tel(ck, cx, f)?, None)),
-            Tm::Cm(Cmp::Sub(n, ms, tail), a, _) => {
-                if ck.st.has_dangling_bvar(f) {
-                    return Err("a FULL/SUB comprehension under a binder (its type is not computed here)".into());
-                }
-                // SUB's base telescope (CaTTExp.Binder.Sub): tag ⋆ ⊤, tag ⋆ L,
-                // ms_j on tag ⋆ ⊤ (j = 1 … n), then the tail τ on tag ⋆ L
-                let ts = "(bnd (kb (brep kAll P.ε)) 0 ε ⟨⟩)";
-                let ls = self.tm(ck, cx, a[0], 0, 0)?;
-                let mut tel = format!("((ε ▸ (arr ⋆ {ts} {ts})) ▸ (arr ⋆ {ls} {ls}))");
-                let m = Self::marks(&ms)?;
-                for _ in 0..n {
-                    tel = format!("({tel} ▸[ {m} ] (arr ⋆ {ts} {ts}))");
-                }
-                let tau = if tail { "minv ∷ []" } else { "[]" };
-                tel = format!("({tel} ▸[ {tau} ] (arr ⋆ {ls} {ls}))");
-                Ok((tel, Some(n)))
-            }
-            _ => Err("a FULL/SUB former whose object is not a Full or Sub term".into()),
+            Tm::Cm(Cmp::Full(_), _, _) => self.full_tel(ck, cx, f),
+            _ => Err("a FULL former whose object is not a Full term".into()),
         }
     }
 
@@ -1132,7 +1100,7 @@ impl KExport {
         writeln!(s, "module {} where\n", name).unwrap();
         writeln!(s, "open import CaTTExp.Prelude").unwrap();
         writeln!(s, "import CaTTExp.Pure as P").unwrap();
-        writeln!(s, "open import CaTTExp.Kernel\nimport CaTTExp.Binder.Full as Fu\nimport CaTTExp.Binder.Sub as Su").unwrap();
+        writeln!(s, "open import CaTTExp.Kernel\nimport CaTTExp.Binder.Full as Fu").unwrap();
         writeln!(s, "open import CaTTExp.Binder.Syntax K KF").unwrap();
         writeln!(s, "open import CaTTExp.Binder.Brep using (brep; pt; kAll; kLeg; kLam; kBeta; kBetaI; kEta; kEtaI; kCone; kConeI; kLamC; kBetaC; kBetaCI)").unwrap();
         writeln!(s, "open import CaTTExp.Binder.Des using (des; linvK; rinvK; unitLK; unitRK)").unwrap();

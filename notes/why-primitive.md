@@ -2,12 +2,54 @@
 
 *2026-12-23, ledger E34. By "Rewrite the kernel summary sheet". It goes through `spec/kernel-summary.md` §§1–9, rule by rule and clause by clause. It continues the list in `primitive-rules.md` §1. Argument level. The results marked **new** are unchecked, except those of `signatures-reduced.md` §§1–2 and §3.1 here, which are checked with repairs made. The models of §3 are checked in `reviews/why-primitive-s3-models-check-2026-12-23.md`.*
 
-How to read the second column:
+**A model in which a rule fails is not a reason to keep the rule.** It only shows that the rule adds strength. The reason to keep a rule is a result that is wanted and needs it. §0 lists those results, and the rules for which I found none.
+
+How to read the second column of §§1–3:
 - **model:** there is an interpretation in which this rule fails and the others that are named hold, so it cannot be derived from them;
 - **open attempt:** a named thread is working on it, or a derivation is waiting for a check;
 - **untried:** no model and no attempt is known;
 - **leaving the kernel, being replaced:** another thread is removing or redesigning it. **Open question**, then, how much of its behaviour the new rules give;
 - **not an assumption:** a definition, a condition or a program, which adds no strength.
+
+## 0. What each rule is wanted for
+
+*Wanted* means: in the table of constructions at the head of spec chapter 9, or one of the aims of chapter 0. A use by another derived rule counts only if that rule leads to one of these. The uses are read from the spec and the notes. "I found none" is a statement about that search.
+
+| Rule or clause | Wanted result that needs it |
+|---|---|
+| (coh) | the theory itself |
+| t ≡ u and its rules | every universal property, since it is stated with ≡. Function sets, quotients and ℤ mention invertible cells in their definition |
+| inverse data give ≡ (witness `data`, or group (B)) | every equivalence shown by two maps that are inverse, such as encode–decode for Hom_{⟦Γ⟧}(a, b) |
+| limits | homs, commas, pullbacks, h-levels |
+| initial models | ℕ, ℤ, lists, truncations, colimits, free objects |
+| BREP with Δ and Φ both present | none, and none is needed: it is one rule in place of the last two |
+| (uniq) for maps | induction on ℕ and shapes (chapter 9 §9.4) |
+| (higher) for directed cells | that a lax limit classifies lax cones with their directed cells, an aim of chapters 0 and 6. Derivable, unchecked (`brep-without-higher-cells.md`) |
+| sorts over a base | families over a set and their total objects (§9.4), R-U, images. The base model is needed for soundness (`brep-without-higher-cells.md` §5) |
+| nested signatures | rose trees and R-U. Derivable for these (§4 there) |
+| `acc`: P × (U ⊗ V) with sorts, and nested signatures with other boundaries | **I found none** |
+| **`linv_p` on a sort, p ≥ 2, with V_d(F)** | **I found none.** It feeds contraction (A, A ▸ B) → B at targets B with a `grpd_{p+q}` datum. For function sets and for contraction at (∞,1)-categories p = q = 1 is enough, and `linv_1` is empty |
+| **`grpd_k` on a unary operation p : S → T** | **I found none.** The spec offers it for "a family of groupoids over a directed X" and names no instance. The relative datum as a *definition*, and (GRPD-intro-rel), are not affected |
+| `grpd_k`, `⋆^{≤n}` on a sort | truncations, quotient sets |
+| `inv` on an operation or a cell | ℤ, localisations, pseudo colimits |
+| FULL with entries Inv | homs of free objects on graphs (T-graph), where it extends a statement from the vertices to a generic target |
+| **FULL with fibration types** | **I found none** outside statements about those types |
+| (G-abs) | homs of free objects on graphs, through (T-hom-pt). There one operation of fixed arity, (wh), is enough (`g-abs-uses.md` §9) |
+| fibrations with transport along lax cells, and its universal property | directed path induction (DJ), encode–decode, the Grothendieck construction |
+| (DESC₀) | disjoint coproducts, effective quotients, encode–decode |
+| (DESC₀) at a diagram with arrows that are not invertible | the Grothendieck construction over an arrow (G₁), and so encode–decode for graphs |
+| (DESC₁), for maps | the map `dec` of encode–decode, assembled from its pieces |
+| **(DESC_{k+1}), k ≥ 1, at directed θ** | **I found none.** At θ of type ≡ it is uniqueness of glued maps, which is wanted |
+| (DESC-univ) | universal coproducts, total objects as colimits |
+| the rules at v = − | (T-hom-pt), and so T-graph; fibrewise localisation |
+| multimaps, planar composites, (SLOT-coh) at invertible cells | ⊗, the closed structure, function sets |
+| (SLOT-coh) at directed cells | A\C on directed cells: naturality of evaluation and the cuts of cells (chapter 8 §8.3) |
+| (A1) | projections out of ⊗, so weakening |
+| (C1′) | function sets as they are derived now. If a cone may have an entry e : A × W → C, they need no comparison of ⊗ with ×, and the remaining uses are in Core and (EQ-pt). "Rebuild invertible cells in CaTT style" is going through them |
+| (CONN) | tests at points, (EQ-pt) and (GLB), and through them (T-hom-pt) |
+| filler tables, (FIL) | for limits none (`brep-without-higher-cells.md` §1). For descent data, while these are computed from an index |
+
+The rows in bold are on the removal list in `ad-hoc-primitives.md`. The models in §§1–3 below stay as information about what a removal would lose.
 
 ## 1. Core and invertible cells
 
@@ -33,16 +75,16 @@ How to read the second column:
 | BREP with Φ a sort: initial models | model | the same |
 | BREP at other Φ | **derivable**, checked | `signatures-reduced.md` §1. Its cone cells have left the kernel. The rule itself is kept, since the restriction to pure cases would be an extra condition |
 | (BREP-cone), first line | model | terms of System F (`binder-representability.md` Proposition B.2), for the fragment there |
-| (higher) | untried for the whole kernel | §3.2 is a model of the schema (LIFT) at one limit only |
+| (higher) | **derivable, new**, from (uniq) for maps and one statement about shapes | `brep-without-higher-cells.md` §2. §3.2 is a model of a schema without (uniq), at one limit only |
 | (SORT), bases and base parts | not an assumption | conditions on a signature |
 | labels `ps`, `mix` and `inv` on operations | **derivable, new** | `signatures-reduced.md` §2 |
 | label `inv` on a (CELL) | follows the choice for invertible cells | an entry that is an invertible cell |
 | (PAR), nested signatures | **derivable, new**, for boundaries that use the nested object through its recursor | `signatures-reduced.md` §3.2. Other boundaries: open attempt, this thread |
 | `acc`: colimits and ⊗ | **derivable, new** | they unfold into entries out of `lim` objects (`signatures-reduced.md` §3.1) |
-| `acc`: × | **derivable, new**, but for P × (U ⊗ V) | the same. That case needs × in `acc` or a label `mix` with sorts in the second block |
+| `acc`: × | **derivable, new**, but for P × (U ⊗ V) | the same. No use of that case was found (§0) |
 | `acc`: homs and cotensors of the above | **derivable, new**, with the condition of (PAR) | `signatures-reduced.md` §3.2 |
-| `lim`: V_d(F) | needed for `linv_p` on sorts only | |
-| labels of indexes | needed to state pseudo limits | the marked cotensor uses them |
+| `lim`: V_d(F) | needed for `linv_p` on sorts only | no wanted use (§0) |
+| labels of indexes | **derivable**, checked | entries of type ≡ in a cone (`brep-without-higher-cells.md` §1) |
 | filler tables, (FIL) | not an assumption | conditions |
 | (FULL-form), (FULL-pr), (FULL-uni), (FULL-lift) | open attempt | "Review the conservativity reduction proof", "Check the strict inner interchange proof" (`primitive-rules.md` §5) |
 | (G-abs) | model, and an open attempt at a weaker rule | parametrized spectra (`g-abs-uses.md` §6). "Check the strict inner interchange proof" |
@@ -62,7 +104,7 @@ How to read the second column:
 | (SLOT-coh), each kind of cell | open attempt | "Settle chapter 8's multimap judgment" |
 | (A1) | model | Day convolution over a discrete monoid (`primitive-rules.md` §3) |
 | (C1′) | open attempt | "Check the strict inner interchange proof", at W = ⟦D¹⟧ first |
-| (CONN) | open attempt | a derivation is written, `derive-connections.md`, and waits for a check |
+| (CONN) | open attempt | the derivation in `derive-connections.md` has a failed step (`reviews/derive-connections-check-2026-12-23.md`) |
 | `trunc n`, `grpd_k`, `linv_p` | not an assumption | telescopes |
 
 ### 3.1 (fib) is independent [new]

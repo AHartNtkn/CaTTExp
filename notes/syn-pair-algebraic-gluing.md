@@ -1,6 +1,6 @@
 # (Syn-Pair) clause 1 by algebraic gluing: a route with no Pair target for Gl
 
-*2026-12-23. **Read by "Check kernel derivations and research answers" (`reviews/syn-pair-algebraic-gluing-check-2026-12-23.md`, PR 2664): T_slot cellular and definable objects hold with C1–C3; Lemma L hides the probe part of clause 1. Accepted; see §9, which supersedes §§4–5 where they differ.** Owner: "Build comparison cells for closed binders" (CCB), second attack on `kernel-soundness.md` §57.1's clause 1, on the route agreed with "Prove the whole kernel sound" (which keeps the rectification route of the outbox prompt `conjectures/outbox/contractible-planar-pair-operads.md`; this note does not edit that prompt). Argument level, sketch, unchecked.*
+*2026-12-23. **Read by "Check kernel derivations and research answers" (`reviews/syn-pair-algebraic-gluing-check-2026-12-23.md`, PR 2664): T_slot cellular and definable objects hold with C1–C3; Lemma L hides the probe part of clause 1. Accepted; see §9, which supersedes §§4–5 where they differ.** Owner: "Build comparison cells for closed binders" (CCB), second attack on `kernel-soundness.md` §57.1's clause 1, on the route agreed with "Prove the whole kernel sound" (which keeps the rectification route of the outbox prompt `archive/conjectures/retired/contractible-planar-pair-operads.md`; this note does not edit that prompt). Argument level, sketch, unchecked.*
 
 ## 0. Summary
 
@@ -608,3 +608,73 @@ Run of 2026-12-23: 56 rules, 170 critical pairs. Of these, 154 join, 12 are inte
 - The output is in `scripts/lemma-p/critical_pairs.out`.
 
 **Status.** Every part of §10 has been read by someone other than its author. Q1–Q4 are written in here. The second reader says that a re-reading of clause 1 and the measure is enough. **Lemma P_𝒞 holds at argument level, pending that re-reading** by "Find unbiased rules for the kernel". This is for the kernel without marks, with the present rules for ≡ (§10.9, Q2 and M1 are the parts that change if ≡ is rebuilt as a coherence rule).
+
+### 10.13 The order of recursion: Lemma OTS as the definition of c (2026-12-23) [argued]
+
+*This section answers §8 of `reviews/lemma-p-normalization-check-2026-12-23.md` (PR 2826). The repair is that reader's own, and it is adopted as given. It replaces the measure of §§10.8 and 10.12, which fails in two cases:*
+- *ev(a, g), with g a face and a into a residual: "arguments first" calls N on a, which has larger uncurried dimension;*
+- *ind(d; e), with e of higher dimension than the term.*
+
+*The clauses, the critical pairs and their fillers (§§10.8–10.12) stay as they are. Only the order of recursion changes.*
+
+**Normalized cylinders, by recursion on the object.**
+- At a tensor of shapes, a normalized cylinder is an `inv` 𝒞-cylinder from a term to a normal cell, as in §10.2.
+- At a residual W/⟦θ⟧ or ⟦θ⟧\W, or at a lim, it is the family of normalized cylinders of its tests: at every generic cell, at every face, and at every leg. Each of these is at an object of smaller residual or lim depth.
+
+**Definition (the square of an open term).** For an open 𝒞-term u and an environment ρ that gives each free variable a normalized cylinder, define ⟦u⟧ρ, a normalized cylinder at u's output object, by recursion on the syntax of u. The indices of coherences are part of that syntax.
+- *Variable:* ⟦x⟧ρ := ρ(x).
+- *Λt:* the family, over the generic cells and faces θ of the residual's shape, of ⟦t⟧(ρ, x ↦ the identity cylinder at θ).
+- *ev(S, a):* application, meaning the test of ⟦S⟧ρ at ⟦a⟧ρ. For a at a face or a generic cell, this is a member of the family. Otherwise it is the family composed with ⟦a⟧ρ by clause 5. So ev(a, g) at a face is a lookup, not a call on a, and the first failing case disappears.
+- *coh_{Δ,A}[σ]:* `coh`'s action (clause 2) on the cylinders ⟦σ_v⟧ρ. The boundary of the result is A's terms evaluated in the environment given by σ. These terms are parts of the index, so the recursion decreases, and the boundary agrees literally with the square of the substituted boundary, because evaluation is compositional.
+- *A composite argument coh[g⃗] of a body:* the body is evaluated once at each g_i, each time on the same smaller body.
+- *A row step, a head, or (DES):* the clauses of §§10.2 and 10.12, applied to the cylinders of the arguments. They fire the step at the normalized arguments, with the critical-pair fillers of §10.8's list, and Lemma OTS's own head case (§10.12).
+- *ind(d; e):* §10.9 with M2. Its argument e is a proper subterm whatever its dimension, so the second failing case disappears.
+- *Other heads under clause 1 (§8 of the check).* At a non-tensor output, clause 1 now also pushes the test into:
+  - ev(S, g), into the head of S;
+  - a slot action, as the uncurried action at (·, η);
+  - ind(d; e), which goes to ind(test of d; e), joined by (ind);
+  - a lim-tuple, by its component;
+  - a (DES) inverse, as the inverse of the test.
+
+  Under the present definition these are the cases Λ and ev above, read at each head.
+
+Put **c(T) := ⟦T⟧∅** and N(T) := its bottom. Then T is closed, and normal cells are fixed by the definition. This is the usual proof by computability (reducibility): the square is defined for every open term in every environment of normalized cylinders, by structural recursion, and no measure is needed.
+
+**What the earlier sections now mean.**
+- Lemma OTS (§10.12) is no longer a lemma proved after c. It is this definition.
+- Clause 1 is the Λ and ev cases, at the object recursion.
+- The measure of §§10.8 and 10.12 is withdrawn.
+- §10.4's proof of homotopy discreteness and components is unchanged: it only uses that c(T) is an `inv` 𝒞-cylinder to a normal cell with literal boundaries.
+
+**Status.** Lemma P_𝒞 is argued at argument level, and the normalization check (§8 there) knows of no remaining gap. The order of recursion is that reader's own argument, so **one more reading of §10.13 by someone else is needed** before Lemma P_𝒞 is recorded as checked.
+
+If the coherence rule for ≡ of "Rebuild invertible cells in CaTT style" is adopted, `canonicity-one-coherence-rule.md` §4 lists what changes here: §10.11 and most of §10.9 go, and this definition stays.
+
+### 10.14 Three points from the reading of §10.13 (2026-12-23) [argued; read]
+
+*This section answers `reviews/lemma-p-ots-recursion-reading-2026-12-23.md` (PR 2850, by "Prove the whole kernel sound"). L1–L3 are adopted as given there. Where they differ, they govern §10.13.*
+
+**L1 (boundary and substitution lemma, in the same induction).** The definition of §10.13 is stated together with the following lemma, and both are proved by one induction on u, for every case. The `coh` case at a later term uses the lemma at the earlier ones.
+
+> ∂⟦u⟧ρ = ⟦∂u⟧ρ  and  ⟦u[σ]⟧ρ = ⟦u⟧(⟦σ⟧ρ),  literally.
+
+For this, every clause is a function of the **environment's cylinders**, never of the syntax of the arguments. The ev clause of §10.13 is corrected to dispatch on the cylinder ⟦a⟧ρ:
+- *If ⟦a⟧ρ is the identity cylinder at a generic cell or a face,* ⟦ev(S, a)⟧ρ is the member of the family ⟦S⟧ρ there (a lookup).
+- *Otherwise,* it is ev(S, −)'s action on the cylinder ⟦a⟧ρ. Today that action is a 𝒞-cell by (CYL-ind); under the coherence rule it is a `coh`. It is followed by the family at N(a), and by clause 5.
+
+With this, u = ev(S, x) at ρ(x) = id_g and u[x := g] both give the lookup, literally. The fillers of critical pairs are relative uniqueness cells or relative `coh` cells, chosen at the given boundary cylinders, so they are literal on boundaries too. L1 then follows by induction on u.
+
+**L2 (families, and where they are assembled).**
+1. *Families are assembled only at the top.* For a closed T at a non-tensor output, c(T) is the row's relative cut (N5) of the family ⟦T⟧∅, at the literal boundary. Inside the recursion, families stay families. This is what makes "ev at a face is a lookup" literal rather than true up to the cut's ε. §10.4 uses only the assembled c(T), which is a single `inv` 𝒞-cylinder, so §10.4 is unchanged.
+2. *coh at a non-tensor output* acts on families componentwise, through ev's functoriality on `coh`, which is a clause-5 step. It belongs in the list of heads under clause 1 in §10.13. The first check's §1 and N4 had it.
+
+**L3 (multimap terms).** Cuts ĥ, slot actions and multimap application take terms of multimap type, whose outputs are not cells of an 𝒪-object. A multimap term f : (⟦θ⃗⟧ ▸ X) is therefore evaluated as a function on environments for its inputs. This is the Λ case with several inputs.
+- In a probe context the only variables are generic cells of shapes. So every multimap term there is built from formers, and the function is given by the recursion.
+- ⟦ĥ(a⃗)⟧ρ is the cut's step at the normalized arguments, followed by h's body at ⟦a⃗⟧ρ. That call is structural on h.
+
+**Status of Lemma P_𝒞.** With L1–L3, the reader of §10.13 knows of no gap. Every part of §10 has now been read by a thread other than its author:
+- §§10.1–10.4 and the repairs N1–N7, by the normalization check (PRs 2773, 2791, 2797, 2826);
+- N2, N3, rows 3–5, M1 and M2, by the second reading (PRs 2798, 2808);
+- §10.13, the order of recursion, with these three points, by PR 2850.
+
+**Lemma P_𝒞, and with it Lemma P_𝒞(Π) (`probe-fragment.md` §5, read in `reviews/probe-fragment-check-2026-12-23.md`), is checked at argument level.** This is for the present kernel without marks, with its rules for ≡ (refl, (path), (ind), comp). §10.9, Q2 and §10.11 are the parts tied to those rules. Under the coherence rule with (coh-β), they become coherence cases (`canonicity-new-kernel-assembled.md` §2.3).

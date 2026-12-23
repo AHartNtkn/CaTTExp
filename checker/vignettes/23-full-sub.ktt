@@ -1,13 +1,11 @@
--- Vignette 23. FULL and SUB (spec §6.8, §6.9; ledger S77(i)).
+-- Vignette 23. FULL (formerly FULL and SUB) (spec §6.8, §6.9; ledger S77(i)).
 --   Full{ L ; x => c ; ^ms } : the full subobject of the points x : ⊤ → L
 --     at which c(x) carries ms. iota(F) : F → L; uni(F; h) : W → F for
 --     h : W → L when c(w ; h) carries ms at a generic point w : ⊤ → W
 --     (FULL-uni); eps/epsinv(F; h) : uni(F; h) ; ι ⇄ h; etaf/etafinv(F; f) :
 --     uni(F; f ; ι) ⇄ f; (FULL-mark): c(p) carries ms at every point p that
 --     factors through ι.
---   Sub{ L ; ^ms₁ ; tail } : the subobject whose level-1 cells carry ms₁ and
---     (with `tail`) whose level-2 cells are inv; (SUB-grpd) makes it
---     grpd_{n+1}. Sub{ L ; tail } is the core.
+--   SUB is gone from the kernel (below).
 import "prelude.ktt"
 
 let top := Lim{ | }
@@ -56,40 +54,11 @@ fail "FULL-mark needs the point to factor through ι" (A : *) (e : A -> A) (th :
 check "uni on cells" (W A : *) (e : A -> A) (th : id(A) -> e)^inv (h k : W -> A) (m : h -> k)
   : uni(Fu(A, e, th); h) -> uni(Fu(A, e, th); k) := uni(Fu(A, e, th); m)
 
--- SUB: level-1 profile inv
-let Si (A : *) := Sub{ A ; ^inv }
-check "Sub uni from a grpd 1 object" (W : *) (A : *)^{grpd 1} (h : W -> A) : W -> Si(A) := uni(Si(A); h)
-fail "no Sub uni from an unmarked object" (W A : *) (h : W -> A) : W -> Si(A) := uni(Si(A); h)
-check "SUB-mark: level-1 cells are inv after ι" (A : *) (a b : top -> Si(A)) (al : a -> b)
-  : comp(b, iota(Si(A))) -> comp(a, iota(Si(A))) := inv_l(whiskR(al, iota(Si(A))))
-fail "SUB-mark is at ι only" (A : *) (a b : top -> A) (al : a -> b) : b -> a := inv_l(al)
-fail "a ps level profile is not an invertibility profile (S_inv)" (A : *) : Sub{ A ; ^ps } -> A := iota(Sub{ A ; ^ps })
--- S83: ⟨–⟩ on cells is SUB-lift conjugated by ε, as for FULL; its premise
--- (SUB-cons in this slice) holds here because A is a 1-groupoid
-check "uni on cells for SUB (SUB-lift, S83)" (W : *) (A : *)^{grpd 1} (h k : W -> A) (m : h -> k)
-  : uni(Si(A); h) -> uni(Si(A); k) := uni(Si(A); m)
-fail "SUB-lift needs its premise (α inv)" (W A : *) (a b : W -> Si(A)) (al : comp(a, iota(Si(A))) -> comp(b, iota(Si(A))))
-  : a -> b := lift(Si(A); a; b; al)
-
--- the core: Sub{ L ; tail } is grpd 1 (SUB-grpd)
-let Core (A : *) := Sub{ A ; tail }
-check "the core is a groupoid" (A X : *) (f g : X -> Core(A)) (al : f -> g) : g -> f := inv_l(al)
-fail "A itself is not" (A X : *) (f g : X -> A) (al : f -> g) : g -> f := inv_l(al)
-check "core intro from a groupoid" (W : *) (A : *)^{grpd 1} (h : W -> A) : W -> Core(A) := uni(Core(A); h)
-fail "no core intro from an arbitrary object" (W A : *) (h : W -> A) : W -> Core(A) := uni(Core(A); h)
-check "core counit" (W : *) (A : *)^{grpd 1} (h : W -> A)
-  : comp(uni(Core(A); h), iota(Core(A))) -> h := eps(Core(A); h)
-check "core counit, reversed" (W : *) (A : *)^{grpd 1} (h : W -> A)
-  : h -> comp(uni(Core(A); h), iota(Core(A))) := epsinv(Core(A); h)
-check "core η" (W : *) (A : *)^{grpd 1} (f : W -> Core(A))
-  : uni(Core(A); comp(f, iota(Core(A)))) -> f := etaf(Core(A); f)
-check "core η, reversed" (W : *) (A : *)^{grpd 1} (f : W -> Core(A))
-  : f -> uni(Core(A); comp(f, iota(Core(A)))) := etafinv(Core(A); f)
-check "a level profile with a tail is formed (S78(a1′))" (A : *)
-  : Sub{ A ; ^inv ; tail } -> A := iota(Sub{ A ; ^inv ; tail })
--- ⟨–⟩ into a level profile with a tail is still rejected natively (its tail
--- premise whiskers 3-cells); the Agda kernel accepts it, so it is not a
--- negative control (the cross-check found this, S78(a1′)).
+-- SUB (sub-objects on invertible cells, the native core Sub{ L ; tail }) is
+-- not a kernel former: the spec has Core(Y) as a derived limit term with the
+-- (CORE-…) rules (notes/groupoid-core.md). The checker no longer accepts it
+-- (kernel-align); the parser refuses `Sub{`.
+fail "SUB is not a kernel former" (A : *) : * := Sub{ A ; tail }
 
 -- (FULL-mark) at object marks (review of PR 1056, N1): the fibre of p over a
 -- point through ι is a groupoid, joined with what (T-lim) derives

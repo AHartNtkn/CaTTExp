@@ -227,3 +227,6 @@ Core/FillersExamples.v
 Core/Contract.v
 Core/Coherence.v
 Core/CoherenceExamples.v
+Core/Shared.v
+Core/SharedProduce.v
+Core/SharedExamples.v

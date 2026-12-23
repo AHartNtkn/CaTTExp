@@ -21,6 +21,8 @@ Items 1 to 5 remove one rule and several clauses, and lose no result. Item 6 is 
 
 ### 1.1 (A1) is (shape) at a point
 
+*For the older (shape), where a point is a map ⊤ → X. On the present sheet points are multimaps ( ▸ X), and (A1) is an assumption of its own, see the correction in §3a.*
+
 Let Θ be the diagram with one point p. A Θ-diagram in (A, –, B ▸ T) is a multimap (A, B ▸ T), so (shape) says that an input ⟦Θ⟧ can be added and removed. And ⟦Θ⟧ = μ(X, p : ⊤ → X) is ⊤.
 
 > **Proposition.** I₀ := μ(X, x : ( ▸ X)) → ⊤ is invertible.
@@ -164,7 +166,8 @@ This is descent as it is usually stated for ∞-topoi. It is also Rule 4 of `rul
 
 | Rule or clause | Verdict | By |
 |---|---|---|
-| **(prod) at n ≠ 2** | **goes.** n = 0 is (shape) at a point (§1.1), and n ≥ 3 follows from n = 2 | proof 1 |
+| **(prod) at n ≥ 3** | **goes.** It follows from n = 2 | proof 1 |
+| (prod) at n = 0 | stays (corrected) | model 𝒢, below |
 | (prod) at n = 2 | stays | model 𝒬 |
 | **(nat) at cells** | **goes as a rule.** It is (nat) at maps, read through (shape). It stays as the definition of h_c | proof 2 |
 | (nat) at maps | stays. Without it a first structure is only weakly first | model M1 |
@@ -179,7 +182,9 @@ This is descent as it is usually stated for ∞-topoi. It is also Rule 4 of `rul
 | (universal) at → | open. Reduced to one cell | below |
 | (eqv), (shape), the base t, coinductive objects, the datum on a carrier | stay, as in §3 | §3 |
 
-So the audit removes two pieces of text and no strength. The operation symbols are then: (prod) at two objects, (img), (cells), (universal), (effective).
+So the audit removes two pieces of text and no strength. The operation symbols are then: (prod) at no object and at two, (img), (cells), (universal), (effective).
+
+*Correction, 2026-12-23 ("Make the kernel uniform in CaTT style"): **n = 0 stays.** §1.1 reads a point of ⟦Θ⟧ as a map p : ⊤ → X. The sheet of the evening places the points as multimaps x : ( ▸ X). Then ⟦p⟧ is I itself, (shape) at a point says only that an input I can be added and removed, and it says nothing about ⊤. The model 𝒢 of `ordinary-math.md` Theorem 6.4 (families indexed by ℕ, with ⊗ adding degrees) satisfies the present sheet without (prod): ⟦Θ⟧ sits in degree 0, so A ⊗ ⟦Dʲ⟧, the arrow clause, Fib(X), descent, ℕ, the family of all disks D and (cells) are computed in each degree. There I = (pt, ∅, …) is not ⊤. So the assumption about products is (prod) at n = 0 and n = 2. Proof 1 below holds for n ≥ 3, and the rest of the audit is not affected.*
 
 ### Proof 1. (prod) at two objects is enough
 

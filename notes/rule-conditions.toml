@@ -560,20 +560,6 @@ conditions = [
 ]
 
 [[rule]]
-name = "SLOT-coh⊗"
-read = "50feda516205"
-proof = "notes/slot-coherence.md"
-proves = "SC⊗(Π, J, A) :⟺"
-conditions = [
-  { proof = "A is a cell type of dimension ≥ 2, A = (s ⇒ t) with s, t parallel terms", rule = "coh over Π ⊗ J at a cell type s ⇒ t of dimension ≥ 2" },
-  { proof = "J is given with a derivation in 𝒮, which is checked structurally", rule = "J's derivation in 𝒮 is checked" },
-  { proof = "The test is applied to Π alone, never to Π ⊗ J.", rule = "Π alone passes a base test (bare, directed spine, `inv` cells, or `inv` node cells with directed spine cells)" },
-  { proof = "A's heads are allowed (§2.2), including (SLOT-coh⊗) heads over sub-tensors", rule = "the type's heads are allowed, (SLOT-coh⊗) heads over sub-tensors included" },
-  { proof = "the two top faces of π_J(A) have equal images in Π's strict device", rule = "the two top faces of the type's projection to Π have equal images in Π's strict device" },
-  { proof = "Π is the least subcontext of itself that contains the variables of π_J(A)", rule = "Π is the least subcontext containing the variables of that projection" },
-]
-
-[[rule]]
 name = "A1"
 read = "0d92b4d5a197"
 proof = "notes/marks-soundness.md"

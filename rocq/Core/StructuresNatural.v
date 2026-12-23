@@ -979,7 +979,7 @@ Proof.
 Qed.
 (* At a former applied to carriers, (nat) at C := (S(A) ▸ S(B)) over the entries up to its last carrier *)
 Lemma open_covariant q E t : classify st same mm q E t = Some p_open -> q <= len E ->
-  c_covariant st same mm q q (Brep.take (open_top q E t) E) (arr star t (subst_tm t (tsub q (open_top q E t)))) = true.
+  c_covariant st same mm q q q (Brep.take (open_top q E t) E) (arr star t (subst_tm t (tsub q (open_top q E t)))) = true.
 Proof.
   intros c qe. destruct (classify_open st same mm _ _ _ c) as [_ oh].
   destruct (open_head_elim st same mm same_sound _ _ _ oh) as (f & i & E' & s & et & _ & _ & oa). rewrite et in oh |- *.

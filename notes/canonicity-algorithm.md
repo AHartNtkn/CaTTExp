@@ -324,12 +324,7 @@ The output witness can be checked by the checker itself, as a term of type t ≡
 |---|---|
 | Implement the clauses of the review's §2, with unfolding first (B4), and check the witnesses with the checker | "Build a runnable kernel checker and dogfood proofs" |
 | ~~B1–B5~~ | written in |
-<<<<<<< HEAD
 | An evaluator for closed arrows and cells, at free shapes (B5) and at glued bases (§6.4 item 1) | §7 (argued, unread); implementation with the checker thread, tests §7.5 |
-<<<<<<< HEAD
-=======
-| An evaluator for closed arrows and cells, at free shapes (B5) and at glued bases (§6.4 item 1); one item by K4 | CCB |
->>>>>>> origin/main
 | Computing with descent | §6 (argued, unread). Left: §6.4 items 2–3, and item 1 as the row above, owner CCB |
 | A reading of §§1 and 3 | done: `reviews/canonicity-algorithm-1-3-check-2026-12-23.md`, K1–K4 written in |
 | ~~Values at function types (residuals)~~ | §2.6 (argued, unread) |

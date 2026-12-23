@@ -405,7 +405,7 @@ conditions = [
 
 [[rule]]
 name = "OP-inv"
-read = "4e870b691279"
+read = "97fab997f0ad"
 proof = "notes/kernel-without-marks.md"
 proves = "> **Proposition 4.1.** t is `ps` iff □_t is invertible."
 where = ["**Pseudo cells.** t is pseudo iff", "a coherence of the operation case is invertible if its top generators are"]

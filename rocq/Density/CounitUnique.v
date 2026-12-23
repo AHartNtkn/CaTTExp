@@ -1,5 +1,5 @@
 (* The counit of an adjunction is determined by the adjoints and the unit,
-   in a strict 2-category. Ported from src/CaTTExp/Density/CounitUnique.agda
+   in a strict 2-category. Ported from archive/agda/src/CaTTExp/Density/CounitUnique.agda
    (branch claude/project-thread-5ngl1w). notes/groupoid-core.md §1.12 uses it:
    the 2-core C → R is an epimorphism, because a map out of R is determined by
    its restriction to C.

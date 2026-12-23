@@ -1,5 +1,5 @@
 -- Vignette 3. The Gray cube and Eckmann–Hilton. Ported from
--- src/CaTTExp/Gray/Cube.agda and spec §2.3 (c).
+-- archive/agda/src/CaTTExp/Gray/Cube.agda and spec §2.3 (c).
 -- In two-tier L (the kernel) both are decided in 𝔉 with no marks. (Under the
 -- archived uniform L they needed the undecided F_V stage.)
 import "prelude.ktt"

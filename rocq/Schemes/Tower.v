@@ -1,6 +1,6 @@
 (** * Scheme towers as a final coalgebra, and certificates as coalgebras
 
-    Port of [src/CaTTExp/Schemes/Tower.agda] ([notes/mark-schemes.md]
+    Port of [archive/agda/src/CaTTExp/Schemes/Tower.agda] ([notes/mark-schemes.md]
     §9.5, Theorem 9.5 — its induction is on paper; ledger S35 (d), (f), S39).
 
     A scheme signature over a model fixes, for each scheme name [P] and

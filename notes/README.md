@@ -159,7 +159,6 @@ Read in this order. The first five are the present rules and what follows from t
 - [relative-coherence.md](relative-coherence.md): relative coherence (RC), and what it gives for Gray contexts and naturality.
 - [rc-generator.md](rc-generator.md): the program that produces RC terms.
 - [dag-certificates.md](dag-certificates.md): certificates with sharing for very large terms.
-- [gray-cylinders.md](gray-cylinders.md): cylinders, vertical composition and the Gray cube in Agda.
 - [parametricity.md](parametricity.md): naturality of every term in its variables.
 - [specified-cones.md](specified-cones.md): specified cones, cocones and transfor shapes.
 - [homotopy-polygraphs.md](homotopy-polygraphs.md): which polygraphs present the same strict and weak category.
@@ -170,7 +169,6 @@ Read in this order. The first five are the present rules and what follows from t
 - [limits-representables.md](limits-representables.md): the limit, colimit and representable rules and their sources.
 - [limits-metatheory.md](limits-metatheory.md): limits over L, their metatheory, and the finite fibration test.
 - [limits-free-soundness.md](limits-free-soundness.md): soundness of limits and free objects.
-- [catt-lim-formalization.md](catt-lim-formalization.md): the defects in CaTT_lim's printed rules, and the repair, in Agda.
 - [free-objects.md](free-objects.md): free ω-categories as objects.
 - [free-objects-proofs.md](free-objects-proofs.md): the proofs behind the free-object rules.
 - [binder-representability.md](binder-representability.md): BREP, the one universal-construction rule.
@@ -179,7 +177,6 @@ Read in this order. The first five are the present rules and what follows from t
 - [brep-uni-y.md](brep-uni-y.md): the uniqueness cell uni_y built from BREP.
 - [brep-compound-faces.md](brep-compound-faces.md): BREP at generators with compound faces.
 - [opaque-definitions.md](opaque-definitions.md): opaque definitions without postulates.
-- [operation-heads.md](operation-heads.md): operation heads in the Agda kernel.
 
 ## Closed structure (chapter 8)
 
@@ -187,7 +184,6 @@ Read in this order. The first five are the present rules and what follows from t
 - [internal-hom.md](internal-hom.md): lax and pseudo homs, and the Gray tensor of contexts.
 - [one-sort-closed-structure.md](one-sort-closed-structure.md): why chapter 8 has one sort.
 - [chapter8-brep.md](chapter8-brep.md): chapter 8 read as BREP over the multimap judgment.
-- [chapter8-brep-agda.md](chapter8-brep-agda.md): the Agda encoding of that reading.
 - [residuals-unary.md](residuals-unary.md): the residuals as single-input rules.
 - [slot-coherence.md](slot-coherence.md): (SLOT-coh), the coherence of planar substitution.
 - [one-pasting-rule.md](one-pasting-rule.md): one coherence rule for maps with several inputs: planar trees as pasting contexts, with the ordinary rule as the case of one input.
@@ -252,7 +248,6 @@ Read in this order. The first five are the present rules and what follows from t
 - [semantics-gaps.md](semantics-gaps.md): what is not yet known about the models.
 - [models-comparison-extensions.md](models-comparison-extensions.md): the strict-substitution model of L that the soundness proofs use (Theorem L).
 - [strict-omega-soundness.md](strict-omega-soundness.md): CaTT is sound in every strict ω-category.
-- [gray-model-formal-plan.md](gray-model-formal-plan.md): the strict Gray model in Agda.
 
 ## The surface
 
@@ -269,11 +264,8 @@ Read in this order. The first five are the present rules and what follows from t
 
 ## Formalization and checkers
 
-- [integrated-kernel.md](integrated-kernel.md): the one Agda kernel that holds all formers.
 - [kernel-checker.md](kernel-checker.md): the native checker, with findings from using it.
 - [trust-policy.md](trust-policy.md): trust comes from the kernel checker.
-- [agda-sketch-findings.md](agda-sketch-findings.md): core CaTT in Agda.
-- [agda-gray-findings.md](agda-gray-findings.md): the two-tier core in Agda.
 - [port-scope.md](port-scope.md): the plan and status of the move to Rocq, and what happens to each part of the Agda.
 - [rocq-kernel-design.md](rocq-kernel-design.md): how the formers enter the Rocq kernel (proposed).
 - [rocq-evidence-substitution.md](rocq-evidence-substitution.md): evidence under substitution in the Rocq kernel.
@@ -312,8 +304,8 @@ A counterexample or failed route that explains why a current rule has its form c
 
 **Reviews and prompts.** A review is a record once its fixes are applied. Copy any proof or counterexample that is found only there into the note it checks, and archive the review in the same PR. The ledger may link to the archive. An answered prompt, and the correction and check files that come with an answer, go to the archive when the answer is filed. The answer stays only while a live note relies on its theorem.
 
-**Agda notes.** The formalization is moving to Rocq (2026-12-22). These notes only describe the Agda encoding, and they stay here until the Agda code they describe is archived. The PR that moves the code to `archive/agda/` moves the note to `notes/archive/`: `agda-sketch-findings.md`, `agda-gray-findings.md`, `integrated-kernel.md`, `operation-heads.md`, `chapter8-brep-agda.md`, `gray-cylinders.md`, `gray-model-formal-plan.md`, `catt-lim-formalization.md`. If such a note also holds a mathematical finding that the spec or a proof cites, that part stays live. `port-scope.md` stays live.
+**Agda.** The formalization is in Rocq (`rocq/`). The Agda development is archived in `archive/agda/` (2026-12-23), and the notes that only describe its encoding are in `notes/archive/`.
 
-The Agda stays in `src/` until Rocq covers the integrated kernel, and then moves as a whole. Until then, new text cites Agda by module name (such as `CaTTExp.Binder.Brep`) and not by path.
+Text cites an Agda module by its name (such as `CaTTExp.Binder.Brep`) or by its path under `archive/agda/src/`.
 
 If an archived note is needed again, move it back the same way. A new note gets a line in this file in the PR that adds it. `python3 tools/check_note_links.py` checks the links, the mentions of notes by name, and both indexes.

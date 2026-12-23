@@ -2,7 +2,7 @@
 
 > **Current state (2026-12-22):** the kernel is two-tier L (`archive/kernel-uniform-vs-two-tier.md`). This note is its main source: the rule (§3), its soundness (§3.6), and how the constructions work in it. Where §0 and §2.5 recommend uniform L as the kernel, that choice was replaced.
 
-*Design notes, 2026-11-18. Answers the decision raised in `notes/limits-representables.md` §3 (PR #2), `notes/internal-hom.md` §2–3 (PR #3) and `notes/agda-sketch-findings.md` finding 4 (PR #4). Background: `catt-survey.md` (project files). Redoing existing results is treated as free, per Anthony; only mathematical and practical upsides and downsides count.*
+*Design notes, 2026-11-18. Answers the decision raised in `notes/limits-representables.md` §3 (PR #2), `notes/internal-hom.md` §2–3 (PR #3) and `notes/archive/agda-sketch-findings.md` finding 4 (PR #4). Background: `catt-survey.md` (project files). Redoing existing results is treated as free, per Anthony; only mathematical and practical upsides and downsides count.*
 
 *Markers. **[paper]**: checked against the source this session. **[conj]**: my conjecture. **[proposal]**: a design choice being put forward. Every claim once marked **[recall]** was re-checked on 2026-11-18 (ledger G1) and now carries its source, a correction, or [conj]. Orientation conventions are fixed in `conventions.md`; long-term semantic gaps are collected in `semantics-gaps.md`.*
 
@@ -205,7 +205,7 @@ For a term t : A in context Γ with endpoints aᵢ, aⱼ (dimension ≥ 1), defi
 - **[conj]** On a single hom (n = 1), supp coincides with Finster–Mimram's Var. The intuition is that the free strict ω-category on a pasting scheme has no cancellation, so a variable used by a term stays in the support of its strict image.
 - This is the same "linearity / no cancellation" principle that the survey (§13) identifies as recurring.
 
-*Convention, as formalized (`notes/agda-gray-findings.md`).* "Its iterated boundaries" means the cells in t's type, read type-directedly like Var(t : A). Side conditions compare the *downward closures* of these sets in K(Γ), as in §3.6. The table support alone, i.e. the union of the chains of ⟦t⟧'s table, is not enough here. For example, in D¹ ⊗ D¹ the 0-cells f⊗g′ and f′⊗g occur only in boundaries of atoms, so they are absent from the table support of the total cell but present in its closure, which is all of U. The same holds for single homs: in f ⇒ g ⇒ h the middle 1-cell g is absent from the table support of the vertical composite, so supp = Var on a single hom (§3.2 [conj]) can only hold for closed supports.
+*Convention, as formalized (`notes/archive/agda-gray-findings.md`).* "Its iterated boundaries" means the cells in t's type, read type-directedly like Var(t : A). Side conditions compare the *downward closures* of these sets in K(Γ), as in §3.6. The table support alone, i.e. the union of the chains of ⟦t⟧'s table, is not enough here. For example, in D¹ ⊗ D¹ the 0-cells f⊗g′ and f′⊗g occur only in boundaries of atoms, so they are absent from the table support of the total cell but present in its closure, which is all of U. The same holds for single homs: in f ⇒ g ⇒ h the middle 1-cell g is absent from the table support of the vertical composite, so supp = Var on a single hom (§3.2 [conj]) can only hold for closed supports.
 
 ### 3.3 The rule
 
@@ -219,7 +219,7 @@ For a term t : A in context Γ with endpoints aᵢ, aⱼ (dimension ≥ 1), defi
 ```
 
 - ∂^± are taken in the molecule U_{ij} at dimension dim U_{ij} − 1, with all lower boundaries.
-- *As formalized:* the operation case also checks dim A = dim U_{ij} explicitly. For A = ⋆ (composites of 1-cells and identities), the condition is dim U = 0, t = a₀, u = aₙ. Both cases compare downward closures (§3.2 convention). Implemented and checked in `src/CaTTExp/Gray/`.
+- *As formalized:* the operation case also checks dim A = dim U_{ij} explicitly. For A = ⋆ (composites of 1-cells and identities), the condition is dim U = 0, t = a₀, u = aₙ. Both cases compare downward closures (§3.2 convention). Implemented and checked in `archive/agda/src/CaTTExp/Gray/`.
 - Composites and coherences relate the endpoints a₀ and aₙ, so in practice (i, j) = (0, n). The general indexing is for sub-terms.
 - **The dimension changes.** The operation case over Γ produces a cell of 𝒦-dimension 1 + Σᵢ dim Θᵢ, not dim Γ.
 
@@ -246,7 +246,7 @@ For a term t : A in context Γ with endpoints aᵢ, aⱼ (dimension ≥ 1), defi
 **The Gray cube.** Take Γ = ΣD¹ ∨ ΣD¹ ∨ ΣD¹. Then U is the 3-cube, and its top generator is a 4-cell of 𝒦 between the two hexagonal composites of interchangers.
 
 - Each hexagon is a vertical composite of whiskered interchangers, plus associators to match bracketings. Each interchanger is a coh over a sub-wedge with one point factor (e.g. ΣD¹ ∨ ΣD¹ ∨ ΣD⁰), substituted. So **the source and target are ordinary terms over pasting schemes.**
-- *Checked in Agda* (`src/CaTTExp/Gray/Cube.agda`). The ∂⁻ hexagon uses faces fβγ, αg′γ, αβh; the ∂⁺ hexagon uses αβh′, αgγ, f′βγ. hex⁻ ⇛ hex⁺ is accepted as one operation-case coh, and the reverse coh's side condition is false.
+- *Checked in Agda* (`archive/agda/src/CaTTExp/Gray/Cube.agda`). The ∂⁻ hexagon uses faces fβγ, αg′γ, αβh; the ∂⁺ hexagon uses αβh′, αgγ, f′βγ. hex⁻ ⇛ hex⁺ is accepted as one operation-case coh, and the reverse coh's side condition is false.
 - No coh over a non-pasting context is needed. The Gray molecules appear only in the side-condition computation.
 - This corrects PR #3 §4.3's expectation that a Gray core forces "molecular coh" into the kernel.
 
@@ -304,9 +304,9 @@ where λ is the Steiner complex of a pasting diagram, and the isomorphism is Ara
 
 *Correction (2026-11-18, from the formalization):* an earlier version also listed the non-degeneracy argument in 2 as proved outright. Its chain computation needs no lemma, but its last step, "every derivable term is interpreted", is soundness (1), and that uses (B) in both coh cases. So 2 holds under the same hypotheses as 1. Since (A)–(C) are now known for Gray tensors of pasting diagrams (Literature update above), the conclusion stands. Without (B), what is proved is only that the reverse interchanger *coh* is underivable.
 
-*Formalization status (`notes/agda-gray-findings.md`):*
+*Formalization status (`notes/archive/agda-gray-findings.md`):*
 - Machine-checked: decidability (by construction), substitution admissibility (`CaTTExp.Subst`, for every side condition), and that the reverse interchanger *coh* has no derivation.
-- Machine-checked with no hypothesis (2026-11-18: (B) and (T) were module parameters and are now theorems, `Strict/Recon.b-bdry` and `Strict/Bridge.T-cell`): soundness (1) and non-degeneracy (2) for every *term*, in `src/CaTTExp/Strict/`. `Soundness.sound-tm` shows every derivable term over a pasting context is a cell of ν(K(Γ)); `ReverseInterchanger.no-reverse-interchanger` shows no term t at all has type (α▷g);(f′◁β) ⇛ (f◁β);(α▷g′). The former hypotheses were (B), in the form "same dimension and same downward-closed support ⇒ equal cells", and (T) "the total cell T of a pasting context, as `chainT` computes it, is a cell". (B) is this file's lemma, proved for every Steiner complex in `conjectures/steiner-support-determines-cells.md` and now in Agda, for the hom complexes K(Θ)(x, y) of pasting contexts Θ, by the atom-free proof (`Strict/Cut`, `Strict/Rad`, `Strict/Recon`); (T) is Ara–Maltsiniotis's description of the Gray tensor's top cell, now proved in Agda (`Strict/Tensor`, `Strict/TotalCell`, `Strict/Pasting`, `Strict/Bridge`). (A) is not needed, because chains are kept as non-negative bags. (C) is not needed as a hypothesis: the substitution case is proved directly (`Strict/Subst.topS-sub`, `Strict/L.transport-σ`).
+- Machine-checked with no hypothesis (2026-11-18: (B) and (T) were module parameters and are now theorems, `Strict/Recon.b-bdry` and `Strict/Bridge.T-cell`): soundness (1) and non-degeneracy (2) for every *term*, in `archive/agda/src/CaTTExp/Strict/`. `Soundness.sound-tm` shows every derivable term over a pasting context is a cell of ν(K(Γ)); `ReverseInterchanger.no-reverse-interchanger` shows no term t at all has type (α▷g);(f′◁β) ⇛ (f◁β);(α▷g′). The former hypotheses were (B), in the form "same dimension and same downward-closed support ⇒ equal cells", and (T) "the total cell T of a pasting context, as `chainT` computes it, is a cell". (B) is this file's lemma, proved for every Steiner complex in `conjectures/steiner-support-determines-cells.md` and now in Agda, for the hom complexes K(Θ)(x, y) of pasting contexts Θ, by the atom-free proof (`Strict/Cut`, `Strict/Rad`, `Strict/Recon`); (T) is Ara–Maltsiniotis's description of the Gray tensor's top cell, now proved in Agda (`Strict/Tensor`, `Strict/TotalCell`, `Strict/Pasting`, `Strict/Bridge`). (A) is not needed, because chains are kept as non-negative bags. (C) is not needed as a hypothesis: the substitution case is proved directly (`Strict/Subst.topS-sub`, `Strict/L.transport-σ`).
 - Not yet formalized: the term-level half of conservativity (3), supp = Var for derivable terms. Its ⊇ step needs the invariant "a cell with empty top support has boundaries with equal closed supports", which soundness now makes available.
 - Checked by evaluation: the rule-level half of (3), for all 196 pasting diagrams with ≤ 6 edges (`Gray/Bounded.agda`).
 

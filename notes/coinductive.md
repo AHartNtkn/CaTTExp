@@ -31,7 +31,7 @@ So coalgebra morphisms C → Str correspond bijectively to model morphisms ℕ �
 
 **All levels [sketch].** At level n, the same three steps apply to cells: GB-cut at every n transposes cells of coalgebra morphisms to cells of model morphisms, and INIT's higher clause (model morphisms into the cotensor [⟦Dⁿ⟧, B/C]) gives contractibility. The Agda covers level 1 only.
 
-**Agda.** `src/CaTTExp/Coinductive/Streams.agda`, over the abstract model interface (`Gray/Biclosed/Model`) with the weakening row (`FunSets.Weak`). INIT(ℕ) is a record of assumptions (`INITℕ`), as in `HIT/DependentElim.agda`. Results: `transpose-mor`, `untranspose-mor`, `round-trip-1/2` (the bijection), `corec-mor`, `corec-uni`, `Str-final`. No postulates; checks under `--safe`.
+**Agda.** `archive/agda/src/CaTTExp/Coinductive/Streams.agda`, over the abstract model interface (`Gray/Biclosed/Model`) with the weakening row (`FunSets.Weak`). INIT(ℕ) is a record of assumptions (`INITℕ`), as in `HIT/DependentElim.agda`. Results: `transpose-mor`, `untranspose-mor`, `round-trip-1/2` (the bijection), `corec-mor`, `corec-uni`, `Str-final`. No postulates; checks under `--safe`.
 
 ## 2. Constant arities [agda, 1-truncated]
 
@@ -41,7 +41,7 @@ So coalgebra morphisms C → Str correspond bijectively to model morphisms ℕ �
 
 **Orientation (directed case).** No hypothesis on A or E is made: they may be arbitrary (∞,ω)-categories, and E\X is the lax hom. Planarity forces the list to be a **snoc** list: the label of a tree at address ℓ·e is the label at ℓ of its e-subtree. With cons lists the two sides would have inputs in the orders (E, L, C) and (L, E, C), which no rule identifies. The mirror (chapter 8, §8.7) gives the oplax version: νX. A × (X/E) = A/ConsList(E).
 
-**Agda.** `src/CaTTExp/Coinductive/ConstArity.agda`, the same interface and results (`M-final`). The constructor of L is assumed in multimap form (X, E ▸ X). The pair row identifies that with X ⊗ E → X, but the translation is not encoded.
+**Agda.** `archive/agda/src/CaTTExp/Coinductive/ConstArity.agda`, the same interface and results (`M-final`). The constructor of L is assumed in multimap form (X, E ▸ X). The pair row identifies that with X ⊗ E → X, but the translation is not encoded.
 
 ## 3. What the HoTT construction uses
 

@@ -942,4 +942,4 @@ The new unitor calculation avoids that general lifting issue. Its only nontrivia
 **What this settles, and what it opens.**
 - Settled: §7 case 3 of `naturality-arbitrary-depth.md` (the 3-dimensional unitor over the 2-disc), for the universal choices (2) and (4). One explicit non-endomorphism 3-dimensional instance over the single arrow. N for every endomorphism coherence, in every dimension.
 - Open: RC(3) on the lax square (question 1 in general); RC(3) on loop-free contexts (question 3); RC(n) (question 4); and whether one global family of choices of K works for all instances at once. The construction here fixes the lower lifts universally, which is the intended reading of N, but no global consistency theorem has been stated.
-- Mechanical check: the construction is explicit enough to type-check in the Agda checker that already holds the depth-2 left unitor (`src/CaTTExp/Free/LeftUnitorDepth2.agda`).
+- Mechanical check: the construction is explicit enough to type-check in the Agda checker that already holds the depth-2 left unitor (`archive/agda/src/CaTTExp/Free/LeftUnitorDepth2.agda`).

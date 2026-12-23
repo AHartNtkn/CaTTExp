@@ -1,5 +1,5 @@
-"""Check the split of the Agda build into src/Core.agda, src/Checks.agda and
-src/Archive.agda.
+"""Check the split of the Agda build into archive/agda/src/Core.agda, archive/agda/src/Checks.agda and
+archive/agda/src/Archive.agda.
 
 Core.agda and Checks.agda together import the modules that spec/ cites (by path such as
 `Uniform/Kernel.agda`, `Binder/BrepLim`, or by name such as
@@ -15,8 +15,8 @@ reports, with no Agda run:
      (harmless, but they can be dropped from Archive);
   3. modules imported directly by Everything.agda (new additions that should
      go into Core.agda or Archive.agda instead);
-  4. .agda files under src/CaTTExp that no entry point reaches, except
-     src/CaTTExp/Generated (checked from Generated/All.agda) and the modules
+  4. .agda files under archive/agda/src/CaTTExp that no entry point reaches, except
+     archive/agda/src/CaTTExp/Generated (checked from Generated/All.agda) and the modules
      in CHECKED_SEPARATELY below, each with its reason;
   5. modules of Checks.agda that Core.agda reaches (Core would get slow).
 
@@ -29,7 +29,7 @@ import re
 import sys
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
-SRC = os.path.join(ROOT, 'src')
+SRC = os.path.join(ROOT, 'archive', 'agda', 'src')
 
 
 # Modules that no entry point imports on purpose, each checked on its own.

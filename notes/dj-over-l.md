@@ -1,6 +1,6 @@
 # DJ and cocartesian fibrations over L
 
-*Ledger S58 (and S59(a) in part). Thread "Re-derive DJ and its consequences over L" (first titled "… over uniform L") (`cmsg_018pe2CvdFGDdsWgn8Tjn5gbEQqiZvEqQp4brkvZyQ3EaF`), 2026-12-16. Agda: `src/CaTTExp/Descent/DJLaxCounterexamples.agda`.*
+*Ledger S58 (and S59(a) in part). Thread "Re-derive DJ and its consequences over L" (first titled "… over uniform L") (`cmsg_018pe2CvdFGDdsWgn8Tjn5gbEQqiZvEqQp4brkvZyQ3EaF`), 2026-12-16. Agda: `archive/agda/src/CaTTExp/Descent/DJLaxCounterexamples.agda`.*
 
 ## 0. Summary
 
@@ -118,7 +118,7 @@ Notation. For φ : a → c write χ_φ := ℓ(e, φ) : e → E_φ, so h(c, φ) =
 
 Only (♮) and the 2-functoriality of ℓ are used. There is no interchange with a non-invertible factor: the step S56 flagged is replaced by monotonicity of ℓ on the 2-cell A₁ ≤ A₂ of the comma.
 
-*Agda.* `src/CaTTExp/Descent/DJSecStrong.agda` checks Theorem 5.1 for an arbitrary CF-L fibration between locally posetal antisymmetric 2-categories (`Theorem.strongly-cocartesian′`, for every lax square of a ↓ C between cocartesian 1-cells, and `component-inv`, invertibility of the counit's components at h of cocartesian 1-cells; no postulates). CF-L is encoded as the lax adjunction data (identity unit, lax natural counit, both triangle identities, ℓ a 2-functor) plus the marked clause with its own counit ε♮. That the lax counit equals ε♮ and has pseudo components is derived there (`ε≡ε♮`, `ε-ps`), which is the extra line the independent check asked for. No normalisation ℓ(x, 1) = 1_x is needed. The identity fibration is given as an instance, so the hypotheses are satisfiable.
+*Agda.* `archive/agda/src/CaTTExp/Descent/DJSecStrong.agda` checks Theorem 5.1 for an arbitrary CF-L fibration between locally posetal antisymmetric 2-categories (`Theorem.strongly-cocartesian′`, for every lax square of a ↓ C between cocartesian 1-cells, and `component-inv`, invertibility of the counit's components at h of cocartesian 1-cells; no postulates). CF-L is encoded as the lax adjunction data (identity unit, lax natural counit, both triangle identities, ℓ a 2-functor) plus the marked clause with its own counit ε♮. That the lax counit equals ε♮ and has pseudo components is derived there (`ε≡ε♮`, `ε-ps`), which is the extra line the independent check asked for. No normalisation ℓ(x, 1) = 1_x is needed. The identity fibration is given as an instance, so the hypotheses are satisfiable.
 
 *Finite checks.* `scripts/s58/rv_h_strong_cocart.py` computes all lax left adjoints with identity unit for small E over the base 0 ⇉ 1 → 2 (with f ≤ f′), keeps those satisfying CF-L, and tests strong cocartesianness of the Riehl–Verity h directly. It tries oplax Grothendieck constructions of random poset-valued 2-functors and every sub-2-category of each with fewer 2-cells (145 2-categories in the recorded run). The 45 CF-L instances are exactly the full Grothendieck constructions (none of the 2-cell-deleted variants is CF-L), and all 45 pass. This is weak evidence on its own; the proof above is what settles the posetal case. A hand-built E in which ℓ̄ on lax squares would be the greatest filler is not CF-L at all (no lax left adjoint exists), which is how the search first went wrong: ℓ is a 2-functor, so its value on a lax square is forced by composites, not by maximality.
 
@@ -208,7 +208,7 @@ So encode–decode holds over L given CF-L (sketch), and with it Hom_{⟦Γ⟧}(
 
 ### 9.1 DJ-cocart_L in Agda for every locally posetal C
 
-`src/CaTTExp/Descent/DJCocartLaxSlice.agda` takes an arbitrary locally posetal 2-category C (proof-irrelevant, antisymmetric 2-cells, composition monotone) and a : C, builds the lax slice a ↓ C with the kernel's orientation, and proves on the underlying 1-categories, for the classical notion `CocartLemmas.Over.IsCocart`:
+`archive/agda/src/CaTTExp/Descent/DJCocartLaxSlice.agda` takes an arbitrary locally posetal 2-category C (proof-irrelevant, antisymmetric 2-cells, composition monotone) and a : C, builds the lax slice a ↓ C with the kernel's orientation, and proves on the underlying 1-categories, for the classical notion `CocartLemmas.Over.IsCocart`:
 - every (g, 1) : (c, f) → (c′, g f) is π-cocartesian (`lift-cocart`), so π has cocartesian lifts of all 1-cells;
 - a 1-cell is π-cocartesian **iff** its filler is invertible (`filler-iso→cocart`, `cocart→filler-iso`).
 
@@ -255,7 +255,7 @@ Every use in chapter 9 glues cocartesian maps: encode–decode's dec, G-nat, Pro
 
 ### 9.5 DJ-uni_L and π_a's CF-L data in Agda (S58(iii))
 
-`src/CaTTExp/Descent/DJUniL.agda`, locally posetal antisymmetric 2-categories, no postulates:
+`archive/agda/src/CaTTExp/Descent/DJUniL.agda`, locally posetal antisymmetric 2-categories, no postulates:
 - **Part A** (`CommaCFL`): π_a : a ↓ C → C satisfies the CFL record of `DJSecStrong`, with ℓ(x, σ) = (σ, refl) and counit (1, θ_z), strictly natural, as in §3.2.
 - **Part B** (`DJUni`): DJ-uni_L. Let h be strongly cocartesian: invertible counit components at h of cocartesian 1-cells, and equalities along h of lax squares between them. Let h′ be any map over C. Then ρ : h ι → h′ ι over 1_a extends to κ := ε(h′φ̃) ∘ ℓ(ρ, 1) ∘ ε(hφ̃)⁻¹. It has the following properties.
   - κ is lax natural in the kernel's orientation.

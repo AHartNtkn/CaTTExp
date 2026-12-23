@@ -67,7 +67,7 @@ J(S) is J with the laws in S switched back on, which means dropping their separa
 1. Equality is decidable. A cell of F_{J(S)}(Γ) is a generated tuple (Response 2): a T₁₂ coordinate, which is decidable by (K52), plus the values in the separating algebras. The tagged and marked algebras are finite in each degree. For the whole prime family, Response 2 reduces equality of two given terms to finitely many exceptional primes plus one common answer, a finite linear-algebra computation.
 2. Paths have bounded length. J(S) has the T₁₂ signature and a subset of T₁₂'s equations. So the projection to T₁₂ sends a J(S)-path to a T₁₂-path with the same letters, and the positive grading of (K45)/(K50) bounds its length by the gradings of the endpoints.
 3. Steps are finite. At fixed boundaries the contextual alphabet is finite (K50).
-4. Steps 1–3 make reachability decidable. This abstract step is machine-checked in `src/CaTTExp/Join/BoundedReach.agda` (`Reach.Bounded.reach?`, no postulates). ∎
+4. Steps 1–3 make reachability decidable. This abstract step is machine-checked in `archive/agda/src/CaTTExp/Join/BoundedReach.agda` (`Reach.Bounded.reach?`, no postulates). ∎
 
 *Correction 2026-11-21 (ledger S14).* Step 2 is false in general. The gradings are conserved along paths but do not bound their length: some free objects have loops, such as the loop H of V at degree 4 on Γ_{2,2} (pairwise distinct powers), and a positional self-loop at degree 5 on the 2 × 2 grid in T₁₂ (`notes/archive/uniform-checker.md` §1.1, PR #380). The conclusion stands by another route. At fixed faces and weight the vertex set is finite (K58), and reachability in a finite closed universe is decidable with no length bound (r10 Response 3; `Uniform/FiniteGraph.agda`). The same correction applies to step 1 of Lemma V-dec below.
 
@@ -116,7 +116,7 @@ Reasons:
 1. V has the T₁₂ signature and a subset of T₁₂'s equations. So the identity on letters sends a V-path to a T₁₂-path with the same letters, and the positive gradings of (K45)/(K50) bound its length by the endpoint gradings.
 2. At fixed boundaries the contextual alphabet is finite (K50).
 3. Equality of two V-terms of the same weight is decidable. A derivation of the equality uses only defining pairs between terms of that same weight, since the gradings are conserved by every equation of V ⊆ T₁₂. So equality is connectivity in the finite graph whose vertices are the terms of that weight at those boundaries and whose edges are one-step applications of V's defining pairs. That graph is finite by step 2.
-4. Steps 1–3 satisfy the hypotheses of `Reach.Bounded.reach?` (`src/CaTTExp/Join/BoundedReach.agda`), so reachability is decidable. ∎
+4. Steps 1–3 satisfy the hypotheses of `Reach.Bounded.reach?` (`archive/agda/src/CaTTExp/Join/BoundedReach.agda`), so reachability is decidable. ∎
 
 *Correction 2026-11-21 (ledger S14).* Step 1's length bound fails where F_V(Γ) has loops, as in the loop H at degree 4 on Γ_{2,2}. Step 3 is unaffected, since it uses finiteness of the vertices of one weight, not path length. Reachability is decidable by breadth-first search over that finite vertex set (r10 Response 3; `Uniform/FiniteGraph.agda`), so the lemma stands.
 

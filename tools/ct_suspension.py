@@ -19,7 +19,7 @@ strict isomorphism (5), checked in the verification note); it is not
 re-checked here.
 
   python3 ct_suspension.py          # Python kernel check for n ≤ 4
-  python3 ct_suspension.py emit     # also write src/CaTTExp/Generated/GrayIntervalDisc.agda
+  python3 ct_suspension.py emit     # also write archive/agda/src/CaTTExp/Generated/GrayIntervalDisc.agda
   python3 ct_suspension.py neg      # write a negative control (must be rejected)
 """
 import sys
@@ -319,7 +319,7 @@ if __name__ == '__main__':
         nv, nc = check_level(Lv, em)
         print('I ⊗ D^%d: %d variables, %d cells checked (dim ≤ %d)' % (Lv.k, nv, nc, Lv.k + 1 + EXTRA))
     if mode == 'emit':
-        open('../src/CaTTExp/Generated/GrayIntervalDisc.agda', 'w').write(
+        open('../archive/agda/src/CaTTExp/Generated/GrayIntervalDisc.agda', 'w').write(
             em.module('CaTTExp.Generated.GrayIntervalDisc',
                       'CT for I ⊗ Dⁿ, n ≤ %d, by the suspension construction (tools/ct_suspension.py).' % NMAX))
         print('emitted')
@@ -331,6 +331,6 @@ if __name__ == '__main__':
         A = infer(Lv.G, T(Lv, s))
         em2 = Emitter()
         em2.check_type('neg', Lv.G, T(Lv, top), arr(A, T(Lv, t), T(Lv, s)))
-        open('../src/CaTTExp/Generated/NegGrayIntervalDisc.agda', 'w').write(
+        open('../archive/agda/src/CaTTExp/Generated/NegGrayIntervalDisc.agda', 'w').write(
             em2.module('CaTTExp.Generated.NegGrayIntervalDisc', 'Negative control: must be rejected.'))
         print('negative control written')

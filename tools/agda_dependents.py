@@ -10,7 +10,7 @@ reached from, and type-checks them.
 Usage:
   python3 tools/agda_dependents.py [--list] [--base REF] [MODULE ...]
 
-  MODULE   a module name (CaTTExp.Binder.Sub) or a path (src/CaTTExp/Binder/Sub.agda).
+  MODULE   a module name (CaTTExp.Binder.Sub) or a path (archive/agda/src/CaTTExp/Binder/Sub.agda).
   --base REF
            also take as changed every .agda file that differs between REF and
            the working tree (for example --base origin/main).
@@ -31,7 +31,7 @@ import subprocess
 import sys
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
-SRC = os.path.join(ROOT, 'src')
+SRC = os.path.join(ROOT, 'archive', 'agda', 'src')
 ENTRY = {'Core', 'Checks', 'Archive', 'Everything'}
 IMPORT_RE = re.compile(r'^\s*(?:open\s+)?import\s+([^\s(;]+)', re.M)
 COMMENT_RE = re.compile(r'\{-.*?-\}', re.S)
@@ -57,7 +57,7 @@ def read_graph():
 
 
 def changed_from_git(base):
-    out = subprocess.run(['git', 'diff', '--name-only', base, '--', 'src'],
+    out = subprocess.run(['git', 'diff', '--name-only', base, '--', 'archive/agda/src'],
                          cwd=ROOT, capture_output=True, text=True, check=True).stdout
     return {module_of(os.path.join(ROOT, p)) for p in out.split()
             if p.endswith('.agda') and os.path.exists(os.path.join(ROOT, p))}

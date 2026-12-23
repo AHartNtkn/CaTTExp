@@ -1,6 +1,6 @@
 # Independent check of `residuals-unary.md` §2–§4, §6 (ledger S40(i)), and honesty review of PR 1067
 
-*Thread "Check the multimap-free residuals", 2026-12-16. This reviewer did not write the note. Version checked: `notes/residuals-unary.md` as merged in PR #1065 (commit 81bac40d). Read against spec ch. 8 (§8.0–8.4), `chapter8-brep.md` §2, §7.1–7.2, §7.8–7.9, `primitive-audit.md` §4.1, and `src/CaTTExp/Binder/Multimap.agda`.*
+*Thread "Check the multimap-free residuals", 2026-12-16. This reviewer did not write the note. Version checked: `notes/residuals-unary.md` as merged in PR #1065 (commit 81bac40d). Read against spec ch. 8 (§8.0–8.4), `chapter8-brep.md` §2, §7.1–7.2, §7.8–7.9, `primitive-audit.md` §4.1, and `archive/agda/src/CaTTExp/Binder/Multimap.agda`.*
 
 ## Verdict
 
@@ -75,7 +75,7 @@ The spec's chapter 8 is now S1′: BREP read in the multimap judgment, with list
 
 ---
 
-## §H. Honesty review of PR 1067 (`src/CaTTExp/Binder/ClosedExamples.agda`)
+## §H. Honesty review of PR 1067 (`archive/agda/src/CaTTExp/Binder/ClosedExamples.agda`)
 
 **Verdict: pass.** Merge is fine from the honesty side.
 

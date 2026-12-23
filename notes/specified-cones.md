@@ -1,6 +1,6 @@
 # Specified cones, cocones and transfor shapes; the free object as a lax colimit of the point
 
-*Design and proof note, 2026-11-18. Thread "Define canonical cone constructions" (`cmsg_018pe2CvdFGDdsWgn8Tjn5gbLYSyekUerAT8DpXZFBCtrp`). Ledger items **B5** and **B6** of `open-issues.md`. Agda: `src/CaTTExp/Cones.agda` (constructions) and `src/CaTTExp/ConesExamples.agda` (machine checks).*
+*Design and proof note, 2026-11-18. Thread "Define canonical cone constructions" (`cmsg_018pe2CvdFGDdsWgn8Tjn5gbLYSyekUerAT8DpXZFBCtrp`). Ledger items **B5** and **B6** of `open-issues.md`. Agda: `archive/agda/src/CaTTExp/Cones.agda` (constructions) and `archive/agda/src/CaTTExp/ConesExamples.agda` (machine checks).*
 
 *Markers. **Proved**: a complete paper argument is written here. **Machine-checked**: the certified checker of `CaTTExp.Check` returns a typing derivation at Agda typechecking time. **[cited]**: taken from a cited source and not re-proved. **[recall]**: from background knowledge, not re-checked against the source (listed for G1). **[conj]**: open, with the attempt recorded.*
 
@@ -8,7 +8,7 @@
 
 ## 0. Summary
 
-The printed CaTT_lim cone judgment admits non-canonical cones (`conjectures/lax-colimit-of-point.md`), and its `ctrf` rules reject the intended cone morphisms (`catt-lim-formalization.md`). `limits-representables.md` §4.1(1) therefore asks for shapes given by **functions** of the diagram context. This note supplies them.
+The printed CaTT_lim cone judgment admits non-canonical cones (`conjectures/lax-colimit-of-point.md`), and its `ctrf` rules reject the intended cone morphisms (`archive/catt-lim-formalization.md`). `limits-representables.md` §4.1(1) therefore asks for shapes given by **functions** of the diagram context. This note supplies them.
 
 | Result | Scope | Status |
 |---|---|---|
@@ -34,7 +34,7 @@ The printed CaTT_lim cone judgment admits non-canonical cones (`conjectures/lax-
 
 ## 1. Setting
 
-- **CaTT** as in `conjectures/naturality-arbitrary-depth.md` §1, with de Bruijn levels as in `src/CaTTExp/Syntax.agda`. Composition order is diagrammatic (`conventions.md` §1).
+- **CaTT** as in `conjectures/naturality-arbitrary-depth.md` §1, with de Bruijn levels as in `archive/agda/src/CaTTExp/Syntax.agda`. Composition order is diagrammatic (`conventions.md` §1).
 - **Binary composites.** For an n-cell u and an m-cell w with `∂⁺_k u = ∂⁻_k w`, `u ∗_k w` is the composition coherence over the pasting context of an n-disk and an m-disk glued along a k-disk. Its boundary is computed componentwise: for `j > k`, `∂^α_j(u ∗_k w) = ∂^α_j u ∗_k ∂^α_j w`, where a factor of dimension ≤ j is left unchanged; and `∂⁻_k(u ∗_k w) = ∂⁻_k u`, `∂⁺_k(u ∗_k w) = ∂⁺_k w`. These hold syntactically (BMOSV §2; in Agda, `binC` computes the coherence's type by exactly this rule, and the checker confirms it).
 - **Globular context.** Every variable has type `⋆` or `a →_A b` with a, b *variables*. All pasting contexts are globular, and so are contexts with loops (`f : x → x`) and parallel cells.
 - **Diagram = context.** As in `limits-representables.md` §1, a diagram of shape Γ is a substitution into Γ; the cone over the generic diagram is a context extending Γ.

@@ -1,6 +1,6 @@
 # Universe-free classifiers, maps of fibrations, density and contravariant recursion over two-tier L (ledger S64(a), (c)–(e))
 
-*Thread "Recover universe-free classifiers and Yoneda" (`cmsg_018pe2CvdFGDdsWgn8Tjn5gb4oMmByx1CiKmnuEddugE3U`), 2026-12-16. Follows `universe-cost.md` (S64), which listed five open items. The kernel is now two-tier L (thread "Switch the kernel to two-tier L"): every object is `ord`, interchange inside an object is an equation, and interchange across objects stays directed. Item (b) (cartesian fibrations and contravariant Yoneda by the duality D_{2,3,…}) is owned by thread "Revisit decisions forced by uniform L" and argued in `two-tier-redecisions.md` §1.5. This note uses that result and does not redo it. No universe is proposed (standard 5). Agda: `src/CaTTExp/Descent/FullSubInvArrows.agda`.*
+*Thread "Recover universe-free classifiers and Yoneda" (`cmsg_018pe2CvdFGDdsWgn8Tjn5gb4oMmByx1CiKmnuEddugE3U`), 2026-12-16. Follows `universe-cost.md` (S64), which listed five open items. The kernel is now two-tier L (thread "Switch the kernel to two-tier L"): every object is `ord`, interchange inside an object is an equation, and interchange across objects stays directed. Item (b) (cartesian fibrations and contravariant Yoneda by the duality D_{2,3,…}) is owned by thread "Revisit decisions forced by uniform L" and argued in `two-tier-redecisions.md` §1.5. This note uses that result and does not redo it. No universe is proposed (standard 5). Agda: `archive/agda/src/CaTTExp/Descent/FullSubInvArrows.agda`.*
 
 ## 0. Results
 

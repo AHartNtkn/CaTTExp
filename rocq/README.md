@@ -67,7 +67,7 @@ The duality D on the earlier kernel, with formers and marks (`Kernel/Dual*.v`), 
 `CylinderMoves.v` checks the argument that the rule at one entry gives the rule for every telescope (`notes/cylinder-induction.md` §1.1, Lemma 0 and Proposition 0). It takes the rule and its computation cell as an interface over arbitrary Rocq types and does not use Rocq's equality. It also derives the rule at a type with two entries and the rule for goals with variables that depend on the entry (`notes/ind-without-marks.md` §§1.2–1.3). It is not a derivation in the syntax of `Kernel/`, and marks are not in it. No axioms.
 
 
-`Density/CounitUnique.v` proves that in a strict 2-category the counit of an adjunction is determined by the two adjoints and the unit. It uses one triangle identity for each of the two counits. It is a port of `src/CaTTExp/Density/CounitUnique.agda`, and `notes/groupoid-core.md` §1.12 uses it. The 2-category is a record of words in i and p with whiskering and interchange, and is not tied to the kernel. The (∞,ω) form of the statement and the step from it to the epimorphism C → R are not formalised. No axioms.
+`Density/CounitUnique.v` proves that in a strict 2-category the counit of an adjunction is determined by the two adjoints and the unit. It uses one triangle identity for each of the two counits. It is a port of `archive/agda/src/CaTTExp/Density/CounitUnique.agda`, and `notes/groupoid-core.md` §1.12 uses it. The 2-category is a record of words in i and p with whiskering and interchange, and is not tied to the kernel. The (∞,ω) form of the statement and the step from it to the epimorphism C → R are not formalised. No axioms.
 
 ## Parity export
 
@@ -117,8 +117,8 @@ Build and run with OCaml from the `rocq/` directory:
 rocq compile -Q . CaTTExp ExtractReference.v
 ocamlopt -o cattexp-reference reference_checker.mli reference_checker.ml reference_main.ml
 python3 dag_query.py --scheduled \
-  --query-table ../src/CaTTExp/Generated/DagSmallQTable.agda \
-  ../src/CaTTExp/Generated/DagSmallData.agda > DagReferenceCheck.txt
+  --query-table ../archive/agda/src/CaTTExp/Generated/DagSmallQTable.agda \
+  ../archive/agda/src/CaTTExp/Generated/DagSmallData.agda > DagReferenceCheck.txt
 ./cattexp-reference --catt DagReferenceCheck.txt
 ```
 
@@ -138,8 +138,8 @@ query's type:
 
 ```sh
 python3 dag_query.py --rocq --packed --scheduled \
-  --query-table ../src/CaTTExp/Generated/DagSmallQTable.agda \
-  ../src/CaTTExp/Generated/DagSmallData.agda > DagReferenceCheck.v
+  --query-table ../archive/agda/src/CaTTExp/Generated/DagSmallQTable.agda \
+  ../archive/agda/src/CaTTExp/Generated/DagSmallData.agda > DagReferenceCheck.v
 rocq compile -Q . CaTTExp DagReferenceCheck.v
 ```
 

@@ -1,6 +1,6 @@
 """
 Export a CaTT typing problem (G, A, w) as a sharing-aware certificate for the
-Agda DAG checker (src/CaTTExp/Dag/).
+Agda DAG checker (archive/agda/src/CaTTExp/Dag/).
 
 A certificate is one table of items in a single id space, every reference
 pointing to a smaller id (so the table is a topologically sorted DAG):

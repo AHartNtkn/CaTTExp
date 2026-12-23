@@ -44,10 +44,33 @@
 | FULL | the sub-object on the points with a given property. Wanted: the full subcategory of objects with a property, with all arrows between them. Its introduction rule binds a point, which no CaTT operation does | the full image of a family of objects, an initial model, with the operations (img) and (gen): `full-by-image.md`. It covers properties of families of objects too, with a cone entry over a groupoid |
 | (A1) | the empty list of inputs is ⊤. Wanted: evaluating a two-input map at a point ⊤ → A | keep the statement. It would be better as part of (SLOT-coh): an input ⊤ may be dropped. "Settle chapter 8's multimap judgment" |
 | (C1′), with the label `mix(A\|Φ)` | × is ⊗ with its mixed cells inverted. Function objects do not need it: a cone has an entry e : A × W → C, and A\ᵐC is its universal object | the label goes. **(C1′) stays**, as an operation. Wanted: the arrows of A\ᵐB are the natural transformations given by components and invertible squares (`full-by-image.md` §5) |
+| `mix(P\|Q)` | a definition, Inv(□_t). Wanted: a pseudo-natural transformation, and through (C1′) an arrow of A\ᵐB | keep the definition. It is no rule: §2.1. Its graded target clause is dropped |
 | (eqv) | an arrow with an inverse is an invertible cell. Wanted: using an equivalence that a user has proved | keep, as one operation: `invertible-cells-by-coherence.md` §2.1 |
 | (SLOT-coh): invertible cells anywhere, directed cells only in last slots | the condition was extended case by case. After the change the first half is the contraction | one condition for directed cells is open. "Settle chapter 8's multimap judgment" |
 | (DESC-univ) beside (DESC_{k+1}) | descent along the base, and for maps. One of them may follow from the other | open, S59. "Extend classifiers and fibration colimits" |
 | the rules at v = −, by the duality D | every rule of §7 is there twice, through a program | shrinks with §7. Whether v = − follows from v = + is open |
+
+### 2.1 `mix` and its clauses
+
+*2026-12-23. The coordinator asked whether `mix` is still a rule, and who needs its graded target clause. Argument level.*
+
+**`mix` is an abbreviation.** t mix(P|Q) stands for the two entries of Inv(□_t). (C1′) is the only rule that mentions it, and there it is written out. Its clauses are lemmas about □_t:
+
+| Clause | What it is now |
+|---|---|
+| closure under cuts | substitution |
+| *conj* | induction on t ≡ t′, one instance of the coherence rule |
+| (MIX-intro) | substitution of the universal arrows. The version that tests X only at ⊤ and ΣA′ is gone, since it was a test at points |
+| *source*, groupoid on the left | the arrow of P is some \|c\|. Contracting c makes □_t an identity: one coherence |
+| *source*, groupoid on the right | the same, once an arrow (⟦D¹⟧, V ▸ U) into a groupoid U is some \|c\|. That is D¹ ⊗ U ≃ D¹ × U, **open**, with "Verify the repaired inner interchange proof" |
+| *target, graded* | **dropped**, see below |
+
+**The graded target clause.** It says: P with `linv_p`, Q with `linv_q`, Z with `grpd_{p+q}` give t mix(P|Q). Its proof used the test at a generic point. I looked for a result in `wanted-results.md` that uses it, and found none:
+- *Functions into sets and groupoids,* for example the diagonal of ℕ → (ℕ → ℕ): the function object A\ᵐC has its evaluation out of A × A\ᵐC directly. With A\C, the source clause at ℕ is enough.
+- *Natural transformations into an ordinary category:* the user gives invertible squares, which exist because homs are sets, or uses A\ᵐC from the start.
+- *L-×,* A × W and A ⊗ W have the same maps into a `grpd_{p+q}` object, is a restatement of the clause and is used by nothing on the list. It goes too.
+
+If a use turns up, the statement to derive is the case p = q = 1: into an (∞,1)-category, every map out of A ⊗ W is one out of A × W. It would need cells of level 2 into a `grpd_2` object at an inner gap, which is the open item above one level up.
 
 ## 3. Not of this kind
 

@@ -187,3 +187,5 @@ Equiv/Examples.v
 Equiv/Subst.v
 Equiv/Derived.v
 Equiv/DerivedExamples.v
+Equiv/Grpd.v
+Equiv/GrpdExamples.v

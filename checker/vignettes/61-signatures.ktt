@@ -27,8 +27,9 @@ check "the residual" (A C : *) : * := Last{ (W : *) (e : (A, W |> C)) }
 check "the product" (A B : *) : * := Last{ (W : *) (a : W -> A) (b : W -> B) }
 
 -- refused by the table
--- a first entry must end in a carrier
-fail "an entry out of the carrier in a first signature" (A : *) : * := First{ (X : *) (p : X -> A) }
+-- a first entry must end in a carrier; p : X → A right after X makes X a
+-- carrier over A (vignette 69), anywhere else it is refused (sheet §6)
+fail "an entry out of the carrier in a first signature" (A : *) : * := First{ (X : *) (s : X -> X) (p : X -> A) }
 -- a last entry starts from exactly one carrier
 fail "two carriers among the inputs of a last entry" : * := Last{ (X : *) (m : (X, X |> X)) }
 fail "no carrier among the inputs of a last entry" (A : *) : * := Last{ (X : *) (a : A -> X) }

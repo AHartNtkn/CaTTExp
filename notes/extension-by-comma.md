@@ -1,6 +1,6 @@
 # The extended carrier X.N without fibrations, and exponentiable functors
 
-*2026-12-23, ledger S126. By "Make the kernel uniform in CaTT style", after `wanted-results-literature-compared.md` §2.3 (row B30). Argument level, **unread**. The sheet is not changed. f ; g is f first.*
+*2026-12-23, ledger S126. By "Make the kernel uniform in CaTT style", after `wanted-results-literature-compared.md` §2.3 (row B30). Argument level. **§§1 and 2 are read and hold** (`reviews/extension-by-comma-check-2026-12-23.md`), and the clause of §1 is on the sheet, §6, with §2 as (ext) in §11. In what follows "now" and "the present clause" mean the sheet before that change. §3 is read and holds given the lemma on initial functors. The lemma was added after the reading and is unread. f ; g is f first.*
 
 ## 0. Result
 
@@ -43,6 +43,8 @@ t is a limit of terms in α. η ; t ≡ 1, since the lift of an identity is inve
 *Proof.* η ◃ u is the lift of an identity. u ▹ t at (a, b, r) is the vertical arrow r_!(a) → 1_!(r_!(a)) which, after the lift of r, is the lift of r followed by the lift of 1. By j there is one such arrow, and it is the lift of 1. ∎
 
 > **Theorem.** For every T, precomposition with t is an equivalence from maps e₀ : N ×_P X → T to maps e : N ↓ X → T with the datum Inv(u ▹ e). The same holds with fixed inputs K⃗, K⃗′ beside the source.
+
+In other words, t is left adjoint to η with unit u, and η ; t ≡ 1. So N ×_P X is a reflective part of N ↓ X, and this is the universal property of a reflection.
 
 *Proof.* For e := t ; e₀ the cell u ▹ e is (u ▹ t) ▹ e₀, which is invertible by the lemma. In the other direction send e to η ; e.
 - From e₀: η ; t ; e₀ ≡ e₀.
@@ -104,7 +106,17 @@ Let p : U → B be a functor of (∞,1)-categories and C an (∞,1)-category. Wa
 3. *From a map W → Z to G.* A map F : U ↓ W → P has fibres F_φ at each w. At f = 1 the index of F_φ has the initial point a = 1, so F_φ(u, 1) = C(–, φ(u)). So j ; F has its values in C ⊂ P, and it is a functor W ×_B U → C.
 4. *The two are inverse.* From G: at f = 1 and g, a = 1 the index N has an initial point, so j ; F_G ≡ G. From F: with G := j ; F there is a map F → F_G, by the universal property of the limit. On the fibre at each w it is the identity of F_φ, by 2. A map of functors that is invertible at each point is invertible. ∎
 
-*What it uses.* cells, img, D≡, D→, C1′ and tensor, through the classifier and the opposite category. The initiality criterion in 2 is about limits of values in S, so it is about limits of categories. It is the statement that a functor with contractible commas does not change limits, which I take from the rows on Kan extension of families. **That step is to be read first.**
+*What it uses.* The classifier and the opposite category, so cells, img, D≡, D→, C1′ and tensor, and the next lemma, which steps 2 to 4 use for i : A → N the inclusion of the points with g = 1, or of an initial point.
+
+> **Lemma (initial functors).** Let i : A → N be a map, and suppose that for every point n of N the comma i ↓ n becomes ⊤ when all its arrows are inverted. Let E → N be a cocartesian fibration whose fibres are groupoids. Then restriction along i is an equivalence from the sections of E to the maps A → E over i.
+
+*Proof.*
+1. In E every arrow is a lift: it is a lift followed by a vertical arrow, and vertical arrows are invertible. So every map over N from a fibration to E is a map of fibrations. In particular the sections of E are the maps of fibrations from 1_N : N → N to E.
+2. Let F := A ×_N [I, N] → N be the free cocartesian fibration on i. Its fibre at n is i ↓ n. By (DJ-sec_L) and (DJ-uni_L), maps A → E over i are the maps of fibrations F → E, by restriction along η.
+3. Let L be F with all vertical arrows inverted: the localisation at the universal vertical arrow, V ⊗ I → F over N, with V the object of vertical arrows. Transport sends vertical arrows to vertical arrows. So by Proposition B′ of `lost-results-still-wanted.md` L → N is a fibration, and its fibre at n is i ↓ n with all arrows inverted, which is ⊤ by assumption. A map of fibrations that is an equivalence on the fibre at each point of Core(N) is an equivalence, so L ≃ N over N.
+4. A map F → E over N sends vertical arrows to vertical arrows of E, and these are invertible. So maps of fibrations F → E are those out of L, that is out of N. The composite A → F → L ≃ N is i, so the equivalence is restriction along i. ∎
+
+*Where it applies.* The limit over N of the groupoids C(c, G(w′, u′)) is the object of sections of the family over N with these fibres. C is an (∞,1)-category, so they are groupoids. The lemma is stable under a parameter that is a groupoid, and a map of functors is tested at the points of Core. *It uses* B′, so descent at →, which the classifier uses already. (*Added 2026-12-23 after the reading, whose item Q-1 asked for it. Unread.*)
 
 *Example.* Every p : U → ⟦D¹⟧ satisfies the condition, since one of f, g is an identity in each composable pair. Z has the functors U₀ → C and U₁ → C as objects, and an arrow φ → ψ is an extension to U.
 
@@ -118,5 +130,3 @@ Let p : U → B be a functor of (∞,1)-categories and C an (∞,1)-category. Wa
 ## 5. Judgment
 
 The present clause looked as if it needed fibrations. The reason was that it insisted on an ordinary pullback. The lax pullback is the notion that fits a directed kernel, as in the definition of T E, and with it the condition disappears. No strength is added or lost, one condition and the display of the fibration data go, and the variance is visible in the source and not in a mark.
-
-If the reading confirms §2, the sheet's §6 changes in the paragraph on X.N and in the sentence on variance in §7, which no longer has to say that both variances are needed for sources.

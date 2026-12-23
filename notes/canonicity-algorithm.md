@@ -156,7 +156,8 @@ Output: 4, with w : t ≡ s⁴ ∘ z. The cell is a composite of β_{π₁}, u(�
 | Former | Value model | Status |
 |---|---|---|
 | residuals, ⊗, multimaps | closures with per-application witnesses (§2.6) | argued; termination by Tait's method; (nat) not needed |
-| Core, Img, (cells), (img), (A1), (C1′) | the Inv cells need no value, since they are determined by O8. **But each Inv gives a map |c⁻¹| that a closed term can apply** (K2), with these clauses: (A1)'s inverse ⊤ → I gives the point x; (C1′)'s inverse gives (a, w) ↦ m(a, w); (img)'s inverse gives j(x) ↦ x, since Img's other entries make only arrows; (gen)'s inverse gives b ↦ j(b); for (cells), evaluate the inverse of Cell(f) from i at the 0-cell (0, y) | argued, by the second reading |
+| Core | *Since S122:* a last structure ∀(X; ι, k, k′, two cells) (sheet §6). Its values are read through its destructors, as for every last structure (E4). The `grpd_k` clause on its carrier is gone | argued, as last structures |
+| Img, (cells), (img), (A1), (C1′) | the Inv cells need no value, since they are determined by O8. **But each Inv gives a map |c⁻¹| that a closed term can apply** (K2), with these clauses: (A1)'s inverse ⊤ → I gives the point x; (C1′)'s inverse gives (a, w) ↦ m(a, w); (img)'s inverse gives j(x) ↦ x, since Img's other entries make only arrows; (gen)'s inverse gives b ↦ j(b); for (cells), evaluate the inverse of Cell(f) from i at the 0-cell (0, y) | argued, by the second reading |
 | \|S\| sources of last structures | s(r) has the value of r's source, read off its displayed type (K3) | argued |
 | descent, (DESC-tr) | values of fibrations over a glued base, given piecewise (§6) | argued: transport and maps are computed piecewise; cells of the base are kept as words |
 | last structures (streams, conaturals) | values are coinductive (productive) objects. A closed stream's value is a process that computes each observation | each finite observation is computable by running the corecursion; the existence proof of §10.4 is replaced by the corecursion itself |
@@ -167,6 +168,18 @@ Output: 4, with w : t ≡ s⁴ ∘ z. The cell is a composite of β_{π₁}, u(�
 ## 6. Computing with descent
 
 *Added the same day, at the coordinator's request. Argued, unchecked.*
+
+### 6.00 The rules as they stand now (S124)
+
+*Added for S122–S124. This subsection maps §§6.1–6.4, which were written for (DESC), onto the sheet's §7 as it is now. Argued, unchecked.*
+- **(DESC) is now (effective)** at ∼ ∈ {→, ≡}. Its arity is the fibrations on the pieces and the map h over the overlap. Its type is a fibration structure on G_∼(h) → S, together with Inv of the maps from the given total objects into the restrictions. The other half, (universal), and the rules for cartesian families are derived terms. By B4 they are unfolded.
+- **The lax base is the Gray cylinder** S := A ⊗ I, with ends ι₀, ι₁ and generating cell c. "The lax pushout" in §6.1 means this cylinder. A general lax pushout is a pseudo pushout of it, and so falls under the case ≡.
+- **The glued total object is a first structure:** G_→(h) := μ(X; d : D → X, i₁ : E₁ → X, g : s₁ ; d ≡ h ; i₁), with D := (A ⊗ I) ×_A E₀, and at ≡ the pushout of the two legs. So the tagged points of §6.1 are its closed points: d(z, e) or i₁(e′). They come from the row for first structures (Lemma L), and no separate clause is needed. Maps out of G_∼(h) are rec, evaluated by its β.
+- **Fib(X) is shorter:** (E, p, α, o, ℓ, c, j), where j is a property of ℓ. Transport is the derived tr_c := α ∘ ⟨pr_E, ĉ ∘ pr_B⟩ (sheet §11), and the comparison for composites is (tr-lift) with (tr-cc). §6.1 used "a composite of a, i and coherences" for it. In the new names this is (tr-lift)'s v at the two lifts λ, which is a derived term, unfolded by B4.
+- **The value of transport along c in G_→(h).** At a point m₀(e) = d(s₀ e), the value is i₁(h(e)). The arrow is d applied to the cylinder cell from s₀ e to s₁ e, followed by g. The witness is (tr-cc), which joins this arrow to α's chosen lift λ_c. For that, the arrow must be cocartesian. *This is the one new step, and it needs a check.* It should follow from Proposition 2 of `descent-is-effectivity.md` §2 applied to G_→(h): P(t_G) → G is invertible, and under the Inv of the ends t_G corresponds to h. So the cell called ζ in §6.1 is this identification. **Open, owner CCB.**
+- **At ≡** the same holds with the two legs. The inverse transport goes through h's (eqv) data, as before.
+
+The rest of §6 stands, with ζ read as above, γ_B and γ_C read as the Inv of the end maps, and "(DESC-·, maps)" read as (DESC-maps)⁺, which `descent-is-effectivity.md` §4 derives from (effective)⁺.
 
 ### 6.0 An algorithm exists anyway
 
@@ -309,7 +322,7 @@ evc(Inv-given maps)        = the K2 clauses of §3, applied to the cells
   - residuals: cell closures, read as in Tait's method;
   - last structures: cells given by their destructors' values;
   - Img: words in letters d(w);
-  - Core: words of invertible cells, with their inverse data.
+  - Core: a last structure since S122, so its cells are given by its destructors' values, as in the line above. Words of invertible cells with inverse data are no longer needed.
 - **(E5) Further clauses of nat_c(h):** legs, pairings, |eqv|, operation symbols and glue maps. Each acts componentwise, or through its defining cell.
 
 **Termination.** Calls are ordered lexicographically:
@@ -342,50 +355,45 @@ This covers the mutual recursion of eval and evc. A call on f ∘ g, with g a le
 4. A limit value whose r_k is a coherence. Projecting the cell along a leg gives the coherence's word.
 
 
-### 7.6 The inverse of a shape map: (tensor) of the sheet, formerly (pairs)
+### 7.6 Cells as inputs: (arrow), and the derived (tensor)
 
-*On the sheet (`spec/kernel-summary.md` §8) the rule is now (tensor): for pasting contexts Θ₁, …, Θₙ, an element of Inv([a₁ ⊗ … ⊗ aₙ] : ⟦Ξ⟧ → ⟦Θ₁⟧ ⊗ … ⊗ ⟦Θₙ⟧), with one generator e_a⃗ of Ξ for each tuple a⃗ of entries. The (pairs) below is its case n = 2, Θ = (Dᵏ, Dʲ), with c_{k,j} := [a ⊗ b] and g_{a,b} := e_{(a,b)}. The clause for general n is the same:*
+*Rewritten for S123 (`spec/kernel-summary.md` §6, PR 3632; metatheory rows in `s122-s123-metatheory.md` §1). (arrow) replaces both (tensor) and disks as inputs. (tensor) and (shape) are now derived (sheet §11). The clause written here earlier, which evaluated the inverse s of (tensor) by its Inv data, is no longer a clause. It becomes the evaluation of a derived term, as described below. Argued, unchecked.*
+
+**(arrow) gives three reduction rules.** For a j-cell, [p, q, r] is built from two ends p, q and a cell r between them, in the gap after X⃗, with the input I := ⟦D¹⟧. The three β cells
 ```
-evc(s ◃ m(a₁, …, aₙ))  =  [e_a⃗]        at generators aᵢ of Θᵢ
-   witness:  s(m(a⃗))  ≡  s(κ_a⃗⁻¹ ; [a⃗⊗](e_a⃗))   κ_a⃗ the coherence of the operation case in a₁ ⊗ … ⊗ aₙ, and the β of the lift at e_a⃗
-                      ≡  e_a⃗                    by l : [a⃗⊗] ; s ≡ 1 at e_a⃗, after s ◃ κ_a⃗, which goes to its pasting in Ξ
+[p, q, r][0] ≡ p        [p, q, r][1] ≡ q        [p, q, r][i] ≡ r
 ```
-*An m-letter whose arguments are not all generators is first written, by E2, as a word in m-letters at generators and coherence letters. Only the cases (D¹, Dʲ) are assumed on the sheet. The other lists of disks and all pasting contexts are derived terms (ch. 8 §8.4), so they are unfolded first (B4) and reach the assumed cases. Arrows into a limit are now derived from (tensor) (sheet §11), so after unfolding they reach this clause too, and the row of §7.2 for r_k of a limit value is the value of that derived term. Case n = 1: the map is [υ] ≡ 1 and s is evaluated as the identity.*
-
-
-*Added the same day. It answers the coordinator's question whether (pairs) gets stuck. Argued, unchecked.* (pairs) gives c := c_{k,j} : ⟦Q⟧ → ⟦Dᵏ⟧ ⊗ ⟦Dʲ⟧ with Inv data (s, l, r) by (eqv). Here s is a constant, and the kernel has no β-rule for it. The evaluator still reduces it at every canonical argument.
-
-**The clause.** Let g = g_{a,b} be a generator of Q. Then:
+are the reduction rules for a closed [p, q, r] at the cells 0, 1 and i of I. At a closed argument, the value of the input I is a word in 0, 1, i and their coherence letters (E2), since I is a free shape.
 ```
-evc(s ◃ m(a, b))  =  [g_{a,b}]
-   witness:  s(m(a, b))  ≡  s(c(g))   by s applied to β⁻¹, where β : c(g) ≡ σ_g = m(a, b) is (nat-β) of rec_σ
-                         ≡  g         by l : c ; s ≡ 1 at g
+eval([p, q, r] at 0 or 1)    = eval(p) or eval(q)        witness: the β cell
+evc([p, q, r] ◃ i)           = evc(r)                     witness: the β cell at i
+evc([p, q, r] ◃ word)        = letter by letter; a coherence letter goes to its pasting, an inverse letter by E1
 ```
-A canonical cell value of ⟦Dᵏ⟧ ⊗ ⟦Dʲ⟧ is a word in the letters m(a, b), together with coherence letters (E2). s acts letter by letter. A coherence letter goes to its pasting, and an inverse letter goes by E1. *This assumes that canonical values of ⊗ are m-words, i.e. that ⊗ is generated by m as a first structure (sheet §8). If ⊗ is given only by its universal property, this is the one row the clause needs.*
+The ends s[0], s[i] and so on in the type ∂ᵢ of r are literally faces of s and t, so they need no move (`reviews/free-arrow-check-2026-12-23.md` §5). At j ≥ 1, c[i] is the total cell of c and i, which stand in neighbouring gaps. So evc meets [p, q, r] ◃ i only after whiskering by the other inputs' values, and the clause for f ◃ c (§7.2) applies. *Termination:* there is no recursive call, and the call on r is on a displayed premise.
 
-**The three tests asked for.**
-1. *A lift built with s, then a projection.* Take [κ, m] := the lift whose r-part is s ; m̃, where m̃ = rec of m's data on ⟦Q⟧. Then:
-   - [κ, m] ; υ_r ⇝ s ; m̃, by the β of (lift);
-   - at m(a, b), s gives g_{a,b}, by the clause;
-   - m̃(g_{a,b}) ⇝ the datum m_{a,b}, by the β of rec.
+**(unit) for (arrow).** A cylinder c with cells κ₀, κ₁, κᵢ is contracted to [p, q, r] (sheet §6). Its evaluation is §7.8, with (c, κ₀, κ₁, κᵢ) in place of (h, the k's). The comparison K is given by the three κ's at the three cells of I, with no recursion on a point, because I has finitely many cells.
 
-   The value is the given datum. With p in place of υ_r it is κ, and s is not reached. The parameter W enters through currying into the residual H, so the argument is a closure, applied as in Tait's method (§2.2).
-2. *A numeral through a lax square.* n := the point (0, 0) of an arrow [κ, m] into U = ∀(a, b, r : a → b) over ℕ, read through υ_r. It goes as in test 1: s(m(0, 0)) ⇝ g_{0,0}, then the datum, which is a numeral term, then eval.
-3. *The fold* I ⊗ I → [2], defined as s ; rec_τ. At m(a, b) it gives τ_{a,b}, by the clause and the β of rec. On a cell word it acts letter by letter.
+**The derived (tensor) and (shape).** These are terms (sheet §11; the derivation is `conjectures/answered/free-arrow-proof-2026-12-23.md` §§2–4). By B4 they are unfolded before evaluation.
+- *(shape)* at j + 1 comes from (shape) at j and (arrow) at j. ⟦Dʲ⁺¹⟧ is ⟦Dʲ⟧ ⊗ I with its two ends collapsed, and the collapse uses the constant diagram Bⱼ → B₀.
+- *(tensor)'s inverse s*, read off the proof notes at outline level, is built from:
+  - the recursor of U ⊗ V := μ(X, m : (U, V ▸ X)), a first structure, so its β applies at m-letters;
+  - residual lifts, whose β is evaluation, for currying the side inputs away;
+  - (arrow) lifts [p, q, r], one dimension at a time;
+  - transports along cells of type ≡, which are (coh′) instances. These replace the padded ends by unpadded ones.
 
-**Termination.** The measure of §7.2 (‖t‖, then the length of the word) still decreases:
-- the clause makes no recursive call, since it is one table entry per generator, and Q is finite and fixed by (k, j);
-- the call that follows, on m̃ ∘ g or rec_τ ∘ g, is on a letter, which is smaller than the whiskering it came from.
+  Each piece has a clause.
 
-**Entries of type ≡** (§3.3 there). I ⊗ ⟦Jʲ⟧ has the generator (c, top), which is invertible by (INV-fac). Its inverse letter is evaluated through the term that (INV-fac)'s derivation builds, unfolded as for any derived rule (B4). This is no new clause, but it needs (INV-fac) to be a term and not a mark.
+So s(m(a₁, …, aₙ)) reduces, without the inverse data l, by:
+1. the β of the recursor of ⊗ at m;
+2. the residual β, n − 1 times;
+3. at each aᵢ, the β of (shape) at the generator, which by induction on dim aᵢ is the (arrow) β at i;
+4. the transports.
 
-**Verdict.** Nothing gets stuck. The inverse s has no reduction rule of its own in the kernel. The evaluator reduces it by l and the β of c, which are kernel cells. **The two conditions hold, with proofs on file:**
-- *Values of ⊗ are m-words.* ⊗ is defined on the sheet as a first structure, U ⊗ V := μ(X, m : (U, V ▸ X)) (`spec/kernel-summary.md` §6, the table of definitions). So the two parts of the claim are already on file:
-  - points: the gluing row for μ with multimap entries (`canonicity-new-kernel-assembled.md`, the table row "Initial models", through Lemma L, read) gives closed points ≡ m(u, v);
-  - cells: §7.1's row for first structures, with E4, gives cell values as words in the cell letters of Δ at values. For Δ = (m), a multimap entry, these letters are m at cell values of its inputs, and m(a, b) at two positive cells is the action of m on two shape inputs.
+The value is e_a⃗, together with the coherence letters of the padding (E2).
 
-  No new proof is needed. The status is that of §7: argued and read once.
-- *(INV-fac) is a term.* It is derived on the sheet (§11, "Invertible cells"), as one instance of (ind) and (coh≡) over the context of the generator. One factor is taken as |c|, and at c := refl the two ends are joined by a coherence (`kernel-without-marks.md` §3, item 3.7; its key lemmas are machine-checked in `rocq/Design/InvertibleCells.v`). The checker builds the same terms (`Checker::inv_coh`). The evaluator keeps its inverse letter as a letter, and it reduces it by (coh-β) only when c's value is refl.
+**The condition of the earlier §7.6 (a),** that canonical values of a tensor are m-words, still holds, and for the same reason: U ⊗ V is still the first structure μ(X, m), so its closed points and cell words come from the row for first structures (Lemma L, and §7.1 with E4). The pointer in `s122-s123-metatheory.md` §1 asks whether the body of the derived (tensor) reduces to (arrow) and residual lifts. The four steps above answer yes at outline level. That rests on the form of the derivation in the proof notes, which I read at outline level and did not check step by step. That check is the open item of this section.
+
+**Arrows into a limit** are derived from (shape) and the residuals (sheet §11). So after unfolding they reach the clauses above. The row of §7.2 for r_k of a limit value is the value of that derived term.
 
 ### 7.7 (nat) by contraction: evaluating p⟨h⟩ at a closed morphism
 
@@ -408,13 +416,11 @@ The base cases of the recursion, for the components of the generic morphism. All
 - *c = h_e, a cell component (T3):* m's component at the entry h_e compares (1_σ)_e, moved along m, with h_e. Here (1_σ)_e is the (nat-β) cell (S⃗(1) ; σ_e)⟨1_σ⟩ ≡ S⃗(1) ; σ_e. So N_{h_e} is h_e composed with the moves of its two ends, (S⃗(1) ; σ_e)⟨–⟩ and S⃗(–) ; τ_e, along m restricted to the entries before e. The filler is a coherence (`theorem-r-new-packages-check-2026-12-23.md` §6, step 2). Its letters are those moves, which are calls on earlier entries, so the order of the recursion is kept.
 - *c = q⟨k⟩, an end that is itself a contraction term (T4):* N_{q⟨k⟩} is (nat-β)⁻¹ at k = 1, composed with the witness of clause 3 or 4 below for q at k, and moved along the N-cells of k's components. This is the rule's own naturality, read through clauses 3 and 4. q and k's components are proper subterms. This case is needed because the ends of C often contain ⟨⟩, as in S⃗(h) = 1⟨h⟩ at a source that is not a carrier.
 
-**The recursion `tmap(T, h)`.** It takes a covariant expression T in the carriers (the grammar of sheet §6, or a linear N ×_P X) and the generic morphism h : σ → τ. It returns a term tmap(T, h) : T(A) → T(B) over Γ, Δ^σ. Write S⃗′(h) for tmap applied to each source.
+**The recursion `tmap(T, h)`.** It takes a covariant expression T in the carriers, in the grammar F ::= K | X | μΔ′ | ∀Δ′ of sheet §6 (one table of places since S122), and the generic morphism h : σ → τ. It returns a term tmap(T, h) : T(A) → T(B) over Γ, Δ^σ. Write S⃗′(h) for tmap applied to each source.
 ```
 tmap(X, h)            = h_X                                  X a carrier of Δ
 tmap(Y, h)            = 1_Y                                  Y a carrier of an enclosing Δ′            (T1)
 tmap(K, h)            = 1_K                                  K an object over Γ
-tmap(N ×_P X, h)      = the pairing of the leg to N with (leg to X) ; h_X, over P, with the filler    (T6)
-                          the pullback cell composed with h's component σ_p ≡ h_X ; τ_p at the entry X → P
 tmap(K\F, h)          = Λ(ev ; tmap(F, h)),  and the same for F/K and K\ᵐF       K over Γ
 tmap(μΔ′, h)          = [σ′_h] : μΔ′[A] → μΔ′[B],  where σ′_h is the Δ′[A]-structure on Y := μΔ′[B] with
                           operation entries   S⃗′(h) ; υ′_e[B]      (S′ read with Y fixed, by T1)
@@ -423,8 +429,15 @@ tmap(μΔ′, h)          = [σ′_h] : μΔ′[A] → μΔ′[B],  where σ′_
 tmap(∀Δ′, h)          = [ρ′_h] : ∀Δ′[A] → ∀Δ′[B],  where ρ′_h is the Δ′[B]-structure with carrier ∀Δ′[A]
                           and entries υ′_e[A] ; tmap(T′_e, h), with the cell entries moved as for μ
 ```
+- *X.N (T6, since S122).* An extension X.N := N ×_P X occurs only as the source of a last entry, at the carrier X of that last signature, and never as a target T. Inside μΔ′ or ∀Δ′ it is read with that carrier held fixed, by the clause for Y. For the outer Δ itself, S⃗(h) at such a source needs one clause, which T6 asked for:
+  ```
+  tmap(X.N, h)  =  the pairing of the leg to N with (leg to X) ; h_X, over P, with the filler
+                   the pullback cell composed with h's component σ_p ≡ h_X ; τ_p at the entry X → P
+  ```
+  The places beside the carrier in a last entry are fixed objects K, where tmap is 1.
+- *Carriers over an object (S122).* In a first Δ′, a carrier declared over B has the map p and the cells o_d : d ; p ≡ w as entries that end in B, which is over Γ. In σ′_h they are moved like any cell entry, with tmap(B, h) = 1_B.
 - Δ′ need not be a cone (T1). In a stream ∀(W, hd : W → X, tl : W → W), tl's target W is read at the apex ∀Δ′[A], by the clause for Y.
-- The grammar covers every former of C. Cotensors, limits, homs at points and ⊤ are ∀Δ′, and ⊗, ⊔ and pushouts are μΔ′. A carrier with the `grpd_k` datum needs nothing, because the datum is a property of the carrier μΔ′[B] or ∀Δ′[A], which already has it.
+- The grammar covers every former of C. Cotensors, limits, homs at points and ⊤ are ∀Δ′, and ⊗, ⊔ and pushouts are μΔ′. The `grpd_k` clause on last carriers is gone from the sheet (S122). Core is now an ordinary last structure, so it is the case ∀Δ′, with the constant I as a fixed object.
 - The terms in T may mention τ and h, as in ∀(e : W → B, r : e ; τ_f → e ; τ_g). Their moves are the terms N_c(h).
 - At the closed h, the lifts [–] are evaluated by the clauses that already exist: the β of rec for μ, and the legs and Λ for ∀.
 
@@ -532,3 +545,6 @@ The output witness can be checked by the checker itself, as a term of type t ≡
 | A constructive model of (DESC) for values | open; candidate for the outbox if it does not move |
 | Evaluate p⟨h⟩ of (nat) by contraction, with T(h) by the recursion tmap on T (K-3 of `reviews/contraction-nat-metatheory-check-2026-12-23.md`) | §7.7, read (`reviews/canonicity-tmap-check-2026-12-23.md`), T1–T6 written in; implementation with the structure formers, CCB |
 | Evaluate p⦃h⦄ of (unit) by contraction | §7.8, read (`reviews/canonicity-unit-evaluation-check-2026-12-23.md`), V-1 to V-3 written in; a look at the new clause 3, "Settle the kernel mark judgment"; implementation with the structure formers, CCB |
+| Bring the algorithm to S122–S124 | done: §6.00 (descent as (effective)), §7.6 ((arrow), derived (tensor)), §7.7 (one table of places, X.N, carriers over an object), §3 and E4 (Core as a last structure); argued, unread |
+| The derived (tensor)'s inverse reduces by (arrow), residual and recursor β steps (§7.6) | checked at outline level against `conjectures/answered/free-arrow-proof-2026-12-23.md` §§2–4; a step-by-step check of the body, CCB |
+| Transport along c in the glued G_→(h) is h, the cocartesian step (§6.00) | open, CCB |

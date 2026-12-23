@@ -21,7 +21,13 @@
      (lift₁)  c, c′ cones on W, k a 1-cell of cones      ⟹  [k] : [c] ⇒ [c′]
      (lift₂)  k, k′ 1-cells of cones c → c′, K : k ⇛ k′  ⟹  [K] : [k] ⇛ [k′]
 
-   where [c] is Structures.v's lift at the carrier. Every row's result is
+   where [c] is Structures.v's lift at the carrier.
+
+   These rows stand in for derived terms. The sheet derives the cells of
+   structures from (shape), a case of (lift) and (unit), so (lift₁), (lift₂)
+   and their β rows should in the end be terms built from those rules, not
+   rows of their own. Until that derivation is in Rocq, they are a separate
+   name family, cc_name, so that the trusted first-or-last rule stays as it is. Every row's result is
    checked as a type, so the examples check that these types are formed.
 
      (β₁)     at an operation e : W → T, k_e moved along the cells of the two lifts

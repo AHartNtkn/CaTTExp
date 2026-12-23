@@ -242,6 +242,7 @@ Core/Kernel.v
 Core/KernelCells.v
 Core/KernelPlanarExamples.v
 Core/StructuresGrpdExamples.v
+Core/LastEntries.v
 Core/CarrierDataExamples.v
 Core/ConeCellsExamples.v
 Core/PlanarRule.v

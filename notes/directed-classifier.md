@@ -1,6 +1,6 @@
 # The object of a family's fibres and the functors between them
 
-*2026-12-23, ledger E28. Thread "Check the strict inner interchange proof", at the coordinator's request. Argument level, **checked** (`reviews/directed-classifier-check-2026-12-23.md`), with its points R1, P1, P2 written in. This is the directed form of `wanted-rows-derivations.md` §5. (DESC) is the rule of `descent-and-what-it-gives.md` §1, at → and at ≡. (F⁺), Theorem 1 and Corollary 2 are in `wanted-rows-derivations.md` §2.*
+*2026-12-23, ledger E28. Thread "Check the strict inner interchange proof", at the coordinator's request. Argument level, **checked** (`reviews/directed-classifier-check-2026-12-23.md`), with its points R1, P1, P2 written in. This is the directed form of `wanted-rows-derivations.md` §5. (DESC) and (DESC-maps) are now consequences of the one rule (effective) for cocartesian families (`descent-is-effectivity.md`, sheet text `descent-one-rule.md`). §5 says what each step uses under the present rules. (F⁺), Theorem 1 and Corollary 2 are in `wanted-rows-derivations.md` §2.*
 
 ## 0. Outcome
 
@@ -20,7 +20,7 @@ Let K be a groupoid and F → K any family of ω-categories. There is an object 
 *The idea.* In the groupoid version each stage adds a new point and joins it by cells of type ≡ to every x for which an isomorphism F ≅ E(x) is known. Here each stage adds a new copy of K, and an **arrow** from k to x for every functor F_k → E(x). At the end the new copies of K are identified with the old ones.
 
 **The signature.** Write Hom_F → K × K for the family of the Fun(F_k, F_k′), a limit with entries of shape F. Sorts X over ℕ, E over X, and T over K × X. Read T_n(k, x) as Fun(F_k, E_n(x)). For every n:
-- transport data that makes E_n → X_n and T_n → K × X_n fibrations: α, its unit cell, and inverse data for α·ρ. All of these have a sort, or a limit of sorts, as target;
+- the data that make E_n → X_n and T_n → K × X_n fibrations, in the form by lifts (`fibrations-by-lifts.md`): α, o, ℓ, c, and inverse data for P. All of these have a sort, or a limit of sorts, as target. *(Written first with the older data α, its unit cell and inverse data for α·ρ. The two forms agree, `fib-two-forms-agree.md`.)*
 - j : K → X_n and i : X_n → X_{n+1};
 - ε : F → E_n and ρ : Hom_F → T_n over j; i_E and i_T over i, preserving transport;
 - evaluation t(a) in E_n(x), preserving transport, with ρ(h)(a) ≡ ε(h a) and i_T(t)(a) ≡ i_E(t(a));
@@ -82,3 +82,21 @@ A vertical cell t ⇒ t′ of T_n gives a 2-cell g_t ⇒ g_t′, by naturality o
 - *The equivalences in Cl* are given by two one-sided inverses, so that being an equivalence is a property.
 - *Lax transformations.* Their composition is a functor out of the Gray tensor of the homs, and not out of the product. So no object of the kernel has them as its homs.
 - *No universe.* F is fixed before B is built, and B classifies only families whose fibres are among the F_k.
+
+## 5. Against the present rules (2026-12-23, late)
+
+The proof stands. Each input is still available, in the following form.
+
+| Step | Input then | Input now |
+|---|---|---|
+| Signature, the sorts E_n, T_n | Fib(X) by an algebra | Fib(X) by lifts. The data agree (`fib-two-forms-agree.md`), so nothing in §§1–3 changes |
+| Claim, step 1: stages by Lemma S | Lemma S, which assumed the lax square | Lemma S of `descent-finite-colimits.md`. The lax square follows from (lift) at arrows (S113, closed: Lemma 2 step 1 of `universal-from-descent.md`) |
+| Claim, step 2: fibrations over the lax pushout, with any m | (DESC) at → and at ≡ | (effective)⁺ at → and at ≡, glued along any map, with its two clauses (`descent-one-rule.md`). Inverting the 2-cells is the case ≡ |
+| Claim, step 5: a map of fibrations that is an equivalence on the pieces | (DESC-maps) | (DESC-maps)⁺, `descent-is-effectivity.md` §4 |
+| Theorem 1: encode–decode | `descent-and-what-it-gives.md` §2 | unchanged. It uses maps of fibrations and the representing point only |
+| Theorem 2: arrows of Cl | "an arrow of Cl over v is an arrow y → y′ with the given transport" | Cl has entries with source W ×_I E, of the kind N ×_P X. By the corrected definition of a cell of cones (`fibrations-from-cells.md` §1), an arrow over v is an equivalence over W ⊗ I between the pullbacks of E and El. By (DESC-maps)⁺ over W ⊗ I, that is its two ends with a cell to the transports, which is step 1 as written |
+| Theorem 2: full faithfulness from objects | Corollary 2 of `wanted-rows-derivations.md` §2, through descent at → | `smallest-type-theory-comparison.md` §3.1, from (cells) and descent at ≡ over groupoids, with no descent at → (proved separately, PR 3306) |
+| §4: Fun(F_k, E) → X a fibration | transport curried | ℓ curried. Inv(P) is pointwise in F_k, since the source F_k × (–) is a product, and its cells are read at the apex (`fibrations-from-cells.md` §1) |
+| (img), (cells), (E′) | as stated | unchanged |
+
+*Not affected:* the remark in §0 on lax transformations, and the absence of a universe.

@@ -1,6 +1,6 @@
 # Second reading of `descent-from-algebras.md`
 
-*2026-12-23, thread "Check kernel derivations and research answers", at the author's request. By hand, argument level. It reads the version on main after PRs 2894 and 2901, and the first check `reviews/descent-from-algebras-check-2026-12-23.md` ("Find unbiased rules for the kernel"). Asked: (i) the lemma that α ∘ Tα ≡ α ∘ μ follows from i; (ii) cells between maps of fibrations as maps into E′^{Dᵏ}; (iii) §3.2, that is (DESC-po), (DESC-lax) with an arbitrary h, the orientation of S ⊗ ⟦D¹⟧, and the sketch that the general colimit follows by attaching cells. The universality lemma and the circle test that this reading uses are in `descent-universality-and-circle.md`.*
+*2026-12-23, thread "Check kernel derivations and research answers", at the author's request. By hand, argument level. It reads the version on main after PRs 2894 and 2901, and the first check `reviews/descent-from-algebras-check-2026-12-23.md` ("Find unbiased rules for the kernel"). Asked: (i) the lemma that α ∘ Tα ≡ α ∘ μ follows from i; (ii) cells between maps of fibrations as maps into E′^{Dᵏ}; (iii) §3.2, that is (DESC-po), (DESC-lax) with an arbitrary h, the orientation of S ⊗ ⟦D¹⟧, and the sketch that the general colimit follows by attaching cells. The universality lemma and the circle test that this reading uses are in `archive/descent-universality-and-circle.md`.*
 
 ## 0. Verdict
 
@@ -12,8 +12,8 @@
 | (iii)b | (DESC-lax) with h arbitrary | **holds, and h must be arbitrary.** The orientation is right: S ⊗ ⟦D¹⟧ with S on the left classifies lax transformations, and an arbitrary map over S produces exactly the lax naturality cell (§3.2). Citation level in (∞,ω) by Loubaton, Thm 4.1.4.2 with Cor. 4.1.4.3, not a sketch |
 | (iii)c | levels k ≥ 1 | **hold.** One clarification: the invertible cell σ : θ₁ h ≅ h′ θ₀ in a map of descent data is *data*. It is not a canonical comparison (§3.3) |
 | (iii)d | the general row by attaching cells | **one error in the sketch.** A labelled cell is not attached along ∂Dⁿ × X → Dⁿ × X: that pushout attaches a non-invertible cell. Attach the walking invertible cell, or attach Dⁿ and then localise, which is one more (DESC-po). With that fix the plan is right, and it is still to be written out (§3.4) |
-| new | universality and (coll) | **universality is a lemma** of (DESC-po) and (DESC-lax), for pseudo pushouts (`descent-universality-and-circle.md` §1). It uses the arbitrary h in an essential way: the map E → S × Z is not a map of fibrations. The total space of (DESC-lax) as a collage, and hence (coll), is not reached by the same argument and stays open |
-| new | ΩS¹ ≃ ℤ | **holds**, from (DESC-po) at levels 0, 1 and 2, the free fibration, and INIT for ℤ. No universality and no (DESC-lax) are needed (`descent-universality-and-circle.md` §2) |
+| new | universality and (coll) | **universality is a lemma** of (DESC-po) and (DESC-lax), for pseudo pushouts (`archive/descent-universality-and-circle.md` §1). It uses the arbitrary h in an essential way: the map E → S × Z is not a map of fibrations. The total space of (DESC-lax) as a collage, and hence (coll), is not reached by the same argument and stays open |
+| new | ΩS¹ ≃ ℤ | **holds**, from (DESC-po) at levels 0, 1 and 2, the free fibration, and INIT for ℤ. No universality and no (DESC-lax) are needed (`archive/descent-universality-and-circle.md` §2) |
 | §4 | citations | Loubaton Thm 3.2.2.24 is a characterization of left cartesian fibrations, not straightening. The straightening is Thm 4.1.4.2 and Cor. 4.1.4.3 (§3.5) |
 
 ## 1. (i): α Tα ≡ α μ
@@ -43,7 +43,7 @@ Let E′^{Dᵏ} := X ×_{[⟦Dᵏ⟧, X]} [⟦Dᵏ⟧, E′], over X. Its points
 
 Sound: Fib(S) ≃ Fun(S, Cat_ω) by straightening, and Fun(–, Cat_ω) sends pseudo pushouts to pseudo pullbacks. An Inv map of fibrations over A is an equivalence of fibrations, as the arity asks.
 
-*Wording.* The list of pushouts says "⊤ ⊔_{⊤⊔⊤} I, with I identified to a point (the circle S¹ = coeq(1, 1) as ⊤ ⊔_{⊤⊔⊤} ⊤ along the two ends …)". The pseudo pushout ⊤ ⊔_{⊤⊔⊤} ⊤ is already S¹. In Cat_ω the inclusion of ∞-groupoids has a right adjoint (the core), so it preserves colimits, and this pushout is the homotopy pushout. No I is needed. `descent-universality-and-circle.md` §2 uses this presentation.
+*Wording.* The list of pushouts says "⊤ ⊔_{⊤⊔⊤} I, with I identified to a point (the circle S¹ = coeq(1, 1) as ⊤ ⊔_{⊤⊔⊤} ⊤ along the two ends …)". The pseudo pushout ⊤ ⊔_{⊤⊔⊤} ⊤ is already S¹. In Cat_ω the inclusion of ∞-groupoids has a right adjoint (the core), so it preserves colimits, and this pushout is the homotopy pushout. No I is needed. `archive/descent-universality-and-circle.md` §2 uses this presentation.
 
 ### 3.2 (DESC-lax): h arbitrary, and the orientation
 
@@ -51,7 +51,7 @@ Sound: Fib(S) ≃ Fun(S, Cat_ω) by straightening, and Fun(–, Cat_ω) sends ps
 
 *The citation.* Loubaton, arXiv:2406.05425, Theorem 4.1.4.2: Hom⊖(A, ω) ≃ LCart^c(A), where the 1-cells of Hom⊖(A, ω) are the lax transformations A ⊗ [1] → ω and those of LCart^c(A) are "morphisms that do not necessarily preserve cartesian liftings". With Cor. 4.1.4.3 at the base A ⊗ [1], this is (DESC-lax) on objects: fibrations over A ⊗ [1] are the 1-cells of Hom⊖(A, ω), which are the arbitrary maps over A. Loubaton's ⊗ is the one in the table (`conventions.md` §3.1, "Other names"), and his left cartesian fibrations are the kernel's cocartesian ones: lifts of 1-cells at the source, and right cartesian (target) lifts on homs (his Thm 3.2.2.24 (5)). So §4's "for (∞,ω) this rests on the lax functoriality of the free fibration and is a sketch" can say "citation level, Loubaton 4.1.4.2". The marked form of that theorem (for a marked I, the transformations are lax exactly at the unmarked cells) is the literature's version of "the entry at a cell is read at the cell's type".
 
-*Why h must be arbitrary.* Besides `pushout-homs-operation.md` §6.1, universality needs it (`descent-universality-and-circle.md` §1): there h is a map E → S × Z over S, which is a map of fibrations only when it sends lifts to the trivial lifts of S × Z.
+*Why h must be arbitrary.* Besides `pushout-homs-operation.md` §6.1, universality needs it (`archive/descent-universality-and-circle.md` §1): there h is a map E → S × Z over S, which is a map of fibrations only when it sends lifts to the trivial lifts of S × Z.
 
 ### 3.3 Levels k ≥ 1
 
@@ -79,4 +79,4 @@ The plan is right, with one fix.
 | The induction from the two operations to the general row (§3.4) | the same |
 | The total space of (DESC-lax) as the collage, and (coll) from it | "Extend classifiers and fibration colimits" (it owns (coll) and N2) |
 | A kernel proof that the α-lift is cocartesian (N3 of `universality-carry-over.md`) | "Extend classifiers and fibration colimits" |
-| A reading of `descent-universality-and-circle.md` | requested from the coordinator |
+| A reading of `archive/descent-universality-and-circle.md` | requested from the coordinator |

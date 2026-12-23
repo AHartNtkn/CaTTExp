@@ -1,6 +1,6 @@
 # Descent, and what it gives
 
-*2026-12-23. One note for the descent rule and its consequences. It merges three overlapping notes, keeping the shortest checked proof of each result: `homs-of-glued-objects.md` ("Check the strict inner interchange proof", checked in `reviews/homs-of-glued-objects-check-2026-12-23.md`, with that check's repairs H1–H7 written in), `descent-universality-and-circle.md` ("Check kernel derivations and research answers", unchecked) and §1 of `universality-new-kernel.md` ("Extend classifiers and fibration colimits", being read). The first two are archived. `universality-new-kernel.md` stays live for its §§2–4, (C2) and the general comparison (U). Fibrations are the finite telescopes of `descent-from-algebras.md` §1, with transport, the free fibration and directed path induction from its §2. Argument level.*
+*2026-12-23. One note for the descent rule and its consequences. It merges three overlapping notes, keeping the shortest checked proof of each result: `archive/homs-of-glued-objects.md` ("Check the strict inner interchange proof", checked in `reviews/homs-of-glued-objects-check-2026-12-23.md`, with that check's repairs H1–H7 written in), `archive/descent-universality-and-circle.md` ("Check kernel derivations and research answers", unchecked) and §1 of `universality-new-kernel.md` ("Extend classifiers and fibration colimits", being read). The first two are archived. `universality-new-kernel.md` stays live for its §§2–4, (C2) and the general comparison (U). Fibrations are the finite telescopes of `descent-from-algebras.md` §1, with transport, the free fibration and directed path induction from its §2. Argument level.*
 
 ## 0. Outcome
 
@@ -21,6 +21,8 @@
 No universality is used anywhere in §§2–4. Universality (§5) is needed only for total spaces: (J2) and the cross-check of §4.1.
 
 ## 1. The rule
+
+> **On the sheet the rule is two operations:** (DESC), which is level 0 below, and (DESC-maps), one Inv between map objects, which contains all levels k ≥ 1. "Level 1" in this note is (DESC-maps) at the parameter W = ⊤, and "level k + 1" is it at W = ⟦Dᵏ⟧ (`reviews/descent-maps-finite-form-check-2026-12-23.md`). The proofs do not change.
 
 **(DESC) Gluing along a cell of type T**, for T one of → and ≡.
 
@@ -250,7 +252,7 @@ Let E → ⊤ ⊔ ⊤ have fibres U₀, U₁. The inclusions give U₀ ⊔ U₁ 
 
 ## 5. Universality for a pseudo pushout
 
-*Two independent writings: `universality-new-kernel.md` §1 (being read) and the archived `descent-universality-and-circle.md` §1. They give the same argument. This is the longer of the two, step by step.*
+*Two independent writings: `universality-new-kernel.md` §1 (being read) and the archived `archive/descent-universality-and-circle.md` §1. They give the same argument. This is the longer of the two, step by step.*
 
 Let S := B ⊔_A C be the pseudo pushout of j and k. Let E : Fib(S), with E_B := ι_B*E, E_C := ι_C*E, E_A := j*E_B, and e : E_A → k*E_C the transport along the invertible cell of the pushout.
 

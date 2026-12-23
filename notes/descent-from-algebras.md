@@ -1,5 +1,7 @@
 # Transport and descent from algebras on the lax comma
 
+> **Reading path:** This uses the older Fib(X) by an algebra. The sheet now has Fib(X) by lifts ([`fibrations-by-lifts.md`](fibrations-by-lifts.md)), and [`fib-two-forms-agree.md`](fib-two-forms-agree.md) shows that the two agree, so the proofs here still hold. The present form of descent is [`descent-is-effectivity.md`](descent-is-effectivity.md).
+
 *2026-12-23, ledger S108 (a), (b). Second version: descent as two operations with fixed arities (§3.2), Fib with Inv(α·ρ) (§1). Thread "Settle the kernel mark judgment". Argument level, **unchecked**. This note builds on `cocart-as-comma-algebras.md`, which shows that the finite definition is the right notion (its §3 argues every dimension; it is being checked separately). This note asks what the kernel can do with that definition. It covers what is derived from the limit rules alone, what descent must add, and the smallest form of that addition. Every statement is judged by standard 14: an addition must give a result that we want, and it must not be a case of a rule we already have.*
 
 ## 0. Outcome
@@ -25,6 +27,10 @@
    - Truncated families (DESC-tr) and fibrewise localisation remain separate questions.
 
 ## 1. The definition as a telescope
+
+*The sheet defines Fib(X) by its lifts since 2026-12-23 (`fibrations-by-lifts.md`). That form agrees with the one of this section (`fib-two-forms-agree.md`), so §2 stands. The next lines are about an intermediate form.*
+
+*Superseded in its entries, 2026-12-23:* the sheet now states Fib(X) with the unit u of α ⊣ η and i₁ : Inv(u ▹ η), i₂ : Inv(α ▹ u) in place of a, t and i : Inv(α · ρ), so that no connection is needed (`fib-as-adjunction.md` §0). a and the triangles are derived from u. Read ρ below as u, and i as i₂; the derivations of §2 go through with the lift ℓ_f := pr_E ∘ u (`fib-as-adjunction.md` §1).
 
 Fix X : ⋆ and a map p : E → X.
 

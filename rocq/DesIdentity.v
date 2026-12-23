@@ -29,11 +29,10 @@ Proof.
     destruct index as [-> | ->]; [left|right]; now left.
 Qed.
 
-Theorem disk_identity_side n :
-  gray_side (disk (K:=K) n) (disk_ty n) (var (n + n)) (var (n + n)) = true.
+Theorem disk_identity_coherence n :
+  gray_coherence (disk (K:=K) (S n)) (disk_ty (S n)) (var (S n + S n)) (var (S n + S n)) = true.
 Proof.
-  destruct n as [|n]; [reflexivity|].
-  apply orb_true_iff. left. unfold gray_coherence, coherence_case.
+  unfold gray_coherence, coherence_case.
   apply andb_true_iff. split.
   - unfold ends_ok. rewrite disk_endpoints, disk_objects. reflexivity.
   - apply andb_true_iff. split.
@@ -52,6 +51,13 @@ Proof.
         destruct (Nat.eq_dec (S (S i)) (S n + S n)) as [->|different]; [now left|].
         right. apply disk_type_support; lia. }
       apply andb_true_iff. split; exact full.
+Qed.
+
+Theorem disk_identity_side n :
+  gray_side (disk (K:=K) n) (disk_ty n) (var (n + n)) (var (n + n)) = true.
+Proof.
+  destruct n as [|n]; [reflexivity|].
+  apply orb_true_iff. left. apply disk_identity_coherence.
 Qed.
 
 End Disks.

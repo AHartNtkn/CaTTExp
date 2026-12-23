@@ -8,7 +8,7 @@
 |---|---|
 | A monoid M (a set) is a category BM with one object and Hom(∗, ∗) ≃ M | **Yes**, §1, as a full image in M-sets. No truncation is needed |
 | BG for a group G; a pointed connected 1-type is BG for its loops | **Yes**, §1 |
-| Connected coverings are subgroups of the fundamental group | **Yes** for every pointed connected groupoid, §2, with the descent along a truncation of §5.1 |
+| Connected coverings are subgroups of the fundamental group | **Yes** for every pointed groupoid, §2 |
 | Every map to a groupoid factors as n-connected, then n-truncated, and this is computed in the fibres | **Yes**, §3 |
 | The opposite category as an object | **Yes** for every C, §4, reversing the arrows and keeping the higher cells |
 | (DESC-tr): families of n-categories over a groupoid X, with their maps and cells, are families over ‖X‖ₙ₊₁; paths in a truncation | **Yes**, §5.1, from the classifiers |
@@ -22,7 +22,7 @@ Let M be a monoid that is a set. Take the family M → ⊤ and its object B := B
 
 *M-sets.* Let Act be the limit with entries k : W → B and a : M × (W ×_B El) → W ×_B El over W, an action, with its two laws as cells of type ≡. The sources are of the shape (F⁺). The laws are a property, since the fibres are sets.
 
-*Arrows of Act.* By (DESC) at →, El over W ⊗ I is a map h : E₀ → E₁ over W, and a map M × El → El over W ⊗ I is a pair a₀, a₁ with h a₀ ≡ a₁ h. So an arrow of Act is an equivariant map.
+*Arrows of Act.* By (DESC) at →, El over W ⊗ I is a map h : E₀ → E₁ over W, and a map M × El → El over W ⊗ I is a pair a₀, a₁ with h a₀ ≡ a₁ h. ((DESC-maps) speaks of maps that preserve lifts. Between families of sets every map over W ⊗ I does, since the comparison is an arrow of a set.) So an arrow of Act is an equivariant map.
 
 *BM.* Let ∗ : ⊤ → Act be M acting on itself by multiplication on the side for which the equivariant maps M → M are the multiplications by elements of M in the right order. Its composite to Core(Act) need not be monic, so let G → Core(Act) be the (−1)-truncation of ∗ over Core(Act). Put BM := Img(G → Act).
 
@@ -54,33 +54,48 @@ For transformations apply the result to Fun(I, C), which is again a 1-category. 
 
 ## 2. Coverings
 
-A covering of a groupoid X is a family E → X of sets.
+*Checked: `reviews/coverings-and-connected-maps-check-2026-12-23.md`. The proof below is the shorter one of that review, §3.*
 
-> **Proposition 2.** Let X be a connected pointed 1-type and G its loops. Pointed connected coverings of X correspond to subgroups of G.
+A covering of a groupoid X is a family E → X of sets. Paths are composed in the order they are written, so transport acts on the right: e · (p ; q) = (e · p) · q.
 
-*Proof.* Total objects of families over X are again groupoids.
-- *From a covering.* Let (E, e₀) be one. The loops of E at e₀ are the g in G with g · e₀ ≡ e₀, since the fibres are sets. This is a subgroup H.
-- *From a subgroup.* Let G/H be the quotient, which is effective (`descent-and-what-it-gives.md` §4.10, used below also with X as a groupoid of parameters). G acts on it. As in §1 with F := G/H, the family (x₀ ≡ x) ×_G G/H is defined as the effective quotient, over X, of the family (x₀ ≡ x) by H. Its fibre at x₀ is G/H, and it is connected because G acts transitively.
-- *Round trips.* The stabiliser of the class of 1 is H, by effectiveness. For E connected, G acts transitively on the fibre at x₀, so the fibre is G/H, and this extends over X because X is connected and the comparison (x₀ ≡ x)/H → E is defined over all of X, by g ↦ g · e₀. ∎
+> **Proposition 2.** Let X be a groupoid with a point x₀, and π₁ := ‖x₀ ≡ x₀‖₀. Pointed connected coverings of X correspond to subgroups of π₁, with their order.
 
-*Example.* X = S¹, G = ℤ. The subgroup nℤ gives the n-fold covering.
+*Proof.* Total objects of families of sets over X are again groupoids. Let A be the family (x₀ ≡ x) over X. Its total object is contractible.
+- *From a covering.* Let (E, e₀) be one. The map p ↦ e₀ · p from the loops to a fibre of E, which is a set, factors through π₁. Let H be the set of the α with e₀ · α ≡ e₀. It is a subgroup.
+- *From a subgroup.* Let R(p, p′) say that |p ; p′⁻¹| is in H, for p, p′ in A over the same x. It is monic in A ×_X A and an equivalence relation. Let E_H be the effective quotient of A by R over X (`descent-and-what-it-gives.md` §4.10 with X as a groupoid of parameters. It needs that A is a groupoid and R monic). Its fibres are sets. A → E_H is surjective and A is contractible, so E_H is connected. By effectiveness, the subgroup of (E_H, |refl|) is H.
+- *Back.* Let (E, e₀) be connected, with subgroup H. The map A → E, p ↦ e₀ · p, respects R, so it gives E_H → E over X. It is monic, since e₀ · p ≡ e₀ · p′ iff p ; p′⁻¹ fixes e₀. It is surjective, since its image contains e₀ and E is connected. So it is an equivalence.
+- *Order.* A pointed map E → E′ over X is unique, since the locus where two agree contains e₀. It exists iff H ⊂ H′. ∎
 
-*For a groupoid X that is not a 1-type,* families of sets over X are the same as those over ‖X‖₁, by Theorem 4 in §5.1. So Proposition 2 holds for every pointed connected groupoid X, with G the loops of ‖X‖₁, that is, π₁(X).
+*Example.* X = S¹, π₁ = ℤ. The subgroup nℤ gives the n-fold covering.
 
 ## 3. Connected and truncated maps
 
-Let f : X → Y be a map to a groupoid Y. Let ‖X‖ₙ over Y be the initial n-truncated object over Y under X, an initial model with a sort over Y.
+*Checked: `reviews/coverings-and-connected-maps-check-2026-12-23.md` §1.*
+
+Let f : X → Y be a map to a groupoid Y. X can be any object.
+
+> **Lemma 2a.** Let y : Y′ → Y be a map of groupoids, and Π_y the right adjoint of y* on objects over them, a limit with entries of shape (F). If Z → Y′ is a map from a groupoid, then Π_y Z is a groupoid.
+
+*Proof.* An arrow φ : W ⊗ I → Π_y Z lies over a map W ⊗ I → Y, which factors through W, as Y is a groupoid. Let U := W ×_Y Y′ and M := (W ⊗ I) ×_Y Y′, with projection M → U and end s₀ : U → M. φ corresponds to ψ : M → Z. The connection cell of I gives an arrow from W ⊗ I → W → W ⊗ I (the end 0) to the identity, constant over W. With the identity on Y′ it gives an arrow into the pullback M, from M → U → M to 1_M (sheet §6, "Arrows into a limit"). ψ sends it to an arrow of the groupoid Z, which is of type ≡. So ψ ≡ (M → U) ; s₀ ; ψ, that is, φ is the identity arrow of its start. At the universal arrow of Π_y Z this says that Π_y Z → [I, Π_y Z] is an equivalence. ∎
+
+If only maps from groupoids matter, that is for X a groupoid, take the core of Π_y Z in place of this lemma, and no arrow into a limit is built.
+
+**Truncated over Y.** For a groupoid Z over Y let δ⁰ be the map Z → Y and δᵏ⁺¹ the diagonal of δᵏ, into the pullback with a cell of type ≡. Z is *n-truncated over Y* if δⁿ⁺² is invertible. For Y = ⊤ this is `trunc n`, by the remark on levels in §5.1a. As a datum it is a section of δⁿ⁺² (at n = −2 an inverse), and its source is a limit of Z.
+
+Let ‖X‖ₙ over Y be the first groupoid that is n-truncated over Y, under X. It is an initial model with a sort over Y. X → Y is *n-connected* if ‖X‖ₙ over Y is Y.
 
 > **Proposition 3.** For every y : Y′ → Y with Y′ a groupoid, y*‖X‖ₙ ≃ ‖y*X‖ₙ over Y′. So the fibres of ‖X‖ₙ → Y are the truncated fibres of f.
 
-*Proof.* Let Π_y be the right adjoint of y* on objects over groupoids, a limit with entries of shape (F). If Z is n-truncated over Y′, then Π_y Z is n-truncated over Y: cells into Π_y Z are cells into Z, with a source pulled back along y. So for such Z, maps y*‖X‖ₙ → Z over Y′ are maps ‖X‖ₙ → Π_y Z over Y, so maps X → Π_y Z, so maps y*X → Z. And y*‖X‖ₙ is n-truncated over Y′. So it has the universal property of ‖y*X‖ₙ. ∎
+*Proof.* Π_y preserves limits, so diagonals, and equivalences. So if a groupoid Z is n-truncated over Y′, then Π_y Z is n-truncated over Y, and it is a groupoid by Lemma 2a. So for such Z, maps y*‖X‖ₙ → Z over Y′ are maps ‖X‖ₙ → Π_y Z over Y, so maps X → Π_y Z, so maps y*X → Z. And y* preserves diagonals, so y*‖X‖ₙ is n-truncated over Y′. So it has the universal property of ‖y*X‖ₙ. ∎
 
 *Consequences.*
-- X → ‖X‖ₙ is n-connected: its n-truncation over ‖X‖ₙ is an equivalence. *Proof.* Let Z be n-truncated over T := ‖X‖ₙ, which is a groupoid when Y is, given that X is one. Then Z is n-truncated over Y, so X → Z over T extends to T → Z over Y, and the composite T → Z → T is the identity by uniqueness. So T itself is the first n-truncated object over T under X. ∎
-- The factorisation is unique, by the same universal property.
+- *Composites.* If Z is n-truncated over T, and T over Y, then Z is n-truncated over Y. The diagonal of Z over Y is Z → Z ×_T Z → Z ×_Y Z, that is the diagonal of Z over T followed by a pullback of the diagonal of T over Y. So the claim follows by induction from n = −2, where equivalences compose. ∎
+- X → ‖X‖ₙ is n-connected. *Proof.* Let Z be n-truncated over T := ‖X‖ₙ. Then Z is n-truncated over Y, so X → Z over T extends to r : T → Z over Y, and the composite T → Z → T is the identity by uniqueness. Two such r are joined by a cell that extends the given one on X. Its image in T is trivial on X, so it is trivial, and the cell is over T. So T itself is the first n-truncated object over T under X. ∎
+- *The factorisation is unique.* Let X → T′ be n-connected and T′ n-truncated over Y. For W n-truncated over Y, maps X → W over Y are maps X → T′ ×_Y W over T′, so sections of T′ ×_Y W over T′, so maps T′ → W over Y. So T′ ≃ ‖X‖ₙ. ∎
+- *An n-connected map X → T′ is an equivalence on ‖–‖ₘ for every m ≤ n,* by the same argument with Y = ⊤.
 - n = −1 is the image of a map. "Merely", as used above and in the other notes, is this case.
 
-The argument needs Y to be a groupoid only for Π_y. For a fibration y over any Y, (F⁺) gives Π_y as well.
+*Rules:* first, last, (eqv), and the clause for arrows into a limit only when X is not a groupoid. For a fibration y over a Y that is not a groupoid, Π_y exists as well, by (F⁺). Whether it preserves truncated objects in the sense of directed cells is not shown here, and nothing uses it.
 
 ## 4. The opposite category
 
@@ -129,6 +144,34 @@ For n = −2 a family with contractible fibres is the base, and there is nothing
 - Path induction in T gives a map from (|x| ≡ t) to R_t over T, with refl ↦ r₀.
 - Path induction in X, then truncation, gives a map from ‖x ≡ y‖ₙ₋₁ to (|x| ≡ |y|) over X. By the maps part of Theorem 4, maps between families of (n−1)-types over T are the same as maps between their pullbacks to X. So this is a map R → (|x| ≡ –) over T.
 - Both composites fix the base point. On (|x| ≡ –) this makes the composite the identity by path induction in T. On R it does so over X, by path induction in X and truncation, and hence over T. ∎
+
+### 5.1a The same over a connected groupoid, without the directed classifier
+
+*2026-12-23, by the author. Argument level. **Checked** (`reviews/freudenthal-without-lax-square-check-2026-12-23.md`: holds; its three points are in the text). Theorem 4 uses `directed-classifier.md`, whose proof needs the clause for arrows into a limit (sheet §6) and descent at →. The uses in §§2, 5.2–5.4 need only the following case, which uses descent at ≡ and no lax square.*
+
+> **Theorem 4a.** Let X be a pointed connected groupoid, n ≥ −1, T := ‖X‖ₙ₊₁ and η : X → T. Pullback along η is an equivalence from families of n-types over T to families of n-types over X, with maps over the base and their cells of type ≡.
+
+An n-type is a groupoid that is `trunc n`. For groupoids this agrees with the definition by iterated paths: every cell of level ≥ 1 is of type ≡, and a cell p ≡ p′ between points of a path object is a cell between the two cells, by path induction. No ⟦D²⟧ as a collapsed square is used.
+
+*Two meanings of connected.* §1 says that every x is merely equal to x₀, and §§3, 5 say ‖X‖₀ ≃ ⊤. They agree: for a groupoid X the paths of ‖X‖₀ are ‖x ≡ x′‖₋₁, by the last part of `descent-and-what-it-gives.md` §4.10, which uses descent at ≡ only. (Corollary 5a at n = 0 says the same, but its proof already needs this.)
+
+*Proof.* T is a groupoid, as in Theorem 4.
+- *Families.* Let E → X be a family of n-types and F := E at x₀. The locus of the x with ‖Iso(F, E_x)‖₋₁ contains x₀, and X is connected, so it is X. By Theorem 4 of `wanted-rows-derivations.md` §5, E is the pullback of El along a map X → BAut(F). The loops of BAut(F) at its point are the equivalences F ≅ F. They lie monically in Core(Fun(F, F)). A family of loops of that groupoid over a groupoid V is a family of loops of maps F × V → F, so Core(Fun(F, F)) is an n-type. BAut(F) is connected and its level is a locus, so it is an (n+1)-type, and X → BAut(F) extends to T. Pull El back along the extension.
+- *Sections.* As in Theorem 4. Z → T is a family of groupoids, so Z is an (n+1)-type, and X → Z extends uniquely to T.
+- *Maps.* For E′, E″ → T, let Z be the core of the family of the Fun(E′_t, E″_t), an entry of shape (F) over the groupoid T. Its fibres are n-types, as for Fun(F, F). Since T and X are groupoids, maps over T are its sections over T, and maps over X its sections over X. For cells of type ≡ use the family of paths between two sections. ∎
+
+> **Corollary 5a.** For X pointed and connected, n ≥ 0 and y in X, ‖x₀ ≡ y‖ₙ₋₁ ≃ (|x₀| ≡ |y|) in ‖X‖ₙ.
+
+*Proof.* That of Corollary 5, with Theorem 4a at n − 1 in place of Theorem 4. ∎
+
+**The uses.**
+- *Lemma 6* applies Corollary 5 to A and B, which are pointed, and connected since m, k ≥ 0.
+- *Theorem 7* uses, besides Lemma 6, universality for ΣX and descent at ≡. Its bases ΣX, T, P_N, P_S are groupoids, so Lemmas G and G′ of `wanted-results.md` §3.2a apply.
+- *Corollary 8.* "Corollary 5 used k times" would apply it to loop objects, which need not be connected. Use the fibres instead. *If g : Y → Z is an m-connected pointed map of groupoids, m ≥ 0, then Ωg is (m−1)-connected.* The fibre of Ωg over p is an object of paths in the fibre of g over the base point, between two of its points. That fibre is pointed and connected, and its m-truncation is ⊤. So by Corollary 5a, with either point as base point, ‖path object‖ₘ₋₁ is a path object of ⊤. Hence Ωᵏσ is (2n−k)-connected for k ≤ 2n, and so an equivalence on 0-truncations.
+- *§5.4* uses Theorem 7, Corollary 8, and families over the groupoid S².
+- *Coverings (§2).* A covering of a pointed connected groupoid X is a family of sets, so it is the pullback of a family E over ‖X‖₁ by Theorem 4a. E is connected iff its pullback is: η is 1-connected, so by Proposition 3 the map between the two total objects is 1-connected too. The rest of Proposition 2 is about groupoids only. *(The present proof of Proposition 2 does not use this.)*
+
+So these rows need the rules first, last, (eqv) and descent at ≡, and not (cells), (img), descent at → or its cartesian images.
 
 ### 5.2 The wedge lemma
 
@@ -201,4 +244,4 @@ S^{n+1} := ΣSⁿ, starting from the circle. For n = 1 this is the object with a
 
 ## 6. Items
 
-None open. The readings are in `reviews/wanted-rows-second-batch-check-2026-12-23.md`.
+The readings are in `reviews/freudenthal-without-lax-square-check-2026-12-23.md` for §5.1a, and for the rest in `reviews/wanted-rows-second-batch-check-2026-12-23.md`.

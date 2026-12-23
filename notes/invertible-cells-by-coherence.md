@@ -141,7 +141,7 @@ Lines marked ✓ are run by `tools/contractible-contexts/examples.py`. That chec
 
 By (coh) alone this fails, since c and c′ are two unrelated cells. It is a consequence of (eqv), as in type theory (univalence from a section).
 
-> **Lemma E⁺** [checked, `reviews/pushout-homs-s6-and-lemma0-check-2026-12-23.md` L2]. Given q : |c| ≡ |c′|, the pair (c′, q) is joined to (c, refl). So c ≡ c′ can be chosen with q as its image, and Inv(t) is a property together with its comparison.
+> **Lemma E⁺** [checked, `reviews/pushout-homs-s6-and-lemma0-check-2026-12-23.md` L2; Rocq, `rocq/Core/ArrowProperty.v`, by a different choice of loop]. Given q : |c| ≡ |c′|, the pair (c′, q) is joined to (c, refl). So c ≡ c′ can be chosen with q as its image, and any two elements of Inv(t), each with its comparison, are joined.
 
 *Proof.* Carry the comparison through the proof above. Let ℓ be the loop (eqv) at (|refl_a|, D_{refl_a}), with d₀ : |ℓ| ≡ |refl_a| from eqv°, and write 1 for |refl_a|, to which 1_a is joined by a coherence. Then ê(t, D) = ℓ⁻¹ · eqv(t, D) has a comparison ê° : |ê| ≡ t, from eqv° and d₀. The only new point is step 1, that at t = 1 this comparison is the cancellation b : |ℓ⁻¹ · ℓ| ≡ 1.
 
@@ -150,6 +150,8 @@ It is one coherence, but the ends must be named by variables first, since the lo
     p, x,   h : p → x,   g : x → x,  d₀ : g ≡ 1_x,   k : p → x,  a : k ≡ h ; g,   w : p → x,  b : k ≡ w.
 
 Contracting g, k and w leaves h : p → x, a pasting context. From d₀, a and b one gets β : h ≡ w, through h ≡ h ; 1 ≡ h ; g ≡ k ≡ w. The claim is that the composite k ≡ h ; g ≡ w ; 1 ≡ w, by a, then β and d₀, then the unit, is joined to b. After contraction both sides have the value of an identity on h, so this is accepted. Now put p := x, h := |ℓ⁻¹|, g := |ℓ|, k := |ℓ⁻¹ · ℓ| and w := 1. ∎
+
+*Every level* [Rocq, `rocq/Core/ArrowInverse.v`, up to the last sentence]. The map p ↦ |p| from the type c ≡ c′ to the type |c| ≡ |c′|, for a variable c′, has an inverse on both sides. Let g₀(c′, q) be the term that Lemma E⁺ gives over the variables c′ and q, with |g₀(c′, q)| ≡ q. Put e := g₀(c, |refl|) and g(c′, q) := e⁻¹ · g₀(c′, q). Then |g(c′, q)| ≡ |e|⁻¹ · q ≡ q, since |e| ≡ |refl| ≡ refl. And g(c′, |p|) ≡ p by induction on p, since at p = refl it is e⁻¹ · e. The joins of two elements of Inv(t) are a fibre of this map, and a map with an inverse on both sides has contractible fibres, by the usual argument, so Inv(t) is a property in every dimension.
 
 > **Corollary** [checked, `reviews/pushout-homs-s6-and-lemma0-check-2026-12-23.md` L2]. The constant map Y → [⟦D¹⟧, Y] is monic. The proof uses neither (CONN) nor a test at points.
 

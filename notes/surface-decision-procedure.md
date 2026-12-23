@@ -21,7 +21,8 @@
 | a coherence-case head whose generic ends have one normal form over its own context | the identity on its source: clause (ii), decided before σ |
 | an opaque name o[σ] | the atom (o, normal forms of σ) |
 | Λ(W; c) over an initial model | the atom (Λ, normal form of W, normal form of c at the generic model): congruence under the binder |
-| any other term: an operation-case head that is not linear, a coherence with different generic ends (an interchanger), another former | an atom, compared by its head literally and by the normal forms of its arguments |
+| an operation-case head that is not linear, a coherence with different generic ends (an interchanger) | an atom, compared by its head literally and by the normal forms of its arguments |
+| any other former | an atom, compared **literally** in the prototype (`reviews/approx-port-check-2026-12-23.md`, N-2). Congruence in a former's arguments is ≈, but the prototype does not decide it yet: item 1 of §5 |
 
 *Linear.* `NormalForm.v` composes a p-cell and a q-cell along min(p, q) − 1. A pasting context is read as a word when every composite along dimension d in it has at most one factor above d + 1. So comp, comp3, vcomp, vcomp3, the whiskers, and every unbiased composite of that shape are words, and comp3(f, g, h) ≈ comp(comp(f, g), h). The horizontal composite of two 2-cells is not linear: it is its own operation, and identifying it with either layering would be interchange. The test is a recursion on the pasting tree, the same as the strict normal form in `fill.rs`, with a check on the dimensions at each composite.
 
@@ -89,4 +90,4 @@ Nothing else in the vignettes needed a written associator.
 | 2 | §2 in the checker, with cells of type ≡ and clause (ii)'s pattern condition | the same thread, with the port to the new kernel |
 | 3 | A `let` body's normal form computed once at its parameters (§1.2) | SID |
 | 4 | The inserted re-indexing for signatures | the checker thread, once chapter 9's signatures are in the checker |
-| 5 | A reading of `approx.rs` against `NormalForm.v` (the port), and of the linearity test | requested from the coordinator |
+| 5 | A reading of `approx.rs` against `NormalForm.v` (the port), and of the linearity test | **done**: `reviews/approx-port-check-2026-12-23.md`, faithful; N-1 (early exit) and N-2 (formers literal) sent to the checker thread |

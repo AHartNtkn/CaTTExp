@@ -1,222 +1,110 @@
-# Chapter 1. Core syntax
+# Chapter 1. Syntax, judgments and the coherence rule
 
-This chapter fixes the syntax and the judgments shared by every later chapter. It is Finster–Mimram's CaTT, parameterised in two places:
-- a **signature** of operation symbols (constants are the operation symbols with no arguments), through which every later kernel extension (limits, free objects, the closed structure) adds its term formers;
-- the **side condition** of the `coh` rule. This chapter states the rule with the side condition as a parameter. Chapter 2 gives the side condition the kernel uses; plain CaTT's is given here as the reference instance.
-
-Metatheory proved once for the parameterised rules holds for every instance, so substitution admissibility and checker completeness below cover the lax core of chapter 2 as well.
+This chapter fixes the syntax and judgments that every later chapter uses. The core is CaTT with two parameters: a set of operation symbols, through which later chapters add rules, and the side condition of the coherence rule, which chapter 2 supplies. The grammar and the full list of term formers are on the sheet (`kernel-summary.md` §1). Here is what they mean.
 
 ## 1.1 Raw syntax
 
 ```
 Contexts       Γ, Δ ::= ε | Γ, x : A
-Types          A, B ::= ⋆ | t →_A u
-Terms          t, u ::= x | c | coh_{Δ, A}[σ] | h[σ]
+Types          A, B ::= ⋆ | t →_A u | t ≡_A u
+Terms          t, u ::= x | coh_{Δ, A}[σ] | h[σ] | …
 Substitutions  σ, τ ::= ⟨⟩ | ⟨σ, x ↦ t⟩
 ```
+- **⋆** is the type of objects, and **t →_A u** is the type of cells from t to u, where t and u have type A. The subscript is left out when it is clear.
+- **t ≡_A u** is the type of invertible cells from t to u. It is new compared with CaTT, and chapter 3 is about it.
+- **coh_{Δ, A}[σ]** is a coherence: Δ is a pasting context, A a type over it, and σ gives the arguments.
+- **h[σ]** is an operation symbol h applied to arguments. h has an arity context Γ_h and a type A_h over it, and h[σ] has type A_h[σ]. It is like a coherence whose context and type are fixed in advance. A constant is an operation symbol with empty arity.
+- The dots stand for the formers of chapter 3 (invertible cells) and chapter 9, §9.3 (first and last structures). The sheet lists them.
 
-- `c` ranges over the constants of the signature 𝕊. Each constant has a closed type `ty(c)` and a decidable validity predicate `Valid(c)`.
-- `coh_{Δ, A}[σ]` is a coherence over the context Δ, at the type A (which must be an arrow type), substituted by σ.
-- `h[σ]` is an **operation symbol** h applied to a substitution σ. Each operation symbol h of the signature has an **arity context** Γ_h, a type A_h with Γ_h ⊢ A_h, and a decidable validity predicate `Valid(h)`. An operation symbol works like a coherence whose context and type are fixed by the signature, not by the term: σ supplies its arguments, and h[σ] has type A_h[σ]. A constant c is the case Γ_h = ε, so `c` abbreviates c[⟨⟩].
-- The **dimension** of a type is dim ⋆ = −1 and dim (t →_A u) = dim A + 1. The dimension of a term is the dimension of its type plus one, so objects have dimension 0.
-- Substitution `t[σ]`, `A[σ]`, `σ ∘ τ` acts on raw syntax by replacing variables; on an operation symbol it acts on the arguments, `h[σ][τ] = h[σ ∘ τ]`, as on a coherence. It is the only operation on terms, and it is syntactic: there is no other definitional equality (chapter 0, §0.3).
+The **dimension** of a term is one more than that of its type, with dim ⋆ = −1 and dim(t →_A u) = dim A + 1. So objects have dimension 0.
 
-**Signatures and their structures.** The rule for universal properties (chapter 9, §9.3) adds signatures and these term formers:
-```
-Signatures     κ ::= μ(Δ; t) | ∀(Δ)     Δ a context of carriers, operations and cells, with its direction; for the first structure with a base t
-Terms          t, u ::= … | U_X(κ) | υ_e(κ) | [σ]_e(κ) | unit_e(κ) | nat_c(Δ; h) | natβ_c(Δ; σ)
-                          | rec_x(Θ; ϑ) | recβ_x(Θ; ϑ) | recη(Θ; f)
-```
-- X is a carrier of Δ, and e a carrier or another entry of Δ. The rule concludes structures and morphisms, which are lists, and there is one former for each member of the list.
-- The carriers and every variable declared in Δ are **bound**. The free variables of κ are the variables of the surrounding context that it mentions (the parameters).
-- `U_X(κ)` is the carrier of the first or last structure, and `υ_e(κ)` its entry at e. For a structure σ : Δ[A/X], `[σ]_e(κ)` is the entry at e of the morphism between υ and σ.
-- In `nat_c(Δ; h)` and `natβ_c(Δ; σ)`, c is a multimap over the surrounding context and Δ. Its body lives over both, so these two formers bind Δ in c.
-- `rec` and its cells are the formers of (shape), which bind the points and cells of Θ.
-- **Notation.** μΔ, η, rec_σ are U, υ, [σ] for the first structure, the initial model. ∀Φ, π, Λc are the same for the last structure of a cone Φ, a signature with all targets over the surrounding context. Its carrier is written W, and Φ(W) is Φ at the apex W. For a diagram θ : Θ the cone is Cone(Θ; W)[θ] of chapter 5, §5.4, and lim_Θ[θ] of chapter 6 is its limit.
-- Bound variables are **locally nameless**: inside a binder, the carriers and Δ's variables form a separate syntactic class (`bvar d j`: entry j of the binder d levels out), while free variables stay de Bruijn levels. Substitution acts on the parameters only, U_X(κ)[τ] = U_X(κ[τ]), with no shift and no possible capture, and likewise for the other formers. Checking a former opens Δ with fresh free variables. Extending a context still never renames.
-- Equality of terms stays syntactic identity. The conditions that make a signature first or last (§9.3) are typing side conditions, not part of the grammar.
+**Substitution** t[σ] replaces variables by terms, and h[σ][τ] = h[σ ∘ τ]. It is the only operation on terms.
 
-**The full image** is not a binder. Img(g) is an initial model (chapter 6, §6.8), and the rules (img) and (cells) are operation symbols h[σ] with a finite arity. The binding formers FULL and (G-abs) were removed on 2026-12-23 (ledger E32).
+**Bound variables.** The formers of chapter 9, §9.3 bind the entries of a signature Δ. The other variables in them are parameters. Substitution acts on the parameters only and is capture-free.
 
-**The groupoid core** is not a binder. Core(Y) is a limit term, an opaque definition (chapter 6, §6.9), and its ⟨h⟩, ε_h and ē are derived terms.
+**Every argument carries its type.** In raw syntax, a former records each premise of its rule as a complete judgment, so a term argument is written with its type. CaTT already does this: in coh_{Δ, A}[σ], σ lists every face of every argument. A part is left out only if it can be computed from the rest without typing. For example, in the general coherence (chapter 3, §3.2) the set C of contracted cells is written, and the context that is left is computed from it.
 
-**Invertible cells** (chapter 3, §3.2). The type t ≡ u stands beside t → u. Its rule is the coherence rule, and it binds nothing new.
-```
-Types   A, B ::= ⋆ | t →_A u | t ≡_B u
-Terms   t, u ::= … | coh_{Δ, A; Θ, A₀, ρ}[σ] | cohβ_{Δ, A; Θ, A₀, ρ}[γ] | eqv(t; s, s′; l, r) | eqv°(t; s, s′; l, r)
-```
-The index of coh also lists the cells of Δ that are contracted and those of Θ, each with the end it removes. refl, (ind), comp and (CYL-ind) are derived.
-
-**Displayed boundaries.** Every term argument of a former is written with its type, and so with its iterated sources and targets. An argument t of type u →_B v is written t : u →_B v. No rule has to infer the type of an argument. The general condition is that an expression names the rule that builds it and records every premise of that rule as a complete judgment. A part is left out only if it is computed from the parts that are written, by an operation on raw syntax that uses no typing and commutes with substitution. This is CaTT's own convention: in coh_{Δ, A}[σ], σ passes every face of an argument as a separate entry. For each former:
-
-| Former | Raw arguments | What displays the boundaries |
-|---|---|---|
-| `coh_{Δ, A}[σ]`, `h[σ]`, opaque definitions | σ | the arity context lists every face as an entry |
-| U_X(κ), υ_e(κ) | Δ, with t for a first signature | the entries of Δ are written with their types: S₁, …, Sₙ, T for an operation, and also u and v for a cell. t is a substitution into Δ, so it lists every entry |
-| [σ]_e(κ) | κ; A, σ | σ is a substitution into Δ[A/X] |
-| nat_c(Δ; h), natβ_c(Δ; σ) | Δ; c; the structures σ, τ and h | c is written with its type (S₁, …, Sₙ ▸ T). σ and τ are substitutions into Δ, and h lists a cell for each entry |
-| rec_x(Θ; ϑ), recβ_x, recη | Θ; A, B, T; ϑ or f | ϑ lists every point and cell of the diagram |
-| coh_{Δ, A; Θ, A₀, ρ}[σ], cohβ_{…}[γ] | Δ with the cells to contract, A, Θ with the cells to contract, A₀, ρ; σ : Δ, or γ : Γ₀ | the context Γ₀ and κ are computed from Δ and the list of cells |
-| eqv, eqv° | t, s, s′, l, r | t is written with its type a → b, and l and r with theirs |
-| f ∘ ⟪L, g, R⟫ | L, R, f : (L, Y, R ▸ Z), g : (P ▸ Y) | the blocks L, P, R and the objects Y, Z are written. For cells, so are their faces (chapter 8, §8.1) |
-
-- **Notation.** The rules of this spec omit a displayed type when the surrounding text gives it. So `⟨h⟩` and `ᾱ` abbreviate the forms in the table.
-- **Rules.** The premise for an argument t : A is Γ ⊢ t : A at the type written. Substitution acts on it as (t : A)[σ] = t[σ] : A[σ], under binders too. Two terms are identical when their displayed types are too.
-- **This choice concerns the syntax only.** A term has at most one type in a context (§1.5). So the type that is displayed is determined by the term, and erasing the displayed types is a bijection from the derivable judgments with displayed types to those without. The bijection commutes with substitution, by uniqueness and the substitution lemma.
-- **What it is for.** If the surface has conversion along ≈ (Q0.3), an argument may have the type at which it is used only up to ≈, and the arguments of some formers, such as opaque definitions, are compared literally. The displayed type records the type at which an argument is used (`notes/conservativity-reduction.md` §9, (D)). A user does not write these types: the surface fills them in, as it fills in the lower entries of σ (Q1.2).
-
-**Status.** Agda-checked: raw syntax and substitution, `CaTTExp.Syntax` (de Bruijn levels, so extending a context never renames); with binders, `CaTTExp.Binder.Syntax` (locally nameless) and `CaTTExp.Binder.Subst`. The Agda development has an earlier form of the rule of §9.3, one former ∀Δ.Φ for a cone Φ over a bound signature Δ (chapter 9, §9.3, "The binder of older notes"). Below it is called BREP. It is an instance of the generic binder interface, `CaTTExp.Binder.Brep` (∀ and π for every diagram Θ, Λ at dimension 0 for every Θ; for the one-object diagram also Λ on cells, β, η and the cone rule), with comparison cells at general diagrams of dimension ≤ 1, the inverse laws and the coherence clauses (C1)–(C3) at the one-object diagram in `CaTTExp.Binder.BrepCoh`. INIT's formers (`CaTTExp.Binder.Init`, with laws in `InitLaws`) and the limit operation symbols (`CaTTExp.Binder.LimHeads`) translate into BREP terms with their stated types, checked on examples (`Binder/BrepInit`, `BrepInitExamples`, `BrepInitCohExamples`, `Binder/BrepLim`). Open (ledger S52(b1), (b2′), (b3), (b5′)): BinderLaws (substitution stability) for BREP's interfaces, cones over diagrams of dimension ≥ 2, uni_y, and the clauses (C1)–(C4) at a general diagram. Displayed boundaries in Rocq: a former's rule is computed from its name and index without typing (`rule_of`, `rocq/Kernel`), so every type that a rule mentions is in the index or the arity. Certificate rows display their types too (`Kernel/Certificates.v`: inv-intro rows carry the subject's type, which fixes those of s, s′, l and r; conjugation rows carry the type of t and t′ and the direction of θ). These rows and the tree-shaped `Ev` of `Kernel/Evidence.v` belong to the former kernel with marks (ledger S101). The positivity check covers the fragment whose sources are X or X-free and whose targets are X or ⊤ (the other targets of §9.3: ledger S77(q)). **Source:** `notes/agda-sketch-findings.md` "What is formalized"; `notes/binder-representability.md` §1–2.
+*Why.* The type of a term can then be read off its expression, so types are unique and checking needs no inference. The displayed types also record at which type an argument is used, which matters if the surface has an equality ≈ (chapter 10, §10.2). In this text a displayed type is omitted when the context gives it. Since types are unique, nothing is lost by that.
 
 ## 1.2 Judgments
 
 ```
-Γ ⊢           Γ is a well-formed context
-Γ ⊢ A         A is a well-formed type in Γ
-Γ ⊢ t : A     t is a term of type A in Γ
-Δ ⊢ σ : Γ     σ is a substitution from Γ into Δ
-Γ ⊢ps         Γ is a pasting context
+Γ ⊢           Γ is a context                    Δ ⊢ σ : Γ     σ is a substitution from Γ into Δ
+Γ ⊢ A         A is a type in Γ                   Γ ⊢ps         Γ is a pasting context
+Γ ⊢ t : A     t is a term of type A in Γ         Θ ⊢ct Θ₀      Θ contracts to Θ₀  (chapter 3, §3.2)
+Γ ⊢ t : (X₁, …, Xₙ ▸ Z)                          t is a map out of a list of objects  (chapter 8)
 ```
-
-### Rules for contexts, types, terms and substitutions
-
+The structural rules are those of CaTT, with one rule for operation symbols:
 ```
                     Γ ⊢    Γ ⊢ A                Γ ⊢                Γ ⊢ t : A    Γ ⊢ u : A
 ──────── (ε)       ─────────────── (ext)       ────── (⋆)          ─────────────────────── (→)
   ε ⊢               Γ, x : A ⊢                 Γ ⊢ ⋆                 Γ ⊢ t →_A u
 
-Γ ⊢    (x : A) ∈ Γ              Γ ⊢    Valid(c)              Δ ⊢ σ : Γ_h    Valid(h)
-───────────────── (var)        ───────────────── (const)     ──────────────────────────── (op)
-   Γ ⊢ x : A                     Γ ⊢ c : ty(c)                 Δ ⊢ h[σ] : A_h[σ]
+Γ ⊢    (x : A) ∈ Γ              Δ ⊢ σ : Γ_h    Valid(h)
+───────────────── (var)        ──────────────────────────── (op)
+   Γ ⊢ x : A                     Δ ⊢ h[σ] : A_h[σ]
 
   Δ ⊢                   Δ ⊢ σ : Γ    Δ ⊢ t : A[σ]
 ────────── (⟨⟩)        ───────────────────────────── (ext-sub)
 Δ ⊢ ⟨⟩ : ε              Δ ⊢ ⟨σ, x ↦ t⟩ : Γ, x : A
 ```
-
-**Side condition.** (const) checks `Valid(c)` and (op) checks `Valid(h)`, which every signature must make decidable. (const) is (op) at Γ_h = ε. The other rules have none.
-
-**Status.** For constants: Agda-checked, `CaTTExp.TypingWith` (parameterised in 𝕊 and in the side condition). For operation symbols with a non-empty arity: Agda-checked in the kernel with binders, where an operation symbol is a binder with empty telescope and closed data and its binder rule is (op) (`CaTTExp.Binder.HonestHeads`; families given by arities and types, `CaTTExp.Binder.HeadSpec`; lim_Γ and the universal cone, `CaTTExp.Binder.LimHeads`; ledger S27b). uni^w and uni^y are operation symbols too, generic over the horn shape (`CaTTExp.Binder.UniHeads`), instantiated for the horns built so far, the arrow with n ≤ 1 (S27 (e)). The checker `CaTTExp.CheckWith` is certified (every success returns a derivation) and complete (`CaTTExp.Completeness`), so all five judgments are decidable, given that equality of constants is decidable and `valid?` is complete. **Source:** `notes/agda-sketch-findings.md`; ledger A1, A2 (closed).
+The type t ≡_A u is formed as t →_A u is. `Valid(h)` is a decidable test on the name h, since some operation symbols are indexed by syntax.
 
 ## 1.3 Pasting contexts
 
-A pasting context is a context that presents a globular pasting diagram, listed in a canonical order. The judgment is Finster–Mimram's, through an auxiliary judgment `Γ ⊢ps x : A` ("Γ is a partial pasting context whose current dangling variable is x : A").
-
+A pasting context is a context that lists the cells of a globular pasting diagram in a canonical order. The judgment is CaTT's. It uses an auxiliary judgment Γ ⊢ps x : A, "Γ is a partial pasting context, and x : A is the variable where the next cell attaches".
 ```
-───────────────────── (pss)
-(x : ⋆) ⊢ps x : ⋆
-
-Γ ⊢ps x : A
-──────────────────────────────────────────── (pse)     y, f fresh
-Γ, y : A, f : x →_A y ⊢ps f : x →_A y
-
-Γ ⊢ps f : x →_A y                    Γ ⊢ps x : ⋆
-──────────────────── (psd)          ─────────────── (ps)
-Γ ⊢ps y : A                            Γ ⊢ps
+                      Γ ⊢ps x : A                                      Γ ⊢ps f : x →_A y            Γ ⊢ps x : ⋆
+────────────── (pss)  ──────────────────────────────────── (pse)      ────────────────── (psd)     ──────────── (ps)
+(x : ⋆) ⊢ps x : ⋆     Γ, y : A, f : x →_A y ⊢ps f : x →_A y              Γ ⊢ps y : A                  Γ ⊢ps
 ```
+with y and f new in (pse).
 
-**Boundaries.** For a pasting context Γ of dimension n and k < n, the source and target k-boundaries ∂⁻_k Γ and ∂⁺_k Γ are the sub-pasting contexts obtained by dropping every variable of dimension > k and, at dimension k, keeping the first (source) or last (target) variable of each maximal chain. Write ∂^± Γ for ∂^±_{n−1} Γ.
+**Boundaries.** ∂⁻_k Γ and ∂⁺_k Γ are obtained by dropping every variable of dimension > k and keeping, among the parallel variables of dimension k, the first or the last one. For Γ of dimension n, ∂^±Γ is ∂^±_{n−1}Γ.
 
-**Decision procedure.** Parse Γ left to right; at each object, descend with (psd) to the dimension of the next variable; reject on a mismatch. Equivalently, parse Γ to a Batanin tree and compare it with the context the tree generates.
+**Decision.** Read Γ from left to right. At each new object, use (psd) until the dimensions match, and reject if they cannot.
 
-**Example.**
-- `(x : ⋆, y : ⋆, f : x → y, z : ⋆, g : y → z)` is a pasting context: a composable pair. Its source boundary is `(x : ⋆)` and its target boundary is `(z : ⋆)`.
-- The 2-sphere `(x, y : ⋆, f, g : x → y, α, β : f ⇒ g)` is not: after (pse) adds α, (psd) can only move to g, and β would need a source variable equal to the dangling variable, which is g, not f.
+**Examples.** (x, y : ⋆, f : x → y, z : ⋆, g : y → z), listed as x, y, f, z, g, is a pasting context, with source boundary (x) and target boundary (z). Two parallel 2-cells α, β : f → g are not one: after α, the only variable at which β could attach is g, and β starts at f.
 
-**Semantics.** A pasting context Γ presents a pasting diagram, i.e. an object of Joyal's Θ. In a strict ω-category, Γ presents the free strict ω-category ν(λΓ) (Steiner), whose cells are determined by their supports (chapter 2, §2.2).
+**Meaning.** A pasting context presents a diagram that has exactly one total composite.
 
-**Planar pasting contexts.** Chapter 8, §8.1 adds a second kind: a planar tree of multimaps, each vertex a globular pasting context of multimaps with its cells in one gap. A pasting context of this section is the tree in which every vertex has one input: a chain ΣΘ₁ ∨ … ∨ ΣΘₙ, each Θᵢ a vertex. So there is one notion of pasting context, and Γ ⊢ps covers both (`notes/one-pasting-rule.md`).
-
-**Status.** Agda-checked: the judgments `CaTTExp.Pasting`; tree construction `CaTTExp.PastingTrees` (`psOf`); deterministic decision `CaTTExp.PastingCheck`. **Source:** `notes/agda-sketch-findings.md`; Finster–Mimram, *A type-theoretical definition of weak ω-categories* (LICS 2017).
+**Planar pasting contexts.** Chapter 8, §8.1 extends the notion to trees of maps with several inputs. A context of this section is a tree in which every map has one input. Γ ⊢ps covers both.
 
 ## 1.4 The coherence rule
 
+The rule is (coh) of sheet §2. A pasting context Δ, a type t →_A u over it that passes the side condition SC, and a substitution σ : Δ over Γ give a term coh_{Δ, t → u}[σ] : (t → u)[σ].
+
+**The side condition sees only Δ and the type,** never Γ or σ. That is why every substitution of a coherence is again a coherence, whatever SC is.
+
+**CaTT's condition,** for comparison:
 ```
-Δ ⊢ps     Δ ⊢ t →_A u     SC(Δ, t →_A u)     Γ ⊢ σ : Δ
-──────────────────────────────────────────────────────── (coh)
-         Γ ⊢ coh_{Δ, t →_A u}[σ] : (t →_A u)[σ]
+(coherence)   Var(t : A) = Var(u : A) = Var(Δ)
+(operation)   Var(t : A) = Var(∂⁻Δ)   and   Var(u : A) = Var(∂⁺Δ),   with dim A + 2 = dim Δ
 ```
+Var(t : A) is the set of variables of t and of the terms in A. The operation case gives composites: over x, y, f, z, g the type x → z passes, and coh[x, y, f, z, g] is f ; g. The coherence case gives cells such as associators, between two composites that use the whole diagram. The type y → x over (x, y, f) is refused, since y is not the source boundary. The kernel's condition differs from this one in dimension 3 and higher (chapter 2).
 
-**Side condition.** `SC(Δ, t →_A u)` is a decidable predicate that sees **only** the coherence's own pasting context Δ and its type. It never looks at Γ or σ. This is what makes substitution admissible for every choice of SC (§1.5).
+**Types must be operation-free.** Δ and t →_A u are built from variables and coherences only, at every depth. Operation symbols and binding formers may occur in σ.
 
-The kernel's side condition is the lax one of chapter 2, read over a planar tree as in chapter 8, §8.1, when Δ is one. The rule is the general form of chapter 3, §3.2, of which the rule above is the case with nothing contracted. For reference, plain CaTT's is:
-
-```
-(full coherence)   Var(t : A) = Var(Δ) = Var(u : A)
-(operation)        Var(t : A) = Var(∂⁻Δ)   and   Var(u : A) = Var(∂⁺Δ),   with dim A + 2 = dim Δ
-```
-
-where Var(t : A) is the set of variables of t and of the terms in A.
-
-**Operation-free types (ledger S69).** Every side condition of the kernel also asks that Δ and t →_A u be **operation-free**: they are built from variables, coherences and closed constants only. So no operation symbol h[σ] of positive arity and no binding former (those of §9.3, or any other former of a later chapter) occurs in them, at any depth (inside nested coherences too). Operation symbols may occur freely in σ. A constant (an operation symbol of empty arity) may occur only if its type is closed. The spec makes every constant's type closed (§1.1), and the kernel checks it at this point, since a constant with an open type would let the variable check accept types that are not coherences of Δ (ledger S70). With that, constants in fact never occur in a typable coherence type: over a pasting context every well-typed operation-free term is either closed, with a closed type, or constant-free, and a type that passes the variable check uses Δ's variables in each side, so it is constant-free (connectedness of pasting contexts and non-emptiness of Var(Δ), ∂⁻Δ, ∂⁺Δ). So allowing constants here, rather than forbidding them, changes no judgment. **Agda-checked** for the kernel with binders, every signature and every mark judgment (`Binder/CohConstFree`: `coh-const-free`, and `Same`, which shows that the kernel whose side condition also forbids constants derives the same judgments). The Agda check is stricter than this paragraph in one respect: it rejects every binder occurrence, operation symbols of empty arity included. There is no exception. Of chapter 3, types t ≡ u and coherences over contexts with cells of type ≡ may occur, and such cells are contracted first (§3.2). (eqv), (coh-β) and coherences of the second form are excluded like every other former. The Agda check still reads the destructors t⁻ˡ, t⁻ʳ, λ_t, ρ_t of the former kernel through their cell argument (`Gray/DesSide`, ledger E4). In the present kernel the inverse of an invertible cell is itself a coherence, so it may occur. No coherence of this spec had a destructor in its type (`notes/kernel-without-marks-rules.md` §5.2).
-
-*Why.* The coherence rule speaks about the cells of the pasting context Δ. An operation symbol is a former of the signature, not a cell of Δ, so the variable check says nothing about it, and without the premise it accepts unsound types. Over the 0-disc (x : ⋆), with X × X := lim_Two[x, x] and its legs π₁, π₂, both legs use the only variable x, so the variable check accepts `coh_{(x:⋆), π₁ → π₂}[x] : π₁ ⇒ π₂ : X × X → X`. In 𝒦 this has no interpretation: for X a two-element set the homs of Set are discrete and π₁ ≠ π₂. Likewise it accepts h[(f;g);k] → h[f;(g;k)] for every operation symbol h, which is an instance of h's functoriality, not a coherence of Δ. Chapter 2's 𝔉-images (§2.2) are defined only on variables and coherences, so L's clause already presupposes the premise; this paragraph makes it explicit for every side condition. Cells of the form h[α] for a coherence α are obtained from h's own rules (naturality, chapter 5; BREP's universal property, chapter 9), never from `coh`.
-
-**Decision procedure.** For plain CaTT: check operation-freeness (a syntactic traversal), then compute the two variable sets and compare. For the lax side condition: chapter 2, §2.2 and §2.5.
-
-**Example (plain CaTT).** Over the composable pair Δ above, take A = ⋆, t = x, u = z. Then Var(x : ⋆) = {x} = Var(∂⁻Δ) and Var(z : ⋆) = {z} = Var(∂⁺Δ), so `coh_{Δ, x → z}` is the composite of f and g, written f ; g after substitution. The "inverse" `coh_{(x,y,f), y → x}` is rejected: Var(y : ⋆) = {y} ≠ {x} = Var(∂⁻(x, y, f)).
-
-**Semantics.** In a model, a coherence over Δ with the operation side condition is a chosen composite of the pasting diagram Δ; with the full-coherence condition it is a chosen cell between two parallel composites that are equal in the free strict ω-category, and it is invertible (Benjamin–Markakis, arXiv 2406.12127).
-
-**Status.** Agda-checked for every decidable SC: `CaTTExp.TypingWith` (the rule), `CaTTExp.Typing` (the CaTT instance), `CaTTExp.Gray.Typing` (the L instance, chapter 2). Operation-free types in the kernel with binders (S69): `CaTTExp.Binder.Typing` (`cattSide` = `headFree` ∧ the variable check), with the defect and the repair machine-checked in `CaTTExp.Binder.CohHeadFree` (under the variable check alone the certified checker derives π₁ ⇒ π₂ above; under `cattSide` the term has no derivation at any type; every typable coherence has a operation-free context and type; on operation-free data the two checks agree), and for a constant with an open type in `CaTTExp.Binder.CohHeadFreeOpen` (S70). L's side condition on binder syntax, `Gray/DesSide.graySideD`, already rejects every former other than the destructors (for the `cellArg` instances in use, `cellArgD` and `cellArgI`). Soundness of plain CaTT in every strict ω-category: Agda-checked, `CaTTExp.Strict.OmegaSound.sound-in` (ledger A3a). **Source:** `notes/agda-sketch-findings.md`; `notes/strict-omega-soundness.md`.
+*Why.* The variables that a term uses say nothing about an operation symbol in it. Over the context (X : ⋆), both projections π₁, π₂ : X × X → X use exactly the variable X. So without this condition the rule would give a cell π₁ → π₂ for every X, which is false when X is a set with two elements.
 
 ## 1.5 Metatheorems
 
-| Statement | Status | Where |
-|---|---|---|
-| **Substitution.** Δ ⊢ σ : Γ and Γ ⊢ t : A give Δ ⊢ t[σ] : A[σ]; likewise for types and substitutions. Holds for every side condition. | Agda-checked, operation symbols included: an operation symbol is a binder with empty telescope and closed data, whose binder rule is (op) | `CaTTExp.Subst` (ledger A1); operation symbols `CaTTExp.Binder.Heads` (`head-laws`), `HonestHeads` (`op-intro`, `op-inv`), `HeadSpec` (S27b) |
-| **Decidability.** All five judgments are decidable, by a certified and complete checker, given decidable equality of operation symbols and decidable `Valid`. | Agda-checked, operation symbols included | `CaTTExp.CheckWith`, `CaTTExp.Completeness` (A2); operation symbols through `CaTTExp.Binder.CheckWith`, `Completeness` and `head-laws` (S27b) |
-| **Uniqueness of types.** Γ ⊢ t : A and Γ ⊢ t : B give A = B. | Rocq-checked, for every table of formers whose result type is computed from the former and its arguments | `TypingWith.type_unique`, `Kernel/Typing.ok_unique` |
-| **Weakening.** Γ ⊢ J gives Γ, x : B ⊢ J. | Agda-checked | `CaTTExp.Weakening` |
-| **Suspension.** For constant-free syntax, Σ preserves all judgments, both side conditions and the pasting judgment. With operation symbols: for syntax whose operation symbols all have a provided suspension Σh (below), under plain CaTT's side condition and a mark judgment that Σ preserves (proved for (MARK) alone). | Agda-checked | `CaTTExp.Suspension`; operation symbols `CaTTExp.Binder.Suspension`, `SpecSusp`, `DesSusp` (S27c) |
-| **Constant substitutions.** For constant-free Γ, (c : ⋆) ⊢ !_Γ : Γ. | Agda-checked | `CaTTExp.ConstSub` |
-| **Soundness in strict ω-categories** (plain CaTT). | Agda-checked | `CaTTExp.Strict.OmegaSound` (A3a) |
-| **With binders: substitution and decidability.** Both hold for every side condition and every binder interface satisfying the binder laws. INIT's interface satisfies them; the interfaces of the earlier form of the rule of §9.3, with one former ∀Δ.Φ, do not yet have them proved (ledger S52(b1)). | Agda-checked | `CaTTExp.Binder.Subst`; `CaTTExp.Binder.CheckWith`, `CaTTExp.Binder.Completeness` (S26a) |
-| **Opaque definitions are conservative.** Unfolding an opaque definition into its body maps every derivation to a derivation without it: Γ ⊢ t : A with o gives \|Γ\| ⊢ \|t\| : \|A\| without o, so an o-free judgment holds with o only if it holds without, and o is interpreted as its body. Proved for CaTT with operation symbols and marked contexts, any pasting predicate and side condition, given a mark judgment stable under unfolding; that stability is proved for (MARK) with (opq-mark), also with a clause that recurses into coherence arguments (`ExampleRec`), and argued rule by rule for the mark judgment of the former kernel, which the present one does not have (`notes/opaque-definitions.md` §4.3; Agda open, ledger S76(a)). | Agda-checked (with the stated hypothesis) | `CaTTExp.Opaque.Conservative` (`tm'`, `conservative`), `CaTTExp.Opaque.Example`, `ExampleRec` (S76) |
-| **Binders are conservative.** The embedding of binder-free syntax preserves and reflects all five judgments, so adding binders derives nothing new about the binder-free fragment (for plain CaTT given closed constant types, ledger S70, trivial for the empty signature; in general when the side conditions agree on embedded syntax). | Agda-checked | `CaTTExp.Binder.Embed`, `CaTTExp.Binder.InitEmbed` (S26a) |
+These hold for the core of this chapter with any operation symbols and any side condition, unless stated. What is proved by machine, and for which part of the kernel, is in `notes/spec-status.md`.
+- **Substitution.** If Δ ⊢ σ : Γ and Γ ⊢ t : A, then Δ ⊢ t[σ] : A[σ]. Weakening is a case.
+- **Uniqueness of types.** If Γ ⊢ t : A and Γ ⊢ t : B, then A and B are the same expression.
+- **Decidability.** Every judgment is decidable, if equality of operation symbols, `Valid` and the side condition are.
+- **Suspension.** Raising all dimensions by one, with two new objects below, sends derivations to derivations, for terms built from variables and coherences. An operation symbol h can be suspended only if there is an operation symbol for its suspension. Limits have none in general: the suspension of a limit would be a limit inside a hom, and homs need not have limits.
+- **Opaque definitions are conservative** (§1.6).
 
-**Why suspension and constant substitutions are constant-free.** Suspension Σ raises every dimension by one, adding two new objects below. A coherence suspends to a coherence over the suspended context. A constant cannot: its type ty(c) is fixed by the signature, so Σ c would need a second constant of type Σ ty(c), which the signature need not have. Likewise `!_Γ`, which sends every object variable of Γ to one object c, is only well typed when no type in Γ mentions a constant of another object. So both statements are proved for syntax without constants. An operation symbol suspends when the signature also gives its suspension, an operation symbol Σh with arity ΣΓ_h and type ΣA_h. The formers of the type ≡ have one, because their rules are the same at every B: Σ(t ≡_B u) is Σt ≡_{ΣB} Σu (by inspection; for the destructors of the former kernel, `CaTTExp.Binder.DesSusp`). The limit operation symbols lim_Γ, λ and the Gray tensor ⊗ do not in general: Σ lim_Γ would be a limit inside the hom 𝒦(N, S), and homs need not have limits (in Set the homs are discrete). Suspension therefore acts on terms built from coherences, variables and operation symbols with a provided suspension (ledger S27; `notes/operation-heads.md` §4).
+## 1.6 Operation symbols and opaque definitions
 
-## 1.6 Signatures
+**Operation symbols of the kernel.** There are four: (img) and (cells) (chapter 6, §6.8), (effective) (chapter 9, §9.2) and (prod) (chapter 8, §8.0). Each says that a map which the other rules can write down is invertible, or that a family over a glued object exists. They are assumptions about 𝒦, and each chapter says what its assumption is for.
 
-A signature 𝕊 is a set of operation symbols with decidable equality, an arity context Γ_h and a type A_h over it for each, and a decidable validity predicate `Valid(h)`. Constants are the operation symbols with empty arity. Pure CaTT is the empty signature.
+Limits, colimits, free objects and function objects are not operation symbols. They are terms of the one rule for signatures (chapter 9, §9.3). Lax functors are substitutions into a computed context (chapter 9, §9.8).
 
-Later chapters extend the kernel by adding operation symbols, families of them indexed by syntax, inductive judgments in the style of `⊢ps`, one kind of type (t ≡ u, §3.2), and rules that bind a signature or a diagram (§9.3). They add no new definitional equalities. The only primitive operation symbols are (img) and (cells) (§6.8), the descent operations (DESC) and (DESC-maps) and their images for cartesian fibrations (§9.2), and the inverse data of (A1) and (C1′) (§8.0).
+**Users cannot add assumptions to this list.** What a development assumes is a variable of its context, so a theorem always shows its hypotheses.
 
-**Limits, initial models and free objects are terms of the rule of §9.3, not operation symbols.** Chapter 6's `lim_Γ`, the universal cone `λ_{Γ,g}` and the fillers `uni^w_{Γ,n}`, `uni^y_{Γ,n}` (over the generic horn H_n(Γ): Γ, an apex c : ⋆, and the horn variables of Horn_n(Γ, id; c)) are ∀Φ, π, Λ and its derived uniqueness, in horn form (chapter 6, §6.1). Chapter 7's ⟦Γ⟧, η_{Γ,x} and ⟨–⟩_Γ with its LIFT fillers are the instance ⟦Γ⟧ := μ(Δ_Γ): η_{Γ,x} is the generic model at x, and ⟨σ⟩ with its LIFT_n cells is rec with level n (chapter 7, §7.2; ledger S23, S49(c)). The colimits of chapter 6 are the instance colim_Γ[γ] := μ(Cocone(Γ; X)[γ]): the cocone components are the generic model, and couni at level n is INIT's level n (chapter 6, §6.3). The Agda binder kernel has all of these also as operation symbols (`Binder/LimHeads`, `UniHeads`, `Init`, `FreeObj`), which translate into its binder (`Binder/BrepLim`, `BrepInit`).
-
-Lax functors (§9.8) need no operation symbol and no new context entry: they are substitutions into a computed context, and dcoh_S is a derived term (ledger S43). Chapter 8 has no operation symbols here: its formers, universal multimaps and cut goals are terms of the rule of §9.3, read in the multimap judgment, and the shape-pair multimap with its row is derived (§8.0; ledger S40(e), S49(f)). Chapter 8's multimap judgment `t : (X₁, …, Xₙ ▸ Z)` is a judgment form beyond the five of §1.2, the kernel's judgment of maps out of a list (unary maps are arity 1); the rule of §9.3 is read in it ("Multimaps" there; ledger S40). Why some primitive of this kind is needed (Theorem N): chapter 8, §8.0.
-
-A use such as Θ ⊢ uni^w_{Γ,n}[σ] with σ : Horn_n(Γ, γ; c) in chapter 6 is h[σ′] with σ′ = (γ, c, σ) : H_n(Γ), the diagram and the horn data packed into one substitution.
-
-The last kind of extension is a **binding former** in the sense of chapter 0, §0.2: a rule that binds variables in a premise and forms a term from it, with its universal property witnessed by cells. The kernel has the rule of chapter 9, §9.3, whose terms bind the carriers and variables of a signature Δ, and (shape) there, whose terms bind the diagram Θ. FULL and (G-abs) were replaced by the full image (chapter 6, §6.8; ledger E32). Their syntax is given in §1.1 ("Signatures and their structures"), and the kernel with binders is formalized in `CaTTExp.Binder.*` (§1.5; ledger S26a, S52(b)).
-
-The signature is closed to users' assumptions. Every operation symbol is either a kernel former, which comes with its rules and an interpretation in the reference model 𝒦, or an opaque definition (below), which comes with a checked body. So a user cannot assert that something exists. A development's assumptions are context variables: a derivation in Γ is a hypothetical statement, valid for every instance of Γ, and asserts nothing (ledger S28).
-
-**Opaque definitions (opacity; ledger S76, `notes/opaque-definitions.md`).** An opaque definition is a constant whose type is checked once and whose body no rule can see, as with Agda's `opaque` and Rocq's `Opaque`. It may take parameters. Formally, an opaque definition o is an operation symbol with:
-- an arity context Δ_o and a type B_o, which may mention earlier opaque definitions but not o;
-- a body b_o, admitted once by the ordinary judgment |Δ_o| ⊢ b_o : |B_o|, where |−| unfolds the earlier opaque definitions.
-
-Its rule is (op), Γ ⊢ σ : Δ_o ⟹ Γ ⊢ o[σ] : B_o[σ]. **Several entries.** An opaque definition may be a telescope: constants o₁ : B₁, o₂ : B₂[o₁], …, with bodies admitted in this order and unfolded together. That is how a cell is exported with an element of Inv, a gap cell with its `mix` data, and an object with its `grpd_k` datum (ledger S90(o), S98). Such an element is a constant like any other, so nothing further is recorded about o. The interface is Δ_o and the B_i. No rule reads the body, and o[σ] is not identical to b_o[σ], so a derivation that uses o depends on its interface only. This adds no definitional equality; it withholds one. Like every operation symbol, o is excluded from a coherence's context and type (§1.4).
-
-A closed term that uses o need not compute: no cell of type ≡ joins o[σ] to b_o[σ], so canonicity (C5⁺) is stated for the unfolded term (`notes/kernel-soundness.md` §40.1). An opaque definition asserts nothing. Unfolding every o[σ] to b_o[σ] maps each derivation to one without o (§1.5), and a model interprets o as its body. The surface writes opaque definitions in a named block of typed definitions, which are transparent inside the block and opaque after its end.
-
-**Status.** Agda-checked, `CaTTExp.Signature`. **Source:** `notes/agda-sketch-findings.md` "The sketch".
-
-## 1.7 Open surface questions
-
-**Q1.1. Names or positions.** The kernel uses de Bruijn levels in Agda; the spec writes names.
-- *Option A: names with shadowing forbidden.* Simplest to read and to report errors in. Every context must be written with distinct names.
-- *Option B: names elaborated to levels, shadowing allowed.* More convenient in long developments; error messages must reconstruct names.
-- **Decision: Option A.** Names are distinct within every context, and a binder's variables are distinct from those of the context around it. In a flat context shadowing only makes variables unreachable (a hidden `x` still occurs in later types and must be printed as `x✝`), contexts are local to one coherence, diagram or binder so names do not accumulate, and the only saving B offers is picking a fresh name for a bound variable. The named layer over the limit rules (`CaTTExp.Lim.Named`, `WfCtx`) already requires distinct names.
-
-**Q1.2. How much of a coherence the user writes.** The kernel term `coh_{Δ, A}[σ]` carries the whole pasting context Δ, the type A and the full substitution σ.
-- *Option A: write everything.* No inference; terms are long (the composite of two arrows names five variables of Δ and five terms of σ).
-- *Option B: write only σ's top-dimensional terms*, inferring the lower ones from their types (as in the CaTT implementation of Finster–Mimram). Typical terms shrink by a factor of about two to five; the elaborator must solve unification problems in globular types, which are first-order and decidable.
-- *Option C: named operations* (`comp`, `id`, `assoc`, `unitor`) defined once as coherences and applied with inference as in B. Most readable; requires a library of names, and what each name denotes depends on the hypotheses of its context (chapter 2, chapter 3).
-- *Worked example.* Composing f : x → y and g : y → z: in A, `coh_{(x:⋆, y:⋆, f:x→y, z:⋆, g:y→z), x →_⋆ z}[x, y, f, z, g]`; in B, `coh_{…}[f, g]`; in C, `f ; g`.
-- **Decision: B, with names as user-defined abbreviations.** A substitution out of a pasting context is determined by its values on the locally maximal variables, so the entries A adds are always redundant (A stays legal). C is B plus the user-defined abbreviations already required by Q0.2, not a separate option. Whether a standard library of named coherences ships is a later packaging question; any such library must be stated for the kernel's side condition and type ≡ (chapters 2–3), and automatic coherence insertion (§0.5) removes the need to name associators and unitors at use sites.
-
-**Q1.3. How pasting contexts are presented.** The kernel takes a context and checks `⊢ps`.
-- *Option A: contexts written out.* Uniform with ordinary contexts; the user must list variables in the canonical order.
-- *Option B: Batanin trees or a bracket syntax*, from which the context is generated. Can never produce a non-pasting context, so (ps) never fails; needs a second notation.
-- **Decision: Option A′, an ordinary context in any dependency-respecting order.** The elaborator puts Δ in the canonical order, which is unique because a pasting diagram has no nontrivial automorphisms, and reports why a context is not a pasting diagram when it is not. Context syntax is needed anyway for diagrams and hypotheses, so a tree notation would be a second notation for one use; A's fixed order is busywork the system can do.
+**Opaque definitions.** A user can name a term and hide its body. An opaque definition o has an arity Δ_o, a type B_o, which may mention earlier opaque definitions, and a body b_o : B_o over Δ_o that is checked once. After that o is an operation symbol, and no rule reads the body.
+- *Why.* A proof that uses o depends only on its type. A new body of the same type leaves every use of o valid.
+- *Several entries.* An opaque definition may be a list o₁ : B₁, o₂ : B₂[o₁], and so on. A cell is exported in this way with the data that it is invertible, and an object with the data that it is a groupoid.
+- *It asserts nothing.* Replacing each o[σ] by b_o[σ] gives a derivation without o. But o[σ] and b_o[σ] are not equal terms, and no cell joins them.

@@ -6,6 +6,8 @@ The text of an archived note is not maintained: it describes the design at the t
 
 ## Notes
 
+- [open-issues-history-2026-12-23.md](open-issues-history-2026-12-23.md): The full text of the ledger before it was rewritten against the present kernel: every row, the old thread list, and the log of researcher questions. The live list is `open-issues.md`.
+- [universal-at-arrow-separation.md](universal-at-arrow-separation.md): the search for a model without (universal) at →, and its reduction to the homs of A ⊗ I and a cell θ_w. Answered by `descent-is-effectivity.md` §§1–2, which derives (universal) at → from last structures.
 - [sheet-section-6-first-or-last.md](sheet-section-6-first-or-last.md): Draft of the kernel sheet's section 6 with one rule for the first or the last structure of a signature. The text is in `spec/kernel-summary.md` §6 and chapter 9 §9.3 since 2026-12-23, with the corrections of `reviews/sheet-section-6-draft-check-2026-12-23.md`.
 - [sheet-section-6-draft.md](sheet-section-6-draft.md): The earlier draft of the same section, with the binder ∀Δ.Φ. That form left the kernel on 2026-12-23.
 - [spec-chapter-3-marks-2026-12-23.md](spec-chapter-3-marks-2026-12-23.md): Spec chapter 3 as it stood with the mark judgment. The kernel has the type t ≡ u in its place since 2026-12-23 (S101).
@@ -262,6 +264,7 @@ What each question asked and what the answer showed is in `conjectures/README.md
 - Never sent. Uniform L; moot over the two-tier kernel.
   - `conjectures/retired/uniform-inhabitation-loop-free-contexts.md`
   - `conjectures/retired/weak-models-directed-interchange-every-level.md`
+| `conjectures/retired/semistrict-surface-heads-r7.md` | a prompt on the surface over the former kernel; Theorem F≡ answers it for today's (S66) |
 | `conjectures/retired/pointwise-equivalences-over-a-groupoid.md` | a prompt on (W), withdrawn unsent on 2026-12-23. It described rules for fibrations that left the kernel (E28) |
 
 ## Reviews

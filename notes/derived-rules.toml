@@ -100,7 +100,7 @@ name = "pseudo cells"
 proof = "notes/kernel-without-marks.md"
 [rule.uses]
 "INV-fac" = "The restriction of □_t along ŷ is invertible, and so is its Gray cell with the top cell of Dᵈ⁻¹, by (INV-fac)."
-"shape-pair row" = "by the shape-pair row (spec §8.4)"
+"tensor" = "by the shape-pair row (spec §8.4)"
 "ind" = "(ind) carries this through – ⊗ t"
 "S-conj" = "and 3.8 carries invertibility to y ⊗ t"
 
@@ -130,12 +130,18 @@ proof = "notes/cylinder-induction.md"
 # ---------------------------------------------------------------- first and last structures
 
 [[rule]]
-name = "nat for cells"
-proof = "notes/reviews/sheet-section-6-draft-check-2026-12-23.md"
+name = "nat-c"
+proof = "notes/morphisms-by-contraction.md"
 [rule.uses]
-"shape" = "By (shape), c is a multimap rec c"
-"nat" = "(nat) for maps gives"
-"nat-β" = "both are the coherence cell, by (nat-β) for rec c and for u"
+"nat" = "1. **The old (nat).** For c : (S⃗ ▸ T) over Γ, Δ, take C := (c[σ] ; T(h) ≡ S⃗(h) ; c[τ])."
+"nat-β" = "contracted along T(1) ≡ 1 and S(1) ≡ 1, which are (nat-β)"
+
+[[rule]]
+name = "shape"
+proof = "notes/reviews/sheet-as-one-design-s2-check-2026-12-23.md"
+[rule.uses]
+"lift" = "The instance Δ_Θ, with the points placed as x : ( ▸ X). [σ] is rec ϑ"
+"unit" = "(unit) at f is recη"
 
 [[rule]]
 name = "uniqueness of morphisms"
@@ -157,17 +163,32 @@ proof = "spec/09-ordinary-math.md"
 
 [[rule]]
 name = "higher"
-proof = "notes/brep-without-higher-cells.md"
+proof = "notes/higher-from-lemma-u.md"
 [rule.uses]
-"shape" = "By (S), l is a map l̂ : (W, Sⁿ ▸ L)."
-"lift" = "(intro) and (β) give surjectivity"
-"uniq" = "By (uniq) at the apex (W, Sⁿ), l̂ ≡ f̂."
+"shape" = "By (shape), v₀ is a k-cell between two parallel (k−1)-cells of maps W → L"
+"lift" = "(lift) at θ gives [θ] : θ → π"
+"uniqueness of morphisms" = "By Lemma U for the structure θ|_∂, the two morphisms are joined by a cell of type ≡ of morphisms."
+
+[[rule]]
+name = "lift→"
+proof = "notes/arrows-into-limits-as-shapes.md"
+[rule.uses]
+"tensor" = "By Inv(c_{1,j}), maps I ⊗ ⟦Dʲ⟧ → H are maps ⟦Q_{1,j}⟧ → H"
+"shape" = "By (shape), an arrow f → f′ is a multimap (W, I ▸ U)"
+"lift" = "By (lift) for maps on the list (W, I)"
+
+[[rule]]
+name = "unit→"
+proof = "notes/arrows-into-limits-as-shapes.md"
+[rule.uses]
+"tensor" = "together with c_{1,j} ; c_{1,j}⁻¹ ≡ 1"
+"unit" = "is (unit) for maps on (W, I)"
 
 [[rule]]
 name = "×-out"
 proof = "notes/chapter8-brep.md"
 [rule.uses]
-"C1′" = "(×-out) is C1′ followed by INIT for μ(X, m : (A, W ▸ X) mix)."
+"prod" = "(×-out) is C1′ followed by INIT for μ(X, m : (A, W ▸ X) mix)."
 "lift" = "The two evaluation rows are the REP instances themselves"
 "higher" = "and the higher clause gives every n"
 
@@ -175,7 +196,7 @@ proof = "notes/chapter8-brep.md"
 name = "unit row"
 proof = "notes/chapter8-brep.md"
 [rule.uses]
-"A1" = "**A1:** the map I → lim_ε given by lim_ε's `uni` is invertible"
+"prod" = "**A1:** the map I → lim_ε given by lim_ε's `uni` is invertible"
 "lift" = "The unit row is INIT for μ(X, x : ( ▸ X)) in the same way."
 
 [[rule]]
@@ -202,14 +223,6 @@ proof = "notes/residual-beta-gap.md"
 "lift" = "INIT's higher clause, lim's β and L's `uni`"
 "OP-inv" = "So they have evidence e_l and e_r by (OP-inv) and `can`."
 "eqv" = "implicit: the mark is inv-intro evidence"
-
-[[rule]]
-name = "shape-pair row"
-proof = "notes/chapter8-brep.md"
-[rule.uses]
-"a′" = "at disk pairs GB-probe is derived from the one-index clause (a′)"
-"unit row" = "are derived by transporting along ⟦D⁰⟧ ≃ ⊤ (Lemma EP)"
-"lift" = "by INIT on ⟦Δ ⊗ Θ⟧"
 
 [[rule]]
 name = "SLOT-coh⊗"
@@ -262,21 +275,21 @@ proof = "notes/invertible-cells-by-coherence.md"
 
 [[rule]]
 name = "CORE-cons"
-proof = "spec/06-limits-representables.md"
+proof = "notes/spec-status.md"
 [rule.uses]
-"constant map monic" = "because |W| is one and Y → [⟦D¹⟧, Y] is monic"
-"form" = "extends to a section of E → |W|"
+"constant map monic" = "because |V| is one and Y → [⟦D¹⟧, Y] is monic"
+"form" = "extends to a section of E → |V|"
 "uniq" = "*(CORE-cons)* is that ι is monic."
 
 [[rule]]
 name = "CORE-η"
-proof = "spec/06-limits-representables.md"
+proof = "notes/spec-status.md"
 [rule.uses]
 "CORE-cons" = "((CORE-cons) at ε_{ι∘f})"
 
 [[rule]]
 name = "CORE-uni"
-proof = "spec/06-limits-representables.md"
+proof = "notes/spec-status.md"
 [rule.uses]
 "cells" = "For a general W it uses (gen) (§6.8)."
 "CORE-cons" = "v is monic."
@@ -284,29 +297,27 @@ proof = "spec/06-limits-representables.md"
 
 [[rule]]
 name = "source"
-proof = "spec/08-closed-structure.md"
+proof = "notes/spec-status.md"
 [rule.uses]
 "use_k (last gap)" = { in = "notes/eq-pt-derivation.md", quote = "Here U is on the left, so only cells of U in the last gap occur." }
 "INV-fac" = "For P: every factor of □_t along that block is `inv` (use_1 on each input), so □_t is `inv` by (INV-fac)."
 
 # ---------------------------------------------------------------- bounded objects
 
-[[rule]]
-name = "(A1) from (a′)"
-removes = "A1"
-circular = "Since (CEN) is adopted, (a′) is derived, and its derivation uses the unit row at ⊤, which is (A1)."
-proof = "notes/primitive-rules.md"
-[rule.uses]
-"a′" = "The degenerate arrow 𝟙 → [⟦D¹⟧, 𝟙] lifts through κ₁."
-"lift" = "by the uniqueness of the initial model 𝟙"
-
-
 # ---------------------------------------------------------------- transport and fibrations (sheet §11)
+
+[[rule]]
+name = "algebra form of Fib"
+proof = "notes/fib-two-forms-agree.md"
+[rule.uses]
+"lift" = "κ and ρ are terms by (lift) at an arrow."
+"unit" = "κ ; w and η(a₀) have joined components, so they are joined by (unit)."
 
 [[rule]]
 name = "tr"
 proof = "notes/descent-from-algebras.md"
 [rule.uses]
+"algebra form of Fib" = "That form agrees with the one of this section"
 "lift" = "tr_c : c₀*E → c₁*E over B is (b, e) ↦ α(e, ĉ b), that is, α ∘ ⟨pr_E, ĉ ∘ pr_B⟩"
 "coh" = "It is [⟦D¹⟧, α] ∘ κ ∘ ⟨pr_E, ĉ⟩, followed by a⁻¹ at its source."
 
@@ -327,12 +338,14 @@ proof = "notes/descent-from-algebras.md"
 name = "base-change"
 proof = "notes/descent-from-algebras.md"
 [rule.uses]
+"algebra form of Fib" = "That form agrees with the one of this section"
 "lift" = "α_f := ⟨ cod, α ∘ T_f ⟩ : T(f*E) → Y ×_X E"
 
 [[rule]]
 name = "DJ-cocart_L"
 proof = "notes/descent-from-algebras.md"
 [rule.uses]
+"algebra form of Fib" = "That form agrees with the one of this section"
 "coh" = "All three cells are coherences of the cotensor"
 
 [[rule]]
@@ -348,3 +361,76 @@ proof = "notes/descent-from-algebras.md"
 [rule.uses]
 "DJ-sec_L" = "Let h′ : a ↓ C → E be any map of fibrations"
 "coh" = "h′ ≅ h′ ∘ μ_⊤ ∘ T η_⊤   (unit cell of μ)"
+
+# ---------------------------------------------------------------- descent as operations (sheet §11)
+
+[[rule]]
+name = "universal-≡"
+proof = "notes/universality-from-last-structures.md"
+[rule.uses]
+"lift" = "So maps X → Π_Z are pairs (q, e), and cells of type ≡ between them are pairs of such cells."
+"unit" = "it holds for cells of type ≡ too, by uniqueness in both rules."
+"tr-lift" = "by transport along the invertible cell from A ⊗ {0} (j at that point)"
+
+[[rule]]
+name = "universal"
+proof = "notes/descent-is-effectivity.md"
+[rule.uses]
+"universal-≡" = "There E ×_S (W ⊗ ⟦[2]⟧) is the pushout of the parts over the two edges, which is (universal) at ≡."
+"lift" = "is a component of a cell ι₀ q → 1_S from lift→."
+"tr" = "with w^* g := w_! ; g."
+
+[[rule]]
+name = "C2"
+proof = "notes/descent-is-effectivity.md"
+[rule.uses]
+"DESC" = "`universal-from-descent.md` proves it from (DESC) and (DESC-maps)"
+"DESC-maps" = "`universal-from-descent.md` proves it from (DESC) and (DESC-maps)"
+
+[[rule]]
+name = "glue-tr"
+proof = "notes/descent-one-rule.md"
+[rule.uses]
+"effective" = "By the two clauses G → S is a cocartesian fibration with ends E₀ and E₁."
+"universal" = "by Proposition 2 of that note for the fibration G."
+
+[[rule]]
+name = "effective⁻"
+proof = "notes/descent-is-effectivity.md"
+[rule.uses]
+"effective" = "This is (effective)⁺. At → any map over A is allowed"
+"glue-tr" = "and its transport is h."
+"DESC-maps" = "By (DESC-maps)⁺:"
+"universal" = "by (universal) at ≡"
+
+[[rule]]
+name = "DESC"
+proof = "notes/what-could-still-go.md"
+[rule.uses]
+"effective" = "*Proof.* (DESC) is (effective), with ζ the cell of the pushout."
+"glue-tr" = { in = "notes/descent-comparison-form.md", quote = "the canonical vertical comparison tr_c ⇒ h is invertible." }
+
+[[rule]]
+name = "DESC-maps"
+proof = "notes/descent-comparison-form.md"
+[rule.uses]
+"universal" = "By (universal), a map n : E → E′ over S is a multimap m : (E₀, I ▸ E′), a map h₁ : E₁ → E₁′ and a cell at the end 1."
+"effective" = "by (effective)"
+"tr-comp" = "Its square is the coherence of (tr-comp), which is invertible."
+"lift" = "ĥ := α₁ ∘ T h : T E₀ → E₁"
+"Proposition B" = "This is Proposition B of `lost-results-still-wanted.md` for one span"
+
+[[rule]]
+name = "tr-comp"
+proof = "notes/lost-results-triage.md"
+[rule.uses]
+"tr" = "So tr_{c;c′} = α ∘ μ applied to (e, ĉ, ĉ′), and tr_{c′} ∘ tr_c = α ∘ Tα applied to the same."
+"coh" = "The associativity lemma α ∘ Tα ≡ α ∘ μ (second check §1, from i) joins them."
+
+[[rule]]
+name = "Proposition B"
+proof = "notes/lost-results-still-wanted.md"
+[rule.uses]
+"universal-≡" = { in = "notes/descent-comparison-form.md", quote = "Its input here is (universal)⁻ at ≡: pullback along [I, S] → S, which is cartesian over the source, preserves this pushout." }
+"lift" = "So they give α_P."
+"coh" = "The unit and associativity cells are glued in the same way."

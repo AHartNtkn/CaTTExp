@@ -1,0 +1,28 @@
+# Consequences of the shape form of arrows into a limit
+
+*2026-12-23, "Extend classifiers and fibration colimits", at the coordinator's request. This is the second, independent reading of `arrows-into-limits-as-shapes.md` (PR 3423). It covers the consequences only. The equivalence as a whole is read by "Settle what the surface may identify". Here "the clause" is sheet §6, "Arrows into a limit". "(pairs)" is Inv(c_{k,j}). "(M)" is an arrow as a map out of (W, I), by plain (lift) on a list with (shape). "(A)" is the clause's description of an arrow as (κ, m).*
+
+## Verdict
+
+**Every consequence asked about goes through from (pairs) with plain (lift) and (unit).** Each use of the clause is either an instance of §3 of the note, or uses (M) only and never touched the clause.
+- §3 of the note covers a cell entry with source X, with the shapes standing together, at → and ≡ and at every k.
+- No consequence asked about needs (A) outside those cases. One finds a constant of (pairs) directly, with no detour through the clause.
+- I checked §3.1 step by step as it is used below, and it holds. I did not re-check §2 (clause ⇒ (pairs)) or §4 (the `grpd_k` row). Those belong to the other reading.
+
+## Each use
+
+| Result | Where it uses an arrow into a limit | Kind | From (pairs) |
+|---|---|---|---|
+| **Lemma S** (`descent-finite-colimits.md` §2) | "⟦Dᵏ⟧ ⊗ I is its boundary with one cell of dimension k + 1" (the 2026-12-23 line under the proof). The lax cell f∘π ⇒ g∘π between maps A ⊗ ⟦Γ⟧ → Z is a map (A ⊗ ⟦Γ⟧) ⊗ I → Z | (A) at the globular cone [⟦Dᵏ⟧, Z], j = k, arrow after | **This is Inv(c_{k,1}) itself**: ⟦Dᵏ⟧ ⊗ I ≃ ⟦Q_{k,1}⟧, one top generator over the boundary. Γ = ∂Dᵏ follows because – ⊗ I preserves pushouts. Γ = Jᵏ follows by §3.3 of the note, with (INV-fac). A is a parameter, by associativity of ⊗. Shorter than before |
+| **Proposition 2** (`descent-is-effectivity.md` §2) | (i) λ: transport along (a, 0) → (a, i), a component of a cell ι₀q → 1_S. That cell is A ⊗ max, with max : I ⊗ I → I. (ii) Lemma 1: R_v along W ⊗ max, "an arrow of [I, I], given by lift→". Steps 1–4 of the proof use sections over A ⊗ I, which is (M) | (A) at [I, I]; (M) | max is defined on the generators of ⟦Q_{1,1}⟧, a square, and moved along Inv(c_{1,1}). Its sides and the unit-coherence filler are generator values, as in the note's §5.2 table. The rest is (M) and unchanged |
+| **Lemma 5** there, and **§3.3 step 1** there | "an arrow of [I, E′] is two components and a filler"; arrows (a, b, φ) of J = E ×_S [I, S] | (A) at the globular cone with j = 1 | §3.1 at (1, 1). The pullback with E is operation entries (§3.5 of the note) |
+| **Arrows of Cl** (`directed-classifier.md` §5, Theorem 2) | entries with source W ×_I E, of the kind N ×_P X | **(M) only**, by the corrected definition of a cell of cones (`fibrations-from-cells.md` §1) | Unchanged. The note's §4 row 2 says the same: at a source S(X) the shape form gives (M) and nothing more, which is what Cl uses, followed by (DESC-maps)⁺ over W ⊗ I |
+| **Pointwise Kan formula** (`lost-results-still-wanted.md` §2 Corollary; `fibrations-from-cells.md` §4, S114) | commas f ↓ b and T Y are fibrations: (A) at the cell entry f with source X. The squares (1, g), (g, 1), (1, g, 1) in C: (A) at [I, C] and [⟦[2]⟧, C]. Arrows of the cocone family M: (M) only. Base change: (A) at an ≡-entry | as listed in the table of `fibrations-from-cells.md` §1 | (A) at a cell with source X is §3.1, at an ≡-entry §3.3, and at [⟦[2]⟧, C] §3.5 along the telescope. (M) is unchanged. So T Y, commas, M and the formula follow |
+| **G-1** (`reviews/cut-goals-higher-levels-check-2026-12-23.md`; written into the note in PR 3435) | a level-n cut goal in the gap before the apex, at a cone whose cell entry has its shape after X | (A) as written would need adjacent shapes | **No clause and no rewriting are needed.** The goal is a multimap (⟦Dⁿ⟧, W ▸ U), so a structure on the list (⟦Dⁿ⟧, W) by plain (lift) on lists. Its value at r is a cell between multimaps out of (L, ⟦Dⁿ⟧, W, R), which is what the cut goal prescribes. The shapes are separated, so no c applies, and the note's §4 row 3 says that the description stays (M). That is the right one here. The rewriting into a cotensor in PR 3435 is still correct. It is needed only to obtain the (κ, m) form, which a cut goal does not ask for. The same holds on the present sheet, since the list case of *Structures in multimaps* already allows cell entries. So G-1 was stronger than needed, and nothing has to be undone |
+
+## Points for the note
+
+- **C-1, Lemma S is a direct instance.** The note's §6 list of what shrinks should add `descent-finite-colimits.md` §2. Under (pairs) the line under Lemma S's proof becomes "⟦Dᵏ⟧ ⊗ I ≃ ⟦Q_{k,1}⟧ by (pairs)".
+- **C-2, the gap of c used.** Every use above has the arrow after the apex and r's shape after X, so it is c_{k,1} for Lemma S and c_{1,j} elsewhere. Only §3.2's mirror needs c_{j,1} with the arrow first. The sentence "the strength is carried by k = 1 or j = 1" in §0 should say that both families are kept: c_{1,j} and c_{k,1} are each other's mirror, and neither follows from the other without a duality the kernel does not have.
+- **C-3, §3.1 step 3 at the boundary.** The step needs c_{1,j} restricted to the boundary to be an equivalence ⟦∂Q_{1,j}⟧ ≃ ∂(1, j). The note gives the induction. One more input is used: {0, 1} ⊗ ⟦Dʲ⟧ ≃ ⟦Dʲ⟧ ⊔ ⟦Dʲ⟧, by the unit and – ⊗ ⟦Dʲ⟧ preserving coproducts. It should be named.
+- **C-4, no consequence needs (A) at a source N ×_P X.** This agrees with the table of `fibrations-from-cells.md` §1. So the note's claim that the restriction "comes out by itself" costs nothing downstream.

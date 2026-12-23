@@ -1,6 +1,6 @@
 # Attack test of the revised prompt semistrict-surface-heads-r7
 
-*Thread "Review the Rocq port", 2026-12-22, ledger S66(c). Subject: `conjectures/outbox/semistrict-surface-heads-r7.md` as merged in PR 1918. Read from the prompt's text alone; the spec was opened only afterwards, to place the defects. Done without comparing notes with the other current tester. All arguments are on paper; nothing was machine-checked.*
+*Thread "Review the Rocq port", 2026-12-22, ledger S66(c). Subject: `archive/conjectures/retired/semistrict-surface-heads-r7.md` as merged in PR 1918. Read from the prompt's text alone; the spec was opened only afterwards, to place the defects. Done without comparing notes with the other current tester. All arguments are on paper; nothing was machine-checked.*
 
 **Verdict: NOT READY.** As written, Q1 has a cheap negative answer (§1), and so does Q2 (§1 and, independently, §2). The first comes from two conditions of the spec that the prompt drops, so it does not touch the kernel. The second comes from (c) and (e) of Q2. Both repairs are short. No attack on Q1 through the formers of §2 succeeded (§3).
 

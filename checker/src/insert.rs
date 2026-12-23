@@ -790,7 +790,7 @@ impl Checker {
     /// p → q (height 1: x : p → q itself, the composite comp_k). Its context
     /// is the sphere of the k-cell type, p′ p w q (left) or p q (right), the
     /// tower s₁ u₁ … s_{i−1} u_{i−1}, x, and then q′ w (right).
-    fn whisk_head(&mut self, k: u32, i: u32, left: bool) -> HeadId {
+    pub(crate) fn whisk_head(&mut self, k: u32, i: u32, left: bool) -> HeadId {
         if i == 1 {
             return self.comp_head(k);
         }

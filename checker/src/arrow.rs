@@ -184,53 +184,216 @@ impl Checker {
         Ok(t)
     }
 
-    /// (arrow) at j = 1: the coherence head over (X⃗, J, Y⃗, A, s, t,
-    /// c : s → t in gap gc, a, b : ( ▸ J), e : a → b) of c[e], and with
-    /// `moved` also (p, κ₀ : c[a] ≡ p, q, κ₁ : c[b] ≡ q): c[e] moved to
-    /// ∂ᵢ(s, t; p, q). The interchanger does the later shape of the word
-    /// first: for c before J (gc = k), s[e] ; c[b] → c[a] ; t[e]; for c
-    /// after J the reverse.
-    fn arrow_head1(&mut self, n: u32, k: u32, gc: u32, moved: bool) -> R<HeadId> {
+    /// The sphere of a cell between multimaps (any gap, any dimension):
+    /// its multimap type and the pairs (s_m, t_m) of its boundary, lowest
+    /// first. A multimap itself has no pairs.
+    pub(crate) fn hsphere(&self, ty: TyId) -> Option<(TyId, Vec<(TmId, TmId)>)> {
+        let star = self.st.star;
+        let mut pairs = vec![];
+        let mut t = ty;
+        loop {
+            if t != star && self.op_parts(t).is_some() {
+                pairs.reverse();
+                return Some((t, pairs));
+            }
+            match self.st.tyd(t) {
+                Ty::Arr(b, x, y) | Ty::Gap(_, b, x, y) if *b != star => {
+                    pairs.push((*x, *y));
+                    t = *b;
+                }
+                _ => return None,
+            }
+        }
+    }
+
+    /// the globular sphere of a multimap type: its source (the list of its
+    /// inputs, or the one input) and its output
+    fn gsph(&mut self, base: TyId) -> R<Vec<TmId>> {
+        let (ins, out) = self.op_parts(base).ok_or("internal: a multimap type")?;
+        let src = if ins.len() == 1 { ins[0] } else { self.mm(Mm::Lst, ins) };
+        Ok(vec![src, out])
+    }
+
+    fn sph_args(&mut self, ty: TyId) -> R<Vec<TmId>> {
+        let (base, pairs) = self.hsphere(ty).ok_or("internal: a cell between multimaps")?;
+        let mut a = self.gsph(base)?;
+        for (x, y) in pairs {
+            a.extend([x, y]);
+        }
+        Ok(a)
+    }
+
+    /// x ; y, the composite of two cells between multimaps along their
+    /// common boundary one dimension down (a globular coherence, read in
+    /// their gap)
+    pub(crate) fn hcomp(&mut self, x: TmId, y: TmId) -> R<TmId> {
+        let tx = self.infer(x)?;
+        let ty = self.infer(y)?;
+        let (b, f, g) = self.cell_parts(tx, "composite")?;
+        let (_, g2, h) = self.cell_parts(ty, "composite")?;
+        if g2 != g {
+            return Err(format!("composite: {} does not end where {} starts", self.pp(x), self.pp(y)));
+        }
+        let mut args = self.sph_args(b)?;
+        let k = args.len() as u32 / 2;
+        args.extend([f, g, x, h, y]);
+        let hd = self.comp_head(k);
+        let t = self.st.tm(Tm::Coh(hd, args));
+        self.infer(t)?;
+        Ok(t)
+    }
+
+    /// x whiskered by w along the boundary of w's source: on the left (w :
+    /// p′ → p, w first) or on the right (w : q → q′, w last), for x a cell
+    /// over p → q at any height
+    pub(crate) fn hwhisk(&mut self, w: TmId, x: TmId, left: bool) -> R<TmId> {
+        let tw = self.infer(w)?;
+        let (c, w0, w1) = self.cell_parts(tw, "whisker")?;
+        let mut tow = vec![];
+        let mut a = self.infer(x)?;
+        let (p, q) = loop {
+            match self.st.tyd(a).clone() {
+                Ty::Arr(b, s0, u0) | Ty::Gap(_, b, s0, u0) if b == c => break (s0, u0),
+                Ty::Arr(b, s0, u0) | Ty::Gap(_, b, s0, u0) if b != self.st.star => {
+                    tow.push((s0, u0));
+                    a = b;
+                }
+                _ => return Err(format!("whisker: {} is not a cell over the type of {}", self.pp(x), self.pp(w))),
+            }
+        };
+        tow.reverse();
+        if (left && w1 != p) || (!left && w0 != q) {
+            return Err(format!("whisker: {} does not meet {}", self.pp(w), self.pp(x)));
+        }
+        let mut args = self.sph_args(c)?;
+        let k = args.len() as u32 / 2;
+        if left {
+            args.extend([w0, p, w, q]);
+        } else {
+            args.extend([p, q]);
+        }
+        for (s0, u0) in &tow {
+            args.extend([*s0, *u0]);
+        }
+        args.push(x);
+        if !left {
+            args.extend([w1, w]);
+        }
+        let hd = self.whisk_head(k, tow.len() as u32 + 1, left);
+        let t = self.st.tm(Tm::Coh(hd, args));
+        self.infer(t)?;
+        Ok(t)
+    }
+
+    /// x with z in the slot k (an mcomp with identities at the other inputs)
+    fn at_slot(&mut self, objs: &[TmId], k: u32, x: TmId, z: TmId) -> R<TmId> {
+        let n = objs.len() - 1;
+        let mut v = vec![x];
+        for (i, &y) in objs[..n].iter().enumerate() {
+            v.push(if i as u32 == k { z } else { self.id(y)? });
+        }
+        let r = self.mcomp_canon(v)?;
+        self.infer(r)?;
+        Ok(r)
+    }
+
+    fn cell_in(&mut self, k: u32, b: TyId, x: TmId, y: TmId) -> TyId {
+        match self.op_parts(b) {
+            Some((ins, _)) if b != self.st.star && (k as usize) < ins.len() => self.st.ty(Ty::Gap(k, b, x, y)),
+            _ => self.st.arr(b, x, y),
+        }
+    }
+
+    /// x[e] for a cell x between multimaps with J in the slot k (x a
+    /// multimap: one mcomp; x a d-cell, d ≥ 1: the head of (arrow) at j =
+    /// d), where e : a → b is an arrow of J
+    pub(crate) fn cyl(&mut self, objs: &[TmId], k: u32, x: TmId, a: TmId, b: TmId, e: TmId) -> R<TmId> {
+        let tx = self.infer(x)?;
+        if tx != self.st.star && self.op_parts(tx).is_some() {
+            return self.at_slot(objs, k, x, e);
+        }
+        let (_, pairs) = self.hsphere(tx).ok_or("(arrow): a cell between multimaps")?;
+        let h = self.arrow_head(objs.len() as u32 - 1, k, pairs.len() as u32, false)?;
+        let mut args = objs.to_vec();
+        for (s0, t0) in pairs {
+            args.extend([s0, t0]);
+        }
+        args.extend([x, a, b, e]);
+        let t = self.st.tm(Tm::Coh(h, args));
+        self.infer(t)?;
+        Ok(t)
+    }
+
+    /// ∂ᵢ for a d-cell c over the sphere `pairs`, with ends ca := c[a] and
+    /// cb := c[b]: the source and target of c[e], from the lax Gray
+    /// cylinder, ∂^ε(c ⊗ e) = ∂^ε c ⊗ e ∪ c ⊗ ∂^{(−1)^d ε} e. As composites:
+    /// source s_{d−1}[e] ; P(c[z⁻]), target P(c[z⁺]) ; t_{d−1}[e], with z⁻
+    /// = b for d odd and a for d even, and P(c[z]) c[z] whiskered at each
+    /// lower dimension m by s_m[e] on the left or t_m[e] on the right (left
+    /// when z = b and m is even, or z = a and m is odd). At d = 1 this is
+    /// s[e] ; c[b] → c[a] ; t[e].
+    fn cyl_bdry(&mut self, objs: &[TmId], k: u32, pairs: &[(TmId, TmId)], ca: TmId, cb: TmId, a: TmId, b: TmId, e: TmId) -> R<(TmId, TmId)> {
+        let d = pairs.len();
+        let mut ye = vec![];
+        for &(s0, t0) in pairs {
+            let se = self.cyl(objs, k, s0, a, b, e)?;
+            let te = self.cyl(objs, k, t0, a, b, e)?;
+            ye.push((se, te));
+        }
+        let pad = |ck: &mut Checker, w0: TmId, zb: bool| -> R<TmId> {
+            let mut w = w0;
+            for m in 0..d.saturating_sub(1) {
+                let left = zb == (m % 2 == 0);
+                w = if left { ck.hwhisk(ye[m].0, w, true)? } else { ck.hwhisk(ye[m].1, w, false)? };
+            }
+            Ok(w)
+        };
+        let zminus_b = d % 2 == 1;
+        let (cm, cp) = if zminus_b { (cb, ca) } else { (ca, cb) };
+        let pm = pad(self, cm, zminus_b)?;
+        let pp = pad(self, cp, !zminus_b)?;
+        let src = self.hcomp(ye[d - 1].0, pm)?;
+        let tgt = self.hcomp(pp, ye[d - 1].1)?;
+        Ok((src, tgt))
+    }
+
+    /// (arrow) at j = d ≥ 1: the coherence head over (X⃗, J, Y⃗, A, the
+    /// sphere u, v, s₁, t₁, …, c : s_{d−1} → t_{d−1} before J, a, b : ( ▸
+    /// J), e : a → b) of c[e] : ∂ᵢ, and with `moved` also (p, κ₀ : c[a] ≡
+    /// p, q, κ₁ : c[b] ≡ q): c[e] moved to ∂ᵢ(…; p, q). The rule checks it.
+    fn arrow_head(&mut self, n: u32, k: u32, d: u32, moved: bool) -> R<HeadId> {
         let star = self.st.star;
         let m0 = Marks::default();
-        // built over fresh variables, then put in level form
         let mut vs: Vec<VarId> = vec![];
-        let mut nv = |ck: &mut Checker, nm: &str, ty: TyId, vs: &mut Vec<VarId>| -> TmId {
+        let nv = |ck: &mut Checker, nm: &str, ty: TyId, vs: &mut Vec<VarId>| -> TmId {
             let v = ck.st.fresh_var(nm, ty, m0);
             vs.push(v);
             ck.st.var(v)
         };
-        let mut lins = vec![];
+        let mut objs = vec![];
         for i in 0..n {
-            lins.push(nv(self, &format!("X{}", i), star, &mut vs));
+            objs.push(nv(self, &format!("X{}", i), star, &mut vs));
         }
         let la = nv(self, "A", star, &mut vs);
-        let lj = lins[k as usize];
-        let sty = self.st.multi(lins.clone(), la);
-        let s = nv(self, "s", sty, &mut vs);
-        let t = nv(self, "t", sty, &mut vs);
-        let cty = if gc == n { self.st.arr(sty, s, t) } else { self.st.ty(Ty::Gap(gc, sty, s, t)) };
-        let c = nv(self, "c", cty, &mut vs);
+        let lj = objs[k as usize];
+        let sty = self.st.multi(objs.clone(), la);
+        objs.push(la);
+        let mut pairs = vec![];
+        let mut below = sty;
+        for m in 0..d {
+            let x = nv(self, &format!("s{}", m), below, &mut vs);
+            let y = nv(self, &format!("t{}", m), below, &mut vs);
+            pairs.push((x, y));
+            below = self.cell_in(k, below, x, y);
+        }
+        let c = nv(self, "c", below, &mut vs);
         let pt = self.st.multi(vec![], lj);
         let a = nv(self, "a", pt, &mut vs);
         let b = nv(self, "b", pt, &mut vs);
         let ety = self.st.arr(pt, a, b);
         let e = nv(self, "e", ety, &mut vs);
-        // x[z]: z in the slot k of x
-        let mut ids = vec![];
-        for &y in &lins {
-            ids.push(self.id(y)?);
-        }
-        let at = |ck: &mut Checker, x: TmId, z: TmId| -> R<TmId> {
-            let mut v = vec![x];
-            for (i, &d) in ids.iter().enumerate() {
-                v.push(if i as u32 == k { z } else { d });
-            }
-            let r = ck.mcomp_canon(v)?;
-            ck.infer(r)?;
-            Ok(r)
-        };
-        let (se, te, ca, cb) = (at(self, s, e)?, at(self, t, e)?, at(self, c, a)?, at(self, c, b)?);
+        let ca = self.at_slot(&objs, k, c, a)?;
+        let cb = self.at_slot(&objs, k, c, b)?;
         let (p, q) = if moved {
             let tca = self.infer(ca)?;
             let tcb = self.infer(cb)?;
@@ -244,11 +407,7 @@ impl Checker {
         } else {
             (ca, cb)
         };
-        let (l, r) = if gc == k {
-            (self.vcomp2(se, q)?, self.vcomp2(p, te)?)
-        } else {
-            (self.vcomp2(p, te)?, self.vcomp2(se, q)?)
-        };
+        let (l, r) = self.cyl_bdry(&objs, k, &pairs, p, q, a, b, e)?;
         let tl = self.infer(l)?;
         let ty = self.st.arr(tl, l, r);
         let map: HashMap<VarId, TmId> = vs.iter().enumerate().map(|(i, &v)| (v, self.st.lvl(i as u32))).collect();
@@ -265,25 +424,34 @@ impl Checker {
         Ok(h)
     }
 
-    /// (arrow) at j = 1: s, t : (X⃗, I, Y⃗ ▸ A), p : s[0] → t[0], q : s[1] →
-    /// t[1], r : ∂ᵢ(s, t; p, q). Returns the slot k of I, the gap gc of
-    /// [p, q, r] : s → t (k when r is s[i] ; q → p ; t[i], k + 1 when r is
-    /// the reverse), the type of s, of p, of q, of r, and of [p, q, r].
-    fn arrow_frame1(&mut self, bi: BrepId, f: &[TmId]) -> R<(Vec<TmId>, TmId, u32, u32, [TyId; 5])> {
+    /// (arrow) at j ≥ 1: s, t parallel (j−1)-cells between multimaps (X⃗,
+    /// I, Y⃗ ▸ A), p : s[0] → t[0], q : s[1] → t[1], r : ∂ᵢ(s, t; p, q).
+    /// Returns X⃗ with A, the slot k of I, the sphere of [p, q, r] (its
+    /// pairs, ending in (s, t)), and the type of p, of q, of r, and of
+    /// [p, q, r].
+    fn arrow_frame1(&mut self, bi: BrepId, f: &[TmId]) -> R<(Vec<TmId>, u32, Vec<(TmId, TmId)>, [TyId; 4])> {
         let (s, t, p, q, r) = (f[0], f[1], f[2], f[3], f[4]);
         let ts = self.infer(s)?;
         let tt = self.infer(t)?;
         if ts != tt {
-            return Err(format!("(arrow), j = 1: s has type {} and t has type {}", self.pp_ty(ts), self.pp_ty(tt)));
+            return Err(format!("(arrow), j ≥ 1: s has type {} and t has type {}", self.pp_ty(ts), self.pp_ty(tt)));
         }
-        let (fins, out) = self.op_parts(ts).filter(|_| ts != self.st.star).ok_or("(arrow), j = 1: s and t are multimaps (higher j: not yet)")?;
+        let (base, mut pairs) = self.hsphere(ts).filter(|_| ts != self.st.star).ok_or("(arrow), j ≥ 1: s and t are multimaps or cells between multimaps")?;
+        pairs.push((s, t));
+        let j = pairs.len();
+        let (fins, out) = self.op_parts(base).unwrap();
         let u = self.st.tm(Tm::Sg(SgK::Car(0), bi, vec![]));
-        let n = fins.len() as u32;
+        let mut objs = fins.clone();
+        objs.push(out);
         let tp = self.infer(p)?;
         let tq = self.infer(q)?;
         let tr = self.infer(r)?;
-        for kk in 0..n {
+        let ups: Vec<TmId> = (1..=3).map(|x| self.st.tm(Tm::Sg(SgK::Up(x), bi, vec![]))).collect();
+        for kk in 0..fins.len() as u32 {
             if fins[kk as usize] != u {
+                continue;
+            }
+            if j >= 2 && self.cell_gap(ts).ok() != Some(kk) {
                 continue;
             }
             let (s0, t0) = (self.arrow_end(bi, s, kk, 1)?, self.arrow_end(bi, t, kk, 1)?);
@@ -294,36 +462,32 @@ impl Checker {
             if !ok(self, tp, s0, t0) || !ok(self, tq, s1, t1) {
                 continue;
             }
-            let si = self.arrow_end(bi, s, kk, 3)?;
-            let ti = self.arrow_end(bi, t, kk, 3)?;
-            let l = self.vcomp2(si, q)?;
-            let rr = self.vcomp2(p, ti)?;
+            let (l, rr) = self.cyl_bdry(&objs, kk, &pairs, p, q, ups[0], ups[1], ups[2])?;
             let tl = self.infer(l)?;
             let fwd = self.st.arr(tl, l, rr);
             let bwd = self.st.arr(tl, rr, l);
             // review R-1: the sheet states j ≥ 1 for the cell before I only;
             // the cell after I is derived (sheet §11, "The other side of I")
-            let gc = if tr == fwd {
-                kk
-            } else if tr == bwd {
-                return Err("(arrow), j = 1: r is the square of a cell after I; the rule is for the cell before I, and the cell after I is derived through j = 0 and j = 1 (sheet, \"The other side of I\")".into());
-            } else {
-                return Err(format!("(arrow), j = 1: r has type {}, expected ∂ᵢ(s, t; p, q) = {} (or its reverse, for the cell after I)", self.pp_ty(tr), self.pp_ty(fwd)));
-            };
-            let cty = if gc == n { self.st.arr(ts, s, t) } else { self.st.ty(Ty::Gap(gc, ts, s, t)) };
-            let mut ins = fins.clone();
-            ins.push(out);
-            return Ok((ins, out, kk, gc, [ts, tp, tq, tr, cty]));
+            if tr == bwd && tr != fwd {
+                return Err("(arrow), j ≥ 1: r has the type of ∂ᵢ reversed, which is the cell after I; the rule is for the cell before I, and the cell after I is derived through j = 0 and j = 1 (sheet, \"The other side of I\")".into());
+            } else if tr != fwd {
+                return Err(format!("(arrow), j = {}: r has type {}, expected ∂ᵢ(s, t; p, q) = {}", j, self.pp_ty(tr), self.pp_ty(fwd)));
+            }
+            let cty = self.cell_in(kk, ts, s, t);
+            return Ok((objs, kk, pairs, [tp, tq, tr, cty]));
         }
-        Err("(arrow), j = 1: p must be a cell s[0] → t[0] and q a cell s[1] → t[1], in the gap of a slot of I".into())
+        Err("(arrow), j ≥ 1: p must be a cell s[0] → t[0] and q a cell s[1] → t[1], in the gap of a slot of I, where s and t are".into())
     }
 
-    /// c[i] moved along κ₀ : c[0] ≡ p and κ₁ : c[1] ≡ q, at j = 1
-    fn arrow_mv1(&mut self, bi: BrepId, objs: &[TmId], k: u32, gc: u32, st: [TmId; 2], c: TmId, p: TmId, k0: TmId, q: TmId, k1: TmId) -> R<TmId> {
+    /// c[i] moved along κ₀ : c[0] ≡ p and κ₁ : c[1] ≡ q, at j ≥ 1
+    fn arrow_mv1(&mut self, bi: BrepId, objs: &[TmId], k: u32, pairs: &[(TmId, TmId)], c: TmId, p: TmId, k0: TmId, q: TmId, k1: TmId) -> R<TmId> {
         let n = objs.len() as u32 - 1;
-        let h = self.arrow_head1(n, k, gc, true)?;
+        let h = self.arrow_head(n, k, pairs.len() as u32, true)?;
         let mut args = objs.to_vec();
-        args.extend([st[0], st[1], c]);
+        for &(x, y) in pairs {
+            args.extend([x, y]);
+        }
+        args.push(c);
         for x in 1..=3 {
             args.push(self.st.tm(Tm::Sg(SgK::Up(x), bi, vec![])));
         }
@@ -333,23 +497,46 @@ impl Checker {
         Ok(t)
     }
 
-    /// c[i] moved along κ₀, κ₁ at j = 1, for the frame f = (s, t, p, q, r)
+    /// x[i] for a cell x between multimaps with an input I, x before it
+    /// (surface `dcyl(x)`): the slot is the I whose gap x is in
+    pub(crate) fn dcyl(&mut self, x: TmId) -> R<TmId> {
+        let bi = self.interval()?;
+        let tx = self.infer(x)?;
+        let (base, pairs) = self.hsphere(tx).ok_or("dcyl: x is a multimap or a cell between multimaps")?;
+        let (ins, out) = self.op_parts(base).unwrap();
+        let u = self.st.tm(Tm::Sg(SgK::Car(0), bi, vec![]));
+        let k = if pairs.is_empty() {
+            ins.iter().position(|&y| y == u).ok_or("dcyl: x has no input I")? as u32
+        } else {
+            let g = self.cell_gap(tx)?;
+            if ins.get(g as usize) != Some(&u) {
+                return Err("dcyl: x is a cell in the gap before an input I".into());
+            }
+            g
+        };
+        let mut objs = ins;
+        objs.push(out);
+        let ups: Vec<TmId> = (1..=3).map(|j| self.st.tm(Tm::Sg(SgK::Up(j), bi, vec![]))).collect();
+        self.cyl(&objs, k, x, ups[0], ups[1], ups[2])
+    }
+
+    /// c[i] moved along κ₀, κ₁ at j ≥ 1, for the frame f = (s, t, p, q, r)
     pub(crate) fn arrow_move1(&mut self, f: &[TmId], c: TmId, k0: TmId, k1: TmId) -> R<TmId> {
         let bi = self.interval()?;
-        let (objs, _, kk, gc, _) = self.arrow_frame1(bi, f)?;
-        self.arrow_mv1(bi, &objs, kk, gc, [f[0], f[1]], c, f[2], k0, f[3], k1)
+        let (objs, kk, pairs, _) = self.arrow_frame1(bi, f)?;
+        self.arrow_mv1(bi, &objs, kk, &pairs, c, f[2], k0, f[3], k1)
     }
 
     /// the three cells' types at j = 1, for c with κ₀, κ₁
     fn arrow_cells_ty1(&mut self, bi: BrepId, f: &[TmId], c: TmId, k0: Option<TmId>, k1: Option<TmId>) -> R<(TyId, TyId, Option<TyId>)> {
-        let (objs, _, kk, gc, [_, tp, tq, tr, _]) = self.arrow_frame1(bi, f)?;
+        let (objs, kk, pairs, [tp, tq, tr, _]) = self.arrow_frame1(bi, f)?;
         let c0 = self.arrow_end(bi, c, kk, 1)?;
         let c1 = self.arrow_end(bi, c, kk, 2)?;
         let t0 = self.st.ty(Ty::Eqv(tp, c0, f[2]));
         let t1 = self.st.ty(Ty::Eqv(tq, c1, f[3]));
         let ti = match (k0, k1) {
             (Some(k0), Some(k1)) => {
-                let m = self.arrow_mv1(bi, &objs, kk, gc, [f[0], f[1]], c, f[2], k0, f[3], k1)?;
+                let m = self.arrow_mv1(bi, &objs, kk, &pairs, c, f[2], k0, f[3], k1)?;
                 Some(self.st.ty(Ty::Eqv(tr, m, f[4])))
             }
             _ => None,
@@ -359,7 +546,7 @@ impl Checker {
 
     fn infer_arrow1(&mut self, k: SgK, bi: BrepId, a: &[TmId]) -> R<TyId> {
         let f = a[..5].to_vec();
-        let (_, _, _, _, [_, _, _, _, cty]) = self.arrow_frame1(bi, &f)?;
+        let (_, _, _, [_, _, _, cty]) = self.arrow_frame1(bi, &f)?;
         let lift = self.st.tm(Tm::Sg(SgK::ArrL, bi, f.clone()));
         let kk0 = self.st.tm(Tm::Sg(SgK::ArrK0, bi, f.clone()));
         let kk1 = self.st.tm(Tm::Sg(SgK::ArrK1, bi, f.clone()));

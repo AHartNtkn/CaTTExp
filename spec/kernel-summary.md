@@ -340,12 +340,7 @@ A multimap t : (X₁, …, Xₙ ▸ Z) is a map out of a list of objects, read a
 (SLOT-coh)   coh over a planar pasting context, at a cell type s ⇒ t of dimension ≥ 2, with the side condition of §2 decided in the free planar multicategory on the context
 ```
 A planar pasting context has objects, single-output multimaps, and cells of one of two kinds: `inv` cells in any slot, where the cells over the multimaps of one hom form a pasting context, which is collapsed to one node; directed cells in last slots of the last tree, in a linear context. Its objects and multimaps are unmarked. With `inv` cells, the condition asks for equal forests after collapsing, with every class and every object on both sides. The type is built only from variables, list objects, slot actions, `coh`, (SLOT-coh) and, over `inv` cells, destructors. Associativity, units, interchange of disjoint slots, the slot action on cells and their higher coherences are instances.
-```
-(SLOT-coh⊗)   coh over Π ⊗ J at a cell type s ⇒ t of dimension ≥ 2, for Π a planar pasting context and J a shape with a derivation in 𝒮, which the rule checks
-```
-𝒮 is generated from pt and [1] by gluing along one object, filling a path with a new arrow and an `inv` 2-cell, and Leibniz (Gray) products, which have a generator for every pair of generators. Every J in 𝒮 realizes to a poset. Π ⊗ J is built entry by entry. Its generators (c, j) are `inv` once j is not an object and c is not one, directed when c is directed and j is an object, and the legs are unmarked. The side condition: J's derivation in 𝒮 is checked; Π alone passes a base test (bare, directed spine, `inv` cells, or `inv` node cells with directed spine cells); the type's heads are allowed, (SLOT-coh⊗) heads over sub-tensors included; the two top faces of the type's projection to Π have equal images in Π's strict device; and Π is the least subcontext containing the variables of that projection.
-
-*S96 (2026-12-23):* (SLOT-coh⊗) is used only by the canonicity proof, for the (HR) cells of the span translation. At J = pt it is (SLOT-coh). It is **removable once Claim H holds** (`notes/hr-without-a-rule.md` §3): then the translation builds (HR) as a meta-operation from base heads, as the smallest case already does by hand.
+(SLOT-coh⊗), the tensored form over Π ⊗ J, is **not a kernel rule** (removed 2026-12-23, S96). The span translation builds every (HR) cell it needs from (SLOT-coh), (CYL-ind) with comp, and `coh` (`notes/hr-without-a-rule.md`, checked).
 
 **Marks on canonical comparisons.**
 ```
@@ -404,7 +399,7 @@ Coherence insertion, tactics and every other producer of kernel terms are untrus
 | §8: multimaps, planar substitution | yes | yes |
 | §8: (SLOT-coh) | at dimension 2, without cells in the context | no |
 | §8: gap marks | only as declared marks; no rule concludes one | no |
-| §8: (SLOT-coh⊗), (A1), (C1′), (a′) | no | no |
+| §8: (A1), (C1′), (a′) | no | no |
 | §9: `trunc n` | no | a filler term at every use: the declared one, or one built from it (T-lim at n ≤ −1, T-cum from registered lemmas); every other derived case is refused. A coherence head's substitution does not keep the filler |
 
 Beyond the kernel, the native checker still decides object marks by a judgment and reads them in (OBJ-k) and (OBJ-seg) (row §4 above), drops a coherence head's `trunc n` filler from its substitution, and takes the pieces of (DESC₀) over groupoids as `cocart` by Lemma G0 without their structure (`checker/README.md`, "What the checker accepts beyond the kernel"). SUB, the separate inverses and η, the (T-init) clause and the truncation witness atoms are gone from it.
@@ -531,4 +526,4 @@ Initial models and objects with truncated homs. Each derivation builds the fille
 
 ### An extension that is not adopted
 
-(SLOT-coh) could admit a third kind of cell, `inv` 2-cells between composites that form an oriented rewriting system without critical pairs (the rewriting form), also accepted as a base test of (SLOT-coh⊗). It is sound at argument level by Claim D, the planar-operad Squier theorem, which is proved and checked (spec §8.1; `notes/slot-coherence.md` §§2.6, 2.8).
+(SLOT-coh) could admit a third kind of cell, `inv` 2-cells between composites that form an oriented rewriting system without critical pairs (the rewriting form). It is sound at argument level by Claim D, the planar-operad Squier theorem, which is proved and checked (spec §8.1; `notes/slot-coherence.md` §§2.6, 2.8).

@@ -61,4 +61,4 @@ For example, glue two points by an arrow. The input is just a map $h:U\to V$. Th
 
 ---
 
-[Derivation and implementation notes](descent-notes.md) give the exact section and pullback tests, the construction of $G$ and the translation back to the current rule.
+[Derivation and implementation notes](descent-by-lifting-notes-2026-12-23.md) give the exact section and pullback tests, the construction of $G$ and the translation back to the current rule.

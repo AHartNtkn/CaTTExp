@@ -245,8 +245,8 @@ with u, v built from the earlier entries. A *structure* σ on A is an instance o
 
 | Sign | Condition on the entries | Universal structure |
 |---|---|---|
-| + | X occurs in each target T only through limits (`lim`) | the first one |
-| − | each source S contains X linearly, and each target is over Γ | the last one |
+| + | X occurs in each source and each target only through limits (`lim`) | the first one |
+| − | each source S contains X linearly, where the free groupoid \|X\| counts as linear, and each target is over Γ (wider in §6.3) | the last one |
 
 ```
 (form)     U_Σ : ⋆,   υ : Σ[U_Σ]
@@ -307,7 +307,7 @@ An open term is one more entry of the signature, and a morphism of structures re
            h : σ → τ a morphism of structures         ⟹   nat_c(h) : c[σ] ; T(h)  ≡  S(h) ; c[τ],   and one level up for a cell
 (nat-β)    σ a structure                              ⟹   nat_c(1_σ)  ≡  the coherence cell  c[σ] ; T(1) ≡ S(1) ; c[σ]
 ```
-S and T are expressions on which a map acts. c may contain anything, opaque definitions included.
+The context of c is exactly Γ, Σ. With a further variable such as p : ⊤ → X the conclusion could not be stated. S and T are expressions on which a map acts. c may contain anything, opaque definitions included.
 
 **Uniqueness is derived.** [–] is itself an open term: over the variable structure it is a map U_Σ → X. For any morphism h : υ → σ, (nat) gives [υ] ; h ≡ [σ], and [υ] ≡ 1, so h ≡ [σ]. At the last structure it is the same with the arrows reversed. That this is a cell of morphisms is (nat) for the cells that make up [–].
 
@@ -328,8 +328,12 @@ S and T are expressions on which a map acts. c may contain anything, opaque defi
 *Why h is a morphism of Σ_σ.*
 - At τ_d it is h_d. At h it is 1 ; h ≡ h.
 - At h_d, d an operation, both sides are h_d once, pasted with T(1) ; T(h) ≡ T(h) and S(1) ; S(h) ≡ S(h). So a coherence and the functoriality of S and T fill it.
-- At h_r, r : u → v a cell, both sides are h_r once. Its ends contain the naturality cells of u and v, over Σ on one side and over Σ_σ on the other, and these have to be compared. When u and v pass only through `lim` expressions, both are built by the same recursion on the term (§6, last paragraph), and they agree.
-- *Open:* a signature whose cells have ends that contain other terms, such as opaque ones. There the comparison is again a case of the lemma, for a signature that is not smaller, so induction does not close it. It would follow from one more property, that nat does not change when the signature is extended. The condition on the terms inside a signature stays until this is settled. It is no condition on c.
+- At h_r, r : u → v a cell, both sides are h_r once. Its ends contain the naturality cells of u and v, over Σ on one side and over Σ_σ on the other, and these have to be compared. Go by induction on the entries. Let Σ′ be the part of Σ before r. By induction there is a morphism m from 1_σ to h over Σ′_σ.
+  - *Two parallel cells P(h), Q(h) over Σ′_σ that agree at 1_σ agree at h.* Their difference is a loop over Σ′_σ. (nat) for it along m carries it to its value at 1_σ. This is the argument of the lemma again, but only for Σ′, so nothing is circular.
+  - The naturality cells to be compared are such pairs, one dimension after the other. At 1_σ they agree by (nat-β). For this m has to be the identity morphism at h = 1_σ. If the chosen filler F(h) at an entry is not, replace it by F(h) corrected by F(1_σ)⁻¹ ; T(h).
+- So the terms inside a signature need no condition. They may contain opaque definitions, or pass through X\X.
+
+*Status.* The induction for h_r is new here and unread. The earlier version of the lemma, for `lim` targets, was read and holds (`reviews/binder-and-one-rule-check-2026-12-23.md` §6.1).
 
 In particular nat at an entry d is h_d, since h_d is a candidate and is trivial at 1_σ. And nat_c([υ]) is the cell that (unit) gives, by moving (nat-β) at υ along [υ] ≡ 1. So the version at [υ] follows from this one.
 
@@ -342,7 +346,7 @@ In particular nat at an entry d is h_d, since h_d is a candidate and is trivial 
 
 *From BREP to this rule.* (unit) and uniqueness are Proposition B.1 of `binder-representability.md`. For (nat):
 - Suppose first that S is over Γ and T = X. Then c[σ] ; h ≡ Λc ; π_σ ; h ≡ Λc ; π_τ ≡ c[τ], by β, (BREP-cone) and β.
-- For T a `lim` expression use BREP with that cone target.
+- For T a `lim` expression, split T into its legs. A leg into a sort is the case before, with cotensors moved to the source. A leg into an object K over Γ says c[σ] ≡ c[τ]: add a sort Z with an entry j : K → Z, and take Z := K, j := 1 in both models. (Correction from the check, §3.2. The cone rule for a general target is not on the sheet.)
 - For S over the sorts, work over a context with an object V, and add an entry w : V → S to Σ. It is allowed, since S is `lim`. The case before applies to w ; c, which has its source V over the context. Take V := S(σ) and the models (σ, 1) and (τ, S(h)). The result is c[σ] ; T(h) ≡ S(h) ; c[τ].
 - (nat-β) is clause (C3) of `binder-representability.md` §2: the cone cell along an identity is the identity. BREP needs that clause too, and there it is stated as a coherence condition of the cone. ∎
 
@@ -380,9 +384,14 @@ So the rule keeps all the strength of the binder, and says apart what BREP says 
 | Coinductive objects | no | no | yes |
 | Clauses | form, leg, cone, intro, β, uniqueness | six | form, lift, unit, (nat), (nat-β) |
 
-**I recommend the last one, once two things have been read:** that (nat) is true at sign −, and the soundness argument of §6.3. If (nat) fails at sign −, it can be kept for the first structure only, and the rule is still as strong as BREP.
+**I recommend the last one.** Three readings support it, all at argument level:
+- (nat) holds at the last structure, by the argument of Theorem R (`reviews/first-or-last-structure-check-2026-12-23.md` §1). Theorem R still needs its cases for the new descent operations.
+- Last structures exist for `lim` targets, streams included (§§2, 4 there).
+- The proposition of §6.2 holds in both directions, and every use of the binder is covered (`reviews/binder-and-one-rule-check-2026-12-23.md` §§3.2, 6.1).
 
-*A condition to add to §6.* The type of a morphism has to say how a boundary u moves along h. So the terms inside a signature may pass only through `lim` expressions and objects over Γ (`ad-hoc-primitives.md` §2.2). At sign − the terms on the side of the apex are the natural maps S(W) → S′(W).
+Still open: canonicity with (nat) and last structures.
+
+*The condition on terms inside a signature.* The type of a morphism has to say how a boundary u moves along h. With (nat) this is nat_u(h), over the entries before. So only the types of these terms are restricted, to `lim` expressions, and the terms are free (the check, §3.4). Without (nat) the terms too may pass only through `lim` expressions, and an opaque definition is not allowed.
 
 ## 7. The four comparisons
 

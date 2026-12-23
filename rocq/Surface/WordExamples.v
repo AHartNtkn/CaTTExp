@@ -150,7 +150,7 @@ Proof. apply check_ctx_sound. vm_compute. reflexivity. Qed.
 (* 1_x ; f = f holds in T, and the two words have one normal form. *)
 Example tri_unit : word_eq tri_ctx (in_sig pure tri_ctx) (raw tri_cell (One (Leaf Tx) * Leaf Tf)) (raw tri_cell (Leaf Tf)).
 Proof.
-  assert (typed : forall e, composites (adim tri_cell) e -> exact tri_cell e -> in_sig pure tri_ctx (raw tri_cell e)).
+  assert (typed : forall e, NormalFormSound.composites (adim tri_cell) e -> exact tri_cell e -> in_sig pure tri_ctx (raw tri_cell e)).
   { intros e c. apply (words_wf pure ltac:(intros []) ltac:(intros []) tri_cell tri_face tri_ctx tri_wf); auto; [apply tri_words|]. intros []; (apply wf_var; [apply tri_wf|reflexivity]). }
   apply word_law.
   - apply word_comp; [unfold composable; cbn; auto|apply word_one|]; now apply word_var.

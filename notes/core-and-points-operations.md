@@ -1,6 +1,6 @@
 # Two finite operations that give back the core and the tests at points
 
-*2026-12-23, ledger E28. Thread "Check the strict inner interchange proof". Argument level. §§1, 2, 2A are checked (`reviews/core-and-points-operations-s1-2-check-2026-12-23.md`, `reviews/full-by-image-check-2026-12-23.md`), §2C is checked (`reviews/wanted-results-and-core-2c-check-2026-12-23.md`), with its points C1, C3, C4, A2, A3 and A6 applied here afterwards. Proposals, not rules. They answer O2–O4 of `without-fibration-types.md` §5. I = ⟦D¹⟧, [I, X] is the lax cotensor.*
+*2026-12-23, ledger E28. Thread "Check the strict inner interchange proof". Argument level. §§1, 2, 2A are checked (`reviews/core-and-points-operations-s1-2-check-2026-12-23.md`, `reviews/full-by-image-check-2026-12-23.md`), §2C is checked (`reviews/wanted-results-and-core-2c-check-2026-12-23.md`), with its points C1, C3, C4, A2, A3 and A6 applied here afterwards. The condition on cone sources is also checked in `reviews/linear-signatures-and-groupoid-clause-check-2026-12-23.md`. Proposals, not rules. They answer O2–O4 of `without-fibration-types.md` §5. I = ⟦D¹⟧, [I, X] is the lax cotensor.*
 
 ## 0. Outcome
 
@@ -205,10 +205,9 @@ One rule covers them: *an entry may have as its source a construction S(W) that 
 >
 > **Claim.** If Δ(W) is linear, then W ↦ μΔ(W) preserves colimits. So e : μΔ(W) → T is an allowed entry.
 
-*Argument.*
-- Each L preserves colimits in W and in X. For ⊗ this is the residuals, for A × L it is (C1′), for L ×_G A it is that pullback along a map to a groupoid preserves colimits.
-- Take the operations on X alone. Each is unary in X, so the free-algebra monad is a coproduct, over chains of operations, of composites of functors that preserve colimits. So it preserves colimits, and **for this reason** colimits of algebras are computed on X. For an operation with two inputs X × X → X this fails. A cell between two maps out of L(X) only adds a quotient, or a free cell on L(X) ⊗ D¹, of the same kind.
-- The algebras that are `grpd_k` are closed under these colimits, because `grpd_k` objects are closed under colimits. So they form a localisation, and the free ones still preserve colimits in W. The operations with source L(W) are maps out of L(W) into the free algebra, which again preserves colimits. ∎ (argument level)
+*Proof:* `reviews/linear-signatures-and-groupoid-clause-check-2026-12-23.md` §2, for presentable models, without a formula for the free algebra. In short: each operation is unary in X, so colimits of algebras are computed on X. For an operation X × X → X this fails.
+
+*For L ×_G A,* the apex W, or the sort X, is an object **over G**, and the limit is formed over G. The map to G is part of the base and is not an entry of Δ. (An entry X → G would not be linear.)
 
 *Examples.* |W| has one operation W → X and the datum. A × W is given by m with source A ⊗ W, and cells. A ⊔ W is not linear, since the source of A → X does not contain W or X.
 
@@ -272,7 +271,7 @@ Both are conditions on contexts of the kind CaTT has.
 
 ### Text for the spec (draft)
 
-> **Sources over the apex.** An entry of a cone over W may be e : S(W) → T, where S(W) = μ(X; Δ) and every entry of Δ has the target X and is *linear* or an *inversion*. Linear: its source is built from exactly one occurrence of W or X by A ⊗ –, – ⊗ A, A × –, and – ×_G A over a groupoid G, with A and G not mentioning W or X. For – ×_G A the map to G is an earlier entry. Inversion: for a pasting context K over X and a cell t : u → v of K, the pair c : u ≡ v, r : |c| ≡ t. When Δ has only the operation that makes S(W) one of A ⊗ W, W ⊗ A, A × W, W ×_G A, the source is written in that way.
+> **Sources over the apex.** An entry of a cone over W may be e : S(W) → T, where S(W) = μ(X; Δ) and every entry of Δ has the target X and is *linear* or an *inversion*. Linear: its source is built from exactly one occurrence of W or X by A ⊗ –, – ⊗ A, A × –, and – ×_G A over a groupoid G, with A and G not mentioning W or X. For – ×_G A, the apex W (or X) is an object over G, with its map to G given earlier in the cone or as the base of the sort, and not as an entry of Δ. Inversion: for a globular pasting context K over X and a cell t : u → v of K, the pair c : u ≡ v, r : |c| ≡ t. When Δ has only the operation that makes S(W) one of A ⊗ W, W ⊗ A, A × W, W ×_G A, the source is written in that way.
 >
 > **Groupoids.** G is a groupoid if it has the entries (f : x → y in G) ⊢ c_f : x ≡ y, r_f : |c_f| ≡ f. The free groupoid on W is |W| := μ(X; η : W → X; c; r).
 >

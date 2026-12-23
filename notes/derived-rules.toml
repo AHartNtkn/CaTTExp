@@ -301,9 +301,17 @@ proof = "spec/08-closed-structure.md"
 # ---------------------------------------------------------------- transport and fibrations (sheet §11)
 
 [[rule]]
+name = "algebra form of Fib"
+proof = "notes/fib-two-forms-agree.md"
+[rule.uses]
+"lift" = "κ and ρ are terms by (lift) at an arrow."
+"unit" = "κ ; w and η(a₀) have joined components, so they are joined by (unit)."
+
+[[rule]]
 name = "tr"
 proof = "notes/descent-from-algebras.md"
 [rule.uses]
+"algebra form of Fib" = "That form agrees with the one of this section"
 "lift" = "tr_c : c₀*E → c₁*E over B is (b, e) ↦ α(e, ĉ b), that is, α ∘ ⟨pr_E, ĉ ∘ pr_B⟩"
 "coh" = "It is [⟦D¹⟧, α] ∘ κ ∘ ⟨pr_E, ĉ⟩, followed by a⁻¹ at its source."
 
@@ -324,12 +332,14 @@ proof = "notes/descent-from-algebras.md"
 name = "base-change"
 proof = "notes/descent-from-algebras.md"
 [rule.uses]
+"algebra form of Fib" = "That form agrees with the one of this section"
 "lift" = "α_f := ⟨ cod, α ∘ T_f ⟩ : T(f*E) → Y ×_X E"
 
 [[rule]]
 name = "DJ-cocart_L"
 proof = "notes/descent-from-algebras.md"
 [rule.uses]
+"algebra form of Fib" = "That form agrees with the one of this section"
 "coh" = "All three cells are coherences of the cotensor"
 
 [[rule]]

@@ -537,7 +537,7 @@ conditions = [
 
 [[rule]]
 name = "tr"
-read = "580f159c75a0"
+read = "bfa38a5189ef"
 proof = "notes/descent-from-algebras.md"
 proves = "### 2.2 Transport along a lax cell (was (FIB-tr) with (tr-lift))"
 conditions = [
@@ -564,7 +564,7 @@ conditions = [
 
 [[rule]]
 name = "base-change"
-read = "197745237000"
+read = "d65019e7bc68"
 proof = "notes/descent-from-algebras.md"
 proves = "### 2.3 Base change"
 conditions = [

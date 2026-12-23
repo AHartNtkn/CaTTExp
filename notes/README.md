@@ -62,6 +62,7 @@ The notes in this folder are **live**: the spec, a proof we rely on, the checker
 - [fibrations-by-lifts-sheet-text.md](fibrations-by-lifts-sheet-text.md): every place in the sheet and the descent notes that uses ρ, min, i, a or u of a fibration, with the replacement text for the form by lifts; Proposition B needs a new step (unread).
 - [fib-as-adjunction.md](fib-as-adjunction.md): superseded by the form by lifts; the counterexamples to the earlier forms of Fib(X), and u from ℓ and c.
 - [connections-from-descent.md](connections-from-descent.md): why the present rules do not seem to give the connections of ⟦D¹⟧ and their laws; superseded by (lift) at cells (S113).
+- [fib-two-forms-agree.md](fib-two-forms-agree.md): Fib(X) by lifts, as on the sheet, agrees with the older form by an algebra, so the descent proofs carry over (S113, unread).
 - [descent-forms-translation.md](descent-forms-translation.md): the two forms of descent translate into each other, and soundness, Theorem R and canonicity carry over (S109, unread).
 - [descent-comparison-form.md](descent-comparison-form.md): descent as (universal) and (effective) at T = →, proved, with a corrected statement (S109; checked). It does not give the lax square (S113).
 - [groupoid-on-the-right.md](groupoid-on-the-right.md): **a groupoid on the right commutes with everything**: D¹ ⊗ U ≃ D¹ × U, and cells into a groupoid are constant in every slot, derived from gluing, (gen), (img) and (C1′), with no test at points (S106; checked).

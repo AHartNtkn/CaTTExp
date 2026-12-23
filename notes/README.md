@@ -160,6 +160,8 @@ The notes in this folder are **live**: the spec, a proof we rely on, the checker
 - [kernel-soundness.md](kernel-soundness.md): soundness of the whole kernel, and conservativity by gluing (E11, C5⁺).
 - [desc-cell-match.md](desc-cell-match.md): the kernel's cells of Fib(S) and Desc^μ are the ones the descent theorems are about (S59(a), E11).
 - [inv-certificates-uses.md](inv-certificates-uses.md): which derivations rest on a cyclic certificate for `inv` (none in the kernel), and the condition that would exclude them (S95).
+- [cocart-as-comma-algebras.md](cocart-as-comma-algebras.md): cocartesian fibrations are the maps with α : p ↓ X → E, a unit cell and Inv(α·ρ), in every dimension (via Gepner–Heine); maps are those with Inv of the canonical comparison (E29; argument level, checked, revised after the check).
+- [descent-universality-and-circle.md](descent-universality-and-circle.md): universality as a lemma of (DESC-po) and (DESC-lax), and ΩS¹ ≃ ℤ from (DESC-po) by encode–decode (S108; argument level, unchecked).
 - [localisation-from-descent.md](localisation-from-descent.md): (LOC-fib)'s four conclusions, derived from descent along cartesian fibrations and transport on the lax comma (E32; argument level, checked).
 - [why-primitive.md](why-primitive.md): for each rule and clause of the kernel, a model that separates it, the open attempt to derive it, or that nobody has tried (E34; new results unchecked).
 - [uniform-kernel-from-literature.md](uniform-kernel-from-literature.md): what the published type theories do for each kind of kernel rule, and four proposals: signatures and cones as contexts without labels, FULL as an instance of BREP, certificates by corecursion, one form for all formers (E34; unchecked).

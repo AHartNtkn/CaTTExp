@@ -1,6 +1,6 @@
 # Coherence for one bicategory and for one tricategory, without a universe (C6, C17)
 
-*2026-12-23, ledger S125. "List wanted results from the literature", at the coordinator's request. By hand, argument level. Unread.*
+*2026-12-23, ledger S125. "List wanted results from the literature", at the coordinator's request. By hand, argument level. **Read, holds** (`reviews/strictification-without-a-universe-check-2026-12-23.md`), with S-1 to S-4 to write in.*
 
 ## 0. Outcome
 
@@ -73,5 +73,5 @@ These go into `tools/row_dependencies.py` when the proofs are read, as the scrip
 
 | Item | Owner |
 |---|---|
-| A reading of §§2 to 4, above all steps 3, 4 and 6 of Theorem 2 | asked of the coordinator |
+| A reading of §§2 to 4, above all steps 3, 4 and 6 of Theorem 2 | done, `reviews/strictification-without-a-universe-check-2026-12-23.md` |
 | The two lines in `tools/row_dependencies.py` after the reading | "List wanted results from the literature" |

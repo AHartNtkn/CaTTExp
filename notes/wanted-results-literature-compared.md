@@ -272,7 +272,7 @@ All sources are objects over the context, so this is a first signature. For n-ca
 | C3 | Bicategorical pasting theorem | on the list | The coherence rule: a pasting diagram has a composite, unique up to ≡ |
 | C4 | Whitehead theorem for bicategories: biequivalence is local equivalence and essential surjectivity | on the list | The row on objects and homs, at n = 2 |
 | C5 | Bicategorical Yoneda lemma | on the list | The row of the same name |
-| C6 | Every bicategory is biequivalent to a 2-category (**U** in the usual proof) | derivable | `strictification-without-a-universe.md`, Theorem 1, unread: for one given bicategory, with lists of arrows as 1-cells. The usual sets of objects and arrows are part of the hypothesis |
+| C6 | Every bicategory is biequivalent to a 2-category (**U** in the usual proof) | derivable | `strictification-without-a-universe.md`, Theorem 1, **read, holds** (`reviews/strictification-without-a-universe-check-2026-12-23.md`): for one given bicategory, with lists of arrows as 1-cells. The usual sets of objects and arrows are part of the hypothesis |
 | C7 | Fibrations inside a 2-category, as pseudo-algebras for the slice 2-monad | derivable | `cocart-as-comma-algebras.md` |
 | C8 | The Grothendieck construction is a lax colimit | on the list | The row of the same name |
 | C9 | The Grothendieck construction is a 2-equivalence (**U**) | universe | J3 |
@@ -283,8 +283,8 @@ All sources are objects over the context, so this is a first signature. For n-ca
 | C14 | Weighted bilimits; comma objects, inserters, equifiers; construction from products, inserters, equifiers | derivable | Weighted limits in an object are cones. That products, inserters and equifiers are enough is a comparison of cones Written out: `sketched-rows-written-out.md` §6.2, read |
 | C15 | Yoneda structures and 2-toposes, with a discrete-opfibration classifier (**U**) | universe | J8 |
 | C16 | Biadjunctions and biequivalences improve to coherent ones (swallowtail equations) | derivable | Gurski's proof is a finite calculation with cells, so it is a term. Not written Written out: `sketched-rows-written-out.md` §16.2, read |
-| C17 | Coherence for tricategories: every tricategory is triequivalent to a Gray-category (**U** in the usual proof) | derivable | The same note, Theorem 2, unread |
-| C18 | Bicat is not triequivalent to Gray (**U**) | universe | J9. The theorem compares the tricategories of all bicategories and of all 2-categories. The fact behind it, for two given 2-categories: Proposition 3 of `strictification-without-a-universe.md`, unread |
+| C17 | Coherence for tricategories: every tricategory is triequivalent to a Gray-category (**U** in the usual proof) | derivable | The same note, Theorem 2, **read, holds** (same review) |
+| C18 | Bicat is not triequivalent to Gray (**U**) | universe | J9. The theorem compares the tricategories of all bicategories and of all 2-categories. The fact behind it, for two given 2-categories: Proposition 3 of `strictification-without-a-universe.md`, **read, holds** (same review) |
 | C19 | Bicategories form a tricategory (**U**) | universe | J9. The composition operations for variable objects are coherences and the function objects |
 | C20 | Double categories; framed bicategories (equipments); their equivalences | derivable | As definitions: a category object in categories, that is a family over the opposite of Δ with the Segal condition. For examples see §2.5 Written out: `sketched-rows-written-out.md` §17.3, read |
 | C21 | The framed bicategory of monoids and bimodules, Mod(D) | derivable | The bicategory of algebras and bimodules: `objects-from-homs.md` §2.3, read |
@@ -431,7 +431,7 @@ The forms without a universe are those of `wanted-results-literature.md`, sectio
 | J4 | the adjoint exists for a given functor with a given solution set | derivable for 1-categories, as A6. For ∞-categories `remaining-literature-rows.md` §1, read, holds |
 | J5 | descent for a given family | on the list |
 | J6 | a family over ⟦D¹⟧ is a functor between its two fibres | derivable, descent at → |
-| J7 | one given bicategory is presented by a strict 2-category, and one given tricategory by a Gray-category | derivable: `strictification-without-a-universe.md`, unread. So C6 and C17 have left the list |
+| J7 | one given bicategory is presented by a strict 2-category, and one given tricategory by a Gray-category | derivable: `strictification-without-a-universe.md`, **read, holds**. So C6 and C17 have left the list |
 | J8 | Yoneda for the families that are given | on the list |
 | J9 | the operations on functors and transformations, for variable categories | on the list, function objects and coherence. For C18: two given 2-categories and a functor between them that is not equivalent to a strict one (the same note, Proposition 3, unread) |
 | J10 | the four variances, one family at a time | derivable, as D7 |
@@ -455,5 +455,5 @@ The forms without a universe are those of `wanted-results-literature.md`, sectio
 | J. The rows that nobody owned: **done**, `remaining-literature-rows.md` and `last-literature-rows.md` (both read) | A6, A20, B5, D2, D5, D12, D31, E6, E12, E16, E18, J4 | readers named by the coordinator |
 | K. The rows that were only sketched: **all written**, `sketched-rows-written-out.md` | those rows | "List wanted results from the literature" |
 | I. Whitehead's theorem without truncation: **derived** from (fill), assumption 10 since S137 (`reviews/whitehead-by-coinduction-reading-2026-12-23.md`, read) | F11 | "Check the strict inner interchange proof" |
-| L. Coherence for one bicategory and one tricategory: **written**, `strictification-without-a-universe.md`. Left: a reader | C6, C17 | the coordinator is asked to name the reader |
+| L. Coherence for one bicategory and one tricategory: **written and read**, `strictification-without-a-universe.md` (`reviews/strictification-without-a-universe-check-2026-12-23.md`) | C6, C17 | done |
 | M. The forms J13 and J14 | D35, E19 | "List wanted results from the literature", low priority |

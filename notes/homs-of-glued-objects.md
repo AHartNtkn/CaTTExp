@@ -1,18 +1,20 @@
 # Homs of a glued object: one lemma
 
-*2026-12-23, ledger E28. Thread "Check the strict inner interchange proof", at the coordinator's request. Argument level, **unchecked**. "Fibration" is the finite telescope of `descent-from-algebras.md` §1, with an action α. Descent is (DESC-po) and (DESC-lax) of `descent-from-algebras.md` §3.2, with their levels k ≥ 1: along an arrow of the shape the glue is an arbitrary map, along a cell of type ≡ it is an equivalence.*
+*2026-12-23, ledger E28. Thread "Check the strict inner interchange proof", at the coordinator's request. Argument level, **checked** (`reviews/homs-of-glued-objects-check-2026-12-23.md`), with its points applied here. "Fibration" is the finite telescope of `descent-from-algebras.md` §1, with an action α. Descent is (DESC-po) and (DESC-lax) of `descent-from-algebras.md` §3.2, with their levels k ≥ 1: along an arrow of the shape the glue is an arbitrary map, along a cell of type ≡ it is an equivalence.*
 
 ## 0. Outcome
 
 > **In words.** Let C be made by gluing. The arrows of C out of a point s, with all their targets, are the *free* family over C with one element at s. By descent a family over C is a list of pieces with glue maps. So the homs of C are an initial model, whose operations are the glue maps. To compute homs, compute that initial model.
 
-It gives ΩS¹ ≃ ℤ, words in a free group, paths in a graph, disjoint coproducts, homs of a suspension, and homs of a pasting diagram. With descent in stages it gives effective quotients of sets (§3.10). It does not give the classifying results. The table is in §4.
+It gives ΩS¹ ≃ ℤ, words in a free group, paths in a graph, disjoint coproducts, homs of a suspension, and homs of a pasting diagram. With descent in stages it gives effective quotients of sets (§3.10). The classifying results and the other rows are in `wanted-rows-derivations.md`. The table is in §4.
 
 ## 1. The lemma
 
 > **Lemma 1 (encode–decode).** Let s : ⊤ → C, let E → C be a fibration and e a point of E_s. Suppose that for every fibration F → C, in every context, evaluation at e is an equivalence from maps of fibrations E → F to points of F_s. Then transport of e gives an equivalence s ↓ C ≃ E over C. So Hom_C(s, c) ≃ E_c for c : ⊤ → C.
 
 *Proof.* s ↓ C is the free fibration on s : ⊤ → C (`descent-from-algebras.md` §2.1), so it has the same property with the point 1_s. Two fibrations with the same property are equivalent, by the usual two maps and two uniqueness cells. The map s ↓ C → E sends (c, u) to α(e, u). ∎
+
+**For a family of sources.** The lemma holds in the same way for s : W → C with any W, with W ↓ C in place of s ↓ C, and e : W → E over s. It is needed in this form when all sources are taken at once, as in 3.5 for graphs and in 3.6. A statement at a generic point would not give the family. (H2 of the check.)
 
 It uses no descent. Descent is used to find E and to check the property.
 
@@ -31,20 +33,21 @@ The pullbacks of F_V to P are fibrations over P, because they are pulled back fr
 
 > **Theorem 2.** Let s : ⊤ → V. Let H be the initial model
 >
->     H := μ( X over V;   e : ⊤ → X over s;   x ↦ p·x : P ×_a X → X over b;   r·x : R ×_{a′} X → X over b′, an equivalence over R ).
+>     H := μ( X over V;   e : ⊤ → X over s;   x ↦ p·x : P ×_a X → X over b;   r : R ×_{a′} X → R ×_{b′} X over R, an equivalence ).
 >
 > Then the fibre of H at c : ⊤ → V is Hom_C(v s, v c).
 
 *Proof.* The operations of H are the data of a fibration E over C, by descent. A map of fibrations E → F is a map H → F_V over V that commutes with the operations. By initiality it is given by the image of e, a point of F_s. Now use Lemma 1. ∎
 
 *Remarks.*
+- For all sources at once, take W := V and e : V → X over 1_V. Then H ≃ V ×_C [I, C] ×_C V.
 - The action of P is arbitrary, and in general does not preserve lifts over P. That is why the glue along an arrow has to be an arbitrary map.
 - H is an ordinary initial model with a sort over a base, which the kernel has.
 - The product P ×_a X appears, and not P ⊗ X, because F_V is constant along the cells of P.
 
 ## 3. Consequences
 
-**3.1 ΩS¹ ≃ ℤ.** V = ⊤, P = ∅, R = ⊤. Then H = μ(X; e; an equivalence X ≃ X). This is the definition of ℤ in spec §9. ∎
+**3.1 ΩS¹ ≃ ℤ.** V = ⊤, P = ∅, R = ⊤. Then H = μ(X; e; an equivalence X ≃ X). This is the definition of ℤ in spec §9. S¹ is a groupoid, by recursion into its core, so the arrows x → x are the loops x ≡ x. The check writes the example out, and shows that composition of loops is addition. ∎
 
 **3.2 Free groups.** V = ⊤, P = ∅, R = A a set. H is the initial object with a point and an equivalence for each a in A: the words. The loops of the wedge of A circles are H. *Not included:* that H is the set of reduced words, which is a computation with H.
 
@@ -60,7 +63,7 @@ The pullbacks of F_V to P are fibrations over P, because they are pulled back fr
 
 The same argument for a graph with sets V and P gives: **a free category on a graph is a category**, since paths form a set by 3.8.
 
-**3.6 Coproducts are disjoint.** Take C = A ⊔ B with A, B **any** objects, and s in A. By descent a fibration over A ⊔ B is a pair of fibrations. Let E be (s ↓ A, ∅). Maps E → F are maps s ↓ A → F_A, so points of F_s. By Lemma 1, Hom_C(s, a) ≃ Hom_A(s, a), and Hom_C(s, b) ≃ ∅. ∎ In particular 0 ≠ 1.
+**3.6 Coproducts are disjoint.** Take C = A ⊔ B with A, B **any** objects, and s in A (or s := the inclusion of A, for all sources at once). By descent a fibration over A ⊔ B is a pair of fibrations. Let E be (s ↓ A, ∅). Maps E → F are maps s ↓ A → F_A, so points of F_s. By Lemma 1, Hom_C(s, a) ≃ Hom_A(s, a), and Hom_C(s, b) ≃ ∅. ∎ In particular 0 ≠ 1.
 
 **3.7 ℕ, ℤ and Bool are sets.** Bool: 3.6. For ℕ:
 1. ℕ ≃ ⊤ ⊔ ℕ, from recursion alone.
@@ -99,7 +102,7 @@ All entries have a sort as target and sources that are limits, so this is an ord
 
 > **Claim, for every n.** (a) T_n → A × X_n is monic. (b) ρ : R(a, a′) → T_n(a, j a′) is an equivalence. (c) If T_n(a′, x), then R(a, a′) and T_n(a, x) imply each other.
 
-*Proof by induction on n.* The claim says that certain maps are equivalences or exist into a monic family, so it is a locus in ℕ as in 3.7. It is enough that it holds at 0 and passes from n to n + 1.
+*Proof by induction on n.* The locus is made in two stages, first (a) and (b), then (c) over it, since (c) is an Inv only once T_n is monic. The claim says that certain maps are equivalences or exist into a monic family, so it is a locus in ℕ as in 3.7. It is enough that it holds at 0 and passes from n to n + 1.
 - *n = 0.* From recursion alone, X₀ is A and T₀ is R. (c) is symmetry and transitivity.
 - *n + 1.* From recursion alone, X_{n+1} is the object glued from X_n and A along T_n, by g. T_{n+1} is the family over A × X_{n+1} freely generated by ρ, i_T and the relation.
   1. Glue a family E over A × X_{n+1} from T_n(a, –) over X_n and R(a, –) over A. The glue over T_n is, at t in T_n(a′, x), the equivalence of propositions R(a, a′) ≃ T_n(a, x) of (c). This is (DESC-po).
@@ -108,8 +111,8 @@ All entries have a sort as target and sources that are limits, so this is an ord
   4. (c) holds on both pieces: on X_n by induction, on A by symmetry and transitivity. ∎
 
 **The quotient.** Let Q be the sequential colimit of the X_n, with T_∞(a, –) over it, glued from the T_n(a, –). The restrictions of T_{n+1} along i are equivalences, so this is descent for the graph with vertices ⊔ X_n.
-1. *T_∞(a, –) has a contractible total object.* It is the colimit of the total objects T_n(a), by universality of colimits for a glued family. Each map T_n(a) → T_{n+1}(a) is constant at (j a, ρ(refl)): g gives the path, and T_{n+1} is monic over X_{n+1}. A sequential colimit of constant maps between inhabited objects is contractible.
-2. *Homs.* Over a groupoid, a family with a point and a contractible total object is the family of paths from that point. So (q a ≡ y) ≃ T_∞(a, y) for y in Q. At y = q a′, (b) gives
+1. *T_∞ is free on ρ(refl).* By descent a map T_∞ → F over Q is a family of maps f_n : T_n → F with cells f_n ≡ f_{n+1} ∘ i_T, that is, a map over Q out of coeq(1, i_T) on ⊔ T_n. By g and (a), i_T is the composite T_n → A → T_{n+1}, t ↦ a ↦ ρ(refl_a). For any f : Y → Z and g : Z → Y, coeq(1, g f) ≃ coeq(1, f g). So the coequaliser is that of 1 and succ on A × ℕ, which is A. (This is H4 of the check. It replaces an argument with total objects, so universality is not used.)
+2. *Homs.* By Lemma 1 for the family of sources q : A → Q, and since Q is a groupoid, (q a ≡ y) ≃ T_∞(a, y) for y in Q. At y = q a′, (b) gives
 
        (q a ≡ q a′)  ≃  R(a, a′).
 
@@ -119,7 +122,7 @@ All entries have a sort as target and sources that are limits, so this is an ord
 *Consequences.*
 - Effective quotients hold for every equivalence relation, with no condition of decidability. 3.9 is a shorter proof in the decidable case.
 - *The homs of a 0-truncation are the (−1)-truncations of the homs:* apply this to a groupoid Y in place of A and R := ‖Hom_Y‖₋₁. The proof uses that A is a groupoid and that R is monic, and not that A is a set. It uses the family of propositions ‖Hom_Y(y, y′)‖₋₁ over Y × Y, an initial model over a base.
-- *What it uses:* (DESC-po), universality of the colimit for a glued family (`universality-carry-over.md` §1), and the shape F for the induction.
+- *What it uses:* (DESC-po), recursion, and the shape F for the induction.
 
 *Why the stages cannot be avoided by a finite gluing.* A finite gluing natural in (A, R) would give, for A a single class with p elements permuted cyclically, a contractible complex of finite dimension whose cells are moved without fixed cells. By Smith theory a cyclic group of prime order p acting on such a complex has a fixed point. So infinitely many dimensions are needed, and ℕ enters.
 
@@ -135,19 +138,20 @@ All entries have a sort as target and sources that are limits, so this is an ord
 | A free category on a graph is a category | **Yes** | 3.5 with 3.8, for sets of vertices and edges |
 | Coproducts are stable under pullback | **No**, but it is descent itself | over the groupoid ⊤ ⊔ ⊤ every map is a fibration, and its total object is glued from the two pieces |
 | A family over a colimit is given piece by piece | **No** | this is descent |
-| Families by recursion on ℕ (Aⁿ) | **No** | the family is an initial model over ℕ. Its fibres come from ℕ ≃ ⊤ ⊔ ℕ and stability of coproducts |
+| Families by recursion on ℕ (Aⁿ) | not by the lemma | **Yes**, `wanted-rows-derivations.md` §1 |
 | The Yoneda lemma | **No**, the lemma uses it | it is the freeness of a ↓ C, `descent-from-algebras.md` §2.1 |
 | Quotients of sets are effective | **Yes**, for every equivalence relation | 3.10, by stages. For decidable relations also 3.9 |
 | Left Kan extension is the Kan extension | **No** | it is about total objects of families, not homs |
-| An object is an n-category if its homs are | **No** | by definition, in the recursive form |
+| An object is an n-category if its homs are | not by the lemma | **Yes**, `wanted-rows-derivations.md` §4 |
 | The (∞,k)-core | **No** | needs no descent any more: `core-and-points-operations.md` §2C |
-| A right adjoint from universal arrows | **No** | (gen) and transport |
-| Finite sets, BAut(F) classify | **No** | descent, and the shape F |
+| A right adjoint from universal arrows | not by the lemma | **Yes**, `wanted-rows-derivations.md` §3 |
+| Finite sets, BAut(F) classify | not by the lemma | **Yes** for sets F, `wanted-rows-derivations.md` §5. For n-types see §6 there |
 
 **Quotients need more than Theorem 2.** Theorem 2 gives the homs of the object glued from A along R, before truncation: free words in R. 3.10 passes to the truncation. An earlier version of this section said that this needs a new statement about families over a truncation. That was wrong.
 
 ## 5. What the lemma asks of descent
 
+0. Speak about arbitrary fibrations over the glued object, and not only about glued ones (H1 of the check). For §6 also the cartesian form (H6).
 1. Glue along an arrow by an arbitrary map, with P any object and not only a groupoid (3.4, 3.5).
 2. Glue along a cell of type ≡ by an equivalence (3.1).
 3. Maps of fibrations glue in the same way, up to cells of type ≡. Theorem 2 uses this for each F.
@@ -162,9 +166,9 @@ It does not ask for the total object of a glued family, except in the row on pul
 
 *Asked by the coordinator: derive (COLL′), "K(H_T) → T is an equivalence for every T → I", from descent, without FULL, (G-abs) and tests at a point. It is used in §4 of the derivation of universality. Here L, R are the ends of T, H_T is the object of its crossing arrows, and K(H) is the collage (`collage-rule.md` §4).*
 
-**Answer.** It follows from (DESC-lax), (DESC-po), **(gen)** and **(img)**. It does not follow from descent alone by any argument I know, and what is missing then is exactly (gen):
+**Answer.** It follows from (DESC-lax), (DESC-po), **(gen)** and **(img)**. I know no argument from descent alone. The part that uses (gen) is the last step:
 
-> For every T → I, given that κ : K(H_T) → T is fully faithful: (COLL′) for all T gives (E′), and (E′) gives (COLL′).
+> For every T → I, κ : K(H_T) → T is fully faithful, and then (E′) gives (COLL′).
 
 *The proof has three parts.*
 
@@ -175,7 +179,7 @@ It does not ask for the total object of a glued family, except in the row on pul
    - So Core(T) → T lifts to K(H_T), through L and R.
 3. *Conclusion.* By (E′), that is (gen), κ is an equivalence. ∎
 
-*Why (gen) cannot be avoided.* `collage-rule.md` Proposition 2 derives from (COLL′) that a fully faithful map through which the objects lift is an equivalence. Its steps there use only the pullback M := A ×_W J over I and the statement (SEG), so with "the objects lift" read over the core it gives (E′). So (COLL′) and (gen) have the same content once the homs of the collage are known. Since (gen) is in the kernel for its own wanted result, (COLL′) costs nothing more.
+*Is (gen) needed for it?* Not known. An earlier version said that (COLL′) gives (E′) back, by `collage-rule.md` Proposition 2. That step tested lifts at pseudo arrows. With α on the whole lax comma it asks for the lift that is to be shown (H7 of the check). (gen) is in the rule set for its own wanted result, so (COLL′) costs nothing more.
 
 *Is it the same lemma as Theorem 2?* The half H ≃ H_{K(H)} is: it reads the crossings of a collage from a family over it. There L and R are arbitrary objects and not groupoids, so the family is the comma out of a whole end, as in 3.6. The other half, (COLL′), is not. It says that T has nothing besides its ends and crossings, and that is (gen).
 
@@ -185,5 +189,5 @@ It does not ask for the total object of a glued family, except in the row on pul
 
 | Item | Owner |
 |---|---|
-| Independent reading. Weak points: the reading of a fibration over C as (F_V, φ_F, ψ_F) for a general P; steps 2 in 3.5 and 3.7 | requested from the coordinator |
-| Independent reading of 3.8–3.10. In 3.10: step 2 of the induction, and universality in step 1 of "The quotient" | "Verify coherence for homwise Steiner diagrams" |
+| Independent reading | done, `reviews/homs-of-glued-objects-check-2026-12-23.md` |
+| H1 and H6 in the statement of descent | "Settle the kernel mark judgment" |

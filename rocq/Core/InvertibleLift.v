@@ -8,8 +8,8 @@
    entry of L at the end g.
 
    Checked, in the kernel's table: the data over the generic (φ, φ̄, h), and the types of the two
-   maps. NOT here: that their composites are identities, so this is not yet a lift in the sense
-   of Core/FibData.v. That needs (unit) for morphisms at L and R in Core/Structures.v. *)
+   maps. That their composites are identities, which completes the lift, is in
+   Core/InvertibleLiftEquiv.v. *)
 From Stdlib Require Import Arith.PeanoNat Bool.Bool Lists.List.
 From CaTTExp Require Import Core.Syntax Core.Typing Core.Contract Core.Cells Core.Brep Core.StructureNames Core.Structures Core.Telescope Core.FibData Core.FibDataExamples.
 Import ListNotations.

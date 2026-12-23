@@ -123,7 +123,7 @@ Definition arranged (c : Ctx K * Sub K * Sub K) : Ctx K * Sub K * Sub K := let '
   let entry y := match lookup G (index_in y (sub_vars l)) with Some T => subst_ty T new | None => star end in
   (context (map entry (sub_vars keep)), compose k new, keep).
 Definition coherence (refl_ : Ty K -> Tm K -> Tm K) (D : Ctx K) (A : Ty K) (s : Sub K) : Tm K := match option_map arranged (contract refl_ all D) with
-  | Some (G0, k, keep) => former (cell plain_name) (index D A G0 (subst_ty A k) keep) s | None => coh D A s end.
+  | Some (G0, k, keep) => former (cell plain_name) (index D A G0 (subst_ty A k) keep) s | None => coh empty star s end.
 (* refl_u is the coherence u ≡ u over the generic cell of the shape of B. The
    contraction of that context needs refl one dimension down. *)
 Fixpoint refl_at (n : nat) (B : Ty K) (u : Tm K) : Tm K := match n with 0 => var 0 | S n =>

@@ -265,6 +265,8 @@ Qed.
 Section Typed.
 Context (T : table K).
 Hypothesis rowsT : forall ix, term_rows K T (cell plain_name) ix = rows plain_name ix.
+(* no coherence over the empty context *)
+Hypothesis paste_empty : pasting K T empty = false.
 (* The map fixes the extra heads, at the arity of their rows *)
 Hypothesis extra_fixed : forall k ix r s, extra k = true -> term_rows K T k ix = Some r -> sub_len s = len (arity r) ->
   map_tm m (former k ix s) = former k ix (map_sub m s).
@@ -314,16 +316,15 @@ Proof.
   - destruct d; cbn [all_fixed]; [exact I|split; eauto].
 Qed.
 (* What the map needs of a term that may be a coherence *)
-(* and, of a coherence, that its context is kept: a refl whose contraction failed
-   still shows the disk it is over (Contract.v, coherence) *)
+(* and that it is not the failure value of [coherence] (Contract.v) *)
 Definition settled (t : Tm K) : Prop := match t with
   | former k ix s => k = cell plain_name -> map_data m ix = ix /\ exists r, rows plain_name ix = Some r
-  | coh D A _ => map_ctx m D = D /\ map_ty m A = A | _ => True end.
+  | coh empty _ _ => False | _ => True end.
 Local Notation all_settled := (all_fine settled).
 Lemma typed_settled G t A : ok_tm K T G t A -> settled t.
 Proof.
   intros d. destruct d as [|G D A0 t u s pas pc pt side wd ty args|G k ix r s found all args]; cbn; auto.
-  - destruct (straight_deep m kept_ to_coherence) as [fty [_ [cx _]]]. split; [exact (cx D (deep_ok_ctx T D wd pc))|exact (fty _ (deep_ok_ty T D _ ty pt))].
+  - destruct D; [|exact I]. rewrite paste_empty in pas. discriminate.
   - intros ->. rewrite rowsT in found. split; [|now exists r]. exact (proj1 (index_fixed ix r found (typed_all _ all))).
 Qed.
 Lemma sub_settled G s D : ok_sub K T G s D -> all_settled s.
@@ -344,7 +345,7 @@ Lemma context_fixed r D A s : settled (coherence cell r D A s) -> map_ctx m D = 
 Proof.
   unfold coherence. destruct (option_map arranged (contract r all D)) as [[[G0 k] l]|]; cbn [settled].
   - intros h. destruct (h eq_refl) as [e _]. unfold index in e. now injection e.
-  - now intros [e _].
+  - intros [].
 Qed.
 Lemma row_arity ix r : rows plain_name ix = Some r -> forall D A G0 A0 l, ix = index D A G0 A0 l -> arity r = D.
 Proof.
@@ -356,7 +357,7 @@ Proof.
   unfold coherence. destruct (option_map arranged (contract r all D)) as [[[G k] l]|].
   - intros [e [r0 found]]; [reflexivity|]. intros length. rewrite (map_row_former plain_name _ _ r0); [now rewrite e|now rewrite e|].
     now rewrite (row_arity _ _ found _ _ _ _ _ eq_refl).
-  - intros [eD eA] _. change (coh_image m D A (map_ctx m D) (map_ty m A) (map_sub m s) = coh D A (map_sub m s)). now rewrite to_coherence, eD, eA.
+  - intros [].
 Qed.
 Lemma map_refl B u : settled (refl_ cell B u) -> map_tm m (refl_ cell B u) = refl_ cell (map_ty m B) (map_tm m u).
 Proof.
@@ -383,7 +384,7 @@ Proof.
 Qed.
 Lemma star_map A : eqb_ty K same A star = false -> eqb_ty K same (map_ty m A) star = false.
 Proof. destruct A; try discriminate; intros _; [rewrite map_arrg|rewrite map_eqv]; reflexivity. Qed.
-Theorem coh_natural_with (T : table K) (rowsT : forall ix, term_rows K T (cell plain_name) ix = rows plain_name ix)
+Theorem coh_natural_with (T : table K) (rowsT : forall ix, term_rows K T (cell plain_name) ix = rows plain_name ix) (paste_empty : pasting K T empty = false)
   (extra_fixed : forall k ix r s, extra k = true -> term_rows K T k ix = Some r -> sub_len s = len (arity r) ->
      map_tm m (former k ix s) = former k ix (map_sub m s)) c ix r :
   rows c ix = Some r -> ok_all K T (given r) -> rows c (map_data m ix) = Some (map_row m r).
@@ -442,8 +443,8 @@ Hypothesis to_coherence : forall D0 A0 D A s, coh_image m D0 A0 D A s = coh D A 
 Hypothesis cell_image : forall c ix0 ix r, rows0 c ix = Some r ->
   tm_image m (cell c) ix0 ix = Some (len (arity r), former (cell c) ix (ids (len (arity r)))).
 Hypothesis solid_image : forall k ix0 ix n t, tm_image m k ix0 ix = Some (n, t) -> is_var t = false.
-Theorem coh_natural (T : table K) (rowsT : forall ix, term_rows K T (cell plain_name) ix = rows0 plain_name ix) c ix r :
+Theorem coh_natural (T : table K) (rowsT : forall ix, term_rows K T (cell plain_name) ix = rows0 plain_name ix) (paste_empty : pasting K T empty = false) c ix r :
   rows0 c ix = Some r -> ok_all K T (given r) -> rows0 c (map_data m ix) = Some (map_row m r).
-Proof. apply (coh_natural_with (fun _ => false) m kept_ to_coherence cell_image solid_image T rowsT). intros k ix' r' s e. discriminate. Qed.
+Proof. apply (coh_natural_with (fun _ => false) m kept_ to_coherence cell_image solid_image T rowsT paste_empty). intros k ix' r' s e. discriminate. Qed.
 End NoExtra.
 End Natural.

@@ -106,7 +106,7 @@
 
 ## Out to external researchers
 
-Nothing is out. **Drafted, needs reading:** `conjectures/outbox/sections-of-values-in-free-weak-omega-categories.md` (S66): coherent choice of literal representatives of values, for Lemma N. **Ready to send:** `conjectures/outbox/families-over-infinitary-initial-algebras.md` (S125-R): recursion into families for initial algebras with infinitary operations and equations, without a universe. Paste-ready prompts live in `conjectures/outbox/`, and the status of every prompt and answer is in [`conjectures/README.md`](conjectures/README.md).
+Nothing is out. **Drafted, read, changes needed** (`reviews/sections-of-values-prompt-reading-2026-12-23.md`): `conjectures/outbox/sections-of-values-in-free-weak-omega-categories.md` (S66). Its question 1 is equivalent to question 2 (least literal member in an enumeration), so the lead question is existence, and Lemma N holds for ∼ on every index with a literal member. Owner "Settle what the surface may identify". **Ready to send:** `conjectures/outbox/families-over-infinitary-initial-algebras.md` (S125-R): recursion into families for initial algebras with infinitary operations and equations, without a universe. Paste-ready prompts live in `conjectures/outbox/`, and the status of every prompt and answer is in [`conjectures/README.md`](conjectures/README.md).
 
 ## Closed
 

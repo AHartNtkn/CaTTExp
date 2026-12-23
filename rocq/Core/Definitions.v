@@ -24,11 +24,22 @@ Definition unfold (defs : definitions) : table_map := {|
 (* What the table without definitions has to satisfy. The rules must not see a
    definition: if no definition has the name of a rule, a rule's row computed
    from unfolded data is the unfolded row, and so for the side conditions on
-   variables and coherences. *)
-Definition separate (defs : definitions) := forall k ix r, term_rows K base k ix = Some r -> defs k = None.
+   variables and coherences. The body of a definition is not a single variable:
+   the coherence rule looks for variables at the ends of cells, and would take
+   another one after such a definition is unfolded. *)
+Definition separate (defs : definitions) := (forall k ix r, term_rows K base k ix = Some r -> defs k = None) /\ (forall k d, defs k = Some d -> is_var (def_body d) = false).
 Lemma separate_itself defs k ix0 ix r : separate defs -> term_rows K base k ix = Some r ->
   tm_image (unfold defs) k ix0 ix = Some (len (arity r), former k ix (ids (len (arity r)))).
-Proof. intros apart found. cbn. now rewrite (apart k ix r found); unfold itself; rewrite found. Qed.
+Proof. intros [apart _] found. cbn. now rewrite (apart k ix r found); unfold itself; rewrite found. Qed.
+Lemma unfold_solid_image defs k ix0 ix n t : separate defs -> tm_image (unfold defs) k ix0 ix = Some (n, t) -> is_var t = false.
+Proof.
+  intros [_ body]. cbn. destruct (defs k) as [d|] eqn:e; [intros [= _ <-]; exact (body k d e)|]. unfold itself. destruct (term_rows K base k ix); [|discriminate]. now intros [= _ <-].
+Qed.
+Lemma unfold_solid defs t : separate defs -> is_var t = false -> is_var (map_tm (unfold defs) t) = false.
+Proof.
+  intros sep. destruct t as [i|D A s|k ix s]; [discriminate|reflexivity|]. intros _. change (is_var (put_tm (tm_image (unfold defs) k ix (map_data (unfold defs) ix)) (map_sub (unfold defs) s)) = false).
+  unfold put_tm. destruct (tm_image (unfold defs) k ix _) as [[n t]|] eqn:e; [|reflexivity]. destruct (_ && _); [|reflexivity]. pose proof (unfold_solid_image _ _ _ _ _ _ sep e) as v. now destruct t.
+Qed.
 Record natural : Type := {
   rows_natural : forall defs, separate defs -> forall k ix r, term_rows K base k ix = Some r -> ok_all K (with_definitions defs) (given r) ->
     term_rows K base k (map_data (unfold defs) ix) = Some (map_row (unfold defs) r);

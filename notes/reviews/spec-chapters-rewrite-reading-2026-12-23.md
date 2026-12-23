@@ -21,6 +21,8 @@
 
 ## Left as it is, for the owners
 
+*All four are written in. In chapter 3 only (C2) is named, since (C1) is gone (`kernel-without-marks-conservativity-check-2026-12-23.md`).*
+
 - **ch. 6 has no §6.7** (§6.6 is followed by §6.8). §§6.8 and 6.9 are cited across `notes/`, so renumbering would break links. A one-line §6.7 "(removed)" or a note in the README would do. Owner: "Rewrite the kernel summary sheet".
 - **ch. 0 §0.3** lists "one judgment that is not in CaTT, for maps out of a list". ⊢ct of chapter 3 is a second one, although it falls under "judgments on syntax by induction" in the same list. One word would make this exact.
 - **ch. 3 §3.7** says that the forms compared "prove the same" for statements that do not mention invertibility. `notes/kernel-without-marks-rules.md` Theorem 5.1 holds under two more conditions (C1), (C2). These could be named.

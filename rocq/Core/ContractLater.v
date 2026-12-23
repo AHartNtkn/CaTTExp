@@ -2,7 +2,7 @@
    instance of the coherence rule. The context is Θ, y : B, c : a ≡ y, followed by
    any entries. c is contracted, and the entries that follow are kept. *)
 From Stdlib Require Import Arith.PeanoNat Bool.Bool Lists.List Lia.
-From CaTTExp Require Import Core.Syntax Core.Typing Core.Subst Core.Cells Core.CellsTyped Core.Contract Core.ContractInduction Core.ContractInverse Core.ContractShapes Core.InductionEvery.
+From CaTTExp Require Import Core.Syntax Core.Typing Core.Subst Core.Cells Core.CellsTyped Core.Contract Core.Variables Core.ContractRun Core.ContractInduction Core.ContractInverse Core.ContractShapes Core.InductionEvery.
 Import ListNotations.
 
 Section Later.
@@ -19,100 +19,64 @@ Lemma later_base_len zs : len (later_base zs) = n + length zs. Proof. induction 
 Lemma later_kap_len zs : sub_len (later_kap zs) = len (later_ctx zs).
 Proof. induction zs as [|A zs IH]; cbn [later_kap later_ctx sub_len len]; [unfold start; cbn [sub_len]; now rewrite ids_len|now rewrite IH]. Qed.
 
-(* The state of the contraction, at the levels of the whole context *)
-Fixpoint image_ (zs : list (Ty K)) : Sub K := match zs with [] => start cell P B a | _ :: zs => sub_extend (image_ zs) (var (len (later_ctx zs))) end.
-Fixpoint rest (zs : list (Ty K)) : list (nat * Ty K) := match zs with [] => [] | A :: zs => rest zs ++ [(len (later_ctx zs), subst_ty A (image_ zs))] end.
 Context (inP : ctx_in P = true) (inB : ty_in n B = true) (ina : tm_in n a = true) (inr : tm_in n (refl_ B a) = true).
-Lemma label_none i : i <> S n -> label_at (ind_labels P) i = None.
-Proof. intros other. unfold label_at, ind_labels. cbn. destruct (Nat.eqb_spec i (S n)); [lia|reflexivity]. Qed.
-Lemma run_motive : run refl_ (motive_ctx P B a) (ind_labels P) = Some {| kept := numbered P; image := start cell P B a |}.
+(* What is left: Θ and the later entries *)
+Definition left_ (zs : list (Ty K)) : list nat := seq 0 n ++ seq (S (S n)) (length zs).
+Lemma left_at zs i : i < len (later_ctx zs) -> i <> n -> i <> S n -> index_in i (left_ zs) = if Nat.ltb i n then i else i - 2.
 Proof.
-  unfold motive_ctx. cbn [run len]. rewrite run_leaves by (intros; apply label_none; lia). cbn [take_entry]. rewrite (label_none n) by lia. cbn [take_entry leave kept image].
-  replace (label_at (ind_labels P) (S n)) with (Some (gone true)) by (unfold label_at, ind_labels; cbn; now rewrite Nat.eqb_refl).
-  rewrite !(proj1 (subst_ids n)). change (sub_extend (ids n) (var n)) with (@ids K (S n)). rewrite (proj1 (subst_ids (S n))). cbn [take_entry].
-  assert (has : forall im, is_kept {| kept := numbered P ++ [(n, B)]; image := im |} n = true).
-  { intros im. unfold is_kept. cbn [kept]. rewrite existsb_app. cbn. rewrite Nat.eqb_refl. apply orb_true_r. }
-  unfold leave at 1 2. cbn [kept image]. rewrite has, (proj1 (proj2 vars_in) a n ina). cbn [negb andb].
-  assert (one : set_var (S n) n a = sub_extend (ids n) a).
-  { unfold set_var. rewrite seq_S, map_app. cbn [map plus]. rewrite arguments_snoc, Nat.eqb_refl, arguments_ids; [reflexivity|]. intros i below. destruct (Nat.eqb_spec i n); [lia|reflexivity]. }
-  unfold remove. rewrite one. cbn [kept image]. rewrite (proj1 (fixed P a) B inB), filter_app, (filter_below n) by apply numbered_below.
-  cbn [filter fst]. rewrite Nat.eqb_refl. cbn [negb]. rewrite app_nil_r, (numbered_map (fun T => subst_ty T (sub_extend (ids n) a))).
-  2: { intros i A' below inside. apply (fixed P a). apply (proj1 (in_more i n ltac:(lia))). exact inside. }
-  2: exact inP.
-  cbn [ids compose subst_tm]. rewrite (proj2 (proj2 unused)) by (rewrite ids_len; now apply ids_in). rewrite (proj2 (proj2 (subst_ids n))).
-  replace (sub_lookup (sub_extend (ids n) a) n) with a by (cbn [sub_lookup]; now rewrite ids_len, Nat.eqb_refl). reflexivity.
+  intros lt n1 n2. rewrite later_len in lt. unfold left_.
+  assert (nd : NoDup (seq 0 n ++ seq (S (S n)) (length zs))).
+  { apply NoDup_app; [apply seq_NoDup|apply seq_NoDup|]. intros x h1 h2. apply in_seq in h1, h2. lia. }
+  assert (at_ : nth (if Nat.ltb i n then i else i - 2) (seq 0 n ++ seq (S (S n)) (length zs)) 0 = i).
+  { destruct (Nat.ltb_spec i n) as [l1|l1]; [rewrite app_nth1, seq_nth by (rewrite ?length_seq; lia); lia|]. rewrite app_nth2, length_seq, seq_nth by (rewrite ?length_seq; lia). lia. }
+  rewrite <- at_ at 1. apply index_nth; [exact nd|]. rewrite length_app, !length_seq. destruct (Nat.ltb_spec i n) as [l1|l1]; lia.
 Qed.
-Lemma run_later zs : run refl_ (later_ctx zs) (ind_labels P) = Some {| kept := numbered P ++ rest zs; image := image_ zs |}.
+Lemma later_kap_at zs i : i < len (later_ctx zs) -> sub_lookup (later_kap zs) i = if Nat.eqb i (S n) then refl_ B a else if Nat.eqb i n then a else var (if Nat.ltb i n then i else i - 2).
 Proof.
-  induction zs as [|A zs IH]; [cbn [later_ctx rest image_]; rewrite app_nil_r; exact run_motive|]. cbn [later_ctx run rest image_]. rewrite IH. rewrite label_none by (rewrite later_len; lia).
-  cbn [take_entry leave kept image]. now rewrite app_assoc.
+  induction zs as [|A zs IH]; cbn [later_ctx later_kap].
+  - unfold start, motive_ctx. cbn [len sub_lookup sub_len]. rewrite ids_len. intros lt. destruct (Nat.eqb_spec i (S n)) as [_|ne1]; [reflexivity|]. destruct (Nat.eqb_spec i n) as [_|ne2]; [reflexivity|]. rewrite ids_lookup. now rewrite (proj2 (Nat.ltb_lt i n)) by lia.
+  - cbn [len]. intros lt. destruct (Nat.eq_dec i (len (later_ctx zs))) as [->|ne].
+    + rewrite snoc_last by (now rewrite later_kap_len). rewrite later_len. destruct (Nat.eqb_spec (S (S n) + length zs) (S n)) as [e|_]; [lia|]. destruct (Nat.eqb_spec (S (S n) + length zs) n) as [e|_]; [lia|]. destruct (Nat.ltb_spec (S (S n) + length zs) n) as [l1|_]; [lia|]. f_equal. lia.
+    + rewrite snoc_old by (rewrite later_kap_len; lia). apply IH. lia.
 Qed.
-
-(* The names of what is left *)
-Fixpoint renamed (x y : Tm K) (zs : list (Ty K)) : Sub K := match zs with [] => sub_extend (sub_extend (ids n) x) y | _ :: zs => sub_extend (renamed x y zs) (var (n + length zs)) end.
-Lemma renamed_len x y zs : sub_len (renamed x y zs) = len (later_ctx zs).
-Proof. induction zs as [|A zs IH]; cbn [renamed later_ctx sub_len len]; [cbn; now rewrite ids_len|now rewrite IH]. Qed.
-Lemma kept_len zs : length (numbered P ++ rest zs) = n + length zs.
-Proof. rewrite length_app, numbered_length. f_equal. induction zs as [|A zs IH]; [reflexivity|]. cbn [rest length]. rewrite length_app, IH. cbn. lia. Qed.
-Lemma rest_below zs : Forall (fun e => S n < fst e < len (later_ctx zs)) (rest zs).
+Lemma later_c zs : lookup (later_ctx zs) (S n) = Some (eqv B a (var n)).
+Proof. induction zs as [|A zs IH]; [exact (lookup_top (extend P B) _)|]. cbn [later_ctx]. now apply lookup_up. Qed.
+Lemma context_left (k : Sub K) zs : ctx_in (later_ctx zs) = true -> (forall i, i < len (later_ctx zs) -> sub_lookup k i = sub_lookup (later_kap zs) i) ->
+  context (map (fun x => subst_ty (entry (later_ctx zs) x) k) (left_ zs)) = later_base zs.
 Proof.
-  induction zs as [|A zs IH]; [constructor|]. cbn [rest later_ctx len]. apply Forall_app. split; [eapply Forall_impl; [|exact IH]; cbn; lia|]. constructor; [cbn; rewrite later_len; lia|constructor].
+  unfold left_. induction zs as [|A zs IH]; intros scope same.
+  - cbn [length seq later_base later_ctx]. rewrite app_nil_r. rewrite (types_kept P inP).
+    + apply context_entries.
+    + intros i lt. rewrite same by (cbn; lia). rewrite later_kap_at by (cbn; lia). destruct (Nat.eqb_spec i (S n)) as [e|_]; [lia|]. destruct (Nat.eqb_spec i n) as [e|_]; [lia|]. now rewrite (proj2 (Nat.ltb_lt i n)).
+    + intros x lt. unfold entry. now rewrite lookup_motive_P.
+  - cbn [later_ctx ctx_in len later_base length] in *. apply andb_true_iff in scope as [scope inA]. rewrite seq_S, app_assoc, map_app. cbn [map]. rewrite context_snoc.
+    assert (low : forall i, i < len (later_ctx zs) -> sub_lookup k i = sub_lookup (later_kap zs) i) by (intros i lt; rewrite same by lia; cbn [later_kap]; rewrite snoc_old by (now rewrite later_kap_len); reflexivity).
+    rewrite <- (IH scope low). f_equal.
+    + f_equal. apply map_ext_in. intros x hx. unfold entry. rewrite lookup_down; [reflexivity|]. rewrite later_len. apply in_app_iff in hx as [hx|hx]; apply in_seq in hx; lia.
+    + unfold entry. rewrite <- (later_len zs), lookup_top. apply (agree_in _ _ _ low). exact inA.
 Qed.
-Lemma kept_not zs : existsb (fun e => Nat.eqb (len (later_ctx zs)) (fst e)) (numbered P ++ rest zs) = false.
+Theorem contraction_later zs : ctx_in (later_ctx zs) = true -> { l | contraction cell (marked (ind_labels P)) (later_ctx zs) = Some (later_base zs, later_kap zs, l) }.
 Proof.
-  rewrite existsb_app, numbered_not by (rewrite later_len; lia). cbn [orb]. induction (rest_below zs) as [|e es b _ IH]; [reflexivity|]. cbn [existsb]. destruct (Nat.eqb_spec (len (later_ctx zs)) (fst e)); [lia|exact IH].
-Qed.
-Lemma new_names (f : nat -> Tm K) zs : (forall i, i < n -> f i = var i) -> (forall zs', (exists front, zs = front ++ zs') -> forall A, (exists front, zs = front ++ A :: zs') -> f (len (later_ctx zs')) = var (n + length zs')) ->
-  arguments (map f (seq 0 (len (later_ctx zs)))) = renamed (f n) (f (S n)) zs.
-Proof.
-  intros low. induction zs as [|A zs IH]; intros high.
-  - cbn [later_ctx len motive_ctx renamed]. unfold motive_ctx. cbn [len]. rewrite !seq_S, !map_app. cbn [map plus]. now rewrite !arguments_snoc, arguments_ids by exact low.
-  - cbn [later_ctx len renamed]. rewrite seq_S, map_app. cbn [map plus]. rewrite arguments_snoc, IH.
-    + f_equal. apply (high zs) with (A := A); [exists [A]|exists []]; reflexivity.
-    + intros zs' [f1 e1] A' [f2 e2]. apply (high zs') with (A := A'); [exists (A :: f1); now rewrite e1|exists (A :: f2); now rewrite e2].
-Qed.
-Lemma place_kept zs' A front : place (len (later_ctx zs')) (numbered P ++ rest (front ++ A :: zs')) = n + length zs'.
-Proof.
-  assert (more : exists tail, numbered P ++ rest (front ++ A :: zs') = (numbered P ++ rest zs') ++ (len (later_ctx zs'), subst_ty A (image_ zs')) :: tail).
-  { induction front as [|C front [tail IH]]; [exists []; cbn [app rest]; now rewrite app_assoc|]. cbn [app rest]. eexists (tail ++ [_]). rewrite app_assoc, IH, <- app_assoc. reflexivity. }
-  destruct more as [tail ->]. rewrite place_app, kept_not, kept_len. cbn [place]. rewrite Nat.eqb_refl. lia.
-Qed.
-Context (zs : list (Ty K)) (inside : ctx_in (later_ctx zs) = true).
-Lemma suffix_in front zs' : ctx_in (later_ctx (front ++ zs')) = true -> ctx_in (later_ctx zs') = true.
-Proof. induction front as [|A front IH]; [auto|]. cbn [app later_ctx ctx_in]. intros h. apply IH. now apply andb_true_iff in h as [h _]. Qed.
-Lemma image_renamed x y zs' : compose (image_ zs') (renamed x y zs') = later_kap zs' /\ sub_in (len (later_ctx zs')) (image_ zs') = true.
-Proof.
-  induction zs' as [|A zs' [IH scope]].
-  - cbn [image_ renamed later_kap later_ctx]. unfold start, motive_ctx. cbn [compose sub_in len].
-    assert (keep : forall t : Tm K, tm_in n t = true -> subst_tm t (sub_extend (sub_extend (ids n) x) y) = t).
-    { intros t h. rewrite !(proj1 (proj2 unused)); [apply (subst_ids n)|..]; cbn [sub_len]; rewrite ids_len; refine (proj1 (proj2 (in_more n _ _)) _ h); lia. }
-    split; [rewrite !ids_past by (cbn [sub_len]; rewrite ids_len; lia); now rewrite (proj2 (proj2 (subst_ids n))), !keep|].
-    rewrite (proj2 (proj2 (in_more n (S (S n)) ltac:(lia))) _ (ids_in n n (Nat.le_refl _))), (proj1 (proj2 (in_more n (S (S n)) ltac:(lia))) _ ina), (proj1 (proj2 (in_more n (S (S n)) ltac:(lia))) _ inr). reflexivity.
-  - cbn [image_ renamed later_kap later_ctx len]. split.
-    + cbn [compose subst_tm]. rewrite (proj2 (proj2 unused)) by (rewrite renamed_len; exact scope). rewrite IH. f_equal. rewrite <- (renamed_len x y zs'). now apply sub_last.
-    + cbn [sub_in tm_in]. rewrite (proj2 (proj2 (in_more _ _ (Nat.le_succ_diag_r _))) _ scope). cbn [andb]. apply Nat.ltb_lt. lia.
-Qed.
-Lemma context_left x y zs' (r : Sub K) : ctx_in (later_ctx zs') = true -> (forall A, ty_in (len (later_ctx zs')) A = true -> subst_ty A r = subst_ty A (renamed x y zs')) ->
-  context (map (fun e => subst_ty (snd e) r) (numbered P ++ rest zs')) = later_base zs'.
-Proof.
-  induction zs' as [|A zs' IH]; intros scope same.
-  - cbn [rest later_base]. rewrite app_nil_r. assert (keeps : forall A, ty_in n A = true -> subst_ty A r = A).
-    { intros A h. rewrite same by (cbn; exact (proj1 (in_more n (S (S n)) ltac:(lia)) _ h)). cbn [renamed]. rewrite !(proj1 unused); [apply (subst_ids n)|..]; cbn [sub_len]; rewrite ids_len; refine (proj1 (in_more n _ _) _ h); lia. }
-    assert (e : map (fun e => subst_ty (snd e) r) (numbered P) = map snd (map (fun e => (fst e, subst_ty (snd e) r)) (numbered P))) by now rewrite map_map.
-    rewrite e, (numbered_map (fun A => subst_ty A r)); [apply context_numbered| |exact inP]. intros i A below h. apply keeps. exact (proj1 (in_more i n ltac:(lia)) _ h).
-  - cbn [later_ctx ctx_in] in scope. apply andb_true_iff in scope as [scope inA]. cbn [rest later_base]. rewrite app_assoc, map_app. unfold context. rewrite fold_left_app. cbn [map fold_left snd]. fold (context (map (fun e => subst_ty (snd e) r) (numbered P ++ rest zs'))).
-    assert (below : forall A, ty_in (len (later_ctx zs')) A = true -> subst_ty A r = subst_ty A (renamed x y zs')).
-    { intros A' h. rewrite same by (cbn [later_ctx len]; exact (proj1 (in_more _ _ (Nat.le_succ_diag_r _)) _ h)). cbn [renamed]. apply (proj1 unused). rewrite renamed_len. exact h. }
-    rewrite IH by assumption. f_equal. destruct (image_renamed x y zs') as [e scope']. rewrite <- e.
-    assert (il : sub_len (image_ zs') = len (later_ctx zs')) by (clear; induction zs' as [|A' zs' IH]; cbn [image_ sub_len later_ctx len]; [unfold start; cbn; now rewrite ids_len|now rewrite IH]).
-    rewrite <- (proj1 (assoc (K := K))) by (rewrite il; exact inA). apply below. apply (subst_in (len (later_ctx zs'))); [rewrite il; exact inA|exact scope'].
-Qed.
-Theorem contraction_later : { l | contraction cell (later_ctx zs) (ind_labels P) = Some (later_base zs, later_kap zs, l) }.
-Proof.
-  eexists. unfold contraction, contract. rewrite run_later. cbn [kept image]. rewrite new_names.
-  - rewrite (context_left _ _ _ _ inside (fun A _ => eq_refl)), (proj1 (image_renamed _ _ zs)). reflexivity.
-  - intros i below. now rewrite numbered_keeps.
-  - intros zs' _ A [front ->]. now rewrite place_kept.
+  intros inside. set (D := later_ctx zs) in *. set (chosen := marked (ind_labels P)). assert (LD : len D = S (S n) + length zs) by apply later_len.
+  set (s := put (len D) n (S n) a (refl_ B a)).
+  assert (go : reduce refl_ chosen (len D) D (ids (len D)) = Some s).
+  { apply (one_step cell P B a inB ina).
+    - apply later_c.
+    - intros c lc. rewrite to_go_ok, ids_lookup. unfold chosen. rewrite marked_ind, Nat.eqb_eq. split; [now intros [h _]|]. intros ->. repeat split. exists B, a, (var n). apply later_c.
+    - exact (end_fits cell P B a ina inr chosen (ind_fit cell P B a inB ina inr)). }
+  assert (xs : filter (is_left s) (seq 0 (len D)) = left_ zs).
+  { assert (lf : forall x, x < len D -> is_left s x = negb (Nat.eqb x n) && negb (Nat.eqb x (S n))) by (intros x hx; apply (put_left P (len D)); [exact hx|apply refl_no_var|exact (a_no P a ina)]).
+    rewrite (filter_ext_in _ (fun x => negb (Nat.eqb x n) && negb (Nat.eqb x (S n)))) by (intros x hx; apply in_seq in hx; apply lf; lia).
+    rewrite LD, Nat.add_comm, Nat.add_succ_r, Nat.add_succ_r, Nat.add_comm. change (S (S (n + length zs))) with (S (S n) + length zs). rewrite (seq_app (S (S n))), filter_app, !seq_S, !filter_app. cbn [plus filter]. rewrite !Nat.eqb_refl, andb_false_r. cbn [negb andb]. rewrite !app_nil_r. unfold left_. f_equal.
+    - rewrite (filter_ext_in _ (fun _ => true)); [apply filter_true|]. intros x hx. apply in_seq in hx. destruct (Nat.eqb_spec x n) as [e|_]; [lia|]. destruct (Nat.eqb_spec x (S n)) as [e|_]; [lia|reflexivity].
+    - rewrite (filter_ext_in _ (fun _ => true)); [apply filter_true|]. intros x hx. apply in_seq in hx. destruct (Nat.eqb_spec x n) as [e|_]; [lia|]. destruct (Nat.eqb_spec x (S n)) as [e|_]; [lia|reflexivity]. }
+  eexists. unfold contraction. rewrite (contract_result refl_ chosen D s (left_ zs) go xs). cbn zeta.
+  set (new := arguments _). assert (sl : sub_len s = len D) by apply put_len.
+  assert (ne : forall i, i < n -> sub_lookup new i = var i) by (intros i lt; unfold new; rewrite lookup_list, left_at by (fold D; lia); now rewrite (proj2 (Nat.ltb_lt i n))).
+  assert (ek : compose s new = later_kap zs).
+  { apply sub_ext; [rewrite compose_len, later_kap_len; exact sl|]. rewrite compose_len, sl. intros i lt. rewrite compose_at by lia. rewrite later_kap_at by exact lt. unfold s. rewrite put_at by exact lt.
+    destruct (Nat.eqb_spec i (S n)) as [_|n1]; [now apply (fix_tm P)|]. destruct (Nat.eqb_spec i n) as [_|n2]; [now apply (fix_tm P)|]. cbn [subst_tm]. unfold new. rewrite lookup_list by exact lt. f_equal. now apply left_at. }
+  rewrite ek. unfold D. now rewrite (context_left (later_kap zs) zs inside (fun _ _ => eq_refl)).
 Qed.
 End Later.
 

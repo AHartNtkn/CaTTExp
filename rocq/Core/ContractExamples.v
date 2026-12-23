@@ -116,11 +116,11 @@ Example no_move_backwards : refused Mv (o (v 1) (v 3)) = true. Proof. vm_compute
    f : x → z moved along c : x ≡ y through the pattern x → z over (x, z, f), with
    the comparison cells. *)
 Definition point_sub := args [v 0; v 0; rf star (v 0)].
-Definition through co := via rule_ co C1 (labels_for (refl_ rule_) C1) (e (v 1) (v 0)) C1 (e (v 1) (v 0)) point_sub.
+Definition through co := via rule_ co C1 [(2, gone)] (e (v 1) (v 0)) C1 (e (v 1) (v 0)) point_sub.
 Example second_form : in_ C1 (through false (ids 3)) (e (v 1) (v 0)) = true. Proof. vm_compute. reflexivity. Qed.
 Example second_form_value : in_ (ctx [star]) (through true (ids 1)) (eqv (e (v 0) (v 0)) (through false point_sub) (inverse (v 0) (v 0) (rf star (v 0)))) = true.
 Proof. vm_compute. reflexivity. Qed.
-Definition moved P B r := via rule_ false Mv (labels_for (refl_ rule_) Mv) (o (v 3) (v 1)) P B r (ids 5).
+Definition moved P B r := via rule_ false Mv [(4, gone)] (o (v 3) (v 1)) P B r (ids 5).
 Example second_form_moves : in_ Mv (moved F1 H (ids 3)) (o (v 3) (v 1)) = true. Proof. vm_compute. reflexivity. Qed.
 (* Refused: 1_x : x → x over a point, taken at z and at x. The type has to be x → z. *)
 Example wrong_instance : map (fun i => in_ Mv (moved (ctx [star]) (o (v 0) (v 0)) (args [v i])) (o (v 3) (v 1))) [0; 1] = [false; false]. Proof. vm_compute. reflexivity. Qed.
@@ -131,24 +131,15 @@ Definition Late := ctx [star; star; H; star; o (v 0) (v 3); o (v 3) (v 1); eqv H
 Example late : map (fun order => in_order order Late H) [[0; 1; 3; 4; 5]; [0; 3; 4; 1; 5]] = [false; true]. Proof. vm_compute. reflexivity. Qed.
 (* Refused: an entry left out, listed twice, or one that was contracted *)
 Example late_wrong : map (fun order => in_order order Late H) [[0; 3; 4; 1]; [0; 3; 4; 1; 1]; [0; 2; 4; 1; 5]; [0; 3; 4; 1; 5; 5]] = [false; false; false; false]. Proof. vm_compute. reflexivity. Qed.
-(* A cell between two variables can be contracted in two ways. The order of what is
-   left makes both possible, where the order inherited from the context does not.
-   In Ends1, x, z, f : x → z, y, c : y ≡ x, only removing y leaves a pasting context
-   in the inherited order. In Ends2, x, z, y, f : x → y, w, g : y → w, c : z ≡ w,
-   only removing z does, the variable that is declared first. *)
-Definition coh_by (ls : labels) order D (A : Ty name) : Tm name := match contraction rule_ D ls with
-  | Some (G, k, l) => let keep := args (map v order) in let new := reordering l keep in
-      let entry y := match lookup G (index_in y (sub_vars l)) with Some B => subst_ty B new | None => star end in
-      former (rule_ plain_name) (index D ls A (ctx (map entry order)) (subst_ty A (compose k new)) keep) (ids (len D))
-  | None => coh empty star sub_empty end.
-Definition by_end D A c end_ order := checks name T 40 D (coh_by [(c, end_)] order D A) A.
+(* A cell between two variables removes the later one (the examples of the two ends,
+   notes/contraction-without-display.md). In Ends1, x, z, f : x → z, y, c : y ≡ x,
+   that is y, and what is left is a pasting context. In Ends2, x, z, y, f : x → y, w,
+   g : y → w, c : z ≡ w, it is w, and what is left has to be listed as x, y, f, z, g. *)
 Definition Ends1 := ctx [star; star; H; star; e (v 3) (v 0)].
 Definition Ends2 := ctx [star; star; star; o (v 0) (v 2); star; o (v 2) (v 4); e (v 1) (v 4)].
 Example ends_typed : typed Ends1 (o (v 3) (v 1)) && typed Ends2 H = true. Proof. vm_compute. reflexivity. Qed.
-Example remove_y : by_end Ends1 (o (v 3) (v 1)) 4 (gone false) [0; 1; 2] = true. Proof. vm_compute. reflexivity. Qed.
-Example remove_x : map (by_end Ends1 (o (v 3) (v 1)) 4 (gone true)) [[1; 2; 3]; [3; 1; 2]] = [false; true]. Proof. vm_compute. reflexivity. Qed.
-Example remove_z : by_end Ends2 H 6 (gone false) [0; 2; 3; 4; 5] = true. Proof. vm_compute. reflexivity. Qed.
-Example remove_w : map (by_end Ends2 H 6 (gone true)) [[0; 1; 2; 3; 5]; [0; 2; 3; 1; 5]] = [false; true]. Proof. vm_compute. reflexivity. Qed.
+Example ends_1 : in_order [0; 1; 2] Ends1 (o (v 3) (v 1)) = true. Proof. vm_compute. reflexivity. Qed.
+Example ends_2 : map (fun order => in_order order Ends2 H) [[0; 1; 2; 3; 5]; [0; 2; 3; 1; 5]] = [false; true]. Proof. vm_compute. reflexivity. Qed.
 (* The dual of a composite of two 2-cells: x, y, f, g, a : g → f, h, b : h → g *)
 Definition Down := ctx [star; star; H; H; arr H (v 3) (v 2); H; arr H (v 5) (v 3)].
 Definition down := then_ H (v 5) (v 3) (v 2) (v 6) (v 4).

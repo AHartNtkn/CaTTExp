@@ -272,7 +272,8 @@ with nd_data (d : Data K) : nat :=
   | d_tm t d => Nat.max (nd_tm t) (nd_data d) | d_sub s d => Nat.max (nd_sub s) (nd_data d)
   end.
 (* The levels: level 0 has no nested signature, level S n has the nested signatures whose
-   formers inside are at level n *)
+   formers inside are at level n. A level counts every former inside, ⊗ and the list former
+   included: ν(X; d : X → Coal(X)) with Coal(V) := ν(Y; c : Y → Y ⊗ V) is at level 3 *)
 Fixpoint lv (n : nat) : (bool -> nat -> Ctx K -> bool) * (bool -> nat -> Ctx K -> nat -> bool) :=
   match n with
   | 0 => (fun _ _ _ => false, fun _ _ _ _ => false)

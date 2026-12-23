@@ -157,7 +157,6 @@ Proof. vm_compute. reflexivity. Qed.
 Example open_last_source_refused : checks (ctx [star]) (hl s_form 1 1 Ealg (ids 1)) star = false.
 Proof. vm_compute. reflexivity. Qed.
 
-
 (* ---- ⟦D¹⟧ := μ(X; a, b : ( ▸ X); f : a → b) ---- *)
 Definition nil_ := lst [].
 Definition ED1 := ctx [star; mh [] 0; mh [] 0; arr (mh [] 0) (var 1) (var 2)].
@@ -307,12 +306,19 @@ Example nested_three_levels : checks (ctx [star]) (hl s_form 1 1 Ecoal2 (ids 1))
   checks (ctx [star]) (hl s_form 1 1 Ethree (ids 1)) star = true /\ ncx_ok 1 Ethree 3 = true /\
   checks Ethree (hl s_lift 1 1 Ethree (ids 3)) (arr star (var 1) (hl s_form 1 1 Ethree (ids 1))) = true.
 Proof. repeat split; vm_compute; reflexivity. Qed.
-(* Refused at the level below: B(V) := μ(X; b : X → X ⊗ V) is no nested signature (a former is
-   no target of a first entry), so ν(Y; d : Y → B(Y)) is not formed; and V at the I of Act
-   inside Coal′(V) := ν(Y; c : Y → Y ⊗ Act(V)) is at a place that is not open *)
+(* Refused at the level below: B(V) := μ(X; b : X → X ⊗ V) is not formed (a former is no
+   target of a first entry), so ν(Y; d : Y → B(Y)) is not formed either; P(V) :=
+   ν(Y; p : Y × V → Y) is a signature (X × K as a last source) but no nested signature, whose
+   last sources are carriers; and V at the I of Act inside Coal′(V) := ν(Y; c : Y → Y ⊗ Act(V))
+   is at a place that is not open *)
 Definition Eb := ctx [star; star; arr star (var 1) (tenAt (var 1) (var 0))].
 Example nested_inner_refused : checks (ctx [star]) (hd s_form 1 1 Eb (ids 1)) star = false /\
   checks (ctx [star]) (hl s_form 1 1 (ctx [star; star; arr star (var 1) (hd s_form 1 1 Eb (subs [var 1]))]) (ids 1)) star = false.
+Proof. split; vm_compute; reflexivity. Qed.
+Definition Eprodv := ctx [star; star; arr star (hl s_form 2 2 (ctx [star; star; star; arr star (var 2) (var 0); arr star (var 2) (var 1)])
+  (subs [var 1; var 0])) (var 1)].
+Example nested_sig_stricter : signature m_st bare_same Kernel.multimap false 1 Eprodv = true /\
+  nested_sig m_st bare_same Kernel.multimap false 1 Eprodv = false.
 Proof. split; vm_compute; reflexivity. Qed.
 Definition Ecact := ctx [star; star; arr star (var 1) (tenAt (var 1) (hl s_form 1 1 Eact (subs [var 0])))].
 Example nested_inner_not_open : checks (ctx [star]) (hl s_form 1 1 Ecact (ids 1)) star = true /\

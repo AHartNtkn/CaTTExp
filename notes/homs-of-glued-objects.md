@@ -118,6 +118,8 @@ It does not ask for the total object of a glued family, except in the row on pul
 
 ## 6. The collage equivalence (COLL′)
 
+*Checked at argument level by "Extend classifiers and fibration colimits", which has the same argument independently and redoes part 1 step by step: `collage-equivalence-new-kernel.md`.*
+
 *Asked by the coordinator: derive (COLL′), "K(H_T) → T is an equivalence for every T → I", from descent, without FULL, (G-abs) and tests at a point. It is used in §4 of the derivation of universality. Here L, R are the ends of T, H_T is the object of its crossing arrows, and K(H) is the collage (`collage-rule.md` §4).*
 
 **Answer.** It follows from (DESC-lax), (DESC-po), **(gen)** and **(img)**. It does not follow from descent alone by any argument I know, and what is missing then is exactly (gen):
@@ -128,7 +130,7 @@ It does not ask for the total object of a glued family, except in the row on pul
 
 1. *κ is fully faithful.* This is the proof of `collage-rule.md` §4.1, Proposition 5, steps 1–7. It compares the arrows out of a whole end, not out of a point. It uses gluing of fibrations and of maps that preserve lifts over the pieces L, R and H ⊗ I, in both variances, and the freeness of commas. With the finite telescopes these are (DESC-lax) and (DESC-po) with their levels, and `descent-from-algebras.md` §§2.1, 2.5. No FULL, no (G-abs), no point. One input changes: "nothing of K over 0 is reached from the end 1" was Lemma 4, step 2. It is Hom_I(1, 0) = ∅, which is Theorem 2 for V = {0, 1}, P = ⊤.
 2. *The core of T lies in the ends.* This replaces Lemma 4, the only place with FULL and a generic point.
-   - Core(I) ≃ ⊤ ⊔ ⊤. The two ends give g : ⊤ ⊔ ⊤ → I. It is monic: Hom_I(0, 0) = Hom_I(1, 1) = ⊤ and Hom_I(0, 1) has only its non-invertible arrow, Hom_I(1, 0) = ∅, by Theorem 2. The arrow of I lifts to Img(g), so I → Img(g) by the universal property of I, and Img(g) ≃ I. By (img), Core(I) ≃ ⊤ ⊔ ⊤.
+   - Core(I) ≃ ⊤ ⊔ ⊤. The two ends give g : ⊤ ⊔ ⊤ → I. It is monic, which (img) needs as input: Hom_I(0, 0) = Hom_I(1, 1) = ⊤ and Hom_I(0, 1) has only its non-invertible arrow, Hom_I(1, 0) = ∅, by Theorem 2. The arrow of I lifts to Img(g), so I → Img(g) by the universal property of I, and Img(g) ≃ I. By (img), Core(I) ≃ ⊤ ⊔ ⊤.
    - Core(T) → Core(I) is a map to ⊤ ⊔ ⊤. So Core(T) ≃ U₀ ⊔ U₁ with U₀ → L and U₁ → R. This is stability of coproducts, by (DESC-po) at A = ∅.
    - So Core(T) → T lifts to K(H_T), through L and R.
 3. *Conclusion.* By (E′), that is (gen), κ is an equivalence. ∎
@@ -144,5 +146,4 @@ It does not ask for the total object of a glued family, except in the row on pul
 | Item | Owner |
 |---|---|
 | Independent reading. Weak points: the reading of a fibration over C as (F_V, φ_F, ψ_F) for a general P; steps 2 in 3.5 and 3.7 | requested from the coordinator |
-| §6 as a whole, (COLL′): part 1 in the finite telescopes, at the levels k ≥ 1 and in both variances; (SEG) ⟹ (E′) over the core | "Extend classifiers and fibration colimits" |
 | Is an effective quotient by an undecidable relation wanted? | "Verify the repaired inner interchange proof" (owner of the list) |

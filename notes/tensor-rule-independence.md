@@ -1,6 +1,6 @@
 # (tensor) is independent, no finite part of it is enough, and the four comparison rules do not merge
 
-*2026-12-23, ledger S109, S113′, S118. By "Find what was smuggled into the kernel", at the coordinator's request: the audit of `what-could-still-go.md` §3a done again for the two rules that are new on the sheet, (tensor) and (nat) by contraction. Argument level. **§§1, 2 are read and hold** (`reviews/tensor-rule-independence-check-2026-12-23.md`; its P1 to P4 are written in). The Proposition at the end of §2, and §§3 to 5, are unread. I = ⟦D¹⟧. (k, j) is the case (Dᵏ, Dʲ) of (tensor): Inv(⟦Dᵏ ⊗ Dʲ⟧ → ⟦Dᵏ⟧ ⊗ ⟦Dʲ⟧).*
+*2026-12-23, ledger S109, S113′, S118. By "Find what was smuggled into the kernel", at the coordinator's request: the audit of `what-could-still-go.md` §3a done again for the two rules that are new on the sheet, (tensor) and (nat) by contraction. Argument level. **§§1, 2 are read and hold**, and so are the Proposition of §2 and §§3 to 5 (`reviews/tensor-rule-independence-second-check-2026-12-23.md`, with corrections made) (`reviews/tensor-rule-independence-check-2026-12-23.md`; its P1 to P4 are written in). The Proposition at the end of §2, and §§3 to 5, are unread. I = ⟦D¹⟧. (k, j) is the case (Dᵏ, Dʲ) of (tensor): Inv(⟦Dᵏ ⊗ Dʲ⟧ → ⟦Dᵏ⟧ ⊗ ⟦Dʲ⟧).*
 
 ## 0. Outcome
 
@@ -73,7 +73,7 @@ So any infinite set of j is enough, and no finite one is.
 | Model | What it refutes | (tensor) | (nat) by contraction |
 |---|---|---|---|
 | 𝒢, 𝒬 (degrees) | (prod) at n = 0; at n = 2 | holds: shapes sit in degree 0 | holds |
-| idempotents split (`img-is-independent.md`) | (img) | holds: disks and their tensors have no idempotents | holds |
+| idempotents split (`img-is-independent.md`) | (img) | holds: 𝓛 is strong monoidal, and ⟦Θ⟧, ⟦D¹ ⊗ Dʲ⟧ are those of Cat_ω (`img-is-independent.md` §2) | holds |
 | 𝒩 (`cells-and-ghost-disks.md` §2.7) | (cells) | holds: least marks are closed under ⊗ | holds |
 | M3, gaunt | (effective) at ≡ | holds: all shapes are gaunt | holds |
 | M4, (∞,1)-categories with × | (effective) at → | holds: the 2-cell of ⟦D¹ ⊗ D¹⟧ is invertible there | holds |
@@ -101,7 +101,7 @@ At n = 1 it is the clause of §6 for Δ = Dᵏ, "a k-cell between multimaps is a
 | 𝒢, 𝒬 | yes | yes | **no** | yes |
 | 𝒩 | yes | yes | yes | **no** |
 
-So there are three subjects: what a shape is as an input, what a product is, and when a map is an equivalence. A statement that covers two of them would only be their conjunction.
+So there are three subjects: what a shape is as an input, what a product is, and when a map is an equivalence. No two of them imply each other, so a rule that covers two would have to be stronger than both. None is known.
 
 ## 5. The wanted result behind each rule
 
@@ -118,7 +118,7 @@ From `wanted-results.md` §3.2, checked for the two new rules. Each entry is a r
 | **(tensor)** | the Yoneda lemma, and that comma projections and free fibrations are fibrations. 21 rows, 8 of them in part. In 𝒱₁ a square cannot be built from its sides and a 2-cell |
 | (prod) at n = 0 | an argument can be discarded: constant functions |
 | (prod) at n = 2 | a function of two arguments is a function on pairs |
-| (img) | an object of the full subcategory of commutative monoids is a commutative monoid |
+| (img) | an object of the full subcategory on a property has the property. The property has to be one that is not closed under retracts, such as "has two elements": for commutative monoids the weaker statement of `img-is-independent.md` §3.5 would do |
 | (cells) | an equivalence can be tested on cells; a fully faithful and surjective functor is an equivalence |
 | (effective) at ≡ | ΩS¹ ≃ ℤ, disjoint coproducts, ℕ is a set |
 | (effective) at → | homs of a suspension, paths in a graph, the category of the fibres of a family |
@@ -133,5 +133,6 @@ From `wanted-results.md` §3.2, checked for the two new rules. Each entry is a r
 | Item | Owner |
 |---|---|
 | A reading of §§1, 2 | done, `reviews/tensor-rule-independence-check-2026-12-23.md` |
-| A reading of the Proposition of §2 (short) and of §§3 to 5 | requested from the coordinator |
-| (tensor) from all rules, descent at ≡ included. *Low priority, no rule waits on it* | S113′ |
+| A reading of the Proposition of §2 (short) and of §§3 to 5 | done, `reviews/tensor-rule-independence-second-check-2026-12-23.md` |
+| Whether row 2 of `wanted-results.md` §3.2a (a 2-cell is an arrow of a hom) fails in 𝒱₁ | this note's author |
+| (tensor) from all rules, descent at ≡ included. No result waits on it, but the place of (tensor) on the list of rules does: if it follows, it is a theorem (rule 14) | S113′ |

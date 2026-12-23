@@ -175,8 +175,9 @@ Fixpoint tower (A : Ty K) : option (list (bool * Tm K * Tm K) * Tm K * Tm K) :=
   | eqv B u v => option_map (fun '(ds, Sr, Tg) => (ds ++ [(false, u, v)], Sr, Tg)) (tower B)
   | _ => None
   end.
-(* → above ≡ is refused: no coherence has a directed cell between two cells of type ≡
-   (S130), so a level of type ≡ is followed only by levels of type ≡ *)
+(* → above ≡ is no type of the kernel (`has_arrows` in Core/Typing.v: → is for objects
+   and for cells of → types), so such a shape is no entry (S130): a level of type ≡ is
+   followed only by levels of type ≡ *)
 Fixpoint upright (ds : list bool) : bool := match ds with [] => true | false :: ds => forallb negb ds | true :: ds => upright ds end.
 Definition cshape_of (A : Ty K) : option cshape :=
   match A with

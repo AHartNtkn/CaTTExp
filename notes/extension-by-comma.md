@@ -58,7 +58,22 @@ Inv(u ▹ e) is a property, so nothing more has to be compared. With other input
 
 ### What uses the present clause
 
-(universal) at ≡, the classifiers, functions between the members of a family and Kan extensions use sources N ×_P X for fibrations. They use the theorem of this section in its place, and their proofs do not change. There is no circle: the theorem uses (arrow), limits, and the data of the fibration. It does not use (universal), (effective), (cells) or (img).
+I went through the notes that name a source N ×_P X. (*Added later on 2026-12-23.*)
+
+| Use | Entries with the extended source | Over which P | With the clause derived |
+|---|---|---|---|
+| (universal) at ≡, by Π_Z (`universality-from-last-structures.md`) | one operation e : E ×_S X → Z | the glued base S, any object | the theorem gives maps X → Π_Z as pairs (q, e). The proof uses nothing else |
+| (universal) at → (`descent-is-effectivity.md` §§1 to 3) | the same Π_Z | S | the same. That Π_Z → S is a fibration of the other variance is proved from its maps |
+| Kan extension and colimits of families, Cl of `directed-classifier.md` | operations, and Inv of cells between them | any object | the same, with the interchange cells of u for the cells |
+| Marked cocones M in `pointwise-kan-extension.md` | m : E ×_B W → C and Inv of its square at ρ | any B | a cell entry of type →, whose interchange cell with u has to be inverted too. This is the one place where the second part of the theorem is used in earnest |
+| Algebras of a monad, M-sets, M-actions | A × X | ⊤ | nothing changes: N ↓ X is A × X |
+| Cell(X) in (cells), the core and full images | D ×_ℕ W | ℕ, or another groupoid | N ↓ X ≃ N ×_P X, with the datum that P is a groupoid. Today the clause uses the same datum, to say that D → ℕ is a fibration |
+| Function objects over a groupoid base | E ×_G X | a groupoid | the same |
+| Π in §3 | U ↓ X | any B | it is the clause itself |
+
+So no proof has to be done again. Where a proof says "the last structure with source N ×_P X", read: the one that the theorem gives. An arrow into such an object is described in the same way as before (`fibrations-from-cells.md` §1: a value at the apex (W, ⟦D¹⟧)), since that description uses only its maps.
+
+*There is no circle.* The theorem uses (arrow), limits, and the data of the fibration. It does not use (universal), (effective), (cells) or (img). Fib(X) itself is defined with sources W only.
 
 ## 3. Exponentiable functors, from the present rules
 

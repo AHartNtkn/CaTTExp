@@ -194,7 +194,7 @@ U ⊗ V := μ(X, m : (U, V ▸ X))             A\C := ∀().(e : (A, Φ ▸ C)) 
 
 FULL and (G-abs) were removed on 2026-12-23 (ledger E32). The full sub-object is an initial model, and two operations (§5) say what its objects are.
 ```
-Img(g) := μ( X over L;  j : G → X over g;  d : (X × X) ×_{L×L} [⟦D¹⟧, L] → [⟦D¹⟧, X] over X × X,  c ∘ d ≡ 1,  d ∘ c ≡ 1 )
+Img(g) := μ( X over L;  j : G → X over g;  d, d′ : (X × X) ×_{L×L} [⟦D¹⟧, L] → [⟦D¹⟧, X] over X × X,  c ∘ d ≡ 1,  d′ ∘ c ≡ 1 )
           for g : G → L, G grpd_1;   c is the comparison, so Img(g) → L is fully faithful
 (img)     L : ⋆,  G : ⋆ grpd_1,  g : G → L,  an element of Inv(G → G ×_{Core L} G)   ⟹   Inv( G → Core(Img g) )
 (gen)     B : ⋆                                                                    ⟹   Inv( Img(ι_B) → B )

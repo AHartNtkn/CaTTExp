@@ -34,9 +34,10 @@ A **word** is built from:
 *Changed:* the last item is new. Without it, associativity of composites of invertible cells would stop being automatic, since in the new kernel c · d is a coherence and not a composite of arrows.
 
 > **Definition.** ≈ is the smallest equivalence relation on expressions typed in T_≈ that is stable under substitutions typed in T_≈, is a typed congruence for every former, and contains:
-> - **(i)** w ≈ w′ for words that are equal by (A), (U) and (D₀), at every cut, for arrows and for cells of type ≡ alike;
-> - **(i≡)** |·| commutes with words: |c · d| ≈ |c| ; |d|, |refl_t| ≈ 1_t, |f ▷ c| ≈ f ▷ |c|, |c ◁ g| ≈ |c| ◁ g;
-> - **(ii)** coh_{Δ, u ≡ v}[σ] ≈ refl_{u[σ]}, and |coh_{Δ, u ≡ v}[σ]| ≈ 1, for every coherence of T whose ends are words with **u ≈ v over Δ**;
+> - **(i)** w ≈ w′ for words that are equal by (A), (U) and (D₀), at every cut, for arrows and for cells of type ≡ alike. For cells of type ≡ this makes (c · d) · e ≈ c · (d · e) and refl · c ≈ c, **everywhere ≈ is a congruence** (see point 6 for the exceptions);
+> - **(u)** |refl_t| ≈ 1_t. *This is a clause of its own.* It does not follow from (ii): |refl_t| is a coherence at t → t, but the generic type of |·| is x → y over (x, y, c), whose ends are not ≈ (point 2 of the check, `reviews/surface-after-coherence-rule-check-2026-12-23.md`);
+> - **(i≡)** |·| commutes with words: |c · d| ≈ |c| ; |d|, |f ▷ c| ≈ f ▷ |c|, |c ◁ g| ≈ |c| ◁ g;
+> - **(ii)** coh_{Δ, u ≡ v}[σ] ≈ refl_{u[σ]}, and |coh_{Δ, u ≡ v}[σ]| ≈ 1, for every coherence of T whose ends are words with **u ≈ v over Δ**. Whether a coherence is trivial is decided on its generic type, over Δ, **before σ is applied**. After σ the ends of the self-braiding χ(α, |α|) are ≈, so a test after substitution would make it trivial (§2 of `surface-after-coherence-rule.md`). AU's identity prescription has the same form: "an identity-valued head with equal generic faces";
 > - **(β)** every instance of (coh-β) is ≈ refl;
 > - **(i′)** two pure terms are ≈ if they have the same value in V_∞ (§3.1).
 >
@@ -50,6 +51,16 @@ Points on the definition:
 3. *(i≡) is what the old surface had.* There, an invertible cell was a marked arrow, and (A), (U), (D₀) acted on it directly. The translation c ↦ |c| sends the new words to the old ones, and (i≡) says that it does so strictly. Nothing is identified that the old surface did not identify (§3.1, step 0).
 4. *Exceptions, unchanged.* An index context is compared literally and put in normal form (§1.1 of the old note). (BREP-cone) has its condition on instances. *Changed:* filler tables and labels are to become contexts with entries of type ≡ (the uniform-kernel proposal, unchecked). When they do, the literal comparison of the table goes, and Lemma N is applied to those contexts.
 5. *No clause reads a mark.* The kernel has none.
+6. *Bracketings of composites of invertible cells inside other types* (point 3 of the check).
+   - **Where they are identified.** In types of terms, in arguments of formers, in bodies and bound telescopes of binders, and in diagrams: everywhere ≈ is a congruence. (c · d) · e and c · (d · e) are then the same, and the user sees nothing.
+   - **In an index of a limit, colimit, transfor or descent data.** The index is compared literally, but it is put in normal form where it is written (Lemma N). Two indexes that differ only in this bracketing have literally the same normal form, so again the user sees nothing.
+   - **In a BREP signature, at an entry whose type contains such a composite of earlier entries of the same signature.** Here they are **not** identified, under point 2 of the old note, which this draft keeps. Example:
+
+         Δ  = (X : ⋆, f, g, h, k : X → X, c₁ : f ≡ g, c₂ : g ≡ h, c₃ : h ≡ k, n : f ≡ k, m : (c₁ · c₂) · c₃ ≡ n)
+         Δ′ = the same with m : c₁ · (c₂ · c₃) ≡ n
+
+     These are the signature of an object with four endomorphisms and three invertible cells whose composite is a chosen n. The free models, and the cone formers cone_h, over Δ and Δ′ are different terms. T has an equivalence between the two free models, the re-indexing of `r222-full-kernel.md` §3.6 along the coherence (c₁ · c₂) · c₃ ≡ c₁ · (c₂ · c₃). The elaborator does not insert it. A user who writes a model of Δ where a model of Δ′ is expected gets an error that names the entry m and the two bracketings, and writes the re-indexing.
+   - *Whether this exception is needed for (A) and (U).* The reason for point 2 of the old note is (D₀): f ◃ (α ∗ β) gives one interchanger and (f ◃ α) ∗ (f ◃ β) two, in the computed types of h's components. Reassociation and units do not change the number of interchangers, since the computed types are defined by recursion on words and the target's composition is associative and unital under ≈. So the exception could probably be narrowed to steps that use (D₀). That would make the example above identified. To be checked: SID.
 
 ## 2. The theorem
 
@@ -87,7 +98,7 @@ So an entry c : u ≡ v of D that does not contract needs no special treatment. 
 
 - **(R≡)** The raw model structure of AU §§2, 5–8, for the signature with the sort ≡ and the coherences over mixed contexts.
   - It must give what AU gives: all raw algebras fibrant, left properness, and the recursive test for essential surjectivity.
-  - This is AU's construction for a larger set of sorts and operations. As far as I can see, nothing in AU's argument uses that the only sort is →. *To check against AU.*
+  - This is AU's construction for a larger set of sorts and operations. Checked against AU in §3.1.1: it goes through with the restriction (S1) and the changes (S2)–(S4).
 - **(K≡)** The profilewise equivalence K(L) → O(L) of AU §§3–4, for profiles with entries of type ≡. Here contraction does the work. Let Δ be a profile. By the rule, it contracts to a pasting context Δ₀ by κ. Take the square
 
       K(Δ)  →  O(Δ)
@@ -115,6 +126,31 @@ With these, the induction of §1.2 of the follow-up runs unchanged. It gives (P�
 
 None of them states (K≡). The reduction above is in-house.
 
+#### 3.1.1 (R≡) against AU, section by section
+
+*2026-12-23. Read against the AU part of `conjectures/answered/semistrict-surface-gray-kernel-2026-12-22.md`, at each place where it uses the list of sorts, the arities or the strict target. [argued, unread]*
+
+**Result.** The construction goes through with three changes and one restriction, and nothing else in it reads the sorts.
+- *Restriction (S1).* The site of arities contains only arities that **contract to an ordinary finite globular set**.
+- *Change (S2).* On such an arity, the strict target is F(P) := F(P₀).
+- *Change (S3).* The rank operads are two-coloured, and |·| is absorbed as a coercion. (i≡) and (u) live here.
+- *Change (S4).* The identity prescription for heads of type ≡ gives refl, decided on generic faces.
+
+| AU | What it uses | With ≡ |
+|---|---|---|
+| §1, the theories V_r | composition at each cut, the actions of arrows at cut 0, identities, the identity prescription | add, at each cut, the same laws for cells of type ≡ (clause (i) for them), and the laws (i≡) and (u) for \|·\|. The identity prescription for a head of type u ≡ v with equal generic faces gives refl, and its arrow gives 1 by (u) (S4). Each law is imposed at its output rank, as AU's are. "Imposing rank r affects no lower equality" still holds, since the new laws are root equations of a fixed rank |
+| §2, arities and the arity comparison H(P) → W(P) → F(P) | finite globular sets with variable faces; the cartesian arity map F → T to the free strict monad; lifting on trees | **(S1), (S2).** An arity is now a two-coloured finite globular set, with cells of type ≡ allowed only over cells of type ≡ or of type → in their boundary sort as the grammar says. Restrict to those that contract (Brunerie steps) to a one-coloured P₀. Every head arity does, by the rule of chapter 3, and so do the chart arities of §4, since a slot is a disc with free boundary. Put F(P) := F(P₀). This is forced by Lemma V: 𝔉(P₀) has no invertible cells but identities, so the strict value of a cell of type ≡ is an identity there. Then H(P) → H(P₀) is a raw equivalence by the derived induction, W(P) → W(P₀) likewise, and AU's comparison at P₀ gives the one at P by two-out-of-three. AU's warning, "one cannot apply this assertion to the given computad", stays: D itself may have entries of type ≡ that do not contract, and is never an arity |
+| §3, the rank operad | "a sort is a pair of parallel d-cells"; the cut operads O_d (strings), O_i (lists with gaps), O_0 (actions); coproduct over the constants C; free generators | **(S3).** A sort is a pair of parallel d-cells and a colour, → or ≡, as the grammar allows. In each cut operad a list may mix colours. **Its output colour is ≡ exactly when all its slots are ≡**, and a slot of type ≡ in a list of colour → stands for its arrow. Gaps are lower cells, and a lower cell of type ≡ in a gap stands for its arrow. This presentation *is* (i≡): \|·\| commutes with every list, because it was never a separate operation. The constants C now contain refl_a besides 1_a, and (u) makes the coercion of refl_a equal to 1_a. "Its algebras are exactly the rank extensions" is checked as in AU, by evaluating lists, now with the coercion |
+| §4, resolving one cut at a time | charts subdivide the **gaps**, never the slots; the initial chart; the Boardman–Vogt resolution; amalgamation over C | unchanged. The colour of a list depends only on its slots, so a subdivision of gaps keeps it, and the initial chart is still initial. In the amalgamation, the shared constants are 1_a and refl_a. The reduction "evaluate a common constant at its parent" applies to both, and the coercion of refl_a is reduced to 1_a by (u). The overlap check is the one in AU, with one more constant |
+| §5, the action on spaces | Kan-valued presheaves X(P, b) on the site; globe spaces G_s per sort; the cylinders M_J | the same, over the site of (S1) and with the coloured sorts. Nothing uses which sort |
+| §6, strict evaluation | Berger–Moerdijk for coloured operads; free symmetric actions; cofibrant units | unchanged. Berger–Moerdijk is for any set of colours |
+| §7, higher dimensions and return | factorization of globe maps per dimension; matching fibrations; the raw-site zigzag | unchanged, one globe space for each coloured sort |
+| §8, inputs | the raw model structure, left properness, the cartesian arity map | the raw model structure is AU's for the larger signature. Its proof uses the globe test, which is per sort. The cartesian arity map is used only at P₀, by (S2) |
+
+**What this does not show.** (S1) is used at one place that deserves a second look: AU §5 forms pullbacks of diagrams along formal substitutions, and these must stay in the restricted site. A pullback of an arity that contracts, along a substitution between such arities, is again one of them. Contraction steps can be done after the substitution, since the free end y of a step is a variable of the arity and substitutions between arities send variables to variables. I have checked this for chart arities only.
+
+**So (R≡) holds at argument level**, given AU, with (S1)–(S4). The proof of (P≡) in §3.1 is then route K with (K≡). (K≡) is itself the case of (S2) at operation spaces.
+
 **Route T (inverse towers), kept as a second route.**
 1. Replace each entry of type ≡ that does not contract by a directed generator with the inverse data of (eqv).
 2. Iterate.
@@ -123,7 +159,7 @@ None of them states (K≡). The reduction above is in-house.
 Its step "c ↦ eqv(t; …) is an equivalence in V_∞" has no citation that covers it as it stands. It is not needed if route K holds.
 
 **Collapse lemma** [unchanged]. Its proof uses (P) relative to a boundary and nothing else. With (P≡) it holds as stated, with atoms of type ≡ replaced by variables of type ≡ in step 1.
-- *`rocq/Surface/CoherenceDim.v`.* Its hypothesis, that a coherence has no argument above its own dimension, may fail: the new rule has no condition that every entry of Δ is used, so a contracted entry can lie higher. Either the kernel adds that condition, or `Collapse.v` asks the bound only for the entries that survive contraction. To be checked with the owner of `rocq/Surface/` (owner of the check: "Verify coherence for homwise Steiner diagrams").
+- *The bound on dimensions (settled 2026-12-23).* The old hypothesis, that a coherence has no argument above its own dimension, fails under the new rule. `Collapse.v` no longer uses it, and `CoherenceDim.v` is removed (`reviews/surface-after-coherence-rule-check-2026-12-23.md` §2). For the new rule, the pure types have to include ≡-types, and a coherence is pure when Δ, A, Θ, A₀ and ρ are.
 
 ### 3.2 Atoms: what each former must supply
 
@@ -168,7 +204,7 @@ Steps 1–4 are unchanged, with (P≡) for (P). *Step 5 changes:* there are no m
 |---|---|---|
 | 1 | old (P) for (A), (U), (D₀), finite directed computads, also for e_∞ | argued, read (old §4 rows 1–2) |
 | 2 | (P≡) by the old rank induction (§3.1, route K), with (R≡) and (K≡) | **argued here, unread.** The main obligation. (K≡) reduces to the old profilewise equivalence by contraction and (coh-β) |
-| 3 | collapse lemma | from 2. Rocq: `Collapse.v` from (P), and `CoherenceDim.v` to be re-checked (§3.1) |
+| 3 | collapse lemma | from 2. Rocq: `Collapse.v` from (P), with no bound on dimensions (§3.1) |
 | 4 | change of a parameter | derived induction (kernel note §4, checked); (C1)–(C5) to be derived from it (author of the kernel note) |
 | 5 | change of a body | as before, with (LIFT) at ≡ |
 | 6 | FULL: moving the premise | open with FULL |
@@ -200,7 +236,7 @@ Nothing has become opt-in. The one place where the user sees more than before is
 | # | Item | Owner |
 |---|---|---|
 | 1 | (R≡) against AU, (K≡) of §3.1, and a reading of route K | SID. “Find unbiased rules for the kernel” is reading the draft. Outbox only if both route K and route T stall |
-| 2 | CoherenceDim under the new rule | "Verify coherence for homwise Steiner diagrams", with the owner of `rocq/Surface/` |
+| 2 | `Collapse.v` for the new coherence rule: pure types with ≡, and the wider meaning of a pure coherence | "Verify coherence for homwise Steiner diagrams", once the Rocq kernel has the new rule |
 | 3 | (NF′) for words with cells of type ≡ and (i≡), and deciding (ii) | SID. Words in ≡-cells and the \|·\| law add one sort and one rewrite. `equal_iff_nf` should extend unchanged, by step 0 |
 | 4 | (C1)–(C5) from the derived induction | author of `invertible-cells-by-coherence.md` |
 | 5 | Lemma N and §1.2 for tables and labels as contexts | SID, once the uniform-kernel proposal is checked |

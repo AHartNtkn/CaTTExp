@@ -39,3 +39,33 @@ A first entry with several sources into a last Δ′, (X, X ▸ ∀Δ′), is re
 | Item | Owner |
 |---|---|
 | L-1: legs into objects over Γ are terms (the map to B), not entries | "Build a runnable kernel checker and dogfood proofs" |
+
+## Addendum: commit 655f63b
+
+**L-1 is closed.** A leg into an object over Γ is now a term. When its source is a carrier X over that object, the term is p, which is the entry right after X with type X → K, and as PR 3946 showed, that can only be the display. Otherwise the leg is refused. Both of my cases are now in vignette 70, with the right results.
+
+**Cells into a residual: the arrow is right.** I checked the position of I against the sheet's "(S, ⟦D¹⟧, K ▸ X) for a cell after S, (⟦D¹⟧, S, K ▸ X) before S":
+
+| Residual | Cell after S | Cell before S |
+|---|---|---|
+| A\F, input word (A, S⃗) | (A, S⃗, I) | (A, I, S⃗) |
+| F/A, input word (S⃗, A) | (S⃗, I, A) | (I, S⃗, A) |
+
+In each case I stands next to S, on the side of the cell's gap ✓. Nested residuals peel one at a time ✓.
+
+**L-2: the name n gets the wrong type.** n is bound to mv(n_arr[i]; n_0, n_1) : u′ → v′, a cell between the *transposed* multimaps (A, S⃗ ▸ F). But the user declared n : u → v, with u = cutc(l; u′) and v = cutc(l; v′). My test: First{ X; d : X → A\X; n : d → d; m : n ≡ id2(d) } is refused with "id2(cutc(l; d)) has type cutc(l; d) → cutc(l; d), expected d → d". So every later entry that uses n at its declared type fails, or means something else.
+
+There are two ways to fix it:
+- Bind n to the transpose back, a cell [u′] → [v′]. For example, take (unit) of the residual at the cell type C(f) := ([u′] → f), or a cutc on cells, if the checker has one.
+- Leave n unbound, as in the Δ′ case, and say so in the error message when n is used.
+
+The first is what "notation" means.
+
+**L-3: n is unbound in the Δ′ case.** A cell into a last Δ′ gives cells n_e per leg, but no n. So `First{ X; d, e : X → Δ′(X); n : d → e; m : n ≡ n }` fails with "unknown name 'n'".
+
+The sheet's notation should give n := the cell into the limit made from the n_e. That is "arrows into a limit" (§11), whose cells this checker already has for (arrow). If that is not in this slice, the message should say so. The per-leg cells themselves are right: they are in the cell's gap, and a leg given by p is required to be p on both sides, with no cell.
+
+| Item | Owner |
+|---|---|
+| L-2: n bound at its declared type u → v (transpose back), or left unbound with a message | "Build a runnable kernel checker and dogfood proofs" |
+| L-3: n bound in the Δ′ case, or a message | the same |

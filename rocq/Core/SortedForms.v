@@ -11,7 +11,8 @@
 
    The atoms are the variables of a context, and their faces have to be words
    ([faces]). Typing is that of the kernel, so faces meet literally. Not here: the same for
-   words typed in T_≈, and the converse, that typed words with one normal form are equal. *)
+   words typed in T_≈, and the converse, that typed words of
+   one sort with one normal form are equal. The normal form forgets the sort: refl_c and 1_c have the same one. *)
 From Stdlib Require Import Arith.PeanoNat Bool.Bool Lists.List Lia Eqdep_dec.
 From CaTTExp Require Import Core.Syntax Core.Typing Core.Subst Core.Cells Core.CellsTyped Core.Side Core.Contract Core.ContractDeep Core.ContractOrder Core.Variables Core.ContractSteps Core.ContractInduction Core.ContractInverse Core.ContractShapes Core.ContractDualSide Core.PairContexts Core.Raise Core.Words Core.SortedWords Core.SortedComposites Core.SortedTyped.
 From CaTTExp Require Surface.NormalForm Surface.NormalFormSound Surface.WordTerms Surface.TwoSorts.

@@ -2974,8 +2974,8 @@ The rest is right. The map of pairs P_{Π⊗J} → E_D uses clause 1. The parts 
 | … coherence case, trees without cells | *Higher Algebra* §2.1: composites along a tree in the ∞-operad of a monoidal ∞-category are contractible. Campion's monoidal Gray tensor | — |
 | … coherence case, trees with cells | the ordinary rule | **Proposition 1 with Lemma 2, (higher) and (shape)** (`brep-without-higher-cells.md` §2, unchecked) |
 | … c : X ≡ Y between objects in contexts | completeness of C | — |
-| (nat), (nat-β) (`ad-hoc-primitives.md` §2.3) | an ∞-natural transformation has identity naturality cells at identities | parametricity of terms over a variable structure (Theorem R's argument). For canonicity, (nat-β) determines nat_c(h) only for **first** structures (`reviews/one-pasting-rule-and-nat-soundness-2026-12-23.md` N1) |
-| Last structures (coinductive objects) | presentability of structure categories for accessible functors, and existence of terminal objects | linear sources preserve colimits (§2C's claim). For canonicity, **K2**: G preserves last structures (N2 there) |
+| (nat), (nat-β) (`ad-hoc-primitives.md` §2.3) | an ∞-natural transformation has identity naturality cells at identities | parametricity of terms over a variable structure (Theorem R's argument). (nat-β) determines nat_c(h) at every structure, by the coslice lemma (`ad-hoc-primitives.md` §2.3). Both clauses are stated at cells of every dimension |
+| Last structures (coinductive objects) | presentability of structure categories for accessible functors, and existence of terminal objects | linear sources preserve colimits (§2C's claim). For canonicity, the glued last structure over G(U_syn) (`canonicity-new-kernel-assembled.md` §10.4). K2 is false and not needed (`reviews/canonicity-first-last-structures-check-2026-12-23.md`) |
 
 ### Where a rule holds in C only by an argument of ours
 

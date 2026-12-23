@@ -36,6 +36,8 @@
    bottom source of C is over Γ, σ, and its bottom target is a carrier of τ or
    over Γ, σ. No other target is accepted, so a target that flips polarity
    (notes/kernel-combination-attack.md §10, as C := (⊤ ▸ B\A)) is refused.
+   C may also be over a frame G with g : G → Γ (`framed`), for (nat) and (unit) alike,
+   since on paper Γ is any context and may have parameters that the signature does not use.
    A morphism h : σ → τ has a map h_X at each carrier and at each other entry e
    one cell of type ≡
        h_e : (S(1) ; σ_e)⟨h⟩ ≡ S(h) ; τ_e

@@ -75,6 +75,8 @@ As a sentence that explains the four entries, "a section of Arr(E) → (p ↓ X)
 ## 6. In Rocq
 
 - `rocq/Core/FibData.v` has the new form: `chi`, `cocart1` and `cocart2` (an inverse of χ(a), as two entries), `fib` and `fib_map`. The terms o′ and c′ of the image of a lift are gone.
-- `rocq/Core/CocartesianForm.v` has Q, `move`, its candidate inverse `move_back`, and the map P of the earlier form. They have their types over the generic family, and at a point of L the formulas of `move` take the parts of χ(ℓ) to those of P. Not checked: step 1 of §3, the cell between maps in step 2, and step 3. They need (unit) for morphisms in `Core/Structures.v`.
+- `rocq/Core/CocartesianForm.v` has Q, `move`, its candidate inverse `move_back`, and the map P of the earlier form. They have their types over the generic family, and at a point of L the formulas of `move` take the parts of χ(ℓ) to those of P.
+- `rocq/Core/CocartesianEquiv.v` has steps 1 and 2 of §3: both composites of `move` and `move_back` are identities, and χ(ℓ) ; `move` ≡ P as a cell between maps. Each composite of lifts is computed by one use of (nat), at C := (h ; Φ(τ) ≡ Φ(σ)), without looking at the entries (`rocq/Core/LastLifts.v`). Not checked: step 3, that invertible maps are closed under composites and cancellation.
+- `rocq/Core/InvertibleLiftEquiv.v`: the lift of an invertible cell, with ℓ := 1_g, is cocartesian.
 - `rocq/Core/Desc.v` did not change as text. The types of parts 4 and 5 of a case, the inverse, changed with `fib`.
 - All of it is checked in the kernel's own table, since `Structures.v` accepts the entry r.

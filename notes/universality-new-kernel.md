@@ -79,3 +79,27 @@ The cartesian statement is the total dual, and it needs both variances of (DESC-
 - **(C2) and §3 at index dimension ≥ 2 serve no row of the list.** The only candidates are the Kan-extension and Yoneda rows, and their need is not established.
 - So the expensive part (C2, with N2, N3, (gen) and (img)) is needed only for **lax** colimits; (U) at full marking in every index dimension is iterated (U1). This is the reading of "labelled (pseudo) cell" in `descent-from-algebras.md`'s general row as an invertible globe Dⁿ_inv, confirmed (U-4). None is on the list now. I stop there, as asked.
 - The cheap part, §1, is needed by four rows: stability of coproducts, total spaces of glued families, ΩS¹ and (J2).
+
+## 5. (U) at partial marking: the total object as a lax colimit of its fibres
+
+*2026-12-23, for the row "the total object of a family is the lax colimit of its fibres" (`wanted-results-additions.md`). Argument level, unchecked. This is the one use of (C2) found so far.*
+
+> **(U-lax).** Let Γ be a finite index context with any marking μ, with a family E of fibrations glued to G → S. Then colim^μ_Γ[E] → G is the **localisation at N**, the family of naturality cells N_θ(d) of §2 (K §4, (7)) at the vertical arrows d of the pieces P_v, for the unmarked variables v. Equivalently, G is the colimit of the fibres with cocones that are lax along the unmarked cells of Γ and pseudo along the arrows inside the fibres. At full marking N is empty, and this is (U).
+
+**Why the localisation is needed.** Over Γ = one unmarked arrow, the data is h : F₀ → F₁. The Gray lax colimit is (F₀ ⊗ I) ⊔_{F₀} F₁, while the total object G is the collage (F₀ × I) ⊔_{F₀} F₁. These differ by the mixed cells of F₀ ⊗ I, which are exactly N, and F₀ ⊗ I[N⁻¹] ≃ F₀ × I is (C1′) (`groupoid-on-the-right.md` §7). So "invertible" is false at partial marking. The Grothendieck construction is the colimit with mixed cells inverted. In Cat_1 the difference does not show, because the components of a lax transformation are strictly natural in the fibre.
+
+**Proof.** This is K §7, steps 1–3, changed at each unmarked v of dimension d.
+1. *The base.* The remaining datum of a cocone is now a *lax* path, relative to the boundary. So the new colimit is S′ ⊔ (B_v ⊗ I), glued along B_v ⊗ ∂I ∪ ∂B_v ⊗ I. This replaces the fold.
+2. *The total over the new piece.*
+   - By (DESC-lax), the fibration over B_v ⊗ I is (E_x|, γ(v)*E_y, transport along v).
+   - By (U1) for the gluing pushout, the new datum of a map G → Z is a map out of P_{D^{d−1} ⊗ I} := (B_v ⊗ I) ×_{γ(x)} E_x, relative to the boundary, with ends r_x pr_E and r_y E_v.
+   - (tr-nat) gives the agreement on overlaps, as in K.
+3. *The comparison.*
+   - For C = colim^μ_Γ[E], the datum is a map out of E_x ⊗ D^{d−1} ⊗ I with the same ends, so it is the datum of G precomposed with c_{D^{d−1}⊗I}.
+   - By (C2) (§2, K §4) and its propagation along ⊗ D^{d−1} (K §6), restriction along c_{D^{d−1}⊗I} is a monomorphism on mapping spaces whose image is the maps that invert N there.
+   - Taking fibres over the prescribed boundary keeps this relative form.
+4. *Induction over the variables.* At marked v the step is K's, an equivalence. At unmarked v it is a localisation at that stage's part of N. Localisations compose and are stable under the pushouts of the presentation (K §6: epis are closed under pushouts and composites). So the comparison is the localisation at all of N. ∎
+
+**Inputs.** (U1), (C2) (with N2, N3, (gen) and (img) behind it), K §6, (DESC-lax) and (tr-nat). This is where the expensive part of §2 is used: (C2) supplies the image of restriction along c, which iterated (U1) cannot.
+
+**Over a variable base.** Without a universe there is no diagram of fibres. The only reading of the statement takes lax cocones to be maps E → B × Z over B that need not preserve transport. Then it is the universal property of the product, a tautology. Presenting a variable base by cells meets the same obstruction as (gen) (`gen-from-cells.md` §3).

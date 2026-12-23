@@ -2,6 +2,8 @@
 
 *2026-12-23, ledger E28. Thread "Check the strict inner interchange proof", at the coordinator's request. Argument level, **unchecked**. Input: the one descent rule (DESC) of `descent-and-what-it-gives.md` §1, called (DESC-po) at ≡ and (DESC-lax) at → below, (gen), (img), (eqv), and the finite telescope of a fibration (`descent-from-algebras.md` §1).*
 
+> **Checked:** §§1–4 and 7 in `reviews/wanted-rows-derivations-check-2026-12-23.md`, §5 in `reviews/baut-classifier-check-2026-12-23.md`. The points of both are written in.
+
 ## 0. Outcome
 
 | Row of `wanted-results.md` §3 | Answer |
@@ -71,29 +73,30 @@ I write the left adjoint. The right adjoint is the same with arrows reversed. *E
 > Then U has a left adjoint L : C → D, with L ι ≡ L₀ and unit restricting to η₀.
 
 *Proof.*
-1. Let K be the object of triples (c, d, f : c → U d) with pseudo squares as arrows. It is a limit, made with the function object for ×. Let g := (ι, L₀, η₀) : Core(C) → K, and P := Img(g). Write c, d, f for the three projections on P. The map g is monic, since its composite with the projection to C is ι. By (img), Core(P) ≃ Core(C).
+1. Let K be the object of triples (c, d, f : c → U d) with pseudo squares as arrows. It is a limit, made with the function object for ×. Let g := (ι, L₀, η₀) : Core(C) → K, and P := Img(g). Write c, d, f for the three projections on P. The map g is monic: a cell g a ≡ g b is u : a ≡ b, v : L₀ a ≡ L₀ b and a cell joining U v ∘ η₀ a to η₀ b ∘ u. Contract u. By universality of η₀ the pairs (v, cell) form a contractible object. So Core(C) → Core(K) is monic too, and by (img), Core(P) ≃ Core(C).
 2. *f is universal over all of P.* The map m : d ↓ D → c ↓ U, v ↦ U v ∘ f, goes between cartesian fibrations over P and preserves transport. Over Core(P) it is an equivalence, by hypothesis. By Theorem 1 it is one over P.
-3. *c : P → C is fully faithful.* An arrow of P from p to p′ is a pair u : c → c′, v : d → d′ with U v ∘ f ≡ f′ ∘ u. For given p, p′ and u, the v with this cell are the fibre of m at f′ ∘ u, which is contractible by step 2. As maps: [I, P] → P² ×_{C²} [I, C] is a pullback of m.
-4. Core(C) → C lifts to P by j : Core(C) → P. By (E′), c is an equivalence.
+3. *c : P → C is fully faithful.* By Corollary 2 it is enough to see this over Core(P)². There W is a groupoid, so W ⊗ I = W × I, and by (C1′) a pseudo square over W is two arrows W ⊗ I → C joined by a cell of type ≡. So an arrow of P from p to p′ is a pair u : c → c′, v : d → d′ with U v ∘ f ≡ f′ ∘ u. Given u, the pairs (v, cell) are the fibre of the hypothesis at f′ ∘ u, which is contractible.
+4. Core(C) → C lifts to P by j : Core(C) → P. By Corollary 2, c is an equivalence.
 5. Put L := d ∘ c⁻¹ and η := f ∘ c⁻¹. Step 2 says that composing with η is an equivalence L ↓ D → C ↓ U over C × D. That is the adjunction. ∎
-
-*In step 3* the square is given by a cell of type ≡ between two composites W ⊗ I → C, while K asks for a pseudo square. That the two agree is (C1′), which the rule set has.
 
 ## 4. An object is an n-category if its homs are (n−1)-categories
 
 Let K → U be a map to a groupoid. Define, by recursion on the numeral n:
-- K is `trunc (−2)` over U if K → U is an equivalence;
-- K is `trunc n` over U if its homs [I, K]_U, taken over Core(K) ×_U Core(K), are `trunc (n − 1)` over that object.
+- K is `trunc (−2)` over U if K → U is an equivalence, and `trunc (−1)` if it is monic;
+- K is `trunc 0` over U, a family of sets, if K → [∂D², K]_U, x ↦ (1_x, 1_x), is an equivalence;
+- for n ≥ 1, K is `trunc n` over U if its homs [I, K]_U, taken over Core(K) ×_U Core(K), are `trunc (n − 1)` over that object.
 
-> **Theorem 3.** If K is `trunc n` over U, n ≥ −1, then [Dⁿ⁺¹, K]_U → [∂Dⁿ⁺¹, K]_U is monic. In words: two parallel (n+1)-cells of K agree, with any parameters.
+*Why the recursion starts at sets.* An earlier version went from −1 to 0 by homs too. That gives posets and not sets: the homs of the walking arrow are ⊤ or ∅. (Found in the check, §5.)
 
-So the definition by homs over the core gives the usual one, and the wanted row holds with either.
+> **Theorem 3.** For n ≥ 0, K is `trunc n` over U if and only if [Dⁿ, K]_U → [∂Dⁿ⁺², K]_U, f ↦ (1_f, 1_f), is an equivalence.
 
-*Proof.* Induction on n.
-- *n = −1.* The homs over the cores are contractible. By Theorem 1 in each variable, as in Corollary 2, [I, K]_U ≃ K ×_U K. So any two objects with the same image in U are joined by exactly one arrow. The arrows back and forth are inverse, so by (eqv) [I, K]_U ≃ K, and K → U is monic.
-- *n ≥ 0.* Let H := [I, K]_U over K ×_U K. An (n+1)-cell of K is an n-cell of H, and the same for boundaries. So the claim is about r : [Dⁿ, H] → [∂Dⁿ, H], with cotensors taken over K ×_U K. By induction r is monic over Core(K) ×_U Core(K). "Monic" says that the diagonal of r is an equivalence, and that is a map of fibrations in each variable. By Theorem 1 in each variable, r is monic. ∎
+The right side is the usual definition, with any parameters: every cell above dimension n is an identity, and parallel (n+1)-cells agree.
 
-The converse holds too: restrict to the core. This closes the open filler statement of `core-and-points-operations.md` §2A.
+*Proof.* Induction on n; n = 0 is the definition. For n ≥ 1 let H := [I, K]_U over K ×_U K.
+1. A k-cell of H is a (k+1)-cell of K, and the same for boundaries. So the map dₙ of the theorem for K is dₙ₋₁ for H, with cotensors over K ×_U K.
+2. Both sides are fibrations in each variable, and dₙ₋₁ preserves transport: transport in a cotensor is taken pointwise, and dₙ₋₁ is restriction along a map of shapes.
+3. By induction over the groupoid Core(K) ×_U Core(K), the homs there are `trunc (n − 1)` iff dₙ₋₁ is an equivalence there.
+4. By Theorem 1, once in each variable as in Corollary 2, this holds iff dₙ₋₁ is an equivalence over K ×_U K. ∎
 
 ## 5. Finite sets, and BAut(F) for every groupoid F
 
@@ -114,7 +117,7 @@ The sources are limits of the sorts. The cell w is a cell between maps F → E_n
 
 > **Claim, for every n.** For t in T_n(x) the map t(–) : F → E_n(x) is an equivalence, and T_n(x) → Iso(F, E_n(x)), t ↦ t(–), is an equivalence.
 
-*Proof by induction.* The claim is a property, so it is a locus in ℕ. The locus is made in two stages, one for each part.
+*Proof by induction.* The claim says that maps of total objects over ℕ are equivalences, so it is a locus in ℕ, with no quantifier. The locus is made in two stages, one for each part. "From recursion alone" is Lemma S of `descent-and-what-it-gives.md` §3.1: a stage is the initial model of its own entries. Evaluation has its source at its own stage, so steps 2, 4 and 5 are read together, as one universal property of (X′, T′, E′, ev′).
 - *n = 0.* X₀ = ⊤, E₀ = F, T₀ = G.
 - *n + 1.*
   1. From recursion alone, X_{n+1} is X_n with a new point, glued along T_n by g.
@@ -128,12 +131,12 @@ The sources are limits of the sorts. The cell w is a cell between maps F → E_n
 1. *B is a groupoid,* by recursion into its core.
 2. *T(y) ≃ Iso(F, El_y),* since it holds on each X_n.
 3. *(j ≡ y) ≃ T(y) over B.* By descent, a map T → F′ over B is a map out of coeq(1, i_T) on ⊔ T_n. The cell σ at t′ = t, h = 1, w = refl says that i_T is the composite T_n → ⊤ → T_{n+1}, t ↦ ρ(1). As in §4.10 of `descent-and-what-it-gives.md`, the coequaliser is that of 1 and succ on ℕ, which is ⊤. So T is the free family on ρ(1) over j. Lemma 1 there gives the claim.
-4. *B is connected:* the locus of a property that holds at j is all of B, since each X_n maps to it.
+4. *B is connected:* the locus ‖j ≡ y‖₋₁ of y in B contains j and is monic, so each X_n maps to it, and it is all of B.
 5. *El is univalent:* (y ≡ y′) → Iso(El_y, El_{y′}) is an equivalence. At y = j it is 3 with 2, and by 4 it holds for all y.
 
 > **Theorem 4.** Let I be a groupoid. Maps I → B are the same as families E → I such that ‖Iso_I(F, E)‖₋₁ over I is I, by pullback of El.
 
-*Proof.* This is Theorem A′ of `universe-classifiers-higher.md`. Given E, let Cl → I be the object of pairs of y in B and an isomorphism E_i ≅ El_y. It is a limit with entries of shape F. By 5 it is monic over I. An isomorphism F ≅ E_i gives a point of Cl over i. So Iso_I(F, E) → Cl, and since Cl is monic, I ≃ ‖Iso_I(F, E)‖₋₁ → Cl. So Cl ≃ I, and I → B is its projection. It is unique because Cl → I is an equivalence. ∎
+*Proof.* This is Theorem A′ of `universe-classifiers-higher.md`. Given E, let Cl → I be the object of pairs of y in B and an isomorphism E_i ≅ El_y. Its entries are maps W ×_I E → W ×_B El over W and back. The sources are of shape (F) and the target is a pullback, so no function object between two varying fibres is needed beforehand. By 5 it is monic over I. An isomorphism F ≅ E_i gives a point of Cl over i. So Iso_I(F, E) → Cl, and since Cl is monic, I ≃ ‖Iso_I(F, E)‖₋₁ → Cl. So Cl ≃ I, and I → B is its projection. It is unique because Cl → I is an equivalence. ∎
 
 **Finite sets.** Everything above works over a groupoid of parameters K, for a family F → K of groupoids. Take K = ℕ and F = Fin, the family with n elements over n. The result is ∐ₙ BAut(Fin n). A map from I to it is a family over I with a map I → ℕ whose value is the number of elements. That number is determined by the family, since Fin n ≅ Fin m implies n = m, by induction. ∎
 
@@ -143,7 +146,7 @@ The sources are limits of the sorts. The cell w is a cell between maps F → E_n
 
 ## 6. Descent along a truncation
 
-(DESC-trunc) of `yoneda-kan-and-quotients.md` §1 was wanted for effective quotients and for BAut(F). Neither uses it now. I know of no other row that does.
+(DESC-trunc) of `yoneda-kan-and-quotients.md` §1 was wanted for effective quotients and for BAut(F). Neither uses it now. I know of no other row that does. *2026-12-23:* coverings of a general groupoid use it, and it is a theorem: `wanted-rows-second-batch.md` §5.1.
 
 ## 7. The (∞,k)-core
 
@@ -160,13 +163,3 @@ The sources are limits of the sorts. The cell w is a cell between maps F → E_n
 4. What is left is one cell a ≡ b. ∎
 
 Then the equaliser E of two extensions |W|_k → Y has [Dᵏ, E] → [Dᵏ⁺¹, E] an equivalence, as in item 5 there. So E is a model, the two extensions agree, and Core_k(Y) → Y is monic. ∎
-
-## 8. To check, and owners
-
-| Item | Owner |
-|---|---|
-| (F⁺): soundness, and its wording with the condition on sources of `core-and-points-operations.md` §2C | reader requested from the coordinator |
-| Theorem 1, step 2, and Corollary 2 | the same |
-| §3, step 3; §4, the case n = −1 | the same |
-| §5: the induction, and that the signature is legal | the same |
-| §7: step 2 of Lemma 0ₖ | the same |

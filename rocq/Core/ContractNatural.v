@@ -95,29 +95,9 @@ Lemma contraction_parts D ls G k l : contraction cell D ls = Some (G, k, l) -> e
   let new := arguments (map (fun i => var (place i (kept st))) (seq 0 (len D))) in
   G = context (map (fun e => subst_ty (snd e) new) (kept st)) /\ k = compose (image st) new /\ l = arguments (map (fun e => var (fst e)) (kept st)).
 Proof. unfold contraction, contract. destruct (run (refl_ cell) D ls) as [st|]; [|discriminate]. intros [= <- <- <-]. exists st. now repeat split. Qed.
-Lemma mixed_run_kept D ls st : mixed_ctx cell same D = true -> run (refl_ cell) D ls = Some st -> Forall (fun e => mixed_ty cell same (snd e) = true) (kept st).
+Lemma mixed_contraction D ls G k l : mixed_ctx cell same D = true -> contraction cell D ls = Some (G, k, l) -> mixed_sub cell same k = true.
 Proof.
-  revert st. induction D as [|D IH A]; cbn [mixed_ctx run]; [now intros st _ [= <-]|]. intros st h. parts. destruct (run (refl_ cell) D ls) as [s0|] eqn:before; [|discriminate].
-  specialize (IH s0 H eq_refl). pose proof (proj1 mixed_subst A _ H0 (mixed_run D ls s0 H before)) as mA. set (T := subst_ty A (image s0)) in *. clearbody T.
-  assert (step : forall y u B, mixed_tm cell same u = true ->
-    (if is_kept s0 y && negb (is_in y (tm_vars u)) then Some (remove (refl_ cell) s0 (len D) y u B) else None) = Some st -> Forall (fun e => mixed_ty cell same (snd e) = true) (kept st)).
-  { intros y u B t. destruct (_ && _); [|discriminate]. intros [= <-]. cbn [remove kept]. apply Forall_map. cbn [snd]. apply (incl_Forall (incl_filter _ _)).
-    eapply Forall_impl; [|exact IH]. cbn. intros e me. apply mixed_subst; [exact me|now apply mixed_set]. }
-  unfold take_entry. destruct (label_at ls (len D)) as [[| | |[|]]|]; try discriminate; destruct T as [|B t u|B t u|]; try discriminate;
-    try (intros [= <-]; cbn [leave kept]; apply Forall_app; split; [exact IH|constructor; [exact mA|constructor]]); cbn [mixed_ty] in mA; apply andb_true_iff in mA as [b mA]; apply andb_true_iff in mA as [mt mu].
-  - destruct u as [y| |]; try discriminate. now apply step.
-  - destruct t as [y| |]; try discriminate. now apply step.
-Qed.
-Lemma mixed_context As : Forall (fun A => mixed_ty cell same A = true) As -> mixed_ctx cell same (context As) = true.
-Proof.
-  induction As as [|A As IH] using rev_ind; intros all; [reflexivity|]. apply Forall_app in all as [all here]. inversion here; subst.
-  unfold context in *. rewrite fold_left_app. cbn [fold_left mixed_ctx]. now rewrite IH.
-Qed.
-Lemma mixed_contraction D ls G k l : mixed_ctx cell same D = true -> contraction cell D ls = Some (G, k, l) -> mixed_sub cell same k = true /\ mixed_ctx cell same G = true.
-Proof.
-  intros h c. destruct (contraction_parts _ _ _ _ _ c) as [st [r [-> [-> _]]]]. split.
-  - apply mixed_subst; [now apply (mixed_run D ls)|]. now apply mixed_arguments.
-  - apply mixed_context, Forall_map. cbn [snd]. eapply Forall_impl; [|exact (mixed_run_kept D ls st h r)]. cbn. intros e me. apply mixed_subst; [exact me|now apply mixed_arguments].
+  intros h c. destruct (contraction_parts _ _ _ _ _ c) as [st [r [-> [-> _]]]]. apply mixed_subst; [now apply (mixed_run D ls)|]. now apply mixed_arguments.
 Qed.
 
 Section Map.
@@ -151,17 +131,16 @@ Fixpoint all_fixed hs : Prop := match hs with [] => True | p :: hs => fixed p /\
 Lemma index_fixed ix r : rows plain_name ix = Some r -> all_fixed (given r) -> map_data m ix = ix /\ map_row m r = r.
 Proof.
   destruct ix as [|D ls [| |A [|G0 [|? ?] [| |A0 [| | | |keep [| | | |]]| |]| | |]| |]| | |]; try discriminate. cbn [coh_rows_with].
-  destruct (contraction cell D ls) as [[[G k] l]|] eqn:c; [|discriminate]. destruct (_ && _) eqn:e; [|discriminate]. intros [= <-]. unfold given. cbn [premises arity result all_fixed fixed].
-  intros [[fD fA] [[fG fk] _]]. apply andb_true_iff in e as [e1 e]. apply andb_true_iff in e as [e2 e]. apply andb_true_iff in e as [e3 e]. apply andb_true_iff in e as [mD e]. apply andb_true_iff in e as [mA _].
-  apply (eqb_sound K same name_sound) in e1, e2, e3. subst G A0 keep.
-  destruct (mixed_contraction _ _ _ _ _ mD c) as [mk mG].
-  destruct (contraction_parts _ _ _ _ _ c) as [st [_ [_ [_ L]]]]. pose proof (fk mk) as fk'.
+  destruct (contraction cell D ls) as [[[G k0] l]|] eqn:c; [|discriminate]. set (k := compose k0 (reordering l keep)). destruct (_ && _) eqn:e; [|discriminate]. intros [= <-]. unfold given. cbn [premises arity result all_fixed fixed].
+  intros [[fD fA] [[fG fk] _]]. apply andb_true_iff in e as [e1 e]. apply andb_true_iff in e as [e2 e]. apply andb_true_iff in e as [e3 e]. apply andb_true_iff in e as [mD e]. apply andb_true_iff in e as [mG e]. apply andb_true_iff in e as [mA _].
+  apply (eqb_sound K same name_sound) in e3. subst A0. unfold reordered in e1. apply andb_true_iff in e1 as [e1 _]. apply (eqb_sound K same name_sound) in e1.
+  assert (mk : mixed_sub cell same k = true) by (apply mixed_subst; [exact (mixed_contraction _ _ _ _ _ mD c)|now apply mixed_arguments]). pose proof (fk mk) as fk'.
   split.
   2: { change (map_row m _) with {| premises := [is_sub (map_ctx m G0) (map_sub m k) (map_ctx m D)]; arity := map_ctx m D; result := map_ty m A |}. now rewrite (fD mD), (fA mA), fk', (fG mG). }
   match goal with |- map_data m (d_ctx D ls (d_ty A (d_ctx G0 [] (d_ty ?A0 (d_sub ?l d_nil))))) = _ =>
     change (d_ctx (map_ctx m D) ls (d_ty (map_ty m A) (d_ctx (map_ctx m G0) [] (d_ty (map_ty m A0) (d_sub (map_sub m l) d_nil)))) = index D ls A G0 A0 l) end.
   rewrite (fD mD), map_subst, (fA mA), fk', (fG mG).
-  replace (map_sub m l) with l; [reflexivity|]. subst l. rewrite map_arguments, map_map. reflexivity.
+  replace (map_sub m keep) with keep; [reflexivity|]. rewrite e1, map_arguments, map_map. reflexivity.
 Qed.
 Fixpoint typed_ctx G (d : ok_ctx K T G) {struct d} : mixed_ctx cell same G = true -> map_ctx m G = G
 with typed_ty G A (d : ok_ty K T G A) {struct d} : mixed_ty cell same A = true -> map_ty m A = A

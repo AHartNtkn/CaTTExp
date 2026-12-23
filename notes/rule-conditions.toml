@@ -42,7 +42,7 @@ conditions = [
 
 [[rule]]
 name = "coh′"
-read = "a24bded499b9"
+read = "c9757e7f4517"
 proof = "notes/reviews/invertible-cells-by-coherence-s6-check-2026-12-23.md"
 proves = "## S2. (E): Δ → Γ₀ is an equivalence"
 where = ["with y a variable that u does not mention"]
@@ -93,7 +93,7 @@ conditions = [
 
 [[rule]]
 name = "relative grpd_k on cells"
-read = "f5f3735c2fdf"
+read = "0ec0903c24b5"
 proof = "notes/object-marks-as-data.md"
 proves = "**rel(p; e) is derived** [argued]:"
 where = ["If p : S → T has a relative `grpd_k` datum"]
@@ -157,7 +157,7 @@ conditions = [
 
 [[rule]]
 name = "entries of type ≡"
-read = "a698195c3e28"
+read = "f60f54686916"
 proof = "notes/invertible-cells-by-coherence.md"
 proves = "**An entry r : u ≡ v is allowed in a signature under the condition for r : u → v.**"
 where = ["There is no entry S ≡ T between objects."]
@@ -180,31 +180,32 @@ conditions = [
 
 [[rule]]
 name = "sources over the apex"
-read = "d69d0fa74e56"
+read = "f6f5575e1978"
 proof = "notes/reviews/linear-signatures-and-groupoid-clause-check-2026-12-23.md"
 proves = "**The proof of the claim.**"
 where = ["is *linear* or an *inversion*"]
 conditions = [
   { proof = "*Where linearity is used:* only in", rule = "its source is built from exactly one occurrence of W or X" },
-  { proof = "so it has to be mentioned", rule = "For A ×_K –, W is an object over K" },
+  { proof = "so it has to be mentioned", rule = "and W is an object over P" },
+  { proof = "every cocartesian fibration of (∞,∞)-categories is exponentiable", rule = "N → P a fibration, of either variance", in = "notes/reviews/wanted-rows-derivations-check-2026-12-23.md" },
   { proof = "For globular pasting contexts this collapse exists, because sources and targets are variables.", rule = "for a globular pasting context Θ and a cell t", in = "notes/reviews/wanted-results-and-core-2c-check-2026-12-23.md" },
 ]
 
 [[rule]]
 name = "naturality along a model morphism"
-read = "6d5d63d96692"
+read = "f6bd982226af"
 proof = "notes/reviews/lemma-n-check-2026-12-23.md"
 proves = "**The lemma holds, and there is no circle."
-where = ["That naturality is derived."]
+where = ["That naturality is derived for every term"]
 conditions = [
-  { proof = "**h has to be a morphism over the base model.**", rule = "It is a map over the base model." },
+  { proof = "**h has to be a morphism over the base model.**", rule = "A model morphism is a map over the base model." },
 ]
 
 [[rule]]
 name = "relative grpd_k and object data of X"
-read = "2d06ee758f18"
+read = "c40c4b2e2eea"
 proof = "spec/09-ordinary-math.md"
-proves = "A map p : S → T has a relative `grpd_k` datum when it is the structure map of a sort that carries it"
+proves = "It is constructed for the structure map of a sort that carries it"
 where = ["`grpd_k` relative to p : S → T says that a cell u of S of level ≥ k is invertible as soon as u ▹ p is."]
 conditions = [
   { proof = "| absolute `grpd` or `trunc` on X over B | the mark is relative |", rule = "X itself, and μΔ, carry an object datum m only when X is unbased or its base carries m.", in = "notes/reviews/signatures-by-construction-2026-12-22.md" },
@@ -279,7 +280,7 @@ conditions = [
 
 [[rule]]
 name = "full"
-read = "db5b6880874b"
+read = "847768fa039b"
 proof = "notes/reviews/full-by-image-check-2026-12-23.md"
 proves = "Img(g) is the full sub-object on the objects of G."
 where = ["Img(g) := μ( X over L;"]
@@ -465,7 +466,7 @@ none = "It is an instance of (CORE-cons), at the cell ε."
 
 [[rule]]
 name = "higher"
-read = "d4bbdbd06520"
+read = "37eafa46391a"
 proof = "notes/brep-without-higher-cells.md"
 proves = "Then there is v : u → u′ with R v ≡ θ."
 conditions = [

@@ -121,7 +121,7 @@ Lemma sound_entries es : sound_library es -> forall k d, library es k = Some d -
   entry_ok kernel_names primitive_kit (library es) d.
 Proof.
   intros [covered typed] k d found. pose proof (library_proper es k d found) as name.
-  destruct k as [ | | | | | |key]; try discriminate name. clear name. rewrite (library_entry es covered) in found. destruct (find_entry es key) as [q|] eqn:at_key; [|discriminate].
+  destruct k as [ | | | | | | |key]; try discriminate name. clear name. rewrite (library_entry es covered) in found. destruct (find_entry es key) as [q|] eqn:at_key; [|discriminate].
   injection found as <-. destruct (typed key q at_key) as [body marked].
   unfold kernel_typed, judge_term, kernel_world in *.
   assert (size : len (K:=K) (unfold_ctx kernel_names (library es) (asked_arity _ q)) = len (asked_arity _ q))
@@ -231,7 +231,7 @@ Lemma folded_opens es : sound_library es -> forall k size body s, folded_bodies 
   sub_len K s = size ->
   unfold_tm kernel_names (library es) (subst_tm K body s) = unfold_tm kernel_names (library es) (former k d_nil s).
 Proof.
-  intros sound k size body s found wide. destruct k as [ | | | | | |key]; try discriminate. cbn [folded_bodies] in found.
+  intros sound k size body s found wide. destruct k as [ | | | | | | |key]; try discriminate. cbn [folded_bodies] in found.
   destruct (find_entry es key) as [q|] eqn:at_key; [|discriminate]. injection found as <- <-.
   cbn [unfold_tm]. rewrite (library_entry es (all_covered es sound)), at_key.
   cbn [option_map unfolded_entry def_arity def_body].

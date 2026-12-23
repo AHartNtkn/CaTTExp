@@ -30,7 +30,7 @@ How to read the second column of §§1–3:
 | `grpd_k`, `⋆^{≤n}` on a sort | truncations, quotient sets |
 | entries of type ≡ in signatures and cones | ℤ, localisations, pseudo colimits, pullbacks |
 | inversions as sources of a cone entry | the core: ℕ is a groupoid, the objects of Y as a groupoid. Linear entries alone do not give it (`core-and-points-operations.md` §2C) |
-| the linear sources A × W and A ×_K W | function sets; functions between the members of a family |
+| the linear sources A × W and N ×_P W, for a fibration N → P | function sets; functions between the members of a family; equivalences of fibrations and full faithfulness tested on objects; adjoints from universal arrows (`wanted-rows-derivations.md` §§2, 3) |
 | (img) | an object of a full sub-object has the property that defines it (chapter 6 §6.8) |
 | (gen) | (E′), and so (FULL-uni), and (CORE-uni) for a general W (chapter 6 §6.8) |
 | multimaps, planar composites, (SLOT-coh) at invertible cells | ⊗, the closed structure, function sets |

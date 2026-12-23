@@ -45,8 +45,8 @@ For values in C itself, (I) is strict as written.
 - **H3** (formers in 𝒱^J). 𝒱^J is presentable, and the formers exist in it:
   - limits, colimits, ⊗ and the residuals;
   - INIT under row 11's corrected hypotheses;
-  - FULL under row 10's (E_FULL) (SUB is no longer a rule, spec PR 2294; the core and the k-cores are terms, so they need no case);
-  - DESC at cocartesian θ at every k, as an equivalence natural in base change (row 12).
+  - the full image Img and (full) (§4.8′; FULL and SUB are no longer rules; the core and the k-cores are terms, so they need no case);
+  - descent: gluing along a cell of type ≡ or →, at every level, as an equivalence natural in base change (row 12, restated in §4.9).
 - **H4** (Lemma P along the telescope; first review §4, second reading §4). For an admitted positive Δ, every source and target is a functor of the model built so far, on strong morphisms. Along a factor Λ or 𝔼 with constant parameters it is pointwise. Targets preserve limits and are accessible.
   - *Cell entries:* their boundaries are terms built from earlier entries, by the spec's clause for cell entries (spec §9.3). So they act on strong morphisms along the telescope as well (check T7).
   - *Not assumed:* that a cone target Φ is a functor. Its arrows are arbitrary terms (check T1).
@@ -146,6 +146,8 @@ The relative version starts the induction from D′. Uniqueness is the same indu
 - *Solutions:* extensions B → Y_J.
 - *(S-contr):* the fibre of the trivial fibration Map(B, Y_J) → Map(A, Y_J).
 - (DES) towers, and evidence towers in general, are chosen level by level as P1 instances (check T7, last point).
+- *The one coherence rule* [added 2026-12-23; argued]. Its contexts may contain cells of type ≡ (spec ch. 3 §3.3). A context that contracts to a pasting scheme does so in each 𝒱^{(J)}, since the contraction collapses ≡-cells, which are pointwise invertible. So the generator A ↪ B is still a trivial cofibration at J, and the package is unchanged. (coh-β) is the degenerate case: the filler at the contracted context is the pattern's.
+- *First and last structures* (`ad-hoc-primitives.md` §2.3) [added 2026-12-23; argued]. When sources and targets act pointwise, the structures in 𝒱^{(J)} are Fun^{(J)}(J, Struct) with strong naturality. Its initial and terminal objects are the constant diagrams at the first and last structure. So both are pointwise and restrict to end faces, and P4 covers both signs. For a last structure this needs only that the last structure exists in 𝒱, by presentability or by the ω^op-tower (`reviews/first-or-last-structure-check-2026-12-23.md` §2).
 
 ### 4.2 P2: universal objects
 - *Data:* a finite diagram D in 𝒱^J.
@@ -225,13 +227,43 @@ The kernel writes Φ(h)·κ for cones κ that factor through a leg. Define the *
   - The earlier "one map of cubical sets" argument does not cover pastings of values at different shapes, which this one does.
 - *cone_h at general Φ* is notation for a composite of these.
 
-### 4.8 P8: FULL and SUB
-- *FULL:* x ∈ L(j) lies in Full_J(j) iff ⟦c⟧ at the extension of x to j/J is marked at every object of j/J, and, **at a certified user scheme, carries P-evidence over j/J, in 𝒱^{j/J}** (R1 of `reviews/kernel-soundness-51-52-check-2026-12-22.md`; see §4.11). For the detected marks (`inv`, `ps`, `grpd_k`, `linv_p`, `mix`) the two readings agree. j/J is an end face, so this is strict. At an 𝔼 factor the test does not depend on the end, because marks are invariant. Full_J is the representing object of row 10's (E_FULL), a P2-type package.
-- *SUB:* no longer a rule (spec PR 2294). The case was the same, with the invertibility profile at j.
+### 4.8 P8: FULL and SUB (removed), and P8′: the full image and (full)
 
-### 4.9 P9: DESC
-- *Solutions:* the glued fibration with its R_μ-equivalence.
-- *(S-contr):* by H3, Fib^cocart(colim^μ γ) ≃ lim Fib^cocart(γ), naturally in base change. So the solution space is a fibre of an equivalence, at every shape.
+*FULL and SUB are no longer rules (ledger E32, spec PR 2294). Their package is kept in the history of this file.*
+
+**P8′** [added 2026-12-23, thread "Review the conservativity reduction proof"; argued, unchecked].
+- *Core.* Core(Y) = ∀().(e : |W| → Y) is a limit term. In 𝒱^J it is pointwise. Maps |W| → Y in 𝒱^J are ends of the pointwise mapping spaces, and |–| is a localisation, which is a colimit, so it is pointwise. So Hom_J(|W|, Y) ≃ ∫_j Hom(W_j, Core Y_j). No package is needed beyond P2.
+- *Img(g).* An initial model whose targets are `lim` (with d and d′ one-sided, spec ch. 6 §6.8). This is P4.
+- *(full), both directions.* Data: the arity's values at J, and an element of Inv(k), resp. Inv(h). Solutions: an element of Inv(h), resp. Inv(k), with the given ends.
+- *(S-contr).* Inv in 𝒱^J is pointwise, because a strong natural transformation is invertible iff its components are. Monics and full faithfulness are pointwise as well. So (full) holds in 𝒱^J by its truth in 𝒱 at each j, and the space of elements of Inv is contractible (Inv is a property, spec ch. 3 §3.3).
+
+### 4.9 P9: descent, gluing along a cell of type ≡ or → [rewritten 2026-12-23 for (DESC) of `descent-and-what-it-gives.md` §1; argued, unchecked]
+
+*The old P9 was for DESC at cocartesian θ over a labelled colimit, and it is replaced.* The rule now glues fibrations over S, the colimit that glues B and C along one cell c : ι_B j ⇒ ι_C k of type T. For T = ≡ this is the pseudo pushout. For T = → it is the lax pushout, and the Gray cylinder S₀ ⊗ ⟦D¹⟧ is a case of it. Fib(X) is the finite context of `kernel-summary.md` §7: an algebra α : p ↓ X → E with α ∘ η ≡ 1 and Inv(α · ρ).
+
+**H3, row 12, restated.** For every shape J:
+- (a) the colimit S is formed in 𝒱^J pointwise;
+- (b) Fib(–) is pointwise: the lax comma, the algebra equations and Inv are limits, and Inv is pointwise, so Fib_J(S) is the space of strongly natural sections j ↦ Fib(S_j);
+- (c) in 𝒱 the comparison R_S : Fib(S) → Desc_T(B, C, A; c) is an equivalence (straightening, Loubaton Thm 4.1.4.2 and Cor. 4.1.4.3; citation level). Here Desc_≡ is (F_B, F_C, e, Inv(e)), and Desc_→ is the same with e arbitrary;
+- (d) R is natural in base change along maps of gluing data. Restriction to the pieces is base change, and base changes compose. Transport along c commutes with base change (`descent-from-algebras.md` §2.3).
+
+By (b) and (d), R_{S,J} is the limit over J of the R_{S_j}, which are equivalences by (c). So R_{S,J} is an equivalence in 𝒱^J.
+
+**The package, level 0.**
+- *Data:* the arity at J, namely B, C, A, j, k, the colimit S with its cell c, F_B, F_C, e, and Inv(e) if T is ≡.
+- *Solutions:* glue ∈ Fib_J(S), with Inv maps of fibrations from its restrictions to F_B and F_C, and a cell of type ≡ between its restricted transport along c and e. Following the convention of §0, the identifications are part of the solution.
+- *(S-contr):* the solution space is the fibre of R_{S,J} over the datum, and R_{S,J} is an equivalence. ✓
+
+**Levels k ≥ 1, for any two fibrations.**
+- *Data:* F, F′ ∈ Fib_J(S), maps of fibrations h_B, h_C between the restrictions, and σ : h_C ∘ tr_c(F) ≡ tr_c(F′) ∘ h_B over A. For k ≥ 2, the prescribed boundary as well.
+- *Solutions:* a map (or k-cell) of fibrations F → F′ with its comparison to (h_B, h_C, σ).
+- *(S-contr):* the hom-spaces of Fib_J(S) map to those of Desc_{T,J} by an equivalence, since R_{S,J} is one. The solution space is a fibre of it, with the boundary as in P3. ✓
+
+**Both variances.** The duality that reverses cells of every dimension keeps the order of ⊗, exchanges the ends of ⟦D¹⟧, and sends Fib to Fib⁻. It acts on 𝒱^J shape by shape, so the package for Fib⁻ is the image of this one.
+
+**(DESC-loc), if it is adopted** (`descent-from-algebras.md` §3.2a). The localisation Y[W⁻¹] is pointwise in 𝒱^J. Fib(Y[W⁻¹]) is the full subcategory of Fib(Y) on the fibrations whose transport along W is invertible, which is an equivalence-invariant predicate, and it is pointwise. So the package is the same: a fibre of an equivalence.
+
+**What is not covered.** Gl (T5), as for every package. And (c) is at citation level in Cat_ω. For C and the coinductively complete model it is H3's obligation, and it is owned by "Prove the whole kernel sound".
 
 ### 4.10 P10 and the remaining heads (repair T4) [P10 repaired after the second reading, §1.3; checked and applied]
 

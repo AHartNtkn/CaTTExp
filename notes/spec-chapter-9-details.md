@@ -1,6 +1,6 @@
 # Details for chapter 9 of the spec: proofs, conditions and counterexamples
 
-*The long form of `spec/09-ordinary-math.md`, as it stood on 2026-12-23 after PR 3488. The chapter was then rewritten to be read on its own, and this text was kept for its proofs, its conditions, such as (PW), and its counterexamples. Section numbers are those of the chapter. The rules are on the sheet (`spec/kernel-summary.md`), and where this text differs from it, the sheet is right. Status and sources: `spec-status.md`.*
+*The long form of `spec/09-ordinary-math.md`, as it stood on 2026-12-23 after PR 3488. The chapter was then rewritten to be read on its own, and this text was kept for its proofs, its conditions, such as (PW), and its counterexamples. Section numbers are those of the chapter. The rules are on the sheet (`spec/kernel-summary.md`), and where this text differs from it, the sheet is right. (T-graph) and (O-colim) above k = 1, which it calls not derived or unread, are derived and read. Status and sources: `spec-status.md`.*
 
 The criterion (`catt-survey.md` §13, in the project files): for any ordinary structure, we can **build an object that behaves like an instance of it**. This chapter lists what that needs (sets, the natural numbers with induction, quotients, families and dependent sections, colimits indexed by objects, function sets, lax functors) and how each is obtained.
 

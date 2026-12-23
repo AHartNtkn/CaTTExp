@@ -146,7 +146,7 @@ For a first Δ, a structure comes with a morphism ! : σ → t, and morphisms ar
 (form)     Δ first or last                     ⟹  U : ⋆ for each carrier,   υ : Δ[U]
 (lift)     σ : Δ[A]                            ⟹  [σ] : υ → σ  if Δ is first,      [σ] : σ → υ  if Δ is last
 (unit)     Δ first or last,  τ : Δ[B],
-           C a type over Γ and h : υ → τ  if Δ is first,  h : τ → υ  if Δ is last
+           C a type over Γ and h : υ → τ (over t)  if Δ is first,  h : τ → υ  if Δ is last
            p : C[[τ]]                          ⟹  p⦃h⦄ : C            for every such h
 (unit-β)   the same C and p                    ⟹  p⦃[τ]⦄ ≡ p
 (nat)      Δ any signature,  σ : Δ[A],
@@ -173,8 +173,8 @@ A conclusion that is a structure or a morphism stands for one term for each carr
            Δ a cone of operations with source X itself,  σ a structure on W₁, …, Wₙ
                                                ⟹  [σ] : (W₁, …, Wₙ ▸ ∀Δ),    [σ] ; υ_d ≡ σ_d
 (unit), (unit-β)   the same, where h is
-           a multimap f : (X⃗, ⟦Dᵏ⟧, Y⃗ ▸ A)  with cells  κ : f|_{Dᵏ} ≡ α,        contracted to [α]
-           a multimap f : (W₁, …, Wₙ ▸ ∀Δ)  with cells  κ_d : f ; υ_d ≡ σ_d,    contracted to [σ]
+           a multimap f : (X⃗, ⟦Dᵏ⟧, Y⃗ ▸ A)  with cells  κ : f|_{Dᵏ} ≡ α,        (f, κ) contracted to [α] with the cells of (lift)
+           a multimap f : (W₁, …, Wₙ ▸ ∀Δ)  with cells  κ_d : f ; υ_d ≡ σ_d,    (f, κ) contracted to [σ] with the cells of (lift)
 ```
 At κ := refl this gives [f|_{Dᵏ}] ≡ f and [f ; υ] ≡ f. The cells κ, and those of (lift), are one for each cell of Dᵏ and one for each operation d.
 f|_{Dᵏ} is the restriction of f to the cells of Dᵏ. Its components at a cell are moved by one coherence along the components at its two ends. A cone of operations is one without cells, and an operation d : (L⃗, X, R⃗ ▸ T) has the value σ_d : (L⃗, W₁, …, Wₙ, R⃗ ▸ T) on a list. A\C and C/A are such cones. The first case says that a k-cell between multimaps is a multimap with one more input ⟦Dᵏ⟧. It is called (shape), and by it what the rule says about maps holds for cells of every dimension. For all other signatures the same is derived, by currying the other inputs away (§11).

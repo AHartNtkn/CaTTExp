@@ -63,13 +63,12 @@ none = "It has the premises of (coh′)."
 
 [[rule]]
 name = "eqv"
-read = "1b5db10d27b8"
+read = "eaca00c31933"
 proof = "notes/reviews/invertible-cells-by-coherence-s6-check-2026-12-23.md"
 proves = "(eqv) is sound in complete models."
 where = ["a and b are objects, arrows, or parallel multimaps"]
 conditions = [
   { proof = "give (eqv) the arity with two inverses", rule = "l : s ; t ≡ 1_b,   r : t ; s′ ≡ 1_a" },
-  { proof = "The witness `data` is stated for arrows in the last gap only.", in = "notes/gaps-and-invertible-cells.md", rule = "with t in the last gap" },
 ]
 
 [[rule]]
@@ -297,18 +296,17 @@ conditions = [
 # ---- Multimaps and gaps (chapter 8) ----
 
 [[rule]]
-name = "SLOT-coh"
-read = "4d25237a7215"
-proof = "notes/slot-coherence.md"
-proves = "**Status of §2.3.** It is stated here, with the corrected condition"
+name = "planar trees"
+read = "5c32b174b3f5"
+proof = "notes/one-pasting-rule.md"
+proves = "**Proposition 1.**"
+where = ["**Planar pasting contexts.** Multimaps have no coherence rule of their own."]
 conditions = [
-  { proof = "A = (s →_B u) is a cell type of dimension ≥ 2 over Π.", rule = "Π a planar pasting context,  A a cell type s ⇒ t of dimension ≥ 2 over Π" },
-  { proof = "must form, desuspended once, a **pasting context** in that hom", rule = "They are contracted first (§4)." },
-  { proof = "the two lowest maps of A have equal forests after collapsing, and every class and every object of Π occurs in both", rule = "The condition then asks for equal forests, with every node and every object on both sides" },
-  { proof = "Only spine nodes may carry directed cells.", rule = "one may sit only at a vertex with no input of the composite to its right" },
-  { proof = "Π must also be **linear**: each node and each wire is used once, that is, the object variables on the forest's edges are distinct", rule = "in a linear context" },
-  { proof = "A node with its cells is one vertex", rule = "a vertex being a hom's multimaps with all the cells between them" },
-  { proof = "No other head is allowed.", rule = "The type is built only from variables, list objects, slot actions, `coh` and (SLOT-coh)." },
+  { proof = "its edges are object variables, x : ⋆;", rule = "its edges are object variables" },
+  { proof = "whose other cells all stand in one gap g_v", rule = "whose other cells all stand in one gap g_v" },
+  { proof = "When the shapes stand next to each other, with g objects before them, their tensor is one shape and τ_T is a **cell in gap g**", rule = "When the shapes stand together after g objects in w(T), τ_T is a cell in gap g" },
+  { proof = "and s and t each use every variable of T", rule = "each side using every variable" },
+  { proof = "Subtrees without cells are composed into their vertex first.", rule = "they follow from the one-input rule by currying" },
 ]
 
 [[rule]]
@@ -327,11 +325,11 @@ none = "It holds for all A and W."
 
 [[rule]]
 name = "identities at every gap"
-read = "861569aa3f35"
+read = "2644fd134cee"
 proof = "notes/reviews/derived-rules-without-marks-check-2026-12-23.md"
 proves = "**D2. The identity at a gap.**"
-where = ["So the identity 1_a of a multimap a, and |c|, are terms in every gap"]
-none = "It is about any multimap, and it is joined to a term built from the unit row."
+where = ["so 1_a, |c|, and composites of arrows exist in every gap"]
+none = "It is about any multimap: the coherence case over the tree with the one vertex a (spec §8.1)."
 
 [[rule]]
 name = "source"

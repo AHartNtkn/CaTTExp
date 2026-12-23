@@ -44,3 +44,11 @@ This rests on μ = all. At a partial μ the comparison at an unmarked v is lax, 
 3. *C2(D¹) over B ⊗ ◻ⁿ:* the reduction to globes in §16.5 uses only that the base is a colimit of globes, with exponentiability. So it holds over every base.
 
 *Not checked here:* C2(D¹) over globes, which rests on Loubaton Ex. 4.2.3.12 and Prop. 3.1.3.2 and has its own check.
+
+## 4. The version of PR 2610 (any base, and the sign −)
+
+**Both additions hold.**
+- *Any base.* The reduction of C2(D¹) to globes uses that the base is a colimit of globes, that – ⊗ D¹ preserves colimits, and that base change along E → B does. The last is exponentiability, for every small colimit. So no finiteness is needed, as §1 above already found. §1 and Step 1 of the note still say "finite". That wording can go.
+- *The sign −.* coop is an involution of the ambient. op and co each reverse the order of ⊗, so coop keeps it. It preserves colimits, pullbacks and localisations, it sends globes to globes, and it exchanges cocartesian and cartesian fibrations. So C2(K) for a cartesian p is the image of C2(K^coop) for p^coop, with the same factor order. The kernel's D reverses all cells of positive dimension inside an object, so on objects it is coop, and this is the form that the rules at v = − need.
+
+What it does not give: a derivation of (DESC-univ) in the kernel (P4), at either sign. In the kernel the B_v are arbitrary objects, so a derivation there has to reduce in the *second* factor only, as P3 does, and take C2(⟦D¹⟧) over an arbitrary base as its input.

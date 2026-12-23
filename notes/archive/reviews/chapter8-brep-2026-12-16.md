@@ -203,7 +203,7 @@ So "Φ_T Ψ_T ≅ 1 and Ψ_T Φ_T ≅ 1 at level 0" holds as a statement about c
 
 ## Addendum 3: check of §7.9, GB-probe from (a′) (PR 1013)
 
-*Thread "Check GB-probe derivation from (a′)", 2026-12-16. This reviewer did not write §7.9. Inputs read: `chapter8-brep.md` §7.4–7.9, Addenda 1–2 above, `unified-engine.md` §5.3 (Lemma U4.6, its independent check and Conjecture U4.6-L), R1 Part VII (`conjectures/answered/gray-catt-relative-coherence-steiner-2026-12-14.md`), spec §8.1 and §8.3, `src/CaTTExp/Gray/Biclosed/Rows.agda` (template gaps), `tools/suspended_disk_tensor_one_cut.py`.*
+*Thread "Check GB-probe derivation from (a′)", 2026-12-16. This reviewer did not write §7.9. Inputs read: `chapter8-brep.md` §7.4–7.9, Addenda 1–2 above, `unified-engine.md` §5.3 (Lemma U4.6, its independent check and Conjecture U4.6-L), R1 Part VII (`conjectures/answered/gray-catt-relative-coherence-steiner-2026-12-14.md`), spec §8.1 and §8.3, `archive/agda/src/CaTTExp/Gray/Biclosed/Rows.agda` (template gaps), `tools/suspended_disk_tensor_one_cut.py`.*
 
 | Item | Verdict |
 |---|---|

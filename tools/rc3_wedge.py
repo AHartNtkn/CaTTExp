@@ -22,7 +22,7 @@ We check on generated terms:
   * frame normalisers v_H : H => kappa . (N_left *0 N_right) . kappa over R,
     and their instances v_H[eta] in W.
 Everything is re-checked by catt.infer here and by the certified Agda
-checker in src/CaTTExp/Generated/WedgeRC3.agda.
+checker in archive/agda/src/CaTTExp/Generated/WedgeRC3.agda.
 """
 import random
 from catt import *
@@ -330,16 +330,16 @@ def emit_module():
     E.check_typed('muh-inst', W, mu_inst)
     src = E.module('CaTTExp.Generated.WedgeRC3',
                    'RC(3) for the cylinder of x -> y -> z with Y = {x, f, g} (relative-coherence.md §7.6): factorisations through one- and two-column frames, frame normalisers, the exchange coherences and a 4-term between the two exchange routes, and the horizontal fold. Built by tools/rc3_wedge.py.')
-    open('../src/CaTTExp/Generated/WedgeRC3.agda', 'w').write(src)
+    open('../archive/agda/src/CaTTExp/Generated/WedgeRC3.agda', 'w').write(src)
     print('emitted', len(E.defs), 'definitions,', len(E.checks), 'checks')
 
 def emit_negative():
     """Negative control: the exchange 3-term psi1 at its type with source and
-    target swapped.  Agda must reject src/CaTTExp/Generated/NegWedge.agda."""
+    target swapped.  Agda must reject archive/agda/src/CaTTExp/Generated/NegWedge.agda."""
     from emit_agda import Emitter
     t = exchange_terms()['psi1']; A = infer(W, t)
     E = Emitter(); E.check_type('bad', W, t, arr(A[1], A[3], A[2]))
-    open('../src/CaTTExp/Generated/NegWedge.agda', 'w').write(
+    open('../archive/agda/src/CaTTExp/Generated/NegWedge.agda', 'w').write(
         E.module('CaTTExp.Generated.NegWedge', 'Negative control: must be rejected.'))
 
 if __name__ == '__main__':

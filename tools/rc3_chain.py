@@ -19,7 +19,7 @@ We build and check:
   * literal factorisation of generated 2-terms through a one-column frame
     P_l *0 C_n *0 P_r, with stability.
 Everything is re-checked by catt.infer here and by the certified Agda
-checker in src/CaTTExp/Generated/ChainCylinderRC3.agda.
+checker in archive/agda/src/CaTTExp/Generated/ChainCylinderRC3.agda.
 """
 import random, itertools
 from catt import *
@@ -265,17 +265,17 @@ def emit_module():
         E.check_eq('fact%d' % i, H, e, T_)
     src = E.module('CaTTExp.Generated.ChainCylinderRC3',
                    'Checks toward RC(3) on the full cylinder of the chain x0 -> x1 -> x2 -> x3 (round-5 answer): raw letters, normal forms N_w (including the boxed three-letter form), the multiplication mu for every split, the fold 4-cells, and frame factorisations. Built by tools/rc3_chain.py.')
-    open('../src/CaTTExp/Generated/ChainCylinderRC3.agda', 'w').write(src)
+    open('../archive/agda/src/CaTTExp/Generated/ChainCylinderRC3.agda', 'w').write(src)
     print('emitted', len(E.defs), 'definitions,', len(E.checks), 'checks')
 
 def emit_negative():
     """Negative control: mu_{(3),(2,1)} at its type with source and target
-    swapped.  Agda must reject src/CaTTExp/Generated/NegChain.agda."""
+    swapped.  Agda must reject archive/agda/src/CaTTExp/Generated/NegChain.agda."""
     from emit_agda import Emitter
     m_, ty = mu((3,), (2, 1), lnest(P_edges(3, 0, 3)), rnest(P_edges(2, 0, 3)),
                 lnest(P_edges(0, 0, 3)), 0, 3)
     E = Emitter(); E.check_type('bad', C, m_, arr(ty[1], ty[3], ty[2]))
-    open('../src/CaTTExp/Generated/NegChain.agda', 'w').write(
+    open('../archive/agda/src/CaTTExp/Generated/NegChain.agda', 'w').write(
         E.module('CaTTExp.Generated.NegChain', 'Negative control: must be rejected.'))
 
 if __name__ == '__main__':

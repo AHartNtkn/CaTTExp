@@ -1,8 +1,8 @@
 //! The two-tier side condition, computed in the free Gray-enriched category
 //! 𝔉(Γ) by Steiner supports. A line-by-line port of
-//! `src/CaTTExp/Gray/Support.agda` (graySide's operation clause, `cells`,
+//! `archive/agda/src/CaTTExp/Gray/Support.agda` (graySide's operation clause, `cells`,
 //! `homs`, the tables of T, `down`, `sameDown`) and of the §2.2 coherence
-//! clause `cohCaseV` of `src/CaTTExp/Gray/CohCaseVar.agda` (graySideV).
+//! clause `cohCaseV` of `archive/agda/src/CaTTExp/Gray/CohCaseVar.agda` (graySideV).
 //!
 //! Terms here are over a closed context (Lvl variables only); the term
 //! formers allowed inside a coherence's type are variables and coherences.

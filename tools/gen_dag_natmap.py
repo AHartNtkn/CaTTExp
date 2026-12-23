@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Generate src/CaTTExp/Dag/NatMap.agda: maps Nat → Nat (0 = absent)
+"""Generate archive/agda/src/CaTTExp/Dag/NatMap.agda: maps Nat → Nat (0 = absent)
 as tries of 16-field buckets (CaTTExp.Dag.Trie).
 
 Agda's evaluator spends about a kilobyte on every trie node, so a table
@@ -90,6 +90,6 @@ w('    lookB-ok k _ _ (lookupT (div-helper 0 %d k %d) t)' % (B - 1, B - 1))
 w('      (λ b e → lookup-All {P = λ q b → T (allB p q b)} {k = div-helper 0 %d k %d} {t = t}' % (B - 1, B - 1))
 w('                 (allT-All (allB p) t ok) e)')
 w('')
-path = os.path.join(os.path.dirname(os.path.abspath(__file__)), '..', 'src', 'CaTTExp', 'Dag', 'NatMap.agda')
+path = os.path.join(os.path.dirname(os.path.abspath(__file__)), '..', 'archive', 'agda', 'src', 'CaTTExp', 'Dag', 'NatMap.agda')
 with open(path, 'w') as f:
     f.write('\n'.join(out))

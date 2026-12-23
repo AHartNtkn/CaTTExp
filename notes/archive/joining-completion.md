@@ -1,8 +1,8 @@
 # Source-only joining completions: formalisation and a substitution-natural rule
 
-> **Archived 2026-12-22.** Joining completions for interchange inside objects (`src/CaTTExp/Join/`), about uniform L (directed interchange inside objects). The kernel is two-tier L since 2026-12-16 (`kernel-uniform-vs-two-tier.md`), so no rule uses it.
+> **Archived 2026-12-22.** Joining completions for interchange inside objects (`archive/agda/src/CaTTExp/Join/`), about uniform L (directed interchange inside objects). The kernel is two-tier L since 2026-12-16 (`kernel-uniform-vs-two-tier.md`), so no rule uses it.
 
-*2026-11-18, LCORE. Ledger row E6. Source: `conjectures/answered/directed-interchange-every-level-r7-2026-11-18.md` §1–2 (r7). Code: `src/CaTTExp/Join/`. Everything marked "proved" type-checks under `--safe` with no postulates (`src/Everything.agda`). All dimensions are hom dimensions.*
+*2026-11-18, LCORE. Ledger row E6. Source: `conjectures/answered/directed-interchange-every-level-r7-2026-11-18.md` §1–2 (r7). Code: `archive/agda/src/CaTTExp/Join/`. Everything marked "proved" type-checks under `--safe` with no postulates (`archive/agda/src/Everything.agda`). All dimensions are hom dimensions.*
 
 ## 1. r7's completion theorem, formalised
 
@@ -183,7 +183,7 @@ As with §6, every survival claim here is computed, not proved. Each depends on 
 
 ## 8. The uniform rule in every law setting (E12)
 
-*Code: `src/CaTTExp/Join/SwitchCospan.agda`. Source: `design-decisions.md` §1.7.*
+*Code: `archive/agda/src/CaTTExp/Join/SwitchCospan.agda`. Source: `design-decisions.md` §1.7.*
 
 Since the revision of 2026-11-20 (§1.7), the side condition computes in V + S, where V is the least pasting profile and the switch set S ranges over the laws visible on pasting diagrams: the inner composite-crossing law and R. All four settings are offered, since every finite set of T₁₂-true equations is admissible over V (lax r9, K73): `vS` (no switch on, the default, V), `iccS` (V + the inner composite-crossing law), `rspS` (V + R) and `allS` (both on, T₁₂'s pasting profile). L_p and D_{d,p} are invisible on pasting diagrams, so they are not switches.
 

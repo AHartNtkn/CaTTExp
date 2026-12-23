@@ -344,6 +344,12 @@ Fixpoint chain_go (o0 o : Tm K) (acc : Tm K) (os ts : list (Tm K)) : option (Tm 
 Definition chain_comp (os : list (Tm K)) (ts : list (Tm K)) : option (Tm K) := match os, ts with
   | o0 :: o1 :: os, t :: ts => chain_go o0 o1 t os ts
   | _, _ => None end.
+(* What leaf_case asks of the counts of a pattern G0, A0 read as d *)
+Definition leaf_counts (G0 : Ctx K) (A0 : Ty K) (d : leaf_data) : bool :=
+  higher A0 &&
+  Nat.eqb (length (objs G0) + length (all_nodes G0) + length (filter (fun '(_, C) => higher C) (es G0))) (length (es G0)) &&
+  Nat.eqb (length (layout d)) (S (S (S (l_r d))) + length (flat_map (fun x => x) (l_groups d))) &&
+  Nat.eqb (length (flat_map (fun x => x) (l_groups d)) + 1 + length (objs G0)) (length (es G0)).
 Fixpoint lty (fuel : nat) (G : Ctx K) (d : leaf_data) (B : Ty K) {struct fuel} : option (Ty K) :=
   match fuel with 0 => None | S f =>
   match B with
@@ -386,12 +392,13 @@ with ltm (fuel : nat) (G : Ctx K) (d : leaf_data) (t : Tm K) {struct fuel} : opt
                     let sends := match nth_error args (l_root dD) with Some (var m) => Nat.eqb m (l_root d) | _ => false end &&
                       forallb (fun '(x, y) => match nth_error args x with Some (var y') => Nat.eqb y y' | _ => false end)
                               (combine (l_out dD :: l_ins dD) (l_out d :: l_ins d)) in
+                    (* fail closed: the inner coherence must itself be a pattern of this case *)
                     match lty f D dD A,
                           all_some (map (fun sl => match sl with
                             | s_obj k => ovar (lpos d (s_obj k))
                             | s_root => ovar (lpos d s_root)
                             | s_entry e => match nth_error args e with Some a => ltm f G d a | None => None end end) (layout dD)) with
-                    | Some A', Some args' => if same_shape && sends then Some (coh_ rule_ D' A' (fold_left sub_extend args' sub_empty)) else None
+                    | Some A', Some args' => if same_shape && sends && leaf_counts D A dD && globular_accept D' A' then Some (coh_ rule_ D' A' (fold_left sub_extend args' sub_empty)) else None
                     | _, _ => None end
                 | _, _ => None end
               else None
@@ -423,10 +430,7 @@ with lctx (fuel : nat) (G : Ctx K) {struct fuel} : option (Ctx K) :=
 Definition leaf_case (G0 : Ctx K) (A0 : Ty K) : bool :=
   match leafy G0 with
   | Some d =>
-      higher A0 &&
-      Nat.eqb (length (objs G0) + length (all_nodes G0) + length (filter (fun '(_, C) => higher C) (es G0))) (length (es G0)) &&
-      Nat.eqb (length (layout d)) (S (S (S (l_r d))) + length (flat_map (fun x => x) (l_groups d))) &&
-      Nat.eqb (length (flat_map (fun x => x) (l_groups d)) + 1 + length (objs G0)) (length (es G0)) &&
+      leaf_counts G0 A0 d &&
       match lctx 60 G0, lty 60 G0 d A0 with
       | Some G', Some A' => globular_accept G' A'
       | _, _ => false end

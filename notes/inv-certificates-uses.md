@@ -1,6 +1,6 @@
 # Which derivations use a tower certificate for `inv`
 
-*2026-12-23, thread "Find unbiased rules for the kernel", ledger S95. A search of the spec, the live notes, the reviews, `rocq/` and `src/`, for `clock`, cyclic certificates and `fixE`, entailments into Inv, and arguments "by coinduction". [survey; the lemma of §2 is argued, unchecked]*
+*2026-12-23, thread "Find unbiased rules for the kernel", ledger S95. A search of the spec, the live notes, the reviews, `rocq/` and `archive/agda/src/`, for `clock`, cyclic certificates and `fixE`, entailments into Inv, and arguments "by coinduction". [survey; the lemma of §2 is argued, unchecked]*
 
 ## 1. Answer
 

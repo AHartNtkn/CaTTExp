@@ -1,10 +1,10 @@
 # The uniform checker (coh_S) in Agda
 
-> **Archived 2026-12-22.** The Agda checker for uniform L (`src/CaTTExp/Uniform/`), about uniform L (directed interchange inside objects). The kernel is two-tier L since 2026-12-16 (`kernel-uniform-vs-two-tier.md`), so no rule uses it.
+> **Archived 2026-12-22.** The Agda checker for uniform L (`archive/agda/src/CaTTExp/Uniform/`), about uniform L (directed interchange inside objects). The kernel is two-tier L since 2026-12-16 (`kernel-uniform-vs-two-tier.md`), so no rule uses it.
 
-*2026-11-21. Code: `src/CaTTExp/Uniform/`. Ledger S3. Rule: `spec/02-lax-core.md` §2.2–2.3. Decision procedure on paper: lax r10 Response 3 (`conjectures/answered/lax-interchange-every-dimension-r10-2026-11-20.md`), with the normal forms (K65) of r9.*
+*2026-11-21. Code: `archive/agda/src/CaTTExp/Uniform/`. Ledger S3. Rule: `spec/02-lax-core.md` §2.2–2.3. Decision procedure on paper: lax r10 Response 3 (`conjectures/answered/lax-interchange-every-dimension-r10-2026-11-20.md`), with the normal forms (K65) of r9.*
 
-Everything called "checked" below is verified when `src/Everything.agda` type-checks (`--safe`, no postulates). Checked locally with Agda 2.7.0.1.
+Everything called "checked" below is verified when `archive/agda/src/Everything.agda` type-checks (`--safe`, no postulates). Checked locally with Agda 2.7.0.1.
 
 ## 1. What is checked
 

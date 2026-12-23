@@ -1,4 +1,4 @@
-"""Python prototype of the Gray support model of P (src/CaTTExp/Uniform/FreeGray.agda).
+"""Python prototype of the Gray support model of P (archive/agda/src/CaTTExp/Uniform/FreeGray.agda).
 
 Reads every term of reachability_theory.py's presentation (as dumped in py.txt) as a
 table of symbolic supports and checks every operation boundary and equation schema.

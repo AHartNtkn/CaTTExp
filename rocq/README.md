@@ -67,7 +67,7 @@ The duality D on the earlier kernel, with formers and marks (`Kernel/Dual*.v`), 
 `CylinderMoves.v` checks the argument that the rule at one entry gives the rule for every telescope (`notes/cylinder-induction.md` §1.1, Lemma 0 and Proposition 0). It takes the rule and its computation cell as an interface over arbitrary Rocq types and does not use Rocq's equality. It also derives the rule at a type with two entries and the rule for goals with variables that depend on the entry (`notes/ind-without-marks.md` §§1.2–1.3). It is not a derivation in the syntax of `Kernel/`, and marks are not in it. No axioms.
 
 
-`Density/CounitUnique.v` proves that in a strict 2-category the counit of an adjunction is determined by the two adjoints and the unit. It uses one triangle identity for each of the two counits. It is a port of `src/CaTTExp/Density/CounitUnique.agda`, and `notes/groupoid-core.md` §1.12 uses it. The 2-category is a record of words in i and p with whiskering and interchange, and is not tied to the kernel. The (∞,ω) form of the statement and the step from it to the epimorphism C → R are not formalised. No axioms.
+`Density/CounitUnique.v` proves that in a strict 2-category the counit of an adjunction is determined by the two adjoints and the unit. It uses one triangle identity for each of the two counits. It is a port of `archive/agda/src/CaTTExp/Density/CounitUnique.agda`, and `notes/groupoid-core.md` §1.12 uses it. The 2-category is a record of words in i and p with whiskering and interchange, and is not tied to the kernel. The (∞,ω) form of the statement and the step from it to the epimorphism C → R are not formalised. No axioms.
 
 ## Parity export
 
@@ -117,8 +117,8 @@ Build and run with OCaml from the `rocq/` directory:
 rocq compile -Q . CaTTExp ExtractReference.v
 ocamlopt -o cattexp-reference reference_checker.mli reference_checker.ml reference_main.ml
 python3 dag_query.py --scheduled \
-  --query-table ../src/CaTTExp/Generated/DagSmallQTable.agda \
-  ../src/CaTTExp/Generated/DagSmallData.agda > DagReferenceCheck.txt
+  --query-table ../archive/agda/src/CaTTExp/Generated/DagSmallQTable.agda \
+  ../archive/agda/src/CaTTExp/Generated/DagSmallData.agda > DagReferenceCheck.txt
 ./cattexp-reference --catt DagReferenceCheck.txt
 ```
 
@@ -138,8 +138,8 @@ query's type:
 
 ```sh
 python3 dag_query.py --rocq --packed --scheduled \
-  --query-table ../src/CaTTExp/Generated/DagSmallQTable.agda \
-  ../src/CaTTExp/Generated/DagSmallData.agda > DagReferenceCheck.v
+  --query-table ../archive/agda/src/CaTTExp/Generated/DagSmallQTable.agda \
+  ../archive/agda/src/CaTTExp/Generated/DagSmallData.agda > DagReferenceCheck.v
 rocq compile -Q . CaTTExp DagReferenceCheck.v
 ```
 
@@ -335,6 +335,7 @@ are listed by decreasing level, as for coherence rows.
 | `DagExamples.v` | a certificate for 1_f carried into a derivation |
 | `Multimap.v`, `MultimapExamples.v` | chapter 8, first part (port N9): the list former ⟪S₁ … Sₙ⟫ (with the empty list `mm_nil`) and planar substitution at a slot, as rows; planar substitution in any context (`psub_ok`), and `slot_side`, the planar-tree check that `PlanarRule.v` uses; (SLOT-coh) is no longer a row of its own, its cases are coherences of `PlanarTree.v`. Not yet: labelled cells, directed cells on the spine, higher dimensions, gaps, \|c\| at a gap, mix |
 | `ShapeInputs.v` | the sheet's first line for inputs beside the carrier, (shape) with other inputs: a k-cell α between multimaps (X⃗, Y⃗ ▸ A) gives [α] : (X⃗, ⟦Dᵏ⟧, Y⃗ ▸ A) with one cell for each cell of Dᵏ (the restriction read by tree coherences with the cell's globe at one vertex, moved along the boundary cells by one coherence `move j`), and (unit), (unit-β) by contraction of a generic (f, κ). Rows at every k; checked at k = 0, 1, 2 (⟦D³⟧ needs dimension-4 cells in Structures.v). Examples in `MultimapStructuresExamples.v`. Not yet: α of type ≡, gaps, the cone-on-a-list line, naturality under definitions |
+| `LimitsExamples.v` | the pullback of a cospan, and its partially lax limit, as last structures: one rule, where marking an arrow of the diagram writes ≡ for →. Formation, the lift of a cone with its cells, and for the pullback the legs and (unit). A cone over the lax limit is refused over the partially lax one |
 | `ConeLists.v`, `ConeListsExamples.v` | the sheet's second line for inputs beside the carrier: a cone of operations d : (L⃗, W, R⃗ ▸ T) with L⃗, R⃗, T over Γ, its limit U with υ_d : (L⃗, U, R⃗ ▸ T), the lift on a list W₁ … Wₙ, [σ] : (W⃗ ▸ U) with υ_d ∘ ⟪L⃗, [σ], R⃗⟫ ≡ σ_d (a tree coherence), and (unit), (unit-β) by contraction. Examples (in a table of their own with the tree rule and the list heads): C/A and A\C with evaluation, currying on a list of two and of none, ⊤ with its point, uniqueness of the curried map; refusals (order, the carrier twice, carrier as target). Not yet: cells in the cone, (nat) for these signatures, naturality under definitions, joining the kernel's table |
 | `MultimapStructures.v`, `MultimapStructuresExamples.v` | structures whose operations are multimaps (spec ch. 8, kernel-summary §6), in the table of `Kernel.v`. An operation (S₁, …, Sₙ ▸ T) with every Sᵢ over Γ is an entry ⟪S⃗⟫ → T, so Structures.v's rows apply as they are: the tensor U ⊗ V = μ(X; m : (U, V ▸ X)) with rec, its cell and (unit); ⟦D¹⟧ and ⟦D²⟧ with points ( ▸ X); (shape) with no inputs beside the shape. Not yet: a carrier among several sources, (lift) in (L, –, R ▸ A) with L or R nonempty, naturality under definitions |
 | `Mix.v`, `MixExamples.v` | the square □^{A|B}_t of t : (L⃗, A, B, R⃗ ▸ Z) and the label mix(A|B) = Inv(□) (spec kernel-summary §5, "Gap"), built from rows already in Core: the cotensors A/⟦D¹⟧ and ⟦D¹⟧\B and the residuals as cones on a list, t ∘ ⟪L⃗, ev_A, ev_B, R⃗⟫ as a tree coherence, currying, the arrows as restrictions at the cell of ⟦D¹⟧, and the directed Gray interchange. Checked: □ typed with and without inputs beside the blocks, not in the other direction, not for t with its inputs swapped; the context with Inv(□) is well formed. Not yet: blocks of several objects (⊗P), mix as an entry of a signature such as P(A, B), (MIX-intro), (source), (cut) |

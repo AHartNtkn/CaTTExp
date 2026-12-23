@@ -236,6 +236,7 @@ Core/StructuresContraction.v
 Core/StructuresContractionExamples.v
 Core/CoinductiveExamples.v
 Core/CotensorsExamples.v
+Core/LimitsExamples.v
 Core/ShapeTensorExamples.v
 Core/Telescope.v
 Core/FibData.v
@@ -252,6 +253,7 @@ Core/KernelCells.v
 Core/KernelContraction.v
 Core/KernelComposites.v
 Core/KernelPlanarExamples.v
+Core/PlanarOrderExamples.v
 Core/StructuresGrpdExamples.v
 Core/LastEntries.v
 Core/CarrierDataExamples.v

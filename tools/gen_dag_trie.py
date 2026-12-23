@@ -1,4 +1,4 @@
-"""Generate src/CaTTExp/Dag/Trie.agda: B-ary tries keyed by naturals.
+"""Generate archive/agda/src/CaTTExp/Dag/Trie.agda: B-ary tries keyed by naturals.
 The B-fold boilerplate is mechanical, so it is generated."""
 import os
 B = 4
@@ -187,6 +187,6 @@ for l in lines:
     w(l)
 w('    ' + ' , '.join(res))
 w('')
-path = os.path.join(os.path.dirname(os.path.abspath(__file__)), '..', 'src', 'CaTTExp', 'Dag', 'Trie.agda')
+path = os.path.join(os.path.dirname(os.path.abspath(__file__)), '..', 'archive', 'agda', 'src', 'CaTTExp', 'Dag', 'Trie.agda')
 open(path, 'w').write('\n'.join(out) + '\n')
 print('wrote', path)

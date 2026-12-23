@@ -242,6 +242,72 @@ The directed case, gluing along an arrow, has no cubical counterpart. It is like
 
 None of these is a known obstruction.
 
+## 7. An evaluator for closed arrows and cells (B5, and glued bases)
+
+*Added the same day. Argued, unchecked. By K4 of the second reading, this is the one missing piece, for part 3 at free shapes and for descent.*
+
+### 7.1 Cell values
+
+A *cell value* at an object A, between values v and v′, is a **word**: a formal composite, in the order of a pasting, of generator cells applied to values, and of their inverses where the generators are of type ≡. The generators depend on A:
+
+| Object | Generator cells |
+|---|---|
+| ⟦Θ⟧ | the positive-dimensional variables of Θ |
+| a first structure μΔ | the cell entries of Δ, at values. Examples are ℓ for S¹, and the r entries of glued graphs |
+| a glued base B ⊔_A C, or the lax pushout | images of the generators of B and of C, and the gluing cells c_a at a ∈ A |
+| a limit | tuples of words, one per leg, with the cone's cells as further data (B1) |
+| ℕ, ⊤ | none: a cell value there is an empty word, up to the data cells it carries |
+
+The quote q(word) is the composite term. Words are **never compared**, the discipline of B1. So no word problem is solved, and the higher homotopy of a colimit is never computed.
+
+### 7.2 Clauses
+
+`evc(c; u⃗)` takes a closed cell or arrow c, between maps applied to values u⃗. It returns a word w and a witness c[q u⃗] ≡ q(w), mirroring the clauses of eval.
+```
+evc(generator g; u⃗)        = ([g u⃗], unit)
+evc(c · c′)                = concatenate; witness: associativity, and the two witnesses
+evc(c⁻¹)                   = reverse and invert the generators; witness: the inverse coherences
+evc(f ◃ c), whiskering     = map f over the word: each generator g goes to evc(f ∘ g); the action of f on a
+                             generator is read from f's clauses:
+                               rec_σ on an entry d of Δ gives σ_d, with the β entry of [σ] at d as witness;
+                               a leg or a pairing acts componentwise;
+                               a coherence acts by its pasting
+evc(coh[σ])                plain: the pasting of the words of σ's cell components; witness: the coherence
+                             general: the leg T ≡ T_pat as a step, then evc(T_pat)
+evc(β entry of [σ] at d)   = the word of σ_d at the values
+evc(nat_c(h))              = by recursion on c, the constructive form of §10.2:
+                               c an entry d: the cell h_d;
+                               c a composite: paste the nat's of the factors;
+                               c a coherence: the coherence's own naturality, which is a coherence;
+                               c = [–]: h's cells
+                             the witness is the determination cell of §10.2 at those pieces
+evc(r_k of a limit value)  = evc on the closed cell r_k, which a value carries unevaluated
+evc(eqv(t; s, s′; l, r))   = evc(t); for the inverse, evc(s), with l or r
+evc(ζ, γ of (DESC))        = generators of the glued family's transport (§6.1)
+evc(Inv-given maps)        = the K2 clauses of §3, applied to the cells
+```
+
+**Termination.** Like eval: the recursion is on the term, with T_pat treated as in the review's §3, and on n for [σ] at numerals. The clause for nat_c(h) recurses on c. The action of f on a generator is a call of evc on f ∘ g, which is smaller in f.
+
+### 7.3 What it gives
+
+- **Part 3 at free shapes** (Θ a pasting context). For closed c : t ≡ u in ⟦Θ⟧, evc gives a word in the cells of Θ. Lemma P_𝒞's N then takes the word to its normal form, a coherence κ, through the RC `coh` of `tools/rc_oracle.py`, which computes strict images by Steiner tableaux. So the output is c ≡ w_t · κ · w_u⁻¹ with a kernel witness. This is what §2.4 claimed, now computed.
+- **Descent.** Evaluating a closed cell p of a glued base gives a word in generators, and transport along p folds over it (§6.1). This is §6.4 item 1.
+- **The winding number of any closed loop of S¹,** not only composites of ℓ: evc(p) gives a word in ℓ^{±1}, and tr folds s^{±1} over it.
+
+### 7.4 What is not claimed
+
+- **No normal forms of words outside free shapes.** For S¹ the word ℓ · ℓ⁻¹ is kept as is, and its transport is computed as s ∘ s⁻¹ ≡ 1. That it is ≡ refl in S¹ is a theorem (ΩS¹ ≃ ℤ), and evc does not need it.
+- **Cells of ℕ.** Words at ℕ are empty, up to the data cells they carry. A closed loop at a numeral is not shown ≡ refl: that needs discreteness, a theorem of descent.
+- **Opaque definitions** are unfolded first (B4).
+
+### 7.5 Tests
+
+1. ℓ · ℓ · ℓ⁻¹ in S¹, with transport of z: the result is 1.
+2. A closed cell c : t ≡ u in ⟦Θ⟧ for Θ = (x, y, f, g : x → y, α : f ⇒ g), built as a whiskered β entry. The result is α with its witness.
+3. nat_c(h) for c := σ_s ∘ σ_s, over ℕ-structures, at h = [σ]. The result is the pasting of two β entries.
+4. A limit value whose r_k is a coherence. Projecting the cell along a leg gives the coherence's word.
+
 ## 4. For "Build a runnable kernel checker and dogfood proofs"
 
 §2.3 is one recursive function over the checker's term syntax. What it needs from the checker:
@@ -258,13 +324,8 @@ The output witness can be checked by the checker itself, as a term of type t ≡
 |---|---|
 | Implement the clauses of the review's §2, with unfolding first (B4), and check the witnesses with the checker | "Build a runnable kernel checker and dogfood proofs" |
 | ~~B1–B5~~ | written in |
-| An evaluator for closed arrows and cells, at free shapes (B5) and at glued bases (§6.4 item 1); one item by K4 | CCB |
-<<<<<<< HEAD
+| An evaluator for closed arrows and cells, at free shapes (B5) and at glued bases (§6.4 item 1) | §7 (argued, unread); implementation with the checker thread, tests §7.5 |
 | Computing with descent | §6 (argued, unread). Left: §6.4 items 2–3, and item 1 as the row above, owner CCB |
 | A reading of §§1 and 3 | done: `reviews/canonicity-algorithm-1-3-check-2026-12-23.md`, K1–K4 written in |
-=======
-| Computing with descent: transport in glued families, with the winding number as the test | CCB, next |
-| A reading of §§1 and 3 | **done**: `reviews/canonicity-algorithm-1-3-check-2026-12-23.md` (K1 restate the pattern, K2 inverse clauses, K4 the obstruction is evaluating closed arrows of glued bases); write-in owned by CCB |
->>>>>>> origin/main
 | ~~Values at function types (residuals)~~ | §2.6 (argued, unread) |
 | A constructive model of (DESC) for values | open; candidate for the outbox if it does not move |

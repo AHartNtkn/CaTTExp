@@ -485,12 +485,12 @@ none = "It is about any multimap, and it is derivable from the unit row and (ind
 
 [[rule]]
 name = "CONN"
-read = "70987dba847c"
+read = "b517e0f7e972"
 proof = "spec/08-closed-structure.md"
 proves = "Sound: the mixed cell of either map is an identity 2-cell of D¹"
 conditions = [
   { proof = "the maps D¹ ⊗ D¹ → D¹ of free objects that send the generating square to the identity on the arrow", rule = "min and max are the maps of free objects that send the generating square to an identity" },
-  { proof = "These are two closed cells of type ≡, with no parameter.", rule = "min, max : (⟦D¹⟧, ⟦D¹⟧ ▸ ⟦D¹⟧) the two connections" },
+  { proof = "(CONN) is an operation with no parameter whose results are the two entries of Inv(□_min)", rule = "min, max : (⟦D¹⟧, ⟦D¹⟧ ▸ ⟦D¹⟧) the two connections" },
 ]
 
 [[rule]]

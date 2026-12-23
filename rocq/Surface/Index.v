@@ -1,5 +1,5 @@
 From Stdlib Require Import Lia.
-From CaTTExp Require Import TypingWith Kernel.Rules Kernel.Worlds Kernel.Marks Kernel.Typing.
+From CaTTExp Require Import TypingWith Kernel.Rules Kernel.Worlds Kernel.Marks Kernel.Typing Kernel.Substitution.
 
 (* Index contexts in normal form: Lemma N of notes/surface-faithfulness.md §1.1.
 
@@ -57,38 +57,39 @@ Qed.
 (* ** The normal form is an index context with the same boundary values *)
 Context (w : world K).
 (* Proved for the kernel's tables in Kernel/Presupposition.v ([ok_type]) *)
-Hypothesis presupposed : forall G t A, oktm w G t A -> okty w G A.
+Hypothesis presupposed : forall G t A, fitting sig w G -> oktm w G t A -> okty w G A.
 (* (P): over a context with the same boundaries, every value has a lift whose
    type is a given one with the right values *)
 Hypothesis lift_typed : forall G D A B t, okctx w G -> okctx w D -> same_ctx G D ->
   okty w D B -> same_ty G A D B -> oktm w G t A ->
   inhabited (oktm w D (lift D B (value G t)) B) /\ value D (lift D B (value G t)) = value G t.
 
-Lemma nf_ty_ok G D A : okctx w G -> okctx w D -> same_ctx G D -> okty w G A ->
+Lemma nf_ty_ok G D A : fitting sig w G -> okctx w G -> okctx w D -> same_ctx G D -> okty w G A ->
   inhabited (okty w D (nf_ty D G A)) /\ same_ty G A D (nf_ty D G A).
 Proof.
-  intros okG okD same. induction A as [|A IH t u]; intros typed; cbn.
+  intros fits okG okD same. induction A as [|A IH t u]; intros typed; cbn.
   - split; [|exact I]. constructor. now constructor.
   - assert (parts : oktm w G t A * oktm w G u A) by (inversion typed; subst; split; assumption).
     destruct parts as [dt du].
-    destruct (IH (presupposed G t A dt)) as [[typed'] ends].
+    destruct (IH (presupposed G t A fits dt)) as [[typed'] ends].
     destruct (lift_typed G D A _ t okG okD same typed' ends dt) as [[ot] vt].
     destruct (lift_typed G D A _ u okG okD same typed' ends du) as [[ou] vu].
     split; [constructor; now constructor|]. now rewrite vt, vu.
 Qed.
 
-Theorem nf_ok G : okctx w G -> inhabited (okctx w (nf_ctx G)) /\ same_ctx G (nf_ctx G).
+Theorem nf_ok G : fitting sig w G -> okctx w G -> inhabited (okctx w (nf_ctx G)) /\ same_ctx G (nf_ctx G).
 Proof.
-  induction G as [|G IH A]; intros typed; cbn; [split; [now constructor|exact I]|].
+  induction G as [|G IH A]; intros [wide good] typed; cbn; [split; [now constructor|exact I]|].
+  assert (fits : fitting sig w G) by (split; [cbn [len] in wide; lia|exact good]).
   assert (parts : okctx w G * okty w G A) by (inversion typed; subst; split; assumption).
-  destruct parts as [okG okA]. destruct (IH okG) as [[okD] same].
-  destruct (nf_ty_ok G (nf_ctx G) A okG okD same okA) as [[okB] ends].
+  destruct parts as [okG okA]. destruct (IH fits okG) as [[okD] same].
+  destruct (nf_ty_ok G (nf_ctx G) A fits okG okD same okA) as [[okB] ends].
   split; [constructor; now constructor|now split].
 Qed.
 
 (* So a normal form is its own normal form *)
-Corollary nf_idempotent G : okctx w G -> nf_ctx (nf_ctx G) = nf_ctx G.
-Proof. intros ok. symmetry. now apply nf_unique, nf_ok. Qed.
+Corollary nf_idempotent G : fitting sig w G -> okctx w G -> nf_ctx (nf_ctx G) = nf_ctx G.
+Proof. intros fits ok. symmetry. now apply nf_unique, nf_ok. Qed.
 
 (* The condition of (FIL), that boundaries are built from coherences, and any
    other property that the lifts have *)

@@ -12,7 +12,11 @@ Import ListNotations.
    So a cell between them that has the value of an identity can be contracted
    over G, where every term is pure, and the contraction is carried to Γ by ρ.
 
-   The contraction over G is the input (P), a hypothesis of the theorem. *)
+   Hypotheses of the theorem: the contraction over G, which is the input (P); that
+   a pure substitution acts on V_∞; that the type of a term is a type, which is
+   proved for the kernel in Kernel/Presupposition.v; and that the side condition
+   of T accepts no well typed coherence whose context has cells above its own dimension.
+   V_∞ is not formalized. "The same value" is a parameter. *)
 Section Collapse.
 Context (sig : Signature).
 Local Abbreviation K := (constants sig).
@@ -252,6 +256,132 @@ Proof.
   constructor. constructor; [exact IH| |reflexivity]. now rewrite (proj1 (put_back r)).
 Qed.
 
+(* ** The list of atoms exists, and is finite
+
+   The atoms in σ, those in their types, and so on: this stops because a term in
+   the type of an atom has a lower dimension than the atom, and an argument of a
+   coherence has no higher dimension than the coherence. *)
+Section Finite.
+(* Proved for the kernel's tables in Kernel/Presupposition.v ([ok_type]) *)
+Hypothesis presupposed : forall w G t A, fitting sig w G -> oktm w G t A -> okty w G A.
+(* The side condition of T accepts a well typed coherence only if its context has
+   no cells above its own dimension *)
+Hypothesis coherence_dim : forall D A t u i B, pasting D -> okty (alone D) D (arr A t u) ->
+  kernel_side (rule_of kit) D A t u = true -> lookup D i = Some B -> dim K B <= S (dim K A).
+
+(* One list extends another *)
+Inductive longer : Sub K -> Sub K -> Prop :=
+| longer_refl r : longer r r
+| longer_next r r' a : longer r r' -> longer r (sub_extend r' a).
+Lemma longer_trans r r' r'' : longer r r' -> longer r' r'' -> longer r r''.
+Proof. intros one two. induction two; auto using longer. Qed.
+Lemma longer_covers r r' : longer r r' ->
+  (forall A, covered_ty r A -> covered_ty r' A) /\ (forall t, covered_tm r t -> covered_tm r' t) /\
+  (forall G : Ctx K, True) /\ (forall s, covered_sub r s -> covered_sub r' s).
+Proof.
+  induction 1 as [r|r r' a more (IA & It & _ & Is)]; [tauto|].
+  destruct (covered_more r' a) as (cA & ct & _ & cs). repeat split; auto.
+Qed.
+
+Definition listable w Gamma (covers : Sub K -> Prop) := forall r G, atoms w Gamma r G ->
+  exists r' G', inhabited (atoms w Gamma r' G') /\ longer r r' /\ covers r'.
+
+Lemma pure_dec : (forall A, pure_ty A \/ ~ pure_ty A) /\ (forall t, pure_tm t \/ ~ pure_tm t) /\
+  (forall G, pure_ctx G \/ ~ pure_ctx G) /\ (forall s, pure_sub s \/ ~ pure_sub s).
+Proof.
+  apply syntax_ind; cbn [Equivalence.pure_ty Equivalence.pure_tm Equivalence.pure_ctx Equivalence.pure_sub];
+    tauto.
+Qed.
+
+Context (w : world K) (Gamma : Ctx K) (fits : fitting sig w Gamma).
+Lemma type_of t A : oktm w Gamma t A -> okty w Gamma A.
+Proof. exact (presupposed w Gamma t A fits). Qed.
+
+(* An atom can be listed when the atoms in its type can *)
+Lemma list_atom a A : atomic a -> oktm w Gamma a A -> listable w Gamma (fun r => covered_ty r A) ->
+  listable w Gamma (fun r => covered_tm r a).
+Proof.
+  intros atom typed types r G listed. destruct (types r G listed) as (r' & G' & [listed'] & more & cov).
+  destruct (find r' a) as [i|] eqn:here.
+  - exists r', G'. split; [now constructor|]. split; [exact more|].
+    destruct a; cbn [covered_tm]; now rewrite here.
+  - exists (sub_extend r' a), (extend G' (abs_ty r' A)). split.
+    + constructor. constructor; auto. eapply type_of; exact typed.
+    + split; [now constructor|].
+      assert (found : find (sub_extend r' a) a = Some (sub_len K r')).
+      { cbn [find]. rewrite here. now rewrite (proj2 (eqb_spec a a) eq_refl). }
+      destruct a; cbn [covered_tm]; now rewrite found.
+Qed.
+
+Lemma list_terms n : (forall A, okty w Gamma A -> dim K A <= n -> listable w Gamma (fun r => covered_ty r A)) ->
+  (forall A : Ty K, True) /\
+  (forall t A, oktm w Gamma t A -> dim K A <= n -> listable w Gamma (fun r => covered_tm r t)) /\
+  (forall G : Ctx K, True) /\
+  (forall s D ns, oksub w Gamma s D ns -> (forall i B, lookup D i = Some B -> dim K B <= n) ->
+    listable w Gamma (fun r => covered_sub r s)).
+Proof.
+  intros types. apply syntax_ind; try (intros; exact I).
+  - intros i A typed below. apply (list_atom _ A); [exact I|exact typed|]. apply types; [|exact below].
+    eapply type_of; exact typed.
+  - intros D _ B _ s IH A typed below.
+    destruct (proj1 (proj2 (proj2 pure_dec)) D) as [pD|no], (proj1 pure_dec B) as [pB|no'].
+    2, 3, 4: apply (list_atom _ A); [cbn [atomic]; tauto|exact typed|];
+      apply types; [eapply type_of; exact typed|exact below].
+    assert (parts : exists C t u, B = arr C t u /\ A = subst_ty B s /\ inhabited (pasting D) /\
+      inhabited (okty (alone D) D (arr C t u)) /\ kernel_side (rule_of kit) D C t u = true /\ inhabited (oksub w Gamma s D [])).
+    { inversion typed; subst. do 3 eexists. split; [reflexivity|]. split; [reflexivity|].
+      split; [now constructor|]. split; [now constructor|]. split; [assumption|now constructor]. }
+    destruct parts as (C & t & u & -> & -> & [p] & [ty] & side & [ds]).
+    rewrite dim_subst in below. cbn [dim] in below.
+    assert (bound : forall i B, lookup D i = Some B -> dim K B <= n).
+    { intros i B found. pose proof (coherence_dim D C t u i B p ty side found). lia. }
+    intros r G listed. destruct (IH D [] ds bound r G listed) as (r' & G' & ok & more & cov).
+    exists r', G'. split; [exact ok|]. split; [exact more|]. cbn [covered_tm].
+    destruct (find r' (coh D (arr C t u) s)); [exact I|]. auto.
+  - intros k A typed. inversion typed.
+  - intros k ix s _ A typed below. apply (list_atom _ A); [exact I|exact typed|].
+    apply types; [eapply type_of; exact typed|exact below].
+  - intros D ns _ _ r G listed. exists r, G. split; [now constructor|]. split; [constructor|exact I].
+  - intros s Is t It D ns typed bound.
+    assert (parts : exists E B, D = extend E B /\ inhabited (oksub w Gamma s E []) /\
+      inhabited (oktm w Gamma t (subst_ty B s))) by (inversion typed; subst; do 2 eexists; split; [reflexivity|split; now constructor]).
+    destruct parts as (E & B & -> & [ds] & [dt]). intros r G listed.
+    assert (low : dim K (subst_ty B s) <= n).
+    { rewrite dim_subst. apply (bound (len E)). cbn [lookup]. now rewrite Nat.eqb_refl. }
+    destruct (Is E [] ds (fun i C found => bound i C (lookup_extend E i C B found)) r G listed)
+      as (r1 & G1 & [ok1] & more1 & cov1).
+    destruct (It _ dt low r1 G1 ok1) as (r2 & G2 & ok2 & more2 & cov2).
+    exists r2, G2. split; [exact ok2|]. split; [exact (longer_trans _ _ _ more1 more2)|].
+    split; [now apply (longer_covers r1)|exact cov2].
+Qed.
+
+Lemma list_types n A : okty w Gamma A -> dim K A <= n -> listable w Gamma (fun r => covered_ty r A).
+Proof.
+  revert A. induction n as [|n IH]; intros A typed below r G listed;
+    (destruct A as [|A t u]; [exists r, G; split; [now constructor|split; [constructor|exact I]]|]);
+    cbn [dim] in below; [lia|].
+  assert (parts : inhabited (oktm w Gamma t A) /\ inhabited (oktm w Gamma u A)) by (inversion typed; subst; split; now constructor).
+  destruct parts as [[dt] [du]]. assert (le : dim K A <= n) by lia.
+  destruct (IH A (type_of _ _ dt) le r G listed) as (r1 & G1 & [ok1] & more1 & cov1).
+  destruct (list_terms n IH) as (_ & terms & _).
+  destruct (terms t A dt le r1 G1 ok1) as (r2 & G2 & [ok2] & more2 & cov2).
+  destruct (terms u A du le r2 G2 ok2) as (r3 & G3 & ok3 & more3 & cov3).
+  exists r3, G3. split; [exact ok3|]. split; [eauto using longer_trans|]. cbn [covered_ty].
+  split; [apply (longer_covers r1); eauto using longer_trans|]. split; [now apply (longer_covers r2)|exact cov3].
+Qed.
+
+Theorem list_exists s P ns : oksub w Gamma s P ns ->
+  exists r G, inhabited (atoms w Gamma r G) /\ covered_sub r s.
+Proof.
+  intros ds. set (n := dim_ctx K P).
+  assert (bound : forall i B, lookup P i = Some B -> dim K B <= n).
+  { subst n. clear. induction P as [|P IH C]; cbn [lookup dim_ctx]; [discriminate|]. intros i B.
+    destruct (Nat.eqb i (len P)); [intros [= ->]; lia|]. intros found. specialize (IH i B found). lia. }
+  destruct (list_terms n (list_types n)) as (_ & _ & _ & subs).
+  destruct (subs s P ns ds bound sub_empty empty ltac:(constructor)) as (r & G & ok & _ & cov). eauto.
+Qed.
+End Finite.
+
 (* ** Pure terms can be substituted, without any condition on marks *)
 Lemma pure_lookup G i A : pure_ctx G -> lookup G i = Some A -> pure_ty A.
 Proof.
@@ -320,9 +450,8 @@ Hypothesis P_input : forall G A l k, okctx (alone G) G -> pure_ctx G ->
    substitution of T with l[σ] = l′[σ].
 
    [atoms w Gamma r G] and [covered_sub r s] list the atoms that occur in σ and
-   in the types of these atoms. That there is such a finite list is argued on
-   paper only: the type of an atom has atoms of lower dimension. *)
-Theorem collapse P A l l' k : okctx (alone P) P ->
+   in the types of these atoms. *)
+Theorem collapse_listed P A l l' k : okctx (alone P) P ->
   oktm (alone P) P k (arr A l l') -> pure_ty A -> pure_tm l -> pure_tm l' -> pure_tm k ->
   same_value P k (identity (A, l)) -> pure_ctx P ->
   forall w Gamma s r G, okctx w Gamma -> oksub w Gamma s P [] ->
@@ -355,6 +484,22 @@ Proof.
   pose proof (contracts_subst G _ _ _ w Gamma r pG filled dr) as moved.
   unfold subst_cell in moved |- *. cbn [fst snd] in moved |- *.
   rewrite subst_ty_assoc, !subst_tm_assoc, back in moved by (rewrite size0; assumption). exact moved.
+Qed.
+
+(* The same, with the list from [list_exists] *)
+Hypothesis presupposed : forall w G t A, fitting sig w G -> oktm w G t A -> okty w G A.
+Hypothesis coherence_dim : forall D A t u i B, pasting D -> okty (alone D) D (arr A t u) ->
+  kernel_side (rule_of kit) D A t u = true -> lookup D i = Some B -> dim K B <= S (dim K A).
+Theorem collapse P A l l' k : okctx (alone P) P ->
+  oktm (alone P) P k (arr A l l') -> pure_ty A -> pure_tm l -> pure_tm l' -> pure_tm k ->
+  same_value P k (identity (A, l)) -> pure_ctx P ->
+  forall w Gamma s, fitting sig w Gamma -> okctx w Gamma -> oksub w Gamma s P [] ->
+    subst_tm K l s = subst_tm K l' s ->
+    contracts w Gamma (subst_cell (A, l) s) (subst_tm K k s).
+Proof.
+  intros okP dk pA pl pl' pk trivial pP w Gamma s fits wf ds meet.
+  destruct (list_exists presupposed coherence_dim w Gamma fits s P [] ds) as (r & G & [listed] & cov).
+  now apply (collapse_listed P A l l' k okP dk pA pl pl' pk trivial pP w Gamma s r G).
 Qed.
 End Statement.
 

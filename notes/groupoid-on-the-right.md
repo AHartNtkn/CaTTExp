@@ -1,6 +1,6 @@
 # A groupoid on the right commutes with everything
 
-*2026-12-23, ledger S106 (c). By "Verify the repaired inner interchange proof", at the coordinator's request. Argument level, **checked** (`reviews/groupoid-on-the-right-check-2026-12-23.md`: correct), relative to the monic ends of I (§6, point 4). I = ⟦D¹⟧. U and C are groupoids in the sense of the datum: the constant map C → [I, C] is an equivalence, where maps W → [I, C] are maps W ⊗ I → C. So the datum speaks about an arrow in the last slot only. I\C is the other object: maps W → I\C are maps I ⊗ W → C. "≡" is a cell of type ≡.*
+*2026-12-23, ledger S106 (c). By "Verify the repaired inner interchange proof", at the coordinator's request. Argument level, **checked** (`reviews/groupoid-on-the-right-check-2026-12-23.md`: correct). Lemma 4 (§6), added after the check, is unread. I = ⟦D¹⟧. U and C are groupoids in the sense of the datum: the constant map C → [I, C] is an equivalence, where maps W → [I, C] are maps W ⊗ I → C. So the datum speaks about an arrow in the last slot only. I\C is the other object: maps W → I\C are maps I ⊗ W → C. "≡" is a cell of type ≡.*
 
 ## 0. Outcome
 
@@ -103,7 +103,13 @@ Put e := e₂ ∘ e₁. ∎
 1. *(1).* K(H) inverts only families Q ⊗ D² → Q ⊗ D²_inv, with the parameter on the left. A groupoid C inverts all of these already. **Condition:** any new form of (COLL′) has to keep the parameter on the left. A family I ⊗ Q would make this argument circular.
 2. *(2).* The object V of (coll) contracts because its arrows lie in T₁ ≃ U, by [I, U] ≃ U.
 3. *Lemma 2.* Both equations hold. σ δ ≡ 1 and χ δ ≡ 1 have refl at the ends, so s(e₁) and t(e₂) are refl exactly. Proposition 3 uses only s(e).
-4. *Lemma 1, step 1* is step 1 of `collage-rule.md` §4, Proposition 1. *Step 3* uses that the ends of I are monic. For that there is only a sketch, the meet argument of `truncation-of-initial-models.md` §5.2. (COLL′) needs the same fact. Owner: "Extend classifiers and fibration colimits" (E5 of `reviews/collage-equivalence-new-kernel-check-2026-12-23.md`).
+4. *Lemma 1, step 1* is step 1 of `collage-rule.md` §4, Proposition 1. *Step 3* uses that the ends of I are monic. (COLL′) needs the same fact. It was cited from a sketch, the meet argument of `truncation-of-initial-models.md` §5.2. Lemma 4 replaces that.
+
+> **Lemma 4.** The ends 0, 1 : ⊤ → I are monic, and ⊤ ×_I ⊤ at the two different ends is ∅.
+
+*Proof.* I is ⊤ ⊔ ⊤ with one arrow attached. By descent a fibration over I is a pair of objects F₀, F₁ with a map F₀ → F₁. So Theorem 2 of `homs-of-glued-objects.md` gives Hom_I(0, 0) ≃ ⊤, Hom_I(1, 1) ≃ ⊤ and Hom_I(1, 0) ≃ ∅. It uses neither (COLL′) nor that the ends are monic.
+- *Monic.* A map W → ⊤ ×_I ⊤ at the end 0 is a cell θ : 0 ≡ 0 over W. Its arrow |θ| is a map W → Hom_I(0, 0) ≃ ⊤, so |θ| ≡ |refl|. By Lemma E⁺ of `invertible-cells-by-coherence.md` §4, θ is joined to refl. So ⊤ ×_I ⊤ ≃ ⊤. The end 1 is the same.
+- *Disjoint.* A cell 0 ≡ 1 over W has an inverse, whose arrow is a map W → Hom_I(1, 0) ≃ ∅. As ∅ is strict, W ≃ ∅. ∎
 
 ## 7. (C1′)
 
@@ -119,6 +125,6 @@ So (C1′) stays, for the results it is kept for (function objects for ×, and n
 
 | Item | Owner |
 |---|---|
-| The ends of I are monic, in full | "Extend classifiers and fibration colimits" |
+| Reading of Lemma 4, short. It also closes E5 of `reviews/collage-equivalence-new-kernel-check-2026-12-23.md` | "Extend classifiers and fibration colimits", which uses it in (COLL′) |
 | Text of the source clause in spec §8.1, item *source*: "with Q in place of P" holds again | "Rewrite the kernel summary sheet" |
 | (C1′) from the other rules, or a proof that it is independent | "Verify the repaired inner interchange proof" |

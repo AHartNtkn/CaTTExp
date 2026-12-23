@@ -2176,7 +2176,7 @@ The pair υ and d of the reading are both fillers at the identity lift, so LIFT�
 
 **Gluing (row 47), for the lift form.** (FIB-tr) is now a head with a universal property, stated by LIFT, like DESC and FULL-lift. So A §1 applies as it does there. Choose the semantic tr_c and λ_c as the displayed solution. The (tr-lift) fillers are the inverses of the semantic equivalence R_{s,T}. Their marks hold because those maps are equivalences. (tr-cc) holds at a **distinguished** lift, where the filler is invertible at points and at each cell of W, since its naturality cells compare two cartesian lifts of one base cell. *Corrected 2026-12-22* (`reviews/semistrict-surface-heads-r7-rigid-reading-2026-12-22.md` §7, PR 2036): as first merged, (tr-mark) and (tr-cc) asked only for cocartesian components at points. That made every 2-cell `inv`: at c = 1 over ⊤, any θ with identity components and a non-invertible naturality cell α. The premise is now the whole family, distinguished, and the five derivations meet it (spec §9.2). Checked (`reviews/fib-tr-lift-form-check-2026-12-22.md`, PR 2040): (tr-lift) is sound, the five derivations meet the distinguished premise, and G1 disappears: the naturality cells of tr_c at cells of B are part of the universal solution, not free terms, and (tr-cell) is a derived statement about them.
 
-### 43.6 Soundness of (FIB-tr) in C from one theorem, without the collage [2026-12-23, argument level, **unchecked**]
+### 43.6 Soundness of (FIB-tr) in C from one theorem, without the collage [2026-12-23, argument level; **checked** in `reviews/fib-tr-ghf-dist-closure-lemma-n-check-2026-12-23.md`, with P1–P3 and U1 applied]
 
 *By "Check the strict inner interchange proof". It answers the item of `detection-rules.md` §5: is the kernel's `cocart` Gepner–Heine's notion in the sense that (FIB-tr) needs? It is. Read from the paper itself: Gepner–Heine, "Fibrations in Oriented Category Theory", arXiv:2607.18418v1 (below: GHF).*
 
@@ -2185,6 +2185,8 @@ The pair υ and d of the reading are both fillers at the identity lift, so LIFT�
 **The theorem used.** GHF Theorem 4.2.5, in the dual form of its Corollary 4.2.7 (1):
 
 > If p : E → X is a cocartesian fibration and W is any object, then p_* : Fun^lax(W, E) → Fun^lax(W, X) is a cocartesian fibration. An n-cell of Fun^lax(W, E) is p_*-cocartesian iff, for every m ≥ 0 and every m-cell of W, the associated (n + m)-cell of E is p-cocartesian.
+
+*How the dual is obtained, and what "cocartesian" means in it.* By GHF Cor. 2.2.38, Fun^oplax(C, D)^co ≃ Fun^lax(C^co, D^co). Apply Theorem 4.2.5 to p^co over W^co, and then co. So "p-cocartesian" here and below means cocartesian in GHF's sense **for the cocartesian fibration p**, that is, p^co-cocartesian. Since co applies op to the homs, these 2-cells are *cartesian* on homs. Definition 3.2.2 applied to p itself gives another class in dimension ≥ 2.
 
 An n-cell of Fun^lax(W, E) is a map W ⊠ Dⁿ → E. So its 1-cells are the kernel's 2-cells between maps W → E, and the condition on them is exactly `dist`: m = 0 is the components, and m ≥ 1 the naturality cells at every level.
 
@@ -2208,15 +2210,19 @@ An n-cell of Fun^lax(W, E) is a map W ⊠ Dⁿ → E. So its 1-cells are the ker
 *What soundness of (FIB-tr) needs: `cocart` evidence in C gives a GHF fibration.*
 - *(CF-1).* The marked cotensor and comma are Fun(D¹, E) and E ×_X Fun(D¹, X) for the *cartesian* functor object, because maps into them are maps out of W × ⟦D¹⟧. In C an `inv` unit and a pseudo counit with the triangle τ_ℓ are a fully faithful left adjoint to r^♮. By GHF Corollary 3.2.11 this says that p is 1-cocartesian, and that the arrows with ε^♮ `inv`, the colocal objects, are the p-cocartesian ones.
 - *(CF-hom) and (CF-wh).* GHF Proposition 3.2.12 characterises the notion by induction: 1-cocartesian, the maps on homs are fibrations of the dual variance, and pre- and post-composition with arrows preserve their cocartesian cells. Under co, the variance on homs is `cart`, since (p^co)_{x,y} = (p_{x,y})^op and `cart` is defined through op. Restrict the kernel's clauses at the generic pair and the generic triple to points. This gives the three conditions at each n, and p is a fibration iff it is an n-fibration for every n.
-- *`dist`.* A k-cell is GHF-cocartesian iff all its whiskers with arrows are cocartesian in the hom fibrations (Definition 3.2.2 (2)). With (CF-wh) that is the case as soon as the cell itself is.
+- *`dist`.* A k-cell is GHF-cocartesian iff all its whiskers with arrows are cocartesian in the hom fibrations (Definition 3.2.2 (2), read for p^co). With (CF-wh) that is the case as soon as the cell itself is.
 
 So the pseudo premise and the lax conclusion fit together: the pseudo clause is asked at every level of homs, with whiskering, and Theorem 4.2.5 turns this into lax families.
 
-*The converse,* which DESC₀, (LOC-fib) and the heads need because they conclude `cocart`: a GHF fibration has the kernel's clauses *over* T := E × E and not only at points. [⟦D¹⟧, E] → E × E is a two-sided fibration, and so is its base. At each pair there is the adjoint of the dual of Corollary 3.2.11. These adjoints commute with the action of arrows of E × E, by the whiskering condition, so they form one adjoint over T. This is a sketch. Corollary 4.3.15 of GHF states the same at the level of the lax arrow objects: Fun^{oplax,cocart}(D¹, E) → E ×_X Fun^oplax(D¹, X) is an equivalence, which is the universal lax cell ℓ : p ↓ X → [⟦D¹⟧, E] of `detection-rules.md` §3.
+*The converse,* which DESC₀, (LOC-fib) and the heads need because they conclude `cocart`: a GHF fibration has the kernel's clauses *over* T := E × E and not only at points. Apply the theorem at every W.
+1. p_* is a cocartesian fibration. Corollary 3.2.11 for p_* gives the adjoint of (CF-1) at families W → E, for lax cells. Take for W the generic object of the clause.
+2. Pseudo cells lift to pseudo cells: a naturality cell of the lift is cocartesian over an invertible cell, so it is invertible (Remark 3.2.5 with Example 3.2.4). This gives the marked form.
+3. The lifts are stable under W′ → W, because the p_*-cocartesian cells are described pointwise.
+4. Proposition 3.2.12 for p_* gives (CF-hom) and (CF-wh) at W.
 
-**In the coinductive model.** It is a full subcategory of the ambient, closed under limits, and it contains the globes. The statement is about maps out of W ⊗ Dⁿ into complete objects, so it restricts, as for the collage.
+Corollary 4.3.15 of GHF states the same for arrow objects: Fun^{oplax,cocart}(D¹, E) → Fun^oplax(D¹, X) ×_{Fun^oplax({0}, X)} E is an equivalence. Maps W → Fun^oplax(D¹, E) are maps W ⊠ D¹ → E, so this is the universal lax cell ℓ : p ↓ X → [⟦D¹⟧, E] of `detection-rules.md` §3.
 
-**What to check hardest.** The dual form of the second half of Theorem 4.2.5, which the paper states for anticocartesian fibrations and Fun^oplax only. And the converse above.
+**From GHF's ambient to the models.** GHF works with ω-categories that need not be complete (univalent). C and the coinductive model D are full subcategories of complete objects. The restriction needs two facts: complete objects are closed under limits, and Fun^lax(W, E) is complete when E is. Both are in `marks-soundness.md` (the 𝒱 paragraph: completion is a strong monoidal reflector, Campion Cor. 3.15).
 
 ## 44. (G-abs), abstraction over the points of a groupoid: row 51 [in-house, 2026-12-22, argument level; the rule is checked (`reviews/g-abs-check-2026-12-22.md`, PR 2078), this row is not independently checked]
 

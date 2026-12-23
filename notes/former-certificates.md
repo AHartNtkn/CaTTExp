@@ -116,7 +116,7 @@ The `cart` recipe is dual: identity arrows at the target, and max for min. So �
 
 **What to check hardest.** In 7.1, that the hom level is read over T′ with vertical arrows, so that the base stays relatively `grpd_1`. In 7.3, that the naturality cell of an `inv` family is `inv` as a family over the hom object of W, and not only at its points.
 
-## 8. Closure of `dist` and `cc` [2026-12-23, argument level, **unchecked**]
+## 8. Closure of `dist` and `cc` [2026-12-23, argument level; **checked** in `reviews/fib-tr-ghf-dist-closure-lemma-n-check-2026-12-23.md` §3, with S1 and the converse of 8.1 applied]
 
 *By "Check the strict inner interchange proof" (W2 of `reviews/fixed-marks-kernel-check-2026-12-23.md`). Chapter 9 uses these facts in (tr-ps), (tr-nat), (tr-comp), (tr-lift) and (DESC_{k+1}) without stating them. They are certificates for the repaired (FIB-coind) of that review, §3.*
 
@@ -127,10 +127,12 @@ The `cart` recipe is dual: identity arrows at the target, and max for min. So �
 Each template below has a dual for `cart`, with ε^♮ replaced by the unit of ρ^♮. The member for the naturality clause is an instance of the dual, so only the components and the shape of N need an argument.
 
 **8.1 `inv` families are `dist`, for every fibration.** This removes the restriction to groupoidal bases in 7.3.
-- *Components.* First the arrow 1_e. Let l : e → e₁ be ℓ^♮(e, 1), and let k : e₁ → e be the target part of ε^♮ at 1_e. The source part is `inv`, by τ_r. The square of ε^♮ gives k l ≅ 1. The endomap (1, l k) of the arrow l lies over the identity, since p k is `inv` by τ_r again. By the adjunction, endomaps of ℓ^♮(e, 1) are determined by their image under r^♮. So l k ≅ 1, and ε^♮ at 1_e is `inv`. Now let c : e → e′ be `inv`. "ε^♮ at c is `inv`" follows from the case c = 1 by (CYL-ind).
+- *Components.* Let c : e → e′ be `inv`, l := ℓ^♮(e, p c) : e → e₁, and n the target part of ε^♮ at c, so n l ≅ c. Put m := l c⁻¹ : e′ → e₁. It lies over an identity. Then n m ≅ c c⁻¹ ≅ 1. Also m n l ≅ l c⁻¹ c ≅ l, so m n ≅ 1 by the universal property of l. So n is `inv`, and so is ε^♮ at c. (CYL-ind) is not used.
 - *Naturality.* N_θ is an interchange cell with an `inv` factor, so it is an `inv` family, by (INV-fac). It is an instance of the dual.
 
 In particular identity cells are `dist`.
+
+*Converse: a distinguished arrow d : e → e′ over an `inv` u is `inv`.* The universal property of d, applied to 1_e and u⁻¹, gives r : e′ → e over u⁻¹ with r d ≅ 1. Then d r lies over the identity and (d r) d ≅ d, so d r ≅ 1 by uniqueness. (Lemma N of `reviews/dj-from-transport-check-2026-12-23.md` uses this.)
 
 **8.2 Restriction and base change.**
 - *Along h : W′ → W.* If θ is `dist`, so is θ ▹ h. The component at w′ is the one of θ at h w′. N_{θ ▹ h} is N_θ restricted along [⟦D¹⟧, h], an instance of the dual.
@@ -155,8 +157,6 @@ So the cells of Fib(X) are closed under the operations, and (DESC_{k+1}) may be 
 **Where they are used.** (tr-ps): 8.1 for the naturality cells. (tr-nat): 8.2. (tr-comp): 8.1 and 8.3. (tr-lift) at λ_c ▹ s: 8.2. (tr-cc) is not used in any of them, so there is no circle.
 
 **Tower scope.** All `inv` evidence is finite, given that of the premises.
-
-**What to check hardest.** In 8.1, that p k is `inv` and that the endomap (1, l k) goes to an identity under r^♮. In 8.3, the use of (CF-wh) for the pair of N_θ with a constant family.
 
 ## 9. `dist` read from arbitrary evidence [2026-12-23, argument level; **checked** in `reviews/former-certificates-s9-check-2026-12-23.md`: P1–P3 applied; P4 is wording for spec §3.9]
 

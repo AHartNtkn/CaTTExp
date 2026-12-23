@@ -44,7 +44,7 @@ Section Typed.
 Ltac subs L := cbn [subst_ty subst_tm sub_lookup sub_len]; rewrite ?L; decide_eqs.
 Ltac by_lookup := constructor; cbn [lookup len disk]; decide_eqs; reflexivity.
 Context {K : Type} (cell : coh_name -> K) (T : table K).
-Hypothesis rows : forall c ix, term_rows K T (cell c) ix = coh_rows cell (same_name K T) c ix.
+Hypothesis rows : forall c ix r, coh_rows cell (same_name K T) c ix = Some r -> term_rows K T (cell c) ix = Some r.
 Hypothesis name_refl : forall k, same_name K T k k = true.
 Local Notation ok_ctx := (ok_ctx K T). Local Notation ok_ty := (ok_ty K T). Local Notation ok_tm := (ok_tm K T). Local Notation ok_sub := (ok_sub K T).
 Local Notation refl_ := (refl_ cell).
@@ -66,7 +66,7 @@ Proof.
   pose proof (plain_row cell same name_refl globular_accept _ A _ _ _ c) as row. rewrite (proj1 (subst_ids (len D))) in row.
   unfold globular_accept in row. rewrite (pure_mixed_ctx D pc), pc, ps, sd, m in row.
   eapply (by_row T).
-  - rewrite rows. exact row.
+  - apply rows. exact row.
   - exact dA.
   - exact wD.
   - repeat constructor; try assumption. now apply ids_into.
@@ -119,7 +119,7 @@ Proof.
 Qed.
 Lemma arrow_row : term_rows K T (cell plain_name) arrow_ix = Some {| premises := [is_sub (disk A) (start cell (disk A) H (var n)) D]; arity := D; result := B |}.
 Proof.
-  rewrite rows. unfold arrow_ix, coh_rows. rewrite <- at_disk, (plain_row cell same name_refl _ _ _ _ _ _ arrow_contracted), at_disk.
+  apply rows. unfold arrow_ix, coh_rows. rewrite <- at_disk, (plain_row cell same name_refl _ _ _ _ _ _ arrow_contracted), at_disk.
   destruct (pure_sphere A below) as [pc pt]. destruct (deep_sphere A below) as [dc dt].
   assert (pD : pure_ctx (disk A) = true) by (unfold disk; cbn [pure_ctx]; now rewrite pc, pt).
   assert (dD : deep_ctx (disk A) = true) by (unfold disk; cbn [deep_ctx]; now rewrite dc, dt).
@@ -187,7 +187,7 @@ Lemma eqv_row co : term_rows K T (cell (eqv_name co)) (cell_ix A) = Some {| prem
   result := if co then eqv (arr H (var n) (var (n + 1))) (arrow_of cell H (var n) (var (n + 1)) (former (cell (eqv_name false)) (cell_ix A) (ids (n + 7)))) (var (n + 2))
             else eqv H (var n) (var (n + 1)) |}.
 Proof.
-  rewrite rows. unfold cell_ix, coh_rows. cbn [coh_rows_with]. destruct (generic_shape A) as [-> [-> _]]. rewrite (proj1 (eqb_refl K same name_refl)), (snd sphere_here). reflexivity.
+  apply rows. unfold cell_ix, coh_rows. cbn [coh_rows_with]. destruct (generic_shape A) as [-> [-> _]]. rewrite (proj1 (eqb_refl K same name_refl)), (snd sphere_here). reflexivity.
 Qed.
 Lemma eqv_here : ok_tm (inverse_ctx H) (former (cell (eqv_name false)) (cell_ix A) (ids (n + 7))) (eqv H (var n) (var (n + 1))).
 Proof.

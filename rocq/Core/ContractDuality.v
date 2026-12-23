@@ -7,12 +7,10 @@ From Stdlib Require Import Arith.PeanoNat Bool.Bool Lists.List Lia.
 From CaTTExp Require Import Core.Syntax Core.Typing Core.Subst Core.Cells Core.CellsTyped Core.Pure Core.Side Core.Maps Core.DualCoh Core.Contract Core.Variables Core.ContractRun Core.ContractSteps Core.ContractInduction Core.ContractShapes Core.ContractTable Core.ContractDual Core.ContractDualSide Core.ContractDualRow Core.ContractDualImages.
 Import ListNotations.
 
-Section Duality.
+Section Shapes.
 Context {K : Type} (cell : coh_name -> K) (T : table K).
-Hypothesis rows : forall c ix, term_rows K T (cell c) ix = coh_rows cell (same_name K T) c ix.
+Hypothesis rows : forall c ix r, coh_rows cell (same_name K T) c ix = Some r -> term_rows K T (cell c) ix = Some r.
 Hypothesis name_refl : forall k, same_name K T k k = true.
-Hypothesis sides : (pasting K T = is_pasting) /\ (coherence_case K T = gray_coherence) /\ (operation_case K T = gray_operation).
-
 (* Every type of cells has a shape. *)
 Lemma proper_code (A : Ty K) : proper A = true -> { mk | generic A = shape (fst mk) (snd mk) /\ dim A = fst mk + snd mk /\ len (poles A) = dim A + dim A }.
 Proof.
@@ -24,10 +22,19 @@ Qed.
 Lemma shapes : shapes_good cell T.
 Proof.
   constructor.
-  - intros A p. destruct (proper_code A p) as [[m k] [g _]]. apply (shape_facts cell T A). rewrite g. now apply refl_every.
+  - intros A p. destruct (proper_code A p) as [[m k] [g _]]. apply (shape_facts cell T A). rewrite g. apply refl_every; auto.
   - intros A p star_. destruct (proper_code A p) as [[m k] [g [e _]]]. cbn [fst snd] in *. apply (shape_facts cell T A). rewrite g. apply pattern_every; auto. rewrite <- e. now destruct A.
   - intros A p. destruct (proper_code A p) as [[m k] [g _]]. cbn [fst snd] in *. destruct (generic_shape A) as [_ [ep _]]. pose proof (shape_ok T m k) as h. rewrite <- g, ep in h. exact h.
 Qed.
+End Shapes.
+
+Section Duality.
+Context {K : Type} (cell : coh_name -> K) (T : table K).
+Hypothesis rows : forall c ix, term_rows K T (cell c) ix = coh_rows cell (same_name K T) c ix.
+Hypothesis name_refl : forall k, same_name K T k k = true.
+Local Notation shapes := (shapes cell T (has_rows cell T rows) name_refl).
+Hypothesis sides : (pasting K T = is_pasting) /\ (coherence_case K T = gray_coherence) /\ (operation_case K T = gray_operation).
+
 
 (* The images of the other formers *)
 Context (name_of : K -> option coh_name) (name_of_cell : forall c, name_of (cell c) = Some c) (name_of_sound : forall k c, name_of k = Some c -> k = cell c).

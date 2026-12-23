@@ -47,7 +47,7 @@ Proof.
   assert (into : ok_sub G (sub_extend (boundary A) a) P) by (constructor; [exact args|fold H; now rewrite back_]).
   assert (sH : subst_ty H (sub_extend (boundary A) a) = A) by (rewrite (proj1 unused) by (now rewrite L); exact back_).
   assert (sv : subst_tm (var n) (sub_extend (boundary A) a) = a) by (cbn [subst_tm]; now apply sub_last).
-  pose proof (J_ok cell T rows name_refl P H (var n) (eqv H (var (S n)) (var n)) wd cH th tv eq_refl eq_refl dM G (sub_extend (boundary A) a) (refl_ A a) b c into) as j.
+  pose proof (J_ok cell T (has_rows cell T rows) name_refl P H (var n) (eqv H (var (S n)) (var n)) wd cH th tv eq_refl eq_refl dM G (sub_extend (boundary A) a) (refl_ A a) b c into) as j.
   rewrite sH, sv in j. unfold J in j.
   assert (base : subst_ty (at_refl cell P H (var n) (eqv H (var (S n)) (var n))) (sub_extend (boundary A) a) = eqv A a a).
   { assert (inH' : ty_in (S n) H = true) by (refine (proj1 (in_more n _ _) _ inH); lia). assert (inH2 : ty_in (S (S n)) H = true) by (refine (proj1 (in_more n _ _) _ inH); lia).
@@ -55,7 +55,7 @@ Proof.
     { unfold at_refl. rewrite LP. set (i := ids (S n)). assert (li : sub_len i = S n) by apply ids_len. cbn [subst_ty]. rewrite !(proj1 unused) by (cbn [sub_len]; rewrite li; assumption). unfold i at 1. rewrite (proj1 (subst_ids _)).
       f_equal; cbn [subst_tm]; [rewrite sub_before by (cbn [sub_len]; lia); now apply sub_last|]. rewrite !sub_before by (cbn [sub_len]; lia). unfold i. cbn [ids]. apply sub_last, ids_len. }
     rewrite e. cbn [subst_ty]. now rewrite sH, sv. }
-  rewrite base in j. specialize (j (refl_ok cell T rows name_refl G A a wG cA dA da) db dc).
+  rewrite base in j. specialize (j (refl_ok cell T (has_rows cell T rows) name_refl G A a wG cA dA da) db dc).
   assert (res : subst_ty (eqv H (var (S n)) (var n)) (sub_extend (sub_extend (sub_extend (boundary A) a) b) c) = eqv A b a).
   { cbn [subst_ty subst_tm]. rewrite !(proj1 unused H) by (cbn [sub_len]; rewrite L; first [exact inH|refine (proj1 (in_more n _ _) _ inH); lia]). rewrite back_. subs L. reflexivity. }
   rewrite res in j. exact j.
@@ -112,10 +112,10 @@ Proof.
   destruct data as [s1 [s2 [l [r0 [[[[e d1] d2] d3] d4]]]]]. cbn zeta in e. rewrite (e co). set (args := data_sub DG x y (var (n + 2)) s1 s2 l r0) in *.
   assert (dx : ok_tm X x DG) by (unfold x; now destruct (back _)). assert (dy : ok_tm X y DG) by (unfold y; now destruct (back _)).
   assert (dt : ok_tm X (var (n + 2)) (arr DG x y)) by (unfold x, y; now destruct (back _)).
-  assert (main := eqv_of_ok cell T rows name_refl unit_shape_ then_shape_ X DG x y (var (n + 2)) s1 s2 l r0 shape' tDG dx dy dt d1 d2 d3 d4). fold args in main.
+  assert (main := eqv_of_ok cell T (has_rows cell T rows) name_refl unit_shape_ then_shape_ X DG x y (var (n + 2)) s1 s2 l r0 shape' tDG dx dy dt d1 d2 d3 d4). fold args in main.
   destruct co.
   - assert (cDG := arrows_cells DG shape').
-    pose proof (eqv_arrow_ok cell T rows name_refl unit_shape_ then_shape_ X DG x y (var (n + 2)) s1 s2 l r0 shape' tDG dx dy dt d1 d2 d3 d4 (refl_any cell T rows name_refl X DG cDG tDG)) as comp. fold args in comp.
+    pose proof (eqv_arrow_ok cell T (has_rows cell T rows) name_refl unit_shape_ then_shape_ X DG x y (var (n + 2)) s1 s2 l r0 shape' tDG dx dy dt d1 d2 d3 d4 (refl_any cell T (has_rows cell T rows) name_refl X DG cDG tDG)) as comp. fold args in comp.
     assert (settled : fine (arrow_of G (var n) (var (n + 1)) (former (cell (eqv_name false)) (d_ty G d_nil) (ids (n + 7))))) by (rewrite res in tr; inversion tr; subst; eapply (typed_fine T sides); eassumption).
     assert (image : D_tm (former (cell (eqv_name false)) (d_ty G d_nil) (ids (n + 7))) = eqv_of cell DG args).
     { rewrite step_former, im, map_ids. cbn [put_tm]. rewrite ids_len, Nat.eqb_refl. cbn [andb]. rewrite (proj1 (proj2 (subst_ids _))), (e false). pose proof (tm_scope K T _ _ _ main) as inside. unfold X in inside. rewrite map_len, len_ in inside. now rewrite inside. }

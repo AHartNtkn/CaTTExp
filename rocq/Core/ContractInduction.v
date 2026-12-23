@@ -11,6 +11,12 @@ From Stdlib Require Import Arith.PeanoNat Bool.Bool Lists.List Lia.
 From CaTTExp Require Import Core.Syntax Core.Typing Core.Subst Core.Cells Core.CellsTyped Core.Contract Core.Variables Core.ContractRun.
 Import ListNotations.
 
+(* A table has the coherence rule when it has every row of the globular rule. It may
+   accept more, as with the planar condition. *)
+Lemma has_rows {K} (cell : coh_name -> K) (T : table K) : (forall c ix, term_rows K T (cell c) ix = coh_rows cell (same_name K T) c ix) ->
+  forall c ix r, coh_rows cell (same_name K T) c ix = Some r -> term_rows K T (cell c) ix = Some r.
+Proof. intros e c ix r <-. apply e. Qed.
+
 Section Contraction.
 Context {K : Type} (cell : coh_name -> K).
 Local Notation refl_ := (refl_ cell).
@@ -170,7 +176,7 @@ End Contraction.
 
 Section Typed.
 Context {K : Type} (cell : coh_name -> K) (T : table K).
-Hypothesis rows : forall c ix, term_rows K T (cell c) ix = coh_rows cell (same_name K T) c ix.
+Hypothesis rows : forall c ix r, coh_rows cell (same_name K T) c ix = Some r -> term_rows K T (cell c) ix = Some r.
 Hypothesis name_refl : forall k, same_name K T k k = true.
 Local Notation ok_ctx := (ok_ctx K T). Local Notation ok_ty := (ok_ty K T). Local Notation ok_tm := (ok_tm K T). Local Notation ok_sub := (ok_sub K T).
 Local Notation refl_ := (refl_ cell).
@@ -272,7 +278,7 @@ Lemma ind_row co : term_rows K T (cell (via_name co)) (via_ix D (ind_labels P) A
     else {| premises := given; arity := D; result := A |}).
 Proof.
   assert (not_star : eqb_ty K (same_name K T) A star = false) by (now destruct A).
-  rewrite rows. unfold via_ix. cbn [coh_rows coh_rows_with]. rewrite contracted, (proj1 (proj2 (proj2 (eqb_refl K (same_name K T) name_refl)))), kappa_type, (snd rho_ok),
+  apply rows. unfold via_ix. cbn [coh_rows coh_rows_with]. rewrite contracted, (proj1 (proj2 (proj2 (eqb_refl K (same_name K T) name_refl)))), kappa_type, (snd rho_ok),
     (proj1 (eqb_refl K (same_name K T) name_refl)), cA, not_star, (fst goodA). cbn [andb negb]. unfold ind, Contract.via. rewrite contracted. reflexivity.
 Qed.
 Lemma given_ok : ok_all K T [is_ty D A; is_sub (extend P base_ty) (sub_extend (start cell P B a) (var n)) D;

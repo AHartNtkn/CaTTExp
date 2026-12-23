@@ -46,6 +46,8 @@ with A over Γ, F covariant, and Σ′ a signature with the direction *first*, o
 
 ## 2. (nat) for maps is enough
 
+> **Added 2026-12-23.** Enough for strength, but the program that types a morphism needs nat at a cell with its ends moved along h_a and h_b, and the derived term has other ends. So (nat) is to be stated for cells too: `opaque-unfolding-check-2026-12-23.md` P1.
+
 Let c : u → v be a cell between multimaps (S₁, …, Sₙ ▸ T) over Γ, Σ. By (shape), c is a multimap rec c : (S₁, …, Sₙ, ⟦D¹⟧ ▸ T). Its sources are covariant, since ⟦D¹⟧ is over Γ. (nat) for maps gives
 
     (rec c)[σ] ; T(h)  ≡  (S(h), 1) ; (rec c)[τ].

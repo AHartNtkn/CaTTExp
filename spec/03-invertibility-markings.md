@@ -100,7 +100,7 @@ An arrow with an inverse on each side comes from an invertible cell. a and b are
 ### Objects with data
 
 There are two standard kinds of data on an object. Each is a telescope of ordinary entries, and the notation (C : ⋆)^{…} stands for it.
-- `(C : ⋆)^{grpd_k}` (k ≥ 1) is `C : ⋆, s_C : C_kC → C_{k−1}C, ε_C : d_C ∘ s_C ≡ 1_{C_kC}`. Here C_jC := [⟦Dʲ⟧, C] is the lax cotensor, and d_C := C(σ_k) : C_{k−1}C → C_kC sends a cell to its degenerate cell, with σ_k : Dᵏ → Dᵏ⁻¹ the collapse. At k = 1 it reads s_C : [⟦D¹⟧, C] → C (`notes/grpd-k-cotensor.md` §§1, 9). It says that every cell of hom-dimension ≥ k into C is invertible.
+- `(C : ⋆)^{grpd_k}` (k ≥ 1) is `C : ⋆, c : u_k ≡ v_k, d : |c| ≡ ev_k`, that is Inv(ev_k), where ev_k : u_k → v_k is the universal k-cell of C. *An equivalent form,* used in the lemmas below, is a pair s_C : C_kC → C_{k−1}C, ε_C : d_C ∘ s_C ≡ 1_{C_kC}. From c, put s_C := u_k and contract c. From s_C, ev_k is degenerate, so it is |c| for some c. Here C_jC := [⟦Dʲ⟧, C] is the lax cotensor, and d_C := C(σ_k) : C_{k−1}C → C_kC sends a cell to its degenerate cell, with σ_k : Dᵏ → Dᵏ⁻¹ the collapse. At k = 1 it reads s_C : [⟦D¹⟧, C] → C (`notes/grpd-k-cotensor.md` §§1, 9). It says that every cell of hom-dimension ≥ k into C is invertible.
 - `⋆^{≤n}` (`trunc n`, n ≥ −2) is the datum that the map δ_n, from n-cells to parallel pairs of (n+1)-cells, is invertible (chapter 9, §9.1). It gives the `grpd_{max(n+1,1)}` datum and a filler.
 
 *In a signature* the same entries are used, over the sort (chapter 9, §9.3).
@@ -273,7 +273,7 @@ The five fibration types (Cocart, Cart, Dist, DistPres, CC), their projections �
 **(GRPD-intro) and (TRUNC-intro)** are substitutions.
 ```
 (GRPD-intro)   Γ ⊢ C : ⋆,     Γ, X : ⋆, α : a generic level-k cell of 𝒦(X, C) ⊢ an element of Inv(α)
-               ⟹  the grpd_k datum of C,  s_C := r_C,  ε_C := κ_C
+               ⟹  the grpd_k datum of C,  at α := ev_k
 (TRUNC-intro)  the grpd_{max(n+1,1)} datum of C, and an invertible filler for generic parallel level-(n+1) cells of 𝒦(X, C)
                ⟹  the trunc n datum of C      (n ≥ −1)
 (GRPD-intro-rel)   p : S → T,  S, T not mentioning X, α;

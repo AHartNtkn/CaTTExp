@@ -66,7 +66,7 @@ E1–E3 and E5 are applied above. **E4, the H ⊗ I step of conservativity over 
 - (iii) (img): for a monic g : G → Core(L), Inv(G → Core(Img(g))).
 - (iv) The universal property of I: a map I → X over a given pair of ends is an arrow of X between them, uniquely up to ≡.
 - (vi) Lemma E⁺ (`invertible-cells-by-coherence.md` §4), through (eqv): a cell of type ≡ is determined by its arrow, so ≡-cells form a sub-object of arrows. Step 1 uses it for "K_{jj} is a sub-object of Hom_I(j, j)".
-- (vii) ∅ is strict, from (C1′): X → ∅ makes X a retract of X × ∅ ≃ ∅. Step 1 uses it for K_{01} ≃ ∅.
+- (vii) ∅ is strict: X → ∅ makes X a retract of X × ∅, and X × ∅ ≃ ∅ because X × – has the right adjoint Fun(X, –). (An earlier version cited (C1′), which is not needed.) Step 1 uses it for K_{01} ≃ ∅.
 - (v) A fully faithful map is monic: an ≡ between images lifts to an arrow between the sources, which is invertible because fully faithful maps reflect invertibility; in the kernel an invertible cell is an ≡.
 
 Let g = [d₀, d₁] : ⊤ ⊔ ⊤ → I be the two ends.
@@ -83,4 +83,4 @@ Let g = [d₀, d₁] : ⊤ ⊔ ⊤ → I be the two ends.
 
 **Step 3.** By (iii), ⊤ ⊔ ⊤ ≃ Core(Img(g)) ≃ Core(I). ∎
 
-**What it rests on.** Theorem 2 (encode–decode for the glued object I), universality over ⊤ ⊔ ⊤ and over (⊤ ⊔ ⊤)², (img), the universal property of I, Lemma E⁺ through (eqv), and (C1′) for the strictness of ∅. **Checked:** `reviews/ends-of-i-monic-check-2026-12-23.md` (E1, E2 are (vi), (vii)). No meet argument, no test at points, no (gen).
+**What it rests on.** Theorem 2 (encode–decode for the glued object I), universality over ⊤ ⊔ ⊤ and over (⊤ ⊔ ⊤)², (img), the universal property of I, Lemma E⁺ through (eqv), and function objects for × for the strictness of ∅. **Checked:** `reviews/ends-of-i-monic-check-2026-12-23.md` (E1, E2 are (vi), (vii)). No meet argument, no test at points, no (gen).

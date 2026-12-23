@@ -4,6 +4,8 @@
 
 "§n" without a file is `wanted-rows-derivations.md`. (U1) is universality for pseudo pushouts, `descent-and-what-it-gives.md` §5.
 
+> **Read 2026-12-23 (`reviews/wanted-results-last-rows-check-2026-12-23.md`).** Units and counits have to be pseudo. The pointwise formula for Kan extensions into C is false when the homs of B are not groupoids, and has a corrected statement and proof there. The statements on limits and on localisations are restated in the form a user applies.
+
 ## Adjunctions
 
 | Result | Example | Answer |

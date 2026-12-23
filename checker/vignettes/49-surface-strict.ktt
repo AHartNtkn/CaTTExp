@@ -1,0 +1,89 @@
+-- kcheck: surface
+-- Vignette 49. The surface relation ≈ (spec Q0.3) as a gate on insertion:
+-- a gap is closed only when its two ends have one normal form (NF′ of
+-- rocq/Surface/NormalForm.v, approx.rs). Each check below is written as a
+-- user would write it, with no associator, unitor or whisker distribution.
+-- The fails are the places where ≈ correctly refuses (interchange), or
+-- where the elaborator cannot yet produce the cell (marked LIMIT).
+-- notes/surface-decision-procedure.md §4.
+import "prelude.ktt"
+
+-- 1. composing across bracketings, units and whiskers
+check "vertical composite across a bracketing" (x y : *) (f : x -> y) (z : *) (g : y -> z) (w : *) (h : z -> w)
+    (k : x -> w) (a : comp(comp(f, g), h) -> k) (m : x -> w) (b : k -> m)
+  : comp(f, comp(g, h)) -> m
+  := vcomp(a, b)
+check "a whisker of a cell between composites" (x y : *) (f : x -> y) (z : *) (g : y -> z) (w : *) (h : z -> w)
+    (k : y -> w) (a : comp(g, h) -> k)
+  : comp(comp(f, g), h) -> comp(f, k)
+  := whiskL(f, a)
+check "units on both sides" (x y : *) (f g : x -> y) (a : f -> g)
+  : comp(id(x), comp(f, id(y))) -> comp(comp(id(x), g), id(y))
+  := a
+check "a whisker by a composite is two whiskers" (x y : *) (f g : x -> y) (a : f -> g) (z : *) (h : y -> z) (w : *) (k : z -> w)
+  : comp(comp(f, h), k) -> comp(comp(g, h), k)
+  := whiskR(a, comp(h, k))
+check "ternary composite against binary" (x y : *) (f : x -> y) (z : *) (g : y -> z) (w : *) (h : z -> w)
+    (k : x -> w) (a : comp3(f, g, h) -> k)
+  : comp(comp(f, g), h) -> k
+  := a
+
+-- 2. 2-cells: vertical associativity, whisker distribution (D₀)
+check "vertical associativity" (x y : *) (f g : x -> y) (a : f -> g) (h : x -> y) (b : g -> h) (k : x -> y) (c : h -> k)
+    (e : vcomp(vcomp(a, b), c) -> vcomp(vcomp(a, b), c))
+  : vcomp(a, vcomp(b, c)) -> vcomp3(a, b, c)
+  := e
+check "whisker distribution (D₀)" (u x : *) (p : u -> x) (y : *) (f g : x -> y) (a : f -> g) (h : x -> y) (b : g -> h)
+  : whiskL(p, vcomp(a, b)) -> vcomp(whiskL(p, a), whiskL(p, b))
+  := id3(whiskL(p, vcomp(a, b)))
+
+-- 3. coherences of coherences are identities: the pentagon, the triangle
+-- and naturality of the associator need no associator written
+check "the pentagon is an identity" (x0 x1 : *) (f1 : x0 -> x1) (x2 : *) (f2 : x1 -> x2) (x3 : *) (f3 : x2 -> x3) (x4 : *) (f4 : x3 -> x4)
+  : vcomp(assoc(comp(f1, f2), f3, f4), assoc(f1, f2, comp(f3, f4)))
+ -> vcomp3(whiskR(assoc(f1, f2, f3), f4), assoc(f1, comp(f2, f3), f4), whiskL(f1, assoc(f2, f3, f4)))
+  := id3(id2(comp(comp(comp(f1, f2), f3), f4)))
+check "the triangle is an identity" (x y : *) (f : x -> y) (z : *) (g : y -> z)
+  : vcomp(assoc(f, id(y), g), whiskL(f, lu(g))) -> whiskR(ru(f), g)
+  := id3(id2(comp(f, g)))
+check "naturality of the associator" (x y : *) (f f' : x -> y) (a : f -> f') (z : *) (g : y -> z) (w : *) (h : z -> w)
+  : vcomp(whiskR(whiskR(a, g), h), assoc(f', g, h)) -> vcomp(assoc(f, g, h), whiskR(a, comp(g, h)))
+  := id3(whiskR(a, comp(g, h)))
+check "a lemma stated with one bracketing, used at another" (a b : *) (p : a -> b) (c : *) (q : b -> c) (d : *) (r : c -> d) (e : *) (s : d -> e)
+    (t : comp(comp(p, q), comp(r, s)) -> comp(comp(p, q), comp(r, s)))
+  : comp(p, comp(q, comp(r, s))) -> comp(comp(comp(p, q), r), s)
+  := t
+
+-- 4. refused: interchange is not ≈
+let beta_first {x y : *} {f f' : x -> y} {z : *} {g g' : y -> z} (a : f -> f') (b : g -> g')
+  := vcomp(whiskL(f, b), whiskR(a, g'))
+let alpha_first {x y : *} {f f' : x -> y} {z : *} {g g' : y -> z} (a : f -> f') (b : g -> g')
+  := vcomp(whiskR(a, g), whiskL(f', b))
+fail "interchange is not inserted" (x y : *) (f f' : x -> y) (a : f -> f') (z : *) (g g' : y -> z) (b : g -> g')
+  : beta_first(a, b) -> alpha_first(a, b)
+  := id3(beta_first(a, b))
+coh ich (x y : *) (f f' : x -> y) (a : f -> f') (z : *) (g g' : y -> z) (b : g -> g')
+  : beta_first(a, b) -> alpha_first(a, b)
+check "the user writes the interchanger" (x y : *) (f f' : x -> y) (a : f -> f') (z : *) (g g' : y -> z) (b : g -> g')
+  : beta_first(a, b) -> alpha_first(a, b)
+  := ich(a, b)
+check "an interchanger at a rebracketed argument" (x y : *) (f f' : x -> y) (a : f -> f') (z : *) (g g' : y -> z) (b : g -> g')
+    (u : *) (k : z -> u)
+  : vcomp(whiskL(f, whiskR(b, k)), whiskR(a, comp(g', k))) -> vcomp(whiskR(a, comp(g, k)), whiskL(f', whiskR(b, k)))
+  := ich(a, whiskR(b, k))
+
+-- 5. congruence inside an atom: an opaque lemma at ≈ arguments
+opaque Twice
+let twice {x : *} (f : x -> x) : x -> x := comp(f, f)
+end Twice
+fail "LIMIT: an opaque name at rebracketed arguments is ≈ by congruence, but no cell is produced" (x : *) (f g h : x -> x)
+    (a : twice(comp(comp(f, g), h)) -> twice(comp(comp(f, g), h)))
+  : twice(comp(f, comp(g, h))) -> twice(comp(f, comp(g, h)))
+  := a
+
+-- the same inside a coherence that is an atom: here one coherence closes it
+check "an interchanger at ≈ arguments (≈ by congruence)" (x y : *) (f f' : x -> y) (a : f -> f') (z : *) (g g1 g2 g3 : y -> z)
+    (b1 : g -> g1) (b2 : g1 -> g2) (b3 : g2 -> g3)
+    (e : ich(a, vcomp(vcomp(b1, b2), b3)) -> ich(a, vcomp(vcomp(b1, b2), b3)))
+  : ich(a, vcomp(b1, vcomp(b2, b3))) -> ich(a, vcomp(b1, vcomp(b2, b3)))
+  := e

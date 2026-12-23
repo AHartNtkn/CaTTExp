@@ -244,6 +244,7 @@ Core/InvertibleLift.v
 Core/CocartesianForm.v
 Core/Desc.v
 Core/DescExamples.v
+Core/DescUniversalExamples.v
 Core/CircleExamples.v
 Core/ConeCells.v
 Core/CarrierData.v

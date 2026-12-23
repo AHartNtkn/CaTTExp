@@ -4,7 +4,6 @@
    - [desc_unfold]: unfolding definitions does not change a row of the rule.
    - [family_over_cylinder]: any endomap h over A of the total of a family F glues F to itself
      along the cylinder A ⊗ I, and the ends of the result are E again.
-   - [can_ok]: the map of the derived (universal) at ≡ is a map.
    - Refused: at ≡, a map h′ with the inverse of another map h; at →, a map h : E₁ → E₀. *)
 From Stdlib Require Import Arith.PeanoNat Bool.Bool Lists.List.
 From CaTTExp Require Core.Kernel.
@@ -27,13 +26,13 @@ Definition G t := gluing_of n_st n_cell t.
 Theorem fib_ok : ok_ctx name T (fib n_st n_cell). Proof. apply closed_sound. vm_compute. reflexivity. Qed.
 Theorem gluing_ok t : gluing_typed T (G t).
 Proof.
-  assert (c : closed_ok (g_ctx (G t)) && ck (g_ctx (G t)) (g_base (G t)) star && ck (g_ctx (G t)) (g_total (G t)) star && ck (g_ctx (G t)) (g_map (G t)) (hom (g_total (G t)) (g_base (G t))) = true) by (destruct t; vm_compute; reflexivity).
+  assert (c : closed_ok (g_ctx (G t)) && ck (g_ctx (G t)) (g_base (G t)) star && ck (g_ctx (G t)) (g_total (G t)) star && ck (g_ctx (G t)) (g_map (G t)) (hom (g_total (G t)) (g_base (G t))) = true) by (destruct t; vm_cast_no_check (eq_refl true)).
   apply andb_true_iff in c as [c m]. apply andb_true_iff in c as [c e]. apply andb_true_iff in c as [c b].
   repeat split; [now apply closed_sound|now apply ck_sound..].
 Qed.
 Definition part_ok t i := match glued_type n_st n_cell n_desc t i with Some A => closed_ok (extend (g_ctx (G t)) A) | None => true end.
 Lemma parts_ok t i : 6 <= i -> part_ok t i = true.
-Proof. intros le. do 6 (destruct i as [|i]; [exfalso; now apply Nat.nle_succ_0 in le || (repeat apply le_S_n in le; now apply Nat.nle_succ_0 in le)|]). do 4 (destruct i as [|i]; [destruct t; vm_compute; reflexivity|]). destruct t; reflexivity. Qed.
+Proof. intros le. do 6 (destruct i as [|i]; [exfalso; now apply Nat.nle_succ_0 in le || (repeat apply le_S_n in le; now apply Nat.nle_succ_0 in le)|]). do 4 (destruct i as [|i]; [destruct t; vm_cast_no_check (eq_refl true)|]). destruct t; reflexivity. Qed.
 Theorem desc_rows_ok d r : desc_rows n_st n_cell n_desc d d_nil = Some r -> ok_ctx name T (arity r) * ok_ty name T (arity r) (result r).
 Proof.
   destruct d as [t i]. unfold desc_rows. cbn [d_glue d_part]. destruct (glued_type n_st n_cell n_desc t i) as [A|] eqn:e; [|discriminate]. intros [= <-]. cbn [arity result].
@@ -42,8 +41,8 @@ Proof.
   - apply Nat.ltb_ge in l. pose proof (parts_ok t i l) as c. unfold part_ok in c. rewrite e in c. now apply type_sound.
 Qed.
 (* Unfolding definitions does not change a row *)
-Lemma fib_rooted : rooted_ctx T (fib n_st n_cell) = true. Proof. vm_compute. reflexivity. Qed.
-Lemma gluing_whole t : whole n_st n_cell n_desc T t = true. Proof. destruct t; vm_compute; reflexivity. Qed.
+Lemma fib_rooted : rooted_ctx T (fib n_st n_cell) = true. Proof. vm_cast_no_check (eq_refl true). Qed.
+Lemma gluing_whole t : whole n_st n_cell n_desc T t = true. Proof. destruct t; vm_cast_no_check (eq_refl true). Qed.
 Theorem desc_unfold defs d ix r : separate T defs -> desc_rows n_st n_cell n_desc d ix = Some r ->
   desc_rows n_st n_cell n_desc d (map_data (unfold T defs) ix) = Some (map_row (unfold T defs) r).
 Proof. exact (desc_natural n_st n_cell n_desc T (fun _ => eq_refl) defs d ix r fib_rooted (gluing_whole (d_glue d))). Qed.
@@ -62,23 +61,20 @@ Example family_over_cylinder :
   let L := glued n_st n_cell (v 0) (v 1) (v 2) (v 1) (v 9) in let q := glued_map n_st n_cell (v 0) (v 1) (v 2) (v 1) (v 2) (v 9) (v 10) in
   (ck endo_ctx (endo_part 0) (hom (comma n_st L (cyl n_st (v 0)) q) L) && ck endo_ctx (endo_part 6) (eqv star (v 1) (pull n_st L (cyl n_st (v 0)) q (v 0) (end0 n_st (v 0))))
    && ck endo_ctx (endo_part 8) (eqv star (v 1) (pull n_st L (cyl n_st (v 0)) q (v 0) (end1 n_st (v 0))))) = true.
-Proof. vm_compute. reflexivity. Qed.
-Definition U_ : Ctx name := extend (fib_ctx n_st n_cell (base (K := name)) (push n_st (v 0) (v 1) (v 2) (v 3) (v 4))) star.
-Example can_ok : ck U_ (can n_st n_cell (v 0) (v 1) (v 2) (v 3) (v 4) (v 5) (v 6)) (hom (can_from n_st n_cell (v 0) (v 1) (v 2) (v 3) (v 4) (v 5) (v 6)) (v 5)) = true.
-Proof. vm_compute. reflexivity. Qed.
+Proof. vm_cast_no_check (eq_refl true). Qed.
 
 (* h′ and s′ after the arity at ≡. The rule is accepted at h and refused at h′ with the inverse of h. *)
 Definition two_maps : Ctx name := let D := g_ctx (G t_eqv) in match lookup D 21, lookup D 22 with
   | Some H, Some (eqv B _ p) => extend (extend D H) (eqv B (comp (res_l n_st (v 0) (v 1) (v 3) (v 5) (v 6)) (res_r n_st (v 0) (v 2) (v 4) (v 13) (v 14)) (v 25) (v 0) (p_down n_st (v 13) (v 2) (v 14) (v 0) (v 4))) p) | _, _ => D end.
 Definition with_map h s := former (n_desc (mk_desc t_eqv 6)) d_nil (subs (map (@var name) (seq 0 21 ++ [h; s; 23; 24]))).
 Definition type_at h s := match glued_type n_st n_cell n_desc t_eqv 6 with Some A => subst_ty A (subs (map (@var name) (seq 0 21 ++ [h; s; 23; 24]))) | None => star end.
-Example inverse_accepted : ck two_maps (with_map 21 22) (type_at 21 22) = true. Proof. vm_compute. reflexivity. Qed.
-Example other_inverse_refused : ck two_maps (with_map 25 26) (type_at 25 26) = false. Proof. vm_compute. reflexivity. Qed.
+Example inverse_accepted : ck two_maps (with_map 21 22) (type_at 21 22) = true. Proof. vm_cast_no_check (eq_refl true). Qed.
+Example other_inverse_refused : ck two_maps (with_map 25 26) (type_at 25 26) = false. Proof. vm_cast_no_check (eq_refl false). Qed.
 (* A map E₁ → E₀ over A in place of h *)
 Definition wrong_way : Ctx name := extend (extend (arr_ends n_st n_cell) (ob 9 1)) (ceq (v 9) (v 0) (comp (v 9) (v 1) (v 17) (v 0) (v 2)) (v 10)).
 Definition arr_part i := former (n_desc (mk_desc t_arr i)) d_nil (ids 19).
 Definition arr_type i := match glued_type n_st n_cell n_desc t_arr i with Some A => A | None => star end.
-Example right_way_accepted : ck (g_ctx (G t_arr)) (arr_part 6) (arr_type 6) = true. Proof. vm_compute. reflexivity. Qed.
+Example right_way_accepted : ck (g_ctx (G t_arr)) (arr_part 6) (arr_type 6) = true. Proof. vm_cast_no_check (eq_refl true). Qed.
 Example wrong_way_refused : closed_ok wrong_way = true /\ ck wrong_way (arr_part 6) (arr_type 6) = false. Proof. vm_compute. split; reflexivity. Qed.
 
 Print Assumptions desc_rows_ok.

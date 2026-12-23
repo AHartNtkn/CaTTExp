@@ -20,7 +20,11 @@
    as a CaTT context over the hom at that vertex and accepted by the
    globular rule, so whiskering by the rest of the tree is a functor. Not here
    yet: cells at several vertices (the input word, with gaps and the Gray
-   tensor), and the coherence case between cells across vertices. *)
+   tensor), the coherence case between cells across vertices, and contexts
+   where one object is the edge of several nodes (f, f′, h : (X ▸ X),
+   α : f ⇒ f′ gives no f ; h ⇒ f′ ; h here): a tree context has a variable
+   for each edge, as for the operation case, so these are refused
+   (incomplete, not unsound). *)
 From Stdlib Require Import Arith.PeanoNat Bool.Bool Lists.List.
 From CaTTExp Require Import Core.Syntax Core.Typing Core.Cells Core.Side Core.Contract Core.Multimap Core.PlanarRule.
 Import ListNotations.

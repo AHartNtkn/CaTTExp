@@ -31,7 +31,8 @@
    (unit-β), whose index carries C (d_ty C d_nil), as a coherence carries
    its type.
 
-   Not here yet: k ≥ 3 (above); α and its boundary of type ≡ (only →); gaps, so the
+   Not here yet: k ≥ 3 (above; `disk3_not_formed_yet` in the examples fails as
+   soon as Structures.v forms ⟦D³⟧, and a k = 3 example goes there then); α and its boundary of type ≡ (only →); gaps, so the
    sheet's "in the gap after X⃗" is not read (Core has no gaps); the second
    line (a cone of operations on a list); and naturality under definitions.
    The examples check (unit) and (unit-β) at k = 0, 1, 2. *)

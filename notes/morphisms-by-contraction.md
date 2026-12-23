@@ -140,7 +140,7 @@ So **u and v occur only as the substituted terms u[ρ] and v[ρ]**. The chain ne
 **Consequences.**
 - *nat_c(f ; h) is the composite of nat_c(f) and nat_c(h).* The old proof applies unchanged, with (c) for S⃗ and T: fix f : σ → τ, vary h out of τ, and the two cells agree at h = 1_τ.
 - *Change of structure.* [σ] ; h is a morphism by (a), so the uniqueness of morphisms out of υ (first) gives [σ] ; h ≡ [τ]. The case of last structures is the same.
-- *Lemma U.* Its cells k(h) : h ≡ [σ] and their composites are cells between morphisms. They are moved by the second tool, and composed by (a) and (c′).
+- *Uniqueness.* The cells k(h) : [τ] ≡ h are now item 2 of §9, and no longer Lemma U's. They are cells between morphisms. They are moved by the second tool, and composed by (a) and (c′).
 
 
 ## 9. (unit) by contraction [in the spec; the same form was found independently by "Ask researchers for the smallest kernel"; ledger S117]

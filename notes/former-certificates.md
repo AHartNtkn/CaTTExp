@@ -174,6 +174,8 @@ So the cells of Fib(X) are closed under the operations, and (DESC_{k+1}) may be 
 
 So `dist-pres`, (CF-wh) and `cc` do not depend on the evidence they are read from: use (EI) on the parameter and on the conclusion.
 
+*Without marks (2026-12-23):* a context may have an entry of type Cocart(q) only for a variable q (sheet §4), so d below is not allowed as written. `derived-rules-without-marks.md` §3 restates the templates of 9.3 (unchecked).
+
 **9.3 A constructed fibration.** Let q be a fibration built by one of the certificates, with explicit lift data (ℓ₀, …), and let d be any stage-1 evidence for q. Each criterion of the form "θ is distinguished for q iff C(θ)" is the pair of templates C(θ) ⟹ dist_d(θ) and its converse.
 - *Component.* The recipe shows that ε₀ at θ_w is `inv` iff C(θ_w). By 9.1 the same holds for π_ε(d).
 - *Naturality.* The hom map of q is, up to a displayed limit comparison κ, a fibration q′ built by the dual template. The clause asks for dist_{d_h}(N_θ). Moved along κ this is dist_{d′}(N_θ), where d′ is d_h moved along κ, some stage-1 evidence for q′. The member is κ · inst of the dual template at d′. The converse unfolds the hypothesis instead, and has the same members.

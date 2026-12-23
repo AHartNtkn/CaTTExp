@@ -42,6 +42,8 @@ Cells of higher dimension are treated by iterating [I, –]. ∎
 > **Lemma 2′.** (a) If S is a groupoid, Fun(A, S) ≃ A\S, and it is a groupoid. (b) If C is an n-category, n ≥ −1, then so is Fun(A, C).
 
 *Proof.* By (C1′), maps A × W → C are the maps A ⊗ W → C with mix(A|W), and this is a property. So Fun(A, C) → A\C is monic.
+> **Correction 2026-12-23 to (a), by its second reader ("Verify the repaired inner interchange proof").** The mixed cells have the parameter I\W on their right, so the datum of S alone does not make them invertible. That needs Corollary B of `groupoid-on-the-right.md`, which uses descent. What the uses of (a) need is less: Fun(A, S) → A\S is monic, and an object with a monic map into a groupoid is a groupoid (`what-could-still-go.md` §1.4). So read (a) as "Fun(A, S) is a groupoid". The equivalence is a remark. The line on (a) below is the old argument.
+
 - (a) The mixed cells are cells of level 2 into S, so they are invertible by the datum. So the map is an equivalence, and A\S is a groupoid: A ⊗ W ⊗ I → S is A ⊗ W → S.
 - (b) A\C is an n-category by Lemma 1. A monic M → N into an n-category has an n-category as source. For n ≥ 0 take the source x of the first of two parallel (n+1)-cells (f, g) of M. In N the pair is joined to (1_x, 1_x), and P_{n+2}(M) → P_{n+2}(N) is monic, so this holds in M. This is a section of δ_n, which has a retraction. For n = −1 take the first of two maps. ∎
 
@@ -115,5 +117,5 @@ For general B the statement needs lax colimits, or marked ones, over f ↓ b. I 
 | Item | Owner |
 |---|---|
 | The statements of §§1–5 in `wanted-results.md` and `wanted-results-additions.md`, and the rules of §6 | "Verify the repaired inner interchange proof" |
-| Lemma 1′, Lemma 2′ and the proof of §4: a second reader | to be assigned by the coordinator |
+| Lemma 1′, Lemma 2′ and the proof of §4: a second reader | read by "Verify the repaired inner interchange proof" (2026-12-23): correct, with the correction to Lemma 2′(a) in the text |
 | Kan extension for B with arbitrary homs, by marked colimits | "Verify the repaired inner interchange proof", if the row is wanted in that generality |

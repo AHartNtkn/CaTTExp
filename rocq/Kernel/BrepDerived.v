@@ -22,15 +22,6 @@ Context {K : Type} (des : des_name -> K) (brep : brep_name -> K).
 
 Definition op_ix (P : Ctx K) ns (E : Ctx K) ms (v : Sub K) : Data K := d_ctx P ns (d_ctx E ms (d_sub v d_nil)).
 
-(* Left whiskering h ◃ α : h ; f ⇒ h ; g, a coherence *)
-Definition lwhisker_ctx : Ctx K :=
-  extend (extend (extend (extend (extend (extend (extend empty star) star)
-    (obs 0 1)) star) (obs 1 3)) (obs 1 3)) (arr (obs 1 3) (var 4) (var 5)).
-Definition lwhisker a b h c f g al : Tm K :=
-  coh lwhisker_ctx (arr (obs 0 3) (comp (var 0) (var 1) (var 2) (var 3) (var 4))
-                                  (comp (var 0) (var 1) (var 2) (var 3) (var 5)))
-    (subs [a; b; h; c; f; g; al]).
-
 (* The cell r at a 2-cell entry d : a ⇒ b, carried to the ends of β: whiskered
    by the leg at a sort source *)
 Definition carried (P : Ctx K) q (v : Sub K) (E : Ctx K) ms (src W X : Tm K) a b (r : Tm K) : Tm K :=

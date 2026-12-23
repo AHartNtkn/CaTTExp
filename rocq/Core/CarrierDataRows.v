@@ -33,15 +33,15 @@ Proof. unfold gpre. intros [<-|[<-|h]]; [now left|now left|]. apply in_flat_map 
 (* Every ghom p is a cell over W → A, with all its levels of → *)
 Lemma tower_ghom p : tower (@ghom K p) = Some (map (fun i => (true, var (2 + 2 * i), var (3 + 2 * i))) (seq 0 p), var 1, var 0).
 Proof.
-  induction p as [|p IH]; [reflexivity|]. change (ghom (S p)) with (@arr K (ghom p) (var (2 + 2 * p)) (var (3 + 2 * p))).
-  assert (e : tower (@arr K (ghom p) (var (2 + 2 * p)) (var (3 + 2 * p))) = option_map (fun '(ds, Sr, Tg) => (ds ++ [(true, var (2 + 2 * p), var (3 + 2 * p))], Sr, Tg)) (tower (ghom p)))
+  induction p as [|p IH]; [reflexivity|]. change (ghom (S p)) with (@arrg K (ghom p) (var (2 + 2 * p)) (var (3 + 2 * p)) 0).
+  assert (e : tower (@arrg K (ghom p) (var (2 + 2 * p)) (var (3 + 2 * p)) 0) = option_map (fun '(ds, Sr, Tg) => (ds ++ [(true, var (2 + 2 * p), var (3 + 2 * p))], Sr, Tg)) (tower (ghom p)))
     by (destruct p; reflexivity).
   rewrite e, IH. cbn [option_map]. now rewrite seq_S, map_app.
 Qed.
 Lemma upright_true l : upright (map (fun _ : nat => true) l) = true. Proof. induction l; cbn; auto. Qed.
-Lemma classify1 (E : Ctx K) : lookup E 1 = Some star -> classify st same 1 E (var 1) = Some (p_sort 1).
+Lemma classify1 (E : Ctx K) : lookup E 1 = Some star -> classify st same mm 1 E (var 1) = Some (p_sort 1).
 Proof. intros l. unfold classify, sort_at. rewrite l. reflexivity. Qed.
-Lemma ends01 (E : Ctx K) : lookup E 1 = Some star -> ends_ok st same false 1 E (var 1) (var 0) = true.
+Lemma ends01 (E : Ctx K) : lookup E 1 = Some star -> ends_ok st same mm false 1 E (var 1) (var 0) = true.
 Proof. intros l. unfold ends_ok. rewrite (classify1 E l). reflexivity. Qed.
 Lemma cshape_arr (B : Ty K) t u : cshape_of (arr B t u) = match tower (arr B t u) with
   | Some ([], Sr, Tg) => Some (c_op Sr Tg) | Some (ds, Sr, Tg) => if upright (map (fun '(d, _, _) => d) ds) then Some (c_cells ds Sr Tg) else None | None => None end.

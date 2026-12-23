@@ -53,8 +53,8 @@ These have a checked derivation, or are only a second name, and no kernel rule h
 
 **Not known to be derivable, and worth settling.** Each may turn out to be a shortcut.
 - **(tr-cc)** and **(DESC-cc)**: §4 below has a route for (tr-cc) from (EQ-pt).
-- **`clock`**: a certificate for an infinite tower of inverses. Certificates of schemes are read as greatest fixed points too, so it may be an instance of a cyclic certificate. In `clock` the prefix grows at each step, and a certificate has finitely many templates, so the template needs a generic cell for the prefix.
-- **(S-coh₁)**: a certificate with one template per globe, provided that certificates may use coherences for clause cells without appealing to (S-coh₁) themselves.
+- **`clock`**: **argued derivable 2026-12-22** (`coh1-and-clock.md` §2, unchecked), from a cyclic certificate for Inv. The prefix stays in the finite list, and the growing degree is absorbed by replacing the generic target b with [⟦D¹⟧, b]. The format must allow a transposed member.
+- **(S-coh₁)**: **argued derivable 2026-12-22** (`coh1-and-clock.md` §1, unchecked), from (CYL-ind) and two templates per scheme. Only the rule restricted to schemes without ∀-clauses with parameters comes out.
 
 **Checked and primitive:** (coh), (COH-inv), (OP-ps), (PS-fac), (INV⇒PS), (LIFT-inv), (S-mark), (S-intro), (S-proj), (S-∀), certificates and (PROP), (EQ-pt), (CYL-ind) at one entry, the five rows of (LIFT) with their objects, legs and marks, (BREP-cone), (FIB-tr), (tr-mark), (LOC-fib) (derivable only over a finite pasting base, spec §9.2), planar substitution, (SLOT-coh⊗), (A1), (C1′). "Primitive" here means that no derivation is known, or that a countermodel is cited in the chapter.
 
@@ -91,6 +91,7 @@ The same route may apply to (DESC-cc) at μ = all. At a partial μ, (DESC-cc) sa
 |---|---|
 | 1, 2 | "Derive groupoid marks from the core" |
 | 3, 4, (tr-cc), (DESC-cc) | "Rewrite the kernel summary sheet" (this note); second reading of §3 requested from "Verify the repaired inner interchange proof" |
-| 5, 7, `clock`, (S-coh₁) | requested from "Settle the kernel mark judgment" |
+| 5, 7 | requested from "Settle the kernel mark judgment" |
+| `clock`, (S-coh₁) | "Find unbiased rules for the kernel" (`coh1-and-clock.md`); needs a check |
 | 6, 10 | requested from "Settle chapter 8's multimap judgment" (the recheck of (CEN) is already its item) |
 | 8, 9 | "Find unbiased rules for the kernel" |

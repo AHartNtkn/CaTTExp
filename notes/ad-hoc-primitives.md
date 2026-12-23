@@ -72,6 +72,30 @@
 
 If a use turns up, the statement to derive is the case p = q = 1: into an (∞,1)-category, every map out of A ⊗ W is one out of A × W. It would need cells of level 2 into a `grpd_2` object at an inner gap, which is the open item above one level up.
 
+### 2.2 Fewer rules: answers to `rules-from-wanted-results.md` §4
+
+*2026-12-23, argument level, unchecked.*
+
+**1. The binder of BREP goes (its §4.1). Agreed.** The rules are: limits, with Λ, β and uniqueness, and initial models, with η, rec and uniqueness. No premise is over a variable model.
+- *The step in doubt: does a derived rule need β at an open term?* I searched the spec and the notes that prove derived rules for (BREP-β) and Λ over a signature. Every use found builds an operation or a datum of μΔ (`binder-representability.md` Prop. B.1, `generic-model-labels.md`, `grpd-datum.md` §§(iii), (v)), or is about the binder itself (`chosen-cells.md`, `signatures-reduced.md` §1). η gives the first kind directly, and the second kind goes with the rule. This was a search for the names of the rules, so a use under another name could be missed. "Rewrite the kernel summary sheet" will meet one, if there is one, when it rewrites chapter 9.
+- *Uniqueness in every dimension* needs no rule for cells. It follows from rec and uniqueness at all models, applied to the models of loops (Prop. B.1, step 5). For limits it is `brep-without-higher-cells.md` §2.
+- *It also removes a cost.* That (BREP-β) holds for every open term is Theorem R, the hardest part of the soundness proof. Without the binder the soundness of the rules does not need it.
+
+**2. One coherence rule (its §4.2). Agreed that it is one rule. The pattern may not be restricted to a plain pasting context.**
+- (coh) is the case Δ = Θ of (coh′), with nothing contracted, so one rule should be displayed.
+- *Why cells of type ≡ must stay in Θ.* Move a cell d : P(a, refl) ≡ Q(a, refl) along c : a ≡ y, where P and Q are terms with other formers. Only c is contracted. What is left is the type P(a, refl) ≡ Q(a, refl), over a context that contains d. It has to be an instance A₀[ρ]. The pattern is "p, q, d : p ≡ q, with the type p ≡ q", and it has a cell of type ≡. Over a plain Θ, A₀ would be an identity between two coherences of equal value, and d cannot be used. The argument in §4.2 there says that the disk pattern has no cell of type ≡. That is true only when d is an arrow.
+- Induction for such d could still be built by recursion on the dimension, as before (coh-β). That is longer, and gains one word in the rule.
+
+**3. Substitution of multimaps is a coherence (its §4.5). Agreed.** It is the operation case over a tree, and a chain gives CaTT's composite. The list of allowed heads then goes.
+
+**4. One notion of pasting context.** This bears on its §4.3, which would drop directed cells from planar contexts. It would leave two kinds of context: chains with directed cells, and trees without. The present condition gives one:
+
+> A **pasting context** is a linear tree of multimaps, with a pasting diagram of cells at each vertex that has no input to its right. SC is decided in the free structure on it.
+
+When every multimap has one input this is a chain ΣΘ₁ ∨ … ∨ ΣΘₙ, which is a pasting context of CaTT. So the condition "nothing to the right" is part of one definition, and the argument of §4.3 there is a proof that the general case is sound. To check: that the two devices, 𝔉 and the free planar multicategory with cells, are one definition.
+
+*The exception for inner gaps* may go too. The identity of a in an inner gap is a, with ⟦D¹⟧ → ⊤ put in at that gap and the unit removed there by (A1). |c| in that gap is then induction. To check, with 4: "Settle chapter 8's multimap judgment".
+
 ## 3. Not of this kind
 
 - **The type t ≡ u.** This one needs saying plainly. The spec does justify it by "no finite context of arrows presents an invertible cell" (§3.1, "Something has to be primitive"). That is reason N, and the paragraph should go. The type itself is the cell type of Brunerie's type theory, which has CaTT's one rule. It has a finite rule, stands for no infinite data, and nothing in the kernel is an exception because of it. So I propose to keep the type, with the coherence rule as its only rule, and to drop the justification.

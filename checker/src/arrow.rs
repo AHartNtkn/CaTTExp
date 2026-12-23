@@ -61,7 +61,7 @@ impl Checker {
     }
 
     /// c[x]: entry x (1 = x₀, 2 = x₁, 3 = i) of I put into the slot k of c
-    fn arrow_end(&mut self, bi: BrepId, c: TmId, k: u32, x: u32) -> R<TmId> {
+    pub(crate) fn arrow_end(&mut self, bi: BrepId, c: TmId, k: u32, x: u32) -> R<TmId> {
         let mut tc = self.infer(c)?;
         // c a multimap, or a cell between multimaps (j ≥ 1)
         while self.op_parts(tc).is_none() {

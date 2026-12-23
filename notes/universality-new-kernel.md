@@ -1,6 +1,6 @@
 # Universality in the new kernel: one derivation from (DESC-po) and (DESC-lax)
 
-*2026-12-23, "Extend classifiers and fibration colimits". Argument level, unchecked as a whole; the parts reused are checked (below). §1 is also in `descent-and-what-it-gives.md` §5, together with the other consequences of descent; §§2–4 are only here.*
+*2026-12-23, "Extend classifiers and fibration colimits". Argument level. §§1, 4 checked (`reviews/u1-and-effective-quotients-check-2026-12-23.md`, U-1–U-5 applied), unchecked as a whole; the parts reused are checked (below). §1 is also in `descent-and-what-it-gives.md` §5, together with the other consequences of descent; §§2–4 are only here.*
 
 **Sources.**
 - K = `conjectures/answered/universality-from-descent-kernel-2026-12-23.md`, checked in `reviews/universality-from-descent-kernel-check-2026-12-23.md` (§§1, 3, 4, 6, 7 hold, with F3–F6).
@@ -19,7 +19,7 @@ No FULL, (G-abs), Dist, test at points, or all-map descent is used anywhere.
 
 ## 1. (U1), K §1
 
-1. *Maps are cylinders.* Map_{/S}(X, Y) is the fibre of Fib(S ⊗ I) → Fib(S)² over (X, Y). This is K's (1).
+1. *Maps are cylinders.* Map_{/S}(X, Y) is the fibre of Fib(S ⊗ I) → Fib(S)² over (X, Y). This is K's (1). Precisely (U-1): the **core** of that fibre is the mapping space, since invertible maps over S ⊗ I fixing the ends are invertible cells of maps. That is all step 3 needs, since invertibility of a map is detected on mapping spaces.
    - (DESC-lax) glues the fibration, and its levels k ≥ 1 glue maps and cells.
    - Uniqueness comes from gluing the identity (§3.2: "uniqueness is derived").
    - In K this was the step that needed descent over an unlabelled arrow with an arbitrary transition. (DESC-lax) is exactly that statement (the check's §1).
@@ -65,17 +65,17 @@ The cartesian statement is the total dual, and it needs both variances of (DESC-
 
 | Row | Through | Status |
 |---|---|---|
-| **Coproducts are stable under pullback** | (U1) over 2 = ⊤ ⊔ ⊤. Any map X → 2 is a fibration, with α = 1, because [I, 2] ≃ 2 (2 is a set: disjointness and trivial endo-homs, by (coll) as a lemma). For X → A ⊔ B, compose with A ⊔ B → 2. Then (U1) gives X ≃ X₀ ⊔ X₁, and X₀ = X ×_{A⊔B} A by (U1) for A ⊔ B → 2 itself | **yes** |
-| **A family over a colimit is given piece by piece, with its total space** | Gluing is (DESC-po) itself. That the total space is the colimit of the pieces is (U1) for pushouts, and (U) for coequalisers and cell attachments | **yes for the total space** (the gluing needs no universality) |
-| **ΩS¹ ≃ ℤ** | Encode–decode with the cover glued by (DESC-po) over S¹ = coeq(1, 1), fibre ℤ, transport +1. Its total space is the coequaliser of ℤ ⇇ ℤ along 1 and +1 by (U) at index dimension 1, and that coequaliser is contractible (a helix). The rest is transport | **yes**, for the contractibility of the total space |
-| **(J2), joins** | A ∗ B = A ⊔_{A×B} B is a pseudo pushout. Encode–decode needs the total space of the code family over the join to be the pushout of the totals, which is (U1). The connectivity estimate then runs on pushouts of totals | **yes** |
-| **Quotients of sets are effective** | *Corrected 2026-12-23* (`yoneda-kan-and-quotients.md` §1): (U) gives the total space over the untruncated coequaliser only. For decidable relations, `descent-and-what-it-gives.md` §3.9, with no descent. In general it needs (DESC-trunc) | **decidable: yes; general: no** |
-| Disjoint coproducts, 0 ≠ 1, ℕ/ℤ/Bool sets | (coll) as a lemma (N2); no universality | not through (U) |
+| **Coproducts are stable under pullback** | (U1) over 2 = ⊤ ⊔ ⊤. 2 is a set by Theorem 2 of `homs-of-glued-objects.md` (Hom_2 by (DESC-po) and its Lemma 1), so any map X → 2 is a fibration by Lemma G0 (any map into a groupoid) (U-3; no (coll), no N2). For X → A ⊔ B, compose with A ⊔ B → 2. (A ⊔ B) ×_2 {0} ≅ A is the restriction clause of the glued family with (U1) for its total. The empty coproduct (∅ strict) is not binary (DESC-po): it is the lemma from (C1′), X → ∅ makes X a retract of X × ∅ ≃ ∅ (U-2) | **yes**, from §1 only |
+| **A family over a colimit is given piece by piece, with its total space** | Gluing is (DESC-po) itself. The total space is the colimit of the pieces by (U1) for pushouts, and for coequalisers and cell attachments **at full marking by iterated (U1)** (U-4): each attachment is along X × ∂Dⁿ_inv → X × Dⁿ_inv, Dⁿ_inv contractible, and a fibration over X × Dⁿ_inv is pulled back from X. No (C2) | **yes** |
+| **ΩS¹ ≃ ℤ** | Theorem 2 of `homs-of-glued-objects.md`, with no universality. (Alternatively: the cover's total space is coeq(ℤ ⇇ ℤ; 1, +1) by iterated (U1), contractible by the null-sequence lemma, Q-3 of `reviews/u1-and-effective-quotients-check-2026-12-23.md`) | **yes** |
+| **(J2), joins** | A ∗ B = A ⊔_{A×B} B is a pseudo pushout. The total space of the code family is the pushout of the totals by (U1). The connectivity estimate runs on pushouts of totals and uses truncations: ‖–‖ₙ as initial models and their universal property for maps into n-types (U-5) | **yes** |
+| **Quotients of sets are effective** | **All equivalence relations** (U-5): `descent-and-what-it-gives.md` §4.10 builds the family with the quotient by stages, by descent at ≡ and recursion on ℕ; the sequential colimit is a pseudo coequaliser, so its total is iterated (U1). No (DESC-trunc) | **yes** |
+| Disjoint coproducts, 0 ≠ 1, ℕ/ℤ/Bool sets | Theorem 2 of `homs-of-glued-objects.md`; no universality, no N2 | not through (U) |
 | Finite sets and BAut(F) classify | gluing and univalence; (U1) only in the step "a map into BAut(F) is a family", for total spaces over the cells of a presentation | partly |
-| Yoneda; left Kan extension is the Kan extension | `yoneda-kan-and-quotients.md` §§2–3: Yoneda from the data alone; Kan from (U1)⁻ and a localisation | **yes** (Kan modulo one unwinding) |
+| Yoneda; left Kan extension is the Kan extension | `yoneda-kan-and-quotients.md` §§2–3 (checked, pseudo homs): Yoneda from the data alone; Kan from (U1)⁻ and a localisation | **yes** |
 
 **What serves what.**
-- Every "yes" above uses (U1), or (U) at index dimension ≤ 1. (U1) needs only §1: (DESC-po), (DESC-lax), and α as a map.
+- Every "yes" above uses (U1), iterated (U1) at full marking (U-4), or no universality at all. (U1) needs only §1: (DESC-po), (DESC-lax), and α as a map.
 - **(C2) and §3 at index dimension ≥ 2 serve no row of the list.** The only candidates are the Kan-extension and Yoneda rows, and their need is not established.
-- So the expensive part (C2, with N2, N3, (gen) and (img)) is needed only if a wanted result glues over a lax colimit of index dimension ≥ 2. None is on the list now. I stop there, as asked.
+- So the expensive part (C2, with N2, N3, (gen) and (img)) is needed only for **lax** colimits; (U) at full marking in every index dimension is iterated (U1). This is the reading of "labelled (pseudo) cell" in `descent-from-algebras.md`'s general row as an invertible globe Dⁿ_inv, confirmed (U-4). None is on the list now. I stop there, as asked.
 - The cheap part, §1, is needed by four rows: stability of coproducts, total spaces of glued families, ΩS¹ and (J2).

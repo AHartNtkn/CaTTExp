@@ -1,6 +1,6 @@
 # The opetopic tower of a category as one object over ℕ
 
-*2026-12-23, ledger S125-H3, point T-1 of [`free-operads-and-slices.md`](free-operads-and-slices.md) §6. Thread "Check the strict inner interchange proof". Argument level, by hand, **unread**. F(P), Φ, Ψ, D and Theorems 1, 2 and R are those of that note. Theorems B and E are those of [`objects-from-homs.md`](objects-from-homs.md) and [`segal-families-by-modules.md`](segal-families-by-modules.md). No new rule.*
+*2026-12-23, ledger S125-H3, point T-1 of [`free-operads-and-slices.md`](free-operads-and-slices.md) §6. Thread "Check the strict inner interchange proof". Argument level, by hand, **read** (`reviews/opetopic-tower-of-a-category-check-2026-12-23.md`): it holds, with T-1 to T-3 there written in. F(P), Φ, Ψ, D and Theorems 1, 2 and R are those of that note. Theorems B and E are those of [`objects-from-homs.md`](objects-from-homs.md) and [`segal-families-by-modules.md`](segal-families-by-modules.md). No new rule.*
 
 ## 0. Outcome
 
@@ -44,6 +44,7 @@ Com is the operad Fin\_\*, on one colour. The colours of Com⁺ are the corollas
 *Proof.* If S has the edge e only, t is the corolla at e. For a vertex w of S with a subtree S_w above it, t(S_w, κ) is the tree T_w with the t of the trees above substituted in its vertices. So t(S_e, κ), for an edge e and the part S_e of S above it, is a tree of the vertices at the leaves of S_e, with a map of Ω from the corolla of e, to the composite of all.
 - *Definition of κ̂.* An edge e goes to the operation of F(t(S, κ)) that the corolla of e becomes in t(S, κ), that is, to a subtree of t(S, κ). At a vertex w it goes to the tree T_w, of the subtrees of its inputs.
 - *On arrows.* Let S′ → S be a map of Ω, with κ′ the restriction. Each edge of S′ goes to an edge of S. Let r be the image of the root of S′. Then t(S′, κ′) has as vertices the leaves of S′. Send each to the subtree of t(S, κ) that belongs to its image. By κ̂ these subtrees are composable in the way of t(S′, κ′). So this is a map F(t(S′, κ′)) → F(t(S, κ)), by Theorem 1 there. It is the only one with κ̂ ∘ (S′ → S) ≡ (–)⁺ ∘ κ̂′, as κ̂′ sends the leaves of S′ to the generators.
+- *Existence, by generators (reading T-1).* Every map of Ω is a composite of isomorphisms, degeneracies, inner and outer faces (Moerdijk–Weiss). For these the subtrees are composable in the way of t(S′, κ′), as in the examples below. By the uniqueness, composites of generators give composites, so the map exists for every arrow.
 - *Coherence.* All homs here are sets, and a map out of F(T) is given by its values at the generators. By the uniqueness, composites go to composites, and that is all that is needed for a functor between categories whose homs are sets. ∎
 
 *Examples.* An inner face of S leaves t unchanged. Cutting off a vertex at the leaves of S replaces a subtree of t by a corolla, so t(S′) → t(S) is an inner face. Cutting off the root of S leaves a subtree of t. A vertex of S without inputs has T_v = η, and its output is the unary corolla, so the map of the corresponding corolla to η is a degeneracy.
@@ -61,10 +62,11 @@ So it is an equivalence. ∎
 
 ## 4. The fixed trees
 
-Start with Id, the operad with one colour and the identity as only operation, and Id⁺ⁿ, the n-th iterate. Its colours are the opetopes of dimension n, and all its groupoids are sets, since the trees that occur have their inputs ordered: by the line for n = 1, and by the tree below for n ≥ 2. Let W_n := ∫N_d(Id⁺ⁿ), a category with sets as objects and as homs. W₀ is Δ, the linear trees. By Proposition 5,
+Start with Id, the operad with one colour and the identity as only operation, and Id⁺ⁿ, the n-th iterate. Its colours are the opetopes of dimension n, and all its groupoids are sets, since the trees that occur have their inputs ordered: by the line for n = 1, and by the tree below for n ≥ 2. For each numeral n let W_n be ∫N_d(Id⁺ⁿ), a category with sets as homs. W₀ is Δ, the linear trees. By Proposition 5,
 ```
 W_{n+1}  ≃  ∫N_d(Com⁺) ×_Ω W_n,        with the projection t_n : W_{n+1} → W_n.
 ```
+*For a variable n (reading T-2)* this formula is the definition: W is defined by this recursion on codes, with ∫N_d(Com⁺) and Ω coded once. W_n ≃ ∫N_d(Id⁺ⁿ) is then a consequence, §5 for the terminal category, and is not used. Nothing below needs Id⁺ⁿ or its rigidity.
 Let ℓ_n : W_n → Δ be the composite of the t's.
 
 **W and t are families over ℕ.** The objects of W_n are finite trees of finite trees, n times, and the arrows are finite maps. They are coded by numbers. Whether a number codes an object or an arrow of W_n is decided by a function ℕ × ℕ → 2, defined by recursion on n and on the size of the code, and so are source, target, composition and t_n. These are recursions with values in functions between fixed sets, not in objects. So 𝕎 := ⊔ W_n is a category over ℕ with sets as homs, by the theorem on such categories (`literature-rows-written-out.md`, Theorem 6), and t : suc\*𝕎 → 𝕎 is a functor.
@@ -82,7 +84,7 @@ So if 𝕌_n is Segal over Ω, then 𝕌_{n+1} is the nerve of the operad 𝔹_n
 - Let w be in W_{n+1}, and let e be an edge of t(w). Write e also for the object of W_n that lies over η and that e gives, with its map e → t(w). J(w) consists of J(t w); of a copy of J(e) for each e, with an arrow from each object of the copy to its image in J(t w); and of a new object e⁺ for each e, with one arrow from each object of the copy to e⁺.
 - d is given on J(t w) and on the copies. On the arrows from a copy to its image it is the identity. d(e⁺) is ℓ(e), and the arrows to e⁺ go to the cocone of J(e). The cocone of J(w) is that of J(t w), as ℓ(w) = ℓ(t w), and at e⁺ it is ℓ(e) → ℓ(t w).
 
-J is functorial in w, over Δ: a map w′ → w sends edges of t(w′) to edges of t(w), with the same object of W_n. J is finite, so it is coded by numbers as in §4, over all n at once. Let ℤ(w) be the limit of N(C) ∘ d over J(w)ᵒᵖ. ℤ is a family over 𝕎. The value on a copy is given by that on J(t w), since d is the identity between them. So
+Precisely, J(w) is the collage of the functors J(e) → J(t w) and J(e) → {e⁺}: for j in a copy and k in J(t w), Hom(j, k) = Hom_{J(t w)}(image j, k) (reading T-3). J is functorial in w, over Δ and with the cocones: a map w′ → w sends edges of t(w′) to edges of t(w), with the same object of W_n, and the cocone components commute with ℓ(w′) → ℓ(w). J is finite, so it is coded by numbers as in §4, over all n at once. Let ℤ(w) be the limit of N(C) ∘ d over J(w)ᵒᵖ. ℤ is a family over 𝕎. The value on a copy is given by that on J(t w), since d is the identity between them. So
 ```
 ℤ(w)  ≃  ℤ(t w)  ×_{∏_e ℤ(e)}  ∏_e 𝕌(e).
 ```
@@ -99,8 +101,6 @@ By the formula, with n a variable: if ℤ_n is the nerve of an operad 𝕄_n on 
 | The same for an algebra A of any operad M in place of C over Id. Com⁺ⁿ has trees with automorphisms, so W_n has groupoids and not sets of objects, and §4 has to be done for finite groupoids. Not needed for categories | open, low priority | "Check the strict inner interchange proof" |
 | Homs that are not truncated, from the tower to the algebra | open, low priority | the same |
 
-## 7. To be read
+## 7. Read
 
-1. Lemma 4 and Proposition 5: that t is a functor, and the Segal condition of the right side.
-2. §5: the diagram J(w), the formula for ℤ, and the map q.
-3. §4: that the fixed data are coded by recursion on numbers.
+Read on 2026-12-23 (`reviews/opetopic-tower-of-a-category-check-2026-12-23.md`). Lemma 4, Proposition 5, §5 and §4 hold, with T-1 to T-3 written in above.

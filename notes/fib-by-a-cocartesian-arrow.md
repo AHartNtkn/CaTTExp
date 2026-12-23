@@ -1,6 +1,6 @@
 # Fib(X) with "ℓ is cocartesian": the outbox note on descent compared with the sheet
 
-*2026-12-23, "Decide whether the kernel needs marks". Argument level, by one author, not read. The contexts of §3 are checked in Rocq (`rocq/Core/CocartesianForm.v`). It compares `outbox/descent.md` and `outbox/descent-notes.md` (commit e1dbd7a5) with Fib(X) of `spec/kernel-summary.md` §7 and `fibrations-by-lifts.md`. f ; g is f first.*
+*2026-12-23, "Decide whether the kernel needs marks". Argument level, by one author. A first reader of §3 found the outline right ("Build one integrated Agda kernel", reviewing PR 3624). The points left implicit are now written out, and have not been read again. The contexts of §3 are checked in Rocq (`rocq/Core/CocartesianForm.v`). It compares `outbox/descent.md` and `outbox/descent-notes.md` (commit e1dbd7a5) with Fib(X) of `spec/kernel-summary.md` §7 and `fibrations-by-lifts.md`. f ; g is f first.*
 
 ## 1. Answer
 
@@ -42,17 +42,20 @@ In words: *every arrow f out of p(e) has a cocartesian arrow over it.* This is t
 ```
 move : R(ℓ) → Q,    (t, e, m, k, r) ↦ (t, e, m,  |t ◃ o|⁻¹ ; k,  r moved along c)
 ```
-1. move is invertible. Take f, o, φ, c generic, for a lift of φ : g ; p → f. Contract c, which removes φ, and then o, which removes f. Then move sends k to |refl|⁻¹ ; k and moves r by coherences, so it is invertible. Inv is carried back along the contracted cells.
-2. χ(ℓ) ; move ≡ P. The parts at m and at k are the same terms. The part of P at r is, by its definition (`fibrations-by-lifts.md` §1, "The cell from c"), the coherence of χ, then the step along c, then associativity, and the last two are how move acts on r.
+1. *move is invertible, for a lift of a generic φ : g ; p → f.* Here T, g, f, φ, α, o, ℓ, c are entries of a context, with φ and f free. Contract c, which removes φ, and then o, which removes f. At the variables that are left, move sends k to |refl|⁻¹ ; k and moves r by coherences, so it has an inverse. Path induction along c and o (in the kernel, a coherence with {o, c} in its contraction set, or transport of the two entries of Inv along them) gives the inverse for the generic lift. Fib(X) is the instance g := pr, f := cod, φ := uni, where φ and f are not variables. It is obtained by substitution, which preserves Inv.
+2. *χ(ℓ) ; move ≡ P.* At a point w of L the parts at m, k and r that move makes from those of χ(ℓ) are the parts of P, as the same terms. For k and r this is checked in Rocq (`move_chi_k`, `move_chi_r`), and for m there is nothing to do. The cell between the two maps follows by the lift cells and (unit) of the last structures.
+3. *Inv(P) iff Inv(χ(ℓ)).* Let (n, |n| ≡ move) be the inverse of move from step 1. From (d, |d| ≡ P) one gets d ; n⁻¹, whose arrow is ≡ to χ(ℓ) by coherences, step 2 and the cell of n. The other direction composes with n. (This is all that is used of two-out-of-three.)
 
-So Inv(P) holds iff Inv(χ(ℓ)) does. The same argument, for the lift with parts α ; h, o′, ℓ ▹ h, c′, shows that the two definitions of a map of fibrations agree. So everything that `fibrations-by-lifts.md` proves carries over: that Fib(X) is a property, base change, composites, and the lift of an invertible cell.
+The same argument, for the lift with parts α ; h, o′, ℓ ▹ h, c′, shows that the two definitions of a map of fibrations agree. So everything that `fibrations-by-lifts.md` proves carries over: that Fib(X) is a property, base change, composites, and the lift of an invertible cell.
 
-**What it saves.** P needs |t ◃ o|⁻¹ and a cell made of three coherences, one of them with the set {o, c}. χ needs one coherence with the empty set. A map of fibrations needs the terms o′ and c′ in the present form, because the target of ℓ ▹ h has to be compared with cod ; b before one can say that it is a lift. In the new form it needs neither, since χ does not look at the base arrow. Size of the raw contexts in Rocq, in nodes:
+**What it saves.** P needs |t ◃ o|⁻¹ and a cell made of three coherences, one of them with the set {o, c}. χ needs one coherence with the empty set. A map of fibrations needs the terms o′ and c′ in the present form, because the target of ℓ ▹ h has to be compared with cod ; b before one can say that it is a lift. In the new form it needs neither, since χ does not look at the base arrow. Size of the raw contexts in Rocq, with everything written out. The unit is a term or type constructor, without the constructors of contexts and lists of arguments:
 
 | | present | new |
 |---|---|---|
 | Fib(X) | 50 285 | 8 569 |
 | two fibrations and a map between them | 293 737 | 28 506 |
+
+The ratios are 5.9 and 10.3.
 
 **What it costs.** To use j on an arrow m with a factorisation of m ▹ p through f, and not through ℓ ▹ p, one first moves along o and c. The present form has that move inside P. So (tr-lift) and c_h get the move at their use. It is the map `move`, written once.
 
@@ -76,4 +79,4 @@ As a sentence that explains the four entries, "a section of Arr(E) → (p ↓ X)
 - **`Core/Structures.v`** still has to accept the entry r, a cell of type ≡ between cells between maps. Its ends are now two composites, without the path along φ.
 - `FibDataExamples.v`, `DescExamples.v`, `CircleExamples.v` and `InvertibleLift.v` follow.
 
-Checked now, in `Core/CocartesianForm.v`, with stand-in rows for R as there are for Q: both contexts are well formed, χ has its type over a generic arrow a, and `move` has its type over the generic family. Not checked: steps 1 and 2 of §3.
+Checked now, in `Core/CocartesianForm.v`, with stand-in rows for R as there are for Q: both contexts are well formed, χ has its type over a generic arrow a, and `move` has its type over the generic family. The parts of `move` at a point of L are checked as in step 2. Not checked: step 1, the cell between maps in step 2, and step 3.

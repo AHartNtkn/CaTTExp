@@ -12,8 +12,11 @@
 
    Checked in the table with stand-in rows for the last structure R, in the same way as for Q in
    Core/FibDataExamples.v: both contexts are well formed, χ has its type over a generic a, and
-   so has the map [move] : R → Q along o and c. NOT here: that [move] is invertible and that
-   χ(ℓ) ; move ≡ P, which is what makes the two forms equivalent; this is on paper. *)
+   so has the map [move] : R → Q along o and c. At a point w of L, the formulas of [move] take the
+   parts k and r of χ(ℓ) to those of P, as terms ([move_chi_k], [move_chi_r]). NOT here: that
+   [move] is invertible, and the cell χ(ℓ) ; move ≡ P between the maps themselves, which also
+   needs the lift cells and (unit) of the last structures. These make the two forms equivalent,
+   and are on paper. *)
 From Stdlib Require Import Arith.PeanoNat Bool.Bool Lists.List.
 From CaTTExp Require Import Core.Syntax Core.Typing Core.Contract Core.Side Core.Cells Core.Brep Core.StructureNames Core.Structures Core.Telescope Core.FibData Core.FibDataExamples.
 Import ListNotations.
@@ -33,6 +36,13 @@ Definition cocart_sig : Ctx K := ctx_of
         (whisker (v 7) (v 0) (comp (v 7) (v 3) (v 8) (v 0) (v 4)) (comp (v 7) (v 3) (v 8) (v 0) (v 5)) (lwhisker (v 7) (v 3) (v 8) (v 0) (v 4) (v 5) (v 6)) (v 1) (v 2))
         (comp (v 7) (v 0) (v 9) (v 1) (v 2)) (v 11))].
 Definition cocart_head k i (s : list Tm) : Tm := at_head st k false 7 i (sig_ix cocart_sig) (subs s).
+(* (x ; y) ▹ p ≡ (x ▹ p) ; (y ▹ p), for x : g₀ → g₁ and y : g₁ → g₂ between maps a → b *)
+Definition chi_r (a b g0 g1 x g2 y X p : Tm) : Tm :=
+  under cell [star; star; ob 0 1; ob 0 1; cl 0 1 2 3; ob 0 1; cl 0 1 3 5; star; ob 1 7]
+    (arr (ob 0 7) (comp (v 0) (v 1) (v 2) (v 7) (v 8)) (comp (v 0) (v 1) (v 5) (v 7) (v 8)))
+    (whisker (v 0) (v 1) (v 2) (v 5) (cc 0 1 2 3 4 5 6) (v 7) (v 8))
+    (comp2 (v 0) (v 7) (comp (v 0) (v 1) (v 2) (v 7) (v 8)) (comp (v 0) (v 1) (v 3) (v 7) (v 8)) (whisker (v 0) (v 1) (v 2) (v 3) (v 4) (v 7) (v 8))
+       (comp (v 0) (v 1) (v 5) (v 7) (v 8)) (whisker (v 0) (v 1) (v 3) (v 5) (v 6) (v 7) (v 8))) [a; b; g0; g1; x; g2; y; X; p].
 Section Chi.
 Context (E X p T u v_ a : Tm).
 Definition Ro : Tm := cocart_head s_form 7 [E; X; p; T; u; v_; a].
@@ -40,12 +50,7 @@ Definition chi : Tm :=
   let at_ i := out_head st s_gen i T E v_ in let W := Lo st E T v_ in let t := at_ 4 in let e := at_ 5 in let w := at_ 6 in
   let tu := comp W T t E u in let tv := comp W T t E v_ in let ta := lwhisker W T t E u v_ a in
   cocart_head s_lift 7 [E; X; p; T; u; v_; a; W; t; e; comp2 W E tu tv ta e w; whisker W E tv e w X p;
-    under cell [star; star; ob 0 1; ob 0 1; cl 0 1 2 3; ob 0 1; cl 0 1 3 5; star; ob 1 7]
-      (arr (ob 0 7) (comp (v 0) (v 1) (v 2) (v 7) (v 8)) (comp (v 0) (v 1) (v 5) (v 7) (v 8)))
-      (whisker (v 0) (v 1) (v 2) (v 5) (cc 0 1 2 3 4 5 6) (v 7) (v 8))
-      (comp2 (v 0) (v 7) (comp (v 0) (v 1) (v 2) (v 7) (v 8)) (comp (v 0) (v 1) (v 3) (v 7) (v 8)) (whisker (v 0) (v 1) (v 2) (v 3) (v 4) (v 7) (v 8))
-         (comp (v 0) (v 1) (v 5) (v 7) (v 8)) (whisker (v 0) (v 1) (v 3) (v 5) (v 6) (v 7) (v 8)))
-      [W; E; tu; tv; ta; e; w; X; p]].
+    chi_r W E tu tv ta e w X p].
 Definition cocart1 : Ty := eqv star (Lo st E T v_) Ro.
 Definition cocart2 (d : Tm) : Ty := eqv (hom (Lo st E T v_) Ro) (arrow_of cell star (Lo st E T v_) Ro d) chi.
 End Chi.
@@ -63,22 +68,35 @@ Definition fib_map' : Ctx K :=
    |t ◃ o|⁻¹ ; k, and r moves along c *)
 Section Move.
 Context (E X p T g f phi al o l c : Tm).
-Definition move : Tm :=
-  let at_ i := cocart_head s_gen i [E; X; p; T; g; al; l] in let W := Ro E X p T g al l in
-  let t := at_ 8 in let e := at_ 9 in let m := at_ 10 in let k := at_ 11 in let r := at_ 12 in
-  let tg := comp W T t E g in let ta := comp W T t E al in let tl := lwhisker W T t E g al l in
-  let n0 := comp W E tg X p in let n1 := comp W E ta X p in let n2 := comp W E e X p in let nf := comp W T t X f in
-  let lp := whisker W E tg ta tl X p in let ob_ := back_of cell W T t E al X p f o in
-  let y := path_to W T t E g X p f phi n1 ob_ in let k' := comp2 W X nf n1 ob_ n2 k in
+Section At.
+Context (W t e m k r : Tm).
+Let tg := comp W T t E g. Let ta := comp W T t E al. Let tl := lwhisker W T t E g al l.
+Let n0 := comp W E tg X p. Let n1 := comp W E ta X p. Let n2 := comp W E e X p. Let nf := comp W T t X f.
+Definition move_k : Tm := comp2 W X nf n1 (back_of cell W T t E al X p f o) n2 k.
+Definition move_r : Tm :=
+  let lp := whisker W E tg ta tl X p in let ob_ := back_of cell W T t E al X p f o in let y := path_to W T t E g X p f phi n1 ob_ in
   let from_c := under cell (lift_ctx cell) (arr (ob 0 7) (comp (v 0) (v 3) (comp (v 0) (v 1) (v 2) (v 3) (v 4)) (v 7) (v 8)) (comp (v 0) (v 3) (comp (v 0) (v 1) (v 2) (v 3) (v 5)) (v 7) (v 8)))
     (whisker (v 0) (v 3) (comp (v 0) (v 1) (v 2) (v 3) (v 4)) (comp (v 0) (v 1) (v 2) (v 3) (v 5)) (lwhisker (v 0) (v 1) (v 2) (v 3) (v 4) (v 5) (v 6)) (v 7) (v 8))
     (path_to (v 0) (v 1) (v 2) (v 3) (v 4) (v 7) (v 8) (v 9) (v 11) (comp (v 0) (v 3) (comp (v 0) (v 1) (v 2) (v 3) (v 5)) (v 7) (v 8))
        (back_of cell (v 0) (v 1) (v 2) (v 3) (v 5) (v 7) (v 8) (v 9) (v 10)))
     [W; T; t; E; g; al; l; X; p; f; o; phi; c] in
-  below_head st s_lift 7 [E; X; p; T; g; f; phi; W; t; e; m; k';
-    trans_ cell W X n0 n2 (whisker W E tg e m X p) (comp2 W X n0 n1 lp n2 k) (path_to W T t E g X p f phi n2 k') r
-      (trans_ cell W X n0 n2 (comp2 W X n0 n1 lp n2 k) (comp2 W X n0 n1 y n2 k) (path_to W T t E g X p f phi n2 k')
-        (cong_l cell W X n0 n1 n2 lp y from_c k) (cassoc cell W X n0 nf (path_first W T t E g X p f phi) n1 ob_ n2 k))].
+  trans_ cell W X n0 n2 (whisker W E tg e m X p) (comp2 W X n0 n1 lp n2 k) (path_to W T t E g X p f phi n2 move_k) r
+    (trans_ cell W X n0 n2 (comp2 W X n0 n1 lp n2 k) (comp2 W X n0 n1 y n2 k) (path_to W T t E g X p f phi n2 move_k)
+      (cong_l cell W X n0 n1 n2 lp y from_c k) (cassoc cell W X n0 nf (path_first W T t E g X p f phi) n1 ob_ n2 k)).
+End At.
+Definition move : Tm :=
+  let at_ i := cocart_head s_gen i [E; X; p; T; g; al; l] in let W := Ro E X p T g al l in
+  let t := at_ 8 in let e := at_ 9 in let k := at_ 11 in
+  below_head st s_lift 7 [E; X; p; T; g; f; phi; W; t; e; at_ 10; move_k W t e k; move_r W t e (at_ 10) k (at_ 12)].
+(* At a point w of L, move takes the parts of χ to the parts of P, as terms *)
+Section Parts.
+Context (W t e w : Tm).
+Let tu := comp W T t E g. Let tv := comp W T t E al. Let tl := lwhisker W T t E g al l.
+Theorem move_chi_k : move_k W t e (whisker W E tv e w X p) = P_k cell E X p T f al o W t e w.
+Proof. reflexivity. Qed.
+Theorem move_chi_r : move_r W t e (comp2 W E tu tv tl e w) (whisker W E tv e w X p) (chi_r W E tu tv tl e w X p) = P_r cell E X p T g f phi al o l c W t e w.
+Proof. reflexivity. Qed.
+End Parts.
 End Move.
 End Data.
 
@@ -100,17 +118,23 @@ Definition T' : table name :=
 Definition ck' G t A := checks name T' 60 G t A.
 Definition closed' (G : Ctx name) := ck' (extend G star) (var (len G)) star.
 Local Notation v := (@var name).
-Theorem chi_ok : ck' (Brep.take 7 cocart_sig) (chi n_st n_cell (v 0) (v 1) (v 2) (v 3) (v 4) (v 5) (v 6)) (hom (Lo n_st (v 0) (v 3) (v 5)) (Ro n_st (v 0) (v 1) (v 2) (v 3) (v 4) (v 5) (v 6))) = true.
-Proof. vm_compute. reflexivity. Qed.
-Theorem fib'_ok : closed' (fib' n_st n_cell) = true. Proof. vm_compute. reflexivity. Qed.
-Theorem fib_map'_ok : closed' (fib_map' n_st n_cell) = true. Proof. vm_compute. reflexivity. Qed.
+Lemma ck_ctx G : closed' G = true -> ok_ctx name T' G.
+Proof. intros c. apply checks_sound in c as [w _]. now inversion w. Qed.
+Lemma ck_tm G t A : ck' G t A = true -> ok_tm name T' G t A.
+Proof. intros c. apply checks_sound in c as [_ d]. exact d. Qed.
+Theorem chi_ok : ok_tm name T' (Brep.take 7 cocart_sig) (chi n_st n_cell (v 0) (v 1) (v 2) (v 3) (v 4) (v 5) (v 6)) (hom (Lo n_st (v 0) (v 3) (v 5)) (Ro n_st (v 0) (v 1) (v 2) (v 3) (v 4) (v 5) (v 6))).
+Proof. apply ck_tm. vm_compute. reflexivity. Qed.
+Theorem fib'_ok : ok_ctx name T' (fib' n_st n_cell). Proof. apply ck_ctx. vm_compute. reflexivity. Qed.
+Theorem fib_map'_ok : ok_ctx name T' (fib_map' n_st n_cell). Proof. apply ck_ctx. vm_compute. reflexivity. Qed.
 (* At the generic family: over the entries E, p, α, o, ℓ, c *)
 Theorem move_ok : let X := v 0 in let E := v 1 in let p := v 2 in let T := comma n_st E X p in let q := pr n_st E X p in let d := cod n_st E X p in let u := uni n_st E X p in
-  ck' (Brep.take 7 (fib n_st n_cell)) (move n_st n_cell E X p T q d u (v 3) (v 4) (v 5) (v 6)) (hom (Ro n_st E X p T q (v 3) (v 5)) (Qo n_st E X p T q d u)) = true.
-Proof. vm_compute. reflexivity. Qed.
+  ok_tm name T' (Brep.take 7 (fib n_st n_cell)) (move n_st n_cell E X p T q d u (v 3) (v 4) (v 5) (v 6)) (hom (Ro n_st E X p T q (v 3) (v 5)) (Qo n_st E X p T q d u)).
+Proof. apply ck_tm. vm_compute. reflexivity. Qed.
 (* Refused: an inverse of χ of the identity of pr in the place of one of χ(ℓ) *)
 Example other_arrow_refused : let T := comma n_st (v 1) (v 0) (v 2) in let q := pr n_st (v 1) (v 0) (v 2) in
   closed' (extend (Brep.take 8 (fib' n_st n_cell)) (cocart2 n_st n_cell (v 1) (v 0) (v 2) T q q (coh (ctx_of [star; star; ob 0 1]) (arr (ob 0 1) (v 2) (v 2)) (subs [T; v 1; q])) (v 7))) = false.
 Proof. vm_compute. reflexivity. Qed.
 Print Assumptions move_ok.
+Print Assumptions chi_ok.
+Print Assumptions fib'_ok.
 Print Assumptions fib_map'_ok.

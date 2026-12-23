@@ -35,7 +35,7 @@ My older proof extended inverse data along arrows of P, and used descent for tha
 **The gap.** Both `yoneda-kan-and-quotients.md` §3 (K2) and Proposition B′ localise at a family w : V ⊗ I → E. The pulled back family has the source Q := (V ⊗ I) ×_V P, with P over V. The argument needs: *a map Q → Z that inverts the arrows (p, 0) → (p, 1) factors through Q → P.* These arrows are a family P ⊗ I → Q. To go from it to Q one has to know that Q is P ⊗ I with the squares inverted that are vertical over V. That is (C2)⁻. The Proposition only gives the trivial statement that P is the pushout of Q ← Q → P.
 - *If V is a groupoid* there is no gap. Then Q is P × I, and by (prod) this is P ⊗ I with its mixed cells inverted. An invertible family P ⊗ I → Z has these cells inverted.
 
-**Kan extensions, repaired.** Let V₀ := T_A E, with points (e, u), and V := V₀ ×_B [I, B], with points (e, u, v). In w_{u,v} : (e, f u ; v) → (u_! e, v) only the E-part and the remainder of u move, and v is constant. So w is defined on Q₀ := (V₀ ⊗ I) ×_{V₀} V. Put
+**Kan extensions, repaired** *(read, holds: `reviews/kan-families-without-descent-check-2026-12-23.md`, with a shorter proof: L is the pushout of T_B(E) ← T_B(V₀ ⊗ I) → T_B(V₀)).* Let V₀ := T_A E, with points (e, u), and V := V₀ ×_B [I, B], with points (e, u, v). In w_{u,v} : (e, f u ; v) → (u_! e, v) only the E-part and the remainder of u move, and v is constant. So w is defined on Q₀ := (V₀ ⊗ I) ×_{V₀} V. Put
 
     L := the pseudo pushout of  T_B(E) ← Q₀ → V.
 

@@ -7,7 +7,7 @@
 ## 0. Answer
 
 - **Update: (gen) is derived once (cells) is in the spec** (`reviews/cells-rule-soundness-2026-12-23.md`: a map that is an equivalence on cells of every dimension is an equivalence). For m : Img(ι_B) → B:
-  - on objects, Core(Img(ι_B)) ≃ Core(B) by (img) applied to the identity of Core(B);
+  - on objects, Core(Img(ι_B)) ≃ Core(B), because ι_B lifts and m is monic on cores. ((img) at the identity of Core(B) also gives it, but is not needed.)
   - on n-cells for n ≥ 1, maps Dⁿ → B lift uniquely along the fully faithful m, by the Proposition of §2, since Dⁿ ∈ 𝒞.
   - So Inv(Cell(m)) holds, and (cells) gives Inv(m). The rest of this note explains why (gen) is not derived *without* (cells), and it stays as the account of that question.
 

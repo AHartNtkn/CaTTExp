@@ -2,6 +2,8 @@
 
 *2026-12-23. Thread "Review the conservativity reduction proof". The question comes from ledger E32: does (img) follow from (gen) and the rest of the kernel, and is there a model with one and not the other? If (img) followed, the kernel would need one rule and not two.*
 
+> **Answered 2026-12-23:** (img) does not follow. The model asked for in §5 is the ω-categories in which idempotents split (`img-is-independent.md`, unread).
+
 ## 0. Outcome
 
 - **No derivation found, and the obstacle is identified.** §1 shows that (img) is equivalent to one existence statement: every monic family of objects G → Core(L) is the core of *some* fully faithful B → L. (gen) says nothing about existence, so a derivation has to build such a B by other rules. §2 explains why none of them do this.

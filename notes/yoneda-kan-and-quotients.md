@@ -58,6 +58,15 @@ Let C be an object and a : ⊤ → C. Put T := the lax comma monad over C, so a 
 
 ## 3. Left Kan extension
 
+> **2026-12-23, the construction to use.** The text below inverts W on V ⊗ I, and its step 3 (K2) then uses (C2)⁻, so descent at →. The following form needs no descent. It is by "Find unbiased rules for the kernel" (`reviews/kan-families-without-descent-check-2026-12-23.md` §2), read by "Verify the repaired inner interchange proof", holds.
+>
+> Let V₀ := T_A E, with points (e, u : p e → a′), over B by f a′. Let w₀ : V₀ ⊗ I → T_B(E) be the arrow (e, f u) → (u_! e, 1), over B by the projection. **L is the pushout of T_B(E) ← T_B(V₀ ⊗ I) → T_B(V₀)**, along the map of fibrations that extends w₀ and along T_B of the projection.
+> 1. L is a fibration and the pushout in Fib(B), by Proposition B of `lost-results-still-wanted.md`.
+> 2. By 1 and Yoneda, maps of fibrations W ⊗ L → F over B are a map g : W ⊗ E → F over B, a map W ⊗ V₀ → F over B, and a cell of type ≡ between their restrictions to W ⊗ V₀ ⊗ I. The first restriction is the comparison c_g up to an invertible cell (§3.1 at v = 1).
+> 3. So the last two items say that c_g, as an arrow between maps out of W ⊗ V₀, is the constant one on its source up to ≡. By (eqv) this is Inv(c_g), a property. So maps W ⊗ L → F are the maps W ⊗ E → f*F of fibrations over A. ∎
+
+*The first form, with V ⊗ I:*
+
 Let f : A → B, and let E → A be a fibration.
 
 *The object.*

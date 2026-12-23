@@ -1,6 +1,6 @@
 # What could still go from the kernel
 
-*2026-12-23, ledger S109. By "Find what was smuggled into the kernel", at the coordinator's request. An audit of `spec/kernel-summary.md` after the first-or-last rule, (img) and (cells), and descent as two operations were in. It starts again from `wanted-results.md`, and does not take the choices of the same day as settled. Argument level, **unchecked** except §1.1, which holds (`reviews/a1-from-shape-check-2026-12-23.md`; it asks for one sentence in (shape)). I = ⟦D¹⟧. This thread proposed several of the present rules, so a reader should look hardest at §3.*
+*2026-12-23, ledger S109. By "Find what was smuggled into the kernel", at the coordinator's request. An audit of `spec/kernel-summary.md` after the first-or-last rule, (img) and (cells), and descent as two operations were in. It starts again from `wanted-results.md`, and does not take the choices of the same day as settled. Argument level, **unchecked** except §1.1, which holds (`reviews/a1-from-shape-check-2026-12-23.md`; it asks for one sentence in (shape)). I = ⟦D¹⟧. This thread proposed several of the present rules, so a reader should look hardest at §3. **§3a is a second audit, on the sheet of the evening.***
 
 Three questions for each rule: which wanted result fails without it; is it a case of another rule; is there a clause that exists only so that another clause can be stated?
 
@@ -20,6 +20,8 @@ Items 1 to 5 remove one rule and several clauses, and lose no result. Item 6 is 
 ## 1. What can go now
 
 ### 1.1 (A1) is (shape) at a point
+
+*For the older (shape), where a point is a map ⊤ → X. On the present sheet points are multimaps ( ▸ X), and (A1) is an assumption of its own, see the correction in §3a.*
 
 Let Θ be the diagram with one point p. A Θ-diagram in (A, –, B ▸ T) is a multimap (A, B ▸ T), so (shape) says that an input ⟦Θ⟧ can be added and removed. And ⟦Θ⟧ = μ(X, p : ⊤ → X) is ⊤.
 
@@ -142,7 +144,7 @@ This is descent as it is usually stated for ∞-topoi. It is also Rule 4 of `rul
 | (shape) | lax squares are classified by commas; weakening (§1.1) | no |
 | (A1) | weakening | **yes**, (shape) at a point |
 | (C1′) | a functor of two variables is a functor on the product | no, by the model 𝒬 of `product-comparison.md` |
-| (img) | an object of a full subcategory has the property | open (`reviews/img-derivability-2026-12-23.md`) |
+| (img) | an object of a full subcategory has the property | no, by the model of `img-is-independent.md` (unread) |
 | (cells) | a map that is an equivalence on cells of every dimension is one; fully faithful and essentially surjective | not known. No proof found, and a model without ⊗ refutes it |
 | (DESC) | ΩS¹ ≃ ℤ, disjoint coproducts, quotients | no |
 | (DESC-maps) | the same, since encode–decode needs maps | not a case, but it can be stated as (universal), §2 |
@@ -156,6 +158,106 @@ This is descent as it is usually stated for ∞-topoi. It is also Rule 4 of `rul
 
 **Clauses that serve only other clauses.** The nested grammar serves |W| (§1.2). The relative datum serves the sorts over a base (§1.3). The datum of G serves the statement of (img) (§1.4). The displays of contraction lists and orders serve decidability, and stay. I found no others.
 
+## 3a. Second audit, on the sheet of the evening
+
+*2026-12-23, at the coordinator's request, after (lift) covers arrows into a limit, Fib(X) is given by lifts, and descent is (universal) and (effective). **Read and holds** (`reviews/what-could-still-go-3a-check-2026-12-23.md`). Its three write-ins are made below, and the proof under M3 that it asked for is new and unread. Left out, as others work on them: (universal) at ≡ (`universality-from-last-structures.md`) and the second sign of descent.*
+
+### Result
+
+| Rule or clause | Verdict | By |
+|---|---|---|
+| **(prod) at n ≥ 3** | **goes.** It follows from n = 2 | proof 1 |
+| (prod) at n = 0 | stays (corrected) | model 𝒢, below |
+| (prod) at n = 2 | stays | model 𝒬 |
+| **(nat) at cells** | **goes as a rule.** It is (nat) at maps, read through (shape). It stays as the definition of h_c | proof 2 |
+| (nat) at maps | stays. Without it a first structure is only weakly first | model M1 |
+| (nat-β), (coh-β) | stay, and give no equation between maps or objects that a user sees | model M2 |
+| (lift), (unit) at arrows into a limit | stays. It follows from none of the rules but possibly descent at → | `cells-of-structures.md` §3 |
+| (cells) | **open.** The new clause does not give it, as far as I can see | below |
+| (img) | stays. In the ω-categories where idempotents split, every other rule holds and a full image gains the retracts of its objects | `img-is-independent.md` (unread) |
+| (effective) at ≡ | stays | model M3, gaunt ω-categories |
+| (effective) at → | stays | model M4, (∞,1)-categories with × |
+| its clause on the ends | stays. **It is the only place where the kernel says that ⟦D¹⟧ is not ⊤** | model M5, spaces |
+| its clause "m is a lift" | **stays, and (universal) at → goes.** Each follows from the other | `cells-and-ghost-disks.md` §3, `descent-is-effectivity.md` §3 |
+| (universal) at → | **goes.** Derived from (effective) with its last clause | `descent-is-effectivity.md` §3 |
+| (eqv), (shape), the base t, coinductive objects, the datum on a carrier | stay, as in §3 | §3 |
+
+So the audit removes two pieces of text and no strength. The operation symbols are then: (prod) at no object and at two, (img), (cells), (universal), (effective).
+
+*Correction, 2026-12-23 ("Make the kernel uniform in CaTT style"): **n = 0 stays.** §1.1 reads a point of ⟦Θ⟧ as a map p : ⊤ → X. The sheet of the evening places the points as multimaps x : ( ▸ X). Then ⟦p⟧ is I itself, (shape) at a point says only that an input I can be added and removed, and it says nothing about ⊤. The model 𝒢 of `ordinary-math.md` Theorem 6.4 (families indexed by ℕ, with ⊗ adding degrees) satisfies the present sheet without (prod): ⟦Θ⟧ sits in degree 0, so A ⊗ ⟦Dʲ⟧, the arrow clause, Fib(X), descent, ℕ, the family of all disks D and (cells) are computed in each degree. There I = (pt, ∅, …) is not ⊤. So the assumption about products is (prod) at n = 0 and n = 2. Proof 1 below holds for n ≥ 3, and the rest of the audit is not affected.*
+
+### Proof 1. (prod) at two objects is enough
+
+> **Proposition.** (prod) at n = 2 gives (prod) at every n ≥ 1.
+
+*Proof.* n = 1 is formal. Let n ≥ 3, and let m : (A₁, …, Aₙ ▸ Z) have mix(P|Q) at every cut. Put B := Aₙ, and let Z^B := ∀(e : W × B → Z).
+1. *The last cut.* By (prod) at (A₁ ⊗ … ⊗ Aₙ₋₁, B), the condition at the cut before B makes m a map (A₁ ⊗ … ⊗ Aₙ₋₁) × B → Z. That is a multimap g : (A₁, …, Aₙ₋₁ ▸ Z^B).
+2. *The other cuts.* Let P|Q be a cut of A₁, …, Aₙ₋₁. The mixed cell of g there is a 2-cell into Z^B, that is a map (V ⊗ ⟦D²⟧) × B → Z. By (prod) at (V ⊗ ⟦D²⟧, B) it is a cell into Z with B beside it, whose mixed cells against B are invertible. As a cell into Z it is part of the mixed cell of m at P | Q, B, so it has an inverse there. The inverse has the same property against B, since a square with two inverted sides is invertible if the first one is. So the inverse is a 2-cell into Z^B, and g has mix(P|Q). *This uses that the map from Z^B to the multimaps (U, B ▸ Z) is full on cells of type ≡:* in U ⊗ B with the mixed cells inverted, x ⊗ j is invertible when j is. It is not full on directed cells, and the step does not need that. Also, mix(P|Q) contains Inv of the naturality cells in the parameter, so the higher mixed cells against B are inverted too.
+3. By induction g is a map A₁ × … × Aₙ₋₁ → Z^B, so m is a map A₁ × … × Aₙ → Z. Each step is an equivalence, also on cells of type ≡. ∎
+
+*(prod) at n = 2 does not follow,* also from the present rules. The model 𝒬 of `product-comparison.md` §1 (sequences of ω-categories, with ⊗ adding degrees) computes [⟦D¹⟧, X], commas, last structures and A ⊗ ⟦Dʲ⟧ in each degree. So the clause for arrows into a limit, Fib(X) by lifts, (universal) and (effective) hold there because they hold in each degree. And y(1) ⊗ y(1) = y(2) is not y(1) × y(1).
+
+*What the source A × X gives (a heuristic; the result itself is proved by 𝒬).* That it is allowed in a last structure says that A × – preserves colimits. P(A, –) does too. If every W were a colimit of objects K ×_ℕ D for groupoids K, the comparison P(A, W) → A × W would only have to be tested at those. That density is not on the sheet, and (cells) does not give it, since it tests a map on the cells of its target. The disks are no problem (`one-comparison-principle.md` §3). What is left is a statement about A and a groupoid, and 𝒬 refutes it already for two sets. So the new clause, which speaks about disks, cannot help.
+
+### Proof 2. (nat) at cells
+
+Let c : a → b be a k-cell between multimaps (S₁, …, Sₙ ▸ T) over Γ, Δ. By (shape) it is a multimap ĉ with one more input ⟦Dᵏ⟧, and ĉ is a term over Γ, Δ. (nat) at ĉ gives ĉ[σ] ; T(h) ≡ (S(h), 1) ; ĉ[τ]. Restrict this to the generators of ⟦Dᵏ⟧. At the ends it is a cell between a[σ] ; T(h) and S(h) ; a[τ], and the same for b. At the top cell it is the second line of (nat), with these cells in place of h_a and h_b. For c : a ≡ b use the free invertible cell. ∎
+
+*One point.* The second line is stated with h_a and h_b as the sheet computes them, by composites at composites and by nat only "in every other case". The cells from ĉ and these are joined, by (nat) at the restriction maps and (unit), and the join is one more move along ≡. So the line is a definition: h_c := the cell from ĉ, moved. The sheet says already that it has no strength. It can say that it is not a rule.
+
+*(nat) and (lift) at arrows do not overlap.* (nat) moves a fixed term along a morphism h between two structures, whose cells have type ≡. (lift) at an arrow makes a directed cell between two maps into one object. Neither has a conclusion of the other's form.
+
+### The models
+
+**M1, without (nat).** Take Cat_ω, and interpret the first structure of (X, z, s) as U := ℕ ⊔ ℕ, with z in the first copy and s the successor on both. Let [σ] : U → A send the first copy to the iterates of σ_z, and the second copy also, except that [σ] is the identity if σ is joined to υ. This is a function on the space of structures, since (U, υ) has no automorphisms. So (form), (lift) and (unit), which at this signature is [υ] ≡ 1, hold. (nat) fails at c := [–], and U is not ℕ. All other formers are as usual. So **uniqueness of maps out of a first structure comes from (nat).** (unit) alone gives only one instance of it.
+
+**M2, without (nat-β) or (coh-β).** Both rules state one more cell about a term whose type is all that the other rules know of it.
+- Let Δ := (X, x : ⊤ → X, l : x ≡ x) and c := x. Interpret nat_c(h) as l followed by the usual cell. This has the right type and is natural, so every other rule holds, and nat_c(1) is l, not the unit.
+- *It does not follow from the functoriality of nat.* (nat) at the term nat_c gives nat_c(g) · nat_c(v) ≡ nat_c(1) · nat_c(g ; v), and no more. The model satisfies this.
+- For (coh-β), take the instance of (coh′) that moves d : a ≡ a along c : a ≡ b, and interpret its value as refl_b.
+So they are needed to compute, and that is their reason (`rules-from-wanted-results.md` §6.2).
+
+**M3, without (effective) at ≡: gaunt ω-categories,** those in which every invertible cell is an identity. The space of cells of each dimension is then a set. Let ⊗, first structures and ⟦Θ⟧ be those of Cat_ω, reflected.
+- *Closed structure.* Maps into a gaunt object form a set. So the residuals, function objects and Π_Z of `universality-from-last-structures.md` with a gaunt target are gaunt, and the reflection is compatible with ⊗, × and pullback along a fibration. Hence (shape), last structures with every linear source, and (prod) hold.
+- *(universal) at ≡ holds.* Let S′ be a pushout in Cat_ω, S := L(S′) its reflection, and p : E → S a fibration with E gaunt. In Cat_ω, E ×_S S′ is the pushout of the pullbacks. So what is needed is **L(E ×_S S′) ≃ E.** Pullback along the fibration p preserves colimits, so it has a right adjoint Π_p. For a gaunt Z let Q := Π_p(E × Z → E), over S. A map Dⁿ → Q is an n-cell t of S with a map t*E → Z. These form a set, since the n-cells of S do and maps into a gaunt object do. So Q is gaunt. Then Map(E ×_S S′, Z) = Map_S(S′, Q) = Map_S(S, Q) = Map(E, Z), the middle step because Q and S are gaunt. ∎
+- *Descent at → holds.* If A is gaunt, so is A ⊗ I. Its ends are A, and by Lemma 5 of `descent-comparison-form.md` its crossing arrows from x to y are pairs x → m → y, so a pullback of gaunt objects. A fibration with gaunt base and gaunt fibres has a gaunt total object. So L(h) is the one of Cat_ω, and (universal) and (effective) at → hold because they hold there.
+- (eqv), (lift) at arrows (the objects ⟦D¹ ⊗ Dʲ⟧ are gaunt), (img) and (cells) hold.
+- *(universal) at ≡ holds.* [Added by "Prove the whole kernel sound"; G-1 of `reviews/what-could-still-go-3a-check-2026-12-23.md`.] Let S′ be the Cat_ω pushout and η : S′ → S := L(S′) the unit, and let p : E → S be a fibration in M3. By descent in Cat_ω, E′ := E ×_S S′ is the Cat_ω pushout of the restrictions of E, and those restrictions are the same as for E. So L_≡(t) = L(E′), and it suffices that E′ → E is an L-equivalence.
+  > **Lemma G.** Let S be gaunt, p : E → S a fibration, and η : S′ → S an L-equivalence. Then E ×_S S′ → E is an L-equivalence.
+
+  *Proof.*
+  1. p is exponentiable, since pullback along a fibration has a right adjoint (Loubaton arXiv:2406.05425 Thm 3.2.3.15, read in PR 3243).
+  2. For Z gaunt, let R := Π_p(E × Z → E) → S. So maps X → R over S are the maps E ×_S X → Z.
+  3. *R is gaunt.* Map(Dⁿ, R) → Map(Dⁿ, S) has a discrete base, and its fibre over σ is Map(E ×_S Dⁿ, Z). That fibre is discrete, since an invertible cell between maps into a gaunt object has identity components and identity naturality cells.
+  4. So Map(E ×_S S′, Z) = Map_S(S′, R) = Map(S′, R) ×_{Map(S′, S)} {η}. Since R and S are gaunt and η is an L-equivalence, this is Map(S, R) ×_{Map(S, S)} {1} = Map(E, Z). ∎
+
+  Only exponentiability of p and gauntness of S and Z are used.
+- *(effective) at ≡ fails.* The pushout of ⊤ ← ⊤ ⊔ ⊤ → ⊤ is S¹, and here it is ⊤. Glue the set {0, 1} with itself by the identity and the swap. The pushout L of the totals is ⊤, over ⊤. It is a fibration, but its fibre is not {0, 1}. ∎
+
+This is the expected place: it is the rule that gives ΩS¹ ≃ ℤ. The model shows that nothing at → gives it, although A ⊔^≡ is a localisation of A ⊔^→.
+
+**M4, without (effective) at →: (∞,1)-categories with ⊗ := ×.** It is checked for the older text in `reviews/cells-of-structures-design-check-2026-12-23.md` §2. (universal) at → holds in it, since the transport of a fibration over A × I is a map of fibrations.
+
+**M5, spaces: every object a groupoid, ⊗ := ×, ⟦D¹⟧ := ⊤.** This satisfies every rule except one clause.
+- A lax cell is a cell of type ≡, and every map is a fibration. (coh), (eqv), (shape), (lift) at arrows, (prod), (img) and (cells) hold, and so do (universal) and (effective) at ≡, by descent for spaces.
+- At →, A ⊗ I = A and L(h) = E₁. So (universal) holds. In (effective), L(h) → A is a fibration, and m is a lift. **But E₀ → ι₀*L(h) is h, and it is invertible only if h is.** ∎
+
+So the clause on the ends is what says that there are arrows with two different ends. No other rule excludes that all objects are groupoids. That is one more reason to keep (effective) in this form: the assumption that arrows exist can be read off.
+
+### What is open
+
+**(cells).** The question was whether it follows now that all tensors of disks are known.
+- *What changed.* The disks in (cells) are the disks ⟦Dᵏ⟧. So its premise now says what a user reads: every cell of Y comes from one of X, in every dimension, in families over groupoids.
+- *Why that does not prove it.* To build Y → X one needs a way to map out of Y by giving values on its cells. The clause for arrows says how to map *into* a limit, and how to map out of a free object on finitely many cells. For a general Y the claim "a map out of Y is given by its cells" is (cells) itself. The induction over ℕ still runs in the wrong direction (`one-comparison-principle.md` §4.1).
+- *The world without (cells)* there has an object G ≃ ΣG, a disk without a bottom dimension, and no ⊗. The clause says nothing about such a G, since it speaks of the finite disks only. To make it a model of the kernel one has to build G ⊗ I. The formula for the cylinder of a suspension gives an equation for it, G ⊗ I in terms of Σ(G ⊗ I), and one would add a solution as G was added. That this gives a closed tensor with descent is not shown.
+- So the status is as before: an assumption, with a wanted result, and I expect a model without it. *Since then:* what (cells) excludes is made precise, and there is a candidate with a closed Gray tensor, where descent is not checked (`cells-and-ghost-disks.md`).
+
+**(universal) at →, from the other rules.** *(Settled since: it is derived in `descent-is-effectivity.md` §3. What stands here is the first attempt.)* Let F → A ⊗ I be a fibration with transport t. By (effective), L(t) is a fibration with the same ends, and can : L(t) → E is an equivalence on the ends. A map of fibrations that is an equivalence on fibres is an equivalence, by (img) and (cells). So what is missing is that can preserves transport along crossing arrows. For the free fibration (x, 0) ↓ S this says that every crossing arrow w is joined to the arrow j(w) that L(t) assigns to it. The rules give a directed cell w → j(w), and j(j(w)) ≅ j(w), but I see no inverse. At A = ⊤ the question is whether Hom_I(0, 1) is ⊤, where one gets that c is both first and last in it.
+
+**"m is a lift", from the other clauses of (effective).** *(Settled since: it follows, with (universal) at →, `cells-and-ghost-disks.md` §3. What stands here is the first attempt.)* Let v : t(e) → h(e) be the comparison, so m ≅ ℓ ; v. The map ρ : L(h) → E₁ that is h on E₀, 1 on E₁ and an identity on m gives w := ρ(ℓ) : h(e) → t(e) with w ; v ≅ 1. For the other composite, the cell 1 → i₁ ∘ ρ on L(h) gives a *directed* 2-cell between 1 and v ; w. So if 2-cells are invertible, v is invertible and the clause follows. In general a directed 2-cell is left over.
+
+**The clause for arrows into a limit, with descent at →:** ledger S113.
+
 ## 4. Items
 
 | Item | Owner |
@@ -163,3 +265,6 @@ This is descent as it is usually stated for ∞-topoi. It is also Rule 4 of `rul
 | A reading of §1.1 and §1.4, then the change of the sheet, chapter 8 and chapter 6 | reading: requested from the coordinator. Text: "Make the kernel uniform in CaTT style" |
 | §1.2 and §1.3: soundness, naturality and canonicity of last signatures with `grpd_k` on the carrier, in place of the inversion clause | requested from the coordinator, with the owners of those proofs |
 | §2 at T = →: a reading of `descent-comparison-form.md` | done, "Extend classifiers and fibration colimits" |
+| §3a: a reading | done. The new proof of (universal) at ≡ in M3: "Prove the whole kernel sound" |
+| §3a: (prod) stated for two objects, (nat) at cells as a definition, on the sheet and in chapters 6, 8 and 9 | "Make the kernel uniform in CaTT style", after the reading |
+| §3a: (cells) with ⊗ and descent | this thread (`cells-and-ghost-disks.md`) |

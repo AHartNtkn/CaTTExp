@@ -50,5 +50,5 @@ So uniqueness, which "Move the formalization to Rocq" handed to this thread as t
 ## Status
 
 E is in the kernel's table. Left:
-1. Sorting inside `vertex_case` and `leaf_case`, and that they then don't depend on the order of Δ. `op_case`, `coh_case` and `cell_case` don't (`Core/PlanarOrderFree.v`). "Settle chapter 8's multimap judgment" (ledger S40).
+1. Sorting inside `vertex_case` and `leaf_case` (since S127 one case, `word_case`, which sorts its reading with PasteOrder.canonical; that it then does not depend on the order of Δ is not yet proved), and that they then don't depend on the order of Δ. `op_case`, `coh_case` and `cell_case` don't (`Core/PlanarOrderFree.v`). "Settle chapter 8's multimap judgment" (ledger S40).
 2. The sheet already says the same: Θ₀ is what is left "in some order" (`spec/kernel-summary.md` §4), and for pasting contexts there is only one.

@@ -8,8 +8,8 @@
 
 - *Marks.* With `inv`, `ps`, `cocart`, `cart`, `dist`, `dist-pres` and `cc` as the only schemes, every use in chapters 6–9 goes through. (`dist-pres` was missing from the list in the review. (CF-wh) needs it.) Declarations of schemes, the condition on declarations, (S-coh₁) with its generic check, and (PROP) all leave the kernel.
 - *Certificates.* Chapters 6–9 and the proofs behind them use many more closure facts about `cocart` than the three that spec §9.2 lists, and two groups of them were found on 2026-12-22 alone (§3). A fixed list would grow with each new theorem. What the kernel needs is one rule, coinduction for the fibration marks. It can be limited to conclusions `cocart`, `cart`, `dist`, `dist-pres` and `cc`.
-- *No certificate need conclude `inv`* (§4). I found none in chapters 6–9 that does so by a cycle. With `clock` gone as well, no `inv` comes from an infinite tower.
-- *`cocart` is a property* (§5, sketch). If this holds, no mark of the kernel has evidence that needs comparing. Then the judgment e ≈_c e′ leaves too, and the hard case of S92 becomes the easy one.
+- *No certificate need conclude `inv`* (§4). The survey `inv-certificates-uses.md` says the same, with one argument outside the kernel still to settle (DJ_L at full height).
+- *`cocart` is a property* (`property-certificates.md` §4.1, unchecked). If this holds (§5), no mark of the kernel has evidence that needs comparing. Then the judgment e ≈_c e′ leaves too, and the hard case of S92 becomes the easy one.
 
 ## 1. The fixed list
 
@@ -41,7 +41,7 @@ Each clause list is written once, in chapter 3 or 9. The generic rules become th
 | Place | What it uses | Goes through? |
 |---|---|---|
 | ch. 6, limits and BREP | `inv`, `ps` on entries | yes |
-| ch. 6 §6.8, FULL | `inv`, `ps`, object marks, `trunc n` of a fibre. "Property schemes" are allowed, and no instance in the chapters uses one that a user declared | yes. The condition becomes "a mark of the list, other than `cocart` and `cart`" |
+| ch. 6 §6.8, FULL | `inv`, `ps`, object marks, `trunc n` of a fibre. "Property schemes" are allowed, and no instance in the chapters uses one that a user declared | yes. The condition becomes "a mark of the list". For `cocart` and `cart` this rests on §5 |
 | ch. 6 §6.9, cores | `inv`, `mix`. The k-cores use closure of `cocart`: §3 | yes, with §3 |
 | ch. 7 | `inv` on entries. INIT already refuses user schemes in Δ | yes |
 | ch. 8 | `inv`, gap marks | yes |
@@ -81,33 +81,23 @@ This is the present format with fewer conclusions. It is a coinduction principle
 
 ## 4. No tower concludes `inv`
 
-`kernel-soundness.md` §46.2 lists the sources of tower evidence: (INV-clock), cyclic certificates for `inv`, and entailments into `inv`.
-- In (FIB-coind) `inv` is never a conclusion, and `inv` members are ordinary evidence. So the second and third sources go. A cyclic certificate for `cocart` still gives `inv` cells, but each one is a projection reached at a finite level, and its evidence there is the ordinary evidence of a recipe.
-- The certificates of §3 already have this form. `former-certificates.md` §1 says that their `inv` cells come from limit comparisons, the `grpd_1` datum and (INV-fac). The property certificates of `object-mark-certificates.md` have one template and no cycle.
+`inv-certificates-uses.md` surveys this, and was written at the same time as this note. It finds no kernel derivation that uses a cyclic certificate, or an entailment, concluding Inv. My search of chapters 6–9 agrees. Its condition (No Inv templates) follows from (FIB-coind): `inv` is never a conclusion there, and an `inv` member is ordinary evidence. `clock` is already out of the spec.
 
-So if `clock` leaves (S95), what remains is the kernel that §46.2 says C models. The restriction "without the tower sources" on (CYL-ind), (S-conj) and FULL then has nothing to exclude, and neither has the condition "no corecursive instance inside the evidence" for `inv`. *To check:* that no other rule brings tower evidence in. A marked variable of the context is not such a source in C, where it is read as an invertible cell.
+So the core would have no tower source of `inv`, and the limits on (CYL-ind), (S-conj) and (EQ-pt) in C would have nothing to exclude. Three things are open in S95: that the preservation certificate of `collage-rule.md` §§4–5 has finite `inv` members, DJ_L at full height without coinduction on homs, and soundness of the whole kernel in C.
 
-## 5. `cocart` is a property (sketch)
+## 5. If `cocart` is a property
 
-Two pieces of `cocart` evidence for one map p should be joined by an `inv` cylinder, built uniformly. Write r := r^♮, and let (ℓ, η, ε, τ) and (ℓ′, η′, ε′, τ′) be the two. η is `inv`, the naturality cells of ε are `inv`, and the other triangle τ_r : rε ∘ ηr ≅ 1 is derived (spec §9.2, CF-1).
-
-1. *ζ_ℓ* := εℓ′ ∘ ℓη′ : ℓ ⇒ ℓ′. Its inverse is ε′ℓ ∘ ℓ′η. The composites are joined to identities by the usual argument, from the triangles, naturality of ε and ε′, and interchange with η or η′. All the interchange cells used are `inv`.
-2. *ζ_η* : rζ_ℓ ∘ η ≅ η′. Interchange η with η′, then use τ_r.
-3. *(ζ_ε, ζ_τ) together.* After moving along ζ_ℓ and ζ_η, take ℓ′ = ℓ and η′ = η. The map T : ε ↦ εℓ ∘ ℓη, from pseudo cells ℓr ⇒ 1 to cells ℓ ⇒ ℓ, has the inverse φ ↦ ε ∘ φr, by the two triangles. So (ε, τ) and (ε′, τ′) are two points of T over 1_ℓ. The lift of `inv` cells along an equivalence (Lemma A of `object-mark-certificates.md`) joins them, together with their τ's.
-4. *(CF-hom).* The two pieces of evidence for p_{x,y} `cart` are about the same map, which mentions neither ℓ nor ε. So this is an instance of the dual template at the pair object.
-5. *(CF-wh).* A cell is `dist` for the first evidence iff it is for the second, since the comparisons with the two lifts differ by ζ. `dist-pres` asks for `inv` evidence at the end, and `inv` is a property.
-
-*What a reader should check.* Step 3, that T is an equivalence on *pseudo* cells and that moving ε along ζ_ℓ keeps it pseudo. Step 5, that the comparison goes through at every level of homs and for the ∀-clause.
+`property-certificates.md` §4.1 joins any two pieces of `cocart` evidence by an `inv` cylinder. I worked the argument out separately before finding that section, and reached the same ζ_ℓ, and the same step of treating a 2-cell together with its triangle. Its ζ_ε is better than mine: it is explicit, from the derived triangle. This agreement is not a check, since I did not go through the (CF-wh) clause at every level.
 
 **If it holds:**
-- *No comparison of evidence.* The kernel compares evidence only at schemes that are not certified as properties. In the fixed list, none is left once `cocart` and `cart` are done. So e ≈_c e′, its rule refl and the entry q leave (CYL-ind). E_a is (b : B, c : a → b `inv`), and evidence at b is carried by the variable.
-- *S92.* The projections compute because, for a scheme that is not a property, nothing joins a separate projection to the cell that the evidence supplies. For a property the certificate joins them. `kernel-soundness-39-6-and-trunc-filler-check-2026-12-22.md` §2, A3 says this for `inv`. With this section the same holds for `cocart` and `cart`. So all projections can be terms that do not compute, and no comparison cylinder has to be added as a rule. The gluing row at `cocart` still has to be reread with separate projections.
+- *No comparison of evidence.* The kernel compares evidence only at schemes that are not certified as properties. The fixed list has none. So e ≈_c e′, its rule refl and the entry q leave (CYL-ind). E_a is (b : B, c : a → b `inv`), and evidence at b is carried by the variable.
+- *S92.* The projections compute because, for a scheme that is not a property, nothing joins a separate projection to the cell that the evidence supplies. For a property the certificate joins them. `kernel-soundness-39-6-and-trunc-filler-check-2026-12-22.md` §2, A3 says this for `inv`, and the same would hold for `cocart` and `cart`. So all projections can be terms that do not compute, and no comparison cylinder has to be added as a rule. The gluing row at `cocart` still has to be reread with separate projections.
 
 ## 6. Text for the spec, after the check
 
 1. **§3.9.** Replace the general declaration by the list of §1, with the clauses of `inv` and `ps` there and those of the fibration marks in §9.2. Delete the condition on ∀-parameters, (S-coh₁), (PROP), closure and entailment certificates for user schemes.
 2. **§9.2.** State (FIB-coind), and list the facts of §3 as derived.
-3. **§6.8.** FULL takes a mark of the list, other than `cocart` and `cart`.
+3. **§6.8.** FULL takes a mark of the list. If §5 fails, `cocart` and `cart` are excepted.
 4. **(CYL-ind).** If §5 passes, remove the comparison of evidence. If not, keep it at `cocart` and `cart` only.
 5. **Sheet §4 and §7:** the same.
 
@@ -131,7 +121,7 @@ Two pieces of `cocart` evidence for one map p should be joined by an `inv` cylin
 
 | Item | Owner |
 |---|---|
-| check of this note, §§3–5 above all | requested |
+| check of this note, and of `property-certificates.md` §4.1 | requested |
 | spec change of §6, after the check | "Find what was smuggled into the kernel" |
 | projections that do not compute, using §5 | "Settle the kernel mark judgment" (S92) |
-| `clock`, and §4 as the second half of S95 | "Find unbiased rules for the kernel" |
+| what §4 leaves open (S95) | "Find unbiased rules for the kernel" |

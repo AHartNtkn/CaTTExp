@@ -9,7 +9,7 @@ The test for a rule is Anthony's: it must give a result that we want. This note 
 1. **Every row of the list is derived from the rules on the sheet.** §3 gives the rules, the proof and the reading for each of the 53 rows.
 2. **Every rule that adds strength is needed by some row** (§3.2). (C1′) cannot be avoided for exactly one, and shortens another. Opaque definitions are needed by none, and they add no strength.
 3. **No wanted result needs a rule about a generic point.** Each such rule has a version that speaks of a family of objects instead of one arbitrary object, and that version is enough (§1).
-4. Every row has been read by someone other than its author. Unread are only Lemma 3 of §3.1 for n ≥ 1, which is a second proof, and the shorter proof for coverings and Freudenthal (`wanted-rows-second-batch.md` §5.1a). **19 rows wait in full or in part for the lax square, ledger S113 (§3.2a).** Also, the rows that say "lighter" had a lighter reading.
+4. Every row has been read by someone other than its author. Unread are only Lemma 3 of §3.1 for n ≥ 1, which is a second proof, and the shorter proof for coverings and Freudenthal (`wanted-rows-second-batch.md` §5.1a). **20 rows wait in full or in part for the lax square, ledger S113 (§3.2a).** Also, the rows that say "lighter" had a lighter reading.
 
 *§§1, 2, 4 and 5 are older than the final rules. They explain how the rules were chosen. "The new transport and descent" there is what is now (DESC) and (DESC-maps), and (gen) is now a theorem from (cells) and (img).*
 
@@ -132,7 +132,7 @@ It is true in the reference model. It is also true in the model of `without-fibr
 |---|---|---|---|---|
 | Core(Y) exists, is a groupoid, and has the maps from groupoids to Y |  | last, eqv | `core-and-points-operations.md` §2C; §4, Lemma 0 | `reviews/wanted-results-and-core-2c-check-2026-12-23.md` |
 | The (∞,k)-core for k ≥ 2 | the (∞,1)-part of an ω-category | last, eqv | `wanted-rows-derivations.md` §7 | `reviews/wanted-rows-derivations-check-2026-12-23.md` |
-| ℕ is a groupoid; colimits and localisations of (∞,k)-categories are (∞,k)-categories | a pushout of categories has no directed 2-cells | first, last, eqv | `lost-results-still-wanted.md` §1. Entries of type → with a parameter also use P(A, Dⁿ) ≃ A × Dⁿ, `one-comparison-principle.md` §3 | `reviews/colimits-fibre-by-fibre-check-2026-12-23.md` |
+| ℕ is a groupoid; colimits and localisations of (∞,k)-categories are (∞,k)-categories | a pushout of categories has no directed 2-cells | first, last, eqv, **S113 in part** | `lost-results-still-wanted.md` §1. Entries of type → with a parameter also use P(A, Dⁿ) ≃ A × Dⁿ, `one-comparison-principle.md` §3 | `reviews/colimits-fibre-by-fibre-check-2026-12-23.md` |
 | ℕ, ℤ, Bool are sets; 0 ≠ 1 |  | first, last, D≡ | `descent-and-what-it-gives.md` §§4.6, 4.7 | `reviews/homs-of-glued-objects-check-2026-12-23.md`, `reviews/lost-results-triage-check-first-half-2026-12-23.md` |
 | Limits of n-categories are n-categories, commas and lax limits included; homs lower the level | the comma of two functors of categories | last, **S113 in part** | §3.1, Lemma 1 | `reviews/wanted-results-last-rows-check-2026-12-23.md` §1 |
 | Functors into an n-category form an n-category; functions into a set form a set | functors C → D between categories; sequences ℕ → ℚ | last, eqv, C1′ | §3.1, Lemma 2. Without (C1′): cells, img, D≡, D→, D⁻, Lemma 3 | `reviews/wanted-results-last-rows-check-2026-12-23.md` §2; Lemma 3 for n ≥ 1 **unread** |
@@ -265,18 +265,19 @@ So every row stays whose families live over groupoids: ΩS¹, free groups, van K
 
 **The 13 rows marked in full:** an adjoint from universal arrows; an object is an n-category if its homs are; pasting diagrams are n-categories; Yoneda; Kan extension of families; colimits of families in the fibres; the total object as a lax colimit; the category of the fibres of a family; monads; limits, colimits and Kan extensions in an object; BM; the opposite category; families over a truncation. *Over a groupoid base* Yoneda, Kan extension and colimits of families hold without it.
 
-**The 6 rows marked in part:**
+**The 7 rows marked in part:**
 
 | Row | Waits | Stays |
 |---|---|---|
 | equivalence on cells of every dimension | that "cells" there are the n-cells of CaTT, n ≥ 2. The rule speaks of iterated cylinders with collapsed ends | the rule, and its use for (gen) |
+| colimits of (∞,k)-categories | entries of type →, since the proof uses that ⟦Dʲ⟧ is an (∞,j)-category: lax pushouts, free categories | ℕ is a groupoid; pushouts, coequalisers and localisations, whose entries are of type ≡ |
 | limits of n-categories; homs lower the level | commas and lax limits; homs, for n ≥ 1 | limits with entries of type ≡, A\C, function objects, and the case n = 0 |
 | lists, trees, coproducts | n ≥ 1, since the last step tests the homs | n = 0, and labels in a groupoid |
 | a family over a colimit, piece by piece | pieces that are not groupoids, and directed cells of dimension ≥ 2 in the index | (DESC) itself; pieces that are groupoids |
 | homs of glued objects | arrows: graphs, suspensions, collages, lax pushouts | paths in a pushout of groupoids |
 | localisations | homs in general; fractions | products; a reflective subcategory |
 
-*Part of this may be free.* Item 1 needs only squares whose 2-cell is an identity or a composition. `connections-from-descent.md` derives those from (DESC) at → over points (unread). What is left for item 1 are the cancellation laws of the connections (§3 there). If they hold, the rows that use item 1 only wait no longer, but need descent at → and its cartesian image; this concerns Yoneda, which had needed no descent. The rows that use item 2 still wait: "an n-category if its homs are", pasting diagrams, the partial rows on disks and on n-categories, and directed index cells of dimension ≥ 2.
+*What would settle it.* The comparison ⟦D¹ ⊗ D¹⟧ → ⟦D¹⟧ ⊗ ⟦D¹⟧ is invertible: then every row that waits for item 1 is free. Without it, `connections-from-descent.md` gets the squares of item 1 from (DESC) at → (unread), but not the cancellation laws that commas also need (§3a there). For item 2 in dimensions above 2, the pairs (⟦D¹⟧, ⟦Dᵏ⟧) are needed, or a proof that they follow.
 
 ### 3.3 Proofs corrected on 2026-12-23
 

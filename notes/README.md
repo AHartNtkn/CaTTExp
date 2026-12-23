@@ -59,9 +59,10 @@ Read in this order. The first five are the present rules and what follows from t
 - [`groupoid-on-the-left.md`](groupoid-on-the-left.md): K ⊗ W ≃ K × W for a groupoid K on the left, from the groupoid datum, conj and (C1′) alone (unchecked).
 - [`gen-from-cells.md`](gen-from-cells.md): (gen) holds at every cellular object, with no descent; not derived for a variable or a limit; no countermodel (unchecked).
 - [`wanted-rows-derivations.md`](wanted-rows-derivations.md): the remaining wanted results, each with a derivation or a named obstruction: recursion on ℕ, adjoints from universal arrows, n-categories by homs, finite sets, BAut(F), the (∞,k)-core (E28, unchecked).
+- [`standard-results-written-out.md`](standard-results-written-out.md): adjunctions as equivalences of commas, uniqueness, composition, mates, limits in an object, induction, homs of a localisation, functors into groupoids as colimits of representables (S106′, unread).
 - [`smallest-type-theory-comparison.md`](smallest-type-theory-comparison.md): the researchers' answer on the smallest kernel, compared with ours role by role; what we can take from it (S112, S115; §§3.1, 3.2 unread).
 - [`monads-and-fractions.md`](monads-and-fractions.md): a coherent monad as its Kleisli object, algebras, monadicity, and homs of a localisation by fractions (E28, checked).
-- [`wanted-rows-by-the-single-rule.md`](wanted-rows-by-the-single-rule.md): every wanted result that uses descent, checked against the one rule that is left; none needs more (S115, unread).
+- [`wanted-rows-by-the-single-rule.md`](wanted-rows-by-the-single-rule.md): every wanted result that uses descent, checked against the one rule that is left; none needs more (S115, read).
 - [`one-comparison-principle.md`](one-comparison-principle.md): the comparison rules with and without (cells), "a map is an equivalence if it is one on cells of every dimension". (cells) can replace (gen), and (full) becomes a theorem from it and (img) (S109, unchecked).
 - [`wanted-results-additions.md`](wanted-results-additions.md): rows proposed for `wanted-results.md`: adjunctions, monads, lax colimits, small families, localisations, each with an answer, and the corrected statements with proofs (S106; checked).
 - [`derive-connections.md`](derive-connections.md): the marks of min and max derived without (CONN) and without (GLB) (E32; unchecked).

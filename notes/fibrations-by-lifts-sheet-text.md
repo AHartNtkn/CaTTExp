@@ -102,7 +102,16 @@ Fix F : Fib(X). Write y for the point (ℓ, |o|⁻¹, r_c) of Q at t := 1, e := 
 2. For j_P, the lift form is used: (α_P, ℓ_P) is a lift of uni_P. L_P and Q_P are objects over T P × P. Each of them is a two-sided fibration, cartesian in t, because both precompose. So by (universal)⁻ in the variable t, each is the colimit of its restrictions to T E_v × P. It is enough that P_P is invertible over each T E_v × P.
 3. Over T E_v × P, P_P is P for the map q_v. It says that q_v ▹ ℓ_v is a lift into P for maps e into all of P. For e in the image of E_v this is j_v together with q_v being a map of fibrations. For a general e : W → P, the step is again a colimit, now in e. L and Q are covariant in e. Write e as glued from W ×_P E_w over the pieces. Then the cells α t → e factor through the gluing.
 
-Step 3 is the one that has to be checked. "Extend classifiers and fibration colimits" read the old Proposition B, so it is the natural reader.
+Step 3 is the one that has to be checked.
+
+**A second route, preferred (03:40Z).** It goes back to a condition on maps *out of* T P, which a colimit tests on its pieces. It needs (lift) at a 1-cell of structures (`cells-of-structures.md` §5), which (DJ-cocart_L) needs anyway.
+- *ρ is a term.* With that rule, a lax square in T E with three sides given and an identity filler is a cell of structures. So ρ : 1 ⇒ η ∘ α (the old connection) is a term built from ℓ, |o| and c. Its components are ℓ at t and the square with sides cod t, 1, p ℓ and filler c. The ρ of the old sheet is the same cell. It is used here in a proof and is not an entry of Fib(X).
+- *Lemma (j ⇔ Inv(α · ρ)), given o, ℓ, c.*
+  - (⇒) P(α · ρ followed by the unit a) is the point y, and so is P(1_α). By j, α · ρ ≅ 1 up to a, so it is invertible.
+  - (⇐) This is the lax-idempotent argument of `cocart-as-comma-algebras.md` §2.3 (i). A point (a, k, r) of Q at (t, e) is an arrow t → η(e) of T E. It is a cell between maps W → T E, by the same rule. Send it to v := a_e · (α ▹ (a, k, r)) : α t → e. P sends v back to (a, k, r) by the naturality of ρ and by t. The other composite is v ↦ v · (α · ρ at t), up to a, and Inv(α · ρ) inverts it.
+- *Proposition B.* Glue α_P, o_P, ℓ_P, c_P as in step 1. ρ_P is the term above, so on each piece T E_v it restricts to ρ_v. α_P · ρ_P is a cell between maps out of T P = colim T E_v, so it is invertible iff it is on every piece (R2 of the α-lift check, with the fillers at the gluing cells, which are ≡ here). On each piece it is α_v · ρ_v up to q_v, and that is invertible by (⇒) for E_v. So Inv(α_P · ρ_P) holds, and (⇐) gives j_P.
+
+This route needs no colimit in e and no two-sided fibration. Its (⇐) step is the only new argument, and it is the classical one. "Extend classifiers and fibration colimits" read the old Proposition B, so it is the natural reader.
 
 > **Step 3 is not needed** if `fib-two-forms-agree.md` is right: the algebra form and the lift form agree, so the old Proposition B gives the new one.
 
@@ -111,7 +120,7 @@ Step 3 is the one that has to be checked. "Extend classifiers and fibration coli
 | Item | Owner |
 |---|---|
 | A reading of §§2–3 | requested from the coordinator, with `fibrations-by-lifts.md` |
-| Proposition B with lifts, step 3 | this thread |
+| Proposition B with lifts: the second route of §3, its lemma (j ⇔ Inv(α · ρ)) | this thread; a reading requested |
 | (lift) at cells (S₁), on the sheet before or with this change | "Make the kernel uniform in CaTT style" |
 | The sheet edit of §1 | done |
 | Rocq D1, D2 in this form | "Move the formalization to Rocq" |

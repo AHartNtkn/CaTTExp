@@ -175,7 +175,7 @@ name = "shape-pair row"
 proof = "notes/cells-of-structures.md"
 [rule.uses]
 "lift" = "is invertible for all k and j, through k = 1"
-"unit" = "[λ ; p, λ ; υ_r] ≡ λ"
+"unit" = "[λ ; p, mv(λ ; υ_r)] ≡ λ"
 "shape" = "Then a k-cell between maps W → U₀ is a map out of (W, ⟦Dᵏ⟧), by (shape)"
 
 [[rule]]

@@ -129,7 +129,9 @@ Semantically it is X ↦ X°, the dual of (∞,ω)-categories that reverses cell
    - Gluing along such cells is how the join of two ω-categories is presented (Ara–Maltsiniotis, with the Gray tensor). The join is the example of a wanted row ("lax, oplax and marked limits and colimits; homs of a collage", whose example is the join).
    - The join exists as an object. Families over it, and its homs by encode–decode, need descent over L ⊗ ⟦D¹⟧ ⊗ R. I see no derivation from the last-gap rule: currying R away needs a classifier of families over R, which is a universe.
 
-**So a rule that treats every gap alike is the candidate,** and it is one rule:
+*[Amended 2026-12-23 after `descent-in-any-gap.md` (PR 3184) and its second reading (`reviews/descent-in-any-gap-second-reading-2026-12-23.md`). The datum below is wrong. A map of total spaces over L ⊗ R is lax in both factors, so it presents the last-gap cell over (L ⊗ R) ⊗ ⟦D¹⟧, while the middle-gap cell is oplax in R. For cellular R the gap rule is derived from the present (DESC), cell by cell. For a variable R no finite datum is known, and that case is the same question as the mirror. Recommendation there: do not adopt, and keep the general question (a finite description of functors L ⊗ ⟦D¹⟧ ⊗ R → Cat_ω) ready for the outbox. The join's families are derived for cellular B.]*
+
+~~**So a rule that treats every gap alike is the candidate,** and it is one rule:~~
 ```
 (DESC-gap g)   gluing along a cell c of type → in gap g, a map L ⊗ ⟦D¹⟧ ⊗ R → S:
                a family over the cylinder is two families over L ⊗ R and a map between them over L ⊗ R,

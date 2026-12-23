@@ -529,7 +529,7 @@ By initiality Img is left adjoint to Core, between the monic families G → Core
 
 ### 6.8, independence of (img) and (cells)
 
-**Independence.** Neither rule follows from the others. (img) fails in the ω-categories in which idempotents split (`notes/img-is-independent.md`, read). (cells) fails in the ω-categories with marked cells, where every map preserves the marks (`notes/cells-and-ghost-disks.md` §2.7, unread). In each of these models the other rules hold, at argument level.
+**Independence.** Neither rule follows from the others. (img) fails in the ω-categories in which idempotents split (`notes/img-is-independent.md`, read). (cells) fails in the ω-categories with marked cells, where every map preserves the marks (`notes/cells-and-ghost-disks.md` §2.7, read). In each of these models the other rules hold, at argument level.
 
 ## Chapter 7. Free objects
 

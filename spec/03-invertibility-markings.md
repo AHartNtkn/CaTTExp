@@ -211,7 +211,7 @@ The lifting operations form a fixed syntactic list, so `inv` stays decidable:
 - The lifts of the core's derived rules are derivations, not entries of this list: their marks come with their derivations (§6.9).
 - The filler v of DESC_{k+1}, at every marking μ (chapter 9, §9.2). At a partial μ this uses that R_μ is mono, which follows from DESC's soundness: R_μ is the equivalence Fib(S) ≃ Desc^μ_cc followed by an inclusion (`marks-soundness.md` §11.2). The components of an inv v on ℓ^♮, the unit and ε^♮ (its "mates") are then inv by (INV-fac).
 - The lifts of (G-abs) at levels ≥ 1 (chapter 6, §6.10). θ is a cell in the context Γ, g, and its premise is judged there. For example, η_f : abs(f|) ⇒ f is the lift of the `inv` cell β_{f|}, so it is `inv`.
-- The fillers of (tr-lift) at levels ≥ 1 (chapter 9, §9.2). The LIFT₀ filler at a 2-cell is not covered: its mark is (tr-cc), which asks for a distinguished 2-cell.
+- The fillers of (tr-lift) at levels ≥ 1 (chapter 9, §9.2). The LIFT₀ filler at a 2-cell is not covered: it is `inv` at a distinguished 2-cell by the derived (tr-cc).
 
 FREE, INIT, colimits and the localisation of §9.7 are derived through BREP. Their lifting cells are Λ-terms, so (LAM-inv) covers them.
 

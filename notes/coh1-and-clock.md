@@ -6,7 +6,7 @@
 - **(S-coh₁)** follows from (CYL-ind) and a certificate with two templates per scheme. It had not been derived before. `cylinder-induction.md` §5 derives other things *from* it: the evidence at every other coherence, and the comparison of two such pieces of evidence. The derivation here gives only the restricted rule (§1.3).
 - **`clock`** follows from a cyclic certificate for Inv, if a member of a certificate may be a transpose along [⟦D¹⟧, –]. The current format has "a former applied to members", which I read as allowing this. It adds no invertible cells of its own (§2).
 
-Both should be checked before anything is removed.
+The first should be checked before (S-coh₁) is removed. **`clock` was removed on 2026-12-23 because nothing uses it** (S95, `inv-certificates-uses.md`), so §2 is only a record. It would not be available if certificates may not conclude Inv.
 
 ## 1. (S-coh₁)
 

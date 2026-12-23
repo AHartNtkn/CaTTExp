@@ -60,14 +60,16 @@ Example lift_last_gap_refused : map (fun '(a, c) => checks (G a c) (L a c) (arr 
   = [false; false].
 Proof. vm_compute. reflexivity. Qed.
 (* With inputs after I the rows are accepted when I is the first input (a = 0: the
-   cells of ∂ᵢ are in the first gap), and refused when p, q stand in a middle gap
-   (a, c ≥ 1): there the contraction of κᵢ's move needs refl on a cell in a middle
-   gap, which Core/Cells.v's generic type cannot state (open-issues S127 (i)) *)
+   cells of ∂ᵢ are in the first gap), and when p, q stand in a middle gap (a, c ≥ 1,
+   middle_gap_typed below) *)
 Definition infers a c t := match infer name T (check_premises name T 60) (G a c) t with Some _ => true | None => false end.
 Example first_input_typed : map (fun '(a, c) => (ctx_ok (G a c), checks (G a c) (L a c) (Ms a c), forallb (fun e => infers a c (cell_ a c e)) [0; 1; 2])) [(0, 1); (0, 2)]
   = [(true, true, true); (true, true, true)].
 Proof. vm_compute. reflexivity. Qed.
-Example middle_gap_refused : map (fun '(a, c) => infers a c (L a c)) [(1, 1); (2, 1); (1, 2)] = [false; false; false].
+(* With inputs on both sides of I, g0 is a middle gap: the move's contraction puts refl at
+   a cell there, which the middle-gap reading types (Core/Cells.v, sphere_at; S127 (i)) *)
+Example middle_gap_typed : map (fun '(a, c) => (ctx_ok (G a c), checks (G a c) (L a c) (Ms a c), forallb (fun e => infers a c (cell_ a c e)) [0; 1; 2]))
+  [(1, 1); (2, 1); (1, 2)] = [(true, true, true); (true, true, true); (true, true, true)].
 Proof. vm_compute. reflexivity. Qed.
 (* [p, q, r][0] ≡ p and [p, q, r][1] ≡ q *)
 Definition cell_ty a c e := eqv (arrg (M a c) (rs a c (s a c) e) (rs a c (t a c) e) (g0 a c)) (at_ a c (s a c) (t a c) (L a c) e) (var (a + c + 3 + e)).
@@ -135,6 +137,10 @@ Proof. vm_compute. reflexivity. Qed.
 Example square_back_first_input : (ctx_ok (ar_ctx n_st n_mm n_rule 0 1 (back 0 1)),
   checks (ar_ctx n_st n_mm n_rule 0 1 (back 0 1)) (lift_ar n_ar n_st n_mm n_rule 0 1 (back 0 1)) (Ms 0 1)) = (true, false).
 Proof. vm_compute. reflexivity. Qed.
+(* and in a middle gap *)
+Example square_back_middle : (ctx_ok (ar_ctx n_st n_mm n_rule 1 1 (back 1 1)),
+  checks (ar_ctx n_st n_mm n_rule 1 1 (back 1 1)) (lift_ar n_ar n_st n_mm n_rule 1 1 (back 1 1)) (Ms 1 1)) = (true, false).
+Proof. vm_compute. reflexivity. Qed.
 (* nor without the display *)
 Example undisplayed_refused : checks (G 0 0) (former (n_ar (ar_lift 0 0)) d_nil (ids 6)) (Ms 0 0) = false.
 Proof. vm_compute. reflexivity. Qed.
@@ -163,6 +169,12 @@ Example unit_first_input : map (fun c => let C1 := subst_ty (Cuc 0 c) (lsc 0 c) 
   (checks (extend (Uc 0 c) C1) (former (n_ar (ar_unit 0 c)) (uixc 0 c) (ids (S (len (Uc 0 c))))) (Cuc 0 c),
    checks (extend (G 0 c) C1) (former (n_ar (ar_unit_beta 0 c)) (uixc 0 c) (ids (S m)))
      (eqv C1 (former (n_ar (ar_unit 0 c)) (uixc 0 c) (sub_extend (lsc 0 c) (var m))) (var m)))) [1; 2] = [(true, true); (true, true)].
+Proof. vm_compute. reflexivity. Qed.
+(* and with inputs on both sides of I, in the middle gap *)
+Example unit_middle_gap : map (fun '(a, c) => let C1 := subst_ty (Cuc a c) (lsc a c) in let m := len (G a c) in
+  (checks (extend (Uc a c) C1) (former (n_ar (ar_unit a c)) (uixc a c) (ids (S (len (Uc a c))))) (Cuc a c),
+   checks (extend (G a c) C1) (former (n_ar (ar_unit_beta a c)) (uixc a c) (ids (S m)))
+     (eqv C1 (former (n_ar (ar_unit a c)) (uixc a c) (sub_extend (lsc a c) (var m))) (var m)))) [(1, 1); (2, 1); (1, 2)] = [(true, true); (true, true); (true, true)].
 Proof. vm_compute. reflexivity. Qed.
 (* refused: (unit) at a C that is not a type over the context *)
 Example unit_bad_C_refused : checks (extend (U 0) (C1 0)) (former (n_ar (ar_unit 0 0)) (d_ty (Sq 0 0) (d_ty (eqv star (var 11) (var 0)) d_nil)) (ids 11)) (eqv star (var 11) (var 0)) = false.

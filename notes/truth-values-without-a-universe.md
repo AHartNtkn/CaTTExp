@@ -223,7 +223,11 @@ So by Theorem 8 the kernel does not prove, by the means in 2 there, that a separ
 
 *Proof.* Let V₀ ⊂ Ω be the image of ⊥, ⊤ : 1 + 1 → Ω. Let V_{i+1} be the image of V_i^ℕ → Ω, s ↦ ∃n s(n), and take unions at limits. The V_i increase, by constant sequences. Each is in 𝓔, as an image of V_i^ℕ, or of a sum. Ω has only a set of sub-objects, so V_{i+1} = V_i for some ordinal i. This V := V_i is closed under countable joins. ∎
 
-No choice is used, also outside: the ordinal is that of Hartogs. A pretopos with small sums, disjoint and stable, and a small set of generators is a Grothendieck topos by Giraud's theorem, so it has Ω itself. The theorem says more: subcategories without Ω do not help either. **So a countermodel has no small sums, or no small set of generators.** The usual ways to make models from sheaves are excluded, and so are subcategories of sheaves closed under small sums, images into Ω, and X ↦ X^ℕ (W-2). All three are needed. 𝓝 has sums, X^ℕ, and images of its own maps, but not images into Ω. The quotients of null objects have images into Ω, but X^ℕ only where sequences lift. What is left are models of a syntactic or a realizability kind, or with a proper class of generators. This also shows why an internal proof is hard: the argument iterates as long as needed, along an ordinal that comes from the set of all sub-objects of Ω. The kernel has the stages over any given well-founded order (§4c), but no order that is known to be long enough.
+No choice is used, also outside: the ordinal is that of Hartogs. A pretopos with small sums, disjoint and stable, and a small set of generators is a Grothendieck topos by Giraud's theorem, so it has Ω itself. The theorem says more: subcategories without Ω do not help either. **So a countermodel has no small sums, or no small set of generators.** The usual ways to make models from sheaves are excluded, and so are subcategories of sheaves closed under small sums, images into Ω, and X ↦ X^ℕ (W-2). All three are needed. 𝓝 has sums, X^ℕ, and images of its own maps, but not images into Ω. The quotients of null objects have images into Ω, but X^ℕ only where sequences lift. That does not help: they have exponentials and a classifier of their own (next paragraph). What is left are models of a syntactic or a realizability kind, or with a proper class of generators. This also shows why an internal proof is hard: the argument iterates as long as needed, along an ordinal that comes from the set of all sub-objects of Ω. The kernel has the stages over any given well-founded order (§4c), but no order that is known to be long enough.
+
+**Sequence lifting and the candidate** (read, holds). For a Grothendieck topos of sets, the [full category of ambient effective quotients](conjectures/answered/truth-values-from-initial-algebras-null-quotients-2026-12-23.md) is again a Grothendieck topos if Bool is null. Its classifier is the union in Ω of all subobjects covered by null objects. Thus it has dependent products, the initial algebras and a non-discrete ω-poset. Over the Cantor space it is the whole topos. The proof uses small coproducts indexed externally and does not assume closure under ambient countable powers, a hypothesis of Theorem 11.
+
+In [two examples](conjectures/answered/truth-values-from-initial-algebras-sequences-2026-12-23.md) WLPO is false and there are increasing sequences of classes that do not lift even locally on a cofinal subsequence. This holds both for truth and for fast Cauchy sequences. In one example both quotients still have the required operations. In the other, [one further quotient](conjectures/answered/truth-values-from-initial-algebras-second-stage-2026-12-23.md) gives Σ and R. For completeness of the first real quotient, [one approximation per term](conjectures/answered/truth-values-from-initial-algebras-precision-2026-12-23.md) at a prescribed precision suffices. These three notes are **read, and hold** (`reviews/truth-values-sequences-reading-2026-12-23.md`). These results leave the last line of §4c open.
 
 ## 4c. The other three answers, and what they settle
 
@@ -241,19 +245,60 @@ All are read and hold: nesting (`reviews/truth-values-nesting-reading-2026-12-23
 - a truth predicate on formulas with countable or larger ∃ and ∀, taken up to the laws of distributive lattices (second line);
 - semidecidable propositions, their countable unions, and so on for any well-founded number of steps, each as a set with equality equal to equivalence, where a sequence at one level needs no lift (fourth line). For the kernel the order is written as a carrier over the levels, with source and target (S-1 of the review), and the carriers are sets by K-1.
 
-*A follow-up question.* `conjectures/outbox/truth-values-from-initial-algebras-r2.md`: the general question, now with what a proof has to use (Theorem 10), what a countermodel cannot be (Theorem 11), and a second question, on how long the stages have to run. Read, and ready to send.
+**Length, new, unread.** The [common finite stage condition](conjectures/answered/truth-values-from-initial-algebras-length-2026-12-23.md) in Known 4 of the second prompt fails for I = ℕ, starting with the two constants. One Grothendieck topos has an increasing sequence of finite-stage values without a common finite bound even locally. The first stationary stage there is ω₁. At every countable stage, the quotient taking a tuple to its existential join fails to remain a cover on taking the countable power. Varying the model rules out every fixed external well-founded set of stages. Even using the internal W-type of countably branching trees can fail. Its quotient forgetting the stage need not lift sequences (§7). This leaves open the existence of a sufficient index object in each pretopos of the question.
+
+*A follow-up question.* `conjectures/outbox/truth-values-from-initial-algebras-r2.md`. It was rewritten after the five notes of §4d. **Not to be sent before those are read, and the new version too.**
+
+## 4d. Five more notes on the first prompt
+
+*2026-12-23. All five are **read, and hold**: [length](conjectures/answered/truth-values-from-initial-algebras-length-2026-12-23.md) and [null quotients](conjectures/answered/truth-values-from-initial-algebras-null-quotients-2026-12-23.md) in `reviews/truth-values-length-and-null-quotients-reading-2026-12-23.md`; [sequences](conjectures/answered/truth-values-from-initial-algebras-sequences-2026-12-23.md), [second stage](conjectures/answered/truth-values-from-initial-algebras-second-stage-2026-12-23.md) and [precision](conjectures/answered/truth-values-from-initial-algebras-precision-2026-12-23.md) in `reviews/truth-values-sequences-reading-2026-12-23.md`. The changes that the readings ask for are written in. The rest of this section, Proposition 12 and the four points on the kernel's extra strength, is **read, and holds** (`reviews/truth-values-proposition-12-reading-2026-12-23.md`), with P-1 to write in. Taylor's coalgebras are not yet read.*
+
+| Claim | What it means here |
+|---|---|
+| The stages from ⊥ and ⊤ may stop first at ω₁, or later than any given ordinal, in a suitable topos | no fixed index object, given from outside, proves ¬D |
+| The stages along the internal object T of countably branching trees may not be closed under countable joins | the natural candidate inside the kernel fails too. An upper bound for indices does not help, as sequences of values do not come with sequences of indices |
+| A sequence of classes need not lift to codes, even if its join exists | the gap of §4 is real, and is not the same as a missing join |
+| No congruence on trees over ⊥, ⊤ with the join laws that separates ⊥ and ⊤ lifts sequences, in two models | the lifting criterion with no other leaves is not a way to prove ¬D |
+| Completeness of the quotient of Cauchy sequences needs one approximation per term | weaker than lifting, and enough for 0 ≢ 1 in R. But it can fail while 0 ≢ 1 holds |
+| The quotients of null objects form a topos | the candidate of §4b fails over every base |
+
+In all these models ¬D holds, since they have Ω. So none of this is evidence that the kernel cannot prove ¬D. It excludes proofs of a certain kind.
+
+**Length where WLPO is false** (item L-2 of the reading). In the models of "length" WLPO holds on a dense part, so Theorem 8 does not apply to them. This can be removed for all of them at once.
+
+> **Proposition 12.** Let 𝓛 be a Grothendieck topos, and 𝓛' = 𝓛 × Sh(C) the topos of sheaves on the Cantor space C inside 𝓛. Then WLPO is false in 𝓛', if 𝓛 is nondegenerate. If the stages θ and θ + 1 differ in 𝓛, they differ in 𝓛'. If the union of the stages along the trees T is not closed under countable joins in 𝓛, neither is it in 𝓛'.
+
+*Proof.* Let π : 𝓛' → 𝓛 be the projection, and for a point p of C let x_p : 𝓛 → 𝓛' be the section at p. Inverse images preserve covers, finite limits, and unions of sequences of subobjects.
+- *Stages.* A truth value φ over an object P of 𝓛' is a subobject of P. If φ is in stage θ, it is locally the union of a sequence of truth values in one earlier stage. So by induction x_p* φ is in stage θ of 𝓛, and likewise for π*. If ψ is in stage θ + 1 of 𝓛 and not in stage θ, then π*ψ is in stage θ + 1. If it were in stage θ, so would be x_p* π*ψ = ψ.
+- *Trees.* A direct image preserves limits and exponentials by ℕ, so the direct image of T is an algebra for the signature of trees. This gives maps x_p* T' → T and π* T → T', compatible with the stages as before. Take a sequence in the union for 𝓛 whose join is not in it. Its image under π* lies in the union for 𝓛'. If the join did too, x_p* would put the original join in the union.
+- *WLPO.* On C there is a binary sequence s in Sh(C) for which "s = 0" is true on an open set Z, its negation on an open set Z', and Z ∪ Z' is not C: take shells around a point p, with s = 0 on every other shell. The same can be done near every point p in a dense set. Suppose WLPO holds over a nonzero object A × V, with V open in C. Choose such a p in V, with its s. The projection to Sh(C) is open, so the truth values of "s = 0" and of its negation are the pullbacks of Z and Z'. Both vanish under x_p*. So A = 0. ∎
+
+So the lower bounds on length hold also where Bool is null, and "no object given from outside is long enough" does not depend on WLPO.
+
+**Does the rest of the kernel give another way?** The prompt speaks of sets. The kernel also has groupoids and directed objects, with (effective) for them. I looked for a use of them, and found one thing that is really more, and no proof.
+1. *Height alone does not help.* By Theorem 3 a nontrivial (∞,1)-category with colimits of sequences gives a set-level example, by its idempotent endofunctors. So higher and directed objects can only help by giving *sets* that the operations on sets do not give.
+2. *A preorder of codes in place of a poset of classes.* Trees are closed under countable joins, and truth is computed on them. The preorder "truth implies truth" on trees has all joins. But the objects of the kernel are complete, so the object with these homs is the poset of classes, and there the sequences do not lift. Keeping the codes apart needs homs whose only invertible arrows are identities. Then the join of a constant sequence x, x, … has to be the code x itself, and this law is the nested equation again.
+3. *Classifiers.* The groupoid of the members of a family F of sets (BAut) is a new object that a pretopos does not have. A sequence in it is a family over ℕ, with no choice. But its members exist merely as members of F, so closing F under a countable operation gives the stages of §4c again, with the same question of length.
+4. *What is more.* For connected groupoids X₀, X₁, … the product Π X_n is an object, and its set of components is a set. For X_n = BG this is H¹(ℕ, G). No cover of Π X_n by a set is given, so this set does not obviously come from operations on sets. It has more than one element only if countable choice fails for G-torsors, and by §3 countable choice fails if D holds. So under D such sets may be there, but I see no ω-poset made from them.
+
+*For countermodels* point 4 is a warning. A category of sets where D holds does not at once give a model of the kernel. One also needs groupoids over it with countable products, whose sets of components stay in the category. Question 3 of the new prompt asks for this.
+
+*Taylor's well-founded coalgebras* give a formulation without indices: (∗) holds iff one functor has a greatest extensional well-founded coalgebra. His axiom of extensional reflections is derivable for it and not enough (`taylor-coalgebras-and-truth-values.md`, unread).
 
 ## 5. Items
 
 | Item | Owner |
 |---|---|
-| ¬D, or a model of the first structures where D holds. For researchers: `conjectures/outbox/truth-values-from-initial-algebras-r2.md`, ready to send | this note's author |
+| ¬D, or a model of the first structures where D holds. For researchers: `conjectures/outbox/truth-values-from-initial-algebras-r2.md`, rewritten, being read | this note's author |
 | A reading of Propositions 5 and 6 (§4a) | done, `reviews/truth-values-limits-reading-2026-12-23.md` |
 | A reading of Theorem 8 (§4a) | an independent reading too, `reviews/truth-values-theorem-8-reading-2026-12-23.md`: holds, with K-1 to K-3 written in. Also done by this note's author, who did not write it: it holds, with all closure properties. In 1 for J, the sequences of the next l and u are literally those of the midpoint, so the first law is not used |
 | A reading of Proposition 9 (§4a) | done, the same |
 | A named model of the kernel where WLPO is false | done, Proposition 9 |
 | A reading of Theorem 10 (§4b) | done, `reviews/null-sets-cantor-space-check-2026-12-23.md` |
-| The candidate for a countermodel: quotients of null objects | closed, it cannot work (Theorem 11) |
+| The candidate for a countermodel: quotients of null objects | closed, it cannot work: they form a Grothendieck topos (`conjectures/answered/truth-values-from-initial-algebras-null-quotients-2026-12-23.md`, §§3, 4) |
 | A reading of Theorem 11 (§4b), and of the second prompt | done, `reviews/theorem-11-and-second-prompt-check-2026-12-23.md` |
 | The other rules of the kernel for null objects (§4b) | this note's author. Low priority |
+| Readings of the five notes of §4d | done; L-1 to L-4, Q-1 (null quotients) written in; L-2 answered by Proposition 12 |
+| A reading of §4d with Proposition 12, of `taylor-coalgebras-and-truth-values.md`, and of the rewritten second prompt | asked of the coordinator |
+| Whether sets of components of countable products of connected groupoids (§4d, 4) give an ω-poset | this note's author |
 | Theorem 1 for (∞,1)-categories | done, §2a |

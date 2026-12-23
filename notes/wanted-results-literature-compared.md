@@ -28,7 +28,7 @@
 |---|---|---|
 | D32, iterated spans | the case n = 1 is derived (`objects-from-homs.md` §2.2). For n ≥ 2 iterate Theorem C of `segal-families-by-modules.md`, with homs that are ω-categories. Not written | "Extend classifiers and fibration colimits" |
 | D33, higher Morita categories | the same. The case n = 1 is `objects-from-homs.md` §2.3 | the same |
-| H3, opetopic structures | a Segal family from an opetopic one. It exists in spaces (`opetopic-structures-are-algebras.md`, unread), by a recursion that is not yet done in the kernel | "Check the strict inner interchange proof" |
+| H3, opetopic structures | a Segal family from an opetopic one. It exists in spaces (`opetopic-structures-are-algebras.md`, unread); to be done in the kernel, for truncated families first | "Check the strict inner interchange proof" |
 
 **Rows counted by their main statement, with a part that is left:**
 

@@ -1,0 +1,206 @@
+"""Critical pairs of the reduction steps of Lemma P_C (syn-pair-algebraic-gluing.md §10.2).
+
+A first-order model: each step cell that the normalization fires is a rewrite rule
+lhs -> rhs.  Binders (Lambda, the cut's multimap) are modelled by application symbols
+(app, happ); substitution into a term body is the symbol app, which has its own
+functoriality rule.  The eta-steps have a bare variable as source and are fired by
+type, not by shape, so they are listed separately (ETA) and their overlaps are the
+"beta against eta" kind by construction.  `coh` is modelled by comp and id with the
+unit rules; associativity is taken modulo (a coh), so comp is treated as a binary
+symbol and its associativity overlaps are reported as coh.
+
+Every overlap of two rules is computed by unification at every non-variable position.
+Each critical pair is then normalized with all rules and reported as joinable or not,
+together with the rows of the two rules, which gives its kind in §10.3.
+"""
+import itertools, sys
+
+# ---- terms: tuples (f, args...) ; variables: strings starting with uppercase
+def is_var(t): return isinstance(t, str)
+
+def rename(t, suf):
+    if is_var(t): return t + suf
+    return (t[0],) + tuple(rename(a, suf) for a in t[1:])
+
+def walk(t, s):
+    while is_var(t) and t in s: t = s[t]
+    return t
+
+def occurs(v, t, s):
+    t = walk(t, s)
+    if is_var(t): return t == v
+    return any(occurs(v, a, s) for a in t[1:])
+
+def unify(a, b, s):
+    a, b = walk(a, s), walk(b, s)
+    if a == b: return s
+    if is_var(a):
+        if occurs(a, b, s): return None
+        s = dict(s); s[a] = b; return s
+    if is_var(b): return unify(b, a, s)
+    if a[0] != b[0] or len(a) != len(b): return None
+    for x, y in zip(a[1:], b[1:]):
+        s = unify(x, y, s)
+        if s is None: return None
+    return s
+
+def subst(t, s):
+    t = walk(t, s)
+    if is_var(t): return t
+    return (t[0],) + tuple(subst(a, s) for a in t[1:])
+
+def positions(t, p=()):
+    if is_var(t): return
+    yield p, t
+    for i, a in enumerate(t[1:]):
+        yield from positions(a, p + (i,))
+
+def replace(t, p, u):
+    if not p: return u
+    i = p[0]
+    args = list(t[1:]); args[i] = replace(args[i], p[1:], u)
+    return (t[0],) + tuple(args)
+
+def match(pat, t, s):
+    if is_var(pat):
+        if pat in s: return s if s[pat] == t else None
+        s = dict(s); s[pat] = t; return s
+    if is_var(t) or pat[0] != t[0] or len(pat) != len(t): return None
+    for x, y in zip(pat[1:], t[1:]):
+        s = match(x, y, s)
+        if s is None: return None
+    return s
+
+def V(*names): return names
+def T(f, *a): return (f,) + a
+
+# ---- the rules: (name, row, lhs, rhs)
+R = []
+def rule(name, row, lhs, rhs): R.append((name, row, lhs, rhs))
+
+# L's coh: units (associativity modulo, see the docstring)
+rule("unit-l", "coh", T("comp", T("id"), "A"), "A")
+rule("unit-r", "coh", T("comp", "A", T("id")), "A")
+# residual row: beta
+rule("res-beta", "res", T("ev", T("lam", "B"), "X"), T("app", "B", "X"))
+# lim at shapes: beta on legs
+rule("lim-beta1", "lim", T("pi1", T("tup", "A", "B")), "A")
+rule("lim-beta2", "lim", T("pi2", T("tup", "A", "B")), "B")
+# pair row: cut beta at the universal multimap p
+rule("cut-beta", "pair", T("cutap", "H", T("p", "X", "Y")), T("happ", "H", "X", "Y"))
+# shape-pair row: p at generic cells is the generic tensor cell
+rule("pair-gen", "shape-pair", T("p", T("gen", "I"), T("gen", "J")), T("g", "I", "J"))
+# unit row
+rule("unit-beta", "unit", T("ttap", "X"), T("tt"))
+# (CEN) and its inverse
+rule("cen-kappa", "cen", T("cen", T("kappa", "X")), "X")
+rule("kappa-cen", "cen", T("kappa", T("cen", "X")), "X")
+# (DES): inverse laws
+rule("des-l", "des", T("comp", T("inv", "C"), "C"), T("id"))
+rule("des-r", "des", T("comp", "C", T("inv", "C")), T("id"))
+# comp of (ind)
+rule("ind-comp", "ind", T("ind", "D", T("refl")), "D")
+# (SLOT-coh) head at generic data: slot action on a generic cell is the head's output
+rule("head", "head", T("slot", "F", T("gen", "I")), T("headout", "F", "I"))
+# functoriality (clause 5): maps applied to composites
+rule("cut-fun", "pair", T("cutap", "H", T("comp", "A", "B")), T("comp", T("cutap", "H", "A"), T("cutap", "H", "B")))
+rule("ev-fun", "res", T("ev", "F", T("comp", "A", "B")), T("comp", T("ev", "F", "A"), T("ev", "F", "B")))
+rule("slot-fun", "head", T("slot", "F", T("comp", "A", "B")), T("comp", T("slot", "F", "A"), T("slot", "F", "B")))
+rule("p-fun1", "pair", T("p", T("comp", "A", "B"), "Y"), T("comp", T("p", "A", "Y"), T("p", "B", "Y")))
+rule("p-fun2", "pair", T("p", "X", T("comp", "A", "B")), T("comp", T("p", "X", "A"), T("p", "X", "B")))
+rule("happ-fun1", "pair", T("happ", "H", T("comp", "A", "B"), "Y"), T("comp", T("happ", "H", "A", "Y"), T("happ", "H", "B", "Y")))
+rule("happ-fun2", "pair", T("happ", "H", "X", T("comp", "A", "B")), T("comp", T("happ", "H", "X", "A"), T("happ", "H", "X", "B")))
+rule("app-fun", "res", T("app", "B", T("comp", "X", "Y")), T("comp", T("app", "B", "X"), T("app", "B", "Y")))
+# transport along a composite is the composite of transports
+rule("ind-fun", "ind", T("ind", "D", T("comp", "A", "B")), T("ind", T("ind", "D", "A"), "B"))
+# identities are preserved (unit case of functoriality, §9.5 degeneracies)
+for f, row, pat in [("cutap", "pair", T("cutap", "H", T("id"))), ("ev", "res", T("ev", "F", T("id"))),
+                    ("slot", "head", T("slot", "F", T("id"))), ("app", "res", T("app", "B", T("id"))),
+                    ("p1", "pair", T("p", T("id"), "Y")), ("p2", "pair", T("p", "X", T("id"))),
+                    ("happ1", "pair", T("happ", "H", T("id"), "Y")), ("happ2", "pair", T("happ", "H", "X", T("id")))]:
+    rule(f + "-id", row, pat, T("id"))
+# comp against refl: refl is the identity path
+rule("refl-id", "ind", T("refl"), T("id"))
+
+# rules found missing by the first run (see the note, §10.8)
+rule("inv-id", "des", T("inv", T("id")), T("id"))
+rule("ind-id", "ind", T("ind", "D", T("id")), "D")
+rule("cut-gen", "pair", T("cutap", "H", T("g", "I", "J")), T("happ", "H", T("gen", "I"), T("gen", "J")))
+for f, row, mk in [("cutap", "pair", lambda c: T("cutap", "H", c)), ("ev", "res", lambda c: T("ev", "F", c)),
+                   ("slot", "head", lambda c: T("slot", "F", c)), ("app", "res", lambda c: T("app", "B", c)),
+                   ("p1", "pair", lambda c: T("p", c, "Y")), ("p2", "pair", lambda c: T("p", "X", c)),
+                   ("happ1", "pair", lambda c: T("happ", "H", c, "Y")), ("happ2", "pair", lambda c: T("happ", "H", "X", c))]:
+    rule(f + "-inv", row, mk(T("inv", "C")), T("inv", mk("C")))
+rule("inv-comp", "des", T("inv", T("comp", "A", "B")), T("comp", T("inv", "B"), T("inv", "A")))
+rule("inv-inv", "des", T("inv", T("inv", "A")), "A")
+
+# Q3 (second reading): functoriality of the remaining formers with a cell argument
+rule("des-fun", "des", T("dest", T("comp", "A", "B")), T("comp", T("dest", "A"), T("dest", "B")))
+rule("des-beta", "des", T("dest", T("gen", "I")), T("destout", "I"))
+rule("sp-fun", "shape-pair", T("spair", T("comp", "A", "B")), T("comp", T("spair", "A"), T("spair", "B")))
+rule("sp-beta", "shape-pair", T("spair", T("g", "I", "J")), T("gen", T("tens", "I", "J")))
+rule("indd-fun", "ind", T("ind", T("comp", "A", "B"), "E"), T("comp", T("ind", "A", "E"), T("ind", "B", "E")))
+for f, row, mk in [("dest", "des", lambda c: T("dest", c)), ("spair", "shape-pair", lambda c: T("spair", c))]:
+    rule(f + "-id", row, mk(T("id")), T("id"))
+    rule(f + "-inv", row, mk(T("inv", "C")), T("inv", mk("C")))
+rule("indd-id", "ind", T("ind", T("id"), "E"), T("id"))
+rule("indd-inv", "ind", T("ind", T("inv", "C"), "E"), T("inv", T("ind", "C", "E")))
+
+ETA = [("res-eta", "res"), ("lim-eta", "lim"), ("shape-pair-eta", "shape-pair"), ("unit-eta", "unit")]
+
+def inst(t, s):
+    # instantiate a rule side by a match (no chasing of bindings)
+    if is_var(t): return s.get(t, t)
+    return (t[0],) + tuple(inst(a, s) for a in t[1:])
+
+def step(t):
+    for name, row, l, r in R:
+        for p, sub in positions(t):
+            s = match(l, sub, {})
+            if s is not None:
+                return replace(t, p, inst(r, s))
+    return None
+
+def nf(t, limit=60):
+    for _ in range(limit):
+        u = step(t)
+        if u is None: return t
+        t = u
+    return None  # no normal form within the limit
+
+def show(t):
+    if is_var(t): return t
+    if len(t) == 1: return t[0]
+    return t[0] + "(" + ", ".join(show(a) for a in t[1:]) + ")"
+
+def leaves(t):
+    # the comp-leaves of a term, as a sorted list: equal leaves = same pasting up to L's coh
+    if not is_var(t) and t[0] == "comp": return sorted(leaves(t[1]) + leaves(t[2]))
+    return [show(t)]
+
+pairs = []
+for (n1, r1, l1, rh1), (n2, r2, l2, rh2) in itertools.product(R, R):
+    l2r, rh2r = rename(l2, "'"), rename(rh2, "'")
+    for p, sub in positions(l1):
+        if n1 == n2 and p == (): continue
+        s = unify(sub, l2r, {})
+        if s is None: continue
+        peak = subst(l1, s)
+        a = subst(rh1, s)
+        b = subst(replace(l1, p, rh2r), s)
+        na, nb = nf(a), nf(b)
+        pairs.append((n1, r1, n2, r2, p, peak, a, b, na, nb))
+
+print(f"{len(R)} rules, {len(ETA)} eta-steps (by type), {len(pairs)} critical pairs\n")
+unjoined = 0
+for n1, r1, n2, r2, p, peak, a, b, na, nb in pairs:
+    ok = na is not None and na == nb
+    inter = (not ok) and na is not None and nb is not None and leaves(na) == leaves(nb)
+    if not ok and not inter: unjoined += 1
+    kind = ("same row" if r1 == r2 else "two rows") + (": " + r1 if r1 == r2 else f": {r1} / {r2}")
+    print(f"[{'join' if ok else ('INTERCHANGE' if inter else 'OPEN')}] {n1} x {n2} at {p}  ({kind})")
+    print(f"    peak  {show(peak)}")
+    if not ok:
+        print(f"    left  {show(na) if na else 'diverges'}")
+        print(f"    right {show(nb) if nb else 'diverges'}")
+print(f"\n{unjoined} critical pairs neither joined by the rules nor an interchange of the same pasting")

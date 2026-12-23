@@ -10,9 +10,9 @@ From Stdlib Require Import Arith.PeanoNat Lia.
    Words are expressions over atoms here. An atom is a variable, or a term that
    the laws do not look into, such as a coherence.
 
-   Not proved here: that a word is equal to its normal form, so that two words
-   with one normal form are equal. Clause (ii) of the note, which removes
-   coherences between equal words, is not treated either. *)
+   The converse, that typed words with one normal form are equal, is in
+   NormalFormSound.v. Clause (ii) of the note, which removes coherences between
+   equal words, is in TrivialCoherences.v. *)
 Section NormalForm.
 Context {Atom : Type}.
 Context (adim : Atom -> nat).

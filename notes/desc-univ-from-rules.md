@@ -7,7 +7,7 @@
 - **The derivation reduces to one statement, and I have not derived it.** In rule set A of `kernel-shortcuts.md` §4 (descent for all maps at μ = all, no (DESC-univ)), (DESC-univ) at every index dimension follows from C2(⟦D¹⟧) over a *variable* base B. This uses the induction of check P3: globes as pushouts, with (DESC-univ) at index dimension ≤ 1 derived by §3 there. C2(⟦D¹⟧) over a variable B is equivalent to **all-map descent at the one-arrow lax colimit B ⊗ ⟦D¹⟧ of 1_B, with Gray comparisons that invert the vertical mixed cells** (§1).
 - **No present rule gives maps out of a glued total space at a partial μ** into a target that is not a fibration over the base. That is the obstacle (§2). All-map descent is a rule only at μ = all. At the lax cylinder the only map principle is (DESC_{k+1}) for cocartesian θ, and a map of total spaces into Z is not of that form.
 - **No separating model has been found.** The candidate structure is in §3.
-- **Outbox:** `conjectures/outbox/universality-from-descent.md` asks the general question: does universality of the lax cylinder along fibrations follow from descent axioms that compute only maps over the base, or is there a model in which it fails? The in-house attempt continues.
+- **Outbox:** `conjectures/answered/universality-from-descent-prompt-2026-12-23.md` asks the general question: does universality of the lax cylinder along fibrations follow from descent axioms that compute only maps over the base, or is there a model in which it fails? The in-house attempt continues.
 
 So the decision of `kernel-shortcuts.md` §4 stands: **B is the rule set to adopt, with (DESC-univ) primitive.** A would drop (DESC-univ) only if the outbox question is answered positively.
 
@@ -45,7 +45,7 @@ So a separating model has to change the ambient, for instance a non-complete or 
 
 | Item | Owner |
 |---|---|
-| The outbox question (`conjectures/outbox/universality-from-descent.md`), to send | Anthony |
+| The outbox question (`conjectures/answered/universality-from-descent-prompt-2026-12-23.md`), to send | Anthony |
 | In-house attempt: a uniform derivation, or a separating ambient (§3) | this thread |
 | Rule set: adopt B with (DESC-univ) primitive. The check of §4.1 passed (spec §9.2) | "Rewrite the kernel summary sheet" |
 
@@ -95,3 +95,48 @@ What is still missing is G-tot over B ⊗ I for constant ends. The map C → E e
 It gives no elimination of a variable object B into its cells. No kernel rule does: objects are eliminated only through universal properties (INIT, colimit terms) and the formers. So for a base that is a colimit *term*, C2 follows by §5 and §6.1–6.2. A variable B stays out of reach. The other uniform route I tried restates C2 rather than proving it. Transposing through Π_p, C2 says that Π_p carries Z's fibrewise-pseudo lax arrows to fibrewise lax arrows of Π_p Z over B. That is equivalent, but it is the same statement.
 
 So the uniform principle would be a rule of a new kind: cellular induction on objects. It does not fit the aesthetic (it is an elimination for the ambient, not for a type of the kernel). The cleaner options are (a) keep (DESC-univ) primitive, as set B does, or (b) a C2 rule stated over a variable base. Option (a) is what is adopted. The outbox question decides whether (b) can be derived from axioms stated without the kernel.
+
+### 6.4 The product-cosieve hom lemma (attempt, 2026-12-23)
+
+**Target.** Let K = Dᵏ⁻¹ and t : X₀ × K → X₁. Then Cone(t) = (X₀ × (⊤ ⋆^co K)) ⊔_{X₀ × K} X₁ → Dᵏ is cocartesian, with fibres X₀ and X₁ and transport t. Equivalently, by §6.2, the same holds for the constant-ends cylinder collage over K ⊗ I. With §6.1 and §5 this would give C2 over every finite base.
+
+**First, a dead end: the reduction goes round in a circle.** Cut Dᵏ⁻¹ ⊗ I into its top cell Dᵏ and the lower cylinders ∂Dᵏ⁻¹ ⊗ I ∪ Dᵏ⁻¹ ⊗ ∂I. Base change preserves this finite pushout (§5), so the total space over Dᵏ⁻¹ ⊗ I is the pushout of the total spaces over the pieces. The lower pieces are covered by induction. The top piece, though, is Dᵏ, which is the case we started from. So the lemma has to be proved over Dᵏ directly.
+
+**Reduction over Dᵏ.** By the representables and freeness of §16.9 (steps 1–3, which are not circular), the only thing left to prove is that Cone(t) has the homs of the fibration. Those homs are:
+- between objects over the same end, the products of the fibre homs with the base homs, which is clear for the two pieces;
+- from (e, apex) to x₁, the Grothendieck construction over K of δ ↦ X₁(t(e, δ), x₁), which is H3's comma K ×_{X₁} X₁/x₁.
+
+For the pushout along the cosieve X₀ × K ↪ X₀ × (⊤ ⋆^co K) this needs two things.
+- **(i) Collage homs.** A pushout A ⊔_{A₁} Y along a cosieve A₁ ⊂ A is the collage of the bimodule M(a, y) = ∫^{a₁ ∈ A₁} A(a, a₁) × Y(f a₁, y). This is an enriched coend in Cat_ω with ×, and there are no other new homs. This is the general cosieve-pushout hom lemma (S59) at a product cosieve.
+- **(ii) Lax co-Yoneda.** Here A(⟨e, apex⟩, ⟨e′, δ⟩) = X₀(e, e′) × W(δ), where W := Hom_{⊤ ⋆^co K}(apex, –)|_K. The variable e′ collapses by ordinary enriched Yoneda. What is left is ∫^δ W(δ) × X₁(t(e, δ), x₁). W is not representable: at K = D¹ it is pt → D¹, while K(s, –) is constant pt. Instead W is the weight for lax colimits over K, because ⊤ ⋆^co K is the lax cone. So the coend is the lax colimit of the presheaf, which is its Grothendieck construction. In the model this is the identification of lax colimits with unstraightening (Gepner–Heine, arXiv:2608.02592, §2.3). In the kernel it is a definition: (FIB-tr) and the lax cotensor give the lax weight.
+
+**Status.**
+- (ii) holds in house given (i).
+- (i) holds in the model, by the collage description of pushouts along cosieves (Loubaton arXiv:2406.05425 §4.2, as used in Ex. 4.2.3.12).
+- (i) is **not derivable** from the present kernel rules. No rule computes the homs of a pushout term. Colimit terms have only their universal property for maps *out*. This is the same obstruction as in §2, maps out of a glued total space, now seen on homs.
+
+So the finite case closes in house exactly when the kernel gets a collage-hom rule for pushouts along cosieves. Without that, finite bases stay with the outbox question (its Q3).
+
+**Possible rule (CS-hom).** For a pushout term along a cosieve, the hom from a to y is the coend term, as a cell-level comparison that is `inv`. It is a computation rule for one colimit shape, like (A1) and (C1′). Whether it fits the aesthetic, and whether it can be derived from (DESC₀) applied to the hom fibration (Lemma A over the collage), is the next step here.
+
+## 7. (CS-hom) from (DESC₀) on the hom fibration, and (CS-hom) against (DESC-univ) (2026-12-23)
+
+**Setting.** C = A ⊔_{A₁} Y, where j : A₁ ↪ A is a cosieve, f : A₁ → Y is a map, and a is an object of A outside A₁. (CS-hom) says that Hom_C(a, y) is the coend M(a, y) = ∫^{a₁} A(a, a₁) × Y(f a₁, y).
+
+### 7.1 The derivation attempt
+
+1. *The hom fibration is free.* By DJ_L, Hom_C(a, –) is the fibre family of H := a ↓ C → C, which is the free cocartesian fibration on a: Fib_C(H, Q) ≃ Q_a.
+2. *Descent.* All-map (DESC₀) over the pushout gives Fib(C) ≃ Fib(A) ×_{Fib(A₁)} Fib(Y). So H corresponds to the free object on a in that pullback of categories.
+3. *Its Y-component.* Put f_! := the left adjoint of f* on fibrations. In the kernel it is the free fibration on the map, Z ×_Y (Y ↓), localised at the cocartesian cells of Z. Its fibre at y *is* the coend M(a, y), read as a localised Grothendieck construction. The free object of step 2, if it exists, is (H_A, f_! j*(a ↓ A), φ), where H_A is a ↓ A on A ∖ A₁ and f* f_! j*(a ↓ A) on A₁, with the unit as the transport between them. Maps out of this triple are points of Q_A at a: the A₁-part is forced by the Y-part, and the Y-part by adjunction. So H|_Y ≃ f_! j*(a ↓ A), which is (CS-hom).
+4. *The gap: does H_A exist?* H_A is a fibration over A glued along the base cosieve A₁. Concretely, it is the pushout a ↓ A ⊔_{j_! j*(a ↓ A)} j_! f* f_! j*(a ↓ A). Showing that this is a fibration over A is the same cosieve-gluing problem, one level down. What would settle it is **(LD-cos), lax descent along a cosieve**: Fib(A) ≃ {(F₀ over A ∖ A₁, F₁ over A₁, a transport along the bimodule A(–, –)|_{(A∖A₁) × A₁})}. Axiom 3 of the outbox prompt is the case A = B ⊗ I. In the kernel, (DESC_{k+1}) gives (LD-cos) only when the collage A is a lax colimit, that is, when the bimodule is representable in the cocartesian direction. For the product cosieve X₀ × K ⊂ X₀ × (⊤ ⋆^co K) of §6.4, the bimodule is X₀(e, e′) × W(δ) with W the lax weight. That collage is the *cartesian* collage of K → ⊤. So (LD-cos) there would come from (DESC_{k+1}) at sign −, combined with the sign + structure along X₀. I have not written that combination, so it is not checked.
+
+**Status.** (CS-hom) is derived from DJ_L, all-map (DESC₀) and f_!, *given* (LD-cos) for A. That moves the problem rather than removing it: from homs of a pushout of total spaces to fibrations over a base glued along a cosieve. For the product cosieve, (LD-cos) might come from (DESC_{k+1})^− over the cartesian cone. That is the next step, and it is argued nowhere yet.
+
+### 7.2 Comparison with (DESC-univ)
+
+- **(CS-hom) ⇒ (DESC-univ): no, as far as the reductions go.** (CS-hom) gives the cone collage (§6.4), hence C2 over every base that is a finite colimit term (§§5, 6.1, 6.2). (DESC-univ) at index dimension ≥ 2 needs C2 over the *variable* objects γ(x) of the index diagram (§1), and (CS-hom) says nothing about a variable base. One more route was tried: (CS-hom) for the cosieve B ⊗ {1} ⊂ B ⊗ I with B variable gives G-tot over every cylinder. But C2 is about maps out of P = (B ⊗ I) ×_B E, whose triple is (E, E, 1). G-tot only returns P = P for it. The §6.1 argument needs a collage presentation of E over B, which a variable B lacks.
+- **(DESC-univ) ⇒ (CS-hom): not shown either.** (DESC-univ) computes the total space of a glued fibration as the colimit of its restrictions. (CS-hom) needs a fibration over a base glued along a cosieve, which is (LD-cos), and (DESC-univ) does not produce one. Both directions meet at (LD-cos).
+- **Is (CS-hom) a narrower primitive?** It is narrower in shape, since it is one colimit shape with a computation as an `inv` comparison, like (A1) and (C1′). But it is **not a replacement**. Without a variable-base principle, (DESC-univ) at index dimension ≥ 2 still needs C2 over variable objects. Adding (CS-hom) would close the finite-term cases while keeping (DESC-univ), which is one more rule, not one fewer. So set B with (DESC-univ) primitive stays the better kernel.
+
+  (CS-hom) would be worth adopting only if it also gave C2 over a variable base. The outbox question asks for exactly that uniform principle (Q1, Q2).
+- **Smallest common primitive.** (LD-cos) implies (CS-hom) (§7.1). It also generalises Axiom 3, which is the cylinder case of the outbox prompt. Whether (LD-cos) implies C2 over a variable base is the same open question in another form. If it did, (LD-cos), lax descent along cosieves, would be a primitive closer in style to the existing descent rules than (DESC-univ), and might replace it.

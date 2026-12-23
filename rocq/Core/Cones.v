@@ -1,5 +1,5 @@
 From Stdlib Require Import Arith.PeanoNat Bool.Bool Lists.List Lia.
-From CaTTExp Require Import Core.Syntax.
+From CaTTExp Require Import Core.Syntax Core.Typing Core.Pure Core.Maps.
 Import ListNotations.
 
 (* Cones over a diagram context Θ (spec 05 §5.4), computed on closed contexts
@@ -17,25 +17,29 @@ Import ListNotations.
    the heads that occur (exact_keys below), so none is missing where a rule
    uses it.
 
-   No typing theorem is claimed here. The heads that use a cone carry it in
-   a has_ctx premise, so the kernel checks every cone it uses
-   (Kernel/BrepPhi.v). That every cone over a well-formed Θ passes is the
-   completeness statement, which is open in general (ledger S86). *)
+   No typing theorem is claimed here. No head of Core uses a cone yet.
+   One that does has to have the cone in an is_ctx premise, so that the kernel
+   checks every cone it uses. That every cone over a well-formed Θ passes is the
+   completeness statement, which is open in general (ledger S86).
+
+   Moved from Kernel/Cones.v, with the same definitions. The diagram has to be
+   pure ([pure_ctx], variables and coherences at → types), and so do the fillers;
+   a head that uses a cone checks this. Entries at ≡, and labels, are not here. *)
 
 Section Cones.
 Context {K : Type}.
 
-Fixpoint disk_ty n : Ty K :=
-  match n with 0 => star | S m => arr (disk_ty m) (var (m + m)) (var (S (m + m))) end.
-Fixpoint disk n : Ctx K :=
-  match n with 0 => extend empty star | S m => extend (extend (disk m) (disk_ty m)) (disk_ty (S m)) end.
+(* The disk of dimension n, and the type of its top cell *)
+Fixpoint disk_ty (n : nat) : Ty K := match n with 0 => star | S m => arr (disk_ty m) (var (m + m)) (var (S (m + m))) end.
+Fixpoint disk (n : nat) : Ctx K := match n with 0 => extend empty star | S m => extend (extend (disk m) (disk_ty m)) (disk_ty (S m)) end.
 
 (* The k-th iterated source/target of a type tower, read off the type. *)
 (* disk_sub T x : the substitution into disk (dim T) for x : T *)
 Fixpoint disk_sub (T : Ty K) (x : Tm K) : Sub K :=
   match T with
-  | star | eqv _ _ _ | tformer _ _ _ => sub_extend sub_empty x
-  | arr T' s t => sub_extend (sub_extend (disk_sub T' s) t) x
+  | star => sub_extend sub_empty x
+  | arr T' s t | eqv T' s t => sub_extend (sub_extend (disk_sub T' s) t) x
+  | tformer _ _ _ => sub_extend sub_empty x
   end.
 
 (* The source of x at dimension j, for x of type T with dim T = m > j. *)
@@ -131,7 +135,7 @@ Fixpoint heads_tm (t : Tm K) : list key :=
 with heads_sub (s : Sub K) : list key :=
   match s with sub_empty => [] | sub_extend s t => heads_sub s ++ heads_tm t end.
 Fixpoint heads_ty (A : Ty K) : list key :=
-  match A with star | eqv _ _ _ | tformer _ _ _ => [] | arr B s t => heads_ty B ++ heads_tm s ++ heads_tm t end.
+  match A with star | tformer _ _ _ => [] | arr B s t | eqv B s t => heads_ty B ++ heads_tm s ++ heads_tm t end.
 Fixpoint heads_ctx (G : Ctx K) : list key :=
   match G with empty => [] | extend G A => heads_ctx G ++ heads_ty A end.
 
@@ -198,8 +202,7 @@ Fixpoint rhs (C : Ctx K) (n : nat) (T : Ty K) (t : Tm K) (m j : nat) (R : Tm K) 
 
 Definition p_ty (C : Ctx K) (n i : nat) (T : Ty K) : Ty K :=
   match T with
-  | star => arr star (var n) (var i)
-  | eqv _ _ _ | tformer _ _ _ => star
+  | star | eqv _ _ _ | tformer _ _ _ => arr star (var n) (var i)
   | arr A s u =>
       let pu := lift eqbK fs n u in
       arr (ty_of C pu) pu (rhs C n T (var i) (dim T) (dim T) (var i))
@@ -266,3 +269,14 @@ Definition precomp_sub (Θ : Ctx K) (qs : list (Tm K)) : Sub K :=
 
 End ConeOf.
 End Cones.
+
+(* Unfolding definitions, and every map that keeps coherences, fixes pure data.
+   So a row computed from pure data does not see definitions. *)
+Lemma straight_deep {K} (m : @table_map K K) (kept : forall n, reverse m n = false) (to_coh : forall D0 A0 D A s, coh_image m D0 A0 D A s = coh D A s) :
+  (forall A, deep_ty A = true -> map_ty m A = A) /\ (forall t, deep_tm t = true -> map_tm m t = t) /\
+  (forall G, deep_ctx G = true -> map_ctx m G = G) /\ (forall s, deep_sub s = true -> map_sub m s = s) /\ (forall d : Data K, True).
+Proof.
+  apply syntax_data_ind; intros; cbn [deep_ty deep_tm deep_ctx deep_sub] in *; try discriminate; try exact I; rewrite ?andb_true_iff in *;
+    repeat match goal with H : _ /\ _ |- _ => destruct H end; simpl; rewrite ?kept, ?to_coh; simpl;
+    repeat match goal with H : ?b = true -> _ = _, h : ?b = true |- _ => rewrite (H h); clear H end; reflexivity.
+Qed.

@@ -3,6 +3,10 @@
 -- model is not trunc 1 (notes/t-init-inv-operations.md). The clause is limited
 -- to inv operations X -> X, where it is derived
 -- (notes/truncation-of-initial-models.md).
+-- Since K33 (T-init) is not a clause of the checker at all: every item below
+-- is rejected for that reason (the checks became fail items), and the
+-- signature conditions are those of Theorem T's hypotheses, kept here for
+-- when the elaborator builds trinit (E32 (1)).
 import "prelude.ktt"
 
 let prod (A B : *) := Lim{ (a : *) (b : *) | A, B }
@@ -13,7 +17,10 @@ fail "sets, two binary operations" (A W : *)^{trunc 0}
   (u : W -> Mu{ (X : *) (d : prod(X, X) -> X)^inv (e : prod(X, X) -> X)^inv (i : A -> X) }) : u -> u := setid(u)
 fail "trunc 1, one binary operation" (A W : *)^{trunc 1}
   (u : W -> Mu{ (X : *) (d : prod(X, X) -> X)^inv (i : A -> X) }) : u -> u := gpdid(u)
-check "trunc 1, two unary operations" (A W : *)^{trunc 1}
+-- S94 (kernel-align): (T-init) is derived (spec sheet §9, §11) and its filler
+-- is not built, so the checker refuses it; a development takes the filler as a
+-- hypothesis
+fail "trunc 1, two unary operations" (A W : *)^{trunc 1}
   (u : W -> Mu{ (X : *) (d : X -> X)^inv (e : X -> X)^inv (i : A -> X) }) : u -> u := gpdid(u)
 fail "trunc 1, a second operation without the mark" (A W : *)^{trunc 1}
   (u : W -> Mu{ (X : *) (d : prod(X, X) -> X)^inv (e : prod(X, X) -> X) (i : A -> X) }) : u -> u := gpdid(u)
@@ -26,9 +33,15 @@ fail "trunc 1, one binary and one unary operation" (A W : *)^{trunc 1}
 -- (notes/t-init-inv-operations.md §5).
 fail "the classifying space of a category is not trunc 1" (A W : *)^{trunc 1}
   (u : W -> Mu{ (X : *)^{grpd 1} (i : A -> X) }) : u -> u := gpdid(u)
-check "groupoid parameter" (A : *)^{trunc 1, grpd 1} (W : *)^{trunc 1}
+-- S94 (kernel-align): (T-init) is derived (spec sheet §9, §11) and its filler
+-- is not built, so the checker refuses it; a development takes the filler as a
+-- hypothesis
+fail "groupoid parameter" (A : *)^{trunc 1, grpd 1} (W : *)^{trunc 1}
   (u : W -> Mu{ (X : *)^{grpd 1} (i : A -> X) }) : u -> u := gpdid(u)
-check "a mark that is no restriction" (A W : *)^{trunc 1}
+-- S94 (kernel-align): (T-init) is derived (spec sheet §9, §11) and its filler
+-- is not built, so the checker refuses it; a development takes the filler as a
+-- hypothesis
+fail "a mark that is no restriction" (A W : *)^{trunc 1}
   (u : W -> Mu{ (X : *)^{grpd 2} (i : A -> X) }) : u -> u := gpdid(u)
 fail "low cells" (A W : *)^{trunc 1}
   (u : W -> Mu{ (X : *)^{linv 2} (i : A -> X) }) : u -> u := gpdid(u)

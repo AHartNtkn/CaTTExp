@@ -19,14 +19,14 @@ If the spec and a note disagree, that is a bug in one of them. It is recorded in
 | 6 | [`06-limits-representables.md`](06-limits-representables.md) | Limits (BREP with empty bound part), representables, colimits as initial models | kernel extension |
 | 7 | [`07-free-objects.md`](07-free-objects.md) | Free objects ⟦Γ⟧ = μ(Δ_Γ) and their derived rules; one sort for objects and shapes | kernel extension |
 | 8 | [`08-closed-structure.md`](08-closed-structure.md) | Gray biclosed rules, pseudo gaps and (×-out), marked evaluation A\ᵐC | kernel extension |
-| 9 | [`09-ordinary-math.md`](09-ordinary-math.md) | Ordinary mathematics: descent (DESC), BREP and the derived INIT, h-levels, and what they derive | kernel extension |
+| 9 | [`09-ordinary-math.md`](09-ordinary-math.md) | Ordinary mathematics: BREP and the derived INIT, h-levels, and what they derive (descent was removed, ledger S108) | kernel extension |
 
 ## The two layers
 
 - The **kernel** is the set of judgments and rules that a checker must implement and that the semantics interprets. It has no defaults, no implicit arguments, no notation and no elaboration. Everything in a kernel chapter is stated so that it can be decided mechanically.
 - The **surface** is what a person writes. Besides notation, defaults and implicit arguments, it may have computation rules the kernel lacks, as long as each computation step elaborates to kernel cells that the checker checks. The adopted surface has no definitional strictness. Associators, unitors and other accepted coherences are inserted automatically as kernel terms (§0.5, Q0.3).
   - **Trust comes from the kernel checker** (the de Bruijn criterion, chapter 0, §0.5). Everything that writes kernel terms (elaborator, coherence inserter, tactics, generators) is an untrusted producer whose output the kernel checker checks. The checker reads shared (hash-consed) terms, so re-checking never expands a tree.
-  - The checker is the trusted base, and its correctness for the kernel's rules is formalized. Formal proofs about producers, including conservativity of surface features, are kept as a confidence tool, not as the trust base (`notes/trust-policy.md`).
+  - The checker is the trusted base. No program checks the whole kernel yet: the table in `kernel-summary.md` §10 says which rules have an implementation and which of those are proved correct. Formal proofs about producers, including conservativity of surface features, are kept as a confidence tool, not as the trust base (`notes/trust-policy.md`).
   - No kernel rule depends on a surface decision. Each chapter ends with a section *Open surface questions*, which lists the choices a surface language must make, with the options and a practical comparison. Each question records its decision under it. All of them are settled; who settled each one, when, and on what evidence is in `notes/surface-decisions.md`.
 
 A kernel rule never depends on a surface choice. A surface choice may change what the user writes and how fast it is checked, never what is derivable.

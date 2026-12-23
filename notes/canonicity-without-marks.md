@@ -1,6 +1,6 @@
 # Canonicity for the kernel without marks
 
-*2026-12-23, ledger S101. By "Find unbiased rules for the kernel". Object: the rules of `kernel-without-marks.md` (**N**) §1.1–1.2 as revised, and `kernel-without-marks-rules.md` (**R**) §3. This continues `kernel-soundness.md` §55.3, which sketches the argument for the earlier form of the rules. Argument level. **Checked 2026-12-23** (`reviews/canonicity-without-marks-check-2026-12-23.md`): it stands. The points of that check are applied below. It is relative to what the present canonicity proof is relative to (§7).*
+*2026-12-23, ledger S101. By "Find unbiased rules for the kernel". Object: the rules of `kernel-without-marks.md` (**N**) §1.1–1.2 as revised, and `kernel-without-marks-rules.md` (**R**) §3. This continues `kernel-soundness.md` §55.3, which sketches the argument for the earlier form of the rules. Argument level. **Checked 2026-12-23** (`reviews/canonicity-without-marks-check-2026-12-23.md`): it stands. The points of that check are applied below. It is relative to what the present canonicity proof is relative to (§7). One of those inputs, (Syn-Pair) clause 1, is open, so canonicity itself is not proved: `canonicity-without-marks-assembled.md`.*
 
 ## 0. Result
 
@@ -215,8 +215,9 @@ By `kernel-soundness.md` §53.2 the present kernel has no tower source of `inv` 
 
 Closed: Lemma 1 for spaces, the direction (⇐) of Lemma 2, saturation, the missing row of Proposition 6. The theorem number in §4.2 was compared with the text of the paper.
 
-Added after the check, and not read by anyone else:
+Added after the check, and read since (`reviews/canonicity-without-marks-check-2026-12-23.md` §6: both hold, with two remarks, which are applied here):
 1. *Proposition 3 at the types that van den Berg's paper does not have.* The proof there uses contexts, substitution and the rules for identity types, and nothing about what the types are.
    - *Multimap types* have ≡, refl and (ind) like the others, so nothing changes.
-   - *Fibration types.* For e, e′ : Q(p) let the identity type be the type with one element. Its elimination rule says: from d : A[e] over Γ, a term of A[e′] over Γ, e′ : Q(p), Δ. Take the clause of (ind) for entries that carry Q, with B the type of p, the base (p, e), and the conclusion at (p, e′, refl). This gives the term, and its comp is the one at (p, e, refl). Δ is handled by Proposition 1 of `ind-without-marks.md`, as before.
-2. A motive that mentions the label `mix` through A\ᵐC (I1′ of `reviews/ind-without-marks-check-2026-12-23.md`). The label selects, among cones, those with the entries of Inv(□_e). This condition is invariant under paths, so A(b)\ᵐC(b) is a family over the path space as in step 2 of §4.1. [argued, new]
+   - *Fibration types.* For e, e′ : Q(p) let the identity type be the type with one element. Its elimination rule says: from d : A[e] over Γ, a term of A[e′] over Γ, e′ : Q(p), Δ. Take the clause of (ind) for entries that carry Q, with B the type of p, the base (p, e), and the conclusion at (p, e′, refl). This needs p to be an entry: a fibration type in a context is about a variable declared before it (C2 of `reviews/kernel-without-marks-conservativity-check-2026-12-23.md`). This gives the term, and its comp is the one at (p, e, refl). Δ is handled by Proposition 1 of `ind-without-marks.md`, as before.
+     The path object is then Q(p) × Q(p), so the reflexivity map is a weak equivalence only because Q(p) is a proposition. In the syntax that is the entry clause. Its soundness is Theorem P of `certificates-give-properties.md` (checked). A fibration type that was not a property would break Proposition 3 here.
+2. A motive that mentions the label `mix` through A\ᵐC (I1′ of `reviews/ind-without-marks-check-2026-12-23.md`). The label selects, among cones, those with the entries of Inv(□_e). This condition is invariant under paths, so A(b)\ᵐC(b) is a family over the path space as in step 2 of §4.1. For the glued and cubical cases see `kernel-soundness.md` §55.3. [argued, checked]

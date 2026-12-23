@@ -40,7 +40,7 @@
    β is an arrow, as in spec §3.2; its witness `cmp` comes with the witnesses
    of formers (N2), not here. *)
 From Stdlib Require Import Arith.PeanoNat Bool.Bool Lists.List Lia.
-From CaTTExp Require Import Core.Syntax Core.Typing Core.Cells Core.Side Core.Cones Core.Cylinders.
+From CaTTExp Require Import Core.Syntax Core.Typing Core.Cells Core.Side Core.Cones Core.Fillers Core.Cylinders.
 Import ListNotations.
 
 Inductive phi_kind := g_all | g_leg | g_lam | g_lam_cell | g_beta.
@@ -91,24 +91,17 @@ Fixpoint target_ok q (E : Ctx K) (Θ : Ctx K) (θ : Sub K) : bool :=
   | _, _ => false
   end.
 
-(* ---- Fillers, as in Kernel/BrepPhi.v *)
+(* ---- Fillers: the index lists them; the table is checked by Core/Fillers.v *)
 Fixpoint read_fillers (d : Data K) : option (fillers (K:=K)) :=
   match d with
   | d_nil => Some []
   | d_ctx Q [] (d_ty B (d_tm Π rest)) => option_map (fun fs => (Q, B, Π) :: fs) (read_fillers rest)
   | _ => None
   end.
-Definition pure_fillers (fs : fillers (K:=K)) := forallb (fun '(Q, B, Π) => pure_ctx Q && pure_ty B && pure_tm Π) fs.
-Definition table_ok (Θ : Ctx K) (fs : fillers) : bool :=
-  pure_fillers fs && exact_keys eqbK Θ fs &&
-  forallb (fun '(Q, B, _) => pure_ctx (cone_ctx eqbK fs Q) && pure_ty (filler_ty eqbK fs Q B)) fs.
-Definition entry_premises (fs : fillers) (f : Ctx K * Ty K * Tm K) : list (premise K) :=
-  let '(Q, B, Π) := f in
-  [is_tm Q (coh Q B (ids (len Q))) (subst_ty B (ids (len Q)));
-   is_ctx (cone_ctx eqbK fs Q); is_tm (cone_ctx eqbK fs Q) Π (filler_ty eqbK fs Q B)].
-Definition table_premises (fs : fillers) : list (premise K) := flat_map (entry_premises fs) fs.
 
-(* ---- Labels on Θ, and the cone context with Inv at the labelled entries *)
+(* ---- Labels on Θ, and the cone context with Inv at the labelled entries.
+   This section is the only part of the file that depends on the form of the
+   rules for ≡ (|·| and Inv, Core/Cells.v) and on the table of allowed labels. *)
 Definition theta_ok (Θ : Ctx K) (tm : labels) : bool :=
   forallb (fun e => match snd e with
                     | inv => match lookup Θ (fst e) with Some (arr _ _ _) => Nat.ltb (fst e) (len Θ) | _ => false end
@@ -146,7 +139,7 @@ Definition phi_ext fs Θ tm θ' W D := phi_ext_from fs Θ tm θ' W D 0 (ncomp fs
 
 Definition phi_ok q (E : Ctx K) (ms : labels) (Θ : Ctx K) (tm : labels) (θ : Sub K) (fs : fillers) :=
   decl_ok q E && match ms with [] => true | _ => false end && Nat.eqb (sub_len θ) (len Θ) && target_ok q E Θ θ
-  && pure_ctx Θ && table_ok Θ fs && pure_ctx (cone_ctx eqbK fs Θ) && theta_ok Θ tm.
+  && table_ok eqbK Θ fs && theta_ok Θ tm.
 
 (* The first j of n heads, padded: the types that use the list read only these. *)
 Definition upto (j : nat) (f : nat -> Tm K) (n : nat) : list (Tm K) :=
@@ -164,7 +157,7 @@ Definition phi_rows (b : phi_name) (ix : Data K) : option (row K) :=
       | Some fs =>
           if phi_ok q E ms Θ tm θ fs && Nat.eqb p 0 && Nat.eqb j 0 then
             Some {| premises := [is_ctx E; is_ctx Θ; is_sub E θ Θ;
-                                 is_ctx (phi_ext fs Θ tm θ (var (len E)) (extend E star))] ++ table_premises fs;
+                                 is_ctx (phi_ext fs Θ tm θ (var (len E)) (extend E star))] ++ table_premises eqbK Θ fs;
                     arity := take q E; result := star |}
           else None
       | None => None

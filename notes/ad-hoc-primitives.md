@@ -1,0 +1,66 @@
+# What is in the kernel for an ad hoc reason
+
+*2026-12-23, thread "Rebuild invertible cells in CaTT style" (S105). Anthony: everything added on a "no finite list can say it" justification is to be removed, and reproducing its behaviour becomes an open question. This is the list for the whole sheet. The reasons are read from the notes and the spec. Nothing is removed from the spec by this note.*
+
+**The test for keeping a rule** (Anthony, same day): it gives a result that we want. That a model refutes a rule shows only that it is not derivable, and is no reason to keep it.
+
+**Kinds.**
+- **N**: the stated reason is that no finite data, or no finite list, can express it.
+- **L**: a closed list that grew one item at a time.
+- **S**: it is there only so that another rule can mention it.
+- **–**: none of these. The last column then says what it is.
+
+## 1. To remove
+
+| Item | Kind | The reason given | What happens to it | Open question, owner |
+|---|---|---|---|---|
+| five fibration types, (proj), (inst), (fib), certificates, stages | N | "`cocart` has one clause for each level of homs … No finite list of rules replaces that" (`fixed-marks-kernel.md` §3) | removed | fibrations by finite transport data. "Settle the kernel mark judgment" |
+| (FIB-tr), λ_c, λ°_c, (tr-mark), (tr-lift) | S, L | "It is not derivable from (CF-1), (CF-hom) and (CF-wh), which lift only families that factor through B × ⟦D¹⟧" (sheet §7). So it repairs the definition of the fibration types | removed with them, if transport is the definition | does (tr-lift) follow from transport on the lax comma? The same thread |
+| `gp°` and the structures attached to fillers | S | they supply elements of the fibration types | removed with them | the same |
+| the list Q(b) and the fibration motive in (ind) | S | "This clause is primitive. It says that the five fibration types are properties" (spec §3.2) | removed | none once a fibration is a context |
+| the five witnesses `coh`, `data`, `lift`, `cmp`, `const` | L | one for each old source of marks | removed: cells have type ≡ from the start | `invertible-cells-by-coherence.md` §5. This thread |
+| refl, (ind), comp, path, path° | – | an eliminator from type theory, not a CaTT rule | removed: derived from the coherence rule | the same, §4 |
+| label `inv` on a (CELL) of a signature | N | "It cannot go: … no finite list of plain entries says that a cell is invertible" (`signatures-reduced.md` §2) | an entry r : u ≡ v | `uniform-kernel-from-literature.md` §2.1. "Rewrite the kernel summary sheet" |
+| labels `ps`, `mix`, and `inv` on operations; their table of conditions | L | each came with a use | derived from the row above | the same |
+| label `inv` in planar contexts | L | "an exception for \|c\|" | an entry c : x ≡ y | this thread |
+| labels μ on an index | S | they say which entries of a cone are invertible | the cone is given as a context, with entries of type ≡ | "Rewrite the kernel summary sheet" |
+| label `mix(A\|Φ)` in A\ᵐC | S | the square has the apex inside a cotensor, so it is not a cone entry | removed with (C1′), see §2 | this thread |
+| `linv_p` on a sort, p ≥ 2 | – | none given | **no wanted result found** (`why-primitive.md` §0). Removed with V_d(F) | none |
+| V_d(F) among the `lim` objects, label `linv_p` on a sort | S | V_d is allowed only for `linv_p` on sorts (`why-primitive.md` §2) | removed from signatures | which uses of `linv_p` on a carrier remain (T-init, F_k)? This thread |
+| `grpd_k` on a unary operation p : S → T | – | "for a family of groupoids over a directed X" (spec §9.3) | **no wanted result found**, no instance is named. Removed | none |
+| the class `acc`, (PAR) | L | formation classes extended case by case: colimits, ⊗, ×, homs, nested μ | sources are `lim` objects or lists of them | derived for colimits, ⊗ and every nested signature in use (rose trees). Not covered: P × (U ⊗ V), and nested signatures with boundaries that are not recursors. **No use of either was found** (`brep-without-higher-cells.md` §4) |
+| (DESC_{k+1}), k ≥ 1, at directed θ | – | completes the equivalence | **no wanted result found**. At θ of type ≡ it stays | none. Its owner confirms that no use is known, and that it follows from k = 0 [argued]: a k-cell E → E′ over S is a map from E into the fibrewise lax cotensor of E′ by ⟦Dᵏ⟧, which is a fibration (Gepner–Heine 2608.02592, Cor. 2.3.24) and is stable under restriction |
+| (higher) for BREP | S | states the universal property at each dimension | derived from uniqueness for maps and one statement about shapes, unchecked | `brep-without-higher-cells.md` §6. "Rewrite the kernel summary sheet" |
+| base parts of entries (d♭, d°, β♭, r°) | L | six clauses that make a sort over a base sound | entries p : X → B and d ; T(p) ≡ S(p) ; d♭ | `brep-without-higher-cells.md` §5. The same thread |
+| filler tables of limits | S | the leg over a composite needs a filler, because the cone is computed from Θ | not needed if the cone is given as a context | tables for descent data stay open. The same thread |
+| (G-abs) | S | its only use left is (T-hom-pt) | one operation of fixed arity, or nothing | is (wh) derivable? "Check the strict inner interchange proof". *Answer: nothing. Statements are made over the core, with (gen)* |
+| (CONN) | L | two particular maps added to `const` on 2026-12-22 | removed. No proof that survives uses it (`core-and-points-operations.md` §3), and no wanted result was found (`wanted-results.md`) | none |
+| the closed list of operation symbols in §5 | L | it lists what §7 needs | after the removals only the operations of descent are left | – |
+
+## 2. Not of this kind, but not uniform yet
+
+| Item | What it is | What to do |
+|---|---|---|
+| FULL | the sub-object on the points with a given property. Wanted: the full subcategory of objects with a property, with all arrows between them. Its introduction rule binds a point, which no CaTT operation does | the full image of a family of objects, an initial model, with the operations (img) and (gen): `full-by-image.md`. It covers properties of families of objects too, with a cone entry over a groupoid |
+| (A1) | the empty list of inputs is ⊤. Wanted: evaluating a two-input map at a point ⊤ → A | keep the statement. It would be better as part of (SLOT-coh): an input ⊤ may be dropped. "Settle chapter 8's multimap judgment" |
+| (C1′), with the label `mix(A\|Φ)` | × is ⊗ with its mixed cells inverted. Function objects do not need it: a cone has an entry e : A × W → C, and A\ᵐC is its universal object | the label goes. **(C1′) stays**, as an operation. Wanted: the arrows of A\ᵐB are the natural transformations given by components and invertible squares (`full-by-image.md` §5) |
+| (eqv) | an arrow with an inverse is an invertible cell. Wanted: using an equivalence that a user has proved | keep, as one operation: `invertible-cells-by-coherence.md` §2.1 |
+| (SLOT-coh): invertible cells anywhere, directed cells only in last slots | the condition was extended case by case. After the change the first half is the contraction | one condition for directed cells is open. "Settle chapter 8's multimap judgment" |
+| (DESC-univ) beside (DESC_{k+1}) | descent along the base, and for maps. One of them may follow from the other | open, S59. "Extend classifiers and fibration colimits" |
+| the rules at v = −, by the duality D | every rule of §7 is there twice, through a program | shrinks with §7. Whether v = − follows from v = + is open |
+
+## 3. Not of this kind
+
+- **The type t ≡ u.** This one needs saying plainly. The spec does justify it by "no finite context of arrows presents an invertible cell" (§3.1, "Something has to be primitive"). That is reason N, and the paragraph should go. The type itself is the cell type of Brunerie's type theory, which has CaTT's one rule. It has a finite rule, stands for no infinite data, and nothing in the kernel is an exception because of it. So I propose to keep the type, with the coherence rule as its only rule, and to drop the justification.
+- **(coh)**, contexts, substitution: CaTT.
+- **BREP** at a limit and at an initial model, with (LIFT): the universal properties. Closed data and a substitution, like coh.
+- **(DESC₀)**: gluing objects over a colimit. It has content that the universal property of the colimit does not have.
+- **Multimaps and planar composites**: no statement about single maps gives A\C.
+- **`grpd_k` and `trunc n` on a fixed object**: abbreviations for two or three ordinary entries. No rule mentions them. As labels on sorts they are abbreviations too, and go with the labels.
+- **Opaque definitions**: they hide a body and add no strength.
+
+## 4. Order
+
+1. The fibration types and what hangs on them (first four rows). Under way in "Settle the kernel mark judgment".
+2. Sheet §4 and chapter 3: witnesses, (ind), planar label, comparison cells of type ≡. This thread, on top of 1.
+3. Signatures and cones: labels, `acc`, V_d, filler tables of limits. "Rewrite the kernel summary sheet", on top of 2.

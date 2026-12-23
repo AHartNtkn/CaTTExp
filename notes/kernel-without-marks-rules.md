@@ -67,7 +67,7 @@ Notation. **Inv(t) := (c : a ≡ b, d : |c| ≡ t)** for t : a → b, and □_t 
 | `mix(P\|Q)` on a multimap (OP) | the same, a label that computes Inv(□_m) | stays, as a label |
 | (PAR): "entries not marked `inv`" | "entries without the label `inv`" | same |
 | (BREP-form, -leg, -cone, -intro, -β), (higher) | the same. β, cone_h, u, w are arrows with the witness `cmp` | same |
-| (BREP-mark) | the legs at the computed entries: an element of Inv(leg_r) at a label | same |
+| (BREP-mark) | derived: the elements at the operations of the generic model come from `lift` and `data` (`generic-model-labels.md`) | same |
 | μ in lim^μ, colim^μ | stays: it says at which variables, of positive dimension, the cone has the entries of Inv. Cells of cones θ : R u → R u′ too, in (LIFT) and (higher): the component of θ at a labelled variable comes with its element of Inv, also when θ is directed, since Φ(W ⊗ Dᵏ) is computed with its labels. A variable declared `inv` in an index today counts as marked. It becomes a labelled arrow variable, with the same cones and the same descent data. The premise that γ(v) is `inv` is dropped, and F and G keep the label | stays |
 | `mix` on the diagram of A\ᵐC | stays as a label (§7) | stays |
 | (FULL-form), (FULL-mark), (FULL-uni), (FULL-lift) | N §1.2, for Π a list of Inv(cᵢ(x)) and fibration types | same |
@@ -120,7 +120,7 @@ Cart is the D-image. In η : 1 ≡ r^♮ ∘ ℓ and in τ the type ≡ is betwe
 
 These types have elements but no ≡ between elements. Two elements are compared through their projections, which are cells. *Why not ≡:* it would need rules that say what a cell between two elements is. Nothing uses it, because each type is a property (`property-certificates.md` §§4.1–4.2). So the B of t ≡_B u, of refl and of (ind) is never a fibration type, and comp does not exist when the motive is one, since its type cannot be written.
 
-*In contexts.* An entry of a fibration type, bound contexts included, is about a **variable** declared before it: e : Cocart(p) with p a variable. Every use has this form. An entry at a composite term would not be the image of a marked variable, and Theorem 5.1 would fail to commute with substitution (C2 of `reviews/kernel-without-marks-conservativity-check-2026-12-23.md`). Terms of type Cocart(t) at any t are allowed, as before.
+*In contexts.* An entry of a fibration type, bound contexts included, is about a **variable** declared before it: e : Cocart(p) with p a variable. The templates of `former-certificates.md` §9.3 did not have this form, and are restated there. An entry at a composite term would not be the image of a marked variable, and Theorem 5.1 would fail to commute with substitution (C2 of `reviews/kernel-without-marks-conservativity-check-2026-12-23.md`). Terms of type Cocart(t) at any t are allowed, as before.
 
 *Where these types may not occur.* A fibration type is not the type of an entry of a signature, of an index, or of a pasting context, planar ones included. An entry e : Cocart(p) over a sort would ask for an initial object among fibrations, and no soundness row has that. The present table of marks on entries excludes it, and the condition has to be stated since the table goes.
 

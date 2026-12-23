@@ -24,8 +24,8 @@ let swap2 (A B : *) : comp(swap(A, B), swap(B, A)) -> id(prod(A, B))
 check "swap ; swap ⇒ id is invertible" (A B : *) : id(prod(A, B)) -> comp(swap(A, B), swap(B, A))
   := inv_l(swap2(A, B))
 
--- ℕ is a set (T-init), so its gen ⇒ id is already inv by (OBJ-k). Over an
--- initial model that is not a set, e.g. A + 1 := μ(X, z : ⊤ → X, i : A → X)
+-- ℕ's gen ⇒ id is inv by (LAM-inv) too ((T-init) used to give it by (OBJ-k)
+-- before it became a derived rule, K33). Over an initial model that is not a set, e.g. A + 1 := μ(X, z : ⊤ → X, i : A → X)
 -- for an unmarked A, the leg at the generic model needs (LAM-inv) to invert.
 let P (A : *) := Mu{ (X : *) (z : top -> X) (i : A -> X) }
 let genP (A : *) : P(A) -> P(A) := rec(P(A); P(A), Lam(P(A); top; z), Lam(P(A); A; i))

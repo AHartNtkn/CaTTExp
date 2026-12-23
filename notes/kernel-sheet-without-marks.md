@@ -20,7 +20,7 @@
 | … binding formers (§6) | 2124 | 2011 |
 | … fibrations and descent (§7) | 1202 | 1501 |
 
-- *What goes.* The closure rules for `inv` and `ps`, five rules for schemes, (opq-mark), and five clauses for gap marks. Their content is in §11, as derived rules. (BREP-mark) is still there, as the sentence that the legs supply the entries at labels. A derivation is in `generic-model-labels.md`, unchecked.
+- *What goes.* The closure rules for `inv` and `ps`, five rules for schemes, (opq-mark), (BREP-mark), and five clauses for gap marks. Their content is in §11, as derived rules.
 - *What moves.* The clauses of the fibration schemes and the certificates go from §4 to §7, which is why §7 grows. Taking §§4, 5 and 7 together gives 3383 words before and 2638 after.
 - *What does not get smaller.* The table of labels on signature entries, the relative object data, filler tables, and (SLOT-coh). A label is still needed at four kinds of place.
 - *What the count does not show.* The checker needs no decision procedure for invertibility and no evidence checker. The elaborator needs the former instead, and terms get longer.

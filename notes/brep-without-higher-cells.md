@@ -34,6 +34,8 @@ A **cone context** Φ over Γ, Δ, with a variable apex W, has entries
 - u, v are parallel cells of maps W → T, built from the earlier entries by composition with terms over Γ, Δ on the side of T, and by coherences. The apex W does not occur in them in any other way.
 - With multimaps, e may be (A, W, B ▸ T), with A, B over Γ. It may also be e : A × W → T. The second form replaces the label `mix(A|W)`, by (×-out), and is all that A\ᵐC needs.
 - *Over a groupoid.* Let K be an object over Γ with its `grpd_1` datum, and X → K a map over Γ. After an entry k : W → K, an entry e : X ×_K W → T is allowed. A × W is the case K = ⊤. It gives the functions between the members of a family over K.
+- *One form for all of these* (`core-and-points-operations.md` §2C, unchecked). An entry e : S(W) → T is allowed for S(W) = μΔ′(W), where W is a parameter of the signature Δ′ and occurs *linearly*: the source of each entry of Δ′ contains W or the sort exactly once, as an input of a multimap, as the factor of A × –, or as the factor of – ×_K A over a groupoid K. The sort may carry a `grpd_k` datum. The four sources above are cases, and |W|, the free groupoid on W, is a new one. It gives the core.
+- *Boundaries.* With several sources, a boundary u or v may also use maps S(W) → S′(W) that are natural in W, on the side of the apex. *Example:* inverse data for a map m : A → C over a groupoid K (`full-by-image.md` §4) have an entry s : W ×_K C → A, and one of the two cells needs s after W ×_K m : W ×_K A → W ×_K C. The maps needed so far are: S applied to parameters, the projections of ×, and the operations of Δ′, such as η : W → |W|.
 
 *Model.* Φ(–) is represented by a finite limit: start with the product of the T's (with (A \ T) / B, or the exponential, for these forms), and for each r take the pullback of [⟦Dᵏ⟧, T] along (u, v). For r of type ≡ take the object of invertible cells in its place. So no new limits arise. For the entry over K the representing object is the exponential in the slice over K. It exists because every map into a groupoid is exponentiable, so X ×_K – preserves colimits of objects over K.
 
@@ -142,6 +144,7 @@ A model of the extended signature is a model with a model morphism to the base m
 
 1. Step 0: that the round trips of (S) are natural in cells of type ≡ for a context Θ with cells of every dimension.
 2. Step 1: "l moved along p is ≡ 1" for n ≥ 2, and that an n-loop of cones is a cone with apex (W, Sⁿ), as terms, for each form of entry. For e : A × W → T the source is A × (W ⊗ Sⁿ), and for e : X ×_K W → T it is X ×_K (W ⊗ Sⁿ), where k is now a map out of W ⊗ Sⁿ.
+   For e : S(W) → T in general it is S(W ⊗ Sⁿ), and one needs S(W) ⊗ Sⁿ ≃ S(W ⊗ Sⁿ), as terms. For S(W) = |W| this says that |W| ⊗ Sⁿ is the free groupoid on W ⊗ Sⁿ.
 3. Step 2, in terms: a cell v₀ : u₀ → u₀′ with u₀ ≡ u and u₀′ ≡ u′ is moved to v : u → u′.
 4. Whether (S) follows from the rules of chapter 8 when arrows between multimaps are *defined* as multimaps with an input ⟦D¹⟧.
 5. Derivations that use (higher) with a chosen form of the cell of cones. They now get that cell up to ≡.

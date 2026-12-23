@@ -1,6 +1,6 @@
 # Filtered colimits, finality for lax colimits, adjoints of lax transformations, recognition
 
-*2026-12-23, ledger S125 item H, second part. By "Check the strict inner interchange proof". Argument level, **unread**. "f then g" is the order of composition, written f ; g.*
+*2026-12-23, ledger S125 item H, second part. By "Check the strict inner interchange proof". Argument level, **read**: the derivations hold, with repairs asked for and not yet made. The remark on C/A in §3 is wrong, S in §2 has to be an object of arrows and not a set, and §§4, 5 prove less than the literature states ([check](reviews/filtered-colimits-finality-lax-adjoints-check-2026-12-23.md)). "f then g" is the order of composition, written f ; g.*
 
 ## 0. Outcome
 
@@ -146,7 +146,7 @@ In E10 the field theories with values in C are maps out of the free symmetric mo
 
 | Row | State |
 |---|---|
-| B33, additivity and localisation in K-theory | *Correction to [`blakers-massey-and-pi4.md`](blakers-massey-and-pi4.md) §6:* this does not wait for item D. A simplicial groupoid is a family over the opposite of the simplex category, and its realisation is the free groupoid on the total object. Realisation commutes with products by Corollary 4, once the simplex category is shown to be sifted. The known proofs of additivity use Theorem A for such families, which is at hand. Not written |
+| B33, additivity and localisation in K-theory | *Correction to [`blakers-massey-and-pi4.md`](blakers-massey-and-pi4.md) §6:* this does not wait for item D. A simplicial groupoid is a family over the opposite of the simplex category, and its realisation is the free groupoid on the total object. Realisation commutes with products by Corollary 4, once the simplex category is shown to be sifted. The known proofs of additivity use Theorem A for such families, which is at hand. *Since then:* additivity is derived in another way, with Span(C) as an object ([`k-theory-additivity.md`](k-theory-additivity.md)). Localisation is open |
 | D34, squares | which families of squares come from an object: item D |
 | E14, additivity | for the definition of §4 it says nothing: an E_{m+n}-monoid is an m-fold delooping of an n-fold one by definition. The content is the comparison with the operad, which has no finite definition here |
 | E22, Tannaka | *A case.* If U : M → Z is represented by an object m of M, then the endomorphisms of U are U(m), by Yoneda. So a ring is recovered from the forgetful functor on any full category of its modules that contains the ring. *Missing:* the case of finite dimensional comodules, where U is not represented and one needs that a comodule is a filtered union of finite ones (Theorem 1 is what that uses), and the recognition theorem |

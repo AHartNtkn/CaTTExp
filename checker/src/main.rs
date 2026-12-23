@@ -18,6 +18,7 @@ mod slotcell;
 mod sig;
 mod ophead;
 mod arrow;
+mod grpd;
 mod rewrite;
 mod syntax;
 
@@ -201,7 +202,7 @@ fn real_main() -> i32 {
             }
         }
         if let Some((ok, no, why, mx, tot)) = &el.ck.cohinv_audit {
-            println!("cohinv-audit: built {} not {} given {} legacy {} maxdag {} totaldag {}", ok, no, el.ck.cohinv_given, el.ck.cohinv_legacy, mx, tot);
+            println!("cohinv-audit: built {} not {} given {} legacy {} datum {} maxdag {} totaldag {}", ok, no, el.ck.cohinv_given, el.ck.cohinv_legacy, el.ck.cohinv_datum, mx, tot);
             let mut lk: Vec<_> = el.ck.cohinv_legacy_kinds.iter().collect();
             lk.sort();
             for (k, n) in lk {

@@ -246,9 +246,20 @@ following, which the kernel does not have (ledger E32; each is owned there):
   decides them: from declarations, the entailments, the meet of a limit's
   factors (T-lim for grpd/linv), the sort marks of a μ (O-init), an opaque
   head's stored marks and (FULL-mark) at object atoms, and it reads them in
-  (OBJ-k) and (OBJ-seg) without building the datum (s_C, ε_C) or using
-  use_k. For `trunc n` the decision only says which filler to build; the
-  filler itself must be a term (above).
+  (OBJ-k) and (OBJ-seg) without building the datum or using use_k, except
+  in the first slice of rebuild item 2 (`src/grpd.rs`, vignette 72): in a
+  check's, a let's or a section's context an object `(C : *)^{grpd 1}` gets
+  the datum Inv(ev₁) as two implicit entries c_C : υ[x₀] ≡ υ[x₁] and d_C :
+  |c_C| ≡ υ[i], for υ : (C/I, I ▸ C), and Inv of a cell of level 1 in the
+  last gap into C is derived from them (use₁: the transpose cutc(r; [f, g,
+  θ]), its residual cell, and coherences whose ≡ entries contract). A let's
+  datum parameters are filled at each use by the argument's datum; an
+  argument without one (a former, or an object labelled `trunc n`) is given
+  Inv(ev₁) by the old route, which reads the label. A coherence's context
+  may not carry `grpd k` (review D-1): a pasting context has no entries for
+  the datum. Higher levels, inner gaps, objects that are formers, `grpd k`
+  for k ≥ 2 and `trunc n` still read the label. For `trunc n` the decision only says
+  which filler to build; the filler itself must be a term (above).
 - **A coherence head's `trunc n` parameter.** At each use the checker builds
   the filler term and checks its type, but the head's substitution does not
   keep it: the stored term has the object only.

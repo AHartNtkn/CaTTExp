@@ -58,7 +58,7 @@ With this, G on nodes, the laxator, Σ_node and Σ_k are natural and coherent in
 
 One case that the list hides: **(ind) at a closed path that is not refl.** comp does not apply to ind(d; c), so it needs a normal form. With objects independent of terms (§1 item 5):
 - *Motive a multimap type.* The type does not depend on (b, c), so ind(d; c) ≡ d, by (ind) itself.
-- *Motive a cell type u(b, c) ⇒ v(b, c).* By (ind), ind(d; c) is joined to d conjugated by the paths u(a, refl) ≡ u(b, c) and v(a, refl) ≡ v(b, c). Those are closed 𝒞-paths of lower dimension, so they are normal by induction, and L's `coh` composes the three.
+- *Motive a cell type u(b, c) ⇒ v(b, c).* By (ind), ind(d; c) is joined to d conjugated by the paths u(a, refl) ≡ u(b, c) and v(a, refl) ≡ v(b, c). L's `coh` composes the three. *(Corrected 2026-12-23: these paths have the same dimension as ind(d; c), not a lower one. They are normalized by recursion on the open terms u and v, `lemma-p-normalization-check-2026-12-23.md` §2.)*
 - *Motive a path type.* The same, for |·|, and paths with the same ends and image are joined.
 
 The comparison cells here are again (ind) terms at 𝒞-motives, so they are in 𝒞.

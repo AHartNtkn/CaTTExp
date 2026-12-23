@@ -12,12 +12,12 @@ Three statements, over the present rules:
 
 | | Result |
 |---|---|
-| (PC) ⇒ (W) ⇒ (H) | yes (§§3, 4) |
+| (PC) ⇒ (W) | yes (§4) |
 | (H) ⇒ (W) | **no.** (H) is true in the models 𝒱_𝔛 for *every* ∞-topos 𝔛, and (W) fails in one of them (§2) |
 | (W) ⇒ (PC) | **no** (§4) |
-| Is (H) derivable? | It is derived from one true sentence of arithmetic, (σ), of the form "for all numbers there is a number" (§3a). Whether the kernel proves (σ) is the only thing left |
+| Is (H) derivable? | **yes** (§3a, Theorem 9), from the truncated case and a form of Whitehead's theorem that is derivable: the one for groupoids given by a list of cells (Theorem 7) |
 
-So untruncated H3 needs neither Whitehead's theorem nor the convergence of Postnikov towers. It needs no principle about groupoids at all. Nothing found here is a reason for a new rule.
+So untruncated H3 needs neither Whitehead's theorem nor the convergence of Postnikov towers. It needs no new principle at all. Nothing found here is a reason for a new rule.
 
 ## 1. The form of (H)
 
@@ -65,36 +65,58 @@ For m in ℕ let Sp[m] ⊂ ℓ\*Δ[m] be the presheaf on 𝕆 with the points 0,
 
 *Proof.* By Proposition 4 it is enough to have r_m, and by the condition it is enough to look at points and arrows. Let G be the groupoid of the arrows of R_m from i to j. The target of r_m there is ⊤ if i ≤ j, and empty otherwise. The k-truncation of the arrows of R_m is again category-like, by the argument of Lemma 5 of `opetopic-structures-are-algebras.md`: a composition into a k-truncated family extends in one way along a k-connected map. So it is the free one among those with k-truncated arrows. For those (H) is derived, so it is ℓ\*Δ[m]. So ‖G‖ₖ is ⊤ or empty, for every k. By (W), G is so too. ∎
 
-*What this leaves.* The kernel proves that G is k-connected for every number k. What is asked is that G is contractible. For a general groupoid that step is (W), and it fails. But G is not general: it is glued from countably many cells, given by a list.
-- *With dependent choice for sequences it follows* (a sketch). G is the colimit of finite stages G_s. A map from a finite complex to a groupoid that is k-connected for all k is merely constant, and by finiteness it is so at some later stage. Choose such stages one after another, with the homotopies. A sequential colimit of constant maps is contractible.
-- *Without choice* one wants the homotopies by a formula, or by a search through codes for them. In spaces they exist. A formula would be a proof of (H) in the kernel. One way to look for it: pair the cells of ℓ\*Δ[m] outside Sp[m] so that each pair is added by a map S(o) → o, or by a map that Lemma 1 allows. An arrow i → j goes with the opetope that composes i → i + 1 → … → j. A 2-dimensional opetope that is not one of these is a source of a 3-dimensional one, whose other sources are the chosen ones for its own sources, and whose target is the chosen one for its target. In dimension 3 the two ways around a cell are two pastings with a common composite, and I have not found the rule for all dimensions.
+*What this leaves.* The kernel proves that G is k-connected for every number k. What is asked is that G is contractible. For a general groupoid that step is (W), and it fails. But G is not general: it is glued from countably many cells, given by a list. §3a uses this.
 
-## 3a. It is a sentence of arithmetic
+## 3a. The proof: Whitehead's theorem for groupoids given by lists
 
-*Added the same day.* The step from "k-connected for every k" to "contractible" is a homotopical principle for a general groupoid. For one that is given by a list of cells it is a search.
+*Added the same day. It replaces a first version, which reduced (H) to a sentence of arithmetic. That sentence is now proved.*
 
-**Coded simplicial sets.** Let Y be a simplicial set whose simplices are numbers, with decidable membership and computed faces and degeneracies. |Y| is its realisation, a groupoid made as a first structure. A *coded map* from a finite simplicial set A to Y is a simplicial map from an iterated subdivision of A to Y. It is a finite list, so it is a number. It gives a map |A| → |Y|. A *coded sphere* is one from ∂Δᵏ, and a *coded filling* of it is one from Δᵏ that restricts to it, after further subdivision of ∂Δᵏ.
+The step from "k-connected for every k" to "contractible" is a homotopical principle for a general groupoid. For one that is given by a list of cells it is a theorem.
 
-> **Proposition 6.** Suppose that for every coded sphere of Y, in every dimension k ≥ 0, there merely is a coded filling. Then |Y| ≃ ⊤.
+**Coded simplicial sets.** Call a simplicial set Y *coded* if its simplices are numbers, with decidable membership and computed faces and degeneracies. |Y| is its realisation, a first structure and a groupoid. A map from a finite simplicial set to Y is a finite list, so it is a number. So path objects and loop objects of coded Kan complexes are coded.
 
-*Proof.* Whether a number is a filling of a given sphere is decidable. So the least one exists, and there is a *function* from spheres to fillings: no choice is used. For k = 0 it gives a point y₀. List the non-degenerate simplices of Y so that faces come first. Define a contraction to y₀ by recursion on this list: at a simplex of dimension k, the simplex itself, the contraction on its boundary and y₀ make a coded sphere of dimension k in Y, and the chosen filling is the contraction there. The recursion is one on numbers, with codes as values. All together it is a coded map from the cone on Y to Y, stage by stage, with each stage extending the one before. So its realisation is a homotopy from the identity of |Y| to a constant map. ∎
+*Search.* If for every x in ℕ there merely is a y in ℕ with a decidable property P(x, y), the least one gives a function. No choice is used. So a coded Kan complex has a function that fills its horns.
 
-**The complex B.** Fix m. Start with Sp[m] and attach, for each coded map into what is there already, the cells for S(o) → o, and those for the codiagonal o ⊔_{S(o)} o → o and its iterates, as mapping cylinders. Do this for all of them in turn, countably often. This gives a presheaf B on 𝕆 with values in coded simplicial sets, with maps Sp[m] ⊂ B → ℓ\*Δ[m]. For an opetope o and a point p of (ℓ\*Δ[m])ₒ, let B(o)_p be the part of B(o) over p. Let
-
-> **(σ)** For all m, o and p, every coded sphere of B(o)_p has a coded filling.
-
-(σ) has the form "for all numbers there is a number such that", with a decidable condition.
-
-> **Theorem 7.** The kernel derives (H) from (σ), and (σ) is true.
+> **Lemma 6.** Let p : E → Y be a Kan fibration of coded simplicial sets.
+> 1. |E| → |Y| has the fibre |E_y| at a vertex y, and |–| keeps pullbacks along p.
+> 2. If all spheres in the fibres have fillings, relative to p, then |E| ≃ |Y|.
+> 3. If Y is Kan and y₀ a vertex, then the groupoid of paths from y₀ to y₀ in |Y| is |ΩY|.
+> 4. If Y is Kan, ‖|Y|‖₀ is the quotient of the set Y₀ by the relation "there is an edge".
 
 *Proof.*
-- *(H) from (σ).* For every category-like X, restriction Map(|B|, X) → Map(Sp[m], X) is invertible: each cell that is attached is one for which X has unique extensions, and |B| is the sequential colimit of the attachments. By (σ) and Proposition 6, |B|(o)_p ≃ ⊤ for all o and p, so |B| → ℓ\*Δ[m] is invertible. So Map(ℓ\*Δ[m], X) ≃ Map(Sp[m], X) for all category-like X. That is what the proof of Proposition 4 uses.
-- *(σ) is true.* In spaces, B is category-like, since by simplicial approximation every map from the finite S(o) into B is coded, at some stage. So Sp[m] → B is the map to the free category-like presheaf. By Theorem 2 for spaces, ℓ\*Δ[m] is that one too. So B(o)_p is contractible, and its coded spheres have fillings, again by simplicial approximation. ∎
+1. |E| is the colimit of the |E_s| over the simplices s of Y, with E_s the pullback of E along s. The inclusion of the fibre at a vertex of s into E_s is a homotopy equivalence, with the homotopies made from the function that fills horns. So all transitions |E_s| → |E_s′| are invertible, and descent at ≡ gives a family over |Y| with these fibres. The colimit is over a set of codes, so it is a first structure of the usual kind.
+2. The filling function gives a section and a homotopy, simplex by simplex.
+3. Apply 1 to the path fibration, whose total object is contractible by 2.
+4. A map from |Y| to a set is a map from Y₀ that agrees at the ends of the edges. For a Kan complex the relation is an equivalence relation. ∎
 
-**What this means.** (H) asks for no principle about groupoids at all. The only question left is whether the arithmetic of the kernel proves the true sentence (σ).
-- *An explicit rule for the fillings* (the pairing at the end of §3) would prove it with nothing further.
-- *Otherwise,* the proof that (σ) is true is ordinary mathematics about countable simplicial sets. It can be done with codes, on the level of sets. For a sentence of this form a classical proof in Peano arithmetic gives a constructive one (Friedman's translation), so excluded middle is not an obstacle if the proof is arithmetical. That it is arithmetical is to be checked: the use of Theorem 2 for the finite pieces of B, for each fixed dimension k of the sphere, uses only a k-truncated case.
-- *In contrast,* the groupoid (⊤, 𝕊) on which (W) fails is not given by any list of cells, so Proposition 6 does not speak of it.
+> **Theorem 7.** Let Y be a coded simplicial set. If |Y| is k-connected for every k in ℕ, then |Y| ≃ ⊤.
+
+*Proof.* Attach fillings for all horns, countably often. This gives a coded Kan complex Z, and |Y| → |Z| is invertible, since attaching along a horn changes nothing.
+- *Claim, for every k:* if Z is a coded Kan complex and |Z| is k-connected, then each map ∂Δʲ → Z with j ≤ k + 1 extends to Δʲ. *Induction on k ≥ −1.* For k = −1, |Z| is merely inhabited, so Z₀ is. For k = 0, by Lemma 6.4 and the effectiveness of quotients of sets (`descent-and-what-it-gives.md` §4.10), any two vertices merely have an edge. For k + 1, |ΩZ| is k-connected at each vertex by Lemma 6.3, so the claim holds for ΩZ. By the usual argument in a Kan complex, a sphere in Z can be moved to one with all faces but one at the base point, and that is a sphere in ΩZ of one dimension less.
+- So all spheres in Z have fillings, merely, and by search there is a function that gives them. By Lemma 6.2, |Z| ≃ ⊤. ∎
+
+*So a groupoid given by a list satisfies (W).* The groupoid (⊤, 𝕊) on which (W) fails is given by no such list. The countable case needs no choice, because fillings are numbers.
+
+**The free category-like family is given by a list.** Fix m. Start with Sp[m] and solve, countably often, all lifting problems in coded simplicial presheaves on 𝕆 of these two kinds, by attaching cells:
+- (a) o × Λ ∪ ∂o × Δᵏ → o × Δᵏ, for a horn Λ ⊂ Δᵏ;
+- (b) o × ∂Δᵏ ∪ S(o) × Δᵏ → o × Δᵏ, for o of dimension ≥ 2.
+
+Each problem has a finite source, so it is a number, and it occurs at a finite stage. Call the result B. It has a map to ℓ\*Δ[m], as that is a category-like family of sets.
+
+> **Lemma 8.** |B| is R_m. Its points are 0, …, m, and its arrows from i to j are the realisation of a coded simplicial set.
+
+*Proof.*
+- *Maps out.* Every cell attached in (a) or (b) is one along which maps to a category-like X extend in exactly one way. So Map(|B|, X) ≃ Map(Sp[m], X).
+- *|B| is category-like.* By (a), restriction from o to ∂o, and so to every part of ∂o, is a Kan fibration of the values of B. So by Lemma 6.1 the value |B(S(o))| is the limit of the |B(o′)| over the faces in S(o), as S(o) is glued from its faces one at a time. By (b) and Lemma 6.2, |B(o)| → |B(S(o))| is invertible.
+- *Points.* No cell of (b) adds a point, and those of (a) at a point add contractible pieces. ∎
+
+> **Theorem 9.** r_m : R_m → ℓ\*Δ[m] is invertible for every m. So **(H) is derived**: Segal families of groupoids and category-like opetopic types are the same, with no truncation.
+
+*Proof.* Let k be in ℕ, and let P be the family o ↦ ‖R_m(o)‖ₖ, over the set of the points. P is again a presheaf on 𝕆. R_m(o) is a sum, over the possible points, of finite products of arrows of R_m (§1). Truncation keeps finite products and sums over a set, for k ≥ 0. So P is category-like, with k-truncated arrows. By §1 it is ℓ\* of a Segal family Z. Maps from P to a category-like X with k-truncated arrows are maps R_m → X, so maps Sp[m] → X. So Z is the free Segal family on Sp[m] among those with k-truncated arrows. That is Δ[m], whose arrows are sets. Hence the k-truncation of the arrows of R_m from i to j is ⊤ for i ≤ j, and is empty for i > j.
+
+This holds for every k. By Lemma 8 and Theorem 7 the arrows of R_m from i to j are ⊤ for i ≤ j. For i > j they are empty. So r_m is invertible at points and at arrows. Both sides are category-like, so it is invertible. Now use Proposition 4. ∎
+
+*What was used about truncated types:* (H) with k-truncated arrows for k a variable, that is Theorem 1 of [`opetopic-tower-of-a-category.md`](opetopic-tower-of-a-category.md) with Theorem 9 of [`free-operads-and-slices.md`](free-operads-and-slices.md). Both are unread. Theorem 2 above, about 𝒱_𝔛, now also follows from this one, as the kernel is sound there.
 
 ## 4. (W) and (PC)
 
@@ -114,11 +136,11 @@ For m in ℕ let Sp[m] ⊂ ℓ\*Δ[m] be the presheaf on 𝕆 with the points 0,
 
 | Item | State | Owner |
 |---|---|---|
-| (σ) in the arithmetic of the kernel: by an explicit pairing of cells, or by checking that its ordinary proof is arithmetical (§3a) | open | "Check the strict inner interchange proof" |
+| A reading of this note and of the two it uses | requested | the coordinator |
 
 ## 7. To be read
 
 1. Theorem 2, step 1: that the derived theorems, used in Fun([1], 𝒮), give that ℓ\* is fully faithful.
 2. Lemma 1 and Proposition 4.
 3. Proposition 5: that the truncation of R_m is category-like.
-4. §3a: Proposition 6, and that B has unique extensions into every category-like X.
+4. §3a: Lemma 6.1, the induction in Theorem 7, and Lemma 8. These carry the proof.

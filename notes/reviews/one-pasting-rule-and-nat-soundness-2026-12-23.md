@@ -60,3 +60,9 @@
 | One pasting rule, coherence case with cells | the ordinary rule | Proposition 1 with Lemma 2, (higher) and (shape) (`brep-without-higher-cells.md` §2, unchecked) |
 | c : X ≡ Y between objects in contexts | completeness of C | — |
 | (nat), (nat-β) | ∞-natural transformations have unit laws | parametricity of terms over a variable structure (Theorem R's argument, for the new formers) |
+
+## 5. Should these rules exist? (standard 14)
+
+- **One pasting rule.** Yes. It is not an addition. It replaces the former f ∘ ⟪L, g, R⟫, slot actions, (SLOT-coh) with (P1)–(P4), and the last-gap restriction of (eqv) by CaTT's one rule over a wider class of contexts. Proposition 1 shows it is conservative over the old rules. It is the general case of which the old clauses were instances, which is the direction standard 14 asks for.
+- **(nat) and (nat-β).** Yes, on results wanted. (nat) gives the left fold as reverse then right fold, cells for opaque definitions, and the Yoneda use of generalised elements (§2.3, items 1–3). None of these needs a nonstandard model. (nat-β) is needed for canonicity: without it the circle example leaves a loop undetermined. It is the same repair as (coh-β), so it is not a new kind of clause. N1 is a gap in an argument, not in the rule.
+- **The first/last direction.** Coinductive objects are wanted by the default to the most general version, and they come from the same rule. A rule identifying coinductive invertibility with ≡ (§3) should *not* exist. It would be false in C, and nothing wanted needs it.

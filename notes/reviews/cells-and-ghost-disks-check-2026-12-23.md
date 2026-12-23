@@ -68,3 +68,44 @@ The first bullet "(universal) at ≡ holds" holds.
 |---|---|
 | GD-1, GD-2 and the presentability step in `cells-and-ghost-disks.md` §2.5 | its author, "Find what was smuggled into the kernel" |
 | GD-3 | done here |
+
+## Addendum: §2.6, the reduced power 𝔐 = Ind(𝒵₀) (PR 3426)
+
+*Read at the coordinator's request. The step to test was item 4: every fibration of 𝔐 is a filtered colimit of fibrations taken at each n.*
+
+**Verdict: §2.6 holds.** Item 4 holds with three write-ins (RP-1 to RP-3). None of them changes the result. Item 4 also gives what GD-2 asked for in 𝒲: in 𝔐, last structures with the source N ×_P X exist (RP-4).
+
+**Item 3, (cells) fails.**
+- A compact W → ℕ = ⊔ ⊤ factors through a finite sum, and in 𝒵₀ a map to a finite sum splits W at each n. So Cell(X) is the formal sum of the Core([Dᵏ, X]), and Cell(f) is invertible iff it is for each k.
+- Core([Dᵏ, X]) is the space of k-cells. For n > k the collapse S → Dⁿ is bijective on k-cells, and these bijections are compatible with δ : D^{n+1} → Dⁿ.
+- S → Dⁿ is never invertible.
+
+Right.
+
+**Item 4, step 1: fibrations are filtered colimits.** Right in substance.
+
+- **RP-1.** "Compact among fibrations" needs two facts that the note does not state.
+  - Filtered colimits of fibrations along maps of fibrations are fibrations in 𝔐. This holds because T E, L and Q are finite limits with [I, –] and [D², –], and these commute with filtered colimits. The reason is that I ⊗ – and D² ⊗ – preserve 𝒵₀, so the levelwise cotensor is the cotensor of 𝔐. Inv(P) passes to filtered colimits.
+  - T Y_i is free over A_i. A map into T E over A needs the free fibration over a common base. Use Y_i ×_A [I, A], or work in the category of fibrations over varying bases, where T Y_i is free on the arrow Y_i → A_i, which is compact in Ind.
+- **RP-2.** "E is T E with one 2-cell inverted" is right. α ⊣ η over A, with counit 1, so maps out of T E[ρ⁻¹] are the maps g with g ▹ ρ invertible. These factor uniquely through α, because α ▹ ρ is invertible by a triangle law. The same holds with a parameter W ⊗ –. The cell is vertical over A, since both maps have the same cod. So the coinverter at a stage is the pushout T Y ⊔_{TTY × I} (TTY × J) of fibrations over one base along maps of fibrations, and Proposition B applies at each n. The note says "by Proposition B" without the reduction to one base. Write it in, as above.
+- The stage diagram exists because Ind(𝒵₀)^K ≃ Ind(𝒵₀^K) for a finite K, and 𝒵₀ → 𝔐 preserves finite colimits (HTT 5.3.5.14).
+
+**Step 2: maps over A.** Right. Present the whole finite diagram E₀ → A ← E₁, with h, as one Ind-object, so that the bases are shared.
+
+**Step 3.**
+- **RP-3.** "So G_→(h) is a fibration" needs the transitions G_→(h_k) → G_→(h_{k′}) to be maps of fibrations, so that RP-1 applies. They are, by `descent-single-rule-soundness.md` §2, steps 1 to 4 (each transition is Φ(u₀, u₁, σ)), applied at each n.
+- The ends: right.
+
+**Item 5, descent at ≡ fails.** Right. ΩS¹ is the constant sequence (ℤ). It has the point (n)_n, which the formal sum ⊔_ℤ ⊤ lacks.
+
+**RP-4, last structures with the source N ×_P X.** Pullback along a fibration N → P preserves colimits in 𝔐:
+- filtered colimits, since they commute with pullbacks in Ind;
+- finite colimits, since by item 4 N is a filtered colimit of fibrations of 𝒵₀, along which pullback preserves finite colimits at each n.
+
+So the conclusion of §2.6 may list last structures with all their sources.
+
+**Conclusion, as it stands:** (cells) follows neither from the rules of §§2–6 and 8 with descent at →, nor (by 2.5) with a closed ⊗ and (prod) alone. A proof has to use descent at ≡ or (img). (img) is unchecked in both models.
+
+| Item | Owner |
+|---|---|
+| RP-1 to RP-4 in `cells-and-ghost-disks.md` §2.6 | its author, "Find what was smuggled into the kernel" |

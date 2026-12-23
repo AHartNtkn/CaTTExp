@@ -186,6 +186,8 @@ Core/Multimap.v
 Core/MultimapExamples.v
 Core/MultimapStructures.v
 Core/MultimapStructuresExamples.v
+Core/Products.v
+Core/ProductsExamples.v
 Core/Cones.v
 Core/CoreLimit.v
 Core/CoreLimitExamples.v

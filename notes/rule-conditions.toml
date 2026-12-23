@@ -493,19 +493,19 @@ conditions = [
 
 [[rule]]
 name = "effective"
-read = "c703d0c546db"
+read = "8d0f6406b52c"
 proof = "notes/descent-is-effectivity.md"
 proves = "> **Proposition 9.** (effective)ᴾ gives (effective)⁺ in the form of the sheet, and conversely."
 conditions = [
   { proof = "glued at the end 1 along any h : E₀ → E₁ over A, in place of L(h)", rule = "**any** h : E₀ → E₁ over A" },
-  { proof = "and that the arrows (a, 0, e) → h(e) over c are lifts.", rule = "at T = → :  the arrows e → h(e) are lifts,  Inv(P_m)" },
+  { proof = "**With P(h) this clause follows from the other two** (§2).", in = "notes/descent-one-rule.md", rule = "Inv of the maps from the given total objects into the restrictions of G_T(h)" },
   { proof = "For data F_B, F_C, e as in (DESC), let E be that colimit of the totals.", in = "notes/what-could-still-go.md", rule = "h : j*E_B → k*E_C over A **with Inv(h)**" },
   { proof = "*A general span at →* is a cylinder glued at its ends along ≡, so the cylinder and the checked case ≡ are enough.", in = "notes/descent-comparison-form.md", rule = "so the cylinder is the only base needed at →" },
 ]
 
 [[rule]]
 name = "universal"
-read = "6b55619a6274"
+read = "86813c40930b"
 proof = "notes/descent-is-effectivity.md"
 proves = "> **Proposition 2.** P(t) → E is invertible."
 conditions = [
@@ -520,6 +520,15 @@ proof = "notes/descent-is-effectivity.md"
 proves = "3. So L(h) ≃ P(h) for every h, as a pushout of the two sides of (C2)⁺. ∎"
 conditions = [
   { proof = "(C2)⁺: (A ⊗ I) ×_A E₀ is E₀ ⊗ I with its vertical squares inverted.", rule = "is E₀ ⊗ I with its vertical squares inverted, glued to E₁ along h" },
+]
+
+[[rule]]
+name = "glue-tr"
+read = "b70d8c2669a3"
+proof = "notes/descent-one-rule.md"
+proves = "> **Proposition.** The arrows M(a, 0, e) → M(a, 1, e) = h(e) are lifts."
+conditions = [
+  { proof = "namely Λ ; F, by Proposition 2 of that note for the fibration G. That Proposition uses no descent.", rule = "by comparing the two descriptions of maps out of G_→(h), as a pushout and by (universal)" },
 ]
 
 [[rule]]

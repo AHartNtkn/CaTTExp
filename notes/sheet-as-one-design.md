@@ -108,7 +108,7 @@ Thirteen rules, where descent has a type T and a sign. On the sheet now there ar
 | 5 | (img) takes g₀ : G → Core(L), and no datum of G | §1.4 there | read twice, **in the spec** (`reviews/img-without-datum-check-2026-12-23.md`) |
 | 6 | descent as the comparisons (universal) and (effective) | §2 there | read, **in the spec**. Soundness, Theorem R and canonicity carry over (`descent-forms-translation.md`) |
 | 6′ | (universal) at → only; the case ≡ follows from last structures with source N ×_P X | `universality-from-last-structures.md` | read, **in the spec** |
-| 6″ | descent is (effective) alone, for cocartesian families, with a plain pushout as the glued object. (universal) and the cartesian sign are derived | `descent-is-effectivity.md` | read three times (the form of the glued object once), **in the spec** |
+| 6″ | descent is (effective) alone, for cocartesian families, with a plain pushout as the glued object. Two clauses at both types: a fibration, with the given restrictions. (universal), the transport and the cartesian sign are derived | `descent-is-effectivity.md`, `descent-one-rule.md` | read three times (the form of the glued object once), **in the spec** |
 | 7 | cartesian descent as a sign, whatever its form | §4 here | text only. **In the spec** for the present form |
 | 8 | descent in every gap | §5 here | **not adopted**, §5 |
 | 9 | (lift) and (unit) also at an arrow between maps into a limit. This is an addition, and it restores what the published rule has | `cells-of-structures.md` §5 | **in the spec.** Read; Theorem R done; the canonicity row is argued twice, independently (`canonicity-new-kernel-assembled.md` §§17, 18) |

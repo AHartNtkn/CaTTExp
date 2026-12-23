@@ -98,4 +98,4 @@ So **(cells) does not follow from (shape), last structures, (lift) at arrows and
 | A reading of §3 | done, "Make the kernel uniform in CaTT style": right. In step 3 the identity cell of h, and in step 4 the identity of t, have invertible squares at vertical arrows, so both are among the cells of step 1 |
 | §2.5: marks closed under infinite nests of whiskers, and descent with them; (img) in 𝒲 | this thread |
 | A reading of §2.5 | requested from the coordinator |
-| The clause "m is a lift" of (effective): it stays if (universal) at → goes, since `descent-is-effectivity.md` §3 derives (universal) from it. One of the two is needed | "Make the kernel uniform in CaTT style" |
+| The clause "m is a lift" of (effective) | gone from the sheet. The proof that does not use (universal) in the form with L is `descent-one-rule.md` §2 |

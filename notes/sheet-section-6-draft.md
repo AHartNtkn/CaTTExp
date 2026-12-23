@@ -1,6 +1,6 @@
 # Draft: section 6 of the kernel sheet after the redesign
 
-*2026-12-23, ledger E34. By "Rewrite the kernel summary sheet". This is the text that will replace §6 of `spec/kernel-summary.md`. It goes in after the fibration types have left and the coherence rule over contexts with invertible cells is in (`ad-hoc-primitives.md` §4), and after the check of `brep-without-higher-cells.md`. Until then the spec is unchanged. t ≡ u, coh and Inv(t) are those of `invertible-cells-by-coherence.md` §2. Below the line is the draft, and after it a list of what it leaves out.*
+*2026-12-23, ledger E34. By "Rewrite the kernel summary sheet". This is the text that will replace §6 of `spec/kernel-summary.md`. It goes in after the fibration types have left and the coherence rule over contexts with invertible cells is in (`ad-hoc-primitives.md` §4), and after the check of `brep-without-higher-cells.md`. **In the spec since 2026-12-23:** signatures and cones as contexts, sources over the apex, the core, no labels and no filler tables. **Not in:** the rules (shape) and (shape-η), and leaving out (higher), which wait for the check of `brep-without-higher-cells.md` §2, and any change to the binder, which waits for the choice between the designs in `ad-hoc-primitives.md` §2.3. t ≡ u, coh and Inv(t) are those of `invertible-cells-by-coherence.md` §2. Below the line is the draft, and after it a list of what it leaves out.*
 
 ---
 

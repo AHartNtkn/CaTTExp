@@ -2,6 +2,8 @@
 
 *2026-12-23. Assembled by "Build comparison cells for closed binders" (CCB) at the coordinator's request, from the notes cited. Nothing here is new mathematics. It is a statement and a ledger of what it rests on, so that once `syn-pair-algebraic-gluing.md` §9 is checked, we can say exactly what is proved. Ledger: S104.*
 
+> **Status after both readings of §9 (2026-12-23): the theorem is not proved.** Lemma P (G1-b) is open. The second reading (`reviews/syn-pair-lemma-p-second-reading-2026-12-23.md`) finds that its statement contains C5⁺ when the site has all terms, and that the proof does not cover its own comparison cells when the site has only the listed formers. The first reading (`reviews/lemma-p-check-2026-12-23.md`) found one gap and no circularity. The repair, Lemma P_𝒞, is being written by CCB.
+
 ## 1. The statement
 
 The kernel is the one without marks: `kernel-without-marks.md` (N) §§1.1–1.2 as revised, with the rule sheet `kernel-without-marks-rules.md` (R) §3. Invertibility is the type t ≡ u, with refl, (path), (ind) and comp. There is no mark judgment. The labels `inv`, `ps` and `mix` occur only in signatures.
@@ -67,19 +69,19 @@ R10, and through it T3's Q4, need Gl to carry the slot structure coherently. The
 | # | Input | Where | Status | Owner |
 |---|---|---|---|---|
 | G1-a | *Rectification:* E_D is an object of Pair, as an algebra over the contractible operad of planar pasting contexts | `kernel-soundness.md` §57.1; outbox `conjectures/outbox/contractible-planar-pair-operads.md` | **open**. Undirected part argued (`slot-coherence.md` §4; Proposition U, PR 2715, for contexts with no directed cells); directed part reduced to a rectification statement | "Prove the whole kernel sound" |
-| G1-b | *Algebraic gluing:* Gl as a T_slot-model over E_D, with no Pair target, reduced to Lemma L and then to **Lemma P** (probe coherence) | `syn-pair-algebraic-gluing.md` §§1–3, 9 | **argued**. Cellularity and definable objects checked (PR 2664); §9 with §9.5 under two independent readings | CCB |
-| G1-b.1 | Lemma P ⇐ RC for strong Steiner contexts | `relative-coherence.md` §7.15; ledger D3 (r8 Response 18, r9 Response 15) | proved/checked | — |
+| G1-b | *Algebraic gluing:* Gl as a T_slot-model over E_D, with no Pair target, reduced to Lemma L and then to **Lemma P** (probe coherence) | `syn-pair-algebraic-gluing.md` §§1–3, 9 | **open**. Cellularity and definable objects checked (PR 2664). Lemma P is not proved: `reviews/syn-pair-lemma-p-second-reading-2026-12-23.md` §1. Needed: Lemma P_𝒞 there | CCB |
+| G1-b.1 | RC for strong Steiner contexts, used by Lemma P | `relative-coherence.md` §7.15; ledger D3 (r8 Response 18, r9 Response 15) | proved/checked | — |
 | G1-b.2 | (CEN): the residual by a probe is the lax cotensor | spec §8.0 item 3; `residual-beta-gap.md` §§3.2–3.4 | proved/checked | — |
-| G1-b.3 | Naturality of terms over (X, f) along rec maps | `reviews/conservativity-reduction-check-2026-12-23.md` §6 | proved/checked | — |
-| G1-b.4 | Campion: monoidally suitable site, Day convolution and reflection | arXiv:2311.00205, Def. 3.1, Ex. 3.2, Thms 3.3–3.4, Cor. 3.5 | literature | — |
+| G1-b.3 | Naturality of terms over (X, f) along rec maps | `reviews/conservativity-reduction-check-2026-12-22.md` §6 | proved/checked | — |
+| G1-b.4 | Campion: monoidally suitable site, Day convolution and reflection | arXiv:2311.00205, Def. 3.1, Ex. 3.2, Thms 3.3–3.4, Cor. 3.5 | literature, with the argument of `reviews/syn-pair-lemma-p-second-reading-2026-12-23.md` §5, since S_Θ is not closed under subcomplexes | — |
 
 ## 3. What can be said today
 
 - **Proved and checked, conditional on G1:** the theorem of §1, for the kernel without marks. The only conditions are G1, the write-in of W-1 and W-2 (T2), and the unread additions R12.
-- **If §9 of `syn-pair-algebraic-gluing.md` passes both readings:** G1 holds by route b. The theorem is then proved at argument level, independently checked throughout, apart from:
+- **If Lemma P_𝒞 is proved and checked:** G1 holds by route b. The theorem is then proved at argument level, independently checked throughout, apart from:
   - T2's write-in;
   - R12, which needs one reading.
-- **If §9 fails:** G1 rests on route a, which is open, with its outbox prompt.
+- **If it fails:** G1 rests on route a, which is open, with its outbox prompt.
 
 **What the theorem does not cover:**
 - opaque definitions without unfolding (their corollary unfolds them, §40.2 (e));
@@ -88,6 +90,6 @@ R10, and through it T3's Q4, need Gl to carry the slot structure coherently. The
 
 ## 4. Checks still needed, in order
 
-1. `syn-pair-algebraic-gluing.md` §9 with §9.5. Readers: "Prove the whole kernel sound" and "Find unbiased rules for the kernel". The first places to look are step 3 case 3 and (NF-coherent). On contexts with no directed cells, it should agree with Proposition U (PR 2715).
-2. `canonicity-without-marks.md` §8 (R12): one reading.
+1. The repair of `syn-pair-algebraic-gluing.md` §9 (Lemma P_𝒞), when it is written. Reader: "Find unbiased rules for the kernel", and one more. §9 as it stands was read twice, see the box at the top. On contexts with no directed cells, it should agree with Proposition U (PR 2715).
+2. `canonicity-without-marks.md` §8 (R12): one reading, by someone other than its author, "Find unbiased rules for the kernel".
 3. W-1 and W-2 written into `hr-without-a-rule.md` by its author, then a short reading.

@@ -1,6 +1,6 @@
 # Which rules of the kernel are really primitive
 
-*2026-12-23, ledger E32. By "Check the strict inner interchange proof", at the coordinator's request. It takes `spec/kernel-summary.md` as it stands, and assumes the reductions now being read: (LOC-fib) derived, and marks replaced by the type t ≡ u (S101). It builds on `reviews/kernel-smuggling-review-2026-12-22.md` and `kernel-shortcuts.md`. By hand, argument level. **§§2–4 checked** in `reviews/primitive-rules-s2-4-check-2026-12-23.md`: correct, with P1–P3 applied; the last part of §4 (sheaf models) and the first part of §5 are checked in `reviews/primitive-rules-s4-end-s5-check-2026-12-23.md`, with S1–S3 applied. §1 and §§5.1–5.5 are unchecked.*
+*2026-12-23, ledger E32. By "Check the strict inner interchange proof", at the coordinator's request. It takes `spec/kernel-summary.md` as it stands, and assumes the reductions now being read: (LOC-fib) derived, and marks replaced by the type t ≡ u (S101). It builds on `reviews/kernel-smuggling-review-2026-12-22.md` and `kernel-shortcuts.md`. By hand, argument level. **§§2–4 checked** in `reviews/primitive-rules-s2-4-check-2026-12-23.md`: correct, with P1–P3 applied; the last part of §4 (sheaf models) and the first part of §5 are checked in `reviews/primitive-rules-s4-end-s5-check-2026-12-23.md`, with S1–S3 applied. §§5.1–5.4 are checked in `reviews/full-mark-2026-12-23.md` §5, with its precisions applied. §1 and §5.5 are unchecked.*
 
 **New here:**
 1. **(GLB) on the left parameter is derivable** (§2), from (tr-lift), (G-abs) and one certificate. If (CONN) is kept, no form of (GLB) is left in the kernel.
@@ -70,9 +70,13 @@ This gives the left half of (GLB). For t : (A, W′ ▸ Z), take θ := the squar
 | **(CONN)** | (GLB) on both sides | two closed marks, and no premise with restricted parameters. The better one |
 | (GLB) on the right | (CONN), (GLB) on the left | `connection-marks.md`. But step 1 here needs the minimum connection, so the order must be: right (GLB), connections, then this claim |
 
+**Step 3 without (G-abs)** (`g-abs-uses.md` §5, Corollary 3, unchecked): FULL turns the premise at a generic pair of points into an object, and the template then needs no family over Core(T).
+
 **Decision: keep (CONN) and drop (GLB) on both sides** (recommended by the check, and I agree). `connection-marks.md` stays as a theorem: right (GLB-Σ) implies the two marks. No rule changes because of it. Both cannot go by these arguments, since step 1 needs the mark of min, and its other source, the target clause at (1, 1), comes after (EQ-pt).
 
-**Uses of the left form that the claim covers:** `eq-pt-derivation.md` Step 4; (GRPD-intro-rel) (E27); `grpd-k-cotensor.md` item G (iv); `k-core-closure.md` K1, whose citation of (SUB-uni) is stale, since SUB is no longer a rule.
+**(EQ-pt) no longer uses (GLB)** (2026-12-23, `eq-pt-derivation.md` Step 4).
+
+**Uses of the left form that the claim covers:** (GRPD-intro-rel) (E27); `grpd-k-cotensor.md` item G (iv); `k-core-closure.md` K1, whose citation of (SUB-uni) is stale, since SUB is no longer a rule.
 
 **Open (Q):** is the mark of min derivable without (CONN) and without (GLB)? A disproof needs a model.
 
@@ -113,6 +117,8 @@ So neither (G-abs) nor point detection follows from the other rules. **Open:** a
 
 So a model with (tr-lift) and without (G-abs) has to be of another kind, or has to fail at untruncated G. Topoi that are not hypercomplete are the first candidate. The argument is not a derivation, because Δ Γ G is not an object that the kernel can form.
 
+**At untruncated G there is a model that separates them** (`g-abs-uses.md` §6, unchecked): ω-categories in parametrized spectra.
+
 ## 5. FULL
 
 Let c(x) be tested by `inv`. Write G ⊆ Core(L) for the locus where c is `inv`. If c is a family over Core(L), by (G-abs), then G is a limit. The full image of G → L is an initial model:
@@ -135,6 +141,8 @@ The entries are allowed: d has a `lim` source, and its base part is an identity.
 - a map h into I × D lifts to V iff (h ; ρ) is `inv`, for every source of h;
 - V → I × D is monic and fully faithful.
 
+*Why ρ is ps.* ρ_d f at (s, t) is f(min(max(d, s), t)). The map (d, s, t) ↦ min(max(d, s), t) is a map I × I × I → I, by (CONN) and (×-out), and evaluation of D = [I, Y]^♮ is a map out of the product D × I. So ρ is a map out of a product. No `grpd_1` datum is used.
+
 So V has the mark at maps by construction. The rest of the proof of (4) is unchanged. The fibre at 0 is Y, the fibre at 1 is D, and R_d f lies in V because min(d, min(d, t)) ≅ min(d, t). Since the mark is at maps, Step 1 is no longer needed in (4).
 
 *Formula (1).* The other use is
@@ -146,9 +154,9 @@ So V has the mark at maps by construction. The rest of the proof of (4) is uncha
 **5.2 (Ends) is an instance of (FULL-mark).** Take L := I and G := ⊤ ⊔ ⊤ → Core(I), the two ends. G is monic over Core(I), because the ends are monic and disjoint (`collage-rule.md` §4.1, Lemma 4, step 2, without FULL). Let J → I be the full image of G.
 1. Both ends lift to J. The arrow between them lifts by full faithfulness. So the recursion of I gives r : I → J, and I → J → I is ≅ 1 by the uniqueness of the recursion.
 2. J → I is fully faithful, hence monic, without (EQ-pt). A monic map with a section is `inv`. So J ≃ I.
-3. (FULL-mark) for J says that every point of J comes from G. So every point b of I comes from ⊤ ⊔ ⊤. The coproduct splits ⊤ along it, and this is (Ends). ∎
+3. (FULL-mark) for J says that every point of J comes from G. So every point b of I comes from ⊤ ⊔ ⊤. Coproducts are universal, by DESC₀, so ⊤_b ×_I (⊤ ⊔ ⊤) is the coproduct in (Ends). It is monic over ⊤ and has a point, so it is ≃ ⊤, and this is (Ends). ∎
 
-**5.3 Result.** The order is: (FULL-mark) for full images of monic G → Core(L), then (Ends), then (EQ-pt), then (FULL-uni). There is no circle. So, for tests by `inv` whose locus G is an object over Core(L), and given the other rules, FULL is equivalent to
+**5.3 Result.** The order is: (FULL-mark) for full images of monic G → Core(L), then (Ends), then (EQ-pt), then (FULL-uni). There is no circle. So, for tests by `inv` whose locus G is an object over Core(L), and given the other rules, (G-abs) included (it forms G), FULL is equivalent to
 
 > **(FULL-mark)** Let G → Core(L) be monic, and J → L the full image of G → L. Then every generic point of J comes from G.
 
@@ -167,6 +175,6 @@ In the other direction, apply FULL to the test "the fibre of G over x → ⊤ is
 | (G-abs): what still needs it, and whether it can go | this thread, `g-abs-uses.md` |
 | (GLB) and (CONN): one change of the spec once §2 and `connection-marks.md` are read | "Derive groupoid marks from the core" |
 | C2(⟦D¹⟧) from the rules, which would remove (DESC-univ) | "Extend classifiers and fibration colimits" (S59), proposed |
-| (FULL-mark) for a full image, by proof or countermodel | "Find unbiased rules for the kernel" |
+| (FULL-mark) for a full image, by proof or countermodel | "Review the conservativity reduction proof" |
 | (Ends) without FULL, and the loci G for tests by `cocart` and `cart` (§5.4) | this thread |
 | (C1′) at W = ⟦D¹⟧ | this thread |

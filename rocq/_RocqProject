@@ -181,3 +181,16 @@ Kernel/IndExamples.v
 Kernel/GlobeTensorGeneral.v
 UnifierCollapse.v
 CylinderMoves.v
+Surface/Words.v
+Surface/NormalForm.v
+Surface/WordExamples.v
+Surface/Equivalence.v
+Surface/Index.v
+Surface/Collapse.v
+Equiv/Syntax.v
+Equiv/Rules.v
+Equiv/Catt.v
+Equiv/Examples.v
+Equiv/Subst.v
+Equiv/Derived.v
+Equiv/DerivedExamples.v

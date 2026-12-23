@@ -64,6 +64,54 @@ The spec drops SUB in PR 2294, on the plan of `groupoid-core.md` §1.30. The gro
 | D8 | **R11 and R12 lose their SUB cases.** The closing conjecture is restated for FULL's hook only. W ⊗ Dᵏ⁺¹ is no longer needed for SUB-lift, but DESC still needs it | "Build comparison cells for closed binders" (R11); "Settle chapter 8's multimap judgment" (R12) | — |
 | D9 | **The k-cores T_k are not ported.** No rule reads them. Their theorem is a note (`k-core-theorem.md`) | — | — |
 
+## Kernel without marks (ledger S101)
+
+Since 2026-12-23 the spec has a type t ≡ u of invertible cells and no judgment that a cell is invertible (chapter 3). The Rocq kernel and the native checker still have the judgment. This section lists what changes, by file. It was written from the files' headers and definitions, so a part's owner may find more.
+
+**The change in one paragraph.** `Ty` gets a second arrow constructor. `refl`, `ind` with its computation cell, and `path` with its comparison become terms, and `Wit` a class of witnesses. A premise "t is `inv`" becomes two entries, c : a ≡ b and d : |c| ≡ t, checked by typing. So the judgment, the worlds, the hooks and the evidence go, and with them the obligations that every former has for marks. Labels stay as data in three places: the declaration Δ and the diagram Θ in a BREP index, and the planar context of (SLOT-coh). Each is read once, when the arity or a cone context is computed.
+
+**Start from `rocq/Equiv/`** (PR 2667): syntax, rules, sound checker, substitution and the first derived terms, for the core without formers. It is a design test with its own syntax. The work below brings its rules into `rocq/Kernel/`.
+
+### Rocq
+
+| | Files | Change | Needs | Owner |
+|---|---|---|---|---|
+| N1 | `Syntax.v`, `Subst.v`, `Weakening.v`, `Suspension.v`, `Duality.v`, `Kernel/Embed.v` | `eqv` beside `arr` in `Ty`; the terms `refl`, `ind`, `ind_comp`, `path`, `path_co`; witnesses. D(t ≡ u) := (Dt ≡ Du), and D of `path` by the derived inverse (`kernel-without-marks-rules.md` §2). `mark` keeps `inv`, `ps_mark` and `mix` as labels; `grpd` and `scheme` leave | — | "Settle the kernel mark judgment" |
+| N2 | `Kernel/Typing.v`, `Kernel/Rules.v` | Rules for N1, from `Equiv/Rules.v`: the motive is not ⋆, a and B do not mention b and c. `ok_sub` loses its mark list. In `rule`, `arity_marks`, `declared` and `is_lift` go. `required` and `lifted` go from the premises. A former declares which of its results have the witness `cmp` or `lift(i)`, as a fixed list | N1 | "Settle the kernel mark judgment" |
+| N3 | `Kernel/Worlds.v`, `Kernel/Marks.v`, `Kernel/Evidence.v`, `Kernel/Certificates.v`, `Kernel/ObjectHook.v`, `Kernel/ObjectGrades.v`, `Kernel/EndsIota.v`, `Kernel/FullMark.v`, `Kernel/SubMark.v`, `Kernel/DualMarks.v`, `Closing/Reading.v` | Remove. `Kernel/Certificates.v` is the model for the guard of (fib), so keep it as a record until fibration types are in | N2 | "Move the formalization to Rocq" |
+| N4 | `Kernel/Substitution.v`, `Kernel/Presupposition.v`, `Kernel/Fuel.v`, `Kernel/Definitions.v`, `Kernel/Registry.v`, `Kernel/Library.v`, `Kernel/Transparent.v`, `Kernel/Shared.v`, `Kernel/Dual.v`, `Kernel/DualCoh.v`, `Kernel/DualIndex.v` | Redo without worlds; most get shorter. An opaque definition shows arity and type only. `Equiv/Subst.v` has the substitution cases for the new terms | N2, N3 | "Move the formalization to Rocq" |
+| N5 | `DesInterfaces.v`, `DesArity.v`, `DesHeads.v`, `DesComposition.v`, `DesIdentity.v`, `Kernel/Ind.v`, `Kernel/IndExamples.v`, `CylinderMoves.v`, `Design/InvertibleCells.v` | (DES) and (CYL-ind) stop being formers. Their content is derived from (ind) and (path), as in `Equiv/Derived.v`. The lemmas of the last two files are the proofs to turn into kernel terms: closure under composites, Gray cells and coherences, uniqueness of inverse data, pseudo cells | N2 | "Decide whether the kernel needs marks" |
+| N6 | `GrayMarks.v`, `GrayMarksSubst.v`, `GraySupport.v` | The side condition no longer reads marks or the (DES) shape: a coherence's context has objects and arrows, and its type has variables and coherences only. The mark rules for Gray generators become derived terms (N5) | N1 | "Build one integrated Agda kernel" |
+| N7 | `DagMarks.v`, `DagOperations.v` and the other `Dag*.v` that carry marks | The certificates for (coh) need no marks. Keep the pure-CaTT checker, drop the mark tables | N6 | "Build one integrated Agda kernel" |
+| N8 | `Kernel/Brep*.v`, `Kernel/Cones.v`, `Kernel/BrepPhi*.v`, `Kernel/Lift.v`, `Kernel/LiftCone.v`, `Kernel/GlobeTensor*.v` | Labels stay in the index, and in the row records of `LiftCone.v`: without the labels of its cone a directed cone would pass for a pseudo limit (`reviews/grpd-items-under-equiv-check-2026-12-23.md`, F2). `op_arity` and `cone_ctx` add the two entries of Inv for each label (`ps` and `mix`: of Inv(□)), and the legs give them. Comparisons have the witness `cmp`, lifts `lift(i)`. The table of allowed labels with the condition on base parts goes in **together with** the labels: without it an `inv` label on an operation identifies objects | N2; □ needs N9 for gaps | "Encode BREP at general diagrams and its inverse laws" |
+| N9 | `Kernel/Gap.v`, `Kernel/GapMarkExamples.v`, `Kernel/Multimap*.v`, `Kernel/SlotCoh*.v` | The gap judgment goes. mix(P\|Q) is Inv(□_t), with □_t the Gray cell of spec §8.1. ≡ at multimap types, \|c\| at every gap, the witness `data` in the last gap only (the other gaps are derived). (SLOT-coh) keeps labels on cell variables of its planar context, and an instance supplies an element of Inv for each. `const` for (A1), (C1′), (CONN) | N2, N8 | "Settle chapter 8's multimap judgment" |
+| N10 | `Kernel/Full*.v` | FULL at a list of entries Inv(c(x)) and fibration types about c(x). ι, ⟨h; π⟩ with evidence in the substitution, and pr(q) in place of (FULL-mark). No condition on where x occurs | N2 | "Prove SUB's binder laws" |
+| N11 | `Kernel/GAbs*.v`, `Kernel/GrpdCotensorExamples.v` | A `grpd_1` premise becomes the two entries of its datum | N8 | "Derive groupoid marks from the core" |
+| N12 | new file for fibration types | Cocart, Cart, Dist, DistPres, CC with projections, (fib) with its guard for cell clauses too, then descent. Replaces R6 | N2, N8 | "Settle the kernel mark judgment" (fibration types), "Encode BREP β on cells and telescopes" (descent) |
+| N13 | `Kernel/Names.v`, `Kernel/ObjectGradesExamples.v`, `Kernel/ObjectHookExamples.v`, `Kernel/HookExamples.v`, `Kernel/SchemeMarkExamples.v`, `Kernel/CertificateExamples.v`, `Kernel/Sub*.v`, `Kernel/Examples.v`, `Kernel/SharedExamples.v` | `Names.v`: the names of N5 and the hook and evidence fields go. The examples of removed parts go. The others are restated | all | "Move the formalization to Rocq" |
+| N14 | `Schemes/*.v`, `Descent/*.v`, `Naturality/*.v` | `Schemes/` is a model of the scheme extension and stands as a record. `Descent/` and `Naturality/` contain statements about marked cells, to restate where N12 or R10 uses them | N12 | "Encode BREP β on cells and telescopes" |
+
+N1 and N2 come first and block the rest. N5, N6 and N10 can then run at the same time, and N8 beside them. The refused examples of today are to be kept in their new form, among them: a composite as witness `coh`, an arrow in place of l or r, motive ⋆, a cell clause of (fib) that uses the instance being defined, an `inv` label on an operation with an unlabelled base part, and a `grpd_1` sort over a base without it.
+
+### Native checker (`checker/src/`)
+
+Owner of K1–K6: "Build a runnable kernel checker and dogfood proofs".
+
+| | Files | Change |
+|---|---|---|
+| K1 | `syntax.rs` | `Ty` gets ≡; `Tm` gets refl, ind, comp, path, path° and `Wit`. `Marks`, `EvK`, `DesKind`, `TrK` go; labels stay on entries of declarations and diagrams |
+| K2 | `check.rs` | Typing for K1. Remove `has_mark`, `inv_raw`, `gray_inv`, `obj_marks`, `full_mark`, `sub_mark`, `generic_op_mark`, `trunc_kind`, `trunc_witness` and the evidence cases. FULL, BREP and descent take elements of Inv as arguments. Remove SUB and the independent η, ε⁻, β⁻ (S83, S94) |
+| K3 | `cyl.rs`, `gray.rs`, `pasting.rs`, `fill.rs`, `betacl.rs` | (CYL-ind) becomes derived terms. The Gray side condition loses its marks. Fillers and β on cells carry their entries of Inv |
+| K4 | `elab.rs`, `elab/rw.rs`, `insert.rs`, `rewrite.rs`, `parse.rs` | The elaborator takes over the decision "is this cell invertible": it builds c and d by the closure lemmas. Surface syntax stays: `f : a → b` with `inv`, and `f⁻¹`. This is the largest part, and nothing in it is trusted |
+| K5 | `kexport.rs`, `agda.rs`, `dagx.rs`, `stats.rs`, `main.rs`, `dag_export.py`, `dag_compiled.py` | Export the new terms. The Agda export stops |
+| K6 | `vignettes/*.ktt`, `bench/gen.py`, `README.md` | Re-run the vignettes and restate those that use evidence, SUB or `trunc n` |
+
+K1 and K2 should follow N1 and N2, so that the two checkers agree on the syntax.
+
+### Agda (`src/`)
+
+Nothing is redone (see the next section). The files on marks (`Gray/Marks*`, `Schemes/*`, `Binder/Mark`, `Binder/LamInvMark`, `Binder/FullMark*`, `Binder/GapMark`) describe the earlier kernel and stand as its record.
+
 ## What happens to each part of the Agda
 
 "Ported" means the Rocq version exists. "From the spec" means it will be written from the current chapters, with the Agda consulted only for how a proof goes. "Archived" means the Agda stands as the record and is not redone.

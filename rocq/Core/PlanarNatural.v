@@ -16,6 +16,8 @@ Local Abbreviation m := (unfold planar_table defs).
 
 Lemma list_free n : defs (mmh (mm_list n)) = None.
 Proof. exact (apart (mmh (mm_list n)) d_nil _ eq_refl). Qed.
+Lemma nil_free : defs (mmh mm_nil) = None.
+Proof. exact (apart (mmh mm_nil) d_nil _ eq_refl). Qed.
 Lemma psub_free a b c : defs (mmh (mm_psub a b c)) = None.
 Proof. exact (apart (mmh (mm_psub a b c)) d_nil _ eq_refl). Qed.
 
@@ -32,21 +34,23 @@ Lemma sub_rev_len vs : sub_len (@sub_rev pname vs) = length vs.
 Proof. induction vs; cbn; auto. Qed.
 Lemma map_sub_rev vs : map_sub m (@sub_rev pname vs) = @sub_rev pname vs.
 Proof. induction vs as [|v vs IH]; cbn; [reflexivity|]. now rewrite IH. Qed.
-Lemma objlist_fixed vs : vs <> [] -> map_tm m (objlist mmh vs) = objlist mmh vs.
+Lemma objlist_fixed vs : map_tm m (objlist mmh vs) = objlist mmh vs.
 Proof.
-  destruct vs as [|v [|w vs]]; [congruence|reflexivity|]. intros _. unfold objlist.
+  destruct vs as [|v [|w vs]]; [|reflexivity|].
+  { unfold objlist. now rewrite (map_head (mmh mm_nil) _ _ eq_refl). }
+  unfold objlist.
   rewrite (map_head (mmh (mm_list (length (v :: w :: vs) - 2))) _ _ eq_refl).
   - unfold sub_of. now rewrite map_sub_rev.
   - unfold sub_of. rewrite sub_rev_len, length_rev. cbn [arity len]. rewrite stars_len. cbn [length]. lia.
 Qed.
-Lemma hom_fixed vs z : vs <> [] -> map_ty m (mm_hom mmh vs z) = mm_hom mmh vs z.
-Proof. intros ne. unfold mm_hom. change (arr star (map_tm m (objlist mmh vs)) (var z) = arr star (objlist mmh vs) (var z)). now rewrite objlist_fixed. Qed.
+Lemma hom_fixed vs z : map_ty m (mm_hom mmh vs z) = mm_hom mmh vs z.
+Proof. unfold mm_hom. change (arr star (map_tm m (objlist mmh vs)) (var z) = arr star (objlist mmh vs) (var z)). now rewrite objlist_fixed. Qed.
 Lemma stars_fixed n : map_ctx m (@stars pname n) = @stars pname n.
 Proof. induction n as [|n IH]; cbn; [reflexivity|]. now rewrite IH. Qed.
 End Defs.
 
 Lemma pname_eqb_refl k : pname_eqb k k = true.
-Proof. destruct k as [[|[]|[]]|[n|a b c|]]; cbn; rewrite ?Nat.eqb_refl; reflexivity. Qed.
+Proof. destruct k as [[|[]|[]]|[n| |a b c|]]; cbn; rewrite ?Nat.eqb_refl; reflexivity. Qed.
 (* The rule has a row, so no definition has the name of the plain coherence *)
 Lemma some_row : { ix & { r | term_rows K planar_table (rule plain_name) ix = Some r } }.
 Proof.
@@ -66,18 +70,18 @@ Proof.
       * intros ix'. destruct some_row as [iy [r' here]]. cbn [term_rows with_definitions]. now rewrite (apart _ _ _ here).
       * intros k ix' r' s e here length.
         assert (base : term_rows K planar_table k ix' = Some r').
-        { destruct k as [c'|[n|a b c'|]]; try discriminate; cbn [term_rows with_definitions] in here;
-            [rewrite (list_free defs apart) in here|rewrite (psub_free defs apart) in here]; exact here. }
-        destruct k as [c'|[n|a b c'|]]; try discriminate; destruct ix'; try discriminate base;
+        { destruct k as [c'|[n| |a b c'|]]; try discriminate; cbn [term_rows with_definitions] in here;
+            [rewrite (list_free defs apart) in here|rewrite (nil_free defs apart) in here|rewrite (psub_free defs apart) in here]; exact here. }
+        destruct k as [c'|[n| |a b c'|]]; try discriminate; destruct ix'; try discriminate base;
           exact (map_head defs apart _ _ _ base length).
       * exact found.
       * exact all.
-    + destruct mm as [n|a b c|]; cbn [term_rows planar_table planar_rows mm_rows] in found |- *; [..|discriminate];
+    + destruct mm as [n| |a b c|]; cbn [term_rows planar_table planar_rows mm_rows] in found |- *; [..|discriminate];
         destruct ix; try discriminate; injection found as <-; unfold map_row; cbn [premises arity result map map_data].
       * cbn [map_ctx map_ty]. now rewrite (stars_fixed defs).
+      * reflexivity.
       * unfold psub_arity, psub_result. cbn [map_ctx]. unfold psub_f_ty, psub_g_ty.
-        rewrite (stars_fixed defs), !(hom_fixed defs apart); [reflexivity|..]; unfold psub_Phi, psub_L1;
-          [destruct a; cbn; congruence|cbn; congruence|destruct a; cbn; congruence].
+        now rewrite (stars_fixed defs), !(hom_fixed defs apart).
   - intros defs apart k ix r found. discriminate.
   - intros defs D m dc. cbn. unfold is_pasting. destruct (plain_map m (fun _ => eq_refl) (fun _ _ _ _ _ => eq_refl)) as [_ [_ [cx _]]]. now rewrite (cx D dc).
   - intros defs D A t u m dc dt. cbn. unfold gray_coherence, gray_operation. destruct (plain_map m (fun _ => eq_refl) (fun _ _ _ _ _ => eq_refl)) as [ty [tm [cx _]]].

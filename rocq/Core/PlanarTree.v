@@ -37,7 +37,7 @@ Fixpoint all_some {A} (xs : list (option A)) : option (list A) := match xs with
 (* The input objects of a list object *)
 Definition objects (t : Tm K) : option (list nat) := match t with
   | var i => Some [i]
-  | former k d_nil s => match view_ k with Some (mm_list _) => all_some (map var_of (sub_terms s)) | _ => None end
+  | former k d_nil s => match view_ k with Some (mm_list _) => all_some (map var_of (sub_terms s)) | Some mm_nil => Some [] | _ => None end
   | _ => None end.
 (* A node (X⃗ ▸ Y) *)
 Definition node_io (B : Ty K) : option (list nat * nat) := match B with

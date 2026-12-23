@@ -134,6 +134,8 @@ There is a limit to the conclusion. The operators on presheaves exist without §
 
 ## 8. A relative theorem on the universe-free sheet
 
+For a separate theorem using closure under residuals and Segal realizations in place of the reconstruction test, see [the relative currying argument](directed-universe-currying.md#5-a-relative-theorem-without-a-hierarchy).
+
 The notation S in §2 might suggest that forming the operators requires a universe of spaces. One can remove it. Here is a version with a finite list of inputs, and the particular check on those inputs that suffices.
 
 Take a groupoid K and a family A → K. Let V_A be the 2-core of its given-family classifier. Suppose the following hold.

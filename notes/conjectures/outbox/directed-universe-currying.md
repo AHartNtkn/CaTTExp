@@ -6,6 +6,8 @@ S139. A proposed answer to the set question in [the incoming-arrow construction]
 
 The proof is at argument level. It does **not** prove that every endomorphism is the identity. There are still substantive structural inputs. We use Segal reconstruction with actual vertices and convergence of the finite-dimensional cores under (fill). The latter is a sequential colimit statement about each object. We give the dependency below since it matters what is meant by removing density.
 
+There are two versions for a given family. [Section 3](#3-operators-on-the-given-colours) treats arbitrary small colours by restriction inside a completed level. [Section 5](#5-a-relative-theorem-without-a-hierarchy) works entirely on a given family in an old context under explicit closure tests, with no hierarchy.
+
 ## 1. A truncation lemma for diagrams
 
 Write S for small spaces and Map for mapping spaces. For a diagram F : J → V and an object P put
@@ -30,7 +32,7 @@ where Σ collapses the two ends of Q_a ⊗ I separately. There is a natural equi
 
     Map(Q_a,N_m X) ≃ Map(W(m,a),X).                         (2)
 
-Indeed the choices of vertices are maps from Q_a into Core(X) at the m+1 vertices. These are equivalent to choices of points, by contractibility of the groupoid reflection of the cube. For the latter, a map from a cylinder into a groupoid is equivalent to its restriction to the first end, by the groupoid comparison with the arrow residual. Induct starting at the point. Over these vertices the Segal comparison leaves one map from Q_a into each successive hom. Transpose using the generating cylinder of the suspension and glue at the vertices. This is (2), including its inverse. All maps used commute with postcomposition in X. More explicitly the projection to the vertex groupoid, its constant-map comparison, the Segal maps and the transposes by the fixed cylinder are maps of diagrams in X. One can use [the nerve in families](../../segal-families-by-modules.md#4b-in-families-over-an-1-category) over J. Inverting the equivalences gives (2) on J, not just at individual points.
+Indeed the choices of vertices are maps from Q_a into Core(X) at the m+1 vertices. These are equivalent to choices of points, by contractibility of the groupoid reflection of the cube. For the latter, a map from a cylinder into a groupoid is equivalent to its restriction to the first end, by the groupoid comparison with the arrow residual. Induct starting at the point. Over these vertices the Segal comparison leaves one map from Q_a into each successive hom. Transpose using the generating cylinder of the suspension and glue at the vertices. This is (2), including its inverse. All maps used commute with postcomposition in X. More explicitly the projection to the vertex groupoid, its constant-map comparison, the Segal maps and the transposes by the fixed cylinder are maps of diagrams in X. One can use [the nerve in families](../../segal-families-by-modules.md#4b-in-families-over-an-1-category) over J. Inverting the equivalences gives (2) on J.
 
 Each W(m,a) is a retract of a cube. We use only [the pointed suspension and appending argument](directed-universe-rigidity.md#4-retracts-for-strings-of-suspensions). To recall its ingredients, min and max give contractions of a cube in either gap. At the two ends of Q_a ⊗ I use the right-gap contractions before and after the generating crossing to give a section of the collapse onto ΣQ_a. Appending B to a string A gives a retract of A ⊗ B. On the last suspension of A, use the left-gap contraction from the constant bottom to the inclusion of B to extend the constant-diagram map into (A ∨ B)/B. Evaluation at the bottom of B gives back the inclusion of A. The retraction fixes the outside vertices. Thus for m positive one can take a cube of dimension m(a+1). We require no simultaneous choices with respect to ordinal maps.
 
@@ -156,6 +158,64 @@ For a change of level one can make both coefficients in a common larger V. Take 
 
 ## 4. What has been removed?
 
-* The operators are built on lists of colours. All unary maps and their paths are present before any calculation with cubes. No test nerve has to be fully faithful. No density of a family of shapes, left Kan presentation by strings, or rigidity of the Gray tensor is used.
+* The operators are built on lists of colours. The unary category and its mapping spaces are given at the outset. No test nerve has to be fully faithful. No density of a family of shapes, left Kan presentation by strings, or rigidity of the Gray tensor is used.
 * Cubes still occur as individual starting objects in §2. We need their mapping spaces to be sets and the retractions in §1. We also still use the exhaustion of each colour by its own finite-dimensional cores. If density includes such an exhaustion by **all** bounded objects, this proof retains that weaker input. It is [proved from Segal reconstruction and (fill)](directed-universe-density.md#1-the-tower) in the proposed hierarchy.
 * No new multimap or coherence rule occurs. The ambient V matters in (5) and (6). For instance a residual need not be represented among the given colours. Applying Yoneda there as though it were represented would invalidate the induction. This is a construction for any small family in the completed setting. It does not construct a closed V in the universe-free kernel or deduce the result just from the fixed-word rules. For the separate theorem in an old context with a reconstruction test see [the relative construction](directed-universe-operators.md#8-a-relative-theorem-on-the-universe-free-sheet).
+
+## 5. A relative theorem without a hierarchy
+
+One can also run the argument on a given family itself under more closure hypotheses. The issue is how to iterate the core construction with a variable dimension when there is no universe in which to recurse on predicates. The following version uses recursion on a space of **endofunctors** instead.
+
+Take the 2-core C of the classifier of a family B over a groupoid. In statements about objects of C we mean their decodings. Assume the following results of operations merely occur in B.
+
+1. The point, I, the binary tensor and both residuals on members.
+2. Pullbacks of members over members, cores, spaces Map(X,Y) for members, their hom objects Hom_X(x,y), and the degrees N_m X for members X.
+3. Realizations with specified vertices of Segal diagrams in C with groupoid vertices, in the sense of [Theorems C–E](../../segal-families-by-modules.md).
+
+Then the construction of §§1–3 works with C in place of V. In particular it gives the operators for B and for every subfamily, with no density assumption and no size rule. These are sufficient conditions. They include more than closure under the unit and pair. One may take B auxiliary and impose only membership in B on the colours of interest.
+
+**Form of the tests.** The operations of 1 and 2 are on given families over groupoids of parameters. For 3 take the core of the full locus of the indicated diagrams in Fun(Δᵒᵖ,C). Decode the diagram, realize with these parameters and test membership of the resulting family. For the cartesian convention over Δ one can use the change of variance of [the tower note](directed-universe-density.md), with the opposites taken in the ambient theory. Each membership test uses the relative image, so provides the classified result with decoding equivalence by [completion](directed-universe-mere-closure.md#the-comparison). Full faithfulness on decoded maps makes the selected limits limits in C. None of the three tests quantifies over all objects of the theory.
+
+### Iterating the core inside C
+
+The [nerve in families](../../segal-families-by-modules.md#4b-in-families-over-an-1-category) and 2 give a fully faithful
+
+    N : C → Fun(Δᵒᵖ,C).
+
+For the vertex data use actual cores, so a map on vertices over a given functor is forced. This nerve preserves the terminal object and pullbacks. In a pullback the vertices are the pullback of the cores, and at a tuple of such vertices the individual homs are pullbacks with the given endpoint identifications. Taking the successive product of those homs proves the assertion on degrees. It also reflects these limit comparisons by full faithfulness.
+
+Form the space of H : C → C with ε : H → id satisfying the following properties.
+
+* H preserves the terminal object and pullbacks.
+* Each ε_X is monic and induces an equivalence of cores.
+* ε_{H X} is invertible.
+
+These are tests on given families. In particular monicity can be tested on the diagonal since 2 includes the actual pullbacks. Core with its inclusion is a point of this space. Indeed a pullback of groupoids over an arbitrary object is a groupoid, by the equivalence test on its projections. Applying Core therefore computes the self-pullback of Core(X) → X as the self-pullback of the identity of Core(X). This proves monicity.
+
+Given such H, apply it degreewise to N X. It preserves the Segal pullbacks and fixes groupoids by the core comparison and monicity. Indeed for a groupoid G the inverse core comparison supplies a section of ε_G, hence an inverse. By 3 the realized object belongs to C. Its map to X exhibits the original vertex groupoid as its actual core. The vertex map covers and has a retraction. On paths between covered vertices the retraction is monic by the hom formula
+
+    Hom_{realization}(jx,jy) → Hom_X(x,y)    ≃    ε_{Hom_X(x,y)}
+
+as arrows, using preservation of the pullback to those vertices. Since the path map also has a right inverse, it is invertible. Hence the vertex map is fully faithful and covers.
+
+Consequently H N X belongs to the full image of N. Invert N onto that image to get H⁺ and its counit, with
+
+    N H⁺ ≃ H N,         N ε⁺ ≃ ε N.
+
+This works in the parameter H as well. Preservation of terminal objects and pullbacks, monicity of the counit and invertibility of ε⁺ at H⁺ X all follow after applying N by the corresponding properties degreewise. The core comparison is the vertex calculation. Thus successor acts on the single space above.
+
+Iterate from Core to get K_d. Order the counits by factorization over id. Factorizations are propositions by monicity, also in the functor category by pointwise pullbacks. Core is least by the core comparison, and successor is monotone by applying N. Hence d ≤ e gives K_d → K_e over id. To assemble the tower take the full image of the discrete labels (d,K_d → id) in the product of the order category with the slice of Fun(C,C) over id. Projection to the order category is an equivalence since the required mapping spaces over inequalities are contractible. The positive tail on homs is the preceding tower on the hom object, by uniqueness over the original hom. Finally every map K_d X → Y factors uniquely through ε_Y at stage d. Apply K_d to the map and precompose with the inverse of ε at K_d X. Monicity gives uniqueness. This argument works unchanged in diagram categories.
+
+### Convergence and the remaining constructions
+
+Take the sequential colimit of the decoded tower in the ambient theory, by the [family Kan pushout](directed-universe-extensions.md#first-obtain-the-left-adjoint) to a point. The [proof of convergence](directed-universe-density.md#2-the-colimit-with-the-vertices-retained) now applies over Core(C). Its simultaneous inductions pass from X only to Hom_X(x,y), which belongs to C by 2. The relative diagonals for Whitehead and the disk tests are formed on the decoded families. The degreewise colimit and its realization need not be in C during this calculation. Once the comparison is invertible the given cocone to X is a colimit in C by fullness. Thus the pointwise sequential colimit and the mapping equivalences used in §1 hold. There is no assumption that C admits general sequential colimits.
+
+Use the groupoids in C for S. All mapping functors used in (5) and (6) land there by 2. The hom bifunctor is obtained from the given-family opposite and evaluation, as in [the relative operator calculation](directed-universe-operators.md#8-a-relative-theorem-on-the-universe-free-sheet). Yoneda only needs the representables in these functor categories. Cubes are in C by 1. For (2) the strings W need not be in C. To read the retraction naturally, temporarily classify the members together with the family of strings over the discrete pairs (m,a). Its hom bifunctor restricts on these sources and targets in C to groupoids represented in C by (2) and 2. The two maps of the retraction therefore act on diagrams with values in S. Alternatively transport the retraction of the decoded families directly across (2).
+
+This supplies every diagram used in the two inductions. The binary comparison and the local marked cells only need 1 for the resulting fibres. The category of powers for §3 uses the classifier of the given family Cⁿ. All these classifiers, functor objects and parameter spaces are formed in the old context. No premise asks that C itself be a member of B. In the completed hierarchy the small family satisfies 1–3 by closure, including the size calculation for realization in [the tower note](directed-universe-density.md). For a general B, existence of such an enlargement from B alone is not asserted.
+
+## 6. A sign check on substitution
+
+The [finite check](directed-universe-currying-check.py) takes objects in ℤ/3 with automorphism group ℤ/3 at each and no other arrows. Tensor adds, and the associator from ((x y) z) to (x (y z)) is x times the carry in y+z. The carry identity for a sum of three residues gives the pentagon. In this example either sign of the cocycle would give an associative calculation, so associativity alone cannot test the inverse in (8).
+
+For every triple of letters the left contraction followed by the **given** associator must equal the right contraction. All 27 comparisons pass. The script also checks 28,001,110 triples of ordinal maps with input length at most four and subsequent lengths at most three, including discarded ends and empty blocks. It checks the constant terms of (8) since the linear terms just add along concatenated intervals. These tests concern ordinary categories and do not verify the truncation argument.

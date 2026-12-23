@@ -147,6 +147,32 @@ The checker implementation (`checker/src/check.rs`) follows this table:
 - `positive_src` treats an `Opq` that mentions Δ as non-positive.
 - Every other clause falls through on `Opq` to "no mark" or a rejection.
 
+### 4.5 The rules of the present kernel, and the morphism program (2026-12-23) [argued, unread]
+
+*Thread "Review the conservativity reduction proof", for the statement in `theorem-r-proof.md` S.6.*
+
+**The new rules pass the audit of §4.3**, except one. These are:
+- the planar coherence rule with contraction, (coh-β), (eqv) and the entry forms;
+- the signatures, the first and last classification, (form), (lift), (unit), (nat), (nat-β), (shape);
+- Img, (full), (img), (cells);
+- (DESC), (DESC-maps) and their duals, (A1), (C1′), `trunc n`.
+
+Their syntactic premises are typing premises, tests on head-free data, or matches against formers, which an opaque head fails. The classification of an expression as K reads only "an object over Γ with no carrier". Unfolding never adds a variable, so K stays K, even if b_o uses μ.
+
+| Rule class | Syntactic premises | Why stable |
+|---|---|---|
+| The program for the type of a morphism (spec ch. 9 §9.3): h_u is h_d at an entry, 1 over Γ, the pasting P(u) at a composite or coherence, and nat_u(h) otherwise | the form of u | **not stable.** At u = o[w] with w mentioning entries, the program gives nat_u(h). At |u| = b_o[|w|] it may give P(|u|). The two cells have the same type, but they are different terms. |
+
+**Repair: unfold up to a transport.** For every term c over Γ, Δ there is a derivable cell ϑ_c : nat_c(h) ≡ P(c), where P is the program. Both sides inhabit the type of nat_c(h), and both reduce to the coherence cell at h = 1_σ: the left by (nat-β), the right by (coh-β) at each step of the pasting. (nat-β) determines such a cell, by the coslice lemma (`canonicity-new-kernel-assembled.md` §10.2), with step 2 as repaired in `reviews/theorem-r-new-packages-check-2026-12-23.md` §6. This holds at entries too, where it gives nat_d(h) ≡ h_d.
+
+So define ‖–‖ as |–| except at morphisms. There ‖h‖ moves each cell h_r along mv(–; ϑ_u, ϑ_v), the move of §9.3, which is a coherence. Then:
+
+> **Theorem′.** If Γ ⊢_{𝕊+o} J, then ‖Γ‖ ⊢_𝕊 ‖J‖. ‖–‖ = |–| on every judgment that does not mention a morphism of a signature with an opaque head in the boundary of a cell entry. In particular the corollary of §4.1 (conservativity for o-free Γ and J) holds unchanged.
+
+*Proof.* The induction of §4.2. At a rule that takes or gives a morphism, the premises and conclusion of the unfolded instance differ from the 𝕊-instance only by the ϑ-moves. Every type of 𝕊 is invariant along ≡ by transport, which is a coherence of the one rule. So the instance is derivable after composing with those moves. Facts 1 and 2 are unchanged, because ϑ is natural in substitution: it is built by the rules from c and h. ∎
+
+*Why not change the program instead.* Using nat at coherences and composites would bring back the circularity at entries, which the structural program removes (check §6). Using the pasting at o[w] would need o's body. So the transport is the repair.
+
 ### 4.4 What the Agda covers
 
 `src/CaTTExp/Opaque/`:

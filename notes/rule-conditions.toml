@@ -279,7 +279,7 @@ conditions = [
 
 [[rule]]
 name = "full"
-read = "db5b6880874b"
+read = "e9af38529c40"
 proof = "notes/reviews/full-by-image-check-2026-12-23.md"
 proves = "Img(g) is the full sub-object on the objects of G."
 where = ["Img(g) := μ( X over L;"]

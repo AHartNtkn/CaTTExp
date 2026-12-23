@@ -89,6 +89,8 @@ Cells into a lax morphism out of a first structure are derived under (PW), which
 
 The colimit in 2 can be formed, as a first structure. What is missing is the computation of its homs.
 
+*Update (`objects-from-homs.md`, unread).* Statement 1 is derived, for chosen cells of every dimension, by the staged construction of `directed-classifier.md` with a target L. It gives relations, bimodules (Eilenberg–Watts) and spans of a 1-category. Statement 2 is reduced to two lemmas, L1 and L2 of §3 there.
+
 ### 2.6 Lax functors out of an arbitrary object (D1, D2, D3)
 
 The spec gives A^lax for finite categories with finitely many chains, and says that no former A ↦ A^lax for arbitrary A is given (ch. 9 §9.8). The lax functor classifier is a standard result. For 2-categories as targets it is a finite first signature, for every category A, and ch. 9 now says so. For n-categories with n ≥ 3 there is a plan (§3.3). For ω-categories as targets it needs all orientals at once with their faces, which is open (D21).

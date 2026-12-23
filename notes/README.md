@@ -30,6 +30,8 @@ Read in this order. The first five are the present rules and what follows from t
 8. [directed-classifier.md](directed-classifier.md): from a family of ω-categories, the object whose homs are the functors between the fibres, and what it classifies, against the present rules (E28; checked).
 9. [equivalences-without-directed-descent.md](equivalences-without-directed-descent.md): full faithfulness and maps of fibrations tested on objects, and which wanted rows still need directed descent (S115, S109; read).
 
+- [objects-from-homs.md](objects-from-homs.md): a sub-object with chosen arrows (Theorem A, and A_k for chosen k-cells) is derived from (img) and descent by the staged construction of the directed classifier; relations, bimodules and 1-categorical spans follow; the realisation of a Segal family is reduced to two lemmas (S125 D; unread).
+
 - [truncated-families-glue.md](truncated-families-glue.md): (DESC-tr) is derived (Theorem 4), and gluing preserves truncation, over every base at ≡ and over the cylinder (S108; unread).
 
 - [shape-form-metatheory.md](shape-form-metatheory.md): Theorem S and the Theorem R, T5 and canonicity rows for (pairs), the shape form of arrows into a limit; they apply once the sheet adopts it (read).

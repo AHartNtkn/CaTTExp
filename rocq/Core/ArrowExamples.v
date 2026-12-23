@@ -122,14 +122,18 @@ Proof. vm_compute. reflexivity. Qed.
 (* A displayed D other than the square is refused: here the transposed square p ; t[i] → s[i] ; q
    (the square of the other side of I, sheet §11, which is derived), though D is a type there *)
 Definition back a c : Ty name :=
-  let n := a + c in let s := var (n + 1) in let t := var (n + 2) in
-  arr (arr (M a c) (rs a c s 0) (rs a c t 1))
-      (thn n_mm n_rule n 0 (aobjs n) (rs a c s 0) (rs a c t 0) (rs a c t 1) (var (n + 3)) (rs a c t 2))
-      (thn n_mm n_rule n 0 (aobjs n) (rs a c s 0) (rs a c s 1) (rs a c t 1) (rs a c s 2) (var (n + 4))).
+  let n := a + c in let s := var (n + 1) in let t := var (n + 2) in let G := g0 a c in
+  arrg (arrg (M a c) (rs a c s 0) (rs a c t 1) G)
+      (thn n_mm n_rule n G (aobjs n) (rs a c s 0) (rs a c t 0) (rs a c t 1) (var (n + 3)) (rs a c t 2))
+      (thn n_mm n_rule n G (aobjs n) (rs a c s 0) (rs a c s 1) (rs a c t 1) (rs a c s 2) (var (n + 4))) G.
 Definition G' := ar_ctx n_st n_mm n_rule 0 0 (back 0 0).
 Example square_back_control : ctx_ok G' = true.
 Proof. vm_compute. reflexivity. Qed.
 Example square_back_refused : checks G' (lift_ar n_ar n_st n_mm n_rule 0 0 (back 0 0)) (Ms 0 0) = false.
+Proof. vm_compute. reflexivity. Qed.
+(* and with I the first input and an input after it *)
+Example square_back_first_input : (ctx_ok (ar_ctx n_st n_mm n_rule 0 1 (back 0 1)),
+  checks (ar_ctx n_st n_mm n_rule 0 1 (back 0 1)) (lift_ar n_ar n_st n_mm n_rule 0 1 (back 0 1)) (Ms 0 1)) = (true, false).
 Proof. vm_compute. reflexivity. Qed.
 (* nor without the display *)
 Example undisplayed_refused : checks (G 0 0) (former (n_ar (ar_lift 0 0)) d_nil (ids 6)) (Ms 0 0) = false.

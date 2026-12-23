@@ -184,7 +184,7 @@ Definition sq_on (l r : Tm K) : Ty K :=
    via, (coh′)), at every gap: over the base, p (n+9), k₀ : c₀ ≡ p (n+10), q (n+11),
    k₁ : c₁ ≡ q (n+12) and m : sᵢ ; c₁ → c₀ ; tᵢ (n+13), of type sᵢ ; q → p ; tᵢ, with
    k₀ and k₁ contracted. The pattern is the generic 2-cell between maps with n inputs
-   in the gap g, at m. So mv(m; refl, refl) ≡ m is its cell (via at true). *)
+   in the gap g, at m. Its cell (via at true) gives mv(m; refl, refl) ≡ the pattern at m, coh_{disk2}[…, m], and one more coherence over disk2 gives ≡ m. *)
 Definition mv_ctx : Ctx K := let P := Pn n in
   fold_left extend [arrg P (vv 1) (vv 2) g; eqv (arrg P (vv 1) (vv 2) g) (vv 7) (vv 9);
                     arrg P (vv 3) (vv 4) g; eqv (arrg P (vv 3) (vv 4) g) (vv 8) (vv 11); sq_on (vv 7) (vv 8)] mv_base.

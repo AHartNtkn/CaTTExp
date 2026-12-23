@@ -23,11 +23,11 @@ use crate::check::{Checker, R};
 use crate::syntax::*;
 use std::collections::HashMap;
 
-/// `KMU_SHEET`: `Mu{…}` elaborates as a first structure (slice 5, not yet
-/// the default)
+/// A `Mu{…}` in the sheet's class elaborates as a first structure (slice 5,
+/// the default); `KMU_LEGACY` turns the old former back on, for comparison
 pub fn mu_sheet() -> bool {
     static ON: std::sync::OnceLock<bool> = std::sync::OnceLock::new();
-    *ON.get_or_init(|| std::env::var("KMU_SHEET").is_ok())
+    *ON.get_or_init(|| std::env::var("KMU_LEGACY").is_err())
 }
 
 impl Checker {
@@ -286,7 +286,7 @@ impl Checker {
     }
 
     /// β at an entry: υ_j ; [σ]_X ≡ S_j([σ]_X) ; σ_j
-    fn mf_beta_entry(&mut self, b: BrepId, sg: &[TmId], j: usize) -> R<TmId> {
+    pub(crate) fn mf_beta_entry(&mut self, b: BrepId, sg: &[TmId], j: usize) -> R<TmId> {
         let e = self.mf_beta_p(b, sg, j)?;
         let t = self.infer(e)?;
         let Ty::Eqv(_, l, _) = self.st.tyd(t).clone() else { return Err("internal: mf_beta_entry".into()) };
@@ -497,5 +497,75 @@ impl Checker {
         let _ = self.eq_rhs_of(u)?;
         let e = if inv { u } else { self.esym1(u)? };
         self.coh_abs(e)
+    }
+
+    /// etaTri(N; f; σ) : η(f) ▹ [σ]_X → β(N; σ; W; f ; π), one coherence
+    /// over G generalised (u : N → N, G : u ≡ 1_N)
+    pub(crate) fn mf_etatri(&mut self, b: BrepId, f: TmId, sg: &[TmId]) -> R<TmId> {
+        self.sig_structure(b, sg, "etaTri")?;
+        let hd = self.mf_head("mf_etatri", &mut |ck, gn| {
+            let s = ck.st.star;
+            let w = gn.v(ck, "W", s);
+            let n = gn.v(ck, "N", s);
+            let ft = ck.st.arr(s, w, n);
+            let f = gn.v(ck, "f", ft);
+            let ut = ck.st.arr(s, n, n);
+            let u = gn.v(ck, "u", ut);
+            let one = ck.id(n)?;
+            let gt = ck.st.ty(Ty::Eqv(ut, u, one));
+            let g = gn.v(ck, "G", gt);
+            let a = gn.v(ck, "A", s);
+            let lt = ck.st.arr(s, n, a);
+            let l = gn.v(ck, "L", lt);
+            let wl = ck.mf_wl(f, g)?;
+            let ru = ck.mf_ru(f)?;
+            let e1 = ck.etr_any(wl, ru)?;
+            let eta = ck.coh_abs(e1)?;
+            let lhs = ck.whisk_r(eta, l)?;
+            let as_ = ck.mf_as(f, u, l)?;
+            let wr = ck.mf_wr(g, l)?;
+            let lu = ck.cone_lueq(l)?;
+            let ng = ck.etr_any(wr, lu)?;
+            let wl2 = ck.mf_wl(f, ng)?;
+            let e2 = ck.etr_any(as_, wl2)?;
+            let rhs = ck.coh_abs(e2)?;
+            let t = ck.infer(lhs)?;
+            Ok(ck.st.ty(Ty::Eqv(t, lhs, rhs)))
+        })?;
+        let ty = self.infer(f)?;
+        let (_, w, nn) = self.arr_parts(ty, "etaTri")?;
+        let ups = self.sig_upsilon(b)?;
+        let lift_u = self.mf_lift(b, &ups);
+        let g = self.mf_gen_id(b)?;
+        let lift = self.mf_lift(b, sg);
+        let lt = self.infer(lift)?;
+        let (_, _, a) = self.arr_parts(lt, "etaTri")?;
+        let e = self.coh_at(hd, vec![w, nn, f, lift_u, g, a, lift])?;
+        self.coh_abs(e)
+    }
+
+    /// β on paths over a first structure: υ_j ; [σ]_X ⇒ S([σ]) ; σ_j, and
+    /// [υ]_X ; [σ]_X ⇒ [σ]_X
+    pub(crate) fn mf_path_redex(&mut self, l: TmId, r: TmId) -> Option<TmId> {
+        let (Tm::Sg(k, b1, a1), Tm::Sg(SgK::Lift(0), b2, sg)) = (self.st.tmd(l).clone(), self.st.tmd(r).clone()) else { return None };
+        if b1 != b2 || !matches!(self.st.breps.get(b1), Brep::Sig(false, _)) {
+            return None;
+        }
+        let e = match k {
+            SgK::Up(j) if a1.is_empty() => self.mf_beta_entry(b1, &sg, j as usize).ok()?,
+            SgK::Lift(0) => {
+                let ups = self.sig_upsilon(b1).ok()?;
+                if a1 != ups {
+                    return None;
+                }
+                let g = self.mf_gen_id(b1).ok()?;
+                let lift = self.mf_lift(b1, &sg);
+                let w = self.mf_wr(g, lift).ok()?;
+                let lu = self.cone_lueq(lift).ok()?;
+                self.etr_any(w, lu).ok()?
+            }
+            _ => return None,
+        };
+        Some(e)
     }
 }

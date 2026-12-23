@@ -306,7 +306,7 @@ are listed by decreasing level, as for coherence rows.
 
 | File | Content |
 |---|---|
-| `Syntax.v` | types ⋆, t → u, t ≡ u and declared types (`tformer`, for the fibration types); terms are variables, coherences and formers with closed indexes; the laws of substitution |
+| `Syntax.v` | types ⋆, t → u, t ≡ u and declared types (`tformer`, for multimap types); terms are variables, coherences and formers with closed indexes; the laws of substitution |
 | `Typing.v` | the judgment for any table. A row is premises (closed judgments about the index), an arity and a result. Its own arity and result are premises too, so a row that is not typed makes no term. The checker, with soundness; completeness is not proved |
 | `Subst.v` | substitution for every table, with no condition on its rows, and that the type of a typed term is a type |
 | `Cells.v` | refl, induction on ≡ with its computation cell, (path) with its comparison cell, as rows, and \|c\| defined by induction. (path) has the witnesses that the core has: inverse data, and a coherence in the coherence case |
@@ -331,7 +331,7 @@ are listed by decreasing level, as for coherence rows.
 
 Substitution, uniqueness of types and the checker then hold with nothing to prove. The table of the whole kernel will take the names of all families as one sum type.
 
-Missing against the sheet: the list Q of fibration types that (ind) moves (§4), multimap motives, and closed constants in the context and type of a coherence (§2; `pure_tm` refuses every former). (ind) accepts a declared type as motive. Its computation cell exists only when the motive is a type of cells, since ≡ is not formed at declared types.
+Missing against the sheet: multimap motives, and closed constants in the context and type of a coherence (§2; `pure_tm` refuses every former). (ind) accepts a declared type as motive. Its computation cell exists only when the motive is a type of cells, since ≡ is not formed at declared types.
 
 The Gray condition as programmed (`GraySupport.v`) has no coherence case between objects. It is stricter there than the sheet, where 1_x over the context x is in the coherence case. So `path` with the witness `coh` refuses 1_x at an object x. refl_x serves there.
 

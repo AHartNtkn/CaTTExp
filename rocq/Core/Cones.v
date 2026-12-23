@@ -17,9 +17,9 @@ Import ListNotations.
    the heads that occur (exact_keys below), so none is missing where a rule
    uses it.
 
-   No typing theorem is claimed here. The heads that use a cone carry it in
-   a has_ctx premise, so the kernel checks every cone it uses
-   (as Kernel/BrepPhi.v does). That every cone over a well-formed Θ passes is the
+   No typing theorem is claimed here. No head of Core uses a cone yet.
+   One that does has to have the cone in an is_ctx premise, so that the kernel
+   checks every cone it uses. That every cone over a well-formed Θ passes is the
    completeness statement, which is open in general (ledger S86).
 
    Moved from Kernel/Cones.v, with the same definitions. The diagram has to be

@@ -62,6 +62,6 @@ For the loops Sⁿ of the old note, whose cells are all of type ≡, the old arg
 
 ## 4. What this changes
 
-- Sheet §11, "Cells of cones": the proof is this note. Three text changes: the apex is W ⊗ ⟦Dᵏ⟧ (or the list (W, ⟦Dᵏ⟧)); the boundary condition is one cell over ⟦∂Dᵏ⟧ (§1); and Λθ in (higher) is the derived term mv([θ]; q), not (lift) itself. To be made by the owner of the sheet.
+- Sheet §11, "Cells of cones": the proof is this note. Three text changes, **made**: the apex is W ⊗ ⟦Dᵏ⟧ (or the list (W, ⟦Dᵏ⟧)); the boundary condition is one cell over ⟦∂Dᵏ⟧ (§1); and Λθ in (higher) is the derived term mv([θ]; q), not (lift) itself.
 - `brep-without-higher-cells.md` §2 was for the binder, which has left the kernel. Its Step 0 is now Lemma U for first structures, and its Step 1 is Lemma U for the cone. Its §7 item 2 is answered in §3: not needed, and false for directed cells in four of the six linear forms, where it is not wanted either.
 - Inputs: Lemma U, marked [argued, unchecked] in `ad-hoc-primitives.md` §2.3, read in both directions in `reviews/binder-and-one-rule-check-2026-12-23.md` §6.3, with a later correction of its step 2 read by its author; (nat) and (nat-β) for cells by (shape) (`reviews/sheet-section-6-draft-check-2026-12-23.md` §2). Everything here rests on Lemma U.

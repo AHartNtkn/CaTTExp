@@ -328,7 +328,7 @@ Nothing in this section is a rule that the checker implements. Each rule stands 
 (S-conj)    t ≡ t′, t invertible  ⟹  t′ invertible
 (CYL-ind)   (ind) for a cylinder over a telescope in place of one entry
 ```
-**Pseudo cells.** t is pseudo iff y ⊗ t is invertible for every y of positive hom-dimension composed before t. An invertible t with hd(t) ≥ 1 is pseudo. A coherence of the operation case is pseudo if each of its top generators is invertible or has a pseudo factor of hom-dimension ≥ 1.
+**Pseudo cells.** t is pseudo iff y ⊗ t is invertible for every y of positive hom-dimension composed before t. This uses the row for pairs of shapes, which is open (§8). An invertible t with hd(t) ≥ 1 is pseudo. A coherence of the operation case is pseudo if each of its top generators is invertible or has a pseudo factor of hom-dimension ≥ 1.
 
 **Gaps.** For t : (A, W ▸ Z), let sq(t; a, b) be the square t ∘ (a, b), for a : (X, ⟦D¹⟧ ▸ A) and b : (⟦D¹⟧, Y ▸ W). In (cut), t has mix(P|Q).
 ```
@@ -396,18 +396,18 @@ No rule or derivation may use these. Each wanted one is an open question in `not
 - **Change of structure.** For h : σ → τ: [σ] ; h ≡ [τ] (first), h ; [τ] ≡ [σ] (last).
 - **Limits.** π ∘ Λc ≡ c. If θ : π ∘ f ≡ π ∘ g, there is u(θ) : f ≡ g with π ∘ u(θ) ≡ θ. Λ(π ∘ f) ≡ f, and Λ is natural in W.
 - **Terms over a variable structure.** Let Δ be first, W an object over Γ, T a `lim` expression, and c : W → T a term over Γ, Δ. Then c[η] ; T(rec_σ) ≡ c[σ] for each σ, and c[η] is the only map with this property. So μΔ is the limit of the carriers of all structures, natural along morphisms.
-- **Cells of cones.** Let Δ be a cone, and u, u′ parallel (k−1)-cells of maps W → ∀Δ, k ≥ 1. A cell of type ≡ between two cones is a list of such cells, one for each entry, each moved along the cells at its ends by mv. A **k-cell of cones** from c to c′ is a cone with apex (W, ⟦Dᵏ⟧) whose restrictions to the ends of ⟦Dᵏ⟧ are ≡ to c and c′.
+- **Cells of cones.** Let Δ be a cone, and u, u′ parallel (k−1)-cells of maps W → ∀Δ, k ≥ 1. A cell of type ≡ between two cones is a list of such cells, one for each entry, each moved along the cells at its ends by mv. A **k-cell of cones** from π ∘ u to π ∘ u′ is a cone θ with apex W ⊗ ⟦Dᵏ⟧, or (W, ⟦Dᵏ⟧) where the carrier may be a list, and one cell θ|_∂ ≡ π ∘ ū of cones with apex W ⊗ ⟦∂Dᵏ⟧, where ū : W ⊗ ⟦∂Dᵏ⟧ → ∀Δ is the pair (u, u′). It is one cell, since for k ≥ 2 the two ends share their boundary. For directed cells θ is not a list of cells, one for each entry: for a source such as W ⊗ A, A × W or |W| that would be something else.
 ```
 (higher)      θ a k-cell of cones from π ∘ u to π ∘ u′          ⟹  Λθ : u → u′,   π ∘ Λθ ≡ θ
               the same with ≡ :   θ : π ∘ u ≡ π ∘ u′            ⟹  Λθ : u ≡ u′,   π ∘ Λθ ≡ θ
 ```
-The pair is unique up to ≡. A lift has the direction of θ, so no reverse of a lax cell arises, and the lift of an invertible θ is invertible.
+Λθ is the map [θ] of (lift), moved along the cell that joins its boundary to ū (`notes/higher-from-lemma-u.md`). The pair is unique up to ≡. A lift has the direction of θ, so no reverse of a lax cell arises, and the lift of an invertible θ is invertible.
 
 A source written with a colimit, a ⊗ or a nested initial model can be written with `lim` sources only: a map out of a colimit is its components, a map out of a ⊗ is a multimap, and for μΔ′ in a source one adds the entries of Δ′ to Δ (`notes/signatures-reduced.md` §3).
 
 ### Multimaps
 
-An invertible cell θ in one gap, with (c, d) : Inv(θ), gives |c| in every other gap, by (ind) from the identities at every gap (§8). From this and the rule of §6: the comparison κ_n : C/⟦Dⁿ⟧ → lim_{(Dⁿ)°}(const C) is invertible, by inverse data, with (Dⁿ)° := Dⁿ with all directions reversed. The row for pairs of shapes follows from it, and its derivation may not use that row.
+An invertible cell θ in one gap, with (c, d) : Inv(θ), gives |c| in every other gap, by (ind) from the identities at every gap (§8). From this and the rule of §6: the comparison κ_n : C/⟦Dⁿ⟧ → lim_{(Dⁿ)°}(const C) is invertible, by inverse data, with (Dⁿ)° := Dⁿ with all directions reversed. The row for pairs of shapes is open (§8).
 
 From the rules of §§6 and 8: ⊗, I, A\C, C/A and A\ᵐC with their universal multimaps (pairing, evaluation, the unit's point); the rows for pairs, shape pairs, the unit, evaluation on both sides, products and marked evaluation; and their cut and directed-cut rules (GB-cut), (GB-dcut). At the rows for products and marked evaluation, the multimap or cell that is cut must have the gap condition, read on the cell itself. A shape input stays in its gap: a cut never moves it past the bound object.
 

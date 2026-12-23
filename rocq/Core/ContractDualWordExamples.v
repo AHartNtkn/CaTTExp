@@ -5,11 +5,12 @@
      rhs: the reading of (D Γ₀, D A₀).
    They are equal, and not None, at W, V, Dl, Dr, Da, Dal. At H, Sq and RL, whose
    readings contain nested coherences, they differ, and rhs is still a reading
-   (`a_H`, `a_Sq`, `a_RL`). The nested coherence is written differently: in lhs it
+   (`a_H`, `a_Sq`, `a_RL`). Observed by printing both sides (not stated in Rocq): they differ
+   only under the nested coherences, by an exchange of two entries of the pattern: in lhs it
    is the globular dual of the read coherence; in rhs it is the reading of the planar
    dual, whose pattern lists its entries in another order. So the lemma for step (3)
-   cannot be syntactic equality. It has to be equality up to the presentation of
-   nested coherence patterns, or be stated about acceptance only. *)
+   cannot be syntactic equality, unless nested patterns are normalised (in
+   sorted_reading or in D). *)
 From Stdlib Require Import Bool.Bool Lists.List.
 From CaTTExp Require Import Core.Syntax Core.Typing Core.Cells Core.Contract Core.Multimap Core.PlanarRule Core.PlanarTree Core.Maps Core.ContractDual Core.ContractDualPlanar Core.ContractDualPlanarCases Core.PlanarTreeExamples.
 Import ListNotations.
@@ -20,7 +21,6 @@ Definition mm_terms (k : K) (ix0 ix : Data K) : option (nat * Tm K) := match k w
   | _ => None end.
 Definition D := planar_dual rule tree_table view name_of mm_terms.
 Definition rd G A := Generic.word_reading rule pname_eqb view G A.
-Definition cmp G A := (option_map (fun '(Th, A', _) => (map_ctx D Th, map_ty D A')) (rd G A), option_map (fun '(Th, A', _) => (Th, A')) (rd (map_ctx D G) (map_ty D A))).
 
 Definition lhs G A := option_map (fun '(Th, A', _) => let '(Th2, A2, _) := Generic.sorted_reading (map_ctx D Th) (map_ty D A') in (Th2, A2)) (rd G A).
 Definition rhs G A := option_map (fun '(Th, A', _) => (Th, A')) (rd (map_ctx D G) (map_ty D A)).

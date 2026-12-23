@@ -108,7 +108,6 @@ It is true in the reference model. It is also true in the model of `without-fibr
 
 | Text | Rows that rest on it | What to look at first |
 |---|---|---|
-| `recursive-families-and-sequential-colimits.md` | recursion on trees with objects as values; sequential colimits, their families and homs (chapter 9, not among the 53) | Theorem 5, steps 3 and 4 |
 | `monads-and-fractions.md` §§4–6 | monadicity, fractions, coherent adjunctions | Theorem 3, step 3 |
 
 ### Composition and constructions

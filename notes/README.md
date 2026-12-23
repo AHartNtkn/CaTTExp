@@ -32,6 +32,7 @@ Read in this order. The first five are the present rules and what follows from t
 9. [equivalences-without-directed-descent.md](equivalences-without-directed-descent.md): full faithfulness and maps of fibrations tested on objects, and which wanted rows still need directed descent (S115, S109; read).
 
 - [objects-from-homs.md](objects-from-homs.md): a sub-object with chosen arrows, or with any monic family of homs, is derived (Theorems A, A′, A_k); relations, spans for every (∞,1)-category with pullbacks, bimodules; the realisation of a Segal family of groupoids has the right homs (Theorem B); homs that are ω-categories are open (S125 D; read).
+- [segal-families-by-modules.md](segal-families-by-modules.md): a Segal family X of ω-categories with a groupoid of objects gives an object with homs X₁(x, y) (Theorem C), by the Yoneda lemma for its modules and Theorem A; X is its nerve (Theorem D); no realisation is used; three points on the Gray coend of objects-from-homs.md §4.5. Unread.
 
 - [truncated-families-glue.md](truncated-families-glue.md): (DESC-tr) is derived (Theorem 4), and gluing preserves truncation, over every base at ≡ and over the cylinder (S108; unread).
 
@@ -263,6 +264,7 @@ Read in this order. The first five are the present rules and what follows from t
 ## Soundness and models
 
 - [kernel-duality.md](kernel-duality.md): the total duality D on the whole kernel, extended to chapters 1–9 except descent (S64(b′)).
+- [structures-duality-d.md](structures-duality-d.md): the duality D on the rows of `Core/Structures.v`, a plan for Rocq; the lift cell, (unit) and (nat) need (nat) along ≡.
 - [t5-rows-for-new-rules.md](t5-rows-for-new-rules.md): the rows of T5 (kernel-soundness §62) for the clause at k-cells of cones, the ℓ-form Fib(X), and (universal) and (effective) in the gluing.
 - [arrows-into-limits-as-shapes.md](arrows-into-limits-as-shapes.md): the clause for arrows into a limit is equivalent to Inv of ⟦Dᵏ ⊗ Dʲ⟧ → ⟦Dᵏ⟧ ⊗ ⟦Dʲ⟧; proofs both ways, the restrictions come out by themselves, and a comparison of the two forms.
 - [tensor-rule-independence.md](tensor-rule-independence.md): models in which (tensor) fails from a given dimension on and every other rule holds (cells as families over an acyclic space); (tensor), (prod) and (cells) do not reduce to fewer; the wanted result behind each rule.

@@ -241,6 +241,8 @@ Both use only first structures, (effective), (tensor) and free fibrations. If C1
 
 ### 4.5 C1 and C2: where they stand (2026-12-23, later)
 
+*Added by "Find unbiased rules for the kernel", unread:* `segal-families-by-modules.md` proves the statement of §4.1 about homs without a coend and without Lemma T (Theorem C there). It applies Theorem A to the modules Dec^x over X. Its §5 has three points on this section: C-1, the 𝔼 below has more 2-cells than stated, so its localisation is not the coend (with a repair); C-2, the family on each piece is right; C-3, it is not the restriction of 𝔼(D).
+
 **The coend as a localisation (C1, first half): done.** Let Simp → Δ be the cocartesian family with fibre [n], so its objects are pairs ([n], i). Put
 ```
 𝔼 := (∫X ⊗ Simp) ×_{Δ × Δ} Δ          along ∫X ⊗ Simp → Δ ⊗ Δ → Δ × Δ and the diagonal

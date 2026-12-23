@@ -8,6 +8,8 @@
      (lift) at the mapped index are the mapped rows ([r_rows], [dual_rows]),
      when (form) and (gen) at such indexes go to the formers at the mapped
      index (nothing is assumed about the images elsewhere).
+   - so the premise [others] of Core/ContractDuality.v holds at those rows, with the
+     formers at the dual index as images ([kernel_others_plain]).
    For any sound and reflexive test of equal heads ([same]), so for the kernel's
    [same_head] ([kernel_dual_rows]), with extended carriers N ↓ X, X ↓ N
    (notes/extension-by-comma.md) among the sources: the map sends N ↓ X to X ↓ N where it
@@ -307,4 +309,38 @@ Theorem kernel_dual_rows first q E (b : st_name) r : signature structure (same_h
   st_rows structure rule (same_head eq_name) b (d_ctx E [] d_nil) = Some r ->
   st_rows structure rule (same_head eq_name) b (map_data (dual_map tms) (d_ctx E [] d_nil)) = Some (map_row (dual_map tms) r).
 Proof. exact (dual_rows tms (same_head eq_name) (same_head_sound eq_name eq_sound) (same_head_refl eq_name eq_refl_) structure rule st_image first q E b r). Qed.
+(* So the premise [others] of Core/ContractDuality.v holds at these rows, when the images of
+   (form), (gen) and (lift) at an index with no base are the formers there *)
+Hypothesis lift_image : forall (b : st_name) ix0 E r, s_kind b = s_lift ->
+  st_rows structure rule (same_head eq_name) b (d_ctx E [] d_nil) = Some r ->
+  tms (structure b) ix0 (d_ctx E [] d_nil) = Some (len (arity r), former (structure b) (d_ctx E [] d_nil) (ids (len (arity r)))).
+Local Notation KT := (kernel eq_name eq_sound).
+Local Notation D := (dual_map tms).
+Lemma plain_signature b E r : s_kind b = s_form \/ s_kind b = s_gen \/ s_kind b = s_lift ->
+  st_rows structure rule (same_head eq_name) b (d_ctx E [] d_nil) = Some r -> signature structure (same_head eq_name) (s_first b) (s_q b) E = true.
+Proof.
+  intros kd found. destruct b as [k f q i]; cbn [s_kind s_first s_q] in *. unfold st_rows in found. cbn [s_kind s_first s_q s_i] in found.
+  destruct kd as [->|[->| ->]]; unfold structure_sig in found; destruct (signature structure (same_head eq_name) f q E); now try discriminate found.
+Qed.
+Theorem kernel_others_plain b E r : s_kind b = s_form \/ s_kind b = s_gen \/ s_kind b = s_lift ->
+  term_rows (head N) KT (structure b) (d_ctx E [] d_nil) = Some r -> ok_all (head N) KT (map (map_premise D) (given r)) ->
+  { t & (tms (structure b) (d_ctx E [] d_nil) (map_data D (d_ctx E [] d_nil)) = Some (len (arity r), t)) *
+        ok_tm (head N) KT (map_ctx D (arity r)) t (map_ty D (result r)) }%type.
+Proof.
+  intros kd found all'. change (term_rows (head N) KT (structure b) (d_ctx E [] d_nil)) with (st_rows structure rule (same_head eq_name) b (d_ctx E [] d_nil)) in found.
+  pose proof (plain_signature b E r kd found) as sg.
+  pose proof (kernel_dual_rows (s_first b) (s_q b) E b r sg kd eq_refl eq_refl found) as dr.
+  change (map_data D (d_ctx E [] d_nil)) with (d_ctx (map_ctx D E) [] (@d_nil (head N))) in dr |- *.
+  exists (former (structure b) (d_ctx (map_ctx D E) [] d_nil) (ids (len (arity r)))). split.
+  - assert (img : tms (structure b) (d_ctx E [] d_nil) (d_ctx (map_ctx D E) [] d_nil) =
+      Some (len (arity (map_row D r)), former (structure b) (d_ctx (map_ctx D E) [] d_nil) (ids (len (arity (map_row D r)))))).
+    { destruct kd as [k|[k|k]]; [apply st_image; auto|apply st_image; auto|apply lift_image; auto]. }
+    rewrite img. cbn [arity map_row]. now rewrite map_len.
+  - assert (given_is : given (map_row D r) = map (map_premise D) (given r)) by reflexivity.
+    destruct (row_scope (head N) KT (map_row D r)) as [wc _]; [now rewrite given_is|].
+    rewrite <- (proj1 (subst_ids (len (arity r))) (map_ty D (result r))).
+    change (map_ty D (result r)) with (result (map_row D r)). change (map_ctx D (arity r)) with (arity (map_row D r)).
+    apply (ok_former (head N) KT); [change (term_rows (head N) KT (structure b) (d_ctx (map_ctx D E) [] d_nil)) with (st_rows structure rule (same_head eq_name) b (d_ctx (map_ctx D E) [] d_nil)); exact dr|now rewrite given_is|].
+    rewrite <- (map_len D (arity r)). change (map_ctx D (arity r)) with (arity (map_row D r)). now apply ids_into.
+Qed.
 End KernelRows.

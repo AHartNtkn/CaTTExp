@@ -5,39 +5,39 @@ The whole kernel on one page: its syntax, its judgments and its rules, with the 
 ## 1. Syntax and judgments (ch. 1)
 
 ```
-Γ, Δ ::= ε | Γ, x : A^ms                     ms a finite list of marks (§4)
-A, B ::= ⋆ | t →_A u
+Γ, Δ ::= ε | Γ, x : A
+A, B ::= ⋆ | t →_A u | t ≡_B u | Q           in t ≡_B u, B is not a Q
+Q    ::= Cocart_T(p) | Cart_T(p) | Dist_{p,e}(χ) | DistPres_{e,e′}(h) | CC_{e,e′}(θ)       fibration types (§7)
 t, u ::= x | coh_{Δ,A}[σ] | h[σ]             variable, coherence (§2), operation (§5)
+       | refl_a | ind(A; d; b, q, c) | comp(A; d) | path(t; w) | path°(t; w)               invertible cells (§4)
        | ∀(β; Φ) | π_g(β; Φ; A, σ) | Λ(β; Φ; W, c) | β_σ | cone_h              BREP (§6)
-       | Full(L; x. c : A ms) | ι | ⟨h⟩ | ε_h | ᾱ | E_α                        FULL (§6)
+       | Full(L; x. Π) | ι | ⟨h; π⟩ | pr(q) | ε_h | ᾱ | E_α                    FULL (§6)
        | abs(G, q, r; g. t : A) | β_t                                          G-abs (§6)
-       | f ∘ ⟪L, g, R⟫ | coh_{Π,A}[σ]                                          planar composite and its coherences (§8)
-       | πᵢ(t; e) | ind(A; d; b, c) | comp(A; d)                           projection of evidence, cylinder induction (§4)
+       | f ∘ ⟪L, g, R⟫ | coh_{Π,A}[σ; i]                                       planar composite and its coherences (§8)
+       | πᵢ(e) | inst(e; δ) | fib_j(𝒞; σ)                                      elements of fibration types (§7)
 σ, τ ::= ⟨⟩ | ⟨σ, x ↦ t⟩
-β    ::= X₁ … X_m. Δ                         binder: a positive context with its sorts
+β    ::= X₁ … X_m. Δ                         binder: a positive context with its sorts and labels
 Φ    ::= (Θ, Ξ, θ)                           cone target: a finite diagram, with a filler table Ξ for its shape Θ (§6)
 ```
-The comparison cells β_σ, cone_h, ε_h, E_α and β_t are `inv`, and their inverses are the projections of their mark (§4). A constant is an operation symbol of empty arity.
+A constant is an operation symbol of empty arity.
 
-**Displayed boundaries.** In raw syntax an expression names the rule that builds it and records every premise as a complete judgment. A part is left out only if it can be computed from the rest without typing. So every term argument of a former is written with its type, unless the arguments beside it fix that type. In coh_{Δ,A}[σ] and h[σ], σ passes every face as an entry. FULL's body carries its type A, ⟨h⟩ carries W, the lift ᾱ carries the faces of its argument, the cells in evidence carry their types, and evidence names its subject, its scheme and its clause. This sheet omits the types that the context gives. The choice concerns the syntax only: types are unique, so terms with and without displayed types correspond one to one (ch. 1, §1.1).
+**Displayed boundaries.** In raw syntax an expression names the rule that builds it and records every premise as a complete judgment. A part is left out only if it can be computed from the rest without typing. So every term argument of a former is written with its type, unless the arguments beside it fix that type. In coh_{Δ,A}[σ] and h[σ], σ passes every face as an entry. ⟨h; π⟩ carries W, the lift ᾱ carries the faces of its argument, path names its arrow and its witness, and a projection names its clause. This sheet omits the types that the context gives. The choice concerns the syntax only: types are unique, so terms with and without displayed types correspond one to one (ch. 1, §1.1).
 
 | Judgment | Reading |
 |---|---|
 | Γ ⊢, Γ ⊢ A, Γ ⊢ t : A, Δ ⊢ σ : Γ | contexts, types, terms, substitutions |
 | Γ ⊢ps | Γ is a pasting context |
-| Γ ⊢ t m | the cell t has the mark m |
-| Γ ⊢ t m by e | the same, by evidence e (m = `inv`, `ps`, a gap mark or a fibration mark) |
 | Γ ⊢ t : (X₁, …, Xₙ ▸ Z) | t is a multimap (§8); a map X → Z is the case n = 1 |
 
-Every judgment is decidable. Two terms are equal only if they are syntactically identical after substitution. No former has a β, η or other definitional equality: every universal property is stated by cells (ch. 0, §0.3). There is one exception. A projection of evidence computes under substitution (§4, "Projections"): if x carries a scheme and a cell t with explicit evidence is substituted for x, then πᵢ(x) becomes the cell that the evidence gives for clause i, and not a term πᵢ(t; e). This is a β-rule for the evidence of schemes.
+Every judgment is decidable. Two terms are equal only if they are syntactically identical after substitution. No former has a β, η or other definitional equality: every universal property is stated by cells.
 
-**Reading.** An object is an ω-category, a map is a functor, and higher cells are lax transformations. 𝒦(X, C) is the hom of maps X → C, and a level-k cell into C is a k-cell between maps into C. f ; g means f first, and g ∘ f is the same composite. ≅ marks an `inv` cell (ch. 0, §0.1).
+**Reading.** An object is an ω-category, a map is a functor, and higher cells are lax transformations. 𝒦(X, C) is the hom of maps X → C, and a level-k cell into C is a k-cell between maps into C. f ; g means f first, and g ∘ f is the same composite. t ≡ u is the type of invertible cells from t to u. "θ is invertible" means that an element of Inv(θ) is given (§4), and θ : a ≅ b is an arrow a → b given with one.
 
 **Structural rules.** (ε), (ext), (⋆), (→), (var), (⟨⟩), (ext-sub), and for a valid operation symbol h with arity Γ_h and type A_h:
 ```
 (op)    Δ ⊢ σ : Γ_h   ⟹   Δ ⊢ h[σ] : A_h[σ]
 ```
-A substitution must preserve marks: x[σ] has every mark of x, by the judgment or by evidence. Pasting contexts are generated by (pss), (pse), (psd) and (ps).
+Pasting contexts are generated by (pss), (pse), (psd) and (ps).
 
 ## 2. The coherence rule (ch. 1 §1.4, ch. 2)
 
@@ -46,117 +46,75 @@ A substitution must preserve marks: x[σ] has every mark of x, by the judgment o
 ────────────────────────────────────────────────────────────────────────────────────── (coh)
                  Γ ⊢ coh_{Δ, t →_A u}[σ] : (t →_A u)[σ]
 ```
-- **Operation-free.** No operation symbol of positive arity and no binding former occurs in Δ or in t →_A u, at any depth. The one exception is the projections t⁻ˡ, t⁻ʳ, λ_t, ρ_t of an `inv` cell (§4), which are read through their cell argument. The entries of Δ carry no marks. Anything may occur in σ.
+- **Operation-free.** Δ and t →_A u are built from variables, coherences and closed constants only, at every depth: no operation symbol of positive arity, no binding former, and no term or type of §4 or §7. Every variable of Δ is an object or an arrow. Anything may occur in σ.
 - **Decision device.** 𝔉(Δ) is the free Gray-enriched category on Δ. For Δ = ΣΘ₁ ∨ … ∨ ΣΘₙ with objects a₀, …, aₙ, its homs are 𝔉(Δ)(aᵢ, aⱼ) = ν(λΘᵢ₊₁ ⊗ … ⊗ λΘⱼ). ⟦t⟧ is the cell of 𝔉(Δ) that t names, and τ_Δ is the total cell.
 - **SC** holds in either of two cases:
   - *coherence:* ⟦t⟧ = ⟦u⟧ and Var(t : A) = Var(u : A) = Var(Δ);
   - *operation:* ⟦t⟧ = ∂⁻τ_Δ and ⟦u⟧ = ∂⁺τ_Δ.
 
-So interchange is a directed cell across objects and an equation inside a hom. Two whiskerable 2-cells α, β across an object have the interchanger (f◁β);(α▷g′) → (α▷g);(f′◁β), and no term has the reverse type. Coherence-case cells are invertible.
+So interchange is a directed cell across objects and an equation inside a hom. Two whiskerable 2-cells α, β across an object have the interchanger (f◁β);(α▷g′) → (α▷g);(f′◁β), and no term has the reverse type. Coherence-case cells are invertible, by the witness `coh` (§4).
 
 ## 3. Contexts as bases (ch. 4)
 
 Only `coh` requires Δ ⊢ps. A diagram over any other well-formed Γ is a substitution out of Γ, read as a functor out of the free weak ω-category on Γ. Nothing beyond Γ ⊢ is checked.
 
-## 4. Marks (ch. 3)
+## 4. Invertible cells (ch. 3)
 
-**Cell marks.** `t inv` says that t is invertible. `t ps` says that t is pseudo: the Gray cell y ⊗ t is invertible for every y of positive hom-dimension composed before t. hd(t) := dim t − 1 is the hom-dimension of t.
+```
+(refl)   a : B                                                            ⟹  refl_a : a ≡_B a
+(ind)    Γ, b : B, q : Q(b), c : a ≡_B b ⊢ A,   q₀ : Q(a),   d : A[a, q₀, refl_a],
+         b₁ : B,  q₁ : Q(b₁),  c₁ : a ≡_B b₁                              ⟹  ind(A; d; b₁, q₁, c₁) : A[b₁, q₁, c₁],
+                                                                              comp(A; d) : ind(A; d; a, q₀, refl_a) ≡ d
+(path)   t : a → b,   w a witness for t                                   ⟹  path(t; w) : a ≡ b,    path°(t; w) : |path(t; w)| ≡ t
 
-**Object marks** are notation for data:
+|c| := ind(a → b; 1_a; b, c) : a → b      for c : a ≡_B b, with B ⋆, an arrow type or a multimap type (there, at each gap)
+Inv(t) := (c : a ≡ b, d : |c| ≡ t)        for t : a → b, with d over the arrow type a → b (ends fixed)
+```
+- **(ind)** b, q and c are fresh, and a and B do not mention them. Q(b) is a list of fibration types about b (§7), usually empty: a map b that carries such structures is moved with them, from one choice at a to any choice at b₁. The motive A is a cell type, a multimap type or a fibration type, not ⋆. At a fibration type there is no comp. Like every binding former, ind may occur in the substitution of a coherence, but not in its context or type (§2).
+- **(path)** A witness says why t is invertible. These are all of them:
 
-| Mark | Meaning | Datum |
+| Witness | For t |
+|---|---|
+| `coh` | a coherence of the coherence case, over a pasting context (§2) or a planar one (§8) |
+| `data(s, s′; l, r)` | any t : a → b, in the last gap if a and b are multimaps, with s, s′ : b → a, l : s ; t ≡ 1_b and r : t ; s′ ≡ 1_a |
+| `lift(i)` | the lift of θ at a row of (LIFT), k ≥ 1 (§6), with i an element of Inv(θ), for each component if θ is a tuple |
+| `cmp` | cmp θ of (LIFT) at every row and level; β_σ, cone_h and the cells u, w of (BREP-cone); the comparisons of (DESC₀) and (DESC-univ), under the premises of those rules (§§6, 7) |
+| `const` | the maps of (A1) and (C1′), and the squares of the two connections (CONN) (§8) |
+
+  Not covered by `cmp`: the filler of (tr-lift) at k = 0, λ_c, and the counit ε of a fibration. They are not invertible in general.
+- No rule concludes a ≡ b from a certificate (§7), and no rule presents the walking ≡-cell by an infinite tower.
+
+A term of type a ≡ b is therefore a variable or one of refl, ind, comp, path, path°; an opaque definition (§5); a leg of a universal model at an entry that a label adds (§6); an entry of pr(q) (§6); or a projection πᵢ(e) or an instance inst(e; δ) at such a clause (§7).
+
+Inverses, and closure of invertibility under composition, whiskering, operations and ≡, are derived (§11).
+
+**Notation for data.** Nothing here is a rule.
+- *Pseudo.* For a cell t between maps B → C with hd(t) := dim t − 1 ≥ 1, let □_t := ev_B ⊗ t be its Gray cell with the universal arrow ev_B of B, over [⟦D¹⟧, B]. t is **pseudo** if □_t is invertible.
+- *Gap.* For t : (L, P, Q, R ▸ Z) with P, Q nonempty blocks, let □^{P|Q}_t be the square of t ∘ (ev_{⊗P}, ev_{⊗Q}) at the universal arrows, over ⊗P/⟦D¹⟧ and ⟦D¹⟧\⊗Q, with L and R curried into Z. The square of m : (X, ⟦D¹⟧, ⟦D¹⟧, Y ▸ Z) is the Gray cell α ⊗ λ of the arrow α : X → (Z/Y)/⟦D¹⟧ that m curries to and the universal arrow λ of (Z/Y)/⟦D¹⟧ (ch. 8 §8.1). **mix(P|Q)** for t is Inv(□^{P|Q}_t): every mixed cell of ⊗P against ⊗Q is sent to an invertible cell. For a cell at a shape input it is read on the cell itself.
+- *Object data.* With C_jC := [⟦Dʲ⟧, C] and d_C : C_{k−1}C → C_kC the degeneracy:
+
+| Name | Meaning | Datum |
 |---|---|---|
-| C `grpd_k` (k ≥ 1) | every cell into C of hom-dimension ≥ k is invertible | s_C : C_kC → C_{k−1}C and (ε_C : d_C ∘ s_C ⇒ 1)^{inv}, with C_jC := [⟦Dʲ⟧, C] and d_C the degeneracy (k = 1: s_C : [⟦D¹⟧, C] → C) |
-| C `linv_p` (p ≥ 1) | every cell of C of dimension d with 1 ≤ d < p is invertible | for each such d, s_d : [⟦Dᵈ⟧, C] → V_d(C) and (ε_d : ι ∘ s_d ⇒ 1)^{inv}, with V_d(C) := Full([⟦Dᵈ⟧, C]; θ. (λ ∘ θ) inv) |
+| C `grpd_k` (k ≥ 1) | every cell into C of hom-dimension ≥ k is invertible | s_C : C_kC → C_{k−1}C and ε_C : d_C ∘ s_C ≡ 1 (k = 1: s_C : [⟦D¹⟧, C] → C) |
+| C `linv_p` (p ≥ 1) | every cell of C of dimension d with 1 ≤ d < p is invertible | for each such d, s_d : [⟦Dᵈ⟧, C] → V_d(C) and ε_d : ι ∘ s_d ≡ 1, with V_d(C) := Full([⟦Dᵈ⟧, C]; θ. Inv(λ ∘ θ)) |
 | C `trunc n` (n ≥ −2), also `C : ⋆^{≤n}` | every cell into C of level > n is invertible and has a filler | §9 |
 
-An object mark is its datum and nothing else. **No judgment decides object marks.** The datum of a former's object, and the entailments (trunc n ⇒ trunc n′, trunc n ⇒ grpd_{n+1}, grpd_k ⇒ grpd_{k′}, grpd_1 ⇒ linv_p, linv_p ⇒ linv_{p′}), are library definitions that the elaborator applies. The kernel checks them as terms. A substitution into a marked entry supplies the image's datum. Where the mark of a single cell is needed, C `grpd_k` is read as κ_C `inv`, for the cell κ_C : d_C ∘ r_C ⇒ 1 with r_C : C_kC → C_{k−1}C taking source faces.
+**Labels.** A label is part of an index or a binder. It makes the kernel add entries of type ≡ to a context that it computes. No label is attached to a term, and no rule concludes one.
 
-**Rules for `inv` and `ps`.** Both are schemes, so the rules for schemes below apply to them: a variable declared with a mark has it (S-mark), and an `inv` cell t : u → v has inverses (S-proj). The projections of `inv` are written t⁻ˡ, t⁻ʳ : v → u, λ_t : t⁻ˡ ; t → 1_v and ρ_t : t ; t⁻ʳ → 1_u, with λ_t and ρ_t `inv`. Their own rules are:
-```
-(DES-inv)   t inv                                        ⟹  t⁻ˡ, t⁻ʳ inv
-(COH)       ⟦coh_{Δ,A}⟧ has m in F(Δ, μ_γ)               ⟹  coh_{Δ,A}[γ] m
-(LIFT-inv)  v a lift of θ,  θ inv                        ⟹  v inv
-```
-- F(Δ, μ_γ) is 𝔉(Δ) with an inverse adjoined for every variable that γ sends to an `inv` cell, and for every top generator keyed in `can` (evidence, below).
-- (COH) is applied through its decidable clauses. Here g = x₁ ⊗ … ⊗ xₙ is a generator of 𝔉(Δ), dᵢ is the dimension of xᵢ in its hom, and g is top if its dimension is maximal:
-```
-(COH-inv)   coherence case                                                   ⟹  coh[γ] inv
-(OP-inv)    operation case,  g[γ] inv for every top g                        ⟹  coh[γ] inv
-(OP-ps)     operation case,  hd ≥ 1,  and for every top g:
-            g[γ] inv, or some xⱼ[γ] ps with dⱼ ≥ 1                           ⟹  coh[γ] ps
-(INV-fac)   some xᵢ[γ] inv with dᵢ ≥ 1                                       ⟹  g[γ] inv
-(INV-obj)   all dᵢ = 0 and every xᵢ[γ] inv                                   ⟹  g[γ] inv
-(PS-fac)    some xⱼ[γ] ps with dⱼ ≥ 1,  and some i < j with dᵢ ≥ 1           ⟹  g[γ] inv
-(INV⇒PS)    t inv,  hd(t) ≥ 1                                                ⟹  t ps
-```
-No clause reads an object mark. Cells into an object with a `grpd_k` datum are `inv` by evidence: at every level ≥ k by the derivation use_k (§11), and, for a Gray generator with a segment into such an object, `can` keyed at that generator (ch. 3 §3.3).
-- (LIFT-inv) covers five kinds of lift: BREP's Λ on cells, FULL's ᾱ, the fillers of (DESC_{k+1}), and the lifts of (G-abs) and (tr-lift) at k ≥ 1. If θ is a tuple of components, θ `inv` means that every component is `inv`.
-- Every comparison cell of a former is `inv`.
-
-**Evidence.** The judgment `t inv` is not closed under giving explicit inverse data, because then it would not be decidable. Evidence covers that case. It is accepted wherever a premise asks for `inv`, `ps` or a gap mark, and when substituting into a marked variable. (FULL-uni) also accepts it for a fibration mark. It is checked structurally.
-```
-inv:   ! | inv(t; s, s′, l, r; e_l, e_r) | can(coh[γ]; {eᵢ}; {g ↦ e_g})
-       | dinv(e) | πᵢ(e) | ind(…)
-ps:    ! | inv(e) | ind(…)
-mix:   ! | intro(e) | conj(θ; e_θ; m) | cut(m; s) | conn
-```
-`!` is the judgment itself. `inv(…)` gives l : s ; t → 1 and r : t ; s′ → 1 with evidence for both. `can` feeds evidence for the arguments of a coherence, and for its top generators g, to the clauses above, and evidence for α ps to (PS-fac). The term g[γ] is fixed: the coherence over g's sub-pasting context at γ, which the checker computes; a keyed generator is inverted in F(Δ, μ_γ). `dinv` is (DES-inv) at evidence: if t is `inv` by e, then its inverses, as e supplies them, are `inv` too. `πᵢ(e)` is the evidence that (S-proj) gives for the mark of a clause cell, here λ and ρ. `ind` is cylinder induction (below), which moves a mark along an invertible cell. `inv(e)` is (INV⇒PS) at evidence: t is `ps` if it is `inv` by e and hd(t) ≥ 1. `conj` moves a gap mark along an invertible cell. It is derived, also at varying inputs: Lemma M turns the gap mark into `inv` of □_t, ind moves that, and Lemma M turns it back (`notes/reviews/core-at-label-mix-check-2026-12-23.md`, PR 2660). `cut` carries a gap mark through a substitution, `intro` is (MIX-intro), and `conn` is (CONN) (§8).
-
-**The cell marks as schemes.** A scheme is a finite list of clauses about one generic cell t or map p, read coinductively. An *∃-clause* asks for a cell, which may itself carry a scheme. A *∀-clause* "∀ δ : Π, s carries R" says that s carries R for all parameters δ. The kernel has seven schemes, and no others can be declared:
-
-| Scheme | On | Clauses |
+| Label | On | Adds |
 |---|---|---|
-| `inv` | a cell t : u → v | ∃ s, s′ : v → u, l : s ; t → 1_v and r : t ; s′ → 1_u, with l and r `inv` |
-| `ps` | a cell t | ∀ y with hd(y) ≥ 1 before t: y ⊗ t is `inv` |
-| `cocart`, `cart` | a map p over a base T | (CF-1), (CF-hom) and (CF-wh) (§7) |
-| `dist`, `dist-pres`, `cc` | a family of cells in a fibration; a map of fibrations; a cell of Fib(X) | §7 |
+| μ of lim^μ, colim^μ, Desc^μ | variables of positive dimension of an index context | Inv of the entry at that variable, in cones, cocones and descent data, and in cells between them |
+| `inv`, `ps`, `mix(P\|Q)` | entries of a positive context (§6) | Inv(r), Inv(□_r), Inv(□^{P\|Q}_m) in the generic context and in every model |
+| `mix(A\|Φ)` | the entry of the cone target of A\ᵐC (§6) | Inv(□_e) at the apex |
+| `inv` | cell variables of a planar pasting context (§8) | an element of Inv(x[σ]) for each, in every instance |
 
-They are read in stages: `inv` and `ps`; `cocart` and `cart` without (CF-wh); `dist`; then `dist-pres`, (CF-wh) and `cc`. No mark of a stage occurs in a parameter Π of its own ∀-clauses. A *property* is a mark whose evidence is unique up to `inv` cylinders, given uniformly. Every mark of the kernel is one, by a theorem that no rule states (ch. 3 §3.9). Marks that a user declares are an extension and not part of the kernel (`notes/declared-marks-extension.md`).
-```
-(S-mark)    (x : A)^P ∈ Γ                                                      ⟹  x P
-(S-intro)   P has no ∀-clause with parameters;  a cell for each ∃-clause,
-            with evidence for its marks and for each parameter-free mark clause  ⟹  t P
-(S-proj)    t P by e,  clause i an ∃-clause                                    ⟹  πᵢ(t; e), the cell of clause i, with evidence for its mark
-(S-∀)       t P by e,  δ a substitution into the clause's Π                    ⟹  s[t, δ] R by inst(e, δ)
-(FIB-coind) a certificate with a template whose conclusion is "s carries Q",
-            Q one of cocart, cart, dist, dist-pres, cc                         ⟹  s[σ] Q for every substitution σ into its context
-```
-At `cocart` and `cart`, (S-intro) counts (CF-wh) as a parameter-free mark clause, with evidence for `dist-pres`.
-- *Certificates.* A certificate is a finite set of templates. A template has a generic context Θ with its marks, a conclusion "s carries Q" for a term s over Θ, and a recipe. The recipe gives a term over Θ for each cell that Q asks for, complete evidence for each `inv` or `ps`, a member for each fibration mark, and for each clause "∀ δ : Π, …" the same over Θ extended by δ, with δ's marks as hypotheses. No clause is left unfilled.
-- *Members.* A member has as its conclusion the mark that the clause asks for, at the cell that the clause names, as written. A member is `plain e`, with e complete evidence; or `inst j σ`, an instance of template j with complete evidence in σ; or a member moved along a displayed limit comparison that has complete evidence.
-- Evidence, and every term, is *complete at stage n* if it contains no instance of a template of stage n or later of the same certificate, so no projection, (S-∀) or former is applied to one. Stages are certified in order, each stage's block finished before the next, so finished instances of an earlier stage may occur in later stages. A finished certificate may be used anywhere, and one in an opaque definition only after the definition is checked.
-- *Projections.* πᵢ(t; e) is a new term only at *neutral* evidence, such as that of a marked variable. At (S-intro) and at an instance of a certificate it is defined as the cell that e supplies. At ind evidence it is ind at the clause, with base πᵢ(d) (below), and likewise for inst. At a rule that concludes `cocart` or `cart` it is the output of that rule.
-
-**Cylinder induction.** A term or a mark that is given at a can be moved along any invertible cell a → b.
-- For Γ ⊢ a : B, E_a is the telescope (b : B, c : a ⇝ b), where b carries the marks of its entry, with its own evidence. Here c is an `inv` cylinder over the identity of the boundary of B, that is, a cell a → b up to unitors. No comparison of the evidence at b with that at a is asked, because every mark is a property.
-```
-(CYL-ind)   Γ, E_a ⊢ A,   Γ ⊢ d : A[a, 1],   Γ ⊢ (b, c) : E_a
-            ⟹  ind(A; d; b, c) : A[b, c],   comp(A; d) : ind(A; d; a, 1) → d,  inv
-```
-- *What A may be:* a cell type, a mark judgment, or a cylinder of these. A may contain gap marks that depend on b or c. There is no side condition: (Core) holds at a diagram with the label mix (`notes/reviews/core-at-label-mix-check-2026-12-23.md`, PR 2660). An object mark is its datum (above), so it moves along c as cells do.
-- comp is absent when A is a mark judgment. ind carries every mark that d has. Nothing reduces.
-- ind binds E_a in A. Like every binding former, it may occur in the substitution of a coherence, but not in its context or type (§2).
+Index contexts, positive contexts and pasting contexts have no variables of type ≡ and none of a fibration type. In every other context, a variable of a fibration type is about variables declared before it: e : Cocart(p) with p a variable.
 
 ## 5. Operation symbols and opaque definitions (ch. 1 §1.6)
 
-An operation symbol h has an arity context Γ_h, a type A_h and a decidable validity test. Its rule is (op). These are all of them:
+An operation symbol h has an arity context Γ_h, a type A_h and a decidable validity test. Its rule is (op). These are all of them, each at both variances v ∈ {+, −} (§7): `glue^μ_Γ`; `gp^μ_Γ` with its structure `gp°^μ_Γ`; the fillers of (DESC_{k+1}) with theirs; `tr_c`; its lax lift λ_c with its structure λ°_c; and the fillers of (tr-lift).
 
-| From | Operation symbols |
-|---|---|
-| ch. 3 | the projections πᵢ(t; e) of a scheme at neutral evidence; for `inv`, t⁻ˡ, t⁻ʳ, λ_t, ρ_t |
-| ch. 9 §9.2 | `glue^μ_Γ`, `gp^μ_Γ` with its cocartesian structure, the fillers of (DESC_{k+1}), `tr_c`, its lax lift λ_c, and the fillers of (tr-lift), each at both variances v ∈ {+, −} |
-
-A user cannot add an assumption to the signature. Assumptions are context variables. A user can add an **opaque definition**: a constant, possibly with parameters, whose type and marks are checked once and whose body no rule can see. It is an operation symbol o. Its *interface* is all that a rule can read about it:
-- its arity Δ_o and its type B_o, read by (op). They may mention earlier opaque definitions;
-- its marks M_o, read by (opq-mark), each with neutral evidence, so that a projection of it is a new term.
-
-Everything in the interface is checked against the body once, when o is defined, so a new body with the same interface leaves every use of o valid. An object mark on the body's object is a datum, so it is exported as further opaque definitions and not in M_o. M_o may not contain a gap mark. No rule of this sheet needs that limit. It is there because the surface converts inside the arguments of o.
-
-The rules of o are (op) and
-```
-(opq-mark)   Γ ⊢ σ : Δ_o   ⟹   o[σ] m     (m ∈ M_o)
-```
+A user cannot add an assumption to the signature. Assumptions are context variables. A user can add an **opaque definition**: a constant, possibly with parameters, whose type is checked once and whose body no rule can see. It is an operation symbol o. All that a rule can read about it is its arity Δ_o and its type B_o, which may mention earlier opaque definitions. A new body of the same type leaves every use of o valid. Data about o, such as its invertibility or an object datum, are exported as further opaque definitions.
 
 ## 6. Binding formers (ch. 9 §9.3, ch. 6 §6.8–6.10)
 
@@ -171,12 +129,12 @@ A former's universal property says that a restriction R : X → Y is an equivale
 | Row | R | Admits | lift, cmp at k = 0 | lift, cmp at k ≥ 1 |
 |---|---|---|---|---|
 | BREP | 𝒦(W, ∀Δ.Φ) → Φ(W) over Γ, Δ, by the legs | all | Λ_Δ c, β | Λ on cells, β |
-| FULL | ι ∘ – : 𝒦(W, Full) → 𝒦(W, L) | k = 0: (FULL-uni)'s premise; k ≥ 1: all | ⟨h⟩, ε_h | ᾱ, E_α |
+| FULL | ι ∘ – : 𝒦(W, Full) → 𝒦(W, L) | k = 0: (FULL-uni)'s premise; k ≥ 1: all | ⟨h; π⟩, ε_h | ᾱ, E_α |
 | G-abs | Sect(P → Y) → Sect_g(P_g → Y_g) | all | abs(t), β_t | the lifts of (G-abs) |
-| tr | R_{χ,T′} of (tr-lift) (§7), for each χ with complete evidence that it is distinguished | all | the fillers of (tr-lift) | the same |
+| tr | R_{χ,T′} of (tr-lift) (§7), for each χ with an element of Dist(χ) | all | the fillers of (tr-lift) | the same |
 | DESC | R_μ (§7) | all; k ≥ 1 with μ partial: θ cocartesian | glue(e) with gp(e), and its comparison | v, and its comparison |
 
-At every row, for k ≥ 1, the lift of an `inv` θ is `inv`, by (LIFT-inv) (§4). A lift has the direction of θ, so no reverse of a lax cell arises. Uniqueness and η are derived: two objects of X with the same image are joined by the lift, at k = 1, of the `inv` cell between their images. The formers below give the objects, their legs and the marks, and the exact form of each row.
+At every row, for k ≥ 1, the lift of an invertible θ is invertible, by the witness `lift` (§4). A lift has the direction of θ, so no reverse of a lax cell arises. Uniqueness and η are derived: two objects of X with the same image are joined by the lift, at k = 1, of the invertible cell between their images. The formers below give the objects, their legs, and the exact form of each row.
 
 ### Positive contexts
 
@@ -184,7 +142,7 @@ A positive context Δ over Γ has sorts X₁, …, X_m, each over a fixed base, 
 ```
 F lim    fixed objects, sorts, ⊤; finite limits; homs Hom_F(x, y) at points; cotensors and lax cotensors by fixed objects; V_d(F)
 F acc    all of these, and colimits, ⊗, ×, and μΔ′ when the sorts of Δ occur in Δ′ only in sources of
-         entries not marked inv or grpd_k, covariantly, by acc (PAR)
+         entries not labelled inv or grpd_k, covariantly, by acc (PAR)
 ```
 In Hom_F, the cotensors and V_d(F), F is `lim`, except that `acc` allows F `acc` in homs and cotensors. Every `lim` object is `acc`. Δ is built from three kinds of entry:
 ```
@@ -193,11 +151,11 @@ In Hom_F, the cotensors and V_d(F), F is `lim`, except that `acc` allows F `acc`
 (CELL)   S acc,  T lim,  u, v parallel (k−1)-cells S → T over Δ,
          β♭ : u[t] ⇒ v[t] over Γ                                           ⟹  r : u ⇒ v,  r° : r ▹ T(!) ≅ β         t := β♭
 ```
-Here s : S → T[t] is a term over the earlier entries with an `inv` cell s[t] ≅ d♭, for example s := S(!) ; d♭, and β is the same one level up. A sort over B = ⊤ is unbased. When T[t] is ⊤, the base part (d♭, d° or β♭, r°) is omitted, since it is the map S[t] → ⊤ or a cell between such maps. An (OP) may be a multimap, with S the tensor of its inputs.
+Here s : S → T[t] is a term over the earlier entries with an invertible cell s[t] ≅ d♭, for example s := S(!) ; d♭, and β is the same one level up. A sort over B = ⊤ is unbased. When T[t] is ⊤, the base part (d♭, d° or β♭, r°) is omitted, since it is the map S[t] → ⊤ or a cell between such maps. An (OP) may be a multimap, with S the tensor of its inputs.
 
-An entry may carry a mark only if its base part does, an omitted base part included, and only in these cases. So d : S → T may be `inv` over T[t] = ⊤ only if S[t] → ⊤ is `inv`.
+An entry may carry a label only if its base part does, an omitted base part included, and only in these cases. So d : S → T may be labelled `inv` over T[t] = ⊤ only if S[t] → ⊤ is invertible.
 
-| Mark | Extra condition |
+| Label | Extra condition |
 |---|---|
 | `inv` or `ps` on a (CELL) | none |
 | `mix(P\|Q)` on a multimap (OP) | none |
@@ -206,11 +164,11 @@ An entry may carry a mark only if its base part does, an omitted base part inclu
 | `linv_p` on a sort over B | none; read relative to B; stands for entries |
 | `grpd_k` on a unary (OP) p : S → T | S `lim`; read relative to T; stands for entries |
 
-`grpd_k` relative to p : S → T says that a cell u of S of level ≥ k is `inv` as soon as u ▹ p is. It stands for two entries, s_X : C_kX ×_{C_kB} C_{k−1}B → C_{k−1}X and (ε_X : d_X ∘ s_X ⇒ π₁)^{inv}, over the vertical cells (the homotopy pullback). On a sort whose base has the `grpd_k` datum, and so on every unbased sort, these are the absolute entries s_X : C_kX → C_{k−1}X and (ε_X : d_X ∘ s_X ⇒ 1)^{inv} of §4. It is never primitive. A map has a relative datum, by definition, if it is declared with one, is the structure map of a sort that carries it, is `inv`, has a `grpd_k` source, or is a composite of such maps.
+`grpd_k` relative to p : S → T says that a cell u of S of level ≥ k is invertible as soon as u ▹ p is. It stands for two entries, s_X : C_kX ×_{C_kB} C_{k−1}B → C_{k−1}X and ε_X : d_X ∘ s_X ⇒ π₁ labelled `inv`, over the vertical cells (the homotopy pullback). On a sort whose base has the `grpd_k` datum, and so on every unbased sort, these are the absolute entries s_X : C_kX → C_{k−1}X and ε_X : d_X ∘ s_X ⇒ 1 labelled `inv`, of §4. A map has a relative datum if it is declared with one, is the structure map of a sort that carries it, is invertible, has a `grpd_k` source, or is a composite of such maps.
 
-`linv_p` on a sort X over B says that a d-cell u of X, 1 ≤ d < p, is `inv` as soon as u ▹ p_X is. It stands for two entries for each such d: s_d : [⟦Dᵈ⟧, X] ×_{[⟦Dᵈ⟧, B]} V_d(B) → V_d(X) and (ε_d : ι ∘ s_d ⇒ π₁)^{inv}.
+`linv_p` on a sort X over B says that a d-cell u of X, 1 ≤ d < p, is invertible as soon as u ▹ p_X is. It stands for two entries for each such d: s_d : [⟦Dᵈ⟧, X] ×_{[⟦Dᵈ⟧, B]} V_d(B) → V_d(X) and ε_d : ι ∘ s_d ⇒ π₁ labelled `inv`.
 
-X itself, and μΔ, carry an object mark m only when X is unbased or its base carries m.
+X itself, and μΔ, carry an object datum m only when X is unbased or its base carries m.
 
 A **model** of Δ with carrier A is a substitution σ : Δ[A/X]. A **model morphism** is a map of carriers with an invertible cell for each entry.
 
@@ -240,11 +198,12 @@ Let Δ be positive, possibly empty. Let Φ = (Θ, θ) be a finite diagram whose 
 (BREP-intro)  Γ, Δ ⊢ c : Φ(W),  W over Γ alone             ⟹  Λ_Δ c : W → ∀Δ.Φ
 (BREP-β)      σ : Δ[A/X]                                   ⟹  β_σ : π_σ ∘ Λ_Δ c ≅ c[A/X, σ]
 (higher)      Λ on cells: W ⊗ Dᵏ in place of W, with prescribed boundary maps and cells into ∀Δ.Φ
-(BREP-mark)   at Φ = X_i: each operation of the generic model carries its mark in Δ  (an object mark on a sort is entries, so the generic model has them as operations)
 ```
-Uniqueness is derived: for f : W → ∀Δ.Φ, the cell η_f : Λ_Δ(π_{X,Δ} ∘ f) ≅ f is Λ on cells at β, with the comparison of Λ as its triangle. Naturality of Λ in W is derived in the same way, and so are the laws of the cone cells for composites and identities. In (BREP-cone), G is the generic model on the carriers ∀Δ.X_i, rec_X : G → X is the leg over Γ, Δ, and κ : rec_G ≅ 1 is derived from the case X_i. For Φ not an X_i, cone_h : Φ(h)·π_σ ≅ π_τ is notation for the composite of Φ(h)·u_σ⁻ˡ, Φ at the cell cone_h of the case X_i, and u_τ.
+If an entry of Φ or of Δ has a label, Φ(W) and Γ, Δ contain the entries of Inv that it adds, and the legs supply them.
 
-The apex may be a list of objects, possibly empty (a gap mark that has the apex as a block needs it nonempty, or the unit as its one input), and Δ and Θ may have multimap entries (§8). In a multimap entry of Θ, the apex is one consecutive block of inputs and the sorts occur only in the output.
+Uniqueness is derived: for f : W → ∀Δ.Φ, the cell η_f : Λ_Δ(π_{X,Δ} ∘ f) ≅ f is Λ on cells at β, with the comparison of Λ as its triangle. Naturality of Λ in W is derived in the same way, and so are the laws of the cone cells for composites and identities. In (BREP-cone), G is the generic model on the carriers ∀Δ.X_i, rec_X : G → X is the leg over Γ, Δ, and κ : rec_G ≅ 1 is derived from the case X_i. For Φ not an X_i, cone_h : Φ(h)·π_σ ≅ π_τ is notation for the composite of Φ(h) at the inverse of u_σ, Φ at the cell cone_h of the case X_i, and u_τ.
+
+The apex may be a list of objects, possibly empty (a label `mix` that has the apex as a block needs it nonempty, or the unit as its one input), and Δ and Θ may have multimap entries (§8). In a multimap entry of Θ, the apex is one consecutive block of inputs and the sorts occur only in the output.
 
 **Instances.** With Δ empty, ∀().Φ is the limit lim_Θ[θ] (ch. 6). With Φ = X, μΔ := ∀Δ.X is the initial model, with its generic model η, its recursor rec_σ := π_σ and its uniqueness (INIT). The other universal objects are instances of these two:
 ```
@@ -253,20 +212,16 @@ U ⊗ V := μ(X, m : (U, V ▸ X))             A\C := ∀().(e : (A, Φ ▸ C)) 
                                           C/A := ∀().(e : (Φ, A ▸ C))
 ```
 
-### FULL: the full sub-object on points with given marks
+### FULL: the full sub-object on the points with given data
 
-(FULL-uni) and (FULL-lift) are the row FULL of (LIFT).
-
-Γ ⊢ L : ⋆, c(x) is a term of type A over Γ, x : ⊤ → L, and ms is a list of marks, each a cell mark (`inv`, `ps` or a gap mark) or a fibration mark (§4). An object mark on an object C(x) is tested by `inv` on cells and maps built from C(x), with one FULL inside another where there are several: κ_{C(x)} for `grpd_k` (§4); ι : V_d(C(x)) → [⟦Dᵈ⟧, C(x)] for `linv_p`, at each d with 1 ≤ d < p; and for `trunc n`, κ_{C(x)} at k = max(n+1, 1) with the boundary map [⟦Dⁿ⁺²⟧, C(x)] → P_{n+2}(C(x)) (§9; P₀(C) := ⊤).
+(FULL-uni) and (FULL-lift) are the row FULL of (LIFT). Γ ⊢ L : ⋆, and Π(x) is a finite list over Γ, x : ⊤ → L of telescopes Inv(c(x)) and fibration types. So each entry is a property of x.
 ```
-(FULL-form)   Full(L; x. c : A ms) : ⋆,   ι : Full(L; x. c : A ms) → L      (x occurs in c, and is c's only bound variable)
-(FULL-mark)   p : ⊤ → L a composite ending in ι            ⟹  c(p) ms
-(FULL-uni)    h : W → L,   Γ, w : ⊤ → W ⊢ c(w ; h) ms      ⟹  ⟨h⟩ : W → Full(L; x. c ms),   ε_h : ι ∘ ⟨h⟩ ≅ h
-(FULL-lift)   u, u′ parallel k-cells of 𝒦(W, Full(L; x. c ms)),  k ≥ 0,
+(FULL-form)   Full(L; x. Π) : ⋆,   ι : Full(L; x. Π) → L
+(FULL-pr)     q : ⊤ → Full(L; x. Π)                        ⟹  pr(q) : Π(q ; ι)
+(FULL-uni)    h : W → L,   Γ, w : ⊤ → W ⊢ π : Π(w ; h)     ⟹  ⟨h; π⟩ : W → Full(L; x. Π),   ε_h : ι ∘ ⟨h; π⟩ ≅ h
+(FULL-lift)   u, u′ parallel k-cells of 𝒦(W, Full(L; x. Π)),  k ≥ 0,
               α : ι·u ⇒ ι·u′                               ⟹  ᾱ : u ⇒ u′,   E_α : ι·ᾱ ≅ α
 ```
-
-(FULL-mark) recognises a composite ending in ι in any bracketing, and with identities after it. It speaks of points only.
 
 ### G-abs: abstraction over the points of a groupoid (ch. 6 §6.10)
 
@@ -276,90 +231,101 @@ U ⊗ V := μ(X, m : (U, V ▸ X))             A\C := ∀().(e : (A, Φ ▸ C)) 
 ```
 At k = 0 it gives abs(t) and β_t : abs(t)|_{Y_g} ≅ t.
 
-## 7. Descent (DESC) (ch. 9 §9.2)
+## 7. Fibrations and descent (DESC) (ch. 9 §9.2)
 
-**Cocartesian fibrations.** The marked cotensor [⟦D¹⟧, E]^♮ := ⟦D¹⟧\ᵐE has as maps W → [⟦D¹⟧, E]^♮ the maps W × ⟦D¹⟧ → E, and (p ↓ X)^♮ := E ×_X [⟦D¹⟧, X]^♮. A cocartesian fibration over X is given by the finite context
+**Fibration types.** The marked cotensor [⟦D¹⟧, E]^♮ := ⟦D¹⟧\ᵐE has as maps W → [⟦D¹⟧, E]^♮ the maps W × ⟦D¹⟧ → E, and (p ↓ X)^♮ := E ×_X [⟦D¹⟧, X]^♮. For p : E → X over a base T, let r^♮ : [⟦D¹⟧, E]^♮ → (p ↓ X)^♮ be the restriction.
 ```
-Fib(X) := (E : ⋆, p : E → X cocart)
+Cocart_T(p)         ℓ : (p ↓ X)^♮ → [⟦D¹⟧, E]^♮,   η : 1 ≡ r^♮ ∘ ℓ,   ε : ℓ ∘ r^♮ → 1,   n : Inv(□_ε),   τ : εℓ ∘ ℓ|η| ≡ 1        (CF-1)
+                    h : Cart_{E×E}(Hom_E(x, y) → Hom_X(px, py)),  at the generic pair x, y : E × E → E                     (CF-hom)
+                    w : DistPres(Hom_E(x, y) ×_E Hom_E(y, z) → Hom_E(x, z)),  at the generic triple                         (CF-wh)
+Cart_T(p)           the image of Cocart_T(p) under D ("Both variances", below)
+Dist_{p,e}(χ)       χ a family of cells of E indexed by W, e : Cocart(p) or Cart(p):
+                    for every point w of W,  Inv(the comparison of χ_w with the lift of its image, given by ε or its dual at that level);
+                    for a generic arrow a of W,  Dist(the naturality cell of χ at a), in the hom fibration
+DistPres_{e,e′}(h)  h : E → E′ a map between fibrations:   for every χ and d : Dist_{p,e}(χ),   Dist_{p′,e′}(h ∘ χ)
+CC_{e,e′}(θ)        θ a cell over X between maps E → E′:   for every χ and d : Dist_{p,e}(χ), of every level,   Inv(the mixed cell of θ at χ)
 ```
-`cocart` and `cart` are former schemes (§4), declared together. p `cocart` has these clauses, and p `cart` has their images under D ("Both variances", below):
-- **(CF-1)**, ∃-clauses: a left adjoint ℓ^♮ to the restriction r^♮ : [⟦D¹⟧, E]^♮ → (p ↓ X)^♮, with an `inv` unit, a counit ε^♮ whose naturality cells are `inv`, and an `inv` triangle cell τ_ℓ : ε^♮ℓ^♮ ∘ ℓ^♮η ≅ 1. The counit itself is not `inv`.
-- **(CF-hom)** the map of fibred homs Hom_E(x, y) → Hom_X(px, py), at the generic pair x, y : E × E → E, is `cart`. Its own hom maps are then `cocart`, and so on, so this one clause gives the structure at every level. At other pairs it is pulled back.
-- **(CF-wh)** the whiskering map Hom_E(x, y) ×_E Hom_E(y, z) → Hom_E(x, z), at the generic triple, sends distinguished families to distinguished families.
+The hom maps of (CF-hom) carry Cocart in turn, so this one clause gives the structure at every level. A family is *distinguished* if an element of Dist is given. Each Q is a list of clauses, and an element is used through them:
+```
+(proj)   e : Q,  clause i without parameters              ⟹  πᵢ(e), of the type of clause i
+(inst)   e : Q,  clause i "for every δ : Π, R",  δ : Π    ⟹  inst(e; δ) : R[δ]
+```
+- *How an element arises:* from a variable, from ind (§4), from gp(e) of (DESC₀), (tr-mark) and the fillers of (DESC_{k+1}) below, and from a certificate:
+```
+(fib)    𝒞 a certificate,  j a template of 𝒞,  σ : Θ_j    ⟹  fib_j(𝒞; σ) : Q_j[σ]
+```
+- *Certificates.* 𝒞 is a finite set of templates. A template j has a context Θ_j, a conclusion, a fibration type Q_j over Θ_j, and a recipe. The recipe gives, over Θ_j, a term for each clause of Q_j that is a cell or an Inv, a *member* for each clause that is a fibration type, and for a clause "for every δ : Π" the same over Θ_j, δ. No clause is left out. A member is a term of the type that the clause asks for: one that is complete, or fib_i(𝒞; σ) with σ complete, or such a member moved along a complete cell of type ≡.
+- *Complete.* The templates are ordered in stages: `cocart` and `cart` without (CF-wh); `dist`; then `dist-pres`, (CF-wh) and `cc`. A term is complete at stage n if no fib_i(𝒞; –) of stage n or later occurs in it. Every cell and every Inv in a recipe of stage n is complete at stage n. So nothing, neither πᵢ, inst, ind, a witness nor a former, is applied to an instance that is still being defined. A finished certificate may be used anywhere, and one in an opaque definition only after the definition is checked.
+- A projection of fib_j(𝒞; σ) is a new term. A cell of type ≡ joining it to the recipe's cell is derived, and nothing computes.
 
-The data of the fibration at every level (ℓ^♮, the unit, ε^♮, τ_ℓ and those of the hom maps) are the projections of p's evidence.
-- *Distinguished.* A k-cell of E is distinguished if its comparison with the lift of its image, given by ε^♮ or its dual at that level, is `inv`. A family of cells indexed by W is distinguished if its components are, and its naturality cells at the cells of W are distinguished in the hom fibration. This is the mark `dist`.
-- *Cells.* A k-cell of Fib(X) is a k-cell over X between maps of total spaces whose mixed cell at every distinguished cell, of every level, is `inv`. This is the mark `cc`.
-- *Which maps are `cocart`:* gp(e) of (DESC₀), by that rule; and, by certificates (§4), every map with a transport on its lax comma (§11), every base change of a `cocart` map, every map between `grpd_1` objects, which is also `cart`, and the projections of lax commas. For G : D → B and a family b : T → B, the projection b ↓ G → T × D is `cocart` over T, and G ↓ b → T × D is `cart` over T. The rules at v = − conclude `cart`.
+A cocartesian fibration over X is given by the finite context
+```
+Fib(X) := (E : ⋆,  p : E → X,  e : Cocart(p))
+```
+A map of Fib(X) is a map over X with an element of DistPres, and a k-cell of Fib(X) between maps is a k-cell over X with an element of CC.
 
-**Descent data.** Γ is a finite context with a marking μ of some of its variables of positive dimension, a variable declared `inv` in Γ counting as marked, γ is a diagram over Γ, and S := colim^μ_Γ[γ]. Desc^μ(Γ; γ) has:
+By certificates, Cocart holds for every map with a transport on its lax comma (§11), every base change of a cocartesian map, every map between `grpd_1` objects, which also has Cart, and the projections of lax commas. For G : D → B and a family b : T → B, the projection b ↓ G → T × D is cocartesian over T, and G ↓ b → T × D is cartesian over T.
+
+**Descent data.** Γ is a finite context with a label μ on some of its variables of positive dimension, γ is a diagram over Γ, and S := colim^μ_Γ[γ]. Desc^μ(Γ; γ) has:
 - for each object variable x, a fibration (E_x, p_x) : Fib(γ(x));
-- for each variable v of dimension d ≥ 1 with 0-source x and 0-target y, a map E_v : B_v ×_{γ(x)} E_x → E_y over γ(v), where B_v := γ(x) ⊗ Dᵈ⁻¹, with one `inv` cell identifying its restriction to γ(x) ⊗ ∂Dᵈ⁻¹ with the boundary datum assembled from the faces of v and the lower cells (a composite face is read through the filler table of the shape, §6);
-- for each marked v, the mark `inv` on κ_v. For d = 1, κ_v is the comparison of E_x with the pullback γ(v)*E_y. For d ≥ 2 it is the comparison of E_v with the transport along the top cell of Dᵈ⁻¹.
+- for each variable v of dimension d ≥ 1 with 0-source x and 0-target y, a map E_v : B_v ×_{γ(x)} E_x → E_y over γ(v), where B_v := γ(x) ⊗ Dᵈ⁻¹, with one invertible cell identifying its restriction to γ(x) ⊗ ∂Dᵈ⁻¹ with the boundary datum assembled from the faces of v and the lower cells (a composite face is read through the filler table of the shape, §6);
+- for each labelled v, an element of Inv(κ_v). For d = 1, κ_v is the comparison of E_x with the pullback γ(v)*E_y. For d ≥ 2 it is the comparison of E_v with the transport along the top cell of Dᵈ⁻¹.
 
 **Transport along lax cells.** One primitive operation with one lax lift and its universal property. It is not derivable from (CF-1), (CF-hom) and (CF-wh), which lift only families that factor through B × ⟦D¹⟧.
 ```
 (FIB-tr)   (E, p, …) : Fib(X),   c : c₀ ⇒ c₁ a 2-cell between maps B → X (a lax cell, any B)
            ⟹  tr_c : c₀*E → c₁*E,  a map over B,  and
                λ_c : pr₀ ⇒ pr₁ ∘ tr_c,  a 2-cell between maps c₀*E → E over c ▹ π
-(tr-mark)  λ_c is distinguished
+(tr-mark)  λ°_c : Dist(λ_c)
 (tr-lift)  for all s : W → c₀*E, T, T′ : W → c₁*E over B, and χ : pr₀ ∘ s ⇒ pr₁ ∘ T over c ▹ (π ∘ s),
-           e complete evidence that χ is distinguished:  (LIFT) for
+           d : Dist(χ):  (LIFT) for
                R_{χ,T′} := (pr₁ ▹ –) ∘ χ :  cells T ⇒ T′ over B  →  2-cells pr₀ ∘ s ⇒ pr₁ ∘ T′ over c ▹ (π ∘ s)
 ```
-The evidence e is an argument of the fillers, because they are cells. *Complete* means that no instance of a certificate that is still being defined occurs in e. (tr-lift) says that a distinguished family is cocartesian as a family. χ := λ_c ▹ s is an instance, by (tr-mark), and gives the universal property of tr_c. The rule contains an assumption that the other rules for fibrations do not give over the base ⊤: there it says that a cell between maps is `inv` if it is `inv` at points and has `inv` naturality.
+The element d is an argument of the fillers. (tr-lift) says that a distinguished family is cocartesian as a family. χ := λ_c ▹ s is an instance, by (tr-mark), and gives the universal property of tr_c. The rule contains an assumption that the other rules for fibrations do not give over the base ⊤: there it says that a cell between maps is invertible if it is invertible at points and has invertible naturality.
 
-Two distinguished cells χ, χ′ out of one s are compared by an `inv` cell, the derived (tr-cc) (§11). No comparison cell is chosen separately: (tr-ps), (tr-nat), (tr-comp), (tr-map) and (tr-cell) are fillers of (tr-lift) at k = 0, joined by its fillers at k = 1. Those between distinguished cells are `inv` by the evidence of (tr-cc), not by a mark clause (spec §9.2).
+Two distinguished cells χ, χ′ out of one s are compared by an invertible cell, the derived (tr-cc) (§11). No comparison cell is chosen separately: (tr-ps), (tr-nat), (tr-comp), (tr-map) and (tr-cell) are fillers of (tr-lift) at k = 0, joined by its fillers at k = 1.
 
-A k-cell of Desc^μ has an `inv` component at every marked entry. R_μ : Fib(S) → Desc^μ(Γ; γ) is restriction along the colimit's legs: E_x := ι_x*E, E_v := tr_{ι_v}(E) along the cocone cell ι_v : ι_x ∘ π_v ⇒ ι_y ∘ γ(v) between maps B_v → S, the boundary cell by the derived (tr-nat) and (tr-comp), and κ_v `inv` by the derived (tr-ps). On cells it uses the derived (tr-map).
+A k-cell of Desc^μ has an invertible component at every labelled entry. R_μ : Fib(S) → Desc^μ(Γ; γ) is restriction along the colimit's legs: E_x := ι_x*E, E_v := tr_{ι_v}(E) along the cocone cell ι_v : ι_x ∘ π_v ⇒ ι_y ∘ γ(v) between maps B_v → S, the boundary cell by the derived (tr-nat) and (tr-comp), and κ_v invertible by the derived (tr-ps). On cells it uses the derived (tr-map).
 ```
-(DESC₀)       e : Desc^μ(Γ; γ)                             ⟹  glue(e) : ⋆,   gp(e) : glue(e) → S cocart,   R_μ(glue(e), gp(e)) ≅ e
+(DESC₀)       e : Desc^μ(Γ; γ)                             ⟹  glue(e) : ⋆,   gp(e) : glue(e) → S,   gp°(e) : Cocart(gp(e)),   R_μ(glue(e), gp(e), gp°(e)) ≅ e
 (DESC_{k+1})  u, u′ parallel k-cells of Fib(S),  θ : R_μ u → R_μ u′ cocartesian
                                                            ⟹  v : u → u′ a cell of Fib(S),   R_μ v ≅ θ
-(DESC-univ)   μ marks every variable of dimension ≥ 1      ⟹  the comparison colim_Γ[E] → glue(e) is inv
+(DESC-univ)   μ labels every variable of dimension ≥ 1     ⟹  the comparison colim_Γ[E] → glue(e) is invertible
 ```
-colim_Γ[E] has at v the cell E_v precomposed with the comparison E_x ⊗ Dᵈ⁻¹ → B_v ×_{γ(x)} E_x. θ is *cocartesian* if its components are cocartesian functors and its comparison cells along the unmarked variables are `inv`.
+colim_Γ[E] has at v the cell E_v precomposed with the comparison E_x ⊗ Dᵈ⁻¹ → B_v ×_{γ(x)} E_x. θ is *cocartesian* if its components are cocartesian functors and its comparison cells along the variables without a label are invertible.
 
-**Both variances.** Every rule of this section, (FIB-tr) included, holds at a variance v ∈ {+, −}. v = + is as written. v = − is its image under D = D_{2,3,…}: Fib^−(X) has cartesian fibrations ((CF-1) with a right adjoint to r′ : [⟦D¹⟧, E]^♮ → (X ↓ p)^♮ and an `inv` counit, the variances of (CF-hom) exchanged), over colim^{μ,−}_Γ[γ] := μ(D Cocone(Γ; X)[γ]), which is colim^μ_Γ[γ] at μ = all, with Desc^{μ,−} the D-image of Desc^μ, and tr^−_c : c₁*E → c₀*E. It is checked by dualizing, checking at v = + and dualizing back. D is a symmetry of every other rule, so every derivation dualizes (ch. 9 §9.2).
+**Both variances.** Every rule of this section, (FIB-tr) included, holds at a variance v ∈ {+, −}. v = + is as written. v = − is its image under D = D_{2,3,…}: Fib^−(X) has cartesian fibrations ((CF-1) with a right adjoint to r′ : [⟦D¹⟧, E]^♮ → (X ↓ p)^♮ and an invertible counit, the variances of (CF-hom) exchanged), over colim^{μ,−}_Γ[γ] := μ(D Cocone(Γ; X)[γ]), which is colim^μ_Γ[γ] at μ = all, with Desc^{μ,−} the D-image of Desc^μ, and tr^−_c : c₁*E → c₀*E. D(t ≡ u) is Dt ≡ Du, so refl, ind and comp go to themselves, and D(path(t; w)) is the derived inverse of path(Dt; Dw). A rule at v = − is checked by dualizing, checking at v = + and dualizing back. D is a symmetry of every other rule, so every derivation dualizes (ch. 9 §9.2).
 
 ## 8. Multimaps and the closed structure (ch. 8)
 
-A multimap t : (X₁, …, Xₙ ▸ Z) is a map out of a list of objects, read as X₁ ⊗ … ⊗ Xₙ → Z. There is one sort of objects, and the unit is ⊤. An input ⟦Dᵏ⟧ is a **shape input**: (B, ⟦Dᵏ⟧ ▸ C) is a lax k-cell between maps B → C, and (⟦Dᵏ⟧, B ▸ C) is an oplax one. A cell at a shape input is `inv` if its full currying, a k-cell of the curried hom, is.
+A multimap t : (X₁, …, Xₙ ▸ Z) is a map out of a list of objects, read as X₁ ⊗ … ⊗ Xₙ → Z. There is one sort of objects, and the unit is ⊤. An input ⟦Dᵏ⟧ is a **shape input**: (B, ⟦Dᵏ⟧ ▸ C) is a lax k-cell between maps B → C, and (⟦Dᵏ⟧, B ▸ C) is an oplax one. A cell at a shape input is invertible if its full currying, a k-cell of the curried hom, is.
 
 **Planar substitution.** f ∘ ⟪L, g, R⟫ is a term former, and its laws are cells:
 ```
-(SLOT-coh)   coh over a planar pasting context, at a cell type s ⇒ t of dimension ≥ 2, with the side condition of §2 decided in the free planar multicategory on the context
+(SLOT-coh)   Π a planar pasting context,  A a cell type s ⇒ t of dimension ≥ 2 over Π, with the side condition of §2 decided
+             in the free planar multicategory on Π,  σ : Π,  i : Inv(x[σ]) for each variable x of Π labelled `inv`
+             ⟹  coh_{Π,A}[σ; i] : A[σ]
 ```
-A planar pasting context has objects, single-output multimaps, and cells of one of two kinds: `inv` cells in any slot, where the cells over the multimaps of one hom form a pasting context, which is collapsed to one node; directed cells in last slots of the last tree, in a linear context, that is, one where each vertex and each wire is used once, a vertex being a hom's multimaps with all the cells between them. Its objects and multimaps are unmarked. With `inv` cells, the condition asks for equal forests after collapsing, with every class and every object on both sides. The type is built only from variables, list objects, slot actions, `coh`, (SLOT-coh) and, over `inv` cells, destructors. Associativity, units, interchange of disjoint slots, the slot action on cells and their higher coherences are instances.
-(SLOT-coh⊗), the tensored form over Π ⊗ J, is **not a kernel rule** (removed 2026-12-23, S96). The span translation builds every (HR) cell it needs from (SLOT-coh), (CYL-ind) with comp, and `coh` (`notes/hr-without-a-rule.md`, checked).
+A planar pasting context has objects, single-output multimaps, and cells of two kinds.
+- *Cells labelled `inv`*, at any gap, with every cell between multimaps in their boundary labelled too. The labelled cells over the multimaps of one hom form a pasting context, which is collapsed to one node. The condition then asks for equal forests after collapsing, with every class and every object on both sides. A coherence over such a context may itself stand at any gap.
+- *Directed cells*, in last slots of the last tree, in a linear context, that is, one where each vertex and each wire is used once, a vertex being a hom's multimaps with all the cells between them.
 
-**Marks on canonical comparisons.**
-```
-(A1)    I → ⊤ is inv,                                        I := μ(X, x : ( ▸ X))
-(C1′)   μ(X, m : (A, W ▸ X) mix(A|W)) → A × W is inv
-```
+The type is built only from variables, list objects, slot actions, `coh` and (SLOT-coh). Associativity, units, interchange of disjoint slots, the slot action on cells and their higher coherences are instances. That a labelled cell may stand at any gap is what makes invertible cells central. It gives the inverse of κ_n : C/⟦Dⁿ⟧ → lim_{(Dⁿ)°}(const C), and from it the row for pairs of shapes (§11).
 
-**(CEN)** (spec §8.0 item 3, adopted 2026-12-23 in place of the former clause (a′)). It is a reading of (SLOT-coh)'s `inv` form in which a fully invertible cell between multimaps counts as a cell entry at any gap, and an `inv` head may be placed at any gap. The pasting test includes these entries, and directed cells are refused. From it the kernel derives β at gap 2, (GT), κ_n's inverse and its mark by evidence, `κ_n inv by inv(κ_n; λ_n, λ_n, l, r; e_l, e_r)`, and then the shape-pair row and (GB-probe). κ_n's inverse uses only the BREP rows, never the shape-pair row.
-
-**Gap marks.** For t : (L, P, Q, R ▸ Z) with P, Q nonempty blocks, `t mix(P|Q)` says that every mixed cell of ⊗P against ⊗Q is sent to an invertible cell.
+**Invertible canonical maps** (witness `const`).
 ```
-(declared)    a hypothesis may carry the mark, and a substitution must certify it
-(CONN)        min, max : (⟦D¹⟧, ⟦D¹⟧ ▸ ⟦D¹⟧), the two connections                       ⟹  min mix(⟦D¹⟧|⟦D¹⟧),  max mix(⟦D¹⟧|⟦D¹⟧)
-(closure)     t mix(P|Q)                                                                ⟹  so does every cut into L, P, Q or R
-(cells)       for a cell at a shape input, the mark is read on the cell itself
-(MIX-intro)   inverse data for the square t ∘ (a, b), for generic a : (X, ⟦D¹⟧ ▸ A) and b : (⟦D¹⟧, Y ▸ W)   ⟹  t mix(A|W)
-(GLB)         in (MIX-intro), the premise at a generic X : ⋆ may be replaced by the two premises X := U and X := U ⊗ ΣA,
-              with U : ⋆ generic with its grpd_1 datum and A : ⋆ generic
+(A1)     I → ⊤ is invertible,                                                I := μ(X, x : ( ▸ X))
+(C1′)    μ(X, m : (A, W ▸ X) labelled mix(A|W)) → A × W is invertible
+(CONN)   □_min and □_max are invertible,                                     min, max : (⟦D¹⟧, ⟦D¹⟧ ▸ ⟦D¹⟧) the two connections
 ```
-In (MIX-intro), X, Y, a and b are fresh variables, so t, A, W and Z do not mention them. min and max are the maps of free objects that send the generating square to an identity, with (0, –) and (–, 0) at 0 for min, (1, –) and (–, 1) at 1 for max, and the other two sides the identity. In (GLB), U, its datum and A are fresh variables too, not chosen by the user: at U := ∅ the premises would be empty. Both premises are needed: X := U alone tests no cell of positive dimension.
-Evidence for a gap mark is `!` or one of `conn` (which is (CONN)), `intro` (which is (MIX-intro)), `conj` and `cut` (which is (closure)) (§4).
+min and max are the maps of free objects that send the generating square to an identity, with (0, –) and (–, 0) at 0 for min, (1, –) and (–, 1) at 1 for max, and the other two sides the identity.
 
 ## 9. h-levels (ch. 9 §9.1)
 
 P_m(C) := lim_{(∂Dᵐ)°}(const C) carries the universal parallel pair u₀, v₀ of level-(m−1) cells into C. `C : ⋆^{≤n}` is the telescope
 ```
-n ≥ −1:   (C : ⋆)^{grpd_{max(n+1,1)}},   fill_C : u₀ → v₀ over P_{n+2}(C)
-n = −2:   (C : ⋆)^{grpd_1},   fill_C : π₁ → π₂ over C × C,   ctr_C : ⊤ → C
+n ≥ −1:   C : ⋆ with its grpd_{max(n+1,1)} datum,   fill_C : u₀ → v₀ over P_{n+2}(C)
+n = −2:   C : ⋆ with its grpd_1 datum,   fill_C : π₁ → π₂ over C × C,   ctr_C : ⊤ → C
 ```
 No rule concludes `trunc n`: to show it is to give the telescope. The usual cases are derived (§11).
 
@@ -369,113 +335,112 @@ No rule concludes `trunc n`: to show it is to give the telescope. The usual case
 
 **The trusted base** is a checker for the rules of §§1–9, together with two programs that those rules call:
 - the algorithm that computes a cone, transfor shape or descent datum from a context and a filler table;
-- the duality D (§7), which takes a rule at v = − to v = +. That it preserves typing is proved only for tables without the projections of `inv`, which the kernel has, and on the assumption that it preserves marks, which is not yet proved.
+- the duality D (§7), which takes a rule at v = − to v = +. That it preserves typing is not proved for the rules of §4 and §7. For the earlier kernel, with marks and (DES), Rocq proves it over the table of formers (`Kernel/DualTable.v`).
 
 Coherence insertion, tactics and every other producer of kernel terms are untrusted, and the checker checks what they output.
 
-**What is implemented.** No program checks the whole kernel yet. *Rocq* is the table of `rocq/Kernel/Names.v`, which has a proved checker. *Native* is `checker/`, which is not proved.
+**What is implemented.** No program checks the whole kernel yet. Both programs below have a judgment that a cell is invertible, with its own rules, in place of the types of §4. *Rocq* is the table of `rocq/Kernel/Names.v`, which has a proved checker. *Native* is `checker/`, which is not proved.
 
 | Rules | Rocq | Native |
 |---|---|---|
 | §§1–2: syntax, (coh) | yes | yes |
-| §4: marks `inv` and `ps`, without evidence | yes | yes |
-| §4: object marks as data | no: a separate file decides them by a judgment | no: decided by a judgment, without building the data |
-| §4: evidence, schemes, certificates | the data and some forms, not used by the table | no |
-| §4: (CYL-ind) | at cell types | no |
+| §4: refl, (ind), (path) | no: the closure facts of §11 are checked over an abstract interface (`rocq/Design/InvertibleCells.v`) | no |
+| §4: object data | no | no |
 | §5: opaque definitions | yes | yes |
 | §6: BREP | yes for initial models, in part for other cone targets | in part: diagrams of dimension ≤ 2, no general Δ and Φ together |
-| §6: filler tables, (FIL) | yes for cones, without the condition of exact keys | no: diagrams of dimension ≤ 2, with its own fillers |
+| §6: filler tables, (FIL) | yes for cones | no: diagrams of dimension ≤ 2, with its own fillers |
 | §6: FULL | in a separate file | yes |
 | §6: (G-abs) | in a separate file | no |
-| §7: descent, (FIB-tr) | no | (DESC₀) over discrete colimits of groupoids |
+| §7: fibration types, descent, (FIB-tr) | no | (DESC₀) over discrete colimits of groupoids |
 | §8: multimaps, planar substitution | yes | yes |
 | §8: (SLOT-coh) | at dimension 2, without cells in the context | no |
-| §8: gap marks | only as declared marks; no rule concludes one | no |
-| §8: (A1), (C1′), (CEN) | no | no |
+| §8: (A1), (C1′), (CONN) | no | no |
 | §9: `trunc n` | no | accepted from its own decision procedure, without a term |
 
 The native checker also accepts formers and cells that are not in the kernel: sub-objects on invertible cells (SUB), and separate inverses and η for some comparison cells.
 
 ## 11. Derived rules and definitions (not part of the kernel)
 
-Nothing in this section is a rule that the checker implements. Each rule stands for a term or a piece of evidence built from §§1–9, which the elaborator writes out and the checker checks like any other. They are listed because users and other derivations refer to them by name.
+Nothing in this section is a rule that the checker implements. Each rule stands for a term built from §§1–9, which the elaborator writes out and the checker checks like any other. They are listed because users and other derivations refer to them by name.
 
-### Marks
+### Invertible cells
+
+**Closure.** From (refl), (ind) and (path):
+```
+(DES)       Inv(t) holds iff t has inverse data (s, s′, l, r).  Inverse data, and Inv(t), are properties
+(DES-inv)   c : a ≡ b  ⟹  c⁻¹ : b ≡ a,   |c⁻¹| ; |c| ≡ 1,   |c| ; |c⁻¹| ≡ 1.   An inverse that was given is ≡ to the derived one
+(COMP)      t, u invertible  ⟹  t ; u invertible
+(INV-fac)   g = x₁ ⊗ … ⊗ xₙ a Gray generator, some xᵢ of hom-dimension ≥ 1 invertible        ⟹  g invertible
+(INV-obj)   g = x₁ ⊗ … ⊗ xₙ a Gray generator, all xᵢ of hom-dimension 0 and all invertible    ⟹  g invertible
+(OP-inv)    a coherence of the operation case is invertible if its top generators are
+(S-conj)    t ≡ t′, t invertible  ⟹  t′ invertible
+(CYL-ind)   (ind) for a cylinder over a telescope in place of one entry
+```
+**Pseudo cells.** t is pseudo iff y ⊗ t is invertible for every y of positive hom-dimension composed before t. An invertible t with hd(t) ≥ 1 is pseudo. A coherence of the operation case is pseudo if each of its top generators is invertible or has a pseudo factor of hom-dimension ≥ 1.
+
+**Gaps.** For t : (A, W ▸ Z), let sq(t; a, b) be the square t ∘ (a, b), for a : (X, ⟦D¹⟧ ▸ A) and b : (⟦D¹⟧, Y ▸ W). In (cut), t has mix(P|Q).
+```
+(cut)       every cut into L, P, Q or R has the gap condition for the enlarged blocks
+(MIX-intro) sq(t; a, b) invertible for generic X, Y, a, b                     ⟹  mix(A|W) for t : (A, W ▸ Z)
+(source)    a grpd_1 datum for every input of P, or for every input of Q      ⟹  mix(P|Q)
+(target)    linv_p data of every input of P, linv_q data of every input of Q, a grpd_{p+q} datum of Z, for numerals p, q ≥ 1   ⟹  mix(P|Q)
+```
+In (MIX-intro) X, Y, a and b are fresh variables, so t, A, W and Z do not mention them. By (GLB) below, the premise is needed only at X := ⊤ and at X := ΣC with C : ⋆ generic.
+
+**Cells tested at points and arrows.** Let θ be an n-cell between maps W → Z, n ≥ 1, that does not mention a or A:
+```
+(GLB)     θ ▹ a invertible for a generic a : ⊤ → W, and for a generic a : ΣA → W with A : ⋆ generic      ⟹  θ invertible
+```
+It uses (tr-lift), (G-abs), a certificate, Core and (CONN).
 
 **Equivalences tested at points.** A fully faithful map through which a generic point lifts is invertible:
 ```
 (EQ-pt)   v : J → W,   J, W, v not mentioning w,
-          the comparison [⟦D¹⟧, J] → (J × J) ×_{W × W} [⟦D¹⟧, W]  inv,
-          Γ, w : ⊤ → W ⊢ j : ⊤ → J,   e : v ∘ j ⇒ w,   e inv                   ⟹  v inv, by evidence
+          the comparison [⟦D¹⟧, J] → (J × J) ×_{W × W} [⟦D¹⟧, W]  invertible,
+          Γ, w : ⊤ → W ⊢ j : ⊤ → J,   e : v ∘ j ≅ w                            ⟹  v invertible
+(INV-pt)  α a k-cell between maps W → Z,  k ≥ 1,  α pseudo,  W, Z, α not mentioning w,   Γ, w : ⊤ → W ⊢ (w ; α) invertible   ⟹  α invertible
 ```
-The cotensors are the lax ones. With [⟦D¹⟧, –]^♮ (§7) the statement would be false, as ∂D² → D² shows. The derivation glues J and W over an arrow by descent and transports along the lax cell W ⊗ ⟦D¹⟧ → ΣW. It uses FULL at points, (GLB) in (MIX-intro) (on the left parameter only, at W = ⟦D¹⟧), (FIB-tr) and (tr-lift). No corecursive instance of a cyclic certificate may occur in the evidence for the two premises.
+The cotensors are the lax ones. With [⟦D¹⟧, –]^♮ (§7) (EQ-pt) would be false, as ∂D² → D² shows. Its derivation glues J and W over an arrow by descent and transports along the lax cell W ⊗ ⟦D¹⟧ → ΣW. It uses FULL at points, (CONN), Core, (FIB-tr) and (tr-lift). (INV-pt) is (EQ-pt) at the pullback J → W of the degenerate cells [⟦Dᵏ⁻¹⟧, Z] → [⟦Dᵏ⟧, Z] along the transpose of α.
 
-**Invertibility tested at a point.** From (EQ-pt):
+**Groupoid data.** Let C have the `grpd_k` datum. Then every cell into C of level ≥ k is invertible, at a shape input in any gap. This is use_k. The datum is introduced by a substitution at the universal level-k cell of C:
 ```
-(INV-pt)  α a k-cell between maps W → Z,  k ≥ 1,  α ps,  W, Z, α not mentioning w,   Γ, w : ⊤ → W ⊢ (w ; α) inv   ⟹  α inv, by evidence
+(GRPD-intro)     Γ, X : ⋆, α a generic level-k cell of 𝒦(X, C) ⊢ α invertible   ⟹   the grpd_k datum of C:  s_C := r_C (source faces), ε_C from κ_C : d_C ∘ r_C ⇒ 1
+(GRPD-intro-rel) Γ, X : ⋆, α a generic level-k cell of 𝒦(X, S), β : fp ≅ gp, γ : α ▹ p ≅ β ⊢ inverse data for α
+                 ⟹  the relative grpd_k datum of p : S → T     (S, T, p not mentioning X, α, β, γ)
 ```
-It is (EQ-pt) at the pullback J → W of the degenerate cells [⟦Dᵏ⁻¹⟧, Z] → [⟦Dᵏ⟧, Z] along the transpose of α. The mark α ps makes the interchangers a ⊗ α invertible, which gives the first premise.
-
-So invertibility along a map into a full sub-object follows, by evidence: if c = x ; α with inv ∈ ms, α ps and α not mentioning x, then (ι ; α) is `inv` at a generic point of Full(L; x. c ms) by (FULL-mark), hence `inv` by (INV-pt), and so is (h ; α) for every h ending in ι.
-
-**Groupoid marks.** Let C have the `grpd_k` datum (s_C, ε_C). Then every cell into C of level ≥ k is `inv` by evidence, at a shape input in any gap (§8). This is use_k. The datum is introduced by a substitution at the universal level-k cell of C:
-```
-(GRPD-intro)     Γ, X : ⋆, α a generic level-k cell of 𝒦(X, C) ⊢ α inv   ⟹   the grpd_k datum of C:  s_C := r_C (source faces), ε_C := κ_C
-(GRPD-intro-rel) Γ, X : ⋆, α a generic level-k cell of 𝒦(X, S), β : (fp ⇒ gp)^{inv}, γ : (α ▹ p ⇛ β)^{inv} ⊢ inverse data for α
-                 ⟹  the relative grpd_k datum of p : S → T     (S, T, p not mentioning X, α, β, γ; a substitution at the universal vertical cell)
-```
-- (GRPD-intro) also holds with the premise at X replaced as in (GLB) (§8). (GRPD-intro-rel) has no such form.
-- `rel(p; d; e)` is the evidence that the relative datum gives. `rel` concludes from t ▹ p, given p's relative `grpd_k` datum d (§6): if t is a cell into S of level ≥ k and e is evidence that t ▹ p is `inv`, then t is `inv`.
-
-**Gap marks from groupoid inputs.**
-```
-(source)      every input of P, or every input of Q, with a grpd_1 datum   ⟹  t mix(P|Q), by evidence
-(target)      linv_p data of every input of P, linv_q data of every input of Q, a grpd_{p+q} datum of Z, for numerals p, q ≥ 1   ⟹  t mix(P|Q), by evidence
-```
-use_1 makes every factor of each square along that block `inv`, so the square is `inv` by (INV-fac), and (MIX-intro) applies. One such input in a longer block is not enough: a block (⊤, A) would then have the mark for every A.
-
-### Cylinder induction
-
-**On telescopes.** Let Π be a telescope and δ a substitution into Π. A *cylinder* c : δ ⇝ δ′ is a cell of the lax cotensor from δ to δ′, given entry by entry, all of whose cells are `inv` by evidence. 1 is the identity cylinder. E_δ is the telescope (δ′ : Π, c : δ ⇝ δ′). (CYL-ind) holds with E_δ in place of E_a, by induction on the entries, with the same condition on A:
-```
-Γ, E_δ ⊢ A,   Γ ⊢ d : A[δ, 1],   Γ ⊢ (δ′, c) : E_δ
-⟹  ind(A; d; δ′, c) : A[δ′, c],   comp(A; d) : ind(A; d; δ, 1) → d,  inv
-```
-
-**Consequences.**
-- **(S-conj)** If t P by e and c : t ⇝ t′ is a cylinder, then t′ P by conj(c; e), which is ind at A := "the target carries P" with base e. The top cell of c must be `inv` too. This covers `ps`, with no comp, and the gap marks through Lemma M.
+By (GLB) at the universal cell, the premise of (GRPD-intro) is needed only at X := ⊤ and at X := ΣA with A : ⋆ generic. If p : S → T has a relative `grpd_k` datum, a cell t into S of level ≥ k is invertible as soon as t ▹ p is.
 
 ### Transport
 
 ```
 (tr-cc)   χ : pr₀ ∘ s ⇒ pr₁ ∘ T and χ′ : pr₀ ∘ s ⇒ pr₁ ∘ T′ over c ▹ (π ∘ s), both distinguished
-          ⟹  the filler v : T ⇒ T′ of (tr-lift) at χ, k = 0, θ := χ′, is inv, by evidence
+          ⟹  the filler v : T ⇒ T′ of (tr-lift) at χ, k = 0, θ := χ′, is invertible
 ```
-The inverse is the filler v′ : T′ ⇒ T at χ′ with θ := χ. Both v′ ∘ v and 1 are lifts of χ through χ, so (tr-lift) at k = 1 joins them by a cell, `inv` by (LIFT-inv), and likewise v ∘ v′ and 1 at χ′.
+The inverse is the filler v′ : T′ ⇒ T at χ′ with θ := χ. Both v′ ∘ v and 1 are lifts of χ through χ, so (tr-lift) at k = 1 joins them by a cell, invertible by the witness `lift`, and likewise v ∘ v′ and 1 at χ′.
 
 ### The groupoid core and the k-cores (ch. 6 §6.9)
 
-Core(Y) is a limit term, exported as an opaque definition (§5). It is the all-marked limit, that is, the pullback:
+Core(Y) is a limit term, exported as an opaque definition (§5). It is the limit with every variable labelled, that is, the pullback:
 ```
 Core(Y) := lim( Y --η--> (Y ⊗ ⟦D¹⟧)/⟦D¹⟧ <--j-- ⟦D¹⟧\ᵐ(Y ⊗ ⟦D¹⟧) ),     ι := pr₁ : Core(Y) → Y
 ```
 η is the transpose of the identity of Y ⊗ ⟦D¹⟧, and j is the comparison given by marked evaluation (§8). It satisfies:
 ```
-(CORE-uni)    h : W → Y,   Γ, X : ⋆, α a generic 1-cell of 𝒦(X, W) ⊢ (h ∘ α) inv   ⟹  ⟨h⟩ : W → Core(Y),   ε_h : ι ∘ ⟨h⟩ ⇒ h,  inv
-(CORE-cons)   f, g : V → Core(Y),   e : ι ∘ f ⇒ ι ∘ g,  e inv                      ⟹  ē : f ⇒ g,  inv,   ι ▹ ē ≅ e
-(CORE-η)      f : V → Core(Y)                                                      ⟹  η_f : ⟨ι ∘ f⟩ ⇒ f,  inv
-(CORE-tail)   θ a j-cell into Core(Y),  j ≥ 1,  at a shape input in any gap        ⟹  θ inv, by evidence
+(CORE-uni)    h : W → Y,   Γ, X : ⋆, α a generic 1-cell of 𝒦(X, W) ⊢ (h ∘ α) invertible   ⟹  ⟨h⟩ : W → Core(Y),   ε_h : ι ∘ ⟨h⟩ ≅ h
+(CORE-cons)   f, g : V → Core(Y),   e : ι ∘ f ≅ ι ∘ g                              ⟹  ē : f ≅ g,   ι ▹ ē ≅ e
+(CORE-η)      f : V → Core(Y)                                                      ⟹  η_f : ⟨ι ∘ f⟩ ≅ f
+(CORE-tail)   θ a j-cell into Core(Y),  j ≥ 1,  at a shape input in any gap        ⟹  θ invertible
 (CORE-grpd)                                                                            Core(Y) grpd_1
 ```
 So every map from a `grpd_1` object to Y factors through Core(Y), essentially uniquely.
 
 **The k-cores.** For each numeral k ≥ 2 there is an object T_k(Y) with t : T_k(Y) → Y, also a term exported as an opaque definition, and T_1(Y) := Core(Y). For k ≥ 2, put C := Core(Y) and let K := T_{k−1}((C × C) ×_{Y×Y} [⟦D¹⟧, Y]), with its map to C × C. Let X be the initial algebra over ℕ × Y with
-- at grade 0, a map j : C → X and a multimap e : (K, ⟦D¹⟧ ▸ X), with `inv` cells that collapse the ends of e onto j;
-- a shift i : X → X over the successor, and an `inv` comparison of i π₁ and i π₂ on X ×_{ℕ×Y} X.
+- at grade 0, a map j : C → X and a multimap e : (K, ⟦D¹⟧ ▸ X), with invertible cells that collapse the ends of e onto j;
+- a shift i : X → X over the successor, and an invertible comparison of i π₁ and i π₂ on X ×_{ℕ×Y} X.
 
 T_k(Y) is the pseudo coequaliser of 1 and i over Y. With (EQ-pt):
 ```
-h : W → Y sending every cell of level ≥ k to an inv cell   ⟹  h factors through t, essentially uniquely
+h : W → Y sending every cell of level ≥ k to an invertible cell   ⟹  h factors through t, essentially uniquely
 T_k(Y) grpd_k
 ```
 
@@ -483,44 +448,46 @@ T_k(Y) grpd_k
 
 The comma certificate at T := ⊤, G := 1_C and b := a gives the fibration of directed path induction (ch. 9 §9.4):
 ```
-(DJ-cocart_L)  a : ⊤ → C                                   ⟹  π_a : a ↓ C → C cocart
+(DJ-cocart_L)  a : ⊤ → C                                   ⟹  π_a : a ↓ C → C cocartesian
 ```
 
 **Transport on the lax comma.** For p : E → X let TE := p ↓ X, a map over X by its target, with η : E → TE the identities and μ : TTE → TE composition.
 ```
-(transport)   α : TE → E over X,  inv cells α ∘ η ≅ 1 and α ∘ Tα ≅ α ∘ μ over X           ⟹  p cocart, by evidence
-              f : E → E′ over b : X → X′ with an inv cell f ∘ α ≅ α′ ∘ Tf over X′        ⟹  f sends distinguished families to distinguished families
+(transport)   α : TE → E over X,  cells α ∘ η ≅ 1 and α ∘ Tα ≅ α ∘ μ over X               ⟹  p cocartesian
+              f : E → E′ over b : X → X′ with a cell f ∘ α ≅ α′ ∘ Tf over X′              ⟹  f sends distinguished families to distinguished families
 ```
 The converse is (FIB-tr) at the universal lax cell of [⟦D¹⟧, X].
 
 **Fibrewise localisation.**
 ```
-(LOC-fib)     (G, q) : Fib(C),  w : W → [⟦D¹⟧, G]^♮ vertical and stable under transport, up to inv cells
-              ⟹  (a)  L := Loc_w(G) → C cocart
+(LOC-fib)     (G, q) : Fib(C),  w : W → [⟦D¹⟧, G]^♮ vertical and stable under transport, up to invertible cells
+              ⟹  (a)  L := Loc_w(G) → C cocartesian
              and  (b)  G → L is a map of Fib(C)
-             and  (c)  Loc_{w_X}(X ×_C G) → X ×_C L is inv for every X → C
-             and  (d)  a map of Fib(C) that preserves the markings induces a map of Fib(C) between the localisations
+             and  (c)  Loc_{w_X}(X ×_C G) → X ×_C L is invertible for every X → C
+             and  (d)  a map of Fib(C) that preserves w induces a map of Fib(C) between the localisations
 ```
-Loc_w(G) is the pushout G ⊔_{W×⟦D¹⟧} (W × ⟦J⟧), with J the walking invertible arrow, and w_X is the pulled-back marking. The same holds at v = −. It follows from (DESC-univ) at the opposite variance and (FIB-tr) (`notes/localisation-from-descent.md`). In the same way the pseudo pushout of preserving maps of fibrations over C, taken on total objects, is `cocart` over C, and it is the pushout in Fib(C).
+Loc_w(G) is the pushout G ⊔_{W×⟦D¹⟧} (W × ⟦J⟧), with J the walking invertible arrow, and w_X is the pullback of w. The same holds at v = −. It follows from (DESC-univ) at the opposite variance and (FIB-tr) (`notes/localisation-from-descent.md`). In the same way the pseudo pushout of preserving maps of fibrations over C, taken on total objects, is cocartesian over C, and it is the pushout in Fib(C).
 
-**Descent for all maps** along a pseudo colimit. If μ marks every variable of dimension ≥ 1, (DESC_{k+1}) also holds for parallel k-cells u, u′ over S between maps of the total spaces, and for every θ. It follows from (DESC-univ), by taking the colimit as an iterated pushout.
+**Descent for all maps** along a pseudo colimit. If μ labels every variable of dimension ≥ 1, (DESC_{k+1}) also holds for parallel k-cells u, u′ over S between maps of the total spaces, and for every θ. It follows from (DESC-univ), by taking the colimit as an iterated pushout.
 
 **Truncated families** (DESC-tr). For a groupoid Y, base change along Y → ‖Y‖_{n+1} is an equivalence between families with n-truncated fibres, with all maps between them. It follows from descent at μ = all and INIT (ch. 9 §9.2).
 
 ### Multimaps
 
-From BREP and the rules of §8: ⊗, I, A\C, C/A and A\ᵐC with their universal multimaps (pairing, evaluation, the unit's point); the rows for pairs, shape pairs, the unit, evaluation on both sides, products and marked evaluation; and their cut and directed-cut rules (GB-cut), (GB-dcut). At the rows for products and marked evaluation, the multimap or cell that is cut must carry the gap mark, read on the cell itself. A shape input stays in its gap: a cut never moves it past the bound object.
+From labelled cells at every gap (§8) and the rows of BREP: the comparison κ_n : C/⟦Dⁿ⟧ → lim_{(Dⁿ)°}(const C) is invertible, by inverse data, with (Dⁿ)° := Dⁿ with all directions reversed. The row for pairs of shapes follows from it, and its derivation may not use that row.
+
+From BREP and the rules of §8: ⊗, I, A\C, C/A and A\ᵐC with their universal multimaps (pairing, evaluation, the unit's point); the rows for pairs, shape pairs, the unit, evaluation on both sides, products and marked evaluation; and their cut and directed-cut rules (GB-cut), (GB-dcut). At the rows for products and marked evaluation, the multimap or cell that is cut must have the gap condition, read on the cell itself. A shape input stays in its gap: a cut never moves it past the bound object.
 
 ### h-levels
 
 (T-fill), (T-inv), (T-ctr), (TRUNC-intro), the truncation ‖A‖_n := μ(X : ⋆^{≤n}, A → X), closure of `trunc n` under limits, homs, residuals and coproducts (n ≥ 0), and ⟦Γ⟧ trunc n for a pasting context Γ of dimension n (O-pd). (T-fill) also holds at a shape input in any gap.
 
-Initial models and objects with truncated homs. Each derivation builds the filler u₀ → v₀ and shows that the cells of level ≥ max(n+1, 1) into the object are `inv`:
+Initial models and objects with truncated homs. Each derivation builds the filler u₀ → v₀ and shows that the cells of level ≥ max(n+1, 1) into the object are invertible:
 ```
 (T-init)   n ≥ 0;  each sort of Δ, nested sorts included, is unbased, and is capped or free.  capped: carries ⋆^{≤m} with m ≤ n, and
-           an operation into it marked inv or grpd_k has no free sort in its source.  free: operations into it have sources
-           built from sorts, parameters with trunc n, coproducts, finite products and nested μΔ′, or are X_i → X_i marked inv
-           (bi-invertibility data);  no other marked operations or cell variables;  if a free sort carries grpd_k with k ≤ n, or linv_p, so does every
+           an operation into it labelled inv or grpd_k has no free sort in its source.  free: operations into it have sources
+           built from sorts, parameters with trunc n, coproducts, finite products and nested μΔ′, or are X_i → X_i labelled inv
+           (bi-invertibility data);  no other labelled operations or cell variables;  if a free sort carries grpd_k with k ≤ n, or linv_p, so does every
            parameter and capped sort it depends on                                                               ⟹  μΔ trunc n
 (T-hom-pt) n ≥ 1;  Γ, x y : ⊤ → C ⊢ Hom_C(x, y) trunc (n − 1)                                                    ⟹  C trunc n
 ```
@@ -530,9 +497,5 @@ Initial models and objects with truncated homs. Each derivation builds the fille
 
 - **From BREP:** limits, weighted limits, elements, homs, commas and cotensors (ch. 6); colimits, free objects, inductive and higher inductive objects, localisations and truncations (chs. 6, 7, 9); ⊗ and the closures (ch. 8); function sets A\ᵐB (ch. 9 §9.6).
 - **From DESC:** disjoint and universal coproducts, quotients of a set X by an equivalence relation R ↪ X × X, which are effective (R ≃ X ×_Q X), and families defined by gluing (ch. 9 §9.2–9.5).
-- **The directed universal property of μΔ.** Cells rec_N ⇒ h into a marked-lax morphism h, one whose comparisons are `inv` at the marked entries and all of the lax orientation at the others (INIT-lax), and lax k-cells between model morphisms, are derived when Δ satisfies (PW): each operation whose source mentions X has a right-strong source and target (X, X-free, ×, F ⊗ X, pseudo limits, colimits; X, ⊤, pseudo limits), or is an `inv` cell between right-strong objects (its boundary maps passing only through right-strong objects), or has only sorts marked `grpd_1` (over bases that carry the mark, or with the cells read as vertical over a fixed base), or is an entry that `grpd_k` or `trunc n` on a sort unfolds to (ch. 9 §9.3).
+- **The directed universal property of μΔ.** Cells rec_N ⇒ h into a lax morphism h, one whose comparisons are invertible at the labelled entries and all of the lax orientation at the others (INIT-lax), and lax k-cells between model morphisms, are derived when Δ satisfies (PW): each operation whose source mentions X has a right-strong source and target (X, X-free, ×, F ⊗ X, pseudo limits, colimits; X, ⊤, pseudo limits), or is a cell labelled `inv` between right-strong objects (its boundary maps passing only through right-strong objects), or has only sorts with `grpd_1` (over bases that have it, or with the cells read as vertical over a fixed base), or is an entry that `grpd_k` or `trunc n` on a sort unfolds to (ch. 9 §9.3).
 - **As algorithms that produce kernel terms:** Gray tensors of contexts, cylinders, cones and transfor shapes with their filler tables (ch. 5), lax functors as substitutions into A^lax (ch. 9 §9.8), and the filler tactics (ch. 9 §9.9).
-
-### An extension that is not adopted
-
-(SLOT-coh) could admit a third kind of cell, `inv` 2-cells between composites that form an oriented rewriting system without critical pairs (the rewriting form). It is sound at argument level by Claim D, the planar-operad Squier theorem, which is proved and checked (spec §8.1; `notes/slot-coherence.md` §§2.6, 2.8).

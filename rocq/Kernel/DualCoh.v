@@ -11,7 +11,8 @@ Import ListNotations.
    gray_side). The pure part is GrayDual.v's theorem, applied to the
    coherence on its own variables; the arguments are then moved by the kernel
    lookup lemma. Only (DES)'s destructors have a shape, so this covers every
-   table without (DES), BREP, FULL and SUB included. *)
+   table without (DES), BREP, FULL and SUB included. Kernel/DualShapes.v covers
+   the tables with shapes. *)
 
 Section Pure.
 Context {K : Type}.
@@ -352,9 +353,9 @@ End CohCase.
 
 (* The transfer theorem for the pasting instance and the dual table, for any
    table without shaped heads. Left as premises: the index condition (local,
-   one per former) and the invariance of the marks; neither is proved yet
-   (ledger S64 (R-form)). This does not apply to Kernel/Names.v's table,
-   which has (DES) and so has shaped heads. *)
+   one per former; Kernel/DualIndex.v) and the invariance of the marks
+   (Kernel/DualMarks.v). Kernel/Names.v's table has (DES) and so has shaped
+   heads: Kernel/DualTable.v is the theorem for it. *)
 Section Instance.
 Context (sig : Signature).
 Local Notation K := (constants sig).

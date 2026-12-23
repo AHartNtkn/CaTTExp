@@ -251,3 +251,15 @@ Example root_leaf_eqv_refused : accepts RL (c_ RL root_leaf_eqv) root_leaf_eqv =
 Proof. vm_compute. reflexivity. Qed.
 Example root_leaf_composite_refused : accepts RL (c_ RL rl_base) rl_base = false.
 Proof. vm_compute. reflexivity. Qed.
+(* With an open input after the block, the root's cells would stand in a gap the
+   types do not record (S127): not read. m m' : (X, Y ▸ T) (3, 4), α (5),
+   p : ( ▸ X) (6), q q' : ( ▸ Y) (7, 8), b : q ⇒ q' (9). *)
+Definition RLY : Ctx K := extend (extend (extend (extend (extend (extend (extend (stars 3) (hom [0; 1] 2)) (hom [0; 1] 2))
+  (arr (hom [0; 1] 2) (var 3) (var 4))) (hom [] 0)) (hom [] 1)) (hom [] 1)) (arr (hom [] 1) (var 7) (var 8)).
+Example root_group_open_input_refused : Generic.leafy view RLY = None.
+Proof. vm_compute. reflexivity. Qed.
+(* and with the leaf at the first input and Y open *)
+Definition RLo : Ctx K := extend (extend (extend (extend (extend (extend (stars 3) (hom [0; 1] 2)) (hom [0; 1] 2))
+  (arr (hom [0; 1] 2) (var 3) (var 4))) (hom [] 0)) (hom [] 0)) (arr (hom [] 0) (var 6) (var 7)).
+Example root_group_before_open_refused : Generic.leafy view RLo = None.
+Proof. vm_compute. reflexivity. Qed.

@@ -1,6 +1,6 @@
 # The (∞,k)-core without a clause for it
 
-*2026-12-23, ledger S122. By "Check the strict inner interchange proof", at the coordinator's request. Argument level. Read (`reviews/k-core-by-classifier-check-2026-12-23.md`): holds. Its write-ins C-1 to C-5 are in. G-1 (a carrier over a base) is answered in §4.1, and G-2 (k = 1) by `signature-places.md` §3, read. It replaces the proof of `k-core-theorem.md` for the present rules. f ; g is f first, I = ⟦D¹⟧.*
+*2026-12-23, ledger S122. By "Check the strict inner interchange proof", at the coordinator's request. Argument level. Read twice (`reviews/k-core-by-classifier-check-2026-12-23.md`, `reviews/k-core-by-classifier-second-reading-2026-12-23.md`): holds. The write-ins C-1 to C-5 of the first reading and P-1 to P-3 of the second are in, together with the fibrewise paragraph after Proposition 1. G-1 (a carrier over a base) is answered in §4.1, and G-2 (k = 1) by `signature-places.md` §3, read. It replaces the proof of `k-core-theorem.md` for the present rules. f ; g is f first, I = ⟦D¹⟧.*
 
 ## 0. Result
 
@@ -26,7 +26,7 @@ Here [K, Z] is the cotensor with (W, K ▸ Z). C, [K, –] and R preserve limits
 
 > **Lemma F.** Let f : Z → Z′. If C(f) and R(Z) → C(Z)² ×_{C(Z′)²} R(Z′) are invertible, then f is invertible.
 
-*Proof.* The disks of (cells) are D₀ = ⊤ and D_{n+1} = the cylinder D_n ⊗ I with each end collapsed. Let V be a groupoid. A map V × D_{n+1} → Z is two points of Z over V, so a map V → C(Z)², and a map V × D_n → [I, Z] with these constant ends. That is a map V × D_n → R(Z), because a map from V × D_n to a groupoid G factors through V. *(C-3: V × D_n is V ⊗ D_n, since V ⊗ I → V × I is invertible for a groupoid V, `signature-places.md` Theorem 1. And G → [D_n, G] is invertible, since every cell of G of dimension ≥ 1 is some |c|.)* So Cell(Z) over 0 is C(Z), and over suc n it is Core([D_n, R(Z)]). By hypothesis Cell(f) is invertible over 0 and over the successors, so over ℕ. (cells) gives the claim. ∎
+*Proof.* The disks of (cells) are D₀ = ⊤ and D_{n+1} = the cylinder D_n ⊗ I with each end collapsed. Let V be a groupoid. A map V × D_{n+1} → Z is two points of Z over V, so a map V → C(Z)², and a map V × D_n → [I, Z] with these constant ends. That is a map V × D_n → R(Z), because a map from V × D_n to a groupoid G factors through V. *(C-3, with P-2 of the second reading: V × D_n is V ⊗ D_n for a groupoid V, by Theorem C′ of `groupoid-on-the-left.md` at W := ⟦D_n⟧, which needs no (C1′). `signature-places.md` Theorem 1 is only the case n = 1. And G → [D_n, G] is invertible, since every cell of G of dimension ≥ 1 is some |c|.)* So Cell(Z) over 0 is C(Z), and over suc n it is Core([D_n, R(Z)]). By hypothesis Cell(f) is invertible over 0 and over the successors, so over ℕ. (cells) gives the claim. ∎
 
 > **Lemma G.** Let k ≥ 2, m := k − 1. T has the `grpd_k` datum iff R(T) has the `grpd_m` datum.
 
@@ -35,9 +35,9 @@ Here [K, Z] is the cotensor with (W, K ▸ Z). C, [K, –] and R preserve limits
 - *⇒* is this restriction.
 - *⇐.* Use Lemma F for σ. On cores: a point of [Dʲ, T] has its two ends in C(T), so C(σ) is the core of the restricted σ, which is invertible. On arrows: an arrow between two k-cells t, t′ : x → y, x′ → y′ over a groupoid is a map out of W ⊗ I ⊗ Dᵏ. By (tensor) and the presentation of I ⊗ Dᵏ it consists of arrows u : x → x′ and v : y → y′ and a map W ⊗ (I ⊗ Dᵐ) → R(T), over (x, y′), whose ends are t ; v and u ; t′. *(C-1: the order is I ⊗ Dᵐ. As Dᵏ is Dᵐ ⊗ J with the ends of J = ⟦D¹⟧ collapsed, I ⊗ Dᵏ comes from I ⊗ Dᵐ ⊗ J, and J is the direction of the arrows of R(T).)* So
   ```
-  R([Dᵏ, T])  is the pullback of   R(T)²  and  [I ⊗ Dᵐ, R(T)]   over   [Dᵐ, R(T)]²,
+  R([Dᵏ, T])  ≃  { t, t′ : [Dᵐ, R(T)],  u, v : R(T),  Φ : [I ⊗ Dᵐ, R(T)] over (x, y′),  ∂Φ = (t ; v, u ; t′) }
   ```
-  and the same with m − 1 for m. A map W → [I ⊗ Dᵐ, R] is a multimap (W, I, Dᵐ ▸ R), so [I ⊗ Dᵐ, R] = [I, [Dᵐ, R]]. So σ is given by the σ of R(T) and by [I, –] of it, and both are invertible. *(C-2: so no closure of the datum under cotensors is needed here. The review writes [Dᵐ, [I, R]], which is Dᵐ ⊗ I in the convention of this note.)* So R(σ) is invertible. ∎
+  that is, the pullback of [Dᵐ, R(T)]² × R(T)², by (t, t′, u, v) ↦ (t ; v, u ; t′), and [I ⊗ Dᵐ, R(T)] over [Dᵐ, R(T)]², and the same with m − 1 for m (P-3). *This is an equivalence of objects, not only on groupoid points, and Lemma F needs it as one, since its proof uses the probes V ⊗ D_n (P-1).* For a general W the ends u, v : W ⊗ I → T are arbitrary families of arrows. The decomposition holds because [I, T] → T × T is a two-sided fibration: cod is cocartesian by (DJ-cocart_L), dom is cartesian by its dual, with base change and composites (sheet §11). A cell of [I, T] over (u, v) is therefore a cell in the fibre over (x, y′) between the transports u ; t′ and t ; v. The lift property is stated at a generic apex, so this holds at every W. σ acts by (σt, σt′, u, v, [I, σ]Φ), and composition commutes with σ by naturality. A map W → [I ⊗ Dᵐ, R] is a multimap (W, I, Dᵐ ▸ R), so [I ⊗ Dᵐ, R] = [I, [Dᵐ, R]]. So σ is given by the σ of R(T) and by [I, –] of it, and both are invertible. *(C-2: so no closure of the datum under cotensors is needed here. The review writes [Dᵐ, [I, R]], which is Dᵐ ⊗ I in the convention of this note.)* So R(σ) is invertible. ∎
 
 Only the external number k is used in the presentation of I ⊗ Dᵏ. The recursion over all dimensions is inside (cells).
 
@@ -52,6 +52,13 @@ Fix Y and k ≥ 2, and assume the Theorem at m = k − 1 (for m = 1 it is Core).
 2. *t is monic.* Apply Lemma F to T → Q := T ×_Y T. C(Q) = C ×_C C = C. R(Q) = K ×_H K over C², and K → K ×_H K is invertible, since i is monic.
 3. *Existence.* Let W be `grpd_k` with h : W → Y, and M := T ×_Y W → W. C(M) = C ×_{C} C(W) = C(W). R(M) = K ×_H R(W) over C(W)². By Lemma G R(W) is `grpd_m`, so R(W) → H factors through K. So the projection K ×_H R(W) → R(W) has a section, and it is monic, so it is invertible. By Lemma F M → W is invertible. Then W ≃ M → T is the factorisation.
 4. *Uniqueness* is that t is monic. ∎
+
+*Fibrewise over a groupoid* (second reading, §2). Let H → C² be a family over a groupoid, K = T_m(H), and K_{cc′} := K ×_{C²} (c, c′). Then:
+- K_{cc′} is `grpd_m`, as a limit of `grpd_m` objects (K, a point, the groupoid C²);
+- K_{cc′} → H_{cc′} is monic, by base change;
+- a `grpd_m` object over H_{cc′} maps to H, so it factors through K over (c, c′).
+
+So K_{cc′} = T_m(H_{cc′}), and the same holds over a groupoid of parameters. At m = 1, K = Core(H) with the new Core. Its two properties are (core-grpd), and (lift) applied to the inverse data that Theorem C′ gives on a groupoid.
 
 ## 3. The object T
 
@@ -136,4 +143,4 @@ In words: cells with the property over B can compose to a cell that has to satis
 
 ## 6. To be read
 
-Done for §§0 to 3. New and unread: §4.1, the counterexample over a base.
+Done for §§0 to 3, twice. §4.1, the counterexample over a base, is read once (second reading §3).

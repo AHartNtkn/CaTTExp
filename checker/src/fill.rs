@@ -257,6 +257,7 @@ impl Checker {
                     continue;
                 }
                 let cell = match self.st.breps.get(b1).clone() {
+                    Brep::Sig(..) => return None,
                     Brep::Mu(_) => self.des_if(inv, Tm::Beta(b1, false, m, w, c, 0)),
                     Brep::Lim(ctx, _) => {
                         let es = self.st.ctxs.get(ctx).clone();

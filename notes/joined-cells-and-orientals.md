@@ -1,6 +1,6 @@
 # Parallel cells of the free ω-equivalence, and the orientals as one family
 
-*2026-12-23, ledger S125, items C and F. "List wanted results from the literature". By hand, argument level, **unread**. These are the two statements that `literature-rows-written-out.md` §7 left open. Notation is as there: E is the free ω-equivalence, F the functor of its Theorem 1.*
+*2026-12-23, ledger S125, items C and F. "List wanted results from the literature". By hand, argument level. **Read** (`reviews/joined-cells-and-orientals-reading-2026-12-23.md`): §1 holds; §§2, 4, 4a and 4b hold; in Theorem 5 step 3, uniqueness is shown only for chains c of length ≤ 1 (J-4 there), so Theorem 6 for all n waits on it. These are the two statements that `literature-rows-written-out.md` §7 left open. Notation is as there: E is the free ω-equivalence, F the functor of its Theorem 1.*
 
 ## 0. Outcome
 
@@ -8,6 +8,7 @@
 2. **E is still not a point,** and this cannot be improved: in the same paper E is not coinductively complete (Corollary 5.40). So "joined by a cell" and "identified" really differ for E.
 3. **The orientals are one family, for all n at once,** as a first signature with two entries over the category of finite ordinals and injections (Theorem 4). It uses no list of boundaries: each oriental is the cone on the one before.
 4. **Degeneracies come from a condition,** that the top cells at chains with an identity are invertible (Theorem 5). So the orientals are a family over all of Δ, and **there is one object R(A, K) whose maps into any ω-category B are the normalised lax functors with directed associativity** (Theorem 6). The step to read most carefully is step 3 of Theorem 5.
+5. **Directed units** are covered by the same construction for a larger nerve (§4a), and **the homs of the classifier ⟦A, K⟧ₗ are the categories of chains** (§4b).
 
 ## 1. Any two parallel cells of E are joined
 
@@ -108,9 +109,48 @@ Let A be a category, K a groupoid and K → A a map, as in `literature-rows-writ
 *Compared with what was there.*
 - *Finite categories with finitely many chains* (chapter 9, §9.8): the degenerate chains add nothing, so R(A, K) is ⟦A^lax⟧ for K the set of objects.
 - *Proposition 5a.* For an n-category B, the entries x_{k,S} say that the cell at a chain with identities at the places S is the degenerate one, coherently in S. This is a map that is compatible with degeneracies. So 5a is the finite presentation of the same thing for bounded dimension.
-- *2-categories.* For 2-categories B this is Bénabou's notion, by 5a and Theorem 5 of that note, up to normalising the unit cells e: a lax functor whose e is not invertible is not normalised, so R(A, K) covers only the normalised ones.
+- *2-categories.* For 2-categories B this is Bénabou's notion, by 5a and Theorem 5 of that note, up to normalising the unit cells e: a lax functor whose e is not invertible is not normalised, so R(A, K) covers only the normalised ones. For the others see §4a.
 
-**General units.** For lax functors with a directed unit cell e : 1 → m(1), use Δ in place of chains: a lax functor out of ⊤ is then a monad with its unit. For targets of all dimensions with directed coherence this needs a cell for each pair of a chain and a set of units to be put in, and I have not written it. With coherent associativity and units, ⟦A, K⟧ₗ has them.
+## 4a. Directed units
+
+A lax functor in Bénabou's sense has a unit cell e : 1 → m(1_x) that need not be invertible. It is a normalised lax functor out of a larger source, in which every object has a second, new identity with a 2-cell from it to the old one. Only the nerve of that source is needed, and it can be written down.
+
+> **Definition.** N_u(A, K) is the simplicial groupoid whose k-simplices are a chain of k arrows of (A, K) with a set U of intervals [i, j], 0 ≤ i < j ≤ k, such that
+> - with an interval, U contains all intervals inside it;
+> - the chain consists of identities along every interval of U.
+>
+> The structure map of φ : [k′] → [k] composes the chain, and [i, j] lies in the new U if φ(i) = φ(j) or if [φ(i), φ(j)] lies in U.
+
+An interval in U is an arrow that has been replaced by the new identity. There are finitely many U for each k, and the conditions are decidable, so this is a finite sum of pullbacks of the groupoids C_j. Both conditions are kept by the structure maps, and these compose.
+
+> **Theorem 7.** Put R_u(A, K) := R(N_u(A, K)). For a 2-category B and a set K, maps R_u(A, K) → B are the lax functors in the sense of Bénabou, with directed units. For B of any dimension R_u(A, K) is the classifier of lax functors with directed associativity and directed units, taken as a definition.
+
+*Proof for 2-categories.* The cells of N_u that are not degenerate, up to dimension 3:
+- *Dimension 1.* The arrows f, with U empty. The arrow with U = {[0,1]} is degenerate, so it is 1.
+- *Dimension 2.* For U empty the cell is c(f, g). For U = {[0,1], [1,2]} without [0,2] it is a cell from 1 then 1 to m(1_x), which is e. If U is one short interval the simplex is degenerate.
+- *Dimension 3.* For U empty it is the associativity law. For the chain (1_x, 1_x, g) with U = {[0,1], [1,2]} the four faces are e, c(1_x, g) and two degenerate ones. It says that (e with m(g)) then c(1_x, g) ≡ 1, the left unit law. The mirror image is the right one.
+- *The rest.* The other simplices of dimension 3 give nothing new. For example (1_x, 1_x, 1_x) with all three short intervals gives e ≡ e. In general N_u is the nerve of the strict 2-category described above, so a map is a normalised lax functor out of that 2-category. Its values on the new identities and on the 2-cells between them and the old ones are 1 and e, and its laws are those of a lax functor out of A. ∎
+
+For A = K = ⊤, R_u is the free object on a monad with directed coherence.
+
+## 4b. The homs of the classifier for coherent associativity
+
+This is about ⟦A, K⟧ₗ of `literature-rows-written-out.md` §3, a 2-category, for A a category and K a 1-truncated groupoid.
+
+> **Definition.** Ch(x, y) is the category of chains from x to y. An object is a chain w of k ≥ 0 arrows of (A, K) from x to y. An arrow w → w′ is a monotone map φ : [k′] → [k] that keeps both ends, such that w′ is w composed along φ. So arrows compose neighbours and put in identities.
+
+It is the part of the family ∫N(A, K) over the maps of Δ that keep both ends, with the direction reversed.
+
+> **Theorem 8.** Hom(u x, u y) ≃ Ch(x, y) in ⟦A, K⟧ₗ.
+
+*Proof.* Fix x.
+1. *The family.* Let B be the object of `directed-classifier.md` for the family Ch(x, –) over K. Its homs are Fun(Ch(x, y), Ch(x, y′)), which are 1-categories, so B is a 2-category. It carries a structure of the signature: u(y) is the point of Ch(x, y), m(f) puts f at the end of a chain, c(f, g) composes the last two arrows, and e puts in an identity at the end. The laws hold, since both sides of each are the same monotone map. So there is a map ⟦A, K⟧ₗ → B. Pull back the universal family to T, with T(u y) ≃ Ch(x, y).
+2. *T is free on the empty chain in T(u x).* Let G be a fibration over ⟦A, K⟧ₗ whose fibres are 1-categories, with a point z in G(u x). A map of fibrations T → G with value z on the empty chain has to send w = (f₁, …, f_k) to Φ(w) := m(f_k)·…·m(f₁)·z. On arrows: for a list v of q arrows with composite f let κ_v : m(v) → m(f) be e for q = 0, 1 for q = 1, and made from c for q ≥ 2. By the associativity and unit laws it does not depend on the way it is made, and κ of a list of lists is κ of the parts followed by κ of the composites. Let φ : w → w′ with w′ = (v′, f′). Then w splits in exactly one way as (w₁, w₂), with w₁ → v′ and with w₂ composing to f′. So Φ(φ) has to be κ_{w₂} at Φ(w₁), followed by m(f′) of Φ(w₁ → v′). This is a recursion on the length of w′. It is functorial by the property of κ, and it preserves the transport along m, c and e by definition. So it exists, and it is unique.
+3. The representable family Hom(u x, –) has 1-categories as fibres and has the same property. So the two agree (Lemma 1 of `descent-and-what-it-gives.md` §2). ∎
+
+*Consequences.*
+- For A = K = ⊤ the hom is the opposite of the category of finite non-empty ordinals and maps that keep both ends, which is the category of all finite ordinals. So ⟦⊤, ⊤⟧ₗ is the free monad 2-category, as expected.
+- For K = Core(A) this is the description of the lax functor classifier that the literature uses, with chains as the homs. So "coherent associativity" there is the usual notion.
 
 ## 5. What is used
 
@@ -122,6 +162,7 @@ Let A be a category, K a groupoid and K → A a map, as in `literature-rows-writ
 | Theorem 4 | first structures, recursion over ℕ, the cell across ⊗ |
 | Theorem 5 | the connection on I, invertible cells |
 | Theorem 6 | the Yoneda lemma for families, colimits fibre by fibre |
+| Theorem 8 | the directed classifier, recursion on lists, encode–decode |
 
 Nothing is added to the kernel.
 
@@ -129,6 +170,4 @@ Nothing is added to the kernel.
 
 | Item | Owner |
 |---|---|
-| A reading of §§1 to 4, above all Lemma 3 and step 3 of Theorem 5 | asked for, through the coordinator |
-| Directed units for targets of all dimensions (§4, *General units*) | "List wanted results from the literature" |
-| The homs of ⟦A, K⟧ₗ are the categories of chains (from `literature-rows-written-out.md` §7) | "List wanted results from the literature" |
+| J-4 of the reading: uniqueness in step 3 of Theorem 5 for c of length ≥ 2; J-1 to J-3 | this thread |

@@ -1,7 +1,8 @@
 #!/usr/bin/env python3
-"""Check every link in the repository's Markdown files. Run it before merging.
+"""Check every link in the repository's Markdown files, and that no text file has a
+conflict marker. Run it before merging.
 
-    python3 tools/check_links.py [path ...]     # exit 1 if a link is broken
+    python3 tools/check_links.py [path ...]     # exit 1 if anything is found
 
 It reads links as GitHub does: inline links and images, reference-style links and
 `<...>`, but nothing inside code. A link is broken if
@@ -12,6 +13,10 @@ It reads links as GitHub does: inline links and images, reference-style links an
   this clone, and the commit does not have that file. (Other commits are skipped.)
 
 Links to other sites are not tested, since that needs the network.
+
+A conflict marker is a line that git writes into a file it could not merge: seven of
+`<`, `|` or `>` at the start, then a space or nothing, or a line of exactly seven `=`.
+Every text file is checked, and code blocks too.
 
 A formula such as [f](x) in plain text is a link in Markdown, and the "file" x does
 not exist. Three ways to write it, all of which show the formula as it is:
@@ -35,6 +40,7 @@ HEADING = re.compile(r"^ {0,3}#{1,6}[ \t]+(.*?)(?:[ \t]+#+)?[ \t]*$")
 DEFINITION = re.compile(r"^ {0,3}\[([^\]]+)\]:[ \t]*<?([^\s>]+)>?[ \t]*(?:\"[^\"\n]*\"|'[^'\n]*'|\([^()\n]*\))?[ \t]*$", re.M)
 SCHEME = re.compile(r"[A-Za-z][A-Za-z0-9+.-]+:")
 EXTERNAL = re.compile(r"(?:https?|mailto|ftp|doi|arxiv):", re.I)
+MARKER = re.compile(r"^(?:([<|>])\1{6}(?: .*)?|={7})$", re.M)
 OWN = re.compile(r"https://github\.com/ahartntkn/cattexp/(?:blob|tree)/([0-9a-f]{7,40})/([^\s#)>\"`?]+)", re.I)
 
 
@@ -151,7 +157,7 @@ def main(paths):
     for f in files:
         while f := os.path.dirname(f):
             exists.add(f)
-    texts, heads, own, found = {}, {}, [], []
+    texts, heads, own, found, markers = {}, {}, [], [], []
 
     def read(f):
         if f not in texts:
@@ -187,6 +193,7 @@ def main(paths):
 
         if here.endswith(".md"):
             found += [(here, line(i), t, w) for i, t in links(text) if (w := why(here, t))]
+        markers += [f"{here}:{line(m.start())}: conflict marker: {m[0]}" for m in MARKER.finditer(text)]
         own += [(here, line(m.start()), m[0], m[1], urllib.parse.unquote(m[2]).rstrip(".,;"))
                 for m in OWN.finditer(text)]
     # one git process answers for all permalinks: does the commit exist, does it have the file
@@ -196,8 +203,8 @@ def main(paths):
     found += [(here, n, url, "that commit does not have the file")
               for (here, n, url, *_), commit, file in zip(own, answers[::2], answers[1::2]) if commit and not file]
     found = [f"{here}:{n}: {target}: {reason}" for here, n, target, reason in sorted(found)]
-    print(*found, f"{len(found)} broken links", sep="\n")
-    return 1 if found else 0
+    print(*markers, *found, f"{len(markers)} conflict markers", f"{len(found)} broken links", sep="\n")
+    return 1 if markers or found else 0
 
 
 if __name__ == "__main__":

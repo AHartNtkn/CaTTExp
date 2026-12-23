@@ -40,7 +40,7 @@ that is, the composite of these three cells of type ≡, each an instance of the
 2. (t ◃ ℓ) ▹ p ≡ π ; |t ◃ o|⁻¹, over T, E, g, α, ℓ, X, p, f, o, φ, c and t : W → T. Set {o, c}: o removes f and c removes φ. Here π is the path (t ; g) ; p → t ; (g ; p) → t ; f, the associativity coherence and then t ◃ φ, and |t ◃ o|⁻¹ : t ; f → (t ; α) ; p is the coherence with set {o}. Then this cell is composed with v ▹ p on the right, a coherence that contracts it.
 3. (π ; |t ◃ o|⁻¹) ; (v ▹ p) ≡ π ; (|t ◃ o|⁻¹ ; (v ▹ p)), associativity of composites, with set ∅. The last factor is k.
 
-In `rocq/Core/FibData.v` these are `one_`, `from_c` with `cong_l`, and `cassoc` in `P_r`, joined by `trans_`, and the checker accepts them. `im_o`, `im_l` and `im_c` there are the data of a map of fibrations.
+In `rocq/Core/CocartesianForm.v` these are `one_`, `from_c` with `cong_l`, and `cassoc` in `P_r`, joined by `trans_`, and the checker accepts them. *The sheet now has a shorter last entry, "ℓ is cocartesian", which does not use this cell (`fib-by-a-cocartesian-arrow.md`).*
 
 ## 2. It is a property of (E, p), in every dimension
 
@@ -124,7 +124,7 @@ So (u, v, j₀) and (ℓ, c) are the same data, once a square is the same as its
 |---|---|
 | A reading of §§1–5 | done, `reviews/fibrations-by-lifts-check-2026-12-23.md` |
 | The sheet §7, after the reading | "Make the kernel uniform in CaTT style" |
-| Rocq: the tests in bicategories and the contexts of Fib(X) and of a map of fibrations are done (`rocq/Design/FibrationTests.v`, `rocq/Core/FibData.v`). Next, the lift of an invertible cell, once `Structures.v` has the entry r of Q | this thread |
+| Rocq: the tests in bicategories and the contexts of Fib(X) and of a map of fibrations are done (`rocq/Design/FibrationTests.v`, `rocq/Core/FibData.v`). The data of the lift of an invertible cell are in `rocq/Core/InvertibleLift.v`. Next, that its two maps are inverse, once `Structures.v` has (unit) for morphisms | this thread |
 | A reading of "An invertible cell has the lift 1" (§4) | done, `reviews/library-fibrations-check-2026-12-23.md`; its three points are written in |
 | Descent proofs read with ℓ and j | "Settle the kernel mark judgment" |
 | S₁: the case k = 1 of (lift) and (unit) at cells, for the cone T Y | done, `fibrations-from-cells.md` Proposition 1 |

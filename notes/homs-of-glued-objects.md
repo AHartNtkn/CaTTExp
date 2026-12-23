@@ -1,6 +1,6 @@
 # Homs of a glued object: one lemma
 
-*2026-12-23, ledger E28. Thread "Check the strict inner interchange proof", at the coordinator's request. Argument level, **unchecked**. "Fibration" is the finite telescope of `descent-from-algebras.md` §1, with an action α. Descent is taken in the form that is being stated by "Check kernel derivations and research answers": along an arrow of the shape the glue is an arbitrary map, along a cell of type ≡ it is an equivalence.*
+*2026-12-23, ledger E28. Thread "Check the strict inner interchange proof", at the coordinator's request. Argument level, **unchecked**. "Fibration" is the finite telescope of `descent-from-algebras.md` §1, with an action α. Descent is (DESC-po) and (DESC-lax) of `descent-from-algebras.md` §3.2, with their levels k ≥ 1: along an arrow of the shape the glue is an arbitrary map, along a cell of type ≡ it is an equivalence.*
 
 ## 0. Outcome
 
@@ -22,7 +22,7 @@ It uses no descent. Descent is used to find E and to check the property.
 
     C := μ( X;  v : V → X;  φ : a ; v → b ; v over P;  ψ : a′ ; v ≡ b′ ; v over R ).
 
-**Descent says:** a fibration F over C is
+**Descent says** ((DESC-lax) for P ⊗ I, then (DESC-po) for its ends): a fibration F over C is
 - an object F_V over V (any map to a groupoid is a fibration);
 - an arbitrary map φ_F : P ×_a F_V → F_V over b, that is, P ×_a F_V → P ×_b F_V over P;
 - an equivalence ψ_F : R ×_{a′} F_V ≃ R ×_{b′} F_V over R.
@@ -101,10 +101,34 @@ The same argument for a graph with a set of edges gives: a free category on a gr
 
 It does not ask for the total object of a glued family, except in the row on pullback-stability.
 
-## 6. To check, and owners
+## 6. The collage equivalence (COLL′)
+
+*Asked by the coordinator: derive (COLL′), "K(H_T) → T is an equivalence for every T → I", from descent, without FULL, (G-abs) and tests at a point. It is used in §4 of the derivation of universality. Here L, R are the ends of T, H_T is the object of its crossing arrows, and K(H) is the collage (`collage-rule.md` §4).*
+
+**Answer.** It follows from (DESC-lax), (DESC-po), **(gen)** and **(img)**. It does not follow from descent alone by any argument I know, and what is missing then is exactly (gen):
+
+> For every T → I, given that κ : K(H_T) → T is fully faithful: (COLL′) for all T gives (E′), and (E′) gives (COLL′).
+
+*The proof has three parts.*
+
+1. *κ is fully faithful.* This is the proof of `collage-rule.md` §4.1, Proposition 5, steps 1–7. It compares the arrows out of a whole end, not out of a point. It uses gluing of fibrations and of maps that preserve lifts over the pieces L, R and H ⊗ I, in both variances, and the freeness of commas. With the finite telescopes these are (DESC-lax) and (DESC-po) with their levels, and `descent-from-algebras.md` §§2.1, 2.5. No FULL, no (G-abs), no point. One input changes: "nothing of K over 0 is reached from the end 1" was Lemma 4, step 2. It is Hom_I(1, 0) = ∅, which is Theorem 2 for V = {0, 1}, P = ⊤.
+2. *The core of T lies in the ends.* This replaces Lemma 4, the only place with FULL and a generic point.
+   - Core(I) ≃ ⊤ ⊔ ⊤. The two ends give g : ⊤ ⊔ ⊤ → I. It is monic: Hom_I(0, 0) = Hom_I(1, 1) = ⊤ and Hom_I(0, 1) has only its non-invertible arrow, Hom_I(1, 0) = ∅, by Theorem 2. The arrow of I lifts to Img(g), so I → Img(g) by the universal property of I, and Img(g) ≃ I. By (img), Core(I) ≃ ⊤ ⊔ ⊤.
+   - Core(T) → Core(I) is a map to ⊤ ⊔ ⊤. So Core(T) ≃ U₀ ⊔ U₁ with U₀ → L and U₁ → R. This is stability of coproducts, by (DESC-po) at A = ∅.
+   - So Core(T) → T lifts to K(H_T), through L and R.
+3. *Conclusion.* By (E′), that is (gen), κ is an equivalence. ∎
+
+*Why (gen) cannot be avoided.* `collage-rule.md` Proposition 2 derives from (COLL′) that a fully faithful map through which the objects lift is an equivalence. Its steps there use only the pullback M := A ×_W J over I and the statement (SEG), so with "the objects lift" read over the core it gives (E′). So (COLL′) and (gen) have the same content once the homs of the collage are known. Since (gen) is in the kernel for its own wanted result, (COLL′) costs nothing more.
+
+*Is it the same lemma as Theorem 2?* The half H ≃ H_{K(H)} is: it reads the crossings of a collage from a family over it. There L and R are arbitrary objects and not groupoids, so the family is the comma out of a whole end, as in 3.6. The other half, (COLL′), is not. It says that T has nothing besides its ends and crossings, and that is (gen).
+
+*What this gives universality.* Its §4 no longer needs FULL, (G-abs) or a generic point through (COLL′). The other point test there, Lemma N inside Dist, is replaced by `universality-carry-over.md` §1 (N_λ is α applied to a cell). *No circle:* parts 1–3 use the total object of a glued family only over ⊤ ⊔ ⊤, where it is a coproduct, and not universality.
+
+## 7. To check, and owners
 
 | Item | Owner |
 |---|---|
 | Independent reading. Weak points: the reading of a fibration over C as (F_V, φ_F, ψ_F) for a general P; steps 2 in 3.5 and 3.7 | requested from the coordinator |
+| §6 as a whole, (COLL′): part 1 in the finite telescopes, at the levels k ≥ 1 and in both variances; (SEG) ⟹ (E′) over the core | "Extend classifiers and fibration colimits" |
 | Propositional families over a 0-truncation, for quotients | this thread |
 | Paths in a graph form a set | this thread |

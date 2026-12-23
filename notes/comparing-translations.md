@@ -50,7 +50,7 @@ A row may use the comparisons of its premises when it gives F°, since they are 
 
 - **(coh) at contexts and types built from variables and coherences.** F° is a cell of type ≡ between two coherences over mΔ. Contraction of the entries of type ≡ of mΔ leaves a pasting context, on which both sides are pure and parallel, and there a cell ≡ between them is again a coherence (`pure_eqv_ok`). (R: `composite_ok`, which is even over all of Δ̂ at once.) For contexts with multimaps the same is expected, but the planar condition on the two sides has to be checked.
 - **(coh′).** Contract the same cells in mΔ. By (coh-β) each side is then its pattern at arguments that are compared by the premises, and patterns are coherences, so the previous case applies.
-- **(eqv).** Both sides are cells t ≡ u, with |·| of each joined to T(t) by the cell of the row. A cell |c| ≡ |c′| gives c ≡ c′ (`PropertyEvery.v`: Inv(t) is a property). For the second name, the cell |eqv| ≡ t, one dimension higher, that result has to be used in the form that gives the comparison over the first. This step is not written out.
+- **(eqv).** Let c be the transported mF and c′ the reading nF′ at the diagonal, both of type t ≡ u, with the cells of the row's second name b : |c| ≡ t (transported) and b′ : |c′| ≡ t. Put q := b ; b′⁻¹ : |c| ≡ |c′|. The map from c ≡ c′ to |c| ≡ |c′| has an inverse on both sides (`Core/ArrowInverse.v`). Take F° to be the inverse image of q, so that |F°| ≡ q. That is the value for the first name. For the second name the two readings are b and b′, and T moves b along F°, which gives |F°|⁻¹ ; b ≡ q⁻¹ ; b ≡ b′. So the choice of F° through q is what makes the second value exist.
 
 ## 5. Heads that both maps keep
 

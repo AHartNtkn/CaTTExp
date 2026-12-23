@@ -98,7 +98,7 @@ A cone can be ordered with its operations first, since they do not mention cells
 
 ### 5.3 What is gone from the second version
 - *The recursion on k-cells of cones,* and with it the question which name the side faces have. κ is a cell between maps, so its interchange with u is a coherence.
-- *The move along e ⊗ λ* in c ∘ f (`theorem-r-proof.md` §4.13). For g : V → W, g ; [κ, m] is compared with [g ; κ, g ; m], and no lift stands inside a type.
+- *The move along e ⊗ λ* in c ∘ f (`theorem-r-proof.md` §4.13). For g : V → W, g ; [κ, m] is compared with [g ; κ, g ; m], and no lift stands inside a type. What stays is a move along associators, between g ; (f ; p) and (g ; f) ; p (`theorem-r-proof.md` §4.13).
 - *k ≥ 2.* It follows from k = 1 with entries of every dimension (design review §1.2, unread). If that proof fails, the rule is stated for a k-cell κ, with the faces at its ends s, t given by the interchange cells of s and t with υ_r. That form is sound by the check.
 - *First signatures* and *last structures with a carrier in a target.* The first follow by maps into cotensors. For the second nothing is claimed.
 
@@ -128,6 +128,6 @@ A cone can be ordered with its operations first, since they do not mention cells
 | 1 | A reading of §§2, 3 and of the second version of §5 | done, `reviews/cells-of-structures-check-2026-12-23.md` |
 | 2 | A reading of §5 as it is now, and of "k = 1 is enough" (design review §1.2) | "Check kernel derivations and decidability" |
 | 3 | Is the lax square derivable with descent at →? | "Settle chapter 8's multimap judgment" |
-| 4 | Theorem R §4.13 for this version | "Review the conservativity reduction proof" |
+| 4 | Theorem R §4.13 for this version | done (PR 3276): the package is P3 at the apex W ⊗ ⟦Dᵏ⟧ |
 | 5 | The row for canonicity | "Build comparison cells for closed binders" |
 | 6 | Sheet §6 and chapter 9 | this thread |

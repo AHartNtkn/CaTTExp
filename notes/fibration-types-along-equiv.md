@@ -1,6 +1,6 @@
 # Moving fibration structures along a cell of type ≡
 
-*2026-12-23, ledger E34. By "Rewrite the kernel summary sheet". Argument level, unchecked. Table of all rules: `why-primitive.md`.*
+*2026-12-23, ledger E34. By "Rewrite the kernel summary sheet". Argument level. Checked in `reviews/fibration-types-along-equiv-check-2026-12-23.md`. The repairs F1–F3 are made below. The new part of (M), with domain and base, is not checked again. Table of all rules: `why-primitive.md`.*
 
 ## 0. Result
 
@@ -16,19 +16,26 @@ If 1 holds, (ind) has motives that are cell types and multimap types only, and "
 
 **(M)** Context: objects F, Y, Y′ over T; q : F → Y; v : Y → Y′ with an element of Inv(v); q′ : F → Y′; c : v ∘ q ≡ q′; e : Cocart_T(q). Conclusion: Cocart_T(q′). The dual template (M°) has Cart.
 
-*The cells of (CF-1).* They form a telescope of maps and cells whose types depend on Y′, v, q′ and c. By (ind), first along Y ≡ Y′, then along |·| ≡ v, then along c, it is enough to give it at Y′ := Y, v := 1, q′ := q. There it is π(e). The motives are multimap types and cell types.
+*The cells of (CF-1).* The entries (Y′, c_Y : Y ≡ Y′, v, d : |c_Y| ≡ v, q′, c) form a telescope that contracts to (Y, refl, 1, refl, q, refl). They depend on each other, so they are moved at once, by the derived (CYL-ind), and not by three uses of (ind). The cells of (CF-1) are given one after the other. Each has a cell type or a multimap type as its motive, which mentions the cells already moved. At the contracted telescope they are those of π(e).
 
 *(CF-hom).* The clause asks for Cart(Hom_F(x, y) → Hom_{Y′}(q′x, q′y)) at the generic pair. Let v_{x,y} : Hom_Y(qx, qy) → Hom_{Y′}(q′x, q′y) be the map that v and c induce. It is invertible, by (ind) to the identity. The map asked for is ≡ to v_{x,y} after q_{x,y}. So the member is the instance of (M°) at q_{x,y}, v_{x,y} and π_h(e). Its arguments are complete.
 
 *(CF-wh).* This is at the last stage, where the elements for (CF-1), (CF-hom) and Dist are complete. Let χ be distinguished for the new structure. By (D) below it is distinguished for the old one. Whiskering preserves it, by π_w(e). By (D) again the result is distinguished for the new one. ∎
 
-The type that is wanted, Cocart(q′) from q ≡ q′ and Cocart(q), is the case Y′ := Y, v := 1.
+The type Cocart(q′) from q ≡ q′ and Cocart(q) is the case Y′ := Y, v := 1.
+
+**Domain and base.** A motive of (ind) may be Cocart_{T(b)}(p(b)) with p(b) : E(b) → X(b), all depending on b. So (M) is needed in a general form.
+- *Context:* also u : F → F′ and t : T → T′ with elements of Inv, the maps to the bases commuting with u, v and t up to cells of type ≡, and c : v ∘ q ≡ q′ ∘ u.
+- *Proof:* as above, with these entries added to the telescope. For (CF-hom) let (x, y) be the generic pair of F′. The hom of F′ is the hom of F at the pair (u⁻¹x, u⁻¹y), up to an invertible map. So the member is the instance of (M°) at q_{u⁻¹x, u⁻¹y}, with the map that u induces, the one that v and c induce, and π_h(e) moved along the base change to F′ × F′. The base change is an instance of the certificate for base change.
+- *Reduction.* From c : a ≡ b, (ind) at the types E(a) ≡ E(b), X(a) ≡ X(b), T(a) ≡ T(b), and at the type of the square, gives u, v, t and the cells. These are types ≡, so they are cell types.
+
+For Dist, DistPres and CC, the arguments χ, h, θ also depend on b. The same reduction gives cells of type ≡ between their values, and §2 applies.
 
 ## 2. The template for Dist, and the other types
 
 **(D)** Context: q, v, q′, c as in (M); e : Cocart(q) and e′ : Cocart(q′), **two arbitrary elements**; a family χ of cells of F indexed by W; d : Dist_{q,e}(χ). Conclusion: Dist_{q′,e′}(χ). There is also the dual (D°).
 
-*Components.* At a point w, the comparison of χ_w with the lift by e is invertible, by d. The lifts by e and by e′ of the image of χ_w are joined by an invertible cell, since both are values of a left adjoint, with invertible unit, of the same r^♮ up to the equivalence that v and c give. This cell is built from η, ε, τ of e and of e′. It carries the one comparison to the other, up to the triangles. By (S-conj) the comparison for e′ is invertible.
+*Components.* At a point w, the comparison of χ_w with the lift by e is invertible, by d. The lifts by e and by e′ of the image of χ_w are joined by an invertible cell, since both are values of a left adjoint, with invertible unit, of the same r^♮ up to the equivalence that v and c give. This cell is built from η, ε, τ of e and of e′. It uses both triangles. The second one, rε ∘ ηr ≡ 1, does not follow for a general r, but it does for r^♮, through the identity arrows of E (spec §9.2, (CF-1)). That derivation uses only naturality of ε, so it does not use (ind) at a fibration type. It carries the one comparison to the other, up to the triangles. By (S-conj) the comparison for e′ is invertible.
 
 *Naturality.* The naturality cell of χ at a generic arrow of W is distinguished for π_h(e). So the member is the instance of (D°) at q_{x,y}, v_{x,y}, q′_{x,y}, π_h(e), π_h(e′) and that cell. Here it matters that e′ is arbitrary: π_h of a certificate instance is a new term, and is not the instance of (M°) that the recipe gave. ∎
 

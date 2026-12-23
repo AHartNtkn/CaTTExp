@@ -1,6 +1,8 @@
 (* (shape) with inputs beside the shape: the first of the sheet's two lines for
    inputs beside the carrier (spec/kernel-summary.md §6, "Inputs beside the
-   carrier"), at k = 0 and k = 1.
+   carrier"), at every k. The examples check k = 0, 1, 2; at k ≥ 3 the free
+   object ⟦Dᵏ⟧ has a cell of dimension k + 1 ≥ 4, which Structures.v's
+   fragment does not form yet, so those rows have no well-formed instance.
 
      (lift)     α a k-cell between multimaps (X⃗, Y⃗ ▸ A)
                                      ⟹  [α] : (X⃗, ⟦Dᵏ⟧, Y⃗ ▸ A),   [α]|_{Dᵏ} ≡ α
@@ -10,14 +12,17 @@
      (unit-β)                       ⟹  p⦃[α], the cells of (lift)⦄ ≡ p
 
    ⟦Dᵏ⟧ is the free object of Core/MultimapStructures.v, the first structure of
-   (X; a : ( ▸ X)) at k = 0 and of (X; a, b : ( ▸ X); g : a → b) at k = 1, a
-   closed term. f|_{Dᵏ} is read cell by cell:
-     - at a point a of Dᵏ, f ∘ ⟪X⃗, a, Y⃗⟫, the coherence over the planar tree
-       with the two vertices f and a (Core/PlanarTree.v);
-     - at the cell g : a → b (k = 1), the coherence over the tree with the
-       vertex f and the cell g at the vertex below it, f ∘ ⟪X⃗, a, Y⃗⟫ →
-       f ∘ ⟪X⃗, b, Y⃗⟫, moved along the cells at a and b by one coherence (mv of
-       Core/Structures.v).
+   the globe of dimension k placed in ( ▸ X): s₀, t₀ : ( ▸ X), s_i, t_i :
+   s_{i−1} → t_{i−1} for i < k, and the top cell; a closed term. f|_{Dᵏ} is
+   read cell by cell:
+     - at a point p of Dᵏ, f ∘ ⟪X⃗, p, Y⃗⟫, the coherence over the planar tree
+       with the two vertices f and p (Core/PlanarTree.v);
+     - at a cell c of dimension j ≥ 1, the coherence over the tree with the
+       vertex f and the globe of c at the vertex below it (PlanarTree.v's
+       vertex_case), between the restrictions at the two ends of c, moved
+       along the cells κ at the boundary of c by one coherence [move j], over
+       x, y and, at each level i < j, p_i, p′_i, MV_i(p_i) ≡ p′_i and the same
+       for q. At j = 1 that is mv of Core/Structures.v.
    So κ has one cell for each cell of Dᵏ. (unit) has the form of (coh′): the
    generic (f, κ) is contracted to ([α], the cells of (lift)), and C is any
    type over them, as the sheet has it (no condition on C).
@@ -26,10 +31,10 @@
    (unit-β), whose index carries C (d_ty C d_nil), as a coherence carries
    its type.
 
-   Not here yet: k ≥ 2; α of type ≡ at k = 1 (only u → v); gaps, so the
+   Not here yet: k ≥ 3 (above); α and its boundary of type ≡ (only →); gaps, so the
    sheet's "in the gap after X⃗" is not read (Core has no gaps); the second
    line (a cone of operations on a list); and naturality under definitions.
-   The examples check (unit) and (unit-β) at k = 1 only. *)
+   The examples check (unit) and (unit-β) at k = 0, 1, 2. *)
 From Stdlib Require Import Arith.PeanoNat Bool.Bool Lists.List.
 From CaTTExp Require Import Core.Syntax Core.Typing Core.Contract Core.Multimap Core.StructureNames Core.Structures.
 Import ListNotations.
@@ -59,82 +64,112 @@ Definition lst (ts : list (Tm K)) : Tm K := match ts with
   | _ => former (mm (mm_list (length ts - 2))) d_nil (sl ts) end.
 Definition hom (vs : list nat) (z : nat) : Ty K := arr star (objlist mm vs) (var z).
 
-(* The disks as free objects, and their generic cells *)
-Definition disk_sig (k : nat) : Ctx K := match k with
-  | 0 => cx [star; hom [] 0]
-  | _ => cx [star; hom [] 0; hom [] 0; arr (hom [] 0) (var 1) (var 2)] end.
+(* A globe of dimension l over the type P, its entries from position b:
+   s₀, t₀ : P, s_i, t_i : s_{i−1} → t_{i−1} for i < l, then the top cell *)
+Fixpoint gty (P : Ty K) (b i : nat) : Ty K := match i with
+  | 0 => P
+  | S i' => arr (gty P b i') (var (b + 2 * i')) (var (b + 2 * i' + 1)) end.
+Definition globe (P : Ty K) (b l : nat) : list (Ty K) :=
+  flat_map (fun i => [gty P b i; gty P b i]) (seq 0 l) ++ [gty P b l].
+(* The level of the entry e of a globe of dimension k: s_i and t_i are 2i and 2i+1, the top 2k *)
+Definition lvl (k e : nat) : nat := Nat.min (Nat.div e 2) k.
+
+(* The disks as free objects, and their generic cells: Dᵏ := μ(X; the globe of dimension k in ( ▸ X)) *)
+Definition disk_sig (k : nat) : Ctx K := cx ([star] ++ globe (hom [] 0) 1 k).
 Definition disk k : Tm K := former (st (mk_st s_form true 0 0)) (d_ctx (disk_sig k) [] d_nil) sub_empty.
 Definition dgen k j : Tm K := former (st (mk_st s_gen true 0 j)) (d_ctx (disk_sig k) [] d_nil) sub_empty.
 
+(* The move along cells ≡, at level l ≥ 1: over x y : ⋆ and, for each level i < l,
+   p_i, p′_i, e_p : MV_i(p_i) ≡ p′_i, q_i, q′_i, e_q : MV_i(q_i) ≡ q′_i (MV_0 is the identity),
+   a cell m : p_{l−1} → q_{l−1} gives MV_l(m) : p′_{l−1} → q′_{l−1}. One coherence.
+   At l = 1 this is mv of Core/Structures.v. *)
+Definition ty_at (L : list (Ty K)) (pos : nat) : Ty K := nth (pos - 2) L star.
+Definition mv_ctx (L : list (Ty K)) (l : nat) : Ctx K :=
+  let b := 2 + 6 * (l - 1) in cx ([star; star] ++ L ++ [arr (ty_at L b) (var b) (var (b + 3))]).
+Definition mv_ty (L : list (Ty K)) (l : nat) : Ty K :=
+  let b := 2 + 6 * (l - 1) in arr (ty_at L (b + 1)) (var (b + 1)) (var (b + 4)).
+Definition level (l : nat) (L : list (Ty K)) : list (Ty K) :=
+  let b := 2 + 6 * l in match l with
+  | 0 => [obs2 0 1; obs2 0 1; eqv (obs2 0 1) (var b) (var (b + 1)); obs2 0 1; obs2 0 1; eqv (obs2 0 1) (var (b + 3)) (var (b + 4))]
+  | S _ =>
+      let bl := 2 + 6 * (l - 1) in
+      let T := arr (ty_at L bl) (var bl) (var (bl + 3)) in
+      let T' := arr (ty_at L (bl + 1)) (var (bl + 1)) (var (bl + 4)) in
+      let MV t := coh_ cell (mv_ctx L l) (mv_ty L l) (sl (map var (seq 0 (2 + 6 * l)) ++ [t])) in
+      [T; T'; eqv T' (MV (var b)) (var (b + 1)); T; T'; eqv T' (MV (var (b + 3))) (var (b + 4))] end.
+Fixpoint levels (l : nat) : list (Ty K) := match l with 0 => [] | S l' => let L := levels l' in L ++ level l' L end.
+Definition move (l : nat) (args : list (Tm K)) (m : Tm K) : Tm K :=
+  coh_ cell (mv_ctx (levels l) l) (mv_ty (levels l) l) (sl (args ++ [m])).
+
 (* The trees. Objects X⃗ (0 … a−1), D (a), Y⃗ (a+1 … a+c), A (a+c+1),
-   f : (X⃗, D, Y⃗ ▸ A) (a+c+2), s : ( ▸ D) (a+c+3); and for the cell,
-   t : ( ▸ D) (a+c+4), g : s → t (a+c+5). *)
+   f : (X⃗, D, Y⃗ ▸ A) (a+c+2), then a globe of dimension l in ( ▸ D) from
+   a+c+3. The restriction R_l is f with the globe's top cell at the vertex
+   below f, a coherence of the tree. *)
 Definition t_objs a c := seq 0 a ++ seq (S a) c.
-Definition tree_pt a c : Ctx K := extend (extend (stars (a + c + 2)) (hom (seq 0 (a + c + 1)) (a + c + 1))) (hom [] a).
-Definition tree_cell a c : Ctx K :=
-  extend (extend (tree_pt a c) (hom [] a)) (arr (hom [] a) (var (a + c + 3)) (var (a + c + 4))).
+Definition tree_ctx a c l : Ctx K :=
+  cx (repeat star (a + c + 2) ++ [hom (seq 0 (a + c + 1)) (a + c + 1)] ++ globe (hom [] a) (a + c + 3) l).
 Definition restr_ty a c : Ty K := hom (t_objs a c) (a + c + 1).
-Definition restr_in a c x : Tm K := coh_ cell (tree_pt a c) (restr_ty a c) (sl (map var (seq 0 (a + c + 3)) ++ [var x])).
-Definition whisk_ty a c : Ty K := arr (restr_ty a c) (restr_in a c (a + c + 3)) (restr_in a c (a + c + 4)).
+(* The positions of the globe of the boundary cell s_i (side false) or t_i (side true) of a globe from b *)
+Definition sub_globe (b i : nat) (side : bool) : list nat := seq b (2 * i) ++ [b + 2 * i + (if side then 1 else 0)].
+Fixpoint tree_ty a c l : Ty K := match l with
+  | 0 => restr_ty a c
+  | S l' => let b := a + c + 3 in
+      let args side := sl (map var (seq 0 (a + c + 3) ++ sub_globe b l' side)) in
+      arr (subst_ty (tree_ty a c l') (args false))
+          (coh_ cell (tree_ctx a c l') (tree_ty a c l') (args false))
+          (coh_ cell (tree_ctx a c l') (tree_ty a c l') (args true)) end.
 
 (* The same in the arity, with objects X⃗ (0 … a−1), Y⃗ (a … a+c−1), A (n = a+c) *)
 Definition outer_objs a c (D : Tm K) := map var (seq 0 a) ++ [D] ++ map var (seq a c).
 Definition XY a c : Tm K := objlist mm (seq 0 (a + c)).
 Definition XDY a c k : Tm K := lst (outer_objs a c (disk k)).
 Definition mty a c : Ty K := arr star (XY a c) (var (a + c)).
-Definition restr a c k (f x : Tm K) : Tm K :=
-  coh_ cell (tree_pt a c) (restr_ty a c) (sl (outer_objs a c (disk k) ++ [var (a + c); f; x])).
-Definition whisk a c (f : Tm K) : Tm K :=
-  coh_ cell (tree_cell a c) (whisk_ty a c) (sl (outer_objs a c (disk 1) ++ [var (a + c); f; dgen 1 1; dgen 1 2; dgen 1 3])).
+(* f|_{Dᵏ} at the entry e of the globe of Dᵏ *)
+Definition gens_at k e : list (Tm K) := map (fun j => dgen k (S j)) (seq 0 (2 * lvl k e) ++ [e]).
+Definition restr a c k (f : Tm K) (e : nat) : Tm K :=
+  coh_ cell (tree_ctx a c (lvl k e)) (tree_ty a c (lvl k e)) (sl (outer_objs a c (disk k) ++ [var (a + c); f] ++ gens_at k e)).
 
-(* The context of α: X⃗, Y⃗, A, then α : (X⃗, Y⃗ ▸ A) at k = 0, or u, v : (X⃗, Y⃗ ▸ A), α : u → v at k = 1 *)
-Definition alpha_ctx k a c : Ctx K := let n := a + c in match k with
-  | 0 => extend (stars (S n)) (mty a c)
-  | _ => extend (extend (extend (stars (S n)) (mty a c)) (mty a c)) (arr (mty a c) (var (S n)) (var (S (S n)))) end.
+(* The context of α: X⃗, Y⃗, A, then a k-cell α between multimaps (X⃗, Y⃗ ▸ A),
+   with its boundary u_i, v_i (the globe of dimension k in mty from n+1) *)
+Definition alpha_ctx k a c : Ctx K := cx (repeat star (S (a + c)) ++ globe (mty a c) (S (a + c)) k).
 Definition fmap k a c : Ty K := arr star (XDY a c k) (var (a + c)).
-(* The types of the cells of f|_{Dᵏ} ≡ α, for f at a term f and the cells at the earlier points
-   given by the terms ks (at k = 1, the cells at a and b) *)
-Definition kappa_ty k a c (f : Tm K) (e : nat) (ks : list (Tm K)) : Ty K := let n := a + c in match k, e with
-  | 0, 0 => eqv (mty a c) (restr a c 0 f (dgen 0 1)) (var (S n))
-  | S _, 0 => eqv (mty a c) (restr a c 1 f (dgen 1 1)) (var (S n))
-  | S _, 1 => eqv (mty a c) (restr a c 1 f (dgen 1 2)) (var (S (S n)))
-  | S _, _ => match ks with
-      | [ka; kb] => eqv (arr (mty a c) (var (S n)) (var (S (S n))))
-          (Structures.mv cell true (XY a c) (var n) (restr a c 1 f (dgen 1 1)) (var (S n)) ka
-                                                (restr a c 1 f (dgen 1 2)) (var (S (S n))) kb (whisk a c f))
-          (var (S (S (S n))))
-      | _ => star end
-  | _, _ => star end.
-Definition n_cells k := match k with 0 => 1 | _ => 3 end.
+(* The cell of f|_{Dᵏ} ≡ α at the entry e, given the cells ks at the earlier entries:
+   at level 0, R(e) ≡ α_e; at level j ≥ 1, MV_j(R(e)) ≡ α_e, moved along the cells at
+   the boundary of e *)
+Definition kappa_ty k a c (f : Tm K) (e : nat) (ks : list (Tm K)) : Ty K :=
+  let n := a + c in let j := lvl k e in
+  let T := gty (mty a c) (S n) j in
+  match j with
+  | 0 => eqv T (restr a c k f e) (var (S n + e))
+  | S _ =>
+      let args := [XY a c; var n] ++ flat_map (fun i =>
+          [restr a c k f (2 * i); var (S n + 2 * i); nth (2 * i) ks (var 0);
+           restr a c k f (2 * i + 1); var (S n + 2 * i + 1); nth (2 * i + 1) ks (var 0)]) (seq 0 j) in
+      eqv T (move j args (restr a c k f e)) (var (S n + e)) end.
+Definition n_cells k := S (2 * k).
 Definition lift_tm k a c : Tm K := former (sh (sh_lift k a c)) d_nil (ids (len (alpha_ctx k a c))).
 Definition lcell k a c e : Tm K := former (sh (sh_cell k a c e)) d_nil (ids (len (alpha_ctx k a c))).
 (* The context of (unit): α's, then f and its cells κ *)
-Definition unit_ctx k a c : Ctx K := let m := len (alpha_ctx k a c) in match k with
-  | 0 => extend (extend (alpha_ctx 0 a c) (fmap 0 a c)) (kappa_ty 0 a c (var m) 0 [])
-  | _ => extend (extend (extend (extend (alpha_ctx k a c) (fmap k a c))
-           (kappa_ty k a c (var m) 0 [])) (kappa_ty k a c (var m) 1 []))
-           (kappa_ty k a c (var m) 2 [var (S m); var (S (S m))]) end.
+Definition unit_ctx k a c : Ctx K := let m := len (alpha_ctx k a c) in
+  cx (repeat star (S (a + c)) ++ globe (mty a c) (S (a + c)) k ++ [fmap k a c] ++
+      map (fun e => kappa_ty k a c (var m) e (map (fun i => var (S m + i)) (seq 0 e))) (seq 0 (n_cells k))).
 (* The contraction (f, κ) ↦ ([α], the cells of (lift)) *)
 Definition lift_sub k a c : Sub K :=
   sl (map var (seq 0 (len (alpha_ctx k a c))) ++ [lift_tm k a c] ++ map (lcell k a c) (seq 0 (n_cells k))).
 
 Definition sh_rows (b : sh_name) (ix : Data K) : option (row K) := match b, ix with
-  | sh_lift k a c, d_nil => if Nat.leb k 1 then Some {| premises := []; arity := alpha_ctx k a c; result := fmap k a c |} else None
+  | sh_lift k a c, d_nil => Some {| premises := []; arity := alpha_ctx k a c; result := fmap k a c |}
   | sh_cell k a c e, d_nil =>
-      if Nat.leb k 1 && Nat.ltb e (n_cells k) then
+      if Nat.ltb e (n_cells k) then
         Some {| premises := []; arity := alpha_ctx k a c;
                 result := kappa_ty k a c (lift_tm k a c) e (map (lcell k a c) (seq 0 e)) |}
       else None
   | sh_unit k a c, d_ty C d_nil =>
-      if Nat.leb k 1 then
         Some {| premises := [is_ty (unit_ctx k a c) C]; arity := extend (unit_ctx k a c) (subst_ty C (lift_sub k a c));
                 result := C |}
-      else None
   | sh_unit_beta k a c, d_ty C d_nil =>
-      if Nat.leb k 1 then
         let C1 := subst_ty C (lift_sub k a c) in let m := len (alpha_ctx k a c) in
         Some {| premises := [is_ty (unit_ctx k a c) C]; arity := extend (alpha_ctx k a c) C1;
                 result := eqv C1 (former (sh (sh_unit k a c)) ix (sub_extend (lift_sub k a c) (var m))) (var m) |}
-      else None
   | _, _ => None end.
 End Shape.

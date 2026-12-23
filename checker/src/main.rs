@@ -1,4 +1,5 @@
 mod approx;
+mod canon;
 mod betacl;
 mod check;
 mod cyl;
@@ -12,6 +13,8 @@ mod kexport;
 mod dagx;
 mod insert;
 mod fill;
+mod cohinv;
+mod slotcell;
 mod rewrite;
 mod syntax;
 
@@ -57,6 +60,8 @@ fn real_main() -> i32 {
         let path = std::path::Path::new(f);
         let mut el = elab::Elab::new(path.parent().map(|p| p.to_path_buf()).unwrap_or_default());
         el.ck.lam_inv = lam_inv;
+        el.ck.old_inv = args.iter().any(|a| a == "--old-inv");
+        el.ck.unfold_inv = !args.iter().any(|a| a == "--fold-inv");
         el.pseudo_default = args.iter().any(|a| a == "--pseudo-default");
         el.lint = args.iter().any(|a| a == "--lint-marks");
         el.infer = args.iter().any(|a| a == "--infer-marks");
@@ -64,6 +69,9 @@ fn real_main() -> i32 {
         el.section_all = args.iter().any(|a| a == "--section-all");
         el.ck.raw_print = args.iter().any(|a| a == "--raw-print");
         el.goals = args.iter().any(|a| a == "--goals");
+        if args.iter().any(|a| a == "--cohinv-audit") {
+            el.ck.cohinv_audit = Some((0, 0, Default::default(), 0, 0));
+        }
         el.rw_sweep = args.iter().any(|a| a == "--rw-sweep");
         el.unfold_opaque = args.iter().any(|a| a == "--unfold-opaque");
         el.opaque_all = args.iter().any(|a| a == "--opaque-all");
@@ -75,6 +83,9 @@ fn real_main() -> i32 {
             continue;
         }
         let total = t0.elapsed();
+        if args.iter().any(|a| a == "--canon") && !canon::run(&mut el) {
+            all_ok = false;
+        }
         if el.unfold_opaque {
             el.unfold_opaque_all();
             for l in &el.unfold_out {
@@ -182,8 +193,21 @@ fn real_main() -> i32 {
             for rep in &r.reports {
                 println!("    └ {}", rep);
             }
-            if !r.msg.is_empty() && (!r.ok || r.expect_fail) {
+            if !r.msg.is_empty() && (!r.ok || r.expect_fail || r.msg.starts_with("contracted context in the order")) {
                 println!("    └ {}", r.msg);
+            }
+        }
+        if let Some((ok, no, why, mx, tot)) = &el.ck.cohinv_audit {
+            println!("cohinv-audit: built {} not {} given {} legacy {} maxdag {} totaldag {}", ok, no, el.ck.cohinv_given, el.ck.cohinv_legacy, mx, tot);
+            let mut lk: Vec<_> = el.ck.cohinv_legacy_kinds.iter().collect();
+            lk.sort();
+            for (k, n) in lk {
+                println!("    └ legacy {} × {}", n, k);
+            }
+            let mut w: Vec<_> = why.iter().collect();
+            w.sort_by(|a, b| b.1.cmp(a.1));
+            for (k, n) in w.iter().take(8) {
+                println!("    └ {} × {}", n, k);
             }
         }
         println!(

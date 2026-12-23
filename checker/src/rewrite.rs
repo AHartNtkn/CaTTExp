@@ -70,7 +70,7 @@ const SK: TmId = 0;
 
 impl Checker {
     /// A node with its term children zeroed, and those children.
-    fn tm_split(&self, t: TmId) -> (Tm, Vec<TmId>) {
+    pub(crate) fn tm_split(&self, t: TmId) -> (Tm, Vec<TmId>) {
         let z = |v: &Vec<TmId>| vec![SK; v.len()];
         match self.st.tmd(t).clone() {
             n @ (Tm::Var(_) | Tm::Lvl(_) | Tm::BVar(_, _) | Tm::Obj(_) | Tm::Cm(..)) => (n, vec![]),
@@ -300,11 +300,11 @@ impl Checker {
             }
         }
         if !known_src && !touch.is_empty() {
-            let inv = self.st.tm(Tm::Des(DesKind::L, st.cell));
+            let inv = self.des(DesKind::L, st.cell)?;
             self.infer(inv).map_err(|e| format!("cell variables depend on that point, and the step is not invertible: {}", e))?;
             let rs = Step { cell: inv, from: st.to, to: st.from, how: String::new(), inst: st.inst };
             let (c, a, b2) = self.rec_step(b, m, k, &rs, true)?;
-            let d = self.st.tm(Tm::Des(DesKind::L, c));
+            let d = self.des(DesKind::L, c)?;
             self.infer(d).map_err(|e| format!("the cell for the inverse step is not invertible: {}", e))?;
             return Ok((d, b2, a));
         }
@@ -315,10 +315,10 @@ impl Checker {
         let mut extra = vec![];
         for (j, k_is_src) in touch {
             if k_is_src {
-                let ir = self.st.tm(Tm::Des(DesKind::R, st.cell));
+                let ir = self.des(DesKind::R, st.cell)?;
                 self.infer(ir).map_err(|e| format!("a cell variable starts at that point, and the step is not invertible: {}", e))?;
-                let rho = self.st.tm(Tm::Des(DesKind::Rho, st.cell));
-                let e = self.st.tm(Tm::Des(DesKind::L, rho));
+                let rho = self.des(DesKind::Rho, st.cell)?;
+                let e = self.des(DesKind::L, rho)?;
                 self.infer(e)?;
                 ta[j] = self.comp(ir, m[j])?;
                 extra.push((j, e));
@@ -670,7 +670,7 @@ impl Checker {
                 let ct = self.infer(c)?;
                 let Ty::Arr(_, cs, ctg) = self.st.tyv(ct) else { return Ok((found, None)) };
                 let (c2, from, to) = if inverse {
-                    let d = self.st.tm(Tm::Des(DesKind::L, c));
+                    let d = self.des(DesKind::L, c)?;
                     if let Err(e) = self.infer(d) {
                         return Ok((found, Some(Try::NotInvertible(format!("{} matches the whole {}, but {} is not invertible here: {}", lem.label, side, self.pp(c), e)))));
                     }
@@ -700,7 +700,7 @@ impl Checker {
             let ct = self.infer(c)?;
             let Ty::Arr(_, cs, ctg) = self.st.tyv(ct) else { continue };
             let (c2, from, to) = if inverse {
-                let d = self.st.tm(Tm::Des(DesKind::L, c));
+                let d = self.des(DesKind::L, c)?;
                 if let Err(e) = self.infer(d) {
                     note.get_or_insert(Try::NotInvertible(format!("{} occurs at the {}, but {} is not invertible here: {}", self.pp(sub), side, self.pp(c), e)));
                     continue;
@@ -883,7 +883,7 @@ impl Checker {
                         }
                         let Some(c) = self.inst_lemma(lem, &sol) else { continue };
                         let c2 = if inverse {
-                            let d = self.st.tm(Tm::Des(DesKind::L, c));
+                            let d = self.des(DesKind::L, c)?;
                             if let Err(e) = self.infer(d) {
                                 note.get_or_insert(Try::NotInvertible(format!(
                                     "the subpath {} of {} matches at the {}, but {} is not invertible here: {}",
@@ -1314,28 +1314,28 @@ impl Checker {
                 // target known, the same for the inverse step, inverted
                 let lax = "the object is the source of one arrow and the target of another, so a step that is not invertible extends the cone in neither direction";
                 if known_src {
-                    let ir = self.st.tm(Tm::Des(DesKind::R, st.cell));
+                    let ir = self.des(DesKind::R, st.cell)?;
                     self.infer(ir).map_err(|e| format!("{}: {}", lax, e))?;
-                    let rho = self.st.tm(Tm::Des(DesKind::Rho, st.cell));
-                    let e = self.st.tm(Tm::Des(DesKind::L, rho));
+                    let rho = self.des(DesKind::Rho, st.cell)?;
+                    let e = self.des(DesKind::L, rho)?;
                     self.infer(e).map_err(|e| format!("{}: {}", lax, e))?;
                     return self.lim_lamc_easy(bb, w, es, th, c, k, st, true, &ends, Some((ir, e)));
                 }
-                let inv = self.st.tm(Tm::Des(DesKind::L, st.cell));
+                let inv = self.des(DesKind::L, st.cell)?;
                 self.infer(inv).map_err(|e| format!("{}: {}", lax, e))?;
                 let rs = Step { cell: inv, from: st.to, to: st.from, how: String::new(), inst: st.inst };
                 let (lc, a, b2) = self.lim_lamc(bb, w, es, th, c, k, &rs, true)?;
-                let d = self.st.tm(Tm::Des(DesKind::L, lc));
+                let d = self.des(DesKind::L, lc)?;
                 self.infer(d).map_err(|e| format!("Λ on cells of the inverse step is not invertible: {}", e))?;
                 return Ok((d, b2, a));
             }
             if hard > 0 {
                 // build the reverse for the inverse step, then invert it
-                let inv = self.st.tm(Tm::Des(DesKind::L, st.cell));
+                let inv = self.des(DesKind::L, st.cell)?;
                 self.infer(inv).map_err(|e| format!("the cone extends only the other way, and the step is not invertible: {}", e))?;
                 let rs = Step { cell: inv, from: st.to, to: st.from, how: String::new(), inst: st.inst };
                 let (lc, a, b2) = self.lim_lamc_easy(bb, w, es, th, c, k, &rs, !known_src, &ends, None)?;
-                let d = self.st.tm(Tm::Des(DesKind::L, lc));
+                let d = self.des(DesKind::L, lc)?;
                 self.infer(d).map_err(|e| format!("Λ on cells of the inverse step is not invertible: {}", e))?;
                 return Ok((d, b2, a));
             }

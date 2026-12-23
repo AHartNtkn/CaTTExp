@@ -1,0 +1,37 @@
+-- Vignette 53 (experimental, local branch). The operation (eqv) of
+-- notes/invertible-cells-by-coherence.md §2.1, with two inverses:
+-- eqv(t, s, l, s', r) : x ≡ y and eqvo(t, s, l, s', r) : |eqv(…)| ≡ t, for
+-- t : x → y, s, s′ : y → x, l : s ; t ≡ 1_y and r : t ; s′ ≡ 1_x. With it
+-- a user's equivalence is a cell of type ≡, and enters every coherence
+-- with ≡-entries.
+import "52-coh-beta.ktt"
+
+-- between objects
+check "x ≡ y from an equivalence" (x y : *) (t : x -> y) (s : y -> x) (l : comp(s, t) == id(y))
+  (s' : y -> x) (r : comp(t, s') == id(x)) : x == y := eqv(t, s, l, s', r)
+check "its arrow is t" (x y : *) (t : x -> y) (s : y -> x) (l : comp(s, t) == id(y))
+  (s' : y -> x) (r : comp(t, s') == id(x)) : ab(eqv(t, s, l, s', r)) == t := eqvo(t, s, l, s', r)
+-- one inverse, given twice
+check "one inverse, twice" (x y : *) (t : x -> y) (s : y -> x) (l : comp(s, t) == id(y))
+  (r : comp(t, s) == id(x)) : x == y := eqv(t, s, l, s, r)
+-- one level up: an invertible 2-cell between maps
+check "f ≡ g from an invertible 2-cell" (x y : *) (f g : x -> y) (t : f -> g) (s : g -> f)
+  (l : vcomp(s, t) == id2(g)) (s' : g -> f) (r : vcomp(t, s') == id2(f)) : f == g := eqv(t, s, l, s', r)
+
+-- the result enters coherences with ≡-entries: t′ ≡ t gives t′'s Inv
+check "t ≡ t′ moves the equivalence" (x y : *) (t : x -> y) (s : y -> x) (l : comp(s, t) == id(y))
+  (s' : y -> x) (r : comp(t, s') == id(x)) (t' : x -> y) (q : t == t')
+  : ab(eqv(t, s, l, s', r)) == t' := tr_inv(eqvo(t, s, l, s', r), q)
+-- §3: the inverse of (eqv) is the given one, j ; |c⁻¹| ≡ s, one coherence
+coh invgiven (z x : *) (s : z -> x) (y : *) (c : x == y) (t : x -> y) (d : ab(c) == t)
+  (j : z -> y) (e : comp(s, t) == j) : comp(j, ab(inv(c))) == s
+check "the inverse of (eqv) is s" (x y : *) (t : x -> y) (s : y -> x) (l : comp(s, t) == id(y))
+  (s' : y -> x) (r : comp(t, s') == id(x))
+  : comp(id(y), ab(inv(eqv(t, s, l, s', r)))) == s := invgiven(eqvo(t, s, l, s', r), l)
+
+-- refused: an adjunction, with l and r arrows, is not inverse data
+fail "x ≡ y from an adjunction" (x y : *) (t : x -> y) (s : y -> x) (l : comp(s, t) -> id(y))
+  (r : comp(t, s) -> id(x)) : x == y := eqv(t, s, l, s, r)
+-- refused: the data must be about t
+fail "l about another arrow" (x y : *) (t u : x -> y) (s : y -> x) (l : comp(s, u) == id(y))
+  (r : comp(t, s) == id(x)) : x == y := eqv(t, s, l, s, r)

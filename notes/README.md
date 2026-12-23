@@ -8,6 +8,7 @@ The notes in this folder are **live**: the spec, a proof we rely on, the checker
 - [conventions.md](conventions.md): composition order, Gray tensor, lax and oplax. This file wins over any other note.
 - [stated-preferences.md](stated-preferences.md): Anthony's exact words on the design, with dates, conditions and the design in place; which decisions stand, which lapsed, and what rests on them (P1–P14 are in its §3).
 - [spec-status.md](spec-status.md): for each chapter of the spec, what is proved, machine-checked, read or open, and where the arguments are.
+- [spec-chapter-9-details.md](spec-chapter-9-details.md): the proofs, conditions and counterexamples behind chapter 9 of the spec, h-levels to lax functors.
 - [surface-options.md](surface-options.md): the options that were compared for each question about the surface language; the answers are in `spec/10-surface.md`.
 - [kernel-design-history.md](kernel-design-history.md): two cases from which the principles of `spec/00-principles.md` §0.7 were learned.
 - [design-decisions.md](design-decisions.md): the main design choices and the evidence for each.
@@ -29,7 +30,7 @@ Read in this order. The first five are the present rules and what follows from t
 
 - [truncated-families-glue.md](truncated-families-glue.md): (DESC-tr) is derived (Theorem 4), and gluing preserves truncation, over every base at ≡ and over the cylinder (S108; unread).
 
-- [shape-form-metatheory.md](shape-form-metatheory.md): Theorem S and the Theorem R, T5 and canonicity rows for (pairs), the shape form of arrows into a limit; they apply once the sheet adopts it (unread).
+- [shape-form-metatheory.md](shape-form-metatheory.md): Theorem S and the Theorem R, T5 and canonicity rows for (pairs), the shape form of arrows into a limit; they apply once the sheet adopts it (read).
 
 *Earlier forms and steps, kept for their citations.* Each opens with a line that names what replaced it.
 - [universality-from-last-structures.md](universality-from-last-structures.md): (universal) at ≡ from last structures with an entry N ×_P X. It is row 1 of `descent-is-effectivity.md` §0 (S115; read).
@@ -64,7 +65,7 @@ Read in this order. The first five are the present rules and what follows from t
 - [`groupoid-on-the-left.md`](groupoid-on-the-left.md): K ⊗ W ≃ K × W for a groupoid K on the left, from the groupoid datum, conj and (C1′) alone (unchecked).
 - [`gen-from-cells.md`](gen-from-cells.md): (gen) holds at every cellular object, with no descent; not derived for a variable or a limit; no countermodel (unchecked).
 - [`wanted-rows-derivations.md`](wanted-rows-derivations.md): the remaining wanted results, each with a derivation or a named obstruction: recursion on ℕ, adjoints from universal arrows, n-categories by homs, finite sets, BAut(F), the (∞,k)-core (E28, unchecked).
-- [`recursive-families-and-sequential-colimits.md`](recursive-families-and-sequential-colimits.md): families by recursion over any inductive index, rose trees, and sequential colimits with their families and homs (S108, unread).
+- [`recursive-families-and-sequential-colimits.md`](recursive-families-and-sequential-colimits.md): families by recursion over any inductive index, rose trees, and sequential colimits with their families and homs (S108, read).
 - [`standard-results-written-out.md`](standard-results-written-out.md): adjunctions as equivalences of commas, uniqueness, composition, mates, limits in an object, induction, homs of a localisation, functors into groupoids as colimits of representables (S106′, read).
 - [`smallest-type-theory-comparison.md`](smallest-type-theory-comparison.md): the researchers' answer on the smallest kernel, compared with ours role by role; what we can take from it (S112, S115; §§3.1, 3.2 unread).
 - [`monads-and-fractions.md`](monads-and-fractions.md): a coherent monad as its Kleisli object, algebras, monadicity, and homs of a localisation by fractions (E28, checked).
@@ -86,7 +87,7 @@ Read in this order. The first five are the present rules and what follows from t
 - [dj-from-transport.md](dj-from-transport.md): directed J at every level from (tr-lift) and (tr-cc), without coinduction on homs (S95, S58; checked, with Lemma N).
 - [sheet-as-one-design.md](sheet-as-one-design.md): the sheet read as one design: three kinds of rule, what is a case of what, and the excuse for each exception
 - [morphisms-by-contraction.md](morphisms-by-contraction.md): (nat) in the form of the coherence rule, so that the type of a morphism needs no program (argued, unread)
-- [cells-and-ghost-disks.md](cells-and-ghost-disks.md): what (cells) excludes, a candidate model without it that has the Gray tensor, and a proof that the last clause of (effective) follows (S109; unread)
+- [cells-and-ghost-disks.md](cells-and-ghost-disks.md): (cells) does not follow from the other rules, by a model with marked cells (§2.7, unread); weaker models; the last clause of (effective) and (universal) follow from each other (S109)
 - [cells-of-structures.md](cells-of-structures.md): the lax square (S113): a model without it, and (lift) and (unit) at arrows into a limit as the repair, now in the spec. Design review: [reviews/cells-of-structures-design-check-2026-12-23.md](reviews/cells-of-structures-design-check-2026-12-23.md)
 - [invertible-cells-by-coherence.md](invertible-cells-by-coherence.md): one coherence rule over contexts with invertible cells, in place of refl, ind, comp, path and the witnesses; first pass over the rest of the kernel (S105; argued, unchecked; examples run by `tools/contractible-contexts/`).
 - [pointwise-kan-extension.md](pointwise-kan-extension.md): the pointwise formula for Kan extensions into an object, for every target: a marked colimit, which is a last structure; and that a family representable at each object is representable (S114, read once, waits on S113).
@@ -207,6 +208,7 @@ Read in this order. The first five are the present rules and what follows from t
 - [u-coprod-and-set-grpd-terms.md](u-coprod-and-set-grpd-terms.md): universality of coproducts, and `grpd_1` for ℕ and ⊤ ⊔ ⊤, as terms (E32).
 - [truncation-of-initial-models.md](truncation-of-initial-models.md): truncation of initial models, derived.
 - [t-init-terms-plan.md](t-init-terms-plan.md): building the term trinit in the native checker, step by step, with owners.
+- [eqv-checker.md](eqv-checker.md): the ≡ layer in the native checker (rebuild item 1): contraction, (coh′) with (coh-β), (eqv), planar cells by the input word, and what is left.
 - [truncation-from-homs.md](truncation-from-homs.md): whether truncation follows from the homs at points.
 - [rule-replacements.md](rule-replacements.md): (INV-pt) from a clause of (FULL-mark) (in the spec), and (T-hom-pt) as a lemma (checked).
 - `k-core-closure.md`: closure of the k-test under pseudo pushouts without SUB's tail (S64(c⁗)(ix)); proved for k = 1 only, its word quotient fails (`reviews/k-core-closure-check-2026-12-22.md`); k = 2 is proved by gluing marked commas, and closure at k is reduced to the (k − 1)-core (`reviews/k-core-closure-k2-check-and-rel-2026-12-22.md`)
@@ -223,9 +225,11 @@ Read in this order. The first five are the present rules and what follows from t
 - [kernel-duality.md](kernel-duality.md): the total duality D on the whole kernel, extended to chapters 1–9 except descent (S64(b′)).
 - [t5-rows-for-new-rules.md](t5-rows-for-new-rules.md): the rows of T5 (kernel-soundness §62) for the clause at k-cells of cones, the ℓ-form Fib(X), and (universal) and (effective) in the gluing.
 - [arrows-into-limits-as-shapes.md](arrows-into-limits-as-shapes.md): the clause for arrows into a limit is equivalent to Inv of ⟦Dᵏ ⊗ Dʲ⟧ → ⟦Dᵏ⟧ ⊗ ⟦Dʲ⟧; proofs both ways, the restrictions come out by themselves, and a comparison of the two forms.
+- [contraction-nat-metatheory.md](contraction-nat-metatheory.md): soundness, Theorem R, T5 and canonicity rows for (nat) in the contraction form, applying once the sheet adopts it.
 - [kernel-soundness.md](kernel-soundness.md): soundness of the whole kernel, and conservativity by gluing (E11, C5⁺).
 - [desc-cell-match.md](desc-cell-match.md): the kernel's cells of Fib(S) and Desc^μ are the ones the descent theorems are about (S59(a), E11).
 - [inv-certificates-uses.md](inv-certificates-uses.md): which derivations rest on a cyclic certificate for `inv` (none in the kernel), and the condition that would exclude them (S95).
+- [naturality-along-directed-cells.md](naturality-along-directed-cells.md): (nat) along a directed cell between morphisms is derived when all cells above some finite dimension are invertible, open without a bound; X ⊗ A is no counterexample (S111; argument level, unread).
 - [decidability-new-kernel.md](decidability-new-kernel.md): decidability of checking and uniqueness of types for the kernel as of 2026-12-23, rule by rule, with six display repairs P1–P6 (S110; argument level, unchecked).
 - [`descent-in-any-gap.md`](descent-in-any-gap.md): gluing along a cell in any gap, L ⊗ D¹ ⊗ R. Sound, derived for cellular R, missing only for variable R (the mirror); no finite datum for R ≠ ⊤.
 - [localisation-from-descent.md](localisation-from-descent.md): (LOC-fib)'s four conclusions, derived from descent along cartesian fibrations and transport on the lax comma (E32; argument level, checked).

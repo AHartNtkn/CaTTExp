@@ -348,6 +348,50 @@ Closure rules, each a proved closure theorem:
 
 **Status.** CT for all finite families: **proved** (r8 Response 13, verified); functoriality up to comparison and a padded recognizer (r9); coherent functoriality, an exact strict-class criterion, a superpolynomial lower bound on raw size with polynomial tableau forms, and computable comparisons (r10). Instances machine-checked: I ⊗ Dⁿ for n ≤ 4 (536 cells), D² ⊗ D² by transfer. **Source:** `notes/invertibility-markings.md` §4, §8; ledger E8.
 
+### 5.1, the algorithm in detail
+
+**Algorithm (descent over strict subdivisions; RC r9 Response 15).** Lexicographic recursion on (n, n − l, h, |S|), where n is the input rank, l the current level of the literal face condition G_l, S the dependency-closed support of the common value, and h its generating height. Start at l = 0.
+1. **h ≤ l:** globular contraction (Response 2).
+2. **h = n:** compare intrinsic events (Response 3); the old caps have height ≤ n − 1 and inherit G_l.
+3. **l < h < n:** write the common value as 1^{n−h} c with c intrinsic of rank h. Decompose c along Campion's decomposition poset Sd(c): every non-base generator x of the marked pullback has a least carrier p_x ∈ Sd(c), and the pieces V_p = base ∪ {x | p_x ≤ p} are closed under faces.
+   - In each piece, lift with prescribed boundary, interpreting back and forth between the piece and the free weak algebra of its globular arity. Bridges JR ⇒ id come from recursive calls of smaller support or lower height; inverses are computed inside the piece.
+   - Glue the local lifts along Sd(c) with three rules: a zigzag of comparable monotone maps from the identity to a constant; grouping along a monotone map; the cocartesian variant over a bottom element. Campion's proof of his Theorem 4.21 supplies the zigzags and the cocartesian projections (U_{k−2}, then the bottom fibre), with Sd_{{k−1}}(µ) ≅ Lin(At_k(µ)) and Arone's coreflection I ↦ I ∩ Min.
+4. Variables below the current level stay literal; above it, the two staircases of Response 6 act on expressions, raising l when a lower mark is met.
+
+Every recursive call decreases the measure (checked call by call, `notes/relative-coherence.md` §7.14 point 1). The algorithm never searches: generator assignments are computed on demand in increasing face rank.
+
+**Example (RC(1), any context).** Two 1-terms with the same endpoints and the same flattened path w are both full parallel terms over the chain context C(w), pulled back along ι_w : C(w) → Γ. One coherence κ_w : a → b over C(w) connects them. In dimension 2, Theorem A gives K for every context, with a term generator `tools/rc2.py` whose output the certified checker accepts.
+
+
+
+### 5.4.3, details
+
+- **Cocone(Γ; c) := O(Cone(OΓ; c))**, where O reverses odd dimensions. The closed formula equals the dual syntactically (Agda, by `refl`).
+- **Transfor shapes Tr_k(Γ; c):** iterated cylinder of the cone in the projection direction, transfor index first (Dᵏ ⊗ Dᵐ). Cocone transfors put the diagram index first.
+  - dim Γ ≤ 1, all k: **proved** with plain coherences only, checked k ≤ 3.
+  - dim Γ = 2, all k: **proved** using only coherences over pasting contexts (`notes/specified-cones.md` Theorem 4.4), checked for k ≤ 2 (ledger B18).
+  - dim Γ ≥ 3, and non-globular Γ: **proved at argument level**. The lifts are N fillers, which §5.2 supplies at every depth (`notes/specified-cones.md` §9; ledger B5, closed).
+  - **Choices.** Tr_n makes its choices one cell of Dⁿ at a time. The term over (l, t), for a cell l of Dⁿ and a variable t of the cone, depends only on the closure of l and on t, so Tr_k(Γ; c) is a literal subcontext of Tr_n(Γ; c) over each k-cell. Its boundary terms are the images of the cone's boundaries under the cone of the cone.
+- **Cocone transfors in two-tier L, every Γ.** Across objects the fillers above are CaTT fillers, which L accepts only over pasting arities. So in L, coTr_n(Γ; c) is defined as a decoration: Γ, c, and N(v, l) for each variable v and each cell l of Dⁿ, typed by the disk types T_{m,l}. Coherence terms are decorated by coherences H_{Q,B,l} that are chosen once, by prescribed-boundary FULL in coTr_n(Q; c) for pasting Q (homwise strong Steiner, hence coherent). Decoration commutes with substitution, which gives well-formedness, and the strict image is the cotensor model for every Γ. For pasting Γ this is the context itself. Different choices of these coherences, and the transposed cocone context, give contexts that are equivalent relative to Γ for every finite Γ (`notes/unified-engine.md` §5.3, 'Definition of coTr_n(Γ; c) in two-tier L'; `notes/conjectures/answered/gray-catt-base-fixing-decorations-analysis-2026-12-22.md`; ledger S37(e′)).
+- **Horns are cones, reoriented:** Tr₁(Γ) ≃ Cone((D¹)^op ⊗ Γ)[π], worked out for the arrow up to unitors (B23, open in general).
+
+**Source.** `notes/specified-cones.md` §3–5; ledger B5, B18, B19, B22, B23.
+
+
+
+### 5.3.2, details
+
+- Boundary templates exist once strict d-cells lift with prescribed boundary, which RC in dimension ≤ d − 1 gives (Lemma 2 of the answer). With §5.1, templates exist in every dimension.
+- For loop-free M, M ⊗ Dⁿ and Dⁿ ⊗ M are loop-free Steiner (strongly loop-free ⊗ loop-free is loop-free, with odd duality for the other order: `notes/conjectures/answered/loop-free-steiner-tensor-2026-12-14.md` §6.1, §8, verified), hence homotopical (Campion, arXiv 2311.00200, Rem. 1.5), so RC holds there by §5.1's homotopical clause. When M is strong Steiner the explicit descent of §5.1 computes the lifts. Otherwise they are found by search, which terminates because a lift exists.
+
+**Semantics.** Sound and canonical for every Steiner M and every n, and literally functorial in substitutions. For loop-free M, F(T_n M) ≅ ν(K(M) ⊗ K(Dⁿ)) also presents Campion's Gray tensor M ⊗_∞ Dⁿ (same answer, eq. (30)). This does not extend to binary tensors M ⊗ N of two loop-free contexts: there is an 8 + 8 counterexample, in which the product basis is not loop-free and ν(K ⊗ L) has a 2-cell that the strict and ∞ Gray tensors lack (same answer, §3–5). The rule only tensors with globes.
+
+
+
+### 5.4.2, choices of fillers
+
+The surface's conditions on the choice, and the former kernel rule (FIL) that computed the cone, are in `notes/displayed-fillers.md` (ledger S99).
+
 ## Chapter 6. Limits and representables
 
 ### 6.1 The limit object and its universal cone
@@ -378,6 +422,115 @@ Closure rules, each a proved closure theorem:
 
 **Status.** The rules are derivations at argument level, checked. Agda: `Descent/WideSemantic` for the universal property in locally posetal 2-categories. The binder former `Binder/Sub` encodes a former that the kernel no longer has. Its results are about that former. Rocq: no comprehension former.
 
+### 6.1, semantics
+
+**Semantics.** In strict ω-Cat with the Gray tensor, every diagram over a finite computad has a lax limit whose universal property is an isomorphism between 𝒦(c, lim) and the ω-category of lax cones with unrestricted Gray-shaped transfors (Theorem A of `notes/limits-metatheory.md` §1). In ∞Cat as an oriented category, the arrow case holds with non-invertible comparison cells in every dimension (verified researcher answer, `notes/conjectures/oriented-lax-limits.md`). Partially lax limits must respect their marked legs coherently: m_b invertible in every dimension.
+
+**As a last structure.** (lim) and (ucone) are (form) at the cone Cone(Γ; W)[γ], so lim_Γ[γ] := ∀Cone(Γ; W)[γ] and λ := π. (lift), the derived uniqueness, and (lift) at arrows into the limit, iterated (§9.3), are the horn-form filler of §6.2: Horn_n is the cone data on W ⊗ Dⁿ with a fixed boundary. The Agda kernel's limit operations translate into the terms of its binder with their stated types (`Binder/BrepLim`, checked on examples).
+
+### 6.2, the horn form
+
+*The form in which a user writes the universal property, and what is implemented of it.*
+
+**Rule.** For a diagram Δ ⊢ γ : Γ with L := lim_Γ[γ], define
+- Horn₀(Γ, γ; c) := Cone(Γ; c)[γ];
+- for n ≥ 1, Horn_n(Γ, γ; c): the apex c, a boundary sphere ∂w of (n−1)-cells of 𝒦(c, L), and the variables of Tr_n(Γ; c)[γ] not over its boundary. The boundary variables are substituted by F(∂w), the image of ∂w under the universal cone.
+
+Then, for Θ ⊢ σ : Horn_n(Γ, γ; c):
+```
+(J1)  Θ ⊢ uni^w_{Γ,n}[σ] : the n-cell of 𝒦(c, L) with boundary ∂w[σ]
+(J2)  Θ ⊢ uni^y_{Γ,n}[σ] inv     for every component y of the comparison transfor E : T ⇛ F(uni^w)
+```
+where T is the transfor σ supplies.
+
+**The image of a cell under the universal cone.** For w a cell of 𝒦(c, L):
+- F(w)_x := w ▷ λ_x for an object generator x (an operation-case coherence over ΣD^{n−1} ∨ ΣD⁰);
+- F(w)_g for a k-generator g, k ≥ 1: the cell of Tr_n's shape over g. Its type is fixed by Tr_n's bracketing, so it is **not** the bare wedge cell. For n = 0 and an arrow f : a → b it must have type u ∗₀ λ_b ⇒ (u ∗₀ λ_a) ∗₀ f, while the operation-case coherence over ΣD⁰ ∨ ΣD¹ substituted by (u, λ_f) has target u ∗₀ (λ_a ∗₀ f). F(w)_g is that wedge cell pasted with rebracketing coherences:
+  - n = 0, arrow: one associator, F(u)_f = (u ▷ λ_f) ∗₁ assoc(u, λ_a, f);
+  - n = 0, 2-cell α : f ⇒ g over a → b: u ▷ λ_α, then distributivity of whiskering over vertical composition and the naturality of the associator in α, with two vertical associators;
+  - n = 1, arrow: the forward interchanger of (U, λ_f), with associators and their naturality in U (five steps).
+
+  Every step is a coherence over a pasting context, and the interchanger is the only one that is directed under L.
+
+So the cells the limit rules need from the core are coherences over pasting contexts: the wedge cells and the rebracketing coherences (associators, their naturality, distributivity of whiskering). In general F(w)_g is the lift of u's cone cell along the n-fold cylinder (`notes/specified-cones.md` §4.3, rules R0, RW, RP, RC); at n = 0 this is the list above. `CaTTExp.Lim.HornGen` builds it for every globular Γ of dimension ≤ 1 and every n, and for dimension 2 at n = 0; both the CaTT and the L checkers accept the resulting horns on a suite of diagrams (`Lim/HornGenExamples` by refl at n ≤ 1, `tools/agda-run/HornGenRun.agda` compiled at n = 2 on four diagrams and n = 3 on the point only), which is checked case by case, not proved for all Γ. For n ≥ 1 over 2-dimensional diagrams the lift reaches 2-cells and needs depth-2 lifts (naturality of a 3-cell in a 1-cell), which are not implemented; those horns are not built (ledger S77(e), C1d).
+
+**Side condition and decision procedure.** The transfor comparison variables of Tr_n over **marked** diagram generators have type ≡, so σ must supply cells of type ≡ for them. Over unmarked generators they are unrestricted. Everything else is a substitution check.
+
+**Example (cone morphisms are lax).** Γ the arrow f : x → y, unmarked. A cone morphism (n = 1) from a cone T to F(w) may have a non-invertible comparison m_f. With f marked, m_f needs an element of Inv, and the collapse instance (an arbitrary 3-cell over 1_Y) is rejected without one.
+
+**Semantics.** As §6.1. J2's certification: an invertible transfor in a Gray hom has invertible components and invertible comparison cells (proved for 2-categories; the (∞,ω) form is the claim behind Lemma 2.2 of chapter 3).
+
+**Why the repair.** Mikhail's unchanged rules force every cone-morphism comparison cell, and with `uni` at every level every ambient cell of dimension ≥ 3, to be invertible (proved; `notes/limits-metatheory.md` §3). Their models are exactly the (∞,ω)-categories whose cells of dimension ≥ 3 are invertible and which have finite lax limits (§4 there). Under L, exactly one step of that argument fails: the image F(w)_g is a directed operation-case cell, not an invertible coherence.
+
+### 6.3, the horn form and duality
+
+- couni at level 0 is INIT-J1 with J2, and couni at level n is INIT's level n through the cotensor [⟦Dⁿ⟧, c]: a cocone model in that cotensor is a coTr_n datum over the cocone-transfor shapes of chapter 5, §5.4.3 (`notes/unified-engine.md` Lemma U4.5, argument level; the orientation agrees, diagram index first).
+
+**The coTr_n syntax.** couni's coTr_n premise is derived syntax over INIT in L, for every finite Γ and every n. coTr_n(Γ; c) is defined as a decoration (chapter 5, §5.4.3), and it is base-fixing equivalent to the transposed cocone context, whether or not Γ is coherent (`notes/conjectures/answered/gray-catt-base-fixing-decorations-analysis-2026-12-22.md`, verified, argument level; ledger S37(e′)). So colimits are terms of the rule of §9.3, and chapter 1's table has no entry for colimits. The equivalence has to fix the base: comparing the whole contexts by relative coherence fails across objects for some non-pasting Γ (`notes/conjectures/answered/gray-catt-relative-coherence-steiner-r3-2026-12-22.md`).
+
+**Why not by duality.** Full duality is not a symmetry of L: it reverses the interchanger. So colimit rules are not obtained by dualising derivations. (The duality that reverses cells and keeps maps is a symmetry, chapter 8, §8.7, but it sends colimits to colimits.) Colimit transfors have the opposite Gray factor order (diagram index first) and need no second interchange direction.
+
+### 6.4, semantics
+
+**Semantics.** Weighted limits are marked lax limits in every dimension, with the marking variance alternating by dimension (verified, `notes/limits-representables.md` §10.4). The alternation is a condition on the index (π, μ), not on the cone schema.
+
+### 6.8, independence, wanted results and proofs
+
+*Drafts and readings:* `notes/full-image-and-core-draft.md`, `notes/full-by-image.md`, `notes/reviews/full-by-image-check-2026-12-23.md`, `notes/reviews/full-mark-2026-12-23.md`. (img) and (cells) replaced the former rule FULL and (G-abs) on 2026-12-23 (ledger E32, S108).
+
+- *(gen).* Let v : M → B be Img(ι_B) → B. It is fully faithful, and Core(B) → B lifts to M, so Core(M) ≃ Core(B). An (n+1)-cell of M is an (n+1)-cell of B with its two end points in M, and Core preserves limits. So Cell(v) is an equivalence over 0 and over each successor, and hence over ℕ. Then (cells) applies. The argument needs only that v is fully faithful and that ι_B lifts.
+- *(full).* (⇐) k is ⟨j⟩ followed by Core(h), and (img) applies. (⇒) For k invertible, h is, up to k, the map Img(ι_X) → X, since p is fully faithful, and (gen) at X applies.
+
+By initiality Img is left adjoint to Core, between the monic families G → Core(L) and the fully faithful maps X → L. (full) says that they are inverse equivalences: a full sub-object and its family of objects determine each other.
+
+*Independence.* No derivation of (cells) from (gen) is known, except for objects of a given finite dimension, and no model that separates them (`notes/one-comparison-principle.md` §4.1). (img) does not follow from the rest. The ω-categories in which idempotents split satisfy every other rule, and a full image there also has the retracts of the given objects (`notes/img-is-independent.md`, argument level, read). The results about the objects of glued and free objects, such as Core(⟦D¹⟧) ≃ ⊤ ⊔ ⊤, use (img) together with descent (§3 there).
+
+**Wanted results.**
+- *For (img): an object of a full sub-object has the property.* Let h : W → Inv(Y), the full image of the invertible arrows of Y. Then h ∘ ι_W factors through Core(Inv Y) by (CORE-uni), and so through the invertible arrows by (img). That gives inverse data for the arrows ι ∘ h over Core(W). Similarly, a property that holds at the vertices of a free category holds at all its objects (the homs of free categories, T-graph; `notes/full-by-image.md` §4).
+- *For (cells): comparison on cells.* A map of ω-categories that is bijective on cells of every dimension is an equivalence. Its consequence (gen) gives that a fully faithful map that is essentially surjective is an equivalence, maps into a full sub-object ((FULL-uni) below), and (CORE-uni) for a general W (§6.9).
+
+**Properties as loci.** The objects with a property are given by their locus, a monic family.
+- *A cell of a fixed object.* For a cell c of a fixed Z, given over Core(L), take G := Core(L) ×_{C_k Z} C_{k−1} Z, the locus where c is degenerate up to an invertible cell. It is a limit, and it is monic by `notes/collage-rule.md` §5, Proposition 3, step 2. This covers Inv(Y), Ps(Y) and lim^pt.
+- *A map between objects that depend on the point.* For m : A → C over K := Core(L), the locus of "m_x is an equivalence" is the universal X over K with inverse data s, s′ : X ×_K C → X ×_K A on both sides. It uses the cone entry with source X ×_K C (chapter 9, §9.3). It is monic, because inverse data with separate left and right inverses is a property.
+
+- (E′) is the argument for (gen) above. It also follows from (gen) and initiality. P is a model of the signature of Img(ι_B), which gives a section of f, and a monic map with a section is an equivalence (`notes/core-and-points-operations.md` §2A).
+- (FULL-uni): (E′) for the pullback Img(g) ×_L W → W, which is fully faithful.
+- (FULL-lift): d.
+- (FULL-pr): (CORE-uni) and (img).
+- (INV-pt)°: (E′) with steps 1–3 of `notes/collage-rule.md` §5, Proposition 3.
+
+**What is not given.** The versions at a generic point ⊤ → W of (FULL-uni), (FULL-pr), (EQ-pt) and (INV-pt) are not derived. The model of `notes/without-fibration-types.md` §3 refutes them, and no wanted result needs them. (T-hom-pt) keeps the present definition of `trunc n`, and its version over the core is open (ledger S108).
+
+**Semantics.** In Cat_ω, Img(g) for a monic g is the full sub-ω-category on the objects of G. (img) holds because a monic G → Core(L) is a union of components. (cells) holds because the globes detect equivalences: ω-categories are Segal, complete presheaves on Θ. It holds in every context, and in the coinductive model as well (`notes/reviews/cells-rule-soundness-2026-12-23.md`). Both are computed pointwise in diagram models (`notes/theorem-r-proof.md` P8′), and both hold in the gluing (`notes/canonicity-new-kernel-assembled.md` §13).
+
+### 6.9, proofs and semantics
+
+```
+(CORE-cons)  f, g : V → Core(Y),   e : ι ∘ f ≡ ι ∘ g                    ⟹  ē : f ≡ g,   ι ▹ ē ≡ e
+(CORE-η)     f : V → Core(Y)                                            ⟹  η_f : ⟨ι ∘ f⟩ ≡ f    ((CORE-cons) at ε_{ι∘f})
+```
+*(CORE-cons)* is that ι is monic.
+
+- *ι is monic.* Let f, g : V → Core(Y) and t : ι ∘ f ≡ ι ∘ g. Core(Y) is a groupoid, so f and g extend to f̂, ĝ : |V| → Core(Y). The equaliser E of ι ∘ f̂ and ι ∘ ĝ, with a cell of type ≡, is a groupoid, because |V| is one and Y → [⟦D¹⟧, Y] is monic (the corollary of Lemma E⁺ in `notes/invertible-cells-by-coherence.md` §4, by (eqv)). So (η, t) : V → E extends to a section of E → |V|. So ι ∘ f̂ ≡ ι ∘ ĝ by a cell that is t on V, and f̂ ≡ ĝ by uniqueness.
+
+- *(CORE-uni)* for W a groupoid is the definition. For a general W it uses (gen) (§6.8). Let P := W ×_Y Core(Y), with projection v : P → W. v is monic. It is fully faithful, since h ∘ ã is of type ≡ for the universal arrow ã of W, and lifts along ι. ι_W lifts to P. So v is an equivalence by (E′) (`notes/core-and-points-operations.md` §2B).
+
+*Why the core is not one of the lax-functorial formers.* It does not act on non-invertible transformations (`notes/groupoid-core.md` Proposition N1; test case **Agda-checked**, `Descent/WideSemantic`). Here this comes from the datum on the carrier: a non-invertible transformation between maps into Y does not lift to maps into a groupoid.
+
+**Semantics.** In Cat_ω, Core(Y) is the maximal sub-∞-groupoid (`groupoid-core.md` §1.4, Theorem P, independently checked). The derived rules hold wherever the rules they use hold: in the coinductive model, in the marked gluing, and in C (`notes/kernel-soundness.md` §53.2; no cell of type ≡ comes from an infinite tower, chapter 3, §3.2). The duality D_S sends Core(Y) to Core(Y^D).
+
+**Uses.** (O-colim) at k = 1, that a colimit Q of groupoids is a groupoid: each piece factors through Core(Q), compatibly because ι is monic, so Q is a retract of Core(Q) (`notes/core-and-points-operations.md` §2C). (O-init-g) at k = 1 is derived too (chapter 9, §9.1). Above k = 1 both are written and read (`notes/lost-results-still-wanted.md` §1). The (∞,1) coend in A ↦ A^lax (§9.8, not part of the system) uses Core.
+
+*Earlier form.* Until 2026-12-23 the core was the limit ∀(e : |W| → Y), and |W| was allowed as a source of a last signature. The two are the same object, since W → |W| is first among the maps from W to groupoids.
+
+### 6.10 Abstraction over the points of a groupoid (removed)
+
+(G-abs) was removed on 2026-12-23 (ledger E32). Its uses with a proof are served by (gen) through (E′) (§6.8), and Lemma A1 (chapter 8) is derived without it (`notes/groupoid-on-the-right.md`). No derivation used its data at a generic point (`notes/reviews/full-mark-2026-12-23.md` §7.3). Its former text is in the history of this file.
+
+### 6.8, independence of (img) and (cells)
+
+**Independence.** Neither rule follows from the others. (img) fails in the ω-categories in which idempotents split (`notes/img-is-independent.md`, read). (cells) fails in the ω-categories with marked cells, where every map preserves the marks (`notes/cells-and-ghost-disks.md` §2.7, unread). In each of these models the other rules hold, at argument level.
+
 ## Chapter 7. Free objects
 
 ### 7.1 How a universal property is stated
@@ -406,6 +559,14 @@ Closure rules, each a proved closure theorem:
 ### 7.5 Free objects and chapter 8's shapes
 
 **Status.** Sound in Cat_ω (both are Θ). Exactness of chapter 8 with one sort: **proved** at argument level and independently checked, with amendment A1, the unit is terminal (`notes/one-sort-closed-structure.md` §7.2–7.3). Conservativity, including the exact criterion for hypothetical contexts: chapter 8, §8.5. The notation ⟦Θ⟧♭ in `notes/design-decisions.md` §4 means ⟦Θ⟧.
+
+### 7.2, the reading as an initial model
+
+**Reading (`notes/design-decisions.md` §7; ledger S23).** ⟦Γ⟧ is the initial model μ(Δ_Γ) of chapter 9, §9.3, where Δ_Γ is X with Γ placed in the multimaps ( ▸ X): an object variable of Γ becomes an operation x : ( ▸ X), a cell variable a cell between composites with target X. By A1 (chapter 8) these are the elements ⊤ → X. Since Δ_Γ is unbased and its sources are empty, its structures may be taken in the multimaps (L, –, R ▸ C), so ⟦Γ⟧ has its universal property also with other inputs beside it (chapter 9, §9.3, "Structures in multimaps"). Δ_Γ is a first signature. (FREE) is INIT-form, (GEN) is the generic model, LIFT₀ is INIT-J1 with J2, and LIFT_n is INIT's level n through the cotensor [⟦Dⁿ⟧, C]: a Δ_Γ-model in that cotensor is an n-cell of Diag(Γ, C), shaped by the cylinder Γ ⊗ Dⁿ (`notes/unified-engine.md` Corollary U4.2 and Lemma U4.5, argument level). The rules of this section are the derived forms a user writes. This chapter comes before chapter 9 for exposition only. Agda: `Binder/FreeAsInit` (free objects as INIT terms), and INIT's formers as terms of the earlier binder, `Binder/BrepInit`.
+
+### 7.3, why the object of a context is the form
+
+**Why A1 is the form.** `notes/free-objects.md` §4.4 compares A1 (one object per context) and A2 (initial object plus one-cell attachment). The comparison turns on one structural fact: **A2 = A1 + pushouts along boundary inclusions**, and with general pseudo pushouts the two are interderivable, A1 being the smaller addition. The kernel has pseudo pushouts: the colimit of a span at the labels `inv` (chapter 6, §6.3). R-A in ordinary mathematics (chapter 9) also uses A1's form; there R-A and R-A⁺ are instances of the initial-model rule INIT (§9.3), and every free object ⟦Γ⟧ of A1 is one (§7.2, Reading). So the spec takes A1, itself an INIT instance, as the form and derives ATTACH. Chapter 8's shapes ⟦Δ⟧ are these free objects (§7.5). This is **stated here**, by that argument, and recorded in `notes/free-objects.md` §4.4 (ledger S10).
 
 ## Chapter 8. Closed structure: the Gray biclosed rules
 
@@ -439,6 +600,176 @@ Closure rules, each a proved closure theorem:
 ### 8.8 Free objects and shapes: one sort
 
 **Status.** Soundness: **proved** (Cat_ω). Exactness for one sort: **proved** at argument level, independently checked (`notes/one-sort-closed-structure.md` §7.2–7.3). Conservativity: §8.5. Agda: `Gray/Biclosed/OneSort` (one sort); a single ⊤ that is lim_ε, recognised by INIT: `Binder/OneTop`.
+
+### 8.0, the adopted statement, with the derivations of items 2 and 3
+
+**Statement (ledger S40; `notes/chapter8-brep.md` §3, §7).** The rule of chapter 9, §9.3 is read in the multimap judgment (lists as carriers of a structure of a cone, and multimap entries). Then:
+- ⊗ and the unit I are initial models, U ⊗ V := μ(X, m : (U, V ▸ X)) and I := μ(X, x : ( ▸ X)); \, / and \ᵐ are last structures, with lists as apices (they represent multimaps with one fixed input; they are not limits, and their content is Gray closedness), A\C := ∀(e : (A, Φ ▸ C)), C/A := ∀(e : (Φ, A ▸ C)), A\ᵐC := ∀(e : (A × ⟪Φ⟫ ▸ C));
+- the universal multimaps m, tt, e^ℓ, e^r, e^m (§8.2) are their generic models and legs;
+- every row of §8.3 at every slot except the shape-pair row, with its (GB-cut) and (GB-dcut) goals, is derived from the universal property at empty L and R, curried through \ and / (Lemma R of the note, argument level); the unit row at ⊤ uses A1 and (×-out) uses C1′. A shape input to the left of the row's input is curried into the target, and its directed goal is a factorization with prescribed faces, corrected by the boundary comparisons of §8.3.
+
+What the chapter adds beyond that rule:
+1. the multimap judgment, with planar trees as a second kind of pasting context of the one coherence rule, so that composition of multimaps is a coherence (§8.1), and shape inputs (§8.1). Some primitive with a two-argument universal property is necessary: no object built without chapter 8 can be A\C, and no unary cone-shaped representability statement can define it (Theorem N of the note, argument level, relative to weak soundness of L; an (exp)-style unary rule for A\ᵐC is not excluded);
+2. one operation for products. For objects A₁, …, Aₙ, n ≥ 0, let P(A₁, …, Aₙ) := μ(X, m : (A₁, …, Aₙ ▸ X)), where m has `mix(P|Q)` at every cut of the list into two parts that are not empty.
+   ```
+   (prod)    A₁, …, Aₙ : ⋆      ⟹    Inv( P(A₁, …, Aₙ) → A₁ × … × Aₙ )
+   ```
+   So a product is the tensor with its mixed cells inverted. The map is the lift of the projections (A₁, …, Aₙ ▸ Aᵢ), which discard the other inputs by the case n = 0, so the cases are read in order of n. **A1** is the case n = 0, the map I → lim_ε = ⊤ (the unit is terminal). **C1′** is the case n = 2, the map μ(X, m : (A, W ▸ X) mix(A|W)) → A × W (the product row (×-out)). The case n = 1 is derivable. The results are the two entries of Inv of the map. In C1′, mix(A|W) on m stands for the two entries of Inv(□_m). The witness `const` of chapter 3 is gone. C1′ is kept because two wanted results use it: the arrows of A\ᵐB are the natural transformations given by components with invertible naturality squares, and functors into a groupoid form a groupoid, through U ⊗ ⟦D¹⟧ ≃ U × ⟦D¹⟧ (`notes/full-by-image.md` §5);
+3. **Invertible cells are central. This is derived, not a rule.** The type a ≡ b between parallel multimaps has no gap. For c : a ≡ b and any gap g, |c|_g is the instance of (coh) over (x, y, c : x ≡ y) at x →_g y: (E) contracts y := x, c := refl_x, and the type becomes x →_g x, whose value is an identity (§8.1). So an invertible cell θ in gap g, with (c, d) : Inv(θ), has the cell |c|_{g′} in every other gap g′. *Until 2026-12-23 this was a clause of (SLOT-coh), called (CEN). It then followed from the identity of a multimap at every gap. Under the one coherence rule it is the definition of |c| at a gap.* In the kernel with marks it was needed, because a mark says nothing about other gaps (`notes/residual-beta-gap.md`).
+   - *What it needs:* that ≡-terms and |refl|_g at every gap have the value of an identity in the side condition (§8.1).
+   - *Directed cells are not central.* Moving them would move a directed boundary (§8.3, B = C = D¹).
+   - *Soundness:* for an ∞-groupoid K, X ⊗ K ≃ X × K ≃ K ⊗ X naturally and relative to sub-spaces ((Q), `notes/residual-beta-gap.md` §3.1). So a fully invertible cell at any gap is the same path in the core of the multimap object.
+
+   *What it derives, in this order:*
+   - (i) β at gap 2 as |c|₂, for the ≡-cell c of β₁, so the right residual has one native β;
+   - (ii) the transport (GT) at every A;
+   - (iii) the inverse λ_n of κ_n : C/⟦Dⁿ⟧ → lim_{(Dⁿ)°}(const C), with cancellations l, r of type ≡, and hence an element of Inv(κ_n), by the operation **(eqv)** at κ_n with λ_n as both inverses, eqv(κ_n; λ_n, λ_n; l, r) (chapter 3, §3.2). κ_n is the level-0 shape-input reading of e^r : (C/⟦Dⁿ⟧, ⟦Dⁿ⟧ ▸ C), followed by lim's Λ. The right residual by a disk is chapter 6's lax cotensor;
+   - (iv) the mixed cells where two shape inputs meet: the multimap p_{Δ,Θ} : (⟦Δ⟧, ⟦Θ⟧ ▸ ⟦Δ ⊗ Θ⟧) with the shape-pair row (GB-probe). They follow from (lift) at an arrow (chapter 9, §9.3), which gives every pair (D¹, Dʲ), and from these every pair of disks (`notes/cells-of-structures.md` §5; `notes/reviews/cells-of-structures-ch8-uses-2026-12-23.md` §4). `notes/chapter8-brep.md` §7.9 is the older proof, with Λ on cells of cones given in transfor form. General pasting shapes reduce to disk pairs by Prop. P.
+     - §7.9 uses κ_j only through its inverse data (Lemma EP), which (iii) supplies (and not through the element of Inv) (`notes/residual-beta-gap.md` §3.3).
+     - In §7.9 the context comparison sits in the one hom 𝒦(⊤, C), where both contexts are strong Steiner one-cut extensions (R1 Thm 6.6). Each goal gap is reached by currying both data inputs away with the row that keeps it. (iv) and (lhom) are equivalent (§8.3).
+     - Argument level, independently checked (`notes/archive/reviews/chapter8-brep-2026-12-16.md` Addendum 3), relative to chapter 6's horn form at every level (S77(e)), INIT's and the rows' higher clauses (S52(b)) and R1 Part VII.
+
+   **No circularity.** The proof of (iii) uses only the item-1 rows: the right row's β₁, the left row, the right row's cut (GB-cut_{r,1}), INIT's higher clause, lim's β and L's `uni`, together with (ind) (derived from (coh)) and |–|_g at every gap. It never uses (iv). The order is: the item-1 rows, then κ_n's inverse data, then the shape-pair row and (GB-probe). **The derivation of κ_n's inverse must never depend on the shape-pair row or on (GB-probe).** If a row used by (iii) is ever re-derived through them, that derivation becomes circular.
+
+   **What this replaces.** (a′) was an axiom that one family of canonical maps is invertible, and (CEN), which replaced it, was a clause of a side condition. Both are gone, and so are the label `inv` and the witnesses `data` and `const`. Now κ_n's inverse, the second gap's β (formerly a separate chosen cell, Agda's `betaTy`, with a tie law), the transport (GT) at every A and the shape-pair row are derived from the type ≡ and the other rows. Every use of κ_n's invertibility (§8.3's (lhom), closure under operations, FULL) takes the derived element of Inv(κ_n) (`notes/kernel-shortcuts.md` row 6).
+4. pseudo gaps, `mix`, which are a definition (§8.1). The former primitive input, the two connections (CONN), is dropped (§8.1).
+
+§8.2–8.3 state the universal multimaps, rows and templates in the form a checker uses, as chapter 6 does for limits.
+
+### 8.1, details of the judgments
+
+- **Invertible cells.** The type t ≡ u of chapter 3 is formed at parallel multimaps too. It has no gap. An *arrow* t →_g u between parallel multimaps (X₁, …, Xₙ ▸ Z) has one: it is a cell at a shape input ⟦D¹⟧ in a gap g. As in chapter 3, §3.2, refl, |–| and Inv are definitions, not rules: refl_a is the instance of (coh) over the generic multimap a at a ≡ a; for c : t ≡ u and a gap g, **|c|_g** is the instance over (x, y, c : x ≡ y) at x →_g y; and Inv(θ) for θ in gap g is (c : t ≡ u, d : |c|_g ≡ θ). **The identity 1_a of a multimap a in gap g is |refl_a|_g**, a term in every gap. It is the coherence case over the tree with the one vertex a, since an identity mentions no gap. Its value is that of an identity, which exists in every model. The operation **(eqv)** of chapter 3, §3.2, turns inverse data, s with l : s ; θ ≡ 1 and s′ with r : θ ; s′ ≡ 1, into an element of Inv(θ). It is stated in **every gap**: s ; θ in gap g is the operation-case coherence of a tree with two cells in gap g (below). (Until the planar trees, composites of two directed arrows existed only in the last gap, and an inner-gap θ was reached through its currying, `notes/gaps-and-invertible-cells.md` §2. That lemma still holds, and is no longer needed.) The other operations whose results are entries of Inv apply in the gap in which their rule makes the cell. An invertible cell between multimaps can be moved between gaps: if (c, d) is an element of Inv(θ) for θ in gap g, then |c|_{g′} is the cell in gap g′.
+  - *Two types over the same two cells.* Let α, β : t →_g u be arrows with the same ends. They are also multimaps (L, ⟦D¹⟧, R ▸ Z). α ≡ β over the arrow type t →_g u keeps the ends fixed. α ≡ β over the multimap type lets them move. These are different types: in the circle the loop and the identity are joined in the second sense, since the space of arrows [⟦D¹⟧, S¹] is connected, and not in the first. The index of ≡ says which is meant. Inv(θ), and every ≡ between arrows for which no index is written, is over the arrow type of θ, with fixed ends.
+  - *Which cells change their gap.* An arrow between multimaps changes its gap as above. A higher cell keeps the gap of its boundary, until the boundary is moved.
+  - *Use at a gap.* In the rightmost gap an invertible cell is the same as an extra slot all of whose cells are invertible. use_k and (T-fill) read the slot in any gap: a cell at a shape input whose output is C, with C's `grpd_k` datum (resp. its `trunc n` datum) and hom-dimension ≥ k (resp. level ≥ n + 1), is `inv` (resp. has fillers). The reading is admissible from the `grpd_k` cotensor datum at the last gap, for inputs on the left of the slot, for free shapes on its right, and at k ≤ 2; with a general object on the right it is derived through GT′ (chapter 3, §3.3), and it is sound because Cat_{k−1} is an exponential ideal for both Gray homs (`notes/grpd-k-cotensor.md` §4; `notes/collage-rule.md` §8.3 for the core). Ledger S49(f), S51(b)(2); `notes/vestigial-review.md` §10.
+- **Pseudo gaps, `mix`** (ledger S53; `notes/no-go-reexamined.md` §1). Let t : (L, P, Q, R ▸ Z), where P and Q are consecutive nonempty **blocks** of inputs. Curry L and R into Z and merge the blocks by the pair row, so that t : (A, W ▸ Z). With the evaluations ev_A : (A/⟦D¹⟧, ⟦D¹⟧ ▸ A) and ev_W : (⟦D¹⟧, ⟦D¹⟧\W ▸ W), put
+
+      □_t := sq(t; ev_A, ev_W),      the generating square of t ∘ (ev_A, ev_W) : (A/⟦D¹⟧, ⟦D¹⟧, ⟦D¹⟧, ⟦D¹⟧\W ▸ Z).
+
+  *The square of two adjacent shape inputs.* Let m : (X, ⟦D¹⟧, ⟦D¹⟧, Y ▸ Z), with X one object. Put Z′ := Z/Y and curry Y and the second ⟦D¹⟧ by the right row, which gives m̂ : (X, ⟦D¹⟧ ▸ Z′/⟦D¹⟧). With the generating arrow η : 0 ⇒ 1 of ⟦D¹⟧ in the last slot, m̂ and the evaluation e^r : (Z′/⟦D¹⟧, ⟦D¹⟧ ▸ Z′) give two arrows between maps,
+
+      α := m̂ ∘ ⟪X, η⟫ : m̂₀ ⇒ m̂₁ : X → Z′/⟦D¹⟧,        λ := e^r ∘ ⟪Z′/⟦D¹⟧, η⟫ : e₀ ⇒ e₁ : Z′/⟦D¹⟧ → Z′.
+
+  The square of m is the Gray cell **α ⊗ λ** of chapter 2, an interchanger between maps X → Z′. For m := t ∘ (a, b) it is written sq(t; a, b). This uses the right row and (coh) only. It does not use the shape-pair row, which is derived later, so the statements of (C1′) and the label `mix` rest on primitive formers only (`notes/gaps-and-invertible-cells.md` §1). **t mix(P|Q)** means that an element of Inv(□_t) is given. It is a definition, not a judgment. It says that t inverts every mixed cell: the image of u_p ⊗ u_q along every pair of maps Dᵖ → ⊗P, D^q → ⊗Q with p, q ≥ 1. At a gap where the later block is a shape, it is `ps` of chapter 3, §3.4. A gap entry of a context stands for t and the two entries of Inv(□_t).
+
+  *Lemma M* (`notes/object-mark-certificates.md` §5, checked). An element of Inv(□_t) gives one of Inv(sq(t; a, b)) for every a : (X, ⟦D¹⟧ ▸ A) and b : (⟦D¹⟧, Y ▸ W), because a and b are the evaluations cut along maps X → A/⟦D¹⟧ and Y → ⟦D¹⟧\W. So the rules for gaps are lemmas:
+  - *(MIX-intro):* if sq(t; a, b) is `inv` for generic X, Y, a, b that t, A, W and Z do not mention, then t mix(A|W). It is the substitution of the evaluations for a and b;
+  - *closure:* `mix` survives every cut into L, R, P or Q (a multi-input cut into a slot of P enlarges the block P; a nullary cut that would empty a block concludes nothing), and every cut along κ (below) has it;
+  - *conj:* t mix(P|Q) and t ≡ t′ give t′ mix(P|Q), by (ind). The cell t ≡ t′ may sit at a shape input in any gap;
+  - *cells:* for a k-cell α at a shape input, `mix` is Inv(□_α), read on the cell itself, with its slot inside the curried target, never on its endpoints alone. Pseudo endpoints do not give a pseudo cell: the hom is not locally full (C1″, `notes/conjectures/gray-vs-cartesian.md` researcher §7);
+  - *source:* if every input of P has a `grpd_1` datum, then t mix(P|Q), and the same with Q in place of P. For P: every factor of □_t along that block is `inv` (use_1 on each input), so □_t is `inv` by (INV-fac). For Q: a map C → [I, C] that is an equivalence speaks about an arrow in the last slot only, so this is a theorem (`notes/groupoid-on-the-right.md`, checked in `notes/reviews/groupoid-on-the-right-check-2026-12-23.md`). It says that for a groupoid C the constant map C → ⟦D¹⟧\C is an equivalence too, and it follows from (COLL′) and (coll), which rest on (full) and descent, and from (eqv). One step, that the ends of ⟦D¹⟧ are monic, is a sketch (`notes/truncation-of-initial-models.md` §5.2). One `grpd_1` input in a longer block is not enough: with ⊤ in the block (⊤, A), closure at the point of ⊤ would make the universal (A, W ▸ A ⊗ W) pseudo, and every interchanger would be `inv` (`notes/reviews/proof-versus-spec-conditions-2026-12-23.md` §2, F1);
+
+  **(CONN) is dropped.** It made the squares □_min and □_max of the two connections min, max : (⟦D¹⟧, ⟦D¹⟧ ▸ ⟦D¹⟧) invertible. No wanted result uses min and max (`notes/wanted-results.md`). The target clause, which rested on (EQ-pt), is dropped with L-× of chapter 9, §9.6: no wanted result uses it (`notes/ad-hoc-primitives.md` §2.1). `mix` is an abbreviation for the two entries of Inv(□_t), not a rule, and closure, conj, (MIX-intro) and source are lemmas, each a substitution or one coherence.
+
+  *Soundness.* Inv(□_t) is read as chapter 3 reads Inv. That it says "t inverts every mixed cell" is the two-sided Lemma L with the collapses q_{k,1}, q_{1,k} and C1′. Completeness of the two Campion models (invertible iff the cell factors through σ_k), shared with (GRPD-intro), is cited: ORW arXiv:2603.11005 Lemma 5.23 for the coinductive one, and Remark 2.19 there with Gepner–Haugseng arXiv:1312.3178 Cor. 5.2.10 for the inductive one (`notes/marks-soundness.md` §2, F1 and F1⁻). `notes/no-go-reexamined.md` §1.6, independent check §4.5; `notes/reviews/mix-evidence-2026-12-22.md` for `conj` and *cells*. Agda: `Gray/Biclosed/MixIntro.agda` (the former rule with generic a, b, over an abstract interface, independently reviewed) and `Binder/GapMark` (the former gap mark).
+- **Planar pasting contexts, and composition as a coherence** (`notes/one-pasting-rule.md` §§1–3; ledger S40(e1)). The coherence rule is chapter 3's, unchanged: Δ contracts along its listed cells of type ≡ to Γ₀, A[κ] = A₀[ρ] for a pattern (Θ, A₀), and (coh-β). This chapter adds a second kind of pasting context Θ₀ for the pattern, and the side condition over it. Chapter 1's pasting contexts are the case with one input.
+  - *Planar pasting context.* A planar tree T, each vertex and each edge used once. Its edges are object variables x : ⋆. A vertex with inputs X₁, …, Xₙ and output Y is a globular pasting context Θ_v whose lowest cells are multimaps (X₁, …, Xₙ ▸ Y) and whose other cells all stand in one gap g_v, 0 ≤ g_v ≤ n. If Θ_v is a point, the vertex is one multimap and has no gap. The tree with no vertex is one object. The tree is read off the list of entries, as chapter 1 reads a pasting context off a list. Every well-formed order of the list is allowed (each entry after the variables its type mentions), as `slot_side` in `rocq/Core/Multimap.v` reads it. Two orders give the same tree, so the choice changes nothing; with one input the rule therefore agrees with chapter 1 up to the order of the list. A context that uses one variable on two vertices, as f does in f ; f, is not a tree: its coherences are instances, through ρ, of those over the tree with the copies named apart.
+  - *The input word* w(T) lists T's inputs from left to right, where each vertex with cells puts its shape ⟦Θ_v⟧ in its gap. *Example:* f : (x, y ▸ z) with a cell β in its last gap, and g : (w ▸ y) with a cell α in its last gap, give x, w, ⟦Θ_g⟧, ⟦Θ_f⟧.
+  - *What T pastes to.* τ_T composes the vertices, each read as a multimap with its shape as an input. When the shapes stand next to each other in w(T), after g objects, their tensor is one shape and τ_T is a **cell in gap g**, whose boundary is that of the total cell of Θ₁ ⊗ … ⊗ Θ_m, in the order of the word (chapter 2's Gray tensor). When there is no shape, τ_T is a multimap (X⃗ ▸ Z).
+  - *The side condition over T.* **(operation)** A is the type of τ_T: (X⃗ ▸ Z), or s →_g t with ⟦s⟧ = ∂⁻τ_T and ⟦t⟧ = ∂⁺τ_T. **(coherence)** A is s ≡ t, or s →_g t with ⟦s⟧ = ⟦t⟧, and s and t each use every variable of T. Values are computed as in chapter 2: a map has a planar tree as its value, obtained by grafting, and a cell has a cell of the Gray tensor of the shapes. A term of type ≡ and an arrow |c| have the value of an identity, since cells of type ≡ are contracted before the tree is read (chapter 3, §3.2). *Decidable:* compute the values vertex by vertex, then compare them by chapter 2's test for ΣΘ₁ ∨ … ∨ ΣΘ_m. A coherence nested in s or t has its own tree T′, filled by a substitution ρ. Every vertex of T′ is kept: a vertex without cells counts as one whose shape is the point, standing in the gap where the shapes of its image under ρ stand (they stand together there, since they do in T). Composing such a vertex away before the value is taken would lose a factor. *Example:* over T = (f, f′ : (x, w ▸ z), α : f →₂ f′, k, k′ : (z ▸ u), β : k →₁ k′), the whiskering k ∘ f →₂ k′ ∘ f is a coherence over T′ = (h : (a, b ▸ c), m, m′ : (c ▸ d), β′ : m →₁ m′) at h := f, β′ := β. Its value is the cell (f, β) of ⟦Θ_f⟧ ⊗ ⟦Θ_k⟧, and composing h away first would leave only β (`notes/reviews/decidability-new-kernel-check-2026-12-23.md`, C3).
+  - *One input.* The tree is a chain of vertices Θ₁, …, Θₙ, all in the last gap. The word is x₀, ⟦Θ₁⟧, …, ⟦Θₙ⟧, so the shapes always stand together, and Θ₁ ⊗ … ⊗ Θₙ is 𝔉(ΣΘ₁ ∨ … ∨ ΣΘₙ) in its own order. So the side condition is chapter 2's, and the rule is the ordinary one, literally when the list is in chapter 1's order and up to that order otherwise.
+  - *Composition is a coherence.* For f : (L₁, X, L₂ ▸ Z) and g : (Φ ▸ X), **f ∘ ⟪L₁, g, L₂⟫** is the operation-case coherence of the tree with the two vertices f and g, at the type (L₁, Φ, L₂ ▸ Z). ⟪L, g, R⟫ is notation and not a former. The identity of x is the operation case of the tree x. The terms of a pattern are variables and coherences, as in chapter 3, so no list of allowed heads is needed. A map into ⟪Y₁, …, Y_k⟫ with k ≥ 2 is a map into the tensor, so its tree has the universal multimap of ⊗ (§8.2) as its root.
+  - *Object types.* X → Z between objects is the multimap type (X ▸ Z). An arrow t → u between cells is a separate case, the cell type of chapter 1. (X₁, …, Xₙ ▸ Z) is a type former of its own.
+  - *Cells of type ≡ between objects* are allowed in a planar context and are contracted as in chapter 1, as in x, y, c : x ≡ y ⊢ y ≡ x: the pair (Y, c) ranges over a contractible space also when Y is an input of a multimap. They stay excluded from signatures and cones.
+  - *The former conditions are cases.* "A directed cell only at a vertex with no input to its right" is the type in the last gap. "Linear" is that a tree uses each vertex and edge once. "The operation case needs a single tree" is that a tree has one root. The exception for the cells of one multimap in an inner gap is a tree with one vertex. The identity 1_a and |c|_g in every gap are the coherence case, which mentions no gap. A script compared the rule with the former conditions on 35 839 contexts: everything the former conditions accepted is accepted, in the same gap (`tools/planar-pasting/reading_word.py`).
+  - *What is new:* total cells in inner gaps, such as the composite of α : a →_g b and β : b →_g c in any gap g. What stays refused: exchange of inputs, an unused variable, the reverse interchanger, two parallel directed cells, a loop left after contraction, and shapes that do not stand together, for example an oplax cell followed by a lax one.
+  - *It adds no strength* (`notes/one-pasting-rule.md` §3, Proposition 1; argued, read in `notes/reviews/one-pasting-context-check-2026-12-23.md`). The instances with directed cells follow by currying from the rule with one input, the instances over trees without cells, the left and right rows with the rule for maps, (shape), induction with (coh-β), and (A1). Curry away the objects before the shapes with A\– and those after them with –/A. The vertices then form a chain of one-input maps, in the order of the word, with each Θ_v in the last gap. Subtrees without cells are composed into their vertex first. The ends are moved all at once along the β cells, since the entries are variables. A cell of maps into a residual is a map out of (W, ⟦Dᵏ⟧) by (shape), with its ends corrected by uniqueness, which uses no directed planar instance (`notes/higher-from-lemma-u.md`). It uses (shape) with boundaries that are terms, since the prescribed ends of each curried cell are the curried variables made before it.
+  - *The unit.* (A1) stays a closed operation (§8.0 item 2), as the length-0 case of "a product is the tensor with its mixed cells inverted". So the side condition mentions no limit. The alternative, a unit case in which an input ⊤ counts as no input and the empty context pastes to ( ▸ ⊤), is `notes/one-pasting-rule.md` §4. It is not adopted, since no law of weakening is known that has to stand inside a pattern.
+  - **Optional extension, not in the kernel: cells of type ≡ between composites (the rewriting form).** An entry with both ends composites, such as the square c_f : eₓ ; f₁ ≡ f₀ ; e_y of a cylinder, is not contracted. The extension reads such entries as rules between planar trees, oriented by the lexicographic path order with no critical pairs, and asks for equal normal forms. Its soundness rests on Claim D, a homotopical Squier theorem for planar operads, proved at argument level (`notes/conjectures/answered/planar-operad-squier-{comparison,branchings}-2026-12-22.md`) and checked (`notes/reviews/planar-operad-squier-{comparison,branchings}-check-2026-12-22.md`). Its uses, the cylinder and (HR), are built from the kernel forms (S96). The three-head paste of (HR) still applies, with N an instance at p : a ≡ b (`notes/reviews/invertible-cells-by-coherence-planar-check-2026-12-23.md` §4).
+
+`nest`, `unit`, `swap`, their reverses, their inverse laws and every higher coherence between them are coherences over trees without cells. ⟪L, |c|, R⟫ for c : α ≡ α′, with its functoriality and the naturality of the laws in α, is a coherence after contracting c. A directed α in any slot is a cell in the gap in which its shape stands in the word.
+
+**What is derivable.** Every instance over a context with cells of type ≡ is, after contraction, an instance over a tree, with identity values for those cells. This covers the heads at coherences that the label `inv` was formerly kept for: the pentagon with W(α) in a slot, α an associator, has the value of W at an identity (`notes/reviews/invertible-cells-by-coherence-planar-check-2026-12-23.md` §3).
+
+*Soundness.* Over a tree without cells: the operad presented by the tree has discrete operation spaces, by L's argument with the free planar multicategory as the device, checked in `notes/archive/reviews/slot-coherence-check-2026-12-22.md` and `slot-coherence-cells-check-2026-12-22.md`. With cells: by the currying above, from chapter 2's soundness. Contraction is an equivalence of contexts. The extension's rewriting test implies it by Claim D, a homotopical Squier theorem for planar operads, proved at argument level (`notes/slot-coherence.md` §2.6; `notes/conjectures/answered/planar-operad-squier-prompt-2026-12-22.md`). **Cylinders and spans are not a rule.** *(Removed 2026-12-23, ledger S96.)* The tensored form (SLOT-coh⊗) over Π ⊗ J, formerly here, was used only by the canonicity proof, for the comparison cells (HR) of the span translation. Every such cell, at every shape the translation uses, is built by the translation itself. It uses only coherences over trees, (CYL-ind) with comp, and `coh`, by a sweep over the nodes. The argument is checked independently (`notes/hr-without-a-rule.md` §§2–2.7; `notes/reviews/hr-without-a-rule-check-2026-12-23.md`). The class 𝒮 of shapes and the closed formula P ⊗ J ≃ P × |J|^⊔ stay as facts about the proof (`notes/slot-coherence.md` §2.7, `notes/kernel-soundness.md` §41.3). Sources: `notes/one-pasting-rule.md`, `notes/slot-coherence.md`. Agda (of the rule before planar trees): the bare form and the `inv`-cell form, with `nest`, `unit`, `swap` and `sc` (R nonempty) checked as instances (`Binder/SlotCohSide`, `Binder/BrepMMSlotCohExamples`), and the former in `CaTTExp.Kernel`. The rewriting form is in Agda too, with the cylinder checked in the binder and in the kernel (`BrepMMSlotCohExamples` §6, `KernelSlotCohExamples.cyl-kernel`). Rocq: trees without cells, with contraction, in `rocq/Core/Multimap.v`, `PlanarCoh.v` and their examples, with planar substitution still a former; the input word and cells in gaps are not yet ported. The directed form, and cylinders of contexts with cells (which need 3-cell fillers of critical pairs), are not (ledger S40(e1)). Both checkers already work this way (`Gray/Biclosed`'s `comp`, `Binder/BrepMMSlot`). A judgmental planar substitution, as opposed to a coherence, would force a strictly associative model of the Gray multicategory (`notes/reviews/multimap-interpretation-2026-12-22.md` §1) and is not used. An L substitution σ : Θ′ → Θ restricts a shape input along ⟦σ⟧, so composition inside a one-hole hom is L's coherence with its side condition (computed in 𝔉, chapter 2, §2.2).
+
+### 8.2, notes on the universal multimaps
+
+A\ᵐC is the **marked residual**, the left residual restricted to the multimaps with a pseudo gap. Its cone entry is e : (A × ⟪Φ⟫ ▸ C), out of the product, so it carries no label. By C1′ a map out of A × W is a multimap (A, W ▸ C) with an element of Inv of its square, so this is the same object as the former one with the label `mix(A|Φ)` at the gap, and the marked evaluation inverts the mixed cells. In Cat_ω it is the cartesian Fun(A, C), a sub-object of A\C that is not locally full (C1″).
+Δ ⊗ Θ in (GB-probe) is the Gray tensor of contexts (chapter 5, §5.3), and p is its pair of inclusions. p and the shape-pair row are not rules of the kernel, and they are derived in §8.0 item 3 (iv). The derivation of κ_n's inverse never uses them. They are listed here because the other rows and (MIX-intro) use them.
+tt is the unit's point: ⊤ is the unit (§8.1), and a row removes an input by precomposing with a nullary multimap, so some nullary multimap into the unit is needed. The point of ⟦D⁰⟧ is derived as pt := η_x ∘ tt : ( ▸ ⟦D⁰⟧), and the unit row at ⟦D⁰⟧ is derived from the unit row at ⊤ by transport along ⟦D⁰⟧ ≃ ⊤ (`notes/chapter8-brep.md` Prop. U, Lemma EP with §7.3; independently checked, ledger S49(f)). The Agda `Gray/Biclosed` encodes the unit's multimap as pt at ⟦D⁰⟧, equivalent by that derivation.
+
+### 8.3, rows and cut goals in the form a checker uses
+
+**Rows.** Each row of this table states one universal property: the restriction r : H → B between multimap types, which composes with a fixed multimap of §8.2, is an equivalence. "The pair row" is the universal property of ⊗, and so on.
+
+| Row | H | B | r(x) |
+|---|---|---|---|
+| pair at slot i | (L, U⊗V, R ▸ Z) | (L, U, V, R ▸ Z) | x ∘ᵢ m_{U,V} |
+| shape pair at slot i | (L, ⟦Δ⊗Θ⟧, R ▸ Z) | (L, ⟦Δ⟧, ⟦Θ⟧, R ▸ Z) | x ∘ᵢ p_{Δ,Θ} |
+| unit at slot i | (L, ⊤, R ▸ Z) | (L, R ▸ Z) | x ∘ᵢ tt |
+| left evaluation | (Φ ▸ A\C) | (A, Φ ▸ C) | e^ℓ ∘ (1_A, x) |
+| right evaluation | (Φ ▸ C/A) | (Φ, A ▸ C) | e^r ∘ (x, 1_A) |
+| product at slot i (×-out) | (L, A × W, R ▸ Z) | (L, A, W, R ▸ Z) with mix(A\|W) | x ∘ᵢ κ_{A,W} |
+| marked evaluation | (Φ ▸ A\ᵐC) | (A, Φ ▸ C) with mix(A\|Φ) | e^m ∘ (1_A, x) |
+
+For the last two rows, B is the space of multimaps with a pseudo gap: the ball b of (GB-cut) and the cell b of (GB-dcut) come with an element of Inv(□_b), read on b itself (§8.1, *cells*). κ_{A,W} : (A, W ▸ A × W) is the comparison of §9.6, given by ×'s `uni` from the projections. (×-out) has no premise on A, W or Z.
+
+A shape input in Φ stays in its gap: a cut never moves a directed shape input past the bound object.
+
+**(GB-cut_{ρ,n}), for a row ρ and n ≥ 0.** The generic context Ctx(ρ, n) has a fresh object variable per formula of the row; b, an invertible n-ball of operations of type B; u, an (n−1)-sphere of type H (empty for n = 0); and a, the boundary comparison r(u) ⊨ b|_∂ (empty for n = 0). Admissible goals:
+- **c_{ρ,n}**: the n-ball of type H with boundary u;
+- **ε_{ρ,n}**: the invertible (n+1)-cell of type B from r(c_{ρ,n}) to b, pasted with the boundary comparison a.
+
+At n = 0, c is currying (or factorization) and ε : r(c) ⊨ b. At n = 1 with b constant, the rule connects two lifts of the same b, which is uniqueness.
+
+**(GB-dcut_{ρ,k}), for k ≥ 1 and a shape input ⟦Dᵏ⟧ at a fixed gap.** The generic context has the row's object variables; parallel u⁻, u⁺ of type H at ⟦Dᵏ⁻¹⟧ in that gap; b of type B at ⟦Dᵏ⟧ in the same gap; boundary comparisons a^± : r(u^±) ⊨ b|_{∂^±} agreeing on the common boundary. Goals: d of type H at ⟦Dᵏ⟧ from u⁻ to u⁺, and an invertible comparison r(d) ⊨ b relative to a^±.
+
+**Orientation.** The only directed goal is d, and its direction is inherited from the hypothesis b. No template has a directed goal oriented otherwise, so the rules admit no reverse cells.
+
+**Side condition and decision procedure.** A goal is admissible iff, up to renaming of context variables, its context and type are one of the templates. Lemma GB-dec: the templates form finitely many families indexed by (row, slot, gap, n or k), bounded by the goal's size; matching is a finite comparison up to a bijection of variables; ε and comparison goals are tested by building r(c), with no search; restrictions along ⟦σ⟧ call L's side condition, decidable in every setting. Deciding whether an arbitrary sequent has *some* derivation is undecidable (r3 item 38), and the kernel never asks it.
+
+**Example.**
+- Fun^lax(C, D) for C the walking span is C\D, with evaluation (C, C\D ▸ D). A lax transformation α between F, G : B → C\D is (B, ⟦D¹⟧ ▸ C\D), which corresponds by the left row to (C, B, ⟦D¹⟧ ▸ D).
+- The naive bijection (B ⊗ C, ⟦D¹⟧ ▸ D) ≅ (B, ⟦D¹⟧ ▸ C\D) is **not** derivable: the left row keeps the shape input after C. This matches the counterexample at B = C = D¹ that makes the naive all-levels rule unsound.
+- In the context (h : (Q, X ▸ Z)), no template has the reverse of a square at a shape input as its goal.
+
+**Semantics.** In Cat_ω, ⊗ is Campion's Gray tensor and \, / are its two closures (arXiv 2311.00205); the shape base is the Gray maps between pasting shapes. Every template is sound by Response 2's extension lemma (a row is an equivalence iff every relative disk lifts). **Exactness:** the free model is initial among models under the lax-grid shape base, with one sort and the terminal unit (Response 2, theorem (3), re-run for one sort in `notes/one-sort-closed-structure.md` Theorem S40(a)′ with amendment A1, independently checked); naming c and ε is that reflection.
+
+**The product rows (chapter 9, §9.6; ledger S53).** (×-out) and the marked evaluation are rows like the others. They hold because × is ⊗ with its mixed cells inverted (C1′), so maps out of A × W are the multimaps (A, W ▸ Z) with a pseudo gap. Weakening, (L, ⊤, R ▸ Z) ≃ (L, R ▸ Z), is the unit row itself, since the unit is ⊤ (one sort, §8.1). With these rows, function sets are A\ᵐB and F8 is derived at every pair (§9.6). Without them the kernel has no projection out of ⊗ (graded countermodel, `notes/ordinary-math.md` Theorem 6.4).
+
+**Semantics of the product rows.** (×-out) at every gap: by the left and right rows, (L, A × W, R ▸ Z) ≃ (A × W ▸ L\(Z/R)), and C1′ with target L\(Z/R) says maps A × W → X are exactly the maps A ⊗ W → X that invert the mixed cells (`notes/conjectures/gray-vs-cartesian.md`, researcher proof verified). The marked evaluation: representing the marked multimaps gives Map(X, A\ᵐC) ≃ Map(A × X, C), so A\ᵐC is the cartesian Fun(A, C) by Yoneda, and its r-cells are the strong ones of C1″ (the mark tests boundary faces too). **Model scope:** C1′ is proved for the inductive Cat_ω and every finite n (Campion's cube density), and holds in the coinductively complete model by transfer through its reflector (Campion Thm 3.14, Cor. 3.15).
+
+### 8.4, derivations
+
+All of these are derived, none primitive:
+- **(lhom):** [Θ, C] := C/⟦Θ⟧, the lax cotensor for shape diagrams. `notes/internal-hom.md` §5.1 states (lhom) for maps out of free objects (Δ ⊳ C), and chapter 6, §6.5 defines a lax cotensor as a limit. Both agree with C/⟦Θ⟧: at level 0 (maps W → –) by derivation, since under one sort (§8.1) all three represent the same functor on maps; at higher levels because the comparison κ_n : C/⟦Dⁿ⟧ → lim_{(Dⁿ)°}(const C) is `inv`, by the inverse data of §8.0 item 3 (iii), which is equivalent to the shape-pair row, the kernel's mechanism for mixed cells (two shape inputs meeting), and derives it (`notes/chapter8-brep.md` §7.8–7.9; ledger S49(f)). Abstraction restricts φ : (⟦Δ⊗Θ⟧ ▸ C) by the shape-pair row to (⟦Δ⟧, ⟦Θ⟧ ▸ C) and applies c of the right row at n = 0; β is ε at n = 0; η is c at n = 1; naturality in Δ and C are n = 1 instances.
+- **B ⊗ ⟦Θ⟧** (`notes/closed-structure.md` E.2; Θ is a free object): u_B := c_{right,0}(m_{B,⟦Θ⟧}), h♯ := c_{pair,0}(e^r ∘ (h, 1)), and its uniqueness is the n = 1 pair row. ⟦Δ⟧ ⊗ Θ ≃ ⟦Δ ⊗ Θ⟧ because both represent the same operation space.
+- **Shape absorption** and **E.1's warning:** (B⊗C, ⟦Dᵏ⟧ ▸ D) ≃ (B, C, ⟦Dᵏ⟧ ▸ D) by the pair row, and the right row curries C together with the shape input, giving (B ▸ D/(C ⊗ ⟦Dᵏ⟧)).
+- **(A\C)/B ≃ A\(C/B):** canonical but not literal; both represent (A, Φ, B ▸ C).
+- 2-functoriality of A ⊗ – on lax cells and of – ⊗ B on oplax cells.
+
+
+
+### 8.5, the exact statement
+
+**Statement (one sort, Proposition S40.1 of `notes/one-sort-closed-structure.md`).** Assume C5⁺: for every pasting context Θ, the comparison F(Θ) → N⟦Θ⟧ is an ω-weak equivalence, where F(Θ) is the free CaTT model on Θ and N⟦Θ⟧ the CaTT model of closed derivable cells of the hom 𝒦(⊤, ⟦Θ⟧) (ledger C5, for chapters 1–9). In dimension 0 this says that the maps ⊤ → ⟦Θ⟧ are the images of CaTT terms over Θ up to invertible cells. In higher dimensions it cannot be put that way, because the ends of a cell need not be of the form t[η] (`notes/reviews/kernel-soundness-desc-gluing-2026-12-22.md` §3). With L-terms in place of CaTT terms it is false at Θ = D² ∨₀ D² (`notes/reviews/kernel-soundness-2026-12-22.md` §7). (C5⁺ is not a corollary of soundness and needs a gluing argument, `notes/kernel-soundness.md` §15). Then every pure judgment is connected by an invertible cell to the image of a CaTT substitution in the single hom: Σ_oΘ ⊢ σ : Σ_o(Δ₁ ⊗ … ⊗ Δₖ), fixing o and the carrier (Σ_o as in `notes/chapter8-brep.md` §7.9 step 1; the tensor's declared boundaries are chapter 5's templates read in that hom). The same holds for cells between pure judgments. So the pure judgments are exactly CaTT's in one hom, up to equivalence. They are **not** L substitutions Θ ⊢ σ : Δ₁ ⊗ … ⊗ Δₖ in general: for k = 1 and Δ₁ = D², the reverse interchanger is a map ⟦D²⟧ → ⟦D² ∨₀ D²⟧ and is not one (`notes/one-sort-closed-structure.md` §2).
+- Semantic form, without C5⁺: for a signature whose generators all have outputs in 𝒜 (atoms, and X\T, T/X with T ∈ 𝒜), the free model's pure operation spaces are the shape base's (Theorem S40(a)′ part 3, by gluing along the nerve). This covers every pure context.
+- **Hypothetical contexts (exact criterion, `notes/one-sort-closed-structure.md` §7.5, verified researcher answer).** For a context with hypotheses Σ, the pure operation spaces are the shape base's iff no hypothesis x : (F₁, …, F_k ▸ F) whose inputs are all derivable from Σ with shapes erased to I (Lambek calculus with unit and weakening) has a non-unit shape ⟦Θ⟧ in a positive position of F reached only through residual domains X that are themselves derivable. This is decidable for finite Σ. When it fails, the context derives a new point ⊤ → ⟦D¹⟧, as a hypothesis into a shape should (§7.4's x : ( ▸ ⟦D¹⟧ ⊗ A)). In particular every hypothesis with no positive non-unit shape in its output keeps the pure judgments L's (Theorem B there).
+
+### 8.7, the mirror in detail
+
+- **The mirror.** For K ∈ {odd, even}, (X ⊗ Y)^K ≅ Y^K ⊗ X^K. The mirror acts as follows:
+  - a multimap (X₁, …, Xₙ ▸ Z) goes to (Xₙ^K, …, X₁^K ▸ Z^K);
+  - A\C goes to C^K/A^K, and C/A goes to A^K\C^K;
+  - m, e^ℓ, e^r and p_{Δ,Θ} go to m with swapped arguments, e^r, e^ℓ and p_{Θ^K,Δ^K};
+  - a shape input at gap g goes to gap n − g, so a lax slot becomes an oplax one;
+  - ⟦Dᵏ⟧ keeps its shape, with source and target swapped iff k ∈ K.
+
+  The mirror maps the row table of §8.3 to itself, the vertex types H and B to their mirrors, and the restriction r to its mirror. Directed cuts go to directed cuts. Boundary comparisons go to boundary comparisons after inverting the reversed ones.
+- **What breaks the symmetry is L.** A shape restriction along ⟦σ⟧ mirrors to the restriction along ⟦D_K σ⟧. That is a kernel restriction for every σ iff D_K is a symmetry of the core.
+  - op is a core symmetry of L (chapter 2, §2.7), so the op mirror is a symmetry of L + biclosed rules.
+  - (Under the studied uniform core only K = ∅ would be a symmetry; `notes/archive/uniform-l-alternative.md`.)
+- **The total dual.** For K = all, written X°, (X ⊗ Y)° ≅ X° ⊗ Y° with the order kept (Ara–Maltsiniotis, Prop. A.20). It is the ambient duality with J = {2, 3, …}, which reverses cells of every dimension and keeps maps. A multimap (X₁, …, Xₙ ▸ Z) goes to (X₁°, …, Xₙ° ▸ Z°), A\C to A°\C°, and C/A to C°/A°. A shape input stays in its gap, so lax stays lax, and J is a symmetry of the core (chapter 2, §2.7). So the total dual is a symmetry of L + biclosed rules (`notes/kernel-soundness.md` S.3). It exchanges the two variances of fibrations (`kernel-summary.md` §7).
+- **Other K** turn ⊗ into the twisted tensor ⊗_ε, which is not a formula. They have no action on the biclosed rules.
+
+**Example.** Over L, the right curry of a lax transformation α : (B, ⟦D¹⟧ ▸ C) mirrors to the left curry of an oplax transformation of opposites, with the same derivation.
+
+### 8.8, why one sort
+
+**What this gives.** The following hold by definition: elements ⊤ → C are points ( ▸ C); maps out of ⟦Θ⟧ are shape diagrams (⟦Θ⟧ ▸ C); weakening is the unit row at ⊤; the projections out of ⊗ and the comparison κ_{A,W} come from it (chapter 9, §9.6); chapter 6's lax cotensor lim_{Θ°}(const C) and C/⟦Θ⟧ represent the same functor on maps (at higher levels through the shape-pair row, §8.4); and ⟦Δ⟧ ⊗ ⟦Θ⟧ ≃ ⟦Δ ⊗ Θ⟧ by the pair and shape-pair rows.
+
+**Why.** A separate shape sort would duplicate every pasting shape and need a bridge rule per shape, a sort discipline on context entries, and a second ⊤ (ledger S26m). One sort keeps decidability (Lemma GB-dec: ⟦Θ⟧ is a syntactically recognisable form) and soundness in Cat_ω (shapes and free objects are both Θ there). Conservativity holds in the form of §8.5 relative to C5⁺, which a two-sort design would need anyway for its data copies of the shapes. Exactness is proved for one sort and independently checked, with amendment A1: the unit is terminal.
 
 ## Chapter 9. Ordinary mathematics
 
@@ -507,3 +838,6 @@ Closure rules, each a proved closure theorem:
 ### 9.9 Filler tactics (admissible, no rule)
 
 **Status.** All three: **Agda-checked** as certified tactics; the graph filler is total in every dimension (`GraphFillerTotal`, `.Higher`), the globular filler succeeds on every parallel pair with the same normal form (`FillTotal.fill-ok`). The marked (pseudo) version is not pursued, because nothing uses it (ledger F4c). Over L: the graph and localised fillers emit only interchange-free coherences (chapter 5, row H1) and hold in every core; the globular filler holds as stated (§9.0 table). **Source:** `notes/ordinary-math.md` §3; ledger F2, F2a–c, F4a, F4c.
+
+The arguments, conditions and counterexamples behind the chapter are in `spec-chapter-9-details.md`.
+

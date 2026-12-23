@@ -1,4 +1,9 @@
-(* Limits over a cone given as a context, in the kernel without marks
+(* SUPERSEDED, to be removed: the sheet's limits are last structures
+   (spec/kernel-summary.md §6), encoded in Core/Structures.v. The cotensors of
+   the examples below are restated there in Core/CotensorsExamples.v, with no
+   correction data. This file stays only until Core/GrpdDatum.v moves off it.
+
+Limits over a cone given as a context, in the kernel without marks
    (notes/port-scope.md, "Kernel without marks", part N8; the earlier kernel's
    version, with a binder ∀Δ, is Kernel/BrepPhi.v). The binder is gone
    (notes/rules-from-wanted-results.md §4.1): every premise is over Γ. That

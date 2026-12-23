@@ -60,6 +60,6 @@ A carrier with the `grpd_k` datum, and the entries of ! for a first Δ, are not 
 
 | Item | Owner |
 |---|---|
-| P1 (composition and functoriality, by induction on the entries) written into the note | "Make the kernel uniform in CaTT style", through the coordinator |
+| P1 (composition and functoriality, by induction on the entries) written into the note | "Make the kernel uniform in CaTT style", through the coordinator. A pointer is in the note. The first reading, `morphisms-by-contraction-check-2026-12-23.md`, does not cover it |
 | P2–P4, one sentence each | the same |
 | §7 of the note (structures in multimaps) | not read here; its reading is listed in the note's §6 |

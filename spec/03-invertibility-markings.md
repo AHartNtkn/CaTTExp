@@ -84,7 +84,7 @@ Inv(t)   :=  (c : a ≡ b,  d : |c| ≡ t)                                    fo
 ### Objects with data
 
 Two properties of objects are used all the time. Each is stated by data, that is, by entries of a context or a signature.
-- **`grpd_k`**, for k ≥ 1: every cell into C of hom-dimension ≥ k is invertible. The data are Inv(ev_k), for the universal k-cell ev_k of C, a cell between maps out of the cotensor C_kC := [⟦Dᵏ⟧, C]. So `grpd_1` says that C is a groupoid.
+- **`grpd_k`**, for k ≥ 1: every cell into C of hom-dimension ≥ k is invertible. The data are Inv(ev_k), for the universal k-cell ev_k of C, a cell between maps out of the object C_kC := [⟦Dᵏ⟧, C], whose points are the k-cells of C (chapter 6, §6.5). So `grpd_1` says that C is a groupoid.
 - **`trunc n`**, for n ≥ −2: in addition, every parallel pair of cells above level n has a filler (chapter 9, §9.1).
 
 *Why these are data on one cell.* Every k-cell into C is a restriction of the universal one, so one entry covers them all. Both are properties: any two elements are joined.
@@ -125,7 +125,7 @@ So whatever holds of a holds of b when a ≡ b, and induction needs no rule. The
 
 For an element e of Inv(t) we write t⁻¹ for the arrow of its inverse. It depends on e. At two elements the inverses are joined, and they are not the same term.
 
-**How to say in a signature that t is invertible.** It matters what is written, because an initial model contains exactly the cells that are declared.
+**How to say in a signature that t is invertible.** It matters what is written, because the first structure of a signature, its *initial model* (chapter 9, §9.3), contains exactly the cells that are declared.
 - *Good:* the two entries of Inv(t), or the data of (eqv), two one-sided inverses with one cell each. Both are properties.
 - *Good if t has a retraction:* one section s with one cell t ∘ s ≡ 1. The map d in the second form of `grpd_k` is of this kind.
 - *Not a property:* one map s with both cells t ∘ s ≡ 1 and s ∘ t ≡ 1. The initial model then gets an extra cell.

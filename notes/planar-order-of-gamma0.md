@@ -33,12 +33,19 @@ So uniqueness, which "Move the formalization to Rocq" handed to this thread as t
 - What it gives: everything in today's rule stays except the duplicates. For a chain of arrows the listing is the pasting order (x, y, f, z, g …), so where both sides accept, they accept the same Γ₀. The test is on Γ₀ alone, so `accept` keeps its type.
 - What it costs: uniqueness then needs planar rigidity. That means a bijection preserving node types sends the root to the root, and the listing covers every entry of every accepted tree. Today both are a hypothesis or are checked on examples (`PlanarRigid.v` header). It also needs a canonical order for each case with cells (coh_case, cell_case, vertex_case, leaf_case) that agrees with the pasting order of the globular reading where vertex_case and leaf_case use one.
 
-**Comparison.** A is the sheet but breaks duality. B is quick but leaves duplicates exactly where the two sides overlap. C keeps the most general rule, which is standard 4, and matches the globular side on the overlap. Its proof work splits into one piece per case. The operation case comes first: trees without cells, with `listing`, `rigid` and `covers` as the starting point.
+**D. Δ's order whenever it is accepted, another order only for the globular side when it is not.** In `coh_rows_with`, the contraction already computes Γ₀ in Δ's order, (G, κ). The rule would ask `keep` = that list when `accept G (A[κ])` holds. Otherwise it would ask `globular_half` of the reordered Γ₀, as today.
+- What it gives: uniqueness splits into two cases. If Δ's order is accepted, `keep` is forced. If not, only the globular side applies, and `contraction_unique` covers it. The planar condition is unchanged, and every term built by `coh_` (which uses Δ's order) is still accepted. The sheet's (coh) clause, "in any order matching the pasting context", holds where Δ's order fails. Where Δ's order is accepted, it is the order.
+- What it costs: the change is in `Contract.v` (the plain branch of `coh_rows_with`), so the proofs that take that condition apart need updating (`ContractNatural.v` `index_fixed`, `ContractOrder.v`, the completeness files). Duality has to be checked: a dual coherence whose Γ₀ is reordered is now refused if the dual Δ's own order is accepted by the planar side.
+
+**C fails a test that D passes.** Terms are built with `coh_`, which lists Γ₀ in Δ's order. That includes `ShapeInputs.v` (restrictions, moves), `Mix.v` and every example. Under C these would be refused unless Δ happens to be in its tree's order. For example, `PlanarTreeExamples.v` `bin` = (x, y, z, w, f : (x, y ▸ z), g : (w ▸ x)) has listing (w, x, g, y, z, f) ≠ Δ's order, so `binary_composite` would fail. C would need a planar-aware builder in place of `coh_`.
+
+**Comparison.** A is the sheet but breaks duality. B is quick but leaves duplicates exactly where the two sides overlap. C keeps the most general rule, which is standard 4, and matches the globular side on the overlap. Its proof work splits into one piece per case. But C refuses the terms that `coh_` builds (above). D keeps every accepted term, its uniqueness proof is short, and its cost is in `Contract.v` and the duality check. **D is the recommendation.**
 
 ## Status
 
 Open, owned by "Settle chapter 8's multimap judgment" (ledger S40). Next steps:
-1. Encode C for the operation case, with the uniqueness theorem for it.
-2. Do the same for the cases with cells.
+1. Encode D in `Contract.v`, agreed with "Move the formalization to Rocq", which owns that file and duality.
+2. Prove uniqueness for the kernel.
+3. Make the sheet state the same rule, through "Rewrite the kernel summary sheet".
 
 Until then, no result may use the uniqueness of planar coherences as terms.

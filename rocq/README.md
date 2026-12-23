@@ -244,6 +244,7 @@ premises, arity, required marks, result type and declared marks (`Rules.v`).
 | `BrepNatural.v`, `BrepResults.v`, `BrepFuel.v` | BREP's two obligations and its ranks |
 | `BrepDerived.v` | derived, untrusted terms: the generic model's constructor at a 2-cell entry between two operation entries (whiskered by the leg at a sort source), Λ on cells of β_u ; r ; β_v⁻¹; and at a cell entry x of any level between entries, by one recursion, Λ on cells of β_{s x} ; G x ; β_{t x}⁻¹, where G is the conjugation coherence, suspended and made functorial in its middle cell (x whiskered by the leg at a sort source). Defined at every level; typed in the kernel at levels 1 to 4 |
 | `FunPasting.v` | Functorialisation (`fun_at`) at a locally maximal variable sends pasting contexts to pasting contexts (`fun_pasting`, by induction on Finster–Mimram's derivation: the step that made the variable is followed by one more `pse` and a `psd`), the next variable is again locally maximal (`LM_next`), so `fun_iter` keeps pasting (`fun_iter_pasting`); suspension keeps local maximality two places up. Hence the contexts of `Q k j` and `Lw j`, the coherences used by `cell_ctor_any`, are pasting contexts at every k and j (`Q_pasting`, `Lw_pasting`). Not yet: their fullness (the boundary conditions), which is the next step towards typing `cell_ctor_any` at every level |
+| `HRUnitPaste.v` | The three-head paste of `notes/hr-without-a-rule.md` §2 (S96), checked: the (HR) boundary of the unit law ρ_f over the cylinder of (x, y, f) is filled by N (naturality of the unitor, substituted at the square s_f), B₁ and B₂ (heads over chains), composed by reassociations and whiskerings in the hom; no head is taken over the cylinder (`hr_filled`). Each head types over its base context (`N_typed`, `B1_typed`, `B2_typed`). The (HR) type is not one coherence over the cylinder (`hr_not_one_head`), and the paste without B₁ is refused (`hr_needs_B1`). At one-input maps all heads are plain CaTT coherences; the multimap case (heads of (SLOT-coh) with `nest` and `unit` at several inputs) is not checked here |
 | `BrepExamples.v` | ℕ, S79's composite, derived η, lifts, generic operations, a loop on a point, Λ on cells at levels 1 and 2 with their β, and refutations, in a kernel of DES and BREP; ℕ, zero, the tensor μ(X, m : ⟪U,V⟫ → X) with its Λ, and the loop, path and sort-source cell constructors, and cell constructors at levels 2 to 4 (levels 2 and 3 also at a sort source, with their `inv` marks), again in `Names.v`'s kernel |
 | `ObjectGrades.v`, `ObjectGradesExamples.v` | the kernel's object hook for `grpd_k` (R7): one recursion over object terms, whose BREP case gives initial algebras the grades of their source parameters (at least 1, as in (O-init-g)/(T-init) in Brep.v's positive fragment); stability under substitution and unfolding, given the same for the extra (FULL) cases; examples (ℕ over A, nested, ℤ-like with an `inv` successor, and an `inv` zero that is refused). No axioms |
 | `ObjectHook.v` | the kernel's one hook: object grades with FULL's object case as `extra`, and FULL's and SUB's cell verdicts joined; `kernel_stable` (hook_stable) and the two halves of hook_natural, for any kernel whose names include BREP, FULL and SUB. No axioms |
@@ -298,6 +299,40 @@ Kind 4 names an opaque definition by ID. A row `6 NAME HEAD BODY INV PS
 ANNOTATIONS...` makes a definition from an earlier interface and body. Each
 annotation is a triple of level, mark kind and grade. Application arguments
 are listed by decreasing level, as for coherence rows.
+
+### The kernel without marks, with formers
+
+`Core/` is the kernel that replaces `Kernel/` (`notes/port-scope.md`, "Kernel without marks"). It has the type t ≡ u and no judgment on marks. No axioms.
+
+| File | Content |
+|---|---|
+| `Syntax.v` | types ⋆, t → u, t ≡ u and declared types (`tformer`, for the fibration types); terms are variables, coherences and formers with closed indexes; the laws of substitution |
+| `Typing.v` | the judgment for any table. A row is premises (closed judgments about the index), an arity and a result. Its own arity and result are premises too, so a row that is not typed makes no term. The checker, with soundness; completeness is not proved |
+| `Subst.v` | substitution for every table, with no condition on its rows, and that the type of a typed term is a type |
+| `Cells.v` | refl, induction on ≡ with its computation cell, (path) with its comparison cell, as rows, and \|c\| defined by induction. (path) has the witnesses that the core has: inverse data, and a coherence in the coherence case |
+| `CellsTyped.v` | those rules in any context, with the usual premises |
+| `Side.v` | the pasting check and the Gray side condition, read through the pure syntax of `Syntax.v`, and that composites and units pass them in every dimension |
+| `Pure.v` | a typed coherence is pure all the way down |
+| `Maps.v` | maps between tables: every former goes to a term over its arity, a coherence to a term, and arrows may change direction from a given dimension on. If each image has the announced type, derivations go to derivations |
+| `Definitions.v`, `Registry.v` | opaque definitions, and lists of them that are checked one after another. Unfolding all of them is a map of tables, so they are conservative (`registry_conservative`). The table has to satisfy `natural`: its rules do not see definitions |
+| `CellsNatural.v`, `CellsTable.v`, `RegistryExamples.v` | `natural` for the table with the rules for ≡ and any names for definitions, and a checked list with refused ones |
+| `DualCoh.v` | the duality D (every cell of dimension ≥ 2 reversed) on coherences, for any table with the Gray side condition, from `GrayDual.v`. It is the coherence half of D as a map of tables. The images of the formers are not done |
+| `Reference.v` | a derivation in the table with only these rows gives a derivation in `Equiv/Rules.v` (`forget`), for any side conditions. The converse is rule by rule, in `CellsTyped.v`; it is not stated as a map of derivations |
+| `Examples.v` | the checker on accepted and refused terms |
+
+**Adding a former.** One file per family, `Core/<Family>.v`:
+
+1. An inductive type of names, with a boolean equality and its soundness. What varies without bound goes in the index (`Data`: contexts with labels, types, terms, substitutions), numbers go in the name.
+2. A function from names and indexes to `option (row K)`, over any `K` with an injection of the names into it, as `cell_rows`. It matches the exact shape of the index and returns `None` otherwise. Every part of the index that the rule needs to be typed is a premise. The arity and result of a row are checked anyway.
+3. What a rule asks of an argument, that it is invertible for example, is an entry of the arity (c : a ≡ b, d : \|c\| ≡ t), never a premise. Labels are only read by the function that computes the arity.
+4. For a declared type, the same with `type_row` and `tformer`.
+5. Theorems that the rule holds in any context, by `by_row` (`CellsTyped.v`), and examples with refused terms.
+
+Substitution, uniqueness of types and the checker then hold with nothing to prove. The table of the whole kernel will take the names of all families as one sum type.
+
+Missing against the sheet: the list Q of fibration types that (ind) moves (§4), multimap motives, and closed constants in the context and type of a coherence (§2; `pure_tm` refuses every former). (ind) accepts a declared type as motive. Its computation cell exists only when the motive is a type of cells, since ≡ is not formed at declared types.
+
+The Gray condition as programmed (`GraySupport.v`) has no coherence case between objects. It is stricter there than the sheet, where 1_x over the context x is in the coherence case. So `path` with the witness `coh` refuses 1_x at an object x. refl_x serves there.
 
 ### Naturality cylinders (port part R4, in progress)
 
@@ -394,4 +429,5 @@ regenerating the answer from the committed query.
 - `Equivalence.v`: ≈ and T_≈ of §1. A step rewrites by (i), (i′) or (ii) in every argument at once, and is stable under substitution. T is contained in T_≈, and conversion holds along ≈. "The same value in V_∞" is a parameter, and so is `comparable`, the condition on two indices of a former (literal index contexts and filler tables, and the condition of (BREP-cone)). That substitution preserves typing in T_≈ is not proved.
 - `NormalForm.v`: the normal form (NF′) of words over atoms, computed by structural recursion. `nf_equal`: words that are equal by (A), (U) and (D₀) have the same normal form, in every dimension. A block needs a whisker on both sides. The converse, and clause (ii), are not treated. The words here are not yet connected to the raw terms of `Words.v`, and that typing implies the condition `fits` is argued on paper.
 - `Index.v`: Lemma N of §1.1, from the existence of typed lifts as a hypothesis (`lift_typed`). For pure contexts this is (P). For others it also contains the note's step on boundaries that are not pure. The normal form of an index is an index with the same boundary values (`nf_ok`), and equal boundary values give the same normal form (`nf_unique`).
-- `Collapse.v`: the collapse lemma of §3.1, from (P) as a hypothesis, for one contracting cell (`collapse_cell`) and for the data of one finite shape at a time (`collapse_shape`), so for each finite stage of an invertible cylinder, but not for the kernel's `inv`. It proves that a substitution of T is a pure one followed by one that puts the atoms back. The list of atoms exists (`list_exists`), given that the side condition accepts no well typed coherence whose context has cells above its own dimension. That is a hypothesis (`coherence_dim`), argued on paper for the kernel's tables and false for some others.
+- `Collapse.v`: the collapse lemma of §3.1, from (P) as a hypothesis, for one contracting cell (`collapse_cell`) and for the data of one finite shape at a time (`collapse_shape`), so for each finite stage of an invertible cylinder, but not for the kernel's `inv`. It proves that a substitution of T is a pure one followed by one that puts the atoms back. The list of atoms exists (`list_exists`), given that the side condition accepts no well typed coherence whose context has cells above its own dimension. That is a hypothesis there.
+- `CoherenceDim.v`: that hypothesis (`coherence_dim`), for every table of formers in which no head has a shape, and the collapse lemma without it for these tables. So it covers the kernel without (DES). With (DES) it is argued on paper, and for arbitrary tables it is false. The rules for ≡ (refl, ind, path) are not in this kernel, so nothing here is about them.

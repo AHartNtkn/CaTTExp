@@ -60,7 +60,7 @@ Status labels:
 | R9 | Multimaps, shape inputs, planar substitution; (A1), (C1′), (CEN) | §40 rows 40, 42; (CEN) per spec §8.0 item 3 | proved/checked ((CEN) checked as adopted) |
 | R10 | (SLOT-coh) heads in Gl, bare and combined | `kernel-soundness.md` §§52 item 3, 57, 57.1 | **conditional on G1** |
 | R11 | Derived formers (truncation, (T-hom-pt), (DESC-tr), opaque definitions unfolded) | §40 rows 17–18, 20, 38, 44 | proved/checked, as their derivations |
-| R12 | Additions after the check: Proposition 3 at multimap and fibration types; motives mentioning `mix` through A\ᵐC | `canonicity-without-marks.md` §8 | **argued** (unread) |
+| R12 | Additions after the check: Proposition 3 at multimap and fibration types; motives mentioning `mix` through A\ᵐC | `canonicity-without-marks.md` §8 | proved/checked (`reviews/canonicity-without-marks-check-2026-12-23.md` §6, remarks applied) |
 
 ### 2.4 The one open step: (Syn-Pair) clause 1
 
@@ -77,10 +77,8 @@ R10, and through it T3's Q4, need Gl to carry the slot structure coherently. The
 
 ## 3. What can be said today
 
-- **Proved and checked, conditional on G1:** the theorem of §1, for the kernel without marks. The only conditions are G1, the write-in of W-1 and W-2 (T2), and the unread additions R12.
-- **If Lemma P_𝒞 is proved and checked:** G1 holds by route b. The theorem is then proved at argument level, independently checked throughout, apart from:
-  - T2's write-in;
-  - R12, which needs one reading.
+- **Proved and checked, conditional on G1:** the theorem of §1, for the kernel without marks. The only conditions are G1 and the write-in of W-1 and W-2 (T2).
+- **If Lemma P_𝒞 is proved and checked:** G1 holds by route b. The theorem is then proved at argument level, independently checked throughout, apart from T2's write-in.
 - **If it fails:** G1 rests on route a, which is open, with its outbox prompt.
 
 **What the theorem does not cover:**
@@ -90,6 +88,6 @@ R10, and through it T3's Q4, need Gl to carry the slot structure coherently. The
 
 ## 4. Checks still needed, in order
 
-1. Lemma P_𝒞, now written in two halves: the fragment, `probe-fragment.md` (PR 2744), and the normalization, `syn-pair-algebraic-gluing.md` §10 (PR 2751). The places to look first are listed in §10.7. Reader: "Find unbiased rules for the kernel", and one more. §9 as it stands was read twice, see the box at the top. On contexts with no directed cells, it should agree with Proposition U (PR 2715).
-2. `canonicity-without-marks.md` §8 (R12): one reading, by someone other than its author, "Find unbiased rules for the kernel".
+1. Lemma P_𝒞, now written in two halves: the fragment, `probe-fragment.md` (PR 2744), and the normalization, `syn-pair-algebraic-gluing.md` §10 (PR 2751). Both were read once: the fragment is right, and §10 is not a proof yet (`reviews/lemma-p-normalization-check-2026-12-23.md`, N1–N7 to write in). Then "Find unbiased rules for the kernel" and one more reader. §9 as it stands was read twice, see the box at the top. On contexts with no directed cells, it should agree with Proposition U (PR 2715).
+2. ~~`canonicity-without-marks.md` §8 (R12): one reading~~ done.
 3. W-1 and W-2 written into `hr-without-a-rule.md` by its author, then a short reading.

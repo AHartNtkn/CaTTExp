@@ -226,7 +226,9 @@ The measure that decreases is the pair (the number of non-`coh` formers in the t
 
 **Status of Lemma P.** All the cases of step 3 are now written: `coh`, the pair row's p and cut, the slot action in a non-spine slot through (CEN), at the spine and on `inv` cells through §§2.3–2.4, and degeneracies. Together with (NF-coh), which is RC for strong Steiner contexts, and (NF-coherent), which is recursion on a free syntax, this gives Lemma P at argument level. *Unchecked.* The independent check should look first at step 3 case 3 (the lax-cotensor comparison) and at (NF-coherent)'s claim that the comparisons can be chosen relative to their arguments' comparisons.
 
-## 10. Lemma P_𝒞: a fragment that contains its own comparisons (2026-12-23) [argued, unchecked]
+## 10. Lemma P_𝒞: a fragment that contains its own comparisons (2026-12-23) [argued; checked, not proved yet]
+
+> **Checked 2026-12-23** (`reviews/lemma-p-normalization-check-2026-12-23.md`): the method is right and not circular, and no obstruction was found. But clause 4′ and the class 𝒪 are wrong as written, one critical pair is missing, and the laxator is not strict. Repairs N1–N7 are given there and have to be written in.
 
 *This section answers both readings:*
 - *`reviews/lemma-p-check-2026-12-23.md`, PR 2731, with its §6 addendum;*

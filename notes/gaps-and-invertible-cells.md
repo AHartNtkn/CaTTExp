@@ -5,7 +5,9 @@
 ## 0. Result
 
 1. **□_t for a gap can be written with primitive formers only.** The older text read it through the shape-pair row. That row is derived, and one of its derivations uses (C1′), whose statement mentions □_t. With the definition below there is no such circle.
-2. **An invertible cell between multimaps can be moved from one gap to any other by (path) and (ind).** So (CEN), the clause of (SLOT-coh) that forgets the gaps of invertible entries, follows from the rest at every type where the clause for labelled entries does. At types with an earlier instance at a coherence it stays a rule.
+2. **An invertible cell between multimaps can be moved from one gap to any other by (path) and (ind).** So the clause (CEN) of (SLOT-coh), under which labelled entries could stand at any gap, had no use left, and it is no longer in the kernel (spec §8.0 item 3).
+
+*Checked:* `reviews/gaps-and-invertible-cells-check-2026-12-23.md`. Its corrections are in the text. It refuted a former Proposition 4, by which (CEN) in full would follow from the rest at types with bare heads.
 
 ## 1. The square
 
@@ -22,7 +24,7 @@ Let m : (X, ⟦D¹⟧, ⟦D¹⟧, Y ▸ Z), with X one object. Put Z′ := Z/Y. 
 
 **Lemma 1 (cutting).** Let h : X₁ → X and k : Y₁ → Y. Then sq(m ∘ (h, –, –, k)) is joined to sq(m) cut along h and k.
 
-*Argument.* At h: α of the cut map is h ; α by (SLOT-coh), and (h ; α) ⊗ λ is h ▹ (α ⊗ λ) by (coh). At k: let k* : Z/Y → Z/Y₁ be the map that k induces, and k*/⟦D¹⟧ the map on cotensors. By β of the right row, m̂ of the cut map is m̂ ; k*/⟦D¹⟧, and (k*/⟦D¹⟧) ; λ₁ is λ ; k*. The Gray cell of α whiskered by a map with λ₁ is the Gray cell of α with that map whiskered with λ₁, by (coh). So the square is (α ⊗ λ) ; k*. ∎
+*Argument.* The comparisons are over multimap types and hold up to boundary comparisons. At h: α of the cut map is h ; α by the cut of the right row and (SLOT-coh), and (h ; α) ⊗ λ is h ▹ (α ⊗ λ) by (coh). At k: let k* : Z/Y → Z/Y₁ be the map that k induces, and k*/⟦D¹⟧ the map on cotensors. By the cut of the right row, (GB-cut_r), m̂ of the cut map is m̂ ; k*/⟦D¹⟧. By its β, (k*/⟦D¹⟧) ; λ₁ is λ ; k*. The Gray cell of α whiskered by a map with λ₁ is the Gray cell of α with that map whiskered with λ₁, by (coh). So the square is (α ⊗ λ) ; k*. ∎
 
 Lemma M of chapter 8 §8.1 needs no more than this: it cuts □_t along X → A/⟦D¹⟧ and Y → ⟦D¹⟧\W.
 
@@ -36,6 +38,8 @@ Lemma M of chapter 8 §8.1 needs no more than this: it cuts □_t along X → A/
 
     |c|_g := ind(a →_g b; 1_a; b, c),        Inv_g(θ) := (c : a ≡ b, d : |c|_g ≡ θ).
 
+It starts from the identity 1_a in gap g. The kernel has it as a term in every gap.
+
 **(path) at a gap.** The witness `data` is stated for arrows in the last gap only. In an inner gap s ; t is not a term, since (SLOT-coh) takes directed cells in last slots. The other gaps follow:
 
 > **Lemma (inner gaps).** Let θ : a →_g b be an arrow (L, ⟦D¹⟧, R ▸ Z) whose currying θ̂ : (L, ⟦D¹⟧ ▸ Z/R) has inverse data. Then there are c : a ≡ b and d : |c|_g ≡ θ.
@@ -48,18 +52,8 @@ Lemma M of chapter 8 §8.1 needs no more than this: it cuts □_t along X → A/
 
 **Proposition 3 (transport).** For θ : a →_g b with (c, d) : Inv_g(θ), the cell θ^{g′} := |c|_{g′} : a →_{g′} b is invertible, with (c, refl) : Inv_{g′}(θ^{g′}). Moving back gives θ up to d. Any two choices of (c, d) give joined results.
 
-*Proof.* The first two statements are the definitions. Inv_g(θ) is a property, by the argument of chapter 3 for the last gap, which uses only (ind), (path) and `data`. ∎
+*Proof.* The first two statements are the definitions. Inv_g(θ) is the fibre of |–|_g : (a ≡ b) → (a →_g b) over θ. Currying R gives equivalences of a ≡ b with â ≡ b̂ and of a →_g b with â → b̂ in the last gap, which commute with |–| by the lemma. So this fibre is equivalent to the one over θ̂, which is a property by chapter 3. ∎
 
 For a higher cell θ whose boundary contains invertible arrows in gap g, move the boundary first. By (ind) at those arrows one may take them to be identities, and then Proposition 3 applies one dimension higher.
 
-**Proposition 4 ((CEN) from the rest).** Let Π be a planar context with labelled cells in any gaps, and A a type over Π whose heads are bare, or of the `inv` form at cell variables (`hr-without-a-rule.md` §2.8). Then the instance of (SLOT-coh) at A, with the gaps of labelled entries forgotten as (CEN) allows, is given by the bare rule over Π₀ and (ind).
-
-*Argument.* This is Claim 4.1 of `kernel-without-marks-rules.md` with one change. There a labelled z : x → y comes in a group (y, z, c : x ≡ y, d : |c| ≡ z). Here z is in gap g and d has type |c|_g ≡ z. The group is contractible all the same, with centre (x, 1_x, refl, comp): use (ind) at d and then at c. After all groups are contracted, a labelled cell in any gap is an identity in that gap, and an identity in a gap is an identity coherence that leaves no trace in the forest. So the condition of (CEN), equal forests after the gaps of labelled entries are forgotten, becomes the condition of the bare rule over Π₀. ∎
-
-**What stays open.** A type such as the pentagon contains an associator in a slot, which is an earlier instance at a coherence and not at a variable. For those the clause stays in (SLOT-coh). (β at the second gap, and the transport of β that `residual-beta-gap.md` §3 uses, are instances of Proposition 3 and do not need the clause.)
-
-## 3. What to check
-
-1. Lemma 1 at k, the whiskering step.
-2. The soundness of `data` at a middle gap: that the homs in which the inverses live have the slot at one end after currying.
-3. Proposition 4: that an identity in a gap leaves no trace in the forest.
+**What does not follow.** (CEN) in full, for a type with labelled entries in inner gaps, is not derived this way. Contracting a labelled z in gap g by (ind) leaves f ∘ ⟪L, |refl|_g, R⟫, an identity arrow in an inner slot, and the bare rule does not accept that. It would, with the convention that an identity in any gap is read as its node in the forest, which is sound by the free-model argument of `kernel-without-marks-rules.md` §4. No derivation needs such a type (`reviews/derived-rules-without-marks-check-2026-12-23.md` §1).

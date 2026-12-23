@@ -87,6 +87,15 @@ Lemma end_last l c : last_gaps (fst c) = true -> last_gaps (fst (end_ l c)) = tr
 Proof. destruct c as [[|B a b g|B a b] x]; cbn [end_ fst last_gaps]; auto. now intros [_ h]%andb_true_iff. Qed.
 Lemma face_last l k c : last_gaps (fst c) = true -> last_gaps (fst (face l k c)) = true.
 Proof. unfold face. induction (cdim c - k) as [|n IH]; cbn [Nat.iter]; auto. intros h. now apply end_last, IH. Qed.
+(* The same with the first or the last gap: where the sphere of a cell is that of a disk *)
+Lemma unit_low u c : low_gaps (fst c) = true -> low_gaps (fst (unit_ u c)) = true.
+Proof. destruct u; cbn [unit_]; [intros _; unfold one; cbv zeta; cbn [fst]; rewrite low_subst; apply last_low, lift_last|now unfold refl_cell]. Qed.
+Lemma bar_low c : low_gaps (fst (bar c)) = low_gaps (fst c).
+Proof. destruct c as [[|B a b g|B a b] x]; reflexivity. Qed.
+Lemma end_low l c : low_gaps (fst c) = true -> low_gaps (fst (end_ l c)) = true.
+Proof. destruct c as [[|B a b g|B a b] x]; cbn [end_ fst low_gaps]; auto. now intros [_ h]%andb_true_iff. Qed.
+Lemma face_low l k c : low_gaps (fst c) = true -> low_gaps (fst (face l k c)) = true.
+Proof. unfold face. induction (cdim c - k) as [|n IH]; cbn [Nat.iter]; auto. intros h. now apply end_low, IH. Qed.
 
 Inductive law : cell -> cell -> Prop :=
 | law_assoc k c d e : composable k c d -> composable k d e -> composable k (join k c d) e -> composable k c (join k d e) ->
@@ -114,6 +123,10 @@ Inductive word : cell -> Prop :=
 Lemma word_last c : last_ctx G = true -> word c -> last_gaps (fst c) = true.
 Proof.
   intros lG. induction 1 as [i A h|u c w IH|c e w IH|k c d cd w IH w' IH']; [exact (last_lookup G i A lG h)|now apply unit_last|now rewrite bar_last|apply join_last].
+Qed.
+Lemma word_low c : (forall i A, lookup G i = Some A -> low_gaps A = true) -> word c -> low_gaps (fst c) = true.
+Proof.
+  intros lG. induction 1 as [i A h|u c w IH|c e w IH|k c d cd w IH w' IH']; [exact (lG i A h)|now apply unit_low|now rewrite bar_low|apply last_low, join_last].
 Qed.
 Inductive word_eq (ok : cell -> Prop) : cell -> cell -> Prop :=
 | eq_refl_ c : word c -> ok c -> word_eq ok c c

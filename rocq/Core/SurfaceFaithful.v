@@ -10,7 +10,7 @@
    [same_value_sound]: it relates terms over contexts of T, with the same value in every
    environment that fits. Core/FreeValue.v proves this for the equality of V_∞. *)
 From Stdlib Require Import Arith.PeanoNat Bool.Bool Lists.List Lia.
-From CaTTExp Require Import Core.Syntax Core.Typing Core.Contract Core.ContractDeep Core.ContractOrder Core.Collapse Core.Words Core.SortedWords Core.SurfaceTheory Core.SurfaceClauses Core.SortedForms.
+From CaTTExp Require Import Core.Syntax Core.Typing Core.Subst Core.Cells Core.CellsTyped Core.Contract Core.ContractDeep Core.ContractOrder Core.Collapse Core.Words Core.SortedWords Core.SurfaceTheory Core.SurfaceClauses Core.SortedForms.
 From CaTTExp Require Surface.Words Surface.TwoSorts Surface.WordTerms Surface.NormalForm Surface.NormalFormSound.
 From CaTTExp Require Import Surface.Values Core.SurfaceValue Core.SurfaceSound Core.SurfaceComposites Core.SurfaceWords Core.SurfaceLinear Core.SurfaceArrows Surface.RenameAtoms.
 Import ListNotations.
@@ -31,6 +31,32 @@ Local Abbreviation ty_home := (ty_home rule_name). Local Abbreviation tm_home :=
 Local Abbreviation args_home := (args_home rule_name). Local Abbreviation head := (head rule_name).
 Local Abbreviation full := (full rule_name). Local Abbreviation valof := (value_of rule_name). Local Abbreviation wordy := (wordy rule_name).
 Local Abbreviation in_T G t A := (inhabited (ok_tm K T G t A)).
+(* The values read a cell through the sphere of a disk, which is its sphere when each
+   gap is the first or the last (Cells.v, sphere_at). A table whose sources have one
+   input gives that (CellsTyped.v, typed_low); a middle gap of a wider table keeps the
+   map's list of inputs, which the values do not read (open-issues.md, S127). *)
+Hypothesis narrow : forall t, width K T t <= 1.
+Section Low.
+Context (P0 : Tm K -> Tm K -> Prop).
+Lemma lookups_low (G : Ctx K) : Typing.ok_ctx K T G -> forall i (A : Ty K), Core.Syntax.lookup G i = Some A -> low_gaps A = true.
+Proof. intros w i A h. apply (typed_low T narrow G A). exact (Subst.typed_type K T G (var i) A w (Typing.ok_var K T G i A h)). Qed.
+Lemma sf_low G (A : Ty K) : sf_ty K T P0 comparable G A -> low_gaps A = true.
+Proof.
+  revert G. induction A as [|B IH t u g|B IH t u]; intros G d; [reflexivity| |inversion d; subst; cbn; eauto].
+  assert (dB : sf_ty K T P0 comparable G B) by (inversion d; assumption). pose proof (IH G dB) as lB. cbn [low_gaps]. rewrite lB, andb_true_r.
+  destruct g as [|[|g]]; [reflexivity|reflexivity|exfalso]. inversion d as [| | |? ? ? ? ? gB]; subst.
+  destruct B as [|B0 t0 u0 g0|B0 t0 u0]; cbn [gap_ok] in gB; try discriminate.
+  destruct B0; [apply Nat.leb_le in gB; pose proof (narrow t0); lia|..];
+    apply Nat.eqb_eq in gB; subst g0; cbn [low_gaps] in lB; apply andb_true_iff in lB as [l _]; discriminate.
+Qed.
+Lemma sf_lookups G : sf_ctx K T P0 comparable G -> forall i (A : Ty K), Core.Syntax.lookup G i = Some A -> low_gaps A = true.
+Proof. induction 1 as [|G B w IH d]; intros i A; cbn [Core.Syntax.lookup]; [discriminate|]. destruct (Nat.eqb i (len G)); [intros [= <-]; exact (sf_low G B d)|apply IH]. Qed.
+End Low.
+Lemma flat_lookups (G : Ctx K) : forall i (A : Ty K), Core.Syntax.lookup (flat_ctx G) i = Some A -> low_gaps A = true.
+Proof.
+  assert (fl : forall A : Ty K, low_gaps (flat_ty A) = true) by (induction A as [|B IH t u|B IH t u]; cbn [flat_ty low_gaps]; auto).
+  induction G as [|G IH B]; cbn [flat_ctx lookup]; [discriminate|]. intros i A. destruct (Nat.eqb i (len (flat_ctx G))); [intros [= <-]; apply fl|apply IH].
+Qed.
 Hypothesis same_value_sound : forall G A B l r, same_value G l r -> in_T G l A -> in_T G r B -> inhabited (ok_ctx K T G) /\ forall e, fits G e -> valof e (A, l) = valof e (B, r).
 
 Lemma head_subst t b D A q s : head t = Some (b, D, A, q) -> head (subst_tm t s) = Some (b, D, A, compose q s).
@@ -71,9 +97,9 @@ Proof.
 Qed.
 
 (* ** Clause (ii): an identity has the filler of its sphere as value *)
-Lemma unit_fill u (c : @Words.cell K) r p : goods r -> tm_home (snd (unit_ rule u c)) r p -> tm_value (snd (unit_ rule u c)) r p = fill p.
+Lemma unit_fill u (c : @Words.cell K) r p : low_gaps (fst c) = true -> goods r -> tm_home (snd (unit_ rule u c)) r p -> tm_value (snd (unit_ rule u c)) r p = fill p.
 Proof.
-  intros g h. destruct (unit_home rule rule_name plain_is u c r (p, tm_value (snd (unit_ rule u c)) r p) g h eq_refl) as (x & _ & e). unfold unit in e. injection e as e1 e2. cbn [fst snd] in *. rewrite e2, e1.
+  intros lc g h. destruct (unit_home rule rule_name plain_is u c r (p, tm_value (snd (unit_ rule u c)) r p) lc g h eq_refl) as (x & _ & e). unfold unit in e. injection e as e1 e2. cbn [fst snd] in *. rewrite e2, e1.
   unfold fill. now rewrite ends_snoc, (proj2 (same_value_iff _ _) eq_refl).
 Qed.
 Lemma trivial_is b (A : Ty K) l s : trivial K rule b A l s = snd (unit_ rule b (subst_ty A s, subst_tm l s)).
@@ -105,7 +131,7 @@ Lemma ends_agree D A l r : ok_ctx K T D -> approx K T P comparable D A l r -> fo
 Proof. intros w a e f. apply (approx_sound T rule_name rule_rows P comparable sound D A l r e); auto. now apply T_ctx. Qed.
 Theorem clauses_sound : clause_sound rule_name (clauses K T same_value rule (context_with K T comparable P) (typed_with K T comparable P) (approx K T P comparable)).
 Proof.
-  intros t u e p c g ht hu. destruct c as [G c d s [wG] eq size|D A l r s [d] rel size|G A B l r s pG pl pr [dl] [dr] same size|G c d s [wG] eq size|D A h s lin [wD] o [dt] [dw] [dw'] size|b D A l r G0 A0 keep s k [wD] _ rel size|b D ls A l r G0 P0 B l0 r0 p0 q s k [wD] _ rel _ size].
+  intros t u e p c g ht hu. destruct c as [G c d s [wG] eq size|D A l r s [d] rel size|G A B l r s pG pl pr [dl] [dr] same size|G c d s [wG] eq size|D A h s lin [wD] o [dt] [dw] [dw'] size|b D A l r G0 A0 keep s k [wD] [dk] rel size|b D ls A l r G0 P0 B l0 r0 p0 q s k [wD] [dk] rel _ size].
   - (* words of arrows *)
     pose proof (out_equal rule G _ _ _ eq) as eq'. rewrite !out_in in eq'. destruct (word_eq_ends rule _ _ _ _ eq') as [[wc (c' & ec & c1 & e1 & [d1])] [wd (d' & ed & d2 & e2 & [d3])]].
     assert (fulls : forall e, fits G e -> forall x, (exists c, x = out_cell c /\ exists c0, c = in_cell c0 /\ typed_with K T comparable P G (snd c0) (fst c0)) -> full e x).
@@ -114,11 +140,11 @@ Proof.
     + intros e' f. split; [|split].
       * apply (fulls e' f). now apply (word_eq_ends rule _ _ _ _ eq').
       * apply (fulls e' f). now apply (word_eq_ends rule _ _ _ _ eq').
-      * apply (word_eq_value rule rule_name T plain_is rows plain name_refl (flat_ctx G) _ e' _ _ (fits_good rule_name _ _ f) (fulls e' f) eq').
-    + apply rigid_wordy. exact (word_wordy rule rule_name T plain_is rows plain name_refl _ _ wc).
-    + apply rigid_wordy. exact (word_wordy rule rule_name T plain_is rows plain name_refl _ _ wd).
+      * apply (word_eq_value rule rule_name T plain_is rows plain name_refl (flat_ctx G) _ e' _ _ (flat_lookups G) (fits_good rule_name _ _ f) (fulls e' f) eq').
+    + apply rigid_wordy. exact (word_wordy rule rule_name T plain_is rows plain name_refl _ _ (flat_lookups G) wc).
+    + apply rigid_wordy. exact (word_wordy rule rule_name T plain_is rows plain name_refl _ _ (flat_lookups G) wd).
   - (* a coherence u → v, over a context without ≡ *)
-    assert (w : ok_ctx K T D) by now inversion d. rewrite one_subst in hu |- *. pose proof (unit_fill true _ e p g hu) as v. cbn [unit_] in v. rewrite v.
+    assert (w : ok_ctx K T D) by now inversion d. rewrite one_subst in hu |- *. pose proof (unit_fill true (subst_ty A s, subst_tm l s) e p ltac:(pose proof (typed_low T narrow D _ (Subst.typed_type K T D _ _ w d)) as lw; cbn [low_gaps fst] in lw |- *; rewrite low_subst; exact (proj2 (proj1 (andb_true_iff _ _) lw))) g hu) as v. cbn [unit_] in v. rewrite v.
     exact (coherence_fill (coh D (arr A l r) s) true true D A l r s e p eq_refl g ht (ends_agree D A l r w rel)).
   - (* pure terms *)
     destruct (same_value_sound G A B l r same (inhabits dl) (inhabits dr)) as [[w] val]. pose proof (T_ctx K T P comparable G w) as w'.
@@ -130,9 +156,9 @@ Proof.
     destruct (word_eq_ends rule _ _ _ _ eq) as [[wc [dc]] [wd [dd]]]. destruct c as [A c], d as [B d]. cbn [fst snd] in *.
     apply (instance_sound G A B c d s e p); auto.
     + intros e' f. split; [now apply (typed_full G)|]. split; [now apply (typed_full G)|].
-      apply (word_eq_value rule rule_name T plain_is rows plain name_refl G _ e' _ _ (fits_good rule_name _ _ f)) with (2 := eq). intros [A' c'] [d']. now apply (typed_full G).
-    + apply rigid_wordy. exact (word_wordy rule rule_name T plain_is rows plain name_refl _ _ wc).
-    + apply rigid_wordy. exact (word_wordy rule rule_name T plain_is rows plain name_refl _ _ wd).
+      apply (word_eq_value rule rule_name T plain_is rows plain name_refl G _ e' _ _ (sf_lookups P G wG) (fits_good rule_name _ _ f)) with (2 := eq). intros [A' c'] [d']. now apply (typed_full G).
+    + apply rigid_wordy. exact (word_wordy rule rule_name T plain_is rows plain name_refl _ _ (sf_lookups P G wG) wc).
+    + apply rigid_wordy. exact (word_wordy rule rule_name T plain_is rows plain name_refl _ _ (sf_lookups P G wG) wd).
   - (* an unbiased composite over a linear pasting context *)
     pose proof (T_ctx K T P comparable D wD) as cD. pose proof (over_head D A h o) as hh. pose proof (tree_wordy rule rule_name T plain_is rows plain name_refl D _ (proj2 (proj1 (andb_true_iff _ _) lin))) as ww.
     apply (instance_sound D A A h (snd (tree_word K rule D (tree_of (dims D)))) s e p); auto.
@@ -144,9 +170,9 @@ Proof.
     + right. eauto.
     + now apply rigid_wordy.
   - (* the coherence rule, first form *)
-    rewrite trivial_is in hu |- *. rewrite (unit_fill b _ e p g hu). apply (coherence_fill _ true b D A l r s e p); auto; [subst k; cbn; now rewrite plain_is|now apply ends_agree].
+    rewrite trivial_is in hu |- *. rewrite (unit_fill b (subst_ty A s, subst_tm l s) e p ltac:(cbn [fst]; rewrite low_subst; pose proof (typed_low T narrow D _ (Subst.typed_type K T D _ _ wD dk)) as lw; destruct b; cbn [between low_gaps] in lw; [exact (proj2 (proj1 (andb_true_iff _ _) lw))|exact lw]) g hu). apply (coherence_fill _ true b D A l r s e p); auto; [subst k; cbn; now rewrite plain_is|now apply ends_agree].
   - (* and second form *)
-    rewrite trivial_is in hu |- *. rewrite (unit_fill b _ e p g hu). apply (coherence_fill _ false b D A l r s e p); auto; [subst k; cbn; now rewrite via_is|now apply ends_agree].
+    rewrite trivial_is in hu |- *. rewrite (unit_fill b (subst_ty A s, subst_tm l s) e p ltac:(cbn [fst]; rewrite low_subst; pose proof (typed_low T narrow D _ (Subst.typed_type K T D _ _ wD dk)) as lw; destruct b; cbn [between low_gaps] in lw; [exact (proj2 (proj1 (andb_true_iff _ _) lw))|exact lw]) g hu). apply (coherence_fill _ false b D A l r s e p); auto; [subst k; cbn; now rewrite via_is|now apply ends_agree].
 Qed.
 End Level.
 Local Abbreviation level := (level K T comparable same_value rule).
@@ -176,40 +202,50 @@ Lemma composable_of (v w : TwoSorts.word (Atom := variable_of G)) : composites (
 Proof.
   cbn [TwoSorts.erase NormalFormSound.composites]. intros (cv & cw & pv & pw). rewrite <- (term_dim rule T rows plain name_refl G v cv) in pv. rewrite <- (term_dim rule T rows plain name_refl G w cw) in pw. unfold SortedWords.composable. lia.
 Qed.
-Lemma term_wordy (w : TwoSorts.word (Atom := variable_of G)) : composites (TwoSorts.erase w) -> wordy (snd (term_of rule G w)).
+(* The words over a context of low gaps are of low gaps (SortedWords.v, word_low) *)
+Lemma term_low (lG : forall i (A : Ty K), Core.Syntax.lookup G i = Some A -> low_gaps A = true) (w : TwoSorts.word (Atom := variable_of G)) : low_gaps (fst (term_of rule G w)) = true.
+Proof.
+  induction w as [x|w IH|w IH|a IHa b IHb|w IH]; cbn [term_of].
+  - destruct x as [i lt]. unfold typed_var, entry_of. cbn [fst proj1_sig]. destruct (Core.Syntax.lookup G i) eqn:e; [exact (lG i _ e)|reflexivity].
+  - exact (unit_low rule true _ IH).
+  - exact (unit_low rule false _ IH).
+  - apply last_low, join_last.
+  - now rewrite bar_low.
+Qed.
+Lemma term_wordy (lG : forall i (A : Ty K), Core.Syntax.lookup G i = Some A -> low_gaps A = true) (w : TwoSorts.word (Atom := variable_of G)) : composites (TwoSorts.erase w) -> wordy (snd (term_of rule G w)).
 Proof.
   induction w as [x|w IH|w IH|a IHa b IHb|w IH]; intros cp.
   - exact I.
-  - apply (unit_wordy rule rule_name plain_is true). now apply IH.
-  - apply (unit_wordy rule rule_name plain_is false). now apply IH.
+  - apply (unit_wordy rule rule_name plain_is true _ (term_low lG w)). now apply IH.
+  - apply (unit_wordy rule rule_name plain_is false _ (term_low lG w)). now apply IH.
   - pose proof (composable_of a b cp) as on. cbn [term_of]. apply (joins_wordy rule rule_name T plain_is rows plain name_refl _ _ _ on). destruct cp as (ca & cb & _). now split; [apply IHa|apply IHb].
-  - apply (bar_wordy rule rule_name plain_is). now apply IH.
+  - apply (bar_wordy rule rule_name plain_is _ (term_low lG w)). now apply IH.
 Qed.
 (* In the generic environment, a word has its normal form as value *)
-Theorem word_value (w : TwoSorts.word (Atom := variable_of G)) z : composites (TwoSorts.erase w) -> has (generic_env G) (term_of rule G w) z -> snd z = map_value generic_of (nf (TwoSorts.erase w)).
+Theorem word_value (lG : forall i (A : Ty K), Core.Syntax.lookup G i = Some A -> low_gaps A = true) (w : TwoSorts.word (Atom := variable_of G)) z : composites (TwoSorts.erase w) -> has (generic_env G) (term_of rule G w) z -> snd z = map_value generic_of (nf (TwoSorts.erase w)).
 Proof.
   pose proof (fits_good rule_name _ _ (generic_fits rule_name G)) as g. revert z. induction w as [x|w IH|w IH|a IHa b IHb|w IH]; intros z cp h.
   - destruct h as ((c & e & fc) & v & d & _). cbn [term_of typed_var snd] in v. destruct (var_value rule_name _ _ _ _ e fc) as [v' _]. rewrite v, v'. rewrite (generic_entry rule_name G _ _ e). cbn [TwoSorts.erase NormalForm.nf].
     rewrite (map_leaf generic_of adim SurfaceValue.adim x (generic_of_dim x)). assert (dc : Values.cdim c = dim (entry_of G (proj1_sig x))) by (unfold Values.cdim in *; rewrite fc; exact d). rewrite dc. reflexivity.
-  - destruct (unit_has rule rule_name plain_is true _ _ _ g h) as (y & hy & ->). cbn. f_equal. now apply IH.
-  - destruct (unit_has rule rule_name plain_is false _ _ _ g h) as (y & hy & ->). cbn. f_equal. now apply IH.
+  - destruct (unit_has rule rule_name plain_is true _ _ _ (term_low lG w) g h) as (y & hy & ->). cbn. f_equal. now apply IH.
+  - destruct (unit_has rule rule_name plain_is false _ _ _ (term_low lG w) g h) as (y & hy & ->). cbn. f_equal. now apply IH.
   - pose proof (composable_of a b cp) as on. cbn [term_of] in h. destruct (joins rule rule_name T plain_is rows plain name_refl _ _ _ _ _ g on h) as (x & y & hx & hy & _ & ->). destruct cp as (ca & cb & _).
     rewrite join_top by exact (on_values rule_name _ _ _ _ _ _ hx hy on). cbn [TwoSorts.erase NormalForm.nf]. rewrite map_cmp. f_equal; [now apply IHa|now apply IHb].
-  - apply (bar_has rule rule_name plain_is _ _ _ g) in h. now apply IH.
+  - apply (bar_has rule rule_name plain_is _ _ _ (term_low lG w) g) in h. now apply IH.
 Qed.
 (* Typed words that are ≈ have one normal form *)
 Local Abbreviation typed_word w := (inhabited (sf_tm K T surface comparable G (snd (term_of rule G w)) (fst (term_of rule G w)))).
 Theorem surface_words (v w : TwoSorts.word (Atom := variable_of G)) A : inhabited (sf_ctx K T surface comparable G) -> composites (TwoSorts.erase v) -> composites (TwoSorts.erase w) -> typed_word v -> typed_word w ->
   approx K T surface comparable G A (snd (term_of rule G v)) (snd (term_of rule G w)) -> nf (TwoSorts.erase v) = nf (TwoSorts.erase w).
 Proof.
-  intros [cG] cv cw [dv] [dw] a. pose proof (generic_fits rule_name G) as f. pose proof (fits_good rule_name _ _ f) as g. pose proof (surface_sound G A _ _ _ cG a f) as e.
+  intros [cG] cv cw [dv] [dw] a. pose proof (sf_lookups surface G cG) as lG. pose proof (generic_fits rule_name G) as f. pose proof (fits_good rule_name _ _ f) as g. pose proof (surface_sound G A _ _ _ cG a f) as e.
   assert (ends : inhabited (sf_tm K T surface comparable G (snd (term_of rule G v)) A) /\ inhabited (sf_tm K T surface comparable G (snd (term_of rule G w)) A)).
   { revert a. generalize (snd (term_of rule G v)) as t. generalize (snd (term_of rule G w)) as u. clear. intros u t a. induction a as [t d|t u v d one rest IH]; [now split|]. split; [exact d|apply IH]. }
   destruct ends as [[av] [aw]]. pose proof (fun t B d => typed_full surface surface_clauses G B t (generic_env G) cG d f) as homes.
   pose proof (homes _ _ dv) as hv. pose proof (homes _ _ dw) as hw. destruct (homes _ _ av) as [_ hv']. destruct (homes _ _ aw) as [_ hw'].
-  apply (map_injective generic_of generic_of_injective). rewrite <- (word_value v _ cv (full_has rule_name _ (term_of rule G v) g hv)), <- (word_value w _ cw (full_has rule_name _ (term_of rule G w) g hw)). unfold value_of. cbn [snd fst] in *.
-  assert (ev : ty_value A (generic_env G) = ty_value (fst (term_of rule G v)) (generic_env G)) by exact (wordy_one rule_name _ _ _ _ (term_wordy v cv) hv' (proj2 hv)).
-  assert (ew : ty_value A (generic_env G) = ty_value (fst (term_of rule G w)) (generic_env G)) by exact (wordy_one rule_name _ _ _ _ (term_wordy w cw) hw' (proj2 hw)).
+  apply (map_injective generic_of generic_of_injective). rewrite <- (word_value lG v _ cv (full_has rule_name _ (term_of rule G v) g hv)), <- (word_value lG w _ cw (full_has rule_name _ (term_of rule G w) g hw)). unfold value_of. cbn [snd fst] in *.
+  assert (ev : ty_value A (generic_env G) = ty_value (fst (term_of rule G v)) (generic_env G)) by exact (wordy_one rule_name _ _ _ _ (term_wordy lG v cv) hv' (proj2 hv)).
+  assert (ew : ty_value A (generic_env G) = ty_value (fst (term_of rule G w)) (generic_env G)) by exact (wordy_one rule_name _ _ _ _ (term_wordy lG w cw) hw' (proj2 hw)).
   rewrite <- ev, <- ew. exact e.
 Qed.
 End Over.

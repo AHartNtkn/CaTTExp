@@ -18,7 +18,7 @@ Interchange is never identified. That would be wrong already in dimension 3 (`su
 
 A *word* is built from variables, identities, composition and whiskering.
 
-> **Definition.** ≈ is the smallest equivalence relation on expressions typed in T_≈ that is stable under substitutions typed in T_≈, contains (i) and (ii), and is a **typed congruence**: F(a) ≈ F(a′) for every former F, when a and a′ are ≈ in every argument, both sides are typed, and their types are ≈. There are two exceptions. **An index context Θ and its filler table are compared literally**, and (BREP-cone) has the condition of point 2.
+> **Definition.** ≈ is the smallest equivalence relation on expressions typed in T_≈ that is stable under substitutions typed in T_≈, contains (i) and (ii), and is a **typed congruence**: F(a) ≈ F(a′) for every former F, when a and a′ are ≈ in every argument, both sides are typed, and their types are ≈. One more clause makes ≈ exact for pure terms: **(i′)** two pure terms over a context are ≈ if they have the same value in V_∞ (§3.1). By (i) and (ii) alone, ≈-related terms have the same value. Whether the converse holds is not known (point H1 of the second addendum to the reading). The proof below uses values only, so it covers (i′), and nothing depends on the answer. An elaborator may decide less. There are two exceptions. **An index context Θ and its filler table are compared literally**, and (BREP-cone) has the condition of point 2.
 > - **(i)** w ≈ w′ for words, each well typed in T, that are equal by
 >   - (A) associativity of ∗ₖ, for every k,
 >   - (U) units: 1 ∗ₖ x = x = x ∗ₖ 1, and a whiskered identity is an identity,
@@ -38,7 +38,7 @@ Four points that the older texts leave open or state differently:
 
 An index Θ is closed: its boundaries are built from its own variables by coherences (FIL). So nothing in it can change under a substitution, and it can be normalised once, where it is written.
 
-> **Lemma N.** There is an operation nf on index contexts such that nf Θ is an index context of T with the same variables and marks, each boundary of nf Θ is ≈ to that of Θ, and **Θ ≈ Θ′ implies that nf Θ and nf Θ′ are literally equal.**
+> **Lemma N.** There is an operation nf on index contexts such that nf Θ is an index context of T with the same variables and marks, each boundary of nf Θ is ≈ to that of Θ, by (i′), and **Θ ≈ Θ′ implies that nf Θ and nf Θ′ are literally equal.**
 
 *Proof.* Go through the variables in order. Let D be the part of nf Θ built so far. Its free algebra V_∞D is that of the same part of Θ, because the boundaries have the same values. By (P) (§3.1), every value of dimension m has a decorated lift to HD with a prescribed boundary over the boundary of the value. So one can choose, by recursion on the dimension, one lift L(v) for each value v, with boundary L(source v), L(target v), and L(x) = x at the variables. The next variable τ : w → w′ gets the type L(w) → L(w′). This is well typed, because w and w′ have the same boundary values. The result depends only on the values of the boundaries, and these are the same for Θ and Θ′. The condition in (FIL) holds, since lifts are built from coherences. *With multimap entries,* boundaries may also contain planar substitutions. These are atoms for V_∞. Their arguments are normalised first, by recursion on the nesting, and each ≈-class of such atoms is one variable of D. ∎
 
@@ -106,7 +106,7 @@ The proof is an induction over the ≈-classes of atoms, in their order of forma
 
 Let D be a finite *pure computad*: a context whose types are pure terms. Loops, identity boundaries and compound boundaries are allowed. Let HD be its raw terms, and V_∞D the free algebra in which (A), (U), (D₀) and (ii) hold as equations. A *decorated* term is a raw term with a path in V_∞D to a given value.
 
-> **(P)** For every D, HD → UV_∞D is a weak equivalence. So the decorated terms with a given value form a contractible space, also relative to a fixed boundary, and raw substitutions preserve decorations on the nose.
+> **(P)** *Conditional on the inputs of the two answers that it combines, for (A), (U) and for (D₀) (rows 1 and 2 of §4).* For every finite D, HD → UV_∞D is a weak equivalence. So the decorated terms with a given value form a contractible space, also relative to a fixed boundary, and raw substitutions preserve decorations on the nose.
 
 This is §§1–3.1 of the researchers' follow-up to round 6. It gives elaboration and coherence for pure expressions directly: an elaboration of a word is a decorated lift of its value.
 
@@ -187,7 +187,8 @@ The atom F(a°) has the type that T's rule computes, say B_F[a°]. The induction
 
 *Certificates.* In T_≈ a member may be `inst j σ`, whose conclusion is at s_j[σ], where the clause names a cell s′ ≈ s_j[σ]. In T this member may not be moved along the comparison, since an unfinished instance may not stand inside other evidence. So the certificate itself has to be changed. For each template j, with context Θ_j and conclusion "s_j carries Q", add a template j⁺ with context (Θ_j, s″, c), where c : s_j ⇝ s″ is an `inv` cylinder, and with conclusion "s″ carries Q".
 - Its recipe takes the cells of j's recipe along c, by lids. The evidence for them is moved by conj, and is complete.
-- In a clause "∀ δ : Π", δ is moved back along c first.
+- In a clause "∀ δ : Π", let δ₀ be δ moved back along c, with the cylinder ĉ over c from the instance at δ₀ to that at δ. If j has the member `inst k σ(δ)` there, j⁺ has `inst k⁺ (σ(δ₀), s′, ĉ)`. It does not have j's member at δ₀ moved to δ, because the grammar moves members only along displayed limit comparisons.
+- If the conversion changes the base T of Q as well, c is a cylinder of the pair (s, T), and the context of j⁺ has the new base.
 - If j has the member `inst k σ` at a clause, j⁺ has the member `inst k⁺ (σ, s′, c′)`. Here s′ is the cell that the clause of s″ names, and c′ is the comparison of s_k[σ] with s′ that c and the conversion give. The conclusion of k⁺ is at a variable, so after the substitution it is at s′ exactly as written.
 - A `plain` member is moved by conj.
 

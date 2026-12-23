@@ -58,7 +58,7 @@ So the obvious semantic variations all satisfy (EQ-pt). The two variations found
 
 ## 4. What a countermodel must be
 
-*(Corrected, N2.)* A countermodel is a model 𝓜 of K⁻ with a fully faithful mono v : J → W receiving every groupoid point, which is not an equivalence. Then (D)_W fails. The converse does not hold at a single W: (D) can fail at ΣA while (EQ-pt) holds there. So a countermodel to (EQ-pt) is one to (D), and the question is at least as hard as (D) for models of K⁻, the main question of `conjectures/outbox/invertibility-cores-exactness-r6.md`, but not known to be the same.
+*(Corrected, N2.)* A countermodel is a model 𝓜 of K⁻ with a fully faithful mono v : J → W receiving every groupoid point, which is not an equivalence. Then (D)_W fails. The converse does not hold at a single W: (D) can fail at ΣA while (EQ-pt) holds there. So a countermodel to (EQ-pt) is one to (D), and the question is at least as hard as (D) for models of K⁻, the main question of `conjectures/answered/invertibility-cores-exactness-r6-final-prompt-2026-12-22.md`, but not known to be the same.
 
 *What K⁻ adds to r6's eight items.* The kernel has more than r6's axioms: INIT, BREP, (G-abs), FULL with generic-point tests, the `grpd_k` datum with (GRPD-intro) in (GLB) form, and DESC at every level. Of these, the (GLB) form of (GRPD-intro) is a density statement for the property "cells at level ≥ k invertible": invertibility at the globes U ⊗ 𝔻_n implies it everywhere. This is (D) for one specific class of monos, the inclusions of k-cores, and it is why the k-cores T_k come out of (EQ-pt) and the closure theorem. A countermodel must therefore satisfy (GLB)-detection for cell invertibility while failing (D) for general monos. That is a precise shape:
 
@@ -103,7 +103,7 @@ The check proves three new results. I read each step against the spec on main.
 
 ## 7. The researchers' derivation run in weakened models (2026-12-22) [this thread, argument level, unchecked]
 
-The derivation is `conjectures/outbox/invertibility-cores-exactness-r6-eq-pt.md` ("r6-eq-pt" below). Two other threads read it line by line. This section does not. It runs the proof in structures where (EQ-pt) fails or may fail, and names the step that breaks there and the rule whose absence breaks it. If a structure satisfied every rule the proof uses and (EQ-pt) still failed, the proof would be wrong. No such structure appears below.
+The derivation is `conjectures/answered/invertibility-cores-exactness-r6-eq-pt-2026-12-22.md` ("r6-eq-pt" below). Two other threads read it line by line. This section does not. It runs the proof in structures where (EQ-pt) fails or may fail, and names the step that breaks there and the rule whose absence breaks it. If a structure satisfied every rule the proof uses and (EQ-pt) still failed, the proof would be wrong. No such structure appears below.
 
 ### 7.1 In 𝒞_M (modules over (ℤ, ≤), review §7.2)
 

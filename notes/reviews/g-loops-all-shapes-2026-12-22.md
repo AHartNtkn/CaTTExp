@@ -118,12 +118,14 @@ Step 3 is the argued step. It is PR 2343's step 2 for every shape at once. It is
 - **B-3 is not met as worded.** B-3 asks that every factor of Π(h) other than p_X carry its partner's leg among its arguments. ι_S and ι_T can fail this.
   - *Example.* Index dimension ≥ 3, with an index variable a whose boundary contains two index cells β and δ, side by side inside one hom, written right-first by the user.
   - Then ι_S interchanges β and δ. It has no leg among its arguments.
-  - At γ with β ↦ 1, ι_S becomes ≈ 1 while a's node survives.
+  - At γ with β ↦ 1, ι_S's interchange becomes trivial while a's node survives. *Correction ("Build comparison cells for closed binders", PR 2473):* ι_S is **not** ≈ 1 there. Clause (ii) never applies to an interchanger, so ι_S stays in the list and is removed only by the scheme's coherence u. It still has no partner leg, which is what B-3 as worded asks for, so the point stands.
 - **Why this does not break Lemma B: (B-3′) [argued here].** Restate B-3 as: *each factor of Π(h) other than p_X is either h-local (a coherence head over the scheme of h, determined by the instance of h alone) or carries its partner's leg among its arguments.*
   - An h-local factor collapses under γ exactly when the same factor collapses at every other occurrence of the same instance of h. So the reduced lists of P(w) and P(w′) drop the same h-local factors at nodes with the same occurrence.
   - The node keeps its anchor p_X, which never collapses. So the place-based matching of B-2 is unaffected.
   - The reviewer's failure case, a face-matching coherence whose arguments all become units, is partner-dependent. That case is the one B-3′ still covers by its second clause.
-- **So (LF) with (N′) and B-3′ holds.** *To check by the B-3 reviewer:* that B-3′ suffices for Lemma B.
+- **So (LF) with (N′) and B-3′ holds.** *Confirmed by the B-3 reviewer* (`g-loops-structure-check-2026-12-22.md` §9, PR 2473), with two points made explicit:
+  - **(a) The two kinds stay apart after γ.** Partner factors carry legs, which never collapse; h-local factors do not. Lemma B's count uses only partner factors.
+  - **(b) Regrouped instances.** When w and w′ have different instances at a matched node, for example after (A) or (D₀) regroups it, their h-local factors are **not** matched one by one. They go to the comparison for that node over S_h, which is (Red) step 3.
 
 ### 5.3 Tr_n and coTr_n: actual chosen cells against (N_S)
 
@@ -195,12 +197,15 @@ The argument has four steps.
 1. **Survival depends only on (h, γ).**
    - A top leaf dies exactly when its index cell goes to a unit.
    - A tagged separator dies exactly when a partner block dies. This is B-3′'s second clause: the partner's leg is among its arguments.
-   - An h-local atom's collapse is a function of h[γ].
+   - An h-local atom's fate is a function of h[γ]. It is not ≈ 1 by clause (ii), which never applies to an interchanger; it is removed by u, and the removal depends only on h[γ].
    - By Lemma T′, which nodes survive depends only on π_γ.
 2. **Anchors.**
    - Every surviving leaf determines its node's instance h[γ] up to ≈: a top leaf by its generator and labels, a separator by its tag and supports, an h-local atom by its head.
    - Nodes stand in index order (Lemma T′, with step 1 of §1). So equal reduced lists give the same sequence of surviving node instances.
-3. **Within a node,** the surviving leaves are a function of (h[γ], γ), by step 1. So two nodes with the same instance and the same γ have the same surviving leaves, in the same places. This is where B-3′ replaces B-3: the place-based matching of B-2 never pairs leaves across different instances.
+3. **Within a node.** The surviving leaves are a function of (h[γ], γ), by step 1.
+   - When w and w′ have the *same* instance at a matched node, they have the same surviving leaves, in the same places.
+   - When the instances *differ*, for example after (A) or (D₀) regroups the node, only the top leaves and the partner factors are matched. This is (a) of PR 2473: Lemma B's count uses only partner factors. The h-local factors go to the comparison over S_h, which is (Red) step 3, as in (b).
+   - This is where B-3′ replaces B-3.
 4. **Labels.**
    - Aligned top leaves carry whisker labels. By (LF) and Proposition C, each label is the left-first linearization of an ≈-related index subterm, so aligned labels are ≈-equal.
    - This holds **inside one hom**. Across objects, see §7.

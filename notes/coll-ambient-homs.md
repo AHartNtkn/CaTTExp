@@ -13,6 +13,6 @@
 - *C1.* Both presentations of D(K) as a single comma are equivalent to the defining limit. The extension map is, up to the associator, the map of Lemma C in each presentation, so it preserves both structures. Its restriction to K′ is Φ₁, and the free property pins it down.
 - *Inputs.* (h), (u) and (n) are ambient facts, and (h) includes naturality in cospan morphisms. C3 (bimodules over Δ^op_{/[1]}) and C4 (monadicity) are citations.
 
-So §2 of the collage answer, `conjectures/outbox/invertibility-cores-exactness-r6-collage.md`, is a proof in every dimension at argument level, cell case included: a k-cell is the case of maps for Z ⊗ Dᵏ. It can be cited in `collage-rule.md` §2 as a second soundness route for (COLL).
+So §2 of the collage answer, `conjectures/answered/invertibility-cores-exactness-r6-collage-2026-12-22.md`, is a proof in every dimension at argument level, cell case included: a k-cell is the case of maps for Z ⊗ Dᵏ. It can be cited in `collage-rule.md` §2 as a second soundness route for (COLL).
 
 *The first proof here* (Lemma H and Proposition P, an induction specific to the extension map) was checked as correct once its orientation was fixed: the legs alternate between D and its mirror D^∨ with period 2 (PR 2342 §1A; PR 2353). It is replaced by Lemma C, which is stronger and does not depend on the orientation. Its text is in the history of this file (PR 2327, PR 2353).

@@ -156,6 +156,23 @@ P(coh_{Q,B}[γ])   := Π(Q, B)[Cone(γ)]
 ```
 where Cone(γ) sends q ↦ γ(q), c ↦ c, p_q ↦ P(γ(q)), and Π(Q, B) is a cell of Cone(Q; c) of type P(τc₀) → T_{c₀}, for c₀ = coh_{Q,B}[id]. Π(Q, B) is obtained by RC (§5.1) on the join context Cone(Q; c), through the cut translation that lowers RC by one dimension (cone-over-coherences r2).
 
+**Displayed fillers (FIL) (ledger S99; `notes/displayed-fillers.md`, checked in `notes/reviews/displayed-fillers-check-2026-12-23.md`, PR 2496).** In the kernel, the fillers are **not computed**. Each rule whose type mentions a computed shape takes a *filler table* Φ in its index: a finite list of entries (Q, B) ↦ Π, one for each coherence head. The shape is computed with P_Φ(coh_{Q,B}[γ]) := Φ(Q, B)[Cone(γ)]. This covers Cone here, Tr_n and coTr_n (§5.4.3, keys (Q, B, l) for l a cell of Dⁿ), and Desc^μ (chapter 9, §9.2). RC is the elaborator's way of producing entries, not a kernel step. The premise (FIL) has five clauses:
+1. *Typing.* Φ(Q, B) is a term over Cone(Q; c) of type P_Φ(τc₀) → T_{c₀}. For Tr_n and coTr_n, the entry at (Q, B, l) is a term over the part of the shape that belongs to the closure of l.
+2. *Purity (D1).* An entry is built from variables and coherences only. Its 𝔉-image is then the canonical one.
+3. *Exact closure (D4).* The keys are exactly the heads that occur in the boundaries of Θ and in the types of the entries, and no others. Keys are compared with the variables of Q numbered in order.
+4. *Function.* No two entries have the same key.
+5. *Descent data (D3).* A composite face of Desc^μ is read through the entries for its **heads**, by the same recursion, never through an entry for the face. Its entries also obey the restriction of chapter 9, §9.2, convention (C), on what the pasting is built from.
+
+A missing, impure or ill-typed entry makes the premise fail. Since Θ is closed and keys do not change under substitution, P_Φ is stable under substitution. Two tables give different shapes. They are related by a map of shapes τ, with comparisons θ_w : P_Φ(w) ⇝ P_Φ′(w)[τ], built by recursion on dimension from pure comparisons over S(Q). These are ordinary terms. *Kernel reading of §0.5:* the kernel chooses nothing beyond the formula of §5.4.1 for the type of a leg, which fixes the bracketing of its whiskers once and for all.
+
+**Surface conditions on tables.** The surface's faithfulness argument (Theorem G, `notes/reviews/desc-cocone-route-check-2026-12-22.md` §4.6) uses these, about the elaborator's one global table:
+- (F1) one entry per head;
+- (F1≈, D2) if B ≈ B′, then Φ(Q, B) and Φ(Q, B′) are joined by a decorated comparison over S(Q). This follows from (F2) by Proposition C, since (F2) is deterministic;
+- (F2) every entry satisfies (LF) with (LF-χ) and T-1, and (N′);
+- (D5) the surface uses ≈ inside the values of a shape **only if** its table passes the syntactic check for (F2). Otherwise those values are opaque to ≈, and they are used only through the comparison τ.
+
+Mixed tables meeting these conditions give only null loops (Proposition M of the check, argued).
+
 **Example.** τ : f ∗₀ g ⇒ h: the cone needs P(f ∗₀ g), which is Π(composite) applied to p_f, p_g. Machine-checked.
 
 **Whiskering convention (LF)** (ledger S66; `notes/reviews/g-loops-lemma-o-2026-12-22.md` Proposition C and Example X; `notes/conservativity-reduction.md` §11).
@@ -169,7 +186,13 @@ where Cone(γ) sends q ↦ γ(q), c ↦ c, p_q ↦ P(γ(q)), and Π(Q, B) is a c
   - *Survives substitution.* Π is substituted literally, and I_j(…)[Cone(γ)] is again one coherence head with a substitution, so one atom.
   - *What it gives.* Each whiskering adds at most one extra factor, directly after its block, which is (N). With the intra-hom clause below, it also fixes the order of side-by-side factors.
   - *To check:* the typing of I_j for j ≥ 1 (index dimension ≥ 3), and that the lax orientation puts the factor after the block in every dimension. If it is before, use the mirror clause, but then on one fixed side throughout.
-- *Scope.* (LF) applies to side-by-side pastings **inside one hom**, where interchange is an equation in 𝔉 and coherences are accepted in both directions. Across an object, interchange is directed (§2), so the form is forced by the chosen cell's lax type and is not a convention. *Achievability:* take RC's filler and compose it with intra-hom interchange coherences, which are accepted both ways, to bring its ends to left-first form (`notes/conservativity-reduction.md` §11, argued).
+- *Scope.* (LF) applies to side-by-side pastings **inside one hom**, where interchange is an equation in 𝔉 and coherences are accepted in both directions. Across an object, interchange is directed (§2). The type then fixes which crossings occur, but **not where an interchanger χ stands** relative to the whiskered layers it can pass by naturality, which is an equation in 𝔉 (`notes/reviews/g-loops-all-shapes-2026-12-22.md` §7, PR 2474). Hence the position rule:
+  - **(LF-χ)** Every across-object interchanger stands **as late as possible**, after every whiskered layer it can pass by naturality. Equivalently, those layers are whiskered by the source form of the crossing.
+  - **(T-1) Tie-break.** Two across-object interchangers that can each pass the other by naturality are ordered **inside-out**, by the nesting of their crossings in the tree, and **left-first** among crossings that are not nested (`notes/reviews/tr-actual-choice-and-late-rule-check-2026-12-23.md` §2).
+  - (LF-χ) with (T-1) is deterministic on the chosen cell's tree and stable under putting P(X) in for p_X, so Proposition C applies.
+  - It is met by **choosing** the filler with each χ late, which RC can do since the composite is a filler of the same type. No conjugation is needed.
+
+  *Achievability:* take RC's filler F_LF : S_LF → T_LF, and compose it with intra-hom interchange coherences ι_S : S → S_LF and ι_T : T_LF → T, which are accepted both ways. Choose F_LF with each χ late, in the order of (T-1) (`notes/conservativity-reduction.md` §11, argued; checked with a typing fix in PR 2450).
 - *What it says.* Every chosen cell of every shape (Π(Q, B) here; Tr_n's N fillers and coTr_n's decorations H_{Q,B,l} of §5.4.3, both chosen directly; Desc^μ's chosen pastings, chapter 9 §9.2 convention (C)) writes each whisker by an intra-hom pasting of side-by-side cells in one canonical form: the **left-first linearization**. Cocone := O(Cone(O–)) is defined by duality, so its chosen cells are the **O-images** of left-first cells, which are right-first in the odd directions (`notes/reviews/g-loops-all-shapes-2026-12-22.md` §2). coTr_n is not: in L it is a decoration whose H's are chosen directly (§5.4.3), so (LF) applies to them left-first (same note, §5.3). Proposition C needs only one deterministic convention for each shape, so this changes nothing else. The top cells of the pasting are listed in the order of the leftmost-first traversal of the pasting tree. For example, for α : f ⇒ f′ and β : g ⇒ g′ side by side, the form is (α ▹ g) ∗₁ (f′ ◃ β), never (f ◃ β) ∗₁ (α ▹ g′).
 - *Why it costs the user nothing.*
   - Π is computed by the kernel's own algorithm (RC on Cone(Q; c), once per pair (Q, B)), and so are the H's and Desc^μ's pastings. A user never supplies one, so nothing a user writes changes.

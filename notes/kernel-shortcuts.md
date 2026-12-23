@@ -12,7 +12,7 @@ These have a checked derivation, or are only a second name, and no kernel rule h
 
 | Item | Derivation | Checked |
 |---|---|---|
-| (EQ-pt), with `eqpt` evidence | `conjectures/outbox/invertibility-cores-exactness-r6-eq-pt.md`. It uses (GLB) in (MIX-intro), (FIB-tr) and (tr-cc), which therefore carry its strength | `eq-pt-derivation-check-first-reader`, `eq-pt-derivation-check-a` |
+| (EQ-pt), with `eqpt` evidence | `eq-pt-derivation.md` (from `conjectures/answered/invertibility-cores-exactness-r6-eq-pt-2026-12-22.md`). It uses (GLB) in (MIX-intro), (FIB-tr) and (tr-cc), which therefore carry its strength | `eq-pt-derivation-check-first-reader`, `eq-pt-derivation-check-a` |
 | (INV-pt) | from (EQ-pt), `collage-rule.md` §5 | `collage-rule-check` §6 |
 | (CYL-ind) on telescopes | from (CYL-ind) at one entry, `cylinder-induction.md` §1.1 | `cylinder-induction-prop0-second-check`, `object-mark-certificates-check` §8 |
 | `conj` evidence for `ps` and for schemes, (S-conj) | an instance of ind, spec §3.9 | PR 1741, `kernel-soundness-39-7-check` |

@@ -61,9 +61,7 @@ Example monoid_rec_typed : checks Emon mrec (arr star Mon (var 0)) = true.
 Proof. vm_compute. reflexivity. Qed.
 (* The cell of (lift) at m, (S(1) ; m)⟨rec⟩ ≡ S(rec) ; σ. Its right end is σ ∘ (rec, rec):
    rec put by planar substitution (mm_psub) into the first place of σ and then into the
-   second. At a list source no usual form m ; rec ≡ … is derived, so [usual_lift_cell] is
-   the cell of (lift) itself, and [monoid_cell] checks that the row's type is a type and
-   the cell has it, so that the planar substitutions are typed *)
+   second. [monoid_cell_end] checks that the row's type has that end. *)
 Definition psub2 i cur Z f g := psub_at m_mm i 2 cur [Mon; Mon] Z f g.
 Definition rec_rec := psub2 1 [Mon; var 0] (var 0) (psub2 0 [var 0; var 0] (var 0) (var 1) mrec) mrec.
 Definition mcell_row := st_rows m_st m_rule bare_same Kernel.multimap (mk_st s_lift_cell true 0 1) (d_ctx Emon [] d_nil).
@@ -71,21 +69,28 @@ Example monoid_cell_end : match mcell_row with
   | Some r => match result r with eqv B _ b => eqb_ty K bare_same B (arr star MM (var 0)) && eqb_tm K bare_same b rec_rec | _ => false end
   | None => false end = true.
 Proof. vm_compute. reflexivity. Qed.
-Example monoid_cell : match mcell_row with
-  | Some r => checks Emon (usual_lift_cell m_st m_rule bare_same Kernel.multimap true 0 1 (d_ctx Emon [] d_nil)) (result r)
-  | None => false end = true.
+(* The cell in its usual form, m ; rec ≡ (rec, rec) ; σ, derived at the list source: S(1) ; m
+   is m with 1 in both places, ≡ m by a planar coherence (Structures.v, [list_unit]). It is
+   not the raw cell of (lift), so the planar substitutions are typed in a cell that is not
+   the row's *)
+Definition mcell := usual_lift_cell m_st m_rule bare_same Kernel.multimap true 0 1 (d_ctx Emon [] d_nil).
+Definition musual a := eqv (arr star MM (var 0)) (comp MM Mon mon_m (var 0) mrec) a.
+Example monoid_cell : checks Emon mcell (musual rec_rec) = true.
+Proof. vm_compute. reflexivity. Qed.
+Example monoid_cell_not_raw : match mcell_row with
+  | Some r => checks Emon mcell (result r) | None => true end = false.
 Proof. vm_compute. reflexivity. Qed.
 (* with rec put into the first place only, the type is not the cell's *)
-Example monoid_one_place_refused : match mcell_row with
-  | Some r => match result r with eqv B a _ =>
-      checks Emon (usual_lift_cell m_st m_rule bare_same Kernel.multimap true 0 1 (d_ctx Emon [] d_nil))
-        (eqv B a (psub2 0 [var 0; var 0] (var 0) (var 1) mrec)) | _ => true end
-  | None => true end = false.
+Example monoid_one_place_refused : checks Emon mcell (musual (psub2 0 [var 0; var 0] (var 0) (var 1) mrec)) = false.
 Proof. vm_compute. reflexivity. Qed.
 (* (unit): rec at m is the identity *)
 Example monoid_unit : checks empty (usual_unit m_st m_rule bare_same Kernel.multimap true 0 0 (d_ctx Emon [] d_nil))
   (eqv (arr star Mon Mon) (hd s_lift 0 0 Emon (subs [Mon; mon_m])) (one Mon)) = true.
 Proof. vm_compute. reflexivity. Qed.
+
+(* The cell of (lift) at the entry i, and the context it is over *)
+Definition uc f q i E := usual_lift_cell m_st m_rule bare_same Kernel.multimap f q i (d_ctx E [] d_nil).
+Definition ar f q i E := match st_rows m_st m_rule bare_same Kernel.multimap (mk_st s_lift_cell f q i) (d_ctx E [] d_nil) with Some r => arity r | None => empty end.
 
 (* ---- A last entry from a list: ν(X; m : (X, I ▸ X)) over I ----
    For a last signature the list has one carrier and fixed objects elsewhere *)
@@ -99,9 +104,16 @@ Example act_m_typed : checks (ctx [star]) (hl s_gen 1 2 Eact (ids 1))
 Proof. vm_compute. reflexivity. Qed.
 Example act_lift_typed : checks Eact (hl s_lift 1 1 Eact (ids 3)) (arr star (var 1) Act) = true.
 Proof. vm_compute. reflexivity. Qed.
-Example act_cell : match st_rows m_st m_rule bare_same Kernel.multimap (mk_st s_lift_cell false 1 2) (d_ctx Eact [] d_nil) with
-  | Some r => checks (arity r) (usual_lift_cell m_st m_rule bare_same Kernel.multimap false 1 2 (d_ctx Eact [] d_nil)) (result r)
-  | None => false end = true.
+(* Its cell of (lift) in the usual form σ ; [σ] ≡ [σ]⟪I⟫ ; m_ν, with [σ] put into the first place
+   of m_ν by planar substitution: at the list source ⟪X, I⟫, S(1) ; σ ≡ σ by [list_unit] *)
+Definition XIa := former (m_mm (mm_list 0)) d_nil (subs [var 1; var 0]).
+Definition alift := hl s_lift 1 1 Eact (ids 3).
+Definition act_m := hl s_gen 1 2 Eact (ids 1).
+Definition act_usual b := eqv (arr star XIa Act) (comp XIa (var 1) (var 2) Act alift) b.
+Example act_cell : checks (ar false 1 2 Eact) (uc false 1 2 Eact) (act_usual (psub_at m_mm 0 2 [Act; var 0] [var 1; var 0] Act act_m alift)) = true.
+Proof. vm_compute. reflexivity. Qed.
+Example act_cell_not_raw : match st_rows m_st m_rule bare_same Kernel.multimap (mk_st s_lift_cell false 1 2) (d_ctx Eact [] d_nil) with
+  | Some r => checks (arity r) (uc false 1 2 Eact) (result r) | None => true end = false.
 Proof. vm_compute. reflexivity. Qed.
 (* the carrier on the other side, (I, X ▸ X), is a last entry too *)
 Example act_left_formed : checks (ctx [star]) (hl s_form 1 1 (ctx [star; star; mh [0; 1] 1]) (ids 1)) star = true.
@@ -129,8 +141,6 @@ Example coal_lift_typed : checks Ecoal (hl s_lift 1 1 Ecoal (ids 3)) (arr star (
 Proof. vm_compute. reflexivity. Qed.
 (* The cell of (lift) in its usual form, σ_c ; T([σ]) ≡ [σ] ; c_ν, with T([σ]) = [σ] ⊗ V := 1⟨[σ]⟩
    by (nat) at the target X ⊗ V ([shat]), derived from the cell of (lift) by (nat-β) at T's index *)
-Definition uc f q i E := usual_lift_cell m_st m_rule bare_same Kernel.multimap f q i (d_ctx E [] d_nil).
-Definition ar f q i E := match st_rows m_st m_rule bare_same Kernel.multimap (mk_st s_lift_cell f q i) (d_ctx E [] d_nil) with Some r => arity r | None => empty end.
 Definition th f q E (src tgt : Sub K) (t : Tm K) := match shat m_st bare_same Kernel.multimap q E src tgt
   (fun k => former (m_st (mk_st s_lift f q k)) (d_ctx E [] d_nil) (ids (len E))) (fun d => former (m_st (mk_st s_lift_cell f q d)) (d_ctx E [] d_nil) (ids (len E))) t
   with Some h => h | None => var 0 end.
@@ -168,6 +178,40 @@ Example alg_cell : checks (ar true 1 2 Ealg) (uc true 1 2 Ealg) (eqv (arr star (
   (comp (tenAt Alg (var 0)) (tenAt (var 1) (var 0)) algS (var 1) (var 2))) = true.
 Proof. vm_compute. reflexivity. Qed.
 Example alg_morphisms : checks (ncx m_st m_rule bare_same Kernel.multimap 1 Ealg 3) (unit_ star (var 0)) (arr star (var 0) (var 0)) = true.
+Proof. vm_compute. reflexivity. Qed.
+(* A list source with a former applied to carriers in one place and the carrier in the other:
+   μ(X; a : (X ⊗ V, X ▸ X)) over V. Its cell of (lift) in the usual form a_μ ; [σ] ≡ S([σ]) ; σ_a,
+   where S([σ]) puts [σ] ⊗ V := 1⟨[σ]⟩ into the first place and [σ] into the second. S(1) ; σ_a
+   puts 1⟨1_σ⟩ into the first place, moved to 1 by (nat-β) and then to the identity of the
+   planar coherence ([list_unit], [kcell]) *)
+Definition Ltv := former (m_mm (mm_list 0)) d_nil (subs [tenAt (var 1) (var 0); var 1]).
+Definition Eal := ctx [star; star; arr star Ltv (var 1)].
+Definition Al := hd s_form 1 1 Eal (ids 1).
+Definition al_lift := hd s_lift 1 1 Eal (ids 3).
+Definition alS := th true 1 Eal (gen_sub m_st true 1 (d_ctx Eal [] d_nil) Eal) (ids 3) (tenAt (var 1) (var 0)).
+Definition Lal := former (m_mm (mm_list 0)) d_nil (subs [tenAt Al (var 0); Al]).
+Definition al_right := psub_at m_mm 1 2 [tenAt Al (var 0); var 1] [tenAt Al (var 0); Al] (var 1)
+  (psub_at m_mm 0 2 [tenAt (var 1) (var 0); var 1] [tenAt Al (var 0); Al] (var 1) (var 2) alS) al_lift.
+Example al_formed : checks (ctx [star]) Al star = true.
+Proof. vm_compute. reflexivity. Qed.
+Example al_cell : checks (ar true 1 2 Eal) (uc true 1 2 Eal)
+  (eqv (arr star Lal (var 1)) (comp Lal Al (hd s_gen 1 2 Eal (ids 1)) (var 1) al_lift) al_right) = true.
+Proof. vm_compute. reflexivity. Qed.
+(* a fixed object between two places of the carrier: μ(X; a : (X, V, X ▸ X)) over V *)
+Definition Lxvx := former (m_mm (mm_list 1)) d_nil (subs [var 1; var 0; var 1]).
+Definition Exvx := ctx [star; star; arr star Lxvx (var 1)].
+Definition Mx := hd s_form 1 1 Exvx (ids 1).
+Definition mx_lift := hd s_lift 1 1 Exvx (ids 3).
+Definition Lmx := former (m_mm (mm_list 1)) d_nil (subs [Mx; var 0; Mx]).
+Definition mx_right := psub_at m_mm 2 3 [Mx; var 0; var 1] [Mx; var 0; Mx] (var 1)
+  (psub_at m_mm 0 3 [var 1; var 0; var 1] [Mx; var 0; Mx] (var 1) (var 2) mx_lift) mx_lift.
+Example xvx_cell : checks (ar true 1 2 Exvx) (uc true 1 2 Exvx)
+  (eqv (arr star Lmx (var 1)) (comp Lmx Mx (hd s_gen 1 2 Exvx (ids 1)) (var 1) mx_lift) mx_right) = true.
+Proof. vm_compute. reflexivity. Qed.
+(* the right end with [σ] in the first place only is not the cell's type *)
+Example xvx_one_place_refused : checks (ar true 1 2 Exvx) (uc true 1 2 Exvx)
+  (eqv (arr star Lmx (var 1)) (comp Lmx Mx (hd s_gen 1 2 Exvx (ids 1)) (var 1) mx_lift)
+     (psub_at m_mm 0 3 [var 1; var 0; var 1] [Mx; var 0; Mx] (var 1) (var 2) mx_lift)) = false.
 Proof. vm_compute. reflexivity. Qed.
 (* Refused: the former at a parameter that is not open (I of ν(X; m : (X, I ▸ X)) is in a
    source of a last entry, so Act is contravariant in it); such a target in a first

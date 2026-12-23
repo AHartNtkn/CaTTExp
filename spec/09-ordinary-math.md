@@ -217,7 +217,7 @@ A k-cell of E is *distinguished* if it is in the essential image of the lift str
 
 *Why the marked clause.* Over L a left adjoint in the ambient is a lax adjunction, which gives hom-wise adjunctions, not equivalences, and does not determine ℓ: in strict 2-categories with lax transformations, E → ⊤ for a four-arrow E has two non-isomorphic left adjoints of r with invertible unit, one of which lifts an identity to a non-invertible arrow, so DJ-sec fails for it already over ⊤ (**Agda-checked**, `Descent/DJLaxCounterexamples`, Part 1; `notes/dj-over-l.md` §2). The marked clause gives the classical universal property of cocartesian arrows against pseudo squares, which determines them, and it holds in Cat_ω (Loubaton's cocartesian arrows have it). Under P the two clauses coincide. Ledger S58.
 
-*The descent-data shape (ledger S59 (E); `notes/desc-by-construction.md`).* Let Γ be a finite context with a marking μ of some of its positive-dimensional variables, γ a diagram over Γ, and S := colim^μ_Γ[γ] the partially lax colimit of chapter 6, lax along the unmarked variables. For a variable v of dimension d ≥ 1 with 0-source x and 0-target y, write **B_v := γ(x) ⊗ Dᵈ⁻¹** (so B_f = γ(x) at d = 1), π_v : B_v → γ(x) for the projection, and read γ(v) as a map B_v → γ(y): a d-cell between maps γ(x) → γ(y) is a map γ(x) ⊗ Dᵈ⁻¹ → γ(y) (§9.0, item 1). The face inclusions Dᵈ⁻² ⇉ Dᵈ⁻¹ give B_w, B_{w′} → B_v for the boundary v : w ⇒ w′, along which γ(v) restricts to γ(w) and γ(w′).
+*The descent-data shape (ledger S59 (E); `notes/desc-by-construction.md`).* Let Γ be a finite context with a marking μ of some of its positive-dimensional variables, where a variable declared `inv` in Γ counts as marked (ch. 6 §6.1; otherwise DESC₀ is unsound, `notes/reviews/proof-versus-spec-second-reading-2026-12-23.md` §4), γ a diagram over Γ, and S := colim^μ_Γ[γ] the partially lax colimit of chapter 6, lax along the unmarked variables. For a variable v of dimension d ≥ 1 with 0-source x and 0-target y, write **B_v := γ(x) ⊗ Dᵈ⁻¹** (so B_f = γ(x) at d = 1), π_v : B_v → γ(x) for the projection, and read γ(v) as a map B_v → γ(y): a d-cell between maps γ(x) → γ(y) is a map γ(x) ⊗ Dᵈ⁻¹ → γ(y) (§9.0, item 1). The face inclusions Dᵈ⁻² ⇉ Dᵈ⁻¹ give B_w, B_{w′} → B_v for the boundary v : w ⇒ w′, along which γ(v) restricts to γ(w) and γ(w′).
 
 **Definition.** Desc^μ(Γ; γ) is the context with one block of entries per variable of Γ:
 - for each object variable x, a cocartesian fibration (E_x, p_x : E_x → γ(x) cocart) : Fib(γ(x));
@@ -324,6 +324,7 @@ On a k-cell u of Fib(S), R_μ u has components ι_x*u and tr_{ι_v}(u). Naturali
              ⟹  a cell  v : u → u′  over S,  and an invertible cell  R_μ v ≅ θ
 (DESC-univ)  μ marks every positive-dimensional variable of Γ
              ⟹  the comparison  colim_Γ[E] → glue^μ_Γ(e)  induced by the restricted cocone is inv
+             (the cocone colim_Γ[E] has at v the cell E_v precomposed with E_x ⊗ Dᵈ⁻¹ → B_v ×_{γ(x)} E_x, d = dim v)
 (DESC-tr)    a derived rule, not part of the kernel:
              Y a groupoid: base change along the unit  Y → ‖Y‖_{n+1}  is an equivalence
              from families over ‖Y‖_{n+1} with n-truncated fibres to families over Y
@@ -505,9 +506,9 @@ A **model** of Δ with carrier A is a substitution σ : Δ[A/X]. A **model morph
 (BREP-η)      derived: η_f := Λ on cells of β at π_{X,Δ} ∘ f, from Λ_Δ(π_{X,Δ} ∘ f) to f  (below)
 (higher)      Λ on cells: W ⊗ Dᵏ in place of W, with fixed boundary (chapter 6's horn form, §6.2);
               the cells above are coherent at every level (derived; (C1)–(C4) below)
-(BREP-mark)   for Φ = X_i:  each operation of the generic model carries its mark of Δ,
-              and ∀Δ.X_i → B_i carries the relative mark `grpd_k` of a sort X_i over B_i
-              (absolute `grpd_k` and `linv_p` marks are data, below)
+(BREP-mark)   for Φ = X_i:  each operation of the generic model carries its mark of Δ
+              (object marks on sorts, absolute or relative, are entries of Δ, so the generic model
+              has them as operations; "The carrier datum", below)
 ```
 *BREP-η is derived (ledger S66(c), S83; `notes/comparison-triangles.md` §4, checked).* Λ on cells with prescribed boundary Λ_Δ(π_{X,Δ} ∘ f) and f, applied to the `inv` transfor β_{X}(π_{X,Δ} ∘ f), gives η_f, `inv` by (LAM-inv). Its triangle π_{X,Δ} · η_f ≅ β is Λ's comparison over Γ, Δ, and at a model σ it is the substitution instance. With Δ empty this is chapter 6's horn form, where (J2) is the triangle. A primitive η with no triangle would break surface conservativity by the twist of `notes/conjectures/answered/semistrict-surface-heads-r5-2026-12-22.md`. The inverses η⁻, β⁻ and cone⁻ are (DES)'s, with (DES)'s laws. (C2) is needed: it is what makes cone_h a point of a contractible space.
 

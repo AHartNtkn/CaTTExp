@@ -74,7 +74,7 @@ This is decided (`product-comparison.md` §2, S109) and the sheet does not have 
 | (cells) | "Inv(Cell f) implies Inv(f)" and not "this canonical map is invertible" | The other form is that X is the colimit of its cells with their operations, which is not one finite signature. The rule itself is finite | keep |
 | the base t of a first signature | last signatures have none | A first structure needs limits of structures, and an object over Γ in a target breaks them. In a last signature such objects are harmless, as constant targets. The mirror condition is on sources, and there it is "exactly one linear source" | keep |
 | "linear" with its two forms (changed by §7, items 3 and 4) | a list of allowed sources | The property is that S preserves colimits. The first form is one operation, used once. The inversion is there for \|W\| only, and through it Core needs no rule | keep. The one place on the sheet that lists cases for a property which is not a syntactic one |
-| (img) | about one signature | It says what the objects of a full image are. No derivation is known (`reviews/img-derivability-2026-12-23.md`) | keep, open whether derived |
+| (img) | about one signature | It says what the objects of a full image are. It does not follow from the other rules (`img-is-independent.md`, unread) | keep |
 | T ∈ {→, ≡} in descent | one rule at two types of cell | It is the general pattern: every other rule about cells has both types too | keep |
 | (DESC)ᶜᵒ, (DESC-maps)ᶜᵒ | rules given as "images under a duality" | The kernel has no term for the duality, so they are needed. As text they should be the same two operations with a sign v ∈ {cocartesian, cartesian} beside T, as (lift) has a direction | restate, no change of content |
 | descent with A on the left of ⟦D¹⟧ only | (coh′), (eqv) and (lift) are for every gap | With an input on the right, the gluing datum cannot be written down | keep, §5 |
@@ -107,6 +107,7 @@ Thirteen rules, where descent has a type T and a sign. On the sheet now there ar
 | 4 | one groupoid datum, Inv of the universal k-cell. Over a base, of the universal vertical k-cell | §1.3 there | **in the spec**, with 3 |
 | 5 | (img) takes g₀ : G → Core(L), and no datum of G | §1.4 there | read twice, **in the spec** (`reviews/img-without-datum-check-2026-12-23.md`) |
 | 6 | descent as the comparisons (universal) and (effective) | §2 there | read, **in the spec**. Soundness, Theorem R and canonicity carry over (`descent-forms-translation.md`) |
+| 6′ | (universal) at → only; the case ≡ follows from last structures with source N ×_P X | `universality-from-last-structures.md` | read, **in the spec** |
 | 7 | cartesian descent as a sign, whatever its form | §4 here | text only. **In the spec** for the present form |
 | 8 | descent in every gap | §5 here | **not adopted**, §5 |
 | 9 | (lift) and (unit) also at an arrow between maps into a limit. This is an addition, and it restores what the published rule has | `cells-of-structures.md` §5 | **in the spec.** Read; Theorem R done; the canonicity row is argued twice, independently (`canonicity-new-kernel-assembled.md` §§17, 18) |

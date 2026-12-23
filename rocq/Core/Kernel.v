@@ -16,7 +16,8 @@
       carries a row to the row of the unfolded index.
    Descent, (effective) of Core/Desc.v, is in the table. Its arity mentions the structure Q of
    Core/FibData.v, which Core/Structures.v refuses so far, so no term with a head [descent]
-   is typed in this table yet. Core/DescExamples.v has the rows with stand-ins for Q.
+   is typed in this table yet ([descent_waits_for_Q] in Core/DescExamples.v, which also has
+   the rows with stand-ins for Q).
    To add one: a constructor of [head], a line of [same_head] and of
    [kernel_rows], and a premise of [kernel_natural]. *)
 From Stdlib Require Import Arith.PeanoNat Bool.Bool Lists.List Lia.

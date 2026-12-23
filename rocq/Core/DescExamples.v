@@ -80,15 +80,29 @@ Definition arr_type i := match glued_type n_st n_cell n_desc t_arr i with Some A
 Example right_way_accepted : ck (g_ctx (G t_arr)) (arr_part 6) (arr_type 6) = true. Proof. vm_compute. reflexivity. Qed.
 Example wrong_way_refused : closed_ok wrong_way = true /\ ck wrong_way (arr_part 6) (arr_type 6) = false. Proof. vm_compute. split; reflexivity. Qed.
 
-(* The rows are in the kernel's one table (Core/Kernel.v). There the arities are refused, only
-   because Core/Structures.v has no rows for Q yet: the entries of Fib(X) up to the inverse of P : L → Q are accepted.
-   When it has them, these two examples change, and the stand-ins above go. *)
-Definition in_kernel D t A := checks _ Kernel.bare_kernel 60 D t A.
-Example comma_in_kernel : in_kernel (ctx_of [star; star; ob 0 1]) (comma Kernel.structure (var 0) (var 1) (var 2)) star = true.
-Proof. vm_compute. reflexivity. Qed.
-Example descent_row_in_kernel : exists r, term_rows _ Kernel.bare_kernel (Kernel.descent (mk_desc t_arr 0)) d_nil = Some r. Proof. eexists. reflexivity. Qed.
-Example arity_waits_for_Q : in_kernel (extend (g_ctx (gluing_of Kernel.structure Kernel.rule t_arr)) star) (var 19) star = false
-  /\ in_kernel (extend (take 7 (fib Kernel.structure Kernel.rule)) star) (var 7) star = true.
-Proof. vm_compute. split; reflexivity. Qed.
+(* The rows are in the kernel's one table (Core/Kernel.v). No term with a head [descent] is
+   typed there yet: Core/Structures.v has no row for the structure Q ([no_Q]), Q is in the
+   arity at ≡ and at →, and the rule has its arity as a premise. The entries of Fib(X) before
+   the inverse of P : L → Q are accepted. When Structures.v has Q, this section changes, and
+   the stand-ins above go. *)
+Local Notation KT := Kernel.bare_kernel. Local Notation KN := (Kernel.head Empty_set).
+Example descent_row_in_kernel : exists r, term_rows KN KT (Kernel.descent (mk_desc t_arr 0)) d_nil = Some r. Proof. eexists. reflexivity. Qed.
+Example before_Q : checks KN KT 60 (extend (take 7 (fib Kernel.structure Kernel.rule)) star) (var 7) star = true. Proof. vm_compute. reflexivity. Qed.
+Lemma no_Q : term_rows KN KT (Kernel.structure (mk_st s_form false 7 7)) (sig_ix below_sig) = None. Proof. vm_compute. reflexivity. Qed.
+Lemma Q_not_typed D s A : Typing.ok_tm KN KT D (former (Kernel.structure (mk_st s_form false 7 7)) (sig_ix below_sig) s) A -> False.
+Proof. intros d. inversion d; subst. pose proof no_Q as none. congruence. Qed.
+Lemma arity_refused t : Typing.ok_ctx KN KT (g_ctx (gluing_of Kernel.structure Kernel.rule t)) -> False.
+Proof.
+  intros w. set (n := match t with t_eqv => 11 | t_arr => 7 end). apply (take_ok KT (S n)) in w.
+  destruct t; cbn in w; inversion w as [|? ? _ d]; subst; inversion d; subst; eapply Q_not_typed; eassumption.
+Qed.
+Theorem descent_waits_for_Q D b ix s A : Typing.ok_tm KN KT D (former (Kernel.descent b) ix s) A -> False.
+Proof.
+  intros d. inversion d; subst. match goal with h : term_rows _ _ _ _ = Some ?r |- _ => rename h into found end. cbn [term_rows Kernel.bare_kernel Kernel.kernel Kernel.kernel_rows] in found.
+  unfold desc_rows in found. destruct ix; try discriminate. destruct (glued_type _ _ _ _ _); [|discriminate]. injection found as <-. cbn [premises arity] in *.
+  match goal with h : ok_all _ _ (given _) |- _ => inversion h; subst end.
+  match goal with h : ok_premise _ _ (is_ty _ _) |- _ => inversion h; subst end. eapply (arity_refused (d_glue b)). eassumption.
+Qed.
+Print Assumptions descent_waits_for_Q.
 Print Assumptions desc_rows_ok.
 Print Assumptions part_at.

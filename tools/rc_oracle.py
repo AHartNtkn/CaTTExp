@@ -272,7 +272,7 @@ def _rc(G, A, t, u):
 
 # ---------------------------------------------------------------- Agda tables
 
-GEN = os.path.join(os.environ.get('CATT_SRC') or os.path.join(os.path.dirname(os.path.abspath(__file__)), '..', 'src'), 'CaTTExp', 'Generated')
+GEN = os.path.join(os.environ.get('CATT_SRC') or os.path.join(os.path.dirname(os.path.abspath(__file__)), '..', 'archive', 'agda', 'src'), 'CaTTExp', 'Generated')
 
 def emit_table(modname, answered, comment=''):
     """answered: list of (G, A, t, u, w). Writes a module defining

@@ -111,5 +111,5 @@ Mikhail ([2412.13310](https://arxiv.org/abs/2412.13310)) uses his own names. The
 | `internal-hom.md` | §1.1, §1.3, §4.1, §5.1, §5.5a, §5.6 | §2, §3.2 (hazard), §3.3, §5 |
 | `limits-representables.md` | §1, §4.4 | §5 (Mikhail) |
 | `invertibility-markings.md` | §1, §4.1–4.2 | §4, §3.2 |
-| `catt-lim-formalization.md` | "Orientation" | §5 |
+| `archive/catt-lim-formalization.md` | "Orientation" | §5 |
 | `conjectures/catt-lim-pseudo-vs-gray.md` | eq. (2) | §4 |

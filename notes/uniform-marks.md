@@ -2,7 +2,7 @@
 
 > **Current state (2026-12-22):** the kernel is two-tier L. Two sections of this note are still used: §6 (which derived constructions need marks) and §9.5 (the rule (OBJ-seg) of spec §3.3). The rest was the mark system for uniform L and is in [archive/uniform-marks.md](archive/uniform-marks.md).
 
-*2026-11-21, thread MKL. Ledger items S4, E7, S8. Builds on `invertibility-markings.md` §1–3 (two-tier marks), `spec/02-lax-core.md` §2.2–2.3 (the side condition read through the Gray projection π), `archive/design-decisions.md` §1.7 (V and the switches), and the verified r8 answer on the forced base B (`archive/conjectures/answered/lax-interchange-every-dimension-r8-2026-11-20.md`, Response 1). Agda: `src/CaTTExp/Uniform/InnerInv.agda`, `src/CaTTExp/Uniform/Marks.agda`.*
+*2026-11-21, thread MKL. Ledger items S4, E7, S8. Builds on `invertibility-markings.md` §1–3 (two-tier marks), `spec/02-lax-core.md` §2.2–2.3 (the side condition read through the Gray projection π), `archive/design-decisions.md` §1.7 (V and the switches), and the verified r8 answer on the forced base B (`archive/conjectures/answered/lax-interchange-every-dimension-r8-2026-11-20.md`, Response 1). Agda: `archive/agda/src/CaTTExp/Uniform/InnerInv.agda`, `archive/agda/src/CaTTExp/Uniform/Marks.agda`.*
 
 *Markers: **[proved]** proved here; **[Agda]** machine-checked; **[cited]** a verified answer, not re-proved; **[finding]**; **[conj]**; **[hyp]** a hypothesis on models, stated so that it can be checked or refuted.*
 

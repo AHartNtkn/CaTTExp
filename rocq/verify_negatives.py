@@ -11,7 +11,7 @@ from dag_query import (
 )
 
 
-GENERATED = Path(__file__).resolve().parents[1] / "src/CaTTExp/Generated"
+GENERATED = Path(__file__).resolve().parents[1] / "archive/agda/src/CaTTExp/Generated"
 
 
 def cone_data(name):

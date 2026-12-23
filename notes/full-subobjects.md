@@ -2,7 +2,7 @@
 
 *Update 2026-12-16: the former of §2 is generalized from `inv` to any marks, Full(L; x. c ms), and its Agda premise check now uses the kernel's mark judgment in Γ, w: `full-any-mark.md`.*
 
-*Thread "Settle full subobjects and REC-core", 2026-12-16. Follows `universe-classifiers.md` (PR 950) §3 and §5, which left S64(c′) (is the full sub-object of invertible arrows of the lax arrow object any lax or marked limit?) and S64(e1)–(e3) (the (REC-core) uniqueness lemmas, and whether existence is derivable). The kernel is two-tier L. No universe is proposed (standard 5). Agda: `src/CaTTExp/Descent/InvNotMarkedCotensor.agda` (new) and `Descent/FullSubInvArrows.agda` (PR 950).* Independent check 2026-12-16 (subagent review): Agda honesty PASS; Theorem 1 correct; its scope and wording points were applied.
+*Thread "Settle full subobjects and REC-core", 2026-12-16. Follows `universe-classifiers.md` (PR 950) §3 and §5, which left S64(c′) (is the full sub-object of invertible arrows of the lax arrow object any lax or marked limit?) and S64(e1)–(e3) (the (REC-core) uniqueness lemmas, and whether existence is derivable). The kernel is two-tier L. No universe is proposed (standard 5). Agda: `archive/agda/src/CaTTExp/Descent/InvNotMarkedCotensor.agda` (new) and `Descent/FullSubInvArrows.agda` (PR 950).* Independent check 2026-12-16 (subagent review): Agda honesty PASS; Theorem 1 correct; its scope and wording points were applied.
 
 ## 0. Results
 

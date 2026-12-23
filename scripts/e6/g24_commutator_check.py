@@ -5,7 +5,7 @@ schedules modulo (K15) (from grid_loop_words.py), contextual tiles (P,F,G,Q),
 the two split relations; collapses a spanning tree, runs elementary Tietze
 eliminations, and reports the images of the records X and Y. Then checks the
 homomorphism to S3 (X -> (0 1), Y -> (1 2), every other tile -> 1) used in
-src/CaTTExp/Uniform/G24Commutator.agda.
+archive/agda/src/CaTTExp/Uniform/G24Commutator.agda.
 """
 import os, sys
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))

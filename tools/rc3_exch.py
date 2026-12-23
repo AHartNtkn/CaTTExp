@@ -340,14 +340,14 @@ def emit_module(neg=False):
         from catt import infer
         A = infer(P, t)
         E.check_type('bad', P, t, arr(A[1], A[3], A[2]))
-        open('../src/CaTTExp/Generated/NegExchange.agda', 'w').write(
+        open('../archive/agda/src/CaTTExp/Generated/NegExchange.agda', 'w').write(
             E.module('CaTTExp.Generated.NegExchange', 'Negative control: must be rejected.'))
         return
     for k, (P, t) in sorted(laws.items()):
         E.check_typed(k, P, t)
     src = E.module('CaTTExp.Generated.ExchangeLaws',
                    'Block-form square and hexagon 4-coherences for general exchange in dimension 2 (relative-coherence.md §7.11). Built by tools/rc3_exch.py.')
-    open('../src/CaTTExp/Generated/ExchangeLaws.agda', 'w').write(src)
+    open('../archive/agda/src/CaTTExp/Generated/ExchangeLaws.agda', 'w').write(src)
     print('emitted', len(E.defs), 'definitions,', len(E.checks), 'checks')
 
 if __name__ == '__main__':

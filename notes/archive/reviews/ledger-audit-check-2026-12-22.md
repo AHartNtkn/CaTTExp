@@ -2,7 +2,7 @@
 
 *Independent check of the closures made by PRs 1285, 1288, 1289, 1297 and 1299 (98 rows moved to `closed-issues.md`, plus sub-items closed inside open rows). Thread "Check the strict inner interchange proof".*
 
-**Method.** Every closing reason was read against the current spec, `spec/kernel-summary.md`, `src/CaTTExp/Kernel.agda` and its imports, the native checker and the notes cited. The rows named below were checked at source. The others were checked by reading the row, its reason and the places in the spec that cite it. Proofs in closed rows were not redone.
+**Method.** Every closing reason was read against the current spec, `spec/kernel-summary.md`, `archive/agda/src/CaTTExp/Kernel.agda` and its imports, the native checker and the notes cited. The rows named below were checked at source. The others were checked by reading the row, its reason and the places in the spec that cite it. Proofs in closed rows were not redone.
 
 **Result.** No unsound rule and no soundness claim lost its support. Four pieces of work were lost when rows were folded or closed, and are restored. Eight closing reasons were wrong although the closure stands, and are corrected.
 

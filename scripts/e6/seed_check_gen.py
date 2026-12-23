@@ -1,9 +1,9 @@
-"""Generate src/CaTTExp/Uniform/SeedCheck.agda: the degree-5 operations of
+"""Generate archive/agda/src/CaTTExp/Uniform/SeedCheck.agda: the degree-5 operations of
 response12_degree_five.py (shifted join = h1, H_L, H_R, K, J) as SigP terms,
 compared by refl with SigP.h1Op and SigP.seedOps (S50 (b)).
 
 Run from the repository root:
-    python3 scripts/e6/seed_check_gen.py > src/CaTTExp/Uniform/SeedCheck.agda
+    python3 scripts/e6/seed_check_gen.py > archive/agda/src/CaTTExp/Uniform/SeedCheck.agda
 """
 import os, re, sys
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))

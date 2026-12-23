@@ -2,7 +2,7 @@
 
 *Thread "Settle chapter 8's multimap judgment", 2026-12-16. Source of the question: an external review (Anthony, 2026-12-16), recommendation 2: chapter 8 is the last structural outlier beside `coh`, BREP, DESC and the mark schemes, with a second judgment form, planar substitution, corollas, rows, (GB-cut), (GB-dcut) and the one-sort leftovers GB-pt, the duplicate unit row and GB-probe (S49(f)). Either internalize the biclosed structure into BREP, or show the multimap judgment is needed and state it as a first-class principle. Inputs: spec ch. 8, §9.3, `one-sort-closed-structure.md` (S1, S2), `vestigial-review.md` §4.2, §10, `binder-representability.md`, `unified-engine.md` Lemma U4.5.*
 
-*Markers: **[proved here]** a proof written out here; **[argument level]** the steps are given and each is a standard fact or cited, not all details written; **[agda]** machine-checked in `src/`; **[recall]** background, not re-checked.*
+*Markers: **[proved here]** a proof written out here; **[argument level]** the steps are given and each is a standard fact or cited, not all details written; **[agda]** machine-checked in `archive/agda/src/`; **[recall]** background, not re-checked.*
 
 ---
 

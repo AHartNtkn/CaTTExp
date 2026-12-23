@@ -20,7 +20,7 @@ It puts no constraint on the cell E_α : E_f ⇒ E_g over a marked variable α o
 
 The variant with fibres ⊤ ⊔ ⊤, E_f = 1 and E_g = swap is already excluded by the spec. Γ ⊗ D¹ carries the cell E_α, and no cell 1 ⇒ swap exists. A prompt that omits E_α altogether (the cores r4 draft) has that hole too.
 
-The 1-truncated shadow is **Agda-checked** in `src/CaTTExp/Descent/DescMarkedTwoCell.agda`:
+The 1-truncated shadow is **Agda-checked** in `archive/agda/src/CaTTExp/Descent/DescMarkedTwoCell.agda`:
 - the old marks accept the datum (`bad-old`);
 - every restriction meets the new clause (`restr-new`);
 - an isomorphism of descent data carries the new mark (`inv-transport`). Here an isomorphism has invertible square components c_f, c_g, is natural, and is compatible at α;

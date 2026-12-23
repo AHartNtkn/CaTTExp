@@ -231,6 +231,7 @@ Core/StructuresContraction.v
 Core/StructuresContractionExamples.v
 Core/CoinductiveExamples.v
 Core/CotensorsExamples.v
+Core/LimitsExamples.v
 Core/ShapeTensorExamples.v
 Core/Telescope.v
 Core/FibData.v

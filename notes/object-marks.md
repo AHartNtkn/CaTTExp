@@ -4,7 +4,7 @@
 
 > **Current state (2026-12-22):** the kernel is two-tier L, and its object marks are `grpd_k`, `linv_p` and `trunc n`. The statements below about `iord`, `ord` and `split` belong to uniform L. Their longer arguments are in [archive/object-marks.md](archive/object-marks.md).
 
-Owner: MKL. Agda: `src/CaTTExp/Uniform/ObjectMarks.agda`. Spec: §3.2, §9.1.
+Owner: MKL. Agda: `archive/agda/src/CaTTExp/Uniform/ObjectMarks.agda`. Spec: §3.2, §9.1.
 
 ## 0. Summary
 

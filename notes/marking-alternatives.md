@@ -62,7 +62,7 @@ So three things were forced: that pseudo is a mark rather than a second sort, th
 
 **Example (Γ₂, propagation lost).** One dimension up: T, B objects, u, w : T → B, x : u ⇒ w and y : w ⇒ u, l : y;x ⇛ 1_w and r : x;y ⇛ 1_u marked inv, and a lax β : F ⇒ G : B → C. The naturality cell of β at x (the Gray cell x ⊗ β) is invertible in every model, by Lemma 2.1, because x is. It is not derivably inv. With x marked, (INV-fac) gives it.
 
-Machine check: `src/CaTTExp/Gray/MarksSaturation.agda` evaluates the encoded rules of `Gray/Marks.agda` on both contexts. Both contexts and the naturality cell are well-typed (certified checker). l and r are inv, the inv-intro shape holds, and x and y are not inv. The naturality cell is not inv, and it is inv once x is marked.
+Machine check: `archive/agda/src/CaTTExp/Gray/MarksSaturation.agda` evaluates the encoded rules of `Gray/Marks.agda` on both contexts. Both contexts and the naturality cell are well-typed (certified checker). l and r are inv, the inv-intro shape holds, and x and y are not inv. The naturality cell is not inv, and it is inv once x is marked.
 
 **Why this matters in practice.**
 - Equivalences in ordinary mathematics are usually given by data (functors, unit and counit). Ordinary-math developments (spec ch. 9) will meet this every time an equivalence built from data must instantiate an `inv` hypothesis.

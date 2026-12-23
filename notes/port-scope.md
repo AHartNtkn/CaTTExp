@@ -2,7 +2,7 @@
 
 *Thread "Move the formalization to Rocq" (ROCQ), 2026-12-22. Ledger S80 and S86. This is the live page for the move. The requirements that the original port was written against, with the review that preceded its last changes, are in [archive/port-requirements.md](archive/port-requirements.md).*
 
-New formalization is in Rocq, in `rocq/`. The Agda in `src/` is finished where a piece was nearly done and is otherwise frozen. It stays buildable until Rocq covers the integrated kernel, and is then archived as a whole.
+The formalization is in Rocq, in `rocq/`. The Agda development was archived in `archive/agda/` on 2026-12-23, when `Core/Kernel.v` held the integrated kernel in one table and `Core/Shared.v` the checker for shared terms. Nothing is added to it.
 
 ## Status of the port
 
@@ -187,7 +187,7 @@ Owner of K1–K6: "Build a runnable kernel checker and dogfood proofs".
 
 K1 and K2 should follow N1 and N2, so that the two checkers agree on the syntax.
 
-### Agda (`src/`)
+### Agda (`archive/agda/src/`)
 
 Nothing is redone (see the next section). The files on marks (`Gray/Marks*`, `Schemes/*`, `Binder/Mark`, `Binder/LamInvMark`, `Binder/FullMark*`, `Binder/GapMark`) describe the earlier kernel and stand as its record.
 
@@ -217,4 +217,4 @@ A machine-checked defect or counterexample is restated in Rocq only when it is a
 
 ## Archiving
 
-When R9 covers the integrated kernel, `src/` moves as a whole to `archive/agda/`, keeping its subfolders and library file, with a README naming the last commit that built. The notes that only describe the Agda encoding move to `notes/archive/` in the same pull request (the list is in [README.md](README.md)). Until then new text cites Agda by module name.
+**Done 2026-12-23.** `src/` moved as a whole to `archive/agda/`, with its library file and a README. The notes that only describe the Agda encoding moved to `notes/archive/`. The Agda export of `kcheck` and the scripts that replay it (`checker/cross-check.sh`, `dag-check.sh`) still work on the archived code; they stop with K5.

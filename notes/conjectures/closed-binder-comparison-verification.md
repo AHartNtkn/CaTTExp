@@ -67,7 +67,7 @@ The response itself names two limits:
 
 ## 2. Q1's obstruction does not survive the kernel (checked)
 
-In closed BrepCoh the count B_r is not invariant, and two such closures are related by a 3-cell. This is checked on one instance, with r = 4 over a context containing an arrow in `src/CaTTExp/Binder/LiftMixedLaw.agda`, by refl with the certified checker of closed BrepCoh.
+In closed BrepCoh the count B_r is not invariant, and two such closures are related by a 3-cell. This is checked on one instance, with r = 4 over a context containing an arrow in `archive/agda/src/CaTTExp/Binder/LiftMixedLaw.agda`, by refl with the certified checker of closed BrepCoh.
 
 **The setting.** Work over Γ := (A, X, x : A → X, Z), with U := ∀(Y, y : A → Y).Y and g := Λ_U(y). Let t₁ and t₂ be two closures of β_g at (X, x):
 

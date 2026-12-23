@@ -1,6 +1,6 @@
 # Steiner's ν for loop-free bases, in Agda (ledger A5)
 
-> **Archived 2026-12-22.** Plan for Steiner's freeness theorem in Agda (ledger A5, closed). The result is in `src/CaTTExp/Strict/`.
+> **Archived 2026-12-22.** Plan for Steiner's freeness theorem in Agda (ledger A5, closed). The result is in `archive/agda/src/CaTTExp/Strict/`.
 
 Owner: META. Started 2026-11-18. This note covers the statement, the literature and the formalisation plan.
 

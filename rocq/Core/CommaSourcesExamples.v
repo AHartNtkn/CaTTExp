@@ -32,8 +32,8 @@ Example ext_dual_nat_context : ctx_ok (ncx 4 (Ecm false) 7) = true.
 Proof. vm_compute. reflexivity. Qed.
 (* N ↓ W is a source of a last entry only: as a target (here of e : W → N ↓ W), and in a
    first signature, it is refused. (No first signature has x : W → P, so the refusal is tested on the ends.) *)
-Example ext_first_ends : ends_ok (K := name) n_st bare_same true 4 (Ecm true) (var 3) (NW true) = false /\
-  ends_ok (K := name) n_st bare_same false 4 (Ecm true) (NW true) (var 3) = true.
+Example ext_first_ends : ends_ok (K := name) n_st bare_same Kernel.multimap true 4 (Ecm true) (var 3) (NW true) = false /\
+  ends_ok (K := name) n_st bare_same Kernel.multimap false 4 (Ecm true) (NW true) (var 3) = true.
 Proof. vm_compute. split; reflexivity. Qed.
 Definition Ecm_target := ctx [star; star; ar 0 1; star; star; ar 4 1; arr star (var 4) (NW true)].
 Example ext_target_refused : ctx_ok Ecm_target = true /\ rows (n_st (mk_st s_form false 4 4)) (sig Ecm_target) = None.

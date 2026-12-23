@@ -1,6 +1,6 @@
 # An object from a groupoid of objects and its homs
 
-*2026-12-23, ledger S125, item D (`wanted-results-literature-compared.md` §2.5, §6). Thread "Extend classifiers and fibration colimits", at the coordinator's request. Argument level, **unread**. The rules are those of `spec/kernel-summary.md` as of tonight: (tensor) and (lift→) are derived (§§6, 11), descent is the one rule (effective) (§7), and the full image is Img with (img) and (cells) (§6).*
+*2026-12-23, ledger S125, item D (`wanted-results-literature-compared.md` §2.5, §6). Thread "Extend classifiers and fibration colimits", at the coordinator's request. Argument level. **Read** (`reviews/objects-from-homs-check-2026-12-23.md`): §1 holds. The examples in §§2.1–2.3 need another L, given there, and spans then work for every (∞,1)-category C. L1 and L2 of §3 are proved there in the other variance, for homs that are groupoids (Theorem B, unread). The corrections are not yet written in here. The rules are those of `spec/kernel-summary.md` as of tonight: (tensor) and (lift→) are derived (§§6, 11), descent is the one rule (effective) (§7), and the full image is Img with (img) and (cells) (§6).*
 
 ## 0. Outcome
 

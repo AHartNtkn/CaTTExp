@@ -1,6 +1,6 @@
 # Blakers–Massey, π₄(S³) and stabilisation, from descent at ≡
 
-*2026-12-23, ledger S125 item H. By "Check the strict inner interchange proof", at the coordinator's request. Argument level, **unread**. All objects here are groupoids, and f ; g is f first. X ⊔_Z Y is the pseudo pushout. "Family over X" is a map of groupoids into X, and every such map is a fibration.*
+*2026-12-23, ledger S125 item H. By "Check the strict inner interchange proof", at the coordinator's request. Argument level. **Read** (`reviews/blakers-massey-and-pi4-check-2026-12-23.md`): it holds given two items, G-1 and G-2, and with the remarks B-1. They are written in: Lemma 2a, the proof that ∪ is commutative, and points 5 and 6 of §1. Lemma 2a is new and **unread**; the argument for G-2 is the reader's. All objects here are groupoids, and f ; g is f first. X ⊔_Z Y is the pseudo pushout. "Family over X" is a map of groupoids into X, and every such map is a fibration.*
 
 ## 0. Outcome
 
@@ -21,9 +21,11 @@ Let (L, R) be a factorisation of maps of groupoids, X → T_P X → P for X over
 1. it is unique, so a map in L and R is invertible, and a section s : P → E of a map E → P in R is invertible if it is in L;
 2. T is stable under base change in P;
 3. L and R are local: if a base change along a surjective map is in L (in R), the map is;
-4. L is closed under pushouts of arrows: if the three components of a map of spans are in L, so is the map of pushouts.
+4. L is closed under pushouts of arrows: if the three components of a map of spans are in L, so is the map of pushouts;
+5. L is closed under composition. This follows from 1;
+6. R is closed under coproducts. With 3, a map into P is in R if its base changes along the two parts of a pushout P are.
 
-For k-connected and k-truncated maps, k ≥ −2: 1 and 2 are §3 of `wanted-rows-second-batch.md`. For 3, being an equivalence is a proposition, so T_P X → P may be tested after a surjective base change; for truncated maps see also [`truncated-families-glue.md`](truncated-families-glue.md). For 4, let Z → X ⊔_W Y be in R. By (universal) its sections are pairs of sections over X and Y with a path over W, and each of the three is unchanged along a map in L.
+For k-connected and k-truncated maps, k ≥ −2, 6 is clear, and 1 and 2 are §3 of `wanted-rows-second-batch.md`. For 3, being an equivalence is a proposition, so T_P X → P may be tested after a surjective base change; for truncated maps see also [`truncated-families-glue.md`](truncated-families-glue.md). For 4, let Z → X ⊔_W Y be in R. By (universal) its sections are pairs of sections over X and Y with a path over W, and each of the three is unchanged along a map in L.
 
 ## 2. The theorem
 
@@ -91,15 +93,31 @@ This is surjective: glue the propositions "b is merely in the image of f" over B
 
 *Literature.* The statement is that of Anel, Biedermann, Finster and Joyal ([arXiv:1703.09050](https://arxiv.org/abs/1703.09050), Theorem 4.1.1), whose hypothesis is that the pushout product of the two diagonals over A is in L. Their proof is modelled on the one in homotopy type theory. I read their statement and not their proof, so I do not claim that the one here is new.
 
+*Where 5 and 6 are used.* 5 in step 2, for W → X → T X. 6 in step 3, for E → P.
+
 *Checks.* With B = C = ⊤ it gives that an n-connected X has X → (N ≡ S) 2n-connected, Freudenthal. With f invertible, U_a = ⊤, the hypothesis holds for every L, and A → B ×_D C is invertible. ✓
 
 ## 3. Tools for degree 4
 
-M is an abelian group (a set), K(M, n) its Eilenberg–Mac Lane object, Hⁿ(X; M) := ‖X → K(M, n)‖₀, and K := K(ℤ, 2) = ‖S²‖₂ with x ∈ H²(K; ℤ) the identity.
+M is an abelian group (a set), K(M, n) its Eilenberg–Mac Lane object (Lemma 2a), Hⁿ(X; M) := ‖X → K(M, n)‖₀, and K := K(ℤ, 2) = ‖S²‖₂ with x ∈ H²(K; ℤ) the identity.
+
+**The objects K(M, n).** K(M, 0) := M, K(M, 1) is BM (`wanted-rows-second-batch.md` §1), and K(M, n+1) := ‖ΣK(M, n)‖_{n+1}.
+
+> **Lemma 2a.** K(M, n) is an (n−1)-connected n-type for n ≥ 1, and K(M, n) → ΩK(M, n+1) is an equivalence for every n ≥ 0.
+
+*Proof.* The first part is clear, since Σ raises connectivity by one. n = 0 is ΩBM ≃ M. For n ≥ 2, X := K(M, n) is (n−1)-connected, so X → ΩΣX is (2n−2)-connected, and 2n − 2 ≥ n. So it is an equivalence after ‖–‖ₙ, and ‖ΩΣX‖ₙ ≃ Ω‖ΣX‖_{n+1}.
+
+n = 1 is Proposition 9 of `wanted-rows-second-batch.md` with X := BM in place of the circle:
+1. *A multiplication.* X × X is a pointed connected groupoid with the loops M × M, so it is B(M × M). As M is abelian, addition M × M → M is a map of groups. By the universal property of B it gives a pointed μ : X × X → X. On each axis μ is induced by the identity of M, so μ(y, ∗) ≡ y and μ(∗, z) ≡ z. So μ(y, –) is invertible at y = ∗, and so for every y, since X is connected.
+2. *A family over ΣX* with fibres X and X and the gluing (y, z) ↦ (y, μ(y, z)) over X, by (effective) at ≡. Transport of ∗ along loops is a map τ : ΩΣX → X with τ ∘ σ ≡ 1, for σ : X → ΩΣX. So σ is injective on π₁.
+3. σ is surjective on π₁, by Freudenthal at n = 0, as in step 1 there.
+4. X and ‖ΩΣX‖₁ are connected 1-types, and σ is an isomorphism on π₁. So X ≃ ‖ΩΣX‖₁ ≃ Ω‖ΣX‖₂ = ΩK(M, 2). ∎
+
+For M = ℤ, K(ℤ, 1) = S¹, so K(ℤ, n) = ‖Sⁿ‖ₙ.
 
 **Cup products.** Pointed maps K → Map_∗(K(M, n), K(M, n+2)), for n = 0, 1, 2. The target is 2-truncated, so these are the pointed maps from S², which are the pointed maps K(M, n) → Ω²K(M, n+2) = K(M, n). Take the identity. This is ∪ : K × K(M, n) → K(M, n+2).
-- *It is additive in both variables.* On the left the deviation is a pointed map from K ∧ K, which is 3-connected, to a 2-type. On the right it is, for each point of K, a pointed map K(M, n) ∧ K(M, n) → K(M, n+2). For n = 2 the object of these is a set, and K is connected, so the deviation is that at the base point, which is zero. For n = 0 and 1 use the loops of the case n + 1.
-- *x ∪ y ≡ y ∪ x on K × K.* Maps K ∧ K → K(ℤ, 4) are determined on S² ∧ S², since S² ∧ S² → K ∧ K is 4-connected. There the swap is that of S⁴ = S² ∧ S², which has degree (−1)⁴ = 1.
+- *It is additive in both variables.* On the left the deviation is a pointed map from K ∧ K, which is 3-connected, to a 2-type. On the right it is, for each point of K, a pointed map K(M, n) ∧ K(M, n) → K(M, n+2). For n = 2 the object of these is a set, and K is connected, so the deviation is that at the base point, which is zero. For n = 0 and 1 use the loops of the case n + 1: ∪ for n is Ω of ∪ for n + 1, by Lemma 2a, as both correspond to the identity of K(M, n) = Ω²K(M, n+2). Maps of the form Ωh respect composition.
+- *x ∪ y ≡ y ∪ x on K × K.* Maps K ∧ K → K(ℤ, 4) are determined on S² ∧ S², since S² ∧ S² → K ∧ K is 4-connected. *There the swap has degree 1.* Write S² ∧ S² as S¹ ∧ S¹ ∧ S¹ ∧ S¹. The swap is the permutation (13)(24), a composite of four transpositions of neighbours. Each is conjugate, by a permutation of the factors, to Σ²τ with τ the swap of S¹ ∧ S¹. Degrees multiply, so they do not change under conjugation, and the degree of the swap is (deg τ)⁴. As τ ∘ τ ≡ 1, (deg τ)² = 1. So it is 1, and the sign of τ is not needed. *This is the step that decides between 2μ and 0 in §4.*
 - By construction, for a generator S² → K the map y ↦ (s ↦ s ∪ y), K(M, n) → Map_∗(S², K(M, n+2)), is an equivalence.
 
 > **Lemma 3 (Gysin).** For n ≥ 0, y ↦ x ∪ y is an isomorphism Hⁿ(K; M) ≃ H̃ⁿ⁺²(K; M), for n ≤ 2.

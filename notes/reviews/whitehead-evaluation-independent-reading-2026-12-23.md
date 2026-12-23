@@ -74,3 +74,36 @@ These are the gaps in the face-by-face tower of §3 as first written, kept for t
 |---|---|
 | L-1 and L-2 as one sentence each in §3.1. Then, if a form is adopted, the clause of §3.1 in the rows of `canonicity-algorithm.md` | "Prove the whole kernel sound" |
 | None for the equivalence proofs. The evaluation question no longer stands in the way of adoption | "Check the strict inner interchange proof" (informed) |
+
+## 7. Second reading: §3.2 (cells of type ≡) and the rows for (fill)
+
+*Added the same day, at the coordinator's request, after PRs 4025 and 4027. It is checked against the sheet's text, `spec/kernel-summary.md` §8: i : Inv(Im(gap(Cube f)) → Lifts(Cube f)), with S, Lifts and Im as defined there.*
+
+**Verdict: §3.2 holds, and the order (cube dimension, then sphere dimension) decreases on every call. The rows match the sheet. There are three points of wording, Q-1 to Q-3, and none is a gap in the argument.**
+
+- **The point of Lifts.** For a closed θ of dimension m in Cube_k(B), the tuple (y, k, m, l, h) is a fibre point of Lifts(Cube f) over the index m: y is a k-cube, l : S_m → Cube_k(X), and h : l ; Cube f ≡ const y. That is the sheet's ∀(y, j, l, h) at W = ⊤, with j = m. S_m is the sphere of dimension m − 1, so S₁ is the two endpoints of a path, as §3.2 uses. h comes from the d-components of ∂θ, contracted to the vertex y through θ itself. ✓
+- **The value.** σ_{k,m}(y, l, h) is ≡ η(x, m), by §1 above with η : Cube(X) × ℕ → M. Its identification with (y, l, h) in Lifts consists of a path x ↦ y over Cube f and a null-homotopy of l at x, lying over h. A null-homotopy of an (m − 1)-sphere is an m-cell with boundary l, up to the contraction of §3.1 step 3. ✓
+- **Q-1.** The recursion's h uses the d-components of the cells of type ≡ in ∂θ. So the clause also has to return the d-component of its value. That is the part of the same identification that lies over θ, made exact by the second contraction of §3.1 step 3. §3.2 says "lying over θ", and it should say that this is returned too.
+- **The order.** The measure is (k, m), compared lexicographically, on ℕ × ℕ.
+  - A call at (k, m) with m ≥ 1 recurses to ∂θ. Its cells of type ≡ are at (k, m′) with m′ < m, and its k-cubes are at (k, 0).
+  - A call at (k, 0) is the clause of §3.1. It recurses only to faces, at (k′, 0) with k′ < k.
+  - σ and the premise terms are evaluations, not recursive calls.
+  
+  So every call decreases, and the order is well founded. ✓
+- **Q-2.** §3.1 is stated on globes, but the measure in §3.2 is on cubes. A closed k-cube is a finite tuple of cells, since Q_k is a finite polygraph. c⁻¹ at it is computed cellwise, at globes of dimension ≤ k, and each of those is at (k′ ≤ k, 0). One sentence saying so makes the measure exact.
+- **Q-3.** The kernel's closed cells of type ≡ are between parallel cells (or points), which are globes and not cubes. For these, lift in C^D_k f, which is a retract of C_k f by Lemma L item 3 and L-2. This is one σ call at (k, m) after the section i_k, then the retraction r_k, then the contraction that makes the boundary components exact (identities on the common boundary). The cost and the order are the same. This is T-3 again, one level up.
+- *Cost.* One σ call per cell of type ≡, plus the recursion and the contractions, as §3.2 says. ✓
+- *(detection).* Using the squares Dᵐ Aᵏ f ≼ f in place of σ_{k,m} is the base of Lemma L. ✓
+
+**The rows for (fill)** in `kernel-soundness.md` (§8, §11 and the S137 sheet rows), `kernel-coverage.md` §8, `canonicity-algorithm.md` (the Inv row and the (fill) bullet) and `decidability-new-kernel.md` (the table and §5.1).
+- *Premise.* Each row states it as on the sheet: i : Inv(Im(gap(Cube f)) → Lifts(Cube f)). ✓
+- *Pieces.* S is a first signature with four entries (p, n, s, c), Im has two (η, t), and Lifts is a last structure with source S ↓ W. Arity fixed and nothing searched. ✓
+- *Evaluation at a point.* i⁻¹ at (y, 0, 0), that is the 0-cube at sphere index 0, gives η(x) with label x. ✓
+- *Independence by 𝒩.* 𝒩 fails (cubes), and (fill) gives (cubes), so 𝒩 fails (fill). ✓
+- *Soundness in C and D.* By R-1 to R-3. ✓
+- *Derived (cubes) and Whitehead for groupoids.* In §11. ✓
+- *The wording of the canonicity row.* "one call at sphere index m" should say "at cube dimension k and sphere index m" (Q-3), since σ is indexed by both.
+
+| Item | Owner |
+|---|---|
+| Q-1 to Q-3, one sentence each in §3.2, and "at (k, m)" in the canonicity row | "Prove the whole kernel sound" |

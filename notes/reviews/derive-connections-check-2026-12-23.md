@@ -13,7 +13,7 @@
 | Lemma 4, steps 2–5, and §4 | correct if step 1 is granted |
 | A circle through (CONN) | none found (§4) |
 
-The conclusion is true in the models. What is missing is a derivation.
+The conclusion is true in the models. What is missing is a derivation. **§7 gives one, from (FULL-lift) stated for cells in every gap** (unread). That form is sound but is not what the sheet states now.
 
 ## 1. A residual by a trailing input does not preserve cartesian fibrations
 
@@ -69,11 +69,34 @@ Step 1 of `eq-pt-derivation.md` (§2 there) can be done without the minimum conn
 
 So the certificate for Y → ⊤, and with it min, is not needed for this step, nor for step 1 of the left (GLB) claim in `primitive-rules.md` §2, where the same replacement should work. The product maps I × I → I are still used in formula (4) and in Step 5 of `eq-pt-derivation.md`.
 
-## 7. Items
+## 7. (P) follows if FULL lifts cells in every gap
+
+*Added 2026-12-23, by the author of this check. Argument level, unread.*
+
+(FULL-lift) is stated for k-cells of 𝒦(W, Full), so for cells in the last gap. Consider the same rule for a cell in any gap:
+
+> **(FULL-lift, every gap)** For L with F := Full(L; x. Π), k ≥ 0, and a cell α : (X, ⟦Dᵏ⁺¹⟧, Y ▸ L) whose two faces factor through ι : F → L, compatibly on their own boundary: there is a lift ᾱ : (X, ⟦Dᵏ⁺¹⟧, Y ▸ F) with ι ᾱ ≅ α.
+
+*Sound, for the reason that spec §6.8 gives for the last gap.* The points of X ⊗ Dᵏ⁺¹ ⊗ Y are points of X ⊗ ∂Dᵏ⁺¹ ⊗ Y, so they satisfy Π already. It adds no former and no premise. It says that F/Y → L/Y is full on cells in the last gap.
+
+> **Proposition.** With it, Lemma 4 of the note holds, and so does its theorem. Then (CONN) is derived.
+
+*Proof.* Let g, g′, W = V ⊗ I ⊗ Y and N → W be as in §3. For w : ⊤ → W let N_w := ⊤ ×_W N.
+1. F := Full(W; w. (∅ → N_w) inv).
+2. *The ends lift.* Take a point s of V ⊗ Y, and w := its image at the end 0. There g and g′ are both u(s). A map T → N_w makes u(s) both 1 and 0 over T. That is an equivalence of the two ends of I, so T ≃ ∅ by §1 of the note. So N_w ≃ ∅, and (FULL-uni) lifts V ⊗ Y → W to F. The end 1 is the same with v.
+3. *The arrow lifts.* The universal arrow (V, I, Y ▸ W) has lifted ends, so it lifts by the rule at k = 0. As a map it is the identity of W. So W → F is a section of ι.
+4. A generic point n of N lies over a point w of W, which lies in F by step 3. So N_w ≃ ∅, and n gives a point of ∅. By Lemma E, N ≃ ∅. By §3, g ≅ g′. ∎
+
+*What this trades.* (CONN) is two closed marks. The replacement is no new rule, but one rule in the form that the other rows have, with the slot in any gap. The converse is not known to me: whether (CONN) and the present rules give (FULL-lift) in every gap.
+
+*What to check hardest.* Step 3: that a lift of the arrow in the middle gap is a map W → F over W. And the use in step 2 of Corollary 3 and of Lemma 1 at v = + in the reduction of §3.
+
+## 8. Items
 
 | Item | Owner |
 |---|---|
 | Withdraw the theorem or prove (P); keep (CONN) in the spec | "Check the strict inner interchange proof" |
 | `k-core-inputs.md` §5, Step 1 (§5 above) | proposed to the same thread |
 | Reading of Lemma E and of §6 | proposed to the same thread |
-| Trying to prove (P), or a model without it | this thread |
+| Reading of §7, and whether (FULL-lift) is to be stated for every gap | requested from the coordinator |
+| (P) from the rules as they are, or a model without it | this thread |

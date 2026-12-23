@@ -1,6 +1,6 @@
 # (LOC-fib) from descent for cartesian fibrations
 
-*2026-12-23, ledger E32. By "Rewrite the kernel summary sheet". By hand, argument level, **unchecked**. It answers the last open remark of `reviews/kernel-smuggling-review-2026-12-22.md` §4: (LOC-fib) concludes four things at once. Notation: I = ⟦D¹⟧, D = D_{2,3,…}. All commas are lax. F ↓ G has objects (e, d, v : Fe → Gd) and arrows (m, n, φ : Gn ∘ v ⇒ v′ ∘ Fm), as in `k-core-inputs.md` Lemma 1.*
+*2026-12-23, ledger E32. By "Rewrite the kernel summary sheet". By hand, argument level. **Checked** in `reviews/localisation-from-descent-check-2026-12-23.md`: correct, with repairs R1–R4 to apply (none changes the result). It answers the last open remark of `reviews/kernel-smuggling-review-2026-12-22.md` §4: (LOC-fib) concludes four things at once. Notation: I = ⟦D¹⟧, D = D_{2,3,…}. All commas are lax. F ↓ G has objects (e, d, v : Fe → Gd) and arrows (m, n, φ : Gn ∘ v ⇒ v′ ∘ Fm), as in `k-core-inputs.md` Lemma 1.*
 
 ## 0. Outcome
 

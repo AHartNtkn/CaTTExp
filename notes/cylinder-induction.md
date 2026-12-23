@@ -212,7 +212,7 @@ definition  κ : p ⇒ q a coherence-case coh, so κ is inv,
             c_κ : 1_p ⇝ κ the cylinder with sides 1_p and κ
             and a unitor as top cell                          cohS(κ) := conj(c_κ; coh₁(p))
 ```
-This is for user schemes. Evidence of Inv for a coherence stays (COH-inv), which c_κ uses, so the definition is not circular. The clause cells of coh₁(u) are the coherences of the recipe. A clause cell marked by a scheme Q′ carries cohS for Q′, one dimension up, as now. The cylinder c_κ is a point (q, κ) of the telescope based at (p, 1_p), so conj is ind at "κ carries Q", with (S-conj)'s scope.
+The generic check asks that Q, and every scheme its clauses name, have no ∀-clause with parameters (spec §3.9). (S-coh₁) itself is derived in `coh1-and-clock.md` §1 [argued, unchecked]. This is for user schemes. Evidence of Inv for a coherence stays (COH-inv), which c_κ uses, so the definition is not circular. The clause cells of coh₁(u) are the coherences of the recipe. A clause cell marked by a scheme Q′ carries cohS for Q′, one dimension up, as now. The cylinder c_κ is a point (q, κ) of the telescope based at (p, 1_p), so conj is ind at "κ carries Q", with (S-conj)'s scope.
 
 **Theorem 9 [argued; (1) and (2) checked, `reviews/cylinder-induction-s89f-check-2026-12-22.md`; (3) corrected after that check].** With (S-coh₁) in place of (S-coh′):
 1. Every coherence-case coh carries every scheme that passes the check.

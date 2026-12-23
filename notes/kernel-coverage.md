@@ -14,7 +14,7 @@
 
 | Rule | Soundness | Theorem R case | Canonicity | Read | Gap |
 |---|---|---|---|---|---|
-| (EQ-pt), evidence eqpt (ch. 3) | `rv/eq-pt-check` §1; in C without the tower sources (`ks` §46.2) | P12 (`TR` §4.11), `ks` §52 item 6 | row 53 | yes: `rv/eq-pt-check`, `rv/kernel-soundness-50-check` §1, `rv/kernel-soundness-51-52-check` | none |
+| (EQ-pt) (ch. 3), a lemma since 2026-12-23 | derived: `conjectures/outbox/invertibility-cores-exactness-r6-eq-pt.md` | derived | derived | yes, twice: `rv/eq-pt-derivation-check-first-reader`, `rv/eq-pt-derivation-check-a`; the certificates it uses (`former-certificates.md` §7) no | none |
 | (INV-pt) | derived from (EQ-pt), `collage-rule.md` §5 | derived | derived | yes: `rv/collage-rule-check` §6 | none |
 | (G-abs) (ch. 6) | `rv/g-abs-check`; `ks` §44 | `TR` §4.10 | row 51 | yes: `rv/g-abs-row-51-check` | none |
 | (CYL-ind) at one entry, with comp (ch. 3 §3.9) | `rv/cyl-ind-check` §1, `ks` §46.3 | P10a, P10b, relative to H6b | `ks` §46.3, §50 row | yes: `rv/cyl-ind-check`, `rv/cyl-ind-final-text-check`, `rv/kernel-soundness-46-check`, PR 2355 | G1 |

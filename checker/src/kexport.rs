@@ -803,6 +803,7 @@ impl KExport {
                 let tel = self.body_tel(ck, cx, b, w, &c, false, sh, loc)?;
                 Ok(Self::bnd(if inv { "kBetaCI" } else { "kBetaC" }, &theta, g, &tel, "⟨⟩"))
             }
+            Tm::Res(..) => Err("the residual case of sheet §6 is not exported yet".into()),
             Tm::Sg(..) => Err("signatures of sheet §6 are not exported yet".into()),
             Tm::Opq(..) => Err("an opaque head (S76: no opaque heads in the Agda kernel)".into()),
             Tm::BetaC(b, inv, m, w, gam) => {

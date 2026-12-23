@@ -173,6 +173,8 @@ For a symbol, A_h must be a definite expression, and the checker substitutes int
 
 ## 4.6 Descent as one rule (sheet §7 after PR 3387)
 
+> **Read 2026-12-23, right** (`reviews/decidability-one-descent-rule-reading-2026-12-23.md`). It relies on P11 and P13 for the terms inside Fib(S).
+
 *2026-12-23, at the coordinator's request. Read against the sheet's §7 "Descent: one rule", `descent-is-effectivity.md` §§5, 7, `descent-one-rule.md` §2 and its check `reviews/descent-one-rule-s2-check-2026-12-23.md` (right, not circular). **Verdict: decidable with unique types, and simpler than P12.** No new repair.*
 
 The symbol (effective) has the displayed index T ∈ {≡, →} and no sign. Its arity is the row T of the sheet's table: at ≡ the span j, k with F_B, F_C and h with Inv(h); at → the object A, F₀, F₁ : Fib(A) and any h : E₀ → E₁ over A. Every entry is an ordinary type: a Fib telescope, a map over A, an element of Inv.
@@ -180,7 +182,7 @@ The symbol (effective) has the displayed index T ∈ {≡, →} and no sign. Its
 - **The glued object is a fixed term.** At ≡, G_≡(h) is the pseudo pushout E_B ⊔_{j*E_B} E_C, a μ-term of §6. At →, G_→(h) is the μ-term of the pushout of the ∀-term (A ⊗ I) ×_A E₀ along E₀ → E₁, glued at the end 1. The projection q : A ⊗ I → A is rec of the tensor at the multimap (A, I ▸ A) given by the identity arrow of 1_A at the shape input (sheet §8, *Gaps*). So it is a term, and nothing is searched.
 - **What P12 asked for, now.** P12 listed three maps that the types mentioned.
   1. *L_T(t) → E in (universal).* **Gone.** (universal) is derived (sheet §11), so the checker sees it only as a defined term.
-  2. *The ends E_B → ι_B*G_T(h) and the others.* **Stay**, as the definite terms ⟨m₀, p₀, β₀⟩ and ⟨i₁, p₁, β₁⟩ that the sheet writes. m₀ is now the leg of the pullback piece at the end 0. That leg is a projection of a ∀-term followed by a leg of a μ-term, which is shorter than before.
+  2. *The ends E_B → ι_B*G_T(h) and the others.* **Stay**, as the definite terms ⟨m₀, p₀, β₀⟩ and ⟨i₁, p₁, β₁⟩ that the sheet writes. m₀ is now the leg of the pullback piece at the end 0. It is a lift into the ∀-term followed by a leg of the μ-term, which is shorter than before. The two terms and their cells β₀, β₁ are written out in `reviews/decidability-one-descent-rule-reading-2026-12-23.md` *(corrected there: this said "a projection of a ∀-term")*.
   3. *The clause "the arrows e → h(e) are lifts", Inv(P_m).* **Goes with the clause.** `descent-one-rule.md` §2 derives it from the other two clauses, and that derivation has been read. The comparison h ≅ t it gives is a derived term. Its parts are the map out of G_→(h) by [–] of the pushout, the lifts Λ of the fibration structure on G_→(h), and v⁻¹ := β⁻¹(1), where β⁻¹ is again a map out of the pushout. This is construction, not search.
 - **No labels, no vertical arrows.** The rule no longer mentions the object of vertical arrows [⟦D¹⟧, E₀] ×_{[⟦D¹⟧, A]} A, the `mix` label on the square of m, or N_F(sq). Those were P12's only non-literal parts. The rule now has no entry that the checker reads through a label.
 - **Unique types.** The type is a fibration telescope on G_T(h) → S followed by two Inv entries, each a definite expression in the arity. Two instances with the same arguments have the same type syntactically, so uniqueness is the uniqueness for operation symbols (§4).

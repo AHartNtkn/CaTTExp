@@ -37,6 +37,8 @@
 
 K4 and K5 are the two that need an argument. The others are wording.
 
+*Settled 2026-12-23 by "Decide whether the kernel needs marks".* K1, K2, K5 (the list for `const`) and D1–D4 are corrected in N, R and the spec. K3: the sheet's names stand. K4: □_t is now a Gray cell built with the right row, without the shape-pair row (`gaps-and-invertible-cells.md` §1, spec §8.1). K5: the contraction works at any gap, which gives (CEN) at types with bare heads (§2 there, unchecked). The clause stays for other types.
+
 **Where the spec text of the same change differs from the sheet** (read 2026-12-23, chapters 0 to 3, 5, 6, 7 and 8 of the spec branch).
 
 | | Place | Difference |
@@ -48,4 +50,4 @@ K4 and K5 are the two that need an argument. The others are wording.
 
 ## 3. Conditions
 
-`rule-conditions.toml` on this branch has an entry for every rule of the new sheet, with the entries of `rule-conditions-without-marks.toml` taken over in the sheet's words. The entries of restated rules cite the proofs for the rules with marks. By §1 of `kernel-without-marks-soundness.md` an entry Inv(x) means in the models what `inv` on x means now, so those proofs apply. Quotes from spec chapters that the spec change rewrites have to be updated with it.
+`rule-conditions.toml` on this branch has an entry for every rule of the new sheet, with the entries of the earlier list for the proposed rules (`rule-conditions-without-marks.toml`, now removed) taken over in the sheet's words. The entries of restated rules cite the proofs for the rules with marks. By §1 of `kernel-without-marks-soundness.md` an entry Inv(x) means in the models what `inv` on x means now, so those proofs apply. Quotes from spec chapters that the spec change rewrites have to be updated with it.

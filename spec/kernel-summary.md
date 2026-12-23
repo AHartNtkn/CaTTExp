@@ -67,7 +67,7 @@ Only `coh` requires Δ ⊢ps. A diagram over any other well-formed Γ is a subst
                                                                               comp(A; d) : ind(A; d; a, q₀, refl_a) ≡ d
 (path)   t : a → b,   w a witness for t                                   ⟹  path(t; w) : a ≡ b,    path°(t; w) : |path(t; w)| ≡ t
 
-|c| := ind(a → b; 1_a; b, c) : a → b      for c : a ≡_B b, with B ⋆, an arrow type or a multimap type
+|c| := ind(a → b; 1_a; b, c) : a → b      for c : a ≡_B b, with B ⋆, an arrow type or a multimap type (there, at each gap)
 Inv(t) := (c : a ≡ b, d : |c| ≡ t)        for t : a → b
 ```
 - **(ind)** b, q and c are fresh, and a and B do not mention them. Q(b) is a list of fibration types about b (§7), usually empty: a map b that carries such structures is moved with them, from one choice at a to any choice at b₁. The motive A is a cell type, a multimap type or a fibration type, not ⋆. At a fibration type there is no comp. Like every binding former, ind may occur in the substitution of a coherence, but not in its context or type (§2).
@@ -90,7 +90,7 @@ Inverses, and closure of invertibility under composition, whiskering, operations
 
 **Notation for data.** Nothing here is a rule.
 - *Pseudo.* For a cell t between maps B → C with hd(t) := dim t − 1 ≥ 1, let □_t := ev_B ⊗ t be its Gray cell with the universal arrow ev_B of B, over [⟦D¹⟧, B]. t is **pseudo** if □_t is invertible.
-- *Gap.* For t : (L, P, Q, R ▸ Z) with P, Q nonempty blocks, let □^{P|Q}_t be the square t ∘ (ev_{⊗P}, ev_{⊗Q}) at the universal arrows, over ⊗P/⟦D¹⟧ and ⟦D¹⟧\⊗Q, with L and R curried into Z. **mix(P|Q)** for t is Inv(□^{P|Q}_t): every mixed cell of ⊗P against ⊗Q is sent to an invertible cell. For a cell at a shape input it is read on the cell itself.
+- *Gap.* For t : (L, P, Q, R ▸ Z) with P, Q nonempty blocks, let □^{P|Q}_t be the square of t ∘ (ev_{⊗P}, ev_{⊗Q}) at the universal arrows, over ⊗P/⟦D¹⟧ and ⟦D¹⟧\⊗Q, with L and R curried into Z. The square of m : (X, ⟦D¹⟧, ⟦D¹⟧, Y ▸ Z) is the Gray cell α ⊗ λ of the arrow α : X → (Z/Y)/⟦D¹⟧ that m curries to and the universal arrow λ of (Z/Y)/⟦D¹⟧ (ch. 8 §8.1). **mix(P|Q)** for t is Inv(□^{P|Q}_t): every mixed cell of ⊗P against ⊗Q is sent to an invertible cell. For a cell at a shape input it is read on the cell itself.
 - *Object data.* With C_jC := [⟦Dʲ⟧, C] and d_C : C_{k−1}C → C_kC the degeneracy:
 
 | Name | Meaning | Datum |

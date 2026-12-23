@@ -62,7 +62,7 @@ conditions = [
 
 [[rule]]
 name = "path"
-read = "5fdfe6fdc52b"
+read = "402eb7bf2677"
 proof = "notes/kernel-soundness.md"
 proves = "- The introduction rule asks for λ and ρ as ≡-cells, which the model reads as genuine invertible cells."
 where = ["| `coh` | a coherence of the coherence case", "| `data(s, s′; l, r)` |", "| `lift(i)` |", "| `cmp` |", "| `const` |", "Not covered by `cmp`"]
@@ -71,6 +71,7 @@ conditions = [
   { proof = "t has equal ends in 𝔉(Δ) and is full", in = "notes/kernel-without-marks-soundness.md", rule = "a coherence of the coherence case" },
   { proof = "i gives a genuine invertible θ. R is an equivalence on homs", in = "notes/kernel-without-marks-soundness.md", rule = "the lift of θ at a row of (LIFT), k ≥ 1 (§6), with i an element of Inv(θ)" },
   { proof = "It does not cover the lift at k = 0 of (tr-lift), the cell λ_c of (FIB-tr), or the counit ε of a fibration.", in = "notes/kernel-without-marks-soundness.md", rule = "Not covered by `cmp`: the filler of (tr-lift) at k = 0, λ_c, and the counit ε of a fibration." },
+  { proof = "It is contractible, so L ⊗ E¹ ⊗ R ≃ L ⊗ R for all L and R.", in = "notes/gaps-and-invertible-cells.md", rule = "or a multimap type (there, at each gap)" },
   { proof = "**comparisons that are invertible only under a premise.**", in = "notes/reviews/kernel-without-marks-soundness-read-2026-12-23.md", rule = "under the premises of those rules" },
 ]
 
@@ -87,7 +88,7 @@ conditions = [
 
 [[rule]]
 name = "labels of an index"
-read = "c106d9a226ab"
+read = "9d27fd755bf1"
 proof = "spec/06-limits-representables.md"
 proves = "A diagram context may **label** some of its positive-dimensional variables `inv`"
 where = ["| μ of lim^μ, colim^μ, Desc^μ |", "| `mix(A\\|Φ)` | the entry of the cone target"]
@@ -184,7 +185,7 @@ conditions = [
 
 [[rule]]
 name = "labels on entries"
-read = "eaac76b0c990"
+read = "399a91690ed3"
 proof = "notes/reviews/signatures-by-construction-2026-12-22.md"
 proves = "**(M1), marks that are factorisations.**"
 where = ["| `inv` or `ps` on a (CELL) | none |", "| `mix(P\\|Q)` on a multimap (OP) | none |", "| `linv_p` on a sort over B |", "| `grpd_k` on a unary (OP) p : S → T |"]
@@ -199,7 +200,7 @@ conditions = [
 
 [[rule]]
 name = "relative grpd_k and object data of X"
-read = "c3373bef2384"
+read = "b932b4855805"
 proof = "spec/09-ordinary-math.md"
 proves = "A map p : S → T has a relative `grpd_k` datum when it is declared with one"
 where = ["`grpd_k` relative to p : S → T says that a cell u of S of level ≥ k is invertible as soon as u ▹ p is."]
@@ -265,12 +266,12 @@ conditions = [
 
 [[rule]]
 name = "legs at labels"
-read = "433e12f6644e"
+read = "aed2d483bde2"
 where = ["If an entry of Φ or of Δ has a label"]
 proof = "notes/theorem-r-proof.md"
 proves = "(BREP-mark) holds by Lemma 4.6."
 conditions = [
-  { proof = "(BREP-mark)   for Φ = X_i:  each operation of the generic model carries its mark of Δ", rule = "contain the entries of Inv that it adds, and the legs supply them", in = "spec/09-ordinary-math.md" },
+  { proof = "the legs at the computed entries: an element of Inv(r_μ)", rule = "contain the entries of Inv that it adds, and the legs supply them", in = "spec/09-ordinary-math.md" },
 ]
 
 # ---- FULL and G-abs (chapter 6) ----
@@ -527,7 +528,7 @@ conditions = [
 
 [[rule]]
 name = "cut"
-read = "9255e3ff6db6"
+read = "2bc6424f9f1a"
 proof = "notes/marks-soundness.md"
 proves = "*closure*: precomposition with any map preserves"
 conditions = [
@@ -762,7 +763,7 @@ conditions = [
 
 [[rule]]
 name = "INIT-lax"
-read = "4d5c8973844b"
+read = "fd0bddc3886c"
 proof = "notes/marked-init.md"
 proves = "**Theorem L [proved here, sketch;"
 where = ["**The directed universal property of μΔ.**"]
@@ -770,7 +771,7 @@ conditions = [
   { proof = "So a marking is \"lax-admissible\" iff its unmarked variables share one orientation", rule = "all of the lax orientation at the others (INIT-lax)" },
   { proof = "every operation whose source mentions X has a right-strong source (X, X-free, ×, F ⊗ X, pseudo limits, colimits) and a right-strong target (X, ⊤, pseudo limits)", rule = "each operation whose source mentions X has a right-strong source and target" },
   { proof = "or is an `inv` cell between right-strong objects (its boundary maps passing only through right-strong objects)", rule = "or is a cell labelled `inv` between right-strong objects (its boundary maps passing only through right-strong objects)" },
-  { proof = "every sort w involves is marked `grpd_1` (an ∞-groupoid; over bases with that mark, or as vertical cells over a fixed base)", rule = "has only sorts with `grpd_1` (over bases that have it, or with the cells read as vertical over a fixed base)", in = "spec/09-ordinary-math.md" },
+  { proof = "every sort w involves has the datum `grpd_1` (an ∞-groupoid; over bases with that datum, or as vertical cells over a fixed base)", rule = "has only sorts with `grpd_1` (over bases that have it, or with the cells read as vertical over a fixed base)", in = "spec/09-ordinary-math.md" },
   { proof = "not the entries of `linv_p`, p ≥ 2", omitted = "The sheet names the two marks whose entries are allowed, and `linv_p` is not one of them.", in = "spec/09-ordinary-math.md" },
 ]
 
@@ -786,7 +787,7 @@ conditions = [
 
 [[rule]]
 name = "FIL"
-read = "5116a70df6a5"
+read = "4909beb33db1"
 proof = "notes/reviews/displayed-fillers-check-2026-12-23.md"
 proves = "No step of Theorem G uses that the kernel computes the fillers."
 conditions = [

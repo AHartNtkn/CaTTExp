@@ -31,6 +31,7 @@ It holds in C and in D, because **the objects of M are complete at every level**
 | (ind), (comp) | Σ_b ⟦a ≡ b⟧ is contractible onto (a, refl), and ⟦A⟧ is a family over it. ind is transport of d, comp the path at the centre | ⟦A⟧ is a family: every former acts on paths of its parameters, (Core_J), KS §46.3 and `theorem-r-proof.md` P10. It is asked at multimap types too, where the space of multimaps is a family over its ends |
 | (ind), entry b with elements of fibration types Q | the space of (b, q, c) is ⟦Q(a)⟧ after contracting (b, c). It is contractible at the given q, if ⟦Q(a)⟧ is a property and has a point | the five fibration structures are properties in M: `property-certificates.md` §§4.1–4.2, and KS row 54. See below the table |
 | \|c\| := ind(a → b; 1_a; b, c) | j. Both send the constant path to the identity, and path induction joins them | Fact 1 |
+| cells of type ≡ from other rules: a leg at a labelled entry, π of pr(q) at an entry Inv, π_η, π_n, π_τ of a fibration structure | a point of the path space that is part of the data of the model, of ⟦Full⟧ or of the tower | §3, and the rows of (BREP), FULL and KS §56 |
 | (path), path° | a point of the fibre of j at ⟦t⟧, which exists if ⟦t⟧ is invertible, and is then a contractible choice | §2.1 |
 | (LIFT), and every arrow former | the present rows | as now |
 
@@ -51,8 +52,7 @@ It holds in C and in D, because **the objects of M are complete at every level**
 | `cmp` | the former's universal property says that a map is an equivalence, and t is a comparison of its inverse | the row of each former |
 | `lift(i)` | i gives a genuine invertible θ. R is an equivalence on homs, or one followed by a replete sub-object. So the lift is invertible | (LIFT-inv), `marks-soundness.md` §12 (a′), (b′); at θ a tuple, componentwise, as there |
 | `data` | l and r are paths, so s and s′ are genuine one-sided inverses. This is the bi-inverse lemma | KS §38.7 |
-| `const` | theorems about fixed maps | the rows of (A1), (C1′), (a′), (CONN) |
-| `glb` | a lax cell between maps is invertible if its components at globes are | (GLB): the atom criterion F4, in C by `reviews/kernel-soundness-53-54-check-2026-12-23.md` §3 |
+| `const` | theorems about fixed maps | the rows of (A1), (C1′), (CONN) |
 
 > **Claim 2.** Let c : a ≡ b be derivable over Γ. Then for every interpretation of Γ in C or D, ⟦|c|⟧ is a genuine invertible cell of that model.
 
@@ -60,7 +60,7 @@ It holds in C and in D, because **the objects of M are complete at every level**
 
 So KS §46.2 has no case here. Its counterexamples start from an arrow that carries an infinite tower of inverse data and is not invertible in C, and pass it to a rule that reads `inv` absolutely. Here the tower gives no element of ≡, since `data` asks for l and r in ≡. (No Inv templates) is not needed as a condition, because no fibration type is a type a ≡ b.
 
-*Not every witness is finite.* `glb` and `lift` at (tr-lift) rest on cells over a parameter object. They are sound by detection at globes and not by a finite inverse.
+*Not every witness is finite.* `lift` at (tr-lift) rests on cells over a parameter object. It is sound by detection at globes and not by a finite inverse.
 
 ## 3. FULL, the fibration types, and three points about the text
 
@@ -72,7 +72,7 @@ So KS §46.2 has no case here. Its counterexamples start from an arrow that carr
 1. *`cmp` must name a fixed list.* It covers cmp θ of (LIFT) at every row and every k, the legs' comparison cells, and β. It does not cover the lift at k = 0 of (tr-lift), the cell λ_c of (FIB-tr), or the counit ε of a fibration. None of these is invertible in general. The text of §1.1 says "a comparison cell of a former", which is right if read so. I have listed the exclusions in §5 as a wording item, since the rules are held still.
 2. *The lift of a ≡-cell c* is path(lift |c|; lift(c, refl)). Its coercion is joined to lift |c| by path°, and R of it to |c| by cmp. So the agreement that KS §55.3 asked for needs no rule.
 3. *One label, one meaning.* A label `inv`, μ or mix adds entries Inv(…) to a context. By §1 this adds a property and no data. So the label never makes a former depend on a choice.
-4. *The label mix in the motive of (ind)* [unchecked]. (ind) needs ⟦A⟧ to be a family over Σ_b ⟦a ≡ b⟧, so each former in A must act on paths of its parameters. For A(b)\ᵐC(b) := ∀().(e : (A(b), Φ ▸ C(b)) mix(A|Φ)) the label is read once, when the context of cones Φ(W) is computed: it puts the entries Inv(□_e) there. So A\ᵐC is the former ∀().Φ at the context (e, Inv(□_e)), and nothing else in its rules sees the label. That context is built from A, C, W by multimaps, the cotensors A/⟦D¹⟧ and ⟦D¹⟧\W, sq, and ≡. Each acts on paths of A and C, by its own row, and ∀().Φ acts on paths of Φ as for A\C. In a cube J the same holds vertex by vertex and leg by leg, since Φ^J is computed from the entries, and Inv is a property at each vertex. So (Core_J) holds for A\ᵐC with the row of A\C, and the condition is not needed for soundness. In the present kernel the reason for the condition was that a gap mark had no datum to move. Lemma M gives it one, so the condition can go there too, given Lemma M.
+4. *The label mix in the motive of (ind)* [checked with another reason, `reviews/core-at-label-mix-check-2026-12-23.md`; the condition is gone]. (ind) needs ⟦A⟧ to be a family over Σ_b ⟦a ≡ b⟧, so each former in A must act on paths of its parameters. For A(b)\ᵐC(b) := ∀().(e : (A(b), Φ ▸ C(b)) mix(A|Φ)) the label is read once, when the context of cones Φ(W) is computed: it puts the entries Inv(□_e) there. So A\ᵐC is the former ∀().Φ at the context (e, Inv(□_e)), and nothing else in its rules sees the label. That context is built from A, C, W by multimaps, the cotensors A/⟦D¹⟧ and ⟦D¹⟧\W, sq, and ≡. Each acts on paths of A and C, by its own row, and ∀().Φ acts on paths of Φ as for A\C. In a cube J the same holds vertex by vertex and leg by leg, since Φ^J is computed from the entries, and Inv is a property at each vertex. So (Core_J) holds for A\ᵐC with the row of A\C, and the condition is not needed for soundness. In the present kernel the reason for the condition was that a gap mark had no datum to move. Lemma M gives it one, so the condition can go there too, given Lemma M.
 
 ## 4. The gluing
 
@@ -115,7 +115,7 @@ For surjectivity, let γ be a path from θ(p) to θ(q). ‖γ‖_Y is an inverti
 |---|---|---|
 | (refl), (ind), (comp) | KS §46.3 steps 2–5, with E := Σ_b (a ≡ b) and no compared evidence. The syntactic side is contractible by ind itself. At a fibration entry the evidence is supplied, and row 54 makes it contractible | as (CYL-ind), given §4.1 |
 | (path), path° | the glued t has a syntactic part in D and a displayed part, and both must be equivalences. Then the fibre of glued j at t is contractible, and any point of it over the syntactic path(t; w) will do. This is a contractible choice, made on the value of t, so it is stable under substitution by the method of the other rows (KS §§47.1, 57) | given the next line |
-| the displayed part of t is invertible | `data`: the bi-inverse lemma in the comma. `coh`: the coherence rows, KS §57 for slots. `cmp`, `lift`: the glued lifts are chosen by the universal property (KS §32.3). `const`, `glb`: the present rows of (A1), (C1′), (a′), (CONN), (GLB) | those of the rows |
+| the displayed part of t is invertible | `data`: the bi-inverse lemma in the comma. `coh`: the coherence rows, KS §57 for slots. `cmp`, `lift`: the glued lifts are chosen by the universal property (KS §32.3). `const`: the present rows of (A1), (C1′), (CONN) | those of the rows |
 | fibration types, (fib) | KS §56, third column. §53.1 is not needed, since these types are properties and nothing computes | as there |
 | FULL | the present row at `inv`, `ps` and the fibration marks. pr is a contractible choice | as there |
 

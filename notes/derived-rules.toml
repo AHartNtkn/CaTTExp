@@ -114,7 +114,7 @@ name = "MIX-intro"
 proof = "notes/object-mark-certificates.md"
 [rule.uses]
 "BREP-β" = "A generic a : (X, ⟦D¹⟧ ▸ A) is ev_A cut along a map X → P, up to an `inv` cell"
-"shape-pair row" = { in = "spec/08-closed-structure.md", quote = "is t ∘ (a, b), read through the shape-pair row at ⟦D¹ ⊗ D¹⟧" }
+"coh" = { in = "notes/gaps-and-invertible-cells.md", quote = "and (h ; α) ⊗ λ is h ▹ (α ⊗ λ) by (coh)" }
 "S-conj (cylinders)" = "It is `inv`, by precomposition and (S-conj)."
 
 [[rule]]

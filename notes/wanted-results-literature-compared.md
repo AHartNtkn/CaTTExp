@@ -264,7 +264,7 @@ All sources are objects over the context, so this is a first signature. For n-ca
 | D4 | Lax limits and colimits; lax cones; preservation by adjoints | on the list | The row of the same name |
 | D5 | Finality for lax colimits | derivable | `filtered-colimits-finality-lax-adjoints.md` §2, for every base and all marks |
 | D6 | A lax colimit is computed from the fibration by inverting cocartesian arrows | on the list | The Grothendieck construction and the marked colimit |
-| D7 | Four variances of fibration over a 2-category, with arrows and 2-cells lifted in independent directions | **unknown** | All four are definitions: cocartesian or cartesian, with the comma's cylinder on either side of ⊗. The kernel has descent for both signs on its side. The other two are the mirror side, one question, and no derivation is known. Stating (effective) for both sides of ⊗ gives all four (`descent-four-variances.md`) |
+| D7 | Four variances of fibration over a 2-category, with arrows and 2-cells lifted in independent directions | derivable | All four are definitions: cocartesian or cartesian, with the comma's cylinder on either side of ⊗. Since 2026-12-23 the sheet states (effective) for both sides, and the sign is derived on each (`descent-four-variances.md`, `descent-two-sides-judged.md`) |
 | D8 | A lax transformation has an adjoint exactly when its components do and the mates are invertible | derivable | `filtered-colimits-finality-lax-adjoints.md` §3, for a 2-category as target. A pseudo transformation into any object has the adjoint if its components do |
 | D9 | Lax transformations of right adjoints ≃ oplax transformations of left adjoints | **unknown** | The sketch was C1 for lax cells, which fails. Into a 2-category the mates of single squares agree. Missing is one map between the object of lax squares of right adjoints and that of oplax squares of left adjoints. D8 is proved without it |
 | D10 | Functor categories with lax transformations are closed under Gray tensor: Fun(A⊗B,C) ≃ Fun(A,Fun(B,C)^lax), up to the lax/oplax convention | on the list | The function objects of ⊗. That lax and pseudo agree when C is an (∞,1)-category: §2.2 |
@@ -397,7 +397,7 @@ The forms without a universe are those of `wanted-results-literature.md`, sectio
 | J7 | composites have a normal form, unique up to coherence | derivable for lists (E1). In general outside |
 | J8 | Yoneda for the families that are given | on the list |
 | J9 | the operations on functors and transformations, for variable categories | on the list, function objects and coherence. For C18 there is no such form |
-| J10 | the four variances, one family at a time | unknown for two of them, as D7 |
+| J10 | the four variances, one family at a time | derivable, as D7 |
 | J11 | induction–recursion with values in a fixed type | derivable, as G8 |
 
 ## 6. Open items

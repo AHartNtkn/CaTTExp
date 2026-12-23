@@ -1,6 +1,6 @@
 # Should the kernel assume less where less suffices?
 
-*2026-12-23, "Make the kernel uniform in CaTT style", at the coordinator's request. A judgment of [kernel-assumptions-2026-12-23.md](conjectures/answered/kernel-assumptions-2026-12-23.md), which gives smaller premises for the same conclusions. This note supposes that each step is right and asks whether the rules on the sheet should change. The correctness of §§1 and 2 is checked and holds (`reviews/kernel-assumptions-sections-1-2-check-2026-12-23.md`), and §2 is on the sheet. §§3 and 4 are with "Prove the whole kernel sound".*
+*2026-12-23, "Make the kernel uniform in CaTT style", at the coordinator's request. A judgment of [kernel-assumptions-2026-12-23.md](conjectures/answered/kernel-assumptions-2026-12-23.md), which gives smaller premises for the same conclusions. This note supposes that each step is right and asks whether the rules on the sheet should change. The correctness of §§1 and 2 is checked and holds (`reviews/kernel-assumptions-sections-1-2-check-2026-12-23.md`), and §2 is on the sheet. §§3 and 4 hold too (`reviews/kernel-assumptions-3-4-check-2026-12-23.md`), and stay off the sheet.*
 
 ## 0. Answer
 
@@ -70,4 +70,18 @@ All twelve headings stay, and it found no derivation of a whole heading. Its §5
 
 1. *§2:* done, on the sheet, in chapter 9 §9.3 and in `rule-conditions.toml`.
 2. *§1:* the normalised path is in `morphisms-by-contraction.md` §9, "Strength". "Review the conservativity reduction proof", which has the rows of (unit) for Theorem R and canonicity, can use it.
-3. *If §§3 and 4 hold:* they are theorems about the kernel, recorded here. The owners of the proofs decide whether to use them.
+3. *§§3 and 4:* they hold. They are theorems about the kernel, recorded here, and not rules. The owners of the proofs decide whether to use them.
+
+## 7. After the check of §§3 and 4
+
+**Two precisions for a reader of the researcher's §4.**
+- The convention "expand every prefix of the form (X) directly, and never through P again" is required. Without it the expansion can go on without end. It is stated on the displayed generic index and is stable under substitution.
+- "For a fixed target use the given map with refl" asks whether T mentions b. That is read off the syntax and is stable under substitution.
+
+**The last question of §4: can the case of a bare carrier go too?** Not in the way the note proposes. The type of a morphism would need a special clause for ends of the form E_X(…). If that form is not a former, a substitution can create it, and then one term has two types. If it is a former, the clause is a program in the definition of a morphism again (§4 of the check).
+
+*Is the case independent of the other rules?* The check leaves this open and suggests sending it to researchers. I do not send it, for two reasons.
+1. As it stands it is not a precise question. For a signature with a cell entry r, the type of h_r contains (S⃗(1) ; σ_r)⟨h⟩, and ⟨h⟩ at such a type is this case, or uses it. Without it, (lift) and (unit) cannot be stated for signatures with cells. So one would first have to give another definition of a morphism, and the answer would depend on it.
+2. No decision depends on it. The sheet keeps (nat) in its uniform form, which contains this case.
+
+If somebody finds a definition of a morphism that does not use (nat) at all, the question becomes precise and is worth asking.

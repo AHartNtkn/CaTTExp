@@ -151,7 +151,7 @@ For a first Δ, a structure comes with a morphism ! : σ → t, and morphisms ar
            p : C[σ, 1_σ]                       ⟹  p⟨h⟩ : C            for every τ and h : σ → τ
 (nat-β)    the same C and p                    ⟹  p⟨1_σ⟩ ≡ p
 ```
-C is a type of multimaps, or of cells → or ≡ of any dimension between multimaps. **All its sources are over Γ, and its target is a covariant expression in the carriers B**, that is, an F of the grammar above. So at every depth a carrier may stand in a source of an entry only if the entry belongs to a first Δ′, and in a target only if it belongs to a last Δ′. It may not stand in a base. Everything else is refused, B\A for example: with it, every h : A → B would have a retraction. The terms in the target may mention τ and h, and the ends of C are any terms. C is displayed in the term, like the type of a coherence. In words: *to give a cell for every morphism out of σ, give it for the identity.* This is (coh′) and (coh-β), with (τ, h) contracted to (σ, 1_σ) in place of (y, c) to (u, refl_u). A cell of type ≡ can be contracted in any C. A map can be contracted only if C is covariant, and only because the cells h_e are of type ≡. That every term c over Γ, Δ is natural, c[σ] ; T(h) ≡ S⃗(h) ; c[τ], is the case where C is this type (§11).
+C is a type of multimaps, or of cells → or ≡ of any dimension between multimaps. **All its sources are over Γ, and its target is a covariant expression in the carriers B**, that is, an F of the grammar above. So at every depth a carrier may stand in a source of an entry only if the entry belongs to a first Δ′, and in a target only if it belongs to a last Δ′. It may not stand in a base. Everything else is refused, B\A for example: with it, every h : A → B would have a retraction. The terms in the target may mention τ and h, and the ends of C are any terms. C is displayed in the term, like the type of a coherence. In words: *to give a cell for every morphism out of σ, give it for the identity.* This is (coh′) and (coh-β), with (τ, h) contracted to (σ, 1_σ) in place of (y, c) to (u, refl_u). Two consequences are used at once. If the target of C is over Γ, then p⟨h⟩ ≡ p. If p is a multimap with target T(A), then p⟨h⟩ ≡ p ; T(h). Both are (nat) at the type of the cell to be found, which at h = 1_σ is given by (nat-β). So for the product the cell of (lift) at a reads f ≡ ⟨f, g⟩ ; a. A cell of type ≡ can be contracted in any C. A map can be contracted only if C is covariant, and only because the cells h_e are of type ≡. That every term c over Γ, Δ is natural, c[σ] ; T(h) ≡ S⃗(h) ; c[τ], is the case where C is this type (§11).
 
 A conclusion that is a structure or a morphism stands for one term for each carrier and each entry. Everything is stable under substitution in Γ.
 
@@ -179,7 +179,10 @@ A\ᵐC       ∀(e : A × W → C)                               U ⊗ V        
 A ⊔ B      μ(X, a : A → X, b : B → X)                     A ⊔_C B       μ(X, a, b, r : f ; a ≡ g ; b)
 ⟦Θ⟧        μ(X, Θ placed in the multimaps ( ▸ X))         ℕ             μ(X, z : ⊤ → X, s : X → X)
 streams    ∀(hd : X → A, tl : X → X)                      Core(Y)       ∀(e : X → Y, X grpd_1)
+circle     μ(X, x : ⊤ → X, ℓ : x ≡ x)
 ```
+In Hom_C(x, y), ! is the map W → ⊤. The circle is also the pushout ⊤ ⊔_{⊤ ⊔ ⊤} ⊤, the form in which (effective) (§7) applies to it.
+
 lim_Θ[θ] and colim_Θ[θ], for a finite context Θ, are the limit of the cone and the colimit of the cocone that the elaborator writes from Θ (ch. 5 §5.4).
 
 *Abbreviations in a signature.*
@@ -237,7 +240,7 @@ Tests of the definition, such as that 1_X is a fibration, are in `notes/fibratio
 
 **Descent: one rule** (§5), (effective): *families on the pieces of a glued base, with a map between them over the overlap, glue to a family over the base, and its restrictions to the pieces are the given ones.* It is read at the type ∼ ∈ {→, ≡} of the gluing cell. It is an assumption, and it gives ΩS¹ ≃ ℤ, disjoint and stable coproducts, effective quotients, gluing of families and the Grothendieck construction over graphs (`notes/descent-and-what-it-gives.md`), through the operations of §11. The two bases are these. At ∼ = ≡, S := B ⊔_A C is the pseudo pushout (§6) of j : A → B and k : A → C. At ∼ = →, S := A ⊗ I is the Gray cylinder, I := ⟦D¹⟧, with ends ι₀, ι₁ : A → S, defined as its universal multimap at the points 0 and 1 of I, and generating cell c : ι₀ ⇒ ι₁. The general lax pushout B ⊔^→_A C is the pseudo pushout of B ⊔ C ← A ⊔ A → A ⊗ I, so the cylinder is the only base needed at →.
 
-The input is a fibration over each piece and a map h over A between their restrictions to the overlap. The glued object G_∼(h) → S is a pseudo pushout of the total objects:
+The input is a fibration over each piece and a map h over A between their restrictions to the overlap. A map over A comes with its cell h ; p₁ ≡ p₀. The glued object G_∼(h) → S is a pseudo pushout of the total objects:
 
 | ∼ | S | given | G_∼(h) |
 |---|---|---|---|
@@ -249,7 +252,18 @@ The input is a fibration over each piece and a map h over A between their restri
                       Inv of the maps from the given total objects into the restrictions of G_∼(h)  (E_B → ι_B*G_∼(h), and so on), written below
 ```
 **The maps in the type, as terms** (`notes/descent-comparison-form.md` §1a; `notes/decidability-new-kernel.md` §4.5, P12). The type is a definite expression. f ; g is f first here. For F : Fib(S) and ι : A → S, ι*E := ∀(e : W → E, x : W → A, i : e ; p ≡ x ; ι), with projections e_ι, x_ι, i_ι; at the ends write e_k, x_k, i_k and E_k.
-- *The ends.* With q : G_∼(h) → S the structure map, and at → m₀ : E₀ → G_→(h) the leg (A ⊗ I) ×_A E₀ → G_→(h) at the end 0 and i₁ : E₁ → G_→(h) the other leg, the maps are ⟨m₀, p₀, β₀⟩ : E₀ → ι₀*G_→(h) and ⟨i₁, p₁, β₁⟩ : E₁ → ι₁*G_→(h), with β_k the cells of q at m₀ and i₁. At ≡ they are the same with the two legs of the pushout.
+- *The ends.* With q : G_∼(h) → S the structure map, and at → m₀ : E₀ → G_→(h) the leg (A ⊗ I) ×_A E₀ → G_→(h) at the end 0 and i₁ : E₁ → G_→(h) the other leg, the maps are ⟨m₀, p₀, β₀⟩ : E₀ → ι₀*G_→(h) and ⟨i₁, p₁, β₁⟩ : E₁ → ι₁*G_→(h), with β_k the cells of q at m₀ and i₁. At → they are written out as
+```
+r    : A ⊗ I → A                                   the projection, with u_k : ι_k ; r ≡ 1_A
+D    := ∀(z : W → A ⊗ I,  e : W → E₀,  i : z ; r ≡ e ; p₀)                  the object (A ⊗ I) ×_A E₀
+s_k  := ⟨p₀ ; ι_k,  1,  p₀ ▹ u_k⟩ : E₀ → D          k = 0, 1, the last cell moved by a coherence
+G_→(h) := μ(X;  d : D → X,  i₁ : E₁ → X,  g : s₁ ; d ≡ h ; i₁)
+q    := [z,  p₁ ; ι₁,  g_q] : G_→(h) → S,           g_q : s₁ ; z ≡ p₀ ; ι₁ ≡ h ; p₁ ; ι₁, by the cell of h over A
+m₀   := s₀ ; d
+β₀   : m₀ ; q ≡ s₀ ; z ≡ p₀ ; ι₀                    the cell of q at d, then the cell of s₀ at z
+β₁   : i₁ ; q ≡ p₁ ; ι₁                             the cell of q at i₁
+```
+  At ≡, q is the lift of p_B ; ι_B and p_C ; ι_C with the cell of S and that of h, and the maps are the same with the two legs of the pushout, with β the cell of q at each leg.
 
 So h may be any map at →, and is an equivalence at ≡. Neither type follows from the other (`notes/descent-is-effectivity.md` §8). The other half of descent, that every family over a glued base is glued from its restrictions, is derived, and so is the rule for cartesian families (§11, (universal), (effective⁻)). The cylinder is A ⊗ ⟦D¹⟧ with A on the left, as for the lax naturality cells of §2.
 
@@ -395,7 +409,7 @@ In (DJ-sec_L), η : Y → T Y sends y to (y, 1), and α ∘ T(g) sends (y, f) to
 (glue-tr)      E₀, E₁, h as in the row →   ⟹   the arrows e → h(e) of G_→(h) are lifts, so h ≅ tr_c
 (effective⁻)   (effective) for cartesian families: the same arity with Fib^− and h in the other direction          ⟹   the same type
 ```
-**(universal)** says that a family is glued from its restrictions. At ≡ it follows from last structures with an entry of source N ×_P X (`notes/universality-from-last-structures.md`, read). The map is rec(e_B, e_C, the lift cell of the pullback), with t := ⟨the point of E, the point of A, i ; (x ▹ c)⟩, over S by i_B and i_C. At → it follows from the same source and (lift) at an arrow. Neither uses (effective) (`notes/descent-is-effectivity.md` §2, read). **(glue-tr)** follows by comparing the two descriptions of maps out of G_→(h), as a pushout and by (universal) (`notes/descent-one-rule.md` §2, read). The arrows are the cell m₀ → h ; i₁ given by E₀ ⊗ I → (A ⊗ I) ×_A E₀ followed by the leg, and "lift" is that of §7. At ≡ the cell of the pushout says it. **(C2)** describes maps out of a glued object by arrows e → h(e). Here
+**(universal)** says that a family is glued from its restrictions. At ≡ it follows from last structures with an entry of source N ×_P X (`notes/universality-from-last-structures.md`, read). The map is rec(e_B, e_C, the lift cell of the pullback), with t := ⟨the point of E, the point of A, i ; (x ▹ c)⟩, over S by i_B and i_C. At → it follows from the same source and (lift→) below. Neither uses (effective) (`notes/descent-is-effectivity.md` §2, read). **(glue-tr)** follows by comparing the two descriptions of maps out of G_→(h), as a pushout and by (universal) (`notes/descent-one-rule.md` §2, read). The arrows are the cell m₀ → h ; i₁ given by E₀ ⊗ I → (A ⊗ I) ×_A E₀ followed by the leg, and "lift" is that of §7. At ≡ the cell of the pushout says it. **(C2)** describes maps out of a glued object by arrows e → h(e). Here
 ```
 L(h) := μ( X;  i₁ : E₁ → X,  m : (E₀, I ▸ X),  m|₁ ≡ h ; i₁,  and Inv of the square of m at the universal vertical arrow of E₀ )
 ```

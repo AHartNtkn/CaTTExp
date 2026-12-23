@@ -168,9 +168,9 @@ Plain CaTT, P, is not needed as a second kernel.
 
 *Reason.* A map A₁ × … × Aₙ → Z is a map A₁ ⊗ … ⊗ Aₙ → Z that inverts the mixed cells.
 
-**Theorem 3.5.2 (given SSC).** Let L⁺ be L with every variable of hom-dimension ≥ 1 assumed pseudo. CaTT translates into L⁺, preserving types, and compatibly with substitution up to an invertible cell. Up to invertible cells, every term of L⁺ is reached.
+**Theorem 3.5.2.** Let L⁺ be L with every variable of hom-dimension ≥ 1 assumed pseudo. CaTT translates into L⁺, preserving types, and compatibly with substitution up to an invertible cell. Up to invertible cells, every term of L⁺ is reached.
 
-Composites go to the layering with the later factor first, and CaTT's reverse interchanger to the inverse that (PS-fac) gives. SSC is a coherence theorem for plain CaTT: two parallel terms over a finite strong Steiner context with the same strict image are joined (chapter 5, §5.1).
+Composites go to the layering with the later factor first, and CaTT's reverse interchanger to the inverse that (PS-fac) gives. The proof uses relative coherence, RC (chapter 5, §5.1): in plain CaTT, two parallel terms over a finite strong Steiner context with the same strict image are joined.
 
 ## 3.6 Interchange inside an object
 
@@ -201,4 +201,4 @@ In the relative form, for p : S → T, only cells whose image in T is invertible
 
 **Soundness.** t ≡ u is read as the space of paths from t to u in the space of cells. Then a context with c : u ≡ y is equivalent to its contraction, because a based path space is contractible. (eqv) holds because the models are complete: a path in them is the same thing as an invertible cell.
 
-**Canonicity.** Every closed cell of a free object ⟦Θ⟧ between CaTT terms is joined by a cell of type ≡ to a CaTT term. The proof depends on one open step. Its state, and that of the machine-checked parts, is in `notes/spec-status.md`.
+**Canonicity.** Every closed cell of a free object ⟦Θ⟧ between CaTT terms is joined by a cell of type ≡ to a CaTT term. In particular every closed natural number is joined to a numeral. The proof glues the syntax to a model (`notes/canonicity-new-kernel-assembled.md` §0). It is on paper; what is machine-checked is listed in `notes/spec-status.md`.

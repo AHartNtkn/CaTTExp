@@ -80,6 +80,8 @@ The two cells have different ends, so `[υ]_x ≡ (1_υ)_x` is no type. One of t
 
 ## 3. Wording
 
+*W-1 to W-9 are written in on the sheet. R-1 is ledger S117.*
+
 - **W-1** (§7). Write out the structure map q : G_∼(h) → S, the leg m₀ and the cells β₀, β₁. Terms at → are in `reviews/decidability-one-descent-rule-reading-2026-12-23.md`. At ≡, q is the lift of (p_B ; ι_B, p_C ; ι_C, the cell of S), and β is its cell at each leg.
 - **W-2** (§6, (nat)). Say after the rule that p⟨h⟩ ≡ p ; T(h) for a multimap p, and p⟨h⟩ ≡ p if the target of C is over Γ. A reader needs this at once to see f ≡ ⟨f, g⟩ ; π_a. It is now only in §11, *Determination*.
 - **W-3** (§8, (tensor)). "The total cell of the chain of a₁, …, aₙ": *chain* was defined as a tree with one input. What is meant is the tree with the vertices a₁, …, aₙ, which have no inputs, under one vertex for the universal multimap. Also say that the Θᵢ are globular, since a pasting context may now be a planar tree.

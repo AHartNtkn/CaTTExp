@@ -29,20 +29,19 @@
 | §6 | Img with d, d′; (full), (img), (gen) | the (L, R)-factorisation; Loubaton's eso + fully faithful | P4, P8′ | §11.5 | yes, two readers |
 | §6 | D, Cell, (cells) | Θ-presheaves detect equivalences (Loubaton arXiv:2307.11931) | P8′ (PR 3115, **unread**) | §§13, 13.1 | one reader |
 | §7 | Fib(X), ℓ-form; maps of fibrations | Gepner–Heine cocartesian fibrations; `cells-and-fib-soundness.md` §4 Thm 2 | §4.9′ (a) | §62.2 row Fib; Row 2 | yes (PR 3306) |
-| §7 | **(effective)**, cocartesian, at ≡ and →, G_T(h) a plain pushout | `descent-single-rule-soundness.md` §1, Prop. E with straightening (Loubaton Thm 4.1.4.2; Prop. 4.1.3.28, Cor. 4.1.3.30); D by §61.3 | same note §2 | same note §4 (replaces CN §15) | **unread** |
+| §7 | **(effective)**, cocartesian, at ≡ and →, G_T(h) a plain pushout | `descent-single-rule-soundness.md` §1, Prop. E with straightening (Loubaton Thm 4.1.4.2; Prop. 4.1.3.28, Cor. 4.1.3.30); D by §61.3 | same note §2 | same note §4 (replaces CN §15) | yes (`reviews/descent-single-rule-soundness-check-2026-12-23.md`) |
 | §8 | planar trees in (coh′), composition of multimaps | Steiner, Campion; *Higher Algebra* §2.1; (higher) | P11, P2 | §9.2 | yes; (higher) once (PR 3215) |
 | §8 | (prod) at every n, (A1), (C1′) | Campion at n = 0, 2; induction (PR 3243) | §4.12 (b), **unread** at general n | R9a | yes |
 | §9 | trunc n, grpd_k | data, no rule | — | — | — |
 | §11 | derived: arrows into a limit, (lift) and (unit) at k-cells of cones, structures in multimaps, the old nat cells and h_u (determination) | their bodies | their bodies | their bodies | the derivations: `arrows-into-limits-as-shapes.md` §3, `morphisms-by-contraction.md` §§3, 7 |
 | §11 | derived: (universal), (glue-tr), (C2), the cartesian rule, (DESC), (DESC-maps), Prop. B, (arr) | their bodies | their bodies (`descent-forms-translation.md`, read) | their bodies; CN §15 is a check of (DESC-maps) | the derivations: read (sheet §11) |
-| — | the total dual D | S.3: (A ⊗ B)° ≅ A° ⊗ B°; the image of (effective) is a derived term | — | — | yes (PR 3160); the derived-term clause **unread** |
-| — | T5: H3 and H5 for Gl^J (conservativity) | `KS` §62 | — | — | yes (PR 3206); the (effective) row **unread** |
+| — | the total dual D | S.3: (A ⊗ B)° ≅ A° ⊗ B°; the image of (effective) is a derived term | — | — | yes (PR 3160; the derived-term clause: `reviews/descent-single-rule-soundness-check-2026-12-23.md`) |
+| — | T5: H3 and H5 for Gl^J (conservativity) | `KS` §62 | — | — | yes (PR 3206; the (effective) row: `reviews/descent-single-rule-soundness-check-2026-12-23.md`) |
 
 ## What still needs a reader
 
 | Item | Owner |
 |---|---|
-| `descent-single-rule-soundness.md` §§1–5 (soundness, TR, T5, canonicity and duality for (effective)) | requested from the coordinator |
 | TR: planar Δ (PR 3107), the last-structure lemma as written, P8′ for Cell (PR 3115), §4.12 (b) at general n | "Review the conservativity reduction proof" (Theorem R) |
 | A second reader for (cells) soundness | requested from the coordinator |
 | Q0′ in D (`KS` §61.3 item 4) | as in S.4 |

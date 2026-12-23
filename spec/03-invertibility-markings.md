@@ -81,7 +81,7 @@ An arrow with an inverse on each side comes from an invertible cell. a and b are
 - **Terms of (coh′)** outside the case (coh) are not allowed inside a pattern. In a signature they do not mention a sort.
 - **No infinite towers.** No rule concludes a cell of type ≡ from a certificate or from infinitely many cells. This is also a condition on rules added later. It is why the kernel is sound in the inductive model as well as in the coinductive one (§3.10).
 
-**Decidability.** A term displays Δ, the cells to contract, A, Θ, A₀ and ρ. The checker computes κ, compares two expressions, and decides SC. It searches for nothing, and nothing computes.
+**Decidability.** A term displays Δ, the cells to contract, A, Θ with the list that contracts it, A₀ and ρ. The checker computes κ, compares two expressions, and decides SC. It searches for nothing, and nothing computes.
 
 **What is refused.** These have no term, as they should:
 

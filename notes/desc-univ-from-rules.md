@@ -1,0 +1,50 @@
+# Is (DESC-univ) derivable? C2 over ⟦D¹⟧ from the kernel's rules
+
+*2026-12-23, thread "Extend classifiers and fibration colimits". Ledger E32 (3), (8), S59. By hand, at argument level, **unchecked**. Asked by the coordinator after the check of `lemma-l-all-dimensions.md` (check P4). The goal was to derive C2(⟦D¹⟧) over an arbitrary base from the rules, or to give a model that separates it from them.*
+
+## 0. Result
+
+- **The derivation reduces to one statement, and I have not derived it.** In rule set A of `kernel-shortcuts.md` §4 (descent for all maps at μ = all, no (DESC-univ)), (DESC-univ) at every index dimension follows from C2(⟦D¹⟧) over a *variable* base B. This uses the induction of check P3: globes as pushouts, with (DESC-univ) at index dimension ≤ 1 derived by §3 there. C2(⟦D¹⟧) over a variable B is equivalent to **all-map descent at the one-arrow lax colimit B ⊗ ⟦D¹⟧ of 1_B, with Gray comparisons that invert the vertical mixed cells** (§1).
+- **No present rule gives maps out of a glued total space at a partial μ** into a target that is not a fibration over the base. That is the obstacle (§2). All-map descent is a rule only at μ = all. At the lax cylinder the only map principle is (DESC_{k+1}) for cocartesian θ, and a map of total spaces into Z is not of that form.
+- **No separating model has been found.** The candidate structure is in §3.
+- **Outbox:** `conjectures/outbox/universality-from-descent.md` asks the general question: does universality of the lax cylinder along fibrations follow from descent axioms that compute only maps over the base, or is there a model in which it fails? The in-house attempt continues.
+
+So the decision of `kernel-shortcuts.md` §4 stands: **B is the rule set to adopt, with (DESC-univ) primitive.** A would drop (DESC-univ) only if the outbox question is answered positively.
+
+## 1. The reduction
+
+Let p : E → B be cocartesian, with B a variable, and put P := (B ⊗ ⟦D¹⟧) ×_B E.
+- *By DESC₀ at the one-arrow lax colimit of 1_B*, P is the glued fibration of (E, E, 1_E).
+- *C2(⟦D¹⟧)* says that maps P → Z are the maps E ⊗ ⟦D¹⟧ → Z that invert the vertical mixed cells w ⊗ i.
+- *Read through the gluing*, a map P → Z is a map of total spaces over B ⊗ ⟦D¹⟧ into the trivial fibration (B ⊗ ⟦D¹⟧) × Z. Its restriction to the pieces is two maps E → Z with a Gray comparison E ⊗ ⟦D¹⟧ → Z.
+- So C2(⟦D¹⟧) over B is exactly all-map descent at that colimit, with Gray comparisons restricted to those that invert the vertical mixed cells.
+
+Without the restriction the statement is false: the universal Gray cocone of 1_I over D¹ (spec §9.2, `dj-over-l.md` §11.4). With the restriction it is true in C and D, by `lemma-l-all-dimensions.md`.
+
+*Why the base cannot be reduced to globes in the kernel.* The model proof of C2(⟦D¹⟧) (§16.5 of `dj-over-l.md`) writes B as a colimit of globes and uses exponentiability. A variable B has no such presentation in the kernel, since index contexts are finite and B is not a colimit term. So a derivation has to be uniform in B, and must use only fibration structure, transport and descent.
+
+## 2. What the rules give, and where they stop
+
+- *(DESC_{k+1}) at the lax cylinder:* cells between cocartesian maps of fibrations, with comparisons `inv` along the unmarked variable. A map P → (B ⊗ ⟦D¹⟧) × Z is cocartesian only if it inverts everything over the cylinder direction. So this gives the maps that factor through E × ⟦D¹⟧ → E, and not all of them.
+- *All-map descent at μ = all (form A):* B ⊗ ⟦D¹⟧ is not a pseudo colimit, so it does not apply. Writing B ⊗ ⟦D¹⟧ as a pseudo pushout of pieces needs pieces of the form B ⊗ (something), and that is the same problem one dimension down.
+- *(FIB-tr) and (tr-lift):* they compute maps *into* c₁*E over B, not maps out of a total space.
+- *(LOC-fib), derived from (DESC-univ)^− at index dimension 0* (`localisation-from-descent.md`): it localises a fibration at vertical arrows. E ⊗ ⟦D¹⟧ → B ⊗ ⟦D¹⟧ is not a fibration (§16.5). Its free fibration Env(E ⊗ ⟦D¹⟧) is one, and its localisation at the arrows that the comparison to P inverts is P, by (LOC-fib) (c) fibrewise. But maps out of Env(E ⊗ ⟦D¹⟧) that invert those arrows are not, by any rule, the maps out of E ⊗ ⟦D¹⟧ that invert V. Extending g : E ⊗ ⟦D¹⟧ → Z to Env needs a value at (x, f), which is transport of x along f in a target that has none.
+- *(C1′):* the case B = ⊤. It is a primitive (witness `const`), so C2(⟦D¹⟧) over ⊤ holds.
+
+The pattern is the same each time: the rules compute maps over a base into fibrations, and C2 is about maps out of a total space into an arbitrary object. Exponentiability is the principle that converts one into the other.
+
+## 3. A candidate for a separating model
+
+A model would satisfy every rule of A and fail C2(⟦D¹⟧) at some B. A natural candidate keeps the ambient and changes the class of fibrations to a smaller class 𝔉 that is closed under the formers and satisfies descent along pseudo colimits, but whose members over B ⊗ ⟦D¹⟧ are not all exponentiable. Base change along a non-exponentiable map does not preserve colimits, so C2 could fail there. Two things block this as it stands.
+- (CF-1)–(CF-wh) fix the class as Gepner–Heine's cocartesian fibrations, which are all exponentiable (GHC Thm 4.7.3).
+- The kernel's fibration types are defined by their clauses, not chosen.
+
+So a separating model has to change the ambient, for instance a non-complete or non-presentable one where exponentiability of cocartesian fibrations fails. Whether such an ambient can satisfy the rest of the kernel is the content of the outbox question.
+
+## 4. Items
+
+| Item | Owner |
+|---|---|
+| The outbox question (`conjectures/outbox/universality-from-descent.md`), to send | Anthony |
+| In-house attempt: a uniform derivation, or a separating ambient (§3) | this thread |
+| Rule set: adopt B with (DESC-univ) primitive. The check of §4.1 passed (spec §9.2) | "Rewrite the kernel summary sheet" |

@@ -221,7 +221,7 @@ Proof. vm_compute. reflexivity. Qed.
 Example swapped_no_beta :
   typed PW (beta_ PW AB two (subs [var 0; var 1]) 2 (subs [var 0; var 1]) (var 2) (subs [var 4; var 3]) 0) = false.
 Proof. vm_compute. reflexivity. Qed.
-(* β is stated for Θ of dimension at most 1 only *)
+(* the 2-cell diagram is not of dimension ≤ 1: β there takes corrections (BrepPhiHigher.v) *)
 Example cell_not_low : low_dim cellΘ = false.
 Proof. reflexivity. Qed.
 

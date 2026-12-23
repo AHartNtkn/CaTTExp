@@ -125,7 +125,7 @@ They are read in stages: `inv` and `ps`; `cocart` and `cart` without (CF-wh); `d
 At `cocart` and `cart`, (S-intro) counts (CF-wh) as a parameter-free mark clause, with evidence for `dist-pres`.
 - *Certificates.* A certificate is a finite set of templates. A template has a generic context Θ with its marks, a conclusion "s carries Q" for a term s over Θ, and a recipe. The recipe gives a term over Θ for each cell that Q asks for, complete evidence for each `inv` or `ps`, a member for each fibration mark, and for each clause "∀ δ : Π, …" the same over Θ extended by δ, with δ's marks as hypotheses. No clause is left unfilled.
 - *Members.* A member has as its conclusion the mark that the clause asks for, at the cell that the clause names, as written. A member is `plain e`, with e complete evidence; or `inst j σ`, an instance of template j with complete evidence in σ; or a member moved along a displayed limit comparison that has complete evidence.
-- *Complete* evidence, and every term, contains no instance of a template of the same certificate, so no projection, (S-∀) or former is applied to one. Instances of templates of an earlier stage count as finished in later stages. A finished certificate may be used anywhere, and one in an opaque definition only after the definition is checked.
+- Evidence, and every term, is *complete at stage n* if it contains no instance of a template of stage n or later of the same certificate, so no projection, (S-∀) or former is applied to one. Stages are certified in order, each stage's block finished before the next, so finished instances of an earlier stage may occur in later stages. A finished certificate may be used anywhere, and one in an opaque definition only after the definition is checked.
 - *Projections.* πᵢ(t; e) is a new term only at *neutral* evidence, such as that of a marked variable. At (S-intro) and at an instance of a certificate it is defined as the cell that e supplies. At ind evidence it is ind at the clause, with base πᵢ(d) (below), and likewise for inst. At a rule that concludes `cocart` or `cart` it is the output of that rule.
 
 **Cylinder induction.** A term or a mark that is given at a can be moved along any invertible cell a → b.
@@ -145,7 +145,7 @@ An operation symbol h has an arity context Γ_h, a type A_h and a decidable vali
 | From | Operation symbols |
 |---|---|
 | ch. 3 | the projections πᵢ(t; e) of a scheme at neutral evidence; for `inv`, t⁻ˡ, t⁻ʳ, λ_t, ρ_t |
-| ch. 9 §9.2 | `glue^μ_Γ`, `gp^μ_Γ` with its cocartesian structure, the fillers of (DESC_{k+1}), the fibration data of (LOC-fib), `tr_c`, its lax lift λ_c, and the fillers of (tr-lift), each at both variances v ∈ {+, −} |
+| ch. 9 §9.2 | `glue^μ_Γ`, `gp^μ_Γ` with its cocartesian structure, the fillers of (DESC_{k+1}), `tr_c`, its lax lift λ_c, and the fillers of (tr-lift), each at both variances v ∈ {+, −} |
 
 A user cannot add an assumption to the signature. Assumptions are context variables. A user can add an **opaque definition**: a constant, possibly with parameters, whose type and marks are checked once and whose body no rule can see. It is an operation symbol o. Its *interface* is all that a rule can read about it:
 - its arity Δ_o and its type B_o, read by (op). They may mention earlier opaque definitions;
@@ -291,7 +291,7 @@ Fib(X) := (E : ⋆, p : E → X cocart)
 The data of the fibration at every level (ℓ^♮, the unit, ε^♮, τ_ℓ and those of the hom maps) are the projections of p's evidence.
 - *Distinguished.* A k-cell of E is distinguished if its comparison with the lift of its image, given by ε^♮ or its dual at that level, is `inv`. A family of cells indexed by W is distinguished if its components are, and its naturality cells at the cells of W are distinguished in the hom fibration. This is the mark `dist`.
 - *Cells.* A k-cell of Fib(X) is a k-cell over X between maps of total spaces whose mixed cell at every distinguished cell, of every level, is `inv`. This is the mark `cc`.
-- *Which maps are `cocart`:* gp(e) of (DESC₀) and L → C of (LOC-fib), each by its own rule; and, by certificates (§4), every base change of a `cocart` map, every map between `grpd_1` objects, which is also `cart`, and the projections of lax commas. For G : D → B and a family b : T → B, the projection b ↓ G → T × D is `cocart` over T, and G ↓ b → T × D is `cart` over T. The rules at v = − conclude `cart`.
+- *Which maps are `cocart`:* gp(e) of (DESC₀), by that rule; and, by certificates (§4), every map with a transport on its lax comma (§11), every base change of a `cocart` map, every map between `grpd_1` objects, which is also `cart`, and the projections of lax commas. For G : D → B and a family b : T → B, the projection b ↓ G → T × D is `cocart` over T, and G ↓ b → T × D is `cart` over T. The rules at v = − conclude `cart`.
 
 **Descent data.** Γ is a finite context with a marking μ of some of its variables of positive dimension, a variable declared `inv` in Γ counting as marked, γ is a diagram over Γ, and S := colim^μ_Γ[γ]. Desc^μ(Γ; γ) has:
 - for each object variable x, a fibration (E_x, p_x) : Fib(γ(x));
@@ -320,16 +320,8 @@ A k-cell of Desc^μ has an `inv` component at every marked entry. R_μ : Fib(S) 
 (DESC-univ)   μ marks every variable of dimension ≥ 1      ⟹  the comparison colim_Γ[E] → glue(e) is inv
 ```
 colim_Γ[E] has at v the cell E_v precomposed with the comparison E_x ⊗ Dᵈ⁻¹ → B_v ×_{γ(x)} E_x. θ is *cocartesian* if its components are cocartesian functors and its comparison cells along the unmarked variables are `inv`.
-```
-(LOC-fib)     (G, q) : Fib(C),  w : W → [⟦D¹⟧, G]^♮ vertical and stable under transport, up to inv cells
-              ⟹  (a)  L := Loc_w(G) → C cocart
-             and  (b)  G → L is a map of Fib(C)
-             and  (c)  Loc_{w_X}(X ×_C G) → X ×_C L is inv for every X → C
-             and  (d)  a map of Fib(C) that preserves the markings induces a map of Fib(C) between the localisations
-```
-Loc_w(G) is the pushout G ⊔_{W×⟦D¹⟧} (W × ⟦J⟧), with J the walking invertible arrow, and w_X is the pulled-back marking.
 
-**Both variances.** Every rule of this section, (FIB-tr) and (LOC-fib) included, holds at a variance v ∈ {+, −}. v = + is as written. v = − is its image under D = D_{2,3,…}: Fib^−(X) has cartesian fibrations ((CF-1) with a right adjoint to r′ : [⟦D¹⟧, E]^♮ → (X ↓ p)^♮ and an `inv` counit, the variances of (CF-hom) exchanged), over colim^{μ,−}_Γ[γ] := μ(D Cocone(Γ; X)[γ]), which is colim^μ_Γ[γ] at μ = all, with Desc^{μ,−} the D-image of Desc^μ, and tr^−_c : c₁*E → c₀*E. It is checked by dualizing, checking at v = + and dualizing back. D is a symmetry of every other rule, so every derivation dualizes (ch. 9 §9.2).
+**Both variances.** Every rule of this section, (FIB-tr) included, holds at a variance v ∈ {+, −}. v = + is as written. v = − is its image under D = D_{2,3,…}: Fib^−(X) has cartesian fibrations ((CF-1) with a right adjoint to r′ : [⟦D¹⟧, E]^♮ → (X ↓ p)^♮ and an `inv` counit, the variances of (CF-hom) exchanged), over colim^{μ,−}_Γ[γ] := μ(D Cocone(Γ; X)[γ]), which is colim^μ_Γ[γ] at μ = all, with Desc^{μ,−} the D-image of Desc^μ, and tr^−_c : c₁*E → c₀*E. It is checked by dualizing, checking at v = + and dualizing back. D is a symmetry of every other rule, so every derivation dualizes (ch. 9 §9.2).
 
 ## 8. Multimaps and the closed structure (ch. 8)
 
@@ -339,15 +331,16 @@ A multimap t : (X₁, …, Xₙ ▸ Z) is a map out of a list of objects, read a
 ```
 (SLOT-coh)   coh over a planar pasting context, at a cell type s ⇒ t of dimension ≥ 2, with the side condition of §2 decided in the free planar multicategory on the context
 ```
-A planar pasting context has objects, single-output multimaps, and cells of one of two kinds: `inv` cells in any slot, where the cells over the multimaps of one hom form a pasting context, which is collapsed to one node; directed cells in last slots of the last tree, in a linear context. Its objects and multimaps are unmarked. With `inv` cells, the condition asks for equal forests after collapsing, with every class and every object on both sides. The type is built only from variables, list objects, slot actions, `coh`, (SLOT-coh) and, over `inv` cells, destructors. Associativity, units, interchange of disjoint slots, the slot action on cells and their higher coherences are instances.
+A planar pasting context has objects, single-output multimaps, and cells of one of two kinds: `inv` cells in any slot, where the cells over the multimaps of one hom form a pasting context, which is collapsed to one node; directed cells in last slots of the last tree, in a linear context, that is, one where each vertex and each wire is used once, a vertex being a hom's multimaps with all the cells between them. Its objects and multimaps are unmarked. With `inv` cells, the condition asks for equal forests after collapsing, with every class and every object on both sides. The type is built only from variables, list objects, slot actions, `coh`, (SLOT-coh) and, over `inv` cells, destructors. Associativity, units, interchange of disjoint slots, the slot action on cells and their higher coherences are instances.
 (SLOT-coh⊗), the tensored form over Π ⊗ J, is **not a kernel rule** (removed 2026-12-23, S96). The span translation builds every (HR) cell it needs from (SLOT-coh), (CYL-ind) with comp, and `coh` (`notes/hr-without-a-rule.md`, checked).
 
 **Marks on canonical comparisons.**
 ```
 (A1)    I → ⊤ is inv,                                        I := μ(X, x : ( ▸ X))
 (C1′)   μ(X, m : (A, W ▸ X) mix(A|W)) → A × W is inv
-(a′)    κ_n : C/⟦Dⁿ⟧ → lim_{(Dⁿ)°}(const C) is inv,          (Dⁿ)° := Dⁿ with all directions reversed
 ```
+
+**(CEN)** (spec §8.0 item 3, adopted 2026-12-23 in place of the former clause (a′)). It is a reading of (SLOT-coh)'s `inv` form in which a fully invertible cell between multimaps counts as a cell entry at any gap, and an `inv` head may be placed at any gap. The pasting test includes these entries, and directed cells are refused. From it the kernel derives β at gap 2, (GT), κ_n's inverse and its mark by evidence, `κ_n inv by inv(κ_n; λ_n, λ_n, l, r; e_l, e_r)`, and then the shape-pair row and (GB-probe). κ_n's inverse uses only the BREP rows, never the shape-pair row.
 
 **Gap marks.** For t : (L, P, Q, R ▸ Z) with P, Q nonempty blocks, `t mix(P|Q)` says that every mixed cell of ⊗P against ⊗Q is sent to an invertible cell.
 ```
@@ -395,11 +388,11 @@ Coherence insertion, tactics and every other producer of kernel terms are untrus
 | §6: filler tables, (FIL) | yes for cones, without the condition of exact keys | no: diagrams of dimension ≤ 2, with its own fillers |
 | §6: FULL | in a separate file | yes |
 | §6: (G-abs) | in a separate file | no |
-| §7: descent, (FIB-tr), (LOC-fib) | no | (DESC₀) over discrete colimits of groupoids |
+| §7: descent, (FIB-tr) | no | (DESC₀) over discrete colimits of groupoids |
 | §8: multimaps, planar substitution | yes | yes |
 | §8: (SLOT-coh) | at dimension 2, without cells in the context | no |
 | §8: gap marks | only as declared marks; no rule concludes one | no |
-| §8: (A1), (C1′), (a′) | no | no |
+| §8: (A1), (C1′), (CEN) | no | no |
 | §9: `trunc n` | no | accepted from its own decision procedure, without a term |
 
 The native checker also accepts formers and cells that are not in the kernel: sub-objects on invertible cells (SUB), and separate inverses and η for some comparison cells.
@@ -493,6 +486,23 @@ The comma certificate at T := ⊤, G := 1_C and b := a gives the fibration of di
 ```
 (DJ-cocart_L)  a : ⊤ → C                                   ⟹  π_a : a ↓ C → C cocart
 ```
+
+**Transport on the lax comma.** For p : E → X let TE := p ↓ X, a map over X by its target, with η : E → TE the identities and μ : TTE → TE composition.
+```
+(transport)   α : TE → E over X,  inv cells α ∘ η ≅ 1 and α ∘ Tα ≅ α ∘ μ over X           ⟹  p cocart, by evidence
+              f : E → E′ over b : X → X′ with an inv cell f ∘ α ≅ α′ ∘ Tf over X′        ⟹  f sends distinguished families to distinguished families
+```
+The converse is (FIB-tr) at the universal lax cell of [⟦D¹⟧, X].
+
+**Fibrewise localisation.**
+```
+(LOC-fib)     (G, q) : Fib(C),  w : W → [⟦D¹⟧, G]^♮ vertical and stable under transport, up to inv cells
+              ⟹  (a)  L := Loc_w(G) → C cocart
+             and  (b)  G → L is a map of Fib(C)
+             and  (c)  Loc_{w_X}(X ×_C G) → X ×_C L is inv for every X → C
+             and  (d)  a map of Fib(C) that preserves the markings induces a map of Fib(C) between the localisations
+```
+Loc_w(G) is the pushout G ⊔_{W×⟦D¹⟧} (W × ⟦J⟧), with J the walking invertible arrow, and w_X is the pulled-back marking. The same holds at v = −. It follows from (DESC-univ) at the opposite variance and (FIB-tr) (`notes/localisation-from-descent.md`). In the same way the pseudo pushout of preserving maps of fibrations over C, taken on total objects, is `cocart` over C, and it is the pushout in Fib(C).
 
 **Descent for all maps** along a pseudo colimit. If μ marks every variable of dimension ≥ 1, (DESC_{k+1}) also holds for parallel k-cells u, u′ over S between maps of the total spaces, and for every θ. It follows from (DESC-univ), by taking the colimit as an iterated pushout.
 

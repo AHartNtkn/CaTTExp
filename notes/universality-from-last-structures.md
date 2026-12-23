@@ -1,6 +1,6 @@
 # Universality at ≡ is a last structure
 
-*2026-12-23, ledger S115. By "Ask researchers for the smallest kernel". Found while comparing the researchers' answer with our descent rules (`smallest-type-theory-comparison.md` §3.2). Argument level, **unread**. For the sheet with (universal) and (effective) in §7.*
+*2026-12-23, ledger S115. By "Ask researchers for the smallest kernel". Found while comparing the researchers' answer with our descent rules (`smallest-type-theory-comparison.md` §3.2). Argument level, **read, right and not circular** (PR 3329). For the sheet with (universal) and (effective) in §7.*
 
 ## 0. Result
 
@@ -20,7 +20,7 @@ Let S := B ⊔_A C be the pseudo pushout of j and k, with its cell c : ι_B ∘ 
 2. *Maps E → Z.* Take X := S and q := 1. So a map E → Z is a map S → Π_Z with a cell joining its q to 1_S.
 3. *The pushout.* A map S → Π_Z is a map B → Π_Z, a map C → Π_Z and a cell of type ≡ between their restrictions to A. With q given as 1_S these are:
    - maps z_B : E_B → Z and z_C : E_C → Z, since E ×_S B is E_B and E ×_S C is E_C;
-   - over A, a cell from (ι_B j, z_B) to (ι_C k, z_C) whose part at q is c. The part at e is moved along c, and moving E ×_S A along c is t. So it is a cell z_B|_A ≡ z_C ∘ t.
+   - over A, a cell from (ι_B j, z_B) to (ι_C k, z_C) whose part at q is c. The part at e is a map E ×_S (A ⊗ J) → Z over the cell c : A ⊗ J → S, with J the shape of a cell of type ≡. Since A ⊗ J ≃ A, and E ×_S (A ⊗ J) is the product of E_A with J by transport along the invertible cell from A ⊗ {0} (j at that point), such a map with the given ends is a cell z_B|_A ≡ z_C ∘ t.
 4. These are the maps L_≡(t) → Z, by the universal property of that pushout. The correspondence is composition with the canonical map L_≡(t) → E, and it holds for cells of type ≡ too, by uniqueness in both rules.
 5. Take Z := L_≡(t). The identity gives a map E → L_≡(t) that is a retraction of the canonical map. Take Z := E. The composite E → L_≡(t) → E and 1_E agree after the canonical map, so they are joined. ∎
 
@@ -38,7 +38,9 @@ For S = A ⊗ I the same steps describe maps E → Z as arrows A ⊗ I → Π_Z 
 - It moves no assumption: the entry N ×_P X is on the sheet for its own results (functions between the members of a family, classifiers). Its soundness rests on the theorem that base change along a fibration preserves colimits, which is also the reason (universal) at ≡ is true.
 - *A warning in the other direction.* Someone who wants to remove the entry N ×_P X for general P has to put (universal) at ≡ back.
 
-## 4. To check
+## 4. Checked (PR 3329)
+
+Both points hold. The same proof is in `equivalences-without-directed-descent.md` §3.
 
 1. Step 3, that moving the cone entry e along c is the transport t, with its coherence for the cells of step 4.
 2. That no proof of the rule for the source N ×_P X, or of its row in the canonicity argument, uses (universal) at ≡ as a rule. In Cat_ω it is a theorem, so soundness has no circle.

@@ -66,6 +66,8 @@ Each ends in a carrier, after repeating the step. An arrow part that ends in an 
 
 ### 1.3 The extension of a carrier
 
+> **Update, 2026-12-23** (S126, `extension-by-comma.md`, read): on the sheet Y.N is now the lax pullback N ↓ Y or Y ↓ N, for any map N → P. The form below, for fibrations, is derived from it (sheet §11, (ext)).
+
 For an earlier entry q : Y → P and a fibration N → P over Γ, a last entry may start from
 ```
 Y.N := N ×_P Y          "a y : Y, and an n in the member N_{q y}"

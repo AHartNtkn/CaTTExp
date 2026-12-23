@@ -86,3 +86,29 @@ With this reading steps 1–3 go through as written. The base case (0, j) is tri
 "Up to moving" is moving along a whole sphere of ≡-cells, one dimension at a time, not along the two ends only: the ends' own boundaries also differ by ≡. That is the generic mv coherence in each dimension. With C3 of §1 (compute A_T[ρ], then compare syntactically), this moving is what turns the derived cell into a term of the computed type. ✓
 
 **A3. What follows for the proofs.** Soundness at every k needs no induction: the one-line Steiner argument of C4 already covers every (k, j). The reduction pays off for *naturality and canonicity*: they only need the rule at arrows between maps, plus the derivation above, which is a derivation inside the type theory. The guess "one lower case is not enough" is still unchecked. It doesn't affect anything here.
+
+## 6. Addendum: the third version of §5 (PR 3267), and the groupoid datum
+
+*Requested by the author, and by "Prove the whole kernel sound" (`cells-and-fib-soundness.md` §1).*
+
+**B1. k = 1 is enough in the third version too.** The induction of §5 above uses only these:
+- cotensors [⟦Dⁱ⟧, B] and homs, whose cell entries all have source X with the shape in the gap after X;
+- W as a list (W, I) or (W, I, ⟦Dᵏ⁻¹⟧), which the rule for maps allows for such cones;
+- κ in the gap right after the list, and r after it.
+
+Each use is an instance of the third version. A k-cell into a general U is then handled by peeling the last entry: (W, ⟦Dᵏ⟧ ▸ U) becomes (W, I, ⟦Dᵏ⁻¹⟧ ▸ U) by step 1, then the rule for maps on the list, then (∗) at (k − 1, j) with left list (W, I), then (∗) at (1, k − 1 + j). **So the rule need not be stated for a k-cell κ.**
+
+**B2. "A cell entry with another source or in another gap is first curried" is wrong in three of its cases.**
+- *Currying is right* for a cell between multimaps (X, E ▸ T) in the gap after X, via T/E. It is also right for an entry of type ≡ in any gap.
+- *Source A × X.* Currying r into the cartesian exponential T^A changes the entry. The value of the curried entry at W is, by §5.2, a cell with source A × (W ⊗ I). The value of r is a cell with source (A × W) ⊗ I. These differ, and that is the counterexample of `theorem-r-proof.md` §4.13 again. The same holds for N ×_P X.
+- *A directed cell in the last gap of (X, E ▸ T).* No currying puts its shape next to X. This is the gap condition of the second reading.
+- *Non-linear sources,* such as the grpd_k datum with source C₁X. No function object curries them.
+
+**Repair:** in all of these cases the entry keeps the old description, as operations do: its value at the apex (W, ⟦D¹⟧) over κ, which is (lift) for maps at the last entry. Say so in the rule's text, in place of "first curried".
+
+**B3. The groupoid datum (Core(Y)).** With B2, the datum entry of a carrier with grpd_k keeps the old description. Its value at (W, ⟦D¹⟧) says that every cell of level ≥ k of the carrier component W ⊗ I → Y is invertible. For k = 1 that is Inv of κ's carrier component. This is the soundness thread's fix, and it now needs no clause of its own. The types agree with `cells-and-fib-soundness.md` §1:
+- Dᵏ stands to the left of Dʲ;
+- at k = j = 1 the component is the sheet's interchanger with α = κ;
+- at N ×_P X the component is the value at the apex.
+
+So the counterexample at W = ⊤, a non-invertible arrow of Y lifting into Core(Y), does not arise.

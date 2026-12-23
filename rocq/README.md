@@ -306,7 +306,7 @@ are listed by decreasing level, as for coherence rows.
 
 | File | Content |
 |---|---|
-| `Syntax.v` | types ⋆, t → u, t ≡ u and declared types (`tformer`, for the fibration types); terms are variables, coherences and formers with closed indexes; the laws of substitution |
+| `Syntax.v` | types ⋆, t → u, t ≡ u and declared types (`tformer`, for multimap types); terms are variables, coherences and formers with closed indexes; the laws of substitution |
 | `Typing.v` | the judgment for any table. A row is premises (closed judgments about the index), an arity and a result. Its own arity and result are premises too, so a row that is not typed makes no term. The checker, with soundness; completeness is not proved |
 | `Subst.v` | substitution for every table, with no condition on its rows, and that the type of a typed term is a type |
 | `Cells.v` | refl, induction on ≡ with its computation cell, (path) with its comparison cell, as rows, and \|c\| defined by induction. (path) has the witnesses that the core has: inverse data, and a coherence in the coherence case |
@@ -317,6 +317,7 @@ are listed by decreasing level, as for coherence rows.
 | `Definitions.v`, `Registry.v` | opaque definitions, and lists of them that are checked one after another. Unfolding all of them is a map of tables, so they are conservative (`registry_conservative`). The table has to satisfy `natural`: its rules do not see definitions |
 | `CellsNatural.v`, `CellsTable.v`, `RegistryExamples.v` | `natural` for the table with the rules for ≡ and any names for definitions, and a checked list with refused ones |
 | `DualCoh.v` | the duality D (every cell of dimension ≥ 2 reversed) on coherences, for any table with the Gray side condition, from `GrayDual.v`. It is the coherence half of D as a map of tables. The images of the formers are not done |
+| `Cones.v`, `Fillers.v`, `FillersExamples.v` | the context of cones over a pure diagram, and the premise (FIL) of spec §5.4.2 for composite boundaries: `table_ok` (purity, and exactly the heads that occur, each once) with `table_premises` (each entry typed over its own cone), and that unfolding definitions keeps them (`premises_kept`). The diagram has no labels yet. No theorem says that a cone context is typed; a rule has it as a premise, and the examples check it |
 | `Reference.v` | a derivation in the table with only these rows gives a derivation in `Equiv/Rules.v` (`forget`), for any side conditions. The converse is rule by rule, in `CellsTyped.v`; it is not stated as a map of derivations |
 | `Examples.v` | the checker on accepted and refused terms |
 
@@ -330,7 +331,7 @@ are listed by decreasing level, as for coherence rows.
 
 Substitution, uniqueness of types and the checker then hold with nothing to prove. The table of the whole kernel will take the names of all families as one sum type.
 
-Missing against the sheet: the list Q of fibration types that (ind) moves (§4), multimap motives, and closed constants in the context and type of a coherence (§2; `pure_tm` refuses every former). (ind) accepts a declared type as motive. Its computation cell exists only when the motive is a type of cells, since ≡ is not formed at declared types.
+Missing against the sheet: multimap motives, and closed constants in the context and type of a coherence (§2; `pure_tm` refuses every former). (ind) accepts a declared type as motive. Its computation cell exists only when the motive is a type of cells, since ≡ is not formed at declared types.
 
 The Gray condition as programmed (`GraySupport.v`) has no coherence case between objects. It is stricter there than the sheet, where 1_x over the context x is in the coherence case. So `path` with the witness `coh` refuses 1_x at an object x. refl_x serves there.
 

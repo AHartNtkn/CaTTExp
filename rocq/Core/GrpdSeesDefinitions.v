@@ -10,7 +10,7 @@
    datum of trunc −2 at X. The cell of (lift) at ε had a row before unfolding
    and none after.
 
-   Now data are displayed by the index (d_ctx E₀ [] (d_ctx E [] rest)), never
+   Now data are displayed by the index (d_ctx E₀ [] (d_ctx D [] rest)), never
    found by shape. This plain index has no data before or after unfolding, its
    rows are those of Core/Structures.v, and the row after unfolding is the
    unfolded row (`natural_here`). *)

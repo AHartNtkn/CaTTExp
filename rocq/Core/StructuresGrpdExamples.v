@@ -32,8 +32,8 @@ Definition rC := hd s_gen 4 Eg (ids 1).
 Definition gsub := sub_extend (sub_extend (sub_extend (ids 1) Core) iota) cC.
 Example data_shown : data_ok st_ rl_ (same_head (fun a : Empty_set => match a with end)) false 1 Ec (after 3 Eg) = true.
 Proof. vm_compute. reflexivity. Qed.
-(* The same entries with a plain index are no data: a last signature (Y; W; e; c; r) with
-   ordinary entries, whose rows are those of Core/Structures.v *)
+(* The same entries with a plain index are no data: the index goes to Core/Structures.v,
+   which refuses (Y; W; e; c; r) as a last signature, since c starts at C₁W, not at a carrier *)
 Example plain_is_not_data : rows (structure (mk_st s_form false 1 1)) (d_ctx Eg [] d_nil) =
   Structures.st_rows st_ rl_ (mk_st s_form false 1 1) (d_ctx Eg [] d_nil).
 Proof. reflexivity. Qed.

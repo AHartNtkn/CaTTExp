@@ -679,9 +679,30 @@ impl Checker {
     /// whichever route that one takes (the rule, when s is a coherence)
     fn datum_entries(&mut self, t: TmId, r: (TmId, TmId)) -> R<(TmId, TmId)> {
         if matches!(self.st.tmd(t), Tm::Var(_)) {
+            self.datum_named.insert(t);
             return self.given_entries(t);
         }
         Ok(r)
+    }
+
+    /// t is a variable that the datum route covers: a cell of level 1 or 2
+    /// in the last gap into a variable with the datum in scope
+    pub(crate) fn datum_target(&mut self, t: TmId) -> R<bool> {
+        if self.grpd_datum.is_empty() || !matches!(self.st.tmd(t), Tm::Var(_)) {
+            return Ok(false);
+        }
+        let mut ty = self.infer(t)?;
+        for _ in 0..2 {
+            let Ty::Arr(b, _, _) = self.st.tyd(ty).clone() else { return Ok(false) };
+            if b == self.st.star {
+                return Ok(false);
+            }
+            if let Some((ins, c)) = self.op_parts(b) {
+                return Ok(!ins.is_empty() && matches!(self.st.tmd(c), Tm::Var(v) if self.grpd_datum.contains_key(v)));
+            }
+            ty = b;
+        }
+        Ok(false)
     }
 
     fn inv_coh_raw(&mut self, t: TmId) -> R<(TmId, TmId)> {
@@ -747,6 +768,7 @@ impl Checker {
         if self.legacy_inv(t)? {
             self.cohinv_legacy += 1;
             let k = if self.obj_k_pub(t)? { format!("grpd_k object ({})", self.grpd1_why(t)) } else { format!("{:?}", self.st.tmd(t)).split(|c: char| !c.is_alphanumeric()).next().unwrap_or("").to_string() };
+            if std::env::var("KLEG_DBG").is_ok() { let ty = self.infer(t)?; eprintln!("LEGACY {} : {} [{}]", self.pp(t), self.pp_ty(ty), k); }
             *self.cohinv_legacy_kinds.entry(k).or_insert(0) += 1;
             return self.given_entries(t);
         }
@@ -1231,6 +1253,9 @@ impl Checker {
                 match k {
                     DesKind::GivC | DesKind::GivD => match self.inv_coh(x2) {
                         Ok((c, d)) => if k == DesKind::GivC { c } else { d },
+                        // review H-1: a name of a derivation is not kept
+                        // when Inv of the argument cannot be built
+                        Err(e) if self.datum_named.contains(&x) => return Err(format!("Inv of {} (for the parameter {}): {}", self.pp(x2), self.pp(x), e)),
                         Err(_) => self.st.tm(Tm::Des(k, x2)),
                     },
                     _ => self.des(k, x2)?,

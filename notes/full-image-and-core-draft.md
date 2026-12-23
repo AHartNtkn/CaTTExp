@@ -76,6 +76,8 @@ So the one statement is: **Core and Img are inverse equivalences between Sub(L) 
 - The objects of lim^pt.
 - Generally, using an object of the full sub-object on "commutative monoids in L" as a commutative monoid, which is the reason given in `full-by-image.md` §2.
 
+**A second worked use, from `full-by-image.md` §4: a property of the objects of a free category.** Let L be free on a graph with vertices V, and let a property P hold at each vertex. Then V → G, so V → Img(G → L). The edges lift by full faithfulness, so recursion gives a section L → Img(G → L), and Img(G → L) → L is an equivalence. By (img), Core(L) ≃ G: P holds at every object of L. This is the use of FULL in the homs of free categories (T-graph), and it needs (img).
+
 **Where (gen) is used:** every "maps into" statement. (FULL-uni), (CORE-uni) for a general W, and (INV-pt) over the core.
 
 ## 4. Every present use, rederived or dropped
@@ -89,8 +91,9 @@ So the one statement is: **Core and Img are inverse equivalences between Sub(L) 
 | Inv(Y), Ps(Y), lim^pt, V_d(C) (`linv_p`) | kept | a locus of a test on cells of a fixed object, §1 |
 | ⟨–⟩ of gap data, Inv(□) | kept, if □ is a cell of fixed objects | the same. To check case by case |
 | V of formula (4), (Ends) | **dropped** | they served the derivation of (EQ-pt), which is now (E′) |
-| object-mark tests Inv(κ_{C(x)}) | **dropped** | object marks are gone. The data of `grpd_k`, `linv_p`, `trunc n` are entries, not tests |
-| Full(B; b. E_b trunc n) | **open** | a varying test. Needed only for truncated families, which went with the fibration types. Restate if a wanted result needs it |
+| object-mark tests Inv(κ_{C(x)}) | **dropped** | object marks are gone. The data of `grpd_k`, `linv_p`, `trunc n` are entries, not tests. Where a test on a varying object is wanted, use the next row |
+| tests on objects that depend on the point (P_x contractible, C(x) a set, the hom formula of T-graph) | **kept** | `full-by-image.md` §4: the locus of "m_x is an equivalence" for m : A → C over K = Core(L) is a universal object with entries s, s′ : X ×_K C → X ×_K A. It needs the cone shape (F) of `wanted-results.md` §4, apex pulled back over a groupoid. It is monic over K, so (img) applies |
+| Full(B; b. E_b trunc n) | by the row above, once `trunc n` is data | a varying test. Needed for truncated families, which went with the fibration types |
 | Map^cc, FULL at `cocart`, `cart` | **dropped** | fibration types are gone |
 | (G-abs) | **dropped** | its last use with a proof, Lemma A1, goes by the proposed groupoid datum with both sides (`core-and-points-operations.md` §2A, item 2). No proof used its data at a generic point (`reviews/full-mark-2026-12-23.md` §7.3) |
 | (wh) | **dropped** | replaced by (E′) |

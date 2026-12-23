@@ -93,3 +93,43 @@ Status in brackets is the status of the *new* argument.
 - **Everything else either stays, or gets simpler with its replacement argued in O.**
 
 When a rule is fixed, update its row here, and S107 in the ledger.
+
+## 4. The recursion of §10.13 in the new kernel (2026-12-23, "Prove the whole kernel sound") [argued]
+
+*This answers: which cases of the open-term recursion (`syn-pair-algebraic-gluing.md` §10.13, with L1–L3 of `reviews/lemma-p-ots-recursion-reading-2026-12-23.md`) change once invertible cells come from the one coherence rule with (coh-β), and whether the recursion still terminates under contraction.*
+
+**Cases that go:**
+- ind(d; e) (§10.9);
+- the (CYL-ind) instances (item 8);
+- c⁻¹, path, path° and |q| (§10.11).
+
+All of these are now coh instances, so the coh case handles them.
+
+**The plain coh case stays** as in §10.13, over a context that is itself a pasting context, or a strong Steiner context in 𝒞.
+
+**The general coh case is new.** Let T = coh_{Δ,A}[σ], where Δ contracts to Γ₀ by κ, and the pattern (Θ, A₀, ρ) is displayed in the term. Define ⟦T⟧ρ_env as the composite of two pieces.
+1. *The leg.* This is a cell T ≡ T_pat, where T_pat := coh_{Θ,A₀}[ρ ∘ σ₀] conjugated by the cells σ(c) at the contracted entries, and σ₀ is σ restricted to Γ₀. The leg is itself an instance of the general rule. After contraction its type is p ≡ p, a refl pattern, accepted by the plain form, or by R of `canonicity-one-coherence-rule-check-2026-12-23.md` §3. **The leg is used as a step only. Its own square is not computed here.** It is computed only if the leg occurs as an atom in some other term, and then by this same case, whose leg is a step again. So there is no regress.
+2. *The pattern's square.* This is ⟦coh_{Θ,A₀}[ρ]⟧ in the environment that gives each variable v of Γ₀ the cylinder ⟦σ_v⟧ρ_env. It is computed by the plain coh case.
+
+At σ(c) = refl, the leg is (coh-β), or under R it is a refl instance. This is the old Q2 (comp as an atom).
+
+**L1 still holds in this case,** and the reason is the rule's own premise. The sides of the composite have two parts:
+- the pattern's sides, which are the squares of A₀'s ends at ρ, and A₀[ρ] = A[κ] literally;
+- the leg's sides.
+
+Choose the leg relative to the legs of A's ends, as a general coh whose type names those boundary legs. Then the sides are literally ⟦∂T⟧. So the boundary lemma goes through, and the literal premise A[κ] = A₀[ρ] is exactly what it needs.
+
+**Termination under y := x, c := refl.** The recursion makes only two calls:
+- the calls on σ's components, which are subterms of T;
+- the call on the pattern (Θ, A₀, ρ), which is displayed in T's index and is therefore also a subterm.
+
+**Contraction is never performed by the recursion.** κ and the pattern are read off the term, and the contracted variables y and c contribute only to the leg, which has no recursive call. So the recursion is still structural on displayed syntax, and it terminates. The same holds for R, which is a reading in premises and not a step of the recursion.
+
+**The ev clause (L1's fix) is unaffected.** Its dispatch is on the environment's cylinders. A cylinder ⟦σ_c⟧ for an ≡-argument never ends at a generic cell, so it never triggers a lookup.
+
+**One new question: (eqv).** If (eqv) is a former of 𝒞, as the replacement of `data` and (DES), its case needs a leg eqv[x, y, t, s, l, r] ≡ κ, where κ is the normal ≡-cell, the RC `coh` between N(x) and N(y). The available cells give |eqv| ≡ t ≡ N(t) ≡ |κ|, but nothing turns |c| ≡ |c′| into c ≡ c′. That step is O8 of C's requirements. It went through (B), which is now gone, and it is not derivable by contraction, since c′ : x ≡ x is a loop. So **either (eqv) needs an η-type comparison**, eqv(|c|, d_c) ≡ c for the inverse data d_c that `coh` builds from c, **or O8 needs another derivation.** The translation test of `canonicity-one-coherence-rule.md` Proposition 1 is the way to decide this. If no rule pins down eqv beyond eqv°, a translation eqv ↦ eqv · z, for a loop z with |z| ≡ 1, would preserve every rule. The same question affects part 3 of the statement (§1) at closed eqv-terms. Owner: "Rebuild invertible cells in CaTT style". I am trying it next.
+
+| Row of §2.3 | Update |
+|---|---|
+| §10.13 | **stays, read** (`reviews/lemma-p-ots-recursion-reading-2026-12-23.md`, with L1–L3). In the new kernel it gets the general coh case above and loses ind |
+| **new** | (eqv) in 𝒞, and part 3 at closed eqv-terms: **waits** on O8, or on an η comparison for (eqv) |

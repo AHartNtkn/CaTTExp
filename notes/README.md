@@ -47,6 +47,7 @@ The notes in this folder are **live**: the spec, a proof we rely on, the checker
 ## Marks and invertibility
 
 - [kernel-without-marks.md](kernel-without-marks.md): a type of invertible cells in place of every mark on cells, compared with evidence only and with a walking equivalence (S101; key lemmas in Rocq, the rest unchecked).
+- [canonicity-without-marks.md](canonicity-without-marks.md): the gluing rows for that kernel: t ≡ u as paths, one row for (path) at every witness, (ind), the fibration types, and canonicity at closed c : a ≡ b (S101; argued, unchecked).
 - [kernel-without-marks-rules.md](kernel-without-marks-rules.md): the draft that goes with it: what each current rule becomes, fibration structures, (SLOT-coh), conservativity in both directions, and the surface (S101; unchecked).
 - [kernel-without-marks-soundness.md](kernel-without-marks-soundness.md): soundness in both models and the gluing rows for that kernel, witness by witness (S101; unchecked).
 - [kernel-without-marks-full-and-cores.md](kernel-without-marks-full-and-cores.md): FULL, Inv(Y), Map^cc and the cores in that kernel (S101, S93; unchecked).

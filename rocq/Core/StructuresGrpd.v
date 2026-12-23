@@ -31,7 +31,7 @@
    (nat-β) are those of Core/Structures.v, which refuse an index with data.
    Any other index gets the rows of Core/Structures.v (`st_rows`). One of them starts with
    two contexts too: d_ctx E [] (d_ctx G [] (d_sub g …)) is a frame g : G → Γ, not data.
-   (unit) over a signature with data has no frame yet.
+   (unit) over a signature with data takes a frame after the data.
 
    For a first signature with data, U is the free graded object: the free
    groupoid |W| (notes/core-and-points-operations.md §2C) and the truncation
@@ -123,16 +123,19 @@ Definition grpd_rows (b : st_name) (ix : Data K) : option (row K) :=
                      else comp_ty st cell q E0 i A (ids n0) gs lift lcell))
                 else None
             | None => None end
-        | d_ty C d_nil, s_unit | d_ty C d_nil, s_unit_beta =>
-            if Nat.eqb i 0 then
-              let sx := d_ctx E0 [] (d_ctx D [] d_nil) in
-              let L := lift_sub_d first q sx E n0 in let C1 := subst_ty C L in
-              match s_kind b with
-              | s_unit => Some (mk_row [is_ctx E] (extend (ucx_d first q sx E n0) C1) C)
-              | _ => Some (mk_row [is_ctx E] (extend E C1)
-                             (eqv C1 (former (st (mk_st s_unit first q 0)) ix (sub_extend L (var n))) (var n)))
-              end
-            else None
+        | _, s_unit | _, s_unit_beta =>
+            match framed q E rest with
+            | Some (G, g, prem, C) =>
+                if Nat.eqb i 0 then
+                  let sx := d_ctx E0 [] (d_ctx D [] d_nil) in
+                  let L := place q E G g (lift_sub_d first q sx E n0) in let C1 := subst_ty C L in
+                  match s_kind b with
+                  | s_unit => Some (mk_row (is_ctx E :: prem) (extend (instantiate G q g (ucx_d first q sx E n0)) C1) C)
+                  | _ => Some (mk_row (is_ctx E :: prem) (extend (instantiate G q g E) C1)
+                                 (eqv C1 (former (st (mk_st s_unit first q 0)) ix (sub_extend L (var (len G + (n - q))))) (var (len G + (n - q)))))
+                  end
+                else None
+            | None => None end
         | _, _ => None end
       else None
   | _ => st_rows st cell b ix

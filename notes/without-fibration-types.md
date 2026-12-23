@@ -1,6 +1,6 @@
 # What survives without the fibration types
 
-*2026-12-23, ledger E28, E32. Thread "Check the strict inner interchange proof", at the coordinator's request. Argument level, **unchecked**. It concerns the kernel after the removal of Cocart, Cart, Dist, DistPres, CC, (proj), (inst), (fib), (FIB-tr), (tr-mark), (tr-lift), (DESC₀), (DESC_{k+1}) and (DESC-univ). The first split below is computed from `derived-rules.toml`. The second comes from one model.*
+*2026-12-23, ledger E28, E32. Thread "Check the strict inner interchange proof", at the coordinator's request. Argument level, **unchecked**, except §3, which is checked: correct, with M1 on `linv_p` to add (`reviews/without-fibration-types-s3-check-2026-12-23.md`). It concerns the kernel after the removal of Cocart, Cart, Dist, DistPres, CC, (proj), (inst), (fib), (FIB-tr), (tr-mark), (tr-lift), (DESC₀), (DESC_{k+1}) and (DESC-univ). The first split below is computed from `derived-rules.toml`. The second comes from one model.*
 
 ## 0. Outcome
 

@@ -110,28 +110,46 @@ The rule (nat) is sound without a universe, since then every term over a signatu
 
 By Theorem C, directedness and univalence do not have to be assumed. Suppose we are given only a groupoid K with a family F → K, not univalent, that is *closed*: for every operation wanted, applied to members of the family, the result is merely equivalent to a member. Then the classifier B of F is a directed univalent universe closed under these operations. So the one new assumption might be that **there is a closed family**, stated by operation symbols on K, with everything directed derived.
 
-The difficulty is in the word "closed". For a family over F_k with small fibres to have a small total object, one has to quantify over the maps F_k → B, and B is constructed from K and F. So the statement of closure involves the classifier. We do not know whether this can be stated without circularity by finitely many rules, nor whether the result is better than assuming U with
+Closure can be stated without circularity, one variable at a time. Declare K and F. The classifier B is a term built from them, so later variables may mention it. For function objects, ask for a map m : K × K → K and an equivalence F_{m(k, l)} ≃ Fun(F_k, F_l) over K × K. For total objects, let P be the core of the object of pairs of a k and a map c : F_k → B, and ask for s : P → K and an equivalence of F_{s(k, c)} with the total object of c*El, over P. In the same way one can ask for a point n with F_n ≃ ℕ, and for other operations. In 𝒦, K := Core(U) and F := El satisfy all this.
+
+So a universe can be a *hypothesis*: a finite context Γ_U, in which 𝕋 as it stands proves what follows from closure. For example, ℕ → K defined by a and k ↦ m(k, k) gives T8. This is our own argument, please check it. A new rule is then needed only to have a closed instance of Γ_U. What we do not know:
+- whether 𝕋 with a constant for such an instance is still canonical. The maps m and s do not compute, and only the equivalences describe their fibres;
+- whether one closure condition can replace the list;
+- which universal property singles out one closed family among the many;
+- whether all this is better than assuming U with
 
 > (dua)  for a, b in Core(U), the map Hom_U(a, b) → Fun(El a, El b) given by transport is invertible,
 
-which has the form "a map that can be written down is invertible", and closure of U under operations. If U satisfies (dua), it is the classifier of its own family over Core(U), by Theorem C.
+which has the form "a map that can be written down is invertible", and closure of U under operations.
+
+If U satisfies (dua), it is the classifier of its own family over Core(U), by Theorem C.
 
 ## 5. The question
 
-**Main question.** Find the right notion of a directed universe for 𝕋. Give its definition and a finite set of rules in the style of §2, prove that they are sound in 𝒦 and compatible with the rules of 𝕋, and derive T1–T12. Or prove that no such rules exist, say which requirement is responsible, and give the best that can be had.
+**Main question.** Find the right notion of a directed universe for 𝕋, *pseudo or lax*. Give its definition and a finite set of rules in the style of §2, prove that they are sound in 𝒦 and compatible with the rules of 𝕋, and derive T1–T12. Or prove that no such rules exist, say which requirement is responsible, and give the best that can be had.
+
+*Pseudo or lax.* The cells of 𝕋 between maps are lax, and by default we prefer the lax notion to the pseudo one. But by O3 an object of 𝕋 can only have pseudo transformations as its 2-cells. So there are two candidates:
+- **U, an object of 𝕋.** Its arrows are functors and its 2-cells are pseudo transformations. T1–T12 are written for it.
+- **𝕌, with all lax transformations as 2-cells.** For it to be an object, the objects of the theory have to be widened from ω-categories to oriented categories. That changes 𝕋 itself, beginning with coherence, since interchange inside an object is then directed.
+
+Which is the right one for this theory? Is U determined by 𝕌, or 𝕌 by U? We ask for a reasoned comparison and not only a choice: what each gives for T1–T12, in the lax form where there is one, and what each costs in rules, decidability and canonicity.
+
+*Directedness is the goal, and it need not be an assumption.* A closed family over a groupoid, from which the directed universe is derived as in §4.3, is a full candidate for the answer. So is a universe that is assumed to be directed.
 
 We ask for the general notion: all dimensions, all objects X as bases, all the operations of 𝕋. A complete answer has these parts.
 
 **A. The notion.**
-1. What is U? Give a universal property that determines it among the objects of 𝕋, relative to a notion of smallness. Is it a last structure, a first structure, the classifier of a closed family, a fixed point of enrichment, or something else? If several of these descriptions are correct, prove that they agree.
-2. What does "small" mean, and is it data, a property, or a judgment? Resolve O1.
-3. Does one U serve all variances of families, through opposites, or is there one for each? In 𝕋 the object Cᵒᵖ can be constructed.
-4. What do U_n, the universe of groupoids, and the truth values look like? Are they cut out of U, or is U built up from them?
+1. Should the universe be U or 𝕌, as described above, or should there be both? Give the comparison.
+2. What is the universe? Give a universal property that determines it among the objects of the theory, relative to a notion of smallness. Is it a last structure, a first structure, the classifier of a closed family, a fixed point of enrichment, or something else? If several of these descriptions are correct, prove that they agree.
+3. What does "small" mean, and is it data, a property, or a judgment? Resolve O1.
+4. Does one universe serve all variances of families, through opposites, or is there one for each? In 𝕋 the object Cᵒᵖ can be constructed.
+5. What do U_n, the universe of groupoids, and the truth values look like? Are they cut out of U, or is U built up from them?
 
 **B. The rules.** Write them out: every premise, every side condition with its decision procedure, the terms formed, and the cells that state the laws. They must meet these conditions.
 - No definitional equality. In particular El ⌜A⌝ is related to A by a cell of type ≡. If this makes some use of a universe impossible or unreasonable, say which.
 - Finitely many rules or rule schemes. A side condition is a decidable condition on syntax. It does not refer to derivability or to truth in a model.
 - Closure of U under the operations of 𝕋 should be one principle and not a list with a clause for each operation. The first and last structures of a signature are the operations, so we expect one clause for each kind of signature, and a clause for families. Say what closure means when an operation is not functorial (O4).
+- Say what your rules add to the hypothesis Γ_U of §4.3, and why a rule is needed for it.
 - Size levels: how many universes, how they are related, and whether level variables are needed. A single U with no code for itself is an acceptable start if the extension to a hierarchy is clear.
 
 **C. Metatheory.**
@@ -143,9 +161,9 @@ We ask for the general notion: all dimensions, all objects X as bases, all the o
 
 **D. What follows.** Derive T1–T12 from the rules, or say which fail and why. For routine ones an outline is enough. T4, T7, T8 and T9 are the ones we would use first, so please treat them in detail. For T7, compute the homs of the category of monoids.
 
-**E. The lax side.** By O3, the oriented category of ω-categories, functors and all lax transformations is not an object of 𝕋.
+**E. The lax side in detail.** This part supports the comparison in A.1. By O3, the oriented category of ω-categories, functors and all lax transformations is not an object of 𝕋.
 1. Can it be described in 𝕋 by data over Core(U), as a category enriched in (Cat_ω, ⊗) with homs Fun^lax(El a, El b), together with a universal property that determines it?
-2. Is there a natural extension of 𝕋 whose objects are oriented categories, in which it is an object 𝕌 that classifies the appropriate fibrations of oriented categories? [GH2, §5] and [GH3] have a universal fibration and a Grothendieck construction of this kind. How are U and 𝕌 related?
+2. Is there a natural extension of 𝕋 whose objects are oriented categories, in which it is an object 𝕌 that classifies the appropriate fibrations of oriented categories? [GH2, §5] and [GH3] have a universal fibration and a Grothendieck construction of this kind. How are U and 𝕌 related? Say which rules of 𝕋 change, which free structure replaces the one that decides coherence, and whether an oriented category of small oriented categories is again an object, or whether the same problem returns one level up.
 3. If neither is possible, what exactly is lost? Give a theorem about lax transformations that can be stated in 𝒦 and is out of reach with U alone.
 
 **F. Economy.** We prefer few assumptions, each with a reason, to many. That a statement is true and not derivable is not enough to assume it.

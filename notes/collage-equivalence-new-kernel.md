@@ -61,7 +61,7 @@ E1–E3 and E5 are applied above. **E4, the H ⊗ I step of conservativity over 
 *Written out at the coordinator's request, because `groupoid-on-the-right.md` now uses (COLL′). This replaces the meet argument (`truncation-of-initial-models.md` §5.2), which is not used.*
 
 **Inputs.**
-- (i) The homs of I, by Theorem 2 of `homs-of-glued-objects.md`: Hom_I(0, 0) ≃ ⊤ ≃ Hom_I(1, 1), Hom_I(0, 1) ≃ ⊤ (the arrow), Hom_I(1, 0) ≃ ∅.
+- (i) The homs of I, by Theorem 2 of `archive/homs-of-glued-objects.md`: Hom_I(0, 0) ≃ ⊤ ≃ Hom_I(1, 1), Hom_I(0, 1) ≃ ⊤ (the arrow), Hom_I(1, 0) ≃ ∅.
 - (ii) Universality over a coproduct of groupoids (`universality-new-kernel.md` §1 at index dimension 0). A map into a groupoid G is a fibration with α = 1, because [I, G] ≃ G, so it applies to every map into G.
 - (iii) (img): for a monic g : G → Core(L), Inv(G → Core(Img(g))).
 - (iv) The universal property of I: a map I → X over a given pair of ends is an arrow of X between them, uniquely up to ≡.

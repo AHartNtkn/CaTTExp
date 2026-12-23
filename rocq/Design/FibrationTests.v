@@ -349,7 +349,7 @@ Definition endo_lift : lift_over_point one_x.
 Proof.
   refine (Build_lift_over_point one_x (fun _ => false) (fun _ _ w => match w with true => false | false => tt end) _ _ _); cbn; ox.
 Defined.
-(* At single points P is a bijection, and at the arrow x it is not onto *)
+(* Over the identity arrow P is onto (the reading at single points), and at the arrow x it is not onto *)
 Theorem endo_lift_at_points : onto_arrows endo_lift tt tt (one (b := one_x) tt).
 Proof. intros [] [] q a b y. exists y. destruct q, a, b; cbn in *; try destruct y; reflexivity. Qed.
 Theorem endo_lift_refused : onto_arrows endo_lift tt tt true -> False.

@@ -50,7 +50,8 @@ Theorem kernel_arrow_onto G B a b c c' q : ok_ctx G -> has_arrows B = true -> ok
   ok_tm G q (eqv (arr B a b) (arrow_of cell B a b c) (arrow_of cell B a b c')) ->
   { p & { k & ok_tm G p (eqv (eqv B a b) c c') * ok_tm G k (eqv (eqv (arr B a b) (arrow_of cell B a b c) (arrow_of cell B a b c')) (arrow_cell cell B a b c c' p) q) }%type }.
 Proof. intros w h dB da db dc dc' dq. exact (arrow_cell_onto cell T rows name_refl unit_shape then_shape G B a w h dB da b c c' q db dc dc' dq). Qed.
-(* Inv(t) is a property: any two (c, h) and (c′, h′), with h : |c| ≡ t and h′ : |c′| ≡ t, are joined. *)
+(* Any two elements (c, h : |c| ≡ t) and (c′, h′ : |c′| ≡ t) of Inv(t) are joined. This is the first level
+   of Inv(t) being a property; that the joins are joined too is not proved here. *)
 Theorem kernel_inverse_property G B a b t c h c' h' : ok_ctx G -> has_arrows B = true -> ok_ty G B -> ok_tm G a B -> ok_tm G b B -> ok_tm G t (arr B a b) ->
   ok_tm G c (eqv B a b) -> ok_tm G h (eqv (arr B a b) (arrow_of cell B a b c) t) -> ok_tm G c' (eqv B a b) -> ok_tm G h' (eqv (arr B a b) (arrow_of cell B a b c') t) ->
   { p & { k & ok_tm G p (eqv (eqv B a b) c c') * ok_tm G k (eqv (eqv (arr B a b) (arrow_of cell B a b c') t) (div cell (arr B a b) (arrow_of cell B a b c) (arrow_of cell B a b c') t (arrow_cell cell B a b c c' p) h) h') }%type }.

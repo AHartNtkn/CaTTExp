@@ -10,6 +10,37 @@ The notes in this folder are **live**: the spec, a proof we rely on, the checker
 - [design-decisions.md](design-decisions.md): the main design choices and the evidence for each.
 - [walkthrough-progress.md](walkthrough-progress.md): how far the spec walkthrough has got, with the questions raised.
 
+## Fibrations and descent: one path
+
+Read in this order. The first five are the present rules and what follows from them. The rest are earlier forms and steps, kept because `spec/`, `kernel-soundness.md` or a proof cites them.
+
+1. [fibrations-by-lifts.md](fibrations-by-lifts.md): **Fib(X)** as on the sheet: α, o, a lift ℓ : pr → α with c, and Inv(P) of the whole map of objects; maps of fibrations ("ℓ ▹ h is a lift"); the three tests, base change, composites (S113; read).
+2. [fibrations-from-cells.md](fibrations-from-cells.md): with (lift) at cells of cones, which has the corrected definition at sources N ×_P X: 1_X, commas, free fibrations, base changes and cocone families are fibrations; **Yoneda** (S113, S114; read).
+3. [fib-two-forms-agree.md](fib-two-forms-agree.md): Fib(X) by lifts agrees with the older form by an algebra, so the proofs written for that form carry over (S113; read).
+4. [descent-is-effectivity.md](descent-is-effectivity.md): **the reference for descent.** One rule, (effective) for cocartesian families at ≡ and at →. (universal) follows from last structures (§§1–2), (DESC-maps) follows (§4), and the cartesian sign follows (§5) (S115, S109; read).
+5. [descent-one-rule.md](descent-one-rule.md): the sheet text: (effective) with the plain pushout P(h) and two clauses at both types. That the arrows e → h(e) are lifts is derived (§2; read).
+6. [descent-and-what-it-gives.md](descent-and-what-it-gives.md): what descent gives: encode–decode, homs of glued objects, ΩS¹ ≃ ℤ, disjoint and stable coproducts, sets, effective quotients, universality, (COLL′) (E28, S108; checked except §5).
+7. [yoneda-kan-and-quotients.md](yoneda-kan-and-quotients.md): Yoneda in its first form, left Kan extension along any f, and quotients (§§2–3 checked).
+8. [directed-classifier.md](directed-classifier.md): from a family of ω-categories, the object whose homs are the functors between the fibres, and what it classifies, against the present rules (E28; checked).
+9. [equivalences-without-directed-descent.md](equivalences-without-directed-descent.md): full faithfulness and maps of fibrations tested on objects, and which wanted rows still need directed descent (S115, S109; read).
+
+*Earlier forms and steps, kept for their citations.* Each opens with a line that names what replaced it.
+- [universality-from-last-structures.md](universality-from-last-structures.md): (universal) at ≡ from last structures with an entry N ×_P X. It is row 1 of `descent-is-effectivity.md` §0 (S115; read).
+- [universal-from-descent.md](universal-from-descent.md): (universal) at → from (DESC) and (DESC-maps) by one encode–decode; Lemma 2 step 1 is the proof of (lax-sq), S113 (read).
+- [second-variance-from-the-first.md](second-variance-from-the-first.md): the cartesian sign through a classifier for contravariant families. Replaced by `descent-is-effectivity.md` §5 (read).
+- [descent-comparison-form.md](descent-comparison-form.md): descent as (universal) and (effective) at →, with (DESC-maps) proved in §3. Its §1a terms are cited by the sheet (S109; checked).
+- [descent-forms-translation.md](descent-forms-translation.md): the forms with (DESC), (DESC-maps) and with (universal), (effective) translate into each other, so soundness, Theorem R and canonicity carry over (S109; §§1, 3 read).
+- [fibrations-by-lifts-sheet-text.md](fibrations-by-lifts-sheet-text.md): every place that used ρ, min, i, a or u of a fibration, with the replacement text; Lemma N.
+- [fib-as-adjunction.md](fib-as-adjunction.md): the counterexamples to the earlier forms of Fib(X), and u from ℓ and c.
+- [descent-from-algebras.md](descent-from-algebras.md): transport and descent from algebras on the lax comma, the older Fib(X) with Inv(α·ρ); (tr-lift), (tr-comp), DJ-* (S108).
+- [cocart-as-comma-algebras.md](cocart-as-comma-algebras.md): cocartesian fibrations as the algebras of the lax comma, with the literature (Gepner–Heine, Loubaton); the lax adjunction at ω.
+- [descent-finite-colimits.md](descent-finite-colimits.md): descent over every finite colimit from the rule at the two shapes; Lemma E (an equivalence over the base is a map of fibrations) and Lemma S.
+- [alpha-lift-cocartesian.md](alpha-lift-cocartesian.md): N3, the α-lift is cocartesian at every level, for the older Fib(X). With lifts it is the entry j.
+- [collage-equivalence-new-kernel.md](collage-equivalence-new-kernel.md): N2, (COLL′), and (Ends) in §6.
+- [universality-carry-over.md](universality-carry-over.md): what of the universality kernel K survived the change of fibrations, through inputs N1–N3.
+- [universality-new-kernel.md](universality-new-kernel.md): (U1), (C2) and (U) from the two descent operations, and which wanted results need which. (C2) is now Corollary 3 of `descent-is-effectivity.md`.
+- [connections-from-descent.md](connections-from-descent.md): why descent does not seem to give the connections of ⟦D¹⟧. Replaced by (lift) at cells (S113).
+
 ## The kernel and its core rules
 
 - [two-tier-redecisions.md](two-tier-redecisions.md): the decisions that changed when two-tier L became the kernel.
@@ -25,20 +56,10 @@ The notes in this folder are **live**: the spec, a proof we rely on, the checker
 - [`pushout-homs-operation.md`](pushout-homs-operation.md): the operation (coll) for homs of a pushout along a cosieve, and why (susp), (J-hom) and (arr-loc) are not rules (unchecked).
 - [`groupoid-on-the-left.md`](groupoid-on-the-left.md): K ⊗ W ≃ K × W for a groupoid K on the left, from the groupoid datum, conj and (C1′) alone (unchecked).
 - [`gen-from-cells.md`](gen-from-cells.md): (gen) holds at every cellular object, with no descent; not derived for a variable or a limit; no countermodel (unchecked).
-- [`yoneda-kan-and-quotients.md`](yoneda-kan-and-quotients.md): Yoneda (preserving maps a ↓ C → E ≃ E_a, no descent) and left Kan extension along any f, from the new fibrations; §1 quotients (§§2–3 checked).
-- [`alpha-lift-cocartesian.md`](alpha-lift-cocartesian.md): N3: the α-lift is cocartesian at every level, from the finite fibration data (checked).
-- [`collage-equivalence-new-kernel.md`](collage-equivalence-new-kernel.md): N2: (COLL′) from (DESC-po), (DESC-lax), N3, (gen) and (img); §6 (Ends) in full (checked).
-- [`universality-carry-over.md`](universality-carry-over.md): What of the universality kernel K survives with the new fibrations: inputs N1–N3.
-- [`universality-new-kernel.md`](universality-new-kernel.md): (U1), (C2) and (U) from the two descent operations, and which wanted results need which.
 - [`wanted-rows-derivations.md`](wanted-rows-derivations.md): the remaining wanted results, each with a derivation or a named obstruction: recursion on ℕ, adjoints from universal arrows, n-categories by homs, finite sets, BAut(F), the (∞,k)-core (E28, unchecked).
-- [`directed-classifier.md`](directed-classifier.md): from a family of ω-categories, the object whose homs are the functors between the fibres, and what it classifies (E28, unchecked).
 - [`smallest-type-theory-comparison.md`](smallest-type-theory-comparison.md): the researchers' answer on the smallest kernel, compared with ours role by role; what we can take from it (S112, S115; §§3.1, 3.2 unread).
-- [`universality-from-last-structures.md`](universality-from-last-structures.md): (universal) at ≡ follows from last structures with an entry N ×_P X (S115, read).
 - [`monads-and-fractions.md`](monads-and-fractions.md): a coherent monad as its Kleisli object, algebras, monadicity, and homs of a localisation by fractions (E28, checked).
 - [`wanted-rows-by-the-single-rule.md`](wanted-rows-by-the-single-rule.md): every wanted result that uses descent, checked against the one rule that is left; none needs more (S115, unread).
-- [`descent-is-effectivity.md`](descent-is-effectivity.md): of the eight instances of the descent rules, two are enough: (effective) for cocartesian fibrations, at ≡ and at →. (universal) follows from last structures, and the cartesian sign from functions out of the members (S115, S109; read).
-- [`second-variance-from-the-first.md`](second-variance-from-the-first.md): descent for contravariant families from descent for covariant ones, at ≡ and at →, for every base and map (S115, argued, read).
-- [`universal-from-descent.md`](universal-from-descent.md): the total object of a family over a cylinder is the collage of its transport, from (DESC) and (DESC-maps) by one encode–decode; (C2) follows (S109, read).
 - [`one-comparison-principle.md`](one-comparison-principle.md): the comparison rules with and without (cells), "a map is an equivalence if it is one on cells of every dimension". (cells) can replace (gen), and (full) becomes a theorem from it and (img) (S109, unchecked).
 - [`wanted-results-additions.md`](wanted-results-additions.md): rows proposed for `wanted-results.md`: adjunctions, monads, lax colimits, small families, localisations, each with an answer, and the corrected statements with proofs (S106; checked).
 - [`derive-connections.md`](derive-connections.md): the marks of min and max derived without (CONN) and without (GLB) (E32; unchecked).
@@ -58,22 +79,12 @@ The notes in this folder are **live**: the spec, a proof we rely on, the checker
 - [cells-and-ghost-disks.md](cells-and-ghost-disks.md): what (cells) excludes, a candidate model without it that has the Gray tensor, and a proof that the last clause of (effective) follows (S109; unread)
 - [cells-of-structures.md](cells-of-structures.md): the lax square (S113): a model without it, and (lift) and (unit) at arrows into a limit as the repair, now in the spec. Design review: [reviews/cells-of-structures-design-check-2026-12-23.md](reviews/cells-of-structures-design-check-2026-12-23.md)
 - [invertible-cells-by-coherence.md](invertible-cells-by-coherence.md): one coherence rule over contexts with invertible cells, in place of refl, ind, comp, path and the witnesses; first pass over the rest of the kernel (S105; argued, unchecked; examples run by `tools/contractible-contexts/`).
-- [fibrations-from-cells.md](fibrations-from-cells.md): with (lift) at cells of cones: commas, free fibrations, base changes and cocone families are fibrations, and Yoneda; which arrows into a limit the rule gives (S113, S114, read).
 - [pointwise-kan-extension.md](pointwise-kan-extension.md): the pointwise formula for Kan extensions into an object, for every target: a marked colimit, which is a last structure; and that a family representable at each object is representable (S114, read once, waits on S113).
 - [wanted-results.md](wanted-results.md): **the results we want to prove, each with the rules its proof uses, the proof and its reader; and the same table by rule** (S106).
 - [rules-from-wanted-results.md](rules-from-wanted-results.md): **the smallest rule set chosen from the wanted results, and every item of the sheet that it does not have**: derivable, unneeded, or needed for a named result (S109; unchecked).
 - [what-could-still-go.md](what-could-still-go.md): an audit of the sheet after the changes of 2026-12-23: (A1) is a case of (shape), the core needs no nested sources, one groupoid datum, and descent as two comparisons (S109; unchecked).
 - [img-is-independent.md](img-is-independent.md): (img) does not follow from the other rules: in the ω-categories where idempotents split all of them hold, and a full image gains the retracts of its objects (S109; unread).
-- [fibrations-by-lifts.md](fibrations-by-lifts.md): Fib(X) by its lifts, with no unit, connection or square: the cell of the lax comma has a cocartesian lift. The tests, base change, composites, and what the free fibration needs (S113; read).
-- [fibrations-by-lifts-sheet-text.md](fibrations-by-lifts-sheet-text.md): every place in the sheet and the descent notes that uses ρ, min, i, a or u of a fibration, with the replacement text for the form by lifts; Proposition B needs a new step (unread).
 - [localisation-of-families.md](localisation-of-families.md): localising a family at arrows not indexed by a groupoid (Proposition B′, K2) holds with the present rules, through (C2)⁻ and so descent at → (S115; unread).
-- [fib-as-adjunction.md](fib-as-adjunction.md): superseded by the form by lifts; the counterexamples to the earlier forms of Fib(X), and u from ℓ and c.
-- [equivalences-without-directed-descent.md](equivalences-without-directed-descent.md): full faithfulness and maps of fibrations tested on objects, without descent at → or cartesian descent; (universal) at ≡ follows from last structures; which wanted rows still need directed descent (S115, S109; read).
-- [connections-from-descent.md](connections-from-descent.md): why the present rules do not seem to give the connections of ⟦D¹⟧ and their laws; superseded by (lift) at cells (S113).
-- [fib-two-forms-agree.md](fib-two-forms-agree.md): Fib(X) by lifts, as on the sheet, agrees with the older form by an algebra, so the descent proofs carry over (S113, read).
-- [descent-forms-translation.md](descent-forms-translation.md): the two forms of descent translate into each other, and soundness, Theorem R and canonicity carry over (S109, unread).
-- [descent-one-rule.md](descent-one-rule.md): descent as one rule with two clauses. The rule is on the sheet; that the arrows e → h(e) are lifts follows (S115, read).
-- [descent-comparison-form.md](descent-comparison-form.md): descent as (universal) and (effective) at T = →, proved, with a corrected statement (S109; checked). It does not give the lax square (S113). With Fib(X) by lifts: [reviews/descent-proof-with-lifts-check-2026-12-23.md](reviews/descent-proof-with-lifts-check-2026-12-23.md).
 - [groupoid-on-the-right.md](groupoid-on-the-right.md): **a groupoid on the right commutes with everything**: D¹ ⊗ U ≃ D¹ × U, and cells into a groupoid are constant in every slot, derived from gluing, (gen), (img) and (C1′), with no test at points (S106; checked).
 - [product-comparison.md](product-comparison.md): **(C1′), that a product is a tensor with its mixed cells inverted, is independent of the other rules**, but the case A × D¹, which natural transformations use, is a theorem; what is lost without the rule (S106, S109; checked).
 - [wanted-rows-second-batch.md](wanted-rows-second-batch.md): **one-object categories BM, coverings, the connected–truncated factorisation, opposite categories as objects**, Freudenthal and πₙ(Sⁿ) ≃ ℤ, derived (S106; checked).
@@ -203,9 +214,7 @@ The notes in this folder are **live**: the spec, a proof we rely on, the checker
 - [kernel-soundness.md](kernel-soundness.md): soundness of the whole kernel, and conservativity by gluing (E11, C5⁺).
 - [desc-cell-match.md](desc-cell-match.md): the kernel's cells of Fib(S) and Desc^μ are the ones the descent theorems are about (S59(a), E11).
 - [inv-certificates-uses.md](inv-certificates-uses.md): which derivations rest on a cyclic certificate for `inv` (none in the kernel), and the condition that would exclude them (S95).
-- [cocart-as-comma-algebras.md](cocart-as-comma-algebras.md): cocartesian fibrations are the maps with α : p ↓ X → E, a unit cell and Inv(α·ρ), in every dimension (via Gepner–Heine); maps are those with Inv of the canonical comparison (E29; argument level, checked, revised after the check).
 - [decidability-new-kernel.md](decidability-new-kernel.md): decidability of checking and uniqueness of types for the kernel as of 2026-12-23, rule by rule, with six display repairs P1–P6 (S110; argument level, unchecked).
-- [descent-and-what-it-gives.md](descent-and-what-it-gives.md): the descent rule, one gluing operation read at the type of the gluing cell (→: any map; ≡: an equivalence), with levels for any two fibrations and both variances; and what it gives: encode–decode, homs of glued objects, ΩS¹ ≃ ℤ, disjoint and stable coproducts, sets, effective quotients, universality, (COLL′) (E28, S108; argument level, checked except §5).
 - [`descent-in-any-gap.md`](descent-in-any-gap.md): gluing along a cell in any gap, L ⊗ D¹ ⊗ R. Sound, derived for cellular R, missing only for variable R (the mirror); no finite datum for R ≠ ⊤.
 - [localisation-from-descent.md](localisation-from-descent.md): (LOC-fib)'s four conclusions, derived from descent along cartesian fibrations and transport on the lax comma (E32; argument level, checked).
 - [why-primitive.md](why-primitive.md): for each rule and clause of the kernel, a model that separates it, the open attempt to derive it, or that nobody has tried (E34; new results unchecked).

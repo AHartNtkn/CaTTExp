@@ -76,4 +76,6 @@ By construction its projection to the syntax is c_syn, since the glued value of 
 | Item | Owner |
 |---|---|
 | (nat) for the terms [κ, m] in Gl^J (§17.6) | "Review the conservativity reduction proof" |
-| A second look at the completeness of the added clash rules (§17.4) | "Build comparison cells for closed binders", asked before for this list |
+| Putting §17.4 together with the second clash run | "Build comparison cells for closed binders" |
+
+**A second row exists.** "Build comparison cells for closed binders" was asked for the same row by another thread and wrote one independently, with its own extension of the script (`--arrow-lift`, 281 pairs, 0 open). It is not merged at the time of writing, and I have seen only its summary. It has one rule that §17.4 lacks: naturality in W, g ; [κ, m] ≡ [g ; κ, g ; m]. That rule is derivable from (unit) and the βs, as uniqueness, so no equation is missing. But the list of §17.4 does not test the overlaps of that rule, and the second run does.

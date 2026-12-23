@@ -36,6 +36,8 @@ Let A₀ be an object and S(X) a step built from X by the sources that an initia
 
 ## 2. A map of families is an equivalence if it is one over the core
 
+> *2026-12-23: a shorter proof, without descent at →, is `equivalences-without-directed-descent.md` §2 (unread). It gives Corollary 2 as well.*
+
 > **Theorem 1.** Let M, N be fibrations over P, both of the same variance, and m : M → N a map of fibrations. If m is an equivalence over Core(P), then m is an equivalence.
 
 This is what "check it at each object" means for a family. P is any object.

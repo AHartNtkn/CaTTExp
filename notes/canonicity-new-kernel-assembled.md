@@ -1097,5 +1097,5 @@ The output is `scripts/lemma-p/critical_pairs.coh-beta.assoc.first-last.cells.ou
 | Item | Owner |
 |---|---|
 | A reading of §17 | done, `reviews/canonicity-cells-of-cones-check-2026-12-23.md` |
-| A second look at whether the clash rules of §17.4 are complete | "Build comparison cells for closed binders" |
+| Putting §17.4 together with the independent second clash run (`--arrow-lift`, which has naturality in W as a rule) | "Build comparison cells for closed binders" |
 | Theorem R for the rule, in Gl^J | "Review the conservativity reduction proof" |

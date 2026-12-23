@@ -82,7 +82,7 @@ In the same way F : Fam(A) is a term that ranges over functors A → Cat_ω. Our
 
 ### 3.1 Full faithfulness tested on objects, without directed gluing [read]
 
-*Read (`reviews/full-faithfulness-on-objects-check-2026-12-23.md`): it holds. The argument for step 2 is written out there.*
+*Read (`reviews/full-faithfulness-on-objects-check-2026-12-23.md`): it holds. The argument for step 2 is written out there. It uses (prod). The same method gives Theorem 1 of `wanted-rows-derivations.md` too, `equivalences-without-directed-descent.md` §2.*
 
 The answer derives W5 by applying detection to homs over pairs of *objects*. The same argument works for us.
 

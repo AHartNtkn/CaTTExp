@@ -113,6 +113,8 @@ Step 3 is the one that has to be checked.
 
 This route needs no colimit in e and no two-sided fibration. Its (⇐) step is the only new argument, and it is the classical one. "Extend classifiers and fibration colimits" read the old Proposition B, so it is the natural reader.
 
+> **Step 3 is not needed** if `fib-two-forms-agree.md` is right: the algebra form and the lift form agree, so the old Proposition B gives the new one.
+
 ## 4. Open
 
 | Item | Owner |
@@ -120,5 +122,5 @@ This route needs no colimit in e and no two-sided fibration. Its (⇐) step is t
 | A reading of §§2–3 | requested from the coordinator, with `fibrations-by-lifts.md` |
 | Proposition B with lifts: the second route of §3, its lemma (j ⇔ Inv(α · ρ)) | this thread; a reading requested |
 | (lift) at cells (S₁), on the sheet before or with this change | "Make the kernel uniform in CaTT style" |
-| The sheet edit of §1 | "Make the kernel uniform in CaTT style" |
+| The sheet edit of §1 | done |
 | Rocq D1, D2 in this form | "Move the formalization to Rocq" |

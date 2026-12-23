@@ -72,7 +72,7 @@ What the chapter adds beyond BREP:
     m ::= !                       the judgment itself
         | conn                    (CONN), at min and max only
         | intro(e)                (MIX-intro), with its premise met by inv evidence e (§3.7) for sq(t; a, b), read through its full currying, in Γ, X, Y, a, b with X, Y, a, b generic
-        | conj(θ; e_θ; m)         t′ mix(P|Q) from m : t mix(P|Q), along a cell θ : t ⇒ t′ or t′ ⇒ t at a shape input in any gap, with e_θ inv evidence for θ
+        | conj(θ; e_θ; m)         t′ mix(P|Q) from m : t mix(P|Q), along a cell θ : t ⇒ t′ or t′ ⇒ t at a shape input in any gap, with e_θ inv evidence for θ; derived (chapter 3 §3.9, through Lemma M)
         | cut(m; s)               the *closure* clause applied to m: the cut of s into L, R, P or Q has the mark (with the enlarged block for a multi-input cut into P or Q)
     ```
     A rule whose mix premise is met by evidence concludes by evidence that records it (cut(m; s) for *closure*; the rows (×-out) and marked evaluation, and cuts into C1′'s entry, take m as part of their own evidence), never by the bare judgment. The judgment `t mix(P|Q)` itself does not read evidence. Under the *cells* clause the same forms apply one level up, to a k-cell α at a shape input read with its slot in the curried target: intro(e) with sq(α; a, b), and conj along θ : α ⇛ α′ or α′ ⇛ α, a (k+1)-cell at the same slot between parallel k-cells, with e_θ inv evidence. Neither reads α's endpoints, so the warning of the *cells* clause stands.

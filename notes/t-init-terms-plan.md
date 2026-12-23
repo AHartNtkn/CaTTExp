@@ -23,9 +23,13 @@ S(Y) = ⊤ ⊔ Y. P := P₂, the object of parallel pairs of 1-cells. h_C : P(C)
 | T4. fill_ℕ from h_ℕ ≅ 1 | conjugation by the boundary family (the lid lemma, `grpd-datum.md` §4.1 (b)) | composition, inverses, (INV-fac), (COH-inv): yes; the lemma itself is not written as terms |
 | grpd datum | (O-init-g) at k = 1 | not built (E32 (9a)) |
 
+## (U-⊔) from kernel rules (2026-12-23)
+
+"Verify coherence for homwise Steiner diagrams" handed (U-⊔) to this thread. It is not a kernel rule (the sheet's §7 has none), so it is not added as a clause. From the sheet it is: for f : W → A ⊔ B, glue R_μ(W, f) by (DESC₀); (DESC-univ) makes colim[E] → glue `inv`; (DESC₁) with θ the inverse of the pieces' comparisons gives v : glue → W over A ⊔ B, (DESC₁) again the map back, and (DESC₂) with (LIFT-inv) the two `inv` cells. The step that the checker cannot take is (DESC₁) at u′ = (W, f): it needs (W, f) to be an object of Fib(A ⊔ B), that is, `cocart` evidence for f. For an arbitrary W that evidence is Lemma G0's explicit data (spec ch. 9 §9.2), a scheme instance, and the checker has neither schemes nor evidence (S85, held until S101). The same gap is in K15 itself: its pieces are `cocart` on the checker's word (E32 (9c)). So (U-⊔), and with it L2, F1, F5 and F7 below, wait for the scheme and evidence layer.
+
 ## Order and owners
 
-1. (U-⊔) as a mark clause recognised on the canonical comparison, as K15 recognises `gcmp`: "Verify coherence for homwise Steiner diagrams" (`truncation-of-initial-models.md` §7 item 1), after PR 1772 lands. This thread tells that thread when 1772 merges.
+1. (U-⊔) from (DESC₀), (DESC-univ), (DESC₁), (DESC₂) and `cocart` evidence (above): this thread (handed over by "Verify coherence for homwise Steiner diagrams"), after the scheme and evidence layer (S85, held until S101).
 2. The lid lemma at level 1 as a `.ktt` lemma (T4), independent of (U-⊔): this thread, now.
 3. F2, F3 and the parts of F4 that are plain recursion (lt, max on ℕ as multimaps (ℕ, ℕ |> ⊤ ⊔ ⊤)): this thread, now.
 4. ℕ's grpd_1 datum by (O-init-g): with E32 (9a), this thread, after S101 settles whether marks stay.

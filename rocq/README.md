@@ -298,6 +298,33 @@ ANNOTATIONS...` makes a definition from an earlier interface and body. Each
 annotation is a triple of level, mark kind and grade. Application arguments
 are listed by decreasing level, as for coherence rows.
 
+### The kernel without marks, with formers
+
+`Core/` is the kernel that replaces `Kernel/` (`notes/port-scope.md`, "Kernel without marks"). It has the type t ≡ u and no judgment on marks. No axioms.
+
+| File | Content |
+|---|---|
+| `Syntax.v` | types ⋆, t → u, t ≡ u and declared types (`tformer`, for the fibration types); terms are variables, coherences and formers with closed indexes; the laws of substitution |
+| `Typing.v` | the judgment for any table. A row is premises (closed judgments about the index), an arity and a result. Its own arity and result are premises too, so a row that is not typed makes no term. The checker, with soundness; completeness is not proved |
+| `Subst.v` | substitution for every table, with no condition on its rows, and that the type of a typed term is a type |
+| `Cells.v` | refl, induction on ≡ with its computation cell, (path) with its comparison cell, as rows, and \|c\| defined by induction. (path) has the witnesses that the core has: inverse data, and a coherence in the coherence case |
+| `CellsTyped.v` | those rules in any context, with the usual premises |
+| `Side.v` | the pasting check and the Gray side condition, read through the pure syntax of `Syntax.v`, and that composites and units pass them in every dimension |
+| `Reference.v` | a derivation in the table with only these rows gives a derivation in `Equiv/Rules.v` (`forget`), for any side conditions. The converse is rule by rule, in `CellsTyped.v`; it is not stated as a map of derivations |
+| `Examples.v` | the checker on accepted and refused terms |
+
+**Adding a former.** One file per family, `Core/<Family>.v`:
+
+1. An inductive type of names, with a boolean equality and its soundness. What varies without bound goes in the index (`Data`: contexts with labels, types, terms, substitutions), numbers go in the name.
+2. A function from names and indexes to `option (row K)`, over any `K` with an injection of the names into it, as `cell_rows`. It matches the exact shape of the index and returns `None` otherwise. Every part of the index that the rule needs to be typed is a premise. The arity and result of a row are checked anyway.
+3. What a rule asks of an argument, that it is invertible for example, is an entry of the arity (c : a ≡ b, d : \|c\| ≡ t), never a premise. Labels are only read by the function that computes the arity.
+4. For a declared type, the same with `type_row` and `tformer`.
+5. Theorems that the rule holds in any context, by `by_row` (`CellsTyped.v`), and examples with refused terms.
+
+Substitution, uniqueness of types and the checker then hold with nothing to prove. The table of the whole kernel will take the names of all families as one sum type.
+
+The Gray condition has no coherence case between objects, so `path` with the witness `coh` refuses 1_x at an object x. refl_x serves there.
+
 ### Naturality cylinders (port part R4, in progress)
 
 `Naturality/` computes the naturality cylinders that the cone rule at X_i

@@ -195,3 +195,11 @@ Equiv/Examples.v
 Equiv/Subst.v
 Equiv/Derived.v
 Equiv/DerivedExamples.v
+Core/Syntax.v
+Core/Typing.v
+Core/Subst.v
+Core/Cells.v
+Core/CellsTyped.v
+Core/Side.v
+Core/Reference.v
+Core/Examples.v

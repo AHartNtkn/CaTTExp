@@ -163,5 +163,5 @@ Example q_not_refl : refused P1 (eqv (e (v 0) (v 0)) q (rf star (v 0))) = true. 
 Example q_inverse_not_refl : refused P1 (eqv (e (v 0) (v 0)) (inverse (v 0) (v 0) q) (rf star (v 0))) = true. Proof. vm_compute. reflexivity. Qed.
 
 (* The rows with the acceptance test as a parameter: at the globular test they are the rows *)
-Example rows_with_globular : forall c ix, coh_rows_with (K := name) rule_ name_eqb (globular_accept (K := name)) c ix = coh_rows rule_ name_eqb c ix.
+Example rows_with_globular : forall c ix, coh_rows_with (K := name) rule_ name_eqb (fun _ => false) (globular_accept (K := name)) c ix = coh_rows rule_ name_eqb c ix.
 Proof. reflexivity. Qed.

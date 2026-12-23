@@ -111,6 +111,16 @@ Definition arrow_of (B : Ty K) (a b c : Tm K) : Tm K := let G := generic B in le
 
 (* Terms built from variables and coherences, of both kinds *)
 Definition is_plain (k : K) := same k (cell plain_name).
+(* [extra] names further heads that may occur (for planar contexts: the list
+   former and planar substitution); the globular rule has none. *)
+Section Mixed.
+Context (extra : K -> bool).
+Fixpoint mixed_tm_with (t : Tm K) : bool := match t with var _ => true | coh _ _ s => mixed_sub_with s | former k _ s => (is_plain k || extra k) && mixed_sub_with s end
+with mixed_sub_with (s : Sub K) : bool := match s with sub_empty => true | sub_extend s t => mixed_sub_with s && mixed_tm_with t end.
+Fixpoint mixed_ty_with (A : Ty K) : bool := match A with
+  | star => true | arr B t u | eqv B t u => mixed_ty_with B && (mixed_tm_with t && mixed_tm_with u) | tformer _ _ _ => false end.
+Fixpoint mixed_ctx_with (G : Ctx K) : bool := match G with empty => true | extend G A => mixed_ctx_with G && mixed_ty_with A end.
+End Mixed.
 Fixpoint mixed_tm (t : Tm K) : bool := match t with var _ => true | coh _ _ s => mixed_sub s | former k _ s => is_plain k && mixed_sub s end
 with mixed_sub (s : Sub K) : bool := match s with sub_empty => true | sub_extend s t => mixed_sub s && mixed_tm t end.
 Fixpoint mixed_ty (A : Ty K) : bool := match A with
@@ -149,13 +159,13 @@ Definition cell_ix (B : Ty K) : Data K := d_ty (generic B) d_nil.
 (* The pattern (Θ, A₀), as the term coh_{Θ,A₀} at the variables of Θ *)
 Definition is_pattern (P : Ctx K) (b : Tm K) : bool := match b with former c _ s => is_plain c && eq_sub s (ids (len P)) | _ => false end.
 Definition via_ix D ls A G0 P B b r : Data K := d_ctx D ls (d_ty A (d_ctx G0 [] (d_ctx P [] (d_ty B (d_tm b (d_sub r d_nil)))))).
-(* The condition on (Γ₀, A₀) of the first form. [coh_rows_with] takes it as a
-   parameter, so that a planar context can use its own (Core/PlanarCoh.v);
+(* The condition on (Γ₀, A₀) of the first form, and the heads allowed in Δ
+   and A besides coherences. [coh_rows_with] takes both as parameters, so that a planar context can use its own (Core/PlanarCoh.v);
    [coh_rows] is the globular one. *)
 Definition globular_accept (G0 : Ctx K) (A0 : Ty K) : bool := pure_ctx G0 && (is_pasting G0 && side G0 A0).
-Definition coh_rows_with (accept : Ctx K -> Ty K -> bool) (k : coh_name) (ix : Data K) : option (row K) := match k, ix with
+Definition coh_rows_with (extra : K -> bool) (accept : Ctx K -> Ty K -> bool) (k : coh_name) (ix : Data K) : option (row K) := match k, ix with
   | plain_name, d_ctx D ls (d_ty A (d_ctx G0 [] (d_ty A0 (d_sub keep d_nil)))) => do c <- contraction D ls; let '(G, k, l) := c in
-      if eq_ctx G G0 && (eq_ty (subst_ty A k) A0 && (eq_sub l keep && (mixed_ctx D && (mixed_ty A && accept G0 A0)))) then
+      if eq_ctx G G0 && (eq_ty (subst_ty A k) A0 && (eq_sub l keep && (mixed_ctx_with extra D && (mixed_ty_with extra A && accept G0 A0)))) then
         Some {| premises := [is_sub G0 k D]; arity := D; result := A |} else None
   | via_name co, d_ctx D ls (d_ty A (d_ctx G0 [] (d_ctx P [] (d_ty B (d_tm b (d_sub r d_nil)))))) => do c <- contraction D ls; let '(G, k, _) := c in
       if eq_ctx G G0 && (eq_ty (subst_ty A k) (subst_ty B r) && (of_cells A && (negb (eq_ty A star) && is_pattern P b))) then
@@ -168,7 +178,13 @@ Definition coh_rows_with (accept : Ctx K -> Ty K -> bool) (k : coh_name) (ix : D
           result := if co then eqv (arr G a b) (arrow_of G a b (former (cell (eqv_name false)) ix (ids (n + 7)))) (var (n + 2)) else eqv G a b |}
       else None
   | _, _ => None end.
-Definition coh_rows := coh_rows_with globular_accept.
+(* With no extra heads, the extended check is the plain one *)
+Lemma mixed_none : (forall t, mixed_tm_with (fun _ => false) t = mixed_tm t) /\ (forall s, mixed_sub_with (fun _ => false) s = mixed_sub s).
+Proof.
+  apply (syntax_ind K (fun _ => True) (fun t => mixed_tm_with (fun _ => false) t = mixed_tm t)
+    (fun s => mixed_sub_with (fun _ => false) s = mixed_sub s)); cbn; intros; auto; try rewrite orb_false_r; congruence.
+Qed.
+Definition coh_rows := coh_rows_with (fun _ => false) globular_accept.
 (* A term of the second form. The pattern is coh_{Θ,A₀}, the labels are given. *)
 Definition via (co : bool) (D : Ctx K) (ls : labels) (A : Ty K) (P : Ctx K) (B : Ty K) (r s : Sub K) : Tm K := match contraction D ls with
   | Some (G0, _, _) => former (cell (via_name co)) (via_ix D ls A G0 P B (coh_ P B (ids (len P))) r) s | None => var 0 end.

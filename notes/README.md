@@ -157,7 +157,7 @@ The notes in this folder are **live**: the spec, a proof we rely on, the checker
 - [u-coprod-and-set-grpd-terms.md](u-coprod-and-set-grpd-terms.md): universality of coproducts, and `grpd_1` for ℕ and ⊤ ⊔ ⊤, as terms (E32).
 - [truncation-of-initial-models.md](truncation-of-initial-models.md): truncation of initial models, derived.
 - [t-init-terms-plan.md](t-init-terms-plan.md): building the term trinit in the native checker, step by step, with owners.
-- [eqv-checker.md](eqv-checker.md): the ≡ layer of the kernel without marks (S101) in the native checker: what is built, and the order of the rest.
+- [eqv-checker.md](eqv-checker.md): the ≡ layer in the native checker (rebuild item 1): contraction, (coh′) with (coh-β), (eqv), planar cells by the input word, and what is left.
 - [truncation-from-homs.md](truncation-from-homs.md): whether truncation follows from the homs at points.
 - [rule-replacements.md](rule-replacements.md): (INV-pt) from a clause of (FULL-mark) (in the spec), and (T-hom-pt) as a lemma (checked).
 - `k-core-closure.md`: closure of the k-test under pseudo pushouts without SUB's tail (S64(c⁗)(ix)); proved for k = 1 only, its word quotient fails (`reviews/k-core-closure-check-2026-12-22.md`); k = 2 is proved by gluing marked commas, and closure at k is reduced to the (k − 1)-core (`reviews/k-core-closure-k2-check-and-rel-2026-12-22.md`)

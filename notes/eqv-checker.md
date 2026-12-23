@@ -1,40 +1,54 @@
 # The ≡ layer in the native checker
 
-*2026-12-23, ledger S101 (checker side). By "Build a runnable kernel checker and dogfood proofs". Builds the kernel without marks of `kernel-without-marks.md` §1.1 and `kernel-without-marks-rules.md` §1 in `checker/`. Against the Rocq encoding `rocq/Equiv/` (branch of "Settle the kernel mark judgment"). Experimental: the layer sits beside the marks, and no current rule reads it.*
+*2026-12-23. By "Build a runnable kernel checker and dogfood proofs". Item 1 of the rebuild list (`/mnt/project-files/reviews/checker-rebuild-list-2026-12-23.md`), against `spec/kernel-summary.md` §4 and `invertible-cells-by-coherence.md` §2. It replaces the earlier refl/ind/path slice (S101), which is removed. The marks are still there. They go as items 2, 4 and 5 supply the other sources of invertible cells (§3).*
 
 ## 1. What is built
 
-| Rule (N §1.1) | Checker | Surface |
+| Rule | Checker | Surface |
 |---|---|---|
-| t ≡_B u, any type B | `Ty::Eqv(B, t, u)`; `check_ty` asks t, u : B | `t == u` |
-| (refl) | `Tm::Refl(a)` : a ≡ a | `refl(a)` |
-| (ind) | `Tm::EqInd(m, false, d, b₀, c₀)` : A[b₀, c₀], with d : A[a, refl_a] and c₀ : a ≡ b₀ | `ind{ (b : B) (c : a == b) \| A }(d; b₀, c₀)` |
-| comp | `Tm::EqInd(m, true, d, a, refl_a)` : ind(A; d; a, refl_a) ≡ d | `comp{ … \| A }(d)` |
-| (path), path° | `Tm::Path(t, w, false/true)` : a ≡ b, and \|path(t; w)\| ≡ t | `path(t; w)`, `pathO(t; w)` |
-| witness `coh` | t is a coherence term in the coherence case | `coh` |
-| witness `cmp` | t is a comparison cell: β (all forms), η, cone, DES, cut ε, the descent square, FULL's ε and E (liftE) | `cmp` |
-| witness `data(s, s′; l, r)` | s, s′ : b → a, l : s ; t ≡ 1_b, r : t ; s′ ≡ 1_a, both ≡-cells (P12) | `s, s', l, r` |
-| witness `lift(i)` | t = lift(F; u; u′; θ) at FULL, i = (c, d) : Inv(θ) | `lift(c, d)` |
-| \|c\| := ind(a → b; 1_a; b, c) | `eqv_abs` | `abs(c)` |
+| t ≡_B u, for any type B | `Ty::Eqv(B, t, u)` | `t == u` |
+| refl_a, a definition | the coherence over the generic cell of a's shape, at x ≡ x (`refl`) | `refl(a)` |
+| \|c\|, a definition | the coherence over (x, y, c : x ≡ y), at x → y (`coh_abs`) | `abs(c)` |
+| contraction (E) | `contract_head` (patterns), `gcoh` (with a list) | — |
+| (coh), the pattern case | a head whose context or type has ≡ is contracted, and SC is asked of the contracted type. For ≡, only its coherence case counts | `coh h (Δ) : A` |
+| (coh′), with (coh-β) | `coh G (Δ) : A via [c₁, …] p(ρ)` registers G[σ] : A[σ] and G_beta over Γ₀ : G[κ] ≡ p(ρ) | as left |
+| (eqv), two inverses | `eqv(t, s, l, s′, r)` : x ≡ y, `eqvo(…)` : \|eqv(…)\| ≡ t | as left |
+| values in SC | every term of type ≡ and every \|c\| has the value of an identity. A mixed coherence has the value of its contraction (`eqv_value`, and gray's supports) | — |
 
-- **The motive is closed.** A is stored with b, c as de Bruijn variables of one binder level, so b, c are fresh, a, B, d, b₀, c₀ cannot mention them, and α-equivalent motives are one node (hash-consing). Substitution goes under the binder.
-- **A is not ⋆** (P9). It is checked at fresh variables b : B, c : a ≡ b.
-- **Nothing computes.** Two terms are equal only if they are the same node.
-- Vignette 49 (43 items, 9 negative controls) has each rule and each witness. Vignette 50 builds sym, trans, ap of comp, the computation of sym and \|·\| at refl, and the unit \|c\| ; \|c⁻¹\| ≡ 1 of the inverse of \|c\| by ind, with its comparison at refl.
+**Contraction.** For an entry c : u ≡ y or y ≡ u, with y a variable, the step is y := u, c := refl_u.
+- "u does not depend on y" is read transitively over the supports of u and B, and c may not occur in u or B.
+- When both ends are variables, the later one is contracted.
+- What is left keeps the order it inherits. In `via` it may be permuted when that order breaks a dependency. The order used is reported, and it is the context of G_beta, so the term displays it.
+- A listed cell that cannot be contracted is an error. In a pattern every ≡-entry is contracted.
 
-## 2. Not built yet, in order
+**(coh′).** p(ρ) is read over Γ₀, and p must be a pattern: a checked head of variables and coherences only. A[κ] = A₀[ρ] is compared as nodes, so the comparison is syntactic. G and G_beta are primitive heads (`OpqDef` with `prim`): they have no body and are never unfolded.
 
-1. **Witnesses `const` and `glb`.** The checker has no (A1), (C1′), (a′), (CONN) or (GLB) yet, so there is nothing for them to witness. They come with those rules.
-2. **The toolkit, as terms.** Generic builders at every dimension: sym, trans, ap_F for an operation F, \|refl\| ≡ 1, \|trans(c, e)\| ≡ \|c\| ; \|e\|, and path(κ; coh) for a coherence κ that the filler finds. Vignette 50 has them at dimension 1 as `let`s.
-3. **Elements of Inv(t), written by the elaborator** (rules note §6, "finding the element"). A procedure `inv_ev(t)` with the case split of the present `inv_raw`, returning (c, d) : Inv(t):
-   - a hypothesis marked `inv`: its entries (item 4);
-   - (COH-inv): (path(t; coh), pathO(t; coh));
-   - comparison cells and lifts: the witnesses `cmp` and `lift`;
-   - (OP-inv), a coherence h[σ] in the operation case whose top cells are invertible. Transport each top cell t_x along d_x to \|c_x\|, then ind on c_x (into the telescope Inv, N §1.1). At refl, \|refl\| ≡ 1 by comp. Then h[σ′] with identity tops is joined to an identity by a coherence-case term κ, so Inv(h[σ′]) is (refl, \|refl\| ≡ 1 ≡ h[σ′]);
-   - inverses (DES, `inv_l`): \|c⁻¹\| with the unit and counit of vignette 50, generic;
-   - grpd_k objects: the datum (s, ε) as ≡-data, with (9a) of E32.
-4. **Marked hypotheses as three entries** (rules note §1): (x : a → b)^{inv} becomes x, c_x : a ≡ b, d_x : \|c_x\| ≡ x, under a flag, so that the vignettes run in both forms.
-5. **Then the marks go.** The mark judgment, `has_mark`, the evidence grammar of K28 and (CYL-ind) are replaced by item 3, and every vignette is checked again. (S-proj) and (DES) become the inverse of item 3.
-6. **FULL at Π = Inv(c₁(x)), …** (N §1.2), the fibration types and (FIB-coind) (rules note §3), and the labels on signature entries (rules note §2).
+**Planar.** A head over a planar context goes to the planar case.
+- ≡-entries are contracted as above, also against a composite and between objects (`one-pasting-rule.md` §5).
+- Cells are read by the input word (`one-pasting-rule.md` §1, `slotcell.rs`). The tree must paste to a cell, which means its shapes stand together. The type is read into the chain ΣΘ₁ ∨ … ∨ ΣΘ_m in the order of the word, and chapter 2's SC is asked there.
+- Cell types carry no gap yet, so only the last gap is decided. The gap index comes with item 3.
 
-(U-⊔) over ⊤ ⊔ ⊤ and T-hom-pt (`t-init-terms-plan.md`) need items 3 and 6 for the cocartesian evidence. Lemma S needs item 3 at the core.
+**Vignettes.**
+- 51: contraction, the refused cases, and interchange with one invertible factor.
+- 52: (coh′) and (coh-β), including §2's q and §4's J into a motive with an opaque head, together with the refusals.
+- 53: (eqv).
+- 54: planar ≡-entries.
+- 55: planar cells. It is cross-checked with `tools/planar-pasting/reading_word.py`. All 129 one-shape trees with ≤ 3 vertices and arity ≤ 2 agree, and all 117 two-shape trees agree, with the reverse interchanger refused in every case.
+
+## 2. The audit
+
+`--cohinv-audit` builds, for each `inv` mark the mark judgment finds, one element (c, d) of Inv(t) by the rule:
+- c : S ≡ T is one coherence over h's context, extended by the entries of the invertible top cells;
+- d : |c| ≡ t is another such coherence.
+
+Over all 41 vignettes it builds 2266 of 2506 marks. 623 of these are given directly by comparison cells, lifts and inverses (§5 of the rules note). The largest witness DAG has 5360 nodes, and there are no aborts. No mark that the old ind/path procedure built is lost (`/mnt/project-files/eqv-audit/coherence-rule-trial.md`).
+
+## 3. Not built yet
+
+The 240 marks that are not built come from sources that the other rebuild items replace:
+- Λ on cells and the BREP labels (about 90), in item 4;
+- opaque heads (43), which will export their Inv entries;
+- objects with grpd_k (48) and ps factors (about 50), in item 2 and the planar gap index;
+- evidence nodes (5).
+
+The mark judgment, `has_mark`, the evidence layer and inv_l/inv_r as primitives are retired when those land. The vignettes are then rewritten so that the labels inv, ps and mix are abbreviations for entries.

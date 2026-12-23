@@ -46,7 +46,7 @@ This holds at every W, so it gives f_! ⊣ f* on the objects Fib(–, –), with
 
     E ×_A (f ↓ b)  ←  (V₀ ⊗ I) ×_B (B ↓ b)  →  V₀ ×_B (B ↓ b).
 
-So a map out of (Lan_f E)_b is a map h : E ×_A (f ↓ b) → Z which sends the transport arrows, **as a family over V₀ with v as a parameter from B ↓ b**, to invertible ones. The corollary in `lost-results-still-wanted.md` §2.3 says "localised at the transport arrows of E". In the plain sense of that word, with V ⊗ I in the middle, it still uses (C2)⁻, as the review says. With D→ the two agree. If b and the family are such that V₀ ×_B (B ↓ b) is a groupoid, they agree by (prod).
+So a map out of (Lan_f E)_b is a map h : E ×_A (f ↓ b) → Z which sends the transport arrows, **as a family over V₀ with v as a parameter from B ↓ b**, to invertible ones. The corollary in `lost-results-still-wanted.md` §2.3 says "localised at the transport arrows of E". In the plain sense of that word, with V ⊗ I in the middle, it still uses (C2)⁻, as the review says. With D→ the two agree. If V₀ is a groupoid, they agree by (prod), as the review says for its V.
 
 *Relation to `pointwise-kan-extension.md`.* That note is about functors into an object C and uses Theorem A there. It is not affected.
 

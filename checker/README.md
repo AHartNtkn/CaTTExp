@@ -166,8 +166,11 @@ python3 bench/gen.py bench/gen                        # generate the scaling ben
   ≡ r at c = [p, q, r], where c[x] puts υ(x) in the slot of I and
   `mv(m, k_a, k_b)` moves a cell m : a → b along k_a : a ≡ a′, k_b : b ≡ b′
   (one coherence). `ArrUnit{ p | q, r | [c k0 k1 ki => C] | c′, κ₀, κ₁, κᵢ |
-  p_C }` and `ArrUnitB{…}` are its (unit) and (unit-β). Not yet: j ≥ 1
-  (vignette 64).
+  p_C }` and `ArrUnitB{…}` are its (unit) and (unit-β). The residual case:
+  for σ : (A, W⃗ ▸ C), [σ] is `cutc(l; σ)` : (W⃗ ▸ A\C), `rescell(l; σ)` :
+  [σ] ; υ ≡ σ, and `ResUnit{ σ | l | [f k => C] | f′, κ | p_C }` and
+  `ResUnitB{…}` contract (f, κ : f ; υ ≡ σ) to [σ]; row `r` is C/A. Not
+  yet: (arrow) at j ≥ 1 (vignettes 64–65).
 - **Gaps (rebuild item 3, sheet §5).** `s ->[g] t` is an arrow between
   multimaps with n inputs in gap g < n, after the first g inputs; `s -> t`
   (or `->[n]`) is the last gap. A planar tree's vertex puts its shape in

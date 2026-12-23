@@ -607,6 +607,21 @@ impl Checker {
                 out.push(')');
             }
             Tm::Obj(b) => out.push_str(&format!("B{}", b)),
+            Tm::Res(k, a) => {
+                let (r, nm) = match k {
+                    ResK::Cell(r) => (r, "rescell"),
+                    ResK::U(r, _) => (r, "resunit"),
+                    ResK::UB(r, _) => (r, "resunitβ"),
+                };
+                out.push_str(&format!("{}{}(", nm, if *r == Row::L { "L" } else { "R" }));
+                for (i, x) in a.iter().enumerate() {
+                    if i > 0 {
+                        out.push_str(", ");
+                    }
+                    self.pp_into(*x, out, depth + 1);
+                }
+                out.push(')');
+            }
             Tm::Sg(k, b, a) => {
                 let nm = match k {
                     SgK::Car(j) => format!("U{}", j),
@@ -1881,6 +1896,7 @@ impl Checker {
                 }
             }
             Tm::Sg(k, b, a) => self.infer_sg(k, b, &a),
+            Tm::Res(k, a) => self.infer_res(k, &a),
             Tm::Obj(b) => {
                 self.check_brep(b)?;
                 Ok(self.st.star)

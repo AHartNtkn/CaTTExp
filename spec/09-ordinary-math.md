@@ -8,7 +8,7 @@ There are two sources.
 - **First and last structures** (§9.3). A *signature* is a list of operations and cells on a variable object. One rule gives its first structure, the one with a map to every other structure, and its last one, the one with a map from every other. Limits, function objects, streams and the groupoid core are last structures. Colimits, free objects, ℕ, truncations and higher inductive objects are first structures. The notation is ∀Δ for the last structure and μΔ for the first one, as in chapter 6.
 - **Descent** (§9.2). A family of ω-categories over a glued object is the same as families over the pieces that agree on the overlap. This does not follow from the first rule.
 
-The other assumptions are about single objects and maps: (img) and (cells) in chapter 6, §6.8, and (prod) in chapter 8, §8.0. Some results below use them too.
+The other assumptions are about single objects and maps: (img) and (cubes) in chapter 6, §6.8, and (prod) in chapter 8, §8.0. Some results below use them too.
 
 None of this needs a universe. Induction, for example, comes from the universal property of ℕ, and a family over B is a map into B.
 

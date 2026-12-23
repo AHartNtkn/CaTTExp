@@ -1,7 +1,6 @@
 name: Links
 on:
-  pull_request:
-    paths: ["**.md", "tools/check_links.py", "tools/check_note_links.py", ".github/workflows/links.yml"]
+  pull_request:        # on every one: conflict markers are looked for in all text files
 permissions:
   contents: read
 jobs:

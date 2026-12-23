@@ -59,7 +59,7 @@ Inside an object, interchange is an equation in both, as in 𝒦 (chapter 2).
 | 9.1 | T-graph, T-loc | verbatim | **not derived**: it used DESC or the fibration types, removed 2026-12-23 (ledger S108) |
 | 9.3 | first and last structures, INIT, INIT-lax | native: lax cotensors, W ⊗ Dᵏ, strong morphisms; INIT-lax is marked-lax | as stated |
 | 9.3 | examples: ℕ, List, W-types, ‖A‖_n, R-A⁺, HITs, addition | native. Cell constructors are read lax (filler (X × X) ⊗ ⟦D¹⟧ → X); the pseudo reading of `sq` (walking idempotent, Thm S) is the P reading | as stated. "μΔ is the free (∞,ω)-category on …" is the reading in Cat_ω |
-| 9.3 | the span translation (Props. B.3, B.4) | **holds over L** (`notes/reviews/c5plus-gluing-fourth-reading-2026-12-22.md` §2). (HR) is proved for every coherence of L (`diagram-parametricity-r6`), and it uses SSC only as a theorem about ordinary CaTT terms in single homs. Relative coherence across objects, which fails in L (S37(e′)), is not used. The full image is an initial model, so it is covered; (full) is two operations | not needed for any rule (the rule of §9.3 is stated without it) |
+| 9.3 | the span translation (Props. B.3, B.4) | **holds over L** (`notes/reviews/c5plus-gluing-fourth-reading-2026-12-22.md` §2). (HR) is proved for every coherence of L (`diagram-parametricity-r6`), and it uses SSC only as a theorem about ordinary CaTT terms in single homs. Relative coherence across objects, which fails in L (S37(e′)), is not used. The full image is an initial model, so it is covered; (img) and (cells) are operations | not needed for any rule (the rule of §9.3 is stated without it) |
 | 9.4 | families, sections, dependent elimination (AGS; Theorem 4.1 of the note) | verbatim, with marked (pseudo) cylinders, since θ and ρ are invertible | as stated |
 | 9.5 | ℤ := μ(X, z, s inv); ‖X‖_n; quotient sets | native (INIT) | as stated |
 | 9.5 | ℤ ≃ Hom(x, x) in the localised loop | verbatim | **not derived**: it used DESC or the fibration types, removed 2026-12-23 (ledger S108) |
@@ -156,7 +156,7 @@ Descent is a genuine assumption. Limits and INIT hold in Set with discrete homs,
 
 ## 9.3 Objects with a universal property: the first and the last structure of a signature
 
-The kernel has one universal-construction schema. A **signature** is a list of operations and cells on a variable object. The rule gives the *first* structure of a signature, the one with a map to every other, or the *last* one, the one with a map from every other. Limits are last structures (chapter 6). Initial models are first structures, and colimits and free objects are among them (chapter 6, §6.3; chapter 7, §7.2). Coinductive objects are last structures too. A second part of the rule, (nat), says that every term over a variable structure is natural. Descent (§9.2) and the full image's rule (full) (§6.8) are separate.
+The kernel has one universal-construction schema. A **signature** is a list of operations and cells on a variable object. The rule gives the *first* structure of a signature, the one with a map to every other, or the *last* one, the one with a map from every other. Limits are last structures (chapter 6). Initial models are first structures, and colimits and free objects are among them (chapter 6, §6.3; chapter 7, §7.2). Coinductive objects are last structures too. A second part of the rule, (nat), says that every term over a variable structure is natural. Descent (§9.2) and the rules (img) and (cells) (§6.8) are separate.
 
 ### Signatures
 
@@ -191,7 +191,7 @@ A signature is
 ```
 d° : d ; T(!) ≡ S(!) ; t_d          r° : r ▹ T(!) ≡ S(!) ◃ t_r,   moved along the d° of the ends
 ```
-p, d° and r° count as entries of Δ. When no object over Γ occurs in a target, other than as the A of a cotensor A\F, F/A or A\ᵐF, t is ⊤ and all of this is left out. A sort with B = ⊤ is **unbased**. An object over Γ in a target is constant, and a constant does not preserve limits. With the base, the structures are those of a slice, where limits exist (`notes/brep-without-higher-cells.md` §5).
+p, d° and r° count as entries of Δ. So p may be used in the types of later entries. At the base itself p is 1, and in the type of a morphism h the cell between p and h ; p moves it. *Example:* the entry c : p ; s → p ; t of the family of all disks (chapter 6, §6.8). When no object over Γ occurs in a target, other than as the A of a cotensor A\F, F/A or A\ᵐF, t is ⊤ and all of this is left out. A sort with B = ⊤ is **unbased**. An object over Γ in a target is constant, and a constant does not preserve limits. With the base, the structures are those of a slice, where limits exist (`notes/brep-without-higher-cells.md` §5).
 
 **Labels** are abbreviations for entries. They are used in the text and are no part of a signature.
 

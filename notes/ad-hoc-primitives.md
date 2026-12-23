@@ -243,15 +243,15 @@ Wanted, by the default to the most general version. The same rule gives them, as
 - *canonicity:* `canonicity-new-kernel-assembled.md` §§13, 13.1. It does not need G to preserve Cell;
 - *naturality:* `theorem-r-proof.md` P8′. Cell is computed pointwise, since ℕ and D are constant.
 
-*It goes into the spec after the first-or-last rule, which it uses.*
+*In the spec since 2026-12-23 (chapter 6 §6.8, sheet §6).*
 
 **Two objects, both made by the rule of §2.3.**
 ```
-D  :=  first (X over ℕ;   a : ⊤ → X over 0,   s, t : ℕ → X over suc,   c : p ; s → p ; t)          p : X → ℕ the projection
-Cell(X)  :=  last (W;   q : |W| → ℕ,   e : |W| ×_ℕ D → X)
+D  :=  first (X;   p : X → ℕ;   a : ⊤ → X;   s, t : ℕ → X;   c : p ; s → p ; t)          base (ℕ; 1; 0; suc, suc; 1)
+Cell(X)  :=  Core(last (W;   q : W → ℕ,   e : D ×_ℕ W → X))
 ```
-- *D is the family of all disks.* Over 0 it is a point. Over n + 1 it has two points s, t, and an arrow s → t for each point of Dⁿ, with a cell for each cell of Dⁿ. That is the suspension of Dⁿ. The base is the structure (ℕ; 0, suc, suc, 1) on ℕ. There is no recursion into objects, so no universe is hidden in it: it is one signature with four entries.
-- *Cell(X) is the groupoid of all cells of X*, of every dimension. A map from a groupoid W is a dimension for each w and a cell of X of that dimension. ℕ is a groupoid, so |W| ×_ℕ D is a linear source. Cell(f) : Cell(X) → Cell(Y) is the lift of e ; f.
+- *D is the family of all disks.* Over 0 it is a point. Over n + 1 it has two points s, t, and an arrow s → t for each point of Dⁿ, with a cell for each cell of Dⁿ. That is the suspension of Dⁿ. The base says that a is over 0 and s, t are over the successors. There is no recursion into objects, so no universe is hidden in it: it is one signature.
+- *Cell(X) is the groupoid of all cells of X*, of every dimension. A map from a groupoid W is a dimension for each w and a cell of X of that dimension. ℕ is a groupoid, so D ×_ℕ W is a linear source. (An equivalent form is one last structure with sources |W| and D ×_ℕ |W|.) Cell(f) : Cell(X) → Cell(Y) is the lift of e ; f.
 
 **The two rules.**
 ```

@@ -33,7 +33,7 @@ A cell α : f → g of maps X → Y has a naturality square at every arrow of X,
 
 > **Lemma 0 (Yoneda for commas).** Let L : C → D and let E be an object over C × D whose map to D is a cocartesian fibration with lifts over identities of C. Then maps L ↓ D → E over C × D that preserve the lifts over D are the same as maps e : C → E over (1, L), by restriction to the points (c, L c, 1). For E = L′ ↓ D, such a map is a cell a : L′ → L, and the map is g ↦ a · g. For E = C ↓ U it is a cell η : 1 → L ; U, and the map is g ↦ η_c · U g.
 
-*Proof.* The first sentence is the Yoneda lemma with parameters (`yoneda-kan-and-quotients.md` §2) over the base D, for X = C with the map L. That the map lies over C is kept, since the lifts lie over identities of C. A section of L′ ↓ D over (1, L) is a cell L′ → L by the rule for limits, and the same for C ↓ U. The formula is the transport of the chosen point along g. ∎
+*Proof.* The first sentence is the Yoneda lemma with parameters (`yoneda-kan-and-quotients.md` §2; `fibrations-from-cells.md` §5) over the base D, for X = C with the map L. That the map lies over C is kept, since the lifts lie over identities of C. A section of L′ ↓ D over (1, L) is a cell L′ → L by the rule for limits, and the same for C ↓ U. The formula is the transport of the chosen point along g. ∎
 
 > **Theorem 1.** Let L : C → D and U : D → C. A cell η : 1 → L ; U is the unit of an adjunction iff the map Φ : L ↓ D → C ↓ U, Φ(g) = η_c · U g, is an equivalence. Every equivalence L ↓ D ≃ C ↓ U over C × D is of this form. Given η, the pair (ε, T1) is then unique, and the inverse is Ψ(f) = L f · ε_d.
 

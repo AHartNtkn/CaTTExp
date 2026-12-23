@@ -9,7 +9,7 @@ The test for a rule is Anthony's: it must give a result that we want. This note 
 1. **Every row of the list is derived from the rules on the sheet.** §3 gives the rules, the proof and the reading for each of the 53 rows.
 2. **Every rule that adds strength is needed by some row** (§3.2). (C1′) cannot be avoided for exactly one, and shortens another. Opaque definitions are needed by none, and they add no strength.
 3. **No wanted result needs a rule about a generic point.** Each such rule has a version that speaks of a family of objects instead of one arbitrary object, and that version is enough (§1).
-4. **How well each row is supported** is in the last column of §3, and §3.0 lists what still needs a reader. Of the 53 rows, 9 are a rule or an operation of the sheet and need no proof, 40 have a written proof that someone other than its author read in full, and 4 have a part that is unread or was read only lightly. **None is only a sketch any more:** the sketches are written out in `standard-results-written-out.md`.
+4. **How well each row is supported** is in the last column of §3, and §3.0 lists what still needs a reader. Of the 53 rows, 9 are a rule or an operation of the sheet and need no proof, 42 have a written proof that someone other than its author read in full, and 2 have a part that is unread. **None is only a sketch any more:** the sketches are written out in `standard-results-written-out.md`.
 5. **20 rows use the clause for arrows into a limit** (sheet §6, "Arrows into a limit"), in full or in part. They are marked lift→. Until 2026-12-23 the clause was missing, and they waited for the lax square (ledger S113, §3.2a). Its canonicity row is written and read (`reviews/canonicity-cells-of-cones-check-2026-12-23.md`).
 
 *§§1, 2, 4 and 5 are older than the final rules. They explain how the rules were chosen. "The new transport and descent" there is what is now (DESC) and (DESC-maps), and (gen) is now a theorem from (cells).*
@@ -108,7 +108,7 @@ It is true in the reference model. It is also true in the model of `without-fibr
 
 | Text | Rows that rest on it | What to look at first |
 |---|---|---|
-| `monads-and-fractions.md` §§4–6 | monadicity, fractions, coherent adjunctions | Theorem 3, step 3 |
+| `monads-and-fractions.md`, Lemma M in §4 and the proof of Theorem 3 in §5 | monadicity, fractions. The rest of §§4–6 is read | Theorem 3, step 3 |
 
 ### Composition and constructions
 
@@ -171,7 +171,7 @@ It is true in the reference model. It is also true in the model of `without-fibr
 | Colimits and localisations of families are computed fibre by fibre; the pointwise formula for Lan | the value of Lan_f E at b | first, last, lift→; for localisation at a family over a base that is not a groupoid also cells, img, D≡, D→, C1′ | `lost-results-still-wanted.md` §2, with `equivalences-without-directed-descent.md` §3 | `reviews/colimits-fibre-by-fibre-check-2026-12-23.md` | read |
 | The total object of a family is the lax colimit of its fibres | Grothendieck construction | cells, img, D≡, D→, C1′, lift→ | `universality-new-kernel.md` §5, with `universal-from-descent.md` | `reviews/u-lax-check-2026-12-23.md` | read |
 | Lax, oplax and marked limits and colimits | inserters, collages | first, last, shape | the rule itself | `reviews/sheet-section-6-draft-check-2026-12-23.md` | rule |
-| Homs of a localisation; localisation and products; calculus of fractions | zigzags, sheafification | cells, img, D≡, D→, C1′, lift→ | homs: `standard-results-written-out.md` §7; `wanted-results-additions.md` §C; fractions: `monads-and-fractions.md` §5. The two others need less: products no D, a reflective subcategory (gen) at most | `reviews/wanted-results-last-rows-check-2026-12-23.md` §5; `reviews/monads-and-fractions-check-2026-12-23.md` (§5 lighter); homs: `reviews/standard-results-5-8-check-2026-12-23.md` §3 | fractions: read lightly; the rest: read |
+| Homs of a localisation; localisation and products; calculus of fractions | zigzags, sheafification | cells, img, D≡, D→, C1′, lift→ | homs: `standard-results-written-out.md` §7; `wanted-results-additions.md` §C; fractions: `monads-and-fractions.md` §5. The two others need less: products no D, a reflective subcategory (gen) at most | `reviews/wanted-results-last-rows-check-2026-12-23.md` §5; `reviews/monads-and-fractions-4-6-check-2026-12-23.md`; homs: `reviews/standard-results-5-8-check-2026-12-23.md` §3 | one proof in fractions rewritten, unread; the rest: read |
 
 ### Objects that classify, and what they give
 
@@ -180,7 +180,7 @@ It is true in the reference model. It is also true in the model of `without-fibr
 | Full subcategory on the objects with a property | commutative monoids | cells, img, D≡ | `full-by-image.md` §§3, 4 | `reviews/full-by-image-check-2026-12-23.md` | read |
 | The object of finite sets, BAut(F) for a groupoid F, classify families over groupoids |  | first, last, D≡ | `wanted-rows-derivations.md` §5 | `reviews/baut-classifier-check-2026-12-23.md` | read |
 | The category of the fibres of a given family; functors into it are families | the category of finite sets, the simplex category | cells, img, D≡, D→, C1′, lift→ | `directed-classifier.md` | `reviews/directed-classifier-check-2026-12-23.md` | read |
-| Kleisli object, coherent monads with their algebras, monadicity, coherent adjunctions | monoids; groups over sets | cells, img, D≡, D→, C1′, lift→ | `monads-and-fractions.md`, with `second-variance-from-the-first.md` §§3, 4 for contravariant families | `reviews/monads-and-fractions-check-2026-12-23.md` (§§4–6 lighter) | §§1–3: read; monadicity, coherent adjunctions: read lightly |
+| Kleisli object, coherent monads with their algebras, monadicity, coherent adjunctions | monoids; groups over sets | cells, img, D≡, D→, C1′, lift→ | `monads-and-fractions.md`, with `second-variance-from-the-first.md` §§3, 4 for contravariant families | `reviews/monads-and-fractions-check-2026-12-23.md`, `reviews/monads-and-fractions-4-6-check-2026-12-23.md` | Lemma M: unread; the rest: read |
 | Limits and colimits in an object C from a cone for each diagram; pointwise Kan extension into C along f : A → B, when the homs of B are groupoids | products in the category of finite sets | cells, img, D≡, C1′, lift→ | limits and colimits: `standard-results-written-out.md` §5; Kan extension: `wanted-results-additions.md` §B, with `equivalences-without-directed-descent.md` §2 | `reviews/wanted-results-last-rows-check-2026-12-23.md` §4; read again by this thread; limits and colimits: `reviews/standard-results-5-8-check-2026-12-23.md` §1 | read |
 | BM: a monoid is a category with one object. Functors BM → C are monoid maps, for a 1-category C | the loops of BG are G | cells, img, D≡, D→, C1′, lift→ | `wanted-rows-second-batch.md` §1 | `reviews/wanted-rows-second-batch-check-2026-12-23.md` | read |
 | The opposite category, and the hom functor | presheaves on C | cells, img, D≡, D→, C1′, lift→ | `wanted-rows-second-batch.md` §4 | `reviews/wanted-rows-second-batch-check-2026-12-23.md` | read |

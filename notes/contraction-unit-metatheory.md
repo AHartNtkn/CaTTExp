@@ -1,6 +1,6 @@
 # Metatheory rows for (unit) in the contraction form
 
-*2026-12-23, thread "Review the conservativity reduction proof", at the coordinator's request (ledger S117). Argument level, **unread**. The rule is `morphisms-by-contraction.md` §9, and it is on the sheet (`spec/kernel-summary.md` §6). Its background is `reviews/unit-by-contraction-attack-2026-12-23.md`. "Check kernel derivations and decidability" reads the rule itself. This note is the companion of `contraction-nat-metatheory.md`.*
+*2026-12-23, thread "Review the conservativity reduction proof", at the coordinator's request (ledger S117). Argument level. Read (`reviews/contraction-unit-metatheory-check-2026-12-23.md`): holds, with U-1 to U-3 applied. The rule is `morphisms-by-contraction.md` §9, and it is on the sheet (`spec/kernel-summary.md` §6). Its background is `reviews/unit-by-contraction-attack-2026-12-23.md`. "Check kernel derivations and decidability" reads the rule itself. This note is the companion of `contraction-nat-metatheory.md`.*
 
 ```
 (unit)     p : C[[τ]]     ⟹   p⦃h⦄ : C        for the generic h : υ → τ (Δ first) or h : τ → υ (Δ last)
@@ -12,8 +12,8 @@
 
 **Each row is the row of (coh′) and (coh-β), with the space of morphisms in place of the based path space.** That space is contractible in every model the theorems use, and this is the only input. There is no condition on C, because restricting a family of any variance along an equivalence of bases is an equivalence. For (nat) the base was a coslice with an initial object, which is not contractible, and that is why (nat) needs a covariant target.
 
-Write M(τ) for the morphisms between υ and τ, in the direction of the rule, with all their cells.
-- **M(τ) is contractible.** That is what "υ is initial (first) or terminal (last)" means in an (∞, ω)-category: the hom is equivalent to the point, so all of its cells are invertible and every cell type in it is inhabited uniquely up to a contractible choice.
+Write M(τ) for the **space of strong morphisms** between υ and τ, in the direction of the rule: the core of the hom *(U-2)*. h is a context entry, so C is a family over this space, and families are invariant under its paths, which are invertible. Nothing in the rule indexes over a directed cell between morphisms.
+- **M(τ) is contractible.** That is what "υ is initial (first) or terminal (last)" means: an initial or terminal object has contractible mapping spaces.
 
 | Row | Replaces | Content |
 |---|---|---|
@@ -28,7 +28,7 @@ Write M(τ) for the morphisms between υ and τ, in the direction of the rule, w
 
 - **Data.** Γ, a structure τ of Δ over Γ, and the family C over Γ, M(τ), with the value p at [τ].
 - **Value.** M(τ) ≃ ⊤, by the universal property. So restriction to the point [τ], from sections of C over M(τ) to elements of C([τ]), is an equivalence. This holds for C of any variance: C is a functor out of the category of contexts over Γ, M(τ) and C([τ]) its restriction along ⊤ → M(τ), which is an equivalence. p⦃h⦄ is the section with value p, at h. (unit-β) is the identification of its value at [τ] with p.
-- **In D.** D is C° (`kernel-soundness.md` D1). It exchanges first and last, and M(τ) of a first structure becomes that of the dual last one. So the row is the same.
+- **In D** *(corrected after U-1)*. D, the coinductive model, is the reflective subcategory of coinductively complete objects (`kernel-soundness.md` §61.3). First and last structures exist there (the S.2 rows marked D), and an initial or terminal object has contractible mapping spaces in any (∞,1)-category. So the row is the same. (The total dual of S.3 is a different thing, and it keeps first structures first and last structures last.)
 - **Inputs beside the carrier.** Here h = (f, θ), as in `morphisms-by-contraction.md` §9. The space of such pairs is the fibre of the currying equivalence over α or σ (`kernel-soundness.md` S.2, inputs beside the carrier, read in `reviews/tensor-and-inputs-rows-check-2026-12-23.md`), so it is contractible too. The row is the same.
 
 ## 2. Theorem R
@@ -45,7 +45,10 @@ The package of (coh′) is P10 (`theorem-r-proof.md` §4.1, "the general form"):
 ## 3. T5 in Gl^{(J)}
 
 The package of §2 in Gl^{(J′)} needs:
-- υ initial (first) or terminal (last) in the Δ-structures of Gl^{(J′)}. This is H5 for Gl^J (`kernel-soundness.md` §62, with existence of glued last structures by presentability of the fibre, `canonicity-new-kernel-assembled.md` §§10.4, 10.6). So M_Gl(τ) is contractible;
+- M_Gl(τ) contractible. *First:* the glued initial model is initial, by H5 for Gl^J with Lemma L. *Last (U-3):* the glued terminal object is (P, U_syn, x), with P the last C-structure over G(U_syn) (`canonicity-new-kernel-assembled.md` §10.4). For a glued structure (S, X_syn, s):
+  1. the syntactic parts of the morphisms form M_𝒮, which is contractible because 𝒮 is a model of (unit): by (unit) at C := cells between two morphisms, and again at their cells, any two morphisms are joined at every level;
+  2. over a fixed syntactic morphism m, the C-parts are the morphisms of C-structures over G(U_syn) from (S, G(m) ∘ s) to P. P is terminal in that slice, by its construction through presentability of the fibre. With sources N ×_P X this needs N_C ×_{P_C} – to preserve colimits, which holds because pullback in Gl is componentwise (G preserves pullbacks) and N_C → P_C is a fibration of C. With `grpd_k` it needs closure under colimits, which holds;
+  3. so M_Gl is a fibration over a contractible space with contractible fibres, and it is contractible;
 - the ends of C natural, which is the relative Theorem R in Gl for those terms;
 - nothing about C's variance.
 

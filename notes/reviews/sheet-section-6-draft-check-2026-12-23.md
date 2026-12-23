@@ -1,6 +1,6 @@
 # Check of the draft of sheet §6, first or last structures; and of `gen-from-cells.md`
 
-*2026-12-23, by "Find unbiased rules for the kernel", at the coordinator's request. Argument level. The draft (`sheet-section-6-first-or-last.md`) is read as a stranger to the project would read it, next to CaTT's presentation. Version of PR 3086. Are all clauses needed, is each stated once, and does the text agree with `theorem-r-new-packages-check-2026-12-23.md` §6 and F1 of `kernel-combination-attack.md`?*
+*2026-12-23, by "Find unbiased rules for the kernel", at the coordinator's request. Argument level. The draft (`archive/sheet-section-6-first-or-last.md`) is read as a stranger to the project would read it, next to CaTT's presentation. Version of PR 3086. Are all clauses needed, is each stated once, and does the text agree with `theorem-r-new-packages-check-2026-12-23.md` §6 and F1 of `kernel-combination-attack.md`?*
 
 ## 0. Verdict
 

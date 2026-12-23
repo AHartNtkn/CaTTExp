@@ -109,7 +109,7 @@ No clause is added to the rule, and the recursion still stops.
 
 In step 2 the comparison is along m on Σ′_σ, which does not contain τ_d or h_d. That is what makes it well founded, and it is what the present program does not allow, since it moves S(h) ; τ_d as one term.
 
-**What to change.** The sentence on morphisms in `sheet-section-6-first-or-last.md` ("the terms u over Σ are moved along h by the cell of (nat) for u"), its copies in `ad-hoc-primitives.md` §2.3 ("The type of a morphism is computed by a total program") and in the sheet, and step 2 of the lemma.
+**What to change.** The sentence on morphisms in `archive/sheet-section-6-first-or-last.md` ("the terms u over Σ are moved along h by the cell of (nat) for u"), its copies in `ad-hoc-primitives.md` §2.3 ("The type of a morphism is computed by a total program") and in the sheet, and step 2 of the lemma.
 
 ## 7. Owners
 

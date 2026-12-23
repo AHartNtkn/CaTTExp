@@ -28,7 +28,11 @@
 
 So the exception now only changes *what is printed*, not what the user writes. A user who wants the signature written one way throughout sees one re-indexing per place where the two forms meet. This needs an entry of dimension ≥ 3 with a whisker of a composite in its type. The library examples counted in §1.2 of `surface-faithfulness.md` have none.
 
-## 4. Q0.3 text, once item 2 is fixed as in §1
+## 4. Q0.3 text, held back
+
+*Held back 2026-12-23* on the advice of `reviews/surface-faithfulness-rewrite-check-2026-12-23.md` §4. Chapter 9 now fixes mv as the generic coherence, so the condition of §1 is met. But with the first-or-last rule (`sheet-section-6-first-or-last.md`), ν_u is the cell of (nat), a former with u as an argument, so congruence covers every step, (D₀) and (ii) included, and the exception goes for signatures. When that rule enters the spec, the bullet below is replaced by removing the exception, with the row for (nat) in `surface-faithfulness.md` §3.2 and one inserted comparison at each entry between the (nat) cell and the composite of h's cells. Until then the spec keeps its present bullet, with the inserted re-indexing of §3. Two corrections from the review: in item 2 of §2, the naturality of an associator or unitor can be taken between ≈ words, so (ii) is blocked only at coherences whose ends differ by (D₀); and "never ≈ 1" there means only that the proof does not identify them, not that identifying them is known to be unsound.
+
+The text that was prepared for today's chapter 9:
 
 Replace the bullet **Exceptions** of the item "The relation ≈" by:
 

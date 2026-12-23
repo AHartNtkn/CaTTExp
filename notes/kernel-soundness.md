@@ -2968,6 +2968,8 @@ The rest is right. The map of pairs P_{Π⊗J} → E_D uses clause 1. The parts 
 | Img(g), as an initial model | the full sub-(∞,ω)-category spanned by a family of objects exists, as a pullback along the core in the inductive model, and maps into it from a fully faithful X are determined on objects | that the μ with the entry d (source (X × X) ×_{L×L} [⟦D¹⟧, L], which is **not linear**) exists and is the full image. INIT's existence result covers linear signatures only, so this needs its own argument |
 | (gen) | a functor of (∞,ω)-categories that is essentially surjective and fully faithful at every level is an equivalence. In C this is Loubaton's characterisation of equivalences. In D it is the coinductive definition | that Img(ι_B) → B is fully faithful at every level from the entry d (`full-image-and-core-draft.md` §1) |
 | (img) | the core of the full subcategory spanned by a monic family G → Core(L) is G. This is immediate from the pullback description | the monicity condition as stated (Inv(G → G ×_{Core L} G)) is the ∞-categorical monomorphism of spaces |
+| (DESC-po), with levels k ≥ 1 (`descent-from-algebras.md` §3.2) | straightening as an equivalence of (∞,ω)-categories (Loubaton arXiv:2406.05425, Thm 4.1.4.2; Gepner–Heine arXiv:2608.02592). LCart^c sends colimits to limits (Loubaton Cor. 4.1.2.17) | — (provided the kernel's pseudo pushout is the colimit in C, which is BREP's row) |
+| (DESC-lax), with levels k ≥ 1 | **Loubaton arXiv:2406.05425, Prop. 4.1.3.28 and Cor. 4.1.3.30**, at n = 1 and I = B♭. Functors B ⊗ [1] → ω are *arbitrary* maps over B, in the variance and orientation of S ⊗ ⟦D¹⟧ with the end 0 as source, as read in the paper in `reviews/desc0-unmarked-check-2026-12-23.md` §4. Prop. 4.1.3.28 at maximal marking gives the maps between glued data, as squares with an invertible comparison. Thm 4.1.4.2 gives cells, with a product F × Dⁿ⁻¹, which matches the vertical cells of D3 | — (the step I had called ours is this citation: `reviews/descent-from-algebras-second-reading-2026-12-23.md` §5) |
 
 ### Where a rule holds in C only by an argument of ours
 
@@ -2986,4 +2988,4 @@ These are the ones that need, or have, a second reader.
 **What this section changes elsewhere.**
 - For the five parts listed at the top, this table replaces the soundness rows of refl, ind, comp, path, path°, the witnesses, FULL, (G-abs), (GLB), (EQ-pt) and (INV-pt).
 - The other rows (BREP, INIT on linear signatures, lim, (CEN), (SLOT-coh)) stay as in §§2–57.
-- Descent: not covered.
+- Descent: (DESC-po) and (DESC-lax) are now in the table, at citation level in C (added 2026-12-23). Still open: their form, the general row (`descent-from-algebras.md` §3.2, item 5), (DESC-tr), and (LOC-fib).

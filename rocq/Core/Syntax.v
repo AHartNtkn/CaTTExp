@@ -2,8 +2,8 @@
 
    Types are ⋆, t →_A u, t ≡_A u (the invertible cells), and types that the
    table declares: tformer k ix s, such as the types of
-   multimaps. Terms are variables, coherences and formers. refl, induction on ≡
-   and (path) are formers (Core/Cells.v).
+   multimaps. Terms are variables, coherences and formers. The
+   coherences over contexts with ≡ are formers (Core/Contract.v).
 
    A former k⟨I⟩[σ] is a closed head applied to a substitution. The index I is
    closed data. Substitution stops at an index, as it stops at the context and
@@ -14,12 +14,14 @@ Import ListNotations.
 
 (* Labels on the entries of an index context (notes/kernel-without-marks.md
    §1.1): which entries of a cone, or cells of a planar context, are ≡. They
-   are data that a former's own rule reads. No rule propagates them. *)
-Inductive label := inv | ps | mix (lo gap hi : nat).
+   are data that a former's own rule reads. No rule propagates them. [gone] is on
+   the cells that Core/Contract.v contracts: the upper or the lower end goes. *)
+Inductive label := inv | ps | mix (lo gap hi : nat) | gone (upper : bool).
 Definition labels := list (nat * label).
 Definition label_eqb a b := match a, b with
   | inv, inv | ps, ps => true
   | mix a b c, mix a' b' c' => Nat.eqb a a' && (Nat.eqb b b' && Nat.eqb c c')
+  | gone a, gone b => Bool.eqb a b
   | _, _ => false end.
 Fixpoint labels_eqb (xs ys : labels) : bool := match xs, ys with
   | [], [] => true
@@ -27,7 +29,9 @@ Fixpoint labels_eqb (xs ys : labels) : bool := match xs, ys with
   | _, _ => false end.
 Lemma label_eqb_sound a b : label_eqb a b = true -> a = b.
 Proof.
-  destruct a, b; cbn; try discriminate; auto. rewrite !andb_true_iff, !Nat.eqb_eq. intros [-> [-> ->]]. reflexivity.
+  destruct a, b; cbn; try discriminate; auto.
+  - rewrite !andb_true_iff, !Nat.eqb_eq. intros [-> [-> ->]]. reflexivity.
+  - intros e. now apply eqb_prop in e as ->.
 Qed.
 Lemma labels_eqb_sound xs : forall ys, labels_eqb xs ys = true -> xs = ys.
 Proof.
@@ -145,7 +149,7 @@ Proof.
 Qed.
 Hypothesis eqb_const_refl : forall k, eqb_const k k = true.
 Lemma labels_eqb_refl ms : labels_eqb ms ms = true.
-Proof. induction ms as [|[i []] ms IH]; cbn; rewrite ?Nat.eqb_refl; auto. Qed.
+Proof. induction ms as [|[i []] ms IH]; cbn; rewrite ?Nat.eqb_refl, ?Bool.eqb_reflx; auto. Qed.
 Lemma eqb_refl :
   (forall A, eqb_ty A A = true) /\ (forall t, eqb_tm t t = true) /\ (forall G, eqb_ctx G G = true) /\
   (forall s, eqb_sub s s = true) /\ (forall d, eqb_data d d = true).

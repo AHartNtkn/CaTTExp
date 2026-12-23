@@ -26,7 +26,7 @@
 [text]
 "planar substitution" = "**Planar substitution.** f ∘ ⟪L, g, R⟫ is a term former"
 "identities at every gap" = "So the identity 1_a of a multimap a, and |c|, are terms in every gap"
-"positive contexts" = "A positive context Δ over Γ has sorts"
+"signatures" = "A **signature** Δ over Γ is a context that extends Γ by entries"
 
 # Derived rules that the statement of a rule reads.
 [statements]
@@ -89,23 +89,6 @@ proof = "notes/kernel-without-marks.md"
 "ind" = "so 3.7 applies at one entry"
 "COMP" = "Then use 3.6."
 "S-conj" = { in = "notes/kernel-shortcuts.md", quote = "Move the mark along the coherence by (S-conj)." }
-
-[[rule]]
-name = "BREP-label"
-proof = "notes/generic-model-labels.md"
-[rule.uses]
-"BREP-intro" = "The operations of the generic model are defined by Λ"
-"BREP-β" = "Its image in the base is f[t] by β at t"
-"BREP-leg" = "L is over its base by the leg at t."
-"higher" = "implicit: Lemma 0 at k ≥ 1 lifts cells by Λ"
-"LIFT" = "the rows of (LIFT), with the ends corrected by β"
-"FULL-uni" = "(FULL-uni) asks for Inv(c_w) over Γ, w"
-"FULL-pr" = "Its image over Γ, w, Δ is invertible by (FULL-pr)"
-"eqv" = "the elements come from the witnesses `lift` and `data`"
-"DES-inv" = "Let e be an inverse of d over Γ, Δ, and e♭ an inverse of the base part"
-"INV-fac" = "r is invertible over Γ, Δ, so r ∘ S(π) is, by whiskering."
-"S-conj" = "By (S-conj) and Lemma 1, r_L is invertible."
-"positive contexts" = "because an entry carries a label only if its base part does"
 
 [[rule]]
 name = "S-conj (cylinders)"
@@ -210,7 +193,7 @@ proof = "notes/hr-without-a-rule.md"
 name = "GRPD-intro"
 proof = "notes/grpd-k-cotensor.md"
 [rule.uses]
-"LIFT" = "(LAM-inv) makes κ_C `inv`"
+"higher" = "(LAM-inv) makes κ_C `inv`"
 "INV-fac" = "so it is `inv` by (INV-fac). Read as a cylinder"
 "S-conj (cylinders)" = "So u_C is `inv` by evidence, by (S-conj)."
 
@@ -226,7 +209,7 @@ proof = "notes/grpd-k-cotensor.md"
 name = "GRPD-intro-rel"
 proof = "notes/object-marks-as-data.md"
 [rule.uses]
-"LIFT" = "(b ⇒ c): (LAM-inv) for the pullback."
+"higher" = "(b ⇒ c): (LAM-inv) for the pullback."
 "INV-fac" = "so they are `inv` by (INV-fac). They join u_V to a degenerate cell"
 "S-conj (cylinders)" = "which is `inv`. Then (S-conj)."
 
@@ -239,35 +222,41 @@ proof = "notes/derived-rules-without-marks.md"
 # ---------------------------------------------------------------- the groupoid core
 
 [[rule]]
-name = "CORE-cons"
-proof = "notes/collage-rule.md"
+name = "constant map monic"
+proof = "notes/invertible-cells-by-coherence.md"
 [rule.uses]
-"×-out" = "So the rows (×-out) and marked evaluation act on all of its `inv` data"
-"marked evaluation" = "So the rows (×-out) and marked evaluation act on all of its `inv` data"
-"cut" = "So it has the mark by *closure*, with evidence cut(m; s)."
-"S-conj (cylinders)" = "conj(θ⁻; …; cut(m; s)) of spec §8.1 gives c the mark."
-"LIFT" = "is an `inv` cell ē : f ⇒ g over e, by (LIFT-inv) for the pullback"
+"eqv" = "It is a consequence of (eqv), as in type theory (univalence from a section)."
+"ind" = "moves ê along this."
+"uniq" = "by the rule for the limit [⟦D¹⟧, Y]"
+
+[[rule]]
+name = "CORE-cons"
+proof = "spec/06-limits-representables.md"
+[rule.uses]
+"constant map monic" = "because |W| is one and Y → [⟦D¹⟧, Y] is monic"
+"BREP-leg" = "extends to a section of E → |W|"
+"uniq" = "*(CORE-cons)* is that ι is monic."
 
 [[rule]]
 name = "CORE-η"
-proof = "notes/collage-rule.md"
+proof = "spec/06-limits-representables.md"
 [rule.uses]
-"CORE-cons" = "*(SUB-η)* is (SUB-cons) at ε, as in spec §6.9."
+"CORE-cons" = "((CORE-cons) at ε_{ι∘f})"
 
 [[rule]]
 name = "CORE-uni"
 proof = "spec/06-limits-representables.md"
 [rule.uses]
-"MIX-intro" = "(MIX-intro) gives t mix(W | I) from the premise"
-"marked evaluation" = "Then λ^m of its transposed form is a map g into I\\ᵐ(Y ⊗ I)"
-"×-out" = "j is the comparison from the marked residual to the cotensor, built from the marked evaluation e^m by the (×-out) cut"
+"full" = "For a general W it uses (gen) (§6.8)."
+"CORE-cons" = "v is monic."
+"BREP-intro" = "*(CORE-uni)* for W a groupoid is the definition."
 
 [[rule]]
 name = "source"
 proof = "spec/08-closed-structure.md"
 [rule.uses]
 "use_k (last gap)" = { in = "notes/eq-pt-derivation.md", quote = "Here U is on the left, so only cells of U in the last gap occur." }
-"INV-fac" = "Every factor of □_t along that block is `inv` (use_1 on each input), so □_t is `inv` by (INV-fac)."
+"INV-fac" = "For P: every factor of □_t along that block is `inv` (use_1 on each input), so □_t is `inv` by (INV-fac)."
 
 # ---------------------------------------------------------------- bounded objects
 

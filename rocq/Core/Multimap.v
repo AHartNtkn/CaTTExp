@@ -21,8 +21,8 @@
    Not here yet, and refused by the rows (sound): labelled cell variables of
    the planar context (the `inv` clause, which needs the entries of Inv),
    directed cells on the spine, dimensions above 2, (SLOT-coh) heads inside
-   faces, gaps and |c| at a gap, mix(P|Q) = Inv(□_t). The multimap motives of
-   (ind) are not in Core/Cells.v either. *)
+   faces, gaps and |c| at a gap, mix(P|Q) = Inv(□_t). Multimap types as
+   the motive of induction are not in Core/ContractInduction.v either. *)
 From Stdlib Require Import Arith.PeanoNat Bool.Bool Lists.List Lia.
 From CaTTExp Require Import Core.Syntax Core.Typing Core.CellsTyped.
 Import ListNotations.

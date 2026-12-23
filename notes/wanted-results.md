@@ -138,7 +138,33 @@ It is true in the reference model. It is also true in the model of `without-fibr
 | Left Kan extension along f, as a comma followed by a localisation | | the object: Yes. That it is the Kan extension: **T** |
 | Full subcategory on the objects with a property | commutative monoids | FULL, or (img) of `full-by-image.md` with (gen) |
 | The object of finite sets classifies families of finite sets | | **T**, and **F** unless the base is a set or built from finitely many cells. Derived, `wanted-rows-derivations.md` §5 (unread) |
-| BAut(F) classifies families with fibre F, F an n-type | | **T** and **F**. Derived for n ≤ 1, `wanted-rows-derivations.md` §§5, 6 (unread), without the estimate (J2). n ≥ 2 is open, owner "Check the strict inner interchange proof" |
+| BAut(F) classifies families with fibre F, F an n-type | | **T** and **F**. Derived for every groupoid F, `wanted-rows-derivations.md` §5 (unread), without the estimate (J2) |
+
+### Added 2026-12-23
+
+*The first table is agreed with "Check the strict inner interchange proof". The answers are in `wanted-results-additions.md`, with the owners of its gaps. They are not yet read by a second reader, except as noted.*
+
+| Result | Example | Answer |
+|---|---|---|
+| Adjoints are unique and compose; an adjunction as L ↓ D ≃ C ↓ U; adjoints preserve limits or colimits; pointwise Kan extension; a right adjoint is fully faithful iff its counit is invertible | base change, reflective subcategories | Derived |
+| Mates under adjunctions | base change maps | Derived for **pseudo** cells. For a lax α : L′ f ⇒ g L the round trip meets the naturality square of α at the unit, which is not invertible, so it gives only a comparison |
+| Algebras of a monad with their adjunction; the Kleisli object | monoids | Derived. Monads with all higher coherence, and monadicity: gaps |
+| Lax, oplax and marked limits and colimits; homs of a collage | join of two categories | Derived |
+| The total object of a family is the lax colimit of its fibres | Grothendieck construction | Over an arrow or a groupoid: derived. In general: being read |
+| The category of the fibres of a given family; functors into it are families; their limits and colimits | the category of finite sets, the simplex category | `directed-classifier.md`. It is stronger than the row on finite sets above |
+| Homs of a localisation, also at a reflective subcategory; localisation and products | zigzags, sheafification | Derived. Calculus of fractions: gap |
+
+*Rows that both lists lacked:*
+
+| Result | Example | Answer |
+|---|---|---|
+| A monoid is a category with one object, a group is a groupoid with one object: BM exists, with Hom(∗, ∗) ≃ M | the loops of BG are G; a group action is a family over BG | Expected from encode–decode with (DESC), for M a set: BM is one point, an arrow for each m, and the relations. Not written |
+| Paths in a pushout (van Kampen) | π₁ of a figure eight | Derived as an initial model, `descent-and-what-it-gives.md` §3, for objects glued from a graph |
+| Connected coverings of X are the subgroups of its fundamental group | coverings of S¹ | From BG above and functors into small sets. Not written |
+| Every map factors as an n-connected one followed by an n-truncated one | image of a map | The object: Yes, a truncation over a base. That its fibres are the truncated fibres: not written |
+| If there is exactly one y for each x, there is a function x ↦ y | inverses, choosing a limit | Yes: a map with contractible fibres, with the fibres as a family |
+| The opposite category, and the hom functor in both variables | presheaves on C | Contravariant families are cartesian fibrations, and the hom functor is the comma over C × C. An **object** Cᵒᵖ for a variable C is not in the kernel, and I do not know whether it can be described |
+| Freudenthal, πₙ(Sⁿ) ≃ ℤ | | Not studied with the present rules. It needs connectivity estimates for pushouts |
 
 *Not wanted from the kernel:* objects of all sets, of all presheaves, or of truth values. There are no universes.
 
@@ -208,4 +234,5 @@ The converse is the source clause of spec §8.1, whose factor on the side of K i
 | (gen) from the new transport and descent | "Settle the kernel mark judgment", with this thread |
 | C: the syntactic condition on entries | "Check the strict inner interchange proof" |
 | (A1) and (C1′) as one product statement | "Make the kernel uniform in CaTT style" |
+| The rows of "both lists lacked" that are not written: BM, coverings, factorisation, Cᵒᵖ, Freudenthal | this thread |
 | F as a shape of cone for BREP | "Extend classifiers and fibration colimits" |

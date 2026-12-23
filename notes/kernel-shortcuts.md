@@ -114,7 +114,9 @@ So there are two ways to state descent with one clause fewer, and they exclude e
 | A | (DESC₀), (DESC_{k+1}) for all θ at μ = all and cocartesian θ otherwise, (DESC-cc) | (DESC-univ), by §3 | whether (DESC-cc) at μ = all is derivable |
 | B | (DESC₀), (DESC_{k+1}′), (DESC-univ) | (DESC-cc), by the type of v; descent for all maps at μ = all, by `dj-over-l.md` §9.6 | whether (DESC-univ) is derivable. §3 does not apply, because its θ is not cocartesian |
 
-### 4.1 B is equivalent to the present rules, at every index dimension [2026-12-23, argued, needs a reader]
+### 4.1 B is equivalent to the present rules, at every index dimension [2026-12-23, argued, checked]
+
+*Checked 2026-12-23* (`reviews/descent-rule-set-b-check-2026-12-23.md`): **correct, with precisions.** c_v does not occur, and no step uses an unmarked variable. Three facts used silently: E_v is an equivalence at μ = all; the naturality filler of (tr-map) is `inv` there for every map, by contracting ι_v; and the filler of an `inv` θ is `inv` by (LIFT-inv) at BREP.
 
 `reviews/kernel-shortcuts-desc-marks-check-2026-12-23.md` checked §3 and `dj-over-l.md` §9.6. Both are right when every variable of the index Γ has dimension ≤ 1. At a variable v of dimension d ≥ 2 both have a gap. Descent data at v live on P_v := B_v ×_{γ(x)} E_x, with B_v = γ(x) ⊗ Dᵈ⁻¹, and a cocone under Γ lives on E_x ⊗ Dᵈ⁻¹. To pass from the second to the first one needs
 
@@ -140,14 +142,14 @@ So there are two ways to state descent with one clause fewer, and they exclude e
 
 **A falls short by (L), as far as is known.**
 - The same induction, with §3 at each pushout, shows from A that glue(e) is the iterated pushout of the E_x and the P_v. That is universality at every index dimension, stated with the pieces P_v.
-- (DESC-univ) as stated uses the cells E_v ∘ c_v out of E_x ⊗ Dᵈ⁻¹. Given A, it holds at Γ exactly when a cocone cell at each v of dimension ≥ 2 extends along c_v, and that is the case of (L) for maps into a fixed object.
+- (DESC-univ) as stated uses the cells E_v ∘ c_v out of E_x ⊗ Dᵈ⁻¹. Given A, it holds at Γ if a cocone cell at each v of dimension ≥ 2 extends along c_v, and that is the case of (L) for maps into a fixed object.
 - So (DESC-univ) at index dimension ≥ 2 contains a case of (L), and A gives it only if (L) can be derived. In B it stays, as part of the rule.
 
 *A smaller set still.* If (DESC-univ) is stated only at index dimension ≤ 1, everything above remains except this case of (L). Every use found so far has index dimension ≤ 1. Whether (L) should be a rule, a theorem or neither is a separate question, with "Extend classifiers and fibration colimits" (C2 of `dj-over-l.md` §16.5).
 
-*What a reader should check.* Step 1, that the mark on v makes the whole cell out of B_v `inv`, at every d, with chapter 8's reading of cells at a shape input. Step 3, that the contraction of w gives the component of Desc^μ in the form of spec §9.2, faces included.
+*What a reader was asked to check (both hold).* Step 1, that the mark on v makes the whole cell out of B_v `inv`, at every d, with chapter 8's reading of cells at a shape input. Step 3, that the contraction of w gives the component of Desc^μ in the form of spec §9.2, faces included.
 
-*Recommendation: B,* once this is read. It has one regime instead of two, it is equivalent to the present rules, and its clauses say what is meant: descent is an equivalence, and pseudo colimits are universal along cocartesian fibrations. Then the all-maps case of (DESC_{k+1}) goes, with (DESC-cc), and (DESC-univ) stays. The same holds at v = −, by D.
+*Recommendation: B.* This is now read. It has one regime instead of two, it is equivalent to the present rules, and its clauses say what is meant: descent is an equivalence, and pseudo colimits are universal along cocartesian fibrations. Then the all-maps case of (DESC_{k+1}) goes, with (DESC-cc), and (DESC-univ) stays. The same holds at v = −, by D.
 
 ## 5. Marks on composites and inverses, from (CYL-ind)
 

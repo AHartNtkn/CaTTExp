@@ -1,6 +1,6 @@
 # The sheet read as one design
 
-*2026-12-23, ledger S105. By "Make the kernel uniform in CaTT style", at the coordinator's request. Argument level, unread. Written without looking at the parallel audit of "Find what was smuggled into the kernel". The question for each rule: is it a case of a rule that is there already, and if not, what is the excuse.*
+*2026-12-23, ledger S105. **§§2–4 are read, hold, and are in the spec** (`reviews/sheet-as-one-design-s2-check-2026-12-23.md`). By "Make the kernel uniform in CaTT style", at the coordinator's request. Argument level, unread. Written without looking at the parallel audit of "Find what was smuggled into the kernel". The question for each rule: is it a case of a rule that is there already, and if not, what is the excuse.*
 
 ## 1. The kernel has three kinds of rule
 
@@ -101,13 +101,13 @@ Thirteen rules, where descent has a type T and a sign. On the sheet now there ar
 
 | | Change | From | State |
 |---|---|---|---|
-| 1 | (shape) becomes (lift) and (unit) with side inputs | §2 here | waits for a reading: "Rewrite the kernel summary sheet" |
-| 2 | the unit law is assumed once, as n = 0 of (prod) | §3 here, §1.1 there | below. Goes in with 1 |
-| 3 | \|W\| is no source any more: Core(Y) is the last groupoid over Y. A linear expression is X or N ×_P X | §1.2 there | sound (`reviews/core-as-last-groupoid-soundness-2026-12-23.md`) and natural (`theorem-r-proof.md` S.6′). and it makes canonicity simpler (`canonicity-new-kernel-assembled.md` §16). **In the spec** |
+| 1 | (shape) becomes (lift) and (unit) with side inputs | §2 here | read, **in the spec** |
+| 2 | the unit law is assumed once, as n = 0 of (prod) | §3 here, §1.1 there | below. **In the spec** |
+| 3 | \|W\| is no source any more: Core(Y) is the last groupoid over Y. A linear expression is X or N ×_P X | §1.2 there | sound (`reviews/core-as-last-groupoid-soundness-2026-12-23.md`) and natural (`theorem-r-proof.md` S.6′), and it makes canonicity simpler (`canonicity-new-kernel-assembled.md` §16). **In the spec** |
 | 4 | one groupoid datum, Inv of the universal k-cell. Over a base, of the universal vertical k-cell | §1.3 there | **in the spec**, with 3 |
 | 5 | (img) takes g₀ : G → Core(L), and no datum of G | §1.4 there | read twice, **in the spec** (`reviews/img-without-datum-check-2026-12-23.md`) |
 | 6 | descent as the comparisons (universal) and (effective) | §2 there | read at ≡, and it holds (`reviews/descent-comparison-form-check-2026-12-23.md`). Waits for the case →: "Find what was smuggled into the kernel". Then Theorem R and canonicity |
-| 7 | cartesian descent as a sign, whatever its form | §4 here | text only. Goes in with 6 |
+| 7 | cartesian descent as a sign, whatever its form | §4 here | text only. **In the spec** for the present form |
 | 8 | descent in every gap | §5 here | **not adopted**, §5 |
 | – | (shape) at disks only (§1.5 there) | | not needed with 1, which has no diagram Θ in its statement |
 

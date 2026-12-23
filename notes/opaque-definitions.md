@@ -167,11 +167,24 @@ Their syntactic premises are typing premises, tests on head-free data, or matche
 
 **Repair: unfold up to a transport.** For every term c over Γ, Δ there is a derivable cell ϑ_c : nat_c(h) ≡ P(c), where P is the program. Both sides inhabit the type of nat_c(h), and both reduce to the coherence cell at h = 1_σ: the left by (nat-β), the right by (coh-β) at each step of the pasting. (nat-β) determines such a cell, by the coslice lemma (`canonicity-new-kernel-assembled.md` §10.2), with step 2 as repaired in `reviews/theorem-r-new-packages-check-2026-12-23.md` §6. This holds at entries too, where it gives nat_d(h) ≡ h_d.
 
-So define ‖–‖ as |–| except at morphisms. There ‖h‖ moves each cell h_r along mv(–; ϑ_u, ϑ_v), the move of §9.3, which is a coherence. Then:
+So ‖–‖ is |–| except at morphisms. Five corrections come from the reading (`reviews/opaque-unfolding-check-2026-12-23.md`):
+- (a) the moves are needed at **operation entries** too, and not only at cell entries. An opaque head can stand inside a source or target, for example in the cone of a limit, and then T(h) itself changes;
+- (b) commutation with substitution is **literal**, because the program never looks inside terms over Γ;
+- (c) unfold the **whole telescope in one pass**, so there is one move for each entry, whatever the nesting;
+- (d) the admission premise of a body compares with ‖B_o‖, not with B_o, since otherwise a correct block can be refused at its end;
+- (e) the statement has **no marks** and no (opq-mark). Data such as invertibility are further definitions in the telescope.
 
-> **Theorem′.** If Γ ⊢_{𝕊+o} J, then ‖Γ‖ ⊢_𝕊 ‖J‖. ‖–‖ = |–| on every judgment that does not mention a morphism of a signature with an opaque head in the boundary of a cell entry. In particular the corollary of §4.1 (conservativity for o-free Γ and J) holds unchanged.
+For cells, ϑ needs (nat) stated at cells with the program's type. That gap is in the sheet's §6, and the reader has sent it to the sheet's thread.
 
-*Proof.* The induction of §4.2. At a rule that takes or gives a morphism, the premises and conclusion of the unfolded instance differ from the 𝕊-instance only by the ϑ-moves. Every type of 𝕊 is invariant along ≡ by transport, which is a coherence of the one rule. So the instance is derivable after composing with those moves. Facts 1 and 2 are unchanged, because ϑ is natural in substitution: it is built by the rules from c and h. ∎
+> **Theorem′ (opaque definitions add no power; the review's §3).** Let 𝕊 be the kernel of the sheet, and 𝕊⁺ its extension by a telescope of opaque definitions, each with an admitted body. The only rule for them is (op). There is a translation ‖–‖ from 𝕊⁺ to 𝕊, commuting with substitution, such that:
+> 1. if J is derivable in 𝕊⁺, then ‖J‖ is derivable in 𝕊. Here J is Γ ⊢, Γ ⊢ A, Γ ⊢ t : A or Δ ⊢ σ : Γ, with multimaps and cells of type ≡ included;
+> 2. ‖–‖ is the identity on expressions without opaque heads, so a judgment without opaque heads is derivable in 𝕊⁺ exactly when it is in 𝕊;
+> 3. ‖–‖ replaces each head by its body, and moves the components of a morphism along the cells ϑ. It is plain unfolding where no opaque head with an argument over the entries occurs in a signature or in the c of (nat);
+> 4. every model of 𝕊 is a model of 𝕊⁺, with ‖–‖ for the interpretation.
+
+*Proof.* The induction of §4.2. At a rule that takes or gives a morphism, the unfolded instance differs from the 𝕊-instance only by the ϑ-moves. Every type of 𝕊 is invariant along ≡ by transport, which is a coherence of the one rule. Facts 1 and 2 hold literally, by (b). ∎ *Status:* argued and read, with (a)–(e) applied. The Agda theorem (§4.4) is about the older system, with marks. It covers neither the program nor the moves.
+
+*Not covered by this section.* P4 of the review: the sheet's §2 allows closed constants in a coherence, and an opaque constant stops being one after unfolding. The repair is to delete "and closed constants" in §2, and it belongs to the sheet's thread.
 
 *Why not change the program instead.* Using nat at coherences and composites would bring back the circularity at entries, which the structural program removes (check §6). Using the pasting at o[w] would need o's body. So the transport is the repair.
 

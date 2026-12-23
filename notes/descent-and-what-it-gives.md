@@ -9,7 +9,7 @@
 | The rule: one gluing operation, read at the type of the gluing cell | §1 | the statement handed to the spec |
 | Encode–decode: homs out of a family of sources are a fibration with the free property | §2 | checked |
 | Homs of an object glued from a graph are an initial model | §3 | checked |
-| Lemma S: a stage of an initial model over ℕ is the initial model of its own entries | §3.1 | argument level, unchecked |
+| Lemma S: a stage of an initial model over ℕ is the initial model of its own entries | §3.1 | argument level, **checked** (`reviews/lemma-s-check-2026-12-23.md`; two precisions added) |
 | ΩS¹ ≃ ℤ, as groups | §4.1 | checked |
 | Free groups, paths, suspensions, pasting diagrams are n-categories, free categories on graphs | §§4.2–4.5, 4.8 | checked |
 | Coproducts are disjoint; ℕ, ℤ, Bool are sets; 0 ≠ 1 | §§4.6–4.7 | checked |
@@ -106,7 +106,11 @@ For k : ℕ, let **Δ_k[μ_{<k}]** be the positive context whose sorts are the s
    - The composite of h with the map μ_{<k} ∪ M ∪ t → μ_{<k} ∪ t that is the identity below k and ! from k on is also a model map.
    - By uniqueness this composite is π. So h below k is joined to the identity by an invertible cell of model maps.
    - Transporting along that cell, h at k is a model map μ_k → M of Δ_k[μ_{<k}].
-4. *Uniqueness.* A model map u : μ_k → M of Δ_k[μ_{<k}] extends to the model map 1 ∪ u ∪ ! of Δ, because its cells at entries above k lie in the terminal model. So u is h at k. Cells between model maps are handled the same way, one level up. Every step is stable under substitution, so the statement holds in every context. ∎
+4. *Uniqueness.* A model map u : μ_k → M of Δ_k[μ_{<k}] extends to the model map 1 ∪ u ∪ ! of Δ, because its cells at entries above k lie in the terminal model. So u is h at k.
+   - *The whole map space.* The model maps of Δ_k[μ_{<k}] into M are the fibre over 1 of the restriction Maps(μ, μ_{<k} ∪ M ∪ t) → Maps(μ_{<k}, μ_{<k}). The total space is contractible, so the fibre is contractible once the component of 1 in the base is. It is: μ_{<k} is the initial model of the stages below k, by the same construction with M := t, since a model N of those stages extends to N ∪ t and maps μ → N ∪ t are maps μ_{<k} → N. So cells between model maps, and all higher ones, are unique too.
+   - Every step is stable under substitution, so the statement holds in every context. ∎
+
+*Entries at stage n + c with c > 0.* For a variable k, such an entry has an instance at k only when k ≥ c. So Δ_k[μ_{<k}] is given by a finite case split on k, decidable on ℕ: for the signatures in these notes, at k = 0 and at k = k′ + 1. Every use below is stated in that form. (Both points come from the check, `reviews/lemma-s-check-2026-12-23.md`.)
 
 **How it is used.**
 - Δ_k[μ_{<k}] is a finite positive context over fixed objects, with no recursion in k. So the stage is computed by exhibiting a model with the universal property, usually glued by (DESC), and Lemma S identifies it with μ_k. At k = 0 there is nothing below.
@@ -292,4 +296,3 @@ The remaining wanted results (recursion on ℕ, adjoints from universal arrows, 
 | A reading of §5 | "Review the checker's new features" (reading `universality-new-kernel.md` §1, the same argument) |
 | H5 and H7 in `collage-equivalence-new-kernel.md` (done); the collage as total space at →: derived through (COLL′) in `universality-new-kernel.md` §5.1, to be checked; (coll) is a lemma of (DESC-lax) (`reviews/coll-vs-desc-cyl-2026-12-23.md`) | "Extend classifiers and fibration colimits" |
 | Does (COLL′) give (gen)? Nothing needs it | recorded only |
-| An independent reading of Lemma S (§3.1) | "Check kernel derivations and research answers" (owner of this note) |

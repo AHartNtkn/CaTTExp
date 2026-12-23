@@ -214,11 +214,14 @@ Core/Maps.v
 Core/Definitions.v
 Core/CellsNatural.v
 Core/Registry.v
+DesUnits.v
 Core/Contract.v
 Core/ContractInduction.v
 Core/ContractInverse.v
 Core/ContractNatural.v
 Core/ContractTable.v
+Core/ContractShapes.v
+Core/InductionEvery.v
 Core/ContractExamples.v
 Core/DagExamples.v
 Core/RegistryExamples.v

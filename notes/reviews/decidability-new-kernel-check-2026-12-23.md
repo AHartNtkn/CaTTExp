@@ -25,7 +25,7 @@
 - Removing z′, the later one, leaves (x, z, y, f, g : y → z). This is a context, but z stands too early for a pasting context. Refused (run).
 - Removing z, the earlier one, leaves (x, y, f, z′, g : y → z′). Accepted (run).
 
-So the list has to be displayed, as the sheet and chapter 3 now say. `labels_for` in `Contract.v` makes the canonical choice, so it finds no term here. It only proposes labels, and the rule reads the displayed ones, so this is a gap of the elaborator and not of the rule.
+So, in the inherited order, the list has to be displayed, as the sheet and chapter 3 now say. `labels_for` in `Contract.v` makes the canonical choice, so in the inherited order it finds no term here. It only proposes labels, and the rule reads the displayed ones, so this is a gap of the elaborator and not of the rule.
 
 > **Proposition 1.** Let two lists contract all cells of type ≡ of Θ, and let both results be pasting contexts. Then the results are the same context up to the names of the variables, and the two substitutions κ agree under that renaming. So the two lists accept the same types A₀, with the same values.
 
@@ -34,6 +34,8 @@ So the list has to be displayed, as the sheet and chapter 3 now say. `labels_for
 So a display chooses nothing that matters. Two terms that differ only in the list are joined by a cell of type ≡, by one coherence over Θ, since both have the value of the contraction. Types stay unique, since the type A₀[σ] does not mention the list.
 
 *For Δ,* the demand that Γ₀ is well formed in the inherited order loses nothing. The arguments of a term list all faces, so if u does not mention y, no variable of u has y in its type. So Δ can be written with the variables of u before y, for one cell after the other, and then Γ₀ is well formed.
+
+*A better repair (added after the first version).* `Contract.v` lets the index list what is left **in any order**, and displays that order. Then both choices are accepted in both examples (run: x → y, z in the first, and x, y, f, z, g in the second). With Proposition 1, all complete lists accept the same types, so P1 disappears instead of being displayed away. The checker still finds nothing. There is a second reason: the dual of a pasting context is a pasting context only after reordering, so a rule that keeps the inherited order is not stable under duality. The spec and the sheet still ask for the inherited order, for Δ and for Θ. I recommend the displayed order there. The demand that Γ₀ is well formed stays, in the displayed order.
 
 *Texts that still omit the list of Θ:* the sheet's §1 (raw syntax), chapter 1 §1.2 (the sentence after the grammar and the table of displayed boundaries), and chapter 3's paragraph "Decidability". Corrected with this review.
 
@@ -84,5 +86,6 @@ The checker of `Core` is sound and complete for every table of rows, and a row i
 |---|---|
 | C1–C3 and the unit in `decidability-new-kernel.md` | "Check kernel derivations and decidability" |
 | C3 in `one-pasting-rule.md` §1 ("Decidable"), and the order of the list in chapter 8 | "Settle chapter 8's multimap judgment" |
+| The displayed order in chapter 3, §3.2, and the sheet, §4 | "Make the kernel uniform in CaTT style" |
 | Machine checks 1 and 2 | this thread |
 | Machine checks 3–5 | "Move the formalization to Rocq" |

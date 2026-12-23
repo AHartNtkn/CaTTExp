@@ -10,7 +10,8 @@ Import ListNotations.
    mix lo gap hi when, with P = inputs lo .. gap-1 and Q = inputs gap .. hi-1
    (both nonempty), one of the following holds:
    - declared: t is a variable declared with that mark;
-   - source: some input of P or Q is grpd_1;
+   - source: every input of P is grpd_1, or every input of Q is (one grpd_1
+     input in a longer block is not enough: [source_needs_whole_block]);
    - closure: t is planar substitution of g : Φ → X into the slot a of f, and
      f has the mark at the blocks that the slot maps to these (a cut into L or
      R shifts the blocks, a cut into P or Q enlarges that block by |Φ| - 1).
@@ -42,8 +43,9 @@ Definition inputs_of (A : Ty K) : option (list (Tm K) * Tm K) :=
 
 Definition blocks_ok n lo gap hi := Nat.ltb lo gap && Nat.ltb gap hi && Nat.leb hi n.
 
-Definition source_clause (ins : list (Tm K)) lo hi :=
-  existsb grpd1 (firstn (hi - lo) (skipn lo ins)).
+Definition source_clause (ins : list (Tm K)) lo gap hi :=
+  forallb grpd1 (firstn (gap - lo) (skipn lo ins)) ||
+  forallb grpd1 (firstn (hi - gap) (skipn gap ins)).
 
 (* The blocks of f that a cut of Φ (b + 1 inputs) into slot a maps to
    (lo, gap, hi): every case of the closure clause, read backwards. An empty
@@ -66,7 +68,7 @@ Fixpoint gap_at (fuel : nat) (t : Tm K) lo gap hi : bool :=
           | Some (ins, _) =>
               blocks_ok (length ins) lo gap hi &&
               (match t with var x => declared x lo gap hi | _ => false end ||
-               source_clause ins lo hi ||
+               source_clause ins lo gap hi ||
                match t with
                | former k d_nil s =>
                    match view k with
@@ -92,3 +94,11 @@ with sub_size (s : Sub K) : nat :=
 Definition gap_ok t lo gap hi := gap_at (tm_size t) t lo gap hi.
 
 End Gap.
+
+(* Inputs (T, A, W) with only T grpd_1. The mark (T | A W)
+   holds; (T A | W) is refused. With it, every interchanger would be inv. *)
+Local Definition only_first (t : Tm nat) : bool := match t with var 0 => true | _ => false end.
+Example source_at_singleton : source_clause only_first [var 0; var 1; var 2] 0 1 3 = true.
+Proof. reflexivity. Qed.
+Example source_needs_whole_block : source_clause only_first [var 0; var 1; var 2] 0 2 3 = false.
+Proof. reflexivity. Qed.

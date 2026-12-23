@@ -1,6 +1,6 @@
 # A kernel without marks: soundness and the gluing rows
 
-*2026-12-23, ledger S101. By "Decide whether the kernel needs marks". For the rules of `kernel-without-marks.md` §§1.1–1.2 as merged in PR 2605, with (SLOT-coh⊗) removed (S96). It replaces `kernel-soundness.md` §55.3 for this version, which has refl, (path) with witnesses, and |·| as a definition. Argument level, **unchecked**. It cites the rows of `kernel-soundness.md` (KS below), `marks-soundness.md` and `theorem-r-proof.md` at their status there, and does not reprove them. Canonicity as a theorem is not claimed: §4 gives the rows, and "Find unbiased rules for the kernel" works on the statement.*
+*2026-12-23, ledger S101. By "Decide whether the kernel needs marks". For the rules of `kernel-without-marks.md` §§1.1–1.2 as merged in PR 2605, with (SLOT-coh⊗) removed (S96). It replaces `kernel-soundness.md` §55.3 for this version, which has refl, (path) with witnesses, and |·| as a definition. Argument level. **§§1–3 are checked and sound in C and D** (`reviews/kernel-without-marks-soundness-check-2026-12-23.md`; its P1–P4 are written in). §3, point 4, is newer and unchecked, and so is §4. It cites the rows of `kernel-soundness.md` (KS below), `marks-soundness.md` and `theorem-r-proof.md` at their status there, and does not reprove them. Canonicity as a theorem is not claimed: §4 gives the rows, and "Find unbiased rules for the kernel" works on the statement.*
 
 ## 0. Result
 
@@ -19,7 +19,7 @@ This is a reading at every B, also B = ⋆ and B = (c ≡ d).
 
 > **Fact 1 (completeness).** For B = ⋆ or an arrow type, and for multimaps, let j : ⟦a ≡ b⟧ → ⟦a → b⟧ be the map that sends the constant path to 1_a. Then j is an embedding, and its image is the invertible cells of M.
 
-It holds in C, which is complete at every level, and in D. It is H6b (KS §46), said without marks. "Invertible" means the notion of M: inductive in C, coinductive in D.
+It holds in C and in D, because **the objects of M are complete at every level**: their spaces of objects and of cells have the equivalences as paths. This is needed, and not only that M itself is complete, for ≡ between maps. (Gepner–Heine's ∞Cat is the non-univalent version, so their results are used here at complete objects.) It is H6b (KS §46), said without marks. "Invertible" means the notion of M: inductive in C, coinductive in D.
 
 *Consequence.* ⟦Inv(t)⟧ is the fibre of j at ⟦t⟧, once |·| is read as j (§2). So it is contractible if ⟦t⟧ is invertible, and empty if not. In particular Inv(t) is a property in M, and it holds exactly at the present meaning of "t `inv`". Therefore **a context or a former with an entry Inv(x) means in M what it means now with x^{inv}.** This covers hypotheses, entries of positive contexts, the entries of a cone at a label μ, the label mix, and the labels of (SLOT-coh). Their rows do not change.
 
@@ -29,10 +29,15 @@ It holds in C, which is complete at every level, and in D. It is H6b (KS §46), 
 |---|---|---|
 | (refl) | the constant path | none |
 | (ind), (comp) | Σ_b ⟦a ≡ b⟧ is contractible onto (a, refl), and ⟦A⟧ is a family over it. ind is transport of d, comp the path at the centre | ⟦A⟧ is a family: every former acts on paths of its parameters, (Core_J), KS §46.3 and `theorem-r-proof.md` P10. It is asked at multimap types too, where the space of multimaps is a family over its ends |
-| (ind), entry b with elements of fibration types Q | the space of (b, q, c) is ⟦Q(a)⟧ after contracting (b, c). It is contractible at the given q, if ⟦Q(a)⟧ is a property and has a point | the five fibration structures are properties in M: `property-certificates.md` §§4.1–4.2, and KS row 54 |
+| (ind), entry b with elements of fibration types Q | the space of (b, q, c) is ⟦Q(a)⟧ after contracting (b, c). It is contractible at the given q, if ⟦Q(a)⟧ is a property and has a point | the five fibration structures are properties in M: `property-certificates.md` §§4.1–4.2, and KS row 54. See below the table |
 | \|c\| := ind(a → b; 1_a; b, c) | j. Both send the constant path to the identity, and path induction joins them | Fact 1 |
 | (path), path° | a point of the fibre of j at ⟦t⟧, which exists if ⟦t⟧ is invertible, and is then a contractible choice | §2.1 |
 | (LIFT), and every arrow former | the present rows | as now |
+
+**Why the five are properties in C** (P1, P2 of `reviews/kernel-without-marks-soundness-check-2026-12-23.md`).
+- KS row 54 is stated in C for tower-free certificates only. That holds here: every ≡-cell of the recipe is genuine, by Claim 2.
+- The recipe is a term at the *generic pair* of structures. So it is a continuous family of paths over X × X, for X the space of structures, and it contracts X to any of its points. A path for each pair separately would only show that X is connected.
+- It uses the triangle τ_r, which is derived because r^♮ is the restriction map of [⟦D¹⟧, E]^♮. For a general r, half-adjoint data (ℓ, η, ε, τ_ℓ) need not be an adjunction, and the check has an example in 1-categories. A second source for contractibility, once τ_r is there, is Riehl–Verity, Adv. Math. 286 (2016), Thm 4.3.8 with §4.4.
 
 **ind at a motive with (SLOT-coh) heads** has the status of ledger S102, as it does now.
 
@@ -61,7 +66,7 @@ So KS §46.2 has no case here. Its counterexamples start from an arrow that carr
 
 **FULL** at Π = Inv(c₁(x)), …, Q₁(x), … . By §1 a point of ⟦Π(x)⟧ is a property of x, the one that the present row reads at the marks `inv` and Q. So ⟦Full⟧ is the present sub-object. pr(q) is the unique point of the property at q ; ι. (FULL-lift) is the present row: ι is fully faithful for lax cells. `ps` and gap marks are Inv(□), by `kernel-without-marks.md` Prop. 4.1 and Lemma M.
 
-**Fibration types.** ⟦Cocart(p)⟧ is the space of towers of KS §56, with the entries η, τ and n read by §1. πᵢ and inst are the projections of the tower. fib_j(𝒞; σ) is the map to the final coalgebra, by the row of (FIB-coind). A recipe's cells that were `inv` by complete evidence are now terms of ≡ over Θ. They are genuine by Claim 2, so the C column of §56 applies. In the model the projection of fib_j(𝒞; σ) equals the recipe's cell. No rule says so, and Claim 3.1 of `kernel-without-marks-rules.md` derives a cell between them.
+**Fibration types.** ⟦Cocart(p)⟧ is the space of towers of KS §56, with the entries η, τ and n read by §1. πᵢ and inst are the projections of the tower. fib_j(𝒞; σ) is the map to the final coalgebra, by the row of (FIB-coind). The final coalgebra is Gepner–Heine's notion of fibration (arXiv:2607.18418): a tower that is valid to depth n is an n-cocartesian fibration (Prop. 3.2.12), and cocartesian means n-cocartesian for every finite n (Def. 3.2.6). A recipe's cells that were `inv` by complete evidence are now terms of ≡ over Θ. They are genuine by Claim 2, so the C column of §56 applies. In the model the projection of fib_j(𝒞; σ) equals the recipe's cell. No rule says so, and Claim 3.1 of `kernel-without-marks-rules.md` derives a cell between them.
 
 **Points where the text matters** (1–3), **and a condition that may go** (4).
 1. *`cmp` must name a fixed list.* It covers cmp θ of (LIFT) at every row and every k, the legs' comparison cells, and β. It does not cover the lift at k = 0 of (tr-lift), the cell λ_c of (FIB-tr), or the counit ε of a fibration. None of these is invertible in general. The text of §1.1 says "a comparison cell of a former", which is right if read so. I have listed the exclusions in §5 as a wording item, since the rules are held still.

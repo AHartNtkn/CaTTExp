@@ -69,6 +69,13 @@ So the general case needs this:
 
 This has the form of (GC\*) in `conservativity-reduction.md`. It should be much easier than (GC\*). There the comparisons are between terms that a strict law identifies, and two of them can differ by a braiding. Here every comparison comes from paths in properties. In the models (H) holds, because the space of reasons is contractible. What is missing is an induction in the syntax that carries all dimensions at once.
 
+*A route that does not close it.* One can try to bind the reasons too: replace the bound part Θ of every body by Θ, e_s : Inv(s) for its keyed terms s. The translation is then a function of the raw term under binders as well, and at an instance θ one supplies e_{s[θ]}. Three things stop this.
+- *Bodies of Λ.* In Λc, with c over Γ, Δ, the terms keyed in c are not part of the former, so Δ cannot bind their reasons. They have to be chosen, and Λ(c[θ′]) and (Λc)[θ′] can again have different ones.
+- *Merging.* Two keyed terms s₁ ≠ s₂ of an inner body can become equal under an outer instance. The instance then binds two reasons, and the same raw former, met directly, binds one.
+- *Signatures.* An entry of type Inv(s) in Δ is a (CELL), whose source must be `acc`. The source of a derived term s need not be.
+
+The first one is enough to stop it: every use of an inverse in the body of a Λ is of that kind.
+
 *It is the elimination of one definitional equality.* (M) is (M_e) with the equation t⁻ˡ(e) = t⁻ˡ(e′). Removing such an equation is Hofmann's theorem for extensional type theory, whose proof uses uniqueness of identity proofs to identify two transports along the same equation. Contractibility of Inv(t) plays that part here, but only up to cells.
 
 *It is independent of the choice between marks and ≡.* The merged judgment of E32 (7) displays evidence. It has the same relation to (M). So (H) is not an argument for keeping marks, unless t⁻ˡ is to depend on t alone for ever.

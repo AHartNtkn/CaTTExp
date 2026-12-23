@@ -1,6 +1,6 @@
 # A kernel without marks: the rules, the surface, conservativity
 
-*2026-12-23, ledger S101. By "Decide whether the kernel needs marks". Continues `kernel-without-marks.md` (called **N** here). This is the draft of the spec change. **The spec is not changed until the independent checks have passed.** N has had one check and an attack at degenerate instances. Their repairs are in N. Its basic rules were then simplified (N §1.1): arrows stay as they are, and one rule makes ≡-cells. This note uses the revised rules. It is argument level and **unchecked** throughout. (P) is the proposed kernel, (M) the present one.*
+*2026-12-23, ledger S101. By "Decide whether the kernel needs marks". Continues `kernel-without-marks.md` (called **N** here). This is the draft of the spec change. **Checks, 2026-12-23, all with their repairs written in here and in N:** the basic rules (`reviews/kernel-without-marks-revised-check-2026-12-23.md`), strength (`…-second-check-…`), conservativity (`…-conservativity-check-…`), soundness in the two models (`…-soundness-check-…`), canonicity (`reviews/canonicity-without-marks-check-2026-12-23.md`), and the translation from marks (`reviews/marks-to-equiv-check-2026-12-23.md`). It is argument level throughout, except the lemmas in `rocq/Design/InvertibleCells.v`. The spec is changed next (§9). (P) is the proposed kernel, (M) the present one.*
 
 > **§5 checked 2026-12-23** (`reviews/kernel-without-marks-conservativity-check-2026-12-23.md`). Theorem 5.1 holds under two more assumptions: no label `mix` that depends on b or c in the motive of (ind) (C1), and fibration types in contexts only about variables (C2). The direction open in §5.3 is in `marks-to-equiv.md`: argued except for nested binders whose reasons disagree.
 
@@ -9,16 +9,16 @@
 - **Every current rule has a counterpart** (§2). About twenty rules and most of the evidence grammar go. What is new: the types ≡, refl, one rule (path), and five types for the fibration structures.
 - **Fibration structures** become types with elements, and (FIB-coind) becomes the introduction rule of those types (§3). It keeps its guard. No projection has to compute.
 - **(SLOT-coh) with `inv` cells** follows from (SLOT-coh) without them, by (ind), when the type contains no earlier instance of the `inv` form (§4). For all types it follows if the side condition may read `ind`, which extends the coherence rule. Until that is settled the `inv` form stays. (SLOT-coh⊗) has left the kernel (S96, 2026-12-23).
-- **Conservativity** holds in both directions between (P) and the form of (M) in which terms display their evidence, for statements whose types contain no marks, inverses, `ind` or FULL, on the part of each kernel that §5.2 names. For (M) exactly as it stands, one direction holds and the other is open at one named point.
+- **Conservativity** holds in both directions between (P) and the form of (M) in which terms display their evidence, for statements whose types contain no marks, inverses, `ind` or FULL, on the part of each kernel that §5.2 names. For (M) exactly as it stands, one direction holds, and the other holds except at nested binders whose reasons disagree (§5.3).
 - **The surface** can stay as it is: `f : a → b` with the attribute `inv` on declarations, and `f⁻¹` (§6).
-- **What stays** that the first version of N had as gone, or did not mention (§7): a label for the gap mark on the diagram of A\ᵐC, (GLB), and (CONN).
+- **What stays** that the first version of N had as gone, or did not mention (§§2, 7): the labels on signature entries, a label for the gap mark on the diagram of A\ᵐC, (GLB), and (CONN).
 - **The soundness argument for ≡** (`kernel-soundness.md` §55.3) fits these rules, with one step to correct (§8).
 
 ## 1. Syntax
 
 ```
 A, B ::= ⋆ | t →_A u | t ≡_A u
-       | Cocart_T(p) | Cart_T(p) | Dist_p(χ) | DistPres(h) | CC(θ)          fibration types (§3)
+       | Cocart_T(p) | Cart_T(p) | Dist_{p,e}(χ) | DistPres_{e,e′}(h) | CC_{e,e′}(θ)    fibration types (§3); B is not one
 t, u ::= … as now, without πᵢ(t; e) …
        | refl_a | ind(A; d; b, c) | comp(A; d)
        | path(t; w) | path°(t; w)                                           w a witness: coh, cmp, lift, data, const, glb (N §1.1)
@@ -61,17 +61,17 @@ Notation. **Inv(t) := (c : a ≡ b, d : |c| ≡ t)** for t : a → b, and □_t 
 | Current rule | Becomes | Kind |
 |---|---|---|
 | (LIFT), rows BREP, FULL, G-abs, tr, DESC | the same. Its cmp has the witness `cmp` | same |
-| (SORT), (OP), (CELL) | the same, and (CELL≡) for r : u ≡ v, with β♭ : u[t] ≡ v[t] and r° : r ▹ T(!) ≡ β | same |
-| `inv` or `ps` on a (CELL) | the entries of Inv(r) or Inv(□_r). □_r has source [⟦D¹⟧, S], which is `acc` when S is | derived notation |
-| `inv` on a unary (OP), S `lim` | (CELL≡) needs parallel cells, so this is s, s′ : T → S with l, r as (CELL≡). T is `lim`, so it may be a source, and S is `lim`, so it may be a target | derived notation |
-| `mix(P\|Q)` on a multimap (OP) | the entries of Inv(□_m). The cotensors in □_m are of the inputs, which are `acc` | derived notation |
-| (PAR): "entries not marked `inv`" | "entries not of type ≡, and not among the inverse data of a unary (OP)" | same |
+| (SORT), (OP), (CELL) | the same. No entry of a signature has type ≡ | same |
+| `inv` or `ps` on a (CELL) | stays as a **label** on the entry, with the present table of allowed labels. The context Γ, Δ is computed to contain the entries of Inv(r) or Inv(□_r), so a model supplies an element, and the legs give one | stays, as a label |
+| `inv` on a unary (OP), S `lim` | the same, a label | stays, as a label |
+| `mix(P\|Q)` on a multimap (OP) | the same, a label that computes Inv(□_m) | stays, as a label |
+| (PAR): "entries not marked `inv`" | "entries without the label `inv`" | same |
 | (BREP-form, -leg, -cone, -intro, -β), (higher) | the same. β, cone_h, u, w are arrows with the witness `cmp` | same |
-| (BREP-mark) | the legs at the entries of type ≡ | gone |
-| μ in lim^μ, colim^μ | stays: it says at which variables, of positive dimension, the cone has the entries of Inv | stays |
+| (BREP-mark) | the legs at the computed entries: an element of Inv(leg_r) at a label | same |
+| μ in lim^μ, colim^μ | stays: it says at which variables, of positive dimension, the cone has the entries of Inv. Cells of cones θ : R u → R u′ too, in (LIFT) and (higher): the component of θ at a labelled variable comes with its element of Inv, also when θ is directed, since Φ(W ⊗ Dᵏ) is computed with its labels | stays |
 | `mix` on the diagram of A\ᵐC | stays as a label (§7) | stays |
 | (FULL-form), (FULL-mark), (FULL-uni), (FULL-lift) | N §1.2, for Π a list of Inv(cᵢ(x)) and fibration types | same |
-| (G-abs) | the same | same |
+| (G-abs) | the same. Its standing constraint (spec §6.10) is restated, since it speaks of marks: a rule may read a term at a point variable of a groupoid point by point **only if the type of the term is a property**. Inv(t) for a given t is one, and a bare a ≡ b is not (R8 of the second check has a counterexample) | same, restated |
 | (FIL) | the same | same |
 
 ### Descent, multimaps, h-levels (sheet §§7–9)
@@ -84,7 +84,7 @@ Notation. **Inv(t) := (c : a ≡ b, d : |c| ≡ t)** for t : a → b, and □_t 
 | (FIB-tr), (tr-mark), (tr-lift) | the same. (tr-mark) gives a term of Dist(λ_c). (tr-lift) takes a term e : Dist(χ) | same |
 | (DESC₀), (DESC_{k+1}), (DESC-univ), (LOC-fib) | the same. κ_v and boundary cells come with elements of Inv. gp(e) comes with a term of Cocart(gp(e)) | same |
 | (DESC-cc) | gives elements of Inv for the components | same |
-| the duality D | the same. t ≡ u goes to t ≡ u or u ≡ t. It has no marks to preserve, so that open assumption goes | same |
+| the duality D | the same. **D(t ≡ u) := (Dt ≡ Du).** Then refl, (ind), comp go to themselves, and \|c\| to ind(b → a; 1_a; b, c). Only (path) needs a definition, since Dt runs from b to a at dimension ≥ 2: D(path(t; w)) is the inverse of path(Dt; Dw), and D(path°) is derived from path° of Dt. It has no marks to preserve, so that open assumption goes | same |
 | (SLOT-coh), `inv` cells in any slot | the same. `inv` is a label on an arrow variable x of the planar context, and σ comes with an element of Inv(x[σ]) for each. Derivable in part (§4) | stays for now |
 | (SLOT-coh), directed cells in last slots | the same | stays |
 | (SLOT-coh⊗) | no longer a rule (S96, 2026-12-23) | gone, in both kernels |
@@ -95,7 +95,7 @@ Notation. **Inv(t) := (c : a ≡ b, d : |c| ≡ t)** for t : a → b, and □_t 
 | the graded target clause | derived, as in spec §8.1 | derived |
 | fill_C, ctr_C of `trunc n` | the same data | same |
 
-**Count.** Gone or derived: ten closure rules for `inv` and `ps`, the clauses for gap marks except (GLB) and (CONN), the evidence forms for closure, substitution and projections, (opq-mark), (BREP-mark), the exception to syntactic equality and the exception in (coh). New: the type ≡, refl, and (path). The witnesses of (path) are the present primitive sources of `inv`, collected in one list. (ind) was there before as (CYL-ind).
+**Count.** Gone or derived: ten closure rules for `inv` and `ps`, the clauses for gap marks except (GLB) and (CONN), the evidence forms for closure, substitution and projections, (opq-mark), (BREP-mark), the exception to syntactic equality and the exception in (coh). New: the type ≡, refl, and (path). Labels stay at three kinds of place, where they compute a context and are read by no rule about a term: the entries of a signature, the index of a limit or colimit, and the cone target of A\ᵐC. **One marked context form remains:** `inv` on a cell variable of a planar pasting context, which the side condition of (SLOT-coh) does read (§4). One clause of (ind) is primitive and is not a consequence of the rest: that elements of the five fibration types move with an entry (§3.1). The witnesses of (path) are the present primitive sources of `inv`, collected in one list. (ind) was there before as (CYL-ind).
 
 ## 3. Fibration structures
 
@@ -114,20 +114,26 @@ Dist_p(χ):     Inv(χ's comparison with the lift), and, for every cell of the b
 DistPres(h):   for every χ with Dist(χ):  Dist(h ∘ χ)
 CC(θ):         for every cell e with Dist(e), of every level:  Inv(the mixed cell of θ at e)
 ```
+*Displayed evidence.* The lift that Dist compares with is π_ℓ(e), for an element e of Cocart_T(p) (or of the hom clause at that level). So e is part of the raw type: Dist_{p,e}(χ), DistPres_{e,e′}(h) for h between the total spaces of e and e′, and CC_{e,e′}(θ). Below, e is omitted where the context fixes it. Types at two choices of e are related by (ind) at an entry with structure (below).
+
 Cart is the D-image. In η : 1 ≡ r^♮ ∘ ℓ and in τ the type ≡ is between maps and between cells. The unit is a cell of type ≡, and the naturality of ε is Inv(□_ε), which is `ps`. So the only cell that stays directed is the counit, as now.
 
-These types have elements but no ≡ between elements. Two elements are compared through their projections, which are cells. *Why not ≡:* it would need rules that say what a cell between two elements is. Nothing uses it, because each type is a property (`property-certificates.md` §§4.1–4.2).
+These types have elements but no ≡ between elements. Two elements are compared through their projections, which are cells. *Why not ≡:* it would need rules that say what a cell between two elements is. Nothing uses it, because each type is a property (`property-certificates.md` §§4.1–4.2). So the B of t ≡_B u, of refl and of (ind) is never a fibration type, and comp does not exist when the motive is one, since its type cannot be written.
 
 *In contexts.* An entry of a fibration type, bound contexts included, is about a **variable** declared before it: e : Cocart(p) with p a variable. Every use has this form. An entry at a composite term would not be the image of a marked variable, and Theorem 5.1 would fail to commute with substitution (C2 of `reviews/kernel-without-marks-conservativity-check-2026-12-23.md`). Terms of type Cocart(t) at any t are allowed, as before.
 
-*(ind) at these types.* A may be a fibration type, so evidence moves along ≡. An entry may be a map p together with an element of Cocart(p). Then (ind) needs the clause of N §1.1: d is given at one element over the base, and the conclusion holds at any element over the end. Moving p alone does not give this, since there is no ≡ between the element that was carried and the given one.
+*Where these types may not occur.* A fibration type is not the type of an entry of a signature, of an index, or of a pasting context, planar ones included. An entry e : Cocart(p) over a sort would ask for an initial object among fibrations, and no soundness row has that. The present table of marks on entries excludes it, and the condition has to be stated since the table goes.
+
+*(ind) at these types.* A may be a fibration type, so evidence moves along ≡. An entry may be a map p together with an element of Cocart(p). Then (ind) needs the clause of N §1.1: d is given at one element over the base, and the conclusion holds at any element over the end. Moving p alone does not give this, since there is no ≡ between the element that was carried and the given one. This clause says, as a rule, that the five types are properties. It is primitive: it is not derivable from the others, because formers take elements as arguments. It is the present clause of (CYL-ind), and it rests on the certificates cited above.
 
 ### 3.2 (FIB-coind)
 
-> **(fib)** A certificate 𝒞 is a finite set of templates j, each with a context Θ_j, a fibration type Q_j over it, and a recipe. The recipe gives a term over Θ_j for each cell clause, a **member** for each fibration clause, and for each clause "for every δ : Π" the same over Θ_j, δ. A member is a term of the fibration type in which no fib_j(𝒞; –) occurs, or fib_i(𝒞; σ) with σ free of 𝒞, or such a member moved along a displayed cell of type ≡ that is free of 𝒞. Then σ : Θ_j gives fib_j(𝒞; σ) : Q_j[σ].
+> **(fib)** A certificate 𝒞 is a finite set of templates j, each with a context Θ_j, a fibration type Q_j over it, and a recipe. Call a term **free of 𝒞** if no fib_i(𝒞; –) occurs in it, for any i. The recipe gives, for each cell clause, a term over Θ_j that is free of 𝒞; for each fibration clause, a **member**; and for each clause "for every δ : Π", the same over Θ_j, δ. A member is a term of the fibration type that is free of 𝒞, or fib_i(𝒞; σ) with σ free of 𝒞, or such a member moved along a displayed cell of type ≡ that is free of 𝒞. The clauses are read in the present stages, and instances of an earlier stage count as free of 𝒞 in a later one. Then σ : Θ_j gives fib_j(𝒞; σ) : Q_j[σ].
 
 - *What gets simpler.* `inv` and `ps` clauses are now cell clauses: terms of type ≡. So "complete evidence for each `inv` or `ps`" is one more case of "a term in which 𝒞 does not occur". `plain e` is any such term.
-- *What must not get simpler.* The guard. The counterexample to the first version (a template that concludes DistPres(u) and applies inst to its own instance) can be written here in the same way. Terms free of 𝒞 exclude it, and stages work as now.
+- *What must not get simpler.* The guard, **for cell clauses too**. Without it there, a template for a generic map p could take ℓ := π_ℓ(fib(𝒞; id)), η := π_η(fib(𝒞; id)) and so on, and every map would be `cocart` (R1 of `reviews/kernel-without-marks-second-check-2026-12-23.md`). The counterexample to the first version (a template that concludes DistPres(u) and applies inst to its own instance) can be written here in the same way. Terms free of 𝒞 exclude it, and stages work as now.
+- *Moving a member.* The present rule moves members along limit comparisons only, and this one along any ≡-cell free of 𝒞. That is sound: the instances closed under such moves satisfy all clauses (R5 there). The motive of the move is the fibration type of the moved map, with no structure on the entry. For Theorem 5.1, (M_e) is taken with the same width.
+- *Other elements.* (fib) is the only introduction by certificate. (DESC₀), (tr-mark) and (LOC-fib) also give elements, such as the one for gp(e), as now.
 - *`inv` is never a conclusion.* This holds by syntax, since ≡ is not a fibration type. (No Inv templates) is not a condition any more.
 
 ### 3.3 Projections do not compute
@@ -140,7 +146,7 @@ In (M), πᵢ of supplied evidence is the supplied cell, by definition. This was
 
 The same argument gives what replaces "at `ind` evidence the projection is ind at the clause, with base πᵢ(d)": by (ind) it is enough to compare at refl, where ind(Q; d; a, refl) and d are two elements of Q for one map.
 
-*What to check here.* §4.1 of `property-certificates.md` is checked, but with both families as evidence for `cocart`. The use for data that is only a recipe (its h and w may contain instances) is new. The argument reads only the first five entries, which are free of 𝒞.
+*Checked 2026-12-23* (`reviews/kernel-without-marks-second-check-2026-12-23.md` §3.1). The argument reads only the first five entries, which are free of 𝒞. One step to add at w: π_w(e) and the recipe's w speak about Dist at different elements for the hom maps, so they are compared after moving along the comparison of the stage before. "Joined" means joined by a cylinder, because from η on the two cells have different types.
 
 ### 3.4 The uses in descent
 
@@ -199,6 +205,8 @@ Let **(M_e)** be (M) with evidence displayed in every term that depends on it (t
 > - the motive of (ind) has no label mix that depends on the entry (N §1.1), as in (M_e);
 > - entries of fibration types are about variables (§3).
 >
+> Here *plain* allows formers whose signatures and indices have labels, such as pseudo colimits. FULL at a list with an entry Inv is excluded.
+>
 > Then (P) and (M_e) are conservative over each other for statements that are plain, and for statements that are plain over marks.
 
 *Proof.* There are two translations. Both are defined by recursion on raw syntax and commute with substitution **on the nose**. Both leave every arrow term former that the two kernels share as it is.
@@ -216,6 +224,8 @@ Let **(M_e)** be (M) with evidence displayed in every term that depends on it (t
 - The primitive evidence for t goes to (path(t; w), path°(t; w)). Each other form goes to the derivation of N §3 or §4 for its clause, which is one term with parameters. So it commutes with substitution. t⁻ˡ(e) goes to the inverse built from G(e).
 - An entry (b^m, c) of an `inv` cylinder in (CYL-ind) goes to (b, Inv-data, c, Inv-data for c). This telescope contracts by (ind) and N 3.2.
 - FULL and (FULL-mark) at p go to N §1.2, with pr of the point that p ends in. The other marks go as in §2.
+
+*Labels.* A former whose signature has labelled entries is the same raw term in both kernels, since the labels stay (§2). Under the binder, F sends the computed variables c and d to r with its mark and to the comparison at r, and G sends the mark of r to (c, d). This is the step "over marks" below, made inside the binder. *(R4 of `reviews/kernel-without-marks-second-check-2026-12-23.md`. The first version replaced a marked entry by three entries. Then the round trip changed the object, and the theorem failed for every pseudo colimit.)*
 
 *On plain statements both are the identity.* So a term of A in (P) gives a term F(t) of A in (M_e), and conversely with G.
 
@@ -296,13 +306,11 @@ The kernel gets f : a → b, c : a ≡ b, d : |c| ≡ f. `conj` is a composite o
 
 | Item | Owner |
 |---|---|
-| Independent check of this note, now §§1–4 and 6 (Theorem 5.1 is checked) | "Find what was smuggled into the kernel" |
-| Second check of N (strength) | "Find what was smuggled into the kernel" |
+| Second check of N and of this note (strength): done 2026-12-23, holds with R1–R8, which are all written in | "Find what was smuggled into the kernel" |
 | Encode N §1.1 in the syntax of the Rocq kernel, in `rocq/Equiv/` | "Settle the kernel mark judgment", started |
 | N Prop. 4.1 step 3 without (SLOT-coh⊗): written 2026-12-23 | to be read with N §§1.1–1.2 by "Settle the kernel mark judgment" |
 | The step of §55.3 named in §8 | "Prove the whole kernel sound" |
 | the reading of `ind` in the side condition (§4): soundness and canonicity | "Prove the whole kernel sound", with "Settle chapter 8's multimap judgment" |
-| Claim 3.1: check, with `property-certificates.md` §4.1 | "Find what was smuggled into the kernel" |
 | (M) as it stands to (P) (§5.3): checked, repairs K1–K5 to apply; then (H), which the spec change does not wait for | "Verify the repaired inner interchange proof" |
 | (Core) at A\ᵐC, so that the condition on the label mix in motives can go (C1) | "Prove the whole kernel sound"; an argument is in `kernel-without-marks-soundness.md` §3, point 4 |
 | The revised basic rules of N §1.1: checked, hold (`reviews/kernel-without-marks-revised-check-2026-12-23.md`) | done |

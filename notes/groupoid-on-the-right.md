@@ -107,7 +107,7 @@ Put e := e₂ ∘ e₁. ∎
 
 > **Lemma 4.** The ends 0, 1 : ⊤ → I are monic, and ⊤ ×_I ⊤ at the two different ends is ∅.
 
-*Proof.* I is ⊤ ⊔ ⊤ with one arrow attached. By descent a fibration over I is a pair of objects F₀, F₁ with a map F₀ → F₁. So Theorem 2 of `homs-of-glued-objects.md` gives Hom_I(0, 0) ≃ ⊤, Hom_I(1, 1) ≃ ⊤ and Hom_I(1, 0) ≃ ∅. It uses neither (COLL′) nor that the ends are monic.
+*Proof.* I is ⊤ ⊔ ⊤ with one arrow attached. By descent a fibration over I is a pair of objects F₀, F₁ with a map F₀ → F₁. So Theorem 2 of `archive/homs-of-glued-objects.md` (now `descent-and-what-it-gives.md` §3) gives Hom_I(0, 0) ≃ ⊤, Hom_I(1, 1) ≃ ⊤ and Hom_I(1, 0) ≃ ∅. It uses neither (COLL′) nor that the ends are monic.
 - *Monic.* A map W → ⊤ ×_I ⊤ at the end 0 is a cell θ : 0 ≡ 0 over W. Its arrow |θ| is a map W → Hom_I(0, 0) ≃ ⊤, so |θ| ≡ |refl|. By Lemma E⁺ of `invertible-cells-by-coherence.md` §4, θ is joined to refl. So ⊤ ×_I ⊤ ≃ ⊤. The end 1 is the same.
 - *Disjoint.* A cell 0 ≡ 1 over W has an inverse, whose arrow is a map W → Hom_I(1, 0) ≃ ∅. As ∅ is strict, W ≃ ∅. ∎
 
@@ -119,7 +119,7 @@ Put e := e₂ ∘ e₁. ∎
 - **(cen) does not visibly give (C1′).** (cen) is the case with one factor a groupoid. To go from there to all A and W by (gen), one compares the two objects on their cores and on their homs. The homs are again compared on their cores and homs, one dimension up, and this does not stop for general A and W. The new descent does not help either: it computes the arrows of S ⊗ I, but not of I ⊗ W, for W not a groupoid.
 - **Without (C1′)** I get only Theorem A and Corollary B: groupoids as *targets*. For a general target Z, it is left open whether H → U is an equivalence. Theorem A says that U ⊔_H U → U is one for maps to groupoids, which is weaker.
 
-So (C1′) stays, for the results it is kept for (function objects for ×, and natural transformations given by components). I have not shown that it is independent. **The kernel keeps one rule here, and (cen) is a theorem.**
+So (C1′) stays, for the results it is kept for (function objects for ×, and natural transformations given by components). **It is independent:** `product-comparison.md` §1 has a model of the other rules, descent included, in which (C1′) and (cen) fail for sets. The same note derives the case of (C1′) with the right factor ⟦D¹⟧, and asks whether the general case is wanted.
 
 ## 8. Items
 
@@ -127,4 +127,4 @@ So (C1′) stays, for the results it is kept for (function objects for ×, and n
 |---|---|
 | Reading of Lemma 4, short. It also closes E5 of `reviews/collage-equivalence-new-kernel-check-2026-12-23.md` | "Extend classifiers and fibration colimits", which uses it in (COLL′) |
 | Text of the source clause in spec §8.1, item *source*: "with Q in place of P" holds again | "Rewrite the kernel summary sheet" |
-| (C1′) from the other rules, or a proof that it is independent | "Verify the repaired inner interchange proof" |
+| Whether (C1′) is wanted, `product-comparison.md` §3 | "Make the kernel uniform in CaTT style", after a reading |

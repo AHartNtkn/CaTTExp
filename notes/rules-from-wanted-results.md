@@ -113,7 +113,7 @@
 
 Both compare an object with a universal property on one side with one that has it on the other: the unit I with ⊤, and the pseudo quotient of ⊗ with ×. A universal property cannot give this, since it speaks about one side only.
 - *(A1) as a rule about lists.* It is equivalent to weakening, "from f : (Φ ▸ C) get (Φ, A ▸ C)", with its naturality. From I → ⊤ invertible, weakening is composition with A → ⊤ ≃ I. Conversely, weakening of x : ( ▸ I) gives a constant map κ_A : A → I, natural in A. κ_I and 1_I agree at x, so κ_I ≡ 1_I by uniqueness out of I. Then every g : A → I is ≡ g ; κ_I ≡ κ_A, and I is terminal. *Neither form is shorter.* The operation has no premise and no new term former, so I would keep it.
-- *(C1′)* is the only other statement of this kind. Whether descent or (gen) gives it is open. Its owner is named in §5.
+- *(C1′)* is the only other statement of this kind. Descent and (gen) do not give it, by a model, but its use for natural transformations is derived (`product-comparison.md`, unchecked).
 
 So these two are not a list that will grow by itself. They are the cases n = 0 and n = 2 of one statement (§7.1).
 

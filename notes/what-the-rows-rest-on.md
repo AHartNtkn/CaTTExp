@@ -128,7 +128,7 @@ The state of Rocq is that of `rocq-kernel-against-sheet.md`. The native checker 
 
 **L10. Fully faithful, and every object lifts.** If m : M → B is fully faithful and there is s : Core(B) → M with s ; m ≡ ι_B, then m is an equivalence.
 - *Proof:* `cubes-in-place-of-disks.md` §3, Proposition 2, from (cubes) by induction on the dimension; its use in `wanted-results.md` §2, Proposition 1. A family of (k+1)-cubes over a groupoid W is read as a map (Q ×_ℕ W) ⊗ I → X. This uses (Q ⊗ I) ×_ℕ W ≃ (Q ×_ℕ W) ⊗ I, by L11. *Read:* `cubes-in-place-of-disks-check`, `wanted-results-and-core-2c-check`, `full-faithfulness-on-objects-check`.
-- *Rocq:* the rows (img) and (cubes) are in `ImgCells.v` over stand-ins. *Needs:* Q, [Q, X], Cube(X) and Core as formers (N16, N17, N19); L6 for ℕ ≃ ⊤ ⊔ ℕ, which is the induction step; L8; L11.
+- *Rocq:* the row (img) is in `ImgCells.v` over stand-ins. (cubes) is derived from (fill) in `FillCubes.v`, with a stand-in for Im only. *Needs:* Img as a former (N16); L6 for ℕ ≃ ⊤ ⊔ ℕ, which is the induction step; L8; L11.
 
 **L11. K ⊗ W is K × W for a groupoid K.**
 - *Proof:* L9 and (prod) for two factors (`groupoid-on-the-left.md` §1, step 4). *Read:* as L9.

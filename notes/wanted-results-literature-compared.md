@@ -39,7 +39,6 @@
 | D20, G15, E10 | the statements about all computads, all presentations, or manifolds are outside |
 | E14, E15 | the comparison with the little cubes operad |
 | E22 | the form for stable ∞-categories |
-| H3 | homs that are not truncated: true in every model from an ∞-topos, and needs neither Whitehead nor Postnikov towers. Derived from one true sentence of arithmetic, which is left to prove in the kernel (`opetopic-types-without-truncation.md`, unread) |
 
 ### 0.2 The sketched rows
 
@@ -411,7 +410,7 @@ All sources are objects over the context, so this is a first signature. For n-ca
 |---|---|---|---|
 | H1 | Structure identity principle: isomorphic structures satisfy the same statements | derivable | For one kind of structure at a time: induction along ≡, and descent for the family of structures Written out: `sketched-rows-written-out.md` §9, read |
 | H2 | Semisimplicial types, and Segal-type definitions of ∞-categories inside the theory | derivable | The definition is a family over the opposite of Δ (A23). A Segal family comes from exactly one object, and maps of such families are functors: Theorems C, D and E of `segal-families-by-modules.md`, read |
-| H3 | ∞-groupoids and ∞-categories as internal coinductive structures (opetopic types) | derivable | [`opetopic-types-in-the-kernel.md`](opetopic-types-in-the-kernel.md), read: a category-like opetopic type with truncated homs gives a Segal family, so a category. [`free-operads-and-slices.md`](free-operads-and-slices.md), unread: the free operads this uses, and the converse. In spaces the two notions are equivalent ([`opetopic-structures-are-algebras.md`](opetopic-structures-are-algebras.md), read). Homs that are not truncated are open in the kernel |
+| H3 | ∞-groupoids and ∞-categories as internal coinductive structures (opetopic types) | derivable | [`opetopic-types-in-the-kernel.md`](opetopic-types-in-the-kernel.md), read: a category-like opetopic type with truncated homs gives a Segal family, so a category. [`free-operads-and-slices.md`](free-operads-and-slices.md), unread: the free operads this uses, and the converse. In spaces the two notions are equivalent ([`opetopic-structures-are-algebras.md`](opetopic-structures-are-algebras.md), read). Homs that are not truncated: [`opetopic-types-without-truncation.md`](opetopic-types-without-truncation.md), unread |
 | H4 | Homotopy-coherent diagrams of any finite or infinite shape | derivable | Maps out of the free object on the shape. An infinite shape is a family of cells over ℕ |
 | H5 | Models of a theory in a category; categorical semantics of type theory (CwFs, comprehension categories) | derivable | As definitions, for a given category |
 | H6 | Comprehension bicategories: semantics of directed type theory | derivable | As definitions, in dimension 2 |

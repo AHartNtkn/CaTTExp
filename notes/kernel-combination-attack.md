@@ -230,12 +230,12 @@ That is the same orientation obstruction as F1. So the repair for (nat) "one lev
 - **(R-1).** §4's "Inv(□)" and the `grpd_k` and vertical-square data mean invertibility of a cell between maps out of the parameter object, in the lax hom. That includes its naturality cells of every dimension. Attempts 8, 9 and 15 test it from both sides.
   - (prod) is false without it (15).
   - L_→ does not over-invert under it (8). The naturality cells along the parameter arrows of the *vertical* parameter are degenerate.
-  - *Ask for the sheet:* §4 should say this once: "Inv of a cell over a parameter object is invertibility in its lax hom".
+  - *In the sheet:* §4 says this at (eqv), as a consequence of the rule.
 - **(R-2).** In `reviews/kernel-soundness-prod-and-pullback-check-2026-12-23.md`, the step "invertibility in [A₁, Z] is detected at objects" is about the cartesian hom, the right adjoint of A₁ × –. There it is true. It must not be quoted for lax homs, where ΣM's γ is a counterexample.
 
 ### 9.3 Items
 
 | Item | Owner |
 |---|---|
-| (R-1) as one sentence in sheet §4 | "Make the kernel uniform in CaTT style" |
+| (R-1) in sheet §4 | done, at (eqv). The rule forces this reading, since s and s′ are themselves cells between maps out of the parameter, so it is not a convention |
 | (R-2), a wording note in the (prod) review | its author, "Review the conservativity reduction proof" |

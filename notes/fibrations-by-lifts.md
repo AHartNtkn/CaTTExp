@@ -124,7 +124,7 @@ So (u, v, j₀) and (ℓ, c) are the same data, once a square is the same as its
 |---|---|
 | A reading of §§1–5 | done, `reviews/fibrations-by-lifts-check-2026-12-23.md` |
 | The sheet §7, after the reading | "Make the kernel uniform in CaTT style" |
-| Rocq: the tests in bicategories and the contexts of Fib(X) and of a map of fibrations are done (`rocq/Design/FibrationTests.v`, `rocq/Core/FibData.v`). The data of the lift of an invertible cell are in `rocq/Core/InvertibleLift.v`. Next, that its two maps are inverse, once `Structures.v` has (unit) for morphisms | this thread |
+| Rocq: the tests in bicategories and the contexts of Fib(X) and of a map of fibrations are done (`rocq/Design/FibrationTests.v`, `rocq/Core/FibData.v`). The lift of an invertible cell is complete, with its inverse (`rocq/Core/InvertibleLift.v`, `rocq/Core/InvertibleLiftEquiv.v`). Every map to an X with the datum of a groupoid is a fibration (`rocq/Core/GroupoidFibrations.v`). ⊤ has that datum, so every A → ⊤ is one (`rocq/Core/TopGroupoid.v`). Next, fibrations over the circle | this thread |
 | A reading of "An invertible cell has the lift 1" (§4) | done, `reviews/library-fibrations-check-2026-12-23.md`; its three points are written in |
 | Descent proofs read with ℓ and j | "Settle the kernel mark judgment" |
 | S₁: the case k = 1 of (lift) and (unit) at cells, for the cone T Y | done, `fibrations-from-cells.md` Proposition 1 |

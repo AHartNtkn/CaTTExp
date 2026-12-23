@@ -81,7 +81,7 @@ The G ↓ b template is dual: its hom maps are b′ ↓ H′ projections (cocart
 - **One format.** Property certificates (S91, `property-certificates.md`) are closure certificates with one template, so the two kinds share one format (check §6). The format and its encoding are in Rocq (`Kernel/Certificates.v`), owner "Settle the kernel mark judgment".
 - **Open:** F6, the mate citation, is separate.
 
-## 7. Three more certificates: groupoidal bases, equivalences, `inv` families [2026-12-22, argument level, unchecked]
+## 7. Three more certificates: groupoidal bases, equivalences, `inv` families [2026-12-22, argument level; checked 2026-12-23, `reviews/small-certificates-collage-tr-lift-check-2026-12-23.md`, with C1 and C2 applied]
 
 *By "Verify the repaired inner interchange proof". They are E1–E3 of `reviews/eq-pt-derivation-check-a-2026-12-22.md`: the derivation of (EQ-pt) uses them, and spec §9.2 does not list them.*
 
@@ -90,7 +90,7 @@ The G ↓ b template is dual: its hom maps are b′ ↓ H′ projections (cocart
 **7.1 Groupoidal bases.** 𝒮_rg: the template p : E → X over T, with X relatively `grpd_1` over T and E arbitrary, concluding `cocart`; and the same concluding `cart`. It contains Y → ⊤ for every Y. It does not contain §4, since E need not be `grpd_1`, but §4 is the case where E is.
 
 *Recipe for `cocart`.*
-- *The comma.* (p ↓ X)^♮ = E ×_X [⟦D¹⟧, X]_T^♮, and its projection π to E is `inv`, as a pullback of the source map of X. Up to π, r^♮ is the source map s : [⟦D¹⟧, E]_T^♮ → E.
+- *The comma.* (p ↓ X)^♮ = E ×_X [⟦D¹⟧, X]_T^♮, and its projection π to E is `inv`, as a pullback of the source map of X. π is the source map of the marked cotensor, while the datum is about the lax one. They agree: X → [⟦D¹⟧, X]_T^♮ → [⟦D¹⟧, X]_T is `inv` by the datum, the second map is monic by (×-out), and a monic map with a section is `inv`. Up to π, r^♮ is the source map s : [⟦D¹⟧, E]_T^♮ → E.
 - *ℓ^♮* := d ∘ π, with d the identity arrows, and the unit is the comparison of r^♮ d π with 1. It is `inv`, because π r^♮ d ≅ s d ≅ 1 and π is `inv`.
 - *ε^♮* at an arrow f is the square (a, t) ↦ f(min(a, t)), from 1_{s f} to f. It is a map out of [⟦D¹⟧, E]_T^♮ × ⟦D¹⟧ × ⟦D¹⟧, a product, so its naturality cells are `inv`. It is vertical over T.
 - *τ_ℓ.* At f = 1_e the square is constant, so τ_ℓ is a coherence.
@@ -108,7 +108,7 @@ The `cart` recipe is dual: identity arrows at the target, and max for min. So �
 
 **7.3 `inv` families are distinguished.** Let p be an instance of 𝒮_rg, and let θ be an `inv` cell between maps W → E, vertical over T. Then θ carries `dist`. This is an entailment certificate with one template, over the generic such p, W and θ.
 - *Components.* At a generic point of W the component of θ is `inv`, so it is distinguished by 7.1.
-- *Naturality cells.* Let β be a generic cell of W. The naturality cell of θ at β is `inv`, because it is made from θ by whiskering and restriction ((INV-fac), (COH-inv)). It is a family in the hom fibration, which is an instance of 𝒮_rg over T′. So it is an instance of the template.
+- *Naturality cells.* Let β be a generic cell of W. The naturality cell of θ at β is `inv`, as a family. It is the interchange cell of θ with the universal arrow of W, over the parameter [⟦D¹⟧, W]. θ is `inv` as a cell between maps, so its restriction along the source of that parameter is `inv` as a family, and an interchange cell with an `inv` factor is `inv` by (INV-fac). No point of W is used. It is a family in the hom fibration, which is an instance of 𝒮_rg over T′. So it is an instance of the template.
 
 *Where a product arrow comes in.* Let a : B × ⟦D¹⟧ → Y have `inv` components at points. Its naturality cells are `inv` families, since a factors through the product. So they are `dist` by 7.3, and the components are distinguished by 7.1. So a is `dist` over ⊤, and (tr-cc) applies. This does not assume that a is `inv` as a family, which is what is being proved.
 

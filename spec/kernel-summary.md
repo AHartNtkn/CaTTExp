@@ -117,7 +117,7 @@ F ::= K | X | μΔ′ | ∀Δ′                        K an object over Γ,  X 
                                                Δ′ first, with the carriers of Δ in its sources only and its base over Γ
                                                Δ′ last, with the carriers of Δ in its targets only
 ```
-"In its sources only" speaks of the types of the entries of Δ′. The terms u and v, and those inside Δ′, are any terms. There is no entry S ≡ T between objects. ⊤, limits, homs at points and the cotensors A\F, F/A, A\ᵐF by an object A over Γ are cases of ∀Δ′. Tensors, products with K, coproducts and pushouts are cases of μΔ′. An expression is **`lim`** if μΔ′ is not used in it.
+"In its sources only" speaks of the types of the entries of Δ′. The terms u and v, and those inside Δ′, are any terms. There is no entry S ≡ T between objects. ⊤, limits, homs at points and the cotensors A\F, F/A, A\ᵐF by an object A over Γ are cases of ∀Δ′. Tensors, products with K, coproducts and pushouts are cases of μΔ′. An expression is **`lim`** if no carrier of Δ occurs in it inside a μΔ′.
 
 A **linear** expression is S = μ(Y; Δ′), where every entry of Δ′ has the target Y, in one of two forms. X itself is one.
 - *An operation* whose source is built from exactly one occurrence of X or Y by A ⊗ –, – ⊗ A, A × –, and N ×_P – over an object P, with A, N, P over Γ and N → P a fibration, of either variance (§7). For N ×_P –, the source displays the fibration data of N → P, and X is an object over P by an earlier entry X → P of Δ. When the factor is Y, Y is over P. Every map to a groupoid is a fibration.
@@ -133,11 +133,11 @@ When Δ′ has only the operation that makes S one of X, (A, X, B), A × X, N ×
 A **structure** of Δ on A, also called a **model**, is a substitution σ : Δ[A/X].
 
 A **morphism** h : σ → τ has a map h_X for each carrier, a cell h_d : σ_d ; T(h) ≡ (S₁(h), …, Sₙ(h)) ; τ_d for each operation, and for each cell r : u → v or u ≡ v a cell of type ≡ between mv(σ_r ▹ T(h); h_u, h_v) and S(h) ◃ τ_r. Three things are used here.
-- *T(h)* is the action of T on h: h_X at a carrier, 1 at an object over Γ, and at μΔ′ or ∀Δ′ the lift [–] of the structure of Δ′ moved along h. At a cotensor this is composition with F(h), and at a limit it is given by the legs e_i ; T_i(h).
+- *T(h)* is the action of T on h: h_X at a carrier, and at μΔ′ or ∀Δ′ the lift [–] of the structure of Δ′ moved along h. At an object over Γ it is absent, and nothing is composed there. At a cotensor this is composition with F(h), and at a limit it is given by the legs e_i ; T_i(h).
 - *mv(m; k_a, k_b)* : a′ → b′ is m : a → b moved along k_a : a ≡ a′ and k_b : b ≡ b′. It is one coherence over the variables (a, a′, b, b′, k_a, k_b, m), which contracts along k_a and k_b, and in higher dimensions also along the cells at all lower ends. The same for m : a ≡ b.
-- *h_u* : u[σ] ; T(h) ≡ S(h) ; u[τ] moves a term u over the earlier entries. It is h_d at an entry d, and an identity at a term over Γ. At a composite or a coherence it is the pasting of the cells of the arguments. In every other case it is nat_u(h), below.
+- *h_u* : u[σ] ; T(h) ≡ S(h) ; u[τ] moves a term u over the earlier entries. It is h_d at an entry d, and an identity at a term over Γ. At a composite or a coherence whose object arguments are all covariant expressions, it is the composite of the cells of the arguments, put in one after the other, each by one coherence that contracts along it. In every other case it is nat_u(h), below.
 
-For a first Δ, a structure comes with a morphism ! : σ → t, and morphisms are over t. "X over B" means that the carrier of t at X is B. Its map p : X → B may be used in the types of entries. At t itself p is 1. When no object over Γ occurs in a target, other than as the A of a cotensor A\F, F/A or A\ᵐF, t is ⊤ and is left out, and X is called unbased. *Without t the rule would be false:* (X, z : ⊤ → X, p : X → A) has no first structure if A has two points, since a morphism preserves p(z).
+For a first Δ, a structure comes with a morphism ! : σ → t, and morphisms are over t. The entries of ! count as entries of Δ, so υ has them too, and a term over Δ may use them. "X over B" means that the carrier of t at X is B. Its map p : X → B may be used in the types of entries. At t itself p is 1. When no object over Γ occurs in a target, other than as the A of a cotensor A\F, F/A or A\ᵐF, t is ⊤ and is left out, and X is called unbased. *Without t the rule would be false:* (X, z : ⊤ → X, p : X → A) has no first structure if A has two points, since a morphism preserves p(z).
 
 ### The rule
 
@@ -147,9 +147,9 @@ For a first Δ, a structure comes with a morphism ! : σ → t, and morphisms ar
 (unit)                                         ⟹  [υ] ≡ 1_υ
 (nat)      Δ any signature,   Γ, Δ ⊢ c : (S₁, …, Sₙ ▸ T),   h : σ → τ
                                                ⟹  nat_c(h) : c[σ] ; T(h) ≡ (S₁(h), …, Sₙ(h)) ; c[τ]
-(nat-β)    the same c,   σ : Δ[A]              ⟹  nat_c(1_σ) ≡ the coherence cell   c[σ] ; T(1) ≡ S(1) ; c[σ]
+(nat-β)    the same c,   σ : Δ[A]              ⟹  nat_c(1_σ) ≡ the unit cell   c[σ] ; T(1) ≡ S(1) ; c[σ]
 ```
-A conclusion that is a structure or a morphism stands for one term for each carrier and each entry. Everything is stable under substitution in Γ. In (nat), S and T are covariant expressions, and c is any term whose context is exactly Γ, Δ.
+A conclusion that is a structure or a morphism stands for one term for each carrier and each entry. Everything is stable under substitution in Γ. In (nat), S and T are covariant expressions, and c is any term whose context is exactly Γ, Δ. The unit cell in (nat-β) is made from cells T(1) ≡ 1 and S(1) ≡ 1. They are found by recursion on the expression. At a carrier the map is 1. At μΔ′ and ∀Δ′ the structure moved along 1 is joined to the structure itself, by the same cells for the smaller expressions in Δ′ and by (nat-β) for the terms in it, and then (unit) for Δ′ applies.
 
 **Notation.** The first structure is μΔ, with υ written η and [σ] written rec_σ. It is the **initial model**. The last structure is ∀Δ. If all targets of Δ are over Γ, Δ is called a **cone**. Its carrier is written W and is called the apex, ∀Δ is its **limit**, υ is written π and [c] is written Λc. The carrier W of a structure of a cone may also be a list of objects, and Λc is then a multimap out of the list. For f : V → W, c ∘ f is the cone c with f put before it. A last structure with the carrier in a target is a **coinductive object**. A cell written ≅ is of type ≡.
 

@@ -13,7 +13,7 @@ But two things do not hold as written.
 | **E-1** | steps 2 and 3 | The proof needs **families over ℕ whose fibres are the right cotensors** C/Q_i and C/D_i, with all their cells. Their W-points are maps from the fibrewise Gray tensor W ⊗_ℕ Q. The sheet gives no such object. The lax pullback Q ↓ W = Q ×_ℕ W is a product, not a tensor, and the sentence on tensor sources allows (K⃗, Y, K⃗′) with K fixed, not K varying over ℕ. Step 4 is not affected: (cells) is tested at groupoid parameters, where D ×_ℕ V ≃ V ⊗_ℕ D by Theorem C′. But step 2 applies Lemma D1 to U_L as a whole, and that needs its non-invertible cells | construct the family, or add a source (§1). This is a genuine gap: without U the locus L of step 2 has nothing to range over |
 | D-a | Lemma D1, last sentence | "For k-cells use this at [D^{k−1}, T]" puts the inputs in the wrong order. [D^{k−1}, T/I] has W-points (W, D^{k−1}, I ▸ T), and its arrows have the new input on the left of D^{k−1}. A k-cell, though, is D^{k−1} ⊗ I with its ends collapsed, so the new direction is on the right | use the left cotensor. D^{k−1}\(T/I) ≅ (D^{k−1}\T)/I, since both have the W-points (D^{k−1}, W, I ▸ T). A k-cell of T/I is then an arrow of the limit (D^{k−1}\T)/I with collapsed ends, and the [φ, m] argument applies there. The components are invertible: the lower cells are identities after the collapse, and (top, 0), (top, 1), (top, i) have nothing to their right. Or argue through the iterated homs of T/I, which are commas of the homs of T. Either way the lemma holds |
 
-So **Proposition D is not yet derived**. It is derived once E-1 is closed. Everything else checks, step by step (§2).
+*Updated after the comparison (§5): E-1 is closed by the other reading's W-2, a last structure from the present rules, and the proposed source is withdrawn.* So Proposition D holds at argument level, with the write-ins. Everything else checks, step by step (§2).
 
 ## 1. E-1 in detail
 
@@ -76,3 +76,32 @@ Step 3 needs the same for D, and C/D → C/Q has to be monic as a map over ℕ.
 ## 4. Comparison with the other reading
 
 When I finished, the other reading (by "Review the conservativity reduction proof") was not yet in the repository; `reviews/groupoid-on-the-right-check-2026-12-23.md` is the earlier review of §§1–8. I will compare when it is merged, first on E-1.
+
+## 5. After the comparison: E-1 is closed by W-2, and the proposed source is withdrawn
+
+*Added the same day, after the other reading (`reviews/proposition-d-by-cubes-check-2026-12-23.md`, PR 3698).* That reading saw the same problem (its W-2) and gives a last structure from the present rules. I checked it clause by clause against the table of places (sheet §6).
+
+**The cotensor by the diagonal.**
+```
+C′  :=  ∀( W;  w : W → ℕ × ℕ;  e : (ℕ ↓ W ▸ C) )        ℕ ↓ W along n := Δ : ℕ → ℕ × ℕ and the entry w
+```
+- *Entry w:* it starts from W, and the target is fixed. ✓
+- *Entry e:* it starts from the extension W.N = ℕ ↓ W, which since PR 3679 is allowed along any map n. Its target C is fixed. ✓
+- ℕ × ℕ is a groupoid, so ℕ ↓ W = W ×_{ℕ²} ℕ, the part of W over the diagonal.
+- So a map Z → C′ over w : Z → ℕ² is a map Z ×_{ℕ²} ℕ → C, and the fibre at (i, j) is C^{Id(i, j)}.
+
+**The family.**
+```
+U  :=  ∀( W;  q : W → ℕ;  e : (W, Q ▸ C′);  c : e ; π ≡ (q ⊗ p_Q) )
+```
+- *Entry q:* it starts from W, and ℕ is fixed. ✓
+- *Entry e:* the sources are (W, Q), with W the carrier and Q fixed, an object over Γ. The target C′ is fixed. ✓
+- *Entry c:* it is a cell of type ≡. It counts by the type of its ends, (W, Q ▸ ℕ × ℕ), which is a last entry. Its terms may use q, because "the terms u and v are any terms". ✓
+- ℕ ⊗ ℕ ≃ ℕ × ℕ, since ℕ is a groupoid (Theorem C′).
+
+**What it classifies.**
+- A W-point is q together with a map W ⊗ Q → C′ over (q, p_Q). By the property of C′, that is a map (W ⊗ Q) ×_{ℕ²} ℕ → C, which is a map out of W ⊗_ℕ Q.
+- For W over a point i, this is W ⊗ Q_i. Equality on ℕ is decidable, so Q ×_ℕ {i} is a summand of Q, and W ⊗ – preserves coproducts.
+- So the fibre of U at i is C/Q_i, with all its cells. The same construction with D in place of Q gives the family of the C/D_i in step 3. ✓
+
+**Verdict.** E-1 is closed by W-2, from the present rules. **The source Y ⊗_P K proposed in §1 is withdrawn:** it is not needed, and by standard 14 it should not be added. The two readings now agree. Proposition D holds at argument level, once the write-ins are made: W-1 to W-4 of the other reading, with W-2 written as above, and D-a of §0 here.

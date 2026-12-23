@@ -66,3 +66,16 @@ Since `hr-without-a-rule.md` §§2.3–2.6, and its check in `reviews/hr-without
 - *A motive whose translation needs (SLOT-coh⊗).* Excluded by the review's §§6–7: every (HR) cell is built from heads, ind and `coh`.
 - *A directed leg inside the telescope that would need a lax cylinder.* The legs are unmarked entries. The cylinder c^J moves them along `inv` cells, and never along a leg. Lax cylinders stay excluded.
 - *Circularity through ind inside HR_h.* The N-cells' motives contain h, and their translation at the next iterate contains HR_h. This is recursion on the fixed term HR_h, not on h↑ itself, so it is well founded.
+
+## 5. Repairs after the check (2026-12-23)
+
+The check is `reviews/cyl-ind-row-slot-heads-check-2026-12-23.md` (PR 2686, thread "Find unbiased rules for the kernel"). The row holds with these four repairs, which are adopted.
+
+- **Q1. The motive is a telescope.** A J-point of a cell type is a cell at each vertex and a square at each leg. So ind(A^J; …) is the *derived telescope form* of (CYL-ind) (Proposition 0), taken vertices first and then legs. That order is what keeps (E) strict.
+- **Q2. The base point.** The translation of d has type A^J[δ^J, (1_δ)^J], and the rule wants the type A^J[δ^J, 1_{δ^J}]. At a leg the two differ by the (HR) cell of the coherence 1_a. The two points of E_{δ^J} are joined by the coherence cells of `hr-without-a-rule.md` §2.2. d̃ is d^J moved along that join. E is contractible, so the choice does not matter.
+- **Q3. comp.** comp(A; d)^J needs its own clause:
+  - at the vertices it is comp;
+  - at a leg it is the second component of comp for the telescope form, composed with the move of Q2.
+- **Q4. Clause 2 of (Syn-Pair) at J ≠ pt.** (R-fam) needs the comparison of k[τ]^J = HR_k[τ^J] with the image of p_A in E_D^J. The check derives it from clause 1: write HR_k as the image of a cell of P_{Π⊗J}, whose cells with a given boundary form a set. On the algebraic route (`syn-pair-algebraic-gluing.md`) the same comparison is part of (L2), and it now rests on Lemma P there (§9).
+
+The row carries over to the kernel without marks (`canonicity-without-marks.md` §4.3), where Q2 is not needed.

@@ -783,9 +783,13 @@ If this case split is complete, **(G) is not a separate step**. It reduces to st
 - *Dimension ≤ 2.* Every whisker of a 2-cell is by a 1-cell, so (D₀) pushes all whiskers onto atoms. A top cell is then a ∗₁-sequence of whiskered atoms u ∗₀ a ∗₀ v. This is the free sesquicategory's normal form.
 - *Counterexample in dimension 3.* Take a 2-cell θ and 3-cells α, β, composable along their 2-cell boundaries, with θ whiskered along a 1-cell: θ ∗₁ (α ∗₂ β) against (θ ∗₁ α) ∗₂ (θ ∗₁ β). They are equal in every strict ω-category, since whiskering is functorial. But (D₀) covers only 1-cell whiskers, and (A), (U) and (ii) do not relate them. So in V_∞, θ ∗₁ (α ∗₂ β) is **not** a sequence of whiskered atoms.
 
-**(NF′), the form that does hold, in every dimension.** A normal top n-cell is a finite ∗_{n−1}-sequence of **blocks**. A block is u ∗₀ B ∗₀ v, where u and v are normal 1-cell words and B is one of:
-- an atom: an n-dimensional variable, or a coherence instance coh_{Q,B}[σ] that is not trivial by (ii);
-- a **j-whisker** θ ∗ⱼ N or N ∗ⱼ θ, for 1 ≤ j ≤ n − 2, where θ is a normal (j+1)-cell, not an identity, and N is a normal n-cell that is itself a sequence of length ≥ 2, or a block that is not a whisker on the same side at the same j. Same-side, same-j whiskers merge by (A).
+**(NF′), the form that does hold, in every dimension.** A cell is an iterated identity on a point or on a cell that is not an identity. A normal n-cell that is not an identity is a finite, nonempty ∗_{n−1}-sequence of **blocks**. A block is one of:
+- u ∗₀ x ∗₀ v, for an atom x and normal 1-cell words u and v, each possibly empty. An atom is an n-dimensional variable, or a coherence instance coh_{Q,B}[σ] that is not trivial by (ii). For n = 1 both words are empty.
+- a **j-whisker** θ ∗ⱼ N ∗ⱼ θ′, for 1 ≤ j ≤ n − 2, where θ and θ′ are normal (j+1)-cells and not identities, one of them possibly absent, and N is a normal n-cell that is not itself a single j-whisker for the same j.
+
+*Corrected 2026-12-23 (machine-checked, `rocq/Surface/NormalForm.v`, `nf_equal`, honesty review passed; PR 2672).* The first version had whiskers on one side only. Then (θ ∗ⱼ N) ∗ⱼ θ′ and θ ∗ⱼ (N ∗ⱼ θ′) were two normal forms of one cell, by (A). It also had u and v around a whisker block. (D₀) moves them inside, to θ, N and θ′.
+
+**What is proved.** Words over atoms that are equal by (A), (U) and (D₀) have literally the same normal form, in every dimension (`nf_equal`). Conversely, two typed words with the same normal form are equal, through typed words only (`rocq/Surface/NormalFormSound.v`, `equal_iff_nf`). A signature is assumed typed and globular up to normal form. The normal form is computed by structural recursion, so this needs no termination measure and no list of critical pairs. With clause (ii) the same holds for the normal form taken after the coherences marked as trivial (their faces are equal) have been replaced by identities (`TrivialCoherences.v`, `equal_iff_clean`). Not yet in Rocq: computing the marks for the kernel's coherences, ≈ in the arguments of a coherence, and the connection to raw terms. The sketch below is the older argument by rewriting.
 
 Two normal forms are equal exactly when they are equal as trees, with ≈-equal atoms and ≈-equal whiskers.
 

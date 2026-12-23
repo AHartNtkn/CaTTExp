@@ -174,6 +174,13 @@ So the cells of Fib(X) are closed under the operations, and (DESC_{k+1}) may be 
 
 So `dist-pres`, (CF-wh) and `cc` do not depend on the evidence they are read from: use (EI) on the parameter and on the conclusion.
 
+*Without marks (2026-12-23):* a context may have an entry of type Cocart(q) only for a variable q (sheet §7), so d below is not allowed as written. Restated, with r_D : R(D) → S(D) the constructed fibration on data D, the templates of 9.3 have the context
+
+    D,   S : ⋆,   m : S ≡ S(D),   Q : ⋆,   q : Q → S,   k : Q ≡ R(D),   n : |m| ∘ q ≡ r_D ∘ |k|,
+    d : Cocart¹(q),   θ a family in Q,   the hypothesis C(|k| ∘ θ)
+
+and conclude Dist_{q,d}(θ), and conversely. Cocart¹ is Cocart without (CF-wh), at every level. q is a variable, so d is allowed. The target S varies too, because the member is at the hom level, where the hom map of q ends in Hom_S(q x, q y) and not in the target that the recipe gives. The member is the instance of the dual template at the hom data, with k_h, n_h, m_h built from k, n, m and the limit comparison κ. For Full(E; e. Π) the member is the hypothesis, moved by (ind). The rows with a groupoidal base, E and X `grpd_1`, or p invertible need no change, since q is the variable p there. The proof is in `derived-rules-without-marks.md` §3, and the variable target is repair D1 of its check, `reviews/derived-rules-without-marks-check-2026-12-23.md` §2.
+
 **9.3 A constructed fibration.** Let q be a fibration built by one of the certificates, with explicit lift data (ℓ₀, …), and let d be any stage-1 evidence for q. Each criterion of the form "θ is distinguished for q iff C(θ)" is the pair of templates C(θ) ⟹ dist_d(θ) and its converse.
 - *Component.* The recipe shows that ε₀ at θ_w is `inv` iff C(θ_w). By 9.1 the same holds for π_ε(d).
 - *Naturality.* The hom map of q is, up to a displayed limit comparison κ, a fibration q′ built by the dual template. The clause asks for dist_{d_h}(N_θ). Moved along κ this is dist_{d′}(N_θ), where d′ is d_h moved along κ, some stage-1 evidence for q′. The member is κ · inst of the dual template at d′. The converse unfolds the hypothesis instead, and has the same members.

@@ -18,7 +18,9 @@ Import ListNotations.
    Θ's variables sent to θ and the apex to W. Every head carries the cone
    context it uses as a premise (β and Λ on cells through the typing
    premise of Λ or ∀, which carries it), so the kernel checks each cone
-   (Kernel/Cones.v). The legs are sibling heads, one per entry j of Θ
+   (Kernel/Cones.v). The rest of the index is judged by the premises of ∀: Θ,
+   the map θ : Θ → E, and the table of fillers by premise (FIL) of spec §5.4.2
+   (table_ok and table_premises). The legs are sibling heads, one per entry j of Θ
    (rocq-kernel-design.md §4, results with several parts).
 
    Restrictions against the spec, all of which only remove instances: θ sends
@@ -36,10 +38,11 @@ Import ListNotations.
    BrepPhiHigher.v: the 2-cell, two 2-cells composable along an arrow, and
    the cylinder at D³; no β is built at D³ yet); its index is d_sub qs (Λ's index), where qs are
    the boundary corrections of the precomposite at the entries of dimension
-   ≥ 2 (empty for dimension ≤ 1). Λ on cells is here for Θ of dimension at
-   most 1, with index d_sub qs (its index) and qs empty; above that the rule
-   would be the same, but there is no test yet. Both are cylinders of the cone
-   context (below). Not here yet: Λ on cells for higher Θ, β for higher Θ
+   ≥ 2 (empty for dimension ≤ 1). Λ on cells is here for the same Θ as β,
+   with index d_sub qs (its index) and the same corrections, used at f and at
+   g (tested at the 2-cell diagram with generic cells of cones,
+   Kernel/BrepPhiHigherCells.v, a slow check). Both are cylinders of the cone
+   context (below). Not here yet: β and Λ on cells for higher Θ
    that is not pasting (composite boundaries or loops, where a datum is not
    fixed by its chains), Λ on cells' comparison Λα ▹ π ⇛ α (a cylinder of a
    cylinder), Λ on cells at higher levels (W ⊗ Dᵏ), Φ(h), the cells u and w. (LAM-inv) at a general
@@ -124,6 +127,24 @@ with pure_sub (s : Sub K) : bool :=
 Definition pure_fillers (fs : fillers (K:=K)) :=
   forallb (fun '(Q, B, Π) => pure_ctx Q && pure_ty B && pure_tm Π) fs.
 
+(* The table of fillers (premise (FIL) of spec §5.4.2): the entries are built from
+   variables and coherences only (clause 2), and the keys are exactly the heads that
+   occur, each once (clauses 3 and 4). That the entries' cone contexts and types have no
+   former either is computed for the obligation `natural`. *)
+Definition table_ok (Θ : Ctx K) (fs : fillers) : bool :=
+  pure_fillers fs && exact_keys eqbK Θ fs &&
+  forallb (fun '(Q, B, _) => pure_ctx (cone_ctx eqbK fs Q) && pure_ty (filler_ty eqbK fs Q B)) fs.
+
+(* Clause 1 of (FIL), as premises of the former ∀: each key is a coherence, and
+   each entry has the type of the cone at it. Every other head of this file has
+   a premise that contains the ∀ of its index, so it need not ask again. *)
+Definition entry_premises (fs : fillers) (f : Ctx K * Ty K * Tm K) : list (premise K) :=
+  let '(Q, B, Π) := f in
+  let id := id_sub_n K (len Q) in
+  [has_tm Q [] (coh Q B id) (subst_ty B id) [];
+   has_ctx (cone_ctx eqbK fs Q) []; has_tm (cone_ctx eqbK fs Q) [] Π (filler_ty eqbK fs Q B) []].
+Definition table_premises (fs : fillers) : list (premise K) := flat_map (entry_premises fs) fs.
+
 (* θ sends objects of Θ to sorts or to objects free of Δ (spec: lim over Δ). *)
 Fixpoint target_ok q (E : Ctx K) (Θ : Ctx K) (θ : Sub K) : bool :=
   match Θ, θ with
@@ -138,7 +159,7 @@ Fixpoint target_ok q (E : Ctx K) (Θ : Ctx K) (θ : Sub K) : bool :=
   end.
 
 Definition phi_decl q (E : Ctx K) ms (Θ : Ctx K) (θ : Sub K) (fs : fillers) :=
-  positive eqbK q E ms && Nat.eqb (sub_len K θ) (len Θ) && target_ok q E Θ θ && pure_ctx Θ && pure_fillers fs
+  positive eqbK q E ms && Nat.eqb (sub_len K θ) (len Θ) && target_ok q E Θ θ && pure_ctx Θ && table_ok Θ fs
   && pure_ctx (cone_ctx eqbK fs Θ).
 
 (* β at a general Φ (BREP-β): the cell of cones π ∘ Λc ⇛ c, one component
@@ -326,7 +347,9 @@ Definition phi_rule (b : phi_name) (ix : Data K) : option (rule K) :=
       | Some fs =>
           if phi_decl q E ms Θ θ fs && theta_ok Θ tm then
             Some (plain_rule q (take q E) (below q ms) star
-                    [has_ctx E ms; has_ctx (phi_ext fs Θ θ (var (len E)) (extend E star)) (marks_then ms (cone_marks (S (len E)) tm))]
+                    ([has_ctx E ms; has_ctx Θ tm; has_sub E ms θ Θ [];
+                      has_ctx (phi_ext fs Θ θ (var (len E)) (extend E star)) (marks_then ms (cone_marks (S (len E)) tm))]
+                     ++ table_premises fs)
                     no_verdict false)
           else None
       | None => None
@@ -339,7 +362,7 @@ Definition phi_rule (b : phi_name) (ix : Data K) : option (rule K) :=
             let legs := upto j (fun j' => leg_phi E ms Θ tm θ fsd q j' (id_sub_n K (len E))) (len Θ) in
             let T := subst_ty (cone_entry fs Θ j) (phi_sub Θ θ U legs) in
             Some (plain_rule q E ms T
-                    [has_ctx E ms; has_ctx (phi_ext fs Θ θ U E) (marks_then ms (cone_marks (len E) tm))] (leg_verdict tm j) false)
+                    [has_ctx E ms; has_tm E ms U star []; has_ctx (phi_ext fs Θ θ U E) (marks_then ms (cone_marks (len E) tm))] (leg_verdict tm j) false)
           else None
       | None => None
       end
@@ -374,7 +397,7 @@ Definition phi_rule (b : phi_name) (ix : Data K) : option (rule K) :=
           let U := former (phi (mk_phi g_all 0 q 0)) (d_ctx E ms (d_ctx Θ tm (d_sub θ fsd))) v in
           let legs := upto n (fun t => leg_phi E ms Θ tm θ fsd q t md) n in
           let args := lam_cell_args (sub_terms (compose K θ md)) W U f g legs in
-          if phi_decl q E ms Θ θ fs && theta_ok Θ tm && low_dim Θ && hi_ok fs Θ qs && pure_sub qsd && t_pure2 fs Θ qs && Nat.eqb p (len P)
+          if phi_decl q E ms Θ θ fs && theta_ok Θ tm && hi_ok fs Θ qs && pure_sub qsd && t_pure2 fs Θ qs && Nat.eqb p (len P)
              && Nat.eqb (sub_len K v) q && Nat.eqb (sub_len K a) n && Nat.eqb j n then
             Some (plain_rule p P ns (arr (arr star W U) f g)
                     ([has_ctx P ns; has_tm P ns U star []; has_item P ns 0 star [] false;

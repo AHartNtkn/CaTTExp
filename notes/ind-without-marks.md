@@ -1,18 +1,20 @@
 # The induction rule in a kernel without marks
 
-*2026-12-23, ledger S101. By "Find unbiased rules for the kernel", on the rules of `kernel-without-marks.md` §1.1. [argued, unchecked, except where a Rocq name is given. The Rocq file is `rocq/CylinderMoves.v`. It takes the rule as an interface over Rocq types.]*
+*2026-12-23, ledger S101. By "Find unbiased rules for the kernel", on the rules of `kernel-without-marks.md` §1.1. [argued; **checked 2026-12-23**, `reviews/ind-without-marks-check-2026-12-23.md`, and corrected after that check, mainly §4. The Rocq file is `rocq/CylinderMoves.v`. It takes the rule as an interface over Rocq types.]*
+
+> **Checked 2026-12-23** (`reviews/ind-without-marks-check-2026-12-23.md`). The rules hold: one inverse is enough, substitution needs no side condition, and (coh≡) can go at types over ≡. **The model of Proposition 3 does not interpret CaTT's operation case.** A corrected model there shows that no bound on the dimension is enough. No single dimension is needed, though: the witness in dimension n + 1 gives it in dimension n. Points I1–I7 are for the author.
 
 ## 0. Answers
 
 | Question | Answer |
 |---|---|
-| What may A be in (ind)? | Every type of the kernel, ⋆ and the multimap types included. As long as the fibration structures are judgments, also "s carries Q". The side condition is empty (§1) |
+| What may A be in (ind)? | Every type of the kernel, multimap types and the five fibration types included. The motive ⋆ is definable, so it may be left out (`canonicity-without-marks.md` Prop. 4). The side condition is empty (§1) |
 | Variables that depend on b and c | Not covered by the rule as written, but derived (`ind_in`, §1.3). `InvertibleCells.v` uses this silently, because its motives contain functions |
 | Is one entry enough? | Yes, and the proof is shorter than for marks (§2) |
 | Can \|·\| be derived? | Yes, and it should be. Then (coh→) is CaTT's rule, both cases included, and the exception for \|κ\| disappears (§3.1) |
-| Can refl be derived? | **No, and the note has a gap here.** A coherence x ≡ x over a disk gives refl only at ⋆ and at arrow types. (ind) also needs it at the types t ≡ u and at multimap types. refl has to be a rule (§3.2) |
+| Can refl be derived? | **Not in a way that lets us state (ind).** A coherence x ≡ x over a disk gives refl only at ⋆ and at arrow types, and the premise of (ind) needs it at every type. refl has to be a rule (§3.2) |
 | One kind of inverse data for (inv) | Yes: a single inverse s, with s ; t ≡ 1 and t ; s ≡ 1 (§3.3) |
-| (coh≡) in one form | **No.** No bound on the dimension is enough (§4). What can go is (coh≡) at types over ≡ |
+| (coh≡) in one form | **No.** No bound on the dimension is enough, but no single dimension is needed either (§4). What can go is (coh≡) at types over ≡ |
 
 ## 1. The rule
 
@@ -31,15 +33,16 @@ What each form of A gives:
 
 | A | Reading of ind | Condition |
 |---|---|---|
-| ⋆ | an object that depends on (b, c), equivalent to d at the base | none |
+| ⋆ | the constant object d, with comp := refl_d. No rule is needed (`canonicity-without-marks.md` Prop. 4) | none |
 | t →_{A′} u | a cell moved along c | none. t, u, A′ may contain any former, with b and c anywhere in it |
 | t ≡_{A′} u | an invertible cell moved along c. This replaces the rule's mark clause | none |
 | 𝑋⃗ ▸ Z, or a cell over it | a multimap whose inputs and output depend on (b, c) | none. A gap mark is ≡-data about □_t, so it moves as a further entry (§1.2) |
-| "s carries Q", Q ∈ {`cocart`, `cart`, `dist`, `dist-pres`, `cc`} | evidence moved along c | no comp. **This form is missing in the note's (ind).** It is needed while Q is a judgment with towers of data, because (S-conj) at these marks is derived from it |
+| "s carries Q", Q ∈ {`cocart`, `cart`, `dist`, `dist-pres`, `cc`} | evidence moved along c | no comp. This form was missing in the first version of the note. It is now there, with the fibration structures as types, restricted to the fixed list (`reviews/kernel-without-marks-repairs-check-2026-12-23.md` P2, C2). (S-conj) at these marks is derived from it |
 
 - *Formers inside A.* The components of A are arbitrary terms over Γ, b, c. BREP, FULL, (G-abs), opaque definitions, path and ind itself may occur in them, with b and c inside their bound parts. Nothing is asked, because every former acts on ≡ by (ind).
 - *Marked entries.* b carries no mark. If B is the type of a map that also carries a fibration structure Q, the entry is (b, with Q) and nothing compares the evidence at b with that at a. This clause of (CYL-ind) has to stay too. Contracting c alone leaves a free q at a, and d is given only at the evidence of a.
 - *The opacity bit* of an opaque definition is no longer needed.
+- *The label `mix`.* A motive may mention A(b)\ᵐC(b), whose diagram keeps this label. The present rule refuses it, (ind) accepts it. The labelled cones are closed under paths, so it is a family like the others (`canonicity-without-marks.md` §8).
 
 ### 1.2 A telescope as the type
 
@@ -52,6 +55,8 @@ This is derived. For A = (y : A₁, A₂(y)) with base (d₁, d₂), the first c
 ind(B, a, A; d; b₀, c₀)[σ] = ind(B[σ], a[σ], A[σ, b, c]; d[σ]; b₀[σ], c₀[σ]),      comp likewise.
 ```
 There is no side condition, so there is nothing to check for stability.
+
+*Certificates.* ind counts as complete evidence: no instance of a certificate that is being defined occurs in A, d, c₀, or the evidence of an entry. This is stable under substitution.
 
 *Under a binder.* Inside the body of a former with bound part Δ, the ambient context is Γ, Δ, and the rule is used there as it stands. a, c₀ and d may mention Δ. As before, ind may not occur in the context or type of a coherence. In a positive context Δ of BREP, an ind may occur only if no sort of Δ occurs in it: a sort inside A or d has no polarity.
 
@@ -86,7 +91,7 @@ witness  w ::= coh                  if t is coh_{Δ, p→q}[σ] in the coherence
             |  (s; l, r)            s : b → a,  l : s ; t ≡ 1_b,  r : t ; s ≡ 1_a
 ```
 
-- **|·| is derived,** and no rule reads it. The types of coherences contain arrow coherences only, exactly as in CaTT. The exception for |κ|, and with it the last exception in the coherence rule, is gone.
+- **|·| is derived,** and no rule reads it. For multimaps, |c| names the gap in which the arrow is read. Every gap is allowed. The types of coherences contain arrow coherences only, exactly as in CaTT. The exception for |κ|, and with it the last exception in the coherence rule, is gone.
 - **Pure CaTT stays a part of the kernel, word for word.** In the note's version an associator is no longer an arrow term.
 - **One rule introduces ≡** apart from refl. (coh≡) and (inv) are its two kinds of witness.
 - *Nothing is lost.* A type that mentions |path(κ; coh)| is joined to the type with κ in its place, by (ind) along path°. So a cell between pastings of coerced coherences exists iff the one between the arrow coherences does.
@@ -94,7 +99,7 @@ witness  w ::= coh                  if t is coh_{Δ, p→q}[σ] in the coherence
 
 ### 3.2 refl
 
-In the note, refl_t is the coherence x ≡ x over a disk. The context of a coherence has only arrow variables. So this gives refl_a for a : ⋆ and for a : t → u. It does not give refl_c for c : t ≡ u, nor for a multimap. But "for ≡, any A" is used at once: Theorem 3.2 speaks about cells between elements of a ≡ b, and (comp) at A = (t ≡ u) concludes one. (ind) at such a B is not even statable without refl.
+In the note, refl_t is the coherence x ≡ x over a disk. The context of a coherence has only arrow variables. So this gives refl_a for a : ⋆ and for a : t → u. It does not give refl_c for c : t ≡ u, nor for a multimap. But "for ≡, any A" is used at once: Theorem 3.2 speaks about cells between elements of a ≡ b, and (comp) at A = (t ≡ u) concludes one. (ind) at such a B is not statable without refl. (An element of p ≡ p at a type over ≡ can be derived from ind at a motive that does not mention c, review I4. It does not replace the rule.)
 
 *Repair:* refl is a rule at every type, as in §1.1. It is the introduction rule that (ind) belongs to. Allowing disks with ≡-variables in (coh≡) would also work, but it puts ≡-variables into pasting contexts for this one purpose. At arrow types refl_a and path(1_a; coh) are joined, since both have coercion ≡ 1_a and the coercion is an embedding (`co_lift`).
 
@@ -110,16 +115,21 @@ Two inverses s, s′ are used in type theory because then the *data* are a prope
 
 The form with one inverse has fewer premises, and duality exchanges l and r and nothing else. "One kind of cell" in the strict sense is also possible: a chain s ; t ≡ 1, t′ ; s ≡ 1. It gives t′ ≡ t and is again interderivable, but it is not symmetric under duality. So I recommend (s; l, r).
 
-## 4. (coh≡) is needed in every dimension
+## 4. (coh≡): no bound on the dimension is enough
 
-> **Proposition 3 [sketch].** For the core with (ind), (path) from inverse data, refl, and (coh≡) for coherences of dimension 2, meaning t ≡ u for 1-cells t, u, the pentagon is not derivable. The same holds one level up at every dimension, so no bound on the dimension of (coh≡) gives the next one.
+> **Proposition 3 [argued; the model is from the check, §3.2 there].** For every m ≥ 1 there is a model of ≡, refl, (ind), all of CaTT's (coh) at arrow types, (path) from inverse data, and (path) with the witness `coh` for cells of dimension ≤ m + 1, in which some coherence of dimension m + 2 is not invertible.
 
-*The first case.* Work in homotopy type theory, with ≡ read as the identity type. Take K := K(ℤ, 2) as the type of objects, Hom(p, q) := ℕ × (p = q), composition (n, α) ; (m, β) := (n + m, α · β), and identity (0, refl).
-- An arrow (n, α) has an inverse only if n = 0, and then it comes from the path α. So (path) from inverse data holds, and (ind) is path induction.
-- For t, u with the same strict image there is t ≡ u, naturally. As associator at (n, m, k) take the usual one times ω(n, m, k) ∈ ℤ = Ω²K, with ω(1, 1, 1) = 1 and ω = 0 elsewhere. It is trivial if one argument is 0.
-- The two sides of the pentagon at (1, 1, 1, 1) differ by δω(1, 1, 1, 1) = ω(1,1,1) − ω(2,1,1) + ω(1,2,1) − ω(1,1,2) + ω(1,1,1) = 2 ≠ 0. ℤ is a set, so there is no cell between them.
+*The model for m = 1.* Work in homotopy type theory, with ≡ read as the identity type. Objects: K := K(ℤ, 2). Hom(p, q) := ℕ × (p = q), with composition (n, α) ; (m, β) := (n + m, α · β). A 2-cell t → u is a path t = u. From dimension 3 on, a cell x → y is a number k ∈ ℕ such that k = 0 implies x = y.
+- *Coherences in dimension 2:* the usual paths, with the associator at (n, m, k) multiplied by ω(n, m, k) ∈ ℤ = Ω²K, where ω(1, 1, 1) = 1 and ω = 0 elsewhere.
+- *Coherences in dimension n ≥ 3:* coh_{Δ, t→u} has the value Σ k_x + [t ≠ u], over the variables x of Δ of dimension n, where [t ≠ u] is 0 if the values of t and u are equal and 1 if not.
+- *(path) from inverse data:* if s ; t ≡ 1 then k_t = 0, so t comes from a path.
+- *The pentagon at (1, 1, 1, 1)* has k = 1: its two sides differ by δω(1, 1, 1, 1) = ω(1,1,1) − ω(2,1,1) + ω(1,2,1) − ω(1,1,2) + ω(1,1,1) = 2. So it is not invertible.
 
-*Higher.* With K(ℤ, m + 1) and a cochain on ℕ of degree m + 2 that is not a cocycle, the coherences below that level are the usual ones, and the next one fails in the same way. This is Stasheff's sequence of conditions A₃, A₄, … .
+For general m take K(ℤ, m + 1), paths up to dimension m + 1, and a cochain of degree m + 2 that is not a cocycle. This follows Stasheff's sequence of conditions A₃, A₄, … .
+
+*Correction.* My first model read every cell above dimension 1 as a path. That has no value for CaTT's operation case: put the two sides of the pentagon on the source and target of a 3-cell Φ, and set Φ := 1.
+
+> **Remark.** No single dimension is needed. The witness `coh` in dimension n + 1 gives it in dimension n: a coherence κ and the reversed one κʳ are inverse to each other by coherences κʳ ; κ → 1 and κ ; κʳ → 1. So the rule is stated in all dimensions because that is uniform, and it could be restricted to dimensions above any given one.
 
 *Why (ind) cannot help.* (ind) contracts a variable of type a ≡ b. The variables of a pasting context are arrows, and an associator f, g, h has no ≡-variable to contract.
 
@@ -140,9 +150,6 @@ The form with one inverse has fewer premises, and duality exchanges l and r and 
 ```
 Five rules, and |·| is a definition. If fibration structures become data of their own (S97), the two extra clauses of (ind) go.
 
-## 6. What a check should look at
+## 6. Status
 
-1. §3.1: that no coherence type of the present spec needs an element of ≡ once arrow coherences are kept.
-2. §3.2: that no use of refl at ≡ types can be avoided.
-3. Proposition 3: the model of the first case, in particular that operations other than composition (whiskers and pastings of higher cells) can be interpreted. All cells above dimension 1 are paths there.
-4. Proposition 1 for Θ with a fibration structure on an entry.
+All four points listed here before are answered in the check: no coherence type of the spec needs an element of ≡; refl stays a rule; Proposition 3 has a new model; Proposition 1 holds for Θ with a fibration structure on an entry, by the clause on such entries.

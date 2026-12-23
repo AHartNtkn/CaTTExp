@@ -31,6 +31,8 @@ By (mono) the factorisation is unique up to contractible choice. (lift) and (mon
 
 ## 1. Tools
 
+> **(G-abs) and (Det) are not needed** (2026-12-23). `conjectures/answered/g-abs-fixed-marks.md` §§2–5 replaces every step here that uses them: T1, T2, step 8 of Lemma 2, and "Full faithfulness from homs". It is checked, `reviews/g-abs-fixed-marks-s2-5-check-2026-12-23.md`. The replacements are the test of cells over a groupoid (`g-abs-uses.md` §5, Corollary 2), Lemmas D⁺ and D⁻, Lemma GM, and one hom object with both ends varying over the core. That is the argument in use. The steps below with (Det) and (G-abs) stay as the proof at points.
+
 **Rules and lemmas used.**
 
 | Name | Where | Used in |

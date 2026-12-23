@@ -815,6 +815,18 @@ impl Elab {
             }
             // the toolkit (eqv.rs), each a kernel term: eqsym(c), eqtrans(c, e),
             // absrefl(x), abstrans(c, e), eqcoh(u, v)
+            // (DES) derived from Inv: einv(x), elam(x), erho(x), eunit(c), ecounit(c)
+            "einv" | "elam" | "erho" | "eunit" | "ecounit" => {
+                one(g, 1)?;
+                let x = self.expr(&g[0][0])?;
+                return match &n[..] {
+                    "einv" => self.ck.des_eqv(DesKind::L, x),
+                    "elam" => self.ck.des_eqv(DesKind::Lam, x),
+                    "erho" => self.ck.des_eqv(DesKind::Rho, x),
+                    "eunit" => self.ck.eq_unit(x),
+                    _ => self.ck.eq_counit(x),
+                };
+            }
             "eqsym" | "absrefl" => {
                 one(g, 1)?;
                 let x = self.expr(&g[0][0])?;

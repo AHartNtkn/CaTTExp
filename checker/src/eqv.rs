@@ -670,3 +670,95 @@ impl Checker {
         }, &mut memo);
     }
 }
+
+impl Checker {
+    /// sym(refl_x) ≡ refl_x, the computation of sym
+    pub fn eq_sym_refl(&mut self, x: TmId) -> R<TmId> {
+        let b = self.infer(x)?;
+        let m = self.eq_mot(b, x, &mut |ck, bt, _| Ok(ck.st.ty(Ty::Eqv(b, bt, x))))?;
+        let r = self.st.tm(Tm::Refl(x));
+        let t = self.st.eq_ind(m, true, r, x, r);
+        self.checked(t)
+    }
+
+    /// comp(|refl|, |sym refl|) ≡ 1 and comp(|sym refl|, |refl|) ≡ 1, at x
+    fn unit_base(&mut self, x: TmId, sym_first: bool) -> R<TmId> {
+        let r = self.st.tm(Tm::Refl(x));
+        let sr = self.eq_sym(r)?;
+        let asr = self.eqv_abs(sr)?;
+        let ar = self.eqv_abs(r)?;
+        let ix = self.id(x)?;
+        // |sym refl| ≡ |refl| ≡ 1
+        let e1 = self.eq_sym_refl(x)?;
+        let e1 = self.eq_ap(e1, &mut |ck, t| ck.eqv_abs(t))?;
+        let e2 = self.abs_refl(x)?;
+        let e12 = self.eq_trans(e1, e2)?;
+        let (s1, s2) = if sym_first {
+            (self.eq_ap(e12, &mut |ck, t| ck.comp(t, ar))?, self.eq_ap(e2, &mut |ck, t| ck.comp(ix, t))?)
+        } else {
+            (self.eq_ap(e2, &mut |ck, t| ck.comp(t, asr))?, self.eq_ap(e12, &mut |ck, t| ck.comp(ix, t))?)
+        };
+        // 1 ; 1 ≡ 1, by ru′ at 1
+        let ru = self.eq_runit(ix)?;
+        let ru = self.eq_sym(ru)?;
+        let d = self.eq_trans(s1, s2)?;
+        self.eq_trans(d, ru)
+    }
+
+    /// |c| ; |c⁻¹| ≡ 1_a for c : a ≡ b, by ind on c
+    pub fn eq_unit(&mut self, c: TmId) -> R<TmId> {
+        let (b, a, y) = self.eqv_parts(c, "unit")?;
+        let m = self.eq_mot(b, a, &mut |ck, _, k| {
+            let ak = ck.eqv_abs(k)?;
+            let sk = ck.eq_sym(k)?;
+            let ask = ck.eqv_abs(sk)?;
+            let l = ck.comp(ak, ask)?;
+            let ia = ck.id(a)?;
+            let tl = ck.infer(l)?;
+            Ok(ck.st.ty(Ty::Eqv(tl, l, ia)))
+        })?;
+        let base = self.unit_base(a, false)?;
+        let t = self.st.eq_ind(m, false, base, y, c);
+        self.checked(t)
+    }
+
+    /// |c⁻¹| ; |c| ≡ 1_b for c : a ≡ b, by ind on c
+    pub fn eq_counit(&mut self, c: TmId) -> R<TmId> {
+        let (b, a, y) = self.eqv_parts(c, "counit")?;
+        let m = self.eq_mot(b, a, &mut |ck, bt, k| {
+            let ak = ck.eqv_abs(k)?;
+            let sk = ck.eq_sym(k)?;
+            let ask = ck.eqv_abs(sk)?;
+            let l = ck.comp(ask, ak)?;
+            let ib = ck.id(bt)?;
+            let tl = ck.infer(l)?;
+            Ok(ck.st.ty(Ty::Eqv(tl, l, ib)))
+        })?;
+        let base = self.unit_base(a, true)?;
+        let t = self.st.eq_ind(m, false, base, y, c);
+        self.checked(t)
+    }
+
+    /// (DES) derived (rules note §2): for x : u → v with Inv(x) = (c, d),
+    /// x⁻¹ := |c⁻¹| : v → u, λ : x⁻¹ ; x ≡ 1_v and ρ : x ; x⁻¹ ≡ 1_u.
+    pub fn des_eqv(&mut self, k: DesKind, x: TmId) -> R<TmId> {
+        let (c, d) = self.inv_ev(x)?;
+        let sc = self.eq_sym(c)?;
+        let xi = self.eqv_abs(sc)?;
+        match k {
+            DesKind::L | DesKind::R => Ok(xi),
+            DesKind::Lam => {
+                let dd = self.eq_sym(d)?;
+                let s1 = self.eq_ap(dd, &mut |ck, t| ck.comp(xi, t))?;
+                let s2 = self.eq_counit(c)?;
+                self.eq_trans(s1, s2)
+            }
+            DesKind::Rho => {
+                let dd = self.eq_sym(d)?;
+                let s1 = self.eq_ap(dd, &mut |ck, t| ck.comp(t, xi))?;
+                let s2 = self.eq_unit(c)?;
+                self.eq_trans(s1, s2)
+            }
+        }
+    }
+}

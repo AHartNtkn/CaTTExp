@@ -2,6 +2,8 @@
 
 *2026-12-23, "Extend classifiers and fibration colimits". Argument level, unchecked. The question comes from the coordinator: can (gen), Inv(Img(ι_B) → B) (`core-and-points-operations.md` §2A), be derived from (DESC-po), (DESC-lax) and the finite definition of a fibration? If not, why not, ideally with a model. This is the companion to `reviews/img-derivability-2026-12-23.md` ("Review the conservativity reduction proof"), which asks the same of (img).*
 
+> **Read** (`reviews/sheet-section-6-draft-check-2026-12-23.md` §5): right. The class 𝒞 also contains telescopes, by recursion on ℕ with the locus of the n at which a lift exists.
+
 ## 0. Answer
 
 - **(gen) holds at every *cellular* object B, with no descent at all** (§2). Here cellular means B is in the least class 𝒞 that contains the groupoids and is closed under X ↦ X ⊗ I, pseudo pushouts and retracts. This class covers ⊤, I, every Dⁿ, finite cell complexes and suspensions of cellular objects. It also covers everything glued by (DESC-po) from cellular pieces, and localisations along V ⊗ I → V.

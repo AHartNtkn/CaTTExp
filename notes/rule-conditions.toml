@@ -280,6 +280,18 @@ conditions = [
 ]
 
 [[rule]]
+name = "fill"
+read = "8e2c2729bb55"
+proof = "notes/reviews/whitehead-by-coinduction-soundness-canonicity-2026-12-23.md"
+proves = "The premise says that every Dⁿ(C_k f) is a cover."
+where = ["S        := μ(X;  p : X → ℕ;", "Lifts(g) := ∀(y : W → H;", "Im(a)    := μ(M over H;"]
+conditions = [
+  { proof = "S₀ = ∅ and S_{n+1} = ΣS_n, with invertible cells.", rule = "X over ℕ, with n and s over suc, c over 1", in = "notes/reviews/lifting-form-of-detection-reading-2026-12-23.md" },
+  { proof = "an inverse of the image projection of the map gap_n(C_k f) of groupoids over ℕ × ℕ", rule = "i : Inv(Im(gap(Cube(f))) → Lifts(Cube(f)))" },
+  { proof = "The relative truncation is a first structure M over H", rule = "t : pr₁ ≡ pr₂ : M ×_H M → M over H" },
+]
+
+[[rule]]
 name = "cubes"
 read = "547100504e4f"
 proof = "notes/cubes-in-place-of-disks.md"

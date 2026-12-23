@@ -84,7 +84,54 @@ This is a k-cube of E over c, the *free lift*. It costs one call to the point cl
   The cost is one free lift, four vertex lifts, four edge lifts and eight corrections.
 - **General k.** A j-face of Qₖ needs one D-lift at level 1 and corrections at levels 2, …, j + 1. So the number of calls is at most Σⱼ f_j(k) · (j + 1), where f_j(k) is the number of j-faces of Qₖ.
 
-*What still needs a reader:* the two paragraphs above.
+*What still needs a reader:* the two paragraphs above, and §3.1.
+
+### 3.1 The clause in every dimension
+
+*Added at the coordinator's request, so that adoption does not rest on k = 1 and k = 2. This replaces the face-by-face tower above, which is now an example of it. The idea: never correct faces one at a time. Instead, show that one map of groupoids, the boundary map R_k, has an evaluable point-lift, by closure properties that hold uniformly in k. Then contract once.*
+
+**Liftable maps.** A map g : U → V of groupoids is **liftable** if there is an evaluator procedure that takes a closed canonical point v of V and returns a closed canonical point u of U with an identification g(u) ≡ v, by finitely many calls. It is **ω-liftable** if every iterated diagonal Dⁿ g, n ≥ 0, is liftable. Write N(g, n) for the number of point-clause calls (σ calls) that a lift along Dⁿ g makes.
+
+**Lemma L (closure).** The following maps are ω-liftable.
+1. *Identities,* with N = 0.
+2. *Base changes.* Suppose g′ ≼ g by a square whose comparison inverse is a kernel term. To lift a point of V′ along g′: map it to V, lift it along g, and apply the comparison inverse. D commutes with base change by pullback pasting, so Dⁿ g′ ≼ Dⁿ g, and N(g′, n) = N(g, n).
+3. *Retracts.* Suppose g′ is a retract of g in the arrow category. Lift along the section, then apply the retraction. D preserves retracts, so N(g′, n) = N(g, n).
+4. *Gap maps of squares.* Let a square of groupoids have vertical maps g : U → V and g′ : U′ → V′, and horizontal maps r : U → U′ and s : V → V′. Its **gap map** is γ : U → V ×_{V′} U′. If g and g′ are ω-liftable, so is γ, with N(γ, n) = N(g, n) + N(g′, n + 1).
+   - *Proof, n = 0.* A point of the target is (v, ℓ, h) with h : s(v) ≡ g′(ℓ).
+   - Lift v along g to u, with δ : g(u) ≡ v.
+   - The pair (r(u), ℓ) and the composite identification g′(r u) ≡ s(g u) ≡ s(v) ≡ g′(ℓ) (by δ and h) form a point of the target of D g′. Lift it to get ε : r(u) ≡ ℓ, with a 2-cell ω between g′(ε) and that composite.
+   - Then (δ, ε, ω) is an identification γ(u) ≡ (v, ℓ, h) in the pullback.
+   - *n ≥ 1.* D commutes with pullbacks, so Dⁿ γ is the gap map of the square of the Dⁿ's. ∎
+5. *Pullbacks.* The map between pullbacks of two cospans of ω-liftable maps h₁ → h₀ ← h₂ is ω-liftable, with N = N(h₁, n) + N(h₂, n) + N(h₀, n + 1). This is the same argument as 4: lift the two points separately, then join their images by a lift along D h₀.
+
+**The base.** Let C^D_k(g) be g on the groupoids of maps out of the globe ⟦D_k⟧, and let C^∂_k(g) be g on the groupoids of maps out of ∂D_k.
+- *(lifting).* Dⁿ(C_k f) ≃ gap_n(C_k f) is liftable by σ_{k,n}, so C_k f is ω-liftable with N = 1.
+- *(detection).* C_k(f) ≃ Core(Aᵏ f), and Core commutes with D. So Dⁿ C_k f ≃ Core(Dⁿ Aᵏ f), and Dⁿ Aᵏ f ≼ f by composite squares, whose comparison inverses are kernel terms built from κ_A and κ_D. Then 2 applies over the cover, so N = 1.
+- *Globes.* ⟦D_k⟧ is a retract of Q_k, by Prop. 5 of `cubes-in-place-of-disks.md`. So C^D_k f is a retract of C_k f and is ω-liftable by 3, with N = 1.
+- *Boundaries.* ∂D₀ = ∅, so C^∂_0 f is the identity of ⊤. ∂D_{k+1} is two copies of D_k glued along ∂D_k, so C^∂_{k+1} f is the map of pullbacks of C^D_k f → C^∂_k f ← C^D_k f. By 5 and induction, it is ω-liftable, with
+  ```
+  N^∂(0, n) = 0,      N^∂(k+1, n) = 2 + N^∂(k, n+1),      so  N^∂(k, n) = 2k.
+  ```
+
+**The boundary map.** The inclusion ∂D_k → D_k gives a square from C^D_k f to C^∂_k f. Its gap map is
+```
+R_k(f) : C^D_k(E) → C^D_k(B) ×_{C^∂_k(B)} C^∂_k(E).
+```
+A point of the target is a closed k-cell c of B, a closed boundary ℓ in E, and an identification h of f ∘ ℓ with ∂c. By 4, R_k(f) is liftable with N = 1 + 2k.
+
+**The clause.** Let c be a closed canonical k-cell of B.
+1. *Faces.* Recursively compute c⁻¹ at the two (k − 1)-faces of c, each together with its d-component, an identification of its image with the face. By induction (step 3) these values agree exactly on the common boundary, and so do their d-components. So they form a point ℓ of C^∂_k(E) and an identification h in C^∂_k(B).
+2. *Lift.* Lift (c, ℓ, h) along R_k(f). This gives a k-cell x of E and an identification (δ, ε, ω) of R_k(x) with (c, ℓ, h). Here δ : f ∘ x ≡ c, ε : ∂x ≡ ℓ, and ω relates ∂δ to h along ε.
+3. *Contract.* By (coh′) over a context with ≡-cells, contracted (sheet §4; `kernel-soundness.md` S.2, Lemmas V and W), a based identification can be contracted. Contract ε: this gives x′ with ∂x′ = ℓ as terms, so the cell type is right. Contract ω, one dimension up in C^D_k(B): this gives δ′ : f ∘ x′ ≡ c with ∂δ′ = h as terms. Return c⁻¹(c) := x′, with d-component δ′. *How the contraction is evaluated.* ε and ω are not cells between parallel cells: their components at the faces of ∂D_k have different boundaries. So step 3 is not a single whiskering. It is the transport "families are invariant under paths" for the family "k-cells with boundary ℓ", at the closed identification ε, and then the same at ω. This is a contracted (coh′) term, with ε and ω substituted at its contracted variables. That is the case `canonicity-algorithm.md` (fragment, closed cells c : t ≡ u) treats: closed ≡-cells enter only as entries at contracted variables, and need no value of their own. Internally, the contraction runs down the faces of ∂D_k, lowest dimension first. That is the face tower, done once by the kernel's own transport and not by hand.
+
+Points are the case k = 0: ∂D₀ = ∅, so step 1 is empty, step 2 is the point clause, and step 3 does nothing.
+
+**Termination and cost.** Step 2 makes 1 + 2k σ calls and finitely many evaluations of kernel terms. Step 3 evaluates contracted coherences, whose clause the evaluator already has (`canonicity-new-kernel-assembled.md`, the (coh′) rows). Step 1 recurses only to strictly smaller dimension. So the clause terminates at every closed cell. With memoisation of the faces it makes at most Σ_{j ≤ k} 2 · (1 + 2j) calls; without it, at most 2^{k+1}(1 + 2k). It is reducible: x′ lies over c by δ′. It agrees with the semantic inverse up to ≡, because lifts along an equivalence are unique.
+
+*Why this is uniform.* The only facts about dimension that it uses are ∂D_{k+1} = D_k ⊔_{∂D_k} D_k, and that D_k is a retract of Q_k. Everything else is the closure Lemma L, which does not mention k.
+
+*The examples above.* At k = 1, step 2 is the free lift together with the two D-lifts at the ends, and step 3 is the composite |θ₀|⁻¹ ; x ; |θ₁|. At k = 2 the "corrections" are the D-lifts of N^∂(1, 1) = 2 inside the gap map. The same clause run on cubes instead of globes gives the face tower that was written there first.
+
 
 ## 5. The second form, (lifting)
 
@@ -92,7 +139,7 @@ This is a k-cube of E over c, the *free lift*. It costs one call to the point cl
 
 - **Soundness in C and D.** The premise says that every Dⁿ(C_k f) is a cover. By Whitehead for spaces (R-1, R-2), each C_k f is an equivalence. Cubes detect (§1), so f is invertible. This is the same argument as §1 with the squares already unwound. ✓
 - **Gluing.** The premise is one cover in Gl. The one-way argument of §2 applies unchanged. The comparisons are K1 for Core, and G preserving the cotensors by Q_k and by the spheres S_n. These are weighted limits, so G-1 gives them. ✓
-- **Evaluation.** The clause of §3 with σ_{k,n} in place of the squares:
+- **Evaluation.** The clause of §3.1 holds with base N = 1 from σ_{k,n} directly. In the earlier form: the clause of §3 with σ_{k,n} in place of the squares:
   - the free lift of a k-cube c is σ_{k,0}(c);
   - the comparison of a j-face is σ_{j,1};
   - the corrections at level m are σ_{j,m}.
@@ -116,7 +163,7 @@ This is a k-cube of E over c, the *free lift*. It costs one call to the point cl
 
 | Item | Owner |
 |---|---|
-| A reader for §§3 and 5, above all the canonical points of M and the tower at k = 2 | the coordinator is asked to name one |
+| A reader for §§3, 3.1 and 5: above all the canonical points of M, Lemma L 4, and the double contraction in step 3 of §3.1 | the coordinator is asked to name one |
 | The rule rows of `kernel-soundness.md` S.2, `kernel-coverage.md`, `canonicity-algorithm.md` and `decidability-new-kernel.md`, once the sheet adopts a form | this thread (the rows are written in §6, so it is a copy) |
 | The same premise in Rocq | "Move the formalization to Rocq" |
 | The equivalence proofs (§§2–4 of the companion) and the design case | "Check the strict inner interchange proof" |

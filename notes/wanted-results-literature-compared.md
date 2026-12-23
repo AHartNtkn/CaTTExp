@@ -373,7 +373,7 @@ All sources are objects over the context, so this is a first signature. For n-ca
 |---|---|---|---|
 | H1 | Structure identity principle: isomorphic structures satisfy the same statements | derivable | For one kind of structure at a time: induction along ≡, and descent for the family of structures |
 | H2 | Semisimplicial types, and Segal-type definitions of ∞-categories inside the theory | **unknown** | The definition can be stated, by a family over the opposite of Δ (A23). That a Segal family with completeness comes from an object: §2.5 |
-| H3 | ∞-groupoids and ∞-categories as internal coinductive structures (opetopic types) | **unknown** | The definition is a last structure. Missing: a Segal family from an opetopic one. After that, Theorem B of `objects-from-homs.md` gives the category |
+| H3 | ∞-groupoids and ∞-categories as internal coinductive structures (opetopic types) | **unknown** in the kernel, true in spaces | The definition is a last structure. Missing: a Segal family from an opetopic one. In spaces it exists ([`opetopic-structures-are-algebras.md`](opetopic-structures-are-algebras.md), unread), by a recursion that could be done in the kernel for truncated families. After that, Theorem B of `objects-from-homs.md` gives the category |
 | H4 | Homotopy-coherent diagrams of any finite or infinite shape | derivable | Maps out of the free object on the shape. An infinite shape is a family of cells over ℕ |
 | H5 | Models of a theory in a category; categorical semantics of type theory (CwFs, comprehension categories) | derivable | As definitions, for a given category |
 | H6 | Comprehension bicategories: semantics of directed type theory | derivable | As definitions, in dimension 2 |

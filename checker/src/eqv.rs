@@ -96,8 +96,104 @@ impl Checker {
     pub fn eq_coh(&mut self, u: TmId, v: TmId) -> R<TmId> {
         let tu = self.infer(u)?;
         let want = self.st.arr(tu, u, v);
-        let k = self.fill(want)?;
+        let k = match self.fill(want) {
+            Ok(k) => k,
+            Err(e) => self.fill_generalized(u, v).map_err(|e2| format!("{} (generalized: {})", e, e2))?,
+        };
         let t = self.st.tm(Tm::Path(k, Wit::Coh, false));
+        self.checked(t)
+    }
+
+    /// Fill u → v with every (ind) node of u, v (and of their boundaries)
+    /// replaced by a variable of its type, then put the nodes back. The
+    /// filler does not read ind nodes; a coherence does not care what its
+    /// arguments are.
+    fn fill_generalized(&mut self, u: TmId, v: TmId) -> R<TmId> {
+        let mut atoms: Vec<TmId> = vec![];
+        let mut seen = std::collections::HashSet::new();
+        let mut stack = vec![u, v];
+        while let Some(t) = stack.pop() {
+            if !seen.insert(t) {
+                continue;
+            }
+            if matches!(self.st.tmd(t), Tm::EqInd(..)) {
+                atoms.push(t);
+                let ty = self.infer(t)?;
+                let (mut ks, mut tys) = (vec![], vec![ty]);
+                while let Some(y) = tys.pop() {
+                    crate::stats::ty_children(&self.st, y, &mut ks, &mut tys);
+                }
+                stack.extend(ks);
+                continue;
+            }
+            let (mut ks, mut tys) = (vec![], vec![]);
+            crate::stats::children(&self.st, t, &mut ks, &mut tys);
+            stack.extend(ks);
+        }
+        if atoms.is_empty() {
+            return Err("nothing to generalize".into());
+        }
+        let mut dims = vec![];
+        for &a in &atoms {
+            let ty = self.infer(a)?;
+            dims.push((self.st.ty_dim(ty), a));
+        }
+        dims.sort();
+        let mut memo = std::collections::HashMap::new();
+        let mut back = std::collections::HashMap::new();
+        for (_, a) in dims {
+            let ty = self.infer(a)?;
+            let gty = self.st.map_ty(ty, 0, &mut |_, _, _| None, &mut memo);
+            let v = self.st.fresh_var("g", gty, Marks::default());
+            let vt = self.st.var(v);
+            memo.insert((a, 0), vt);
+            back.insert(v, a);
+        }
+        let u2 = self.st.map_tm(u, 0, &mut |_, _, _| None, &mut memo);
+        let v2 = self.st.map_tm(v, 0, &mut |_, _, _| None, &mut memo);
+        let tu = self.infer(u2)?;
+        let want = self.st.arr(tu, u2, v2);
+        let k = self.fill(want)?;
+        let mut m2 = std::collections::HashMap::new();
+        Ok(self.st.subst_tm(k, &back, &mut m2))
+    }
+
+    /// f ≡ f ; 1_y for any cell f : x → y, by the coherence ru′ on the disk
+    pub fn eq_runit(&mut self, f: TmId) -> R<TmId> {
+        let tf = self.infer(f)?;
+        let (tb, x, y) = self.arr_parts(tf, "runit")?;
+        let k = self.st.ty_dim(tb);
+        let name: &'static str = Box::leak(format!("ru'{}", k).into_boxed_str());
+        let h = match self.canon.get(name) {
+            Some(&h) => h,
+            None => {
+                let mut es = self.sphere(k);
+                let tk = self.kcell_ty(k);
+                let (a, b) = (self.st.lvl(2 * k), self.st.lvl(2 * k + 1));
+                let fa = self.st.arr(tk, a, b);
+                es.push(Entry { ty: tk, marks: Marks::default() });
+                es.push(Entry { ty: tk, marks: Marks::default() });
+                es.push(Entry { ty: fa, marks: Marks::default() });
+                let fv = self.st.lvl(2 * k + 2);
+                let hc = self.canon[["comp0", "comp1", "comp2", "comp3"].get(k as usize).ok_or("dimension too high")?];
+                let hi = self.canon[["id0", "id1", "id2", "id3"].get(k as usize).ok_or("dimension too high")?];
+                let mut si: Vec<TmId> = (0..2 * k).map(|j| self.st.lvl(j)).collect();
+                si.push(b);
+                let ib = self.st.tm(Tm::Coh(hi, si));
+                let mut sc: Vec<TmId> = (0..2 * k).map(|j| self.st.lvl(j)).collect();
+                sc.extend([a, b, fv, b, ib]);
+                let fi = self.st.tm(Tm::Coh(hc, sc));
+                let fty = self.st.arr(fa, fv, fi);
+                let h = self.mk_head(es, fty, "ru'");
+                self.check_head(h)?;
+                self.canon.insert(name, h);
+                h
+            }
+        };
+        let mut sig = self.sphere_args(tb);
+        sig.extend([x, y, f]);
+        let kt = self.st.tm(Tm::Coh(h, sig));
+        let t = self.st.tm(Tm::Path(kt, Wit::Coh, false));
         self.checked(t)
     }
 
@@ -118,9 +214,7 @@ impl Checker {
         // the base, at k = refl_y
         let s1 = self.eq_trans_refl(c)?;
         let s1 = self.eq_ap(s1, &mut |ck, t| ck.eqv_abs(t))?;
-        let iy = self.id(y)?;
-        let cid = self.comp(ac, iy)?;
-        let s2 = self.eq_coh(ac, cid)?;
+        let s2 = self.eq_runit(ac)?;
         let ar = self.abs_refl(y)?;
         let ar = self.eq_sym(ar)?;
         let s3 = self.eq_ap(ar, &mut |ck, t| ck.comp(ac, t))?;
@@ -279,13 +373,13 @@ impl Checker {
                         (Err(e), _) | (_, Err(e)) => Err(e),
                     };
                 }
-                if is(self, "whiskL") {
+                if false && is(self, "whiskL") {
                     // whiskL(f, α), α : g → h
                     let (f, al) = (g[2], g[6]);
                     let ia = self.inv_ev(al)?;
                     return self.inv_functor(al, ia, &mut |ck, x| ck.comp(f, x), &mut |ck, x| ck.whisk_l(f, x));
                 }
-                if is(self, "whiskR") {
+                if false && is(self, "whiskR") {
                     let (al, hh) = (g[4], g[6]);
                     let ia = self.inv_ev(al)?;
                     return self.inv_functor(al, ia, &mut |ck, x| ck.comp(x, hh), &mut |ck, x| ck.whisk_r(x, hh));
@@ -327,6 +421,9 @@ impl Checker {
             Ok(_) => a.0 += 1,
             Err(e) => {
                 a.1 += 1;
+                if std::env::var("KCHECK_EQV_DEBUG").is_ok() {
+                    eprintln!("eqv-audit: {}: {}", self.pp(t), e);
+                }
                 let key: String = e.chars().take(90).collect();
                 *a.2.entry(key).or_insert(0) += 1;
             }
@@ -385,14 +482,62 @@ impl Checker {
         let tt = self.infer(t)?;
         let (tb, s_, t_) = self.arr_parts(tt, "OP-inv")?;
         let Some(i) = pick else {
-            // every top an identity: κ : S → T, and κ ≡ h[σ]
-            let k = self.fill(tt)?;
+            // every top an identity: κ : S → T, and κ ≡ h[σ]. Both are
+            // found in h's own context, at variables, and then instantiated.
+            let _ = (tb, s_, t_);
+            let mut xs: Vec<TmId> = vec![];
+            for e in &es {
+                let ty = self.st.inst_ty(e.ty, &xs);
+                let v = self.st.fresh_var("x", ty, Marks::default());
+                xs.push(self.st.var(v));
+            }
+            let mut sx = xs.clone();
+            for &j in &tops {
+                if let Tm::Coh(..) = self.st.tmd(sig[j]) {
+                    // σ(x) = 1 on σ(src x): x ↦ 1_src, tgt x ↦ src x
+                    if let Ty::Arr(_, a, b) = self.st.tyd(es[j].ty).clone() {
+                        if let (Tm::Lvl(a), Tm::Lvl(b)) = (self.st.tmd(a).clone(), self.st.tmd(b).clone()) {
+                            sx[b as usize] = sx[a as usize];
+                        }
+                    }
+                }
+            }
+            // rebuild in order, so that each entry's type is over the new values
+            let mut sx2: Vec<TmId> = vec![];
+            for j in 0..n {
+                let is_top_id = tops.contains(&j) && matches!(self.st.tmd(sig[j]), Tm::Coh(..));
+                if is_top_id {
+                    if let Ty::Arr(_, a, _) = self.st.tyd(es[j].ty).clone() {
+                        if let Tm::Lvl(a) = self.st.tmd(a).clone() {
+                            let ia = self.id(sx2[a as usize])?;
+                            sx2.push(ia);
+                            continue;
+                        }
+                    }
+                }
+                sx2.push(sx[j]);
+            }
+            let tx = self.st.tm(Tm::Coh(h, sx2));
+            let ttx = self.infer(tx).map_err(|e| format!("OP-inv base: {}", e))?;
+            let kx = self.fill(ttx).map_err(|e| format!("OP-inv base: {}", e))?;
+            let tkx = self.infer(kx)?;
+            let want = self.st.arr(tkx, kx, tx);
+            let k2x = self.fill(want).map_err(|e| format!("OP-inv base: {}", e))?;
+            let mut back = std::collections::HashMap::new();
+            for (j, x) in xs.iter().enumerate() {
+                if let Tm::Var(v) = self.st.tmd(*x).clone() {
+                    back.insert(v, sig[j]);
+                }
+            }
+            let mut m = std::collections::HashMap::new();
+            let k = self.st.subst_tm(kx, &back, &mut m);
+            let k2 = self.st.subst_tm(k2x, &back, &mut m);
             let c = self.st.tm(Tm::Path(k, Wit::Coh, false));
             self.infer(c).map_err(|e| format!("OP-inv base: {}", e))?;
             let po = self.st.tm(Tm::Path(k, Wit::Coh, true));
-            let kh = self.eq_coh(k, t).map_err(|e| format!("OP-inv base: {}", e))?;
+            let kh = self.st.tm(Tm::Path(k2, Wit::Coh, false));
+            self.infer(kh).map_err(|e| format!("OP-inv base: {}", e))?;
             let d = self.eq_trans(po, kh)?;
-            let _ = (tb, s_, t_);
             return self.inv_check(t, (c, d));
         };
         let (gs, gt) = match self.st.tyd(es[i].ty).clone() {

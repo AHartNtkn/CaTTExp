@@ -147,7 +147,7 @@ impl Checker {
     // ---------------------------------------------------------------
     // Canonical coherence heads used in the types of DES and BREP.
 
-    fn kcell_ty(&mut self, k: u32) -> TyId {
+    pub(crate) fn kcell_ty(&mut self, k: u32) -> TyId {
         if k == 0 {
             return self.st.star;
         }
@@ -162,7 +162,7 @@ impl Checker {
     pub fn sphere_pub(&mut self, k: u32) -> Vec<Entry> {
         self.sphere(k)
     }
-    fn sphere(&mut self, k: u32) -> Vec<Entry> {
+    pub(crate) fn sphere(&mut self, k: u32) -> Vec<Entry> {
         let mut es = vec![];
         for i in 0..k {
             let t = self.kcell_ty(i);

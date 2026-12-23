@@ -42,9 +42,9 @@ Proof. apply kernel_writes. Qed.
 
 (* (H), at the strict test: a plain row of the kernel whose index has a Δ of
    variables only, every cell in the last gap, and an A with coherence heads all
-   the way down, is the globular row. Open; without the condition on Δ it is false
+   the way down, and whose premises are typed, is the globular row. Open; without the condition on Δ it is false
    (Core/KernelDualExamples.v). *)
-Hypothesis kernel_reads : forall ix r, negb true || wm_data rule same true ix = true -> term_rows H T (rule plain_name) ix = Some r -> coh_rows rule same plain_name ix = Some r.
+Hypothesis kernel_reads : forall ix r, negb true || wm_data rule same true ix = true -> term_rows H T (rule plain_name) ix = Some r -> ok_all H T (given r) -> coh_rows rule same plain_name ix = Some r.
 
 Theorem kernel_plain_image ix r : term_rows H T (rule plain_name) ix = Some r -> wm_data rule same true ix = true -> deep_index rule same plain_name ix = true ->
   ok_all H T (given r) -> ok_all H T (map (map_premise dual) (given r)) ->

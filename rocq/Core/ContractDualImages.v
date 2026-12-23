@@ -35,7 +35,7 @@ Local Notation mixed_ty := (mixed_ty cell same). Local Notation mixed_tm := (mix
    has the Δ and A of its index ([row_parts]). *)
 Section Read.
 Context (strict : bool).
-Hypothesis reads : forall ix r, negb strict || wm_data cell same strict ix = true -> term_rows K T (cell plain_name) ix = Some r -> coh_rows cell same plain_name ix = Some r.
+Hypothesis reads : forall ix r, negb strict || wm_data cell same strict ix = true -> term_rows K T (cell plain_name) ix = Some r -> ok_all K T (given r) -> coh_rows cell same plain_name ix = Some r.
 Hypothesis writes : forall c ix r, coh_rows cell same c ix = Some r -> deep_index cell same c ix = true -> term_rows K T (cell c) ix = Some r.
 Hypothesis row_parts : forall ix r, term_rows K T (cell plain_name) ix = Some r -> arity r = arity_of ix /\ result r = result_of ix.
 
@@ -163,7 +163,7 @@ Qed.
 Lemma pattern_last P b B : ok_tm P b B -> is_pattern cell same P b = true -> wm_tm cell same strict b = true -> last_gaps B = true.
 Proof.
   intros d pat wb. destruct b as [| |c ix s]; try discriminate pat. change (is_plain cell same c && (wm_sub cell same strict s && (negb strict || wm_data cell same strict ix)) = true) in wb. apply andb_true_iff in wb as [_ wb]. apply andb_true_iff in wb as [_ hd]. unfold is_pattern, is_plain in pat. apply andb_true_iff in pat as [pat _]. apply (same_name_sound K T) in pat. subst c.
-  inversion d as [| |? ? ? r ? found _ _]; subst. apply (reads _ _ hd) in found. rewrite last_subst. unfold coh_rows in found.
+  inversion d as [| |? ? ? r ? found all _]; subst. apply (reads _ _ hd) in found; [|exact all]. rewrite last_subst. unfold coh_rows in found.
   destruct ix as [|D [|? ?] [| |A [|G0 [|? ?] [| |A0 [| | | |keep [| | | |]]| |]| | |]| |]| | |]; try discriminate found. cbn [coh_rows_with] in found. destruct (full_contraction cell D) as [[[G k] l]|]; [|discriminate]. destruct (_ && _) eqn:tests; [|discriminate]. injection found as <-. cbn [result].
   apply andb_true_iff in tests as [_ tests]. apply andb_true_iff in tests as [_ tests]. apply andb_true_iff in tests as [e tests]. apply (eqb_sound K same (same_name_sound K T)) in e.
   do 5 (apply andb_true_iff in tests as [_ tests]). unfold side in tests. apply andb_true_iff in tests as [l_ _]. now rewrite <- e, last_subst in l_.

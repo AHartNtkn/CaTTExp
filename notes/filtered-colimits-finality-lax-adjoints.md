@@ -182,20 +182,21 @@ The full sub-objects have the cells of dimension 1 and 2 of the whole objects. S
 
 ### 3.3 With all modifications as 2-cells
 
-*2026-12-23, **unread**. This is Theorem 4.3.6 of [arXiv:2404.03971](https://arxiv.org/abs/2404.03971).* C is a 2-category and A any object. Now Lax(A, C)ʳ is L_S for L := A\C and S the arrows whose components are right adjoints, and Oplax(A, C)ˡ is L_S for L := C/A and S the arrows whose components are left adjoints (Theorem A of `objects-from-homs.md`). Their 2-cells are all modifications.
+*2026-12-23. Read (`reviews/mates-with-modifications-and-span-fibres-check-2026-12-23.md`): step 3 is right, the duals are corrected there (O-2), and one gap is left, that E_• is one family of categories over Δ (O-3 there, with a route). This is Theorem 4.3.6 of [arXiv:2404.03971](https://arxiv.org/abs/2404.03971).* C is a 2-category and A any object. Now Lax(A, C)ʳ is L_S for L := A\C and S the arrows whose components are right adjoints, and Oplax(A, C)ˡ is L_S for L := C/A and S the arrows whose components are left adjoints (Theorem A of `objects-from-homs.md`). Their 2-cells are all modifications.
 
-**The dual that reverses 1-cells and 2-cells.** For a 2-category P let P^♯ be the object of the Segal family n ↦ P/[n]ᵒᵖ with the vertices in Core(P), by Theorem C of [`segal-families-by-modules.md`](segal-families-by-modules.md). A map W → P/[n]ᵒᵖ is a map from W ⊗ [n]ᵒᵖ, with W *before* the chain. So P^♯(x, y) consists of the arrows y → x, and as the square of W ⊗ I runs against that of I ⊗ W, its 2-cells are those of P backwards. No object of opposites of categories is needed for this.
+**The two duals.** The nerve of a 2-category P is n ↦ P/[n], with the vertices in Core(P): its W-points are maps from W ⊗ [n], with W *before* the chain (`segal-families-by-modules.md` §4). By Theorem C of [`segal-families-by-modules.md`](segal-families-by-modules.md) there are also
+- **Pᵒᵖ**, the object of the Segal family n ↦ P/[n]ᵒᵖ. Its arrows x → y are the arrows y → x of P, and its 2-cells are those of P.
+- **Pᶜᵒ**, the object of the Segal family n ↦ [n]\P, with W *after* the chain. The square of [n] ⊗ W runs against that of W ⊗ [n], so its arrows are those of P, and its 2-cells are those of P backwards.
 
-> **Theorem 15.** (Lax(A, C)ʳ)^♯ ≃ Oplax(A, C)ˡ, by the identity on objects, the adjoint of each component on arrows, and mates on modifications.
+> **Theorem 15.** (Lax(A, C)ʳ)ᵒᵖ ≃ (Oplax(A, C)ˡ)ᶜᵒ, by the identity on objects, the adjoint of each component on arrows, and mates on modifications. So Lax(A, C)ʳ is Oplax(A, C)ˡ with 1-cells and 2-cells reversed.
 
 *Proof.* Let G be the groupoid of maps A → C. By Theorems C and D of the module note it is enough to give an equivalence of the two nerves over Δ, with vertices in G. Take L_n, R_n and E_n as in §3.2.
-1. *The nerve of Oplax(A, C)ˡ.* A map W → [n]\(C/A) is a map [n] ⊗ W ⊗ A → C, that is W ⊗ A → [n]\C. So the W-points of the nerve over (F₀, …, F_n) in Gⁿ⁺¹ are the maps W ⊗ A → L_n over (F_i) : A → Cⁿ⁺¹.
-2. *The nerve of (Lax(A, C)ʳ)^♯.* A map W → (A\C)/[n]ᵒᵖ is a map A ⊗ W ⊗ [n]ᵒᵖ → C, that is A ⊗ W → C/[n]ᵒᵖ. So the W-points over (F_i) are the maps A ⊗ W → R_n over (F_i).
+1. *The nerve of (Oplax(A, C)ˡ)ᶜᵒ.* A map W → [n]\(C/A) is a map [n] ⊗ W ⊗ A → C, that is W ⊗ A → [n]\C. So the W-points of the nerve over (F₀, …, F_n) in Gⁿ⁺¹ are the maps W ⊗ A → L_n over (F_i) : A → Cⁿ⁺¹.
+2. *The nerve of (Lax(A, C)ʳ)ᵒᵖ.* A map W → (A\C)/[n]ᵒᵖ is a map A ⊗ W ⊗ [n]ᵒᵖ → C, that is A ⊗ W → C/[n]ᵒᵖ. So the W-points over (F_i) are the maps A ⊗ W → R_n over (F_i).
 3. *The order of A and W does not matter here.* In 1 and 2 the mixed cells of W and A lie over degenerate cells of Cⁿ⁺¹. A 2-cell of [n]\C over a pair of 2-cells of the vertices is a path between 2-cells of C, since C is a 2-category. So a 2-cell of L_n over invertible 2-cells is invertible, and all cells of dimension 3 or more are invertible anyway. The same holds for R_n. So the mixed cells are inverted, and by (prod) the points of 1 are the maps W × A → L_n over (F_i), and those of 2 are the maps A × W → R_n over (F_i).
 4. *Comparison.* By §3.2, L_n ← E_n → R_n are equivalences over Cⁿ⁺¹ and natural over Δ. So the families of 1 and 2 are equivalent over Δ, both to W ↦ {maps A × W → E_n over (F_i)}. ∎
 
 - *Why Theorem 13 already had the 2-cells.* Its equivalences E° → L° and E° → R° are of objects. A vertical arrow of L° over fixed ends is a cell l′ → l and one of R° is a cell r → r′. So the reversal of modifications is in the step from I ⊗ W to W ⊗ I.
-- *Without adjoints* the same steps 1 to 3 say what Lax(A, C)^♯ is: its homs are the modifications read in C/I and not in I\C.
 
 ## 4. Recognition
 

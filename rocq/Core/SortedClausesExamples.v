@@ -26,6 +26,8 @@ Local Abbreviation typed := (typed_with K T comparable surface G).
 Lemma T_in t A : checks K T 40 G t A = true -> typed t A.
 Proof. intros h. constructor. apply T_tm. exact (snd (checks_sound K T 40 G t A h)). Qed.
 Local Ltac kernel := cbv beta; apply T_in; vm_compute; reflexivity.
+Lemma G_ok : context_with K T comparable surface G.
+Proof. constructor. apply T_ctx. exact (fst (checks_sound K T 40 G (v 2) (E.e (v 0) (v 1)) eq_refl)). Qed.
 Lemma at_x : word E.rule_ G x. Proof. now apply word_variable. Qed.
 Lemma at_c : word E.rule_ G c. Proof. now apply word_variable. Qed.
 Lemma at_d : word E.rule_ G d. Proof. now apply word_variable. Qed.
@@ -34,7 +36,7 @@ Lemma unit_c : composable 0 (refl_cell x) c. Proof. cbv; auto. Qed.
 Lemma by_words a b : sorted_over K E.rule_ (typed_with K T comparable surface) G a b -> surface (snd a) (snd b).
 Proof.
   intros e. rewrite <- (proj1 (proj2 (subst_ids 5)) (snd a)), <- (proj1 (proj2 (subst_ids 5)) (snd b)).
-  apply surface_fixed. now apply (clause_sorted _ _ _ _ _ _ G).
+  apply surface_fixed. apply (clause_sorted _ _ _ _ _ _ _ G); [exact G_ok|exact e|reflexivity].
 Qed.
 (* refl_x · c ≈ c *)
 Lemma unit_law : surface (snd (join 0 (refl_cell x) c)) (snd c).
@@ -64,7 +66,7 @@ Proof.
   { apply approx_next with (snd c); [kernel|apply step_clause, unit_law|constructor; kernel]. }
   assert (good : checks K T 40 G unitor ends = true) by (vm_compute; reflexivity).
   destruct (checks_sound K T 40 G unitor ends good) as [g t].
-  pose proof (clause_plain K T (fun _ _ _ => False) E.rule_ (typed_with K T comparable surface) (approx K T surface comparable) false G
+  pose proof (clause_plain K T (fun _ _ _ => False) E.rule_ (context_with K T comparable surface) (typed_with K T comparable surface) (approx K T surface comparable) false G
     (E.e (v 0) (v 1)) (snd (join 0 (refl_cell x) c)) (snd c)) as clause.
   destruct (contraction E.rule_ all G) as [[[G0 k] keep]|] eqn:here; [|vm_compute in here; discriminate].
   assert (form : unitor = former (E.rule_ plain_name) (index G ends G0 (subst_ty ends k) keep) (ids 5)).

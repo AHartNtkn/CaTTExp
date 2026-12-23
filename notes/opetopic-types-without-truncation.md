@@ -1,6 +1,6 @@
 # Opetopic types without truncation, and Whitehead's theorem
 
-*2026-12-23, ledger S125-H3, at the coordinator's request. Thread "Check the strict inner interchange proof". Argument level, by hand, **read** (`reviews/opetopic-types-without-truncation-check-2026-12-23.md`): it holds, Theorem 7 included, with W-1, W-2, L-1 and N-1 there written in. It uses [`free-operads-and-slices.md`](free-operads-and-slices.md) and [`opetopic-tower-of-a-category.md`](opetopic-tower-of-a-category.md), which are unread too, and the models of [`whitehead-and-cells.md`](whitehead-and-cells.md), which is read. No rule is proposed.*
+*2026-12-23, ledger S125-H3, at the coordinator's request. Thread "Check the strict inner interchange proof". Argument level, by hand, **read** (`reviews/opetopic-types-without-truncation-check-2026-12-23.md`): it holds, Theorem 7 included, with W-1, W-2, L-1 and N-1 there written in. It uses [`free-operads-and-slices.md`](free-operads-and-slices.md) and [`opetopic-tower-of-a-category.md`](opetopic-tower-of-a-category.md), which are read too, and the models of [`whitehead-and-cells.md`](whitehead-and-cells.md), which is read. No rule is proposed.*
 
 ## 0. Outcome
 

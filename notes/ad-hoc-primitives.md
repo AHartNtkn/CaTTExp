@@ -153,8 +153,10 @@ This is the same defect that (coh-β) repairs for the coherence rule, and the re
 
 *Proof.* Say the direction is *first*.
 1. (nat) at the terms that make up [–], with (unit), gives for each morphism h a cell k(h) : h ≡ [σ] of morphisms.
-2. Let ℓ : h ≡ h′ be a cell of morphisms. The entries (h′, ℓ) contract: the map h′ goes with the cell ℓ_X, and each cell h′_d goes with ℓ_d. This is a contraction of the coherence rule. At h′ = h and ℓ = 1 the type ℓ ≡ k(h) ; k(h′)⁻¹ becomes 1 ≡ k(h) ; k(h)⁻¹, which is an instance of a coherence, with the cell k(h) for a variable. So there is W(ℓ) : ℓ ≡ k(h) ; k(h′)⁻¹.
-3. Two cells ℓ, ℓ′ with the same ends are joined by W(ℓ) ; W(ℓ′)⁻¹. For the next level contract (ℓ′, m : ℓ ≡ ℓ′) in the same way, with W in place of k. And so on. ∎
+2. Let ℓ : h ≡ h′ be a cell of morphisms. We want W(ℓ) : ℓ ≡ k(h) ; k(h′)⁻¹. It is there for h′ = h and ℓ = 1, by a coherence with k(h) for a variable. The rest is the following remark, for the list of entries (h′, ℓ).
+   - *The list is made of pairs (y, c : w ≡ y).* The map h′ goes with ℓ_X, and h′_d with ℓ_d. For d the term w is not h_d but h_d composed with coherences, so the list does not contract to (h, 1) itself. (Gap found and repaired by "Rewrite the kernel summary sheet".)
+   - *A statement P(y, c) that holds at one point of such a list holds at every point.* For one pair: from (y₀, c₀) to (w, refl) contract (y, c) with p : P(y, c) as a later variable, and use it at (y₀, c₀, p₀). From (w, refl) to any (y, c) contract once more. For a longer list, move the pairs one after the other from the first to the last. The later pairs are variables too, so they are moved along. Each stays a point of its own pair, and it does not matter which.
+3. Two cells ℓ, ℓ′ with the same ends are joined by W(ℓ) ; W(ℓ′)⁻¹. For the next level use the remark for (ℓ′, m : ℓ ≡ ℓ′), with W in place of k. And so on. ∎
 
 This is the usual argument that a type with a centre and a contraction is contractible at every level. It is about cells of type ≡. A directed cell between maps out of U is a map into [⟦D¹⟧, A] or out of ⟦D¹⟧ ⊗ U, and the lemma applies to the structure given there.
 

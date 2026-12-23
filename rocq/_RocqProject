@@ -242,6 +242,8 @@ Core/ShapeTensorExamples.v
 Core/Telescope.v
 Core/FibData.v
 Core/FibDataExamples.v
+Core/InvertibleLift.v
+Core/CocartesianForm.v
 Core/Desc.v
 Core/DescExamples.v
 Core/CircleExamples.v

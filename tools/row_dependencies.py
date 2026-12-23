@@ -317,8 +317,8 @@ def check_acyclic():
 
 
 def derived_rows():
-    """The rows that the list counts as derived, from the table in its §0.1."""
-    lines = [l for l in LIST.read_text().splitlines() if l.startswith('| **Derived, ')]
+    """The rows that the list counts as derived and read, from the table in its §0.1."""
+    lines = [l for l in LIST.read_text().splitlines() if l.startswith('| **Derived, and read')]
     return [r for l in lines for r in re.findall(r'\b[A-H]\d+\b', l.split('|')[3])]
 
 

@@ -145,7 +145,7 @@ Definition tree_side (G0 : Ctx K) (A0 : Ty K) : bool := match A0 with
   | arr B s t | eqv B s t => coh_case G0 B s t
   | _ => false end.
 Definition tree_accept (G0 : Ctx K) (A0 : Ty K) : bool :=
-  globular_accept G0 A0 || tree_side G0 A0.
+  globular_half G0 A0 || tree_side G0 A0.
 Definition tree_extra (k : K) : bool := match k with mmh (mm_list _) | mmh (mm_psub _ _ _) => true | _ => false end.
 
 Definition tree_rows (k : K) (ix : Data K) : option (row K) := match k with

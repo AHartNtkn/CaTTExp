@@ -107,7 +107,7 @@ It is true in the reference model. It is also true in the model of `without-fibr
 | A structure moves along an equivalence that a user proved | a monoid along A ≃ B | Yes, with (eqv) |
 | Fully faithful and essentially surjective implies equivalence | a category and its skeleton | **O** |
 | The same, said as "equivalence on objects and on all homs" | | **O** |
-| A functor is an equivalence if it is one on cells of every dimension (Whitehead's theorem for ω-categories) | comparing two ω-categories given by generators, dimension by dimension | **O** when both are n-categories for a given n. In general it needs (cells) of `one-comparison-principle.md`, a new assumption that contains (gen) |
+| A functor is an equivalence if it is one on cells of every dimension (an ω-category is its cells) | comparing two ω-categories given by generators, dimension by dimension | **O** when both are n-categories for a given n. In general it needs (cells) of `one-comparison-principle.md`, a new assumption that contains (gen) |
 | A pseudo-natural transformation is invertible if its components are | | **O** |
 | A map of groupoids with contractible fibres is an equivalence | | Yes, with the fibres as a family |
 | An adjoint from a universal arrow at each object | free monoid on each set | **O**, **T** and **F** over a base that is not a groupoid. Derived, `wanted-rows-derivations.md` §3 (unread) |

@@ -1,6 +1,7 @@
 (* The coherence rule over contexts with invertible cells, and the operation (eqv)
-   (notes/drafts/spec-03-invertible-cells.md §3.2). They are proposed in place of
-   refl, ind and path of Core/Cells.v and are not in the spec yet.
+   (spec chapter 3 §3.2, sheet §4, notes/invertible-cells-by-coherence.md). They
+   replace refl, ind and path of Core/Cells.v, which stay until definitions and
+   the duality are done for these rows.
 
    A cell c : u ≡ y of a context Δ, with y a variable that u does not mention, is
    contracted by y := u, c := refl_u. What is left is a context Γ₀ and a

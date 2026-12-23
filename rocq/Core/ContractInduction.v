@@ -1,5 +1,5 @@
 (* Induction on t ≡ u from the coherence rule of Core/Contract.v
-   (notes/drafts/spec-03-invertible-cells.md, Proposition 3.3.1).
+   (spec chapter 3, Proposition 3.3.1).
 
    Θ is any context, a : B in it, and A a type of cells over Θ, y : B, c : a ≡ y,
    with any formers in it. From d : A[a, refl] the second form of the rule gives

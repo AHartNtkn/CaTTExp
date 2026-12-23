@@ -1,6 +1,6 @@
 # The marks of min and max from the other rules
 
-*2026-12-23, ledger E32, question (Q) of `primitive-rules.md` §2. Thread "Check the strict inner interchange proof". Argument level, **unchecked**. It would remove (CONN) from the kernel without bringing back (GLB).*
+*2026-12-23, ledger E32, question (Q) of `primitive-rules.md` §2. Thread "Check the strict inner interchange proof". Argument level. **Read, and not proved** (`reviews/derive-connections-check-2026-12-23.md`): Lemma 4, step 1 fails as argued, so (CONN) stays. **The theorem is withdrawn by its author** (`without-fibration-types.md` §2). Lemmas 1, 2 and Corollary 3 are correct. It would remove (CONN) from the kernel without bringing back (GLB).*
 
 ## 0. Result
 

@@ -20,6 +20,7 @@ The notes in this folder are **live**: the spec, a proof we rely on, the checker
 - [`connection-marks.md`](connection-marks.md): the marks mix(I \| I) of min and max derived, with (GLB-Σ) on both sides (S90(o); unchecked).
 - [`primitive-rules.md`](primitive-rules.md): every rule still primitive in the kernel, each with a derivation, a model, or "unknown"; (GLB) on the left and (A1) derived (E32; unchecked).
 - `g-abs-uses.md`: every use of (G-abs), and what can replace it: a lemma on monic maps to a groupoid, or one mark rule (unchecked).
+- [`without-fibration-types.md`](without-fibration-types.md): which derived rules survive the removal of the fibration types, which are open, and a model that shows which need a test at points (E28; unchecked).
 - [`derive-connections.md`](derive-connections.md): the marks of min and max derived without (CONN) and without (GLB) (E32; unchecked).
 - `g-abs-one-type-fibres.md`: a model where (G-abs) fails for a family of 1-types over ℕ and the other rules hold (unchecked).
 - [eq-pt-derivability.md](eq-pt-derivability.md): can (EQ-pt) be derived? Answered yes by `eq-pt-derivation.md`. Earlier: Checked: it is equivalent to the lifting condition (CF-1) for the map in question, and a counterexample reproduces itself on an explicit limit.
@@ -33,6 +34,8 @@ The notes in this folder are **live**: the spec, a proof we rely on, the checker
 - [cylinder-contraction.md](cylinder-contraction.md): the cylinder over any finite index is contracted inside the kernel, for (G) at Desc^μ (S66; argued, checked except §3.1).
 - [coh1-and-clock.md](coh1-and-clock.md): (S-coh₁) and `clock` derived from certificates and (CYL-ind) (E32; argued, unchecked).
 - [dj-from-transport.md](dj-from-transport.md): directed J at every level from (tr-lift) and (tr-cc), without coinduction on homs (S95, S58; checked, with Lemma N).
+- [invertible-cells-by-coherence.md](invertible-cells-by-coherence.md): one coherence rule over contexts with invertible cells, in place of refl, ind, comp, path and the witnesses; first pass over the rest of the kernel (S105; argued, unchecked; examples run by `tools/contractible-contexts/`).
+- [ad-hoc-primitives.md](ad-hoc-primitives.md): what is in the kernel because "no finite list can say it", because a list grew, or because another rule had to mention it, with what happens to each (S105).
 - [ind-without-marks.md](ind-without-marks.md): the induction rule for the cell type t ≡ u, for every form of its type, and which basic rules it needs (S101; argued, checked once).
 - [cylinder-induction.md](cylinder-induction.md): (CYL-ind), its coherences (C1)–(C5) in every dimension, opaque definitions, the comparison of evidence, and the rules it makes derivable.
 - [closed-binder-changes-under-binder.md](closed-binder-changes-under-binder.md): comparison cells for changes under a binder: body changes are (CYL-ind) over Γ, Δ followed by LIFT; changes of the bound telescope need a re-indexing rule.

@@ -88,6 +88,6 @@ R10, and through it T3's Q4, need Gl to carry the slot structure coherently. The
 
 ## 4. Checks still needed, in order
 
-1. Lemma P_𝒞, now written in two halves: the fragment, `probe-fragment.md` (PR 2744), and the normalization, `syn-pair-algebraic-gluing.md` §10 (PR 2751). Both were read once: the fragment is right, and §10 is not a proof yet (`reviews/lemma-p-normalization-check-2026-12-23.md`, N1–N7 to write in). Then "Find unbiased rules for the kernel" and one more reader. §9 as it stands was read twice, see the box at the top. On contexts with no directed cells, it should agree with Proposition U (PR 2715).
+1. Lemma P_𝒞, now written in two halves: the fragment, `probe-fragment.md` (PR 2744), and the normalization, `syn-pair-algebraic-gluing.md` §10 (PR 2751). Both were read once: the fragment is right, and §10 is not a proof yet (`reviews/lemma-p-normalization-check-2026-12-23.md`, N1–N7). The repairs are now written in and re-read (§7 of the review): no gap found apart from two short cases, M1 and M2, to write in. An independent reading of the repairs N2 and N3 is pending ("Prove the whole kernel sound"). §9 as it stands was read twice, see the box at the top. On contexts with no directed cells, it should agree with Proposition U (PR 2715).
 2. ~~`canonicity-without-marks.md` §8 (R12): one reading~~ done.
 3. W-1 and W-2 written into `hr-without-a-rule.md` by its author, then a short reading.

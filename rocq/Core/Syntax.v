@@ -1,8 +1,8 @@
 (* Syntax of the kernel without marks, for any table of formers.
 
    Types are ⋆, t →_A u, t ≡_A u (the invertible cells), and types that the
-   table declares: tformer k ix s, such as the type of cocartesian structures
-   on a map. Terms are variables, coherences and formers. refl, induction on ≡
+   table declares: tformer k ix s, such as the types of
+   multimaps. Terms are variables, coherences and formers. refl, induction on ≡
    and (path) are formers (Core/Cells.v).
 
    A former k⟨I⟩[σ] is a closed head applied to a substitution. The index I is

@@ -134,3 +134,14 @@ Part III treats Fib(S) as the space of fibrations. That needs the Fib data to be
 2. A second reader for §4's proof that τ_ℓ alone suffices. *Done 2026-12-22: correct* (`desc-by-construction-check-2026-12-22.md` §5).
 3. Agda and kcheck: F1 and F3. FULL and SUB: "Prove SUB's binder laws". BREP: "Encode BREP β on cells and telescopes". E11 is already owned.
 4. Conservativity with derived comparisons, item (c) of the note: still open there.
+
+## Second reading of §4 (2026-12-23, "Verify the repaired inner interchange proof")
+
+*The second reader asked for in ledger S83, by hand, argument level.* **Correct.** I redid each step.
+
+- *Step 1.* Uses naturality of η at η_a, then r applied to θ_a. Right.
+- *Step 2.* r(s) has source component i, and a map out of (x, 1_{px}) is determined by its source component. So r(s) ≅ η_a, which is `inv`, and it can be cancelled.
+- *Step 3.* This gives that both components of ρ_f are identities, so ρ_f is `inv`. It does not yet give ρ_f ≅ 1, and the text claims only the first. That is enough for step 4.
+- *Step 4.* GF ≅ 1 and FG an equivalence make G a two-sided inverse, so FG ≅ 1. At g = 1_{rz} this is τ_r.
+- *Contractibility.* r is a localisation, so End(r) ≃ End(1_A) by restriction along r, and restriction along ℓ gives the same. So (ε, τ_ℓ) is a point of a contractible space.
+- *The counterexample for a general r* is right: the source component argument of step 2 has no analogue there, since B has no arrows playing the part of 1_x.

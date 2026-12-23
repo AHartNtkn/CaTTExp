@@ -12,8 +12,14 @@ composite is a cut-j list over cut-k lists of bare holes, or a cut-k list of
 bare holes: a pasting chart). The script computes the reduced Z/2 homology of
 the order complex of D(w). The control drops the generalized vertices (cut-j
 lists with a cut-k list in a slot, other than single-slot whiskers), as in WD.
+
+An identity slot belongs to the vertex it sits in (E-1); it is not an input.
+Read as an input, [b ∘]_j(z *_k 1) has a disconnected fibre (26 trees,
+reduced H_0 of rank 8), because (U) then cannot act inside a vertex.
+
+Run: python3 dj_fibres.py [--check-bound]   (about 5 minutes)
 """
-import itertools, sys
+import itertools, sys, functools
 
 # ---- raw terms -------------------------------------------------------------
 # ('x', name) | ('U', entry) | ('J', items) items: ('e', b) or ('s', term)
@@ -93,33 +99,91 @@ def chartable(c, gen):
 
 # ---- enumeration of raw terms ------------------------------------------------
 
-def gen_terms(seg, ents, depth):
-    """Raw terms with leaves seg (in order); entries drawn from ents."""
+def ecount(t):
+    """Number of entry occurrences in a raw term."""
+    if t[0] in ('x', 'U'):
+        return 0
+    if t[0] == 'J':
+        return sum(1 if it[0] == 'e' else ecount(it[1]) for it in t[1])
+    return sum(ecount(c) for c in t[1])
+
+
+def width(t):
+    """Number of cut-k components t has after full distribution."""
+    if t[0] == 'x':
+        return 1
+    if t[0] == 'U':
+        return 0
+    if t[0] == 'K':
+        return sum(width(c) for c in t[1])
+    slots = [it[1] for it in t[1] if it[0] == 's']
+    return width(slots[0]) if len(slots) == 1 else 1
+
+
+def bound(omega, seg):
+    """Entry budget for the enumeration: (entries of the canonical form) x
+    (number of leaves).  An entry can be copied by (D_j) at most once per
+    leaf below it.  This bound is not proved; the script checks it against
+    the unpruned enumeration on the cases where that one finishes
+    (check_bound)."""
+    return ecount(canon_raw(canon(omega))) * len(seg)
+
+
+def canon_raw(c):
+    """A canonical form as a raw term (K-leaves (L, b, R) become whiskers)."""
+    if c[0] in ('x', 'h', 'U'):
+        return c
+    if c[0] == 'J':
+        return ('J', tuple(it if it[0] == 'e' else ('s', canon_raw(it[1])) for it in c[1]))
+    out = []
+    for L, b0, R in c[1]:
+        if L or R:
+            out.append(('J', tuple([('e', e) for e in L] + [('s', b0)] + [('e', e) for e in R])))
+        else:
+            out.append(b0)
+    return ('K', tuple(out))
+
+
+def gen_terms(seg, ents, depth, budget=None):
+    """Raw terms with leaves seg (in order); entries drawn from ents; at most
+    budget entry occurrences (None: no bound)."""
+    b = 10 ** 9 if budget is None else budget
+    return _gen(tuple(seg), tuple(ents), depth, b)
+
+
+@functools.lru_cache(maxsize=None)
+def _gen(seg, ents, depth, budget):
+    ents = list(ents)
     out = set()
     if len(seg) == 1:
         out.add(seg[0])
     if depth == 0:
-        return out
+        return frozenset(out)
     n = len(seg)
     for k in range(2, n + 1):
         for cuts in itertools.combinations(range(1, n), k - 1):
             parts = [seg[a:b] for a, b in zip((0,) + cuts, cuts + (n,))]
-            subs = [gen_terms(p, ents, depth - 1) for p in parts]
+            subs = [_gen(p, tuple(ents), depth - 1, budget) for p in parts]
             for ch in itertools.product(*subs):
+                e0 = sum(ecount(c) for c in ch)
+                if e0 > budget:
+                    continue
                 if all(c[0] != 'J' or sum(1 for i in c[1] if i[0] == 's') == 1 for c in ch):
                     out.add(('K', tuple(ch)))
                 for gaps in itertools.product([None] + ents, repeat=k + 1):
+                    if e0 + sum(1 for g in gaps if g) > budget:
+                        continue
                     items = []
                     for g, c in zip(gaps, ch + (None,)):
                         if g: items.append(('e', g))
                         if c is not None: items.append(('s', c))
                     out.add(('J', tuple(items)))
-    for t in gen_terms(seg, ents, depth - 1):
+    for t in _gen(seg, tuple(ents), depth - 1, budget):
         for l, r in itertools.product([None] + ents, repeat=2):
-            if l or r:
+            if (l or r) and ecount(t) + (l is not None) + (r is not None) <= budget:
                 items = ([('e', l)] if l else []) + [('s', t)] + ([('e', r)] if r else [])
                 out.add(('J', tuple(items)))
-    return out
+    return frozenset(out)
 
 # ---- trees of vertices: partitions of raw nodes --------------------------------
 
@@ -142,9 +206,10 @@ def sub(t, p):
 def group_term(t, path, group, holes):
     """The raw subterm at path, cut at nodes not in group (holes)."""
     s = sub(t, path)
-    if s[0] in ('x', 'U'):
-        if s[0] == 'x' or True:
-            holes.append((path, s)); return ('h', len(holes) - 1)
+    if s[0] == 'U':
+        return s                        # an identity slot belongs to its vertex (E-1)
+    if s[0] == 'x':
+        holes.append((path, s)); return ('h', len(holes) - 1)
     if path not in group:
         holes.append((path, s)); return ('h', len(holes) - 1)
     if s[0] == 'J':
@@ -228,10 +293,11 @@ def rank2(rows):
             else: piv[h] = v; r += 1; break
     return r
 
-def fibre(omega, seg, ents, depth, gen):
+def fibre(omega, seg, ents, depth, gen, prune=True):
     target = canon(omega)
     objs, pairs = set(), set()
-    for t in gen_terms(seg, ents, depth):
+    noU = all(l[0] != 'U' for l in seg)
+    for t in gen_terms(seg, ents, depth, bound(omega, seg) if noU and prune else None):
         try:
             if canon(t) != target:
                 continue
@@ -264,9 +330,29 @@ CASES = [
     ("[b ∘]_j(Z): one-sided whisker of a cut-k list",
      ('J', (('e', 'b'), ('s', ('K', (('x', 'z1'), ('x', 'z2')))))),
      [('x', 'z1'), ('x', 'z2')], ['b'], 3),
+    ("[b ∘]_j(z *_k 1): identity slot in a whiskered cut-k list (E-1)",
+     ('J', (('e', 'b'), ('s', ('K', (('x', 'z'), ('U', 'a')))))),
+     [('x', 'z'), ('U', 'a')], ['b'], 3),
+    ("[∘ b ∘]_j(Z, 1): identity slot as a neighbour (E-1)",
+     ('J', (('s', ('K', (('x', 'z1'), ('x', 'z2')))), ('e', 'b'), ('s', ('U', 'a')))),
+     [('x', 'z1'), ('x', 'z2'), ('U', 'a')], ['b'], 3),
+    ("[∘ b ∘]_j(z *_k 1, W): identity slot inside a neighbour (E-1)",
+     ('J', (('s', ('K', (('x', 'z'), ('U', 'a')))), ('e', 'b'), ('s', ('K', (('x', 'w1'), ('x', 'w2')))))),
+     [('x', 'z'), ('U', 'a'), ('x', 'w1'), ('x', 'w2')], ['b'], 3),
 ]
 
+def check_bound():
+    """The entry budget against the unpruned enumeration."""
+    for i in (0, 3):
+        name, om, seg, ents, depth = CASES[i]
+        for gen in (True, False):
+            assert fibre(om, seg, ents, depth, gen) == fibre(om, seg, ents, depth, gen, prune=False), name
+    print("entry budget: pruned fibres equal unpruned ones on cases 1 and 4")
+
+
 if __name__ == "__main__":
+    if "--check-bound" in sys.argv:
+        check_bound()
     bad = 0
     for name, om, seg, ents, depth in CASES:
         for gen in (True, False):

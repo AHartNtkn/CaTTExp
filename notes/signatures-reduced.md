@@ -40,6 +40,8 @@ In words: a term over a signature with values in a fixed object does not depend 
 
 *Proof.* Legs and Λ have the right types. For β, Lemma B gives T(rec_X) ∘ Λc ≅ c over Γ, Δ. Substitute σ for Δ: T(rec_X) becomes T(rec_σ), since rec_X is the leg at the variable model. This is β_σ. (higher) is Lemma B at k ≥ 1. A label of Θ asks for invertible components in cells of cones. They lift to invertible ones. For h : σ → τ a model morphism, Φ(h) · π_σ = Φ(h) · Φ(rec_σ) · λ ≅ Φ(rec_τ) · λ, by h ∘ rec_σ ≅ rec_τ. The cell u is an identity up to a coherence, and w is Φ(κ) on λ. ∎
 
+*For the former ∀Δ.Φ itself.* Suppose BREP is kept at every Φ, without the second line of (BREP-cone). Then u and w are derived for it. Lemma B at W := ∀Δ.Φ lifts the leg π_{X,Δ} to g : ∀Δ.Φ → T(L) with T(rec_X) ∘ g ≅ π_{X,Δ}. Substitute the generic model for the variable model: π_G ≅ T(rec_G) ∘ g ≅ g, by κ : rec_G ≅ 1. So T(rec_X) ∘ π_G ≅ π_{X,Δ}, which is u. At the generic model this cell is T(κ) ∘ π_G up to the uniqueness of g, which is w. This is the form that the spec now has.
+
 *Entries that are multimaps.* The apex may be a list. In a multimap entry of Θ the sorts occur only in the output, so the entry is a map into a sort from a list over Γ. That is BREP at Φ = X_i with a list as its apex. Nothing changes.
 
 *Consequence for `generic-model-labels.md`.* Lemma 0 there has a hypothesis: the image in the base is joined to a cell over Γ. By Lemma B it always holds. It cannot be dropped there, because that lemma is used inside the construction of G, before INIT.
@@ -63,7 +65,7 @@ A label on an entry adds the entries of Inv(…) to Γ, Δ. A type ≡ cannot be
 - **`mix(P|Q)` on a multimap m, with Q over Γ.** The same with □_m, which has the target T/(⟦D¹⟧\Q), a lax cotensor by a fixed object.
 - **`mix(P|Q)` on a multimap, with sorts in Q.** By (×-out), a multimap (…, P, Q, … ▸ T) with this label is an operation out of … ⊗ (P × Q) ⊗ …. Declare that operation. × is in the class `acc`. (×-out) rests on (C1′), and in (C1′) the block W is over Γ, so its label is of the kind before.
 
-So one label is left, `inv` on a (CELL). It cannot go: by Theorem 2.1 of `kernel-without-marks.md` no finite list of plain entries says that a cell is invertible.
+So one label is left, `inv` on a (CELL), which is an entry of type ≡. How the kernel states invertible cells is being redesigned ("Make the kernel uniform in CaTT style"). This note needs only that a signature may have an invertible cell as an entry, in whatever form is chosen.
 
 The labels of indexes, the label `mix` in A\ᵐC and the label `inv` in planar contexts are not touched. In A\ᵐC the block Q contains the apex, and the replacement would put the apex in a contravariant place.
 

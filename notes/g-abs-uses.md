@@ -2,6 +2,8 @@
 
 *2026-12-23, ledger E28. Thread "Check the strict inner interchange proof". Argument level. It starts from the researchers' note `conjectures/answered/g-abs-and-proof-relevant-schemes.md` (the Note). The Note is checked: §§2–5 in `reviews/g-abs-germ-separation-check-2026-12-23.md`, §7 in `reviews/g-abs-section-7-check-2026-12-23.md`. **All sections are checked:** §§2–4 in `reviews/g-abs-uses-check-2026-12-23.md` (N1–N4 applied), §6 in `reviews/g-abs-uses-s6-check-2026-12-23.md`, §§5 and 7 in `reviews/g-abs-uses-s5-s7-check-2026-12-23.md` (P1–P3, W1 and W2 applied). Unchecked are §9 and the paragraph on ℕ in §3.1.*
 
+> **The fibration types are leaving the kernel (2026-12-23).** §§2, 3.1, 5 and 7 rest on them. What still holds is in `without-fibration-types.md`. The replacement of (G-abs) by (wh), §9, still stands.
+
 ## 0. Outcome
 
 1. The Note's separation does not apply to the present kernel. Its counterexample needs two user-declared schemes, and the kernel no longer has any.
@@ -168,7 +170,7 @@ So no proof can derive (G-abs) from these rules uniformly in the term t. This se
 - *One may assume that P is a loop object* (checked, `reviews/pointwise-equivalences-known-facts-check-2026-12-23.md`). Fix a numeral n. If (W) holds for every P that is an n-fold loop object over B, then it holds in general. First, (W) for maps with a section is enough: P ×_B P → P has the diagonal as a section and contractible fibres at points, so it is `inv`, f is monic, and Lemma GM applies. Second, let f have a section s. Then B ×_P B → B is the loop object of P at s, with contractible fibres at points. If it is `inv`, then s is monic. A generic point p of P lifts through s, since the fibre over f p is contractible. So s is `inv` by Lemma GM, and f is too. Repeat n times.
 - *Targets of finite height.* (W) implies (INV-grpd) when B is `grpd_d` for a numeral d (`conjectures/answered/g-abs-fixed-marks.md` §8, checked). The proof is by induction on d, through homs over Core(A)², with D⁺, D⁻ and (EQ-pt).
 - *What is derivable.* The image of f, an initial model, is monic over B and lifts points, so it is B by Lemma GM. The same holds for each iterated diagonal. So f is ∞-connected. That is not enough by itself.
-- *Outbox.* The general question is written up in `conjectures/outbox/pointwise-equivalences-over-a-groupoid.md`.
+- *Outbox.* The general question is written up in `archive/conjectures/retired/pointwise-equivalences-over-a-groupoid.md`.
 
 **What still needs the form for maps:** (Det) and (Det°) where the map is not a pullback of a constant-arrow map, so full faithfulness from homs in `k-core-theorem.md`, and the second sentence of T2, which has monic maps; and (T-hom-pt), where the maps are not monic. T1, (K1) and the first sentence of T2 are tests of cells, so Corollary 2 serves them.
 
@@ -186,15 +188,17 @@ So no proof can derive (G-abs) from these rules uniformly in the term t. This se
 
 | Item | Owner |
 |---|---|
-| (a) (W): derivation or countermodel | this thread, and `conjectures/outbox/pointwise-equivalences-over-a-groupoid.md` |
+| (a) (W): derivation or countermodel | this thread, and `archive/conjectures/retired/pointwise-equivalences-over-a-groupoid.md` |
 | (b) Are (INV-grpd) and (G-abs) admissible in the present kernel? The first would be enough (§7) | this thread |
 | (g) The form of the rule in CaTT style, §9 | agreed with "Rebuild invertible cells in CaTT style". An independent reading is requested from the coordinator |
 | (f) Is (T) of §3.1 weaker than (W), or derivable? | this thread, and question 3 of the outbox prompt |
 | (d) The spec change, (G-abs) to (W) in the form of §9, together with the new §4 of the sheet ("Rebuild invertible cells in CaTT style"). The list of edits is in §9. The derivations in the spec no longer cite (G-abs), except (T-hom-pt). The places: spec §6.9 "(for Lemma A1 at inner gaps)", §6.10, the sheet's G-abs rows and its (LIFT-inv) instance | this thread |
 
-## 9. The form of (W) as a CaTT operation [unchecked]
+## 9. The form of (W) as a CaTT operation
 
 (W) as stated has a premise in a longer context, Γ, b : ⊤ → B. A CaTT operation has an arity, which is a context, and a type over it, and no premise that binds a variable. (W) has such a form, because FULL already turns the premise into an object.
+
+*Checked* (`reviews/g-abs-uses-s9-wh-check-2026-12-23.md`). *P1:* the datum of F_f comes from (GRPD-intro), since ι reflects invertible cells. *P2:* whc_f and whd_f below are together the telescope Inv(π), and nothing more is identified. *P3:* the premise at a generic point has not left the kernel. It is in (FULL-uni). *Adopted form:* P need not be a groupoid, so the arity below drops the datum of P, and (W) is read with P arbitrary too.
 
 For a map f : P → B of groupoids let
 

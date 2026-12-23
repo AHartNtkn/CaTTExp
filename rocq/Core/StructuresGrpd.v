@@ -29,7 +29,8 @@
    ‖A‖_n. That the initial model exists is the soundness claim of §2C for
    linear signatures with the datum, at argument level, not proved here.
 
-   Refused: data on a first signature with a base, data at an entry that is not a carrier
+   Refused: trunc n on a carrier of a last signature (only grpd_k there, see
+   [grades_for]), data on a first signature with a base, data at an entry that is not a carrier
    of E₀, and a pair of entries that is no grade's datum (it is then not in
    the fragment at all). *)
 From Stdlib Require Import Arith.PeanoNat Bool.Bool Lists.List.
@@ -41,23 +42,33 @@ Context {K : Type} (st : st_name -> K) (cell : coh_name -> K) (eqK : K -> K -> b
 
 Fixpoint eqb_tys (As Bs : list (Ty K)) : bool := match As, Bs with
   | [], [] => true | A :: As, B :: Bs => eqb_ty K eqK A B && eqb_tys As Bs | _, _ => false end.
+(* The grades a signature may carry. A first signature may carry every grade
+   of Core/CarrierData.v: the objects with a grade are closed under limits,
+   so the free graded object exists. A last signature may carry only
+   grpd_k (sheet §6, "Δ is last"): a last structure needs its grade closed
+   under colimits, which grpd_k is and trunc n is not. With trunc −2 on the
+   carrier of (Y; X; ι : X → Y), every point y : ⊤ → Y would lift to the
+   contractible U, so any two points of any Y would be joined by a cell ≡.
+   That is refused (StructuresGrpdExamples.v, `trunc_last_refused`). *)
+Definition grades_for (first : bool) (X : Tm K) (l : nat) : list (list (Ty K)) :=
+  if first then grades st cell X l else [grpd1 st cell X l; grpd2 st cell X l].
 (* The entries at levels l, l + 1 are a grade's datum at a carrier x < l of E *)
-Definition datum_at q (E : Ctx K) (l : nat) : bool :=
+Definition datum_at first q (E : Ctx K) (l : nat) : bool :=
   match lookup E l, lookup E (S l) with
   | Some A, Some B =>
-      existsb (fun x => sort_entry q E x && existsb (eqb_tys [A; B]) (grades st cell (var x) l)) (seq q (l - q))
+      existsb (fun x => sort_entry q E x && existsb (eqb_tys [A; B]) (grades_for first (var x) l)) (seq q (l - q))
   | _, _ => false end.
 (* The prefix E₀: the data are pairs at the end *)
-Fixpoint prefix_len (fuel : nat) q (E : Ctx K) (b : nat) : nat := match fuel with
+Fixpoint prefix_len (fuel : nat) first q (E : Ctx K) (b : nat) : nat := match fuel with
   | 0 => b
-  | S fuel => if Nat.leb (q + 2) b && datum_at q E (b - 2) then prefix_len fuel q E (b - 2) else b end.
-Definition data_start q (E : Ctx K) : nat := prefix_len (len E) q E (len E).
+  | S fuel => if Nat.leb (q + 2) b && datum_at first q E (b - 2) then prefix_len fuel first q E (b - 2) else b end.
+Definition data_start first q (E : Ctx K) : nat := prefix_len (len E) first q E (len E).
 
 Definition grpd_rows (b : st_name) (ix : Data K) : option (row K) :=
   let first := s_first b in let q := s_q b in let i := s_i b in
   match ix with
   | d_ctx E [] d_nil =>
-      let n0 := data_start q E in
+      let n0 := data_start first q E in
       if Nat.eqb n0 (len E) then st_rows st cell b ix else
       let E0 := Brep.take n0 E in
       if signature first q E0 then

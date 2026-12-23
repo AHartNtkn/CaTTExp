@@ -1,6 +1,6 @@
 # (Syn-Pair) clause 1 by algebraic gluing: a route with no Pair target for Gl
 
-*2026-12-23. Owner: "Build comparison cells for closed binders" (CCB), second attack on `kernel-soundness.md` §57.1's clause 1, on the route agreed with "Prove the whole kernel sound" (which keeps the rectification route of the outbox prompt `conjectures/outbox/contractible-planar-pair-operads.md`; this note does not edit that prompt). Argument level, sketch, unchecked.*
+*2026-12-23. **Read by "Check kernel derivations and research answers" (`reviews/syn-pair-algebraic-gluing-check-2026-12-23.md`, PR 2664): T_slot cellular and definable objects hold with C1–C3; Lemma L hides the probe part of clause 1. Accepted; see §9, which supersedes §§4–5 where they differ.** Owner: "Build comparison cells for closed binders" (CCB), second attack on `kernel-soundness.md` §57.1's clause 1, on the route agreed with "Prove the whole kernel sound" (which keeps the rectification route of the outbox prompt `conjectures/outbox/contractible-planar-pair-operads.md`; this note does not edit that prompt). Argument level, sketch, unchecked.*
 
 ## 0. Summary
 
@@ -150,3 +150,58 @@ The structure cells of G are Σ_node at the slot-action nodes and Σ_k at the he
 So Σ_{R_i} at a tuple is a combined-form coherence-case head. The N-cells are ind terms, not generators of T_slot. Their Σ comes from (CYL-ind)'s row, S102, read on the glued data.
 
 **Verdict on the test.** At the smallest head and at the sweep's heads, every Σ that Lemma L needs is an existing bare or combined-form head over Π with unary nodes inserted, followed by p. No new rule and no (SLOT-coh⊗) is used. This supports §4. It does not replace the independent check.
+
+## 9. After the check: the probe part of clause 1, stated and attacked (2026-12-23)
+
+**Accepted.** I reached the same obstruction independently while expanding §4. Every strict operation the syntax has is meta-substitution. Composition of multimaps, the slot action and p are term formers or BREP-derived terms, and their laws are cells (standard 5). So a map out of the Day product of the nerves, which must be strictly natural in the shapes, cannot be written in the syntax as §5 item 1 says. Its coherent form needs E_D's multimaps out of probe lists to compose coherently. **Lemma L therefore rests on the probe part of clause 1.** It is not free.
+
+**Fixes C1–C3.**
+- *C1.* "Cellular" here means presented by generators attached in order of dimension, with no equations beyond the structural ones. BFM's theorem is not cited for T_slot.
+- *C2.* The base includes (DES)'s destructors. Their laws are `inv` cells, so they add no equations. Combined-form heads are attached in the same order.
+- *C3.* Definable objects are closed under the formers by `kernel-soundness.md` §47.1 items 1–2, not §46.3. ⊗ in Gl is §47.1 item 2's right factor of S ⊗ S′ → G(X ⊗ X′), not §25's μ ∘ (s ⊗ t).
+
+### 9.1 The repair, and what remains
+
+Following the check, read the nerve's cells as **terms over planar probe contexts**. Write P_θ⃗ := (X : ⋆, f : (⟦θ₁⟧, …, ⟦θ_n⟧ ▸ X)) for a list θ⃗ of shapes in Θ.
+- *The site.* A morphism θ⃗′ → θ⃗ of the site 𝒫 is a term t over P_θ⃗ of type (⟦θ⃗′⟧ ▸ X), that is, a substitution P_θ⃗ ⊢ (X, t) : P_θ⃗′. Composition is substitution, which is strict.
+- *The nerve.* G X(θ⃗) := closed multimaps (⟦θ⃗⟧ ▸ X), and restriction along t is t[X, –], which is strict.
+- *The laxator.* G X(θ⃗) × G Y(θ⃗′) → G(X ⊗ Y)(θ⃗ ⧺ θ⃗′) is (a, b) ↦ m ∘ (a, b). It is a term former applied to a and b, so it commutes with substitution strictly.
+
+So everything is strict except one thing: **the site 𝒫 has to be identified with Campion's monoidally suitable site** S_Θ := Θ closed under the strict Gray tensor (Campion Def. 3.1 and Ex. 3.2; it is strongly loop-free Steiner, and contains Θ; §5 item 2). That identification is a statement about probes alone.
+
+> **Lemma P (probe coherence).** For lists θ⃗, θ⃗′ of shapes in Θ, the space 𝒫(θ⃗′, θ⃗) is homotopy discrete, with derivable `inv` cells as paths. Its set of components is sCat_ω(θ′₁ ⊗ … ⊗ θ′_m, θ₁ ⊗ … ⊗ θ_n), via the interpretation. Equivalently, 𝒫 → S_Θ, (θ⃗ ↦ ⊗θ⃗), is a monoidal Dwyer–Kan equivalence, with concatenation going to the strict Gray tensor.
+
+**Given Lemma P, Lemma L holds.** 𝒫 ≃ S_Θ monoidally. So Psh(𝒫) with Day convolution of concatenation is Psh(S_Θ) with Campion's Day convolution, and his Theorems 3.3–3.4 and Corollary 3.5 give the reflection to 𝒱 with its Gray tensor. Then:
+- the laxator is the strict family above;
+- the Σ's of §4 are cells in G(R)(θ⃗), which are closed multimaps out of probe lists;
+- their coherence is Lemma P, together with the coherence case of (SLOT-coh) for the heads applied at the data (§8).
+
+### 9.2 Reducing Lemma P
+
+**Step 1 (Yoneda in the syntax).** t ↦ t[X := ⊗⟦θ⃗⟧, f := m] identifies 𝒫(θ⃗′, θ⃗) with E_D(⊗⟦θ⃗′⟧, ⊗⟦θ⃗⟧). The inverse is h ↦ rec_f ∘ h. The two composites are joined by naturality of t along rec maps, which holds for terms over (X, f) (`reviews/conservativity-reduction-check-2026-12-23.md` §6, L := Λ(f ∘ S(rec)) with β, u and w; `r222-full-kernel.md` §3.6). So Lemma P is about maps between tensors of probes.
+
+**Step 2 (probes are free).** By INIT's universal property at every level (LIFT_k for all k), E_D(⊗⟦θ⃗′⟧, Z) is equivalent to the space of θ⃗′-shaped families of closed cells of Z. The tensor of probes on the source side is reduced by the pair row, and its maps are determined generator by generator. So Lemma P reduces to a statement about **closed cells of Z = ⟦θ₁⟧ ⊗ … ⊗ ⟦θ_n⟧ built from generic cells**.
+
+**Step 3 (normal forms).** Let Steiner(θ⃗) be the strict Gray tensor θ₁ ⊗ … ⊗ θ_n. Call a cell *normal* if it is an L-composite of the *generic tensor cells* g_{x₁…x_n}. These are the images under the pair row of the tuples of generic cells (η_{x₁}, …, η_{x_n}).
+- **(NF-ex)** Every closed cell of Z built from generic cells by L's `coh`, the slot action and the pair row's p and cut is joined to a normal cell by an `inv` cell, chosen by recursion on its term. The cases of the recursion:
+  1. `coh` of normal cells is normal.
+  2. The pair row's β: p applied to generic cells is joined to g.
+  3. The slot action applied to a composite in one slot. Write the composite cell c of ⟦θ_i⟧ as ⟦u⟧ ∘ η for a shape map u : D^k → θ_i, by Step 2 at ⟦θ_i⟧. The slot action then becomes precomposition with ⟦u⟧ ⊗ 1, and what has to be shown is (⟦u⟧ ⊗ 1) ∘ p ≅ p ∘ ⟦u ⊗ 1⟧, p's naturality in shape maps.
+     - Curry the other slots. Then ⟦θ_i⟧ maps into a right residual Z / ⟦θ_{>i}⟧. By (CEN) (spec §8.0 item 3, replacing (a′)), the residual by a probe is the lax cotensor, so its cells are lax transformations.
+     - Composition in a lax cotensor is given by lim's β-rules, and it is the Steiner formula for (u ⊗ 1)(x ⊗ y).
+     - So the comparison is a composite of lim-β cells and `coh`, and it is normal.
+  4. The slot action at the spine, and on `inv` cells in any slot, is handled by the heads of §2.4 and §2.3 applied to generic cells, and then by cases 1–3.
+- **(NF-coh)** Two normal cells with the same image in Steiner(θ⃗) are joined by L's `coh`. This is **RC over strong Steiner contexts**: the coherence fragment over a strong Steiner context presents its strict free ω-category, contractibly. It is closed in this project (ledger D3: r8 Response 18, r9 Response 15, verified; `relative-coherence.md` §7.15). Steiner(θ⃗) is strong Steiner (Ara–Maltsiniotis App. A).
+- **(NF-coherent)** The comparisons of (NF-ex) are chosen by recursion on terms. Since the syntax is free (no equations), the comparison of a composite is the composite of the comparisons. A sphere of cells is therefore carried, by a coherent cylinder, to a sphere of normal cells with equal images. That sphere is filled by (NF-coh), and the filler is carried back. The cylinder's own cells are of the same kind, one dimension up, so the recursion is on dimension.
+
+So **Lemma P ⇐ RC for strong Steiner contexts + (CEN) + lim's and INIT's rules + the pair row + naturality along rec maps.** Each is already in the kernel or already proved. *[argued, unchecked]*
+
+### 9.3 Where it can still fail
+
+1. **Step 3 case 3**, at shape maps u that are *degeneracies*, and at the pair row's cut, where the target is not a probe. Degeneracies are handled as in Campion Prop. 4.11: the image of a degenerate cell is fixed by its boundary. I have not written the cut case.
+2. **(NF-coherent)** needs the recursion to respect the boundaries of the cylinder strictly. That holds if the comparison of each term former is chosen relative to its arguments' comparisons. This is the same "assigned on generators" principle as §1, now applied to comparisons.
+3. **Circularity check.** The argument does not use canonicity (C5⁺) at free objects. It uses only explicit β-cells of INIT, lim and the pair row, together with RC, which is about L's own syntax. If a step needed "every closed cell of ⟦θ⟧ is normal" for an arbitrary closed term, it would be circular. Step 3 asks this only for cells built from generic cells by the listed formers, which is what the nerve's Σ's produce.
+
+### 9.4 Relation to the rectification route
+
+Lemma P is the free case that the check names. With it, the rest of Lemma L is strict, so **this route needs only the probe part of clause 1, in the form of Lemma P**, and not the general rectification. The rectification route ("Prove the whole kernel sound") may find this useful: the fillers that a Boardman–Vogt-style construction needs in E_D are exactly coherence-case heads, which exist in every dimension. For the comparison of homotopy-coherent algebras over a Σ-cofibrant (here Σ-free, planar) coloured operad with ∞-algebras, see Pavlov–Scholbach (arXiv:1410.5675). For polynomial-monad presentations, see Batanin–Berger (arXiv:1305.0086).

@@ -31,7 +31,7 @@ The notes in this folder are **live**: the spec, a proof we rely on, the checker
 - [`universality-new-kernel.md`](universality-new-kernel.md): (U1), (C2) and (U) from the two descent operations, and which wanted results need which.
 - [`wanted-rows-derivations.md`](wanted-rows-derivations.md): the remaining wanted results, each with a derivation or a named obstruction: recursion on ℕ, adjoints from universal arrows, n-categories by homs, finite sets, BAut(F), the (∞,k)-core (E28, unchecked).
 - [`directed-classifier.md`](directed-classifier.md): from a family of ω-categories, the object whose homs are the functors between the fibres, and what it classifies (E28, unchecked).
-- [`monads-and-fractions.md`](monads-and-fractions.md): a coherent monad as its Kleisli object, algebras, monadicity, and homs of a localisation by fractions (E28, unchecked).
+- [`monads-and-fractions.md`](monads-and-fractions.md): a coherent monad as its Kleisli object, algebras, monadicity, and homs of a localisation by fractions (E28, checked).
 - [`one-comparison-principle.md`](one-comparison-principle.md): the comparison rules with and without (cells), "a map is an equivalence if it is one on cells of every dimension". (cells) can replace (gen), and (full) becomes a theorem from it and (img) (S109, unchecked).
 - [`wanted-results-additions.md`](wanted-results-additions.md): rows proposed for `wanted-results.md`: adjunctions, monads, lax colimits, small families, localisations, each with an answer or a gap (S106, unchecked).
 - [`derive-connections.md`](derive-connections.md): the marks of min and max derived without (CONN) and without (GLB) (E32; unchecked).
@@ -62,6 +62,7 @@ The notes in this folder are **live**: the spec, a proof we rely on, the checker
 - [comparison-triangles.md](comparison-triangles.md): why two chosen comparisons need a triangle, and the repair.
 - [conservativity-reduction.md](conservativity-reduction.md): surface conservativity for the kernel reduced to one coherence statement (GC). The check found (GC) and the word case false as stated; the repaired form (GC\*) is open. Restricting the relation to ≈ᵣ does not avoid it (check of 2026-12-22).
 - [reviews/kernel-smuggling-review-2026-12-22.md](reviews/kernel-smuggling-review-2026-12-22.md): what got into the kernel without being needed or without being said, worst first, and what should stay (S92–S100).
+- [lost-results-triage.md](lost-results-triage.md): the results lost with the fibration types, sorted, checked in [reviews/lost-results-triage-check-2026-12-23.md](reviews/lost-results-triage-check-2026-12-23.md); [lost-results-still-wanted.md](lost-results-still-wanted.md) proves again the ones first sorted as not wanted (S108).
 - [primitive-audit.md](primitive-audit.md): which primitives a standard definition could replace; new formers are checked against its §4.
 - [vestigial-review.md](vestigial-review.md): which design elements follow from the aims.
 - [no-go-reexamined.md](no-go-reexamined.md): what the "cannot be removed" results really show, and × as ⊗ plus marks.

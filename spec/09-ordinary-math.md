@@ -191,7 +191,7 @@ A signature is
 ```
 d° : d ; T(!) ≡ S(!) ; t_d          r° : r ▹ T(!) ≡ S(!) ◃ t_r,   moved along the d° of the ends
 ```
-p, d° and r° count as entries of Δ. When no object over Γ occurs in a target, other than as the A of a cotensor A\F, F/A or A\ᵐF, t is ⊤ and all of this is left out. A sort with B = ⊤ is **unbased**. An object over Γ in a target is constant, and a constant does not preserve limits. With the base, the structures are those of a slice, where limits exist (`notes/brep-without-higher-cells.md` §5).
+p, d° and r° count as entries of Δ. So p may be used in the types of later entries. At the base itself p is 1, and in the type of a morphism h the cell between p and h ; p moves it. *Example:* the entry c : p ; s → p ; t of the family of all disks (chapter 6, §6.8). When no object over Γ occurs in a target, other than as the A of a cotensor A\F, F/A or A\ᵐF, t is ⊤ and all of this is left out. A sort with B = ⊤ is **unbased**. An object over Γ in a target is constant, and a constant does not preserve limits. With the base, the structures are those of a slice, where limits exist (`notes/brep-without-higher-cells.md` §5).
 
 **Labels** are abbreviations for entries. They are used in the text and are no part of a signature.
 

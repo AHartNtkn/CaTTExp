@@ -151,7 +151,7 @@ D        := μ(X;  p : X → ℕ;  a : ⊤ → X;  s, t : ℕ → X;  c : p ; s 
 Cell(X)  := Core([D, X])
 (cells)   X, Y : ⋆,   f : X → Y,   i : Inv(Cell(f))                                            ⟹   Inv(f)
 ```
-- *D is the family of all disks.* The base puts a over 0 and s, t over the successors. So the fibre over 0 is a point, and the fibre over n + 1 has two points and an arrow between them for each point of Dⁿ, a cell for each cell of Dⁿ, and so on. That is the suspension of Dⁿ. D is one signature, and there is no recursion into objects.
+- *D is the family of all disks.* The base puts a over 0 and s, t over the successors. So the fibre over 0 is a point, and the fibre over n + 1 has two points and an arrow between them for each point of Dⁿ, a cell for each cell of Dⁿ, and so on. That is the suspension of Dⁿ (`notes/reviews/disks-and-cell-object-check-2026-12-23.md`). D is one signature, and there is no recursion into objects.
 - *Cell(X) is the groupoid of the cells of X of all dimensions.* A map from a groupoid W to it is a dimension q and a family of cells of X of that dimension. Cell(f) is composition with f. The source D ×_ℕ W is linear, since every map to a groupoid is a fibration.
 - Both rules are operation symbols with a finite arity, one for each component of Inv. They bind no variable and have no premise at a generic point.
 - (cells) does not make an infinite tower of inverses invertible. For the walking coinductive equivalence E → ⊤ the premise fails too, since Core(E) has two components.
@@ -171,7 +171,7 @@ By initiality Img is left adjoint to Core, between the monic families G → Core
 
 **Wanted results.**
 - *For (img): an object of a full sub-object has the property.* Let h : W → Inv(Y), the full image of the invertible arrows of Y. Then h ∘ ι_W factors through Core(Inv Y) by (CORE-uni), and so through the invertible arrows by (img). That gives inverse data for the arrows ι ∘ h over Core(W). Similarly, a property that holds at the vertices of a free category holds at all its objects (the homs of free categories, T-graph; `notes/full-by-image.md` §4).
-- *For (cells): Whitehead's theorem.* A map of ω-categories that is bijective on cells of every dimension is an equivalence. Its consequence (gen) gives that a fully faithful map that is essentially surjective is an equivalence, maps into a full sub-object ((FULL-uni) below), and (CORE-uni) for a general W (§6.9).
+- *For (cells): comparison on cells.* A map of ω-categories that is bijective on cells of every dimension is an equivalence. Its consequence (gen) gives that a fully faithful map that is essentially surjective is an equivalence, maps into a full sub-object ((FULL-uni) below), and (CORE-uni) for a general W (§6.9).
 
 **Properties as loci.** The objects with a property are given by their locus, a monic family.
 - *A cell of a fixed object.* For a cell c of a fixed Z, given over Core(L), take G := Core(L) ×_{C_k Z} C_{k−1} Z, the locus where c is degenerate up to an invertible cell. It is a limit, and it is monic by `notes/collage-rule.md` §5, Proposition 3, step 2. This covers Inv(Y), Ps(Y) and lim^pt.

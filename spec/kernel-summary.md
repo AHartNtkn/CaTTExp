@@ -137,7 +137,7 @@ A **morphism** h : σ → τ has a map h_X for each carrier, a cell h_d : σ_d ;
 - *mv(m; k_a, k_b)* : a′ → b′ is m : a → b moved along k_a : a ≡ a′ and k_b : b ≡ b′. It is one coherence over the variables (a, a′, b, b′, k_a, k_b, m), which contracts along k_a and k_b, and in higher dimensions also along the cells at all lower ends. The same for m : a ≡ b.
 - *h_u* : u[σ] ; T(h) ≡ S(h) ; u[τ] moves a term u over the earlier entries. It is h_d at an entry d, and an identity at a term over Γ. At a composite or a coherence it is the pasting of the cells of the arguments. In every other case it is nat_u(h), below.
 
-For a first Δ, a structure comes with a morphism ! : σ → t, and morphisms are over t. "X over B" means that the carrier of t at X is B. When no object over Γ occurs in a target, other than as the A of a cotensor A\F, F/A or A\ᵐF, t is ⊤ and is left out, and X is called unbased. *Without t the rule would be false:* (X, z : ⊤ → X, p : X → A) has no first structure if A has two points, since a morphism preserves p(z).
+For a first Δ, a structure comes with a morphism ! : σ → t, and morphisms are over t. "X over B" means that the carrier of t at X is B. Its map p : X → B may be used in the types of entries. At t itself p is 1. When no object over Γ occurs in a target, other than as the A of a cotensor A\F, F/A or A\ᵐF, t is ⊤ and is left out, and X is called unbased. *Without t the rule would be false:* (X, z : ⊤ → X, p : X → A) has no first structure if A has two points, since a morphism preserves p(z).
 
 ### The rule
 

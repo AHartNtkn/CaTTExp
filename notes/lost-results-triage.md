@@ -3,7 +3,7 @@
 *2026-12-23, "Settle the kernel mark judgment", at the coordinator's request. Read in `reviews/descent-finite-colimits-check-2026-12-23.md`; its fixes F8, F10–F12 are applied. The 48 entries that `derived-rules.toml` lost when the fibration types left (PR 2848; the old file is `git show 6976c663^:notes/derived-rules.toml`), each marked as one of:*
 - **derived**, with its proof, and whether that proof has been read;
 - **wanted, open**, with an owner;
-- **not wanted**: no wanted result uses it. Wanted results are ΩS¹ ≃ ℤ, coproducts, quotients, the Yoneda lemma and Kan extensions, and the ones they use. It can be reopened if one turns out to need it.
+- **not wanted**: no wanted result uses it. The first version tested against ΩS¹ ≃ ℤ, coproducts, quotients, the Yoneda lemma and Kan extensions only. §4 is now tested against `wanted-results.md`, and five entries changed (`reviews/lost-results-triage-check-2026-12-23.md`).
 
 *Descent is the one rule (DESC) of the sheet §7. A result is moved back to the sheet's §11 only once its proof has been read.*
 
@@ -28,13 +28,17 @@
 | tr-map (maps of fibrations commute with transport) | the comparison j of a map of fibrations | this note, §5 | read (`reviews/lost-results-triage-check-first-half-2026-12-23.md`) |
 | homs of a suspension | the encode–decode lemma | `descent-and-what-it-gives.md` §4.4; `homs-of-glued-objects.md` | read, with P6 (the invertible map is named) |
 | coproducts are universal (U-⊔) | coproducts stable under pullback | `descent-and-what-it-gives.md` §4.11 | read; the step for X → A ⊔ B (P5) is added there |
-| T-init: initial models of operations K × ∏[A_j, X] are `trunc n` when the K are (lists, trees, ℕ, Bool); ℤ separately | recursion into the locus of trivial spheres | `descent-and-what-it-gives.md` §4.7, with P7 (ℤ) and the Proposition of P8 | read (P8 read by this thread, with three precisions there). An operation labelled `inv` other than ℤ's, and parameters that are not groupoids, are not covered |
+| T-init: initial models of operations K × ∏[A_j, X] are `trunc n` when the K are (lists, trees, ℕ, Bool); ℤ separately | recursion into the locus of trivial spheres | `descent-and-what-it-gives.md` §4.7, with P7 (ℤ) and the Proposition of P8 | read (P8 read by this thread, with three precisions there). An operation labelled `inv` other than ℤ's, and parameters that are not groupoids, are not covered. T-coprod, and lists and finite trees over n-categories that are not groupoids: `lost-results-still-wanted.md` §3, unread |
 | O-pd | derived again | `descent-and-what-it-gives.md` §4.5 | checked there (F11) |
-| O-init-g, O-colim at k = 1 | proved inline by recursion into the core; used by ΩS¹ ≃ ℤ (step 6), "ℕ is a set" and quotients | `descent-and-what-it-gives.md` §§4.1, 4.7, 4.10 | unread as separate lemmas (F11) |
-| (DESC-univ), three proposals | Lemma U at indices whose cells are labelled and of dimension ≤ 1 | `descent-universality-and-circle.md` §1, `descent-finite-colimits.md` §3 | unread. At any marking it is (U-lax) of `universality-new-kernel.md` §5: the lax colimit with the mixed cells inverted (statement checked; (C2) and the collage lemma wait on a reading, "Extend classifiers and fibration colimits"). A wanted result uses it at the cartesian variance: the Kan extension argument, step 3 of `yoneda-kan-and-quotients.md` §3, proves its instance through (U1)⁻ (F12) |
+| O-init-g, O-colim at k = 1 | proved by recursion into the core; used by ΩS¹ ≃ ℤ (step 6), "ℕ is a set" and quotients | `descent-and-what-it-gives.md` §§4.1, 4.7, 4.10; as a lemma with its conditions, `lost-results-still-wanted.md` §1 | **read**, right (triage check §1) |
+| (DESC-univ), three proposals | Lemma U, iterated, when every index cell is labelled, in every dimension. With unlabelled cells the comparison is a localisation, (U-lax) | `descent-and-what-it-gives.md` §5; `universality-new-kernel.md` §§1, 5 | **read**, right with every cell labelled (triage check §1). (U-lax): statement checked (`reviews/u-lax-check-2026-12-23.md`); (C2) and the collage lemma wait on a reading ("Extend classifiers and fibration colimits"). Used at the cartesian variance by the Kan extension argument (F12) |
 | DESC-tr | Theorem 4 of `wanted-rows-second-batch.md` §5.1, from the classifiers | there | read there. The archived derivation is not needed |
+| T-hom-pt | an object is an n-category if its homs over the core are (n−1)-categories | `wanted-rows-derivations.md` §4 | **read**, right after a repair |
+| EQ-pt and INV-pt, over the core | from (gen) | `wanted-results.md` §2, Propositions 1 and 2 | **read** |
+| O-colim, O-init-g above k = 1 | an initial model of (∞,k)-categories is one | `lost-results-still-wanted.md` §1 | unread |
+| LOC-fib, pushouts in Fib(C) | colimits and localisations of families are computed fibre by fibre | `lost-results-still-wanted.md` §2 | unread |
 
-§5 and the first half of §2 are read (`reviews/lost-results-triage-check-first-half-2026-12-23.md`, P1–P8, applied). The rest of §2 is being read by "Find what was smuggled into the kernel". The transport lines are short, and are given in §5 below.
+§5 and the first half of §2 are read (`reviews/lost-results-triage-check-first-half-2026-12-23.md`, P1–P8, applied). The rest is read in `reviews/lost-results-triage-check-2026-12-23.md`, except where a row says unread. The transport lines are short, and are given in §5 below.
 
 **Also derived again, read:** Lemma A1 at every position and the source clause with the groupoid on the right (`groupoid-on-the-right.md`, without tests at points). They were in §4 before.
 
@@ -49,12 +53,10 @@
 
 | Old entries | Why |
 |---|---|
-| EQ-pt, INV-pt, GLB, Lemma GM, cells over a groupoid, Theorem C and C° | tests at a generic point ⊤ → W. Their forms over the core return (EQ-pt over the core is (E′), sheet §6). No wanted result needs the generic-point forms. The model of `without-fibration-types.md` §3 shows they do not follow from the rules without descent; whether (DESC) gives them back is not asked, since nothing needs them |
+| EQ-pt and INV-pt at a generic point, GLB, Lemma GM, cells over a groupoid, Theorem C and C° | tests at a generic point ⊤ → W. Their forms over the core return (§2). No wanted result needs the generic-point forms. The model of `without-fibration-types.md` §3 shows they do not follow from the rules without descent; whether (DESC) gives them back is not asked, since nothing needs them |
 | CORE-tail (last gap), CORE-grpd, CORE-tail, k-cores T_k, Lemma V | Core(Y) is a groupoid and the k-cores are derived again over the full image (sheet §6, §11 "The groupoid core and the k-cores"). These entries were the old proofs |
 | k-core-inputs Lemma 1, Lemmas 3–5; closure of dist and cc; certificate for groupoidal bases | certificates for the removed fibration types. Their content, base change and limits of fibrations, is (base-change) and limit terms |
 | (CONN) from (GLB) on the right | a proposal to remove (CONN) using (GLB), which is gone |
-| LOC-fib, pushouts in Fib(C) | the Kan extension argument (`yoneda-kan-and-quotients.md` §3) uses universality at the cartesian variance and localisation as a finite pushout, not (LOC-fib), and its step 3 proves the instance it needs through (U1)⁻ (F12). Nothing else wanted uses it |
-| T-hom-pt; O-colim and O-init-g above k = 1 | h-level closure facts. The wanted ones (ℕ, ℤ, Bool, paths in a graph are sets) are proved directly by encode–decode (`descent-and-what-it-gives.md` §§4.7–4.8) |
 | Lemmas D⁺, D⁻ | a test over Core(W), which no wanted result uses (F11) |
 | use_k (every gap), target | invertibility at inner gaps, proved through tests at points. The sheet keeps the last-gap forms. Whether the inner forms are wanted is S108 (d), owned by "Check the strict inner interchange proof" and "Verify the repaired inner interchange proof" |
 

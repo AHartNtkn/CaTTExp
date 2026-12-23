@@ -98,3 +98,13 @@ Definition ur := match term_rows name T uk uix with Some r => r | None => r3 end
 Definition unit_image := match img1 uk uix (map_data D1 uix) with Some (_, t) => t | None => v 0 end.
 Example unit_dual : checks (map_ctx D1 (arity ur)) unit_image (map_ty D1 (result ur)) = true. Proof. vm_compute. reflexivity. Qed.
 Example unit_untouched_wrong : checks (map_ctx D1 (arity ur)) (former uk uix (ids (len (arity ur)))) (map_ty D1 (result ur)) = false. Proof. vm_compute. reflexivity. Qed.
+
+(* The plain inverse: (X, Y, f g : X → Y, c : f ≡ g) ⊢ g ≡ f is a coherence of the first form,
+   and so is inv(inv(c)) ≡ c. With it in place of turn, the cell [twice] is one coherence. *)
+Definition Ci := context (K := name) [star; star; arr star (v 0) (v 1); arr star (v 0) (v 1); eqv (arr star (v 0) (v 1)) (v 2) (v 3)].
+Definition inv_c f g c := coh_ n_cell Ci (eqv (arr star (v 0) (v 1)) (v 3) (v 2)) (args [v 0; v 1; f; g; c]).
+Example inv_ok : checks Ci (inv_c (v 2) (v 3) (v 4)) (eqv (arr star (v 0) (v 1)) (v 3) (v 2)) = true. Proof. vm_compute. reflexivity. Qed.
+Definition inv_twice_ty := eqv (eqv (arr star (v 0) (v 1)) (v 2) (v 3)) (inv_c (v 3) (v 2) (inv_c (v 2) (v 3) (v 4))) (v 4).
+Example inv_twice_ok : checks Ci (coh_ n_cell Ci inv_twice_ty (ids 5)) inv_twice_ty = true. Proof. vm_compute. reflexivity. Qed.
+(* turn(turn(c)) ≡ c is not one: turn is induction, not a coherence of the first form *)
+Example turn_twice_not_plain : checks Ci (coh_ n_cell Ci (tw_A n_cell) (ids 5)) (tw_A n_cell) = false. Proof. vm_compute. reflexivity. Qed.

@@ -37,7 +37,6 @@
 | A12, C20 | one object with all modules between the members of a given family of categories |
 | G6 | that every continuous function is represented |
 | F20 | cohomology of a sum over an infinite set, which needs a form of choice |
-| E20 | polynomial comonads in groupoids, with coherences |
 | E2 | (∞,1)-categories, where the structure cells have no finite list |
 | A16 | sources that are not small for sequences, inside a given category |
 | B21 | the form with split simplicial objects. The coherent functor it needs is now in `last-literature-rows.md` §1 |

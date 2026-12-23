@@ -1,5 +1,5 @@
 (* The square □^{P|Q}_t of a multimap and the label mix(P|Q) = Inv(□)
-   (spec/kernel-summary.md §5, "Gap"; ch. 8 §8.1), for blocks P = A and
+   (spec/kernel-summary.md §6, "Gap"; ch. 8 §8.1), for blocks P = A and
    Q = B of one object each:
 
      t : (L⃗, A, B, R⃗ ▸ Z),   □^{A|B}_t := the square of t ∘ ⟪L⃗, ev_A, ev_B, R⃗⟫

@@ -1,4 +1,4 @@
-(* The data that a grade adds to a carrier X (spec/kernel-summary.md §§4, 9):
+(* The data that a grade adds to a carrier X (spec/kernel-summary.md §§6, 9):
    the groupoid datum grpd_k and the truncation datum trunc n, as the entries
    that a signature reads after X. All objects here are last structures of
    Core/Structures.v, built inside the same family, so nothing outside it is

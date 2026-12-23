@@ -54,7 +54,7 @@
 | Old entries | Why |
 |---|---|
 | EQ-pt and INV-pt at a generic point, GLB, Lemma GM, cells over a groupoid, Theorem C and C° | tests at a generic point ⊤ → W. Their forms over the core return (§2). No wanted result needs the generic-point forms. The model of `without-fibration-types.md` §3 shows they do not follow from the rules without descent; whether (DESC) gives them back is not asked, since nothing needs them |
-| CORE-tail (last gap), CORE-grpd, CORE-tail, k-cores T_k, Lemma V | Core(Y) is a groupoid and the k-cores are derived again over the full image (sheet §6, §11 "The groupoid core and the k-cores"). These entries were the old proofs |
+| CORE-tail (last gap), CORE-grpd, CORE-tail, k-cores T_k, Lemma V | Core(Y) is a groupoid and the k-cores are derived again over the full image (sheet §8, §11 "The groupoid core and the k-cores"). These entries were the old proofs |
 | k-core-inputs Lemma 1, Lemmas 3–5; closure of dist and cc; certificate for groupoidal bases | certificates for the removed fibration types. Their content, base change and limits of fibrations, is (base-change) and limit terms |
 | (CONN) from (GLB) on the right | a proposal to remove (CONN) using (GLB), which is gone |
 | Lemmas D⁺, D⁻ | a test over Core(W), which no wanted result uses (F11) |

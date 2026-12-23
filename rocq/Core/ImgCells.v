@@ -1,4 +1,4 @@
-(* The operation symbols (img) and (cells) (spec/kernel-summary.md §§5–6;
+(* The operation symbols (img) and (cells) (spec/kernel-summary.md §8;
    notes/ad-hoc-primitives.md §2.4), as rows of a table in the kernel without
    marks (port items N16 and N17 of notes/port-scope.md).
 

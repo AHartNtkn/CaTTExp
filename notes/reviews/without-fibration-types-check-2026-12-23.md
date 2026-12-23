@@ -21,7 +21,7 @@
 - **The "true" rows.** I looked for a second route for each and found none, with one candidate.
   - **P3, (CORE-grpd) at the last gap.** (CORE-cons) lifts an invertible e : ι f ≅ ι g. To show that a 1-cell θ into Core(Y) is invertible, it would be enough that ι ∘ θ is invertible in Y, since (CORE-cons) then lifts its inverse and the cancellations.
     - That ι ∘ θ is invertible is the content of "Core is a groupoid". It does not follow from the universal property of the limit, because [I, Core Y] is not Core([I, Y]). So the suspension argument (or a replacement) is really needed.
-    - Still, this narrows O2: it is enough to show that ι reflects nothing and that images of cells are invertible. That is exactly the homs-of-ΣY statement, and nothing more.
+    - Still, this narrows O2: by (CORE-cons), it is enough to show that the image under ι of every cell into Core(Y) is invertible in Y. That is the homs-of-ΣY statement, and nothing more is needed.
   - **(U-⊔).** Pullback-stability of coproducts along a product projection W × – follows from W × – having a right adjoint (residuals with (C1′)). Along a general map it needs descent. So only the projection case survives.
 - **§4.** (wh) gives Lemma GM: a fibre that is monic over ⊤ and has a point is contractible, since the two maps X → X agree after the monic X → ⊤. It also gives Lemma A1. Both are correct. "(wh) replaces (G-abs) in everything that keeps a proof" agrees with my own finding for FULL (`reviews/full-mark-2026-12-23.md` §7.3): no proof uses data from (G-abs) at a generic point. ✓
 

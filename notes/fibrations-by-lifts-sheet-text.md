@@ -104,6 +104,8 @@ Fix F : Fib(X). Write y for the point (ℓ, |o|⁻¹, r_c) of Q at t := 1, e := 
 - The first version reduced j_P to the pieces in the variable e. It fails, because an arrow of a colimit need not lie in one piece (§1 there).
 - The second version used a lemma "j ⇔ Inv(α · ρ) given o, ℓ, c". That lemma is false without the unit: a reflection over ⊤ is a counterexample (§1a there). With a and t added it is Lemma R and Lemma T.
 
+> Independently, `fib-two-forms-agree.md` (read and correct) shows that the algebra form and the lift form agree, so the old Proposition B gives the new one as well.
+
 ## 4. Open
 
 | Item | Owner |

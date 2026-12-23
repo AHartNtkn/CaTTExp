@@ -208,7 +208,7 @@ conditions = [
 
 [[rule]]
 name = "form"
-read = "5bde153cbc1f"
+read = "19c8652ed97d"
 proof = "notes/reviews/first-or-last-structure-check-2026-12-23.md"
 proves = "## 0. Verdict"
 conditions = [
@@ -218,7 +218,7 @@ conditions = [
 
 [[rule]]
 name = "lift"
-read = "cdd628c26dc7"
+read = "fc4c381f765f"
 proof = "notes/reviews/first-or-last-structure-check-2026-12-23.md"
 proves = "The last structure is the limit of ⊤ ← F(⊤) ← F²(⊤) ← …."
 conditions = [
@@ -227,19 +227,28 @@ conditions = [
 
 [[rule]]
 name = "unit"
-read = "d3860cdc9cd6"
-proof = "notes/reviews/multimap-structures-contraction-check-2026-12-23.md"
-proves = "**Currying works, and §7 holds.**"
+read = "867166272ca2"
+proof = "notes/morphisms-by-contraction.md"
+proves = "So the rule says that the morphisms between υ and τ form a contractible space, and no more."
 where = ["**Inputs beside the carrier.** Multimaps have several inputs"]
 conditions = [
-  { proof = "In the Dᵏ line every cell entry has entries as its ends.", rule = "α a k-cell between multimaps (X⃗, Y⃗ ▸ A), in the gap after X⃗" },
-  { proof = "In the cone line there are no cell entries, so nothing has ends.", rule = "A cone of operations is one without cells" },
-  { proof = "So outside the two lines, (unit) stays at f = 1", rule = "Δ first or last                     ⟹  [υ] ≡ 1_υ" },
+  { proof = "Let τ be a structure of Δ over Γ.", rule = "Δ first or last,  τ : Δ[B]" },
+  { proof = "Let C be any type over Γ, h, of multimaps or of cells between them.", rule = "There is no condition on C." },
+  { proof = "A multimap f with cells κ_e like those of [α] or [σ] takes the place of h", rule = "with cells  κ : f|_{Dᵏ} ≡ α" },
+]
+
+[[rule]]
+name = "unit-β"
+read = "5756c0a61bf8"
+proof = "notes/morphisms-by-contraction.md"
+proves = "At h = [τ] that is p."
+conditions = [
+  { proof = "with p as the value on a face, over a contractible base", rule = "the same C and p" },
 ]
 
 [[rule]]
 name = "nat"
-read = "e36ffc5cf8b9"
+read = "cff8fbae06ea"
 proof = "notes/reviews/morphisms-by-contraction-check-2026-12-23.md"
 proves = "**The rule holds, and so do both translations.**"
 conditions = [
@@ -250,7 +259,7 @@ conditions = [
 
 [[rule]]
 name = "nat-β"
-read = "bc1150ef6a04"
+read = "c337efe7f577"
 proof = "notes/reviews/morphisms-by-contraction-check-2026-12-23.md"
 proves = "Then old (nat-β) makes the moves trivial, and p⟨1_σ⟩ ≡ p."
 conditions = [

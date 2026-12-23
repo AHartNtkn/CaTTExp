@@ -168,19 +168,22 @@ A **structure** of Δ on A, or **model**, gives a value to each entry, with A fo
 
 - **(form)** gives the object and its structure υ. For a first signature it is written μΔ, with structure η, and it is called the **initial model**. For a last one it is ∀Δ, with structure π.
 - **(lift)** gives, for a structure σ on A, a morphism [σ]: from υ to σ, or from σ to υ. It is written rec_σ and Λσ in the two cases.
-- **(unit)** says that the lift of the structure υ itself is the identity.
+- **(unit)** says: *to give a cell for every morphism between a structure τ and υ, give it for the lift.* So let C be a type that depends on a morphism h, from υ to τ or from τ to υ. From p : C[[τ]] one gets p⦃h⦄ : C, for all h.
+- **(unit-β)** says that p⦃[τ]⦄ ≡ p.
 - **(nat)** says: *to give a cell for every morphism h out of σ, give it for the identity of σ.* So let C be a type that depends on a structure τ and a morphism h : σ → τ. From p : C[σ, 1_σ] one gets p⟨h⟩ : C, for all τ and h.
 - **(nat-β)** says that p⟨1_σ⟩ ≡ p.
 
 *The idea of (nat)* is that of contraction in chapter 3. There a pair (y, c : u ≡ y) is contracted to (u, refl). Here a pair (τ, h : σ → τ) is contracted to (σ, 1_σ). The reason is the same: σ with its identity is the first among the structures with a morphism from σ.
 
-*The condition on C.* An invertible cell can be contracted in any type. A morphism has a direction, so C has to be covariant in τ: the sources of C are objects over Γ, and its target is a covariant expression in the carriers of τ, in the sense of "Sources and targets" above. *What goes wrong otherwise:* for the type of maps B → A, where h : A → B, the identity of A would give a map back for every h. The condition is checked on the syntax of C, which is written in the term.
+*(unit)* is contraction as well: h is contracted to [τ], with τ fixed. *Why it is not stated as* [υ] ≡ 1_υ: this would be a cell between two morphisms. At a carrier it is a cell between two maps. At another entry e, the cells [υ]_e and (1_υ)_e have different ends, so one would first have to say how to move one of them. With (unit) in the form above nothing has to be defined. It gives [υ]_e⦃1_υ⦄ ≡ (1_υ)_e, and this is the wanted statement.
 
-*What (nat) is for.*
+*The condition on C in (nat).* An invertible cell can be contracted in any type. A morphism has a direction, so C has to be covariant in τ: the sources of C are objects over Γ, and its target is a covariant expression in the carriers of τ, in the sense of "Sources and targets" above. *What goes wrong otherwise:* for the type of maps B → A, where h : A → B, the identity of A would give a map back for every h. The condition is checked on the syntax of C, which is written in the term.
+
+*What the two rules are for.*
 - *Every term is natural.* Let c : S → T be a term over the entries of Δ. Then c[σ] ; T(h) ≡ S(h) ; c[τ] for every morphism h, since this holds at the identity. Here c may contain opaque definitions (chapter 1, §1.6). So a library can hide the body of a definition, and its users can still use that it is natural.
-- *Lifts are unique.* Let h : υ → τ be a morphism out of a first structure. The type h ≡ [τ] is covariant in τ, and at h = 1_υ it is (unit). So h ≡ [τ] always. For last structures one gets in the same way h ; [τ] ≡ [σ] for h : σ → τ, and at τ = υ this is h ≡ [σ].
+- *Lifts are unique.* This is (unit): at the type [τ] ≡ h it is enough to give refl at h = [τ]. (nat) adds that lifts change with the structure in the expected way. For h : σ → τ one gets [σ] ; h ≡ [τ] for first structures, and h ; [τ] ≡ [σ] for last ones.
 
-*Why (nat-β) is needed.* Without it nothing says which cell p⟨h⟩ is. It plays the role of (coh-β).
+*Why (nat-β) and (unit-β) are needed.* Without them nothing says which cells p⟨h⟩ and p⦃h⦄ are. For example, refl⦃h⦄ could be a loop that no rule decides. They play the role of (coh-β).
 
 **Inputs beside the carrier.** A multimap has several inputs, and the rule has to say what it means that a first or last structure is one of them. It says so in two cases.
 - *Disks,* (shape): a k-cell between multimaps (X, Y ▸ A) is the same as a multimap with one more input, (X, ⟦Dᵏ⟧, Y ▸ A). So everything that the rule says about maps holds for cells of every dimension.

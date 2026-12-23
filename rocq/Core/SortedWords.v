@@ -8,9 +8,8 @@
    context and in its type. For m above both dimensions it is that composite. Otherwise it
    is a term of the coherence rule of Core/Contract.v.
 
-   The definition is for all dimensions. SortedWordsExamples.v checks that the kernel accepts
-   these terms up to dimension 4, and (i≡) up to dimension 3. That it accepts them in every dimension is not
-   proved here. *)
+   The kernel accepts these terms in every dimension: SortedTyped.v has the typing, also of [join] for typed cells
+   that meet, and SortedForms.v the normal form of words. SortedWordsExamples.v computes the cases up to dimension 4, and checks (i≡) up to dimension 3. *)
 From Stdlib Require Import Arith.PeanoNat Bool.Bool Lists.List Lia.
 From CaTTExp Require Import Core.Syntax Core.Typing Core.Contract Core.Words.
 From CaTTExp Require Surface.Words.
@@ -52,8 +51,7 @@ End Sorted.
 Section Words.
 Context {K : Type} (rule : coh_name -> K).
 Local Abbreviation cell := (@cell K).
-(* The sort of a cell of type A. A declared type is treated like ⋆, as a type of objects.
-   The kernel has none. A table with declared types of higher cells would need its own case. *)
+(* The sort of a cell of type A *)
 Fixpoint sort (A : Ty K) : nat := match A with
   | star => 1 | arr B _ _ => S (S (dim B)) | eqv B _ _ => if has_arrows B then S (dim B) else sort B end.
 Definition join k (c d : cell) : cell :=

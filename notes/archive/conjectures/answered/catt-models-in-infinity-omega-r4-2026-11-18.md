@@ -354,10 +354,10 @@ This holds for the fixed algebraic fibrancy construction even if its chosen set 
 The relevant finiteness facts concern the underlying geometric model category, independently of \(J\).
 
 The category \(\Theta_\omega\) is elegant Reedy, and its Reedy and injective model structures agree. Its recursive degree
-\[
+```math
 \deg([m](\theta_1,\ldots,\theta_m))
 =m+\sum_i\deg(\theta_i)
-\]
+```
 gives finitely many shapes of bounded degree; its hom-sets are finite. Thus each Reedy boundary is a finite colimit of representables, and the Reedy fibrancy tests have finitely presentable domains. [arxiv.org](https://arxiv.org/pdf/1110.1066?utm_source=chatgpt.com)
 
 The Segal and completeness locality maps can also be chosen between finite colimits of representables. A direct \(\Theta_\omega\) presentation is Loubaton §1.1.2.14: spine maps and suspended copies of a finite completeness presheaf \(E^{\mathrm{eq}}\); §3.4.3.3 uses this family for the simplicial-presheaf localization. [arxiv.org](https://arxiv.org/pdf/2307.11931?utm_source=chatgpt.com)

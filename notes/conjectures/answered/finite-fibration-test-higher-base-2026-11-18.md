@@ -488,9 +488,9 @@ To prove that (19) is a homotopy pushout, use the ordinary \(\Theta_\omega\)-ner
 \operatorname{Hom}_{\mathrm{sCat}_\omega}(\tau,M).
 \]
 A theta has the form
-\[
+```math
 \tau=[m](\tau_1,\ldots,\tau_m).
-\]
+```
 A strict functor \(\tau\to M\) is specified by a vertex sequence
 \[
 (c_0,\ldots,c_m)

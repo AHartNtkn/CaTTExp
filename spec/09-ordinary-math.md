@@ -8,7 +8,7 @@ There are two sources.
 - **First and last structures** (§9.3). A *signature* is a list of operations and cells on a variable object. One rule gives its first structure, the one with a map to every other structure, and its last one, the one with a map from every other. Limits, function objects, streams and the groupoid core are last structures. Colimits, free objects, ℕ, truncations and higher inductive objects are first structures. The notation is ∀Δ for the last structure and μΔ for the first one, as in chapter 6.
 - **Descent** (§9.2). A family of ω-categories over a glued object is the same as families over the pieces that agree on the overlap. This does not follow from the first rule.
 
-The other assumptions are about single objects and maps: (img) and (cells) in chapter 6, §6.8, and (prod) and (tensor) in chapter 8, §8.0. Some results below use them too.
+The other assumptions are about single objects and maps: (img) and (cells) in chapter 6, §6.8, and (prod) in chapter 8, §8.0. Some results below use them too.
 
 None of this needs a universe. Induction, for example, comes from the universal property of ℕ, and a family over B is a map into B.
 
@@ -78,9 +78,13 @@ A family of ω-categories that varies functorially over X is a map p : E → X i
 **As data** (sheet §7, Fib(X)). As with groupoids, it is enough to lift one arrow, the universal one. Let T E := E ×_X [⟦D¹⟧, X] be the object of pairs (e, f) with f an arrow out of p(e). The data are
 - α : T E → E, which sends (e, f) to f_!(e), with p ∘ α ≡ the target of f;
 - ℓ : pr → α, the arrow e → f_!(e), lying over f;
-- the statement that ℓ is a lift: an arrow v out of f_!(e) is the same as an arrow a out of e together with a factorisation of p(a) through f. The arrows of both kinds form two last structures L and Q over T E × E. There is a map P : L → Q, composition with ℓ, and the datum is Inv(P).
+- the statement that ℓ is *cocartesian*.
 
-*Why this is enough in every dimension.* L and Q are objects, so Inv(P) speaks about arrows and all higher cells between them. No infinite list of clauses is needed. The datum is a property of p.
+An arrow a : u → v of E is **cocartesian** if every arrow m out of u whose image factors through p(a) factors through a, in one way: an arrow w out of v is the same as an arrow m out of u together with a factorisation of p(m) through p(a). The arrows of the two kinds form two last structures L(v) and R(a). There is a map χ(a) : L(v) → R(a), composition with a, and the statement is Inv(χ(a)). Here u and v may be maps T → E, as they are for ℓ, with T = T E.
+
+*Why this is enough in every dimension.* L(v) and R(a) are objects, so Inv(χ(a)) speaks about arrows and all higher cells between them. No infinite list of clauses is needed. The datum is a property of p.
+
+*A detail for use.* The arrow ℓ lies over f only up to the cells o and c. So a factorisation through f is moved along o and c before the condition is applied (sheet §7, `move`).
 
 *Examples.* 1_X and X × F → X are fibrations. The free fibration on a point a of C is a ↓ C → C, whose points are the arrows out of a. Every map to a groupoid is a fibration.
 
@@ -89,7 +93,7 @@ A family of ω-categories that varies functorially over X is a map p : E → X i
 - *Base change* along any map, and *composites*.
 - *Directed path induction.* A map of fibrations from a ↓ C to E is the same as a point of E over a. One gives a function on all arrows out of a by its value on the identity. The same holds for the free fibration on any map q : Y → C, whose points are pairs of a point y and an arrow out of q(y): maps of fibrations out of it are maps Y → E over q. It is false for maps that need not preserve lifts.
 
-**A map of fibrations** is a map over the base that sends lifts to lifts.
+**A map of fibrations** is a map over the base that sends the arrows ℓ to cocartesian arrows. It then sends every cocartesian arrow to one.
 
 **Two variances.** In a *cartesian* fibration arrows are lifted at their target. It is obtained by reversing the cells above the maps (chapter 2, §2.7). Fib^+ and Fib^− denote the two.
 
@@ -136,19 +140,31 @@ A × B        (X;  a : X → A;  b : X → B)                       last
 streams      (X;  hd : X → A;  tl : X → X)                     last
 ```
 
-**Sources and targets.** They are *covariant expressions*: an object over Γ, a carrier, or a first or last structure of a smaller signature in which the carriers of Δ occur in a covariant place. So products, powers [K, X], homs, coproducts and tensors of carriers are allowed. X\K is not, because it reverses maps of X.
+**Sources and targets.** They are *covariant expressions*: an object over Γ, a carrier, or a first or last structure of a smaller signature in which the carriers of Δ occur in an open place, as defined next. So products, powers [K, X], homs, coproducts and tensors of carriers are allowed. X\K is not, because it reverses maps of X.
 
-**First and last.** For a first structure to exist, one has to be able to form limits of structures, and for a last structure, colimits. This gives a condition for each.
-- **Δ is first** if its targets contain no μ applied to a carrier. Such targets preserve limits. *What goes wrong otherwise:* (X; t : ⊤ → X ⊔ X) would divide all structures into two kinds, and no structure has a map to both.
-- **Δ is last** if each entry has exactly one source that contains a carrier, and this source is *linear*: X itself, or N ×_P X for a fibration N → P, such as A × X. Such sources preserve colimits. The other sources are objects over Γ. *What goes wrong otherwise:* let A = {a, b} and m : (X, X ▸ A). There is exactly one map from the one-point structure with m(x, x) = a to a last structure. So all points x with m(x, x) = a go to one point p, and m(p, p) = a. But there is a structure with two such points x, y and m(x, y) = b, and a map from it would give m(p, p) = b.
+**First and last.** One idea gives both conditions: a first structure is known by the maps *out of* it, so it is built by entries that end in it. A last structure is known by the maps *into* it, so it is given by entries that start from it.
 
-There is one exception for last signatures: a carrier may have the `grpd_k` datum. Its source is not linear. It is allowed because the datum is a property, and because colimits of groupoids are groupoids. It is needed for the core.
+| | the end with the carrier | the other places |
+|---|---|---|
+| **first** | the target is a carrier | the sources are open: any covariant expression |
+| **last** | one source is a carrier | the target is open; the other sources are fixed: objects over Γ |
 
-*Why not "n-truncated" as well.* A colimit of n-truncated objects need not be n-truncated: the circle is a colimit of points. And there is no last n-truncated object X with a map to a given Y. Every point ⊤ → Y would factor through X, essentially uniquely, and so would the cells of type ≡ between points. For n = −2 this would join any two points of Y. For Y the circle and n = 0, the points of X would form a circle, and X would not be a set.
+- *What goes wrong with a first entry that does not end in a carrier:* (X; t : ⊤ → X ⊔ X) would divide all structures into two kinds, and no structure has a map to both.
+- *What goes wrong with two carriers among the sources of a last entry:* let A = {a, b} and m : (X, X ▸ A). There is exactly one map from the one-point structure with m(x, x) = a to a last structure. So all points x with m(x, x) = a go to one point p, and m(p, p) = a. But there is a structure with two such points x, y and m(x, y) = b, and a map from it would give m(p, p) = b.
+
+*Why these conditions are right.* For a first structure to exist, one has to be able to form limits of structures, and for a last structure, colimits. An entry e : S(X) → X on each X_i gives one on lim X_i, by restricting along S. An entry e : (K, X ▸ F(X)) on each X_i gives one on colim X_i, since ⊗ with a fixed K preserves colimits.
+
+**Extending a carrier.** A last entry may also start from X.N := N ×_P X. Here N → P is a fibration over Γ, and X → P an earlier entry. A point of X.N is a point x of X with a point of the member of N at the image of x. *Example:* A × X, with P a point. Pullback along a fibration preserves colimits, and pullback along other maps need not.
+
+**Targets that are limits.** In a first signature one may write an entry into a limit, such as d : S → X × X or d : S → [K, X]. It stands for the entries that such a map consists of: two maps S → X, or one map (S, K ▸ X).
+
+**The core.** "X is a groupoid" is a condition on the arrows of X, that is, on maps *into* X. It can be written in a first signature: every arrow is a cell of type ≡, which ends in X. In a last signature it has to be said by maps out of X: the canonical map X ⊗ ⟦D¹⟧ → X × ⟦D¹⟧ is invertible (chapter 6, §6.9). For the (∞,k)-core with k ≥ 2 no such form is known. It is constructed in another way, from the core and full images (chapter 6, §6.9).
+
+*Why there is no last "n-truncated" object.* Every property that a last signature states is preserved by colimits, and "n-truncated" is not: the circle is a colimit of points. If there were a last n-truncated object X with a map to Y, every point ⊤ → Y would factor through X, essentially uniquely, and so would the cells of type ≡ between points. For n = −2 this would join any two points of Y. For Y the circle and n = 0, the points of X would form a circle, and X would not be a set.
 
 The conditions are checked by reading the syntax. *Why there is no exact condition:* whether an arbitrary context has a first structure is undecidable. For example, for a finitely presented group G with classifying object BG, the context with one entry ⊤ → BG has a first structure iff G is trivial, and that is undecidable (Adian–Rabin).
 
-**The base of a first signature.** Consider (X; z : ⊤ → X; p : X → A), with A of two elements. A map of structures preserves p(z), so there is no first structure. The remedy is to say in advance what p(z) is. So a first signature with constants in its targets comes with a **base** t, a structure of Δ on objects over Γ. The first structure is the first among the structures *over t*. In the example t is X := A, p := 1, and z := a chosen element a. For a carrier X with value B := t_X in the base one says "X over B". Without constants in the targets the base is ⊤, and it is left out.
+**Carriers over an object.** Consider (X; z : ⊤ → X; p : X → A), with A of two elements. A map of structures preserves p(z), so there is no first structure. The entry p does not end in a carrier. The remedy is to say in advance what p(z) is. So a carrier may be declared *over* an object B, which gives p : X → B, and then each entry that ends in X says what it lies over. In the example one writes X over A, and z over a chosen element a. This stands for the entry z with a cell z ; p ≡ a, and maps of structures preserve it like any other entry.
 
 *Example.* Families that are defined by recursion are of this form: the vectors over B are X over ℕ, with an operation over 0 and one over the successor.
 
@@ -188,7 +204,7 @@ A **structure** of Δ on A, or **model**, gives a value to each entry, with A fo
 *Why (nat-β) and (unit-β) are needed.* Without them nothing says which cells p⟨h⟩ and p⦃h⦄ are. For example, refl⦃h⦄ could be a loop that no rule decides. They play the role of (coh-β).
 
 **Inputs beside the carrier.** A multimap has several inputs, and the rule has to say what it means that a first or last structure is one of them. It says so in two cases.
-- *Disks,* (shape): a k-cell between multimaps (X, Y ▸ A), with k ≥ 1, is the same as a multimap with one more input, (X, ⟦Dᵏ⟧, Y ▸ A). So everything that the rule says about maps holds for cells of every dimension.
+- *The free arrow,* (arrow): for I := ⟦D¹⟧, a j-cell between multimaps (X, I, Y ▸ A), in the gap before I, is the same as a j-cell at each end of I and a (j+1)-cell between them (chapter 8, §8.0). It follows that a k-cell between multimaps (X, Y ▸ A) is the same as a multimap with one more input, (X, ⟦Dᵏ⟧, Y ▸ A). This is (shape). So everything that the rule says about maps holds for cells of every dimension.
 - *Function objects:* a multimap (A, W₁, …, Wₙ ▸ C) gives a multimap (W₁, …, Wₙ ▸ A\C), and the same for C/A.
 
 The other cases follow, by passing the other inputs into the target (sheet §11, "Structures in multimaps"). *Example:* two multimaps (V, W ▸ A) and (V, W ▸ B) give one multimap (V, W ▸ A × B), because they are maps V ⊗ W → A and V ⊗ W → B.

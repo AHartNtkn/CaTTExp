@@ -5,8 +5,7 @@
    of a lift of each value. V_∞ is not formalized. That such lifts exist is the
    hypothesis [lift_typed]. It is about every context of T, so for a boundary with
    formers it also contains the step of the note that treats these as atoms. That step
-   is not checked here. A context with an entry of a declared type is compared
-   literally there. *)
+   is not checked here. *)
 From Stdlib Require Import Lia.
 From CaTTExp Require Import Core.Syntax Core.Typing Core.Subst.
 

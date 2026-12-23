@@ -9,3 +9,6 @@ inner-split-family-resolution.md    # the same
 q3-marginals-proof.md               # the same
 gray-side-condition-shared-cost-resolution.md  # the same
 naturality.md                       # rocq-handoff/, in the project files
+brep-general-diagrams.md            # the same
+kernel-certificates.md              # the same
+sheet-section-6-two-forms.md        # a removed draft; archive/sheet-section-6-first-or-last.md came after it

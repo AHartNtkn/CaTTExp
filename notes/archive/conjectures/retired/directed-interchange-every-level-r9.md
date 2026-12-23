@@ -245,7 +245,7 @@ There are also constructive results:
 
 These are results about the specified finite presentations. They do not yet define a family satisfying requirements 1–5.
 
-The complete generator declarations, equations, proofs, certificates, and verification programs are in directed_interchange_round9_checks.zip[directed_interchange_round9_checks.zip](sandbox:/workspace/scratch/81530e09e7cd/directed_interchange_round9_checks.zip). I ran all seven programs from a fresh extraction. They require Python 3.10 or later and its standard library:
+The complete generator declarations, equations, proofs, certificates, and verification programs are in directed_interchange_round9_checks.zip. I ran all seven programs from a fresh extraction. They require Python 3.10 or later and its standard library:
 
 ```bash
 python3 run_round9_checks.py

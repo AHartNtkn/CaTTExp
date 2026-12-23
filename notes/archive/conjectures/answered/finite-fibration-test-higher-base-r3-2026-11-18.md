@@ -769,9 +769,9 @@ Then the corresponding finite 3-cell attachment to \(D\) is homotopical.
 The full subcategories on \(\{s,t\}\) are \(\Sigma K\) and \(\Sigma K'\).
 
 Write a Θ-shape as
-\[
+```math
 [m](\theta_1,\ldots,\theta_m).
-\]
+```
 A functor from it to \(D'\) that does not factor through \(D\) has an adjacent vertex pair \((s,t)\) whose hom map does not factor through \(K\).
 
 Every preceding vertex must be \(s\), since no nonidentity 1-cell enters \(s\). Every following vertex must be \(t\), since none leaves \(t\). The functor therefore factors through \(\Sigma K'\).

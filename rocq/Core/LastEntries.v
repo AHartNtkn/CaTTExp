@@ -31,18 +31,12 @@ Proof. unfold ends_ok. destruct (classify q E S) as [[k|]|] eqn:e; [| destruct (
   - destruct (uses_from q (former h ix s)); discriminate. Qed.
 Lemma entry_source q (E : Ctx K) A : entry_ok false q E A = true -> from_carrier q E A.
 Proof.
-  unfold entry_ok. intros h. destruct (shape_of q E A) as [s|] eqn:e; [|discriminate].
-  assert (C : forall d B u v, cell_shape q E d B u v = Some s -> exists S T, base B = Some (S,T) /\ ends_ok false q E S T = true).
-  { intros d B u v c. unfold cell_shape in c.
-    repeat match type of c with
-    | match ?x with _ => _ end = Some _ => destruct x eqn:?; try discriminate c end;
-    injection c as <-; cbn; eauto. }
-  destruct A as [|B u v|B u v]; cbn [shape_of] in e; try discriminate; [now left| |]; right.
-  - assert (Q : exists S T, base (arr B u v) = Some (S,T) /\ ends_ok false q E S T = true).
-    { destruct B; [injection e as <-; cbn; eauto | |];
-      (destruct (C _ _ _ _ e) as (S & T & b & o); exists S, T; split; [exact b|exact o]). }
-    destruct Q as (S & T & b & o). destruct (ends_src _ _ _ _ o) as (k & -> & ok). eauto.
-  - destruct (C _ _ _ _ e) as (S & T & b & o). destruct (ends_src _ _ _ _ o) as (k & -> & ok). exists T, k. now split.
+  unfold entry_ok. intros h.
+  destruct A as [|B u v|B u v]; [now left| |]; right; cbn [cshape_of] in h.
+  all: repeat match type of h with
+    | context [match ?x with _ => _ end] => lazymatch type of x with Ty K => destruct x; try discriminate h end
+    end.
+  all: destruct (ends_src _ _ _ _ h) as (k & -> & ok); eexists _, k; split; [reflexivity|exact ok].
 Qed.
 Lemma sig_entries q (E : Ctx K) : signature false q E = true -> forall j A, q <= j -> lookup E j = Some A -> from_carrier q E A.
 Proof. unfold signature. rewrite andb_true_iff, forallb_forall. intros [le h] j A qj l.
@@ -75,7 +69,7 @@ Proof.
   intros n1 n2 h.
   assert (S0 : forall ix, st_rows st cell (mk_st kd false q i) ix = Some r -> exists E, ix = d_ctx E [] d_nil /\ signature false q E = true).
   { clear h. intros iy h. unfold st_rows in h; cbn [s_kind s_first s_q s_i] in h.
-    assert (T : exists E, structure_sig cell false q iy = Some E) by (destruct kd; try congruence; destruct (structure_sig cell false q iy); eauto; discriminate).
+    assert (T : exists E, structure_sig st cell false q iy = Some E) by (destruct kd; try congruence; destruct (structure_sig st cell false q iy); eauto; discriminate).
     destruct T as [E T]. unfold structure_sig in T. repeat match type of T with match ?x with _ => _ end = _ => destruct x eqn:?; try discriminate T end; try discriminate. eauto. }
   unfold grpd_rows in h; cbn [s_kind s_first s_q s_i] in h.
   destruct ix as [|G ls rest|A0 d0|a0 d0|s0 d0]; try (destruct (S0 _ h) as (E' & [=] & _); fail).

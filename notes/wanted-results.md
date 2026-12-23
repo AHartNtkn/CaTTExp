@@ -89,14 +89,16 @@ It is true in the reference model. It is also true in the model of `without-fibr
 | eqv | (eqv), §4 |
 | first, last | first and last structures with (form), (lift), (unit), (nat), (nat-β), §6. Uniqueness is (nat) at the type h ≡ [τ], with (unit) for its value at h = 1, so it is part of both |
 | nat | (nat) at any type C, §6. That terms are natural, (nat-c), is a case of it, §11 |
-| tensor | (tensor), §8. (lift→), arrows into a limit, is derived from it, §11 |
-| shape | (shape), §6 |
+| tensor | (arrow) at j ≥ 1, §6. The proofs use it as (tensor), or as (lift→), arrows into a limit. Both are derived from it, §11 |
+| shape | (arrow) at j = 0, §6, for the arrow as an input. (shape) for disks of dimension ≥ 2, and with it the k-cells in the lifting rules, needs j ≥ 1 too, §11 |
 | img, cells | (img), (cells), §6 |
 | D≡, D→ | (effective) for cocartesian families at T = ≡ and at T = →, §7, with (DESC) and (DESC-maps) as derived. Which derived statement each row uses: `wanted-rows-by-the-single-rule.md` |
 | D⁻ | their images for cartesian fibrations, §7. They follow from D≡ and D→ (`descent-is-effectivity.md`; `second-variance-from-the-first.md`), so no row lists them |
 | A1, C1′ | (prod) at n = 0 and at n = 2, §8 |
 
 "**cells, img, D≡**" is the cost of (gen): the proof lifts cells dimension by dimension over ℕ, and the step from n to n + 1 splits ℕ into 0 and the successors, which is stability of coproducts. (A1) is needed wherever a D occurs, because the map objects in (DESC-maps) discard the parameter W.
+
+**What the rows owe to the cores** (2026-12-23). "Core(Y) is a groupoid" was a clause of the rule for last structures. It is now a theorem, (core-grpd) of sheet §11, from (effective) at → and (tensor). So every row that uses a core, that ℕ is a groupoid, (gen), (cells) or (img) rests on **D→ and tensor** as well, through this one theorem. The three rows on cores say so in the table. In the other rows the column still names what the proof uses *besides* (core-grpd). The rows on n-categories for n ≥ 1 that use the (∞,k)-core rest also on cells, img, D≡ and C1′. No result is lost. The counts of rows for D→ and tensor in §3.2 are the counts without this.
 
 ### 3.0 Support
 
@@ -141,9 +143,9 @@ It is true in the reference model. It is also true in the model of `without-fibr
 
 | Result | Example | Rules | Proof | Read in | Support |
 |---|---|---|---|---|---|
-| Core(Y) exists, is a groupoid, and has the maps from groupoids to Y |  | last, eqv | `core-and-points-operations.md` §2C; §4, Lemma 0 | `reviews/wanted-results-and-core-2c-check-2026-12-23.md` | read |
-| The (∞,k)-core for k ≥ 2 | the (∞,1)-part of an ω-category | last, eqv | `wanted-rows-derivations.md` §7 | `reviews/wanted-rows-derivations-check-2026-12-23.md` | read |
-| ℕ is a groupoid; colimits and localisations of (∞,k)-categories are (∞,k)-categories | a pushout of categories has no directed 2-cells | first, last, eqv, tensor in part | `lost-results-still-wanted.md` §1. Entries of type → with a parameter also use P(A, Dⁿ) ≃ A × Dⁿ, `one-comparison-principle.md` §3 | `reviews/colimits-fibre-by-fibre-check-2026-12-23.md` | read |
+| Core(Y) exists, is a groupoid, and has the maps from groupoids to Y |  | last, eqv, tensor, D→ | `signature-places.md` §3; §4, Lemma 0 (ι monic) | `reviews/signature-places-check-2026-12-23.md`, `reviews/wanted-results-and-core-2c-check-2026-12-23.md` | read |
+| The (∞,k)-core for k ≥ 2 | the (∞,1)-part of an ω-category | cells, img, D≡, D→, C1′, tensor | `k-core-by-classifier.md` | `reviews/k-core-by-classifier-check-2026-12-23.md` | read |
+| ℕ is a groupoid; colimits and localisations of (∞,k)-categories are (∞,k)-categories | a pushout of categories has no directed 2-cells | k = 0 (ℕ, colimits of groupoids): first, last, eqv, tensor, D→. k ≥ 1: as in the row above | `lost-results-still-wanted.md` §1. Entries of type → with a parameter also use P(A, Dⁿ) ≃ A × Dⁿ, `one-comparison-principle.md` §3 | `reviews/colimits-fibre-by-fibre-check-2026-12-23.md` | read |
 | ℕ, ℤ, Bool are sets; 0 ≠ 1 |  | first, last, D≡ | `descent-and-what-it-gives.md` §§4.6, 4.7 | `reviews/homs-of-glued-objects-check-2026-12-23.md`, `reviews/lost-results-triage-check-first-half-2026-12-23.md` | read |
 | Limits of n-categories are n-categories, commas and lax limits included; homs lower the level | the comma of two functors of categories | last, tensor in part | §3.1, Lemma 1 | `reviews/wanted-results-last-rows-check-2026-12-23.md` §1; `reviews/wanted-results-lemmas-and-kan-second-reading-2026-12-23.md` §1 | read |
 | Functors into an n-category form an n-category; functions into a set form a set | functors C → D between categories; sequences ℕ → ℚ | last, eqv, C1′ | §3.1, Lemma 2. Lemma 3 is a second proof; with (effective) as it is on the sheet now it uses (C1′) as well (`wanted-rows-by-the-single-rule.md` §4) | `reviews/wanted-results-last-rows-check-2026-12-23.md` §2; `reviews/wanted-results-lemmas-and-kan-second-reading-2026-12-23.md` §§2, 3 | read |
@@ -226,20 +228,20 @@ It is true in the reference model. It is also true in the model of `without-fibr
 | first structures | ℕ, colimits, free objects and everything built from them | | no |
 | last structures, with sources A ⊗ W, W ⊗ A | limits, commas, A\C, C/A; [⟦D¹⟧, –] is used to state fibrations | | no |
 | … with source A × W | ordinary functions, natural transformations, classifiers | | it is the source N ×_P W at P = ⊤ (`what-could-still-go.md` §1.2) |
-| … with source \|W\| | the core, the (∞,k)-core and all rows with (gen) | | some clause for the core is needed (`core-and-points-operations.md` §2C). It can be another one, the datum of a groupoid on the carrier (`what-could-still-go.md` §1.2, unread) |
+| … with source \|W\|, or a groupoid datum on the carrier | **none** | | **yes, gone** (2026-12-23). The core is a last structure with ordinary entries (`signature-places.md` §3), and the (∞,k)-core is constructed (`k-core-by-classifier.md`), both read |
 | … with source N ×_P W, P a groupoid | loci in ℕ, functions between members of a family | | not known |
 | … with source N ×_P W, P any object | Kan extensions and colimits of families, the classifiers. It contains (universal) at ≡ (`equivalences-without-directed-descent.md` §3) | | not known |
 | … with the carrier in a target | streams, trees, automata | | streams and fixed branching: yes (`coinductive.md` §§1, 2). Label-dependent branching: not without coproducts being stable |
 | (nat) | the two rows on naturality, and uniqueness in every use of first and last structures | a first structure is only weakly first (model M1 of `what-could-still-go.md` §3a) | uniqueness could be a clause of its own. Naturality of opaque terms could not |
 | (nat-β) | all rows with first or last structures: the morphism 1_σ is written with its cell, and (unit) and (nat) speak of 1_σ (finding 3) | (unit) cannot be stated. Nothing says which cell (nat) gives, and a closed loop in the circle can fail to be a power of ℓ (`ad-hoc-primitives.md` §2.3) | not in this form of the rule |
-| (shape) | commas, free objects beside other inputs, transport, so all rows with a D | directed cells and maps out of ⟦D¹⟧ are unrelated | no |
+| (arrow) at j = 0 | commas, free objects beside other inputs, transport, so all rows with a D | directed cells and maps out of ⟦D¹⟧ are unrelated | no |
 | (cells) | 19: its own row, all rows with (gen), and all rows with D→ | full faithfulness and surjectivity give no inverse | no: the model 𝒩 of `cells-and-ghost-disks.md` §2.7 satisfies all other rules, (tensor) and descent included (`reviews/tensor-rule-independence-second-check-2026-12-23.md` §5) |
 | (img) | 16: full subcategories, the rows whose proofs take a full image (`img-is-independent.md` §3), and all rows with D→. (gen) does not need it | an object of a full subcategory need not have the property | no: ω-categories in which idempotents split satisfy all other rules, and a full image gains retracts there (`img-is-independent.md`, read) |
 | D≡ | **26,** one of them in part | ΩS¹, disjoint coproducts, "ℕ is a set" | no: sets with discrete homs (`descent-vs-init.md`) |
 | D→ | **11,** one of them in part: localisations of families (it was 16, `equivalences-without-directed-descent.md` §4): homs of suspensions, graphs and localisations, total objects, the classifier of a family and what follows from it | | no: ∞-groupoids satisfy all other rules (`reviews/effective-with-pullback-check-2026-12-23.md` §3) |
 | D⁻ | **0.** It follows from D≡ and D→, for every base and map (`second-variance-from-the-first.md`, read; `descent-is-effectivity.md` §5, a second proof, read) | | **yes** |
 | (A1) | the row on pairs, and every row with a D (26) | an argument cannot be discarded, so (DESC-maps) cannot be stated | no: the model 𝒢 (`what-could-still-go.md` §3a, correction). It is not a case of (shape), since the points of a diagram are multimaps ( ▸ X) |
-| (tensor) | **21**, 8 of them in part, listed in §3.2a: Yoneda, comma projections and free fibrations as fibrations, homs lower the level | a square is not known to be built from its sides and a 2-cell | no: a model of all the other rules, in which a 2-cell need not be an arrow of a hom (`tensor-rule-independence.md` §1a, read) |
+| (arrow) at j ≥ 1, was (tensor) | **21**, 8 of them in part, listed in §3.2a: Yoneda, comma projections and free fibrations as fibrations, homs lower the level | a square is not known to be built from its sides and a 2-cell | no: a model of all the other rules, in which a 2-cell need not be an arrow of a hom (`tensor-rule-independence.md` §1a, read). For each j ≥ 1 there is a model in which only the case j fails (`reviews/free-arrow-check-2026-12-23.md` §4) |
 | (C1′) | **2:** functions of two arguments are functions on pairs; functors into an n-category form an n-category | the first row. For the second the longer proof (§3.1, Lemma 3) uses it too, since (effective) is stated with a plain pushout. *Nine more rows* use it as the short way to test an equivalence on objects and homs (`equivalences-without-directed-descent.md` §1). The rows with D→ use it too, in the derivation of (DESC-maps) at → (`wanted-rows-by-the-single-rule.md` §4). *Which form:* that derivation, and with it Lemma 3, needs only the case where one factor is a groupoid, (prod-K) of `one-comparison-principle.md` §3. Whether that is weaker than (C1′) is not known | no: the model 𝒬 (`product-comparison.md` §1) |
 | opaque definitions | **none** | no result. A body can be replaced without checking its uses again | unfolding removes them |
 
@@ -257,7 +259,7 @@ It is true in the reference model. It is also true in the model of `without-fibr
 
 ### 3.2a What uses (tensor) (ledger S113)
 
-> **Settled, 2026-12-23.** The rows below are free. (tensor) is on the sheet (§8), and (lift→), what an arrow into a limit is, is derived from it (§11). Before that, (lift→) was a clause of the rule for limits, equivalent to (tensor) (`arrows-into-limits-as-shapes.md`). The section says what each row uses it for, and what would be lost without it.
+> **Settled, 2026-12-23.** The rows below are free. (tensor) is derived from the rule (arrow) of sheet §6 (ledger S123; it was a rule of §8 for some hours), and (lift→), what an arrow into a limit is, is derived from it (§11). Before that, (lift→) was a clause of the rule for limits, equivalent to (tensor) (`arrows-into-limits-as-shapes.md`). The section says what each row uses it for, and what would be lost without it.
 
 *Without (tensor)* the kernel has no proof that a square ⟦D¹⟧ ⊗ ⟦D¹⟧ → C can be **built** from its four sides and a 2-cell. The other direction, reading the 2-cell off a square, is fine. In the table above, **tensor** means that the proof we have builds such a square, and **tensor in part** means that a part of the row does.
 

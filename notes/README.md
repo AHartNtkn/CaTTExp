@@ -18,7 +18,7 @@ The notes in this folder are **live**: the spec, a proof we rely on, the checker
 
 Read in this order. The first five are the present rules and what follows from them. The rest are earlier forms and steps, kept because `spec/`, `kernel-soundness.md` or a proof cites them.
 
-1. [fibrations-by-lifts.md](fibrations-by-lifts.md): **Fib(X)** as on the sheet: α, o, a lift ℓ : pr → α with c, and Inv(P) of the whole map of objects; maps of fibrations ("ℓ ▹ h is a lift"); the three tests, base change, composites (S113; read).
+1. [fibrations-by-lifts.md](fibrations-by-lifts.md): **Fib(X)** in the form before "ℓ is cocartesian" (now `fib-by-a-cocartesian-arrow.md`, equivalent): α, o, a lift ℓ : pr → α with c, and Inv(P) of the whole map of objects; maps of fibrations ("ℓ ▹ h is a lift"); the three tests, base change, composites (S113; read).
 2. [fibrations-from-cells.md](fibrations-from-cells.md): with (lift) at cells of cones, which has the corrected definition at sources N ×_P X: 1_X, commas, free fibrations, base changes and cocone families are fibrations; **Yoneda** (S113, S114; read).
 3. [fib-two-forms-agree.md](fib-two-forms-agree.md): Fib(X) by lifts agrees with the older form by an algebra, so the proofs written for that form carry over (S113; read).
 4. [descent-is-effectivity.md](descent-is-effectivity.md): **the reference for descent.** One rule, (effective) for cocartesian families at ≡ and at →. (universal) follows from last structures (§§1–2), (DESC-maps) follows (§4), and the cartesian sign follows (§5) (S115, S109; read).
@@ -38,6 +38,7 @@ Read in this order. The first five are the present rules and what follows from t
 - [second-variance-from-the-first.md](second-variance-from-the-first.md): the cartesian sign through a classifier for contravariant families. Replaced by `descent-is-effectivity.md` §5 (read).
 - [descent-comparison-form.md](descent-comparison-form.md): descent as (universal) and (effective) at →, with (DESC-maps) proved in §3. Its §1a terms are cited by the sheet (S109; checked).
 - [descent-forms-translation.md](descent-forms-translation.md): the forms with (DESC), (DESC-maps) and with (universal), (effective) translate into each other, so soundness, Theorem R and canonicity carry over (S109; §§1, 3 read).
+- [fib-by-a-cocartesian-arrow.md](fib-by-a-cocartesian-arrow.md): the definition of a family in `conjectures/answered/descent-by-lifting-2026-12-23.md` compared with Fib(X): the same notion, and a shorter form of both, in which the last entry says that ℓ is cocartesian and maps of fibrations need no base data (read; **on the sheet**, §7; contexts checked in Rocq).
 - [fibrations-by-lifts-sheet-text.md](fibrations-by-lifts-sheet-text.md): every place that used ρ, min, i, a or u of a fibration, with the replacement text; Lemma N.
 - [fib-as-adjunction.md](fib-as-adjunction.md): the counterexamples to the earlier forms of Fib(X), and u from ℓ and c.
 - [descent-from-algebras.md](descent-from-algebras.md): transport and descent from algebras on the lax comma, the older Fib(X) with Inv(α·ρ); (tr-lift), (tr-comp), DJ-* (S108).
@@ -88,9 +89,10 @@ Read in this order. The first five are the present rules and what follows from t
 - [sheet-as-one-design.md](sheet-as-one-design.md): the sheet read as one design: three kinds of rule, what is a case of what, and the excuse for each exception
 - [morphisms-by-contraction.md](morphisms-by-contraction.md): (nat) in the form of the coherence rule, so that the type of a morphism needs no program (argued, read)
 - [one-contraction-rule.md](one-contraction-rule.md): can (coh′) at cells of type ≡, (nat) and (unit) be one rule? Possible, not adopted, because it is path induction and not a coherence rule; with two false closures and examples (§§3 and 4 read)
-- [signature-places.md](signature-places.md): one condition for signatures and (nat): first entries end in a carrier, last entries start from one; no displayed base; the groupoid core without an exception, from descent (unread)
-- [k-core-by-classifier.md](k-core-by-classifier.md): the (∞,k)-core for k ≥ 2 from Core, (cells), (img) and the classifier of a family, so that no last signature needs the `grpd_k` clause for k ≥ 2 (unread)
+- [signature-places.md](signature-places.md): one condition for signatures and (nat): first entries end in a carrier, last entries start from one; no displayed base; the groupoid core without an exception, from descent. Read: [§§2, 3](reviews/signature-places-check-2026-12-23.md); [§1 against every signature in use](reviews/signature-places-uses-check-2026-12-23.md)
+- [k-core-by-classifier.md](k-core-by-classifier.md): the (∞,k)-core for k ≥ 2 from Core, (cells), (img) and the classifier of a family, so that no last signature needs the `grpd_k` clause for k ≥ 2 (read); and why the form over a base cannot stand in a last signature (§4.1)
 - [tensor-as-lift.md](tensor-as-lift.md): (tensor) is the disk case of (lift) for several disks, so it need not be a rule of its own (§2 read)
+- [three-researcher-notes-judged.md](three-researcher-notes-judged.md): three researcher notes against the present rules: the table of places for signatures, the free arrow in place of (shape) and (tensor), and a family as a chosen cocartesian arrow over every arrow (all read, all on the sheet)
 - [smaller-premises.md](smaller-premises.md): a researcher's note derives several rules from fewer instances; which of that belongs on the sheet, and which is a tool for proofs (judgment, correctness being checked)
 - [cells-and-ghost-disks.md](cells-and-ghost-disks.md): (cells) does not follow from the other rules, by a model with marked cells (§2.7, read); weaker models; the last clause of (effective) and (universal) follow from each other (S109)
 - [cells-of-structures.md](cells-of-structures.md): the lax square (S113): a model without it, and (lift) and (unit) at arrows into a limit as the repair, now in the spec. Design review: [reviews/cells-of-structures-design-check-2026-12-23.md](reviews/cells-of-structures-design-check-2026-12-23.md)
@@ -122,6 +124,11 @@ Read in this order. The first five are the present rules and what follows from t
 - [catt-aesthetic-audit.md](catt-aesthetic-audit.md): the kernel against CaTT's style, and closed binders (S79).
 - [icatt-and-rice-rules.md](icatt-and-rice-rules.md): the rules of ICaTT and of Rice's strict theories, transcribed.
 - [icatt-rec-admissibility.md](icatt-rec-admissibility.md): ICaTT's recursor is admissible without β/η.
+- [desc-univ-from-rules.md](desc-univ-from-rules.md): Is (DESC-univ) derivable? C2 over ⟦D¹⟧ from the kernel's rules.
+- [coll-ambient-homs.md](coll-ambient-homs.md): The fibred homs of a double comma, for the ambient (COLL): superseded by Lemma C.
+- [full-image-and-core-draft.md](full-image-and-core-draft.md): Full sub-objects by the full image: draft of the sheet section and the chapter text.
+- [higher-from-lemma-u.md](higher-from-lemma-u.md): (higher) from the first-or-last rule.
+- [pointwise-structures.md](pointwise-structures.md): Pointwise structures on cotensors, and uniqueness at every level.
 
 ## Marks and invertibility
 
@@ -156,6 +163,17 @@ Read in this order. The first five are the present rules and what follows from t
 - [grpd-locality.md](grpd-locality.md): `grpd_k` as locality, and what that cannot remove.
 - [trunc-definable.md](trunc-definable.md): `trunc n` defined by a filler datum.
 - [object-mark-certificates.md](object-mark-certificates.md): property certificates for `grpd_k`, `linv_p`, `trunc n` and `mix` (S91; argument level, checked).
+- [certificates-give-properties.md](certificates-give-properties.md): Certificates give properties: the general argument, for every mark on the fixed list.
+- [components-test.md](components-test.md): Invertible components: a cell over any parameter is `inv` when its components are, for bounded targets.
+- [displayed-fillers.md](displayed-fillers.md): Displayed fillers: kernel rules that choose nothing (S99).
+- [gap-marks-and-one-judgment.md](gap-marks-and-one-judgment.md): E32 (5) and (7): gap marks as one `inv` square, and one `inv` judgment with evidence.
+- [grpd-items-under-equiv.md](grpd-items-under-equiv.md): Three object-data items, restated for the kernel without marks (S101).
+- [grpd-k-cotensor.md](grpd-k-cotensor.md): `grpd_k` as its cotensor datum, at every k (kernels K_A and K_B).
+- [invertible-coherence-test-cases.md](invertible-coherence-test-cases.md): Test cases for a coherence rule over contexts with ≡-cells.
+- [k-test-closure.md](k-test-closure.md): Closure of the k-test under pseudo colimits, from the (k − 1)-core.
+- [object-marks-as-data.md](object-marks-as-data.md): Object marks out of the kernel: data only, no judgment.
+- [s92-projection-rule.md](s92-projection-rule.md): S92: projections of evidence do not compute.
+- [scheme-declarations.md](scheme-declarations.md): Which schemes may be declared.
 
 ## Coherence, naturality and contexts
 
@@ -166,6 +184,9 @@ Read in this order. The first five are the present rules and what follows from t
 - [specified-cones.md](specified-cones.md): specified cones, cocones and transfor shapes.
 - [homotopy-polygraphs.md](homotopy-polygraphs.md): which polygraphs present the same strict and weak category.
 - [hpol-obligations.md](hpol-obligations.md): what must be proved before the ⊢hpol fast path accepts anything.
+- [layer-decomposition.md](layer-decomposition.md): One whiskered layer for each moving generator, in every index dimension.
+- [lemma-l-all-dimensions.md](lemma-l-all-dimensions.md): Lemma (L) at every globe dimension: C2 for every second factor.
+- [planar-order-of-gamma0.md](planar-order-of-gamma0.md): The order of Γ₀ for planar patterns.
 
 ## Limits, free objects and representability
 
@@ -230,6 +251,7 @@ Read in this order. The first five are the present rules and what follows from t
 - [tensor-pairs-from-the-square.md](tensor-pairs-from-the-square.md): the lax square gives the homs of a lax arrow object, but not (D¹, D²); every gluing route at j = 2 is circular, and a model ⊠ₙ is conjectured to separate each (D¹, Dⁿ) from the lower cases.
 - [contraction-nat-metatheory.md](contraction-nat-metatheory.md): soundness, Theorem R, T5 and canonicity rows for (nat) in the contraction form, applying once the sheet adopts it.
 - [contraction-unit-metatheory.md](contraction-unit-metatheory.md): soundness, Theorem R, T5 and canonicity rows for (unit), (unit-β) in the contraction form: the space of morphisms is contractible, so no condition on C (S117; argued).
+- [s122-s123-metatheory.md](s122-s123-metatheory.md): soundness, Theorem R and canonicity rows for the changed §6: (arrow) reduced to the closed list (Dʲ, D¹), the one condition on signatures, carriers over an object, Core (argued).
 - [kernel-soundness.md](kernel-soundness.md): soundness of the whole kernel, and conservativity by gluing (E11, C5⁺).
 - [desc-cell-match.md](desc-cell-match.md): the kernel's cells of Fib(S) and Desc^μ are the ones the descent theorems are about (S59(a), E11).
 - [inv-certificates-uses.md](inv-certificates-uses.md): which derivations rest on a cyclic certificate for `inv` (none in the kernel), and the condition that would exclude them (S95).
@@ -251,6 +273,18 @@ Read in this order. The first five are the present rules and what follows from t
 - [semantics-gaps.md](semantics-gaps.md): what is not yet known about the models.
 - [models-comparison-extensions.md](models-comparison-extensions.md): the strict-substitution model of L that the soundness proofs use (Theorem L).
 - [strict-omega-soundness.md](strict-omega-soundness.md): CaTT is sound in every strict ω-category.
+- [canonicity-descent-and-image.md](canonicity-descent-and-image.md): Canonicity with descent, the full image, (img), (gen) and the core as a limit.
+- [cells-and-fib-soundness.md](cells-and-fib-soundness.md): Soundness of (lift) and (unit) at cells, and of Fib(X) in the ℓ-form.
+- [coh-beta-span-translation.md](coh-beta-span-translation.md): The span translation of the general coherence rule and of (coh-β).
+- [cyl-ind-row-slot-heads.md](cyl-ind-row-slot-heads.md): The Theorem R row for (CYL-ind) at motives with (SLOT-coh) heads.
+- [descent-single-rule-soundness.md](descent-single-rule-soundness.md): Soundness, Theorem R and canonicity for descent as one rule.
+- [eq-pt-independence.md](eq-pt-independence.md): Is (EQ-pt) independent of the other rules? Where a countermodel cannot be, and where the rule is admissible.
+- [free-case-undirected.md](free-case-undirected.md): The free case of (Syn-Pair) clause 1 without directed cells.
+- [kernel-combination-attack.md](kernel-combination-attack.md): Attacking the new kernel as a whole.
+- [matching-of-chosen-cells.md](matching-of-chosen-cells.md): Proposition C without a whiskering convention.
+- [probe-fragment.md](probe-fragment.md): The probe fragment 𝒞 for Lemma P_𝒞: definition, closure, and the site.
+- [syn-pair-algebraic-gluing.md](syn-pair-algebraic-gluing.md): (Syn-Pair) clause 1 by algebraic gluing: a route with no Pair target for Gl.
+- [theorem-r-proof.md](theorem-r-proof.md): Theorem R: every term is strictly natural in diagram models.
 
 ## The surface
 
@@ -264,6 +298,9 @@ Read in this order. The first five are the present rules and what follows from t
 - [raw-inner-interchange-gray.md](raw-inner-interchange-gray.md): raw-parallel inner interchange is conservative over L.
 - [surface-producers.md](surface-producers.md): the surface's producers in the native checker.
 - [directed-rewriting.md](directed-rewriting.md): directed rewriting and the goal display.
+- [higher-whisker-distribution.md](higher-whisker-distribution.md): Pure conservativity for higher whisker distribution (D_j).
+- [surface-after-coherence-rule.md](surface-after-coherence-rule.md): The surface after the coherence rule for invertible cells.
+- [surface-decision-procedure.md](surface-decision-procedure.md): Deciding ≈, and turning a ≈-step into the cell the elaborator inserts.
 
 ## Formalization and checkers
 
@@ -272,6 +309,9 @@ Read in this order. The first five are the present rules and what follows from t
 - [port-scope.md](port-scope.md): the plan and status of the move to Rocq, and what happens to each part of the Agda.
 - [rocq-kernel-design.md](rocq-kernel-design.md): how the formers enter the Rocq kernel (proposed).
 - [rocq-evidence-substitution.md](rocq-evidence-substitution.md): evidence under substitution in the Rocq kernel.
+- [g-abs-rocq.md](g-abs-rocq.md): (G-abs) in Rocq: the former side.
+- [rocq-desc-plan.md](rocq-desc-plan.md): Plan: (DESC) and the finite fibration data in Rocq `Core/`.
+- [rocq-kernel-against-sheet.md](rocq-kernel-against-sheet.md): The Rocq kernel against the kernel summary sheet.
 
 ## Subfolders
 
@@ -311,4 +351,4 @@ A counterexample or failed route that explains why a current rule has its form c
 
 Text cites an Agda module by its name (such as `CaTTExp.Binder.Brep`) or by its path under `archive/agda/src/`.
 
-If an archived note is needed again, move it back the same way. A new note gets a line in this file in the PR that adds it. `python3 tools/check_note_links.py` checks the links, the mentions of notes by name, and both indexes.
+If an archived note is needed again, move it back the same way. A new note gets a line in this file in the PR that adds it. `python3 tools/check_links.py` checks the links, and has to report 0 before a merge. `python3 tools/check_note_links.py` checks the mentions of notes by name, and both indexes.

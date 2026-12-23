@@ -39,12 +39,12 @@ Both have degenerate fillers, and K₁ ; K₂ ≡ const(k) : 1_x → 1_y.
 
 Apply c[P] to them.
 - The ends of the results are c applied to the ends, by (nat) along ev₀ and ev₁: 1 or L.
-- c[P](1_x) ≡ 1 and c[P](const k) ≡ const(L), by (nat) along the morphism const : τ → P.
+- c\[P](1_x) ≡ 1 and c[P](const k) ≡ const(L), by (nat) along the morphism const : τ → P.
 ```
 c[P](K₁)   has   f = 1,  g = R,  (p, q) = (1, L),     filler   β : L ⇒ R
 c[P](K₂)   has   f = R,  g = 1,  (p, q) = (L, 1),     filler   α : R ⇒ L
 ```
-c[P](K₁) ; c[P](K₂) ≡ c[P](const k) ≡ const(L), whose filler is the unit. The filler of the composite is β ; α. So
+c\[P](K₁) ; c\[P](K₂) ≡ c[P](const k) ≡ const(L), whose filler is the unit. The filler of the composite is β ; α. So
 
 > **Proposition 1.** There are cells α : R ⇒ L and β : L ⇒ R with **β ; α ≡ 1**.
 
@@ -52,7 +52,7 @@ c[P](K₁) ; c[P](K₂) ≡ c[P](const k) ≡ const(L), whose filler is the unit
 
 ## 4. The other composite
 
-Write PP for the pointwise structure on [I, [I, B]], and use Proposition 1 for the structure P in place of τ. It gives α and β between c[PP] and c[P] applied to arrows of [I, B], for the arrows K₁ and K₂. The maps I ⊗ I → I give morphisms P → PP. So by (nat) c[PP](K₁) and c[PP](K₂) are the squares made from R in the same way as K₁ and K₂ are made from k. Their fillers are units.
+Write PP for the pointwise structure on [I, [I, B]], and use Proposition 1 for the structure P in place of τ. It gives α and β between c[PP] and c[P] applied to arrows of [I, B], for the arrows K₁ and K₂. The maps I ⊗ I → I give morphisms P → PP. So by (nat) c\[PP](K₁) and c\[PP](K₂) are the squares made from R in the same way as K₁ and K₂ are made from k. Their fillers are units.
 
 *The direction of the fillers.* An m-cell of [I, T(B)] is a map out of Dᵐ ⊗ I. It consists of m-cells at the ends p and q, and a cell of dimension m + 1 between two composites, each made of one of these and the filler of its source or its target. By the boundary of a Gray tensor these are
 ```

@@ -1,9 +1,9 @@
 (* Examples for Core/Structures.v: the first and the last structure, with
-   naturality, beside the coherence rule for ≡, in the kernel's table. *)
+   naturality by contraction, beside the coherence rule for ≡, in the kernel's table. *)
 From Stdlib Require Import Arith.PeanoNat Bool.Bool Lists.List.
 From CaTTExp Require Import Core.Syntax Core.Typing Core.Contract Core.ContractInduction Core.Side Core.Cells Core.Brep Core.StructureNames Core.Structures Core.Kernel.
+From CaTTExp Require Core.FibData.
 Import ListNotations.
-
 (* The kernel's table, with no definitions *)
 Abbreviation name := (head Empty_set).
 Abbreviation n_cell := rule.
@@ -22,6 +22,22 @@ Abbreviation subs := (@subs name).
 Definition ar (x y : nat) : Ty name := arr star (var x) (var y).
 Definition hd k first q i E s : Tm name := former (n_st (mk_st k first q i)) (d_ctx E [] d_nil) s.
 Definition one (a : Tm name) : Tm name := unit_ star a.
+(* A former at its row's own result, and at its row's own arity *)
+Definition at_row (k : name) (ix : Data name) (G : Ctx name) (s : Sub name) : bool :=
+  match rows k ix with Some r => checks G (former k ix s) (subst_ty (result r) s) | None => false end.
+Definition at_arity (k : name) (ix : Data name) : bool :=
+  match rows k ix with Some r => checks (arity r) (former k ix (ids (len (arity r)))) (result r) | None => false end.
+Definition ctx_ok (G : Ctx name) : bool := checks G (unit_ star (var 0)) (arr star (var 0) (var 0)).
+Definition sig (E : Ctx name) : Data name := d_ctx E [] d_nil.
+Definition cix (E : Ctx name) C : Data name := d_ctx E [] (d_ty C d_nil).
+Definition lc first q i : name := n_st (mk_st s_lift_cell first q i).
+Definition nat_ q : name := n_st (mk_st s_nat true q 0).
+Definition natb q : name := n_st (mk_st s_nat_beta true q 0).
+Definition ncx := ncx (K := name) n_st n_cell.
+Definition nat_head := nat_head (K := name) n_cell.
+Definition swap (A : Ty name) : Ty name := match A with eqv B t u => eqv B u t | A => A end.
+Definition swapped (k : name) (ix : Data name) (G : Ctx name) : Prop :=
+  match rows k ix with Some r => checks G (former k ix (ids (len G))) (swap (result r)) = false | None => False end.
 
 (* The first structure of (X, z : P → X, s : X → X) over a parameter P: P ⊗ ℕ, which is ℕ at P = ⊤ *)
 Definition Enat := ctx [star; star; ar 0 1; ar 1 1].
@@ -39,11 +55,15 @@ Proof. vm_compute. reflexivity. Qed.
 Definition lift := hd s_lift true 1 1 Enat (ids 4).
 Example lift_typed : checks Enat lift (arr star U (var 1)) = true.
 Proof. vm_compute. reflexivity. Qed.
+(* The lift cell at z : P → X, by hand: (ι_z)⟨[σ]⟩ ≡ z, with ⟨[σ]⟩ (nat) over the prefix
+   (P, X) at C_z = P → B *)
 Example lift_zero : checks Enat (hd s_lift_cell true 1 2 Enat (ids 4))
-  (eqv (arr star (var 0) (var 1)) (comp (var 0) U zero (var 1) lift) (var 2)) = true.
+  (eqv (arr star (var 0) (var 1))
+     (former (nat_ 1) (cix (ctx [star; star]) (arr star (var 0) (var 2))) (subs [var 0; U; var 1; lift; zero]))
+     (var 2)) = true.
 Proof. vm_compute. reflexivity. Qed.
-Example lift_succ : checks Enat (hd s_lift_cell true 1 3 Enat (ids 4))
-  (eqv (arr star U (var 1)) (comp U U succ (var 1) lift) (comp U (var 1) lift (var 1) (var 3))) = true.
+(* At s : X → X: (1 ; ι_s)⟨[σ]⟩ ≡ [σ] ; s *)
+Example lift_succ : at_row (lc true 1 3) (sig Enat) Enat (ids 4) = true.
 Proof. vm_compute. reflexivity. Qed.
 (* (unit): the lift at the universal structure is the identity *)
 Definition gens := subs [var 0; U; zero; succ].
@@ -63,36 +83,32 @@ Proof. vm_compute. reflexivity. Qed.
 Example whisker_arrow : checks (over arr) (var 1) (arr star (var 0) U) && negb (checks (over arr) whisker moved) = true.
 Proof. vm_compute. reflexivity. Qed.
 
-(* (nat) at Σ = (X, z : P → X, s : X → X) with c := s, the case c := s of the
-   determination lemma, with z beside it. Context: P, X, z, s, then τ = (X', z', s'), then
-   h_X : X → X', h_z : z ; h_X ≡ z', h_s : s ; h_X ≡ h_X ; s'. *)
-Definition Nctx := ctx [star; star; ar 0 1; ar 1 1; star; ar 0 4; ar 4 4; ar 1 4;
-  eqv (ar 0 4) (comp (var 0) (var 1) (var 2) (var 4) (var 7)) (var 5);
-  eqv (ar 1 4) (comp (var 1) (var 1) (var 3) (var 4) (var 7)) (comp (var 1) (var 4) (var 7) (var 4) (var 6))].
-Definition nat_ix c := d_ctx Enat [] (d_tm (var 1) (d_tm (var 1) (d_tm c d_nil))).
-Definition nat_s := former (n_st (mk_st s_nat true 1 0)) (nat_ix (var 3)) (ids 10).
-Example nat_s_typed : checks Nctx nat_s
-  (eqv (ar 1 4) (comp (var 1) (var 1) (var 3) (var 4) (var 7)) (comp (var 1) (var 4) (var 7) (var 4) (var 6))) = true.
+(* The context of (nat) at ℕ: P, σ, τ, h with h_z : σ_z⟨h⟩ ≡ τ_z and
+   h_s : (1 ; σ_s)⟨h⟩ ≡ h ; τ_s *)
+Example nat_context : ctx_ok (ncx 1 Enat 4) = true.
 Proof. vm_compute. reflexivity. Qed.
-(* (nat) at a composite c := s ; s, which is not an entry *)
-Definition ss := comp (var 1) (var 1) (var 3) (var 1) (var 3).
-Definition ss' := comp (var 4) (var 4) (var 6) (var 4) (var 6).
-Example nat_ss_typed : checks Nctx (former (n_st (mk_st s_nat true 1 0)) (nat_ix ss) (ids 10))
-  (eqv (ar 1 4) (comp (var 1) (var 1) ss (var 4) (var 7)) (comp (var 1) (var 4) (var 7) (var 4) ss')) = true.
+(* (nat) and (nat-β) at C := P → B: p : P → X gives p⟨h⟩ : P → B, and p⟨1⟩ ≡ p *)
+Definition CPB : Ty name := arr star (var 0) (var 4).
+Example nat_PB : at_arity (nat_ 1) (cix Enat CPB) = true.
 Proof. vm_compute. reflexivity. Qed.
-(* (nat-β) at c := s: nat_s at the identity morphism is the coherence s ; 1 ≡ 1 ; s *)
-Definition id_args := subs [var 0; var 1; var 2; var 3; var 1; var 2; var 3; one (var 1);
-  coh_ n_cell (ctx [star; star; ar 0 1]) (eqv (ar 0 1) (comp (var 0) (var 1) (var 2) (var 1) (one (var 1))) (var 2))
-    (subs [var 0; var 1; var 2]);
-  coh_ n_cell (ctx [star; star; ar 0 1])
-    (eqv (ar 0 1) (comp (var 0) (var 1) (var 2) (var 1) (one (var 1))) (comp (var 0) (var 0) (one (var 0)) (var 1) (var 2)))
-    (subs [var 1; var 1; var 3])].
-Example nat_beta_typed : checks Enat (former (n_st (mk_st s_nat_beta true 1 0)) (nat_ix (var 3)) (ids 4))
-  (eqv (eqv (ar 1 1) (comp (var 1) (var 1) (var 3) (var 1) (one (var 1))) (comp (var 1) (var 1) (one (var 1)) (var 1) (var 3)))
-     (former (n_st (mk_st s_nat true 1 0)) (nat_ix (var 3)) id_args)
-     (coh_ n_cell (ctx [star; star; ar 0 1])
-        (eqv (ar 0 1) (comp (var 0) (var 1) (var 2) (var 1) (one (var 1))) (comp (var 0) (var 0) (one (var 0)) (var 1) (var 2)))
-        (subs [var 1; var 1; var 3]))) = true.
+Example nat_beta_PB : at_arity (natb 1) (cix Enat CPB) = true.
+Proof. vm_compute. reflexivity. Qed.
+(* The (nat-β) cell is p⟨1⟩ ≡ p, not ≡ another map of the same type *)
+Example nat_beta_wrong_p : match rows (natb 1) (cix Enat CPB) with
+  | Some r => checks (arity r) (former (natb 1) (cix Enat CPB) (ids 5))
+                (match result r with eqv B t _ => eqv B t (var 2) | A => A end) = false | None => False end.
+Proof. vm_compute. reflexivity. Qed.
+(* Refused: a source that moves, a target that is an operation of τ or h_X, and a target
+   built from B by a former (here U at the parameter B), which is where a flipped
+   polarity, as at C := (⊤ ▸ B\A), would come from *)
+Example nat_moving_source : rows (nat_ 1) (cix Enat (arr star (var 4) (var 4))) = None.
+Proof. vm_compute. reflexivity. Qed.
+Example nat_target_operation : rows (nat_ 1) (cix Enat (arr star (var 0) (var 5))) = None.
+Proof. vm_compute. reflexivity. Qed.
+Example nat_target_former : rows (nat_ 1) (cix Enat (arr star (var 0) (hd s_form true 1 1 Enat (subs [var 4])))) = None.
+Proof. vm_compute. reflexivity. Qed.
+(* (nat) has one name: the flag is `first` *)
+Example nat_one_name : rows (n_st (mk_st s_nat false 1 0)) (cix Enat CPB) = None.
 Proof. vm_compute. reflexivity. Qed.
 
 (* A × B, the last structure of (X, p : X → A, p' : X → B) over parameters A, B *)
@@ -107,9 +123,8 @@ Example fst_typed : checks AB fst_ (arr star Pr (var 0)) = true.
 Proof. vm_compute. reflexivity. Qed.
 Example pair_typed : checks Eprod pair (arr star (var 2) Pr) = true.
 Proof. vm_compute. reflexivity. Qed.
-(* p ≡ ⟨p, p'⟩ ; fst *)
-Example pair_fst : checks Eprod (hd s_lift_cell false 2 3 Eprod (ids 5))
-  (eqv (arr star (var 2) (var 0)) (var 3) (comp (var 2) Pr pair (var 0) fst_)) = true.
+(* p ≡ ⟨p, p'⟩ ; fst, now (1 ; p)⟨⟨p, p'⟩⟩ ≡ ⟨p, p'⟩ ; fst *)
+Example pair_fst : at_row (lc false 2 3) (sig Eprod) Eprod (ids 5) = true.
 Proof. vm_compute. reflexivity. Qed.
 
 (* Refusals. The last direction asks for sorts as sources: (X, z : P → X) has no last structure here. *)
@@ -122,11 +137,6 @@ Example form_not_at_op : rows (n_st (mk_st s_form true 1 2)) (d_ctx Enat [] d_ni
 Proof. vm_compute. reflexivity. Qed.
 Example gen_not_at_sort : rows (n_st (mk_st s_gen true 1 1)) (d_ctx Enat [] d_nil) = None.
 Proof. vm_compute. reflexivity. Qed.
-(* (nat) needs c to have the type it is stated at *)
-Example nat_wrong_type : checks Nctx (former (n_st (mk_st s_nat true 1 0)) (nat_ix (var 2)) (ids 10))
-  (eqv (ar 1 4) (comp (var 1) (var 1) (var 2) (var 4) (var 7)) (comp (var 1) (var 4) (var 7) (var 4) (var 6))) = false.
-Proof. vm_compute. reflexivity. Qed.
-
 (* The conditions of notes/reviews/sheet-section-6-draft-check-2026-12-23.md §1.
    First, with a target over Γ: (X, z : P → X, p : X → A) has no first
    structure without its base, so it is refused without one (with one, see based_formed). *)
@@ -142,28 +152,13 @@ Example no_first_outside_grammar : rows (n_st (mk_st s_form true 1 1)) (d_ctx Eg
 Proof. vm_compute. reflexivity. Qed.
 Example no_last_outside_grammar : rows (n_st (mk_st s_form false 1 1)) (d_ctx Egram [] d_nil) = None.
 Proof. vm_compute. reflexivity. Qed.
-Example no_nat_outside_grammar : rows (n_st (mk_st s_nat true 1 0))
-  (d_ctx Egram [] (d_tm (var 1) (d_tm (var 1) (d_tm (unit_ star (var 1)) d_nil)))) = None.
+Example no_nat_outside_grammar : rows (nat_ 1) (cix Egram (arr star (var 0) (var 3))) = None.
 Proof. vm_compute. reflexivity. Qed.
-(* Last, with several sources: the fragment has operations with one source only,
-   so (X, m : (X, X ▸ A)) cannot be written here; it waits for multimap entries. *)
-
-(* (nat) is for every signature of the fragment, with no first or last
-   structure: (X, p : X → A) is not first, and nat_p is typed. *)
 Definition Ep := ctx [star; star; ar 1 0].
-Definition Pctx := ctx [star; star; ar 1 0; star; ar 3 0; ar 1 3;
-  eqv (ar 1 0) (var 2) (comp (var 1) (var 3) (var 5) (var 0) (var 4))].
-Example nat_p_typed : checks Pctx (former (n_st (mk_st s_nat true 1 0)) (d_ctx Ep [] (d_tm (var 1) (d_tm (var 0) (d_tm (var 2) d_nil)))) (ids 7))
-  (eqv (ar 1 0) (var 2) (comp (var 1) (var 3) (var 5) (var 0) (var 4))) = true.
-Proof. vm_compute. reflexivity. Qed.
 Example no_first_p : rows (n_st (mk_st s_form true 1 1)) (d_ctx Ep [] d_nil) = None.
 Proof. vm_compute. reflexivity. Qed.
-(* (nat) has one name: the flag is `first` *)
-Example nat_one_name : rows (n_st (mk_st s_nat false 1 0)) (nat_ix (var 3)) = None.
-Proof. vm_compute. reflexivity. Qed.
-(* The sides of the lift cell are ordered: zero ; [σ] ≡ z, not z ≡ zero ; [σ] *)
-Example lift_cell_sides_ordered : checks Enat (hd s_lift_cell true 1 2 Enat (ids 4))
-  (eqv (arr star (var 0) (var 1)) (var 2) (comp (var 0) U zero (var 1) lift)) = false.
+(* The sides of the lift cells are ordered *)
+Example lift_zero_sides : swapped (lc true 1 2) (sig Enat) Enat.
 Proof. vm_compute. reflexivity. Qed.
 
 (* Cell entries. First: the interval over P, (X, a b : P → X, r : a ⇒ b), which is P ⊗ ⟦D¹⟧. *)
@@ -176,44 +171,15 @@ Example interval_formed : checks P1 Ui star = true.
 Proof. vm_compute. reflexivity. Qed.
 Example interval_cell_typed : checks P1 ur (arr (arr star (var 0) Ui) ua ub) = true.
 Proof. vm_compute. reflexivity. Qed.
-(* The lift cell at r: mv(υ_r ▹ [σ]; [σ]_a, [σ]_b) ≡ r *)
-Definition ilift := hd s_lift true 1 1 Er (ids 5).
-Definition ilc d := hd s_lift_cell true 1 d Er (ids 5).
-Example interval_lift_r : checks Er (ilc 4)
-  (eqv (arr (arr star (var 0) (var 1)) (var 2) (var 3))
-     (mv n_cell true (var 0) (var 1) (comp (var 0) Ui ua (var 1) ilift) (var 2) (ilc 2)
-        (comp (var 0) Ui ub (var 1) ilift) (var 3) (ilc 3) (whiskR n_cell true (var 0) Ui ua ub ur (var 1) ilift))
-     (var 4)) = true.
+Example interval_lift_r : at_row (lc true 1 4) (sig Er) Er (ids 5) = true.
 Proof. vm_compute. reflexivity. Qed.
-(* (nat) at the cell entry r. The context of (nat), by hand: E, then X' a' b' r', then h_X, h_a, h_b and
-   h_r : mv(r ▹ h_X; h_a, h_b) ≡ r'. *)
-Definition NrCtx := ctx [star; star; ar 0 1; ar 0 1; arr (ar 0 1) (var 2) (var 3);
-  star; ar 0 5; ar 0 5; arr (ar 0 5) (var 6) (var 7);
-  ar 1 5;
-  eqv (ar 0 5) (comp (var 0) (var 1) (var 2) (var 5) (var 9)) (var 6);
-  eqv (ar 0 5) (comp (var 0) (var 1) (var 3) (var 5) (var 9)) (var 7);
-  eqv (arr (ar 0 5) (var 6) (var 7))
-    (mv n_cell true (var 0) (var 5) (comp (var 0) (var 1) (var 2) (var 5) (var 9)) (var 6) (var 10)
-       (comp (var 0) (var 1) (var 3) (var 5) (var 9)) (var 7) (var 11)
-       (whiskR n_cell true (var 0) (var 1) (var 2) (var 3) (var 4) (var 5) (var 9)))
-    (var 8)].
-Example nat_ctx_r : nat_ctx n_cell 1 Er = NrCtx.
+Example interval_nat_context : ctx_ok (ncx 1 Er 5) = true.
 Proof. vm_compute. reflexivity. Qed.
+(* (nat) and (nat-β) at C_r = h ; a[τ] ⇒ h ; b[τ] *)
 Definition rty := arr (ar 0 1) (var 2) (var 3).
-Definition nat_r_ix := d_ctx Er [] (d_ty rty (d_tm (var 4) d_nil)).
-Example nat_r_typed : checks NrCtx (former (n_st (mk_st s_nat true 1 0)) nat_r_ix (ids 13))
-  (eqv (arr (ar 0 5) (var 6) (var 7))
-    (mv n_cell true (var 0) (var 5) (comp (var 0) (var 1) (var 2) (var 5) (var 9)) (var 6) (var 10)
-       (comp (var 0) (var 1) (var 3) (var 5) (var 9)) (var 7) (var 11)
-       (whiskR n_cell true (var 0) (var 1) (var 2) (var 3) (var 4) (var 5) (var 9)))
-    (var 8)) = true.
+Example interval_nat_r : at_arity (nat_ 1) (nat_head 1 Er 4 rty) = true.
 Proof. vm_compute. reflexivity. Qed.
-(* (nat-β) at r: nat_r at the identity morphism is the unit cell, one coherence *)
-Definition nat_beta_r := former (n_st (mk_st s_nat_beta true 1 0)) nat_r_ix (ids 5).
-Definition r_at_1 := mtype n_cell 1 Er rty (ids 5) (ids 5) (fun k => one (var k)) (id_entry n_cell 1 Er) (var 4) (var 4).
-Example nat_beta_r_typed : checks Er nat_beta_r
-  (eqv r_at_1 (former (n_st (mk_st s_nat true 1 0)) nat_r_ix (Structures.id_args n_cell 1 Er))
-     (unit_cell2 n_cell true false true (var 0) (var 1) (var 2) (var 3) (var 4))) = true.
+Example interval_nat_beta_r : at_arity (natb 1) (nat_head 1 Er 4 rty) = true.
 Proof. vm_compute. reflexivity. Qed.
 
 (* Last, with a cell of type ≡: the path object of A, (W, a b : W → A, r : a ≡ b) *)
@@ -226,56 +192,47 @@ Definition plift := hd s_lift false 1 1 Ep2 (ids 5).
 Definition plc d := hd s_lift_cell false 1 d Ep2 (ids 5).
 Example path_cell_typed : checks P1 pr (eqv (arr star Pa (var 0)) pa pb) = true.
 Proof. vm_compute. reflexivity. Qed.
-(* mv(r; [σ]_a, [σ]_b) ≡ [σ] ◃ υ_r *)
-Example path_lift_r : checks Ep2 (plc 4)
-  (eqv (eqv (arr star (var 1) (var 0)) (comp (var 1) Pa plift (var 0) pa) (comp (var 1) Pa plift (var 0) pb))
-     (mv n_cell false (var 1) (var 0) (var 2) (comp (var 1) Pa plift (var 0) pa) (plc 2)
-        (var 3) (comp (var 1) Pa plift (var 0) pb) (plc 3) (var 4))
-     (whiskL n_cell false (var 1) Pa plift (var 0) pa pb pr)) = true.
+Example path_lift_r : at_row (lc false 1 4) (sig Ep2) Ep2 (ids 5) = true.
 Proof. vm_compute. reflexivity. Qed.
-Definition p_ix := d_ctx Ep2 [] (d_ty (eqv (ar 1 0) (var 2) (var 3)) (d_tm (var 4) d_nil)).
-Example nat_p_cell_typed : checks (nat_ctx n_cell 1 Ep2) (former (n_st (mk_st s_nat true 1 0)) p_ix (ids 13))
-  (mtype n_cell 1 Ep2 (eqv (ar 1 0) (var 2) (var 3)) (ids 5) (tau_sub 1 Ep2) (h_at 1 Ep2) (h_at 1 Ep2) (var 4) (var 8)) = true.
-Proof. vm_compute. reflexivity. Qed.
-Example nat_beta_p_cell_typed : checks Ep2 (former (n_st (mk_st s_nat_beta true 1 0)) p_ix (ids 5))
-  (eqv (mtype n_cell 1 Ep2 (eqv (ar 1 0) (var 2) (var 3)) (ids 5) (ids 5) (fun k => one (var k)) (id_entry n_cell 1 Ep2) (var 4) (var 4))
-     (former (n_st (mk_st s_nat true 1 0)) p_ix (Structures.id_args n_cell 1 Ep2))
-     (unit_cell2 n_cell false true false (var 1) (var 0) (var 2) (var 3) (var 4))) = true.
+Example path_lift_r_sides : swapped (lc false 1 4) (sig Ep2) Ep2.
 Proof. vm_compute. reflexivity. Qed.
 
-(* Refused for now: a cell entry with an end that is a coherence other than a binary composite,
-   here 1_X ⇒ s, which needs nat_u(h) or the clause at coherences *)
+(* Ends are any terms. An identity: (X, z : P → X, s : X → X, r : 1_X ⇒ s) *)
 Definition Eunit := ctx [star; star; ar 0 1; ar 1 1; arr (ar 1 1) (one (var 1)) (var 3)].
-Example no_coherence_end : rows (n_st (mk_st s_form true 1 1)) (d_ctx Eunit [] d_nil) = None.
+Example unit_end_formed : at_row (n_st (mk_st s_form true 1 1)) (sig Eunit) P1 (ids 1) = true.
 Proof. vm_compute. reflexivity. Qed.
-
-(* Composite ends. A former term at its row's own result: the premises, the arity and
-   that the result is a type are all checked. *)
-Definition at_row (k : name) (ix : Data name) (G : Ctx name) (s : Sub name) : bool :=
-  match rows k ix with Some r => checks G (former k ix s) (subst_ty (result r) s) | None => false end.
-(* First: (X, z : P → X, s : X → X, r : z ; s ⇒ z) *)
+Example unit_end_lift_r : at_row (lc true 1 4) (sig Eunit) Eunit (ids 5) = true.
+Proof. vm_compute. reflexivity. Qed.
+Example unit_end_nat_beta : at_arity (natb 1) (nat_head 1 Eunit 4 (arr (ar 1 1) (one (var 1)) (var 3))) = true.
+Proof. vm_compute. reflexivity. Qed.
+(* Composites: first, (X, z, s, r : z ; s ⇒ z) *)
 Definition Ec := ctx [star; star; ar 0 1; ar 1 1; arr (ar 0 1) (comp (var 0) (var 1) (var 2) (var 1) (var 3)) (var 2)].
 Definition rEc := arr (ar 0 1) (comp (var 0) (var 1) (var 2) (var 1) (var 3)) (var 2).
-Example composite_end_lift_cell : at_row (n_st (mk_st s_lift_cell true 1 4)) (d_ctx Ec [] d_nil) Ec (ids 5) = true.
+Example composite_end_lift_cell : at_row (lc true 1 4) (sig Ec) Ec (ids 5) = true.
 Proof. vm_compute. reflexivity. Qed.
-Example composite_end_nat : at_row (n_st (mk_st s_nat true 1 0)) (d_ctx Ec [] (d_ty rEc (d_tm (var 4) d_nil)))
-  (nat_ctx n_cell 1 Ec) (ids 13) = true.
-Proof. vm_compute. reflexivity. Qed.
-Example composite_end_nat_beta : at_row (n_st (mk_st s_nat_beta true 1 0)) (d_ctx Ec [] (d_ty rEc (d_tm (var 4) d_nil))) Ec (ids 5) = true.
+Example composite_end_nat : at_arity (nat_ 1) (nat_head 1 Ec 4 rEc) = true.
 Proof. vm_compute. reflexivity. Qed.
 (* Last: the lax comma of p : E → X, (W, a : W → E, b : W → X, r : a ; p ⇒ b) over E, X, p *)
 Definition El := ctx [star; star; ar 0 1; star; ar 3 0; ar 3 1; arr (ar 3 1) (comp (var 3) (var 0) (var 4) (var 1) (var 2)) (var 5)].
 Definition rEl := arr (ar 3 1) (comp (var 3) (var 0) (var 4) (var 1) (var 2)) (var 5).
 Example comma_formed : at_row (n_st (mk_st s_form false 3 3)) (d_ctx El [] d_nil) (ctx [star; star; ar 0 1]) (ids 3) = true.
 Proof. vm_compute. reflexivity. Qed.
-Example comma_lift_cell : at_row (n_st (mk_st s_lift_cell false 3 6)) (d_ctx El [] d_nil) El (ids 7) = true.
+Example comma_lift_cell : at_row (lc false 3 6) (sig El) El (ids 7) = true.
 Proof. vm_compute. reflexivity. Qed.
-Example comma_nat_r : at_row (n_st (mk_st s_nat true 3 0)) (d_ctx El [] (d_ty rEl (d_tm (var 6) d_nil))) (nat_ctx n_cell 3 El) (ids 15) = true.
+Example comma_nat_beta_r : at_arity (natb 3) (nat_head 3 El 6 rEl) = true.
 Proof. vm_compute. reflexivity. Qed.
-Example comma_nat_beta_r : at_row (n_st (mk_st s_nat_beta true 3 0)) (d_ctx El [] (d_ty rEl (d_tm (var 6) d_nil))) El (ids 7) = true.
+(* (X, f, g : X → X, r : f ; g ⇒ g ; f): C_r is h ; (τ_f ; τ_g) ⇒ h ; (τ_g ; τ_f), with
+   no move of the composites *)
+Definition fg := comp (var 1) (var 1) (var 2) (var 1) (var 3).
+Definition gf := comp (var 1) (var 1) (var 3) (var 1) (var 2).
+Definition Efg := ctx [star; star; ar 1 1; ar 1 1; arr (ar 1 1) fg gf].
+Example swap_context : ctx_ok (ncx 1 Efg 5) = true.
 Proof. vm_compute. reflexivity. Qed.
-(* (nat-β) at a map over a signature with a composite end: the identity morphism has the unit cell at r *)
-Example comma_nat_beta_a : at_row (n_st (mk_st s_nat_beta true 3 0)) (d_ctx El [] (d_tm (var 3) (d_tm (var 0) (d_tm (var 4) d_nil)))) El (ids 7) = true.
+Example swap_lift_r : at_row (lc true 1 4) (sig Efg) Efg (ids 5) = true.
+Proof. vm_compute. reflexivity. Qed.
+Example swap_nat_r : at_arity (nat_ 1) (nat_head 1 Efg 4 (arr (ar 1 1) fg gf)) = true.
+Proof. vm_compute. reflexivity. Qed.
+Example swap_lift_r_sides : swapped (lc true 1 4) (sig Efg) Efg.
 Proof. vm_compute. reflexivity. Qed.
 
 (* Cells between cells. First: (X, a b : P → X, r r' : a ⇒ b, G : r ⇛ r'), which is P ⊗ ⟦D³⟧'s
@@ -287,18 +244,14 @@ Example globe_formed : at_row (n_st (mk_st s_form true 1 1)) (d_ctx E3 [] d_nil)
 Proof. vm_compute. reflexivity. Qed.
 Example globe_gen_G : at_row (n_st (mk_st s_gen true 1 6)) (d_ctx E3 [] d_nil) P1 (ids 1) = true.
 Proof. vm_compute. reflexivity. Qed.
-(* The lift cell at G: mv(υ_G ▹ [σ]; [σ]_a, [σ]_b, [σ]_r, [σ]_r') ≡ G *)
+(* The lift cell at G: (1 ◃ υ_G)⟨[σ]⟩ ≡ [σ] ◃ G *)
 Example globe_lift_G : at_row (n_st (mk_st s_lift_cell true 1 6)) (d_ctx E3 [] d_nil) E3 (ids 7) = true.
 Proof. vm_compute. reflexivity. Qed.
-Example globe_nat_G : at_row (n_st (mk_st s_nat true 1 0)) (d_ctx E3 [] (d_ty G3 (d_tm (var 6) d_nil))) (nat_ctx n_cell 1 E3) (ids 19) = true.
+Example globe_context : ctx_ok (ncx 1 E3 7) = true.
 Proof. vm_compute. reflexivity. Qed.
-Example globe_nat_beta_G : at_row (n_st (mk_st s_nat_beta true 1 0)) (d_ctx E3 [] (d_ty G3 (d_tm (var 6) d_nil))) E3 (ids 7) = true.
+Example globe_nat_beta_G : at_arity (natb 1) (nat_head 1 E3 6 G3) = true.
 Proof. vm_compute. reflexivity. Qed.
-(* The type of the component at G, by hand *)
-Example globe_nat_G_type : match rows (n_st (mk_st s_nat true 1 0)) (d_ctx E3 [] (d_ty G3 (d_tm (var 6) d_nil))) with
-  | Some r => result r = mcell3 n_cell true true (var 0) (var 0) (var 1) (var 7) None (Some (var 13)) (var 2) (var 3) (var 8) (var 9)
-                (var 14) (var 15) (var 4) (var 5) (var 6) (var 10) (var 11) (var 12) (var 16) (var 17)
-  | None => False end.
+Example globe_lift_G_sides : swapped (lc true 1 6) (sig E3) E3.
 Proof. vm_compute. reflexivity. Qed.
 (* Last, all of type ≡: (W, a b : W → A, r r' : a ≡ b, G : r ≡ r') over A *)
 Definition p2 := eqv (ar 1 0) (var 2) (var 3).
@@ -307,31 +260,46 @@ Example pglobe_formed : at_row (n_st (mk_st s_form false 1 1)) (d_ctx Ep3 [] d_n
 Proof. vm_compute. reflexivity. Qed.
 Example pglobe_lift_G : at_row (n_st (mk_st s_lift_cell false 1 6)) (d_ctx Ep3 [] d_nil) Ep3 (ids 7) = true.
 Proof. vm_compute. reflexivity. Qed.
-Example pglobe_nat_G : at_row (n_st (mk_st s_nat true 1 0)) (d_ctx Ep3 [] (d_ty (eqv p2 (var 4) (var 5)) (d_tm (var 6) d_nil))) (nat_ctx n_cell 1 Ep3) (ids 19) = true.
+Example pglobe_nat_beta_G : at_arity (natb 1) (nat_head 1 Ep3 6 (eqv p2 (var 4) (var 5))) = true.
 Proof. vm_compute. reflexivity. Qed.
-Example pglobe_nat_beta_G : at_row (n_st (mk_st s_nat_beta true 1 0)) (d_ctx Ep3 [] (d_ty (eqv p2 (var 4) (var 5)) (d_tm (var 6) d_nil))) Ep3 (ids 7) = true.
-Proof. vm_compute. reflexivity. Qed.
-(* Refused: an end of G that is not a cell entry, here G : r ⇛ 1_a with r : a ⇒ a *)
+(* An end of G that is not an entry: G : r ⇛ 1_a with r : a ⇒ a *)
 Definition Eid := ctx [star; star; ar 0 1; arr (ar 0 1) (var 2) (var 2); arr (arr (ar 0 1) (var 2) (var 2)) (var 3) (unit_ (ar 0 1) (var 2))].
-Example no_non_entry_end : rows (n_st (mk_st s_form true 1 1)) (d_ctx Eid [] d_nil) = None.
+Example identity_end_G : at_row (lc true 1 4) (sig Eid) Eid (ids 5) = true.
 Proof. vm_compute. reflexivity. Qed.
-(* The component at G with its sides exchanged is refused *)
-Definition swap_sides (A : Ty name) : Ty name := match A with eqv B t u => eqv B u t | A => A end.
-Example globe_nat_G_sides : match rows (n_st (mk_st s_nat true 1 0)) (d_ctx E3 [] (d_ty G3 (d_tm (var 6) d_nil))) with
-  | Some r => checks (nat_ctx n_cell 1 E3) (former (n_st (mk_st s_nat true 1 0)) (d_ctx E3 [] (d_ty G3 (d_tm (var 6) d_nil))) (ids 19)) (swap_sides (result r)) = false
-  | None => False end.
+(* A horizontal composite in the ends, (X, f, g, α : f ⇒ f, β : g ⇒ g, G : α ⋆ β ⇛ α ⋆ β),
+   with α ⋆ β := (α ▹ g) · (f ◃ β), since the table is Gray *)
+Definition ab := comp2 (var 1) (var 1) fg fg (whiskR n_cell true (var 1) (var 1) (var 2) (var 2) (var 4) (var 1) (var 3)) fg
+                   (whiskL n_cell true (var 1) (var 1) (var 2) (var 1) (var 3) (var 3) (var 5)).
+Definition EG := ctx [star; star; ar 1 1; ar 1 1; arr (ar 1 1) (var 2) (var 2); arr (ar 1 1) (var 3) (var 3);
+                      arr (arr (ar 1 1) fg fg) ab ab].
+Example hcomp_context : ctx_ok (ncx 1 EG 7) = true.
 Proof. vm_compute. reflexivity. Qed.
+Example hcomp_lift_G : at_row (lc true 1 6) (sig EG) EG (ids 7) = true.
+Proof. vm_compute. reflexivity. Qed.
+Example hcomp_nat_beta_G : at_arity (natb 1) (nat_head 1 EG 6 (arr (arr (ar 1 1) fg fg) ab ab)) = true.
+Proof. vm_compute. reflexivity. Qed.
+(* Fib(X)'s Q (Core/FibData.v), a last signature over E, X, p, T, g, f, φ:
+   (W, t, e, a : t ; g → e, k : t ; f → e ; p, r : a ▹ p ≡ (the path along φ, then k)) *)
+Definition Q : Ctx name := FibData.below_sig (K := name).
+Definition rQ : Ty name := match lookup Q 12 with Some A => A | None => star end.
+Example Q_signature : signature false 7 Q = true.
+Proof. vm_compute. reflexivity. Qed.
+Example Q_context : ctx_ok (ncx 7 Q 13) = true.
+Proof. vm_compute. reflexivity. Qed.
+Example Q_lift_cells : map (fun i => at_row (lc false 7 i) (sig Q) Q (ids 13)) [8; 9; 10; 11; 12] = [true; true; true; true; true].
+Proof. vm_compute. reflexivity. Qed.
+Example Q_nat_beta_r : at_arity (natb 7) (nat_head 7 Q 12 rQ) = true.
+Proof. vm_compute. reflexivity. Qed.
+
 (* A first signature with a base: the disks D of spec §6 without their cell c, over
    Γ = (P, N, zero : P → N, suc : N → N): μ(X; p : X → N; a : P → X; s, t : N → X)
-   with base (N; 1; zero; suc, suc). The cell c : p ; s ⇒ p ; t needs the entry of !
-   at c, a cell of type ≡ between 2-cells whose ends are the coherences mv(…) and
-   S(!) ◃ c_t, not entries; cells between cells are in only with entries as ends. *)
+   with base (N; 1; zero; suc, suc). With c, below. *)
 Definition Gd := ctx [star; star; ar 0 1; ar 1 1].
 Definition Ed := ctx [star; star; ar 0 1; ar 1 1; star; ar 4 1; ar 0 4; ar 1 4; ar 1 4].
 Definition one1 := one (var 1).
 Definition base_d := subs [var 0; var 1; var 2; var 3; var 1; one1; var 2; var 3; var 3].
 Definition dix := d_ctx Ed [] (d_sub base_d d_nil).
-Definition Ebd := based n_cell 4 Ed base_d.
+Definition Ebd := based n_st n_cell 4 Ed base_d.
 Example disks_formed : at_row (n_st (mk_st s_form true 4 4)) dix Gd (ids 4) = true.
 Proof. vm_compute. reflexivity. Qed.
 Example disks_gen_s : at_row (n_st (mk_st s_gen true 4 7)) dix Gd (ids 4) = true.
@@ -349,10 +317,6 @@ Example disks_lift_cell_bang : at_row (n_st (mk_st s_lift_cell true 4 11)) dix E
 Proof. vm_compute. reflexivity. Qed.
 Example disks_unit : at_row (n_st (mk_st s_unit true 4 4)) dix Gd (ids 4) = true.
 Proof. vm_compute. reflexivity. Qed.
-Example disks_bang_X : lookup Ebd 9 = Some (ar 4 1).
-Proof. vm_compute. reflexivity. Qed.
-Example disks_bang_a_ty : lookup Ebd 11 = Some (eqv (ar 0 1) (comp (var 0) (var 4) (var 6) (var 1) (var 9)) (var 2)).
-Proof. vm_compute. reflexivity. Qed.
 (* (X, z : P → X, p : X → A) over (P, A, f : P → A): refused without a base, accepted with one *)
 Definition base_e := subs [var 0; var 1; var 2; var 0; unit_ star (var 0); var 2].
 Definition Gb := ctx [star; star; ar 0 1].
@@ -367,4 +331,30 @@ Proof. vm_compute. reflexivity. Qed.
 Example no_base_moving_parameters : rows (n_st (mk_st s_form true 3 3)) (d_ctx Eb [] (d_sub (subs [var 1; var 1; var 2; var 0; unit_ star (var 0); var 2]) d_nil)) = None.
 Proof. vm_compute. reflexivity. Qed.
 Example no_base_with_entries : rows (n_st (mk_st s_form true 3 3)) (d_ctx Eb [] (d_sub (subs [var 0; var 1; var 2; var 3; var 4; var 5]) d_nil)) = None.
+Proof. vm_compute. reflexivity. Qed.
+(* The disks with their cell c : p ; s ⇒ p ; t, base 1_{1 ; suc} at c. The entry of ! at c is
+   a cell of type ≡ between 2-cells, which is in now that ends are any terms. *)
+Definition one_suc := comp (var 1) (var 1) one1 (var 1) (var 3).
+Definition Edc := ctx [star; star; ar 0 1; ar 1 1; star; ar 4 1; ar 0 4; ar 1 4; ar 1 4;
+                       arr (ar 4 4) (comp (var 4) (var 1) (var 5) (var 4) (var 7)) (comp (var 4) (var 1) (var 5) (var 4) (var 8))].
+Definition base_dc := subs [var 0; var 1; var 2; var 3; var 1; one1; var 2; var 3; var 3; unit_ (ar 1 1) one_suc].
+Definition dcix := d_ctx Edc [] (d_sub base_dc d_nil).
+Definition Ebdc := based n_st n_cell 4 Edc base_dc.
+Example disks_c_formed : at_row (n_st (mk_st s_form true 4 4)) dcix Gd (ids 4) = true.
+Proof. vm_compute. reflexivity. Qed.
+Example disks_c_lift_cell_c : at_row (n_st (mk_st s_lift_cell true 4 9)) dcix Ebdc (ids (len Ebdc)) = true.
+Proof. vm_compute. reflexivity. Qed.
+Example disks_c_lift_cell_bang_c : at_row (n_st (mk_st s_lift_cell true 4 (len Ebdc - 1))) dcix Ebdc (ids (len Ebdc)) = true.
+Proof. vm_compute. reflexivity. Qed.
+
+(* The cells of (lift) in their usual form, derived by determination *)
+Definition usual first q i ix := usual_lift_cell (K := name) n_st n_cell first q i ix.
+Example usual_zero : checks Enat (usual true 1 2 (sig Enat))
+  (eqv (arr star (var 0) (var 1)) (comp (var 0) U zero (var 1) lift) (var 2)) = true.
+Proof. vm_compute. reflexivity. Qed.
+Example usual_succ : checks Enat (usual true 1 3 (sig Enat))
+  (eqv (arr star U (var 1)) (comp U U succ (var 1) lift) (comp U (var 1) lift (var 1) (var 3))) = true.
+Proof. vm_compute. reflexivity. Qed.
+Example usual_fst : checks Eprod (usual false 2 3 (sig Eprod))
+  (eqv (arr star (var 2) (var 0)) (var 3) (comp (var 2) Pr pair (var 0) fst_)) = true.
 Proof. vm_compute. reflexivity. Qed.

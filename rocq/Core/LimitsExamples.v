@@ -28,8 +28,8 @@ Proof. vm_compute. reflexivity. Qed.
 Definition cone := head_ s_lift 5 Epb (ids 9).
 Example cone_lifts : all_checks Epb [
   (cone, arr star (var 5) PB);
-  (head_ s_lift_cell 6 Epb (ids 9), eqv (ar 5 0) (var 6) (comp (var 5) PB cone (var 0) legA));
-  (head_ s_lift_cell 7 Epb (ids 9), eqv (ar 5 1) (var 7) (comp (var 5) PB cone (var 1) legB))] = true.
+  (usual false 5 6 (sig Epb), eqv (ar 5 0) (var 6) (comp (var 5) PB cone (var 0) legA));
+  (usual false 5 7 (sig Epb), eqv (ar 5 1) (var 7) (comp (var 5) PB cone (var 1) legB))] = true.
 Proof. vm_compute. reflexivity. Qed.
 (* The cell at e says that ⟨p, q, e⟩ carries the universal square to e. *)
 Definition typed_eqv G t : bool := match infer name T (check_premises name T 60) G t with Some (eqv _ _ _) => true | _ => false end.

@@ -1,6 +1,6 @@
 # (tensor) as the disk case of (lift), for several disks
 
-*2026-12-23, ledger S123. By "Make the kernel uniform in CaTT style". Argument level. §2 is read (`reviews/tensor-as-lift-check-2026-12-23.md`): it holds, with write-ins T-1 to T-3. The sheet is not changed yet. The question: SC computes the Gray tensor of shapes, and ⊗ of objects is defined separately, by multimaps. Is there an earlier choice for which (tensor) holds by the form of the rules?*
+*2026-12-23, ledger S123. By "Make the kernel uniform in CaTT style". Argument level. §2 is read (`reviews/tensor-as-lift-check-2026-12-23.md`): it holds, with write-ins T-1 to T-3. *Update:* a researcher's rule about the arrow alone gives this one. That one is on the sheet since 2026-12-23, §6 (arrow), and this is the derived rule for proofs, §11 (`three-researcher-notes-judged.md` §2). The question: SC computes the Gray tensor of shapes, and ⊗ of objects is defined separately, by multimaps. Is there an earlier choice for which (tensor) holds by the form of the rules?*
 
 ## 0. Result
 
@@ -8,7 +8,7 @@
 
 ## 1. The rule
 
-For k₁, …, k_m ≥ 1 let Ξ be the finite list of cells of Dᵏ¹ ⊗ … ⊗ Dᵏᵐ, one for each tuple of cells of the disks. It is the list of sheet §8 (tensor), which SC checks.
+The disks are adjacent: no other input stands between them. For k₁, …, k_m ≥ 1 let Ξ be the finite list of cells of Dᵏ¹ ⊗ … ⊗ Dᵏᵐ, one for each tuple of cells of the disks. It is the list of sheet §8 (tensor), which SC checks.
 ```
 (lift)     α a structure of Ξ in the multimaps (X⃗, –, Y⃗ ▸ A)      ⟹   [α] : (X⃗, ⟦Dᵏ¹⟧, …, ⟦Dᵏᵐ⟧, Y⃗ ▸ A),    [α]|_Ξ ≡ α
 (unit)     f : (X⃗, ⟦Dᵏ¹⟧, …, ⟦Dᵏᵐ⟧, Y⃗ ▸ A)  with cells κ : f|_Ξ ≡ α      (f, κ) contracted to [α] with the cells of (lift)
@@ -44,4 +44,4 @@ The other pasting contexts follow from the disks as now (ch. 8 §8.4).
 
 ## 5. To be read
 
-§2, step 3, and that f|_Ξ is a structure of Ξ as SC computes it, with X⃗ and Y⃗ not empty.
+Done. The reading adds that restriction to Ξ commutes with maps (T-1), that a factor D⁰ is inserted by the derived case k = 0 (T-2), and that the proof uses none of (prod), (img), (cells), (effective) (T-3).

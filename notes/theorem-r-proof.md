@@ -279,11 +279,13 @@ Chapter 8 has no judgmental planar substitution. The slot action ⟪L, –, R⟫
 - *Shape inputs and the multimap judgment's universal multimaps (the rows of §8.1):* also P2. Each row is the representing object of a contractible space of universal multimaps.
 
 **(SLOT-coh), (SLOT-coh⊗): P1 at the free planar multicategory.**
-- The heads of (SLOT-coh) are interpreted like coh heads (`slot-coherence.md` §4). Data: a planar pasting context Π, and a map from its free planar multicategory into the interpretation. Solutions: a filler of the given type.
-- *Not contractible in 𝒱.* 𝒱's own path spaces are not contractible, so the fillers in 𝒱 do not form a contractible space (`slot-coherence.md` §2.6; review A5, `kernel-soundness.md` §19). *Corrected (R2 of `reviews/kernel-soundness-51-52-check-2026-12-22.md`).* What the side condition gives is that the ∞-operad O⟨Π⟩ presented by Π, with its cells inverted, has discrete operation spaces, and that the lowest maps lie in one component (spec §8.1). So the filler is unique in O⟨Π⟩, and only its image in 𝒱 is determined.
-- *Solutions:* a map φ : O⟨Π⟩ → 𝒱^{(J)} extending the data; identifications of the chosen values of the subterms of the type with their φ-images; and a filler identified with the φ-image of the unique path.
-- *(S-contr):* the extensions φ form a contractible space, by the universal property of O⟨Π⟩. The identifications do too, relative to φ, by induction on subterms: a subterm that is itself a (SLOT-coh) instance over Π′ comes with its own φ′, and φ′ ≃ φ ∘ σ by the same uniqueness. Given these, the filler with its identification is a point of a based path space. Data are values, so (S) is strict. This is the role R_L's generators play in P1. Lemma S then makes the "one coherent choice" left open as (S2′) in `slot-coherence.md` §4 and `kernel-soundness.md` §34.9.
-- *(SLOT-coh⊗)* is the same over Π ⊗ J, J ∈ 𝒮. Its shapes are posets (Lemma S of spec §8.1), and the closed formula P ⊗ J ≃ P × |J|^⊔ (`kernel-soundness.md` §41.3) makes the solution space, read as above through O⟨Π ⊗ J⟩, contractible in the same way.
+*Corrected 2026-12-23 (`reviews/slot-coh-package-check-2026-12-23.md`, by the author of the previous version, which chose the identifications freely and did not cover directed cells). Needs an independent reader.*
+- *Not contractible in 𝒱.* 𝒱's own path spaces are not contractible, so the bare fillers in 𝒱 do not form a contractible space (`slot-coherence.md` §2.6; review A5, `kernel-soundness.md` §19). What is unique is a cell of the pair P_Π = (𝓜, 𝓔) that Π presents (`kernel-soundness.md` §41.1). Without directed cells, P_Π is the ∞-operad O⟨Π⟩, with discrete operation spaces.
+- *Target:* a Reedy fibrant diagram M_• of planar monoidal structures on 𝒱^{(J)}, with underlying diagram Y_•.
+- *Data:* the values of Π's entries at J. The type is fixed syntax, and its subterms have values and recorded solutions from the earlier sections.
+- *Solutions:* a map φ : P_Π → M_J extending the values; for each subterm that is itself a head over Π′ at τ, an equivalence φ′ ≃ φ ∘ τ̄ relative to the values; and a filler h with an identification of h with ι_u⁻¹ ∘ φ(p) ∘ ι_s. Here p is the unique cell of P_Π given by the side condition, and ι_t : ⟦t⟧ ≅ φ(t̄) is **defined** by recursion on t from the recorded solutions (P1, P2, P11). It is not a free choice.
+- *(S-contr):* the extensions φ, and the equivalences φ′ ≃ φ ∘ τ̄, form contractible spaces by the universal property of P_Π's cells. Then h is a point of a based path space. Data are values, so (S) is strict. Lemma S then makes the "one coherent choice" left open as (S2′) in `slot-coherence.md` §4 and `kernel-soundness.md` §34.9.
+- *(SLOT-coh⊗)* over Π ⊗ K, K ∈ 𝒮, is the same with P_{Π⊗K} ≃ P_Π × |K|^⊔ (`kernel-soundness.md` §41.3), where |K| is a poset. K is the rule's shape, not the diagram shape J. Nothing else in this file uses this rule: naturality along J is (E). If the rule is dropped (S96), only this bullet goes.
 
 **(A1), (C1′), (a′) and the gap marks (declared, target, source, closure, cells).**
 - *Marks are properties.* Each is a mark on a value. It is equivalence-invariant and tested pointwise, so faces and projections preserve it, and so does the 𝔼 direction.
@@ -393,7 +395,7 @@ Chapter 8 has no judgmental planar substitution. The slot action ⟪L, –, R⟫
 | (Core_J) | argued in every model where Theorem R holds, C included (T6) |
 | FULL/SUB bodies | relative to row 10's (E_FULL)/(E_SUB) |
 | Gl | relative to H3 and H5 for Gl^J (T5) |
-| Kernel-coverage cases of §4.11 (P11, P12, (SLOT-coh), FULL at a certified scheme) | argued; R1–R3 of `reviews/kernel-soundness-51-52-check-2026-12-22.md` applied (FULL tested over j/J; (SLOT-coh) contractible through O⟨Π⟩; conj at □_t) |
+| Kernel-coverage cases of §4.11 (P11, P12, (SLOT-coh), FULL at a certified scheme) | argued; R1–R3 of `reviews/kernel-soundness-51-52-check-2026-12-22.md` applied (FULL tested over j/J; conj at □_t); the (SLOT-coh) package corrected again and unread, `reviews/slot-coh-package-check-2026-12-23.md` |
 | H2(b) | sketched (the ⊠J right adjoint, from the check §1) |
 
 **Owners.**

@@ -1,6 +1,6 @@
 # Descent as one rule with two clauses: the text for the sheet
 
-*2026-12-23, "Make the kernel uniform in CaTT style", at the coordinator's request, ledger S109, S115. A prepared text for sheet §7 and §11. It rests on `descent-is-effectivity.md` (read once, `reviews/descent-is-effectivity-check-2026-12-23.md`; a second reading is under way), and it goes on the sheet when that reading agrees. §2 here is new and **unread**. f ; g is f first. I = ⟦D¹⟧, c : ι₀ → ι₁ the generating cell of A ⊗ I, q : A ⊗ I → A the projection.*
+*2026-12-23, "Make the kernel uniform in CaTT style", at the coordinator's request, ledger S109, S115. A prepared text for sheet §7 and §11. It rests on `descent-is-effectivity.md` (read). **The rule is on the sheet, still with its third clause at →,** which goes when §2 is read. §2 is new and **unread**. f ; g is f first. I = ⟦D¹⟧, c : ι₀ → ι₁ the generating cell of A ⊗ I, q : A ⊗ I → A the projection.*
 
 ## 0. Result
 
@@ -59,6 +59,5 @@ Let M : q*E₀ → G(h) be the leg, G := G_→(h). By the two clauses G → S is
 
 | Item | Owner |
 |---|---|
-| A reading of §2 | requested from the coordinator |
-| Second reading of `descent-is-effectivity.md` | "Extend classifiers and fibration colimits" |
-| The sheet edit | this thread, after the readings |
+| A reading of §2 | "Extend classifiers and fibration colimits" |
+| The third clause out of the sheet, after it | this thread |

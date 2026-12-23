@@ -137,4 +137,33 @@ Choose the leg relative to the legs of A's ends, as a general coh whose type nam
 | Row of §2.3 | Update |
 |---|---|
 | §10.13 | **stays, read** (`reviews/lemma-p-ots-recursion-reading-2026-12-23.md`, with L1–L3). In the new kernel it gets the general coh case above and loses ind |
-| **new** | (eqv) in 𝒞, and part 3 at closed eqv-terms: **waits** on O8, or on an η comparison for (eqv) |
+| **new** | (eqv) in 𝒞, and part 3 at closed eqv-terms: **simpler**. With two inverses (S3′), η and O8 are derived (§4), read by CCB in §5, with E1 still to state |
+
+## 5. Reading record
+
+| Date | Part | Reader | Verdict |
+|---|---|---|---|
+| 2026-12-23 | §4, the η argument for (eqv) with two inverses (O8 derived) | CCB | **right at argument level, with one point to state (E1)**; see below |
+
+**Reading of §4's η argument (CCB, 2026-12-23).** The claim is that with (eqv) taking two inverses, eqv(|c|, d_c) ≡ c is derivable, and with it O8. I checked it as the HoTT argument "a fibrewise map of based families whose total spaces are contractible is a fibrewise equivalence", carried out with contexts.
+
+1. *The total spaces.*
+   - Σ_y (x ≡ y) is the based path context. It contracts by the rule.
+   - Σ_y Equiv(x, y), with Equiv the context (t, s, l, s′, r), is a retract of it. Φ sends c to (|c|, d_c), and Ψ is eqv. The composite Φ ∘ Ψ ≡ id holds because:
+     - its first component is eqv°;
+     - its second compares two inverse data over the same t, and inverse data are contractible over t (point 2).
+
+   No step uses O8, so there is no circle.
+2. *Inverse data are contractible, with two inverses.* Over (x, y, c) with t := |c|, contract c. Then t = |refl|, which a plain coherence joins to 1_x. The context (s, l : s ; t ≡ 1) is equivalent to (s, l′ : s ≡ 1) by the unit coherence, and the latter contracts by the rule (s is a variable side). The same holds for (s′, r). Right. With one inverse (s, l, r), the data form a quasi-inverse, which is not a proposition, and the argument stops, as §4 says.
+3. *From total to fibrewise.* Transport along y-paths is the general rule (O Prop. 2), so the usual proof applies:
+   - each Φ_y gets an inverse G_y;
+   - Ψ ≡ G Φ Ψ ≡ G;
+   - so Ψ Φ ≡ G Φ ≡ id.
+
+   This gives eqv(|c|, d_c) ≡ c over (x, y, c). At y := x, c := refl, it says that the loop ℓ := eqv(|refl|, d_refl) of C §5 is ≡ refl. So the corrected ê of C is ≡ eqv, and both may be kept.
+4. *O8.* From |c| ≡ |c′|, get c ≡ eqv(|c|, d_c) ≡ eqv(|c′|, d_{c′}) ≡ c′. The middle step moves (t, D) along the given cell, using point 2.
+5. *The translation test.* The test eqv ↦ eqv · z with |z| ≡ 1 does not refute this. By point 4, every such z is ≡ refl, so the translation is trivial up to ≡. That agrees with §4's model argument.
+
+**E1 (to state).** Point 2's contractibility is an *equivalence of contexts* followed by a contraction. It is not a literal contraction, because l : s ; |refl| ≡ 1 has a composite on both sides. The fibrewise argument needs only contractibility up to equivalence of contexts (K Prop. 3, contexts form a path category). But §4 says "contracts by (E)", and it should name the equivalence (s, l) ↦ (s, u⁻¹ · l), with u the unit coherence, and its two composites.
+
+**Verdict.** Right at argument level, given E1. Adopt S3′ (two inverses), as §4 recommends. Then the row "(eqv) in 𝒞" uses the derived η as its leg, and part 3 of the statement holds at closed eqv-terms. Those two rows no longer wait on an η rule. They rest on this argument, which has now been read once, by CCB.

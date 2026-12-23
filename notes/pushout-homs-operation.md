@@ -52,3 +52,25 @@ It would not give homs of pushouts along maps that are not cosieves or sieves (l
 - Whether (J-hom) and (arr-loc) are already derivable, or are themselves instances of (coll). The join is a collage over I of ⊤ and Y with the terminal bimodule, so (J-hom) might come from (coll) applied to the defining pushout of ⊤ ⋆^co Y. That would make (susp) = (coll) + (arr-loc).
 - Whether the same-side clause can be dropped, i.e. derived from χ.
 - Soundness beyond Cat_ω: like (susp), (coll) fails in the Set model, where I is a point.
+
+## 5. The rows marked T in `wanted-results.md` §3, one by one (2026-12-23)
+
+*Judged by the wanted results alone. The core no longer needs (susp) (`core-and-points-operations.md` §2B).*
+
+| Row | Does (coll) give it? |
+|---|---|
+| ℕ, ℤ, Bool are sets; 0 ≠ 1 | **Yes.** ⊤ ⊔ ⊤ is a cosieve pushout (A = ⊤ over 0, A₁ = ∅, Y = ⊤). So Hom(0, 1) = L = ∅, and both summands are fully faithful by the same-side clause. 0 ≠ 1: isZero : ℕ → ⊤ ⊔ ⊤ sends a cell 0 → 1 to a cell in an empty hom. Sets: ℕ ≅ ⊤ ⊔ ℕ (Lambek), the summand inclusion is fully faithful, so Hom(m+1, n+1) ≅ Hom(m, n). Disjointness gives Hom(0, n+1) = ∅. Induction on ℕ then gives each hom ⊤ or ∅. ℤ and Bool are coproducts of these. Uses C (ℕ is a groupoid) as before |
+| Coproducts are disjoint and stable under pullback | **Disjoint: yes** (same argument for A ⊔ B). **Stable: no.** X ≃ X₀ ⊔ X₁ for X → A ⊔ B is extensivity. (coll) does give that X₀ ⊔ X₁ → X is fully faithful (homs over I between the fibres vanish, and within a fibre they are X's). Essential surjectivity needs Core(X) = Core(X₀) ⊔ Core(X₁), which is the same statement for groupoids. That is descent |
+| A family over a colimit is given piece by piece | **No.** This is descent itself |
+| ΩS¹ ≃ ℤ; paths in a graph; words in a free group | **No**, as expected. S¹ is a localisation of a ⇉ b, or I ⊔_{∂I} ⊤. Its loop hom is a hom of a localisation (zigzags), not a collage hom. (coll) does compute the hom of the parallel pair a ⇉ b (two points), since a ⇉ b is a cosieve pushout of the join ⊤ ⋆ (⊤ ⊔ ⊤). The localisation step is outside. Paths in a graph: only for graphs whose edges all run from one part to the other. Longer paths are free composites, an initial model |
+| Quotients of sets are effective | **No** (descent) |
+| Families by recursion on ℕ | **No** (families) |
+| The Yoneda lemma | **No.** It needs maps of families, and fails for an arbitrary P → C |
+| Left Kan extension is the Kan extension | **No** (families) |
+| Finite sets, BAut(F) classify | **No** (descent) |
+| Pasting diagrams of dimension n are n-categories | **The homs: yes, with (susp).** A pasting diagram is a wedge of suspensions, and a wedge is a cosieve pushout. Σ preserves pushouts (formal), and (susp) gives Hom_{ΣP}(s, t) = P. So the homs are computed recursively, and the level follows by §2A's recursive definition of `trunc n`. Free category on a graph: no (above) |
+| An object is an n-category if its homs are; the (∞,k)-core; right adjoints from universal arrows | **No** (the T part is about families or transport) |
+
+**Summary.** (coll) gives the rows that are about homs of things glued at their boundary: disjoint coproducts, 0 ≠ 1, sets ℕ/ℤ/Bool, homs of pasting diagrams (with (susp)), collages and cones. It gives no row about families, and nothing about ΩS¹. So **it does not replace transport and descent.** It is a candidate for the hom half of them.
+
+**Lemma or rule?** In the old kernel, collage homs over I followed from transport and descent (`dj-over-l.md` §15). Collage homs over a general χ : A → I needed lax descent along a cosieve (`desc-univ-from-rules.md` §7, (LD-cos)), not just DESC₀. So (coll) is a lemma of the finite transport form if that form includes descent along χ : A → I, meaning families over A given by their restrictions over 0 and 1 and a transport. If it only glues over ⊤ ⊔ ⊤, over finite colimits, and transport along arrows, then collage homs over I come out (the §15 argument), but general (coll) does not. In that case (coll) would be its own rule, needed in addition, for the pasting-diagram and cone rows.

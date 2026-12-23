@@ -1,6 +1,6 @@
 # Two finite operations that give back the core and the tests at points
 
-*2026-12-23, ledger E28. Thread "Check the strict inner interchange proof". Argument level, **unchecked**. Proposals, not rules. They answer O2–O4 of `without-fibration-types.md` §5. I = ⟦D¹⟧, [I, X] is the lax cotensor.*
+*2026-12-23, ledger E28. Thread "Check the strict inner interchange proof". Argument level. §§1, 2, 2A are checked (`reviews/core-and-points-operations-s1-2-check-2026-12-23.md`, `reviews/full-by-image-check-2026-12-23.md`), §§2B, 2C **unchecked**. Proposals, not rules. They answer O2–O4 of `without-fibration-types.md` §5. I = ⟦D¹⟧, [I, X] is the lax cotensor.*
 
 ## 0. Outcome
 
@@ -152,9 +152,101 @@ So **(susp) is not needed.**
 | k ≥ 2 | a separate construction, with proofs that no longer exist | the same four |
 | (CORE-uni) for a general W | part of the limit | uses (gen) |
 
-Counting operations favours the limit. By what each says, and for k ≥ 2, the universal property is better, and I propose it. If an operation for homs of pushouts is adopted for its own results, (susp) comes for free, and the comparison at k = 1 should be made again.
+**Superseded by §2C,** which needs no operations beyond the rule for limits. Counting operations favours the limit. By what each says, and for k ≥ 2, the universal property is better, and I propose it. If an operation for homs of pushouts is adopted for its own results, (susp) comes for free, and the comparison at k = 1 should be made again.
 
 **Together.** Core with (gen) and (img) say: an object is a groupoid of objects with arrows between them, and a full subcategory is given by choosing some of the objects.
+
+## 2C. The core as a limit in the kernel's own form
+
+*2026-12-23, argument level, unchecked. It replaces the four operations of §2B by one entry of a cone. The derivations in §2B from the four operations stay valid.*
+
+**The form.** A limit is an object C with maps W → C corresponding to cones Φ(W), for every W. An entry of a cone is a map e : W → T, or e : A × W → T. The core is described by maps from *groupoids* only, and that is what stops the existing form. But the groupoid can be made from W. Let
+
+    |W| := μ( X;  η : W → X;  the grpd_1 datum of X ),
+
+the free groupoid on W, an initial model that the kernel has. Then
+
+> **Core(Y) := ∀(). ( e : |W| → Y ).**
+
+So Core(Y) is an instance of the rule for limits, if an entry may have the source |W|.
+
+**What follows, with no further rule.** Write Z for a groupoid.
+1. *Reflection:* maps |W| → Z over W ↔ maps W → Z, by initiality. So |Z| ≃ Z.
+2. *ι.* The universal cone is ε : |Core(Y)| → Y. Put ι := ε ∘ η.
+3. *factor.* For G a groupoid, h : G → Y is a map |G| → Y, so a map G → Core(Y).
+4. *grpd.* Maps W ⊗ I → Core(Y) are maps |W ⊗ I| → Y. And |W ⊗ I| ≃ |W|: both have the same maps to every groupoid Z, since maps W ⊗ I → Z are maps W → [I, Z] ≃ Z. So [I, Core(Y)] ≃ Core(Y). The other side, I ⊗ W, is the same if the datum has it.
+5. *mono.* Let f, g : |W| → Y agree on W. Their equaliser E := |W| ×_{Y×Y} Y, with a cell of type ≡, is a groupoid: every arrow of |W| is a degenerate one, and over those [I, E] asks for a cell c_{f x} ≡ c_{g x} between constant arrows, which is a cell f x ≡ g x, because Y → [I, Y] is monic. W maps to E, so |W| → E, and this is a section of E → |W|. So f ≡ g. ∎
+
+So the four operations of §2B are theorems, and neither (susp) nor (gen) is used. The k-core T_k(Y) is the same with |W|_k, the free `grpd_k` object.
+
+**What the extension is.** The kernel already has entries of this kind, one by one:
+
+| Entry e : S(W) → Y | The limit |
+|---|---|
+| A ⊗ W, W ⊗ A | the residuals A\Y, Y/A |
+| A × W, which by (C1′) is μ(X, m : (A, W ▸ X) labelled) | functions A → Y for × |
+| W ×_G A over a groupoid G | function objects between the members of a family (F of `wanted-results.md` §4) |
+| \|W\|_k | the cores |
+
+One rule covers them: *an entry may have as its source a construction S(W) that preserves colimits in W.* That condition is necessary, because maps W → C always turn colimits in W into limits. By the adjoint functor theorem it is also sufficient in a presentable model.
+
+*The condition on the syntax* is proposed below. Being an initial model in which W occurs once is not enough: S(W) = A ⊔ W does not preserve colimits. Tensors do, because every operation uses W exactly once. |W| does, because groupoids are closed under colimits.
+
+**A condition on the syntax (proposal).** Let W be the apex and X a sort. *Linear expressions* are
+
+    L ::= W | X | A ⊗ L | L ⊗ A | A × L | L ×_G A,        A not mentioning W or X, G a groupoid.
+
+> A signature Δ(W) with one sort X is **linear** if every entry is one of:
+> 1. an operation d : L → X with L linear;
+> 2. a cell r : u → v or r : u ≡ v between two maps L → X with L linear;
+> 3. the `grpd_k` datum of X.
+>
+> **Claim.** If Δ(W) is linear, then W ↦ μΔ(W) preserves colimits. So e : μΔ(W) → T is an allowed entry.
+
+*Argument.*
+- Each L preserves colimits in W and in X. For ⊗ this is the residuals, for A × L it is (C1′), for L ×_G A it is that pullback along a map to a groupoid preserves colimits.
+- Take the operations on X alone. The free algebra on an object is then built by colimits from functors that preserve colimits, so it preserves colimits, and colimits of algebras are computed on X. A cell between two maps out of L(X) only adds a quotient, or a free cell on L(X) ⊗ D¹, of the same kind.
+- The algebras that are `grpd_k` are closed under these colimits, because `grpd_k` objects are closed under colimits. So they form a localisation, and the free ones still preserve colimits in W. The operations with source L(W) are maps out of L(W) into the free algebra, which again preserves colimits. ∎ (argument level)
+
+*Examples.* |W| has one operation W → X and the datum. A × W is given by m with source A ⊗ W, and cells. A ⊔ W is not linear, since the source of A → X does not contain W or X.
+
+*As a judgment.* Clauses 1 and 2 are a condition on occurrences, like the variable conditions of CaTT: in the source of every entry, W or X occurs exactly once, as an input or as the base-changed factor of ×_G. Clause 3 is best read as the type of the sort: X : ⋆, or X : ⋆_k for "`grpd_k` objects". Then the rule is: *sorts have type ⋆ or ⋆_k, and every entry is linear.* All five constructions of the table pass. (The end of this section replaces ⋆_k by ordinary entries.)
+
+> **Proposition: clause 3 cannot be avoided.** No signature with clauses 1 and 2 only has μΔ(W) ≃ |W| over W, for every W.
+
+*Proof.* Let h : W → Y be any map. Make Y a model of Δ(W).
+- Each linear L(X) has a projection L(X) → X, which forgets the A's, and L(W) has one to W. Interpret d : L(X) → X by the projection, and d : L(W) → X by the projection followed by h.
+- Then every map L → X written with these operations is the projection from L, or the projection followed by h if L contains W. So the two ends u, v of each cell agree, and r is an identity.
+
+If η is an operation W → X, it is interpreted by h. So if μΔ(W) ≃ |W|, every h : W → Y extends along W → |W|. For W = Y = I and h = 1 the walking arrow would be a retract of |I|, which is a groupoid. That is false. ∎ In general η is a term W → μΔ(W) built from the operations, and the same interpretation sends it to h.
+
+So the groupoid sort is a real second ingredient. The wanted results that need it are "the core is a groupoid" and what rests on it, such as "ℕ is a groupoid" and (gen). The other four constructions need only ⋆.
+
+### Is the groupoid sort a mark? The same with ordinary entries
+
+*2026-12-23, argument level, unchecked. A question of the coordinator.*
+
+**No sort ⋆_k and no mark is needed.** "X is a groupoid" can be two ordinary entries over the generic arrow of X:
+
+    (f : x → y in X) ⊢ c_f : x ≡ y,        (f : x → y in X) ⊢ r_f : |c_f| ≡ f.
+
+In words: every arrow of X is a cell of type ≡. As maps, c : [I, X] → [I, X]^≡, where [I, X]^≡ is the object of cells x ≡ y in X, a limit, and r says that c is a section of the map that forgets ≡. For level k use the generic k-cell. So
+
+> |W| := μ( X;  η : W → X;  c;  r )
+
+is an ordinary initial model. Nothing is assigned to X from outside, and to use the entries is to apply c and r. From here on, clause 3 means these two entries.
+
+**What does not go away.** They have the source [I, X]. That is an ordinary source for a signature, but it is not linear. So the condition for cone entries still has a second clause, and here is exactly why.
+
+1. *Linear entries are not enough:* the proposition above.
+2. *Sources [I, X] cannot be allowed in general.* Take one entry (f : x → y in X) ⊢ b_f : y → x, with no law, and S(W) := μ(X; η; b). The walking composite [2] is the pushout of two arrows. S([2]) has a new arrow b_{gf} for the composite. In the pushout of S(I) and S(I) as plain objects, no such arrow is there. So S does not preserve this pushout, and there is no object that represents maps S(W) → Y.
+3. *What makes c, r different:* they are unique. An inverse of g f must be the composite of the inverses. So the structure on a glued object is determined by the pieces, and it exists there. This is the closure of groupoids under colimits.
+
+**Is this closure a theorem?** Inside the kernel, yes, from the core: let Q be a colimit of groupoids X_i. Each X_i → Q factors through Core(Q), compatibly, since ι is monic. So 1_Q factors through Core(Q), Q is a retract of a groupoid, and it is a groupoid. But this uses Core, so it uses the clause. In the other direction, Core(Y) exists for all Y exactly when |–| preserves colimits. So the clause and the closure are the same statement, and the clause cannot be proved from the linear part. That is the price of having cores at all: this clause, or the limit through Y ⊗ I with (susp).
+
+**The condition, final form.** *Every entry of S(W) is linear, except that S(W) may ask that every k-cell of X is a cell of type ≡.* The wanted result behind the exception is that the objects of Y form a groupoid Core(Y).
+
+**Correction to §2A, item 2.** A datum on both sides, [I, C] and I\C, gives Lemma A1 for the two outer positions of an arrow. It does not visibly give the inner position, cells of the form Z ⊗ I ⊗ W → C, since Z\C is again only known to be a groupoid on one side. What is needed there is D¹ ⊗ U ≃ D¹ × U for a groupoid U. Through the core this says that Core([I, T]) → Core(I\T) is an equivalence for every T: the arrows of T, as a groupoid, are the same from either side. Owner: "Verify the repaired inner interchange proof".
 
 ## 3. (CONN)
 
@@ -171,6 +263,7 @@ No result that keeps its proof uses (CONN). Its uses were the certificate for Y 
 | Independent reading of §§1–2 | requested from the coordinator |
 | The computation in step 2 of (T-hom-pt) | this thread |
 | (gen) and (img) as the two operations for full images, in place of FULL and (EQ-pt) | this thread, with "Make the kernel uniform in CaTT style" |
-| The groupoid datum on both sides, and (CORE-grpd) for it (§2A item 2) | this thread |
+| Independent reading of §2C, with the condition on the syntax | requested from the coordinator |
+| D¹ ⊗ U ≃ D¹ × U for a groupoid U (§2C, end) | "Verify the repaired inner interchange proof" |
 | Truncation by recursion, or (E″) with the hom formula (§2A) | this thread, after the list of wanted results |
 | Is min : I × I → I wanted? If so, (CONN) or a derivation of it | "Make the kernel uniform in CaTT style" |

@@ -111,7 +111,9 @@ So the special section for (ind) can go. Lemma OTS is the one statement left tha
 - No rule reads an infinite tower, and no rule is recursive. Every row is about finite data.
 - FULL's tests are Inv of a cell, so K Lemma 2 is all its row needs.
 
-**What is not settled:** a rule that takes a fibration as input, such as descent, needs its glued input to be a genuine cocartesian fibration, at all levels. K got this from the clause for Q. With finite data (E, p, α with two ≡-cells) it is a theorem about the model: such an α must make p a cocartesian fibration, in C and in the gluing. The gluing half follows from the same statement in the gluing's own homs if the theorem holds in any complete presentable setting. This is part of the open question on finite transport data ("Settle the kernel mark judgment"). **Until it is proved, the rows of descent are open for the new kernel.** If those rules go as well, nothing is open here.
+**What is not settled:** a rule that takes a fibration as input, such as descent, needs its glued input to be a genuine cocartesian fibration, at all levels. K got this from the clause for Q. With finite data (E, p, α with two ≡-cells) it is a theorem about the model: such an α must make p a cocartesian fibration, in C and in the gluing. 
+
+*Update, the same day.* The statement about C is `cocart-as-comma-algebras.md`, checked with repairs (`reviews/cocart-as-comma-algebras-check-2026-12-23.md`): the data are α, a : αη ≡ 1 and Inv(α·ρ). **The gluing half then follows [argued].** Limits and cotensors of glued objects (S, X, s) are computed on S and X, and G preserves them. So glued data for p give the data in C for the displayed map and for the realized one, and both are genuine cocartesian fibrations. The comparison s commutes with the two α's, so it is a map of fibrations. What remains for the rows of descent is to state descent with these data. If those rules go as well, nothing is open here.
 
 FULL as a full image (`full-by-image.md`) would replace a row by the row of initial models and one operation of type Inv. For that operation one has to show that Img adds no objects in the gluing. I have not done that.
 
@@ -121,5 +123,5 @@ FULL as a full image (`full-by-image.md`) would replace a row by the row of init
 |---|---|
 | (coh-β) into C §2 and the checker | "Rebuild invertible cells in CaTT style" / "Make the kernel uniform in CaTT style" |
 | Check of §§1–4 | requested from the coordinator |
-| Finite transport data give a cocartesian fibration, in C and in the gluing (§5) | "Settle the kernel mark judgment" |
+| Descent stated with the finite transport data (§5) | "Settle the kernel mark judgment" |
 | §10 rewritten for the new rule, once the rule is fixed | "Build comparison cells for closed binders" |

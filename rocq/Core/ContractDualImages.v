@@ -246,12 +246,12 @@ Proof.
 Qed.
 End Read.
 (* At a table whose rows are the globular ones *)
-Lemma rows_parts ix r : term_rows K T (cell plain_name) ix = Some r -> arity r = arity_of ix /\ result r = result_of ix.
+Lemma plain_parts_at_rows ix r : term_rows K T (cell plain_name) ix = Some r -> arity r = arity_of ix /\ result r = result_of ix.
 Proof. rewrite rows. apply plain_row_parts. Qed.
 Theorem eqv_image co G r : coh_rows cell same (eqv_name co) (d_ty G d_nil) = Some r -> ok_all K T (given r) -> ok_all K T (map (map_premise dual) (given r)) ->
   (dual_image cell T name_of terms (cell (eqv_name co)) (d_ty G d_nil) (D_data (d_ty G d_nil)) = Some (len (arity r), swapped G co)) * ok_tm (D_ctx (arity r)) (swapped G co) (D_ty (result r)).
 Proof. exact (eqv_image_w (has_rows cell T rows) co G r). Qed.
 Theorem via_image co ix r : coh_rows cell same (via_name co) ix = Some r -> ok_all K T (given r) -> ok_all K T (map (map_premise dual) (given r)) ->
   (dual_image cell T name_of terms (cell (via_name co)) ix (D_data ix) = Some (len (arity r), via_dual cell co ix (D_data ix))) * ok_tm (D_ctx (arity r)) (via_dual cell co ix (D_data ix)) (D_ty (result r)).
-Proof. intros found. exact (via_image_w false (reads_rows cell T rows) (has_rows cell T rows) rows_parts co ix r found eq_refl). Qed.
+Proof. intros found. exact (via_image_w false (reads_rows cell T rows) (has_rows cell T rows) plain_parts_at_rows co ix r found eq_refl). Qed.
 End Images.

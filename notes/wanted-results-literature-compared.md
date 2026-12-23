@@ -264,7 +264,7 @@ All sources are objects over the context, so this is a first signature. For n-ca
 | D4 | Lax limits and colimits; lax cones; preservation by adjoints | on the list | The row of the same name |
 | D5 | Finality for lax colimits | derivable | `filtered-colimits-finality-lax-adjoints.md` §2, for every base and all marks |
 | D6 | A lax colimit is computed from the fibration by inverting cocartesian arrows | on the list | The Grothendieck construction and the marked colimit |
-| D7 | Four variances of fibration over a 2-category, with arrows and 2-cells lifted in independent directions | **unknown** | All four are definitions: cocartesian or cartesian, with the comma's cylinder on either side of ⊗. The kernel has descent for both signs on its side. The other two are the mirror side, one question, and no derivation is known. Stating (effective) for both sides of ⊗ gives all four (`descent-four-variances.md`) |
+| D7 | Four variances of fibration over a 2-category, with arrows and 2-cells lifted in independent directions | derivable | All four are definitions: cocartesian or cartesian, with the comma's cylinder on either side of ⊗. Since 2026-12-23 the sheet states (effective) for both sides, and the sign is derived on each (`descent-four-variances.md`, `descent-two-sides-judged.md`) |
 | D8 | A lax transformation has an adjoint exactly when its components do and the mates are invertible | derivable | `filtered-colimits-finality-lax-adjoints.md` §3, for a 2-category as target. A pseudo transformation into any object has the adjoint if its components do |
 | D9 | Lax transformations of right adjoints ≃ oplax transformations of left adjoints | **unknown** | The sketch was C1 for lax cells, which fails. Into a 2-category the mates of single squares agree. Missing is one map between the object of lax squares of right adjoints and that of oplax squares of left adjoints. D8 is proved without it |
 | D10 | Functor categories with lax transformations are closed under Gray tensor: Fun(A⊗B,C) ≃ Fun(A,Fun(B,C)^lax), up to the lax/oplax convention | on the list | The function objects of ⊗. That lax and pseudo agree when C is an (∞,1)-category: §2.2 |
@@ -397,7 +397,7 @@ The forms without a universe are those of `wanted-results-literature.md`, sectio
 | J7 | composites have a normal form, unique up to coherence | derivable for lists (E1). In general outside |
 | J8 | Yoneda for the families that are given | on the list |
 | J9 | the operations on functors and transformations, for variable categories | on the list, function objects and coherence. For C18 there is no such form |
-| J10 | the four variances, one family at a time | unknown for two of them, as D7 |
+| J10 | the four variances, one family at a time | derivable, as D7 |
 | J11 | induction–recursion with values in a fixed type | derivable, as G8 |
 
 ## 6. Open items
@@ -411,5 +411,5 @@ The forms without a universe are those of `wanted-results-literature.md`, sectio
 | E. Exponentiable functors: **done** for (∞,1)-categories (S126). Left: a base with directed 2-cells | B30 | "Make the kernel uniform in CaTT style" |
 | F. The lax functor classifier: **written out** for 2-categories as targets, §3 there, and in ch. 9. Left: n ≥ 3 | D1, D2, D3 | this thread |
 | G. Descent for the two variances that the exchange of the sides of ⊗ does not give | D7, J10 | "Settle the kernel mark judgment" |
-| H. The other unknown rows. **F8, F9 and E5 (for groupoids) are done** (`blakers-massey-and-pi4.md`, unread), and B26, D5, D8, E11, E15 (`filtered-colimits-finality-lax-adjoints.md`, unread). Left: B33, D9, D34, E14, E22, H3, with the missing step of each in §6 of the second note | those rows | "Check the strict inner interchange proof" |
+| H. The other unknown rows. **F8, F9 and E5 (for groupoids) are done** (`blakers-massey-and-pi4.md`, read), and B26, D5, D8, E11, E15 (`filtered-colimits-finality-lax-adjoints.md`, unread). Left: B33, D9, D34, E14, E22, H3, with the missing step of each in §6 of the second note | those rows | "Check the strict inner interchange proof" |
 | I. Whitehead's theorem without truncation: **not derivable**, by a model (`whitehead-and-cells.md`, unread) | F11 | "Check the strict inner interchange proof" |

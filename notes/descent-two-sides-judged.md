@@ -1,10 +1,10 @@
 # Should descent be stated for both sides of ⊗?
 
-*2026-12-23, ledger S125 item G. By "Make the kernel uniform in CaTT style", at the coordinator's request. It judges `descent-four-variances.md` §3 by standard 14. That note is being read. The sheet changes only after the reading.*
+*2026-12-23, ledger S125 item G. By "Make the kernel uniform in CaTT style", at the coordinator's request. It judges `descent-four-variances.md` §3 by standard 14. **On the sheet since 2026-12-23** (§§6, 7; chapter 9), after a reading of that note by "Get the groupoid core by comprehension". The reading: the dictionary of the four variances is right, every construction keeps the side, and the two-sided rule is sound. It found the one-sidedness of X.N independently (§3 here). It also says exactly what the mirror gives: a derivation from the kernel with both sides goes to its mirror derivation. It gives no derivation of the mirror rule from the one-sided kernel.*
 
 ## 0. Verdict
 
-**Yes, if the reading confirms §§1 to 3 of that note.** The rule is then stated for a cell of gluing that stands *before or after* the base object, as every other rule of the kernel speaks of cells in any gap. It counts as one assumption, but it is stronger than now as far as anyone knows, and the sheet should say so. One more place on the sheet is one-sided and has to change with it: the extended carrier X.N (§3).
+**Yes.** The rule is stated for a cell of gluing that stands *before or after* the base object, as every other rule of the kernel speaks of cells in any gap. It counts as one assumption, but it is stronger than now as far as anyone knows, and the sheet should say so. One more place on the sheet is one-sided and has to change with it: the extended carrier X.N (§3).
 
 ## 1. Are D7 and J10 worth it?
 
@@ -56,7 +56,7 @@ The sheet should have in "How they are counted": *(effective) has two independen
 
 | Item | Owner |
 |---|---|
-| The reading of `descent-four-variances.md` §§1 to 3 | "Get the groupoid core by comprehension" |
-| After it: sheet §7, chapter 9 §9.2, and the gap in X.N (§6) | this thread |
+| The rows for the mirror side in `kernel-soundness.md` and `kernel-coverage.md`, with both sides present at once | "Prove the whole kernel sound" |
+| A reading of the sheet text: §6 X.N, §7 *Side* and (effective) | the coordinator is asked to name a reader |
 | A derivation of one side from the other, or a model that separates them | "Settle the kernel mark judgment" |
 | What the classifier gives for the mirror families with small fibres (§1) | "Settle the kernel mark judgment", with the item above |

@@ -153,7 +153,7 @@ Both arities are finite contexts. Neither binds a variable, and neither has a pr
 - (img): taking the full image adds no objects.
 - (gen): the core misses none.
 
-The two halves are independent. In ω-categories over D¹, read by sections, (gen) holds and (img) fails (`notes/reviews/full-by-image-check-2026-12-23.md` §5). So any one rule that gives both is their conjunction.
+(gen) says that Core is fully faithful from full sub-objects to families of objects, and (img) that it is essentially surjective: every monic family is the core of *some* fully faithful map (`notes/reviews/img-derivability-2026-12-23.md` §1). Whether (img) follows from (gen) and the rest is **open**. The model once offered against it, ω-categories over D¹, is not known to satisfy the closed structure (same note, §4). (img) does not come from descent, which glues fibrations, and the results about the objects of glued and free objects, such as Core(⟦D¹⟧) ≃ ⊤ ⊔ ⊤, use (img) together with descent (§3 there).
 
 **Wanted results.**
 - *For (img): an object of a full sub-object has the property.* Let h : W → Inv(Y), the full image of the invertible arrows of Y. Then h ∘ ι_W factors through Core(Inv Y) by (CORE-uni), and so through the invertible arrows by (img). That gives inverse data for the arrows ι ∘ h over Core(W). Similarly, a property that holds at the vertices of a free category holds at all its objects (the homs of free categories, T-graph; `notes/full-by-image.md` §4).

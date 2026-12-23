@@ -135,7 +135,7 @@ Proof.
 Qed.
 Lemma arrow_row : term_rows K T (cell plain_name) arrow_ix = Some {| premises := [is_sub (disk A) (start cell (disk A) H (var n)) D]; arity := D; result := B |}.
 Proof.
-  rewrite rows. unfold arrow_ix, index. cbn [coh_rows]. rewrite arrow_contracted, at_disk.
+  rewrite rows. unfold arrow_ix, index, coh_rows. cbn [coh_rows_with]. rewrite arrow_contracted, at_disk.
   destruct (pure_sphere A below) as [pc pt]. destruct (deep_sphere A below) as [dc dt].
   assert (pD : pure_ctx (disk A) = true) by (unfold disk; cbn [pure_ctx]; now rewrite pc, pt).
   assert (dD : deep_ctx (disk A) = true) by (unfold disk; cbn [deep_ctx]; now rewrite dc, dt).
@@ -145,7 +145,7 @@ Proof.
   destruct (Side.unit_shape A below) as [ps op].
   assert (condition : side (disk A) (arr H (var n) (var n)) = true).
   { unfold side. destruct (read_plain (K := K)) as [ty [_ [cx _]]]. rewrite (cx _ dD), (ty _ dt). exact op. }
-  destruct (eqb_refl K same name_refl) as [r1 [_ [r2 [r3 _]]]]. rewrite r1, r2, r3, mD, mB, pD, condition. unfold disk at 1. rewrite ps. reflexivity.
+  destruct (eqb_refl K same name_refl) as [r1 [_ [r2 [r3 _]]]]. unfold globular_accept. rewrite r1, r2, r3, mD, mB, pD, condition. unfold disk at 1. rewrite ps. reflexivity.
 Qed.
 Lemma arrow_given : ok_all K T (given {| premises := [is_sub (disk A) (start cell (disk A) H (var n)) D]; arity := D; result := B |}).
 Proof. apply ok_and; [exact (ok_is_ty K T _ _ wD dB)|]. apply ok_and; [exact (ok_is_sub K T _ _ _ wdisk into_disk)|constructor]. Qed.
@@ -204,7 +204,7 @@ Lemma eqv_row co : term_rows K T (cell (eqv_name co)) (cell_ix A) = Some {| prem
   result := if co then eqv (arr H (var n) (var (n + 1))) (arrow_of cell H (var n) (var (n + 1)) (former (cell (eqv_name false)) (cell_ix A) (ids (n + 7)))) (var (n + 2))
             else eqv H (var n) (var (n + 1)) |}.
 Proof.
-  rewrite rows. unfold cell_ix. cbn [coh_rows]. destruct (generic_shape A) as [-> [-> _]]. rewrite (proj1 (eqb_refl K same name_refl)), (snd sphere_here). reflexivity.
+  rewrite rows. unfold cell_ix, coh_rows. cbn [coh_rows_with]. destruct (generic_shape A) as [-> [-> _]]. rewrite (proj1 (eqb_refl K same name_refl)), (snd sphere_here). reflexivity.
 Qed.
 Lemma eqv_here : ok_tm (inverse_ctx H) (former (cell (eqv_name false)) (cell_ix A) (ids (n + 7))) (eqv H (var n) (var (n + 1))).
 Proof.

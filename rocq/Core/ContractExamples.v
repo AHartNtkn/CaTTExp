@@ -168,6 +168,7 @@ Context (P : Ctx name) (B : Ty name) (a : Tm name) (A : Ty name) (wP : ok_ctx na
 Definition induction := ind_ok rule_ S (fun _ _ => eq_refl) name_eqb_refl P B a A wP cB dB da cA sA dA (fst (shape_of P B cB dB sB6)) (snd (shape_of _ A cA dA sA6) sA).
 Definition induction_at_base := ind_at_base rule_ S (fun _ _ => eq_refl) name_eqb_refl P B a A wP cB dB da cA sA dA (fst (shape_of P B cB dB sB6)) (snd (shape_of _ A cA dA sA6) sA).
 End Six.
+
 (* |c| and (eqv), at types of dimension up to 6, over any heads *)
 Section Inverses.
 Context (hs : list (Ctx name * Ty name)) (G : Ctx name) (A : Ty name) (shape : has_arrows A = true) (dA : ok_ty name (table_with hs) G A) (small : dim A <= 6).
@@ -176,3 +177,18 @@ Definition cell_of_inverse a b t s s' l r := eqv_of_ok rule_ (table_with hs) (fu
 Definition arrow_of_inverse a b t s s' l r da db dt ds ds' dl dr := eqv_arrow_ok rule_ (table_with hs) (fun _ _ => eq_refl) name_eqb_refl unit_shape then_shape G A a b t s s' l r shape dA
   da db dt ds ds' dl dr (fst (shape_of hs G A (arrows_cells A shape) dA small)).
 End Inverses.
+
+(* Patterns are made of variables and coherences, also in an argument that
+   contraction drops (review of PR 2856). q : x ≡ x is (eqv) on 1_x with
+   inverse data. q ≡ refl and q⁻¹ ≡ refl are refused, though q is typed. *)
+Definition P1 := ctx [star].
+Definition u1 := one (v 0).
+Definition l1 := c_ P1 (eqv (o (v 0) (v 0)) (comp (v 0) (v 0) (v 0) u1 u1) u1) (args [v 0]).
+Definition q := eqv_of rule_ star (args [v 0; v 0; u1; u1; u1; l1; l1]).
+Example q_typed : in_ P1 q (e (v 0) (v 0)) = true. Proof. vm_compute. reflexivity. Qed.
+Example q_not_refl : refused P1 (eqv (e (v 0) (v 0)) q (rf star (v 0))) = true. Proof. vm_compute. reflexivity. Qed.
+Example q_inverse_not_refl : refused P1 (eqv (e (v 0) (v 0)) (inverse (v 0) (v 0) q) (rf star (v 0))) = true. Proof. vm_compute. reflexivity. Qed.
+
+(* The rows with the acceptance test as a parameter: at the globular test they are the rows *)
+Example rows_with_globular : forall c ix, coh_rows_with (K := name) rule_ name_eqb (globular_accept (K := name)) c ix = coh_rows rule_ name_eqb c ix.
+Proof. reflexivity. Qed.

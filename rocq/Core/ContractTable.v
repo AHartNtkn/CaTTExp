@@ -39,7 +39,7 @@ Theorem kernel_table_natural : natural kernel_table.
 Proof.
   constructor.
   - intros defs apart [c|n] ix r found all; [|discriminate]. cbn [term_rows kernel_table] in *.
-    apply (coh_natural rule same_named same_named_refl same_named_sound (unfold kernel_table defs) (fun _ => eq_refl) (fun _ _ _ _ _ => eq_refl)) with (T := with_definitions kernel_table defs).
+    apply (coh_natural rule same_named same_named_refl same_named_sound globular_accept (unfold kernel_table defs) (fun _ => eq_refl) (fun _ _ _ _ _ => eq_refl)) with (T := with_definitions kernel_table defs).
     + intros c' ix' r' here. exact (separate_itself kernel_table defs (rule c') ix' r' apart here).
     + intros k iy n A e. discriminate.
     + intros ix'. destruct some_row as [iy [r' here]]. cbn [term_rows with_definitions]. now rewrite (apart _ _ _ here).

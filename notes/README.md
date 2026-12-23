@@ -40,6 +40,7 @@ The notes in this folder are **live**: the spec, a proof we rely on, the checker
 - [invertible-cells-by-coherence.md](invertible-cells-by-coherence.md): one coherence rule over contexts with invertible cells, in place of refl, ind, comp, path and the witnesses; first pass over the rest of the kernel (S105; argued, unchecked; examples run by `tools/contractible-contexts/`).
 - [wanted-results.md](wanted-results.md): **the results we want to prove, and the least each one needs from the kernel**; no listed result needs a rule about a generic point (S106; checked).
 - [rules-from-wanted-results.md](rules-from-wanted-results.md): **the smallest rule set chosen from the wanted results, and every item of the sheet that it does not have**: derivable, unneeded, or needed for a named result (S109; unchecked).
+- [groupoid-on-the-right.md](groupoid-on-the-right.md): **a groupoid on the right commutes with everything**: D¹ ⊗ U ≃ D¹ × U, and cells into a groupoid are constant in every slot, derived from gluing, (gen), (img) and (C1′), with no test at points (S106; unchecked).
 - [ad-hoc-primitives.md](ad-hoc-primitives.md): what is in the kernel because "no finite list can say it", because a list grew, or because another rule had to mention it, with what happens to each (S105).
 - [full-by-image.md](full-by-image.md): full sub-objects as full images of a family of objects, an initial model with one operation of fixed arity, in place of FULL (S105; proposal, unchecked).
 - [ind-without-marks.md](ind-without-marks.md): the induction rule for the cell type t ≡ u, for every form of its type, and which basic rules it needs (S101; argued, checked once).
@@ -123,6 +124,7 @@ The notes in this folder are **live**: the spec, a proof we rely on, the checker
 - [chapter8-brep-agda.md](chapter8-brep-agda.md): the Agda encoding of that reading.
 - [residuals-unary.md](residuals-unary.md): the residuals as single-input rules.
 - [slot-coherence.md](slot-coherence.md): (SLOT-coh), the coherence of planar substitution.
+- [one-pasting-rule.md](one-pasting-rule.md): one coherence rule for maps with several inputs: planar trees as pasting contexts, with the ordinary rule as the case of one input.
 - [hr-without-a-rule.md](hr-without-a-rule.md): S96. Can the span translation build its (HR) cells without (SLOT-coh⊗)? Yes at the smallest case; in general this is Claim H.
 - [residual-beta-gap.md](residual-beta-gap.md): the two gaps of the right residual's β, and the proposed primitive (CEN) that derives both.
 
@@ -160,6 +162,8 @@ The notes in this folder are **live**: the spec, a proof we rely on, the checker
 - [kernel-soundness.md](kernel-soundness.md): soundness of the whole kernel, and conservativity by gluing (E11, C5⁺).
 - [desc-cell-match.md](desc-cell-match.md): the kernel's cells of Fib(S) and Desc^μ are the ones the descent theorems are about (S59(a), E11).
 - [inv-certificates-uses.md](inv-certificates-uses.md): which derivations rest on a cyclic certificate for `inv` (none in the kernel), and the condition that would exclude them (S95).
+- [cocart-as-comma-algebras.md](cocart-as-comma-algebras.md): cocartesian fibrations are the maps with α : p ↓ X → E, a unit cell and Inv(α·ρ), in every dimension (via Gepner–Heine); maps are those with Inv of the canonical comparison (E29; argument level, checked, revised after the check).
+- [descent-universality-and-circle.md](descent-universality-and-circle.md): universality as a lemma of (DESC-po) and (DESC-lax), and ΩS¹ ≃ ℤ from (DESC-po) by encode–decode (S108; argument level, unchecked).
 - [localisation-from-descent.md](localisation-from-descent.md): (LOC-fib)'s four conclusions, derived from descent along cartesian fibrations and transport on the lax comma (E32; argument level, checked).
 - [why-primitive.md](why-primitive.md): for each rule and clause of the kernel, a model that separates it, the open attempt to derive it, or that nobody has tried (E34; new results unchecked).
 - [uniform-kernel-from-literature.md](uniform-kernel-from-literature.md): what the published type theories do for each kind of kernel rule, and four proposals: signatures and cones as contexts without labels, FULL as an instance of BREP, certificates by corecursion, one form for all formers (E34; unchecked).

@@ -138,9 +138,11 @@ Derived:
 
 **Source.** `notes/ordinary-math.md` §2; `notes/universe-free-principles.md` §3.3, §6a; ledger F3, F9, F10d, F10g.
 
-## 9.2 Descent (removed)
+## 9.2 Descent
 
-Descent (DESC₀, DESC_{k+1}, DESC-univ, both variances), the fibration types it was stated with, (FIB-tr), (tr-mark), (tr-lift), (tr-cc) and (LOC-fib) were removed on 2026-12-23 (ledger S108). They had been added because no finite list of entries could state a cocartesian fibration. What is wanted back is an open question in the ledger: gluing families over colimits and straightening, the homs of a pushout, universal coproducts, effective quotients, fibrewise localisation, and truncated families (DESC-tr). The candidate replacement states a cocartesian fibration p : E → X as finite data, an algebra α : p ↓ X → E over X with α ∘ η ≡ 1 and the canonical cell α · ρ invertible (`descent-from-algebras.md` §1). The text of the removed section is `git show ace1cb4a:spec/09-ordinary-math.md`.
+The fibration types and the old descent rules (DESC₀, DESC_{k+1}, DESC-univ), with (FIB-tr), (tr-mark), (tr-lift), (tr-cc) and (LOC-fib), were removed on 2026-12-23 (ledger S108). They had been added because no finite list of entries could state a cocartesian fibration. A finite list does state it: a fibration is an algebra on the lax comma (`notes/cocart-as-comma-algebras.md`), written as the context Fib(X) of `kernel-summary.md` §7. Transport along lax cells, base change, composites, the free fibration a ↓ C → C and directed path induction are built from that context with no new rule (`notes/descent-from-algebras.md` §2).
+
+Descent is a genuine assumption. Limits and INIT hold in Set with discrete homs, where ΩS¹ is the point (`notes/descent-vs-init.md`). It is stated as two operation symbols with fixed arities, **(DESC-po)**, gluing over a pseudo pushout, and **(DESC-lax)**, gluing over S ⊗ ⟦D¹⟧ from an arbitrary map. Their statement is in `kernel-summary.md` §7. The colimits that INIT builds are reached by attaching cells one at a time, which is a sketch (`descent-from-algebras.md` §3.2). The results that rested on the old rules (§§9.1, 9.4, 9.5, 9.7) stay marked **not derived** until each is rederived from the two operations (ledger S108). The former text is `git show ace1cb4a:spec/09-ordinary-math.md`.
 
 ## 9.3 Representability with a binder (BREP) and initial models
 

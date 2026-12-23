@@ -74,7 +74,7 @@ The route keeps D fixed and runs the follow-up's induction V_{r−1} → V_r ove
 
 The idea is that ≈ never uses an inverse. So for ≈ an invertible cell is just an arrow, and nothing has to be unfolded.
 
-**Atoms.** Call a coherence *plain* if it is given by a pattern whose context has no entry of type ≡. The atoms are the variables, the formers, (eqv), the operations of a fixed arity, **and every coherence that is not plain**, except those that are words of invertible cells or fall under the repaired (ii). This is what `surface-faithfulness.md` §3 did with "a coherence that is accepted only because of a mark". c⁻¹, and χ(c, β), are atoms.
+**Atoms.** Call a coherence *plain* if it is given by a pattern whose context has no entry of type ≡. The atoms are the variables, the formers, (eqv), the operations of a fixed arity, **and every coherence that is not plain**, except those that are words of invertible cells or fall under the repaired (ii). Words include refl, with |refl_t| ≈ 1_t, and whiskers and composites of cells of type ≡ with any arrows, such as f ▷ c, with |f ▷ c| ≈ f ▷ |c|: that is (i≡) as the draft states it. This is what `surface-faithfulness.md` §3 did with "a coherence that is accepted only because of a mark". c⁻¹, and χ(c, β), are atoms.
 
 > **Proposition 3.** With the repaired (ii) and without (β), Theorem F≡ follows from the old (P) for finite directed computads, Lemma 2, induction, and the rows of §3.2 of the draft for the formers.
 

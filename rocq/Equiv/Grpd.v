@@ -4,21 +4,34 @@
    A grpd_1 datum on an object C is a plain telescope, with no tag and no
    mark: s : C₁C → C, ε : s ; d ⇒ 1_{C₁C}, and an element (c, w) of Inv(ε),
    that is c : s ; d ≡ 1 and w : |c| ≡ ε. Nothing reads it except terms.
+   The terms below use only c. So they hold as well for the datum of the
+   kernel sheet (§4), which is s and one ≡ entry s ; d ≡ 1: put that entry
+   for c.
 
-   use_1 (Lemma U) is a derived term here: from the datum, an element of
-   Inv(u) for the universal cell u : r ⇒ t of the cotensor. It moves Inv
-   along c (an ≡ between 1-cells), and conjugates by coherences.
-   Lemma R at k = 1 is a derived term s ≡ r.
+   The term use1 is the step (a ⇒ b) of Lemma U at the universal cell: from
+   the datum, an element of Inv(u) for the universal cell u : r ⇒ t of the
+   cotensor. It moves Inv along c (an ≡ between 1-cells), and conjugates by
+   coherences. It is not yet use_1 of spec ch. 3 §3.3, which is for any cell
+   θ into C: that still needs the step from u to θ by β, and the levels
+   above 1. Lemma R at k = 1 is a derived term s ≡ r.
 
    The cotensor C₁C = [I, C] has no former in rocq/Equiv yet. It enters as
-   context variables (a signature, read as a context), with its β-cells
-   typed and each with its element of Inv, as the witness `cmp` of
-   notes/kernel-without-marks-rules.md (BREP-β) gives them:
+   context variables (a signature, read as a context):
      r, t : C₁C → C, the end legs, and u : r ⇒ t, the universal cell;
      d : C → C₁C, the degenerate cell Λ(1, 1, 1_{1_C});
      ζr : d ; r ⇒ 1_C and ζt : d ; t ⇒ 1_C, the β-cells at the legs;
      βu : (d ◁ u) ; ζt ⇛ ζr ; 1_{1_C}, the β-cell at u (a cylinder).
-   These are replaced by the formers when rocq/Equiv has them.
+   ζr and ζt, each with its element of Inv, are what the witness `cmp` of
+   notes/kernel-without-marks-rules.md (BREP-β) gives, by path and path°.
+   u and βu, with βu's element of Inv, are the former's up to unitors and
+   associators, derived: in rocq/Kernel/GrpdCotensorExamples.v the
+   universal cell is t₁ ⇒ r₁ ; 1_C and β at it has associators and unitors
+   on both sides. Our u is that cell followed by a right unitor, and our r
+   is the leg that file calls t₁, since the limit reads the arrow backwards
+   (spec ch. 6 §6.5, "Why Θ°"). So this context has a substitution from the
+   real cotensor, and both terms transfer (by hand, checked in the honesty
+   review of PR 2736, not by machine). These are replaced by the formers
+   when rocq/Equiv or rocq/Core has them.
 
    Every helper is checked only through the examples in GrpdExamples.v. *)
 From Stdlib Require Import Lists.List.

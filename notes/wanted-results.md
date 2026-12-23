@@ -121,6 +121,8 @@ It is true in the reference model. It is also true in the model of `without-fibr
 | ℕ is a groupoid | recursion gives ℕ → Core(ℕ), with composite 1 on ℕ | Yes, given **C** |
 | ℕ, ℤ, Bool are sets | 0 ≠ 1 | **T**: descent over ⊤ ⊔ ⊤. In posets ⊤ ⊔ ⊤ is ⊤, so limits and colimits alone do not give it |
 | Limits of n-categories are n-categories; homs lower the level | | Yes |
+| Lists and trees over n-categories form an n-category; so do coproducts (n ≥ 0) | lists of integers form a set | **T**. Derived when the labels form a groupoid, `descent-and-what-it-gives.md` §4.7 (read). With labels in a category, **O** too, `lost-results-still-wanted.md` §3 (unread) |
+| Colimits and localisations of (∞,k)-categories are (∞,k)-categories | a pushout of categories has no directed 2-cells | **C** at level k. Derived, `lost-results-still-wanted.md` §1 (unread) |
 | Functions into a set form a set | sequences ℕ → ℚ | Yes for A\C and for ×, since the new cells stay in the last slot. For C/A see §5.1 |
 | An object is an n-category if its homs are (n−1)-categories | ⟦D¹⟧ is a category | for a groupoid, Yes. In general **O**, **T** and **F** over a base that is not a groupoid. Derived, `wanted-rows-derivations.md` §4 (unread) |
 | Pasting diagrams of dimension n are n-categories; a free category on a graph is a category | | **T**, and the row above |
@@ -137,6 +139,7 @@ It is true in the reference model. It is also true in the model of `without-fibr
 | Families by recursion on ℕ, with known fibres | Aⁿ | **T**, over a set. Derived for positive steps, `wanted-rows-derivations.md` §1 (unread). A step that uses the family as the source of a function object is not derivable, and is not on this list |
 | The Yoneda lemma | maps of families out of a ↓ C | **T**, already to state it |
 | Left Kan extension along f, as a comma followed by a localisation | | the object: Yes. That it is the Kan extension: **T** |
+| Colimits and localisations of families are computed fibre by fibre | the value of Lan_f E at b is the colimit of E over f ↓ b | **T**. Derived, `lost-results-still-wanted.md` §2 (unread) |
 | Full subcategory on the objects with a property | commutative monoids | FULL, or (img) of `full-by-image.md` with (gen) |
 | The object of finite sets classifies families of finite sets | | **T**, and **F** unless the base is a set or built from finitely many cells. Derived, `wanted-rows-derivations.md` §5 (unread) |
 | BAut(F) classifies families with fibre F, F an n-type | | **T** and **F**. Derived for every groupoid F, `wanted-rows-derivations.md` §5 (unread), without the estimate (J2) |
@@ -149,24 +152,24 @@ It is true in the reference model. It is also true in the model of `without-fibr
 |---|---|---|
 | Adjoints are unique and compose; an adjunction as L ↓ D ≃ C ↓ U; adjoints preserve limits or colimits; pointwise Kan extension; a right adjoint is fully faithful iff its counit is invertible | base change, reflective subcategories | Derived |
 | Mates under adjunctions | base change maps | Derived for **pseudo** cells. For a lax α : L′ f ⇒ g L the round trip meets the naturality square of α at the unit, which is not invertible, so it gives only a comparison |
-| Algebras of a monad with their adjunction; the Kleisli object | monoids | Derived. Coherent monads with their algebras, monadicity, and coherent adjunctions: `monads-and-fractions.md` (unread), which lists what is left |
+| Algebras of a monad with their adjunction; the Kleisli object | monoids | Derived. Coherent monads with their algebras, monadicity, and coherent adjunctions: `monads-and-fractions.md` (read), which lists what is left |
 | Lax, oplax and marked limits and colimits; homs of a collage | join of two categories | Derived |
 | The total object of a family is the lax colimit of its fibres | Grothendieck construction | Over an arrow or a groupoid: derived. In general: being read |
 | The category of the fibres of a given family; functors into it are families; their limits and colimits | the category of finite sets, the simplex category | `directed-classifier.md`. It is stronger than the row on finite sets above |
-| Homs of a localisation, also at a reflective subcategory; localisation and products | zigzags, sheafification | Derived. Calculus of fractions: `monads-and-fractions.md` (unread) |
+| Homs of a localisation, also at a reflective subcategory; localisation and products | zigzags, sheafification | Derived. Calculus of fractions: `monads-and-fractions.md` (§5 had a lighter reading) |
 
 *Rows that both lists lacked:*
 
 | Result | Example | Answer |
 |---|---|---|
-| A monoid is a category with one object, a group is a groupoid with one object: BM exists, with Hom(∗, ∗) ≃ M | the loops of BG are G; a group action is a family over BG | Derived for M a set, `wanted-rows-second-batch.md` §1 (checked), as a full image in M-sets |
+| A monoid is a category with one object, a group is a groupoid with one object: BM exists, with Hom(∗, ∗) ≃ M | the loops of BG are G; a group action is a family over BG | Derived for M a set, `wanted-rows-second-batch.md` §1 (checked), as a full image in M-sets. Functors BM → C, for a 1-category C, are monoid maps: Proposition 1a there (not yet read) |
 | Paths in a pushout (van Kampen) | π₁ of a figure eight | Derived as an initial model, `descent-and-what-it-gives.md` §3, for objects glued from a graph |
 | Connected coverings of X are the subgroups of its fundamental group | coverings of S¹ | Derived for every pointed connected groupoid, `wanted-rows-second-batch.md` §§2, 5.1 (checked) |
 | A family of n-categories over a groupoid X is one over the (n+1)-truncation of X; paths in a truncation are truncated paths | families of sets over X depend on π₀ and π₁ only | Derived from the classifiers, `wanted-rows-second-batch.md` §5.1 (checked) |
 | Every map factors as an n-connected one followed by an n-truncated one | image of a map | Derived for maps to a groupoid, with the fibres computed, `wanted-rows-second-batch.md` §3 (checked) |
 | If there is exactly one y for each x, there is a function x ↦ y | inverses, choosing a limit | Yes: a map with contractible fibres, with the fibres as a family |
 | The opposite category, and the hom functor in both variables | presheaves on C | Contravariant families are cartesian fibrations, and the hom functor is the comma over C × C. The object Cᵒᵖ is derived for every C, `wanted-rows-second-batch.md` §4 (checked): the full image of c ↦ c ↓ C in the functors from C to the category of the homs of C |
-| Freudenthal, πₙ(Sⁿ) ≃ ℤ | | Freudenthal: sketched, `wanted-rows-second-batch.md` §5.3, the book's proof with descent for the universe. πₙ(Sⁿ): needs π₂(S²), not written |
+| Freudenthal, πₙ(Sⁿ) ≃ ℤ | | Derived, `wanted-rows-second-batch.md` §§5.2–5.4 (not yet read independently): the book's proof of Freudenthal with descent for the universe, and π₂(S²) from a family of circles over S² |
 
 *Not wanted from the kernel:* objects of all sets, of all presheaves, or of truth values. There are no universes.
 
@@ -236,5 +239,5 @@ The converse is the source clause of spec §8.1, whose factor on the side of K i
 | (gen) from the new transport and descent | "Settle the kernel mark judgment", with this thread |
 | C: the syntactic condition on entries | "Check the strict inner interchange proof" |
 | (A1) and (C1′) as one product statement | "Make the kernel uniform in CaTT style" |
-| π₂(S²) ≃ ℤ, and with it πₙ(Sⁿ) | this thread |
+| An independent reading of Freudenthal and πₙ(Sⁿ) ≃ ℤ | this thread has asked for a reader |
 | F as a shape of cone for BREP | "Extend classifiers and fibration colimits" |

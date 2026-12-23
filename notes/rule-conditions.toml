@@ -42,7 +42,7 @@ conditions = [
 
 [[rule]]
 name = "coh′"
-read = "c9757e7f4517"
+read = "3d26d726a69a"
 proof = "notes/reviews/invertible-cells-by-coherence-s6-check-2026-12-23.md"
 proves = "## S2. (E): Δ → Γ₀ is an equivalence"
 where = ["with y a variable that u does not mention"]
@@ -284,7 +284,7 @@ conditions = [
 
 [[rule]]
 name = "planar trees"
-read = "5c32b174b3f5"
+read = "af6ee656bc30"
 proof = "notes/one-pasting-rule.md"
 proves = "**Proposition 1.**"
 where = ["**Planar pasting contexts.** Multimaps have no coherence rule of their own."]
@@ -487,14 +487,14 @@ conditions = [
 
 [[rule]]
 name = "DESC"
-read = "faf432b2cb25"
+read = "71b6479a8c10"
 proof = "notes/descent-and-what-it-gives.md"
 proves = "**(DESC) Gluing along a cell of type T**, for T one of → and ≡."
 conditions = [
   { proof = "At T = → the map e is **arbitrary**: no Inv of its comparison.", rule = "(e any map over A)" },
   { proof = "and, if T is ≡, Inv(e).", rule = "and, if T is ≡, Inv(e)" },
-  { proof = "**Levels k ≥ 1, for any two fibrations.**", rule = "for **any** two fibrations F, F′ over S_T, not only glued ones" },
-  { proof = "The same rule holds for Fib⁻, the cartesian fibrations", rule = "Its image (DESC)ᶜᵒ, for cartesian fibrations with T E := X ↓ p, is assumed too." },
+  { proof = "**Levels k ≥ 1, for any two fibrations.**", rule = "It holds for **any** two fibrations over S_T, not only glued ones" },
+  { proof = "The same rule holds for Fib⁻, the cartesian fibrations", rule = "Its images (DESC)ᶜᵒ and (DESC-maps)ᶜᵒ, for cartesian fibrations with T E := X ↓ p, are assumed too" },
 ]
 
 # ---- Transport and fibrations (sheet §11) ----
@@ -560,4 +560,16 @@ proof = "notes/descent-from-algebras.md"
 proves = "**DJ-uni_L.** Let h′ : a ↓ C → E be any map of fibrations"
 conditions = [
   { proof = "Let h′ : a ↓ C → E be any map of fibrations", rule = "every map of fibrations a ↓ C → E" },
+]
+
+[[rule]]
+name = "DESC-maps"
+read = "ad2096ce039a"
+proof = "notes/reviews/descent-maps-finite-form-check-2026-12-23.md"
+proves = "Right, with one repair (D1-a, the side of the parameter) and one precision (D1-b, how Inv is an entry)."
+conditions = [
+  { proof = "Fib(F, F′) has to be ∀(m : (W, E ▸ E′), …), with source W ⊗ E.", rule = "with the parameter on the left" },
+  { proof = "Write Inv(c_m) as the pair c′ : α′ ∘ Tm ≡ m ∘ (W ⊗ α), r : |c′| ≡ c_m.", rule = "c′ : α′ ∘ Tm ≡ m ∘ (W ⊗ α),   r : |c′| ≡ c_m" },
+  { proof = "P := Map_A(j*E_B, k*E′_C), all maps over A", rule = "P := Map_A(j*E_B, k*E′_C)" },
+  { proof = "for maps between any two fibrations over the glued base", rule = "It holds for **any** two fibrations over S_T, not only glued ones" },
 ]

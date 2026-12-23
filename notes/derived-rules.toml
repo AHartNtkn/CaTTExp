@@ -271,8 +271,8 @@ proof = "notes/invertible-cells-by-coherence.md"
 name = "CORE-cons"
 proof = "spec/06-limits-representables.md"
 [rule.uses]
-"constant map monic" = "because |W| is one and Y → [⟦D¹⟧, Y] is monic"
-"form" = "extends to a section of E → |W|"
+"constant map monic" = "because |V| is one and Y → [⟦D¹⟧, Y] is monic"
+"form" = "extends to a section of E → |V|"
 "uniq" = "*(CORE-cons)* is that ι is monic."
 
 [[rule]]

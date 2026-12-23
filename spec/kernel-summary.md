@@ -83,11 +83,11 @@ Induction along c : a ≡ b, inverses, composites, and closure of invertibility 
 **Notation for data.** Nothing here is a rule. A map with a retraction is invertible as soon as it has a section, and any two sections of it are joined. So where a datum below says that such a map is invertible, it is one section s with one cell, and it is a property.
 - *Pseudo.* For a cell t between maps B → C with hd(t) := dim t − 1 ≥ 1, let □_t := ev_B ⊗ t be its Gray cell with the universal arrow ev_B of B, over [⟦D¹⟧, B]. t is **pseudo** if □_t is invertible.
 - *Gap.* For t : (L, P, Q, R ▸ Z) with P, Q nonempty blocks, let □^{P|Q}_t be the square of t ∘ (ev_{⊗P}, ev_{⊗Q}) at the universal arrows, over ⊗P/⟦D¹⟧ and ⟦D¹⟧\⊗Q, with L and R curried into Z. The square of m : (X, ⟦D¹⟧, ⟦D¹⟧, Y ▸ Z) is the Gray cell α ⊗ λ of the arrow α : X → (Z/Y)/⟦D¹⟧ that m curries to and the universal arrow λ of (Z/Y)/⟦D¹⟧ (ch. 8 §8.1). **mix(P|Q)** for t is Inv(□^{P|Q}_t): every mixed cell of ⊗P against ⊗Q is sent to an invertible cell. For a cell at a shape input it is read on the cell itself.
-- *Object data.* With C_jC := [⟦Dʲ⟧, C] and d_C : C_{k−1}C → C_kC the degeneracy:
+- *Object data.* With C_jC := [⟦Dʲ⟧, C] and ev_k : u_k → v_k the universal k-cell of C, a cell between maps out of C_kC (k = 1: ev_1 : src → tgt, over [⟦D¹⟧, C]):
 
 | Name | Meaning | Datum |
 |---|---|---|
-| C `grpd_k` (k ≥ 1) | every cell into C of hom-dimension ≥ k is invertible | s_C : C_kC → C_{k−1}C and ε_C : d_C ∘ s_C ≡ 1 (k = 1: s_C : [⟦D¹⟧, C] → C) |
+| C `grpd_k` (k ≥ 1) | every cell into C of hom-dimension ≥ k is invertible | Inv(ev_k), that is c : u_k ≡ v_k and \|c\| ≡ ev_k |
 | C `trunc n` (n ≥ −2), also `C : ⋆^{≤n}` | every cell into C of level > n is invertible and has a filler | §9 |
 
 **Labels** are abbreviations for entries of a signature or a cone (§6), used in the text only. `inv` on a cell r : u → v stands for r : u ≡ v. `ps` and `mix(P|Q)` stand for the two entries of Inv(□_r) and of Inv(□^{P|Q}_m), and `inv` on an operation for its inverse data (s, s′, l, r) of (eqv). In lim^μ and colim^μ the cone has an entry of type ≡ at each variable in μ.
@@ -118,14 +118,10 @@ F ::= K | X | μΔ′ | ∀Δ′                        K an object over Γ,  X 
 ```
 "In its sources only" speaks of the types of the entries of Δ′. The terms u and v, and those inside Δ′, are any terms. There is no entry S ≡ T between objects. ⊤, limits, homs at points and the cotensors A\F, F/A, A\ᵐF by an object A over Γ are cases of ∀Δ′. Tensors, products with K, coproducts and pushouts are cases of μΔ′. An expression is **`lim`** if no carrier of Δ occurs in it inside a μΔ′.
 
-A **linear** expression is S = μ(Y; Δ′), where every entry of Δ′ has the target Y, in one of two forms. X itself is one.
-- *An operation* whose source is built from exactly one occurrence of X or Y by A ⊗ –, – ⊗ A, A × –, and N ×_P – over an object P, with A, N, P over Γ and N → P a fibration, of either variance (§7). For N ×_P –, the source displays the fibration data of N → P, and X is an object over P by an earlier entry X → P of Δ. When the factor is Y, Y is over P. Every map to a groupoid is a fibration.
-- *An inversion:* for a globular pasting context Θ and a cell t : u → v of ⟦Θ⟧-diagrams in Y, the pair c : u ≡ v, |c| ≡ t.
-
-When Δ′ has only the operation that makes S one of X, (A, X, B), A × X, N ×_P X, the source is written in that way.
+A **linear** expression is X, or N ×_P X for an object P over Γ, a fibration N → P over Γ of either variance (§7), and X an object over P by an earlier entry X → P of Δ. The source displays the fibration data of N → P. Every map to a groupoid is a fibration, and so is every N → ⊤, so A × X is the case P = ⊤.
 
 - Δ is **first** if every target T is `lim`. A structure t of Δ over Γ, the **base**, is then displayed.
-- Δ is **last** if in every entry exactly one Sᵢ is linear, and the others are objects over Γ.
+- Δ is **last** if in every entry exactly one Sᵢ is linear, and the others are objects over Γ. Besides these entries, a carrier may have the `grpd_k` datum Inv(ev_k) of §4. Its source C_kX is not linear. It is allowed because it is a property, and objects with it are closed under colimits.
 
 ### Structures and morphisms
 
@@ -174,28 +170,25 @@ A\C        ∀(e : (A, W ▸ C))                              C/A           ∀(
 A\ᵐC       ∀(e : A × W → C)                               U ⊗ V         μ(X, m : (U, V ▸ X))
 A ⊔ B      μ(X, a : A → X, b : B → X)                     A ⊔_C B       μ(X, a, b, r : f ; a ≡ g ; b)
 ⟦Θ⟧        μ(X, Θ placed in the multimaps ( ▸ X))         ℕ             μ(X, z : ⊤ → X, s : X → X)
-streams    ∀(hd : X → A, tl : X → X)                      Core(Y)       ∀(e : |W| → Y)
+streams    ∀(hd : X → A, tl : X → X)                      Core(Y)       ∀(e : X → Y, X grpd_1)
 ```
 lim_Θ[θ] and colim_Θ[θ], for a finite context Θ, are the limit of the cone and the colimit of the cocone that the elaborator writes from Θ (ch. 5 §5.4).
 
 *Abbreviations in a signature.*
 - d invertible, for one input: the further entries s, s′ : T → S, l : s ; d ≡ 1, r : d ; s′ ≡ 1.
-- `grpd_k` on a sort X: every cell of X of level ≥ k is invertible. For d_X : C_{k−1}X → C_kX of §4, the entries s_X : C_kX → C_{k−1}X and ε_X : s_X ; d_X ≡ 1. `grpd_k` relative to p : S → T says that a cell u of S of level ≥ k is invertible as soon as u ▹ p is. On a sort X over B it is meant relative to p : X → B, and s_X has the source C_kX ×_{C_kB} C_{k−1}B. A relative datum of any map p : S → T is likewise a pair (s, ε), and a term that uses it displays it. It is constructed for the structure map of a sort that carries it, for invertible maps, for maps with a `grpd_k` source, and for composites.
+- `grpd_k` on a sort X over B: the two entries of Inv(ev_k), for the universal **vertical** k-cell of X, that is ev_k restricted to C_kX ×_{C_kB} C_{k−1}B. They say that a cell u of X of level ≥ k is invertible as soon as its image in B is an identity, and so as soon as that image is invertible. For X unbased this is the datum of §4. A map p : S → T has the relative datum if this holds for S over T. It holds for the structure map of a sort that carries it, for invertible maps, for maps with a `grpd_k` source, and for composites. A term that uses it displays it.
 - `⋆^{≤n}` on a sort: the entries s_X, ε_X of §9.
 
-X itself, and μΔ, carry an object datum m only when X is unbased or its base carries m.
+A sort X, and μΔ, have an absolute datum m only when X is unbased or its base carries m.
 
 ### The core (ch. 6 §6.9)
 
-G is a groupoid if it has the `grpd_1` datum: every arrow of G is |c| for a cell c of type ≡. The free groupoid on W is a linear expression in W, with one operation and one inversion:
+G is a groupoid if it has the `grpd_1` datum Inv(ev_1): every arrow of G is |c| for a cell c of type ≡. The core of Y is the last groupoid with a map to Y, and the free groupoid on W is the first one with a map from W. Here src, tgt : [⟦D¹⟧, X] → X, and ev : src → tgt is the universal arrow of X.
 ```
-|W|  := μ(Y;  η : W → Y;  c : src ≡ tgt,  |c| ≡ ev)          src, tgt : [⟦D¹⟧, Y] → Y,  and ev : src → tgt the universal arrow of Y
+Core(Y) := ∀(X;  ι : X → Y;  c : src ≡ tgt,  |c| ≡ ev)
+|W|     := μ(X;  η : W → X;  c : src ≡ tgt,  |c| ≡ ev)
 ```
-The two entries c and |c| ≡ ev are the `grpd_1` datum of Y, written as an inversion. The core is a limit with this source:
-```
-Core(Y) := ∀(e : |W| → Y),        ι := e ∘ η : Core(Y) → Y
-```
-*Derived:* Core(Y) is a groupoid, ι is monic (from: Y → [⟦D¹⟧, Y] is monic, by (eqv)), and every map from a groupoid to Y factors through ι, uniquely up to ≡. With the `grpd_k` datum in place of `grpd_1` this is the k-core.
+So Core(Y) is a groupoid, and every map from a groupoid to Y factors through ι, uniquely up to ≡. *Derived:* ι is monic (from: Y → [⟦D¹⟧, Y] is monic, by (eqv)). With the `grpd_k` datum in place of `grpd_1` this is the k-core.
 
 ### The full image (ch. 6 §6.8)
 
@@ -307,7 +300,7 @@ Coherence insertion, tactics and every other producer of kernel terms are untrus
 | §6: (form), (lift), (unit), (nat), (nat-β) | no. It has an earlier rule with a limit over a variable model, for initial models and in part for limits | no. The same earlier rule, for initial models, and for limits of diagrams of dimension ≤ 2 |
 | §6: signatures as contexts with entries of type ≡ | no: labels, and cones computed from an index with filler tables | no: labels, diagrams of dimension ≤ 2, with its own fillers |
 | §6: coinductive objects | no | no |
-| §6: Core as a limit over the source \|W\| | no | no |
+| §6: Core as a last structure | no | no |
 | §6: Img, (img), (cells) | Img as an initial model; (img), (cells) no | no: the checker still has the former FULL |
 | §8: multimaps, composition over two-vertex trees | yes | yes |
 | §8: coherences over planar trees | at dimension 2, with cells of type ≡ contracted, without directed cells or the input word | no |
@@ -347,7 +340,7 @@ In (MIX-intro) X, Y, a and b are fresh variables, so t, A, W and Z do not mentio
 
 **Groupoid data.** Let C have the `grpd_k` datum. Then every cell into C of level ≥ k is invertible, at a shape input in any gap. This is use_k. The datum is introduced by a substitution at the universal level-k cell of C:
 ```
-(GRPD-intro)     Γ, X : ⋆, α a generic level-k cell of 𝒦(X, C) ⊢ α invertible   ⟹   the grpd_k datum of C:  s_C := r_C (source faces), ε_C from κ_C : d_C ∘ r_C ⇒ 1
+(GRPD-intro)     Γ, X : ⋆, α a generic level-k cell of 𝒦(X, C) ⊢ α invertible   ⟹   the grpd_k datum of C, at α := ev_k
 (GRPD-intro-rel) Γ, X : ⋆, α a generic level-k cell of 𝒦(X, S), β : fp ≅ gp, γ : α ▹ p ≅ β ⊢ inverse data for α
                  ⟹  the relative grpd_k datum of p : S → T     (S, T, p not mentioning X, α, β, γ)
 ```
@@ -355,7 +348,7 @@ If p : S → T has a relative `grpd_k` datum, a cell t into S of level ≥ k is 
 
 ### The groupoid core (ch. 6 §6.9)
 
-Core(Y) is the limit of §6, exported as an opaque definition (§5). It satisfies:
+Core(Y) is the last structure of §6, exported as an opaque definition (§5). It satisfies:
 ```
 (CORE-uni)    h : W → Y,   Γ, X : ⋆, α a generic 1-cell of 𝒦(X, W) ⊢ (h ∘ α) invertible   ⟹  ⟨h⟩ : W → Core(Y),   ε_h : ι ∘ ⟨h⟩ ≅ h
 (CORE-cons)   f, g : V → Core(Y),   e : ι ∘ f ≅ ι ∘ g                              ⟹  ē : f ≅ g,   ι ▹ ē ≅ e

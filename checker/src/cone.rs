@@ -21,6 +21,30 @@ use crate::syntax::*;
 
 type R<T> = Result<T, String>;
 
+/// the pieces of Λ on cells into a cone, for its β
+struct LamcParts {
+    phi: TmId,
+    w: TmId,
+    c: Vec<TmId>,
+    c2: Vec<TmId>,
+    ci: TmId,
+    kap: Vec<TmId>,
+    us: Vec<(TmId, TmId)>,
+    steps: Vec<Vec<[TmId; 5]>>,
+    #[allow(dead_code)]
+    es: Vec<Vec<TmId>>,
+    icar: TmId,
+    tcar: TmId,
+    um: TmId,
+    ii: TmId,
+    iws: Vec<TmId>,
+    ws: Vec<TmId>,
+    l2: TmId,
+    lt: Vec<TmId>,
+    p: Vec<TmId>,
+    bi: BrepId,
+}
+
 impl Checker {
     /// the targets A_j of a discrete cone, or None
     pub(crate) fn cone_legs(&self, b: BrepId) -> Option<Vec<TmId>> {
@@ -208,6 +232,11 @@ impl Checker {
     /// (unit) at C := ([σ]_W ≡ h_W), p := refl: [σ]_W ≡ k for any k with
     /// e_j : k ; υ_j ≡ σ_j at each leg
     pub(crate) fn cone_uniq(&mut self, b: BrepId, sg: &[TmId], k: TmId, e: &[TmId]) -> R<TmId> {
+        Ok(self.cone_uniq_parts(b, sg, k, e)?.0)
+    }
+
+    /// uniq, with its C and h⃗
+    fn cone_uniq_parts(&mut self, b: BrepId, sg: &[TmId], k: TmId, e: &[TmId]) -> R<(TmId, TyId, Vec<TmId>)> {
         let n = self.cone_check(b)?;
         if e.len() + 1 != n {
             return Err("internal: cone_uniq".into());
@@ -234,13 +263,13 @@ impl Checker {
         let lt = self.infer(lifts[0])?;
         let body = self.st.ty(Ty::Eqv(lt, lifts[0], ht[0]));
         let c = self.st.close_ty(body, &hv);
-        let p = self.refl(lifts[0])?;
+        let p = self.refl_any(lifts[0])?;
         let mut a = sg.to_vec();
-        a.extend(h);
+        a.extend(h.iter().copied());
         a.push(p);
         let u = self.st.tm(Tm::Sg(SgK::Unit(c), b, a));
         self.infer(u)?;
-        Ok(u)
+        Ok((u, c, h))
     }
 
     /// η : [h ; υ⃗]_W ≡ h
@@ -254,7 +283,7 @@ impl Checker {
         for j in 1..n {
             let s = self.comp(h, ups[j])?;
             sg.push(s);
-            e.push(self.refl(s)?);
+            e.push(self.refl_any(s)?);
         }
         self.cone_uniq(b, &sg, h, &e)
     }
@@ -301,12 +330,12 @@ impl Checker {
     }
 
     /// the contexts of A1 and A2: V J T0 : *, u : (V, J ▸ T0), z : ( ▸ J)
-    fn cone_vjz(ck: &mut Checker, g: &mut Gen) -> (TmId, TmId, TmId, TmId, TmId) {
+    fn cone_vjz(ck: &mut Checker, g: &mut Gen, n: usize) -> (Vec<TmId>, TmId, TmId, TmId, TmId) {
         let star = ck.st.star;
-        let v = g.v(ck, "V", star);
+        let v: Vec<TmId> = (0..n).map(|i| g.v(ck, &format!("V{}", i), star)).collect();
         let j = g.v(ck, "J", star);
         let t0 = g.v(ck, "T0", star);
-        let ut = ck.st.multi(vec![v, j], t0);
+        let ut = ck.st.multi([v.clone(), vec![j]].concat(), t0);
         let u = g.v(ck, "u", ut);
         let pt = ck.st.multi(vec![], j);
         let z = g.v(ck, "z", pt);
@@ -314,9 +343,10 @@ impl Checker {
     }
 
     /// A1 : ((L ∘ u)[z]) ; pa ≡ u[z] ; (L ; pa)
-    fn cone_a1(&mut self, v: TmId, jj: TmId, t0: TmId, u: TmId, z: TmId, l: TmId, pa: TmId) -> R<TmId> {
-        let h = self.cone_gen_head("A1", &mut |ck, g| {
-            let (v, _, t0, u, z) = Checker::cone_vjz(ck, g);
+    fn cone_a1(&mut self, vs: &[TmId], jj: TmId, t0: TmId, u: TmId, z: TmId, l: TmId, pa: TmId) -> R<TmId> {
+        let n = vs.len();
+        let h = self.cone_gen_head(&format!("A1_{}", n), &mut |ck, g| {
+            let (v, _, t0, u, z) = Checker::cone_vjz(ck, g, n);
             let star = ck.st.star;
             let p = g.v(ck, "P", star);
             let a = g.v(ck, "A", star);
@@ -325,10 +355,10 @@ impl Checker {
             let pt = ck.st.arr(star, p, a);
             let pa = g.v(ck, "pa", pt);
             let lu = ck.mcomp_canon(vec![l, u])?;
-            let iv = ck.id(v)?;
-            let luz = ck.mcomp_canon(vec![lu, iv, z])?;
+            let iv: Vec<TmId> = v.iter().map(|x| ck.id(*x)).collect::<R<Vec<_>>>()?;
+            let luz = ck.mcomp_canon([vec![lu], iv.clone(), vec![z]].concat())?;
             let lhs = ck.comp(luz, pa)?;
-            let uz = ck.mcomp_canon(vec![u, iv, z])?;
+            let uz = ck.mcomp_canon([vec![u], iv.clone(), vec![z]].concat())?;
             let lp = ck.comp(l, pa)?;
             let rhs = ck.comp(uz, lp)?;
             let t = ck.infer(lhs)?;
@@ -336,53 +366,55 @@ impl Checker {
         })?;
         let (_, p) = self.ends_of(l)?;
         let (_, a) = self.ends_of(pa)?;
-        self.coh_at(h, vec![v, jj, t0, u, z, p, a, l, pa])
+        self.coh_at(h, [vs.to_vec(), vec![jj, t0, u, z, p, a, l, pa]].concat())
     }
 
     /// A2 : u[z] ; g ≡ (g ∘ u)[z]
-    fn cone_a2(&mut self, v: TmId, jj: TmId, t0: TmId, u: TmId, z: TmId, gm: TmId) -> R<TmId> {
-        let h = self.cone_gen_head("A2", &mut |ck, g| {
-            let (v, _, t0, u, z) = Checker::cone_vjz(ck, g);
+    fn cone_a2(&mut self, vs: &[TmId], jj: TmId, t0: TmId, u: TmId, z: TmId, gm: TmId) -> R<TmId> {
+        let n = vs.len();
+        let h = self.cone_gen_head(&format!("A2_{}", n), &mut |ck, g| {
+            let (v, _, t0, u, z) = Checker::cone_vjz(ck, g, n);
             let star = ck.st.star;
             let a = g.v(ck, "A", star);
             let gt = ck.st.arr(star, t0, a);
             let gg = g.v(ck, "g", gt);
-            let iv = ck.id(v)?;
-            let uz = ck.mcomp_canon(vec![u, iv, z])?;
+            let iv: Vec<TmId> = v.iter().map(|x| ck.id(*x)).collect::<R<Vec<_>>>()?;
+            let uz = ck.mcomp_canon([vec![u], iv.clone(), vec![z]].concat())?;
             let lhs = ck.comp(uz, gg)?;
             let gu = ck.mcomp_canon(vec![gg, u])?;
-            let rhs = ck.mcomp_canon(vec![gu, iv, z])?;
+            let rhs = ck.mcomp_canon([vec![gu], iv.clone(), vec![z]].concat())?;
             let t = ck.infer(lhs)?;
             Ok(ck.st.ty(Ty::Eqv(t, lhs, rhs)))
         })?;
         let (_, a) = self.ends_of(gm)?;
-        self.coh_at(h, vec![v, jj, t0, u, z, a, gm])
+        self.coh_at(h, [vs.to_vec(), vec![jj, t0, u, z, a, gm]].concat())
     }
 
     /// apm : u[z] ≡ u′[z] from w : u ≡ u′, u, u′ : (V, J ▸ A)
-    fn cone_apm(&mut self, v: TmId, jj: TmId, z: TmId, w: TmId) -> R<TmId> {
-        let h = self.cone_gen_head("apm", &mut |ck, g| {
+    fn cone_apm(&mut self, vs: &[TmId], jj: TmId, z: TmId, w: TmId) -> R<TmId> {
+        let n = vs.len();
+        let h = self.cone_gen_head(&format!("apm_{}", n), &mut |ck, g| {
             let star = ck.st.star;
-            let v = g.v(ck, "V", star);
+            let v: Vec<TmId> = (0..n).map(|i| g.v(ck, &format!("V{}", i), star)).collect();
             let j = g.v(ck, "J", star);
             let a = g.v(ck, "A", star);
             let pt = ck.st.multi(vec![], j);
             let z = g.v(ck, "z", pt);
-            let ut = ck.st.multi(vec![v, j], a);
+            let ut = ck.st.multi([v.clone(), vec![j]].concat(), a);
             let u = g.v(ck, "u", ut);
             let u2 = g.v(ck, "u2", ut);
             let wt = ck.st.ty(Ty::Eqv(ut, u, u2));
             g.v(ck, "w", wt);
-            let iv = ck.id(v)?;
-            let l = ck.mcomp_canon(vec![u, iv, z])?;
-            let r = ck.mcomp_canon(vec![u2, iv, z])?;
+            let iv: Vec<TmId> = v.iter().map(|x| ck.id(*x)).collect::<R<Vec<_>>>()?;
+            let l = ck.mcomp_canon([vec![u], iv.clone(), vec![z]].concat())?;
+            let r = ck.mcomp_canon([vec![u2], iv.clone(), vec![z]].concat())?;
             let t = ck.infer(l)?;
             Ok(ck.st.ty(Ty::Eqv(t, l, r)))
         })?;
         let wt = self.infer(w)?;
         let Ty::Eqv(ut, u, u2) = self.st.tyd(wt).clone() else { return Err("internal: cone_apm".into()) };
         let (_, a) = self.op_parts(ut).ok_or("internal: cone_apm")?;
-        self.coh_at(h, vec![v, jj, a, z, u, u2, w])
+        self.coh_at(h, [vs.to_vec(), vec![jj, a, z, u, u2, w]].concat())
     }
 
     fn ends_of(&mut self, f: TmId) -> R<(TmId, TmId)> {
@@ -393,6 +425,12 @@ impl Checker {
 
     /// Λ on cells into a cone: [c⃗] → [c⃗′] from m_j : c_j → c′_j
     pub(crate) fn cone_lamc(&mut self, b: BrepId, w: TmId, c: &[TmId], c2: &[TmId], m: &[TmId]) -> R<TmId> {
+        let phi = self.cone_lamc_parts(b, w, c, c2, m)?.phi;
+        self.cone_lamc_of.insert(phi, (b, w, c.to_vec(), c2.to_vec(), m.to_vec()));
+        Ok(phi)
+    }
+
+    fn cone_lamc_parts(&mut self, b: BrepId, w: TmId, c: &[TmId], c2: &[TmId], m: &[TmId]) -> R<LamcParts> {
         let n = self.cone_check(b)?;
         let legs = self.cone_legs(b).ok_or("internal: cone_lamc")?;
         if c.len() + 1 != n || c2.len() + 1 != n || m.len() + 1 != n {
@@ -407,7 +445,12 @@ impl Checker {
         // T := First{ (X : *) (m : (V, I ▸ X)) }
         let xv = self.st.fresh_var("X", star, Marks::default());
         let xt = self.st.var(xv);
-        let mty = self.st.multi(vec![w, icar], xt);
+        // the apex's inputs: a list object ⟪A, B⟫ gives (A, B, I ▸ X)
+        let ws: Vec<TmId> = match self.st.tmd(w).clone() {
+            Tm::MM(Mm::Lst, xs) => xs,
+            _ => vec![w],
+        };
+        let mty = self.st.multi([ws.clone(), vec![icar]].concat(), xt);
         let es = vec![Entry { ty: star, marks: Marks::default() }, Entry { ty: self.st.close_ty(mty, &[xv]), marks: Marks::default() }];
         let tb = self.st.breps.intern(Brep::Sig(false, es));
         self.st.brep_names.entry(tb).or_insert(vec!["X".into(), "m".into()]);
@@ -440,35 +483,44 @@ impl Checker {
         self.infer(l2)?;
         let sig = self.mcomp_canon(vec![l2, um])?;
         self.infer(sig)?;
-        let iw = self.id(w)?;
+        let iws: Vec<TmId> = ws.iter().map(|x| self.id(*x)).collect::<R<Vec<_>>>()?;
         let mut kap = vec![];
+        let mut steps: Vec<Vec<[TmId; 5]>> = vec![];
+        let mut es: Vec<Vec<TmId>> = vec![];
+        let mut us = vec![];
         for (z, ends, k) in [(x0, c, SgK::ArrK0), (x1, c2, SgK::ArrK1)] {
-            let cz = self.mcomp_canon(vec![sig, iw, z])?;
+            let cz = self.mcomp_canon([vec![sig], iws.clone(), vec![z]].concat())?;
             self.infer(cz)?;
             let mut e = vec![];
+            let mut st5 = vec![];
             for j in 0..n - 1 {
                 let pij = self.st.tm(Tm::Sg(SgK::Up(j as u32 + 1), b, vec![]));
-                let s1 = self.cone_a1(w, icar, tcar, um, z, l2, pij)?;
+                let s1 = self.cone_a1(&ws, icar, tcar, um, z, l2, pij)?;
                 let be = self.cone_beta_eq(b, &sgc, j + 1)?;
-                let uz = self.mcomp_canon(vec![um, iw, z])?;
+                let uz = self.mcomp_canon([vec![um], iws.clone(), vec![z]].concat())?;
                 let s2 = self.eqv_whisk_pub(be, &[uz])?;
-                let s3 = self.cone_a2(w, icar, tcar, um, z, lt[j])?;
-                let s4 = self.cone_apm(w, icar, z, tbeta[j])?;
+                let s3 = self.cone_a2(&ws, icar, tcar, um, z, lt[j])?;
+                let s4 = self.cone_apm(&ws, icar, z, tbeta[j])?;
                 let s5 = self.st.tm(Tm::Sg(k, bi, vec![c[j], c2[j], m[j]]));
                 self.infer(s5)?;
                 let r = self.etr_any(s4, s5)?;
                 let r = self.etr_any(s3, r)?;
                 let r = self.etr_any(s2, r)?;
                 e.push(self.etr_any(s1, r)?);
+                st5.push([s1, s2, s3, s4, s5]);
             }
             let mut sg = vec![w];
             sg.extend_from_slice(ends);
             let u = self.cone_uniq(b, &sg, cz, &e)?;
             kap.push(self.esym1(u)?);
+            us.push((u, cz));
+            steps.push(st5);
+            es.push(e);
         }
-        let ci = self.mcomp_canon(vec![sig, iw, ii])?;
+        let ci = self.mcomp_canon([vec![sig], iws.clone(), vec![ii]].concat())?;
         self.infer(ci)?;
-        self.mv(ci, kap[0], kap[1])
+        let phi = self.mv(ci, kap[0], kap[1])?;
+        Ok(LamcParts { phi, w, c: c.to_vec(), c2: c2.to_vec(), ci, kap, us, steps, es, icar, tcar, um, ii, iws, ws: ws.clone(), l2, lt, p, bi })
     }
 
     /// σ[i] of `cone_lamc`: the legs m⃗ it was built from
@@ -496,4 +548,1191 @@ impl Checker {
         }
         Some(out)
     }
+
+    // ---------------------------------------------------------------
+    // β of Λ on cells into a cone (betaC), at leg v:
+    //
+    //   vcomp(Φ ▹ π_v, |e′_v|) ≡ mv(σ[i] ▹ π_v, κ₀ ▹ π_v, (κ₁ ▹ π_v) ; e′_v)     C12
+    //     ≡ mv(σ[i] ▹ π_v, E₀ ; e_v⁻¹, E₁ ; refl)                             C6, from Lk
+    //     ≡ mv(mv(σ[i] ▹ π_v, E₀, E₁), e_v⁻¹, refl)                           C5
+    //     ≡ mv(m_v, e_v⁻¹, refl)                                              C7, the chain Q
+    //     ≡ vcomp(|e_v|, m_v)                                                 C3
+    //
+    // Q : mv(σ[i] ▹ π_v, E₀, E₁) ≡ m_v runs through the five steps of E at
+    // the cell i (A1, whiskering by β, A2, β of T at m, κᵢ of (arrow)).
+    // Lk : (uniq ▹ π_v)⁻¹ ; e_v ≡ E is (unit) at the type of that ≡, whose
+    // value at the lift is (unit-β).
+
+    /// generic variables for the boundary of a type, and the actual terms
+    fn cone_tower(&mut self, g: &mut Gen, ty: TyId, args: &mut Vec<TmId>) -> R<TyId> {
+        let star = self.st.star;
+        if ty != star {
+            if let Some((ins, out)) = self.op_parts(ty) {
+                let mut ws = vec![];
+                for (i, x) in ins.into_iter().enumerate() {
+                    ws.push(g.v(self, &format!("W{}", i), star));
+                    args.push(x);
+                }
+                let c = g.v(self, "C", star);
+                args.push(out);
+                return Ok(self.st.multi(ws, c));
+            }
+        }
+        match self.st.tyd(ty).clone() {
+            Ty::Arr(b, x, y) | Ty::Eqv(b, x, y) => {
+                let gb = self.cone_tower(g, b, args)?;
+                let gx = g.v(self, "x", gb);
+                args.push(x);
+                let gy = g.v(self, "y", gb);
+                args.push(y);
+                Ok(match self.st.tyd(ty) {
+                    Ty::Arr(..) => self.st.arr(gb, gx, gy),
+                    _ => self.st.ty(Ty::Eqv(gb, gx, gy)),
+                })
+            }
+            _ => Err("internal: cone_tower".into()),
+        }
+    }
+
+    /// esym at any type: k : x ≡ y ⟹ y ≡ x
+    pub(crate) fn cone_esym(&mut self, k: TmId) -> R<TmId> {
+        let kt = self.infer(k)?;
+        let mut g = Gen { vs: vec![] };
+        let mut args = vec![];
+        let gt = self.cone_tower(&mut g, kt, &mut args)?;
+        let gk = g.v(self, "k", gt);
+        let _ = gk;
+        args.push(k);
+        let Ty::Eqv(b, x, y) = self.st.tyd(gt).clone() else { return Err("internal: cone_esym".into()) };
+        let ty = self.st.ty(Ty::Eqv(b, y, x));
+        let h = self.gen_head(&g, ty, "esym")?;
+        self.coh_at(h, args)
+    }
+
+    /// etr at any type: k : x ≡ y, l : y ≡ z ⟹ x ≡ z
+    pub(crate) fn cone_etr(&mut self, k: TmId, l: TmId) -> R<TmId> {
+        let kt = self.infer(k)?;
+        let lt = self.infer(l)?;
+        let Ty::Eqv(_, _, z) = self.st.tyd(lt).clone() else { return Err("internal: cone_etr".into()) };
+        let mut g = Gen { vs: vec![] };
+        let mut args = vec![];
+        let gt = self.cone_tower(&mut g, kt, &mut args)?;
+        let Ty::Eqv(b, _, y) = self.st.tyd(gt).clone() else { return Err("internal: cone_etr".into()) };
+        g.v(self, "k", gt);
+        args.push(k);
+        let gz = g.v(self, "z", b);
+        args.push(z);
+        let x = match self.st.tyd(gt) { Ty::Eqv(_, x, _) => *x, _ => unreachable!() };
+        let t2 = self.st.ty(Ty::Eqv(b, y, gz));
+        g.v(self, "l", t2);
+        args.push(l);
+        let ty = self.st.ty(Ty::Eqv(b, x, gz));
+        let h = self.gen_head(&g, ty, "etr")?;
+        self.coh_at(h, args)
+    }
+
+    /// apl : comp(u, g) ≡ comp(v, g) from t : u ≡ v, u, v : x → y, g : y → z
+    fn cone_apl(&mut self, t: TmId, gm: TmId) -> R<TmId> {
+        let tt = self.infer(t)?;
+        let Ty::Eqv(b, u, v) = self.st.tyd(tt).clone() else { return Err("internal: cone_apl".into()) };
+        let (_, x, y) = self.arr_parts(b, "apl")?;
+        let (_, z) = self.ends_of(gm)?;
+        let xs = self.cone_ins(x);
+        let nx = xs.len();
+        let h = self.cone_gen_head(&format!("apl_{}", nx), &mut |ck, g| {
+            let star = ck.st.star;
+            let x: Vec<TmId> = (0..nx).map(|i| g.v(ck, &format!("x{}", i), star)).collect();
+            let y = g.v(ck, "y", star);
+            let mt = ck.st.multi(x.clone(), y);
+            let u = g.v(ck, "u", mt);
+            let v = g.v(ck, "v", mt);
+            let et = ck.st.ty(Ty::Eqv(mt, u, v));
+            g.v(ck, "t", et);
+            let z = g.v(ck, "z", star);
+            let gt = ck.st.arr(star, y, z);
+            let gg = g.v(ck, "g", gt);
+            let l = ck.comp(u, gg)?;
+            let r = ck.comp(v, gg)?;
+            let lt = ck.infer(l)?;
+            Ok(ck.st.ty(Ty::Eqv(lt, l, r)))
+        })?;
+        self.coh_at(h, [xs.clone(), vec![y, u, v, t, z, gm]].concat())
+    }
+
+    /// the generic context (V A : *) (f g : V → A) (y : f → g) of the mv coherences
+    fn cone_vfgy(ck: &mut Checker, g: &mut Gen, n: usize) -> (Vec<TmId>, TmId, TmId, TmId, TmId, TyId) {
+        let star = ck.st.star;
+        let v: Vec<TmId> = (0..n).map(|i| g.v(ck, &format!("V{}", i), star)).collect();
+        let a = g.v(ck, "A", star);
+        let mt = ck.st.multi(v.clone(), a);
+        let f = g.v(ck, "f", mt);
+        let gg = g.v(ck, "g", mt);
+        let ct = ck.st.arr(mt, f, gg);
+        let y = g.v(ck, "y", ct);
+        (v, a, f, gg, y, mt)
+    }
+
+    /// The inputs of a map out of v: a list object's items, else [v]
+    fn cone_ins(&self, v: TmId) -> Vec<TmId> {
+        match self.st.tmd(v) {
+            Tm::MM(Mm::Lst, xs) => xs.clone(),
+            _ => vec![v],
+        }
+    }
+
+    fn cone_cell_ends(&mut self, y: TmId) -> R<(TmId, TmId, TmId, TmId)> {
+        let yt = self.infer(y)?;
+        let (mt, f, gg) = self.arr_parts(yt, "cone")?;
+        let (_, v, a) = self.arr_parts(mt, "cone")?;
+        Ok((v, a, f, gg))
+    }
+
+    fn eq_rhs(&mut self, k: TmId) -> R<TmId> {
+        let t = self.infer(k)?;
+        match self.st.tyd(t).clone() {
+            Ty::Eqv(_, _, y) => Ok(y),
+            _ => Err("internal: an ≡ expected".into()),
+        }
+    }
+
+    /// C5 : mv(mv(y, a, b), a₂, b₂) ≡ mv(y, a ; a₂, b ; b₂)
+    fn cone_c5(&mut self, y: TmId, a: TmId, b: TmId, a2: TmId, b2: TmId) -> R<TmId> {
+        let (v, aa, f, gg) = self.cone_cell_ends(y)?;
+        let (f1, g1, f2, g2) = (self.eq_rhs(a)?, self.eq_rhs(b)?, self.eq_rhs(a2)?, self.eq_rhs(b2)?);
+        let vs = self.cone_ins(v);
+        let n = vs.len();
+        let h = self.cone_gen_head(&format!("C5_{}", n), &mut |ck, g| {
+            let (_, _, f, gg, y, mt) = Checker::cone_vfgy(ck, g, n);
+            let f1 = g.v(ck, "f1", mt);
+            let t = ck.st.ty(Ty::Eqv(mt, f, f1));
+            let a = g.v(ck, "a", t);
+            let g1 = g.v(ck, "g1", mt);
+            let t = ck.st.ty(Ty::Eqv(mt, gg, g1));
+            let b = g.v(ck, "b", t);
+            let f2 = g.v(ck, "f2", mt);
+            let t = ck.st.ty(Ty::Eqv(mt, f1, f2));
+            let a2 = g.v(ck, "a2", t);
+            let g2 = g.v(ck, "g2", mt);
+            let t = ck.st.ty(Ty::Eqv(mt, g1, g2));
+            let b2 = g.v(ck, "b2", t);
+            let m1 = ck.mv(y, a, b)?;
+            let l = ck.mv(m1, a2, b2)?;
+            let aa2 = ck.etr_any(a, a2)?;
+            let bb2 = ck.etr_any(b, b2)?;
+            let r = ck.mv(y, aa2, bb2)?;
+            let lt = ck.infer(l)?;
+            Ok(ck.st.ty(Ty::Eqv(lt, l, r)))
+        })?;
+        self.coh_at(h, [vs.clone(), vec![aa, f, gg, y, f1, a, g1, b, f2, a2, g2, b2]].concat())
+    }
+
+    /// C7 : mv(y, a, b) ≡ mv(y₂, a, b) from r : y ≡ y₂
+    fn cone_c7(&mut self, r: TmId, a: TmId, b: TmId) -> R<TmId> {
+        let rt = self.infer(r)?;
+        let Ty::Eqv(_, y, y2) = self.st.tyd(rt).clone() else { return Err("internal: cone_c7".into()) };
+        let (v, aa, f, gg) = self.cone_cell_ends(y)?;
+        let (f1, g1) = (self.eq_rhs(a)?, self.eq_rhs(b)?);
+        let vs = self.cone_ins(v);
+        let n = vs.len();
+        let h = self.cone_gen_head(&format!("C7_{}", n), &mut |ck, g| {
+            let (_, _, f, gg, y, mt) = Checker::cone_vfgy(ck, g, n);
+            let ct = ck.st.arr(mt, f, gg);
+            let y2 = g.v(ck, "y2", ct);
+            let t = ck.st.ty(Ty::Eqv(ct, y, y2));
+            g.v(ck, "r", t);
+            let f1 = g.v(ck, "f1", mt);
+            let t = ck.st.ty(Ty::Eqv(mt, f, f1));
+            let a = g.v(ck, "a", t);
+            let g1 = g.v(ck, "g1", mt);
+            let t = ck.st.ty(Ty::Eqv(mt, gg, g1));
+            let b = g.v(ck, "b", t);
+            let l = ck.mv(y, a, b)?;
+            let rr = ck.mv(y2, a, b)?;
+            let lt = ck.infer(l)?;
+            Ok(ck.st.ty(Ty::Eqv(lt, l, rr)))
+        })?;
+        self.coh_at(h, [vs.clone(), vec![aa, f, gg, y, y2, r, f1, a, g1, b]].concat())
+    }
+
+    /// C6 : mv(y, a, b) ≡ mv(y, a₂, b₂) from p : a ≡ a₂, q : b ≡ b₂
+    fn cone_c6(&mut self, y: TmId, p: TmId, q: TmId) -> R<TmId> {
+        let (v, aa, f, gg) = self.cone_cell_ends(y)?;
+        let pt = self.infer(p)?;
+        let Ty::Eqv(_, a, a2) = self.st.tyd(pt).clone() else { return Err("internal: cone_c6".into()) };
+        let qt = self.infer(q)?;
+        let Ty::Eqv(_, b, b2) = self.st.tyd(qt).clone() else { return Err("internal: cone_c6".into()) };
+        let (f1, g1) = (self.eq_rhs(a)?, self.eq_rhs(b)?);
+        let vs = self.cone_ins(v);
+        let n = vs.len();
+        let h = self.cone_gen_head(&format!("C6_{}", n), &mut |ck, g| {
+            let (_, _, f, gg, y, mt) = Checker::cone_vfgy(ck, g, n);
+            let f1 = g.v(ck, "f1", mt);
+            let t = ck.st.ty(Ty::Eqv(mt, f, f1));
+            let a = g.v(ck, "a", t);
+            let a2 = g.v(ck, "a2", t);
+            let t2 = ck.st.ty(Ty::Eqv(t, a, a2));
+            g.v(ck, "p", t2);
+            let g1 = g.v(ck, "g1", mt);
+            let t = ck.st.ty(Ty::Eqv(mt, gg, g1));
+            let b = g.v(ck, "b", t);
+            let b2 = g.v(ck, "b2", t);
+            let t2 = ck.st.ty(Ty::Eqv(t, b, b2));
+            g.v(ck, "q", t2);
+            let l = ck.mv(y, a, b)?;
+            let r = ck.mv(y, a2, b2)?;
+            let lt = ck.infer(l)?;
+            Ok(ck.st.ty(Ty::Eqv(lt, l, r)))
+        })?;
+        self.coh_at(h, [vs.clone(), vec![aa, f, gg, y, f1, a, a2, p, g1, b, b2, q]].concat())
+    }
+
+    /// C12 : vcomp(mv(y, k₀, k₁) ▹ pa, |e|) ≡ mv(y ▹ pa, k₀ ▹ pa, (k₁ ▹ pa) ; e)
+    fn cone_c12(&mut self, y: TmId, k0: TmId, k1: TmId, pa: TmId, e: TmId) -> R<TmId> {
+        let (v, l, f, gg) = self.cone_cell_ends(y)?;
+        let (f2, g2) = (self.eq_rhs(k0)?, self.eq_rhs(k1)?);
+        let (_, a) = self.ends_of(pa)?;
+        let hh = self.eq_rhs(e)?;
+        let vs = self.cone_ins(v);
+        let n = vs.len();
+        let h = self.cone_gen_head(&format!("C12_{}", n), &mut |ck, g| {
+            let (_, _, f, gg, y, mt) = Checker::cone_vfgy(ck, g, n);
+            let f2 = g.v(ck, "f2", mt);
+            let t = ck.st.ty(Ty::Eqv(mt, f, f2));
+            let k0 = g.v(ck, "k0", t);
+            let g2 = g.v(ck, "g2", mt);
+            let t = ck.st.ty(Ty::Eqv(mt, gg, g2));
+            let k1 = g.v(ck, "k1", t);
+            let star = ck.st.star;
+            let a = g.v(ck, "A2", star);
+            let lt = match ck.st.tyd(mt).clone() { Ty::Arr(_, _, l) => l, _ => unreachable!() };
+            let pt = ck.st.arr(star, lt, a);
+            let pa = g.v(ck, "pa", pt);
+            let v = match ck.st.tyd(mt).clone() { Ty::Arr(_, v, _) => v, _ => unreachable!() };
+            let ht = ck.st.arr(star, v, a);
+            let hh = g.v(ck, "h", ht);
+            let g2p = ck.comp(g2, pa)?;
+            let et = ck.st.ty(Ty::Eqv(ht, g2p, hh));
+            let e = g.v(ck, "e", et);
+            let m = ck.mv(y, k0, k1)?;
+            let mw = ck.whisk_r(m, pa)?;
+            let ae = ck.coh_abs(e)?;
+            let lhs = ck.comp(mw, ae)?;
+            let yw = ck.whisk_r(y, pa)?;
+            let a0 = ck.cone_apl(k0, pa)?;
+            let a1 = ck.cone_apl(k1, pa)?;
+            let a1e = ck.etr_any(a1, e)?;
+            let rhs = ck.mv(yw, a0, a1e)?;
+            let t = ck.infer(lhs)?;
+            Ok(ck.st.ty(Ty::Eqv(t, lhs, rhs)))
+        })?;
+        self.coh_at(h, [vs.clone(), vec![l, f, gg, y, f2, k0, g2, k1, a, pa, hh, e]].concat())
+    }
+
+    /// C3 : vcomp(|e|, m) ≡ mv(m, e⁻¹, refl)
+    fn cone_c3(&mut self, e: TmId, m: TmId) -> R<TmId> {
+        let et = self.infer(e)?;
+        let Ty::Eqv(mt, f, gg) = self.st.tyd(et).clone() else { return Err("internal: cone_c3".into()) };
+        let (_, v, a) = self.arr_parts(mt, "cone")?;
+        let mtt = self.infer(m)?;
+        let (_, _, hh) = self.arr_parts(mtt, "cone")?;
+        let vs = self.cone_ins(v);
+        let n = vs.len();
+        let h = self.cone_gen_head(&format!("C3_{}", n), &mut |ck, g| {
+            let star = ck.st.star;
+            let v: Vec<TmId> = (0..n).map(|i| g.v(ck, &format!("V{}", i), star)).collect();
+            let a = g.v(ck, "A", star);
+            let mt = ck.st.multi(v.clone(), a);
+            let f = g.v(ck, "f", mt);
+            let gg = g.v(ck, "g", mt);
+            let t = ck.st.ty(Ty::Eqv(mt, f, gg));
+            let e = g.v(ck, "e", t);
+            let hh = g.v(ck, "h", mt);
+            let ct = ck.st.arr(mt, gg, hh);
+            let m = g.v(ck, "m", ct);
+            let ae = ck.coh_abs(e)?;
+            let l = ck.comp(ae, m)?;
+            let es = ck.esym1(e)?;
+            let rf = ck.refl_any(hh)?;
+            let r = ck.mv(m, es, rf)?;
+            let lt = ck.infer(l)?;
+            Ok(ck.st.ty(Ty::Eqv(lt, l, r)))
+        })?;
+        self.coh_at(h, [vs.clone(), vec![a, f, gg, e, hh, m]].concat())
+    }
+
+    /// C8 : apl(k⁻¹, pa) ≡ apl(k, pa)⁻¹
+    fn cone_c8(&mut self, k: TmId, pa: TmId) -> R<TmId> {
+        let kt = self.infer(k)?;
+        let Ty::Eqv(mt, f, f2) = self.st.tyd(kt).clone() else { return Err("internal: cone_c8".into()) };
+        let (_, v, l) = self.arr_parts(mt, "cone")?;
+        let (_, a) = self.ends_of(pa)?;
+        let vs = self.cone_ins(v);
+        let n = vs.len();
+        let h = self.cone_gen_head(&format!("C8_{}", n), &mut |ck, g| {
+            let star = ck.st.star;
+            let v: Vec<TmId> = (0..n).map(|i| g.v(ck, &format!("V{}", i), star)).collect();
+            let l = g.v(ck, "L", star);
+            let mt = ck.st.multi(v.clone(), l);
+            let f = g.v(ck, "f", mt);
+            let f2 = g.v(ck, "f2", mt);
+            let t = ck.st.ty(Ty::Eqv(mt, f, f2));
+            let k = g.v(ck, "k", t);
+            let a = g.v(ck, "A", star);
+            let pt = ck.st.arr(star, l, a);
+            let pa = g.v(ck, "pa", pt);
+            let ks = ck.esym1(k)?;
+            let lhs = ck.cone_apl(ks, pa)?;
+            let ak = ck.cone_apl(k, pa)?;
+            let rhs = ck.esym1(ak)?;
+            let lt = ck.infer(lhs)?;
+            Ok(ck.st.ty(Ty::Eqv(lt, lhs, rhs)))
+        })?;
+        self.coh_at(h, [vs.clone(), vec![l, f, f2, k, a, pa]].concat())
+    }
+
+    /// C9 : from L : c⁻¹ ; e ≡ E, c⁻¹ ≡ E ; e⁻¹
+    fn cone_c9(&mut self, c: TmId, e: TmId, ee: TmId, lk: TmId) -> R<TmId> {
+        let ct = self.infer(c)?;
+        let Ty::Eqv(mt, n, p) = self.st.tyd(ct).clone() else { return Err("internal: cone_c9".into()) };
+        let (_, x, y) = self.arr_parts(mt, "cone")?;
+        let q = self.eq_rhs(e)?;
+        let xs = self.cone_ins(x);
+        let nx = xs.len();
+        let h = self.cone_gen_head(&format!("C9_{}", nx), &mut |ck, g| {
+            let star = ck.st.star;
+            let x: Vec<TmId> = (0..nx).map(|i| g.v(ck, &format!("x{}", i), star)).collect();
+            let y = g.v(ck, "y", star);
+            let mt = ck.st.multi(x.clone(), y);
+            let n = g.v(ck, "n", mt);
+            let p = g.v(ck, "p", mt);
+            let t = ck.st.ty(Ty::Eqv(mt, n, p));
+            let c = g.v(ck, "c", t);
+            let q = g.v(ck, "q", mt);
+            let t = ck.st.ty(Ty::Eqv(mt, n, q));
+            let e = g.v(ck, "e", t);
+            let t = ck.st.ty(Ty::Eqv(mt, p, q));
+            let ee = g.v(ck, "E", t);
+            let cs = ck.esym1(c)?;
+            let l0 = ck.etr_any(cs, e)?;
+            let t0 = ck.infer(l0)?;
+            let t = ck.st.ty(Ty::Eqv(t0, l0, ee));
+            g.v(ck, "L", t);
+            let es = ck.esym1(e)?;
+            let r = ck.etr_any(ee, es)?;
+            let tc = ck.infer(cs)?;
+            Ok(ck.st.ty(Ty::Eqv(tc, cs, r)))
+        })?;
+        self.coh_at(h, [xs.clone(), vec![y, n, p, c, q, e, ee, lk]].concat())
+    }
+
+    /// C11 : E ; refl ≡ E
+    fn cone_c11(&mut self, ee: TmId) -> R<TmId> {
+        let et = self.infer(ee)?;
+        let Ty::Eqv(mt, p, q) = self.st.tyd(et).clone() else { return Err("internal: cone_c11".into()) };
+        let (_, x, y) = self.arr_parts(mt, "cone")?;
+        let xs = self.cone_ins(x);
+        let nx = xs.len();
+        let h = self.cone_gen_head(&format!("C11_{}", nx), &mut |ck, g| {
+            let star = ck.st.star;
+            let x: Vec<TmId> = (0..nx).map(|i| g.v(ck, &format!("x{}", i), star)).collect();
+            let y = g.v(ck, "y", star);
+            let mt = ck.st.multi(x.clone(), y);
+            let p = g.v(ck, "p", mt);
+            let q = g.v(ck, "q", mt);
+            let t = ck.st.ty(Ty::Eqv(mt, p, q));
+            let ee = g.v(ck, "E", t);
+            let rq = ck.refl_any(q)?;
+            let l = ck.etr_any(ee, rq)?;
+            Ok(ck.st.ty(Ty::Eqv(t, l, ee)))
+        })?;
+        self.coh_at(h, [xs.clone(), vec![y, p, q, ee]].concat())
+    }
+
+    /// C13 : a ; e ≡ a₂ ; e from r : a ≡ a₂
+    fn cone_c13(&mut self, r: TmId, e: TmId) -> R<TmId> {
+        let rt = self.infer(r)?;
+        let Ty::Eqv(at, a, a2) = self.st.tyd(rt).clone() else { return Err("internal: cone_c13".into()) };
+        let Ty::Eqv(mt, n, p) = self.st.tyd(at).clone() else { return Err("internal: cone_c13".into()) };
+        let (_, x, y) = self.arr_parts(mt, "cone")?;
+        let q = self.eq_rhs(e)?;
+        let xs = self.cone_ins(x);
+        let nx = xs.len();
+        let h = self.cone_gen_head(&format!("C13_{}", nx), &mut |ck, g| {
+            let star = ck.st.star;
+            let x: Vec<TmId> = (0..nx).map(|i| g.v(ck, &format!("x{}", i), star)).collect();
+            let y = g.v(ck, "y", star);
+            let mt = ck.st.multi(x.clone(), y);
+            let n = g.v(ck, "n", mt);
+            let p = g.v(ck, "p", mt);
+            let t = ck.st.ty(Ty::Eqv(mt, n, p));
+            let a = g.v(ck, "a", t);
+            let a2 = g.v(ck, "a2", t);
+            let t2 = ck.st.ty(Ty::Eqv(t, a, a2));
+            g.v(ck, "r", t2);
+            let q = g.v(ck, "q", mt);
+            let t = ck.st.ty(Ty::Eqv(mt, p, q));
+            let e = g.v(ck, "e", t);
+            let l = ck.etr_any(a, e)?;
+            let rr = ck.etr_any(a2, e)?;
+            let lt = ck.infer(l)?;
+            Ok(ck.st.ty(Ty::Eqv(lt, l, rr)))
+        })?;
+        self.coh_at(h, [xs.clone(), vec![y, n, p, a, a2, r, q, e]].concat())
+    }
+
+    /// the generic points z₀, z₁ : ( ▸ J) and z : z₀ → z₁
+    fn cone_zcell(ck: &mut Checker, g: &mut Gen, j: TmId) -> (TmId, TmId, TmId) {
+        let pt = ck.st.multi(vec![], j);
+        let z0 = g.v(ck, "z0", pt);
+        let z1 = g.v(ck, "z1", pt);
+        let zt = ck.st.arr(pt, z0, z1);
+        let z = g.v(ck, "z", zt);
+        (z0, z1, z)
+    }
+
+    /// A1 at a cell: mv(((L ∘ u)[z]) ▹ pa, A1(z₀), A1(z₁)) ≡ u[z] ▹ (L ; pa)
+    fn cone_a1c(&mut self, vs: &[TmId], jj: TmId, t0: TmId, u: TmId, z0: TmId, z1: TmId, z: TmId, l: TmId, pa: TmId) -> R<TmId> {
+        let n = vs.len();
+        let h = self.cone_gen_head(&format!("A1c_{}", n), &mut |ck, g| {
+            let star = ck.st.star;
+            let v: Vec<TmId> = (0..n).map(|i| g.v(ck, &format!("V{}", i), star)).collect();
+            let j = g.v(ck, "J", star);
+            let t0 = g.v(ck, "T0", star);
+            let p = g.v(ck, "P", star);
+            let a = g.v(ck, "A", star);
+            let ut = ck.st.multi([v.clone(), vec![j]].concat(), t0);
+            let u = g.v(ck, "u", ut);
+            let (z0, z1, z) = Checker::cone_zcell(ck, g, j);
+            let lt = ck.st.arr(star, t0, p);
+            let l = g.v(ck, "L", lt);
+            let pt = ck.st.arr(star, p, a);
+            let pa = g.v(ck, "pa", pt);
+            let lu = ck.mcomp_canon(vec![l, u])?;
+            let iv: Vec<TmId> = v.iter().map(|x| ck.id(*x)).collect::<R<Vec<_>>>()?;
+            let luz = ck.mcomp_canon([vec![lu], iv.clone(), vec![z]].concat())?;
+            let w = ck.whisk_r(luz, pa)?;
+            let a0 = ck.cone_a1(&v, j, t0, u, z0, l, pa)?;
+            let a1 = ck.cone_a1(&v, j, t0, u, z1, l, pa)?;
+            let lhs = ck.mv(w, a0, a1)?;
+            let uz = ck.mcomp_canon([vec![u], iv.clone(), vec![z]].concat())?;
+            let lp = ck.comp(l, pa)?;
+            let rhs = ck.whisk_r(uz, lp)?;
+            let t = ck.infer(lhs)?;
+            Ok(ck.st.ty(Ty::Eqv(t, lhs, rhs)))
+        })?;
+        let (_, p) = self.ends_of(l)?;
+        let (_, a) = self.ends_of(pa)?;
+        self.coh_at(h, [vs.to_vec(), vec![jj, t0, p, a, u, z0, z1, z, l, pa]].concat())
+    }
+
+    /// whiskering by an ≡ at a cell: mv(Y ▹ g, W(f₀), W(f₁)) ≡ Y ▹ g₂, W(f) := f ◃ w
+    fn cone_aprc(&mut self, y: TmId, w: TmId) -> R<TmId> {
+        let yt = self.infer(y)?;
+        let (mt, f0, f1) = self.arr_parts(yt, "cone")?;
+        let (_, x, yy) = self.arr_parts(mt, "cone")?;
+        let wt = self.infer(w)?;
+        let Ty::Eqv(gt, gg, g2) = self.st.tyd(wt).clone() else { return Err("internal: cone_aprc".into()) };
+        let (_, _, z) = self.arr_parts(gt, "cone")?;
+        let xs = self.cone_ins(x);
+        let nx = xs.len();
+        let h = self.cone_gen_head(&format!("aprc_{}", nx), &mut |ck, g| {
+            let star = ck.st.star;
+            let x: Vec<TmId> = (0..nx).map(|i| g.v(ck, &format!("x{}", i), star)).collect();
+            let y = g.v(ck, "y", star);
+            let mt = ck.st.multi(x.clone(), y);
+            let f0 = g.v(ck, "f0", mt);
+            let f1 = g.v(ck, "f1", mt);
+            let ct = ck.st.arr(mt, f0, f1);
+            let yy = g.v(ck, "Y", ct);
+            let z = g.v(ck, "z", star);
+            let gt = ck.st.arr(star, y, z);
+            let gg = g.v(ck, "g", gt);
+            let g2 = g.v(ck, "g2", gt);
+            let wt = ck.st.ty(Ty::Eqv(gt, gg, g2));
+            let w = g.v(ck, "w", wt);
+            let yg = ck.whisk_r(yy, gg)?;
+            let w0 = ck.eqv_whisk_pub(w, &[f0])?;
+            let w1 = ck.eqv_whisk_pub(w, &[f1])?;
+            let lhs = ck.mv(yg, w0, w1)?;
+            let rhs = ck.whisk_r(yy, g2)?;
+            let t = ck.infer(lhs)?;
+            Ok(ck.st.ty(Ty::Eqv(t, lhs, rhs)))
+        })?;
+        self.coh_at(h, [xs.clone(), vec![yy, f0, f1, y, z, gg, g2, w]].concat())
+    }
+
+    /// A2 at a cell: mv(u[z] ▹ g, A2(z₀), A2(z₁)) ≡ (g ∘ u)[z]
+    fn cone_a2c(&mut self, vs: &[TmId], jj: TmId, t0: TmId, u: TmId, z0: TmId, z1: TmId, z: TmId, gm: TmId) -> R<TmId> {
+        let n = vs.len();
+        let h = self.cone_gen_head(&format!("A2c_{}", n), &mut |ck, g| {
+            let star = ck.st.star;
+            let v: Vec<TmId> = (0..n).map(|i| g.v(ck, &format!("V{}", i), star)).collect();
+            let j = g.v(ck, "J", star);
+            let t0 = g.v(ck, "T0", star);
+            let a = g.v(ck, "A", star);
+            let ut = ck.st.multi([v.clone(), vec![j]].concat(), t0);
+            let u = g.v(ck, "u", ut);
+            let (z0, z1, z) = Checker::cone_zcell(ck, g, j);
+            let gt = ck.st.arr(star, t0, a);
+            let gg = g.v(ck, "g", gt);
+            let iv: Vec<TmId> = v.iter().map(|x| ck.id(*x)).collect::<R<Vec<_>>>()?;
+            let uz = ck.mcomp_canon([vec![u], iv.clone(), vec![z]].concat())?;
+            let w = ck.whisk_r(uz, gg)?;
+            let a0 = ck.cone_a2(&v, j, t0, u, z0, gg)?;
+            let a1 = ck.cone_a2(&v, j, t0, u, z1, gg)?;
+            let lhs = ck.mv(w, a0, a1)?;
+            let gu = ck.mcomp_canon(vec![gg, u])?;
+            let rhs = ck.mcomp_canon([vec![gu], iv.clone(), vec![z]].concat())?;
+            let t = ck.infer(lhs)?;
+            Ok(ck.st.ty(Ty::Eqv(t, lhs, rhs)))
+        })?;
+        let (_, a) = self.ends_of(gm)?;
+        self.coh_at(h, [vs.to_vec(), vec![jj, t0, a, u, z0, z1, z, gm]].concat())
+    }
+
+    /// apm at a cell: mv(u[z], apm(z₀), apm(z₁)) ≡ u′[z]
+    fn cone_apmc(&mut self, vs: &[TmId], jj: TmId, z0: TmId, z1: TmId, z: TmId, w: TmId) -> R<TmId> {
+        let n = vs.len();
+        let h = self.cone_gen_head(&format!("apmc_{}", n), &mut |ck, g| {
+            let star = ck.st.star;
+            let v: Vec<TmId> = (0..n).map(|i| g.v(ck, &format!("V{}", i), star)).collect();
+            let j = g.v(ck, "J", star);
+            let a = g.v(ck, "A", star);
+            let (z0, z1, z) = Checker::cone_zcell(ck, g, j);
+            let ut = ck.st.multi([v.clone(), vec![j]].concat(), a);
+            let u = g.v(ck, "u", ut);
+            let u2 = g.v(ck, "u2", ut);
+            let wt = ck.st.ty(Ty::Eqv(ut, u, u2));
+            let w = g.v(ck, "w", wt);
+            let iv: Vec<TmId> = v.iter().map(|x| ck.id(*x)).collect::<R<Vec<_>>>()?;
+            let uz = ck.mcomp_canon([vec![u], iv.clone(), vec![z]].concat())?;
+            let a0 = ck.cone_apm(&v, j, z0, w)?;
+            let a1 = ck.cone_apm(&v, j, z1, w)?;
+            let lhs = ck.mv(uz, a0, a1)?;
+            let rhs = ck.mcomp_canon([vec![u2], iv.clone(), vec![z]].concat())?;
+            let t = ck.infer(lhs)?;
+            Ok(ck.st.ty(Ty::Eqv(t, lhs, rhs)))
+        })?;
+        let wt = self.infer(w)?;
+        let Ty::Eqv(ut, u, u2) = self.st.tyd(wt).clone() else { return Err("internal: cone_apmc".into()) };
+        let (_, a) = self.op_parts(ut).ok_or("internal: cone_apmc")?;
+        self.coh_at(h, [vs.to_vec(), vec![jj, a, z0, z1, z, u, u2, w]].concat())
+    }
+
+    /// L1b : (apl(X, pa))⁻¹ ; b ≡ b from u : X ≡ refl(s)
+    fn cone_l1b(&mut self, s: TmId, pa: TmId, b: TmId, x: TmId, u: TmId) -> R<TmId> {
+        let (v, p) = self.ends_of(s)?;
+        let (_, a) = self.ends_of(pa)?;
+        let sa = self.eq_rhs(b)?;
+        let vs = self.cone_ins(v);
+        let n = vs.len();
+        let h = self.cone_gen_head(&format!("L1b_{}", n), &mut |ck, g| {
+            let star = ck.st.star;
+            let v: Vec<TmId> = (0..n).map(|i| g.v(ck, &format!("V{}", i), star)).collect();
+            let p = g.v(ck, "P", star);
+            let st = ck.st.multi(v.clone(), p);
+            let s = g.v(ck, "s", st);
+            let a = g.v(ck, "A", star);
+            let pt = ck.st.arr(star, p, a);
+            let pa = g.v(ck, "pa", pt);
+            let sat = ck.st.multi(v.clone(), a);
+            let sa = g.v(ck, "sa", sat);
+            let sp = ck.comp(s, pa)?;
+            let bt = ck.st.ty(Ty::Eqv(sat, sp, sa));
+            let b = g.v(ck, "b", bt);
+            let xt = ck.st.ty(Ty::Eqv(st, s, s));
+            let x = g.v(ck, "X", xt);
+            let rs = ck.refl_any(s)?;
+            let ut = ck.st.ty(Ty::Eqv(xt, x, rs));
+            g.v(ck, "u", ut);
+            let ax = ck.cone_apl(x, pa)?;
+            let axs = ck.esym1(ax)?;
+            let l = ck.etr_any(axs, b)?;
+            Ok(ck.st.ty(Ty::Eqv(bt, l, b)))
+        })?;
+        self.coh_at(h, [vs.clone(), vec![p, s, a, pa, sa, b, x, u]].concat())
+    }
+
+    /// L2 : (D ; (l ; e⁻¹))⁻¹ ; (D ; l) ≡ e
+    fn cone_l2(&mut self, d: TmId, l: TmId, e: TmId) -> R<TmId> {
+        let dt = self.infer(d)?;
+        let Ty::Eqv(mt, n, p) = self.st.tyd(dt).clone() else { return Err("internal: cone_l2".into()) };
+        let (_, x, y) = self.arr_parts(mt, "cone")?;
+        let q = self.eq_rhs(l)?;
+        let et = self.infer(e)?;
+        let Ty::Eqv(_, r, _) = self.st.tyd(et).clone() else { return Err("internal: cone_l2".into()) };
+        let xs = self.cone_ins(x);
+        let nx = xs.len();
+        let h = self.cone_gen_head(&format!("L2_{}", nx), &mut |ck, g| {
+            let star = ck.st.star;
+            let x: Vec<TmId> = (0..nx).map(|i| g.v(ck, &format!("x{}", i), star)).collect();
+            let y = g.v(ck, "y", star);
+            let mt = ck.st.multi(x.clone(), y);
+            let n = g.v(ck, "n", mt);
+            let p = g.v(ck, "p", mt);
+            let t = ck.st.ty(Ty::Eqv(mt, n, p));
+            let d = g.v(ck, "D", t);
+            let q = g.v(ck, "q", mt);
+            let t = ck.st.ty(Ty::Eqv(mt, p, q));
+            let l = g.v(ck, "l", t);
+            let r = g.v(ck, "r", mt);
+            let t = ck.st.ty(Ty::Eqv(mt, r, q));
+            let e = g.v(ck, "e", t);
+            let es = ck.esym1(e)?;
+            let le = ck.etr_any(l, es)?;
+            let dle = ck.etr_any(d, le)?;
+            let s1 = ck.esym1(dle)?;
+            let dl = ck.etr_any(d, l)?;
+            let lhs = ck.etr_any(s1, dl)?;
+            let lt = ck.infer(lhs)?;
+            Ok(ck.st.ty(Ty::Eqv(lt, lhs, e)))
+        })?;
+        self.coh_at(h, [xs.clone(), vec![y, n, p, d, q, l, r, e]].concat())
+    }
+
+    /// Lk : (uniq(σ, k, e⃗) ▹ π_j)⁻¹ ; e_j(σ) ≡ e_j, by (unit) at the type of
+    /// that ≡, with (unit-β) and L1b at the lift
+    pub(crate) fn cone_lk(&mut self, b: BrepId, sg: &[TmId], k: TmId, e: &[TmId], j: usize) -> R<TmId> {
+        let n = self.cone_check(b)?;
+        let (_, c0, h) = self.cone_uniq_parts(b, sg, k, e)?;
+        let (lifts, ups) = self.cone_lifts(b, sg, n);
+        let bj = self.cone_beta_eq(b, sg, j)?;
+        // C(h⃗) over the morphisms σ → υ
+        let mut hv: Vec<VarId> = vec![];
+        let mut ht: Vec<TmId> = vec![];
+        for i in 0..n {
+            let ty = self.sig_mor_ty(b, sg, &ups, &ht, i)?;
+            let v = self.st.fresh_var(&format!("h{}", i), ty, Marks::default());
+            hv.push(v);
+            ht.push(self.st.var(v));
+        }
+        let rl = self.refl_any(lifts[0])?;
+        let mut ua = sg.to_vec();
+        ua.extend(ht.iter().copied());
+        ua.push(rl);
+        let uh = self.st.tm(Tm::Sg(SgK::Unit(c0), b, ua));
+        self.infer(uh)?;
+        let au = self.cone_apl(uh, ups[j])?;
+        let aus = self.esym1(au)?;
+        let lhs = self.etr_any(aus, bj)?;
+        let hjs = self.esym1(ht[j])?;
+        let dj = self.cone_det(b, sg, &ups, &ht, j)?;
+        let lam = self.cone_lueq(sg[j])?;
+        let dl = self.etr_any(dj, lam)?;
+        let rhs = self.etr_any(hjs, dl)?;
+        let lt = self.infer(lhs)?;
+        let body = self.st.ty(Ty::Eqv(lt, lhs, rhs));
+        let cj = self.st.close_ty(body, &hv);
+        // its value at the lift
+        let mut ul = sg.to_vec();
+        ul.extend(lifts.iter().copied());
+        ul.push(rl);
+        let ulift = self.st.tm(Tm::Sg(SgK::Unit(c0), b, ul));
+        self.infer(ulift)?;
+        let mut ub = sg.to_vec();
+        ub.push(rl);
+        let ubeta = self.st.tm(Tm::Sg(SgK::UnitB(c0), b, ub));
+        self.infer(ubeta)?;
+        let base = self.cone_l1b(lifts[0], ups[j], bj, ulift, ubeta)?;
+        let mut a = sg.to_vec();
+        a.extend(h.iter().copied());
+        a.push(base);
+        let raw = self.st.tm(Tm::Sg(SgK::Unit(cj), b, a));
+        self.infer(raw)?;
+        // E_j(h⃗) at h_j := det ; λ ; e⁻¹ is e
+        let d = self.cone_det(b, sg, &ups, &h, j)?;
+        let l2 = self.cone_l2(d, lam, e[j - 1])?;
+        self.cone_etr(raw, l2)
+    }
+
+    /// betaC at leg j (an entry of the cone, from 1), as a cell of type ≡:
+    /// vcomp(LamC ▹ π_j, β_j(c⃗′)) ≡ vcomp(β_j(c⃗), m_j)
+    pub(crate) fn cone_betac_eq(&mut self, b: BrepId, w: TmId, c: &[TmId], c2: &[TmId], m: &[TmId], j: usize) -> R<TmId> {
+        let n = self.cone_check(b)?;
+        if j == 0 || j >= n {
+            return Err("β of Λ on cells into a cone: at a leg".into());
+        }
+        let lp = self.cone_lamc_parts(b, w, c, c2, m)?;
+        let jj = j - 1;
+        let pij = self.st.tm(Tm::Sg(SgK::Up(j as u32), b, vec![]));
+        let (q, wc, t00, t01) = self.cone_q(b, &lp, m, j)?;
+        let t: Vec<[TmId; 2]> = vec![[t00, t01]];
+        // Lk at both ends
+        let mut sg0 = vec![w];
+        sg0.extend_from_slice(c);
+        let mut sg1 = vec![w];
+        sg1.extend_from_slice(c2);
+        let e_j = self.cone_beta_eq(b, &sg0, j)?;
+        let e2_j = self.cone_beta_eq(b, &sg1, j)?;
+        let (u0, cz0) = lp.us[0];
+        let (u1, cz1) = lp.us[1];
+        let lk0 = self.cone_lk(b, &sg0, cz0, &lp.es[0], j)?;
+        let lk1 = self.cone_lk(b, &sg1, cz1, &lp.es[1], j)?;
+        // P₀ : apl(κ₀) ≡ E₀ ; e_j⁻¹,   P₁ : apl(κ₁) ; e′_j ≡ E₁ ; refl
+        let c80 = self.cone_c8(u0, pij)?;
+        let au0 = self.cone_apl(u0, pij)?;
+        let c9 = self.cone_c9(au0, e_j, t[0][0], lk0)?;
+        let p0 = self.cone_etr(c80, c9)?;
+        let c81 = self.cone_c8(u1, pij)?;
+        let c13 = self.cone_c13(c81, e2_j)?;
+        let c11 = self.cone_c11(t[0][1])?;
+        let c11s = self.cone_esym(c11)?;
+        let p1a = self.cone_etr(lk1, c11s)?;
+        let p1 = self.cone_etr(c13, p1a)?;
+        // the assembly
+        let ae2 = e2_j;
+        let g1 = self.cone_c12(lp.ci, lp.kap[0], lp.kap[1], pij, ae2)?;
+        let g2 = self.cone_c6(wc, p0, p1)?;
+        let ejs = self.esym1(e_j)?;
+        let rf = self.refl_any(c2[jj])?;
+        let c5 = self.cone_c5(wc, t[0][0], t[0][1], ejs, rf)?;
+        let g3 = self.cone_esym(c5)?;
+        let g4 = self.cone_c7(q, ejs, rf)?;
+        let c3 = self.cone_c3(e_j, m[jj])?;
+        let g5 = self.cone_esym(c3)?;
+        let mut gg = self.cone_etr(g1, g2)?;
+        for x in [g3, g4, g5] {
+            gg = self.cone_etr(gg, x)?;
+        }
+        Ok(gg)
+    }
+
+    /// (T-lim) built at a cone, n = −2, −1 (K24): the filler u → v over
+    /// P₁(L) is η⁻¹ ; Λ(β′ ; ([u ; π_j, v ; π_j] ◃ f_j) ; β) ; η, and at n = −2
+    /// the centre is [ctr_j]
+    pub(crate) fn cone_lim_built(&mut self, b: BrepId, c: TmId, n: i32) -> R<(TmId, Option<TmId>)> {
+        let legs = self.cone_legs(b).ok_or("internal")?;
+        let (p1, u, v) = self.pn(c, 1)?;
+        let (mut cu, mut cv, mut ms, mut ctrs) = (vec![], vec![], vec![], vec![]);
+        for (j, &th) in legs.iter().enumerate() {
+            let (fj, ctj) = self.trunc_witness(th, n)?;
+            if n == -2 {
+                ctrs.push(ctj.ok_or("internal: no centre")?);
+            }
+            let pj = self.st.tm(Tm::Sg(SgK::Up(j as u32 + 1), b, vec![]));
+            let uj = self.comp(u, pj)?;
+            let vj = self.comp(v, pj)?;
+            let (pj1, _, _) = self.pn(th, 1)?;
+            let bj = match self.st.tmd(pj1) {
+                Tm::Sg(SgK::Car(0), bj, _) => *bj,
+                _ => return Err("internal: P₁ of a leg".into()),
+            };
+            let sg = vec![p1, uj, vj];
+            let lamj = self.st.tm(Tm::Sg(SgK::Lift(0), bj, sg.clone()));
+            let ex = self.cone_beta_eq(bj, &sg, 1)?;
+            let exs = self.esym1(ex)?;
+            let bx = self.coh_abs(exs)?;
+            let ey = self.cone_beta_eq(bj, &sg, 2)?;
+            let by = self.coh_abs(ey)?;
+            let wf = self.whisk_l(lamj, fj)?;
+            let m1 = self.comp(wf, by)?;
+            ms.push(self.comp(bx, m1)?);
+            cu.push(uj);
+            cv.push(vj);
+        }
+        let lc = self.cone_lamc(b, p1, &cu, &cv, &ms)?;
+        let e0 = self.eta_s(b, true, u)?;
+        let e1 = self.eta_s(b, false, v)?;
+        let t1 = self.comp(lc, e1)?;
+        let f = self.comp(e0, t1)?;
+        let ct = if n == -2 {
+            let t = self.top_obj();
+            let mut sg = vec![t];
+            sg.extend(ctrs);
+            Some(self.st.tm(Tm::Sg(SgK::Lift(0), b, sg)))
+        } else {
+            None
+        };
+        Ok((f, ct))
+    }
+
+    // ---------------------------------------------------------------
+    // LamCU, betaCU and etaTri at a cone: Λ on cells between any maps
+
+    /// C1 : mv(y, k₀, k₁) ▹ pa ≡ mv(y ▹ pa, k₀ ▹ pa, k₁ ▹ pa)
+    fn cone_c1(&mut self, y: TmId, k0: TmId, k1: TmId, pa: TmId) -> R<TmId> {
+        let (v, l, f, gg) = self.cone_cell_ends(y)?;
+        let (f2, g2) = (self.eq_rhs(k0)?, self.eq_rhs(k1)?);
+        let (_, a) = self.ends_of(pa)?;
+        let vs = self.cone_ins(v);
+        let n = vs.len();
+        let h = self.cone_gen_head(&format!("C1_{}", n), &mut |ck, g| {
+            let (_, _, f, gg, y, mt) = Checker::cone_vfgy(ck, g, n);
+            let f2 = g.v(ck, "f2", mt);
+            let t = ck.st.ty(Ty::Eqv(mt, f, f2));
+            let k0 = g.v(ck, "k0", t);
+            let g2 = g.v(ck, "g2", mt);
+            let t = ck.st.ty(Ty::Eqv(mt, gg, g2));
+            let k1 = g.v(ck, "k1", t);
+            let star = ck.st.star;
+            let a = g.v(ck, "A2", star);
+            let lt = match ck.st.tyd(mt).clone() { Ty::Arr(_, _, l) => l, _ => unreachable!() };
+            let pt = ck.st.arr(star, lt, a);
+            let pa = g.v(ck, "pa", pt);
+            let m = ck.mv(y, k0, k1)?;
+            let lhs = ck.whisk_r(m, pa)?;
+            let yw = ck.whisk_r(y, pa)?;
+            let a0 = ck.cone_apl(k0, pa)?;
+            let a1 = ck.cone_apl(k1, pa)?;
+            let rhs = ck.mv(yw, a0, a1)?;
+            let t = ck.infer(lhs)?;
+            Ok(ck.st.ty(Ty::Eqv(t, lhs, rhs)))
+        })?;
+        self.coh_at(h, [vs.clone(), vec![l, f, gg, y, f2, k0, g2, k1, a, pa]].concat())
+    }
+
+    /// C17 : apl(a ; b, pa) ≡ apl(a, pa) ; apl(b, pa)
+    fn cone_c17(&mut self, a: TmId, b: TmId, pa: TmId) -> R<TmId> {
+        let at = self.infer(a)?;
+        let Ty::Eqv(mt, f, f1) = self.st.tyd(at).clone() else { return Err("internal: cone_c17".into()) };
+        let f2 = self.eq_rhs(b)?;
+        let (_, v, l) = self.arr_parts(mt, "cone")?;
+        let (_, aa) = self.ends_of(pa)?;
+        let vs = self.cone_ins(v);
+        let n = vs.len();
+        let h = self.cone_gen_head(&format!("C17_{}", n), &mut |ck, g| {
+            let star = ck.st.star;
+            let v: Vec<TmId> = (0..n).map(|i| g.v(ck, &format!("V{}", i), star)).collect();
+            let l = g.v(ck, "L", star);
+            let mt = ck.st.multi(v.clone(), l);
+            let f = g.v(ck, "f", mt);
+            let f1 = g.v(ck, "f1", mt);
+            let t = ck.st.ty(Ty::Eqv(mt, f, f1));
+            let a = g.v(ck, "a", t);
+            let f2 = g.v(ck, "f2", mt);
+            let t = ck.st.ty(Ty::Eqv(mt, f1, f2));
+            let b = g.v(ck, "b", t);
+            let aa = g.v(ck, "A", star);
+            let pt = ck.st.arr(star, l, aa);
+            let pa = g.v(ck, "pa", pt);
+            let ab = ck.etr_any(a, b)?;
+            let lhs = ck.cone_apl(ab, pa)?;
+            let x = ck.cone_apl(a, pa)?;
+            let y = ck.cone_apl(b, pa)?;
+            let rhs = ck.etr_any(x, y)?;
+            let t = ck.infer(lhs)?;
+            Ok(ck.st.ty(Ty::Eqv(t, lhs, rhs)))
+        })?;
+        self.coh_at(h, [vs.clone(), vec![l, f, f1, a, f2, b, aa, pa]].concat())
+    }
+
+    /// from L : c⁻¹ ; e ≡ refl, c ≡ e (c, e : n ≡ p):
+    /// c ≡ c ; refl ≡ c ; (c⁻¹ ; e) ≡ e   (C11, C21 at L⁻¹, C22)
+    fn cone_c16(&mut self, c: TmId, e: TmId, lk: TmId) -> R<TmId> {
+        let c11 = self.cone_c11(c)?;
+        let a = self.cone_esym(c11)?;
+        let ls = self.cone_esym(lk)?;
+        let b = self.cone_c21(c, ls)?;
+        let d = self.cone_c22(c, e)?;
+        let bd = self.cone_etr(b, d)?;
+        self.cone_etr(a, bd)
+    }
+
+    /// C21 : c ; X ≡ c ; Y from r : X ≡ Y
+    fn cone_c21(&mut self, c: TmId, r: TmId) -> R<TmId> {
+        let ct = self.infer(c)?;
+        let Ty::Eqv(mt, n, p) = self.st.tyd(ct).clone() else { return Err("internal: cone_c21".into()) };
+        let (_, x, y) = self.arr_parts(mt, "cone")?;
+        let rt = self.infer(r)?;
+        let Ty::Eqv(_, xx, yy) = self.st.tyd(rt).clone() else { return Err("internal: cone_c21".into()) };
+        let q = self.eq_rhs(xx)?;
+        let xs = self.cone_ins(x);
+        let nx = xs.len();
+        let h = self.cone_gen_head(&format!("C21_{}", nx), &mut |ck, g| {
+            let star = ck.st.star;
+            let x: Vec<TmId> = (0..nx).map(|i| g.v(ck, &format!("x{}", i), star)).collect();
+            let y = g.v(ck, "y", star);
+            let mt = ck.st.multi(x.clone(), y);
+            let n = g.v(ck, "n", mt);
+            let p = g.v(ck, "p", mt);
+            let t = ck.st.ty(Ty::Eqv(mt, n, p));
+            let c = g.v(ck, "c", t);
+            let q = g.v(ck, "q", mt);
+            let t = ck.st.ty(Ty::Eqv(mt, p, q));
+            let xx = g.v(ck, "X", t);
+            let yy = g.v(ck, "Y", t);
+            let t2 = ck.st.ty(Ty::Eqv(t, xx, yy));
+            g.v(ck, "r", t2);
+            let l = ck.etr_any(c, xx)?;
+            let rr = ck.etr_any(c, yy)?;
+            let lt = ck.infer(l)?;
+            Ok(ck.st.ty(Ty::Eqv(lt, l, rr)))
+        })?;
+        self.coh_at(h, [xs.clone(), vec![y, n, p, c, q, xx, yy, r]].concat())
+    }
+
+    /// C22 : c ; (c⁻¹ ; e) ≡ e
+    fn cone_c22(&mut self, c: TmId, e: TmId) -> R<TmId> {
+        let ct = self.infer(c)?;
+        let Ty::Eqv(mt, n, p) = self.st.tyd(ct).clone() else { return Err("internal: cone_c22".into()) };
+        let (_, x, y) = self.arr_parts(mt, "cone")?;
+        let q = self.eq_rhs(e)?;
+        let xs = self.cone_ins(x);
+        let nx = xs.len();
+        let h = self.cone_gen_head(&format!("C22_{}", nx), &mut |ck, g| {
+            let star = ck.st.star;
+            let x: Vec<TmId> = (0..nx).map(|i| g.v(ck, &format!("x{}", i), star)).collect();
+            let y = g.v(ck, "y", star);
+            let mt = ck.st.multi(x.clone(), y);
+            let n = g.v(ck, "n", mt);
+            let p = g.v(ck, "p", mt);
+            let t = ck.st.ty(Ty::Eqv(mt, n, p));
+            let c = g.v(ck, "c", t);
+            let q = g.v(ck, "q", mt);
+            let t = ck.st.ty(Ty::Eqv(mt, n, q));
+            let e = g.v(ck, "e", t);
+            let cs = ck.esym1(c)?;
+            let ce = ck.etr_any(cs, e)?;
+            let l = ck.etr_any(c, ce)?;
+            Ok(ck.st.ty(Ty::Eqv(t, l, e)))
+        })?;
+        self.coh_at(h, [xs.clone(), vec![y, n, p, c, q, e]].concat())
+    }
+
+    /// C19 : a ; b ≡ E from P : a ≡ E ; e⁻¹ and R : b ≡ e
+    fn cone_c19(&mut self, pp: TmId, rr: TmId) -> R<TmId> {
+        let pt = self.infer(pp)?;
+        let Ty::Eqv(at, a, ee_es) = self.st.tyd(pt).clone() else { return Err("internal: cone_c19".into()) };
+        let Ty::Eqv(mt, p, n) = self.st.tyd(at).clone() else { return Err("internal: cone_c19".into()) };
+        let _ = ee_es;
+        let rt = self.infer(rr)?;
+        let Ty::Eqv(_, b, e) = self.st.tyd(rt).clone() else { return Err("internal: cone_c19".into()) };
+        let q = self.eq_rhs(e)?;
+        // E from P's right side E ; e⁻¹
+        let ee = match self.st.tmd(ee_es).clone() {
+            Tm::Coh(_, args) if args.len() >= 2 => args[args.len() - 3],
+            _ => return Err("internal: cone_c19, E".into()),
+        };
+        let (_, x, y) = self.arr_parts(mt, "cone")?;
+        let xs = self.cone_ins(x);
+        let nx = xs.len();
+        let h = self.cone_gen_head(&format!("C19_{}", nx), &mut |ck, g| {
+            let star = ck.st.star;
+            let x: Vec<TmId> = (0..nx).map(|i| g.v(ck, &format!("x{}", i), star)).collect();
+            let y = g.v(ck, "y", star);
+            let mt = ck.st.multi(x.clone(), y);
+            let p = g.v(ck, "p", mt);
+            let n = g.v(ck, "n", mt);
+            let q = g.v(ck, "q", mt);
+            let t = ck.st.ty(Ty::Eqv(mt, p, q));
+            let ee = g.v(ck, "E", t);
+            let t = ck.st.ty(Ty::Eqv(mt, n, q));
+            let e = g.v(ck, "e", t);
+            let ta = ck.st.ty(Ty::Eqv(mt, p, n));
+            let a = g.v(ck, "a", ta);
+            let es = ck.esym1(e)?;
+            let r0 = ck.etr_any(ee, es)?;
+            let tp = ck.st.ty(Ty::Eqv(ta, a, r0));
+            g.v(ck, "P", tp);
+            let b = g.v(ck, "b", t);
+            let tr = ck.st.ty(Ty::Eqv(t, b, e));
+            g.v(ck, "R", tr);
+            let ab = ck.etr_any(a, b)?;
+            let tab = ck.infer(ab)?;
+            Ok(ck.st.ty(Ty::Eqv(tab, ab, ee)))
+        })?;
+        self.coh_at(h, [xs.clone(), vec![y, p, n, q, ee, e, a, pp, b, rr]].concat())
+    }
+
+    /// apl(η_u, π_j) ≡ e_j(u ; π⃗), from Lk at e⃗ := refl
+    fn cone_eta_leg(&mut self, b: BrepId, u: TmId, j: usize) -> R<(TmId, TmId)> {
+        let n = self.cone_check(b)?;
+        let (_, ups) = self.cone_lifts(b, &[], n);
+        let (_, w, _) = { let t = self.infer(u)?; self.arr_parts(t, "cone")? };
+        let mut sg = vec![w];
+        let mut e = vec![];
+        for i in 1..n {
+            let s = self.comp(u, ups[i])?;
+            sg.push(s);
+            e.push(self.refl_any(s)?);
+        }
+        let eta = self.cone_uniq(b, &sg, u, &e)?;
+        let lk = self.cone_lk(b, &sg, u, &e, j)?;
+        let ej = self.cone_beta_eq(b, &sg, j)?;
+        let ae = self.cone_apl(eta, ups[j])?;
+        let r = self.cone_c16(ae, ej, lk)?;
+        Ok((eta, r))
+    }
+
+    /// Λ on cells between u, v : V → L, from m_j : u ; π_j → v ; π_j, and
+    /// the parts for its β
+    fn cone_lamcu_parts(&mut self, b: BrepId, u: TmId, v: TmId, m: &[TmId]) -> R<(TmId, LamcParts, TmId, TmId)> {
+        let n = self.cone_check(b)?;
+        let (_, ups) = self.cone_lifts(b, &[], n);
+        let (_, w, _) = { let t = self.infer(u)?; self.arr_parts(t, "Λ on cells")? };
+        let mut c = vec![];
+        let mut c2 = vec![];
+        for i in 1..n {
+            c.push(self.comp(u, ups[i])?);
+            c2.push(self.comp(v, ups[i])?);
+        }
+        let lp = self.cone_lamc_parts(b, w, &c, &c2, m)?;
+        let eu = self.cone_eta_eq(b, u)?;
+        let ev = self.cone_eta_eq(b, v)?;
+        let k0 = self.etr_any(lp.kap[0], eu)?;
+        let k1 = self.etr_any(lp.kap[1], ev)?;
+        let phi = self.mv(lp.ci, k0, k1)?;
+        Ok((phi, lp, k0, k1))
+    }
+
+    pub(crate) fn cone_lamcu(&mut self, b: BrepId, u: TmId, v: TmId, m: &[TmId]) -> R<TmId> {
+        Ok(self.cone_lamcu_parts(b, u, v, m)?.0)
+    }
+
+    /// betaCU at leg j: LamCU ▹ π_j ≡ m_j
+    pub(crate) fn cone_betacu_eq(&mut self, b: BrepId, u: TmId, v: TmId, m: &[TmId], j: usize) -> R<TmId> {
+        let n = self.cone_check(b)?;
+        if j == 0 || j >= n {
+            return Err("β of Λ on cells into a cone: at a leg".into());
+        }
+        let (_, lp, k0, k1) = self.cone_lamcu_parts(b, u, v, m)?;
+        let pij = self.st.tm(Tm::Sg(SgK::Up(j as u32), b, vec![]));
+        let (q, wc, t0, t1) = self.cone_q(b, &lp, m, j)?;
+        let mut ends = vec![];
+        for (z, end) in [(0usize, u), (1usize, v)] {
+            let (uz, cz) = lp.us[z];
+            let (w, _) = self.ends_of(end)?;
+            let mut sg = vec![w];
+            for i in 1..n {
+                let up = self.st.tm(Tm::Sg(SgK::Up(i as u32), b, vec![]));
+                sg.push(self.comp(end, up)?);
+            }
+            let ez = self.cone_beta_eq(b, &sg, j)?;
+            let lk = self.cone_lk(b, &sg, cz, &lp.es[z], j)?;
+            let c8 = self.cone_c8(uz, pij)?;
+            let au = self.cone_apl(uz, pij)?;
+            let tz = if z == 0 { t0 } else { t1 };
+            let c9 = self.cone_c9(au, ez, tz, lk)?;
+            let pz = self.cone_etr(c8, c9)?;
+            let (_, rz) = self.cone_eta_leg(b, end, j)?;
+            let kz = if z == 0 { k0 } else { k1 };
+            let kap = lp.kap[z];
+            let eta = match self.st.tmd(kz).clone() { Tm::Coh(_, a) => *a.last().unwrap(), _ => return Err("internal".into()) };
+            let c17 = self.cone_c17(kap, eta, pij)?;
+            let c19 = self.cone_c19(pz, rz)?;
+            ends.push(self.cone_etr(c17, c19)?);
+        }
+        let c1 = self.cone_c1(lp.ci, k0, k1, pij)?;
+        let c6 = self.cone_c6(wc, ends[0], ends[1])?;
+        let g = self.cone_etr(c1, c6)?;
+        self.cone_etr(g, q)
+    }
+
+    /// the chain Q : mv(σ[i] ▹ π_j, E₀, E₁) ≡ m_j, with σ[i] ▹ π_j and E₀, E₁
+    fn cone_q(&mut self, b: BrepId, lp: &LamcParts, m: &[TmId], j: usize) -> R<(TmId, TmId, TmId, TmId)> {
+        let jj = j - 1;
+        let pij = self.st.tm(Tm::Sg(SgK::Up(j as u32), b, vec![]));
+        let x0 = self.st.tm(Tm::Sg(SgK::Up(1), lp.bi, vec![]));
+        let x1 = self.st.tm(Tm::Sg(SgK::Up(2), lp.bi, vec![]));
+        let s0 = lp.steps[0][jj];
+        let s1 = lp.steps[1][jj];
+        let mut t: Vec<[TmId; 2]> = vec![[s0[4], s1[4]]; 5];
+        for k in (0..4).rev() {
+            t[k] = [self.etr_any(s0[k], t[k + 1][0])?, self.etr_any(s1[k], t[k + 1][1])?];
+        }
+        let wc = self.whisk_r(lp.ci, pij)?;
+        let ui = self.mcomp_canon([vec![lp.um], lp.iws.clone(), vec![lp.ii]].concat())?;
+        let lpj = self.comp(lp.l2, pij)?;
+        let r1 = self.whisk_r(ui, lpj)?;
+        let r2 = self.whisk_r(ui, lp.lt[jj])?;
+        let gu = self.mcomp_canon(vec![lp.lt[jj], lp.um])?;
+        let r3 = self.mcomp_canon([vec![gu], lp.iws.clone(), vec![lp.ii]].concat())?;
+        let r4 = self.mcomp_canon([vec![lp.p[jj]], lp.iws.clone(), vec![lp.ii]].concat())?;
+        let ii = lp.ii;
+
+        let h1 = self.cone_a1c(&lp.ws, lp.icar, lp.tcar, lp.um, x0, x1, ii, lp.l2, pij)?;
+        let mut sgc = vec![lp.tcar];
+        sgc.extend(lp.lt.iter().copied());
+        let be = self.cone_beta_eq(b, &sgc, j)?;
+        let h2 = self.cone_aprc(ui, be)?;
+        let h3 = self.cone_a2c(&lp.ws, lp.icar, lp.tcar, lp.um, x0, x1, ii, lp.lt[jj])?;
+        let tb = match self.st.tmd(s0[3]).clone() {
+            Tm::Coh(_, a) => *a.last().ok_or("internal: cone_q")?,
+            _ => return Err("internal: cone_q, step 4".into()),
+        };
+        let h4 = self.cone_apmc(&lp.ws, lp.icar, x0, x1, ii, tb)?;
+        let (c, c2) = (lp.c[jj], lp.c2[jj]);
+        let h5 = self.st.tm(Tm::Sg(SgK::ArrKi, lp.bi, vec![c, c2, m[jj]]));
+        self.infer(h5)?;
+        let rs = [wc, r1, r2, r3, r4];
+        let hs = [h1, h2, h3, h4];
+        let mut q: Option<TmId> = None;
+        for k in 0..4 {
+            let c5 = self.cone_c5(rs[k], s0[k], s1[k], t[k + 1][0], t[k + 1][1])?;
+            let c5s = self.cone_esym(c5)?;
+            let c7 = self.cone_c7(hs[k], t[k + 1][0], t[k + 1][1])?;
+            let st = self.cone_etr(c5s, c7)?;
+            q = Some(match q { None => st, Some(a) => self.cone_etr(a, st)? });
+        }
+        let q = self.cone_etr(q.unwrap(), h5)?;
+        Ok((q, wc, t[0][0], t[0][1]))
+    }
+
+    /// etaTri at leg j: η_f ▹ π_j ≡ β_j, as cells
+    pub(crate) fn cone_etatri_eq(&mut self, b: BrepId, f: TmId, j: usize) -> R<TmId> {
+        let pij = self.st.tm(Tm::Sg(SgK::Up(j as u32), b, vec![]));
+        let (eta, r) = self.cone_eta_leg(b, f, j)?;
+        let c14 = self.cone_c14(eta, pij)?;
+        let c15 = self.cone_c15(r)?;
+        self.cone_etr(c14, c15)
+    }
+
+    /// C14 : |k| ▹ pa ≡ |apl(k, pa)|
+    fn cone_c14(&mut self, k: TmId, pa: TmId) -> R<TmId> {
+        let kt = self.infer(k)?;
+        let Ty::Eqv(mt, f, f2) = self.st.tyd(kt).clone() else { return Err("internal: cone_c14".into()) };
+        let (_, v, l) = self.arr_parts(mt, "cone")?;
+        let (_, a) = self.ends_of(pa)?;
+        let vs = self.cone_ins(v);
+        let n = vs.len();
+        let h = self.cone_gen_head(&format!("C14_{}", n), &mut |ck, g| {
+            let star = ck.st.star;
+            let v: Vec<TmId> = (0..n).map(|i| g.v(ck, &format!("V{}", i), star)).collect();
+            let l = g.v(ck, "L", star);
+            let mt = ck.st.multi(v.clone(), l);
+            let f = g.v(ck, "f", mt);
+            let f2 = g.v(ck, "f2", mt);
+            let t = ck.st.ty(Ty::Eqv(mt, f, f2));
+            let k = g.v(ck, "k", t);
+            let a = g.v(ck, "A", star);
+            let pt = ck.st.arr(star, l, a);
+            let pa = g.v(ck, "pa", pt);
+            let ak = ck.coh_abs(k)?;
+            let lhs = ck.whisk_r(ak, pa)?;
+            let ap = ck.cone_apl(k, pa)?;
+            let rhs = ck.coh_abs(ap)?;
+            let t = ck.infer(lhs)?;
+            Ok(ck.st.ty(Ty::Eqv(t, lhs, rhs)))
+        })?;
+        self.coh_at(h, [vs.clone(), vec![l, f, f2, k, a, pa]].concat())
+    }
+
+    /// C15 : |x| ≡ |y| from r : x ≡ y
+    fn cone_c15(&mut self, r: TmId) -> R<TmId> {
+        let rt = self.infer(r)?;
+        let Ty::Eqv(et, x, y) = self.st.tyd(rt).clone() else { return Err("internal: cone_c15".into()) };
+        let Ty::Eqv(mt, f, f2) = self.st.tyd(et).clone() else { return Err("internal: cone_c15".into()) };
+        let (_, v, a) = self.arr_parts(mt, "cone")?;
+        let vs = self.cone_ins(v);
+        let n = vs.len();
+        let h = self.cone_gen_head(&format!("C15_{}", n), &mut |ck, g| {
+            let star = ck.st.star;
+            let v: Vec<TmId> = (0..n).map(|i| g.v(ck, &format!("V{}", i), star)).collect();
+            let a = g.v(ck, "A", star);
+            let mt = ck.st.multi(v.clone(), a);
+            let f = g.v(ck, "f", mt);
+            let f2 = g.v(ck, "f2", mt);
+            let t = ck.st.ty(Ty::Eqv(mt, f, f2));
+            let x = g.v(ck, "x", t);
+            let y = g.v(ck, "y", t);
+            let t2 = ck.st.ty(Ty::Eqv(t, x, y));
+            g.v(ck, "r", t2);
+            let ax = ck.coh_abs(x)?;
+            let ay = ck.coh_abs(y)?;
+            let tx = ck.infer(ax)?;
+            Ok(ck.st.ty(Ty::Eqv(tx, ax, ay)))
+        })?;
+        self.coh_at(h, [vs.clone(), vec![a, f, f2, x, y, r]].concat())
+    }
 }
+

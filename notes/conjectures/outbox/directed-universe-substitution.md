@@ -2,6 +2,8 @@
 
 S139. The distinction in [the mere closure proposal](directed-universe-mere-closure.md#a-sufficient-rule-for-the-closed-extension) can be handled by **ordinary substitution**. Keep one declaration context Γ. Check a diagram in Γ and take its closure instance **after substituting the completed families**. The slots still come from the existing first and last signatures. The checker has no second list of public parameters, no test for invariance of terms and no new variance.
 
+For a version that keeps arbitrary raw diagrams, see [the separate argument with local presentations](directed-universe-raw.md).
+
 There is a genuine restriction here. A template over K gives a declaration over the completion C. To get the answer over K one needs a comparison of the requested fibres. For many examples this is just pullback along K → C. The difference matters already for the lower-level coefficient in the hierarchy.
 
 This is a paper proposal for the closed extension. All the substitutions and comparisons below are in the old calculus once the finite list of closed blocks has been abstracted. We use the [sheet](../../../spec/kernel-summary.md) conventions for contexts, signatures, inverse data and raw equality.

@@ -1,6 +1,6 @@
 # Adjunctions, limits, induction and localisations, written out
 
-*2026-12-23, ledger S106. "Verify the repaired inner interchange proof", at the coordinator's request. By hand, argument level, **unread**. These are the rows of `wanted-results.md` §3 that so far had one line in place of a proof. The order is by how much ordinary mathematics uses them. Rules: `../spec/kernel-summary.md` as of this day.*
+*2026-12-23, ledger S106. "Verify the repaired inner interchange proof", at the coordinator's request. By hand, argument level. **§§1–4 are read and hold** (`reviews/standard-results-adjunctions-check-2026-12-23.md`; its points A-1 to A-5 are written in). **§§5–8 are unread.** These are the rows of `wanted-results.md` §3 that so far had one line in place of a proof. The order is by how much ordinary mathematics uses them. Rules: `../spec/kernel-summary.md` as of this day.*
 
 *Notation.* f ; g is f first, and α · β is α first. f ◃ α and α ▹ g put a map before or after a cell. I = ⟦D¹⟧. For L : C → D, the comma L ↓ D has the points (c, d, g : L c → d), and C ↓ U the points (c, d, f : c → U d).
 
@@ -10,6 +10,7 @@
 |---|---|---|
 | An adjunction is an equivalence L ↓ D ≃ C ↓ U | §1, Theorem 1 | last structures, (eqv), lift→ for commas as fibrations |
 | Adjoints are unique; adjunctions compose | §2 | the same |
+| Adjunctions act on Fun(J, –) | §2, Lemma 4 | (prod), to read a pseudo cell on C as a map C × I → C |
 | Fully faithful iff the counit is invertible | §3 | the same |
 | Mates | §4 | last structures only |
 | Limits and colimits in an object | §5 | the theorem on adjoints from universal arrows |
@@ -34,7 +35,9 @@ A cell α : f → g of maps X → Y has a naturality square at every arrow of X,
 
 *Proof.* The first sentence is the Yoneda lemma with parameters (`yoneda-kan-and-quotients.md` §2) over the base D, for X = C with the map L. That the map lies over C is kept, since the lifts lie over identities of C. A section of L′ ↓ D over (1, L) is a cell L′ → L by the rule for limits, and the same for C ↓ U. The formula is the transport of the chosen point along g. ∎
 
-> **Theorem 1.** Let L : C → D and U : D → C. To give η and ε as in the definition is to give an equivalence Φ : L ↓ D ≃ C ↓ U over C × D. It is Φ(g) = η_c · U g, with inverse Ψ(f) = L f · ε_d.
+> **Theorem 1.** Let L : C → D and U : D → C. A cell η : 1 → L ; U is the unit of an adjunction iff the map Φ : L ↓ D → C ↓ U, Φ(g) = η_c · U g, is an equivalence. Every equivalence L ↓ D ≃ C ↓ U over C × D is of this form. Given η, the pair (ε, T1) is then unique, and the inverse is Ψ(f) = L f · ε_d.
+
+*It is not an equivalence of data.* (T2) can be changed by an automorphism of 1_U. The coherent notion is the equivalence itself (`monads-and-fractions.md` §6).
 
 *Proof, from the adjunction.* Φ and Ψ are maps into last structures, given by the formulas at the universal point.
 - Ψ Φ(g) = L η_c · L U g · ε_d. The square of ε at g is ε_{L c} · g ≡ L U g · ε_d, since ε is pseudo. So this is L η_c · ε_{L c} · g, and that is g by (T1).
@@ -45,7 +48,7 @@ These are cells of type ≡ between the last entries, over identities of c and d
 *Proof, from the equivalence.* Φ and Ψ are inverse maps over C × D, so they preserve lifts over D and over C, because a lift is defined by a property.
 1. *The formulas.* Let η be the image of the points (c, L c, 1) under Φ. By Lemma 0, Φ(g) ≡ η_c · U g. Let ε be the image of the points (U d, d, 1) under Ψ. By the dual of Lemma 0, over the base C, Ψ(f) ≡ L f · ε_d.
 2. *The laws.* Ψ Φ ≡ 1 at the points (c, L c, 1) is L η_c · ε_{L c} ≡ 1. Φ Ψ ≡ 1 at (U d, d, 1) is η_{U d} · U ε_d ≡ 1. As cells of type ≡ over C, and over D, these are (T1) and (T2).
-3. *η is pseudo.* Let u : c → c′ be the universal arrow of C. In L ↓ D the arrow (u, L u) from (c, L c, 1) to (c′, L c′, 1) is the lift (1_c, L u) to (c, L c′, L u), and then the lift (u, 1) to (c′, L c′, 1). Its 2-cell is a composite of units, so by (unit) at an arrow this is the arrow that the section c ↦ (c, L c, 1) has at u. Φ sends both lifts to lifts, and these have invertible 2-cells. So the 2-cell of the image is invertible, and it is the filler of the square of η at u. The proof for ε is the dual one. ∎
+3. *η is pseudo.* Let u : c → c′ be the universal arrow of C. In L ↓ D the arrow (u, L u) from (c, L c, 1) to (c′, L c′, 1) is the cocartesian lift (1_c, L u) over D, to (c, L c′, L u), and then the cartesian lift (u, 1) over C, to (c′, L c′, 1). Its 2-cell is a composite of units, so by (unit) at an arrow this is the arrow that the section c ↦ (c, L c, 1) has at u. Φ sends both lifts to lifts, and these have invertible 2-cells. So the 2-cell of the image is invertible, and it is the filler of the square of η at u. The proof for ε is the dual one. ∎
 
 *So "pseudo" is no extra demand.* An equivalence of commas gives it, and without it the formulas do not give one.
 
@@ -69,7 +72,7 @@ These are cells of type ≡ between the last entries, over identities of c and d
 
 > **Proposition 5.** Let L ⊣ U. U is fully faithful iff ε is invertible, and L is iff η is.
 
-*Proof.* U is fully faithful iff D ↓ D → U ↓ U, v ↦ U v, is an equivalence over D × D. Here U ↓ U is the pullback of C ↓ U along U in the first place. By Theorem 1 it is equivalent to (U ; L) ↓ D, by Ψ. *Without lift→:* if ε is invertible, v ↦ U v has the inverse f ↦ ε_d⁻¹ · L f · ε_{d′}. If U is fully faithful, let b : d → L U d be the arrow with U b ≡ η_{U d}, which is pseudo since η is. Then U(b · ε_d) ≡ 1, so b · ε_d ≡ 1, and ε_d · b ≡ L U b · ε_{L U d} ≡ L η_{U d} · ε_{L U d} ≡ 1.
+*Proof.* U is fully faithful iff D ↓ D → U ↓ U, v ↦ U v, is an equivalence over D × D. Here U ↓ U is the pullback of C ↓ U along U in the first place. By Theorem 1 it is equivalent to (U ; L) ↓ D, by Ψ. *Without lift→:* if ε is invertible, v ↦ U v has the inverse f ↦ ε_d⁻¹ · L f · ε_{d′}. If U is fully faithful, let b : d → L U d be the arrow with U b ≡ η_{U d}. Then U(b · ε_d) ≡ 1, so b · ε_d ≡ 1, and ε_d · b ≡ L U b · ε_{L U d} ≡ L η_{U d} · ε_{L U d} ≡ 1.
 
 *By commas.* The composite sends v : d → d′ to L U v · ε_{d′} ≡ ε_d · v. So it is the map D ↓ D → (U ; L) ↓ D that belongs to the cell ε : U ; L → 1 in Lemma 0. If ε is invertible, composition with ε⁻¹ is an inverse. If the map is an equivalence, its inverse is g ↦ b · g for a cell b, and at identities b and ε are inverse to each other, as in Proposition 2. The second claim is the dual. ∎
 
@@ -93,11 +96,11 @@ Composites of pseudo cells are pseudo, so each of σ, ρ, τ is if one of the ot
 
 *Pasting along the adjunctions' direction.* Let M ⊣ V between D and E, M′ ⊣ V′ between D′ and E′, h : E → E′ and σ̂ : g ; M′ → M ; h, with ρ̂ and τ̂. The pasted cell is M′ σ_c · σ̂_{L c}. Its ρ is η′ · U′ η̂′ · U′ V′ M′ σ · U′ V′ σ̂_L ≡ η′ · U′ σ · U′ η̂′_{g L} · U′ V′ σ̂_L = ρ · U′ ρ̂_L, by the square of η̂′ at σ. From the side of τ, the pasted cell is τ_{V e} · U′ τ̂_e, and its ρ is f η · f U η̂_L · τ_{V M L} · U′ τ̂_{M L} ≡ f η · τ_L · U′(g η̂_L · τ̂_{M L}) = ρ · U′ ρ̂_L, by the square of τ at η̂. They agree.
 
-*Pasting in the other direction.* Let σ₂ : f₂ ; L″ → L′ ; g₂ be a second square, after f and g. The pasted cell is (σ₂ at f c) · g₂ σ_c. Its mate is η″ · U″ σ₂ · U″ g₂ σ · U″ g₂ g ε. The composite of the mates is f₂ τ_d · τ₂ at g d, which is f₂ τ_d · η″ · U″ σ₂ · U″ g₂ ε′_g. Move f₂ τ_d past η″ and σ₂ by their squares. This gives η″ · U″ σ₂ · U″ g₂ (L′ τ_d · ε′_{g d}), and L′ τ_d · ε′_{g d} ≡ σ_{U d} · g ε_d by the first two formulas. So it is the mate of the pasted cell. ∎
+*Pasting in the other direction.* Let σ₂ : f₂ ; L″ → L′ ; g₂ be a second square, after f and g. The pasted cell is (σ₂ at f c) · g₂ σ_c. Its mate is η″ · U″ σ₂ · U″ g₂ σ · U″ g₂ g ε. The composite of the mates is f₂ τ_d · τ₂ at g d, which is f₂ τ_d · η″ · U″ σ₂ · U″ g₂ ε′_g. Move f₂ τ_d past η″ and σ₂ by their squares. This gives η″ · U″ σ₂ · U″ g₂ (L′ τ_d · ε′_{g d}), and L′ τ_d · ε′_{g d} ≡ σ_{U d} · g ε_d by the first two formulas and the square of ε′ at g ε_d. So it is the mate of the pasted cell. ∎
 
 **The mate of an invertible cell need not be invertible.** Take L′ = U′ = 1 on D, f = L, g = 1 and σ = 1. Then τ = ε. That the mate is invertible is the Beck–Chevalley condition, and it has to be assumed or proved in each case.
 
-*For lax σ* the first half still holds, and the second fails: the square of ρ at η_c then has only a direction.
+*For lax σ* the first half still holds, and the second is false. *Example* (from the review): D = ⊤, C = I and U the end 1, so L ⊣ U says that 1 is terminal in I; L′ = U′ = 1, and g picks an object x of C′. Then τ is one arrow f(1) → x, and a lax ρ is two arrows f(0) → x, f(1) → x with a directed 2-cell between the first one and the composite f(0) → f(1) → x. Going from ρ to τ and back replaces the first arrow by the composite.
 
 ## 5. Limits and colimits in an object
 

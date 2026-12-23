@@ -11,13 +11,20 @@
    Not here: the index with a base, d_ctx E [] (d_sub t d_nil), whose signature
    [based] is built with [comp_ty], whose D-image is not [comp_ty] at the
    dual entries (the obstacle of the note, §2), and the lift cell, (unit), (unit-β), (nat) and
-   (nat-β). *)
+   (nat-β). Also not here: extended carriers N ↓ X, X ↓ N (notes/extension-by-comma.md). The
+   results are for the test of heads that recognizes none ([no_ext]): the rows here are
+   [st_rows] with [no_ext], not the kernel's [st_rows] with [same_head]. That the two agree at
+   signatures with no extended carrier is not proved, and what D does at N ↓ X (presumably
+   X ↓ N) is open (notes/open-issues.md, S129). *)
 From Stdlib Require Import Arith.PeanoNat Bool.Bool Lists.List Lia.
 From CaTTExp Require Import Core.Syntax Core.Typing Core.Subst Core.Pure Core.Maps Core.Cells Core.Contract Core.ContractNatural Core.Brep Core.BrepNatural Core.Structures Core.DualCoh.
 Import ListNotations.
 
 Section Reversing.
-Context {K : Type} (m : @table_map K K).
+Context {K : Type} (m : @table_map K K) (st : st_name -> K).
+(* No extended carrier is recognized *)
+Definition no_ext : K -> K -> bool := fun _ _ => false.
+Local Notation same := no_ext.
 Hypothesis rev0 : reverse m 0 = false.
 Hypothesis coh_vars : forall D0 A0 D A s, incl (tm_vars (coh_image m D0 A0 D A s)) (sub_vars s).
 Implicit Types (E D : Ctx K) (t a c : Tm K) (A B C : Ty K) (s : Sub K).
@@ -46,23 +53,30 @@ Lemma r_sort_at q E i : sort_at q E i = true -> sort_at q (mC E) i = true.
 Proof.
   unfold sort_at. intros h. parts. rewrite H. cbn. destruct (lookup E i) as [[]|] eqn:e; try discriminate. now rewrite (r_lookup_star E i e).
 Qed.
-Lemma classify_c q E (t : Tm K) : uses_from q t = false -> classify q E t = Some p_const.
+Lemma classify_c q E (t : Tm K) : uses_from q t = false -> classify st same q E t = Some p_const.
 Proof.
   destruct t as [j| |]; cbn [classify]; intros u; [|now rewrite u..].
   cbn [uses_from] in u. unfold sort_at. rewrite u. cbn [andb]. apply Nat.leb_gt in u. destruct (Nat.ltb_spec j q); [reflexivity|lia].
 Qed.
-Lemma r_classify q E t p : classify q E t = Some p -> classify q (mC E) (mt t) = Some p.
+Lemma ext_none t : ext_args st same t = None.
+Proof. unfold ext_args. destruct t; try reflexivity. repeat match goal with |- match ?x with _ => _ end = _ => destruct x; try reflexivity end. Qed.
+Lemma r_classify q E t p : classify st same q E t = Some p -> classify st same q (mC E) (mt t) = Some p.
 Proof.
-  destruct t as [j|D A r|k ix r].
-  - cbn [classify]. change (mt (var j)) with (@var K j). cbn [classify]. destruct (sort_at q E j) eqn:so.
-    + now rewrite (r_sort_at q E j so).
-    + destruct (Nat.ltb j q) eqn:lt; [|discriminate]. intros h. apply Nat.ltb_lt in lt.
+  destruct p as [k|k d|].
+  - intros c. destruct (classify_sort st same _ _ _ _ c) as [-> so]. change (mt (var k)) with (@var K k). cbn [classify].
+    now rewrite (r_sort_at q E k so).
+  - unfold classify. destruct t as [j|D A r|f ix r].
+    + destruct (sort_at q E j); [discriminate|]. destruct (Nat.ltb j q); discriminate.
+    + destruct (negb _); [discriminate|]. cbn. discriminate.
+    + destruct (negb _); [discriminate|]. now rewrite ext_none.
+  - intros c. destruct t as [j|D A r|f ix r].
+    + cbn [classify] in c |- *. change (mt (var j)) with (@var K j). cbn [classify]. destruct (sort_at q E j) eqn:so; [discriminate|].
+      destruct (Nat.ltb j q) eqn:lt; [|discriminate]. apply Nat.ltb_lt in lt.
       assert (sort_at q (mC E) j = false) as -> by (unfold sort_at; now rewrite (proj2 (Nat.leb_gt q j) lt)).
-      destruct (Nat.ltb_spec j q); [exact h|lia].
-  - cbn [classify]. destruct (uses_from q (coh D A r)) eqn:u; [discriminate|]. intros [= <-].
-    apply classify_c, r_uses, u.
-  - cbn [classify]. destruct (uses_from q (former k ix r)) eqn:u; [discriminate|]. intros [= <-].
-    apply classify_c, r_uses, u.
+      destruct (Nat.ltb_spec j q); [reflexivity|lia].
+    + apply classify_c, r_uses. cbn [classify] in c. destruct (uses_from q (coh D A r)) eqn:u; [|reflexivity]. cbn in c. discriminate.
+    + apply classify_c, r_uses. unfold classify in c. destruct (uses_from q (former f ix r)) eqn:u; [|reflexivity].
+      cbn [negb] in c. destruct (ext_args st same (former f ix r)) as [[[[[? ?] ?] [| |]] [| |]]|]; try discriminate. destruct (_ && _); discriminate.
 Qed.
 
 (* Shapes of entries: D keeps the shape and swaps the ends of cells of
@@ -81,38 +95,38 @@ Proof.
   destruct (reverse m 1), (reverse m 2); reflexivity.
 Qed.
 (* The checks read only the ends Sr, Tg of the shape, which D maps as terms *)
-Lemma r_entry_ok first q E A : Structures.entry_ok first q E A = true -> Structures.entry_ok first q (mC E) (mT A) = true.
+Lemma r_entry_ok first q E A : Structures.entry_ok st same first q E A = true -> Structures.entry_ok st same first q (mC E) (mT A) = true.
 Proof.
   unfold Structures.entry_ok, ends_ok. destruct (cshape_of A) as [sh|] eqn:e; [|discriminate]. rewrite (r_cshape_of _ _ e).
-  destruct sh; cbn [r_cshape]; destruct (reverse m 1), (reverse m 2); cbn [swap_if]; try reflexivity; destruct (classify q E Sr) eqn:c1; try discriminate;
-    destruct (classify q E Tg) eqn:c2; try discriminate; pose proof (r_classify q E _ _ c1) as k1; pose proof (r_classify q E _ _ c2) as k2; rewrite ?k1, ?k2; exact (fun x => x).
+  destruct sh; cbn [r_cshape]; destruct (reverse m 1), (reverse m 2); cbn [swap_if]; try reflexivity; destruct (classify st same q E Sr) eqn:c1; try discriminate;
+    destruct (classify st same q E Tg) eqn:c2; try discriminate; pose proof (r_classify q E _ _ c1) as k1; pose proof (r_classify q E _ _ c2) as k2; rewrite ?k1, ?k2; exact (fun x => x).
 Qed.
 Lemma r_lookup E j : lookup (mC E) j = option_map mT (lookup E j).
 Proof. induction E as [|E IH A]; cbn; [reflexivity|]. rewrite map_len. now destruct (Nat.eqb j (len E)). Qed.
-Theorem r_signature first q E : signature first q E = true -> signature first q (mC E) = true.
+Theorem r_signature first q E : signature st same first q E = true -> signature st same first q (mC E) = true.
 Proof.
   unfold signature. rewrite map_len, !andb_true_iff, !forallb_forall. intros [l h]. split; [exact l|].
   intros j inj. specialize (h j inj). rewrite r_lookup. destruct (lookup E j); [|discriminate]. now apply r_entry_ok.
 Qed.
-Lemma r_covariant_entry q E A : covariant_entry q E A = true -> covariant_entry q (mC E) (mT A) = true.
+Lemma r_covariant_entry q E A : covariant_entry st same true q E A = true -> covariant_entry st same true q (mC E) (mT A) = true.
 Proof.
   unfold covariant_entry, covariant_ends. destruct (cshape_of A) as [sh|] eqn:e; [|discriminate]. rewrite (r_cshape_of _ _ e).
-  destruct sh; cbn [r_cshape]; destruct (reverse m 1), (reverse m 2); cbn [swap_if]; try reflexivity; destruct (classify q E Sr) eqn:c1; try discriminate;
-    destruct (classify q E Tg) eqn:c2; try discriminate; pose proof (r_classify q E _ _ c1) as k1; pose proof (r_classify q E _ _ c2) as k2; rewrite ?k1, ?k2; exact (fun x => x).
+  destruct sh; cbn [r_cshape]; destruct (reverse m 1), (reverse m 2); cbn [swap_if]; try reflexivity; destruct (classify st same q E Sr) eqn:c1; try discriminate;
+    destruct (classify st same q E Tg) eqn:c2; try (destruct p; discriminate); pose proof (r_classify q E _ _ c1) as k1; pose proof (r_classify q E _ _ c2) as k2; rewrite ?k1, ?k2; exact (fun x => x).
 Qed.
-Theorem r_any_signature q E : any_signature q E = true -> any_signature q (mC E) = true.
+Theorem r_any_signature q E : any_signature st same true q E = true -> any_signature st same true q (mC E) = true.
 Proof.
   unfold any_signature. rewrite map_len, !andb_true_iff, !forallb_forall. intros [l h]. split; [exact l|].
   intros j inj. specialize (h j inj). rewrite r_lookup. destruct (lookup E j); [|discriminate]. now apply r_covariant_entry.
 Qed.
 
 (* The rows (form), (gen) and (lift) at an index with no base *)
-Context (st : st_name -> K) (cell : coh_name -> K).
+Context (cell : coh_name -> K).
 (* Only (form) and (gen), and only at indexes with no base, are read *)
 Hypothesis st_image : forall (b : st_name) ix0 E r, s_kind b = s_form \/ s_kind b = s_gen ->
-  st_rows st cell b (d_ctx E [] d_nil) = Some r ->
+  st_rows st cell same b (d_ctx E [] d_nil) = Some r ->
   tm_image m (st b) ix0 (d_ctx E [] d_nil) = Some (len (arity r), former (st b) (d_ctx E [] d_nil) (ids (len (arity r)))).
-Local Notation rows := (st_rows st cell).
+Local Notation rows := (st_rows st cell same).
 Lemma r_st (b : st_name) E s r : s_kind b = s_form \/ s_kind b = s_gen -> rows b (map_data m (d_ctx E [] d_nil)) = Some r -> sub_len s = len (arity r) ->
   mt (former (st b) (d_ctx E [] d_nil) s) = former (st b) (map_data m (d_ctx E [] d_nil)) (mS s).
 Proof.
@@ -130,9 +144,9 @@ Proof.
   revert s0. induction l as [|j l IH]; intros s0 fg; [reflexivity|]. cbn [fold_left]. rewrite IH by (intros; apply fg; now right).
   change (mS (sub_extend s0 (f j))) with (sub_extend (mS s0) (mt (f j))). now rewrite (fg j (or_introl eq_refl)).
 Qed.
-Lemma sig_len first q E : signature first q E = true -> q <= len E.
+Lemma sig_len first q E : signature st same first q E = true -> q <= len E.
 Proof. unfold signature. rewrite andb_true_iff. intros [l _]. now apply Nat.leb_le. Qed.
-Lemma sig_entry first q E j B : signature first q E = true -> q <= j -> lookup E j = Some B -> exists sh, cshape_of B = Some sh.
+Lemma sig_entry first q E j B : signature st same first q E = true -> q <= j -> lookup E j = Some B -> exists sh, cshape_of B = Some sh.
 Proof.
   unfold signature. rewrite andb_true_iff, forallb_forall. intros [l h] qj lk. assert (j < len E) as jl.
   { clear -lk. revert j lk. induction E as [|G IH A]; cbn; intros j lk; [discriminate|]. destruct (Nat.eqb_spec j (len G)); [lia|]. specialize (IH j lk). lia. }
@@ -148,11 +162,11 @@ Proof.
 Qed.
 Section Plain.
 Context (first : bool) (q : nat) (E : Ctx K).
-Hypothesis sg : signature first q E = true.
+Hypothesis sg : signature st same first q E = true.
 Let ix := d_ctx E [] d_nil.
-Lemma r_plain : structure_sig st cell first q (map_data m ix) = Some (mC E).
+Lemma r_plain : structure_sig st cell same first q (map_data m ix) = Some (mC E).
 Proof. change (map_data m ix) with (d_ctx (mC E) [] (@d_nil K)). cbn [structure_sig]. now rewrite (r_signature _ _ _ sg). Qed.
-Lemma plain_sig : structure_sig st cell first q ix = Some E.
+Lemma plain_sig : structure_sig st cell same first q ix = Some E.
 Proof. unfold ix. cbn [structure_sig]. now rewrite sg. Qed.
 Lemma r_op_entry k : op_entry q E k = true -> op_entry q (mC E) k = true.
 Proof.
@@ -215,6 +229,7 @@ End Reversing.
 (* D of Core/DualCoh.v is such a map, whatever the images of the formers *)
 Section D.
 Context {K : Type} (tms : K -> Data K -> Data K -> option (nat * Tm K)).
+Local Notation same := no_ext.
 Local Notation D := (dual_map tms).
 Lemma lookup_vars (r : Sub K) i : i < sub_len r -> incl (tm_vars (sub_lookup r i)) (sub_vars r).
 Proof.
@@ -230,15 +245,15 @@ Qed.
 Lemma D_rev0 : reverse D 0 = false. Proof. reflexivity. Qed.
 Lemma D_coh_vars D0 A0 D1 A s : incl (tm_vars (coh_image D D0 A0 D1 A s)) (sub_vars s).
 Proof. cbn [coh_image dual_map coh_dual tm_vars]. apply reorder_vars. Qed.
-(* D carries (form), (gen) and (lift) at a signature E to the same rows at D E,
+(* D carries (form), (gen) and (lift) at a signature E with no extended carrier to the same rows at D E,
    when it sends the structure formers to the formers at the dual index. *)
 Theorem dual_rows (st : st_name -> K) (cell : coh_name -> K)
   (st_image : forall (b : st_name) ix0 E r, s_kind b = s_form \/ s_kind b = s_gen ->
-     st_rows st cell b (d_ctx E [] d_nil) = Some r ->
+     st_rows st cell same b (d_ctx E [] d_nil) = Some r ->
      tms (st b) ix0 (d_ctx E [] d_nil) = Some (len (arity r), former (st b) (d_ctx E [] d_nil) (ids (len (arity r)))))
-  first q E (b : st_name) r : signature first q E = true ->
+  first q E (b : st_name) r : signature st same first q E = true ->
   s_kind b = s_form \/ s_kind b = s_gen \/ s_kind b = s_lift -> s_first b = first -> s_q b = q ->
-  st_rows st cell b (d_ctx E [] d_nil) = Some r ->
-  st_rows st cell b (map_data D (d_ctx E [] d_nil)) = Some (map_row D r).
-Proof. intros sg. exact (r_rows D D_rev0 D_coh_vars st cell st_image first q E sg b r). Qed.
+  st_rows st cell same b (d_ctx E [] d_nil) = Some r ->
+  st_rows st cell same b (map_data D (d_ctx E [] d_nil)) = Some (map_row D r).
+Proof. intros sg. exact (r_rows D st D_rev0 D_coh_vars cell st_image first q E sg b r). Qed.
 End D.

@@ -33,7 +33,7 @@ A vertical cell t ⇒ t′ of T_n gives a 2-cell g_t ⇒ g_t′, by naturality o
 
 > **Claim, for every n.** T_n(k, x) → Fun(F_k, E_n(x)), t ↦ t(–), is an equivalence over K × X_n.
 
-*Proof by induction.*
+*Proof by induction.* Stages are computed by Lemma S of `descent-and-what-it-gives.md` §3.1. Steps 3 to 5 are read together, as one universal property of the stage.
 - *n = 0.* X₀ = K, E₀ = F, T₀ = Hom_F.
 - *n + 1.*
   1. X_{n+1} is glued from X_n and K along the arrows g. The law for g says that g is pseudo at the lifts in T_n. So X_{n+1} is the lax pushout of K ← T_n → X_n with those 2-cells inverted.

@@ -9,7 +9,7 @@
 | A monad on C with all higher coherence, as finite data | **Yes**: an object D with a left adjoint j : C → D that hits every object. The coherence cells are the composition of D (§1) |
 | Its object of algebras | **Yes**, for any such monad, with its free–forgetful adjunction (§3) |
 | Monadicity | **Yes**, with the colimits stated through algebras (§4). The reduction to split simplicial objects is not done |
-| Homs of C[W⁻¹] by fractions | **Yes**, under the condition that W acts on fractions by equivalences (§5). That the Ore conditions give this is not written |
+| Homs of C[W⁻¹] by fractions | **Yes**, when W acts on fractions by equivalences (§5). For 1-categories the Ore conditions give this |
 | New rules | none |
 
 ## 1. What a monad is
@@ -24,11 +24,11 @@ The usual data T, η, μ need an associativity cell, a pentagon, and so on, with
 - T := U j, η is the unit, and μ is the counit between j and U. Every coherence of T is a coherence of two maps and two cells with the triangle laws.
 - Hom_D(j c, j c′) ≃ Hom_C(c, T c′).
 
-*It is the right notion.* In an ordinary 2-category a monad is the same as its Kleisli object, a left adjoint that is bijective on objects. For (∞,1)-categories the same correspondence is in the literature on monads and theories ([Henry–Meadows, arXiv:2106.02706](https://arxiv.org/abs/2106.02706); for the side of algebras, [Haugseng, arXiv:2002.01037](https://arxiv.org/abs/2002.01037)). I have it from the abstracts and from memory, so the exact statements should be looked up.
+*It is the right notion.* For (∞,1)-categories, monads on C are equivalent, by the Kleisli construction, to the essentially surjective left adjoints out of C ([Henry–Meadows, arXiv:2106.02706](https://arxiv.org/abs/2106.02706), stated in the introduction, proof in its §7). On the side of algebras, monads are equivalent to monadic right adjoints ([Haugseng, arXiv:2002.01037](https://arxiv.org/abs/2002.01037), Theorem 1.2 and Corollary 5.8).
 
 *Every adjunction gives one.* For L ⊣ R with L : C → E, let D be the full image of L on objects. D → E is fully faithful, so R restricted to D is still right adjoint.
 
-*From T, η, μ with laws.* For an n-category C the finitely many laws give D as the Kleisli object, an initial model. That D has the homs Hom_C(c, T c′) is encode–decode, as for the other glued objects. Not written out.
+*From T, η, μ with laws.* Let C be a 1-category with T, η, μ and the three laws. The object C^T of algebras is a limit, with entries x : W → C, a : T x → x and the two laws. Put free(c) := (T c, μ_c), and let D be the full image of free : Core(C) → C^T. By the usual computation, composing with η_c is an equivalence Hom(free c, (x, a)) ≃ Hom_C(c, x), with inverse f ↦ a ∘ T f. For a 1-category the three laws are all that this uses. So free is a left adjoint, and D is the monad. ∎ For an n-category the same works with the finitely many further cells in the definition of an algebra and its maps.
 
 This follows the same pattern as the classifiers: a condition takes the place of an operation with coherence.
 
@@ -78,7 +78,7 @@ Conversely, let κ be an equivalence. Then |P| := κ⁻¹ P. And U reflects equi
 
 Let W be a family of arrows of C. An arrow c → y of C[W⁻¹] should be a class of pairs c ← c′ → y, with c′ → c in W.
 
-**Data for c:** an object N with a map s : N → C such that s sends all arrows of N to W, |N| ≃ ⊤, and N has a point over c. *Example:* N is the category of all c′ → c in W with W-arrows between them. It has the terminal object 1_c.
+**Data for c:** an object N with a map s : N → C such that s sends all arrows of N to arrows that become invertible in C[W⁻¹], |N| ≃ ⊤, and N has a point over c. *Example:* N is the category of all w : c′ → c in W, with the arrows v of C over c between them. From w v ≡ w′ one sees that v becomes invertible. N has the terminal object 1_c.
 
 **The family.** Let H be the fibration over C that is free on s ↓ C with its vertical cells (n, f s(v)) → (n′, f), for v : n → n′ in N, made invertible. It is an initial model with transport data. Its elements over y are the pairs (n, s(n) → y), up to arrows of N.
 
@@ -87,11 +87,21 @@ Let W be a family of arrows of C. An arrow c → y of C[W⁻¹] should be a clas
 *Proof.* By the hypothesis and (DESC) at ≡, H comes from a fibration over C[W⁻¹]. By the encode–decode lemma it is enough that maps H → F′, for a fibration F′ over C whose transports along W are equivalences, are the points of F′_c.
 1. s ↓ C is free on s, so maps s ↓ C → F′ are maps z : N → F′ over s.
 2. Such a map makes the vertical cells invertible exactly when z_{n′} ≡ s(v)·z_n for all v : n → n′ in N.
-3. The pullback of F′ to N has invertible transports, since s sends arrows to W. By (DESC) at ≡ it comes from |N| ≃ ⊤. So it is the constant family F′_c, and the z of step 2 are the constant ones, that is, the points of F′_c. ∎
+3. The pullback of F′ to N has invertible transports, since s sends arrows to arrows that F′ inverts. By (DESC) at ≡ it comes from |N| ≃ ⊤. So it is the constant family F′_c, and the z of step 2 are the constant ones, that is, the points of F′_c. ∎
 
 This is the form of the calculus of fractions in Cisinski's book *Higher Categories and Homotopical Algebra*, §7.2, as I remember it. There the condition is also that the colimit formula sends W to equivalences.
 
-**The condition in practice.** For 1-categories it is what the Ore conditions are for: they let a pair c ← c′ → y′ be pulled back along y → y′ in W. I have not written this proof with the present definitions. For the derived category, N is the category of quasi-isomorphisms to c.
+**The Ore conditions give the hypothesis, for 1-categories.** Let C be a 1-category, and take C[W⁻¹] as a 1-category too, so that only families of sets F′ occur. Suppose W contains identities and composites, and:
+- (O1) for t : y → y′ in W and h : c′ → y′ there are v : c″ → c′ in W and k : c″ → y with t k ≡ h v;
+- (O2) if t f ≡ t g for f, g : c′ → y and t in W, then f v ≡ g v for some v in W.
+
+Then H_y may be taken to be the set of pairs (w : c′ → c in W, f : c′ → y), where (w, f) ~ (w v, f v) whenever w v is in W. By (O1) and (O2), two pairs are related iff they agree after one such step on each side. Let t : y → y′ be in W. The transport is (w, f) ↦ (w, t f).
+- *Surjective.* Given (w, h) over y′, take v, k from (O1). Then (w, h) ~ (w v, h v) ≡ (w v, t k).
+- *Injective.* If (w, t f) ~ (w₁, t f₁), pass to a common w₂ with t f v ≡ t f₁ v₁. By (O2) f v and f₁ v₁ agree after one more step. So (w, f) ~ (w₁, f₁).
+
+A map of sets that is injective and surjective is an equivalence, with effective quotients (`descent-and-what-it-gives.md` §4.10). ∎ *Example:* for the derived category, C is the homotopy category of complexes and W the quasi-isomorphisms, and (O1), (O2) are the usual arguments with cones.
+
+*Not covered:* that the same H computes the homs of C[W⁻¹] as an (∞,1)-category. This is true, and it needs that a filtered colimit of sets is a set.
 
 *That H_y is the localisation of the fibre of s ↓ C at y* is fibrewise localisation, `universe-classifiers-higher.md` §3.2. Theorem 3 does not use it. A user who computes H_y does.
 
@@ -107,5 +117,5 @@ An adjunction, given as an equivalence L ↓ D ≃ C ↓ R over C × D, has all 
 | §3, step 2: K is an object of the kernel | B⁻ is the cartesian form of the classifier |
 | Proposition 1: maps W → EM | the restriction along j is a family of representables over W × C |
 | Theorem 3, step 3 | that |N| ≃ ⊤ gives constancy |
-| The two citations in §1 and the one in §5 | from memory |
-| *Not done:* Ore conditions give the hypothesis of Theorem 3; Kleisli object from T, η, μ for an n-category; split simplicial objects | this thread, if the rows are accepted |
+| The citation in §5 | from memory |
+| *Not done, and no row needs it:* Beck's theorem through split simplicial objects. The functor n ↦ L Tⁿ x on the simplex category has infinitely many coherences, and it has to come from a universal property | recorded here |

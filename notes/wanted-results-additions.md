@@ -50,7 +50,7 @@
 |---|---|---|
 | Homs of C[W⁻¹] | zigzags | **Yes**, as an initial model: the free family over C on one element whose transport along W is invertible. Encode–decode with (DESC) at ≡ |
 | Homs when W has a reflection L | sheafification, localisation at a prime | **Yes**: Hom(c, U L c′), because C[W⁻¹] ≃ the reflective subcategory, by the two universal properties |
-| Calculus of fractions | the derived category | **Yes**, if W acts on fractions by equivalences, `monads-and-fractions.md` §5. Not done: that the Ore conditions give this |
+| Calculus of fractions | the derived category | **Yes**, if W acts on fractions by equivalences, `monads-and-fractions.md` §5. For 1-categories the Ore conditions give this |
 | Localisation commutes with finite products | | **Yes**: – × A has a right adjoint |
 
 ## Not proposed
@@ -61,6 +61,4 @@ Presentable or compactly generated ω-categories, accessibility, and the adjoint
 
 | Gap | Owner |
 |---|---|
-| From T, η, μ with finitely many laws to the Kleisli object; Beck with split simplicial objects | this thread |
-| Ore conditions give the hypothesis of Theorem 3 of `monads-and-fractions.md` | this thread |
-| Total object as a lax colimit over a general base | "Extend classifiers and fibration colimits", as part of (U) |
+| None open. The total object of a family is the lax colimit of its fibres with the mixed cells inverted: `universality-new-kernel.md` §5, unchecked | "Extend classifiers and fibration colimits" |

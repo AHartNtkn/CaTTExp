@@ -160,7 +160,7 @@ The full sub-objects have the cells of dimension 1 and 2 of the whole objects. S
 
 ### 3.2 The same for whole objects
 
-*Added after the reading of §3.1, **unread**.* C is a 2-category and A any object. Let **Lax(A, C)ʳ** have the maps A → C as objects and the lax transformations whose components are right adjoints as arrows, and let **Oplax(A, C)ˡ** have the oplax transformations whose components are left adjoints. Here both are (∞,1)-categories: their 2-cells are the invertible modifications.
+*Read (`reviews/mates-as-an-equivalence-check-2026-12-23.md`): it holds, given that the E_m of step 2 form one family over Δ. That is still to be shown (N-1 there, with a route).* C is a 2-category and A any object. Let **Lax(A, C)ʳ** have the maps A → C as objects and the lax transformations whose components are right adjoints as arrows, and let **Oplax(A, C)ˡ** have the oplax transformations whose components are left adjoints. Here both are (∞,1)-categories: their 2-cells are the invertible modifications.
 
 > **Theorem 14.** Lax(A, C)ʳ ≃ (Oplax(A, C)ˡ)ᵒᵖ, by the identity on objects and the adjoint of each component on arrows.
 

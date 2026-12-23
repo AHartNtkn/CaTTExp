@@ -100,5 +100,5 @@ The spec reads the relative mark (`rel(p; e)`) at the last gap only, so this for
 
 | Item | Owner |
 |---|---|
-| (GLB) cut down to (GLB-Σ) on the left, 𝔻 → ℕ and the globe-restricted derived forms removed (spec §§3.9, 8.1, sheet) | "Rewrite the kernel summary sheet" |
+| (GLB) cut down to (GLB-Σ) on the left, 𝔻 → ℕ and the globe-restricted derived forms removed (spec §§3.9, 8.1, sheet): **done 2026-12-23** | "Rewrite the kernel summary sheet" |
 | The relative form, if `rel` is read at every gap | "Derive groupoid marks from the core" |

@@ -404,9 +404,9 @@ Coherence insertion, tactics and every other producer of kernel terms are untrus
 | §8: multimaps, planar substitution | yes | yes |
 | §8: (SLOT-coh) | at dimension 2, without cells in the context | no |
 | §8: (SLOT-coh⊗), gap marks, (A1), (C1′), (a′) | no | no |
-| §9: `trunc n` | no | accepted from its own decision procedure, without a term |
+| §9: `trunc n` | no | a filler term at every use: the declared one, or one built from it (T-lim at n ≤ −1, T-cum from registered lemmas); every other derived case is refused. A coherence head's substitution does not keep the filler |
 
-The native checker also accepts formers and cells that are not in the kernel: sub-objects on invertible cells (SUB), and separate inverses and η for some comparison cells.
+Beyond the kernel, the native checker still decides object marks by a judgment and reads them in (OBJ-k) and (OBJ-seg) (row §4 above), and drops a coherence head's `trunc n` filler from its substitution (`checker/README.md`, "What the checker accepts beyond the kernel"). SUB, the separate inverses and η, the (T-init) clause and the truncation witness atoms are gone from it.
 
 ## 11. Derived rules and definitions (not part of the kernel)
 

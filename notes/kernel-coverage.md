@@ -23,11 +23,12 @@
 | §6 | first structures: (form), (lift), (unit) | inserters and equifiers; accessibility gives an initial object | P4, H5 by the relative Ran | §§9.1, 10 | yes |
 | §6 | last structures, sources X and N ×_P X, grpd_k on the carrier | colimits on carriers; N ×_P – by Loubaton Thm 3.2.3.15, steps (a), (b) | P4 with the last-structure lemma; P3 at cells | §§9.1, 10.4, 12 (no K2) | yes (PR 3243). TR lemma read (H-2) |
 | §6 | (nat), (nat-β) by contraction (PR 3488) | Yoneda in σ/Str_Δ (`rv/morphisms-by-contraction-soundness-2026-12-23`) | `contraction-nat-metatheory.md` §2 | same note §4: Yoneda in Gl, syntactic part by determination (`rv/contraction-nat-metatheory-check-2026-12-23`, K-1 to K-3) | yes
+| §6 | (unit), (unit-β) by contraction (S117) | a family over the contractible space of morphisms | `contraction-unit-metatheory.md` §2 | same note §4: transport in Gl along [τ] ⇝ h, syntactic part by determination; the algorithm's evaluation is a pointer | argued, unread |
 | §8 | (tensor) for pasting contexts (PR 3488) | Steiner 2004; Campion | `shape-form-metatheory.md` §2 | CN §17.3 for (k, j), read as `shape-form-metatheory.md` §4 | yes (`rv/shape-form-metatheory-check-2026-12-23`)
 | §6 | inputs beside the carrier: disks in a gap, and cones of operations on a list (PR 3488) | one currying each; general structures in multimaps derived (`morphisms-by-contraction.md` §7) | §4.12 (a) | §9.2 | argued
 | §6 | \|W\|, Core(Y) as the last groupoid | groupoids reflective and coreflective | P4, P8′ | §16 | yes |
 | §6 | Img with d, d′; (full), (img), (gen) | the (L, R)-factorisation; Loubaton's eso + fully faithful | P4, P8′ | §11.5 | yes, two readers |
-| §6 | D, Cell, (cells) | Θ-presheaves detect equivalences (Loubaton arXiv:2307.11931) | P8′ (PR 3115), read (H-4) | §§13, 13.1 | one reader |
+| §6 | D, Cell, (cells) | Θ-presheaves detect equivalences (Loubaton arXiv:2307.11931) | P8′ (PR 3115), read (H-4) | §§13, 13.1 | yes, two readers (`rv/cells-soundness-and-q0-prime-check-2026-12-23`) |
 | §7 | Fib(X), ℓ-form; maps of fibrations | Gepner–Heine cocartesian fibrations; `cells-and-fib-soundness.md` §4 Thm 2 | §4.9′ (a) | §62.2 row Fib; Row 2 | yes (PR 3306) |
 | §7 | **(effective)**, cocartesian, at ≡ and →, G_T(h) a plain pushout | `descent-single-rule-soundness.md` §1, Prop. E with straightening (Loubaton Thm 4.1.4.2; Prop. 4.1.3.28, Cor. 4.1.3.30); D by §61.3 | same note §2 | same note §4 (replaces CN §15) | yes (`reviews/descent-single-rule-soundness-check-2026-12-23.md`) |
 | §8 | planar trees in (coh′), composition of multimaps | Steiner, Campion; *Higher Algebra* §2.1; (higher) | P11, P2 | §9.2 | yes; (higher) once (PR 3215) |
@@ -43,6 +44,4 @@
 | Item | Owner |
 |---|---|
 | TR write-ins H-1 to H-4 (`rv/theorem-r-remaining-rows-check-2026-12-23`) | "Review the conservativity reduction proof" |
-| A second reader for (cells) soundness | requested from the coordinator |
-| Q0′ in D (`KS` §61.3 item 4) | as in S.4 |
 | Lifting an invertible θ given by inverse data, in (higher) | "Encode BREP β on cells and telescopes" |

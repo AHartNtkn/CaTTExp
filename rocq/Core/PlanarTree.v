@@ -220,8 +220,7 @@ Definition tree_extra := Generic.tree_extra view.
 
 Definition tree_rows (k : K) (ix : Data K) : option (row K) := match k with
   | rule c => coh_rows_with rule pname_eqb tree_extra tree_accept c ix
-  | mmh slot_coh => None
-  | mmh m => mm_rows mmh view m ix end.
+  | mmh m => mm_rows mmh m ix end.
 Definition tree_table : table K := {|
   term_rows := tree_rows; type_rows := fun _ _ => None;
   same_name := pname_eqb; same_name_sound := pname_eqb_sound;

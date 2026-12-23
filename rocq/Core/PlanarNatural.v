@@ -13,19 +13,18 @@ Import ListNotations.
 Local Abbreviation K := pname.
 
 Lemma pname_eqb_refl k : pname_eqb k k = true.
-Proof. destruct k as [[|[]|[]]|[n| |a b c|]]; cbn; rewrite ?Nat.eqb_refl; reflexivity. Qed.
+Proof. destruct k as [[|[]|[]]|[n| |a b c]]; cbn; rewrite ?Nat.eqb_refl; reflexivity. Qed.
 
 Section Table.
 Variables (E : K -> bool) (A : Ctx K -> Ty K -> bool).
 (* The extra heads are list heads *)
-Hypothesis E_heads : forall k, E k = true -> match k with mmh (mm_list _) | mmh mm_nil | mmh (mm_psub _ _ _) => True | _ => False end.
+Hypothesis E_heads : forall k, E k = true -> match k with mmh _ => True | _ => False end.
 (* The rule has a row, so no definition has the name of the plain coherence *)
 Hypothesis some_row : { ix & { r | coh_rows_with rule pname_eqb E A plain_name ix = Some r } }.
 Definition ptable : table K := {|
   term_rows := fun k ix => match k with
     | rule c => coh_rows_with rule pname_eqb E A c ix
-    | mmh slot_coh => None
-    | mmh m => mm_rows mmh view m ix end;
+    | mmh m => mm_rows mmh m ix end;
   type_rows := fun _ _ => None; same_name := pname_eqb; same_name_sound := pname_eqb_sound;
   pasting := is_pasting; coherence_case := gray_coherence; operation_case := gray_operation |}.
 
@@ -82,13 +81,13 @@ Proof.
       * intros ix'. destruct some_row as [iy [r' here]]. cbn [term_rows with_definitions]. now rewrite (proj1 apart (rule plain_name) iy r' here).
       * intros k ix' r' s e here length.
         assert (base : term_rows K ptable k ix' = Some r').
-        { pose proof (E_heads k e) as hk. destruct k as [c'|[n| |a b c'|]]; try contradiction; cbn [term_rows with_definitions] in here;
+        { pose proof (E_heads k e) as hk. destruct k as [c'|[n| |a b c']]; try contradiction; cbn [term_rows with_definitions] in here;
             [rewrite (list_free defs apart) in here|rewrite (nil_free defs apart) in here|rewrite (psub_free defs apart) in here]; exact here. }
-        pose proof (E_heads k e) as hk. destruct k as [c'|[n| |a b c'|]]; try contradiction; destruct ix'; try discriminate base;
+        pose proof (E_heads k e) as hk. destruct k as [c'|[n| |a b c']]; try contradiction; destruct ix'; try discriminate base;
           exact (map_head defs apart _ _ _ base length).
       * exact found.
       * exact all.
-    + destruct mm as [n| |a b c|]; cbn [term_rows ptable mm_rows] in found |- *; [..|discriminate];
+    + destruct mm as [n| |a b c]; cbn [term_rows ptable mm_rows] in found |- *;
         destruct ix; try discriminate; injection found as <-; unfold map_row; cbn [premises arity result map map_data].
       * cbn [map_ctx map_ty]. now rewrite (stars_fixed defs).
       * reflexivity.
@@ -101,8 +100,8 @@ Proof.
 Qed.
 End Table.
 
-Lemma extra_heads k : extra k = true -> match k with mmh (mm_list _) | mmh mm_nil | mmh (mm_psub _ _ _) => True | _ => False end.
-Proof. destruct k as [|[]]; cbn; try discriminate; auto. Qed.
+Lemma extra_heads k : extra k = true -> match k with mmh _ => True | _ => False end.
+Proof. destruct k; cbn; try discriminate; auto. Qed.
 Definition refl_ix : Data K :=
   index (extend empty star) (eqv star (var 0) (var 0)) (extend empty star) (eqv star (var 0) (var 0)) (sub_extend sub_empty (var 0)).
 Theorem planar_table_natural : natural planar_table.

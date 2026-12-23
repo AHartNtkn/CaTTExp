@@ -183,7 +183,7 @@ The alternatives are compared in `notes/kernel-without-marks.md` §5.
 - *A free-standing invertible arrow, built from the other formers.* This is circular, because the universal properties of those formers are stated with invertible cells.
 - *A type ≡ with its own rules* for reflexivity, induction and each source of invertible cells. That is a longer list, and all of it follows from the coherence rule and (eqv).
 
-For statements that do not mention invertibility, these forms prove the same (`notes/kernel-without-marks-rules.md`, Theorem 5.1).
+For statements that do not mention invertibility, these forms prove the same (`notes/kernel-without-marks-rules.md`, Theorem 5.1). One condition remains: a fibration structure that is assumed in a context has to be one on a variable map, and not on a composite term.
 
 ## 3.8 Limits of the rules
 

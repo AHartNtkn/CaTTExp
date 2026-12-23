@@ -28,8 +28,9 @@
 
    The second form takes A up to a pattern: A[κ] = A₀[ρ] for (Θ, A₀) accepted by
    the first. A may then contain any former. Here Δ has a mark on each cell to
-   contract, because cells of type ≡ may also stay. The marked cells go in the same computed
-   order. That this order is no restriction is proved for the first form only. Its comparison cell, (coh-β), says
+   contract, because cells of type ≡ may also stay. The marked cells go in the same
+   computed order, and that this order is no restriction is not proved there. The
+   comparison cell of the second form, (coh-β), says
    that at κ the term is the pattern's. *)
 From Stdlib Require Import Arith.PeanoNat Bool.Bool Lists.List.
 From CaTTExp Require Import Core.Syntax Core.Typing Core.Cells Core.Side.
@@ -187,7 +188,7 @@ Definition via_ix D ls A G0 P B b r : Data K := d_ctx D ls (d_ty A (d_ctx G0 [] 
    every entry of Γ₀ is the value of κ at one entry of Δ, so the premise on κ
    fixes its type. *)
 (* The condition on (Γ₀, A₀) of the first form, and the heads allowed in Δ, Γ₀
-   and A besides coherences. [coh_rows_with] takes both as parameters, so that a planar context can use its own (Core/PlanarCoh.v);
+   and A besides coherences. [coh_rows_with] takes both as parameters, so that a planar context can use its own (Core/PlanarRule.v, Core/PlanarTree.v);
    [coh_rows] is the globular one. *)
 Definition globular_accept (G0 : Ctx K) (A0 : Ty K) : bool := pure_ctx G0 && (is_pasting G0 && side G0 A0).
 Definition coh_rows_with (extra : K -> bool) (accept : Ctx K -> Ty K -> bool) (k : coh_name) (ix : Data K) : option (row K) := match k, ix with

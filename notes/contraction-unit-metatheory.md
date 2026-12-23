@@ -1,0 +1,64 @@
+# Metatheory rows for (unit) in the contraction form
+
+*2026-12-23, thread "Review the conservativity reduction proof", at the coordinator's request (ledger S117). Argument level, **unread**. The rule is `morphisms-by-contraction.md` §9, and it is on the sheet (`spec/kernel-summary.md` §6). Its background is `reviews/unit-by-contraction-attack-2026-12-23.md`. "Check kernel derivations and decidability" reads the rule itself. This note is the companion of `contraction-nat-metatheory.md`.*
+
+```
+(unit)     p : C[[τ]]     ⟹   p⦃h⦄ : C        for the generic h : υ → τ (Δ first) or h : τ → υ (Δ last)
+(unit-β)                  ⟹   p⦃[τ]⦄ ≡ p
+           τ a structure of Δ over Γ,  C any type over Γ, h of multimaps or of cells between them
+```
+
+## 0. Result
+
+**Each row is the row of (coh′) and (coh-β), with the space of morphisms in place of the based path space.** That space is contractible in every model the theorems use, and this is the only input. There is no condition on C, because restricting a family of any variance along an equivalence of bases is an equivalence. For (nat) the base was a coslice with an initial object, which is not contractible, and that is why (nat) needs a covariant target.
+
+Write M(τ) for the morphisms between υ and τ, in the direction of the rule, with all their cells.
+- **M(τ) is contractible.** That is what "υ is initial (first) or terminal (last)" means in an (∞, ω)-category: the hom is equivalent to the point, so all of its cells are invertible and every cell type in it is inhabited uniquely up to a contractible choice.
+
+| Row | Replaces | Content |
+|---|---|---|
+| **Soundness** in C and D | (unit) in the §6 first and last rows of `kernel-soundness.md` S.2, which held only at carriers (S117) | a family over a contractible M has a section with a given value at [τ], unique up to a contractible choice (§1) |
+| **Theorem R** | (unit) in P4 (first) and in P4 with the last-structure lemma (`theorem-r-proof.md` §4.4, S.3) | P10's package with base M_{J′}(τ), contractible in 𝒱^{J′} for every shape J′ by P4. (unit-β) is the comp of P10 (§2) |
+| **T5, Gl^J** | the (unit) part of the §6 rows of `kernel-soundness.md` §62 | the same package, with M contractible in Gl^{J′} by H5 there. No new input (§3) |
+| **Canonicity** | (unit) in the glued first and last structures (`canonicity-new-kernel-assembled.md` §§10, 14.1, 17) | the value is the transport of p along the path [τ] ⇝ h in M_Gl. Its syntactic part is p⦃h⦄ (§4) |
+
+*Why no translation route.* For (nat) both forms were sound, and `contraction-nat-metatheory.md` §1 moved the rows across. The old (unit) had no complete statement at entries other than the carriers (S117), so there is no sound old row to translate from. The rows here are direct.
+
+## 1. Soundness in C and D
+
+- **Data.** Γ, a structure τ of Δ over Γ, and the family C over Γ, M(τ), with the value p at [τ].
+- **Value.** M(τ) ≃ ⊤, by the universal property. So restriction to the point [τ], from sections of C over M(τ) to elements of C([τ]), is an equivalence. This holds for C of any variance: C is a functor out of the category of contexts over Γ, M(τ) and C([τ]) its restriction along ⊤ → M(τ), which is an equivalence. p⦃h⦄ is the section with value p, at h. (unit-β) is the identification of its value at [τ] with p.
+- **In D.** D is C° (`kernel-soundness.md` D1). It exchanges first and last, and M(τ) of a first structure becomes that of the dual last one. So the row is the same.
+- **Inputs beside the carrier.** Here h = (f, θ), as in `morphisms-by-contraction.md` §9. The space of such pairs is the fibre of the currying equivalence over α or σ (`kernel-soundness.md` S.2, inputs beside the carrier, read in `reviews/tensor-and-inputs-rows-check-2026-12-23.md`), so it is contractible too. The row is the same.
+
+## 2. Theorem R
+
+The package of (coh′) is P10 (`theorem-r-proof.md` §4.1, "the general form"): an iterated based path space, contractible, and families invariant under paths. Here the base is M_{J′}(τ), for a shape J′.
+
+- **Data.** At a shape J′: Γ's value, τ a J′-structure of Δ in 𝒱^{J′}, and h ∈ M_{J′}(τ), a morphism of J′-structures between υ_{J′} and τ. Also the values of the ends of C.
+- **M_{J′}(τ) is contractible.** υ_{J′} is the initial (or terminal) Δ-structure in 𝒱^{J′}, by P4 (first, with H5 by the relative Ran of Lemma 1.2) or by P4 with the last-structure lemma. This is the same P4 that gives (form) and (lift). It holds at every J′, including J′ = J × Λⁿ. So a Λ-family of h's is an arrow in a contractible space, and the variance of C along Λ never enters.
+- **Solutions.** A triple (γ, c, ι): a path γ : [τ] ⇝ h in M_{J′}(τ), an element c of C at h, and ι : c ≃ γ_* p. The space of (c, ι) for a fixed γ is contractible, and so is the space of γ. *(S-contr)* holds.
+- **(S-face), (S-deg).** The data and the solutions restrict along faces and projections, since M, C and the transport do (P4's values are natural in J′, and the ends of C are by Theorem R for those terms).
+- **(unit-β).** On the data with h ≡ [τ], prescribe γ := the constant path and (c, ι) := (p, id). These data are closed under faces and projections, so the relative Lemma S extends the choice. Then p⦃[τ]⦄ has the value p, and unitβ is the degenerate cell. This is "comp of P10: the path is constant", the (coh-β) row of S.3.
+- **What drops out.** P4 at present also carries "model-morphism cells" for (unit), with a uniqueness clause at carriers only. That clause goes. The cells of [τ] ≡ h at every entry are items 2 and 3 of `morphisms-by-contraction.md` §9, so they are instances of this package.
+
+## 3. T5 in Gl^{(J)}
+
+The package of §2 in Gl^{(J′)} needs:
+- υ initial (first) or terminal (last) in the Δ-structures of Gl^{(J′)}. This is H5 for Gl^J (`kernel-soundness.md` §62, with existence of glued last structures by presentability of the fibre, `canonicity-new-kernel-assembled.md` §§10.4, 10.6). So M_Gl(τ) is contractible;
+- the ends of C natural, which is the relative Theorem R in Gl for those terms;
+- nothing about C's variance.
+
+So the row is H5 together with the package of §2. **No new input.**
+
+## 4. Canonicity
+
+- **In Gl.** The value of p⦃h⦄ is the transport of p along the path [τ] ⇝ h in M_Gl(τ), in the glued family C_Gl. Its syntactic part is ≡ p⦃h⦄ by determination in 𝒮 (item 1 of §9). Its C-part is the transport in the C-part of C_Gl. That C-part is a transport along [τ]_C ⇝ h_C in M_C only when the structure is glued componentwise (first structures, and last ones whose glued terminal object is componentwise). For a last structure the glued terminal object is (P, U_syn, x) with P over G(U_syn), and the transport lives in P. This is the lesson of K-1 for (nat). Canonicity reads C-parts only at free shapes, so nothing downstream changes.
+- **The cells of [τ] ≡ h.** They are p⦃h⦄ at p := refl, so they are covered by this row. This also covers the clash list of `canonicity-new-kernel-assembled.md` §14.1 (fl-unit) and the flc-unit row of §17: each becomes the instance of (unit) at C := (the lift ≡ h) with p := refl, and its uniqueness is determination.
+- **The algorithm (a pointer for `canonicity-algorithm.md`, not checked here).** At a closed h the evaluator has to compute p⦃h⦄. When C does not mention h it may use p⦃h⦄ ≡ p (determination). In general, the strength argument of §9 gives a body: build the cell k : [τ] ≡ h entry by entry, then contract k by (coh′), moving p along the (coh-β) cells. At a closed h the cell k is computed on canonical elements. For a first structure these are constructor words, and k is built by recursion on the word from the cells h_e. For a last structure an element is observed, and k is built on each observation, so only to a finite depth for a closed observation. This is the old uniqueness program. It leaves the checker's trusted text but stays in the evaluator. It needs the condition of §7.6 (a) that canonical elements of υ_X are constructor words, or observations for last structures. Owner: the algorithm's author, like K-3 for (nat).
+
+## 5. What changes elsewhere
+
+- `kernel-soundness.md` S.2: in the §6 first and last rows, the clause for (unit) points to §1 here. The note on S117 ("(unit) at entries other than the carriers is open on the sheet") is closed by the rule.
+- `theorem-r-proof.md` S.3: a row for (unit), (unit-β) by contraction points to §2. P4's (unit) clause becomes "(form) and (lift); (unit) is P10 over M".
+- `kernel-coverage.md`: a row like the (nat) one.

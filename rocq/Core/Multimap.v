@@ -1,4 +1,4 @@
-(* Chapter 8's multimaps and (SLOT-coh) for unlabelled planar contexts, as
+(* Chapter 8's multimaps, and the reading of planar trees that (SLOT-coh) used, as
    rows of a table of the kernel without marks (port part N9, first step;
    from Kernel/Multimap.v and Kernel/SlotCoh.v).
 
@@ -7,39 +7,38 @@
    - [mm_list n] is the list former ⟪S₁ … S_{n+2}⟫. A list of one object is
      that object, so a singleton list is never formed. [mm_nil] is the empty
      list ⟪⟫, so a nullary multimap ( ▸ Z) is a term of type ⟪⟫ → Z. The list
-     objects are an encoding of the multimap judgment: they occur as sources
-     of multimap types only.
+     objects are an encoding of the multimap judgment, meant to occur as
+     sources of multimap types only. That is intent: nothing in the rows
+     enforces it, and a list object can be typed as an object anywhere.
    - [mm_psub a b c] is planar substitution at a slot: from f : ⟪L₁, X, L₂⟫ → Z
      and g : ⟪Φ⟫ → X, with |L₁| = a, |Φ| = b + 1 and |L₂| = c, it gives
      ⟪L₁, Φ, L₂⟫ → Z. It is a head and not a judgmental operation (spec ch. 8,
      §8.1).
-   - [slot_coh] is (SLOT-coh) over a planar context with object entries and
-     node entries only, at a cell type s ⇒ t between two multimaps
-     (dimension 2). Its side condition decides equality in the free planar
-     multicategory on the context: a face denotes a planar tree, written as
-     its preorder list of tokens. Both faces must use every node, and every
-     object must occur in a node's type or in the type.
+   - [slot_side] is the side condition that (SLOT-coh) had, over a planar
+     context with object entries and node entries only, at a cell type s ⇒ t
+     between two multimaps (dimension 2). It decides equality in the free
+     planar multicategory on the context: a face denotes a planar tree,
+     written as its preorder list of tokens. Both faces must use every node,
+     and every object must occur in a node's type or in the type. It is no
+     longer a row of its own: Core/PlanarRule.v uses it inside the one
+     coherence rule, and Core/PlanarTree.v reads trees its own way.
 
-   Not here yet, and refused by the rows (sound): labelled cell variables of
-   the planar context (the `inv` clause, which needs the entries of Inv),
-   directed cells on the spine, dimensions above 2, (SLOT-coh) heads inside
-   faces, gaps and |c| at a gap, mix(P|Q) = Inv(□_t). Multimap types as
-   the motive of induction are not in Core/ContractInduction.v either. *)
+   Not here yet: gaps and |c| at a gap, mix(P|Q) = Inv(□_t). Multimap types
+   as the motive of induction are not in Core/ContractInduction.v either. *)
 From Stdlib Require Import Arith.PeanoNat Bool.Bool Lists.List Lia.
 From CaTTExp Require Import Core.Syntax Core.Typing Core.CellsTyped.
 Import ListNotations.
 
-Inductive mm_name := mm_list (n : nat) | mm_nil | mm_psub (a b c : nat) | slot_coh.
+Inductive mm_name := mm_list (n : nat) | mm_nil | mm_psub (a b c : nat).
 Definition mm_eqb x y := match x, y with
   | mm_list n, mm_list m => Nat.eqb n m
   | mm_nil, mm_nil => true
   | mm_psub a b c, mm_psub a' b' c' => Nat.eqb a a' && (Nat.eqb b b' && Nat.eqb c c')
-  | slot_coh, slot_coh => true
   | _, _ => false end.
 Lemma mm_eqb_sound x y : mm_eqb x y = true -> x = y.
 Proof.
   destruct x, y; cbn [mm_eqb]; try discriminate; rewrite ?andb_true_iff, ?Nat.eqb_eq;
-    [intros ->| |intros (-> & -> & ->)|]; reflexivity.
+    [intros ->| |intros (-> & -> & ->)]; reflexivity.
 Qed.
 Lemma mm_eqb_refl x : mm_eqb x x = true.
 Proof. destruct x; cbn [mm_eqb]; now rewrite ?Nat.eqb_refl. Qed.
@@ -189,15 +188,13 @@ Definition mm_rows (p : mm_name) (ix : Data K) : option (row K) := match p, ix w
   | mm_list n, d_nil => Some {| premises := []; arity := stars (S (S n)); result := star |}
   | mm_nil, d_nil => Some {| premises := []; arity := empty; result := star |}
   | mm_psub a b c, d_nil => Some {| premises := []; arity := psub_arity a b c; result := psub_result a b c |}
-  | slot_coh, d_ctx G [] (d_ty A d_nil) =>
-      if slot_side G A then Some {| premises := [is_ty G A]; arity := G; result := A |} else None
   | _, _ => None end.
 End Multimap.
 
 (* ---- The results are well formed, in every table that has these rows ---- *)
 Section Typed.
 Context {K : Type} (T : table K) (mm : mm_name -> K) (view : K -> option mm_name).
-Hypothesis has_mm : forall p ix, term_rows K T (mm p) ix = mm_rows mm view p ix.
+Hypothesis has_mm : forall p ix, term_rows K T (mm p) ix = mm_rows mm p ix.
 
 Local Abbreviation ok_ctx := (ok_ctx K T). Local Abbreviation ok_ty := (ok_ty K T).
 Local Abbreviation ok_tm := (ok_tm K T). Local Abbreviation ok_sub := (ok_sub K T).
@@ -301,12 +298,4 @@ Proof.
     [rewrite has_mm; reflexivity|exact ty|exact wf|constructor|exact args|reflexivity].
 Qed.
 
-(* (SLOT-coh) in any context: an accepted type over a well-formed planar context *)
-Theorem slot_ok G P A (s : Sub K) : slot_side view P A = true -> ok_ctx P -> ok_ty P A -> ok_sub G s P ->
-  ok_tm G (former (mm slot_coh) (d_ctx P [] (d_ty A d_nil)) s) (subst_ty A s).
-Proof.
-  intros side wf ty args.
-  eapply (by_row T G _ _ {| premises := [is_ty P A]; arity := P; result := A |});
-    [rewrite has_mm; cbn [mm_rows]; now rewrite side|exact ty|exact wf|repeat constructor; assumption|exact args|reflexivity].
-Qed.
 End Typed.

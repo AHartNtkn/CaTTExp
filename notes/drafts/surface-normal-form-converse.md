@@ -1,14 +1,14 @@
 # Words that are ≈ have one normal form
 
-Status: argued in full on paper. Not read by anyone else, and not machine-checked. It closes the part of `surface-faithfulness.md` §6 item 1 that is left, if it holds. With `read_equal` in `rocq/Core/SortedSurface.v` it says that comparing normal forms decides ≈ between typed words of one sort. So a refusal by comparing normal forms is then right as well.
+Status: argued in full on paper and read once (`reviews/surface-normal-form-converse-check-2026-12-23.md`: the theorem holds, and the two gaps it found are closed here). Not machine-checked. It closes the part of `surface-faithfulness.md` §6 item 1 that is left on paper. With `read_equal` in `rocq/Core/SortedSurface.v` it says that comparing normal forms decides ≈ between typed words of one sort. So a refusal by comparing normal forms is then right as well.
 
 > **Theorem.** Let Γ be a context of T_≈, and v, w words over Γ (`word` in `Core/SortedWords.v`). If v ≈ w in T_≈, then v and w have the same normal form.
 
-The setting is that of `rocq/Core/SurfaceTheory.v` and `SurfaceClauses.v`: steps, chains of typed expressions, and the levels Q₀ = ∅, Q_{n+1} = the clauses with typing and ≈ over Q_n. The table is any table in which a row of the coherence rule, first form (`plain`) or second form (`via`), at the index (D, A, …) has arity D and result A, and has the premise that A is a type over D. The other rows are arbitrary, and (coh-β), `via_name true`, is one of them.
+The setting is that of `rocq/Core/SurfaceTheory.v` and `SurfaceClauses.v`: steps, chains of typed expressions, and the levels Q₀ = ∅, Q_{n+1} = the clauses with typing and ≈ over Q_n. The table is any table in which a row of the coherence rule, first form (`plain`) or second form (`via`), at the index (D, A, …) has arity D and result A, and has the premise that A is a type over D. The other rows are arbitrary, except that every row's result is a type over its arity, which is a context. `Core/Typing.v` has this as a premise of every row (`given`). And (coh-β), `via_name true`, is one of them.
 
-**Two assumptions that the Rocq files do not make.**
-- *(G)* In the clauses for words, `clause_word` and `clause_sorted`, G is a context of T_≈ at the level below. The note asks for this. The Rocq clauses do not, and need this premise added.
-- *(V)* `same_value` in clause (i′) is a parameter. The theorem needs that related terms have the same value in §2, in every environment that fits G. For V_∞ this holds: V_∞ is the free algebra with (A), (U), (D₀) and (ii) as equations, and §3–§5 show that the values satisfy these.
+**Two assumptions.**
+- *(G)* In the clauses for words, `clause_word` and `clause_sorted`, G is a context of T_≈ at the level below. The note asks for this.
+- *(V)* `same_value` in clause (i′) is a parameter. The theorem needs that related terms have the same value in §2, in every environment that fits G. For V_∞ it holds by freeness. V_∞D is the free algebra on D for the coherence operations with (A), (U), (D₀) and (ii) as equations. The values of §2 are an algebra for these operations, since c(D, A, –) is a function of the values of the arguments. It satisfies (A), (U) and (D₀) by Lemma 3(c), since a composite operation has the value x ∗_k y. It satisfies (ii) by induction on the derivation of the condition: once u = v in V_∞, the values of u and v agree in every fitting environment, so in the generic one, and case 1 applies. So an environment that fits D gives a map of algebras from V_∞D.
 
 **Idea.** Every raw term gets a value that no clause changes, and a word gets its normal form. The value may identify terms that are not ≈, as long as they are not both words. So the values can be much simpler than V_∞, and (P) is not used.
 
@@ -73,7 +73,7 @@ A cell is a pair c = (A, t). Say that c is at home in σ if H_σ(A) and N_σ(t, 
 
 *Proof.* τ fits D and the types of D are made of variables. So the entries of τ are the iterated faces of x and y, and x and y meet along k.
 Now induct on a + b. If a = b = k + 1, then the ends of A are the variables for the source of x and the target of y. That gives (a), and (b) holds because these are atoms with different indices. Otherwise one dimension is larger, say b > a. Then b − 1 ≥ k + 1. The ends of A are the generic composites of dimensions a and b − 1 at the entries for x and for the source of y, and for x and the target of y. The substitutions between them are made of variables of D, whose values fit. By induction (c), the ends have the values x ∗_k s(y) and x ∗_k t(y), which are the source and target of x ∗_k y. Their common type has the value of the boundary of these by induction (a). This is (a).
-For (b), take τ = γ. Then x, s(y) and t(y) are atoms of dimension ≥ 1 with three different indices. A composite of values that are not identities is not an identity, and exactly the atoms of its factors occur in its normal form, since the operations of `NormalForm.v` that make it only insert and copy whiskers around nonempty sequences. So x ∗_k s(y) contains s(y) and not t(y), and x ∗_k t(y) does not.
+For (b), take τ = γ. Then x, s(y) and t(y) are atoms of dimension ≥ 1 with three different indices. A composite of values that are not identities is not an identity, and exactly the atoms of its factors occur in its normal form, since the operations of `NormalForm.v` that make it only insert and copy whiskers around nonempty sequences. (In Rocq this is a lemma of its own: a composite of values that are not identities is not an identity, and its atoms are those of the two factors.) So x ∗_k s(y) contains s(y) and not t(y), and x ∗_k t(y) does not.
 (c): by (b), case 1 does not apply. D has the shape of case 3 and not of case 2, and by (a) the boundary is right. ∎
 
 **Lemma 4 (operations on cells).** Let a word c be one of the following, with its term at home at some sphere in σ, where σ fits a context G whose types are at home, and c is a word over G. Then c is at home, and
@@ -86,7 +86,7 @@ For (b), take τ = γ. Then x, s(y) and t(y) are atoms of dimension ≥ 1 with t
 (b) 1_d and refl_d are coherence terms over a disk with both ends the last variable. So case 1 applies, and the value is F(⟦d⟧σ, ⟦d⟧σ). As in (a), d is at home.
 (c) |d| is the coherence term over the disk whose top entry has type ≡, at the arrow between the two entries below it. These are different atoms in the generic environment, so case 2 applies, and the boundary is right. ∎
 
-*A detail for the laws.* The term and the type of join k d e do not record the k-source of e, which is replaced by the k-target of d. So a law may be stated with a second factor e′ that differs from the word e in the k-source written in its type. Then join k d e′ is literally join k d e, and the lemma is applied to e. A first factor is recorded in full. In each law the cell that stands second in one composite is recorded in full wherever its k-source matters: in associativity d stands first in join k d e, in the distribution laws a and b stand in composites along 0, which record their k-sources, and in the unit laws c is a side of the equation.
+*For the laws.* The term of join k d e does not record the k-source that is written in the type of e. This does not matter. The term of e is an argument, so it is at home at a sphere whose k-source is the k-target of d. It is a variable or a coherence term, so by Lemma 1 it has only one home. So let the value of a factor be the value of its term at its home. It does not depend on the type that a law writes for the factor, and the same factor has the same value on both sides.
 
 **Lemma 5 (clause (i), (u), (i≡)).** Let c and d be joined by `word_eq` over G, through words whose terms are at home in every environment that fits G, and let the types of G be at home in these. Then ⟦c⟧σ = ⟦d⟧σ for every σ that fits G.
 
@@ -122,11 +122,13 @@ The order of proof is S₀, T₀, S₁, T₁, ….
 
 *Clause (i′).* The same argument, with (V) in place of Lemma 5: a pure term is a variable or a coherence term.
 
-*Clause (ii), all three forms.* t is a coherence term or a `via` former at (D, l → r) or (D, l ≡ r) with arguments s, u is the identity 1_l[s] or refl_l[s], and l ≈ r at A over D at the level n − 1. The term t is typed over D in T at the identity substitution, so D is a context of T and hence of T_≈. t is at home at p, so p = (⟦l⟧τ q, ⟦r⟧τ q), where τ = ⟦s⟧^D σ fits D and q = ⟦A⟧τ. By (≈_{n−1}), p = (l′, l′) for some l′.
+*Clause (ii), the three forms of the Rocq files*, for CaTT's rule, `plain` and `via`. t is a coherence term or a `via` former at (D, l → r) or (D, l ≡ r) with arguments s, u is the identity 1_l[s] or refl_l[s], and l ≈ r at A over D at the level n − 1. The term t is typed over D in T at the identity substitution, so D is a context of T and hence of T_≈. t is at home at p, so p = (⟦l⟧τ q, ⟦r⟧τ q), where τ = ⟦s⟧^D σ fits D and q = ⟦A⟧τ. By (≈_{n−1}), p = (l′, l′) for some l′.
   - *The value of t is id_{l′}.* For `via` it is F(p). For the other two, (≈_{n−1}) in the generic environment of D shows that case 1 applies, so the value is F(⟦l → r⟧τ)|p = F(p).
   - *The value of u is id_{l′}.* u is a coherence term over a disk with both ends the last variable, so case 1 applies, also after s. Its value is F(q′)|p for some q′. This is F(p) whether or not q′ = p.
 
-The second form of the clause has a further condition, on the pattern. It is not used. ∎(S_n)
+*The form |coh_{Δ, l ≡ r}[s]| ≈ 1_{l[s]} of the note.* It is no clause in the Rocq files, since it follows from the others. Directly: t is a coherence term over the disk of |·|. Its last argument is coh_{Δ, l ≡ r}[s], at home since t is, and its value is id_{l′} by the argument above. The generic ends of the disk of |·| differ, so case 1 does not apply. The boundary (l′, l′) is right, so case 2 gives id_{l′}, which is the value of u.
+
+The `via` form of the clause has a further condition, on the pattern. It is not used. ∎(S_n)
 
 **(T_n) from (S_n).** By induction on the derivation.
 - *A context:* its types are at home in every fitting environment. By induction, since σ_{<i} fits G_{<i}.
@@ -147,7 +149,7 @@ The faces of the variables of Γ need not be words. The other direction, `read_e
 1. *Case 1 before cases 2 and 3.* A composite x ∗ y of loops has equal ends in many environments. Its generic ends differ, so it is not read as an identity. The test must be on the generic environment, as in condition 1 of clause (ii).
 2. *Cases 2 and 3 test the boundary in τ, not generically.* So a coherence that is no composite may get the value of one in some environments. For c : x ≡ x the inverse c⁻¹ gets the value of c. This does no harm: only the invariance of the value is used, and c⁻¹ is not a word.
 3. *Where typing on both sides is used:* in clause (i) with a variable on one side, where p = ∂v comes from the other side.
-4. *(G).* Without it the types of G need not be at home, and Lemma 5 has nothing to start from.
+4. *(G).* Without this premise the types of G need not be at home, and Lemma 5 has nothing to start from.
 5. *Condition 2 of clause (ii) is not used.* So the theorem also holds for the larger relation without it. That relation is not faithful for another reason: it makes the self-braiding trivial. This is no contradiction, because the self-braiding is not a word.
 
 ## 8. The Rocq proof
@@ -156,6 +158,6 @@ One file for each step, so that each can be reviewed alone:
 1. X and its operations, over `NormalForm.v` and `NormalFormSound.v`, with a decidable equality.
 2. Evaluation, being at home, and Lemmas 1 and 2.
 3. Lemmas 3 and 4: the generic composites.
-4. Clause (i) with (u) and (i≡): Lemma 5. This is where (G) is added to the clauses.
+4. Clause (i) with (u) and (i≡): Lemma 5. 
 5. Clause (ii) in its three forms, and (i′) from the hypothesis (V).
 6. (S_n), (T_n) and the theorem.

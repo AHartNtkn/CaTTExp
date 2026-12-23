@@ -1,6 +1,6 @@
 # The free adjunction, the enriched Yoneda lemma, condensations, and the join
 
-*2026-12-23, ledger S125, rows B5, E18, D31 and D12. "List wanted results from the literature", at the coordinator's request. By hand, argument level, **unread**. These are the rows that `remaining-literature-rows.md` §8 left open.*
+*2026-12-23, ledger S125, rows B5, E18, D31 and D12. "List wanted results from the literature", at the coordinator's request. By hand, argument level. **Read** (`reviews/last-literature-rows-reading-2026-12-23.md`): Theorems 1, 4, 8 and 12 hold; unital cones in §4 must also ask that Θ be invertible, as in Lemma 5a (F-4 there), and five one-sentence repairs are listed. These are the rows that `remaining-literature-rows.md` §8 left open.*
 
 ## 0. Outcome
 
@@ -10,6 +10,7 @@
 | E18 | **The enriched Yoneda lemma**, for every monoidal V. No colimits and no internal homs in V are needed (Theorem 4) |
 | D31 | **The Karoubi envelope for every external n** (Theorem 8). The open point about bimodules is not needed: the envelope is the full image of the splittings, and these are maps of families |
 | D12 | **The join is associative**, for all A, B, C (Theorem 12) |
+| E16, E18 | The two definitions of a V-category agree (Proposition 13), and the tensor of modules is the bar construction (Proposition 14) |
 
 No new rule.
 
@@ -206,9 +207,24 @@ In the first row M is forgotten, so there I and J are neighbours. In the second 
 
 *For cubes in place of disks* step 4 is not as direct. (cells) is derived from (cubes) at either side (sheet §11), so nothing is lost.
 
-## 5. Open items
+## 5. Two comparisons left from the enriched rows (E16, E18)
+
+> **Proposition 13 (E18).** For every groupoid S there is an object L_S with a map S → L_S that hits every object, whose homs are the categories of lists Ch(x, y), such that V-categories with objects S are the functors L_S → 𝕍 that send S to the point. For S 1-truncated, L_S ≃ ⟦⊤, S⟧ₗ. So the two definitions of `remaining-literature-rows.md` §7 agree there.
+
+*Proof.* Let Env be the category of the active arrows α : w → x, with w a chain in S and x in Δᵒᵖ. It lies over Δᵒᵖ by x. *Active* means that the map of ordinals keeps both ends, and *inert* that it is the inclusion of an interval. Every arrow of Δᵒᵖ is an inert one followed by an active one, in one way.
+1. *Env is a Segal family.* An active arrow from w to [k] cuts w into k chains. So the fibre over [k] is the product of the Ch(x_{i−1}, x_i) over S^{k+1}. Let L_S be the object of Theorem C for it.
+2. *Maps.* 𝕍 is the object of V^⊗. By Theorem E, functors L_S → 𝕍 with vertices S → ⊤ are the maps Env → V^⊗ over Δᵒᵖ that keep transports.
+3. *All arrows in place of the active ones.* Let E be the comma object Δᵒᵖ_S ↓ Δᵒᵖ of all arrows w → x. By the Yoneda theorem at a general map (`fibrations-from-cells.md` §5) maps E → V^⊗ that keep transports are maps C : Δᵒᵖ_S → V^⊗ over Δᵒᵖ, with (α : w → x) ↦ α_! C(w).
+4. Env is a reflective full subcategory of E: the reflection of α is its active part, by the factorisation. So maps out of Env are the maps out of E that invert the units of the reflection. The unit at α, with inert part ι : w → w′, goes to α′_! of the map ι_! C(w) → C(w′). So all units are inverted iff C sends lifts of inert arrows to lifts. That is the definition of a V-category.
+5. *S 1-truncated.* The homs of ⟦⊤, S⟧ₗ are the Ch(x, y), with chains put one after another as composition (Theorem 8 of `joined-cells-and-orientals.md`). So its nerve with vertices S is Env, and L_S ≃ ⟦⊤, S⟧ₗ by Lemma 1 of `opposites-and-stabilisation.md`. ∎
+
+> **Proposition 14 (E16).** Let R be the category with one object j made from a monoid X in groupoids, N a covariant and M a contravariant family of groupoids over R. Then N ⊗ M, the object ∫N ×_R ∫M with its arrows inverted, is the bar construction: the total object of [k] ↦ N_j × X₁ᵏ × M_j over Δᵒᵖ with its arrows inverted.
+
+*Proof.* Let E := ∫N ×_R ∫M. An object over j is a pair (n, m), and an arrow is an r in X₁ from (n, r m′) to (n r, m′). Every object is merely one over j. So the nerve of E with vertices N_j × M_j has as k-simplices the chains (n, r₁, …, r_k, m), that is N_j × X₁ᵏ × M_j, with the faces of the bar construction. Let G be a groupoid. Its nerve with vertices in Core(G) = G is constant. By Theorem D and Corollary 1 of `segal-families-by-modules.md`, with the vertices given, functors E → G are maps from the nerve of E to the constant family G over Δ that keep cartesian arrows. These are the maps to G from the total object of the nerve with its arrows inverted. So both sides have the same maps into groupoids. ∎
+
+## 6. Open items
 
 | Item | Owner |
 |---|---|
 | A reading of this note. The places to press: Lemma 2 (the section s, and property 4), step (ii) of Theorem 1, Lemma 5 step 1, Lemma 11(a) | asked of the coordinator |
-| Does the method of Theorem 12 give Lemma G? | "Settle the kernel mark judgment" |
+| Does the method of Theorem 12 give Lemma G? | **answered: no**, `descent-four-variances.md` §13. The method needs a comparison map built in one gap, and Lemma G's two sides have the free arrows in the opposite order |

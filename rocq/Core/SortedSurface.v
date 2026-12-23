@@ -8,7 +8,7 @@
    Surface/TwoSorts.v. So the test of the surface, comparing normal forms, accepts only words that are ≈.
 
    The relation P of one step is any one that is stable under substitution and contains the
-   clause for words ([word_clause]). The atoms are typed cells that are words, for example variables. Their ends are
+   clause for words ([word_clause]), and that G is a context of T_≈ ([G_ok]). The atoms are typed cells that are words, for example variables. Their ends are
    equal to words ([at_faces]).
 
    The proof is an induction on dimension. The composite of two cells is typed when they meet
@@ -642,7 +642,7 @@ Proof.
   rewrite all by exact le. destruct (Nat.ltb_spec k n), l; try reflexivity. now replace k with n by lia.
 Qed.
 Section UnitLaw.
-Hypothesis word_clause : forall D c d s, word_eq rule D (fun c => inhabited (SurfaceTheory.sf_tm K T P comparable D (snd c) (fst c))) c d -> sub_len s = len D -> P (subst_tm (snd c) s) (subst_tm (snd d) s).
+Hypothesis word_clause : forall D c d s, inhabited (SurfaceTheory.sf_ctx K T P comparable D) -> word_eq rule D (fun c => inhabited (SurfaceTheory.sf_tm K T P comparable D (snd c) (fst c))) c d -> sub_len s = len D -> P (subst_tm (snd c) s) (subst_tm (snd d) s).
 Context (l : bool) (m k : nat) (u : bool).
 Definition with_unit (c : cell) : cell := let e := unit_ rule u (face l k c) in if l then join_at m k c e else join_at m k e c.
 Lemma unit_law c : sorted m (fst c) = true -> k < cdim c -> 1 <= m <= S (cdim c) -> (if u then S (S k) <= m else m <= S k) -> step_tm (snd (with_unit c)) (snd c).
@@ -674,14 +674,14 @@ Proof.
   - assert (j : join rule k c0 e = join_at m k c0 e). { unfold join, join_at. cbv zeta. rewrite d0, de. rewrite (proj2 (Nat.ltb_ge _ _)) by lia. now rewrite sort_c. }
     assert (js : join_sort c0 e = m) by (unfold join_sort; rewrite d0, de, (proj2 (Nat.ltb_ge _ _)) by lia; exact sort_c).
     assert (cd : SortedWords.composable k c0 e) by (repeat split; lia).
-    pose proof (word_clause (disk m n) (join rule k c0 e) c0 s) as h. rewrite j in h. rewrite <- join_subst, at_c in h. replace (subst_tm (snd c0) s) with (snd c) in h by (rewrite <- at_c at 1; reflexivity). apply h; [|exact len_]. clear h. rewrite <- j.
+    pose proof (word_clause (disk m n) (join rule k c0 e) c0 s) as h. rewrite j in h. rewrite <- join_subst, at_c in h. replace (subst_tm (snd c0) s) with (snd c) in h by (rewrite <- at_c at 1; reflexivity). apply h; [constructor; now apply T_ctx| |exact len_]. clear h. rewrite <- j.
     apply eq_law; [now apply word_join|exact wc| |now apply typ|unfold e, f; apply law_unit_right; exact cd].
     apply typ. apply (join_typed rule T rows plain name_refl T_pasting T_coherence T_operation); auto; rewrite ?js; auto.
     intros i z small. rewrite <- tower_target by lia. unfold target. fold f. rewrite <- (ends_e false). symmetry. apply tower_source; lia.
   - assert (js : join_sort e c0 = m) by (unfold join_sort; rewrite d0, de; destruct (Nat.ltb_spec (S k) n); [exact sort_c|apply sort_e; lia]).
     assert (j : join rule k e c0 = join_at m k e c0) by (unfold join, join_at; cbv zeta; fold (join_sort e c0); now rewrite js).
     assert (cd : SortedWords.composable k e c0) by (repeat split; lia).
-    pose proof (word_clause (disk m n) (join rule k e c0) c0 s) as h. rewrite j in h. rewrite <- join_subst, at_c in h. replace (subst_tm (snd c0) s) with (snd c) in h by (rewrite <- at_c at 1; reflexivity). apply h; [|exact len_]. clear h. rewrite <- j.
+    pose proof (word_clause (disk m n) (join rule k e c0) c0 s) as h. rewrite j in h. rewrite <- join_subst, at_c in h. replace (subst_tm (snd c0) s) with (snd c) in h by (rewrite <- at_c at 1; reflexivity). apply h; [constructor; now apply T_ctx| |exact len_]. clear h. rewrite <- j.
     apply eq_law; [now apply word_join|exact wc| |now apply typ|unfold e, f; apply law_unit_left; exact cd].
     apply typ. apply (join_typed rule T rows plain name_refl T_pasting T_coherence T_operation); auto; rewrite ?js; auto.
     intros i z small. rewrite <- tower_target by lia. unfold target. rewrite ends_e. unfold f. symmetry. apply tower_source; lia.
@@ -691,7 +691,8 @@ End UnitLaw.
 (* ** Words of one sort with one normal form are equal *)
 Section Words.
 (* The clause of T_≈ for words: a pair of words over D, related by the laws through typed words, at any arguments *)
-Hypothesis word_clause : forall D c d s, word_eq rule D (fun c => inhabited (SurfaceTheory.sf_tm K T P comparable D (snd c) (fst c))) c d -> sub_len s = len D -> P (subst_tm (snd c) s) (subst_tm (snd d) s).
+Hypothesis word_clause : forall D c d s, inhabited (SurfaceTheory.sf_ctx K T P comparable D) -> word_eq rule D (fun c => inhabited (SurfaceTheory.sf_tm K T P comparable D (snd c) (fst c))) c d -> sub_len s = len D -> P (subst_tm (snd c) s) (subst_tm (snd d) s).
+Hypothesis G_ok : inhabited (SurfaceTheory.sf_ctx K T P comparable G).
 Context {Atom : Type} (at_ : Atom -> cell) (asort : Atom -> nat) (aface : bool -> Atom -> TS.word (Atom := Atom)).
 Definition adim x := cdim (at_ x).
 Hypothesis at_word : forall x, word rule G (at_ x).
@@ -882,7 +883,7 @@ Qed.
 Lemma words_step m a b : wdim a <= d -> wdim b <= d -> typed m a -> typed m b -> SortedWords.law rule (read a) (read b) -> step_tm (snd (read a)) (snd (read b)).
 Proof.
   intros la lb ta tb l. destruct (every_word a m la ta) as [[[_ [x]] _] _], (every_word b m lb tb) as [[[_ [y]] _] _]. apply step_clause.
-  rewrite <- (proj1 (proj2 (subst_ids (len G))) (snd (read a))), <- (proj1 (proj2 (subst_ids (len G))) (snd (read b))). apply (word_clause G); [|apply ids_len].
+  rewrite <- (proj1 (proj2 (subst_ids (len G))) (snd (read a))), <- (proj1 (proj2 (subst_ids (len G))) (snd (read b))). apply (word_clause G); [exact G_ok| |apply ids_len].
   apply eq_law; [exact (read_word a m la ta)|exact (read_word b m lb tb)|now constructor|now constructor|exact l].
 Qed.
 Lemma comp_parts m a b : typed m (TS.WComp a b) -> let k := pred (Nat.min (wdim a) (wdim b)) in exists ma mb, typed ma a /\ typed mb b /\ 1 <= wdim a /\ 1 <= wdim b /\

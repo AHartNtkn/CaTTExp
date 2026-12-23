@@ -277,6 +277,7 @@ What each question asked and what the answer showed is in `conjectures/README.md
 | `conjectures/retired/semistrict-surface-heads-r7.md` | a prompt on the surface over the former kernel; Theorem F≡ answers it for today's (S66) |
 | `conjectures/retired/contractible-planar-pair-operads.md` | a prompt on planar pasting contexts, never sent; (Syn-Pair) clause 1 was closed by algebraic gluing instead |
 | `conjectures/retired/pointwise-equivalences-over-a-groupoid.md` | a prompt on (W), withdrawn unsent on 2026-12-23. It described rules for fibrations that left the kernel (E28) |
+| `conjectures/retired/opetopic-structures-to-coherent-algebras.md` | a prompt on opetopic structures, withdrawn unsent on 2026-12-23. Its main questions are true in spaces (`opetopic-structures-are-algebras.md`), and the rest is in-house work (S125, H3) |
 
 ## Reviews
 

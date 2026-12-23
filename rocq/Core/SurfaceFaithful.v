@@ -12,7 +12,7 @@
 From Stdlib Require Import Arith.PeanoNat Bool.Bool Lists.List Lia.
 From CaTTExp Require Import Core.Syntax Core.Typing Core.Contract Core.ContractDeep Core.ContractOrder Core.Collapse Core.Words Core.SortedWords Core.SurfaceTheory Core.SurfaceClauses Core.SortedForms.
 From CaTTExp Require Surface.Words Surface.TwoSorts Surface.WordTerms Surface.NormalForm Surface.NormalFormSound.
-From CaTTExp Require Import Surface.Values Core.SurfaceValue Core.SurfaceSound Core.SurfaceComposites Core.SurfaceWords Core.SurfaceArrows Surface.RenameAtoms.
+From CaTTExp Require Import Surface.Values Core.SurfaceValue Core.SurfaceSound Core.SurfaceComposites Core.SurfaceWords Core.SurfaceLinear Core.SurfaceArrows Surface.RenameAtoms.
 Import ListNotations.
 Local Abbreviation goods := (Forall good).
 
@@ -87,6 +87,15 @@ Proof.
   destruct b; cbn [between]; rewrite ?value_arr, ?value_eqv, agree_snoc; apply same_value_iff, same, generic_fits.
 Qed.
 
+(* ** Clause (i) for unbiased composites *)
+Lemma bind_ids D r : fits D r -> bind D (sub_value (ids (len D)) r) = r.
+Proof.
+  assert (e : forall n, ids n = vars (K := K) (seq 0 n)) by (induction n as [|n IH]; [reflexivity|]; now rewrite seq_S, vars_snoc, <- IH).
+  intros f. rewrite e. apply (bind_vars rule_name D _ r r f); [apply length_seq|]. intros i lt. now rewrite seq_nth.
+Qed.
+Lemma over_head D A t : over K rule D A t -> head t = Some (true, D, A, ids (len D)).
+Proof. intros [->|(G0 & A0 & keep & ->)]; cbn; [reflexivity|now rewrite plain_is]. Qed.
+
 (* ** All clauses *)
 Section Level.
 Context (P : Tm K -> Tm K -> Prop) (sound : clause_sound rule_name P).
@@ -96,7 +105,7 @@ Lemma ends_agree D A l r : ok_ctx K T D -> approx K T P comparable D A l r -> fo
 Proof. intros w a e f. apply (approx_sound T rule_name rule_rows P comparable sound D A l r e); auto. now apply T_ctx. Qed.
 Theorem clauses_sound : clause_sound rule_name (clauses K T same_value rule (context_with K T comparable P) (typed_with K T comparable P) (approx K T P comparable)).
 Proof.
-  intros t u e p c g ht hu. destruct c as [G c d s [wG] eq size|D A l r s [d] rel size|G A B l r s pG pl pr [dl] [dr] same size|G c d s [wG] eq size|b D A l r G0 A0 keep s k [wD] _ rel size|b D ls A l r G0 P0 B l0 r0 p0 q s k [wD] _ rel _ size].
+  intros t u e p c g ht hu. destruct c as [G c d s [wG] eq size|D A l r s [d] rel size|G A B l r s pG pl pr [dl] [dr] same size|G c d s [wG] eq size|D A h s lin [wD] o [dt] [dw] [dw'] size|b D A l r G0 A0 keep s k [wD] _ rel size|b D ls A l r G0 P0 B l0 r0 p0 q s k [wD] _ rel _ size].
   - (* words of arrows *)
     pose proof (out_equal rule G _ _ _ eq) as eq'. rewrite !out_in in eq'. destruct (word_eq_ends rule _ _ _ _ eq') as [[wc (c' & ec & c1 & e1 & [d1])] [wd (d' & ed & d2 & e2 & [d3])]].
     assert (fulls : forall e, fits G e -> forall x, (exists c, x = out_cell c /\ exists c0, c = in_cell c0 /\ typed_with K T comparable P G (snd c0) (fst c0)) -> full e x).
@@ -124,6 +133,16 @@ Proof.
       apply (word_eq_value rule rule_name T plain_is rows plain name_refl G _ e' _ _ (fits_good rule_name _ _ f)) with (2 := eq). intros [A' c'] [d']. now apply (typed_full G).
     + apply rigid_wordy. exact (word_wordy rule rule_name T plain_is rows plain name_refl _ _ wc).
     + apply rigid_wordy. exact (word_wordy rule rule_name T plain_is rows plain name_refl _ _ wd).
+  - (* an unbiased composite over a linear pasting context *)
+    pose proof (T_ctx K T P comparable D wD) as cD. pose proof (over_head D A h o) as hh. pose proof (tree_wordy rule rule_name T plain_is rows plain name_refl D _ (proj2 (proj1 (andb_true_iff _ _) lin))) as ww.
+    apply (instance_sound D A A h (snd (tree_word K rule D (tree_of (dims D)))) s e p); auto.
+    + intros e' f. pose proof (typed_full D A h e' cD (T_tm K T P comparable D h A dt) f) as ft. pose proof (typed_full D A _ e' cD dw' f) as fw. split; [exact ft|]. split; [exact fw|]. unfold value_of. cbn [fst snd]. f_equal.
+      apply (linear_value rule rule_name T plain_is rows plain name_refl D A h (ids (len D)) lin); auto.
+      * exact (typed_ctx T rule_name rule_rows P comparable sound D cD).
+      * intros r fr. split; [exact (typed_full D _ _ r cD dw fr)|]. exact (proj2 (typed_full D A _ r cD dw' fr)).
+      * intros r fr. now apply bind_ids.
+    + right. eauto.
+    + now apply rigid_wordy.
   - (* the coherence rule, first form *)
     rewrite trivial_is in hu |- *. rewrite (unit_fill b _ e p g hu). apply (coherence_fill _ true b D A l r s e p); auto; [subst k; cbn; now rewrite plain_is|now apply ends_agree].
   - (* and second form *)

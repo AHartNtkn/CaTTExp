@@ -54,6 +54,8 @@ Proof.
   intros e f. pose proof (fits_good rule_name _ _ f) as g. apply (proj2 (flat_fits _ _)) in f. rewrite e in f. apply (proj1 (flat_fits _ _)) in f. destruct (disk_fits rule_name 1 n r f) as (x & h & d & nx). exists x. repeat split; try apply nx; auto.
   all: rewrite Forall_forall in g; destruct r as [|c r]; [discriminate|]; injection h as ->; apply (g x); now left.
 Qed.
+Lemma is_disk_tree D n : is_disk D n -> tree_of (dims D) = Leaf (2 * n).
+Proof. intros e. rewrite <- flat_dims, e, flat_dims. apply tree_disk. Qed.
 Lemma is_disk_shape D n : is_disk D n -> shape (dims D) = None.
 Proof. intros e. rewrite <- flat_dims, e, flat_dims. apply shape_disk. Qed.
 End Flat.
@@ -177,7 +179,7 @@ Proof.
   { destruct z as [p v], w as [q v']. cbn [fst snd] in *. subst p v. f_equal. unfold head_value. rewrite vw, fit_pair. unfold coherence_value.
     destruct (is_disk_fits rule_name D (S n) _ isD (generic_fits rule_name D)) as (y & _ & dy & ny & _). destruct (vA _ y ny dy) as [-> (v0 & v1 & -> & e0 & e1)]. rewrite agree_snoc.
     pose proof (proj1 ny false n ltac:(lia)) as i0. pose proof (proj1 ny true n ltac:(lia)) as i1. apply generic_entry in i0, i1. cbn [Values.face snd] in i0, i1. subst v0 v1. rewrite i0, i1.
-    rewrite leaf_differ by lia. unfold composite. destruct E as [|w' E]; [discriminate|]. injection hw as ->. rewrite (is_disk_shape D (S n) isD). apply fit_pair. }
+    rewrite leaf_differ by lia. unfold composite. rewrite (is_disk_tree D (S n) isD). cbn [eval]. pose proof (proj2 nw) as top. cbn beta in top. rewrite dw in top. rewrite top. apply fit_pair. }
   apply (argument_has D s r (2 * S n)); auto; [rewrite <- dw; apply nw|].
   pose proof (args_len _ _ _ _ ah) as [size _]. rewrite sub_value_len in size. subst s D. cbn [sub_len sub_lookup len] in *. now rewrite (proj2 (Nat.eqb_eq _ _)) by lia.
 Qed.

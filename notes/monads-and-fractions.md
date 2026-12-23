@@ -79,7 +79,7 @@ Conversely, let κ be an equivalence. Then |P| := κ⁻¹ P. And U reflects equi
 
 *Compared with Beck's theorem.* There the colimits are split coequalisers, or split simplicial objects. For a 1-category |P| is the coequaliser of L T x ⇉ L x, and it is split after R, so Theorem 2 gives Beck's theorem. For (∞,1)-categories |P| is the colimit of the simplicial object L Tⁿ x, as follows.
 
-*Theorem 2a was added on 2026-12-23 by "Rewrite the kernel summary sheet", and is **unread**.* C and E are (∞,1)-categories. A simplicial object Y of E is **split after R** if R Y extends along Δᵒᵖ → Δ_⊤ᵒᵖ, [n] ↦ [n] ⋆ ⊤, where Δ_⊤ is the category of nonempty finite ordinals and maps that keep the last element.
+*Theorem 2a was added on 2026-12-23 by "Rewrite the kernel summary sheet". It is **read** and holds (`reviews/theorem-2a-monadicity-reading-2026-12-23.md`): it is HA 4.7.3.5 with the same conditions.* C and E are (∞,1)-categories. A simplicial object Y of E is **split after R** if R Y extends along Δᵒᵖ → Δ_⊤ᵒᵖ, [n] ↦ [n] ⋆ ⊤, where Δ_⊤ is the category of nonempty finite ordinals and maps that keep the last element.
 
 > **Theorem 2a (split simplicial objects).** κ is an equivalence iff R reflects equivalences, and every simplicial object of E that is split after R has a colimit, which R keeps.
 
@@ -139,4 +139,4 @@ An adjunction, given as an equivalence L ↓ E ≃ C ↓ R over C × E, has all 
 |---|---|
 | Lemma M, and the proof of Theorem 3 | read 2026-12-23, both hold. N-1 and N-2 are written in |
 | The condition in Cisinski §7.2 | checked in the source 2026-12-23: Definitions 7.2.2 and 7.2.6, Theorem 7.2.8 |
-| Theorem 2a, Beck's theorem through split simplicial objects. The places to press: steps 2 and 3 | unread, asked of "List wanted results from the literature" |
+| Theorem 2a, Beck's theorem through split simplicial objects | done (`reviews/theorem-2a-monadicity-reading-2026-12-23.md`): it holds |

@@ -101,7 +101,7 @@ A cone can be ordered with its operations first, since they do not mention cells
 ### 5.3 What is gone from the second version
 - *The recursion on k-cells of cones,* and with it the question which name the side faces have. κ is a cell between maps, so its interchange with u is a coherence.
 - *The move along e ⊗ λ* in c ∘ f (`theorem-r-proof.md` §4.13). For g : V → W, g ; [κ, m] is compared with [g ; κ, g ; m], and no lift stands inside a type. What stays is a move along associators, between g ; (f ; p) and (g ; f) ; p (`theorem-r-proof.md` §4.13).
-- *k ≥ 2.* It follows from k = 1 with entries of every dimension (design review §1.2, unread). If that proof fails, the rule is stated for a k-cell κ, with the faces at its ends s, t given by the interchange cells of s and t with υ_r. That form is sound by the check.
+- *k ≥ 2.* It follows from k = 1 with entries of every dimension (design review §1.2; read, `reviews/cells-of-structures-check-2026-12-23.md` §6). Two facts carry the last step. The attached cell is the unique top generator of the Steiner tensor, so the two ends have the same value in 𝔉. And both ends are coherence terms over the chain, so (coh′) joins them by a cell of type ≡, along a whole sphere of such cells, one dimension at a time.
 - *First signatures* and *last structures with a carrier in a target.* The first follow by maps into cotensors. For the second nothing is claimed.
 
 ### 5.4 What it gives
@@ -120,7 +120,7 @@ A cone can be ordered with its operations first, since they do not mention cells
 ### 5.6 Proofs
 - *Soundness* [checked for the second version, and this is a case of it]. U is the pullback of U₀ and [⟦Dʲ⟧, T] over [⟦∂Dʲ⟧, T]. An arrow into U over κ is an extension of a multimap from (W, ∂(⟦D¹⟧ ⊗ ⟦Dʲ⟧)) to (W, ⟦D¹⟧ ⊗ ⟦Dʲ⟧), and the Gray tensor of two disks has one top cell.
 - *Theorem R.* The package of `theorem-r-proof.md` §4.13 at a cell entry with source X. Its data no longer contain an earlier solution, since κ is an argument.
-- *Canonicity.* One row in the gluing: the comparison ⟦D¹ ⊗ Dʲ⟧ → ⟦D¹⟧ ⊗ ⟦Dʲ⟧ is invertible if it is in C and in the syntax [sketch].
+- *Canonicity.* One row in the gluing: the comparison ⟦D¹ ⊗ Dʲ⟧ → ⟦D¹⟧ ⊗ ⟦Dʲ⟧ is invertible if it is in C and in the syntax [argued: `canonicity-new-kernel-assembled.md` §17, with the clash script, unread].
 - *Decidability.* One computation of a type by SC and one syntactic comparison [checked].
 
 ## 6. To do
@@ -128,8 +128,8 @@ A cone can be ordered with its operations first, since they do not mention cells
 | | Item | Owner |
 |---|---|---|
 | 1 | A reading of §§2, 3 and of the second version of §5 | done, `reviews/cells-of-structures-check-2026-12-23.md` |
-| 2 | A reading of §5 as it is now, and of "k = 1 is enough" (design review §1.2) | "Check kernel derivations and decidability" |
+| 2 | A reading of §5 as it is now, and of "k = 1 is enough" (design review §1.2) | done, §§5, 6 of the same check. Its one correction, on cell entries with another source, is applied in §5.2 |
 | 3 | Is the lax square derivable with descent at →? | "Settle chapter 8's multimap judgment" |
 | 4 | Theorem R §4.13 for this version | done (PR 3276): the package is P3 at the apex W ⊗ ⟦Dᵏ⟧ |
-| 5 | The row for canonicity | "Build comparison cells for closed binders" |
+| 5 | The row for canonicity | argued, `canonicity-new-kernel-assembled.md` §17 ("Settle what the surface may identify"); a reading is needed |
 | 6 | Sheet §6 and chapter 9 | this thread |

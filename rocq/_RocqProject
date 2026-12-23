@@ -169,6 +169,7 @@ Core/ContractArrange.v
 Core/ContractInduction.v
 Core/ContractInverse.v
 Core/ContractNatural.v
+Core/ContractStrict.v
 Core/ContractTable.v
 Core/ContractShapes.v
 Core/InductionEvery.v

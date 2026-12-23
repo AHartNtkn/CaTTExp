@@ -72,3 +72,9 @@ The checker now follows the sheet literally. At a covariant place S of entry j, 
 **One cleanup.** a321ac0ca adds `checker/vignettes/zz-x.ktt`, a scratch file whose one `check` (a nested Last with carriers, out of this slice) fails. `cross-check.sh` reads only `[0-9]*.ktt`, so it does no harm there, but it should be deleted before merge.
 
 P-1 is closed in the checker. The sheet question in §P-1 above, whether to adopt the structural action instead, is still with "Rewrite the kernel summary sheet". It is no longer a difference between the checker and the sheet.
+
+**Head 9e738a3e5.** `place_nat` now takes ⟨h⟩ over the shortest initial part of Δ that contains every entry S mentions. That is the sheet's new wording in §6 (PR 3938).
+
+The prefix length is 1 + the last index that S mentions. A place that mentions no carrier never reaches `place_nat`, because it takes the identity branch. zz-x.ktt is removed.
+
+All 66 vignettes pass, and so do my two-carrier tests (S mentioning Y, the later carrier, and S mentioning only X). Pass.

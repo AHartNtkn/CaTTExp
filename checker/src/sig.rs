@@ -14,8 +14,9 @@
 //! There is no entry S ≡ T between objects.
 //!
 //! This slice has (form): U at each carrier (`car(Δ; X)`) and υ at each
-//! other entry (`ups(Δ; e)`). Not yet here: covariant places that are
-//! themselves first or last structures with carriers in them, carriers over
+//! other entry (`ups(Δ; e)`). An open place may also be A\F, F/A (A fixed)
+//! or F ⊗ G with carriers in F, G (`covariant`, `place_action`). Not yet
+//! here: places that are nested signatures with carriers in them, carriers over
 //! an object (X : ⋆ over B) and extended carriers X.N, `lim` targets as
 //! notation, morphisms, (lift), (unit), (nat) and (arrow).
 
@@ -24,10 +25,20 @@ use crate::syntax::*;
 
 type R<T> = Result<T, String>;
 
+/// the morphism a whiskering is over: σ⃗, and τ⃗ and h⃗ (None: h = 1_σ)
+struct Mc {
+    b: BrepId,
+    sg: Vec<TmId>,
+    mor: Option<(Vec<TmId>, Vec<TmId>)>,
+}
+
 #[derive(Clone, Copy, PartialEq, Eq, Debug)]
 enum Place {
     Fixed,
     Carrier,
+    /// an object with carriers in it, covariantly: A\F, F/A with A fixed,
+    /// F ⊗ G (cases of ∀Δ′ and μΔ′ with carriers in their open places)
+    Nested,
 }
 
 impl Checker {
@@ -75,6 +86,9 @@ impl Checker {
                     pl.push(self.sig_place(x, &carriers).map_err(|m| format!("signature entry {}: {}", nm(j), m))?);
                 }
                 let (pin, pout) = (&pl[..ins.len()], pl[ins.len()]);
+                if last && pin.contains(&Place::Nested) {
+                    return Err(format!("signature entry {} is not last: the objects beside its carrier must be fixed", nm(j)));
+                }
                 if last {
                     let n_car = pin.iter().filter(|p| **p == Place::Carrier).count();
                     if n_car != 1 {
@@ -133,11 +147,86 @@ impl Checker {
         if !self.st.mentions_var(x, carriers) {
             return Ok(Place::Fixed);
         }
+        if self.covariant(x, carriers, carriers) {
+            return Ok(Place::Nested);
+        }
         Err(format!(
-            "the place {} mentions a carrier inside another object (covariant places that are first or last structures are not in this slice)",
+            "the place {} has a carrier in a place that is not open (a carrier may stand in A\\F and F/A at F, with A fixed, and in F ⊗ G; nested signatures with carriers are not in this slice)",
             self.pp(x)
         ))
     }
+
+    /// x is covariant in the carriers `car`: a carrier, an object that
+    /// mentions none of `all`, A\F or F/A with A fixed and F covariant, or
+    /// F ⊗ G with both covariant
+    pub(crate) fn covariant(&mut self, x: TmId, car: &[VarId], all: &[VarId]) -> bool {
+        if let Tm::Var(v) = self.st.tmd(x) {
+            if car.contains(v) {
+                return true;
+            }
+        }
+        if !self.st.mentions_var(x, all) {
+            return true;
+        }
+        match self.st.tmd(x).clone() {
+            Tm::MM(Mm::LRes, v) => !self.st.mentions_var(v[0], all) && self.covariant(v[1], car, all),
+            Tm::MM(Mm::RRes, v) => !self.st.mentions_var(v[1], all) && self.covariant(v[0], car, all),
+            Tm::MM(Mm::Tensor, v) => self.covariant(v[0], car, all) && self.covariant(v[1], car, all),
+            _ => false,
+        }
+    }
+
+    /// 1_{x[σ]}⟨h⟩ : x[σ] → x[τ] at a covariant place x of entry j: (nat)
+    /// at C = (x[σ] ▸ x[τ]) over the entries before j, from the identity
+    fn place_nat(&mut self, x: TmId, j: usize, mc: &Mc) -> R<TmId> {
+        let (b, sg) = (mc.b, mc.sg.clone());
+        let (tau, h) = match &mc.mor {
+            Some((t, h)) => (t.clone(), h.clone()),
+            None => (sg.clone(), self.sig_id_upto(b, &sg, j)?),
+        };
+        // over the shortest initial part of Δ with every entry x mentions
+        let star = self.st.star;
+        let mk: Vec<VarId> = (0..j).map(|k| self.st.fresh_var(&format!("μ{}", k), star, Marks::default())).collect();
+        let mt: Vec<TmId> = mk.iter().map(|&v| self.st.var(v)).collect();
+        let xm = self.st.open_tm(x, &mt);
+        let j = (0..j).rev().find(|&k| self.st.mentions_var(xm, &mk[k..k + 1])).map_or(0, |k| k + 1);
+        let (blk, tt) = self.sig_generic(b, &sg, j)?;
+        let xs = self.st.open_tm(x, &sg[..j]);
+        let xt = self.st.open_tm(x, &tt);
+        let c = self.st.multi(vec![xs], xt);
+        let cc = self.st.close_ty(c, &blk);
+        let bj = self.sig_prefix(b, j)?;
+        let mut a = sg[..j].to_vec();
+        a.extend_from_slice(&tau[..j]);
+        a.extend_from_slice(&h[..j]);
+        a.push(self.id(xs)?);
+        let t = self.st.tm(Tm::Sg(SgK::Nat(cc), bj, a));
+        self.infer(t)?;
+        Ok(t)
+    }
+
+    /// generic τ⃗ and h⃗ : σ → τ over the first j entries: (τ⃗ ++ h⃗ variables, τ⃗ terms)
+    fn sig_generic(&mut self, b: BrepId, sg: &[TmId], j: usize) -> R<(Vec<VarId>, Vec<TmId>)> {
+        let (_, es) = self.sig_entries(b)?;
+        let star = self.st.star;
+        let mut tv: Vec<VarId> = vec![];
+        let mut tt: Vec<TmId> = vec![];
+        for k in 0..j {
+            let ty = if es[k].ty == star { star } else { self.st.open_ty(es[k].ty, &tt) };
+            let v = self.st.fresh_var(&format!("τ{}", k), ty, Marks::default());
+            tv.push(v);
+            tt.push(self.st.var(v));
+        }
+        let mut ht: Vec<TmId> = vec![];
+        for k in 0..j {
+            let ty = self.sig_mor_ty(b, sg, &tt, &ht, k)?;
+            let v = self.st.fresh_var(&format!("h{}", k), ty, Marks::default());
+            tv.push(v);
+            ht.push(self.st.var(v));
+        }
+        Ok((tv, tt))
+    }
+
 
     /// The value of entry j of the universal structure υ: U at a carrier,
     /// υ_j at another entry.
@@ -187,7 +276,7 @@ impl Checker {
     /// S⃗(f) ; t for entry j: t a term of entry j's type over the structure
     /// `vals`, the maps `cm[k]` at the carrier inputs. A fixed input is left
     /// out (an identity in a slot of a multimap with other inputs).
-    fn sig_whisk(&mut self, es: &[Entry], j: usize, t: TmId, cm: &[Option<TmId>], vals: &[TmId]) -> R<TmId> {
+    fn sig_whisk(&mut self, es: &[Entry], j: usize, t: TmId, cm: &[Option<TmId>], vals: &[TmId], mc: Mc) -> R<TmId> {
         let (ins, _) = self.sig_entry_parts(es[j].ty)?;
         let mut args = vec![];
         let mut any = false;
@@ -198,8 +287,22 @@ impl Checker {
                     any = true;
                 }
                 _ => {
-                    let o = self.st.open_tm(x, &vals[..j]);
-                    args.push(self.id(o)?);
+                    // a place with carriers in it: their maps act on it
+                    let car: Vec<usize> = (0..j).filter(|&k| es[k].ty == self.st.star).collect();
+                    let mk: Vec<VarId> = car.iter().map(|&k| self.st.fresh_var(&format!("κ{}", k), self.st.star, Marks::default())).collect();
+                    let mut ov = vals[..j].to_vec();
+                    for (i, &k) in car.iter().enumerate() {
+                        ov[k] = self.st.var(mk[i]);
+                    }
+                    let xo = self.st.open_tm(x, &ov);
+                    if self.st.mentions_var(xo, &mk) {
+                        // S(h) := 1_{S(A)}⟨h⟩ at a covariant place (sheet §6)
+                        args.push(self.place_nat(x, j, &mc)?);
+                        any = true;
+                    } else {
+                        let o = self.st.open_tm(x, &vals[..j]);
+                        args.push(self.id(o)?);
+                    }
                 }
             }
         }
@@ -250,7 +353,8 @@ impl Checker {
         let x = self.st.fresh_var("τj", tyj, Marks::default());
         let xt = self.st.var(x);
         let cm: Vec<Option<TmId>> = (0..j).map(|k| if es[k].ty == star { Some(ht[k]) } else { None }).collect();
-        let r = self.sig_whisk(&es, j, xt, &cm, &tt)?;
+        let mc = Mc { b, sg: sg.to_vec(), mor: Some((tt.clone(), ht.clone())) };
+        let r = self.sig_whisk(&es, j, xt, &cm, &tt, mc)?;
         let c = self.infer(r)?;
         let mut blk = tv.clone();
         blk.extend(hv);
@@ -270,14 +374,14 @@ impl Checker {
         let c = self.sig_cty(b, sg, j)?;
         let bj = self.sig_prefix(b, j)?;
         let ones: Vec<Option<TmId>> = (0..j).map(|k| if es[k].ty == star { self.id(sg[k]).ok() } else { None }).collect();
-        let pj = self.sig_whisk(&es, j, sg[j], &ones, sg)?;
+        let pj = self.sig_whisk(&es, j, sg[j], &ones, sg, Mc { b, sg: sg.to_vec(), mor: None })?;
         let mut a = sg[..j].to_vec();
         a.extend_from_slice(&tau[..j]);
         a.extend_from_slice(&h[..j]);
         a.push(pj);
         let lhs = self.st.tm(Tm::Sg(SgK::Nat(c), bj, a));
         let cm: Vec<Option<TmId>> = (0..j).map(|k| if es[k].ty == star { Some(h[k]) } else { None }).collect();
-        let rhs = self.sig_whisk(&es, j, tau[j], &cm, tau)?;
+        let rhs = self.sig_whisk(&es, j, tau[j], &cm, tau, Mc { b, sg: sg.to_vec(), mor: Some((tau.to_vec(), h.to_vec())) })?;
         let tr = self.infer(rhs)?;
         Ok(self.st.ty(Ty::Eqv(tr, lhs, rhs)))
     }
@@ -299,10 +403,16 @@ impl Checker {
 
     /// 1_σ: 1_A at the carriers, the cell of (nat-β) at the other entries
     pub(crate) fn sig_id(&mut self, b: BrepId, sg: &[TmId]) -> R<Vec<TmId>> {
+        let n = self.sig_entries(b)?.1.len();
+        self.sig_id_upto(b, sg, n)
+    }
+
+    /// 1_σ at the first m entries
+    pub(crate) fn sig_id_upto(&mut self, b: BrepId, sg: &[TmId], m: usize) -> R<Vec<TmId>> {
         let (_, es) = self.sig_entries(b)?;
         let star = self.st.star;
         let mut out = vec![];
-        for j in 0..es.len() {
+        for j in 0..m {
             if es[j].ty == star {
                 out.push(self.id(sg[j])?);
                 continue;
@@ -310,7 +420,7 @@ impl Checker {
             let c = self.sig_cty(b, sg, j)?;
             let bj = self.sig_prefix(b, j)?;
             let ones: Vec<Option<TmId>> = (0..j).map(|k| if es[k].ty == star { self.id(sg[k]).ok() } else { None }).collect();
-            let pj = self.sig_whisk(&es, j, sg[j], &ones, sg)?;
+            let pj = self.sig_whisk(&es, j, sg[j], &ones, sg, Mc { b, sg: sg.to_vec(), mor: Some((sg.to_vec(), out.clone())) })?;
             let mut a = sg[..j].to_vec();
             a.push(pj);
             out.push(self.st.tm(Tm::Sg(SgK::NatB(c), bj, a)));
@@ -338,10 +448,8 @@ impl Checker {
                 return Err(format!("(nat): the source {} of C is not over Γ", self.pp(x)));
             }
         }
-        let ok = match self.st.tmd(out) {
-            Tm::Var(v) => dv[..n].iter().position(|w| w == v).map_or(false, |i| es[i].ty == star),
-            _ => false,
-        } || !self.st.mentions_var(out, &dv);
+        let car: Vec<VarId> = (0..n).filter(|&i| es[i].ty == star).map(|i| dv[i]).collect();
+        let ok = self.covariant(out, &car, &dv);
         if !ok {
             return Err(format!("(nat): the target {} of C is not covariant in the carriers B", self.pp(out)));
         }

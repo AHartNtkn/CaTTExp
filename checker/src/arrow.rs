@@ -301,10 +301,12 @@ impl Checker {
             let tl = self.infer(l)?;
             let fwd = self.st.arr(tl, l, rr);
             let bwd = self.st.arr(tl, rr, l);
+            // review R-1: the sheet states j ≥ 1 for the cell before I only;
+            // the cell after I is derived (sheet §11, "The other side of I")
             let gc = if tr == fwd {
                 kk
             } else if tr == bwd {
-                kk + 1
+                return Err("(arrow), j = 1: r is the square of a cell after I; the rule is for the cell before I, and the cell after I is derived through j = 0 and j = 1 (sheet, \"The other side of I\")".into());
             } else {
                 return Err(format!("(arrow), j = 1: r has type {}, expected ∂ᵢ(s, t; p, q) = {} (or its reverse, for the cell after I)", self.pp_ty(tr), self.pp_ty(fwd)));
             };

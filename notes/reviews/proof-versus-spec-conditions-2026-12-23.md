@@ -50,3 +50,41 @@ No checker accepts a false instance through F1, F2, F3 or F5: none implements th
 |---|---|
 | Rocq: certificates and (PROP) with F2, F3, F4 and the refused examples | "Settle the kernel mark judgment" |
 | Rocq: (source) with F1 and the refused example | "Settle chapter 8's multimap judgment" |
+
+## 5. The derived rules (second pass, 2026-12-23)
+
+The first pass covered derived rules only in part: six rows of `kernel-coverage.md` said "not compared: derived". All of §11 of the kernel sheet is now compared with its derivations, (tr-cc) as a derived rule included. The spec had every condition. The sheet had lost five, one of them needed for truth.
+
+| # | Rule | What the derivation has | What the sheet said | Effect |
+|---|---|---|---|---|
+| **D1** | (GLB-Σ) | both premises, X := U and X := U ⊗ ΣA (spec §3.9) | "one may take X := U **or** X := U ⊗ ΣA" | **unsound as read** |
+| D2 | (INIT-lax), (PW) | the unmarked comparisons share one orientation (`marked-init.md` §5); at sorts marked `grpd_1` the base carries the mark, or the cells are vertical (spec (PW-grpd)) | neither | the first is needed: x lax and y oplax have no universal object |
+| D3 | effective quotients | X a set, R ↪ X × X an equivalence relation (Theorem EX) | "effective quotients" | wording |
+| D4 | (INV-pt) and its corollary at FULL | W, Z and α do not mention w; α does not mention x | left to the typing | wording |
+| D5 | (GB-cut), (GB-dcut) | at the rows for products and marked evaluation the cut carries the gap mark; a shape input is not moved past the bound object | neither | wording: the sheet only names these rules |
+
+**D1.** Use (GRPD-intro) with X := U alone, at C := B²ℕ (one object, one 1-cell, ℕ as 2-cells) and k = 1. A 1-cell of 𝒦(U, C) with U `grpd_1` has a component at each point of U, which is the identity 1-cell, and naturality cells at paths of U, which are `inv` since the paths are. So it is `inv`: in the model the premise holds at every such U, and the rule would make C `grpd_1`. But C has non-invertible 2-cells. The premise at X := U ⊗ ΣA is what tests them.
+
+Everything else on the list is the same as its derivation: (EQ-pt), (tr-cc), (S-conj), (CYL-ind) on telescopes, the core and the k-cores, (DJ-cocart_L), (DESC-tr), the closure of `trunc n`, (T-init), (T-hom-pt), (O-pd), and the instances of BREP.
+
+## 6. How conditions got lost, and the check against it
+
+Ten rules of the first pass, (S-coh₁) twice and D1–D5 lost a condition between the proof and the rule. There are three ways.
+
+1. **Condensation.** A rule was summarised in the spec or on the sheet, and a condition of its proof was taken for a detail: (PROP), D1, D2, the sheet's (GRPD-intro-rel) and (SLOT-coh).
+2. **Widening.** A rule was restated more generally, and nobody read its proof again at the new range: (source) went from inputs to blocks, (O-init-g) from one sort to several, and (S-coh₁) from schemes with ∃-clauses to all schemes. In these no word is missing. The range of a variable has changed.
+3. **A repair that was only noted.** A review found the condition, and its fix was recorded as "to apply" in a table and applied nowhere: S3 of the certificates.
+
+In all three the proof was right and had been read, and the readers compared the proof with its own statement. Nobody was asked to compare it with the rule.
+
+**The check.** `notes/rule-conditions.toml` has an entry for every rule of the sheet, and for the rules that the sheet states in a table or a sentence. An entry names the proof, quotes its statement, and pairs each condition of the proof with the words of the rule that state it, or says why the rule omits it. `python3 tools/check_rule_conditions.py` fails in four cases:
+- a rule has no entry;
+- a quoted condition is no longer in the proof or in the rule;
+- the rule's text, or a quoted line of the proof, has changed since a reader last compared the two (this catches widening);
+- `kernel-coverage.md` records a fix as still to apply.
+
+Tried on the old texts, it reports (source) in its first form, (PROP) without its last condition, (S-coh₁) with "no ∀-clause with parameters", and the sheet's (GRPD-intro-rel) without its side condition.
+
+It caught two the first time it was run on a new main. While it was being written, the object marks became data (S90(o)). The sheet's new (GRPD-intro-rel) had again lost "S, T, p do not mention X, α" (F7), and the new evidence form `tgt` said "the inputs of P" where its proof needs every input. Both are restored.
+
+**What it does not do.** It cannot know that a list of conditions is complete, or that two quoted conditions mean the same. Both are for the reader who runs `--accept`. It reads the sheet, and compares the spec only where an entry quotes it.

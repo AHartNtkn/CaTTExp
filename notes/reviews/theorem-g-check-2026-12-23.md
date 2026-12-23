@@ -50,3 +50,34 @@
   - Lemma B of §4.4, argued and unread apart from the use above.
 
   These are the inputs whose status decides S66's step 7.
+
+## 6. Second reading: the parts new since §§1–5 (2026-12-23, PR 2496)
+
+These are the four new parts listed at the end of §4.6: the order of the recursion, "One separator" in R2, the h-local factors, and coherence heads. **Verdict: correct at argument level, with O-1, H-1 and C-1.**
+
+**1. The order (dimension, weight, number of heads): well founded, and every use decreases it.**
+- *Invariance.* (U) removes literal units and whiskers by literal units, both of weight 0. (D₀) keeps the partner f of every top cell. A composite whisker counts with its cells, so (f ; g) ◃ X and f ◃ (g ◃ X) have equal weight. (A) does not touch partners.
+- *Uses.* I checked each use:
+  - faces and whiskers have lower dimension;
+  - the argument X of a separator with partner b loses b;
+  - c ▹ X, produced by splitting f ◃ (c ▹ (X ∗ Y)), has partners c alone, against f and c;
+  - an argument of a composite loses the top cells of the other argument;
+  - if the other argument has no top cells, it is degenerate (a literal unit, a composite of units, or a whisker of a unit), and then the head count decreases.
+- In R2's "One separator", the recursion is used at b, of lower dimension, and at the X_i, of lower weight. So the order works everywhere.
+- **O-1.** Define the partners of a top cell under a **coherence head**: the cells of Q that whisker it. Or say that a coherence head whose only top-dimensional argument is X falls under the third component. Either way the order decreases, but "weight" is so far defined only for word heads.
+
+**2. "One separator", with several γ-unit cells next to each other: right.**
+- Consecutive γ-unit cells X_i : c_{i−1} → c_i, …, X_j are each locally maximal in T, and they stay locally maximal after the earlier ones are pruned. So the pruning can be iterated (FRV), and the legs over the merged cell form the path q_{c_{i−1}} → … → q_{c_j}.
+- Every edge into a leg comes from a leg, as in §1 above. So there is no cycle, and the extension of Lemma U holds.
+- Over S_T, the starting separators are related by (A), and by (U) at the literal units. The two splittings end at the same list, one separator for each X that is not γ-unit. They are parallel pure comparisons with identity image, so HSS joins them.
+- There is no circularity: T has variable arguments, and the recursion is applied only afterwards.
+
+**3. h-local factors kept at units: right, given H-1.**
+- They are not ≈ 1, so q matches them, and both sides keep them. So step 3 of the theorem is not disturbed, as long as q never matches an h-local factor with a partner factor. If it did, one side would remove the factor and the other would keep it, and P°(w) ≈ P°(w′) would fail.
+- **H-1.** R2's "the first two are clear, since removal is by place and head" uses exactly this. It holds by Lemma B's counting extended to h-local factors, which the section states: their places relative to the legs are known, and their number depends only on the head. State this as the reason in R2's first sentence.
+
+**4. Coherence heads: right relative to Proposition C (C-1).**
+- For B ≈ B′, Π(Q, B) and Π(Q, B′) are chosen cells over the generic S(Q) whose boundaries differ by decorated comparisons.
+- Proposition C of `g-loops-lemma-o-2026-12-22.md` says that, under one whiskering convention, their aligned index-atom sequences agree. So they are related by word conversions. That is the decorated comparison d_B.
+- After that, N°_B and d_B ; N°_{B′} are pure comparisons with identity image over S(Q), and HSS joins them.
+- **C-1.** Proposition C is argued, and it names its own remaining work: that each whisker is a deterministic function of the 𝔉-class under the convention. Theorem G now depends on that, through (LF) and (LF-χ). List Proposition C in the inputs table.

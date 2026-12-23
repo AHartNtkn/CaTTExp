@@ -161,17 +161,19 @@ where Cone(γ) sends q ↦ γ(q), c ↦ c, p_q ↦ P(γ(q)), and Π(Q, B) is a c
 2. *Purity (D1).* An entry is built from variables and coherences only. Its 𝔉-image is then the canonical one.
 3. *Exact closure (D4).* The keys are exactly the heads that occur in the boundaries of Θ and in the types of the entries, and no others. Keys are compared with the variables of Q numbered in order.
 4. *Function.* No two entries have the same key.
-5. *Descent data (D3).* A composite face of Desc^μ is read through the entries for its **heads**, by the same recursion, never through an entry for the face. Its entries also obey the restriction of chapter 9, §9.2, convention (C), on what the pasting is built from.
+5. *Descent data (D3).* A composite face of Desc^μ is read through the entries for its **heads**, by the same recursion, never through an entry for the face. Its entries also obey the restriction of chapter 9, §9.2, convention (C), on what the pasting is built from. *(M-3.)* Clause 2's claim that the 𝔉-image is automatic needs a strong Steiner scheme. That is shown for Cone and Tr_n over a pasting Q, but not for the Desc^μ scheme, which has marks and an identified boundary. So the surface reads descent entries **through the cocone**, as Theorem G does. The image condition is then the one for Cone.
 
 A missing, impure or ill-typed entry makes the premise fail. Since Θ is closed and keys do not change under substitution, P_Φ is stable under substitution. Two tables give different shapes. They are related by a map of shapes τ, with comparisons θ_w : P_Φ(w) ⇝ P_Φ′(w)[τ], built by recursion on dimension from pure comparisons over S(Q). These are ordinary terms. *Kernel reading of §0.5:* the kernel chooses nothing beyond the formula of §5.4.1 for the type of a leg, which fixes the bracketing of its whiskers once and for all.
 
 **Surface conditions on tables.** The surface's faithfulness argument (Theorem G, `notes/reviews/desc-cocone-route-check-2026-12-22.md` §4.6) uses these, about the elaborator's one global table:
 - (F1) one entry per head;
 - (F1≈, D2) if B ≈ B′, then Φ(Q, B) and Φ(Q, B′) are joined by a decorated comparison over S(Q). This follows from (F2) by Proposition C, since (F2) is deterministic;
-- (F2) every entry satisfies (LF) with (LF-χ) and T-1, and (N′);
+- (F2) every entry satisfies (LF) with (LF-χ) and T-1, (N′), and B-3′ (M-2 of `notes/reviews/displayed-fillers-second-reading-2026-12-23.md`, PR 2508). B-3′ is a separate clause: a table can meet (N′) and still fail it;
 - (D5) the surface uses ≈ inside the values of a shape **only if** its table passes the syntactic check for (F2). Otherwise those values are opaque to ≈, and they are used only through the comparison τ.
 
-Mixed tables meeting these conditions give only null loops (Proposition M of the check, argued).
+- (M-1) **G1 holds for S_Φ(Γ) for every Φ meeting (FIL), by transport along τ.** τ is an equivalence: the two shapes attach the same generators along attaching maps that are joined by `inv` cells, in the left-proper raw model structure. Theorem G and Proposition M apply G1 to the shape of each table.
+
+Mixed tables meeting these conditions give only null loops (Proposition M of the check, argued; second reading in PR 2508, which holds with M-1 to M-3).
 
 **Example.** τ : f ∗₀ g ⇒ h: the cone needs P(f ∗₀ g), which is Π(composite) applied to p_f, p_g. Machine-checked.
 

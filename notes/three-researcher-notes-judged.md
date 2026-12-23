@@ -52,12 +52,14 @@ a[0], a[1] and a[i] are a with the points and the arrow of I plugged in. ∂_i(s
 
 *Examples.* j = 0: two points and an arrow give a map out of I. j = 1: an arrow between f, g : I → Z is p, q and a 2-cell f[i] ; q → p ; g[i].
 
+*Read (`reviews/free-arrow-check-2026-12-23.md`): this form is equivalent to the researcher's, and the proof holds. One repair (F-3): SC checks a type and does not give one, so ∂_i is displayed in the rule, like Ξ in (tensor).*
+
 ### 2.2 Against several disks
 
 | | several adjacent disks | the free arrow |
 |---|---|---|
 | Instances | every list k₁, …, k_m | one number j |
-| Redundant instances | many: all follow from (j, 1) and the single disks | none known. The model 𝒦ₙ first fails at j = n |
+| Redundant instances | many: all follow from (j, 1) and the single disks | none for j ≥ 1: the model 𝒦ₙ has every instance except j = n (read) |
 | Objects that the rule names | every ⟦Dᵏ⟧ | I only |
 | What SC has to compute | the tensor of all the disks | the cylinder on a globe |
 | (shape) at k ≥ 2 | part of the rule | a theorem |

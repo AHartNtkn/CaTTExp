@@ -7,9 +7,9 @@
 | Verdict on the 183 rows | Number |
 |---|---|
 | on the first list, or a rule | 49 |
-| new, derivable (sketch, unread) | 97 |
+| new, derivable (sketch, unread unless the row names a reading) | 98 |
 | new, unknown | 17 |
-| new, refused or not expected to follow | 2 (B30, F11) |
+| new, not derivable | 1 (F11) |
 | needs a universe | 13 |
 | outside the language | 5 |
 
@@ -20,7 +20,7 @@ Many "derivable" rows have a part that is unknown or outside. The row says which
    - *A coinductive object as the target of a first entry.* Use: the walking ω-equivalence. It can be written without such a target (`literature-rows-written-out.md` §1), so the table of places can stay.
    - *Invertibility of 2-cells of an (∞,1)-category in an inner gap.* Uses: lax and pseudo transformations agree when the target is an (∞,1)-category, and lax functors into an n-category form an n-category. The first is derived without it. The second is derived for n = 1, and for n ≥ 2 the proof has a gap that is being repaired (§2.2).
    - *Lax functors out of an arbitrary A.* Use: the lax functor classifier. For 2-categories as targets it is a first structure. For n-categories there is a plan (§§2.6, 3.3).
-3. **One standard construction is refused by the table:** function objects along an exponentiable functor that is not a fibration (§2.3).
+3. **One standard construction was refused by the table, and the sheet has changed:** function objects along an exponentiable functor that is not a fibration. The condition on the extended carrier is gone since S126, and for (∞,1)-categories the construction is derived (§2.3).
 4. **The largest gap is of another kind.** No general construction makes an object out of its objects, its homs and their composition when the homs are not sets. Spans, bimodules, Morita categories, relations and Segal objects all ask for it (§2.5). It is not known whether the present rules give it.
 5. **One classical theorem is not derivable:** Whitehead's theorem without a truncation (F11; a model, `whitehead-and-cells.md`, unread). It is true in the reference model.
 
@@ -219,7 +219,7 @@ All sources are objects over the context, so this is a first signature. For n-ca
 | B27 | Descent and Giraud's axioms for ∞-topoi (**U** for the object classifier) | on the list | For one family over one colimit this is descent. The object classifier is J5 |
 | B28 | Twisted arrow category, and Hom as a two-sided discrete fibration | derivable | From the opposite category (`wanted-rows-second-batch.md` §4) and the family of homs. It cannot be defined directly as a last structure: a map W → Tw(C) is a map out of a join of W and its opposite, which is not a source starting from W |
 | B29 | Opposite ∞-category as a functor; groupoid core as right adjoint to the inclusion | on the list | The opposite as an object, and the core. A map C → D gives one of the opposites by the universal property of the target |
-| B30 | Exponentiable (Conduché) functors | **refused** | §2.3 |
+| B30 | Exponentiable (Conduché) functors | derivable | For (∞,1)-categories: `extension-by-comma.md` §3, read, given a lemma on initial functors (`literature-rows-written-out.md` §5 has one). A base with directed 2-cells is unknown |
 | B31 | Directed univalence: a map in the category of spaces is a function (**U**) | derivable | J6: descent at → for the walking arrow |
 | B32 | Localisation of an ∞-category at a set of arrows, and at all arrows (its classifying space) | on the list | The row of the same name |
 | B33 | K-theory of a stable or Waldhausen category: additivity and localisation | **unknown** | The definition can be stated: a simplicial groupoid, indexed by A23, and its colimit. Additivity and localisation are not attempted |
@@ -404,9 +404,9 @@ The forms without a universe are those of `wanted-results-literature.md`, sectio
 |---|---|---|
 | A. Readers | all "derivable" | §§2, 3: done. A sample of §4: "Verify the repaired inner interchange proof" |
 | B. The gap D-1 in Proposition D, `groupoid-on-the-right.md` §9, for k ≥ 3 | D18 | "Review the conservativity reduction proof" |
-| C. The free ω-equivalence: **written out**, `literature-rows-written-out.md` §§1, 2. Left there: composites, and in what sense it is contractible | D22, D23, D24, D31 | this thread |
+| C. The free ω-equivalence: **written out**, `literature-rows-written-out.md` §§1, 2. Left there: two out of three, and in what sense it is contractible | D22, D23, D24, D31 | this thread |
 | D. An object from its homs: a sub-object with chosen arrows, and the homs of the realisation of a Segal family | A19, C20, C21, C22, D32, D33, E4, H2 | "Extend classifiers and fibration colimits" |
-| E. Exponentiable functors: derive the right adjoint, or show that it needs a wider clause | B30 | "Make the kernel uniform in CaTT style" |
+| E. Exponentiable functors: **done** for (∞,1)-categories (S126). Left: a base with directed 2-cells | B30 | "Make the kernel uniform in CaTT style" |
 | F. The lax functor classifier: **written out** for 2-categories as targets, §3 there, and in ch. 9. Left: n ≥ 3 | D1, D2, D3 | this thread |
 | G. Descent for the two variances that the exchange of the sides of ⊗ does not give | D7, J10 | "Settle the kernel mark judgment" |
 | H. The other unknown rows. **F8, F9 and E5 (for groupoids) are done** (`blakers-massey-and-pi4.md`, unread). Left: B26, B33, D5, D8, D34, E11, E14, E15, E22, H3, with the missing step of each in §6 there | those rows | "Check the strict inner interchange proof" |

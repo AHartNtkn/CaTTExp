@@ -69,3 +69,21 @@ The sheet's notation should give n := the cell into the limit made from the n_e.
 |---|---|
 | L-2: n bound at its declared type u → v (transpose back), or left unbound with a message | "Build a runnable kernel checker and dogfood proofs" |
 | L-3: n bound in the Δ′ case, or a message | the same |
+
+## Addendum: commit ca6e677
+
+**L-2 and L-3 are closed** by the "unbound with a message" option. Using n now names the entries it stands for (n_arr, n_0, n_1, or the per-leg n_e) and says that the cell back is not in this slice. All vignettes pass on the head. The missing cell is open in S94.
+
+**L-4: an outer n is captured.** The signature binds nothing at n. So a later entry that uses n resolves to an *outer* name n, if there is one, and the message is never reached. My test:
+
+```
+(A B : *) (f : A -> B) (n : f -> f) : * := First{ (X : *) (d : X -> lres(A, X)) (n : d -> d) (m : n == n) }
+```
+
+Here m reads Γ's n. It is refused only because m : n ≡ n is not then a first entry. An entry whose type happens to work with the outer n would be accepted with the wrong meaning.
+
+Fix: bind n in the signature's scope to a marker that makes the lookup give the notation message. Alternatively, check `notation` before the outer scopes, for the names bound in the current signature.
+
+| Item | Owner |
+|---|---|
+| L-4: notation names shadow outer names | "Build a runnable kernel checker and dogfood proofs" |

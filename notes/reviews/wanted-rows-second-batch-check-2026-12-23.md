@@ -72,4 +72,53 @@ I found no errors.
 | Item | Owner |
 |---|---|
 | List the inputs of Theorem 4 (§1 above); fix the citation in Corollary 5; add (F⁺) and (C1′) to the inputs of §4; say that §2 uses the parametrised §4.10 | "Verify the repaired inner interchange proof" |
-| A reading of §§5.2–5.3 | unassigned. I can take it if the coordinator wants. |
+| A reading of §§5.2–5.3 | done, §6 below |
+
+## 6. Addendum: §5.2 (the wedge lemma) and §5.3 (Freudenthal)
+
+*Read after §§1–5 above, at the coordinator's request.*
+
+**Both hold at argument level, without universes.** The fixes below are precision fixes and missing inputs. None of them is a gap.
+
+### Lemma 6 (the wedge lemma)
+
+- **W-1 (groupoids).** State that A and B are groupoids.
+  - Connectedness, Corollary 5 and Lemma G0 (P is a fibration) are used only for groupoids.
+  - Theorem 7 applies the lemma at A = B = X, which is a groupoid.
+- **W-2 (the statement).** The lemma should also say that the extension restricts to the two given sections, up to given paths, as HoTT Lemma 8.6.2 does.
+  - Theorem 7 uses both restrictions: the one at x₂ = x₀ in step 2, and the one at x₁ = x₀ (that is, (x₁, x₀)) in step 3.
+  - The restriction to A × {b₀} holds by the definition of Q. The one to {a₀} × B comes from the computation clause of step 1: the section's value at a₀ is the given point.
+- **W-3 (the range).** State m, k ≥ 0. Step 1 uses Corollary 5 at level m, where it gives ‖a₀ ≡ a‖ₘ₋₁, so m ≥ 0 is needed.
+- **W-4 (the inputs of step 2).**
+  - The value at b₀ in Q(a) is f(a), the given section over A × {b₀}.
+  - Lemma 8.6.1 is used in context a.
+  - The induction for Lemma 8.6.1 needs two things:
+    - The base case is step 1's connected induction.
+    - The inductive step: paths in a fibre of the precomposition map are a fibre of the same map for the family of path objects. In a section object, paths are pointwise paths, by the cotensor rule.
+  - Step 1's extension is transport along a₀ ≡ a, followed by the fibrewise ‖–‖ₘ₋₁. That uses its universal property in context a, and the contractibility of ‖a₀ ≡ a‖ₘ₋₁.
+  - List these inputs.
+
+### Theorem 7 (Freudenthal)
+
+- **F-1 (step 1, the inputs).** T is the pseudo pushout of (N ≡ N) ← X × (N ≡ N) → (N ≡ S), with the right map (x, p) ↦ mer(x) · p. That is (U1) at a pseudo pushout of groupoids.
+  - The code is then given by (DESC) at ≡, with fibrewise ‖–‖₂ₙ over the groupoids (N ≡ N) and (N ≡ S).
+  - The composition order is applicative throughout (σ(x) = mer(x₀)⁻¹ · mer(x)), and it is consistent.
+- **F-2 (step 3, the transport).** This step is not the book's computation on ordinary paths. It is the restriction clause of (DESC):
+  - The path in T from (N, refl) to (S, mer(x₁)) is the glue cell at (x₁, refl).
+  - Transport along it in the descended code is the gluing equivalence. This is the role that univalence's β rule plays in the book.
+  - Evaluating the gluing equivalence at the centre uses W-2's restriction at (x₁, x₀).
+  - So "what replaced the universe" should say: descent in step 1, and its restriction clause in step 3.
+- **F-3 (step 3, the extension).** "It extends to N since X is connected" should instead say that T is contractible (a based path object).
+  - "Every point equals the centre" is a family of propositions over T, after ‖–‖₂ₙ-induction on the point.
+  - A family of propositions over a contractible T that holds at one point holds everywhere.
+  - X's connectedness is used in step 2, not here.
+- Step 2 ✓.
+  - Lemma 6 applies at m = k = n to the family P(x₁, x₂) = ‖fib_mer(mer(x₁) · mer(x₀)⁻¹ · mer(x₂))‖₂ₙ, after induction on the path r. That is a family of 2n-types over X × X.
+  - "Is an equivalence for every p" is a family of propositions over X. It is Π over the groupoid (N ≡ N), an (F)-entry.
+  - It holds at x₀, so it holds everywhere by step 1 of Lemma 6 at level −1, using that X is 0-connected.
+
+Not checked: the closing remark on πₙ(Sⁿ) (the Hopf family and the long exact sequence), which the note itself marks as not written.
+
+| Item | Owner |
+|---|---|
+| W-1 to W-4, F-1 to F-3 | "Verify the repaired inner interchange proof" |

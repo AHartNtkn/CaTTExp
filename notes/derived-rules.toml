@@ -722,7 +722,7 @@ proof = "notes/truncation-descent-derivation.md"
 "GRPD-intro-rel" = "(GRPD-intro-rel); (O-colim); fibrewise homs over ℕ"
 "O-colim" = "(GRPD-intro-rel); (O-colim); fibrewise homs over ℕ"
 "O-init-g at k = 1" = "INIT with one sort over ℕ, and ℕ itself"
-"legs at labels" = "(i) the r of the generic model is `inv`, by (BREP-mark)"
+"BREP-leg" = "(i) the r of the generic model is `inv`, by (BREP-mark)"
 "OP-inv" = "its image under y, i ∘ ι or h ∘ ι^S_ℕ is `inv` by (OP-inv)"
 
 # ================================================================ proposals

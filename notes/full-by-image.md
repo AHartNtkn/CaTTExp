@@ -69,7 +69,7 @@ Put K := Core(L). The two objects are families A → K and C → K, and the prop
 
 ## 5. The comparison of ⊗ with ×, (C1′)
 
-*The question was whether (C1′) can go once function objects have the entry A × X → C.* It has two wanted uses left, so it stays.
+*The question was whether (C1′) can go once function objects have the entry A × X → C.* It had two wanted uses left. **Both are now derived without it** (`product-comparison.md` §2, unchecked, and `groupoid-on-the-right.md`, checked), so whether it stays is open again.
 - *Natural transformations.* An arrow of the function object A\ᵐB is a map A × ⟦D¹⟧ → B. A user gives a natural transformation by its components and invertible naturality cells, a map A ⊗ ⟦D¹⟧ → B whose mixed cells are invertible. That the two are the same is (C1′).
 - *Functors into a groupoid form a groupoid.* This uses U ⊗ ⟦D¹⟧ ≃ U × ⟦D¹⟧ for a groupoid U.
 

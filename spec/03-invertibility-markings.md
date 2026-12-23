@@ -36,9 +36,9 @@ A loop c : x ≡ x cannot be contracted, since both ends are the same variable.
 ### The rule
 
 Call Θ, with a type A₀ of cells over it, a **pattern** if
-1. Θ contracts, along all its cells of type ≡, to a pasting context Θ₀;
+1. Θ contracts, along all its cells of type ≡, to a pasting context Θ₀: a globular one (chapter 1, §1.3), or a planar tree (chapter 8, §8.1);
 2. the types in Θ and A₀ are built from variables and from coherences whose own contexts and types are patterns;
-3. A₀, after contraction, satisfies the side condition SC of chapter 1 over Θ₀. If A₀ is a type t ≡ u, it has to be the coherence case.
+3. A₀, after contraction, satisfies the side condition SC of chapter 1 over Θ₀ (for a tree, the side condition of chapter 8, §8.1, which is chapter 2's when every vertex has one input). If A₀ is a type t ≡ u, it has to be the coherence case.
 
 Over a pattern there is a coherence coh_{Θ, A₀}[σ] : A₀[σ] for each σ : Θ. This is the case (coh) of the rule below.
 
@@ -69,7 +69,7 @@ Inv(t)   :=  (c : a ≡ b,  d : |c| ≡ t)                                    fo
 (eqv)    t : a → b,   s, s′ : b → a,   l : s ; t ≡ 1_b,   r : t ; s′ ≡ 1_a      ⟹  eqv(t; s, s′; l, r) : a ≡ b
                                                                                    eqv°(t; s, s′; l, r) : |eqv(t; s, s′; l, r)| ≡ t
 ```
-An arrow with an inverse on each side comes from an invertible cell. a and b are objects, arrows, or parallel multimaps, with t in the last gap. A user who has proved that t is an equivalence can then use it wherever an invertible cell is asked for. The rule is an assumption. It does not follow from (coh), because contraction starts from a cell of type ≡ and never from an arrow. l and r have type ≡. With arrows in their place, every adjunction would be an equivalence.
+An arrow with an inverse on each side comes from an invertible cell. a and b are objects, arrows, or parallel multimaps, with t in any gap (chapter 8, §8.1). A user who has proved that t is an equivalence can then use it wherever an invertible cell is asked for. The rule is an assumption. It does not follow from (coh), because contraction starts from a cell of type ≡ and never from an arrow. l and r have type ≡. With arrows in their place, every adjunction would be an equivalence.
 
 ### Conditions
 

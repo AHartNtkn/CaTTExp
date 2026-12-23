@@ -23,6 +23,9 @@ These have a checked derivation, or are only a second name, and no kernel rule h
 | (OBJ-k) in any gap, (GRPD-intro) with a restricted premise | GT′, `globe-test-gt-check` §§2–3 | `gt-prime-second-reading` |
 | the test `⊢hpol` in the trusted checker | none needed: it changed what is computed, never what is accepted | no base rule was ever enabled, since the theorem each one needed is not formalized |
 | the rewriting form of (SLOT-coh) | never in the kernel; it was listed among its rules | |
+| the judgment Γ ⊢ C m for object marks, its entailments, (OBJ-k), (OBJ-seg), (GRPD-intro), (GRPD-intro-rel), `rel`, (source) | from the datum, `object-marks-as-data.md` | `object-marks-as-data-check` |
+| (tr-cc) | from (tr-lift) at every distinguished cell, §4 | `detection-rules-check` |
+| fillers computed by the kernel | nothing to derive: they are supplied in filler tables, `displayed-fillers.md` | `displayed-fillers-check`, `displayed-fillers-second-reading` |
 | (mark), (DES), dλ, dρ, (LAM-inv), (FULL-inv), (GLB-Σ) | second names: (S-mark), (S-proj) at `inv`, its evidence, (LIFT-inv) at two rows, (GLB) at one X | by definition (spec §§3.3, 3.9) |
 
 The elaborator does not build the terms of (T-init) and (T-hom-pt) yet. The native checker (`checker/`) still has (T-init) as a clause, so on this point it accepts more than the kernel.
@@ -33,7 +36,6 @@ The elaborator does not build the terms of (T-init) and (T-hom-pt) yet. The nati
 
 | # | Item | Derivation, and is it checked | Used as a premise by | Removing it takes | Lost |
 |---|---|---|---|---|---|
-| 2 | The judgment Γ ⊢ C m for object marks, its entailments, (OBJ-k), (OBJ-seg), (GRPD-intro), (GRPD-intro-rel), `rel` | from the datum, `object-marks-as-data.md`. Being checked. (target) at higher (p, q) is the one part not derived there | (COH), (G-abs), (target), (source), certificates | elaborator: write the data and the evidence. `can` must also accept evidence for a top generator of a coherence | nothing |
 | 3 | (DESC-univ) | §3 below, from (DESC_{k+1}) at μ = all. **New, unchecked** | (DESC-tr), disjoint coproducts, both variances | nothing once checked | nothing |
 | 4 | At v = −: (DESC-univ), and (DESC_{k+1}) at μ = all | `truncation-from-homs.md` §8.4, spec §9.2. Argued; `kernel-duality-check` F3 | nothing | a definition: restrict the block at v = − to (DESC₀), (FIB-tr), (LOC-fib) and (DESC_{k+1}) at partial μ | the rule text is no longer one statement for both v |
 | 5 | Gap marks `mix(P\|Q)`, with (MIX-intro), (source), (closure), `intro`, `conj`, `cut` | t mix(P\|Q) iff the one square □_t is `inv`: Lemma M, `object-mark-certificates.md` §5. Checked | A\ᵐC, (C1′), the marked cotensor of ch. 9 | a definition mix(t) := □_t inv, and a way to declare that a given term is `inv`. BREP entries and hypotheses can now mark only a new variable. (C1′) must then be restated with □ | nothing, if (target) at (p, q) ≠ (1, 1) is kept or derived |
@@ -44,7 +46,6 @@ The elaborator does not build the terms of (T-init) and (T-hom-pt) yet. The nati
 | 10 | (SLOT-coh) beside (SLOT-coh⊗) | the case J = pt, `slot-coherence.md` §2.8. Stated there in one line; the two side conditions have not been compared clause by clause | all of ch. 8 | a definition: state one rule over Π ⊗ J with J = pt allowed | nothing |
 
 **Recommendations.**
-- **2: remove.** The change is drafted in `object-marks-as-data.md` §5 and waits for its check.
 - **3: one of two clauses goes** (§4): either (DESC-univ), or descent for all maps together with (DESC-cc). I recommend the second. Both derivations need a reading.
 - **4: remove** with 3, whichever way 3 goes. The sheet should then list at v = − only what is primitive.
 - **5: remove as a judgment of its own.** `mix` becomes notation, and three evidence forms and three rules go. The work is to let a declaration mark a term.
@@ -59,7 +60,7 @@ The elaborator does not build the terms of (T-init) and (T-hom-pt) yet. The nati
 - **`clock`**: **removed 2026-12-23** (S95). No derivation uses it (`inv-certificates-uses.md`).
 - **(S-coh₁)**: **argued derivable 2026-12-22**, from (CYL-ind) and two templates per scheme. The derivation is in `coh1-and-clock.md` §1.1 (not in `cylinder-induction.md`, which derives other things from (S-coh₁)). It gives only the rule restricted to schemes without ∀-clauses with parameters. Until it is checked, the rule stays in the kernel.
 
-**Checked and primitive:** (coh), (COH-inv), (OP-ps), (PS-fac), (INV⇒PS), (LIFT-inv), (S-mark), (S-intro), (S-proj), (S-∀), certificates and (PROP), (CYL-ind) at one entry, the five rows of (LIFT) with their objects, legs and marks, (BREP-cone), (FIB-tr), (tr-mark), (LOC-fib) (derivable only over a finite pasting base, spec §9.2), planar substitution, (SLOT-coh⊗), (A1), (C1′). "Primitive" here means that no derivation is known, or that a countermodel is cited in the chapter.
+**Checked and primitive:** (coh), (COH-inv), (OP-ps), (PS-fac), (INV⇒PS), (LIFT-inv), (S-mark), (S-intro), (S-proj), (S-∀), certificates and (PROP), (CYL-ind) at one entry, the five rows of (LIFT) with their objects, legs and marks, (BREP-cone), (FIB-tr), (tr-mark), (tr-lift), (DESC₀), (DESC_{k+1}), (LOC-fib) (derivable only over a finite pasting base, spec §9.2), planar substitution, (SLOT-coh⊗), (A1), (C1′), (MIX-intro), (closure), `conj`, `tgt` at (p, q) ≠ (1, 1). "Primitive" here means that no derivation is known, or that a countermodel is cited in the chapter.
 
 **Kept by decision:** opaque definitions. They add nothing derivable, and they let a large definition be checked once and used by name.
 

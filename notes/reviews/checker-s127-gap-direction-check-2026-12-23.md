@@ -45,3 +45,19 @@ All numbered vignettes pass.
 
 - **N-1 (completeness only).** The branch asks that h pass as itself *and* as its 1-dual. Soundness needs only the dual. So a globular head that passes only as its dual cannot be used at gap-0 cells. Writing the head with gap-0 cells in its context, as ich0 does, gives the same cell, so nothing is lost in practice. Either check only the dual in this branch, or keep it and document it.
 - **N-2 (defensive).** `op_ty` keeps s ≡ u over ⋆ unswapped. In a pure head over three or more objects the only such terms are refl at objects, which are symmetric, so it does no harm today. Swap it anyway, to match the arrow case.
+
+## Addendum: after the reconcile with PR 3730 (90324ac5, 9a967dd8)
+
+**This still passes.**
+
+- **Gap 0 at any arity ✓.** Take a binary f with its cell in gap 0, and a unary g with its cell in gap 0. The word of g ∘ f is ⟦b⟧, ⟦a⟧, A, B: the later map's shape comes first, as with one input. So the instance is the 1-dual's at every arity.
+- **Gap g ≥ 1 read as itself ✓.**
+  - Only the first map of a chain can have several inputs.
+  - When 1 ≤ g < k, only its cells stand in gap g.
+  - When g = k (its last gap), the later unary maps' last-gap cells are whiskered into gap k as well, and this is the ordinary lax reading.
+- **Mixed gaps are refused by the gap types themselves.** I tried three heads, with f binary and its cell a in gap 1, and g unary with b in its last gap:
+  - whiskL(f, b) is typed in the last gap (2), not in gap 1;
+  - ichlast(a, b) is refused at the gap of its argument;
+  - ichfirst(a, b) is refused at the gap of its argument.
+- **The fixes to N-1 and N-2 are in.** In 9a967dd8, ≡ between objects now reverses, and the asymmetry is documented.
+- Vignette 56 now holds the one set of interchanger tests. 63 adds only the instances. All vignettes pass.

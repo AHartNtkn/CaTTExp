@@ -37,13 +37,18 @@ fail "FULL: lift's cell must lie over the ends" (W A : *) (e : A -> A) (th : id(
   (al : comp(v, iota(Fu(A, e, th))) -> comp(u, iota(Fu(A, e, th))))
   : u -> v := lift(Fu(A, e, th); u; v; al)
 
--- BREP at a limit: η_f is Λ on cells with the β cells as components
+-- BREP at a limit: η_f is uniqueness at the identity, and Λ on cells with
+-- the β cells as components is a cell parallel to it (a discrete limit is
+-- the sheet's cone, so the two are different terms of one type)
 let prod (A B : *) := Lim{ (a b : *) | A, B }
-check "BREP: η_f at a product is LamCU of the β cells" (W A B : *) (f : W -> prod(A, B))
-  : eta(prod(A, B); f) -> eta(prod(A, B); f)
-  := id3(LamCU(prod(A, B); Lam(prod(A, B); W; comp(f, pi(prod(A, B); a)), comp(f, pi(prod(A, B); b))); f;
+check "BREP: LamCU of the β cells is parallel to η_f" (W A B : *) (f : W -> prod(A, B))
+  : Lam(prod(A, B); W; comp(f, pi(prod(A, B); a)), comp(f, pi(prod(A, B); b))) -> f
+  := LamCU(prod(A, B); Lam(prod(A, B); W; comp(f, pi(prod(A, B); a)), comp(f, pi(prod(A, B); b))); f;
        beta(prod(A, B); W; comp(f, pi(prod(A, B); a)), comp(f, pi(prod(A, B); b)); a),
-       beta(prod(A, B); W; comp(f, pi(prod(A, B); a)), comp(f, pi(prod(A, B); b)); b)))
+       beta(prod(A, B); W; comp(f, pi(prod(A, B); a)), comp(f, pi(prod(A, B); b)); b))
+check "BREP: η_f at a product" (W A B : *) (f : W -> prod(A, B))
+  : Lam(prod(A, B); W; comp(f, pi(prod(A, B); a)), comp(f, pi(prod(A, B); b))) -> f
+  := eta(prod(A, B); f)
 check "BREP: the triangle η_f ▹ π_a ⇛ β_a" (W A B : *) (f : W -> prod(A, B))
   : whiskR(eta(prod(A, B); f), pi(prod(A, B); a))
     -> beta(prod(A, B); W; comp(f, pi(prod(A, B); a)), comp(f, pi(prod(A, B); b)); a)

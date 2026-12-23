@@ -37,7 +37,8 @@ struct LamcParts {
     tcar: TmId,
     um: TmId,
     ii: TmId,
-    iw: TmId,
+    iws: Vec<TmId>,
+    ws: Vec<TmId>,
     l2: TmId,
     lt: Vec<TmId>,
     p: Vec<TmId>,
@@ -262,7 +263,7 @@ impl Checker {
         let lt = self.infer(lifts[0])?;
         let body = self.st.ty(Ty::Eqv(lt, lifts[0], ht[0]));
         let c = self.st.close_ty(body, &hv);
-        let p = self.refl(lifts[0])?;
+        let p = self.refl_any(lifts[0])?;
         let mut a = sg.to_vec();
         a.extend(h.iter().copied());
         a.push(p);
@@ -282,7 +283,7 @@ impl Checker {
         for j in 1..n {
             let s = self.comp(h, ups[j])?;
             sg.push(s);
-            e.push(self.refl(s)?);
+            e.push(self.refl_any(s)?);
         }
         self.cone_uniq(b, &sg, h, &e)
     }
@@ -329,12 +330,12 @@ impl Checker {
     }
 
     /// the contexts of A1 and A2: V J T0 : *, u : (V, J ▸ T0), z : ( ▸ J)
-    fn cone_vjz(ck: &mut Checker, g: &mut Gen) -> (TmId, TmId, TmId, TmId, TmId) {
+    fn cone_vjz(ck: &mut Checker, g: &mut Gen, n: usize) -> (Vec<TmId>, TmId, TmId, TmId, TmId) {
         let star = ck.st.star;
-        let v = g.v(ck, "V", star);
+        let v: Vec<TmId> = (0..n).map(|i| g.v(ck, &format!("V{}", i), star)).collect();
         let j = g.v(ck, "J", star);
         let t0 = g.v(ck, "T0", star);
-        let ut = ck.st.multi(vec![v, j], t0);
+        let ut = ck.st.multi([v.clone(), vec![j]].concat(), t0);
         let u = g.v(ck, "u", ut);
         let pt = ck.st.multi(vec![], j);
         let z = g.v(ck, "z", pt);
@@ -342,9 +343,10 @@ impl Checker {
     }
 
     /// A1 : ((L ∘ u)[z]) ; pa ≡ u[z] ; (L ; pa)
-    fn cone_a1(&mut self, v: TmId, jj: TmId, t0: TmId, u: TmId, z: TmId, l: TmId, pa: TmId) -> R<TmId> {
-        let h = self.cone_gen_head("A1", &mut |ck, g| {
-            let (v, _, t0, u, z) = Checker::cone_vjz(ck, g);
+    fn cone_a1(&mut self, vs: &[TmId], jj: TmId, t0: TmId, u: TmId, z: TmId, l: TmId, pa: TmId) -> R<TmId> {
+        let n = vs.len();
+        let h = self.cone_gen_head(&format!("A1_{}", n), &mut |ck, g| {
+            let (v, _, t0, u, z) = Checker::cone_vjz(ck, g, n);
             let star = ck.st.star;
             let p = g.v(ck, "P", star);
             let a = g.v(ck, "A", star);
@@ -353,10 +355,10 @@ impl Checker {
             let pt = ck.st.arr(star, p, a);
             let pa = g.v(ck, "pa", pt);
             let lu = ck.mcomp_canon(vec![l, u])?;
-            let iv = ck.id(v)?;
-            let luz = ck.mcomp_canon(vec![lu, iv, z])?;
+            let iv: Vec<TmId> = v.iter().map(|x| ck.id(*x)).collect::<R<Vec<_>>>()?;
+            let luz = ck.mcomp_canon([vec![lu], iv.clone(), vec![z]].concat())?;
             let lhs = ck.comp(luz, pa)?;
-            let uz = ck.mcomp_canon(vec![u, iv, z])?;
+            let uz = ck.mcomp_canon([vec![u], iv.clone(), vec![z]].concat())?;
             let lp = ck.comp(l, pa)?;
             let rhs = ck.comp(uz, lp)?;
             let t = ck.infer(lhs)?;
@@ -364,53 +366,55 @@ impl Checker {
         })?;
         let (_, p) = self.ends_of(l)?;
         let (_, a) = self.ends_of(pa)?;
-        self.coh_at(h, vec![v, jj, t0, u, z, p, a, l, pa])
+        self.coh_at(h, [vs.to_vec(), vec![jj, t0, u, z, p, a, l, pa]].concat())
     }
 
     /// A2 : u[z] ; g ≡ (g ∘ u)[z]
-    fn cone_a2(&mut self, v: TmId, jj: TmId, t0: TmId, u: TmId, z: TmId, gm: TmId) -> R<TmId> {
-        let h = self.cone_gen_head("A2", &mut |ck, g| {
-            let (v, _, t0, u, z) = Checker::cone_vjz(ck, g);
+    fn cone_a2(&mut self, vs: &[TmId], jj: TmId, t0: TmId, u: TmId, z: TmId, gm: TmId) -> R<TmId> {
+        let n = vs.len();
+        let h = self.cone_gen_head(&format!("A2_{}", n), &mut |ck, g| {
+            let (v, _, t0, u, z) = Checker::cone_vjz(ck, g, n);
             let star = ck.st.star;
             let a = g.v(ck, "A", star);
             let gt = ck.st.arr(star, t0, a);
             let gg = g.v(ck, "g", gt);
-            let iv = ck.id(v)?;
-            let uz = ck.mcomp_canon(vec![u, iv, z])?;
+            let iv: Vec<TmId> = v.iter().map(|x| ck.id(*x)).collect::<R<Vec<_>>>()?;
+            let uz = ck.mcomp_canon([vec![u], iv.clone(), vec![z]].concat())?;
             let lhs = ck.comp(uz, gg)?;
             let gu = ck.mcomp_canon(vec![gg, u])?;
-            let rhs = ck.mcomp_canon(vec![gu, iv, z])?;
+            let rhs = ck.mcomp_canon([vec![gu], iv.clone(), vec![z]].concat())?;
             let t = ck.infer(lhs)?;
             Ok(ck.st.ty(Ty::Eqv(t, lhs, rhs)))
         })?;
         let (_, a) = self.ends_of(gm)?;
-        self.coh_at(h, vec![v, jj, t0, u, z, a, gm])
+        self.coh_at(h, [vs.to_vec(), vec![jj, t0, u, z, a, gm]].concat())
     }
 
     /// apm : u[z] ≡ u′[z] from w : u ≡ u′, u, u′ : (V, J ▸ A)
-    fn cone_apm(&mut self, v: TmId, jj: TmId, z: TmId, w: TmId) -> R<TmId> {
-        let h = self.cone_gen_head("apm", &mut |ck, g| {
+    fn cone_apm(&mut self, vs: &[TmId], jj: TmId, z: TmId, w: TmId) -> R<TmId> {
+        let n = vs.len();
+        let h = self.cone_gen_head(&format!("apm_{}", n), &mut |ck, g| {
             let star = ck.st.star;
-            let v = g.v(ck, "V", star);
+            let v: Vec<TmId> = (0..n).map(|i| g.v(ck, &format!("V{}", i), star)).collect();
             let j = g.v(ck, "J", star);
             let a = g.v(ck, "A", star);
             let pt = ck.st.multi(vec![], j);
             let z = g.v(ck, "z", pt);
-            let ut = ck.st.multi(vec![v, j], a);
+            let ut = ck.st.multi([v.clone(), vec![j]].concat(), a);
             let u = g.v(ck, "u", ut);
             let u2 = g.v(ck, "u2", ut);
             let wt = ck.st.ty(Ty::Eqv(ut, u, u2));
             g.v(ck, "w", wt);
-            let iv = ck.id(v)?;
-            let l = ck.mcomp_canon(vec![u, iv, z])?;
-            let r = ck.mcomp_canon(vec![u2, iv, z])?;
+            let iv: Vec<TmId> = v.iter().map(|x| ck.id(*x)).collect::<R<Vec<_>>>()?;
+            let l = ck.mcomp_canon([vec![u], iv.clone(), vec![z]].concat())?;
+            let r = ck.mcomp_canon([vec![u2], iv.clone(), vec![z]].concat())?;
             let t = ck.infer(l)?;
             Ok(ck.st.ty(Ty::Eqv(t, l, r)))
         })?;
         let wt = self.infer(w)?;
         let Ty::Eqv(ut, u, u2) = self.st.tyd(wt).clone() else { return Err("internal: cone_apm".into()) };
         let (_, a) = self.op_parts(ut).ok_or("internal: cone_apm")?;
-        self.coh_at(h, vec![v, jj, a, z, u, u2, w])
+        self.coh_at(h, [vs.to_vec(), vec![jj, a, z, u, u2, w]].concat())
     }
 
     fn ends_of(&mut self, f: TmId) -> R<(TmId, TmId)> {
@@ -421,7 +425,9 @@ impl Checker {
 
     /// Λ on cells into a cone: [c⃗] → [c⃗′] from m_j : c_j → c′_j
     pub(crate) fn cone_lamc(&mut self, b: BrepId, w: TmId, c: &[TmId], c2: &[TmId], m: &[TmId]) -> R<TmId> {
-        Ok(self.cone_lamc_parts(b, w, c, c2, m)?.phi)
+        let phi = self.cone_lamc_parts(b, w, c, c2, m)?.phi;
+        self.cone_lamc_of.insert(phi, (b, w, c.to_vec(), c2.to_vec(), m.to_vec()));
+        Ok(phi)
     }
 
     fn cone_lamc_parts(&mut self, b: BrepId, w: TmId, c: &[TmId], c2: &[TmId], m: &[TmId]) -> R<LamcParts> {
@@ -439,7 +445,12 @@ impl Checker {
         // T := First{ (X : *) (m : (V, I ▸ X)) }
         let xv = self.st.fresh_var("X", star, Marks::default());
         let xt = self.st.var(xv);
-        let mty = self.st.multi(vec![w, icar], xt);
+        // the apex's inputs: a list object ⟪A, B⟫ gives (A, B, I ▸ X)
+        let ws: Vec<TmId> = match self.st.tmd(w).clone() {
+            Tm::MM(Mm::Lst, xs) => xs,
+            _ => vec![w],
+        };
+        let mty = self.st.multi([ws.clone(), vec![icar]].concat(), xt);
         let es = vec![Entry { ty: star, marks: Marks::default() }, Entry { ty: self.st.close_ty(mty, &[xv]), marks: Marks::default() }];
         let tb = self.st.breps.intern(Brep::Sig(false, es));
         self.st.brep_names.entry(tb).or_insert(vec!["X".into(), "m".into()]);
@@ -472,24 +483,24 @@ impl Checker {
         self.infer(l2)?;
         let sig = self.mcomp_canon(vec![l2, um])?;
         self.infer(sig)?;
-        let iw = self.id(w)?;
+        let iws: Vec<TmId> = ws.iter().map(|x| self.id(*x)).collect::<R<Vec<_>>>()?;
         let mut kap = vec![];
         let mut steps: Vec<Vec<[TmId; 5]>> = vec![];
         let mut es: Vec<Vec<TmId>> = vec![];
         let mut us = vec![];
         for (z, ends, k) in [(x0, c, SgK::ArrK0), (x1, c2, SgK::ArrK1)] {
-            let cz = self.mcomp_canon(vec![sig, iw, z])?;
+            let cz = self.mcomp_canon([vec![sig], iws.clone(), vec![z]].concat())?;
             self.infer(cz)?;
             let mut e = vec![];
             let mut st5 = vec![];
             for j in 0..n - 1 {
                 let pij = self.st.tm(Tm::Sg(SgK::Up(j as u32 + 1), b, vec![]));
-                let s1 = self.cone_a1(w, icar, tcar, um, z, l2, pij)?;
+                let s1 = self.cone_a1(&ws, icar, tcar, um, z, l2, pij)?;
                 let be = self.cone_beta_eq(b, &sgc, j + 1)?;
-                let uz = self.mcomp_canon(vec![um, iw, z])?;
+                let uz = self.mcomp_canon([vec![um], iws.clone(), vec![z]].concat())?;
                 let s2 = self.eqv_whisk_pub(be, &[uz])?;
-                let s3 = self.cone_a2(w, icar, tcar, um, z, lt[j])?;
-                let s4 = self.cone_apm(w, icar, z, tbeta[j])?;
+                let s3 = self.cone_a2(&ws, icar, tcar, um, z, lt[j])?;
+                let s4 = self.cone_apm(&ws, icar, z, tbeta[j])?;
                 let s5 = self.st.tm(Tm::Sg(k, bi, vec![c[j], c2[j], m[j]]));
                 self.infer(s5)?;
                 let r = self.etr_any(s4, s5)?;
@@ -506,10 +517,10 @@ impl Checker {
             steps.push(st5);
             es.push(e);
         }
-        let ci = self.mcomp_canon(vec![sig, iw, ii])?;
+        let ci = self.mcomp_canon([vec![sig], iws.clone(), vec![ii]].concat())?;
         self.infer(ci)?;
         let phi = self.mv(ci, kap[0], kap[1])?;
-        Ok(LamcParts { phi, w, c: c.to_vec(), c2: c2.to_vec(), ci, kap, us, steps, es, icar, tcar, um, ii, iw, l2, lt, p, bi })
+        Ok(LamcParts { phi, w, c: c.to_vec(), c2: c2.to_vec(), ci, kap, us, steps, es, icar, tcar, um, ii, iws, ws: ws.clone(), l2, lt, p, bi })
     }
 
     /// σ[i] of `cone_lamc`: the legs m⃗ it was built from
@@ -626,11 +637,13 @@ impl Checker {
         let Ty::Eqv(b, u, v) = self.st.tyd(tt).clone() else { return Err("internal: cone_apl".into()) };
         let (_, x, y) = self.arr_parts(b, "apl")?;
         let (_, z) = self.ends_of(gm)?;
-        let h = self.cone_gen_head("apl", &mut |ck, g| {
+        let xs = self.cone_ins(x);
+        let nx = xs.len();
+        let h = self.cone_gen_head(&format!("apl_{}", nx), &mut |ck, g| {
             let star = ck.st.star;
-            let x = g.v(ck, "x", star);
+            let x: Vec<TmId> = (0..nx).map(|i| g.v(ck, &format!("x{}", i), star)).collect();
             let y = g.v(ck, "y", star);
-            let mt = ck.st.arr(star, x, y);
+            let mt = ck.st.multi(x.clone(), y);
             let u = g.v(ck, "u", mt);
             let v = g.v(ck, "v", mt);
             let et = ck.st.ty(Ty::Eqv(mt, u, v));
@@ -643,20 +656,28 @@ impl Checker {
             let lt = ck.infer(l)?;
             Ok(ck.st.ty(Ty::Eqv(lt, l, r)))
         })?;
-        self.coh_at(h, vec![x, y, u, v, t, z, gm])
+        self.coh_at(h, [xs.clone(), vec![y, u, v, t, z, gm]].concat())
     }
 
     /// the generic context (V A : *) (f g : V → A) (y : f → g) of the mv coherences
-    fn cone_vfgy(ck: &mut Checker, g: &mut Gen) -> (TmId, TmId, TmId, TmId, TmId, TyId) {
+    fn cone_vfgy(ck: &mut Checker, g: &mut Gen, n: usize) -> (Vec<TmId>, TmId, TmId, TmId, TmId, TyId) {
         let star = ck.st.star;
-        let v = g.v(ck, "V", star);
+        let v: Vec<TmId> = (0..n).map(|i| g.v(ck, &format!("V{}", i), star)).collect();
         let a = g.v(ck, "A", star);
-        let mt = ck.st.arr(star, v, a);
+        let mt = ck.st.multi(v.clone(), a);
         let f = g.v(ck, "f", mt);
         let gg = g.v(ck, "g", mt);
         let ct = ck.st.arr(mt, f, gg);
         let y = g.v(ck, "y", ct);
         (v, a, f, gg, y, mt)
+    }
+
+    /// The inputs of a map out of v: a list object's items, else [v]
+    fn cone_ins(&self, v: TmId) -> Vec<TmId> {
+        match self.st.tmd(v) {
+            Tm::MM(Mm::Lst, xs) => xs.clone(),
+            _ => vec![v],
+        }
     }
 
     fn cone_cell_ends(&mut self, y: TmId) -> R<(TmId, TmId, TmId, TmId)> {
@@ -678,8 +699,10 @@ impl Checker {
     fn cone_c5(&mut self, y: TmId, a: TmId, b: TmId, a2: TmId, b2: TmId) -> R<TmId> {
         let (v, aa, f, gg) = self.cone_cell_ends(y)?;
         let (f1, g1, f2, g2) = (self.eq_rhs(a)?, self.eq_rhs(b)?, self.eq_rhs(a2)?, self.eq_rhs(b2)?);
-        let h = self.cone_gen_head("C5", &mut |ck, g| {
-            let (_, _, f, gg, y, mt) = Checker::cone_vfgy(ck, g);
+        let vs = self.cone_ins(v);
+        let n = vs.len();
+        let h = self.cone_gen_head(&format!("C5_{}", n), &mut |ck, g| {
+            let (_, _, f, gg, y, mt) = Checker::cone_vfgy(ck, g, n);
             let f1 = g.v(ck, "f1", mt);
             let t = ck.st.ty(Ty::Eqv(mt, f, f1));
             let a = g.v(ck, "a", t);
@@ -700,7 +723,7 @@ impl Checker {
             let lt = ck.infer(l)?;
             Ok(ck.st.ty(Ty::Eqv(lt, l, r)))
         })?;
-        self.coh_at(h, vec![v, aa, f, gg, y, f1, a, g1, b, f2, a2, g2, b2])
+        self.coh_at(h, [vs.clone(), vec![aa, f, gg, y, f1, a, g1, b, f2, a2, g2, b2]].concat())
     }
 
     /// C7 : mv(y, a, b) ≡ mv(y₂, a, b) from r : y ≡ y₂
@@ -709,8 +732,10 @@ impl Checker {
         let Ty::Eqv(_, y, y2) = self.st.tyd(rt).clone() else { return Err("internal: cone_c7".into()) };
         let (v, aa, f, gg) = self.cone_cell_ends(y)?;
         let (f1, g1) = (self.eq_rhs(a)?, self.eq_rhs(b)?);
-        let h = self.cone_gen_head("C7", &mut |ck, g| {
-            let (_, _, f, gg, y, mt) = Checker::cone_vfgy(ck, g);
+        let vs = self.cone_ins(v);
+        let n = vs.len();
+        let h = self.cone_gen_head(&format!("C7_{}", n), &mut |ck, g| {
+            let (_, _, f, gg, y, mt) = Checker::cone_vfgy(ck, g, n);
             let ct = ck.st.arr(mt, f, gg);
             let y2 = g.v(ck, "y2", ct);
             let t = ck.st.ty(Ty::Eqv(ct, y, y2));
@@ -726,7 +751,7 @@ impl Checker {
             let lt = ck.infer(l)?;
             Ok(ck.st.ty(Ty::Eqv(lt, l, rr)))
         })?;
-        self.coh_at(h, vec![v, aa, f, gg, y, y2, r, f1, a, g1, b])
+        self.coh_at(h, [vs.clone(), vec![aa, f, gg, y, y2, r, f1, a, g1, b]].concat())
     }
 
     /// C6 : mv(y, a, b) ≡ mv(y, a₂, b₂) from p : a ≡ a₂, q : b ≡ b₂
@@ -737,8 +762,10 @@ impl Checker {
         let qt = self.infer(q)?;
         let Ty::Eqv(_, b, b2) = self.st.tyd(qt).clone() else { return Err("internal: cone_c6".into()) };
         let (f1, g1) = (self.eq_rhs(a)?, self.eq_rhs(b)?);
-        let h = self.cone_gen_head("C6", &mut |ck, g| {
-            let (_, _, f, gg, y, mt) = Checker::cone_vfgy(ck, g);
+        let vs = self.cone_ins(v);
+        let n = vs.len();
+        let h = self.cone_gen_head(&format!("C6_{}", n), &mut |ck, g| {
+            let (_, _, f, gg, y, mt) = Checker::cone_vfgy(ck, g, n);
             let f1 = g.v(ck, "f1", mt);
             let t = ck.st.ty(Ty::Eqv(mt, f, f1));
             let a = g.v(ck, "a", t);
@@ -756,7 +783,7 @@ impl Checker {
             let lt = ck.infer(l)?;
             Ok(ck.st.ty(Ty::Eqv(lt, l, r)))
         })?;
-        self.coh_at(h, vec![v, aa, f, gg, y, f1, a, a2, p, g1, b, b2, q])
+        self.coh_at(h, [vs.clone(), vec![aa, f, gg, y, f1, a, a2, p, g1, b, b2, q]].concat())
     }
 
     /// C12 : vcomp(mv(y, k₀, k₁) ▹ pa, |e|) ≡ mv(y ▹ pa, k₀ ▹ pa, (k₁ ▹ pa) ; e)
@@ -765,8 +792,10 @@ impl Checker {
         let (f2, g2) = (self.eq_rhs(k0)?, self.eq_rhs(k1)?);
         let (_, a) = self.ends_of(pa)?;
         let hh = self.eq_rhs(e)?;
-        let h = self.cone_gen_head("C12", &mut |ck, g| {
-            let (_, _, f, gg, y, mt) = Checker::cone_vfgy(ck, g);
+        let vs = self.cone_ins(v);
+        let n = vs.len();
+        let h = self.cone_gen_head(&format!("C12_{}", n), &mut |ck, g| {
+            let (_, _, f, gg, y, mt) = Checker::cone_vfgy(ck, g, n);
             let f2 = g.v(ck, "f2", mt);
             let t = ck.st.ty(Ty::Eqv(mt, f, f2));
             let k0 = g.v(ck, "k0", t);
@@ -796,7 +825,7 @@ impl Checker {
             let t = ck.infer(lhs)?;
             Ok(ck.st.ty(Ty::Eqv(t, lhs, rhs)))
         })?;
-        self.coh_at(h, vec![v, l, f, gg, y, f2, k0, g2, k1, a, pa, hh, e])
+        self.coh_at(h, [vs.clone(), vec![l, f, gg, y, f2, k0, g2, k1, a, pa, hh, e]].concat())
     }
 
     /// C3 : vcomp(|e|, m) ≡ mv(m, e⁻¹, refl)
@@ -806,11 +835,13 @@ impl Checker {
         let (_, v, a) = self.arr_parts(mt, "cone")?;
         let mtt = self.infer(m)?;
         let (_, _, hh) = self.arr_parts(mtt, "cone")?;
-        let h = self.cone_gen_head("C3", &mut |ck, g| {
+        let vs = self.cone_ins(v);
+        let n = vs.len();
+        let h = self.cone_gen_head(&format!("C3_{}", n), &mut |ck, g| {
             let star = ck.st.star;
-            let v = g.v(ck, "V", star);
+            let v: Vec<TmId> = (0..n).map(|i| g.v(ck, &format!("V{}", i), star)).collect();
             let a = g.v(ck, "A", star);
-            let mt = ck.st.arr(star, v, a);
+            let mt = ck.st.multi(v.clone(), a);
             let f = g.v(ck, "f", mt);
             let gg = g.v(ck, "g", mt);
             let t = ck.st.ty(Ty::Eqv(mt, f, gg));
@@ -821,12 +852,12 @@ impl Checker {
             let ae = ck.coh_abs(e)?;
             let l = ck.comp(ae, m)?;
             let es = ck.esym1(e)?;
-            let rf = ck.refl(hh)?;
+            let rf = ck.refl_any(hh)?;
             let r = ck.mv(m, es, rf)?;
             let lt = ck.infer(l)?;
             Ok(ck.st.ty(Ty::Eqv(lt, l, r)))
         })?;
-        self.coh_at(h, vec![v, a, f, gg, e, hh, m])
+        self.coh_at(h, [vs.clone(), vec![a, f, gg, e, hh, m]].concat())
     }
 
     /// C8 : apl(k⁻¹, pa) ≡ apl(k, pa)⁻¹
@@ -835,11 +866,13 @@ impl Checker {
         let Ty::Eqv(mt, f, f2) = self.st.tyd(kt).clone() else { return Err("internal: cone_c8".into()) };
         let (_, v, l) = self.arr_parts(mt, "cone")?;
         let (_, a) = self.ends_of(pa)?;
-        let h = self.cone_gen_head("C8", &mut |ck, g| {
+        let vs = self.cone_ins(v);
+        let n = vs.len();
+        let h = self.cone_gen_head(&format!("C8_{}", n), &mut |ck, g| {
             let star = ck.st.star;
-            let v = g.v(ck, "V", star);
+            let v: Vec<TmId> = (0..n).map(|i| g.v(ck, &format!("V{}", i), star)).collect();
             let l = g.v(ck, "L", star);
-            let mt = ck.st.arr(star, v, l);
+            let mt = ck.st.multi(v.clone(), l);
             let f = g.v(ck, "f", mt);
             let f2 = g.v(ck, "f2", mt);
             let t = ck.st.ty(Ty::Eqv(mt, f, f2));
@@ -854,7 +887,7 @@ impl Checker {
             let lt = ck.infer(lhs)?;
             Ok(ck.st.ty(Ty::Eqv(lt, lhs, rhs)))
         })?;
-        self.coh_at(h, vec![v, l, f, f2, k, a, pa])
+        self.coh_at(h, [vs.clone(), vec![l, f, f2, k, a, pa]].concat())
     }
 
     /// C9 : from L : c⁻¹ ; e ≡ E, c⁻¹ ≡ E ; e⁻¹
@@ -863,11 +896,13 @@ impl Checker {
         let Ty::Eqv(mt, n, p) = self.st.tyd(ct).clone() else { return Err("internal: cone_c9".into()) };
         let (_, x, y) = self.arr_parts(mt, "cone")?;
         let q = self.eq_rhs(e)?;
-        let h = self.cone_gen_head("C9", &mut |ck, g| {
+        let xs = self.cone_ins(x);
+        let nx = xs.len();
+        let h = self.cone_gen_head(&format!("C9_{}", nx), &mut |ck, g| {
             let star = ck.st.star;
-            let x = g.v(ck, "x", star);
+            let x: Vec<TmId> = (0..nx).map(|i| g.v(ck, &format!("x{}", i), star)).collect();
             let y = g.v(ck, "y", star);
-            let mt = ck.st.arr(star, x, y);
+            let mt = ck.st.multi(x.clone(), y);
             let n = g.v(ck, "n", mt);
             let p = g.v(ck, "p", mt);
             let t = ck.st.ty(Ty::Eqv(mt, n, p));
@@ -887,7 +922,7 @@ impl Checker {
             let tc = ck.infer(cs)?;
             Ok(ck.st.ty(Ty::Eqv(tc, cs, r)))
         })?;
-        self.coh_at(h, vec![x, y, n, p, c, q, e, ee, lk])
+        self.coh_at(h, [xs.clone(), vec![y, n, p, c, q, e, ee, lk]].concat())
     }
 
     /// C11 : E ; refl ≡ E
@@ -895,20 +930,22 @@ impl Checker {
         let et = self.infer(ee)?;
         let Ty::Eqv(mt, p, q) = self.st.tyd(et).clone() else { return Err("internal: cone_c11".into()) };
         let (_, x, y) = self.arr_parts(mt, "cone")?;
-        let h = self.cone_gen_head("C11", &mut |ck, g| {
+        let xs = self.cone_ins(x);
+        let nx = xs.len();
+        let h = self.cone_gen_head(&format!("C11_{}", nx), &mut |ck, g| {
             let star = ck.st.star;
-            let x = g.v(ck, "x", star);
+            let x: Vec<TmId> = (0..nx).map(|i| g.v(ck, &format!("x{}", i), star)).collect();
             let y = g.v(ck, "y", star);
-            let mt = ck.st.arr(star, x, y);
+            let mt = ck.st.multi(x.clone(), y);
             let p = g.v(ck, "p", mt);
             let q = g.v(ck, "q", mt);
             let t = ck.st.ty(Ty::Eqv(mt, p, q));
             let ee = g.v(ck, "E", t);
-            let rq = ck.refl(q)?;
+            let rq = ck.refl_any(q)?;
             let l = ck.etr_any(ee, rq)?;
             Ok(ck.st.ty(Ty::Eqv(t, l, ee)))
         })?;
-        self.coh_at(h, vec![x, y, p, q, ee])
+        self.coh_at(h, [xs.clone(), vec![y, p, q, ee]].concat())
     }
 
     /// C13 : a ; e ≡ a₂ ; e from r : a ≡ a₂
@@ -918,11 +955,13 @@ impl Checker {
         let Ty::Eqv(mt, n, p) = self.st.tyd(at).clone() else { return Err("internal: cone_c13".into()) };
         let (_, x, y) = self.arr_parts(mt, "cone")?;
         let q = self.eq_rhs(e)?;
-        let h = self.cone_gen_head("C13", &mut |ck, g| {
+        let xs = self.cone_ins(x);
+        let nx = xs.len();
+        let h = self.cone_gen_head(&format!("C13_{}", nx), &mut |ck, g| {
             let star = ck.st.star;
-            let x = g.v(ck, "x", star);
+            let x: Vec<TmId> = (0..nx).map(|i| g.v(ck, &format!("x{}", i), star)).collect();
             let y = g.v(ck, "y", star);
-            let mt = ck.st.arr(star, x, y);
+            let mt = ck.st.multi(x.clone(), y);
             let n = g.v(ck, "n", mt);
             let p = g.v(ck, "p", mt);
             let t = ck.st.ty(Ty::Eqv(mt, n, p));
@@ -938,7 +977,7 @@ impl Checker {
             let lt = ck.infer(l)?;
             Ok(ck.st.ty(Ty::Eqv(lt, l, rr)))
         })?;
-        self.coh_at(h, vec![x, y, n, p, a, a2, r, q, e])
+        self.coh_at(h, [xs.clone(), vec![y, n, p, a, a2, r, q, e]].concat())
     }
 
     /// the generic points z₀, z₁ : ( ▸ J) and z : z₀ → z₁
@@ -952,15 +991,16 @@ impl Checker {
     }
 
     /// A1 at a cell: mv(((L ∘ u)[z]) ▹ pa, A1(z₀), A1(z₁)) ≡ u[z] ▹ (L ; pa)
-    fn cone_a1c(&mut self, v: TmId, jj: TmId, t0: TmId, u: TmId, z0: TmId, z1: TmId, z: TmId, l: TmId, pa: TmId) -> R<TmId> {
-        let h = self.cone_gen_head("A1c", &mut |ck, g| {
+    fn cone_a1c(&mut self, vs: &[TmId], jj: TmId, t0: TmId, u: TmId, z0: TmId, z1: TmId, z: TmId, l: TmId, pa: TmId) -> R<TmId> {
+        let n = vs.len();
+        let h = self.cone_gen_head(&format!("A1c_{}", n), &mut |ck, g| {
             let star = ck.st.star;
-            let v = g.v(ck, "V", star);
+            let v: Vec<TmId> = (0..n).map(|i| g.v(ck, &format!("V{}", i), star)).collect();
             let j = g.v(ck, "J", star);
             let t0 = g.v(ck, "T0", star);
             let p = g.v(ck, "P", star);
             let a = g.v(ck, "A", star);
-            let ut = ck.st.multi(vec![v, j], t0);
+            let ut = ck.st.multi([v.clone(), vec![j]].concat(), t0);
             let u = g.v(ck, "u", ut);
             let (z0, z1, z) = Checker::cone_zcell(ck, g, j);
             let lt = ck.st.arr(star, t0, p);
@@ -968,13 +1008,13 @@ impl Checker {
             let pt = ck.st.arr(star, p, a);
             let pa = g.v(ck, "pa", pt);
             let lu = ck.mcomp_canon(vec![l, u])?;
-            let iv = ck.id(v)?;
-            let luz = ck.mcomp_canon(vec![lu, iv, z])?;
+            let iv: Vec<TmId> = v.iter().map(|x| ck.id(*x)).collect::<R<Vec<_>>>()?;
+            let luz = ck.mcomp_canon([vec![lu], iv.clone(), vec![z]].concat())?;
             let w = ck.whisk_r(luz, pa)?;
-            let a0 = ck.cone_a1(v, j, t0, u, z0, l, pa)?;
-            let a1 = ck.cone_a1(v, j, t0, u, z1, l, pa)?;
+            let a0 = ck.cone_a1(&v, j, t0, u, z0, l, pa)?;
+            let a1 = ck.cone_a1(&v, j, t0, u, z1, l, pa)?;
             let lhs = ck.mv(w, a0, a1)?;
-            let uz = ck.mcomp_canon(vec![u, iv, z])?;
+            let uz = ck.mcomp_canon([vec![u], iv.clone(), vec![z]].concat())?;
             let lp = ck.comp(l, pa)?;
             let rhs = ck.whisk_r(uz, lp)?;
             let t = ck.infer(lhs)?;
@@ -982,7 +1022,7 @@ impl Checker {
         })?;
         let (_, p) = self.ends_of(l)?;
         let (_, a) = self.ends_of(pa)?;
-        self.coh_at(h, vec![v, jj, t0, p, a, u, z0, z1, z, l, pa])
+        self.coh_at(h, [vs.to_vec(), vec![jj, t0, p, a, u, z0, z1, z, l, pa]].concat())
     }
 
     /// whiskering by an ≡ at a cell: mv(Y ▹ g, W(f₀), W(f₁)) ≡ Y ▹ g₂, W(f) := f ◃ w
@@ -993,11 +1033,13 @@ impl Checker {
         let wt = self.infer(w)?;
         let Ty::Eqv(gt, gg, g2) = self.st.tyd(wt).clone() else { return Err("internal: cone_aprc".into()) };
         let (_, _, z) = self.arr_parts(gt, "cone")?;
-        let h = self.cone_gen_head("aprc", &mut |ck, g| {
+        let xs = self.cone_ins(x);
+        let nx = xs.len();
+        let h = self.cone_gen_head(&format!("aprc_{}", nx), &mut |ck, g| {
             let star = ck.st.star;
-            let x = g.v(ck, "x", star);
+            let x: Vec<TmId> = (0..nx).map(|i| g.v(ck, &format!("x{}", i), star)).collect();
             let y = g.v(ck, "y", star);
-            let mt = ck.st.arr(star, x, y);
+            let mt = ck.st.multi(x.clone(), y);
             let f0 = g.v(ck, "f0", mt);
             let f1 = g.v(ck, "f1", mt);
             let ct = ck.st.arr(mt, f0, f1);
@@ -1016,63 +1058,65 @@ impl Checker {
             let t = ck.infer(lhs)?;
             Ok(ck.st.ty(Ty::Eqv(t, lhs, rhs)))
         })?;
-        self.coh_at(h, vec![x, yy, f0, f1, y, z, gg, g2, w])
+        self.coh_at(h, [xs.clone(), vec![yy, f0, f1, y, z, gg, g2, w]].concat())
     }
 
     /// A2 at a cell: mv(u[z] ▹ g, A2(z₀), A2(z₁)) ≡ (g ∘ u)[z]
-    fn cone_a2c(&mut self, v: TmId, jj: TmId, t0: TmId, u: TmId, z0: TmId, z1: TmId, z: TmId, gm: TmId) -> R<TmId> {
-        let h = self.cone_gen_head("A2c", &mut |ck, g| {
+    fn cone_a2c(&mut self, vs: &[TmId], jj: TmId, t0: TmId, u: TmId, z0: TmId, z1: TmId, z: TmId, gm: TmId) -> R<TmId> {
+        let n = vs.len();
+        let h = self.cone_gen_head(&format!("A2c_{}", n), &mut |ck, g| {
             let star = ck.st.star;
-            let v = g.v(ck, "V", star);
+            let v: Vec<TmId> = (0..n).map(|i| g.v(ck, &format!("V{}", i), star)).collect();
             let j = g.v(ck, "J", star);
             let t0 = g.v(ck, "T0", star);
             let a = g.v(ck, "A", star);
-            let ut = ck.st.multi(vec![v, j], t0);
+            let ut = ck.st.multi([v.clone(), vec![j]].concat(), t0);
             let u = g.v(ck, "u", ut);
             let (z0, z1, z) = Checker::cone_zcell(ck, g, j);
             let gt = ck.st.arr(star, t0, a);
             let gg = g.v(ck, "g", gt);
-            let iv = ck.id(v)?;
-            let uz = ck.mcomp_canon(vec![u, iv, z])?;
+            let iv: Vec<TmId> = v.iter().map(|x| ck.id(*x)).collect::<R<Vec<_>>>()?;
+            let uz = ck.mcomp_canon([vec![u], iv.clone(), vec![z]].concat())?;
             let w = ck.whisk_r(uz, gg)?;
-            let a0 = ck.cone_a2(v, j, t0, u, z0, gg)?;
-            let a1 = ck.cone_a2(v, j, t0, u, z1, gg)?;
+            let a0 = ck.cone_a2(&v, j, t0, u, z0, gg)?;
+            let a1 = ck.cone_a2(&v, j, t0, u, z1, gg)?;
             let lhs = ck.mv(w, a0, a1)?;
             let gu = ck.mcomp_canon(vec![gg, u])?;
-            let rhs = ck.mcomp_canon(vec![gu, iv, z])?;
+            let rhs = ck.mcomp_canon([vec![gu], iv.clone(), vec![z]].concat())?;
             let t = ck.infer(lhs)?;
             Ok(ck.st.ty(Ty::Eqv(t, lhs, rhs)))
         })?;
         let (_, a) = self.ends_of(gm)?;
-        self.coh_at(h, vec![v, jj, t0, a, u, z0, z1, z, gm])
+        self.coh_at(h, [vs.to_vec(), vec![jj, t0, a, u, z0, z1, z, gm]].concat())
     }
 
     /// apm at a cell: mv(u[z], apm(z₀), apm(z₁)) ≡ u′[z]
-    fn cone_apmc(&mut self, v: TmId, jj: TmId, z0: TmId, z1: TmId, z: TmId, w: TmId) -> R<TmId> {
-        let h = self.cone_gen_head("apmc", &mut |ck, g| {
+    fn cone_apmc(&mut self, vs: &[TmId], jj: TmId, z0: TmId, z1: TmId, z: TmId, w: TmId) -> R<TmId> {
+        let n = vs.len();
+        let h = self.cone_gen_head(&format!("apmc_{}", n), &mut |ck, g| {
             let star = ck.st.star;
-            let v = g.v(ck, "V", star);
+            let v: Vec<TmId> = (0..n).map(|i| g.v(ck, &format!("V{}", i), star)).collect();
             let j = g.v(ck, "J", star);
             let a = g.v(ck, "A", star);
             let (z0, z1, z) = Checker::cone_zcell(ck, g, j);
-            let ut = ck.st.multi(vec![v, j], a);
+            let ut = ck.st.multi([v.clone(), vec![j]].concat(), a);
             let u = g.v(ck, "u", ut);
             let u2 = g.v(ck, "u2", ut);
             let wt = ck.st.ty(Ty::Eqv(ut, u, u2));
             let w = g.v(ck, "w", wt);
-            let iv = ck.id(v)?;
-            let uz = ck.mcomp_canon(vec![u, iv, z])?;
-            let a0 = ck.cone_apm(v, j, z0, w)?;
-            let a1 = ck.cone_apm(v, j, z1, w)?;
+            let iv: Vec<TmId> = v.iter().map(|x| ck.id(*x)).collect::<R<Vec<_>>>()?;
+            let uz = ck.mcomp_canon([vec![u], iv.clone(), vec![z]].concat())?;
+            let a0 = ck.cone_apm(&v, j, z0, w)?;
+            let a1 = ck.cone_apm(&v, j, z1, w)?;
             let lhs = ck.mv(uz, a0, a1)?;
-            let rhs = ck.mcomp_canon(vec![u2, iv, z])?;
+            let rhs = ck.mcomp_canon([vec![u2], iv.clone(), vec![z]].concat())?;
             let t = ck.infer(lhs)?;
             Ok(ck.st.ty(Ty::Eqv(t, lhs, rhs)))
         })?;
         let wt = self.infer(w)?;
         let Ty::Eqv(ut, u, u2) = self.st.tyd(wt).clone() else { return Err("internal: cone_apmc".into()) };
         let (_, a) = self.op_parts(ut).ok_or("internal: cone_apmc")?;
-        self.coh_at(h, vec![v, jj, a, z0, z1, z, u, u2, w])
+        self.coh_at(h, [vs.to_vec(), vec![jj, a, z0, z1, z, u, u2, w]].concat())
     }
 
     /// L1b : (apl(X, pa))⁻¹ ; b ≡ b from u : X ≡ refl(s)
@@ -1080,23 +1124,25 @@ impl Checker {
         let (v, p) = self.ends_of(s)?;
         let (_, a) = self.ends_of(pa)?;
         let sa = self.eq_rhs(b)?;
-        let h = self.cone_gen_head("L1b", &mut |ck, g| {
+        let vs = self.cone_ins(v);
+        let n = vs.len();
+        let h = self.cone_gen_head(&format!("L1b_{}", n), &mut |ck, g| {
             let star = ck.st.star;
-            let v = g.v(ck, "V", star);
+            let v: Vec<TmId> = (0..n).map(|i| g.v(ck, &format!("V{}", i), star)).collect();
             let p = g.v(ck, "P", star);
-            let st = ck.st.arr(star, v, p);
+            let st = ck.st.multi(v.clone(), p);
             let s = g.v(ck, "s", st);
             let a = g.v(ck, "A", star);
             let pt = ck.st.arr(star, p, a);
             let pa = g.v(ck, "pa", pt);
-            let sat = ck.st.arr(star, v, a);
+            let sat = ck.st.multi(v.clone(), a);
             let sa = g.v(ck, "sa", sat);
             let sp = ck.comp(s, pa)?;
             let bt = ck.st.ty(Ty::Eqv(sat, sp, sa));
             let b = g.v(ck, "b", bt);
             let xt = ck.st.ty(Ty::Eqv(st, s, s));
             let x = g.v(ck, "X", xt);
-            let rs = ck.refl(s)?;
+            let rs = ck.refl_any(s)?;
             let ut = ck.st.ty(Ty::Eqv(xt, x, rs));
             g.v(ck, "u", ut);
             let ax = ck.cone_apl(x, pa)?;
@@ -1104,7 +1150,7 @@ impl Checker {
             let l = ck.etr_any(axs, b)?;
             Ok(ck.st.ty(Ty::Eqv(bt, l, b)))
         })?;
-        self.coh_at(h, vec![v, p, s, a, pa, sa, b, x, u])
+        self.coh_at(h, [vs.clone(), vec![p, s, a, pa, sa, b, x, u]].concat())
     }
 
     /// L2 : (D ; (l ; e⁻¹))⁻¹ ; (D ; l) ≡ e
@@ -1115,11 +1161,13 @@ impl Checker {
         let q = self.eq_rhs(l)?;
         let et = self.infer(e)?;
         let Ty::Eqv(_, r, _) = self.st.tyd(et).clone() else { return Err("internal: cone_l2".into()) };
-        let h = self.cone_gen_head("L2", &mut |ck, g| {
+        let xs = self.cone_ins(x);
+        let nx = xs.len();
+        let h = self.cone_gen_head(&format!("L2_{}", nx), &mut |ck, g| {
             let star = ck.st.star;
-            let x = g.v(ck, "x", star);
+            let x: Vec<TmId> = (0..nx).map(|i| g.v(ck, &format!("x{}", i), star)).collect();
             let y = g.v(ck, "y", star);
-            let mt = ck.st.arr(star, x, y);
+            let mt = ck.st.multi(x.clone(), y);
             let n = g.v(ck, "n", mt);
             let p = g.v(ck, "p", mt);
             let t = ck.st.ty(Ty::Eqv(mt, n, p));
@@ -1139,7 +1187,7 @@ impl Checker {
             let lt = ck.infer(lhs)?;
             Ok(ck.st.ty(Ty::Eqv(lt, lhs, e)))
         })?;
-        self.coh_at(h, vec![x, y, n, p, d, q, l, r, e])
+        self.coh_at(h, [xs.clone(), vec![y, n, p, d, q, l, r, e]].concat())
     }
 
     /// Lk : (uniq(σ, k, e⃗) ▹ π_j)⁻¹ ; e_j(σ) ≡ e_j, by (unit) at the type of
@@ -1158,7 +1206,7 @@ impl Checker {
             hv.push(v);
             ht.push(self.st.var(v));
         }
-        let rl = self.refl(lifts[0])?;
+        let rl = self.refl_any(lifts[0])?;
         let mut ua = sg.to_vec();
         ua.extend(ht.iter().copied());
         ua.push(rl);
@@ -1207,60 +1255,8 @@ impl Checker {
         let lp = self.cone_lamc_parts(b, w, c, c2, m)?;
         let jj = j - 1;
         let pij = self.st.tm(Tm::Sg(SgK::Up(j as u32), b, vec![]));
-        let x0 = self.st.tm(Tm::Sg(SgK::Up(1), lp.bi, vec![]));
-        let x1 = self.st.tm(Tm::Sg(SgK::Up(2), lp.bi, vec![]));
-        // the chain Q : mv(σ[i] ▹ π_j, E₀, E₁) ≡ m_j
-        let s0 = lp.steps[0][jj];
-        let s1 = lp.steps[1][jj];
-        // T_k(z) := S_k ; … ; S_5
-        let mut t: Vec<[TmId; 2]> = vec![[s0[4], s1[4]]; 5];
-        for k in (0..4).rev() {
-            t[k] = [self.etr_any(s0[k], t[k + 1][0])?, self.etr_any(s1[k], t[k + 1][1])?];
-        }
-        let wc = self.whisk_r(lp.ci, pij)?;
-        let ui = self.mcomp_canon(vec![lp.um, lp.iw, lp.ii])?;
-        let lpj = self.comp(lp.l2, pij)?;
-        let r1 = self.whisk_r(ui, lpj)?;
-        let r2 = self.whisk_r(ui, lp.lt[jj])?;
-        let gu = self.mcomp_canon(vec![lp.lt[jj], lp.um])?;
-        let r3 = self.mcomp_canon(vec![gu, lp.iw, lp.ii])?;
-        let r4 = self.mcomp_canon(vec![lp.p[jj], lp.iw, lp.ii])?;
-        for r in [wc, r1, r2, r3, r4] {
-            self.infer(r)?;
-        }
-        let ii = lp.ii;
-        let h1 = self.cone_a1c(w, lp.icar, lp.tcar, lp.um, x0, x1, ii, lp.l2, pij)?;
-        let sgc_be = {
-            // the ≡ the whiskering step whiskers by: [â⃗] ; π_j ≡ â_j
-            let mut sgc = vec![lp.tcar];
-            sgc.extend(lp.lt.iter().copied());
-            self.cone_beta_eq(b, &sgc, j)?
-        };
-        let h2 = self.cone_aprc(ui, sgc_be)?;
-        let h3 = self.cone_a2c(w, lp.icar, lp.tcar, lp.um, x0, x1, ii, lp.lt[jj])?;
-        let tb = {
-            // the ≡ of step 4: â_j ∘ υ_m ≡ p_j, read off S_4 at x₀
-            let st = self.st.tmd(s0[3]).clone();
-            match st {
-                Tm::Coh(_, a) => *a.last().ok_or("internal: cone_betac")?,
-                _ => return Err("internal: cone_betac, step 4".into()),
-            }
-        };
-        let h4 = self.cone_apmc(w, lp.icar, x0, x1, ii, tb)?;
-        let h5 = self.st.tm(Tm::Sg(SgK::ArrKi, lp.bi, vec![c[jj], c2[jj], m[jj]]));
-        self.infer(h5)?;
-        let rs = [wc, r1, r2, r3, r4];
-        let hs = [h1, h2, h3, h4];
-        // Step_k : mv(R_{k−1}, T_k) ≡ mv(R_k, T_{k+1})
-        let mut q: Option<TmId> = None;
-        for k in 0..4 {
-            let c5 = self.cone_c5(rs[k], s0[k], s1[k], t[k + 1][0], t[k + 1][1])?;
-            let c5s = self.cone_esym(c5)?;
-            let c7 = self.cone_c7(hs[k], t[k + 1][0], t[k + 1][1])?;
-            let st = self.cone_etr(c5s, c7)?;
-            q = Some(match q { None => st, Some(a) => self.cone_etr(a, st)? });
-        }
-        let q = self.cone_etr(q.unwrap(), h5)?;
+        let (q, wc, t00, t01) = self.cone_q(b, &lp, m, j)?;
+        let t: Vec<[TmId; 2]> = vec![[t00, t01]];
         // Lk at both ends
         let mut sg0 = vec![w];
         sg0.extend_from_slice(c);
@@ -1288,7 +1284,7 @@ impl Checker {
         let g1 = self.cone_c12(lp.ci, lp.kap[0], lp.kap[1], pij, ae2)?;
         let g2 = self.cone_c6(wc, p0, p1)?;
         let ejs = self.esym1(e_j)?;
-        let rf = self.refl(c2[jj])?;
+        let rf = self.refl_any(c2[jj])?;
         let c5 = self.cone_c5(wc, t[0][0], t[0][1], ejs, rf)?;
         let g3 = self.cone_esym(c5)?;
         let g4 = self.cone_c7(q, ejs, rf)?;
@@ -1358,8 +1354,10 @@ impl Checker {
         let (v, l, f, gg) = self.cone_cell_ends(y)?;
         let (f2, g2) = (self.eq_rhs(k0)?, self.eq_rhs(k1)?);
         let (_, a) = self.ends_of(pa)?;
-        let h = self.cone_gen_head("C1", &mut |ck, g| {
-            let (_, _, f, gg, y, mt) = Checker::cone_vfgy(ck, g);
+        let vs = self.cone_ins(v);
+        let n = vs.len();
+        let h = self.cone_gen_head(&format!("C1_{}", n), &mut |ck, g| {
+            let (_, _, f, gg, y, mt) = Checker::cone_vfgy(ck, g, n);
             let f2 = g.v(ck, "f2", mt);
             let t = ck.st.ty(Ty::Eqv(mt, f, f2));
             let k0 = g.v(ck, "k0", t);
@@ -1380,7 +1378,7 @@ impl Checker {
             let t = ck.infer(lhs)?;
             Ok(ck.st.ty(Ty::Eqv(t, lhs, rhs)))
         })?;
-        self.coh_at(h, vec![v, l, f, gg, y, f2, k0, g2, k1, a, pa])
+        self.coh_at(h, [vs.clone(), vec![l, f, gg, y, f2, k0, g2, k1, a, pa]].concat())
     }
 
     /// C17 : apl(a ; b, pa) ≡ apl(a, pa) ; apl(b, pa)
@@ -1390,11 +1388,13 @@ impl Checker {
         let f2 = self.eq_rhs(b)?;
         let (_, v, l) = self.arr_parts(mt, "cone")?;
         let (_, aa) = self.ends_of(pa)?;
-        let h = self.cone_gen_head("C17", &mut |ck, g| {
+        let vs = self.cone_ins(v);
+        let n = vs.len();
+        let h = self.cone_gen_head(&format!("C17_{}", n), &mut |ck, g| {
             let star = ck.st.star;
-            let v = g.v(ck, "V", star);
+            let v: Vec<TmId> = (0..n).map(|i| g.v(ck, &format!("V{}", i), star)).collect();
             let l = g.v(ck, "L", star);
-            let mt = ck.st.arr(star, v, l);
+            let mt = ck.st.multi(v.clone(), l);
             let f = g.v(ck, "f", mt);
             let f1 = g.v(ck, "f1", mt);
             let t = ck.st.ty(Ty::Eqv(mt, f, f1));
@@ -1413,7 +1413,7 @@ impl Checker {
             let t = ck.infer(lhs)?;
             Ok(ck.st.ty(Ty::Eqv(t, lhs, rhs)))
         })?;
-        self.coh_at(h, vec![v, l, f, f1, a, f2, b, aa, pa])
+        self.coh_at(h, [vs.clone(), vec![l, f, f1, a, f2, b, aa, pa]].concat())
     }
 
     /// from L : c⁻¹ ; e ≡ refl, c ≡ e (c, e : n ≡ p):
@@ -1436,11 +1436,13 @@ impl Checker {
         let rt = self.infer(r)?;
         let Ty::Eqv(_, xx, yy) = self.st.tyd(rt).clone() else { return Err("internal: cone_c21".into()) };
         let q = self.eq_rhs(xx)?;
-        let h = self.cone_gen_head("C21", &mut |ck, g| {
+        let xs = self.cone_ins(x);
+        let nx = xs.len();
+        let h = self.cone_gen_head(&format!("C21_{}", nx), &mut |ck, g| {
             let star = ck.st.star;
-            let x = g.v(ck, "x", star);
+            let x: Vec<TmId> = (0..nx).map(|i| g.v(ck, &format!("x{}", i), star)).collect();
             let y = g.v(ck, "y", star);
-            let mt = ck.st.arr(star, x, y);
+            let mt = ck.st.multi(x.clone(), y);
             let n = g.v(ck, "n", mt);
             let p = g.v(ck, "p", mt);
             let t = ck.st.ty(Ty::Eqv(mt, n, p));
@@ -1456,7 +1458,7 @@ impl Checker {
             let lt = ck.infer(l)?;
             Ok(ck.st.ty(Ty::Eqv(lt, l, rr)))
         })?;
-        self.coh_at(h, vec![x, y, n, p, c, q, xx, yy, r])
+        self.coh_at(h, [xs.clone(), vec![y, n, p, c, q, xx, yy, r]].concat())
     }
 
     /// C22 : c ; (c⁻¹ ; e) ≡ e
@@ -1465,11 +1467,13 @@ impl Checker {
         let Ty::Eqv(mt, n, p) = self.st.tyd(ct).clone() else { return Err("internal: cone_c22".into()) };
         let (_, x, y) = self.arr_parts(mt, "cone")?;
         let q = self.eq_rhs(e)?;
-        let h = self.cone_gen_head("C22", &mut |ck, g| {
+        let xs = self.cone_ins(x);
+        let nx = xs.len();
+        let h = self.cone_gen_head(&format!("C22_{}", nx), &mut |ck, g| {
             let star = ck.st.star;
-            let x = g.v(ck, "x", star);
+            let x: Vec<TmId> = (0..nx).map(|i| g.v(ck, &format!("x{}", i), star)).collect();
             let y = g.v(ck, "y", star);
-            let mt = ck.st.arr(star, x, y);
+            let mt = ck.st.multi(x.clone(), y);
             let n = g.v(ck, "n", mt);
             let p = g.v(ck, "p", mt);
             let t = ck.st.ty(Ty::Eqv(mt, n, p));
@@ -1482,7 +1486,7 @@ impl Checker {
             let l = ck.etr_any(c, ce)?;
             Ok(ck.st.ty(Ty::Eqv(t, l, e)))
         })?;
-        self.coh_at(h, vec![x, y, n, p, c, q, e])
+        self.coh_at(h, [xs.clone(), vec![y, n, p, c, q, e]].concat())
     }
 
     /// C19 : a ; b ≡ E from P : a ≡ E ; e⁻¹ and R : b ≡ e
@@ -1500,11 +1504,13 @@ impl Checker {
             _ => return Err("internal: cone_c19, E".into()),
         };
         let (_, x, y) = self.arr_parts(mt, "cone")?;
-        let h = self.cone_gen_head("C19", &mut |ck, g| {
+        let xs = self.cone_ins(x);
+        let nx = xs.len();
+        let h = self.cone_gen_head(&format!("C19_{}", nx), &mut |ck, g| {
             let star = ck.st.star;
-            let x = g.v(ck, "x", star);
+            let x: Vec<TmId> = (0..nx).map(|i| g.v(ck, &format!("x{}", i), star)).collect();
             let y = g.v(ck, "y", star);
-            let mt = ck.st.arr(star, x, y);
+            let mt = ck.st.multi(x.clone(), y);
             let p = g.v(ck, "p", mt);
             let n = g.v(ck, "n", mt);
             let q = g.v(ck, "q", mt);
@@ -1525,7 +1531,7 @@ impl Checker {
             let tab = ck.infer(ab)?;
             Ok(ck.st.ty(Ty::Eqv(tab, ab, ee)))
         })?;
-        self.coh_at(h, vec![x, y, p, n, q, ee, e, a, pp, b, rr])
+        self.coh_at(h, [xs.clone(), vec![y, p, n, q, ee, e, a, pp, b, rr]].concat())
     }
 
     /// apl(η_u, π_j) ≡ e_j(u ; π⃗), from Lk at e⃗ := refl
@@ -1538,7 +1544,7 @@ impl Checker {
         for i in 1..n {
             let s = self.comp(u, ups[i])?;
             sg.push(s);
-            e.push(self.refl(s)?);
+            e.push(self.refl_any(s)?);
         }
         let eta = self.cone_uniq(b, &sg, u, &e)?;
         let lk = self.cone_lk(b, &sg, u, &e, j)?;
@@ -1625,26 +1631,26 @@ impl Checker {
             t[k] = [self.etr_any(s0[k], t[k + 1][0])?, self.etr_any(s1[k], t[k + 1][1])?];
         }
         let wc = self.whisk_r(lp.ci, pij)?;
-        let ui = self.mcomp_canon(vec![lp.um, lp.iw, lp.ii])?;
+        let ui = self.mcomp_canon([vec![lp.um], lp.iws.clone(), vec![lp.ii]].concat())?;
         let lpj = self.comp(lp.l2, pij)?;
         let r1 = self.whisk_r(ui, lpj)?;
         let r2 = self.whisk_r(ui, lp.lt[jj])?;
         let gu = self.mcomp_canon(vec![lp.lt[jj], lp.um])?;
-        let r3 = self.mcomp_canon(vec![gu, lp.iw, lp.ii])?;
-        let r4 = self.mcomp_canon(vec![lp.p[jj], lp.iw, lp.ii])?;
+        let r3 = self.mcomp_canon([vec![gu], lp.iws.clone(), vec![lp.ii]].concat())?;
+        let r4 = self.mcomp_canon([vec![lp.p[jj]], lp.iws.clone(), vec![lp.ii]].concat())?;
         let ii = lp.ii;
-        let w = lp.w;
-        let h1 = self.cone_a1c(w, lp.icar, lp.tcar, lp.um, x0, x1, ii, lp.l2, pij)?;
+
+        let h1 = self.cone_a1c(&lp.ws, lp.icar, lp.tcar, lp.um, x0, x1, ii, lp.l2, pij)?;
         let mut sgc = vec![lp.tcar];
         sgc.extend(lp.lt.iter().copied());
         let be = self.cone_beta_eq(b, &sgc, j)?;
         let h2 = self.cone_aprc(ui, be)?;
-        let h3 = self.cone_a2c(w, lp.icar, lp.tcar, lp.um, x0, x1, ii, lp.lt[jj])?;
+        let h3 = self.cone_a2c(&lp.ws, lp.icar, lp.tcar, lp.um, x0, x1, ii, lp.lt[jj])?;
         let tb = match self.st.tmd(s0[3]).clone() {
             Tm::Coh(_, a) => *a.last().ok_or("internal: cone_q")?,
             _ => return Err("internal: cone_q, step 4".into()),
         };
-        let h4 = self.cone_apmc(w, lp.icar, x0, x1, ii, tb)?;
+        let h4 = self.cone_apmc(&lp.ws, lp.icar, x0, x1, ii, tb)?;
         let (c, c2) = (lp.c[jj], lp.c2[jj]);
         let h5 = self.st.tm(Tm::Sg(SgK::ArrKi, lp.bi, vec![c, c2, m[jj]]));
         self.infer(h5)?;
@@ -1677,11 +1683,13 @@ impl Checker {
         let Ty::Eqv(mt, f, f2) = self.st.tyd(kt).clone() else { return Err("internal: cone_c14".into()) };
         let (_, v, l) = self.arr_parts(mt, "cone")?;
         let (_, a) = self.ends_of(pa)?;
-        let h = self.cone_gen_head("C14", &mut |ck, g| {
+        let vs = self.cone_ins(v);
+        let n = vs.len();
+        let h = self.cone_gen_head(&format!("C14_{}", n), &mut |ck, g| {
             let star = ck.st.star;
-            let v = g.v(ck, "V", star);
+            let v: Vec<TmId> = (0..n).map(|i| g.v(ck, &format!("V{}", i), star)).collect();
             let l = g.v(ck, "L", star);
-            let mt = ck.st.arr(star, v, l);
+            let mt = ck.st.multi(v.clone(), l);
             let f = g.v(ck, "f", mt);
             let f2 = g.v(ck, "f2", mt);
             let t = ck.st.ty(Ty::Eqv(mt, f, f2));
@@ -1696,7 +1704,7 @@ impl Checker {
             let t = ck.infer(lhs)?;
             Ok(ck.st.ty(Ty::Eqv(t, lhs, rhs)))
         })?;
-        self.coh_at(h, vec![v, l, f, f2, k, a, pa])
+        self.coh_at(h, [vs.clone(), vec![l, f, f2, k, a, pa]].concat())
     }
 
     /// C15 : |x| ≡ |y| from r : x ≡ y
@@ -1705,11 +1713,13 @@ impl Checker {
         let Ty::Eqv(et, x, y) = self.st.tyd(rt).clone() else { return Err("internal: cone_c15".into()) };
         let Ty::Eqv(mt, f, f2) = self.st.tyd(et).clone() else { return Err("internal: cone_c15".into()) };
         let (_, v, a) = self.arr_parts(mt, "cone")?;
-        let h = self.cone_gen_head("C15", &mut |ck, g| {
+        let vs = self.cone_ins(v);
+        let n = vs.len();
+        let h = self.cone_gen_head(&format!("C15_{}", n), &mut |ck, g| {
             let star = ck.st.star;
-            let v = g.v(ck, "V", star);
+            let v: Vec<TmId> = (0..n).map(|i| g.v(ck, &format!("V{}", i), star)).collect();
             let a = g.v(ck, "A", star);
-            let mt = ck.st.arr(star, v, a);
+            let mt = ck.st.multi(v.clone(), a);
             let f = g.v(ck, "f", mt);
             let f2 = g.v(ck, "f2", mt);
             let t = ck.st.ty(Ty::Eqv(mt, f, f2));
@@ -1722,7 +1732,7 @@ impl Checker {
             let tx = ck.infer(ax)?;
             Ok(ck.st.ty(Ty::Eqv(tx, ax, ay)))
         })?;
-        self.coh_at(h, vec![v, a, f, f2, x, y, r])
+        self.coh_at(h, [vs.clone(), vec![a, f, f2, x, y, r]].concat())
     }
 }
 

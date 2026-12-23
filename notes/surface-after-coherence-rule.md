@@ -1,6 +1,6 @@
 # The surface after the coherence rule for invertible cells
 
-*2026-12-23, thread "Settle what the surface may identify", at the coordinator's request. Ledger S66, S99, S101, S105. This reads `invertible-cells-by-coherence.md` (PR 2789; "the new rule" below) for its consequences in the surface. **The spec is unchanged.** The note is argued, not yet read by another thread. §2 contains a counterexample and should be read first.*
+*2026-12-23, thread "Settle what the surface may identify", at the coordinator's request. Ledger S66, S99, S101, S105. This reads `invertible-cells-by-coherence.md` (PR 2789; "the new rule" below) for its consequences in the surface. **The spec is unchanged.** The note is argued. §2 contains a counterexample and should be read first. **§2 read 2026-12-23** by "Verify coherence for homwise Steiner diagrams" (`reviews/surface-after-coherence-rule-check-2026-12-23.md`): correct, with precisions. §§3 and 5 are corrected from that reading.*
 
 ## 0. In short
 
@@ -8,7 +8,7 @@
 2. **Contraction must not be used to decide when two terms look the same.** If ≈ compared terms after contraction, interchange with an invertible factor would become strict. That would identify the self-braiding of a 2-loop with the identity, and the self-braiding of the generator of π₂(S²) is η ≠ 0 (§2). Contraction decides **which types have a coherence**. It does not decide **which terms are equal**.
 3. **What does get simpler** is clause (ii). Every coherence of the new rule whose ends are ≈ over its own context, with no contraction, is ≈ refl, and its arrow is ≈ 1. ind, comp and the old witnesses are coherences now, so they leave the list of atoms (§3).
 4. **Claim 3 and Theorem 4** are needed only to hide a reason that comes from a lemma. If they are kept, H-1 and (g) drop out, and step 4 has to be restated for contraction (§4).
-5. **What rests on the old rules** in `surface-faithfulness.md` and (NF′) is listed in §5. The main new obligation is (P) for the signature with ≡, together with the coherences of the new rule. That obligation was already named in §7 there. A fresh point is that the hypothesis of `rocq/Surface/CoherenceDim.v` may fail: a context of the new rule can hold contracted entries above the dimension of its type.
+5. **What rests on the old rules** in `surface-faithfulness.md` and (NF′) is listed in §5. The main new obligation is (P) for the signature with ≡, together with the coherences of the new rule. That obligation was already named in §7 there. The bound on dimensions that the collapse lemma used fails under the new rule, but the lemma does not need it (corrected 2026-12-23).
 
 ## 1. f⁻¹ and reasons
 
@@ -52,8 +52,9 @@ Suppose ≈ were extended by this clause: two parallel terms over Γ are ≈ if,
 
 ## 3. What does get simpler in ≈
 
-- **(ii⁺)** coh_{Δ, u ≡ v}[σ] ≈ refl_{u[σ]} for every coherence of the new rule such that u ≈ v over Δ. Here Δ may contain ≡-entries, and u, v are compared as words over Δ, with each |c| an atom. Then |coh| ≈ 1 by congruence, since 1_t ≈ |refl_t| by the same clause (|refl_t| is a coherence at t → t).
+- **(ii⁺)** coh_{Δ, u ≡ v}[σ] ≈ refl_{u[σ]} for every coherence of the new rule such that u ≈ v over Δ. Here Δ may contain ≡-entries, and u, v are compared as words over Δ, with each |c| an atom. Then |coh| ≈ 1 by congruence and the next clause.
   - The new clause has more instances than (ii) has, because there are more coherences. Its condition is the same as in (ii), and §2 is the reason to keep it so.
+- **|refl_t| ≈ 1_t** is a clause of its own (corrected 2026-12-23). |c| is the coherence over (x, y, c) at x → y, and x, y are ≈ only after the substitution [t, t, refl_t]. So |refl_t| is not an instance of (ii). V_∞ gets the equation |refl_x| = 1_x, and (P) has to be stated with it.
 - **Fewer atoms.** ind, comp, path, path°, the five witnesses, `cmp`, `lift` and `const` were atoms or rules. Now they are coherences or operations with results of type ≡. The induction of §3 of `surface-faithfulness.md` has fewer classes of atoms. The operations of a fixed arity, such as (A1), (C1′), (CONN) and (wh), stay atoms.
 - **Inserted cells are coherences more often.** A conversion along ≈ that passes an invertible cell, for example a whisker of a composite with two ≡-factors, used to need one ind for each factor. Now it is one coherence. The collapse lemma applies to it directly, since (ii⁺) makes it an identity in V_∞.
 - **No (S-conj), no §3.6, no certificate templates j⁺.** Gap marks and fibration marks leave with the labels and the fibration types, as `surface-faithfulness.md` §7 already foresaw for ≡.
@@ -80,7 +81,7 @@ Suppose ≈ were extended by this clause: two parallel terms over Γ are ≈ if,
 | §1, ≈ (ii) | coh at w → w′ | (ii⁺) of §3, with the condition read over Δ (§2) |
 | §1, (i′) and "pure" | coherences that L accepts without reading a mark | marks go. A pure term is built from variables and coherences of the new rule. **(P) has to be stated for this signature** (§7 there already says so). The ≡-variables that do not contract stay generators of the computad, with \|c\| an atom |
 | §3.1 (P), collapse lemma | (P) for pure computads | the same lemma from the restated (P). Step 1 replaces atoms by variables, and ≡-atoms by ≡-variables |
-| §3.1, `rocq/Surface/CoherenceDim.v` | a coherence has no argument above its own dimension | **may fail.** The new rule has no full-support condition on Δ, so a contracted entry c : u ≡ y may lie above the dimension of A. Either add the condition, or check that Collapse.v needs the bound only for the entries that survive contraction |
+| §3.1, the bound used by `Collapse.v` | a coherence has no argument above its own dimension | **fails, and is not needed** (2026-12-23). Contracted entries, and unused entries of Γ₀, can lie above the type. `Collapse.v` now has no such hypothesis, and `CoherenceDim.v` is removed |
 | §3.2 row (a) | (CYL-ind), and (B′) for loops | derived ind and comp, both coherences (the new note's §4). Its machine check covers dimensions 1–2, and the rest is the recursion |
 | §3.2 row (b) | (CYL-ind) in Γ, Δ, then the lifting rule | (LIFT) stays, in its forms at → and at ≡ |
 | §3.2 row (c) | BREP's bound telescope, `r222-full-kernel.md` §3.6 | BREP with a binder and a diagram is to be derived from limits and initial models (new note §7). Row (c) then follows from the rows for limits |
@@ -98,15 +99,15 @@ Suppose ≈ were extended by this clause: two parallel terms over Γ are ≈ if,
   - An arrow |c| is an atom of a word.
   - The units 1_t and |refl_t| have the same normal form.
   - Clause (ii⁺) has to be decided. That is the clause (ii) still owed in §6 row 5 of `surface-faithfulness.md`, with more coherences. It needs the test "ends ≈ over Δ", which (NF′) gives, and the acceptance of the coherence, which the kernel's checker gives.
-- **`Collapse.v`** depends on (P) and on `CoherenceDim.v`; see the table above. **`Index.v`** (Lemma N) depends on the index and its table, which change if the labels go.
+- **`Collapse.v`** depends on (P). **`Index.v`** (Lemma N) depends on the index and its table, which change if the labels go.
 
 ## 6. Open, and owners
 
 | Item | Owner |
 |---|---|
-| A reading of §2 (the counterexample) and §3 (ii⁺) | to be assigned by the coordinator |
+| A reading of §2 (the counterexample) and §3 (ii⁺) | done 2026-12-23, `reviews/surface-after-coherence-rule-check-2026-12-23.md` |
 | (P) for the signature with ≡ and the new coherences | SID, with whoever owns (P) ("Verify the repaired inner interchange proof") |
-| CoherenceDim under the new rule: a full-support condition, or a weaker hypothesis in Collapse.v | SID, with the owner of `rocq/Surface/` |
+| The dimension bound under the new rule | done 2026-12-23: not needed |
 | (C1)–(C5) from the coherence ind | the author of `invertible-cells-by-coherence.md` |
 | Q0.3 and spec §1 of the surface relation, once the new rule is in the spec | SID |
 | Keep box for lemma reasons or not (§4) | SID: a comparison with worked examples, when the spec changes |

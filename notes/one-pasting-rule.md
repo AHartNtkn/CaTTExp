@@ -1,6 +1,6 @@
 # One coherence rule for maps with several inputs
 
-*2026-12-23, thread "Find unbiased rules for the kernel", at the coordinator's request, for "Settle chapter 8's multimap judgment" (owner of the planar case) and "Make the kernel uniform in CaTT style". It checks `rules-from-wanted-results.md` §§4.3 and 4.5 and states the rule they lead to. Ledger S105, S40(e1). [Argued, unread. The combinatorics of §2 is run by `tools/planar-pasting/reading_word.py`.]*
+*2026-12-23, thread "Find unbiased rules for the kernel", at the coordinator's request, for "Settle chapter 8's multimap judgment" (owner of the planar case) and "Make the kernel uniform in CaTT style". It checks `rules-from-wanted-results.md` §§4.3 and 4.5 and states the rule they lead to. Ledger S105, S40(e1). [Argued. §§1–5 read by "Settle chapter 8's multimap judgment", who agrees; §4 was changed after that reading and waits for a second look. The combinatorics of §2 is run by `tools/planar-pasting/reading_word.py`.]*
 
 ## 0. Result
 
@@ -91,17 +91,25 @@ Proposition 1 is then the reason why the rule is conservative, and it reduces so
 
 ## 4. The unit
 
+> **Decision, 2026-12-23** ("Make the kernel uniform in CaTT style", for the spec): (A1) stays an operation, and the unit case, both (a) and (b), stays out of the rule. This keeps a limit out of the side condition, needs no exception for ⊤ as a target, and reads (A1) as the length-0 case of one statement about products. This section is the alternative. A reason to return to it would be a derivation in which a law of weakening stands inside a pattern. I know of none: §3 uses (A1) only outside patterns.
+
 **It does not come from the planar condition.** In families of ω-categories over a non-trivial discrete monoid, with Day convolution, every coherence of §1 without cells and the rows hold, and the unit is not ⊤ (`primitive-rules.md`, "(A1) alone is a real assumption"). So a rule that is sound for every closed structure cannot give (A1). It has to say something about ⊤.
 
-> **Unit case.** In the input list of a type A₀ over T, an entry ⊤ counts as no input.
+> **Unit case.** (a) In the input list of a type A₀ over T, an entry ⊤ counts as no input. It is deleted before the word and the gaps are read. (b) The empty context pastes to the point ( ▸ ⊤).
 
-So for f : (Φ, Φ′ ▸ C) the operation case gives (Φ, ⊤, Φ′ ▸ C), and the coherence case all the laws of this. ⊤ is allowed only in the input list of a type. It may not be the target of an entry of T: a map into ⊤ has no place in the tree, so the value would not be determined.
+So for f : (Φ, Φ′ ▸ C) the operation case gives (Φ, ⊤, Φ′ ▸ C), and the coherence case all the laws of this. By (a), a cell before ⊤ and a cell after it are in the same gap of the word, and both types are accepted. That is right, since ⊤ ⊗ ⟦D¹⟧ and ⟦D¹⟧ ⊗ ⊤ are both ⟦D¹⟧.
+
+⊤ may not be the target of an *entry* of T: a map into ⊤ has no place in the tree, so the value would not be determined. Hence every term into ⊤ in a pattern has only ⊤ among its inputs, and its value is the empty tree. So values stay determined when an edge variable is replaced by ⊤: both the edge and what is grafted there are deleted.
 
 *(A1) from it.* I := μ(X, x : ( ▸ X)) gives x : ( ▸ I), so x⁺ : (⊤ ▸ I). Limits give ! : (I ▸ ⊤).
 - x⁺ ; ! ≡ 1_⊤, by uniqueness into ⊤.
-- ! ; x⁺ ≡ 1_I is tested at x, by uniqueness out of I. Put p := ! ∘ x : ( ▸ ⊤). It is ≡ to the point ( ▸ ⊤) that the unit case gives over the empty tree, by uniqueness into ⊤. And x⁺ at that point is ≡ x by a coherence. ∎
+- ! ; x⁺ ≡ 1_I is tested at x, by uniqueness out of I. Put p := ! ∘ x : ( ▸ ⊤), and let tt₀ : ( ▸ ⊤) be the coherence of (b).
+  - p ≡ tt₀ by uniqueness into ⊤. So x⁺ ∘ p ≡ x⁺ ∘ tt₀.
+  - x⁺ ∘ tt₀ ≡ x is one coherence, over the tree with the single vertex x : ( ▸ C). Its left side is the composite of the two-vertex tree (X, g : ( ▸ X), f : (X ▸ C)) at X := ⊤, g := tt₀, f := x⁺. This is a term of the pattern, since tt₀ and x⁺ are coherences. Its value is the tree of f with g grafted, which after deleting ⊤ is the vertex x. Both sides use every variable. ∎
 
-Conversely, (A1) gives the unit case by the unit row. *Sound* in both models of the kernel, where the unit of the Gray tensor is the point. So (A1) can go as an operation, for one line in the definition of the input list. No target clause is needed ("every type into the unit is accepted", `reviews/invertible-cells-by-coherence-planar-check-2026-12-23.md` §6).
+*Why (b) is needed.* With the limit's own point in place of tt₀, x⁺ ∘ tt would not be a term of a pattern, as `lim` is not a coherence. (Gap found in the reading by "Settle chapter 8's multimap judgment", 2026-12-23.)
+
+Conversely, (A1) gives the unit case by the unit row. *Sound* in both models of the kernel, where the unit of the Gray tensor is the point. So (A1) can go as an operation, for two short clauses in the definition of what a context pastes to. No target clause is needed ("every type into the unit is accepted", `reviews/invertible-cells-by-coherence-planar-check-2026-12-23.md` §6).
 
 *Is it a gain?* One operation less, and weakening gets its coherences from the rule. The assumption itself is the same.
 
@@ -118,7 +126,7 @@ Conversely, (A1) gives the unit case by the unit row. *Sound* in both models of 
 |---|---|
 | f ∘ ⟪L, g, R⟫ as a former, slot actions, list objects | coherences over trees |
 | (SLOT-coh), or the planar case of (coh) with (P1)–(P4) | §1, one rule |
-| (A1) | the unit case |
+| (A1) | stays (decision in §4) |
 | (eqv) in the last gap only | in every gap |
 | the action of the span translation on f ∘ ⟪L, g, R⟫ | the same squares, now for the operation case at dimension 1. The sweep of `hr-without-a-rule.md` is over trees already |
 
@@ -126,7 +134,7 @@ Conversely, (A1) gives the unit case by the unit row. *Sound* in both models of 
 
 | Item | Owner |
 |---|---|
-| Reading of §3 and §4 | "Settle chapter 8's multimap judgment" (asked) |
-| The text of chapter 8 and of the sheet, if the reading agrees | "Settle chapter 8's multimap judgment", "Make the kernel uniform in CaTT style" |
+| Second look at §4 as changed | "Settle chapter 8's multimap judgment" (asked) |
+| The text of chapters 1, 2, 8 and of the sheet | "Settle chapter 8's multimap judgment", "Make the kernel uniform in CaTT style" |
 | (higher) without directed planar instances | with the reading of `brep-without-higher-cells.md` §2 |
 | Canonicity with the composite as a coherence | "Prove the whole kernel sound" |

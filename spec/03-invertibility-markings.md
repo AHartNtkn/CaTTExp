@@ -75,8 +75,8 @@ An arrow with an inverse on each side comes from an invertible cell. a and b are
 
 - **The value of a term in SC.** SC compares terms in the free device 𝔉(Θ₀). There a term of type t ≡ u has the value of the identity on t, and so has its arrow |c|. A coherence over a context with cells of type ≡ has the value of the coherence over the contracted context.
 - **Multimaps.** In chapter 8 the contexts are planar, and Θ₀ is a planar pasting context with the condition of (SLOT-coh). For cells in a gap between the inputs, one more kind of Θ₀ is accepted: the cells of a single multimap, all in one gap g, with A₀ in the same gap. This gives the identity of a multimap and |c| in every gap.
-- **Where cells of type ≡ may occur.** In contexts and in patterns. Not in a signature (chapter 9, §9.3) or an index (chapter 6). There, an arrow that should be invertible has a **label**, and the context that the former computes contains the entries of Inv. A signature with an entry S ≡ T between objects would give A ≡ B for all A and B.
-- **Terms of (coh′)** outside the case (coh) are not allowed inside a pattern. In a positive context they do not mention a sort.
+- **Where cells of type ≡ may occur.** In contexts, in patterns, and as entries of signatures and cones (chapter 9, §9.3), between parallel maps or cells. A signature has no entry S ≡ T between objects, since that would give A ≡ B for all A and B. A **label** in the text is an abbreviation for such entries.
+- **Terms of (coh′)** outside the case (coh) are not allowed inside a pattern. In a signature they do not mention a sort.
 - **No infinite towers.** No rule concludes a cell of type ≡ from a certificate or from infinitely many cells. This is also a condition on rules added later. It is why the kernel is sound in the inductive model as well as in the coinductive one (§3.10).
 
 **Decidability.** A term displays Δ, the cells to contract, A, Θ, A₀ and ρ. The checker computes κ, compares two expressions, and decides SC. It searches for nothing, and nothing computes.
@@ -101,10 +101,10 @@ There are two standard kinds of data on an object. Each is a telescope of ordina
 - `(C : ⋆)^{grpd_k}` (k ≥ 1) is `C : ⋆, s_C : C_kC → C_{k−1}C, ε_C : d_C ∘ s_C ≡ 1_{C_kC}`. Here C_jC := [⟦Dʲ⟧, C] is the lax cotensor, and d_C := C(σ_k) : C_{k−1}C → C_kC sends a cell to its degenerate cell, with σ_k : Dᵏ → Dᵏ⁻¹ the collapse. At k = 1 it reads s_C : [⟦D¹⟧, C] → C (`notes/grpd-k-cotensor.md` §§1, 9). It says that every cell of hom-dimension ≥ k into C is invertible.
 - `⋆^{≤n}` (`trunc n`, n ≥ −2) is a `grpd` datum with a filler (chapter 9, §9.1). It is the telescope `(C : ⋆)^{grpd_{max(n+1,1)}}, fill_C`, plus a point at n = −2 (`notes/trunc-definable.md`).
 
-*In a signature or an index* the cell ε is an arrow with the label `inv`, by the condition on labels.
+*In a signature* the same entries are used, over the sort (chapter 9, §9.3).
 
 - **Property.** The `grpd_k` datum exists exactly when C ∈ Cat_{k−1}, and any two data for C are joined (`notes/grpd-datum.md` §5, sketch; `notes/object-mark-certificates.md`).
-- **Data for constructed objects** are given by library definitions, one per former: (T-lim), (T-hom), (T-hom⁻), (T-exp), (T-unit), (O-init), the shape case and (GRPD-intro) (`notes/grpd-datum.md` §4, `notes/grpd-k-cotensor.md` §§3–7, 9). So are the passages between them: grpd_k to grpd_{k′} for k ≤ k′, trunc n to trunc n′ for n ≤ n′, and trunc n to grpd_k. The elaborator writes these terms, and the kernel checks them. (T-coprod), (T-hom-pt), (T-init), (O-init-g), (O-colim), (CORE-grpd) and the k-cores' data are not derived since the removal of the fibration types (ledger S108).
+- **Data for constructed objects** are given by library definitions, one per former: (T-lim), (T-hom), (T-hom⁻), (T-exp), (T-unit), (O-init), the shape case and (GRPD-intro) (`notes/grpd-datum.md` §4, `notes/grpd-k-cotensor.md` §§3–7, 9). So are the passages between them: grpd_k to grpd_{k′} for k ≤ k′, trunc n to trunc n′ for n ≤ n′, and trunc n to grpd_k. The elaborator writes these terms, and the kernel checks them. (T-coprod), (T-hom-pt), (T-init), (O-init-g), (O-colim) are not derived since the removal of the fibration types (ledger S108).
 - **As one cell.** Where a single invertible cell has to express it, "C is `grpd_k`" is Inv(κ_C) (Lemma U (c) of `notes/grpd-k-cotensor.md` §2). For `trunc n` see chapter 6, §6.8.
 
 ## 3.3 What is derived

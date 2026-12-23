@@ -113,7 +113,7 @@ In words: an object is given by its collection of objects and the arrows between
 - K is `trunc (−2)` over U when K → U is an equivalence;
 - K is `trunc n` over U when (Core(K) ×_U Core(K)) ×_{K × K} [I, K]_U is `trunc (n−1)` over Core(K) ×_U Core(K), where [I, K]_U is the vertical cotensor.
 
-Then (T-hom-pt), over the core, is the definition. What has to be proved instead is the filler: two parallel (n+1)-cells of K with any parameters agree. I have not proved it. Which of the two a wanted result needs decides the definition.
+Then (T-hom-pt), over the core, is the definition. What has to be proved instead is the filler: two parallel (n+1)-cells of K with any parameters agree. *Update:* it is proved in `wanted-rows-derivations.md` §4, given the entry (F⁺) of §2 there. (E″) of item 3 is Corollary 2 there. Both unchecked.
 
 ## 2B. The core by its universal property
 
@@ -290,7 +290,7 @@ Both are conditions on contexts of the kind CaTT has.
 
 *No circle:* Core is used for maps only, and the result gives the higher cells.
 
-**Correction to §2A, item 2.** A datum on both sides, [I, C] and I\C, gives Lemma A1 for the two outer positions of an arrow. It does not visibly give the inner position, cells of the form Z ⊗ I ⊗ W → C, since Z\C is again only known to be a groupoid on one side. What is needed there is D¹ ⊗ U ≃ D¹ × U for a groupoid U. Through the core this says that Core([I, T]) → Core(I\T) is an equivalence for every T: the arrows of T, as a groupoid, are the same from either side. **Answered 2026-12-23** (`groupoid-on-the-right.md`, unchecked): Lemma A1 is derived for every groupoid with the one-sided datum, by gluing. Z\C has that datum, so the inner position follows, and the datum needs only one side.
+**Correction to §2A, item 2.** A datum on both sides, [I, C] and I\C, gives Lemma A1 for the two outer positions of an arrow. It does not visibly give the inner position, cells of the form Z ⊗ I ⊗ W → C, since Z\C is again only known to be a groupoid on one side. What is needed there is D¹ ⊗ U ≃ D¹ × U for a groupoid U. Through the core this says that Core([I, T]) → Core(I\T) is an equivalence for every T: the arrows of T, as a groupoid, are the same from either side. **Answered 2026-12-23** (`groupoid-on-the-right.md`, checked): Lemma A1 is derived for every groupoid with the one-sided datum, by gluing. Z\C has that datum, so the inner position follows, and the datum needs only one side.
 
 ## 3. (CONN)
 

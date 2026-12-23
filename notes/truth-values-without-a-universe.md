@@ -242,7 +242,7 @@ All are read and hold: nesting (`reviews/truth-values-nesting-reading-2026-12-23
 |---|---|
 | ¬D, or a model of the first structures where D holds. For researchers: `conjectures/answered/truth-values-from-initial-algebras-prompt-2026-12-23.md` | this note's author |
 | A reading of Propositions 5 and 6 (§4a) | done, `reviews/truth-values-limits-reading-2026-12-23.md` |
-| A reading of Theorem 8 (§4a) | an independent reading too, `reviews/truth-values-theorem-8-reading-2026-12-23.md`: holds, and K-1 to K-3 are still to write in (K-1: first structures with a cell of type → escape it as well), this note's author. Also done by this note's author, who did not write it: it holds, with all closure properties. In 1 for J, the sequences of the next l and u are literally those of the midpoint, so the first law is not used |
+| A reading of Theorem 8 (§4a) | an independent reading too, `reviews/truth-values-theorem-8-reading-2026-12-23.md`: holds, with K-1 to K-3 written in. Also done by this note's author, who did not write it: it holds, with all closure properties. In 1 for J, the sequences of the next l and u are literally those of the midpoint, so the first law is not used |
 | A reading of Proposition 9 (§4a) | asked of the coordinator |
 | A named model of the kernel where WLPO is false | done, Proposition 9 |
 | A reading of Theorem 10 (§4b) | asked of the coordinator |

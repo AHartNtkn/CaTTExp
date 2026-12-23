@@ -228,6 +228,7 @@ Core/Mix.v
 Core/MixExamples.v
 Core/MultimapStructures.v
 Core/MultimapStructuresExamples.v
+Core/CoreCan.v
 Core/ArrowExamples.v
 Core/Products.v
 Core/ProductsExamples.v

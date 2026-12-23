@@ -50,6 +50,8 @@ So no argument that uses only these rules, and cells in families over spaces, pr
 2. *(prod).* Both sides preserve colimits in each variable, so it can be tested on 𝒫. There one needs that a map out of A ⊗ B, for pro-objects, inverts the mixed cells at some finite level if it inverts them at all arrows of A and B in 𝒱. For general pro-objects this is a compactness statement that can fail. A small 𝒫 may avoid it.
 3. *Descent and (img).* The expected route is 𝒱 ≃ 𝒱-Cat, and then straightening. *Here is the difficulty.* The homs of an object glued from cells are infinite colimits of words. In Pro(𝒞) a map from G into such an object is a compatible family of maps from finite levels, and the length of the words may grow with the level. Such a map does not factor through words of bounded length, as it would in 𝒱-Cat. So 𝒱 is probably **not** a fixed point, and should be replaced by one that has only the maps of bounded length. The tensor would then have to be constructed again.
 
+4. *Literature* (searched 2026-12-23). I found no answer. Goldthorpe (arXiv:2307.00442, 2403.14827) treats the initial and terminal fixed points and has nothing on tensors. Work on the Gray tensor (Campion arXiv:2311.00205; arXiv:2510.10504, of which I had only part of the text) is about Cat_ω, not about a general 𝒱.
+
 So the honest status: the tensor is not an obstacle to a ghost disk, as was feared. The obstacle is descent and the tensor at the same time.
 
 ## 3. "m is a lift" follows
@@ -72,6 +74,7 @@ So the clause can go from the rule, **as long as (universal) at → is a rule.**
 
 | Item | Owner |
 |---|---|
+| The question for researchers, `conjectures/cells-detect-equivalences-fixed-points.md`, revised with §§1, 2. It needs a reader without project context before it goes to the outbox | requested from the coordinator |
 | A reading of §1 and §3 | requested from the coordinator |
 | §2: a fixed point with bounded maps, the tensor on it, and descent | this thread |
 | The clause "m is a lift" out of (effective) on the sheet, after the reading and after (universal) at → is settled | "Make the kernel uniform in CaTT style" |

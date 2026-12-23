@@ -504,7 +504,7 @@ conditions = [
 
 [[rule]]
 name = "effective"
-read = "3ae6f3e925d0"
+read = "2272cc0607ce"
 proof = "notes/descent-comparison-form.md"
 proves = "- **(effective)** For any h, L(h) → S has a fibration structure, the maps E_k → ι_k*L(h) are invertible, **and the canonical vertical comparison tr_c ⇒ h is invertible.**"
 conditions = [

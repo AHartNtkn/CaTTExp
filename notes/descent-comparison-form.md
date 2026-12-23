@@ -24,7 +24,7 @@ with its map to S. This is the Grothendieck construction of h: arrows e → h(e)
 - **(universal)** For F : Fib(S) with ends E₀, E₁ and transport t := tr_c, the map L(t) → E given by the lifts e → t(e) and by E₁ → E is invertible.
 - **(effective)** For any h, L(h) → S has a fibration structure, the maps E_k → ι_k*L(h) are invertible, **and the canonical vertical comparison tr_c ⇒ h is invertible.**
 
-*Why the last clause.* At ≡ the arrows e → h(e) are of type ≡, so they are lifts and nothing has to be said. At → the first two clauses speak only of the ends. The comparison tr_c(e) → h(e) exists, since m(e, –) is an arrow over c, but I see no proof from the other two that it is invertible. Without it (DESC)'s cell ζ is missing. It is again Inv of a map one can write down.
+*Why the last clause.* At ≡ the arrows e → h(e) are of type ≡, so they are lifts and nothing has to be said. At → the first two clauses speak only of the ends. The comparison tr_c(e) → h(e) exists, since m(e, –) is an arrow over c, but I see no proof from the other two alone that it is invertible. (With (universal) at → there is one: `cells-and-ghost-disks.md` §3, unread.) Without it (DESC)'s cell ζ is missing. It is again Inv of a map one can write down.
 
 *Why L(h) and not the pullback.* The two are equal by (C2), since (A ⊗ I) ×_A E₀ is E₀ ⊗ I with its vertical squares inverted. But the proofs of (C2) and of (COLL′) use (DESC-maps). With L the statement contains this fact, as the case of a family pulled back from A, where t = 1:
 

@@ -70,3 +70,27 @@ Definition tree_coh_side := dual_coh_side rule tree_table view name_of mm_terms 
   (fun _ => eq_refl) tree_extra tree_accept (fun _ _ => eq_refl) tree_refl.
 Definition tree_cell_side := dual_cell_side rule tree_table view name_of mm_terms mmh tree_view_sound (fun _ _ => eq_refl) tree_unnamed tree_self
   (fun _ => eq_refl) tree_extra tree_accept (fun _ _ => eq_refl) tree_refl.
+
+(* Patterns with only coherence heads that the planar rule accepts and the
+   globular rule refuses: a 1-cell between variables is a node with one input,
+   and the planar rule reads the context in any order (notes/open-issues.md S129).
+   D sends each of them to an accepted term; that the reading of the side
+   condition keeps such a coherence nested in a type is not proved. *)
+Definition h1 (a b : nat) : Ty K := arr star (var a) (var b).
+(* x, y, z, f : x → y, g : y → z *)
+Definition G1 : Ctx K := extend (extend (stars 3) (h1 0 1)) (h1 1 2).
+Example out_of_order_composite : (accepts G1 (c_ G1 (h1 0 2)) (h1 0 2), globular_accept G1 (h1 0 2), dual_accepts G1 (c_ G1 (h1 0 2)) (h1 0 2)) = (true, false, true).
+Proof. vm_compute. reflexivity. Qed.
+(* x, y, f g h : x → y, a : f ⇒ g, b : g ⇒ h *)
+Definition G3 : Ctx K := extend (extend (extend (extend (extend (stars 2) (h1 0 1)) (h1 0 1)) (h1 0 1)) (arr (h1 0 1) (var 2) (var 3))) (arr (h1 0 1) (var 3) (var 4)).
+Definition C3 : Ty K := arr (h1 0 1) (var 2) (var 4).
+Example out_of_order_cells : (accepts G3 (c_ G3 C3) C3, globular_accept G3 C3, dual_accepts G3 (c_ G3 C3) C3) = (true, false, true).
+Proof. vm_compute. reflexivity. Qed.
+(* The same cells in pasting order: x, y, f, g, a, h, b; the globular ≡ between
+   the planar composite over G3 and the globular composite *)
+Definition P3 : Ctx K := extend (extend (extend (extend (extend (stars 2) (h1 0 1)) (h1 0 1)) (arr (h1 0 1) (var 2) (var 3))) (h1 0 1)) (arr (h1 0 1) (var 3) (var 5)).
+Definition C1 : Ty K := arr (h1 0 1) (var 2) (var 5).
+Definition planar_comp : Tm K := cs G3 C3 [var 0; var 1; var 2; var 3; var 5; var 4; var 6].
+Definition E1 : Ty K := eqv C1 planar_comp (c_ P3 C1).
+Example nested_planar : (accepts P3 planar_comp C1, globular_accept P3 E1, accepts P3 (c_ P3 E1) E1, dual_accepts P3 (c_ P3 E1) E1) = (true, true, true, true).
+Proof. vm_compute. reflexivity. Qed.

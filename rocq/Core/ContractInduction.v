@@ -228,7 +228,8 @@ Hypothesis wP : ok_ctx P. Hypothesis dB : ok_ty P B. Hypothesis da : ok_tm P a B
 Hypothesis sA : is_star A = false. Hypothesis dA : ok_ty (motive_ctx P B a) A.
 Hypothesis goodB : refl_good B. Hypothesis goodA : pattern_good A.
 (* the generic sphere types the cells in the first and the last gap (Cells.v, low_gaps) *)
-Hypothesis lowB : low_gaps B = true. Hypothesis lowA : low_gaps A = true.
+Hypothesis lowB : low_gaps B = true. Hypothesis lA : last_gaps A = true.
+Let lowA : low_gaps A = true := last_low A lA.
 Local Notation n := (len P).
 Local Notation D := (ind_ctx cell P B a A).
 Definition base_ty : Ty K := subst_ty A (start cell P B a).
@@ -276,7 +277,7 @@ Lemma ind_row co : term_rows K T (cell (via_name co)) (via_ix D (ind_labels P) A
 Proof.
   assert (not_star : eqb_ty K (same_name K T) A star = false) by (now destruct A).
   apply rows; [|reflexivity]. unfold via_ix. cbn [coh_rows coh_rows_with]. rewrite contracted, (proj1 (proj2 (proj2 (eqb_refl K (same_name K T) name_refl)))), kappa_type, (snd rho_ok),
-    (proj1 (eqb_refl K (same_name K T) name_refl)), not_star, (fst goodA). cbn [andb negb]. unfold ind, Contract.via. rewrite contracted. reflexivity.
+    (proj1 (eqb_refl K (same_name K T) name_refl)), not_star, lA, (fst goodA). cbn [andb negb]. unfold ind, Contract.via. rewrite contracted. reflexivity.
 Qed.
 Lemma given_ok : ok_all K T [is_ty D A; is_sub (extend P base_ty) (sub_extend (start cell P B a) (var n)) D;
   is_sub (extend P base_ty) (sub_extend (boundary base_ty) (var n)) (disk A); is_tm (disk A) (pattern A) (generic A)].

@@ -108,6 +108,8 @@ Proof.
   - intros defs D m dc. cbn. unfold is_pasting. destruct (plain_map m (fun _ => eq_refl) (fun _ _ _ _ _ => eq_refl)) as [_ [_ [cx _]]]. now rewrite (cx D dc).
   - intros defs D A t u m dc dt. cbn. unfold gray_coherence, gray_operation. destruct (plain_map m (fun _ => eq_refl) (fun _ _ _ _ _ => eq_refl)) as [ty [tm [cx _]]].
     cbn [deep_ty] in dt. apply andb_true_iff in dt as [a dt]. apply andb_true_iff in dt as [b d]. now rewrite (cx D dc), (ty A a), (tm t b), (tm u d).
+  - intros defs apart G t d. refine (mm_width_natural kernel multimap (fun _ _ => eq_refl) defs apart as_multimap _ G t d).
+    intros k p; destruct k; cbn; congruence.
 Qed.
 (* The rows of the globular rule are rows of the kernel, at every index whose
    coherences hold only coherences. This is all that the results about cells of

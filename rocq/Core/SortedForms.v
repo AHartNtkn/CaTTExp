@@ -35,7 +35,7 @@ Local Abbreviation cell := (@cell K).
 Definition is_bar (D : Ctx K) (A : Ty K) : bool := match D with extend _ (eqv C t u) => eqb_ty K same (arr C t u) A | _ => false end.
 Definition last_tm (s : Old.Sub N) : Old.Tm N := match s with Old.sub_extend _ t => t | Old.sub_empty => Old.cst eqv_name end.
 Fixpoint plain_ty (A : Ty K) : Old.Ty N := match A with
-  | star => Old.star | arr B t u | eqv B t u => Old.arr (plain_ty B) (plain_tm t) (plain_tm u) end
+  | star => Old.star | arrg B t u _ | eqv B t u => Old.arr (plain_ty B) (plain_tm t) (plain_tm u) end
 with plain_tm (t : Tm K) : Old.Tm N := match t with
   | var i => Old.var i
   | coh D A s => Old.coh (plain_ctx D) (plain_ty A) (plain_sub s)
@@ -72,7 +72,7 @@ Lemma plain_subst : (forall A s, plain_ty (subst_ty A s) = Old.subst_ty (plain_t
 Proof.
   apply syntax_ind.
   - reflexivity.
-  - intros A IA t It u Iu s. cbn. now rewrite IA, It, Iu.
+  - intros A IA t It u Iu g s. cbn. now rewrite IA, It, Iu.
   - intros A IA t It u Iu s. cbn. now rewrite IA, It, Iu.
   - intros i s. symmetry. apply plain_sub_lookup.
   - intros D A s Is r. cbn. now rewrite Is.
@@ -150,7 +150,7 @@ Qed.
 (* refl and |·| need the shape of the type: levels →, then levels ≡ *)
 Lemma proper_shape (A : Ty K) : proper A = true -> exists m k, generic A = shape m k /\ dim A = m + k /\ len (poles A) = (m + k) + (m + k) /\ poles A = poles (shape m k).
 Proof.
-  induction A as [|B IH t u|B IH t u]; cbn [proper]; try discriminate; intros h.
+  induction A as [|B IH t u [|gg]|B IH t u]; cbn [proper]; try discriminate; intros h.
   - now exists 0, 0.
   - destruct (arrows_shape (arr B t u) h) as (m & g & d & l). exists m, 0. rewrite !Nat.add_0_r. repeat split; auto. cbn [shape]. rewrite <- g. unfold generic, poles. symmetry.
     clear - h. enough (all : forall A : Ty K, fst (sphere (generic A)) = fst (sphere A)) by (specialize (all (arr B t u)); unfold generic in all; now rewrite all).
@@ -254,6 +254,7 @@ Proof.
   unfold coherence. destruct (option_map _ (contract _ _ _)) as [[[G0 k] l]|]; intros [C [d]]; [|inversion d].
   inversion d as [| |? ? ? w ? row given_ args]; subst. destruct (plain _ _ _ _ _ _ row) as [ea _]. destruct (row_scope K T w given_) as [wD _]. rewrite ea in args, wD. repeat split; auto.
 Qed.
+
 Lemma coh_typed G D A s : typed_term G (coh D A s) -> inhabited (ok_ctx D) /\ inhabited (ok_sub G s D).
 Proof. intros [C [d]]. inversion d; subst. repeat split; auto. Qed.
 Lemma last_typed G s t D A : ok_sub G (sub_extend s t) (extend D A) -> typed_term G t.
@@ -264,26 +265,26 @@ Lemma argument_typed G s D i : inhabited (ok_ctx D) -> inhabited (ok_sub G s D) 
 Proof.
   intros [wD] [d] lt. rewrite (proj2 (sub_scope K T _ _ _ d)) in lt. destruct (lookup_some D i lt) as [C found]. eexists. constructor. apply (var_subst K T D G s d (ctx_scope K T _ wD) i C found).
 Qed.
-Lemma generic_proper G (A : Ty K) : ok_ty G (generic A) -> proper (generic A) = true.
+Lemma generic_proper G (A : Ty K) : ok_ty G (generic A) -> last_gaps (generic A) = true -> proper (generic A) = true.
 Proof.
-  intros d. exact (typed_proper T G _ d).
+  intros d l. exact (typed_proper T G _ d l).
 Qed.
 Lemma one_part G c : typed_term G (snd (one c)) -> typed_term G (snd c).
 Proof.
   unfold one. cbn [snd]. intros d. apply coh_typed in d as [wD d]. pose proof (argument_typed _ _ _ (2 * cdim c) wD d) as a. rewrite of_list_len, (of_list_at _ _ (snd c)), tower_len in a by (rewrite tower_len; lia).
   unfold tower in a. rewrite app_nth2, boundary_len, Nat.sub_diag in a by (rewrite boundary_len; unfold cdim; lia). apply a. cbn. lia.
 Qed.
-Lemma refl_part G c : typed_term G (snd (refl_cell rule c)) -> typed_term G (snd c) /\ plain_cell (refl_cell rule c) = W.one (plain_cell c).
+Lemma refl_part G c : last_gaps (fst c) = true -> typed_term G (snd (refl_cell rule c)) -> typed_term G (snd c) /\ plain_cell (refl_cell rule c) = W.one (plain_cell c).
 Proof.
-  unfold refl_cell at 1. cbn [snd]. unfold refl_. cbn [refl_at]. intros d. apply coherence_typed in d as [[wD] [d]]. split; [exact (last_typed _ _ _ _ _ d)|].
-  apply plain_refl. inversion wD; subst. eapply generic_proper. eassumption.
+  unfold refl_cell at 1. cbn [snd]. unfold refl_. cbn [refl_at]. intros lc d. pose proof (eq_trans (last_generic _) lc) as lA. apply coherence_typed in d as [[wD] [d]]. split; [exact (last_typed _ _ _ _ _ d)|].
+  apply plain_refl. inversion wD; subst. eapply generic_proper; eassumption.
 Qed.
-Lemma unit_part G u c : typed_term G (snd (unit_ rule u c)) -> typed_term G (snd c) /\ plain_cell (unit_ rule u c) = W.one (plain_cell c).
-Proof. destruct u; cbn [unit_]; [|apply refl_part]. intros d. split; [now apply one_part|apply plain_one]. Qed.
-Lemma bar_part G c : typed_term G (snd (bar rule c)) -> typed_term G (snd c) /\ plain_cell (bar rule c) = plain_cell c.
+Lemma unit_part G u c : last_gaps (fst c) = true -> typed_term G (snd (unit_ rule u c)) -> typed_term G (snd c) /\ plain_cell (unit_ rule u c) = W.one (plain_cell c).
+Proof. destruct u; cbn [unit_]; [|apply refl_part]. intros _ d. split; [now apply one_part|apply plain_one]. Qed.
+Lemma bar_part G c : last_gaps (fst c) = true -> typed_term G (snd (bar rule c)) -> typed_term G (snd c) /\ plain_cell (bar rule c) = plain_cell c.
 Proof.
-  destruct c as [[|B a b|B a b] x]; try (intros typed; split; [exact typed|reflexivity]). unfold bar at 1. cbn [fst snd]. unfold arrow_of. cbv zeta. intros d. apply coherence_typed in d as [[wD] [d]]. split; [exact (last_typed _ _ _ _ _ d)|].
-  apply plain_bar. cbn [end_ fst]. inversion wD as [|? ? w _]; subst. inversion w; subst. eapply generic_proper. eassumption.
+  destruct c as [[|B a b g|B a b] x]; try (intros _ typed; split; [exact typed|reflexivity]). unfold bar at 1. cbn [fst snd]. unfold arrow_of. cbv zeta. intros lA d. cbn [fst last_gaps] in lA. apply coherence_typed in d as [[wD] [d]]. split; [exact (last_typed _ _ _ _ _ d)|].
+  apply plain_bar. cbn [end_ fst]. inversion wD as [|? ? w _]; subst. inversion w; subst. eapply generic_proper; try eassumption; rewrite ?last_generic in *; assumption.
 Qed.
 Lemma join_part G k c d : k < cdim c -> k < cdim d -> typed_term G (snd (join rule k c d)) -> typed_term G (snd c) /\ typed_term G (snd d).
 Proof.
@@ -300,7 +301,7 @@ Qed.
 Lemma plain_face_cell l k c : k < cdim c -> plain_cell (face l k c) = W.face l k (plain_cell c).
 Proof.
   intros lt. rewrite WT.face_edges by now rewrite plain_cdim. rewrite plain_cdim. unfold face. generalize (cdim c - k). clear lt. intros n.
-  assert (step : forall c, plain_cell (end_ l c) = WT.edge l (plain_cell c)) by (intros [[|B a b|B a b] x]; try reflexivity; destruct l; reflexivity).
+  assert (step : forall c, plain_cell (end_ l c) = WT.edge l (plain_cell c)) by (intros [[|B a b g|B a b] x]; try reflexivity; destruct l; reflexivity).
   assert (out : forall n (c : @W.cell N), WT.edges l n (WT.edge l c) = WT.edge l (WT.edges l n c)) by (induction n0 as [|m IH]; intros e; [reflexivity|]; cbn [WT.edges]; now rewrite IH).
   induction n as [|n IH]; [reflexivity|]. change (plain_cell (end_ l (Nat.iter n (end_ l) c)) = WT.edges l n (WT.edge l (plain_cell c))). now rewrite step, IH, out.
 Qed.
@@ -313,6 +314,8 @@ Proof. unfold composable, W.composable. now rewrite !plain_cdim. Qed.
 (* ** Words over the variables of a context *)
 Section Over.
 Context (G : Ctx K).
+(* The variables of G are in the last gap (Cells.v, last_gaps); so are all the cells of words over them (SortedWords.v, word_last) *)
+Hypothesis lG : last_ctx G = true.
 Definition variable_of := { i | (i <? len G) = true }.
 Definition entry_of i : Ty K := match lookup G i with Some A => A | None => star end.
 Definition typed_var (x : variable_of) : cell := (entry_of (proj1_sig x), var (proj1_sig x)).
@@ -337,40 +340,40 @@ Theorem plain_word c : word rule G c -> typed_term G (snd c) -> W.word atom (pla
 Proof.
   induction 1 as [i A h|u c w IH|c e w IH|k c d cd w IH w' IH']; intros t.
   - destruct (var_atom i A h) as [x e]. apply W.word_atom. exists x. unfold at_. now rewrite e.
-  - apply unit_part in t as [t ->]. apply W.word_one. auto.
-  - apply bar_part in t as [t ->]. auto.
+  - apply (unit_part _ _ _ (word_last rule G _ lG w)) in t as [t ->]. apply W.word_one. auto.
+  - apply (bar_part _ _ (word_last rule G _ lG w)) in t as [t ->]. auto.
   - pose proof cd as (lt & lt' & _). apply join_part in t as [t t']; auto. rewrite plain_join by assumption. apply W.word_comp; [now apply plain_composable|auto..].
 Qed.
-Lemma plain_law c d : law rule c d -> typed_term G (snd c) -> typed_term G (snd d) -> W.law (plain_cell c) (plain_cell d) \/ plain_cell c = plain_cell d.
+Lemma plain_law c d : law rule c d -> last_gaps (fst d) = true -> typed_term G (snd c) -> typed_term G (snd d) -> W.law (plain_cell c) (plain_cell d) \/ plain_cell c = plain_cell d.
 Proof.
-  intros l tc td. destruct l as [k c d e cd de l r|u k c ok|u k c ok|u k c d cd ok le|u k c d cd ok le|k f a b pos one_ ab|k f a b pos one_ ab|c|k c d cd e|k c d cd lt|k c d cd lt].
+  intros l lR tc td. destruct l as [k c d e cd de l r|u k c ok|u k c ok|u k c d lc cd ok le|u k c d ld cd ok le|k f a b pos one_ ab|k f a b pos one_ ab|c lc|k c d lc ld cd e|k c d ld cd lt|k c d lc cd lt].
   - left. pose proof cd as (? & ? & _). pose proof de as (? & ? & _). pose proof l as (? & ? & _). pose proof r as (? & ? & _). apply plain_composable in cd, de, l, r. rewrite !plain_join in * by assumption. now apply W.law_assoc.
-  - left. pose proof ok as (? & ? & _). apply plain_composable in ok. rewrite plain_join in * by assumption. apply join_part in tc as [t _]; auto. apply unit_part in t as [_ t]. rewrite t, plain_face_cell in * by assumption. now apply W.law_unit_left.
-  - left. pose proof ok as (? & ? & _). apply plain_composable in ok. rewrite plain_join in * by assumption. apply join_part in tc as [_ t]; auto. apply unit_part in t as [_ t]. rewrite t, plain_face_cell in * by assumption. now apply W.law_unit_right.
-  - left. pose proof ok as (? & ? & _). pose proof cd as (? & ? & _). apply plain_composable in ok, cd. apply join_part in tc as [t _]; auto. apply unit_part in t as [_ t]. apply unit_part in td as [_ td].
+  - left. pose proof ok as (? & ? & _). apply plain_composable in ok. rewrite plain_join in * by assumption. apply join_part in tc as [t _]; auto. apply (unit_part _ _ _ (face_last _ _ _ lR)) in t as [_ t]. rewrite t, plain_face_cell in * by assumption. now apply W.law_unit_left.
+  - left. pose proof ok as (? & ? & _). apply plain_composable in ok. rewrite plain_join in * by assumption. apply join_part in tc as [_ t]; auto. apply (unit_part _ _ _ (face_last _ _ _ lR)) in t as [_ t]. rewrite t, plain_face_cell in * by assumption. now apply W.law_unit_right.
+  - left. pose proof ok as (? & ? & _). pose proof cd as (? & ? & _). apply plain_composable in ok, cd. apply join_part in tc as [t _]; auto. apply (unit_part _ _ _ lc) in t as [_ t]. apply (unit_part _ _ _ (join_last rule _ _ _)) in td as [_ td].
     rewrite td, !plain_join, t in * by assumption. apply W.law_whisker_right; auto. now rewrite !plain_cdim.
-  - left. pose proof ok as (? & ? & _). pose proof cd as (? & ? & _). apply plain_composable in ok, cd. apply join_part in tc as [_ t]; auto. apply unit_part in t as [_ t]. apply unit_part in td as [_ td].
+  - left. pose proof ok as (? & ? & _). pose proof cd as (? & ? & _). apply plain_composable in ok, cd. apply join_part in tc as [_ t]; auto. apply (unit_part _ _ _ ld) in t as [_ t]. apply (unit_part _ _ _ (join_last rule _ _ _)) in td as [_ td].
     rewrite td, !plain_join, t in * by assumption. apply W.law_whisker_left; auto. now rewrite !plain_cdim.
   - left. pose proof ab as (? & ? & _). apply plain_composable in ab. rewrite !plain_join by (rewrite ?join_dim; lia). apply W.law_distribute_left; auto. now rewrite plain_cdim.
   - left. pose proof ab as (? & ? & _). apply plain_composable in ab. rewrite !plain_join by (rewrite ?join_dim; lia). apply W.law_distribute_right; auto. now rewrite plain_cdim.
-  - right. apply bar_part in tc as [t ->]. apply refl_part in t as [_ ->]. now rewrite plain_one.
-  - right. pose proof cd as (? & ? & _). apply bar_part in tc as [_ ->]. apply join_part in td as [t t']; rewrite ?bar_dim; auto. apply bar_part in t as [_ t], t' as [_ t'].
+  - right. apply (bar_part _ (refl_cell rule c) lc) in tc as [t ->]. apply (refl_part _ _ lc) in t as [_ ->]. now rewrite plain_one.
+  - right. pose proof cd as (? & ? & _). apply (bar_part _ _ (join_last rule _ _ _)) in tc as [_ ->]. apply join_part in td as [t t']; rewrite ?bar_dim; auto. apply (bar_part _ _ lc) in t as [_ t]. apply (bar_part _ _ ld) in t' as [_ t'].
     rewrite !plain_join, t, t' by (rewrite ?bar_dim; assumption). reflexivity.
-  - right. pose proof cd as (? & ? & _). apply bar_part in tc as [_ ->]. apply join_part in td as [_ t']; rewrite ?bar_dim; auto. apply bar_part in t' as [_ t'].
+  - right. pose proof cd as (? & ? & _). apply (bar_part _ _ (join_last rule _ _ _)) in tc as [_ ->]. apply join_part in td as [_ t']; rewrite ?bar_dim; auto. apply (bar_part _ _ ld) in t' as [_ t'].
     rewrite !plain_join, t' by (rewrite ?bar_dim; assumption). reflexivity.
-  - right. pose proof cd as (? & ? & _). apply bar_part in tc as [_ ->]. apply join_part in td as [t _]; rewrite ?bar_dim; auto. apply bar_part in t as [_ t].
+  - right. pose proof cd as (? & ? & _). apply (bar_part _ _ (join_last rule _ _ _)) in tc as [_ ->]. apply join_part in td as [t _]; rewrite ?bar_dim; auto. apply (bar_part _ _ lc) in t as [_ t].
     rewrite !plain_join, t by (rewrite ?bar_dim; assumption). reflexivity.
 Qed.
 Theorem plain_equal c d : word_eq rule G (typed_in G) c d -> W.word_eq atom plain_ok (plain_cell c) (plain_cell d).
 Proof.
-  induction 1 as [c w o|c d _ IH|c d e _ IH _ IH'|c d wc wd oc od l|u c d _ IH oc od|c d _ _ _ IH oc od|k c d c' d' cd cd' oc od _ IH _ IH'].
+  induction 1 as [c w o|c d _ IH|c d e _ IH _ IH'|c d wc wd oc od l|u c d ecd IH oc od|c d _ _ ecd IH oc od|k c d c' d' cd cd' oc od _ IH _ IH'].
   - apply W.word_refl; [apply plain_word; auto using typed_some|now apply plain_in].
   - now apply W.word_sym.
   - eapply W.word_trans; eassumption.
   - pose proof (plain_word _ wc (typed_some _ _ oc)) as pc. pose proof (plain_word _ wd (typed_some _ _ od)) as pd. pose proof (plain_in _ oc). pose proof (plain_in _ od).
-    destruct (plain_law _ _ l (typed_some _ _ oc) (typed_some _ _ od)) as [l'|e]; [now apply W.word_law|]. rewrite <- e. now apply W.word_refl.
-  - pose proof (plain_in _ oc) as pc. pose proof (plain_in _ od) as pd. destruct (unit_part _ _ _ (typed_some _ _ oc)) as [_ e], (unit_part _ _ _ (typed_some _ _ od)) as [_ e']. rewrite e in *. rewrite e' in *. now apply W.word_eq_one.
-  - destruct (bar_part _ _ (typed_some _ _ oc)) as [_ ->], (bar_part _ _ (typed_some _ _ od)) as [_ ->]. exact IH.
+    destruct (plain_law _ _ l (word_last rule G _ lG wd) (typed_some _ _ oc) (typed_some _ _ od)) as [l'|e]; [now apply W.word_law|]. rewrite <- e. now apply W.word_refl.
+  - pose proof (plain_in _ oc) as pc. pose proof (plain_in _ od) as pd. destruct (word_eq_ends _ _ _ _ _ ecd) as [[wc _] [wd _]]. destruct (unit_part _ _ _ (word_last rule G _ lG wc) (typed_some _ _ oc)) as [_ e], (unit_part _ _ _ (word_last rule G _ lG wd) (typed_some _ _ od)) as [_ e']. rewrite e in *. rewrite e' in *. now apply W.word_eq_one.
+  - destruct (word_eq_ends _ _ _ _ _ ecd) as [[wc _] [wd _]]. destruct (bar_part _ _ (word_last rule G _ lG wc) (typed_some _ _ oc)) as [_ ->], (bar_part _ _ (word_last rule G _ lG wd) (typed_some _ _ od)) as [_ ->]. exact IH.
   - pose proof (plain_in _ oc) as pc. pose proof (plain_in _ od) as pd. pose proof cd as (? & ? & _). pose proof cd' as (? & ? & _). apply plain_composable in cd, cd'. rewrite !plain_join in * by assumption. now apply W.word_eq_comp.
 Qed.
 
@@ -395,6 +398,15 @@ Qed.
 Fixpoint term_of (w : TS.word (Atom := variable_of)) : cell := match w with
   | TS.WLeaf x => typed_var x | TS.WOne e => one (term_of e) | TS.WRefl e => refl_cell rule (term_of e) | TS.WBar e => bar rule (term_of e)
   | TS.WComp a b => join rule (pred (Nat.min (cdim (term_of a)) (cdim (term_of b)))) (term_of a) (term_of b) end.
+Lemma term_last w : last_gaps (fst (term_of w)) = true.
+Proof.
+  induction w as [x|w IH|w IH|a IHa b IHb|w IH]; cbn [term_of].
+  - destruct x as [i lt]. unfold typed_var, entry_of. cbn [fst proj1_sig]. destruct (lookup G i) eqn:e; [exact (last_lookup G i _ lG e)|reflexivity].
+  - exact (unit_last rule true _ IH).
+  - exact (unit_last rule false _ IH).
+  - apply join_last.
+  - now rewrite bar_last.
+Qed.
 Lemma term_dim w : composites (TS.erase w) -> cdim (term_of w) = NormalForm.edim adim (TS.erase w).
 Proof.
   induction w as [x|w IH|w IH|a IHa b IHb|w IH]; cbn [TS.erase term_of NormalFormSound.composites NormalForm.edim]; intros cp.
@@ -409,10 +421,10 @@ Proof.
   induction w as [x|w IH|w IH|a IHa b IHb|w IH]; cbn [TS.erase term_of WT.raw NormalFormSound.composites]; intros cp t.
   - reflexivity.
   - apply one_part in t. rewrite plain_one. now rewrite IH.
-  - apply refl_part in t as [t ->]. now rewrite IH.
+  - apply (refl_part _ _ (term_last w)) in t as [t ->]. now rewrite IH.
   - destruct cp as (ca & cb & pa & pb).
     pose proof (term_dim a ca) as da. pose proof (term_dim b cb) as db. rewrite da, db in *. apply join_part in t as [t t']; [|lia|lia]. rewrite plain_join by lia. now rewrite IHa, IHb.
-  - apply bar_part in t as [t ->]. auto.
+  - apply (bar_part _ _ (term_last w)) in t as [t ->]. auto.
 Qed.
 Corollary equal_words v w : composites (TS.erase v) -> composites (TS.erase w) -> word_eq rule G (typed_in G) (term_of v) (term_of w) -> nf (TS.erase v) = nf (TS.erase w).
 Proof.

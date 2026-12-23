@@ -27,6 +27,7 @@ Proof.
     + constructor.
     + constructor; [now rewrite has_arrows_subst|apply (ty_move G)|apply (tm_move G)|apply (tm_move G)]; auto; eapply typed_less; try exact h; intros x; rewrite !in_app_iff; tauto.
     + constructor; [apply (ty_move G)|apply (tm_move G)|apply (tm_move G)]; auto; eapply typed_less; try exact h; intros x; rewrite !in_app_iff; tauto.
+    + constructor; [now apply gap_ok_subst|apply (ty_move G)|apply (tm_move G)|apply (tm_move G)]; auto; eapply typed_less; try exact h; intros x; rewrite !in_app_iff; tauto.
   - destruct d; cbn [subst_tm tm_vars]; intros h.
     + apply h; [now left|assumption].
     + pose proof (proj2 (sub_scope K T _ _ _ o1)) as length. rewrite (proj1 assoc) by (rewrite length; exact (ty_scope K T _ _ o0)).
@@ -63,8 +64,10 @@ Fixpoint ty_closed G A (d : ok_ty G A) {struct d} : closed G (ty_vars A)
 with tm_closed G t A (d : ok_tm G t A) {struct d} : is_var t = false -> closed G (tm_vars t)
 with sub_closed G r E (d : ok_sub G r E) {struct d} : ctx_in E = true -> closed G (sub_vars r).
 Proof.
-  - destruct d as [G|G A t u hh d1 d2 d3|G A t u d1 d2 d3]; cbn [ty_vars].
+  - destruct d as [G|G A t u hh d1 d2 d3|G A t u d1 d2 d3|G A t u g hh d1 d2 d3]; cbn [ty_vars].
     + intros x B [].
+    + pose proof (closed_term G t A d2 (ty_closed G A d1) (tm_closed G t A d2)) as h1. pose proof (closed_term G u A d3 (ty_closed G A d1) (tm_closed G u A d3)) as h2.
+      intros x B hx at_ z hz. pose proof (h1 x B) as h1'. pose proof (h2 x B) as h2'. specialize (closed_app G _ _ h1 h2 x B). rewrite !in_app_iff in *. intros f. specialize (f ltac:(tauto) at_ z hz). rewrite !in_app_iff in f. tauto.
     + pose proof (closed_term G t A d2 (ty_closed G A d1) (tm_closed G t A d2)) as h1. pose proof (closed_term G u A d3 (ty_closed G A d1) (tm_closed G u A d3)) as h2.
       intros x B hx at_ z hz. pose proof (h1 x B) as h1'. pose proof (h2 x B) as h2'. specialize (closed_app G _ _ h1 h2 x B). rewrite !in_app_iff in *. intros f. specialize (f ltac:(tauto) at_ z hz). rewrite !in_app_iff in f. tauto.
     + pose proof (closed_term G t A d2 (ty_closed G A d1) (tm_closed G t A d2)) as h1. pose proof (closed_term G u A d3 (ty_closed G A d1) (tm_closed G u A d3)) as h2.
@@ -86,6 +89,8 @@ Hypothesis name_refl : forall k, same_name K T k k = true.
 Local Notation refl_ := (refl_ cell).
 Local Notation ok_ctx := (ok_ctx K T). Local Notation ok_ty := (ok_ty K T). Local Notation ok_tm := (ok_tm K T). Local Notation ok_sub := (ok_sub K T).
 Context (D : Ctx K) (wD : ok_ctx D).
+(* refl is typed for the cells in the last gap only (Cells.v, low_gaps) *)
+Hypothesis lD : last_ctx D = true.
 Local Notation n := (len D).
 Local Notation iD := (ctx_scope K T D wD).
 Local Notation eliminates := (eliminates cell D).
@@ -113,14 +118,14 @@ Proof.
   - apply ids_into; [|exact wD]. intros i A h. pose proof (lookup_below _ _ _ h) as li. rewrite now_at by exact li. rewrite (proj1 (subst_ids n)). unfold entry. now rewrite h.
   - exists (fun x => x). intros x z lx. rewrite (proj1 (subst_ids n)). now apply entry_scope.
 Qed.
-Lemma refl_here G A a : ok_ty G A -> ok_tm G a A -> ok_tm G (refl_ A a) (eqv A a a).
-Proof. intros d da. exact (refl_typed_at cell T G A a (refl_any cell T rows name_refl G A d) d da). Qed.
+Lemma refl_here G A a : ok_ty G A -> last_gaps A = true -> ok_tm G a A -> ok_tm G (refl_ A a) (eqv A a a).
+Proof. intros d l da. exact (refl_typed_at cell T G A a (refl_any cell T rows name_refl G A d l) (last_low A l) d da). Qed.
 Lemma typed_step s hs c B a b p q y : eliminates s hs -> typed s -> lookup D c = Some (eqv B a b) -> { p = a /\ q = b } + { p = b /\ q = a } -> sub_lookup s c = var c -> subst_tm p s = var y -> y <> c ->
   ~ In y (tm_vars (subst_tm q s)) -> ~ In c (tm_vars (subst_tm q s)) -> ~ In c (ty_vars (subst_ty B s)) -> typed (compose s (step_ y c (subst_ty B s) (subst_tm q s))).
 Proof.
   intros e [ds [r up]] at_ ends kc py yc yu cu cB. set (u := subst_tm q s) in *. set (B' := subst_ty B s) in *. set (f := step_ y c B' u). set (G := now_ s) in *.
   destruct (elim_scope cell D iD s hs e) as [L [sv _]]. pose proof (lookup_below _ _ _ at_) as lc.
-  assert (dc : ok_ty D (eqv B a b)) by (apply (typed_type K T D (var c)); [exact wD|now constructor]). inversion dc as [| |? ? ? ? dB da db]; subst.
+  assert (dc : ok_ty D (eqv B a b)) by (apply (typed_type K T D (var c)); [exact wD|now constructor]). inversion dc as [| |? ? ? ? dB da db|]; subst.
   assert (dp : ok_tm D p B * ok_tm D q B) by (destruct ends as [[-> ->]|[-> ->]]; now split). destruct dp as [dp dq].
   assert (dB' : ok_ty G B') by exact (ty_subst K T _ _ _ ds iD _ dB). assert (du : ok_tm G u B') by exact (tm_subst K T _ _ _ ds iD _ _ dq).
   assert (dy : ok_tm G (var y) B') by (rewrite <- py; exact (tm_subst K T _ _ _ ds iD _ _ dp)). assert (aty : lookup G y = Some B') by now inversion dy.
@@ -146,7 +151,7 @@ Proof.
       assert (eB : subst_ty B' (set_var n y u) = B') by (transitivity (subst_ty B' f); [|exact fB]; symmetry; apply (step_ty cell D); [exact ly|pose proof (ty_scope K T _ _ dB') as sc; unfold G, now_ in sc; now rewrite context_len, length_map, length_seq in sc|exact cB]). rewrite eB.
       assert (ends' : subst_tm (subst_tm a s) f = u /\ subst_tm (subst_tm b s) f = u).
       { assert (fy : subst_tm (var y) f = u) by (cbn [subst_tm]; rewrite f_at by exact ly; destruct (Nat.eqb_spec y c); [contradiction|]; now rewrite Nat.eqb_refl). destruct ends as [[-> ->]|[-> ->]]; [rewrite py|rewrite py]; split; first [exact fy|exact fu]. }
-      destruct ends' as [-> ->]. apply refl_here; [exact dB''|exact du'].
+      destruct ends' as [-> ->]. apply refl_here; [exact dB''|unfold B'; rewrite last_subst; exact (last_lookup D c _ lD at_)|exact du'].
   - set (M := S (list_max (map r V))). assert (below : forall z, In z V -> r z < M) by (intros z hz; unfold M; apply Nat.lt_succ_r; pose proof (proj1 (list_max_le (map r V) (list_max (map r V))) (le_n _)) as g; rewrite Forall_forall in g; apply g; now apply in_map).
     exists (fun x => if is_in x V then r x else M + r x). intros x z lx hz. rewrite <- (proj1 assoc) in hz by (rewrite L; exact (lookup_scope D x _ iD (entry_at x lx))).
     apply (proj1 vars_through) in hz as [w [hw hz]]. pose proof (up x w lx hw) as less.

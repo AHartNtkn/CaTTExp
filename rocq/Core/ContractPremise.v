@@ -28,7 +28,7 @@ Proof.
 Qed.
 Lemma simple_deep (A : Ty K) : pure_ty A = true -> simple (plain_ty A) = true -> deep_ty A = true.
 Proof.
-  induction A as [|B IH t u|B IH t u]; intros p h; try reflexivity; try discriminate. cbn [pure_ty plain_ty simple] in p, h.
+  induction A as [|B IH t u [|g]|B IH t u]; intros p h; try reflexivity; try discriminate. cbn [pure_ty plain_ty simple] in p, h.
   apply andb_true_iff in p as [pB p]. apply andb_true_iff in p as [pt pu]. destruct t as [x|? ? ?|? ? ?]; try discriminate. destruct u as [y|? ? ?|? ? ?]; try discriminate.
   cbn [deep_ty deep_tm]. now rewrite IH.
 Qed.
@@ -44,6 +44,8 @@ Local Notation same := (same_name K T).
 Local Notation ok_ctx := (ok_ctx K T). Local Notation ok_sub := (ok_sub K T).
 
 Context (D : Ctx K) (wD : ok_ctx D).
+(* a contraction is typed for contexts whose cells are in the last gap (Core/ContractTyped.v) *)
+Hypothesis lD : last_ctx D = true.
 Theorem premise_iff extra accept A G0 A0 keep r : coh_rows_with cell same extra accept plain_name (index D A G0 A0 keep) = Some r ->
   (inhabited (ok_all K T (premises r)) <-> inhabited (ok_ctx G0)).
 Proof.
@@ -51,7 +53,7 @@ Proof.
   - intros [given_]. inversion given_ as [|? ? t1 _]; subst. inversion t1; subst. now constructor.
   - intros [w0]. destruct (full_ok cell D _ _ _ f) as (G & k0 & l & c & _). destruct (contract_names _ _ _ _ _ _ c) as (s & _ & r_ & _). destruct (reduce_steps cell D _ _ _ _ _ (starts cell D) r_) as (hs & e & _ & _).
     destruct (full_lists cell T D wD _ _ _ _ _ f r_ e) as (xs & lx & _ & -> & e0).
-    pose proof (reduce_typed cell T rows name_refl D wD all _ _ _ _ (starts cell D) (typed_start T D wD) r_) as d.
+    pose proof (reduce_typed cell T rows name_refl D wD lD all _ _ _ _ (starts cell D) (typed_start T D wD) r_) as d.
     pose proof (left_typed cell T D wD s xs (ex_intro _ hs e) d (proj2 lx) (proj1 lx)) as dk. cbn zeta in dk.
     constructor. repeat constructor; [exact w0|]. rewrite e0. exact dk.
 Qed.

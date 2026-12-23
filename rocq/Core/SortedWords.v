@@ -11,8 +11,8 @@
    The kernel accepts these terms in every dimension: SortedTyped.v has the typing, also of [join] for typed cells
    that meet, and SortedForms.v the normal form of words. SortedWordsExamples.v computes the cases up to dimension 4, and checks (i≡) up to dimension 3. *)
 From Stdlib Require Import Arith.PeanoNat Bool.Bool Lists.List Lia.
-From CaTTExp Require Import Core.Syntax Core.Typing Core.Contract Core.Words.
-From CaTTExp Require Surface.Words.
+From CaTTExp Require Import Core.Syntax Core.Typing Core.Cells Core.Contract Core.Words.
+From CaTTExp Require Surface.Words Core.Dag Syntax.
 Import ListNotations.
 
 Section Sorted.
@@ -20,6 +20,8 @@ Context {K : Type} (rule : coh_name -> K) (m : nat).
 Definition cell_ty j : Ty K -> Tm K -> Tm K -> Ty K := if m <=? j then eqv else (fun A t u => arr A t u).
 Fixpoint globe (name : nat -> nat) n : Ty K := match n with
   | 0 => star | S n => cell_ty (S n) (globe name n) (var (name (2 * n))) (var (name (2 * n + 1))) end.
+Lemma globe_last name n : last_gaps (globe name n) = true.
+Proof. induction n as [|n IH]; [reflexivity|]. cbn [globe]. unfold cell_ty. now destruct (m <=? S n). Qed.
 Fixpoint disk n : Ctx K := match n with
   | 0 => extend empty star | S n => extend (extend (disk n) (globe (fun i => i) n)) (globe (fun i => i) (S n)) end.
 Fixpoint glued_from k p n : Ctx K := match n with
@@ -62,25 +64,45 @@ Definition unit_ (arrow : bool) (c : cell) : cell := if arrow then one c else re
 Definition is_eqv (A : Ty K) : bool := match A with eqv _ _ _ => true | _ => false end.
 Definition bar (c : cell) : cell := match fst c with eqv B a b => (arr B a b, arrow_of rule B a b (snd c)) | _ => c end.
 (* The source or the target of c of dimension k *)
-Definition end_ (last : bool) (c : cell) : cell := match fst c with arr B a b | eqv B a b => (B, if last then b else a) | _ => c end.
+Definition end_ (last : bool) (c : cell) : cell := match fst c with arrg B a b _ | eqv B a b => (B, if last then b else a) | _ => c end.
 Definition face last k (c : cell) : cell := Nat.iter (cdim c - k) (end_ last) c.
 Definition composable k (c d : cell) := k < cdim c /\ k < cdim d /\ (cdim c = S k \/ cdim d = S k).
+(* The words are of the last gap (Cells.v, last_gaps): the composites and units are, and a refl, a bar or a face
+   is when its cell is. *)
+Lemma composite_last m fuel k p q : last_gaps (composite_type rule m fuel k p q) = true.
+Proof.
+  revert p q. induction fuel as [|fuel IH]; intros p q; [reflexivity|]. cbn [composite_type]. unfold cell_ty.
+  destruct (_ && _); cbv zeta; [destruct (m <=? _); cbn [last_gaps Nat.eqb andb]; apply globe_last|].
+  destruct (m <=? _); cbn [last_gaps Nat.eqb andb]; now rewrite last_subst.
+Qed.
+Lemma join_last k c d : last_gaps (fst (join k c d)) = true.
+Proof. unfold join. cbv zeta. cbn [fst]. rewrite last_subst. apply composite_last. Qed.
+Lemma lift_last (A : Dag.Old.Ty Empty_set) : last_gaps (Dag.lift_ty (K := K) A) = true.
+Proof. induction A as [|B IH t u]; [reflexivity|]. exact IH. Qed.
+Lemma unit_last u c : last_gaps (fst c) = true -> last_gaps (fst (unit_ u c)) = true.
+Proof. destruct u; cbn [unit_]; [intros _; unfold one; cbv zeta; cbn [fst]; rewrite last_subst; apply lift_last|now unfold refl_cell]. Qed.
+Lemma bar_last c : last_gaps (fst (bar c)) = last_gaps (fst c).
+Proof. destruct c as [[|B a b g|B a b] x]; reflexivity. Qed.
+Lemma end_last l c : last_gaps (fst c) = true -> last_gaps (fst (end_ l c)) = true.
+Proof. destruct c as [[|B a b g|B a b] x]; cbn [end_ fst last_gaps]; auto. now intros [_ h]%andb_true_iff. Qed.
+Lemma face_last l k c : last_gaps (fst c) = true -> last_gaps (fst (face l k c)) = true.
+Proof. unfold face. induction (cdim c - k) as [|n IH]; cbn [Nat.iter]; auto. intros h. now apply end_last, IH. Qed.
 
 Inductive law : cell -> cell -> Prop :=
 | law_assoc k c d e : composable k c d -> composable k d e -> composable k (join k c d) e -> composable k c (join k d e) ->
     law (join k (join k c d) e) (join k c (join k d e))
 | law_unit_left u k c : composable k (unit_ u (face false k c)) c -> law (join k (unit_ u (face false k c)) c) c
 | law_unit_right u k c : composable k c (unit_ u (face true k c)) -> law (join k c (unit_ u (face true k c))) c
-| law_whisker_right u k c d : composable k c d -> composable k (unit_ u c) d -> cdim d <= cdim c -> law (join k (unit_ u c) d) (unit_ u (join k c d))
-| law_whisker_left u k c d : composable k c d -> composable k c (unit_ u d) -> cdim c <= cdim d -> law (join k c (unit_ u d)) (unit_ u (join k c d))
+| law_whisker_right u k c d : last_gaps (fst c) = true -> composable k c d -> composable k (unit_ u c) d -> cdim d <= cdim c -> law (join k (unit_ u c) d) (unit_ u (join k c d))
+| law_whisker_left u k c d : last_gaps (fst d) = true -> composable k c d -> composable k c (unit_ u d) -> cdim c <= cdim d -> law (join k c (unit_ u d)) (unit_ u (join k c d))
 | law_distribute_left k f a b : 0 < k -> cdim f = 1 -> composable k a b -> law (join 0 f (join k a b)) (join k (join 0 f a) (join 0 f b))
 | law_distribute_right k f a b : 0 < k -> cdim f = 1 -> composable k a b -> law (join 0 (join k a b) f) (join k (join 0 a f) (join 0 b f))
 (* (u) *)
-| law_bar_refl c : law (bar (refl_cell c)) (one c)
+| law_bar_refl c : last_gaps (fst c) = true -> law (bar (refl_cell c)) (one c)
 (* (i≡) *)
-| law_bar_join k c d : composable k c d -> cdim c = cdim d -> law (bar (join k c d)) (join k (bar c) (bar d))
-| law_bar_left k c d : composable k c d -> cdim c < cdim d -> law (bar (join k c d)) (join k c (bar d))
-| law_bar_right k c d : composable k c d -> cdim d < cdim c -> law (bar (join k c d)) (join k (bar c) d).
+| law_bar_join k c d : last_gaps (fst c) = true -> last_gaps (fst d) = true -> composable k c d -> cdim c = cdim d -> law (bar (join k c d)) (join k (bar c) (bar d))
+| law_bar_left k c d : last_gaps (fst d) = true -> composable k c d -> cdim c < cdim d -> law (bar (join k c d)) (join k c (bar d))
+| law_bar_right k c d : last_gaps (fst c) = true -> composable k c d -> cdim d < cdim c -> law (bar (join k c d)) (join k (bar c) d).
 
 Section Over.
 Context (G : Ctx K).
@@ -89,6 +111,10 @@ Inductive word : cell -> Prop :=
 | word_unit u c : word c -> word (unit_ u c)
 | word_bar c : is_eqv (fst c) = true -> word c -> word (bar c)
 | word_join k c d : composable k c d -> word c -> word d -> word (join k c d).
+Lemma word_last c : last_ctx G = true -> word c -> last_gaps (fst c) = true.
+Proof.
+  intros lG. induction 1 as [i A h|u c w IH|c e w IH|k c d cd w IH w' IH']; [exact (last_lookup G i A lG h)|now apply unit_last|now rewrite bar_last|apply join_last].
+Qed.
 Inductive word_eq (ok : cell -> Prop) : cell -> cell -> Prop :=
 | eq_refl_ c : word c -> ok c -> word_eq ok c c
 | eq_sym_ c d : word_eq ok c d -> word_eq ok d c

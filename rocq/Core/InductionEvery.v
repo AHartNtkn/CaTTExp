@@ -99,13 +99,13 @@ Lemma J_comp_at_ok : ok_tm (extend P W) J_comp_at (eqv W J_base (var n)).
 Proof.
   assert (goodB := refl_any P B dB lB). assert (goodA := pattern_any _ A sA dA lA). assert (base := base_ok cell T P B a A wP dB da dA goodB lowB). change (ok_ty P W) in base.
   assert (wd := wD0 cell T P B a A wP dB da dA goodB lowB). change (ok_ctx (extend P W)) in wd.
-  destruct (rho_ok cell T P B a A wP dB da dA goodB lowB lowA) as [into back]. change (ok_sub (extend P W) instance (disk A)) in into. change (subst_ty (generic A) instance = W) in back.
+  destruct (rho_ok cell T P B a A wP dB da dA goodB lowB lA) as [into back]. change (ok_sub (extend P W) instance (disk A)) in into. change (subst_ty (generic A) instance = W) in back.
   destruct (sphere_ok T _ A dA lowA) as [[[wp tp] _] _]. assert (wdisk : ok_ctx (disk A)) by now constructor. pose proof (ctx_scope K T _ wdisk) as indisk.
   pose proof (tm_subst K T _ _ _ into indisk _ _ (snd goodA)) as dp. rewrite back in dp.
   pose proof (tm_subst K T _ _ _ into indisk _ _ (unit_any _ A sA dA lA)) as du. cbn [subst_ty] in du. rewrite back in du.
   assert (top_ : subst_tm (top A) instance = var n).
   { unfold top, instance. cbn [subst_tm]. apply sub_last. destruct (sphere_ok T _ W base (eq_trans (low_subst _ _) lowA)) as [[_ b] _]. rewrite (sub_length T _ _ _ b). unfold at_refl. now rewrite (proj1 (sphere_subst A _)). }
-  rewrite top_ in du. pose proof (ind_at_base cell T rows name_refl P B a A wP dB da sA dA goodB goodA lowB lowA (extend P W) (ids (S n)) (ids_into K T (extend P W) _ (fun _ _ h => h) wd)) as d1.
+  rewrite top_ in du. pose proof (ind_at_base cell T rows name_refl P B a A wP dB da sA dA goodB goodA lowB lA (extend P W) (ids (S n)) (ids_into K T (extend P W) _ (fun _ _ h => h) wd)) as d1.
   rewrite (proj1 (subst_ids _)) in d1. change (ok_tm (extend P W) (ind cell P B a A true (ids (S n))) (eqv W J_base (subst_tm (pattern cell A) instance))) in d1.
   assert (dv : ok_tm (extend P W) (var n) W) by apply last_ok.
   unfold J_comp_at. apply then_eqv_ok; auto; [now apply wk_ty|unfold at_refl; now rewrite last_subst|].

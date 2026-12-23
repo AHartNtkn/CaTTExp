@@ -3,7 +3,7 @@
    look into the context and type of a coherence, which that coherence's own
    rule checks. *)
 From Stdlib Require Import Arith.PeanoNat Bool.Bool Lists.List Lia.
-From CaTTExp Require Import Core.Syntax Core.Typing.
+From CaTTExp Require Import Core.Syntax Core.Typing Core.Subst Core.Cells.
 Import ListNotations.
 
 Section Deep.
@@ -32,3 +32,6 @@ Proof.
     now rewrite (deep_ok_sub G s D a p), (deep_ok_tm G t _ b q).
 Qed.
 End Deep.
+
+Lemma deep_last {K} (A : Ty K) : deep_ty A = true -> last_gaps A = true.
+Proof. induction A as [|B IH t u [|g]|B IH t u]; cbn; auto; try discriminate; intros h; apply andb_true_iff in h as [h _]; auto. Qed.

@@ -14,11 +14,14 @@ Local Notation top_ := (@GraySupport.top_support E).
 Local Notation ren := GrayDual.ren.
 
 (* Types of cells over ⋆: first levels of →, then levels of ≡ *)
-Fixpoint proper {K} (A : Ty K) : bool := match A with star => true | arr B _ _ => all_arrows B | eqv B _ _ => proper B end.
-Lemma proper_arrows {K} (A : Ty K) : all_arrows A = true -> proper A = true. Proof. now destruct A. Qed.
-Lemma typed_proper {K} (T : table K) G A : ok_ty K T G A -> proper A = true.
+Fixpoint proper {K} (A : Ty K) : bool := match A with star => true | arr B _ _ => all_arrows B | eqv B _ _ => proper B | arrg _ _ _ (S _) => false end.
+Lemma proper_arrows {K} (A : Ty K) : all_arrows A = true -> proper A = true. Proof. now destruct A as [|? ? ? []|]. Qed.
+Lemma proper_last {K} (A : Ty K) : proper A = true -> last_gaps A = true.
+Proof. induction A as [|B IH t u [|g]|B IH t u]; cbn; auto; try discriminate; intros h; exact (all_last B h). Qed.
+(* the shapes are of the last gap (Cells.v, last_gaps) *)
+Lemma typed_proper {K} (T : table K) G A : ok_ty K T G A -> last_gaps A = true -> proper A = true.
 Proof.
-  induction A as [|B IH t u|B IH t u]; cbn [proper]; auto; intros d; inversion d; subst; [|auto].
+  induction A as [|B IH t u [|g]|B IH t u]; cbn [proper last_gaps]; auto; intros d l; try discriminate; inversion d; subst; [|auto].
   now apply (arrows_below T G).
 Qed.
 (* The facts about shapes that the proof uses. Core/ContractShapes.v has them. *)
@@ -66,7 +69,7 @@ Qed.
 
 (* Terms whose coherences are accepted, all the way down *)
 Fixpoint good_ty (A : Ty K) : Prop := match A with
-  | star => True | arr B t u | eqv B t u => good_ty B /\ good_tm t /\ good_tm u end
+  | star => True | arrg B t u _ | eqv B t u => good_ty B /\ good_tm t /\ good_tm u end
 with good_tm (t : Tm K) : Prop := match t with
   | var _ => True
   | coh D A s => deep_ctx D = true /\ deep_ty A = true /\ is_pasting D = true /\ good_ty A /\ sub_len s = len D /\ good_sub s
@@ -79,7 +82,7 @@ Proof. induction s as [|s IH t]; intros h; [exact I|]. cbn [sub_lookup]. destruc
 Lemma good_subst : (forall A s, good_ty A -> good_sub s -> good_ty (subst_ty A s)) /\ (forall t s, good_tm t -> good_sub s -> good_tm (subst_tm t s)) /\
   (forall r s, good_sub r -> good_sub s -> good_sub (compose r s)).
 Proof.
-  apply syntax_ind; intros; cbn [subst_ty subst_tm compose good_ty good_sub] in *; auto; try tauto; try (now intuition auto).
+  apply syntax_ind; intros; gap_cases; cbn [subst_ty subst_tm compose good_ty good_sub] in *; auto; try tauto; try (now intuition auto).
   - now apply good_at.
   - cbn [good_tm] in *. rewrite compose_len. intuition auto.
   - cbn [good_tm] in *. destruct ix as [|D ls [| |A [|G0 ms [| |A0 [| | | |keep d]| |]| | |]| |]| | |]; try tauto. rewrite compose_len. intuition auto.
@@ -89,7 +92,7 @@ Proof. induction l as [|i l IH] using rev_ind; [exact I|]. rewrite map_app. cbn 
 Lemma mixed_deep : (forall A : Ty K, deep_ty A = true -> mixed_ty cell same A = true) /\ (forall t : Tm K, deep_tm t = true -> mixed_tm cell same t = true).
 Proof.
   destruct (syntax_data_ind K (fun A => deep_ty A = true -> mixed_ty cell same A = true) (fun t => deep_tm t = true -> mixed_tm cell same t = true) (fun _ => True)
-    (fun s => deep_sub s = true -> mixed_sub cell same s = true) (fun _ => True)) as [a [b _]]; try (split; assumption); intros; auto; cbn [deep_ty deep_tm deep_sub mixed_ty] in *; try discriminate; parts.
+    (fun s => deep_sub s = true -> mixed_sub cell same s = true) (fun _ => True)) as [a [b _]]; try (split; assumption); intros; gap_cases; auto; cbn [deep_ty deep_tm deep_sub mixed_ty] in *; try discriminate; parts.
   - now rewrite H, H0, H1.
   - change (mixed_sub cell same s = true). auto.
   - change (mixed_sub cell same s && mixed_tm cell same t = true). now rewrite H, H0.
@@ -105,7 +108,7 @@ with typed_good_sub G s D (d : ok_sub G s D) {struct d} : mixed_sub cell same s 
 with typed_good_premise p (d : ok_premise K T p) {struct d} : good_premise p
 with typed_good_all hs (d : ok_all K T hs) {struct d} : good_all hs.
 Proof.
-  - destruct d as [|G A t u ? a b c|G A t u a b c]; cbn [mixed_ty]; [exact (fun _ => I)|..]; intros h;
+  - destruct d as [|G A t u ? a b c|G A t u a b c|G A t u g ? a b c]; cbn [mixed_ty]; [exact (fun _ => I)|..]; intros h;
       apply andb_true_iff in h as [h1 h]; apply andb_true_iff in h as [h2 h3]; exact (conj (typed_good_ty _ _ a h1) (conj (typed_good_tm _ _ _ b h2) (typed_good_tm _ _ _ c h3))).
   - destruct d as [|G D A t u s pas pc pt side_ wd ty args|G k ix r s found all args]; [exact (fun _ => I)|..].
     + intros h. pose proof (deep_ok_ctx T D wd pc) as dc. pose proof (deep_ok_ty T D _ ty pt) as dt. pose proof (typed_good_ty _ _ ty (proj1 mixed_deep _ dt)) as gA.
@@ -116,7 +119,8 @@ Proof.
       pose proof (typed_good_all _ all) as [gA [gk _]]. pose proof (sub_length T _ _ _ args) as L. cbn [good_premise arity result] in *.
       assert (mk : mixed_sub cell same (compose k (reordering l keep)) = true) by (apply (mixed_subst cell same); [exact (mixed_contraction cell same name_refl _ _ _ _ _ m1 c)|unfold reordering; apply mixed_arguments; intros; reflexivity]).
       split; [reflexivity|]. split; [reflexivity|]. split; [reflexivity|]. split; [reflexivity|]. split.
-      { inversion all as [|? ? one _]; subst. inversion one; subst. apply (typed_proper T D). assumption. }
+      { inversion all as [|? ? one _]; subst. inversion one; subst. apply (typed_proper T D); [assumption|].
+        destruct a3 as [_ sd]. unfold side in sd. apply andb_true_iff in sd as [lA0 _]. rewrite last_subst in lA0. exact lA0. }
       split; [eexists; exact pf|]. split.
       { assert (wG : ok_ctx G0) by (inversion all as [|? ? _ all1]; subst; inversion all1 as [|? ? one _]; subst; now inversion one). exact (deep_ok_ctx T G0 wG a1). }
       split; [|exact (conj L (typed_good_sub _ _ _ args h))]. rewrite eA. now apply good_subst; auto.
@@ -160,8 +164,8 @@ Qed.
 (* refl and |c| have the value of an identity. *)
 Lemma side_value (G0 : Ctx K) (B : Ty K) (t u : Tm K) q : pure_ctx G0 = true -> side G0 (eqv B t u) = true -> B <> star -> top_ (Old.coh (read_ctx G0) (read_ty (eqv B t u)) q) = [].
 Proof.
-  intros _ h other_. destruct B as [|C a b|C a b]; [congruence|..];
-    cbn [read_ty]; rewrite GrayDual.top_coh_arr; unfold side in h; unfold GraySupport.gray_coherence, GraySupport.term_support in h; cbn [read_ty] in h; now rewrite h.
+  intros _ h other_. destruct B as [|C a b [|g]|C a b]; [congruence| | |]; try (unfold side in h; cbn [last_gaps] in h; discriminate h);
+    cbn [read_ty]; rewrite GrayDual.top_coh_arr; unfold side in h; apply andb_true_iff in h as [_ h]; unfold side_cells in h; unfold GraySupport.gray_coherence, GraySupport.term_support in h; cbn [read_ty] in h; now rewrite h.
 Qed.
 Definition identity_value (n : nat) : GraySupport.support := match n with 0 => [[]] | _ => [] end.
 Lemma refl_value A u ix s0 : proper A = true -> refl_ A u = former (cell plain_name) ix s0 -> forall s, top_ (read_tm (former (cell plain_name) ix s)) = identity_value (dim A).
@@ -182,7 +186,7 @@ Qed.
 Lemma arrow_value A a b c ix s0 : all_arrows A = true -> arrow_of A a b c = former (cell plain_name) ix s0 -> forall s, top_ (read_tm (former (cell plain_name) ix s)) = identity_value (dim A).
 Proof.
   intros arrows e s. pose proof (proper_arrows A arrows) as shape. pose proof (shape_refl cell T facts A shape) as good.
-  assert (has : has_arrows A = true) by (now destruct A). destruct (shape_poles cell T facts A shape) as [wP dH].
+  assert (has : has_arrows A = true) by (now destruct A as [|? ? ? []|]). destruct (shape_poles cell T facts A shape) as [wP dH].
   rewrite (arrow_term cell T A arrows good wP dH) in e. injection e as <- <-. cbn [read_tm arrow_ix index].
   destruct (pure_sphere A arrows) as [pc pt]. destruct (deep_sphere A arrows) as [dc dt].
   assert (dD : deep_ctx (disk A) = true) by (unfold disk; cbn [deep_ctx]; now rewrite dc, dt).
@@ -194,7 +198,7 @@ Qed.
 (* D keeps the shape of a type of cells. *)
 Lemma proper_dual A : (all_arrows A = true -> all_arrows (D_ty A) = true) /\ (proper A = true -> proper (D_ty A) = true).
 Proof.
-  induction A as [|B [IH1 IH2] t u|B [IH1 IH2] t u]; [now split|..]; rewrite ?step_arr, ?step_eqv; destruct (back (dim B)); split; cbn [all_arrows proper]; auto; discriminate.
+  induction A as [|B [IH1 IH2] t u [|g]|B [IH1 IH2] t u]; [now split|..]; rewrite ?step_arr, ?step_gap, ?step_eqv; destruct (back (dim B)); split; cbn [all_arrows proper]; auto; discriminate.
 Qed.
 Lemma dim_D A : dim (D_ty A) = dim A. Proof. apply dual_dim_. Qed.
 Lemma good_proper A : good_ty A -> A <> star -> back (dim A) = true.
@@ -232,7 +236,8 @@ Qed.
 
 Local Notation dual_types := (GrayDualRaw.dual_types (K := E)).
 Local Notation dual_cells := (GrayDualRaw.dual_cells (K := E)).
-Definition type_reads (A : Ty K) : Prop := good_ty A -> forall r s, names_to r s -> GrayDual.injective s -> dual_types s (read_ty (subst_ty (D_ty A) r)) (read_ty A).
+(* D reverses the ends of a cell in a gap other than the last, and the reading forgets the gap, so the reading is read only at the last gap *)
+Definition type_reads (A : Ty K) : Prop := good_ty A -> last_gaps A = true -> forall r s, names_to r s -> GrayDual.injective s -> dual_types s (read_ty (subst_ty (D_ty A) r)) (read_ty A).
 Definition cell_reads (t : Tm K) : Prop := good_tm t -> forall r s, names_to r s -> GrayDual.injective s -> dual_cells s (read_tm (subst_tm (D_tm t) r)) (read_tm t).
 Fixpoint sub_reads (q : Sub K) : Prop := match q with sub_empty => True | sub_extend q t => sub_reads q /\ cell_reads t end.
 Fixpoint data_reads (d : Data K) : Prop := match d with d_nil => True | d_ctx _ _ d | d_tm _ d | d_sub _ d => data_reads d | d_ty A d => type_reads A /\ data_reads d end.
@@ -256,7 +261,7 @@ Qed.
 Lemma arrow_former A a b c : all_arrows A = true -> exists ix s0, arrow_of A a b c = former (cell plain_name) ix s0 /\ forall q o, GraySupport.var_at (read_tm (former (cell plain_name) ix q)) o = false.
 Proof.
   intros arrows. pose proof (proper_arrows A arrows) as shape. pose proof (shape_refl cell T facts A shape) as good.
-  assert (has : has_arrows A = true) by (now destruct A). destruct (shape_poles cell T facts A shape) as [wP dH].
+  assert (has : has_arrows A = true) by (now destruct A as [|? ? ? []|]). destruct (shape_poles cell T facts A shape) as [wP dH].
   rewrite (arrow_term cell T A arrows good wP dH). eexists. eexists. split; [reflexivity|]. intros q o. reflexivity.
 Qed.
 Lemma dual_values (t' t : Old.Tm E) s : (forall o, GraySupport.var_at t' o = false) -> (forall o, GraySupport.var_at t o = false) -> seteq (top_ t') (ren s (top_ t)) -> dual_cells s t' t.
@@ -265,13 +270,13 @@ Lemma identity_ren s n : seteq (identity_value n) (ren s (identity_value n)). Pr
 Theorem reads_dual : (forall A, type_reads A) /\ (forall t, cell_reads t) /\ (forall G : Ctx K, True) /\ (forall q, sub_reads q) /\ (forall d, data_reads d).
 Proof.
   apply syntax_data_ind.
-  - intros _ r s _ _. exact I.
-  - intros A IA t It u Iu [gA [gt gu]] r s nm inj. rewrite step_arr. pose proof (good_proper A gA) as nonstar. pose proof (IA gA r s nm inj) as a. pose proof (It gt r s nm inj) as b. pose proof (Iu gu r s nm inj) as c.
-    destruct A as [|B x y|B x y]; [split; [exact a|split; [exact b|exact c]]|..]; rewrite (nonstar ltac:(discriminate)); (split; [exact a|split; [exact c|exact b]]).
-  - intros A IA t It u Iu [gA [gt gu]] r s nm inj. rewrite step_eqv. pose proof (good_proper A gA) as nonstar. pose proof (IA gA r s nm inj) as a. pose proof (It gt r s nm inj) as b. pose proof (Iu gu r s nm inj) as c.
-    destruct A as [|B x y|B x y]; [split; [exact a|split; [exact b|exact c]]|..]; rewrite (nonstar ltac:(discriminate)); (split; [exact a|split; [exact c|exact b]]).
+  - intros _ _ r s _ _. exact I.
+  - intros A IA t It u Iu [|g] [gA [gt gu]] lw r s nm inj; [|discriminate]. rewrite step_arr. pose proof (good_proper A gA) as nonstar. pose proof (IA gA lw r s nm inj) as a. pose proof (It gt r s nm inj) as b. pose proof (Iu gu r s nm inj) as c.
+    destruct A as [|B x y [|g]|B x y]; [split; [exact a|split; [exact b|exact c]]| |cbn in lw; discriminate|]; rewrite (nonstar ltac:(discriminate)); (split; [exact a|split; [exact c|exact b]]).
+  - intros A IA t It u Iu [gA [gt gu]] lw r s nm inj. rewrite step_eqv. pose proof (good_proper A gA) as nonstar. pose proof (IA gA lw r s nm inj) as a. pose proof (It gt r s nm inj) as b. pose proof (Iu gu r s nm inj) as c.
+    destruct A as [|B x y [|g]|B x y]; [split; [exact a|split; [exact b|exact c]]| |cbn in lw; discriminate|]; rewrite (nonstar ltac:(discriminate)); (split; [exact a|split; [exact c|exact b]]).
   - intros i _ r s. apply var_reads.
-  - intros D _ A IA q Iq [dc [dA [ps_ [gA [L gq]]]]] r s nm inj. pose proof (pasting_of D dc ps_) as p. pose proof (IA gA _ _ (turned_names D p) (GrayDual.sg_inj _)) as rel.
+  - intros D _ A IA q Iq [dc [dA [ps_ [gA [L gq]]]]] r s nm inj. pose proof (pasting_of D dc ps_) as p. pose proof (IA gA (deep_last _ dA) _ _ (turned_names D p) (GrayDual.sg_inj _)) as rel.
     assert (dt : D_tm (coh D A q) = coh (dual_ctx D) (subst_ty (D_ty A) (turned D)) (reorder (pcq (plain_ctx D)) (D_sub q))).
     { change (D_tm (coh D A q)) with (coh_dual D A (D_sub q)). unfold coh_dual. unfold PasteDual.pct. rewrite up_subst, turned_up. change (D_ty A) with (map_ty (dual_map (dual_image cell T name_of terms)) A). now rewrite (proj1 (dual_deep (dual_image cell T name_of terms)) A dA). }
     rewrite dt. cbn [subst_tm read_tm]. rewrite dual_reading_ctx, (proj1 (proj2 (proj2 read_plain)) D dc). apply dual_values; [reflexivity|reflexivity|].
@@ -294,7 +299,8 @@ Proof.
       destruct form as [ix' [q' [e3 [there value]]]]. rewrite e3. cbn [subst_tm].
       apply dual_values; [exact (there _)|intros o; reflexivity|]. rewrite value, (arrow_value _ _ _ _ _ _ pH f), dim_D. apply identity_ren.
     + pose proof (general_image cell T name_of name_of_cell terms _ _ _ _ _ _ e1 e2 L) as im. fold ix in im. rewrite im. clear im. cbn [subst_tm read_tm index].
-      pose proof pf as [_ _ [a1 [a2 _]]]. pose proof (pasting_of G0 dc a2) as p. destruct Iix as [_ [IA0 _]]. pose proof (IA0 gA0 _ _ (turned_names G0 p) (GrayDual.sg_inj _)) as rel.
+      pose proof pf as [_ _ [a1 [a2 a3]]]. pose proof (pasting_of G0 dc a2) as p. destruct Iix as [_ [IA0 _]].
+      assert (lA0 : last_gaps A0 = true) by (unfold side in a3; apply andb_true_iff in a3 as [l _]; exact l). pose proof (IA0 gA0 lA0 _ _ (turned_names G0 p) (GrayDual.sg_inj _)) as rel.
       rewrite dual_reading_ctx. unfold ix, index. cbn iota beta. rewrite (proj1 (proj2 (proj2 read_plain)) G0 dc).
       destruct (pf_perm _ _ _ _ _ _ pf) as [xs [ek [lx [_ below]]]]. assert (lk : sub_len keep = len G0) by (rewrite ek, arguments_length, length_map; exact lx).
       apply dual_values; [reflexivity|reflexivity|]. apply GrayDualRaw.top_support_raw; [exact p|exact rel|].

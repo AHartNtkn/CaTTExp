@@ -163,6 +163,8 @@ Qed.
 End Syntax.
 Arguments star {K}. Arguments arrg {K}. Arguments eqv {K}.
 Abbreviation arr A t u := (@arrg _ A t u 0).
+(* arr as a function of three arguments, for the places that take a cell former *)
+Abbreviation arr_last := (fun A t u => @arrg _ A t u 0).
 Arguments var {K}. Arguments coh {K}. Arguments former {K}. Arguments empty {K}. Arguments extend {K}.
 Arguments sub_empty {K}. Arguments sub_extend {K}. Arguments d_nil {K}. Arguments d_ctx {K}. Arguments d_ty {K}.
 Arguments d_tm {K}. Arguments d_sub {K}. Arguments len {K}. Arguments sub_len {K}. Arguments lookup {K}.

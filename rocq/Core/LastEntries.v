@@ -35,7 +35,7 @@ Proof.
   unfold entry_ok. intros h.
   destruct A as [|B u v|B u v]; [now left| |]; right; cbn [cshape_of] in h.
   all: repeat match type of h with
-    | context [match ?x with _ => _ end] => lazymatch type of x with Ty K => destruct x; try discriminate h end
+    | context [match ?x with _ => _ end] => lazymatch type of x with Ty K => destruct x; try discriminate h | nat => destruct x; try discriminate h end
     end.
   all: destruct (ends_src _ _ _ _ h) as (k & -> & ok); eexists _, k; split; [reflexivity|exact ok].
 Qed.

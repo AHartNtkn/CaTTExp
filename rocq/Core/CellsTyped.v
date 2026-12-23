@@ -152,6 +152,8 @@ Proof.
   constructor; [exact wf1|]. apply eqv_ok; [exact wf1|now apply wk_tm|apply last_ok].
 Qed.
 Fixpoint all_arrows (A : Ty K) : bool := match A with star => true | arr B _ _ => all_arrows B | _ => false end.
+Lemma all_last A : all_arrows A = true -> last_gaps A = true.
+Proof. induction A as [|B IH t u [|g]|B IH t u]; cbn; auto; discriminate. Qed.
 Lemma arrows_below G A : has_arrows A = true -> ok_ty G A -> all_arrows A = true.
 Proof.
   induction A as [|B IH t u [|g]|B IH t u]; intros shape d; try discriminate; [reflexivity|]. inversion d; subst. cbn. auto.
@@ -290,3 +292,8 @@ Proof.
 Qed.
 End Inverse.
 End Typed.
+
+(* a cell type built from a type with arrows is in the last gap *)
+Ltac solve_last := match goal with |- last_gaps ?A = true => assert_fails (is_evar A); try (has_evar A; fail 2) end;
+  repeat match goal with |- context [last_gaps ?X] => is_var X; unfold X end; rewrite ?last_subst, ?last_generic; cbn [last_gaps Nat.eqb andb]; rewrite ?last_subst, ?last_generic;
+  first [assumption | reflexivity | match goal with h : has_arrows ?W = true, d : Typing.ok_ty _ _ _ ?W |- last_gaps ?W = true => exact (all_last W (arrows_below _ _ W h d)) end].

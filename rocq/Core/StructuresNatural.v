@@ -50,6 +50,8 @@ Local Notation mt := (map_tm m). Local Notation mT := (map_ty m). Local Notation
 
 Lemma m_arr A t u : mT (arr A t u) = arr (mT A) (mt t) (mt u).
 Proof. cbn [map_ty]. now rewrite kept. Qed.
+Lemma m_arrg A t u g : mT (arrg A t u g) = arrg (mT A) (mt t) (mt u) g.
+Proof. destruct g; cbn [map_ty]; [|unfold directed_gap]; now rewrite kept. Qed.
 Lemma m_eqv A t u : mT (eqv A t u) = eqv (mT A) (mt t) (mt u).
 Proof. cbn [map_ty]. unfold directed_eqv. now rewrite kept. Qed.
 Lemma m_coh D A s : mt (coh D A s) = coh (mC D) (mT A) (mS s).
@@ -206,9 +208,9 @@ Proof.
 Qed.
 Lemma map_bottom_of C a b : bottom_of C = Some (a, b) -> bottom_of (mT C) = Some (mt a, mt b).
 Proof.
-  induction C as [|B IH u v|B IH u v]; try discriminate; [rewrite m_arr|rewrite m_eqv];
-    (destruct B as [|B' u' v'|B' u' v']; [rewrite m_star; cbn [bottom_of]; now intros [= <- <-]
-      |rewrite m_arr in IH |- *|rewrite m_eqv in IH |- *]); cbn [bottom_of] in IH |- *; exact IH.
+  induction C as [|B IH u v [|g]|B IH u v]; try discriminate; try (destruct B; discriminate); [rewrite m_arr|rewrite m_eqv];
+    (destruct B as [|B' u' v' [|g']|B' u' v']; [rewrite m_star; cbn [bottom_of]; now intros [= <- <-]
+      |rewrite m_arr in IH |- *|destruct B'; discriminate|rewrite m_eqv in IH |- *]); cbn [bottom_of] in IH |- *; exact IH.
 Qed.
 
 (* The guards of (nat) and (nat-β) hold of mapped data *)
@@ -723,7 +725,7 @@ Hypothesis cell_image : forall c ix0 ix r, coh_rows_with cell same extra accept 
 Local Notation rows := (coh_rows_with cell same extra accept plain_name).
 Definition row_fits (ix : Data K) (s : Sub K) : bool := match rows ix with Some r => Nat.eqb (sub_len s) (len (arity r)) | None => false end.
 Fixpoint rowed_ty (A : Ty K) : bool := match A with
-  | star => true | arr B t u | eqv B t u => rowed_ty B && (rowed_tm t && rowed_tm u) end
+  | star => true | arrg B t u _ | eqv B t u => rowed_ty B && (rowed_tm t && rowed_tm u) end
 with rowed_tm (t : Tm K) : bool := match t with
   | var _ => true | coh D A s => rowed_ctx D && (rowed_ty A && rowed_sub s)
   | former k ix s => plain_head cell same k && (rowed_data ix && (rowed_sub s && row_fits ix s)) end
@@ -737,7 +739,7 @@ Lemma rowed_fixed : (forall A, rowed_ty A = true -> map_ty m A = A) /\ (forall t
   (forall d, rowed_data d = true -> map_data m d = d).
 Proof.
   apply syntax_data_ind; intros; cbn [rowed_ty rowed_tm rowed_ctx rowed_sub rowed_data] in *; parts; try discriminate; try reflexivity.
-  - rewrite (m_arr m kept). now rewrite H, H0, H1.
+  - rewrite (m_arrg m kept). now rewrite H, H0, H1.
   - rewrite (m_eqv m kept). now rewrite H, H0, H1.
   - change (coh_image m c t (map_ctx m c) (map_ty m t) (map_sub m s) = coh c t s). now rewrite to_coherence, H, H0, H1.
   - unfold plain_head in H1. apply name_sound in H1. subst k. unfold row_fits in H4. destruct (rows d) as [r|] eqn:e; [|discriminate].
@@ -811,6 +813,7 @@ Proof.
   - intros defs D m dc. cbn. unfold is_pasting. destruct (plain_map m (fun _ => eq_refl) (fun _ _ _ _ _ => eq_refl)) as [_ [_ [cx _]]]. now rewrite (cx D dc).
   - intros defs D A t u m dc dt. cbn. unfold gray_coherence, gray_operation. destruct (plain_map m (fun _ => eq_refl) (fun _ _ _ _ _ => eq_refl)) as [ty [tm [cx _]]].
     cbn [deep_ty] in dt. apply andb_true_iff in dt as [a dt]. apply andb_true_iff in dt as [b d]. now rewrite (cx D dc), (ty A a), (tm t b), (tm u d).
+  - intros; apply le_n.
 Qed.
 Lemma only_rules k ix : is_rule k = false -> term_rows (snamed N) st_table k ix = None.
 Proof. now destruct k. Qed.

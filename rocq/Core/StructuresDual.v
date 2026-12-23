@@ -141,8 +141,9 @@ Proof.
 Qed.
 Lemma r_not_star B sh : cshape_of B = Some sh -> (mT B = star <-> B = star).
 Proof.
-  intros e. split; [|now intros ->]. destruct B as [|B t u|B t u]; cbn [map_ty]; unfold directed, directed_eqv; intros h.
+  intros e. split; [|now intros ->]. destruct B as [|B t u [|g]|B t u]; cbn [map_ty]; unfold directed, directed_gap, directed_eqv; intros h.
   - reflexivity.
+  - destruct (reverse m (dim B)); discriminate.
   - destruct (reverse m (dim B)); discriminate.
   - destruct (reverse m (dim B)); discriminate.
 Qed.

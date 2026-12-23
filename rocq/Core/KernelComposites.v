@@ -22,13 +22,13 @@ Theorem kernel_join G k (c d : @cell K) : ok_ctx K T G -> SortedWords.composable
 Proof.
   apply (join_typed rule T (defined_globular eq_name eq_sound defs apart) (kernel_reads eq_name eq_sound defs apart) (same_head_refl eq_name eq_refl_)); reflexivity.
 Qed.
-(* The words of Surface/TwoSorts.v over the variables of G, whose faces are words *)
+(* The words of Surface/TwoSorts.v over the variables of G, whose faces are words; the variables are in the last gap (Cells.v, last_ctx) *)
 Theorem kernel_equal_words G (aface : bool -> variable_of G -> @NormalForm.expr (variable_of G)) (v w : TwoSorts.word (Atom := variable_of G)) :
-  let at_ := at_ rule T G in (forall l x, WordTerms.exact at_ (aface l x) /\ WordTerms.raw at_ (aface l x) = WordTerms.edge l (at_ x)) ->
+  Cells.last_ctx G = true -> let at_ := at_ rule T G in (forall l x, WordTerms.exact at_ (aface l x) /\ WordTerms.raw at_ (aface l x) = WordTerms.edge l (at_ x)) ->
   NormalFormSound.composites (WordTerms.adim at_) (TwoSorts.erase v) -> NormalFormSound.composites (WordTerms.adim at_) (TwoSorts.erase w) ->
   word_eq rule G (typed_in T G) (term_of rule G v) (term_of rule G w) -> NormalForm.nf (WordTerms.adim at_) (TwoSorts.erase v) = NormalForm.nf (WordTerms.adim at_) (TwoSorts.erase w).
 Proof.
-  intros at_ faces. exact (equal_words rule T (defined_globular eq_name eq_sound defs apart) (kernel_reads eq_name eq_sound defs apart) (same_head_refl eq_name eq_refl_) G aface faces v w).
+  intros lG at_ faces. exact (equal_words rule T (defined_globular eq_name eq_sound defs apart) (kernel_reads eq_name eq_sound defs apart) (same_head_refl eq_name eq_refl_) G lG aface faces v w).
 Qed.
 (* The surface theory of SurfaceClauses.v over the kernel. The atoms are typed cells that are words. *)
 Section Surface.

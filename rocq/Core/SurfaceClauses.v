@@ -119,7 +119,7 @@ with compact_all hs (d : sf_all K T union comparable hs) : exists n, inhabited (
 Proof.
   - destruct d as [|G A w a]; [exists 0; constructor; constructor|]. destruct (compact_ctx G w) as [n [w']], (compact_ty G A a) as [m [a']].
     exists (n + m). constructor. constructor; later.
-  - destruct d as [G|G A t u h a x y|G A t u a x y]; [exists 0; constructor; constructor|..].
+  - destruct d as [G|G A t u h a x y|G A t u a x y|G A t u g h a x y]; [exists 0; constructor; constructor|..].
     all: destruct (compact_ty G A a) as [n [a']], (compact_tm G t A x) as [m [x']], (compact_tm G u A y) as [l [y']];
       exists (n + m + l); constructor; constructor; first [exact h|later].
   - destruct d as [G i A at_i|G D A t u s p1 p2 p3 p4 wd ty ds|G k ix r s row all ds|G t A B x b ab]; [exists 0; constructor; now constructor|..].

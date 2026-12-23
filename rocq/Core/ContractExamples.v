@@ -83,7 +83,7 @@ Definition Inv2 := ctx [star; star; H; H; arr H (v 2) (v 3); arr H (v 3) (v 2); 
   eqv (arr H (v 3) (v 3)) (then_ H (v 3) (v 2) (v 3) (v 5) (v 4)) (unit_ H (v 3)); eqv (arr H (v 2) (v 2)) (then_ H (v 2) (v 3) (v 2) (v 4) (v 6)) (unit_ H (v 2))].
 Example data_gives_cell_2 : in_ Inv2 (eqv_of rule_ H (ids 9)) (eqv H (v 2) (v 3)) = true. Proof. vm_compute. reflexivity. Qed.
 (* Not from an adjunction, whose l and r are arrows *)
-Example adjunction_gives_no_cell : (check_ctx name T (check_premises name T 40) (Bi arr arr), in_ (Bi arr arr) (eqv_of rule_ star (ids 7)) (e (v 0) (v 1))) = (true, false). Proof. vm_compute. reflexivity. Qed.
+Example adjunction_gives_no_cell : (check_ctx name T (check_premises name T 40) (Bi arr_last arr_last), in_ (Bi arr_last arr_last) (eqv_of rule_ star (ids 7)) (e (v 0) (v 1))) = (true, false). Proof. vm_compute. reflexivity. Qed.
 
 (* Interchange with one invertible factor. Whiskers of directed cells: *)
 Definition Wl := ctx [star; star; H; H; arr H (v 2) (v 3); star; o (v 1) (v 5)].
@@ -98,8 +98,8 @@ Definition way_2 a := then_ (o (v 0) (v 5)) (fg 2 6) (fg 2 7) (fg 3 7) (right_of
 Definition ich (R : Ty name -> Tm name -> Tm name -> Ty name) a b : Ty name := R (arr (o (v 0) (v 5)) (fg 2 6) (fg 3 7)) a b.
 Example interchange : accepted (Ich eqv) (ich eqv (way_1 arrow_2) (way_2 arrow_2)) = true. Proof. vm_compute. reflexivity. Qed.
 (* With two directed cells: no ≡, and an arrow in one direction only *)
-Example interchange_directed : map (fun A => (accepted (Ich arr) A, refused (Ich arr) A))
-  [ich eqv (way_1 (v 4)) (way_2 (v 4)); ich arr (way_1 (v 4)) (way_2 (v 4)); ich arr (way_2 (v 4)) (way_1 (v 4))] = [(false, true); (false, true); (true, false)].
+Example interchange_directed : map (fun A => (accepted (Ich arr_last) A, refused (Ich arr_last) A))
+  [ich eqv (way_1 (v 4)) (way_2 (v 4)); ich arr_last (way_1 (v 4)) (way_2 (v 4)); ich arr_last (way_2 (v 4)) (way_1 (v 4))] = [(false, true); (false, true); (true, false)].
 Proof. vm_compute. reflexivity. Qed.
 
 (* Refused, over typed contexts and at typed types *)
@@ -179,9 +179,9 @@ Qed.
 Section Six.
 Context (hs : list (Ctx name * Ty name)).
 Local Notation S := (table_with hs).
-Lemma shape_of G A : ok_ty name S G A -> dim A <= 6 -> refl_good rule_ S A * (is_star A = false -> pattern_good rule_ S A).
+Lemma shape_of G A : ok_ty name S G A -> last_gaps A = true -> dim A <= 6 -> refl_good rule_ S A * (is_star A = false -> pattern_good rule_ S A).
 Proof.
-  intros d le. pose proof (has_shape S G A d) as found.
+  intros d l le. pose proof (has_shape S G A d l) as found.
   assert (some : { mk | generic A = shape (fst mk) (snd mk) /\ dim A = fst mk + snd mk }).
   { destruct (find (fun mk => eqb_ty name name_eqb (generic A) (shape (fst mk) (snd mk)) && Nat.eqb (dim A) (fst mk + snd mk)) (shapes 6)) as [mk|] eqn:e.
     - apply find_some in e as [_ e]. apply andb_true_iff in e as [e f]. exists mk. split; [exact (proj1 (eqb_sound name name_eqb name_eqb_sound) _ _ e)|now apply Nat.eqb_eq].
@@ -192,18 +192,19 @@ Proof.
   split; [exact (to_r r)|]. intros other. apply to_p, p. rewrite <- f. now destruct A.
 Qed.
 Context (P : Ctx name) (B : Ty name) (a : Tm name) (A : Ty name) (wP : ok_ctx name S P) (dB : ok_ty name S P B) (da : ok_tm name S P a B)
-  (sA : is_star A = false) (dA : ok_ty name S (motive_ctx P B a) A) (sB6 : dim B <= 6) (sA6 : dim A <= 6).
-Definition induction := ind_ok rule_ S (fun _ _ _ e _ => e) name_eqb_refl P B a A wP dB da sA dA (fst (shape_of P B dB sB6)) (snd (shape_of _ A dA sA6) sA).
-Definition induction_at_base := ind_at_base rule_ S (fun _ _ _ e _ => e) name_eqb_refl P B a A wP dB da sA dA (fst (shape_of P B dB sB6)) (snd (shape_of _ A dA sA6) sA).
+  (sA : is_star A = false) (dA : ok_ty name S (motive_ctx P B a) A) (lB : last_gaps B = true) (lA : last_gaps A = true) (sB6 : dim B <= 6) (sA6 : dim A <= 6).
+Definition induction := ind_ok rule_ S (fun _ _ _ e _ => e) name_eqb_refl P B a A wP dB da sA dA (fst (shape_of P B dB lB sB6)) (snd (shape_of _ A dA lA sA6) sA) (last_low B lB) lA.
+Definition induction_at_base := ind_at_base rule_ S (fun _ _ _ e _ => e) name_eqb_refl P B a A wP dB da sA dA (fst (shape_of P B dB lB sB6)) (snd (shape_of _ A dA lA sA6) sA) (last_low B lB) lA.
 End Six.
 
 (* |c| and (eqv), at types of dimension up to 6, over any heads *)
 Section Inverses.
 Context (hs : list (Ctx name * Ty name)) (G : Ctx name) (A : Ty name) (shape : has_arrows A = true) (dA : ok_ty name (table_with hs) G A) (small : dim A <= 6).
-Definition arrow_of_cell a b c wfG := arrow_ok rule_ (table_with hs) (fun _ _ _ e _ => e) name_eqb_refl G A a b c (fst (shape_of hs G A dA small)) wfG shape dA.
+Let lA : last_gaps A = true := all_last A (arrows_below (table_with hs) G A shape dA).
+Definition arrow_of_cell a b c wfG := arrow_ok rule_ (table_with hs) (fun _ _ _ e _ => e) name_eqb_refl G A a b c (fst (shape_of hs G A dA lA small)) wfG shape dA.
 Definition cell_of_inverse a b t s s' l r := eqv_of_ok rule_ (table_with hs) (fun _ _ _ e _ => e) name_eqb_refl unit_shape then_shape G A a b t s s' l r shape dA.
 Definition arrow_of_inverse a b t s s' l r da db dt ds ds' dl dr := eqv_arrow_ok rule_ (table_with hs) (fun _ _ _ e _ => e) name_eqb_refl unit_shape then_shape G A a b t s s' l r shape dA
-  da db dt ds ds' dl dr (fst (shape_of hs G A dA small)).
+  da db dt ds ds' dl dr (fst (shape_of hs G A dA lA small)).
 End Inverses.
 
 (* Patterns are made of variables and coherences, also in an argument that

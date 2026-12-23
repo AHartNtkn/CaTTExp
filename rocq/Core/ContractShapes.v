@@ -70,8 +70,9 @@ Definition type_at k := fst (tower k).
 Definition cell_at k := snd (tower k).
 Fixpoint kappa_at (k : nat) : Sub K := match k with 0 => ids (S (m + m)) | S k => sub_extend (sub_extend (kappa_at k) (cell_at k)) (cell_at (S k)) end.
 Lemma type_step k : type_at (S k) = eqv (type_at k) (cell_at k) (cell_at k). Proof. unfold type_at, cell_at. cbn [tower]. now destruct (tower k). Qed.
-Lemma type_low k : low_gaps (type_at k) = true.
-Proof. apply last_low. induction k as [|k IH]; [apply arrows_last|]. now rewrite type_step. Qed.
+Lemma type_last k : last_gaps (type_at k) = true.
+Proof. induction k as [|k IH]; [apply arrows_last|]. now rewrite type_step. Qed.
+Lemma type_low k : low_gaps (type_at k) = true. Proof. apply last_low, type_last. Qed.
 Lemma cell_step k : cell_at (S k) = r (type_at k) (cell_at k). Proof. unfold type_at, cell_at. cbn [tower]. now destruct (tower k). Qed.
 Lemma kappa_len k : sub_len (kappa_at k) = S ((m + k) + (m + k)).
 Proof. induction k as [|k IH]; cbn [kappa_at sub_len]; [rewrite ids_len|rewrite IH]; lia. Qed.
@@ -334,12 +335,13 @@ Proof.
   rewrite type_step. destruct (Nat.eq_dec (m + k) 0) as [zero|pos].
   - assert (m = 0 /\ k = 0) as [-> ->] by lia. reflexivity.
   - assert (cells : side (tower_ctx m 0) (eqv (T_ m k) (rho m k) (rho m k)) = GraySupport.gray_coherence (read_ctx (tower_ctx (K := K) m 0)) (read_ty (T_ m k)) (read_tm (rho m k)) (read_tm (rho m k))).
-    { destruct k as [|k]; [destruct m; [lia|reflexivity]|]. rewrite type_step. reflexivity. }
+    { unfold side. change (last_gaps (eqv (T_ m k) (rho m k) (rho m k))) with (last_gaps (T_ m k)). rewrite type_last. cbn [andb]. unfold side_cells.
+      destruct k as [|k]; [destruct m; [lia|reflexivity]|]. rewrite type_step. reflexivity. }
     rewrite cells, read_base. apply join; auto. intros ->. now left.
 Qed.
 Lemma type_side m k : m + k <> 0 -> side (tower_ctx m 0) (T_ m k) = true.
 Proof.
-  destruct k as [|k]; [|intros _; apply refl_side]. destruct m as [|m]; [lia|]. intros _. unfold type_at. cbn [tower fst arrows side read_tm]. rewrite read_base, read_arrows. apply DesUnits.disk_top_side.
+  destruct k as [|k]; [|intros _; apply refl_side]. destruct m as [|m]; [lia|]. intros _. unfold type_at. cbn [tower fst arrows]. unfold side. cbn [last_gaps]. rewrite arrows_last. cbn [andb side_cells read_tm]. rewrite read_base, read_arrows. apply DesUnits.disk_top_side.
 Qed.
 
 (* The arguments that are left are the variables of the disk *)
@@ -365,7 +367,8 @@ Lemma unit_side m k : m + k <> 0 -> side (tower_ctx m 0) (eqv (T_ m k) (coh_ cel
 Proof.
   intros pos. set (t := coh_ cell (tower_ctx m k) (shape m k) (kappa m k)).
   assert (cells : side (tower_ctx m 0) (eqv (T_ m k) t (rho m k)) = GraySupport.gray_coherence (read_ctx (tower_ctx (K := K) m 0)) (read_ty (T_ m k)) (read_tm t) (read_tm (rho m k))).
-  { destruct k as [|k]; [destruct m; [lia|reflexivity]|]. rewrite type_step. reflexivity. }
+  { unfold side. change (last_gaps (eqv (T_ m k) t (rho m k))) with (last_gaps (T_ m k)). rewrite type_last. cbn [andb]. unfold side_cells.
+    destruct k as [|k]; [destruct m; [lia|reflexivity]|]. rewrite type_step. reflexivity. }
   rewrite cells, read_base. unfold t. rewrite read_coherence, kappa_shape. destruct k as [|k].
   - assert (e : GraySupport.top_support (Old.coh (DesArity.disk (K := E) m) (read_ty (T_ m 0)) (old_ids (S (m + m)))) = [[m + m]]).
     { change (T_ m 0) with (arrows (K := K) m). rewrite read_arrows, old_ids_id, DesUnits.unary_top. destruct m; [lia|reflexivity]. }

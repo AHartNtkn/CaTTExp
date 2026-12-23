@@ -176,11 +176,14 @@ with read_sub (s : Sub K) : Old.Sub Empty_set := match s with
 
 (* CaTT's condition on A₀ over Γ₀. GraySupport.v has no coherence case between
    objects; there the condition says that Γ₀ is a point. *)
-Definition side (G : Ctx K) (A : Ty K) : bool := let D := read_ctx G in match A with
+Definition side_cells (G : Ctx K) (A : Ty K) : bool := let D := read_ctx G in match A with
   | arr B t u => GraySupport.gray_side D (read_ty B) (read_tm t) (read_tm u)
   | eqv star t u => Nat.eqb (len G) 1
   | eqv B t u => GraySupport.gray_coherence D (read_ty B) (read_tm t) (read_tm u)
   | _ => false end.
+(* The globular rule knows the last gap only (S127): a type with a cell in another
+   gap is refused, also inside, where read_ty cannot show it *)
+Definition side (G : Ctx K) (A : Ty K) : bool := last_gaps A && side_cells G A.
 
 (* The arity of (eqv): the poles of B, a b : B, t : a → b, s s' : b → a, l : s ; t ≡ 1_b, r : t ; s' ≡ 1_a *)
 Definition inverse_ctx (G : Ty K) : Ctx K := data_ctx G.
@@ -199,8 +202,9 @@ Definition coh_rows_with (extra : K -> bool) (accept : Ctx K -> Ty K -> bool) (k
   | plain_name, d_ctx D [] (d_ty A (d_ctx G0 [] (d_ty A0 (d_sub keep d_nil)))) => do c <- full_contraction D; let '(G, k, l) := c in
       if eq_sub keep l && (eq_ctx G G0 && (eq_ty (subst_ty A k) A0 && (mixed_ctx_with extra D && (mixed_ctx_with extra G0 && (mixed_ty_with extra A && accept G0 A0))))) then
         Some {| premises := [is_sub G0 k D]; arity := D; result := A |} else None
+  (* J is given for cells in the last gap only (S127 in notes/open-issues.md) *)
   | via_name co, d_ctx D ls (d_ty A (d_ctx G0 [] (d_ctx P [] (d_ty B (d_tm b (d_sub r d_nil)))))) => do c <- contraction (marked ls) D; let '(G, k, _) := c in
-      if eq_ctx G G0 && (eq_ty (subst_ty A k) (subst_ty B r) && (negb (eq_ty A star) && is_pattern P b)) then
+      if eq_ctx G G0 && (eq_ty (subst_ty A k) (subst_ty B r) && (negb (eq_ty A star) && (last_gaps A && is_pattern P b))) then
         let given := [is_ty D A; is_sub G0 k D; is_sub G0 r P; is_tm P b B] in
         Some (if co then {| premises := given; arity := G0; result := eqv (subst_ty A k) (former (cell (via_name false)) ix k) (subst_tm b r) |}
               else {| premises := given; arity := D; result := A |}) else None

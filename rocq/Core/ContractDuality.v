@@ -14,7 +14,7 @@ Hypothesis name_refl : forall k, same_name K T k k = true.
 (* Every type of cells has a shape. *)
 Lemma proper_code (A : Ty K) : proper A = true -> { mk | generic A = shape (fst mk) (snd mk) /\ dim A = fst mk + snd mk /\ len (poles A) = dim A + dim A }.
 Proof.
-  induction A as [|B IH t u|B IH t u]; cbn [proper]; try discriminate; intros h.
+  induction A as [|B IH t u [|g]|B IH t u]; cbn [proper]; try discriminate; intros h.
   - now exists (0, 0).
   - exists (dim (arr B t u), 0). destruct (arrows_shape (arr B t u) h) as (m & g & d & l). cbn [fst snd]. rewrite l, d, Nat.add_0_r. now split.
   - destruct (IH h) as [[m k] [g [e l]]]. exists (m, S k). cbn [fst snd] in *. destruct (sphere_eqv B t u) as [-> [-> _]]. cbn [shape dim len]. rewrite g, l, e. split; [reflexivity|]. split; lia.
@@ -57,11 +57,20 @@ Proof.
   - destruct (others k ix r nk found all all') as [t [e d]]. exists t. split; [|exact d]. unfold dual_image. now rewrite nk.
 Qed.
 Local Notation coherences := (dual_coherences (dual_image cell T name_of terms) T T sides sides).
+(* D keeps the direction of 1-cells, so a cell between maps keeps its gap; the
+   gap stays within the inputs when D does not lower the width of a source. *)
+Hypothesis dual_width : forall G t, ok_tm K T G t star -> Nat.max 1 (width K T t) <= Nat.max 1 (width K T (map_tm D t)).
+Lemma dual_gaps G A g : ok_ty K T G A -> gap_ok (width K T) A (S g) = true -> gap_ok (width K T) (map_ty D A) (S g) = true.
+Proof.
+  intros d. destruct A as [|B t u [|g']|B t u]; try (cbn [gap_ok]; discriminate);
+    [rewrite step_arr|rewrite step_gap]; destruct B as [|B' t' u' g''|B' t' u']; cbn [dim back Nat.eqb negb]; try destruct (back _); cbn [gap_ok]; intros e;
+    first [exact e | discriminate | apply Nat.leb_le in e; apply Nat.leb_le; (eapply Nat.le_trans; [exact e|]); apply (dual_width G); inversion d; subst; assumption | (destruct g''; [rewrite step_arr|rewrite step_gap]; destruct (back _); exact e) | (rewrite step_eqv; destruct (back _); exact e)].
+Qed.
 (* D of a derivation is a derivation. *)
-Definition dual_ok_ctx := map_ok_ctx D T T coherences dual_images.
-Definition dual_ok_ty := map_ok_ty D T T coherences dual_images.
-Definition dual_ok_tm := map_ok_tm D T T coherences dual_images.
-Definition dual_ok_sub := map_ok_sub D T T coherences dual_images.
+Definition dual_ok_ctx := map_ok_ctx D T T coherences dual_gaps dual_images.
+Definition dual_ok_ty := map_ok_ty D T T coherences dual_gaps dual_images.
+Definition dual_ok_tm := map_ok_tm D T T coherences dual_gaps dual_images.
+Definition dual_ok_sub := map_ok_sub D T T coherences dual_gaps dual_images.
 End Duality.
 
 (* The table with the coherence rule and nothing else *)
@@ -80,5 +89,6 @@ Proof.
   - intros [c|n] c'; [now intros [= ->]|discriminate].
   - discriminate.
   - intros [c|n] ix r none; discriminate.
+  - intros; apply le_n.
 Qed.
 End Kernel.

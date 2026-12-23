@@ -116,7 +116,7 @@ Proof.
     cbn [mixed_tm mixed_sub mixed_tm_with mixed_sub_with]; intros; auto; parts; rewrite ?andb_true_iff, ?orb_true_iff; auto.
 Qed.
 Lemma mixed_more_ty A : mixed_ty cell same A = true -> mixed_ty_with cell same extra A = true.
-Proof. induction A; cbn [mixed_ty mixed_ty_with]; intros; auto; parts; rewrite ?andb_true_iff; repeat split; auto; now apply mixed_more. Qed.
+Proof. induction A as [|A IHA t u [|g]|A IHA t u]; cbn [mixed_ty mixed_ty_with]; intros; auto; try discriminate; parts; rewrite ?andb_true_iff; repeat split; auto; now apply mixed_more. Qed.
 Lemma mixed_more_ctx G : mixed_ctx cell same G = true -> mixed_ctx_with cell same extra G = true.
 Proof. induction G; cbn [mixed_ctx mixed_ctx_with]; intros; auto; parts; rewrite ?andb_true_iff; auto using mixed_more_ty. Qed.
 Theorem wider_rows c ix r : coh_rows cell same c ix = Some r -> deep_index cell same c ix = true -> coh_rows_with cell same extra accept c ix = Some r.

@@ -25,6 +25,12 @@ Fixpoint last_gaps (A : Ty K) : bool := match A with
   | star => true | arrg B _ _ g => Nat.eqb g 0 && last_gaps B | eqv B _ _ => last_gaps B end.
 Lemma last_low A : last_gaps A = true -> low_gaps A = true.
 Proof. induction A as [|B IH t u [|g]|B IH t u]; cbn; auto; discriminate. Qed.
+Fixpoint last_ctx (G : Ctx K) : bool := match G with empty => true | extend G A => last_ctx G && last_gaps A end.
+Lemma last_lookup G x A : last_ctx G = true -> lookup G x = Some A -> last_gaps A = true.
+Proof.
+  induction G as [|G IH B]; cbn; [discriminate|]. intros h. apply andb_true_iff in h as [h b].
+  destruct (Nat.eqb x (len G)); [now intros [= <-]|auto].
+Qed.
 Lemma low_subst A s : low_gaps (subst_ty A s) = low_gaps A.
 Proof. induction A as [|B IH t u g|B IH t u]; cbn; congruence. Qed.
 Lemma last_subst A s : last_gaps (subst_ty A s) = last_gaps A.
@@ -34,6 +40,16 @@ Proof. induction A as [|B IH t u [|g]|B IH t u]; cbn; auto; try discriminate. in
 Definition poles A := fst (fst (sphere A)).
 Definition generic A := snd (fst (sphere A)).
 Definition boundary A := snd (sphere A).
+Lemma last_generic A : last_gaps (generic A) = last_gaps A.
+Proof.
+  unfold generic. induction A as [|B IH t u g|B IH t u]; [reflexivity|..]; cbn [sphere last_gaps];
+    destruct (sphere B) as [[P G] r]; cbn [fst snd last_gaps] in *; now rewrite IH.
+Qed.
+Lemma low_generic A : low_gaps (generic A) = low_gaps A.
+Proof.
+  unfold generic. induction A as [|B IH t u g|B IH t u]; [reflexivity|..]; cbn [sphere low_gaps];
+    destruct (sphere B) as [[P G] r]; cbn [fst snd low_gaps] in *; now rewrite IH.
+Qed.
 
 (* Θ, b : B, c : a ≡ b *)
 Definition motive_ctx (P : Ctx K) (B : Ty K) (a : Tm K) : Ctx K := extend (extend P B) (eqv B a (var (len P))).

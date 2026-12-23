@@ -95,11 +95,9 @@ When every multimap has one input this is a chain ΣΘ₁ ∨ … ∨ ΣΘₙ, w
 
 *The exception for inner gaps.* One more shape is accepted: the cells of a single multimap, all in one gap g. I had proposed to derive it. The check finds that this costs something: 1_a holds only up to ≡, and |c| in an inner gap is no longer a coherence, so it cannot stand inside a pattern. So the shape stays.
 
-*A definition that contains both cases* (proposal, unchecked). A list of two shapes suggests that the definition is not yet the right one. Fix a gap g between the leaves of the tree. A vertex *touches* g if g lies between two of its inputs, before its first one or after its last one, with nothing of the vertex's own subtree on the other side.
+*One definition for all cases:* `one-pasting-rule.md` §1. A context is a planar tree, a vertex may have its cells in any one gap, and the word of inputs decides whether the whole is a cell and in which gap. "Nothing to the right" and the inner-gap shape are both cases, and (eqv) can be stated in every gap. This is the form to use.
 
-> A **pasting context at g** is a linear tree of multimaps, with a pasting diagram of cells in the gap g at each vertex that touches g.
-
-With g the last gap, the vertices that touch it are those with nothing to their right. With one vertex, it is the exception. New are the trees where g is an inner gap and several vertices touch it: the left neighbour's right edge, the meeting vertex, and the right neighbour's left edge. To check: that the order of the Gray tensor factors is determined there, and that the device is sound. If it is not, the two shapes stay as they are.
+*The unit.* That note offers to replace (A1) by a unit case of the coherence rule: an input ⊤ counts as no input, and the empty context pastes to a point of ⊤. I would keep (A1) as an operation. Both are sound and assume the same thing. But the unit case puts a limit into the condition of the coherence rule, and needs an exception, that ⊤ is not the target of an entry. As an operation, (A1) is length 0 of "a product is the tensor with its mixed cells inverted", next to (C1′) at length 2 (§2.3, end). What the unit case would add is that the laws of weakening are coherences and may stand inside a pattern. If a derivation needs that, the choice should be made again.
 
 ### 2.3 Are initial objects not limits?
 

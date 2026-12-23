@@ -17,7 +17,8 @@
    (some c with co c ≡ t) is a property (Inv_prop); it holds exactly when t
    has inverse data (Inv_of_data, data_of_Inv); the coercion is an embedding
    whose lifts come with their comparison (co_lift, co_lift_co); a supplied
-   inverse is joined to the derived one (supplied_inverse). *)
+   inverse is joined to the derived one (supplied_inverse), and it is the
+   coercion read backwards (co'_path). *)
 Set Implicit Arguments.
 Unset Strict Implicit.
 
@@ -285,6 +286,25 @@ Proof.
   refine (J (P := fun b c => Inv (G b (co c))) _ c).
   exact (tp (P := fun x => Inv (G a x)) (sy (co_rf a)) unit_case).
 Defined.
+(* A constant motive, such as ⋆ in the kernel, gives nothing new *)
+Lemma const_motive (T : Type) (d : T) (A : Type) (a b : A) (c : a == b) : J (P := fun _ _ => T) d c == d.
+Proof. refine (J (P := fun b c => J (P := fun _ _ => T) d c == d) _ c). apply (Jb (P := fun _ _ => T)). Defined.
+
+(* The coercion read backwards. At a cell made from inverse data it is the
+   supplied inverse. The duality of the kernel needs this. *)
+Definition co' a b (c : a == b) : H b a := J (P := fun b _ => H b a) (u1 a) c.
+Lemma co'_inv a b (c : a == b) : co' c == co (sy c).
+Proof.
+  refine (J (P := fun b c => co' c == co (sy c)) _ c).
+  refine (tr (Jb (P := fun b _ => H b a) (u1 a)) _).
+  exact (tr (sy (co_rf a)) (ap (fun z => co z) (sy (sy_rf a)))).
+Defined.
+Theorem co'_path a b (t : H a b) (s : H b a) (l : cp s t == u1 b) (r : cp t s == u1 a) :
+  co' (path (existT _ s l, existT _ s r)) == s.
+Proof.
+  pose (D := (existT (fun s => cp s t == u1 b) s l, existT (fun s => cp t s == u1 a) s r) : data t).
+  exact (tr (co'_inv (path D)) (supplied_inverse l r (Inv_of_data D))).
+Defined.
 End Weak.
 
 Print Assumptions data_prop.
@@ -297,6 +317,8 @@ Print Assumptions Inv_conj.
 Print Assumptions Inv_inverse.
 Print Assumptions supplied_inverse.
 Print Assumptions Inv_factor.
+Print Assumptions const_motive.
+Print Assumptions co'_path.
 
 (* The assumptions hold together, and they do not make every cell invertible:
    one object, the natural numbers as cells, addition as composition. The cell

@@ -811,7 +811,7 @@ proof = "notes/primitive-rules.md"
 [[rule]]
 name = "(DESC-univ) from the relative cylinder"
 removes = "DESC-univ"
-proof = "notes/conjectures/outbox/universality-from-descent-kernel.md"
+proof = "notes/conjectures/answered/universality-from-descent-kernel-2026-12-23.md"
 # §§1–4, 6–7 only. §5 identifies the fibrewise test for C2.
 # Include the inputs of the collage calculation here. At partial μ
 # the preserving filler is part of DESC, with no all-map premise.

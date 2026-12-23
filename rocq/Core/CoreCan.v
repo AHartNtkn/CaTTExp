@@ -3,7 +3,8 @@
    cells written out:
      Core(Y) := ν(X; ι : X → Y; k, k′ : X × I → X ⊗ I; k ; can ≡ 1; can ; k′ ≡ 1),
    the second cell read on the universal multimap η : ⟪X, I⟫ → X ⊗ I, since X ⊗ I is
-   not a source of a last entry (η ; can ; k′ ≡ η).
+   not a source of a last entry (η ; can ; k′ ≡ η, which is can ; k′ ≡ 1 by the uniqueness of
+   rec out of X ⊗ I).
 
    can is the lift of the product X × I (a last structure) at X ⊗ I, at the two maps
      p₁ := rec_⊗ of the (shape) cylinder [1⟨1_X⟩] : (X, I ▸ X) (Core/ShapeInputs.v),

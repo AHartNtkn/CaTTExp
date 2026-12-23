@@ -286,7 +286,7 @@ All sources are objects over the context, so this is a first signature. For n-ca
 | D26 | Core of a weak ω-category, and truncations to n-categories | on the list | The k-cores and truncations |
 | D27 | Eckmann–Hilton in every pair of directions, and the coherences among them | on the list | Coherence |
 | D28 | Naturality for all pasting diagrams: cylinders and cones, composed | derivable | For each diagram a coherence, for terms over a variable structure (nat-c). As a statement about all diagrams it is outside |
-| D29 | Hom ω-categories, suspension, and opposites in each dimension | derivable | Suspension and homs are on the list, with the opposite in dimension 1. Opposites in a dimension k ≥ 2 as objects are unknown |
+| D29 | Hom ω-categories, suspension, and opposites in each dimension | derivable | Suspension and homs are on the list, with the opposite in dimension 1. Opposites in a dimension k ≥ 2: `opposites-and-stabilisation.md` §2, unread |
 | D30 | ω-categories as a terminal coalgebra for iterated enrichment | universe | The object of all ω-categories. What stays is the row "an object is an n-category if its homs are", and (cells) |
 | D31 | Condensation monads and the n-categorical Karoubi envelope | derivable | For n = 1: `remaining-literature-rows.md` §5, read, repairs K-1 and K-2 of `reviews/remaining-literature-rows-check-1-and-5-2026-12-23.md` to be written in. For n ≥ 2 reduced there to two points |
 | D32 | (∞,n)-categories of iterated spans | **unknown** | §2.5 |
@@ -302,7 +302,7 @@ All sources are objects over the context, so this is a first signature. For n-ca
 | E2 | Lax, oplax and strong monoidal functors; lax monoidal right adjoint ↔ oplax monoidal left adjoint | derivable | Doctrinal adjunction is C1 applied to the structure cells. For Gray monoids see §2.4 *Checked:* for monoidal 1-categories, and n-categories with n fixed. For (∞,1)-categories the structure cells have no finite list |
 | E3 | Braided, sylleptic and symmetric monoidal bicategories | derivable | Finite signatures |
 | E4 | Degenerate cases: a doubly degenerate tricategory is a braided monoidal category (and extra structure) | derivable | From the tricategory to the braiding: Eckmann–Hilton. The converse builds an object from its homs, §2.5 |
-| E5 | Stabilisation: k-fold monoidal n-categories stabilise at k = n+2 | derivable | For groupoids: `blakers-massey-and-pi4.md` §5. For n-categories unknown |
+| E5 | Stabilisation: k-fold monoidal n-categories stabilise at k = n+2 | derivable | For groupoids: `blakers-massey-and-pi4.md` §5. For n-categories: `opposites-and-stabilisation.md` §§3, 4, unread |
 | E6 | Drinfeld centre of a monoidal category is braided; the E_n-centre and its universal property | derivable | For a monoidal 1-category or 2-category: the last W with W → V and half braidings W × V → V. The centre of an E_n-algebra given by its delooping: `remaining-literature-rows.md` §6, read |
 | E7 | Rigid, pivotal, ribbon, traced and compact closed monoidal categories, with string diagrams | derivable | Definitions. The theorem on string diagrams is outside |
 | E8 | Duals are unique, and duality is functorial | derivable | Dual data are a property, as for adjoints |

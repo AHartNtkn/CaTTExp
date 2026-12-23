@@ -16,12 +16,12 @@
    ContractExamples.v). On paper:
    notes/reviews/contraction-order-independence-2026-12-23.md. *)
 From Stdlib Require Import Arith.PeanoNat Bool.Bool Lists.List Lia.
-From CaTTExp Require Import Core.Syntax Core.Typing Core.Subst Core.Cells Core.CellsTyped Core.Contract Core.Variables Core.ContractRun Core.ContractSteps Core.ContractInduction Core.Eliminate.
+From CaTTExp Require Import Core.Syntax Core.Typing Core.Subst Core.Cells Core.CellsTyped Core.Contract Core.Variables Core.ContractRun Core.ContractSteps Core.ContractInduction Core.ContractOrder Core.Eliminate.
 Import ListNotations.
 
 Section Chosen.
 Context {K : Type} (cell : coh_name -> K) (T : table K).
-Hypothesis rows : forall c ix, term_rows K T (cell c) ix = coh_rows cell (same_name K T) c ix.
+Hypothesis plain : plain_reads cell T.
 Local Notation refl_ := (refl_ cell).
 Local Notation ok_ctx := (ok_ctx K T).
 Context (D : Ctx K) (wD : ok_ctx D) (chosen : nat -> bool).
@@ -132,13 +132,13 @@ Proof.
   - exfalso. assert (i : In c (left_over D s)) by (apply filter_In; split; [apply in_seq; lia|]; apply to_go_ok in g; now apply is_left_ok). destruct (left_over D s); [destruct i|cbn in small; lia].
   - apply to_go_cell in g as [hc g]. pose proof g as (B & a & b & at_ & kc).
     assert (R : ready D chosen s c (eqv B a b)) by (apply ready_top; auto; intros d hd kd; apply top; [destruct kd as (? & ? & ? & kd & _); now apply lookup_below in kd|now apply to_go_cell]).
-    assert (tw : twin_of s c (eqv B a b)) by (apply (twin cell T rows D wD chosen k hk ek hk_chosen kk none s hs c); auto using tidy_keeps; now exists B, a, b).
+    assert (tw : twin_of s c (eqv B a b)) by (apply (twin cell T plain D wD chosen k hk ek hk_chosen kk none s hs c); auto using tidy_keeps; now exists B, a, b).
     destruct (take_go s hs c B a b e F at_ kc tw) as (s' & tk & e' & F' & less). rewrite tk. apply (IH s' (c :: hs)); auto; [now apply (take_tidy s hs c)|intros d [<-|i]; auto|lia].
 Qed.
 Lemma solves_back s hs : eliminates s hs -> tidy s -> done s -> (forall c, In c hs -> solved k c) -> forall c, In c hk -> solved s c.
 Proof.
   intros e t no sk m hm. pose proof hm as hm'. apply (elim_solved cell T D wD k hk ek) in hm as (B & a & b & at_ & _).
-  apply (going_down cell T rows D wD chosen k hk ek hk_chosen s hs _ m e (tidy_keeps s t) sk hm' at_). intros d hd ch kd. apply (no d ch). now exists B, a, b.
+  apply (going_down cell T plain D wD chosen k hk ek hk_chosen s hs _ m e (tidy_keeps s t) sk hm' at_). intros d hd ch kd. apply (no d ch). now exists B, a, b.
 Qed.
 Lemma chosen_computed : exists s hs, reduce refl_ chosen n D (ids n) = Some s /\ eliminates s hs /\ tidy s /\ (forall c, In c hs -> chosen c = true) /\ done s /\ (forall c, In c hs -> solved k c) /\ (forall c, In c hk -> solved s c).
 Proof.

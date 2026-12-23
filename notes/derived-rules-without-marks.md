@@ -2,6 +2,8 @@
 
 *2026-12-23, ledger S101 and E32. By "Review the Rocq port". Argument level, **unchecked**. (M) is the present kernel, (P) the proposed one (`kernel-without-marks.md`, called **N**, and `kernel-without-marks-rules.md`, called **R**). The question: which of the derivations in `derived-rules.toml` survive the change, and does a rule that was removed come back?*
 
+*Since the spec changed on 2026-12-23, `derived-rules.toml` is the table for the kernel without marks. The separate table and the option `--without-marks`, which this note mentions, are removed, as §7 says.*
+
 ## 0. Outcome
 
 1. **No removed rule has to come back.** Of the 60 derived entries, 44 carry over with the dictionary of §1, 15 are restated here or in the notes named, and one is no longer needed. The table is `derived-rules-without-marks.toml`. `tools/check_derived_rules.py --without-marks` checks that every entry has a status, that no derivation uses a removed rule, and that there is no circle. I sorted the entries by looking in each proof for the places where the two kernels differ (projections, `ps`, gap marks, evidence in contexts, FULL at maps, `inv` in an index, motives with a labelled diagram). I did not write out the 44 again.

@@ -16,7 +16,7 @@ The lax core keeps all of chapter 1: the same syntax, the same judgments, the sa
 | Version | Side condition | Decided in | Role |
 |---|---|---|---|
 | **L** (two-tier) | crossing-aware across objects, an equation within a hom | 𝔉(Δ) | **the kernel** (§2.2, §2.5) |
-| **plain CaTT (P)** | variable check, interchange an equation | ν(λΔ) | the reference instance of chapter 1; L plus marks (chapter 3) |
+| **plain CaTT (P)** | variable check, interchange an equation | ν(λΔ) | the reference instance of chapter 1; L plus invertibility data (chapter 3) |
 
 𝔉(Δ) maps onto ν(λΔ), so (§2.6) every derivation of L is a derivation of P. L accepts fewer coherences and has more models. That is the precise sense in which L ⊂ P.
 
@@ -82,7 +82,7 @@ By support-determines-cells the operation clause is the support condition `supp(
 | operation case on a single hom | no, as in CaTT | |
 | elementary interchanger across an object | **no** | the reverse type is uninhabited (Agda-checked, below) |
 | interchange inside one hom | yes | coherence case (§2.3 example (b)) |
-| interchanger with an invertible or pseudo factor | only through the marks of chapter 3 | chapter 3 |
+| interchanger with an invertible or pseudo factor | only by an element of Inv, chapter 3 | chapter 3 |
 
 **Status.** Non-degeneracy (no term of the reverse interchanger's type) is **Agda-checked** with no hypothesis (`Strict/ReverseInterchanger.agda`, `no-reverse-interchanger`, from strict-model soundness `Strict/Soundness.agda`; ledger E3).
 
@@ -114,7 +114,7 @@ Generators are tuples θᵢ₊₁ ⊗ … ⊗ θⱼ with dimension the sum and b
 
 **Status.**
 - Every model of P is a model of L (change of base along X ⊗ Y → X × Y): **proved** (`notes/pseudo-vs-gray.md` §2.4).
-- The converse direction (P = L + "every mixed cell invertible") is the subject of chapter 3, §3.5. The relative coherence lemma for 𝔉 → ν holds, and the syntactic half (Theorem 3.5.2: CaTT ≃ L⁺ through a translation) holds given SSC, verified and independently reviewed line by line (ledger E5; `notes/conjectures/answered/gray-catt-invertible-mixed-cells-r5-2026-12-15.md`). So P = L + markings holds in both halves, given SSC.
+- The converse direction (P = L + "every mixed cell invertible") is the subject of chapter 3, §3.5. The relative coherence lemma for 𝔉 → ν holds, and the syntactic half (Theorem 3.5.2: CaTT ≃ L⁺ through a translation) holds given SSC, verified and independently reviewed line by line (ledger E5; `notes/conjectures/answered/gray-catt-invertible-mixed-cells-r5-2026-12-15.md`). So P = L + invertibility of the mixed cells holds in both halves, given SSC.
 - The studied refinement with directed interchange inside objects (uniform L) sits below L in the same ordering: every uniform derivation translates into an L derivation (`notes/lax-sc-completeness.md` Theorem 6.4), and L is uniform L with every object `ord` (`notes/archive/kernel-uniform-vs-two-tier.md` Proposition 1). It is not the kernel (`notes/archive/uniform-l-alternative.md`).
 
 ## 2.7 Dualities
@@ -143,9 +143,9 @@ Restricted to dimension ≤ 3, reversing 1-cells alone swaps lax and oplax, whil
 **Q2.2. How a horizontal composite across objects is written.** The kernel has no horizontal composite; there are two layerings, ∂⁻τ (later factor first) and ∂⁺τ (earlier factor first), related by the directed interchanger from ∂⁻ to ∂⁺.
 - *Option A: no notation; the user writes the layering they mean.* Nothing hidden; every composite of transformations across objects is written twice as long.
 - *Option B: one infix operator elaborating to the ∂⁻-layering.* From ∂⁻, every other layering is reachable by a derivable cell, so a user never needs the other layering's inverse. Proposed in `notes/invertibility-markings.md` §6.2.
-- *Option C: one infix operator elaborating to the ∂⁺-layering.* Nothing is reachable from it without a pseudo mark; matches the reading "earlier factor first".
+- *Option C: one infix operator elaborating to the ∂⁺-layering.* Nothing is reachable from it without a pseudo hypothesis; matches the reading "earlier factor first".
 - *Worked example.* For an element arrow f (earlier) and a transformation α (later), A writes `α_x ; Gf` or `Ff ; α_y` explicitly; B's `f ⋆ α` means `α_x ; Gf`, and the naturality cell goes out of it; C's `f ⋆ α` means `Ff ; α_y`, and the naturality cell comes into it.
-- **Decision (evidence: `notes/surface-decisions.md`):** Option B (the ∂⁻-layering). From it every other layering is reached by a derivable cell with no marks; under C the same step needs a `ps` mark (`checker/vignettes/10-surface.ktt`). Explicit layerings stay writable.
+- **Decision (evidence: `notes/surface-decisions.md`):** Option B (the ∂⁻-layering). From it every other layering is reached by a derivable cell with no hypothesis; under C the same step needs `ps` (`checker/vignettes/10-surface.ktt`). Explicit layerings stay writable.
 
 **Q2.3. How a failed side condition is reported.** The kernel's answer is a boolean.
 - *Option A: report "not admissible".* Cheapest; useless to a person.

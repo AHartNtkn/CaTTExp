@@ -86,7 +86,6 @@ So for each witness w, one thing has to be shown: **the displayed cell t′ is a
 | `lift(i)` | the restriction functor of the row is fully faithful upstairs over the syntactic one, so it reflects equivalences. θ′ is one, by the value of i | (LIFT-inv) |
 | `data(s, s′; l, r)` | the values of l and r are paths, so t′ has a left and a right inverse up to paths | bi-inverse lemma, `kernel-soundness.md` §38.7 |
 | `const` | an equivalence of tensors, or the square of a constant map | (A1), (C1′), (CONN) |
-| `glb` | globes detect invertibility of a lax cell, applied in both components | (GLB), `reviews/kernel-soundness-53-54-check-2026-12-23.md` §3 |
 
 At `data` nothing infinite is read, because l and r are elements of ≡ and so already paths. This is what fails in C for a tower, and there is no rule here that supplies one.
 

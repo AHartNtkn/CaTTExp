@@ -13,12 +13,12 @@ If the spec and a note disagree, that is a bug in one of them. It is recorded in
 | 0 | [`00-principles.md`](00-principles.md) | No universes; universal properties witnessed by cells; lax by default; the kernel/surface split | both |
 | 1 | [`01-core-syntax.md`](01-core-syntax.md) | Pasting shapes, contexts, types, terms, substitution, the coherence rule, BREP's binder syntax, the table of operation symbols | kernel |
 | 2 | [`02-lax-core.md`](02-lax-core.md) | The lax core L (two-tier: directed interchange across objects, decided in the free Gray-enriched category 𝔉); uniform L is a studied alternative, `notes/archive/uniform-l-alternative.md` | kernel |
-| 3 | [`03-invertibility-markings.md`](03-invertibility-markings.md) | One mark judgment for `inv`, `ps`, `grpd_k`, `linv_p`, `trunc n`; DES; pseudo = L + marks (Theorems 3.5.1, 3.5.2); marks as schemes | kernel |
+| 3 | [`03-invertibility-markings.md`](03-invertibility-markings.md) | The type t ≡ u of invertible cells, with its induction rule; `inv`, `ps`, `grpd_k`, `linv_p`, `trunc n` as data; pseudo = L + invertibility (Theorems 3.5.1, 3.5.2); fibration structures as types | kernel |
 | 4 | [`04-context-checking.md`](04-context-checking.md) | Pasting contexts for `coh`; arbitrary bases read weakly. §4.4 (the test `⊢hpol`) is above the kernel | kernel (§4.4: not part of the kernel or its checker) |
 | 5 | [`05-derived-constructions.md`](05-derived-constructions.md) | Gray tensor of contexts, cylinders, naturality, cones, as algorithms | derived |
 | 6 | [`06-limits-representables.md`](06-limits-representables.md) | Limits (BREP with empty bound part), representables, colimits as initial models | kernel extension |
 | 7 | [`07-free-objects.md`](07-free-objects.md) | Free objects ⟦Γ⟧ = μ(Δ_Γ) and their derived rules; one sort for objects and shapes | kernel extension |
-| 8 | [`08-closed-structure.md`](08-closed-structure.md) | Gray biclosed rules, gap marks and (×-out), marked evaluation A\ᵐC | kernel extension |
+| 8 | [`08-closed-structure.md`](08-closed-structure.md) | Gray biclosed rules, pseudo gaps and (×-out), marked evaluation A\ᵐC | kernel extension |
 | 9 | [`09-ordinary-math.md`](09-ordinary-math.md) | Ordinary mathematics: descent (DESC), BREP and the derived INIT, h-levels, and what they derive | kernel extension |
 
 ## The two layers

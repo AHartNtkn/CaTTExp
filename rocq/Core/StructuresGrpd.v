@@ -89,8 +89,8 @@ Definition grpd_rows (b : st_name) (ix : Data K) : option (row K) :=
                 let lcell d := at_head st s_lift_cell first q d ix (ids (len E)) in
                 if op_entry q E0 i then
                   Some (mk_row [is_ctx E] E
-                    (if first then mtype cell q E0 A gs (ids (len E0)) lift lcell (subst_tm (var i) gs) (var i)
-                     else mtype cell q E0 A (ids (len E0)) gs lift lcell (var i) (subst_tm (var i) gs)))
+                    (if first then comp_ty st cell q E0 i A gs (ids (len E0)) lift lcell
+                     else comp_ty st cell q E0 i A (ids (len E0)) gs lift lcell))
                 else None
             | None => None end
         | s_unit =>

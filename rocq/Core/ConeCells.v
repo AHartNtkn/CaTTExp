@@ -34,6 +34,8 @@
 
      (β₁)     at an operation e : W → T, k_e moved along the cells of the two lifts
               at e is ≡ [k] ▹ π_e   (υ ∘ [k] ≡ k, at e)
+              Withdrawn: with morphisms by contraction the lift cells have another
+              type (see cc_rows), and the sheet has dropped this clause.
 
    Not yet here: υ ∘ [k] ≡ k at cell entries and at k = 2, and (unit) at cells; cells of type ≡
    as entries; ends that are terms over Γ; entries of dimension 3 (the pair
@@ -158,22 +160,12 @@ Definition cc_rows (b : cc_name) (ix : Data K) : option (row K) :=
         match cc_k b, cc_at b with
         | 1, 0 => Some {| premises := [is_ctx (ctx1 q E)]; arity := ctx1 q E; result := arr (arr star W U) l l' |}
         | 1, j =>
-            (* υ ∘ [k] ≡ k at an operation e = j : W → T: k_e, moved along the cells of the
-               two lifts at e, is [k] ▹ π_e *)
-            match lookup E j with
-            | Some (arr star _ Tg) =>
-                if op_of q E j && Nat.ltb q j then
-                  let G := ctx1 q E in
-                  let pe := at_head st s_gen false q j (sig_ix E) (ids q) in
-                  let lc s := at_head st s_lift_cell false q j (sig_ix E) s in
-                  let lk := former (cc (mk_cc 1 q 0)) (cc_ix E) (ids (len G)) in
-                  let a := comp W U l Tg pe in let a' := comp W U l' Tg pe in
-                  Some {| premises := [is_ctx G]; arity := G;
-                          result := eqv (arr (arr star W Tg) a a')
-                            (mv cell true W Tg (var j) a (lc (ids (len E))) (var (blk q E 1 j)) a' (lc (block_sub q E 1)) (var (blk q E 2 j)))
-                            (whiskR cell true W U l l' lk Tg pe) |}
-                else None
-            | _ => None end
+            (* (β₁) is withdrawn: its type moved k_e along the lift cells at e, whose type
+               was c_e ≡ [c] ; π_e. Since morphisms are by contraction
+               (notes/morphisms-by-contraction.md) that cell is (1 ; c_e)⟨[c]⟩ ≡ [c] ; π_e, and
+               the move needs (1 ; c_e)⟨[c]⟩ ≡ c_e, which is derived (§3.2 there), not a row.
+               The sheet has dropped arrows into a limit as a clause; (β₁) is to be a term. *)
+            None
         | 2, 0 =>
             let h := former (cc (mk_cc 1 q 0)) (cc_ix E) (cc1_sub q E 2) in
             let h' := former (cc (mk_cc 1 q 0)) (cc_ix E) (cc1_sub q E 3) in

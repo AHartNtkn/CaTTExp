@@ -187,7 +187,7 @@ conditions = [
 
 [[rule]]
 name = "the type of a morphism"
-read = "778eb6d3270f"
+read = "9409315ab970"
 proof = "notes/morphisms-by-contraction.md"
 proves = "So **(S⃗(1) ; σ_r)⟨h⟩ already has the ends of S⃗(h) ; τ_r."
 where = ["h_e : (S⃗(1) ; σ_e)⟨h⟩ ≡ S⃗(h) ; τ_e"]

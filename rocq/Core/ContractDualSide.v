@@ -24,11 +24,15 @@ Proof.
   induction A as [|B IH t u [|g]|B IH t u]; cbn [proper last_gaps]; auto; intros d l; try discriminate; inversion d; subst; [|auto].
   now apply (arrows_below T G).
 Qed.
+(* The pattern of a plain coherence is accepted by the globular rule *)
+Definition index_glob {K} (ix : Data K) : bool := match ix with d_ctx _ _ (d_ty _ (d_ctx G0 _ (d_ty A0 _))) => globular_accept G0 A0 | _ => false end.
 (* The facts about shapes that the proof uses. Core/ContractShapes.v has them. *)
 Record shapes_good {K} (cell : coh_name -> K) (T : table K) : Type := {
   shape_refl : forall A, proper A = true -> refl_good cell T A;
   shape_pattern : forall A, proper A = true -> is_star A = false -> pattern_good cell T A;
-  shape_poles : forall A, proper A = true -> ok_ctx K T (poles A) * ok_ty K T (poles A) (generic A) }.
+  shape_poles : forall A, proper A = true -> ok_ctx K T (poles A) * ok_ty K T (poles A) (generic A);
+  (* the pattern of refl is a CaTT pattern, whatever else the table accepts *)
+  shape_refl_glob : forall A u ix s, proper A = true -> Contract.refl_ cell A u = former (cell plain_name) ix s -> index_glob ix = true }.
 
 Section Side.
 Context {K : Type} (cell : coh_name -> K) (T : table K).
@@ -172,14 +176,11 @@ Lemma refl_value A u ix s0 : proper A = true -> refl_ A u = former (cell plain_n
 Proof.
   intros shape e s. destruct (Nat.eq_dec (dim A) 0) as [zero|pos].
   - destruct A; try discriminate. injection e as <- <-. reflexivity.
-  - pose proof (shape_refl cell T facts A shape) as typed. unfold refl_good in typed. revert e typed. unfold Contract.refl_. rewrite generic_dim. cbn [refl_at]. destruct (generic_shape A) as [-> [-> ->]].
+  - pose proof (shape_refl_glob cell T facts A u ix s0 shape e) as gl. revert e gl. unfold Contract.refl_. cbn [refl_at].
     set (D := extend (poles A) (generic A)). set (v := var (len (poles A))).
-    destruct (coherence_form cell (refl_at cell (dim A)) D (eqv (generic A) v v) (sub_extend (boundary A) u)) as [[G0 [k [l [c ->]]]]| ->]; [|discriminate]. intros [= <- <-].
-    unfold coherence. rewrite c. intros typed.
-    match type of typed with ok_tm _ (former ?k' ?ix' ?s') _ => assert (g : good_tm (former k' ix' s')) end.
-    { apply (typed_good_tm _ _ _ typed). change (is_plain cell same (cell plain_name) && mixed_sub cell same (sub_extend (ids (len (poles A))) (top A)) = true). unfold is_plain. rewrite name_refl. cbn [andb].
-      rewrite (mixed_snoc cell same). rewrite andb_true_iff. split; [|reflexivity]. clear. induction (len (poles A)) as [|n IH]; [reflexivity|]. cbn [ids]. rewrite (mixed_snoc cell same), IH. reflexivity. }
-    destruct g as [_ [_ [_ [_ [_ [[r pf] _]]]]]]. destruct pf as [_ _ [a1 [_ a3]]]. cbn [read_tm index]. cbn [subst_ty] in *. rewrite side_value; [|exact a1|exact a3|].
+    destruct (coherence_form cell (refl_at cell (dim A)) D (eqv (generic A) v v) (sub_extend (boundary A) u)) as [[G0 [k [l [c ->]]]]| ->]; [|discriminate]. intros [= <- <-] gl.
+    cbn [index_glob index] in gl. unfold globular_accept in gl. apply andb_true_iff in gl as [a1 gl]. apply andb_true_iff in gl as [_ a3].
+    cbn [read_tm index]. cbn [subst_ty] in *. rewrite side_value; [|exact a1|exact a3|].
     + destruct (dim A); [congruence|reflexivity].
     + intros none. apply pos. rewrite <- generic_dim, <- (dim_subst (generic A) k), none. reflexivity.
 Qed.

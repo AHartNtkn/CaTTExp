@@ -29,6 +29,8 @@ No FULL, (G-abs), Dist, test at points, or all-map descent is used anywhere.
 
 ## 2. (C2), K §§2–4
 
+*Read against the present sheet (`reviews/c2-present-kernel-check-2026-12-23.md`): it holds, with (lift) at arrows into a limit, and with one lemma added for step 2: a fibration over Q ⊗ ⟦D²⟧ whose 2-cell acts invertibly is pulled back from Q ⊗ I (`universal-from-descent.md`, Lemma 2). That note also gives (C2) and §5.1 by a shorter way (unread).*
+
 1. *The ends of B ⊗ I are B and B.* This is K §2, via T_X, the right adjoint to evaluation at 1, glued by (DESC-lax) at the cartesian variance.
    - Directed Yoneda: p ↓ X is the free algebra, so pseudo-morphisms out of it are maps over X.
    - (tr-lift): N3.

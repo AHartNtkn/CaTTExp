@@ -1,6 +1,6 @@
 # Check of the researcher prompt on the smallest uniform type theory
 
-*2026-12-23, thread "Ask researchers for the smallest kernel". The prompt is `../conjectures/outbox/smallest-uniform-type-theory.md`. The readers were subagents of that thread, given only the text of the prompt and no project context. Their mathematics is by hand, argument level.*
+*2026-12-23, thread "Ask researchers for the smallest kernel". The prompt is `../conjectures/answered/smallest-uniform-type-theory-prompt-2026-12-23.md`. The readers were subagents of that thread, given only the text of the prompt and no project context. Their mathematics is by hand, argument level.*
 
 | Reading | What it looked for | Outcome |
 |---|---|---|

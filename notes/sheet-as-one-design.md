@@ -106,9 +106,11 @@ Thirteen rules, where descent has a type T and a sign. On the sheet now there ar
 | 3 | \|W\| is no source any more: Core(Y) is the last groupoid over Y. A linear expression is X or N ×_P X | §1.2 there | sound (`reviews/core-as-last-groupoid-soundness-2026-12-23.md`) and natural (`theorem-r-proof.md` S.6′), and it makes canonicity simpler (`canonicity-new-kernel-assembled.md` §16). **In the spec** |
 | 4 | one groupoid datum, Inv of the universal k-cell. Over a base, of the universal vertical k-cell | §1.3 there | **in the spec**, with 3 |
 | 5 | (img) takes g₀ : G → Core(L), and no datum of G | §1.4 there | read twice, **in the spec** (`reviews/img-without-datum-check-2026-12-23.md`) |
-| 6 | descent as the comparisons (universal) and (effective) | §2 there | read at ≡, and it holds (`reviews/descent-comparison-form-check-2026-12-23.md`). Waits for the case →: "Find what was smuggled into the kernel". Then Theorem R and canonicity |
+| 6 | descent as the comparisons (universal) and (effective) | §2 there | read, **in the spec**. Soundness, Theorem R and canonicity carry over (`descent-forms-translation.md`) |
 | 7 | cartesian descent as a sign, whatever its form | §4 here | text only. **In the spec** for the present form |
 | 8 | descent in every gap | §5 here | **not adopted**, §5 |
+| 9 | (lift) and (unit) also at an arrow between maps into a limit. This is an addition, and it restores what the published rule has | `cells-of-structures.md` §5 | **in the spec.** Read; Theorem R done; the canonicity row is argued (`canonicity-new-kernel-assembled.md` §17) |
+| 10 | Fib(X) by its lifts: ℓ, c and Inv(P), with no connection and no unit | `fibrations-by-lifts.md` | read, **in the spec**. It agrees with the older form (`fib-two-forms-agree.md`, unread), so the descent proofs stay |
 | – | (shape) at disks only (§1.5 there) | | not needed with 1, which has no diagram Θ in its statement |
 
 **On (A1).** The two notes agree on the mathematics and differ in where the assumption stands.

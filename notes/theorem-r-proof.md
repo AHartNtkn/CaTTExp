@@ -39,7 +39,7 @@ The old theorem was about BREP with an open body, and its main clause was (B), �
 | §6 | (form), (lift), (unit): **first** | P4, with H5 in 𝒱^J by the relative Ran of Lemma 1.2 (T7) | rev. 3 check |
 | §6 | (form), (lift), (unit): **last** | P4 with the lemma on last structures (P1 notes); (lift) at cells is P3 | lemma: the check's §4, written in (PR 3089), **unread** as written |
 | §6 | (nat), (nat-β), terms of every dimension along morphisms | §5.0: H4′, Lemma 4.6′, Corollary 5.0, the (nat) package with Gr(1_σ) prescribed | §5.0 read by the check (§5 gave the package, written in, PR 3089). Nested first/last expressions in H4′(b) (PR 3146): **unread** |
-| §6 | (lift), (unit) at k-cells of cones (`cells-of-structures.md` §5) | §4.13: recursion along Φ, κ in the datum; needs the move of k_e along maps and morphisms (write-in); **unsound as first written at sources A × X** (counterexample A\ᵐC); the uniform repair, a cell over S(W ⊗ ⟦Dᵏ⟧), tested and right for A × X, N ×_P X, cell entries and coinductive objects | argued here, **unread** |
+| §6 | (lift), (unit) at k-cells of cones (`cells-of-structures.md` §5) | §4.13: the clause for the last cell entry, with κ an argument; P3 at apex W ⊗ Dᵏ with Campion's polygraph; operations by the rule for maps; moves only along associators. (The first definition was unsound at A × X; counterexample kept) | argued here, **unread** |
 | §6 | (shape); structures in multimaps, (lift) and (unit) with inputs beside the carrier | §4.12 (a): currying into the residual, then P4/P3; (nat) through Lemma 4.6′ | argued here (2026-12-23), **unread** |
 | §6 | \|W\|, Core | P4, P8′: pointwise | the check §2 |
 | §6 | Img, (full) both directions | P4 and P8′: Img pointwise by Ran_j; (full) a proposition, pointwise | the check §2 |
@@ -444,7 +444,22 @@ Chapter 8 has no judgmental planar substitution. The slot action ⟪L, –, R⟫
 
 **(c) Descent with the sign v.** At v = +, P9. At v = −, the sheet defines the rule as the image of v = + under the total dual D (S.3 of `kernel-soundness.md`). D is an automorphism of 𝒱, covariant on maps. It acts on 𝒱^J by postcomposition, so it commutes with faces and projections, and it keeps strong naturality squares. The package at v = − is P9 conjugated by D: data D(datum), solutions D(solutions). D is an equivalence of the solution spaces, so (S-contr) transfers, and so does the finite form for maps. The parameter W stays on the left, because D keeps the order of ⊗.
 
-### 4.13 (lift) and (unit) at k-cells of cones (`cells-of-structures.md` §5) [added 2026-12-23; argued, unread]
+### 4.13 (lift) and (unit) at k-cells of cones (`cells-of-structures.md` §5) [rewritten 2026-12-23 for the rule of PR 3267; argued, unread]
+
+**The rule now** (sheet §6, "Arrows into a limit"; `cells-of-structures.md` §5 after PR 3267). It no longer speaks of operations. A k-cell into a limit at an operation entry is the value of the entry at S(W ⊗ ⟦Dᵏ⟧). That follows from the rule for maps, applied at the apex W ⊗ ⟦Dᵏ⟧, together with (shape). The only new clause concerns the last entry r of a cone, a cell of dimension j whose source is X: an arrow (or k-cell) f → f′ into ∀(Δ₀, r) is a given κ : f ; p → f′ ; p together with a cell of type ∂(κ, r). A cell entry with another source is curried first, so that it has source X.
+
+**The package for the clause.**
+- *Data:* f, f′, κ and the cell θ of type ∂(κ, r). Here κ is an **argument**, a value, and not a lift chosen by an earlier package.
+- *Solutions:* a k-cell [κ, θ] : f → f′ into U, with identifications of its Φ₀-part with κ and of its r-part with θ.
+- *(S-contr):* by (shape), a k-cell into U is a map W ⊗ ⟦Dᵏ⟧ → U, and U represents cones in the apex (P3 at apex W ⊗ Dᵏ, §4.3). At the entry r, the component of a cone on the cylinder is a map (W ⊗ ⟦Dᵏ⟧) ⊗ ⟦Dʲ⟧ → A over its boundary. The type ∂(κ, r) describes the same thing through ⟦Dᵏ ⊗ Dʲ⟧ ≃ ⟦Dᵏ⟧ ⊗ ⟦Dʲ⟧, Campion's polygraph with one top cell, which is constant along J. So the solutions form the fibre of an equivalence, which is contractible. ✓
+- *(S):* the data are values, so substitution is strict. ✓ *(nat):* unchanged.
+- *Operations:* nothing to add, since P3 at the apex W ⊗ ⟦Dᵏ⟧ is the rule for maps. That covers A × X and N ×_P X, so the counterexample below no longer applies to the rule.
+- *Coinductive objects* are not covered by the clause, and they need nothing: k-cells into them are maps out of the cylinder, by (shape) and the rule for maps.
+
+**On (c), the move along λ.** It goes, as the author expected, because κ is an argument. One move of a weaker kind stays. Precomposing with g : V → W gives g ▹ κ : g ; (f ; p) → g ; (f′ ; p), while the clause at V asks for (g ; f) ; p → (g ; f′) ; p. These are joined by the associativity coherence, and ∂(g ▹ κ, r) is joined to the type at V in the same way. So c ∘ g moves along **coherences only** (mv over associators). That is a pasting, with no use of (unit) or (lift).
+
+*The text below is the version for the earlier definition, kept as the record of the counterexample.*
+
 
 *This tests the corrected definition, as the coordinator asked. The definition: a k-cell of cones of Φ = (Φ₀, e) is a k-cell k₀ of Φ₀ together with k_e, of the type of the interchange cell e ⊗ κ, where κ := [k₀].*
 
@@ -464,12 +479,12 @@ Chapter 8 has no judgmental planar substitution. The slot action ⟪L, –, R⟫
 - *For N ×_P X* the analogous k_e is a map out of N ×_P (W ⊗ ⟦Dᵏ⟧). That differs from (N ×_P W) ⊗ ⟦Dᵏ⟧ already at P = ⊤, where it is N × (W ⊗ ⟦Dᵏ⟧). It needs a way to write it, and I have none yet. **Open.** Owner: the note's author, with this thread.
 - *Last structures with these sources* meet the same point. Tensoring structures by K needs S(K ⊗ W) ≃ K ⊗ S(W), which fails for S = A × X: at W = ⊤ it is A × K against K ⊗ A. So the k-cells of a coinductive object with source A × X must be read the same way.
 
-**The uniform repair (the coordinator's): the cell at an entry with source S(X) is a cell over S(W ⊗ ⟦Dᵏ⟧).** Tested 2026-12-23 [argued]. **It is right, and it closes both open points above.**
+**The repair, as defined in `fibrations-from-cells.md` §1 (PR 3260):** at an entry whose linear source is N ×_P X, the component of a k-cell is the value of the entry at the apex (W, ⟦Dᵏ⟧): a term with source N ×_P (W ⊗ ⟦Dᵏ⟧), over κ, with the given ends. At source X it is as in `cells-of-structures.md` §5.1. This is the same as the coordinator's "cell over S(W ⊗ ⟦Dᵏ⟧)", and A × X is the case P = ⊤. **This file uses that definition.** Tested 2026-12-23 [argued]. **It is right, and it closes both open points above.**
 - *The counterexample.* At A\ᵐC with W = ⊤ and k = 1, the cell is a map A × ⟦D¹⟧ → C, a strong transformation, which is exactly a 1-cell of [A, C]_×. ✓
 - *N ×_P X.* Here W ⊗ ⟦Dᵏ⟧ needs a map to P. It is the component of k₀ at the earlier entry x : X → P, a k-cell between x_c and x_{c′}, curried to W ⊗ ⟦Dᵏ⟧ → P. Then N ×_P (W ⊗ ⟦Dᵏ⟧) is the pullback along it. Its ends restrict to N ×_P W along x_c and x_{c′}, so the faces are c_e and c′_e. ✓
 - *Soundness.* At an operation, the repaired datum is a cone on the cylinder W ⊗ ⟦Dᵏ⟧, with the given ends. By (shape), a k-cell W → U is a map W ⊗ ⟦Dᵏ⟧ → U, and U represents cones naturally in the apex. So the k-cells of cones are the k-cells into U, for every linear source. In Theorem R this is **P3 at apex W ⊗ Dᵏ** (§4.3) unchanged, and N ×_P – is a pullback, so it is pointwise.
 - *Cell entries with such sources* need the same reading: r : u → v of dimension j between maps S(X) → T gives a cell over S(W ⊗ ⟦Dᵏ⟧) ⊗ ⟦Dʲ⟧ with the interchange boundary. For S = X this is the note's componentwise type, by ⟦Dᵏ ⊗ Dʲ⟧ ≃ ⟦Dᵏ⟧ ⊗ ⟦Dʲ⟧.
-- *Coinductive objects.* Read the same way, a k-cell of structures is a structure on the cylinder, with S(W ⊗ ⟦Dᵏ⟧) → T(W ⊗ ⟦Dᵏ⟧) and the given ends. Then k-cells into U are maps W ⊗ ⟦Dᵏ⟧ → U, which correspond to structures on the cylinder by (∞,1)-terminality alone. So **no (∞,ω)-terminality and no tensoring of structures is needed**, and the open point for last structures closes. The same holds in Gl: §62's (P, U_syn, x) at the cylinder.
+- *Coinductive objects. [Corrected 2026-12-23, `reviews/cells-and-fib-soundness-check-2026-12-23.md`: the claim that follows is sound only as a one-way lift, which is (lift) at k = 0 on the cylinder. It is not an equivalence, because maps into a coinductive object are not structures on their source (streams: a point of A^ℕ is not a structure on ⊤). The clause is for cones only.]* *Coinductive objects.* Read the same way, a k-cell of structures is a structure on the cylinder, with S(W ⊗ ⟦Dᵏ⟧) → T(W ⊗ ⟦Dᵏ⟧) and the given ends. Then k-cells into U are maps W ⊗ ⟦Dᵏ⟧ → U, which correspond to structures on the cylinder by (∞,1)-terminality alone. So **no (∞,ω)-terminality and no tensoring of structures is needed**, and the open point for last structures closes. The same holds in Gl: §62's (P, U_syn, x) at the cylinder.
 - *What stays.* The move along e ⊗ λ under precomposition (below), now read as a move along S applied to λ's cylinder. And T5's row "(lift) at k-cells", now just "the rule at apex W ⊗ ⟦Dᵏ⟧ in Gl", which §62's rows give once (shape) holds in Gl.
 
 **Where the definition needs a sentence: transport of a k-cell of cones along a map or a morphism.** This is the place the coordinator asked about, where a map meets a term built by the rule.

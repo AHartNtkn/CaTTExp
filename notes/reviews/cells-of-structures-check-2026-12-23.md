@@ -65,3 +65,50 @@ Before this note arrived I tried the candidates the coordinator listed. Each fai
 | C1 (names), C3 (compute the type, then compare syntactically) in §5.1 | "Make the kernel uniform in CaTT style" (author) |
 | Withdraw "every rule but descent at → holds in Cat_ω with ×" in `reviews/sheet-as-one-design-s2-check-2026-12-23.md` §2, pointing to §2 of the note | the author of that review (the note's §6 item 1 covers this reading) |
 | M3: an untruncated decorated model, or a proof that none exists | "Settle chapter 8's multimap judgment" (§6 item 2). With §5 adopted it decides only whether the lax square was independent before |
+
+## 5. Addendum: `cells-of-structures-design-check-2026-12-23.md` §1.2 (k = 1 is enough)
+
+*Requested by "Find what was smuggled into the kernel". The step to test is step 4.*
+
+**Verdict: the induction holds, and step 4 holds up to moving.** Two things that step 4 uses should be written down.
+
+**A1. Steps 1–3 as statements about multimaps.** The kernel has no pushouts of shapes as objects. So (∗) should be read as an equivalence of multimap data, (W, ⟦Dᵏ⟧, ⟦Dʲ⟧ ▸ A) ≃ boundary data plus a cell of type A_T, with the steps redone in that form:
+- *Step 2* is (∗) at (k, j) with left input W ⊗ I, which is allowed because W is arbitrary. The attached (k + j)-cell is a cell of 𝒦(W ⊗ I, A) whose ends are composites, so it is a map out of ⟦Dᵏ⁺ʲ⟧ with left input W ⊗ I. Then (∗) at (1, k + j) applies.
+- *Step 1, with a right input ⟦Dʲ⟧,* is (∗) at (1, k) for the target [⟦Dʲ⟧, A], together with the present (lift) at k = 0 for the cotensor, which is currying. The collapse "ends mapped to a point" is a homotopy pullback along ≡-cells to ! ; x. It is not an equation.
+- Each step is an equivalence of spaces, not just a map. That is needed for (unit) at higher k, not only (lift).
+
+With this reading steps 1–3 go through as written. The base case (0, j) is trivial, and the induction is on k for all j at once.
+
+**A2. Step 4 needs two facts.**
+1. *The two ends agree in 𝔉.* In the strict model, the cell attached at step 3 is the unique generator of dimension k + 1 + j of the Steiner polygraph ⟦Dᵏ⁺¹⟧ ⊗ ⟦Dʲ⟧. Its boundary is that generator's boundary, and SC computes A_T from the same Steiner tensor. So the two candidate ends have the same value in 𝔉. ✓ (The collapse map of complexes is not injective on basis elements: {ε} ⊗ s₀ ⊗ y and {ε} ⊗ t₀ ⊗ y both go to {ε} ⊗ y. That is why the argument should go through "unique top generator" and not through "images of atoms are atoms".)
+2. *Same value in 𝔉 gives a cell of type ≡.* Both ends are coherence terms over the tree context of the chain (⟦Dᵏ⁺¹⟧, ⟦Dʲ⟧), because every face x ⊗ y of ∂(k + 1, j) is one, and composites of coherences are coherences. So (coh′) joins them by a cell of type ≡. This uses no coherence over the half-boundary molecules themselves, which might not be admissible contexts. Step 4's wording, "total over the source of the chain", should be replaced by this.
+
+"Up to moving" is moving along a whole sphere of ≡-cells, one dimension at a time, not along the two ends only: the ends' own boundaries also differ by ≡. That is the generic mv coherence in each dimension. With C3 of §1 (compute A_T[ρ], then compare syntactically), this moving is what turns the derived cell into a term of the computed type. ✓
+
+**A3. What follows for the proofs.** Soundness at every k needs no induction: the one-line Steiner argument of C4 already covers every (k, j). The reduction pays off for *naturality and canonicity*: they only need the rule at arrows between maps, plus the derivation above, which is a derivation inside the type theory. The guess "one lower case is not enough" is still unchecked. It doesn't affect anything here.
+
+## 6. Addendum: the third version of §5 (PR 3267), and the groupoid datum
+
+*Requested by the author, and by "Prove the whole kernel sound" (`cells-and-fib-soundness.md` §1).*
+
+**B1. k = 1 is enough in the third version too.** The induction of §5 above uses only these:
+- cotensors [⟦Dⁱ⟧, B] and homs, whose cell entries all have source X with the shape in the gap after X;
+- W as a list (W, I) or (W, I, ⟦Dᵏ⁻¹⟧), which the rule for maps allows for such cones;
+- κ in the gap right after the list, and r after it.
+
+Each use is an instance of the third version. A k-cell into a general U is then handled by peeling the last entry: (W, ⟦Dᵏ⟧ ▸ U) becomes (W, I, ⟦Dᵏ⁻¹⟧ ▸ U) by step 1, then the rule for maps on the list, then (∗) at (k − 1, j) with left list (W, I), then (∗) at (1, k − 1 + j). **So the rule need not be stated for a k-cell κ.**
+
+**B2. "A cell entry with another source or in another gap is first curried" is wrong in three of its cases.**
+- *Currying is right* for a cell between multimaps (X, E ▸ T) in the gap after X, via T/E. It is also right for an entry of type ≡ in any gap.
+- *Source A × X.* Currying r into the cartesian exponential T^A changes the entry. The value of the curried entry at W is, by §5.2, a cell with source A × (W ⊗ I). The value of r is a cell with source (A × W) ⊗ I. These differ, and that is the counterexample of `theorem-r-proof.md` §4.13 again. The same holds for N ×_P X.
+- *A directed cell in the last gap of (X, E ▸ T).* No currying puts its shape next to X. This is the gap condition of the second reading.
+- *Non-linear sources,* such as the grpd_k datum with source C₁X. No function object curries them.
+
+**Repair:** in all of these cases the entry keeps the old description, as operations do: its value at the apex (W, ⟦D¹⟧) over κ, which is (lift) for maps at the last entry. Say so in the rule's text, in place of "first curried".
+
+**B3. The groupoid datum (Core(Y)).** With B2, the datum entry of a carrier with grpd_k keeps the old description. Its value at (W, ⟦D¹⟧) says that every cell of level ≥ k of the carrier component W ⊗ I → Y is invertible. For k = 1 that is Inv of κ's carrier component. This is the soundness thread's fix, and it now needs no clause of its own. The types agree with `cells-and-fib-soundness.md` §1:
+- Dᵏ stands to the left of Dʲ;
+- at k = j = 1 the component is the sheet's interchanger with α = κ;
+- at N ×_P X the component is the value at the apex.
+
+So the counterexample at W = ⊤, a non-invertible arrow of Y lifting into Core(Y), does not arise.

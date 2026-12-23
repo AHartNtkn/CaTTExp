@@ -83,7 +83,7 @@
 
 *For general B the formula is false.* Let B be the free 2-cell with objects x and y, A = ⊤, f = x and d = c. Then f ↓ y is ⟦D¹⟧, and the colimit of the constant diagram is c. So the formula gives the constant functor c, and transformations from it to e are only those arrows c → e(x) whose two composites to e(y) agree. The right value at y is the tensor of c with ⟦D¹⟧.
 
-*General form (argued, unread): `pointwise-kan-extension.md`.* Mark the arrows of f ↓ b that are cartesian over A, that is, whose 2-cell is invertible. L₀(b) is the marked colimit of d over f ↓ b, lax along the other arrows. In the example this is the tensor. When the homs of B are groupoids every arrow is marked, and it is the statement above. In place of step 1, the family of marked cocones is a last structure over B × C, because the cartesian arrows of f ↓ B form a fibration over B, and a family that is representable at each object of B is represented by a functor.
+*General form, for every B: `pointwise-kan-extension.md`* (read; its input, that the family of cocones is a fibration over B and over C, is `fibrations-from-cells.md` §4). Mark the arrows of f ↓ b that are cartesian over A, that is, whose 2-cell is invertible. L₀(b) is the marked colimit of d over f ↓ b, lax along the other arrows. In the example this is the tensor. When the homs of B are groupoids every arrow is marked, and it is the statement above. In place of step 1, the family of marked cocones is a last structure over B × C, because the cartesian arrows of f ↓ B form a fibration over B, and a family that is representable at each object of B is represented by a functor.
 
 ### C. Localisations
 
@@ -103,4 +103,4 @@ Presentable or compactly generated ω-categories, accessibility, and the adjoint
 
 | Gap | Owner |
 |---|---|
-| Pointwise Kan extension along f : A → B when B has directed 2-cells, §B | "Find unbiased rules for the kernel", S114: argued in `pointwise-kan-extension.md`, needs a reader |
+| Pointwise Kan extension along f : A → B when B has directed 2-cells, §B | "Find unbiased rules for the kernel", S114: done, `pointwise-kan-extension.md` with `fibrations-from-cells.md` §4, both read |

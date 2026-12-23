@@ -10,6 +10,7 @@ Weakening.v
 Subst.v
 DerivedWithBase.v
 PasteDual.v
+PasteRigid.v
 Suspension.v
 GraySupport.v
 GrayMarks.v
@@ -244,6 +245,7 @@ Core/ContractDualImages.v
 Core/ContractDuality.v
 Core/ContractDualityExamples.v
 Core/ContractPaths.v
+Core/ContractOrder.v
 Core/Multimap.v
 Core/MultimapExamples.v
 Core/Cones.v

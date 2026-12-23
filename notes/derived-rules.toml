@@ -25,8 +25,6 @@
 # Rules of the sheet that are stated in prose, not in a box: name = words of the sheet.
 [text]
 "identities at every gap" = "so 1_a, |c|, and composites of arrows exist in every gap"
-# not a rule: open, ledger S113. What uses it is not derived until S113 is settled.
-"shape-pair row" = "The row for pairs of shapes is open (§8)."
 "signatures" = "A **signature** Δ over Γ is a context that extends Γ by entries"
 
 # Derived rules that the statement of a rule reads.
@@ -173,6 +171,14 @@ proof = "notes/higher-from-lemma-u.md"
 "uniqueness of morphisms" = "By Lemma U for the structure θ|_∂, the two morphisms are joined by a cell of type ≡ of morphisms."
 
 [[rule]]
+name = "shape-pair row"
+proof = "notes/cells-of-structures.md"
+[rule.uses]
+"lift" = "is invertible for all k and j, through k = 1"
+"unit" = "[λ ; p, mv(λ ; υ_r)] ≡ λ"
+"shape" = "Then a k-cell between maps W → U₀ is a map out of (W, ⟦Dᵏ⟧), by (shape)"
+
+[[rule]]
 name = "×-out"
 proof = "notes/chapter8-brep.md"
 [rule.uses]
@@ -295,9 +301,17 @@ proof = "spec/08-closed-structure.md"
 # ---------------------------------------------------------------- transport and fibrations (sheet §11)
 
 [[rule]]
+name = "algebra form of Fib"
+proof = "notes/fib-two-forms-agree.md"
+[rule.uses]
+"lift" = "κ and ρ are terms by (lift) at an arrow."
+"unit" = "κ ; w and η(a₀) have joined components, so they are joined by (unit)."
+
+[[rule]]
 name = "tr"
 proof = "notes/descent-from-algebras.md"
 [rule.uses]
+"algebra form of Fib" = "That form agrees with the one of this section"
 "lift" = "tr_c : c₀*E → c₁*E over B is (b, e) ↦ α(e, ĉ b), that is, α ∘ ⟨pr_E, ĉ ∘ pr_B⟩"
 "coh" = "It is [⟦D¹⟧, α] ∘ κ ∘ ⟨pr_E, ĉ⟩, followed by a⁻¹ at its source."
 
@@ -318,12 +332,14 @@ proof = "notes/descent-from-algebras.md"
 name = "base-change"
 proof = "notes/descent-from-algebras.md"
 [rule.uses]
+"algebra form of Fib" = "That form agrees with the one of this section"
 "lift" = "α_f := ⟨ cod, α ∘ T_f ⟩ : T(f*E) → Y ×_X E"
 
 [[rule]]
 name = "DJ-cocart_L"
 proof = "notes/descent-from-algebras.md"
 [rule.uses]
+"algebra form of Fib" = "That form agrees with the one of this section"
 "coh" = "All three cells are coherences of the cotensor"
 
 [[rule]]
@@ -339,3 +355,37 @@ proof = "notes/descent-from-algebras.md"
 [rule.uses]
 "DJ-sec_L" = "Let h′ : a ↓ C → E be any map of fibrations"
 "coh" = "h′ ≅ h′ ∘ μ_⊤ ∘ T η_⊤   (unit cell of μ)"
+
+# ---------------------------------------------------------------- descent as operations (sheet §11)
+
+[[rule]]
+name = "DESC"
+proof = "notes/what-could-still-go.md"
+[rule.uses]
+"effective" = "*Proof.* (DESC) is (effective), with ζ the cell of the pushout."
+"tr" = { in = "notes/descent-comparison-form.md", quote = "the canonical vertical comparison tr_c ⇒ h is invertible." }
+
+[[rule]]
+name = "DESC-maps"
+proof = "notes/descent-comparison-form.md"
+[rule.uses]
+"universal" = "By (universal), a map n : E → E′ over S is a multimap m : (E₀, I ▸ E′), a map h₁ : E₁ → E₁′ and a cell at the end 1."
+"effective" = "by (effective)"
+"tr-comp" = "the naturality cell of c_n is the coherence of (tr-comp), which is invertible."
+"lift" = "ĥ := α₁ ∘ T h : T E₀ → E₁"
+"Proposition B" = "This is Proposition B of `lost-results-still-wanted.md` for one span"
+
+[[rule]]
+name = "tr-comp"
+proof = "notes/lost-results-triage.md"
+[rule.uses]
+"tr" = "So tr_{c;c′} = α ∘ μ applied to (e, ĉ, ĉ′), and tr_{c′} ∘ tr_c = α ∘ Tα applied to the same."
+"coh" = "The associativity lemma α ∘ Tα ≡ α ∘ μ (second check §1, from i) joins them."
+
+[[rule]]
+name = "Proposition B"
+proof = "notes/lost-results-still-wanted.md"
+[rule.uses]
+"universal" = { in = "notes/descent-comparison-form.md", quote = "Its input here is (universal)⁻ at ≡: pullback along [I, S] → S, which is cartesian over the source, preserves this pushout." }
+"lift" = "So they give α_P."
+"coh" = "The unit and associativity cells are glued in the same way."

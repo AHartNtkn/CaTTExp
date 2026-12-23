@@ -26,6 +26,8 @@
 
 ## 1. The definition as a telescope
 
+*The sheet defines Fib(X) by its lifts since 2026-12-23 (`fibrations-by-lifts.md`). That form agrees with the one of this section (`fib-two-forms-agree.md`), so §2 stands. The next lines are about an intermediate form.*
+
 *Superseded in its entries, 2026-12-23:* the sheet now states Fib(X) with the unit u of α ⊣ η and i₁ : Inv(u ▹ η), i₂ : Inv(α ▹ u) in place of a, t and i : Inv(α · ρ), so that no connection is needed (`fib-as-adjunction.md` §0). a and the triangles are derived from u. Read ρ below as u, and i as i₂; the derivations of §2 go through with the lift ℓ_f := pr_E ∘ u (`fib-as-adjunction.md` §1).
 
 Fix X : ⋆ and a map p : E → X.

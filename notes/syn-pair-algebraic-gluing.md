@@ -133,3 +133,20 @@ The structure cells of G are Σ_node at the slot-action nodes and Σ_k at the he
 1. ~~Check §5 item 1~~ (resolved by the nerve argument; the residuals in Gl are the pullbacks of §25, which read only 𝒱's residuals and G's mate of μ).
 2. Pin (L1)'s citation in its nerve form.
 3. Write Σ_node and Σ_k at the generators of §2.6's sweep, as a test case.
+
+## 8. Test case (2026-12-23) [by hand]
+
+**The unitor.** Take Π = (x, y, f : (x ▸ y)) and k = ρ_f : f · 1_x ⇒ f, the smallest case of `hr-without-a-rule.md` §2. The glued data is closed objects S_x, S_y and a closed f̄. A generator tuple is one map c : ⟦Dᵏ⟧ → S_x.
+- *G's side.* G(ρ_f̄) at c is ρ_f̄ ▹ c : (f̄ · 1) ∘ c ⇒ f̄ ∘ c. The node "· 1" has its own Σ_node(c) : (f̄ · 1) ∘ c ⇒ (f̄ ∘ c) · 1, which is the slot-action comparison of §2.2.
+- *𝒱's side.* On the Steiner shape Dᵏ the unit is strict, so 𝒱's ρ at the G-data is joined to the identity (L3).
+- *Σ_ρ(c).* It is a 3-cell between Σ_node(c) ; ρ_{f̄ ∘ c} and ρ_f̄ ▹ c. Its context is Π_c = (x′, x, y, c : (x′ ▸ x), f), which is Π with the unary node c inserted on the input wire. Both lowest maps have image the forest f(c), and every variable occurs. So it is a bare coherence-case head, the head B₁ of `hr-without-a-rule.md` §2 with e_x renamed c.
+- *Naturality in c.* For a shape map u : ⟦D^{k′}⟧ → ⟦Dᵏ⟧, Σ_ρ(c ∘ u) is Σ_ρ(c) ▹ u, by strict substitution. No new cell is needed.
+
+**The sweep's heads.** Take R_i, a combined-form head over Π_i⁺ (`hr-without-a-rule.md` §2.6). Insert unary nodes c_y on the input wires.
+- *Linearity.* The result is linear, and each c_y needs a fresh colour, as in X-1.
+- *Spine.* A directed cell β of Π_i⁺ stays on the spine. The inserted c's are unary, so the path from β's node to the root gains no slot.
+- *Images.* The two lowest maps still have equal images, since precomposing both forests with the c's preserves equality.
+
+So Σ_{R_i} at a tuple is a combined-form coherence-case head. The N-cells are ind terms, not generators of T_slot. Their Σ comes from (CYL-ind)'s row, S102, read on the glued data.
+
+**Verdict on the test.** At the smallest head and at the sweep's heads, every Σ that Lemma L needs is an existing bare or combined-form head over Π with unary nodes inserted, followed by p. No new rule and no (SLOT-coh⊗) is used. This supports §4. It does not replace the independent check.

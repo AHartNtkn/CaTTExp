@@ -63,7 +63,7 @@ A **witness** says why t is invertible. There is one form for each primitive sou
 
 | Witness | For t | Now |
 |---|---|---|
-| `coh` | a coherence term in the coherence case, (SLOT-coh) and (SLOT-coh⊗) included | (COH-inv) |
+| `coh` | a coherence term in the coherence case, (SLOT-coh) included | (COH-inv) |
 | `cmp` | a comparison cell of a former: β, cone, ε, E, β_t, and those of (DESC), (FIB-tr) and (LOC-fib) | "every comparison cell of a former is `inv`" |
 | `lift(i)` | lift θ at a row of (LIFT), k ≥ 1, with i : Inv(θ), componentwise if θ is a tuple | (LIFT-inv) |
 | `data(s, s′; l, r)` | any arrow, with s, s′ : b → a, l : s ; t ≡ 1_b, r : t ; s′ ≡ 1_a | evidence inv(t; …) |
@@ -145,9 +145,9 @@ Let t be a cell between maps B → C with hd(t) ≥ 1. Let ev_B be the universal
 *Proof.* (⇒) (PS-fac), since ev_B comes before t and has positive dimension. (⇐) Let y be a cell of dimension d ≥ 1 into B, over W.
 1. Along the collapse q : Dᵈ⁻¹ ⊗ D¹ → Dᵈ, y is an arrow between maps W ⊗ Dᵈ⁻¹ → B. So it is ev_B restricted along a map ŷ, up to ≡.
 2. The restriction of □_t along ŷ is invertible, and so is its Gray cell with the top cell of Dᵈ⁻¹, by (INV-fac).
-3. q sends every cell e ⊗ D¹, for e a proper face of Dᵈ⁻¹, to a degenerate cell. So a coherence across the collapse joins the cell of step 2 to y ⊗ t. The collapse is a map of shape inputs, so this is an instance of (SLOT-coh⊗) and not of plain (coh≡). ∎
+3. Let g be the top generator of Q := Dᵈ⁻¹ ⊗ D¹. The cell of step 2 is the value at g ⊗ e_t of one map with shape input Q ⊗ ⟦Dʰ⟧, h := hd(t), by the shape-pair row (spec §8.4), since Gray tensors of shape contexts are associative. So it is ≡ to y[q(g)] ⊗ t. The term q(g) is a composite over Dᵈ of the top cell with degenerate cells, since q sends e ⊗ D¹, for e a proper face, to a degenerate cell. So (coh≡) over the pasting context Dᵈ joins q(g) to the top cell, up to the unitors on the boundary. (ind) carries this through – ⊗ t, and 3.8 carries invertibility to y ⊗ t. ∎
 
-*Dependence.* If (SLOT-coh⊗) leaves the kernel (S96), step 3 needs its cell from the replacement.
+*Corrected 2026-12-23.* Step 3 cited (SLOT-coh⊗), which has left the kernel (S96). It was the wrong rule: the objects and slots do not move here, only a shape does. The shape-pair row and a coherence over a disk are enough. The new step is unchecked.
 
 The two rules follow. (PS-fac) is (⇐). For (OP-ps), (coh≡) joins ev_B ⊗ coh[γ] to one composite whose top generators are ev_B ⊗ g[γ]. Each is invertible, by (INV-fac) if g[γ] is, and by (PS-fac) if a factor is `ps`. Then (OP-inv).
 
@@ -226,7 +226,7 @@ No published CaTT variant has ≡ with an induction rule. The kernel already acc
 5. **A supplied inverse after substitution.** In (M), x⁻ˡ with x replaced by t with evidence inv(t; s, …) *is* s, by computation. In (P) it is the inverse given by ind, and 3.9 joins it to s.
 6. **The pentagon.** Its two sides are composites of |α|'s, which are arrow terms, and the filler has type |α| ; |α| ≡ |α| ; |α| ; |α| in the first version. In the revised rules α is an arrow, and the pentagon is CaTT's coherence word for word, with the witness `coh`.
 
-**`inv` cells in (SLOT-coh)** can be contracted by (ind). This derives the clause "`inv` cells in any slot" for types with bare heads only, so the clause stays for now. It does not extend to (SLOT-coh⊗). See `kernel-without-marks-rules.md` §4.
+**`inv` cells in (SLOT-coh)** can be contracted by (ind). This derives the clause "`inv` cells in any slot" for types with bare heads only, so the clause stays for now. See `kernel-without-marks-rules.md` §4.
 
 ## 8. For the present kernel, whatever is decided
 

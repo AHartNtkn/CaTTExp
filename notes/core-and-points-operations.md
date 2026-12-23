@@ -13,6 +13,18 @@ Both are operations over a context. They bind nothing, have no computation rule,
 
 **Better than (eq), added 2026-12-23: §2A.** An operation **(gen)** with one object as its whole arity, "every object is the full image of its core". It has no premise at a generic point and does not use FULL. It gives (EQ-pt), (INV-pt) and (FULL-uni) with "at a generic point" replaced by "over the core". I propose (gen) in place of (eq). §2 stays for comparison.
 
+### Should these rules exist?
+
+"It cannot be derived" is not a reason for either. For each: the wanted result, the earlier choice that makes it necessary, and whether it is a case of something better.
+
+| | Wanted result | The earlier choice | A case of something better? |
+|---|---|---|---|
+| (susp) | the objects of Y form a groupoid Core(Y) | Core(Y) is *defined* by a limit through Y ⊗ I, whose only visible property is about maps W → Y with invertible cells. That the result is a groupoid is then a theorem about gluing. **This definition is the first suspect.** | Yes, probably: homs of pushouts. If one operation gives those, (susp) is an instance and should not be stated |
+| (gen) | a fully faithful functor that hits every object is an equivalence; maps into a full subcategory | none found: it relates two notions that the kernel has anyway, the core and the arrows | It is a pair with (img). Both say that an object is its collection of objects with the arrows between them. One statement for both is not found |
+| (eq) | the same | reading properties at a point ⊤ → W | Yes: (gen). So (eq) should not be added |
+
+*To try for Core:* a definition from which "is a groupoid" is immediate, and see what the universal property then costs. (susp) should wait for that and for the answer on pushouts.
+
 ## 1. (susp)
 
 Let ΣY be Y ⊗ I with its ends collapsed to s and t, a finite initial model. Let φ̂_Y : Y → {s} ×_{ΣY} [I, ΣY] ×_{ΣY} {t} be the transpose of Y ⊗ I → ΣY.
@@ -117,5 +129,5 @@ No result that keeps its proof uses (CONN). Its uses were the certificate for Y 
 | The computation in step 2 of (T-hom-pt) | this thread |
 | (gen) and (img) as the two operations for full images, in place of FULL and (EQ-pt) | this thread, with "Make the kernel uniform in CaTT style" |
 | The groupoid datum on both sides, and (CORE-grpd) for it (§2A item 2) | this thread |
-| Truncation by recursion, or (E″) with the hom formula (§2A) | this thread, after `wanted-results.md` |
+| Truncation by recursion, or (E″) with the hom formula (§2A) | this thread, after the list of wanted results |
 | Is min : I × I → I wanted? If so, (CONN) or a derivation of it | "Make the kernel uniform in CaTT style" |

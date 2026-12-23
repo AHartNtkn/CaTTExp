@@ -102,7 +102,7 @@ Attaching only the entries, with composite boundaries read as composites, gives 
 
 **(SLOT-coh⊗).** The same with P_{Π⊗K} in place of P_Π.
 
-**The gluing** (`kernel-soundness.md` §52 item 3). The package needs a target in Pair with its J-diagrams. Gl is not presentable (T5), so §2 does not apply to it, and that item keeps the relative form of §47.1.
+**The gluing** (`kernel-soundness.md` §52 item 3). The package needs a target in Pair with its J-diagrams. Gl is not presentable (T5), so §2 does not apply to it, and that item keeps the relative form of §47.1. *(Wrong, corrected 2026-12-23: §2 needs Pair to be presentable, not its objects. It applies to Gl as soon as Gl is an object of Pair. See `kernel-soundness-57-check-2026-12-23.md`, W1 and W3.)*
 
 ## 4. H6b (V3)
 

@@ -2861,8 +2861,8 @@ No model structure on Gl's pairs is used. That Gl is not presentable is irreleva
   - *A presentable syntactic side* (presheaves on 𝓕): Yoneda preserves limits but not colimits, ⊗ or INIT, so the glued formers would not agree with the syntax at closed points.
   - *The direct transpose for BREP* (§34.2): it needs the upstairs part of a glued body to be natural in the bound model, which is the same naturality one step later.
   - *Restricting binder bodies to terms without (SLOT-coh) heads:* this is sound but loses chapter 8 under binders.
-  - *Claim H* (`hr-without-a-rule.md` §3): the translation builds HR_h from base heads, as a meta-operation in the style of arXiv:2501.11620. **This is the route that removes the rule.** It is done there at the smallest case, and posed in general in `conjectures/outbox/slot-coherence-admissible.md`.
-- **Consequence for §57.** §57 step 3 reads "the syntactic component is k[τ] itself". At J ≠ pt that component is k[τ]↑, and it uses HR_k. So §57 at J ≠ pt also rests on (SLOT-coh⊗) or Claim H, as the second reading's line "(SLOT-coh⊗): the same with P_{Π⊗K}" already implied.
+  - *Claim H* (`hr-without-a-rule.md` §3): the translation builds HR_h from base heads, as a meta-operation in the style of arXiv:2501.11620. **This is the route that removes the rule.** *Done 2026-12-23, and checked:* the fallback that canonicity needs (the cylinders and their iterates, Λ and [2]) is built in `hr-without-a-rule.md` §§2–2.7, and (SLOT-coh⊗) is removed from the kernel.
+- **Consequence for §57.** §57 step 3 reads "the syntactic component is k[τ] itself". At J ≠ pt that component is k[τ]↑, and it uses HR_k. So §57 at J ≠ pt also rests on (SLOT-coh⊗) or Claim H, as the second reading's line "(SLOT-coh⊗): the same with P_{Π⊗K}" already implied. *Since 2026-12-23 it rests on the construction of `hr-without-a-rule.md` §§2–2.7, so HR_k is a term of the kernel without the rule.*
 
 ### 57.1 Restated after the check (W1–W4)
 

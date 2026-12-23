@@ -1,6 +1,6 @@
 # From opetopic types to Segal families, in the kernel
 
-*2026-12-23, ledger S125 item H, row H3. Thread "Check the strict inner interchange proof". Argument level, by hand. **Read**: `reviews/opetopic-types-in-the-kernel-check-2026-12-23.md`. Proposition 2, the recursion and the absence of a universe hold. The one open input is P-1, the free operad F(f̂_J) as an object: "tuples are products" cannot be an entry of a first signature. It carries out the recursion proposed in §5 of [`opetopic-structures-are-algebras.md`](opetopic-structures-are-algebras.md), and uses Theorem B of [`objects-from-homs.md`](objects-from-homs.md). No new rule.*
+*2026-12-23, ledger S125 item H, row H3. Thread "Check the strict inner interchange proof". Argument level, by hand. **Read**: `reviews/opetopic-types-in-the-kernel-check-2026-12-23.md`. Proposition 2, the recursion and the absence of a universe hold. Its one open input, P-1 (the free operad F(f̂_J) as an object), and the converse are in [`free-operads-and-slices.md`](free-operads-and-slices.md), unread. It carries out the recursion proposed in §5 of [`opetopic-structures-are-algebras.md`](opetopic-structures-are-algebras.md), and uses Theorem B of [`objects-from-homs.md`](objects-from-homs.md). No new rule.*
 
 ## 0. Outcome
 
@@ -12,13 +12,13 @@ k is a variable, and X₀ is any groupoid. So the definition of categories by op
 
 *The idea.* A composite of a chain uses each arrow of the chain at most once. So a chain of arrows is itself an object of the next slice, and faces and degeneracies of chains are operations of that slice. They do not have to be chosen.
 
-*Not done:* the converse, and homs that are not truncated (§5).
+*The converse* is in `free-operads-and-slices.md` §6. *Not done:* homs that are not truncated (§5).
 
 ## 1. Operads and their slices
 
 An **operad** is here an (∞,1)-category M over Fin\_\* with cocartesian lifts of the inert maps, such that M over ⟨n⟩ is the n-th power of M₁, the part over ⟨1⟩, and arrows into a tuple are tuples of arrows (row E12, `remaining-literature-rows.md`). Its colours are Core(M₁) and its operations f the active arrows into M₁. An **M-algebra** on a family X₀ of groupoids over the colours is a covariant family A over M with groupoid fibres and A(m) ≃ ∏_j X₀(m_j), by the inert maps. For M = Id, that is the inert maps of Fin\_\*, an algebra is a groupoid.
 
-**Decorated operations.** Let f have a decoration x of its inputs and y of its output in X₀. Write f̂ for (y, f, x). For a finite family f̂_J let F(f̂_J) be the free operad over M on the colours X₀ and these operations, a first structure. F is a family over the groupoid K of all finite families f̂_J.
+**Decorated operations.** Let f have a decoration x of its inputs and y of its output in X₀. Write f̂ for (y, f, x). For a finite family f̂_J let F(f̂_J) be the free operad over M on the colours X₀ and these operations (`free-operads-and-slices.md`, Theorem 1). F is a family over the groupoid K of all finite families f̂_J.
 
 **The slice M/X₀.** Let B be the category of fibres of the family F, over M (`directed-classifier.md`, and Fun over M as in `segal-families-by-modules.md` §3). In Bᵒᵖ keep the objects F(f̂_J), and as arrows f̂_J → ĝ_I the maps of operads F(ĝ_I) → F(f̂_J) that are the identity on X₀ and *use each f̂_j at most once*. This is a class of arrows as in Theorem A of `objects-from-homs.md`:
 - "at most once" is said by the map from F(f̂_J) to the commutative monoid ℕ^J that counts the generators, which exists as F is free. The count of all ĝ_i together has to be ≤ 1 in each j;
@@ -63,14 +63,14 @@ Let the X₁(x, y) be sets, k = 0. Then X₂(h; f₁ … f_n) is the proposition
 
 | Item | State | Owner |
 |---|---|---|
-| *The converse.* A category C gives an opetopic type: X₀ with X₁ := the homs, and at each stage the maps of operads F(f̂_J) → A over M as the next algebra. This is a last structure, so the map exists. That the two passages are inverse needs that Y is found back from A as an algebra of M/X₀, and not only as a family | open | "Check the strict inner interchange proof" |
+| *The converse.* A category C gives an opetopic type: X₀ with X₁ := the homs, and at each stage the maps of operads F(f̂_J) → A over M as the next algebra. The two passages are inverse, as operads on X₀ over M are the algebras of M/X₀ (`free-operads-and-slices.md`, Theorems 2 and 9) | done, unread. Left: T-1, the tower of an algebra as one object over ℕ | "Check the strict inner interchange proof" |
 | *Homs that are not truncated.* The recursion has no start. In spaces one uses Postnikov towers, which the kernel does not have (`whitehead-and-cells.md`). The idea of the note on spaces, a cellular operad P(M) → M, is untried here | open, low priority | the same |
 | *The object of all opetopic types* needs a universe, and is not wanted | closed | |
 
 ## 6. To be read
 
-1. §1: that F(f̂_J) is a first structure. The condition "tuples are products" has the carrier in a finite power of variable length, as for finitely branching trees.
+1. §1: that F(f̂_J) exists as an operad. This is now Theorem 1 of `free-operads-and-slices.md`.
 2. Proposition 2, step 2 (at most once, and that D is a functor), and step 5.
 3. Theorem 4, the recursion into a family.
 
-*From the reading:* **P-1** (open, the author): build F(f̂_J) so that its category of operators satisfies the Segal condition, for instance from decorated trees and the Segal family of forests by Theorem B or C. **P-2**: D is the parametrised free operad F_S over S, generated by the family Ch of chains, turned into D : S → B by `directed-classifier.md` Theorem 2. **P-3**: the tower is two objects 𝕄 and 𝕏 over ℕ with suc*𝕄 ≃ Slice(𝕄, 𝕏), where Slice is one construction parametrised by n.
+*From the reading:* **P-1** (closed, `free-operads-and-slices.md`, unread): F(f̂_J) with the Segal condition, as a sub-object of the algebras of its operations. **P-2**: D is the parametrised free operad F_S over S, generated by the family Ch of chains, turned into D : S → B by `directed-classifier.md` Theorem 2. Or more shortly, D exists since the lifts of a chain are representable at each object of S (§4 there). **P-3**: the tower is two objects 𝕄 and 𝕏 over ℕ with suc*𝕄 ≃ Slice(𝕄, 𝕏), where Slice is one construction parametrised by n.

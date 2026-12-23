@@ -4,14 +4,14 @@
    the whole kernel natural ([kernel_is_natural]), so definitions are conservative
    over it ([kernel_definitions_conservative], by Core/Registry.v).
    - At an index that displays no data (a frame of (nat) or (unit),
-     d_ctx E₀ [] (d_ctx D [] (d_sub ..)), is none), the rows are those of Core/Structures.v and
+     d_ctx E [] (d_ctx G [] (d_sub g ..)), is none), the rows are those of Core/Structures.v and
      [st_natural] applies: [structure_natural_plain].
    - At an index with data, d_ctx E₀ [] (d_ctx D [] rest): the computed data are
      fixed by unfolding ([kfixed_all], [grades_fixed]), so the pairs that pass stay
      data and [data_ok] holds at the unfolded index ([map_data_ok]). No entry of D
      is a carrier ([data_entry]), so the constructions of Core/Structures.v at an
      entry of E₀ are those over E₀ (section Prefix). Then (form), (gen), (lift)
-     ([data_rows_fgl]), the lift cell ([data_rows_lcell]), (unit) and (unit-β)
+     ([data_rows_fgl]), the lift cell ([data_rows_lcell]), (unit) and (unit-β) over any frame that [framed] accepts
      ([data_rows_unit]) at the unfolded index are the unfolded rows:
      [structure_natural_data].
    - [structures_natural]: both together, for every structure head. *)

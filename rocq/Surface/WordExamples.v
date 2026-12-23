@@ -1,5 +1,5 @@
 From Stdlib Require Import Lists.List.
-From CaTTExp Require Import TypingWith CheckWith Pure Surface.Words Surface.NormalForm Surface.NormalFormSound.
+From CaTTExp Require Import TypingWith CheckWith Pure Surface.Words Surface.NormalForm Surface.NormalFormSound Surface.TrivialCoherences.
 Import ListNotations.
 
 (* ** The composites of Words.v are typed terms, for the small cases below
@@ -98,3 +98,28 @@ Lemma named_globular l x : 2 <= named_dim x ->
 Proof. destruct x, l; cbn; intros big; try reflexivity; now apply le_S_n in big. Qed.
 Example named_sources : NormalFormSound.equal named_dim named_face (named_face false A) (named_face false A').
 Proof. apply (equal_iff_nf _ _ named_faces_dim named_typed named_globular); try apply named_typed; cbn; auto. Qed.
+
+(* Trivial coherences: R : K ∗ 1 → K goes between equal words, and T : R → 1 goes
+   between words that are equal only once R is known to be an identity. L : K → K is
+   a loop that is not a coherence, so it is not trivial. *)
+Inductive unitor := O | K | R | T | L.
+Definition unitor_dim x := match x with O => 0 | K => 1 | R | L => 2 | T => 3 end.
+Definition unitor_face (last : bool) x := match x, last with
+  | R, false => Leaf K * One (Leaf O)
+  | R, true | L, _ => Leaf K
+  | T, false => Leaf R
+  | T, true => One (Leaf K)
+  | _, _ => Leaf O
+  end.
+Definition unitor_trivial x := match x with R | T => true | _ => false end.
+Definition unitor_equal a b := equal_iff_clean unitor_dim unitor_face unitor_trivial
+  ltac:(now intros [] []) ltac:(intros []; cbn; auto; discriminate)
+  ltac:(intros [] []; cbn; repeat split; auto)
+  ltac:(intros [] []; cbn; intros big; try reflexivity; now apply le_S_n in big)
+  ltac:(now intros []) a b.
+Example trivial_twice : TrivialCoherences.equal unitor_dim unitor_face unitor_trivial (Leaf T) (One (One (Leaf K))).
+Proof. now apply unitor_equal. Qed.
+Example whiskered_trivial : TrivialCoherences.equal unitor_dim unitor_face unitor_trivial (Leaf R * Leaf L) (Leaf L).
+Proof. apply unitor_equal; [cbn; repeat split; auto|exact I|reflexivity]. Qed.
+Example loop_stays : ~ TrivialCoherences.equal unitor_dim unitor_face unitor_trivial (Leaf L) (One (Leaf K)).
+Proof. rewrite unitor_equal; [discriminate|exact I|exact I]. Qed.

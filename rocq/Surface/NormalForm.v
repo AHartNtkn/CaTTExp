@@ -12,7 +12,7 @@ From Stdlib Require Import Arith.PeanoNat Lia.
 
    The converse, that typed words with one normal form are equal, is in
    NormalFormSound.v. Clause (ii) of the note, which removes coherences between
-   equal words, is not treated. *)
+   equal words, is in TrivialCoherences.v. *)
 Section NormalForm.
 Context {Atom : Type}.
 Context (adim : Atom -> nat).

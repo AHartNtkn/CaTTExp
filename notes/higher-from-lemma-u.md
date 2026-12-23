@@ -42,7 +42,7 @@ Put W_k := W ⊗ ⟦Dᵏ⟧ = μ(X, m : (W, ⟦Dᵏ⟧ ▸ X)), and similarly W_
 
 ### 2.1 Invertible θ given by inverse data
 
-*2026-12-23, same author, argument level, unchecked.* Step 5 covers θ ≡ |c|. Here θ is given with inverse data: θ⁻ : π ∘ u′ → π ∘ u, and cells l : θ⁻ ∘ θ ≡ 1 and r : θ ∘ θ⁻ ≡ 1 of type ≡, as in sheet §4. The case shown is k = 1. For k ≥ 2, replace ⟦D¹⟧ by ⟦Dᵏ⟧ and composition by composition along the (k−1)-boundary.
+*2026-12-23, same author, argument level. Checked in notes/reviews/invertible-lift-check-2026-12-23.md (holds, with the two additions H-1 and H-2 below).* Step 5 covers θ ≡ |c|. Here θ is given with inverse data: θ⁻ : π ∘ u′ → π ∘ u, and cells l : θ⁻ ∘ θ ≡ 1 and r : θ ∘ θ⁻ ≡ 1 of type ≡, as in sheet §4. The case shown is k = 1. For k ≥ 2, replace ⟦D¹⟧ by ⟦Dᵏ⟧ and composition by composition along the (k−1)-boundary.
 
 *Composites of cells of cones.* Let Θ₂ := ⟦x → y → z⟧ be two composable arrows, and let c : ⟦D¹⟧ → ⟦Θ₂⟧ be the composite arrow given by (shape). Two composable cells α : a → b and β : b → c are, by (shape), one map out of W ⊗ ⟦Θ₂⟧. Their composite β ∘ α is its restriction along W ⊗ c. Cells of cones compose in the same way: a cone on W ⊗ ⟦Θ₂⟧, restricted along W ⊗ c. So (shape) has to be stated at Θ₂, which is globular, and the sheet's (shape) covers that.
 
@@ -51,6 +51,12 @@ Put W_k := W ⊗ ⟦Dᵏ⟧ = μ(X, m : (W, ⟦Dᵏ⟧ ▸ X)), and similarly W_
 *Inverse data for v.* The cell l joins θ⁻ ∘ θ to 1, and π ∘ 1_u ≡ 1 by (unit) and (shape). Step 6, the case ≡ with u and u relative to their ends, applied to l, gives a cell w ∘ v ≡ 1_u of type ≡. In the same way r gives v ∘ w ≡ 1_{u′}. So (w, w, these two cells) are inverse data for v, and π carries them to (θ⁻, θ⁻, l, r), up to ≡.
 
 *What is used.* (lift) at one cone on W ⊗ ⟦Θ₂⟧, (shape) at Θ₂ and at ⟦D¹⟧, the uniqueness of step 4, and step 6. Nothing else is assumed. This closes the sheet's sentence "the lift of an invertible θ is invertible" for θ given by inverse data. If the kernel's invertible cells are |c| for c of type ≡ (sheet §4), step 5 already covered them. This section is for a cell that comes only with its inverse data.
+
+*H-1, sources other than X.* "θ and θ⁻ form one cone on W ⊗ ⟦Θ₂⟧" is (shape) only at a source X. At A × X or N ×_P X, first curry into A\ᵐT or into [q, T] over P (R-cot⁺), then apply (shape) at Θ₂, then uncurry. Without this, the step tacitly uses that those functors commute with the gluing. That is true in Cat_ω, but it is not yet a kernel step.
+
+*H-2, ending with Inv.* The kernel's Inv(v) is (c : ≡, d : |c| ≡ v), and inverse data alone are not Inv(v). The data (w, w, l′, r′) above, with l′ : w ∘ v ≡ 1 and r′ : v ∘ w ≡ 1, are exactly the premise of (eqv) in the sheet's order, with s = s′ = w, l := r′ and r := l′. So eqv(v; w, w; r′, l′) and eqv° give Inv(v).
+
+*A shorter route (H-3 of the check).* Composites of cells of cones are entrywise. So (eqv) at each entry turns θ into a cell c of type ≡ of cones with |c| ≡ θ, and step 5 then gives Inv(Λθ) directly, with no Θ₂. The same route covers first structures, including an operation with X in its source: c : σ ≡ σ′ gives [σ] ≡ [σ′] by contraction, with no comparison of S with the cotensor.
 
 ## 3. §7 item 2 of the old note: S(W) ⊗ ⟦Θ⟧ against S(W ⊗ ⟦Θ⟧)
 

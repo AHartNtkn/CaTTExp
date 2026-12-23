@@ -2,10 +2,9 @@
 -- pasting rule (notes/one-pasting-rule.md §1). A context is a planar tree
 -- whose vertices are globular pasting contexts of cells between parallel
 -- nodes. The input word lists the inputs left to right, a vertex with
--- cells putting its shape in its gap (here always the last: the slot
--- action of this checker makes cells in the last gap only). The tree
--- pastes to a cell when the shapes stand together; the cell is in the last
--- gap when no object follows them. The condition is chapter 2's test on
+-- cells putting its shape in its gap (here always the last; inner gaps
+-- are vignette 56). The tree pastes to a cell when the shapes stand
+-- together; the cell is in the last gap when no object follows them. The condition is chapter 2's test on
 -- ΣΘ₁ ∨ … ∨ ΣΘ_m in the order of the word.
 import "54-planar-eqv.ktt"
 
@@ -38,7 +37,7 @@ coh closed2 (w x z y : *) (f : (x, z |> y)) (g g' : w -> x) (a : g -> g') (c : (
 fail coh ichp_rev (D A B C E : *) (h h' : (D, C |> E)) (b : h -> h') (f f' : (A, B |> C)) (a : f -> f')
   : vcomp(mcomp(h; id(D), a), mcomp(b; id(D), f')) -> vcomp(mcomp(b; id(D), f), mcomp(h'; id(D), a))
 -- ⟪f, z⟫ → ⟪f′, z⟫ in the last gap: the word is x, ⟦f⟧, z, so the total
--- cell is in the gap before z (an inner gap)
+-- cell is in the gap before z: written ->[1], vignette 56's inner1
 fail coh inner (x y z W : *) (h : (y, z |> W)) (f f' : x -> y) (a : f -> f')
   : mcomp(h; f, id(z)) -> mcomp(h; f', id(z))
 -- two parallel directed cells

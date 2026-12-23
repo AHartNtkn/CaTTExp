@@ -1,5 +1,5 @@
 From Stdlib Require Import Arith.PeanoNat Bool.Bool Lists.List Lia.
-From CaTTExp Require Import Syntax Pasting Weakening Subst TypingWith GraySupport DerivedWithBase Kernel.Worlds Kernel.Rules Kernel.Marks Kernel.Typing Kernel.Substitution Surface.Words Surface.Composites Surface.CompositesTyped.
+From CaTTExp Require Import Syntax Pasting Weakening Subst TypingWith GraySupport DerivedWithBase Surface.Words Surface.Composites Surface.CompositesTyped.
 From CaTTExp Require DesArity DesIdentity.
 Import ListNotations.
 
@@ -7,14 +7,15 @@ Import ListNotations.
 
    An atom is read as a given cell. A face of a word is read as the face of the raw
    cell, literally ([raw_face]). So a word is typed exactly when its composites meet
-   literally ([words_wf] over a signature, [words_ok] in the kernel of Kernel/Typing.v, the
-   older one with marks). The words are composites of arrows only. Here a word is
-   one whose composites have factors of dimension ≥ 1 ([composites]).
+   literally ([words_wf], over a signature; Core/Words.v has it for the kernel). The
+   words are composites of arrows only. Here a word is one whose composites have factors of dimension ≥ 1 ([composites]).
 
-   Over a context whose types are words, two words that are equal by (A), (U) and
-   (D₀), through typed words, have the same normal form ([equal_words],
-   [equal_words_ok]). There every atom is a variable. The converse is not claimed for literal typing: replacing a factor
-   by an equal word can change a face, and then the composite is typed only in T_≈.
+   Two words that are equal by (A), (U) and (D₀), through typed words, have the same
+   normal form ([equal_words]). The atoms are any typed cells that are no composites and
+   no identities, and whose faces are words. The variables of a context whose types are
+   words are such atoms ([equal_words_context]).
+   The converse is not claimed for literal typing: replacing a factor by an equal word
+   can change a face, and then the composite is typed only in T_≈.
    NormalFormSound.v proves the converse for words that meet up to normal form. *)
 
 (* ** The faces of a raw composite *)
@@ -433,18 +434,18 @@ Proof.
 Qed.
 
 (* ** Words over a context *)
-Context (G : Ctx K) (ok : cell -> Prop).
-Hypothesis variables : forall i A, lookup G i = Some A -> exists x, at_ x = (A, var i).
+Context (atom : cell -> Prop) (ok : cell -> Prop).
+Hypothesis every_atom : forall c, atom c -> exists x, at_ x = c.
 Hypothesis ok_exact : forall e, composites e -> ok (raw e) -> exact e.
-Lemma word_raw c : word G c -> exists e, composites e /\ raw e = c.
+Lemma word_raw c : word atom c -> exists e, composites e /\ raw e = c.
 Proof.
-  induction 1 as [i A here|c _ [e [ce re]]|k c d cd _ [e [ce re]] _ [e' [ce' re']]].
-  - destruct (variables i A here) as [x e]. now exists (Leaf x).
+  induction 1 as [c here|c _ [e [ce re]]|k c d cd _ [e [ce re]] _ [e' [ce' re']]].
+  - destruct (every_atom c here) as [x e]. now exists (Leaf x).
   - exists (One e). cbn [NormalFormSound.composites raw]. now rewrite re.
   - exists (Comp e e'). destruct cd as (lc & ld & thin). rewrite <- re, <- re' in *. rewrite !raw_dim in * by assumption. cbn [NormalFormSound.composites raw]. split; [repeat split; auto; lia|].
     f_equal. lia.
 Qed.
-Theorem word_eq_nf c d : word_eq G ok c d -> forall a b, composites a -> composites b -> raw a = c -> raw b = d -> nf adim a = nf adim b.
+Theorem word_eq_nf c d : word_eq atom ok c d -> forall a b, composites a -> composites b -> raw a = c -> raw b = d -> nf adim a = nf adim b.
 Proof.
   induction 1 as [c w o|c d _ IH|c d e cd IH de IH'|c d wc wd oc od l|c d cd IH oc od|k c d c' d' lcd lcd' oc od cc IH dd IH']; intros a b ca cb ra rb.
   - f_equal. apply raw_injective; auto; congruence.
@@ -461,7 +462,7 @@ Proof.
 Qed.
 End Raw.
 
-(* ** Over a signature, and in the kernel *)
+(* ** Over a signature *)
 Section Units.
 Context {K : Type}.
 Lemma disk_same n : Words.disk (K := K) n = DesArity.disk n /\ globe (K := K) (fun i => i) n = DesArity.disk_ty n.
@@ -505,56 +506,26 @@ Proof.
     + intros k c d. now apply comp_wf.
     + intros c. now apply one_wf.
 Qed.
-Theorem equal_words (words : word_context G at_ aface) a b : composites (adim at_) a -> composites (adim at_) b ->
-  word_eq G in_sig (raw at_ a) (raw at_ b) -> nf (adim at_) a = nf (adim at_) b.
+(* The atoms may be any typed cells that are no composites and no identities *)
+Theorem equal_words (faces : forall l x, exact at_ (aface l x) /\ raw at_ (aface l x) = edge l (at_ x)) (atoms : forall x, tm G (snd (at_ x)) (fst (at_ x)))
+  (once_ : forall x y, snd (at_ x) = snd (at_ y) -> x = y) (no_one : forall x c, snd (at_ x) <> snd (one c))
+  (no_comp : forall x k c d, k < cdim c -> k < cdim d -> snd (at_ x) <> snd (comp k c d)) a b : composites (adim at_) a -> composites (adim at_) b ->
+  word_eq (fun c => exists x, at_ x = c) in_sig (raw at_ a) (raw at_ b) -> nf (adim at_) a = nf (adim at_) b.
+Proof.
+  intros ca cb e. assert (ex : forall e, composites (adim at_) e -> in_sig (raw at_ e) -> exact at_ e) by (intros e0 cp; now apply words_wf).
+  exact (word_eq_nf at_ aface faces once_ no_one no_comp _ in_sig (fun c h => h) ex _ _ e a b ca cb eq_refl eq_refl).
+Qed.
+Corollary equal_words_context (words : word_context G at_ aface) a b : composites (adim at_) a -> composites (adim at_) b ->
+  word_eq (variable G) in_sig (raw at_ a) (raw at_ b) -> nf (adim at_) a = nf (adim at_) b.
 Proof.
   intros ca cb e. destruct words as [av ev on fc].
-  assert (atoms : forall x, tm G (snd (at_ x)) (fst (at_ x))) by (intros x; destruct (av x) as [i [v found]]; rewrite v; now apply wf_var).
-  assert (one_ : forall x c, snd (at_ x) <> snd (one c)) by (intros x c0; destruct (av x) as [i [v _]]; rewrite v; discriminate).
-  assert (comp_ : forall x k c d, k < cdim c -> k < cdim d -> snd (at_ x) <> snd (comp k c d)) by (intros x k c0 d0 _ _; destruct (av x) as [i [v _]]; rewrite v; discriminate).
-  assert (ex : forall e, composites (adim at_) e -> in_sig (raw at_ e) -> exact at_ e) by (intros e0 cp; now apply words_wf).
-  exact (word_eq_nf at_ aface fc on one_ comp_ G in_sig ev ex _ _ e a b ca cb eq_refl eq_refl).
+  apply equal_words; auto.
+  - intros x. destruct (av x) as [i [v found]]. rewrite v. now apply wf_var.
+  - intros x c. destruct (av x) as [i [v _]]. rewrite v. discriminate.
+  - intros x k c d _ _. destruct (av x) as [i [v _]]. rewrite v. discriminate.
+  - revert e. generalize (raw at_ a), (raw at_ b). intros c d e.
+    assert (up : forall c, word (variable G) c -> word (fun c => exists x, at_ x = c) c).
+    { induction 1 as [[A t] [i [v found]]|? ? ?|]; [|now apply word_one|now apply word_comp]. cbn in v. subst t. apply word_atom. now apply ev. }
+    induction e; [apply word_refl|apply word_sym|eapply word_trans|apply word_law|apply word_eq_one|apply word_eq_comp]; eauto.
 Qed.
 End Signature.
-
-Section Kernel.
-Context (sig : Signature) (kit : formers (constants sig)).
-Local Abbreviation K := (constants sig).
-Local Abbreviation okctx := (ok_ctx sig kit). Local Abbreviation oktm := (ok_tm sig kit).
-Lemma bare_disk n : bare_ctx (Words.disk (K := K) n).
-Proof. induction n as [|n IH]; cbn [Words.disk bare_ctx]; repeat split; auto using bare_globe. Qed.
-Lemma one_ok w G (c : @cell K) : okctx w G -> typed_cell (oktm w) G c -> oktm w G (snd (one c)) (fst (one c)).
-Proof.
-  intros wf tc. assert (nil : forall w G, okctx w G -> ok_sub sig kit w G sub_empty empty []) by (intros; now apply ok_nil).
-  assert (snoc : forall w G s D t A, ok_sub sig kit w G s D [] -> oktm w G t (subst_ty A s) -> ok_sub sig kit w G (sub_extend s t) (extend D A) [])
-    by (intros; now apply ok_snoc).
-  pose proof (disk_sub (okctx w) (oktm w) (fun G s D => ok_sub sig kit w G s D []) (nil w) (snoc w) G c wf tc) as sub.
-  unfold one, unit_type. cbn [fst snd]. assert (wd : forall w, okctx w (Words.disk (K := K) (cdim c))) by (intros; apply pasting_ok, disk_pasting).
-  assert (top : forall w, oktm w (Words.disk (cdim c)) (var (2 * cdim c)) (globe (fun i => i) (cdim c))) by (intros; apply ok_var; [apply wd|apply disk_lookup_top]).
-  apply ok_coh; [apply disk_pasting|apply wd|now apply ok_arr| |exact sub].
-  rewrite bare_side; [apply unit_side|apply bare_disk|]. cbn. auto using bare_globe.
-Qed.
-Context {Atom : Type} (at_ : Atom -> @cell K) (aface : bool -> Atom -> @expr Atom) (w : world K) (G : Ctx K) (wf : okctx w G).
-Definition in_kernel (c : @cell K) : Prop := inhabited (oktm w G (snd c) (fst c)).
-Theorem words_ok (faces : forall l x, exact at_ (aface l x) /\ raw at_ (aface l x) = edge l (at_ x)) (atoms : forall x, oktm w G (snd (at_ x)) (fst (at_ x))) e :
-  composites (adim at_) e -> in_kernel (raw at_ e) <-> exact at_ e.
-Proof.
-  intros cp. split.
-  - intros [d]. refine (proj1 (typed_exact at_ (oktm w) G atoms (fun t A B => ok_unique sig kit w w G t A B) _ _ e _ cp d)).
-    + intros D A s T c. now inversion c.
-    + intros D A s T i C c found. inversion c; subst. eapply ok_lookup_sub; [eassumption| |exact found]. eapply ok_ctx_closed. eassumption.
-  - intros ex. constructor. refine (snd (raw_typed at_ aface faces (oktm w) G _ _ atoms e ex)).
-    + intros k c d. now apply comp_ok.
-    + intros c. now apply one_ok.
-Qed.
-Theorem equal_words_ok (words : word_context G at_ aface) a b : composites (adim at_) a -> composites (adim at_) b ->
-  word_eq G in_kernel (raw at_ a) (raw at_ b) -> nf (adim at_) a = nf (adim at_) b.
-Proof.
-  intros ca cb e. destruct words as [av ev on fc].
-  assert (atoms : forall x, oktm w G (snd (at_ x)) (fst (at_ x))) by (intros x; destruct (av x) as [i [v found]]; rewrite v; now apply ok_var).
-  assert (one_ : forall x c, snd (at_ x) <> snd (one c)) by (intros x c0; destruct (av x) as [i [v _]]; rewrite v; discriminate).
-  assert (comp_ : forall x k c d, k < cdim c -> k < cdim d -> snd (at_ x) <> snd (comp k c d)) by (intros x k c0 d0 _ _; destruct (av x) as [i [v _]]; rewrite v; discriminate).
-  assert (ex : forall e, composites (adim at_) e -> in_kernel (raw at_ e) -> exact at_ e) by (intros e0 cp; now apply words_ok).
-  exact (word_eq_nf at_ aface fc on one_ comp_ G in_kernel ev ex _ _ e a b ca cb eq_refl eq_refl).
-Qed.
-End Kernel.

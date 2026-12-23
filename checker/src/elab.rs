@@ -477,6 +477,19 @@ impl Elab {
                 let ts = self.ck.infer(s)?;
                 Ok(self.ck.st.arr(ts, s, u))
             }
+            // the gap of an arrow between multimaps: the last gap is `Arr`
+            Type::ArrG(a, b, g) => {
+                let s = self.expr(a)?;
+                let u = self.expr(b)?;
+                let ts = self.ck.infer(s)?;
+                let n = match self.ck.st.tyv(ts) {
+                    Ty::Multi(ins, _) => ins.len() as u32,
+                    _ => 1,
+                };
+                let t = if *g == n { self.ck.st.arr(ts, s, u) } else { self.ck.st.ty(Ty::Gap(*g, ts, s, u)) };
+                self.ck.check_ty(t)?;
+                Ok(t)
+            }
             Type::Eqv(a, b) => {
                 let s = self.expr(a)?;
                 let u = self.expr(b)?;
@@ -547,7 +560,7 @@ impl Elab {
             let mut want = None;
             if needs_want(e) && j < es.len() && j < th.len() {
                 match self.ck.st.tyv(es[j].ty) {
-                    Ty::Multi(..) | Ty::Eqv(..) => {}
+                    Ty::Multi(..) | Ty::Eqv(..) | Ty::Gap(..) => {}
                     Ty::Star => {
                         let s = self.ck.st.star;
                         want = Some(self.ck.st.arr(s, w, th[j]));
@@ -1454,7 +1467,7 @@ impl Elab {
     fn ty_mentions(&mut self, t: TyId, vs: &[VarId]) -> bool {
         match self.ck.st.tyv(t) {
             Ty::Star | Ty::Multi(..) => false,
-            Ty::Arr(b, s, u) | Ty::Eqv(b, s, u) => self.ck.st.mentions_var(s, vs) || self.ck.st.mentions_var(u, vs) || self.ty_mentions(b, vs),
+            Ty::Arr(b, s, u) | Ty::Eqv(b, s, u) | Ty::Gap(_, b, s, u) => self.ck.st.mentions_var(s, vs) || self.ck.st.mentions_var(u, vs) || self.ty_mentions(b, vs),
         }
     }
 
@@ -1989,6 +2002,12 @@ impl Elab {
 
     /// Match a pasting-context type (variables only) against an actual type.
     fn match_lvl(&mut self, p: TyId, a: TyId, sig: &mut Vec<Option<TmId>>) -> R<()> {
+        // a cell in an inner gap matches a globular pattern (the instance
+        // stands in that gap, check_sub)
+        let a = match self.ck.st.tyd(a).clone() {
+            Ty::Gap(_, b, s, u) if matches!(self.ck.st.tyd(p), Ty::Arr(..)) => self.ck.st.arr(b, s, u),
+            _ => a,
+        };
         match (self.ck.st.tyd(p).clone(), self.ck.st.tyd(a).clone()) {
             (Ty::Star, Ty::Star) => Ok(()),
             (Ty::Eqv(pa, ps, pt), Ty::Eqv(aa, as_, at)) => {

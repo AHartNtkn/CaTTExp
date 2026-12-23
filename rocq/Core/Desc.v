@@ -82,9 +82,10 @@ Context (X f g c : Tm).
 Definition rec : Tm := push_head s_lift 5 [A; B; C; j; k; X; f; g; c].
 (* ι_B ; rec ≡ f and ι_C ; rec ≡ g. The signatures here have no extended carrier, so the
    test for equal heads that Structures.v takes is not needed: `fun _ _ => false` gives the
-   same terms as the kernel's. *)
-Definition rec_l : Tm := usual_lift_cell_at st cell (fun _ _ => false) true 5 6 (sig_ix push_sig) (subs [A; B; C; j; k; X; f; g; c]).
-Definition rec_r : Tm := usual_lift_cell_at st cell (fun _ _ => false) true 5 7 (sig_ix push_sig) (subs [A; B; C; j; k; X; f; g; c]).
+   same terms as the kernel's. With it no head is a multimap head either, so the multimap
+   heads that Structures.v takes are never compared and any function serves. *)
+Definition rec_l : Tm := usual_lift_cell_at st cell (fun _ _ => false) (fun _ => st (mk_st s_form true 0 0)) true 5 6 (sig_ix push_sig) (subs [A; B; C; j; k; X; f; g; c]).
+Definition rec_r : Tm := usual_lift_cell_at st cell (fun _ _ => false) (fun _ => st (mk_st s_form true 0 0)) true 5 7 (sig_ix push_sig) (subs [A; B; C; j; k; X; f; g; c]).
 End Rec.
 End Push.
 
@@ -102,8 +103,8 @@ Section Pair.
 Context (W e x c : Tm).
 Definition pair_ : Tm := pull_head s_lift 5 [E; S; p; A; i; W; e; x; c].
 (* e ≡ pair ; up and x ≡ pair ; down *)
-Definition pair_up : Tm := usual_lift_cell_at st cell (fun _ _ => false) false 5 6 (sig_ix pull_sig) (subs [E; S; p; A; i; W; e; x; c]).
-Definition pair_down : Tm := usual_lift_cell_at st cell (fun _ _ => false) false 5 7 (sig_ix pull_sig) (subs [E; S; p; A; i; W; e; x; c]).
+Definition pair_up : Tm := usual_lift_cell_at st cell (fun _ _ => false) (fun _ => st (mk_st s_form true 0 0)) false 5 6 (sig_ix pull_sig) (subs [E; S; p; A; i; W; e; x; c]).
+Definition pair_down : Tm := usual_lift_cell_at st cell (fun _ _ => false) (fun _ => st (mk_st s_form true 0 0)) false 5 7 (sig_ix pull_sig) (subs [E; S; p; A; i; W; e; x; c]).
 End Pair.
 End Pull.
 
@@ -184,8 +185,8 @@ Definition end1 : Tm := cyl_head s_gen 3 [A].
 (* q : A ⊗ I → A, with ι₀ ; q ≡ 1 and ι₁ ; q ≡ 1 *)
 Let args : list Tm := [A; A; one_ A; one_ A; unit_ (hom A A) (one_ A)].
 Definition flat : Tm := cyl_head s_lift 1 args.
-Definition flat0 : Tm := usual_lift_cell_at st cell (fun _ _ => false) true 1 2 (sig_ix cyl_sig) (subs args).
-Definition flat1 : Tm := usual_lift_cell_at st cell (fun _ _ => false) true 1 3 (sig_ix cyl_sig) (subs args).
+Definition flat0 : Tm := usual_lift_cell_at st cell (fun _ _ => false) (fun _ => st (mk_st s_form true 0 0)) true 1 2 (sig_ix cyl_sig) (subs args).
+Definition flat1 : Tm := usual_lift_cell_at st cell (fun _ _ => false) (fun _ => st (mk_st s_form true 0 0)) true 1 3 (sig_ix cyl_sig) (subs args).
 (* For p : E → A, the map E → q*E at an end: (1, p ; ι, 1 ; p ≡ (p ; ι) ; q) *)
 Section End.
 Context (E p : Tm) (i i_flat : Tm).

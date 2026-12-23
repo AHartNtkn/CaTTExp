@@ -33,7 +33,7 @@ Definition cix (E : Ctx name) C : Data name := d_ctx E [] (d_ty C d_nil).
 Definition lc first q i : name := n_st (mk_st s_lift_cell first q i).
 Definition nat_ q : name := n_st (mk_st s_nat true q 0).
 Definition natb q : name := n_st (mk_st s_nat_beta true q 0).
-Definition ncx := ncx (K := name) n_st n_cell bare_same.
+Definition ncx := ncx (K := name) n_st n_cell bare_same Kernel.multimap.
 Definition nat_head := nat_head (K := name) n_st n_cell bare_same.
 Definition swap (A : Ty name) : Ty name := match A with eqv B t u => eqv B u t | A => A end.
 Definition swapped (k : name) (ix : Data name) (G : Ctx name) : Prop :=
@@ -68,7 +68,7 @@ Proof. vm_compute. reflexivity. Qed.
 (* (unit): the lift at the universal structure is the identity, as (unit) at
    C := ([τ]_X ≡ h_X) with p := refl, at h := 1_υ *)
 Definition gens := subs [var 0; U; zero; succ].
-Definition uunit := usual_unit (K := name) n_st n_cell bare_same.
+Definition uunit := usual_unit (K := name) n_st n_cell bare_same Kernel.multimap.
 Example unit_typed : checks P1 (uunit true 1 1 (sig Enat))
   (eqv (arr star U U) (hd s_lift true 1 1 Enat gens) (one U)) = true.
 Proof. vm_compute. reflexivity. Qed.
@@ -307,7 +307,7 @@ Proof. vm_compute. reflexivity. Qed.
    (W, t, e, m : t ; u → e, k : (t ; v) ; p → e ; p, r : m ▹ p ≡ ((t ◃ a) ▹ p) ; k) *)
 Definition Q : Ctx name := FibData.cocart_sig (K := name).
 Definition rQ : Ty name := match lookup Q 12 with Some A => A | None => star end.
-Example Q_signature : signature n_st bare_same false 7 Q = true.
+Example Q_signature : signature n_st bare_same Kernel.multimap false 7 Q = true.
 Proof. vm_compute. reflexivity. Qed.
 Example Q_context : ctx_ok (ncx 7 Q 13) = true.
 Proof. vm_compute. reflexivity. Qed.
@@ -324,7 +324,7 @@ Definition Ed := ctx [star; star; ar 0 1; ar 1 1; star; ar 4 1; ar 0 4; ar 1 4; 
 Definition one1 := one (var 1).
 Definition base_d := subs [var 0; var 1; var 2; var 3; var 1; one1; var 2; var 3; var 3].
 Definition dix := d_ctx Ed [] (d_sub base_d d_nil).
-Definition Ebd := based n_st n_cell bare_same 4 Ed base_d.
+Definition Ebd := based n_st n_cell bare_same Kernel.multimap 4 Ed base_d.
 Example disks_formed : at_row (n_st (mk_st s_form true 4 4)) dix Gd (ids 4) = true.
 Proof. vm_compute. reflexivity. Qed.
 Example disks_gen_s : at_row (n_st (mk_st s_gen true 4 7)) dix Gd (ids 4) = true.
@@ -366,7 +366,7 @@ Definition Edc := ctx [star; star; ar 0 1; ar 1 1; star; ar 4 1; ar 0 4; ar 1 4;
                        arr (ar 4 4) (comp (var 4) (var 1) (var 5) (var 4) (var 7)) (comp (var 4) (var 1) (var 5) (var 4) (var 8))].
 Definition base_dc := subs [var 0; var 1; var 2; var 3; var 1; one1; var 2; var 3; var 3; unit_ (ar 1 1) one_suc].
 Definition dcix := d_ctx Edc [] (d_sub base_dc d_nil).
-Definition Ebdc := based n_st n_cell bare_same 4 Edc base_dc.
+Definition Ebdc := based n_st n_cell bare_same Kernel.multimap 4 Edc base_dc.
 Example disks_c_formed : at_row (n_st (mk_st s_form true 4 4)) dcix Gd (ids 4) = true.
 Proof. vm_compute. reflexivity. Qed.
 Example disks_c_lift_cell_c : at_row (n_st (mk_st s_lift_cell true 4 9)) dcix Ebdc (ids (len Ebdc)) = true.
@@ -374,7 +374,7 @@ Proof. vm_compute. reflexivity. Qed.
 (* The cell of (lift) at the last entry takes minutes: Core/StructuresSlowExamples.v *)
 
 (* The cells of (lift) in their usual form, derived by determination *)
-Definition usual first q i ix := usual_lift_cell (K := name) n_st n_cell bare_same first q i ix.
+Definition usual first q i ix := usual_lift_cell (K := name) n_st n_cell bare_same Kernel.multimap first q i ix.
 Example usual_zero : checks Enat (usual true 1 2 (sig Enat))
   (eqv (arr star (var 0) (var 1)) (comp (var 0) U zero (var 1) lift) (var 2)) = true.
 Proof. vm_compute. reflexivity. Qed.
@@ -394,7 +394,7 @@ Example unit_beta_row : at_arity (n_st (mk_st s_unit_beta true 1 0)) uix = true.
 Proof. vm_compute. reflexivity. Qed.
 (* at an entry: [τ]_s⦃h⦄ ≡ h_s, from C := ([τ]_s moved) — here the cell type at s, whose
    two ends are h_s's and which (unit) inhabits from the lift cell *)
-Definition Cs : Ty name := match lookup (ucx (K := name) n_st n_cell bare_same true 1 (sig Enat) Enat) 6 with Some A => A | None => star end.
+Definition Cs : Ty name := match lookup (ucx (K := name) n_st n_cell bare_same Kernel.multimap true 1 (sig Enat) Enat) 6 with Some A => A | None => star end.
 Example unit_at_s : at_arity (n_st (mk_st s_unit true 1 0)) (d_ctx Enat [] (d_ty Cs d_nil)) = true.
 Proof. vm_compute. reflexivity. Qed.
 (* last: A × B, C := h_X ≡ [τ]_X *)

@@ -15,7 +15,7 @@ Definition view (k : name) : option mm_name := match k with n_mm m => Some m | _
 Definition rows (k : name) (ix : Data name) : option (row name) := match k with
   | n_rule c => coh_rows_with n_rule name_eqb (Generic.tree_extra view) (Generic.tree_accept n_rule name_eqb view) c ix
   | n_mm m => mm_rows n_mm m ix
-  | n_st b => grpd_rows n_st n_rule name_eqb b ix
+  | n_st b => grpd_rows n_st n_rule name_eqb n_mm b ix
   | n_sh b => sh_rows n_st n_mm n_rule n_sh b ix
   | n_ar b => ar_rows n_ar n_st n_mm n_rule name_eqb b ix end.
 Definition T : table name := {|

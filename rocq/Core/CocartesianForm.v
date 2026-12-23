@@ -172,7 +172,7 @@ End Move.
 End Data.
 
 Local Notation v := (@var name).
-Example below_covered : signature (K := name) n_st Kernel.bare_same false 7 below_sig = true. Proof. reflexivity. Qed.
+Example below_covered : signature (K := name) n_st Kernel.bare_same Kernel.multimap false 7 below_sig = true. Proof. reflexivity. Qed.
 Section Generic.
 Let X := v 0. Let E := v 1. Let p := v 2. Let C := comma n_st E X p. Let q := pr n_st E X p. Let d := cod n_st E X p. Let u := uni n_st E X p.
 Let G : Ctx name := Brep.take 7 (fib n_st n_cell). Let R := Ro n_st E X p C q (v 3) (v 5). Let Q := Qo n_st E X p C q d u.

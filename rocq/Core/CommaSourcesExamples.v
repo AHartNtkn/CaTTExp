@@ -1,7 +1,7 @@
 (* Examples for the comma sources of Core/Structures.v (notes/extension-by-comma.md §1),
    in the kernel's table. *)
 From Stdlib Require Import Lists.List.
-From CaTTExp Require Import Core.Syntax Core.Typing Core.StructureNames Core.Structures Core.Kernel Core.StructuresExamples.
+From CaTTExp Require Import Core.Syntax Core.Typing Core.StructureNames Core.Structures Core.Kernel Core.StructuresExamples Core.Multimap.
 Import ListNotations.
 Local Abbreviation rows := (term_rows name T).
 (* Comma sources (notes/extension-by-comma.md §1). Over N, P, n : N → P and T, the last
@@ -39,8 +39,8 @@ Definition Ecm_target := ctx [star; star; ar 0 1; star; star; ar 4 1; arr star (
 Example ext_target_refused : ctx_ok Ecm_target = true /\ rows (n_st (mk_st s_form false 4 4)) (sig Ecm_target) = None.
 Proof. vm_compute. split; reflexivity. Qed.
 (* A first signature with a base asks for the test of (nat) without extended sources *)
-Example ext_based_refused : any_signature (K := name) n_st bare_same false 4 (Ecm true) = false /\
-  any_signature (K := name) n_st bare_same true 4 (Ecm true) = true.
+Example ext_based_refused : any_signature (K := name) n_st bare_same Kernel.multimap false 4 (Ecm true) = false /\
+  any_signature (K := name) n_st bare_same Kernel.multimap true 4 (Ecm true) = true.
 Proof. vm_compute. split; reflexivity. Qed.
 (* Refused: an N that uses the carrier, an X that is not a carrier, an x that is not an entry *)
 Definition Ecm_moving := ctx [star; star; ar 0 1; star; star; ar 4 1;
@@ -61,3 +61,12 @@ Definition Ecm_const := ctx [star; star; ar 0 1; star; ar 3 1; star;
   arr star (var 5) (ext_head (K := name) n_st true (var 0) (var 1) (var 2) (var 3) (var 4))].
 Example ext_const_ok : ctx_ok Ecm_const = true /\ at_arity (n_st (mk_st s_form false 5 5)) (sig Ecm_const) = true.
 Proof. vm_compute. split; reflexivity. Qed.
+(* An extended carrier is not a place of a list source: ⟪N ↓ W, W⟫ ▸ T is refused, while
+   ⟪W, P⟫ ▸ T, with the carrier W and the parameter P, is a last entry *)
+Definition Ecm_list := ctx [star; star; ar 0 1; star; star; ar 4 1;
+  arr star (former (Kernel.multimap (Multimap.mm_list 0)) d_nil (sb (K := name) [NW true; var 4])) (var 3)].
+Definition Ecm_list_plain := ctx [star; star; ar 0 1; star; star; ar 4 1;
+  arr star (former (Kernel.multimap (Multimap.mm_list 0)) d_nil (sb (K := name) [var 4; var 1])) (var 3)].
+Example ext_in_list_refused : ctx_ok Ecm_list = true /\ rows (n_st (mk_st s_form false 4 4)) (sig Ecm_list) = None /\
+  ctx_ok Ecm_list_plain = true /\ at_arity (n_st (mk_st s_form false 4 4)) (sig Ecm_list_plain) = true.
+Proof. vm_compute. repeat split; reflexivity. Qed.

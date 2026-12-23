@@ -39,10 +39,10 @@ Fix X : ⋆ and a map p : E → X.
 
 ```
 E : ⋆,   p : E → X,   α : T E → E,   o : p ∘ α ≡ cod,
-a : α ∘ η ≡ 1_E,   t : p ▹ a ≡ o ▹ η,   i : Inv(α · ρ)
+a : α ∘ η ≡ 1_E,   t : p ▹ a ≡ (o ▹ η) · β,   i : Inv(α · ρ)
 ```
 
-t says that a lies over X: its image under p is the cell that o gives at η. It is not automatic. For p = 1 on a one-object groupoid with group ℤ, a can be any of ℤ many cells, so without t Fib(X) is again not a property (`reviews/descent-from-algebras-check-2026-12-23.md`, point 1).
+t says that a lies over X: its image under p is the cell that o gives at η, followed by the β-cell β : cod ∘ η ≡ p of the cotensor (`reviews/descent-from-algebras-second-reading-2026-12-23.md`, r1). It is not automatic. For p = 1 on a one-object groupoid with group ℤ, a can be any of ℤ many cells, so without t Fib(X) is again not a property (`reviews/descent-from-algebras-check-2026-12-23.md`, point 1).
 
 ρ : 1_{TE} ⇒ η ∘ α is the cell T α applied to the connection square δ : T η ⇒ η T, corrected by a. α · ρ is its whisker, a cell α ⇒ α ∘ η ∘ α ≅ α.
 
@@ -62,7 +62,7 @@ T_b h : T E → T E′ is h ×_b [⟦D¹⟧, b], formed with s. α′ · T_b h �
 
 - *Why the canonical cell.* The comparison is given by the structure, and j says it is invertible, so being a map of fibrations is a property of h. A free cell h ∘ α ≡ α′ ∘ T_b h would again be data.
 - *Naturality included.* `cocart-as-comma-algebras.md` §2.6 asks that the comparison be invertible *as a cell*, naturality cells included. Inv of a cell between maps T E → E′ is exactly that: its naturality components are invertible by whiskering (chapter 3 §3.3). The weaker condition, invertible at objects only, is not expressible here. So the mistake that section warns against cannot be made. This replaces DistPres.
-- *Cells between maps of fibrations.* A k-cell between maps of fibrations E → E′ is a map of fibrations E → E′^{Dᵏ}, where E′^{Dᵏ} := [⟦Dᵏ⟧, E′] → [⟦Dᵏ⟧, X′] is the fibration with α taken pointwise. So the condition is the same Inv as for maps. A free equation cell would be data, and the cylinder construction applied to the telescope would give it, so that is not used. DJ-uni_L's uniqueness (§2.5) holds among these cells only.
+- *Cells between maps of fibrations.* A k-cell between maps of fibrations E → E′ over the same map b : X → X′ is a map of fibrations E → V_k(E′) over X, where V_k(E′) := X′ ×_{[⟦Dᵏ⟧, X′]} [⟦Dᵏ⟧, E′] is the vertical cotensor: cells of E′ that lie over identity cells of X′, with α taken pointwise. The form [⟦Dᵏ⟧, E′] → [⟦Dᵏ⟧, X′] is not used, because α pointwise there would need two Gray orientations to agree (second reading, r2). A cell over a cell β of the base is a vertical cell composed with the transport of h along β (§2.2). So the condition is the same Inv as for maps. A free equation cell would be data, so it is not used. DJ-uni_L's uniqueness (§2.5) holds among these cells only.
 
 ## 2. What is derived
 
@@ -178,7 +178,9 @@ The results are:
 
 **h is arbitrary.** By straightening, a fibration over S ⊗ ⟦D¹⟧ is a lax transformation between the two straightened functors, in the orientation of the Gray cylinder. Lax transformations correspond to arbitrary maps over S, with no condition on cocartesian cells (Gepner–Heine arXiv:2608.02592, the lax functoriality of the free fibration; Haugseng–Hebestreit–Linskens–Nuiten for (∞,1)). The orientation of ⊗ must be checked against that correspondence. This is item 1 of §4. `pushout-homs-operation.md` §6.1 needs an arbitrary h: it glues along the diagonal Y → Y × Y, which does not preserve lifts.
 
-**Levels k ≥ 1, for both operations.** These are the same operations one level up. Maps between glued fibrations are glued from maps of fibrations between the pieces that commute with e (resp. h) up to an invertible cell, also for (DESC-lax), by the counterexample of `dj-over-l.md` §11.4. Cells are glued in the same way, as maps into E′^{Dᵏ}. The lift of an invertible datum is invertible. As in (LIFT), uniqueness is derived: two glued fibrations with the same pieces are joined by gluing the identity.
+**Levels k ≥ 1, for both operations.** They hold for **any** two fibrations F, F′ over the glued base, not only glued ones (`reviews/homs-of-glued-objects-check-2026-12-23.md`, H1). A map F → F′ is given by maps of fibrations between the restrictions that commute with e (resp. with the transports along the generating arrow) up to an invertible cell. The invertible cell is required also for (DESC-lax), because of the counterexample in `dj-over-l.md` §11.4. Cells are glued in the same way, as maps into the vertical cotensor. Encode–decode for ΩS¹ ≃ ℤ maps the glued family to s ↓ C, which is not given as glued, so it needs this generality. That every fibration is the glue of its restrictions follows by lifting the identity.
+
+**Cartesian fibrations (H6).** (COLL′) also uses descent for cartesian fibrations. The duality that reverses cells of every dimension keeps the order of the factors of ⊗. Its images (DESC-po)ᶜᵒ and (DESC-lax)ᶜᵒ, with T E := X ↓ p, are assumed with the same arities. Soundness carries over.
 
 **The general row follows** [sketch]. colim^μ_Γ[γ] is built by attaching the variables of Γ in order. Attaching a labelled (pseudo) cell is a pushout along ∂Dⁿ × X → Dⁿ × X, which is (DESC-po). Attaching an unlabelled cell is a Gray cylinder followed by a pushout along its ends, which is (DESC-lax) then (DESC-po). So the old DESC₀ is iterated use of the two operations, and the old DESC_{k+1} is iterated use of their levels. The induction has to be written out. In particular, the compatibility at each attaching map must be the restriction of the data already glued.
 
@@ -220,13 +222,13 @@ The derivations are the old ones (chapter 9 §§9.2, 9.4, 9.5 before the removal
 - **Soundness in Cat_ω.**
   - *(DESC-po).* By straightening (Gepner–Heine arXiv:2608.02592, which 2607.18418 only announces; Loubaton arXiv:2406.05425 Thm 3.2.2.24), Fib(S) ≃ Fun(S, Cat_ω), and Fun(–, Cat_ω) sends pushouts to pullbacks. Citation level.
   - *(DESC-lax).* Fun(S ⊗ ⟦D¹⟧, Cat_ω) is the category of lax transformations, in one orientation, and these correspond to arbitrary maps over S between the unstraightened fibrations. Citation level for (∞,1); for (∞,ω) this rests on the lax functoriality of the free fibration and is a sketch.
-  - *Levels k ≥ 1* take maps of fibrations, that is, pseudo-morphisms. The counterexample of `dj-over-l.md` §11.4 (gluing all maps at partial μ is false) is about maps that do not commute with α, so it does not apply.
+  - *Levels k ≥ 1* take maps of fibrations that commute with e (resp. h) up to an invertible cell, which §3.2 requires because of the counterexample of `dj-over-l.md` §11.4.
 - **Review** (`reviews/descent-from-algebras-check-2026-12-23.md`, of the first version): the plan works and §2 holds, with the entry t and the associativity lemma added. Its point 2 (an unlabelled arrow takes any map over γ f) is what (DESC-lax) now says. Its point 3 is the definition of cells above. The lemma and point 3 need a second reader. Its open question is whether the cylinder instance is derivable, which would leave only (DESC-po).
 - **To check:**
   1. the orientation of [⟦D¹⟧, X] against Gepner–Heine's oriented pullback (`cocart-as-comma-algebras.md` §3, "What to check" 1);
   2. the definition with i in place of m (§1), and i_{qp} in §2.4;
   3. uniqueness at higher k in §2.2;
-  4. the orientation of S ⊗ ⟦D¹⟧ in (DESC-lax) against the lax transformations that arbitrary maps give;
+  4. *orientation, pinned down:* a map h : E₀ → E₁ over S gives, at s : x → y, the cell F₁(s) ∘ h_x ⇒ h_y ∘ F₀(s) (factor h of the lift of s through the lift of s at h e). The kernel's cells between maps are lax with naturality χ : (f◁θ);(s▷F₁) → (s▷F₀);(f′◁θ) (spec §2.1), which is F₁(s) ∘ θ_x ⇒ θ_y ∘ F₀(s) in functional order. These agree, so (DESC-lax) glues over S ⊗ ⟦D¹⟧ in the kernel's convention, with transport covariant in 2-cells of the base (§2.3 (ii) of `cocart-as-comma-algebras.md`). This rests on item 1 (the lax comma has the orientation φ : g f ⇒ f′ · p u). If item 1 comes out the other way, both conventions flip together;
   5. the induction from the two operations to the general row (§3.2);
   6. whether (DESC-lax) gives (coll), or (coll) gives (DESC-lax).
 - **Open, not covered by the row:** (DESC-tr), descent along truncation, and fibrewise localisation (LOC-fib).

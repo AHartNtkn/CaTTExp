@@ -10,7 +10,7 @@
 | Encode–decode: homs out of a family of sources are a fibration with the free property | §2 | checked |
 | Homs of an object glued from a graph are an initial model | §3 | checked |
 | Lemma S: a stage of an initial model over ℕ is the initial model of its own entries | §3.1 | argument level, **checked** (`reviews/lemma-s-check-2026-12-23.md`; two precisions added) |
-| ΩS¹ ≃ ℤ, as groups | §4.1 | checked |
+| ΩS¹ ≃ ℤ, as groups | §4.1 | checked; in Rocq as an equivalence of objects |
 | Free groups, paths, suspensions, pasting diagrams are n-categories, free categories on graphs | §§4.2–4.5, 4.8 | checked |
 | Coproducts are disjoint; ℕ, ℤ, Bool are sets; 0 ≠ 1 | §§4.6–4.7 | checked |
 | Quotients of sets are effective, for decidable and for all relations | §§4.9–4.10 | checked (4.10 with the check's repairs) |
@@ -135,6 +135,14 @@ S¹ := μ(X; x : ⊤ → X; ℓ : x ≡ x), which is ⊤ ⊔_{⊤⊔⊤} ⊤, an
 7. *Composition is addition.* For a loop v, let v_* : ℤ → ℤ be transport in E. The cell s s ≡ s s makes s a map of fibrations E → E, and maps of fibrations commute with transport. So v_* s ≡ s v_*. By initiality v_* is n ↦ n + v_*(z), with + defined by recursion. Hence encode(v ∘ u) = encode u + encode v, and the equivalence is one of groups. ∎
 
 *Used:* (DESC) at ≡, levels 0–2; the free fibration and DJ-uni_L; INIT for ℤ. Not used: universality, the case →, any universe, "ℤ is a set" (a corollary). *Cross-check through universality:* by §5 the total space of E is coeq(1, s) on ℤ, the line, which is contractible by induction on ℤ. x ↓ S¹ is contractible by the connection cell, since S¹ is a groupoid. So encode is an equivalence of total spaces, and base change along x gives the same map ℓⁿ ↦ n.
+
+*In Rocq* (`rocq/Core/CircleLoops.v`, `loops_of_the_circle`): a cell ℤ ≡ ⊤ ×_{S¹} ⊤ in the empty context, by the cross-check above and not by steps 1–7. That it is one of groups is not included, nor which loop the successor goes to.
+1. By (effective), E is ℤ ⊔_U ℤ with U = ℤ ×_⊤ (⊤ ⊔ ⊤), glued along up, leg : U → ℤ, which are 1, 1 at one point and 1, s at the other. Its fibre over the base point x is ℤ.
+2. Let z′ := z ; ι_B : ⊤ → E. The cell of E gives ι_C ≡ ι_B at the first point, and then s ; ι_B ≡ ι_B at the second. The constant map ! ; z′ : ℤ → E also has s ; ! ; z′ ≡ ! ; z′. The two maps agree at 0, so b : ι_B ≡ ! ; z′ by the uniqueness of maps out of ℤ, and b commutes with the two cells for s.
+3. So 1 and ! ; z′ : E → E agree on both pieces. They agree over U if two cells between maps out of U are equal. That can be tested at the two points of ⊤ ⊔ ⊤, by the rule for last structures ∀. At the first point it holds by the choice of ι_C ≡ ! ; z′, and at the second it is that b commutes with s. Hence ! ; z′ ≡ 1, and E ≡ ⊤.
+4. The base change of E → S¹ along x : ⊤ → S¹ is ℤ by 1, and it is ⊤ ×_{S¹} ⊤ by 3, since z′ followed by E → S¹ is x.
+
+This uses that s has a left and a right inverse twice: for the family, and in 2, where cells s ; a ≡ s ; b are cells a ≡ b. Neither (universal) nor "S¹ is a groupoid" is used.
 
 *The directed circle.* For ⟦(x, l : x → x)⟧ with l unlabelled, glue (ℕ, succ) by (DESC) at → over ⊤ and at ≡ for its ends. The same steps give Hom(x, x) ≃ ℕ.
 

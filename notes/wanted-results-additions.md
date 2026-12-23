@@ -41,7 +41,7 @@
 
 | Result | Example | Answer |
 |---|---|---|
-| The category of finite sets; the category of the fibres of a given family | the simplex category | **Yes**, `directed-classifier.md` |
+| The category of finite sets; the category of the fibres of a given family | the simplex category | **Yes**, `directed-classifier.md`; for the simplex category take the (∞,1)-core |
 | Functors C → (small sets) are families over C | representations of a group on finite sets | **Yes**, the same, §3 |
 | Limits and colimits of such functors are computed at each object | | **Yes** for limits. For colimits: the family has to be closed under them, and then §3 of the first note applies |
 | Every functor into small sets is a colimit of representables | | **Yes** in the form "a family with groupoid fibres is a localisation of a comma", `standard-results-written-out.md` §8 |

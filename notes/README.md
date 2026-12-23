@@ -113,7 +113,12 @@ Read in this order. The first five are the present rules and what follows from t
 - [wanted-results-literature-compared.md](wanted-results-literature-compared.md): each of those rows against the kernel, and the rows that use something that was given up (S125, unread).
 - [literature-rows-written-out.md](literature-rows-written-out.md): the free ω-equivalence as a first structure with finitely many entries, lax functors out of any category, a category from its sets of arrows, Quillen's Theorems A and B (S125, unread).
 - [joined-cells-and-orientals.md](joined-cells-and-orientals.md): any two parallel cells of the free ω-equivalence are merely joined; the orientals as one family over Δ, and one classifier of normalised lax functors for targets of every dimension (S125, unread)
+<<<<<<< HEAD
+- [remaining-literature-rows.md](remaining-literature-rows.md): the literature rows that were unknown and unowned: adjoint functor theorem, normalisation, composition of lax functors, finality, Karoubi envelope, centres, and what stops the others (S125, unread)
+- [stable-dold-kan.md](stable-dold-kan.md): simplicial objects of a stable category are its filtered objects, for all dimensions at once (S125, unread)
+=======
 - [remaining-literature-rows.md](remaining-literature-rows.md): the literature rows that were unknown and unowned: adjoint functor theorem, normalisation, composition of lax functors, finality, Karoubi envelope, centres, and what stops the others (S125; §§1 and 5 [read](reviews/remaining-literature-rows-check-1-and-5-2026-12-23.md), the rest unread)
+>>>>>>> bf3fd5592c9cee1dea243236968b0fc83c48fb1f
 - [rules-from-wanted-results.md](rules-from-wanted-results.md): **the smallest rule set chosen from the wanted results, and every item of the sheet that it does not have**: derivable, unneeded, or needed for a named result (S109; unchecked).
 - [what-could-still-go.md](what-could-still-go.md): an audit of the sheet after the changes of 2026-12-23: (A1) is a case of (shape), the core needs no nested sources, one groupoid datum, and descent as two comparisons (S109; unchecked).
 - [img-is-independent.md](img-is-independent.md): (img) does not follow from the other rules: in the ω-categories where idempotents split all of them hold, and a full image gains the retracts of its objects (S109; unread).

@@ -24,6 +24,7 @@
 
 pub mod adapter;
 pub mod desc;
+pub mod first;
 
 use crate::check::Checker;
 use crate::elab::{Def, Elab};
@@ -80,6 +81,9 @@ impl<'a> Canon<'a> {
     }
 
     fn eval_raw(&mut self, t: TmId) -> R<(TmId, Option<TmId>)> {
+        if let Some(r) = self.eval_comp(t)? {
+            return Ok(r);
+        }
         let (args, name, explicit, prim) = match adapter::view(&self.el.ck, t) {
             View::Var | View::Other => return Ok((t, None)),
             View::Coh(h, a) => match self.coh_name(h) {

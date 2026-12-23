@@ -1,0 +1,28 @@
+(* Core/SortedWords.v in small dimensions, in the table of ContractExamples.v *)
+From Stdlib Require Import Arith.PeanoNat Bool.Bool Lists.List.
+From CaTTExp Require Import Core.Syntax Core.Typing Core.Contract Core.SortedWords Core.ContractExamples.
+Import ListNotations.
+Local Abbreviation K := name.
+
+(* The sorts m and the dimensions k < p, q ≤ n of the composites whose type has a level ≡.
+   One of p, q is k + 1. *)
+Definition cases n : list (nat * nat * nat * nat) := let d := seq 0 (S n) in
+  flat_map (fun p => flat_map (fun q => flat_map (fun k =>
+    if (k <? p) && (k <? q) && ((p =? S k) || (q =? S k)) then map (fun m => (m, k, p, q)) (seq 1 (Nat.max p q)) else []) d) d) d.
+Definition in_every n (f : nat -> nat -> nat -> nat -> bool) := forallb (fun c => let '(m, k, p, q) := c in f m k p q) (cases n).
+Example how_many : length (cases 4) = 50. Proof. reflexivity. Qed.
+(* The kernel accepts each generic composite. *)
+Example all_accepted : in_every 4 (fun m k p q => accepted (glued m k p q) (glued_type rule_ m k p q)) = true.
+Proof. vm_compute. reflexivity. Qed.
+
+(* (i≡): for a composite c of type ≡ between arrows, |c| is joined to the composite of the
+   arrows of its factors. So |c · d| ≡ |c| ; |d|, and |·| commutes with whiskers. The two have literally the same type. *)
+Definition top_arrows n (G : Ctx K) : Sub K := arguments (map (fun i => match lookup G i with
+  | Some (eqv B a b) => if S (dim B) =? n then arrow_of rule_ B a b (var i) else var i | _ => var i end) (seq 0 (len G))).
+Definition bar_law k p q : bool := let n := Nat.max p q in let G := glued n k p q in let s := top_arrows n G in
+  match glued_type rule_ n k p q with
+  | eqv B a b => eqb_ty K name_eqb (subst_ty (glued_type rule_ (S n) k p q) s) (arr B a b) &&
+      accepted G (eqv (arr B a b) (arrow_of rule_ B a b (composite rule_ n k p q (ids (len G)))) (composite rule_ (S n) k p q s))
+  | _ => false end.
+Example bar_accepted : in_every 3 (fun m k p q => bar_law k p q) = true.
+Proof. vm_compute. reflexivity. Qed.

@@ -11,7 +11,7 @@ Local Abbreviation v := (@var K).
 Section Examples.
 (* Any condition on indices, and no value in V_∞ *)
 Context (comparable : K -> Data K -> Data K -> Prop) (comparable_refl : forall k ix, comparable k ix ix).
-Local Abbreviation surface := (surface K T comparable (fun _ _ _ => False)).
+Local Abbreviation surface := (surface K T comparable (fun _ _ _ => False) E.rule_).
 Local Abbreviation approx := (approx K T surface comparable).
 
 Definition G : Ctx K := E.ctx [star; star; E.o (v 0) (v 1)].
@@ -26,7 +26,7 @@ Lemma same_type : fst xf = fst f. Proof. reflexivity. Qed.
 Lemma unit_clause : surface (snd xf) (snd f).
 Proof.
   rewrite <- (proj1 (proj2 (subst_ids 3)) (snd xf)), <- (proj1 (proj2 (subst_ids 3)) (snd f)).
-  apply surface_fixed. apply (clause_word _ _ _ _ _ G); [|reflexivity]. unfold equal_over.
+  apply surface_fixed. apply (clause_word _ _ _ _ _ _ G); [|reflexivity]. unfold equal_over.
   assert (at_x : C.W.word (C.W.variable (C.in_ctx G)) (C.in_cell x)) by (apply C.W.word_atom; exists 0; split; reflexivity).
   assert (at_f : C.W.word (C.W.variable (C.in_ctx G)) (C.in_cell f)) by (apply C.W.word_atom; exists 2; split; reflexivity).
   assert (comp0 : C.W.composable 0 (C.W.one (C.in_cell x)) (C.in_cell f)) by (unfold C.W.composable; cbn; auto).
@@ -47,7 +47,7 @@ Definition unitor : Tm K := coh G (arr (E.o (v 0) (v 1)) (snd xf) (snd f)) (ids 
 Example unitor_trivial : surface unitor (snd (C.one xf)).
 Proof.
   apply surface_fixed. rewrite <- (proj1 (proj2 (subst_ids 3)) (snd (C.one xf))).
-  apply (clause_unit K T _ _ _ G (E.o (v 0) (v 1)) (snd xf) (snd f) (ids 3)); [|exact unit_law|reflexivity].
+  apply (clause_unit K T _ _ _ _ G (E.o (v 0) (v 1)) (snd xf) (snd f) (ids 3)); [|exact unit_law|reflexivity].
   constructor. refine (snd (checks_sound K T 40 G _ _ _)). vm_compute. reflexivity.
 Qed.
 (* T_≈ types more than T: the identity of f has the type 1_x ; f → f there. *)

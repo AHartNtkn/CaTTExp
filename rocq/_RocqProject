@@ -138,6 +138,7 @@ Core/Syntax.v
 Core/Typing.v
 Core/Subst.v
 Core/SurfaceTheory.v
+Core/SortedWords.v
 Core/SurfaceClauses.v
 Core/IndexNormal.v
 Core/Cells.v
@@ -176,6 +177,8 @@ Core/ContractEvery.v
 Core/ContractExamples.v
 Core/WordsExamples.v
 Core/SurfaceExamples.v
+Core/SortedWordsExamples.v
+Core/SortedClausesExamples.v
 Core/ImgCells.v
 Core/ImgCellsExamples.v
 Core/DagExamples.v

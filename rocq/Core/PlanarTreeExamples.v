@@ -211,3 +211,43 @@ Proof. vm_compute. reflexivity. Qed.
 Definition square_eqv : Ty K := eqv sq_base way2 way1.
 Example square_eqv_refused : accepts Sq (c_ Sq square_eqv) square_eqv = false.
 Proof. vm_compute. reflexivity. Qed.
+
+(* A cell at each of two vertices, the root and a nullary leaf below it
+   ([leaf_case] with a root group). X Z = 0 1, m m' : (X ▸ Z) (2, 3),
+   α : m ⇒ m' (4), p p' : ( ▸ X) (5, 6), a : p ⇒ p' (7). Curried, Θ′ is
+   u →p,p'→ X →m̂,m̂'→ Z with a and α, a globular context; with directed cells
+   the two whiskered composites are joined by the interchanger, one way. *)
+Definition Dmp : Ctx K := extend (extend (stars 2) (hom [0] 1)) (hom [] 0).
+Definition mp x y := cs Dmp (hom [] 1) [var 0; var 1; var x; var y].
+(* a ▹ m : m ∘ p ⇒ m ∘ p' *)
+Definition Da : Ctx K := extend (extend (extend (extend (stars 2) (hom [0] 1)) (hom [] 0)) (hom [] 0)) (arr (hom [] 0) (var 3) (var 4)).
+Definition Ta : Ty K := arr (hom [] 1) (mp 2 3) (mp 2 4).
+Definition wa m x x' a := cs Da Ta [var 0; var 1; var m; var x; var x'; var a].
+(* p ◃ α : m ∘ p ⇒ m' ∘ p *)
+Definition Dal : Ctx K := extend (extend (extend (extend (stars 2) (hom [0] 1)) (hom [0] 1)) (arr (hom [0] 1) (var 2) (var 3))) (hom [] 0).
+Definition Tal : Ty K := arr (hom [] 1) (mp 2 5) (mp 3 5).
+Definition wal m m' al x := cs Dal Tal [var 0; var 1; var m; var m'; var al; var x].
+Example cell_at_leaf_under_root : accepts Da (c_ Da Ta) Ta = true.
+Proof. vm_compute. reflexivity. Qed.
+Example cell_at_root_over_leaf : accepts Dal (c_ Dal Tal) Tal = true.
+Proof. vm_compute. reflexivity. Qed.
+Definition RL : Ctx K := extend (extend (extend (extend (extend (extend (stars 2) (hom [0] 1)) (hom [0] 1))
+  (arr (hom [0] 1) (var 2) (var 3))) (hom [] 0)) (hom [] 0)) (arr (hom [] 0) (var 5) (var 6)).
+Definition rl_base : Ty K := arr (hom [] 1) (mp 2 5) (mp 3 6).
+(* (p ◃ α) ; (a ▹ m')  ⇛  (a ▹ m) ; (p' ◃ α) *)
+Definition rl_way2 := then_ (hom [] 1) (mp 2 5) (mp 3 5) (mp 3 6) (wal 2 3 4 5) (wa 3 5 6 7).
+Definition rl_way1 := then_ (hom [] 1) (mp 2 5) (mp 2 6) (mp 3 6) (wa 2 5 6 7) (wal 2 3 4 6).
+Definition root_leaf : Ty K := arr rl_base rl_way2 rl_way1.
+Example root_leaf_control : ty_ok RL root_leaf = true.
+Proof. vm_compute. reflexivity. Qed.
+Example root_and_leaf : accepts RL (c_ RL root_leaf) root_leaf = true.
+Proof. vm_compute. reflexivity. Qed.
+(* lax: not the other way, not as ≡, and no single cell m ∘ p ⇒ m' ∘ p' *)
+Definition root_leaf_back : Ty K := arr rl_base rl_way1 rl_way2.
+Example root_leaf_back_refused : accepts RL (c_ RL root_leaf_back) root_leaf_back = false.
+Proof. vm_compute. reflexivity. Qed.
+Definition root_leaf_eqv : Ty K := eqv rl_base rl_way2 rl_way1.
+Example root_leaf_eqv_refused : accepts RL (c_ RL root_leaf_eqv) root_leaf_eqv = false.
+Proof. vm_compute. reflexivity. Qed.
+Example root_leaf_composite_refused : accepts RL (c_ RL rl_base) rl_base = false.
+Proof. vm_compute. reflexivity. Qed.

@@ -76,8 +76,8 @@
    Every row's result is checked as a type (Typing.v, `given`), so the examples
    also check that each C_e is the type of (nat) at the prefix.
 
-   Not yet here: cells between maps with a list source (they need the gap of a cell,
-   S127), sources and targets other than X and
+   Not yet here: levels of → over a list source (a cell in the gap of a slot, S127; cells
+   of type ≡ there are in), sources and targets other than X and
    K (μΔ′, ∀Δ′, so limits and cotensors; the linear N ×_P X), the grpd_k datum
    on a carrier of a last signature, opaque definitions as carriers or sources,
    structures in
@@ -332,8 +332,8 @@ Definition covariant_ends (ext : bool) q (E : Ctx K) (Sr Tg : Tm K) : bool :=
 (* A source that is a list ⟪S₁ … Sₙ⟫, n ≥ 2, of Core/Multimap.v: an entry (S₁, …, Sₙ ▸ T) with
    several inputs, read left to right (the first gap is before S₁). Each Sᵢ is a carrier or an
    object over Γ. For first every place is open; for last exactly one is a carrier and the others
-   are fixed (spec/kernel-summary.md §6, last entry (K⃗, X, K⃗′ ▸ F)). Only operations have such
-   a source here, not yet cells. *)
+   are fixed (spec/kernel-summary.md §6, last entry (K⃗, X, K⃗′ ▸ F)). Operations have such a
+   source, and cells whose levels are all of type ≡ ([cell_source_ok]). *)
 Fixpoint all_parts q (E : Ctx K) (ts : list (Tm K)) : option (list part) :=
   match ts with
   | [] => Some []
@@ -630,7 +630,9 @@ Definition llvl (ps : list part) (k : nat) : Ty K * (Tm K -> Tm K) :=
   elvl (lslots n) (arr star (lgen n (map var (seq 0 n))) (var (3 * n))) (arr star (lgen n (lsrc ps)) (var (3 * n)))
     (fun t => lpre (gparts ps) (lsrc ps) (map var (seq 0 n)) (fun i => var (2 * n + i)) (var (3 * n)) t) k.
 (* The slots at the arguments: sa over σ, sb_ over τ, hm the maps at the carriers. A slot
-   that holds an object over Γ is read over σ on both sides (it is the same object over τ). *)
+   that holds an object over Γ is read over σ on both sides: it is the same object over τ,
+   since every caller passes σ and τ that agree on Γ (and a row that did not would not be
+   typed, Typing.v `given`). *)
 Definition linst (ps : list part) (sa sb_ : list (Tm K)) (hm : nat -> Tm K) (Z : Tm K) : list (Tm K) :=
   let n := length ps in
   map (fun i => match nth i ps p_const with p_sort _ => nth i sb_ (var 0) | _ => nth i sa (var 0) end) (seq 0 n)

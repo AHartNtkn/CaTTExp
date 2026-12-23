@@ -285,3 +285,24 @@ Applied after checking each point.
 - **Other fixes:** the citation (pruning is a pasting context by construction, and Lemma 11 gives the factorisation), faces of composite words, an idempotent mgu, "prove also that π is well typed", and notation.
 
 The prompt is now frozen.
+
+### 4.11 An ordering fault in the frozen prompt, found by Anthony (2026-12-23)
+
+**The fault.** The target was "the kept variables, with substituted types", in the order of P. An idempotent mgu may keep the **later** of two identified variables. Then an earlier declaration refers to a later variable. On a, b, f : a → b, c, g : b → c, an mgu that identifies b with c and keeps c gives f : a → c before c. So "π is well typed" was false as worded for a valid mgu, and Q2 and Q2′ inherited this.
+
+**The repair.** Take the mgu that keeps the first variable of P in each class. This is a renaming, so no unifier is lost. P//C uses the same representatives and order.
+
+**Why this alone gives an ordered context, when π is well typed.** A well-typed degenerate term has equal source and target, and its variables are those of its source. By induction on the head:
+- id(t) has type t → t;
+- a composite of two degenerate cells along their top cut has the common face as its middle, and that face equals both ends;
+- a higher composite's faces are composites of the arguments' faces;
+- a whiskering d ∗_k u, with d degenerate, has u inside its faces.
+
+So, going along P, each π(x) and each substituted type mentions only representatives of earlier variables:
+- an identified x goes to the first variable of its class;
+- a collapsed x goes to a degenerate term whose variables are those of π applied to its source, which is earlier than x;
+- a kept x has faces that are earlier.
+
+So no reordering by dependency is needed. Q1's "prove that π is well typed" and Q2 now read correctly, and so does Q2′, whose retract form presupposes this. The dimension-1 statement, p_C and P//C read correctly with the same choice.
+
+**What the scripts tested.** `unifenum_lib.unify` keeps whichever variable Robinson's algorithm keeps. `hunt.py` and `pastecheck.py` test whether the kept variables form a pasting **globular set**: faces are variables, plus the line and segment structure. They do not check declaration order. So they tested the target up to renaming and reordering. That is invariant under the renaming above, so the results stand for the repaired statement.

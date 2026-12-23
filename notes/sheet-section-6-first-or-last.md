@@ -1,6 +1,6 @@
 # Draft: section 6 of the kernel sheet with one rule, the first or the last structure
 
-*2026-12-23, ledger E34. By "Rewrite the kernel summary sheet", from `rules-from-wanted-results.md` §§6–6.4 and `ad-hoc-primitives.md` §2.3. It would replace the binder ∀Δ.Φ. It goes into the spec after "Review the conservativity reduction proof" and "Prove SUB's binder laws" have read the design. **Unchecked.** Signatures, cones, sources over the apex, the core and the full image are on the sheet already (`spec/kernel-summary.md` §6), and the draft takes them from there. An earlier version, with two separate rules and no naturality clause, is in the history of this file. Below the line is the text, and after it what has to be checked.*
+*2026-12-23, ledger E34. By "Rewrite the kernel summary sheet", for the design of `ad-hoc-primitives.md` §2.3, which comes from `rules-from-wanted-results.md` §§6–6.4. It would replace the binder ∀Δ.Φ. It goes into the spec when the five checks listed at the end of `ad-hoc-primitives.md` §2.3 are done. **Unchecked.** Signatures, cones, sources over the apex, the core and the full image are on the sheet already (`spec/kernel-summary.md` §6), and the draft takes them from there. An earlier version, with two separate rules and no naturality clause, is in the history of this file. Below the line is the text, and after it what has to be checked.*
 
 ---
 
@@ -41,12 +41,14 @@ for each operation, and for each cell r a cell of type ≡ between σ_r and τ_r
 (unit)                                                ⟹   [υ] ≡ 1,  as morphisms
 (nat)      Γ, Σ ⊢ c : (S₁, …, Sₙ ▸ T), or a cell between such terms,   h : σ → τ a morphism
                                                       ⟹   c[σ] ; T(h) ≡ (S₁(h), …, Sₙ(h)) ; c[τ],   and one level up for a cell
+(nat-β)    the cell of (nat) for c at [υ]             ≡   the cell that (unit) gives, from c[υ] ; T([υ]) ≡ c[υ] ≡ S([υ]) ; c[υ]
 ```
-In (nat), S and T are expressions on which a morphism acts, and c is any term. It may contain opaque definitions, or pass through objects on which h does not act.
+In (nat), S and T are expressions on which a morphism acts, and c is any term. It may contain opaque definitions, or pass through objects on which h does not act. (nat-β) fixes which cell (nat) gives, as (coh-β) does for the coherence rule. In particular (nat) at an entry d of Σ gives the cell h_d.
 
 *Derived.*
 - **Uniqueness.** Any two morphisms h, h′ : υ → σ (first), or σ → υ (last), are ≡. *Proof:* [–] is a term over the variable structure. For the direction *first*, (nat) gives [υ] ; h ≡ [σ], and [υ] ≡ 1. For *last*, h ; [υ] ≡ [σ].
 - **Change of structure.** [σ] ; h ≡ [τ] for h : σ → τ (first), and h ; [τ] ≡ [σ] (last).
+- **Composites.** The cell of (nat) at f ; h is the composite of those at f and at h, and T(f) ; T(h) ≡ T(f ; h).
 - **Terms over a variable structure.** For c : W → T over Γ, Σ with W over Γ and the direction *first*, Λc := c[υ] : W → T(U) satisfies Λc ; T([σ]) ≡ c[σ], and it is the only one. So U_Σ is the limit of the carriers of all structures.
 
 **Notation.** For the direction *first*: μΣ := U_Σ is the initial model, η := υ, rec_σ := [σ]. For *last*: ∀Φ := U_Φ is the limit of the cone Φ, π := υ, and Λc := [c], with π ∘ Λc ≡ c.
@@ -64,12 +66,14 @@ Core(Y)    ∀(e : |W| → Y)                                 |W|        μ(X, �
 
 ### Cells
 
-The rule speaks about maps. For directed cells between maps into a limit, and out of an initial model, either the present rule (higher) stays, or
+The rule speaks about maps. Its consequences for directed cells between maps, in every dimension, follow from one rule about shapes, in place of (higher). Θ is a finite list of points and cells, of type → or ≡, whose boundaries are terms over the earlier ones.
 ```
 (shape)    ϑ a Θ-diagram in the multimaps (A, –, B ▸ T)     ⟹  rec ϑ : (A, ⟦Θ⟧, B ▸ T),   (rec ϑ)|_Θ ≡ ϑ
            f : (A, ⟦Θ⟧, B ▸ T)                              ⟹  rec(f|_Θ) ≡ f
 ```
-is added and (higher) is derived. `brep-without-higher-cells.md` §2 decides.
+A *Θ-diagram* gives a multimap for each point and a cell for each cell, with the boundaries that these terms take on it.
+
+*Derived:* a k-cell of cones, or of structures, between two maps comes from a k-cell between the maps, unique up to ≡ (`brep-without-higher-cells.md` §2).
 
 ---
 
@@ -78,21 +82,33 @@ is added and (higher) is derived. `brep-without-higher-cells.md` §2 decides.
 | | Binder ∀Δ.Φ | First or last structure |
 |---|---|---|
 | Object | a cone Φ inside a variable model of Δ | one signature with a direction |
-| Clauses | form, leg, cone, intro, β, uniqueness | form, lift, unit, nat |
-| Premises over a variable structure | intro, β, uniqueness | nat |
+| Clauses | form, leg, cone, intro, β, uniqueness | form, lift, unit, nat, nat-β |
+| Premises over a variable structure | intro, β, uniqueness | nat, nat-β |
 | ∀Δ.Φ with both parts | an instance | derived: T(μΔ) for T the limit of Φ (`signatures-reduced.md` §1) |
 | Coinductive objects | no | if targets of a *last* signature may contain the carrier |
 
-**Changes in other sections if it is adopted.** §1: the formers ∀, π, Λ, β, cone_h, u become U_Σ, υ, [σ], and the cells of (unit) and (nat). §10: the program that types a morphism serves both directions. Chapter 6 is the direction *last* and chapter 9 §9.3 the direction *first*. The derived cells (C1)–(C4) of chapter 9 are to be derived again from (unit) and (nat).
+**Changes in other sections if it is adopted.** §1: the formers ∀, π, Λ, β, cone_h, u become U_Σ, υ, [σ], and the cells of (unit), (nat) and (nat-β). §10: the program that types a morphism serves both directions. Chapter 6 is the direction *last* and chapter 9 §9.3 the direction *first*. The derived cells (C1)–(C4) of chapter 9 are to be derived again from (unit) and (nat).
+
+## The derivation of "Composites"
+
+*Argument level, unchecked.* Let c : S ▸ T be a term over Γ, Σ, and let Σ² be the signature of two composable morphisms f : ρ → σ, h : σ → τ of Σ.
+
+1. Σ² is a signature with the direction of Σ. Its new entries are the maps f_X, h_X and the cells of type ≡ of the two morphisms. The sources S(X) and the targets T(X′) of these cells are those of Σ.
+2. The first (or last) structure of Σ² is (υ, υ, υ; [υ], [υ]). A structure of Σ² gets its morphism from [ρ], [σ], [τ], and uniqueness for Σ supplies the cells.
+3. Over Σ² there are two cells of the same type: (nat) for c at f ; h, and the composite of (nat) at f and at h. They differ by a loop over Σ².
+4. At the structure of step 2 both are the cell that (unit) gives, by (nat-β), and [υ] ; [υ] ≡ [υ]. So the loop is trivial there.
+5. By (nat) for the loop, along the morphism of step 2, it is trivial at every structure.
+
+T(f) ; T(h) ≡ T(f ; h) at a limit T is the same argument for the legs of T, by recursion on the length of Σ and the size of T. So (nat-β) answers the question that an earlier version of this draft left open, whether the cells of (nat) agree with the ones constructed in `brep-without-higher-cells.md` §6: they do, since both are the cell of (unit) at υ.
+
+*To be checked in it:* step 2 as a statement about structures, in particular that the morphism from (υ, υ, υ; [υ], [υ]) has its cells at f and h; and for the direction *last*, that the entries of Σ² have linear sources when T is not linear. The cell of f at d has source S(X) and target T(X′), so T appears only in a target there.
 
 ## To be checked
 
-1. **(nat) for the direction *last*.** `theorem-r-proof.md` is written for *first*. If it fails, (nat) stays for *first*, uniqueness becomes a clause for *last*, and the rest is unchanged.
-2. **The type of a morphism uses naturality.** At a limit in T, and at the boundary of a cell r, the ends are moved by the naturality along h of the terms in them.
-   - No circle: these terms are over the entries before r. So (nat) is used for the part Σ′ of the signature before r, and the recursion is on the length of Σ. Hence no condition on these terms is needed. This differs from `rules-from-wanted-results.md` §6.4, which asks that they pass only through `lim` expressions.
-   - *But* T(f) ; T(h) ≡ T(f ; h) needs that the cells of (nat) at f ; h are the composites of those at f and at h, in every dimension. (nat) does not say so. For *first* there is a second construction of these cells, from Λ and β at an adjoined entry s : W → S, for which it is proved (`brep-without-higher-cells.md` §6, `reviews/lemma-n-check-2026-12-23.md`). Is that construction joined to the cell of (nat)? If not, either (nat) needs a clause for composites, or the type of a morphism should use the constructed cells. For *last* the dual construction adjoins an entry T(X) → W′, which is allowed only when T(X) is linear.
-   - With the condition of §6.4 the cells are given by recursion on the term, and the question does not come up. So that condition is the safe version.
+The five checks of `ad-hoc-primitives.md` §2.3: (nat) for the last structure, (nat-β), the comparison with BREP, existence of last structures with entries that are cells, and canonicity. And for this text:
+
+1. **The type of a morphism uses naturality.** At a limit in T, and at the boundary of a cell r, the ends are moved by (nat) for the terms in them. These terms are over the entries before r, so (nat) is used for a shorter signature, and there is no circle. So for *first* no condition on these terms is needed. For *last* this depends on (nat) at the last structure.
+2. The derivation of "Composites" above.
 3. **Coherence of uniqueness.** That the space of morphisms υ → σ is contractible, and not only connected: a loop of morphisms is a morphism to the structure of loops on [⟦Sⁿ⟧, A] (first), or from the structure on W ⊗ ⟦Sⁿ⟧ (last).
 4. That [–] as an open term is a *morphism* over the variable structure, so that uniqueness gives a cell of morphisms: (nat) for the cells that make up [–].
 5. Natural maps S(W) → S′(W) on the side of the apex, in the formula for morphisms of cones.
-6. Whether targets of a *last* signature may contain the carrier: `wanted-results.md` should say whether coinductive objects are wanted.

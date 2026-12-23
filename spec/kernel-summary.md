@@ -95,7 +95,7 @@ Induction along c : a ≡ b, inverses, composites, and closure of invertibility 
 
 ## 5. Operation symbols and opaque definitions (ch. 1 §1.6)
 
-An operation symbol h has an arity context Γ_h, a type A_h and a decidable validity test. Its rule is (op). These are all of them: the two descent operations (DESC-po) and (DESC-lax) with their levels (§7), and the opaque definitions below. (The earlier symbols of descent and transport went with the fibration types, 2026-12-23; ledger S108.)
+An operation symbol h has an arity context Γ_h, a type A_h and a decidable validity test. Its rule is (op). These are all of them: the two directions of (full) (§6), the two descent operations (DESC-po) and (DESC-lax) with their levels (§7), and the opaque definitions below.
 
 A user cannot add an assumption to the signature. Assumptions are context variables. A user can add an **opaque definition**: a constant, possibly with parameters, whose type is checked once and whose body no rule can see. It is an operation symbol o. All that a rule can read about it is its arity Δ_o and its type B_o, which may mention earlier opaque definitions. A new body of the same type leaves every use of o valid. Data about o, such as its invertibility or an object datum, are exported as further opaque definitions.
 
@@ -180,7 +180,7 @@ Core(Y) := ∀().(e : |W| → Y),        ι := e ∘ η : Core(Y) → Y
 
 ### The full image (ch. 6 §6.8)
 
-FULL and (G-abs) were removed on 2026-12-23 (ledger E32). The full sub-object is an initial model, and one rule (full), two operation symbols (§5), says what its objects are.
+The full sub-object is an initial model, and one rule (full), two operation symbols (§5), says what its objects are.
 ```
 Img(g) := μ( X over L;  j : G → X over g;  d, d′ : (X × X) ×_{L×L} [⟦D¹⟧, L] → [⟦D¹⟧, X] over X × X,  c ∘ d ≡ 1,  d′ ∘ c ≡ 1 )
           for g : G → L, G grpd_1;   c is the comparison, so Img(g) → L is fully faithful
@@ -326,12 +326,12 @@ Core(Y) is the limit of §6, exported as an opaque definition (§5). It satisfie
 ```
 So every map W → Y that sends the arrows of W to invertible cells factors through Core(Y), essentially uniquely. For W a groupoid this is the definition. For a general W it uses (gen).
 
-### Lost with the fibration types (open, ledger S108)
+### Not derived (open, ledger S108)
 
-These were derived from the fibration types, (FIB-tr), (tr-lift) or descent, which are gone (§7). They are not derived now, and no rule or derivation may use them. Each wanted one is an open question in `notes/open-issues.md` (S108); `notes/without-fibration-types.md` sorts them by whether a finite notion of transport could give them back.
-- **Tests at points:** (GLB), cells tested at points and arrows; (EQ-pt), equivalences tested at points; (INV-pt); Lemma GM; cells over a groupoid; Theorem C (components at points). Their forms over the core return: (EQ-pt) over the core is (E′), and (INV-pt) over the core follows from it (§6, the full image). Their forms at a generic point ⊤ → W stay lost, and no wanted result needs them.
-- **Homs of a suspension.** (That Core(Y) is a groupoid, and the k-cores, are derived again, §6.)
-- **Gaps:** the source clause with the groupoid in the right block (Lemma A1), the target clause, use_k at every gap for k ≥ 2.
+No rule or derivation may use these. Each wanted one is an open question in `notes/open-issues.md` (S108).
+- **Tests at points:** (GLB), cells tested at points and arrows; (EQ-pt), equivalences tested at points; (INV-pt); Lemma GM; Theorem C (components at points). Over the core, (EQ-pt) is (E′), and (INV-pt) follows from it (§6, the full image). No wanted result needs the forms at a generic point ⊤ → W.
+- **Homs of a suspension.**
+- **Gaps:** the target clause, use_k at every gap for k ≥ 2.
 - **Transport and fibrations:** (tr-cc) and the comparison cells of transport; (transport) from an algebra on the lax comma; (DJ-cocart_L) and directed path induction (DJ-uni, DJ-sec, Lemmas D⁺, D⁻); (LOC-fib) and pushouts of fibrations.
 - **Descent:** descent for all maps, (DESC-tr), universal coproducts (U-⊔).
 - **h-levels:** (T-init), (T-hom-pt), (O-pd), (O-colim), (O-init-g).
@@ -349,5 +349,5 @@ From BREP and the rules of §8: ⊗, I, A\C, C/A and A\ᵐC with their universal
 ### Constructions
 
 - **From BREP:** limits, weighted limits, elements, homs, commas and cotensors (ch. 6); colimits, free objects, inductive and higher inductive objects, localisations and truncations (chs. 6, 7, 9); ⊗ and the closures (ch. 8); function sets A\ᵐB (ch. 9 §9.6).
-- **The directed universal property of μΔ.** Cells rec_N ⇒ h into a lax morphism h, one whose comparisons are invertible at the entries with a label and all of the lax orientation at the others (INIT-lax), and lax k-cells between model morphisms, are derived when Δ satisfies (PW): each operation whose source mentions X has a right-strong source and target (X, X-free, ×, F ⊗ X, pseudo limits, colimits; X, ⊤, pseudo limits), or is a cell of type ≡ between right-strong objects (its boundary maps passing only through right-strong objects), or has only sorts with `grpd_1` (over bases that have it, or with the cells read as vertical over a fixed base), or is an entry that `grpd_k` or `trunc n` on a sort unfolds to (ch. 9 §9.3).
+- **The directed universal property of μΔ.** Cells rec_N ⇒ h into a lax morphism h, one whose comparisons are invertible at chosen entries and all of the lax orientation at the others (INIT-lax), and lax k-cells between model morphisms, are derived when Δ satisfies (PW): each operation whose source mentions X has a right-strong source and target (X, X-free, ×, F ⊗ X, pseudo limits, colimits; X, ⊤, pseudo limits), or is a cell of type ≡ between right-strong objects (its boundary maps passing only through right-strong objects), or has only sorts with `grpd_1` (over bases that have it, or with the cells read as vertical over a fixed base), or is an entry that `grpd_k` or `trunc n` on a sort unfolds to (ch. 9 §9.3).
 - **As algorithms that produce kernel terms:** Gray tensors of contexts, cylinders, cones, cocones and transfor shapes (ch. 5), lax functors as substitutions into A^lax (ch. 9 §9.8), and the filler tactics (ch. 9 §9.9).

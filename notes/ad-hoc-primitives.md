@@ -77,7 +77,7 @@ If a use turns up, the statement to derive is the case p = q = 1: into an (∞,1
 *2026-12-23, argument level, unchecked.*
 
 **1. The binder of BREP (its §4.1).** *Revised 2026-12-23.* I had agreed to drop it, with two reasons that do not count: that its β is hard to prove sound, and that no listed result uses it at an open term. The first is a reason for having a rule. The question is taken up again in §2.3. What the search found stays useful:
-- In the present spec, β at an open term is used to build the operations and data of μΔ, and to type a model morphism: the terms s inside a signature have to be natural in the model (`sheet-section-6-two-forms.md`). With (nat) of §2.3 that cell is given for every s, and a signature needs no condition on the terms inside it.
+- In the present spec, β at an open term is used to build the operations and data of μΔ, and to type a model morphism: the terms s inside a signature have to be natural in the model (`sheet-section-6-first-or-last.md`). With (nat) of §2.3 that cell is given for every s, and a signature needs no condition on the terms inside it.
 - Uniqueness in every dimension needs no rule for cells (Prop. B.1, step 5 of `binder-representability.md`; `brep-without-higher-cells.md` §2 for limits).
 
 **2. One coherence rule (its §4.2). Agreed that it is one rule. The pattern may not be restricted to a plain pasting context.**

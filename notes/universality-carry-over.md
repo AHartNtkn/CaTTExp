@@ -46,3 +46,12 @@ N2 and N3 are then lemmas to prove in the new kernel:
 
 - **(coll) follows from (COLL).** For χ : A → I and f : A₁ → Y, the pushout A ⊔_{A₁} Y is K(L), with L the composite bimodule: glue (2)'s presentation along f. So H_C ≃ H_{K(L)} ≃ L by the second half of (COLL), which is (coll). So if N1 and N2 are in, (coll) is a lemma and should not be its own operation.
 - **(J2), the homs of a join (a general pushout).** Encode–decode glues a family of codes over the pushout, which needs only gluing objects ✓, and transports along paths ✓. Then it identifies the total space of that family with a pushout of total spaces, which is universality for a pseudo pushout. That is K §1, and so it needs **N1**, or all-map descent, which the new form leaves out. With objects plus invertible comparisons alone, (J2) does not go through. With N1 it does, and nothing else from K is needed for (J2).
+
+## 4. After the independent check of K (`reviews/universality-from-descent-kernel-check-2026-12-23.md`)
+
+How each finding stands in the new form:
+- **F4: §4 needs P ≃ K(H_P), i.e. (COLL′).** In the old kernel (COLL′) rested on FULL, (G-abs) and (EQ-pt). That is N2 above. In the new kernel (EQ-pt) is replaced by (E′) ⟺ (gen) (`core-and-points-operations.md` §2A), and FULL by (img). So N2 must be re-proved from N1, (gen) and the finite-pushout localisation. **Owner: this thread.** It is the next item after N3.
+- **F5: Lemma N is a Dist certificate with a test at points.** In the new form it is replaced: N_λ(z) is α applied to a naturality cell of p ↓ X built from N_u(z), and α preserves invertible cells (§1 table). No test at points is used.
+- **The lifting fact (5), and F3 (Dist is closed under composites).** Both follow from `alpha-lift-cocartesian.md`: the Lemma for (5), and its §3 for composites. With that, no Dist type is needed.
+- **F6: ΣDⁿ as the quotient of the Gray cylinder (K §6).** The Steiner computation of `reviews/core-and-points-operations-s1-2-check-2026-12-23.md` §1 covers it: the (−1)ᵏ terms lie in Dⁿ ⊗ ∂I and are collapsed. In the kernel this is the defining pushout of Dⁿ⁺¹, so nothing is cited beyond the presentation.
+- **K's dependency check** should list (COLL′) and, through it, what (COLL′) uses. The researcher's file is filed as answered and stays unedited, so the correction is recorded here.

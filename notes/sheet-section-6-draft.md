@@ -34,8 +34,8 @@ r : u → v,   r : u ≡ v                          u and v parallel, built from
                                                 the target, with the natural maps below on the side of the apex, and by coherences
 ```
 A **source over the apex** is S(W) = μ(X; Δ′) where every entry of Δ′ has the target X and is *linear* or an *inversion*.
-- *Linear:* its source is built from exactly one occurrence of W or X by A ⊗ –, – ⊗ A, A × –, and A ×_K – over a groupoid K, with A and K over Γ. For A ×_K – the map to K is an earlier entry.
-- *Inversion:* for a pasting context Θ and a cell t : u → v of ⟦Θ⟧-diagrams in X, the pair c : u ≡ v, |c| ≡ t.
+- *Linear:* its source is built from exactly one occurrence of W or X by A ⊗ –, – ⊗ A, A × –, and A ×_K – over a groupoid K, with A and K over Γ. For A ×_K – the map W → K is an earlier entry of the cone, not of Δ′, and when the factor is X, X is a sort over K.
+- *Inversion:* for a globular pasting context Θ and a cell t : u → v of ⟦Θ⟧-diagrams in X, the pair c : u ≡ v, |c| ≡ t.
 
 When Δ′ has only the operation that makes S(W) one of W, (A, W, B), A × W, A ×_K W, the source is written in that way. The **natural maps** S(W) → S′(W) are: S applied to a map of parameters, the projections of ×, and the operations of Δ′.
 
@@ -72,20 +72,13 @@ A ⊔ B      μ(X, a : A → X, b : B → X)                     A ⊔_C B      
 ```
 Core(Y) := ∀().(e : |W| → Y),        ι := e ∘ η : Core(Y) → Y
 ```
-*Derived:* Core(Y) is a groupoid, ι is monic, and every map from a groupoid to Y factors through ι, uniquely up to ≡. With k-cells in place of arrows this is the k-core.
+*Derived:* Core(Y) is a groupoid, ι is monic (from: Y → [⟦D¹⟧, Y] is monic, the corollary of Lemma E⁺ in `invertible-cells-by-coherence.md` §4, by (eqv)), and every map from a groupoid to Y factors through ι, uniquely up to ≡. With k-cells in place of arrows this is the k-core.
 
 **Cells of every dimension (derived).** For parallel (k−1)-cells u, u′ of maps W → ∀Δ.Φ and a cell of cones θ : π ∘ u → π ∘ u′, or one of type ≡, there is v from u to u′ of the same kind with π ∘ v ≡ θ, unique up to ≡.
 
-### FULL: the full sub-object on the points with given data
+### The full image
 
-Γ ⊢ L : ⋆, and Π(x) is a finite list of telescopes Inv(c(x)) over Γ, x : ⊤ → L.
-```
-(FULL-form)   Full(L; x. Π) : ⋆,   ι : Full(L; x. Π) → L
-(FULL-pr)     q : ⊤ → Full(L; x. Π)                        ⟹  pr(q) : Π(q ; ι)
-(FULL-uni)    h : W → L,   Γ, w : ⊤ → W ⊢ π : Π(w ; h)     ⟹  ⟨h; π⟩ : W → Full(L; x. Π),   ε_h : ⟨h; π⟩ ; ι ≡ h
-(FULL-lift)   u, u′ parallel k-cells of maps W → Full(L; x. Π),  k ≥ 0,  α : u ; ι → u′ ; ι,  or of type ≡
-                                                           ⟹  ᾱ from u to u′ of the same kind,   ᾱ ; ι ≡ α
-```
+As on the sheet now (`spec/kernel-summary.md` §6, "The full image"), unchanged.
 
 ---
 
@@ -97,10 +90,9 @@ Core(Y) := ∀().(e : |W| → Y),        ι := e ∘ η : Core(Y) → Y
 | the free choice of the term s in d° | S(!) ; t_d |
 | the class `acc`, (PAR) | sources are `lim` or lists of them. No use was found for the rest |
 | V_d(F), `linv_p` on sorts, `grpd_k` on operations | removed, no wanted result found (`why-primitive.md` §0) |
-| the schema (LIFT) and its table | each former states its own rules. Only FULL keeps a lifting rule |
+| the schema (LIFT) and its table | each former states its own rules |
 | (higher), the witnesses `lift` and `cmp` | derived, or in the type ≡ |
-| filler tables and (FIL) | not used by limits. For descent data they move to §7 |
-| (G-abs) | "Check the strict inner interchange proof": one operation, or nothing |
+| filler tables and (FIL) | not used by limits, and descent, their other use, has left |
 
 ## Open before it goes in
 
@@ -108,6 +100,4 @@ Core(Y) := ∀().(e : |W| → Y),        ι := e ∘ η : Core(Y) → Y
 2. "Moved along the earlier ones by a coherence": the exact term, and that a type-checker can compute it from the entry. It depends on the coherence rule in its final form.
 3. The action T(h) of a `lim` expression on a map: at a limit whose arrows are terms over Δ it needs the cells of h, so T(h) is Λ of a cone built from them. The case of a limit with entries r : u → v is not written out.
 4. Which derived rules quote the parts left out. A first count by name is in the spec's chapters 6 and 9, and it is done when the change is made.
-5. The form of sources over the apex is that of `core-and-points-operations.md` §2C, which is being read. The boundary of a cell uses only the natural maps listed. Whether that list is enough is known for the instances above and for `full-by-image.md` §4.
-6. `full-by-image.md` proposes to replace FULL by the image of a map, with cones of the last form for properties of families. If it holds, the part on FULL goes.
-7. (FULL-lift) at type ≡: whether it follows from the directed case.
+5. The form of sources over the apex is that of `core-and-points-operations.md` §2C, which is checked (`reviews/linear-signatures-and-groupoid-clause-check-2026-12-23.md`), except for one repaired step on maps from a general W into the core. The boundary of a cell uses only the natural maps listed. Whether that list is enough is known for the instances above and for `full-by-image.md` §4.

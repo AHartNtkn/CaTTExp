@@ -15,10 +15,16 @@ A free object makes a context into an object: ⟦Γ⟧ is the free ω-category o
  u, u′ parallel k-cells of X,   θ : R u → R u′  in Y
 ──────────────────────────────────────────────    (LIFT_{k+1})
  a cell v : u → u′ of X,  and an invertible cell  R v ≅ θ  in Y
+
+ u, u′ parallel k-cells of X,   θ : R u ≡ R u′  in Y
+──────────────────────────────────────────────    (LIFT≡_{k+1})
+ a cell v : u ≡ u′ of X,  and an invertible cell  R v ≅ θ  in Y
 ```
+The invertible cells have type ≡. The third form says that R reflects invertible cells. With it, the lift of an invertible θ is invertible.
+
 This is the coinductive definition of equivalence written as filler rules, the same pattern as `uni` (chapter 6). No side conditions beyond well-typedness, and no equations. A former may state the schema for the θ it admits, instead of for all θ.
 
-**Rows.** BREP, FULL and (G-abs) are instances of this schema. The table of rows is in `kernel-summary.md` §6: for each former it gives R, the θ that are admitted, and the names of the lift and its comparison. The lift of an invertible θ is invertible, by the witness `lift` (chapter 3, §§3.2, 3.3). (`notes/one-lifting-rule.md`.)
+**Rows.** BREP is the instance of this schema; FULL and (G-abs), the former other rows, were removed (ledger E32). The table of rows is in `kernel-summary.md` §6: for each former it gives R, the θ that are admitted, and the names of the lift and its comparison. The lift of an invertible θ is invertible, by (LIFT≡) (chapter 3, §3.3). (`notes/one-lifting-rule.md`.)
 
 **Source.** `notes/free-objects.md` §1.3.
 
@@ -57,7 +63,7 @@ At dimension 1: given F, G : ⟦Γ⟧ → C and a lax transformation of diagrams
 **Status.** Under the reading as an initial model, every LIFT_n is sound in Cat_ω by INIT's soundness theorem (chapter 9, §9.3). The items below concern the direct argument through decomposition of diagrams, and are kept as independent evidence and for the comparison maps they construct.
 - **Decomposition of diagrams** (C3), Diag((Γ, x : A), C) ≃ Diag(Γ, C) ×_{Diag(∂D, C)} Diag(D, C): **proved** as an isomorphism onto the strict pullback at every level for every finite Γ (the cylinder contexts exist by chapter 5). For globular Γ it is an **isomorphism of CaTT models**, compatible on the nose with composition and every higher operation (Proposition D, `notes/free-objects-proofs.md` §2.4). For strong-Steiner Γ the compatibility holds up to coherent invertible cells. For other Γ each operation is compatible separately, and the higher coherences are open (ledger C3, item C3a-ng).
 - **Lifting** (C3 (L)): unconditional at every level.
-- **Invertibility of the lift** (C3 (I)): proved semantically (independently checked). Its kernel form, and with it boundary restriction as an ω-equifibration (C3b), is conditional only on the soundness of the witnesses of (path) (ledger C3, not pursued because nothing uses it; `notes/limits-free-soundness.md` §11.6, §11.9).
+- **Invertibility of the lift** (C3 (I)): proved semantically (independently checked). Its kernel form, and with it boundary restriction as an ω-equifibration (C3b), is conditional only on the soundness of (LIFT≡) (ledger C3, not pursued because nothing uses it; `notes/limits-free-soundness.md` §11.6, §11.9).
 - **Conservativity** (C5), cells of ⟦Γ⟧ between CaTT terms are exactly CaTT terms: non-collapse half **proved** under P (strict cartesian model) and under L (strict Gray model 𝔖, Prop. 5L, argument level, independently checked); weak half by Proposition C5w (argued, independently checked), conditional on the existence table of `notes/limits-free-soundness.md` §3.3 (ledger E11).
 - Agda: cylinder contexts for globular Γ and the depth-2 left-unitor naturality cell (ledger C7).
 
@@ -107,4 +113,4 @@ The initial object 0 is ⟦ε⟧.
 **Q7.2. How lifts are written.** LIFT₀ produces ⟨σ⟩ and β_σ; higher LIFT produces cells with invertible comparisons.
 - *Option A: explicit* `lift σ` and `lift-cell σ`. Nothing hidden; every use of a universal property writes both.
 - *Option B: pattern-matching notation* (define a map out of ⟦Γ⟧ by giving its values on generators), elaborated to ⟨σ⟩, with β_σ inserted where a computation needs it. Reads like recursion; every elaborated β_σ is an invertible cell the user did not write, which matters when lax and pseudo comparisons are mixed.
-- **Decision (evidence: `notes/surface-decisions.md`):** Option B (pattern matching, with β inserted); explicit `rec`/`beta` stay writable. Every β is `inv` by the witness `cmp`, including β on a lax cell constructor (`10-surface`, the directed loop), so an inserted β never changes a statement, just as with Q0.3's inserted coherences. Built in `checker/` (`notes/surface-producers.md`): `match B { op => value | … }` elaborates to rec, and computation cells are holes filled by β on paths.
+- **Decision (evidence: `notes/surface-decisions.md`):** Option B (pattern matching, with β inserted); explicit `rec`/`beta` stay writable. Every β has type ≡, including β on a lax cell constructor (`10-surface`, the directed loop), so an inserted β never changes a statement, just as with Q0.3's inserted coherences. Built in `checker/` (`notes/surface-producers.md`): `match B { op => value | … }` elaborates to rec, and computation cells are holes filled by β on paths.

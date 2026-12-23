@@ -138,3 +138,12 @@ The first pass above read §2C before three parts were added. This addendum chec
 - *The spec draft is right,* with two additions:
   - The "Derived" line rests on the lemma of C3/A5, that Y → [I, Y] is monic. Cite it once it is proved.
   - An inversion is an entry of type ≡ in a signature. That is the conflict of C5 with the condition of `invertible-cells-by-coherence.md`. The spec text should say which signatures may have such entries: inversions, and cells r : u ≡ v between maps out of a linear L.
+
+**A7. The repaired step 1 of (CORE-uni) holds (PR 2916).**
+- *The hypothesis.* The hypothesis is now that h ∘ ã, with parameter E := [I, W], is a cell of type ≡. That is the right ω-categorical premise, and not a strengthening of it. Its naturality cells at the lax squares of E are h of the 2-cells of W, and so on upward. So it says that h inverts the cells of W in every dimension. A premise only about 1-cells would be too weak: h could send a 2-cell to a non-invertible one, and then h does not factor through Core(Y).
+- *The proof.*
+  - p₀ ≡ p₁ follows from mono at the parameter E′, together with the compatibility of C3.
+  - The cell of type ≡ is joined to the constant arrow on its source. Transporting the end along p₀ ≡ p₁, which lies over the same cell, gives a lift of h ∘ ã with the ends p₀ and p₁.
+  - With ã, this lift gives the section E′ ⊗ I → P of the comparison.
+  - Everything is a family. No arrow is bound.
+- *What it uses.* The step still uses (gen), through (E′), as its heading says. With this, §2B, §2C and the spec draft are checked.

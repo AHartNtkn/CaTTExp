@@ -15,7 +15,7 @@ Proof.
 Qed.
 Definition rows (k : name) (ix : Data name) : option (row name) := match k with
   | nc c => cell_rows nc name_eqb gray_coherence c ix
-  | np b => phi_rows np nc name_eqb b ix end.
+  | np b => cell_rows_phi np nc name_eqb b ix end.
 Definition kernel : table name := {|
   term_rows := rows; type_rows := fun _ _ => None;
   same_name := name_eqb; same_name_sound := name_eqb_sound;
@@ -94,6 +94,53 @@ Proof. vm_compute. reflexivity. Qed.
 Example labelled_lam_refused :
   (accepts Cx (d1i (subs [idx; idx; lunit])) (arr star (var 0) C1i),
    accepts Cx (d1i (subs [idx; idx; lunit; e_lunit; e_lunit])) (arr star (var 0) C1i)) = (false, false).
+Proof. vm_compute. reflexivity. Qed.
+
+(* ---- β: the cell of cones π ∘ Λc ⇛ c, one component per entry of Θ. At
+   the degenerate arrow, ζ := β₀ : d ∗₀ r ⇒ 1_C (notes/grpd-k-cotensor.md). *)
+Definition c1 := subs [idx; idx; lunit].
+Definition beta1 j := former (np (mk_phi g_beta 1 1 j)) (d_sub sub_empty (lam_ix c1)) (subs [var 0]).
+Example zeta_typed :
+  accepts Cx (beta1 0) (arr (obs 0 0) (whisker 0 0 (arr star (var 0) C1) (d1 c1) (arr star C1 (var 0)) (leg1 0)) idx) = true.
+Proof. vm_compute. reflexivity. Qed.
+Example beta_dims : map (fun j => option_map (@dim name) (typed Cx (beta1 j))) [0; 1; 2; 3] = [Some 2; Some 2; Some 3; None].
+Proof. vm_compute. reflexivity. Qed.
+(* refused: a correction where none is due *)
+Example beta_no_correction :
+  typed Cx (former (np (mk_phi g_beta 1 1 0)) (d_sub (subs [idx]) (lam_ix c1)) (subs [var 0])) = None.
+Proof. vm_compute. reflexivity. Qed.
+(* β at the labelled limit: the same cells, from the cone with its Inv data *)
+Definition beta1i j := former (np (mk_phi g_beta 1 1 j))
+  (d_sub sub_empty (lam_ix_i (subs [idx; idx; lunit; e_lunit; d_lunit]))) (subs [var 0]).
+Example labelled_beta : map (fun j => option_map (@dim name) (typed Cx (beta1i j))) [0; 1; 2] = [Some 2; Some 2; Some 3].
+Proof. vm_compute. reflexivity. Qed.
+
+(* ---- Λ on cells: from a cell of cones α : f ; π ⇛ g ; π, a cell Λα : f ⇒ g.
+   Over P = (C, f, g : C → C₁C) and the cells of a cell of cones (generic), with
+   At the product A × B, with f = g = ⟨f, g⟩ and α the identity cells. *)
+Definition AB := ctx [star; star].
+Definition two := ctx [star; star].
+Definition prod a b := all_phi np AB [] two [] (subs [var 0; var 1]) d_nil 2 (subs [a; b]).
+Definition PW := ctx [star; star; star; obs 2 0; obs 2 1].
+Definition lam_gen P E Θ θ q v W c := former (np (mk_phi g_lam (len P) q 0))
+  (d_ctx P [] (d_ctx E [] (d_ctx Θ [] (d_sub θ (d_sub v (d_tm W (d_sub c d_nil))))))) (ids (len P)).
+Definition pairing := lam_gen PW AB two (subs [var 0; var 1]) 2 (subs [var 0; var 1]) (var 2) (subs [var 3; var 4]).
+Definition prodU := prod (var 0) (var 1).
+Example pairing_typed : accepts PW pairing (arr star (var 2) prodU) = true.
+Proof. vm_compute. reflexivity. Qed.
+Definition legP j := leg_phi np AB [] two [] (subs [var 0; var 1]) d_nil 2 j (model PW 2 (subs [var 0; var 1]) AB).
+Definition idcell (X Y u : Tm name) := coh (ctx [star; star; obs 0 1]) (arr (obs 0 1) (var 2) (var 2)) (subs [X; Y; u]).
+Definition pfst := whisker 0 0 (arr star (var 2) prodU) pairing (arr star prodU (var 0)) (legP 0).
+Definition psnd := whisker 0 0 (arr star (var 2) prodU) pairing (arr star prodU (var 1)) (legP 1).
+Definition lamc a := former (np (mk_phi g_lam_cell 5 2 2))
+  (d_sub sub_empty (d_ctx PW [] (d_ctx AB [] (d_ctx two [] (d_sub (subs [var 0; var 1]) (d_sub (subs [var 0; var 1])
+    (d_tm (var 2) (d_tm pairing (d_tm pairing (d_sub a d_nil)))))))))) (ids 5).
+Example lam_cell_typed :
+  accepts PW (lamc (subs [idcell (var 2) (var 0) pfst; idcell (var 2) (var 1) psnd])) (arr (arr star (var 2) prodU) pairing pairing) = true.
+Proof. vm_compute. reflexivity. Qed.
+(* refused: the components in the wrong order are not a cell of cones *)
+Example lam_cell_swapped :
+  typed PW (lamc (subs [idcell (var 2) (var 1) psnd; idcell (var 2) (var 0) pfst])) = None.
 Proof. vm_compute. reflexivity. Qed.
 
 (* ⊤ *)

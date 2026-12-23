@@ -204,5 +204,6 @@ Core/Side.v
 Core/Reference.v
 Core/Examples.v
 Core/Cones.v
+Core/Cylinders.v
 Core/BrepPhi.v
 Core/BrepPhiExamples.v

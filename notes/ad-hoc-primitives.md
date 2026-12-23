@@ -101,6 +101,8 @@ When every multimap has one input this is a chain ΣΘ₁ ∨ … ∨ ΣΘₙ, w
 
 ### 2.3 Are initial objects not limits?
 
+> **The rule on the sheet has changed since** (`morphisms-by-contraction.md`): (nat) is a contraction rule, and the type of a morphism needs no program. The (nat) of this section is the derived (nat-c).
+
 *2026-12-23. Anthony's question, about dropping the binder ∀Δ.X. Second version. The first counted "parametricity is hard to prove" against the binder. Anthony: "hard to prove is why it's worth building it in in the first place." Only something false counts against a rule. Argument level, unchecked, except where a source is named.*
 
 **They are.** The initial object of a category is the limit of its identity functor, so an initial model is the limit over all models. A cone over all models is a leg for each model, a cell for each morphism, and so on in every dimension. The binder asks for the legs, as one term c over a variable model, and gives the rest: every open term is natural in the model.

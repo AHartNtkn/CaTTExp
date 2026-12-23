@@ -174,7 +174,7 @@ This is descent as it is usually stated for ∞-topoi. It is also Rule 4 of `rul
 | **(nat) at cells** | **goes as a rule.** It is (nat) at maps, read through (shape). It stays as the definition of h_c | proof 2 |
 | (nat) at maps | stays. Without it a first structure is only weakly first | model M1 |
 | (nat-β), (coh-β) | stay, and give no equation between maps or objects that a user sees | model M2 |
-| (lift), (unit) at arrows into a limit | stays. It follows from none of the rules but possibly descent at → | `cells-of-structures.md` §3 |
+| (tensor) (until 2026-12-23: (lift), (unit) at arrows into a limit, which is equivalent, `arrows-into-limits-as-shapes.md`) | stays. It follows from none of the rules but possibly descent at → | `cells-of-structures.md` §3 |
 | (cells) | stays | the model 𝒩 of `cells-and-ghost-disks.md` §2.7, ω-categories with marked cells (unread) |
 | (img) | stays. In the ω-categories where idempotents split, every other rule holds and a full image gains the retracts of its objects | `img-is-independent.md` (read) |
 | (effective) at ≡ | stays | model M3, gaunt ω-categories |

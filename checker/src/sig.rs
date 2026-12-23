@@ -14,8 +14,9 @@
 //! There is no entry S ≡ T between objects.
 //!
 //! This slice has (form): U at each carrier (`car(Δ; X)`) and υ at each
-//! other entry (`ups(Δ; e)`). Not yet here: covariant places that are
-//! themselves first or last structures with carriers in them, carriers over
+//! other entry (`ups(Δ; e)`). An open place may also be A\F, F/A (A fixed)
+//! or F ⊗ G with carriers in F, G (`covariant`, `place_action`). Not yet
+//! here: places that are nested signatures with carriers in them, carriers over
 //! an object (X : ⋆ over B) and extended carriers X.N, `lim` targets as
 //! notation, morphisms, (lift), (unit), (nat) and (arrow).
 
@@ -28,6 +29,9 @@ type R<T> = Result<T, String>;
 enum Place {
     Fixed,
     Carrier,
+    /// an object with carriers in it, covariantly: A\F, F/A with A fixed,
+    /// F ⊗ G (cases of ∀Δ′ and μΔ′ with carriers in their open places)
+    Nested,
 }
 
 impl Checker {
@@ -75,6 +79,9 @@ impl Checker {
                     pl.push(self.sig_place(x, &carriers).map_err(|m| format!("signature entry {}: {}", nm(j), m))?);
                 }
                 let (pin, pout) = (&pl[..ins.len()], pl[ins.len()]);
+                if last && pin.contains(&Place::Nested) {
+                    return Err(format!("signature entry {} is not last: the objects beside its carrier must be fixed", nm(j)));
+                }
                 if last {
                     let n_car = pin.iter().filter(|p| **p == Place::Carrier).count();
                     if n_car != 1 {
@@ -133,10 +140,83 @@ impl Checker {
         if !self.st.mentions_var(x, carriers) {
             return Ok(Place::Fixed);
         }
+        if self.covariant(x, carriers, carriers) {
+            return Ok(Place::Nested);
+        }
         Err(format!(
-            "the place {} mentions a carrier inside another object (covariant places that are first or last structures are not in this slice)",
+            "the place {} has a carrier in a place that is not open (a carrier may stand in A\\F and F/A at F, with A fixed, and in F ⊗ G; nested signatures with carriers are not in this slice)",
             self.pp(x)
         ))
+    }
+
+    /// x is covariant in the carriers `car`: a carrier, an object that
+    /// mentions none of `all`, A\F or F/A with A fixed and F covariant, or
+    /// F ⊗ G with both covariant
+    pub(crate) fn covariant(&mut self, x: TmId, car: &[VarId], all: &[VarId]) -> bool {
+        if let Tm::Var(v) = self.st.tmd(x) {
+            if car.contains(v) {
+                return true;
+            }
+        }
+        if !self.st.mentions_var(x, all) {
+            return true;
+        }
+        match self.st.tmd(x).clone() {
+            Tm::MM(Mm::LRes, v) => !self.st.mentions_var(v[0], all) && self.covariant(v[1], car, all),
+            Tm::MM(Mm::RRes, v) => !self.st.mentions_var(v[1], all) && self.covariant(v[0], car, all),
+            Tm::MM(Mm::Tensor, v) => self.covariant(v[0], car, all) && self.covariant(v[1], car, all),
+            _ => false,
+        }
+    }
+
+    /// the action x(h) : x[σ] → x[τ] of the maps h at the carriers on a
+    /// covariant place x (opened, with the carriers as the variables `mk`)
+    fn place_action(&mut self, x: TmId, mk: &[VarId], hm: &std::collections::HashMap<VarId, TmId>) -> R<TmId> {
+        if let Tm::Var(v) = self.st.tmd(x) {
+            if let Some(&h) = hm.get(v) {
+                return Ok(h);
+            }
+        }
+        if !self.st.mentions_var(x, mk) {
+            return self.id(x);
+        }
+        let src = |ck: &mut Checker, h: TmId| -> R<(TmId, TmId)> {
+            let t = ck.infer(h)?;
+            let (_, a, b) = ck.arr_parts(t, "place action")?;
+            Ok((a, b))
+        };
+        match self.st.tmd(x).clone() {
+            Tm::MM(Mm::LRes, v) => {
+                let hf = self.place_action(v[1], mk, hm)?;
+                let (f0, _) = src(self, hf)?;
+                let ev = self.mm(Mm::EvL, vec![v[0], f0]);
+                let s = self.mcomp_canon(vec![hf, ev])?;
+                let t = self.mm(Mm::CutC(Row::L), vec![s]);
+                self.infer(t)?;
+                Ok(t)
+            }
+            Tm::MM(Mm::RRes, v) => {
+                let hf = self.place_action(v[0], mk, hm)?;
+                let (f0, _) = src(self, hf)?;
+                let ev = self.mm(Mm::EvR, vec![v[1], f0]);
+                let s = self.mcomp_canon(vec![hf, ev])?;
+                let t = self.mm(Mm::CutC(Row::R), vec![s]);
+                self.infer(t)?;
+                Ok(t)
+            }
+            Tm::MM(Mm::Tensor, v) => {
+                let hu = self.place_action(v[0], mk, hm)?;
+                let hv = self.place_action(v[1], mk, hm)?;
+                let (_, u1) = src(self, hu)?;
+                let (_, v1) = src(self, hv)?;
+                let pr = self.mm(Mm::Pair, vec![u1, v1]);
+                let s = self.mcomp_canon(vec![pr, hu, hv])?;
+                let t = self.mm(Mm::CutC(Row::Pair(0)), vec![s]);
+                self.infer(t)?;
+                Ok(t)
+            }
+            _ => Err(format!("internal: no action on the place {}", self.pp(x))),
+        }
     }
 
     /// The value of entry j of the universal structure υ: U at a carrier,
@@ -198,8 +278,25 @@ impl Checker {
                     any = true;
                 }
                 _ => {
-                    let o = self.st.open_tm(x, &vals[..j]);
-                    args.push(self.id(o)?);
+                    // a place with carriers in it: their maps act on it
+                    let car: Vec<usize> = (0..j).filter(|&k| es[k].ty == self.st.star).collect();
+                    let mk: Vec<VarId> = car.iter().map(|&k| self.st.fresh_var(&format!("κ{}", k), self.st.star, Marks::default())).collect();
+                    let mut ov = vals[..j].to_vec();
+                    for (i, &k) in car.iter().enumerate() {
+                        ov[k] = self.st.var(mk[i]);
+                    }
+                    let xo = self.st.open_tm(x, &ov);
+                    if self.st.mentions_var(xo, &mk) {
+                        let mut hm = std::collections::HashMap::new();
+                        for (i, &k) in car.iter().enumerate() {
+                            hm.insert(mk[i], cm[k].ok_or("internal: no map at a carrier")?);
+                        }
+                        args.push(self.place_action(xo, &mk, &hm)?);
+                        any = true;
+                    } else {
+                        let o = self.st.open_tm(x, &vals[..j]);
+                        args.push(self.id(o)?);
+                    }
                 }
             }
         }
@@ -338,10 +435,8 @@ impl Checker {
                 return Err(format!("(nat): the source {} of C is not over Γ", self.pp(x)));
             }
         }
-        let ok = match self.st.tmd(out) {
-            Tm::Var(v) => dv[..n].iter().position(|w| w == v).map_or(false, |i| es[i].ty == star),
-            _ => false,
-        } || !self.st.mentions_var(out, &dv);
+        let car: Vec<VarId> = (0..n).filter(|&i| es[i].ty == star).map(|i| dv[i]).collect();
+        let ok = self.covariant(out, &car, &dv);
         if !ok {
             return Err(format!("(nat): the target {} of C is not covariant in the carriers B", self.pp(out)));
         }

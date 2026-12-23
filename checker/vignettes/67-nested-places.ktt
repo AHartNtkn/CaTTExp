@@ -1,0 +1,42 @@
+-- Vignette 67 (rebuild item 4). Places with carriers in them (sheet §6): a
+-- carrier may stand in A\F and F/A at F, with A fixed, and in F ⊗ G. They
+-- are open places: sources of first entries, targets of last ones. The
+-- maps at the carriers act on them (A\h := [ev ; h], h ⊗ k := [pair ;
+-- (h, k)]), in S⃗(h) of a morphism, and (nat) takes such targets. X\A
+-- (X at the fixed place) is refused. Nested signatures with carriers in
+-- them are not in this slice.
+import "prelude.ktt"
+let top := Lim{ | }
+-- W-types style: a carrier under a cotensor A\X in a source
+check "a first entry from A\\X" (A : *) : * := First{ (X : *) (e : lres(A, X) -> X) }
+check "a first entry from X ⊗ X" : * := First{ (X : *) (m : tensor(X, X) -> X) }
+check "a last entry into A\\X" (A : *) : * := Last{ (X : *) (d : X -> lres(A, X)) }
+fail "A\\X with X at A" (A : *) : * := First{ (X : *) (e : lres(X, A) -> X) }
+fail "a last entry with A\\X beside the carrier" (A : *) : * := Last{ (X : *) (d : (X, lres(A, X) |> A)) }
+check "the lift at A\\X" (A B : *) (b : lres(A, B) -> B) : First{ (X : *) (e : lres(A, X) -> X) } -> B
+  := liftS(First{ (X : *) (e : lres(A, X) -> X) }; B, b; X)
+let le (A B : *) (b : lres(A, B) -> B) := liftS(First{ (X : *) (e : lres(A, X) -> X) }; B, b; e)
+check "morphisms at A\\X" (A B C : *) (b : lres(A, B) -> B) (c : lres(A, C) -> C) (h0 h1 : Mor{ First{ (X : *) (e : lres(A, X) -> X) } | B, b | C, c }) : B -> C := h0
+let lt (B : *) (b : tensor(B, B) -> B) := liftS(First{ (X : *) (m : tensor(X, X) -> X) }; B, b; m)
+let ld (A B : *) (g : B -> lres(A, B)) := liftS(Last{ (X : *) (d : X -> lres(A, X)) }; B, g; d)
+
+let N := First{ (X : *) (z : top -> X) (s : X -> X) }
+-- (nat) at a target with the carrier in an open place (review note on nested places)
+check "nat at the target A\\X"
+  (C A B : *) (a : top -> A) (f : A -> A) (b : top -> B) (g : B -> B) (h0 h1 h2 : Mor{ N | A, a, f | B, b, g }) (p : A -> lres(C, A))
+  : A -> lres(C, B)
+  := Nat{ N | A, a, f | [t0 t1 t2 ; k0 k1 k2 => A -> lres(C, t0)] | B, b, g | h0, h1, h2 | p }
+check "nat at the target A/X ⊗ X"
+  (C A B : *) (a : top -> A) (f : A -> A) (b : top -> B) (g : B -> B) (h0 h1 h2 : Mor{ N | A, a, f | B, b, g }) (p : A -> tensor(rres(A, C), A))
+  : A -> tensor(rres(B, C), B)
+  := Nat{ N | A, a, f | [t0 t1 t2 ; k0 k1 k2 => A -> tensor(rres(t0, C), t0)] | B, b, g | h0, h1, h2 | p }
+fail "nat still refuses X\\A"
+  (C A B : *) (a : top -> A) (f : A -> A) (b : top -> B) (g : B -> B) (h0 h1 h2 : Mor{ N | A, a, f | B, b, g }) (p : A -> lres(A, C))
+  : A -> lres(B, C)
+  := Nat{ N | A, a, f | [t0 t1 t2 ; k0 k1 k2 => A -> lres(t0, C)] | B, b, g | h0, h1, h2 | p }
+let Wh (A : *) := First{ (X : *) (e : lres(A, X) -> X) }
+let mcell (A B C : *) (b : lres(A, B) -> B) (c : lres(A, C) -> C) (h0 h1 : Mor{ Wh(A) | B, b | C, c }) := h1
+let Ds (A : *) := Last{ (X : *) (d : X -> lres(A, X)) }
+let lcell (A B C : *) (b : B -> lres(A, B)) (c : C -> lres(A, C)) (h0 h1 : Mor{ Ds(A) | B, b | C, c }) := h1
+let Mg := First{ (X : *) (m : tensor(X, X) -> X) }
+let tcell (B C : *) (b : tensor(B, B) -> B) (c : tensor(C, C) -> C) (h0 h1 : Mor{ Mg | B, b | C, c }) := h1

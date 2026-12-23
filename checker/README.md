@@ -172,11 +172,19 @@ python3 bench/gen.py bench/gen                        # generate the scaling ben
   `ResUnitB{…}` contract (f, κ : f ; υ ≡ σ) to [σ]; row `r` is C/A. At
   j = 1, `dlift(s, t, p, q, r)` : s → t for s, t : (X⃗, I, Y⃗ ▸ A), p :
   s[0] → t[0], q : s[1] → t[1], r : ∂ᵢ(s, t; p, q), where ∂ᵢ is
-  s[i] ; q → p ; t[i] for the cell before I and the reverse for the cell
-  after it (the interchanger does the later shape first). `dmove(s, t, p,
+  s[i] ; q → p ; t[i] for the cell before I (the interchanger does the
+  later shape first). The cell after I is derived on the sheet, so its
+  reverse square is refused as a primitive (review R-1). `dmove(s, t, p,
   q, r; c, κ₀, κ₁)` is c[i] moved along κ₀, κ₁, one coherence over the
   generic cylinder checked by the rule; `dlifti` and (unit) use it. Not
-  yet: j ≥ 2 (vignettes 64–66).
+  yet: j ≥ 2, and the cell after I through j = 0 and j = 1 (vignettes
+  64–66).
+- **Places with carriers in them (`src/sig.rs`).** An open place may hold
+  A\F or F/A with A fixed, or F ⊗ G, with carriers in F and G: sources of
+  first entries and targets of last ones. In S⃗(h) the maps act on them by
+  A\h := [ev ; h] and h ⊗ k := [pair ; (h, k)], and (nat) takes such
+  targets; X\A is refused (vignette 67). Not yet: nested signatures with
+  carriers in them.
 - **Gaps (rebuild item 3, sheet §5).** `s ->[g] t` is an arrow between
   multimaps with n inputs in gap g < n, after the first g inputs; `s -> t`
   (or `->[n]`) is the last gap. A planar tree's vertex puts its shape in

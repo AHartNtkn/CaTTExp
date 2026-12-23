@@ -88,7 +88,7 @@ This is §§1–3.1 of the researchers' follow-up to round 6. It gives elaborati
 - *Consistency with the braiding.* The self-braiding ℓ of a scalar is a loop that is not null, and it is not a counterexample. One of its factors is an interchange, whose two sides have different values in V_∞.
 - *What it gives.* It gives an invertible cell, and not a single coherence as the earlier proof did. No use of the lemma needs more.
 
-The general question about unifiers has an answer from the researchers, a claimed yes in all dimensions (`conjectures/outbox/unifiers-of-coherence-words-are-prunings-resolution.md`, being checked). It would give a second route to the lemma, with a single coherence in place of an invertible cell.
+The general question about unifiers has an answer from the researchers, yes in all dimensions (`conjectures/answered/unifiers-of-coherence-words-are-prunings-resolution-2026-12-23.md`, read twice: `reviews/unifiers-prunings-resolution-check-2026-12-23.md` and `reviews/unifiers-are-prunings-check-2026-12-23.md`). It gives a second route to the lemma, with a single coherence in place of an invertible cell.
 
 ### 3.2 Atoms: what each former must supply
 

@@ -230,11 +230,48 @@ Wanted, by the default to the most general version. The same rule gives them, as
 6. Whether an object of cells with inverses all the way up, formed as a last structure, clashes with (eqv), where the depth is finite. The argument above says no. Owner: "Prove the whole kernel sound".
 7. Canonicity with (nat), (nat-β) and last structures. **Argued: it holds, in both directions** (`canonicity-new-kernel-assembled.md` §10). **Read: it holds** (`reviews/canonicity-first-last-structures-check-2026-12-23.md`).
 
-**The comparisons** (§7 there, and `one-comparison-principle.md`). Two are left, and they stay two.
+**The comparisons** (§7 there, and `one-comparison-principle.md`). What is left is (prod), (img) and (cells).
 - (prod): a product is the tensor with its mixed cells inverted, for lists of any length. (A1) and (C1′) are lengths 0 and 2.
-- (full): Img and Core are inverse to each other, which is (img) and (gen).
+- (full), that Img and Core are inverse to each other, is split into (img) and (cells), and is then a theorem.
 - (C2) is a theorem from descent, (gen) and (img) (argued there, unread).
-- A single principle that would give (gen), "a map that is bijective on cells of every dimension is an equivalence", can be stated with one finite arity. It is the Whitehead theorem for ω-categories. I would count it as a wanted result, since users will expect it, and the present rules give it only up to a given dimension. No derivation from the rules was found, and no model that refutes it (`one-comparison-principle.md` §4.1; the general question is in the outbox). It is true in Cat_ω, and it implies (gen). So the list (prod), (img), (cells) has as many rules as (prod), (full), and gives one more wanted theorem. I would take it, once that note has been read. What is lost is that (img) and (gen) were two halves of one statement.
+- (cells) takes the place of (gen). The next section has the final form.
+
+### 2.4 The rules about objects and their cells: final form
+
+*2026-12-23, set B of `one-comparison-principle.md`, which has passed one reading. Argued. It goes into the spec when its rows for soundness, canonicity and naturality are done.*
+
+**Two objects, both made by the rule of §2.3.**
+```
+D  :=  first (X over ℕ;   a : ⊤ → X over 0,   s, t : ℕ → X over suc,   c : p ; s → p ; t)          p : X → ℕ the projection
+Cell(X)  :=  last (W;   q : |W| → ℕ,   e : |W| ×_ℕ D → X)
+```
+- *D is the family of all disks.* Over 0 it is a point. Over n + 1 it has two points s, t, and an arrow s → t for each point of Dⁿ, with a cell for each cell of Dⁿ. That is the suspension of Dⁿ. The base is the structure (ℕ; 0, suc, suc, 1) on ℕ. There is no recursion into objects, so no universe is hidden in it: it is one signature with four entries.
+- *Cell(X) is the groupoid of all cells of X*, of every dimension. A map from a groupoid W is a dimension for each w and a cell of X of that dimension. ℕ is a groupoid, so |W| ×_ℕ D is a linear source. Cell(f) : Cell(X) → Cell(Y) is the lift of e ; f.
+
+**The two rules.**
+```
+(img)      g : G → L,   G a groupoid,   i : Inv(G → G ×_{Core(L)} G)            ⟹   Inv( G → Core(Img(g)) )
+(cells)    f : X → Y,   i : Inv(Cell(f))                                       ⟹   Inv(f)
+```
+In words: *a full image has no objects besides the given ones*, and *a map is an equivalence if it is one on cells of every dimension.* Each is one operation symbol for each component of Inv, with a finite arity.
+
+**Is D made from what the kernel has?** Yes: ℕ, D, |–|, fibre products over a groupoid and Cell are all instances of the first-or-last rule. (cells) mentions no numeral and no scheme.
+
+**Does it make another rule redundant?**
+
+| Rule | With (img) and (cells) |
+|---|---|
+| (gen), (full) | theorems (`one-comparison-principle.md` §1) |
+| (img) | no derivation known: (cells) compares objects and can't tell what the objects of an initial model are |
+| (prod), so (A1) and (C1′) | not redundant. In the model 𝒬, (cells) holds and (prod) fails |
+| (eqv) | not redundant: it is about one arrow with given inverses, and (cells) has Inv in its premise |
+| descent | not redundant: it makes new fibrations |
+
+**By the standard for additions** (spec §0.7).
+- *Does it give a wanted result?* Yes, Whitehead's theorem in all dimensions, and full faithfulness with essential surjectivity as a test for equivalence in general.
+- *Is it a special case of something better?* I know of nothing better. It says that an object is made of its cells, which is what an ω-category is.
+- *Is an earlier choice at fault?* The rule is needed because `⋆` has objects whose only elimination is by maps out of them. In CaTT there is one object, and its cells are all there is. So the question doesn't arise there. It arises for any theory with a type of objects.
+- *What it does not say.* A cell with inverses all the way up is not made invertible: Inv(Cell(f)) has finite data.
 
 ## 3. Not of this kind
 

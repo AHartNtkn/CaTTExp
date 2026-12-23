@@ -251,7 +251,7 @@ All are read and hold: nesting (`reviews/truth-values-nesting-reading-2026-12-23
 
 ## 4d. Five more notes on the first prompt
 
-*2026-12-23. They are being read by two other threads: [length](conjectures/outbox/truth-values-from-initial-algebras-length.md) and [null quotients](conjectures/outbox/truth-values-from-initial-algebras-null-quotients.md); [sequences](conjectures/outbox/truth-values-from-initial-algebras-sequences.md), [second stage](conjectures/outbox/truth-values-from-initial-algebras-second-stage.md) and [precision](conjectures/outbox/truth-values-from-initial-algebras-precision.md). What follows says what they claim.*
+*2026-12-23. [Length](conjectures/outbox/truth-values-from-initial-algebras-length.md) and [null quotients](conjectures/outbox/truth-values-from-initial-algebras-null-quotients.md) are being read by another thread. [Sequences](conjectures/outbox/truth-values-from-initial-algebras-sequences.md), [second stage](conjectures/outbox/truth-values-from-initial-algebras-second-stage.md) and [precision](conjectures/outbox/truth-values-from-initial-algebras-precision.md) are **read, and hold** (`reviews/truth-values-sequences-reading-2026-12-23.md`; its changes to the second prompt are written in). What follows says what the five claim.*
 
 | Claim | What it means here |
 |---|---|
@@ -259,7 +259,7 @@ All are read and hold: nesting (`reviews/truth-values-nesting-reading-2026-12-23
 | The stages along the internal object T of countably branching trees may not be closed under countable joins | the natural candidate inside the kernel fails too. An upper bound for indices does not help, as sequences of values do not come with sequences of indices |
 | A sequence of classes need not lift to codes, even if its join exists | the gap of §4 is real, and is not the same as a missing join |
 | No congruence on trees over ⊥, ⊤ with the join laws that separates ⊥ and ⊤ lifts sequences, in two models | the lifting criterion with no other leaves is not a way to prove ¬D |
-| Completeness of the quotient of Cauchy sequences needs one approximation per term | weaker than lifting, but it can fail as well |
+| Completeness of the quotient of Cauchy sequences needs one approximation per term | weaker than lifting, and enough for 0 ≢ 1 in R. But it can fail while 0 ≢ 1 holds |
 | The quotients of null objects form a topos | the candidate of §4b fails over every base |
 
 In all these models ¬D holds, since they have Ω. So none of this is evidence that the kernel cannot prove ¬D. It excludes proofs of a certain kind.
@@ -285,7 +285,7 @@ In all these models ¬D holds, since they have Ω. So none of this is evidence t
 | The candidate for a countermodel: quotients of null objects | closed, it cannot work (Theorem 11) |
 | A reading of Theorem 11 (§4b), and of the second prompt | done, `reviews/theorem-11-and-second-prompt-check-2026-12-23.md` |
 | The other rules of the kernel for null objects (§4b) | this note's author. Low priority |
-| Readings of the five notes of §4d | "Get the groupoid core by comprehension" (length, null quotients); "Check the strict inner interchange proof" (the other three) |
+| Readings of the five notes of §4d | three done; length and null quotients: "Get the groupoid core by comprehension" |
 | A reading of §4d and of the rewritten second prompt | asked of the coordinator |
 | Whether sets of components of countable products of connected groupoids (§4d, 4) give an ω-poset | this note's author |
 | Theorem 1 for (∞,1)-categories | done, §2a |

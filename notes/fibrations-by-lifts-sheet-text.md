@@ -113,7 +113,7 @@ Step 3 is the one that has to be checked.
 
 This route needs no colimit in e and no two-sided fibration. Its (⇐) step is the only new argument, and it is the classical one. "Extend classifiers and fibration colimits" read the old Proposition B, so it is the natural reader.
 
-> **Step 3 is not needed** if `fib-two-forms-agree.md` is right: the algebra form and the lift form agree, so the old Proposition B gives the new one.
+> **Step 3 is not needed** (`fib-two-forms-agree.md`, read and correct): the algebra form and the lift form agree, so the old Proposition B gives the new one.
 
 ## 4. Open
 

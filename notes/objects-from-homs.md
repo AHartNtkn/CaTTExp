@@ -273,6 +273,8 @@ The transitions along θ, between the piece over [n] and the piece over [m], are
 
 Apply it to D := Dec^y, the simplices i ↦ X_{i+1} ×_{X₀} {y}, with the restriction to [0, i]. Its fibre over z is X₁(z, y). Its restriction to each piece is the family glued above, since 𝔼(D) restricted to the fibre over [n] is the glued object of the P⁽ⁱ⁾. So Lemma T gives the family over R, and C1 is done.
 
+*From `reviews/fibrewise-tensor-check-2026-12-23.md` §3:* Lemma 1 of `fibrewise-tensor.md` needs groupoid fibres, so it does not apply to p, whose fibres are ω-categories. ∫D ⊗ Simp → ∫X ⊗ Simp is not a base change of ∫D → ∫X. Also, the fibre of 𝔼(D) over a piece differs from the glued P-family before W is inverted (example there: X the nerve of 0 → 1 with Hom = I). So the identification with the pieces is to be made on realisations.
+
 *What is known.* For Segal spaces, which is the groupoid case, Lemma T is the statement that right fibrations of Segal spaces realise to right fibrations: Kazhdan–Varshavsky, *Yoneda lemma for complete Segal spaces* (arXiv:1401.5656); de Brito, *Segal objects and the Grothendieck construction* (arXiv:1605.00706); Rasekh, *Yoneda lemma for simplicial spaces* (arXiv:1711.03160). It is also Theorem B's family seen from the other side. For ω-category fibres I know no reference. The proof of the groupoid case uses straightening, which the kernel does not have. Here one would use (effective⁻) at → on each skeleton, and descent along the localisation (§3.3, point 1).
 
 **Freeness (C2): done, given C1.** Steps 1 to 4 of Theorem B use the objects (σ, i), the decode arrow a → b, and the simplicial identities. With ω-category fibres:

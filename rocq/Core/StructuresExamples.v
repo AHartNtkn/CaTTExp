@@ -39,7 +39,7 @@ Definition ar (x y : nat) : Ty name := arr star (var x) (var y).
 Definition hd k first q i E s : Tm name := former (n_st (mk_st k first q i)) (d_ctx E [] d_nil) s.
 Definition one (a : Tm name) : Tm name := unit_ star a.
 
-(* ℕ, the first structure of (X, z : P → X, s : X → X) over a parameter P *)
+(* The first structure of (X, z : P → X, s : X → X) over a parameter P: P ⊗ ℕ, which is ℕ at P = ⊤ *)
 Definition Enat := ctx [star; star; ar 0 1; ar 1 1].
 Definition P1 := ctx [star].
 Definition U := hd s_form true 1 1 Enat (ids 1).
@@ -67,8 +67,8 @@ Example unit_typed : checks P1 (hd s_unit true 1 1 Enat (ids 1))
   (eqv (arr star U U) (hd s_lift true 1 1 Enat gens) (one U)) = true.
 Proof. vm_compute. reflexivity. Qed.
 
-(* (nat) at Σ = (X, s : X → X) with c := s, the smallest case of the
-   determination lemma. Context: P, X, z, s, then τ = (X', z', s'), then
+(* (nat) at Σ = (X, z : P → X, s : X → X) with c := s, the case c := s of the
+   determination lemma, with z beside it. Context: P, X, z, s, then τ = (X', z', s'), then
    h_X : X → X', h_z : z ; h_X ≡ z', h_s : s ; h_X ≡ h_X ; s'. *)
 Definition Nctx := ctx [star; star; ar 0 1; ar 1 1; star; ar 0 4; ar 4 4; ar 1 4;
   eqv (ar 0 4) (comp (var 0) (var 1) (var 2) (var 4) (var 7)) (var 5);
@@ -129,4 +129,43 @@ Proof. vm_compute. reflexivity. Qed.
 (* (nat) needs c to have the type it is stated at *)
 Example nat_wrong_type : checks Nctx (former (n_st (mk_st s_nat true 1 0)) (nat_ix (var 2)) (ids 10))
   (eqv (ar 1 4) (comp (var 1) (var 1) (var 2) (var 4) (var 7)) (comp (var 1) (var 4) (var 7) (var 4) (var 6))) = false.
+Proof. vm_compute. reflexivity. Qed.
+
+(* The three conditions of notes/reviews/sheet-section-6-draft-check-2026-12-23.md §1.
+   First, with a target over Γ: (X, z : P → X, p : X → A) has no first
+   structure without its base, which is not encoded, so it is refused. *)
+Definition Ebase := ctx [star; star; star; ar 0 2; ar 2 1].
+Example no_first_without_base : rows (n_st (mk_st s_form true 2 2)) (d_ctx Ebase [] d_nil) = None.
+Proof. vm_compute. reflexivity. Qed.
+Example no_first_gen_without_base : rows (n_st (mk_st s_gen true 2 4)) (d_ctx Ebase [] d_nil) = None.
+Proof. vm_compute. reflexivity. Qed.
+(* Covariance is a grammar: a source that is any other term in a carrier, here
+   U at the parameter X, is refused in both directions (and by (nat)). *)
+Definition Egram := ctx [star; star; arr star (hd s_form true 1 1 Enat (subs [var 1])) (var 1)].
+Example no_first_outside_grammar : rows (n_st (mk_st s_form true 1 1)) (d_ctx Egram [] d_nil) = None.
+Proof. vm_compute. reflexivity. Qed.
+Example no_last_outside_grammar : rows (n_st (mk_st s_form false 1 1)) (d_ctx Egram [] d_nil) = None.
+Proof. vm_compute. reflexivity. Qed.
+Example no_nat_outside_grammar : rows (n_st (mk_st s_nat true 1 0))
+  (d_ctx Egram [] (d_tm (var 1) (d_tm (var 1) (d_tm (unit_ star (var 1)) d_nil)))) = None.
+Proof. vm_compute. reflexivity. Qed.
+(* Last, with several sources: the fragment has operations with one source only,
+   so (X, m : (X, X ▸ A)) cannot be written here; it waits for multimap entries. *)
+
+(* (nat) is for every signature of the fragment, with no first or last
+   structure: (X, p : X → A) is not first, and nat_p is typed. *)
+Definition Ep := ctx [star; star; ar 1 0].
+Definition Pctx := ctx [star; star; ar 1 0; star; ar 3 0; ar 1 3;
+  eqv (ar 1 0) (var 2) (comp (var 1) (var 3) (var 5) (var 0) (var 4))].
+Example nat_p_typed : checks Pctx (former (n_st (mk_st s_nat true 1 0)) (d_ctx Ep [] (d_tm (var 1) (d_tm (var 0) (d_tm (var 2) d_nil)))) (ids 7))
+  (eqv (ar 1 0) (var 2) (comp (var 1) (var 3) (var 5) (var 0) (var 4))) = true.
+Proof. vm_compute. reflexivity. Qed.
+Example no_first_p : rows (n_st (mk_st s_form true 1 1)) (d_ctx Ep [] d_nil) = None.
+Proof. vm_compute. reflexivity. Qed.
+(* (nat) has one name: the flag is `first` *)
+Example nat_one_name : rows (n_st (mk_st s_nat false 1 0)) (nat_ix (var 3)) = None.
+Proof. vm_compute. reflexivity. Qed.
+(* The lift cell of a first structure does not have the type of the last direction *)
+Example lift_zero_not_last : checks Enat (hd s_lift_cell true 1 2 Enat (ids 4))
+  (eqv (arr star (var 0) (var 1)) (var 2) (comp (var 0) U zero (var 1) lift)) = false.
 Proof. vm_compute. reflexivity. Qed.

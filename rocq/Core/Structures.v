@@ -12,30 +12,41 @@
 
    Uniqueness is not a row: it is (nat) at [X] with (unit) (Lemma U there).
 
+   The rule text is notes/reviews/sheet-section-6-draft-check-2026-12-23.md §4.
    A signature is an index context `d_ctx E []` whose first q entries are
-   parameters, as in Core/Brep.v. Stage 1, the fragment encoded here: the
-   entries after q are sorts X : ⋆ and operations d : S → T, where each of S
-   and T is a sort or an object over the parameters. The first direction takes
-   all of these. The last direction asks that every source be a sort, the
-   linear case with one input. Not yet here: entries that are cells (of type
-   → or ≡ between terms; their morphism cells need nat of their ends), sources
-   and targets that are limits of sorts, multimaps, based sorts, (unit) at the
-   cells, and nat at cells of every dimension. (nat) itself is stated for every
-   signature of the fragment, whatever the direction, as the determination
-   lemma of §2.3 needs.
+   parameters (Γ), as in Core/Brep.v. Stage 1, the fragment encoded here: the
+   entries after q are carriers X : ⋆ and operations d : S → T with one
+   source, where each of S and T is a carrier or an object over Γ. This is the
+   grammar of covariant expressions cut down to X | K; nothing else is
+   accepted, so covariance is a grammar here, not a property that is checked.
+     - first: every target is a carrier. A target K over Γ is `lim`, but it
+       needs the displayed base t with ! : σ → t (§1 of the check), which is
+       not encoded, so it is refused.
+     - last: the one source is a carrier, the linear case with one input.
+   (nat) and (nat-β) are for every signature of the fragment, whatever the
+   direction and with no universal structure, and only at maps c : S → T:
+   naturality at cells follows from (shape) (§2 of the check). So no row is
+   stated at a cell, and none at a cell between morphisms (F1 of
+   notes/kernel-combination-attack.md). The two direction flags of their names
+   are one name: the row asks for `first`.
+
+   Not yet here: cell entries r : u → v and r : u ≡ v, multimap entries (several
+   sources, exactly one linear for last), sources and targets other than X and
+   K (limits, cotensors A\F, F/A, μΣ′; the linear S ⊗ K, K ⊗ S, K × S,
+   N ×_P S, |S|), the base t of a first signature, opaque definitions and
+   other formers inside a signature, (unit) at the lift cells, and the
+   pasting and (nat) clauses of the program that computes h_u.
+
+   Uniqueness is not a row: it is (nat) at [X] with (unit) (Lemma U).
 
    (nat-β) uses the cells of the identity morphism, which are coherence cells of
    type ≡ (Core/Contract.v).
 
-   The type of a morphism is computed by the repaired program of
-   notes/reviews/theorem-r-new-packages-check-2026-12-23.md §6: an entry d is
-   moved by h_d, a term over the parameters by the identity, and only S(h),
-   T(h) and other formers would use (nat). In this fragment S and T are sorts
-   or terms over the parameters, so no type of a morphism uses (nat), and
-   (nat) at an operation d of the signature is a row like any other c, with no
-   claim nat_d(h) ≡ h_d built in. (nat) is stated only at c : S → T with S
-   and T sorts or over the parameters, never at a directed cell with a source
-   X ⊗ A (notes/kernel-combination-attack.md F1). *)
+   The type of a morphism follows the program of §4 (and of
+   notes/reviews/theorem-r-new-packages-check-2026-12-23.md §6): an entry d is
+   moved by h_d and a term over Γ by the identity. Only these base cases arise
+   in this fragment, since S and T are carriers or over Γ; the pasting clause
+   and the (nat) clause are not implemented. No nat_d(h) ≡ h_d is built in. *)
 From Stdlib Require Import Arith.PeanoNat Bool.Bool Lists.List Lia.
 From CaTTExp Require Import Core.Syntax Core.Typing Core.Cells Core.Contract Core.Brep.
 Import ListNotations.
@@ -80,7 +91,7 @@ Definition entry_ok (first : bool) q (E : Ctx K) (A : Ty K) : bool :=
   | star => true
   | arr star Sr Tg =>
       match classify q E Sr, classify q E Tg with
-      | Some cs, Some _ => if first then true else match cs with p_sort _ => true | p_const => false end
+      | Some cs, Some ct => match (if first then ct else cs) with p_sort _ => true | p_const => false end
       | _, _ => false
       end
   | _ => false
@@ -89,7 +100,15 @@ Definition signature (first : bool) q (E : Ctx K) : bool :=
   Nat.leb q (len E) && forallb (fun j => match lookup E j with Some A => entry_ok first q E A | None => false end)
                                 (seq q (len E - q)).
 (* (nat) is for every signature of the fragment *)
-Definition any_signature q E := signature true q E.
+Definition covariant_entry q (E : Ctx K) (A : Ty K) : bool :=
+  match A with
+  | star => true
+  | arr star Sr Tg => match classify q E Sr, classify q E Tg with Some _, Some _ => true | _, _ => false end
+  | _ => false
+  end.
+Definition any_signature q (E : Ctx K) :=
+  Nat.leb q (len E) && forallb (fun j => match lookup E j with Some A => covariant_entry q E A | None => false end)
+                                (seq q (len E - q)).
 
 Definition sort_entry q (E : Ctx K) i := Nat.leb q i && match lookup E i with Some star => true | _ => false end.
 Definition op_entry q (E : Ctx K) d :=
@@ -198,7 +217,7 @@ Definition st_rows (b : st_name) (ix : Data K) : option (row K) :=
   | s_nat, d_ctx E [] (d_tm Sr (d_tm Tg (d_tm c d_nil))) =>
       match classify q E Sr, classify q E Tg with
       | Some _, Some _ =>
-          if any_signature q E && Nat.eqb i 0 then
+          if any_signature q E && (Nat.eqb i 0 && first) then
             Some (mk_row [is_ctx E; is_tm E c (arr star Sr Tg)] (nat_ctx q E)
                     (mcell q E Sr Tg (ids (len E)) (tau_sub q E) (h_at q E) c (subst_tm c (tau_sub q E))))
           else None
@@ -208,7 +227,7 @@ Definition st_rows (b : st_name) (ix : Data K) : option (row K) :=
       match classify q E Sr, classify q E Tg with
       | Some _, Some _ =>
           let N := former (st (mk_st s_nat first q 0)) ix (id_args q E) in
-          if any_signature q E && Nat.eqb i 0 then
+          if any_signature q E && (Nat.eqb i 0 && first) then
             Some (mk_row [is_ctx E; is_tm E N (mcell q E Sr Tg (ids (len E)) (ids (len E)) (fun k => one (var k)) c c)] E
                     (eqv (mcell q E Sr Tg (ids (len E)) (ids (len E)) (fun k => one (var k)) c c) N
                          (id_cell Sr Tg c (is_sort q E Sr) (is_sort q E Tg))))

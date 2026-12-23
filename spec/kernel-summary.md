@@ -8,19 +8,20 @@ The whole kernel on one page: its syntax, its judgments and its rules, with the 
 Γ, Δ ::= ε | Γ, x : A
 A, B ::= ⋆ | t →_A u | t ≡_B u
 t, u ::= x | coh_{Δ,A}[σ] | h[σ]             variable, coherence (§2), operation (§5)
-       | coh_{Δ,A;Θ,A₀,ρ}[σ] | cohβ_{Δ,A;Θ,A₀,ρ}[γ] | eqv(t; s, s′; l, r) | eqv°(t; s, s′; l, r)     invertible cells (§4)
+       | coh_{Δ,A;C;Θ,A₀,ρ}[σ] | cohβ_{Δ,A;C;Θ,A₀,ρ}[γ] | eqv(t; s, s′; l, r) | eqv°(t; s, s′; l, r)     invertible cells (§4)
        | U_X(κ) | υ_e(κ) | [σ]_e(κ) | unit_e(κ; f) | nat_c(Δ; h) | natβ_c(Δ; σ)             first and last structures (§6)
 σ, τ ::= ⟨⟩ | ⟨σ, x ↦ t⟩
 κ    ::= μ(Δ; t) | ∀(Δ)                      a signature Δ with its direction, first with a base t, or last (§6)
 ```
 X is a carrier of Δ, and e a carrier or another entry of Δ. The formers of §6 bind the entries of Δ. f in unit_e is a map out of a first structure or into a last one, by default the identity. A constant is an operation symbol of empty arity.
 
-**Displayed boundaries.** In raw syntax an expression names the rule that builds it and records every premise as a complete judgment. A part is left out only if it can be computed from the rest without typing. So every term argument of a former is written with its type, unless the arguments beside it fix that type. In coh_{Δ,A}[σ] and h[σ], σ passes every face as an entry. Δ and Θ in the index of coh carry their lists of contracted entries (§4). ⟨h; π⟩ carries W, the lift ᾱ carries the faces of its argument, eqv carries its arrow with the inverse data, and a projection names its clause. This sheet omits the types that the context gives. The choice concerns the syntax only: types are unique, so terms with and without displayed types correspond one to one (ch. 1, §1.1).
+**Displayed boundaries.** In raw syntax an expression names the rule that builds it and records every premise as a complete judgment. A part is left out only if it can be computed from the rest without typing. So every term argument of a former is written with its type, unless the arguments beside it fix that type. In coh_{Δ,A}[σ] and h[σ], σ passes every face as an entry. C is the set of entries of Δ that are contracted (§4). ⟨h; π⟩ carries W, the lift ᾱ carries the faces of its argument, eqv carries its arrow with the inverse data, and a projection names its clause. This sheet omits the types that the context gives. The choice concerns the syntax only: types are unique, so terms with and without displayed types correspond one to one (ch. 1, §1.1).
 
 | Judgment | Reading |
 |---|---|
 | Γ ⊢, Γ ⊢ A, Γ ⊢ t : A, Δ ⊢ σ : Γ | contexts, types, terms, substitutions |
 | Γ ⊢ps | Γ is a pasting context: globular (ch. 1), or a planar tree (§8) |
+| Θ ⊢ct Θ₀ | Θ contracts to the pasting context Θ₀ (§4) |
 | Γ ⊢ t : (X₁, …, Xₙ ▸ Z) | t is a multimap (§8). X → Z between objects is the type (X ▸ Z); t → u between cells is the cell type |
 
 Every judgment is decidable. Two terms are equal only if they are syntactically identical after substitution. No former has a β, η or other definitional equality: every universal property is stated by cells.
@@ -57,13 +58,15 @@ Only `coh` requires Δ ⊢ps. A diagram over any other well-formed Γ is a subst
 
 t ≡ u is the type of invertible cells from t to u. The rule for them is the coherence rule, with cells of type ≡ allowed in its context.
 
-**Contraction.** For an entry c : u ≡_B y or c : y ≡_B u, with y a variable that u does not mention: remove y and c, and put u for y and refl_u for c. Doing this along a list of entries of Δ gives a context Γ₀ and κ from Γ₀ to Δ. The term displays the list, with the end that each entry removes, and the order of the entries that are left in Γ₀. If a listed entry cannot be contracted, or Γ₀ is not well formed in that order, the rule does not apply.
+**Contraction.** For an entry c : u ≡_B y or c : y ≡_B u, with y a variable that u does not mention: remove y and c, and put u for y and refl_u for c. A set C of entries of Δ of type ≡ is contracted by doing this for each of them, in any order. If both ends of a cell are variables, the one declared later is removed, unless it is itself an entry of C that has not been contracted yet; then the other one is. If C can be contracted, every order gives the same result: a substitution κ, and a context Γ₀ of the variables that are left, listed in the order of Δ, each after the variables that its type needs. Then κ : Γ₀ → Δ. If some entry of C cannot be contracted, the rule does not apply.
 
-**Pattern.** (Θ, A₀), with A₀ a type of cells over Θ, is a pattern if Θ contracts along all its cells of type ≡, by a displayed list of the cells, each with the end it removes, and a displayed order of what is left, to a pasting context Θ₀, its types and A₀ are built from variables and coherences over patterns, and A₀ after contraction satisfies SC over Θ₀ (§2). For a type t ≡ u it has to be the coherence case.
+**Θ ⊢ct Θ₀** says that Θ contracts to the pasting context Θ₀: some contraction leaves no entry of type ≡, and what is left, listed suitably, is Θ₀. Θ₀ and κ do not depend on the contraction. So this is a property of Θ, like ⊢ps, and for Θ without entries of type ≡ it is ⊢ps. It is decided without search: contract a cell of the highest dimension that is left, until none is left.
+
+**Pattern.** (Θ, A₀), with A₀ a type of cells over Θ, is a pattern if Θ ⊢ct Θ₀, its types and A₀ are built from variables and coherences over patterns, and A₀[κ] satisfies SC over Θ₀ (§2). For a type t ≡ u it has to be the coherence case.
 ```
-(coh′)   Δ contracts to Γ₀ by κ,   Δ ⊢ A a type of cells,
-         (Θ, A₀) a pattern,   Γ₀ ⊢ ρ : Θ,   A[κ] = A₀[ρ],   Γ ⊢ σ : Δ     ⟹  coh_{Δ, A; Θ, A₀, ρ}[σ] : A[σ]
-(coh-β)  the same premises,   Γ ⊢ γ : Γ₀          ⟹  a cell  coh_{Δ, A; Θ, A₀, ρ}[κ][γ] ≡ coh_{Θ, A₀}[ρ][γ]
+(coh′)   Δ contracts along the set C to Γ₀ by κ,   Δ ⊢ A a type of cells,
+         (Θ, A₀) a pattern,   Γ₀ ⊢ ρ : Θ,   A[κ] = A₀[ρ],   Γ ⊢ σ : Δ     ⟹  coh_{Δ, A; C; Θ, A₀, ρ}[σ] : A[σ]
+(coh-β)  the same premises,   Γ ⊢ γ : Γ₀          ⟹  a cell  coh_{Δ, A; C; Θ, A₀, ρ}[κ][γ] ≡ coh_{Θ, A₀}[ρ][γ]
 (eqv)    t : a → b,   s, s′ : b → a,   l : s ; t ≡ 1_b,   r : t ; s′ ≡ 1_a
                                                 ⟹  eqv(t; s, s′; l, r) : a ≡ b,    eqv°(t; s, s′; l, r) : |eqv(t; s, s′; l, r)| ≡ t
 
@@ -72,7 +75,7 @@ refl_a := coh at x ≡ x, over one generic cell x : B, at a : B
 Inv(t) := (c : a ≡ b, d : |c| ≡ t)             for t : a → b, with d over the arrow type a → b (ends fixed)
 ```
 - A *type of cells* is any type but ⋆. The types X → Z and (X₁, …, Xₙ ▸ Z) of maps are included.
-- (coh′) is the only coherence rule. For Δ = Θ, A = A₀, with nothing listed and ρ the identity, its term is written coh_{Θ, A₀}[σ] : A₀[σ], and this case is called (coh). If Θ has no cells of type ≡, it is the rule of §2. The coherences in a pattern are of this case. The general case is for types A that contain other formers. A[κ] and A₀[ρ] are equal as expressions. (coh-β) says that at identities the term is the pattern's.
+- (coh′) is the only coherence rule. For Δ = Θ, A = A₀, with C empty and ρ the identity, its term is written coh_{Θ, A₀}[σ] : A₀[σ], and this case is called (coh). It is CaTT's rule with ⊢ct in place of ⊢ps, and if Θ has no cells of type ≡, it is the rule of §2. The coherences in a pattern are of this case. The general case is for types A that contain other formers. There C is a real choice: for c₁ : x ≡ g and c₂ : x ≡ g′, with g and g′ composites, each of {c₁}, {c₂} accepts a type that the other refuses. A[κ] and A₀[ρ] are equal as expressions. (coh-β) says that at identities the term is the pattern's.
 - **In SC,** a term of type ≡ and its arrow |c| have the value of an identity in 𝔉(Θ₀). A coherence over a context with cells of type ≡ has the value of its contraction.
 - **(eqv)** a and b are objects, arrows, or parallel multimaps, with t in any gap. l and r have type ≡. If a and b are maps out of an object P, then s and s′ are cells between maps out of P too. So Inv(t) says that t is invertible as a lax cell, with its naturality cells of every dimension. Invertible components of t are not enough: there is a lax endo-transformation with identity components that is not invertible (γ on ΣM, `notes/kernel-combination-attack.md` §9).
 - Outside the case (coh), (coh′) does not occur inside a pattern. In a signature (§6) it may occur, and may mention a sort: the cell that moves it along a morphism is a case of (nat).
@@ -235,7 +238,7 @@ So j says: to give an arrow out of α(e, f) is to give an arrow out of e and a f
 
 **Variance.** The definition above is the *cocartesian* one, Fib = Fib^+. The *cartesian* one, Fib^−, has T E := X ↓ p, with dom in place of cod, ℓ : α → pr, L and Q with their cells reversed, and the comparison of a map of fibrations in the other direction. The sign v ∈ {+, −} is a parameter of descent.
 
-**Descent: two comparisons** (§5), (universal) and (effective), each read at the type T of a gluing cell and at a variance v. Like (C1′), (img) and (cells), each says that a map the kernel can already write down is invertible. (effective) also gives a fibration structure, which is a property (above). Neither is the universal property of a former. They are assumptions, and they give ΩS¹ ≃ ℤ, disjoint and stable coproducts, effective quotients, gluing of families and the Grothendieck construction over graphs (`notes/descent-and-what-it-gives.md`), through the operations (DESC) and (DESC-maps) of §11. Their arities are fixed finite contexts. The two bases are these. At T = ≡, S := B ⊔_A C is the pseudo pushout (§6) of j : A → B and k : A → C. At T = →, S := A ⊗ I is the Gray cylinder, I := ⟦D¹⟧, with ends ι₀, ι₁ : A → S and generating cell c : ι₀ ⇒ ι₁. The general lax pushout B ⊔^→_A C is the pseudo pushout of B ⊔ C ← A ⊔ A → A ⊗ I, so the cylinder is the only base needed at →.
+**Descent: two comparisons** (§5), (universal) and (effective), each read at the type T of a gluing cell and at a variance v. Like (C1′), (img) and (cells), each says that a map the kernel can already write down is invertible. (effective) also gives a fibration structure, which is a property (above). Neither is the universal property of a former. They are assumptions, and they give ΩS¹ ≃ ℤ, disjoint and stable coproducts, effective quotients, gluing of families and the Grothendieck construction over graphs (`notes/descent-and-what-it-gives.md`), through the operations (DESC) and (DESC-maps) of §11. Their arities are fixed finite contexts. The two bases are these. At T = ≡, S := B ⊔_A C is the pseudo pushout (§6) of j : A → B and k : A → C. At T = →, S := A ⊗ I is the Gray cylinder, I := ⟦D¹⟧, with ends ι₀, ι₁ : A → S, defined as its universal multimap at the points 0 and 1 of I, and generating cell c : ι₀ ⇒ ι₁. The general lax pushout B ⊔^→_A C is the pseudo pushout of B ⊔ C ← A ⊔ A → A ⊗ I, so the cylinder is the only base needed at →.
 
 For the inputs, take fibrations at the ends and a map h between them over A, read at v = + (v = − below):
 - *at T = ≡:* F_B : Fib(B), F_C : Fib(C), h : j*E_B → k*E_C over A, with Inv(h). Put L_≡(h) := E_B ⊔_{j*E_B} E_C, the pseudo pushout of the totals along j*E_B → E_B and h followed by k*E_C → E_C, with its map to S.
@@ -245,10 +248,20 @@ For the inputs, take fibrations at the ends and a map h between them over A, rea
               type:   Inv( L_T(t) → E ),  the canonical map over S
 (effective)   arity:  T ∈ {→, ≡},  v ∈ {+, −},  the base data of S,  fibrations at the ends,  h over A as above (with Inv(h) at ≡)
               type:   a fibration structure on L_T(h) → S;
-                      Inv of the canonical maps from the ends into the restrictions of L_T(h)  (E_B → ι_B*L_T(h), and so on);
-                      at T = → :  Inv of the canonical vertical comparison tr_c ⇒ h
+                      Inv of the maps from the ends into the restrictions of L_T(h)  (E_B → ι_B*L_T(h), and so on), written below;
+                      at T = → :  m is a lift,  Inv(P_m)
 ```
-At T = ≡ the map t is the canonical equivalence of the restrictions to A, and the last clause of (effective) is the cell of the pushout. At T = → it is what makes the transport of the glued family the given map; it does not follow from the other two (`notes/descent-comparison-form.md` §1).
+**The maps in these types, as terms** (`notes/descent-comparison-form.md` §1a; `notes/decidability-new-kernel.md` §4.5, P12). Each type is a definite expression, and no inverse taken from j is written in a rule. f ; g is f first here. For F : Fib(S) and ι : A → S, ι*E := ∀(e : W → E, x : W → A, i : e ; p ≡ x ; ι), with projections e_ι, x_ι, i_ι; at the ends write e_k, x_k, i_k and E_k.
+- *(universal) at →.* Put ĉ := |i₀| ; (x₀ ▹ c), τ := ⟨e₀, x₀ ; ι₁, ĉ⟩ : E₀ → T E, the transport t := ⟨τ ; α, x₀, (τ ◃ o) moved⟩ : E₀ → E₁, and its lift λ := (τ ◃ ℓ) moved : e₀ → t ; e₁, which lies over ĉ by λ_S := (τ ◃ c_F) moved. Let V := [I, E₀] ×_{[I, A]} A be the vertical arrows of E₀, with vert : s → s′ between maps V → E₀, and sq the interchange cell of vert and λ. The map is
+  ```
+  can  :=  rec( X := E over S by p;  i₁ := e₁;  m := λ read as (E₀, I ▸ E) by (shape), over S by λ_S;
+                the cell at the end 1 := the restriction cell of (shape);  the inverse of the square := N_F(sq) )
+  ```
+  and the type is Inv(can). N_F(sq) is the inverse data of sq written from j by Lemma N (`notes/reviews/descent-proof-with-lifts-check-2026-12-23.md` §2): sq is a naturality cell of ℓ at strong arrows of T E, and the four steps of `descent-comparison-form.md` §1a give s, s′, l and r as P⁻¹ applied at fixed points, moved. It is a fixed term of F, written once in that note; no entry Inv(sq) is added to the arity.
+- *(universal) at ≡.* No lift is needed. The equivalence j*(ι_B*E) → k*(ι_C*E) is ⟨the point of E, the point of A, i ; (x ▹ c)⟩, and can := rec(e_B, e_C, the lift cell of that pullback), over S by i_B and i_C.
+- *(effective), the ends.* With q : L_T(h) → S the structure map, m₀ : E₀ → L_→(h) the restriction of m to the end 0 and i₁ the leg, the maps are ⟨m₀, p₀, β₀⟩ : E₀ → ι₀*L_→(h) and ⟨i₁, p₁, β₁⟩ : E₁ → ι₁*L_→(h), with β_k the cells of q at m₀ and i₁. At ≡ they are the same with the two legs of the pushout.
+- *(effective), the last clause at →.* "m is a lift" is the condition of §7 above (a lift of a cell), for T := E₀, g := m₀, f := p₀ ; ι₁, φ := β₀ ; (p₀ ▹ c), with α := h ; i₁, o the cell of h over A with β₁, ℓ := m read as a cell m₀ → h ; i₁ by (shape), and c the cell of q at m. Its type is Inv(P_m) with P_m : L_m → Q_m as there. It is equivalent to the invertibility of the vertical comparison tr_c ⇒ h, by the Yoneda argument of `notes/fibrations-by-lifts.md` §2, and it says directly what (effective) adds at →: the arrows e → h(e) are lifts. At ≡ the clause is not needed: the cell of the pushout is it. It does not follow from the other two clauses (`notes/descent-comparison-form.md` §1).
+- At v = − all cells between maps are reversed.
 - **Why these two.** Descent as it is usually stated for ∞-topoi: every family over a glued base is glued from its restrictions (universal), and every gluing datum is realised (effective). At T = → "any map h" is what separates ⊗ from ×: in Cat_ω with × for ⊗, the first clause of (effective) fails (`notes/descent-comparison-form.md` §4a). At T = ≡ the entry is an equivalence, which is a map of fibrations, since a fibration structure is a property. This is the marked form of straightening: lax transformations exactly at the unmarked cells (Loubaton arXiv:2406.05425 Thm 4.1.4.2).
 - **What they give.** The operations (DESC), which glues fibrations, and (DESC-maps), which says that the map object between any two fibrations over S_T is the pullback of the map objects of the pieces, are derived (§11): (DESC) is (effective), and (DESC-maps) is proved at ≡ in `notes/what-could-still-go.md` §2 and at → in `notes/descent-comparison-form.md` §3, from the two rules and their cartesian images, with no other input. Proposition B (pushouts of fibrations over one base, `notes/lost-results-still-wanted.md` §2) is used at both types, and its input is (universal)⁻ at ≡. Conversely (universal) is (U-lax) at one unmarked arrow, and (effective) follows from it at F := glue, so the two forms have the same strength. (arr), that ⟦D¹⟧ has one arrow from 0 to 1, is a corollary (§3.3 there). Lifting the identity shows that every fibration is the glue of its restrictions.
 - **Every finite colimit.** Fib(colim_Γ[γ]), for a finite labelled index Γ, is glued from the pieces by (DESC) at most twice per variable, with no gluing along a cell of dimension ≥ 2 (`notes/descent-finite-colimits.md`, argument level, read with fixes). A d-cell variable is attached along γX ⊗ ⟦∂Dᵈ⟧ → γX ⊗ ⟦Dᵈ⟧ (⟦Jᵈ⟧, the free invertible d-cell, if labelled) at T = ≡, and γX ⊗ ⟦Dᵈ⟧ is the lax pushout of γX ← γX ⊗ ⟦D^{d−1}⟧ → γX.

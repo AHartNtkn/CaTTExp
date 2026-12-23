@@ -54,7 +54,7 @@ can  :=  rec( X := E over S by p;   i₁ := e₁, over S by i₁;   m := λ read
               the cell at the end 1 := the restriction cell of (shape);   the inverse of the square := n )
 type:  Inv(can)
 ```
-*Why an entry.* Inv(sq) is a property, and Lemma N of `reviews/descent-proof-with-lifts-check-2026-12-23.md` §2 proves it for every F. So the entry adds no premise in strength. With it the rule names no term made from j.
+*On the sheet (03:45Z) the entry is not added:* the type writes the inverse data of sq as the term N_F(sq) of "The inverse of sq as a term" below, so the arity has no extra premise. *Why an entry would also be harmless.* Inv(sq) is a property, and Lemma N of `reviews/descent-proof-with-lifts-check-2026-12-23.md` §2 proves it for every F. So the entry adds no premise in strength. With it the rule names no term made from j.
 
 **(universal) at ≡.** S = B ⊔_A C with cell c : j ; ι_B ≡ k ; ι_C. No lift is needed. j*(ι_B*E) → k*(ι_C*E) is ⟨the point of E, the point of A, i ; (x ▹ c)⟩, and can := rec(e_B, e_C, the lift cell of that pullback), over S by i_B, i_C.
 

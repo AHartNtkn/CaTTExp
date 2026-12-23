@@ -12,6 +12,7 @@ These have a checked derivation, or are only a second name, and no kernel rule h
 
 | Item | Derivation | Checked |
 |---|---|---|
+| (EQ-pt), with `eqpt` evidence | `conjectures/outbox/invertibility-cores-exactness-r6-eq-pt.md`. It uses (GLB) in (MIX-intro), (FIB-tr) and (tr-cc), which therefore carry its strength | `eq-pt-derivation-check-first-reader`, `eq-pt-derivation-check-a` |
 | (INV-pt) | from (EQ-pt), `collage-rule.md` §5 | `collage-rule-check` §6 |
 | (CYL-ind) on telescopes | from (CYL-ind) at one entry, `cylinder-induction.md` §1.1 | `cylinder-induction-prop0-second-check`, `object-mark-certificates-check` §8 |
 | `conj` evidence for `ps` and for schemes, (S-conj) | an instance of ind, spec §3.9 | PR 1741, `kernel-soundness-39-7-check` |
@@ -44,8 +45,8 @@ The elaborator does not build the terms of (T-init) and (T-hom-pt) yet. The nati
 
 **Recommendations.**
 - **2: remove.** The change is drafted in `object-marks-as-data.md` §5 and waits for its check.
-- **3: remove** after a second reading. It is then a derived rule in the sheet's §11.
-- **4: remove** with 3. The sheet should then list at v = − only what is primitive.
+- **3: one of two clauses goes** (§4): either (DESC-univ), or descent for all maps together with (DESC-cc). I recommend the second. Both derivations need a reading.
+- **4: remove** with 3, whichever way 3 goes. The sheet should then list at v = − only what is primitive.
 - **5: remove as a judgment of its own.** `mix` becomes notation, and three evidence forms and three rules go. The work is to let a declaration mark a term.
 - **6: remove** once (CEN) has been rechecked. The reason given for keeping it was shorter user terms, which is not a reason for a kernel rule.
 - **7: merge.** This is the largest saving in what the checker implements, and it needs no new mathematics.
@@ -53,11 +54,12 @@ The elaborator does not build the terms of (T-init) and (T-hom-pt) yet. The nati
 - **10: merge** into one rule, once the side conditions at J = pt have been compared.
 
 **Not known to be derivable, and worth settling.** Each may turn out to be a shortcut.
-- **(tr-cc)** and **(DESC-cc)**: §4 below. (EQ-pt) gives (tr-cc) at points and arrows, but not at every level.
-- **`clock`**: a certificate for an infinite tower of inverses. Certificates of schemes are read as greatest fixed points too, so it may be an instance of a cyclic certificate. In `clock` the prefix grows at each step, and a certificate has finitely many templates, so the template needs a generic cell for the prefix.
-- **(S-coh₁)**: a certificate with one template per globe, provided that certificates may use coherences for clause cells without appealing to (S-coh₁) themselves.
+- **(DESC-cc)**: §4 below. No derivation is known, but it can be absorbed into (DESC_{k+1}).
+- **The principle in (tr-lift)**, that a family is recognised as cocartesian from its points and naturality cells: §4 below. (EQ-pt) cannot be used, because its own derivation uses it.
+- **`clock`**: **removed 2026-12-23** (S95). No derivation uses it (`inv-certificates-uses.md`).
+- **(S-coh₁)**: **argued derivable 2026-12-22**, from (CYL-ind) and two templates per scheme. The derivation is in `coh1-and-clock.md` §1.1 (not in `cylinder-induction.md`, which derives other things from (S-coh₁)). It gives only the rule restricted to schemes without ∀-clauses with parameters. Until it is checked, the rule stays in the kernel.
 
-**Checked and primitive:** (coh), (COH-inv), (OP-ps), (PS-fac), (INV⇒PS), (LIFT-inv), (S-mark), (S-intro), (S-proj), (S-∀), certificates and (PROP), (EQ-pt), (CYL-ind) at one entry, the five rows of (LIFT) with their objects, legs and marks, (BREP-cone), (FIB-tr), (tr-mark), (LOC-fib) (derivable only over a finite pasting base, spec §9.2), planar substitution, (SLOT-coh⊗), (A1), (C1′). "Primitive" here means that no derivation is known, or that a countermodel is cited in the chapter.
+**Checked and primitive:** (coh), (COH-inv), (OP-ps), (PS-fac), (INV⇒PS), (LIFT-inv), (S-mark), (S-intro), (S-proj), (S-∀), certificates and (PROP), (CYL-ind) at one entry, the five rows of (LIFT) with their objects, legs and marks, (BREP-cone), (FIB-tr), (tr-mark), (LOC-fib) (derivable only over a finite pasting base, spec §9.2), planar substitution, (SLOT-coh⊗), (A1), (C1′). "Primitive" here means that no derivation is known, or that a countermodel is cited in the chapter.
 
 **Kept by decision:** opaque definitions. They add nothing derivable, and they let a large definition be checked once and used by name.
 
@@ -79,15 +81,37 @@ The elaborator does not build the terms of (T-init) and (T-hom-pt) yet. The nati
 
 ## 4. (tr-cc) and (DESC-cc)
 
-**A route to (tr-cc) that stops short.** Let θ : pr₀ ∘ s ⇒ pr₁ ∘ T be distinguished and v : tr_c ∘ s ⇒ T its filler. Let J → W be the pullback of the degenerate cells of c₁*E along the transpose of v, so that a map h : V → W lifts to J exactly when v at h is `inv`. By (EQ-pt) it is enough that J → W is fully faithful and that a generic point of W lifts.
-- *Points.* At w, both λ_c and θ are distinguished arrows of E over the same arrow of X, with the same source, and v_w lies over an identity. So v_w is `inv`, by (CF-1).
-- *Arrows.* The naturality cell of v at an arrow a of W compares the naturality cells of λ_c and θ at a. Both are distinguished in the hom fibration, because a distinguished family is asked to have this property, so the same argument applies in (CF-hom).
-- *Where it stops.* (EQ-pt) needs J → W to be fully faithful, that is, an equivalence on the object of arrows. Testing that equivalence by (EQ-pt) again asks for the same statement one level up. This ends if the cells of W above some level are `inv`. For general W it does not end, and (EQ-pt) forbids a corecursive instance of a certificate inside its premises.
-- *Two ways around that do not work.* FULL gives the object of points of W at which v is `inv`, and it is all of W, but going back to v needs (INV-pt), which asks for v `ps`. No rule gives `ps` from data. And an inverse of v would come from the lifting property of θ over all of W, which is what (FIB-tr) supplies for λ_c alone.
+**No derivation through (EQ-pt).** (EQ-pt) is a derived rule, and its derivation uses (tr-cc), (FIB-tr) and (GLB). So no argument for (tr-cc) or (DESC-cc) may use (EQ-pt) or anything derived from it, such as (INV-pt). This rules out testing the filler v at points and at arrows of W and then concluding that v is `inv`. What (CF-1) gives at a generic point w is only that v_w is `inv`. Passing from there to the family is what (EQ-pt) does, and it is part of the content of (tr-cc).
 
-So (tr-cc) stays. What would remove it is a form of (EQ-pt) whose premise may be a cyclic certificate, or a lifting property stated for every distinguished cell in place of λ_c.
+**(tr-cc) is absorbed into (tr-lift)** (adopted 2026-12-23, spec §9.2; checked in `reviews/small-certificates-collage-tr-lift-check-2026-12-23.md` §3). In this section (tr-lift) is the earlier rule, the lifting property of the one distinguished cell λ_c. The adopted rule states it for all of them:
+```
+(tr-lift′)  θ : pr₀ ∘ s ⇒ pr₁ ∘ T over c ▹ (π ∘ s), distinguished,   T′ : W → c₁*E over B:   (LIFT) for
+                R_{θ,T′} := (pr₁ ▹ –) ∘ θ :  cells T ⇒ T′ over B  →  2-cells pr₀ ∘ s ⇒ pr₁ ∘ T′ over c ▹ (π ∘ s)
+```
+In words: a distinguished family is cocartesian, as a family.
 
-**(DESC-cc).** At a partial μ it says that the filler v is a cell of Fib(S). The rule (DESC_{k+1}) could state this in the type of v, so there it is not a separate rule. At μ = all it is a further clause for cocartesian θ, and the same obstacle appears: v is `inv` at distinguished cells over each piece, but the points of S and the arrows between them do not all come from the pieces.
+> **Claim.** Given (FIB-tr) and (tr-mark), (tr-lift′) is equivalent to (tr-lift) with (tr-cc).
+
+*Proof.* Write λ for λ_c ▹ s. It is distinguished by (tr-mark), since a restriction of a distinguished family is distinguished.
+- *(⇒)* (tr-lift) is the case θ = λ. For (tr-cc), let θ be distinguished and let v : tr_c ∘ s ⇒ T be its filler, so v ∘ λ ≅ θ. The lift of λ through θ is a cell v′ : T ⇒ tr_c ∘ s over B with v′ ∘ θ ≅ λ. Then (v ∘ v′) ∘ θ ≅ v ∘ λ ≅ θ, so the lift at k = 1 for θ gives a cell v ∘ v′ ⇒ 1, `inv` by (LIFT-inv). In the same way (v′ ∘ v) ∘ λ ≅ λ gives an `inv` cell v′ ∘ v ⇒ 1. So v is `inv`, by evidence.
+- *(⇐)* Let v be the filler of θ, which is `inv` by (tr-cc). Then R_{θ,T′} is, up to `inv` cells, precomposition with v followed by R_{λ,T′}. The first is an equivalence, because v is `inv`, and the second has the lifting property. So R_{θ,T′} has it. ∎
+
+This removes a clause and no strength: that a family is recognised as cocartesian from its points and naturality cells is now said openly, in one place. The premise of the row in the table of (LIFT) changes from "λ_c" to "a distinguished θ". The principle does not follow from (CF-1), (CF-hom), (CF-wh) and transport over the base ⊤ (same review §3, modules over (ℤ, ≤)). Whether transport over other bases gives it is open.
+
+**(DESC-cc) can be absorbed into (DESC_{k+1}).** The rule now has two regimes: at a partial μ it admits only cocartesian θ, and at μ = all it admits every θ, with (DESC-cc) added for the cocartesian ones. A uniform statement is
+```
+(DESC_{k+1}′)  u, u′ parallel k-cells of Fib(S),  θ : R_μ u → R_μ u′ cocartesian   ⟹   v : u → u′ a cell of Fib(S),   R_μ v ≅ θ
+```
+at every μ. "v a cell of Fib(S)" includes that v carries `cc`, which is what (DESC-cc) says. This is the statement that R_μ is an equivalence from Fib(S) to the cocartesian part of Desc^μ, as its soundness proof has it. What it no longer gives is descent for all maps at μ = all. `dj-over-l.md` §9.6 derives that from (DESC-univ).
+
+So there are two ways to state descent with one clause fewer, and they exclude each other:
+
+| | Clauses | Derived | Open |
+|---|---|---|---|
+| A | (DESC₀), (DESC_{k+1}) for all θ at μ = all and cocartesian θ otherwise, (DESC-cc) | (DESC-univ), by §3 | whether (DESC-cc) at μ = all is derivable |
+| B | (DESC₀), (DESC_{k+1}′), (DESC-univ) | (DESC-cc), by the type of v; descent for all maps at μ = all, by `dj-over-l.md` §9.6 | whether (DESC-univ) is derivable. §3 does not apply, because its θ is not cocartesian |
+
+*Recommendation: B.* It has one regime instead of two, and its clauses say what is meant: descent is an equivalence, and pseudo colimits are universal along cocartesian fibrations. Under B, item 3 of §2 changes: (DESC-univ) stays, and the all-maps case of (DESC_{k+1}) with (DESC-cc) goes. It needs a check of `dj-over-l.md` §9.6, which is a sketch.
 
 ## 5. Marks on composites and inverses, from (CYL-ind)
 
@@ -126,8 +150,8 @@ This also answers the objection in spec §3.3 that a proof of (DES-inv) by inv-i
 |---|---|
 | the terms of (T-init) and (T-hom-pt) in the elaborator | "Build a runnable kernel checker and dogfood proofs", requested |
 | 2 | "Derive groupoid marks from the core" |
-| 3, 4, (tr-cc), (DESC-cc) | "Rewrite the kernel summary sheet" (this note). Second reading of §3: "Extend classifiers and fibration colimits" |
+| 3, 4, (DESC-cc) | "Rewrite the kernel summary sheet" (this note). Second reading of §3: "Extend classifiers and fibration colimits" |
 | 5, 7 | "Settle the kernel mark judgment" |
-| `clock`, (S-coh₁) | "Find unbiased rules for the kernel" |
+| (S-coh₁) | "Find unbiased rules for the kernel" |
 | 6, 10 | "Settle chapter 8's multimap judgment" |
 | 8, 9 | "Rewrite the kernel summary sheet"; a reader for §5 requested |

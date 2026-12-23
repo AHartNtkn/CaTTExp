@@ -16,7 +16,8 @@
 | E16 | a one-object category is an A∞-monoid | **derived** for monoids in groupoids, §7 |
 | E18 | categories enriched in an ∞-category V | the definition is **derived**, §7. Yoneda is left |
 | A19, C21, C22 | objects made from chosen arrows | already derived in `objects-from-homs.md` §2. The table was out of date |
-| A16, A24, B5, D12, D29, E5, E18, G6 | see §8 | **left**, with the missing step of each |
+| A24 | the stable Dold–Kan correspondence | **derived**, `stable-dold-kan.md` |
+| A16, B5, D12, D29, E5, E18, G6 | see §8 | **left**, with the missing step of each |
 
 No new rule. One construction is used twice and may be of use elsewhere: *the homs of an object can be replaced by a reflection of them* (Proposition 5).
 
@@ -112,7 +113,6 @@ Let an E_n-monoid be given as A ≃ Ωⁿ(𝔅, b), for a pointed object 𝔅 wi
 | Row | The missing step | How I judge it |
 |---|---|---|
 | A16, small object argument in a given category for sources that are not small for sequences | Iteration along a longer order. The colimits taken at each stage are in the given category C, and there one needs C to have colimits over the trees that index the stages, naturally in the tree | Not tried further. No row on the first list uses it |
-| A24, Dold–Kan for a stable category | That a diagram on the ordinals up to n is one on the ordinals below n with a map from a finite colimit, for all n at once. The proof in Lurie, *Higher Algebra* 1.2.4, is an induction on n with Kan extensions, all of which exist here. It is the cofibre of a cube of any internal dimension that has to be written | Looks derivable. It is work, and not an obstacle |
 | B5, the homs of the free adjunction | For the free adjunction *as a 2-category* the homs can be computed as in Theorem 8 of `joined-cells-and-orientals.md`. That the free adjunction without truncation is already a 2-category is the theorem of Riehl and Verity ([arXiv:1310.8279](https://arxiv.org/abs/1310.8279)). It needs that a family with a coherent monad action is given by finitely many data | Open here. Uniqueness of the extension, which is what is used, is derived |
 | D12, the join is associative | Both sides are quotients of A ⊗ I ⊗ B ⊗ I ⊗ C, by different faces: one forgets B on the face s = 0, and the other forgets B on r = 1. A map between the two quotients is needed that is natural in B in an inner place. For A = B = ⊤ the connection gives it | Open. Repeated cones, the case used for the orientals, do not need it |
 | D29, opposites in dimension k ≥ 2 as objects | The object with the opposite homs. Its homs are not a reflection of the given ones, so Proposition 5 does not apply, and no family over C has them as fibres with the right variance | It is an instance of the open case of homs that are ω-categories (`objects-from-homs.md` §4) |
@@ -125,6 +125,6 @@ Let an E_n-monoid be given as A ≃ Ωⁿ(𝔅, b), for a pointed object 𝔅 wi
 | Item | Owner |
 |---|---|
 | A reading of §§1 to 7 | asked for, through the coordinator |
-| A24, B5, D12, E18 (Yoneda), the two points of §5 for n ≥ 2 | "List wanted results from the literature" |
+| B5, D12, E18 (Yoneda), the two points of §5 for n ≥ 2 | "List wanted results from the literature" |
 | D29, E5 | with homs that are ω-categories: "Extend classifiers and fibration colimits" |
 | A16 for long iterations, G6 | no work planned: no consumer for the first, and not expected to be derivable for the second |

@@ -235,6 +235,7 @@ Core/ContractDualCells.v
 Core/ContractDualImages.v
 Core/ContractDuality.v
 Core/ContractDualityExamples.v
+Core/ContractPaths.v
 Core/Multimap.v
 Core/MultimapExamples.v
 Core/Cones.v

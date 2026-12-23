@@ -174,7 +174,7 @@ A **structure** of Δ on A, or **model**, gives a value to each entry, with A fo
 
 *The idea of (nat)* is that of contraction in chapter 3. There a pair (y, c : u ≡ y) is contracted to (u, refl). Here a pair (τ, h : σ → τ) is contracted to (σ, 1_σ). The reason is the same: σ with its identity is the first among the structures with a morphism from σ.
 
-*The condition on C.* An invertible cell can be contracted in any type. A morphism has a direction, so C has to be covariant in τ: the sources of C are objects over Γ, and its target is a covariant expression in the carriers of τ. *What goes wrong otherwise:* for the type of maps B → A, where h : A → B, the identity of A would give a map back for every h. The condition is checked on the syntax of C, which is written in the term.
+*The condition on C.* An invertible cell can be contracted in any type. A morphism has a direction, so C has to be covariant in τ: the sources of C are objects over Γ, and its target is a covariant expression in the carriers of τ, in the sense of "Sources and targets" above. *What goes wrong otherwise:* for the type of maps B → A, where h : A → B, the identity of A would give a map back for every h. The condition is checked on the syntax of C, which is written in the term.
 
 *What (nat) is for.*
 - *Every term is natural.* Let c : S → T be a term over the entries of Δ. Then c[σ] ; T(h) ≡ S(h) ; c[τ] for every morphism h, since this holds at the identity. Here c may contain opaque definitions (chapter 1, §1.6). So a library can hide the body of a definition, and its users can still use that it is natural.

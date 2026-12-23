@@ -348,6 +348,50 @@ Closure rules, each a proved closure theorem:
 
 **Status.** CT for all finite families: **proved** (r8 Response 13, verified); functoriality up to comparison and a padded recognizer (r9); coherent functoriality, an exact strict-class criterion, a superpolynomial lower bound on raw size with polynomial tableau forms, and computable comparisons (r10). Instances machine-checked: I ⊗ Dⁿ for n ≤ 4 (536 cells), D² ⊗ D² by transfer. **Source:** `notes/invertibility-markings.md` §4, §8; ledger E8.
 
+### 5.1, the algorithm in detail
+
+**Algorithm (descent over strict subdivisions; RC r9 Response 15).** Lexicographic recursion on (n, n − l, h, |S|), where n is the input rank, l the current level of the literal face condition G_l, S the dependency-closed support of the common value, and h its generating height. Start at l = 0.
+1. **h ≤ l:** globular contraction (Response 2).
+2. **h = n:** compare intrinsic events (Response 3); the old caps have height ≤ n − 1 and inherit G_l.
+3. **l < h < n:** write the common value as 1^{n−h} c with c intrinsic of rank h. Decompose c along Campion's decomposition poset Sd(c): every non-base generator x of the marked pullback has a least carrier p_x ∈ Sd(c), and the pieces V_p = base ∪ {x | p_x ≤ p} are closed under faces.
+   - In each piece, lift with prescribed boundary, interpreting back and forth between the piece and the free weak algebra of its globular arity. Bridges JR ⇒ id come from recursive calls of smaller support or lower height; inverses are computed inside the piece.
+   - Glue the local lifts along Sd(c) with three rules: a zigzag of comparable monotone maps from the identity to a constant; grouping along a monotone map; the cocartesian variant over a bottom element. Campion's proof of his Theorem 4.21 supplies the zigzags and the cocartesian projections (U_{k−2}, then the bottom fibre), with Sd_{{k−1}}(µ) ≅ Lin(At_k(µ)) and Arone's coreflection I ↦ I ∩ Min.
+4. Variables below the current level stay literal; above it, the two staircases of Response 6 act on expressions, raising l when a lower mark is met.
+
+Every recursive call decreases the measure (checked call by call, `notes/relative-coherence.md` §7.14 point 1). The algorithm never searches: generator assignments are computed on demand in increasing face rank.
+
+**Example (RC(1), any context).** Two 1-terms with the same endpoints and the same flattened path w are both full parallel terms over the chain context C(w), pulled back along ι_w : C(w) → Γ. One coherence κ_w : a → b over C(w) connects them. In dimension 2, Theorem A gives K for every context, with a term generator `tools/rc2.py` whose output the certified checker accepts.
+
+
+
+### 5.4.3, details
+
+- **Cocone(Γ; c) := O(Cone(OΓ; c))**, where O reverses odd dimensions. The closed formula equals the dual syntactically (Agda, by `refl`).
+- **Transfor shapes Tr_k(Γ; c):** iterated cylinder of the cone in the projection direction, transfor index first (Dᵏ ⊗ Dᵐ). Cocone transfors put the diagram index first.
+  - dim Γ ≤ 1, all k: **proved** with plain coherences only, checked k ≤ 3.
+  - dim Γ = 2, all k: **proved** using only coherences over pasting contexts (`notes/specified-cones.md` Theorem 4.4), checked for k ≤ 2 (ledger B18).
+  - dim Γ ≥ 3, and non-globular Γ: **proved at argument level**. The lifts are N fillers, which §5.2 supplies at every depth (`notes/specified-cones.md` §9; ledger B5, closed).
+  - **Choices.** Tr_n makes its choices one cell of Dⁿ at a time. The term over (l, t), for a cell l of Dⁿ and a variable t of the cone, depends only on the closure of l and on t, so Tr_k(Γ; c) is a literal subcontext of Tr_n(Γ; c) over each k-cell. Its boundary terms are the images of the cone's boundaries under the cone of the cone.
+- **Cocone transfors in two-tier L, every Γ.** Across objects the fillers above are CaTT fillers, which L accepts only over pasting arities. So in L, coTr_n(Γ; c) is defined as a decoration: Γ, c, and N(v, l) for each variable v and each cell l of Dⁿ, typed by the disk types T_{m,l}. Coherence terms are decorated by coherences H_{Q,B,l} that are chosen once, by prescribed-boundary FULL in coTr_n(Q; c) for pasting Q (homwise strong Steiner, hence coherent). Decoration commutes with substitution, which gives well-formedness, and the strict image is the cotensor model for every Γ. For pasting Γ this is the context itself. Different choices of these coherences, and the transposed cocone context, give contexts that are equivalent relative to Γ for every finite Γ (`notes/unified-engine.md` §5.3, 'Definition of coTr_n(Γ; c) in two-tier L'; `notes/conjectures/answered/gray-catt-base-fixing-decorations-analysis-2026-12-22.md`; ledger S37(e′)).
+- **Horns are cones, reoriented:** Tr₁(Γ) ≃ Cone((D¹)^op ⊗ Γ)[π], worked out for the arrow up to unitors (B23, open in general).
+
+**Source.** `notes/specified-cones.md` §3–5; ledger B5, B18, B19, B22, B23.
+
+
+
+### 5.3.2, details
+
+- Boundary templates exist once strict d-cells lift with prescribed boundary, which RC in dimension ≤ d − 1 gives (Lemma 2 of the answer). With §5.1, templates exist in every dimension.
+- For loop-free M, M ⊗ Dⁿ and Dⁿ ⊗ M are loop-free Steiner (strongly loop-free ⊗ loop-free is loop-free, with odd duality for the other order: `notes/conjectures/answered/loop-free-steiner-tensor-2026-12-14.md` §6.1, §8, verified), hence homotopical (Campion, arXiv 2311.00200, Rem. 1.5), so RC holds there by §5.1's homotopical clause. When M is strong Steiner the explicit descent of §5.1 computes the lifts. Otherwise they are found by search, which terminates because a lift exists.
+
+**Semantics.** Sound and canonical for every Steiner M and every n, and literally functorial in substitutions. For loop-free M, F(T_n M) ≅ ν(K(M) ⊗ K(Dⁿ)) also presents Campion's Gray tensor M ⊗_∞ Dⁿ (same answer, eq. (30)). This does not extend to binary tensors M ⊗ N of two loop-free contexts: there is an 8 + 8 counterexample, in which the product basis is not loop-free and ν(K ⊗ L) has a 2-cell that the strict and ∞ Gray tensors lack (same answer, §3–5). The rule only tensors with globes.
+
+
+
+### 5.4.2, choices of fillers
+
+The surface's conditions on the choice, and the former kernel rule (FIL) that computed the cone, are in `notes/displayed-fillers.md` (ledger S99).
+
 ## Chapter 6. Limits and representables
 
 ### 6.1 The limit object and its universal cone
@@ -378,6 +422,111 @@ Closure rules, each a proved closure theorem:
 
 **Status.** The rules are derivations at argument level, checked. Agda: `Descent/WideSemantic` for the universal property in locally posetal 2-categories. The binder former `Binder/Sub` encodes a former that the kernel no longer has. Its results are about that former. Rocq: no comprehension former.
 
+### 6.1, semantics
+
+**Semantics.** In strict ω-Cat with the Gray tensor, every diagram over a finite computad has a lax limit whose universal property is an isomorphism between 𝒦(c, lim) and the ω-category of lax cones with unrestricted Gray-shaped transfors (Theorem A of `notes/limits-metatheory.md` §1). In ∞Cat as an oriented category, the arrow case holds with non-invertible comparison cells in every dimension (verified researcher answer, `notes/conjectures/oriented-lax-limits.md`). Partially lax limits must respect their marked legs coherently: m_b invertible in every dimension.
+
+**As a last structure.** (lim) and (ucone) are (form) at the cone Cone(Γ; W)[γ], so lim_Γ[γ] := ∀Cone(Γ; W)[γ] and λ := π. (lift), the derived uniqueness, and (lift) at arrows into the limit, iterated (§9.3), are the horn-form filler of §6.2: Horn_n is the cone data on W ⊗ Dⁿ with a fixed boundary. The Agda kernel's limit operations translate into the terms of its binder with their stated types (`Binder/BrepLim`, checked on examples).
+
+### 6.2, the horn form
+
+*The form in which a user writes the universal property, and what is implemented of it.*
+
+**Rule.** For a diagram Δ ⊢ γ : Γ with L := lim_Γ[γ], define
+- Horn₀(Γ, γ; c) := Cone(Γ; c)[γ];
+- for n ≥ 1, Horn_n(Γ, γ; c): the apex c, a boundary sphere ∂w of (n−1)-cells of 𝒦(c, L), and the variables of Tr_n(Γ; c)[γ] not over its boundary. The boundary variables are substituted by F(∂w), the image of ∂w under the universal cone.
+
+Then, for Θ ⊢ σ : Horn_n(Γ, γ; c):
+```
+(J1)  Θ ⊢ uni^w_{Γ,n}[σ] : the n-cell of 𝒦(c, L) with boundary ∂w[σ]
+(J2)  Θ ⊢ uni^y_{Γ,n}[σ] inv     for every component y of the comparison transfor E : T ⇛ F(uni^w)
+```
+where T is the transfor σ supplies.
+
+**The image of a cell under the universal cone.** For w a cell of 𝒦(c, L):
+- F(w)_x := w ▷ λ_x for an object generator x (an operation-case coherence over ΣD^{n−1} ∨ ΣD⁰);
+- F(w)_g for a k-generator g, k ≥ 1: the cell of Tr_n's shape over g. Its type is fixed by Tr_n's bracketing, so it is **not** the bare wedge cell. For n = 0 and an arrow f : a → b it must have type u ∗₀ λ_b ⇒ (u ∗₀ λ_a) ∗₀ f, while the operation-case coherence over ΣD⁰ ∨ ΣD¹ substituted by (u, λ_f) has target u ∗₀ (λ_a ∗₀ f). F(w)_g is that wedge cell pasted with rebracketing coherences:
+  - n = 0, arrow: one associator, F(u)_f = (u ▷ λ_f) ∗₁ assoc(u, λ_a, f);
+  - n = 0, 2-cell α : f ⇒ g over a → b: u ▷ λ_α, then distributivity of whiskering over vertical composition and the naturality of the associator in α, with two vertical associators;
+  - n = 1, arrow: the forward interchanger of (U, λ_f), with associators and their naturality in U (five steps).
+
+  Every step is a coherence over a pasting context, and the interchanger is the only one that is directed under L.
+
+So the cells the limit rules need from the core are coherences over pasting contexts: the wedge cells and the rebracketing coherences (associators, their naturality, distributivity of whiskering). In general F(w)_g is the lift of u's cone cell along the n-fold cylinder (`notes/specified-cones.md` §4.3, rules R0, RW, RP, RC); at n = 0 this is the list above. `CaTTExp.Lim.HornGen` builds it for every globular Γ of dimension ≤ 1 and every n, and for dimension 2 at n = 0; both the CaTT and the L checkers accept the resulting horns on a suite of diagrams (`Lim/HornGenExamples` by refl at n ≤ 1, `tools/agda-run/HornGenRun.agda` compiled at n = 2 on four diagrams and n = 3 on the point only), which is checked case by case, not proved for all Γ. For n ≥ 1 over 2-dimensional diagrams the lift reaches 2-cells and needs depth-2 lifts (naturality of a 3-cell in a 1-cell), which are not implemented; those horns are not built (ledger S77(e), C1d).
+
+**Side condition and decision procedure.** The transfor comparison variables of Tr_n over **marked** diagram generators have type ≡, so σ must supply cells of type ≡ for them. Over unmarked generators they are unrestricted. Everything else is a substitution check.
+
+**Example (cone morphisms are lax).** Γ the arrow f : x → y, unmarked. A cone morphism (n = 1) from a cone T to F(w) may have a non-invertible comparison m_f. With f marked, m_f needs an element of Inv, and the collapse instance (an arbitrary 3-cell over 1_Y) is rejected without one.
+
+**Semantics.** As §6.1. J2's certification: an invertible transfor in a Gray hom has invertible components and invertible comparison cells (proved for 2-categories; the (∞,ω) form is the claim behind Lemma 2.2 of chapter 3).
+
+**Why the repair.** Mikhail's unchanged rules force every cone-morphism comparison cell, and with `uni` at every level every ambient cell of dimension ≥ 3, to be invertible (proved; `notes/limits-metatheory.md` §3). Their models are exactly the (∞,ω)-categories whose cells of dimension ≥ 3 are invertible and which have finite lax limits (§4 there). Under L, exactly one step of that argument fails: the image F(w)_g is a directed operation-case cell, not an invertible coherence.
+
+### 6.3, the horn form and duality
+
+- couni at level 0 is INIT-J1 with J2, and couni at level n is INIT's level n through the cotensor [⟦Dⁿ⟧, c]: a cocone model in that cotensor is a coTr_n datum over the cocone-transfor shapes of chapter 5, §5.4.3 (`notes/unified-engine.md` Lemma U4.5, argument level; the orientation agrees, diagram index first).
+
+**The coTr_n syntax.** couni's coTr_n premise is derived syntax over INIT in L, for every finite Γ and every n. coTr_n(Γ; c) is defined as a decoration (chapter 5, §5.4.3), and it is base-fixing equivalent to the transposed cocone context, whether or not Γ is coherent (`notes/conjectures/answered/gray-catt-base-fixing-decorations-analysis-2026-12-22.md`, verified, argument level; ledger S37(e′)). So colimits are terms of the rule of §9.3, and chapter 1's table has no entry for colimits. The equivalence has to fix the base: comparing the whole contexts by relative coherence fails across objects for some non-pasting Γ (`notes/conjectures/answered/gray-catt-relative-coherence-steiner-r3-2026-12-22.md`).
+
+**Why not by duality.** Full duality is not a symmetry of L: it reverses the interchanger. So colimit rules are not obtained by dualising derivations. (The duality that reverses cells and keeps maps is a symmetry, chapter 8, §8.7, but it sends colimits to colimits.) Colimit transfors have the opposite Gray factor order (diagram index first) and need no second interchange direction.
+
+### 6.4, semantics
+
+**Semantics.** Weighted limits are marked lax limits in every dimension, with the marking variance alternating by dimension (verified, `notes/limits-representables.md` §10.4). The alternation is a condition on the index (π, μ), not on the cone schema.
+
+### 6.8, independence, wanted results and proofs
+
+*Drafts and readings:* `notes/full-image-and-core-draft.md`, `notes/full-by-image.md`, `notes/reviews/full-by-image-check-2026-12-23.md`, `notes/reviews/full-mark-2026-12-23.md`. (img) and (cells) replaced the former rule FULL and (G-abs) on 2026-12-23 (ledger E32, S108).
+
+- *(gen).* Let v : M → B be Img(ι_B) → B. It is fully faithful, and Core(B) → B lifts to M, so Core(M) ≃ Core(B). An (n+1)-cell of M is an (n+1)-cell of B with its two end points in M, and Core preserves limits. So Cell(v) is an equivalence over 0 and over each successor, and hence over ℕ. Then (cells) applies. The argument needs only that v is fully faithful and that ι_B lifts.
+- *(full).* (⇐) k is ⟨j⟩ followed by Core(h), and (img) applies. (⇒) For k invertible, h is, up to k, the map Img(ι_X) → X, since p is fully faithful, and (gen) at X applies.
+
+By initiality Img is left adjoint to Core, between the monic families G → Core(L) and the fully faithful maps X → L. (full) says that they are inverse equivalences: a full sub-object and its family of objects determine each other.
+
+*Independence.* No derivation of (cells) from (gen) is known, except for objects of a given finite dimension, and no model that separates them (`notes/one-comparison-principle.md` §4.1). (img) does not follow from the rest. The ω-categories in which idempotents split satisfy every other rule, and a full image there also has the retracts of the given objects (`notes/img-is-independent.md`, argument level, read). The results about the objects of glued and free objects, such as Core(⟦D¹⟧) ≃ ⊤ ⊔ ⊤, use (img) together with descent (§3 there).
+
+**Wanted results.**
+- *For (img): an object of a full sub-object has the property.* Let h : W → Inv(Y), the full image of the invertible arrows of Y. Then h ∘ ι_W factors through Core(Inv Y) by (CORE-uni), and so through the invertible arrows by (img). That gives inverse data for the arrows ι ∘ h over Core(W). Similarly, a property that holds at the vertices of a free category holds at all its objects (the homs of free categories, T-graph; `notes/full-by-image.md` §4).
+- *For (cells): comparison on cells.* A map of ω-categories that is bijective on cells of every dimension is an equivalence. Its consequence (gen) gives that a fully faithful map that is essentially surjective is an equivalence, maps into a full sub-object ((FULL-uni) below), and (CORE-uni) for a general W (§6.9).
+
+**Properties as loci.** The objects with a property are given by their locus, a monic family.
+- *A cell of a fixed object.* For a cell c of a fixed Z, given over Core(L), take G := Core(L) ×_{C_k Z} C_{k−1} Z, the locus where c is degenerate up to an invertible cell. It is a limit, and it is monic by `notes/collage-rule.md` §5, Proposition 3, step 2. This covers Inv(Y), Ps(Y) and lim^pt.
+- *A map between objects that depend on the point.* For m : A → C over K := Core(L), the locus of "m_x is an equivalence" is the universal X over K with inverse data s, s′ : X ×_K C → X ×_K A on both sides. It uses the cone entry with source X ×_K C (chapter 9, §9.3). It is monic, because inverse data with separate left and right inverses is a property.
+
+- (E′) is the argument for (gen) above. It also follows from (gen) and initiality. P is a model of the signature of Img(ι_B), which gives a section of f, and a monic map with a section is an equivalence (`notes/core-and-points-operations.md` §2A).
+- (FULL-uni): (E′) for the pullback Img(g) ×_L W → W, which is fully faithful.
+- (FULL-lift): d.
+- (FULL-pr): (CORE-uni) and (img).
+- (INV-pt)°: (E′) with steps 1–3 of `notes/collage-rule.md` §5, Proposition 3.
+
+**What is not given.** The versions at a generic point ⊤ → W of (FULL-uni), (FULL-pr), (EQ-pt) and (INV-pt) are not derived. The model of `notes/without-fibration-types.md` §3 refutes them, and no wanted result needs them. (T-hom-pt) keeps the present definition of `trunc n`, and its version over the core is open (ledger S108).
+
+**Semantics.** In Cat_ω, Img(g) for a monic g is the full sub-ω-category on the objects of G. (img) holds because a monic G → Core(L) is a union of components. (cells) holds because the globes detect equivalences: ω-categories are Segal, complete presheaves on Θ. It holds in every context, and in the coinductive model as well (`notes/reviews/cells-rule-soundness-2026-12-23.md`). Both are computed pointwise in diagram models (`notes/theorem-r-proof.md` P8′), and both hold in the gluing (`notes/canonicity-new-kernel-assembled.md` §13).
+
+### 6.9, proofs and semantics
+
+```
+(CORE-cons)  f, g : V → Core(Y),   e : ι ∘ f ≡ ι ∘ g                    ⟹  ē : f ≡ g,   ι ▹ ē ≡ e
+(CORE-η)     f : V → Core(Y)                                            ⟹  η_f : ⟨ι ∘ f⟩ ≡ f    ((CORE-cons) at ε_{ι∘f})
+```
+*(CORE-cons)* is that ι is monic.
+
+- *ι is monic.* Let f, g : V → Core(Y) and t : ι ∘ f ≡ ι ∘ g. Core(Y) is a groupoid, so f and g extend to f̂, ĝ : |V| → Core(Y). The equaliser E of ι ∘ f̂ and ι ∘ ĝ, with a cell of type ≡, is a groupoid, because |V| is one and Y → [⟦D¹⟧, Y] is monic (the corollary of Lemma E⁺ in `notes/invertible-cells-by-coherence.md` §4, by (eqv)). So (η, t) : V → E extends to a section of E → |V|. So ι ∘ f̂ ≡ ι ∘ ĝ by a cell that is t on V, and f̂ ≡ ĝ by uniqueness.
+
+- *(CORE-uni)* for W a groupoid is the definition. For a general W it uses (gen) (§6.8). Let P := W ×_Y Core(Y), with projection v : P → W. v is monic. It is fully faithful, since h ∘ ã is of type ≡ for the universal arrow ã of W, and lifts along ι. ι_W lifts to P. So v is an equivalence by (E′) (`notes/core-and-points-operations.md` §2B).
+
+*Why the core is not one of the lax-functorial formers.* It does not act on non-invertible transformations (`notes/groupoid-core.md` Proposition N1; test case **Agda-checked**, `Descent/WideSemantic`). Here this comes from the datum on the carrier: a non-invertible transformation between maps into Y does not lift to maps into a groupoid.
+
+**Semantics.** In Cat_ω, Core(Y) is the maximal sub-∞-groupoid (`groupoid-core.md` §1.4, Theorem P, independently checked). The derived rules hold wherever the rules they use hold: in the coinductive model, in the marked gluing, and in C (`notes/kernel-soundness.md` §53.2; no cell of type ≡ comes from an infinite tower, chapter 3, §3.2). The duality D_S sends Core(Y) to Core(Y^D).
+
+**Uses.** (O-colim) at k = 1, that a colimit Q of groupoids is a groupoid: each piece factors through Core(Q), compatibly because ι is monic, so Q is a retract of Core(Q) (`notes/core-and-points-operations.md` §2C). (O-init-g) at k = 1 is derived too (chapter 9, §9.1). Above k = 1 both are written and read (`notes/lost-results-still-wanted.md` §1). The (∞,1) coend in A ↦ A^lax (§9.8, not part of the system) uses Core.
+
+*Earlier form.* Until 2026-12-23 the core was the limit ∀(e : |W| → Y), and |W| was allowed as a source of a last signature. The two are the same object, since W → |W| is first among the maps from W to groupoids.
+
+### 6.10 Abstraction over the points of a groupoid (removed)
+
+(G-abs) was removed on 2026-12-23 (ledger E32). Its uses with a proof are served by (gen) through (E′) (§6.8), and Lemma A1 (chapter 8) is derived without it (`notes/groupoid-on-the-right.md`). No derivation used its data at a generic point (`notes/reviews/full-mark-2026-12-23.md` §7.3). Its former text is in the history of this file.
+
 ## Chapter 7. Free objects
 
 ### 7.1 How a universal property is stated
@@ -406,6 +555,14 @@ Closure rules, each a proved closure theorem:
 ### 7.5 Free objects and chapter 8's shapes
 
 **Status.** Sound in Cat_ω (both are Θ). Exactness of chapter 8 with one sort: **proved** at argument level and independently checked, with amendment A1, the unit is terminal (`notes/one-sort-closed-structure.md` §7.2–7.3). Conservativity, including the exact criterion for hypothetical contexts: chapter 8, §8.5. The notation ⟦Θ⟧♭ in `notes/design-decisions.md` §4 means ⟦Θ⟧.
+
+### 7.2, the reading as an initial model
+
+**Reading (`notes/design-decisions.md` §7; ledger S23).** ⟦Γ⟧ is the initial model μ(Δ_Γ) of chapter 9, §9.3, where Δ_Γ is X with Γ placed in the multimaps ( ▸ X): an object variable of Γ becomes an operation x : ( ▸ X), a cell variable a cell between composites with target X. By A1 (chapter 8) these are the elements ⊤ → X. Since Δ_Γ is unbased and its sources are empty, its structures may be taken in the multimaps (L, –, R ▸ C), so ⟦Γ⟧ has its universal property also with other inputs beside it (chapter 9, §9.3, "Structures in multimaps"). Δ_Γ is a first signature. (FREE) is INIT-form, (GEN) is the generic model, LIFT₀ is INIT-J1 with J2, and LIFT_n is INIT's level n through the cotensor [⟦Dⁿ⟧, C]: a Δ_Γ-model in that cotensor is an n-cell of Diag(Γ, C), shaped by the cylinder Γ ⊗ Dⁿ (`notes/unified-engine.md` Corollary U4.2 and Lemma U4.5, argument level). The rules of this section are the derived forms a user writes. This chapter comes before chapter 9 for exposition only. Agda: `Binder/FreeAsInit` (free objects as INIT terms), and INIT's formers as terms of the earlier binder, `Binder/BrepInit`.
+
+### 7.3, why the object of a context is the form
+
+**Why A1 is the form.** `notes/free-objects.md` §4.4 compares A1 (one object per context) and A2 (initial object plus one-cell attachment). The comparison turns on one structural fact: **A2 = A1 + pushouts along boundary inclusions**, and with general pseudo pushouts the two are interderivable, A1 being the smaller addition. The kernel has pseudo pushouts: the colimit of a span at the labels `inv` (chapter 6, §6.3). R-A in ordinary mathematics (chapter 9) also uses A1's form; there R-A and R-A⁺ are instances of the initial-model rule INIT (§9.3), and every free object ⟦Γ⟧ of A1 is one (§7.2, Reading). So the spec takes A1, itself an INIT instance, as the form and derives ATTACH. Chapter 8's shapes ⟦Δ⟧ are these free objects (§7.5). This is **stated here**, by that argument, and recorded in `notes/free-objects.md` §4.4 (ledger S10).
 
 ## Chapter 8. Closed structure: the Gray biclosed rules
 

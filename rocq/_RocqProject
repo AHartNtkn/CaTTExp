@@ -215,6 +215,7 @@ Core/Definitions.v
 Core/CellsNatural.v
 Core/Registry.v
 DesUnits.v
+DesUnitLaws.v
 Core/Contract.v
 Core/ContractInduction.v
 Core/ContractInverse.v
@@ -222,6 +223,10 @@ Core/ContractNatural.v
 Core/ContractTable.v
 Core/ContractShapes.v
 Core/InductionEvery.v
+Core/ContractLater.v
+Core/ArrowLaws.v
+Core/SameArrow.v
+Core/ContractEvery.v
 Core/ContractExamples.v
 Core/DagExamples.v
 Core/RegistryExamples.v

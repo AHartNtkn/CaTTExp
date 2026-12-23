@@ -1,9 +1,13 @@
-(* The kernel's table (Core/ContractTable.v), with any definitions: what is proved
-   about cells of type ≡, in every dimension and in any context, with no
-   hypothesis left about the table. B is any type of cells that arrows live over
+(* The kernel's table (Core/ContractTable.v), for any type of names of
+   definitions: what is proved about cells of type ≡, in every dimension and in
+   any context, with no hypothesis left about the table. The theorems are
+   stated in the table without definitions. The last section has Lemma E and
+   induction in the table with a list of definitions [defs], none of which has
+   the name of a rule; a term there also unfolds to one in the table without
+   them (definitions_conservative). B is any type of cells that arrows live over
    where an arrow |c| occurs, and any type of cells otherwise. *)
 From Stdlib Require Import Arith.PeanoNat Bool.Bool Lists.List Lia.
-From CaTTExp Require Import Core.Syntax Core.Typing Core.Cells Core.CellsTyped Core.Side Core.Contract Core.ContractInduction Core.ContractInverse Core.ContractTable Core.InductionEvery Core.SameArrow.
+From CaTTExp Require Import Core.Syntax Core.Typing Core.Cells Core.CellsTyped Core.Side Core.Contract Core.ContractInduction Core.ContractInverse Core.Definitions Core.ContractTable Core.InductionEvery Core.SameArrow.
 Section Kernel.
 Context {N : Type} (eq_name : N -> N -> bool) (eq_sound : forall a b, eq_name a b = true -> a = b) (eq_refl_ : forall a, eq_name a a = true).
 Local Notation K := (named N).
@@ -41,7 +45,31 @@ End Inverse.
 Theorem kernel_same_arrow G B a b c c' h : ok_ctx G -> has_arrows B = true -> ok_ty G B -> ok_tm G a B -> ok_tm G b B -> ok_tm G c (eqv B a b) -> ok_tm G c' (eqv B a b) ->
   ok_tm G h (eqv (arr B a b) (arrow_of cell B a b c) (arrow_of cell B a b c')) -> { p & ok_tm G p (eqv (eqv B a b) c c') }.
 Proof. intros. eapply (same_arrow cell T rows name_refl unit_shape then_shape); eassumption. Qed.
+(* The same in the table with definitions *)
+Section Defined.
+Context (defs : @definitions K) (apart : separate T defs).
+Local Notation D := (with_definitions T defs).
+Lemma every_name c : { ix & { r | term_rows K T (cell c) ix = Some r } }.
+Proof.
+  set (P := @extend K empty star). set (B := @eqv K star (var 0) (var 0)). set (s := @sub_extend K sub_empty (var 0)).
+  destruct c as [|co|co]; [exact (some_row eq_name eq_sound)|exists (via_ix P nil B P P B (coh_ cell P B s) s)|exists (d_ty star d_nil)]; destruct co; eexists; reflexivity.
+Qed.
+Lemma rows_defined c ix : term_rows K D (cell c) ix = coh_rows cell (same_name K D) c ix.
+Proof.
+  cbn [term_rows with_definitions same_name]. destruct (defs (cell c)) as [d|] eqn:here; [|reflexivity].
+  assert (some : { ix' & { r | term_rows K T (cell c) ix' = Some r } }) by exact (every_name c).
+  destruct some as [ix' [r found]]. rewrite (apart _ _ _ found) in here. discriminate.
+Qed.
+Theorem defined_induction P B a A : Typing.ok_ctx K D P -> of_cells B = true -> Typing.ok_ty K D P B -> Typing.ok_tm K D P a B -> of_cells A = true -> is_star A = false -> Typing.ok_ty K D (motive_ctx P B a) A ->
+  forall G s d b c, Typing.ok_sub K D G s P -> Typing.ok_tm K D G d (subst_ty (at_refl cell P B a A) s) -> Typing.ok_tm K D G b (subst_ty B s) -> Typing.ok_tm K D G c (eqv (subst_ty B s) (subst_tm a s) b) ->
+  Typing.ok_tm K D G (J cell P B a A s d b c) (subst_ty A (sub_extend (sub_extend s b) c)).
+Proof. exact (J_ok cell D rows_defined name_refl P B a A). Qed.
+Theorem defined_same_arrow G B a b c c' h : Typing.ok_ctx K D G -> has_arrows B = true -> Typing.ok_ty K D G B -> Typing.ok_tm K D G a B -> Typing.ok_tm K D G b B -> Typing.ok_tm K D G c (eqv B a b) -> Typing.ok_tm K D G c' (eqv B a b) ->
+  Typing.ok_tm K D G h (eqv (arr B a b) (arrow_of cell B a b c) (arrow_of cell B a b c')) -> { p & Typing.ok_tm K D G p (eqv (eqv B a b) c c') }.
+Proof. intros. eapply (same_arrow cell D rows_defined name_refl unit_shape then_shape); eassumption. Qed.
+End Defined.
 End Kernel.
+Print Assumptions defined_same_arrow.
 Print Assumptions kernel_induction.
 Print Assumptions kernel_induction_at_refl.
 Print Assumptions kernel_eqv_arrow.

@@ -23,16 +23,16 @@ Substitutions  σ, τ ::= ⟨⟩ | ⟨σ, x ↦ t⟩
 
 **Signatures and their structures.** The rule for universal properties (chapter 9, §9.3) adds signatures and these term formers:
 ```
-Signatures     κ ::= μ(Δ; t) | ∀(Δ)     Δ a context of carriers, operations and cells, with its direction; for the first structure with a base t
-Terms          t, u ::= … | U_X(κ) | υ_e(κ) | [σ]_e(κ) | unit_e(κ; f) | nat_c(Δ; h) | natβ_c(Δ; σ)
+Signatures     Φ ::= μ(Δ; t) | ∀(Δ)     Δ a context of carriers, operations and cells, with its direction; for the first structure with a base t
+Terms          t, u ::= … | U_X(Φ) | υ_e(Φ) | [σ]_e(Φ) | unit_e(Φ; f) | nat_c(Δ; h) | natβ_c(Δ; σ)
 ```
 - X is a carrier of Δ, and e a carrier or another entry of Δ. The rule concludes structures and morphisms, which are lists, and there is one former for each member of the list.
-- The carriers and every variable declared in Δ are **bound**. The free variables of κ are the variables of the surrounding context that it mentions (the parameters).
-- `U_X(κ)` is the carrier of the first or last structure, and `υ_e(κ)` its entry at e. For a structure σ : Δ[A/X], `[σ]_e(κ)` is the entry at e of the morphism between υ and σ.
+- The carriers and every variable declared in Δ are **bound**. The free variables of Φ are the variables of the surrounding context that it mentions (the parameters).
+- `U_X(Φ)` is the carrier of the first or last structure, and `υ_e(Φ)` its entry at e. For a structure σ : Δ[A/X], `[σ]_e(Φ)` is the entry at e of the morphism between υ and σ.
 - In `nat_c(Δ; h)` and `natβ_c(Δ; σ)`, c is a multimap over the surrounding context and Δ. Its body lives over both, so these two formers bind Δ in c.
-- For an unbased first signature with sources over the surrounding context, σ may be a structure in the multimaps (L, –, R ▸ A), and for a cone a structure on a list of objects. `[σ]_e(κ)` is then a multimap (L, U, R ▸ A), or one out of the list. `unit_e(κ; f)` is the entry at e of [υ ; f] ≡ f, or [f ; υ] ≡ f, for such a multimap f. For every other signature f is the identity (chapter 9, §9.3).
+- For an unbased first signature with sources over the surrounding context, σ may be a structure in the multimaps (L, –, R ▸ A), and for a cone a structure on a list of objects. `[σ]_e(Φ)` is then a multimap (L, U, R ▸ A), or one out of the list. `unit_e(Φ; f)` is the entry at e of [υ ; f] ≡ f, or [f ; υ] ≡ f, for such a multimap f. For every other signature f is the identity (chapter 9, §9.3).
 - **Notation.** μΔ, η, rec_σ are U, υ, [σ] for the first structure, the initial model. ∀Φ, π, Λc are the same for the last structure of a cone Φ, a signature with all targets over the surrounding context. Its carrier is written W, and Φ(W) is Φ at the apex W. For a diagram θ : Θ the cone is Cone(Θ; W)[θ] of chapter 5, §5.4, and lim_Θ[θ] of chapter 6 is its limit.
-- Bound variables are **locally nameless**: inside a binder, the carriers and Δ's variables form a separate syntactic class (`bvar d j`: entry j of the binder d levels out), while free variables stay de Bruijn levels. Substitution acts on the parameters only, U_X(κ)[τ] = U_X(κ[τ]), with no shift and no possible capture, and likewise for the other formers. Checking a former opens Δ with fresh free variables. Extending a context still never renames.
+- Bound variables are **locally nameless**: inside a binder, the carriers and Δ's variables form a separate syntactic class (`bvar d j`: entry j of the binder d levels out), while free variables stay de Bruijn levels. Substitution acts on the parameters only, U_X(Φ)[τ] = U_X(κ[τ]), with no shift and no possible capture, and likewise for the other formers. Checking a former opens Δ with fresh free variables. Extending a context still never renames.
 - Equality of terms stays syntactic identity. The conditions that make a signature first or last (§9.3) are typing side conditions, not part of the grammar.
 
 **The full image** is not a binder. Img(g) is an initial model (chapter 6, §6.8), and the rules (img) and (cells) are operation symbols h[σ] with a finite arity. The binding formers FULL and (G-abs) were removed on 2026-12-23 (ledger E32).
@@ -51,9 +51,9 @@ C is the set of the cells of Δ that are contracted. For Θ nothing is written: 
 | Former | Raw arguments | What displays the boundaries |
 |---|---|---|
 | `coh_{Δ, A}[σ]`, `h[σ]`, opaque definitions | σ | the arity context lists every face as an entry |
-| U_X(κ), υ_e(κ) | Δ, with t for a first signature | the entries of Δ are written with their types: S₁, …, Sₙ, T for an operation, and also u and v for a cell. t is a substitution into Δ, so it lists every entry |
-| [σ]_e(κ) | κ; A, σ, and the lists L, R, or W₁, …, Wₙ | σ lists the value of every entry of Δ, with its type |
-| unit_e(κ; f) | κ; f | f is written with its type |
+| U_X(Φ), υ_e(Φ) | Δ, with t for a first signature | the entries of Δ are written with their types: S₁, …, Sₙ, T for an operation, and also u and v for a cell. t is a substitution into Δ, so it lists every entry |
+| [σ]_e(Φ) | Φ; A, σ, and the lists L, R, or W₁, …, Wₙ | σ lists the value of every entry of Δ, with its type |
+| unit_e(Φ; f) | Φ; f | f is written with its type |
 | nat_c(Δ; h), natβ_c(Δ; σ) | Δ; c; the structures σ, τ and h | c is written with its type (S₁, …, Sₙ ▸ T). σ and τ are substitutions into Δ, and h lists a cell for each entry |
 | coh_{Δ, A; C; Θ, A₀, ρ}[σ], cohβ_{…}[γ] | Δ, A, C, Θ, A₀, ρ; σ : Δ, or γ : Γ₀ | the context Γ₀ and κ are computed from Δ and the set C |
 | eqv, eqv° | t, s, s′, l, r | t is written with its type a → b, and l and r with theirs |

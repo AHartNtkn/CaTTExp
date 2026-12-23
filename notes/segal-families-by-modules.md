@@ -1,16 +1,18 @@
 # An object from a Segal family of ω-categories, by its modules
 
-*2026-12-23, ledger S125 item D. Thread "Find unbiased rules for the kernel", at the coordinator's request, as a way around Lemma T of `objects-from-homs.md` §4.5. Argument level, **read twice** (`reviews/segal-families-by-modules-check-2026-12-23.md`, `reviews/segal-families-by-modules-second-reading-2026-12-23.md`: Theorem C holds, and Theorem D with corrections that are written in here). New since then, and unread: §4 step 3, the prisms at a variable k. Theorem C is now the main theorem of `objects-from-homs.md` §4.4. Uses that note's Theorem A and `directed-classifier.md` (B and its Theorem 1). f ; g is f first.*
+*2026-12-23, ledger S125 item D. Thread "Find unbiased rules for the kernel", at the coordinator's request, as a way around Lemma T of `objects-from-homs.md` §4.5. Argument level, **read twice** (`reviews/segal-families-by-modules-check-2026-12-23.md`, `reviews/segal-families-by-modules-second-reading-2026-12-23.md`: Theorems C and D hold, with corrections that are written in here). §4a was added later: found by two threads independently, and Corollary 2 there is unread. Theorem C is now the main theorem of `objects-from-homs.md` §4.4. Uses that note's Theorem A and `directed-classifier.md` (B and its Theorem 1). f ; g is f first.*
 
 ## 0. Outcome
 
 > **Theorem C.** Let ∫X → Δ be a Segal family of ω-categories: a cartesian fibration whose fibres X_n are objects, X₀ a groupoid, with invertible Segal maps for ×. Then there are an object L_X and j : X₀ → L_X such that Hom_{L_X}(j x, j y) ≃ X₁(x, y) as ω-categories, composition is that of X, and every object of L_X is merely some j(x).
 >
 > **Theorem D** (§4). X is the nerve of L_X, with all coherences.
+>
+> **Theorem E** (§4a; Theorem 3 of `objects-from-their-squares.md`). Functors L_X → C are the maps X → N(C) over Δ. So the nerve is fully faithful, and L_X is the realisation of X.
 
 **No Lemma T, no coend and no new rule are needed.** The proof is Theorem A for a target made from X itself: the modules D^x = {simplices with one more vertex x at the end}, with maps over X. The Yoneda lemma for modules says that maps D^x → D^y are X₁(x, y).
 
-*What it does not give:* that L_X has the universal property of the Gray-weighted coend (§4, end). The statement asked for in `objects-from-homs.md` §4.1 is the one about homs, and Theorem C proves it.
+*Universal property.* Theorem C gives L_X by its homs. That L_X is also the Gray-weighted coend of X is Corollary 1 of §4a. The statement asked for in `objects-from-homs.md` §4.1 is the one about homs, and Theorem C proves it.
 
 *The idea in relation to §4.3 there.* That section embeds X in fibrations over R₀, the realisation of the cores. This fails because R₀ does not see the cells of the homs. It says that a target which sees them would be fibrations over R itself. There is a third choice: **fibrations over X, before any realisation.** They see all cells, and X is given.
 
@@ -103,7 +105,7 @@ All of these are transports in one family, the evaluation family over the slice,
 
 T_k is the object of the points of Ĉ([k] × [1]) over Δ/[1] whose value at each edge {i} × [1] is the point 1_x of C(0, 0) = Σ_{x, y} X₁(x, y), for the vertex x at (i, 0).
 
-*T is one family over Δ.* The N([k] × [1]) → Δ/[1] form one family over [k] ∈ Δ, covariant in [k]. Apply §3, steps 1 and 2, to the family of the N([k] × [1]) for k ∈ ℕ, together with Ĉ, all over Δ/[1] in place of ∫X. This gives an object L′ with Hom_{L′}([k], Ĉ) = Fun_{Δ/[1]}(N([k] × [1]), Ĉ). By Theorem 2 of `directed-classifier.md` the family is a map Δ → L′. Pull back the free cartesian fibration Hom_{L′}(–, Ĉ) along it. T is the part of this on the maps that preserve cartesian arrows, with the condition on the edges {i} × [1]. Restriction along the two ends [k] → [k] × [1] gives maps of families over Δ
+*T is one family over Δ.* The N([k] × [1]) → Δ/[1] form one family over [k] ∈ Δ, covariant in [k]. It exists as a comma object, since a chain of [k] × [1] is a pair of monotone maps [n] → [k] and [n] → [1]. Apply §3, steps 1 and 2, to the family over ℕ ⊔ {Ĉ} ⊔ {∗} with F_k := ∫N([k] × [1]), F_Ĉ := Ĉ and F_* := Δ/[1]. So the base Δ/[1] is itself a member of the family, in the place that ∫X has in §3. This gives an object L′ with Hom_{L′}([k], Ĉ) = Fun_{Δ/[1]}(N([k] × [1]), Ĉ). By Theorem 2 of `directed-classifier.md` the family is a map Δ → L′. Pull back along it the free fibration Hom_{L′}(–, Ĉ) of the arrows into Ĉ, which is cartesian. L′ has directed 2-cells, but Δ has none, so after the pullback the side does not matter. T is the part of this on the maps that preserve cartesian arrows, with the condition on the edges {i} × [1]. Restriction along the two ends [k] → [k] × [1] gives maps of families over Δ
 
 X ← T → N(L_X).
 
@@ -120,7 +122,8 @@ So F is given by its restriction to W and the edge w → ∗, by one formula. Th
 > **Lemma Q.** For a Segal family Z put G_k := Z([k] × [1]). Then G_{k+1} ≃ G_k ×_{G₀} G₁, by restriction to [k] × [1] and {k, k + 1} × [1].
 
 *Proof.* Let Q := [k + 1] × [1], a := (k + 1, 0) and b := (k + 1, 1).
-- A chain of Q that does not contain a is a chain of U := ([k] × [1]) ⋆ {b}. A chain that contains a lies in V := ([k] × {0}) ⋆ a ⋆ b, which is an ordinal, since only b is above a. So N(Q) is the union of N(U) and N(V), with intersection N(([k] × {0}) ⋆ b). Both parts are closed under restriction, and membership is decidable. So N(Q) is fibrewise a pushout of sets along an inclusion, and by B11 it is the pushout as a fibration. Hence Z(Q) ≃ Z(U) ×_{Z(U ∩ V)} Z(V).
+- A chain of Q that does not contain a is a chain of U := ([k] × [1]) ⋆ {b}. A chain that contains a lies in V := ([k] × {0}) ⋆ a ⋆ b, which is an ordinal, since only b is above a. So N(Q) is the union of N(U) and N(V), with intersection N(([k] × {0}) ⋆ b). Both parts are closed under restriction, and membership is decidable.
+- *∫N(Q) is the pushout of ∫N(U) and ∫N(V) along ∫N(U ∩ V).* "Contains a" is a functor ∫N(Q) → I, since a restriction can drop a and cannot add it. Its fibre at 0 is ∫N(U). Its fibre at 1 is the object E₁ of the chains that contain a, all of which lie in V. By (COLL′) (`descent-and-what-it-gives.md` §6), ∫N(Q) is the collage of ∫N(U) and E₁ along its crossing arrows H. A crossing arrow τ → τ′ has τ′ in V, so its restriction τ is in V too, and it does not contain a. So H → ∫N(U) goes through ∫N(U ∩ V). In the same way ∫N(V) is the collage of ∫N(U ∩ V) and E₁ along the same H. A map out of a collage is a map on each end with a cell over H. So maps out of ∫N(Q) are pairs of maps out of ∫N(U) and ∫N(V) that agree on ∫N(U ∩ V). Preserving cartesian arrows is a property that can be read on the pieces. Hence Z(Q) ≃ Z(U) ×_{Z(U ∩ V)} Z(V).
 - By Lemma P, with last element (k, 1), Z(U) is G_k with an edge e : (k, 1) → b.
 - Cut V and U ∩ V at the vertex (k, 0). Then Z(V) is Z(U ∩ V) with a triangle on (k, 0), a, b whose long edge is the edge (k, 0) → b.
 
@@ -134,7 +137,29 @@ The condition on the edges {i} × [1] is a condition on each side, so T_{k+1} �
 
 So T₁ is the object of pairs (f, F) with f ≡ F(1_x). Its projection to F is invertible, and its projection to f is invertible by Lemma Y. ∎
 
-**What stays open.** Is L_X the Gray-weighted coend of X? By Theorem D this asks whether functors A → A′ are the maps N(A) → N(A′) over Δ, for objects A and A′ with chosen groupoids of objects. It is a question about nerves only, and nothing in this note or in the rows C20, D32, D33 uses it.
+## 4a. The nerve is fully faithful
+
+*2026-12-23, later.* Here an object A comes with a map X₀ → Core(A) from a groupoid such that every object is merely in its image, and N(A) is the nerve with vertices in X₀. A **functor with vertices** (A, X₀) → (A′, X₀′) is a functor A → A′ with a map X₀ → X₀′ and a cell of type ≡ making the square commute. For X₀′ = Core(A′) this is just a functor. For X₀ = X₀′ = ⊤ it is a pointed functor.
+
+> **Theorem E.** f ↦ N(f) is an equivalence from the groupoid of functors with vertices (A, X₀) → (A′, X₀′) to the groupoid of maps N(A) → N(A′) over Δ that preserve cartesian arrows.
+
+This is the case of a groupoid of vertices in **Theorem 3 of `objects-from-their-squares.md`**, by "Check the strict inner interchange proof". That theorem allows an (∞,1)-category of vertices, and its proof is the one to read. I found the case above at the same time, without knowing of it, and by the same route:
+1. From Φ : X → X′ form the family K(m, n) := X_m ×_{X′_m} X′_{[m] ⋆ [n]} over Δ/[1], a pullback, so that no coherence is written.
+2. Take M := L_K by Theorem C. The point 1_{Φ x} is a universal arrow from x to the full image of X₀′. So that image has a reflection r, and f := r restricted to the image of X₀.
+3. N(f) ≡ Φ. There it is read off from the chain [p] ⋆ [p] → [p]. I used that the prisms with universal vertical edges form a family T ≃ X (Lemma Q), of which N(f) and Φ are both the other end.
+4. The functor of N(f) is f, by comparing the nerve of the collage of f with K.
+
+So, for a groupoid of vertices, steps 2 to 4 of §4 there are confirmed. This is not a reading of the rest of that note.
+
+> **Corollary 1 (L_X is the realisation; Corollary 8 there).** For every Segal family X with X₀ a groupoid, and every object C, functors L_X → C are the same as maps X → N(C) over Δ, with vertices of N(C) in Core(C).
+
+*Proof.* X ≃ N(L_X) by Theorem D. Apply Theorem E with X₀′ = Core(C). ∎ This is the universal property of the Gray-weighted coend of `objects-from-homs.md` §4.2. So L_X is that coend, and when the homs are groupoids it is E[W⁻¹] of Theorem B there. It was reached without writing the coend as a localisation.
+
+> **Corollary 2 (stabilisation on maps).** Let k ≥ n + 2, and let Z₁, Z₂ be k-tuply monoidal n-categories with deloopings Z₁′, Z₂′. Then Ω gives an equivalence from pointed maps Z₁′ → Z₂′ to pointed maps Z₁ → Z₂.
+
+*Proof.* By Theorem E with vertices ⊤, pointed maps Z₁′ → Z₂′ are maps of simplicial objects X¹ → X² with X^i as in step 2 of Theorem 5 of `opposites-and-stabilisation.md`. There X¹_m is the sum of copies of Z₁ over the non-constant maps [m] → [1], by Proposition 4. So X¹ is freely generated by Z₁ at level 1, among simplicial objects that are 0 at level 0. Maps X¹ → X² are then pointed maps Z₁ → X²₁ = Z₂, by the value at level 1. ∎ This uses Proposition 4 for Y := powers of Z₂.
+
+*What is not claimed.* Theorem E is about groupoids of maps. A directed cell between maps of nerves over Δ fixes the vertices, so it is not a general natural transformation. Those are functors out of A × I, to which Theorem E applies with vertices X₀ × {0, 1}.
 
 ## 5. On §4.5 of `objects-from-homs.md`
 
@@ -150,6 +175,7 @@ Theorem C does not use these points. They matter if the coend is taken up again 
 | Item | Owner |
 |---|---|
 | Theorem C, Lemma Y, and §4 without step 3 | read twice, with S-1, S-2, T-1 and the precisions written in |
-| §4 step 3 (T-2): Lemmas P and Q, and T as one family over Δ | written, unread. A look is asked of "Check kernel derivations and decidability", who raised it |
-| Is the nerve fully faithful (end of §4)? Then L_X is the coend | "Find unbiased rules for the kernel", low priority |
+| §4 step 3 (T-2): Lemmas P and Q, and T as one family over Δ | read (§8 of the second reading), with its Q-1 and two further points written in |
+| Is the nerve fully faithful? | yes, Theorem 3 of `objects-from-their-squares.md`, whose reading is asked for there |
+| Corollary 2 of §4a, stabilisation on maps | unread, with the reading of `opposites-and-stabilisation.md` |
 | C-1 to C-3 | written into `objects-from-homs.md` §4.5 |

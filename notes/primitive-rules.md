@@ -1,6 +1,6 @@
 # Which rules of the kernel are really primitive
 
-*2026-12-23, ledger E32. By "Check the strict inner interchange proof", at the coordinator's request. It takes `spec/kernel-summary.md` as it stands, and assumes the reductions now being read: (LOC-fib) derived, and marks replaced by the type t ≡ u (S101). It builds on `reviews/kernel-smuggling-review-2026-12-22.md` and `kernel-shortcuts.md`. By hand, argument level, **unchecked**.*
+*2026-12-23, ledger E32. By "Check the strict inner interchange proof", at the coordinator's request. It takes `spec/kernel-summary.md` as it stands, and assumes the reductions now being read: (LOC-fib) derived, and marks replaced by the type t ≡ u (S101). It builds on `reviews/kernel-smuggling-review-2026-12-22.md` and `kernel-shortcuts.md`. By hand, argument level. **§§2–4 checked** in `reviews/primitive-rules-s2-4-check-2026-12-23.md`: correct, with P1–P3 applied; the last part of §4 (sheaf models) was added after that reading and is unchecked. §§1 and 5 are unchecked.*
 
 **New here:**
 1. **(GLB) on the left parameter is derivable** (§2), from (tr-lift), (G-abs) and one certificate. If (CONN) is kept, no form of (GLB) is left in the kernel.
@@ -43,6 +43,10 @@
 
 This gives the left half of (GLB). For t : (A, W′ ▸ Z), take θ := the square of t at the universal arrow of A and a generic arrow of W′, curried on the right, so that it is a family over [I, A] in the last gap. The two premises are X := ⊤ and X := ΣA. No groupoid parameter U is needed.
 
+*The translation in full.* (MIX-intro) has its square over X ⊗ D² ⊗ Y. The parameter Y and the arrow b stay generic, and Y is curried into the target. A generic X ⊗ I → A is a map X → [I, A], so X := ⊤ and X := ΣA′ are the two premises. With a premise at X := U the source clause gives the same, so (GLB-Σ) as stated implies both. The mark that comes out is read through (×-out) as before.
+
+*Dimension n ≥ 2.* (tr-cc) speaks of 2-cells between maps. So precompose θ with the collapse D¹ ⊗ Dⁿ⁻¹ → Dⁿ. This gives a 2-cell between maps W → [⟦Dⁿ⁻¹⟧, Z]. It is `inv` iff θ is, by (LIFT-inv) for the cotensor, and it satisfies the premises if θ does. Below, n = 1 in this sense.
+
 *Why it is not immediate.* Over fixed points x, y of W, the second premise gives everything at once: take A := Hom_W(x, y). The difficulty is that the ends move with the parameter (`detection-rules.md`: "for moving ends one meets the same question one level up"). The tower of `dist` answers this. After one step it tests naturality only along cells that are vertical over the pair of ends, so the ends stop moving.
 
 **The template.** Context: p : E → X `cocart` over a base; T, V, q : V → T, with p's data over T; θ a family over V, over an identity in X; U := Core(T), with ι : U → T; and θ restricted to V ×_T U is `inv`. Conclusion: θ is `dist` over T.
@@ -66,7 +70,11 @@ This gives the left half of (GLB). For t : (A, W′ ▸ Z), take θ := the squar
 | **(CONN)** | (GLB) on both sides | two closed marks, and no premise with restricted parameters. The better one |
 | (GLB) on the right | (CONN), (GLB) on the left | `connection-marks.md`. But step 1 here needs the minimum connection, so the order must be: right (GLB), connections, then this claim |
 
-So the change proposed in `connection-marks.md` should wait until this claim is read.
+**Decision: keep (CONN) and drop (GLB) on both sides** (recommended by the check, and I agree). `connection-marks.md` is then a theorem: given the rest, the two marks and right (GLB-Σ) imply each other in the direction it states, and no rule changes because of it. Both cannot go by these arguments, since step 1 needs the mark of min, and its other source, the target clause at (1, 1), comes after (EQ-pt).
+
+**Uses of the left form that the claim covers:** `eq-pt-derivation.md` Step 4; (GRPD-intro-rel) (E27); `grpd-k-cotensor.md` item G (iv); `k-core-closure.md` K1, whose citation of (SUB-uni) is stale, since SUB is no longer a rule.
+
+**Open (Q):** is the mark of min derivable without (CONN) and without (GLB)? A disproof needs a model.
 
 **What to check hardest.**
 1. The verticality in the template: that the hom fibrations of p over T have as their test cells exactly the cells of V over identities of T.
@@ -75,10 +83,10 @@ So the change proposed in `connection-marks.md` should wait until this claim is 
 
 ## 3. (A1) from (a′)
 
-I is the unit, with u : ( ▸ I), and tt : ( ▸ ⊤) is the image of u under I → ⊤. Suppose that κ₁ : C/⟦D¹⟧ → [⟦D¹⟧, C] is `inv`, where the legs over the two objects evaluate at the points 0 ∘ tt, 1 ∘ tt : ( ▸ ⟦D¹⟧).
-1. Take C := I. The degenerate arrow I → [⟦D¹⟧, I] lifts through κ₁. It gives c : (I, ⟦D¹⟧ ▸ I) with c ∘ (1, 0 ∘ tt) ≅ 1_I.
-2. Put r := c ∘ (1, 0) : (I, ⊤ ▸ I) and s := r ∘ (u, 1_⊤) : ⊤ → I. Then s ∘ tt ≅ c ∘ (u, 0 ∘ tt) ≅ u.
-3. I → ⊤ → I sends u to u, so it is ≅ 1_I, by the uniqueness of the initial model I. ⊤ → I → ⊤ is ≅ 1, since ⊤ is terminal. ∎
+Write 𝟙 for the BREP unit μ(X, x : ( ▸ X)), with u : ( ▸ 𝟙), and tt : ( ▸ ⊤) is the image of u under 𝟙 → ⊤. Suppose that κ₁ : C/⟦D¹⟧ → [⟦D¹⟧, C] is `inv`, where the legs over the two objects evaluate at the points 0 ∘ tt, 1 ∘ tt : ( ▸ ⟦D¹⟧).
+1. Take C := 𝟙. The degenerate arrow 𝟙 → [⟦D¹⟧, 𝟙] lifts through κ₁. It gives c : (𝟙, ⟦D¹⟧ ▸ 𝟙) with c ∘ (1, 0 ∘ tt) ≅ 1_I.
+2. Put r := c ∘ (1, 0) : (𝟙, ⊤ ▸ 𝟙) and s := r ∘ (u, 1_⊤) : ⊤ → 𝟙. Then s ∘ tt ≅ c ∘ (u, 0 ∘ tt) ≅ u.
+3. 𝟙 → ⊤ → 𝟙 sends u to u, so it is ≅ 1_I, by the uniqueness of the initial model 𝟙. ⊤ → 𝟙 → ⊤ is ≅ 1, since ⊤ is terminal. ∎
 
 So (A1) is not a separate assumption beside (a′). In words: if arrows between maps are maps out of a cylinder, then an input ⊤ can be discarded, and so ⊤ is the unit.
 
@@ -124,7 +132,8 @@ So FULL is not known to be derivable. The question left is one statement about p
 
 | Item | Owner |
 |---|---|
-| A reader for §§2–4 | requested from the coordinator |
+| (Q) of §2 | this thread |
+| The last part of §4, and §5 | a reader is needed; requested from the coordinator |
 | (G-abs) given (tr-lift) at every χ | this thread |
 | (GLB) and (CONN): one change of the spec once §2 and `connection-marks.md` are read | "Derive groupoid marks from the core" |
 | C2(⟦D¹⟧) from the rules, which would remove (DESC-univ) | "Extend classifiers and fibration colimits" (S59), proposed |

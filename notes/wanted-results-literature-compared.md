@@ -1,6 +1,6 @@
 # The literature list, compared with the kernel
 
-*2026-12-23, ledger S125. Thread "List wanted results from the literature". Argument level, **unread**. The list is [`wanted-results-literature.md`](wanted-results-literature.md). It was committed (`c23a68e`) before its author read the kernel. This note compares it with the sheet (`spec/kernel-summary.md`), with [`wanted-results.md`](wanted-results.md) ("the first list") and with [`wanted-results-additions.md`](wanted-results-additions.md).*
+*2026-12-23, ledger S125. Thread "List wanted results from the literature". Argument level. **§§2 and 3 are read** (`reviews/wanted-results-literature-check-2026-12-23.md`), and the points D-2, S-1 and S-2 are applied. A sample of §4 is being read by "Verify the repaired inner interchange proof". The list is [`wanted-results-literature.md`](wanted-results-literature.md). It was committed (`c23a68e`) before its author read the kernel. This note compares it with the sheet (`spec/kernel-summary.md`), with [`wanted-results.md`](wanted-results.md) ("the first list") and with [`wanted-results-additions.md`](wanted-results-additions.md).*
 
 ## 0. Outcome
 
@@ -15,10 +15,10 @@
 
 Many "derivable" rows have a part that is unknown or outside. The row says which.
 
-1. **No row needs a rule that was removed.** This is as far as sketches can show it.
+1. **No row needs a rule that was removed,** if the gap named in point 2 is closed. This is as far as sketches can show it.
 2. **Three things were given up with the reason "no known use", and the literature has a use for each:**
    - *A coinductive object as the target of a first entry.* Use: the walking ω-equivalence. It can be written without such a target (`literature-rows-written-out.md` §1), so the table of places can stay.
-   - *Invertibility of 2-cells of an (∞,1)-category in an inner gap.* Uses: lax and pseudo transformations agree when the target is an (∞,1)-category, and lax functors into an n-category form an n-category. A derivation exists and is unread (§2.2).
+   - *Invertibility of 2-cells of an (∞,1)-category in an inner gap.* Uses: lax and pseudo transformations agree when the target is an (∞,1)-category, and lax functors into an n-category form an n-category. The first is derived without it. The second is derived for n = 1, and for n ≥ 2 the proof has a gap that is being repaired (§2.2).
    - *Lax functors out of an arbitrary A.* Use: the lax functor classifier. For 2-categories as targets it is a first structure. For n-categories there is a plan (§§2.6, 3.3).
 3. **One standard construction is refused by the table:** function objects along an exponentiable functor that is not a fibration (§2.3).
 4. **The largest gap is of another kind.** No general construction makes an object out of its objects, its homs and their composition when the homs are not sets. Spans, bimodules, Morita categories, relations and Segal objects all ask for it (§2.5). It is not known whether the present rules give it.
@@ -57,7 +57,9 @@ Many "derivable" rows have a part that is unknown or outside. The row says which
 - Let C be an (∞,1)-category. Then Fun(A, C) with lax transformations is Fun(A, C) with natural transformations. Equivalently, maps out of A ⊗ W into C are maps out of A × W. A user meets this as soon as an ordinary category is the target of one of the function objects for ⊗.
 - If C is an n-category, both function objects A\C and C/A are n-categories. On one side the cells stand in the last gap, and this is the datum itself. On the other side they do not.
 
-*What follows.* Proposition D of `groupoid-on-the-right.md` §9 gives use_k in every gap. The square □ of a multimap (A, W ▸ C) is by (tensor) a 2-cell of C with inputs on both sides, so Proposition D at k = 2 makes it invertible. Then (prod) at n = 2 gives the first use. **So nothing has to be added, but Proposition D is unread, and it now carries two standard results.**
+*What follows.* **Nothing has to be added.**
+- *The first use is derived* from the datum in the last slot, (tensor), (prod) and full faithfulness tested on objects: `literature-rows-written-out.md` §6. It does not need use_k in an inner gap.
+- *The second use* is Proposition D of `groupoid-on-the-right.md` §9. For (∞,1)-categories it follows from the first (Corollary 12 of the written-out note). For n ≥ 2 the written proof has a gap (D-1 of `reviews/wanted-results-literature-check-2026-12-23.md`), which its reader is repairing.
 
 ### 2.3 Exponentiable functors (B30)
 
@@ -124,7 +126,7 @@ Each line is one entry, whose source is a family over ℕ. All sources are fixed
 
 ### 3.2 A category from a set of arrows between each two objects
 
-*Written out in `literature-rows-written-out.md` §4.*
+*Written out in `literature-rows-written-out.md` §4. Step 3 below needs a repair, made there: K → Act need not be monic, so its (−1)-truncation has to be taken first (S-2).*
 
 *Claim.* Let K be a groupoid, H → K × K a family of sets, with units, composition and the three laws. There is an object C with a map j : K → C that hits every object merely, and Hom_C(j k, j k′) ≃ H(k, k′), with the given composition.
 
@@ -400,8 +402,8 @@ The forms without a universe are those of `wanted-results-literature.md`, sectio
 
 | Item | Rows | Owner |
 |---|---|---|
-| A. A reader for this note, first §§2 and 3 | all "derivable" | "Review the conservativity reduction proof", after B |
-| B. A reader for Proposition D, `groupoid-on-the-right.md` §9 | D10, D18 | "Review the conservativity reduction proof" |
+| A. Readers | all "derivable" | §§2, 3: done. A sample of §4: "Verify the repaired inner interchange proof" |
+| B. The gap D-1 in Proposition D, `groupoid-on-the-right.md` §9, for k ≥ 3 | D18 | "Review the conservativity reduction proof" |
 | C. The free ω-equivalence: **written out**, `literature-rows-written-out.md` §§1, 2. Left there: composites, and in what sense it is contractible | D22, D23, D24, D31 | this thread |
 | D. An object from its homs: a sub-object with chosen arrows, and the homs of the realisation of a Segal family | A19, C20, C21, C22, D32, D33, E4, H2 | "Extend classifiers and fibration colimits" |
 | E. Exponentiable functors: derive the right adjoint, or show that it needs a wider clause | B30 | "Make the kernel uniform in CaTT style" |

@@ -33,7 +33,12 @@ P  :   v  ↦  ( (t ◃ ℓ) ; v ,   |t ◃ o|⁻¹ ; (v ▹ p) ,   the cell fro
 ```
 ((t ◃ ℓ) ; v) ▹ p  ≡  ((t ◃ ℓ) ▹ p) ; (v ▹ p)  ≡  ((t ◃ φ) ; |t ◃ o|⁻¹) ; (v ▹ p)  ≡  (t ◃ φ) ; k
 ```
-up to associativity. The first and the last step are coherences over pasting contexts. The middle one is one instance of the coherence rule over a context in which o and c are contracted, whiskered with v ▹ p. `rocq/Core/FibData.v` has all of them (`P_r`, and `im_o`, `im_l`, `im_c` for a map of fibrations), and the contexts are checked there.
+that is, the composite of these three cells of type ≡, each an instance of the coherence rule (the set is that of the contracted cells):
+1. ((t ◃ ℓ) ; v) ▹ p ≡ ((t ◃ ℓ) ▹ p) ; (v ▹ p), over W, E, X, p and generic cells x : g₀ → g₁, y : g₁ → g₂ between maps W → E, at x := t ◃ ℓ, y := v. Set ∅.
+2. (t ◃ ℓ) ▹ p ≡ π ; |t ◃ o|⁻¹, over T, E, g, α, ℓ, X, p, f, o, φ, c and t : W → T. Set {o, c}: o removes f and c removes φ. Here π is the path (t ; g) ; p → t ; (g ; p) → t ; f, the associativity coherence and then t ◃ φ, and |t ◃ o|⁻¹ : t ; f → (t ; α) ; p is the coherence with set {o}. Then this cell is composed with v ▹ p on the right, a coherence that contracts it.
+3. (π ; |t ◃ o|⁻¹) ; (v ▹ p) ≡ π ; (|t ◃ o|⁻¹ ; (v ▹ p)), associativity of composites, with set ∅. The last factor is k.
+
+In `rocq/Core/FibData.v` these are `one_`, `from_c` with `cong_l`, and `cassoc` in `P_r`, joined by `trans_`, and the checker accepts them. `im_o`, `im_l` and `im_c` there are the data of a map of fibrations.
 
 ## 2. It is a property of (E, p), in every dimension
 
@@ -69,13 +74,13 @@ triv(φ̄, h) :=   α := g,   o := φ̄,   ℓ := |refl_g|,
                 j := (eqv) at P with the inverse R on both sides
 R : Q → L       R := [π_t, π_e, π_a]        (π_a : π_t ; g → π_e is literally an entry of L at α := g)
 ```
-*The two cells of j.* Contract h, and then f along φ̄, so that φ is |refl_{g ; p}|.
+*The two cells of j.* The coherences below have the contraction set {h, φ̄}: h : |φ̄| ≡ φ removes φ, and then φ̄ : g ; p ≡ f removes f, so φ becomes |refl_{g ; p}|. The one about r̂ has the set {r̂}.
 - P ; R ≡ 1 on L. Its component at v is (t ◃ |refl_g|) ; v ≡ v, a coherence. The other components are lift cells.
 - R ; P ≡ 1 on Q. Its component at a is (t ◃ |refl_g|) ; a ≡ a. Its component at k is e₁ ; (a ▹ p) ≡ k, where e₁ := |t ◃ o|⁻¹ is now a composite of identities: this is the coherence e₁ ; (a ▹ p) ≡ a ▹ p, then r, then the coherence (t ◃ φ) ; k ≡ k. The component at r is an equation between two ≡-cells that both come from r. It is an instance of a statement about a generic r̂ : x ≡ y between cells x, y : u → v of a hom: moving r̂ along the unit coherences at x and at y and back gives r̂. Contract r̂. What is left is a coherence at x.
 
 So j is a fixed term, and every type in it is displayed. The two composites are compared with 1 by (unit) and the naturality of the last structures L and Q. *Two instances, at φ := uni:*
-- **Every map p : E → G to a groupoid is a fibration.** The `grpd_1` datum of G says that the universal arrow of G is |ev̄| up to a cell, so its restriction along T E → [⟦D¹⟧, G] gives (φ̄, h) for uni. The transport is α = pr, the lift is an identity, and o is ev̄. D → ℕ, with ℕ a groupoid, is of this kind.
-- **Every A → ⊤ is a fibration.** Any two maps into ⊤ are joined by a cell of type ≡, and any two parallel cells between them are joined as well, by (unit) and (nat) for the empty signature. This gives (φ̄, h).
+- **Every map p : E → G to a groupoid is a fibration,** for any E. The `grpd_1` datum of G is c_G : src ≡ tgt between maps [⟦D¹⟧, G] → G, with a cell |c_G| ≡ ev. Let u : T E → [⟦D¹⟧, G] be the map given by uni. Then φ̄ is u ◃ c_G moved along the lift cells u ; src ≡ pr ; p and u ; tgt ≡ cod, and h is u ◃ (|c_G| ≡ ev), moved in the same way, followed by the lift cell u ◃ ev ≡ uni. The transport is α = pr, the lift is an identity, and o is φ̄. D → ℕ, with ℕ a groupoid, is of this kind.
+- **Every A → ⊤ is a fibration.** ⊤ is a groupoid, so this is the first instance at G := ⊤. (Its datum: the two maps [⟦D¹⟧, ⊤] → ⊤ are joined by (unit) for the empty signature, and so are ev and the image of that cell, read as maps ([⟦D¹⟧, ⊤], ⟦D¹⟧) → ⊤ by (shape).)
 
 These two are the data that the sources A × X and N ×_P X of the sheet need (`decidability-new-kernel.md`, P11). For N ×_P X with N → P any map to a groupoid, it is the first one. In the cartesian variance the same data work, with ℓ : α → pr the identity.
 *Converse.* If ℓ is invertible, then so is φ, since c says that φ is (ℓ ▹ p) ; |o|. So the lift of φ is an identity exactly when φ is invertible.
@@ -118,7 +123,7 @@ So (u, v, j₀) and (ℓ, c) are the same data, once a square is the same as its
 | A reading of §§1–5 | done, `reviews/fibrations-by-lifts-check-2026-12-23.md` |
 | The sheet §7, after the reading | "Make the kernel uniform in CaTT style" |
 | Rocq: the tests in bicategories and the contexts of Fib(X) and of a map of fibrations are done (`rocq/Design/FibrationTests.v`, `rocq/Core/FibData.v`). Next, the lift of an invertible cell, once `Structures.v` has the entry r of Q | this thread |
-| A reading of "An invertible cell has the lift 1" (§4) | requested from the coordinator |
+| A reading of "An invertible cell has the lift 1" (§4) | done, `reviews/library-fibrations-check-2026-12-23.md`; its three points are written in |
 | Descent proofs read with ℓ and j | "Settle the kernel mark judgment" |
 | S₁: the case k = 1 of (lift) and (unit) at cells, for the cone T Y | done, `fibrations-from-cells.md` Proposition 1 |
 | Soundness in Cat_ω | "Prove the whole kernel sound" |

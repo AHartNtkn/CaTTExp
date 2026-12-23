@@ -55,6 +55,11 @@ By induction on n, simultaneously for both marks and all p:
 
 **Step 6, uniformity.** Every step holds over a generalised subject: a map T → Subj, with the generic pair pulled back along it. Steps 2–5 are then statements about fibres over T, and the recipe is a term, so it is natural in T. Hence Ev_Q → Subj_Q is (−1)-truncated. For FULL in a diagram over J, the test is taken over j/J (`property-certificates.md` §4.1, last paragraph), which is again a generalised subject.
 
+**Corrections from the check** (`reviews/certificates-give-properties-check-2026-12-23.md`, PR 2666). That check found Theorem P holds, with three fixes:
+- **R1.** p_{x,y} is a fibration over the parameter T = E × E, so Step 2 at depth ≥ 1 needs τ_r for the *relative* restriction map into [⟦D¹⟧, Hom]_T^♮. The derivation uses only vertical identity arrows, so it goes through *read over T*. Its sources state it at the point base.
+- **R2.** W also depends on the hom evidence. So Step 3 reads Σ_{e₀ ∈ X₀(p)} Σ_{e_h ∈ Ev^{≤n}_{cart}(p_{x,y}/T)} W^{≤n}(p, e₀, e_h), where e_h is evidence for one fibration over T, not a Π over points.
+- **R3.** dist-pres has Dist(χ) as the domain of its Π, so as written F is contravariant there. Read Dist in F independently of the evidence, either as Gepner–Heine's cocartesian cells or as dist relative to any evidence ((EI), `former-certificates.md` §9.2). Then F is built from Σ, Π and evaluation over fixed spaces, and it preserves the limit.
+
 ## 3. The models one by one
 
 - **D.** Steps 1–6 as written. The coinductive invertibility of D enters only in Step 1.

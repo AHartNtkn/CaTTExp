@@ -34,22 +34,15 @@ So for these formers there is no image with the type that `others` asks for, unl
 
 The transport of a term of A[F[s]] to A[F[s′]] is the same kind of coherence, at the type A.
 
-**In the Rocq kernel this coherence is not available.** `Core/Kernel.v` gives the coherence rule `in_patterns := tree_extra as_multimap`, and `extra_with` (`Core/PlanarRule.v`) admits only multimap heads. A structure former such as (nat) cannot appear in the type of a coherence. So with the present table, the lift cell, (unit), (unit-β), (nat) and (nat-β) have no D-image of the type that `others` asks for by this route. The argument-level "it follows" of S111 needs a derivation of (cong) at structure formers. There are two ways to get one.
+**The sheet and Rocq both have this coherence.** It is the general case of (coh′) (`spec/kernel-summary.md` §4). That case exists for types A that contain other formers. Δ contracts along the cells k_e to Γ₀, and A[κ] = (F[s] ≡ F[s]) is A₀[ρ] for the pattern Θ = (x : B), A₀ = (x ≡ x), with ρ := F[s]. In Rocq it is the row `via_name` of `coh_rows_with` (`Core/Contract.v`). That row asks for A[κ] = B[ρ] with `is_pattern P b`, and puts no condition on the heads in A. The restriction to multimap heads (`in_patterns`) is only for the plain case (coh). *Correction:* an earlier version of this paragraph read only that case and concluded that the move was unavailable. That was wrong.
 
-| | (a) Structure heads in patterns | (b) Rows that do not fix an orientation |
-|---|---|---|
-| Change | `in_patterns` also admits the structure heads, with the contraction test on what is left | Each ≡-component of (nat), the lift cell and (unit) is an entry of either orientation, read from the index, as `rel d` does for the entries of a signature |
-| D on the rows | By the contraction coherence above | Literally: the row at the dual index has the swapped orientation, so D of a row is the row at D ix, as for (form), (gen), (lift) |
-| Cost | An addition to the coherence rule. By standard 14 it has to give a wanted result. It would give (cong) for every former, not only the case here | Twice as many component shapes in `Structures.v`. Item 2 (two different coherences of the same type) remains and needs the same treatment for `whiskL` |
-| Rule 14 | Burden of proof is on the addition | Questions the earlier choice that fixed one orientation, which is what rule 14 asks first |
-
-Option (b) comes first by rule 14, because the obstacle comes from a choice made in the rows. Next step: check whether item 2 disappears as well when `whiskL` is read with its orientation from the index (`whiskL3` already takes d1, d2).
+So the images exist, with exactly the types that `others` asks for. Each one is the former at the dual index, with a coherence of the case `via_name` before or after it, because a coherence's type is written out in full.
 
 ## 3. The plan in Rocq
 
 1. Generalise the map lemmas of `Core/StructuresNatural.v` to maps that reverse dimensions ≥ 1. Then D for (form), (gen) and (lift), with images the formers themselves. **Done for an index with no base:** `Core/StructuresDual.v`, `dual_rows`, machine-checked. The index with a base (`based`) is built with `comp_ty`, so it meets the same obstacle as item 3.
-2. Try (b): give the ≡-components of the rows an orientation read from the index, and check whether D of each row is then the row at D ix. Otherwise take (a).
+2. Write (cong) and its transport as rows `via_name` of the kernel's table, and check them in Rocq.
 3. The images of the lift cell, (unit), (unit-β), (nat) and (nat-β): the former at the dual index, with the inverse coherence (item 1), `mv` along the joining cells (item 2), and the transport of step 2 (item 3).
 4. The mirror waits for cells that record their gap (S127).
 
-Without (a) or (b), the duality holds only up to ≡ of types, and the kernel is not closed under D syntactically. That would be a finding about the rows of `Structures.v`, which fix one orientation of each component.
+If they don't check, the duality holds only up to ≡ of types, and the kernel is not closed under D syntactically. That would be a finding about the rows of `Structures.v`, which fix one orientation of each component.

@@ -111,4 +111,4 @@ This applies to (DESC) and (DESC-maps) in the same way. I have no model where de
 | A reading | done, "Extend classifiers and fibration colimits" |
 | The form on the sheet, and in Rocq (D3, D4) | "Settle the kernel mark judgment", "Move the formalization to Rocq" |
 | (lax-sq), S113 | "Settle chapter 8's multimap judgment" |
-| Theorem R and canonicity for (universal), (effective) | after the reading, "Build comparison cells for closed binders" |
+| Theorem R and canonicity for (universal), (effective) | carried over from (DESC), (DESC-maps) in `descent-forms-translation.md`, unread; reader "Build comparison cells for closed binders" |

@@ -640,6 +640,8 @@ Answers from "Settle the kernel mark judgment" (relayed 2026-12-22):
 
 ## 31. (LOC-fib) in Theorem K and in C5⁺ (2026-12-22)
 
+> **2026-12-23: (LOC-fib) is derivable at both variances** (`localisation-from-descent.md`, checked in `reviews/localisation-from-descent-check-2026-12-23.md`, PR 2623). It is derived from (DESC₀), (DESC_{k+1}) and (DESC-univ) at the other variance, (FIB-tr) with (tr-lift) over ⊤, and certificates. Once "Rewrite the kernel summary sheet" removes it from the spec, row 23 and this section become a derived lemma, and they need no row of their own. **(DESC-univ) at v = −** then needs its own rule row. That row is the dual image of the row at v = +, so nothing new has to be cited. This thread writes it when the sheet lands.
+
 - **Theorem K.** This is row 23. Soundness is cited from the two checked proofs. The coinductive transfer goes as in §22 by principle (P). Loc_w(G) is a pushout, so Q of the C-localisation is the D-localisation. The base-change comparison is a base change of units, hence ∞-surjective between complete objects, hence an equivalence. So the clause along *every* map transfers. **[argument]**
 - **C5⁺, gluing.** Loc in Gl is componentwise, on the syntactic side by the rule and on the 𝒱 side by Theorem LOC, with the comparison map into G(Loc). Base change along every glued map is componentwise too, because G preserves pullbacks and both sides satisfy the clause. *The point to check:* the glued comparison map must be inv on the syntactic side, i.e. *derivably*. That is (LOC-fib)'s own mark clause, so it holds.
 - **C5⁺, route (B).** (LOC-fib) joins (B1)'s list of formers needing t^J on cubes. Its mark clause joins (B2).

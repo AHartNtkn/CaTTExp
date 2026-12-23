@@ -238,10 +238,10 @@ conditions = [
 
 [[rule]]
 name = "FIB-coind"
-read = "e5379896f5ed"
+read = "9241ba7334bd"
 proof = "notes/reviews/fixed-marks-kernel-check-2026-12-23.md"
 proves = "The repaired rule is sound wherever Theorem 9.5′"
-where = ["- *Certificates.* A certificate is a finite set of templates.", "- *Members.* A member has as its conclusion", "- *Complete* evidence, and every term, contains no instance", "They are read in stages:"]
+where = ["- *Certificates.* A certificate is a finite set of templates.", "- *Members.* A member has as its conclusion", "- Evidence, and every term, is *complete at stage n*", "They are read in stages:"]
 conditions = [
   { proof = "with Q one of `cocart`, `cart`, `dist`, `dist-pres`, `cc` over a base T, and a recipe", rule = "Q one of cocart, cart, dist, dist-pres, cc" },
   { proof = "for each cell that Q asks for, a term over Θ", rule = "a term over Θ for each cell that Q asks for" },
@@ -254,7 +254,8 @@ conditions = [
   { proof = "κ is a displayed limit comparison *with complete evidence*", rule = "a member moved along a displayed limit comparison that has complete evidence", in = "notes/reviews/fib-coind-check-2026-12-23.md" },
   { proof = "The marks are read in three stages", rule = "`cocart` and `cart` without (CF-wh); `dist`; then `dist-pres`, (CF-wh) and `cc`" },
   { proof = "A clause type may mention evidence of an earlier stage only.", rule = "No mark of a stage occurs in a parameter Π of its own ∀-clauses." },
-  { proof = "instances of templates of an earlier stage count as finished in later stages", rule = "Instances of templates of an earlier stage count as finished in later stages.", in = "notes/reviews/fib-coind-check-2026-12-23.md" },
+  { proof = "instances of templates of an earlier stage count as finished in later stages", rule = "so finished instances of an earlier stage may occur in later stages", in = "notes/reviews/fib-coind-check-2026-12-23.md" },
+  { proof = "**P4. Completeness goes by stages.**", rule = "Stages are certified in order, each stage's block finished before the next", in = "notes/reviews/former-certificates-s9-check-2026-12-23.md" },
   { proof = "a definition may be used only after it is checked", rule = "one in an opaque definition only after the definition is checked", in = "notes/reviews/fib-coind-check-2026-12-23.md" },
 ]
 

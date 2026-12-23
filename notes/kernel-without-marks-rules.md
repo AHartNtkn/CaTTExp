@@ -171,7 +171,7 @@ Let Π be a planar pasting context with labelled cells, and Π₀ the context wi
 
 *What it costs.* The gluing has a clause for the side condition, and the decision procedure has five more cases. Whether canonicity is affected is for `kernel-soundness.md`. Nothing else in this note depends on the reading.
 
-**Comparison with `hr-without-a-rule.md` §2.4** (2026-12-23). That section derives the clause by the same contraction, and says that the contracted type is bare. This holds if every `inv`-form head in the type is at a *variable* c, up to comp. It is not shown for a type that contains such a head at a composite or a coherence, such as W(α) with α an associator. There is nothing to contract there, and that is the case above. So two things are open before the clause can leave: this one, and linearity read after the collapse (W-3 of `reviews/hr-without-a-rule-check-2026-12-23.md`).
+**Comparison with `hr-without-a-rule.md` §§2.4, 2.8** (2026-12-23). Those sections derive the clause by the same contraction. With §2.8 this covers every type in which each `inv`-form head sits at cell *variables*, nested heads included, which is more than bare types. It does not cover such a head at a composite or a coherence, such as W(α) with α an associator, because there is nothing to contract. That is the case above, and it is the only thing left before the clause can go. Linearity (W-3 of `reviews/hr-without-a-rule-check-2026-12-23.md`) is settled there.
 
 (SLOT-coh⊗) was discussed here. It has left the kernel (S96), and no argument of these notes uses it.
 
@@ -305,6 +305,6 @@ The kernel gets f : a → b, c : a ≡ b, d : |c| ≡ f. `conj` is a composite o
 | Claim 3.1: check, with `property-certificates.md` §4.1 | "Find what was smuggled into the kernel" |
 | (M) as it stands to (P) (§5.3) | "Verify the repaired inner interchange proof"; this thread checks it |
 | The revised basic rules of N §1.1, first (path) with its witnesses, refl, and \|·\| as a definition | to be assigned by the coordinator |
-| (ind) with motive ⋆: strength and a soundness row | "Find unbiased rules for the kernel" |
+| (ind) with motive ⋆: definable, so no rule and no row (`canonicity-without-marks.md` Prop. 4), to be read | the reader of that note |
 | conversion at two elements of Inv(f) (§6) | "Settle what the surface may identify" |
 | the label of §7.1 in E32 (5) | "Settle the kernel mark judgment" |

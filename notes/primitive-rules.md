@@ -98,6 +98,13 @@ So (A1) is not a separate assumption beside (a′). In words: if arrows between 
 
 So neither (G-abs) nor point detection follows from the other rules. **Open:** a model with (tr-lift) at every χ and without (G-abs), or a derivation. The two differ in kind: (tr-lift) says that a *property* holds for a family if it holds at points, and (G-abs) that *data* at points assemble. In the second, uniqueness is given by (G-abs) at k ≥ 1 and existence at k = 0. Only existence is at stake.
 
+**No model of this kind separates the two, at truncated G.** Let 𝒳 be an ∞-topos, read by global points, Γ : 𝒳 → Spaces with left adjoint Δ, and suppose Γ Δ S ≃ S for truncated spaces S. Suppose that (tr-lift) holds at every χ, with `dist` tested at points.
+1. *A monic G′ → G of groupoids that is onto on points is invertible.* Collapse G′ ⊗ I in G ⊗ I, as above. The arrow over G is `inv` at every point, so it is `inv`. It is `inv` exactly over G′. So G′ ≃ G.
+2. *A truncated f : G′ → G with Γf invertible is invertible.* By induction on the truncation level: the diagonal of f is less truncated and Γ inverts it, so it is invertible, f is monic, and step 1 applies.
+3. Take f : Δ Γ G → G, for G truncated. Γf is invertible, so G ≃ Δ Γ G. A family of data over the points of G is then a map out of G, which is (G-abs).
+
+So a model with (tr-lift) and without (G-abs) has to be of another kind, or has to fail at untruncated G. The argument is not a derivation, because Δ Γ G is not an object that the kernel can form.
+
 ## 5. FULL
 
 Let c(x) be tested by `inv`. Write G ⊆ Core(L) for the locus where c is `inv`. If c is a family over Core(L), by (G-abs), then G is a limit. The full image of G → L is an initial model:

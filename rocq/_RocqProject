@@ -109,7 +109,6 @@ Kernel/BrepPhi.v
 Kernel/BrepPhiNatural.v
 Kernel/BrepPhiTyped.v
 Kernel/BrepPhiFuel.v
-Kernel/BrepPhiHigher.v
 Kernel/ObjectGrades.v
 Kernel/ObjectHook.v
 DagPacked.v

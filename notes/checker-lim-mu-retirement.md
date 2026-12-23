@@ -74,6 +74,33 @@ A body outside this grammar keeps the old β, with an audit label of its own ("B
 
 **Left for later in slice 5:** carriers marked `grpd k` (`Mu{ (X : *)^{grpd 1} … }`, six uses), which unfold to entries on the sheet (`grpd-k-cotensor.md` §5); `match` and families over an initial model; and insertion, `rw` and holes under the binder, which read Λ's body.
 
+**Plan check** (`notes/reviews/checker-mu-slice5-plan-check-2026-12-23.md`). The translation is faithful. Two gaps: N-1, nat for a map whose source or target is a source other than X (pairing into a cone source, `cutc` into a cotensor, `mcomp` for multimap entries), and N-2, the cone at any σ, which is one (unit) at the composite morphism [σ] ; (h, c⃗).
+
+## Status (slice 5, step 1)
+
+Built in `checker/src/mufirst.rs`. On any first structure, `rec`, `Lam`, `beta`, `beta'`, `eta`, `eta'`, `cone`, `cone'` and `LamC` are notation for sheet terms (vignette 76, which is vignette 5 over `First{…}`, with no label read). With `KMU_SHEET` set, a `Mu{ Δ }` whose Δ is one carrier X followed by unmarked operations S → X, S X or a fixed object, is elaborated as `First{ Δ }`; any other Δ keeps the old former.
+
+| Former | Built as |
+|---|---|
+| rec(N; X, …) under the binder | the lift [X, …]_X at the generic variables. This replaces the plan's 1_N: β at the generic model, which cone bodies use, needs the projection to be a lift. |
+| `Lam(N; W; c)` | c at υ, so zero is υ_z and succ is [υ]_X ; υ_s |
+| nat at an entry e | (lift) at e after det_e (cone.rs's `cone_det_at` at a morphism out of υ), and λ⁻¹ ▹ [σ] when the source is X |
+| nat at the projection | (G ▹ [σ]) ; λ, with G : [υ]_X ≡ 1_N by (unit) at 1_υ |
+| nat at comp(f, g), id(X) | associators, whiskering of ≡ (one coherence each, `mf_as`, `mf_wl`, `mf_wr`) and unitors |
+| `eta(N; f)` | \|(f ◃ G) ; ρ\| |
+| `cone(N; σ; τ; h; c⃗)` | \|U⁻¹\|, U : [τ]_X ≡ [σ]_X ; h by (unit) at the morphism k : υ → τ with k_X := [σ]_X ; h and k_e := det_e(k) ; associators ; (β_e(σ) ▹ h) ; c_e's ≡ (from its Inv), whiskered by [σ] at a source X. This is any σ (review N-2; vignette 76 checks it between two arbitrary models). |
+| `LamC(N; W; γ)` | γ at υ |
+
+A body outside the grammar is refused with a reason (vignette 76's last `fail`); no label is read for it. The default corpus is unchanged. Under `KMU_SHEET` the corpus passes except five vignettes, and label reads over the corpus go from 386 to 269 (the five failing vignettes have fewer items checked, so this overstates the gain a little).
+
+**Step 2: what the five vignettes still need.**
+- `match` and `fam` over a first structure (vignette 17): `match` is rec at a model built from its clauses; `fam` over a colimit is DESC₀'s family.
+- DESC₀ at a first structure (vignette 16).
+- Hole filling and `rw` over lifts (vignette 21): β on paths in `fill.rs` (as for cones), and `rw` with a cell e : m → m′ inside a model's entry, which on the sheet is a cell [σ] → [σ′] between lifts. When e is invertible this is `cone` at h := 1; a lax e needs the arrow version of (lift).
+- `etaTri` (vignette 45).
+- Colimit sources (vignette 24): an old `Mu{…}` whose operation's source is a first structure with X a parameter. This goes away when the outer Δ is on the sheet too, which is N-1.
+- Then N-1's clauses, marked Δ (`^inv` operations, cell entries, `grpd k` carriers), and `betaC`, `LamCU` and `betaCU` over a first structure.
+
 ## Risks
 
 - **Syntactic type equality.** The corpus states many types in terms of the old formers. Translating at elaboration keeps a stated type and the term built for it in one form, because both are elaborated the same way. A type that mentions a β cell's ends, though, now has (lift)'s cell, whose ends are written by (nat). For a cone, (lift)'s cell at a is (1 ; f)⟨h⟩ ≡ [σ] ; π_a. So β also needs the ≡ p⟨h⟩ ≡ p for a target over Γ, which the sheet gets from (nat) at that type, and a unit law. That can differ syntactically from what the old former wrote. Each slice runs the whole corpus before it lands.

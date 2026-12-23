@@ -447,7 +447,7 @@ impl Checker {
                     if let Ty::Eqv(_, x, _) = self.st.tyd(tt).clone() {
                         let vx = self.dev_tm(d, x)?;
                         self.id(vx)?
-                    } else if self.slot_heads.contains(&h) {
+                    } else if self.slot_heads.contains(&h) && !(self.is_mixed_head(h) && !self.slot_l.contains_key(&h)) {
                         // its two sides have the same image: an identity;
                         // when they are different composites of it (an
                         // interchanger of nested shapes, as in (arrow) at

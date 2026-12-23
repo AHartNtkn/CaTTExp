@@ -1,6 +1,6 @@
 # Lemma (L) at every globe dimension: C2 for every second factor
 
-Status: in-house, argument level (citation level for C2 over D¹), 2026-12-23, thread "Extend classifiers and fibration colimits". **Unchecked.** Ledger S59 and E32 (3), (8). (L) is the obligation recorded in `reviews/kernel-shortcuts-desc-marks-check-2026-12-23.md` for (DESC-univ) and `dj-over-l.md` §9.6 at index variables of dimension d ≥ 2.
+Status: in-house, argument level (citation level for C2 over D¹), 2026-12-23, thread "Extend classifiers and fibration colimits". **Checked** in `reviews/lemma-l-all-dimensions-check-2026-12-23.md`: holds, with precisions P1–P4. Ledger S59 and E32 (3), (8). (L) is the obligation recorded in `reviews/kernel-shortcuts-desc-marks-check-2026-12-23.md` for (DESC-univ) and `dj-over-l.md` §9.6 at index variables of dimension d ≥ 2.
 
 ## 1. Statements
 

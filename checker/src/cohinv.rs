@@ -20,6 +20,8 @@ type R<T> = Result<T, String>;
 pub struct Contracted {
     pub h0: HeadId,
     pub keep: Vec<usize>,
+    /// each removed entry's value, over the head's generic variables
+    pub sub: Vec<(usize, TmId)>,
 }
 
 impl Checker {
@@ -320,10 +322,112 @@ impl Checker {
         if let Some(nm) = self.st.head_names.get(&h).cloned() {
             self.st.head_names.entry(h0).or_insert(format!("{}₀", nm));
         }
-        let c = Contracted { h0, keep };
+        let csub: Vec<(usize, TmId)> = (0..n).filter(|j| !alive[*j]).map(|j| (j, sub.get(&vids[j]).copied().unwrap_or(gens[j]))).collect();
+        let c = Contracted { h0, keep, sub: csub };
         self.st.mixed.insert(h, (h0, c.keep.clone()));
         self.contracted.insert(h, c.clone());
         Ok(c)
+    }
+
+    /// a type with its mixed-head instances at refl read through their
+    /// contraction (see `simp_refl_tm`)
+    pub(crate) fn simp_refl_ty(&mut self, t: TyId, memo: &mut HashMap<TmId, TmId>) -> R<TyId> {
+        Ok(match self.st.tyd(t).clone() {
+            Ty::Star => t,
+            Ty::Multi(ins, out) => {
+                let ins2: Vec<TmId> = ins.iter().map(|&x| self.simp_refl_tm(x, memo)).collect::<R<_>>()?;
+                let o2 = self.simp_refl_tm(out, memo)?;
+                self.st.ty(Ty::Multi(ins2, o2))
+            }
+            Ty::Arr(b, x, y) => {
+                let b2 = self.simp_refl_ty(b, memo)?;
+                let x2 = self.simp_refl_tm(x, memo)?;
+                let y2 = self.simp_refl_tm(y, memo)?;
+                self.st.ty(Ty::Arr(b2, x2, y2))
+            }
+            Ty::Eqv(b, x, y) => {
+                let b2 = self.simp_refl_ty(b, memo)?;
+                let x2 = self.simp_refl_tm(x, memo)?;
+                let y2 = self.simp_refl_tm(y, memo)?;
+                self.st.ty(Ty::Eqv(b2, x2, y2))
+            }
+            Ty::Gap(g, b, x, y) => {
+                let b2 = self.simp_refl_ty(b, memo)?;
+                let x2 = self.simp_refl_tm(x, memo)?;
+                let y2 = self.simp_refl_tm(y, memo)?;
+                self.st.ty(Ty::Gap(g, b2, x2, y2))
+            }
+        })
+    }
+
+    /// An instance of a mixed head whose removed entries are at exactly
+    /// the values its contraction gives them (ends identified, ≡ arguments
+    /// refl) is the instance of the contracted head at the kept arguments;
+    /// a contracted head over one top cell whose type is the head's type
+    /// (a unary composite) is that cell. Used only on contracted heads'
+    /// types, which SC reads in the free (strict) structure.
+    pub(crate) fn simp_refl_tm(&mut self, t: TmId, memo: &mut HashMap<TmId, TmId>) -> R<TmId> {
+        if let Some(&r) = memo.get(&t) {
+            return Ok(r);
+        }
+        let r = match self.st.tmd(t).clone() {
+            Tm::Coh(h, args) => {
+                let a2: Vec<TmId> = args.iter().map(|&x| self.simp_refl_tm(x, memo)).collect::<R<_>>()?;
+                let mut r = self.st.tm(Tm::Coh(h, a2.clone()));
+                if self.is_mixed_head(h) {
+                    if let Ok(c) = self.contract_head(h).map(|c| c).and_then(|c| if c.sub.is_empty() { Err(String::new()) } else { Ok(c) }) {
+                        let gens = self.head_gens_pub(h);
+                        let mut s1: HashMap<VarId, TmId> = HashMap::new();
+                        for &k in &c.keep {
+                            if let Tm::Var(v) = self.st.tmd(gens[k]).clone() {
+                                s1.insert(v, a2[k]);
+                            }
+                        }
+                        let mut ok = true;
+                        for &(i, u) in &c.sub {
+                            let mut m = HashMap::new();
+                            let ui = self.st.subst_tm(u, &s1, &mut m);
+                            let ui = self.simp_refl_tm(ui, memo)?;
+                            if ui != a2[i] {
+                                ok = false;
+                                break;
+                            }
+                        }
+                        if ok {
+                            let kept: Vec<TmId> = c.keep.iter().map(|&k| a2[k]).collect();
+                            let u = self.unary_or(c.h0, kept.clone())?;
+                            // h0's type is the arrow form of an ≡ head's: only
+                            // the unary case keeps the instance's type
+                            let eqv = matches!(self.st.tyd(self.st.heads.get(h).ty), Ty::Eqv(..));
+                            if !eqv || kept.contains(&u) {
+                                r = u;
+                            }
+                        }
+                    }
+                }
+                r
+            }
+            Tm::MM(k, a) => {
+                let a2: Vec<TmId> = a.iter().map(|&x| self.simp_refl_tm(x, memo)).collect::<R<_>>()?;
+                self.st.tm(Tm::MM(k, a2))
+            }
+            _ => t,
+        };
+        memo.insert(t, r);
+        Ok(r)
+    }
+
+    /// h0 at args, or the argument itself when h0 is a unary composite: one
+    /// entry of top dimension, whose type is h0's type
+    pub(crate) fn unary_or(&mut self, h0: HeadId, args: Vec<TmId>) -> R<TmId> {
+        let hd = self.st.heads.get(h0).clone();
+        let es = self.st.ctxs.get(hd.ctx).clone();
+        let top = es.iter().map(|e| self.st.ty_dim(e.ty)).max().unwrap_or(0);
+        let tops: Vec<usize> = (0..es.len()).filter(|&i| self.st.ty_dim(es[i].ty) == top).collect();
+        if tops.len() == 1 && es[tops[0]].ty == hd.ty && !matches!(self.st.tyd(hd.ty), Ty::Star) {
+            return Ok(args[tops[0]]);
+        }
+        Ok(self.st.tm(Tm::Coh(h0, args)))
     }
 
     /// (coh) over a mixed context: contract, then the side condition on
@@ -534,7 +638,50 @@ impl Checker {
         }
         let r = self.grpd1_inv(t, cc, dc)?;
         self.cohinv_datum += 1;
-        Ok(Some(r))
+        self.datum_entries(t, r).map(Some)
+    }
+
+    fn grpd2_try(&mut self, t: TmId) -> R<Option<(TmId, TmId)>> {
+        if self.grpd_datum.is_empty() {
+            return Ok(None);
+        }
+        let tt = self.infer(t)?;
+        let Ty::Arr(b1, _, _) = self.st.tyd(tt).clone() else { return Ok(None) };
+        if b1 == self.st.star {
+            return Ok(None);
+        }
+        let Ty::Arr(mt, _, _) = self.st.tyd(b1).clone() else { return Ok(None) };
+        if mt == self.st.star {
+            return Ok(None);
+        }
+        let Some((ins, c)) = self.op_parts(mt) else { return Ok(None) };
+        if ins.is_empty() {
+            return Ok(None);
+        }
+        let Tm::Var(cv) = self.st.tmd(c).clone() else { return Ok(None) };
+        if !self.grpd_datum.contains_key(&cv) {
+            return Ok(None);
+        }
+        let r = self.grpd2_inv(t).map_err(|e| {
+            if std::env::var("KINV_DBG").is_ok() {
+                eprintln!("use₁ at level 2 failed at {}: {}", self.pp(t), e);
+            }
+            e
+        })?;
+        self.cohinv_datum += 1;
+        self.datum_entries(t, r).map(Some)
+    }
+
+    /// Inv(t) derived from the datum. At a variable the two entries are
+    /// kept as the names c⟨t⟩, d⟨t⟩ of the derivation just checked, so that
+    /// after a substitution t := s they are read again at s (`renorm`):
+    /// Inv of a let's parameter, substituted, is then Inv of the argument,
+    /// whichever route that one takes (the rule, when s is a coherence)
+    fn datum_entries(&mut self, t: TmId, r: (TmId, TmId)) -> R<(TmId, TmId)> {
+        if matches!(self.st.tmd(t), Tm::Var(_)) {
+            return self.given_entries(t);
+        }
+        Ok(r)
     }
 
     fn inv_coh_raw(&mut self, t: TmId) -> R<(TmId, TmId)> {
@@ -580,7 +727,10 @@ impl Checker {
         if vc && !self.invrule_fail.contains(&t) {
             match self.inv_coh_rule(t) {
                 Ok(r) => return Ok(r),
-                Err(_) => {
+                Err(e) => {
+                    if std::env::var("KINV_DBG").is_ok() {
+                        eprintln!("inv rule failed at {}: {}", self.pp(t), e);
+                    }
                     self.invrule_fail.insert(t);
                 }
             }
@@ -588,6 +738,10 @@ impl Checker {
         // item 2: a cell into an object with the grpd₁ datum, at level 1
         // in the last gap: use₁, derived from the datum (grpd.rs)
         if let Some(r) = self.grpd1_try(t)? {
+            return Ok(r);
+        }
+        // and at level 2, through the cell after I (grpd2.rs)
+        if let Some(r) = self.grpd2_try(t)? {
             return Ok(r);
         }
         if self.legacy_inv(t)? {
@@ -631,9 +785,10 @@ impl Checker {
             }
             Tm::Coh(h, sig) => {
                 let info = self.check_head(h)?;
-                if self.is_mixed_head(h) && !info.coh_case {
-                    return Err("an operation over a mixed context".into());
-                }
+                // an operation over a mixed context (a move mv(m, k₀, k₁),
+                // say) is treated like any other: the heads c and d below
+                // are over the mixed context and its two Inv entries, and
+                // check_head contracts them
                 let hd = self.st.heads.get(h).clone();
                 let es = self.st.ctxs.get(hd.ctx).clone();
                 let n = es.len();
@@ -659,6 +814,10 @@ impl Checker {
                     let dim = self.st.ty_dim(hd.ty);
                     let mut all = vec![];
                     for i in 0..n {
+                        // an entry of type ≡ is not a top cell
+                        if matches!(self.st.tyd(es[i].ty), Ty::Eqv(..)) {
+                            continue;
+                        }
                         if !used[i] && self.st.ty_dim(es[i].ty) >= 1 {
                             if let Ok(el) = self.inv_coh(sig[i]) {
                                 all.push((i, el));

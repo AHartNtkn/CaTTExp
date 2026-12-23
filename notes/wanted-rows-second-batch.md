@@ -54,15 +54,15 @@ For transformations apply the result to Fun(I, C), which is again a 1-category. 
 
 ## 2. Coverings
 
-*Checked: `reviews/coverings-and-connected-maps-check-2026-12-23.md`. The proof below is the shorter one of that review, §3.*
+*Checked: `reviews/coverings-and-connected-maps-check-2026-12-23.md`. The proof below is the shorter one of that review, §3, read in `reviews/lemma-2a-and-coverings-second-reading-2026-12-23.md`.*
 
 A covering of a groupoid X is a family E → X of sets. Paths are composed in the order they are written, so transport acts on the right: e · (p ; q) = (e · p) · q.
 
 > **Proposition 2.** Let X be a groupoid with a point x₀, and π₁ := ‖x₀ ≡ x₀‖₀. Pointed connected coverings of X correspond to subgroups of π₁, with their order.
 
-*Proof.* Total objects of families of sets over X are again groupoids. Let A be the family (x₀ ≡ x) over X. Its total object is contractible.
+*Proof.* Total objects of families of sets over X are again groupoids. Let A be the family (x₀ ≡ x) over X. Its total object is contractible: it is the free fibration on the point x₀, over a groupoid.
 - *From a covering.* Let (E, e₀) be one. The map p ↦ e₀ · p from the loops to a fibre of E, which is a set, factors through π₁. Let H be the set of the α with e₀ · α ≡ e₀. It is a subgroup.
-- *From a subgroup.* Let R(p, p′) say that |p ; p′⁻¹| is in H, for p, p′ in A over the same x. It is monic in A ×_X A and an equivalence relation. Let E_H be the effective quotient of A by R over X (`descent-and-what-it-gives.md` §4.10 with X as a groupoid of parameters. It needs that A is a groupoid and R monic). Its fibres are sets. A → E_H is surjective and A is contractible, so E_H is connected. By effectiveness, the subgroup of (E_H, |refl|) is H.
+- *From a subgroup.* Let R(p, p′) say that |p ; p′⁻¹| is in H, for p, p′ in A over the same x. It is monic in A ×_X A and an equivalence relation. Let E_H be the effective quotient of A by R over X (`descent-and-what-it-gives.md` §4.10 with X as a groupoid of parameters. It needs that A is a groupoid and R monic). Its fibres are sets, also when those of A are not: A → E_H is surjective, and the paths between the images of p and p′ are the proposition R(p, p′). A → E_H is surjective and A is contractible, so E_H is connected. By effectiveness, the subgroup of (E_H, |refl|) is H.
 - *Back.* Let (E, e₀) be connected, with subgroup H. The map A → E, p ↦ e₀ · p, respects R, so it gives E_H → E over X. It is monic, since e₀ · p ≡ e₀ · p′ iff p ; p′⁻¹ fixes e₀. It is surjective, since its image contains e₀ and E is connected. So it is an equivalence.
 - *Order.* A pointed map E → E′ over X is unique, since the locus where two agree contains e₀. It exists iff H ⊂ H′. ∎
 
@@ -76,7 +76,7 @@ Let f : X → Y be a map to a groupoid Y. X can be any object.
 
 > **Lemma 2a.** Let y : Y′ → Y be a map of groupoids, and Π_y the right adjoint of y* on objects over them, a limit with entries of shape (F). If Z → Y′ is a map from a groupoid, then Π_y Z is a groupoid.
 
-*Proof.* An arrow φ : W ⊗ I → Π_y Z lies over a map W ⊗ I → Y, which factors through W, as Y is a groupoid. Let U := W ×_Y Y′ and M := (W ⊗ I) ×_Y Y′, with projection M → U and end s₀ : U → M. φ corresponds to ψ : M → Z. The connection cell of I gives an arrow from W ⊗ I → W → W ⊗ I (the end 0) to the identity, constant over W. With the identity on Y′ it gives an arrow into the pullback M, from M → U → M to 1_M (sheet §6, "Arrows into a limit"). ψ sends it to an arrow of the groupoid Z, which is of type ≡. So ψ ≡ (M → U) ; s₀ ; ψ, that is, φ is the identity arrow of its start. At the universal arrow of Π_y Z this says that Π_y Z → [I, Π_y Z] is an equivalence. ∎
+*Proof.* An arrow φ : W ⊗ I → Π_y Z lies over a map W ⊗ I → Y, which factors through W up to a cell κ, as Y is a groupoid. Let U := W ×_Y Y′ and M := (W ⊗ I) ×_Y Y′, with projection M → U and end s₀ : U → M. φ corresponds to ψ : M → Z. The connection cell of I gives an arrow from W ⊗ I → W → W ⊗ I (the end 0) to the identity, constant over W. With the identity on Y′ it gives an arrow into the pullback M (the compatibility over Y is a unit up to κ), from M → U → M to 1_M (sheet §6, "Arrows into a limit"). ψ sends it to an arrow of the groupoid Z, which is of type ≡. So ψ ≡ (M → U) ; s₀ ; ψ, that is, φ is the identity arrow of its start. At the universal arrow of Π_y Z this says that Π_y Z → [I, Π_y Z] is an equivalence, with inverse ev₀. This is the `grpd_1` datum. ∎
 
 If only maps from groupoids matter, that is for X a groupoid, take the core of Π_y Z in place of this lemma, and no arrow into a limit is built.
 

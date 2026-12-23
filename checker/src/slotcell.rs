@@ -1,0 +1,517 @@
+//! The planar case of (coh) with cells, by the one pasting rule
+//! (notes/one-pasting-rule.md §1). A context is a planar tree: its edges
+//! are object variables, and a vertex is a globular pasting context whose
+//! lowest cells are multimaps, its other cells in one gap. The input word
+//! lists the inputs left to right, each vertex with cells putting its shape
+//! in its gap. The tree pastes to a cell exactly when the shapes stand
+//! together, in the gap with that many objects before them. The condition
+//! is then chapter 2's test on ΣΘ₁ ∨ … ∨ ΣΘ_m in the order of the word:
+//! the checker reads the type through the value map V into that globular
+//! chain and asks its own side condition there. Vertices with no cells
+//! contribute no dimension; the lowest maps must be the same tree up to the
+//! node chosen at each vertex with cells.
+//!
+//! This checker's cell types between multimaps are in the last gap (the
+//! slot action refuses inner gaps), so only the last gap is decided here.
+
+use crate::check::{Checker, HeadInfo, STree};
+use crate::syntax::*;
+use std::collections::HashMap;
+
+type R<T> = Result<T, String>;
+
+struct Dev {
+    /// node or cell generic → its value over the chain
+    val: HashMap<TmId, TmId>,
+    /// node generic → its vertex (representative node)
+    rep: HashMap<TmId, TmId>,
+    /// spine vertex (representative) → position in execution order
+    pos: HashMap<TmId, usize>,
+    /// chain objects p₀ … p_m
+    pts: Vec<TmId>,
+    /// spine object generics → chain position
+    obj_pos: HashMap<TmId, usize>,
+}
+
+impl Checker {
+    pub(crate) fn has_cell_entries(&mut self, h: HeadId) -> bool {
+        let hd = self.st.heads.get(h).clone();
+        let es = self.st.ctxs.get(hd.ctx).clone();
+        es.iter().any(|e| self.st.tyv(e.ty) != Ty::Star && self.op_parts(e.ty).is_none())
+    }
+
+    pub(crate) fn check_slot_cell_head(&mut self, h: HeadId) -> R<HeadInfo> {
+        let hd = self.st.heads.get(h).clone();
+        let es = self.st.ctxs.get(hd.ctx).clone();
+        let gens = self.head_gens_pub(h);
+        let n = es.len();
+        let mut tys = vec![];
+        for (i, e) in es.iter().enumerate() {
+            if !e.marks.is_empty() {
+                return Err("(planar): a marked entry; invertible cells are entries of type ≡".into());
+            }
+            tys.push(self.st.inst_ty(e.ty, &gens[..i]));
+        }
+        // kinds: 0 object, 1 node, 2 cell
+        let mut kind = vec![0u8; n];
+        for i in 0..n {
+            if tys[i] == self.st.star {
+                continue;
+            }
+            if let Some((ins, out)) = self.op_parts(tys[i]) {
+                for x in ins.iter().chain(std::iter::once(&out)) {
+                    if !gens[..i].contains(x) || self.infer(*x)? != self.st.star {
+                        return Err(format!("(planar): node {} must go between earlier object entries", i + 1));
+                    }
+                }
+                kind[i] = 1;
+            } else {
+                kind[i] = 2;
+            }
+        }
+        // vertices: union of nodes joined by cells (the lowest ends of a cell)
+        let mut rep: HashMap<TmId, TmId> = HashMap::new();
+        for i in 0..n {
+            if kind[i] == 1 {
+                rep.insert(gens[i], gens[i]);
+            }
+        }
+        fn find(rep: &HashMap<TmId, TmId>, mut x: TmId) -> TmId {
+            while rep[&x] != x {
+                x = rep[&x];
+            }
+            x
+        }
+        let mut cell_node: HashMap<TmId, TmId> = HashMap::new();
+        for i in 0..n {
+            if kind[i] != 2 {
+                continue;
+            }
+            // walk to the lowest level: the ends there are nodes
+            let mut a = tys[i];
+            loop {
+                let (b, s, u) = match self.st.tyv(a) {
+                    Ty::Arr(b, s, u) => (b, s, u),
+                    _ => return Err(format!("(planar): entry {} is not a cell between nodes", i + 1)),
+                };
+                if self.op_parts(b).is_some() {
+                    if !rep.contains_key(&s) || !rep.contains_key(&u) {
+                        return Err(format!("(planar): the cell {} is not between two node variables (cells between composites are the rewriting form)", i + 1));
+                    }
+                    let (rs, ru) = (find(&rep, s), find(&rep, u));
+                    if rs != ru {
+                        rep.insert(ru, rs);
+                    }
+                    cell_node.insert(gens[i], s);
+                    break;
+                }
+                a = b;
+            }
+        }
+        let reps: HashMap<TmId, TmId> = rep.keys().map(|&k| (k, find(&rep, k))).collect();
+        let mut has_cells: std::collections::HashSet<TmId> = std::collections::HashSet::new();
+        for (_, nd) in &cell_node {
+            has_cells.insert(reps[nd]);
+        }
+        // the multigraph: vertices with their inputs and output, linear, one tree
+        let mut vins: HashMap<TmId, Vec<TmId>> = HashMap::new();
+        let mut vout: HashMap<TmId, TmId> = HashMap::new();
+        for i in 0..n {
+            if kind[i] == 1 {
+                let r = reps[&gens[i]];
+                let (ins, out) = self.op_parts(tys[i]).unwrap();
+                vins.insert(r, ins);
+                vout.insert(r, out);
+            }
+        }
+        let verts: Vec<TmId> = {
+            let mut v: Vec<TmId> = vins.keys().copied().collect();
+            v.sort();
+            v
+        };
+        let mut produced: HashMap<TmId, TmId> = HashMap::new();
+        let mut consumed: HashMap<TmId, TmId> = HashMap::new();
+        for &v in &verts {
+            if produced.insert(vout[&v], v).is_some() {
+                return Err("(planar): the multigraph is not linear: an object is the output of two vertices".into());
+            }
+            for &x in &vins[&v] {
+                if consumed.insert(x, v).is_some() {
+                    return Err("(planar): the multigraph is not linear: an object is an input of two vertices, or twice of one".into());
+                }
+            }
+        }
+        let roots: Vec<TmId> = verts.iter().copied().filter(|v| !consumed.contains_key(&vout[v])).collect();
+        if roots.len() != 1 {
+            return Err("(planar): with directed cells the multigraph must be one tree (several trees have no total composite; not in this slice)".into());
+        }
+        // the input word: objects and the shapes of the vertices with cells,
+        // left to right; a vertex's cells stand in its last gap (the only
+        // gap this checker's cell types express)
+        enum W { Obj(TmId), Shape(TmId) }
+        fn word(v: TmId, vins: &HashMap<TmId, Vec<TmId>>, produced: &HashMap<TmId, TmId>, cells: &std::collections::HashSet<TmId>, out: &mut Vec<W>) {
+            for &x in &vins[&v] {
+                match produced.get(&x) {
+                    Some(&c) => word(c, vins, produced, cells, out),
+                    None => out.push(W::Obj(x)),
+                }
+            }
+            if cells.contains(&v) {
+                out.push(W::Shape(v));
+            }
+        }
+        let mut w = vec![];
+        word(roots[0], &vins, &produced, &has_cells, &mut w);
+        let shp: Vec<usize> = (0..w.len()).filter(|&i| matches!(w[i], W::Shape(_))).collect();
+        if let (Some(&a0), Some(&a1)) = (shp.first(), shp.last()) {
+            if a1 - a0 + 1 != shp.len() {
+                return Err("(planar) side condition fails: the shapes do not stand together in the input word, so the tree pastes to no cell".into());
+            }
+            let objs_after = w[a1 + 1..].len();
+            if objs_after > 0 {
+                let g = w[..a0].len();
+                return Err(format!("(planar) side condition fails for the last gap: the total cell is in gap {} ({} object(s) after the shapes); cells in inner gaps are not in this checker's syntax", g, objs_after));
+            }
+        }
+        // the shapes in the order of the word: the chain ΣΘ₁ ∨ … ∨ ΣΘ_m
+        let spine: Vec<TmId> = w.iter().filter_map(|x| if let W::Shape(v) = x { Some(*v) } else { None }).collect();
+        // the chain context: p₀ … p_m, and each spine vertex's nodes and
+        // cells in its hom, in the order of the context
+        let m = spine.len();
+        let star = self.st.star;
+        let mut pv = vec![];
+        for j in 0..=m {
+            let v = self.st.fresh_var(&format!("p{}", j), star, Marks::default());
+            pv.push(v);
+        }
+        let pts: Vec<TmId> = pv.iter().map(|&v| self.st.var(v)).collect();
+        let obj_pos = HashMap::new();
+        let pos: HashMap<TmId, usize> = spine.iter().enumerate().map(|(j, v)| (*v, j)).collect();
+        let mut dev = Dev { val: HashMap::new(), rep: reps.clone(), pos, pts: pts.clone(), obj_pos };
+        let mut lvars: Vec<VarId> = vec![pv[0]];
+        for (j, v) in spine.iter().enumerate() {
+            lvars.push(pv[j + 1]);
+            for i in 0..n {
+                let belongs = match kind[i] {
+                    1 => reps[&gens[i]] == *v,
+                    2 => reps[&cell_node[&gens[i]]] == *v,
+                    _ => false,
+                };
+                if !belongs {
+                    continue;
+                }
+                let lty = if kind[i] == 1 { self.st.arr(star, pts[j], pts[j + 1]) } else { self.dev_ty(&mut dev, tys[i])? };
+                let nm = self.st.vars[match self.st.tmd(gens[i]) { Tm::Var(x) => *x as usize, _ => unreachable!() }].name.clone();
+                let lv = self.st.fresh_var(&nm, lty, Marks::default());
+                lvars.push(lv);
+                let lt = self.st.var(lv);
+                dev.val.insert(gens[i], lt);
+            }
+        }
+        // the type, and the lowest maps' forests up to the node at each spine vertex
+        let ty = self.st.inst_ty(hd.ty, &gens);
+        self.check_ty(ty)?;
+        let mut seen = std::collections::HashSet::new();
+        self.slot_allowed_ty(ty, &mut seen)?;
+        let mut a = ty;
+        let (s0, u0) = loop {
+            match self.st.tyv(a) {
+                Ty::Arr(b, s, u) => {
+                    if self.op_parts(b).is_some() && b != star {
+                        break (s, u);
+                    }
+                    if b == star {
+                        return Err("(SLOT-coh): the type must be a cell type of dimension ≥ 2".into());
+                    }
+                    a = b;
+                }
+                _ => return Err("(SLOT-coh): the type must be a cell type of dimension ≥ 2".into()),
+            }
+        };
+        let fs = self.slot_img(s0)?;
+        let fu = self.slot_img(u0)?;
+        let shape = |f: &[STree]| -> Vec<STree> {
+            fn go(t: &STree, r: &HashMap<TmId, TmId>) -> STree {
+                match t {
+                    STree::Leaf(x) => STree::Leaf(*x),
+                    STree::Node(v, ch) => STree::Node(*r.get(v).unwrap_or(v), ch.iter().map(|c| go(c, r)).collect()),
+                }
+            }
+            f.iter().map(|t| go(t, &reps)).collect()
+        };
+        let (ss, su) = (shape(&fs), shape(&fu));
+        if ss != su {
+            return Err(format!("(planar) side condition fails: {} and {} are not the same composite up to the cells at spine vertices", self.pp(s0), self.pp(u0)));
+        }
+        let mut used = std::collections::HashSet::new();
+        Self::forest_vars(&ss, &mut used);
+        for &v in &verts {
+            if !used.contains(&v) {
+                return Err(format!("(planar) side condition fails: the composite does not use the vertex of {}", self.pp(v)));
+            }
+            used.extend(vins[&v].iter().copied());
+            used.insert(vout[&v]);
+        }
+        for i in 0..n {
+            if kind[i] == 0 && !used.contains(&gens[i]) {
+                return Err(format!("(planar) side condition fails: the composite does not use the object {}", self.pp(gens[i])));
+            }
+        }
+        // the type read in the chain, and L's side condition there
+        let lty = self.dev_ty(&mut dev, ty)?;
+        let mut lv: HashMap<VarId, TmId> = HashMap::new();
+        let mut es0 = vec![];
+        for (k, &v) in lvars.iter().enumerate() {
+            let t = self.st.vars[v as usize].ty;
+            let mut memo = HashMap::new();
+            let t = self.st.subst_ty(t, &lv, &mut memo);
+            es0.push(Entry { ty: t, marks: Marks::default() });
+            let l = self.st.lvl(k as u32);
+            lv.insert(v, l);
+        }
+        let mut memo = HashMap::new();
+        let ty0 = self.st.subst_ty(lty, &lv, &mut memo);
+        let c0 = self.st.ctxs.intern(es0);
+        let names: Vec<String> = lvars.iter().map(|v| self.st.vars[*v as usize].name.clone()).collect();
+        self.st.ctx_names.entry(c0).or_insert(names);
+        let h0 = self.st.heads.intern(Head { ctx: c0, ty: ty0, disp: 0 });
+        if let Some(nm) = self.st.head_names.get(&h).cloned() {
+            self.st.head_names.entry(h0).or_insert(format!("{}ᴸ", nm));
+        }
+        self.plain_heads.insert(h0);
+        let info = self.check_head(h0).map_err(|e| format!("(planar), read over the chain of shapes: {}", e))?;
+        self.cnt.heads_checked += 1;
+        self.heads.insert(h, info);
+        self.slot_heads.insert(h);
+        Ok(info)
+    }
+
+    fn dev_ty(&mut self, d: &mut Dev, a: TyId) -> R<TyId> {
+        match self.st.tyv(a) {
+            Ty::Arr(b, s, u) | Ty::Eqv(b, s, u) => {
+                if self.op_parts(b).is_some() && b != self.st.star {
+                    // a cell between maps: over the chain's hom
+                    let vs = self.dev_tm(d, s)?;
+                    let vu = self.dev_tm(d, u)?;
+                    let tvs = self.infer(vs)?;
+                    return Ok(self.st.arr(tvs, vs, vu));
+                }
+                if self.op_parts(a).is_some() {
+                    return Err("internal: (planar) reads cell types only".into());
+                }
+                let b2 = self.dev_ty(d, b)?;
+                let vs = self.dev_tm(d, s)?;
+                let vu = self.dev_tm(d, u)?;
+                Ok(self.st.arr(b2, vs, vu))
+            }
+            _ => Err("internal: (planar) reads cell types only".into()),
+        }
+    }
+
+    /// The value of a term in the chain: a map is the composite of its
+    /// spine nodes in execution order; a cell is whiskered by the spine
+    /// nodes around it; (SLOT-coh) heads and cells of type ≡ are identities.
+    fn dev_tm(&mut self, d: &mut Dev, t: TmId) -> R<TmId> {
+        if let Some(&v) = d.val.get(&t) {
+            return Ok(v);
+        }
+        let tt = self.infer(t)?;
+        let r = if self.op_parts(tt).is_some() && tt != self.st.star {
+            self.dev_map(d, t)?
+        } else {
+            match self.st.tmd(t).clone() {
+                Tm::MM(Mm::Comp, a) => {
+                    let tys: Vec<TyId> = a.iter().map(|&x| self.infer(x)).collect::<R<_>>()?;
+                    let p = (0..a.len()).find(|&i| self.op_parts(tys[i]).is_none()).ok_or("internal: a cell composite with no cell")?;
+                    let inner = self.dev_tm(d, a[p])?;
+                    // the spine nodes of the whole and of the cell, at its source
+                    let whole = self.low_src(t)?;
+                    let part = self.low_src(a[p])?;
+                    let wn = self.spine_nodes(d, whole)?;
+                    let pn = self.spine_nodes(d, part)?;
+                    let (lo, hi) = match (pn.first(), pn.last()) {
+                        (Some(f), Some(l)) => (d.pos[&d.rep[f]], d.pos[&d.rep[l]] + 1),
+                        _ => return Err("(planar): a cell whose source has no spine node".into()),
+                    };
+                    let pre: Vec<TmId> = wn.iter().copied().filter(|x| d.pos[&d.rep[x]] < lo).collect();
+                    let suf: Vec<TmId> = wn.iter().copied().filter(|x| d.pos[&d.rep[x]] >= hi).collect();
+                    let mut c = inner;
+                    if !suf.is_empty() {
+                        let s = self.chain(d, &suf, None)?;
+                        c = self.whisk_low(self.st.star, s, c, false)?;
+                    }
+                    if !pre.is_empty() {
+                        let p = self.chain(d, &pre, None)?;
+                        c = self.whisk_low(self.st.star, p, c, true)?;
+                    }
+                    c
+                }
+                Tm::Coh(h, args) => {
+                    if let Ty::Eqv(_, x, _) = self.st.tyd(tt).clone() {
+                        let vx = self.dev_tm(d, x)?;
+                        self.id(vx)?
+                    } else if self.slot_heads.contains(&h) {
+                        // its two sides have the same image: an identity
+                        let (_, s, _) = self.arr_parts(tt, "(planar)")?;
+                        let vs = self.dev_tm(d, s)?;
+                        self.id(vs)?
+                    } else if self.is_mixed_head(h) {
+                        let c = self.contract_head(h)?;
+                        let s0: Vec<TmId> = c.keep.iter().map(|&i| args[i]).collect();
+                        let t0 = self.st.tm(Tm::Coh(c.h0, s0));
+                        self.dev_tm(d, t0)?
+                    } else if self.pure_head(h) {
+                        let hd = self.st.heads.get(h).clone();
+                        let es = self.st.ctxs.get(hd.ctx).clone();
+                        let mut out: Vec<Option<TmId>> = vec![None; es.len()];
+                        // a map with no node at a vertex with cells is an
+                        // identity on the chain, at the object next to it
+                        let mut idmap = vec![false; es.len()];
+                        for (i, e) in es.iter().enumerate() {
+                            if e.ty == self.st.star {
+                                continue;
+                            }
+                            let ai = self.infer(args[i])?;
+                            if self.op_parts(ai).is_some() && ai != self.st.star && self.spine_nodes(d, args[i])?.is_empty() {
+                                idmap[i] = true;
+                                continue;
+                            }
+                            out[i] = Some(self.dev_tm(d, args[i])?);
+                        }
+                        // whiskering or composing by such a map is the other
+                        // argument (strict units in the free structure)
+                        if idmap.iter().any(|x| *x) {
+                            let cn = |k: &str| self.canon.get(k).copied();
+                            let other = if Some(h) == cn("whiskR") && idmap[6] { Some(4) }
+                                else if Some(h) == cn("whiskL") && idmap[2] { Some(6) }
+                                else if Some(h) == cn("comp0") && idmap[2] { Some(4) }
+                                else if Some(h) == cn("comp0") && idmap[4] { Some(2) }
+                                else { None };
+                            if let Some(o) = other {
+                                let r = self.dev_tm(d, args[o])?;
+                                d.val.insert(t, r);
+                                return Ok(r);
+                            }
+                        }
+                        loop {
+                            let mut ch = false;
+                            for (i, e) in es.iter().enumerate() {
+                                if let Ty::Arr(b, x, y) = self.st.tyd(e.ty).clone() {
+                                    if b != self.st.star {
+                                        continue;
+                                    }
+                                    let (Tm::Lvl(xj), Tm::Lvl(yj)) = (self.st.tmd(x).clone(), self.st.tmd(y).clone()) else { continue };
+                                    let (xj, yj) = (xj as usize, yj as usize);
+                                    if let Some(v) = out[i] {
+                                        let ti = self.infer(v)?;
+                                        let (_, px, py) = self.arr_parts(ti, "(planar)")?;
+                                        for (j, p) in [(xj, px), (yj, py)] {
+                                            if out[j].is_none() {
+                                                out[j] = Some(p);
+                                                ch = true;
+                                            }
+                                        }
+                                    } else if idmap[i] {
+                                        let known = out[xj].or(out[yj]);
+                                        if let Some(p) = known {
+                                            for j in [xj, yj] {
+                                                if out[j].is_none() {
+                                                    out[j] = Some(p);
+                                                }
+                                            }
+                                            out[i] = Some(self.id(p)?);
+                                            ch = true;
+                                        }
+                                    }
+                                }
+                            }
+                            if !ch {
+                                break;
+                            }
+                        }
+                        let a2: Vec<TmId> = out.into_iter().map(|x| x.ok_or_else(|| "(planar): a coherence with an object not on the chain".to_string())).collect::<R<_>>()?;
+                        let r = self.st.tm(Tm::Coh(h, a2));
+                        self.infer(r).map_err(|e| format!("(planar): the value of {} is not well typed: {}", self.pp(t), e))?;
+                        r
+                    } else {
+                        return Err(format!("(planar): {} is not a term the planar case reads", self.pp(t)));
+                    }
+                }
+                _ => return Err(format!("(planar): {} is not a term the planar case reads", self.pp(t))),
+            }
+        };
+        d.val.insert(t, r);
+        Ok(r)
+    }
+
+    fn low_src(&mut self, t: TmId) -> R<TmId> {
+        let mut a = self.infer(t)?;
+        let mut cur = t;
+        loop {
+            if self.op_parts(a).is_some() {
+                return Ok(cur);
+            }
+            let (b, s, _) = self.arr_parts(a, "(planar)")?;
+            cur = s;
+            a = b;
+        }
+    }
+
+    /// the nodes of a map at vertices with cells, in the order of the word
+    fn spine_nodes(&mut self, d: &Dev, t: TmId) -> R<Vec<TmId>> {
+        let f = self.slot_img(t)?;
+        if f.len() != 1 {
+            return Err("(planar): a map with several outputs".into());
+        }
+        fn go(t: &STree, d: &Dev, out: &mut Vec<TmId>) {
+            if let STree::Node(v, ch) = t {
+                for c in ch {
+                    go(c, d, out);
+                }
+                if d.pos.contains_key(d.rep.get(v).unwrap_or(v)) {
+                    out.push(*v);
+                }
+            }
+        }
+        let mut out = vec![];
+        go(&f[0], d, &mut out);
+        Ok(out)
+    }
+
+    fn chain(&mut self, d: &mut Dev, nodes: &[TmId], at: Option<TmId>) -> R<TmId> {
+        if nodes.is_empty() {
+            let o = at.ok_or("(planar): an empty chain")?;
+            let j = *d.obj_pos.get(&o).ok_or("(planar): an identity off the spine")?;
+            let p = d.pts[j];
+            return self.id(p);
+        }
+        let mut acc: Option<TmId> = None;
+        for x in nodes {
+            let v = *d.val.get(x).ok_or("(planar): a node off the spine in a chain")?;
+            acc = Some(match acc {
+                None => v,
+                Some(a) => self.comp(a, v)?,
+            });
+        }
+        Ok(acc.unwrap())
+    }
+
+    fn dev_map(&mut self, d: &mut Dev, t: TmId) -> R<TmId> {
+        let ns = self.spine_nodes(d, t)?;
+        if ns.is_empty() {
+            let f = self.slot_img(t)?;
+            let o = match &f[..] {
+                [STree::Leaf(o)] => *o,
+                _ => return Err(format!("(planar): a map with no node at a vertex with cells: {}", self.pp(t))),
+            };
+            return self.chain(d, &[], Some(o));
+        }
+        // consecutive positions
+        for w in ns.windows(2) {
+            if d.pos[&d.rep[&w[1]]] != d.pos[&d.rep[&w[0]]] + 1 {
+                return Err("(planar): a map whose spine nodes are not consecutive".into());
+            }
+        }
+        self.chain(d, &ns, None)
+    }
+}

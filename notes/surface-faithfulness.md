@@ -33,6 +33,8 @@ A **word** is built from:
 - identities, composition and whiskering of arrows;
 - **the same for cells of type ≡**: refl, the composite c · d, and the **mixed whiskers** f ▷ c and c ◁ g of invertible cells by arrows.
 
+The **sort** of an n-cell is the first level of its type that is ≡, or n + 1 if it is an arrow. In a word of sort m, a factor of dimension p has the sort min(m, p + 1). So an arrow can whisker a cell of type ≡, while a cell c of type ≡ must first become |c| to whisker an arrow.
+
 > **Definition.** ≈ is the smallest equivalence relation on expressions typed in T_≈ that is stable under substitutions typed in T_≈, is a typed congruence for every former, and contains:
 > - **(i)** w ≈ w′ for words that are equal by (A) associativity, (U) units, and (D₀) distribution of a 1-cell whisker over a composite, at every cut, for arrows, for cells of type ≡, and for mixed whiskers alike. So (c · d) · e ≈ c · (d · e), refl · c ≈ c, f ▷ refl ≈ refl, and f ▷ (c · d) ≈ (f ▷ c) · (f ▷ d) for a 1-cell f;
 > - **(u)** |refl_t| ≈ 1_t;

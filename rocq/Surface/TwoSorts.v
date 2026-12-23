@@ -38,8 +38,8 @@ Hypothesis asort_bounds : forall x, 1 <= asort x <= S (adim x).
 
 Context (aface : bool -> Atom -> word).
 Definition eface l x := erase (aface l x).
-(* Composites meet up to equality of the erased faces. By [equal_iff] this is equality of
-   the faces, which have one sort. *)
+(* Composites meet up to equality of the erased faces. Then the faces have one sort and are
+   equal as words of that sort ([composites_meet]). *)
 Definition typed m e := sorted m e /\ NormalFormSound.typed adim eface (erase e).
 Hypothesis aface_sorted : forall l x, 1 <= adim x -> sorted (Nat.min (asort x) (adim x)) (aface l x).
 Hypothesis eface_dim : forall l x, dim (eface l x) = pred (adim x).
@@ -303,6 +303,12 @@ Proof.
 Qed.
 
 (* ** The theorem *)
+Lemma faces_ok l n x : NormalFormSound.typed adim eface x -> n <= dim x -> NormalFormSound.typed adim eface (faces l n x).
+Proof.
+  revert x. induction n as [|n IH]; intros x tx small; [exact tx|]. cbn [NormalForm.faces]. apply IH.
+  - apply (faces_of_typed adim eface eface_dim eface_typed eface_globular); [exact tx|lia].
+  - rewrite (face_dim adim eface eface_dim) by exact tx. lia.
+Qed.
 Lemma law_nf a b : law a b -> NormalFormSound.typed adim eface (erase a) -> NormalFormSound.typed adim eface (erase b) -> nf (erase a) = nf (erase b).
 Proof.
   intros l ta tb.
@@ -318,10 +324,7 @@ Proof.
     replace (nf (faces false _ (erase (unit_ u e)))) with (nf (erase e)) in meet
       by (replace (erase (unit_ u e)) with (One (erase e)) by (now destruct u); cbn [edim]; unfold wdim in le; now replace (S (dim (erase e)) - dim (erase c)) with 0 by lia).
     replace (dim (erase (unit_ u e))) with (S (wdim e)) in meet by (now destruct u). rewrite <- meet. unfold wdim in *.
-    assert (deep : forall n x, NormalFormSound.typed adim eface x -> n <= dim x -> NormalFormSound.typed adim eface (faces true n x)).
-    { induction n as [|n IH]; intros x tx small; [exact tx|]. cbn [NormalForm.faces]. apply IH; [apply (faces_of_typed adim eface eface_dim eface_typed eface_globular); auto; lia|].
-      rewrite (face_dim adim eface eface_dim) by exact tx. lia. }
-    apply (cmp_target adim eface eface_dim); [lia|intros i small|]; apply (typed_fits adim eface), deep; auto; lia.
+    apply (cmp_target adim eface eface_dim); [lia|intros i small|]; apply (typed_fits adim eface), faces_ok; auto; lia.
   - replace (erase (WComp (unit_ u c) d)) with (Comp (One (erase c)) (erase d)) in * by (now destruct u).
     replace (erase (unit_ u (WComp c d))) with (One (Comp (erase c) (erase d))) in * by (now destruct u). apply old. now apply NormalForm.whisker_right.
   - replace (erase (WComp c (unit_ u d))) with (Comp (erase c) (One (erase d))) in * by (now destruct u).
@@ -350,6 +353,17 @@ Proof.
   apply w_trans with (reify m (erase a)); [now apply reify_equal|].
   apply w_trans with (reify m (erase b)); [|now apply w_sym, reify_equal].
   apply (reify_lift _ _ e). now apply sorted_sortable, ta.
+Qed.
+(* The faces that a composite is glued along, read at the sort they share, are equal *)
+Corollary composites_meet m a b : typed m (WComp a b) -> let n := Nat.min m (Nat.min (wdim a) (wdim b)) in
+  equal n (reify n (faces true (S (wdim a - wdim b)) (erase a))) (reify n (faces false (S (wdim b - wdim a)) (erase b))).
+Proof.
+  intros [(le & sa & sb) (ta & tb & pa & pb & meet)] n. unfold wdim in *.
+  assert (at_ : forall l i e k, sorted k e -> NormalFormSound.typed adim eface (erase e) -> i <= dim (erase e) -> n = Nat.min k (S (dim (erase e) - i)) ->
+    typed n (reify n (faces l i (erase e)))).
+  { intros l i e k s t small ->. apply reify_typed; [|now apply faces_ok]. apply faces_sortable; auto. now apply sorted_sortable. }
+  pose proof (sortable_bounds _ _ (sorted_sortable _ _ sa)). pose proof (sortable_bounds _ _ (sorted_sortable _ _ sb)).
+  apply equal_iff; [apply (at_ _ _ _ _ sa ta)|apply (at_ _ _ _ _ sb tb)|now rewrite !erase_reify]; unfold n, wdim; lia.
 Qed.
 (* "Two cells with one arrow": cells of type ≡ are equal exactly when their arrows are *)
 Corollary equal_iff_bar a b : wdim a = wdim b -> typed (wdim a) a -> typed (wdim b) b -> equal (wdim a) a b <-> equal (S (wdim a)) (WBar a) (WBar b).

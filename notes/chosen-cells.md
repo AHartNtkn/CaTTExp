@@ -47,7 +47,7 @@ The last two are the ones that are easy to write by accident, since they read as
 | (G-abs) | abs(t), β_t, and the lifts one level up | a second section over G with the same restriction | (F): joined by (LIFT) at the next level |
 | (EQ-pt), which gives (INV-pt) and invertibility at maps on a full sub-object; (GLB), (GRPD-intro-rel) | marks only; (EQ-pt)'s inverse is the (DES) head at its evidence, so it introduces no cell; (GLB) restricts the parameters of other premises | – | (P) |
 | (DES), (DES-inv) | t⁻ˡ, λ_t, t⁻ʳ, ρ_t | t⁻ˡ and t⁻ʳ; the coherence inverse of a coherence; the lift of an inverse | (B). No cell t⁻ˡ ⇒ t⁻ʳ is given, and none may be: it is derived |
-| Evidence `inv`, `can`, `clock`, `rel`, `conj`, `dinv`, `dλ`, `dρ`, `eqpt` | none beyond (DES) heads | the components s, s′ of `inv(t; …)` and the heads t⁻ˡ, t⁻ʳ | (B): two pieces of inverse data for one t |
+| Evidence `inv`, `can`, `rel`, `conj`, `dinv`, `dλ`, `dρ`, `eqpt` | none beyond (DES) heads | the components s, s′ of `inv(t; …)` and the heads t⁻ˡ, t⁻ʳ | (B): two pieces of inverse data for one t |
 | `grpd_k`, `linv_p` data | s_C with ε_C; s_d with ε_d | two data for one object, for example from two clauses | (F): Lemma R for `grpd_k`; for `linv_p`, as maps into V_d, by (FULL-lift) |
 | Schemes: (S-mark), (S-intro), (S-proj), (S-∀), (S-coh₁), (S-conj), certificates | clause cells of a declared scheme | projections at two pieces of evidence for one t | property scheme: (P). Proof-relevant scheme: **not related, and not meant to be**, since the evidence is an argument of the projection. See §3.5 |
 | (PROP) | none: it reads "P is a property" from a certificate, whose cells ζᵢ are terms | – | (P) |

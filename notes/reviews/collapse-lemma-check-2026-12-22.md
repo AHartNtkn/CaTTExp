@@ -230,3 +230,22 @@ It runs all three checks: the allowed kinds, (N) and Γ′ pasting. Up to word s
 Then π is the iterated pruning substitution of Finster–Rice–Vicary (LICS 2022, §4), up to renaming. P//C is pasting by their pruning lemma.
 
 Dimension 1, the top dimension and the whisker slots with a surviving generator prove (a) at those positions. (b) and (c), and (a) at identity arguments, boundary slots and fully collapsed whisker words, are open. They are written as a general prompt: `conjectures/outbox/unifiers-of-coherence-words-are-prunings.md`.
+
+### 4.7 In-house attempt on the open sub-case, and what depends on it (2026-12-23)
+
+**What the lemma is used for.** The collapse lemma says that if w ≈ w′ by A, U and D₀ and w[σ] = w′[σ] literally, then κ[σ] = coh_{P, w → w′}[σ] is joined to the identity by a coherence of T. Its proof factors σ as π ; τ, with π the most general unifier, and joins κ[π] to 1 over the target Γ′ of π. That join needs Γ′ to be contractible, which is what pasting gives. The lemma is used in three places:
+- **Conservativity, step 2** (`conservativity-reduction.md` §11 table). The elaborator carries a transport through a specialization that erases a conversion, at BREP's and INIT's specialized premises (the cone cell, and β at a model).
+- **Step 4, (B′)** (same table). A collapsing loop of conversions under a former gives the `inv` 2-cell Θ : κ ⇒ 1 that (CYL-ind) is applied to.
+- **(N3)** of the third attempt at step 7. This is used only for Cone and Tr_n, and only if G1 is withdrawn. Theorem G (§4.6 of `desc-cocone-route-check`) uses no unifier, so step 7 does not depend on the lemma at present.
+
+**If the open sub-case is false,** some full ≈-pair in dimension ≥ 2 has an mgu whose target Γ′ is not pasting. Then:
+- The proof above fails for that pair, but the lemma itself need not fail.
+- An endo-coherence over a non-contractible Γ′ can be non-trivial. The Eckmann–Hilton braid is the standard example. So the lemma would need either another unifier with a pasting target through which σ factors, or a direct argument for that pair.
+- If neither exists, steps 2 and 4 hold only for conversions whose collapsing unifiers are prunings. The surface would then have to record such conversions, instead of erasing them, under BREP and INIT specializations, in dimension ≥ 2. Dimension 1 and every A- or D₀-step are unaffected: U1 covers dimension 1, and A- and D₀-steps never collapse.
+
+**Routes tried in house.**
+1. *Positional list invariant (U1 generalized).* This works wherever a surviving top cell records the position. At identity arguments, boundary slots and fully collapsed whisker words, no surviving content records the position. A disagreement there is constrained only by the types of its neighbours.
+2. *Semantic constraint.* π equalizes [w|_p] and [w′|_p] in 𝔉(Γ′) at every position p. In Steiner chains, this says that the difference of the two chains at p lies in the span of the cells that π kills or identifies. That is a restatement of (a)–(c) in chain form, and it is not a proof. It does show that (a) for a disagreement (x, t) with t compound reduces to: the chain of t at p, minus that of x, is supported on C. This holds at every position with a surviving cell, which is U1's case.
+3. *Stepwise collapse, as in Theorem G's R1.* Split κ into single steps κ_i over their own head schemes Q_i. Under σ, each U-step whose argument becomes a unit is a coherence over Q_i//X_i, which is pasting by the FRV pruning lemma (Lemma U is the same mechanism). This joins each κ_i[σ] to something over a pasting scheme. The composite still lives over the common target of σ, so joining it to 1 needs contractibility there, which brings back the original question. The route works only if there is a chain from w to w′ through words that all become literally equal after σ. Example: comp(f, 1_b) → f → comp(1_a, f) at f ↦ 1_a passes through f[σ] = 1_a ≠ comp(1_a, 1_a). So that is not available in general either.
+
+**Where this leaves it.** The three routes reduce the open sub-case to the same statement: π is a pruning, conditions (a)–(c). None of them proves it. The outbox prompt `conjectures/outbox/unifiers-of-coherence-words-are-prunings.md` states it, and its fallback Q2 asks only for Γ′ to be pasting. A weaker statement would also suffice for the lemma: σ factors through some unifier with a pasting target. I have added it to the prompt as Q2′.

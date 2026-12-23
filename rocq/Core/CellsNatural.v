@@ -32,32 +32,52 @@ Let e13 : map_sub m sub_empty = sub_empty := eq_refl.
 Let e14 D A : map_premise m (is_ty D A) = is_ty (map_ctx m D) (map_ty m A) := eq_refl.
 Let e15 D t A : map_premise m (is_tm D t A) = is_tm (map_ctx m D) (map_tm m t) (map_ty m A) := eq_refl.
 Ltac step_map := repeat progress rewrite ?e1, ?e2, ?e3, ?e4, ?e5, ?e6, ?e7, ?e8, ?e8g, ?e9, ?e10, ?e11, ?e12, ?e13, ?e14, ?e15.
-Lemma map_sphere A : sphere (map_ty m A) = (map_ctx m (poles A), map_ty m (generic A), map_sub m (boundary A)).
+Lemma e8a A t u g : map_ty m (arrg A t u g) = arrg (map_ty m A) (map_tm m t) (map_tm m u) g.
+Proof. destruct g; [apply e8|apply e8g]. Qed.
+Lemma map_stars n G : map_ctx m (fold_left extend (repeat star n) G) = fold_left extend (repeat star n) (map_ctx m G).
+Proof. revert G. induction n as [|n IH]; intros G; [reflexivity|]. cbn [repeat fold_left]. now rewrite IH. Qed.
+(* The map keeps a source that sphere_at reads as a list a list over the same inputs,
+   and any other source not a list *)
+Definition plain_src (t : Tm K) : Prop := match t with
+  | former k d_nil _ => exists k', forall l, map_tm m (former k d_nil l) = former k' d_nil (map_sub m l)
+  | _ => nil_former (map_tm m t) = false end.
+Lemma map_star_iff B : map_ty m B = star <-> B = star.
+Proof. destruct B as [|B t u g|B t u]; [tauto|rewrite e8a|rewrite e9]; split; discriminate. Qed.
+Lemma map_sphere_at mid A : Forall plain_src (mid_srcs_at mid A) ->
+  sphere_at mid (map_ty m A) = (map_ctx m (fst (fst (sphere_at mid A))), map_ty m (snd (fst (sphere_at mid A))), map_sub m (snd (sphere_at mid A))).
 Proof.
-  unfold poles, generic, boundary. induction A as [|B IH t u [|g]|B IH t u]; [reflexivity|..].
-  1: rewrite e8. 2: rewrite e8g. 3: rewrite e9.
-  1,2,3: cbn [map_ty sphere]; rewrite IH; destruct (sphere B) as [[P H] s]; cbn [fst snd]; step_map; now rewrite map_len.
+  revert mid. induction A as [|B IH t u g|B IH t u]; intros mid hs; [reflexivity|..].
+  - rewrite e8a. destruct (sumbool_of_bool (mid && is_star B)) as [ms|ms].
+    + apply andb_true_iff in ms as [-> sB]. destruct B; try discriminate. cbn [mid_srcs_at] in hs. inversion hs as [|? ? pt _]; subst.
+      destruct t as [i|D A0 r|k [] l]; try (cbn [plain_src] in pt;
+        rewrite (sphere_step true star (map_tm m _)), (sphere_step true star _) by (cbn [nil_former]; intros (_ & _ & e); try discriminate; congruence);
+        cbn [sphere_at fst snd]; step_map; rewrite ?e8a; step_map; reflexivity).
+      destruct pt as [k' e]. rewrite e. cbn [sphere_at fst snd]. rewrite map_stars, map_sub_len, e8a, e, map_ids. step_map. reflexivity.
+    + assert (nm : ~ (mid = true /\ B = star)) by (intros [-> ->]; discriminate).
+      rewrite (sphere_step mid (map_ty m B)), (sphere_step mid B) by (intros (f1 & f2 & _); apply nm; split; [exact f1|]; try exact f2; now apply map_star_iff).
+      rewrite (mid_srcs_step mid B t u g nm) in hs. specialize (IH _ hs). rewrite IH.
+      destruct (sphere_at _ B) as [[P H] r]. cbn [fst snd]. step_map. rewrite e8a. step_map. now rewrite map_len.
+  - cbn [mid_srcs_at] in hs. rewrite e9. cbn [sphere_at]. rewrite (IH _ hs). destruct (sphere_at mid B) as [[P H] r]. cbn [fst snd]. step_map. now rewrite map_len.
 Qed.
-Lemma map_poles A : poles (map_ty m A) = map_ctx m (poles A). Proof. unfold poles at 1. now rewrite map_sphere. Qed.
-Lemma map_generic A : generic (map_ty m A) = map_ty m (generic A). Proof. unfold generic at 1. now rewrite map_sphere. Qed.
-Lemma map_boundary A : boundary (map_ty m A) = map_sub m (boundary A). Proof. unfold boundary at 1. now rewrite map_sphere. Qed.
-Lemma boundary_len A : sub_len (@boundary K A) = len (poles A).
-Proof. unfold boundary, poles. induction A as [|B IH t u|B IH t u]; cbn; auto; destruct (sphere B) as [[P H] s]; cbn in *; congruence. Qed.
+Lemma map_sphere A : Forall plain_src (mid_srcs_at false A) -> sphere (map_ty m A) = (map_ctx m (poles A), map_ty m (generic A), map_sub m (boundary A)).
+Proof. apply map_sphere_at. Qed.
+Definition plain_ty A := Forall plain_src (mid_srcs_at false A).
+Lemma low_plain A : low_gaps A = true -> plain_ty A. Proof. intros h. unfold plain_ty. rewrite (low_mid_srcs A h). constructor. Qed.
+Lemma map_poles A : plain_ty A -> poles (map_ty m A) = map_ctx m (poles A). Proof. intros h. unfold poles at 1. now rewrite map_sphere. Qed.
+Lemma map_generic A : plain_ty A -> generic (map_ty m A) = map_ty m (generic A). Proof. intros h. unfold generic at 1. now rewrite map_sphere. Qed.
+Lemma map_boundary A : plain_ty A -> boundary (map_ty m A) = map_sub m (boundary A). Proof. intros h. unfold boundary at 1. now rewrite map_sphere. Qed.
+Lemma boundary_len A : sub_len (@boundary K A) = len (poles A). Proof. apply boundary_len_at. Qed.
 Lemma generic_twice A : generic (generic A) = @generic K A /\ poles (generic A) = @poles K A.
-Proof.
-  unfold generic, poles. induction A as [|B IH t u|B IH t u]; cbn [sphere]; [now split|..].
-  1,2: destruct (sphere B) as [[P G] s]; cbn [fst snd] in *; cbn [sphere]; destruct (sphere G) as [[P' G'] s']; cbn [fst snd] in *;
-    destruct IH as [-> ->]; now split.
-Qed.
+Proof. unfold generic, poles. pose proof (sphere_idem_at false A) as e. destruct (sphere A) as [[P G] r]. cbn [fst snd]. now rewrite e. Qed.
 
-Lemma map_then A x y z p q : map_tm m (then_ A x y z p q) =
+Lemma map_then A x y z p q : plain_ty A -> map_tm m (then_ A x y z p q) =
   then_ (map_ty m A) (map_tm m x) (map_tm m y) (map_tm m z) (map_tm m p) (map_tm m q).
-Proof. unfold then_, then_ctx. step_map. now rewrite map_poles, map_generic, map_boundary, map_len. Qed.
-Lemma map_unit A x : map_tm m (unit_ A x) = unit_ (map_ty m A) (map_tm m x).
-Proof. unfold unit_. step_map. now rewrite map_poles, map_generic, map_boundary, map_len. Qed.
+Proof. intros h. unfold then_, then_ctx. step_map. now rewrite map_poles, map_generic, map_boundary, map_len. Qed.
+Lemma map_unit A x : plain_ty A -> map_tm m (unit_ A x) = unit_ (map_ty m A) (map_tm m x).
+Proof. intros h. unfold unit_. step_map. now rewrite map_poles, map_generic, map_boundary, map_len. Qed.
 
 #[local] Opaque then_ unit_.
-Lemma map_data_ctx G : map_ctx m (data_ctx G) = data_ctx (map_ty m G).
-Proof. unfold data_ctx. step_map. rewrite !map_then, !map_unit, map_poles, map_len. step_map. reflexivity. Qed.
+Lemma map_data_ctx G : plain_ty G -> map_ctx m (data_ctx G) = data_ctx (map_ty m G).
+Proof. intros h. unfold data_ctx. step_map. rewrite !map_then, !map_unit, map_poles, map_len by exact h. step_map. reflexivity. Qed.
 
 End Natural.

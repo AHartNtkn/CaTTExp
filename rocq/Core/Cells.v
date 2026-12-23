@@ -9,13 +9,22 @@ Import ListNotations.
 Section Cells.
 Context {K : Type}.
 
-(* The generic type of A's shape, over its generic boundary, and A's boundary as a substitution *)
-Fixpoint sphere (A : Ty K) : Ctx K * Ty K * Sub K := match A with
+(* The generic type of A's shape, over its generic boundary, and A's boundary as a
+   substitution. [mid] says that A is the type of maps under cells in a middle gap
+   (code g ≥ 2, Typing.v's gap_ok). The source of such maps is a list ⟪S₁ … S_m⟫ of
+   inputs, and its generic type keeps them: the poles are m inputs and the target,
+   and the source is the list of the first m, with the list's head. Elsewhere the
+   source is one pole. *)
+Fixpoint sphere_at (mid : bool) (A : Ty K) : Ctx K * Ty K * Sub K := match A with
   | star => (empty, star, sub_empty)
-  | arrg B t u g => let '(P, G, s) := sphere B in
-      (extend (extend P G) G, arrg G (var (len P)) (var (S (len P))) g, sub_extend (sub_extend s t) u)
-  | eqv B t u => let '(P, G, s) := sphere B in
+  | arrg B t u g => match mid, B, t with
+      | true, star, former k d_nil l => let m := sub_len l in
+          (fold_left extend (repeat star (S m)) empty, arrg star (former k d_nil (ids m)) (var m) g, sub_extend l u)
+      | _, _, _ => let '(P, G, s) := sphere_at (match g with S (S _) => true | _ => mid end) B in
+          (extend (extend P G) G, arrg G (var (len P)) (var (S (len P))) g, sub_extend (sub_extend s t) u) end
+  | eqv B t u => let '(P, G, s) := sphere_at mid B in
       (extend (extend P G) G, eqv G (var (len P)) (var (S (len P))), sub_extend (sub_extend s t) u) end.
+Notation sphere := (sphere_at false).
 (* The generic type replaces the source of a map by a variable, so it has a type only
    when the gap is the first or the last (Typing.v, gap_ok) *)
 Fixpoint low_gaps (A : Ty K) : bool := match A with
@@ -40,16 +49,81 @@ Proof. induction A as [|B IH t u [|g]|B IH t u]; cbn; auto; try discriminate. in
 Definition poles A := fst (fst (sphere A)).
 Definition generic A := snd (fst (sphere A)).
 Definition boundary A := snd (sphere A).
-Lemma last_generic A : last_gaps (generic A) = last_gaps A.
+(* Induction over sphere_at: the middle case, or a step over the sphere of B *)
+Local Ltac sphere_cases IH mid B t :=
+  cbn [sphere_at]; destruct mid; [destruct B as [|? ? ? ?|? ? ?]; [destruct t as [?| ? ? ?|? [] ?]|..]|];
+  try (match goal with |- context [sphere_at ?m ?B0] => specialize (IH m); destruct (sphere_at m B0) as [[? ?] ?] end).
+Lemma last_generic_at mid A : last_gaps (snd (fst (sphere_at mid A))) = last_gaps A.
 Proof.
-  unfold generic. induction A as [|B IH t u g|B IH t u]; [reflexivity|..]; cbn [sphere last_gaps];
-    destruct (sphere B) as [[P G] r]; cbn [fst snd last_gaps] in *; now rewrite IH.
+  revert mid. induction A as [|B IH t u g|B IH t u]; intros mid; [reflexivity|..]; sphere_cases IH mid B t; cbn [fst snd last_gaps] in *; congruence.
 Qed.
-Lemma low_generic A : low_gaps (generic A) = low_gaps A.
+Lemma low_generic_at mid A : low_gaps (snd (fst (sphere_at mid A))) = low_gaps A.
 Proof.
-  unfold generic. induction A as [|B IH t u g|B IH t u]; [reflexivity|..]; cbn [sphere low_gaps];
-    destruct (sphere B) as [[P G] r]; cbn [fst snd low_gaps] in *; now rewrite IH.
+  revert mid. induction A as [|B IH t u g|B IH t u]; intros mid; [reflexivity|..]; sphere_cases IH mid B t; cbn [fst snd low_gaps] in *; congruence.
 Qed.
+Lemma len_fold_stars m : len (fold_left extend (repeat (@star K) m) empty) = m.
+Proof.
+  enough (e : forall G, len (fold_left extend (repeat (@star K) m) G) = len G + m) by (rewrite e; reflexivity).
+  induction m as [|m IH]; intros G; cbn; [lia|]. rewrite IH. cbn. lia.
+Qed.
+Lemma sub_len_ids m : sub_len (@ids K m) = m. Proof. induction m; cbn; auto. Qed.
+(* The generic type is its own generic type, over the same poles, with the identity boundary *)
+(* The two cases of sphere_at at a cell type *)
+Lemma sphere_arrg_cases mid B t u g :
+  (exists k l, mid = true /\ B = star /\ t = former k d_nil l /\ sphere_at mid (arrg B t u g) =
+     (fold_left extend (repeat star (S (sub_len l))) empty, arrg star (former k d_nil (ids (sub_len l))) (var (sub_len l)) g, sub_extend l u)) \/
+  sphere_at mid (arrg B t u g) = let '(P, G, s) := sphere_at (match g with S (S _) => true | _ => mid end) B in
+     (extend (extend P G) G, arrg G (var (len P)) (var (S (len P))) g, sub_extend (sub_extend s t) u).
+Proof. destruct mid; [destruct B; [destruct t as [| |k [] l]|..]|]; try (right; reflexivity). left. now exists k, l. Qed.
+Lemma sphere_idem_at mid A : let '(P, G, s) := sphere_at mid A in sphere_at mid G = (P, G, ids (len P)).
+Proof.
+  revert mid. induction A as [|B IH t u g|B IH t u]; intros mid; [reflexivity|..].
+  - destruct (sphere_arrg_cases mid B t u g) as [(k & l & -> & -> & -> & ->) | ->].
+    + cbn [sphere_at]. rewrite sub_len_ids, len_fold_stars. reflexivity.
+    + specialize (IH (match g with S (S _) => true | _ => mid end)). destruct (sphere_at _ B) as [[P G] r].
+      destruct (sphere_arrg_cases mid G (var (len P)) (var (S (len P))) g) as [(k & l & _ & _ & e & _) | ->]; [discriminate|].
+      rewrite IH. reflexivity.
+  - specialize (IH mid). cbn [sphere_at]. destruct (sphere_at mid B) as [[P G] r]. cbn [sphere_at]. rewrite IH. reflexivity.
+Qed.
+Lemma boundary_len_at mid A : sub_len (snd (sphere_at mid A)) = len (fst (fst (sphere_at mid A))).
+Proof.
+  revert mid. induction A as [|B IH t u g|B IH t u]; intros mid; [reflexivity|..]; sphere_cases IH mid B t; cbn [fst snd sub_len len] in *;
+    rewrite ?len_fold_stars; congruence.
+Qed.
+(* The sources that sphere_at reads as lists: the source of each map under a cell in a
+   middle gap. The other lemmas about spheres hold when each of them is a list
+   (substitution) or stays one (maps). *)
+Fixpoint mid_srcs_at (mid : bool) (A : Ty K) : list (Tm K) := match A with
+  | star => []
+  | arrg B t u g => match mid, B with true, star => [t] | _, _ => mid_srcs_at (match g with S (S _) => true | _ => mid end) B end
+  | eqv B _ _ => mid_srcs_at mid B end.
+Lemma low_mid_srcs A : low_gaps A = true -> mid_srcs_at false A = [].
+Proof. induction A as [|B IH t u [|[|g]]|B IH t u]; cbn; intros h; parts; auto; discriminate. Qed.
+Definition nil_former (t : Tm K) : bool := match t with former _ d_nil _ => true | _ => false end.
+(* At a cell type that is not in the middle case, sphere_at steps over B *)
+Lemma sphere_step mid B t u g : ~ (mid = true /\ B = star /\ nil_former t = true) ->
+  sphere_at mid (arrg B t u g) = let '(P, G, s) := sphere_at (match g with S (S _) => true | _ => mid end) B in
+     (extend (extend P G) G, arrg G (var (len P)) (var (S (len P))) g, sub_extend (sub_extend s t) u).
+Proof.
+  intros h. destruct (sphere_arrg_cases mid B t u g) as [(k & l & e1 & e2 & e3 & _) | e]; [|exact e].
+  exfalso. apply h. subst. now repeat split.
+Qed.
+(* Each source that sphere_at reads as a list is one. Typing gives it (Typing.v, gap_ok,
+   width_list), and the sphere then commutes with substitution (ContractInduction.v). *)
+Definition lists_at mid A := forallb nil_former (mid_srcs_at mid A).
+Lemma low_lists A : low_gaps A = true -> lists_at false A = true.
+Proof. intros h. unfold lists_at. now rewrite low_mid_srcs. Qed.
+Lemma mid_srcs_subst mid A s : mid_srcs_at mid (subst_ty A s) = map (fun t => subst_tm t s) (mid_srcs_at mid A).
+Proof. revert mid. induction A as [|B IH t u g|B IH t u]; intros mid; cbn [subst_ty mid_srcs_at]; auto. destruct mid; [destruct B|]; cbn [subst_ty]; auto. Qed.
+Lemma lists_subst mid A s : lists_at mid A = true -> lists_at mid (subst_ty A s) = true.
+Proof.
+  unfold lists_at. rewrite mid_srcs_subst. induction (mid_srcs_at mid A) as [|[| |k [] l] ts IH]; cbn; auto; discriminate.
+Qed.
+Lemma mid_srcs_step mid B t u g : ~ (mid = true /\ B = star) ->
+  mid_srcs_at mid (arrg B t u g) = mid_srcs_at (match g with S (S _) => true | _ => mid end) B.
+Proof. intros h. cbn [mid_srcs_at]. destruct mid; [destruct B|]; auto. exfalso. now apply h. Qed.
+Lemma last_generic A : last_gaps (generic A) = last_gaps A. Proof. apply last_generic_at. Qed.
+Lemma low_generic A : low_gaps (generic A) = low_gaps A. Proof. apply low_generic_at. Qed.
 
 (* Θ, b : B, c : a ≡ b *)
 Definition motive_ctx (P : Ctx K) (B : Ty K) (a : Tm K) : Ctx K := extend (extend P B) (eqv B a (var (len P))).
@@ -73,3 +147,10 @@ Definition data_sub A (a b t s s' l r : Tm K) : Sub K :=
 
 Definition is_star (A : Ty K) := match A with star => true | _ => false end.
 End Cells.
+(* Induction over sphere_at: the middle case, or a step over the sphere of B *)
+Ltac sphere_cases IH mid B t :=
+  cbn [sphere_at]; destruct mid; [destruct B as [|? ? ? ?|? ? ?]; [destruct t as [?| ? ? ?|? [] ?]|..]|];
+  try (match goal with |- context [sphere_at ?m ?B0] => specialize (IH m); destruct (sphere_at m B0) as [[? ?] ?] end).
+(* Destruct the sphere of B at whatever flag the goal has *)
+Ltac destruct_sphere B := match goal with |- context [sphere_at ?m B] => destruct (sphere_at m B) as [[? ?] ?] end.
+Notation sphere := (sphere_at false).

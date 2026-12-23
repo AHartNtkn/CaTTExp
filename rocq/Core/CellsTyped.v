@@ -46,9 +46,7 @@ Local Notation ok_sub := (ok_sub K T).
 Lemma generic_shape A : generic (generic A) = @generic K A /\ poles (generic A) = @poles K A /\
   boundary (generic A) = @ids K (len (poles A)).
 Proof.
-  unfold generic, poles, boundary. induction A as [|B IH t u|B IH t u]; cbn [sphere]; [now repeat split|..];
-    destruct (sphere B) as [[P G] s] eqn:at_B; cbn [fst snd] in *; cbn [sphere];
-    destruct (sphere G) as [[P' G'] s'] eqn:at_G; cbn [fst snd] in *; destruct IH as [-> [-> ->]]; now repeat split.
+  unfold generic, poles, boundary. pose proof (sphere_idem_at false A) as e. destruct (sphere A) as [[P G] r]. cbn [fst snd]. now rewrite e.
 Qed.
 Lemma poles_step P H s G B t u : ok_ctx P -> ok_ty P H -> ok_sub G s P -> subst_ty H s = B -> ok_tm G t B -> ok_tm G u B ->
   let P2 := extend (extend P H) H in let s2 := sub_extend (sub_extend s t) u in
@@ -70,15 +68,17 @@ Proof.
   - unfold s2. cbn [sub_lookup sub_len]. now rewrite length, Nat.eqb_refl.
 Qed.
 Lemma has_arrows_generic A : has_arrows (generic A) = @has_arrows K A.
-Proof. unfold generic. destruct A as [|B t u|B t u]; intros; cbn [sphere]; try destruct (sphere B) as [[? ?] ?]; now split. Qed.
+Proof. unfold generic. destruct A as [|B t u|B t u]; intros; cbn [sphere_at]; try destruct_sphere B; now split. Qed.
 Lemma gap_generic B g : Nat.leb g 1 = true -> gap_ok (width K T) B g = true -> gap_ok (width K T) (generic B) g = true.
 Proof.
-  intros low. unfold generic. destruct B as [|B t u g'|B t u]; cbn [sphere fst snd]; auto.
-  - destruct B as [|B0 t0 u0 g0|B0 t0 u0]; cbn [sphere fst snd gap_ok].
-    + intros _. apply Nat.leb_le in low. apply Nat.leb_le. lia.
-    + destruct (sphere B0) as [[? ?] ?]. cbn [fst snd gap_ok]. auto.
-    + destruct (sphere B0) as [[? ?] ?]. cbn [fst snd gap_ok]. auto.
-  - destruct (sphere B) as [[? ?] ?]. cbn [fst snd gap_ok]. auto.
+  intros low. unfold generic. destruct B as [|B t u g'|B t u]; auto.
+  - destruct (sphere_arrg_cases false B t u g') as [(k & l & e & _) | ->]; [discriminate|].
+    destruct B as [|B0 t0 u0 g0|B0 t0 u0].
+    + cbn [sphere_at fst snd gap_ok]. intros _. apply Nat.leb_le in low. apply Nat.leb_le. lia.
+    + destruct (sphere_arrg_cases (match g' with S (S _) => true | _ => false end) B0 t0 u0 g0) as [(k & l & _ & -> & -> & ->) | ->];
+        [cbn [fst snd gap_ok]; auto|destruct_sphere B0; cbn [fst snd gap_ok]; auto].
+    + cbn [sphere_at]. destruct_sphere B0. cbn [fst snd gap_ok]. auto.
+  - cbn [sphere_at]. destruct_sphere B. cbn [fst snd gap_ok]. auto.
 Qed.
 (* With arrows in the last gap, every gap is the last *)
 Lemma low_of_arrows G A : has_arrows A = true -> ok_ty G A -> low_gaps A = true.
@@ -97,7 +97,9 @@ Proof.
     destruct (IH dB low) as [[[wf ty] args] back]. pose proof (has_arrows_generic B) as same_arrows.
     assert (gH : ((gg = 0 /\ has_arrows (generic B) = true) + (gap_ok (width K T) (generic B) gg = true))%type).
     { destruct top as [[-> sh]|gp]; [left; split; [reflexivity|congruence]|right; now apply gap_generic]. }
-    unfold poles, generic, boundary in *; cbn [sphere]; destruct (sphere B) as [[P H] s]; cbn [fst snd] in *.
+    unfold poles, generic, boundary in *; cbn [sphere_at];
+      replace (match gg with S (S _) => true | _ => false end) with false by (destruct gg as [|[|]]; [reflexivity|reflexivity|discriminate]);
+      destruct (sphere B) as [[P H] s]; cbn [fst snd] in *.
     destruct (poles_step P H s G B t u wf ty args back dt du) as [[[[[[[a b] c] e] f] g7] h] i].
     refine (((a, _), f), _); [|cbn [subst_ty subst_tm]; congruence].
     destruct gH as [[-> sh]|gp].

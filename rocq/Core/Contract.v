@@ -7,9 +7,9 @@
    accepts A[κ] over it, then coh_{Δ,A} is a term of type A over Δ. For
    A = (t ≡ u) only the coherence case counts.
 
-   The contraction is computed, and nothing about it is chosen: every cell of type
-   ≡ goes, one of the highest dimension first. This order is no restriction. If some
-   order of steps contracts Δ, this one does, with the same Γ₀ and κ
+   In this first form the contraction is computed, and nothing about it is chosen:
+   every cell of type ≡ goes, one of the highest dimension first. This order is no
+   restriction here. If some order of steps contracts Δ, this one does, with the same Γ₀ and κ
    (`accepts_iff` in Core/ContractComplete.v), and a context Δ has at most one coherence
    of each type A (`contraction_unique` in Core/ContractOrder.v).
 
@@ -28,7 +28,8 @@
 
    The second form takes A up to a pattern: A[κ] = A₀[ρ] for (Θ, A₀) accepted by
    the first. A may then contain any former. Here Δ has a mark on each cell to
-   contract, because cells of type ≡ may also stay. Its comparison cell, (coh-β), says
+   contract, because cells of type ≡ may also stay. The marked cells go in the same computed
+   order. That this order is no restriction is proved for the first form only. Its comparison cell, (coh-β), says
    that at κ the term is the pattern's. *)
 From Stdlib Require Import Arith.PeanoNat Bool.Bool Lists.List.
 From CaTTExp Require Import Core.Syntax Core.Typing Core.Cells Core.Side.

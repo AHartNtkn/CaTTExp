@@ -141,11 +141,10 @@ Proof.
 Qed.
 Lemma r_not_star B sh : cshape_of B = Some sh -> (mT B = star <-> B = star).
 Proof.
-  intros e. split; [|now intros ->]. destruct B as [|B t u|B t u|k ix s]; cbn [map_ty]; unfold directed, directed_eqv; intros h.
+  intros e. split; [|now intros ->]. destruct B as [|B t u|B t u]; cbn [map_ty]; unfold directed, directed_eqv; intros h.
   - reflexivity.
   - destruct (reverse m (dim B)); discriminate.
   - destruct (reverse m (dim B)); discriminate.
-  - discriminate.
 Qed.
 Section Plain.
 Context (first : bool) (q : nat) (E : Ctx K).
@@ -215,8 +214,8 @@ End Reversing.
 
 (* D of Core/DualCoh.v is such a map, whatever the images of the formers *)
 Section D.
-Context {K : Type} (tms : K -> Data K -> Data K -> option (nat * Tm K)) (tys : K -> Data K -> option (nat * Ty K)).
-Local Notation D := (dual_map tms tys).
+Context {K : Type} (tms : K -> Data K -> Data K -> option (nat * Tm K)).
+Local Notation D := (dual_map tms).
 Lemma lookup_vars (r : Sub K) i : i < sub_len r -> incl (tm_vars (sub_lookup r i)) (sub_vars r).
 Proof.
   induction r as [|r IH t]; cbn [sub_len sub_lookup sub_vars]; [lia|]. intros below.

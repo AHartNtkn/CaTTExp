@@ -60,7 +60,7 @@ t ≡ u is the type of invertible cells from t to u. The rule for them is the co
 
 **Contraction.** For an entry c : u ≡_B y or c : y ≡_B u, with y a variable that u does not mention: remove y and c, and put u for y and refl_u for c. Doing this along a list of entries of Δ gives a context Γ₀ and κ from Γ₀ to Δ. The term displays the list. If a listed entry cannot be contracted, the rule does not apply.
 
-**Pattern.** (Θ, A₀), with A₀ a type of cells over Θ, is a pattern if Θ contracts along all its cells of type ≡ to a pasting context Θ₀, its types and A₀ are built from variables and coherences over patterns, and A₀ after contraction satisfies SC over Θ₀ (§2). For a type t ≡ u it has to be the coherence case.
+**Pattern.** (Θ, A₀), with A₀ a type of cells over Θ, is a pattern if Θ contracts along all its cells of type ≡, by a displayed list of the cells, each with the end it removes, to a pasting context Θ₀ that is well formed in the order it inherits, its types and A₀ are built from variables and coherences over patterns, and A₀ after contraction satisfies SC over Θ₀ (§2). For a type t ≡ u it has to be the coherence case.
 ```
 (coh′)   Δ contracts to Γ₀ by κ,   Δ ⊢ A a type of cells,
          (Θ, A₀) a pattern,   Γ₀ ⊢ ρ : Θ,   A[κ] = A₀[ρ],   Γ ⊢ σ : Δ     ⟹  coh_{Δ, A; Θ, A₀, ρ}[σ] : A[σ]

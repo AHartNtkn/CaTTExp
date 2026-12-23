@@ -2,7 +2,7 @@
    step (2)). The kernel's rows give the typing direction (`kernel_globular`),
    the shape of a plain row, the shapes of refl and |c|, and D keeps the deep
    condition. The reading direction is the claim (H), which is open: it is the
-   one hypothesis [kernel_reads] here. From it, the images of the first and the
+   one hypothesis on the rows here, [kernel_reads]. From it, the images of the first and the
    second form and of (eqv) are typed at the kernel. *)
 From Stdlib Require Import Arith.PeanoNat Bool.Bool Lists.List Lia.
 From CaTTExp Require Import Core.Syntax Core.Typing Core.Subst Core.Cells Core.Pure Core.Side Core.Maps Core.DualCoh Core.Contract Core.ContractDeep Core.ContractStrict Core.ContractDual Core.ContractDualSide Core.ContractDualDeep Core.ContractDualRow Core.ContractDualImages Core.ContractDuality Core.Kernel.
@@ -40,8 +40,10 @@ Proof. intros _. exact (deep_dual rule T kernel_name_refl kernel_name_of kernel_
 Lemma kernel_writes_wide ix r : coh_rows rule same plain_name ix = Some r -> deep_index rule same plain_name ix = true -> term_rows H T (rule plain_name) ix = Some r.
 Proof. apply kernel_writes. Qed.
 
-(* (H), at the strict test: a plain row of the kernel whose index has coherence
-   heads all the way down in its Δ and A is the globular row. Open. *)
+(* (H), at the strict test: a plain row of the kernel whose index has a Δ of
+   variables only, every cell in the last gap, and an A with coherence heads all
+   the way down, is the globular row. Open; without the condition on Δ it is false
+   (Core/KernelDualExamples.v). *)
 Hypothesis kernel_reads : forall ix r, negb true || wm_data rule same true ix = true -> term_rows H T (rule plain_name) ix = Some r -> coh_rows rule same plain_name ix = Some r.
 
 Theorem kernel_plain_image ix r : term_rows H T (rule plain_name) ix = Some r -> wm_data rule same true ix = true -> deep_index rule same plain_name ix = true ->

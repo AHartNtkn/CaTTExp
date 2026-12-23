@@ -336,3 +336,4 @@ Core/Cylinders.v
 Core/GrpdDatum.v
 Density/CounitUnique.v
 Core/KernelDual.v
+Core/KernelDualExamples.v

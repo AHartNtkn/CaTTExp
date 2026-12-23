@@ -192,14 +192,15 @@ U ⊗ V := μ(X, m : (U, V ▸ X))             A\C := ∀().(e : (A, Φ ▸ C)) 
 
 ### The full image (ch. 6 §6.8)
 
-FULL and (G-abs) were removed on 2026-12-23 (ledger E32). The full sub-object is an initial model, and two operations (§5) say what its objects are.
+FULL and (G-abs) were removed on 2026-12-23 (ledger E32). The full sub-object is an initial model, and one rule (full), two operation symbols (§5), says what its objects are.
 ```
 Img(g) := μ( X over L;  j : G → X over g;  d, d′ : (X × X) ×_{L×L} [⟦D¹⟧, L] → [⟦D¹⟧, X] over X × X,  c ∘ d ≡ 1,  d′ ∘ c ≡ 1 )
           for g : G → L, G grpd_1;   c is the comparison, so Img(g) → L is fully faithful
-(img)     L : ⋆,  G : ⋆ grpd_1,  g : G → L,  an element of Inv(G → G ×_{Core L} G)   ⟹   Inv( G → Core(Img g) )
-(gen)     B : ⋆                                                                    ⟹   Inv( Img(ι_B) → B )
+(full)    L, X : ⋆,  p : X → L with Inv(c_p),  G : ⋆ grpd_1,  g : G → L with Inv(G → G ×_{Core L} G),
+          k : G → Core(X) with Core(p) ∘ k ≡ ⟨g⟩;   h : Img(g) → X its map by initiality      ⟹   Inv(k) ⟺ Inv(h)
+          instances: (img) Inv(G → Core(Img g)), at X := Img(g);   (gen) Inv(Img(ι_B) → B), at X := L := B, G := Core(B)
 ```
-By initiality Img is left adjoint to Core, between monic families of objects and fully faithful maps. (img) says its unit is invertible and (gen) its counit, so together they say that Img and Core are inverse equivalences. Whether (img) follows from (gen) and the rest is open (`notes/reviews/img-derivability-2026-12-23.md`). A property of objects is given by its **locus**, a monic family: for a cell c, G := Core(L) ×_{C_k Z} C_{k−1}Z; for a map m between objects that depend on the point, the universal X over Core(L) with inverse data on both sides (ch. 6 §6.8).
+By initiality Img is left adjoint to Core, between monic families of objects and fully faithful maps. (full) says that they are inverse equivalences: (img), its direction ⇐, is the unit and (gen), its direction ⇒, the counit, and the two give (full) back. Whether (img) follows from (gen) and the rest is open (`notes/reviews/img-derivability-2026-12-23.md`). A property of objects is given by its **locus**, a monic family: for a cell c, G := Core(L) ×_{C_k Z} C_{k−1}Z; for a map m between objects that depend on the point, the universal X over Core(L) with inverse data on both sides (ch. 6 §6.8).
 
 Derived (ch. 6 §6.8): (E′), f fully faithful with s : Core(B) → P and f s ≡ ι gives Inv(f), from (gen); (FULL-uni), maps into Img(g) from maps whose restriction to the core factors through G, from (E′); (FULL-lift), from d; (FULL-pr) over Core(W), from (CORE-uni) and (img); (INV-pt) over the core, a pseudo cell α with α ∘ ι_W invertible is invertible, from (E′). Wanted results: for (img), an object of a full sub-object has the property (an arrow mapped into Inv(Y) gets inverse data over the core); for (gen), (FULL-uni) and (CORE-uni) for a general W.
 
@@ -281,7 +282,7 @@ Coherence insertion, tactics and every other producer of kernel terms are untrus
 | §5: opaque definitions | yes | yes |
 | §6: BREP | yes for initial models, in part for other cone targets | in part: diagrams of dimension ≤ 2, no general Δ and Φ together |
 | §6: filler tables, (FIL) | yes for cones | no: diagrams of dimension ≤ 2, with its own fillers |
-| §6: Img, (img), (gen) | Img as an initial model; (img) and (gen) no | no: the checker still has the former FULL |
+| §6: Img, (full) | Img as an initial model; (full) no | no: the checker still has the former FULL |
 | §8: multimaps, planar substitution | yes | yes |
 | §8: (SLOT-coh) | at dimension 2, without cells in the context | no |
 | §8: (A1), (C1′) | no | no |

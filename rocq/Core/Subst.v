@@ -25,7 +25,7 @@ Lemma ctx_scope G : ok_ctx G -> ctx_in G = true.
 Proof. induction 1; cbn [ctx_in]; [reflexivity|]. rewrite IHX. exact (ty_scope _ _ o). Qed.
 
 Lemma has_arrows_subst A s : has_arrows (subst_ty A s) = @has_arrows K A.
-Proof. now destruct A. Qed.
+Proof. destruct A as [|? ? ? []|]; reflexivity. Qed.
 Lemma gap_ok_subst A s g : gap_ok (width K T) A g = true -> gap_ok (width K T) (subst_ty A s) g = true.
 Proof.
   destruct A as [|B t u g'|B t u]; cbn [subst_ty gap_ok]; auto. destruct B; cbn [subst_ty]; auto.
@@ -49,8 +49,9 @@ with sub_subst G D s (good : ok_sub D s G) (inside_G : ctx_in G = true) r E (d :
 Proof.
   - destruct d; cbn [subst_ty].
     + constructor.
-    + constructor; [now rewrite has_arrows_subst|now apply gap_ok_subst|eauto..].
+    + constructor; [now rewrite has_arrows_subst|eauto..].
     + constructor; eauto.
+    + constructor; [now apply gap_ok_subst|eauto..].
   - destruct d; cbn [subst_tm].
     + now apply (var_subst G).
     + pose proof (proj2 (sub_scope _ _ _ o1)) as length. rewrite (proj1 assoc) by (rewrite length; exact (ty_scope _ _ o0)).

@@ -13,8 +13,9 @@ Module W := CaTTExp.Surface.Words.
 Module WT := CaTTExp.Surface.WordTerms.
 
 (* ** The core's raw syntax inside that of Syntax.v *)
-Inductive name (K : Type) := eqv_name | term_name (k : K) (ix : Data K).
-Arguments eqv_name {K}. Arguments term_name {K}.
+(* gap_name g marks the source of a cell in the gap S g, as eqv_name marks one of type ≡ *)
+Inductive name (K : Type) := eqv_name | term_name (k : K) (ix : Data K) | gap_name (g : nat).
+Arguments eqv_name {K}. Arguments term_name {K}. Arguments gap_name {K}.
 Section Reading.
 Context {K : Type}.
 Local Abbreviation N := (name K).
@@ -23,6 +24,7 @@ Local Abbreviation marked k s := (Old.former (k : N) Old.d_nil s).
 Fixpoint in_ty (A : Ty K) : Old.Ty N := match A with
   | star => Old.star
   | arr B t u => Old.arr (in_ty B) (in_tm t) (in_tm u)
+  | arrg B t u (S g) => Old.arr (in_ty B) (marked (gap_name g) (Old.sub_extend Old.sub_empty (in_tm t))) (in_tm u)
   | eqv B t u => Old.arr (in_ty B) (marked eqv_name (Old.sub_extend Old.sub_empty (in_tm t))) (in_tm u) end
 with in_tm (t : Tm K) : Old.Tm N := match t with
   | var i => Old.var i
@@ -36,13 +38,13 @@ Lemma in_injective :
   (forall G D, in_ctx G = in_ctx D -> G = D) /\ (forall s r, in_sub s = in_sub r -> s = r) /\ (forall d : Data K, True).
 Proof.
   apply syntax_data_ind; try (intros; exact I).
-  - intros [|B t u|B t u]; cbn; easy.
-  - intros A IA t It u Iu [|B t' u'|B t' u']; cbn; intros e; try discriminate.
-    + injection e as a b c. now rewrite (IA _ a), (It _ b), (Iu _ c).
-    + injection e as a b c. now destruct t.
-  - intros A IA t It u Iu [|B t' u'|B t' u']; cbn; intros e; try discriminate.
-    + injection e as a b c. now destruct t'.
-    + injection e as a b c. now rewrite (IA _ a), (It _ b), (Iu _ c).
+  - intros [|B t u []|B t u]; cbn; easy.
+  - intros A IA t It u Iu g [|B t' u' g'|B t' u']; [destruct g; cbn; intros e; discriminate| |];
+      (destruct g; try destruct g'); cbn; intros e; try discriminate; injection e as a b c;
+      first [now rewrite (IA _ a), (It _ b), (Iu _ c) | now destruct t | now destruct t'
+            | (injection b as <- b'; now rewrite (IA _ a), (It _ b'), (Iu _ c)) | discriminate].
+  - intros A IA t It u Iu [|B t' u' g'|B t' u']; [cbn; intros e; discriminate| |]; (try destruct g'); cbn; intros e; try discriminate;
+      injection e as a b c; first [now destruct t' | now rewrite (IA _ a), (It _ b), (Iu _ c) | discriminate].
   - intros i [j|D A s|k ix s]; cbn; try discriminate. now intros [= ->].
   - intros D ID A IA s Is [j|E B r|k ix r]; cbn; try discriminate. intros e. injection e as a b c. now rewrite (ID _ a), (IA _ b), (Is _ c).
   - intros k ix _ s Is [j|E B r|l iy r]; cbn; try discriminate. intros e. injection e as a b c. subst. now rewrite (Is _ c).

@@ -16,6 +16,10 @@ Fixpoint sphere (A : Ty K) : Ctx K * Ty K * Sub K := match A with
       (extend (extend P G) G, arrg G (var (len P)) (var (S (len P))) g, sub_extend (sub_extend s t) u)
   | eqv B t u => let '(P, G, s) := sphere B in
       (extend (extend P G) G, eqv G (var (len P)) (var (S (len P))), sub_extend (sub_extend s t) u) end.
+(* The generic type replaces the source of a map by a variable, so it has a type only
+   when the gap is the first or the last (Typing.v, gap_ok) *)
+Fixpoint low_gaps (A : Ty K) : bool := match A with
+  | star => true | arrg B _ _ g => Nat.leb g 1 && low_gaps B | eqv B _ _ => low_gaps B end.
 Definition poles A := fst (fst (sphere A)).
 Definition generic A := snd (fst (sphere A)).
 Definition boundary A := snd (sphere A).

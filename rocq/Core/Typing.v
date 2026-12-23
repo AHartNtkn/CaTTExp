@@ -45,7 +45,8 @@ Fixpoint pure_ty (A : Ty K) : bool := match A with
   | star => true | arr B t u => pure_ty B && (pure_tm t && pure_tm u) | arrg _ _ _ (S _) | eqv _ _ _ => false end.
 Fixpoint pure_ctx (G : Ctx K) : bool := match G with empty => true | extend G A => pure_ctx G && pure_ty A end.
 (* t → u is for objects and for cells of → types. t ≡ u is for every type of cells. *)
-Definition has_arrows (A : Ty K) : bool := match A with star | arrg _ _ _ _ => true | _ => false end.
+(* Arrows in the last gap: over ⋆, and over a type of maps or cells in the last gap *)
+Definition has_arrows (A : Ty K) : bool := match A with star | arr _ _ _ => true | _ => false end.
 (* The gap of t →_g u over A: 0 over ⋆, a gap of the source over a type of maps, the
    gap of A above that. Gaps are written so that substitution keeps them: 0 is the
    last gap, 1 the first, and k + 2 the gap with k + 1 inputs after it, for
@@ -71,8 +72,10 @@ Inductive ok_ctx : Ctx K -> Type :=
 | ok_extend G A : ok_ctx G -> ok_ty G A -> ok_ctx (extend G A)
 with ok_ty : Ctx K -> Ty K -> Type :=
 | ok_star G : ok_ty G star
-| ok_arr G A t u g : has_arrows A = true -> gap_ok (width K T) A g = true -> ok_ty G A -> ok_tm G t A -> ok_tm G u A -> ok_ty G (arrg A t u g)
+| ok_arr G A t u : has_arrows A = true -> ok_ty G A -> ok_tm G t A -> ok_tm G u A -> ok_ty G (arr A t u)
 | ok_eqv G A t u : ok_ty G A -> ok_tm G t A -> ok_tm G u A -> ok_ty G (eqv A t u)
+(* a cell in another gap than the last: between maps, or above a cell in that gap *)
+| ok_gap G A t u g : gap_ok (width K T) A (S g) = true -> ok_ty G A -> ok_tm G t A -> ok_tm G u A -> ok_ty G (arrg A t u (S g))
 with ok_tm : Ctx K -> Tm K -> Ty K -> Type :=
 | ok_var G i A : lookup G i = Some A -> ok_tm G (var i) A
 | ok_coh G D A t u s : pasting K T D = true -> pure_ctx D = true -> pure_ty (arr A t u) = true ->
@@ -114,7 +117,8 @@ Context (check_premises : list (premise K) -> bool).
 Fixpoint check_ctx (G : Ctx K) : bool := match G with empty => true | extend G A => check_ctx G && check_ty G A end
 with check_ty (G : Ctx K) (A : Ty K) {struct A} : bool := match A with
   | star => true
-  | arrg B t u g => has_arrows B && (gap_ok (width K T) B g && (check_ty G B && (is_type (infer G t) B && is_type (infer G u) B)))
+  | arr B t u => has_arrows B && (check_ty G B && (is_type (infer G t) B && is_type (infer G u) B))
+  | arrg B t u (S g) => gap_ok (width K T) B (S g) && (check_ty G B && (is_type (infer G t) B && is_type (infer G u) B))
   | eqv B t u => check_ty G B && (is_type (infer G t) B && is_type (infer G u) B) end
 with infer (G : Ctx K) (t : Tm K) {struct t} : option (Ty K) := match t with
   | var i => lookup G i
@@ -144,8 +148,8 @@ with check_sub_sound G s D (h : check_sub G s D = true) {struct s} : ok_sub G s 
 Proof.
   - destruct G as [|G A]; [constructor|]. cbn [check_ctx] in h. apply andb_true_iff in h as [a b].
     exact (ok_extend G A (check_ctx_sound G a) (check_ty_sound G A b)).
-  - destruct A as [|B t u|B t u]; cbn [check_ty] in h; [constructor|..].
-    1: apply andb_true_iff in h as [a h]; apply andb_true_iff in h as [a' h].
+  - destruct A as [|B t u [|g]|B t u]; cbn [check_ty] in h; [constructor|..].
+    1,2: apply andb_true_iff in h as [a h].
     all: apply andb_true_iff in h as [b h]; apply andb_true_iff in h as [c d]; apply is_type_sound in c, d; constructor; auto.
   - destruct t as [i|D A' s|k ix s]; cbn [infer] in h; [now constructor|..].
     + pose proof (check_ty_sound D A') as tys. pose proof (check_ctx_sound D) as ctxs. pose proof (check_sub_sound G s D) as subs.

@@ -21,7 +21,10 @@ Record table_map := {
   tm_image : K -> Data K -> Data L -> option (nat * Tm L);
   reverse : nat -> bool; coh_image : Ctx K -> Ty K -> Ctx L -> Ty L -> Sub L -> Tm L;
   coh_image_subst : forall D0 A0 D A r s, subst_tm (coh_image D0 A0 D A r) s = coh_image D0 A0 D A (compose r s) }.
-Definition directed (back : bool) (A : Ty L) (t u : Tm L) (g : nat) : Ty L := if back then arrg A u t g else arrg A t u g.
+Definition directed (back : bool) (A : Ty L) (t u : Tm L) : Ty L := if back then arr A u t else arr A t u.
+(* A cell in another gap is reversed with the cells of its dimension and keeps its
+   gap. A map that exchanges the first and the last gap is not of this kind. *)
+Definition directed_gap (back : bool) (A : Ty L) (t u : Tm L) (g : nat) : Ty L := if back then arrg A u t g else arrg A t u g.
 Definition directed_eqv (back : bool) (A : Ty L) (t u : Tm L) : Ty L := if back then eqv A u t else eqv A t u.
 Context (m : table_map).
 (* What is not an image is sent to closed terms, so that the map respects substitution on all raw terms. *)
@@ -30,7 +33,8 @@ Definition put_tm (i : option (nat * Tm L)) (s : Sub L) : Tm L := match i with
   | Some (n, t) => if Nat.eqb (sub_len s) n && tm_in n t then subst_tm t s else junk | None => junk end.
 
 Fixpoint map_ty (A : Ty K) : Ty L := match A with
-  | star => star | arrg B t u g => directed (reverse m (dim B)) (map_ty B) (map_tm t) (map_tm u) g
+  | star => star | arr B t u => directed (reverse m (dim B)) (map_ty B) (map_tm t) (map_tm u)
+  | arrg B t u (S g) => directed_gap (reverse m (dim B)) (map_ty B) (map_tm t) (map_tm u) (S g)
   | eqv B t u => directed_eqv (reverse m (dim B)) (map_ty B) (map_tm t) (map_tm u) end
 with map_tm (t : Tm K) : Tm L := match t with
   | var i => var i | coh D A s => coh_image m D A (map_ctx D) (map_ty A) (map_sub s)
@@ -67,12 +71,13 @@ Proof.
 Qed.
 Lemma map_subst A s : map_ty (subst_ty A s) = subst_ty (map_ty A) (map_sub s).
 Proof.
-  induction A as [|B IH t u|B IH t u]; cbn [map_ty subst_ty]; rewrite ?IH, ?map_subst_tm; try reflexivity.
+  induction A as [|B IH t u [|g]|B IH t u]; cbn [map_ty subst_ty]; rewrite ?IH, ?map_subst_tm; try reflexivity.
   - rewrite dim_subst. unfold directed. now destruct (reverse m (dim B)).
+  - rewrite dim_subst. unfold directed_gap. now destruct (reverse m (dim B)).
   - rewrite dim_subst. unfold directed_eqv. now destruct (reverse m (dim B)).
 Qed.
 
-Lemma map_arrows A : has_arrows A = true -> has_arrows (map_ty A) = true. Proof. destruct A; cbn; try discriminate; auto. intros _. unfold directed. now destruct (reverse m (dim A)). Qed.
+Lemma map_arrows A : has_arrows A = true -> has_arrows (map_ty A) = true. Proof. destruct A as [|A ? ? []|]; cbn; try discriminate; auto. intros _. unfold directed. now destruct (reverse m (dim A)). Qed.
 
 Section Typed.
 Context (S : table K) (T : table L).
@@ -81,6 +86,8 @@ Hypothesis coherences : forall D A t u, pasting K S D = true -> pure_ctx D = tru
   coherence_case K S D A t u || operation_case K S D A t u = true -> ok_ctx K S D -> ok_ty K S D (arr A t u) ->
   ok_ctx L T (map_ctx D) -> ok_ty L T (map_ctx D) (map_ty (arr A t u)) -> forall G s, ok_sub L T G s (map_ctx D) ->
   ok_tm L T G (coh_image m D (arr A t u) (map_ctx D) (map_ty (arr A t u)) s) (subst_ty (map_ty (arr A t u)) s).
+(* A cell in another gap than the last keeps its gap *)
+Hypothesis gaps : forall A g, gap_ok (width K S) A (Datatypes.S g) = true -> gap_ok (width L T) (map_ty A) (Datatypes.S g) = true.
 (* Every image has the announced type, given that the mapped premises hold. *)
 Hypothesis images : forall k ix r, term_rows K S k ix = Some r -> ok_all K S (given r) -> ok_all L T (map map_premise (given r)) ->
   { t & (tm_image m k ix (map_data ix) = Some (len (arity r), t)) * ok_tm L T (map_ctx (arity r)) t (map_ty (result r)) }%type.
@@ -93,12 +100,14 @@ with map_ok_premise p (d : ok_premise K S p) {struct d} : ok_premise L T (map_pr
 with map_ok_all ps (d : ok_all K S ps) {struct d} : ok_all L T (map map_premise ps).
 Proof.
   - destruct d; cbn [map_ctx]; constructor; auto.
-  - destruct d as [G|G A t u shape a b c|G A t u a b c]; cbn [map_ty].
+  - destruct d as [G|G A t u shape a b c|G A t u a b c|G A t u g gp a b c]; cbn [map_ty].
     + constructor.
     + pose proof (map_arrows A shape) as shape'. pose proof (map_ok_ty _ _ a) as a'. pose proof (map_ok_tm _ _ _ b) as b'. pose proof (map_ok_tm _ _ _ c) as c'.
       unfold directed. destruct (reverse m (dim A)); now constructor.
     + pose proof (map_ok_ty _ _ a) as a'. pose proof (map_ok_tm _ _ _ b) as b'. pose proof (map_ok_tm _ _ _ c) as c'.
       unfold directed_eqv. destruct (reverse m (dim A)); now constructor.
+    + pose proof (gaps A g gp) as gp'. pose proof (map_ok_ty _ _ a) as a'. pose proof (map_ok_tm _ _ _ b) as b'. pose proof (map_ok_tm _ _ _ c) as c'.
+      unfold directed_gap. destruct (reverse m (dim A)); now constructor.
   - destruct d as [G i A found|G D A t u s ps pc pt side wd ty args|G k ix r s found all args].
     + constructor. now apply map_lookup.
     + rewrite map_subst. exact (coherences D A t u ps pc pt side wd ty (map_ok_ctx _ wd) (map_ok_ty _ _ ty) _ _ (map_ok_sub _ _ _ args)).
@@ -122,7 +131,7 @@ Proof.
   intros [|s t]; cbn; [reflexivity|]. intros [a b]%andb_true_iff. now rewrite (many s a), (one t b).
 Qed.
 Lemma map_pure_ty A : pure_ty A = true -> pure_ty (map_ty A) = true.
-Proof. induction A; cbn [pure_ty map_ty]; try discriminate; [reflexivity|]. intros h. parts. rewrite kept. cbn. rewrite IHA, !map_pure_tm; auto. Qed.
+Proof. induction A as [|A IHA t u [|g]|A IHA t u]; cbn [pure_ty map_ty]; try discriminate; try (intros; discriminate); [reflexivity|]. intros h. parts. rewrite kept. cbn. rewrite IHA, !map_pure_tm; auto. Qed.
 Lemma map_pure_ctx G : pure_ctx G = true -> pure_ctx (map_ctx G) = true.
 Proof. induction G; cbn; [reflexivity|]. intros h. parts. now rewrite IHG, map_pure_ty. Qed.
 Context (S : table K) (T : table L).

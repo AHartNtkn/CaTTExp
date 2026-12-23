@@ -22,7 +22,7 @@ with deep_ok_tm G t A (d : ok_tm K T G t A) {struct d} : pure_tm t = true -> dee
 with deep_ok_sub G s D (d : ok_sub K T G s D) {struct d} : pure_sub s = true -> deep_sub s = true.
 Proof.
   - destruct d as [|G A a b]; cbn; [reflexivity|]. intros p. apply andb_true_iff in p as [p q]. now rewrite (deep_ok_ctx G a p), (deep_ok_ty G A b q).
-  - destruct d as [G|G A t u g shape gp a b c|G A t u a b c]; cbn; try discriminate; [reflexivity|]. destruct g; [|discriminate]. intros p.
+  - destruct d as [G|G A t u shape a b c|G A t u a b c|G A t u g gp a b c]; cbn; try discriminate; [reflexivity|]. intros p.
     apply andb_true_iff in p as [p q]. apply andb_true_iff in q as [q r].
     now rewrite (deep_ok_ty G A a p), (deep_ok_tm G t A b q), (deep_ok_tm G u A c r).
   - destruct d as [|G D A t u s ps pc pt side wd ty args|]; try discriminate; [reflexivity|]. intros p.

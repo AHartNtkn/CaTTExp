@@ -26,11 +26,21 @@
 
    Certificates. The index of fib_j(𝒞; σ) is 𝒞 itself, a list of templates.
    A term cannot contain its own index, so no fib_i(𝒞; –) can occur in a
-   recipe term: "free of 𝒞" holds by construction. The only way a recipe
+   recipe term: "free of 𝒞" holds by construction. A literal fib_i(𝒞′; τ) in a
+   recipe has 𝒞′ a strict subterm of 𝒞, which passed its own check: an
+   earlier stage, as §3.2 allows. The only way a recipe
    refers to an instance of 𝒞 is a member entry "fib_i(𝒞; τ), then m", checked
    with a fresh variable x : Q_i[τ] in place of the instance. The guard is that
    nothing but a member mentions x, and inside a member x occurs only as the
-   base of (ind) moves along ≡-cells that do not mention x. *)
+   base of (ind) moves along ≡-cells that do not mention x.
+
+   Open (not enforced here): §3.1 "In contexts" asks that a context entry of a
+   fibration type be about a variable declared before it. That is a condition
+   on context formation (Core/Typing.v, ok_extend), which does not have it
+   yet. Without it the kernel is not unsound, but Theorem 5.1 of
+   kernel-without-marks-rules.md would not commute with substitution.
+   Typed lemmas so far: fib_type_ok and proj_ok (Core/FibrationTyped.v); the
+   rows for projA, cert and ind_entry are checked on examples only. *)
 From Stdlib Require Import Arith.PeanoNat Bool.Bool Lists.List Lia.
 From CaTTExp Require Import Core.Syntax Core.Typing Core.Cells.
 Import ListNotations.
@@ -246,8 +256,8 @@ Definition cert_row (j : nat) (ix : Data K) : option (row K) :=
 (* --- (ind) at an entry b : B that carries e : Q(b) ---
    Index: P, B, a, Q (a fibration type over P, b : B), ea : Q[a], A (over
    P, b, c, e). Arity: P, d : A[a, refl_a, ea], b₀ : B, c₀ : a ≡ b₀,
-   e₀ : Q[b₀]. Result A[b₀, c₀, e₀]. There is no computation cell: its
-   statement would compare ea with e₀, and there is no ≡ over Q. *)
+   e₀ : Q[b₀]. Result A[b₀, c₀, e₀]. The spec gives no computation cell for
+   this clause, so none is encoded (conservative). *)
 Definition ind_entry_ix P B a Q ea A : Data K := d_ctx P [] (d_ty B (d_tm a (d_ty Q (d_tm ea (d_ty A d_nil))))).
 Definition entry_motive_ctx P B a Q : Ctx K := extend (motive_ctx P B a) Q.
 Definition fib_head (Q : Ty K) : bool := match Q with

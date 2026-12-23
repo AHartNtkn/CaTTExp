@@ -114,7 +114,8 @@ Example attack_entries_typed :
   accepts DeltaX (pi' 1 (var 3)) (arr star X E) = true /\
   accepts DeltaX (pi' 2 (var 3)) (eta_ty (pi' 1 (var 3))) = true.
 Proof. split; vm_compute; reflexivity. Qed.
-(* refused too: a member whose subject mentions x *)
+(* refused too: a member whose subject mentions x. (Here τ is checked in Δ,
+   where x is unbound, so scoping refuses it before the guard does.) *)
 Definition attack2 : template := {| t_ctx := Delta; t_kind := test_kind 1; t_ix := d_nil; t_subj := subj;
   t_entries := [member_entry 0 (sub_extend (sub_extend (sub_extend sub_empty E) X) (former (cellN refl_name) d_nil (sub_extend sub_empty (var 3)))) (var 3);
                 plain_entry (var 0); plain_entry (var 0)] |}.
@@ -136,10 +137,18 @@ Definition Gam' : Ctx N := extend (extend (extend P B) (eqv B p (var 4))) (Sec (
 Definition moved : Tm N := ind_entry_tm fibN P B p Qb e motive (ids 4) base_d (var 4) (var 5) (var 6).
 Definition s0 : Tm N := former (fibN (proj (test_kind 0) 0)) d_nil (sub_extend (subj_at (var 4)) (var 6)).
 Example ind_entry_accepted : accepts Gam' moved (eqv (arr star X E) s0 s0) = true. Proof. vm_compute. reflexivity. Qed.
-(* refused: the entry's structure must be a fibration type *)
-Definition moved_bad : Tm N := ind_entry_tm fibN P B p (arr star X E) e motive (ids 4) base_d (var 4) (var 5) (var 6).
-Example ind_entry_not_fibration_refused : accepts Gam' moved_bad (eqv (arr star X E) s0 s0) = false.
+(* refused: the entry's structure must be a fibration type. Q := B (b : E → X
+   again) is inhabited by ea := p and e₀ := b₀, and the motive |c₀| ≡ |c₀|
+   is typed; only fib_head refuses it. *)
+Definition GamB : Ctx N := extend (extend (extend P B) (eqv B p (var 4))) B.
+Definition motiveB : Ty N := eqv star E E.
+Definition movedB : Tm N := ind_entry_tm fibN P B p (arr star E X) p motiveB (ids 4) (refl cellN star E) (var 4) (var 5) (var 6).
+Example ind_entry_not_fibration_refused : accepts GamB movedB (eqv star E E) = false.
 Proof. vm_compute. reflexivity. Qed.
+(* control: the same premises are typed *)
+Example ind_entry_bad_parts_typed :
+  accepts P (refl cellN star E) (eqv star E E) = true /\ accepts GamB (var 6) B = true.
+Proof. split; vm_compute; reflexivity. Qed.
 
 (* The attack is refused by the guard itself: its premises are not even
    formed, while the honest template's are. *)
@@ -170,3 +179,9 @@ Definition lift_bad : template := {| t_ctx := ThetaL; t_kind := test_kind 2; t_i
   t_entries := [plain_entry (var 3); plain_entry (var 3)] |}.
 Example lift_cert_bad : accepts ThetaL (inst (encode fibN [lift_bad]) 0 subjL) (Lift subj) = false.
 Proof. vm_compute. reflexivity. Qed.
+
+Example lift_telescope : check_ctx N table (check_premises N table 12)
+  (app (app (f_arity lift_spec) (f_plain lift_spec)) [star; arr star (var 4) X]) = true
+  /\ check_ty N table (check_premises N table 12)
+  (app (app (f_arity lift_spec) (f_plain lift_spec)) [star; arr star (var 4) X]) (arr star (var 4) E) = true.
+Proof. split; vm_compute; reflexivity. Qed.

@@ -419,6 +419,13 @@ At ≡ the same argument works with the pushout in place of the cylinder.
 
 So each solution space is a proposition and is inhabited, which gives (S-contr). (S-face) and (S-deg) hold because faces and projections are values.
 
+**(c′) The glued object as the sheet now writes it** [added 2026-12-23, after the single rule of sheet §7; argued, unread]. The sheet's (effective) uses G_≡(h) := E_B ⊔_{j*E_B} E_C and G_→(h) := (A ⊗ I) ×_A E₀ ⊔_{E₀} E₁ in place of L(h). Its last clause says that the arrows e → h(e) are lifts, Inv(P_m), instead of the comparison tr_c ⇒ h being invertible. Neither change matters here.
+- *Pointwise directly.* G_T(h) is a finite limit followed by a pushout, so it is pointwise in 𝒱^J, and the step "L(h)_j ≃ L(h_j)" becomes literal.
+- *Uniqueness out of G_T(h).* The steps that used uniqueness out of L (R-1 step 3, R-4) use instead uniqueness out of the pushout and the description of maps out of (A ⊗ I) ×_A E₀ as multimaps (E₀, I ▸ Z) with inverted vertical squares (`descent-comparison-form.md` §1 (a), derived on the sheet).
+- *The last clause.* Inv(P_m) holds iff the comparison tr_c ⇒ h is invertible, by the Yoneda argument of `fibrations-by-lifts.md` §2. Inv(P_m) is also a proposition of the same kind: P_m is a map of comma objects, so it is pointwise.
+
+So (c) holds for the sheet's form with G_T(h) for L(h), and the R-steps are unchanged.
+
 **(d) What changes above.** At level 0, P9 is now the value of the body of glue, which is the pushout of total objects at ≡ and L(e) at →. The two computations agree, since both are fibres of R_{S,J}. The finite form for maps is the theorem of `descent-comparison-form.md` §3 read in 𝒱^J. Its input, maps out of L(h), is P4. So the check through W-points above is no longer needed, but it remains correct.
 
 ### 4.10 P10 and the remaining heads (repair T4) [P10 repaired after the second reading, §1.3; checked and applied]

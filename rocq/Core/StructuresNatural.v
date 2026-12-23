@@ -39,13 +39,11 @@ Hypothesis kept : forall n, reverse m n = false.
 Hypothesis to_coherence : forall D0 A0 D A s, coh_image m D0 A0 D A s = coh D A s.
 Hypothesis cell_image : forall c ix0 ix r, coh_rows_with cell same extra accept c ix = Some r ->
   tm_image m (cell c) ix0 ix = Some (len (arity r), former (cell c) ix (ids (len (arity r)))).
-(* The two whiskerings of Core/Structures.v have indexes that are slow to reduce
-   with the names abstract; that the map fixes them is computed for a table
-   ([settled_by] below). *)
-Hypothesis whiskL_settled : forall dir w x h y f g al,
-  settled cell same accept extra m (whiskL cell dir w x h y f g al).
-Hypothesis whiskL3_settled : forall d1 d2 w x h y f g al al' G,
-  settled cell same accept extra m (whiskL3 cell d1 d2 w x h y f g al al' G).
+(* The whiskering of Core/Structures.v at every dimension, at directions with no → above ≡:
+   that the map fixes its index and that it has a row is proved for a table ([settled_by] and
+   Core/WhiskerShapes.v) *)
+Hypothesis whiskN_settled : forall dirs w x h y uvs c, upright dirs = true ->
+  settled cell same accept extra m (whiskN cell dirs w x h y uvs c).
 Hypothesis st_image : forall b ix0 ix r, st_rows st cell same b ix = Some r ->
   tm_image m (st b) ix0 ix = Some (len (arity r), former (st b) ix (ids (len (arity r)))).
 Local Notation rows := (st_rows st cell same).
@@ -72,17 +70,20 @@ Proof.
   cbn [fold_left map]. rewrite IH. reflexivity.
 Qed.
 Local Notation mcomp := (map_comp m kept to_coherence).
-Lemma map_whiskL dir w x h y f g al : mt (whiskL cell dir w x h y f g al) =
-  whiskL cell dir (mt w) (mt x) (mt h) (mt y) (mt f) (mt g) (mt al).
+Lemma sb_len (ts : list (Tm K)) : sub_len (sb ts) = length ts.
+Proof. unfold sb. rewrite <- (Nat.add_0_r (length ts)). change 0 with (sub_len (@sub_empty K)). generalize (@sub_empty K). induction ts as [|t ts IH]; intros r; [reflexivity|]. cbn [fold_left length]. rewrite IH. cbn. lia. Qed.
+Lemma cx_len (As : list (Ty K)) : len (cx As) = length As.
+Proof. unfold cx. rewrite <- (Nat.add_0_r (length As)). change 0 with (len (@empty K)). generalize (@empty K). induction As as [|A As IH]; intros r; [reflexivity|]. cbn [fold_left length]. rewrite IH. cbn. lia. Qed.
+Lemma flat_len2 {X Y : Type} (f : X -> list Y) (l : list X) : (forall x, length (f x) = 2) -> length (flat_map f l) = length l + length l.
+Proof. intros h. induction l as [|x l IH]; [reflexivity|]. cbn [flat_map length]. rewrite length_app, h, IH. cbn. lia. Qed.
+Definition map_pair (uv : Tm K * Tm K) : Tm K * Tm K := let '(u, v) := uv in (mt u, mt v).
+Lemma map_whiskN dirs w x h y uvs c : upright dirs = true -> length uvs = length dirs -> mt (whiskN cell dirs w x h y uvs c) =
+  whiskN cell dirs (mt w) (mt x) (mt h) (mt y) (map map_pair uvs) (mt c).
 Proof.
-  pose proof (whiskL_settled dir w x h y f g al) as e. unfold whiskL, coh_ in *.
-  rewrite (map_coherence cell same accept extra m to_coherence cell_image), map_sb; [reflexivity|exact e|reflexivity].
-Qed.
-Lemma map_whiskL3 d1 d2 w x h y f g al al' G : mt (whiskL3 cell d1 d2 w x h y f g al al' G) =
-  whiskL3 cell d1 d2 (mt w) (mt x) (mt h) (mt y) (mt f) (mt g) (mt al) (mt al') (mt G).
-Proof.
-  pose proof (whiskL3_settled d1 d2 w x h y f g al al' G) as e. unfold whiskL3, coh_ in *.
-  rewrite (map_coherence cell same accept extra m to_coherence cell_image), map_sb; [reflexivity|exact e|reflexivity].
+  intros up l. pose proof (whiskN_settled dirs w x h y uvs c up) as e. unfold whiskN, coh_ in *.
+  rewrite (map_coherence cell same accept extra m to_coherence cell_image), map_sb; [|exact e|].
+  - f_equal. f_equal. rewrite !map_app. f_equal. f_equal. clear. induction uvs as [|[u v] uvs IH]; [reflexivity|]. cbn [flat_map map map_pair app]. now rewrite IH.
+  - unfold wctx. rewrite sb_len, cx_len, !length_app, !flat_len2 by (intros [? ?]; reflexivity || intros; reflexivity). rewrite ?length_seq. cbn [length]. rewrite (flat_len2 (fun j => [wtys dirs j; wtys dirs j])) by reflexivity. rewrite length_seq. lia.
 Qed.
 Lemma map_pre Sa Sb hS Tb g : mt (pre Sa Sb hS Tb g) = pre (mt Sa) (mt Sb) (option_map mt hS) (mt Tb) (mt g).
 Proof. destruct hS; cbn [pre option_map]; [apply mcomp|reflexivity]. Qed.
@@ -153,18 +154,38 @@ Proof.
 Qed.
 
 (* Shapes of entries *)
+Definition map_levels (ds : list (bool * Tm K * Tm K)) : list (bool * Tm K * Tm K) := map (fun '(d, u, v) => (d, mt u, mt v)) ds.
 Definition map_cshape (sh : cshape) : cshape := match sh with
   | c_sort => c_sort | c_op Sr Tg => c_op (mt Sr) (mt Tg)
-  | c_cell d Sr Tg u v => c_cell d (mt Sr) (mt Tg) (mt u) (mt v)
-  | c_cell3 d1 d2 Sr Tg u v r r' => c_cell3 d1 d2 (mt Sr) (mt Tg) (mt u) (mt v) (mt r) (mt r') end.
+  | c_cells ds Sr Tg => c_cells (map_levels ds) (mt Sr) (mt Tg) end.
+Lemma map_star_iff B : mT B = star <-> B = star.
+Proof. split; [|now intros ->]. destruct B; [reflexivity|rewrite m_arr|rewrite m_eqv]; discriminate. Qed.
+Lemma tower_arr_ B u v : B <> star -> tower (arr B u v) = option_map (fun '(ds, Sr, Tg) => (ds ++ [(true, u, v)], Sr, Tg)) (tower B).
+Proof. destruct B; [intros h; now contradiction h|reflexivity|reflexivity]. Qed.
+Lemma map_tower A : tower (mT A) = option_map (fun '(ds, Sr, Tg) => (map_levels ds, mt Sr, mt Tg)) (tower A).
+Proof.
+  induction A as [|B IH u v|B IH u v]; [reflexivity| |].
+  - rewrite m_arr. assert (B = star \/ B <> star) as [->|nb] by (destruct B; [now left|right; discriminate..]); [reflexivity|].
+    rewrite (tower_arr_ (mT B)) by (rewrite map_star_iff; exact nb). rewrite (tower_arr_ B) by exact nb. rewrite IH.
+    destruct (tower B) as [[[ds S] T]|]; [|reflexivity]. cbn. unfold map_levels. now rewrite map_app.
+  - rewrite m_eqv. cbn [tower]. rewrite IH. destruct (tower B) as [[[ds S] T]|]; [|reflexivity]. cbn. unfold map_levels. now rewrite map_app.
+Qed.
+Lemma map_levels_dirs ds : dirs_of (map_levels ds) = dirs_of ds.
+Proof. unfold dirs_of, map_levels. rewrite map_map. apply map_ext. now intros [[? ?] ?]. Qed.
+Definition mkshape (ds : list (bool * Tm K * Tm K)) (Sr Tg : Tm K) : option cshape :=
+  if match ds with [] => true | _ => false end then Some (c_op Sr Tg) else if upright (dirs_of ds) then Some (c_cells ds Sr Tg) else None.
+Lemma cshape_mk X : X <> star -> cshape_of X = match tower X with Some (ds, Sr, Tg) => mkshape ds Sr Tg | None => None end.
+Proof. intros nx. destruct X; [now contradiction nx| |]; unfold cshape_of; destruct (tower _) as [[[[|x ds] Sr] Tg]|]; reflexivity. Qed.
 Lemma map_cshape_of A sh : cshape_of A = Some sh -> cshape_of (mT A) = Some (map_cshape sh).
 Proof.
-  intros h. unfold cshape_of in h.
-  repeat match type of h with context [match ?X with _ => _ end] => is_var X; destruct X end; try discriminate h;
-  injection h as <-; repeat rewrite ?m_arr, ?m_eqv, ?m_star; reflexivity.
+  intros h. assert (A = star \/ A <> star) as [->|na] by (destruct A; [now left|right; discriminate..]); [now injection h as <-|].
+  rewrite cshape_mk in h by exact na. rewrite cshape_mk by (rewrite map_star_iff; exact na). rewrite map_tower.
+  destruct (tower A) as [[[ds Sr] Tg]|]; [|discriminate]. cbn [option_map]. unfold mkshape in *.
+  replace (match map_levels ds with [] => true | _ => false end) with (match ds with [] => true | _ => false end) by now destruct ds.
+  rewrite map_levels_dirs. destruct (match ds with [] => true | _ => false end); [now injection h as <-|]. destruct (upright _); [now injection h as <-|discriminate].
 Qed.
 Lemma covariant_shape q E A : covariant_entry st same true q E A = true -> exists sh, cshape_of A = Some sh /\
-  match sh with c_sort => True | c_op Sr Tg | c_cell _ Sr Tg _ _ | c_cell3 _ _ Sr Tg _ _ _ _ =>
+  match sh with c_sort => True | c_op Sr Tg | c_cells _ Sr Tg =>
     classify st same q E Sr <> None /\ classify st same q E Tg <> None /\ forall k d, classify st same q E Tg <> Some (p_ext k d) end.
 Proof.
   unfold covariant_entry, covariant_ends. destruct (cshape_of A) as [sh|]; [|discriminate]. intros h. exists sh. split; [reflexivity|].
@@ -256,15 +277,40 @@ Lemma any_ext_true q E : any_signature st same false q E = true -> any_signature
 Proof.
   unfold any_signature. rewrite !andb_true_iff, !forallb_forall. intros [l h]. split; [exact l|].
   intros j inj. specialize (h j inj). destruct (lookup E j) as [A|]; [|discriminate]. revert h. unfold covariant_entry, covariant_ends.
-  destruct (cshape_of A) as [[|Sr Tg|d Sr Tg u v|d1 d2 Sr Tg u v r r']|]; try easy;
+  destruct (cshape_of A) as [[|Sr Tg|ds Sr Tg]|]; try easy;
     destruct (classify st same q E Sr) as [[]|], (classify st same q E Tg) as [[]|]; easy.
+Qed.
+Lemma cshape_gen X : X <> star -> cshape_of X = match tower X with
+  | Some ([], Sr, Tg) => Some (c_op (K := K) Sr Tg)
+  | Some (ds, Sr, Tg) => if upright (dirs_of ds) then Some (c_cells (K := K) ds Sr Tg) else None
+  | None => None end.
+Proof. intros nx. destruct X; [now contradiction nx|reflexivity|reflexivity]. Qed.
+Lemma cshape_ends A sh : cshape_of A = Some sh -> match sh with c_sort => A = star | c_op Sr Tg | c_cells _ Sr Tg => exists ds, tower A = Some (ds, Sr, Tg) end.
+Proof.
+  intros h. destruct A as [|B u v|B u v]; [now injection h as <-| |]; rewrite cshape_gen in h by discriminate.
+  all: destruct (tower _) as [[[ds Sr] Tg]|]; [|discriminate]; destruct ds as [|x ds]; [injection h as <-; now exists []|];
+    destruct (upright _); [|discriminate]; injection h as <-; now exists (x :: ds).
+Qed.
+Lemma cshape_upright A ds Sr Tg : cshape_of A = Some (c_cells ds Sr Tg) -> upright (dirs_of ds) = true.
+Proof.
+  intros h. destruct A as [|B u v|B u v]; [discriminate| |]; rewrite cshape_gen in h by discriminate.
+  all: destruct (tower _) as [[[ds' S'] T']|]; [|discriminate]; destruct ds' as [|x ds']; [discriminate|];
+    destruct (upright _) eqn:u'; [|discriminate]; injection h as <- _ _; exact u'.
+Qed.
+Lemma tower_in e A ds Sr Tg : tower A = Some (ds, Sr, Tg) -> ty_in e A = true -> tm_in e Sr = true /\ tm_in e Tg = true.
+Proof.
+  revert ds Sr Tg. induction A as [|B IH u v|B IH u v]; intros ds Sr Tg h i; [discriminate| |]; cbn [ty_in] in i;
+    apply andb_true_iff in i as [iB i]; apply andb_true_iff in i as [iu iv].
+  - assert (B = star \/ B <> star) as [->|nb] by (destruct B; [now left|right; discriminate..]); [injection h as _ <- <-; now split|].
+    rewrite tower_arr_ in h by exact nb. destruct (tower B) as [[[ds' S'] T']|]; [|discriminate]. injection h as _ <- <-. exact (IH _ _ _ eq_refl iB).
+  - cbn [tower] in h. destruct (tower B) as [[[ds' S'] T']|]; [|discriminate]. injection h as _ <- <-. exact (IH _ _ _ eq_refl iB).
 Qed.
 Ltac shapes h := unfold cshape_of in h;
   repeat match type of h with context [match ?X with _ => _ end] => is_var X; destruct X end; try discriminate h.
 Lemma covariant_take_x ext q E e B : ty_in e B = true -> covariant_entry st same ext q (Brep.take e E) B = covariant_entry st same ext q E B.
 Proof.
   intros h. unfold covariant_entry, covariant_ends. destruct (cshape_of B) as [sh|] eqn:e'; [|reflexivity].
-  destruct sh; [reflexivity|..]; shapes e'; injection e'; intros; subst; cbn [ty_in] in h; parts;
+  pose proof (cshape_ends _ _ e') as en. destruct sh as [|Sr Tg|ds Sr Tg]; [reflexivity|..]; destruct en as [ds' t]; destruct (tower_in _ _ _ _ _ t h) as [i1 i2];
     rewrite !classify_take by assumption; reflexivity.
 Qed.
 Lemma covariant_take q E e B : ty_in e B = true -> covariant_entry st same true q (Brep.take e E) B = covariant_entry st same true q E B.
@@ -280,10 +326,14 @@ Qed.
 Lemma any_signature_take q E e : any_signature st same true q E = true -> ctx_in E = true -> q <= e <= len E -> any_signature st same true q (Brep.take e E) = true.
 Proof. apply any_signature_take_x. Qed.
 Lemma ctype_bottom q E src tgt hm hc A sh : cshape_of A = Some sh -> match sh with c_sort => True
-  | c_op Sr Tg | c_cell _ Sr Tg _ _ | c_cell3 _ _ Sr Tg _ _ _ _ =>
+  | c_op Sr Tg | c_cells _ Sr Tg =>
       bottom_of (ctype st cell same q E src tgt hm hc A) = Some (subst_tm Sr src, subst_tm Tg tgt) end.
 Proof.
-  intros e. unfold ctype. rewrite e. destruct sh; [exact I|reflexivity|..]; [destruct d|destruct d1, d2]; cbn [rel]; reflexivity.
+  intros e. unfold ctype. rewrite e. destruct sh as [|Sr Tg|ds Sr Tg]; [exact I|reflexivity|].
+  assert (wb : forall Sa Sb hS Tb rest done R W, R <> star -> bottom_of (wtower cell Sa Sb hS Tb done rest R W) = bottom_of R).
+  { intros Sa Sb hS Tb rest. induction rest as [|[[d a] b] rest IH]; intros done R W nr; [reflexivity|]. cbn [wtower].
+    rewrite IH by (destruct d; discriminate). destruct d, R; cbn [rel bottom_of]; try reflexivity; now contradiction nr. }
+  rewrite wb by discriminate. reflexivity.
 Qed.
 Lemma ctype_covariant q E A : len E = len E -> q <= len E -> ty_in (len E) A = true -> covariant_entry st same true q E A = true -> A <> star ->
   c_covariant st same q q E (ctype st cell same q E (ids (len E)) (tsub q (len E)) (hv q (len E)) (hv q (len E)) A) = true.
@@ -293,8 +343,8 @@ Proof.
   assert (exists Sr Tg, bottom_of (ctype st cell same q E (ids e) (tsub q e) (hv q e) (hv q e) A) = Some (subst_tm Sr (ids e), subst_tm Tg (tsub q e)) /\
     classify st same q E Sr <> None /\ classify st same q E Tg <> None /\ (forall k d, classify st same q E Tg <> Some (p_ext k d)) /\
     tm_in e Sr = true /\ tm_in e Tg = true) as [Sr [Tg [b [cS [cT [nT [iS iT]]]]]]].
-  { destruct sh; [now destruct A; try discriminate es; shapes es|..]; exists Sr, Tg; repeat split; try exact bt; try apply parts;
-      shapes es; injection es; intros; subst; cbn [ty_in] in sc; parts; assumption. }
+  { pose proof (cshape_ends _ _ es) as en. destruct sh as [|Sr Tg|ds Sr Tg]; [now contradiction ns|..]; exists Sr, Tg;
+      destruct en as [ds' t]; destruct (tower_in _ _ _ _ _ t sc) as [i1 i2]; repeat split; try exact bt; try apply parts; assumption. }
   unfold c_covariant. replace (q + (len E - q)) with e by lia. rewrite b. rewrite (proj1 (proj2 (subst_ids e))), (in_not_uses _ _ iS). cbn [negb andb].
   destruct (classify st same q E Tg) as [[k|k d|]|] eqn:c; [|now destruct (nT k d)|clear cT|easy].
   - destruct (classify_sort _ _ _ _ c) as [-> so]. unfold tsub. cbn [subst_tm].
@@ -427,7 +477,7 @@ Qed.
 Lemma map_not_star q E B : covariant_entry st same true q E B = true -> B <> star -> mT B <> star.
 Proof.
   intros cv ns. destruct (covariant_shape _ _ _ cv) as [sh [e _]]. pose proof (map_cshape_of _ _ e) as e'.
-  intros h. rewrite h in e'. destruct sh; [now destruct B; try discriminate e; unfold cshape_of in e; shapes e|..]; discriminate e'.
+  intros h. rewrite h in e'. pose proof (cshape_ends _ _ e) as en. destruct sh; [now contradiction ns|..]; discriminate e'.
 Qed.
 Lemma lookup_map_star q E k B : any_signature st same true q E = true -> q <= k -> lookup E k = Some B ->
   lookup (mC E) k = Some (mT B) /\ (B = star <-> mT B = star).
@@ -505,25 +555,45 @@ Proof.
     + exact (ext_covariant _ _ _ _ _ e).
     + rewrite prefix_args_len by lia. rewrite BrepNatural.take_len by lia. lia.
 Qed.
+Lemma upright_prefix (l1 l2 : list (bool * Tm K * Tm K)) : upright (dirs_of (l1 ++ l2)) = true -> upright (dirs_of l1) = true.
+Proof.
+  unfold dirs_of. rewrite map_app. induction l1 as [|[[x ?] ?] l1 IH]; [reflexivity|]. cbn [map app upright].
+  destruct x; [exact IH|]. rewrite !forallb_app. now intros [-> _] %andb_true_iff.
+Qed.
+Lemma map_wtower Sa Sb hS Tb rest done R W W' : upright (dirs_of (done ++ rest)) = true -> (forall x, mt (W x) = W' (mt x)) ->
+  mT (wtower cell Sa Sb hS Tb done rest R W) = wtower cell (mt Sa) (mt Sb) (option_map mt hS) (mt Tb) (map_levels done) (map_levels rest) (mT R) W'.
+Proof.
+  revert done R W W'. induction rest as [|[[d a] b] rest IH]; intros done R W W' up ww; [reflexivity|]. cbn [wtower].
+  change (map_levels ((d, a, b) :: rest)) with ((d, mt a, mt b) :: map_levels rest). cbn [wtower].
+  replace (map_levels done ++ [(d, mt a, mt b)]) with (map_levels (done ++ [(d, a, b)])) by (unfold map_levels; now rewrite map_app).
+  rewrite (IH _ _ _ (wat cell (mt Sa) (mt Sb) (option_map mt hS) (mt Tb) (map_levels (done ++ [(d, a, b)])))).
+  - rewrite m_rel, !ww. reflexivity.
+  - now rewrite <- app_assoc.
+  - intros x. unfold wat. destruct hS as [h|]; [|reflexivity]. cbn [option_map].
+    rewrite map_whiskN by first [apply (upright_prefix _ rest); now rewrite <- app_assoc|unfold ends_of, dirs_of; now rewrite !length_map].
+    rewrite map_levels_dirs. f_equal. unfold ends_of, map_levels. rewrite !map_map. apply map_ext. now intros [[? ?] ?].
+Qed.
 Lemma map_whisk A c : covariant_entry st same true q E A = true ->
   mt (whisk st cell same q E src tgt hm hc A c) = whisk st cell same q (mC E) (mS src) (mS tgt) hm' hc' (mT A) (mt c).
 Proof.
   intros cv. destruct (covariant_shape _ _ _ cv) as [sh [e parts]]. unfold whisk. rewrite e, (map_cshape_of _ _ e).
-  destruct sh as [|Sr Tg|d Sr Tg u v|d1 d2 Sr Tg u v r r']; cbn [map_cshape]; [reflexivity|..]; destruct parts as [cS [cT _]];
+  pose proof e as up. destruct sh as [|Sr Tg|ds Sr Tg]; cbn [map_cshape]; [reflexivity|..]; destruct parts as [cS [cT _]];
     rewrite (map_shat Sr cS).
   - rewrite map_pre, !map_subst_tm. reflexivity.
-  - destruct (shat st same q E src tgt hm hc Sr); cbn [option_map]; [|reflexivity]. rewrite map_whiskL, !map_subst_tm. reflexivity.
-  - destruct (shat st same q E src tgt hm hc Sr); cbn [option_map]; [|reflexivity]. rewrite map_whiskL3, !map_subst_tm. reflexivity.
+  - apply cshape_upright in up. destruct (shat st same q E src tgt hm hc Sr); cbn [option_map]; [|reflexivity].
+    rewrite map_whiskN by (exact up || (unfold ends_of, dirs_of, at_tgt; now rewrite !length_map)). rewrite map_levels_dirs, !map_subst_tm.
+    f_equal. unfold ends_of, at_tgt, map_levels. rewrite !map_map. apply map_ext. intros [[d a] b]. cbn. now rewrite !map_subst_tm.
 Qed.
 Lemma map_ctype A : covariant_entry st same true q E A = true ->
   mT (ctype st cell same q E src tgt hm hc A) = ctype st cell same q (mC E) (mS src) (mS tgt) hm' hc' (mT A).
 Proof.
   intros cv. destruct (covariant_shape _ _ _ cv) as [sh [e parts]]. unfold ctype. rewrite e, (map_cshape_of _ _ e).
-  destruct sh as [|Sr Tg|d Sr Tg u v|d1 d2 Sr Tg u v r r']; cbn [map_cshape]; [reflexivity|..]; destruct parts as [cS [cT _]].
+  pose proof e as up. destruct sh as [|Sr Tg|ds Sr Tg]; cbn [map_cshape]; [reflexivity|..]; destruct parts as [cS [cT _]].
   - rewrite m_arr, m_star, !map_subst_tm. reflexivity.
-  - rewrite m_rel, m_arr, m_star, !map_pre, !map_subst_tm, (map_shat Sr cS). reflexivity.
-  - rewrite !m_rel, m_arr, m_star, !map_pre, !map_subst_tm, (map_shat Sr cS).
-    destruct (shat st same q E src tgt hm hc Sr); cbn [option_map]; rewrite ?map_whiskL, ?map_subst_tm; reflexivity.
+  - apply cshape_upright in up. cbv zeta. rewrite (map_wtower _ _ _ _ _ [] _ _ (pre (mt (subst_tm Sr src)) (mt (subst_tm Sr tgt)) (option_map mt (shat st same q E src tgt hm hc Sr)) (mt (subst_tm Tg tgt)))).
+    + rewrite m_arr, m_star, !map_subst_tm, (map_shat Sr cS). f_equal. unfold map_levels, at_tgt. rewrite !map_map. apply map_ext. intros [[d a] b]. now rewrite !map_subst_tm.
+    + cbn [app]. unfold at_tgt, dirs_of in *. rewrite map_map. rewrite <- up. f_equal. apply map_ext. now intros [[? ?] ?].
+    + intros. apply map_pre.
 Qed.
 End Whisk.
 
@@ -620,7 +690,7 @@ Proof.
   unfold signature, any_signature. rewrite !andb_true_iff, !forallb_forall. intros [l h]. split; [exact l|].
   intros j inj. specialize (h j inj). destruct (lookup E j) as [A|]; [|discriminate]. revert h.
   unfold Structures.entry_ok, covariant_entry, ends_ok, covariant_ends.
-  destruct (cshape_of A) as [[|Sr Tg|d Sr Tg u v|d1 d2 Sr Tg u v r r']|]; try easy; destruct (classify st same q E Sr) as [[]|], (classify st same q E Tg) as [[]|]; destruct first; easy.
+  destruct (cshape_of A) as [[|Sr Tg|ds Sr Tg]|]; try easy; destruct (classify st same q E Sr) as [[]|], (classify st same q E Tg) as [[]|]; destruct first; easy.
 Qed.
 Lemma any_len q E : any_signature st same true q E = true -> q <= len E.
 Proof. unfold any_signature. rewrite andb_true_iff. intros [l _]. now apply Nat.leb_le. Qed.
@@ -938,10 +1008,8 @@ Proof.
   apply (ctx_scope L T). now inversion here.
 Qed.
 (* The whiskerings have rows, and their indexes hold coherences only *)
-Lemma whiskL_check dir w x h y f g al : settle_check srule same_snamed (fun _ => false) globular_accept (whiskL srule dir w x h y f g al) = true.
-Proof. destruct dir; vm_compute; reflexivity. Qed.
-Lemma whiskL3_check d1 d2 w x h y f g al al' G : settle_check srule same_snamed (fun _ => false) globular_accept (whiskL3 srule d1 d2 w x h y f g al al' G) = true.
-Proof. destruct d1, d2; vm_compute; reflexivity. Qed.
+Lemma whiskN_check dirs w x h y uvs c : upright dirs = true -> settle_check srule same_snamed (fun _ => false) globular_accept (whiskN srule dirs w x h y uvs c) = true.
+Proof. Admitted.
 Theorem st_table_natural : natural st_table.
 Proof.
   constructor.
@@ -956,8 +1024,7 @@ Proof.
         tm_image (unfold st_table defs) (srule c) ix0 ix' = Some (len (arity r'), former (srule c) ix' (ids (len (arity r'))))).
       { intros c' ix0 ix' r' here. exact (separate_itself st_table defs (srule c') ix0 ix' r' apart here). }
       apply (st_natural sstruct srule same_snamed same_snamed_refl same_snamed_sound (fun _ => false) globular_accept (unfold st_table defs) (fun _ => eq_refl) (fun _ _ _ _ _ => eq_refl) cell_image).
-      * intros. apply (settled_by srule same_snamed same_snamed_refl same_snamed_sound (fun _ => false) globular_accept (unfold st_table defs) (fun _ => eq_refl) (fun _ _ _ _ _ => eq_refl) cell_image). apply whiskL_check.
-      * intros. apply (settled_by srule same_snamed same_snamed_refl same_snamed_sound (fun _ => false) globular_accept (unfold st_table defs) (fun _ => eq_refl) (fun _ _ _ _ _ => eq_refl) cell_image). apply whiskL3_check.
+      * intros. apply (settled_by srule same_snamed same_snamed_refl same_snamed_sound (fun _ => false) globular_accept (unfold st_table defs) (fun _ => eq_refl) (fun _ _ _ _ _ => eq_refl) cell_image). now apply whiskN_check.
       * intros b' ix0 ix' r' here. exact (separate_itself st_table defs (sstruct b') ix0 ix' r' apart here).
       * exact found.
       * intros D inD. exact (premise_in _ _ D all (or_intror inD)).

@@ -264,6 +264,12 @@ Fixpoint wlvl (dirs : list bool) (k : nat) : Ty K * (Tm K -> Tm K) := match k wi
 Definition whiskN (dirs : list bool) (w x h y : Tm K) (uvs : list (Tm K * Tm K)) (c : Tm K) : Tm K :=
   coh_ cell (wctx dirs) (fst (wlvl dirs (length dirs))) (sb ([w; x; h; y] ++ flat_map (fun '(u, v) => [u; v]) uvs ++ [c])).
 
+(* The levels of a tower: their directions, their ends, and the ends moved along τ *)
+Definition dirs_of (ds : list (bool * Tm K * Tm K)) : list bool := map (fun '(d, _, _) => d) ds.
+Definition ends_of (ds : list (bool * Tm K * Tm K)) : list (Tm K * Tm K) := map (fun '(_, u, v) => (u, v)) ds.
+Definition at_tgt (tgt : Sub K) (ds : list (bool * Tm K * Tm K)) : list (bool * Tm K * Tm K) :=
+  map (fun '(d, u, v) => (d, subst_tm u tgt, subst_tm v tgt)) ds.
+
 Definition mk_row ps ar res : row K := {| premises := ps; arity := ar; result := res |}.
 
 (* S(h) ; c for c : A[tgt], where A is the type of an entry of E and hm k is the map at
@@ -296,31 +302,27 @@ Definition whisk q E (src tgt : Sub K) (hm hc : nat -> Tm K) (A : Ty K) (c : Tm 
       pre (subst_tm Sr src) (subst_tm Sr tgt) (shat q E src tgt hm hc Sr) (subst_tm Tg tgt) c
   | Some (c_cells ds Sr Tg) =>
       match shat q E src tgt hm hc Sr with
-      | Some h => whiskN (map (fun '(d, _, _) => d) ds) (subst_tm Sr src) (subst_tm Sr tgt) h (subst_tm Tg tgt)
-                    (map (fun '(_, u, v) => (subst_tm u tgt, subst_tm v tgt)) ds) c
+      | Some h => whiskN (dirs_of ds) (subst_tm Sr src) (subst_tm Sr tgt) h (subst_tm Tg tgt) (ends_of (at_tgt tgt ds)) c
       | None => c
       end
   | _ => c
   end.
 (* Its type C: the sources are over σ (src), the target over τ (tgt) *)
+(* The whiskering by h at the levels done so far; nothing over Γ *)
+Definition wat (Sa Sb : Tm K) (hS : option (Tm K)) (Tb : Tm K) (done : list (bool * Tm K * Tm K)) (x : Tm K) : Tm K :=
+  match hS with Some h => whiskN (dirs_of done) Sa Sb h Tb (ends_of done) x | None => x end.
+(* Level by level: the type R so far, the whiskering W at it, and the levels done *)
+Fixpoint wtower (Sa Sb : Tm K) (hS : option (Tm K)) (Tb : Tm K) (done rest : list (bool * Tm K * Tm K)) (R : Ty K) (W : Tm K -> Tm K) : Ty K :=
+  match rest with
+  | [] => R
+  | (d, u, v) :: rest => wtower Sa Sb hS Tb (done ++ [(d, u, v)]) rest (rel d R (W u) (W v)) (wat Sa Sb hS Tb (done ++ [(d, u, v)]))
+  end.
 Definition ctype q E (src tgt : Sub K) (hm hc : nat -> Tm K) (A : Ty K) : Ty K :=
   let ends Sr Tg := (subst_tm Sr src, subst_tm Sr tgt, shat q E src tgt hm hc Sr, subst_tm Tg tgt) in
   match cshape_of A with
   | Some (c_op Sr Tg) => arr star (subst_tm Sr src) (subst_tm Tg tgt)
   | Some (c_cells ds Sr Tg) =>
-      let '(Sa, Sb, hS, Tb) := ends Sr Tg in
-      (* level by level: the type so far, the whiskering at it, and the levels done *)
-      let fix go (done : list (bool * Tm K * Tm K)) (rest : list (bool * Tm K * Tm K)) (R : Ty K) (W : Tm K -> Tm K) : Ty K :=
-        match rest with
-        | [] => R
-        | (d, u, v) :: rest =>
-            let u' := subst_tm u tgt in let v' := subst_tm v tgt in
-            let done := done ++ [(d, u', v')] in
-            let W' := match hS with
-              | Some h => fun x => whiskN (map (fun '(d, _, _) => d) done) Sa Sb h Tb (map (fun '(_, u, v) => (u, v)) done) x
-              | None => fun x => x end in
-            go done rest (rel d R (W u') (W v')) W' end in
-      go [] ds (arr star Sa Tb) (pre Sa Sb hS Tb)
+      let '(Sa, Sb, hS, Tb) := ends Sr Tg in wtower Sa Sb hS Tb [] (at_tgt tgt ds) (arr star Sa Tb) (pre Sa Sb hS Tb)
   | _ => star
   end.
 

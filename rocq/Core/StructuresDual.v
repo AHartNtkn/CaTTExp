@@ -100,24 +100,65 @@ Qed.
 (* Shapes of entries: D keeps the shape and swaps the ends of cells of
    dimension ≥ 2 exactly where [reverse] says *)
 Definition swap_if (b : bool) (u v : Tm K) : Tm K * Tm K := if b then (v, u) else (u, v).
+(* Level i of a tower is a cell of dimension i + 1, whose ends D swaps when it reverses
+   that dimension *)
+Fixpoint r_levels (i : nat) (ds : list (bool * Tm K * Tm K)) : list (bool * Tm K * Tm K) := match ds with
+  | [] => [] | (d, u, v) :: ds => (let '(u', v') := swap_if (reverse m (S i)) (mt u) (mt v) in (d, u', v')) :: r_levels (S i) ds end.
 Definition r_cshape (sh : cshape) : cshape := match sh with
   | c_sort => c_sort | c_op Sr Tg => c_op (mt Sr) (mt Tg)
-  | c_cell d Sr Tg u v => let '(u', v') := swap_if (reverse m 1) (mt u) (mt v) in c_cell d (mt Sr) (mt Tg) u' v'
-  | c_cell3 d1 d2 Sr Tg u v r r' => let '(u', v') := swap_if (reverse m 1) (mt u) (mt v) in
-      let '(r1, r1') := swap_if (reverse m 2) (mt r) (mt r') in c_cell3 d1 d2 (mt Sr) (mt Tg) u' v' r1 r1' end.
+  | c_cells ds Sr Tg => c_cells (r_levels 0 ds) (mt Sr) (mt Tg) end.
+Lemma r_levels_app i ds x : r_levels i (ds ++ [x]) = r_levels i ds ++ r_levels (i + length ds) [x].
+Proof. revert i. induction ds as [|[[d u] v] ds IH]; intros i; cbn [app r_levels length]; [now rewrite Nat.add_0_r|]. rewrite IH. now replace (S i + length ds) with (i + S (length ds)) by lia. Qed.
+Lemma r_levels_dirs i ds : map (fun '(d, _, _) => d) (r_levels i ds) = map (fun '(d, _, _) => d) ds.
+Proof. revert i. induction ds as [|[[d u] v] ds IH]; intros i; cbn; [reflexivity|]. destruct (reverse m (S i)); cbn; now rewrite IH. Qed.
+Lemma Ty_eq_star (B : Ty K) : {B = star} + {B <> star}.
+Proof. destruct B; [now left|right; discriminate|right; discriminate]. Qed.
+Lemma tower_arr (B : Ty K) u v : B <> star -> tower (arr B u v) = option_map (fun '(ds, Sr, Tg) => (ds ++ [(true, u, v)], Sr, Tg)) (tower B).
+Proof. destruct B; [intros h; now contradiction h|reflexivity|reflexivity]. Qed.
+Lemma tower_eqv (B : Ty K) u v : tower (eqv B u v) = option_map (fun '(ds, Sr, Tg) => (ds ++ [(false, u, v)], Sr, Tg)) (tower B).
+Proof. reflexivity. Qed.
+Lemma tower_dim A ds Sr Tg : tower A = Some (ds, Sr, Tg) -> dim A = S (length ds).
+Proof.
+  revert ds Sr Tg. induction A as [|B IH u v|B IH u v]; intros ds Sr Tg h; [discriminate| |].
+  - destruct (Ty_eq_star B) as [->|nb]; [now injection h as <- _ _|]. rewrite (tower_arr _ _ _ nb) in h.
+    destruct (tower B) as [[[ds' S'] T']|]; [|discriminate]. injection h as <- _ _. cbn [dim]. rewrite (IH ds' S' T' eq_refl), length_app. cbn. lia.
+  - rewrite tower_eqv in h. destruct (tower B) as [[[ds' S'] T']|]; [|discriminate]. injection h as <- _ _. cbn [dim]. rewrite (IH ds' S' T' eq_refl), length_app. cbn. lia.
+Qed.
+Lemma m_not_star (B : Ty K) : B <> star -> mT B <> star.
+Proof. destruct B as [|B t u|B t u]; [intros h; now contradiction h| |]; intros _ e; cbn [map_ty] in e; unfold directed, directed_eqv in e; destruct (reverse m (dim B)); discriminate e. Qed.
+Lemma r_tower A ds Sr Tg : tower A = Some (ds, Sr, Tg) -> tower (mT A) = Some (r_levels 0 ds, mt Sr, mt Tg).
+Proof.
+  revert ds Sr Tg. induction A as [|B IH u v|B IH u v]; intros ds Sr Tg h; [discriminate| |].
+  - destruct (Ty_eq_star B) as [->|nb].
+    + injection h as <- <- <-. cbn [map_ty dim]. unfold directed. rewrite rev0. reflexivity.
+    + rewrite (tower_arr _ _ _ nb) in h. destruct (tower B) as [[[ds' S'] T']|] eqn:t; [|discriminate]. injection h as <- <- <-.
+      change (mT (arr B u v)) with (directed (reverse m (dim B)) (mT B) (mt u) (mt v)). rewrite (tower_dim _ _ _ _ t), r_levels_app, Nat.add_0_l. cbn [r_levels].
+      unfold directed. destruct (reverse m (S (length ds'))); cbn [swap_if]; rewrite (tower_arr _ _ _ (m_not_star _ nb)), (IH ds' S' T' eq_refl); reflexivity.
+  - rewrite tower_eqv in h. destruct (tower B) as [[[ds' S'] T']|] eqn:t; [|discriminate]. injection h as <- <- <-.
+    change (mT (eqv B u v)) with (directed_eqv (reverse m (dim B)) (mT B) (mt u) (mt v)). rewrite (tower_dim _ _ _ _ t), r_levels_app, Nat.add_0_l. cbn [r_levels].
+    unfold directed_eqv. destruct (reverse m (S (length ds'))); cbn [swap_if]; rewrite tower_eqv, (IH ds' S' T' eq_refl); reflexivity.
+Qed.
 Lemma r_cshape_of A sh : cshape_of A = Some sh -> cshape_of (mT A) = Some (r_cshape sh).
 Proof.
-  intros h. unfold cshape_of in h.
-  repeat match type of h with context [match ?X with _ => _ end] => is_var X; destruct X end; try discriminate h;
-  injection h as <-; cbn [map_ty dim r_cshape swap_if]; unfold directed, directed_eqv; rewrite ?rev0;
-  destruct (reverse m 1), (reverse m 2); reflexivity.
+  intros h. destruct (Ty_eq_star A) as [->|na]; [now injection h as <-|].
+  assert (gen : forall X, X <> star -> cshape_of X = match tower X with
+      | Some ([], Sr, Tg) => Some (c_op (K := K) Sr Tg)
+      | Some (ds, Sr, Tg) => if upright (map (fun '(d, _, _) => d) ds) then Some (c_cells (K := K) ds Sr Tg) else None
+      | None => None end) by (intros X nx; destruct X; [now destruct nx|reflexivity|reflexivity]).
+  rewrite (gen A na) in h. rewrite (gen _ (m_not_star _ na)).
+  destruct (tower A) as [[[ds Sr] Tg]|] eqn:t; [|discriminate]. rewrite (r_tower _ _ _ _ t).
+  destruct ds as [|x ds]; [now injection h as <-|]. destruct x as [[d a] b]. cbn [r_levels].
+  assert (rl : r_levels 0 ((d, a, b) :: ds) = (let '(u', v') := swap_if (reverse m 1) (mt a) (mt b) in (d, u', v')) :: r_levels 1 ds) by reflexivity.
+  destruct (swap_if (reverse m 1) (mt a) (mt b)) as [a' b'].
+  pose proof (r_levels_dirs 0 ((d, a, b) :: ds)) as dirs. rewrite rl in dirs. rewrite dirs.
+  destruct (upright _); [|discriminate]. injection h as <-. cbn [r_cshape]. now rewrite rl.
 Qed.
 (* The checks read only the ends Sr, Tg of the shape, which D maps as terms *)
 Lemma r_entry_ok first q E A : Structures.entry_ok st same first q E A = true -> Structures.entry_ok st same first q (mC E) (mT A) = true.
 Proof.
   unfold Structures.entry_ok, ends_ok. destruct (cshape_of A) as [sh|] eqn:e; [|discriminate]. rewrite (r_cshape_of _ _ e). pose proof (r_classify q E) as rc.
-  destruct sh; cbn [r_cshape]; destruct (reverse m 1), (reverse m 2); cbn [swap_if]; try reflexivity; destruct (classify st same q E Sr) eqn:c1; try discriminate;
-    destruct (classify st same q E Tg) eqn:c2; try discriminate; pose proof (rc _ _ c1) as k1; pose proof (rc _ _ c2) as k2; rewrite ?k1, ?k2; exact (fun x => x).
+  destruct sh as [|Sr Tg|ds Sr Tg]; cbn [r_cshape]; try reflexivity; destruct (classify st same q E Sr) eqn:c1; try discriminate;
+    destruct (classify st same q E Tg) eqn:c2; try (destruct p; discriminate); try discriminate; pose proof (rc _ _ c1) as k1; pose proof (rc _ _ c2) as k2; rewrite ?k1, ?k2; exact (fun x => x).
 Qed.
 Theorem r_signature first q E : signature st same first q E = true -> signature st same first q (mC E) = true.
 Proof.
@@ -127,8 +168,8 @@ Qed.
 Lemma r_covariant_entry q E A : covariant_entry st same true q E A = true -> covariant_entry st same true q (mC E) (mT A) = true.
 Proof.
   unfold covariant_entry, covariant_ends. destruct (cshape_of A) as [sh|] eqn:e; [|discriminate]. rewrite (r_cshape_of _ _ e). pose proof (r_classify q E) as rc.
-  destruct sh; cbn [r_cshape]; destruct (reverse m 1), (reverse m 2); cbn [swap_if]; try reflexivity; destruct (classify st same q E Sr) eqn:c1; try discriminate;
-    destruct (classify st same q E Tg) eqn:c2; try (destruct p; discriminate); pose proof (rc _ _ c1) as k1; pose proof (rc _ _ c2) as k2; rewrite ?k1, ?k2; exact (fun x => x).
+  destruct sh as [|Sr Tg|ds Sr Tg]; cbn [r_cshape]; try reflexivity; destruct (classify st same q E Sr) eqn:c1; try discriminate;
+    destruct (classify st same q E Tg) eqn:c2; try (destruct p; discriminate); try discriminate; pose proof (rc _ _ c1) as k1; pose proof (rc _ _ c2) as k2; rewrite ?k1, ?k2; exact (fun x => x).
 Qed.
 Theorem r_any_signature q E : any_signature st same true q E = true -> any_signature st same true q (mC E) = true.
 Proof.

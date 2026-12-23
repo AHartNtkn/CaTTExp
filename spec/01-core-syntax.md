@@ -123,6 +123,8 @@ A pasting context is a context that presents a globular pasting diagram, listed 
 
 **Semantics.** A pasting context Γ presents a pasting diagram, i.e. an object of Joyal's Θ. In a strict ω-category, Γ presents the free strict ω-category ν(λΓ) (Steiner), whose cells are determined by their supports (chapter 2, §2.2).
 
+**Planar pasting contexts.** Chapter 8, §8.1 adds a second kind: a planar tree of multimaps, each vertex a globular pasting context of multimaps with its cells in one gap. A pasting context of this section is the tree in which every vertex has one input: a chain ΣΘ₁ ∨ … ∨ ΣΘₙ, each Θᵢ a vertex. So there is one notion of pasting context, and Γ ⊢ps covers both (`notes/one-pasting-rule.md`).
+
 **Status.** Agda-checked: the judgments `CaTTExp.Pasting`; tree construction `CaTTExp.PastingTrees` (`psOf`); deterministic decision `CaTTExp.PastingCheck`. **Source:** `notes/agda-sketch-findings.md`; Finster–Mimram, *A type-theoretical definition of weak ω-categories* (LICS 2017).
 
 ## 1.4 The coherence rule
@@ -135,7 +137,7 @@ A pasting context is a context that presents a globular pasting diagram, listed 
 
 **Side condition.** `SC(Δ, t →_A u)` is a decidable predicate that sees **only** the coherence's own pasting context Δ and its type. It never looks at Γ or σ. This is what makes substitution admissible for every choice of SC (§1.5).
 
-The kernel's side condition is the lax one of chapter 2. For reference, plain CaTT's is:
+The kernel's side condition is the lax one of chapter 2, read over a planar tree as in chapter 8, §8.1, when Δ is one. The rule is the general form of chapter 3, §3.2, of which the rule above is the case with nothing contracted. For reference, plain CaTT's is:
 
 ```
 (full coherence)   Var(t : A) = Var(Δ) = Var(u : A)

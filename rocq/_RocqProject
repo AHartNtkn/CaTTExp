@@ -227,6 +227,9 @@ Core/FillersExamples.v
 Core/Shared.v
 Core/SharedProduce.v
 Core/SharedExamples.v
+DesUnits.v
 Core/Contract.v
 Core/ContractInduction.v
+Core/ContractShapes.v
+Core/InductionEvery.v
 Core/ContractExamples.v

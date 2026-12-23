@@ -359,6 +359,14 @@ proof = "notes/descent-from-algebras.md"
 # ---------------------------------------------------------------- descent as operations (sheet §11)
 
 [[rule]]
+name = "universal-≡"
+proof = "notes/universality-from-last-structures.md"
+[rule.uses]
+"lift" = "So maps X → Π_Z are pairs (q, e), and cells of type ≡ between them are pairs of such cells."
+"unit" = "it holds for cells of type ≡ too, by uniqueness in both rules."
+"tr-lift" = "by transport along the invertible cell from A ⊗ {0} (j at that point)"
+
+[[rule]]
 name = "DESC"
 proof = "notes/what-could-still-go.md"
 [rule.uses]
@@ -386,6 +394,6 @@ proof = "notes/lost-results-triage.md"
 name = "Proposition B"
 proof = "notes/lost-results-still-wanted.md"
 [rule.uses]
-"universal" = { in = "notes/descent-comparison-form.md", quote = "Its input here is (universal)⁻ at ≡: pullback along [I, S] → S, which is cartesian over the source, preserves this pushout." }
+"universal-≡" = { in = "notes/descent-comparison-form.md", quote = "Its input here is (universal)⁻ at ≡: pullback along [I, S] → S, which is cartesian over the source, preserves this pushout." }
 "lift" = "So they give α_P."
 "coh" = "The unit and associativity cells are glued in the same way."

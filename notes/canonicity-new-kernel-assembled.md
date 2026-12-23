@@ -52,12 +52,12 @@ The kernel has these rules:
 | Descent rows (D1–D3), including any two fibrations and Fib⁻ via X ↓ p | `canonicity-descent-and-image.md` §1, §11.2 | read (§5.3; review §4b) |
 | K1: G commutes with Core, over the inductive C | `canonicity-descent-and-image.md` §2.2 | read (§5.3); needs S105 (f) |
 | (full), (img), (gen) | §11.5 | read (review §4b) |
-| *Slot:* (cells), if set B is adopted | §13 | argued (CCB), unread |
+| *Slot:* (img) and (cells) in the form of `ad-hoc-primitives.md` §2.4, with Cell(X) a last structure | §§13, 13.1 | argued (CCB), unread |
 | Limits with linear entries, \|W\| and W ×_G A | §8, §11.4 | read (§5.4; review §4b) |
 | Universal structures (a): BREP, INIT | R7, §7 | checked (S104); §7 read (§5.4) |
 | Universal structures (b), first structures | §9.1, §10 | read (review PR 3077) |
 | Universal structures (b), last structures in Gl, without K2 | §9.1, §10.4 | read (review §§1–2) |
-| Apex clause for last structures with source parameters | §9.1 | **unread**, owner "Settle chapter 8's multimap judgment" |
+| Apex clause for last structures with source parameters | §9.1 | read by "Settle chapter 8's multimap judgment": right, once *product* is corrected to *pullback over U_{E(a)}* (written in) |
 | Last structures exist in C, with entries that are cells | `ad-hoc-primitives.md` §2.3, item 4 | read for `lim` targets; owner of that note for the rest |
 | (nat) true in C at last structures | `reviews/first-or-last-structure-check-2026-12-23.md` | read |
 | (nat-β) determines nat, at every dimension | §10.2–10.3 | read (review §3; and independently by "Review the conservativity reduction proof") |
@@ -76,7 +76,7 @@ The kernel has these rules:
 ### 0.5 Open, with owners
 
 1. The restatement of Lemma P_𝒞 for the coherence rule: Lemma OTS with the conjugate by p(u) ≡ p(y), and comp as (coh-β). Owner: CCB.
-2. The apex clause of §9.1, read. Owner: "Settle chapter 8's multimap judgment".
+2. ~~The apex clause of §9.1, read.~~ Read, corrected (pullback).
 3. (DESC-tr) Theorem 4 and `directed-classifier.md`, read. Owner: "Review the checker's new features".
 4. The check of O §§1–4. Owner: "Prove the whole kernel sound".
 5. Rule texts: "at every dimension" for (nat) and (nat-β), and "contracts" with object edges. Owner: "Make the kernel uniform in CaTT style".
@@ -505,7 +505,7 @@ No lax map is ever glued, and the generality "any two fibrations" is what lets F
 **(nat) at sign − in Gl.** (nat) is interpreted in Gl if Theorem R holds in Gl^J for this former. Theorem R needs the span translation and the row in Gl^J.
 - *The graph of a structure morphism h : σ → τ* is the span σ ←1– σ –h→ τ. It is a structure at J, since any functor S or T sends a graph to the graph of S(h) or T(h). This is (B5) as at sign +.
 - *Vertex and transition clause, when the parameters of the source stand still.* The vertex clause is U_r. The transition clause is [τ_* υ_r] : U_r → U_{r′}, as for Core in §8, with the morphism cell as its transition cell.
-- *The apex clause, which is new.* A parameter E in a source, such as step : E × X → X for automata, makes U_Σ contravariant in E. A transition of E then gives no map of the last structures. At an apex a of J, the last structure in Fun(J, Gl) is the limit, over a's outgoing transitions, of the last structures of the targets, each restricted along the transition of E. For a span this is the product of the two restrictions. This is the Reynolds-arrow clause, as for residuals (§32's (B2), restated), and it holds syntactically, since it uses only limits and the two lifts.
+- *The apex clause, which is new.* A parameter E in a source, such as step : E × X → X for automata, makes U_Σ contravariant in E. A transition of E then gives no map of the last structures. At an apex a of J, the last structure in Fun(J, Gl) is the limit over a/J of the targets' last structures, each restricted along E's transition into **the apex's own last structure U_{E(a)}, which is itself in the diagram**. For a span a → r, a → r′ this is the **pullback** U_{E(r)} ×_{U_{E(a)}} U_{E(r′)}, not the product. *(Corrected after the reading by "Settle chapter 8's multimap judgment".)* A plain product is not a structure at the apex: with E = 1 and bit streams, a pair (s, s′) with s ≠ s′ has no output at a. The restriction maps are lifts, by (lift) of U_{E(r)} with its structure restricted along E(a → r). The pullback exists syntactically through ×_G, and uniqueness is componentwise. This is the Reynolds-arrow clause, as for residuals (§32's (B2), restated), and it holds syntactically, since it uses only limits and the two lifts.
 - With these three clauses, Theorem R's induction goes through for this former as it does for residuals.
 
 **Conditions, and what is false if they fail.**
@@ -836,3 +836,21 @@ So by the review's simplification, the terminal object exists. Terminality is ch
 **What it adds to the inputs.** Only (cells) in the inductive C. K1 is used as for (img) and (gen). If set B is adopted, the (full) row of §11.5 becomes rows for (img) and (cells), and (gen) is a theorem (Proposition 1 there), so it adds no row.
 
 **Nothing is false.** The step that could have failed is step 5. If the glued premise had said something only about glued cells whose syntactic part is a numeral instance, and missed some semantic cells, (cells) would fail in Gl. It does not, because every semantic n-cell of X_C lies over some closed syntactic n-cell through x, and K → H is an equivalence.
+
+### 13.1 The final form, with Cell(X) (`ad-hoc-primitives.md` §2.4)
+
+The rule is (cells) : f : X → Y, Inv(Cell(f)) ⟹ Inv(f), with Cell(X) := last (W; q : |W| → ℕ, e : |W| ×_ℕ D → X), the groupoid of all cells.
+
+**Cell(X) is a last structure, so the glued one is not componentwise. That does not get in the way.**
+- *The glued Cell(X).* It is (P_X, Cell(X_syn), x), with P_X the last C-structure over G(Cell(X_syn)), across the glued parameters ℕ, D and X (§§10.4, 12). Its structure map P_X → G(Cell(X_syn)) need not be invertible. G(Cell(X_syn)) is countable, while the semantic cells of X_C need not be.
+- *P_X is nevertheless the semantic Cell(X_C).* A point of P_X is a semantic n ∈ ℕ_C and a semantic n-cell u of X_C, together with a closed point p of Cell(X_syn) lying over them.
+  - By Cell's own universal property at W = ⊤ (|⊤| = ⊤), closed points of Cell(X_syn) are pairs: a closed term m : ℕ, and a closed map D_m → X_syn. This is the syntactic (lift) with Lemma U, and no canonicity is used.
+  - So over a given (n, u) the choices of p form a singleton: m := the numeral n, and the cell is x ∘ u read as a closed n-cell, as in step 5 of §13.
+  - Hence the forgetful map P_X → Cell_C(X_C) is an equivalence.
+- *The premise.* The C-part of Inv(Cell(f)) is then an equivalence Cell_C(X_C) → Cell_C(Y_C), the semantic groupoid of all cells. (cells) in C gives Inv(f_C), and the syntactic part gives Inv(f_syn). Inv in Gl is componentwise, and its cell is determined by O8. ∎
+
+**So the row holds for the final form.** It uses no grading by numerals: ℕ_C enters only as the C-part of q, and every semantic n is the value of the numeral n.
+
+**(img) in the final form** is the R6b row: Img(g) is a first structure and componentwise, the core is componentwise by K1, and the result has Inv type. Unchanged.
+
+**(gen) and (full)** become theorems, so they add no row.

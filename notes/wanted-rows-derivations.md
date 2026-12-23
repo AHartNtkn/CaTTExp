@@ -11,8 +11,7 @@
 | Families by recursion on ℕ | **Yes** when the step is positive, as for Aⁿ (§1). For other steps, such as E ↦ functions from E to Bool, **not derivable**, by a countermodel |
 | A right adjoint from a universal arrow at each object | **Yes** (§3), given (F⁺) of §2 |
 | An object is an n-category if its homs are (n−1)-categories | **Yes** (§4), given (F⁺) |
-| The object of finite sets; BAut(F) for a set F | **Yes** (§5), with no truncation and no (J2) |
-| BAut(F) for an n-type F, n ≥ 1 | n = 1: **Yes** (§6). n ≥ 2: the same for each numeral n, by a finite signature whose cells I describe but have not written out |
+| The object of finite sets; BAut(F) for **every** groupoid F | **Yes** (§5), with no truncation, no coherence of actions and no (J2) |
 | The (∞,k)-core, k ≥ 2 | **Yes**, for every k (§7) |
 | Yoneda; Kan extension | `yoneda-kan-and-quotients.md` |
 
@@ -96,63 +95,55 @@ So the definition by homs over the core gives the usual one, and the wanted row 
 
 The converse holds too: restrict to the core. This closes the open filler statement of `core-and-points-operations.md` §2A.
 
-## 5. Finite sets, and BAut(F) for a set F
+## 5. Finite sets, and BAut(F) for every groupoid F
 
-Let F be a set and G := Iso(F, F). G is a set. The construction is that of `descent-and-what-it-gives.md` §4.10, with "x is related to a" replaced by "an isomorphism from F to the fibre at x". It replaces `universe-classifiers.md` Theorem A, whose proof used descent along a truncation.
+Let F be a groupoid of any truncation level, and G := Iso(F, F). The construction is that of `descent-and-what-it-gives.md` §4.10, with "x is related to a" replaced by "an isomorphism from F to the fibre at x". It is the join construction, with the classifier and its family built together as one initial model.
 
-**The signature.** Sorts X over ℕ, and T and E over X with sets as fibres. Read T_n(x) as Iso(F, E_n(x)). For every n:
+*An earlier version* had an operation t·h, for the action of G, in the signature. That needs coherence cells up to the level of F, and it stopped at 1-types. The operation is not needed: the condition "t′ is t ∘ h" can be a parameter of the relation, stated through the family E.
+
+**The signature.** Sorts X over ℕ, and T and E over X. Read T_n(x) as Iso(F, E_n(x)). For every n:
 - j : ⊤ → X_n and i : X_n → X_{n+1};
-- ρ : G → T_n and ε : F → E_n, both over j; i_T and i_E over i;
-- operations t·h in T_n(x), for h in G, and t(a) in E_n(x), for a in F, both given on generators:
-  ρ(k)·h ≡ ρ(k h), i_T(t)·h ≡ i_T(t·h), ρ(k)(a) ≡ ε(k a), i_T(t)(a) ≡ i_E(t(a));
-- for t in T_n(x), a cell g_t : j ≡ i x in X_{n+1};
-- over g_t: ρ(h) ≡ i_T(t·h) and ε(a) ≡ i_E(t(a)).
+- ε : F → E_n over j, and i_E : E_n → E_{n+1} over i;
+- ρ : G → T_n over j, and i_T : T_n → T_{n+1} over i;
+- evaluation: t(a) in E_n(x), for t in T_n(x) and a in F, with ρ(h)(a) ≡ ε(h a) and i_T(t)(a) ≡ i_E(t(a));
+- for t in T_n(x), a cell g_t : j ≡ i x in X_{n+1}, and over it τ_{t,a} : ε(a) ≡ i_E(t(a));
+- for t, t′ in T_n(x), h in G and **w : t′(–) ≡ t(h –)**, a cell σ : ρ(h) ≡ i_T(t′) over g_t;
+- a relation χ : evaluating σ at a gives τ_{t, h a} followed by w_a, up to the two laws of evaluation.
 
-> **Claim, for every n.** (a) t·1 ≡ t, (t·h)·k ≡ t·(h k), and (t·h)(a) ≡ t(h a). (b) h ↦ t·h is an equivalence G → T_n(x), and a ↦ t(a) an equivalence F → E_n(x). (c) ρ : G → T_n(j) and ε : F → E_n(j) are equivalences.
+The sources are limits of the sorts. The cell w is a cell between maps F → E_n(x), with F fixed, so its object is a cotensor of the sort E. So the signature is of the ordinary kind.
 
-*Proof by induction,* with the locus made in stages, as in the check of §3.10.
-- *n = 0.* X₀ = ⊤, T₀ = G, E₀ = F.
-- *n + 1.* X_{n+1} is X_n with a new point, glued along T_n. Glue a family over it by (DESC-po): T_n on X_n and G at the new point, with the equivalence h ↦ t·h of (b) at t. Likewise E_n and F, with a ↦ t(a). The two operations are defined on the pieces. They agree over the glue by (t·h)·k ≡ t·(h k) and (t·h)(a) ≡ t(h a). The fibres are sets, so no further coherence is asked. The result has the universal property of (T_{n+1}, E_{n+1}). (a), (b) and (c) hold on both pieces. ∎
+> **Claim, for every n.** For t in T_n(x) the map t(–) : F → E_n(x) is an equivalence, and T_n(x) → Iso(F, E_n(x)), t ↦ t(–), is an equivalence.
+
+*Proof by induction.* The claim is a property, so it is a locus in ℕ. The locus is made in two stages, one for each part.
+- *n = 0.* X₀ = ⊤, E₀ = F, T₀ = G.
+- *n + 1.*
+  1. From recursion alone, X_{n+1} is X_n with a new point, glued along T_n by g.
+  2. Glue E′ over X_{n+1} from E_n on X_n and F at the new point, along the equivalence t(–) at t. A map out of E′ is (i_E, ε) with τ. So E_{n+1} ≃ E′.
+  3. Glue T′ from T_n on X_n and G at the new point. At t the glue G → T_n(x) sends h to the t′ with t′(–) ≡ t(h –). It exists and is an equivalence by the claim at n.
+  4. A map out of T′ is a pair (i_T, ρ) with a cell for each (t, h). By the claim at n, (t, h) and (t, t′, h, w) are the same data. So the cell is σ, and T_{n+1} ≃ T′.
+  5. Evaluation on T_{n+1} is a map out of T′ × F. It is given by its values on ρ and i_T and its cell over σ. That cell is χ. Nothing more is asked, whatever the level of F.
+  6. The claim at n + 1 holds on X_n by the claim at n, and at the new point since T and E are G and F there. The points of X_{n+1} where it holds are a locus, monic over X_{n+1}, that contains both pieces. So it is everything. ∎
 
 **The classifier.** Let B be the sequential colimit of the X_n, with T and El glued from the T_n and E_n.
-1. *(j ≡ y) ≃ T(y) over B.* B is a groupoid, by recursion into its core. T is the free family on ρ(1) over j: this is H4 of the check, with T_n in place of its T_n, ℕ in place of A × ℕ, and T_n → ℕ → T_{n+1}, t ↦ ρ(1). The cell over g_t at h = 1 says that this composite is i_T.
-2. *T(y) ≃ Iso(F, El_y)* by t ↦ t(–). The locus of the y where this holds is monic over B and contains j, by (c). So each X_n maps to it, and so does B.
-3. *El is univalent:* (y ≡ y′) → Iso(El_y, El_{y′}) is an equivalence. At y = j it is 1 with 2. The locus of the y where it holds is again all of B.
-4. *B is connected:* the locus for any property that holds at j is all of B.
+1. *B is a groupoid,* by recursion into its core.
+2. *T(y) ≃ Iso(F, El_y),* since it holds on each X_n.
+3. *(j ≡ y) ≃ T(y) over B.* By descent, a map T → F′ over B is a map out of coeq(1, i_T) on ⊔ T_n. The cell σ at t′ = t, h = 1, w = refl says that i_T is the composite T_n → ⊤ → T_{n+1}, t ↦ ρ(1). As in §4.10 of `descent-and-what-it-gives.md`, the coequaliser is that of 1 and succ on ℕ, which is ⊤. So T is the free family on ρ(1) over j. Lemma 1 there gives the claim.
+4. *B is connected:* the locus of a property that holds at j is all of B, since each X_n maps to it.
+5. *El is univalent:* (y ≡ y′) → Iso(El_y, El_{y′}) is an equivalence. At y = j it is 3 with 2, and by 4 it holds for all y.
 
 > **Theorem 4.** Let I be a groupoid. Maps I → B are the same as families E → I such that ‖Iso_I(F, E)‖₋₁ over I is I, by pullback of El.
 
-*Proof.* Given E, let Cl → I be the object of pairs of y in B and an isomorphism E_i ≅ El_y. It is a limit with entries of shape F. By 3 it is monic over I. An isomorphism F ≅ E_i gives a point of Cl over i. So Iso_I(F, E) → Cl, and since Cl is monic, I ≃ ‖Iso_I(F, E)‖₋₁ → Cl. So Cl ≃ I, and I → B is its projection. It is unique because Cl → I is an equivalence. ∎
+*Proof.* This is Theorem A′ of `universe-classifiers-higher.md`. Given E, let Cl → I be the object of pairs of y in B and an isomorphism E_i ≅ El_y. It is a limit with entries of shape F. By 5 it is monic over I. An isomorphism F ≅ E_i gives a point of Cl over i. So Iso_I(F, E) → Cl, and since Cl is monic, I ≃ ‖Iso_I(F, E)‖₋₁ → Cl. So Cl ≃ I, and I → B is its projection. It is unique because Cl → I is an equivalence. ∎
 
-**Finite sets.** Everything above works over a groupoid of parameters K, for a family F → K with sets as fibres. Take K = ℕ and F = Fin, the family with n elements over n. The result is ∐ₙ BAut(Fin n). A map from I to it is a family over I with a map I → ℕ whose value is the number of elements. That number is determined by the family, since Fin n ≅ Fin m implies n = m, by induction. ∎
+**Finite sets.** Everything above works over a groupoid of parameters K, for a family F → K of groupoids. Take K = ℕ and F = Fin, the family with n elements over n. The result is ∐ₙ BAut(Fin n). A map from I to it is a family over I with a map I → ℕ whose value is the number of elements. That number is determined by the family, since Fin n ≅ Fin m implies n = m, by induction. ∎
 
-*What it uses:* (DESC-po), recursion, (F), and truncations as initial models. It uses no truncation of B, no (DESC-tr), and no estimate about joins (J2).
+*What it uses:* (DESC-po), recursion, (F), and the propositional truncation in the statement.
 
-## 6. BAut(F) for a type F that is not a set
+*Why this does not contradict §1.* The recursion E ↦ (E → Bool) has a step that uses functions **out of** E. Here Iso(F, E_n) is only the *result* of the Claim. The signature has functions F → E_n into the sort, which are allowed.
 
-The construction of §5 fails at one place. To define T_{n+1}, the operation t·h must be associative. For a set that is one equation, part of the Claim. For a 1-type it is a cell, and then its pentagon is the equation. So the action has to be part of the signature up to the level where it becomes an equation.
+## 6. Descent along a truncation
 
-**F a 1-type.** G := Iso(F, F) is a 1-type. Its composition is associative by coherence cells of the kernel, with their pentagon. The fibres of T and E are now 1-types. Add to the signature of §5, for t in T_n(x):
-- cells a_{t,h,k} : (t·h)·k ≡ t·(h k) and e_{t,h,b} : (t·h)(b) ≡ t(h b), given on the generators ρ(l) and i_T(t) by the ones of G and by those of stage n;
-- over the glue σ_{t,h} : ρ(h) ≡ i_T(t·h), two relations. One says that σ_{t,h}·k is σ_{t, hk}, up to a_{t,h,k}. The other says that evaluating σ_{t,h} at b is the glue of E at h b, up to e_{t,h,b}.
-
-> **Claim.** As in §5, with (a) replaced by: a satisfies the pentagon, and a and e are compatible.
-
-*The induction step.* Glue T_{n+1} from T_n and G along h ↦ t·h, as before.
-1. The operation t·h is defined on the pieces, and a_{t,h,k} makes it agree over the glue.
-2. The cell a is defined on the pieces. Over the glue it has to agree in one way more, and that is the pentagon at t, h, k, l, which holds at stage n.
-3. The pentagon at stage n + 1 holds on both pieces. Over the glue nothing is asked, since the fibres are 1-types. The same steps give E and e.
-4. A map from the glued family to another model is a map on both pieces with a cell over σ. The two relations are exactly what makes it respect the operations. So the glued family has the universal property. ∎
-
-*The unit is not needed in the signature.* The map t ↦ t·1 is an equivalence, by (b), and it is idempotent by a. So it is joined to the identity, naturally in t. This is what step 1 of "The classifier" uses.
-
-Steps 1–4 of "The classifier" and Theorem 4 hold with no change. So **BAut(F) classifies for every 1-type F.** Examples: groupoids merely equivalent to a given one.
-
-**F an n-type, n ≥ 2.** The same with the coherence cells of an action by j = 2, …, n + 1 letters as entries, and the one with n + 2 letters as the equation. For each numeral n this is a finite list.
-
-> **What is missing.** One uniform text for these cells, and the induction step for general n. I expect the entry for j letters to need exactly the cell for j + 1 letters over the glue, as in steps 1 and 2.
-
-(DESC-trunc) of `yoneda-kan-and-quotients.md` §1 would give the result for all n through finite joins. It would be a new assumption, and the row can be reached without it at n ≤ 1. So I do not propose it.
+(DESC-trunc) of `yoneda-kan-and-quotients.md` §1 was wanted for effective quotients and for BAut(F). Neither uses it now. I know of no other row that does.
 
 ## 7. The (∞,k)-core
 
@@ -177,6 +168,5 @@ Then the equaliser E of two extensions |W|_k → Y has [Dᵏ, E] → [Dᵏ⁺¹,
 | (F⁺): soundness, and its wording with the condition on sources of `core-and-points-operations.md` §2C | reader requested from the coordinator |
 | Theorem 1, step 2, and Corollary 2 | the same |
 | §3, step 3; §4, the case n = −1 | the same |
-| §5 and §6: the induction, and that the signatures are legal | the same |
+| §5: the induction, and that the signature is legal | the same |
 | §7: step 2 of Lemma 0ₖ | the same |
-| §6: the uniform signature for n ≥ 2 | this thread |

@@ -151,6 +151,8 @@ D is the first structure, so there is a map φ : D → Y over ℕ. This is the r
 
 ## 8. Lemma G, and disks without a side
 
+> **Decided 2026-12-23:** none of the options of §§8.3 and 9.3. `cubes-in-place-of-disks.md` derives (cells) and (img) at the other side without Lemma G, through the family of cubes, which has no side. The sheet states the assumption with cubes. "No family without a side" in §8.2 holds for disks only.
+
 *After `reviews/lemma-r-mirror-disks-check-2026-12-23.md`, which found that Lemma R needs Lemma G. At the coordinator's request both of its routes are tried here, and they are judged by whether the sheet gets simpler. Argument level, unread.*
 
 **Result.** Neither route closes. Lemma G is the statement that the two suspensions commute. (arrow) gives it at points, and every attempt for a variable input comes back to the same exchange. A family of disks over ℕ without a side cannot be written with the present formers. What does close the question is the treatment (effective) already has: state (cells) and (img) at either side. That makes the sheet simpler, at the same price as for (effective).

@@ -171,7 +171,7 @@ T := μ( X over Y;   d : (Core(C_k Y), ⟦Dᵏ⟧ ▸ X) over ev;   π₁ ≡ π
 ```
 The second entry makes X → Y monic. A map from an (∞,k)-category to Y factors through T, by (cells) at T_W → W and initiality. What is not proved is that the cells of T above dimension k are invertible. That is the same step that `k-core-theorem.md` does by computing homs.
 
-**Update.** The proof does not carry over, since it tests at generic points. `k-core-by-classifier.md` has a new proof for the present rules, read (`reviews/k-core-by-classifier-check-2026-12-23.md`). It does not cover a last signature whose carrier has the datum and also stands in a target, or one with several carriers. I searched the notes and the spec and found no use of either.
+**Update.** The proof does not carry over, since it tests at generic points. `k-core-by-classifier.md` has a new proof for the present rules, read (`reviews/k-core-by-classifier-check-2026-12-23.md`). It does not cover a last signature whose carrier has the datum and also stands in a target, or one with several carriers. I searched the notes and the spec and found no use of either. The datum over a base, for a carrier of a last signature, is not used and would be unsound (§4.1 there).
 
 ## 5. Tests
 

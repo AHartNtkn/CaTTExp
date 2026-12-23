@@ -147,7 +147,7 @@ In both cases the value at a coherence head h is a chosen cell over the shape at
   - *Tagged:* they involve the lower generators m_x, which are never substituted. The distributors and interchangers of §1 are of this kind.
   - *h-local:* coherences of index cells alone.
 - So (N′_S) holds, with the same proof as (N′) in PR 2432.
-- *To check:* the one-whiskered-layer decomposition in Tr_n(Q; c) for index dimension ≥ 3. It is a statement about free Steiner ω-categories; the loop-free basis should give it (Steiner 2004, §2).
+- *Proved since [argued, unread]: `layer-decomposition.md` (2026-12-23), in every index dimension.* *It was to check:* the one-whiskered-layer decomposition in Tr_n(Q; c) for index dimension ≥ 3. It is a statement about free Steiner ω-categories; the loop-free basis should give it (Steiner 2004, §2).
 
 **Spec fix.** Spec §5.4.2's (LF) paragraph calls H_{Q,B,l} "the Tr_n decorations". They are coTr_n's. In L, coTr_n is chosen directly, so (LF) applies to it left-first, as for Tr_n. The O-image clause should name **Cocone only**. Proposition C needs one deterministic convention per shape either way, so nothing else changes. *Fixed with this note.*
 

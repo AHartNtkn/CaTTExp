@@ -3,7 +3,6 @@
    data is the mapped row (Core/Definitions.v, [natural]). *)
 From Stdlib Require Import Arith.PeanoNat Bool.Bool Lists.List Lia.
 From CaTTExp Require Import Core.Syntax Core.Typing Core.Subst Core.Cells Core.CellsTyped Core.Pure Core.Maps Core.CellsNatural Core.Contract Core.ContractInduction.
-From CaTTExp Require Core.Cones.
 Import ListNotations.
 
 Section Lists.
@@ -277,7 +276,7 @@ Proof.
       apply andb_true_iff in h as [h1 h]; apply andb_true_iff in h as [h2 h3]; [rewrite map_arr|rewrite map_eqv];
       now rewrite (typed_ty _ _ a h1), (typed_tm _ _ _ b h2), (typed_tm _ _ _ c h3).
   - destruct d as [|G D A t u s pas pc pt side wd ty args|G k ix r s found all args]; [reflexivity|..].
-    + cbn [mixed_tm_with]. intros h. destruct (Cones.straight_deep m kept_ to_coherence) as [fty [_ [cx _]]].
+    + cbn [mixed_tm_with]. intros h. destruct (straight_deep m kept_ to_coherence) as [fty [_ [cx _]]].
       pose proof (deep_ok_ctx T D wd pc) as dc. pose proof (deep_ok_ty T D _ ty pt) as dt.
       change (coh_image m D (arr A t u) (map_ctx m D) (map_ty m (arr A t u)) (map_sub m s) = coh D (arr A t u) s). rewrite to_coherence, (cx D dc), (fty _ dt), (typed_sub _ _ _ args h). reflexivity.
     + cbn [mixed_tm_with]. unfold is_plain. intros h. apply andb_true_iff in h as [n h]. apply orb_true_iff in n as [n|n].

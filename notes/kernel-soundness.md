@@ -2753,7 +2753,42 @@ A kernel object 𝔼 has an arrow ι : ⟦D¹⟧ → 𝔼. `t inv` means that t 
 - *Canonicity in Gl.* Gl needs a glued 𝔼 with property (2). The glued 𝔼 is (syntactic 𝔼, C's 𝔼, s). (2) in Gl says that a glued arrow extends along ι exactly when both components do, with a contractible space of extensions. On the syntactic side, the extension is the given ê. On the displayed side it is an extension in C, which exists exactly when the displayed cell is an equivalence. That is §39.6's lemma, now needed for 𝔼 itself, and it is what Part I's marked realization provides: 𝓛N must send syntactic 𝔼 to C's walking equivalence. So (B) moves Part I's marked realization into the realization of one object. This is no simpler, because the realization of a free model with one object whose universal property is stated by fully faithful restriction is the same step as realizing the marked cells. It is also no harder.
 - *What it gains.* FULL at the profile `inv` becomes a cotensor: Full(Hom(x, y); p inv) ≃ maps 𝔼 → X over the end points. The k-cores become cotensors with Σ-iterates of 𝔼, so the `grpd_k` datum and row 54 could be stated through cotensors. Canonicity at these formers is the cotensor row.
 
-**Verdict.** Both kernels are sound in C and D, given (No Inv templates) for (A) and the absence of a presentation of 𝔼 for (B). Canonicity is easy for (A), being the property row and §53.1. For (B) it needs one realization fact, about 𝔼, which today's Part I already supplies at the marked cells. On the model side there is no reason to prefer marks to either. The decision rests on the rule side, which that thread is comparing.
+### 55.3 (C) A second cell type t ≡ u, with no mark judgment [added 2026-12-23]
+
+*The design.* Beside the directed cells there is a sort a ≡ b of invertible cells at every dimension, with:
+- refl;
+- cylinder induction as the eliminator, with comp as a cell and no β;
+- a coercion |c| : a → b;
+- one introduction rule. From t : a → b, s : b → a, λ : t ; s ≡ 1 and ρ : s ; t ≡ 1, it gives c : a ≡ b with d : |c| ≡ t.
+
+"t invertible" means that some c and d : |c| ≡ t exist. Contexts may declare variables c : a ≡ b.
+
+**Soundness in D and C.** Interpret a ≡ b as the core of Hom(a, b): the invertible cells, with |·| the inclusion. Then:
+- refl is the identity.
+- Cylinder induction is induction on the based path space of the core. That is H6b, which says an invertible cell is a path in the space of cells. It holds in C, which is complete at every level, and in D.
+- The introduction rule asks for λ and ρ as ≡-cells, which the model reads as genuine invertible cells. So |c| is invertible in C by the bi-inverse lemma, and in D as well.
+- A variable c : a ≡ b is a point of the core, and so a genuine equivalence in C.
+
+There is no tower source. Every closed ≡-term is built from refl, finite introduction data, variables, ind and formers, and nothing concludes ≡ by coinduction. So **(C) is sound in C and in D with no side condition.** That is the state that (No Inv templates) reaches for the present kernel.
+
+**Is ≡ in the gluing the space of invertible cells?** Yes, given one condition. The condition is the same as for the present marks, made explicit here.
+- The marked gluing is over the marked syntax, so its paths are the marked equivalences and not every equivalence of the unmarked realization. Part I's realization inverts the cells of D, where D := {t | some c, d with d : |c| ≡ t}. The marked core of Gl is then the pairs (syntactic cell in D, displayed equivalence over it).
+- **Glued ≡ is that marked core,** with syntactic side the ≡-terms, if D is **saturated**. Saturation means that a cell with two-sided inverse data up to D-cells is in D. This is required, because in a non-saturated marking inv-intro is unsound (§38, item 3, the walking isomorphism). In (C) the introduction rule is exactly saturation, applied to ≡-data. 2-out-of-6 follows from it with composition.
+- If D were not saturated, glued ≡ would be smaller than the marked core. Then the based space Σ_b (a ≡ b) would not be the based path space, and cylinder induction in Gl would fail. So the introduction rule is needed, and not only convenient.
+- **Cylinder induction in Gl** is §46.3 steps 2–4 with E_δ := Σ_b (a ≡ b):
+  - The syntactic side is contractible by cylinder induction itself. This is a derivation in the syntax, so it is not circular (R1 there).
+  - The displayed side is a based path space of C's core.
+  - The comparison e ≈_c e′ is not needed, because ≡ is the path type and has no evidence of its own to compare.
+- **Two terms c, c′ : a ≡ b with the same |c|** need no extra rule. Contractibility of Σ_b joins (b, c) and (b, c′) as points of Σ_b. The design should still say whether ≡-cells between ≡-cells are defined to be |c| ≡ |c′| one level up. In the models they are, because the core's paths are the invertible 2-cells. If that is a separate sort, the models still interpret it that way, but the kernel would need a rule identifying the two. I recommend making it a definition.
+
+**Contexts that declare variables of type ≡.**
+- *Semantically:* the variable is a point of the core, so a ≡ b over (a, b) must be a fibration. It is one in C and D, since the core of the hom is fibred over the end points. In Gl it is a right map, being the marked core over the glued pair.
+- *In the realization:* a context (a, b, c : a ≡ b) is the free model on one ≡-variable. Its realization 𝓛N must be the walking equivalence of C. That is what Part I's marked realization already does for a variable marked `inv`. So nothing new is needed. The caution of §55.2 applies as well: no rule may identify this context with a coinductive presentation, and none does.
+- *Canonicity at a closed c : a ≡ b:* c is joined to an introduction form. Its inverse and λ, ρ come from cylinder induction on c (motive b ↦ b → a, and so on), and cylinder induction joins c to intro(|c|, …). So canonicity for ≡ is derivable syntactically, and Gl is needed only for the directed formers, as now.
+
+**Verdict on (C).** Soundness in C and D is the easiest of the three designs: no side condition, and no tower source to exclude. Canonicity is the marked gluing with D := the image of |·|. The one thing to check is that D is saturated, and the introduction rule supplies it. Compared with (A), (C) moves the evidence into a path type with an eliminator, so S92 and the comparison ≈ disappear. Compared with (B), it needs no object 𝔼, because the walking equivalence enters only as the realization of an ≡-variable, as it does today for an `inv` variable.
+
+**Verdict (A, B).** Both kernels are sound in C and D, given (No Inv templates) for (A) and the absence of a presentation of 𝔼 for (B). (C) is in §55.3. Canonicity is easy for (A), being the property row and §53.1. For (B) it needs one realization fact, about 𝔼, which today's Part I already supplies at the marked cells. On the model side there is no reason to prefer marks to either. The decision rests on the rule side, which that thread is comparing.
 
 ## 56. Row: (FIB-coind), coinduction for the fibration marks [checked independently, 2026-12-23, argument level, `reviews/fib-coind-check-2026-12-23.md`]
 
@@ -2790,3 +2825,20 @@ For `reviews/slot-coh-package-second-reading-2026-12-23.md` §3, last paragraph.
 - §39.6 for the `inv` entries.
 
 No model structure on Gl's pairs is used. That Gl is not presentable is irrelevant, because nothing is solved for in Gl: the syntactic side is fixed, the displayed side is a lift along s, and the only solving happens in 𝒱.
+
+## 58. Does canonicity still need the span translation, and so (SLOT-coh⊗)? [in-house, 2026-12-23, argument level, unchecked]
+
+**Answer: at J = pt no, at J ≠ pt yes.** So (SLOT-coh⊗) can leave once Claim H of `hr-without-a-rule.md` holds, and not before. The marked gluing alone does not cover chapter 8 inside binder bodies.
+
+- **Without binders, J = pt.** Canonicity of a closed term needs its glued value at a point only. There the (SLOT-coh) head is §52 item 3 with §57, and the only rule it reads is (SLOT-coh). The response's INIT avoids any apex (§34.2). So for terms whose (SLOT-coh) heads occur outside every binder body, neither the translation nor (SLOT-coh⊗) is used.
+- **Where J ≠ pt is needed.** Theorem R in Gl^J is used when a body is evaluated at a diagram of glued models whose legs are arbitrary strong maps:
+  - BREP's legs and BREP-β (§34.2, still on the translation);
+  - ind under a binder (§46.3 step 5, R3);
+  - FULL as an end over j/J inside a body (§47.1 item 1).
+- **Why the syntactic component must be syntax.** Gl's syntactic side is 𝓕̂, the syntax up to derivable cells. It is not presentable, so a value there is a term. At J = [1], the syntactic component of a head h is h₀, h₁ and a square S_h. For a cell-valued (SLOT-coh) head that square is the (HR) cell, a term over Cyl(Π) = Π ⊗ [1]. The legs of the cylinder are components of a strong map, which are directed and not `inv`. So (CYL-ind) cannot supply the square, because it transports only along `inv` cylinders. What is needed is naturality of a coherence along a directed cylinder, as a term, which is exactly (SLOT-coh⊗) at Π ⊗ [1].
+- **The alternatives, and why each falls short:**
+  - *A presentable syntactic side* (presheaves on 𝓕): Yoneda preserves limits but not colimits, ⊗ or INIT, so the glued formers would not agree with the syntax at closed points.
+  - *The direct transpose for BREP* (§34.2): it needs the upstairs part of a glued body to be natural in the bound model, which is the same naturality one step later.
+  - *Restricting binder bodies to terms without (SLOT-coh) heads:* this is sound but loses chapter 8 under binders.
+  - *Claim H* (`hr-without-a-rule.md` §3): the translation builds HR_h from base heads, as a meta-operation in the style of arXiv:2501.11620. **This is the route that removes the rule.** It is done there at the smallest case, and posed in general in `conjectures/outbox/slot-coherence-admissible.md`.
+- **Consequence for §57.** §57 step 3 reads "the syntactic component is k[τ] itself". At J ≠ pt that component is k[τ]↑, and it uses HR_k. So §57 at J ≠ pt also rests on (SLOT-coh⊗) or Claim H, as the second reading's line "(SLOT-coh⊗): the same with P_{Π⊗K}" already implied.

@@ -587,11 +587,17 @@ proves = "**C1′** (the gap-marked tensor → A × W inv)."
 none = "It holds for all A and W."
 
 [[rule]]
-name = "a′"
-read = "2f8437d00a0e"
-proof = "notes/marks-soundness.md"
-proves = "(κ_n : C/⟦Dⁿ⟧ → lim_{(Dⁿ)°}(const C) inv)"
-none = "It holds for all n and C."
+name = "CEN"
+read = "8548ee8cdb55"
+proof = "notes/residual-beta-gap.md"
+proves = "soundness is Theorem A plus (Q)"
+where = ["**(CEN)** (spec §8.0 item 3, adopted 2026-12-23 in place of the former clause (a′))."]
+conditions = [
+  { proof = "fully invertible, at any gap, counts as the cell entry", rule = "a fully invertible cell between multimaps counts as a cell entry at any gap" },
+  { proof = "runs on the node part **together with these entries**", rule = "The pasting test includes these entries" },
+  { proof = "A head may be placed at any gap g′", rule = "an `inv` head may be placed at any gap" },
+  { proof = "A directed cell, or a cell whose boundary has a directed cell", rule = "directed cells are refused" },
+]
 
 [[rule]]
 name = "declared"

@@ -65,9 +65,9 @@ Proof.
   assert (good : checks K T 40 G unitor ends = true) by (vm_compute; reflexivity).
   destruct (checks_sound K T 40 G unitor ends good) as [g t].
   pose proof (clause_plain K T (fun _ _ _ => False) E.rule_ (typed_with K T comparable surface) (approx K T surface comparable) false G
-    (labels_for (refl_ E.rule_) G) (E.e (v 0) (v 1)) (snd (join 0 (refl_cell x) c)) (snd c)) as clause.
-  destruct (contraction E.rule_ G (labels_for (refl_ E.rule_) G)) as [[[G0 k] keep]|] eqn:here; [|vm_compute in here; discriminate].
-  assert (form : unitor = former (E.rule_ plain_name) (index G (labels_for (refl_ E.rule_) G) ends G0 (subst_ty ends k) keep) (ids 5)).
+    (E.e (v 0) (v 1)) (snd (join 0 (refl_cell x) c)) (snd c)) as clause.
+  destruct (contraction E.rule_ all G) as [[[G0 k] keep]|] eqn:here; [|vm_compute in here; discriminate].
+  assert (form : unitor = former (E.rule_ plain_name) (index G ends G0 (subst_ty ends k) keep) (ids 5)).
   { unfold unitor, coh_, coherence. unfold contraction in here. now rewrite here. }
   specialize (clause G0 (subst_ty ends k) keep (ids 5)). cbv zeta in clause. rewrite form in *.
   specialize (clause (inhabits g) (inhabits t) same eq_refl).

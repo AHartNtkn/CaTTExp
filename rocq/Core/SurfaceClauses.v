@@ -174,7 +174,7 @@ Inductive clauses (typed : Ctx K -> Tm K -> Ty K -> Prop) (rel : Ctx K -> Ty K -
 (* (ii) for the coherence rule over contexts with entries of type ≡, first form. The
    context contracts by κ, so l ≈ r gives l[κ] ≈ r[κ], and the condition on the pattern
    follows from the one on the ends. *)
-| clause_plain b D ls A l r G0 A0 keep s : let k := index D ls (between b A l r) G0 A0 keep in inhabited (ok_ctx K T D) ->
+| clause_plain b D A l r G0 A0 keep s : let k := index D (between b A l r) G0 A0 keep in inhabited (ok_ctx K T D) ->
     in_T D (former (rule plain_name) k (ids (len D))) (between b A l r) -> rel D A l r -> sub_len s = len D ->
     clauses typed rel (former (rule plain_name) k s) (trivial b A l s)
 (* (ii) for the second form, through the pattern (P, B). The ends of the pattern are
@@ -196,7 +196,7 @@ Qed.
 Lemma clauses_mono (typed typed' : Ctx K -> Tm K -> Ty K -> Prop) (rel rel' : Ctx K -> Ty K -> Tm K -> Tm K -> Prop) t u : (forall G t A, typed G t A -> typed' G t A) -> (forall G A t u, rel G A t u -> rel' G A t u) ->
   clauses typed rel t u -> clauses typed' rel' t u.
 Proof.
-  intros one two [G c d s e size|D A l r s x e size|G A B l r s p pl pr dl dr v size|G c d s e size|b D ls A l r G0 A0 keep s k g x e size|b D ls A l r G0 P B l0 r0 p q s k g x e e0 size].
+  intros one two [G c d s e size|D A l r s x e size|G A B l r s p pl pr dl dr v size|G c d s e size|b D A l r G0 A0 keep s k g x e size|b D ls A l r G0 P B l0 r0 p q s k g x e e0 size].
   - apply (clause_word _ _ G); [|exact size]. revert e. apply word_eq_mono. intros x [c' [ex h]]. exists c'. auto.
   - apply clause_unit; auto.
   - now apply (clause_value _ _ G A B).
@@ -238,7 +238,7 @@ Theorem surface_fixed t u : surface t u <-> clauses (typed_with surface) (approx
 Proof.
   split.
   - intros [[|n] h]; [destruct h|]. revert h. apply with_mono. intros v w at_n. now exists n.
-  - intros [G c d s e size|D A l r s x e size|G A B l r s p pl pr dl dr v size|G c d s e size|b D ls A l r G0 A0 keep s k g x e size|b D ls A l r G0 P B l0 r0 p q s k g x e e0 size].
+  - intros [G c d s e size|D A l r s x e size|G A B l r s p pl pr dl dr v size|G c d s e size|b D A l r G0 A0 keep s k g x e size|b D ls A l r G0 P B l0 r0 p q s k g x e e0 size].
     + apply words_compact in e as [n e]. exists (S n). now apply (clause_word _ _ G).
     + apply (approx_compact K T comparable level level_up) in e as [n e]. exists (S n). now apply clause_unit.
     + exists 1. now apply (clause_value _ _ G A B).
@@ -282,7 +282,7 @@ Proof.
 Qed.
 Theorem clauses_subst P t u s : clauses (typed_with P) (approx K T P comparable) t u -> clauses (typed_with P) (approx K T P comparable) (subst_tm t s) (subst_tm u s).
 Proof.
-  intros [G c d r e size|D A l q r x e size|G A B l q r p pl pr [dl] [dr] v size|G c d r e size|b D ls A l q G0 A0 keep r k g x e size|b D ls A l q G0 Th B l0 r0 p q0 r k g x e e0 size].
+  intros [G c d r e size|D A l q r x e size|G A B l q r p pl pr [dl] [dr] v size|G c d r e size|b D A l q G0 A0 keep r k g x e size|b D ls A l q G0 Th B l0 r0 p q0 r k g x e e0 size].
   - destruct (W.word_eq_ends _ _ _ _ e) as [[_ [c' [ec [dc]]]] [_ [d' [ed [dd]]]]]. apply in_cell_injective in ec, ed. subst c' d'.
     apply sf_tm_scope in dc, dd. rewrite !(proj1 (proj2 assoc)) by now rewrite size.
     apply (clause_word _ _ G); [exact e|now rewrite compose_len].

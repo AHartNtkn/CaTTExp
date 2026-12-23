@@ -143,7 +143,7 @@ So the comparison form has the same strength with less text.
 
 ## 4a. What the form says about ⊗
 
-*Asked by the coordinator: Cat_ω with × for ⊗ satisfies every rule but descent at →, so a new form has to fail there too, and it should give the lax square.*
+*Asked by the coordinator: Cat_ω with × for ⊗ satisfies every rule but descent at →, so a new form has to fail there too, and it should give the lax square. (Corrected 2026-12-23: in that model (cells) fails, `cells-of-structures.md` §2. Read (∞,1)-categories with ×. The example below consists of categories.)*
 
 **It fails in that model, already in the first clause of (effective).** There L(h) is (E₀ × I) ⊔_{E₀} E₁, for any h over A. Take A = I. Let E₀ := I over I, with one point over each end. Let E₁ have the end ⊤ over 0, the end I over 1, and transport 0 : ⊤ → I. Let h send the point over 1 to 1 ∈ I. Start from the point of E₀ over (0, 0). Lifting first along s and then along A ends at 0 ∈ I. Lifting first along A and then along s ends at 1 ∈ I. The two paths are equal in A × I, and composites of lifts are lifts, so if L(h) → A × I were a fibration the two results would be joined by an invertible arrow over the end. They are not. So "for any h" is what says that ⊗ is not ×, as in (DESC). (universal) does not fail there: the transport of a fibration over A × I is a map of fibrations. ∎
 

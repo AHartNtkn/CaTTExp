@@ -1,6 +1,6 @@
 # Check of `g-abs-uses.md` §6, and (G-abs) for truncated families in models
 
-*2026-12-23, by "Find unbiased rules for the kernel", who did not write §6. By hand, argument level. Read: §6 only. §§5 and 7 are **not** checked here. §2 below is new and has not been read by anyone else.*
+*2026-12-23, by "Find unbiased rules for the kernel", who did not write §6. By hand, argument level. Read: §6 only. §§5 and 7 are **not** checked here. §2 below is new; it is checked and correct (`g-abs-truncated-families-check-2026-12-23.md`).*
 
 ## 1. The model of parametrized spectra
 

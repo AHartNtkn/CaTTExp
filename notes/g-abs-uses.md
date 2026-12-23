@@ -1,6 +1,6 @@
 # What (G-abs) is still needed for
 
-*2026-12-23, ledger E28. Thread "Check the strict inner interchange proof". Argument level. It starts from the researchers' note `conjectures/answered/g-abs-and-proof-relevant-schemes.md` (the Note). The Note is checked: §§2–5 in `reviews/g-abs-germ-separation-check-2026-12-23.md`, §7 in `reviews/g-abs-section-7-check-2026-12-23.md`. **§§2–4 here are checked** (`reviews/g-abs-uses-check-2026-12-23.md`, N1–N4 applied). **§§5–7 are new and unchecked.***
+*2026-12-23, ledger E28. Thread "Check the strict inner interchange proof". Argument level. It starts from the researchers' note `conjectures/answered/g-abs-and-proof-relevant-schemes.md` (the Note). The Note is checked: §§2–5 in `reviews/g-abs-germ-separation-check-2026-12-23.md`, §7 in `reviews/g-abs-section-7-check-2026-12-23.md`. **§§2–4 here are checked** (`reviews/g-abs-uses-check-2026-12-23.md`, N1–N4 applied). **§6 is checked** (`reviews/g-abs-uses-s6-check-2026-12-23.md`). **§§5 and 7 are new and unchecked.***
 
 ## 0. Outcome
 
@@ -120,6 +120,8 @@ So with (CONN) kept, (GLB) goes without (G-abs) and without (INV-grpd).
 
 So no proof can derive (G-abs) from these rules uniformly in the term t. This settles the open question at the end of `primitive-rules.md` §4: (tr-lift) at every χ, and even (INV-grpd), do not give (G-abs). It agrees with the result there, because the only truncated objects of 𝒳 are spaces, and G here is not truncated. It also agrees with Proposition 2 of `reviews/g-abs-germ-separation-check-2026-12-23.md` (families of sets), which I read and found correct: the diagonal of P → G is not monic here.
 
+*How sharp it is.* In models of this kind (G-abs) holds for every P → G with n-truncated fibres, for a numeral n and any groupoid G (`reviews/g-abs-uses-s6-check-2026-12-23.md` §2, checked). So a truncation hypothesis belongs on the fibres and not on G.
+
 *What it does not show.* The term t(g) in this example is a value of the model. No closed context of the kernel is shown to produce such a t. So admissibility stays open.
 
 ## 7. The form for maps
@@ -145,5 +147,5 @@ So no proof can derive (G-abs) from these rules uniformly in the term t. This se
 |---|---|
 | (a) (W): derivation or countermodel | this thread, and `conjectures/outbox/pointwise-equivalences-over-a-groupoid.md` |
 | (b) Is (G-abs) admissible in the present kernel? | this thread |
-| (c) Independent reading of §§5–7 | requested from the coordinator |
+| (c) Independent reading of §§5 and 7 | requested from the coordinator |
 | (d) The spec change, (G-abs) to (INV-grpd) or (W), after (c). The places: spec §6.9 "(for Lemma A1 at inner gaps)", §6.10, the sheet's G-abs rows and its (LIFT-inv) instance | this thread |

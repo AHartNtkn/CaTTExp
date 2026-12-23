@@ -12,6 +12,7 @@
 | §5, the converse | **holds** |
 | (detection) fails in the model of parametrised spectra | **holds** |
 | (detection) is true in the reference model | **holds** |
+| Decision | the form of §3 is on the sheet as **(fill)** (§6) |
 
 So over the other rules, **(detection) ⇔ (cubes) and Whitehead for groupoids (W)**.
 
@@ -114,10 +115,38 @@ It keeps the family Q and adds S. It needs 2 entries of evidence and applies to 
 
 **Recommendation.** Replace (cubes) by (detection) or (lifting), on the condition that evaluation is settled. Until then the sheet stays as it is. Between the two forms I lean to (lifting) for the checker, since its evidence is one inverse and the rest of the sheet's text on cubes stays. (detection) is the better explanation, and it is then derived. If the evaluator works with one form and not the other, that decides.
 
-## 5. Open items
+## 6. The decision, and the text on the sheet
+
+*Added the same day.* The evaluation question is settled at argument level ([`whitehead-by-coinduction-soundness-canonicity-2026-12-23.md`](whitehead-by-coinduction-soundness-canonicity-2026-12-23.md)), and §3 is read ([`lifting-form-of-detection-reading-2026-12-23.md`](lifting-form-of-detection-reading-2026-12-23.md)). So the condition of §4 is met, and assumption 10 is now **(fill)**: the form (lifting) of §3, under a name that does not clash with (lift). (cubes), Whitehead's theorem and (detection) are derived from it.
+
+**My reading of §§3 and 5 of the evaluation note.** They hold.
+- *Points of an image.* Im has the point entry η and a cell of type ≡, so its closed points are the η(g), and the label is a lift.
+- *The square, k = 2.* The two identifications ψ₀ and θ₀ of a corner both lie over the same identification of images. That is what a lift along D² needs. Each corner θ_v is fixed before the edges are treated, so the corrections of two edges that meet do not interfere.
+- *Termination.* No premise mentions the inverse that is computed, and the calls go down in dimension.
+- **E-1, to add.** Closed cells of B of type ≡ need a clause too: for a path b ≡ b′ between points with lifts e and e′, take σ at the sphere (e, e′) over it, and for cells of type ≡ of dimension m, σ at S_m. With (fill) this is the same clause at another j. For cubes of paths take both indices.
+
+**The three repairs of the reading of §3.**
+- **G-1.** For Dⁿg with n a variable, use the first structure of §3 of the companion with the constructor d only. It gives one map p over ℕ with p₀ ≃ g and p_{m+1} ≃ D(p_m). Then gap_n(p_m) ≃ p_{m+n} for all m, by induction on n with Lemma 1 for the whole family. So gap_n(g) ≃ p_n, with no quantifier over maps.
+- **G-2.** In Lemma 1 a filling in H of the suspended sphere has a midpoint z with paths g x ≡ z ≡ g y. The pairs of z and the first path are contractible, so what is left is t : g x ≡ g y.
+- **G-3.** For a groupoid Z every arrow is a cell |c| (sheet §8, the `grpd_1` datum). So Z/⟦D¹⟧ ≃ Z, and by induction on k, maps Q_k → Z are the points of Z.
+
+**Why this form and not (detection).** Strength, soundness and evaluation are the same.
+
+| | (fill) | (detection) |
+|---|---|---|
+| Evidence for the checker | 2 entries | 12 |
+| Side of ⊗ | none | one, with its mirror derived |
+| Applies to f itself | yes | through a family over words |
+| Mentions dimensions | yes, two | no |
+
+(cubes) had replaced the statement about disks because that one had a side. (detection) would bring a side back. It remains the shortest explanation of what an equivalence is, and it is available as a derived rule.
+
+**What it costs,** as in §4: one more family, S, and the image on the sheet. The models over a topos that is not hypercomplete are no longer models.
+
+## 7. Open items
 
 | Item | Owner |
 |---|---|
-| Evaluation at a cover, for both forms | "Prove the whole kernel sound" |
-| Gluing and the other metatheory for the new premise, and Rocq, if evaluation is settled | "Prove the whole kernel sound" names the pieces |
-| A reading of §3 here (Lemma 1, Proposition 2) | done: `lifting-form-of-detection-reading-2026-12-23.md`. It holds, and the repairs G-1 to G-3 there go to "Check the strict inner interchange proof" |
+| The rows for (fill) in the notes on soundness, coverage, the algorithm and decidability | "Prove the whole kernel sound" |
+| (fill) in Rocq, in place of (cubes) | "Move the formalization to Rocq" |
+| E-1, the clause at cells of type ≡, in the algorithm | "Prove the whole kernel sound" |

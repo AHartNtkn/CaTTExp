@@ -1,6 +1,6 @@
 # Rows of the literature list, written out
 
-*2026-12-23, ledger S125, items C and F of [`wanted-results-literature-compared.md`](wanted-results-literature-compared.md) §6, and the sketches that most other rows lean on. Thread "List wanted results from the literature". Argument level, **unread**. Notation of the sheet. "f then g" is the order of composition.*
+*2026-12-23, ledger S125, items C and F of [`wanted-results-literature-compared.md`](wanted-results-literature-compared.md) §6, and the sketches that most other rows lean on. Thread "List wanted results from the literature". Argument level. §1 up to Proposition 3a and Theorem 10 are read and hold (§7). Notation of the sheet. "f then g" is the order of composition.*
 
 ## 0. Outcome
 
@@ -9,7 +9,7 @@
 | The free ω-equivalence E is a first structure with **finitely many** entries, and no family over ℕ | §1 | none |
 | A cell extends to a map from E if and only if it lies in a system of cells with left and right inverses. So E represents the coinductive notion. Closure under composites, inverses, two out of three. E becomes a point when ω-equivalences are made into identities | §1, Theorems 1 and 2, 3a to 3d | none |
 | A first entry with a coinductive target can be unfolded when the target is represented by a fixed object. This covers streams, trees with fixed branching, and ω-equivalences | §2 | none |
-| Lax functors from any category A to 2-categories are the maps out of one object, with monads and enriched categories as cases. The same object serves for targets of any dimension if associativity is coherent. With directed associativity there is a finite signature for each n | §3 | none |
+| Lax functors to 2-categories, from any category A with a chosen groupoid of objects, are the maps out of one object, with monads and enriched categories as cases. The same object serves for targets of any dimension if associativity is coherent. With directed associativity there is a finite signature for each n | §3 | none |
 | An object from a groupoid of objects and sets of arrows, and the functors out of it | §4 | none |
 | Restriction along an initial functor: limits, Quillen's Theorems A and B | §5 | none |
 | Into an (∞,1)-category, lax is pseudo. Proposition D of `groupoid-on-the-right.md` at k = 2 follows | §6 | none, and no use of Proposition D |
@@ -121,41 +121,57 @@ Ends are moved along associativity and units, of type ≡. So P is a system, and
 
 ## 3. Lax functors out of a category
 
-Let A be a category (a 1-category, as a variable object). Write C_k for Core([⟦[k]⟧, A]), the groupoid of chains of k arrows, where [k] is the pasting diagram of k arrows in a row. The faces and degeneracies between the C_k are restriction maps.
+**Which objects of A count.** The objects of a category A in the kernel are known only up to isomorphism, while Bénabou's lax functors are given on a set of objects and need not send isomorphisms to equivalences. *Example:* the indiscrete category on a set S is equivalent to ⊤. But lax functors out of it are enriched categories with objects S, and lax functors out of ⊤ are monads. So the objects have to be part of the data.
+
+> **Data.** A category A with a groupoid K and a map a : K → A. Write C_k for the groupoid of chains of k arrows of A whose k + 1 objects are given in K:
+>
+>     C_k := K^{k+1} ×_{Core(A)^{k+1}} Core([⟦[k]⟧, A]),
+>
+> where [k] is the pasting diagram of k arrows in a row and the map to Core(A)^{k+1} takes the objects of a chain. So C₀ = K, and C₁ consists of x, y in K with an arrow a(x) → a(y).
+
+Faces compose two arrows or leave out an end. Degeneracies put in an identity at a point of K. Only K and the homs between its points are used, so (K, H) as in §4 is the same data.
 
 **The signature A^lax₂.** One carrier X with the datum `X : ⋆^{≤2}` of sheet §9, so that X is a 2-category:
 
     u  :  C₀ → X
     m  :  u(s) → u(t)                        over C₁, where s, t are the ends of the arrow
     c  :  (m(f) then m(g)) → m(f then g)     over C₂
-    e  :  1_{u(x)} → m(1_x)                  over C₀
+    e  :  1_{u(x)} → m(1_x)                  over C₀ = K
     (c(f, g) with m(k)) then c(f then g, k)  ≡  (m(f) with c(g, k)) then c(f, g then k)      over C₃
     (e(x) with m(f)) then c(1_x, f)  ≡  1       and       (m(f) with e(y)) then c(f, 1_y)  ≡  1       over C₁
 
 In the last lines m(1 then f) is moved to m(f) along the cell of type ≡ between the chains in C₁, and the unit and associativity cells of X are coherences.
 
-> **Theorem 5.** Let ⟦A⟧ₗ be the first structure. For a 2-category B, maps ⟦A⟧ₗ → B are the lax functors A → B in the sense of Bénabou. Lax and oplax transformations between them are the arrows of the two function objects of ⊗ on ⟦A⟧ₗ and B.
+> **Theorem 5.** Let ⟦A, K⟧ₗ be the first structure, and B a 2-category.
+> 1. If K is a set, maps ⟦A, K⟧ₗ → B are the lax functors in the sense of Bénabou, from the category with the set K of objects and the homs of A, to B.
+> 2. If K = Core(A), they are the lax functors that respect the isomorphisms of A: u sends an isomorphism f to an equivalence u(f) that m, c and e are compatible with. If all isomorphisms of A are identities, 1 and 2 agree.
+> 3. Lax and oplax transformations between them are the arrows of the two function objects of ⊗ on ⟦A, K⟧ₗ and B.
 
-*Proof.* It is a first signature: the C_k are objects over the context, and every entry ends in X. A structure on B is a list of data for the groupoids of objects, arrows and composable pairs of A, with the laws. That is Bénabou's definition, with one thing left out: m is given on the groupoid C₁, and 2-cells of A are only identities, which the paths of C₁ carry. Since B is a 2-category, equations between 2-cells are propositions, so no further law about the ≡-cells is needed. The last sentence is the universal property of A\C and C/A, with (shape). For modifications the same. ∎
+*Proof.* It is a first signature: the C_k are objects over the context, and every entry ends in X.
+1. The homs of A are sets, so if K is a set then every C_k is one: it is the set of chains of k arrows. A structure on B is then an object u(x) for each x in K, an arrow m(f) for each arrow, a 2-cell for each composable pair and each object, and one equation for each triple and two for each arrow. That is Bénabou's definition. The equations have type ≡ between 2-cells of a 2-category, so they are properties.
+2. A map out of a groupoid sends its paths to cells of type ≡. The paths of Core(A) are the isomorphisms of A, and those of C_k are the isomorphisms of chains.
+3. This is the universal property of A\C and C/A, with (shape). For modifications the same. ∎
+
+*Read* in its first form, which had K = Core(A) and claimed 1 for it. The reader ("Get the groupoid core by comprehension") found that this is false when A has isomorphisms that are not identities. The form with K is new, after a suggestion of the coordinator.
 
 *Cases.*
-- **A = ⊤.** The signature is t : x → x, c : (t then t) → t, e : 1 → t with the three laws. So maps out of ⟦⊤⟧ₗ are monads in B.
-- **A indiscrete on a set S.** An arrow for each pair, and one chain for each list. Into the 2-category with one object made from a monoidal category V, a structure is V(x, y) for x, y in S, with composition and units: a category enriched in V.
+- **A = ⊤, K = ⊤.** The signature is t : x → x, c : (t then t) → t, e : 1 → t with the three laws. So maps out of ⟦⊤, ⊤⟧ₗ are monads in B.
+- **A = ⊤, K a set S.** C_k is S^{k+1}: an arrow for each pair, and one chain for each list. This is the indiscrete category with S as its set of objects. Into the 2-category with one object made from a monoidal category V, a structure is V(x, y) for x, y in S, with composition and units: a category enriched in V.
 - **A 2-category as source.** Add an entry m(α) : m(f) → m(g) over the groupoid of 2-cells of A, with functoriality over the groupoid of pairs of composable 2-cells, and naturality of c.
 
 *Oplax* is the same with c and e reversed.
 
-**Composition.** For lax F : A → B and G : B → C between 2-categories, u := G₀F₀, m := G₁F₁, and c is the composite of c_G and G₁(c_F). This is a structure of the signature of A, so it gives one map ⟦A⟧ₗ → C. The laws are the usual ones. It is not a composite of maps, since G is a map out of ⟦B⟧ₗ and not out of B.
+**Composition.** For lax F : A → B on objects K and G : B → C on objects L, with 2-categories B and C, suppose that u_F factors through L. Then u := G₀F₀, m := G₁F₁, and c is the composite of c_G and G₁(c_F). This is a structure of the signature of A, so it gives one map ⟦A, K⟧ₗ → C. The laws are the usual ones. It is not a composite of maps, since G is a map out of ⟦B, L⟧ₗ and not out of B.
 
 **Targets with more dimensions.** Two notions of lax functor part here. They differ in whether associativity of c holds up to ≡ or up to a directed cell.
 
-> **Definition.** A *lax functor with coherent associativity* from a category A to **any** object B is a map ⟦A⟧ₗ → B.
+> **Definition.** A *lax functor with coherent associativity* from (A, K) to **any** object B is a map ⟦A, K⟧ₗ → B.
 
-⟦A⟧ₗ is a 2-category, but B need not be one. A map out of it into B carries all higher coherence of the associativity and unit laws, since these are equations in ⟦A⟧ₗ. *Why it is the usual notion:* for A = ⊤, a homotopy coherent monad is a functor out of the free monad 2-category (Riehl–Verity, arXiv:1310.8279), and ⟦⊤⟧ₗ is this 2-category by its universal property among 2-categories. For (∞,2)-categories B this is the lax functor of the literature (Gaitsgory–Rozenblyum), whose classifier has as homs the 1-categories of chains in A. That ⟦A⟧ₗ has these homs is expected from its universal property, and is not proved here. **So for this notion there is no bound on B, and the finite signature above is all that is needed.**
+⟦A, K⟧ₗ is a 2-category, but B need not be one. A map out of it into B carries all higher coherence of the associativity and unit laws, since these are equations in ⟦A, K⟧ₗ. *Why it is the usual notion:* for A = ⊤, a homotopy coherent monad is a functor out of the free monad 2-category (Riehl–Verity, arXiv:1310.8279), and ⟦⊤, ⊤⟧ₗ is this 2-category by its universal property among 2-categories. For K = Core(A) and (∞,2)-categories B this should be the lax functor of the literature (Gaitsgory–Rozenblyum), whose classifier has as homs the 1-categories of chains in A. That ⟦A, K⟧ₗ has these homs is expected from its universal property, and is not proved here. **So for this notion there is no bound on B, and the finite signature above is all that is needed.**
 
 *The oriental notion,* that of ch. 9 §9.8, has a directed 3-cell for associativity, a directed 4-cell above it, and so on. For 2-categories B the two agree. For it the statement is:
 
-> **Proposition 5a.** Let A be a category. For each external n there is a finite first signature whose structures in an n-category B are the normalised lax functors A → B in the oriental sense.
+> **Proposition 5a.** Let A and K → A be as above. For each external n there is a finite first signature whose structures in an n-category B are the normalised lax functors (A, K) → B in the oriental sense.
 
 *Proof.* The carrier has the datum ⋆^{≤n}. For a chain length k ≥ 0 and a subset S of its k places, there is one entry x_{k,S}. It lies over the groupoid C_{k−|S|} of chains with the places in S left out, read as chains of length k with identities at S.
 - *S empty.* x_k is a k-cell over C_k, whose boundary is the composite, in the entries before, that Street's k-th oriental prescribes.
@@ -170,7 +186,7 @@ Entries of dimension n + 1 are of type ≡, and those above are left out, since 
 
 *Not covered:* all n at once, which needs the orientals with their faces as one family over ℕ (D21).
 
-**For chapter 9.** The sentence "There is no object former A ↦ A^lax for arbitrary objects A" can be made exact: for 2-categories as targets there is one, by Theorem 5. For coherent associativity the same object serves for every target. For the oriental notion there is one for each n, by Proposition 5a, and for ω-categories none is known.
+**For chapter 9.** The sentence "There is no object former A ↦ A^lax for arbitrary objects A" can be made exact: for a category A with a chosen groupoid K of objects, and 2-categories as targets, there is one, by Theorem 5. For coherent associativity the same object serves for every target. For the oriental notion there is one for each n, by Proposition 5a, and for ω-categories none is known.
 
 ## 4. A category from its sets of arrows
 
@@ -231,7 +247,7 @@ For colimits and *final* functors use b ↓ f and the other variance.
 *Proof.*
 1. All transports of L := L(f) are equivalences. |B| is the pushout of B ← V ⊗ ⟦D¹⟧ → V, where V := Core([⟦D¹⟧, B]) is the groupoid of the arrows of B. By (DESC) at ≡ there is a family L′ over |B| that restricts to L. Its fibres are |f ↓ b|.
 2. L′ is a groupoid, as a family of groupoids over one.
-3. L → L′ is the localisation at all arrows, by universality of the same gluing (sheet §11, (universal) at ≡): pulling the presentation of |B| back along L′ → |B| presents L′ from L, by inverting the lifts of the arrows of B. The vertical arrows of L are invertible already.
+3. L → L′ is the localisation at all arrows, by universality of the same gluing (sheet §11, (universal) at ≡): pulling the pushout of step 1 back along L′ → |B| presents L′ as the pushout of L ← E_V ⊗ ⟦D¹⟧ → E_V, where E_V is the pullback of L to V along the source. The middle term is this because E_V is a groupoid (Theorem C, with (C1′)). So L′ is L with the lifts of the arrows of B inverted. The vertical arrows of L are invertible already, so all arrows are inverted.
 4. So L′ ≃ |L| ≃ |f ↓ B|, as L is a localisation of f ↓ B. The projection f ↓ B → A has the left adjoint a ↦ (a, 1_{f a}), so |f ↓ B| ≃ |A|. The map to |B| corresponds to |f|, since the arrow f(a) → b is inverted in |B|. ∎
 
 ## 6. Lax and pseudo into an (∞,1)-category
@@ -258,6 +274,6 @@ For k ≥ 3 the argument stops, since ⊗ and × no longer have the same maps in
 
 | Item | Owner |
 |---|---|
-| Readings | §6 and Corollary 12: "Review the conservativity reduction proof". §1, Theorems 5 and 10: "Get the groupoid core by comprehension". Theorem 7: "Prove the whole kernel sound". New since then, and asked for: 3b to 3d, 5a, 6a |
+| Readings | §1 up to 3a and Theorem 10: read, hold ("Get the groupoid core by comprehension"). Theorem 5: read, corrected, the new form to be read by the same. §6 and Corollary 12: "Review the conservativity reduction proof". Theorem 7: "Prove the whole kernel sound". New and asked for: 3b to 3d, 5a, 6a |
 | Whether every two parallel cells of E are joined by a cell (end of §1, D24) | "List wanted results from the literature" |
-| All n at once in Proposition 5a: the orientals as a family over ℕ (§3, D21); that the homs of ⟦A⟧ₗ are the categories of chains | "List wanted results from the literature" |
+| All n at once in Proposition 5a: the orientals as a family over ℕ (§3, D21); that the homs of ⟦A, K⟧ₗ are the categories of chains | "List wanted results from the literature" |

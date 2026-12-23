@@ -1,0 +1,423 @@
+//! The surface relation ≈ (spec Q0.3, notes/surface-faithfulness.md §1),
+//! decided by the normal form (NF′) of `rocq/Surface/NormalForm.v`, ported
+//! here verbatim (`nf_equal`: words equal by (A), (U), (D₀) have literally
+//! equal normal forms; `equal_iff_nf`: typed words with one normal form are
+//! equal). The algorithm is notes/surface-decision-procedure.md.
+//!
+//! A kernel term is read as a word over atoms:
+//! * a variable is an atom;
+//! * an operation-case head whose pasting context is *linear* (each
+//!   composite along dimension d has at most one factor above d + 1) is the
+//!   word of its pasting, with the words of its arguments put in: comp,
+//!   comp3, vcomp, the whiskers, and every unbiased composite of that shape;
+//! * a coherence-case head whose generic ends have one normal form over its
+//!   own context (clause (ii), decided before σ) is the identity on its
+//!   source;
+//! * every other term is an atom: a non-linear composite (a horizontal
+//!   composite of two 2-cells), a coherence with different generic ends
+//!   (an interchanger), a former, an opaque name. An atom is compared by its
+//!   head literally and by the normal forms of its arguments (congruence).
+//!   An opaque name is an atom with its arguments: it is never unfolded for
+//!   the comparison, and its body's normal form is never computed.
+//!
+//! Gate (pragma `-- kcheck: surface`): the inserter (insert.rs) closes a
+//! gap u ⇝ u′ only when u ≈ u′. A gap that the kernel would close but ≈
+//! does not (an interchanger, a cell between different atoms) is reported.
+
+use crate::check::Checker;
+use crate::syntax::*;
+use std::collections::HashMap;
+
+type R<T> = Result<T, String>;
+pub type Atom = u32;
+
+#[derive(Clone, PartialEq, Eq, Hash, Debug)]
+pub enum AtomKey {
+    Var(VarId),
+    /// a generic entry of a head's context (for clause (ii))
+    Gen(HeadId, u32),
+    /// a head that is not a word, with the normal forms of its arguments
+    Coh(HeadId, Vec<Val>),
+    /// an opaque definition, by name, with its arguments' normal forms
+    Opq(OpqId, Vec<Val>),
+    /// Λ over an initial model, by the normal form of its body at the
+    /// generic model (congruence under the binder)
+    LamMu(BrepId, Val, Val),
+    /// any other term, literally
+    Lit(TmId),
+}
+
+// ---------------------------------------------------------------------
+// NF′, ported from rocq/Surface/NormalForm.v
+
+#[derive(Clone, PartialEq, Eq, Hash, Debug)]
+pub enum Block {
+    At(Vec<Block>, Atom, Vec<Block>),
+    Whisker(u32, Vec<Block>, Vec<Block>, Vec<Block>),
+}
+
+#[derive(Clone, PartialEq, Eq, Hash, Debug)]
+pub enum Val {
+    Pt(Atom),
+    Word(u32, Vec<Block>),
+    Unit(Box<Val>),
+}
+
+pub fn vdim(v: &Val) -> u32 {
+    match v {
+        Val::Pt(_) => 0,
+        Val::Word(n, _) => *n,
+        Val::Unit(v) => 1 + vdim(v),
+    }
+}
+
+fn app(s: &[Block], t: &[Block]) -> Vec<Block> {
+    let mut r = s.to_vec();
+    r.extend_from_slice(t);
+    r
+}
+
+fn before(u: &[Block], s: &[Block]) -> Vec<Block> {
+    s.iter().map(|b| before_block(u, b)).collect()
+}
+fn before_block(u: &[Block], b: &Block) -> Block {
+    match b {
+        Block::At(u2, x, v) => Block::At(app(u, u2), *x, v.clone()),
+        Block::Whisker(j, l, n, r) => Block::Whisker(*j, before(u, l), before(u, n), before(u, r)),
+    }
+}
+fn after(u: &[Block], s: &[Block]) -> Vec<Block> {
+    s.iter().map(|b| after_block(u, b)).collect()
+}
+fn after_block(u: &[Block], b: &Block) -> Block {
+    match b {
+        Block::At(u2, x, v) => Block::At(u2.clone(), *x, app(v, u)),
+        Block::Whisker(j, l, n, r) => Block::Whisker(*j, after(u, l), after(u, n), after(u, r)),
+    }
+}
+
+fn left_whisker(j: u32, a: &[Block], s: &[Block]) -> Vec<Block> {
+    if let [Block::Whisker(i, l, n, r)] = s {
+        if *i == j {
+            return vec![Block::Whisker(j, app(a, l), n.clone(), r.clone())];
+        }
+    }
+    vec![Block::Whisker(j, a.to_vec(), s.to_vec(), vec![])]
+}
+fn right_whisker(j: u32, a: &[Block], s: &[Block]) -> Vec<Block> {
+    if let [Block::Whisker(i, l, n, r)] = s {
+        if *i == j {
+            return vec![Block::Whisker(j, l.clone(), n.clone(), app(r, a))];
+        }
+    }
+    vec![Block::Whisker(j, vec![], s.to_vec(), a.to_vec())]
+}
+fn join_left(p: u32, s: &[Block], t: &[Block]) -> Vec<Block> {
+    if p == 1 { before(s, t) } else { left_whisker(p, s, t) }
+}
+fn join_right(p: u32, s: &[Block], t: &[Block]) -> Vec<Block> {
+    if p == 1 { after(s, t) } else { right_whisker(p, s, t) }
+}
+fn join(p: u32, s: &[Block], q: u32, t: &[Block]) -> Val {
+    if p == q {
+        Val::Word(p, app(s, t))
+    } else if p < q {
+        Val::Word(q, join_left(p, s, t))
+    } else {
+        Val::Word(p, join_right(q, t, s))
+    }
+}
+fn cmp_word(a: &Val, b: &Val) -> Val {
+    match b {
+        Val::Unit(e) => {
+            if vdim(b) <= vdim(a) { a.clone() } else { Val::Unit(Box::new(cmp_word(a, e))) }
+        }
+        Val::Word(q, t) => match a {
+            Val::Word(p, s) => join(*p, s, *q, t),
+            _ => a.clone(),
+        },
+        Val::Pt(_) => a.clone(),
+    }
+}
+/// The composite of two values, along min(dim a, dim b) − 1.
+pub fn cmp(a: &Val, b: &Val) -> Val {
+    match a {
+        Val::Unit(e) => {
+            if vdim(a) <= vdim(b) { b.clone() } else { Val::Unit(Box::new(cmp(e, b))) }
+        }
+        _ => cmp_word(a, b),
+    }
+}
+pub fn leaf(x: Atom, d: u32) -> Val {
+    if d == 0 { Val::Pt(x) } else { Val::Word(d, vec![Block::At(vec![], x, vec![])]) }
+}
+
+// ---------------------------------------------------------------------
+
+#[derive(Default)]
+pub struct ApproxState {
+    pub atoms: HashMap<AtomKey, Atom>,
+    pub memo: HashMap<TmId, Val>,
+    /// clause (ii) for a head: its generic ends have one normal form
+    pub triv: HashMap<HeadId, bool>,
+    /// the head's pasting read as a word: the expression tree, or None
+    pub linear: HashMap<HeadId, Option<Expr>>,
+    pub refused: usize,
+    pub closed: usize,
+}
+
+/// An expression over the positions of a head's context.
+#[derive(Clone, Debug)]
+pub enum Expr {
+    Pos(usize),
+    Comp(Box<Expr>, Box<Expr>),
+}
+
+impl Checker {
+    fn ax_atom(&mut self, k: AtomKey) -> Atom {
+        let n = self.ax.atoms.len() as Atom;
+        *self.ax.atoms.entry(k).or_insert(n)
+    }
+
+    /// The normal form of a term (closed in the item's context).
+    pub fn ax_nf(&mut self, t: TmId) -> R<Val> {
+        if let Some(v) = self.ax.memo.get(&t) {
+            return Ok(v.clone());
+        }
+        let v = match self.st.tmd(t).clone() {
+            Tm::Var(x) => {
+                let ty = self.infer(t)?;
+                let d = self.st.ty_dim(ty);
+                let a = self.ax_atom(AtomKey::Var(x));
+                leaf(a, d)
+            }
+            Tm::Coh(h, sig) => {
+                let mut args = vec![];
+                for &s in &sig {
+                    args.push(self.ax_nf(s)?);
+                }
+                self.ax_head(h, args, Some(t))?
+            }
+            Tm::Opq(o, sig) => {
+                let mut args = vec![];
+                for &s in &sig {
+                    args.push(self.ax_nf(s)?);
+                }
+                let ty = self.infer(t)?;
+                let d = self.st.ty_dim(ty);
+                let a = self.ax_atom(AtomKey::Opq(o, args));
+                leaf(a, d)
+            }
+            Tm::Ev(x, _, _) => self.ax_nf(x)?,
+            Tm::Lam(b, w, c) if c.len() == 1 && matches!(self.st.breps.get(b), Brep::Mu(_)) => {
+                let gt = self.gens_tm(b)?;
+                let body = self.st.open_tm(c[0], &gt);
+                let nw = self.ax_nf(w)?;
+                let nb = self.ax_nf(body)?;
+                let ty = self.infer(t)?;
+                let d = self.st.ty_dim(ty);
+                let a = self.ax_atom(AtomKey::LamMu(b, nw, nb));
+                leaf(a, d)
+            }
+            _ => {
+                let ty = self.infer(t)?;
+                let d = self.st.ty_dim(ty);
+                let a = self.ax_atom(AtomKey::Lit(t));
+                leaf(a, d)
+            }
+        };
+        self.ax.memo.insert(t, v.clone());
+        Ok(v)
+    }
+
+    /// The normal form of a term over a head's own context, with the
+    /// entries as generic atoms (for clause (ii), before σ).
+    fn ax_nf_gen(&mut self, h: HeadId, t: TmId, dims: &[u32]) -> R<Val> {
+        match self.st.tmd(t).clone() {
+            Tm::Lvl(i) => {
+                let a = self.ax_atom(AtomKey::Gen(h, i));
+                Ok(leaf(a, dims[i as usize]))
+            }
+            Tm::Coh(h2, sig) => {
+                let mut args = vec![];
+                for &s in &sig {
+                    args.push(self.ax_nf_gen(h, s, dims)?);
+                }
+                self.ax_head(h2, args, None)
+            }
+            _ => Err("a coherence type mentions a term that is not a coherence".into()),
+        }
+    }
+
+    /// coh_h[σ] from the normal forms of σ.
+    fn ax_head(&mut self, h: HeadId, args: Vec<Val>, whole: Option<TmId>) -> R<Val> {
+        let hd = self.st.heads.get(h).clone();
+        let es = self.st.ctxs.get(hd.ctx).clone();
+        let dims: Vec<u32> = es.iter().map(|e| self.st.ty_dim(e.ty)).collect();
+        let dp = dims.iter().copied().max().unwrap_or(0);
+        let da = self.st.ty_dim(hd.ty);
+        let atom = |me: &mut Self, args: Vec<Val>| -> Val {
+            let a = me.ax_atom(AtomKey::Coh(h, args));
+            leaf(a, da)
+        };
+        if da > dp {
+            // coherence case: clause (ii) on the generic type
+            let triv = match self.ax.triv.get(&h) {
+                Some(b) => *b,
+                None => {
+                    let b = match self.st.tyv(hd.ty) {
+                        Ty::Arr(_, s, u) => {
+                            let ns = self.ax_nf_gen(h, s, &dims);
+                            let nu = self.ax_nf_gen(h, u, &dims);
+                            matches!((ns, nu), (Ok(a), Ok(b)) if a == b)
+                        }
+                        _ => false,
+                    };
+                    self.ax.triv.insert(h, b);
+                    b
+                }
+            };
+            if !triv {
+                return Ok(atom(self, args));
+            }
+            let Ty::Arr(_, s, _) = self.st.tyv(hd.ty) else { unreachable!() };
+            let src = self.ax_inst(s, &args, &dims)?;
+            return Ok(Val::Unit(Box::new(src)));
+        }
+        let _ = whole;
+        let ex = match self.ax.linear.get(&h) {
+            Some(e) => e.clone(),
+            None => {
+                let e = self.ax_linear(h, &dims);
+                self.ax.linear.insert(h, e.clone());
+                e
+            }
+        };
+        match ex {
+            Some(e) => Ok(eval(&e, &args)),
+            None => Ok(atom(self, args)),
+        }
+    }
+
+    /// A term over a head's context (level form) with σ's normal forms put in.
+    fn ax_inst(&mut self, t: TmId, args: &[Val], dims: &[u32]) -> R<Val> {
+        match self.st.tmd(t).clone() {
+            Tm::Lvl(i) => Ok(args[i as usize].clone()),
+            Tm::Coh(h2, sig) => {
+                let mut a2 = vec![];
+                for &s in &sig {
+                    a2.push(self.ax_inst(s, args, dims)?);
+                }
+                self.ax_head(h2, a2, None)
+            }
+            _ => Err("a coherence type mentions a term that is not a coherence".into()),
+        }
+    }
+
+    /// The pasting of an operation-case head as an expression in the
+    /// composite of `NormalForm.v` (along min(dim) − 1), or None if a
+    /// composite along d has two factors above d + 1 (not a word).
+    fn ax_linear(&mut self, h: HeadId, dims: &[u32]) -> Option<Expr> {
+        let hd = self.st.heads.get(h).clone();
+        let es = self.st.ctxs.get(hd.ctx).clone();
+        let mut bnd: Vec<Option<(usize, usize)>> = vec![None; es.len()];
+        for (i, e) in es.iter().enumerate() {
+            if let Ty::Arr(_, s, u) = self.st.tyv(e.ty) {
+                match (self.st.tmd(s).clone(), self.st.tmd(u).clone()) {
+                    (Tm::Lvl(a), Tm::Lvl(b)) => bnd[i] = Some((a as usize, b as usize)),
+                    _ => return None,
+                }
+            }
+        }
+        let all: Vec<usize> = (0..es.len()).collect();
+        lin(&all, 0, dims, &bnd).map(|(e, _)| e)
+    }
+
+    /// The gate: u ≈ u′.
+    pub fn ax_eq(&mut self, u: TmId, u2: TmId) -> R<bool> {
+        Ok(self.ax_nf(u)? == self.ax_nf(u2)?)
+    }
+
+    pub fn ax_show(&self, v: &Val) -> String {
+        let inv: HashMap<Atom, &AtomKey> = self.ax.atoms.iter().map(|(k, a)| (*a, k)).collect();
+        let at = |a: &Atom| -> String {
+            match inv.get(a) {
+                Some(AtomKey::Var(x)) => self.st.vars[*x as usize].name.clone(),
+                Some(AtomKey::Gen(_, i)) => format!("#{}", i),
+                Some(AtomKey::Coh(h, _)) => format!("[{}…]", self.st.head_names.get(h).cloned().unwrap_or("coh".into())),
+                Some(AtomKey::Opq(o, _)) => format!("[{}…]", self.st.opqs[*o as usize].name),
+                Some(AtomKey::LamMu(..)) => "[Λ…]".into(),
+                Some(AtomKey::Lit(t)) => format!("[{}]", self.pp(*t)),
+                None => "?".into(),
+            }
+        };
+        fn seq(s: &[Block], at: &dyn Fn(&Atom) -> String) -> String {
+            s.iter().map(|b| blk(b, at)).collect::<Vec<_>>().join(" · ")
+        }
+        fn blk(b: &Block, at: &dyn Fn(&Atom) -> String) -> String {
+            match b {
+                Block::At(u, x, v) => {
+                    let mut p = vec![];
+                    if !u.is_empty() { p.push(seq(u, at)); }
+                    p.push(at(x));
+                    if !v.is_empty() { p.push(seq(v, at)); }
+                    p.join(";")
+                }
+                Block::Whisker(j, l, n, r) => format!("({} ◁{} ({}) ▷{} {})", seq(l, at), j, seq(n, at), j, seq(r, at)),
+            }
+        }
+        fn val(v: &Val, at: &dyn Fn(&Atom) -> String) -> String {
+            match v {
+                Val::Pt(a) => at(a),
+                Val::Word(_, s) => seq(s, at),
+                Val::Unit(v) => format!("1({})", val(v, at)),
+            }
+        }
+        val(v, &at)
+    }
+}
+
+fn eval(e: &Expr, args: &[Val]) -> Val {
+    match e {
+        Expr::Pos(i) => args[*i].clone(),
+        Expr::Comp(a, b) => cmp(&eval(a, args), &eval(b, args)),
+    }
+}
+
+/// The composite of the positions `pos` at level d, as an expression, with
+/// its dimension; None if it is not a word.
+fn lin(pos: &[usize], d: u32, dims: &[u32], bnd: &[Option<(usize, usize)>]) -> Option<(Expr, u32)> {
+    let objs: Vec<usize> = pos.iter().copied().filter(|&p| dims[p] == d).collect();
+    if objs.is_empty() {
+        return None;
+    }
+    if objs.len() == 1 {
+        let hi: Vec<usize> = pos.iter().copied().filter(|&p| dims[p] > d).collect();
+        if hi.is_empty() {
+            return Some((Expr::Pos(objs[0]), d));
+        }
+        return None;
+    }
+    let bd = |mut p: usize| -> (usize, usize) {
+        while dims[p] > d + 1 {
+            p = bnd[p].unwrap().0;
+        }
+        bnd[p].unwrap()
+    };
+    let mut acc: Option<(Expr, u32)> = None;
+    for w in objs.windows(2) {
+        let sub: Vec<usize> = pos.iter().copied().filter(|&p| dims[p] > d && bd(p) == (w[0], w[1])).collect();
+        let piece = lin(&sub, d + 1, dims, bnd)?;
+        acc = Some(match acc {
+            None => piece,
+            Some((a, da)) => {
+                // the composite of NormalForm.v is along min − 1; here it must be d
+                if da.min(piece.1) != d + 1 {
+                    return None;
+                }
+                (Expr::Comp(Box::new(a), Box::new(piece.0)), da.max(piece.1))
+            }
+        });
+    }
+    acc
+}

@@ -121,7 +121,7 @@ It keeps the family Q and adds S. It needs 2 entries of evidence and applies to 
 
 **My reading of §§3 and 5 of the evaluation note.** They hold.
 - *Points of an image.* Im has the point entry η and a cell of type ≡, so its closed points are the η(g), and the label is a lift.
-- *The square, k = 2.* The two identifications ψ₀ and θ₀ of a corner both lie over the same identification of images. That is what a lift along D² needs. Each corner θ_v is fixed before the edges are treated, so the corrections of two edges that meet do not interfere.
+- *The square, k = 2.* The two identifications ψ₀ and θ₀ of a corner both lie over the same identification of images. That is what a lift along D² needs. *(Corrected: only up to a 2-cell, T-1 of [`whitehead-evaluation-independent-reading-2026-12-23.md`](whitehead-evaluation-independent-reading-2026-12-23.md). It does not matter, since §3.1 of the evaluation note replaces this tower, and that reading finds that §3.1 holds in every dimension.)* Each corner θ_v is fixed before the edges are treated, so the corrections of two edges that meet do not interfere.
 - *Termination.* No premise mentions the inverse that is computed, and the calls go down in dimension.
 - **E-1, to add.** Closed cells of B of type ≡ need a clause too: for a path b ≡ b′ between points with lifts e and e′, take σ at the sphere (e, e′) over it, and for cells of type ≡ of dimension m, σ at S_m. With (fill) this is the same clause at another j. For cubes of paths take both indices.
 

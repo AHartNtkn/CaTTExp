@@ -90,6 +90,8 @@ pub struct Checker {
     pub brep_gens: HashMap<BrepId, Vec<VarId>>,
     /// sheet §6: the displayed C of each morphism cell, and the signatures whose table holds
     pub sig_cty_memo: HashMap<(BrepId, u32, Vec<TmId>), TyId>,
+    pub cone_lueq_head: Option<HeadId>,
+    pub cone_heads: HashMap<String, HeadId>,
     pub sig_table_ok: std::collections::HashSet<BrepId>,
     /// S127: the 1-dual of a globular head, for its instances in gap 0
     pub op_head_memo: HashMap<HeadId, R<(HeadId, Vec<usize>)>>,
@@ -183,6 +185,8 @@ impl Checker {
             obj_memo: HashMap::new(),
             brep_gens: HashMap::new(),
             sig_cty_memo: HashMap::new(),
+            cone_lueq_head: None,
+            cone_heads: HashMap::new(),
             sig_table_ok: std::collections::HashSet::new(),
             op_head_memo: HashMap::new(),
             lam_inv: true,
@@ -741,6 +745,13 @@ impl Checker {
     }
 
     pub fn top_obj(&mut self) -> TmId {
+        if crate::elab::lim_sheet() {
+            // item 4, slice 1: ⊤ is the cone Last{ (W : *) }
+            let star = self.st.star;
+            let b = self.st.breps.intern(Brep::Sig(true, vec![Entry { ty: star, marks: Marks::default() }]));
+            self.st.brep_names.entry(b).or_insert(vec!["W".into()]);
+            return self.st.tm(Tm::Sg(SgK::Car(0), b, vec![]));
+        }
         let c = self.st.ctxs.intern(vec![]);
         let b = self.st.breps.intern(Brep::Lim(c, vec![]));
         self.st.tm(Tm::Obj(b))
@@ -2267,6 +2278,13 @@ impl Checker {
                                 }
                                 Some(k) => {
                                     let pk = (usize::MAX - k) as u32;
+                                    if let Some(Tm::Sg(SgK::Lift(0), bbr, sg)) = sh.map(|t| self.st.tmd(t).clone()) {
+                                        // β⁻¹ of the cone's (lift) at the leg
+                                        let e = self.cone_beta_eq(bbr, &sg, pk as usize + 1)?;
+                                        let e = self.esym1(e)?;
+                                        ends.push(self.coh_abs(e)?);
+                                        continue;
+                                    }
                                     let (bbr, sa, comps) = match sh.map(|t| self.st.tmd(t).clone()) {
                                         Some(Tm::Lam(bbr, sa, comps)) => (bbr, sa, comps),
                                         _ => return Err("internal: no source action at a projection end".into()),
@@ -2811,6 +2829,12 @@ impl Checker {
 
     /// η_f, or (inv) its (DES) inverse.
     pub fn eta_s(&mut self, b: BrepId, inv: bool, f: TmId) -> R<TmId> {
+        if let Brep::Sig(true, _) = self.st.breps.get(b) {
+            // item 4: η of a cone, by (unit)
+            let e = self.cone_eta_eq(b, f)?;
+            let e = if inv { self.esym1(e)? } else { e };
+            return self.coh_abs(e);
+        }
         let e = self.brep_eta(b, f)?;
         Ok(if inv { self.des(DesKind::L, e)? } else { e })
     }
@@ -2992,6 +3016,12 @@ impl Checker {
         if s == x || !self.st.mentions_var(s, gens) {
             return true;
         }
+        if let Tm::Sg(SgK::Car(0), cb, a0) = self.st.tmd(s).clone() {
+            // item 4, slice 1: a discrete cone, as the limit it stands for
+            if let (true, true, Some(legs)) = (a0.is_empty(), crate::elab::lim_sheet(), self.cone_legs(cb)) {
+                return legs.iter().all(|&l| self.positive_src(gens, x, l));
+            }
+        }
         let lb = match self.st.tmd(s).clone() {
             Tm::Obj(lb) => lb,
             // S77(m), spec §9.3: ⊗ of positive sources (E2 allows X ⊗ X),
@@ -3056,6 +3086,10 @@ impl Checker {
         match self.st.tmd(s).clone() {
             Tm::MM(Mm::LRes, a) => !self.st.mentions_var(a[0], gens) && self.limit_src(gens, x, a[1]),
             Tm::MM(Mm::RRes, a) => !self.st.mentions_var(a[1], gens) && self.limit_src(gens, x, a[0]),
+            Tm::Sg(SgK::Car(0), cb, a0) if a0.is_empty() && crate::elab::lim_sheet() && self.cone_legs(cb).is_some() => {
+                let legs = self.cone_legs(cb).unwrap();
+                legs.iter().all(|&l| self.limit_src(gens, x, l))
+            }
             Tm::Obj(lb) => match self.st.breps.get(lb).clone() {
                 Brep::Sig(..) => return false,
                 Brep::Lim(c, th) => {
@@ -3207,6 +3241,16 @@ impl Checker {
             }
             return None;
         }
+        if let Tm::Sg(SgK::Up(j), lb, a0) = self.st.tmd(e).clone() {
+            // item 4, slice 1: a projection of a cone, as `usize::MAX - (j - 1)`
+            if a0.is_empty() && j >= 1 && crate::elab::lim_sheet() && self.st.tm(Tm::Sg(SgK::Car(0), lb, vec![])) == src {
+                if let Some(legs) = self.cone_legs(lb) {
+                    if legs.get(j as usize - 1) == Some(&x) {
+                        return Some(usize::MAX - (j as usize - 1));
+                    }
+                }
+            }
+        }
         if let Tm::Pi(lb, m, j) = self.st.tmd(e).clone() {
             if m.is_empty() && self.st.tm(Tm::Obj(lb)) == src {
                 if let Brep::Lim(c, th) = self.st.breps.get(lb).clone() {
@@ -3235,6 +3279,30 @@ impl Checker {
         }
         if !self.st.mentions_var(s, &[xv]) {
             return self.id(s);
+        }
+        if let Tm::Sg(SgK::Car(0), cb, a0) = self.st.tmd(s).clone() {
+            if let (true, true, Some(legs)) = (a0.is_empty(), crate::elab::lim_sheet(), self.cone_legs(cb)) {
+                // item 4, slice 1: at a discrete cone, [π_j ; θ_j(h)]
+                let (mut ma, mut mb) = (HashMap::new(), HashMap::new());
+                ma.insert(xv, a);
+                mb.insert(xv, bb);
+                let sa = self.st.subst_tm(s, &ma, &mut HashMap::new());
+                let sb = self.st.subst_tm(s, &mb, &mut HashMap::new());
+                let (Tm::Sg(_, ba, _), Tm::Sg(_, bbr, _)) = (self.st.tmd(sa).clone(), self.st.tmd(sb).clone()) else { unreachable!() };
+                let mut sg = vec![sa];
+                for (j, &l) in legs.iter().enumerate() {
+                    let pj = self.st.tm(Tm::Sg(SgK::Up(j as u32 + 1), ba, vec![]));
+                    if self.st.mentions_var(l, &[xv]) {
+                        let sub = self.src_action(l, xv, a, bb, h)?;
+                        sg.push(self.comp(pj, sub)?);
+                    } else {
+                        sg.push(pj);
+                    }
+                }
+                let lam = self.st.tm(Tm::Sg(SgK::Lift(0), bbr, sg));
+                self.infer(lam)?;
+                return Ok(lam);
+            }
         }
         let lb = match self.st.tmd(s).clone() {
             Tm::Obj(lb) => lb,
@@ -3772,6 +3840,20 @@ impl Checker {
         }
         let r = match self.st.tmd(t).clone() {
             Tm::Var(v) => self.st.vars[v as usize].marks.obj_part().close_obj(),
+            // (T-lim) at a cone (item 4, slice 1): as at the limit it stands
+            // for, a decision only until slice 6 derives the datum
+            // without KLIM_SHEET a cone gains notation only: no object marks
+            // (review K-1)
+            Tm::Sg(SgK::Car(0), b, a) if a.is_empty() && !crate::elab::lim_sheet() && self.cone_legs(b).is_some() => Marks::default().close_obj(),
+            Tm::Sg(SgK::Car(0), b, a) if a.is_empty() && crate::elab::lim_sheet() && self.cone_legs(b).is_some() => {
+                let legs = self.cone_legs(b).unwrap();
+                let mut acc = Marks { trunc: Some(-2), ..Marks::default() }.close_obj();
+                for l in legs {
+                    let mj = self.obj_marks(l)?.without_linv();
+                    acc = Marks::meet_obj(acc, mj);
+                }
+                acc.close_obj()
+            }
             Tm::Obj(b) => {
                 self.check_brep(b)?;
                 match self.st.breps.get(b).clone() {
@@ -3876,6 +3958,14 @@ impl Checker {
             }
         }
         let k = th.len() as u32;
+        if m == 1 && crate::elab::lim_sheet() {
+            // item 4, slice 1: P₁(C) = C × C, a cone
+            let b = self.cone_brep(&th, &names)?;
+            let p = self.st.tm(Tm::Sg(SgK::Car(0), b, vec![]));
+            let u = self.st.tm(Tm::Sg(SgK::Up(1), b, vec![]));
+            let v = self.st.tm(Tm::Sg(SgK::Up(2), b, vec![]));
+            return Ok((p, u, v));
+        }
         let cx = self.st.ctxs.intern(es);
         self.st.name_ctx(cx, names);
         let b = self.st.breps.intern(Brep::Lim(cx, th));
@@ -4271,6 +4361,18 @@ impl Checker {
     fn inv_raw(&mut self, t: TmId) -> R<bool> {
         if self.obj_k(t)? {
             return Ok(true);
+        }
+        // (LAM-inv) at Λ on cells into a cone (item 4, slice 3): every leg
+        // inv. A read until slice 6 derives it
+        if self.lam_inv {
+            if let Some(m) = self.cone_lamc_cyl(t) {
+                for x in m {
+                    if !self.has_mark(x, MK::Inv)? {
+                        return Ok(false);
+                    }
+                }
+                return Ok(true);
+            }
         }
         Ok(match self.st.tmd(t).clone() {
             Tm::Var(v) => self.st.vars[v as usize].marks.inv,

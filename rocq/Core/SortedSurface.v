@@ -16,7 +16,8 @@
    factors give related composites ([join_same]). The end of a whisker is literally the whisker of the end ([end_join]).
    The unit laws need a unit on a literal face, so they are proved for the generic cell, and substituted ([unit_law]).
 
-   Not here: that words related by ≈ in T_≈ have one normal form. Core/SortedForms.v has it for words typed in T. *)
+   The converse, that typed words related by ≈ in T_≈ have one normal form, is in Core/SurfaceFaithful.v, and
+   for the kernel's table in Core/KernelFaithful.v. Core/SortedForms.v has it for words typed in T. *)
 From Stdlib Require Import Arith.PeanoNat Bool.Bool Lists.List Lia.
 From CaTTExp Require Core.ArrowLaws Core.ContractInduction.
 From CaTTExp Require Import Core.InductionEvery Core.ContractInverse Core.ContractDuality Core.ContractDualSide Core.Collapse Core.PairContexts Core.Raise.

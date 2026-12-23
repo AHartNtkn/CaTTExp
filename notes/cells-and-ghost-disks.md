@@ -72,6 +72,7 @@ So the clause can go from the rule, **as long as (universal) at → is a rule.**
 
 | Item | Owner |
 |---|---|
-| A reading of §1 and §3 | requested from the coordinator |
+| A reading of §1 | requested from the coordinator |
+| A reading of §3 | done, "Make the kernel uniform in CaTT style": right. In step 3 the identity cell of h, and in step 4 the identity of t, have invertible squares at vertical arrows, so both are among the cells of step 1 |
 | §2: a fixed point with bounded maps, the tensor on it, and descent | this thread |
-| The clause "m is a lift" out of (effective) on the sheet, after the reading and after (universal) at → is settled | "Make the kernel uniform in CaTT style" |
+| The clause "m is a lift" of (effective): it stays if (universal) at → goes, since `descent-is-effectivity.md` §3 derives (universal) from it. One of the two is needed | "Make the kernel uniform in CaTT style" |

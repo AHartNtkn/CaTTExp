@@ -36,7 +36,7 @@ with its map to S. This is the Grothendieck construction of h: arrows e → h(e)
 
 ## 1a. The canonical maps as terms
 
-*Requested by "Check kernel derivations and decidability" (`decidability-new-kernel.md` §4.5, P12): the type of a symbol has to be a definite expression. Written for Fib(X) = (E, p, α, o, ℓ, c, j) of `fibrations-by-lifts.md`, at v = +. Unread. f ; g is f first. A cell written "moved" is moved along the displayed cells of type ≡ by the coherence of the sheet.* **Two changes to the statement make every type literal, so no inverse from j is written in a rule.**
+*Requested by "Check kernel derivations and decidability" (`decidability-new-kernel.md` §4.5, P12): the type of a symbol has to be a definite expression. Written for Fib(X) = (E, p, α, o, ℓ, c, j) of `fibrations-by-lifts.md`, at v = +. Read, with three wordings that are now made (`reviews/contraction-and-descent-terms-check-2026-12-23.md` §B). f ; g is f first. A cell written "moved" is moved along fixed cells of type ≡ by the coherence of the sheet: the lift cells of F, the entry m|₁ ≡ h ; i₁ of L(h), and the (shape) cells that read a multimap (E₀, I ▸ Z) as a cell. ι₀ and ι₁ are defined as η_cyl at the points 0 and 1, so that the end maps are literal.* **Two changes to the statement make every type literal, so no inverse from j is written in a rule.**
 
 **Ends.** For F : Fib(S) and ι : A → S, ι*E := ∀(e : W → E, x : W → A, i : e ; p ≡ x ; ι), with projections e_ι, x_ι, i_ι. For the ends ι₀, ι₁ write e_k, x_k, i_k and E_k.
 
@@ -46,9 +46,11 @@ with its map to S. This is the Grothendieck construction of h: arrows e → h(e)
 τ   :=  ⟨e₀, x₀ ; ι₁, ĉ⟩                    : E₀ → T E
 t   :=  ⟨τ ; α,  x₀,  (τ ◃ o) moved⟩        : E₀ → E₁                     the transport
 λ   :=  (τ ◃ ℓ) moved                       : e₀ → t ; e₁                 from τ ; pr ≡ e₀  and  t ; e₁ ≡ τ ; α
-λ_S :=  (τ ◃ c_F) moved                     : λ ▹ p  ≡  ĉ, up to i₀, i₁
+i₁′ :=  (t ◃ i₁), then t ; x₁ ≡ x₀          : t ; e₁ ; p  ≡  x₀ ; ι₁
+λ_S :=  (τ ◃ c_F) moved                     : mv(λ ▹ p; i₀, i₁′)  ≡  x₀ ▹ c,   then (shape) applied to both sides
 V   :=  [I, E₀] ×_{[I, A]} A,   with its cell  vert : s → s′ between maps V → E₀
-sq  :=  the interchange cell of vert and λ, a cell between composites of maps V → E
+sq  :=  the square of (shape)(λ) at vert: the formula of the entry of L_→(t) for the inverted squares, at this structure
+        (it is ≡ to the interchange cell of vert and λ, but not literally that cell)
 ```
 The arity gets one more entry, **n : Inv(sq)**. The map is then the lift out of the first structure L_→(t), over S:
 ```
@@ -65,12 +67,13 @@ type:  Inv(can)
 ends at →:     ⟨m₀, p₀, β₀⟩ : E₀ → ι₀*L(h),     ⟨i₁, p₁, β₁⟩ : E₁ → ι₁*L(h)        β_k : the cells of q at m₀ and i₁
 ends at ≡:     the same with the two legs of the pushout
 ```
-*The last clause.* "The vertical comparison tr_c ⇒ h is invertible" uses j of the structure that the rule returns. Say instead: **m is a lift.** That is the literal condition of `fibrations-by-lifts.md` §1, for T := E₀, g := m₀, f := p₀ ; ι₁, the cell φ := β₀ ; (p₀ ▹ c), and
+*The last clause.* "The vertical comparison tr_c ⇒ h is invertible" uses j of the structure that the rule returns. Say instead: **m is a lift.** That is the literal condition of `fibrations-by-lifts.md` §1, for T := E₀, g := m₀, f := p₀ ; ι₁, the cell φ := |β₀| ; (p₀ ▹ c), and
 ```
-α := h ; i₁,     o := the cell of h over A, with β₁,     ℓ := m read as a cell m₀ → h ; i₁ by (shape),     c := the cell of q at m
+α := h ; i₁,     o := the cell of h over A, with β₁,     ℓ := m read as a cell by (shape), moved along m|₁ ≡ h ; i₁ to m₀ → h ; i₁,
+c := the cell of q at m, read as a cell by (shape) and moved to the form (ℓ ▹ q) ; |o| ≡ φ
 type of the clause:   Inv(P_m),    P_m : L_m → Q_m   as there
 ```
-*The two are equivalent.* The transport of m₀ along φ is a lift of φ too. The comparison v : tr → h ; i₁ is the cell with (lift) ; v ≡ m, and P_m is P of the transport after v. So P_m is invertible iff v is, by the Yoneda argument of `fibrations-by-lifts.md` §2. This form says directly what (effective) adds at →: **the arrows e → h(e) are lifts.**
+*The two are equivalent.* The transport of m₀ along φ is a lift of φ too. The comparison v : tr → h ; i₁ is the cell with (lift) ; v ≡ m, and P_m is P of the transport after v. So P_m is invertible iff v is, by the Yoneda argument of `fibrations-by-lifts.md` §2. This form says directly what (effective) adds at →: **the arrows e → h(e) are lifts.** *The clause follows from the others and (universal) at → (`cells-and-ghost-disks.md` §3, unread).*
 
 **The inverse of sq as a term.** The user, or the elaborator, fills the entry n. For one vertical arrow φ := (vert, 1) : t₀ → t₁ of T E, with strong filler, let x := vert ; ℓ_{t₁} and y := ℓ_{t₀} ; α(φ), and let sq go from x to y (for the other direction exchange the roles in 2 and 3).
 1. w₀ := P⁻¹(x, the base component, its filler), with ε : ℓ_{t₀} ; w₀ ≡ x.

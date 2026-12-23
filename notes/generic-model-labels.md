@@ -20,7 +20,7 @@ Notation. T(π) : T(L) → T(X) is the action of the leg at the variable model, 
 - *Limits, cotensors by objects over Γ, homs at points:* the rows of (LIFT), with the ends corrected by β. The witness `lift` asks for an element at every component, those at the arrows of a diagram included, and the hypothesis gives them.
 - *V_d(F′):* lift the underlying cell W → [⟦Dᵈ⟧, F′(L)]. (FULL-uni) asks for Inv(c_w) over Γ, w, for a d-cell c_w of 𝒦(⊤, F′(L)). Its image over Γ, w, Δ is invertible by (FULL-pr). Lemma 1 for F′, in the context Γ, w, gives the element. ∎
 
-*The hypothesis on g is needed.* For F a fixed object C, the lemma without it would say that every term W → C over Γ, Δ is one over Γ. By the proof, g is always joined to f[t], so the hypothesis says that F(!) f does not depend on Δ up to an invertible cell.
+*The hypothesis on g* is used at fixed objects F = C, where Λ says nothing. By the proof, g is always joined to f[t], so the hypothesis says that F(!) f does not depend on Δ up to an invertible cell. Once the generic model is constructed, this holds for every f (`signatures-reduced.md` Lemma B, unchecked). It cannot be used here, because its proof needs the generic model.
 
 > **Lemma 1.** Let F be `lim`, and let θ : u ⇒ u′ be a k-cell of 𝒦(W, F(L)) over Γ, k ≥ 1. If F(π) · θ is invertible over Γ, Δ, then θ is invertible over Γ.
 

@@ -23,7 +23,7 @@ I found no small case where Lemma P is false for the listed formers.
 
 So 𝒫(θ⃗′, θ⃗) is the space of *all* closed multimaps (⟦θ⃗′⟧ ▸ ⊗⟦θ⃗⟧). At θ⃗ = (θ) and θ⃗′ = (Dᵏ), for all k, Lemma P says that the closed cells of ⟦θ⟧ are the cells of the strict θ. That is C5⁺ (spec §8.5: for pure judgments the statement is relative to C5⁺). §9.3 item 3 sees the danger and says that step 3 only treats cells built from generic cells by the listed formers. But then step 3 proves less than Lemma P states, and "Lemma P is complete at argument level" does not follow.
 
-**The restriction.** Let 𝒞 be a class of terms, and let 𝒫_𝒞 have the same objects, with the 𝒞-terms as maps and the `inv` 𝒞-cells as paths. G X(θ⃗) can stay the space of all closed multimaps, restricted along 𝒫_𝒞. The laxator m ∘ (a, b) is still strict. So Lemma L needs only
+**The restriction.** Let 𝒞 be a class of terms, and let 𝒫_𝒞 have the same objects, with the 𝒞-terms as maps and the `inv` 𝒞-cells as paths. G X(θ⃗) can stay the space of all closed multimaps, restricted along 𝒫_𝒞. ~~The laxator m ∘ (a, b) is still strict.~~ *(Wrong, corrected 2026-12-23: it is natural in the site only up to cells, `probe-fragment-check-2026-12-23.md` §3. Lemma L needs P_𝒞 over contexts with generic nodes.)* So Lemma L needs
 
 > **Lemma P_𝒞.** For some class 𝒞 that contains the generic cells, L's `coh`, p, m and tt, and is closed under substitution, concatenation and the rows' cuts, 𝒫_𝒞 → S_Θ is an equivalence on hom spaces.
 

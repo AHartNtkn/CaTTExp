@@ -239,7 +239,8 @@ Cocart_T(p)         ℓ : (p ↓ X)^♮ → [⟦D¹⟧, E]^♮,   η : 1 ≡ r^�
                     h : Cart_{E×E}(Hom_E(x, y) → Hom_X(px, py)),  at the generic pair x, y : E × E → E                     (CF-hom)
                     w : DistPres(Hom_E(x, y) ×_E Hom_E(y, z) → Hom_E(x, z)),  at the generic triple                         (CF-wh)
 Cart_T(p)           the image of Cocart_T(p) under D ("Both variances", below)
-Dist_{p,e}(χ)       χ a family of cells of E indexed by W, e : Cocart(p) or Cart(p):
+Cocart¹_T(p), Cart¹_T(p)   the same without (CF-wh), at every level
+Dist_{p,e}(χ)       χ a family of cells of E indexed by W, e : Cocart¹(p) or Cart¹(p):
                     for every point w of W,  Inv(the comparison of χ_w with the lift of its image, given by ε or its dual at that level);
                     for a generic arrow a of W,  Dist(the naturality cell of χ at a), in the hom fibration
 DistPres_{e,e′}(h)  h : E → E′ a map between fibrations:   for every χ and d : Dist_{p,e}(χ),   Dist_{p′,e′}(h ∘ χ)
@@ -250,12 +251,13 @@ The hom maps of (CF-hom) carry Cocart in turn, so this one clause gives the stru
 (proj)   e : Q,  clause i without parameters              ⟹  πᵢ(e), of the type of clause i
 (inst)   e : Q,  clause i "for every δ : Π, R",  δ : Π    ⟹  inst(e; δ) : R[δ]
 ```
+- An element of Cocart gives one of Cocart¹, by leaving out w at every level. Dist and DistPres at an element e of Cocart are read at that one, and e and e′ in DistPres and CC are elements of Cocart¹ or Cart¹.
 - *How an element arises:* from a variable, from ind (§4), from gp(e) of (DESC₀), (tr-mark) and the fillers of (DESC_{k+1}) below, and from a certificate:
 ```
 (fib)    𝒞 a certificate,  j a template of 𝒞,  σ : Θ_j    ⟹  fib_j(𝒞; σ) : Q_j[σ]
 ```
 - *Certificates.* 𝒞 is a finite set of templates. A template j has a context Θ_j, a conclusion, a fibration type Q_j over Θ_j, and a recipe. The recipe gives, over Θ_j, a term for each clause of Q_j that is a cell or an Inv, a *member* for each clause that is a fibration type, and for a clause "for every δ : Π" the same over Θ_j, δ. No clause is left out. A member is a term of the type that the clause asks for: one that is complete, or fib_i(𝒞; σ) with σ complete, or such a member moved along a complete cell of type ≡.
-- *Complete.* The templates are ordered in stages: `cocart` and `cart` without (CF-wh); `dist`; then `dist-pres`, (CF-wh) and `cc`. A term is complete at stage n if no fib_i(𝒞; –) of stage n or later occurs in it. Every cell and every Inv in a recipe of stage n is complete at stage n. So nothing, neither πᵢ, inst, ind, a witness nor a former, is applied to an instance that is still being defined. A finished certificate may be used anywhere, and one in an opaque definition only after the definition is checked.
+- *Complete.* The templates are ordered in stages: Cocart¹ and Cart¹; `dist`; then `dist-pres`, (CF-wh) and `cc`. A term is complete at stage n if no fib_i(𝒞; –) of stage n or later occurs in it. Every cell and every Inv in a recipe of stage n is complete at stage n. So nothing, neither πᵢ, inst, ind, a witness nor a former, is applied to an instance that is still being defined. A finished certificate may be used anywhere, and one in an opaque definition only after the definition is checked.
 - A projection of fib_j(𝒞; σ) is a new term. A cell of type ≡ joining it to the recipe's cell is derived, and nothing computes.
 
 A cocartesian fibration over X is given by the finite context
@@ -346,7 +348,7 @@ Coherence insertion, tactics and every other producer of kernel terms are untrus
 | Rules | Rocq | Native |
 |---|---|---|
 | §§1–2: syntax, (coh) | yes | yes |
-| §4: refl, (ind), (path) | no: the closure facts of §11 are checked over an abstract interface (`rocq/Design/InvertibleCells.v`) | no |
+| §4: refl, (ind), (path) | in the new kernel `rocq/Core/`, without the other formers yet; (path) at inverse data and at coherences | no |
 | §4: object data | no | no |
 | §5: opaque definitions | yes | yes |
 | §6: BREP | yes for initial models, in part for other cone targets | in part: diagrams of dimension ≤ 2, no general Δ and Φ together |

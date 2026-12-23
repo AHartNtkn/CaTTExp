@@ -225,16 +225,18 @@ Local Notation refl_at := (refl_at cell).
 Local Notation refl_ := (refl_ cell).
 Local Notation v m k := (var (K := K) ((m + k) + (m + k))).
 Lemma coherence_in (r : Ty K -> Tm K -> Tm K) D A s n : sub_in n s = true -> tm_in n (coherence cell r D A s) = true.
-Proof. intros inside. unfold coherence. now destruct (contract r all D) as [[[? ?] ?]|]. Qed.
+Proof. intros inside. unfold coherence. now destruct (option_map arranged (contract r all D)) as [[[? ?] ?]|]. Qed.
 Lemma refl_at_in f n B u : 0 < n -> sub_in n (boundary B) = true -> tm_in n u = true -> tm_in n (refl_at f B u) = true.
 Proof. intros pos b t. destruct f as [|f]; [now apply Nat.ltb_lt|]. cbn [Contract.refl_at]. apply coherence_in. cbn [sub_in]. now rewrite b, t. Qed.
 Lemma refl_in n B u : 0 < n -> sub_in n (boundary B) = true -> tm_in n u = true -> tm_in n (refl_ B u) = true.
 Proof. apply refl_at_in. Qed.
 Lemma refl_steady f : steady (refl_at (S f)). Proof. split; [apply refl_at_subst|apply refl_at_no_var]. Qed.
 Lemma refl_steady_ : steady refl_. Proof. split; [apply refl_subst|apply refl_no_var]. Qed.
+Lemma base_pasting m : is_pasting (tower_ctx (K := K) m 0) = true.
+Proof. assert (all : all_arrows (arrows (K := K) m) = true) by (induction m; cbn; auto). exact (proj1 (unit_shape (arrows m) all)). Qed.
 Lemma coherence_tower r (r_in : forall n B u, 0 < n -> sub_in n (boundary B) = true -> tm_in n u = true -> tm_in n (r B u) = true) m k (r_steady : 0 < k -> steady r) A s :
   coherence cell r (tower_ctx m k) A s = former (cell plain_name) (index (tower_ctx m k) A (tower_ctx m 0) (subst_ty A (kappa_at r m k)) (ids (S (m + m)))) s.
-Proof. unfold coherence. rewrite (contract_tower r r_in m k r_steady). reflexivity. Qed.
+Proof. unfold coherence. rewrite (contract_tower r r_in m k r_steady). cbn [option_map]. now rewrite arranged_pasting by apply base_pasting. Qed.
 Lemma type_dim (r : Ty K -> Tm K -> Tm K) m k : dim (type_at r m k) = m + k.
 Proof. induction k as [|k IH]; [exact (shape_dim m 0)|]. rewrite type_step. cbn [dim]. rewrite IH. lia. Qed.
 Lemma type_shape (r : Ty K -> Tm K -> Tm K) m k : generic (type_at r m k) = shape m k /\ poles (type_at r m k) = poles (shape (K := K) m k).
@@ -410,8 +412,6 @@ Proof.
   - unfold poles. cbn [shape sphere]. rewrite (proj1 (sphere_shape m k)). cbn [fst mixed_ctx]. now rewrite IH, !mixed_shape.
 Qed.
 Lemma mixed_ids n : mixed_sub cell (same_name K T) (ids n) = true. Proof. induction n as [|n IH]; [reflexivity|]. cbn [ids mixed_sub mixed_tm]. now rewrite IH. Qed.
-Lemma base_pasting m : is_pasting (tower_ctx (K := K) m 0) = true.
-Proof. assert (all : all_arrows (arrows (K := K) m) = true) by (induction m; cbn; auto). exact (proj1 (unit_shape (arrows m) all)). Qed.
 Local Notation dty := (pdeep_ty cell (same_name K T)). Local Notation dtm := (pdeep_tm cell (same_name K T)).
 Lemma deep_shape m k : dty (shape m k) = true.
 Proof. induction k as [|k IH]; cbn [shape pdeep_ty pdeep_tm]; [induction m as [|m IH]; cbn [arrows pdeep_ty pdeep_tm]; auto; now rewrite IH|now rewrite IH]. Qed.
@@ -428,7 +428,7 @@ Lemma tower_coherence m k A G s : ok_sub (tower_ctx m 0) (kappa m k) (tower_ctx 
   ok_ty (tower_ctx m k) A -> ok_sub G s (tower_ctx m k) -> ok_tm G (coh_ cell (tower_ctx m k) A s) (subst_ty A s).
 Proof.
   intros dk deep side_ dA args. pose proof (proj1 (pdeep_mixed cell (same_name K T)) A deep) as mixed. unfold coh_. rewrite coherence_tower by (first [exact (refl_in cell)|intros _; exact (refl_steady_ cell)]). eapply (by_row T).
-  - apply rows; [|cbn [deep_index index]; now rewrite deep_tower, (proj1 (pdeep_subst cell (same_name K T)) _ _ deep (deep_kappa m k))]. unfold coh_rows. rewrite (plain_row cell (same_name K T) name_refl _ _ _ _ _ _ (contract_tower refl_ (refl_in cell) m k (fun _ => refl_steady_ cell))).
+  - apply rows; [|cbn [deep_index index]; now rewrite deep_tower, (proj1 (pdeep_subst cell (same_name K T)) _ _ deep (deep_kappa m k))]. unfold coh_rows. rewrite (plain_row cell (same_name K T) name_refl _ _ _ _ _ _ (full_pasting cell _ _ _ _ (contract_tower refl_ (refl_in cell) m k (fun _ => refl_steady_ cell)) (base_pasting m))).
     unfold globular_accept. rewrite !mixed_tower, mixed, tower_pure, base_pasting, side_. reflexivity.
   - exact dA.
   - exact (tower_ok m k).

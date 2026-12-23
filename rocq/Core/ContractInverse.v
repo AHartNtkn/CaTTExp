@@ -62,8 +62,8 @@ Theorem clean_ok D A G s : is_pasting D = true -> pure_ctx D = true -> pdeep_ty 
   ok_ctx D -> ok_ty D A -> ok_sub G s D -> ok_tm G (coh_ cell D A s) (subst_ty A s).
 Proof.
   intros ps pc deep sd wD dA args. pose proof (proj1 (pdeep_mixed cell same) A deep) as m.
-  pose proof (contraction_pure cell all D pc) as c. unfold coh_, coherence. change (contract refl_ all D) with (contraction cell all D). rewrite c, (proj1 (subst_ids (len D))).
-  pose proof (plain_row cell same name_refl globular_accept _ A _ _ _ c) as row. rewrite (proj1 (subst_ids (len D))) in row.
+  pose proof (contraction_pure cell all D pc) as c. rewrite (coh_pasting cell _ _ _ _ _ _ c ps), (proj1 (subst_ids (len D))).
+  pose proof (plain_row cell same name_refl globular_accept _ A _ _ _ (full_pasting cell _ _ _ _ c ps)) as row. rewrite (proj1 (subst_ids (len D))) in row.
   unfold globular_accept in row. rewrite (pure_mixed_ctx D pc), pc, ps, sd, m in row.
   eapply (by_row T).
   - apply rows; [exact row|]. cbn [deep_index index]. now rewrite (proj2 (proj2 (pdeep_deep cell same)) D (deep_ok_ctx T D wD pc)), deep.
@@ -121,7 +121,7 @@ Lemma arrow_row : term_rows K T (cell plain_name) arrow_ix = Some {| premises :=
 Proof.
   destruct (deep_sphere A below) as [dc0 dt0]. apply rows.
   2:{ cbn [deep_index arrow_ix index]. destruct (pdeep_deep cell same) as (h1 & _ & h3). unfold motive_ctx, disk. deepen. now rewrite (h1 _ dt0), (h3 _ dc0). }
-  unfold arrow_ix, coh_rows. rewrite <- at_disk, (plain_row cell same name_refl _ _ _ _ _ _ arrow_contracted), at_disk.
+  unfold arrow_ix, coh_rows. rewrite <- at_disk, (plain_row cell same name_refl _ _ _ _ _ _ (full_pasting cell _ _ _ _ arrow_contracted (proj1 (Side.unit_shape A below)))), at_disk.
   destruct (pure_sphere A below) as [pc pt]. destruct (deep_sphere A below) as [dc dt].
   assert (pD : pure_ctx (disk A) = true) by (unfold disk; cbn [pure_ctx]; now rewrite pc, pt).
   assert (dD : deep_ctx (disk A) = true) by (unfold disk; cbn [deep_ctx]; now rewrite dc, dt).
@@ -137,8 +137,8 @@ Lemma arrow_given : ok_all K T (given {| premises := [is_sub (disk A) (start cel
 Proof. apply ok_and; [exact (ok_is_ty K T _ _ wD dB)|]. apply ok_and; [exact (ok_is_sub K T _ _ _ wdisk into_disk)|constructor]. Qed.
 Lemma arrow_term a b c : arrow_of cell A a b c = former (cell plain_name) arrow_ix (sub_extend (sub_extend (sub_extend (boundary A) a) b) c).
 Proof.
-  unfold arrow_of, coh_, coherence. change (extend (extend (extend (poles A) H) H) (eqv H (var n) (var (S n)))) with D.
-  change (contract refl_ all D) with (contraction cell all D). rewrite arrow_contracted, at_disk. reflexivity.
+  unfold arrow_of. change (extend (extend (extend (poles A) H) H) (eqv H (var n) (var (S n)))) with D.
+  rewrite (coh_pasting cell _ _ _ _ _ _ arrow_contracted (proj1 (Side.unit_shape A below))), at_disk. reflexivity.
 Qed.
 End Arrow.
 

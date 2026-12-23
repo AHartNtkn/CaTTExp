@@ -1,6 +1,6 @@
 # One whiskered layer for each moving generator, in every index dimension
 
-*2026-12-23, thread "Verify coherence for homwise Steiner diagrams", ledger S66(c). [argued; read 2026-12-23 by "Review the conservativity reduction proof", `reviews/g-loops-all-shapes-2026-12-22.md` §9: holds. Open there: the typing of the binary whiskerings in (Unit) for l ≥ 1. Lemma 3 of §2.1 is new and unread]. It proves the decomposition that `reviews/g-loops-all-shapes-2026-12-22.md` §5.3 left to check for index dimension ≥ 3, and so (N′_S). It extends step 2 of Proposition 1 of `reviews/looped-index-gluing-k-mark-2026-12-22.md` from Cone to Tr_n and coTr_n, and names the published theorems it uses.*
+*2026-12-23, thread "Verify coherence for homwise Steiner diagrams", ledger S66(c). [argued; read 2026-12-23 by "Review the conservativity reduction proof", `reviews/g-loops-all-shapes-2026-12-22.md` §9: holds. **(Unit) for l ≥ 1 is false as written, §3.** Lemma 3 of §2.1 is new and unread]. It proves the decomposition that `reviews/g-loops-all-shapes-2026-12-22.md` §5.3 left to check for index dimension ≥ 3, and so (N′_S). It extends step 2 of Proposition 1 of `reviews/looped-index-gluing-k-mark-2026-12-22.md` from Cone to Tr_n and coTr_n, and names the published theorems it uses.*
 
 ## 0. Result
 
@@ -65,11 +65,15 @@ So two terms for ℓ_i have the same image, and they are related by the laws of 
 
 - **(LF).** Apply Theorem L to the type S_LF → T_LF and conjugate with ι_S and ι_T, as in `conservativity-reduction.md` §11. These are more h-local factors. The whiskers of L_i can be written left-first, since any raw form with the right image may be taken in step 2, and the φ_i take up the difference.
 - **(LF-χ).** The order of the ℓ_i is not unique. Two layers may be exchanged when neither uses a face that the other produces. The position rule picks an order: the layer on z_{e,f} ⊗ X as late as possible. Theorem L holds for each admissible order, so the rule can always be met.
-- **(Unit).** At X := 1 the layer on z_{e,f} ⊗ X is removed. Its two ends are z_{e,f} whiskered by the unit, composed with whiskerings of a unit by the faces of z_{e,f}. If the head of the layer is written with these binary whiskerings, the ends are ≈ by (U). This is the check of (Unit) in `desc-cocone-route-check-2026-12-22.md` §4.6, for Tr_n.
+- **(Unit).** At X := 1 the layer on z_{e,f} ⊗ X is removed. Its two ends are z_{e,f} whiskered by the unit, composed with whiskerings of a unit by the faces of z_{e,f}. If the head of the layer is written with these binary whiskerings, the ends are ≈ by (U). This is the check of (Unit) in `desc-cocone-route-check-2026-12-22.md` §4.6. **It is right only for l = 0.**
+
+  *Correction, 2026-12-23: false as written for l ≥ 1.* The faces of z_{e,f} are then not all objects of the hom, and a face p of hom-dimension ≥ 1 gives an interchanger I(p, X) in the boundary, not a whiskering. Take l = 1, X of hom-dimension 1 and z := z_{e,f} : p ⇒ q, a 2-cell of the hom. The interchanger I(z, X) goes from I(p, X) ∗ (z ⊗ x₁) to (z ⊗ x₀) ∗ I(q, X). At X := 1_x these are I(p, 1) ∗ (z ⊗ x) and (z ⊗ x) ∗ I(q, 1). They are not ≈, because I(p, 1) is a cell with ≈ ends that is not itself ≈ 1.
+
+  *Repair [sketch].* Remove the layers in the order of the faces of e. The cells I(p, 1) over the lower faces e′ < e are removed first, by the recursion, since they belong to the values over e′. That gives a cylinder on the boundary of the value over e. Transported along it, the two ends become z ⊗ x and z ⊗ x, up to (U), and then the layer over e is removed. So the removal cell u of Theorem G has to be a cylinder over the removals at the faces of e, and R1 and R2 have to be read with that. *It is not needed for the surface* if `surface-faithfulness.md` §1.1 holds, since Theorem G is then not used.
 
 ## 4. What it gives
 
-- **(N′_S) is proved at argument level, for Tr_n and coTr_n, in every index dimension.** With this, every input of Theorem G is argued. What is left there is readings.
+- **(N′_S) is proved at argument level, for Tr_n and coTr_n, in every index dimension.** With this, every input of Theorem G is argued. What is left there is readings, and the repair of (Unit) for l ≥ 1 (§3).
 - For Cone and Cocone it gives (N′) again, with the citations for "layers" supplied.
 - *For a search in index dimension 3:* the table of §1 lists exactly which layers a chosen cell has. A search has to vary only the φ_i and the admissible orders.
 
@@ -77,6 +81,6 @@ So two terms for ℓ_i have the same image, and they are related by the laws of 
 
 1. §1: that a top word never contains a lower cell of Dⁿ, and that words have one shape generator, in L's conventions for Tr_n and for coTr_n.
 2. Step 3, when the faces differ in several dimensions.
-3. (Unit) for the layer z_{e,f} ⊗ X with l ≥ 1.
+3. ~~(Unit) for the layer z_{e,f} ⊗ X with l ≥ 1.~~ False as written, see §3.
 
 The two citations were looked up: Proposition 2.1.5 in arXiv:0810.1442, and Theorem 6.1 of Steiner as quoted in arXiv:2204.12962, which says that strong Steiner ω-categories are freely generated by polygraphs.

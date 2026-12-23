@@ -188,7 +188,7 @@ So for ordinary categories and (∞,1)-categories as targets a user need not cho
 
 *Proof.* Replace C by X\C, which has the datum, so take X = ⊤. By Theorem 11, used twice, multimaps (⟦Dʲ⟧, Y ▸ C), maps ⟦Dʲ⟧ × Y → C, maps Y × ⟦Dʲ⟧ → C and multimaps (Y, ⟦Dʲ⟧ ▸ C) are the same. The same holds for ⟦Dʲ⟧ with its top cell inverted in place of ⟦Dʲ⟧, and restriction is compatible with this. In (Y, ⟦Dʲ⟧ ▸ C) the top cell is invertible by the datum. So every such multimap extends to the disk with its top cell inverted. ∎
 
-For k ≥ 3 the argument stops, since ⊗ and × no longer have the same maps into C. That case is with the author of `groupoid-on-the-right.md` (gap D-1).
+For k ≥ 3 the argument stops, since ⊗ and × no longer have the same maps into C. For all k there is a proof by induction on cubes in `groupoid-on-the-right.md` §9 (unread).
 
 ## 7. Open items
 

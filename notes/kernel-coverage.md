@@ -55,7 +55,7 @@
 | (OBJ-k) at the last gap, (OBJ-seg) | `ms` §4.3 (the cotensor datum's meaning, no SUB); `grpd-k-cotensor.md` §4 | property | row 5 | yes: PR 1675, `rv/grpd-k-cotensor-check` | none (G7 closed) |
 | Object marks of each former; `linv_p`; entailments | S-row 21; `ks` §50; `ms` §4.3 | property | rows 25–27, 46 | yes: PRs 1669, 1675, 1677, 1738 | none (G7 closed) |
 | `trunc n` as a telescope; (TRUNC-intro) | `ks` §13 | `TR` §4.10 | row 44 | yes: row 44, Lemma Tr, `ks` §13 (`rv/kernel-soundness-13-check`) | none |
-| Evidence inv, can, clock, rel, dinv, dλ, dρ | `ms` Theorem M; `ks` §§39.2, 40.2 | `TR` §4.10 ("evidence forms") | rows 8–11 | yes: PRs 1579, 1583, 1677, `rv/kernel-soundness-40-check` | none |
+| Evidence inv, can, rel, dinv, dλ, dρ | `ms` Theorem M; `ks` §§39.2, 40.2 | `TR` §4.10 ("evidence forms") | rows 8–11 | yes: PRs 1579, 1583, 1677, `rv/kernel-soundness-40-check` | none |
 | Evidence intro, conj, cut for gap marks | `ms` §4.6 | `TR` §4.11, `ks` §52 item 5 | row 13 | yes: `rv/mix-evidence`, `rv/kernel-soundness-51-52-check` (R3, wording) | none |
 | (S-mark), (S-proj), (S-intro), (S-sub) | `mark-schemes.md` Thm 9.5 | `TR` §4.10 | row 14 | yes: PRs 1675, 1725 | none |
 | (S-∀), at computed evidence | Thm 9.5′ items 3′ and 9 | `TR` §4.10 (natural section) | row 14, `ks` §46.4 | part: item 9 read in `rv/cyl-ind-final-text-check` §4; item 3′: `rv/mark-schemes-9-5-prime-items-3-6-check`, right given S1 | G8 |

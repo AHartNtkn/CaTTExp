@@ -98,7 +98,9 @@ Let W be a family of arrows of C. An arrow c → y of C[W⁻¹] should be a clas
 
 *|N| ≃ ⊤ if N has a terminal object t.* The arrows to t are a cell from 1_N to the constant map at t. In the groupoid |N| it is of type ≡. So η : N → |N| is ≡ to a constant map, and by the universal property so is 1 on |N|.
 
-This is the form of the calculus of fractions in Cisinski's book *Higher Categories and Homotopical Algebra*, §7.2 ("Calculus of fractions"). As I remember it, the condition there is also that the colimit formula sends W to equivalences.
+This is the form of the calculus of fractions in Cisinski's book *Higher Categories and Homotopical Algebra*, §7.2 (read in the author's online version of July 30, 2026). His Theorem 7.2.8 is this statement for (∞,1)-categories: colim over s : z → x of Hom_C(z, y) ≃ Hom_{C[W⁻¹]}(γ x, γ y).
+- *The condition is the same.* His Definition 7.2.6 asks that W(x) → C is W-local, which means that the functor y ↦ colim Hom_C(z, y) sends the maps of W to invertible ones (7.2.7). That is our hypothesis on H.
+- *The data for c are a little more general here.* His W(x) has a final object over x, and the maps to it lie over W (Definition 7.2.2). So all its arrows become invertible in C[W⁻¹], and |W(x)| ≃ ⊤. Theorem 3 uses only these two facts and a point over c.
 
 **The Ore conditions give the hypothesis, for 1-categories.** Let C be a 1-category, and take C[W⁻¹] as a 1-category too, so that only families of sets F′ occur. Suppose W contains identities and composites, and:
 - (O1) for t : y → y′ in W and h : c′ → y′ there are v : c″ → c′ in W and k : c″ → y with t k ≡ h v;
@@ -123,5 +125,5 @@ An adjunction, given as an equivalence L ↓ E ≃ C ↓ R over C × E, has all 
 | Point | Why |
 |---|---|
 | Lemma M, and the proof of Theorem 3 | rewritten 2026-12-23, unread |
-| The condition in Cisinski §7.2, as §5 states it | from memory. The section is the right one, its text was not read |
+| The condition in Cisinski §7.2 | checked in the source 2026-12-23: Definitions 7.2.2 and 7.2.6, Theorem 7.2.8 |
 | *Not done, and no row needs it:* Beck's theorem through split simplicial objects. The functor n ↦ L Tⁿ x on the simplex category has infinitely many coherences, and it has to come from a universal property | recorded here |

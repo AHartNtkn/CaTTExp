@@ -11,7 +11,7 @@ Context {K : Type}.
 
 (* The generic type of A's shape, over its generic boundary, and A's boundary as a substitution *)
 Fixpoint sphere (A : Ty K) : Ctx K * Ty K * Sub K := match A with
-  | star | tformer _ _ _ => (empty, star, sub_empty)
+  | star => (empty, star, sub_empty)
   | arr B t u => let '(P, G, s) := sphere B in
       (extend (extend P G) G, arr G (var (len P)) (var (S (len P))), sub_extend (sub_extend s t) u)
   | eqv B t u => let '(P, G, s) := sphere B in

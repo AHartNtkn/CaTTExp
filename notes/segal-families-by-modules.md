@@ -1,6 +1,6 @@
 # An object from a Segal family of ω-categories, by its modules
 
-*2026-12-23, ledger S125 item D. Thread "Find unbiased rules for the kernel", at the coordinator's request, as a way around Lemma T of `objects-from-homs.md` §4.5. Argument level, **read twice** (`reviews/segal-families-by-modules-check-2026-12-23.md`, `reviews/segal-families-by-modules-second-reading-2026-12-23.md`: Theorems C and D hold, with corrections that are written in here). §4a was added later: found by two threads independently, and Corollary 2 there is unread. Theorem C is now the main theorem of `objects-from-homs.md` §4.4. Uses that note's Theorem A and `directed-classifier.md` (B and its Theorem 1). f ; g is f first.*
+*2026-12-23, ledger S125 item D. Thread "Find unbiased rules for the kernel", at the coordinator's request, as a way around Lemma T of `objects-from-homs.md` §4.5. Argument level, **read twice** (`reviews/segal-families-by-modules-check-2026-12-23.md`, `reviews/segal-families-by-modules-second-reading-2026-12-23.md`: Theorems C and D hold, with corrections that are written in here). §4a was added later: found by two threads independently, and Corollary 2 there is read (holds given Proposition 4 of `opposites-and-stabilisation.md`). Theorem C is now the main theorem of `objects-from-homs.md` §4.4. Uses that note's Theorem A and `directed-classifier.md` (B and its Theorem 1). f ; g is f first.*
 
 ## 0. Outcome
 
@@ -177,5 +177,5 @@ Theorem C does not use these points. They matter if the coend is taken up again 
 | Theorem C, Lemma Y, and §4 without step 3 | read twice, with S-1, S-2, T-1 and the precisions written in |
 | §4 step 3 (T-2): Lemmas P and Q, and T as one family over Δ | read (§8 of the second reading), with its Q-1 and two further points written in |
 | Is the nerve fully faithful? | yes, Theorem 3 of `objects-from-their-squares.md`, read: `reviews/objects-from-their-squares-check-2026-12-23.md` |
-| Corollary 2 of §4a, stabilisation on maps | unread, with the reading of `opposites-and-stabilisation.md` |
+| Corollary 2 of §4a, stabilisation on maps | **read** (`reviews/opposites-and-stabilisation-check-2026-12-23.md` §3a): holds given Proposition 4 there, so it waits on O-3 |
 | C-1 to C-3 | written into `objects-from-homs.md` §4.5 |

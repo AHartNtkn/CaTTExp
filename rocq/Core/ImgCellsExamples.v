@@ -47,7 +47,7 @@ Definition T : table nm := {|
     | head_ n, d_nil => option_map (fun h => {| premises := []; arity := fst h; result := snd h |}) (nth_error heads n)
     | op_ o, _ => op_rows rule_ op_ core iota img pb diag fact cellobj cellmap o ix
     | _, _ => None end;
-  type_rows := fun _ _ => None; same_name := nm_eqb; same_name_sound := nm_eqb_sound;
+  same_name := nm_eqb; same_name_sound := nm_eqb_sound;
   pasting := is_pasting; coherence_case := gray_coherence; operation_case := gray_operation |}.
 Definition accepts := checks nm T 40.
 

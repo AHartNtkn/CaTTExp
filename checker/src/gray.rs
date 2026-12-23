@@ -250,7 +250,6 @@ impl Gray {
             // experimental (cohinv.rs): refl and a cell of type ≡ are
             // identities in 𝔉; a coherence over a mixed context has the
             // value of its contraction
-            Tm::Refl(_) => vec![],
             Tm::Coh(h, _) if matches!(st.tyd(st.heads.get(h).ty), Ty::Eqv(..)) => vec![],
             Tm::Coh(h, rho) if st.mixed.contains_key(&h) => {
                 let (h0, keep) = st.mixed[&h].clone();

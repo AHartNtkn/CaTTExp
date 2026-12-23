@@ -346,10 +346,6 @@ impl Checker {
                     }
                     c
                 }
-                Tm::Refl(u) => {
-                    let vu = self.dev_tm(d, u)?;
-                    self.id(vu)?
-                }
                 Tm::Coh(h, args) => {
                     if let Ty::Eqv(_, x, _) = self.st.tyd(tt).clone() {
                         let vx = self.dev_tm(d, x)?;

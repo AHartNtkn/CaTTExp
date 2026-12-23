@@ -689,7 +689,6 @@ impl KExport {
         match ck.st.tmd(t).clone() {
             Tm::Var(v) => cx.map.get(&v).map(|i| format!("(var {})", i)).ok_or_else(|| "a free variable outside the check's context".to_string()),
             Tm::Lvl(i) => Ok(format!("(var {})", i)),
-            Tm::Refl(..) | Tm::EqInd(..) | Tm::Path(..) => Err("≡-terms (S101) are not exported".into()),
             Tm::BVar(e, j) => Ok(format!("(bvar {} {})", if e >= loc { e + sh } else { e }, j)),
             Tm::Coh(h, args) => {
                 if ck.slot_heads.contains(&h) {

@@ -126,9 +126,6 @@ pub enum Expr {
     /// `fam S { op => E | … }`: a family over the discrete colimit S given
     /// by its piece over each operation (Q9.3), elaborated to DESC₀'s glue
     Fam(Box<Expr>, Vec<(String, Expr)>, usize),
-    /// S101 (experimental): `ind{ (b : B) (c : a == b) | A }(d; b₀, c₀)`
-    /// and `comp{ … | A }(d)` (true)
-    EqInd(Vec<Binder>, Box<Type>, Vec<Vec<Expr>>, bool, usize),
 }
 
 #[derive(Clone, Debug)]
@@ -439,17 +436,6 @@ impl Parser {
             self.pos += 1;
             return Ok(Expr::Hole(line));
         }
-        if (self.is_id("ind") || self.is_id("comp")) && matches!(self.toks.get(self.pos + 1), Some((Tok::Sym("{"), _))) {
-            let comp = self.is_id("comp");
-            self.pos += 2;
-            let ctx = self.ctx()?;
-            self.expect("|")?;
-            let a = self.ty()?;
-            self.expect("}")?;
-            self.expect("(")?;
-            let g = self.args(")")?;
-            return Ok(Expr::EqInd(ctx, Box::new(a), g, comp, line));
-        }
         if self.is_id("match") || self.is_id("fam") {
             let is_fam = self.is_id("fam");
             self.pos += 1;
@@ -575,18 +561,6 @@ pub fn idents_expr(e: &Expr, out: &mut Vec<String>) {
             }
         }
         Expr::Mu(_) | Expr::Hole(_) => {}
-        // over-approximate: the motive's own binders are included
-        Expr::EqInd(ctx, a, gs, _, _) => {
-            for b in ctx {
-                idents_ty(&b.ty, out);
-            }
-            idents_ty(a, out);
-            for g in gs {
-                for x in g {
-                    idents_expr(x, out);
-                }
-            }
-        }
         Expr::Match(b, cl, _) | Expr::Fam(b, cl, _) => {
             idents_expr(b, out);
             for (_, x) in cl {

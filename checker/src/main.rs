@@ -11,7 +11,6 @@ mod kexport;
 mod dagx;
 mod insert;
 mod fill;
-mod eqv;
 mod cohinv;
 mod slotcell;
 mod rewrite;
@@ -68,9 +67,6 @@ fn real_main() -> i32 {
         el.goals = args.iter().any(|a| a == "--goals");
         if args.iter().any(|a| a == "--cohinv-audit") {
             el.ck.cohinv_audit = Some((0, 0, Default::default(), 0, 0));
-        }
-        if args.iter().any(|a| a == "--eqv-audit") {
-            el.ck.eqv_audit = Some((0, 0, Default::default()));
         }
         el.rw_sweep = args.iter().any(|a| a == "--rw-sweep");
         el.unfold_opaque = args.iter().any(|a| a == "--unfold-opaque");
@@ -196,14 +192,6 @@ fn real_main() -> i32 {
         }
         if let Some((ok, no, why, mx, tot)) = &el.ck.cohinv_audit {
             println!("cohinv-audit: built {} not {} given {} maxdag {} totaldag {}", ok, no, el.ck.cohinv_given, mx, tot);
-            let mut w: Vec<_> = why.iter().collect();
-            w.sort_by(|a, b| b.1.cmp(a.1));
-            for (k, n) in w.iter().take(8) {
-                println!("    └ {} × {}", n, k);
-            }
-        }
-        if let Some((ok, no, why)) = &el.ck.eqv_audit {
-            println!("eqv-audit: {} inv marks built as elements of Inv(t), {} not; dag size of (c, d): max {}, total {}", ok, no, el.ck.eqv_sizes.0, el.ck.eqv_sizes.1);
             let mut w: Vec<_> = why.iter().collect();
             w.sort_by(|a, b| b.1.cmp(a.1));
             for (k, n) in w.iter().take(8) {

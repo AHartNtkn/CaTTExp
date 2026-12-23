@@ -427,55 +427,6 @@ impl Elab {
         res
     }
 
-    /// S101: `ind{ (b : B) (c : a == b) | A }(d; b₀, c₀)`, `comp{ … }(d)`.
-    /// The motive's variables are fresh (not canonical).
-    fn eqv_ind(&mut self, ctx: &[Binder], a: &Type, g: &[Vec<Expr>], comp: bool) -> R<TmId> {
-        let names: Vec<&String> = ctx.iter().flat_map(|b| b.names.iter()).collect();
-        if names.len() != 2 || ctx.iter().any(|b| !b.marks.is_empty()) {
-            return Err("ind: the motive binds two unmarked variables (b : B) (c : a == b)".into());
-        }
-        let b_ty = &ctx[0].ty;
-        let c_ty = &ctx[ctx.len() - 1].ty;
-        self.scopes.push(HashMap::new());
-        let m = self.eqv_motive(names[0], names[1], b_ty, c_ty, a);
-        self.scopes.pop();
-        let m = m?;
-        // the arguments are outside the motive's scope
-        let want = if comp { 1 } else { 3 };
-        let args: Vec<&Expr> = g.iter().flatten().collect();
-        if args.len() != want {
-            return Err(format!("{} takes {} argument(s)", if comp { "comp" } else { "ind" }, want));
-        }
-        let d = self.expr(args[0])?;
-        let (b0, c0) = if comp {
-            (m.a, self.ck.st.tm(Tm::Refl(m.a)))
-        } else {
-            (self.expr(args[1])?, self.expr(args[2])?)
-        };
-        let t = self.ck.st.eq_ind(m, comp, d, b0, c0);
-        self.ck.infer(t)?;
-        Ok(t)
-    }
-
-    fn eqv_motive(&mut self, bn: &str, cn: &str, b_ty: &Type, c_ty: &Type, a: &Type) -> R<EqMot> {
-        let bty = self.ty(b_ty)?;
-        self.ck.check_ty(bty)?;
-        let bv = self.ck.st.fresh_var(bn, bty, Marks::default());
-        let bt = self.ck.st.var(bv);
-        self.bind(bn, bt)?;
-        let ct = self.ty(c_ty)?;
-        let av = match self.ck.st.tyd(ct).clone() {
-            Ty::Eqv(b2, x, y) if b2 == bty && y == bt => x,
-            _ => return Err(format!("ind: {} must have type a == {}", cn, bn)),
-        };
-        let cv = self.ck.st.fresh_var(cn, ct, Marks::default());
-        let cvt = self.ck.st.var(cv);
-        self.bind(cn, cvt)?;
-        let aty = self.ty(a)?;
-        let ty = self.ck.st.close_ty(aty, &[bv, cv]);
-        Ok(EqMot { a: av, bty, ty })
-    }
-
     fn ty(&mut self, t: &Type) -> R<TyId> {
         match t {
             Type::Star => Ok(self.ck.st.star),
@@ -761,7 +712,6 @@ impl Elab {
             )),
             Expr::Match(_, _, line) => Err(format!("line {}: match needs the type of the map (B -> A): give it", line)),
             Expr::App(n, _, line) if n == "rw" => Err(format!("line {}: rw needs its goal: put it where the type is given (a check, a let with a type, an argument whose type the others fix)", line)),
-            Expr::EqInd(ctx, a, g, comp, line) => self.eqv_ind(ctx, a, g, *comp).map_err(|x| if x.starts_with("line ") { x } else { format!("line {}: {}", line, x) }),
             Expr::Fam(b, cl, line) => self.fam(b, cl).map_err(|x| if x.starts_with("line ") { x } else { format!("line {}: {}", line, x) }),
             Expr::App(n, g, line) if matches!(n.as_str(), "famp" | "famin" | "famsq" | "famfib") => {
                 self.fam_access(n, g).map_err(|x| if x.starts_with("line ") { x } else { format!("line {}: {}", line, x) })
@@ -806,31 +756,12 @@ impl Elab {
                 }
                 return Ok(self.ck.st.tm(Tm::Des(k, x)));
             }
-            // S101 (experimental): refl(a), path(t; w), pathO(t; w), abs(c),
-            // w ::= coh | cmp | s, s′, l, r
+            // refl(a) and |c| = abs(c): definitions, each a coherence
+            // (notes/invertible-cells-by-coherence.md §2)
             "refl" | "abs" => {
                 one(g, 1)?;
                 let x = self.expr(&g[0][0])?;
-                if n == "abs" {
-                    return self.ck.eqv_abs(x);
-                }
-                let t = self.ck.st.tm(Tm::Refl(x));
-                self.ck.infer(t)?;
-                return Ok(t);
-            }
-            // the toolkit (eqv.rs), each a kernel term: eqsym(c), eqtrans(c, e),
-            // absrefl(x), abstrans(c, e), eqcoh(u, v)
-            // (DES) derived from Inv: einv(x), elam(x), erho(x), eunit(c), ecounit(c)
-            "einv" | "elam" | "erho" | "eunit" | "ecounit" => {
-                one(g, 1)?;
-                let x = self.expr(&g[0][0])?;
-                return match &n[..] {
-                    "einv" => self.ck.des_eqv(DesKind::L, x),
-                    "elam" => self.ck.des_eqv(DesKind::Lam, x),
-                    "erho" => self.ck.des_eqv(DesKind::Rho, x),
-                    "eunit" => self.ck.eq_unit(x),
-                    _ => self.ck.eq_counit(x),
-                };
+                return if n == "abs" { self.ck.coh_abs(x) } else { self.ck.refl(x) };
             }
             // §2.1 (eqv) with two inverses: eqv(t, s, l, s', r) : x ≡ y and
             // eqvo(t, s, l, s', r) : |eqv(…)| ≡ t
@@ -844,39 +775,6 @@ impl Elab {
                     v.push(self.expr(x)?);
                 }
                 return self.ck.eqv_op(v[0], v[1], v[2], v[3], v[4], n == "eqvo");
-            }
-            "eqsym" | "absrefl" => {
-                one(g, 1)?;
-                let x = self.expr(&g[0][0])?;
-                return if n == "eqsym" { self.ck.eq_sym(x) } else { self.ck.abs_refl(x) };
-            }
-            "eqtrans" | "abstrans" | "eqcoh" => {
-                let xs: Vec<&Expr> = g.iter().flatten().collect();
-                if xs.len() != 2 {
-                    return Err(format!("{} takes two arguments", n));
-                }
-                let (x, y) = (self.expr(xs[0])?, self.expr(xs[1])?);
-                return match &n[..] {
-                    "eqtrans" => self.ck.eq_trans(x, y),
-                    "abstrans" => self.ck.abs_trans(x, y),
-                    _ => self.ck.eq_coh(x, y),
-                };
-            }
-            "path" | "pathO" => {
-                if g.len() != 2 || g[0].len() != 1 {
-                    return Err(format!("{}(t; w): t, then a witness coh, cmp or s, s', l, r", n));
-                }
-                let t = self.expr(&g[0][0])?;
-                let w = match &g[1][..] {
-                    [Expr::Id(k, _)] if k == "coh" => Wit::Coh,
-                    [Expr::Id(k, _)] if k == "cmp" => Wit::Cmp,
-                    [a, b, c, d] => Wit::Data(self.expr(a)?, self.expr(b)?, self.expr(c)?, self.expr(d)?),
-                    [Expr::App(k, ig, _)] if k == "lift" && ig.len() == 1 && ig[0].len() == 2 => Wit::Lift(self.expr(&ig[0][0])?, self.expr(&ig[0][1])?),
-                    _ => return Err(format!("{}: the witness is coh, cmp or s, s', l, r", n)),
-                };
-                let p = self.ck.st.tm(Tm::Path(t, w, n == "pathO"));
-                self.ck.infer(p)?;
-                return Ok(p);
             }
             // FULL-uni with its inv premise met by evidence (spec §3.3, S85):
             // uniby(F; h; e) and epsby(F; h; e), e evidence for c(w ; h) at
@@ -2148,32 +2046,6 @@ impl Elab {
                 Ok(())
             }
             (Tm::Des(k1, x), Tm::Des(k2, y)) if k1 == k2 => self.match_tm(*x, *y, metas, sol),
-            (Tm::Refl(x), Tm::Refl(y)) => self.match_tm(*x, *y, metas, sol),
-            (Tm::EqInd(m1, k1, d1, b1, c1), Tm::EqInd(m2, k2, d2, b2, c2)) if k1 == k2 => {
-                let (m1, m2) = (*m1, *m2);
-                for (x, y) in [(m1.a, m2.a), (*d1, *d2), (*b1, *b2), (*c1, *c2)] {
-                    self.match_tm(x, y, metas, sol)?;
-                }
-                self.match_ty(m1.bty, m2.bty, metas, sol)?;
-                self.match_ty(m1.ty, m2.ty, metas, sol)
-            }
-            (Tm::Path(x, w1, o1), Tm::Path(y, w2, o2)) if o1 == o2 => {
-                self.match_tm(*x, *y, metas, sol)?;
-                match (w1, w2) {
-                    (Wit::Data(a1, b1, c1, d1), Wit::Data(a2, b2, c2, d2)) => {
-                        for (p, q) in [(*a1, *a2), (*b1, *b2), (*c1, *c2), (*d1, *d2)] {
-                            self.match_tm(p, q, metas, sol)?;
-                        }
-                        Ok(())
-                    }
-                    (a, b) if a == b => Ok(()),
-                    (Wit::Lift(a1, b1), Wit::Lift(a2, b2)) => {
-                        self.match_tm(*a1, *a2, metas, sol)?;
-                        self.match_tm(*b1, *b2, metas, sol)
-                    }
-                    _ => Err("cannot match two paths with different witnesses".into()),
-                }
-            }
             (Tm::Opq(o1, s1), Tm::Opq(o2, s2)) if o1 == o2 => {
                 for (x, y) in s1.iter().zip(s2.iter()) {
                     self.match_tm(*x, *y, metas, sol)?;
@@ -2980,7 +2852,7 @@ impl Elab {
                 *v = self.ck.st.subst_tm(*v, &s1, &mut m);
             }
             sub.insert(vs[i], u);
-            let r = self.ck.st.tm(Tm::Refl(u));
+            let r = self.ck.refl(u)?;
             sub.insert(vs[j], r);
             alive[i] = false;
             alive[j] = false;

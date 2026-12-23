@@ -208,27 +208,6 @@ pub enum EvK {
     DRho,
 }
 
-/// S101: the witness of (path), one per primitive source of invertible
-/// cells (kernel-without-marks.md §1.1). `Data` is (s, s′, l, r).
-#[derive(Clone, Copy, PartialEq, Eq, Hash, Debug)]
-pub enum Wit {
-    Coh,
-    Cmp,
-    Data(TmId, TmId, TmId, TmId),
-    /// lift(i), i = (c, d) : Inv(θ) for the cell θ of a FULL lift
-    Lift(TmId, TmId),
-}
-
-/// S101: the motive of (ind): Γ, b : B, c : a ≡_B b ⊢ A. A is stored
-/// closed over b, c, which are BVar(0, 0) and BVar(0, 1) in it (one binder
-/// level), so α-equivalent motives are one node and b, c are fresh.
-#[derive(Clone, Copy, PartialEq, Eq, Hash, Debug)]
-pub struct EqMot {
-    pub a: TmId,
-    pub bty: TyId,
-    pub ty: TyId,
-}
-
 #[derive(Clone, Copy, PartialEq, Eq, Hash, Debug)]
 pub enum DesKind {
     L,
@@ -291,12 +270,6 @@ pub enum Tm {
     /// rule is (opq): Γ ⊢ σ : Δ_o ⟹ Γ ⊢ o[σ] : B_o[σ]. It is not identical
     /// to its body (notes/opaque-definitions.md).
     Opq(OpqId, Vec<TmId>),
-    /// S101 (experimental, `--eqv`): refl_a : a ≡ a
-    Refl(TmId),
-    /// ind(A; d; b₀, c₀) (false) or comp(A; d) (true, d only)
-    EqInd(EqMot, bool, TmId, TmId, TmId),
-    /// path(t; w) : a ≡ b (false) or path°(t; w) : |path(t; w)| ≡ t (true)
-    Path(TmId, Wit, bool),
 }
 
 /// A opaque definition: an operation head whose context, type and marks
@@ -662,36 +635,6 @@ impl Store {
             }
             // the leaf function sees the node with its arguments already
             // mapped (used by `unfold`; the variable maps return None)
-            // S101: the motive A sits under one binder level (b, c)
-            Tm::Refl(a) => {
-                let a2 = self.map_tm(*a, depth, f, memo);
-                self.tm(Tm::Refl(a2))
-            }
-            Tm::EqInd(m, k, d, b0, c0) => {
-                let m2 = EqMot {
-                    a: self.map_tm(m.a, depth, f, memo),
-                    bty: self.map_ty(m.bty, depth, f, memo),
-                    ty: self.map_ty(m.ty, depth + 1, f, memo),
-                };
-                let d2 = self.map_tm(*d, depth, f, memo);
-                let b2 = self.map_tm(*b0, depth, f, memo);
-                let c2 = self.map_tm(*c0, depth, f, memo);
-                self.tm(Tm::EqInd(m2, *k, d2, b2, c2))
-            }
-            Tm::Path(t, w, o) => {
-                let t2 = self.map_tm(*t, depth, f, memo);
-                let w2 = match w {
-                    Wit::Data(a, b, c, d) => Wit::Data(
-                        self.map_tm(*a, depth, f, memo),
-                        self.map_tm(*b, depth, f, memo),
-                        self.map_tm(*c, depth, f, memo),
-                        self.map_tm(*d, depth, f, memo),
-                    ),
-                    Wit::Lift(c, d) => Wit::Lift(self.map_tm(*c, depth, f, memo), self.map_tm(*d, depth, f, memo)),
-                    w => *w,
-                };
-                self.tm(Tm::Path(t2, w2, *o))
-            }
             Tm::Opq(o, a) => {
                 let a2 = self.map_vec(a, depth, f, memo);
                 let n2 = Tm::Opq(*o, a2.clone());
@@ -877,9 +820,6 @@ impl Store {
     }
 
     /// S101: an (ind) node; the motive is already closed.
-    pub fn eq_ind(&mut self, m: EqMot, comp: bool, d: TmId, b0: TmId, c0: TmId) -> TmId {
-        self.tm(Tm::EqInd(m, comp, d, b0, c0))
-    }
 
     pub fn mentions_var(&mut self, t: TmId, vs: &[VarId]) -> bool {
         let mut found = false;

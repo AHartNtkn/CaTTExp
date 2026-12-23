@@ -69,11 +69,8 @@ pub struct Checker {
     /// S101: the entries c_x, d_x of Inv(x) for a hypothesis x marked inv
     /// (three entries, rules note §1), made on first use
     pub inv_hyp: HashMap<VarId, (TmId, TmId)>,
-    /// S101 audit: a node budget per audited mark
+    /// the audit's node budget per mark (`--cohinv-audit`)
     pub eqv_budget: usize,
-    /// S101 audit (`--eqv-audit`): each inv mark found is also built as an
-    /// element of Inv(t); (built, not built) and the first reasons
-    pub eqv_audit: Option<(u64, u64, HashMap<String, u64>)>,
     pub obj_memo: HashMap<TmId, Marks>,
     pub brep_gens: HashMap<BrepId, Vec<VarId>>,
     /// the proposed clause (LAM-inv), ledger S67(a)
@@ -140,7 +137,6 @@ impl Checker {
             cohinv_audit: None,
             inv_hyp: HashMap::new(),
             eqv_budget: usize::MAX,
-            eqv_audit: None,
             obj_memo: HashMap::new(),
             brep_gens: HashMap::new(),
             lam_inv: true,
@@ -504,45 +500,6 @@ impl Checker {
         }
         match self.st.tmd(t) {
             Tm::Cm(..) => unreachable!(),
-            Tm::Refl(a) => { out.push_str("refl("); self.pp_into(*a, out, depth + 1); out.push(')'); }
-            Tm::EqInd(m, k, d, b0, c0) => {
-                let (m, k, d, b0, c0) = (*m, *k, *d, *b0, *c0);
-                out.push_str(if k { "comp{" } else { "ind{" });
-                out.push_str(&format!("{} from {} | ", self.pp_ty(m.bty), self.pp(m.a)));
-                out.push_str(&self.pp_ty(m.ty));
-                out.push_str("}(");
-                self.pp_into(d, out, depth + 1);
-                if !k {
-                    out.push_str(", ");
-                    self.pp_into(b0, out, depth + 1);
-                    out.push_str(", ");
-                    self.pp_into(c0, out, depth + 1);
-                }
-                out.push(')');
-            }
-            Tm::Path(x, w, o) => {
-                let (x, w, o) = (*x, *w, *o);
-                out.push_str(if o { "pathO(" } else { "path(" });
-                self.pp_into(x, out, depth + 1);
-                match w {
-                    Wit::Coh => out.push_str("; coh"),
-                    Wit::Cmp => out.push_str("; cmp"),
-                    Wit::Lift(c, e) => {
-                        out.push_str("; lift ");
-                        self.pp_into(c, out, depth + 1);
-                        out.push_str(", ");
-                        self.pp_into(e, out, depth + 1);
-                    }
-                    Wit::Data(a, b, c, e) => {
-                        out.push_str("; data ");
-                        for (i, y) in [a, b, c, e].into_iter().enumerate() {
-                            if i > 0 { out.push_str(", "); }
-                            self.pp_into(y, out, depth + 1);
-                        }
-                    }
-                }
-                out.push(')');
-            }
             Tm::MM(k, a) => {
                 let a = a.clone();
                 let mut p = |i: usize, out: &mut String| self.pp_into(a[i], out, depth + 1);
@@ -1579,66 +1536,6 @@ impl Checker {
     // S101 (kernel-without-marks.md §1.1): the ≡ layer. Experimental; it
     // sits beside the marks and nothing reads it yet.
 
-    /// |c| := ind(a → b; 1_a; b, c) for c : a ≡_B b.
-    pub fn eqv_abs(&mut self, c: TmId) -> R<TmId> {
-        let tc = self.infer(c)?;
-        let (bty, a, b) = match self.st.tyd(tc).clone() {
-            Ty::Eqv(bt, a, b) => (bt, a, b),
-            _ => return Err(format!("|{}|: expected a term of an ≡-type, got {}", self.pp(c), self.pp_ty(tc))),
-        };
-        let bvt = self.st.tm(Tm::BVar(0, 0));
-        let mty = self.st.arr(bty, a, bvt);
-        let d = self.id(a)?;
-        Ok(self.st.eq_ind(EqMot { a, bty, ty: mty }, false, d, b, c))
-    }
-
-    /// The motive's instance A[b₀, c₀].
-    fn eqv_mot_at(&mut self, m: &EqMot, b0: TmId, c0: TmId) -> TyId {
-        self.st.open_ty(m.ty, &[b0, c0])
-    }
-
-    fn eqv_ind(&mut self, m: EqMot, comp: bool, d: TmId, b0: TmId, c0: TmId) -> R<TyId> {
-        // the motive: b : B, c : a ≡_B b ⊢ A, with b and c fresh
-        self.check_ty(m.bty)?;
-        let ta = self.infer(m.a)?;
-        if ta != m.bty {
-            return Err(format!("ind: {} has type {}, expected {}", self.pp(m.a), self.pp_ty(ta), self.pp_ty(m.bty)));
-        }
-        // b, c are bound in A only (de Bruijn), so they are fresh and a,
-        // B, d, b₀, c₀ cannot mention them; check A at fresh variables
-        if m.ty == self.st.star {
-            return Err("ind: the motive may not be ⋆ (kernel-without-marks.md §1.1)".into());
-        }
-        let bv = self.st.fresh_var("b", m.bty, Marks::default());
-        let bvt = self.st.var(bv);
-        let ct = self.st.ty(Ty::Eqv(m.bty, m.a, bvt));
-        let cv = self.st.fresh_var("c", ct, Marks::default());
-        let cvt = self.st.var(cv);
-        let open = self.eqv_mot_at(&m, bvt, cvt);
-        self.check_ty(open)?;
-        let refl = self.st.tm(Tm::Refl(m.a));
-        let ad = self.eqv_mot_at(&m, m.a, refl);
-        let td = self.infer(d)?;
-        if td != ad {
-            return Err(format!("ind: {} has type {}, expected {}", self.pp(d), self.pp_ty(td), self.pp_ty(ad)));
-        }
-        if comp {
-            // comp(A; d) : ind(A; d; a, refl_a) ≡ d
-            let i = self.st.eq_ind(m, false, d, m.a, refl);
-            return Ok(self.st.ty(Ty::Eqv(ad, i, d)));
-        }
-        let tb = self.infer(b0)?;
-        if tb != m.bty {
-            return Err(format!("ind: {} has type {}, expected {}", self.pp(b0), self.pp_ty(tb), self.pp_ty(m.bty)));
-        }
-        let tc = self.infer(c0)?;
-        let want = self.st.ty(Ty::Eqv(m.bty, m.a, b0));
-        if tc != want {
-            return Err(format!("ind: {} has type {}, expected {}", self.pp(c0), self.pp_ty(tc), self.pp_ty(want)));
-        }
-        Ok(self.eqv_mot_at(&m, b0, c0))
-    }
-
     /// Is `t` a comparison cell (β, η, ε, cone, the descent square, …)?
     pub fn eqv_cmp_cell_pub(&self, t: TmId) -> bool {
         self.eqv_cmp_cell(t)
@@ -1652,78 +1549,6 @@ impl Checker {
         )
     }
 
-    fn eqv_path(&mut self, t: TmId, w: Wit, back: bool) -> R<TyId> {
-        let tt = self.infer(t)?;
-        let (bty, a, b) = match self.st.tyd(tt).clone() {
-            Ty::Arr(bt, a, b) => (bt, a, b),
-            _ => return Err(format!("path: {} must have an arrow type, got {}", self.pp(t), self.pp_ty(tt))),
-        };
-        match w {
-            Wit::Coh => {
-                let ok = match self.st.tmd(t).clone() {
-                    Tm::Coh(h, _) => self.check_head(h)?.coh_case,
-                    _ => false,
-                };
-                if !ok {
-                    return Err(format!("path(coh): {} is not a coherence-case term", self.pp(t)));
-                }
-            }
-            Wit::Cmp => {
-                if !self.eqv_cmp_cell(t) {
-                    return Err(format!("path(cmp): {} is not a comparison cell", self.pp(t)));
-                }
-            }
-            Wit::Lift(c, d) => {
-                // (LIFT) with lift(i): t = lift(F; u; u′; θ), i = (c, d) : Inv(θ)
-                let th = match self.st.tmd(t).clone() {
-                    Tm::Cm(Cmp::Lift, args, _) => args[3],
-                    _ => return Err(format!("path(lift): {} is not a lift", self.pp(t))),
-                };
-                let tth = self.infer(th)?;
-                let (tb, x, y) = self.arr_parts(tth, "path(lift)")?;
-                let want_c = self.st.ty(Ty::Eqv(tb, x, y));
-                let tc = self.infer(c)?;
-                if tc != want_c {
-                    return Err(format!("path(lift): {} has type {}, expected {}", self.pp(c), self.pp_ty(tc), self.pp_ty(want_c)));
-                }
-                let ac = self.eqv_abs(c)?;
-                let want_d = self.st.ty(Ty::Eqv(tth, ac, th));
-                let td = self.infer(d)?;
-                if td != want_d {
-                    return Err(format!("path(lift): {} has type {}, expected {}", self.pp(d), self.pp_ty(td), self.pp_ty(want_d)));
-                }
-            }
-            Wit::Data(s1, s2, l, r) => {
-                // s, s′ : b → a, l : s;t ≡ 1_b, r : t;s′ ≡ 1_a
-                let back_ty = self.st.arr(bty, b, a);
-                for x in [s1, s2] {
-                    let tx = self.infer(x)?;
-                    if tx != back_ty {
-                        return Err(format!("path(data): {} has type {}, expected {}", self.pp(x), self.pp_ty(tx), self.pp_ty(back_ty)));
-                    }
-                }
-                let st = self.comp(s1, t)?;
-                let ib = self.id(b)?;
-                let ts2 = self.comp(t, s2)?;
-                let ia = self.id(a)?;
-                for (x, lhs, rhs) in [(l, st, ib), (r, ts2, ia)] {
-                    let tl = self.infer(lhs)?;
-                    let want = self.st.ty(Ty::Eqv(tl, lhs, rhs));
-                    let tx = self.infer(x)?;
-                    if tx != want {
-                        return Err(format!("path(data): {} has type {}, expected {}", self.pp(x), self.pp_ty(tx), self.pp_ty(want)));
-                    }
-                }
-            }
-        }
-        if !back {
-            return Ok(self.st.ty(Ty::Eqv(bty, a, b)));
-        }
-        // path°(t; w) : |path(t; w)| ≡ t
-        let p = self.st.tm(Tm::Path(t, w, false));
-        let ap = self.eqv_abs(p)?;
-        Ok(self.st.ty(Ty::Eqv(tt, ap, t)))
-    }
 
     /// Check a substitution into a closed context. With `marks`, it must
     /// preserve the context's marks (spec §3.2).
@@ -1793,12 +1618,6 @@ impl Checker {
         match node {
             Tm::Var(v) => Ok(self.st.vars[v as usize].ty),
             Tm::Lvl(_) | Tm::BVar(_, _) => Err("unbound variable".into()),
-            Tm::Refl(a) => {
-                let ta = self.infer(a)?;
-                Ok(self.st.ty(Ty::Eqv(ta, a, a)))
-            }
-            Tm::EqInd(m, k, d, b0, c0) => self.eqv_ind(m, k, d, b0, c0),
-            Tm::Path(t, w, o) => self.eqv_path(t, w, o),
             Tm::Coh(h, sig) => {
                 self.check_head(h)?;
                 let hd = self.st.heads.get(h).clone();
@@ -4095,9 +3914,6 @@ impl Checker {
             };
         }
         self.mark_memo.insert((t, k), r);
-        if r && k == MK::Inv && self.eqv_audit.is_some() {
-            self.eqv_audit_inv(t);
-        }
         if r && k == MK::Inv && self.cohinv_audit.is_some() {
             self.cohinv_audit(t);
         }

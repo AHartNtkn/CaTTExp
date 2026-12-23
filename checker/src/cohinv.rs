@@ -49,7 +49,6 @@ impl Checker {
                 }
                 s.iter().any(|&x| self.tm_has_eqv(x, seen))
             }
-            Tm::Refl(_) | Tm::EqInd(..) | Tm::Path(..) => true,
             _ => false,
         }
     }
@@ -88,11 +87,6 @@ impl Checker {
                 }
                 t
             }
-            Tm::Refl(a) => {
-                let va = self.eqv_value(a)?;
-                self.id(va)?
-            }
-            Tm::EqInd(..) | Tm::Path(..) => return Err("ind and path are not part of this rule".into()),
             _ => t,
         };
         self.value_memo.insert(t, r);
@@ -183,7 +177,7 @@ impl Checker {
                 *v = self.st.subst_tm(*v, &s1, &mut m);
             }
             sub.insert(vids[i], u);
-            let r = self.st.tm(Tm::Refl(u));
+            let r = self.refl(u)?;
             sub.insert(vids[j], r);
             alive[i] = false;
             alive[j] = false;
@@ -303,6 +297,32 @@ impl Checker {
         };
         let mut sig = self.sphere_args(b);
         sig.extend([x, y, c]);
+        let t = self.st.tm(Tm::Coh(h, sig));
+        self.infer(t)?;
+        Ok(t)
+    }
+
+    /// refl_a := the coherence over the generic cell x of a's shape, at
+    /// x ≡ x (a definition, not a rule)
+    pub fn refl(&mut self, a: TmId) -> R<TmId> {
+        let ta = self.infer(a)?;
+        let k = self.st.ty_dim(ta);
+        let name: &'static str = Box::leak(format!("refl{}", k).into_boxed_str());
+        let h = match self.canon.get(name) {
+            Some(&h) => h,
+            None => {
+                let mut es = self.sphere(k);
+                let tk = self.kcell_ty(k);
+                let x = self.st.lvl(2 * k);
+                es.push(Entry { ty: tk, marks: Marks::default() });
+                let ty = self.st.ty(Ty::Eqv(tk, x, x));
+                let h = self.mk_head(es, ty, "refl");
+                self.canon.insert(name, h);
+                h
+            }
+        };
+        let mut sig = self.sphere_args(ta);
+        sig.push(a);
         let t = self.st.tm(Tm::Coh(h, sig));
         self.infer(t)?;
         Ok(t)

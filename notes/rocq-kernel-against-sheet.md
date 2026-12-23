@@ -67,8 +67,8 @@ No file of `Core/` imports `Kernel/`. `Side.v` imports `DesArity`, `DesIdentity`
 The rules below are on the sheet and have no Rocq owner. They are not on `port-scope.md`'s N list, and no thread's work covers them:
 - (effective) and Fib(X);
 - (prod);
-- (img), (cells) and Img;
-- `trunc n`;
+- (img), (cells) and Img: **owned since 2026-12-23** by "Derive groupoid marks from the core", as N16 and N17 of `port-scope.md`;
+- `trunc n`: **owned since 2026-12-23** by the same thread, as N18;
 - coinductive objects.
 
 S94 ("No checker implements the kernel of the spec") names "Move the formalization to Rocq" for the Rocq side, but its work list is N1–N14, and these rules are not in it.

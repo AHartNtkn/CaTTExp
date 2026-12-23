@@ -1,11 +1,12 @@
 (* The duality D at the kernel's coherence rows (notes/open-issues.md S129,
    step (2)). The kernel's rows give the typing direction (`kernel_globular`),
    the shape of a plain row, the shapes of refl and |c|, and D keeps the deep
-   condition. The reading direction is the claim (H), which is open: it is the
-   one hypothesis on the rows here, [kernel_reads]. From it, the images of the first and the
+   condition. The reading direction is the claim (H), proved here as
+   [kernel_reads]. From it, the images of the first and the
    second form and of (eqv) are typed at the kernel. *)
 From Stdlib Require Import Arith.PeanoNat Bool.Bool Lists.List Lia.
-From CaTTExp Require Import Core.Syntax Core.Typing Core.Subst Core.Cells Core.Pure Core.Side Core.Maps Core.DualCoh Core.Contract Core.ContractDeep Core.ContractStrict Core.ContractDual Core.ContractDualSide Core.ContractDualDeep Core.ContractDualRow Core.ContractDualImages Core.ContractDuality Core.Kernel.
+From CaTTExp Require Import Core.Syntax Core.Typing Core.Subst Core.Cells Core.Pure Core.Side Core.Maps Core.DualCoh Core.Contract Core.ContractDeep Core.ContractStrict Core.ContractDual Core.ContractDualSide Core.ContractDualDeep Core.ContractDualRow Core.ContractDualImages Core.ContractDuality Core.ContractRun Core.Kernel.
+From CaTTExp Require Core.PlanarTree Core.PlanarRule.
 Import ListNotations.
 
 Section KernelDual.
@@ -42,9 +43,52 @@ Proof. apply kernel_writes. Qed.
 
 (* (H), at the strict test: a plain row of the kernel whose index has a Δ of
    variables only, every cell in the last gap, and an A with coherence heads all
-   the way down, and whose premises are typed, is the globular row. Open; without the condition on Δ it is false
-   (Core/KernelDualExamples.v). *)
-Hypothesis kernel_reads : forall ix r, negb true || wm_data rule same true ix = true -> term_rows H T (rule plain_name) ix = Some r -> ok_all H T (given r) -> coh_rows rule same plain_name ix = Some r.
+   the way down is the globular row. Its Γ₀ and A₀ then have coherence heads only,
+   in the last gap ([wm_full]), and there the planar rule reads a pattern as the
+   globular one (Core/PlanarTree.v, [classic]; the sheet's "with one input this is
+   §2"). Without the condition on Δ it is false (Core/KernelDualExamples.v). *)
+Local Abbreviation wctx := (wm_ctx rule same true). Local Abbreviation wty := (wm_ty rule same true). Local Abbreviation wsub := (wm_sub rule same true).
+Lemma wm_context As : forall G, wctx G = true -> Forall (fun A => wty A = true) As -> wctx (fold_left extend As G) = true.
+Proof. induction As as [|A As IH]; intros G h all; cbn; [exact h|]. inversion all; subst. apply IH; [cbn [wm_ctx]; now rewrite h|assumption]. Qed.
+Lemma wm_lookup G i A : wctx G = true -> lookup G i = Some A -> wty A = true.
+Proof. induction G as [|G IH B]; cbn [wm_ctx lookup]; [discriminate|]. intros h. apply andb_true_iff in h as [h1 h2]. destruct (Nat.eqb i (len G)); [now intros [= <-]|auto]. Qed.
+Lemma wm_full D G k l : wctx D = true -> full_contraction rule D = Some (G, k, l) -> wctx G = true /\ wsub k = true.
+Proof.
+  intros w. unfold full_contraction. destruct (contraction rule all D) as [[[G1 k1] l1]|] eqn:c; [|discriminate]. cbn [option_map].
+  pose proof (wm_contraction rule same kernel_name_refl true _ _ _ _ _ w c) as wk.
+  assert (wG : wctx G1 = true).
+  { pose proof c as c'. apply contract_names in c' as (s0 & xs & _ & _ & _ & _ & ek & ->). apply wm_context; [reflexivity|].
+    apply Forall_map, Forall_forall. intros x _. apply (wm_subst rule same true); [now apply wm_entry|exact wk]. }
+  unfold arranged. destruct (is_pasting G1 || negb (pure_ctx G1)); [intros [= <- <- _]; now split|].
+  intros [= <- <- _]. split.
+  - apply wm_context; [reflexivity|]. apply Forall_map, Forall_forall. intros y _.
+    destruct (lookup G1 _) as [B|] eqn:lb; [|reflexivity]. apply (wm_subst rule same true); [exact (wm_lookup _ _ _ wG lb)|]. unfold reordering. now apply wm_arguments.
+  - apply (wm_subst rule same true); [exact wk|]. unfold reordering. now apply wm_arguments.
+Qed.
+Lemma wm_mixed_none_ctx G : wctx G = true -> mixed_ctx_with rule same (fun _ => false) G = true.
+Proof. intros h. rewrite mixed_none_ctx. exact (wm_mixed_ctx rule same true G h). Qed.
+Lemma wm_mixed_none_ty A : wty A = true -> mixed_ty_with rule same (fun _ => false) A = true.
+Proof. intros h. rewrite mixed_none_ty. exact (proj1 (wm_mixed rule same true) A h). Qed.
+Lemma kernel_reads : forall ix r, negb true || wm_data rule same true ix = true -> term_rows H T (rule plain_name) ix = Some r -> ok_all H T (given r) -> coh_rows rule same plain_name ix = Some r.
+Proof.
+  intros ix r hs found _. cbn [negb orb] in hs. cbn [term_rows T kernel kernel_rows] in found. unfold coh_rows, coh_rows_with in found |- *.
+  destruct ix as [|D [|? ?] [| |A [|G0 [|? ?] [| |A0 [| | | |keep [| | | |]]| |]| | |]| |]| | |]; try discriminate.
+  cbn [wm_data] in hs. apply andb_true_iff in hs as [vD wA].
+  pose proof (v_wm_ctx rule same true D vD) as wD.
+  destruct (full_contraction rule D) as [[[G k] l]|] eqn:c; [|discriminate]. destruct (wm_full _ _ _ _ wD c) as [wG wk].
+  match type of found with context [if ?b then _ else _] => destruct b eqn:test; [|discriminate] end.
+  rewrite !andb_true_iff in test. destruct test as (ek & eG & eA & _ & _ & _ & acc).
+  pose proof (proj1 (proj2 (proj2 (eqb_sound _ _ (same_name_sound H T)))) _ _ eG) as <-.
+  pose proof (proj1 (eqb_sound _ _ (same_name_sound H T)) _ _ eA) as <-.
+  assert (wA0 : wty (subst_ty A k) = true) by (apply (proj1 (wm_subst rule same true)); assumption).
+  assert (cl : PlanarTree.Generic.classic rule (same_head eq_name) G (subst_ty A k) = true).
+  { unfold PlanarTree.Generic.classic. change (wctx G && wty (subst_ty A k) = true). now rewrite wG, wA0. }
+  unfold Kernel.accept, PlanarTree.Generic.tree_accept in acc. rewrite cl in acc. cbn [negb andb] in acc. rewrite orb_false_r in acc.
+  unfold PlanarRule.globular_half_with in acc. rewrite !andb_true_iff in acc. destruct acc as (_ & _ & ga).
+  try rewrite c; cbn beta iota. assert (ek2 : eqb_sub H same keep l = true) by exact ek. rewrite ek2, ga, (wm_mixed_none_ctx _ wD), (wm_mixed_none_ctx _ wG), (wm_mixed_none_ty _ wA), (proj1 (proj2 (proj2 (eqb_refl _ _ kernel_name_refl)))), (proj1 (eqb_refl _ _ kernel_name_refl)).
+  exact found.
+Qed.
+
 
 Theorem kernel_plain_image ix r : term_rows H T (rule plain_name) ix = Some r -> wm_data rule same true ix = true -> deep_index rule same plain_name ix = true ->
   ok_all H T (given r) -> ok_all H T (map (map_premise dual) (given r)) ->

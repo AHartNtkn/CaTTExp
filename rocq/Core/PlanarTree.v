@@ -38,6 +38,7 @@
 From Stdlib Require Import Arith.PeanoNat Bool.Bool Lists.List.
 From CaTTExp Require PasteOrder.
 From CaTTExp Require Import Core.Syntax Core.Typing Core.Cells Core.Side Core.Contract Core.Multimap Core.PlanarRule.
+From CaTTExp Require Core.ContractStrict.
 Import ListNotations.
 
 (* Stated for any type K of heads, as PlanarRule.v's [accept_with]: [rule_]
@@ -486,8 +487,15 @@ Definition tree_side (G0 : Ctx K) (A0 : Ty K) : bool := match A0 with
   | arrg B s t g => coh_case G0 B s t || (cell_case G0 B s t && cell_gap G0 g) || word_case G0 A0
   | eqv B s t => coh_case G0 B s t || word_case G0 A0
   | _ => false end.
+(* A pattern of the globular rule: coherence heads only, in Γ₀ and A₀ and in the
+   Δ and A of each coherence in them, and no cell in another gap than the last.
+   There the planar rule is the globular one, literally, as on the sheet (§5,
+   "With one input, T is a chain and this is §2"): the planar side does not read
+   it. This is the claim (H) of notes/open-issues.md S129, by construction. *)
+Definition classic (G0 : Ctx K) (A0 : Ty K) : bool :=
+  ContractStrict.wm_ctx rule_ same true G0 && ContractStrict.wm_ty rule_ same true A0.
 Definition tree_accept (G0 : Ctx K) (A0 : Ty K) : bool :=
-  globular_half_with rule_ same G0 A0 || tree_side G0 A0.
+  globular_half_with rule_ same G0 A0 || (negb (classic G0 A0) && tree_side G0 A0).
 Definition tree_extra (k : K) : bool := extra_with view_ k.
 End Generic.
 End Generic.

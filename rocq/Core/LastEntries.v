@@ -45,31 +45,33 @@ Definition at_carrier q (E : Ctx K) (S : Tm K) k := @Brep.sort_at K q E k = true
 Definition from_carrier q (E : Ctx K) (A : Ty K) := A = star \/ exists (S T : Tm K) k, base A = Some (S, T) /\ at_carrier q E S k.
 Lemma const_uses q (E : Ctx K) t : classify st eqK mm q E t = Some p_const -> uses_from q t = false.
 Proof. exact (classify_const_uses st eqK mm q E t). Qed.
-Lemma parts_fixed q (E : Ctx K) ts ps : all_parts st eqK mm q E ts = Some ps -> filter is_sort ps = [] -> forall t, In t ts -> uses_from q t = false.
+Lemma parts_fixed q (E : Ctx K) ts ps : all_parts st eqK mm q E ts = Some ps -> filter is_sort ps = [] -> forallb (fun p => negb (is_open p)) ps = true ->
+  forall t, In t ts -> uses_from q t = false.
 Proof.
-  revert ps. induction ts as [|t ts IH]; intros ps h f u i; [destruct i|]. cbn [all_parts] in h.
-  destruct (classify st eqK mm q E t) as [[k|k d| |]|] eqn:c; try discriminate; destruct (all_parts st eqK mm q E ts) as [ps'|] eqn:a; try discriminate;
-    injection h as <-; cbn [filter is_sort] in f; [discriminate|]. destruct i as [<-|i]; [exact (const_uses _ _ _ c)|exact (IH _ eq_refl f _ i)].
+  revert ps. induction ts as [|t ts IH]; intros ps h f no u i; [destruct i|]. cbn [all_parts] in h.
+  destruct (classify st eqK mm q E t) as [p|] eqn:c; [|discriminate]; destruct (all_parts st eqK mm q E ts) as [ps'|] eqn:a; [|destruct p; discriminate].
+  destruct p as [k|k d| |]; try discriminate; injection h as <-; cbn [filter is_sort forallb is_open negb andb] in f, no; try discriminate.
+  destruct i as [<-|i]; [exact (const_uses _ _ _ c)|exact (IH _ eq_refl f no _ i)].
 Qed.
-Lemma parts_one q (E : Ctx K) ts ps : all_parts st eqK mm q E ts = Some ps -> length (filter is_sort ps) = 1 ->
+Lemma parts_one q (E : Ctx K) ts ps : all_parts st eqK mm q E ts = Some ps -> length (filter is_sort ps) = 1 -> forallb (fun p => negb (is_open p)) ps = true ->
   exists k i, sort_at q E k = true /\ nth_error ts i = Some (var k) /\ forall j t, j <> i -> nth_error ts j = Some t -> uses_from q t = false.
 Proof.
-  revert ps. induction ts as [|t ts IH]; intros ps h f; cbn [all_parts] in h; [injection h as <-; discriminate f|].
-  destruct (classify st eqK mm q E t) as [[k|k d| |]|] eqn:c; try discriminate; destruct (all_parts st eqK mm q E ts) as [ps'|] eqn:a; try discriminate;
-    injection h as <-; cbn [filter is_sort length] in f.
+  revert ps. induction ts as [|t ts IH]; intros ps h f no; cbn [all_parts] in h; [injection h as <-; discriminate f|].
+  destruct (classify st eqK mm q E t) as [p|] eqn:c; [|discriminate]; destruct (all_parts st eqK mm q E ts) as [ps'|] eqn:a; [|destruct p; discriminate].
+  destruct p as [k|k d| |]; try discriminate; injection h as <-; cbn [filter is_sort length forallb is_open negb andb] in f, no; try discriminate.
   - destruct (classify_sort st eqK mm _ _ _ _ c) as [-> sk]. exists k, 0. split; [exact sk|split; [reflexivity|]].
     intros [|j] t' nj e; [lia|]. cbn [nth_error] in e. apply nth_error_In in e.
-    destruct (filter is_sort ps') eqn:fe; [|discriminate f]. exact (parts_fixed _ _ _ _ a fe _ e).
-  - destruct (IH _ eq_refl f) as (k & i & sk & ei & oth). exists k, (S i). split; [exact sk|split; [exact ei|]].
+    destruct (filter is_sort ps') eqn:fe; [|discriminate f]. exact (parts_fixed _ _ _ _ a fe no _ e).
+  - destruct (IH _ eq_refl f no) as (k & i & sk & ei & oth). exists k, (S i). split; [exact sk|split; [exact ei|]].
     intros [|j] t' nj e; cbn [nth_error] in e; [injection e as <-; exact (const_uses _ _ _ c)|]. apply (oth j); [lia|exact e].
 Qed.
 Lemma list_src q (E : Ctx K) S ps : list_parts st eqK mm q E S = Some ps -> list_ok false ps = true -> exists k, at_carrier q E S k.
 Proof.
-  unfold list_parts, list_args, list_ok. cbn [orb]. intros h o. apply Nat.eqb_eq in o.
+  unfold list_parts, list_args, list_ok. cbn [orb]. intros h o. apply andb_true_iff in o as [o no]. apply Nat.eqb_eq in o.
   destruct S as [|D A s|hd ix s]; try discriminate. destruct ix; try discriminate.
   destruct (Nat.leb 2 (sub_len s)) eqn:l; [|discriminate]. destruct (eqK hd _) eqn:e; [|discriminate]. cbn [andb] in h.
   apply eqK_sound in e as ->. apply Nat.leb_le in l.
-  destruct (parts_one _ _ _ _ h o) as (k & i & sk & ei & oth). exists k. split; [exact sk|right; right; left]. exists s, i. auto.
+  destruct (parts_one _ _ _ _ h o no) as (k & i & sk & ei & oth). exists k. split; [exact sk|right; right; left]. exists s, i. auto.
 Qed.
 Lemma one_true (f : Tm K -> bool) l : length (filter f l) = 1 ->
   exists i a, nth_error l i = Some a /\ f a = true /\ forall j b, j <> i -> nth_error l j = Some b -> f b = false.
@@ -92,13 +94,12 @@ Proof. unfold ends_ok. destruct (classify st eqK mm q E S) as [c|] eqn:e; [|disc
   - cbn [negb andb] in h. destruct (classify_open st eqK mm _ _ _ e) as [_ oh].
     destruct (open_head_elim st eqK mm eqK_sound _ _ _ oh) as (f & i & E' & s & -> & _ & _ & oa).
     assert (h' : prod_source st eqK q E (former (st (mk_st s_form f (sub_len s) i)) (d_ctx E' [] d_nil) s) = true) by (destruct ct; [exact h|discriminate|exact h|exact h]). clear h. rename h' into h.
-    cbn [prod_source] in h. rewrite !andb_true_iff in h. destruct h as [[hs es] n1]. apply eqK_sound in hs. rewrite hs.
+    cbn [prod_source] in h. rewrite !andb_true_iff in h. destruct h as [[[hs es] n1] fl]. apply eqK_sound in hs. rewrite hs.
     apply (proj1 (proj2 (proj2 (eqb_sound K eqK eqK_sound)))) in es as ->.
     apply Nat.eqb_eq in n1. destruct (one_true _ _ n1) as (i0 & a & ea & la & others). destruct a as [k| |]; try discriminate. cbn [carrier_leaf] in la.
     exists k. split; [exact la|right; right; right]. exists s, i0. split; [reflexivity|split; [exact ea|]].
     intros j t ji et. specialize (others j t ji et).
-    destruct (open_args_in eqK mm _ _ _ _ _ _ _ (length_sub_list s) oa (nth_error_In _ _ et)) as [fa|fa]; [now apply negb_true_iff|].
-    rewrite others in fa. discriminate. Qed.
+    rewrite forallb_forall in fl. specialize (fl t (nth_error_In _ _ et)). rewrite others in fl. cbn [orb] in fl. now apply negb_true_iff. Qed.
 Lemma op_src q (E : Ctx K) S T : op_ends_ok st eqK mm false q E S T = true -> exists k, at_carrier q E S k.
 Proof.
   unfold op_ends_ok. destruct (classify st eqK mm q E S) eqn:c; [apply ends_src|].
@@ -117,7 +118,7 @@ Lemma entry_source q (E : Ctx K) A : entry_ok st eqK mm false q E A = true -> fr
 Proof.
   unfold entry_ok, cshape_of. intros h. destruct A as [|B u v|B u v]; [now left| |]; right.
   all: destruct (tower _) as [[[ds S] T]|] eqn:t; [|discriminate h].
-  all: assert (ok : exists k, at_carrier q E S k) by (destruct ds; [exact (op_src _ _ _ _ h)|destruct (upright _); [exact (ends_src _ _ _ _ h)|discriminate h]]).
+  all: assert (ok : exists k, at_carrier q E S k) by (destruct ds; [exact (op_src _ _ _ _ h)|destruct (upright _); [exact (op_src _ _ _ _ (proj2 (proj1 (andb_true_iff _ _) h)))|discriminate h]]).
   all: destruct ok as (k & ok'); eexists _, _, k; split; [exact (tower_base _ _ _ _ t)|exact ok'].
 Qed.
 Lemma sig_entries q (E : Ctx K) : signature st eqK mm false q E = true -> forall j A, q <= j -> lookup E j = Some A -> from_carrier q E A.

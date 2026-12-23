@@ -89,8 +89,8 @@ coh N4 (x y : *) (f g : x -> y) (a a' : f -> g) (n : a -> a') (h : x -> y) (b : 
   : vcomp2(lst3(a, b, m), fst3(n, b, c')) -> vcomp2(fst3(n, b, c), lst3(a', b, m))
 coh N5 (x y : *) (f g : x -> y) (a a' : f -> g) (n : a -> a') (h : x -> y) (b : g -> h) (k : x -> y) (c : h -> k) (l : x -> y) (d : k -> l)
   : vcomp2(brk4(a, b, c, d), whiskR3(fst3(n, b, c), d)) -> vcomp2(fst3(n, b, vcomp(c, d)), brk4(a', b, c, d))
--- inserting and cancelling an inverse pair of 3-cells, over a groupoid-marked object
-let insR {W : *} {C : *}^{grpd 1} {u v : W -> C} {a b c : u -> v} (U : a -> b) (X : a -> c)
+-- inserting and cancelling an inverse pair of 3-cells, at an invertible U
+let insR {W : *} {C : *} {u v : W -> C} {a b c : u -> v} (U : a -> b)^inv (X : a -> c)
   : X -> vcomp2(vcomp2(U, inv_r(U)), X)
   := vc4(?, w4r(inv_l(inv_rho(U)), X))
 coh wr3d (x y : *) (f g : x -> y) (a b : f -> g) (m : a -> b) (c : f -> g) (n : b -> c) (h : x -> y) (d : g -> h)

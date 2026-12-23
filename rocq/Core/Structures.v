@@ -23,7 +23,8 @@
        source (Core/Multimap.v, n ≥ 2: the multimap (S₁, …, Sₙ ▸ T)),
      - cells r : u → v and r : u ≡ v between maps S → T,
      - cells G : r → r′ and G : r ≡ r′ between such cells,
-   where each of S, T and the Sᵢ is a carrier or an object over Γ, and the ends u, v, r,
+   where each of S, T and the Sᵢ is a carrier or an object over Γ (or a former applied to
+   carriers, below), and the ends u, v, r,
    r′ are any terms: nothing reads them. A list is read place by place, left to right
    (`list_parts`); an extended carrier is not a place of a list, and a list is never a
    target. The ends of cells are maps with one source.
@@ -35,21 +36,27 @@
        source has exactly one carrier and fixed objects at its other places
        (spec/kernel-summary.md §6, (K⃗, X, K⃗′ ▸ F)). For first every place is open.
      - a former U of a first or last structure (μΔ′, ∀Δ′ of the grammar) applied to
-       carriers at its open parameters and to objects over Γ at the others (`open_head`,
-       `p_open`): X ⊗ V, X × V, ℕ over X. A parameter of Δ′ is open if it is in no
+       leaves at its open parameters and to objects over Γ at the others (`open_head`,
+       `p_open`): X ⊗ V, X × V, ℕ over X. A leaf is a carrier or again such a former applied
+       to leaves, to any depth (`oleaf`, `open_leaf`): X ⊗ (X ⊗ V). A parameter of Δ′ is open if it is in no
        parameter's type and occurs only in the sources of a first Δ′, or only in the targets
-       of a last Δ′. One level: Δ′ is in the simplest form (`nested_sig`, a signature by
+       of a last Δ′. Δ′ itself is in the simplest form (`nested_sig`, a signature by
        `nested_signature`). Such a former may be the target of a last entry, the source of a
        first entry, and the source of a last entry when it is X × K (`prod_source`: the
-       product ∀(Z; p₁ : Z → A, p₂ : Z → B) with one carrier, X.N of the sheet at P := ⊤).
-       S(h) at it is 1⟨h⟩ by (nat) over the entries up to its last carrier (`open_index`).
-       It is not a place of a list, and the lift cell there is the raw one.
+       product ∀(Z; p₁ : Z → A, p₂ : Z → B) with one carrier and an object over Γ, X.N of the
+       sheet at P := ⊤).
+       S(h) at it is 1⟨h⟩ by (nat) over the entries up to its last carrier, anywhere inside
+       (`open_index`, `open_top`).
+       It may also be a place of a list of a first entry, where its map 1⟨h⟩ is put into the
+       slot by planar substitution like h_X at a carrier (`carries`, `lmaps`); in a last
+       entry the places beside the carrier stay fixed. The lift cell there is the raw one.
 
    Morphisms. (nat) and (nat-β) are over the context of (nat), Γ, σ, τ, h, a
    generic morphism h : σ → τ of structures of E. Their index displays C:
    `d_ctx E [] (d_ty C d_nil)`. The side condition is a syntactic scan: the
    bottom source of C is over Γ, σ, and its bottom target is a carrier of τ or
-   over Γ, σ, or a former applied to carriers of τ at its open parameters (as above).
+   over Γ, σ, or a former applied to leaves over τ at its open parameters (carriers of τ,
+   or such formers again, as above).
    No other target is accepted, so a target that flips polarity
    (notes/kernel-combination-attack.md §10, as C := (⊤ ▸ B\A)) is refused. So T(h) at
    such a target is 1⟨h⟩, by (nat) itself.
@@ -61,8 +68,9 @@
    where ⟨h⟩ is (nat) over the prefix of the signature before e at
    C_e := the type of S(h) ; τ_e, and S(1) is the literal substitution of 1_σ:
    1 at a carrier, nothing over Γ. S(h) ; – is composition at an operation (at a
-   list source, h put into each place that holds a carrier by planar substitution
-   mm_psub, from left to right, `lpre`) and
+   list source, the map at each place that holds a carrier or a former applied to
+   carriers, h_X or 1⟨h⟩, put into it by planar substitution mm_psub, from left to
+   right, `lpre`) and
    the whiskering ◃ (a coherence of Core/Contract.v) at a cell. So C_e is
    S(A) → T(B) at an operation, S(h) ; u[τ] → S(h) ; v[τ] at a cell r : u → v,
    and S(h) ◃ r[τ] ⇛ S(h) ◃ r′[τ] at a cell G : r ⇛ r′, and so on up the tower of a
@@ -76,8 +84,8 @@
    Every row's result is checked as a type (Typing.v, `given`), so the examples
    also check that each C_e is the type of (nat) at the prefix.
 
-   Not yet here: cells between maps with a list source (they need the gap of a cell,
-   S127), sources and targets other than X and
+   Not yet here: levels of → over a list source (a cell in the gap of a slot, S127; cells
+   of type ≡ there are in), sources and targets other than X and
    K (μΔ′, ∀Δ′, so limits and cotensors; the linear N ×_P X), the grpd_k datum
    on a carrier of a last signature, opaque definitions as carriers or sources,
    structures in
@@ -148,8 +156,8 @@ Definition sort_entry q (E : Ctx K) i := Nat.leb q i && match lookup E i with So
    former U of a first or last structure of a signature E′ with q′ parameters, at arguments
    that are objects over Γ, or carriers at the open parameters of E′. A parameter j is open
    if it is in no parameter's type and, in each entry of E′, occurs only in the sources of a
-   first E′ or only in the targets of a last E′, as itself or as a place of a list. One level:
-   E′ is a signature in the simplest form ([nested_sig]): its sources and targets are
+   first E′ or only in the targets of a last E′, as itself or as a place of a list. E′ itself
+   is a signature in the simplest form ([nested_sig]): its sources and targets are
    carriers, objects over its parameters, or (sources of operations) lists of those. *)
 Definition mentions (j : nat) (t : Tm K) : bool := existsb (Nat.eqb j) (tm_vars t).
 Definition ty_mentions (j : nat) (A : Ty K) : bool := existsb (Nat.eqb j) (ty_vars A).
@@ -213,17 +221,33 @@ Definition open_head (leaf fixed : Tm K -> bool) (t : Tm K) : bool :=
         open_args leaf fixed f' q' E' (sub_list s)) [true; false]
   | _ => false
   end.
+(* Formers applied to formers: an argument at an open parameter is a leaf (a carrier) or
+   again a former applied to leaves at its open parameters, X ⊗ (X ⊗ V), to any depth
+   (spec/kernel-summary.md §6, "Δ′ first or last, with F's in its open places") *)
+Fixpoint oleaf (leaf fixed : Tm K -> bool) (t : Tm K) {struct t} : bool :=
+  match t with
+  | var _ => leaf t
+  | former h (d_ctx E' [] d_nil) s =>
+      let q' := sub_len s in
+      existsb (fun f' => nested_sig f' q' E' &&
+        existsb (fun i' => sort_entry q' E' i' && same h (st (mk_st s_form f' q' i'))) (seq q' (len E' - q')) &&
+        (fix go (r : Sub K) : bool := match r with
+           | sub_empty => true
+           | sub_extend r' a => go r' && (fixed a || (param_open f' q' E' (sub_len r') && oleaf leaf fixed a)) end) s) [true; false]
+  | _ => false
+  end.
 (* A source or target of an operation: a carrier k, the carrier k extended at an entry
    d : k → P along n : N → P with N, P, n over the parameters, an object over the
    parameters (comma objects over the parameters included), or a former applied to
-   carriers at open parameters (p_open, above) *)
+   leaves (carriers, or such formers again) at open parameters (p_open, above) *)
 Definition carrier_leaf q (E : Ctx K) (a : Tm K) : bool := match a with var k => sort_at q E k | _ => false end.
+Definition open_leaf q (E : Ctx K) : Tm K -> bool := oleaf (carrier_leaf q E) (fun a => negb (uses_from q a)).
 Definition classify q (E : Ctx K) (t : Tm K) : option part :=
   match t with
   | var j => if sort_at q E j then Some (p_sort j) else if Nat.ltb j q then Some p_const else None
   | _ =>
       if negb (uses_from q t) then Some p_const else
-      if open_head (carrier_leaf q E) (fun a => negb (uses_from q a)) t then Some p_open else
+      if open_head (open_leaf q E) (fun a => negb (uses_from q a)) t then Some p_open else
       match ext_args t with
       | Some (N, P, n, var k, var d) =>
           if negb (uses_from q N || uses_from q P || uses_from q n) && sort_at q E k && Nat.ltb k d && Nat.leb q d
@@ -293,7 +317,7 @@ Proof.
   rewrite pf in o. cbn [andb] in o. discriminate o. right; right; right; now left. Qed.
 (* A former applied to carriers: its head, index and arguments *)
 Lemma classify_open q E t : classify q E t = Some p_open ->
-  uses_from q t = true /\ open_head (carrier_leaf q E) (fun a => negb (uses_from q a)) t = true.
+  uses_from q t = true /\ open_head (open_leaf q E) (fun a => negb (uses_from q a)) t = true.
 Proof. unfold classify. destruct t as [j|D A s|f ix s].
   - destruct (sort_at q E j); [discriminate|]. destruct (Nat.ltb j q); discriminate.
   - destruct (negb _); [discriminate|]. cbn. discriminate.
@@ -308,7 +332,8 @@ Definition prod_sig : Ctx K := fold_left extend [star; star; star; arr star (var
 Definition prod_source q (E : Ctx K) (t : Tm K) : bool :=
   match t with
   | former h (d_ctx E' [] d_nil) s =>
-      same h (st (mk_st s_form false 2 2)) && eqb_ctx K same E' prod_sig && Nat.eqb (length (filter (carrier_leaf q E) (sub_list s))) 1
+      same h (st (mk_st s_form false 2 2)) && eqb_ctx K same E' prod_sig && Nat.eqb (length (filter (carrier_leaf q E) (sub_list s))) 1 &&
+      forallb (fun a => carrier_leaf q E a || negb (uses_from q a)) (sub_list s)
   | _ => false
   end.
 (* A former applied to carriers is a source of any first entry, and of a last entry when it is
@@ -330,22 +355,26 @@ Definition covariant_ends (ext : bool) q (E : Ctx K) (Sr Tg : Tm K) : bool :=
   | _, _ => false
   end.
 (* A source that is a list ⟪S₁ … Sₙ⟫, n ≥ 2, of Core/Multimap.v: an entry (S₁, …, Sₙ ▸ T) with
-   several inputs, read left to right (the first gap is before S₁). Each Sᵢ is a carrier or an
-   object over Γ. For first every place is open; for last exactly one is a carrier and the others
-   are fixed (spec/kernel-summary.md §6, last entry (K⃗, X, K⃗′ ▸ F)). Only operations have such
-   a source here, not yet cells. *)
+   several inputs, read left to right (the first gap is before S₁). Each Sᵢ is a carrier, an
+   object over Γ, or (for first) a former applied to carriers. For first every place is open; for
+   last exactly one is a carrier and the others are fixed (spec/kernel-summary.md §6, last entry (K⃗, X, K⃗′ ▸ F)). Operations have such a
+   source, and cells whose levels are all of type ≡ ([cell_source_ok]). *)
 Fixpoint all_parts q (E : Ctx K) (ts : list (Tm K)) : option (list part) :=
   match ts with
   | [] => Some []
   | t :: ts => match classify q E t, all_parts q E ts with
-               | Some (p_ext _ _), _ | Some p_open, _ => None
+               | Some (p_ext _ _), _ => None
                | Some p, Some ps => Some (p :: ps)
                | _, _ => None end
   end.
 Definition list_parts q (E : Ctx K) (t : Tm K) : option (list part) :=
   match list_args t with Some ts => all_parts q E ts | None => None end.
 Definition is_sort (p : part) : bool := match p with p_sort _ => true | _ => false end.
-Definition list_ok (first : bool) (ps : list part) : bool := first || Nat.eqb (length (filter is_sort ps)) 1.
+Definition is_open (p : part) : bool := match p with p_open => true | _ => false end.
+(* A former applied to carriers is a place of a list of a first entry only: in a last one the
+   places beside the carrier are fixed *)
+Definition list_ok (first : bool) (ps : list part) : bool :=
+  first || (Nat.eqb (length (filter is_sort ps)) 1 && forallb (fun p => negb (is_open p)) ps).
 Definition op_ends_ok (first : bool) q (E : Ctx K) (Sr Tg : Tm K) : bool :=
   match classify q E Sr with
   | Some _ => ends_ok first q E Sr Tg
@@ -365,11 +394,16 @@ Definition op_covariant_ends (ext : bool) q (E : Ctx K) (Sr Tg : Tm K) : bool :=
       | _, _ => false
       end
   end.
+(* A cell between operations with a list source: every level is of type ≡. A level of →
+   there would be a cell in the gap of a slot (S127), which S(h) ◃ – does not reach yet. *)
+Definition all_eqv (ds : list (bool * Tm K * Tm K)) : bool := forallb (fun '(d, _, _) => negb d) ds.
+Definition cell_source_ok q (E : Ctx K) ds (Sr : Tm K) : bool :=
+  match classify q E Sr with Some _ => true | None => all_eqv ds end.
 Definition entry_ok (first : bool) q (E : Ctx K) (A : Ty K) : bool :=
   match cshape_of A with
   | Some c_sort => true
   | Some (c_op Sr Tg) => op_ends_ok first q E Sr Tg
-  | Some (c_cells _ Sr Tg) => ends_ok first q E Sr Tg
+  | Some (c_cells ds Sr Tg) => cell_source_ok q E ds Sr && op_ends_ok first q E Sr Tg
   | None => false
   end.
 Definition signature (first : bool) q (E : Ctx K) : bool :=
@@ -379,7 +413,7 @@ Definition covariant_entry ext q (E : Ctx K) (A : Ty K) : bool :=
   match cshape_of A with
   | Some c_sort => true
   | Some (c_op Sr Tg) => op_covariant_ends ext q E Sr Tg
-  | Some (c_cells _ Sr Tg) => covariant_ends ext q E Sr Tg
+  | Some (c_cells ds Sr Tg) => cell_source_ok q E ds Sr && op_covariant_ends ext q E Sr Tg
   | None => false
   end.
 Definition any_signature ext q (E : Ctx K) : bool :=
@@ -461,6 +495,147 @@ Proof.
   intros il qi ns se oa. unfold open_head. apply existsb_exists. exists f. split; [destruct f; cbn; auto|].
   rewrite ns, oa, andb_true_r. cbn [andb]. apply existsb_exists. exists i. split; [apply in_seq; lia|]. now rewrite se, refl.
 Qed.
+Lemma combine_app_l {A B : Type} (l1 l2 : list A) (m1 m2 : list B) : length l1 = length m1 ->
+  combine (l1 ++ l2) (m1 ++ m2) = combine l1 m1 ++ combine l2 m2.
+Proof. revert m1. induction l1 as [|a l1 IH]; intros [|b m1] e; try discriminate; [reflexivity|]. cbn. f_equal. apply IH. now injection e. Qed.
+Lemma oleaf_go leaf fixed f' q' E' s :
+  (fix go (r : Sub K) : bool := match r with
+     | sub_empty => true
+     | sub_extend r' a => go r' && (fixed a || (param_open f' q' E' (sub_len r') && oleaf leaf fixed a)) end) s =
+  forallb (fun ja => fixed (snd ja) || (param_open f' q' E' (fst ja) && oleaf leaf fixed (snd ja))) (combine (seq 0 (sub_len s)) (sub_list s)).
+Proof.
+  induction s as [|r IH a]; [reflexivity|]. cbn [sub_len sub_list]. rewrite IH, seq_S, combine_app_l by (rewrite length_seq, length_sub_list; reflexivity).
+  rewrite forallb_app. cbn [combine forallb fst snd Nat.add]. now rewrite andb_true_r.
+Qed.
+(* oleaf at a former is open_head with oleaf at its arguments *)
+Lemma oleaf_eq leaf fixed t : oleaf leaf fixed t = match t with var _ => leaf t | _ => open_head (oleaf leaf fixed) fixed t end.
+Proof.
+  destruct t as [k|D A r|h ix r]; [reflexivity..|]. destruct ix as [|E' [|] [| | | |]| | |]; try reflexivity.
+  unfold open_head, open_args. cbn [oleaf existsb]. rewrite !oleaf_go. reflexivity.
+Qed.
+Lemma oleaf_former leaf fixed h ix r : oleaf leaf fixed (former h ix r) = open_head (oleaf leaf fixed) fixed (former h ix r).
+Proof. apply oleaf_eq. Qed.
+Lemma oleaf_var leaf fixed k : oleaf leaf fixed (var k) = leaf (var k).
+Proof. reflexivity. Qed.
+(* Induction over the leaves *)
+Lemma oleaf_ind leaf fixed (P : Tm K -> Prop) :
+  (forall k, leaf (var k) = true -> P (var k)) ->
+  (forall h E' r, open_head (oleaf leaf fixed) fixed (former h (d_ctx E' [] d_nil) r) = true ->
+     (forall a, In a (sub_list r) -> oleaf leaf fixed a = true -> P a) -> P (former h (d_ctx E' [] d_nil) r)) ->
+  forall t, oleaf leaf fixed t = true -> P t.
+Proof.
+  intros hv hf. apply (Tm_ind_mut K (fun _ => True) (fun t => oleaf leaf fixed t = true -> P t) (fun _ => True)
+    (fun r => forall a, In a (sub_list r) -> oleaf leaf fixed a = true -> P a) (fun _ => True)); auto.
+  - intros D _ A _ r _ e. discriminate e.
+  - intros h ix _ r IH e. rewrite oleaf_former in e. destruct ix as [|E' [|] [| | | |]| | |]; try discriminate. exact (hf h E' r e IH).
+  - intros a i. destruct i.
+  - intros r IH a IHa b i. cbn [sub_list] in i. apply in_app_or in i as [i|[<-|[]]]; [now apply IH|exact IHa].
+Qed.
+Lemma sub_vars_list (r : Sub K) k : In k (sub_vars r) -> exists a, In a (sub_list r) /\ In k (tm_vars a).
+Proof.
+  induction r as [|r IH a]; [intros []|]. cbn [sub_vars sub_list]. intros i. apply in_app_or in i as [i|i].
+  - destruct (IH i) as (b & ib & kb). exists b. split; [apply in_or_app; now left|exact kb].
+  - exists a. split; [apply in_or_app; right; now left|exact i].
+Qed.
+Lemma sub_list_vars (r : Sub K) b k : In b (sub_list r) -> In k (tm_vars b) -> In k (sub_vars r).
+Proof.
+  induction r as [|r IH a]; [intros []|]. cbn [sub_vars sub_list]. intros i kb. apply in_or_app.
+  apply in_app_or in i as [i|[<-|[]]]; [left; exact (IH i kb)|right; exact kb].
+Qed.
+Lemma open_head_args leaf fixed h E' r : open_head leaf fixed (former h (d_ctx E' [] d_nil) r) = true ->
+  exists f, open_args leaf fixed f (sub_len r) E' (sub_list r) = true.
+Proof.
+  unfold open_head. intros e. apply existsb_exists in e as [f [_ e]]. rewrite !andb_true_iff in e. destruct e as [_ oa]. now exists f.
+Qed.
+(* An open_head with oleaf at the arguments: every variable of it is a leaf or in a fixed argument *)
+Lemma oleaf_vars leaf fixed (V : nat -> Prop) : (forall k, leaf (var k) = true -> V k) -> (forall a k, fixed a = true -> In k (tm_vars a) -> V k) ->
+  forall t, oleaf leaf fixed t = true -> forall k, In k (tm_vars t) -> V k.
+Proof.
+  intros hv hfx. apply (oleaf_ind leaf fixed (fun t => forall k, In k (tm_vars t) -> V k)).
+  - intros k l j [<-|[]]. now apply hv.
+  - intros h E' r oh IH k ik. cbn [tm_vars] in ik. destruct (open_head_args _ _ _ _ _ oh) as (f & oa).
+    apply sub_vars_list in ik as (a & ia & ka).
+    destruct (open_args_in (oleaf leaf fixed) fixed f (sub_len r) E' (sub_list r) a (length_sub_list r) oa ia) as [fa|la];
+      [exact (hfx a k fa ka)|exact (IH a ia la k ka)].
+Qed.
+(* oleaf reads the leaf test at the variables of t only *)
+Lemma oleaf_ext leaf leaf' fixed t : (forall k, In k (tm_vars t) -> leaf (var k) = leaf' (var k)) -> oleaf leaf fixed t = oleaf leaf' fixed t.
+Proof.
+  revert t. apply (Tm_ind_mut K (fun _ => True) (fun t => (forall k, In k (tm_vars t) -> leaf (var k) = leaf' (var k)) -> oleaf leaf fixed t = oleaf leaf' fixed t)
+    (fun _ => True) (fun r => forall a, In a (sub_list r) -> (forall k, In k (tm_vars a) -> leaf (var k) = leaf' (var k)) -> oleaf leaf fixed a = oleaf leaf' fixed a)
+    (fun _ => True)); auto.
+  - intros k h. exact (h k (or_introl eq_refl)).
+  - intros h ix _ r IH ag. rewrite !oleaf_former. apply open_head_ext. intros a ia. apply IH; [exact ia|].
+    intros k ka. apply ag. cbn [tm_vars]. exact (sub_list_vars r a k ia ka).
+  - intros a [].
+  - intros r IH a IHa b i. cbn [sub_list] in i. apply in_app_or in i as [i|[<-|[]]]; [now apply IH|exact IHa].
+Qed.
+Lemma oleaf_mono leaf fixed leaf' fixed' : (forall k, leaf (var k) = true -> leaf' (var k) = true) -> (forall a, fixed a = true -> fixed' a = true) ->
+  forall t, oleaf leaf fixed t = true -> oleaf leaf' fixed' t = true.
+Proof.
+  intros hv hf. apply (oleaf_ind leaf fixed (fun t => oleaf leaf' fixed' t = true)); [exact hv|].
+  intros h E' r oh IH. rewrite oleaf_former. revert oh. apply (open_head_map _ _ _ _ (fun t => t)); [symmetry; apply map_id|exact hf|exact IH].
+Qed.
+(* under a substitution that sends the leaves to leaves and the fixed arguments to fixed ones *)
+Lemma oleaf_subst leaf fixed leaf' fixed' (sg : Sub K) : (forall k, leaf (var k) = true -> oleaf leaf' fixed' (subst_tm (var k) sg) = true) ->
+  (forall a, fixed a = true -> fixed' (subst_tm a sg) = true) ->
+  forall t, oleaf leaf fixed t = true -> oleaf leaf' fixed' (subst_tm t sg) = true.
+Proof.
+  intros hv hf. apply (oleaf_ind leaf fixed (fun t => oleaf leaf' fixed' (subst_tm t sg) = true)); [exact hv|].
+  intros h E' r oh IH. cbn [subst_tm]. rewrite oleaf_former. revert oh.
+  apply (open_head_map _ _ _ _ (fun t => subst_tm t sg)); [apply sub_list_compose|exact hf|exact IH].
+Qed.
+(* A map g of terms that keeps variables and the formers of nested signatures, with their
+   arguments mapped (the map of a table of definitions, and D) *)
+Section OleafMap.
+Context (sound : forall a b, same a b = true -> a = b) (refl : forall a, same a a = true).
+Context (g : Tm K -> Tm K) (gC : Ctx K -> Ctx K) (gv : forall k, g (var k) = var k).
+Context (gf : forall f i E' s, nested_sig f (sub_len s) E' = true -> sort_entry (sub_len s) E' i = true ->
+  exists s', g (former (st (mk_st s_form f (sub_len s) i)) (d_ctx E' [] d_nil) s) = former (st (mk_st s_form f (sub_len s) i)) (d_ctx (gC E') [] d_nil) s' /\
+    sub_list s' = map g (sub_list s)).
+Context (gn : forall f q' E', nested_sig f q' E' = true -> nested_sig f q' (gC E') = true)
+  (gp : forall f q' E' j, param_open f q' E' j = true -> param_open f q' (gC E') j = true)
+  (gs : forall q' E' i, sort_entry q' E' i = true -> sort_entry q' (gC E') i = true) (gl : forall E', len (gC E') = len E').
+Lemma g_open_head leaf fixed leaf' fixed' t : open_head leaf fixed t = true ->
+  (forall a, fixed a = true -> fixed' (g a) = true) ->
+  (forall a, In a (match t with former _ _ r => sub_list r | _ => [] end) -> leaf a = true -> leaf' (g a) = true) ->
+  open_head leaf' fixed' (g t) = true.
+Proof.
+  intros oh hf hl. destruct (open_head_elim sound _ _ _ oh) as (f & i & E' & r & -> & ns & se & oa).
+  destruct (gf f i E' r ns se) as (r' & -> & lr). assert (ll : sub_len r' = sub_len r) by (rewrite <- !length_sub_list, lr; apply length_map).
+  assert (se0 := se). unfold sort_entry in se0. apply andb_true_iff in se0 as [qi li].
+  assert (il : i < len E') by (destruct (lookup E' i) eqn:e; [now apply lookup_below in e|discriminate]).
+  rewrite <- ll. apply open_head_intro; [exact refl|rewrite gl; exact il|rewrite ll; now apply Nat.leb_le|rewrite ll; now apply gn|rewrite ll; now apply gs|].
+  rewrite ll, lr. apply open_args_iff; [now rewrite length_map, length_sub_list|]. intros j a e.
+  rewrite nth_error_map in e. destruct (nth_error (sub_list r) j) as [a0|] eqn:e0; [|discriminate]. injection e as <-.
+  destruct (proj1 (open_args_iff _ _ _ _ _ _ (length_sub_list r)) oa j a0 e0) as [fa|[po la]];
+    [left; now apply hf|right; split; [now apply gp|apply hl; [exact (nth_error_In _ _ e0)|exact la]]].
+Qed.
+Lemma g_oleaf leaf fixed leaf' fixed' : (forall k, leaf (var k) = true -> leaf' (var k) = true) -> (forall a, fixed a = true -> fixed' (g a) = true) ->
+  forall t, oleaf leaf fixed t = true -> oleaf leaf' fixed' (g t) = true.
+Proof.
+  intros hv hf. apply (oleaf_ind leaf fixed (fun t => oleaf leaf' fixed' (g t) = true)).
+  - intros k l. rewrite gv. exact (hv k l).
+  - intros h E' r oh IH. destruct (open_head_elim sound _ _ _ oh) as (f & i & E'' & r' & e & ns & se & _). rewrite e in oh |- *.
+    destruct (gf f i E'' r' ns se) as (r'' & ge & _). pose proof (g_open_head _ _ (oleaf leaf' fixed') fixed' _ oh hf) as G.
+    rewrite ge in G |- *. rewrite oleaf_former. apply G. injection e as _ _ <-. exact IH.
+Qed.
+(* the leaves of t are variables of g t *)
+Lemma g_oleaf_vars leaf fixed (apart : forall a k, fixed a = true -> In k (tm_vars a) -> leaf (var k) = false) t :
+  oleaf leaf fixed t = true -> forall k, In k (tm_vars t) -> leaf (var k) = true -> In k (tm_vars (g t)).
+Proof.
+  revert t. apply (oleaf_ind leaf fixed (fun t => forall k, In k (tm_vars t) -> leaf (var k) = true -> In k (tm_vars (g t)))).
+  - intros k _ j [<-|[]] _. rewrite gv. now left.
+  - intros h E' r oh IH k ik lk. destruct (open_head_elim sound _ _ _ oh) as (f & i & E'' & r' & e & ns & se & oa).
+    injection e as -> -> ->. destruct (gf f i E'' r' ns se) as (r'' & -> & lr). cbn [tm_vars] in ik |- *.
+    apply sub_vars_list in ik as (a & ia & ka).
+    destruct (open_args_in _ _ _ _ _ _ a (length_sub_list r') oa ia) as [fa|la].
+    + rewrite (apart a k fa ka) in lk. discriminate.
+    + apply sub_list_vars with (g a); [rewrite lr; now apply in_map|exact (IH a ia la k ka lk)].
+Qed.
+End OleafMap.
+
+
 Lemma nbasic_const q' E' t : uses_from q' t = false -> nbasic q' E' t = Some p_const.
 Proof.
   destruct t as [j| |]; cbn [nbasic]; intros u; [|now rewrite u..].
@@ -504,8 +679,13 @@ Proof.
     + destruct (list_args Sr) as [ts|] eqn:la; [|discriminate]. rewrite (list_not_classified _ _ _ _ la bs).
       unfold list_parts. rewrite la. destruct (nbasic q' E' Tg) as [ct|] eqn:bt; [|discriminate].
       destruct (nparts q' E' ts) as [ps|] eqn:np; [|discriminate]. rewrite (nparts_all _ _ _ _ np), (nbasic_classify _ _ _ _ bt).
-      unfold list_ok. destruct (nbasic_parts _ _ _ _ bt) as [->|[k ->]]; destruct first; cbn [orb andb negb]; auto; unfold nsorts; intros h; rewrite ?andb_true_r; exact h.
+      assert (no : forallb (fun p => negb (is_open p)) ps = true).
+      { clear -np. revert ps np. induction ts as [|t ts IH]; intros ps np; cbn [nparts] in np; [now injection np as <-|].
+        destruct (nbasic q' E' t) as [p|] eqn:bp; [|discriminate]. destruct (nparts q' E' ts) as [ps'|]; [|discriminate]. injection np as <-.
+        cbn [forallb]. rewrite (IH _ eq_refl). now destruct (nbasic_parts _ _ _ _ bp) as [->|[k ->]]. }
+      unfold list_ok. rewrite no. destruct (nbasic_parts _ _ _ _ bt) as [->|[k ->]]; destruct first; cbn [orb andb negb]; auto; unfold nsorts; intros h; rewrite ?andb_true_r; exact h.
   - destruct (nbasic q' E' Sr) as [cs|] eqn:bs; [|discriminate]. destruct (nbasic q' E' Tg) as [ct|] eqn:bt; [|discriminate].
+    unfold cell_source_ok, op_ends_ok. rewrite (nbasic_classify _ _ _ _ bs). cbn [andb].
     unfold ends_ok. rewrite (nbasic_classify _ _ _ _ bs), (nbasic_classify _ _ _ _ bt).
     destruct (nbasic_parts _ _ _ _ bs) as [->|[k ->]], (nbasic_parts _ _ _ _ bt) as [->|[k' ->]]; destruct first; auto.
 Qed.
@@ -537,18 +717,19 @@ Definition rel (dir : bool) (B : Ty K) (a b : Tm K) : Ty K := if dir then arr B 
 Definition obs2 (x y : nat) : Ty K := arr star (var x) (var y).
 Definition cx (As : list (Ty K)) : Ctx K := fold_left extend As empty.
 Definition sb (ts : list (Tm K)) : Sub K := fold_left sub_extend ts sub_empty.
-(* S(h) ; g at an operation g : ⟪T₁ … Tₙ⟫ → Z with a list source: h_X put into each slot that
-   holds a carrier, by planar substitution (mm_psub i 0 (n − 1 − i)), from left to right. cur
-   is the list as it stands, sa the list over σ. *)
+(* S(h) ; g at an operation g : ⟪T₁ … Tₙ⟫ → Z with a list source: the map hs i at each slot i
+   that holds a carrier (h_X) or a former applied to carriers (1⟨h⟩ by (nat)) put into it, by
+   planar substitution (mm_psub i 0 (n − 1 − i)), from left to right. cur is the list as it
+   stands, sa the list over σ. *)
+Definition carries (p : part) : bool := match p with p_sort _ | p_open => true | _ => false end.
 Definition psub_at (i n : nat) (cur sa : list (Tm K)) (Z f g : Tm K) : Tm K :=
   former (mm (Multimap.mm_psub i 0 (n - S i))) d_nil
     (sb (firstn i cur ++ [nth i cur (var 0)] ++ skipn (S i) cur ++ [nth i sa (var 0); Z; f; g])).
-Definition lpre (ps : list part) (sa sb_ : list (Tm K)) (hm : nat -> Tm K) (Z g : Tm K) : Tm K :=
+Definition lpre (ps : list part) (sa sb_ : list (Tm K)) (hs : nat -> Tm K) (Z g : Tm K) : Tm K :=
   let n := length ps in
   snd (fold_left (fun (cf : list (Tm K) * Tm K) i => let '(cur, f) := cf in
-         match nth i ps p_const with
-         | p_sort k => (firstn i cur ++ [nth i sa (var 0)] ++ skipn (S i) cur, psub_at i n cur sa Z f (hm k))
-         | _ => (cur, f) end) (seq 0 n) (sb_, g)).
+         if carries (nth i ps p_const) then (firstn i cur ++ [nth i sa (var 0)] ++ skipn (S i) cur, psub_at i n cur sa Z f (hs i))
+         else (cur, f)) (seq 0 n) (sb_, g)).
 (* x y : ⋆, f g : x → y, al : f ⇒ g, z : ⋆, h : y → z  ⊢  f ; h ⇒ g ; h *)
 Definition whiskR dir a b f g al c h : Tm K :=
   coh_ cell (cx [star; star; obs2 0 1; obs2 0 1; rel dir (obs2 0 1) (var 2) (var 3); star; obs2 1 5])
@@ -595,6 +776,49 @@ Fixpoint wlvl (dirs : list bool) (k : nat) : Ty K * (Tm K -> Tm K) := match k wi
 Definition whiskN (dirs : list bool) (w x h y : Tm K) (uvs : list (Tm K * Tm K)) (c : Tm K) : Tm K :=
   subst_tm (snd (wlvl dirs (length dirs)) (var (4 + 2 * length dirs))) (sb ([w; x; h; y] ++ flat_map (fun '(u, v) => [u; v]) uvs ++ [c])).
 
+(* The same at a list source ⟪T₁ … Tₙ⟫, where every level is of type ≡. Over a base: the
+   context pre, of length m, and the type B₀ of the pairs at level 0; R₀ and W₀ are the type
+   and the whiskering at level 0. [etys] are the types of the pairs, [ectx] the context of
+   the levels up to k, and each level is induction on ≡ as in [wlvl]. *)
+Fixpoint etys (m : nat) (B0 : Ty K) (k : nat) : Ty K := match k with
+  | 0 => B0
+  | S j => eqv (etys m B0 j) (var (m + 2 * j)) (var (S (m + 2 * j))) end.
+Definition ectx (pre : list (Ty K)) (B0 : Ty K) (k : nat) : Ctx K :=
+  cx (pre ++ flat_map (fun j => [etys (length pre) B0 j; etys (length pre) B0 j]) (seq 0 k) ++ [etys (length pre) B0 k]).
+Fixpoint elvl (pre : list (Ty K)) (B0 R0 : Ty K) (W0 : Tm K -> Tm K) (k : nat) : Ty K * (Tm K -> Tm K) := match k with
+  | 0 => (R0, W0)
+  | S j => let '(R, W) := elvl pre B0 R0 W0 j in
+      let u := var (length pre + 2 * j) in let v := var (S (length pre + 2 * j)) in
+      let R' := eqv R (W u) (W v) in
+      (R', fun t => ind cell (ectx pre B0 j) (etys (length pre) B0 j) u R' false
+                      (sub_extend (sub_extend (sub_extend (ids (S (length pre + 2 * j))) v) t) (refl_ cell R (W u)))) end.
+(* The base at a list of n slots: b_i : ⋆ (i < n), a_i : ⋆, h_i : a_i → b_i, Z : ⋆. Level 0
+   is lpre at the slots that hold a carrier; the other slots keep b_i. *)
+Definition lslots (n : nat) : list (Ty K) := repeat star n ++ repeat star n ++ map (fun i => obs2 (n + i) i) (seq 0 n) ++ [star].
+Definition lgen (n : nat) (vs : list (Tm K)) : Tm K := former (mm (Multimap.mm_list (n - 2))) d_nil (sb vs).
+Definition lsrc (ps : list part) : list (Tm K) :=
+  map (fun i => if carries (nth i ps p_const) then var (length ps + i) else var i) (seq 0 (length ps)).
+Definition gparts (ps : list part) : list part :=
+  map (fun i => if carries (nth i ps p_const) then p_sort i else p_const) (seq 0 (length ps)).
+Definition llvl (ps : list part) (k : nat) : Ty K * (Tm K -> Tm K) :=
+  let n := length ps in
+  elvl (lslots n) (arr star (lgen n (map var (seq 0 n))) (var (3 * n))) (arr star (lgen n (lsrc ps)) (var (3 * n)))
+    (fun t => lpre (gparts ps) (lsrc ps) (map var (seq 0 n)) (fun i => var (2 * n + i)) (var (3 * n)) t) k.
+(* The slots at the arguments: sa over σ, sb_ over τ, hs the maps at the slots. A slot
+   that holds an object over Γ is read over σ on both sides: it is the same object over τ,
+   since every caller passes σ and τ that agree on Γ (and a row that did not would not be
+   typed, Typing.v `given`). *)
+Definition linst (ps : list part) (sa sb_ : list (Tm K)) (hs : nat -> Tm K) (Z : Tm K) : list (Tm K) :=
+  let n := length ps in
+  map (fun i => if carries (nth i ps p_const) then nth i sb_ (var 0) else nth i sa (var 0)) (seq 0 n)
+      ++ map (fun i => nth i sa (var 0)) (seq 0 n)
+      ++ map (fun i => if carries (nth i ps p_const) then hs i else unit_ star (nth i sa (var 0))) (seq 0 n) ++ [Z].
+Definition lwhisk (ps : list part) (sa sb_ : list (Tm K)) (hs : nat -> Tm K) (Z : Tm K) (uvs : list (Tm K * Tm K)) (c : Tm K) : Tm K :=
+  subst_tm (snd (llvl ps (length uvs)) (var (S (3 * length ps) + 2 * length uvs)))
+    (sb (linst ps sa sb_ hs Z ++ flat_map (fun '(u, v) => [u; v]) uvs ++ [c])).
+Definition ltype (ps : list part) (sa sb_ : list (Tm K)) (hs : nat -> Tm K) (Z : Tm K) (uvs : list (Tm K * Tm K)) : Ty K :=
+  subst_ty (fst (llvl ps (length uvs))) (sb (linst ps sa sb_ hs Z ++ flat_map (fun '(u, v) => [u; v]) uvs)).
+
 (* The levels of a tower: their directions, their ends, and the ends moved along τ *)
 Definition dirs_of (ds : list (bool * Tm K * Tm K)) : list bool := map (fun '(d, _, _) => d) ds.
 Definition ends_of (ds : list (bool * Tm K * Tm K)) : list (Tm K * Tm K) := map (fun '(_, u, v) => (u, v)) ds.
@@ -622,10 +846,8 @@ Definition prefix_args q (E : Ctx K) e (src tgt : Sub K) (hm hc : nat -> Tm K) (
 Definition ext_index q (E : Ctx K) d (Sr : Tm K) : Data K :=
   let j := S d in d_ctx (Brep.take j E) [] (d_ty (arr star Sr (subst_tm Sr (tsub q j))) d_nil).
 (* At a former applied to carriers, over the entries up to its last carrier *)
-Definition leaf_top q (E : Ctx K) (j : nat) (a : Tm K) : nat :=
-  match a with var k => if sort_at q E k then Nat.max j (S k) else j | _ => j end.
-Definition open_top q (E : Ctx K) (t : Tm K) : nat :=
-  match t with former _ _ s => fold_left (leaf_top q E) (sub_list s) q | _ => q end.
+Definition vtop q (E : Ctx K) (j k : nat) : nat := if sort_at q E k then Nat.max j (S k) else j.
+Definition open_top q (E : Ctx K) (t : Tm K) : nat := fold_left (vtop q E) (tm_vars t) q.
 Definition open_index q (E : Ctx K) (Sr : Tm K) : Data K :=
   let j := open_top q E Sr in d_ctx (Brep.take j E) [] (d_ty (arr star Sr (subst_tm Sr (tsub q j))) d_nil).
 Definition shat q E (src tgt : Sub K) (hm hc : nat -> Tm K) (t : Tm K) : option (Tm K) :=
@@ -647,47 +869,53 @@ Proof.
   induction l as [|a l IH]; intros h; [reflexivity|]. cbn [map filter]. rewrite (h a (or_introl eq_refl)).
   destruct (carrier_leaf q E a); cbn [length]; rewrite IH; auto; intros b i; exact (h b (or_intror i)).
 Qed.
-Lemma leaf_top_fixed q E j a : uses_from q a = false -> leaf_top q E j a = j.
-Proof.
-  destruct a as [k| |]; [|reflexivity..]. cbn [uses_from leaf_top]. intros u. unfold sort_at. now rewrite u.
-Qed.
-Lemma fold_leaf_top_map q E E' (g : Tm K -> Tm K) l j : (forall a j, In a l -> leaf_top q E' j (g a) = leaf_top q E j a) ->
-  fold_left (leaf_top q E') (map g l) j = fold_left (leaf_top q E) l j.
-Proof.
-  revert j. induction l as [|a l IH]; intros j h; [reflexivity|]. cbn [map fold_left]. rewrite (h a j (or_introl eq_refl)).
-  apply IH. intros b j' i. exact (h b j' (or_intror i)).
-Qed.
-Lemma fold_leaf_top_ge q E l j : j <= fold_left (leaf_top q E) l j.
+Lemma fold_vtop_ge q E l j : j <= fold_left (vtop q E) l j.
 Proof.
   revert j. induction l as [|a l IH]; intros j; [reflexivity|]. cbn [fold_left]. etransitivity; [|apply IH].
-  destruct a as [k| |]; cbn [leaf_top]; [destruct (sort_at q E k)|..]; lia.
+  unfold vtop. destruct (sort_at q E a); lia.
 Qed.
-Lemma fold_leaf_top_in q E l j k : In (var k) l -> sort_at q E k = true -> k < fold_left (leaf_top q E) l j.
+Lemma fold_vtop_in q E l j k : In k l -> sort_at q E k = true -> k < fold_left (vtop q E) l j.
 Proof.
   revert j. induction l as [|a l IH]; intros j i so; [destruct i|]. cbn [fold_left]. destruct i as [->|i]; [|now apply IH].
-  eapply Nat.lt_le_trans; [|apply fold_leaf_top_ge]. cbn [leaf_top]. rewrite so. lia.
+  eapply Nat.lt_le_trans; [|apply fold_vtop_ge]. unfold vtop. rewrite so. lia.
 Qed.
-Lemma fold_leaf_top_le q E l j n : j <= n -> (forall k, sort_at q E k = true -> k < n) -> fold_left (leaf_top q E) l j <= n.
+Lemma fold_vtop_le q E l j n : j <= n -> (forall k, In k l -> sort_at q E k = true -> k < n) -> fold_left (vtop q E) l j <= n.
 Proof.
-  revert j. induction l as [|a l IH]; intros j jn h; [exact jn|]. cbn [fold_left]. apply IH; [|exact h].
-  destruct a as [k| |]; cbn [leaf_top]; [destruct (sort_at q E k) eqn:so; [specialize (h k so); lia|]|..]; exact jn.
+  revert j. induction l as [|a l IH]; intros j jn h; [exact jn|]. cbn [fold_left]. apply IH; [|intros k i; apply h; now right].
+  unfold vtop. destruct (sort_at q E a) eqn:so; [specialize (h a (or_introl eq_refl) so); lia|exact jn].
 Qed.
 Lemma sort_at_len q (E : Ctx K) k : sort_at q E k = true -> k < len E.
 Proof. unfold sort_at. destruct (lookup E k) eqn:l; [intros _; exact (lookup_below _ _ _ l)|now rewrite andb_false_r]. Qed.
 Lemma open_top_le q (E : Ctx K) t : q <= len E -> open_top q E t <= len E.
-Proof. intros qe. destruct t as [| |h ix s]; cbn [open_top]; [exact qe..|]. apply fold_leaf_top_le; [exact qe|apply sort_at_len]. Qed.
+Proof. intros qe. apply fold_vtop_le; [exact qe|]. intros k _. apply sort_at_len. Qed.
+Lemma open_top_ge q (E : Ctx K) t : q <= open_top q E t.
+Proof. apply fold_vtop_ge. Qed.
+Lemma open_top_in q (E : Ctx K) t k : In k (tm_vars t) -> sort_at q E k = true -> k < open_top q E t.
+Proof. apply fold_vtop_in. Qed.
+Lemma open_top_lub q (E E' : Ctx K) t t' : (forall k, In k (tm_vars t) -> sort_at q E k = true -> In k (tm_vars t') /\ sort_at q E' k = true) ->
+  open_top q E t <= open_top q E' t'.
+Proof.
+  intros h. apply fold_vtop_le; [apply open_top_ge|]. intros k ik so. destruct (h k ik so) as [ik' so']. exact (open_top_in _ _ _ _ ik' so').
+Qed.
+(* The maps at the slots of a list ts: S(h) at each place *)
+Definition lmaps q E (src tgt : Sub K) (hm hc : nat -> Tm K) (ts : list (Tm K)) (i : nat) : Tm K :=
+  match shat q E src tgt hm hc (nth i ts (var 0)) with Some h => h | None => var 0 end.
 Definition whisk q E (src tgt : Sub K) (hm hc : nat -> Tm K) (A : Ty K) (c : Tm K) : Tm K :=
   match cshape_of A with
   | Some (c_op Sr Tg) =>
       match classify q E Sr, list_parts q E Sr, list_args Sr with
-      | None, Some ps, Some ts => lpre ps (map (fun t => subst_tm t src) ts) (map (fun t => subst_tm t tgt) ts) hm (subst_tm Tg tgt) c
+      | None, Some ps, Some ts => lpre ps (map (fun t => subst_tm t src) ts) (map (fun t => subst_tm t tgt) ts) (lmaps q E src tgt hm hc ts) (subst_tm Tg tgt) c
       | _, _, _ => pre (subst_tm Sr src) (subst_tm Sr tgt) (shat q E src tgt hm hc Sr) (subst_tm Tg tgt) c
       end
   | Some (c_cells ds Sr Tg) =>
+      match classify q E Sr, list_parts q E Sr, list_args Sr with
+      | None, Some ps, Some ts =>
+          lwhisk ps (map (fun t => subst_tm t src) ts) (map (fun t => subst_tm t tgt) ts) (lmaps q E src tgt hm hc ts) (subst_tm Tg tgt) (ends_of (at_tgt tgt ds)) c
+      | _, _, _ =>
       match shat q E src tgt hm hc Sr with
       | Some h => whiskN (dirs_of ds) (subst_tm Sr src) (subst_tm Sr tgt) h (subst_tm Tg tgt) (ends_of (at_tgt tgt ds)) c
       | None => c
-      end
+      end end
   | _ => c
   end.
 (* Its type C: the sources are over σ (src), the target over τ (tgt) *)
@@ -705,7 +933,11 @@ Definition ctype q E (src tgt : Sub K) (hm hc : nat -> Tm K) (A : Ty K) : Ty K :
   match cshape_of A with
   | Some (c_op Sr Tg) => arr star (subst_tm Sr src) (subst_tm Tg tgt)
   | Some (c_cells ds Sr Tg) =>
-      let '(Sa, Sb, hS, Tb) := ends Sr Tg in wtower Sa Sb hS Tb [] (at_tgt tgt ds) (arr star Sa Tb) (pre Sa Sb hS Tb)
+      match classify q E Sr, list_parts q E Sr, list_args Sr with
+      | None, Some ps, Some ts =>
+          ltype ps (map (fun t => subst_tm t src) ts) (map (fun t => subst_tm t tgt) ts) (lmaps q E src tgt hm hc ts) (subst_tm Tg tgt) (ends_of (at_tgt tgt ds))
+      | _, _, _ =>
+      let '(Sa, Sb, hS, Tb) := ends Sr Tg in wtower Sa Sb hS Tb [] (at_tgt tgt ds) (arr star Sa Tb) (pre Sa Sb hS Tb) end
   | _ => star
   end.
 
@@ -844,9 +1076,9 @@ Definition c_covariant p r q (E : Ctx K) (C : Ty K) : bool :=
        | Some (N, P, m, X, _) => negb (uses_from p N || uses_from p P || uses_from p m) && tau_carrier p r q E X
        | None => false
        end ||
-       (* a former of a first or last structure (one level) at carriers of τ in its open
+       (* a former of a first or last structure at leaves (carriers of τ, or such formers) in its open
           parameters and terms over Γ (over the frame) in the others *)
-       open_head (tau_carrier p r q E) (fun a => negb (uses_from p a)) t)
+       open_head (oleaf (tau_carrier p r q E) (fun a => negb (uses_from p a))) (fun a => negb (uses_from p a)) t)
   | None => false
   end.
 

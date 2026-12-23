@@ -169,6 +169,7 @@ Core/ContractArrange.v
 Core/ContractInduction.v
 Core/ContractInverse.v
 Core/ContractNatural.v
+Core/ContractStrict.v
 Core/ContractTable.v
 Core/ContractShapes.v
 Core/InductionEvery.v
@@ -201,6 +202,7 @@ DualShapes.v
 GrayDualRaw.v
 Core/ContractDual.v
 Core/ContractDualSide.v
+Core/ContractDualDeep.v
 Core/ContractDualRow.v
 Core/ContractDualCells.v
 Core/ContractDualImages.v
@@ -221,10 +223,12 @@ Core/ShapeInputs.v
 Core/Arrow.v
 Core/ConeLists.v
 Core/ConeListsExamples.v
+Core/ConeListsKernelExamples.v
 Core/Mix.v
 Core/MixExamples.v
 Core/MultimapStructures.v
 Core/MultimapStructuresExamples.v
+Core/CoreCan.v
 Core/ArrowExamples.v
 Core/Products.v
 Core/ProductsExamples.v
@@ -273,6 +277,8 @@ Core/FamilyMaps.v
 Core/FamilyOver.v
 Core/CircleFamilies.v
 Core/CircleZ.v
+Core/OverIdentity.v
+Core/Retraction.v
 Core/ConeCells.v
 Core/CarrierData.v
 Core/CarrierDataRows.v
@@ -280,6 +286,7 @@ Core/StructuresGrpd.v
 Core/Kernel.v
 Core/ShapeNatural.v
 Core/ProductsNatural.v
+Core/ConeListsNatural.v
 Core/KernelCells.v
 Core/KernelContraction.v
 Core/KernelComposites.v
@@ -323,6 +330,7 @@ Core/PlanarChain.v
 Core/PlanarCellCheck.v
 Core/ContractDualPlanar.v
 Core/ContractDualPlanarCases.v
+Core/ContractDualWord.v
 Core/ContractDualPlanarExamples.v
 Core/MultimapNatural.v
 Core/PlanarNatural.v
@@ -331,3 +339,5 @@ Core/PlanarRigidExamples.v
 Core/Cylinders.v
 Core/GrpdDatum.v
 Density/CounitUnique.v
+Core/KernelDual.v
+Core/KernelDualExamples.v

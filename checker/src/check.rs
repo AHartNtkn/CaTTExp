@@ -68,6 +68,8 @@ pub struct Checker {
     pub inv_param_of: HashMap<VarId, (VarId, bool)>,
     pub inv_unbound: Vec<VarId>,
     pub cohinv_legacy: usize,
+    /// Inv built from an object's grpd₁ datum (item 2)
+    pub cohinv_datum: usize,
     pub cohinv_legacy_kinds: HashMap<String, usize>,
     pub eqv_sizes: (usize, u64),
     pub cohinv_given: u64,
@@ -121,10 +123,18 @@ pub struct Checker {
     /// S74(c′): registered cumulativity lemmas (`-- kcheck: trunc-cum NAME`):
     /// level d ↦ (C, fill at d, body : fill at d + 1), a checked let whose
     /// only parameters are C (marked at most grpd_{max(d+1,1)}) and fill_C
-    pub trunc_cum: HashMap<i32, (VarId, VarId, TmId)>,
+    /// (C, filler, body, C's grpd₁ datum parameters if it has them)
+    pub trunc_cum: HashMap<i32, (VarId, VarId, TmId, Option<(VarId, VarId)>)>,
     /// (SLOT-coh) heads accepted so far (`notes/slot-coherence.md`): they may
     /// occur in the types of further (SLOT-coh) heads
     pub slot_heads: std::collections::HashSet<HeadId>,
+    /// a (planar) head's reading over its chain of shapes, and for each
+    /// entry of that reading the entry of the head it is (None: a point)
+    pub slot_l: HashMap<HeadId, (HeadId, Vec<Option<usize>>)>,
+    /// rebuild item 2: an object variable's grpd₁ datum (c_C, d_C), Inv(ev₁)
+    pub grpd_datum: HashMap<VarId, (TmId, TmId)>,
+    /// the datum parameters c_C, d_C of a let, by C and which one
+    pub grpd_param_of: HashMap<VarId, (VarId, bool)>,
     /// the converse: fill_C or ctr_C ↦ (C, n, is ctr)
     pub fill_of: HashMap<VarId, (VarId, i32, bool)>,
     /// the truncation witnesses in the last checked item's term, by
@@ -157,6 +167,7 @@ impl Checker {
             inv_param_of: HashMap::new(),
             inv_unbound: vec![],
             cohinv_legacy: 0,
+            cohinv_datum: 0,
             cohinv_legacy_kinds: HashMap::new(),
             eqv_sizes: (0, 0),
             cohinv_given: 0,
@@ -187,6 +198,9 @@ impl Checker {
             trunc_fill: HashMap::new(),
             trunc_cum: HashMap::new(),
             slot_heads: std::collections::HashSet::new(),
+            slot_l: HashMap::new(),
+            grpd_datum: HashMap::new(),
+            grpd_param_of: HashMap::new(),
             fill_of: HashMap::new(),
             last_trw: [0; 6],
         };
@@ -4092,10 +4106,16 @@ impl Checker {
         };
         let mut w = f;
         for l in std::cmp::max(d, -1)..n {
-            let (cv, fv, body) = self.trunc_cum.get(&l).copied()?;
+            let (cv, fv, body, dat) = self.trunc_cum.get(&l).copied()?;
             let mut s = HashMap::new();
             s.insert(cv, c);
             s.insert(fv, w);
+            if let Some((pc, pd)) = dat {
+                // the lemma uses C's datum
+                let (dc, dd) = self.grpd1_datum_of(c).ok()?;
+                s.insert(pc, dc);
+                s.insert(pd, dd);
+            }
             let mut memo = HashMap::new();
             w = self.st.subst_tm(body, &s, &mut memo);
         }
@@ -4167,7 +4187,7 @@ impl Checker {
     }
 
     /// hd(t) = dim t − 1, and the 0-target of t.
-    fn hd_and_target(&mut self, t: TmId) -> R<(u32, Option<TmId>)> {
+    pub(crate) fn hd_and_target(&mut self, t: TmId) -> R<(u32, Option<TmId>)> {
         let ty = self.infer(t)?;
         let d = self.st.ty_dim(ty);
         let mut a = ty;

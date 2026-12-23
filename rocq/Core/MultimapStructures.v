@@ -24,10 +24,12 @@
 
    An operation with carriers among several sources, (X, X ▸ X) or (X, I ▸ X), is read
    place by place by Structures.v (`list_parts`), with S(h) ; σ by planar
-   substitution into each place of a carrier (`lpre`): the examples check the monoid
+   substitution into each place of a carrier, or (in a first entry) of a former applied to
+   carriers, whose map is 1⟨h⟩ (`lpre`, `lmaps`): the examples check the monoid
    signature μ(X; m : (X, X ▸ X)) with rec, its cell, whose end is σ ∘ (rec, rec), and
    (unit), and the last structure of (X, I ▸ X), with refusals (two carriers in a last
-   list, a list as target). Cells between such operations are not in yet (S127).
+   list, a list as target). Cells of type ≡ between such operations are in (`lwhisk`); levels
+   of → between them are not yet (S127).
 
    Not here yet: the second of the sheet's two lines for inputs beside the carrier (a cone
    of operations on a list W₁, …, Wₙ), which needs a list with the carrier

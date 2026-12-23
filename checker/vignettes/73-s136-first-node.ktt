@@ -1,0 +1,28 @@
+-- Vignette 73 (S136). Rocq's planar rule read only the first node of each
+-- vertex, so from a : f -> f2 it typed a coherence comp(f, g) -> comp(f2, g2)
+-- for any g, g2 : y -> z. That cell is not in the free ω-category. Every
+-- version here has to be refused: with g, g2 free (not a pasting context, or a
+-- multigraph that is not linear), and with a cell b : g -> g2 present but the
+-- ends swapped or repeated, in one input, several inputs, and the inner gap.
+-- The whiskers that do exist are accepted. The single horizontal composite
+-- comp(f, g) -> comp(f2, g2) of a and b is not one coherence in the lax setting
+-- (it is either order of whiskers), so it is refused too.
+import "prelude.ktt"
+coh good (x y : *) (f f2 : x -> y) (a : f -> f2) (z : *) (g : y -> z) : comp(f, g) -> comp(f2, g)
+coh mgood (A B C D : *) (f f2 : (A, B |> C)) (a : f -> f2) (g : (C |> D)) : mcomp(g; f) -> mcomp(g; f2)
+coh igood (A B : *) (f f2 : (A |> B)) (a : f -> f2) (C D : *) (g : (B, C |> D)) : mcomp(g; f, id(C)) ->[1] mcomp(g; f2, id(C))
+fail coh ibad (A B : *) (f f2 : (A |> B)) (a : f -> f2) (C D : *) (g : (B, C |> D)) (g2 : (B, C |> D)) : mcomp(g; f, id(C)) -> mcomp(g2; f2, id(C))
+fail coh mbad (A B C D : *) (f f2 : (A, B |> C)) (a : f -> f2) (g g2 : (C |> D)) : mcomp(g; f) -> mcomp(g2; f2)
+fail coh bad (x y : *) (f f2 : x -> y) (a : f -> f2) (z : *) (g g2 : y -> z) : comp(f, g) -> comp(f2, g2)
+fail coh swap (x y : *) (f f2 : x -> y) (a : f -> f2) (z : *) (g g2 : y -> z) (b : g -> g2) : comp(f, g2) -> comp(f2, g)
+fail coh same (x y : *) (f f2 : x -> y) (a : f -> f2) (z : *) (g g2 : y -> z) (b : g -> g2) : comp(f, g2) -> comp(f2, g2)
+fail coh back (x y : *) (f f2 : x -> y) (a : f -> f2) (z : *) (g g2 : y -> z) (b : g -> g2) : comp(f, g2) -> comp(f2, g2)
+fail coh swapL (x y : *) (f f2 : x -> y) (a : f -> f2) (z : *) (g g2 : y -> z) (b : g -> g2) : comp(f2, g) -> comp(f, g2)
+fail coh mswap (A B C D : *) (f f2 : (A, B |> C)) (a : f -> f2) (g g2 : (C |> D)) (b : g -> g2) : mcomp(g2; f) -> mcomp(g; f2)
+
+fail coh iswap (A B : *) (f f2 : (A |> B)) (a : f -> f2) (C D : *) (g g2 : (B, C |> D)) (b : g -> g2) : mcomp(g2; f, id(C)) ->[1] mcomp(g; f2, id(C))
+fail coh iswap2 (A B : *) (f f2 : (A |> B)) (a : f -> f2) (C D : *) (g g2 : (B, C |> D)) (b : g -> g2) : mcomp(g; f2, id(C)) ->[1] mcomp(g2; f, id(C))
+fail coh isame (A B : *) (f f2 : (A |> B)) (a : f -> f2) (C D : *) (g g2 : (B, C |> D)) (b : g -> g2) : mcomp(g2; f, id(C)) ->[1] mcomp(g2; f2, id(C))
+fail coh mswap2 (A B C : *) (f f2 : (A, B |> C)) (a : f -> f2) (D : *) (g g2 : (C |> D)) (b : g -> g2) : mcomp(g2; f) -> mcomp(g; f2)
+fail coh msame (A B C : *) (f f2 : (A, B |> C)) (a : f -> f2) (D : *) (g g2 : (C |> D)) (b : g -> g2) : mcomp(g2; f) -> mcomp(g2; f2)
+fail coh hcomp (x y : *) (f f2 : x -> y) (a : f -> f2) (z : *) (g g2 : y -> z) (b : g -> g2) : comp(f, g) -> comp(f2, g2)

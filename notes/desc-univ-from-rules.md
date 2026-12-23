@@ -7,7 +7,7 @@
 - **The derivation reduces to one statement, and I have not derived it.** In rule set A of `kernel-shortcuts.md` §4 (descent for all maps at μ = all, no (DESC-univ)), (DESC-univ) at every index dimension follows from C2(⟦D¹⟧) over a *variable* base B. This uses the induction of check P3: globes as pushouts, with (DESC-univ) at index dimension ≤ 1 derived by §3 there. C2(⟦D¹⟧) over a variable B is equivalent to **all-map descent at the one-arrow lax colimit B ⊗ ⟦D¹⟧ of 1_B, with Gray comparisons that invert the vertical mixed cells** (§1).
 - **No present rule gives maps out of a glued total space at a partial μ** into a target that is not a fibration over the base. That is the obstacle (§2). All-map descent is a rule only at μ = all. At the lax cylinder the only map principle is (DESC_{k+1}) for cocartesian θ, and a map of total spaces into Z is not of that form.
 - **No separating model has been found.** The candidate structure is in §3.
-- **Outbox:** `conjectures/outbox/universality-from-descent.md` asks the general question: does universality of the lax cylinder along fibrations follow from descent axioms that compute only maps over the base, or is there a model in which it fails? The in-house attempt continues.
+- **Outbox:** `conjectures/answered/universality-from-descent-prompt-2026-12-23.md` asks the general question: does universality of the lax cylinder along fibrations follow from descent axioms that compute only maps over the base, or is there a model in which it fails? The in-house attempt continues.
 
 So the decision of `kernel-shortcuts.md` §4 stands: **B is the rule set to adopt, with (DESC-univ) primitive.** A would drop (DESC-univ) only if the outbox question is answered positively.
 
@@ -45,7 +45,7 @@ So a separating model has to change the ambient, for instance a non-complete or 
 
 | Item | Owner |
 |---|---|
-| The outbox question (`conjectures/outbox/universality-from-descent.md`), to send | Anthony |
+| The outbox question (`conjectures/answered/universality-from-descent-prompt-2026-12-23.md`), to send | Anthony |
 | In-house attempt: a uniform derivation, or a separating ambient (§3) | this thread |
 | Rule set: adopt B with (DESC-univ) primitive. The check of §4.1 passed (spec §9.2) | "Rewrite the kernel summary sheet" |
 

@@ -40,8 +40,8 @@ Proof.
 Qed.
 Lemma flat_home (A : Ty K) r : ty_home (flat_ty A) r <-> ty_home A r.
 Proof.
-  induction A as [|B IH t u|B IH t u]; cbn [flat_ty]; [reflexivity|..]; rewrite (home_ends rule_name _ t u r _ (or_introl eq_refl)).
-  - rewrite (home_ends rule_name B t u r _ (or_introl eq_refl)), flat_value. tauto.
+  induction A as [|B IH t u|B IH t u]; cbn [flat_ty]; [reflexivity|..]; rewrite (home_ends rule_name _ t u r _ (or_introl (ex_intro _ _ eq_refl))).
+  - rewrite (home_ends rule_name B t u r _ (or_introl (ex_intro _ _ eq_refl))), flat_value. tauto.
   - rewrite (home_ends rule_name B t u r _ (or_intror eq_refl)), flat_value. tauto.
 Qed.
 

@@ -15,7 +15,7 @@
      - t ∘ ⟪L⃗, ev_A, ev_B, R⃗⟫ is a coherence over a planar tree;
      - an arrow from a multimap with a shape input ⟦D¹⟧ is its restriction at
        the cell of ⟦D¹⟧, the tree coherence with that cell at the vertex below
-       (PlanarTree.v's vertex_case), and so is λ, at the evaluation of C;
+       (PlanarTree.v's input word), and so is λ, at the evaluation of C;
      - α ⊗ λ is the directed interchange coherence (ContractExamples.v,
        `interchange_directed`), from (f ◃ λ) ; (α ▹ g′) to (α ▹ g) ; (f′ ◃ λ).
    mix(A|B) for t is given here as the inverse data of (eqv) for □: s, s′ in

@@ -258,7 +258,7 @@ Proof. unfold classify. destruct t as [j|D A s|f ix s].
     rewrite negb_true_iff, !orb_false_iff in nu. destruct nu as ((uN & uP) & un).
     apply Nat.ltb_lt in kd. apply Nat.leb_le in qd.
     destruct (lookup E d') as [B|] eqn:lB; [|discriminate].
-    destruct B as [|B0 S0 P'|B0 S0 P']; try discriminate. destruct B0; try discriminate. destruct S0 as [k''| |]; try discriminate.
+    destruct B as [|B0 S0 P' [|gB]|B0 S0 P']; try discriminate; destruct B0; try discriminate; destruct S0 as [k''| |]; try discriminate; try (cbn in l; discriminate).
     apply andb_true_iff in l as [kk pp]. apply Nat.eqb_eq in kk as <-.
     apply (proj1 (proj2 (eqb_sound K same sound))) in pp as ->.
     destruct (ext_args_sound sound _ _ _ _ _ _ a) as [dir ->]. exists dir, N, P, n. repeat split; auto. Qed.

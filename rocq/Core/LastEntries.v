@@ -83,9 +83,10 @@ Proof.
 Qed.
 Lemma tower_base (A : Ty K) ds S T : tower A = Some (ds, S, T) -> base A = Some (S, T).
 Proof.
-  revert ds. induction A as [|B IH u v|B IH u v]; intros ds h; [discriminate| |]; cbn [tower base] in *.
-  - destruct B as [|B' u' v'|B' u' v']; [now injection h as _ -> ->| |]; destruct (tower _) as [[[ds' S'] T']|] eqn:t; try discriminate;
+  revert ds. induction A as [|B IH u v [|g]|B IH u v]; intros ds h; [discriminate| | |]; cbn [tower base] in *.
+  - destruct B as [|B' u' v' gB|B' u' v']; [now injection h as _ -> ->| |]; destruct (tower _) as [[[ds' S'] T']|] eqn:t; try discriminate;
       injection h as _ <- <-; exact (IH ds' eq_refl).
+  - (* a cell in another gap is no entry *) destruct B; discriminate h.
   - destruct (tower B) as [[[ds' S'] T']|]; [|discriminate]. injection h as _ <- <-. exact (IH ds' eq_refl).
 Qed.
 Lemma entry_source q (E : Ctx K) A : entry_ok st eqK mm false q E A = true -> from_carrier q E A.

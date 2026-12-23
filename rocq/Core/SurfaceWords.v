@@ -27,7 +27,7 @@ Proof. intros ne. unfold same_value. destruct eq_value as [h|]; [exfalso|reflexi
 Section Flat.
 Context {K : Type} (rule_name : K -> option bool).
 Local Abbreviation ty_value := (ty_value rule_name). Local Abbreviation fits := (fits rule_name). Local Abbreviation ty_home := (ty_home rule_name).
-Fixpoint flat_ty (A : Ty K) : Ty K := match A with star => star | arr B t u | eqv B t u => arr (flat_ty B) t u end.
+Fixpoint flat_ty (A : Ty K) : Ty K := match A with star => star | arrg B t u _ | eqv B t u => arr (flat_ty B) t u end.
 Fixpoint flat_ctx (D : Ctx K) : Ctx K := match D with empty => empty | extend D A => extend (flat_ctx D) (flat_ty A) end.
 Lemma flat_value A r : ty_value (flat_ty A) r = ty_value A r.
 Proof. induction A as [|B IH t u|B IH t u]; [reflexivity|..]; cbn [flat_ty]; rewrite ?value_arr, ?value_eqv; now rewrite IH. Qed.
@@ -251,8 +251,7 @@ Proof.
   destruct c as [A x]. intros [a _] pos. destruct A as [|B t u|B t u]; [cbn in pos; lia|..]; destruct a as (hB & ht & hu).
   all: split; [split; [exact hB|now destruct l]|split; [|cbn; lia]].
   all: unfold Values.face, value_of; cbn [end_ fst snd]; rewrite ?value_arr, ?value_eqv.
-  all: assert (d : length (ty_value B r) = Words.cdim (arr B t u, x) - 1) by (rewrite value_dim; cbn; lia).
-  all: replace (Words.cdim (eqv B t u, x)) with (Words.cdim (arr B t u, x)) by reflexivity.
+  all: match goal with |- context [Words.cdim (?C, ?y)] => assert (d : length (ty_value B r) = Words.cdim (C, y) - 1) by (rewrite value_dim; cbn; lia) end.
   all: rewrite <- d, firstn_app, Nat.sub_diag, firstn_all, app_nil_r; f_equal; unfold at_; cbn [fst snd]; rewrite nth_error_app2, Nat.sub_diag by lia; now destruct l.
 Qed.
 Lemma face_full r l k (c : cell) : full r c -> k <= cdim c -> full r (SortedWords.face l k c) /\ valof r (SortedWords.face l k c) = face l k (valof r c) /\ cdim (SortedWords.face l k c) = k.
@@ -302,7 +301,7 @@ Local Ltac fits_ := first [solve [eapply on_values; [eassumption|eassumption|eas
 Theorem law_value r c d : goods r -> law rule c d -> wordy (snd c) -> wordy (snd d) -> full r c -> full r d -> valof r c = valof r d.
 Proof.
   intros g l wc wd fc fd. pose proof (full_has rule_name r c g fc) as hc. pose proof (full_has rule_name r d g fd) as hd. revert hc hd. generalize (valof r c) as v. generalize (valof r d) as w. intros w v hc hd.
-  destruct l as [k c d e cd de l l'|u k c ok|u k c ok|u k c d cd ok le|u k c d cd ok le|k f a b pos one_ ab|k f a b pos one_ ab|c|k c d cd e|k c d cd lt|k c d cd lt].
+  destruct l as [k c d e cd de l l'|u k c ok|u k c ok|u k c d lc cd ok le|u k c d ld cd ok le|k f a b pos one_ ab|k f a b pos one_ ab|c lc|k c d lc ld cd e|k c d ld cd lt|k c d lc cd lt].
   - words. open. same. sizes. apply join_assoc; try good_; try fits_.
   - words. open. same. destruct (face_full r false k c fd ltac:(destruct ok; lia)) as (ff & vf & _). pose proof (full_has rule_name r _ g ff) as hf. pose proof (full_has rule_name r _ g fd) as hc'. rewrite vf in hf. same. sizes. apply join_unit_left; [assumption|fits_].
   - words. open. same. destruct (face_full r true k c fd ltac:(destruct ok; lia)) as (ff & vf & _). pose proof (full_has rule_name r _ g ff) as hf. pose proof (full_has rule_name r _ g fd) as hc'. rewrite vf in hf. same. sizes. apply join_unit_right; [assumption|fits_].

@@ -19,7 +19,7 @@ Local Abbreviation E := Empty_set.
 
 Section Raise.
 Context {K : Type} (rule : coh_name -> K) (m : nat).
-Definition level_ty j : Ty K -> Tm K -> Tm K -> Ty K := if m <=? j then eqv else arr.
+Definition level_ty j : Ty K -> Tm K -> Tm K -> Ty K := if m <=? j then eqv else arr_last.
 Definition coh_at n (D : Ctx K) (A : Ty K) (s : Sub K) : Tm K := if m <=? n then coh_ rule D A s else coh D A s.
 Fixpoint up_ty (A : Old.Ty E) : Ty K := match A with
   | Old.star => star
@@ -79,6 +79,8 @@ Proof.
   all: try (rewrite level_deep, !andb_true_iff; auto; fail); try (cbn; rewrite andb_true_iff; auto; fail).
   all: unfold coh_at; destruct (m <=? _); [now apply (pdeep_coh rule (same_name K T) name_refl)|rewrite pdeep_plain, !andb_true_iff; auto].
 Qed.
+Lemma up_last A : last_gaps (up_ty A) = true.
+Proof. induction A as [|B IH t u]; [reflexivity|]. cbn [up_ty]. unfold level_ty. now destruct (m <=? _). Qed.
 Lemma up_arrows A : Old.dim _ A < m -> has_arrows (up_ty A) = true.
 Proof. destruct A as [|B t u]; [reflexivity|]. cbn. intros lt. unfold level_ty. now rewrite (proj2 (Nat.leb_gt _ _) lt). Qed.
 Lemma up_dim A : dim (up_ty A) = Old.dim _ A.
@@ -98,7 +100,7 @@ Proof.
     assert (dB : ok_ty (extend (up_ctx D) (up_ty A)) (level_ty (S (Old.dim _ A)) (up_ty A) (var x) (var (len (up_ctx D))))).
     { apply level_ok; [now apply wk_ty|now apply wk_tm|constructor; apply lookup_last]. }
     split; [split|].
-    + unfold level_ty. destruct (m <=? S (Old.dim _ A)) eqn:le; [|apply Nat.leb_gt in le]; (eexists; eexists); [apply pair_cell|apply pair_arrow]; try exact p; auto. apply up_arrows. lia.
+    + unfold level_ty. destruct (m <=? S (Old.dim _ A)) eqn:le; [|apply Nat.leb_gt in le]; (eexists; eexists); [apply pair_cell|apply pair_arrow]; try exact p; auto; [apply up_last|apply up_arrows; lia].
     + apply wk_ty; [now constructor|exact dB].
     + change (S (len (up_ctx D))) with (len (extend (up_ctx D) (up_ty A))). exact (last_ok T _ _).
   - split; [split; [exact p|]|].
@@ -122,7 +124,7 @@ Proof.
   - destruct (raised_pairs D pD) as [G0 [k q]].
     assert (c : exists l, contraction rule all (up_ctx D) = Some (G0, k, l)) by (destruct (contraction_pairs rule T rows plain name_refl _ _ _ q) as [l [c _]]; eauto).
     apply (pairs_coherence rule T rows plain name_refl _ G0 k); auto; [apply up_deep|apply up_deep|]. destruct c as [l c]. now rewrite c in ac.
-  - apply andb_true_iff in ac as [a1 ac]. apply andb_true_iff in ac as [a2 ac]. apply andb_true_iff in ac as [a3 ac]. destruct (up_ty A) as [|B t u|]; try discriminate.
+  - apply andb_true_iff in ac as [a1 ac]. apply andb_true_iff in ac as [a2 ac]. apply andb_true_iff in ac as [a3 ac]. pose proof (up_last A) as lu. destruct (up_ty A) as [|B t u [|g]|]; try discriminate; try (cbn in lu; discriminate).
     apply (ok_coh K T); auto; [now rewrite T_pasting|now rewrite T_coherence, T_operation|now apply raised_ctx].
 Qed.
 

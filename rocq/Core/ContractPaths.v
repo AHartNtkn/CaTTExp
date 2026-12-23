@@ -45,7 +45,7 @@ Proof.
   intros ps pc pt case wD dA args. pose proof (deep_ok_ctx T D wD pc) as dc. pose proof (deep_ok_ty T D _ dA pt) as dt.
   assert (into : ok_sub D (ids (len D)) D) by now apply ids_into.
   assert (parts_ : has_arrows B = true /\ all_arrows B = true) by (inversion dA; subst; split; [assumption|eapply (arrows_below T); eassumption]). destruct parts_ as [shape below].
-  inversion dA as [|? ? ? ? sh dB dt_ du_|]; subst.
+  inversion dA as [|? ? ? ? sh dB dt_ du_| |]; subst.
   assert (dc_ : ok_tm D c (eqv B t u)).
   { rewrite <- (proj1 (subst_ids (len D)) (eqv B t u)). apply (pure_eqv_ok cell T rows name_refl); auto. now apply eqv_ok. }
   assert (dg : ok_tm D g (arr B t u)).
@@ -57,8 +57,8 @@ Proof.
     unfold g. deepen. rewrite mD, mB, mt, mu, pdeep_ids, pdeep_arrow_of; auto. unfold c. apply pdeep_coh; auto using pdeep_ids. deepen. now rewrite mB, mt, mu.
   - destruct (arrow_former cell T (shapes cell T rows name_refl) B t u c below) as [ix [q [e _]]]. pose proof (arrow_value cell T (shapes cell T rows name_refl) B t u c ix q below e) as value.
     assert (pos : B <> star) by (intros ->; discriminate case).
-    cbn [deep_ty] in dt. apply andb_true_iff in dt as [d1 dt]. apply andb_true_iff in dt as [d2 d3]. destruct (read_plain (K := K)) as [ty [tm [cx _]]].
-    unfold side. cbn [read_ty]. rewrite (cx D dc), (ty B d1), (tm t d2), (tm u d3). unfold gray_coherence in case. destruct B as [|C a b|]; [now destruct pos|..|discriminate].
+    pose proof (deep_last _ dt) as lB. cbn [deep_ty] in dt. apply andb_true_iff in dt as [d1 dt]. apply andb_true_iff in dt as [d2 d3]. destruct (read_plain (K := K)) as [ty [tm [cx _]]].
+    unfold side. cbn [last_gaps Nat.eqb andb] in lB |- *. rewrite lB. cbn [andb]. unfold side_cells. cbn [read_ty]. rewrite (cx D dc), (ty B d1), (tm t d2), (tm u d3). unfold gray_coherence in case. destruct B as [|C a b [|gg]|]; [now destruct pos| |(cbn in lB; discriminate)|discriminate].
     cbn [plain_ty] in *. apply join_above; [exact case|]. rewrite e, value. unfold g. cbn [read_tm read_ty]. rewrite (cx D dc). cbn [deep_ty] in d1. apply andb_true_iff in d1 as [d4 d5]. apply andb_true_iff in d5 as [d5 d6].
     rewrite (ty C d4), (tm a d5), (tm b d6), (tm t d2), (tm u d3), GrayDual.top_coh_arr. unfold GraySupport.gray_coherence, GraySupport.term_support in case. rewrite case. cbn [dim identity_value]. unfold GraySupport.image_support. reflexivity.
 Qed.

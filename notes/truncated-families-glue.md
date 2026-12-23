@@ -1,6 +1,6 @@
 # Truncated families and descent
 
-*2026-12-23, "Extend classifiers and fibration colimits", at the coordinator's request (ledger S108 (b)). Argument level, **unread**. Descent is (effective)⁺ with its two clauses (`descent-is-effectivity.md`, `descent-one-rule.md`), with (DESC-maps)⁺ derived in §4 there.*
+*2026-12-23, "Extend classifiers and fibration colimits", at the coordinator's request (ledger S108 (b)). Argument level, **read** (`reviews/truncated-families-glue-check-2026-12-23.md`, T-1 written in). Descent is (effective)⁺ with its two clauses (`descent-is-effectivity.md`, `descent-one-rule.md`), with (DESC-maps)⁺ derived in §4 there.*
 
 ## 0. Outcome
 
@@ -15,7 +15,7 @@ Let S be glued from pieces S_i: S = B ⊔_A C at ≡, or S = A ⊗ I at →. Let
 > **Proposition.** E is n-truncated over S iff each restriction ι_i*E is n-truncated over S_i.
 
 *Proof.*
-1. *The relative cotensors are fibrations.* For a fixed shape K, the vertical cotensor V_K(E) → S is a cocartesian fibration, with transport applied pointwise in K (`reviews/descent-maps-finite-form-check-2026-12-23.md`). It commutes with base change: ι_i*V_K(E) = V_K(ι_i*E). Its source and target in δ_n are limits of such cotensors over S, so they are fibrations too, by base change and composites (`fibrations-by-lifts.md` §4).
+1. *The relative cotensors are fibrations.* For a fixed shape K, the vertical cotensor V_K(E) → S is a cocartesian fibration, with transport applied pointwise in K (`reviews/descent-maps-finite-form-check-2026-12-23.md`). δ_n uses the right cotensors, with K on the right, and that note's cotensor has the parameter on the left. The two lifts, pointwise along K ⊗ I and on arrows along I ⊗ K, agree, because the vertical squares of ℓ are invertible (from j) and the swap comes from (prod) (T-1 of `reviews/truncated-families-glue-check-2026-12-23.md`). It commutes with base change: ι_i*V_K(E) = V_K(ι_i*E). Its source and target in δ_n are limits of such cotensors over S, so they are fibrations too, by base change and composites (`fibrations-by-lifts.md` §4).
 2. *δ_n is a map of fibrations.* It is built from the constant map E → V_K(E). That map preserves lifts, since a lift of e goes to the constant family at the lift.
 3. *A map of fibrations over a glued base is invertible iff its restrictions are.* (DESC-maps)⁺ makes the map object over S the pullback of the map objects over the pieces. So inverses on the pieces, with the cell of type ≡ between them, glue to an inverse over S. This is `descent-is-effectivity.md` §4 at → and `what-could-still-go.md` §2 at ≡. The restriction of δ_n(E) to S_i is δ_n(ι_i*E), by 1. ∎
 

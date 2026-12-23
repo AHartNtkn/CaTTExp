@@ -106,7 +106,7 @@ The current Agda heads mm/mmc (`Binder/Multimap`, `Binder/MultimapCells`, ledger
 4. **Round trips.** t^♭♮ is t pre- and post-composed with matched curry/uncurry rows. The rows' β and η, and their higher instances (GB-cut at n ≥ 1), give invertible cells at every level. s^♮♭ is a ccoh instance whose term reads back to s's own term, so the identity cell, a ccoh instance, connects them.
 5. **Marks.** Spec §8.1 defines `inv` at a slot through the full currying. κ is a full currying with a fixed order, and the definition says the result does not depend on the order. ∎
 
-**Status of the steps.** Steps 1–5 use only `infer`'s rules and their S1 reading. Step 3's "invertible at every level" uses GB-cut at n ≥ 1, which is primitive in S1 and in S2^cl alike (under S1′ it is BREP's higher clauses; S52(b)). Nothing here depends on S43(b).
+**Status of the steps.** Steps 1–5 use only `infer`'s rules and their S1 reading. Step 3's "invertible at every level" uses GB-cut at n ≥ 1, which is primitive in S1 and in S2^cl alike (under S1′ it is BREP's higher clauses; S52(b). *2026-12-23:* under the sheet's rules it is the level-0 goal at a longer list, `reviews/cut-goals-higher-levels-2026-12-23.md`, read in `reviews/cut-goals-higher-levels-reading-2026-12-23.md`). Nothing here depends on S43(b).
 
 **Soundness, decidability, conservativity.** All are unchanged from S1: the same model class (Cat_ω with Campion's Gray tensor and its closures), the same checker inside the side condition, and conservativity over L relative to C5⁺, stated for the whole kernel.
 
@@ -148,7 +148,7 @@ The step that was missing in S1 is step 3 with x := π: a cell entry that is an 
 | Cell notions between maps W → T | two (ambient, time-slot) | two | one at the kernel level; the checker inside ccoh still has slot-inserted cut balls (§9.1) |
 | Decidable | GB-dec | BREP matching | GB-dec inside the side condition, plus structural readback |
 | Sound in Cat_ω | yes | yes | yes (same model class) |
-| Depends on | — | S52(b) for derived cuts | Prop. T check; readback in Agda |
+| Depends on | — | S52(b) for derived cuts (now `reviews/cut-goals-higher-levels-2026-12-23.md`, read in `reviews/cut-goals-higher-levels-reading-2026-12-23.md`) | Prop. T check; readback in Agda |
 | Matches published CaTT rule classes | no (no published variant has a multimap judgment) | no | closer: one `coh`-style head family, but its side condition inspects nested heads in its type, which `coh`'s support check does not (§9.4) |
 
 **Worked examples.**

@@ -2,6 +2,8 @@
 
 *2026-12-23, ledger E28. Thread "Check the strict inner interchange proof", at the coordinator's request. Argument level, **unchecked**. Input: the one descent rule (DESC) of `descent-and-what-it-gives.md` §1, called (DESC-po) at ≡ and (DESC-lax) at → below, (gen), (img), (eqv), and the finite telescope of a fibration (`descent-from-algebras.md` §1).*
 
+> **Checked, §§1–4 and 7** (`reviews/wanted-rows-derivations-check-2026-12-23.md`): (F⁺), Theorem 1, Corollary 2 and §7 are right. Two repairs to write in. §3: g is monic by universality of η₀, not because its composite is monic, and step 3 should go through Corollary 2. §4: the recursion must start at sets, since as written the walking arrow is `trunc 0`. Theorem 3′ of the check then gives the usual definition.
+
 ## 0. Outcome
 
 | Row of `wanted-results.md` §3 | Answer |

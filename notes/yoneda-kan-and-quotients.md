@@ -2,6 +2,8 @@
 
 *2026-12-23, "Extend classifiers and fibration colimits". Argument level, unchecked. Fibrations are (E, p, α, a, Inv(α·ρ)). Maps "preserving transport" are those h with Inv(c_h), where c_h := α′ · Th · ρ (`reviews/cocart-as-comma-algebras-check-2026-12-23.md` §3). Descent is (DESC-po) and (DESC-lax). (U1) is §1 of `universality-new-kernel.md`.*
 
+> **§§2–3 checked** (`reviews/yoneda-kan-check-2026-12-23.md`): right for maps. For cells the homs must be the pseudo ones, since both statements are false for lax cells (Y1, K1). Two steps to write out (Y2, K2).
+
 ## 0. Answers
 
 | Row | Answer |

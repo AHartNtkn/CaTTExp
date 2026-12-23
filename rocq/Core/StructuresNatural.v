@@ -57,6 +57,7 @@ Hypothesis rowsT : forall ix, term_rows K T (cell plain_name) ix = coh_rows_with
 Hypothesis extra_fixed : forall k ix r s, extra k = true -> term_rows K T k ix = Some r -> sub_len s = len (arity r) ->
   map_tm m (former k ix s) = former k ix (map_sub m s).
 Hypothesis same_T : same_name K T = same.
+Hypothesis paste_empty : pasting K T empty = false.
 Hypothesis globular : forall c ix r, coh_rows cell (same_name K T) c ix = Some r -> deep_index cell (same_name K T) c ix = true -> term_rows K T (cell c) ix = Some r.
 Local Notation proper := (@ContractDualSide.proper K).
 (* An index that the map fixes, at which the rule has a row of the given arity *)
@@ -142,22 +143,27 @@ Proof. destruct t; cbn; auto; discriminate. Qed.
 Lemma refl_settled B u : proper B = true -> settled cell same accept extra m (refl_ cell B u).
 Proof.
   intros p. pose proof (ContractDualSide.shape_refl cell T shapesT B p) as good. unfold refl_good in good.
-  pose proof (typed_settled cell same same_refl same_sound accept extra m kept to_coherence cell_image T rowsT extra_fixed _ _ _ good) as typed.
+  pose proof (typed_settled cell same same_refl same_sound accept extra m kept to_coherence cell_image T rowsT paste_empty extra_fixed _ _ _ good) as typed.
   rewrite <- (refl_generic cell B u) by (apply ids_through; apply CellsNatural.boundary_len).
   apply settled_subst; [apply refl_no_var|exact typed].
 Qed.
 Lemma ty_more n n' (A : Ty K) : n <= n' -> ty_in n A = true -> ty_in n' A = true.
 Proof. intros le. exact (proj1 (in_more n n' le) A). Qed.
-Lemma boundary_in n (B : Ty K) : ty_in n B = true -> sub_in n (boundary B) = true.
+Lemma boundary_in_at mid n (B : Ty K) : ty_in n B = true -> sub_in n (snd (sphere_at mid B)) = true.
 Proof.
-  unfold boundary. induction B as [|B IH t u|B IH t u]; cbn [ty_in sphere]; [reflexivity|..]; intros h;
-    apply andb_true_iff in h as [hB h]; apply andb_true_iff in h as [ht hu]; specialize (IH hB);
-    revert IH; destruct (sphere B) as [[P G] s]; cbn [snd sub_in]; intros IH; now rewrite IH, ht, hu.
+  revert mid. induction B as [|B IH t u g|B IH t u]; intros mid h; [reflexivity|..]; cbn [ty_in] in h; apply andb_true_iff in h as [hB h]; apply andb_true_iff in h as [ht hu].
+  - destruct (sphere_arrg_cases mid B t u g) as [(k0 & ix & l & _ & -> & -> & ->) | ->]; [cbn [snd sub_in]; cbn [tm_in] in ht; now rewrite ht, hu|].
+    specialize (IH (match g with S (S _) => true | _ => mid end) hB). revert IH. destruct (sphere_at _ B) as [[P G] s]. cbn [snd sub_in]. intros IH. now rewrite IH, ht, hu.
+  - specialize (IH mid hB). cbn [sphere_at]. revert IH. destruct (sphere_at mid B) as [[P G] s]. cbn [snd sub_in]. intros IH. now rewrite IH, ht, hu.
 Qed.
-Lemma sphere_facts (A : Ty K) : sub_len (boundary A) = len (poles A) /\ ty_in (len (poles A)) (generic A) = true /\ subst_ty (generic A) (boundary A) = A.
+Lemma boundary_in n (B : Ty K) : ty_in n B = true -> sub_in n (boundary B) = true.
+Proof. apply boundary_in_at. Qed.
+Lemma sphere_facts (A : Ty K) : low_gaps A = true -> sub_len (boundary A) = len (poles A) /\ ty_in (len (poles A)) (generic A) = true /\ subst_ty (generic A) (boundary A) = A.
 Proof.
-  unfold boundary, poles, generic. induction A as [|B IH t u|B IH t u]; cbn [sphere]; [now repeat split|..];
-    revert IH; destruct (sphere B) as [[P G] s]; cbn [fst snd]; intros (l & g & e);
+  unfold boundary, poles, generic. induction A as [|B IH t u gg|B IH t u]; intros lw; [now repeat split|..]; cbn [low_gaps] in lw;
+    [apply andb_true_iff in lw as [lg lw]; rewrite sphere_step by (intros [h _]; discriminate);
+     replace (match gg with S (S _) => true | _ => false end) with false by (destruct gg as [|[|gg]]; [reflexivity|reflexivity|discriminate]); clear lg|cbn [sphere_at]];
+    specialize (IH lw); revert IH; destruct (sphere B) as [[P G] s]; cbn [fst snd]; intros (l & g & e);
     assert (g1 : ty_in (S (len P)) G = true) by (apply (ty_more (len P)); [lia|exact g]);
     assert (g2 : ty_in (S (S (len P))) G = true) by (apply (ty_more (len P)); [lia|exact g]);
     cbn [sub_len len ty_in tm_in subst_ty subst_tm]; rewrite l; (split; [reflexivity|split]);
@@ -227,17 +233,18 @@ Proof.
   assert (kap : subst_ty A (sub_extend (start cell P B a) (var (len P))) = base).
   { unfold base. rewrite (proj1 unused); [reflexivity|]. unfold start. cbn [sub_len]. rewrite ids_len. exact inA. }
   assert (rho : subst_ty (generic A) (sub_extend (boundary base) (var (len P))) = base).
-  { destruct (sphere_subst A (start cell P B a)) as [ep eg]. fold base in ep, eg. rewrite <- eg. destruct (sphere_facts base) as (l & g & b).
+  { destruct (sphere_subst A (start cell P B a) (low_lists A ltac:(unfold A; cbn [low_gaps]; now apply ContractDualSide.proper_low))) as [ep eg]. fold base in ep, eg. rewrite <- eg. destruct (sphere_facts base ltac:(unfold base; rewrite low_subst; unfold A; cbn [low_gaps]; now apply ContractDualSide.proper_low)) as (l & g & b).
     rewrite (proj1 unused); [exact b|]. now rewrite l. }
-  pose proof (typed_settled cell same same_refl same_sound accept extra m kept to_coherence cell_image T rowsT extra_fixed _ _ _ dp) as sp.
+  pose proof (typed_settled cell same same_refl same_sound accept extra m kept to_coherence cell_image T rowsT paste_empty extra_fixed _ _ _ dp) as sp.
+  assert (lowA : low_gaps A = true) by (unfold A; cbn [low_gaps]; now apply ContractDualSide.proper_low).
   exists (via_name false). eexists. split; [reflexivity|]. split; [|split].
   - assert (mD : mC (ind_ctx cell P B a A) = ind_ctx cell P B a A)
       by (unfold ind_ctx, motive_ctx; fold base; rewrite !m_ext, mP, mB, m_eqv, mB, mbase; unfold a; rewrite !m_var; reflexivity).
     assert (mdisk : mC (ContractInduction.disk A) = ContractInduction.disk A)
-      by (unfold ContractInduction.disk; rewrite m_ext, (proj1 (generic_fixed m kept A)), (proj2 (generic_fixed m kept A)); reflexivity).
+      by (unfold ContractInduction.disk; rewrite m_ext, (proj1 (CellsNatural.low_fixed m kept A lowA)), (proj2 (CellsNatural.low_fixed m kept A lowA)); reflexivity).
     assert (mpat : mt (coh_ cell (ContractInduction.disk A) (generic A) (ids (len (ContractInduction.disk A)))) = coh_ cell (ContractInduction.disk A) (generic A) (ids (len (ContractInduction.disk A))))
-      by (unfold coh_; rewrite (map_coherence cell same accept extra m to_coherence cell_image); [now rewrite map_ids|exact sp|now rewrite ids_len]).
-    unfold ix. rewrite map_via_ix, mD, mA, mdisk, m_ext, mP, mbase, (proj2 (generic_fixed m kept A)), mpat, m_subx, <- (CellsNatural.map_boundary m kept), mbase, m_var. reflexivity.
+      by (unfold coh_; rewrite (map_coherence cell same accept extra m cell_image); [now rewrite map_ids|exact sp|now rewrite ids_len]).
+    unfold ix. rewrite map_via_ix, mD, mA, mdisk, m_ext, mP, mbase, (proj2 (CellsNatural.low_fixed m kept A lowA)), mpat, m_subx, <- (CellsNatural.map_boundary m kept to_coherence base (CellsNatural.low_plain m base ltac:(unfold base; rewrite low_subst; exact lowA))), mbase, m_var. reflexivity.
   - unfold ix, via_ix. cbn [coh_rows_with]. rewrite con. cbn beta iota zeta. rewrite kap, rho.
     assert (ns : eqb_ty K same A star = false) by reflexivity.
     pose proof (listed_one (ind_ctx cell P B a A) (S (len P)) B a (var (len P)) (lookup_up _ _ _ _ (lookup_top (extend P B) _))) as lC. change [S (len P)] with (ind_labels P) in lC.
@@ -1897,10 +1904,11 @@ Proof.
   - change (d_sub (map_sub m s) (map_data m d) = d_sub s d). now rewrite H, H0.
 Qed.
 Definition settle_check (t : Tm K) : bool := match t with
-  | former k ix s => negb (plain_head cell same k) || (rowed_data ix && match rows ix with Some _ => true | None => false end) | _ => true end.
+  | former k ix s => negb (plain_head cell same k) || (rowed_data ix && match rows ix with Some _ => true | None => false end)
+  | coh empty _ _ => false | _ => true end.
 Lemma settled_by t : settle_check t = true -> settled cell same accept extra m t.
 Proof.
-  destruct t as [| |k ix s]; cbn [settle_check settled]; auto. intros h ->. unfold plain_head in h. rewrite name_refl in h. cbn [negb orb] in h.
+  destruct t as [|[|D B] A0 s0|k ix s]; cbn [settle_check settled]; auto; [discriminate|]. intros h ->. unfold plain_head in h. rewrite name_refl in h. cbn [negb orb] in h.
   apply andb_true_iff in h as [h e]. split; [exact (proj2 (proj2 (proj2 (proj2 rowed_fixed))) ix h)|].
   destruct (rows ix) as [r|]; [now exists r|discriminate].
 Qed.
@@ -1922,7 +1930,7 @@ Proof. destruct a as [c|b|m|n]; cbn; [now destruct c as [|[]|[]]| |apply Multima
 Definition st_table : table (snamed N) := {|
   term_rows := fun k ix => match k with srule c => coh_rows srule same_snamed c ix | sstruct b => st_rows sstruct srule same_snamed smm b ix | smm p => Multimap.mm_rows smm p ix | sdefined _ => None end;
   same_name := same_snamed; same_name_sound := same_snamed_sound;
-  pasting := is_pasting; coherence_case := gray_coherence; operation_case := gray_operation; width := fun _ => 1; width_subst := fun _ _ => le_n _ |}.
+  pasting := is_pasting; coherence_case := gray_coherence; operation_case := gray_operation; width := fun _ => 1; width_subst := fun _ _ => le_n _; width_former := one_input |}.
 Definition is_rule (k : snamed N) : bool := match k with sdefined _ => false | _ => true end.
 
 Lemma some_row : { ix & { r | term_rows (snamed N) st_table (srule plain_name) ix = Some r } }.
@@ -1940,6 +1948,7 @@ Proof.
       * intros c' ix0 ix' r' here. exact (separate_itself st_table defs (srule c') ix0 ix' r' apart here).
       * intros k ix0 iy n t. now apply unfold_solid_image.
       * intros ix'. destruct some_row as [iy [r' here]]. cbn [term_rows with_definitions]. now rewrite (proj1 apart _ _ _ here).
+      * reflexivity.
       * exact found.
       * exact all.
     + assert (cell_image : forall c ix0 ix' r', coh_rows_with srule same_snamed (fun _ => false) globular_accept c ix' = Some r' ->
@@ -1948,6 +1957,7 @@ Proof.
       apply (st_natural sstruct srule same_snamed smm same_snamed_refl same_snamed_sound (fun _ => false) globular_accept (unfold st_table defs) (fun _ => eq_refl) (fun _ _ _ _ _ => eq_refl) cell_image (with_definitions st_table defs)).
       * intros ix'. destruct some_row as [iy [r' here]]. cbn [term_rows with_definitions]. now rewrite (proj1 apart _ _ _ here).
       * intros k ix' r' s e. discriminate e.
+      * reflexivity.
       * reflexivity.
       * intros c' ix' r' e _. cbn [term_rows with_definitions]. rewrite (proj1 apart (srule c') ix' r' e). exact e.
       * intros b' ix0 ix' r' here. exact (separate_itself st_table defs (sstruct b') ix0 ix' r' apart here).

@@ -18,6 +18,7 @@ mod slotcell;
 mod sig;
 mod ophead;
 mod arrow;
+mod cone;
 mod grpd;
 mod grpd2;
 mod rewrite;

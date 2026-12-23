@@ -40,6 +40,8 @@ Definition respects_values : Prop := forall G A B l r, same_value G l r -> inhab
   inhabited (ok_ctx K T G) /\ forall e, fits rule_name G e -> SurfaceWords.value_of rule_name e (A, l) = SurfaceWords.value_of rule_name e (B, r).
 Hypothesis values : respects_values.
 Context (G : Ctx K) (G_ok : inhabited (sf_ctx K T surface comparable G)).
+(* refl and |·| are read in the first and last gaps (Core/SurfaceClauses.v, clause_sorted) *)
+Hypothesis G_low : Cells.low_ctx G = true.
 Theorem kernel_surface_sound A t u e : approx K T surface comparable G A t u -> fits rule_name G e -> tm_value rule_name t e (ty_value rule_name A e) = tm_value rule_name u e (ty_value rule_name A e).
 Proof.
   destruct G_ok as [w]. exact (surface_sound T comparable same_value rule rule_name eq_refl eq_refl rule_rows (defined_globular eq_name eq_sound defs apart) (kernel_reads eq_name eq_sound defs apart) (same_head_refl eq_name eq_refl_) values G A t u e w).
@@ -53,7 +55,7 @@ Proof.
   assert (c : forall e, NormalFormSound.composites adim e -> NormalFormSound.composites (WordTerms.adim (SortedForms.at_ rule T G)) e).
   { assert (ed : forall e, NormalForm.edim (WordTerms.adim (SortedForms.at_ rule T G)) e = NormalForm.edim adim e) by (induction e; cbn; congruence || apply d). induction e as [x|e IH|a IHa b IHb]; cbn [NormalFormSound.composites]; auto. intros (ca & cb & pa & pb). rewrite <- ed in pa, pb. auto. }
   intros cv cw [_ tv] [_ tw] a. rewrite <- !(nf_same _ _ _ d).
-  exact (surface_words T comparable same_value rule rule_name eq_refl eq_refl rule_rows (defined_globular eq_name eq_sound defs apart) (kernel_reads eq_name eq_sound defs apart) (same_head_refl eq_name eq_refl_) values G v w A G_ok (c _ cv) (c _ cw) tv tw a).
+  exact (surface_words T comparable same_value rule rule_name eq_refl eq_refl rule_rows (defined_globular eq_name eq_sound defs apart) (kernel_reads eq_name eq_sound defs apart) (same_head_refl eq_name eq_refl_) values G v w A G_low G_ok (c _ cv) (c _ cw) tv tw a).
 Qed.
 
 (* Both directions *)
@@ -78,9 +80,9 @@ Proof.
   - intros a. apply (kernel_surface_words v w (fst (read v))); try exact a.
     + apply NormalFormSound.typed_composites with eface, (proj2 tv).
     + apply NormalFormSound.typed_composites with eface, (proj2 tw).
-    + apply (kernel_read_typed eq_name eq_sound eq_refl_ defs apart comparable comparable_refl comparable_sym same_value G G_ok at_ asort aface at_word at_typed at_sorted asort_bounds at_faces aface_sorted eface_dim eface_typed eface_globular m v tv).
-    + apply (kernel_read_typed eq_name eq_sound eq_refl_ defs apart comparable comparable_refl comparable_sym same_value G G_ok at_ asort aface at_word at_typed at_sorted asort_bounds at_faces aface_sorted eface_dim eface_typed eface_globular m w tw).
-  - intros e. apply (kernel_read_equal eq_name eq_sound eq_refl_ defs apart comparable comparable_refl comparable_sym same_value G G_ok at_ asort aface at_word at_typed at_sorted asort_bounds at_faces aface_sorted eface_dim eface_typed eface_globular m v w tv tw e).
+    + apply (kernel_read_typed eq_name eq_sound eq_refl_ defs apart comparable comparable_refl comparable_sym same_value G G_ok G_low at_ asort aface at_word at_typed at_sorted asort_bounds at_faces aface_sorted eface_dim eface_typed eface_globular m v tv).
+    + apply (kernel_read_typed eq_name eq_sound eq_refl_ defs apart comparable comparable_refl comparable_sym same_value G G_ok G_low at_ asort aface at_word at_typed at_sorted asort_bounds at_faces aface_sorted eface_dim eface_typed eface_globular m w tw).
+  - intros e. apply (kernel_read_equal eq_name eq_sound eq_refl_ defs apart comparable comparable_refl comparable_sym same_value G G_ok G_low at_ asort aface at_word at_typed at_sorted asort_bounds at_faces aface_sorted eface_dim eface_typed eface_globular m v w tv tw e).
 Qed.
 End Faithful.
 
@@ -120,7 +122,7 @@ Qed.
 Theorem exchange_fails A : ~ approx K T surface comparable loops A (snd (SortedWords.join rule 0 (loop 1) (loop 2))) (snd (SortedWords.join rule 0 (loop 2) (loop 1))).
 Proof.
   intros a. set (x1 := exist (fun i => Nat.ltb i (len loops) = true) 1 eq_refl : variable_of loops). set (x2 := exist (fun i => Nat.ltb i (len loops) = true) 2 eq_refl : variable_of loops).
-  assert (h := kernel_surface_words eq_name eq_sound eq_refl_ defs apart comparable same_value values loops (inhabits (T_ctx K T surface comparable _ loops_ok))
+  assert (h := kernel_surface_words eq_name eq_sound eq_refl_ defs apart comparable same_value values loops (inhabits (T_ctx K T surface comparable _ loops_ok)) eq_refl
     (TwoSorts.WComp (TwoSorts.WLeaf x1) (TwoSorts.WLeaf x2)) (TwoSorts.WComp (TwoSorts.WLeaf x2) (TwoSorts.WLeaf x1)) A ltac:(cbn; auto) ltac:(cbn; auto) (loops_typed 1 2 ltac:(auto) ltac:(auto)) (loops_typed 2 1 ltac:(auto) ltac:(auto)) a).
   vm_compute in h. discriminate h.
 Qed.

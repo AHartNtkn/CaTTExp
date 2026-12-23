@@ -1,6 +1,6 @@
 # Truth values closed under joins, without a universe
 
-*2026-12-23, ledger S125-R (G38-2). "List wanted results from the literature", at the coordinator's request. By hand, argument level. §1 is a reading of the researcher's answer ([descent](conjectures/answered/families-over-infinitary-initial-algebras-analysis-2026-12-23.md), [joins](conjectures/answered/families-over-infinitary-initial-algebras-joins-2026-12-23.md)). §§2 and 3 are read and hold (`reviews/truth-values-prompt-check-2026-12-23.md`). §4 is unread, and so is §2a, which was added later the same day and gives more than §2.*
+*2026-12-23, ledger S125-R (G38-2). "List wanted results from the literature", at the coordinator's request. By hand, argument level. §1 is a reading of the researcher's answer ([descent](conjectures/answered/families-over-infinitary-initial-algebras-analysis-2026-12-23.md), [joins](conjectures/answered/families-over-infinitary-initial-algebras-joins-2026-12-23.md)). §§2, 2a, 3 and 4 are read (`reviews/truth-values-prompt-check-2026-12-23.md`): they hold, with two corrections in §4. §2a was added later the same day and gives more than §2.*
 
 An **ω-poset** is a poset with suprema of increasing sequences, as an operation. It is *discrete* if x ≤ y implies x = y. Σ is the first poset with ⊥, ⊤ and countable joins, and D is the proposition ⊥ = ⊤ in Σ. "n-category" means a category whose homs between objects are (n−1)-truncated groupoids, for a numeral n ≥ 1.
 
@@ -8,7 +8,7 @@ An **ω-poset** is a poset with suprema of increasing sequences, as an operation
 
 1. **The answer holds, and all it uses is in the kernel** (§1). So 0 ≢ 1 in the Cauchy reals follows from ¬D, and ¬D from one ω-poset that is not discrete. This needs less than Theorem 38b of `sketched-rows-written-out.md` §15.7, which asks that a join is true only if a member is.
 2. **The same question for categories of any height** (§2a, Theorem 3). D holds iff every (∞,1)-category with colimits of sequences is a groupoid. So one (∞,1)-category with colimits of sequences and one arrow that is not invertible gives ¬D, and with it 0 ≢ 1 in R. No other colimits and no truncation are asked. §2 is an earlier, weaker form with a different proof.
-3. **What a countermodel must avoid** (§3). If D holds somewhere, then there LPO is false, and there is no subobject classifier and no set of covers of ℕ that refine all others. Passing to objects with a group action, or to sheaves on a connected and locally connected space or site, cannot produce it from a base where ¬D holds.
+3. **What a countermodel must avoid** (§3). If D holds somewhere, then there WLPO is false, so LPO too, and there is no subobject classifier and no set of covers of ℕ that refine all others. Passing to objects with a group action, or to sheaves on a connected and locally connected space or site, cannot produce it from a base where ¬D holds.
 4. **Whether the kernel proves ¬D is open.** I tried the constructions the kernel has besides sets (§4). Each stops at the same place: a sequence of objects that exist merely has to be lifted to codes.
 
 ## 1. Reading of the answer
@@ -101,7 +101,7 @@ So this groupoid is always a proposition. A full subcategory of 1 ↓ End(C) who
 ## 3. What a countermodel must avoid
 
 D is one proposition, so a model where ¬D is not provable gives, over the subobject D of ⊤, one where D holds. Suppose D holds.
-- *LPO is false.* With LPO every increasing sequence in Bool has a supremum. So Bool is an ω-poset, and 0 ≤ 1 is not an equality.
+- *LPO is false, and so is WLPO,* which says that a sequence in Bool is constantly 0 or is not. With WLPO every increasing sequence in Bool has a supremum: 0 if it is constantly 0, and 1 if not. This is least, since an upper bound 0 makes the sequence constant. So Bool is an ω-poset, and 0 ≤ 1 is not an equality.
 - *There is no subobject classifier, and no set of covers of ℕ that refine all others* (Theorems 38b and 38c). So countable choice fails too, and with it the usual realizability models and setoid models are excluded.
 - *It is not enough to add an action or a topology.*
 
@@ -115,9 +115,9 @@ So a countermodel must fail countable choice in an essential way, and not have, 
 
 | Candidate | What happens |
 |---|---|
-| Propositions "f has a value 1", for f : ℕ → Bool, up to equivalence | an increasing sequence of them exists merely as a sequence of f's. This is the known gap for the quotient of the delay monad |
+| Propositions "f has a value 1", for f : ℕ → Bool, up to equivalence | each member of an increasing sequence merely has an f, and that does not give a sequence of f's, not even merely. This is the known gap for the quotient of the delay monad |
 | The delay monad itself, a last structure, with the sequences given as data | all suprema exist, but its order is not antisymmetric, and the quotient is the first line |
-| Decreasing maps ℕ → Bool, with the pointwise order | the supremum needs LPO |
+| Decreasing maps ℕ → Bool, with the pointwise order | all suprema exist iff WLPO holds. *If:* the value at n is 0 if s_k(n) = 0 for all k, and 1 if not. *Only if:* take the suprema of sequences of constant maps |
 | The classifier of a given family of propositions or sets | a sequence of members exists merely. Iterating the construction does not close it after ω steps, since a sequence need not stay in one step |
 | Trees that are codes for countable joins | truth is defined and right on trees (no equations). On the quotient the join is missing |
 | The free category with finite and sequential colimits on one object p | that ∅ → p is not invertible is the same kind of question. The family b ↦ Map(p, b) exists with no recursion, but not the value of it at a colimit |
@@ -130,5 +130,4 @@ So a countermodel must fail countable choice in an essential way, and not have, 
 | Item | Owner |
 |---|---|
 | ¬D, or a model of the first structures where D holds. For researchers: `conjectures/outbox/truth-values-from-initial-algebras.md` | this note's author |
-| A reading of §2a, and of item 6 of the prompt | asked of the coordinator |
 | Theorem 1 for (∞,1)-categories | done, §2a |

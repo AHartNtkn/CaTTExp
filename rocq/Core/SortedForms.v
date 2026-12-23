@@ -154,13 +154,13 @@ Proof.
   - now exists 0, 0.
   - destruct (arrows_shape (arr B t u) h) as (m & g & d & l). exists m, 0. rewrite !Nat.add_0_r. repeat split; auto. cbn [shape]. rewrite <- g. unfold generic, poles. symmetry.
     clear - h. enough (all : forall A : Ty K, fst (sphere (generic A)) = fst (sphere A)) by (specialize (all (arr B t u)); unfold generic in all; now rewrite all).
-    clear. intros A. unfold generic. induction A as [|B IH t u|B IH t u]; cbn [sphere]; try reflexivity; destruct (sphere B) as [[P G] s]; cbn [fst snd sphere] in *; destruct (sphere G) as [[P' G'] s']; cbn [fst snd] in *; injection IH as -> ->; reflexivity.
-  - destruct (IH h) as (m & k & g & d & l & p). exists m, (S k). unfold generic, poles in *. cbn [sphere dim]. destruct (sphere B) as [[P G] s]. cbn [fst snd] in *. subst G.
-    cbn [shape sphere len]. rewrite (proj1 (sphere_shape m k)) in *. cbn [fst] in *. unfold poles in p. subst P. cbn [len]. rewrite l. repeat split; lia.
+    clear. intros A. pose proof (sphere_idem_at false A) as e. unfold generic. destruct (sphere A) as [[P G] s]. cbn [fst snd]. now rewrite e.
+  - destruct (IH h) as (m & k & g & d & l & p). exists m, (S k). unfold generic, poles in *. cbn [sphere_at dim]. destruct (sphere B) as [[P G] s]. cbn [fst snd] in *. subst G.
+    cbn [shape sphere_at len]. rewrite (proj1 (sphere_shape m k)) in *. cbn [fst] in *. unfold poles in p. subst P. cbn [len]. rewrite l. repeat split; lia.
 Qed.
 Lemma sphere_generic (A : Ty K) : fst (sphere (generic A)) = fst (sphere A).
 Proof.
-  unfold generic. induction A as [|B IH t u|B IH t u]; cbn [sphere]; try reflexivity; destruct (sphere B) as [[P G] s]; cbn [fst snd sphere] in *; destruct (sphere G) as [[P' G'] s']; cbn [fst snd] in *; injection IH as -> ->; reflexivity.
+  pose proof (sphere_idem_at false A) as e. unfold generic. destruct (sphere A) as [[P G] s]. cbn [fst snd]. now rewrite e.
 Qed.
 Lemma generic_shape (A : Ty K) : proper (generic A) = true -> exists m k, generic A = shape m k /\ dim A = m + k /\ len (poles A) = (m + k) + (m + k) /\ poles A = poles (shape m k).
 Proof.
@@ -177,13 +177,16 @@ Lemma plain_shapes m k : plain_ctx (tower_ctx m k) = W.disk (m + k).
 Proof.
   induction k as [|k IH].
   - rewrite Nat.add_0_r. unfold tower_ctx, ContractInduction.disk. induction m as [|m IH]; [reflexivity|]. pose proof (generic_of (K := K) m 0) as g. pose proof (generic_of (K := K) (S m) 0) as g'. cbn [shape] in *.
-    rewrite g' in *. unfold poles. cbn [sphere arrows]. rewrite (proj1 (sphere_arrows m)). cbn [fst plain_ctx]. rewrite g in IH. cbn [plain_ctx] in IH. rewrite IH.
+    rewrite g' in *. unfold poles. cbn [sphere_at arrows]. rewrite (proj1 (sphere_arrows m)). cbn [fst plain_ctx]. rewrite g in IH. cbn [plain_ctx] in IH. rewrite IH.
     pose proof (plain_shape m 0) as a. pose proof (plain_shape (S m) 0) as b. rewrite Nat.add_0_r in a, b. cbn [shape] in a, b. change (arr (arrows m) (var (m + m)) (var (S (m + m)))) with (arrows (K := K) (S m)). now rewrite a, b.
   - rewrite Nat.add_succ_r. cbn [tower_ctx plain_ctx W.disk]. rewrite IH, !plain_shape. now rewrite Nat.add_succ_r.
 Qed.
-Lemma boundary_list (A : Ty K) : Cells.boundary A = of_list (boundary A) sub_empty.
+Lemma boundary_list (A : Ty K) : low_gaps A = true -> Cells.boundary A = of_list (boundary A) sub_empty.
 Proof.
-  unfold Cells.boundary. induction A as [|B IH t u|B IH t u]; cbn [sphere boundary]; try reflexivity; destruct (sphere B) as [[P G] s]; cbn [snd] in *; rewrite IH, of_list_app; reflexivity.
+  unfold Cells.boundary. induction A as [|B IH t u g|B IH t u]; intros lw; [reflexivity| |].
+  - cbn [low_gaps] in lw. apply andb_true_iff in lw as [lg lw]. rewrite sphere_step by (intros [h _]; discriminate). specialize (IH lw).
+    destruct g as [|[|g]]; [| |discriminate]; destruct (sphere B) as [[P G] s]; cbn [snd boundary] in *; rewrite IH, of_list_app; reflexivity.
+  - cbn [low_gaps] in lw. specialize (IH lw). cbn [sphere_at boundary]. destruct (sphere B) as [[P G] s]; cbn [snd] in *; rewrite IH, of_list_app; reflexivity.
 Qed.
 Lemma tower_contracts m k : exists c, contraction rule all (tower_ctx m k) = Some c.
 Proof. eexists. apply (contract_tower (refl_ rule) (refl_in rule) m k). intros _. apply refl_steady_. Qed.
@@ -193,7 +196,7 @@ Proof.
   assert (unit : plain_ty (eqv (shape m k) (var ((m + k) + (m + k))) (var ((m + k) + (m + k)))) = W.unit_type (m + k)).
   { cbn [plain_ty plain_tm]. rewrite plain_shape. unfold W.unit_type. do 2 f_equal; lia. }
   assert (subs : plain_sub (sub_extend (Cells.boundary (fst c)) (snd c)) = W.of_list (map plain_tm (tower c)) Old.sub_empty).
-  { unfold tower. rewrite map_app, C.of_list_app. cbn [map W.of_list plain_sub]. now rewrite boundary_list, plain_list. }
+  { unfold tower. rewrite map_app, C.of_list_app. cbn [map W.of_list plain_sub]. rewrite boundary_list by (rewrite <- low_generic; now apply proper_low). now rewrite plain_list. }
   assert (top : plain_tm (refl_ rule (fst c) (snd c)) = Old.coh (W.disk (m + k)) (W.unit_type (m + k)) (W.of_list (map plain_tm (tower c)) Old.sub_empty)).
   { rewrite (refl_of_shape rule _ m k) by auto. rewrite (plain_coh _ _ _ _ _ _ _ e eq_refl). now rewrite plain_shapes, unit, subs. }
   unfold plain_cell at 1. cbn [fst snd]. rewrite top. f_equal. cbn [plain_ty]. pose proof (WT.edge_one false (plain_cell c)) as low.

@@ -36,7 +36,7 @@ Lemma unit_c : composable 0 (refl_cell x) c. Proof. cbv; auto. Qed.
 Lemma by_words a b : sorted_over K E.rule_ (typed_with K T comparable surface) G a b -> surface (snd a) (snd b).
 Proof.
   intros e. rewrite <- (proj1 (proj2 (subst_ids 5)) (snd a)), <- (proj1 (proj2 (subst_ids 5)) (snd b)).
-  apply surface_fixed. apply (clause_sorted _ _ _ _ _ _ _ G); [exact G_ok|exact e|reflexivity].
+  apply surface_fixed. apply (clause_sorted _ _ _ _ _ _ _ G); [exact G_ok|reflexivity|exact e|reflexivity].
 Qed.
 (* refl_x · c ≈ c *)
 Lemma unit_law : surface (snd (join 0 (refl_cell x) c)) (snd c).
@@ -72,7 +72,7 @@ Proof.
   assert (form : unitor = former (E.rule_ plain_name) (index G ends G0 (subst_ty ends k) keep) (ids 5)).
   { unfold unitor, coh_, coherence. unfold full_contraction, contraction in here. now rewrite here. }
   specialize (clause G0 (subst_ty ends k) keep (ids 5)). cbv zeta in clause. rewrite form in *.
-  specialize (clause (inhabits g) (inhabits t) same eq_refl).
+  specialize (clause (inhabits g) (inhabits t) same (fun _ => eq_refl) eq_refl).
   unfold trivial in clause. now rewrite (proj1 (subst_ids 5)), (proj1 (proj2 (subst_ids 5))) in clause.
 Qed.
 End Examples.

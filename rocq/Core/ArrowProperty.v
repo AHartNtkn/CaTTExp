@@ -43,7 +43,7 @@ Proof.
   assert (eQ : subst_ty Q (sub_extend (sub_extend (sub_extend (boundary W) x) y) c) = eqv W x y).
   { cbn [subst_ty]. rewrite !(off T G W dW lW) by (cbn [sub_len]; lia). rewrite back. now subs l. }
   assert (e : forall c1 p1, subst_ty (image_ty W) (sub_extend (sub_extend (sub_extend (sub_extend (sub_extend (boundary W) x) y) c) c1) p1) = eqv (arr W x y) (arrow_of cell W x y c) (arrow_of cell W x y c1)).
-  { intros. unfold image_ty. cbn [subst_ty]. rewrite !arrow_subst_any. rewrite !(off T G W dW lW) by (cbn [sub_len]; lia). rewrite back. now subs l. }
+  { intros. unfold image_ty. cbn [subst_ty]. rewrite !arrow_subst_any by lists_tac. rewrite !(off T G W dW lW) by (cbn [sub_len]; lia). rewrite back. now subs l. }
   rewrite <- (e c' p). unfold arrow_cell. apply (J_ok cell T rows name_refl F Q (var (n + 2)) (image_ty W) w dQ vp eq_refl dM lH lH); [exact args| |now rewrite eQ|].
   - assert (e2 : subst_ty (at_refl cell F Q (var (n + 2)) (image_ty W)) (sub_extend (sub_extend (sub_extend (boundary W) x) y) c) = eqv (arr W x y) (arrow_of cell W x y c) (arrow_of cell W x y c)).
     { unfold at_refl. rewrite (proj1 assoc) by (cbn [sub_len]; rewrite ids_len; exact (ty_scope K T _ _ dM)). cbn [compose]. rewrite ids_through by (cbn [sub_len]; rewrite l; cbn; lia). rewrite e. now subs l. }
@@ -52,9 +52,9 @@ Proof.
 Qed.
 Lemma arrow_cell_subst x y c c' p s : subst_tm (arrow_cell W x y c c' p) s = arrow_cell (subst_ty W s) (subst_tm x s) (subst_tm y s) (subst_tm c s) (subst_tm c' s) (subst_tm p s).
 Proof.
-  destruct image_facts as [[[[w dQ] vp] dM] hH]. pose proof (arrow_subst_any cell W x y c s) as ea. pose proof (refl_subst cell (arr W x y) (arrow_of cell W x y c) s) as er. cbn [subst_ty] in er. rewrite ea in er.
-  assert (e1 : image_ctx (subst_ty W s) = F) by (unfold image_ctx; now rewrite generic_subst, poles_subst). assert (e2 : image_ty (subst_ty W s) = image_ty W) by (unfold image_ty; now rewrite generic_subst, poles_subst).
-  unfold arrow_cell. rewrite e1, e2, generic_subst, poles_subst, boundary_subst. unfold J, ind, via.
+  destruct image_facts as [[[[w dQ] vp] dM] hH]. pose proof (arrow_subst_any cell W x y c s ltac:(lists_tac)) as ea. pose proof (refl_subst cell (arr W x y) (arrow_of cell W x y c) s ltac:(lists_tac)) as er. cbn [subst_ty] in er. rewrite ea in er.
+  assert (e1 : image_ctx (subst_ty W s) = F) by (unfold image_ctx; now rewrite generic_subst, poles_subst by lists_tac). assert (e2 : image_ty (subst_ty W s) = image_ty W) by (unfold image_ty; now rewrite generic_subst, poles_subst by lists_tac).
+  unfold arrow_cell. rewrite e1, e2. rewrite generic_subst, poles_subst, boundary_subst by lists_tac. unfold J, ind, via.
   rewrite (contracted cell T F Q (var (n + 2)) (image_ty W) w dQ vp dM (refl_any cell T rows name_refl F Q dQ lH) (last_low _ lH)). cbn [subst_tm compose]. now rewrite er.
 Qed.
 (* |·| takes refl to refl *)
@@ -67,9 +67,9 @@ Proof.
   assert (ev : subst_tm (var (n + 2)) s = c) by (unfold s; now subs l).
   assert (e2 : subst_ty (at_refl cell F Q (var (n + 2)) (image_ty W)) s = eqv (arr W x y) (arrow_of cell W x y c) (arrow_of cell W x y c)).
   { unfold at_refl. rewrite (proj1 assoc) by (cbn [sub_len]; rewrite ids_len; exact (ty_scope K T _ _ dM)). cbn [compose]. rewrite ids_through by (unfold s; cbn [sub_len]; rewrite l; cbn; lia). rewrite ev.
-    unfold s, image_ty. cbn [subst_ty]. rewrite !arrow_subst_any. rewrite !(off T G W dW lW) by (cbn [sub_len]; lia). rewrite back. now subs l. }
+    unfold s, image_ty. cbn [subst_ty]. rewrite !arrow_subst_any by lists_tac. rewrite !(off T G W dW lW) by (cbn [sub_len]; lia). rewrite back. now subs l. }
   eexists. pose proof (J_comp_ok cell T rows name_refl F Q (var (n + 2)) (image_ty W) w dQ vp eq_refl dM lH lH G s (refl_ (arr W x y) (arrow_of cell W x y c)) args) as k.
-  rewrite e2, refl_subst, eQ, ev in k. apply k. apply (refl_ok cell T rows name_refl); auto; [apply arr_ok; auto|]. apply (arrow_ok cell T rows name_refl); auto. exact (refl_any cell T rows name_refl G W dW lW).
+  rewrite e2, refl_subst, eQ, ev in k by lists_tac. apply k. apply (refl_ok cell T rows name_refl); auto; [apply arr_ok; auto|]. apply (arrow_ok cell T rows name_refl); auto. exact (refl_any cell T rows name_refl G W dW lW).
 Qed.
 End Image.
 
@@ -97,9 +97,9 @@ Definition inv (W : Ty K) (x y p : Tm K) : Tm K := div W x y x p (refl_ W x).
 Definition jn (W : Ty K) (x y z p q : Tm K) : Tm K := div W y x z (inv W x y p) q.
 (* The cell |eqv(t; D)| ≡ t *)
 Definition arrow_at W a b t s s' l r : Tm K := eqv_arrow cell W (data_sub W a b t s s' l r).
-Lemma arrow_at_subst W a b t s s' l r q : subst_tm (arrow_at W a b t s s' l r) q =
+Lemma arrow_at_subst W a b t s s' l r q : lists_at false W = true -> subst_tm (arrow_at W a b t s s' l r) q =
   arrow_at (subst_ty W q) (subst_tm a q) (subst_tm b q) (subst_tm t q) (subst_tm s q) (subst_tm s' q) (subst_tm l q) (subst_tm r q).
-Proof. unfold arrow_at, eqv_arrow, cell_ix, data_sub. rewrite generic_subst, boundary_subst. reflexivity. Qed.
+Proof. intros h. unfold arrow_at, eqv_arrow, cell_ix, data_sub. rewrite generic_subst, boundary_subst by exact h. reflexivity. Qed.
 
 #[local] Hint Extern 2 (last_gaps _ = true) => solve_last : core.
 Ltac typ := unfold jn, inv in *; repeat first [ assumption | reflexivity | match goal with
@@ -123,15 +123,15 @@ Ltac typ := unfold jn, inv in *; repeat first [ assumption | reflexivity | match
   end ].
 (* [push] moves a substitution inside, and drops it from what it leaves alone *)
 Ltac push := unfold jn, inv in *; repeat first [ progress cbn [subst_ty] | match goal with
-  | |- context [subst_tm (refl_ ?W ?u) ?s] => rewrite (refl_subst cell W u s)
-  | |- context [subst_tm (idc ?W ?u) ?s] => rewrite (idc_subst cell W u s)
-  | |- context [subst_tm (unit_ ?W ?u) ?s] => rewrite (unit_subst_any W u s)
-  | |- context [subst_tm (then_ ?W ?x ?y ?z ?p ?q) ?s] => rewrite (then_subst_any W x y z p q s)
-  | |- context [subst_tm (arrow_of cell ?W ?x ?y ?z) ?s] => rewrite (arrow_subst_any cell W x y z s)
-  | |- context [subst_tm (right_cell cell ?W ?x ?y ?z) ?s] => rewrite (right_cell_subst cell W x y z s)
-  | |- context [subst_tm (left_cell cell ?W ?x ?y ?z) ?s] => rewrite (left_cell_subst cell W x y z s)
-  | |- context [subst_tm (eqv_at ?W ?a ?b ?t ?s ?s' ?l ?r) ?q] => rewrite (eqv_at_subst cell W a b t s s' l r q)
-  | |- context [subst_tm (arrow_at ?W ?a ?b ?t ?s ?s' ?l ?r) ?q] => rewrite (arrow_at_subst W a b t s s' l r q)
+  | |- context [subst_tm (refl_ ?W ?u) ?s] => rewrite (refl_subst cell W u s) by lists_tac
+  | |- context [subst_tm (idc ?W ?u) ?s] => rewrite (idc_subst cell W u s) by lists_tac
+  | |- context [subst_tm (unit_ ?W ?u) ?s] => rewrite (unit_subst_any W u s) by lists_tac
+  | |- context [subst_tm (then_ ?W ?x ?y ?z ?p ?q) ?s] => rewrite (then_subst_any W x y z p q s) by lists_tac
+  | |- context [subst_tm (arrow_of cell ?W ?x ?y ?z) ?s] => rewrite (arrow_subst_any cell W x y z s) by lists_tac
+  | |- context [subst_tm (right_cell cell ?W ?x ?y ?z) ?s] => rewrite (right_cell_subst cell W x y z s) by lists_tac
+  | |- context [subst_tm (left_cell cell ?W ?x ?y ?z) ?s] => rewrite (left_cell_subst cell W x y z s) by lists_tac
+  | |- context [subst_tm (eqv_at ?W ?a ?b ?t ?s ?s' ?l ?r) ?q] => rewrite (eqv_at_subst cell W a b t s s' l r q) by lists_tac
+  | |- context [subst_tm (arrow_at ?W ?a ?b ?t ?s ?s' ?l ?r) ?q] => rewrite (arrow_at_subst W a b t s s' l r q) by lists_tac
   | dW : Typing.ok_ty _ _ ?G ?W |- context [subst_tm (div ?W ?x ?y ?z ?p ?q) ?s] => rewrite (div_subst cell T rows name_refl G W dW ltac:(solve_last) x y z p q s)
   | h : has_arrows ?W = true, dW : Typing.ok_ty _ _ ?G ?W |- context [subst_tm (arrow_cell ?W ?x ?y ?c ?d ?p) ?s] => rewrite (arrow_cell_subst cell T rows name_refl G W h dW x y c d p s)
   | f : SameArrow.fixes _ ?G ?s, d : Typing.ok_tm _ _ ?G ?t ?A |- context [subst_tm ?t ?s] => rewrite (fst f t A d)

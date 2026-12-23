@@ -73,9 +73,12 @@ Qed.
 Lemma mixed_arguments (f : nat -> Tm K) l : (forall i, mixed_tm cell same (f i) = true) -> mixed_sub cell same (arguments (map f l)) = true.
 Proof. intros all. induction l as [|i l IH] using rev_ind; [reflexivity|]. rewrite map_app. cbn [map]. rewrite arguments_snoc. change (mixed_sub cell same (arguments (map f l)) && mixed_tm cell same (f i) = true). now rewrite IH, all. Qed.
 Lemma mixed_snoc s t : mixed_sub cell same (sub_extend s t) = mixed_sub cell same s && mixed_tm cell same t. Proof. reflexivity. Qed.
-Lemma mixed_boundary A : mixed_ty cell same A = true -> mixed_sub cell same (boundary A) = true.
-Proof. unfold boundary. induction A as [|B IH t u [|g]|B IH t u]; cbn [mixed_ty sphere]; try reflexivity; intros h; try discriminate; parts; destruct (sphere B) as [[P G] s]; cbn [fst snd] in *;
-  change ((mixed_sub cell same s && mixed_tm cell same t) && mixed_tm cell same u = true); rewrite !andb_true_iff; auto. Qed.
+Lemma mixed_boundary_at mid A : mixed_ty cell same A = true -> mixed_sub cell same (snd (sphere_at mid A)) = true.
+Proof using.
+  revert mid. induction A as [|B IH t u g|B IH t u]; intros mid h; [reflexivity|..]; sphere_cases IH mid B t; cbn [fst snd] in *; simpl in h |- *;
+    rewrite ?andb_true_iff, ?orb_true_iff in *; repeat match goal with h : _ /\ _ |- _ => destruct h end; repeat split; auto; apply IH; simpl; rewrite ?andb_true_iff; repeat split; auto.
+Qed.
+Lemma mixed_boundary A : mixed_ty cell same A = true -> mixed_sub cell same (boundary A) = true. Proof. apply mixed_boundary_at. Qed.
 Lemma mixed_coherence r D A s : mixed_sub cell same s = true -> mixed_tm cell same (coherence cell r D A s) = true.
 Proof. intros h. unfold coherence. destruct (option_map arranged (contract r all D)) as [[[G k] l]|]; cbn; [|exact h]. unfold is_plain. now rewrite name_refl. Qed.
 Lemma mixed_refl B u : mixed_ty cell same B = true -> mixed_tm cell same u = true -> mixed_tm cell same (refl_ cell B u) = true.
@@ -104,9 +107,12 @@ Qed.
 Lemma mixed_arguments_w (f : nat -> Tm K) l : (forall i, mixed_tm_with cell same extra (f i) = true) -> mixed_sub_with cell same extra (arguments (map f l)) = true.
 Proof. intros all. induction l as [|i l IH] using rev_ind; [reflexivity|]. rewrite map_app. cbn [map]. rewrite arguments_snoc. change (mixed_sub_with cell same extra (arguments (map f l)) && mixed_tm_with cell same extra (f i) = true). now rewrite IH, all. Qed.
 Lemma mixed_snoc_w s t : mixed_sub_with cell same extra (sub_extend s t) = mixed_sub_with cell same extra s && mixed_tm_with cell same extra t. Proof. reflexivity. Qed.
-Lemma mixed_boundary_w A : mixed_ty_with cell same extra A = true -> mixed_sub_with cell same extra (boundary A) = true.
-Proof. unfold boundary. induction A as [|B IH t u [|g]|B IH t u]; cbn [mixed_ty_with sphere]; try reflexivity; intros h; try discriminate; parts; destruct (sphere B) as [[P G] s]; cbn [fst snd] in *;
-  change ((mixed_sub_with cell same extra s && mixed_tm_with cell same extra t) && mixed_tm_with cell same extra u = true); rewrite !andb_true_iff; auto. Qed.
+Lemma mixed_boundary_w_at mid A : mixed_ty_with cell same extra A = true -> mixed_sub_with cell same extra (snd (sphere_at mid A)) = true.
+Proof using.
+  revert mid. induction A as [|B IH t u g|B IH t u]; intros mid h; [reflexivity|..]; sphere_cases IH mid B t; cbn [fst snd] in *; simpl in h |- *;
+    rewrite ?andb_true_iff, ?orb_true_iff in *; repeat match goal with h : _ /\ _ |- _ => destruct h end; repeat split; auto; apply IH; simpl; rewrite ?andb_true_iff, ?orb_true_iff; repeat split; auto.
+Qed.
+Lemma mixed_boundary_w A : mixed_ty_with cell same extra A = true -> mixed_sub_with cell same extra (boundary A) = true. Proof. apply mixed_boundary_w_at. Qed.
 Lemma mixed_coherence_w r D A s : mixed_sub_with cell same extra s = true -> mixed_tm_with cell same extra (coherence cell r D A s) = true.
 Proof. intros h. unfold coherence. destruct (option_map arranged (contract r all D)) as [[[G k] l]|]; cbn; [|exact h]. unfold is_plain. now rewrite name_refl. Qed.
 Lemma mixed_refl_w B u : mixed_ty_with cell same extra B = true -> mixed_tm_with cell same extra u = true -> mixed_tm_with cell same extra (refl_ cell B u) = true.
@@ -142,7 +148,9 @@ Section Commute.
 Context (m : @table_map K K) (free : forall t, incl (tm_vars (map_tm m t)) (tm_vars t)) (free_ty : forall A, incl (ty_vars (map_ty m A)) (ty_vars A)).
 Context (solid : forall t, is_var (map_tm m t) = is_var t).
 Context (fine : Tm K -> Prop) (fine_before : forall t s, fine (subst_tm t s) -> fine t).
-Hypothesis refl_map : forall B u, fine (refl_ cell B u) -> map_tm m (refl_ cell B u) = refl_ cell (map_ty m B) (map_tm m u).
+(* The types refl is taken at, closed under substitution and under the type of ≡ *)
+Context (good : Ty K -> Prop) (good_subst : forall B s, good B -> good (subst_ty B s)) (good_eqv : forall B a b, good (eqv B a b) -> good B).
+Hypothesis refl_map : forall B u, good B -> fine (refl_ cell B u) -> map_tm m (refl_ cell B u) = refl_ cell (map_ty m B) (map_tm m u).
 Fixpoint all_fine (s : Sub K) : Prop := match s with sub_empty => True | sub_extend s t => all_fine s /\ fine t end.
 Lemma all_fine_before r s : all_fine (compose r s) -> all_fine r.
 Proof. induction r as [|r IH t]; cbn; [auto|]. intros [a b]. split; [auto|]. now apply fine_before in b. Qed.
@@ -190,15 +198,16 @@ Proof.
     [change (map_tm m (var x)) with (@var K x); change (map_tm m (var z)) with (@var K z); cbn [gone_end]; now destruct (if Bool.eqb _ _ then _ else _)|..]; cbn [gone_end option_map];
     repeat match goal with |- context [map_tm m (var ?x)] => change (map_tm m (var x)) with (@var K x) end; destruct (map_tm m _); try discriminate; try reflexivity; destruct (map_tm m _); try discriminate; reflexivity.
 Qed.
-Lemma step_map n y c B u : fine (refl_ cell (subst_ty B (set_var n y u)) u) -> map_sub m (step (refl_ cell) n y c B u) = step (refl_ cell) n y c (map_ty m B) (map_tm m u).
+Lemma step_map n y c B u : good B -> fine (refl_ cell (subst_ty B (set_var n y u)) u) -> map_sub m (step (refl_ cell) n y c B u) = step (refl_ cell) n y c (map_ty m B) (map_tm m u).
 Proof.
-  intros f. unfold step, put. rewrite map_arguments, map_map. f_equal. apply map_ext. intros i. destruct (Nat.eqb i c); [|now destruct (Nat.eqb i y)]. now rewrite refl_map, map_subst, map_set.
+  intros gB f. unfold step, put. rewrite map_arguments, map_map. f_equal. apply map_ext. intros i. destruct (Nat.eqb i c); [|now destruct (Nat.eqb i y)]. now rewrite refl_map, map_subst, map_set by first [exact f|now apply good_subst].
 Qed.
 Lemma not_in_map y (u : list nat) v : incl v u -> is_in y u = false -> is_in y v = false.
 Proof. intros h e. destruct (is_in y v) eqn:g; [|reflexivity]. apply is_in_ok, h, is_in_ok in g. congruence. Qed.
-Lemma take_map chosen D s c s' : sub_len s = len D -> c < len D -> sub_lookup s c = var c -> take (refl_ cell) chosen D s c = Some s' -> all_fine s' -> take (refl_ cell) chosen (map_ctx m D) (map_sub m s) c = Some (map_sub m s').
+Lemma take_map chosen D s c s' : good (entry D c) -> sub_len s = len D -> c < len D -> sub_lookup s c = var c -> take (refl_ cell) chosen D s c = Some s' -> all_fine s' -> take (refl_ cell) chosen (map_ctx m D) (map_sub m s) c = Some (map_sub m s').
 Proof.
-  intros L lc sc t f. apply take_parts in t as (B & a & b & y & u & e & g & o1 & o2 & ->).
+  intros gE L lc sc t f. apply take_parts in t as (B & a & b & y & u & e & g & o1 & o2 & ->).
+  assert (gB : good B) by (apply (good_eqv B a b); rewrite <- e; now apply good_subst).
   assert (fr : fine (refl_ cell (subst_ty B (set_var (len D) y u)) u)).
   { pose proof (fine_at _ c f ltac:(rewrite compose_len; lia)) as h. rewrite compose_at, sc in h by lia. cbn [subst_tm] in h. unfold step in h. now rewrite put_at, Nat.eqb_refl in h by exact lc. }
   unfold take. rewrite entry_map, <- map_subst, e, eqv_map.
@@ -210,21 +219,21 @@ Proof.
 Qed.
 Lemma take_len r chosen (D : Ctx K) s c s' : take r chosen D s c = Some s' -> sub_len s' = sub_len s.
 Proof. intros t. apply take_parts in t as (B & a & b & y & u & _ & _ & _ & _ & ->). apply compose_len. Qed.
-Lemma reduce_map chosen D fuel : forall s s', sub_len s = len D -> reduce (refl_ cell) chosen fuel D s = Some s' -> all_fine s' ->
+Lemma reduce_map chosen D fuel : (forall c, good (entry D c)) -> forall s s', sub_len s = len D -> reduce (refl_ cell) chosen fuel D s = Some s' -> all_fine s' ->
   all_fine s /\ reduce (refl_ cell) chosen fuel (map_ctx m D) (map_sub m s) = Some (map_sub m s').
 Proof.
-  induction fuel as [|fuel IH]; intros s s' L; cbn [reduce]; rewrite next_map; pose proof (next_ok chosen D s) as nx; destruct (next chosen D s) as [c|]; try discriminate; try (intros [= <-] f; now split).
+  intros gD. induction fuel as [|fuel IH]; intros s s' L; cbn [reduce]; rewrite next_map; pose proof (next_ok chosen D s) as nx; destruct (next chosen D s) as [c|]; try discriminate; try (intros [= <-] f; now split).
   destruct (take _ _ _ _ _) as [s1|] eqn:t; [|discriminate]. intros h f. destruct (IH s1 s' ltac:(now rewrite (take_len _ _ _ _ _ _ t)) h f) as [f1 h1]. split.
   - pose proof t as t'. apply take_parts in t' as (B & a & b & y & u & _ & _ & _ & _ & ->). exact (all_fine_before _ _ f1).
-  - destruct nx as [lc [gc _]]. apply to_go_ok in gc as [_ [sc _]]. now rewrite (take_map chosen D s c s1 L lc sc t f1).
+  - destruct nx as [lc [gc _]]. apply to_go_ok in gc as [_ [sc _]]. now rewrite (take_map chosen D s c s1 (gD c) L lc sc t f1).
 Qed.
 Lemma map_ids n : map_sub m (ids n) = ids n.
 Proof. induction n as [|n IH]; [reflexivity|]. change (sub_extend (map_sub m (ids n)) (var n) = sub_extend (ids n) (var n)). now rewrite IH. Qed.
-Theorem contraction_commutes chosen D G k l : contraction cell chosen D = Some (G, k, l) -> all_fine k ->
+Theorem contraction_commutes chosen D G k l : (forall c, good (entry D c)) -> contraction cell chosen D = Some (G, k, l) -> all_fine k ->
   contraction cell chosen (map_ctx m D) = Some (map_ctx m G, map_sub m k, l).
 Proof.
-  unfold contraction, contract. destruct (reduce _ _ _ D _) as [s|] eqn:r; [|discriminate]. intros [= <- <- <-] ok. apply all_fine_before in ok.
-  destruct (reduce_map chosen D _ _ _ (ids_len _) r ok) as [_ r']. rewrite map_ids in r'. rewrite map_len, r'.
+  intros gD. unfold contraction, contract. destruct (reduce _ _ _ D _) as [s|] eqn:r; [|discriminate]. intros [= <- <- <-] ok. apply all_fine_before in ok.
+  destruct (reduce_map chosen D _ gD _ _ (ids_len _) r ok) as [_ r']. rewrite map_ids in r'. rewrite map_len, r'.
   assert (e : left_over (map_ctx m D) (map_sub m s) = left_over D s) by (unfold left_over; rewrite map_len; apply filter_ext; intros x; apply left_map). rewrite e.
   set (new := arguments _). assert (n' : map_sub m new = new) by (unfold new; rewrite map_arguments, map_map; reflexivity).
   rewrite map_context, map_map, map_compose, n'. do 4 f_equal. apply map_ext. intros x. now rewrite entry_map, map_subst, map_compose, n'.
@@ -259,6 +268,8 @@ Qed.
 Section Typed.
 Context (T : table K).
 Hypothesis rowsT : forall ix, term_rows K T (cell plain_name) ix = rows plain_name ix.
+(* no coherence over the empty context *)
+Hypothesis paste_empty : pasting K T empty = false.
 (* The map fixes the extra heads, at the arity of their rows *)
 Hypothesis extra_fixed : forall k ix r s, extra k = true -> term_rows K T k ix = Some r -> sub_len s = len (arity r) ->
   map_tm m (former k ix s) = former k ix (map_sub m s).
@@ -308,26 +319,36 @@ Proof.
   - destruct d; cbn [all_fixed]; [exact I|split; eauto].
 Qed.
 (* What the map needs of a term that may be a coherence *)
+(* and that it is not the failure value of [coherence] (Contract.v) *)
 Definition settled (t : Tm K) : Prop := match t with
-  | former k ix s => k = cell plain_name -> map_data m ix = ix /\ exists r, rows plain_name ix = Some r | _ => True end.
+  | former k ix s => k = cell plain_name -> map_data m ix = ix /\ exists r, rows plain_name ix = Some r
+  | coh empty _ _ => False | _ => True end.
 Local Notation all_settled := (all_fine settled).
 Lemma typed_settled G t A : ok_tm K T G t A -> settled t.
-Proof. intros d. destruct d as [| |G k ix r s found all args]; cbn; auto. intros ->. rewrite rowsT in found. split; [|now exists r]. exact (proj1 (index_fixed ix r found (typed_all _ all))). Qed.
+Proof.
+  intros d. destruct d as [|G D A0 t u s pas pc pt side wd ty args|G k ix r s found all args]; cbn; auto.
+  - destruct D; [|exact I]. rewrite paste_empty in pas. discriminate.
+  - intros ->. rewrite rowsT in found. split; [|now exists r]. exact (proj1 (index_fixed ix r found (typed_all _ all))).
+Qed.
 Lemma sub_settled G s D : ok_sub K T G s D -> all_settled s.
 Proof. induction 1; cbn; [exact I|]. split; [assumption|]. eapply typed_settled; eassumption. Qed.
 End Typed.
 Local Notation all_settled := (all_fine settled).
 Lemma settled_before t s : settled (subst_tm t s) -> settled t. Proof. now destruct t. Qed.
-Lemma generic_fixed A : map_ctx m (poles A) = poles A /\ map_ty m (generic A) = @generic K A.
+(* A map keeps the shape of A when it fixes A's generic type (CellsNatural.v, fixed_plain) *)
+Lemma shape_map A : map_ty m (generic A) = generic A ->
+  poles (map_ty m A) = poles A /\ generic (map_ty m A) = generic A /\ boundary (map_ty m A) = map_sub m (boundary A) /\ dim (map_ty m A) = dim A.
 Proof.
-  unfold poles, generic. induction A as [|B IH t u gg|B IH t u]; [now split|..]; cbn [sphere]; destruct (sphere B) as [[P G] s]; cbn [fst snd] in *; destruct IH as [p g].
-  1: rewrite map_arrg. 2: rewrite map_eqv.
-  all: change (map_ctx m (extend (extend P G) G)) with (extend (extend (map_ctx m P) (map_ty m G)) (map_ty m G)); now rewrite p, g.
+  intros g. pose proof (fixed_plain m kept_ A g) as pl. pose proof (fixed_poles m kept_ A g) as p.
+  rewrite (map_poles m kept_ to_coherence A pl), (map_generic m kept_ to_coherence A pl), (map_boundary m kept_ to_coherence A pl). repeat split; auto.
+  rewrite <- (generic_dim (map_ty m A)), (map_generic m kept_ to_coherence A pl), g. apply generic_dim.
 Qed.
-Lemma shape_map A : poles (map_ty m A) = poles A /\ generic (map_ty m A) = generic A /\ boundary (map_ty m A) = map_sub m (boundary A) /\ dim (map_ty m A) = dim A.
+(* A settled coherence keeps its context *)
+Lemma context_fixed r D A s : settled (coherence cell r D A s) -> map_ctx m D = D.
 Proof.
-  destruct (generic_fixed A) as [p g]. rewrite (map_poles m kept_), (map_generic m kept_), (map_boundary m kept_). repeat split; auto.
-  rewrite <- (generic_dim (map_ty m A)), (map_generic m kept_), g. apply generic_dim.
+  unfold coherence. destruct (option_map arranged (contract r all D)) as [[[G0 k] l]|]; cbn [settled].
+  - intros h. destruct (h eq_refl) as [e _]. unfold index in e. now injection e.
+  - intros [].
 Qed.
 Lemma row_arity ix r : rows plain_name ix = Some r -> forall D A G0 A0 l, ix = index D A G0 A0 l -> arity r = D.
 Proof.
@@ -339,11 +360,12 @@ Proof.
   unfold coherence. destruct (option_map arranged (contract r all D)) as [[[G k] l]|].
   - intros [e [r0 found]]; [reflexivity|]. intros length. rewrite (map_row_former plain_name _ _ r0); [now rewrite e|now rewrite e|].
     now rewrite (row_arity _ _ found _ _ _ _ _ eq_refl).
-  - intros _ _. exact (to_coherence empty star empty star (map_sub m s)).
+  - intros [].
 Qed.
 Lemma map_refl B u : settled (refl_ cell B u) -> map_tm m (refl_ cell B u) = refl_ cell (map_ty m B) (map_tm m u).
 Proof.
-  destruct (shape_map B) as [p [g [b d]]]. unfold refl_. rewrite d. cbn [refl_at]. intros h. rewrite p, g, b.
+  intros h. assert (gB : map_ty m (generic B) = generic B) by (unfold refl_ in h; cbn [refl_at] in h; apply context_fixed in h; now injection h).
+  destruct (shape_map B gB) as [p [g [b d]]]. unfold refl_. rewrite d. cbn [refl_at]. rewrite p, g, b.
   rewrite map_coherence; [reflexivity|exact h|]. cbn [sub_len len]. now rewrite boundary_len.
 Qed.
 (* A term that is no variable stays none, if no head is mapped to a variable. *)
@@ -355,16 +377,21 @@ Qed.
 (* So contraction commutes with the map. *)
 Theorem contraction_map chosen D G k l : contraction cell chosen D = Some (G, k, l) -> all_settled k ->
   contraction cell chosen (map_ctx m D) = Some (map_ctx m G, map_sub m k, l).
-Proof. apply (contraction_commutes m (proj1 (map_vars m to_coherence)) (map_ty_vars m to_coherence) solid settled settled_before map_refl). Qed.
+Proof.
+  apply (contraction_commutes m (proj1 (map_vars m to_coherence)) (map_ty_vars m to_coherence) solid settled settled_before (fun _ => True) (fun _ _ _ => I) (fun _ _ _ _ => I)); [|intros _].
+  - intros B u _. apply map_refl.
+  - exact I.
+Qed.
 
 Lemma map_arrow_of B a b c : settled (arrow_of cell B a b c) -> map_tm m (arrow_of cell B a b c) = arrow_of cell (map_ty m B) (map_tm m a) (map_tm m b) (map_tm m c).
 Proof.
-  destruct (shape_map B) as [p [g [bo _]]]. unfold arrow_of, coh_. rewrite p, g, bo. intros h. rewrite map_coherence; [reflexivity|exact h|].
+  intros h. assert (gB : map_ty m (generic B) = generic B) by (unfold arrow_of, coh_ in h; apply context_fixed in h; now injection h).
+  destruct (shape_map B gB) as [p [g [bo _]]]. unfold arrow_of, coh_. rewrite p, g, bo. rewrite map_coherence; [reflexivity|exact h|].
   cbn [sub_len len]. now rewrite boundary_len.
 Qed.
 Lemma star_map A : eqb_ty K same A star = false -> eqb_ty K same (map_ty m A) star = false.
 Proof. destruct A; try discriminate; intros _; [rewrite map_arrg|rewrite map_eqv]; reflexivity. Qed.
-Theorem coh_natural_with (T : table K) (rowsT : forall ix, term_rows K T (cell plain_name) ix = rows plain_name ix)
+Theorem coh_natural_with (T : table K) (rowsT : forall ix, term_rows K T (cell plain_name) ix = rows plain_name ix) (paste_empty : pasting K T empty = false)
   (extra_fixed : forall k ix r s, extra k = true -> term_rows K T k ix = Some r -> sub_len s = len (arity r) ->
      map_tm m (former k ix s) = former k ix (map_sub m s)) c ix r :
   rows c ix = Some r -> ok_all K T (given r) -> rows c (map_data m ix) = Some (map_row m r).
@@ -398,9 +425,12 @@ Proof.
     rewrite row. injection found as <-. destruct co; [|reflexivity]. cbn zeta. unfold map_row. cbn [premises arity result map]. rewrite map_eqv, map_subst, map_subst_tm.
     erewrite (map_row_former (via_name false)); [reflexivity|exact (row false)|]. cbn [arity]. now rewrite map_len.
   - destruct ix as [| |G [| | | |]| |]; try discriminate. cbn [coh_rows_with] in found; rewrite ?mixed_none_ctx, ?mixed_none_ty in found. destruct (_ && _) eqn:e; [|discriminate]. injection found as <-.
-    destruct (generic_fixed G) as [p g]. pose proof e as e'. apply andb_true_iff in e as [e1 e2]. apply (eqb_sound K same name_sound) in e1.
+    pose proof e as e'. apply andb_true_iff in e as [e1 e2]. apply (eqb_sound K same name_sound) in e1.
+    assert (lowG : low_gaps G = true).
+    { unfold given in all. cbn [premises] in all. inversion all as [|? ? _ rest]; subst. inversion rest as [|? ? one _]; subst. inversion one; subst. match goal with h : ok_ty K T (poles G) G |- _ => exact (low_of_arrows T _ _ e2 h) end. }
+    destruct (low_fixed m kept_ G lowG) as [p g].
     assert (fG : map_ty m G = G) by (rewrite <- e1; exact g). change (map_data m (d_ty G d_nil)) with (d_ty (map_ty m G) d_nil). rewrite fG. cbn [coh_rows_with]; rewrite ?mixed_none_ctx, ?mixed_none_ty. rewrite e'.
-    assert (whole : map_ctx m (inverse_ctx G) = inverse_ctx G) by (unfold inverse_ctx; now rewrite (map_data_ctx m kept_ to_coherence), fG).
+    assert (whole : map_ctx m (inverse_ctx G) = inverse_ctx G) by (unfold inverse_ctx; now rewrite (map_data_ctx m kept_ to_coherence G (low_plain m G lowG)), fG).
     f_equal. unfold map_row. cbn [premises arity result map]. rewrite whole. change (map_premise m (is_ty (poles G) G)) with (is_ty (map_ctx m (poles G)) (map_ty m G)). rewrite p, fG.
     f_equal. destruct co; [|now rewrite map_eqv, fG]. rewrite map_eqv, map_arr, fG, map_arrow_of.
     + rewrite fG. erewrite (map_row_former (eqv_name false)).
@@ -420,8 +450,8 @@ Hypothesis to_coherence : forall D0 A0 D A s, coh_image m D0 A0 D A s = coh D A 
 Hypothesis cell_image : forall c ix0 ix r, rows0 c ix = Some r ->
   tm_image m (cell c) ix0 ix = Some (len (arity r), former (cell c) ix (ids (len (arity r)))).
 Hypothesis solid_image : forall k ix0 ix n t, tm_image m k ix0 ix = Some (n, t) -> is_var t = false.
-Theorem coh_natural (T : table K) (rowsT : forall ix, term_rows K T (cell plain_name) ix = rows0 plain_name ix) c ix r :
+Theorem coh_natural (T : table K) (rowsT : forall ix, term_rows K T (cell plain_name) ix = rows0 plain_name ix) (paste_empty : pasting K T empty = false) c ix r :
   rows0 c ix = Some r -> ok_all K T (given r) -> rows0 c (map_data m ix) = Some (map_row m r).
-Proof. apply (coh_natural_with (fun _ => false) m kept_ to_coherence cell_image solid_image T rowsT). intros k ix' r' s e. discriminate. Qed.
+Proof. apply (coh_natural_with (fun _ => false) m kept_ to_coherence cell_image solid_image T rowsT paste_empty). intros k ix' r' s e. discriminate. Qed.
 End NoExtra.
 End Natural.

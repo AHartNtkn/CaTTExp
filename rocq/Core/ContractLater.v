@@ -107,7 +107,7 @@ Proof.
   destruct (contraction_later cell P B a (ctx_scope K T _ wP) (ty_scope K T _ _ dB) (tm_scope K T _ _ _ da) (tm_scope K T _ _ _ (refl_ok cell T rows name_refl P B a wP dB lB da)) zs (ctx_scope K T _ w)) as [l found].
   pose proof (pattern_any cell T rows name_refl _ A sA dA lA) as [good dp]. pose proof (ty_subst K T _ _ _ k (ctx_scope K T _ w) _ dA) as dA0.
   set (A0 := subst_ty A (kap zs)) in *.
-  destruct (sphere_ok T _ A0 dA0 (last_low _ (eq_trans (last_subst _ _) lA))) as [[[wp tp] b] back]. destruct (sphere_subst A (kap zs)) as [e1 e2]. fold A0 in e1, e2. rewrite e1 in wp, tp, b. rewrite e2 in tp, back. pose proof (sub_length T _ _ _ b) as L.
+  destruct (sphere_ok T _ A0 dA0 (last_low _ (eq_trans (last_subst _ _) lA))) as [[[wp tp] b] back]. destruct (sphere_subst A (kap zs) (low_lists A (last_low A lA))) as [e1 e2]. fold A0 in e1, e2. rewrite e1 in wp, tp, b. rewrite e2 in tp, back. pose proof (sub_length T _ _ _ b) as L.
   set (r := sub_extend (boundary A0) d). assert (dr : ok_sub (base zs) r (disk A)) by (unfold r, disk; constructor; [exact b|now rewrite back]).
   assert (er : subst_ty (generic A) r = A0) by (unfold r; rewrite (proj1 unused); [exact back|rewrite L; exact (ty_scope K T _ _ tp)]).
   assert (wdisk : ok_ctx (disk A)) by (unfold disk; now constructor).

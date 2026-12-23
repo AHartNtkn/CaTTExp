@@ -276,7 +276,7 @@ For k ≥ 3 the argument stops, since ⊗ and × no longer have the same maps in
 
 | Item | Owner |
 |---|---|
-| Readings | §1 up to 3a and Theorem 10: read, hold ("Get the groupoid core by comprehension"). Theorem 5: read, corrected, the new form to be read by the same. §6 and Corollary 12: "Review the conservativity reduction proof". Theorem 7: read, holds (`reviews/initial-functors-and-quillen-check-2026-12-23.md`). New and asked for: 3b to 3d, 5a, 6a |
+| Readings | §1 up to 3a and Theorem 10: read, hold ("Get the groupoid core by comprehension"). Theorem 5: read, corrected, and read again. §6 and Corollary 12: "Review the conservativity reduction proof". Theorem 7: read, holds (`reviews/initial-functors-and-quillen-check-2026-12-23.md`). 3b to 3d, 5, 5a and 6a: read, hold (`reviews/literature-rows-written-out-reading-2026-12-23.md`) |
 | Whether every two parallel cells of E are joined by a cell (end of §1, D24) | done, unread: `joined-cells-and-orientals.md` §1 |
 | All n at once in Proposition 5a (§3, D21) | done, unread: `joined-cells-and-orientals.md` §§2 to 4a |
 | That the homs of ⟦A, K⟧ₗ are the categories of chains | done, unread: `joined-cells-and-orientals.md` §4b |

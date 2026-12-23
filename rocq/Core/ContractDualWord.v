@@ -57,6 +57,29 @@ Lemma filter_map_swap' {A B} (p : B -> bool) (f : A -> B) l : filter p (map f l)
 Proof. induction l as [|a l IH]; [reflexivity|]. cbn [map filter]. destruct (p (f a)); cbn [map]; now rewrite IH. Qed.
 Lemma off_star (B : Ty K) : on_star B = false -> Generic.node_io view_ B = None.
 Proof. destruct B as [|[] ? ? ?|]; try reflexivity; discriminate. Qed.
+(* Every context that has parts, so every context word_reading accepts, is of the kind
+   below: its entries are objects and types over a node (`kinds_of`) *)
+Lemma part_len_w {A} (p : A -> bool) l : length (filter p l) + length (filter (fun x => negb (p x)) l) = length l.
+Proof. induction l as [|a l IH]; [reflexivity|]. cbn. destruct (p a); cbn; lia. Qed.
+Lemma strict_w {A} (s q : A -> bool) l x : (forall y, q y = true -> s y = false) -> In x l -> s x = false -> q x = false ->
+  length (filter q l) < length (filter (fun y => negb (s y)) l).
+Proof. intros h. induction l as [|a l IH]; [contradiction|]. intros [<-|i] sx qx; cbn.
+  - rewrite sx, qx. cbn. assert (length (filter q l) <= length (filter (fun y => negb (s y)) l)).
+    { clear IH. induction l as [|b l IH2]; cbn; [lia|]. destruct (q b) eqn:qb; [rewrite (h b qb)|destruct (negb (s b))]; cbn; lia. }
+    lia.
+  - specialize (IH i sx qx). destruct (q a) eqn:qa; [rewrite (h a qa)|destruct (negb (s a))]; cbn; lia. Qed.
+Lemma kinds_of (G : Ctx K) p : Generic.wparts_of view_ G = Some p ->
+  forall i B, In (i, B) (entries G) -> B = star \/ Generic.wbase view_ B <> None.
+Proof.
+  intros w i B inn. destruct B as [|C t u g|C t u] eqn:eB; [now left|right|right]; rewrite <- eB in *;
+  intros e; unfold Generic.wparts_of in w; cbv zeta in w;
+  match type of w with (if ?c && _ then _ else _) = _ => destruct c eqn:ce; [|discriminate w] end;
+  apply Nat.eqb_eq in ce; unfold Generic.objs, Generic.es in ce; rewrite length_map in ce;
+  match type of ce with length (filter ?s ?l) + length (filter ?q ?l) = _ =>
+    pose proof (part_len_w s l); assert (length (filter q l) < length (filter (fun y => negb (s y)) l)); [|lia];
+    apply (strict_w s q l (i, B)); [intros [? []]; cbn; try discriminate; reflexivity|exact inn|subst B; reflexivity|];
+    cbn; unfold Generic.out_of; rewrite e; subst B; reflexivity end.
+Qed.
 (* The entries of a tree context that word_case reads: objects, and types over a node *)
 Section Kinds.
 Variable G : Ctx K.

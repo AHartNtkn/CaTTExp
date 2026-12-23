@@ -81,6 +81,24 @@ Proof.
   - cbn [sphere_at]. destruct_sphere B. cbn [fst snd gap_ok]. auto.
 Qed.
 (* With arrows in the last gap, every gap is the last *)
+(* A typed type reads lists where sphere_at does (Cells.v, lists_at): under a cell in
+   a middle gap the source has two inputs or more, so it is a former
+   (Typing.v, width_former). *)
+Lemma typed_lists_at G A : ok_ty G A -> lists_at false A = true /\ (forall g, gap_ok (width K T) A (S (S g)) = true -> lists_at true A = true).
+Proof.
+  revert G. induction A as [|B IH t u g'|B IH t u]; intros G d.
+  - split; [reflexivity|intros; reflexivity].
+  - assert (dB : ok_ty G B) by (inversion d; assumption).
+    assert (gB : forall g0, g' = S (S g0) -> gap_ok (width K T) B g' = true) by (intros g0 ->; inversion d; assumption).
+    destruct (IH G dB) as [l0 l1]. split.
+    + unfold lists_at in *. cbn [mid_srcs_at]. destruct g' as [|[|g0]]; [exact l0|exact l0|]. exact (l1 g0 (gB g0 eq_refl)).
+    + intros g e. unfold lists_at in *. destruct B as [|B0 t0 u0 g0|B0 t0 u0].
+      * cbn [gap_ok] in e. apply Nat.leb_le in e. pose proof (width_former K T t ltac:(lia)) as f. cbn [mid_srcs_at forallb]. destruct t; try contradiction. reflexivity.
+      * cbn [gap_ok] in e. apply Nat.eqb_eq in e. subst g'. cbn [mid_srcs_at]. exact (l1 g (gB g eq_refl)).
+      * cbn [gap_ok] in e. apply Nat.eqb_eq in e. subst g'. cbn [mid_srcs_at]. exact (l1 g (gB g eq_refl)).
+  - assert (dB : ok_ty G B) by (inversion d; assumption). destruct (IH G dB) as [l0 l1]. split; [exact l0|]. intros g e. discriminate.
+Qed.
+Lemma typed_lists G A : ok_ty G A -> lists_at false A = true. Proof. intros d. exact (proj1 (typed_lists_at G A d)). Qed.
 Lemma low_of_arrows G A : has_arrows A = true -> ok_ty G A -> low_gaps A = true.
 Proof.
   induction A as [|B IH t u g|B IH t u]; intros sh d; [reflexivity| |discriminate].

@@ -316,7 +316,7 @@ Qed.
 Definition brep_table : table (named N) := {|
   term_rows := fun k ix => match k with rule c => coh_rows rule same_named c ix | rep b => brep_rows rep b ix | defined _ => None end;
   same_name := same_named; same_name_sound := same_named_sound;
-  pasting := is_pasting; coherence_case := gray_coherence; operation_case := gray_operation; width := fun _ => 1; width_subst := fun _ _ => le_n _ |}.
+  pasting := is_pasting; coherence_case := gray_coherence; operation_case := gray_operation; width := fun _ => 1; width_subst := fun _ _ => le_n _; width_former := fun _ h => False_ind _ (Nat.nle_succ_diag_l 1 h) |}.
 Definition is_rule (k : named N) : bool := match k with defined _ => false | _ => true end.
 
 Lemma some_row : { ix & { r | term_rows (named N) brep_table (rule plain_name) ix = Some r } }.

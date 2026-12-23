@@ -30,7 +30,10 @@ Record table := {
   (* The number of inputs of the source of a map (Syntax.v, arrg). It may only grow
      under substitution, when a list is put for an object variable *)
   width : Tm K -> nat;
-  width_subst : forall t s, Nat.max 1 (width t) <= Nat.max 1 (width (subst_tm t s))
+  width_subst : forall t s, Nat.max 1 (width t) <= Nat.max 1 (width (subst_tm t s));
+  (* only a former can have more than one input: its arguments are the inputs
+     (Cells.v, sphere_at reads them) *)
+  width_former : forall t, 2 <= width t -> match t with former _ _ _ => True | _ => False end
 }.
 End Table.
 Arguments is_ctx {K}. Arguments is_ty {K}. Arguments is_tm {K}. Arguments is_sub {K}.

@@ -104,7 +104,7 @@ Proof.
   pose proof (tm_subst K T _ _ _ into indisk _ _ (snd goodA)) as dp. rewrite back in dp.
   pose proof (tm_subst K T _ _ _ into indisk _ _ (unit_any _ A sA dA lA)) as du. cbn [subst_ty] in du. rewrite back in du.
   assert (top_ : subst_tm (top A) instance = var n).
-  { unfold top, instance. cbn [subst_tm]. apply sub_last. destruct (sphere_ok T _ W base (eq_trans (low_subst _ _) lowA)) as [[_ b] _]. rewrite (sub_length T _ _ _ b). unfold at_refl. now rewrite (proj1 (sphere_subst A _)). }
+  { unfold top, instance. cbn [subst_tm]. apply sub_last. destruct (sphere_ok T _ W base (eq_trans (low_subst _ _) lowA)) as [[_ b] _]. rewrite (sub_length T _ _ _ b). unfold at_refl. now rewrite (proj1 (sphere_subst A _ (low_lists A lowA))). }
   rewrite top_ in du. pose proof (ind_at_base cell T rows name_refl P B a A wP dB da sA dA goodB goodA lowB lA (extend P W) (ids (S n)) (ids_into K T (extend P W) _ (fun _ _ h => h) wd)) as d1.
   rewrite (proj1 (subst_ids _)) in d1. change (ok_tm (extend P W) (ind cell P B a A true (ids (S n))) (eqv W J_base (subst_tm (pattern cell A) instance))) in d1.
   assert (dv : ok_tm (extend P W) (var n) W) by apply last_ok.

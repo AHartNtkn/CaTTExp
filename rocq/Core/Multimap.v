@@ -107,6 +107,8 @@ Definition mm_width (t : Tm K) : nat := match t with
   | _ => 1 end.
 Lemma mm_width_subst t s : Nat.max 1 (mm_width t) <= Nat.max 1 (mm_width (subst_tm t s)).
 Proof. destruct t as [i| |k [] r]; cbn [subst_tm mm_width]; try apply Nat.le_max_l; apply le_n. Qed.
+Lemma mm_width_former t : 2 <= mm_width t -> match t with former _ _ _ => True | _ => False end.
+Proof. destruct t; cbn [mm_width]; auto; lia. Qed.
 Definition list_or_psub (k : K) := match view k with Some (mm_list _) | Some mm_nil | Some (mm_psub _ _ _) => true | _ => false end.
 Fixpoint mm_tm (t : Tm K) : bool := match t with
   | var _ => true

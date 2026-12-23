@@ -104,7 +104,9 @@ Record dual_sphere_at (A : Ty K) (H := D_ty (generic A)) : Prop := {
   same_poles : poles (D_ty A) = poles H; same_generic : generic (D_ty A) = generic H; same_len : len (poles H) = len (poles A);
   same_boundary : compose (boundary H) (D_sub (boundary A)) = boundary (D_ty A);
   dual_scope : sub_in (len (poles A)) (boundary H) = true /\ ty_in (len (poles A)) H = true }.
-Lemma dual_sphere A : dual_sphere_at A.
+(* Over types with every gap the first or the last; a map's list of inputs under a
+   cell in a middle gap is not read by this duality (notes/open-issues.md, S127) *)
+Lemma dual_sphere A : low_gaps A = true -> dual_sphere_at A.
 Proof.
   assert (below : forall (r : Sub K) t u n, sub_len r = n -> sub_lookup (sub_extend (sub_extend r t) u) n = t /\ sub_lookup (sub_extend (sub_extend r t) u) (S n) = u).
   { intros r t u n <-. cbn [sub_lookup sub_len]. rewrite !Nat.eqb_refl. split; [|reflexivity]. destruct (Nat.eqb_spec (sub_len r) (S (sub_len r))); [lia|reflexivity]. }
@@ -114,7 +116,7 @@ Proof.
     - rewrite !(proj2 (proj2 unused)); [exact b|rewrite L; exact s1|cbn [sub_len]; rewrite L; refine (proj2 (proj2 (in_more _ _ _)) _ s1); lia].
     - refine (proj2 (proj2 (in_more _ _ _)) _ s1); lia.
     - refine (proj1 (in_more _ _ _) _ s2); lia. }
-  induction A as [|B IH t u [|gg]|B IH t u].
+  induction A as [|B IH t u [|[|gg]]|B IH t u]; intros low; cbn [low_gaps] in low; try (apply andb_true_iff in low as [low0 low]; try discriminate low0); try specialize (IH low).
   - constructor; try reflexivity. split; reflexivity.
   - destruct (sphere_arr B t u) as [p [g b]]. destruct (weak B B (D_tm t) (D_tm u) IH) as [w1 [w2 w3]]. destruct IH as [i1 i2 i3 i4 i5].
     assert (L : sub_len (D_sub (boundary B)) = len (poles B)) by (rewrite map_sub_len; apply boundary_len). destruct (below _ (D_tm t) (D_tm u) _ L) as [at1 at2].
@@ -123,12 +125,12 @@ Proof.
       match goal with |- context [arr (D_ty (generic B)) ?x ?y] => destruct (sphere_arr (D_ty (generic B)) x y) as [q1 [q2 q3]]; rewrite ?q1, ?q2, ?q3 | _ => idtac end;
       try match goal with |- context [arr (D_ty B) ?x ?y] => destruct (sphere_arr (D_ty B) x y) as [r1 [r2 r3]]; rewrite ?r1, ?r2, ?r3 end;
       rewrite ?i1, ?i2, ?D_var; cbn [len compose subst_tm sub_in ty_in tm_in]; rewrite ?i3, ?at1, ?at2, ?w1, ?w2, ?w3, ?v1, ?v2; try reflexivity; now split.
-  - destruct (sphere_arrg B t u (S gg)) as [p [g b]]. destruct (weak B B (D_tm t) (D_tm u) IH) as [w1 [w2 w3]]. destruct IH as [i1 i2 i3 i4 i5].
+  - destruct (sphere_arrg B t u 1 eq_refl) as [p [g b]]. destruct (weak B B (D_tm t) (D_tm u) IH) as [w1 [w2 w3]]. destruct IH as [i1 i2 i3 i4 i5].
     assert (L : sub_len (D_sub (boundary B)) = len (poles B)) by (rewrite map_sub_len; apply boundary_len). destruct (below _ (D_tm t) (D_tm u) _ L) as [at1 at2].
     assert (v1 : Nat.ltb (len (poles B)) (S (S (len (poles B)))) = true) by (apply Nat.ltb_lt; lia). assert (v2 : Nat.ltb (S (len (poles B))) (S (S (len (poles B)))) = true) by (apply Nat.ltb_lt; lia).
     constructor; rewrite ?p, ?b, ?g, !step_gap, ?generic_dim, ?step_snoc; destruct (back (dim B));
-      match goal with |- context [arrg (D_ty (generic B)) ?x ?y _] => destruct (sphere_arrg (D_ty (generic B)) x y (S gg)) as [q1 [q2 q3]]; rewrite ?q1, ?q2, ?q3 | _ => idtac end;
-      try match goal with |- context [arrg (D_ty B) ?x ?y _] => destruct (sphere_arrg (D_ty B) x y (S gg)) as [r1 [r2 r3]]; rewrite ?r1, ?r2, ?r3 end;
+      match goal with |- context [arrg (D_ty (generic B)) ?x ?y _] => destruct (sphere_arrg (D_ty (generic B)) x y 1 eq_refl) as [q1 [q2 q3]]; rewrite ?q1, ?q2, ?q3 | _ => idtac end;
+      try match goal with |- context [arrg (D_ty B) ?x ?y _] => destruct (sphere_arrg (D_ty B) x y 1 eq_refl) as [r1 [r2 r3]]; rewrite ?r1, ?r2, ?r3 end;
       rewrite ?i1, ?i2, ?D_var; cbn [len compose subst_tm sub_in ty_in tm_in]; rewrite ?i3, ?at1, ?at2, ?w1, ?w2, ?w3, ?v1, ?v2; try reflexivity; now split.
   - destruct (sphere_eqv B t u) as [p [g b]]. destruct (weak B B (D_tm t) (D_tm u) IH) as [w1 [w2 w3]]. destruct IH as [i1 i2 i3 i4 i5].
     assert (L : sub_len (D_sub (boundary B)) = len (poles B)) by (rewrite map_sub_len; apply boundary_len). destruct (below _ (D_tm t) (D_tm u) _ L) as [at1 at2].
@@ -150,9 +152,9 @@ Lemma eq_true t : eqb_tm K same t t = true. Proof. apply (eqb_refl K same name_r
 Lemma put_scoped n (t : Tm K) (s : Sub K) : sub_len s = n -> tm_in n t = true -> put_tm (Some (n, t)) s = subst_tm t s.
 Proof. intros <- inside. cbn [put_tm]. now rewrite Nat.eqb_refl, inside. Qed.
 Lemma dual_len A : sub_len (D_sub (boundary A)) = len (@poles K A). Proof. rewrite map_sub_len. apply boundary_len. Qed.
-Theorem dual_refl A u : fine (refl_ A u) -> D_tm (refl_ A u) = refl_ (D_ty A) (D_tm u).
+Theorem dual_refl A u : low_gaps A = true -> fine (refl_ A u) -> D_tm (refl_ A u) = refl_ (D_ty A) (D_tm u).
 Proof.
-  destruct (dual_sphere A) as [p g l b [s1 s2]]. set (H := D_ty (generic A)) in *.
+  intros low. destruct (dual_sphere A low) as [p g l b [s1 s2]]. set (H := D_ty (generic A)) in *.
   assert (d : dim H = dim (D_ty A)) by (unfold H; now rewrite !dual_dim_, generic_dim).
   unfold Contract.refl_ at 1 2. cbn [refl_at]. set (D := extend (poles A) (generic A)). set (v := var (len (poles A))).
   destruct (coherence_form cell (refl_at cell (dim A)) D (eqv (generic A) v v) (sub_extend (boundary A) u)) as [[G0 [k [l0 [c ->]]]]| ->]; [|intros []]. intros _.
@@ -167,9 +169,9 @@ Proof.
   - cbn [sub_len]. now rewrite dual_len.
   - unfold Contract.refl_. cbn [refl_at]. apply coherence_scope. cbn [sub_in tm_in]. rewrite (proj2 (proj2 (in_more _ _ (Nat.le_succ_diag_r _))) _ s1). apply Nat.ltb_lt. lia.
 Qed.
-Lemma dual_arrow A a b c : fine (arrow_of A a b c) -> D_tm (arrow_of A a b c) = if back (dim A) then arrow_of (D_ty A) (D_tm b) (D_tm a) (D_tm c) else arrow_of (D_ty A) (D_tm a) (D_tm b) (D_tm c).
+Lemma dual_arrow A a b c : low_gaps A = true -> fine (arrow_of A a b c) -> D_tm (arrow_of A a b c) = if back (dim A) then arrow_of (D_ty A) (D_tm b) (D_tm a) (D_tm c) else arrow_of (D_ty A) (D_tm a) (D_tm b) (D_tm c).
 Proof.
-  destruct (dual_sphere A) as [p g l bd [s1 s2]]. set (H := D_ty (generic A)) in *.
+  intros low. destruct (dual_sphere A low) as [p g l bd [s1 s2]]. set (H := D_ty (generic A)) in *.
   assert (d : dim H = dim A) by (unfold H; now rewrite !dual_dim_, generic_dim).
   unfold Contract.arrow_of at 1 2, coh_. set (n := len (poles A)). set (D := extend (extend (extend (poles A) (generic A)) (generic A)) (eqv (generic A) (var n) (var (S n)))).
   destruct (coherence_form cell refl_ D (arr (generic A) (var n) (var (S n))) (sub_extend (sub_extend (sub_extend (boundary A) a) b) c)) as [[G0 [k [l0 [e ->]]]]| ->]; [|intros []]. intros _.
@@ -209,18 +211,18 @@ Proof.
   unfold index in e'. injection e' as e1 e2 e3 e4 <- <- _. rewrite <- e1 in *. rewrite e2 in *. subst C H1. exists H. eexists. eexists. split; [reflexivity|]. split; [exact e2|exact e].
 Qed.
 (* The image of a coherence with the right number of arguments *)
-Lemma refl_image H ls rest q : let ix := d_ctx (extend (poles H) H) ls rest in refl_shape ix = true -> generic H = H -> sub_len q = S (len (poles H)) ->
+Lemma refl_image H ls rest q : let ix := d_ctx (extend (poles H) H) ls rest in low_gaps H = true -> refl_shape ix = true -> generic H = H -> sub_len q = S (len (poles H)) ->
   D_tm (former (cell plain_name) ix q) = subst_tm (refl_ (D_ty H) (var (len (poles H)))) (D_sub q).
 Proof.
-  intros ix shape g L. rewrite step_former. unfold dual_image. rewrite name_of_cell. change (D_data ix) with (d_ctx (extend (D_ctx (poles H)) (D_ty H)) ls (D_data rest)). unfold plain_dual. rewrite shape.
-  cbn [arity_of len]. rewrite map_len. apply put_scoped; [now rewrite map_sub_len|]. destruct (dual_sphere H) as [_ _ _ _ [s1 _]]. rewrite g in s1.
+  intros ix low shape g L. rewrite step_former. unfold dual_image. rewrite name_of_cell. change (D_data ix) with (d_ctx (extend (D_ctx (poles H)) (D_ty H)) ls (D_data rest)). unfold plain_dual. rewrite shape.
+  cbn [arity_of len]. rewrite map_len. apply put_scoped; [now rewrite map_sub_len|]. destruct (dual_sphere H low) as [_ _ _ _ [s1 _]]. rewrite g in s1.
   unfold Contract.refl_. cbn [refl_at]. apply coherence_scope. cbn [sub_in tm_in]. rewrite (proj2 (proj2 (in_more _ _ (Nat.le_succ_diag_r _))) _ s1). apply Nat.ltb_lt. lia.
 Qed.
-Lemma arrow_image H C ls rest q : let n := len (poles H) in let ix := d_ctx (extend (extend (extend (poles H) H) H) C) ls rest in refl_shape ix = false -> arrow_shape ix = true -> generic H = H -> sub_len q = S (S (S n)) ->
+Lemma arrow_image H C ls rest q : let n := len (poles H) in let ix := d_ctx (extend (extend (extend (poles H) H) H) C) ls rest in low_gaps H = true -> refl_shape ix = false -> arrow_shape ix = true -> generic H = H -> sub_len q = S (S (S n)) ->
   D_tm (former (cell plain_name) ix q) = subst_tm (turned_arrow (D_ty H) (var n) (var (S n)) (var (S (S n)))) (D_sub q).
 Proof.
-  intros n ix other_ shape g L. rewrite step_former. unfold dual_image. rewrite name_of_cell. change (D_data ix) with (d_ctx (extend (extend (extend (D_ctx (poles H)) (D_ty H)) (D_ty H)) (D_ty C)) ls (D_data rest)). unfold plain_dual. rewrite shape, other_.
-  cbn [arity_of len]. rewrite map_len. apply put_scoped; [now rewrite map_sub_len|]. destruct (dual_sphere H) as [_ _ _ _ [s1 _]]. rewrite g in s1. fold n in s1 |- *.
+  intros n ix low other_ shape g L. rewrite step_former. unfold dual_image. rewrite name_of_cell. change (D_data ix) with (d_ctx (extend (extend (extend (D_ctx (poles H)) (D_ty H)) (D_ty H)) (D_ty C)) ls (D_data rest)). unfold plain_dual. rewrite shape, other_.
+  cbn [arity_of len]. rewrite map_len. apply put_scoped; [now rewrite map_sub_len|]. destruct (dual_sphere H low) as [_ _ _ _ [s1 _]]. rewrite g in s1. fold n in s1 |- *.
   unfold turned_arrow. destruct (back _); unfold Contract.arrow_of, coh_; apply coherence_scope; cbn [sub_in tm_in]; rewrite (proj2 (proj2 (in_more n (S (S (S n))) ltac:(lia))) _ s1), !(proj2 (Nat.ltb_lt _ _)) by lia; reflexivity.
 Qed.
 Lemma general_image D A G0 A0 keep q : let ix := index D A G0 A0 keep in refl_shape ix = false -> arrow_shape ix = false -> sub_len q = len D ->

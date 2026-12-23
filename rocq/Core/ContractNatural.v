@@ -148,7 +148,9 @@ Section Commute.
 Context (m : @table_map K K) (free : forall t, incl (tm_vars (map_tm m t)) (tm_vars t)) (free_ty : forall A, incl (ty_vars (map_ty m A)) (ty_vars A)).
 Context (solid : forall t, is_var (map_tm m t) = is_var t).
 Context (fine : Tm K -> Prop) (fine_before : forall t s, fine (subst_tm t s) -> fine t).
-Hypothesis refl_map : forall B u, fine (refl_ cell B u) -> map_tm m (refl_ cell B u) = refl_ cell (map_ty m B) (map_tm m u).
+(* The types refl is taken at, closed under substitution and under the type of ≡ *)
+Context (good : Ty K -> Prop) (good_subst : forall B s, good B -> good (subst_ty B s)) (good_eqv : forall B a b, good (eqv B a b) -> good B).
+Hypothesis refl_map : forall B u, good B -> fine (refl_ cell B u) -> map_tm m (refl_ cell B u) = refl_ cell (map_ty m B) (map_tm m u).
 Fixpoint all_fine (s : Sub K) : Prop := match s with sub_empty => True | sub_extend s t => all_fine s /\ fine t end.
 Lemma all_fine_before r s : all_fine (compose r s) -> all_fine r.
 Proof. induction r as [|r IH t]; cbn; [auto|]. intros [a b]. split; [auto|]. now apply fine_before in b. Qed.
@@ -196,15 +198,16 @@ Proof.
     [change (map_tm m (var x)) with (@var K x); change (map_tm m (var z)) with (@var K z); cbn [gone_end]; now destruct (if Bool.eqb _ _ then _ else _)|..]; cbn [gone_end option_map];
     repeat match goal with |- context [map_tm m (var ?x)] => change (map_tm m (var x)) with (@var K x) end; destruct (map_tm m _); try discriminate; try reflexivity; destruct (map_tm m _); try discriminate; reflexivity.
 Qed.
-Lemma step_map n y c B u : fine (refl_ cell (subst_ty B (set_var n y u)) u) -> map_sub m (step (refl_ cell) n y c B u) = step (refl_ cell) n y c (map_ty m B) (map_tm m u).
+Lemma step_map n y c B u : good B -> fine (refl_ cell (subst_ty B (set_var n y u)) u) -> map_sub m (step (refl_ cell) n y c B u) = step (refl_ cell) n y c (map_ty m B) (map_tm m u).
 Proof.
-  intros f. unfold step, put. rewrite map_arguments, map_map. f_equal. apply map_ext. intros i. destruct (Nat.eqb i c); [|now destruct (Nat.eqb i y)]. now rewrite refl_map, map_subst, map_set.
+  intros gB f. unfold step, put. rewrite map_arguments, map_map. f_equal. apply map_ext. intros i. destruct (Nat.eqb i c); [|now destruct (Nat.eqb i y)]. now rewrite refl_map, map_subst, map_set by first [exact f|now apply good_subst].
 Qed.
 Lemma not_in_map y (u : list nat) v : incl v u -> is_in y u = false -> is_in y v = false.
 Proof. intros h e. destruct (is_in y v) eqn:g; [|reflexivity]. apply is_in_ok, h, is_in_ok in g. congruence. Qed.
-Lemma take_map chosen D s c s' : sub_len s = len D -> c < len D -> sub_lookup s c = var c -> take (refl_ cell) chosen D s c = Some s' -> all_fine s' -> take (refl_ cell) chosen (map_ctx m D) (map_sub m s) c = Some (map_sub m s').
+Lemma take_map chosen D s c s' : good (entry D c) -> sub_len s = len D -> c < len D -> sub_lookup s c = var c -> take (refl_ cell) chosen D s c = Some s' -> all_fine s' -> take (refl_ cell) chosen (map_ctx m D) (map_sub m s) c = Some (map_sub m s').
 Proof.
-  intros L lc sc t f. apply take_parts in t as (B & a & b & y & u & e & g & o1 & o2 & ->).
+  intros gE L lc sc t f. apply take_parts in t as (B & a & b & y & u & e & g & o1 & o2 & ->).
+  assert (gB : good B) by (apply (good_eqv B a b); rewrite <- e; now apply good_subst).
   assert (fr : fine (refl_ cell (subst_ty B (set_var (len D) y u)) u)).
   { pose proof (fine_at _ c f ltac:(rewrite compose_len; lia)) as h. rewrite compose_at, sc in h by lia. cbn [subst_tm] in h. unfold step in h. now rewrite put_at, Nat.eqb_refl in h by exact lc. }
   unfold take. rewrite entry_map, <- map_subst, e, eqv_map.
@@ -216,21 +219,21 @@ Proof.
 Qed.
 Lemma take_len r chosen (D : Ctx K) s c s' : take r chosen D s c = Some s' -> sub_len s' = sub_len s.
 Proof. intros t. apply take_parts in t as (B & a & b & y & u & _ & _ & _ & _ & ->). apply compose_len. Qed.
-Lemma reduce_map chosen D fuel : forall s s', sub_len s = len D -> reduce (refl_ cell) chosen fuel D s = Some s' -> all_fine s' ->
+Lemma reduce_map chosen D fuel : (forall c, good (entry D c)) -> forall s s', sub_len s = len D -> reduce (refl_ cell) chosen fuel D s = Some s' -> all_fine s' ->
   all_fine s /\ reduce (refl_ cell) chosen fuel (map_ctx m D) (map_sub m s) = Some (map_sub m s').
 Proof.
-  induction fuel as [|fuel IH]; intros s s' L; cbn [reduce]; rewrite next_map; pose proof (next_ok chosen D s) as nx; destruct (next chosen D s) as [c|]; try discriminate; try (intros [= <-] f; now split).
+  intros gD. induction fuel as [|fuel IH]; intros s s' L; cbn [reduce]; rewrite next_map; pose proof (next_ok chosen D s) as nx; destruct (next chosen D s) as [c|]; try discriminate; try (intros [= <-] f; now split).
   destruct (take _ _ _ _ _) as [s1|] eqn:t; [|discriminate]. intros h f. destruct (IH s1 s' ltac:(now rewrite (take_len _ _ _ _ _ _ t)) h f) as [f1 h1]. split.
   - pose proof t as t'. apply take_parts in t' as (B & a & b & y & u & _ & _ & _ & _ & ->). exact (all_fine_before _ _ f1).
-  - destruct nx as [lc [gc _]]. apply to_go_ok in gc as [_ [sc _]]. now rewrite (take_map chosen D s c s1 L lc sc t f1).
+  - destruct nx as [lc [gc _]]. apply to_go_ok in gc as [_ [sc _]]. now rewrite (take_map chosen D s c s1 (gD c) L lc sc t f1).
 Qed.
 Lemma map_ids n : map_sub m (ids n) = ids n.
 Proof. induction n as [|n IH]; [reflexivity|]. change (sub_extend (map_sub m (ids n)) (var n) = sub_extend (ids n) (var n)). now rewrite IH. Qed.
-Theorem contraction_commutes chosen D G k l : contraction cell chosen D = Some (G, k, l) -> all_fine k ->
+Theorem contraction_commutes chosen D G k l : (forall c, good (entry D c)) -> contraction cell chosen D = Some (G, k, l) -> all_fine k ->
   contraction cell chosen (map_ctx m D) = Some (map_ctx m G, map_sub m k, l).
 Proof.
-  unfold contraction, contract. destruct (reduce _ _ _ D _) as [s|] eqn:r; [|discriminate]. intros [= <- <- <-] ok. apply all_fine_before in ok.
-  destruct (reduce_map chosen D _ _ _ (ids_len _) r ok) as [_ r']. rewrite map_ids in r'. rewrite map_len, r'.
+  intros gD. unfold contraction, contract. destruct (reduce _ _ _ D _) as [s|] eqn:r; [|discriminate]. intros [= <- <- <-] ok. apply all_fine_before in ok.
+  destruct (reduce_map chosen D _ gD _ _ (ids_len _) r ok) as [_ r']. rewrite map_ids in r'. rewrite map_len, r'.
   assert (e : left_over (map_ctx m D) (map_sub m s) = left_over D s) by (unfold left_over; rewrite map_len; apply filter_ext; intros x; apply left_map). rewrite e.
   set (new := arguments _). assert (n' : map_sub m new = new) by (unfold new; rewrite map_arguments, map_map; reflexivity).
   rewrite map_context, map_map, map_compose, n'. do 4 f_equal. apply map_ext. intros x. now rewrite entry_map, map_subst, map_compose, n'.
@@ -374,7 +377,11 @@ Qed.
 (* So contraction commutes with the map. *)
 Theorem contraction_map chosen D G k l : contraction cell chosen D = Some (G, k, l) -> all_settled k ->
   contraction cell chosen (map_ctx m D) = Some (map_ctx m G, map_sub m k, l).
-Proof. apply (contraction_commutes m (proj1 (map_vars m to_coherence)) (map_ty_vars m to_coherence) solid settled settled_before map_refl). Qed.
+Proof.
+  apply (contraction_commutes m (proj1 (map_vars m to_coherence)) (map_ty_vars m to_coherence) solid settled settled_before (fun _ => True) (fun _ _ _ => I) (fun _ _ _ _ => I)); [|intros _].
+  - intros B u _. apply map_refl.
+  - exact I.
+Qed.
 
 Lemma map_arrow_of B a b c : settled (arrow_of cell B a b c) -> map_tm m (arrow_of cell B a b c) = arrow_of cell (map_ty m B) (map_tm m a) (map_tm m b) (map_tm m c).
 Proof.

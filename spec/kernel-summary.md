@@ -214,13 +214,13 @@ Derived (ch. 6 §6.8): (E′), f fully faithful with s : Core(B) → P and f s �
 
 ## 7. Fibrations and descent (ch. 9 §9.2)
 
-**Fibrations are data, not types.** For p : E → X, the lax comma is T E := E ×_X [⟦D¹⟧, X], with cod : T E → X, η : E → T E (identities), and ρ : 1 ⇒ η ∘ α, the image under Tα of the connection square, corrected by a. These are limit terms (§6). **Fib(X)** is notation for the context
+**Fibrations are data, not types.** For p : E → X, the lax comma is T E := E ×_X [⟦D¹⟧, X], with cod : T E → X and η : E → T E (identities). These are limit terms (§6). **Fib(X)** is notation for the context
 ```
-E : ⋆,  p : E → X,  α : T E → E,  o : p ∘ α ≡ cod,  a : α ∘ η ≡ 1_E,  t : p ▹ a ≡ (o ▹ η) · β,  i : Inv(α · ρ)
+E : ⋆,  p : E → X,  α : T E → E,  o : p ∘ α ≡ cod,  u : 1_{TE} ⇒ η ∘ α,  v : u lies over X,  i₁ : Inv(u ▹ η),  i₂ : Inv(α ▹ u)
 ```
-with β : cod ∘ η ≡ p the cell of the cotensor. Fib(X) is a property of (E, p): any two elements are joined. A **map of fibrations** F → F′ over b : X → X′ is h : E → E′, s : p′ ∘ h ≡ b ∘ p, and an element of Inv of the canonical comparison α′ ∘ T_b h ⇒ h ∘ α. Nothing in this paragraph is a rule. Transport along a lax cell, base change, composites, the free fibration T Y and directed path induction are terms built from it (§11, "Transport and fibrations"; `notes/descent-from-algebras.md` §2).
+with v : (cod ▹ u) · (β ▹ α) · o ≡ 1_cod and β : cod ∘ η ≡ p the cell of the cotensor. So α is a left adjoint of η over X with unit u. The counit a : α ∘ η ≡ 1_E is the inverse of the E-component of u ▹ η, and both triangles follow: one by that choice, the other because (α ▹ u) ; (a ▹ α) is an invertible idempotent (`notes/fib-as-adjunction.md`). No connection is used. Fib(X) is a property of (E, p): a unit of a left adjoint over X is unique, and i₁, i₂ are properties. (A telescope with a, u and both triangles as entries is not a property: over X = ⊤ with E = B²ℤ, the second triangle has ℤ values.) A **map of fibrations** F → F′ over b : X → X′ is h : E → E′, s : p′ ∘ h ≡ b ∘ p, and an element of Inv of the canonical comparison α′ ∘ T_b h ⇒ h ∘ α. Nothing in this paragraph is a rule. Transport along a lax cell, base change, composites, the free fibration T Y and directed path induction are terms built from it (§11, "Transport and fibrations"; `notes/descent-from-algebras.md` §2).
 
-**Variance.** The definition above is the *cocartesian* one, Fib = Fib^+. The *cartesian* one, Fib^−, has T E := X ↓ p, with dom in place of cod, ρ : η ∘ α ⇒ 1, and the comparison of a map of fibrations in the other direction. The sign v ∈ {+, −} is a parameter of descent.
+**Variance.** The definition above is the *cocartesian* one, Fib = Fib^+. The *cartesian* one, Fib^−, has T E := X ↓ p, with dom in place of cod, u : η ∘ α ⇒ 1 (α a right adjoint of η), and the comparison of a map of fibrations in the other direction. The sign v ∈ {+, −} is a parameter of descent.
 
 **Descent: two operation symbols** (§5), (DESC), which glues fibrations, and (DESC-maps), which compares their map objects, each read at the type T of its gluing cell and at a variance v. Neither is the universal property of a former. They are assumptions, and they give ΩS¹ ≃ ℤ, disjoint and stable coproducts, effective quotients, gluing of families and the Grothendieck construction over graphs (`notes/descent-and-what-it-gives.md`). Their arities are fixed finite contexts. For T one of → and ≡, S_T := B ⊔^T_A C is the colimit (§6) that glues B and C along one cell c : ι_B ∘ j ⇒ ι_C ∘ k of type T between maps A → S_T: the pseudo pushout at T = ≡ and the lax pushout at T = →. The Gray cylinder S ⊗ ⟦D¹⟧ is the lax pushout of S = S = S.
 ```
@@ -239,7 +239,7 @@ with β : cod ∘ η ≡ p the cell of the cotensor. Fib(X) is a property of (E,
   Map_Y(G, G′)  :=  ∀( m : (W, E ▸ E′),   s : m ; p′ ≡ pr ; p )                                   maps over Y
   Fib(G, G′)    :=  ∀( m : (W, E ▸ E′),   s : m ; p′ ≡ pr ; p,   c′ : α′ ∘ Tm ≡ m ∘ (W ⊗ α),   r : |c′| ≡ c_m )
   ```
-  with Tm := (m, pr) : W ⊗ T E → T E′ and c_m := α′ · Tm · ρ. The entries c′, r are Inv(c_m) as ≡-entries, as in Fib(X), so Fib(G, G′) → Map_Y(G, G′) is monic. A W-point of Fib(G, G′) is a map of fibrations at W = ⊤ and a k-cell between such maps at W = ⟦Dᵏ⟧.
+  with Tm := (m, pr) : W ⊗ T E → T E′ and c_m := α′ · Tm · u. The entries c′, r are Inv(c_m) as ≡-entries, as in Fib(X), so Fib(G, G′) → Map_Y(G, G′) is monic. A W-point of Fib(G, G′) is a map of fibrations at W = ⊤ and a k-cell between such maps at W = ⟦Dᵏ⟧.
   ```
   (DESC-maps)  arity:  T, v, A, B, C, j, k as in (DESC),  F, F′ : Fib^v(S_T)
                type:   Inv( Fib(F, F′)  →  Fib(F_B, F′_B) ×_P Fib(F_C, F′_C) ),      with F_B := ι_B*F and so on

@@ -492,7 +492,7 @@ conditions = [
 
 [[rule]]
 name = "DESC"
-read = "dc50bdafa077"
+read = "7f431b4825f0"
 proof = "notes/descent-and-what-it-gives.md"
 proves = "**(DESC) Gluing along a cell of type T**, for T one of → and ≡."
 conditions = [

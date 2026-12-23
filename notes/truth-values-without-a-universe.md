@@ -10,6 +10,7 @@ An **ω-poset** is a poset with suprema of increasing sequences, as an operation
 2. **The same question for categories of any height** (§2a, Theorem 3). D holds iff every (∞,1)-category with colimits of sequences is a groupoid. So one (∞,1)-category with colimits of sequences and one arrow that is not invertible gives ¬D, and with it 0 ≢ 1 in R. No other colimits and no truncation are asked. §2 is an earlier, weaker form with a different proof.
 3. **What a countermodel must avoid** (§3). If D holds somewhere, then there WLPO is false, so LPO too, and there is no subobject classifier and no set of covers of ℕ that refine all others. Passing to objects with a group action, or to sheaves on a connected and locally connected space or site, cannot produce it from a base where ¬D holds.
 4. **Whether the kernel proves ¬D is open.** I tried the constructions the kernel has besides sets (§4). Each stops at the same place: a sequence of objects that exist merely has to be lifted to codes.
+5. **The averaging form of 0 ≢ 1** (§4a, from the second answer) holds. It is equivalent to a complete premetric space with a short path between two different points (Proposition 5). Nothing made from ℕ and Bool by limits alone can be such a space, or a non-discrete ω-poset, unless WLPO holds (Proposition 6). So a construction has to use a quotient or a truncation, where sequences have to be lifted.
 
 ## 1. Reading of the answer
 
@@ -125,9 +126,52 @@ So a countermodel must fail countable choice in an essential way, and not have, 
 
 **What is common to them.** Where equality of codes is a negative condition (a ∀ of decidable ones), as in products and last structures, a join is not computed. Where it contains an ∃, it comes from a quotient, and a sequence does not lift.
 
+## 4a. The averaging form (second answer)
+
+*A reading of `conjectures/outbox/truth-values-from-initial-algebras-averages.md`, 2026-12-23, and two additions. Propositions 5 and 6 are **unread**.*
+
+**The note on averages holds.** 0 ≢ 1 in R iff there are a rational vector space G, a symmetric convex B ⊂ G, an e ≠ 0 in B, and M : B^ℕ → B with 2M(x) = x₀ + M(Sx) and M(x/2) = M(x)/2.
+- *Separation.* For xₙ = 2ⁿv the two laws give 2M(x) = M(Sx) and 2M(x) = v + M(Sx). So v = 0.
+- *Completeness.* The formula L = a(tₙ) + 3tₙ M(Sⁿx) follows from the shift law, as 3tₙ M(Sⁿx) = (3tₙ/2) xₙ + 3tₙ₊₁ M(Sⁿ⁺¹x). The error is in (δ + 4tₙ)B, so the tolerance is the strict one.
+- *Back.* This uses the ring and the order of R from Theorem 38a, whose proof does not use 0 ≢ 1.
+- *In the kernel.* B^ℕ is a last structure, membership in rB is v/r ∈ B, and "merely" is used only in the definition of closeness. Nothing else is needed.
+
+**A form with less structure.** The vector space is not needed.
+
+> **Proposition 5.** 0 ≢ 1 in R iff there is a separated complete premetric space X with a short map γ : ℚ ∩ [0, 1] → X and γ(0) ≢ γ(1).
+
+*Proof.* For "only if" take X = R. For "if", q ↦ γ(max(0, min(q, 1))) is short, so it extends to a map R → X, which sends rat 0 and rat 1 to γ(0) and γ(1). ∎
+
+This is for R what "every ω-poset is discrete" is for Σ. Such an X comes from an ω-poset that is not discrete (§1.1). I do not know the converse, so R may be the easier of the two.
+
+**What stops a construction without quotients.** WLPO says that a sequence in Bool is constantly 0 or is not. Call a set X *separated by tests* if x ≡ y as soon as f(x) ≡ f(y) for all f : X → Bool. Sub-objects and products of such sets are again such, and so are function objects into them. So all limits, hence last structures made from ℕ, Bool and each other as limits, are such.
+
+> **Proposition 6.** Suppose one of these:
+> 1. an ω-poset X has x ≤ y and a map f : X → Bool with f(x) ≢ f(y);
+> 2. (G, B, M, e) is as above, and a map f : B → Bool has f(0) ≢ f(e).
+>
+> Then WLPO holds.
+
+*Proof.* Let α : ℕ → Bool.
+1. Let sₙ be y if α has a 1 before n, and x otherwise. If α has a 1, the supremum is y. If α is constantly 0, it is x. So f of the supremum decides whether α is constantly 0.
+2. First, M(e, e, …) = e and M(0, 0, …) = 0, by the shift law: 2M(e, e, …) = e + M(e, e, …), and in the same way for 0. Say f(0) = 0 and f(e) = 1. Bisect the interval from 0 to e. This gives digits dₖ in {0, 1}, with lₙ = Σ_{k<n} dₖ 2^{−k−1} and uₙ = lₙ + 2⁻ⁿ, so that f(lₙe) = 0 and f(uₙe) = 1 for all n. Put c := M(d₀e, d₁e, …), in B.
+   - *If f(c) = 0,* let d′ be d up to the first 1 of α and constantly 1 from there on. If the first 1 is at n, the shift law n times gives M(d′e) = lₙe + 2⁻ⁿe = uₙe, where f is 1. If α is constantly 0, then M(d′e) = c, where f is 0.
+   - *If f(c) = 1,* use 0 in place of 1 from there on. This gives lₙe, where f is 0, or c, where f is 1.
+
+   In both cases f(M(d′e)) decides whether α is constantly 0. ∎
+
+> **Corollary 7.** If WLPO is false, every ω-poset that is separated by tests is discrete, and no (G, B, M, e) has B separated by tests.
+
+*Proof.* If f(x) ≢ f(y) for one f then WLPO, by Proposition 6. So f(x) ≡ f(y) for all f, since equality in Bool is decidable, and x ≡ y. The same holds for 0 and e. ∎
+
+*Conversely,* WLPO gives an ω-poset that is separated by tests and not discrete (§4, third row), and so 0 ≢ 1. So **a construction with limits alone, from ℕ and Bool, gives exactly WLPO.** The kernel does not refute that WLPO is false, so B has to contain a quotient or a truncation in an essential way.
+
+*With a quotient.* Take the bounded rational sequences, two being equal when their sums Σ 2^{−k−1}xₖ are. The relation is a condition for all n, so it is negative. The quotient has all laws except that M is defined only on sequences that lift to representatives. This is the gap of §4 again. That such lifts can fail is known: the quotient of Cauchy sequences of rationals need not be Cauchy complete (Lubarsky, *On the Cauchy completeness of the constructive Cauchy reals*, arXiv:1510.00639). The free such algebra is R itself, where the question is whether it collapses.
+
 ## 5. Items
 
 | Item | Owner |
 |---|---|
 | ¬D, or a model of the first structures where D holds. For researchers: `conjectures/outbox/truth-values-from-initial-algebras.md` | this note's author |
+| A reading of Propositions 5 and 6 (§4a) | asked of the coordinator |
 | Theorem 1 for (∞,1)-categories | done, §2a |

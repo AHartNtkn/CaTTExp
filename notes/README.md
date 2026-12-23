@@ -49,6 +49,7 @@ The notes in this folder are **live**: the spec, a proof we rely on, the checker
 - [coh1-and-clock.md](coh1-and-clock.md): (S-coh₁) and `clock` derived from certificates and (CYL-ind) (E32; argued, unchecked).
 - [dj-from-transport.md](dj-from-transport.md): directed J at every level from (tr-lift) and (tr-cc), without coinduction on homs (S95, S58; checked, with Lemma N).
 - [sheet-as-one-design.md](sheet-as-one-design.md): the sheet read as one design: three kinds of rule, what is a case of what, and the excuse for each exception
+- [cells-of-structures.md](cells-of-structures.md): the lax square (S113): a model without it, and (lift) for cells between structures as the repair
 - [invertible-cells-by-coherence.md](invertible-cells-by-coherence.md): one coherence rule over contexts with invertible cells, in place of refl, ind, comp, path and the witnesses; first pass over the rest of the kernel (S105; argued, unchecked; examples run by `tools/contractible-contexts/`).
 - [pointwise-kan-extension.md](pointwise-kan-extension.md): the pointwise formula for Kan extensions into an object, for every target: a marked colimit, which is a last structure; and that a family representable at each object is representable (S114, unchecked).
 - [wanted-results.md](wanted-results.md): **the results we want to prove, each with the rules its proof uses, the proof and its reader; and the same table by rule** (S106).

@@ -397,6 +397,8 @@ pub struct Store {
     pub strip_ev: bool,
     /// some evidence node exists (else strip_ev is the identity)
     pub any_ev: bool,
+    /// experimental (cohinv.rs): a mixed head's contraction h₀ and kept positions
+    pub mixed: HashMap<HeadId, (HeadId, Vec<usize>)>,
 }
 
 impl Store {
@@ -418,6 +420,7 @@ impl Store {
             opqs: vec![],
             strip_ev: false,
             any_ev: false,
+            mixed: HashMap::new(),
         }
     }
     /// Record a naming of a closed context (the first one is for display).

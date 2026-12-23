@@ -1,0 +1,527 @@
+//! Experimental (local branch cohinv-local): invertible cells by one
+//! coherence rule (notes/invertible-cells-by-coherence.md §2). A head whose
+//! context or type has ≡ is checked by *contraction*: each entry
+//! c : u ≡ y (or y ≡ u), y a variable that u does not mention, is removed
+//! with y := u, c := refl_u. The contracted type is read in 𝔉(Θ₀): a term
+//! of type ≡ has the value of an identity, and a coherence over a mixed
+//! context the value of its contraction. Then the present side condition is
+//! asked of (Θ₀, A₀); for a type t ≡ u only its coherence case counts.
+//! Only the usual case Γ₀ = Θ, ρ = id, and only step (E), are here.
+
+use crate::check::{Checker, HeadInfo};
+use crate::syntax::*;
+use std::collections::HashMap;
+
+type R<T> = Result<T, String>;
+
+/// The contraction of a mixed head: its pure head h₀ over Θ₀, and for each
+/// entry of Θ₀ the position in the mixed context it came from.
+#[derive(Clone, Debug)]
+pub struct Contracted {
+    pub h0: HeadId,
+    pub keep: Vec<usize>,
+}
+
+impl Checker {
+    pub fn is_mixed_head(&mut self, h: HeadId) -> bool {
+        let hd = self.st.heads.get(h).clone();
+        let es = self.st.ctxs.get(hd.ctx).clone();
+        let mut seen = std::collections::HashSet::new();
+        es.iter().any(|e| self.ty_has_eqv(e.ty, &mut seen)) || self.ty_has_eqv(hd.ty, &mut seen)
+    }
+
+    fn ty_has_eqv(&mut self, t: TyId, seen: &mut std::collections::HashSet<TmId>) -> bool {
+        match self.st.tyd(t).clone() {
+            Ty::Star | Ty::Multi(..) => false,
+            Ty::Eqv(..) => true,
+            Ty::Arr(b, s, u) => self.ty_has_eqv(b, seen) || self.tm_has_eqv(s, seen) || self.tm_has_eqv(u, seen),
+        }
+    }
+
+    fn tm_has_eqv(&mut self, t: TmId, seen: &mut std::collections::HashSet<TmId>) -> bool {
+        if !seen.insert(t) {
+            return false;
+        }
+        match self.st.tmd(t).clone() {
+            Tm::Coh(h, s) => {
+                if self.is_mixed_head(h) {
+                    return true;
+                }
+                s.iter().any(|&x| self.tm_has_eqv(x, seen))
+            }
+            Tm::Refl(_) | Tm::EqInd(..) | Tm::Path(..) => true,
+            _ => false,
+        }
+    }
+
+    /// The value in 𝔉(Θ₀) of a term over the contracted context.
+    pub fn eqv_value(&mut self, t: TmId) -> R<TmId> {
+        if let Some(&v) = self.value_memo.get(&t) {
+            return Ok(v);
+        }
+        let r = match self.st.tmd(t).clone() {
+            Tm::Coh(h, s) => {
+                let ty = self.infer(t)?;
+                if let Ty::Eqv(_, a, _) = self.st.tyd(ty).clone() {
+                    // a cell of type ≡ is an identity in 𝔉
+                    let va = self.eqv_value(a)?;
+                    self.id(va)?
+                } else if self.is_mixed_head(h) {
+                    let c = self.contract_head(h)?;
+                    let mut s0 = vec![];
+                    for &i in &c.keep {
+                        s0.push(self.eqv_value(s[i])?);
+                    }
+                    self.st.tm(Tm::Coh(c.h0, s0))
+                } else {
+                    let mut s0 = vec![];
+                    for &x in &s {
+                        s0.push(self.eqv_value(x)?);
+                    }
+                    self.st.tm(Tm::Coh(h, s0))
+                }
+            }
+            Tm::Var(_) => {
+                let ty = self.infer(t)?;
+                if let Ty::Eqv(..) = self.st.tyd(ty) {
+                    return Err(format!("{}: a variable of type ≡ is left after contraction", self.pp(t)));
+                }
+                t
+            }
+            Tm::Refl(a) => {
+                let va = self.eqv_value(a)?;
+                self.id(va)?
+            }
+            Tm::EqInd(..) | Tm::Path(..) => return Err("ind and path are not part of this rule".into()),
+            _ => t,
+        };
+        self.value_memo.insert(t, r);
+        Ok(r)
+    }
+
+    pub fn eqv_value_ty(&mut self, t: TyId) -> R<TyId> {
+        match self.st.tyd(t).clone() {
+            Ty::Star => Ok(t),
+            Ty::Multi(..) => Err("multimap types are not in this slice".into()),
+            Ty::Arr(b, s, u) | Ty::Eqv(b, s, u) => {
+                let b2 = self.eqv_value_ty(b)?;
+                let s2 = self.eqv_value(s)?;
+                let u2 = self.eqv_value(u)?;
+                Ok(self.st.arr(b2, s2, u2))
+            }
+        }
+    }
+
+    /// Contract a mixed head by steps (E), and build its pure head h₀.
+    pub fn contract_head(&mut self, h: HeadId) -> R<Contracted> {
+        if let Some(c) = self.contracted.get(&h) {
+            return Ok(c.clone());
+        }
+        let hd = self.st.heads.get(h).clone();
+        let es = self.st.ctxs.get(hd.ctx).clone();
+        let gens = self.head_gens_pub(h);
+        let n = es.len();
+        let vids: Vec<VarId> = gens.iter().map(|&g| match self.st.tmd(g) { Tm::Var(v) => *v, _ => unreachable!() }).collect();
+        let mut alive = vec![true; n];
+        let mut sub: HashMap<VarId, TmId> = HashMap::new();
+        loop {
+            let mut step = None;
+            for j in 0..n {
+                if !alive[j] {
+                    continue;
+                }
+                let ty = self.st.inst_ty(es[j].ty, &gens);
+                let mut memo = HashMap::new();
+                let ty = self.st.subst_ty(ty, &sub, &mut memo);
+                if let Ty::Eqv(_, a, b) = self.st.tyd(ty).clone() {
+                    for (u, y) in [(a, b), (b, a)] {
+                        if let Tm::Var(yv) = self.st.tmd(y).clone() {
+                            if let Some(i) = vids.iter().position(|&v| v == yv) {
+                                // "u does not depend on y", transitively: no
+                                // variable of u or B depends on y, and c is not in u or B
+                                let mut dep = vec![false; n];
+                                dep[i] = true;
+                                for k in 0..n {
+                                    if k == i || !alive[k] { continue; }
+                                    let tk = self.st.inst_ty(es[k].ty, &gens);
+                                    let mut memo = HashMap::new();
+                                    let tk = self.st.subst_ty(tk, &sub, &mut memo);
+                                    let mut vs = vec![];
+                                    self.st.vars_in_ty(tk, &mut vs);
+                                    if vs.iter().any(|v| vids.iter().position(|w| w == v).map_or(false, |p| dep[p])) {
+                                        dep[k] = true;
+                                    }
+                                }
+                                let tyj = self.st.inst_ty(es[j].ty, &gens);
+                                let mut memo = HashMap::new();
+                                let tyj = self.st.subst_ty(tyj, &sub, &mut memo);
+                                let bty = match self.st.tyd(tyj).clone() { Ty::Eqv(b, _, _) => b, _ => unreachable!() };
+                                let mut vs = vec![];
+                                self.st.vars_in(u, &mut vs);
+                                self.st.vars_in_ty(bty, &mut vs);
+                                let bad = vs.iter().any(|v| *v == vids[j] || vids.iter().position(|w| w == v).map_or(false, |p| dep[p]));
+                                if alive[i] && i < j && !bad {
+                                    step = Some((i, j, u));
+                                    break;
+                                }
+                            }
+                        }
+                    }
+                    if step.is_some() {
+                        break;
+                    }
+                }
+            }
+            let Some((i, j, u)) = step else { break };
+            // y := u, c := refl_u
+            let mut memo = HashMap::new();
+            let u = self.st.subst_tm(u, &sub, &mut memo);
+            let mut s1: HashMap<VarId, TmId> = HashMap::new();
+            s1.insert(vids[i], u);
+            for v in sub.values_mut() {
+                let mut m = HashMap::new();
+                *v = self.st.subst_tm(*v, &s1, &mut m);
+            }
+            sub.insert(vids[i], u);
+            let r = self.st.tm(Tm::Refl(u));
+            sub.insert(vids[j], r);
+            alive[i] = false;
+            alive[j] = false;
+        }
+        // Θ₀: the entries left, with their types read in 𝔉
+        let keep: Vec<usize> = (0..n).filter(|&j| alive[j]).collect();
+        let mut lv: HashMap<VarId, TmId> = HashMap::new();
+        let mut es0 = vec![];
+        for (k, &j) in keep.iter().enumerate() {
+            let ty = self.st.inst_ty(es[j].ty, &gens);
+            let mut memo = HashMap::new();
+            let ty = self.st.subst_ty(ty, &sub, &mut memo);
+            if let Ty::Eqv(..) = self.st.tyd(ty) {
+                return Err(format!("entry {} of type ≡ cannot be contracted (its end is not a free variable)", j));
+            }
+            let mut memo = HashMap::new();
+            let lty = self.st.subst_ty(ty, &lv, &mut memo);
+            es0.push(Entry { ty: lty, marks: es[j].marks });
+            let l = self.st.lvl(k as u32);
+            lv.insert(vids[j], l);
+        }
+        let ty = self.st.inst_ty(hd.ty, &gens);
+        let mut memo = HashMap::new();
+        let ty = self.st.subst_ty(ty, &sub, &mut memo);
+        // the type as an arrow type for SC; ≡ inside is read by SC itself
+        let ty = match self.st.tyd(ty).clone() {
+            Ty::Eqv(b, x, y) => self.st.arr(b, x, y),
+            _ => ty,
+        };
+        let mut memo = HashMap::new();
+        let ty0 = self.st.subst_ty(ty, &lv, &mut memo);
+        let c0 = self.st.ctxs.intern(es0);
+        let h0 = self.st.heads.intern(Head { ctx: c0, ty: ty0 });
+        if let Some(nm) = self.st.head_names.get(&h).cloned() {
+            self.st.head_names.entry(h0).or_insert(format!("{}₀", nm));
+        }
+        let c = Contracted { h0, keep };
+        self.st.mixed.insert(h, (h0, c.keep.clone()));
+        self.contracted.insert(h, c.clone());
+        Ok(c)
+    }
+
+    /// (coh) over a mixed context: contract, then the side condition on
+    /// (Θ₀, A₀); for a type ≡ only the coherence case.
+    pub fn check_mixed_head(&mut self, h: HeadId) -> R<HeadInfo> {
+        let hd = self.st.heads.get(h).clone();
+        let gens = self.head_gens_pub(h);
+        let ty = self.st.inst_ty(hd.ty, &gens);
+        self.check_ty(ty)?;
+        let eqv = matches!(self.st.tyd(hd.ty), Ty::Eqv(..));
+        if matches!(self.st.tyd(ty), Ty::Star) {
+            return Err("a coherence's type must be a cell type".into());
+        }
+        let c = self.contract_head(h)?;
+        // at objects, the coherence case of x → x over the point (the
+        // checker's SC files 1-cells under the operation case)
+        let h0 = self.st.heads.get(c.h0).clone();
+        if eqv {
+            if let Ty::Arr(b, t0, u0) = self.st.tyd(h0.ty).clone() {
+                if b == self.st.star {
+                    let es0 = self.st.ctxs.get(h0.ctx).clone();
+                    if t0 == u0 && es0.len() == 1 {
+                        let info = HeadInfo { coh_case: true };
+                        self.heads.insert(h, info);
+                        return Ok(info);
+                    }
+                    return Err("after contraction the type is not x ≡ x over a point".into());
+                }
+            }
+        }
+        self.plain_heads.insert(c.h0);
+        let info = self.check_head(c.h0).map_err(|e| format!("after contraction: {}", e))?;
+        if eqv && !info.coh_case {
+            return Err("after contraction the type is accepted by the operation case only; a type ≡ needs the coherence case".into());
+        }
+        let info = HeadInfo { coh_case: eqv || info.coh_case };
+        self.heads.insert(h, info);
+        Ok(info)
+    }
+}
+
+impl Checker {
+    /// |c| := coh over (x, y, c : x ≡ y) at x → y, at the dimension of B
+    pub fn coh_abs(&mut self, c: TmId) -> R<TmId> {
+        let tc = self.infer(c)?;
+        let (b, x, y) = match self.st.tyd(tc).clone() {
+            Ty::Eqv(b, x, y) => (b, x, y),
+            _ => return Err("|c|: not a cell of type ≡".into()),
+        };
+        let k = self.st.ty_dim(b);
+        let name: &'static str = Box::leak(format!("abs{}", k).into_boxed_str());
+        let h = match self.canon.get(name) {
+            Some(&h) => h,
+            None => {
+                let mut es = self.sphere(k);
+                let tk = self.kcell_ty(k);
+                let (a, bb) = (self.st.lvl(2 * k), self.st.lvl(2 * k + 1));
+                let e = self.st.ty(Ty::Eqv(tk, a, bb));
+                es.push(Entry { ty: tk, marks: Marks::default() });
+                es.push(Entry { ty: tk, marks: Marks::default() });
+                es.push(Entry { ty: e, marks: Marks::default() });
+                let ty = self.st.arr(tk, a, bb);
+                let h = self.mk_head(es, ty, "abs");
+                self.canon.insert(name, h);
+                h
+            }
+        };
+        let mut sig = self.sphere_args(b);
+        sig.extend([x, y, c]);
+        let t = self.st.tm(Tm::Coh(h, sig));
+        self.infer(t)?;
+        Ok(t)
+    }
+
+    /// Inv(t) under the coherence rule: the case split of the mark judgment,
+    /// each case one coherence over a mixed context.
+    pub fn inv_coh(&mut self, t: TmId) -> R<(TmId, TmId)> {
+        if self.st.tms.len() > self.eqv_budget {
+            return Err("over the audit's node budget".into());
+        }
+        if let Some(&r) = self.invcoh_memo.get(&t) {
+            return Ok(r);
+        }
+        let r = self.inv_coh_raw(t);
+        if let Ok(x) = r {
+            self.invcoh_memo.insert(t, x);
+        }
+        r
+    }
+
+    /// fresh entries c, d : |c| ≡ t for a cell whose Inv is given
+    fn given_entries(&mut self, t: TmId) -> R<(TmId, TmId)> {
+        let tt = self.infer(t)?;
+        let (b, x, y) = self.arr_parts(tt, "Inv")?;
+        let ct = self.st.ty(Ty::Eqv(b, x, y));
+        let cv = self.st.fresh_var("c_given", ct, Marks::default());
+        let c = self.st.var(cv);
+        let ac = self.coh_abs(c)?;
+        let dt = self.st.ty(Ty::Eqv(tt, ac, t));
+        let dv = self.st.fresh_var("d_given", dt, Marks::default());
+        let d = self.st.var(dv);
+        Ok((c, d))
+    }
+
+    fn inv_coh_raw(&mut self, t: TmId) -> R<(TmId, TmId)> {
+        match self.st.tmd(t).clone() {
+            Tm::Var(v) => {
+                if !self.st.vars[v as usize].marks.inv {
+                    return Err("var: not marked inv".into());
+                }
+                if let Some(&el) = self.inv_hyp2.get(&v) {
+                    return Ok(el);
+                }
+                let tt = self.infer(t)?;
+                let (b, x, y) = self.arr_parts(tt, "Inv")?;
+                let ct = self.st.ty(Ty::Eqv(b, x, y));
+                let name = self.st.vars[v as usize].name.clone();
+                let cv = self.st.fresh_var(&format!("c_{}", name), ct, Marks::default());
+                let c = self.st.var(cv);
+                let ac = self.coh_abs(c)?;
+                let dt = self.st.ty(Ty::Eqv(tt, ac, t));
+                let dv = self.st.fresh_var(&format!("d_{}", name), dt, Marks::default());
+                let d = self.st.var(dv);
+                self.inv_hyp2.insert(v, (c, d));
+                Ok((c, d))
+            }
+            Tm::Coh(h, sig) => {
+                if self.is_mixed_head(h) {
+                    return Err("a coherence over a mixed context of arrow type (not in the audit)".into());
+                }
+                let info = self.check_head(h)?;
+                let hd = self.st.heads.get(h).clone();
+                let es = self.st.ctxs.get(hd.ctx).clone();
+                let n = es.len();
+                // the invertible top cells of the result's dimension
+                let mut tops = vec![];
+                if !info.coh_case {
+                    let mut used = vec![false; n];
+                    for e in &es {
+                        let mut memo = HashMap::new();
+                        let mut ls = vec![];
+                        self.st.map_ty(e.ty, 0, &mut |_, nd, _| {
+                            if let Tm::Lvl(i) = nd {
+                                ls.push(*i);
+                            }
+                            None
+                        }, &mut memo);
+                        for i in ls {
+                            if (i as usize) < n {
+                                used[i as usize] = true;
+                            }
+                        }
+                    }
+                    let dim = self.st.ty_dim(hd.ty);
+                    let mut all = vec![];
+                    for i in 0..n {
+                        if !used[i] && self.st.ty_dim(es[i].ty) >= 1 {
+                            if let Ok(el) = self.inv_coh(sig[i]) {
+                                all.push((i, el));
+                            }
+                        }
+                    }
+                    if all.is_empty() {
+                        return Err("op case with no invertible top cell".into());
+                    }
+                    // first the invertible top cells of the result's
+                    // dimension; then every invertible locally maximal cell
+                    let same: Vec<_> = all.iter().copied().filter(|(i, _)| self.st.ty_dim(es[*i].ty) == dim).collect();
+                    if !same.is_empty() && same.len() < all.len() {
+                        if let Ok(r) = self.inv_coh_with(t, h, &sig, &es, &same) {
+                            return Ok(r);
+                        }
+                    }
+                    tops = all;
+                }
+                self.inv_coh_with(t, h, &sig, &es, &tops)
+            }
+            // §5
+
+            // §5: comparison cells and lifts are operations of type ≡, and
+            // x⁻¹ is |c⁻¹|: each supplies its element of Inv directly, so
+            // the audit takes it as given (fresh entries, as a hypothesis)
+            _ if self.eqv_cmp_cell_pub(t) || matches!(self.st.tmd(t), Tm::Cm(Cmp::Lift, ..) | Tm::Des(..)) => self.given_entries(t),
+            Tm::Opq(..) => Err("an opaque head".into()),
+            Tm::Des(..) => Err("an inverse projection (gone)".into()),
+            Tm::Ev(..) => Err("evidence (gone)".into()),
+            n => Err(format!("another former: {}", format!("{:?}", n).split(|c: char| !c.is_alphanumeric()).next().unwrap_or(""))),
+        }
+    }
+
+
+    fn inv_coh_with(&mut self, _t: TmId, h: HeadId, sig: &[TmId], es: &[Entry], tops: &[(usize, (TmId, TmId))]) -> R<(TmId, TmId)> {
+        let hd = self.st.heads.get(h).clone();
+        let n = es.len();
+                // Δ: h's context, and c_i, d_i for each invertible top cell
+                let mut es2 = es.to_vec();
+                let mut sig2 = sig.to_vec();
+                for &(i, (c, d)) in tops {
+                    let (b, gs, gt) = match self.st.tyd(es[i].ty).clone() {
+                        Ty::Arr(b, a, bb) => (b, a, bb),
+                        _ => return Err("a top cell that is not an arrow".into()),
+                    };
+                    let ce = self.st.ty(Ty::Eqv(b, gs, gt));
+                    let ci = self.st.lvl(es2.len() as u32);
+                    es2.push(Entry { ty: ce, marks: Marks::default() });
+                    // |c_i| over the closed context
+                    let k = self.st.ty_dim(b);
+                    self.coh_abs_head(k)?;
+                    let ha = self.canon[&*Box::leak(format!("abs{}", k).into_boxed_str())];
+                    let mut sa = self.sphere_args(b);
+                    sa.extend([gs, gt, ci]);
+                    let ab = self.st.tm(Tm::Coh(ha, sa));
+                    let xi = self.st.lvl(i as u32);
+                    let de = self.st.ty(Ty::Eqv(es[i].ty, ab, xi));
+                    es2.push(Entry { ty: de, marks: Marks::default() });
+                    sig2.push(c);
+                    sig2.push(d);
+                }
+                let ctx2 = self.st.ctxs.intern(es2.clone());
+                if let Some(nm) = self.st.ctx_names.get(&hd.ctx).cloned() {
+                    let mut nm = nm;
+                    for &(i, _) in tops {
+                        let x = nm.get(i).cloned().unwrap_or_default();
+                        nm.push(format!("c_{}", x));
+                        nm.push(format!("d_{}", x));
+                    }
+                    self.st.ctx_names.entry(ctx2).or_insert(nm);
+                }
+                let (bh, s, u) = self.arr_parts(hd.ty, "Inv")?;
+                let cty = self.st.ty(Ty::Eqv(bh, s, u));
+                let hc = self.st.heads.intern(Head { ctx: ctx2, ty: cty });
+                self.check_head(hc).map_err(|e| format!("c: {}", e))?;
+                let ct = self.st.tm(Tm::Coh(hc, sig2.clone()));
+                self.infer(ct)?;
+                // d : |c| ≡ h[…] over the same context
+                let all: Vec<TmId> = (0..es2.len() as u32).map(|j| self.st.lvl(j)).collect();
+                let cl = self.st.tm(Tm::Coh(hc, all.clone()));
+                let k = self.st.ty_dim(bh);
+                self.coh_abs_head(k)?;
+                let ha = self.canon[&*Box::leak(format!("abs{}", k).into_boxed_str())];
+                let mut sa = self.sphere_args(bh);
+                sa.extend([s, u, cl]);
+                let ab = self.st.tm(Tm::Coh(ha, sa));
+                let hl = self.st.tm(Tm::Coh(h, all[..n].to_vec()));
+                let dty = self.st.ty(Ty::Eqv(hd.ty, ab, hl));
+                let hdd = self.st.heads.intern(Head { ctx: ctx2, ty: dty });
+                self.check_head(hdd).map_err(|e| format!("d: {}", e))?;
+                let dt = self.st.tm(Tm::Coh(hdd, sig2));
+                self.infer(dt)?;
+                Ok((ct, dt))
+    }
+
+    fn coh_abs_head(&mut self, k: u32) -> R<()> {
+        let name: &'static str = Box::leak(format!("abs{}", k).into_boxed_str());
+        if self.canon.contains_key(name) {
+            return Ok(());
+        }
+        let mut es = self.sphere(k);
+        let tk = self.kcell_ty(k);
+        let (a, bb) = (self.st.lvl(2 * k), self.st.lvl(2 * k + 1));
+        let e = self.st.ty(Ty::Eqv(tk, a, bb));
+        es.push(Entry { ty: tk, marks: Marks::default() });
+        es.push(Entry { ty: tk, marks: Marks::default() });
+        es.push(Entry { ty: e, marks: Marks::default() });
+        let ty = self.st.arr(tk, a, bb);
+        let h = self.mk_head(es, ty, "abs");
+        self.canon.insert(name, h);
+        Ok(())
+    }
+
+    /// Audit hook for the coherence rule.
+    pub fn cohinv_audit(&mut self, t: TmId) {
+        let Some(mut a) = self.cohinv_audit.take() else { return };
+        if self.eqv_cmp_cell_pub(t) || matches!(self.st.tmd(t), Tm::Cm(Cmp::Lift, ..) | Tm::Des(..)) {
+            self.cohinv_given += 1;
+            a.0 += 1;
+            self.cohinv_audit = Some(a);
+            return;
+        }
+        self.eqv_budget = self.st.tms.len() + 200_000;
+        let r = self.inv_coh(t);
+        self.eqv_budget = usize::MAX;
+        match r {
+            Ok((c, d)) => {
+                a.0 += 1;
+                let sz = crate::stats::dag_size(&self.st, c) + crate::stats::dag_size(&self.st, d);
+                a.3 = a.3.max(sz);
+                a.4 += sz as u64;
+            }
+            Err(e) => {
+                a.1 += 1;
+                if std::env::var("KCHECK_EQV_DEBUG").is_ok() {
+                    eprintln!("cohinv-audit: {}: {}", self.pp(t), e);
+                }
+                let key: String = e.chars().take(90).collect();
+                *a.2.entry(key).or_insert(0) += 1;
+            }
+        }
+        self.cohinv_audit = Some(a);
+    }
+}

@@ -418,7 +418,12 @@ impl Checker {
         self.eqv_budget = usize::MAX;
         let a = &mut a;
         match r {
-            Ok(_) => a.0 += 1,
+            Ok((c, d)) => {
+                a.0 += 1;
+                let sz = crate::stats::dag_size(&self.st, c) + crate::stats::dag_size(&self.st, d);
+                self.eqv_sizes.0 = self.eqv_sizes.0.max(sz);
+                self.eqv_sizes.1 += sz as u64;
+            }
             Err(e) => {
                 a.1 += 1;
                 if std::env::var("KCHECK_EQV_DEBUG").is_ok() {

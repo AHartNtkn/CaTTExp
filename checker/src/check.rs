@@ -54,6 +54,16 @@ pub struct Checker {
     pub mark_memo: HashMap<(TmId, MK), bool>,
     /// some ι of a Full/Sub object was inferred (enables the FULL/SUB-mark hooks)
     pub cm_used: bool,
+    /// experimental (cohinv.rs): contracted mixed heads, values in 𝔉
+    pub contracted: HashMap<HeadId, crate::cohinv::Contracted>,
+    pub value_memo: HashMap<TmId, TmId>,
+    pub plain_heads: std::collections::HashSet<HeadId>,
+    pub inv_hyp2: HashMap<VarId, (TmId, TmId)>,
+    pub eqv_sizes: (usize, u64),
+    pub cohinv_given: u64,
+    pub invcoh_memo: HashMap<TmId, (TmId, TmId)>,
+    /// (built, not built, reasons, largest dag, total dag)
+    pub cohinv_audit: Option<(u64, u64, HashMap<String, u64>, usize, u64)>,
     /// S101: the entries c_x, d_x of Inv(x) for a hypothesis x marked inv
     /// (three entries, rules note §1), made on first use
     pub inv_hyp: HashMap<VarId, (TmId, TmId)>,
@@ -117,6 +127,14 @@ impl Checker {
             ty_memo: HashMap::new(),
             mark_memo: HashMap::new(),
             cm_used: false,
+            contracted: HashMap::new(),
+            value_memo: HashMap::new(),
+            plain_heads: Default::default(),
+            inv_hyp2: HashMap::new(),
+            eqv_sizes: (0, 0),
+            cohinv_given: 0,
+            invcoh_memo: HashMap::new(),
+            cohinv_audit: None,
             inv_hyp: HashMap::new(),
             eqv_budget: usize::MAX,
             eqv_audit: None,
@@ -1156,6 +1174,9 @@ impl Checker {
             return Ok(*i);
         }
         let hd = self.st.heads.get(h).clone();
+        if !self.plain_heads.contains(&h) && self.is_mixed_head(h) {
+            return self.check_mixed_head(h);
+        }
         if self.slot_shaped(h) {
             return self.check_slot_head(h);
         }
@@ -1179,7 +1200,7 @@ impl Checker {
         }
         // review K-R2: a head's context and type are pure CaTT (levels and
         // coherences only), checked explicitly before the side condition
-        if !self.pure_head(h) {
+        if !self.plain_heads.contains(&h) && !self.pure_head(h) {
             return Err("a coherence's context and type may contain only its variables and coherences".into());
         }
         let case = self.gray.side(&self.st, h)?;
@@ -1493,6 +1514,9 @@ impl Checker {
         self.check_ty(ty).is_ok()
     }
 
+    pub fn head_gens_pub(&mut self, h: HeadId) -> Vec<TmId> {
+        self.head_gens(h)
+    }
     fn head_gens(&mut self, h: HeadId) -> Vec<TmId> {
         if let Some(g) = self.head_gens.get(&h) {
             return g.clone();
@@ -4066,6 +4090,9 @@ impl Checker {
         self.mark_memo.insert((t, k), r);
         if r && k == MK::Inv && self.eqv_audit.is_some() {
             self.eqv_audit_inv(t);
+        }
+        if r && k == MK::Inv && self.cohinv_audit.is_some() {
+            self.cohinv_audit(t);
         }
         Ok(r)
     }

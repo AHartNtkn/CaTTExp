@@ -57,9 +57,9 @@ pub struct Gray {
 
 fn ends_ty(st: &Store, a: TyId) -> Option<(TmId, TmId)> {
     match st.tyd(a) {
-        Ty::Multi(..) | Ty::Eqv(..) => None,
+        Ty::Multi(..) => None,
         Ty::Star => None,
-        Ty::Arr(b, s, t) => match st.tyd(*b) {
+        Ty::Arr(b, s, t) | Ty::Eqv(b, s, t) => match st.tyd(*b) {
             Ty::Star => Some((*s, *t)),
             _ => ends_ty(st, *b),
         },
@@ -247,7 +247,27 @@ impl Gray {
         }
         let r: TSet = match st.tmd(t).clone() {
             Tm::Lvl(v) => vec![vec![v]],
-            Tm::Coh(h, rho) => {
+            // experimental (cohinv.rs): refl and a cell of type ≡ are
+            // identities in 𝔉; a coherence over a mixed context has the
+            // value of its contraction
+            Tm::Refl(_) => vec![],
+            Tm::Coh(h, _) if matches!(st.tyd(st.heads.get(h).ty), Ty::Eqv(..)) => vec![],
+            Tm::Coh(h, rho) if st.mixed.contains_key(&h) => {
+                let (h0, keep) = st.mixed[&h].clone();
+                let rho0: Vec<TmId> = keep.iter().map(|&i| rho[i]).collect();
+                return self.top_coh(st, t, h0, rho0);
+            }
+            Tm::Coh(h, rho) => return self.top_coh(st, t, h, rho),
+            _ => return Err("only variables and coherences may occur in a coherence's type".into()),
+        };
+        let r = Rc::new(r);
+        self.tops.insert(t, r.clone());
+        Ok(r)
+    }
+
+    fn top_coh(&mut self, st: &Store, t: TmId, h: HeadId, rho: Vec<TmId>) -> Result<Rc<TSet>, String> {
+        let r: TSet = {
+            {
                 let hd = st.heads.get(h).clone();
                 let (base, s, u) = match st.tyd(hd.ty) {
                     Ty::Arr(a, s, u) => (*a, *s, *u),
@@ -286,7 +306,6 @@ impl Gray {
                     norm(out)
                 }
             }
-            _ => return Err("only variables and coherences may occur in a coherence's type".into()),
         };
         let r = Rc::new(r);
         self.tops.insert(t, r.clone());
@@ -295,7 +314,20 @@ impl Gray {
 
     fn supp_ty(&mut self, st: &Store, a: TyId) -> Result<TSet, String> {
         match st.tyv(a) {
-            Ty::Multi(..) | Ty::Eqv(..) => Err("multimap or ≡-type in a pasting problem".into()),
+            Ty::Multi(..) => Err("multimap type in a pasting problem".into()),
+            Ty::Eqv(b, x, y) => {
+                let ar = Ty::Arr(b, x, y);
+                let _ = ar;
+                match st.tyd(b) {
+                    Ty::Star => Ok(vec![]),
+                    _ => {
+                        let mut out = self.supp_ty(st, b)?;
+                        out.extend(self.top_s(st, x)?.iter().cloned());
+                        out.extend(self.top_s(st, y)?.iter().cloned());
+                        Ok(norm(out))
+                    }
+                }
+            }
             Ty::Star => Ok(vec![]),
             Ty::Arr(b, s, u) => match st.tyd(b) {
                 Ty::Star => Ok(vec![]),

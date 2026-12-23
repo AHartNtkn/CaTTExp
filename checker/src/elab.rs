@@ -1995,6 +1995,31 @@ impl Elab {
     fn match_lvl(&mut self, p: TyId, a: TyId, sig: &mut Vec<Option<TmId>>) -> R<()> {
         match (self.ck.st.tyd(p).clone(), self.ck.st.tyd(a).clone()) {
             (Ty::Star, Ty::Star) => Ok(()),
+            (Ty::Eqv(pa, ps, pt), Ty::Eqv(aa, as_, at)) => {
+                self.match_lvl_tm(ps, as_, sig)?;
+                self.match_lvl_tm(pt, at, sig)?;
+                self.match_lvl(pa, aa, sig)
+            }
+            (Ty::Arr(pa, ps, pt), Ty::Arr(aa, as_, at)) if !matches!(self.ck.st.tmd(ps), Tm::Lvl(_)) || !matches!(self.ck.st.tmd(pt), Tm::Lvl(_)) => {
+                // mixed contexts: ends that are terms
+                if !matches!(self.ck.st.tmd(ps), Tm::MM(..)) {
+                    self.match_lvl_tm(ps, as_, sig)?;
+                    self.match_lvl_tm(pt, at, sig)?;
+                    return self.match_lvl(pa, aa, sig);
+                }
+                let mut pairs = vec![(ps, as_), (pt, at)];
+                if let (Tm::MM(Mm::Lst, pl), Tm::MM(Mm::Lst, al)) = (self.ck.st.tmd(ps).clone(), self.ck.st.tmd(as_).clone()) {
+                    if pl.len() == al.len() {
+                        pairs.extend(pl.into_iter().zip(al));
+                    }
+                }
+                for (pp, x) in pairs {
+                    if let Tm::Lvl(_) = self.ck.st.tmd(pp) {
+                        self.match_lvl_tm(pp, x, sig)?;
+                    }
+                }
+                self.match_lvl(pa, aa, sig)
+            }
             (Ty::Arr(pa, ps, pt), Ty::Arr(aa, as_, at)) => {
                 // a multimap's input list: match its entries (SLOT-coh heads)
                 let mut pairs = vec![(ps, as_), (pt, at)];
@@ -2021,6 +2046,28 @@ impl Elab {
                 self.match_lvl(pa, aa, sig)
             }
             _ => Err(format!("an argument has the wrong dimension (type {})", self.ck.pp_ty(a))),
+        }
+    }
+
+    /// match_lvl at a term: a level is solved, a coherence is matched
+    /// argument by argument, anything else is left
+    fn match_lvl_tm(&mut self, pp: TmId, x: TmId, sig: &mut Vec<Option<TmId>>) -> R<()> {
+        match (self.ck.st.tmd(pp).clone(), self.ck.st.tmd(x).clone()) {
+            (Tm::Lvl(i), _) => match sig[i as usize] {
+                None => {
+                    sig[i as usize] = Some(x);
+                    Ok(())
+                }
+                Some(y) if y == x => Ok(()),
+                Some(y) => Err(format!("argument mismatch: {} and {} must be the same", self.ck.pp(y), self.ck.pp(x))),
+            },
+            (Tm::Coh(h1, a1), Tm::Coh(h2, a2)) if h1 == h2 => {
+                for (p2, x2) in a1.into_iter().zip(a2) {
+                    self.match_lvl_tm(p2, x2, sig)?;
+                }
+                Ok(())
+            }
+            _ => Ok(()),
         }
     }
 
@@ -2724,14 +2771,20 @@ impl Elab {
                         }
                         continue;
                     }
-                    let mut a = e.ty;
-                    while let Ty::Arr(b, s, t) = self.ck.st.tyv(a) {
-                        for x in [s, t] {
-                            if let Tm::Lvl(i) = self.ck.st.tmd(x) {
-                                used[*i as usize] = true;
-                            }
+                    // every variable that occurs in an entry's type (≡ and
+                    // mixed contexts included)
+                    let mut memo = HashMap::new();
+                    let mut ls: Vec<u32> = vec![];
+                    self.ck.st.map_ty(e.ty, 0, &mut |_, n, _| {
+                        if let Tm::Lvl(i) = n {
+                            ls.push(*i);
                         }
-                        a = b;
+                        None
+                    }, &mut memo);
+                    for i in ls {
+                        if (i as usize) < used.len() {
+                            used[i as usize] = true;
+                        }
                     }
                 }
                 let explicit: Vec<u32> = (0..es.len() as u32).filter(|i| !used[*i as usize]).collect();

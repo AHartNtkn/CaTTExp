@@ -1,0 +1,34 @@
+-- Vignette 51 (experimental, local branch). Invertible cells by one
+-- coherence rule (notes/invertible-cells-by-coherence.md §2): a context
+-- may hold cells c : u == y, contracted by y := u, c := refl before the
+-- present side condition is asked. For a type t == u only the coherence
+-- case counts.
+import "prelude.ktt"
+
+coh rfl (x : *) : x == x
+coh ab (x y : *) (c : x == y) : x -> y
+coh inv (x y : *) (c : x == y) : y == x
+coh cat (x y : *) (c : x == y) (z : *) (d : y == z) : x == z
+coh invcat (x y : *) (c : x == y) (z : *) (d : y == z) : inv(cat(c, d)) == cat(inv(d), inv(c))
+coh whR (x y : *) (f f' : x -> y) (c : f == f') (z : *) (g : y -> z) : comp(f, g) == comp(f', g)
+coh move (x z : *) (f : x -> z) (y : *) (c : x == y) : y -> z
+coh move_eq (x z : *) (f : x -> z) (y : *) (c : x == y) : move(f, c) == comp(ab(inv(c)), f)
+coh assoc_eq (x y : *) (f : x -> y) (z : *) (g : y -> z) (w : *) (h : z -> w) : comp(comp(f, g), h) == comp(f, comp(g, h))
+-- t ≡ t′ with t invertible: x ≡ y with its arrow ≡ t′
+coh tr_inv (x y : *) (c : x == y) (t : x -> y) (d : ab(c) == t) (t' : x -> y) (q : t == t') : ab(c) == t'
+
+coh ab1 (x y : *) (f g : x -> y) (c : f == g) : f -> g
+-- interchange with one invertible factor, with the Gray side condition
+coh ich1 (x y : *) (f f' : x -> y) (c : f == f') (z : *) (g g' : y -> z) (b : g -> g')
+  : vcomp(whiskR(ab1(c), g), whiskL(f', b)) == vcomp(whiskL(f, b), whiskR(ab1(c), g'))
+
+check "a composite of three, as one coherence" (x y z w : *) (c : x == y) (d : y == z) (e : z == w) : x == w
+  := cat(cat(c, d), e)
+
+fail coh pinv (x y : *) (f : x -> y) : y -> x
+fail coh pfrom (x y : *) (f : x -> y) : x == y
+fail coh loop (x : *) (c : x == x) : c == rfl(x)
+fail coh two (x y : *) (c d : x == y) : c == d
+-- the reverse interchanger of two directed cells
+fail coh ich_rev2 (x y : *) (f f' : x -> y) (a : f -> f') (z : *) (g g' : y -> z) (b : g -> g')
+  : vcomp(whiskR(a, g), whiskL(f', b)) == vcomp(whiskL(f, b), whiskR(a, g'))

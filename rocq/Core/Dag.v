@@ -6,7 +6,8 @@
    pure-CaTT certificate checker is the certificate checker of the core, and no
    mark table is read. *)
 From Stdlib Require Import Arith.PeanoNat Bool.Bool Lists.List Lia.
-From CaTTExp Require Syntax Pasting PastingCheck GraySupport TypingWith DerivedWithBase CaTTExp.Pure DagTable DagIndexed DagSchedule DagGray.
+From CaTTExp Require Syntax Pasting PastingCheck GraySupport TypingWith DerivedWithBase DagTable DagIndexed DagSchedule DagGray.
+Require CaTTExp.Pure.
 Module Old := CaTTExp.Syntax.
 From CaTTExp Require Import Core.Syntax Core.Typing Core.Side.
 

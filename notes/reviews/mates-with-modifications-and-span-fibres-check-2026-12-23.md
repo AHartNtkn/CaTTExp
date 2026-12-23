@@ -78,3 +78,21 @@ So σ is invertible in M. Hence φ restricts to an equivalence M_t/x ≃ M_t/x�
 | O-2: corrected in the note. The last remark of §3.3, on Lax(A, C)^♯ without adjoints, is taken out, as it was about the other dual. The author to look at both | "Check the strict inner interchange proof" |
 | O-3: E_• as a family of categories over Δ, by §3 or otherwise | the same |
 | S-1: write in | the same |
+
+## Second reading: O-3 is closed
+
+*The same day, after PR 3797. The end of step 4 of Theorem 15.* **It holds. With it Theorem 15 is complete, and row D9 is derived in the form of AGH 4.3.6.** The route is shorter than the one in §3 above: it does not use that the nerve is fully faithful in families, but rebuilds the categories from their chains.
+
+*Groupoids over Δ × Δ* ✓.
+- P × A → Δ, with fibres [p] × A, is a covariant family, and the homs of Δ are sets. So Theorem T applies. The transports of the threefold tensor are φ ⊗ (ψ × 1) ⊗ φᵒᵖ after restriction to m = n.
+- "Over (F_i)" says that the arrows of [p] are inverted at the vertices (i, i). This is a property, and restriction keeps it. The conditions on θ are those of Theorem 14 for [p] × A in place of A. So the equivalences are Theorem 14's, steps 3 to 5, at A := [p] × A. ✓
+
+*Back to categories* ✓.
+- X_n is an (∞,1)-category: its objects over Gⁿ⁺¹ have 2-cells of C as components of their arrows, and all cells above are invertible. It is complete, as every object is. So by Theorem B of `objects-from-homs.md`, Z_n[w⁻¹] → X_n is fully faithful and hits every object, and it is an equivalence.
+- w is vertical over Δ and kept by restriction in n, which does not touch p, the vertex or θ. So Proposition B′ applies, in its contravariant form. ✓
+- Z[w⁻¹] → X preserves cartesian arrows and is an equivalence on fibres, so it is one (B11). ✓
+- The equivalence of the two Z's lies over the category of the pairs (p, i), so it takes w to w. At n = 0 both sides are G. ✓
+
+*Two words of precision, not needed for the result:*
+- w is the class of the arrows over θ with θ(i) = i′, as in Theorem B. "The arrows that keep the value at the vertex" also contains arrows with θ(i) < i′ along an identity. The localisation is the same.
+- Z → X is evaluation. For it L_{n,p} is read as the maps [p] → X_n, and in the first part it is the maps [n] ⊗ ([p] × A) → C. These agree by steps 1 and 3, naturally in n and p, as restriction is composition in both.

@@ -1,6 +1,6 @@
 # The free adjunction, the enriched Yoneda lemma, condensations, and the join
 
-*2026-12-23, ledger S125, rows B5, E18, D31 and D12. "List wanted results from the literature", at the coordinator's request. By hand, argument level. **Read** (`reviews/last-literature-rows-reading-2026-12-23.md`): Theorems 1, 4, 8 and 12 hold. F-1 to F-5 of that reading are written in, among them the definition of a unital cone (F-4). §5 is read as well (`reviews/last-literature-rows-s5-check-2026-12-23.md`), with P13-1 to P13-4, P14-1 and P14-2 written in. These are the rows that `remaining-literature-rows.md` §8 left open.*
+*2026-12-23, ledger S125, rows B5, E18, D31 and D12. "List wanted results from the literature", at the coordinator's request. By hand, argument level. **Read** (`reviews/last-literature-rows-reading-2026-12-23.md`): Theorems 1, 4, 8 and 12 hold. F-1 to F-5 of that reading are written in, among them the definition of a unital cone (F-4). §5 is read as well (`reviews/last-literature-rows-s5-check-2026-12-23.md`), with P13-1 to P13-4, P14-1 and P14-2 written in. Corollary 13a there is **unread**. These are the rows that `remaining-literature-rows.md` §8 left open.*
 
 ## 0. Outcome
 
@@ -221,7 +221,9 @@ In the first row M is forgotten, so there I and J are neighbours. In the second 
 5. *Which C invert the units.* The unit at α = α′ ι goes to α′_! of the map ι_! C(w) → C(ι_! w). At α′ = 1 this says that C sends lifts of inert arrows to lifts, and that implies it for every α′. This is the definition of a V-category.
 6. *S 1-truncated.* L_S has the structure of ⟦⊤, S⟧ₗ: u(x) := x, m(x, y) := the list (x, y), and the cells c : (x, y, z) → (x, z) and e : (x) → (x, x) given by the active maps [1] → [2] and [1] → [0]. Both sides of each law are the same active map. This gives a functor ⟦⊤, S⟧ₗ → L_S. On homs it is a map Ch(x, y) → Ch(x, y) that respects the structure by which Ch is free (Theorem 8 of `joined-cells-and-orientals.md`), so it is the identity. It hits every object, so it is an equivalence. ∎
 
-*Scope.* V-functors over a map s : S → S′ are cells over Δᵒᵖ. They need Theorem E with vertices S × {0, 1}, as in `segal-families-by-modules.md` §4a. That is not written here.
+> **Corollary 13a (V-functors).** Let V^I be the monoidal category of arrows of V, with the product taken at each end, and 𝕍^I its object with one point. V-functors C → s\*C′ that are the identity on S are the V^I-categories with objects S and with ends C and s\*C′. So they are the functors L_S → 𝕍^I with ends F_C and F_{C′} ∘ L_s, where L_s : L_S → L_{S′} belongs to s : S → S′. The same with any [n] in place of I gives chains of V-functors, so also their composites.
+
+*Proof.* A cell over Δᵒᵖ between maps Δᵒᵖ_S → V^⊗ over Δᵒᵖ is a map from Δᵒᵖ_S to the last object over Δᵒᵖ with fibres Fun(I, V^⊗_{[n]}). This is a covariant family, with transport at each end, and its Segal maps are Fun(I, –) of those of V^⊗. So it is (V^I)^⊗. A map into it keeps lifts of inert arrows iff both ends do, since an arrow of Fun(I, –) that is a lift at both ends is one. So such cells are V^I-categories, and Proposition 13 applies to V^I. The map Δᵒᵖ_S → Δᵒᵖ_{S′} given by s keeps active and inert arrows, so it gives Env_S → Env_{S′} that keeps transports, and L_s by Theorem E. Restriction along s is composition with L_s. For [n] the same holds. ∎
 
 > **Proposition 14 (E16).** Let R be the category with one object j made from a monoid X in groupoids, N a covariant and M a contravariant family of groupoids over R, and E := ∫N ×_R ∫M. Let B be the nerve of E with vertices N_j × M_j. Then B has the levels N_j × X₁ᵏ × M_j and the faces of the two-sided bar construction, and N ⊗ M, that is E with its arrows inverted, is the total object of B over Δᵒᵖ with its arrows inverted.
 
@@ -232,5 +234,5 @@ In the first row M is forgotten, so there I and J are neighbours. In the second 
 | Item | Owner |
 |---|---|
 | A reading of §5, Propositions 13 and 14 | done, write-ins made |
-| V-functors as functors L_S → L_{S′}, or cells over Δᵒᵖ: Theorem E with vertices S × {0, 1} | "List wanted results from the literature" |
+| A reading of Corollary 13a (V-functors) | asked of the coordinator |
 | Does the method of Theorem 12 give Lemma G? | **answered: no**, `descent-four-variances.md` §13. The method needs a comparison map built in one gap, and Lemma G's two sides have the free arrows in the opposite order |

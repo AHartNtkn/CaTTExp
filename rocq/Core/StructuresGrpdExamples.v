@@ -130,7 +130,7 @@ Proof. vm_compute. reflexivity. Qed.
 Example half_datum : rows (structure (mk_st s_form false 1 1)) (d_ctx Ec [] (d_ctx (after 3 (Brep.take 4 Eg)) [] d_nil)) = None.
 Proof. vm_compute. reflexivity. Qed.
 (* labels are not read any more *)
-Example label_refused : rows (structure (mk_st s_form false 1 1)) (d_ctx Ec [(1, inv)] d_nil) = None.
+Example label_refused : rows (structure (mk_st s_form false 1 1)) (d_ctx Ec [1] d_nil) = None.
 Proof. vm_compute. reflexivity. Qed.
 (* Without data, Core(Y) is Y itself: the last structure (W; e : W → Y) *)
 Example undata_is_last : checks Y1 (former (structure (mk_st s_form false 1 1)) (d_ctx Ec [] d_nil) (ids 1)) star = true. Proof. vm_compute. reflexivity. Qed.

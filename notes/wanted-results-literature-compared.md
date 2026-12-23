@@ -35,13 +35,10 @@
 | Row | Part that is left |
 |---|---|
 | A12, C20 | one object with all modules between the members of a given family of categories |
-| G6 | that every continuous function is represented Written out: `sketched-rows-written-out.md` §15.3, read |
-| G9 | weak bisimulation is an equivalence relation and a congruence Written out: `sketched-rows-written-out.md` §15.2, read |
-| G12 | that the Cauchy reals are a complete ordered field Written out: `sketched-rows-written-out.md` §15.6, read |
-| F20 | cohomology of a sum over an infinite set, which needs a form of choice Written out: `sketched-rows-written-out.md` §12.3, read |
-| E20 | polynomial comonads in groupoids, with coherences Written out: `sketched-rows-written-out.md` §18.4, unread |
-| E2 | (∞,1)-categories, where the structure cells have no finite list Written out: `sketched-rows-written-out.md` §14.3, read |
-| A16 | sources that are not small for sequences, inside a given category Written out: `sketched-rows-written-out.md` §10.1, read |
+| G6 | that every continuous function is represented |
+| F20 | cohomology of a sum over an infinite set, which needs a form of choice |
+| E2 | (∞,1)-categories, where the structure cells have no finite list |
+| A16 | sources that are not small for sequences, inside a given category |
 | B21 | the form with split simplicial objects. The coherent functor it needs is now in `last-literature-rows.md` §1 |
 | B30 | a base with directed 2-cells |
 | D12 | the slice as a Gray functor |

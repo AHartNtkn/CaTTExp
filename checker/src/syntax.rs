@@ -280,6 +280,19 @@ pub enum Tm {
     Opq(OpqId, Vec<TmId>),
     /// The rules of sheet §6 on a signature `Brep::Sig` (sig.rs).
     Sg(SgK, BrepId, Vec<TmId>),
+    /// The residual case of sheet §6 "Inputs beside the carrier" (arrow.rs);
+    /// its (lift) [σ] is `MM(CutC(row), [σ])`.
+    Res(ResK, Vec<TmId>),
+}
+
+/// The residual case of sheet §6: for σ : (A, W⃗ ▸ C) (row L; C/A at row R),
+/// Cell : [σ] ; υ ≡ σ (args [σ]); U(C) : (unit) with C displayed over
+/// (f, κ) (args [σ, f, κ, p]); UB(C) : (unit-β) (args [σ, p]).
+#[derive(Clone, Copy, PartialEq, Eq, Hash, Debug)]
+pub enum ResK {
+    Cell(Row),
+    U(Row, TyId),
+    UB(Row, TyId),
 }
 
 /// The formers of sheet §6 on a signature Δ.
@@ -627,6 +640,15 @@ impl Store {
                     k => k,
                 };
                 self.tm(Tm::Sg(k2, b2, a2))
+            }
+            Tm::Res(k, a) => {
+                let a2 = self.map_vec(a, depth, f, memo);
+                let k2 = match *k {
+                    ResK::U(r, c) => ResK::U(r, self.map_ty(c, depth + 1, f, memo)),
+                    ResK::UB(r, c) => ResK::UB(r, self.map_ty(c, depth + 1, f, memo)),
+                    k => k,
+                };
+                self.tm(Tm::Res(k2, a2))
             }
             Tm::Lam(b, w, c) => {
                 let bd = self.body_depth(*b, depth);

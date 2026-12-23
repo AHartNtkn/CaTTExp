@@ -3226,7 +3226,7 @@ D ⊂ C is the full subcategory of coinductively complete objects, with reflecti
 
 So H3 row 12 of `theorem-r-proof.md` §4.9 holds in C. It holds in D at argument level (Q0′ in item 4). Not covered: the gluing Gl (T5); the general row over a finite labelled index, which reduces to iterated use of (DESC) and still has to be written out (`descent-from-algebras.md` §3.2); and (DESC-tr). The independent reading is `reviews/kernel-soundness-61-check-2026-12-23.md`.
 
-## 62. T5: H3 and H5 for Gl^J, for the present kernel [in-house, 2026-12-23, argument level, unchecked; "Prove the whole kernel sound"]
+## 62. T5: H3 and H5 for Gl^J, for the present kernel [in-house, 2026-12-23, argument level; read (`reviews/kernel-soundness-62-t5-check-2026-12-23.md`): conclusion stands, but the first-structure row must be relative like the last-structure row (G-1); "Prove the whole kernel sound"]
 
 *This is the input that `theorem-r-proof.md` §S.6 item 2 names as missing for conservativity over CaTT. The list is that of its S.4 H3 and H5: limits, colimits, ⊗ and the residuals; first and last structures; Img; descent as an equivalence of categories. It adds H4′(b) and the coherence rule's fillers, which Theorem R also reads in Gl^J. The form is the one S.6 sketches.*
 

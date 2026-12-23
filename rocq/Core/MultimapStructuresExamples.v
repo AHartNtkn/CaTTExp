@@ -3,7 +3,7 @@
    with inputs beside the shape (Core/ShapeInputs.v); points put into the
    inputs of a multimap. *)
 From Stdlib Require Import Bool.Bool Lists.List.
-From CaTTExp Require Import Core.Syntax Core.Typing Core.Cells Core.Contract Core.Brep Core.Multimap Core.StructureNames Core.Structures Core.ShapeInputs Core.MultimapStructures.
+From CaTTExp Require Import Core.Syntax Core.Typing Core.Cells Core.Contract Core.Brep Core.Multimap Core.StructureNames Core.Structures Core.ShapeInputs Core.MultimapStructures Core.Kernel.
 Import ListNotations.
 
 Local Abbreviation K := mhead.
@@ -34,19 +34,131 @@ Proof. vm_compute. reflexivity. Qed.
 Definition rec := hd s_lift 2 2 Eten (ids 4).
 Example rec_typed : checks Eten rec (arr star ten (var 2)) = true.
 Proof. vm_compute. reflexivity. Qed.
-Example rec_cell : checks Eten (usual_lift_cell m_st m_rule true 2 3 (d_ctx Eten [] d_nil))
+Example rec_cell : checks Eten (usual_lift_cell m_st m_rule bare_same Kernel.multimap true 2 3 (d_ctx Eten [] d_nil))
   (eqv (arr star UV (var 2)) (comp UV ten eta (var 2) rec) (var 3)) = true.
 Proof. vm_compute. reflexivity. Qed.
 (* (unit): rec at the universal multimap is the identity *)
-Example tensor_unit : checks G2 (usual_unit m_st m_rule true 2 2 (d_ctx Eten [] d_nil))
+Example tensor_unit : checks G2 (usual_unit m_st m_rule bare_same Kernel.multimap true 2 2 (d_ctx Eten [] d_nil))
   (eqv (arr star ten ten) (hd s_lift 2 2 Eten (subs [var 0; var 1; ten; eta])) (one ten)) = true.
 Proof. vm_compute. reflexivity. Qed.
-(* A multimap with a carrier among several sources is not in the fragment: (X, X ▸ X) *)
-Definition Emon := ctx [star; mh [0; 0] 0].
-(* nor the multimap with its inputs swapped, (V, U ▸ X) *)
+(* the multimap with its inputs swapped, (V, U ▸ X), is not η *)
 Example eta_swapped_refused : checks G2 eta (arr star (lst [1; 0]) ten) = false.
 Proof. vm_compute. reflexivity. Qed.
-Example monoid_refused : checks empty (hd s_form 0 0 Emon sub_empty) star = false.
+
+(* ---- A carrier among several sources: μ(X; m : (X, X ▸ X)) ----
+   The list source ⟪X, X⟫ is read place by place (Structures.v, [list_parts]). *)
+Definition Emon := ctx [star; mh [0; 0] 0].
+Definition Mon := hd s_form 0 0 Emon sub_empty.
+Definition mon_m := hd s_gen 0 1 Emon sub_empty.
+Definition MM := former (m_mm (mm_list 0)) d_nil (subs [Mon; Mon]).
+Example monoid_formed : checks empty Mon star = true.
+Proof. vm_compute. reflexivity. Qed.
+Example monoid_m_typed : checks empty mon_m (arr star MM Mon) = true.
+Proof. vm_compute. reflexivity. Qed.
+(* at σ : (A, A ▸ A) (context A, σ): rec_σ : μ → A *)
+Definition mrec := hd s_lift 0 0 Emon (ids 2).
+Example monoid_rec_typed : checks Emon mrec (arr star Mon (var 0)) = true.
+Proof. vm_compute. reflexivity. Qed.
+(* The cell of (lift) at m, (S(1) ; m)⟨rec⟩ ≡ S(rec) ; σ. Its right end is σ ∘ (rec, rec):
+   rec put by planar substitution (mm_psub) into the first place of σ and then into the
+   second. At a list source no usual form m ; rec ≡ … is derived, so [usual_lift_cell] is
+   the cell of (lift) itself, and [monoid_cell] checks that the row's type is a type and
+   the cell has it, so that the planar substitutions are typed *)
+Definition psub2 i cur Z f g := psub_at m_mm i 2 cur [Mon; Mon] Z f g.
+Definition rec_rec := psub2 1 [Mon; var 0] (var 0) (psub2 0 [var 0; var 0] (var 0) (var 1) mrec) mrec.
+Definition mcell_row := st_rows m_st m_rule bare_same Kernel.multimap (mk_st s_lift_cell true 0 1) (d_ctx Emon [] d_nil).
+Example monoid_cell_end : match mcell_row with
+  | Some r => match result r with eqv B _ b => eqb_ty K bare_same B (arr star MM (var 0)) && eqb_tm K bare_same b rec_rec | _ => false end
+  | None => false end = true.
+Proof. vm_compute. reflexivity. Qed.
+Example monoid_cell : match mcell_row with
+  | Some r => checks Emon (usual_lift_cell m_st m_rule bare_same Kernel.multimap true 0 1 (d_ctx Emon [] d_nil)) (result r)
+  | None => false end = true.
+Proof. vm_compute. reflexivity. Qed.
+(* with rec put into the first place only, the type is not the cell's *)
+Example monoid_one_place_refused : match mcell_row with
+  | Some r => match result r with eqv B a _ =>
+      checks Emon (usual_lift_cell m_st m_rule bare_same Kernel.multimap true 0 1 (d_ctx Emon [] d_nil))
+        (eqv B a (psub2 0 [var 0; var 0] (var 0) (var 1) mrec)) | _ => true end
+  | None => true end = false.
+Proof. vm_compute. reflexivity. Qed.
+(* (unit): rec at m is the identity *)
+Example monoid_unit : checks empty (usual_unit m_st m_rule bare_same Kernel.multimap true 0 0 (d_ctx Emon [] d_nil))
+  (eqv (arr star Mon Mon) (hd s_lift 0 0 Emon (subs [Mon; mon_m])) (one Mon)) = true.
+Proof. vm_compute. reflexivity. Qed.
+
+(* ---- A last entry from a list: ν(X; m : (X, I ▸ X)) over I ----
+   For a last signature the list has one carrier and fixed objects elsewhere *)
+Definition hl k q i E s : Tm K := former (m_st (mk_st k false q i)) (d_ctx E [] d_nil) s.
+Definition Eact := ctx [star; star; mh [1; 0] 1].
+Definition Act := hl s_form 1 1 Eact (ids 1).
+Example act_formed : checks (ctx [star]) Act star = true.
+Proof. vm_compute. reflexivity. Qed.
+Example act_m_typed : checks (ctx [star]) (hl s_gen 1 2 Eact (ids 1))
+  (arr star (former (m_mm (mm_list 0)) d_nil (subs [Act; var 0])) Act) = true.
+Proof. vm_compute. reflexivity. Qed.
+Example act_lift_typed : checks Eact (hl s_lift 1 1 Eact (ids 3)) (arr star (var 1) Act) = true.
+Proof. vm_compute. reflexivity. Qed.
+Example act_cell : match st_rows m_st m_rule bare_same Kernel.multimap (mk_st s_lift_cell false 1 2) (d_ctx Eact [] d_nil) with
+  | Some r => checks (arity r) (usual_lift_cell m_st m_rule bare_same Kernel.multimap false 1 2 (d_ctx Eact [] d_nil)) (result r)
+  | None => false end = true.
+Proof. vm_compute. reflexivity. Qed.
+(* the carrier on the other side, (I, X ▸ X), is a last entry too *)
+Example act_left_formed : checks (ctx [star]) (hl s_form 1 1 (ctx [star; star; mh [0; 1] 1]) (ids 1)) star = true.
+Proof. vm_compute. reflexivity. Qed.
+
+(* Refused: two carriers in a last entry's list; a list as a target, first or last *)
+Example last_two_carriers_refused : checks empty (hl s_form 0 0 Emon sub_empty) star = false.
+Proof. vm_compute. reflexivity. Qed.
+Definition Eco := ctx [star; arr star (var 0) (lst [0; 0])].
+Example list_target_refused : checks empty (hd s_form 0 0 Eco sub_empty) star = false /\ checks empty (hl s_form 0 0 Eco sub_empty) star = false.
+Proof. split; vm_compute; reflexivity. Qed.
+
+(* ---- Formers applied to carriers (spec/kernel-summary.md §6, F ::= μΔ′ | ∀Δ′) ----
+   A last entry c : X → X ⊗ V, whose target is the tensor former at the carrier X in its open
+   place U and the parameter V in the other: ν(X; c : X → X ⊗ V) over V *)
+Definition tenAt (u v : Tm K) : Tm K := hd s_form 2 2 Eten (subs [u; v]).
+Definition Ecoal := ctx [star; star; arr star (var 1) (tenAt (var 1) (var 0))].
+Definition Coal := hl s_form 1 1 Ecoal (ids 1).
+Example coal_formed : checks (ctx [star]) Coal star = true.
+Proof. vm_compute. reflexivity. Qed.
+Example coal_c_typed : checks (ctx [star]) (hl s_gen 1 2 Ecoal (ids 1)) (arr star Coal (tenAt Coal (var 0))) = true.
+Proof. vm_compute. reflexivity. Qed.
+(* at σ : X → X ⊗ V (context V, X, σ): [σ] : X → ν *)
+Example coal_lift_typed : checks Ecoal (hl s_lift 1 1 Ecoal (ids 3)) (arr star (var 1) Coal) = true.
+Proof. vm_compute. reflexivity. Qed.
+Example coal_cell : match st_rows m_st m_rule bare_same Kernel.multimap (mk_st s_lift_cell false 1 2) (d_ctx Ecoal [] d_nil) with
+  | Some r => checks (arity r) (usual_lift_cell m_st m_rule bare_same Kernel.multimap false 1 2 (d_ctx Ecoal [] d_nil)) (result r)
+  | None => false end = true.
+Proof. vm_compute. reflexivity. Qed.
+(* The context of morphisms σ → τ is well formed: h_X : X → B and h_c, whose type is built
+   with (nat) at C := (X ▸ B ⊗ V) (comp_ty), so T(h) = 1⟨h⟩ is not a new rule *)
+Example coal_morphisms : checks (ncx m_st m_rule bare_same Kernel.multimap 1 Ecoal 3) (unit_ star (var 0)) (arr star (var 0) (var 0)) = true.
+Proof. vm_compute. reflexivity. Qed.
+(* both places of the tensor are open: ν(X; c : X → X ⊗ X) *)
+Example comonoid_formed : checks empty (hl s_form 0 0 (ctx [star; arr star (var 0) (tenAt (var 0) (var 0))]) sub_empty) star = true.
+Proof. vm_compute. reflexivity. Qed.
+(* A first entry may start from such a former: μ(X; a : X ⊗ V → X). S(h) there is 1⟨h⟩, by
+   (nat) over the entries up to X *)
+Definition Ealg := ctx [star; star; arr star (tenAt (var 1) (var 0)) (var 1)].
+Example alg_formed : checks (ctx [star]) (hd s_form 1 1 Ealg (ids 1)) star = true.
+Proof. vm_compute. reflexivity. Qed.
+Example alg_lift_typed : checks Ealg (hd s_lift 1 1 Ealg (ids 3)) (arr star (hd s_form 1 1 Ealg (subs [var 0])) (var 1)) = true.
+Proof. vm_compute. reflexivity. Qed.
+Example alg_morphisms : checks (ncx m_st m_rule bare_same Kernel.multimap 1 Ealg 3) (unit_ star (var 0)) (arr star (var 0) (var 0)) = true.
+Proof. vm_compute. reflexivity. Qed.
+(* Refused: the former at a parameter that is not open (I of ν(X; m : (X, I ▸ X)) is in a
+   source of a last entry, so Act is contravariant in it); such a target in a first
+   signature; a source of a last entry other than X × K (here X ⊗ V); and a second
+   level: Ecoal, whose target is itself a former applied to a carrier, is not read as a
+   nested signature (its parameter V, inside that target, is not open either) *)
+Example open_wrong_polarity : checks empty (hl s_form 0 0 (ctx [star; arr star (var 0) (hl s_form 1 1 Eact (subs [var 0]))]) sub_empty) star = false.
+Proof. vm_compute. reflexivity. Qed.
+Example open_target_first_refused : checks (ctx [star]) (hd s_form 1 1 Ecoal (ids 1)) star = false.
+Proof. vm_compute. reflexivity. Qed.
+Example open_last_source_refused : checks (ctx [star]) (hl s_form 1 1 Ealg (ids 1)) star = false.
+Proof. vm_compute. reflexivity. Qed.
+Example open_two_levels_refused : checks (ctx [star]) (hl s_form 1 1 (ctx [star; star; arr star (var 1) (hl s_form 1 1 Ecoal (subs [var 1]))]) (ids 1)) star = false.
 Proof. vm_compute. reflexivity. Qed.
 
 (* ---- ⟦D¹⟧ := μ(X; a, b : ( ▸ X); f : a → b) ---- *)
@@ -65,15 +177,38 @@ Proof. vm_compute. reflexivity. Qed.
 Definition shape1 := hd s_lift 0 0 ED1 (ids 4).
 Example shape1_typed : checks ED1 shape1 (arr star D1 (var 0)) = true.
 Proof. vm_compute. reflexivity. Qed.
-Example shape1_ends : checks ED1 (usual_lift_cell m_st m_rule true 0 1 (d_ctx ED1 [] d_nil))
+Example shape1_ends : checks ED1 (usual_lift_cell m_st m_rule bare_same Kernel.multimap true 0 1 (d_ctx ED1 [] d_nil))
   (eqv (arr star nil_ (var 0)) (comp nil_ D1 src1 (var 0) shape1) (var 1)) = true.
 Proof. vm_compute. reflexivity. Qed.
 (* not the other end: the cell at a is not one at b *)
 Example shape1_wrong_end_refused : checks ED1 (hd s_lift_cell 0 1 ED1 (ids 4))
   (eqv (arr star nil_ (var 0)) (comp nil_ D1 tgt1 (var 0) shape1) (var 1)) = false.
 Proof. vm_compute. reflexivity. Qed.
-Example disk1_unit : checks empty (usual_unit m_st m_rule true 0 0 (d_ctx ED1 [] d_nil))
+Example disk1_unit : checks empty (usual_unit m_st m_rule bare_same Kernel.multimap true 0 0 (d_ctx ED1 [] d_nil))
   (eqv (arr star D1 D1) (hd s_lift 0 0 ED1 (subs [D1; src1; tgt1; hd s_gen 0 3 ED1 sub_empty])) (one D1)) = true.
+Proof. vm_compute. reflexivity. Qed.
+
+(* ---- A last entry from X × K, which is X.N of the sheet at P := ⊤: the shape of Core(Y),
+   ν(X; ι : X → Y; k, k′ : X × I → X ⊗ I; e : 1 ≡ 1 on X × I) over Y, with I := ⟦D¹⟧. The
+   cells k ; can ≡ 1 and can ; k′ ≡ 1 of Core need can : X ⊗ I → X × I and, for the second,
+   a source that is a list after the universal multimap (S127); e stands for a cell over
+   X × I here, its ends are not read. S(h) at X × I is 1⟨h⟩ by (nat) ---- *)
+Definition Eprod := ctx [star; star; star; arr star (var 2) (var 0); arr star (var 2) (var 1)].
+Definition prodAt (a b : Tm K) : Tm K := hl s_form 2 2 Eprod (subs [a; b]).
+Definition XI := prodAt (var 1) D1.
+Definition Ecore := ctx [star; star; arr star (var 1) (var 0); arr star XI (tenAt (var 1) D1); arr star XI (tenAt (var 1) D1);
+  eqv (arr star XI XI) (one XI) (one XI)].
+Definition CoreY := hl s_form 1 1 Ecore (ids 1).
+Example core_formed : checks (ctx [star]) CoreY star = true.
+Proof. vm_compute. reflexivity. Qed.
+Example core_k_typed : checks (ctx [star]) (hl s_gen 1 3 Ecore (ids 1)) (arr star (prodAt CoreY D1) (tenAt CoreY D1)) = true.
+Proof. vm_compute. reflexivity. Qed.
+Example core_lift_typed : checks Ecore (hl s_lift 1 1 Ecore (ids 6)) (arr star (var 1) CoreY) = true.
+Proof. vm_compute. reflexivity. Qed.
+Example core_morphisms : checks (ncx m_st m_rule bare_same Kernel.multimap 1 Ecore 6) (unit_ star (var 0)) (arr star (var 0) (var 0)) = true.
+Proof. vm_compute. reflexivity. Qed.
+(* Refused: X × X, two carriers, as the source of a last entry *)
+Example core_two_carriers_refused : checks (ctx [star]) (hl s_form 1 1 (ctx [star; star; arr star (prodAt (var 1) (var 1)) (var 1)]) (ids 1)) star = false.
 Proof. vm_compute. reflexivity. Qed.
 
 (* ---- ⟦D²⟧ := μ(X; a, b : ( ▸ X); f, g : a → b; α : f → g) ---- *)
@@ -105,28 +240,52 @@ Example shape0_cell_type : kappa_ty m_st m_mm m_rule 0 1 1 (sh_ 0 1 1) 0 [] =
       (coh_ m_rule (tree_ctx m_mm 1 1 0) (restr_ty m_mm 1 1)
          (subs [var 0; disk m_st m_mm 0; var 1; var 2; sh_ 0 1 1; dgen m_st m_mm 0 1])) (var 3).
 Proof. reflexivity. Qed.
-(* k = 1, on both sides and with no input on the right *)
-Example shape1_sides : forall a c, In (a, c) [(1, 1); (1, 0); (0, 2)] ->
+(* k = 1, on both sides and with no input on the right; α and its boundary stand in
+   the gap after X⃗ (ShapeInputs.gap_after), the first gap at a = 0 and a middle gap at
+   a, c ≥ 1 *)
+Example shape1_sides : forall a c, In (a, c) [(1, 1); (1, 0); (0, 2); (2, 1); (1, 2)] ->
   checks (actx 1 a c) (sh_ 1 a c) (fmap m_st m_mm 1 a c) = true /\
   forallb (fun e => checks (actx 1 a c) (shc 1 a c e)
                       (kappa_ty m_st m_mm m_rule 1 a c (sh_ 1 a c) e (map (shc 1 a c) (seq 0 e)))) [0; 1; 2] = true.
-Proof. intros a c [e|[e|[e|[]]]]; injection e as <- <-; split; vm_compute; reflexivity. Qed.
+Proof. intros a c [e|[e|[e|[e|[e|[]]]]]]; injection e as <- <-; split; vm_compute; reflexivity. Qed.
+(* α in the last gap is not an α of (shape) with an input after the disk: at c = 1 the
+   lift is refused at it (the context is well formed) *)
+Definition last_actx a c k : Ctx K := cx (repeat star (S (a + c)) ++ globe (mty m_mm a c) 0 (S (a + c)) k).
+Example last_gap_context : forall k, In k [1; 2] -> check_ctx K T (check_premises K T 60) (last_actx 1 1 k) = true.
+Proof. intros k [<-|[<-|[]]]; vm_compute; reflexivity. Qed.
+Example last_gap_refused : forall k, In k [1; 2] ->
+  checks (last_actx 1 1 k) (former (m_sh (sh_lift k 1 1)) d_nil (ids (len (last_actx 1 1 k)))) (fmap m_st m_mm k 1 1) = false.
+Proof. intros k [<-|[<-|[]]]; vm_compute; reflexivity. Qed.
 (* k = 2: every cell of the globe, moved along the cells at its boundary *)
-Example shape2_cells : forall a c, In (a, c) [(1, 1); (0, 1)] ->
+Example shape2_cells : forall a c, In (a, c) [(1, 0); (2, 0)] ->
   checks (actx 2 a c) (sh_ 2 a c) (fmap m_st m_mm 2 a c) = true /\
   forallb (fun e => checks (actx 2 a c) (shc 2 a c e)
                       (kappa_ty m_st m_mm m_rule 2 a c (sh_ 2 a c) e (map (shc 2 a c) (seq 0 e)))) (seq 0 5) = true.
 Proof. intros a c [e|[e|[]]]; injection e as <- <-; split; vm_compute; reflexivity. Qed.
-(* k = 3 waits on Structures.v: the globe of dimension 3 in ( ▸ X) has a cell of
-   dimension 4, which its signature fragment does not have, so ⟦D³⟧ is not formed *)
-Example disk3_not_formed_yet : checks empty (disk m_st m_mm 3) star = false.
+(* In another gap (c ≥ 1) the cells below the top are accepted, and the top cell is
+   refused: its move, at level 2 over maps with an input after the gap, is a coherence
+   over cells of type ≡ in that gap, which neither contraction (last gap only) nor the
+   input word (it does not read a coherence with cells inside a type) accepts yet
+   (open-issues S127) *)
+Example shape2_other_gap : forall a c, In (a, c) [(1, 1); (0, 1)] ->
+  checks (actx 2 a c) (sh_ 2 a c) (fmap m_st m_mm 2 a c) = true /\
+  map (fun e => checks (actx 2 a c) (shc 2 a c e)
+                      (kappa_ty m_st m_mm m_rule 2 a c (sh_ 2 a c) e (map (shc 2 a c) (seq 0 e)))) (seq 0 5) = [true; true; true; true; false].
+Proof. intros a c [e|[e|[]]]; injection e as <- <-; split; vm_compute; reflexivity. Qed.
+(* k = 3: the globe of dimension 3 in ( ▸ X) has a cell of dimension 4, which the
+   entries of Core/Structures.v have at every dimension, so ⟦D³⟧ is formed *)
+Example disk3_formed : checks empty (disk m_st m_mm 3) star = true.
 Proof. vm_compute. reflexivity. Qed.
+Example shape3_cells : checks (actx 3 0 0) (sh_ 3 0 0) (fmap m_st m_mm 3 0 0) = true /\
+  forallb (fun e => checks (actx 3 0 0) (shc 3 0 0 e)
+                      (kappa_ty m_st m_mm m_rule 3 0 0 (sh_ 3 0 0) e (map (shc 3 0 0) (seq 0 e)))) (seq 0 7) = true.
+Proof. split; vm_compute; reflexivity. Qed.
 (* There is no cell past the last one *)
 Example shape1_no_fourth : checks (actx 1 1 1) (shc 1 1 1 3) star = false.
 Proof. vm_compute. reflexivity. Qed.
 (* At k = 2 the top cell's κ is not the one at a lower cell: the move is checked *)
-Example shape2_wrong_move_refused : checks (actx 2 1 1) (shc 2 1 1 4)
-  (kappa_ty m_st m_mm m_rule 2 1 1 (sh_ 2 1 1) 4 (map (shc 2 1 1) [1; 0; 3; 2])) = false.
+Example shape2_wrong_move_refused : checks (actx 2 1 0) (shc 2 1 0 4)
+  (kappa_ty m_st m_mm m_rule 2 1 0 (sh_ 2 1 0) 4 (map (shc 2 1 0) [1; 0; 3; 2])) = false.
 Proof. vm_compute. reflexivity. Qed.
 (* (unit) at k = 1, a = c = 1, with C := f ≡ [α]: any f with cells κ is ≡ [α],
    from refl at [α]. The context: X Y A u v α (0 … 5), f (6), κ (7, 8, 9). *)
@@ -162,11 +321,12 @@ Proof. vm_compute. reflexivity. Qed.
 Example points_wrong_type_refused : checks Gm m_ab (arr star (lst [0]) (var 0)) = false.
 Proof. vm_compute. reflexivity. Qed.
 
-(* (unit) and (unit-β) at k = 0 and k = 2, at C := f ≡ [α] *)
-Definition Cuk k : Ty K := eqv (fmap m_st m_mm k 1 1) (var (len (actx k 1 1))) (sh_ k 1 1).
-Example unique_lift_k : forallb (fun k =>
-  let U := unit_ctx m_st m_mm m_rule k 1 1 in let C1 := subst_ty (Cuk k) (lift_sub m_mm m_sh k 1 1) in
-  checks (extend U C1) (former (m_sh (sh_unit k 1 1)) (d_ty (Cuk k) d_nil) (ids (S (len U)))) (Cuk k) &&
-  checks (extend (actx k 1 1) C1) (former (m_sh (sh_unit_beta k 1 1)) (d_ty (Cuk k) d_nil) (ids (S (len (actx k 1 1)))))
-    (eqv C1 (former (m_sh (sh_unit k 1 1)) (d_ty (Cuk k) d_nil) (sub_extend (lift_sub m_mm m_sh k 1 1) (var (len (actx k 1 1))))) (var (len (actx k 1 1))))) [0; 2] = true.
+(* (unit) and (unit-β) at k = 0 and k = 2, at C := f ≡ [α]; k = 2 with no input after
+   the disk (in another gap its top κ is refused, above) *)
+Definition Cuk k a c : Ty K := eqv (fmap m_st m_mm k a c) (var (len (actx k a c))) (sh_ k a c).
+Example unique_lift_k : forallb (fun '(k, a, c) =>
+  let U := unit_ctx m_st m_mm m_rule k a c in let C1 := subst_ty (Cuk k a c) (lift_sub m_mm m_sh k a c) in
+  checks (extend U C1) (former (m_sh (sh_unit k a c)) (d_ty (Cuk k a c) d_nil) (ids (S (len U)))) (Cuk k a c) &&
+  checks (extend (actx k a c) C1) (former (m_sh (sh_unit_beta k a c)) (d_ty (Cuk k a c) d_nil) (ids (S (len (actx k a c)))))
+    (eqv C1 (former (m_sh (sh_unit k a c)) (d_ty (Cuk k a c) d_nil) (sub_extend (lift_sub m_mm m_sh k a c) (var (len (actx k a c))))) (var (len (actx k a c))))) [(0, 1, 1); (2, 1, 0)] = true.
 Proof. vm_compute. reflexivity. Qed.

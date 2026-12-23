@@ -14,7 +14,7 @@ Definition parts_eqb := fix go (xs ys : list part) := match xs, ys with [], [] =
 Definition row_eqb (r q : row_ K) := match r, q with
   | r_empty, r_empty | r_star, r_star => true | r_extend a b, r_extend c d | r_coh a b, r_coh c d => Pos.eqb a c && Pos.eqb b d
   | r_arr a t u, r_arr b x y | r_eqv a t u, r_eqv b x y => Pos.eqb a b && (Pos.eqb t x && Pos.eqb u y)
-  | r_var i, r_var j => Nat.eqb i j | r_former k p, r_former l q | r_tformer k p, r_tformer l q => same k l && parts_eqb p q
+  | r_var i, r_var j => Nat.eqb i j | r_former k p, r_former l q => same k l && parts_eqb p q
   | r_app h s, r_app g r => Pos.eqb h g && refs_eqb s r | _, _ => false end.
 Definition step_eqb (s r : step) := match s, r with
   | s_ctx a, s_ctx b | s_head a _, s_head b _ => Pos.eqb a b | s_ty a b, s_ty c d => Pos.eqb a c && Pos.eqb b d
@@ -33,7 +33,9 @@ Fixpoint put_ty (A : Ty K) : M ref := match A with
   | star => row r_star
   | arr B t u => b <- put_ty B ;; x <- put_tm t ;; y <- put_tm u ;; row (r_arr b x y)
   | eqv B t u => b <- put_ty B ;; x <- put_tm t ;; y <- put_tm u ;; row (r_eqv b x y)
-  | tformer k d s => p <- put_data d ;; h <- row (r_tformer k p) ;; r <- put_sub s ;; row (r_app h r) end
+  (* the store has no row for a cell in another gap than the last (S127): what is
+     written is ⋆, and the claim it is part of is then refused *)
+  | arrg _ _ _ (S _) => row r_star end
 with put_tm (t : Tm K) : M ref := match t with
   | var i => row (r_var i)
   | coh D A s => c <- put_ctx D ;; a <- put_ty A ;; h <- row (r_coh c a) ;; r <- put_sub s ;; row (r_app h r)
@@ -62,8 +64,7 @@ Fixpoint check (fuel : nat) (j : job) : M unit := match fuel with 0 => ret tt | 
   | j_ctx G => c <- put_ctx G ;; once (s_ctx c) match G with empty => ret tt | extend G A => _ <- check fuel (j_ctx G) ;; check fuel (j_ty G A) end
   | j_ty G A => c <- put_ctx G ;; a <- put_ty A ;; once (s_ty c a) match A with
       | star => ret tt
-      | arr B t u | eqv B t u => _ <- check fuel (j_ty G B) ;; _ <- check fuel (j_tm G t) ;; check fuel (j_tm G u)
-      | tformer k d s => p <- put_data d ;; _ <- match type_rows K T k d with Some r => head (r_tformer k p) (type_given r) | None => ret tt end ;; check fuel (j_sub G s) end
+      | arrg B t u _ | eqv B t u => _ <- check fuel (j_ty G B) ;; _ <- check fuel (j_tm G t) ;; check fuel (j_tm G u) end
   | j_tm G t => match candidate K T G t with None => ret tt | Some A =>
       c <- put_ctx G ;; x <- put_tm t ;; a <- put_ty A ;; once (s_tm c x a) match t with
       | var _ => ret tt
@@ -83,6 +84,6 @@ Fixpoint produce_list {K} (base : table K) (es : list (K * definition)) : M (K :
   | [] => ret []
   | (n, d) :: es => bind (produce_list base es) (fun qs => bind (claims_of (same_name K base) (over base es) fuel_ (def_arity d) (def_body d) (def_result d))
       (fun q => ret (qs ++ [(n, q)]))) end.
-Definition produce {K} (base : table K) es G t A : certificate := 
+Definition produce {K} (base : table K) es G t A : certificate :=
   let '((qs, q), m) := bind (produce_list base es) (fun qs => bind (claims_of (same_name K base) (over base es) fuel_ G t A) (fun q => ret (qs, q))) blank in
   {| rows := rev (map fst (made_rows m)); defines := qs; root := q |}.

@@ -16,15 +16,17 @@ Implicit Types (s : Sub K) (hs : list nat) (c m x y : nat).
 (* The sphere of a type one level up *)
 Lemma sphere_arr (B : Ty K) t u : let P := @poles K B in let G := generic B in poles (arr B t u) = extend (extend P G) G /\ generic (arr B t u) = arr G (var (len P)) (var (S (len P))) /\ boundary (arr B t u) = sub_extend (sub_extend (boundary B) t) u.
 Proof. unfold poles, generic, boundary. cbn [sphere]. now destruct (sphere B) as [[P G] s]. Qed.
+Lemma sphere_arrg (B : Ty K) t u g : let P := @poles K B in let G := generic B in poles (arrg B t u g) = extend (extend P G) G /\ generic (arrg B t u g) = arrg G (var (len P)) (var (S (len P))) g /\ boundary (arrg B t u g) = sub_extend (sub_extend (boundary B) t) u.
+Proof. unfold poles, generic, boundary. cbn [sphere]. now destruct (sphere B) as [[P G] s]. Qed.
 Lemma sphere_eqv (B : Ty K) t u : let P := @poles K B in let G := generic B in poles (eqv B t u) = extend (extend P G) G /\ generic (eqv B t u) = eqv G (var (len P)) (var (S (len P))) /\ boundary (eqv B t u) = sub_extend (sub_extend (boundary B) t) u.
 Proof. unfold poles, generic, boundary. cbn [sphere]. now destruct (sphere B) as [[P G] s]. Qed.
-Lemma coherence_form r D A s : (exists G k l, contract r all D = Some (G, k, l) /\ coherence cell r D A s = former (cell plain_name) (index D A G (subst_ty A k) l) s) \/
+Lemma coherence_form r D A s : (exists G k l, option_map arranged (contract r all D) = Some (G, k, l) /\ coherence cell r D A s = former (cell plain_name) (index D A G (subst_ty A k) l) s) \/
   coherence cell r D A s = coh empty star s.
-Proof. unfold coherence. destruct (contract r all D) as [[[G k] l]|]; [left; now exists G, k, l|now right]. Qed.
+Proof. unfold coherence. destruct (option_map arranged (contract r all D)) as [[[G k] l]|]; [left; now exists G, k, l|now right]. Qed.
 Lemma boundary_vars (B : Ty K) : incl (sub_vars (boundary B)) (ty_vars B).
 Proof.
-  induction B as [|B IH t u|B IH t u|]; try (intros x []; fail).
-  - destruct (sphere_arr B t u) as [_ [_ ->]]. cbn [sub_vars ty_vars]. intros x. rewrite !in_app_iff. intros [[h|h]|h]; auto.
+  induction B as [|B IH t u g|B IH t u]; try (intros x []; fail).
+  - destruct (sphere_arrg B t u g) as [_ [_ ->]]. cbn [sub_vars ty_vars]. intros x. rewrite !in_app_iff. intros [[h|h]|h]; auto.
   - destruct (sphere_eqv B t u) as [_ [_ ->]]. cbn [sub_vars ty_vars]. intros x. rewrite !in_app_iff. intros [[h|h]|h]; auto.
 Qed.
 Lemma refl_vars (B : Ty K) u : incl (tm_vars (refl_ B u)) (ty_vars B ++ tm_vars u).
@@ -99,9 +101,9 @@ Qed.
 (* The computation is an elimination of chosen cells, and stops when none is left. *)
 Lemma take_step chosen s hs c s' : eliminates s hs -> is_left s c = true -> take refl_ chosen D s c = Some s' -> eliminates s' (c :: hs).
 Proof.
-  intros e k t. apply is_left_ok in k. unfold take in t. destruct (subst_ty (entry D c) s) as [|B a b|B a b|] eqn:h; try discriminate. destruct (gone_end chosen a b) as [[y u]|] eqn:g; [|discriminate].
+  intros e k t. apply is_left_ok in k. unfold take in t. destruct (subst_ty (entry D c) s) as [|B a b|B a b] eqn:h; try discriminate. destruct (gone_end chosen a b) as [[y u]|] eqn:g; [|discriminate].
   destruct (_ || _) eqn:o; [discriminate|]. apply orb_false_iff in o as [o1 o2]. injection t as <-.
-  unfold entry in h. destruct (lookup D c) as [[|B0 a0 b0|B0 a0 b0|]|] eqn:at_; try discriminate. cbn [subst_ty] in h. injection h as <- <- <-.
+  unfold entry in h. destruct (lookup D c) as [[|B0 a0 b0|B0 a0 b0]|] eqn:at_; try discriminate. cbn [subst_ty] in h. injection h as <- <- <-.
   assert (no : forall z l, is_in z l = false -> ~ In z l) by (intros z l f i; apply is_in_ok in i; congruence).
   apply no in o1, o2. cbn [ty_vars] in o2. rewrite !in_app_iff in o2.
   assert (ends : (subst_tm a0 s = var y /\ subst_tm b0 s = u) \/ (subst_tm b0 s = var y /\ subst_tm a0 s = u)).

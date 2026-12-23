@@ -13,9 +13,8 @@ Fixpoint ty_scope G A (d : ok_ty G A) : ty_in (len G) A = true
 with tm_scope G t A (d : ok_tm G t A) : tm_in (len G) t = true
 with sub_scope G s D (d : ok_sub G s D) : sub_in (len G) s = true /\ sub_len s = len D.
 Proof.
-  - destruct d; cbn [ty_in]; [reflexivity|..].
-    1,2: rewrite (ty_scope _ _ d), (tm_scope _ _ _ o), (tm_scope _ _ _ o0); reflexivity.
-    exact (proj1 (sub_scope _ _ _ o0)).
+  - destruct d; cbn [ty_in]; [reflexivity|..];
+      rewrite (ty_scope _ _ d), (tm_scope _ _ _ o), (tm_scope _ _ _ o0); reflexivity.
   - destruct d; cbn [tm_in]; [now apply Nat.ltb_lt, (lookup_below G i A)|..].
     + exact (proj1 (sub_scope _ _ _ o1)).
     + exact (proj1 (sub_scope _ _ _ o0)).
@@ -26,12 +25,13 @@ Lemma ctx_scope G : ok_ctx G -> ctx_in G = true.
 Proof. induction 1; cbn [ctx_in]; [reflexivity|]. rewrite IHX. exact (ty_scope _ _ o). Qed.
 
 Lemma has_arrows_subst A s : has_arrows (subst_ty A s) = @has_arrows K A.
-Proof. now destruct A. Qed.
-Lemma of_cells_subst A s : of_cells (subst_ty A s) = @of_cells K A.
-Proof. now destruct A. Qed.
+Proof. destruct A as [|? ? ? []|]; reflexivity. Qed.
+Lemma gap_ok_subst A s g : gap_ok (width K T) A g = true -> gap_ok (width K T) (subst_ty A s) g = true.
+Proof.
+  destruct A as [|B t u g'|B t u]; cbn [subst_ty gap_ok]; auto. destruct B; cbn [subst_ty]; auto.
+  intros h. apply Nat.leb_le in h. apply Nat.leb_le. pose proof (width_subst K T t s). lia.
+Qed.
 Lemma row_scope r : ok_all (given r) -> (ok_ctx (arity r) * ok_ty (arity r) (result r))%type.
-Proof. intros all. inversion all as [|? ? here]; subst. now inversion here. Qed.
-Lemma type_row_scope r : ok_all (type_given r) -> ok_ctx (type_arity r).
 Proof. intros all. inversion all as [|? ? here]; subst. now inversion here. Qed.
 
 Lemma var_subst G D s (good : ok_sub D s G) (inside_G : ctx_in G = true) i A : lookup G i = Some A -> ok_tm D (sub_lookup s i) (subst_ty A s).
@@ -50,8 +50,8 @@ Proof.
   - destruct d; cbn [subst_ty].
     + constructor.
     + constructor; [now rewrite has_arrows_subst|eauto..].
-    + constructor; [now rewrite of_cells_subst|eauto..].
-    + econstructor; [eassumption|assumption|]. apply (sub_subst G); [assumption..|]. now apply ctx_scope, type_row_scope.
+    + constructor; eauto.
+    + constructor; [now apply gap_ok_subst|eauto..].
   - destruct d; cbn [subst_tm].
     + now apply (var_subst G).
     + pose proof (proj2 (sub_scope _ _ _ o1)) as length. rewrite (proj1 assoc) by (rewrite length; exact (ty_scope _ _ o0)).

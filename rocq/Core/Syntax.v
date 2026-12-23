@@ -1,8 +1,7 @@
 (* Syntax of the kernel without marks, for any table of formers.
 
-   Types are ⋆, t →_A u, t ≡_A u (the invertible cells), and types that the
-   table declares: tformer k ix s, such as the types of
-   multimaps. Terms are variables, coherences and formers. The
+   Types are ⋆, t →_A u and t ≡_A u (the invertible cells). No table adds a
+   type. Terms are variables, coherences and formers. The
    coherences over contexts with ≡ are formers (Core/Contract.v).
 
    A former k⟨I⟩[σ] is a closed head applied to a substitution. The index I is
@@ -12,39 +11,20 @@
 From Stdlib Require Import Arith.PeanoNat Bool.Bool Lists.List Lia.
 Import ListNotations.
 
-(* Labels on the entries of an index context (notes/kernel-without-marks.md
-   §1.1): which entries of a cone, or cells of a planar context, are ≡. They
-   are data that a former's own rule reads. No rule propagates them. [gone] is on
-   the cells that the general form of Core/Contract.v contracts. *)
-Inductive label := inv | ps | mix (lo gap hi : nat) | gone.
-Definition labels := list (nat * label).
-Definition label_eqb a b := match a, b with
-  | inv, inv | ps, ps => true
-  | mix a b c, mix a' b' c' => Nat.eqb a a' && (Nat.eqb b b' && Nat.eqb c c')
-  | gone, gone => true
-  | _, _ => false end.
+(* The marked entries of an index context, by their levels. Only the general form of
+   the coherence rule (Core/Contract.v) marks any: they are the cells that it contracts. *)
+Definition labels := list nat.
 Fixpoint labels_eqb (xs ys : labels) : bool := match xs, ys with
-  | [], [] => true
-  | (i, a) :: xs, (j, b) :: ys => Nat.eqb i j && (label_eqb a b && labels_eqb xs ys)
-  | _, _ => false end.
-Lemma label_eqb_sound a b : label_eqb a b = true -> a = b.
-Proof.
-  destruct a, b; cbn; try discriminate; auto.
-  rewrite !andb_true_iff, !Nat.eqb_eq. intros [-> [-> ->]]. reflexivity.
-Qed.
+  | [], [] => true | i :: xs, j :: ys => Nat.eqb i j && labels_eqb xs ys | _, _ => false end.
 Lemma labels_eqb_sound xs : forall ys, labels_eqb xs ys = true -> xs = ys.
-Proof.
-  induction xs as [|[i a] xs IH]; intros [|[j b] ys]; cbn; try discriminate; auto.
-  rewrite !andb_true_iff, Nat.eqb_eq. intros [-> [e f]]. now rewrite (label_eqb_sound _ _ e), (IH _ f).
-Qed.
+Proof. induction xs as [|i xs IH]; intros [|j ys]; cbn; try discriminate; auto. rewrite andb_true_iff, Nat.eqb_eq. intros [-> e]. now rewrite (IH _ e). Qed.
 
 Section Syntax.
 Context (K : Type).
 Inductive Ty : Type :=
 | star : Ty
-| arr : Ty -> Tm -> Tm -> Ty
+| arrg : Ty -> Tm -> Tm -> nat -> Ty
 | eqv : Ty -> Tm -> Tm -> Ty
-| tformer : K -> Data -> Sub -> Ty
 with Tm : Type :=
 | var : nat -> Tm
 | coh : Ctx -> Ty -> Sub -> Tm
@@ -67,11 +47,17 @@ with Ctx_ind_mut := Induction for Ctx Sort Prop
 with Sub_ind_mut := Induction for Sub Sort Prop
 with Data_ind_mut := Induction for Data Sort Prop.
 Combined Scheme syntax_data_ind from Ty_ind_mut, Tm_ind_mut, Ctx_ind_mut, Sub_ind_mut, Data_ind_mut.
+(* The gap of a cell between maps (S127; spec/kernel-summary.md §8, "Gaps"). arrg B t u g
+   is t →_g u. For B = ⋆ the gap is 0. For B a type of maps (X⃗ ▸ Z) with n inputs it is
+   the gap in which the cell stands, counted from the last: 0 is the gap after the last
+   input, n the gap before the first. Above that it is the gap of B. arr is gap 0, the
+   last gap, which is how every directed cell was read before gaps were recorded. *)
+Local Abbreviation arr A t u := (arrg A t u 0).
 
 (* What substitution reaches: types, terms and substitutions *)
 Lemma syntax_ind (P : Ty -> Prop) (Q : Tm -> Prop) (S : Sub -> Prop) :
-  P star -> (forall A, P A -> forall t, Q t -> forall u, Q u -> P (arr A t u)) ->
-  (forall A, P A -> forall t, Q t -> forall u, Q u -> P (eqv A t u)) -> (forall k ix s, S s -> P (tformer k ix s)) ->
+  P star -> (forall A, P A -> forall t, Q t -> forall u, Q u -> forall g, P (arrg A t u g)) ->
+  (forall A, P A -> forall t, Q t -> forall u, Q u -> P (eqv A t u)) ->
   (forall i, Q (var i)) -> (forall D A s, S s -> Q (coh D A s)) -> (forall k ix s, S s -> Q (former k ix s)) ->
   S sub_empty -> (forall s, S s -> forall t, Q t -> S (sub_extend s t)) ->
   (forall A, P A) /\ (forall t, Q t) /\ (forall s, S s).
@@ -94,25 +80,24 @@ with compose (r s : Sub) {struct r} : Sub := match r with
   | sub_extend r t => sub_extend (compose r s) (subst_tm t s) end.
 Fixpoint subst_ty (A : Ty) (s : Sub) : Ty := match A with
   | star => star
-  | arr B t u => arr (subst_ty B s) (subst_tm t s) (subst_tm u s)
-  | eqv B t u => eqv (subst_ty B s) (subst_tm t s) (subst_tm u s)
-  | tformer k ix r => tformer k ix (compose r s) end.
+  | arrg B t u g => arrg (subst_ty B s) (subst_tm t s) (subst_tm u s) g
+  | eqv B t u => eqv (subst_ty B s) (subst_tm t s) (subst_tm u s) end.
 Fixpoint ids (n : nat) : Sub := match n with 0 => sub_empty | S m => sub_extend (ids m) (var m) end.
-Fixpoint dim (A : Ty) : nat := match A with star | tformer _ _ _ => 0 | arr B _ _ | eqv B _ _ => S (dim B) end.
+Fixpoint dim (A : Ty) : nat := match A with star => 0 | arrg B _ _ _ | eqv B _ _ => S (dim B) end.
 
 (* Only variables below n *)
 Fixpoint tm_in (n : nat) (t : Tm) : bool := match t with
   | var i => Nat.ltb i n | coh _ _ s | former _ _ s => sub_in n s end
 with sub_in n (s : Sub) : bool := match s with sub_empty => true | sub_extend s t => sub_in n s && tm_in n t end.
 Fixpoint ty_in n (A : Ty) : bool := match A with
-  | star => true | arr B t u | eqv B t u => ty_in n B && (tm_in n t && tm_in n u) | tformer _ _ s => sub_in n s end.
+  | star => true | arrg B t u _ | eqv B t u => ty_in n B && (tm_in n t && tm_in n u) end.
 Fixpoint ctx_in (G : Ctx) : bool := match G with empty => true | extend G A => ctx_in G && ty_in (len G) A end.
 
 Context (eqb_const : K -> K -> bool).
 Fixpoint eqb_ty (A B : Ty) {struct A} : bool := match A, B with
   | star, star => true
-  | arr A t u, arr B t' u' | eqv A t u, eqv B t' u' => eqb_ty A B && (eqb_tm t t' && eqb_tm u u')
-  | tformer k ix s, tformer l iy r => eqb_const k l && (eqb_data ix iy && eqb_sub s r)
+  | arrg A t u g, arrg B t' u' g' => Nat.eqb g g' && (eqb_ty A B && (eqb_tm t t' && eqb_tm u u'))
+  | eqv A t u, eqv B t' u' => eqb_ty A B && (eqb_tm t t' && eqb_tm u u')
   | _, _ => false end
 with eqb_tm (t u : Tm) {struct t} : bool := match t, u with
   | var i, var j => Nat.eqb i j
@@ -144,11 +129,12 @@ Proof.
     | |- context [eqb_data _ ?x] => destruct x end;
     simpl; try discriminate; intro test;
     repeat match goal with H : (_ && _) = true |- _ => apply andb_true_iff in H as [? ?] end;
-    try apply Nat.eqb_eq in test; f_equal; eauto using labels_eqb_sound.
+    try apply Nat.eqb_eq in test;
+    repeat match goal with H : Nat.eqb _ _ = true |- _ => apply Nat.eqb_eq in H; subst end; f_equal; eauto using labels_eqb_sound.
 Qed.
 Hypothesis eqb_const_refl : forall k, eqb_const k k = true.
 Lemma labels_eqb_refl ms : labels_eqb ms ms = true.
-Proof. induction ms as [|[i []] ms IH]; cbn; rewrite ?Nat.eqb_refl, ?Bool.eqb_reflx; auto. Qed.
+Proof. induction ms as [|i ms IH]; cbn; [reflexivity|]. now rewrite Nat.eqb_refl. Qed.
 Lemma eqb_refl :
   (forall A, eqb_ty A A = true) /\ (forall t, eqb_tm t t = true) /\ (forall G, eqb_ctx G G = true) /\
   (forall s, eqb_sub s s = true) /\ (forall d, eqb_data d d = true).
@@ -157,7 +143,10 @@ Proof.
     repeat match goal with H : _ = true |- _ => rewrite H; clear H end; reflexivity.
 Qed.
 End Syntax.
-Arguments star {K}. Arguments arr {K}. Arguments eqv {K}. Arguments tformer {K}.
+Arguments star {K}. Arguments arrg {K}. Arguments eqv {K}.
+Abbreviation arr A t u := (@arrg _ A t u 0).
+(* arr as a function of three arguments, for the places that take a cell former *)
+Abbreviation arr_last := (fun A t u => @arrg _ A t u 0).
 Arguments var {K}. Arguments coh {K}. Arguments former {K}. Arguments empty {K}. Arguments extend {K}.
 Arguments sub_empty {K}. Arguments sub_extend {K}. Arguments d_nil {K}. Arguments d_ctx {K}. Arguments d_ty {K}.
 Arguments d_tm {K}. Arguments d_sub {K}. Arguments len {K}. Arguments sub_len {K}. Arguments lookup {K}.
@@ -234,3 +223,7 @@ Proof.
 Qed.
 End Laws.
 Ltac parts := repeat match goal with H : _ && _ = true |- _ => apply andb_true_iff in H as [? ?] end.
+(* Split a cell type whose gap is a variable into the last gap and the others. *)
+Ltac gap_cases := repeat match goal with
+  | |- context [arrg _ _ _ ?g] => is_var g; destruct g
+  | H : context [arrg _ _ _ ?g] |- _ => is_var g; destruct g end.

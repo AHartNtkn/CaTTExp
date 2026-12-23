@@ -42,7 +42,7 @@ Proof. apply Old.syntax_ind; intros; try (now destruct k); cbn; try congruence; 
 Lemma up_plain : (forall A : Ty K, deep_ty A = true -> up_ty (plain_ty A) = A) /\ (forall t : Tm K, deep_tm t = true -> up_tm (plain_tm t) = t) /\
   (forall G : Ctx K, deep_ctx G = true -> up_ctx (plain_ctx G) = G) /\ (forall s : Sub K, deep_sub s = true -> up_sub (plain_sub s) = s) /\ (forall d : Data K, True).
 Proof.
-  apply syntax_data_ind; intros; cbn [deep_ty deep_tm deep_ctx deep_sub] in *; try discriminate; try exact I; rewrite ?andb_true_iff in *;
+  apply syntax_data_ind; intros; gap_cases; cbn [deep_ty deep_tm deep_ctx deep_sub] in *; try discriminate; try exact I; rewrite ?andb_true_iff in *;
     repeat match goal with H : _ /\ _ |- _ => destruct H end; simpl;
     repeat match goal with H : ?b = true -> _ = _, h : ?b = true |- _ => rewrite (H h); clear H end; reflexivity.
 Qed.
@@ -88,7 +88,7 @@ Proof.
   - destruct r as [|r t]; cbn; [reflexivity|]. intros p. apply andb_true_iff in p as [p q]. now rewrite plain_subst_tm, plain_compose.
 Qed.
 Lemma plain_subst (A : Ty K) s : pure_ty A = true -> plain_ty (subst_ty A s) = Old.subst_ty (plain_ty A) (plain_sub s).
-Proof. induction A as [|B IH t u| |]; cbn; try discriminate; [reflexivity|]. intros h. parts. now rewrite IH, !plain_subst_tm. Qed.
+Proof. induction A as [|B IH t u [|g]|]; cbn; try discriminate; try (intros; discriminate); [reflexivity|]. intros h. parts. now rewrite IH, !plain_subst_tm. Qed.
 
 Lemma pure_lookup (G : Ctx K) i A : pure_ctx G = true -> lookup G i = Some A -> pure_ty A = true.
 Proof. induction G as [|G IH B]; cbn; [discriminate|]. intros p. apply andb_true_iff in p as [p q]. destruct (Nat.eqb i (len G)); [now intros [= <-]|now apply IH]. Qed.
@@ -136,8 +136,8 @@ Notation dsub := (Duality.dual_sub same (@PasteDual.pcd _) (@PasteDual.pct _) (@
 Definition coh_dual (D : Ctx K) (A : Ty K) (s : Sub L) : Tm L :=
   coh (up_ctx (PasteDual.pcd (plain_ctx D))) (up_ty (PasteDual.pct (plain_ctx D) (dty (plain_ty A)))) (reorder (PasteDual.pcq (plain_ctx D)) s).
 (* D as a map of tables, for any images of the formers *)
-Definition dual_map (tms : K -> Data K -> Data L -> option (nat * Tm L)) (tys : K -> Data L -> option (nat * Ty L)) : table_map := {|
-  tm_image := tms; ty_image := tys; reverse := fun n => negb (Nat.eqb n 0); coh_image := fun D A _ _ => coh_dual D A;
+Definition dual_map (tms : K -> Data K -> Data L -> option (nat * Tm L)) : table_map := {|
+  tm_image := tms; reverse := fun n => negb (Nat.eqb n 0); coh_image := fun D A _ _ => coh_dual D A;
   coh_image_subst := fun D A _ _ r s => f_equal (coh _ _) (reorder_compose _ r s) |}.
 
 Lemma up_reorder q s : up_sub (Duality.reorder q s) = reorder q (up_sub s).
@@ -146,13 +146,13 @@ Proof.
   induction n as [|n IH]; cbn [Duality.reorder_upto reorder_upto up_sub]; [reflexivity|]. rewrite IH, up_sub_len, <- !up_at.
   now destruct (Nat.ltb (q n) (Old.sub_len _ s)).
 Qed.
-Context (tms : K -> Data K -> Data L -> option (nat * Tm L)) (tys : K -> Data L -> option (nat * Ty L)).
-Local Notation m := (dual_map tms tys).
+Context (tms : K -> Data K -> Data L -> option (nat * Tm L)).
+Local Notation m := (dual_map tms).
 (* On what the pure theory has, it is the duality of the pure theory. *)
 Lemma dual_deep : (forall A : Ty K, deep_ty A = true -> map_ty m A = up_ty (dty (plain_ty A))) /\ (forall t : Tm K, deep_tm t = true -> map_tm m t = up_tm (dtm (plain_tm t))) /\
   (forall G : Ctx K, deep_ctx G = true -> map_ctx m G = up_ctx (dctx (plain_ctx G))) /\ (forall s : Sub K, deep_sub s = true -> map_sub m s = up_sub (dsub (plain_sub s))) /\ (forall d : Data K, True).
 Proof.
-  apply syntax_data_ind; intros; cbn [deep_ty deep_tm deep_ctx deep_sub] in *; try discriminate; try exact I; try reflexivity; rewrite ?andb_true_iff in *;
+  apply syntax_data_ind; intros; gap_cases; cbn [deep_ty deep_tm deep_ctx deep_sub] in *; try discriminate; try exact I; try reflexivity; rewrite ?andb_true_iff in *;
     repeat match goal with H : _ /\ _ |- _ => destruct H end;
     repeat match goal with H : ?b = true -> _ = _, h : ?b = true |- _ => specialize (H h) end.
   - simpl. rewrite <- (up_dim (K := K)), (proj1 up_plain) by assumption. destruct (Nat.eqb (dim t) 0); cbn; congruence.

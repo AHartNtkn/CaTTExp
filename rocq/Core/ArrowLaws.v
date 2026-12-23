@@ -20,7 +20,7 @@ Lemma generic_subst W s : generic (subst_ty W s) = @generic K W. Proof. apply sp
 Lemma poles_subst W s : poles (subst_ty W s) = @poles K W. Proof. apply sphere_subst. Qed.
 Lemma boundary_subst W s : boundary (subst_ty W s) = compose (@boundary K W) s.
 Proof.
-  unfold boundary. induction W as [|B IH t u|B IH t u|]; cbn [subst_ty sphere]; auto; destruct (sphere B) as [[P G] r], (sphere (subst_ty B s)) as [[P' G'] r']; cbn [snd compose] in *; now rewrite IH.
+  unfold boundary. induction W as [|B IH t u|B IH t u]; cbn [subst_ty sphere]; auto; destruct (sphere B) as [[P G] r], (sphere (subst_ty B s)) as [[P' G'] r']; cbn [snd compose] in *; now rewrite IH.
 Qed.
 Lemma dim_subst W s : dim (subst_ty W s) = @dim K W. Proof. induction W; cbn [subst_ty dim]; congruence. Qed.
 Lemma refl_subst W u s : subst_tm (refl_ W u) s = refl_ (subst_ty W s) (subst_tm u s).
@@ -50,61 +50,62 @@ Local Notation refl_ := (refl_ cell).
 Local Notation div := (div cell).
 
 Section Div.
-Context (G : Ctx K) (W : Ty K) (cW : of_cells W = true) (dW : ok_ty G W).
+Context (G : Ctx K) (W : Ty K) (dW : ok_ty G W) (lW : last_gaps W = true).
 Local Notation H := (generic W). Local Notation n := (len (poles W)).
+Let lH : last_gaps H = true := eq_trans (last_generic W) lW.
 Local Notation F := (extend (extend (extend (poles W) H) H) (eqv H (var n) (var (S n)))).
 Local Notation A := (eqv H (var (n + 3)) (var (S n))).
-Lemma gens : ok_ctx (poles W) * ok_ty (poles W) H * ok_sub G (boundary W) (poles W) * (subst_ty H (boundary W) = W) * (of_cells H = true).
-Proof. destruct (sphere_ok T G W cW dW) as [[[a b] c] d]. destruct (has_arrows_generic W cW) as [_ e]. repeat split; auto. Qed.
-Lemma L : sub_len (boundary W) = n. Proof. destruct gens as [[[[_ _] b] _] _]. exact (sub_length T _ _ _ b). Qed.
+Lemma gens : ok_ctx (poles W) * ok_ty (poles W) H * ok_sub G (boundary W) (poles W) * (subst_ty H (boundary W) = W).
+Proof. destruct (sphere_ok T G W dW (last_low W lW)) as [[[a b] c] d]. now repeat split. Qed.
+Lemma L : sub_len (boundary W) = n. Proof. destruct gens as [[[_ _] b] _]. exact (sub_length T _ _ _ b). Qed.
 Lemma off (r : Sub K) t : n <= sub_len r -> subst_ty H (sub_extend r t) = subst_ty H r.
-Proof. intros le. destruct gens as [[[[_ t0] _] _] _]. apply (proj1 unused). exact (proj1 (in_more n _ le) _ (ty_scope K T _ _ t0)). Qed.
+Proof. intros le. destruct gens as [[[_ t0] _] _]. apply (proj1 unused). exact (proj1 (in_more n _ le) _ (ty_scope K T _ _ t0)). Qed.
 Lemma fork_ok : ok_ctx F * ok_ty F H * ok_tm F (var n) H * ok_tm F (var (S n)) H * ok_tm F (var (n + 2)) (eqv H (var n) (var (S n))).
 Proof.
-  destruct gens as [[[[w t] _] _] cH]. destruct (pair_ok T _ _ w t) as [[[a b] c] d]. assert (e : ok_ty (extend (extend (poles W) H) H) (eqv H (var n) (var (S n)))) by now constructor.
+  destruct gens as [[[w t] _] _]. destruct (pair_ok T _ _ w t) as [[[a b] c] d]. assert (e : ok_ty (extend (extend (poles W) H) H) (eqv H (var n) (var (S n)))) by now constructor.
   repeat split; [now constructor|now apply wk_ty|now apply wk_tm|now apply wk_tm|]. replace (n + 2) with (len (extend (extend (poles W) H) H)) by (cbn; lia). apply last_ok.
 Qed.
 Lemma fork_motive : ok_ty (motive_ctx F H (var n)) A.
 Proof.
-  destruct fork_ok as [[[[w t] x] z] _]. destruct gens as [_ cH]. pose proof (motive_ok T F H (var n) cH w t x) as wM. unfold motive_ctx in *. inversion wM; subst.
+  destruct fork_ok as [[[[w t] x] z] _]. pose proof (motive_ok T F H (var n) w t x) as wM. unfold motive_ctx in *. inversion wM; subst.
   assert (w1 : ok_ctx (extend F H)) by now constructor.
   assert (y : ok_tm (extend F H) (var (n + 3)) H) by (replace (n + 3) with (len F) by (cbn; lia); apply last_ok).
   assert (z1 : ok_tm (extend F H) (var (S n)) H) by exact (wk_tm T F H _ _ w z).
-  constructor; [exact cH|exact (wk_ty T _ _ _ w1 (wk_ty T _ _ _ w t))|exact (wk_tm T _ _ _ _ w1 y)|exact (wk_tm T _ _ _ _ w1 z1)].
+  constructor; [exact (wk_ty T _ _ _ w1 (wk_ty T _ _ _ w t))|exact (wk_tm T _ _ _ _ w1 y)|exact (wk_tm T _ _ _ _ w1 z1)].
 Qed.
 Lemma fork_sub x z q : ok_tm G x W -> ok_tm G z W -> ok_tm G q (eqv W x z) -> ok_sub G (sub_extend (sub_extend (sub_extend (boundary W) x) z) q) F.
 Proof.
-  intros dx dz dq. destruct gens as [[[[w t] b] back] _]. pose proof L as l. repeat (constructor; [|]); auto; rewrite ?off by (cbn [sub_len]; lia); rewrite ?back; auto.
+  intros dx dz dq. destruct gens as [[[w t] b] back]. pose proof L as l. repeat (constructor; [|]); auto; rewrite ?off by (cbn [sub_len]; lia); rewrite ?back; auto.
   cbn [subst_ty]. rewrite !off by (cbn [sub_len]; lia). rewrite back. now subs l.
 Qed.
 Lemma fork_refl : at_refl cell F H (var n) A = eqv H (var n) (var (S n)).
 Proof.
-  assert (inH : ty_in n H = true) by (destruct gens as [[[[_ t] _] _] _]; exact (ty_scope K T _ _ t)).
+  assert (inH : ty_in n H = true) by (destruct gens as [[[_ t] _] _]; exact (ty_scope K T _ _ t)).
   unfold at_refl. cbn [len subst_ty subst_tm]. do 2 rewrite (proj1 unused) by (cbn [sub_len]; rewrite ids_len; apply (wider n); [lia|exact inH]).
   rewrite (proj1 (subst_ids _)). f_equal; cbn [sub_lookup sub_len]; rewrite ids_len; decide_eqs; [reflexivity|]. apply ids_lookup.
 Qed.
 Theorem div_ok x y z p q : ok_ctx G -> ok_tm G x W -> ok_tm G y W -> ok_tm G z W -> ok_tm G p (eqv W x y) -> ok_tm G q (eqv W x z) -> ok_tm G (div W x y z p q) (eqv W y z).
 Proof.
-  intros wG dx dy dz dp dq. destruct fork_ok as [[[[w t] vx] _] _]. destruct gens as [[_ back] cH]. pose proof L as l. pose proof (fork_sub x z q dx dz dq) as args.
+  intros wG dx dy dz dp dq. destruct fork_ok as [[[[w t] vx] _] _]. destruct gens as [_ back]. pose proof L as l. pose proof (fork_sub x z q dx dz dq) as args.
   assert (e : eqv W y z = subst_ty A (sub_extend (sub_extend (sub_extend (sub_extend (sub_extend (boundary W) x) z) q) y) p)).
   { cbn [subst_ty]. rewrite !off by (cbn [sub_len]; lia). rewrite back. now subs l. }
-  rewrite e. unfold ArrowLaws.div. apply (J_ok cell T rows name_refl F H (var n) A w cH t vx eq_refl eq_refl fork_motive); [exact args|rewrite fork_refl| |];
+  rewrite e. unfold ArrowLaws.div. apply (J_ok cell T rows name_refl F H (var n) A w t vx eq_refl fork_motive lH lH); [exact args|rewrite fork_refl| |];
     cbn [subst_ty]; rewrite ?off by (cbn [sub_len]; lia); rewrite ?back; now subs l.
 Qed.
 Lemma refl_fork x z q : subst_tm (refl_ H (var n)) (sub_extend (sub_extend (sub_extend (boundary W) x) z) q) = refl_ W x.
-Proof. rewrite refl_subst, !off by (cbn [sub_len]; rewrite L; lia). destruct gens as [[_ ->] _]. f_equal. pose proof L as l. now subs l. Qed.
+Proof. rewrite refl_subst, !off by (cbn [sub_len]; rewrite L; lia). destruct gens as [_ ->]. f_equal. pose proof L as l. now subs l. Qed.
 Theorem div_comp x z q : ok_ctx G -> ok_tm G x W -> ok_tm G z W -> ok_tm G q (eqv W x z) -> { t & ok_tm G t (eqv (eqv W x z) (div W x x z (refl_ W x) q) q) }.
 Proof.
-  intros wG dx dz dq. destruct fork_ok as [[[[w t] vx] _] _]. destruct gens as [[_ back] cH]. pose proof L as l. pose proof (fork_sub x z q dx dz dq) as args.
+  intros wG dx dz dq. destruct fork_ok as [[[[w t] vx] _] _]. destruct gens as [_ back]. pose proof L as l. pose proof (fork_sub x z q dx dz dq) as args.
   assert (e : subst_ty (at_refl cell F H (var n) A) (sub_extend (sub_extend (sub_extend (boundary W) x) z) q) = eqv W x z).
   { rewrite fork_refl. cbn [subst_ty]. rewrite !off by (cbn [sub_len]; lia). rewrite back. now subs l. }
-  pose proof (J_comp_ok cell T rows name_refl F H (var n) A w cH t vx eq_refl eq_refl fork_motive G _ q args ltac:(rewrite e; exact dq)) as c. rewrite e, refl_fork in c.
+  pose proof (J_comp_ok cell T rows name_refl F H (var n) A w t vx eq_refl fork_motive lH lH G _ q args ltac:(rewrite e; exact dq)) as c. rewrite e, refl_fork in c.
   eexists. unfold ArrowLaws.div. cbn [subst_tm] in c. replace (sub_lookup _ n) with x in c by (now subs l). exact c.
 Qed.
 Lemma div_subst x y z p q s : subst_tm (div W x y z p q) s = div (subst_ty W s) (subst_tm x s) (subst_tm y s) (subst_tm z s) (subst_tm p s) (subst_tm q s).
 Proof.
-  destruct fork_ok as [[[[w t] vx] _] _]. destruct gens as [_ cH]. unfold ArrowLaws.div, fork. rewrite generic_subst, poles_subst, boundary_subst. unfold J, ind, via.
-  rewrite (contracted cell T F H (var n) A w cH t vx fork_motive (refl_any cell T rows name_refl F H cH t)). reflexivity.
+  destruct fork_ok as [[[[w t] vx] _] _]. unfold ArrowLaws.div, fork. rewrite generic_subst, poles_subst, boundary_subst. unfold J, ind, via.
+  rewrite (contracted cell T F H (var n) A w t vx fork_motive (refl_any cell T rows name_refl F H t lH) (last_low H lH)). reflexivity.
 Qed.
 End Div.
 
@@ -120,7 +121,8 @@ Hypothesis then_shape : forall A, all_arrows A = true -> let n := len (@poles K 
 Definition idc (W : Ty K) (x : Tm K) : Tm K := arrow_of cell W x x (refl_ W x).
 Lemma idc_ok G W x : ok_ctx G -> has_arrows W = true -> ok_ty G W -> ok_tm G x W -> ok_tm G (idc W x) (arr W x x).
 Proof.
-  intros wG h dW dx. pose proof (arrows_cells _ h) as c. apply (arrow_ok cell T rows name_refl); auto; [exact (refl_any cell T rows name_refl G W c dW)|now apply refl_ok].
+  intros wG h dW dx. pose proof (all_last W (arrows_below T G W h dW)) as lW.
+  apply (arrow_ok cell T rows name_refl); auto; [exact (refl_any cell T rows name_refl G W dW lW)|now apply refl_ok].
 Qed.
 Lemma idc_subst W x s : subst_tm (idc W x) s = idc (subst_ty W s) (subst_tm x s).
 Proof. unfold idc. now rewrite arrow_subst_any, refl_subst. Qed.
@@ -133,7 +135,7 @@ Lemma H_has : has_arrows H = true. Proof. now destruct m. Qed.
 Lemma read_idc (v : Tm K) : exists b, read_tm (idc H v) = DesArity.identity m b (read_tm v).
 Proof.
   destruct H_parts as (_ & g & b & l & all). destruct (shape_ok T m 0) as [w t]. cbn [shape] in *. unfold idc.
-  rewrite (arrow_term cell T H H_has all (refl_every cell T rows name_refl m 0) w ltac:(rewrite g; exact t)). unfold arrow_ix, index. cbn [read_tm]. rewrite g, b, l.
+  rewrite (arrow_term cell T H all (refl_every cell T rows name_refl m 0) w ltac:(rewrite g; exact t)). unfold arrow_ix, index. cbn [read_tm]. rewrite g, b, l.
   exists (old_ids (m + m)). unfold DesArity.identity. rewrite <- (read_base (K := K)), <- (read_arrows (K := K)). f_equal.
   unfold disk. cbn [len]. rewrite l. cbn [read_sub ids pick]. f_equal.
   - apply pick_ids. intros i lt. cbn [Old.sub_lookup Old.sub_len]. rewrite read_len, ids_len. destruct (Nat.eqb_spec i (S (S (m + m)))); [lia|]. destruct (Nat.eqb_spec i (S (m + m))); [lia|]. destruct (Nat.eqb_spec i (m + m)); [lia|]. apply read_ids_lookup.
@@ -175,30 +177,30 @@ Proof.
 Qed.
 Lemma side_laws t u : GraySupport.top_support (read_tm t) = [[S m + S m]] -> GraySupport.top_support (read_tm u) = [[S m + S m]] -> side D (eqv (arr H x y) t u) = true.
 Proof.
-  intros e1 e2. cbn [side]. rewrite read_base. apply (join cell (S m) 0); [lia|now rewrite e1, e2|]. intros _. rewrite e1. now left.
+  intros e1 e2. unfold side. cbn [last_gaps]. rewrite arrows_last. cbn [andb side_cells]. rewrite read_base. apply (join cell (S m) 0); [lia|now rewrite e1, e2|]. intros _. rewrite e1. now left.
 Qed.
 Lemma right_term_ok G s : ok_sub G s D -> ok_tm G (coh_ cell D right_law s) (subst_ty right_law s).
 Proof.
   intros args. destruct D_ok as [[[[w t] dx] dy] df]. apply over_disk; [| | |exact args].
   - apply side_laws; [|reflexivity]. destruct (read_idc y) as [b e]. destruct (read_then x y y f (idc H y)) as (d & l & ->). rewrite e. now apply DesUnitLaws.right_unit_top.
   - unfold right_law, left_law. deepen. rewrite deep_H, pdeep_then; auto using deep_H, deep_idc.
-  - apply eqv_ok; [reflexivity|exact w| |exact df]. apply (then_ok T then_shape); auto using H_has. apply idc_ok; auto using H_has.
+  - apply eqv_ok; [exact w| |exact df]. apply (then_ok T then_shape); auto using H_has. apply idc_ok; auto using H_has.
 Qed.
 Lemma left_term_ok G s : ok_sub G s D -> ok_tm G (coh_ cell D left_law s) (subst_ty left_law s).
 Proof.
   intros args. destruct D_ok as [[[[w t] dx] dy] df]. apply over_disk; [| | |exact args].
   - apply side_laws; [|reflexivity]. destruct (read_idc x) as [b e]. destruct (read_then x x y (idc H x) f) as (d & l & ->). rewrite e. now apply DesUnitLaws.left_unit_top.
   - unfold right_law, left_law. deepen. rewrite deep_H, pdeep_then; auto using deep_H, deep_idc.
-  - apply eqv_ok; [reflexivity|exact w| |exact df]. apply (then_ok T then_shape); auto using H_has. apply idc_ok; auto using H_has.
+  - apply eqv_ok; [exact w| |exact df]. apply (then_ok T then_shape); auto using H_has. apply idc_ok; auto using H_has.
 Qed.
 Lemma one_law_ok G s : ok_sub G s (tower_ctx m 0) -> { t & ok_tm G t (subst_ty one_law s) }.
 Proof.
   intros args. eexists. pose proof (tower_ok T m 0) as w. destruct (top_ok T m 0) as [t dx]. cbn [shape] in *. rewrite Nat.add_0_r in dx.
   unfold one_law. apply (tower_coherence cell T rows name_refl m 0); [apply (kappa_ok cell T rows name_refl)| | | |exact args].
   - deepen. rewrite deep_H, deep_idc, pdeep_unit; auto using deep_H.
-  - cbn [kappa_at]. rewrite (proj1 (subst_ids _)). cbn [side]. rewrite read_base. change (arr H x x) with (arr (type_at refl_ m 0) x x).
+  - cbn [kappa_at]. rewrite (proj1 (subst_ids _)). unfold side. cbn [last_gaps]. rewrite arrows_last. cbn [andb side_cells]. rewrite read_base. change (arr H x x) with (arr (type_at refl_ m 0) x x).
     destruct (read_idc x) as [b e]. destruct (read_unit x) as [b' e']. apply (join cell m 1); [lia| |discriminate]. now rewrite e, e', !DesUnitLaws.identity_top.
-  - apply eqv_ok; [reflexivity|exact w|apply idc_ok; auto using H_has|apply (unit_ok T unit_shape); auto using H_has].
+  - apply eqv_ok; [exact w|apply idc_ok; auto using H_has|apply (unit_ok T unit_shape); auto using H_has].
 Qed.
 End UnitLaws.
 
@@ -214,6 +216,7 @@ Lemma left_cell_subst W x y f s : subst_tm (left_cell W x y f) s = left_cell (su
 Proof. unfold left_cell, arrow_disk, coh_. now rewrite coherence_subst, generic_subst, poles_subst, boundary_subst. Qed.
 Section AnyLaw.
 Context (G : Ctx K) (W : Ty K) (hW : has_arrows W = true) (dW : ok_ty G W).
+Let lW : last_gaps W = true := all_last W (arrows_below T G W hW dW).
 Lemma arrow_code : { m | generic W = arrows m /\ poles W = poles (arrows (K := K) m) /\ len (poles W) = m + m }.
 Proof.
   pose proof (arrows_below T G W hW dW) as all. destruct (arrows_code W all) as [g l]. exists (dim W). cbn [shape] in g. repeat split; auto. rewrite <- g. symmetry. apply generic_shape.
@@ -222,10 +225,10 @@ Lemma at_arrow x y f : ok_tm G x W -> ok_tm G y W -> ok_tm G f (arr W x y) ->
   let s := sub_extend (sub_extend (sub_extend (boundary W) x) y) f in ok_sub G s (arrow_disk W) * (subst_ty (generic W) s = W) *
   (subst_tm (var (len (poles W))) s = x) * (subst_tm (var (S (len (poles W)))) s = y) * (subst_tm (var (len (poles W) + 2)) s = f).
 Proof.
-  intros dx dy df s. pose proof (arrows_cells _ hW) as cW. destruct (gens G W cW dW) as [[[[w t] b] back] _]. pose proof (L G W cW dW) as l. unfold s.
-  assert (e1 : subst_ty (generic W) (sub_extend (sub_extend (boundary W) x) y) = W) by (rewrite !(off G W cW dW) by (cbn [sub_len]; lia); exact back).
-  repeat split; [|now rewrite (off G W cW dW) by (cbn [sub_len]; lia)|now subs l|now subs l|now subs l].
-  unfold arrow_disk. repeat (constructor; [|]); auto; [now rewrite back|rewrite (off G W cW dW) by (cbn [sub_len]; lia); now rewrite back|]. cbn [subst_ty]. rewrite e1. now subs l.
+  intros dx dy df s. destruct (gens G W dW lW) as [[[w t] b] back]. pose proof (L G W dW lW) as l. unfold s.
+  assert (e1 : subst_ty (generic W) (sub_extend (sub_extend (boundary W) x) y) = W) by (rewrite !(off G W dW lW) by (cbn [sub_len]; lia); exact back).
+  repeat split; [|now rewrite (off G W dW lW) by (cbn [sub_len]; lia)|now subs l|now subs l|now subs l].
+  unfold arrow_disk. repeat (constructor; [|]); auto; [now rewrite back|rewrite (off G W dW lW) by (cbn [sub_len]; lia); now rewrite back|]. cbn [subst_ty]. rewrite e1. now subs l.
 Qed.
 Lemma right_cell_ok x y f : ok_tm G x W -> ok_tm G y W -> ok_tm G f (arr W x y) -> ok_tm G (right_cell W x y f) (eqv (arr W x y) (then_ W x y y f (idc W y)) f).
 Proof.
@@ -243,9 +246,9 @@ Proof.
 Qed.
 Lemma one_cell x : ok_tm G x W -> { t & ok_tm G t (eqv (arr W x x) (idc W x) (unit_ W x)) }.
 Proof.
-  intros dx. pose proof (arrows_cells _ hW) as cW. destruct (gens G W cW dW) as [[[[w t] b] back] _]. pose proof (L G W cW dW) as l0. destruct arrow_code as (m & g & p & l).
+  intros dx. destruct (gens G W dW lW) as [[[w t] b] back]. pose proof (L G W dW lW) as l0. destruct arrow_code as (m & g & p & l).
   assert (args : ok_sub G (sub_extend (boundary W) x) (tower_ctx m 0)) by (unfold tower_ctx, disk; rewrite <- p, <- g, (proj1 (generic_shape W)); constructor; [exact b|now rewrite back]).
-  destruct (one_law_ok m G _ args) as [u d]. exists u. refine (eq_rect _ (fun X => ok_tm G _ X) d _ _). unfold one_law. cbn [subst_ty]. rewrite unit_subst_any, idc_subst, <- g, (off G W cW dW), back by lia. rewrite <- l. now subs l0.
+  destruct (one_law_ok m G _ args) as [u d]. exists u. refine (eq_rect _ (fun X => ok_tm G _ X) d _ _). unfold one_law. cbn [subst_ty]. rewrite unit_subst_any, idc_subst, <- g, (off G W dW lW), back by lia. rewrite <- l. now subs l0.
 Qed.
 End AnyLaw.
 End Typed.

@@ -8,7 +8,7 @@
 |---|---|
 | A monad on C with all higher coherence, as finite data | **Yes**: an object D with a left adjoint j : C → D that hits every object. The coherence cells are the composition of D (§1) |
 | Its object of algebras | **Yes**, for any such monad, with its free–forgetful adjunction (§3) |
-| Monadicity | **Yes**, with the colimits stated through algebras (§4). The reduction to split simplicial objects is not done |
+| Monadicity | **Yes**, with the colimits stated through algebras (§4). The form with split simplicial objects is Theorem 2a, for (∞,1)-categories |
 | Homs of C[W⁻¹] by fractions | **Yes**, when W acts on fractions by equivalences (§5). For 1-categories the Ore conditions give this |
 | New rules | none |
 
@@ -77,7 +77,20 @@ Let L ⊣ R with L : C → E, and let D ⊂ E be its monad, with inclusion ι. T
 *Proof.* Suppose 1 and 2. By the definition of a weighted colimit, Hom_E(|P|, e) ≃ Hom_EM(P, κ e). So κ has the left adjoint P ↦ |P|, by `wanted-rows-derivations.md` §3. Its unit P → κ|P| is a map of families over D. At j c it is Hom_C(c, x) → Hom_C(c, R|P|), an equivalence by 2. So the unit is an equivalence, by Lemma M. By the triangle law κ sends the counit |κ e| → e to an equivalence, and so does R = U κ. By 1 the counit is an equivalence.
 Conversely, let κ be an equivalence. Then |P| := κ⁻¹ P. And U reflects equivalences: this is Lemma M again. ∎
 
-*Compared with Beck's theorem.* There the colimits are split coequalisers, or split simplicial objects. For a 1-category |P| is the coequaliser of L T x ⇉ L x, and it is split after R, so Theorem 2 gives Beck's theorem. For ω-categories |P| is the colimit of the simplicial object L Tⁿ x. That is a statement about infinite diagrams, not needed for the theorem, and not done.
+*Compared with Beck's theorem.* There the colimits are split coequalisers, or split simplicial objects. For a 1-category |P| is the coequaliser of L T x ⇉ L x, and it is split after R, so Theorem 2 gives Beck's theorem. For (∞,1)-categories |P| is the colimit of the simplicial object L Tⁿ x, as follows.
+
+*Theorem 2a was added on 2026-12-23 by "Rewrite the kernel summary sheet". It is **read** and holds (`reviews/theorem-2a-monadicity-reading-2026-12-23.md`): it is HA 4.7.3.5 with the same conditions.* C and E are (∞,1)-categories. A simplicial object Y of E is **split after R** if R Y extends along Δᵒᵖ → Δ_⊤ᵒᵖ, [n] ↦ [n] ⋆ ⊤, where Δ_⊤ is the category of nonempty finite ordinals and maps that keep the last element.
+
+> **Theorem 2a (split simplicial objects).** κ is an equivalence iff R reflects equivalences, and every simplicial object of E that is split after R has a colimit, which R keeps.
+
+*Proof.*
+1. *Split objects.* Let X : Δ_⊤ᵒᵖ → C, with value x at the ordinal ⊤ with one element. Its restriction to Δᵒᵖ has the colimit x, and every functor keeps this colimit. The maps [n] ⋆ ⊤ → d in Δ_⊤ are the maps [n] → d in Δ, so the comma of the functor Δ → Δ_⊤ over d is Δ/d, which has a last object. So Δᵒᵖ → Δ_⊤ᵒᵖ is final. And ⊤ is first in Δ_⊤, since a map out of it goes to the last element.
+2. *The resolution of an algebra.* Let P be an algebra with carrier x. The adjunction F ⊣ U between C and EM is a map from the free adjunction into a classifier that contains C and EM. By Theorem 1 of `last-literature-rows.md` its value on endomorphisms of EM is a functor on Δ₊ᵒᵖ, n ↦ (F U)ⁿ. At P it gives a simplicial object P_• with P_n = F Tⁿ x and a map to P. The P_n are free, so they are in D. By the same theorem U P_• extends to Δ_⊤ᵒᵖ, with value x at ⊤.
+3. *P is the colimit of P_•, formed in families over D.* Let Q be the family over D with fibre the colimit of the P_n(d). At j c it is the colimit of Hom_C(c, U P_n), which is Hom_C(c, x) by 1. So Q → P is an equivalence at each j c, and by Lemma M everywhere.
+4. *So |P| is the colimit of the ι P_n in E:* Hom_EM(P, κ e) is the limit of the Hom_EM(P_n, κ e) ≃ Hom_E(ι P_n, e), by Yoneda over D. And R ι P_• = U P_• is split with value x. So if the condition of the theorem holds, |P| exists and x → R|P| is an equivalence. Theorem 2 applies.
+5. *Conversely* let E = EM, and let Y_• be split after U with value x. The family over D with fibre the colimit of the Y_n(d) is Hom_C(–, x) along j, by 1. So it is an algebra with carrier x. It is the colimit of Y_• in EM, and U keeps it. ∎
+
+This is J. Lurie, *Higher Algebra*, Theorem 4.7.3.5. For E and C with 2-cells that are not invertible it is not claimed.
 
 *Example.* Groups over sets: E has the coequaliser of the two maps between free groups on T x and x. The underlying set of it is x. A map of groups that is a bijection is an isomorphism.
 
@@ -126,4 +139,4 @@ An adjunction, given as an equivalence L ↓ E ≃ C ↓ R over C × E, has all 
 |---|---|
 | Lemma M, and the proof of Theorem 3 | read 2026-12-23, both hold. N-1 and N-2 are written in |
 | The condition in Cisinski §7.2 | checked in the source 2026-12-23: Definitions 7.2.2 and 7.2.6, Theorem 7.2.8 |
-| *Not done, and no row needs it:* Beck's theorem through split simplicial objects. The functor n ↦ L Tⁿ x on the simplex category has infinitely many coherences, and it has to come from a universal property | recorded here |
+| Theorem 2a, Beck's theorem through split simplicial objects | done (`reviews/theorem-2a-monadicity-reading-2026-12-23.md`): it holds |

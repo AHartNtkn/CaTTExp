@@ -44,13 +44,13 @@ Proof. vm_compute. reflexivity. Qed.
 Definition over_f (R : Ty name -> Tm name -> Tm name -> Ty name) := R (ar 5 2) (comp (var 5) (var 0) (var 6) (var 2) (var 3)) (var 8).
 Definition over_g (R : Ty name -> Tm name -> Tm name -> Ty name) := R (ar 5 2) (comp (var 5) (var 1) (var 7) (var 2) (var 4)) (var 8).
 Definition weighted R S := ctx [star; star; star; ar 0 2; ar 1 2; star; ar 5 0; ar 5 1; ar 5 2; over_f R; over_g S].
-Definition partly := weighted eqv arr.
+Definition partly := weighted eqv arr_last.
 Example partly_lax : all_checks cospan [(head_ s_form 5 partly (ids 5), star)] &&
   (all_checks partly [(head_ s_lift 5 partly (ids 11), arr star (var 5) (head_ s_form 5 partly (ids 5)))] &&
    forallb (fun i => typed_eqv partly (head_ s_lift_cell i partly (ids 11))) [6; 7; 8; 9; 10]) = true.
 Proof. vm_compute. reflexivity. Qed.
 (* The marks are read: a cone with a directed cell over f is one over the lax limit, and none over the partly lax one. *)
-Definition lax := weighted arr arr.
+Definition lax := weighted arr_last arr_last.
 Example marks_are_read : (checks lax (head_ s_lift 5 lax (ids 11)) (arr star (var 5) (head_ s_form 5 lax (ids 5))),
   match infer name T (check_premises name T 60) lax (head_ s_lift 5 partly (ids 11)) with Some _ => true | None => false end) = (true, false).
 Proof. vm_compute. reflexivity. Qed.

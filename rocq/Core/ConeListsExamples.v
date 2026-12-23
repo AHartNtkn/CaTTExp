@@ -16,8 +16,8 @@ Definition hrows (k : hd) (ix : Data hd) : option (row hd) := match k with
   | h_mm m => mm_rows h_mm m ix
   | h_cl b => cl_rows h_mm hview h_rule h_cl b ix end.
 Definition T : table hd := {|
-  term_rows := hrows; type_rows := fun _ _ => None; same_name := hd_eqb; same_name_sound := hd_eqb_sound;
-  pasting := is_pasting; coherence_case := gray_coherence; operation_case := gray_operation |}.
+  term_rows := hrows; same_name := hd_eqb; same_name_sound := hd_eqb_sound;
+  pasting := is_pasting; coherence_case := gray_coherence; operation_case := gray_operation; width := fun _ => 1; width_subst := fun _ _ => le_n _ |}.
 
 Local Abbreviation K := hd.
 Definition checks G t A := Typing.checks K T 60 G t A.

@@ -64,9 +64,9 @@ Definition planar_rows (k : pname) (ix : Data pname) : option (row pname) := mat
   | mmh m => mm_rows mmh m ix end.
 
 Definition planar_table : table pname := {|
-  term_rows := planar_rows; type_rows := fun _ _ => None;
+  term_rows := planar_rows;
   same_name := pname_eqb; same_name_sound := pname_eqb_sound;
-  pasting := is_pasting; coherence_case := gray_coherence; operation_case := gray_operation |}.
+  pasting := is_pasting; coherence_case := gray_coherence; operation_case := gray_operation; width := mm_width view; width_subst := mm_width_subst view |}.
 
 (* The multimap rows are the same as in every table with Multimap.v's rows *)
 Lemma planar_has_mm m ix : term_rows pname planar_table (mmh m) ix = mm_rows mmh m ix.

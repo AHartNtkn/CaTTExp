@@ -2,6 +2,8 @@
 
 *2026-12-23, thread "Settle chapter 8's multimap judgment". Rocq: `rocq/Core/PlanarOrderExamples.v`.*
 
+**Repaired 2026-12-23 by option E below** ("Move the formalization to Rocq"). The rule computes the order of Γ₀, so Δ and A determine the index for every condition on Γ₀ (`contraction_unique`, and `kernel_one_index` for the kernel's table). The examples of the finding are now refused. The section "Finding" describes the rule before the repair.
+
 ## Finding
 
 In Rocq, the coherence rule stores Γ₀, A₀ and the order `keep` in which Γ₀ lists the variables that are left (`Core/Contract.v`, `coh_rows_with`). It asks only that `keep` lists those variables in some order (`reordered`). The sheet, by contrast, lists Γ₀ in the order of Δ (`spec/kernel-summary.md`, "Contraction").
@@ -39,13 +41,14 @@ So uniqueness, which "Move the formalization to Rocq" handed to this thread as t
 
 **C fails a test that D passes.** Terms are built with `coh_`, which lists Γ₀ in Δ's order. That includes `ShapeInputs.v` (restrictions, moves), `Mix.v` and every example. Under C these would be refused unless Δ happens to be in its tree's order. For example, `PlanarTreeExamples.v` `bin` = (x, y, z, w, f : (x, y ▸ z), g : (w ▸ x)) has listing (w, x, g, y, z, f) ≠ Δ's order, so `binary_composite` would fail. C would need a planar-aware builder in place of `coh_`.
 
-**Comparison.** A is the sheet but breaks duality. B is quick but leaves duplicates exactly where the two sides overlap. C keeps the most general rule, which is standard 4, and matches the globular side on the overlap. Its proof work splits into one piece per case. But C refuses the terms that `coh_` builds (above). D keeps every accepted term, its uniqueness proof is short, and its cost is in `Contract.v` and the duality check. **D is the recommendation.**
+**Comparison.** A is the sheet but breaks duality. B is quick but leaves duplicates exactly where the two sides overlap. C keeps the most general rule, which is standard 4, and matches the globular side on the overlap. Its proof work splits into one piece per case. But C refuses the terms that `coh_` builds (above). D keeps every accepted term, its uniqueness proof is short, and its cost is in `Contract.v` and the duality check. D was the recommendation until E.
+
+**E. The rule computes the order (adopted).** The contraction gives what is left, in Δ's order. If that is a pasting context in some order, Γ₀ is listed in that order, which `rocq/PasteOrder.v` computes from the entries alone. Otherwise, so whenever a map of several inputs is left, Γ₀ is in Δ's order. The index stores Γ₀, A₀ and the order as before, because a term is read by recursion on it, and the row compares them with the computed ones.
+- What it gives: uniqueness holds by definition, for every condition, with no case for where the two sides overlap. Nothing accepted by the globular side is lost, because a pasting context has only one order (`arranged_found`). Duality keeps its form: the order computed for the dual context is the dual order (`dual_row` in `Core/ContractDualRow.v`). `coh_` finds the order itself, so a builder never states one.
+- What it costs: the planar condition sees Γ₀ in Δ's order only. Where it builds a CaTT context of its own (`vertex_case`, `leaf_case`), it has to sort that context, with the same computation.
 
 ## Status
 
-Open, owned by "Settle chapter 8's multimap judgment" (ledger S40). Next steps:
-1. Encode D in `Contract.v`, agreed with "Move the formalization to Rocq", which owns that file and duality.
-2. Prove uniqueness for the kernel.
-3. Make the sheet state the same rule, through "Rewrite the kernel summary sheet".
-
-Until then, no result may use the uniqueness of planar coherences as terms.
+E is in the kernel's table. Left:
+1. Sorting inside `vertex_case` and `leaf_case`, and that they then don't depend on the order of Δ. Since S127 these are one case, `word_case`, which sorts its reading with PasteOrder.canonical; that it then does not depend on the order of Δ is not proved yet. `op_case`, `coh_case` and `cell_case` don't (`Core/PlanarOrderFree.v`). "Settle chapter 8's multimap judgment" (ledger S40).
+2. The sheet already says the same: Θ₀ is what is left "in some order" (`spec/kernel-summary.md` §4), and for pasting contexts there is only one.

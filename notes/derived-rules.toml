@@ -490,3 +490,18 @@ proof = "notes/extension-by-comma.md"
 "lift→" = "It is a term made from ℓ and c with (lift→)"
 "tr-cc" = "By j there is one such arrow, and it is the lift of 1."
 "shape" = "a j-cell is a multimap with one more input ⟦Dʲ⟧, by (shape)."
+
+# ---------------------------------------------------------------- equivalences on cells
+
+[[rule]]
+name = "cells"
+proof = "notes/cubes-in-place-of-disks.md"
+[rule.uses]
+"cubes" = "at n = 0 it is the premise of (cubes)"
+"tensor" = "By (tensor), I ⊗ I is a square"
+
+[[rule]]
+name = "ff-side"
+proof = "notes/cubes-in-place-of-disks.md"
+[rule.uses]
+"cubes" = "By (cubes) f is invertible."

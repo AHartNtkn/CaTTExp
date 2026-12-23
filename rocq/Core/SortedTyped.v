@@ -92,7 +92,8 @@ Qed.
 (* ** Two typed cells that meet *)
 (* The levels of A below m are →, and the others are ≡ *)
 Fixpoint sorted m (A : Ty K) : bool := match A with
-  | star => true | arr B _ _ => (S (dim B) <? m) && sorted m B | eqv B _ _ => (m <=? S (dim B)) && sorted m B | tformer _ _ _ => false end.
+  | star => true | arr B _ _ => (S (dim B) <? m) && sorted m B | eqv B _ _ => (m <=? S (dim B)) && sorted m B
+  | arrg _ _ _ (S _) => false end.
 Lemma sorted_level m (B : Ty K) t u A : A = arr B t u \/ A = eqv B t u -> sorted m A = true -> A = cell_ty m (S (dim B)) B t u /\ sorted m B = true.
 Proof.
   intros [-> | ->]; cbn [sorted]; intros h; apply andb_true_iff in h as [a b]; (split; [|exact b]); unfold cell_ty.
@@ -100,17 +101,16 @@ Proof.
   - now rewrite a.
 Qed.
 Lemma sorted_more n A : all_arrows A = true -> dim A < n -> sorted n A = true.
-Proof. clear. induction A as [|B IH t u| |]; cbn [sorted all_arrows dim]; try discriminate; auto. intros all lt. rewrite (proj2 (Nat.ltb_lt _ _)) by lia. apply IH; [exact all|lia]. Qed.
+Proof. clear. induction A as [|B IH t u [|g]|]; cbn [sorted all_arrows dim]; try discriminate; auto. intros all lt. rewrite (proj2 (Nat.ltb_lt _ _)) by lia. apply IH; [exact all|lia]. Qed.
 (* A typed cell has a sort *)
-Fixpoint no_declared (A : Ty K) : bool := match A with star => true | arr B _ _ | eqv B _ _ => no_declared B | tformer _ _ _ => false end.
-Lemma sorted_sort G A : ok_ty G A -> no_declared A = true -> sorted (sort A) A = true.
+Lemma sorted_sort G A : ok_ty G A -> last_gaps A = true -> sorted (sort A) A = true.
 Proof.
-  induction A as [|B IH t u|B IH t u|]; cbn [sort sorted no_declared]; try discriminate; auto; intros d no.
+  induction A as [|B IH t u [|g]|B IH t u]; cbn [sort sorted last_gaps Nat.eqb andb]; auto; try discriminate; intros d l.
   - rewrite (proj2 (Nat.ltb_lt _ _)) by lia. inversion d; subst. apply (sorted_more); [eapply (arrows_below T); eassumption|lia].
   - inversion d; subst. destruct (has_arrows B) eqn:h.
     + rewrite Nat.leb_refl. apply (sorted_more); [eapply (arrows_below T); eassumption|lia].
-    + rewrite IH by assumption. rewrite andb_true_r. apply Nat.leb_le. clear - h. enough (sort B <= dim B \/ sort B = 1) by lia.
-      induction B as [|C IH t u|C IH t u|]; cbn in *; try discriminate; auto. destruct (has_arrows C) eqn:e; [lia|]. destruct (IH eq_refl); lia.
+    + rewrite IH by assumption. rewrite andb_true_r. apply Nat.leb_le. clear - h l. enough (sort B <= dim B \/ sort B = 1) by lia.
+      induction B as [|C IH t u [|g]|C IH t u]; cbn in *; try discriminate; auto. destruct (has_arrows C) eqn:e; [lia|]. destruct (IH l eq_refl); lia.
 Qed.
 
 Lemma of_list_app (ts us : list (Tm K)) s : of_list (ts ++ us) s = of_list us (of_list ts s).
@@ -127,7 +127,7 @@ Lemma cell_ty_subst m j (A : Ty K) t u s : subst_ty (cell_ty m j A t u) s = cell
 Proof. unfold cell_ty. now destruct (m <=? j). Qed.
 Lemma globe_at m name (A : Ty K) s z : sorted m A = true -> (forall i, i < 2 * dim A -> sub_lookup s (name i) = nth i (boundary A) z) -> subst_ty (globe m name (dim A)) s = A.
 Proof.
-  clear. induction A as [|B IH t u|B IH t u|]; try discriminate; [reflexivity|..]; intros h vals; cbn [dim boundary] in *; pose proof (boundary_len B) as size.
+  clear. induction A as [|B IH t u [|g]|B IH t u]; try discriminate; [reflexivity|..]; intros h vals; cbn [dim boundary] in *; pose proof (boundary_len B) as size.
   all: match goal with |- _ = ?A => destruct (sorted_level m B t u A) as [e hB]; [auto|exact h|]  end; cbn [globe]; rewrite cell_ty_subst.
   all: rewrite IH by (auto; intros i small; rewrite vals by lia; apply app_nth1; lia); cbn [subst_tm]; rewrite !vals by lia; rewrite !app_nth2 by lia; rewrite !size.
   all: replace (2 * dim B - 2 * dim B) with 0 by lia; replace (2 * dim B + 1 - 2 * dim B) with 1 by lia.
@@ -141,7 +141,7 @@ Proof.
 Qed.
 Lemma below_ok G A B t u : A = arr B t u \/ A = eqv B t u -> ok_ty G A -> ok_ty G B * ok_tm G t B * ok_tm G u B.
 Proof.
-  intros shape d. destruct A as [|B' t' u'|B' t' u'|]; try (exfalso; destruct shape; discriminate).
+  intros shape d. destruct A as [|B' t' u'|B' t' u']; try (exfalso; destruct shape; discriminate).
   all: assert (e : B' = B /\ t' = t /\ u' = u) by (destruct shape as [e|e]; try discriminate; now injection e as -> -> ->); destruct e as [-> [-> ->]]; inversion d; subst; auto.
 Qed.
 (* One more cell at the end of a disk with the names [name] *)
@@ -158,15 +158,19 @@ Proof.
   - cbn [subst_tm]. rewrite sub_before by (apply vals; lia). rewrite (proj2 (vals _ (le_n _))). unfold tower. cbn [fst snd]. rewrite app_nth2 by lia. now rewrite size, Nat.sub_diag.
   - cbn [subst_tm]. now rewrite sub_last by exact (eq_sym top).
 Qed.
+Lemma sorted_last m (A : Ty K) : sorted m A = true -> last_gaps A = true.
+Proof. induction A as [|B IH t u [|g]|B IH t u]; cbn [sorted last_gaps Nat.eqb andb]; auto; try discriminate; intros h; apply andb_true_iff in h as [_ h]; auto. Qed.
 Lemma sorted_cases m (A : Ty K) : sorted m A = true -> A = star \/ exists B t u, (A = arr B t u \/ A = eqv B t u) /\ sorted m B = true.
-Proof. destruct A as [|B t u|B t u|]; cbn [sorted]; try discriminate; intros h; [now left|..]; right; exists B, t, u; (split; [auto|]); now apply andb_true_iff in h as [_ h]. Qed.
+Proof. destruct A as [|B t u [|g]|B t u]; cbn [sorted]; try discriminate; intros h; [now left|..]; right; exists B, t, u; (split; [auto|]); now apply andb_true_iff in h as [_ h]. Qed.
 Lemma tower_more A B (t u y : Tm K) : A = arr B t u \/ A = eqv B t u -> tower (A, y) = tower (B, t) ++ [u; y] /\ cdim (A, y) = S (cdim (B, t)).
 Proof. intros [-> | ->]; unfold tower; cbn [fst snd boundary]; (split; [now rewrite <- !app_assoc|reflexivity]). Qed.
+Lemma tower_gap A B (t u y : Tm K) g : A = arrg B t u g -> tower (A, y) = tower (B, t) ++ [u; y] /\ cdim (A, y) = S (cdim (B, t)).
+Proof. intros ->; unfold tower; cbn [fst snd boundary]; (split; [now rewrite <- !app_assoc|reflexivity]). Qed.
 Lemma disk_sub m G A x : sorted m A = true -> ok_ctx G -> ok_ty G A -> ok_tm G x A -> ok_sub G (of_list (tower (A, x)) sub_empty) (disk m (dim A)).
 Proof.
   intros srt wG. revert x. remember (dim A) as n eqn:size. revert A srt size. induction n as [|n IH]; intros A srt size x dA dx.
   - assert (A = star) as -> by (destruct (sorted_cases m A srt) as [e|(B & t & u & [-> | ->] & _)]; [exact e|discriminate..]). cbn. repeat constructor. exact dx.
-  - destruct A as [|B t u|B t u|]; try discriminate; injection size as size.
+  - destruct A as [|B t u [|g]|B t u]; try discriminate; injection size as size; try (cbn [sorted] in srt; discriminate).
     all: match type of dA with ok_ty _ ?A => destruct (tower_more A B t u x) as [e _]; [auto|]; destruct (below_ok G A B t u) as [[dB dt] _]; [auto|exact dA|] end.
     all: rewrite e, of_list_app; cbn [of_list]; assert (sB : sorted m B = true) by (cbn [sorted] in srt; now apply andb_true_iff in srt as [_ srt]).
     all: pose proof (tower_len (B, t)) as len_; unfold cdim in len_; cbn [fst] in len_; cbn [disk]; rewrite size.
@@ -183,7 +187,7 @@ Proof.
     + destruct c as [A x]. now apply disk_sub.
     + intros i z small. rewrite (fits i z) by lia. apply of_list_at. rewrite tower_len. unfold W.right_variable. destruct (Nat.ltb_spec i (2 * k)); [lia|]. destruct (Nat.eqb_spec i (2 * k)); lia.
   - destruct d as [A y]. cbn [fst snd] in *. assert (found : { B & { t & { u | A = arr B t u \/ A = eqv B t u } } }).
-    { destruct A as [|B t u|B t u|]; [unfold cdim in size; cbn in size; lia| | |discriminate]; exists B, t, u; auto. }
+    { destruct A as [|B t u [|g]|B t u]; [unfold cdim in size; cbn in size; lia| |cbn [sorted] in sd; discriminate|]; exists B, t, u; auto. }
     destruct found as (B & t & u & shape). destruct (tower_more A B t u y shape) as [split_ more]. destruct (below_ok G A B t u shape td) as [[tB dt] _]. destruct (sorted_level m B t u A shape sd) as [_ sB].
     assert (dB : cdim (B, t) = k + n) by lia. assert (tlen : length (tower (B, t)) = 2 * (k + n) + 1) by now rewrite tower_len, dB.
     destruct (IH (B, t) ltac:(lia) sB ltac:(lia) tB dt) as [sub vals].
@@ -209,7 +213,7 @@ Theorem join_typed G k (c d : @cell K) : ok_ctx G -> SortedWords.composable k c 
   ok_ty G (fst c) -> ok_tm G (snd c) (fst c) -> ok_ty G (fst d) -> ok_tm G (snd d) (fst d) -> meet k c d -> ok_tm G (snd (join rule k c d)) (fst (join rule k c d)).
 Proof.
   intros wG (lt & lt' & thin) sc sd tc dc td dd fits. unfold join. cbv zeta. cbn [fst snd]. fold (join_sort c d).
-  assert (pos : 0 < join_sort c d) by (assert (all : forall A : Ty K, 0 < sort A) by (clear; induction A as [| |B IH t u|]; cbn; try lia; destruct (has_arrows B); lia); unfold join_sort; destruct (_ <? _); apply all).
+  assert (pos : 0 < join_sort c d) by (assert (all : forall A : Ty K, 0 < sort A) by (clear; induction A as [| |B IH t u]; cbn; try lia; destruct (has_arrows B); lia); unfold join_sort; destruct (_ <? _); apply all).
   apply composite_typed; auto. apply glue_typed; auto. lia.
 Qed.
 End Typed.

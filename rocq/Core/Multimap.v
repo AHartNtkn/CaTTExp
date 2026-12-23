@@ -100,6 +100,13 @@ Definition is_chain (D : Ctx K) (A : Ty K) : option nat :=
   if vars_ctx_eqb D (chain_ctx n) && vars_ty_eqb A (chain_ty n) then Some n else None.
 
 (* Syntax built from variables, lists, planar substitutions and L's composites of chains *)
+(* The number of inputs of a source: n + 2 for ⟪S₁ … S_{n+2}⟫, 0 for ⟪⟫, 1 for anything
+   else (Typing.v, width) *)
+Definition mm_width (t : Tm K) : nat := match t with
+  | former k d_nil _ => match view k with Some (mm_list n) => S (S n) | Some mm_nil => 0 | _ => 1 end
+  | _ => 1 end.
+Lemma mm_width_subst t s : Nat.max 1 (mm_width t) <= Nat.max 1 (mm_width (subst_tm t s)).
+Proof. destruct t as [i| |k [] r]; cbn [subst_tm mm_width]; try apply Nat.le_max_l; apply le_n. Qed.
 Definition list_or_psub (k : K) := match view k with Some (mm_list _) | Some mm_nil | Some (mm_psub _ _ _) => true | _ => false end.
 Fixpoint mm_tm (t : Tm K) : bool := match t with
   | var _ => true

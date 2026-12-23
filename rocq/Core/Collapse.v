@@ -25,7 +25,7 @@ Section Identity.
 Context {K : Type}.
 Lemma dim_subst (A : Ty K) s : dim (subst_ty A s) = dim A. Proof. induction A; cbn; auto. Qed.
 Lemma boundary_subst (A : Ty K) s : boundary (subst_ty A s) = map (fun t => subst_tm t s) (boundary A).
-Proof. induction A as [|B IH t u|B IH t u|]; cbn; auto; now rewrite IH, map_app. Qed.
+Proof. induction A as [|B IH t u|B IH t u]; cbn; auto; now rewrite IH, map_app. Qed.
 Lemma of_list_compose ts r (s : Sub K) : compose (of_list ts r) s = of_list (map (fun t => subst_tm t s) ts) (compose r s).
 Proof. revert r. induction ts as [|t ts IH]; intros r; [reflexivity|]. exact (IH (sub_extend r t)). Qed.
 Lemma one_subst (A : Ty K) t s : subst_tm (snd (one (A, t))) s = snd (one (subst_ty A s, subst_tm t s)).
@@ -77,7 +77,7 @@ Lemma abs_more r a : (forall A, covered_ty r A -> abs_ty (sub_extend r a) A = ab
   (forall s, covered_sub r s -> abs_sub (sub_extend r a) s = abs_sub r s).
 Proof.
   apply syntax_ind; cbn [covered_ty covered_tm covered_sub abs_ty abs_tm abs_sub]; try easy.
-  - intros A IA t It u Iu (ca & ct & cu). now rewrite IA, It, Iu.
+  - intros A IA t It u Iu [|g]; [|easy]. intros (ca & ct & cu). now rewrite IA, It, Iu.
   - intros i. unfold found, name_of. cbn [find]. now destruct (find r (var i)).
   - intros D A s IH c. now rewrite IH.
   - intros k ix s _. unfold found, name_of. cbn [find]. now destruct (find r (former k ix s)).
@@ -87,6 +87,7 @@ Lemma covered_more r a : (forall A, covered_ty r A -> covered_ty (sub_extend r a
   (forall s, covered_sub r s -> covered_sub (sub_extend r a) s).
 Proof.
   apply syntax_ind; cbn [covered_ty covered_tm covered_sub]; try tauto.
+  - intros A IA t It u Iu [|g]; cbn [covered_ty]; tauto.
   - intros i. unfold found. cbn [find]. now destruct (find r (var i)).
   - intros k ix s _. unfold found. cbn [find]. now destruct (find r (former k ix s)).
 Qed.
@@ -98,7 +99,7 @@ Lemma put_back r : (forall A, covered_ty r A -> subst_ty (abs_ty r A) r = A) /\ 
   (forall s, covered_sub r s -> compose (abs_sub r s) r = s).
 Proof.
   apply syntax_ind; cbn [covered_ty covered_tm covered_sub abs_ty abs_tm abs_sub]; try easy; try (intros; now apply name_back).
-  - intros A IA t It u Iu (ca & ct & cu). cbn [subst_ty]. now rewrite IA, It, Iu.
+  - intros A IA t It u Iu [|g]; [|easy]. intros (ca & ct & cu). cbn [subst_ty]. now rewrite IA, It, Iu.
   - intros D A s IH c. cbn [subst_tm]. now rewrite IH.
   - intros s Is t It (cs & ct). cbn [compose]. now rewrite Is, It.
 Qed.
@@ -115,7 +116,7 @@ Lemma abs_subst r s : (forall A, pure_ty A = true -> ty_in (sub_len s) A = true 
   (forall q, pure_sub q = true -> sub_in (sub_len s) q = true -> abs_sub r (compose q s) = compose q (abs_sub r s)).
 Proof.
   apply syntax_ind; cbn [pure_ty pure_tm pure_sub ty_in tm_in sub_in subst_ty subst_tm compose abs_ty abs_sub]; try easy.
-  - intros A IA t It u Iu p q. parts. now rewrite IA, It, Iu.
+  - intros A IA t It u Iu [|g]; [|easy]. intros p q. parts. now rewrite IA, It, Iu.
   - intros i _ below. apply Nat.ltb_lt in below. now apply abs_lookup.
   - intros D A q IH p below. cbn [abs_tm]. now rewrite IH.
   - intros q IH t It p b. parts. now rewrite IH, It.
@@ -152,14 +153,14 @@ Proof.
 Qed.
 Lemma abs_ty_typed Gamma r G A : atoms Gamma r G -> ok_ty Gamma A -> covered_ty r A -> ok_ty G (abs_ty r A).
 Proof.
-  intros listed. induction A as [|B IH t u| |]; cbn [covered_ty]; try contradiction; [constructor|]. intros d (cb & ct & cu).
-  inversion d; subst. cbn [abs_ty]. constructor; auto; [now destruct B|now apply (abs_tm_typed Gamma)..].
+  intros listed. induction A as [|B IH t u [|g]|]; cbn [covered_ty]; try contradiction; [constructor|]. intros d (cb & ct & cu).
+  inversion d; subst. cbn [abs_ty]. constructor; auto; [now destruct B as [|? ? ? []|]|now apply (abs_tm_typed Gamma)..].
 Qed.
 Lemma abs_pure r : (forall A, covered_ty r A -> pure_ty (abs_ty r A) = true) /\ (forall t, covered_tm r t -> pure_tm (abs_tm r t) = true) /\
   (forall s, covered_sub r s -> pure_sub (abs_sub r s) = true).
 Proof.
   apply syntax_ind; cbn [covered_ty covered_tm covered_sub abs_ty abs_tm abs_sub pure_ty pure_tm pure_sub]; try easy.
-  - intros A IA t It u Iu (ca & ct & cu). now rewrite IA, It, Iu.
+  - intros A IA t It u Iu [|g]; [|easy]. cbn [covered_ty abs_ty pure_ty]. intros (ca & ct & cu). now rewrite IA, It, Iu.
   - intros i. unfold found, name_of. now destruct (find r (var i)).
   - intros k ix s _. unfold found, name_of. now destruct (find r (former k ix s)).
   - intros s Is t It (cs & ct). now rewrite Is, It.
@@ -194,7 +195,7 @@ Lemma covered_subst r s : covered_sub r s ->
   (forall q, pure_sub q = true -> sub_in (sub_len s) q = true -> covered_sub r (compose q s)).
 Proof.
   intros cov. apply syntax_ind; cbn [pure_ty pure_tm pure_sub ty_in tm_in sub_in subst_ty subst_tm compose covered_ty covered_tm covered_sub]; try easy.
-  - intros A IA t It u Iu p q. parts. auto.
+  - intros A IA t It u Iu [|g]; [|easy]. intros p q. parts. auto.
   - intros i _ below. apply Nat.ltb_lt in below. induction s as [|s IH t]; cbn [sub_len sub_lookup] in *; [lia|].
     destruct cov as [cs ct]. destruct (Nat.eqb_spec i (sub_len s)); [exact ct|apply IH; [exact cs|lia]].
   - intros q IH t It p b. parts. auto.
@@ -240,7 +241,8 @@ End Finite.
 Lemma pure_subst s : pure_sub s = true -> (forall A : Ty K, pure_ty A = true -> pure_ty (subst_ty A s) = true) /\
   (forall t, pure_tm t = true -> pure_tm (subst_tm t s) = true) /\ (forall q, pure_sub q = true -> pure_sub (compose q s) = true).
 Proof.
-  intros ps. apply syntax_ind; cbn [pure_ty pure_tm pure_sub subst_ty subst_tm compose]; try easy; try (intros; parts; rewrite ?andb_true_iff; auto; fail).
+  intros ps. apply syntax_ind; cbn [pure_ty pure_tm pure_sub subst_ty subst_tm compose]; try easy;
+    try (intros A IA t It u Iu [|g]; cbn [pure_ty subst_ty]; [|easy]; intros; parts; rewrite ?andb_true_iff; auto; fail); try (intros; parts; rewrite ?andb_true_iff; auto; fail).
   intros i _. induction s as [|s IH t]; cbn [sub_lookup pure_sub] in *; [reflexivity|]. parts. destruct (Nat.eqb i (sub_len s)); auto.
 Qed.
 Section Statement.

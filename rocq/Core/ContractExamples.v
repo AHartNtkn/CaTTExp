@@ -1,7 +1,7 @@
 (* Core/Contract.v on the examples of notes/invertible-cells-by-coherence.md §3,
    with the Gray side condition in place of CaTT's condition on variables. *)
 From Stdlib Require Import Arith.PeanoNat Bool.Bool Lists.List Lia.
-From CaTTExp Require Import Core.Syntax Core.Typing Core.Subst Core.Cells Core.CellsTyped Core.Side Core.Contract Core.ContractInduction Core.ContractInverse.
+From CaTTExp Require Import Core.Syntax Core.Typing Core.Subst Core.Cells Core.CellsTyped Core.Side Core.Contract Core.ContractRun Core.ContractInduction Core.ContractInverse.
 Import ListNotations.
 
 (* The coherence rule and heads about which nothing is known but their arity and type *)
@@ -13,8 +13,8 @@ Definition table_with (heads : list (Ctx name * Ty name)) : table name := {|
   term_rows := fun k ix => match k, ix with
     | rule_ c, _ => coh_rows rule_ name_eqb c ix
     | head_ n, d_nil => option_map (fun h => {| premises := []; arity := fst h; result := snd h |}) (nth_error heads n) | _, _ => None end;
-  type_rows := fun _ _ => None; same_name := name_eqb; same_name_sound := name_eqb_sound;
-  pasting := is_pasting; coherence_case := gray_coherence; operation_case := gray_operation |}.
+  same_name := name_eqb; same_name_sound := name_eqb_sound;
+  pasting := is_pasting; coherence_case := gray_coherence; operation_case := gray_operation; width := fun _ => 1; width_subst := fun _ _ => le_n _ |}.
 Definition T := table_with [].
 Notation c_ := (coh_ rule_).
 Definition ctx (As : list (Ty name)) := context As.
@@ -83,7 +83,7 @@ Definition Inv2 := ctx [star; star; H; H; arr H (v 2) (v 3); arr H (v 3) (v 2); 
   eqv (arr H (v 3) (v 3)) (then_ H (v 3) (v 2) (v 3) (v 5) (v 4)) (unit_ H (v 3)); eqv (arr H (v 2) (v 2)) (then_ H (v 2) (v 3) (v 2) (v 4) (v 6)) (unit_ H (v 2))].
 Example data_gives_cell_2 : in_ Inv2 (eqv_of rule_ H (ids 9)) (eqv H (v 2) (v 3)) = true. Proof. vm_compute. reflexivity. Qed.
 (* Not from an adjunction, whose l and r are arrows *)
-Example adjunction_gives_no_cell : (check_ctx name T (check_premises name T 40) (Bi arr arr), in_ (Bi arr arr) (eqv_of rule_ star (ids 7)) (e (v 0) (v 1))) = (true, false). Proof. vm_compute. reflexivity. Qed.
+Example adjunction_gives_no_cell : (check_ctx name T (check_premises name T 40) (Bi arr_last arr_last), in_ (Bi arr_last arr_last) (eqv_of rule_ star (ids 7)) (e (v 0) (v 1))) = (true, false). Proof. vm_compute. reflexivity. Qed.
 
 (* Interchange with one invertible factor. Whiskers of directed cells: *)
 Definition Wl := ctx [star; star; H; H; arr H (v 2) (v 3); star; o (v 1) (v 5)].
@@ -98,8 +98,8 @@ Definition way_2 a := then_ (o (v 0) (v 5)) (fg 2 6) (fg 2 7) (fg 3 7) (right_of
 Definition ich (R : Ty name -> Tm name -> Tm name -> Ty name) a b : Ty name := R (arr (o (v 0) (v 5)) (fg 2 6) (fg 3 7)) a b.
 Example interchange : accepted (Ich eqv) (ich eqv (way_1 arrow_2) (way_2 arrow_2)) = true. Proof. vm_compute. reflexivity. Qed.
 (* With two directed cells: no ≡, and an arrow in one direction only *)
-Example interchange_directed : map (fun A => (accepted (Ich arr) A, refused (Ich arr) A))
-  [ich eqv (way_1 (v 4)) (way_2 (v 4)); ich arr (way_1 (v 4)) (way_2 (v 4)); ich arr (way_2 (v 4)) (way_1 (v 4))] = [(false, true); (false, true); (true, false)].
+Example interchange_directed : map (fun A => (accepted (Ich arr_last) A, refused (Ich arr_last) A))
+  [ich eqv (way_1 (v 4)) (way_2 (v 4)); ich arr_last (way_1 (v 4)) (way_2 (v 4)); ich arr_last (way_2 (v 4)) (way_1 (v 4))] = [(false, true); (false, true); (true, false)].
 Proof. vm_compute. reflexivity. Qed.
 
 (* Refused, over typed contexts and at typed types *)
@@ -124,34 +124,39 @@ Example no_move_backwards : refused Mv (o (v 1) (v 3)) = true. Proof. vm_compute
    f : x → z moved along c : x ≡ y through the pattern x → z over (x, z, f), with
    the comparison cells. *)
 Definition point_sub := args [v 0; v 0; rf star (v 0)].
-Definition through co := via rule_ co C1 [(2, gone)] (e (v 1) (v 0)) C1 (e (v 1) (v 0)) point_sub.
+Definition through co := via rule_ co C1 [2] (e (v 1) (v 0)) C1 (e (v 1) (v 0)) point_sub.
 Example second_form : in_ C1 (through false (ids 3)) (e (v 1) (v 0)) = true. Proof. vm_compute. reflexivity. Qed.
 Example second_form_value : in_ (ctx [star]) (through true (ids 1)) (eqv (e (v 0) (v 0)) (through false point_sub) (inverse (v 0) (v 0) (rf star (v 0)))) = true.
 Proof. vm_compute. reflexivity. Qed.
-Definition moved P B r := via rule_ false Mv [(4, gone)] (o (v 3) (v 1)) P B r (ids 5).
+Definition moved P B r := via rule_ false Mv [4] (o (v 3) (v 1)) P B r (ids 5).
 Example second_form_moves : in_ Mv (moved F1 H (ids 3)) (o (v 3) (v 1)) = true. Proof. vm_compute. reflexivity. Qed.
 (* Refused: 1_x : x → x over a point, taken at z and at x. The type has to be x → z. *)
 Example wrong_instance : map (fun i => in_ Mv (moved (ctx [star]) (o (v 0) (v 0)) (args [v i])) (o (v 3) (v 1))) [0; 1] = [false; false]. Proof. vm_compute. reflexivity. Qed.
-(* The entries that are left may be taken in another order. x, z, h : x → z, y, f, g, c : f ; g ≡ h
-   leaves x, z, y, f, g, a pasting context in the order x, y, f, z, g. *)
-Definition in_order order D A := checks name T 40 D (coh_in rule_ order D A (ids (len D))) A.
+(* What is left is listed in the order in which it is a pasting context, if there is one, whatever
+   its order in Δ. x, z, h : x → z, y, f, g, c : f ; g ≡ h leaves x, z, y, f, g, a pasting context in
+   the order x, y, f, z, g. [listed_as order] is the coherence with what is left in a given order:
+   only the one that is computed is accepted (contraction_unique). *)
+Definition listed_as order D A := match contraction rule_ all D with
+  | Some (_, k, l) => let keep := args (map v order) in former (rule_ plain_name) (index D A (laid_out D k l keep order) (subst_ty A (compose k (reordering l keep))) keep) (ids (len D))
+  | None => v 0 end.
+Definition in_order order D A := checks name T 40 D (listed_as order D A) A.
 Definition Late := ctx [star; star; H; star; o (v 0) (v 3); o (v 3) (v 1); eqv H (comp (v 0) (v 3) (v 1) (v 4) (v 5)) (v 2)].
-Example late : map (fun order => in_order order Late H) [[0; 1; 3; 4; 5]; [0; 3; 4; 1; 5]] = [false; true]. Proof. vm_compute. reflexivity. Qed.
+Example late : (accepted Late H, map (fun order => in_order order Late H) [[0; 1; 3; 4; 5]; [0; 3; 4; 1; 5]]) = (true, [false; true]). Proof. vm_compute. reflexivity. Qed.
 (* Refused: an entry left out, listed twice, or one that was contracted *)
 Example late_wrong : map (fun order => in_order order Late H) [[0; 3; 4; 1]; [0; 3; 4; 1; 1]; [0; 2; 4; 1; 5]; [0; 3; 4; 1; 5; 5]] = [false; false; false; false]. Proof. vm_compute. reflexivity. Qed.
 (* A cell between two variables removes the later one (the examples of the two ends,
    notes/contraction-without-display.md). In Ends1, x, z, f : x → z, y, c : y ≡ x,
    that is y, and what is left is a pasting context. In Ends2, x, z, y, f : x → y, w,
-   g : y → w, c : z ≡ w, it is w, and what is left has to be listed as x, y, f, z, g. *)
+   g : y → w, c : z ≡ w, it is w, and what is left is listed as x, y, f, z, g. *)
 Definition Ends1 := ctx [star; star; H; star; e (v 3) (v 0)].
 Definition Ends2 := ctx [star; star; star; o (v 0) (v 2); star; o (v 2) (v 4); e (v 1) (v 4)].
 Example ends_typed : typed Ends1 (o (v 3) (v 1)) && typed Ends2 H = true. Proof. vm_compute. reflexivity. Qed.
-Example ends_1 : in_order [0; 1; 2] Ends1 (o (v 3) (v 1)) = true. Proof. vm_compute. reflexivity. Qed.
-Example ends_2 : map (fun order => in_order order Ends2 H) [[0; 1; 2; 3; 5]; [0; 2; 3; 1; 5]] = [false; true]. Proof. vm_compute. reflexivity. Qed.
+Example ends_1 : accepted Ends1 (o (v 3) (v 1)) && in_order [0; 1; 2] Ends1 (o (v 3) (v 1)) = true. Proof. vm_compute. reflexivity. Qed.
+Example ends_2 : (accepted Ends2 H, map (fun order => in_order order Ends2 H) [[0; 1; 2; 3; 5]; [0; 2; 3; 1; 5]]) = (true, [false; true]). Proof. vm_compute. reflexivity. Qed.
 (* The dual of a composite of two 2-cells: x, y, f, g, a : g → f, h, b : h → g *)
 Definition Down := ctx [star; star; H; H; arr H (v 3) (v 2); H; arr H (v 5) (v 3)].
 Definition down := then_ H (v 5) (v 3) (v 2) (v 6) (v 4).
-Example dual_composite : map (fun order => in_order order Down (eqv (arr H (v 5) (v 2)) down down)) [[0; 1; 2; 3; 4; 5; 6]; [0; 1; 5; 3; 6; 2; 4]] = [false; true]. Proof. vm_compute. reflexivity. Qed.
+Example dual_composite : let A := eqv (arr H (v 5) (v 2)) down down in (accepted Down A, map (fun order => in_order order Down A) [[0; 1; 2; 3; 4; 5; 6]; [0; 1; 5; 3; 6; 2; 4]]) = (true, [false; true]). Proof. vm_compute. reflexivity. Qed.
 
 (* The two closed facts that induction needs of a shape (Core/ContractInduction.v),
    up to dimension 6, over any heads *)
@@ -174,9 +179,9 @@ Qed.
 Section Six.
 Context (hs : list (Ctx name * Ty name)).
 Local Notation S := (table_with hs).
-Lemma shape_of G A : of_cells A = true -> ok_ty name S G A -> dim A <= 6 -> refl_good rule_ S A * (is_star A = false -> pattern_good rule_ S A).
+Lemma shape_of G A : ok_ty name S G A -> last_gaps A = true -> dim A <= 6 -> refl_good rule_ S A * (is_star A = false -> pattern_good rule_ S A).
 Proof.
-  intros cells d le. pose proof (has_shape S G A cells d) as found.
+  intros d l le. pose proof (has_shape S G A d l) as found.
   assert (some : { mk | generic A = shape (fst mk) (snd mk) /\ dim A = fst mk + snd mk }).
   { destruct (find (fun mk => eqb_ty name name_eqb (generic A) (shape (fst mk) (snd mk)) && Nat.eqb (dim A) (fst mk + snd mk)) (shapes 6)) as [mk|] eqn:e.
     - apply find_some in e as [_ e]. apply andb_true_iff in e as [e f]. exists mk. split; [exact (proj1 (eqb_sound name name_eqb name_eqb_sound) _ _ e)|now apply Nat.eqb_eq].
@@ -186,19 +191,20 @@ Proof.
   destruct some as [[m k] [g f]]. cbn [fst snd] in *. destruct (shape_ok hs m k ltac:(lia)) as [r p]. destruct (shape_facts rule_ S A) as [to_r to_p]. rewrite g in to_r, to_p.
   split; [exact (to_r r)|]. intros other. apply to_p, p. rewrite <- f. now destruct A.
 Qed.
-Context (P : Ctx name) (B : Ty name) (a : Tm name) (A : Ty name) (wP : ok_ctx name S P) (cB : of_cells B = true) (dB : ok_ty name S P B) (da : ok_tm name S P a B)
-  (cA : of_cells A = true) (sA : is_star A = false) (dA : ok_ty name S (motive_ctx P B a) A) (sB6 : dim B <= 6) (sA6 : dim A <= 6).
-Definition induction := ind_ok rule_ S (fun _ _ _ e _ => e) name_eqb_refl P B a A wP cB dB da cA sA dA (fst (shape_of P B cB dB sB6)) (snd (shape_of _ A cA dA sA6) sA).
-Definition induction_at_base := ind_at_base rule_ S (fun _ _ _ e _ => e) name_eqb_refl P B a A wP cB dB da cA sA dA (fst (shape_of P B cB dB sB6)) (snd (shape_of _ A cA dA sA6) sA).
+Context (P : Ctx name) (B : Ty name) (a : Tm name) (A : Ty name) (wP : ok_ctx name S P) (dB : ok_ty name S P B) (da : ok_tm name S P a B)
+  (sA : is_star A = false) (dA : ok_ty name S (motive_ctx P B a) A) (lB : last_gaps B = true) (lA : last_gaps A = true) (sB6 : dim B <= 6) (sA6 : dim A <= 6).
+Definition induction := ind_ok rule_ S (fun _ _ _ e _ => e) name_eqb_refl P B a A wP dB da sA dA (fst (shape_of P B dB lB sB6)) (snd (shape_of _ A dA lA sA6) sA) (last_low B lB) lA.
+Definition induction_at_base := ind_at_base rule_ S (fun _ _ _ e _ => e) name_eqb_refl P B a A wP dB da sA dA (fst (shape_of P B dB lB sB6)) (snd (shape_of _ A dA lA sA6) sA) (last_low B lB) lA.
 End Six.
 
 (* |c| and (eqv), at types of dimension up to 6, over any heads *)
 Section Inverses.
 Context (hs : list (Ctx name * Ty name)) (G : Ctx name) (A : Ty name) (shape : has_arrows A = true) (dA : ok_ty name (table_with hs) G A) (small : dim A <= 6).
-Definition arrow_of_cell a b c wfG := arrow_ok rule_ (table_with hs) (fun _ _ _ e _ => e) name_eqb_refl G A a b c (fst (shape_of hs G A (arrows_cells A shape) dA small)) wfG shape dA.
+Let lA : last_gaps A = true := all_last A (arrows_below (table_with hs) G A shape dA).
+Definition arrow_of_cell a b c wfG := arrow_ok rule_ (table_with hs) (fun _ _ _ e _ => e) name_eqb_refl G A a b c (fst (shape_of hs G A dA lA small)) wfG shape dA.
 Definition cell_of_inverse a b t s s' l r := eqv_of_ok rule_ (table_with hs) (fun _ _ _ e _ => e) name_eqb_refl unit_shape then_shape G A a b t s s' l r shape dA.
 Definition arrow_of_inverse a b t s s' l r da db dt ds ds' dl dr := eqv_arrow_ok rule_ (table_with hs) (fun _ _ _ e _ => e) name_eqb_refl unit_shape then_shape G A a b t s s' l r shape dA
-  da db dt ds ds' dl dr (fst (shape_of hs G A (arrows_cells A shape) dA small)).
+  da db dt ds ds' dl dr (fst (shape_of hs G A dA lA small)).
 End Inverses.
 
 (* Patterns are made of variables and coherences, also in an argument that

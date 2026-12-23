@@ -12,7 +12,7 @@ The coherence rule over contexts with cells t ≡ u ([invertible-cells-by-cohere
 
 As with ⊢ps, Δ ⊢ct Γ₀ is a decidable judgment on the context. It has at most one derivable result (§2), and a fixed order finds it (§3). There is no premise that κ is a substitution (§5). Two terms that differed only in the display are now the same term. If Δ has no cell of type ≡, then κ is the identity and this is CaTT's rule.
 
-*This is the first form, where all cells of type ≡ are contracted and Γ₀ is a pasting context.* In the general form (coh′), Δ is contracted along some of its cells to any context. Which cells is a real choice there, and Δ keeps its list. Nothing below covers that case.
+*This is the first form, where all cells of type ≡ are contracted and Γ₀ is a pasting context.* In the general form (coh′), Δ is contracted along some of its cells to any context. Which cells is a real choice there, and Δ keeps its list. §§2–6 do not cover that case. For the list see §7.
 
 **Elimination.** A state is a substitution s from the variables of Δ to terms over them. At the start it is the identity. A step takes a cell c : a ≡_B b of Δ with s(c) = c, such that one of a[s], b[s] is a variable y and the other is a term u that does not contain y. It replaces s by s followed by y := u, c := refl_u. A step is written y ← c. The context is contracted when no variable x with s(x) = x has a type t ≡ u. Then Γ₀ has the variables x with s(x) = x, and κ is s.
 
@@ -20,7 +20,7 @@ As with ⊢ps, Δ ⊢ct Γ₀ is a decidable judgment on the context. It has at 
 
 ## 2. The result is unique
 
-`contraction_unique`. The one point that needs care is that two eliminations can contract different cells, because a cell can also be removed as the end y of a cell one dimension higher.
+`contraction_unique` for two indexes of the rule, and `accepts_when_possible` for the result of any elimination: if it is a pasting context in some order, it is the Γ₀ and κ that the rule computes. The one point that needs care is that two eliminations can contract different cells, because a cell can also be removed as the end y of a cell one dimension higher.
 
 **Joining.** Write x ~ e if x and e are linked by the cells a ≡ b that s contracts, one dimension above x. For each variable x, one of these holds: x ~ e with e a contracted cell; x ~ e with e not a variable; or x ~ e with s(x) = s(e) = e a variable that is left (`run_joined`). All terms of one such class have literally the same type over Δ, since a and b do.
 
@@ -61,7 +61,7 @@ The variables that are left have at most one listing that is a pasting context (
 
 *Proof.* See [the check](reviews/contraction-without-display-check-2026-12-23.md) §1: by induction on the steps, every state s is a substitution Γ_s ⊢ s : Δ for some listing Γ_s of the variables that are left. A step y ← c with other end u first moves the variables of u, with those of their types, in front of y. ∎
 
-**In Rocq** this is `kappa_typed` (`Core/ContractTyped.v`), with no condition on Γ₀. The row still has the premise that κ is a substitution. For an index that the row accepts, the premise holds exactly when Γ₀ lists the variables that are left with their types carried along κ (`premise_iff`, `Core/ContractPremise.v`), so the text of the rule does not need it. It stays in the table because the proof that the rule does not see definitions uses the derivation of κ. With another condition on (Γ₀, A₀) the premise says also that Γ₀ is a context, which a globular pasting context always is. Its index also stores Γ₀, A[κ] and the order of Γ₀, because a term is read by recursion on its index. All three are computed from Δ and A and compared, and an accepted index is determined by Δ and A (`contraction_unique`). What an order of steps leaves is a set of variables that depends on the order, but only by the names of the variables in Δ: Γ₀ and κ are the same (`same_left`).
+**In Rocq** this is `kappa_typed` (`Core/ContractTyped.v`), with no condition on Γ₀. The row still has the premise that κ is a substitution. For an index that the row accepts, the premise holds exactly when Γ₀ is a context (`premise_iff`, `Core/ContractPremise.v`), which a pasting context always is, so the text of the rule does not need it. It stays in the table because the proof that the rule does not see definitions uses the derivation of κ. Its index also stores Γ₀, A[κ] and the order of Γ₀, because a term is read by recursion on its index. The row computes all three from Δ and A and compares, so an accepted index is determined by Δ and A (`contraction_unique`), with any condition on Γ₀. The order is the one of §4 if there is one (`arranged_found`, `Core/ContractArrange.v`), and that of Δ otherwise. What an order of steps leaves is a set of variables that depends on the order, but only by the names of the variables in Δ: Γ₀ and κ are the same (`same_left`).
 
 ## 6. What follows
 
@@ -74,4 +74,22 @@ The variables that are left have at most one listing that is a pasting context (
 | ~~For a displayed set C of cells, as in (coh′): does the fixed order contract C whenever some order does, and with the same result?~~ Yes, in Rocq (`Core/ContractChosen.v`): `chosen_contracts_iff` and `runs_agree`. If one run takes every cell of C itself, no run is ever stuck (`never_blocked`, `every_order`). Without that condition an order can be stuck where another succeeds, as for C = all cells (`order_matters`) | closed 2026-12-23 |
 | ~~§5 in Rocq~~ (`Core/ContractTyped.v`: `kappa_typed`, `elim_typed`); ~~the rule read without its premise on κ~~ (`Core/ContractPremise.v`: `premise_iff`) | "Move the formalization to Rocq" |
 | An independent reading of §3 and §5 | **done**: §3 correct, §5 true with a shorter proof by induction on the steps, also for planar contexts ([check](reviews/contraction-without-display-check-2026-12-23.md)) |
-| The planar version. **Done**: the rule of the kernel's table, planar patterns included, accepts exactly what some order of steps contracts, all orders agree, and κ is typed (`Core/KernelContraction.v`). Open: that Δ and A determine the planar index (`contraction_unique` has it for the globular condition), and duality | "Settle chapter 8's multimap judgment" for the index, "Move the formalization to Rocq" for duality |
+| The planar version. **Done**: the rule of the kernel's table, planar patterns included, accepts only what some order of steps contracts, all orders of steps agree, κ is typed, and Δ and A determine the index (`Core/KernelContraction.v`). What an order of steps leaves is accepted when listed in one order; that every order is as good needs the planar condition not to read the order of Γ₀ (`Core/PlanarOrderFree.v` has most cases). Open: the remaining cases, and duality | "Settle chapter 8's multimap judgment" for the order, "Move the formalization to Rocq" for duality |
+
+## 7. The set C of (coh′)
+
+*2026-12-23, argument level, read by "Review the Rocq port" (the renaming in the proof is from that reading). For ledger S132.*
+
+**One entry at a time is enough.** Every term that (coh′) gives with a set C, and its cell (coh-β), can be derived from instances in which C has at most one entry.
+
+*Proof.* Let c₁, …, c_m be the cells that a contraction of C takes, in this order, so that κ is κ₁ ; … ; κ_m, with κᵢ : Γᵢ → Γᵢ₋₁, Γ₀ = Δ, and Γ_m the context that is left. (If Γᵢ is not a context in the order it inherits, write Δ in another order, as §5 allows.) Let d_m := coh_{Θ,A₀}[ρ] : A[κ]. Suppose that dᵢ : A[κ₁ ; … ; κᵢ] over Γᵢ is given. Over Γᵢ₋₁, take (coh′) at the type A′ := A[κ₁ ; … ; κᵢ₋₁], with C = {cᵢ}, with the generic cell of the shape of A′ as pattern, and with ρ given by the boundary of A′[κᵢ] and dᵢ. This is a term dᵢ₋₁ : A′. (coh-β) and the unit coherence of the generic cell give dᵢ₋₁[κᵢ] ≡ dᵢ. The last term, d₀ : A over Δ, has d₀[κ] ≡ d_m: compose these cells, each at the later κ's. One detail: when both ends of cᵢ are variables, a marked one stays, so contracting {cᵢ} alone may remove the other one than C does. The two contexts left then differ by a renaming, and the terms are read through it. ∎
+
+So a longer list is a convenience and adds no strength. In particular the different sets with the same κ (over c, c′ : a ≡ b, d : c ≡ c′ they are {c, d}, {c′, d} and {c, c′, d}) give terms that are joined by a cell: two terms of A over Δ that are ≡ after κ are ≡ over Δ, by the same induction at the type t ≡ t′.
+
+**C cannot be left out by the obvious means.** One would like a rule that reads Δ and decides by itself, with the order of the entries as the only choice. Two fixed orders were tried, each of which skips the cells that cannot go.
+- *First to last.* Let u : p ≡ q be a term that is not a variable, with q a variable, for example eqv of an arrow of Δ with its inverse data. In (…, y : p ≡ q, c : u ≡ y) the entry y is read before c. It goes, by q := p and y := refl_p, and then c : u′ ≡ refl_p has no variable as an end. The contraction along c alone, which gives y := u, is not reached, and no other order of Δ puts c before y.
+- *Last to first, or by dimension from the top.* In (…, y, c : u ≡ y, e : c ≡ t), with t not a variable, e goes before c, by c := t. Then y stays, and again the contraction along c alone is not reached.
+
+Both can occur in one context. This does not show that the terms are not derivable by a detour. It shows that the choice is not a matter of order, so the display of C stays.
+
+**What the kernel checks.** On the sheet C is a set of entries of type ≡. In Rocq it is a list, and the row did not look at it (S132, closed). An entry that is not of type ≡ does change the result: of two variables joined by a cell, a marked one stays. The row now asks that the list is increasing and that each entry on it has type ≡ (`listed`). Then lists and sets C correspond one to one.

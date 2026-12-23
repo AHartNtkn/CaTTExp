@@ -141,7 +141,7 @@ Proof. vm_compute. reflexivity. Qed.
 Example nullary_slot_kept_refused : accepts cl (c_ cl (hom [0; 1] 2)) (hom [0; 1] 2) = false.
 Proof. vm_compute. reflexivity. Qed.
 
-(* Higher cells at one vertex ([vertex_case]). x y z w = 0 … 3, f f' : (x, y ▸ z) (4, 5),
+(* Higher cells at one vertex (the input word). x y z w = 0 … 3, f f' : (x, y ▸ z) (4, 5),
    α β : f ⇒ f' (6, 7), Γ : α ⇛ β (8), g : (w ▸ x) (9): Γ whiskered by g, between the
    whiskerings of α and β, which are themselves coherences of the tree W above *)
 Definition H : Ctx K := extend (extend (extend (extend (extend (extend (stars 4) (hom [0; 1] 2)) (hom [0; 1] 2))
@@ -168,7 +168,9 @@ Proof. vm_compute. reflexivity. Qed.
 Definition heqv : Ty K := eqv fg_ty (wh 6) (wh 7).
 Example cell3_eqv_refused : accepts H (c_ H heqv) heqv = false.
 Proof. vm_compute. reflexivity. Qed.
-(* A cell at each of two vertices, α : f ⇒ f' and γ : g ⇒ g', is not one vertex: refused (the interchanger, not yet) *)
+(* A cell at each of two vertices, α : f ⇒ f' in the last gap of f and γ : g ⇒ g' in
+   the last gap of g, which is below the first input of f: the word is w, ⟦γ⟧, y, ⟦α⟧,
+   the shapes do not stand together, so refused *)
 Definition TwoV : Ctx K := extend (extend (extend (extend (extend (stars 4) (hom [0; 1] 2)) (hom [0; 1] 2))
   (arr (hom [0; 1] 2) (var 4) (var 5))) (hom [3] 0)) (hom [3] 0).
 Definition TwoV' : Ctx K := extend TwoV (arr (hom [3] 0) (var 7) (var 8)).
@@ -178,7 +180,7 @@ Proof. vm_compute. reflexivity. Qed.
 Example two_vertices_refused : accepts TwoV' (c_ TwoV' both) both = false.
 Proof. vm_compute. reflexivity. Qed.
 
-(* Shapes standing together at the leaves of one vertex ([leaf_case]): the total
+(* Shapes standing together at the leaves of one vertex (the input word): the total
    cell of D¹ ⊗ D¹. X Y T = 0 1 2, m : (X, Y ▸ T) (3), p p' : ( ▸ X) (4, 5),
    a : p ⇒ p' (6), q q' : ( ▸ Y) (7, 8), b : q ⇒ q' (9). *)
 Definition Dpq : Ctx K := extend (extend (extend (stars 3) (hom [0; 1] 2)) (hom [] 0)) (hom [] 1).
@@ -210,4 +212,79 @@ Example square_back_refused : accepts Sq (c_ Sq square_back) square_back = false
 Proof. vm_compute. reflexivity. Qed.
 Definition square_eqv : Ty K := eqv sq_base way2 way1.
 Example square_eqv_refused : accepts Sq (c_ Sq square_eqv) square_eqv = false.
+Proof. vm_compute. reflexivity. Qed.
+
+(* A cell at each of two vertices, the root and a nullary leaf below it
+   (the input word). X Z = 0 1, m m' : (X ▸ Z) (2, 3),
+   α : m ⇒ m' (4), p p' : ( ▸ X) (5, 6), a : p ⇒ p' (7). Curried, Θ′ is
+   u →p,p'→ X →m̂,m̂'→ Z with a and α, a globular context; with directed cells
+   the two whiskered composites are joined by the interchanger, one way. *)
+Definition Dmp : Ctx K := extend (extend (stars 2) (hom [0] 1)) (hom [] 0).
+Definition mp x y := cs Dmp (hom [] 1) [var 0; var 1; var x; var y].
+(* a ▹ m : m ∘ p ⇒ m ∘ p' *)
+Definition Da : Ctx K := extend (extend (extend (extend (stars 2) (hom [0] 1)) (hom [] 0)) (hom [] 0)) (arr (hom [] 0) (var 3) (var 4)).
+Definition Ta : Ty K := arr (hom [] 1) (mp 2 3) (mp 2 4).
+Definition wa m x x' a := cs Da Ta [var 0; var 1; var m; var x; var x'; var a].
+(* p ◃ α : m ∘ p ⇒ m' ∘ p *)
+Definition Dal : Ctx K := extend (extend (extend (extend (stars 2) (hom [0] 1)) (hom [0] 1)) (arr (hom [0] 1) (var 2) (var 3))) (hom [] 0).
+Definition Tal : Ty K := arr (hom [] 1) (mp 2 5) (mp 3 5).
+Definition wal m m' al x := cs Dal Tal [var 0; var 1; var m; var m'; var al; var x].
+Example cell_at_leaf_under_root : accepts Da (c_ Da Ta) Ta = true.
+Proof. vm_compute. reflexivity. Qed.
+Example cell_at_root_over_leaf : accepts Dal (c_ Dal Tal) Tal = true.
+Proof. vm_compute. reflexivity. Qed.
+Definition RL : Ctx K := extend (extend (extend (extend (extend (extend (stars 2) (hom [0] 1)) (hom [0] 1))
+  (arr (hom [0] 1) (var 2) (var 3))) (hom [] 0)) (hom [] 0)) (arr (hom [] 0) (var 5) (var 6)).
+Definition rl_base : Ty K := arr (hom [] 1) (mp 2 5) (mp 3 6).
+(* (p ◃ α) ; (a ▹ m')  ⇛  (a ▹ m) ; (p' ◃ α) *)
+Definition rl_way2 := then_ (hom [] 1) (mp 2 5) (mp 3 5) (mp 3 6) (wal 2 3 4 5) (wa 3 5 6 7).
+Definition rl_way1 := then_ (hom [] 1) (mp 2 5) (mp 2 6) (mp 3 6) (wa 2 5 6 7) (wal 2 3 4 6).
+Definition root_leaf : Ty K := arr rl_base rl_way2 rl_way1.
+Example root_leaf_control : ty_ok RL root_leaf = true.
+Proof. vm_compute. reflexivity. Qed.
+Example root_and_leaf : accepts RL (c_ RL root_leaf) root_leaf = true.
+Proof. vm_compute. reflexivity. Qed.
+(* lax: not the other way, not as ≡, and no single cell m ∘ p ⇒ m' ∘ p' *)
+Definition root_leaf_back : Ty K := arr rl_base rl_way1 rl_way2.
+Example root_leaf_back_refused : accepts RL (c_ RL root_leaf_back) root_leaf_back = false.
+Proof. vm_compute. reflexivity. Qed.
+Definition root_leaf_eqv : Ty K := eqv rl_base rl_way2 rl_way1.
+Example root_leaf_eqv_refused : accepts RL (c_ RL root_leaf_eqv) root_leaf_eqv = false.
+Proof. vm_compute. reflexivity. Qed.
+Example root_leaf_composite_refused : accepts RL (c_ RL rl_base) rl_base = false.
+Proof. vm_compute. reflexivity. Qed.
+(* Cells at several vertices in other gaps, with open inputs: Core/PlanarWordExamples.v. *)
+
+(* A cell of dimension 2 between maps at the root over a cell at a nullary leaf.
+   X Z = 0 1, m m' : (X ▸ Z) (2, 3), α β : m ⇒ m' (4, 5), Γ : α ⇛ β (6),
+   p p' : ( ▸ X) (7, 8), a : p ⇒ p' (9). Γ ◃ p : (p ◃ α) ⇛ (p ◃ β) is the input word
+   with Γ's globe at the root, one way only. *)
+Definition GR : Ctx K := extend (extend (extend (extend (extend (extend (stars 2) (hom [0] 1)) (hom [0] 1))
+  (arr (hom [0] 1) (var 2) (var 3))) (arr (hom [0] 1) (var 2) (var 3))) (arr (arr (hom [0] 1) (var 2) (var 3)) (var 4) (var 5))) (hom [] 0).
+Definition gamma_p : Ty K := arr (arr (hom [] 1) (mp 2 7) (mp 3 7)) (wal 2 3 4 7) (wal 2 3 5 7).
+Example gamma_whisker : accepts GR (c_ GR gamma_p) gamma_p = true.
+Proof. vm_compute. reflexivity. Qed.
+Definition gamma_p_back : Ty K := arr (arr (hom [] 1) (mp 2 7) (mp 3 7)) (wal 2 3 5 7) (wal 2 3 4 7).
+Example gamma_whisker_back_refused : accepts GR (c_ GR gamma_p_back) gamma_p_back = false.
+Proof. vm_compute. reflexivity. Qed.
+(* With a at the leaf: (Γ ◃ p) ; (a ▹ m′), from (p ◃ α) ; (a ▹ m′) to (p ◃ β) ; (a ▹ m′),
+   at the level of then_. It is the whiskering of Γ ◃ p by a ▹ m′, a CaTT coherence over
+   the two ([gamma_then]). As one coherence over the whole context it is refused: the
+   input word reads Θ′ = u →p,p′→ X →m,m′→ Z with a, α, β, Γ, curried the Gray tensor
+   D¹ ⊗ D² of dimension 3 in the hom, and the globular rule takes operations of the
+   full dimension only, while this cell has dimension 2 there; in the Gray tensor it
+   is a composite, not a generator, as the term shows. *)
+Definition GRa' : Ctx K := extend (extend GR (hom [] 0)) (arr (hom [] 0) (var 7) (var 8)).
+Definition via al := then_ (hom [] 1) (mp 2 7) (mp 3 7) (mp 3 8) (wal 2 3 al 7) (wa 3 7 8 9).
+Definition gamma_then : Ty K := arr (arr (hom [] 1) (mp 2 7) (mp 3 8)) (via 4) (via 5).
+Example gamma_then_control : ty_ok GRa' gamma_then = true.
+Proof. vm_compute. reflexivity. Qed.
+Example gamma_then_one_coherence_refused : accepts GRa' (c_ GRa' gamma_then) gamma_then = false.
+Proof. vm_compute. reflexivity. Qed.
+Definition o01 : Ty K := arr star (var 0) (var 1).
+Definition W3 : Ctx K := extend (extend (extend (extend (extend (extend (extend (stars 2) o01) o01) o01) (arr o01 (var 2) (var 3))) (arr o01 (var 2) (var 3))) (arr (arr o01 (var 2) (var 3)) (var 5) (var 6))) (arr o01 (var 3) (var 4)).
+Definition T3 : Ty K := arr (arr o01 (var 2) (var 4)) (then_ o01 (var 2) (var 3) (var 4) (var 5) (var 8)) (then_ o01 (var 2) (var 3) (var 4) (var 6) (var 8)).
+Definition gamma_then_tm : Tm K :=
+  coh_ rule W3 T3 (sl [objlist mmh []; var 1; mp 2 7; mp 3 7; mp 3 8; wal 2 3 4 7; wal 2 3 5 7; c_ GR gamma_p; wa 3 7 8 9]).
+Example gamma_then_composite : accepts GRa' gamma_then_tm gamma_then = true.
 Proof. vm_compute. reflexivity. Qed.

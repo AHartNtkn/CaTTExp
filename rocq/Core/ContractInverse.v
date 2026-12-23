@@ -30,13 +30,13 @@ End Contraction.
 Lemma read_plain {K : Type} : (forall A : Ty K, deep_ty A = true -> read_ty A = plain_ty A) /\ (forall t : Tm K, deep_tm t = true -> read_tm t = plain_tm t) /\
   (forall G : Ctx K, deep_ctx G = true -> read_ctx G = plain_ctx G) /\ (forall s : Sub K, deep_sub s = true -> read_sub s = plain_sub s) /\ (forall d : Data K, True).
 Proof.
-  apply syntax_data_ind; intros; cbn [deep_ty deep_tm deep_ctx deep_sub] in *; try discriminate; try exact I; rewrite ?andb_true_iff in *;
+  apply syntax_data_ind; intros; gap_cases; cbn [deep_ty deep_tm deep_ctx deep_sub] in *; try discriminate; try exact I; rewrite ?andb_true_iff in *;
     repeat match goal with H : _ /\ _ |- _ => destruct H end; simpl;
     repeat match goal with H : ?b = true -> _ = _, h : ?b = true |- _ => rewrite (H h); clear H end; reflexivity.
 Qed.
 Lemma deep_sphere {K : Type} (A : Ty K) : all_arrows A = true -> deep_ctx (poles A) = true /\ deep_ty (generic A) = true.
 Proof.
-  unfold poles, generic. induction A as [|B IH t u|B IH t u|k ix s]; cbn [all_arrows sphere]; try discriminate; [now split|]. intros below.
+  unfold poles, generic. induction A as [|B IH t u [|g]|B IH t u]; cbn [all_arrows sphere]; try discriminate; try (intros; discriminate); [now split|]. intros below.
   specialize (IH below). destruct (sphere B) as [[P H] s]. cbn [fst snd] in *. destruct IH as [a b]. cbn [deep_ctx deep_ty deep_tm]. now rewrite a, b.
 Qed.
 
@@ -53,7 +53,7 @@ Local Notation same := (same_name K T).
 Lemma pure_mixed : (forall t : Tm K, pure_tm t = true -> mixed_tm cell same t = true) /\ (forall s : Sub K, pure_sub s = true -> mixed_sub cell same s = true).
 Proof. destruct (syntax_ind K (fun _ => True) (fun t => pure_tm t = true -> mixed_tm cell same t = true) (fun s => pure_sub s = true -> mixed_sub cell same s = true)) as [_ all]; try exact all; auto; intros; cbn in *; try discriminate; parts; rewrite ?andb_true_iff; auto. Qed.
 Lemma pure_mixed_ty A : pure_ty A = true -> mixed_ty cell same A = true.
-Proof. induction A; cbn [pure_ty mixed_ty]; try discriminate; auto. intros h. parts. now rewrite IHA, !(proj1 pure_mixed). Qed.
+Proof. induction A as [|A IHA t u [|g]|A IHA t u]; cbn [pure_ty mixed_ty]; try discriminate; auto. intros h. parts. now rewrite IHA, !(proj1 pure_mixed). Qed.
 Lemma pure_mixed_ctx G : pure_ctx G = true -> mixed_ctx cell same G = true.
 Proof. induction G; cbn [pure_ctx mixed_ctx]; auto. intros h. parts. now rewrite IHG, pure_mixed_ty. Qed.
 
@@ -62,8 +62,8 @@ Theorem clean_ok D A G s : is_pasting D = true -> pure_ctx D = true -> pdeep_ty 
   ok_ctx D -> ok_ty D A -> ok_sub G s D -> ok_tm G (coh_ cell D A s) (subst_ty A s).
 Proof.
   intros ps pc deep sd wD dA args. pose proof (proj1 (pdeep_mixed cell same) A deep) as m.
-  pose proof (contraction_pure cell all D pc) as c. unfold coh_, coherence. change (contract refl_ all D) with (contraction cell all D). rewrite c, (proj1 (subst_ids (len D))).
-  pose proof (plain_row cell same name_refl globular_accept _ A _ _ _ c) as row. rewrite (proj1 (subst_ids (len D))) in row.
+  pose proof (contraction_pure cell all D pc) as c. rewrite (coh_pasting cell _ _ _ _ _ _ c ps), (proj1 (subst_ids (len D))).
+  pose proof (plain_row cell same name_refl globular_accept _ A _ _ _ (full_pasting cell _ _ _ _ c ps)) as row. rewrite (proj1 (subst_ids (len D))) in row.
   unfold globular_accept in row. rewrite (pure_mixed_ctx D pc), pc, ps, sd, m in row.
   eapply (by_row T).
   - apply rows; [exact row|]. cbn [deep_index index]. now rewrite (proj2 (proj2 (pdeep_deep cell same)) D (deep_ok_ctx T D wD pc)), deep.
@@ -79,8 +79,8 @@ Theorem pure_eqv_ok D B u v G s : is_pasting D = true -> pure_ctx D = true -> pu
   ok_ctx D -> ok_ty D (eqv B u v) -> ok_sub G s D -> ok_tm G (coh_ cell D (eqv B u v) s) (subst_ty (eqv B u v) s).
 Proof.
   intros ps pc pt dc dt case wD dA args. apply clean_ok; auto; [exact (proj1 (pdeep_deep cell same) (arr B u v) dt)|].
-  cbn [deep_ty] in dt. apply andb_true_iff in dt as [d1 dt]. apply andb_true_iff in dt as [d2 d3]. destruct (read_plain (K := K)) as [ty [tm [cx _]]].
-  unfold side. destruct B; [discriminate case|..]; rewrite ?(cx D dc), (ty _ d1), (tm _ d2), (tm _ d3); exact case.
+  pose proof (deep_last _ dt) as lB. cbn [deep_ty] in dt. apply andb_true_iff in dt as [d1 dt]. apply andb_true_iff in dt as [d2 d3]. destruct (read_plain (K := K)) as [ty [tm [cx _]]].
+  unfold side. change (last_gaps (eqv B u v)) with (last_gaps (arr B u v)). rewrite lB. cbn [andb]. unfold side_cells. destruct B; [discriminate case|..]; rewrite ?(cx D dc), (ty _ d1), (tm _ d2), (tm _ d3); exact case.
 Qed.
 
 Section Arrow.
@@ -94,14 +94,15 @@ Proof. unfold refl_good, disk, top in *. destruct (generic_shape A) as [-> [-> _
 Lemma wdisk : ok_ctx (disk A). Proof. now constructor. Qed.
 Lemma ddisk : ok_ty (disk A) H. Proof. now apply wk_ty. Qed.
 Lemma dtop : ok_tm (disk A) (var n) H. Proof. apply last_ok. Qed.
-Lemma shapeH : has_arrows H = true /\ of_cells H = true.
-Proof. destruct (has_arrows_generic A (arrows_cells A shape)) as [-> h]. now split. Qed.
+Lemma shapeH : has_arrows H = true.
+Proof. now rewrite has_arrows_generic. Qed.
+Lemma lowH : low_gaps H = true. Proof. rewrite low_generic. now apply last_low, all_last. Qed.
 Lemma into_disk : ok_sub (disk A) (start cell (disk A) H (var n)) D.
-Proof. exact (start_ok cell T (disk A) H (var n) wdisk (proj2 shapeH) ddisk dtop good_generic). Qed.
-Lemma wD : ok_ctx D. Proof. apply motive_ok; [exact (proj2 shapeH)|exact wdisk|exact ddisk|exact dtop]. Qed.
+Proof. exact (start_ok cell T (disk A) H (var n) wdisk ddisk dtop good_generic lowH). Qed.
+Lemma wD : ok_ctx D. Proof. apply motive_ok; [exact wdisk|exact ddisk|exact dtop]. Qed.
 Lemma dB : ok_ty D B.
 Proof.
-  pose proof wD as w. unfold motive_ctx in *. inversion w as [|? ? w1 t1]; subst. apply ok_arr; [exact (proj1 shapeH)| |by_lookup|by_lookup].
+  pose proof wD as w. unfold motive_ctx in *. inversion w as [|? ? w1 t1]; subst. apply ok_arr; [exact shapeH| |by_lookup|by_lookup].
   apply wk_ty; [exact w1|]. apply wk_ty; [exact wdisk|exact ddisk].
 Qed.
 Lemma at_disk : subst_ty B (start cell (disk A) H (var n)) = arr H (var n) (var n).
@@ -114,14 +115,14 @@ Definition arrow_ix : Data K := index D B (disk A) (arr H (var n) (var n)) (ids 
 Lemma arrow_contracted : contraction cell all D = Some (disk A, start cell (disk A) H (var n), ids (len (disk A))).
 Proof.
   apply contraction_motive; [exact (ctx_scope K T _ wdisk)|exact (ty_scope K T _ _ ddisk)|exact (tm_scope K T _ _ _ dtop)|..].
-  - exact (tm_scope K T _ _ _ (refl_typed cell T _ _ _ (proj2 shapeH) good_generic wdisk ddisk dtop)).
+  - exact (tm_scope K T _ _ _ (refl_typed cell T _ _ _ good_generic lowH wdisk ddisk dtop)).
   - destruct (pure_sphere A below) as [pc pt]. apply pure_fits; [unfold disk; cbn [pure_ctx]; now rewrite pc, pt|exact pt].
 Qed.
 Lemma arrow_row : term_rows K T (cell plain_name) arrow_ix = Some {| premises := [is_sub (disk A) (start cell (disk A) H (var n)) D]; arity := D; result := B |}.
 Proof.
   destruct (deep_sphere A below) as [dc0 dt0]. apply rows.
   2:{ cbn [deep_index arrow_ix index]. destruct (pdeep_deep cell same) as (h1 & _ & h3). unfold motive_ctx, disk. deepen. now rewrite (h1 _ dt0), (h3 _ dc0). }
-  unfold arrow_ix, coh_rows. rewrite <- at_disk, (plain_row cell same name_refl _ _ _ _ _ _ arrow_contracted), at_disk.
+  unfold arrow_ix, coh_rows. rewrite <- at_disk, (plain_row cell same name_refl _ _ _ _ _ _ (full_pasting cell _ _ _ _ arrow_contracted (proj1 (Side.unit_shape A below)))), at_disk.
   destruct (pure_sphere A below) as [pc pt]. destruct (deep_sphere A below) as [dc dt].
   assert (pD : pure_ctx (disk A) = true) by (unfold disk; cbn [pure_ctx]; now rewrite pc, pt).
   assert (dD : deep_ctx (disk A) = true) by (unfold disk; cbn [deep_ctx]; now rewrite dc, dt).
@@ -130,15 +131,15 @@ Proof.
   assert (mB : mixed_ty cell same B = true) by (cbn [mixed_ty mixed_tm]; now rewrite (pure_mixed_ty _ pt)).
   destruct (Side.unit_shape A below) as [ps op].
   assert (condition : side (disk A) (arr H (var n) (var n)) = true).
-  { unfold side. destruct (read_plain (K := K)) as [ty [_ [cx _]]]. rewrite (cx _ dD), (ty _ dt). exact op. }
+  { unfold side. cbn [last_gaps]. rewrite last_generic, (all_last A below). cbn [andb]. unfold side_cells. destruct (read_plain (K := K)) as [ty [_ [cx _]]]. rewrite (cx _ dD), (ty _ dt). exact op. }
   unfold globular_accept. rewrite mD, mB, (pure_mixed_ctx _ pD), pD, condition. unfold disk at 1. rewrite ps. reflexivity.
 Qed.
 Lemma arrow_given : ok_all K T (given {| premises := [is_sub (disk A) (start cell (disk A) H (var n)) D]; arity := D; result := B |}).
 Proof. apply ok_and; [exact (ok_is_ty K T _ _ wD dB)|]. apply ok_and; [exact (ok_is_sub K T _ _ _ wdisk into_disk)|constructor]. Qed.
 Lemma arrow_term a b c : arrow_of cell A a b c = former (cell plain_name) arrow_ix (sub_extend (sub_extend (sub_extend (boundary A) a) b) c).
 Proof.
-  unfold arrow_of, coh_, coherence. change (extend (extend (extend (poles A) H) H) (eqv H (var n) (var (S n)))) with D.
-  change (contract refl_ all D) with (contraction cell all D). rewrite arrow_contracted, at_disk. reflexivity.
+  unfold arrow_of. change (extend (extend (extend (poles A) H) H) (eqv H (var n) (var (S n)))) with D.
+  rewrite (coh_pasting cell _ _ _ _ _ _ arrow_contracted (proj1 (Side.unit_shape A below))), at_disk. reflexivity.
 Qed.
 End Arrow.
 
@@ -146,13 +147,13 @@ End Arrow.
 Theorem arrow_ok G A a b c : refl_good cell T A -> ok_ctx G -> has_arrows A = true -> ok_ty G A -> ok_tm G a A -> ok_tm G b A -> ok_tm G c (eqv A a b) ->
   ok_tm G (arrow_of cell A a b c) (arr A a b).
 Proof.
-  intros good wfG shape dA da db dc. pose proof (arrows_below T G A shape dA) as below. destruct (sphere_ok T G A (arrows_cells A shape) dA) as [[[wP tP] args] back].
+  intros good wfG shape dA da db dc. pose proof (arrows_below T G A shape dA) as below. destruct (sphere_ok T G A dA (low_of_arrows T G A shape dA)) as [[[wP tP] args] back].
   pose proof (sub_length T _ _ _ args) as L.
   assert (off : forall r t, len (poles A) <= sub_len r -> subst_ty (generic A) (sub_extend r t) = subst_ty (generic A) r).
   { intros r t le. apply unused. apply (proj1 (in_more _ _ le)). exact (ty_scope K T _ _ tP). }
-  rewrite (arrow_term A shape below good wP tP).
+  rewrite (arrow_term A below good wP tP).
   replace (arr A a b) with (subst_ty (arr (generic A) (var (len (poles A))) (var (S (len (poles A))))) (sub_extend (sub_extend (sub_extend (boundary A) a) b) c)).
-  - eapply (ok_former K T G _ _ _ _ (arrow_row A shape below good wP tP) (arrow_given A shape good wP tP)).
+  - eapply (ok_former K T G _ _ _ _ (arrow_row A below good wP tP) (arrow_given A shape below good wP tP)).
     unfold motive_ctx, disk. cbn [arity]. repeat (apply ok_snoc; [|]); try exact args; cbn [subst_ty]; rewrite ?off by (cbn [sub_len]; lia); rewrite ?back; cbn [len]; subs L; assumption.
   - cbn [subst_ty]. rewrite !off by (cbn [sub_len]; lia). rewrite back. now subs L.
 Qed.
@@ -175,8 +176,8 @@ Local Notation H := (generic A). Local Notation n := (len (@poles K A)).
 Local Notation inverse := (data_sub A a b t s s' l r).
 Lemma sphere_here : ok_ctx (poles A) * ok_ty (poles A) H * ok_sub G (boundary A) (poles A) * (subst_ty H (boundary A) = A) * (has_arrows H = true).
 Proof.
-  destruct (sphere_ok T G A (arrows_cells A shape) dA) as [[[u v] w] z]. repeat split; auto.
-  destruct (has_arrows_generic A (arrows_cells A shape)) as [-> _]. exact shape.
+  destruct (sphere_ok T G A dA (low_of_arrows T G A shape dA)) as [[[u v] w] z]. repeat split; auto.
+  now rewrite has_arrows_generic.
 Qed.
 Lemma inverse_ok : ok_ctx (inverse_ctx H) * ok_ty (inverse_ctx H) H * (len (inverse_ctx H) = n + 7) *
   ok_tm (inverse_ctx H) (var n) H * ok_tm (inverse_ctx H) (var (n + 1)) H * ok_tm (inverse_ctx H) (var (n + 2)) (arr H (var n) (var (n + 1))) *
@@ -194,20 +195,20 @@ Qed.
 Lemma eqv_here : ok_tm (inverse_ctx H) (former (cell (eqv_name false)) (cell_ix A) (ids (n + 7))) (eqv H (var n) (var (n + 1))).
 Proof.
   destruct inverse_ok as [[[[[[[[[w tH] e] ta] tb] tt] _] _] _] _]. destruct sphere_here as [[[[wP tP] _] _] shapeH_].
-  eapply by_row; [exact (eqv_row false)| | | | |apply subst_ids]; cbn [arity result premises]; [apply eqv_ok; [now apply arrows_cells|assumption..]|exact w|repeat constructor; assumption|].
+  eapply by_row; [exact (eqv_row false)| | | | |apply subst_ids]; cbn [arity result premises]; [now apply eqv_ok|exact w|repeat constructor; assumption|].
   rewrite <- e. now apply ids_into.
 Qed.
 Theorem eqv_of_ok : ok_tm G (eqv_of cell A inverse) (eqv A a b).
 Proof.
   destruct inverse_ok as [[[[[[[[[w tH] e] ta] tb] tt] u] o] back] L]. destruct sphere_here as [[[[wP tP] args] _] shapeH_]. pose proof (sub_length T _ _ _ args) as L0.
-  eapply by_row; [exact (eqv_row false)| | | |exact u|]; cbn [arity result premises]; [apply eqv_ok; [now apply arrows_cells|assumption..]|exact w|repeat constructor; assumption|].
+  eapply by_row; [exact (eqv_row false)| | | |exact u|]; cbn [arity result premises]; [now apply eqv_ok|exact w|repeat constructor; assumption|].
   cbn [subst_ty]. rewrite back. unfold data_sub. now subs L0.
 Qed.
 Theorem eqv_arrow_ok : refl_good cell T A -> ok_tm G (eqv_arrow cell A inverse) (eqv (arr A a b) (arrow_of cell A a b (eqv_of cell A inverse)) t).
 Proof.
   intros good. destruct inverse_ok as [[[[[[[[[w tH] e] ta] tb] tt] u] o] back] L]. destruct sphere_here as [[[[wP tP] args] _] shapeH_]. pose proof (sub_length T _ _ _ args) as L0.
   eapply by_row; [exact (eqv_row true)| | | |exact u|]; cbn [arity result premises].
-  - apply eqv_ok; [reflexivity|exact w| |exact tt]. apply arrow_ok; try assumption; [now apply good_generic|exact eqv_here].
+  - apply eqv_ok; [exact w| |exact tt]. apply arrow_ok; try assumption; [now apply good_generic|exact eqv_here].
   - exact w.
   - repeat constructor; assumption.
   - cbn [subst_ty]. rewrite back, (arrow_subst _ _ _ _ _ o). cbn [subst_tm]. rewrite (ids_through _ _ L). unfold eqv_of, data_sub. now subs L0.

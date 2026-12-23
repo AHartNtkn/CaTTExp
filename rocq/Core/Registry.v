@@ -9,8 +9,7 @@ Import ListNotations.
 Section Fresh.
 Context {K : Type} (same : K -> K -> bool) (n : K).
 Fixpoint fresh_ty (A : Ty K) : bool := match A with
-  | star => true | arr B t u | eqv B t u => fresh_ty B && (fresh_tm t && fresh_tm u)
-  | tformer k ix s => fresh_data ix && fresh_sub s end
+  | star => true | arrg B t u _ | eqv B t u => fresh_ty B && (fresh_tm t && fresh_tm u) end
 with fresh_tm (t : Tm K) : bool := match t with
   | var _ => true | coh D A s => fresh_ctx D && (fresh_ty A && fresh_sub s)
   | former k ix s => negb (same k n) && (fresh_data ix && fresh_sub s) end
@@ -21,17 +20,17 @@ with fresh_data (d : Data K) : bool := match d with
   | d_tm t d => fresh_tm t && fresh_data d | d_sub s d => fresh_sub s && fresh_data d end.
 (* Two maps that differ at n only agree where n does not occur. *)
 Lemma maps_agree {L} (m m' : @table_map K L) :
-  (forall k ix0 ix, same k n = false -> tm_image m k ix0 ix = tm_image m' k ix0 ix) -> (forall k ix, ty_image m k ix = ty_image m' k ix) ->
+  (forall k ix0 ix, same k n = false -> tm_image m k ix0 ix = tm_image m' k ix0 ix) ->
   (forall n, reverse m n = reverse m' n) -> (forall D0 A0 D A s, coh_image m D0 A0 D A s = coh_image m' D0 A0 D A s) ->
   (forall A, fresh_ty A = true -> map_ty m A = map_ty m' A) /\ (forall t, fresh_tm t = true -> map_tm m t = map_tm m' t) /\
   (forall G, fresh_ctx G = true -> map_ctx m G = map_ctx m' G) /\ (forall s, fresh_sub s = true -> map_sub m s = map_sub m' s) /\
   (forall d, fresh_data d = true -> map_data m d = map_data m' d).
 Proof.
-  intros terms types same_reverse same_coh. apply syntax_data_ind; intros; cbn [fresh_ty fresh_tm fresh_ctx fresh_sub fresh_data] in *; rewrite ?andb_true_iff, ?negb_true_iff in *;
+  intros terms same_reverse same_coh. apply syntax_data_ind; intros; cbn [fresh_ty fresh_tm fresh_ctx fresh_sub fresh_data] in *; rewrite ?andb_true_iff, ?negb_true_iff in *;
     simpl;
     repeat match goal with H : _ /\ _ |- _ => destruct H end;
     repeat match goal with H : ?b = true -> _ = _, h : ?b = true |- _ => rewrite (H h); clear H end;
-    rewrite ?types, ?same_reverse, ?same_coh; try rewrite terms by assumption; reflexivity.
+    rewrite ?same_reverse, ?same_coh; try rewrite terms by assumption; reflexivity.
 Qed.
 End Fresh.
 
@@ -71,7 +70,6 @@ Proof.
   - intros k' ix0 ix other. cbn [unfold tm_image registered]. now rewrite other.
   - reflexivity.
   - reflexivity.
-  - reflexivity.
   - now rewrite (tys _ f2), (ctxs _ f1).
 Qed.
 Lemma registered_fresh n es k e : fresh_all n es = true -> registered es k = Some e -> fresh_entry n e = true.
@@ -88,7 +86,6 @@ Proof.
     pose proof f1 as f. unfold fresh_entry in f. apply andb_true_iff in f as [g1 g2].
     destruct (maps_agree same n (unfold base (registered es)) (unfold base (registered ((n, d) :: es)))) as [tys [_ [ctxs _]]].
     + intros k' ix0 ix other. cbn [unfold tm_image registered]. now rewrite other.
-    + reflexivity.
     + reflexivity.
     + reflexivity.
     + now rewrite <- (tys _ g2), <- (ctxs _ g1).

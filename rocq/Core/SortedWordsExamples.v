@@ -49,7 +49,7 @@ Example no_exchange : ~ word_eq rule_ loops (typed_in T loops) (join rule_ 0 (lo
 Proof.
   intros e. set (x0 := exist (fun i => (i <? len loops) = true) 0 eq_refl : variable_of loops).
   set (x1 := exist (fun i => (i <? len loops) = true) 1 eq_refl : variable_of loops). set (x2 := exist (fun i => (i <? len loops) = true) 2 eq_refl : variable_of loops).
-  assert (h := equal_words rule_ T (fun c ix r e _ => e) (with_reads rule_ T _ _ (fun _ => eq_refl)) name_refl loops (fun _ _ => NormalForm.Leaf x0)).
+  assert (h := equal_words rule_ T (fun c ix r e _ => e) (with_reads rule_ T _ _ (fun _ => eq_refl)) name_refl loops eq_refl (fun _ _ => NormalForm.Leaf x0)).
   specialize (h ltac:(intros l [[|[|[|i]]] lt]; [| | |discriminate lt]; (split; [exact I|now destruct l])) (TwoSorts.WComp (TwoSorts.WLeaf x1) (TwoSorts.WLeaf x2)) (TwoSorts.WComp (TwoSorts.WLeaf x2) (TwoSorts.WLeaf x1))).
   specialize (h ltac:(cbn; auto) ltac:(cbn; auto) e). vm_compute in h. discriminate h.
 Qed.
@@ -75,7 +75,7 @@ Lemma dot_typed (a b : @Core.Words.cell K) : fst a = eqv star (var 0) (var 0) ->
 Proof. destruct a as [A a], b as [B b]. cbn [fst snd]. intros -> -> da db. apply (every_composite 1 0 1 1); auto. cbn. repeat econstructor; assumption. Qed.
 Lemma cycle_ok : ok_ctx K T cycle.
 Proof.
-  apply ok_extend; [exact loops_ok|]. apply ok_eqv; [reflexivity|repeat constructor| |]; repeat (apply dot_typed; [reflexivity|reflexivity| |]); apply loop_typed; auto.
+  apply ok_extend; [exact loops_ok|]. apply ok_eqv; [repeat constructor| |]; repeat (apply dot_typed; [reflexivity|reflexivity| |]); apply loop_typed; auto.
 Qed.
 Theorem twice_typed : typed_cell T surface comparable cycle (read rule_ atoms twice).
 Proof.
@@ -84,7 +84,8 @@ Proof.
     split; constructor; [apply T_ty; exact (Subst.typed_type K T _ _ _ cycle_ok d)|now apply T_tm]. }
   apply (SortedSurface.read_typed T surface comparable (surface_subst K T comparable same_value rule_) (fun _ _ => eq_refl) (fun _ _ _ e => eq_sym e) rule_ (fun c ix r e _ => e) (with_reads rule_ T _ _ (fun _ => eq_refl)) name_refl
     (fun _ => eq_refl) (fun _ _ _ _ => eq_refl) (fun _ _ _ _ => eq_refl) cycle) with (asort := fun _ => 1) (aface := ends) (m := 1).
-  - intros D c d s e size. apply surface_fixed. now apply (clause_sorted K T same_value rule_ _ _ D).
+  - intros D c d s g e size. apply surface_fixed. now apply (clause_sorted K T same_value rule_ _ _ _ D).
+  - constructor. now apply T_ctx, cycle_ok.
   - intros [|[|[|x]]]; apply word_variable; reflexivity.
   - exact at_ok.
   - intros [|[|[|x]]]; reflexivity.

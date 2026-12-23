@@ -14,12 +14,12 @@ Proof. destruct a, b; cbn; try discriminate; intros e; f_equal; auto using coh_n
 Definition hview (k : hd) : option mm_name := match k with h_mm m => Some m | _ => None end.
 Definition hrows (k : hd) (ix : Data hd) : option (row hd) := match k with
   | h_rule c => coh_rows_with h_rule hd_eqb (Generic.tree_extra hview) (Generic.tree_accept h_rule hd_eqb hview) c ix
-  | h_st b => st_rows h_st h_rule b ix
+  | h_st b => st_rows h_st h_rule hd_eqb h_mm b ix
   | h_mm m => mm_rows h_mm m ix
   | h_cl b => cl_rows h_mm hview h_rule h_cl b ix end.
 Definition T : table hd := {|
-  term_rows := hrows; type_rows := fun _ _ => None; same_name := hd_eqb; same_name_sound := hd_eqb_sound;
-  pasting := is_pasting; coherence_case := gray_coherence; operation_case := gray_operation |}.
+  term_rows := hrows; same_name := hd_eqb; same_name_sound := hd_eqb_sound;
+  pasting := is_pasting; coherence_case := gray_coherence; operation_case := gray_operation; width := fun _ => 1; width_subst := fun _ _ => le_n _ |}.
 Local Abbreviation K := hd.
 Definition checks G t A := Typing.checks K T 80 G t A.
 Definition ctx_ok G := check_ctx K T (check_premises K T 80) G.

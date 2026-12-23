@@ -103,7 +103,7 @@ Proof.
   intros p dX da vals top top'. assert (X : subst_ty (up_ty (W.globe name n)) k = low_ty name' n) by (apply globe_value; intros; apply vals; left; lia).
   assert (a : subst_tm (var (name (2 * n))) k = value name' n 0) by (cbn [subst_tm]; rewrite <- (Nat.add_0_r (2 * n)); apply vals; right; lia).
   rewrite up_globe, top. unfold grown, Raise.level_ty. destruct (m <=? S n) eqn:le.
-  - apply Nat.leb_le in le. rewrite (value_low name' n 1), (value_zero name' (S n)), low_tm_step by lia. rewrite value_zero in a. rewrite <- X, <- a. apply pair_cell; auto. apply up_cells.
+  - apply Nat.leb_le in le. rewrite (value_low name' n 1), (value_zero name' (S n)), low_tm_step by lia. rewrite value_zero in a. rewrite <- X, <- a. apply pair_cell; auto. rewrite ?last_subst. apply up_last.
   - apply Nat.leb_gt in le. destruct (top' le) as [t1 t2]. rewrite (value_var name' n 1), t1, (value_zero name' (S n)), low_var, t2 by lia. rewrite value_zero, low_var in a by lia.
     rewrite up_globe. unfold Raise.level_ty. rewrite (proj2 (Nat.leb_gt _ _) le), t1, <- (low_globe name' n), <- X, <- a by lia. apply pair_arrow; auto. apply up_arrows. rewrite W.dim_globe. lia.
 Qed.
@@ -303,7 +303,7 @@ Proof.
     assert (lifted : up_ctx (left_ctx k p' q') = lift_ctx (left_ctx k p' q')) by now apply left_lift.
     enough (go : (exists C a b, read_ty (subst_ty (up_ty A) r) = Old.arr C a b) /\ (exists C a b, subst_ty (up_ty A) r = arr C a b \/ subst_ty (up_ty A) r = eqv C a b) /\ GraySupport.gray_coherence (left_ctx k p' q') (read_ty (subst_ty (up_ty A) r)) (read_tm h) (read_tm h) = true).
     { destruct go as ((C & a & b & e) & (C' & a' & b' & e') & gray). split.
-      - assert (sided : side (up_ctx (left_ctx k p' q')) (eqv (subst_ty (up_ty A) r) h h) = GraySupport.gray_coherence (read_ctx (up_ctx (left_ctx k p' q'))) (read_ty (subst_ty (up_ty A) r)) (read_tm h) (read_tm h)) by (destruct e' as [-> | ->]; reflexivity).
+      - assert (sided : side (up_ctx (left_ctx k p' q')) (eqv (subst_ty (up_ty A) r) h h) = GraySupport.gray_coherence (read_ctx (up_ctx (left_ctx k p' q'))) (read_ty (subst_ty (up_ty A) r)) (read_tm h) (read_tm h)) by (unfold side; cbn [last_gaps]; rewrite last_subst, up_last; cbn [andb]; unfold side_cells; destruct e' as [-> | ->]; reflexivity).
         rewrite sided, lifted, (proj1 (proj2 (proj2 read_lift))). exact gray.
       - intros X. cbn [read_ty]. rewrite e in gray |- *. now apply join_above. }
     destruct (Nat.le_gt_cases m (Nat.max p' q')) as [high|low_].

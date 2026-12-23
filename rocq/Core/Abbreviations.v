@@ -26,8 +26,7 @@ Context {K : Type} (defs : @definitions K).
 (* The name n of an entry is written [former n d_nil s]. Anything else with that head stands for no term. *)
 Definition written (k : K) (ix : Data K) (d : definition) : option (nat * Tm K) := match ix with d_nil => Some (len (def_arity d), def_body d) | _ => None end.
 Fixpoint expand_ty (A : Ty K) : Ty K := match A with
-  | star => star | arr B t u => arr (expand_ty B) (expand t) (expand u) | eqv B t u => eqv (expand_ty B) (expand t) (expand u)
-  | tformer k ix s => tformer k (expand_data ix) (expand_sub s) end
+  | star => star | arrg B t u g => arrg (expand_ty B) (expand t) (expand u) g | eqv B t u => eqv (expand_ty B) (expand t) (expand u) end
 with expand (t : Tm K) : Tm K := match t with
   | var i => var i | coh D A s => coh (expand_ctx D) (expand_ty A) (expand_sub s)
   | former k ix s => match defs k with Some d => put_tm (written k ix d) (expand_sub s) | None => former k (expand_data ix) (expand_sub s) end end
@@ -53,7 +52,7 @@ Qed.
 (* No name of a definition occurs. *)
 Definition no_name (k : K) : bool := match defs k with Some _ => false | None => true end.
 Fixpoint free_ty (A : Ty K) : bool := match A with
-  | star => true | arr B t u | eqv B t u => free_ty B && (free_tm t && free_tm u) | tformer _ ix s => free_data ix && free_sub s end
+  | star => true | arrg B t u _ | eqv B t u => free_ty B && (free_tm t && free_tm u) end
 with free_tm (t : Tm K) : bool := match t with
   | var _ => true | coh D A s => free_ctx D && (free_ty A && free_sub s) | former k ix s => no_name k && (free_data ix && free_sub s) end
 with free_ctx (G : Ctx K) : bool := match G with empty => true | extend G A => free_ctx G && free_ty A end

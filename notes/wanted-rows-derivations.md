@@ -1,13 +1,13 @@
 # The remaining wanted results: a derivation or a named obstruction for each
 
-*2026-12-23, ledger E28. Thread "Check the strict inner interchange proof", at the coordinator's request. Argument level, **unchecked**. Input: (DESC-po) and (DESC-lax) in both variances and for arbitrary fibrations (H1 and H6 of `reviews/homs-of-glued-objects-check-2026-12-23.md`), (gen), (img), (eqv), and the finite telescope of a fibration (`descent-from-algebras.md` §1).*
+*2026-12-23, ledger E28. Thread "Check the strict inner interchange proof", at the coordinator's request. Argument level, **unchecked**. Input: the one descent rule (DESC) of `descent-and-what-it-gives.md` §1, called (DESC-po) at ≡ and (DESC-lax) at → below, (gen), (img), (eqv), and the finite telescope of a fibration (`descent-from-algebras.md` §1).*
 
 ## 0. Outcome
 
 | Row of `wanted-results.md` §3 | Answer |
 |---|---|
-| Coproducts stable under pullback; a family over a colimit piece by piece | **Yes**: descent, and (U1) of `universality-new-kernel.md` |
-| Quotients of sets are effective | **Yes, for every equivalence relation**: `homs-of-glued-objects.md` §3.10, checked. (DESC-trunc) is not needed |
+| Coproducts stable under pullback; a family over a colimit piece by piece | **Yes**: `descent-and-what-it-gives.md` §§1, 4.11 and 5 |
+| Quotients of sets are effective | **Yes, for every equivalence relation**: `descent-and-what-it-gives.md` §4.10, checked. (DESC-trunc) is not needed |
 | Families by recursion on ℕ | **Yes** when the step is positive, as for Aⁿ (§1). For other steps, such as E ↦ functions from E to Bool, **not derivable**, by a countermodel |
 | A right adjoint from a universal arrow at each object | **Yes** (§3), given (F⁺) of §2 |
 | An object is an n-category if its homs are (n−1)-categories | **Yes** (§4), given (F⁺) |
@@ -98,7 +98,7 @@ The converse holds too: restrict to the core. This closes the open filler statem
 
 ## 5. Finite sets, and BAut(F) for a set F
 
-Let F be a set and G := Iso(F, F). G is a set. The construction is that of `homs-of-glued-objects.md` §3.10, with "x is related to a" replaced by "an isomorphism from F to the fibre at x". It replaces `universe-classifiers.md` Theorem A, whose proof used descent along a truncation.
+Let F be a set and G := Iso(F, F). G is a set. The construction is that of `descent-and-what-it-gives.md` §4.10, with "x is related to a" replaced by "an isomorphism from F to the fibre at x". It replaces `universe-classifiers.md` Theorem A, whose proof used descent along a truncation.
 
 **The signature.** Sorts X over ℕ, and T and E over X with sets as fibres. Read T_n(x) as Iso(F, E_n(x)). For every n:
 - j : ⊤ → X_n and i : X_n → X_{n+1};

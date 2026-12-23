@@ -201,8 +201,12 @@ Core/BrepNatural.v
 Core/StructureNames.v
 Core/Structures.v
 Core/StructuresExamples.v
+Core/FirstExamples.v
+Core/StructuresContraction.v
+Core/StructuresContractionExamples.v
 Core/CoinductiveExamples.v
 Core/CotensorsExamples.v
+Core/ShapeTensorExamples.v
 Core/Telescope.v
 Core/FibData.v
 Core/FibDataExamples.v
@@ -210,9 +214,8 @@ Core/Desc.v
 Core/DescExamples.v
 Core/CircleExamples.v
 Core/ConeCells.v
+Core/Kernel.v
 Core/ConeCellsExamples.v
-Core/PlanarCoh.v
-Core/PlanarCohExamples.v
 Core/PlanarRule.v
 Core/PlanarRuleExamples.v
 Core/PlanarTree.v
@@ -221,7 +224,5 @@ Core/PlanarNatural.v
 Core/PlanarRigid.v
 Core/PlanarRigidExamples.v
 Core/Cylinders.v
-Core/BrepPhi.v
-Core/BrepPhiExamples.v
 Core/GrpdDatum.v
 Density/CounitUnique.v

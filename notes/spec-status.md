@@ -105,7 +105,7 @@
 
 **Status.**
 - Every model of P is a model of L (change of base along X ⊗ Y → X × Y): **proved** (`notes/pseudo-vs-gray.md` §2.4).
-- The converse direction (P = L + "every mixed cell invertible") is the subject of chapter 3, §3.5. The relative coherence lemma for 𝔉 → ν holds, and the syntactic half (Theorem 3.5.2: CaTT ≃ L⁺ through a translation) holds given SSC, verified and independently reviewed line by line (ledger E5; `notes/conjectures/answered/gray-catt-invertible-mixed-cells-r5-2026-12-15.md`). So P = L + invertibility of the mixed cells holds in both halves, given SSC.
+- The converse direction (P = L + "every mixed cell invertible") is the subject of chapter 3, §3.5. The relative coherence lemma for 𝔉 → ν holds, and the syntactic half (Theorem 3.5.2: CaTT ≃ L⁺ through a translation) holds, given SSC (which is RC on strong Steiner contexts, proved: §5.1 below), verified and independently reviewed line by line (ledger E5; `notes/conjectures/answered/gray-catt-invertible-mixed-cells-r5-2026-12-15.md`). So P = L + invertibility of the mixed cells holds in both halves, given SSC.
 - The studied refinement with directed interchange inside objects (uniform L) sits below L in the same ordering: every uniform derivation translates into an L derivation (`notes/lax-sc-completeness.md` Theorem 6.4), and L is uniform L with every object `ord` (`notes/archive/kernel-uniform-vs-two-tier.md` Proposition 1). It is not the kernel (`notes/archive/uniform-l-alternative.md`).
 
 ### 2.7 Dualities
@@ -229,7 +229,7 @@ The five fibration types (Cocart, Cart, Dist, DistPres, CC), their projections �
 ### 3.10 Soundness and canonicity
 
 - **Soundness in the two models: argued, independently checked** (`notes/kernel-without-marks-soundness.md` §§1–3; `notes/reviews/kernel-without-marks-soundness-check-2026-12-23.md`). t ≡ u is read as the space of paths from t to u in the space of cells, both in the coinductively complete model and in C, the inductive (∞,ω)-categories. Then contracting an invertible cell is restriction along an equivalence, since a based path space is contractible. SC is sound over what is left, as in chapter 2. (eqv) is sound because the models are complete (`notes/reviews/invertible-cells-by-coherence-s6-check-2026-12-23.md`). The first two references are about the rules of ledger S101, which the present ones derive. The models are complete at every level, so a path is the same thing as an invertible cell. There is one statement for both models, because no rule concludes ≡ from an infinite tower.
-- **Canonicity: argued** (`notes/canonicity-one-coherence-rule.md`, on top of `notes/canonicity-without-marks.md` for the rules of ledger S101). The older proof is checked, and so is the step that is new, that (coh-β) is sound and enough (`notes/reviews/canonicity-one-coherence-rule-check-2026-12-23.md`). Every closed cell of ⟦Θ⟧ between CaTT terms is joined by a cell of type ≡ to a CaTT term. **Dependency:** the proof is conditional on (Syn-Pair) clause 1, the open step about (SLOT-coh) in the gluing (`notes/kernel-soundness.md` §57; ledger S102, S103). The proof for the kernel with marks had the same condition. A second route, algebraic gluing (`notes/syn-pair-algebraic-gluing.md`), reduces it to its case of free probes and does not remove it.
+- **Canonicity: argued and read, for all rules on the sheet; no open condition** (ledger S107; `notes/canonicity-new-kernel-assembled.md` §0, where §0.3 lists each input with its reading; the rows for the present rules are in `notes/kernel-coverage.md`). Every closed cell of ⟦Θ⟧ between CaTT terms is joined by a cell of type ≡ to a CaTT term. (Syn-Pair) clause 1, on which earlier versions of the proof were conditional, is proved by algebraic gluing (`notes/syn-pair-algebraic-gluing.md` §10; ledger S102 to S104, closed). It is not machine-checked. An algorithm is written and read (`notes/canonicity-algorithm.md`) and not implemented.
 
 ## Chapter 4. Context checking
 
@@ -591,7 +591,7 @@ By initiality Img is left adjoint to Core, between the monic families G → Core
 
 ### 8.5 Conservativity over L
 
-**Status.** **Proved** at argument level, relative to C5⁺, whose non-collapse half is proved under L (𝔖) and whose weak half is open. Soundness of the whole kernel (E11) gives only that a derivable cell between two terms over Θ comes from a term. That every derivable cell of ⟦Θ⟧ is connected to a term by a derivable invertible cell needs a gluing argument for the whole kernel, of the kind used for chapter 8 alone in the semantic form above (`notes/reviews/kernel-soundness-2026-12-22.md` §7). The semantic form is independently checked (`notes/one-sort-closed-structure.md` §7.3). **Source:** `notes/one-sort-closed-structure.md` §2, §7.
+**Status.** **Proved** at argument level, from C5⁺, which is part 1 of the canonicity theorem (`notes/canonicity-new-kernel-assembled.md` §0.2, argued and read). The rest of this paragraph is older. Soundness of the whole kernel (E11) gives only that a derivable cell between two terms over Θ comes from a term. That every derivable cell of ⟦Θ⟧ is connected to a term by a derivable invertible cell needs a gluing argument for the whole kernel, of the kind used for chapter 8 alone in the semantic form above (`notes/reviews/kernel-soundness-2026-12-22.md` §7). The semantic form is independently checked (`notes/one-sort-closed-structure.md` §7.3). **Source:** `notes/one-sort-closed-structure.md` §2, §7.
 
 ### 8.7 Dualities
 
@@ -624,7 +624,7 @@ What the chapter adds beyond that rule:
    - (i) β at gap 2 as |c|₂, for the ≡-cell c of β₁, so the right residual has one native β;
    - (ii) the transport (GT) at every A;
    - (iii) the inverse λ_n of κ_n : C/⟦Dⁿ⟧ → lim_{(Dⁿ)°}(const C), with cancellations l, r of type ≡, and hence an element of Inv(κ_n), by the operation **(eqv)** at κ_n with λ_n as both inverses, eqv(κ_n; λ_n, λ_n; l, r) (chapter 3, §3.2). κ_n is the level-0 shape-input reading of e^r : (C/⟦Dⁿ⟧, ⟦Dⁿ⟧ ▸ C), followed by lim's Λ. The right residual by a disk is chapter 6's lax cotensor;
-   - (iv) the mixed cells where two shape inputs meet: the multimap p_{Δ,Θ} : (⟦Δ⟧, ⟦Θ⟧ ▸ ⟦Δ ⊗ Θ⟧) with the shape-pair row (GB-probe). They follow from (lift) at an arrow (chapter 9, §9.3), which gives every pair (D¹, Dʲ), and from these every pair of disks (`notes/cells-of-structures.md` §5; `notes/reviews/cells-of-structures-ch8-uses-2026-12-23.md` §4). `notes/chapter8-brep.md` §7.9 is the older proof, with Λ on cells of cones given in transfor form. General pasting shapes reduce to disk pairs by Prop. P.
+   - (iv) the mixed cells where two shape inputs meet: the multimap p_{Δ,Θ} : (⟦Δ⟧, ⟦Θ⟧ ▸ ⟦Δ ⊗ Θ⟧) with the shape-pair row (GB-probe). They follow from (tensor) (chapter 8, §8.0; until PR 3488 from its earlier form, (lift) at an arrow), which gives every pair (D¹, Dʲ), and from these every pair of disks (`notes/cells-of-structures.md` §5; `notes/reviews/cells-of-structures-ch8-uses-2026-12-23.md` §4). `notes/chapter8-brep.md` §7.9 is the older proof, with Λ on cells of cones given in transfor form. General pasting shapes reduce to disk pairs by Prop. P.
      - §7.9 uses κ_j only through its inverse data (Lemma EP), which (iii) supplies (and not through the element of Inv) (`notes/residual-beta-gap.md` §3.3).
      - In §7.9 the context comparison sits in the one hom 𝒦(⊤, C), where both contexts are strong Steiner one-cut extensions (R1 Thm 6.6). Each goal gap is reached by currying both data inputs away with the row that keeps it. (iv) and (lhom) are equivalent (§8.3).
      - Argument level, independently checked (`notes/archive/reviews/chapter8-brep-2026-12-16.md` Addendum 3), relative to chapter 6's horn form at every level (S77(e)), INIT's and the rows' higher clauses (S52(b)) and R1 Part VII.
@@ -830,7 +830,7 @@ All of these are derived, none primitive:
 
 ### 9.7 Colimits indexed by objects
 
-**Status.** The constructions are finite: **proved**. The fibres of R-U and sequential colimits are to be redone from (DESC) (ledger S108). **Source:** `notes/ordinary-math.md` §6; `notes/universe-free-principles.md` §4.3, §6b; ledger F5, F5a–d, F10c.
+**Status.** The constructions are finite: **proved**. The fibres of R-U and sequential colimits are derived again and read (`notes/recursive-families-and-sequential-colimits.md`, `notes/reviews/recursive-families-check-2026-12-23.md`). **Source:** `notes/ordinary-math.md` §6; `notes/universe-free-principles.md` §4.3, §6b; ledger F5, F5a–d, F10c.
 
 ### 9.8 Lax functors
 

@@ -114,6 +114,8 @@ Thirteen rules, where descent has a type T and a sign. On the sheet now there ar
 | 9 | the tensor of free objects is free on the pairs of their cells: (tensor), one Inv of a canonical map, in the form of (prod). What an arrow between maps into a limit is follows. Before, that was a clause of (lift) and (unit) with three exclusions | `arrows-into-limits-as-shapes.md` | **in the spec.** Equivalence and computation read; Theorem R and canonicity went through these maps already |
 | 10 | Fib(X) by its lifts: ℓ, c and Inv(P), with no connection and no unit | `fibrations-by-lifts.md` | read, **in the spec**. It agrees with the older form (`fib-two-forms-agree.md`, read), so the descent proofs stay |
 | 11 | (nat) and (nat-β) in the form of the coherence rule: a generic morphism out of σ is contracted to 1_σ. The program for the type of a morphism goes | `morphisms-by-contraction.md` | read, decidable, **in the spec** |
+| 12 | (unit) with (unit-β) in the same form: a generic morphism between τ and υ is contracted to [τ]. The cell [υ] ≡ 1_υ between morphisms, which had no type at some entries, is a case | `morphisms-by-contraction.md` §9 | read twice, decidable, **in the spec** |
+| 13 | (coh′) at cells of type ≡, (nat) and (unit) as one rule (con), beside CaTT's (coh) | `one-contraction-rule.md` | proposal, unread |
 | – | (shape) at disks only (§1.5 there) | | not needed with 1, which has no diagram Θ in its statement |
 
 **On (A1).** The two notes agree on the mathematics and differ in where the assumption stands.
@@ -129,7 +131,7 @@ Thirteen rules, where descent has a type T and a sign. On the sheet now there ar
 **The kernel if all of it holds.**
 ```
 contraction    (coh′)  (coh-β)  (eqv)
-structures     (form)  (lift)  (unit)  (nat)  (nat-β)
+structures     (form)  (lift)  (unit)  (unit-β)  (nat)  (nat-β)
 comparisons    (prod)  (img)  (cells)
 descent        (effective)
 ```

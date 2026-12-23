@@ -1,6 +1,6 @@
 # Monads with all higher coherence, monadicity, and fractions
 
-*2026-12-23, ledger E28. Thread "Check the strict inner interchange proof". Argument level. **§§1–3 are read and hold; §§4–6 read against the sheet of 2026-12-23 in `reviews/monads-and-fractions-4-6-check-2026-12-23.md`: they hold, and its points M-1 to M-4 are written in.** Lemma M and the proof of Theorem 3 are new text, **unread**. (First check: `reviews/monads-and-fractions-check-2026-12-23.md`, points applied.) It closes the gaps of `wanted-results-additions.md`. Uses `directed-classifier.md`, `wanted-rows-derivations.md` §§2–3, and the encode–decode lemma of `descent-and-what-it-gives.md` §2.*
+*2026-12-23, ledger E28. Thread "Check the strict inner interchange proof". Argument level. **§§1–3 are read and hold; §§4–6 read against the sheet of 2026-12-23 in `reviews/monads-and-fractions-4-6-check-2026-12-23.md`: they hold, and its points M-1 to M-4 are written in. Lemma M and the proof of Theorem 3 are read and hold (`reviews/monads-and-fractions-lemma-m-theorem-3-check-2026-12-23.md`), with its corrections N-1 and N-2 written in.** (First check: `reviews/monads-and-fractions-check-2026-12-23.md`, points applied.) It closes the gaps of `wanted-results-additions.md`. Uses `directed-classifier.md`, `wanted-rows-derivations.md` §§2–3, and the encode–decode lemma of `descent-and-what-it-gives.md` §2.*
 
 ## 0. Outcome
 
@@ -68,7 +68,7 @@ Let L ⊣ R with L : C → E, and let D ⊂ E be its monad, with inclusion ι. T
 
 > **Lemma M (test on the objects j c).** Let m : F → G be a map of fibrations over D, of either variance. If the pullback of m along Core(C) → D is an equivalence, then m is an equivalence.
 
-*Proof.* Let O be the locus of the d in Core(D) at which m is an equivalence: the last structure over Core(D) with inverse data for m on the fibre. It is monic. Let M be the full sub-object of D on O. By hypothesis Core(C) → Core(D) factors through O. D is the full image of Core(C) (§1), so D → D factors through M by (FULL-uni). Hence M ≃ D, and by (img) O ≃ Core(D). So m is an equivalence over Core(D), and then everywhere, by Theorem 1 of `equivalences-without-directed-descent.md` §2. That theorem holds over any base, with directed arrows, because m commutes with transport. ∎
+*Proof.* Let O be the locus of the d in Core(D) at which m is an equivalence: the last structure over Core(D) with inverse data for m on the fibre. It is monic. Let M be the full sub-object of D on O. By hypothesis Core(C) → Core(D) factors through O. D is the full image Img(g) of g : Core(C) → D (§1), so it is the initial object over D that contains Core(C) and has all arrows of D. M → D is fully faithful and receives Core(C) through O, so it is another such object, and there is a map D → M over D. A fully faithful map with a section is an equivalence. Hence M ≃ D, and by (img) O ≃ Core(D). So m is an equivalence over Core(D), and then everywhere, by Theorem 1 of `equivalences-without-directed-descent.md` §2. That theorem holds over any base, with directed arrows, because m commutes with transport. ∎
 
 > **Theorem 2.** κ is an equivalence if and only if
 > 1. R reflects equivalences;
@@ -85,7 +85,7 @@ Conversely, let κ be an equivalence. Then |P| := κ⁻¹ P. And U reflects equi
 
 Let W be a family of arrows of C. An arrow c → y of C[W⁻¹] should be a class of pairs c ← c′ → y, with c′ → c in W.
 
-**Data for c:** an object N with a map s : N → C such that s sends all arrows of N to arrows that become invertible in C[W⁻¹], |N| ≃ ⊤, and N has a point over c. *Example:* N is the category of all w : c′ → c in W, with the arrows v of C over c between them. From w v ≡ w′ one sees that v becomes invertible. N has the terminal object 1_c.
+**Data for c:** an object N with a map s : N → C such that s sends all arrows of N to arrows that become invertible in C[W⁻¹], N′ ≃ ⊤, and N has a point over c. Here N′ is the localisation of N at all its arrows. (It is the free groupoid |N| if the 2-cells of N are invertible. In general N′ still has directed 2-cells.) *Example:* N is the category of all w : c′ → c in W, with the arrows v of C over c between them. From w v ≡ w′ one sees that v becomes invertible. N has the terminal object 1_c.
 
 **The family.** Let H be the fibration over C that is free on s ↓ C with its vertical cells (n, f s(v)) → (n′, f), for v : n → n′ in N, made invertible, that is, the localisation of the family s ↓ C at these arrows. The arrows are vertical, and transport along g : y → y′ sends the one at (v, f) to the one at (v, f ; g). So by Proposition B′ of `lost-results-still-wanted.md` §2.3 (with `localisation-of-families.md` §1, since the parameter (v, f) runs over an object with directed arrows), H is a fibration, s ↓ C → H preserves transport, and H has the universal property among fibrations over C. Its elements over y are the pairs (n, s(n) → y), up to arrows of N.
 
@@ -94,13 +94,13 @@ Let W be a family of arrows of C. An arrow c → y of C[W⁻¹] should be a clas
 *Proof.* Theorem 11 of `standard-results-written-out.md` §7 reduces this to one property of H, with the point u := (n₀, 1), where n₀ is the point of N over c: *for every fibration F over C that inverts W, the maps H → F that preserve transport are the points of F_c, by their value at u.* That theorem rests on Lemma 10 there: C[W⁻¹] is the pushout of G ← G ⊗ I → C for the family w : G ⊗ I → C, G any object, and pullback along γ : C → C[W⁻¹] is an equivalence from families over C[W⁻¹] to families over C that invert W, with their maps.
 1. *Maps out of s ↓ C.* By the Yoneda theorem at a general map (`fibrations-from-cells.md` §5, at q := s), they are the maps z : N → F over s, and z gives (n, f) ↦ f_! z(n).
 2. *Maps out of H.* The map of z inverts the arrow at (v, f) iff f_! inverts the comparison s(v)_! z(n) → z(n′). This holds for all f iff it holds for f = 1. So maps H → F are the z that send every arrow of N to a lift, that is, the maps of fibrations 1_N → s*F over N.
-3. *These are the points of F_c.* F ≃ γ*F̄ by Lemma 10. s sends every arrow of N to one that is invertible in C[W⁻¹], so s*F inverts every arrow of N. The free groupoid |N| is the localisation of N at the family of all its arrows, ev : [I, N] ⊗ I → N. So Lemma 10, at N and G := [I, N], says that s*F is the pullback of a family F″ over |N|, and that maps 1_N → s*F are maps 1 → F″ over |N| ≃ ⊤. These are the points of F″, by their value at any point of N. At n₀ this is F_c. ∎
+3. *These are the points of F_c.* F ≃ γ*F̄ by Lemma 10. s sends every arrow of N to one that is invertible in C[W⁻¹], so s*F inverts every arrow of N. N′ is the localisation of N at the family of all its arrows, ev : [I, N] ⊗ I → N. So Lemma 10, at N and G := [I, N], says that s*F is the pullback of a family F″ over N′, and that maps 1_N → s*F are maps 1 → F″ over N′ ≃ ⊤. These are the points of F″, by their value at any point of N. At n₀ this is F_c. ∎
 
-*|N| ≃ ⊤ if N has a terminal object t.* The arrows to t are a cell from 1_N to the constant map at t. In the groupoid |N| it is of type ≡. So η : N → |N| is ≡ to a constant map, and by the universal property so is 1 on |N|.
+*N′ ≃ ⊤ if N has a terminal object t.* The arrows to t are a cell from 1_N to the constant map at t. Its components become invertible in N′. Its naturality 2-cells are invertible already in N, because Hom(n, t) ≃ ⊤. So in N′ the cell is invertible, and η : N → N′ is ≡ to a constant map. By the universal property so is 1 on N′.
 
 This is the form of the calculus of fractions in Cisinski's book *Higher Categories and Homotopical Algebra*, §7.2 (read in the author's online version of July 30, 2026). His Theorem 7.2.8 is this statement for (∞,1)-categories: colim over s : z → x of Hom_C(z, y) ≃ Hom_{C[W⁻¹]}(γ x, γ y).
 - *The condition is the same.* His Definition 7.2.6 asks that W(x) → C is W-local, which means that the functor y ↦ colim Hom_C(z, y) sends the maps of W to invertible ones (7.2.7). That is our hypothesis on H.
-- *The data for c are a little more general here.* His W(x) has a final object over x, and the maps to it lie over W (Definition 7.2.2). So all its arrows become invertible in C[W⁻¹], and |W(x)| ≃ ⊤. Theorem 3 uses only these two facts and a point over c.
+- *The data for c are a little more general here.* His W(x) has a final object over x, and the maps to it lie over W (Definition 7.2.2). So all its arrows become invertible in C[W⁻¹], and W(x) localised at all its arrows is ⊤. Theorem 3 uses only these two facts and a point over c.
 
 **The Ore conditions give the hypothesis, for 1-categories.** Let C be a 1-category, and take C[W⁻¹] as a 1-category too, so that only families of sets F′ occur. Suppose W contains identities and composites, and:
 - (O1) for t : y → y′ in W and h : c′ → y′ there are v : c″ → c′ in W and k : c″ → y with t k ≡ h v;
@@ -124,6 +124,6 @@ An adjunction, given as an equivalence L ↓ E ≃ C ↓ R over C × E, has all 
 
 | Point | Why |
 |---|---|
-| Lemma M, and the proof of Theorem 3 | rewritten 2026-12-23, unread |
+| Lemma M, and the proof of Theorem 3 | read 2026-12-23, both hold. N-1 and N-2 are written in |
 | The condition in Cisinski §7.2 | checked in the source 2026-12-23: Definitions 7.2.2 and 7.2.6, Theorem 7.2.8 |
 | *Not done, and no row needs it:* Beck's theorem through split simplicial objects. The functor n ↦ L Tⁿ x on the simplex category has infinitely many coherences, and it has to come from a universal property | recorded here |

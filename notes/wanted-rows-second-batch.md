@@ -76,7 +76,7 @@ Let f : X → Y be a map to a groupoid Y. X can be any object.
 
 > **Lemma 2a.** Let y : Y′ → Y be a map of groupoids, and Π_y the right adjoint of y* on objects over them, a limit with entries of shape (F). If Z → Y′ is a map from a groupoid, then Π_y Z is a groupoid.
 
-*Proof.* An arrow φ : W ⊗ I → Π_y Z lies over a map W ⊗ I → Y, which factors through W up to a cell κ, as Y is a groupoid. Let U := W ×_Y Y′ and M := (W ⊗ I) ×_Y Y′, with projection M → U and end s₀ : U → M. φ corresponds to ψ : M → Z. The connection cell of I gives an arrow from W ⊗ I → W → W ⊗ I (the end 0) to the identity, constant over W. With the identity on Y′ it gives an arrow into the pullback M (the compatibility over Y is a unit up to κ), from M → U → M to 1_M (sheet §6, "Arrows into a limit"). ψ sends it to an arrow of the groupoid Z, which is of type ≡. So ψ ≡ (M → U) ; s₀ ; ψ, that is, φ is the identity arrow of its start. At the universal arrow of Π_y Z this says that Π_y Z → [I, Π_y Z] is an equivalence, with inverse ev₀. This is the `grpd_1` datum. ∎
+*Proof.* An arrow φ : W ⊗ I → Π_y Z lies over a map W ⊗ I → Y, which factors through W up to a cell κ, as Y is a groupoid. Let U := W ×_Y Y′ and M := (W ⊗ I) ×_Y Y′, with projection M → U and end s₀ : U → M. φ corresponds to ψ : M → Z. The connection cell of I gives an arrow from W ⊗ I → W → W ⊗ I (the end 0) to the identity, constant over W. With the identity on Y′ it gives an arrow into the pullback M (the compatibility over Y is a unit up to κ), from M → U → M to 1_M ((lift→), sheet §11). ψ sends it to an arrow of the groupoid Z, which is of type ≡. So ψ ≡ (M → U) ; s₀ ; ψ, that is, φ is the identity arrow of its start. At the universal arrow of Π_y Z this says that Π_y Z → [I, Π_y Z] is an equivalence, with inverse ev₀. This is the `grpd_1` datum. ∎
 
 If only maps from groupoids matter, that is for X a groupoid, take the core of Π_y Z in place of this lemma, and no arrow into a limit is built.
 
@@ -95,7 +95,7 @@ Let ‖X‖ₙ over Y be the first groupoid that is n-truncated over Y, under X.
 - *An n-connected map X → T′ is an equivalence on ‖–‖ₘ for every m ≤ n,* by the same argument with Y = ⊤.
 - n = −1 is the image of a map. "Merely", as used above and in the other notes, is this case.
 
-*Rules:* first, last, (eqv), and the clause for arrows into a limit only when X is not a groupoid. For a fibration y over a Y that is not a groupoid, Π_y exists as well, by (F⁺). Whether it preserves truncated objects in the sense of directed cells is not shown here, and nothing uses it.
+*Rules:* first, last, (eqv), and (tensor) only when X is not a groupoid. For a fibration y over a Y that is not a groupoid, Π_y exists as well, by (F⁺). Whether it preserves truncated objects in the sense of directed cells is not shown here, and nothing uses it.
 
 ## 4. The opposite category
 
@@ -147,7 +147,7 @@ For n = −2 a family with contractible fibres is the base, and there is nothing
 
 ### 5.1a The same over a connected groupoid, without the directed classifier
 
-*2026-12-23, by the author. Argument level. **Checked** (`reviews/freudenthal-without-lax-square-check-2026-12-23.md`: holds; its three points are in the text). Theorem 4 uses `directed-classifier.md`, whose proof needs the clause for arrows into a limit (sheet §6) and descent at →. The uses in §§2, 5.2–5.4 need only the following case, which uses descent at ≡ and no lax square.*
+*2026-12-23, by the author. Argument level. **Checked** (`reviews/freudenthal-without-lax-square-check-2026-12-23.md`: holds; its three points are in the text). Theorem 4 uses `directed-classifier.md`, whose proof needs (tensor) (sheet §8) and descent at →. The uses in §§2, 5.2–5.4 need only the following case, which uses descent at ≡ and no lax square.*
 
 > **Theorem 4a.** Let X be a pointed connected groupoid, n ≥ −1, T := ‖X‖ₙ₊₁ and η : X → T. Pullback along η is an equivalence from families of n-types over T to families of n-types over X, with maps over the base and their cells of type ≡.
 

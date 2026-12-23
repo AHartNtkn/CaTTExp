@@ -11,7 +11,7 @@
    In the table: the coherence rule with (eqv), whose patterns meet the globular
    or the planar condition (PlanarTree.v); the list former and planar
    substitution (Multimap.v); Structures.v; (shape) with inputs beside the shape
-   (ShapeInputs.v); descent (Desc.v); and definitions. Not yet: (img) and (cells)
+   (ShapeInputs.v; its rows are natural in ShapeNatural.v); descent (Desc.v); and definitions. Not yet: (img) and (cells)
    (ImgCells.v), (tensor), (nat) by contraction (StructuresContraction.v). The limits of BrepPhi.v and Cones.v are an
    older form and will not join (notes/port-scope.md N20 to N25).
 

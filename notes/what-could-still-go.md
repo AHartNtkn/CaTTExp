@@ -95,6 +95,8 @@ Item 1 uses k = 0.
 
 ## 2. Descent in the form of the other comparison rules
 
+> **Reading path:** the present form of descent is [`descent-is-effectivity.md`](descent-is-effectivity.md). This section is kept because the sheet cites its Theorem at T = ≡ for (DESC-maps).
+
 (C1′), (img) and (cells) all say that a canonical map is invertible. (DESC) instead produces a new object, glue, with three cells that tie it to its data. The object is not new. For T = ≡ universality gives E ≃ E_B ⊔_{E_A} E_C, a colimit that the kernel has.
 
 **The form.** For T = ≡ let S := B ⊔_A C. For T = → it is enough to take the cylinder S = A ⊗ I (see the end of this section).

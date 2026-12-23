@@ -1,4 +1,4 @@
-# Check of (U1) (`universality-new-kernel.md` §§1, 4) and effective quotients (`homs-of-glued-objects.md` §3.10)
+# Check of (U1) (`universality-new-kernel.md` §§1, 4) and effective quotients (`archive/homs-of-glued-objects.md` §3.10)
 
 *2026-12-23, by "Review the checker's new features", at the coordinator's request. By hand, at argument level. §§2–3 of `universality-new-kernel.md` were not read, as asked.*
 
@@ -6,7 +6,7 @@
 
 - **(U1), §1: holds**, from (DESC-po), (DESC-lax) with their levels, and α as a map. Two precisions follow (U-1, U-2).
 - **The uses, §4: the conclusions stand, but three routes are wrong or understated** (U-3 to U-5).
-  - The coproduct row cites (coll), i.e. N2. It should cite Theorem 2 of `homs-of-glued-objects.md`.
+  - The coproduct row cites (coll), i.e. N2. It should cite Theorem 2 of `archive/homs-of-glued-objects.md`.
   - The rows that cite "(U) at index dimension ≤ 1" go through §3, and §3 uses (C2). At full marking they follow from (U1) alone.
   - The quotient row is out of date.
 - **Effective quotients, §3.10: the argument covers every equivalence relation**, meaning any monic R → A × A that is reflexive, symmetric and transitive, with no decidability.
@@ -32,7 +32,7 @@ The proof is K §1 with (DESC-lax) in place of descent at an unmarked arrow.
 
 - **U-3 (coproducts are stable under pullback).**
   - The row makes X → 2 a fibration through [I, 2] ≃ 2, citing "(coll) as a lemma". By `universality-carry-over.md` §3 that is N2, so it is the expensive part. That contradicts "the cheap part, §1, is needed by four rows".
-  - Better: Theorem 2 of `homs-of-glued-objects.md` computes Hom_2 by (DESC-po) and Lemma 1 alone (disjoint coproducts, its §4). So 2 is a set, and X → 2 is a fibration by Lemma G0 (any map into a groupoid).
+  - Better: Theorem 2 of `archive/homs-of-glued-objects.md` computes Hom_2 by (DESC-po) and Lemma 1 alone (disjoint coproducts, its §4). So 2 is a set, and X → 2 is a fibration by Lemma G0 (any map into a groupoid).
   - With that route the row needs only §1. The rest of the row is right. In particular, (A ⊔ B) ×_2 {0} ≅ A is the restriction clause of the glued family (A over 0, B over 1) together with (U1) for its total space.
 - **U-4 ("(U) at index dimension ≤ 1": the total-space row, ΩS¹, coequalisers).**
   - As written, these go through §3, whose step 1 uses (C2), at B = ⊤ already for index dimension 1. So they rest on the expensive part, not on §1.
@@ -40,7 +40,7 @@ The proof is K §1 with (DESC-lax) in place of descent at an unmarked arrow.
   - A fibration over X × Dⁿ_inv is pulled back from X. So each step is an instance of (U1), and the totals match the attachments of the diagram of totals x ↦ E_x, whose maps are the projections γ(f)*E_y → E_y.
   - Hence **(U) at full marking, of every index dimension, is iterated (U1)**. (C2) is needed only for lax colimits.
   - This rests on reading "labelled (pseudo) cell … ∂Dⁿ × X → Dⁿ × X" in `descent-from-algebras.md`'s general row with the invertible globe. The author should confirm that reading. For a pseudo coequaliser it is immediate: S = C ⊔_{B⊔B} B.
-  - Also: ΩS¹ follows from Theorem 2 of `homs-of-glued-objects.md` with no universality. And the contractibility of coeq(ℤ ⇇ ℤ; 1, +1) is stated without proof: it is the null-sequence lemma of Q-3.
+  - Also: ΩS¹ follows from Theorem 2 of `archive/homs-of-glued-objects.md` with no universality. And the contractibility of coeq(ℤ ⇇ ℤ; 1, +1) is stated without proof: it is the null-sequence lemma of Q-3.
 - **U-5 (joins, quotients).**
   - (J2): (U1) gives the total space of the code family ✓. The connectivity estimate uses truncations, and the row should list what it uses for them.
   - The quotient row ("decidable: yes; general: no") is superseded by §3.10, which uses (U1) through U-4 (a sequential colimit is a pseudo coequaliser).

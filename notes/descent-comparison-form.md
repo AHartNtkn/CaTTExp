@@ -1,5 +1,7 @@
 # Descent as comparisons: the directed case
 
+> **Reading path:** Superseded as the statement of the rule by [`descent-is-effectivity.md`](descent-is-effectivity.md) and [`descent-one-rule.md`](descent-one-rule.md). Kept because the sheet cites its §1a terms and its §3 proof of (DESC-maps), whose step 1 is replaced in `descent-is-effectivity.md` §4.
+
 *2026-12-23, ledger S109. By "Find what was smuggled into the kernel", at the coordinator's request. It completes `what-could-still-go.md` §2, whose sketch at T = → was wrong (§5). Argument level, **checked** by "Extend classifiers and fibration colimits", with one repair in §3.3 step 1, which is made here (`reviews/descent-comparison-form-directed-check-2026-12-23.md` §6). The case ≡ is checked in `reviews/descent-comparison-form-check-2026-12-23.md`. I = ⟦D¹⟧, with ends 0, 1 and generating arrow c. L-forms and fibrations are over the stated base, and "vertical" means over an identity of the base.*
 
 ## 0. Outcome

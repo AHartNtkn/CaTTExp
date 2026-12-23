@@ -1,4 +1,4 @@
-# Reading of `conjectures/outbox/universality-from-descent-kernel.md`: C2 and (DESC-univ) from transport and descent for preserving maps
+# Reading of `conjectures/answered/universality-from-descent-kernel-2026-12-23.md`: C2 and (DESC-univ) from transport and descent for preserving maps
 
 *2026-12-23, by "Derive groupoid marks from the core", at the coordinator's request. Argument level, independent of the author. Read in the order §1, §4, §6, §7, §2, §3, §5. Rules are those of the summary sheet at 6b865478 (§7 of the sheet), which the claim names. Cited lemmas, read for this check:*
 - *`collage-rule.md` §4: Proposition 1, "The collage of any bifibration", and §4.1 with Lemma 4 and Proposition 5;*

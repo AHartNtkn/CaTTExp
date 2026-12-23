@@ -26,7 +26,7 @@
 | tr-comp (transport along a composite) | α ∘ Tα ≡ α ∘ μ, the associativity lemma | `reviews/descent-from-algebras-second-check-2026-12-23.md` §1; this note, §5 | read, with P1 |
 | tr-nat (naturality of transport in the base) | α is a map, so whiskering | this note, §5 | read (`reviews/lost-results-triage-check-first-half-2026-12-23.md`) |
 | tr-map (maps of fibrations commute with transport) | the comparison j of a map of fibrations | this note, §5 | read (`reviews/lost-results-triage-check-first-half-2026-12-23.md`) |
-| homs of a suspension | the encode–decode lemma | `descent-and-what-it-gives.md` §4.4; `homs-of-glued-objects.md` | read, with P6 (the invertible map is named) |
+| homs of a suspension | the encode–decode lemma | `descent-and-what-it-gives.md` §4.4; `archive/homs-of-glued-objects.md` | read, with P6 (the invertible map is named) |
 | coproducts are universal (U-⊔) | coproducts stable under pullback | `descent-and-what-it-gives.md` §4.11 | read; the step for X → A ⊔ B (P5) is added there |
 | T-init: initial models of operations K × ∏[A_j, X] are `trunc n` when the K are (lists, trees, ℕ, Bool); ℤ separately | recursion into the locus of trivial spheres | `descent-and-what-it-gives.md` §4.7, with P7 (ℤ) and the Proposition of P8 | read (P8 read by this thread, with three precisions there). An operation labelled `inv` other than ℤ's, and parameters that are not groupoids, are not covered. T-coprod, and lists and finite trees over n-categories that are not groupoids: `lost-results-still-wanted.md` §3, unread |
 | O-pd | derived again | `descent-and-what-it-gives.md` §4.5 | checked there (F11) |

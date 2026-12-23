@@ -48,7 +48,7 @@ Lemma classify_app q t : classify st same mm q E t = classify st same mm q E0 t.
 Proof.
   destruct t; cbn [classify]; [now rewrite sort_at_app|..];
     (destruct (negb _); [reflexivity|]);
-    (rewrite (open_head_ext st same mm (carrier_leaf q E) (carrier_leaf q E0)) by (intros [j| |] _; cbn [carrier_leaf]; [apply sort_at_app|reflexivity..]));
+    (rewrite (open_head_ext st same mm (open_leaf st same mm q E) (open_leaf st same mm q E0)) by (intros a _; apply oleaf_ext; intros j _; cbn [carrier_leaf]; apply sort_at_app));
     (destruct (open_head _ _ _ _ _ _); [reflexivity|]);
     destruct (ext_args st same _) as [[[[[N P] n] [kk| |]] [dd| |]]|]; try reflexivity;
     now rewrite sort_at_app, ext_lookup_app.
@@ -84,14 +84,17 @@ Proof.
   - destruct (classify_open st same mm _ _ _ c) as [u oh].
     destruct (open_head_elim st same mm same_sound _ _ _ oh) as (f & i & E' & s & et & _ & _ & oa).
     assert (tops : open_top q E t = open_top q E0 t).
-    { rewrite et. cbn [open_top]. rewrite <- (map_id (sub_list s)) at 1. apply fold_leaf_top_map. intros a j _.
-      destruct a as [k| |]; [cbn [leaf_top]; now rewrite sort_at_app|reflexivity..]. }
+    { apply Nat.le_antisymm; apply open_top_lub; intros k ik so; (split; [exact ik|]); [now rewrite <- sort_at_app|now rewrite sort_at_app]. }
     assert (qe : q <= len E0).
-    { rewrite et in u. cbn [uses_from] in u. rewrite sub_uses_args in u. apply existsb_exists in u as [a [ia ua]].
-      destruct (open_args_in same mm _ _ _ _ _ _ _ (length_sub_list s) oa ia) as [fa|la]; [rewrite ua in fa; discriminate|].
-      destruct a as [k| |]; try discriminate. cbn [carrier_leaf] in la. pose proof (sort_at_len _ _ _ la).
-      cbn [uses_from] in ua. apply Nat.leb_le in ua. lia. }
-    pose proof (open_top_le q E0 t qe) as je. pose proof (fold_leaf_top_ge q E0 (sub_list s) q) as qj.
+    { assert (ol : oleaf st same mm (carrier_leaf q E0) (fun a => negb (uses_from q a)) t = true) by (rewrite et in oh |- *; rewrite oleaf_former; exact oh).
+      rewrite (proj1 (proj2 (uses_vars q))) in u. apply existsb_exists in u as [k [ik qk]]. apply Nat.leb_le in qk.
+      assert (hv : forall j, carrier_leaf q E0 (var j) = true -> j < q \/ sort_at q E0 j = true) by (intros j l; now right).
+      assert (hf : forall (a : Tm K) j, negb (uses_from q a) = true -> In j (tm_vars a) -> j < q \/ sort_at q E0 j = true).
+      { intros a j fa ja. left. apply negb_true_iff in fa. rewrite (proj1 (proj2 (uses_vars q))) in fa. apply Nat.leb_gt. destruct (Nat.leb q j) eqn:e; [|reflexivity].
+        assert (existsb (Nat.leb q) (tm_vars a) = true) as e' by (apply existsb_exists; now exists j). rewrite e' in fa. discriminate. }
+      destruct (oleaf_vars st same mm _ _ (fun j => j < q \/ sort_at q E0 j = true) hv hf t ol k ik) as [l|l]; [lia|].
+      pose proof (sort_at_len _ _ _ l). lia. }
+    pose proof (open_top_le q E0 t qe) as je. pose proof (open_top_ge q E0 t) as qj.
     unfold open_index. rewrite tops, take_app by lia.
     rewrite (prefix_args_app q (open_top q E0 t) src tgt hm hc hm' hc'); [reflexivity|exact je|].
     intros k kj. split; [apply am|apply ac]; lia.

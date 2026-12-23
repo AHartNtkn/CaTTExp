@@ -110,7 +110,7 @@ Proof.
   destruct (bottom_of C) as [[s t]|]; [|discriminate]. rewrite !andb_true_iff, !orb_true_iff. intros [a [[[b|b]|b]|b]]; split; auto.
   - left. left. right. now apply (tau_stars Γ).
   - left. right. destruct (ext_args _ _ t) as [[[[[N0 P0] n0] X0] x0]|]; [|discriminate]. apply andb_true_iff in b as [b1 b2]. apply andb_true_iff. split; [exact b1|now apply (tau_stars Γ)].
-  - right. revert b. apply open_head_mono; [exact (fun a h => h)|]. intros a0 h. now apply (tau_stars Γ).
+  - right. revert b. apply open_head_mono; [exact (fun a h => h)|]. apply oleaf_mono; [|exact (fun a h => h)]. intros k h. now apply (tau_stars Γ).
 Qed.
 Definition frame_ix Γ m G g C : Data H := d_ctx (stars Γ m) [] (d_ctx G [] (d_sub g (d_ty C d_nil))).
 Definition plain_ix G m C : Data H := d_ctx (stars G m) [] (d_ty C d_nil).

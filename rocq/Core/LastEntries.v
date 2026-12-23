@@ -94,13 +94,12 @@ Proof. unfold ends_ok. destruct (classify st eqK mm q E S) as [c|] eqn:e; [|disc
   - cbn [negb andb] in h. destruct (classify_open st eqK mm _ _ _ e) as [_ oh].
     destruct (open_head_elim st eqK mm eqK_sound _ _ _ oh) as (f & i & E' & s & -> & _ & _ & oa).
     assert (h' : prod_source st eqK q E (former (st (mk_st s_form f (sub_len s) i)) (d_ctx E' [] d_nil) s) = true) by (destruct ct; [exact h|discriminate|exact h|exact h]). clear h. rename h' into h.
-    cbn [prod_source] in h. rewrite !andb_true_iff in h. destruct h as [[hs es] n1]. apply eqK_sound in hs. rewrite hs.
+    cbn [prod_source] in h. rewrite !andb_true_iff in h. destruct h as [[[hs es] n1] fl]. apply eqK_sound in hs. rewrite hs.
     apply (proj1 (proj2 (proj2 (eqb_sound K eqK eqK_sound)))) in es as ->.
     apply Nat.eqb_eq in n1. destruct (one_true _ _ n1) as (i0 & a & ea & la & others). destruct a as [k| |]; try discriminate. cbn [carrier_leaf] in la.
     exists k. split; [exact la|right; right; right]. exists s, i0. split; [reflexivity|split; [exact ea|]].
     intros j t ji et. specialize (others j t ji et).
-    destruct (open_args_in eqK mm _ _ _ _ _ _ _ (length_sub_list s) oa (nth_error_In _ _ et)) as [fa|fa]; [now apply negb_true_iff|].
-    rewrite others in fa. discriminate. Qed.
+    rewrite forallb_forall in fl. specialize (fl t (nth_error_In _ _ et)). rewrite others in fl. cbn [orb] in fl. now apply negb_true_iff. Qed.
 Lemma op_src q (E : Ctx K) S T : op_ends_ok st eqK mm false q E S T = true -> exists k, at_carrier q E S k.
 Proof.
   unfold op_ends_ok. destruct (classify st eqK mm q E S) eqn:c; [apply ends_src|].

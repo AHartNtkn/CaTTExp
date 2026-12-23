@@ -20,7 +20,7 @@
 | the list Q(b) and the fibration motive in (ind) | S | "This clause is primitive. It says that the five fibration types are properties" (spec §3.2) | removed | none once a fibration is a context |
 | the five witnesses `coh`, `data`, `lift`, `cmp`, `const` | L | one for each old source of marks | removed: cells have type ≡ from the start | `invertible-cells-by-coherence.md` §5. This thread |
 | refl, (ind), comp, path, path° | – | an eliminator from type theory, not a CaTT rule | removed: derived from the coherence rule | the same, §4 |
-| label `inv` on a (CELL) of a signature | N | "It cannot go: … no finite list of plain entries says that a cell is invertible" (`signatures-reduced.md` §2) | an entry r : u ≡ v | `uniform-kernel-from-literature.md` §2.1. "Rewrite the kernel summary sheet" |
+| label `inv` on a (CELL) of a signature | N | "It cannot go: … no finite list of plain entries says that a cell is invertible" (`signatures-reduced.md` §2) | an entry r : u ≡ v | `uniform-kernel-from-literature.md` §2.1, with the condition of `invertible-cells-by-coherence.md` §4. "Rewrite the kernel summary sheet" |
 | labels `ps`, `mix`, and `inv` on operations; their table of conditions | L | each came with a use | derived from the row above | the same |
 | label `inv` in planar contexts | L | "an exception for \|c\|" | an entry c : x ≡ y | this thread |
 | labels μ on an index | S | they say which entries of a cone are invertible | the cone is given as a context, with entries of type ≡ | "Rewrite the kernel summary sheet" |

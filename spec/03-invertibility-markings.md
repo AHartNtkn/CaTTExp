@@ -134,7 +134,7 @@ For an element e of Inv(t) we write t⁻¹ for the arrow of its inverse. It depe
 
 **A segment into a groupoid.** If some consecutive factors of a Gray cell form a cell of dimension ≥ k into an object with the `grpd_k` datum, the Gray cell is invertible: group these factors into one cell, which is invertible by use_k, and use (INV-fac).
 
-**Lifts.** The lift of an invertible cell into a limit is invertible (chapter 7, §7.1). A cell between cones is invertible iff its components are, naturality components included.
+**Lifts.** The lift of an invertible cell into a limit is invertible (sheet §11, (higher); chapter 7, §7.1 for the scheme). A cell between cones is invertible iff its components are, naturality components included.
 
 ## 3.4 Pseudo
 

@@ -291,7 +291,7 @@ proof = "notes/spec-status.md"
 
 [[rule]]
 name = "source"
-proof = "spec/08-closed-structure.md"
+proof = "notes/spec-status.md"
 [rule.uses]
 "use_k (last gap)" = { in = "notes/eq-pt-derivation.md", quote = "Here U is on the left, so only cells of U in the last gap occur." }
 "INV-fac" = "For P: every factor of □_t along that block is `inv` (use_1 on each input), so □_t is `inv` by (INV-fac)."

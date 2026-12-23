@@ -279,7 +279,7 @@ With one input, T is a chain and this is §2. **f ∘ ⟪L, g, R⟫** is notatio
 ```
 So a product is the tensor with its mixed cells inverted. The map is the lift of the projections (A₁, …, Aₙ ▸ Aᵢ), which discard the other inputs by the case n = 0, so the cases are read in order of n. The case n = 0 is called (A1): the map from the unit μ(X, x : ( ▸ X)) to ⊤ is invertible. The case n = 2 is called (C1′). These two are what is assumed: n = 1 is derivable, and n ≥ 3 follows from n = 2 (`notes/what-could-still-go.md` §3a, read). The rule is stated for every n because it is one statement. Neither case follows from the other rules (the models 𝒢 and 𝒬 there).
 
-**Pairs of shapes (derived).** ⟦Δ ⊗ Θ⟧ → ⟦Δ⟧ ⊗ ⟦Θ⟧ is invertible for pasting shapes Δ and Θ. So a multimap out of (⟦D¹⟧, ⟦D¹⟧) is a lax square. It follows from (lift) at an arrow (§6; ch. 8 §8.0 item 3 (iv)).
+**Pairs of shapes (derived).** ⟦Δ ⊗ Θ⟧ → ⟦Δ⟧ ⊗ ⟦Θ⟧ is invertible for pasting shapes Δ and Θ. So a multimap out of (⟦D¹⟧, ⟦D¹⟧) is a lax square. It follows from (lift) at an arrow (§6; ch. 8 §8.4).
 
 ## 9. h-levels (ch. 9 §9.1)
 

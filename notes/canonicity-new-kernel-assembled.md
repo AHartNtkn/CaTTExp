@@ -59,8 +59,9 @@ The kernel has these rules:
 | Last structures exist in C, with entries that are cells | `ad-hoc-primitives.md` §2.3, item 4 | read for `lim` targets; owner of that note for the rest |
 | (nat) true in C at last structures | `reviews/first-or-last-structure-check-2026-12-23.md` | read |
 | (nat-β) determines nat, at every dimension | §10.2–10.3 | read (review §3; and independently by "Review the conservativity reduction proof") |
-| One pasting rule: no new translation clause | §9.2 | read (review §4) |
-| "Contracts" covers object equivalences as edges | §9.2 | rule text, owner "Make the kernel uniform in CaTT style" |
+| One pasting rule: no new translation clause; cells at several vertices through the m-ary comparison of Lemma L | §9.2 | read (review §4; "Settle chapter 8's multimap judgment" against the rule text) |
+| "Contracts" covers object equivalences as edges | §9.2 | in the rule text (PR 3097) |
+| Last structures whose targets are not `lim` (e.g. conaturals, X → ⊤ ⊔ X), in Gl | §12 | argued (CCB); the argument in `ad-hoc-primitives.md` §2.3 item 4 read here |
 | (DESC-tr) | §11.3; `wanted-rows-second-batch.md` Theorem 4 | **unread**, owner "Review the checker's new features"; it is derived, so it adds no row |
 | Decidability's displayed premises | §11.6 | read (review §4b) |
 
@@ -532,6 +533,12 @@ So the (HR) squares of the slot former stop being an input. They are instances. 
 - **The unit case (⊤ counts as no input).** G preserves ⊤, and C's unit is the point. So the unit of Gl is ⊤_Gl = (⊤, ⊤, iso), and (Φ, ⊤, Φ′ ▸ C) ≃ (Φ, Φ′ ▸ C) holds in Gl componentwise. A closed term of type (⊤ ▸ ⟦Θ⟧) is a point, and it is canonical.
 - **Closed vertices, and c : X ≡ Y as an edge.** Gl interprets them componentwise. No new row.
 
+- **Cells at several vertices (stated condition, after the reading by "Settle chapter 8's multimap judgment").** When several vertices carry shapes, τ_T is a cell whose shape is the Gray tensor ⟦Θ₁⟧ ⊗ … ⊗ ⟦Θ_m⟧. Its factors stand together after g objects, in the order of the word.
+  - *Condition:* Gl represents m adjacent shape inputs by their tensor in word order. That is, Lemma L's comparison holds for an m-fold tensor.
+  - *It holds.* Lemma L gives Gl the multimap structure at every arity, so the m-ary comparison is part of it, and no bracketing is chosen. Equivalently, iterate the binary comparison and use its associativity coherence, which the multimap structure contains.
+  - On the normal-form side, N3 reads Steiner(θ₁ ⊗ … ⊗ θ_m). Steiner's tensor is strictly associative, so the binary case iterates.
+  - No row is false.
+
 **Answer.** Beyond the present planar rows, nothing needs a new translation clause. One condition is needed: "contracts" must be defined for planar contexts with equivalences between objects as edges. **No row is false.**
 
 ### 9.3 Open
@@ -745,3 +752,35 @@ Each repair of `decidability-new-kernel.md` §8 turns a premise the checker woul
 |---|---|
 | ~~Port of the (DESC-tr) derivation from marks to data~~ replaced by `wanted-rows-second-batch.md` §5.1 | reading: "Review the checker's new features" |
 | A reading of §11 | a reader other than CCB |
+
+## 12. Last structures whose targets are not `lim`, in the gluing (2026-12-23, CCB) [read and argued]
+
+*This is a reading of the end of `ad-hoc-primitives.md` §2.3, check item 4 ("Targets that are not `lim`"). It was the one unread part of the first-or-last rule.*
+
+**Verdict: it holds.** The construction of §§9.1 and 10.4 works for every covariant target, not only `lim` ones.
+- *Example.* The conaturals: X with pred : X → ⊤ ⊔ X.
+- *Why.* The gluing never uses the tower. It needs only a comparison T_C(G X) → G(T X) **in this direction**, and that comparison exists for every covariant expression T.
+
+**The comparison, clause by clause.** Each clause gives a canonical map T_C(G X) → G(T X), natural in X:
+- *a limit:* G preserves limits, so the map is an equivalence;
+- *a colimit, such as ⊔:* colim G(T_i X) → G(colim T_i X), from the universal property of the colimit in C applied to G of the injections. It always exists, and is not invertible: G(⊤ ⊔ ⊤) has more than the two closed points, until canonicity is proved;
+- *a linear expression* (⊗, ×, ×_G, |–|): Lemma L's lax comparison, G preserving the limits, or rec out of |G X|;
+- *nesting:* compose the maps.
+
+The note says the comparison exists "for initial models by initiality". That is the colimit case. The direction is the one the glued structure needs.
+
+**The glued target.** T_Gl(X) := (T_C(X_C), T(X_syn), T_C(x) ; comparison). This is T computed in Gl, because colimits in the comma C ↓ G are componentwise, and limits are componentwise since G preserves them. A glued structure is σ_C, σ_syn and an invertible compatibility cell through T_Gl.
+
+**The glued last structure** is (P, U_syn, x), with P the last C-structure over G(U_syn) (§10.4). It exists when that category of structures is presentable, and it is:
+- colimits are computed on carriers, since the sources are linear and the slice computes colimits in C;
+- T_C is accessible, since it is built from finite limits, colimits and linear expressions.
+
+So by the review's simplification, the terminal object exists. Terminality is checked as in the review's §2.
+
+**Observations.** Let s : ⊤ → coℕ be a closed conatural. Its glued value is a point of P, so pred ∘ s has a C-part in ⊤ ⊔ P. That C-part is one of the two summands, and through the comparison it lies over G(inl) or G(inr) of a syntactic term.
+- So the theorem's reading gives, at each step, a decision "zero or successor", which is canonical. ⊤ ⊔ ⊤ is not a free shape, so the theorem of §0.2 does not claim this, but the same read-off gives it.
+- Finite observations into free shapes are canonical, as in §9.1.
+
+**What it does not give.** There is no claim that a closed conatural is ≡ to a numeral or to ∞. Canonicity speaks of finite observations only.
+
+**Close.** The item in `ad-hoc-primitives.md` §2.3 check item 4 for targets that are not `lim` is read, and it holds, with the comparison in the lax direction as above.

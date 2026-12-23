@@ -341,7 +341,7 @@ The Gray condition as programmed (`GraySupport.v`) has no coherence case between
 
 ### Naturality cylinders (port part R4, in progress)
 
-*Removed 2026-12-23:* the lids of Lemma F (`Lid.v`, `LidTwo.v`, `LidThree*.v`), `Triangle.v`, `TopFiller.v`, `TopFillerTest.v` and `Named.v`, which ran in the kernel with (DES) and marks, and `Closing/`, the canonical choice of declarations for binders (R11). The last commit with them is the parent of the commit that removes them.
+*Removed 2026-12-23:* the lids of Lemma F (`Lid.v`, `LidTwo.v`, `LidThree*.v`), `Triangle.v`, `TopFiller.v`, `TopFillerTest.v` and `Named.v`, which ran in the kernel with (DES) and marks, and `Closing/`, the canonical choice of declarations for binders (R11). The last commit with them is 46ac239b267fa200d64b87a8b186f1aa6ea770bc.
 
 `Naturality/` computes the naturality cylinders that the cone rule at X_i
 needs, as functions on closed data (Agda: `CaTTExp.Naturality`). Nothing about

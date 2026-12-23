@@ -69,3 +69,35 @@ The last two cases are not cells between zₙ and 1. The review's step 1 asserts
 | N-1: add (c) and (d) to the stage, and name the whiskering side in step 2 | "Find unbiased rules for the kernel" |
 | N-2: the corec case in Proposition 7 | same |
 | N-3: one line on invertibility in map objects in Theorem 6 | same |
+
+## Addendum: §5 of the note with alternating directions (PR 3523), checked the same day
+
+*This replaces the orientation part of §3 above, which took the direction of the 3-cell to be the same in every dimension.*
+
+**The direction rule is right.** An m-cell of [I, Z] is a map out of Dᵐ ⊗ I. By the Steiner boundary formula ∂(x ⊗ y) = ∂x ⊗ y + (−1)^m x ⊗ ∂y, the source of the top cell contains x ⊗ y₀ (the end p) for m even, and x ⊗ y₁ (the end q) for m odd. At m = 1 this gives f ; q ⇒ p ; g, which is the square of §3 of the note, so the convention is consistent. That is the note's table, with m odd: (source filler ; cell at q) → (cell at p ; target filler), and m even: (source filler ; cell at p) → (cell at q ; target filler).
+
+**The explicit cases, with the new names.**
+
+| n | p_{n+1} | q_{n+1} | (a) at n + 1 |
+|---|---|---|---|
+| 1 | α at K₁: cells (1, α), fillers (1_R, β). With m = 2: **1_R ⇛ α ; β** | β at K₂: cells (β, 1), fillers (α, 1_R): **α ; β ⇛ 1_R** | q₂ ; p₂ ≡ 1 on e. This was the old Ω₁ ; Ω₂ ≡ 1, with the names exchanged |
+| 2 | p₂ at K₂: cells (p₂, 1), the filler of z₁ at K₂ is q₂. With m = 3: **1 ⇛ p₂ ; q₂** | q₂ at K₁: cells (1, q₂), the filler of z₁ at K₁ is p₂: **p₂ ; q₂ ⇛ 1** | the note's 4-cell between Ω₂ ; Ω₁ and 1 |
+
+Both rows agree with the cases I checked before. The degenerate cases that I raised as N-1 do not occur.
+- For odd n, the round uses K₁ for p and K₂ for q, with m = n + 1 even.
+- For even n it is the other way round, with m odd.
+- In both, the filler of zₙ₋₁ at the K used is the non-unit factor, which is qₙ for p and pₙ for q.
+- So p_{n+1} : 1 → zₙ and q_{n+1} : zₙ → 1 for every n. I worked this out for general odd and even n, and it is the note's step 1.
+
+**Steps 2–4 hold.**
+- *Step 2.* The pasting at K₁ ; K₂ ≡ const(k) puts pₙ after p_{n+1}, giving p_{n+1} · pₙ ≡ 1, and qₙ before q_{n+1}. zₙ = pₙ ; qₙ begins with pₙ and ends with qₙ, so the whiskerings by zₙ are ≡ 1.
+- *Step 3.* Interchange of X = p_{n+1} : 1 ⇛ zₙ and Y = q_{n+1} : zₙ ⇛ 1. One order is (X · zₙ) ; (zₙ · Y) ≡ 1, and the other is Y ; X. So q_{n+1} ; p_{n+1} ≡ 1. ✓
+- *Step 4.* min(min(–, t), t′) = min(–, min(t, t′)), and the same with max. ✓
+- *Proposition 3.* "zₙ is a retract of 1": zₙ → 1 → zₙ is q_{n+1} ; p_{n+1} ≡ 1. ✓
+- *Theorem 6.* The descent is correct. N-3 is answered by the sentence on maps with one more input Dᵏ, and N-2 by the new case for last structures in §5a.
+
+**One remark, no correction needed.**
+- "The filler of zₙ₋₁ is the one of its factors that is not a unit" means the paste of the two fillers. The non-unit one is whiskered by the end cells of the other factor, and at the K used those are 1.
+- So the paste is that filler itself, and the types in step 1 close without a whisker. This could be said in one clause.
+
+**Status.** N-1 to N-3 are closed. Theorem 6 and Proposition 7 hold as now written. In S111, the only open item on naturality is the statement with no bound, for terms that pass through something that is not right-strong. It is at low priority, and no wanted result uses it.

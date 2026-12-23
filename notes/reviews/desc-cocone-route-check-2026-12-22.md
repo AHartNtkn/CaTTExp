@@ -169,10 +169,12 @@ If a node whiskers by a composite, its factor has several consecutive partners, 
 ### 4.5 A weaker form of (N) is enough, and it follows from the recursion [argued, unread]
 
 > **(N′)** For each word head h with one moving argument X and a whisker b, the list of Π(h) has the leg p_X once, as a factor whiskered by a word. Before it and after it stand finitely many other factors, which depend only on h.
+> - Each of these other factors is an exchange of X with a leg of b, so that leg is among its arguments (B-3).
+> - The factors of Π(h) are told apart by their place in it (B-2).
 
 *Lemma B needs only (N′).*
 - P(h[b, X]) is Π(h) with P(X) put in for p_X. So the list is: the prefix of h, the list of P(X), whiskered by (D₀), and the suffix of h.
-- *Whiskers at cuts j ≥ 1.* (D₀) distributes only whiskers by 1-cells (`g-loops-lemma-o-2026-12-22.md` §5). So for j ≥ 1 the list of P(X) stays inside a node b ∗ⱼ –, and P(w) is a tree and not a list. This makes the matching easier. No rule splits or merges such nodes, so w and w′ have the same ones, and the prefix and suffix of a node are matched with those of the same node. Only 1-cell whiskers need the count of Lemma B, applied inside each node. In §4.4, "list" should be read in this way.
+- *Whiskers at cuts j ≥ 1.* (D₀) distributes only whiskers by 1-cells (`g-loops-lemma-o-2026-12-22.md` §5). So for j ≥ 1 the list of P(X) stays inside a node b ∗ⱼ –, and P(w) is a tree and not a list. This makes the matching easier. (A) and (D₀) can change the whisker of such a node into a composite or a whiskered cell, but no rule distributes a node over the list inside it. So the nodes of w and w′ correspond, up to consecutive partners as after Lemma B, and the prefix and suffix of a node are matched with those of the corresponding node (B-1 of the reading in `g-loops-structure-check-2026-12-22.md`). Only 1-cell whiskers need the count of Lemma B, applied inside each node. In §4.4, "list" should be read in this way.
 - *When b becomes a unit* the node itself disappears and its content joins the list around it. Its prefix and suffix stay, since they contain a leg of b. Their place is then found by the order of the legs of the X's, as in step 2 of Lemma B. If several nested nodes disappear, they are matched from the inside out, as in steps 3 and 4.
 - After a surviving cell a, steps 2–4 of Lemma B apply to the suffixes. Before a they apply to the prefixes, read outwards in the same way. Prefix and suffix factors are told apart by their place in Π(h), if no factor of Π(h) is ≈ to another at any arguments. For the usual choices this is clear, since they have different heads.
 
@@ -207,18 +209,62 @@ In dimension 2 the states are paths of 1-cells and legs, and point 3 is step 3 o
 
 **(OA)** of that note is the matching step for dimension ≥ 3. It follows from §§4.4 and 4.5 where they hold.
 
-### 4.6 Replacing the induction on faces by recursion on terms [plan, unread]
+### 4.6 The remaining steps, by recursion on terms, for every sink shape [argued, unread]
 
-`cylinder-contraction.md` (PR 2426) §2 compares each computed value with a standard one by recursion on the *term*, using coherence over one head's pasting context at a time. The boundary of the comparison is then the comparison of the boundary, literally. The same device fits here, and it removes the need to build s and its squares over faces.
+This replaces the induction on faces, the search for a path s, and (Unit) as an open point. It follows the method of `cylinder-contraction.md` §2: compare a computed value with a standard one by recursion on the *term*, with coherence over one head at a time. The boundary of the comparison is then the comparison of the boundary, literally, so faces need no induction of their own.
 
-**Set-up.** For a term w of Γ let N(w) : P(w) → P(nf w) be the comparison that splits every interchanger I(p_f, X) along the (D₀)-normal form of X. Define it by recursion: at a head h it is a coherence N_h over Cone(Q; c), Q the pasting context of h, evaluated at the N's of the arguments. For w ≈ w′, nf w and nf w′ agree up to rebracketing and units.
-1. *Generic side.* p_κ and N(w) ; N(w′)⁻¹ are parallel invertible cells over Cone(Γ; c), up to a decorated comparison and removals of interchangers at literal units of the words. So G1 joins them. No path s has to be found.
-2. *After γ.* Show that N(w)[γ], followed by the removals u, depends only on the reduced list of P(w)[γ], and is natural along decorated comparisons of that list by (CYL-ind). By §4.4 the reduced list determines the blocks, so the splitting to be done can be read off it. Splittings at units are joined to removals over their own schemes, as in step 3 of §4.3.
-3. *Conclusion.* q is a decorated comparison between P(w)[γ] and P(w′)[γ]. By 2 it is joined to N(w)[γ] ; d ; N(w′)[γ]⁻¹ with d decorated, up to removals. By 1 the same holds for p_κ[γ], with some d′. Then d and d′ are joined by follow-up §3.1, and λ is null.
+It is stated for the sink shapes S of `g-loops-all-shapes-2026-12-22.md` (PR 2425): Cone, Tr_n, Cocone, coTr_n, and Desc^μ through the cocone. I write P for the top value and p_X for the top leg over X.
 
-**What has to be proved** is point 2: one statement for each head h, over Cone(Q; c), with units put into some arguments. This also covers (Unit) of §4.5. The faces need no separate induction, because N is defined on them by the same recursion. This is close to the normalization argument (N1)–(N3) of `conservativity-reduction.md` §11, with N as the normalizing comparison.
+*Whiskers do not simply agree.* The reading of §4.5 expects that with (LF) the whiskers of matched factors agree as terms. That holds for w of dimension 2, where the states are lists of legs. From dimension 3 on, the states contain values of 2-dimensional words, and those of f ◃ (α ▹ k) and (f ◃ α) ▹ k are not ≈. So an argument is needed, and the recursion gives it.
 
-**Generality.** The statement should be proved once for the sink shapes of `g-loops-all-shapes-2026-12-22.md` (PR 2425): Cone, Tr_n, Cocone and coTr_n, and Desc^μ through the cocone. For Tr_n, N then also splits the distributors D(z; X, Y) described there. I have not checked that note.
+**The context of a head with a unit.** Let h be a head over a pasting context Q, with moving argument X of dimension ≥ 2. Let S_h be S(Q) with X := 1. In S_h the source and target of X become the same cell, but **their legs stay two different variables**, and p_X runs from one to the other. So p_X is not an endo-cell in S_h. It becomes one only when S_h is mapped to a looped or collapsed index.
+
+> **Lemma U.** S_h satisfies the hypotheses of Theorem HSS. So over S_h any two parallel pure comparisons whose 𝔉-image is an identity are joined, in every dimension.
+
+*Proof.* By `hss-pasting-inputs-check-2026-12-22.md` Lemma W, three things are needed: an acyclic endpoint graph, strongly loop-free homs, and atomic face tables. I take the cocone form, as in §2 there. The cone follows by the odd dual.
+
+Write Q = ΣΘ₁ ∨ … ∨ ΣΘ_m, with X in Θ_i, and let Θ_i′ be Θ_i with X put to a unit. No cell of Q has X as a face, so Θ_i′ is a pasting context again. Let X′ be the cell that the source and the target of X become.
+1. *Endpoint graph.* It is that of S(Q), hence acyclic, because dim X ≥ 2 and no objects are identified.
+2. *Loops, cocone.* The homs between index objects are tensors of the complexes T of pasting contexts, as before. In the hom H_i to the apex, send θ ⊗ z and q_θ to θ in T_i′, and send all three legs q₋, q_X, q₊ over X′ to X′. Faces that change θ come from dθ with sign +, so along an edge the value goes up or stays the same. A cycle therefore lies over one θ.
+   - Over θ ≠ X′ the argument of §2 there applies unchanged.
+   - Over X′ there are the vectors X′ ⊗ z, the three legs, the edges q₋ – q_X – q₊, all in one direction, and one edge from each of q₋ and q₊ to one and the same X′ ⊗ z₀. These two edges have the same direction, because q₋ and q₊ have the same degree. The vector q_X has no edge to any X′ ⊗ z, since its face X ⊗ z₀ has become a degenerate cell. So nothing leads back from q₊ to q₋, or from q₋ to q₊ against the direction of the first two edges, and there is no cycle.
+3. *Tables, cocone.* For q_X and for the legs over cells that have X′ as a face, one side of the declared type is a single leg, whose lower rows are those of its atom. The two sides are parallel, being images of parallel cells. So Lemma F there gives the atom table. For the other generators nothing has changed.
+4. *Tr_n and coTr_n.* The hom complex is the tensor of the one above with that of Dⁿ (or its dual), and the map that puts X to a unit is the identity on the factor Dⁿ. Tensors of strong Steiner complexes are strong Steiner, and atoms of tensors are tensors of atoms. So the tables are again atomic: the image of a tensor of tables is the tensor of the images. ∎
+
+*Machine check, independent of this proof:* `tools/hss_unit_arguments.py 7` tests loops, unital atoms, complete tables and declared faces, for the cone over all pasting contexts with at most 7 edges (1,728 cases), Tr₁ with at most 6 (441) and Tr₂ with at most 5 (111).
+
+**(Unit), at every cut.** An exchange of X with a leg y is the naturality of the lower exchange along X. One end is X followed by the exchange at its target, the other is the exchange at its source followed by X. At X := 1 both are the same lower exchange with a unit, so they are ≈ by (U). This does not depend on the cut. For a distributor D(z; X, Y) at X := 1, the ends are z whiskering 1 ∗ Y and (z whiskering 1) ∗ (z whiskering Y), which are ≈ by (U) as well.
+
+**Three comparisons, each by recursion on the term.** Let γ be a diagram. Call an argument γ-unit if its γ-image is a unit word.
+1. *Splitting.* N(w) : P(w) → P(nf w) splits each separator along the normal form of its block. It lives over the generic S(Γ).
+2. *Removal.* P°(w) is P(w)[γ] without the separators at γ-unit arguments, and u_w : P(w)[γ] → P°(w) removes them. At a head h whose X is γ-unit, u is the cell of S_h given by (Unit), evaluated at the u of the arguments. If X[γ] is ≈ 1 without being literally a unit, transport along that conversion by (CYL-ind).
+3. *Reduced splitting.* N°(w) : P°(w) → P°(nf w) splits the separators that remain, along the parts of their blocks that are not γ-unit.
+
+> **Lemma R1.** N(w)[γ] is joined to u_w ; N°(w) ; u_{nf w}⁻¹.
+
+*Proof.* By recursion on w. At a head h whose argument X is γ-unit, both sides are pure comparisons over S_h with the same ends, by the recursion for the boundary, and with identity 𝔉-image. Lemma U joins them. When X = X₁ ∗ X₂ and one part is γ-unit, the same holds over the scheme of that splitting, with the part put to 1. At other heads the two sides are the same head applied to the arguments. ∎
+
+> **Lemma R2.** Let w ≈ w′ and P(w)[γ] ≈ P(w′)[γ]. Then P°(w) ≈ P°(w′), P°(nf w) ≈ P°(nf w′), and N°(w) and N°(w′) are joined, up to these decorated comparisons.
+
+*Proof.* The first two are clear, since removal is by place and head, and nf w and nf w′ differ by rebracketing and units. By Lemma B, remaining separators that are matched have the same partner and the same block. So the same splittings are done on both sides. Each is a term in the arguments of its separator, so it is natural along decorated changes of them, by (CYL-ind). They are done from the inside out. Two splittings at different places commute, by HSS over a scheme with disk variables for the other factors. ∎
+
+> **Theorem G [argued].** Let S be a sink shape for which G1 holds over the generic diagram, with (N′) and (LF). Let κ : w → w′ be a chain of index conversions in Γ, and q a word conversion from P(w)[γ] to P(w′)[γ] over γ(κ). Then λ = p_κ[γ] ; q⁻¹ is null, for every finite Γ and every γ.
+
+*Proof.*
+1. Over S(Γ), p_κ is parallel to N(w) ; p_{κ₀} ; N(w′)⁻¹, with κ₀ : nf w → nf w′ made of rebracketing and units. By G1 they are joined. Up to removals at literal units, which are part of u, p_{κ₀} is decorated.
+2. Put γ in. By R1 and R2, p_κ[γ] is joined to u_w ; d ; u_{w′}⁻¹, with d : P°(w) → P°(w′) decorated.
+3. By Lemma F's argument, with (Unit), q is joined to u_w ; d′ ; u_{w′}⁻¹ with d′ decorated: the removals are taken factor by factor, each depends only on the head and arguments of its factor, and so they are carried along q by (CYL-ind).
+4. d and d′ are decorated with the same ends, so follow-up §3.1 joins them. ∎
+
+The same proof applies to higher spheres of such comparisons, since G1, follow-up §3.1 and Lemma U hold in every dimension.
+
+**Inputs:** G1 for the shape at the generic diagram; follow-up §3.1; (LF), still to be shown for the output of RC; (N′); Lemma B; (CYL-ind); Lemma U.
+
+**What a reader should look at first:**
+1. Lemma U, step 2 over X′, and step 4.
+2. R1, at a head whose argument is γ-unit but contains several cells, so that several legs stay between the ends.
+3. R2, that Lemma B gives "the same splittings", for heads at cuts j ≥ 1 and for distributors.
+4. Step 3, when q matches a removed separator of one node with a removed separator of another node, as in the example of §4.3.
 
 ## 5. The two routes
 
@@ -236,7 +282,7 @@ They fail at different places. The cocone route needs a version of G1 at γ. The
 
 | Item | Owner |
 |---|---|
-| (G) for Cone, Tr_n and Cocone at an arbitrary γ: (Red) of §4.3. In index dimension ≥ 3: (Unit) at cuts j ≥ 2 and the induction on faces (§4.5). In dimension 2: a reading; it replaces (G1_γ) and (Track) of §4.1 | this thread, with "Settle what the surface may identify" (S66(c)) |
+| (G) for Cone, Tr_n and Cocone at an arbitrary γ: Theorem G of §4.6: argued for every sink shape and every γ, to be read. In dimension 2: a reading; it replaces (G1_γ) and (Track) of §4.1 | this thread, with "Settle what the surface may identify" (S66(c)) |
 | Row 7 of §11: the settled part is generic γ; drop (T-choice); (TR-coh) is (tr-lift) | same |
 | Step 3's wording (§2) | "Review the conservativity reduction proof" |
 | A reading of §4 and of Lemma F | the coordinator to assign |

@@ -827,6 +827,19 @@ impl Elab {
                     _ => self.ck.eq_counit(x),
                 };
             }
+            // §2.1 (eqv) with two inverses: eqv(t, s, l, s', r) : x ≡ y and
+            // eqvo(t, s, l, s', r) : |eqv(…)| ≡ t
+            "eqv" | "eqvo" => {
+                let xs: Vec<&Expr> = g.iter().flatten().collect();
+                if xs.len() != 5 {
+                    return Err(format!("{}(t, s, l, s', r) takes five arguments", n));
+                }
+                let mut v = vec![];
+                for x in xs {
+                    v.push(self.expr(x)?);
+                }
+                return self.ck.eqv_op(v[0], v[1], v[2], v[3], v[4], n == "eqvo");
+            }
             "eqsym" | "absrefl" => {
                 one(g, 1)?;
                 let x = self.expr(&g[0][0])?;

@@ -61,6 +61,8 @@ pub struct Checker {
     pub inv_hyp2: HashMap<VarId, (TmId, TmId)>,
     pub eqv_sizes: (usize, u64),
     pub cohinv_given: u64,
+    /// (eqv) and eqv° at each dimension of B (primitive heads)
+    pub eqv_prims: HashMap<(u32, bool), crate::syntax::OpqId>,
     pub invcoh_memo: HashMap<TmId, (TmId, TmId)>,
     /// (built, not built, reasons, largest dag, total dag)
     pub cohinv_audit: Option<(u64, u64, HashMap<String, u64>, usize, u64)>,
@@ -133,6 +135,7 @@ impl Checker {
             inv_hyp2: HashMap::new(),
             eqv_sizes: (0, 0),
             cohinv_given: 0,
+            eqv_prims: HashMap::new(),
             invcoh_memo: HashMap::new(),
             cohinv_audit: None,
             inv_hyp: HashMap::new(),
@@ -1239,7 +1242,7 @@ impl Checker {
 
     /// A head goes to (SLOT-coh) when its context has a multimap node or its
     /// type mentions planar substitution or a list object.
-    fn slot_shaped(&mut self, h: HeadId) -> bool {
+    pub(crate) fn slot_shaped(&mut self, h: HeadId) -> bool {
         let hd = self.st.heads.get(h).clone();
         let es = self.st.ctxs.get(hd.ctx).clone();
         if es.iter().any(|e| matches!(self.op_parts(e.ty), Some((ins, _)) if ins.len() != 1)) {

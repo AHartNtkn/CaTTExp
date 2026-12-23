@@ -237,6 +237,18 @@ impl Checker {
         if matches!(self.st.tyd(ty), Ty::Star) {
             return Err("a coherence's type must be a cell type".into());
         }
+        // (P4), planar case: ≡-entries are between multimaps or cells, never
+        // between objects, since (E) at c : X ≡ Y would identify objects
+        if self.slot_shaped(h) {
+            let es = self.st.ctxs.get(hd.ctx).clone();
+            for (i, e) in es.iter().enumerate() {
+                if let Ty::Eqv(b, _, _) = self.st.tyd(e.ty).clone() {
+                    if b == self.st.star {
+                        return Err(format!("(P4): entry {} of a planar context is ≡ between objects", i));
+                    }
+                }
+            }
+        }
         let c = self.contract_head(h)?;
         // at objects, the coherence case of x → x over the point (the
         // checker's SC files 1-cells under the operation case)
@@ -527,5 +539,98 @@ impl Checker {
             }
         }
         self.cohinv_audit = Some(a);
+    }
+}
+
+impl Checker {
+    /// §2.1 (eqv), with two inverses: for t : x → y over B, s, s′ : y → x,
+    /// l : s ; t ≡ 1_y and r : t ; s′ ≡ 1_x, eqv : x ≡ y and
+    /// eqv° : |eqv| ≡ t. One primitive head per dimension of B.
+    pub fn eqv_op(&mut self, t: TmId, s: TmId, l: TmId, s2: TmId, r: TmId, second: bool) -> R<TmId> {
+        let tt = self.infer(t)?;
+        let (b, x, y) = self.arr_parts(tt, "(eqv)")?;
+        if matches!(self.st.tyd(b), Ty::Multi(..)) {
+            return Err("(eqv) at a multimap type is not in this slice".into());
+        }
+        let k = self.st.ty_dim(b);
+        let o = self.eqv_prim(k, second)?;
+        let mut args = self.sphere_args(b);
+        args.extend([x, y, t, s, l, s2, r]);
+        let e = self.st.tm(Tm::Opq(o, args));
+        self.infer(e)?;
+        Ok(e)
+    }
+
+    fn eqv_prim(&mut self, k: u32, second: bool) -> R<crate::syntax::OpqId> {
+        if let Some(&o) = self.eqv_prims.get(&(k, second)) {
+            return Ok(o);
+        }
+        let mut xs: Vec<VarId> = vec![];
+        let mut b = self.st.star;
+        for i in 0..k {
+            let a = self.st.fresh_var(&format!("a{}", i), b, Marks::default());
+            let a2 = self.st.fresh_var(&format!("b{}", i), b, Marks::default());
+            xs.push(a);
+            xs.push(a2);
+            let (at, bt) = (self.st.var(a), self.st.var(a2));
+            b = self.st.arr(b, at, bt);
+        }
+        let xv = self.st.fresh_var("x", b, Marks::default());
+        let yv = self.st.fresh_var("y", b, Marks::default());
+        let (x, y) = (self.st.var(xv), self.st.var(yv));
+        let txy = self.st.arr(b, x, y);
+        let tyx = self.st.arr(b, y, x);
+        let tv = self.st.fresh_var("t", txy, Marks::default());
+        let sv = self.st.fresh_var("s", tyx, Marks::default());
+        let (t, s) = (self.st.var(tv), self.st.var(sv));
+        let st_ = self.comp(s, t)?;
+        let iy = self.id(y)?;
+        let tyy = self.st.arr(b, y, y);
+        let lty = self.st.ty(Ty::Eqv(tyy, st_, iy));
+        let lv = self.st.fresh_var("l", lty, Marks::default());
+        let s2v = self.st.fresh_var("s'", tyx, Marks::default());
+        let s2 = self.st.var(s2v);
+        let ts2 = self.comp(t, s2)?;
+        let ix = self.id(x)?;
+        let txx = self.st.arr(b, x, x);
+        let rty = self.st.ty(Ty::Eqv(txx, ts2, ix));
+        let rv = self.st.fresh_var("r", rty, Marks::default());
+        xs.extend([xv, yv, tv, sv, lv, s2v, rv]);
+        let eqv_ty = self.st.ty(Ty::Eqv(b, x, y));
+        let mut lvm: HashMap<VarId, TmId> = HashMap::new();
+        let mut es = vec![];
+        for (i, v) in xs.iter().enumerate() {
+            let ty = self.st.vars[*v as usize].ty;
+            let mut memo = HashMap::new();
+            let ty = self.st.subst_ty(ty, &lvm, &mut memo);
+            es.push(Entry { ty, marks: Marks::default() });
+            let li = self.st.lvl(i as u32);
+            lvm.insert(*v, li);
+        }
+        let c = self.st.ctxs.intern(es);
+        let names: Vec<String> = xs.iter().map(|v| self.st.vars[*v as usize].name.clone()).collect();
+        self.st.ctx_names.entry(c).or_insert(names);
+        let n = xs.len();
+        let mut explicit = vec![false; n];
+        for j in n - 5..n {
+            explicit[j] = true;
+        }
+        let ty = if !second {
+            eqv_ty
+        } else {
+            let e0 = self.eqv_prim(k, false)?;
+            let args: Vec<TmId> = xs.iter().map(|v| self.st.var(*v)).collect();
+            let e = self.st.tm(Tm::Opq(e0, args));
+            let ae = self.coh_abs(e)?;
+            self.st.ty(Ty::Eqv(txy, ae, t))
+        };
+        let mut memo = HashMap::new();
+        let tyl = self.st.subst_ty(ty, &lvm, &mut memo);
+        let o = self.st.opqs.len() as crate::syntax::OpqId;
+        let dummy = self.st.lvl(0);
+        let nm = if second { "eqvo" } else { "eqv" };
+        self.st.opqs.push(crate::syntax::OpqDef { name: nm.into(), ctx: c, ty: tyl, body: dummy, inv: false, ps: false, obj: None, explicit, prim: true });
+        self.eqv_prims.insert((k, second), o);
+        Ok(o)
     }
 }

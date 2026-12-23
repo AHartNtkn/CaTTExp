@@ -98,7 +98,7 @@ A *Θ-diagram* gives a multimap for each point and a cell for each cell, with th
 
 ## The derivation of "Composites"
 
-*Argument level, unread.* Let c be a term over Γ, Σ, and f : ρ → σ a morphism. For h : σ → τ there are two cells of one type: (nat) for c at f ; h, and the composite of (nat) at f and at h. Their difference is a loop δ(h).
+*Argument level.* Let c be a term over Γ, Σ, and f : ρ → σ a morphism. For h : σ → τ there are two cells of one type: (nat) for c at f ; h, and the composite of (nat) at f and at h. Their difference is a loop δ(h).
 1. Put σ, ρ and f into the context. The structures under σ, that is, (τ, h : σ → τ), are the structures of a signature Σ_σ. Its entries are those of Σ, the map h, and the cells h_d. So δ is a cell over Σ_σ.
 2. (σ, 1_σ) is a structure of Σ_σ, and h is a morphism from it to (τ, h). So by (nat) one level up, δ(h) is δ(1_σ) moved along cells.
 3. At h = 1_σ both cells are (nat) at f, up to coherence, by (nat-β). So δ(1_σ) is trivial, and δ(h) is.
@@ -109,14 +109,8 @@ The same argument shows that (nat-β) determines the cell of (nat) (`ad-hoc-prim
 
 ## To be checked
 
-What `ad-hoc-primitives.md` §2.3 lists as open: that (nat-β) determines (nat), with step 2 at entries that are cells; Lemma U (read by this thread; it holds, and step 2 also needs that the contracted h′ is only ≡ to h, see below); canonicity; and coinductive objects together with finite depth. For this text:
+What `ad-hoc-primitives.md` §2.3 lists as open: a reading of the corrected step 2 in "(nat-β) determines (nat)" and in Lemma U; a reading of the canonicity argument (`canonicity-new-kernel-assembled.md` §10); and coinductive objects together with finite depth. For this text:
 
-1. "Composites" above.
+1. "Composites" above. *Read, holds in both directions* (`reviews/binder-and-one-rule-check-2026-12-23.md` §6.3).
 2. That the program for the type of a morphism is total (`ad-hoc-primitives.md` §2.3).
 3. Natural maps S(W) → S′(W) on the side of the apex, in the formula for morphisms of cones.
-
-**Lemma U, step 2, at an operation or cell entry d.** The step contracts (h′, ℓ) to (h, 1).
-- After h′_X is contracted to h_X, the type of ℓ_d is w(h_d) ≡ h′_d. Here w(h_d) is h_d composed with coherences, those of moving along refl. So h′_d contracts to w(h_d), and not to h_d itself.
-- The cell k at this contracted morphism is k with w(h_d) put for h_d. That is not a coherence of k(h) as a variable, so step 2 as written does not apply.
-- *Repair.* There is a coherence c_d : w(h_d) ≡ h_d, and the pair (h_d, c_d) lies in the family (y, w(h_d) ≡ y). Prove the statement at (h_d, c_d), which is (h, 1) and where the step is right. Then move it to the centre (w(h_d), refl), by (ind) along c_d with the statement as a later variable (chapter 3, "Induction into a telescope, and with later variables"). From the centre (ind) gives it at every (h′_d, ℓ_d).
-- For a cell entry r the same holds one level up, since the component of a morphism at r is a cell of type ≡. The entries are treated in the order of Σ.

@@ -34,7 +34,7 @@ impl Checker {
         match self.st.tyd(t).clone() {
             Ty::Star | Ty::Multi(..) => false,
             Ty::Eqv(..) => true,
-            Ty::Arr(b, s, u) => self.ty_has_eqv(b, seen) || self.tm_has_eqv(s, seen) || self.tm_has_eqv(u, seen),
+            Ty::Arr(b, s, u) | Ty::Gap(_, b, s, u) => self.ty_has_eqv(b, seen) || self.tm_has_eqv(s, seen) || self.tm_has_eqv(u, seen),
         }
     }
 
@@ -97,7 +97,7 @@ impl Checker {
         match self.st.tyd(t).clone() {
             Ty::Star => Ok(t),
             Ty::Multi(..) => Err("multimap types are not in this slice".into()),
-            Ty::Arr(b, s, u) | Ty::Eqv(b, s, u) => {
+            Ty::Arr(b, s, u) | Ty::Eqv(b, s, u) | Ty::Gap(_, b, s, u) => {
                 let b2 = self.eqv_value_ty(b)?;
                 let s2 = self.eqv_value(s)?;
                 let u2 = self.eqv_value(u)?;

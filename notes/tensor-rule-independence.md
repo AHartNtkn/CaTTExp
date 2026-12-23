@@ -1,16 +1,65 @@
 # (tensor) is independent, no finite part of it is enough, and the four comparison rules do not merge
 
-*2026-12-23, ledger S109, S113′, S118. By "Find what was smuggled into the kernel", at the coordinator's request: the audit of `what-could-still-go.md` §3a done again for the two rules that are new on the sheet, (tensor) and (nat) by contraction. Argument level. **§§1, 2 are read and hold** (`reviews/tensor-rule-independence-check-2026-12-23.md`; its P1 to P4 are written in). The Proposition at the end of §2, and §§3 to 5, are unread. I = ⟦D¹⟧. (k, j) is the case (Dᵏ, Dʲ) of (tensor): Inv(⟦Dᵏ ⊗ Dʲ⟧ → ⟦Dᵏ⟧ ⊗ ⟦Dʲ⟧).*
+*2026-12-23, ledger S109, S113′, S118. By "Find what was smuggled into the kernel", at the coordinator's request: the audit of `what-could-still-go.md` §3a done again for the two rules that are new on the sheet, (tensor) and (nat) by contraction. Argument level. **§§1 to 5 are read and hold** (`reviews/tensor-rule-independence-check-2026-12-23.md` and `reviews/tensor-rule-independence-second-check-2026-12-23.md`, corrections made). **§1a is read and holds** (`reviews/acyclic-families-model-check-2026-12-23.md`). I = ⟦D¹⟧. (k, j) is the case (Dᵏ, Dʲ) of (tensor): Inv(⟦Dᵏ ⊗ Dʲ⟧ → ⟦Dᵏ⟧ ⊗ ⟦Dʲ⟧).*
 
 ## 0. Outcome
 
-1. **(tensor) does not follow from the other rules without descent at ≡** (§1). There is a model 𝒱₁ in which descent at →, (cells), (img) and (prod) hold and (1, 1) fails. This answers S113′: descent at → does not give the lax square. *Open:* whether descent at ≡ helps. 𝒱₁ violates it, for a reason that has nothing to do with squares.
-2. **No finite number of cases of (tensor) gives the others** (§2), with the same proviso. The cases form a chain: each follows from the next one. For each n a model 𝒱ₙ satisfies (k, j) for k + j ≤ n and refutes (k, j) for k, j ≥ 1 with k + j > n. So the rule has to stay a family.
+1. **(tensor) does not follow from the other rules** (§1a, read). In the model 𝒦₁ every other rule holds, descent of both kinds, (cells), (img) and (prod) included, and (1, 1) fails. This answers S113′. The older model of §1 (read) shows it for all rules but descent at ≡.
+2. **No finite number of cases of (tensor) gives the others** (§1a; §2 for all rules but descent at ≡). For each n the model 𝒦ₙ satisfies (k, j) for k + j ≤ n and refutes (k, j) for k, j ≥ 1 with k + j > n. The cases form a chain: each follows from the next one (§2). So the rule has to stay a family.
 3. (tensor) and (nat) by contraction **hold in each earlier counter-model** in which their predecessors held (§3). So every verdict of the audit stands.
 4. **(tensor), "inputs beside the carrier" at disks, (prod) and (cells) are three statements, not two** (§4): one about shapes, one about products, one about equivalences. The first two of the list are one sentence.
 5. **Every rule has a wanted result** (§5). The weakest case is (prod) at two objects, which one row needs and which no other row is known to need.
 
-## 1. The model 𝒱₁
+## 1a. A model of all the other rules, descent at ≡ included
+
+*Added 2026-12-23, read (`reviews/acyclic-families-model-check-2026-12-23.md`: holds, with write-ins M-1 to M-4). It answers S113′ and S118, and it makes §1 and the models of §2 unnecessary. They are kept because they are read and because §4 cites them.*
+
+**Idea.** Leave objects, maps, ⊗, × and arrows exactly as in Cat_ω. Read a 2-cell as a *family* of 2-cells f → g, indexed by a space K. Interchange acts on each member. The one danger is (eqv): an invertible family has to be one cell of type ≡. A family of invertible cells f → g is a map from K to a space of paths. If K is acyclic, every such map is constant. A family of cells that are not invertible need not be.
+
+**K.** Let K be a connected space that is not contractible and has the homology of a point, for example BH for Higman's group H. Its suspension is simply connected without homology, so ΣK ≃ ⊤.
+> **Lemma A.** For a space X with points f, g, the constant families give an equivalence Path_X(f, g) → Map(K, Path_X(f, g)).
+
+*Proof.* If one side is empty, so is the other. Otherwise Path_X(f, g) ≃ Ω_f X, and Map(K, Ω_f X) ≃ Ω_f X × Map_*(K, Ω_f X) ≃ Ω_f X × Map_*(ΣK, X) ≃ Ω_f X. ∎
+
+A general space Y does not have this property: Map(K, K) contains the identity, which is not constant.
+
+**The model 𝒦ₙ, n ≥ 1.** Objects, maps, ⊗ and all structure are those of Cat_ω. A k-cell with k ≤ n is a k-cell. **For k > n, a k-cell of Z is a map from K to the k-cells of Z that is constant on the boundary of dimension ≤ n.** The same for cells between multimaps, with values in the multimaps. Cells of type ≡ are paths, as always, and |c| is the constant family. For a polygraph W let
+```
+Φₙ(W)  :=  (W × K) ⊔_{skₙW × K} skₙW
+```
+Then ⟦Θ⟧ = Φₙ(Θ) for directed Θ, and ⟦Dᵏ⟧ = Dᵏ for k ≤ n. In particular ⟦D⁰⟧ = ⊤ and ⟦D¹⟧ = I.
+
+> **Theorem.** 𝒦ₙ satisfies every rule of the sheet except (tensor). For k, j ≥ 1 it satisfies (k, j) iff k + j ≤ n.
+
+**(tensor).** If k + j ≤ n, nothing is changed. Let k + j > n. If k, j ≤ n, the right side of (k, j) is Dᵏ ⊗ Dʲ, and the left side has a K-family of cells in place of its top cell, or of each cell above dimension n. The space of (n + 1)-cells with the boundary of a generator is ⊤ on the right and K on the left. Now let k > n or j > n. The right side Φₙ(Dᵏ) ⊗ Φₙ(Dʲ) contains a generator a ⊗ b with dim a, dim b in 1, …, n and dim a + dim b = n + 1. It occurs once there, and in a K-family on the left. ∎ *(M-4 of the reading: the comparison map makes the family of a ⊗ b constant, and it is not constant on the left, as a map to an ω-category with the free E_{n+1}-monoid on K as (n + 1)-cells shows.)* For n = 1 and k = j = 1: a square I ⊗ I → Z has one 2-cell, and a diagram ⟦D¹ ⊗ D¹⟧ → Z has a family. At Z := ⟦D¹ ⊗ D¹⟧ the generic family is not constant.
+
+**(coh′), (coh-β).** K is a colimit of points and ⊗ preserves colimits, so K ⊗ A ≃ K × A ≃ A ⊗ K. The diagonal of K gives
+```
+Φₙ(W ⊗ W′) → Φₙ(W) ⊗ Φₙ(W′),      (w ⊗ w′, x) ↦ (w, x) ⊗ (w′, x)
+```
+It is well defined, since a cell of dimension ≤ n of W ⊗ W′ is a product of cells of dimension ≤ n, on which nothing depends on x. It is coassociative and counital, because the diagonal of a space is. Φₙ is a functor on maps of free shapes, which send skₙ to skₙ, and it preserves the pushouts that build a pasting context. So composition across objects exists, and the argument of §1 applies word for word: a cell of Θ₁ ⊗ … ⊗ Θₘ gives a cell of ⟦Θ₁⟧ ⊗ … ⊗ ⟦Θₘ⟧, and two coherences with the same value are joined as in Cat_ω. *Only coherences are claimed to be joined,* and they sit on the diagonal of K. Φₙ(Θ) has other cells too: for α : f → g and β : g → h above dimension n it contains (α, x) · (β, y) with x ≠ y, since g carries no point of K. So the space of all cells f → h is not contractible, and it need not be.
+
+**(eqv).** Let t : f → g be an invertible k-cell.
+- k ≤ n: as in Cat_ω.
+- k = n + 1: f and g are single cells (or maps), and t is a family of invertible cells t_x : f → g. By completeness in Cat_ω it is a map from K to the space of paths from f to g. By Lemma A it is the constant family of one path c, so t ≡ |c|.
+- k > n + 1: f and g are families, and t is a family of paths f_x ~ g_x, constant where it has to be. That is a path from f to g.
+
+So Inv(t) is a property, and it says that each t_x is invertible. In particular, for a constant family Inv(t) is Inv of its one value.
+
+**The remaining rules** mention ⊗, ×, maps, arrows and cells of type ≡, and otherwise only the clause for ⟦Dᵏ⟧. *(M-3 of the reading: the data `grpd_k` and `trunc n` also mention ⟦Dᵏ⟧ for k ≥ 2. By Lemma A they mean the same as in Cat_ω.)*
+- *First and last structures, inputs beside the carrier, (nat), (nat-β).* A k-cell between multimaps (L, R ▸ A) is a map L ⊗ Φₙ(Dᵏ) ⊗ R → A relative to the boundary, and ⊗ preserves colimits. So entries are maps out of colimit-preserving constructions as in Cat_ω, and the clause for ⟦Dᵏ⟧ holds by definition.
+- *(prod).* The cells to be inverted are Gray cells x ⊗ y of arrows, so constant families, and inverting them means the same as in Cat_ω.
+- *(img), (cells).* `grpd_1`, Core, Img and the family D of all disks are written with [I, –], ⊗ and arrows only. They are those of Cat_ω, and so are the two rules. (D on the sheet has only arrow entries, so its fibres are the disks of Cat_ω and not the ⟦Dᵏ⟧ of 𝒦ₙ. If (cells) were stated with the ⟦Dᵏ⟧, it would hold as well: X → Y is a retract of Map(K, X) → Map(K, Y), by the constant maps and evaluation at a point.)
+- *(effective) at → and at ≡.* Fib(X), T E, L, Q, P, G_∼(h) and both bases contain maps, arrows and cells of type ≡ between them. So the rule is that of Cat_ω. ∎
+
+*Where the earlier attempts stood.* The datum of `cells-of-structures.md` §3 (an idempotent) vanishes on invertible cells, but does not commute with interchange. The second copy of §1 commutes with interchange, but vanishes on invertible cells only by (D), which descent at ≡ does not respect. A family over a space commutes with everything, and Lemma A makes it vanish on invertible cells for a reason that lies in K and not in the objects.
+
+**Consequences.**
+1. **(tensor) is an assumption, and a proof is not to be looked for.** It is on the list of rules for its 21 rows. In words it says that a cell of dimension k is no more than what the arrow and ⊗ make of it: the other rules fix the arrow ⟦D¹⟧ and leave the higher disks free.
+2. **No finite part of it is enough,** now without a proviso.
+3. **"A 2-cell of Z is an arrow of a hom of Z" fails without it** (Q4 of the second check). In 𝒦₁ an arrow of Hom_Z(x, y) is a map I ⊗ I → Z with two sides collapsed, so one 2-cell, and a 2-cell is a family of them. At Z := ⟦D²⟧ the generic 2-cell comes from no arrow of Hom_Z(0, 1). In 𝒱₁ of §1 it fails in the same way: there an arrow of Hom_Z(x, y) is a 2-cell of Z_V, and a 2-cell is one of Z_X. At Z := ⟦D²⟧ the second copy is not in the image of i. So this row is lost without (tensor), and not only its known proof.
+
+## 1. An earlier model, 𝒱₁, without descent at ≡
 
 **Idea.** `cells-of-structures.md` §3 let a 2-cell carry an extra datum. It had to cut off at dimension 3, because the interchange with a 1-cell respects the datum only up to a directed 4-cell. Here the datum is a second 2-cell, in a second ω-category. Interchange acts on each separately, and nothing has to commute.
 
@@ -46,9 +95,7 @@ Maps are maps of such diagrams. Without (D) this is 𝒯 := Fun(Ret, Cat_ω), wh
 
 **(effective) at ≡ fails.** Let A := (⊤, {i, x}) and B := C := ⊤. The pushout has the V-part ⊤ and the X-part S¹, so in 𝒱₁ it is ⊤. Let F := ({∗}, {i, u, v}), as a family over B and over C. Glue the two by the map h over A that is the identity at i and the swap of u and v at x. The glued total, reflected, has the X-part {i, w}, and it does not restrict to F. ∎ This is the failure of gaunt ω-categories (model M3) in another place: gluing along ≡ makes loops, and (D) kills them.
 
-### What is left of the question
-
-Does (tensor) follow if descent at ≡ is used as well? For a model one would need another reason for (eqv) than (D), one that survives colimits. The marked cells of `cells-and-ghost-disks.md` §2.7 have it. Let there every cell x ⊗ y with x and y of dimension ≥ 1 be marked. Then (tensor) fails, (eqv), (prod) and the closed structure hold, and the rules for first and last structures too. But (cells) fails, and I have not shown descent: [I, X] then has only the squares with a marked filler, so a fibration no longer sees the unmarked cells. No rule waits for this, since (tensor) has its own results.
+*Whether descent at ≡ helps* was open here. It does not (§1a).
 
 ## 2. No finite part of (tensor) is enough
 
@@ -73,7 +120,7 @@ So any infinite set of j is enough, and no finite one is.
 | Model | What it refutes | (tensor) | (nat) by contraction |
 |---|---|---|---|
 | 𝒢, 𝒬 (degrees) | (prod) at n = 0; at n = 2 | holds: shapes sit in degree 0 | holds |
-| idempotents split (`img-is-independent.md`) | (img) | holds: disks and their tensors have no idempotents | holds |
+| idempotents split (`img-is-independent.md`) | (img) | holds: 𝓛 is strong monoidal, and ⟦Θ⟧, ⟦D¹ ⊗ Dʲ⟧ are those of Cat_ω (`img-is-independent.md` §2) | holds |
 | 𝒩 (`cells-and-ghost-disks.md` §2.7) | (cells) | holds: least marks are closed under ⊗ | holds |
 | M3, gaunt | (effective) at ≡ | holds: all shapes are gaunt | holds |
 | M4, (∞,1)-categories with × | (effective) at → | holds: the 2-cell of ⟦D¹ ⊗ D¹⟧ is invertible there | holds |
@@ -97,11 +144,11 @@ At n = 1 it is the clause of §6 for Δ = Dᵏ, "a k-cell between multimaps is a
 
 | | shapes, n = 1 | (tensor) | (prod) | (cells) |
 |---|---|---|---|---|
-| 𝒱₁ | yes | **no** | yes | yes |
+| 𝒦₁ (and 𝒱₁) | yes | **no** | yes | yes |
 | 𝒢, 𝒬 | yes | yes | **no** | yes |
 | 𝒩 | yes | yes | yes | **no** |
 
-So there are three subjects: what a shape is as an input, what a product is, and when a map is an equivalence. A statement that covers two of them would only be their conjunction.
+So there are three subjects: what a shape is as an input, what a product is, and when a map is an equivalence. No two of them imply each other, so a rule that covers two would have to be stronger than both. None is known.
 
 ## 5. The wanted result behind each rule
 
@@ -118,7 +165,7 @@ From `wanted-results.md` §3.2, checked for the two new rules. Each entry is a r
 | **(tensor)** | the Yoneda lemma, and that comma projections and free fibrations are fibrations. 21 rows, 8 of them in part. In 𝒱₁ a square cannot be built from its sides and a 2-cell |
 | (prod) at n = 0 | an argument can be discarded: constant functions |
 | (prod) at n = 2 | a function of two arguments is a function on pairs |
-| (img) | an object of the full subcategory of commutative monoids is a commutative monoid |
+| (img) | an object of the full subcategory on a property has the property. The property has to be one that is not closed under retracts, such as "has two elements": for commutative monoids the weaker statement of `img-is-independent.md` §3.5 would do |
 | (cells) | an equivalence can be tested on cells; a fully faithful and surjective functor is an equivalence |
 | (effective) at ≡ | ΩS¹ ≃ ℤ, disjoint coproducts, ℕ is a set |
 | (effective) at → | homs of a suspension, paths in a graph, the category of the fibres of a family |
@@ -133,5 +180,7 @@ From `wanted-results.md` §3.2, checked for the two new rules. Each entry is a r
 | Item | Owner |
 |---|---|
 | A reading of §§1, 2 | done, `reviews/tensor-rule-independence-check-2026-12-23.md` |
-| A reading of the Proposition of §2 (short) and of §§3 to 5 | requested from the coordinator |
-| (tensor) from all rules, descent at ≡ included. *Low priority, no rule waits on it* | S113′ |
+| A reading of the Proposition of §2 (short) and of §§3 to 5 | done, `reviews/tensor-rule-independence-second-check-2026-12-23.md` |
+| Whether "a 2-cell is an arrow of a hom" fails without (tensor) | done: it fails, in 𝒦₁ and in 𝒱₁ (§1a, consequence 3) |
+| (tensor) from all rules, descent at ≡ included | answered by §1a: no |
+| A reading of §1a | done, `reviews/acyclic-families-model-check-2026-12-23.md` |

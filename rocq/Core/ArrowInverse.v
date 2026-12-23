@@ -10,7 +10,7 @@
    at p = refl it is e⁻¹ ; e. *)
 From Stdlib Require Import Arith.PeanoNat Bool.Bool Lists.List Lia.
 From CaTTExp Require Import Core.Syntax Core.Typing Core.Subst Core.Cells Core.CellsTyped Core.Contract Core.ContractInduction Core.ContractInverse Core.ContractShapes Core.InductionEvery Core.ContractLater Core.ArrowLaws Core.SameArrow Core.ContractPair Core.ArrowProperty.
-From CaTTExp Require Core.ContractDualCells Core.ContractOrder.
+From CaTTExp Require Core.Variables.
 Import ListNotations.
 
 Section Inverse.
@@ -55,8 +55,8 @@ Lemma sub_above G M s D : above G M -> ok_sub G s D -> ok_sub M s D.
 Proof. intros a d. induction d; constructor; auto. now apply a. Qed.
 Lemma ids_fixed G s : ok_ctx G -> fixes G s -> compose (ids (len G)) s = ids (len G).
 Proof.
-  intros w f. pose proof (ctx_scope K T _ w) as inG. apply ContractDualCells.sub_ext; [now rewrite compose_len|]. rewrite compose_len, ids_len. intros i lt.
-  rewrite ContractOrder.compose_at by now rewrite ids_len.
+  intros w f. pose proof (ctx_scope K T _ w) as inG. apply Variables.sub_ext; [now rewrite compose_len|]. rewrite compose_len, ids_len. intros i lt.
+  rewrite Variables.compose_at by now rewrite ids_len.
   assert (e : sub_lookup (@ids K (len G)) i = var i) by (clear -lt; induction (len G) as [|m IH]; [lia|]; cbn [ids sub_lookup]; rewrite ids_len; destruct (Nat.eqb_spec i m); [now subst|apply IH; lia]).
   rewrite e. destruct (lookup G i) as [A|] eqn:at_.
   - now apply (fst f _ A); constructor.

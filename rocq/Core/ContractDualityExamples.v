@@ -3,7 +3,7 @@
    over G, that D t is not the failure value, and that the checker accepts
    D t : D A over D G. *)
 From Stdlib Require Import Arith.PeanoNat Bool.Bool Lists.List.
-From CaTTExp Require Import Core.Syntax Core.Typing Core.Subst Core.Cells Core.Maps Core.Contract Core.ContractInduction Core.ContractInverse Core.ContractDual Core.ContractExamples.
+From CaTTExp Require Import Core.Syntax Core.Typing Core.Subst Core.Cells Core.Maps Core.Contract Core.Variables Core.ContractRun Core.ContractSteps Core.ContractInduction Core.ContractInverse Core.ContractDual Core.ContractExamples.
 Import ListNotations.
 
 Definition name_of (k : name) : option coh_name := match k with rule_ c => Some c | head_ _ => None end.

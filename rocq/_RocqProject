@@ -152,6 +152,9 @@ Core/Registry.v
 DesUnits.v
 DesUnitLaws.v
 Core/Contract.v
+Core/Variables.v
+Core/ContractRun.v
+Core/ContractSteps.v
 Core/ContractInduction.v
 Core/ContractInverse.v
 Core/ContractNatural.v
@@ -185,8 +188,11 @@ Core/ContractDuality.v
 Core/ContractDualityExamples.v
 Core/ContractPaths.v
 Core/ContractOrder.v
+Core/Eliminate.v
+Core/ContractComplete.v
 Core/Multimap.v
 Core/MultimapExamples.v
+Core/ShapeInputs.v
 Core/MultimapStructures.v
 Core/MultimapStructuresExamples.v
 Core/Cones.v

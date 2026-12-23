@@ -373,7 +373,7 @@ impl<'a> Canon<'a> {
             Ty::Star => Some("*".into()),
             Ty::Arr(_, s, u) => Some(format!("{} -> {}", self.pr_tm(s, names)?, self.pr_tm(u, names)?)),
             Ty::Eqv(_, s, u) => Some(format!("{} == {}", self.pr_tm(s, names)?, self.pr_tm(u, names)?)),
-            Ty::Multi(..) => None,
+            Ty::Multi(..) | Ty::Gap(..) => None,
         }
     }
 

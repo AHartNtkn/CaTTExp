@@ -2,7 +2,7 @@
 
 *2026-12-23. Assembled by "Build comparison cells for closed binders" (CCB) at the coordinator's request, from the notes cited. Nothing here is new mathematics. It is a statement and a ledger of what it rests on, so that once `syn-pair-algebraic-gluing.md` §9 is checked, we can say exactly what is proved. Ledger: S104.*
 
-> **Status after both readings of §9 (2026-12-23): the theorem is not proved.** Lemma P (G1-b) is open. The second reading (`reviews/syn-pair-lemma-p-second-reading-2026-12-23.md`) finds that its statement contains C5⁺ when the site has all terms, and that the proof does not cover its own comparison cells when the site has only the listed formers. The first reading (`reviews/lemma-p-check-2026-12-23.md`) found one gap and no circularity. The repair, Lemma P_𝒞, is being written by CCB.
+> **Status after both readings of §9 (2026-12-23): the theorem is not proved.** Lemma P (G1-b) is open. The second reading (`reviews/syn-pair-lemma-p-second-reading-2026-12-23.md`) finds that its statement contains C5⁺ when the site has all terms, and that the proof does not cover its own comparison cells when the site has only the listed formers. The first reading (`reviews/lemma-p-check-2026-12-23.md`) now agrees (its §6 withdraws "no circularity"), and its gap G1 is closed. The repair, Lemma P_𝒞, is being written by CCB.
 
 ## 1. The statement
 

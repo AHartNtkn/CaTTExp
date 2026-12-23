@@ -1,6 +1,6 @@
 # Coverage of the kernel on the sheet: soundness, Theorem R and canonicity, rule by rule
 
-*2026-12-23, by "Prove the whole kernel sound" (ledger E11). It is redone from `kernel-soundness.md` S.2 for `spec/kernel-summary.md` after PRs 3389 and 3395 (descent as one rule). The table for the kernel with marks is archived as `archive/kernel-coverage-with-marks-2026-12-22.md`, and older notes that cite "kernel-coverage" rows mean that file. This file is a map of where each proof is and who read it. It adds no proof.*
+*2026-12-23, by "Prove the whole kernel sound" (ledger E11). It is redone from `kernel-soundness.md` S.2 for `spec/kernel-summary.md` after PRs 3389 and 3395 (descent as one rule). Updated for the sheet of PR 3488: (tensor), (nat) by contraction, and inputs beside the carrier in two cases. One row per rule on the sheet, and the derived rules in one row. The table for the kernel with marks is archived as `archive/kernel-coverage-with-marks-2026-12-22.md`, and older notes that cite "kernel-coverage" rows mean that file. This file is a map of where each proof is and who read it. It adds no proof.*
 
 **The model.**
 - **Soundness** is stated in the inductive model C (Loubaton's (∞,ω)-categories, with the Gray tensor). Strictness of substitution comes from the strict-substitution model (Theorem L, `kernel-soundness.md` §0).
@@ -22,9 +22,9 @@
 | §5 | opaque definitions | their bodies | their bodies | their bodies | — |
 | §6 | first structures: (form), (lift), (unit) | inserters and equifiers; accessibility gives an initial object | P4, H5 by the relative Ran | §§9.1, 10 | yes |
 | §6 | last structures, sources X and N ×_P X, grpd_k on the carrier | colimits on carriers; N ×_P – by Loubaton Thm 3.2.3.15, steps (a), (b) | P4 with the last-structure lemma; P3 at cells | §§9.1, 10.4, 12 (no K2) | yes (PR 3243). TR lemma **unread** as written |
-| §6 | (nat), (nat-β), every dimension | identity naturality at identities; morphisms as structures in C^{[1]} | §5.0 (H4′, Lemma 4.6′) | §§10.2–10.3 | yes |
-| §6 | (lift), (unit) at k-cells of cones and of first signatures over Γ | `cells-and-fib-soundness.md` §§1–2 | §4.13 | §17 | yes (PRs 3287, 3292) |
-| §6 | structures in multimaps; (shape) | two curryings, then first or last | §4.12 (a) | §9.2 | argued here; TR §4.12 read (W-1, W-2) |
+| §6 | (nat), (nat-β) by contraction (PR 3488) | Yoneda in σ/Str_Δ (`rv/morphisms-by-contraction-soundness-2026-12-23`) | `contraction-nat-metatheory.md` §2 | same note §4: Yoneda in Gl, syntactic part by determination (`rv/contraction-nat-metatheory-check-2026-12-23`, K-1 to K-3) | yes
+| §8 | (tensor) for pasting contexts (PR 3488) | Steiner 2004; Campion | `shape-form-metatheory.md` §2 | CN §17.3 for (k, j), read as `shape-form-metatheory.md` §4 | yes (`rv/shape-form-metatheory-check-2026-12-23`)
+| §6 | inputs beside the carrier: disks in a gap, and cones of operations on a list (PR 3488) | one currying each; general structures in multimaps derived (`morphisms-by-contraction.md` §7) | §4.12 (a) | §9.2 | argued
 | §6 | \|W\|, Core(Y) as the last groupoid | groupoids reflective and coreflective | P4, P8′ | §16 | yes |
 | §6 | Img with d, d′; (full), (img), (gen) | the (L, R)-factorisation; Loubaton's eso + fully faithful | P4, P8′ | §11.5 | yes, two readers |
 | §6 | D, Cell, (cells) | Θ-presheaves detect equivalences (Loubaton arXiv:2307.11931) | P8′ (PR 3115, **unread**) | §§13, 13.1 | one reader |
@@ -33,6 +33,7 @@
 | §8 | planar trees in (coh′), composition of multimaps | Steiner, Campion; *Higher Algebra* §2.1; (higher) | P11, P2 | §9.2 | yes; (higher) once (PR 3215) |
 | §8 | (prod) at every n, (A1), (C1′) | Campion at n = 0, 2; induction (PR 3243) | §4.12 (b), **unread** at general n | R9a | yes |
 | §9 | trunc n, grpd_k | data, no rule | — | — | — |
+| §11 | derived: arrows into a limit, (lift) and (unit) at k-cells of cones, structures in multimaps, the old nat cells and h_u (determination) | their bodies | their bodies | their bodies | the derivations: `arrows-into-limits-as-shapes.md` §3, `morphisms-by-contraction.md` §§3, 7 |
 | §11 | derived: (universal), (glue-tr), (C2), the cartesian rule, (DESC), (DESC-maps), Prop. B, (arr) | their bodies | their bodies (`descent-forms-translation.md`, read) | their bodies; CN §15 is a check of (DESC-maps) | the derivations: read (sheet §11) |
 | — | the total dual D | S.3: (A ⊗ B)° ≅ A° ⊗ B°; the image of (effective) is a derived term | — | — | yes (PR 3160); the derived-term clause **unread** |
 | — | T5: H3 and H5 for Gl^J (conservativity) | `KS` §62 | — | — | yes (PR 3206); the (effective) row **unread** |

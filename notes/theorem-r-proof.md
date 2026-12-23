@@ -38,9 +38,9 @@ The old theorem was about BREP with an open body, and its main clause was (B), �
 | §5 | opaque definitions | their bodies (§4.10) | — |
 | §6 | (form), (lift), (unit): **first** | P4, with H5 in 𝒱^J by the relative Ran of Lemma 1.2 (T7) | rev. 3 check |
 | §6 | (form), (lift), (unit): **last** | P4 with the lemma on last structures (P1 notes); (lift) at cells is P3 | lemma: the check's §4, written in (PR 3089), **unread** as written |
-| §6 | (nat), (nat-β), terms of every dimension along morphisms | §5.0: H4′, Lemma 4.6′, Corollary 5.0, the (nat) package with Gr(1_σ) prescribed | §5.0 read by the check (§5 gave the package, written in, PR 3089). Nested first/last expressions in H4′(b) (PR 3146): **unread** |
-| §6 | (lift), (unit) at k-cells of cones (`cells-of-structures.md` §5) | §4.13: the clause for the last cell entry, with κ an argument; P3 at apex W ⊗ Dᵏ with Campion's polygraph; operations by the rule for maps; moves only along associators. (The first definition was unsound at A × X; counterexample kept) | argued here, **unread** |
-| §6 | (shape); structures in multimaps, (lift) and (unit) with inputs beside the carrier | §4.12 (a): currying into the residual, then P4/P3; (nat) through Lemma 4.6′ | argued here (2026-12-23), **unread** |
+| §6 | (nat), (nat-β) in the contraction form (PR 3488) | `contraction-nat-metatheory.md` §2: C is a left fibration over σ/Str_J(Δ)^{str}, and the solutions are the cocartesian lifts at p, with Gr(1_σ) := p*σ. The old §5.0 package is history; its step "Comparison of T" drops out | read (`reviews/contraction-nat-metatheory-check-2026-12-23.md`) |
+| §8 | (tensor) for pasting contexts (PR 3488; replaces the clause at arrows and (lift), (unit) at k-cells, now derived) | `shape-form-metatheory.md` §2: a closed map between constant shapes, invertible at each vertex. §4.13 is history | read (`reviews/shape-form-metatheory-check-2026-12-23.md`) |
+| §6 | inputs beside the carrier, two cases (PR 3488) | §4.12 (a): currying into the residual, then P4/P3. The general structures in multimaps are derived | argued here, **unread** |
 | §6 | \|W\|, Core | P4, P8′: pointwise | the check §2 |
 | §6 | Img, (full) both directions | P4 and P8′: Img pointwise by Ran_j; (full) a proposition, pointwise | the check §2 |
 | §6, set B | D, Cell, (img), (cells) | P8′: Cell pointwise because its sources use only the constant ℕ and D | PR 3115, **unread** |

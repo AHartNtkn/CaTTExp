@@ -5,7 +5,7 @@
    The last three are coherences over a disk, in every dimension. Core/SameArrow.v
    uses them. *)
 From Stdlib Require Import Arith.PeanoNat Bool.Bool Lists.List Lia.
-From CaTTExp Require Import Core.Syntax Core.Typing Core.Subst Core.Cells Core.CellsTyped Core.Side Core.Contract Core.ContractInduction Core.ContractInverse Core.ContractShapes Core.InductionEvery Core.ContractLater.
+From CaTTExp Require Import Core.Syntax Core.Typing Core.Subst Core.Cells Core.CellsTyped Core.Side Core.Contract Core.ContractDeep Core.ContractInduction Core.ContractInverse Core.ContractShapes Core.InductionEvery Core.ContractLater.
 From CaTTExp Require GraySupport DesArity DesUnits DesUnitLaws.
 Import ListNotations.
 Ltac subs L := cbn [subst_ty subst_tm sub_lookup sub_len]; rewrite ?L; decide_eqs.
@@ -43,7 +43,7 @@ End Stable.
 
 Section Typed.
 Context {K : Type} (cell : coh_name -> K) (T : table K).
-Hypothesis rows : forall c ix, term_rows K T (cell c) ix = coh_rows cell (same_name K T) c ix.
+Hypothesis rows : forall c ix r, coh_rows cell (same_name K T) c ix = Some r -> deep_index cell (same_name K T) c ix = true -> term_rows K T (cell c) ix = Some r.
 Hypothesis name_refl : forall k, same_name K T k k = true.
 Local Notation ok_ctx := (ok_ctx K T). Local Notation ok_ty := (ok_ty K T). Local Notation ok_tm := (ok_tm K T). Local Notation ok_sub := (ok_sub K T).
 Local Notation refl_ := (refl_ cell).
@@ -156,23 +156,9 @@ Proof.
   - cbn [read_ty read_tm]. rewrite g, read_arrows. now replace (m + m + 3) with (3 + (m + m)) by lia.
 Qed.
 Local Notation mixed := (mixed_tm cell (same_name K T)).
-Lemma mixed_former ix s : mixed (former (cell plain_name) ix s) = mixed_sub cell (same_name K T) s.
-Proof. change (is_plain cell (same_name K T) (cell plain_name) && mixed_sub cell (same_name K T) s = mixed_sub cell (same_name K T) s). unfold is_plain. now rewrite name_refl. Qed.
-Lemma mixed_coh X A s : mixed (coh X A s) = mixed_sub cell (same_name K T) s. Proof. reflexivity. Qed.
-Lemma mixed_more s t : mixed_sub cell (same_name K T) (sub_extend s t) = mixed_sub cell (same_name K T) s && mixed t. Proof. reflexivity. Qed.
-Lemma mixed_var i : mixed (var i) = true. Proof. reflexivity. Qed.
-Lemma mixed_eqv A t u : mixed_ty cell (same_name K T) (eqv A t u) = mixed_ty cell (same_name K T) A && (mixed t && mixed u). Proof. reflexivity. Qed.
-Lemma mixed_arr A t u : mixed_ty cell (same_name K T) (arr A t u) = mixed_ty cell (same_name K T) A && (mixed t && mixed u). Proof. reflexivity. Qed.
-Ltac mix := repeat rewrite ?mixed_former, ?mixed_coh, ?mixed_more, ?mixed_var, ?mixed_eqv, ?mixed_arr.
-Lemma refl_mixed (v : Tm K) : mixed_tm cell (same_name K T) v = true -> mixed_tm cell (same_name K T) (refl_ H v) = true.
-Proof.
-  intros h. destruct H_parts as (_ & g & b & l & _). rewrite (refl_of_shape cell H m 0 v g eq_refl (shape_dim m 0)). unfold coh_. rewrite coherence_tower by (first [exact (refl_in cell)|intros _; exact (refl_steady_ cell)]). mix. now rewrite b, h, (mixed_ids cell T).
-Qed.
-Lemma idc_mixed (v : Tm K) : mixed_tm cell (same_name K T) v = true -> mixed_tm cell (same_name K T) (idc H v) = true.
-Proof.
-  intros h. destruct H_parts as (_ & g & b & l & all). destruct (shape_ok T m 0) as [w t]. cbn [shape] in *. unfold idc.
-  rewrite (arrow_term cell T H H_has all (refl_every cell T rows name_refl m 0) w ltac:(rewrite g; exact t)). mix. now rewrite b, h, (refl_mixed v h), (mixed_ids cell T).
-Qed.
+Lemma deep_H : pdeep_ty cell (same_name K T) H = true. Proof. exact (deep_shape cell T m 0). Qed.
+Lemma deep_idc (v : Tm K) : pdeep_tm cell (same_name K T) v = true -> pdeep_tm cell (same_name K T) (idc H v) = true.
+Proof. intros h. apply pdeep_arrow_of; auto using deep_H. apply pdeep_refl; auto using deep_H. Qed.
 Definition right_law : Ty K := eqv (arr H x y) (then_ H x y y f (idc H y)) f.
 Definition left_law : Ty K := eqv (arr H x y) (then_ H x x y (idc H x) f) f.
 Definition one_law : Ty K := eqv (arr H x x) (idc H x) (unit_ H x).
@@ -183,7 +169,7 @@ Proof.
   assert (e : ok_ty (extend (extend (poles H) H) H) (arr H x y)) by (constructor; auto using H_has).
   repeat split; [now constructor|now apply wk_ty|now apply wk_tm|now apply wk_tm|]. replace (S m + S m) with (len (extend (extend (poles H) H) H)) by (cbn [len]; lia). apply last_ok.
 Qed.
-Lemma over_disk A G s : side D A = true -> mixed_ty cell (same_name K T) A = true -> ok_ty D A -> ok_sub G s D -> ok_tm G (coh_ cell D A s) (subst_ty A s).
+Lemma over_disk A G s : side D A = true -> pdeep_ty cell (same_name K T) A = true -> ok_ty D A -> ok_sub G s D -> ok_tm G (coh_ cell D A s) (subst_ty A s).
 Proof.
   intros side_ mixed dA args. apply (tower_coherence cell T rows name_refl); auto; [apply (kappa_ok cell T rows name_refl)|]. cbn [kappa_at]. now rewrite (proj1 (subst_ids _)).
 Qed.
@@ -191,26 +177,25 @@ Lemma side_laws t u : GraySupport.top_support (read_tm t) = [[S m + S m]] -> Gra
 Proof.
   intros e1 e2. cbn [side]. rewrite read_base. apply (join cell (S m) 0); [lia|now rewrite e1, e2|]. intros _. rewrite e1. now left.
 Qed.
-Lemma mixed_H : mixed_ty cell (same_name K T) H = true. Proof. exact (mixed_shape cell T m 0). Qed.
 Lemma right_term_ok G s : ok_sub G s D -> ok_tm G (coh_ cell D right_law s) (subst_ty right_law s).
 Proof.
   intros args. destruct D_ok as [[[[w t] dx] dy] df]. apply over_disk; [| | |exact args].
   - apply side_laws; [|reflexivity]. destruct (read_idc y) as [b e]. destruct (read_then x y y f (idc H y)) as (d & l & ->). rewrite e. now apply DesUnitLaws.right_unit_top.
-  - unfold right_law, left_law, then_. destruct H_parts as (_ & _ & b & _). mix. rewrite b, (mixed_ids cell T), (idc_mixed y eq_refl), mixed_H. reflexivity.
+  - unfold right_law, left_law. deepen. rewrite deep_H, pdeep_then; auto using deep_H, deep_idc.
   - apply eqv_ok; [reflexivity|exact w| |exact df]. apply (then_ok T then_shape); auto using H_has. apply idc_ok; auto using H_has.
 Qed.
 Lemma left_term_ok G s : ok_sub G s D -> ok_tm G (coh_ cell D left_law s) (subst_ty left_law s).
 Proof.
   intros args. destruct D_ok as [[[[w t] dx] dy] df]. apply over_disk; [| | |exact args].
   - apply side_laws; [|reflexivity]. destruct (read_idc x) as [b e]. destruct (read_then x x y (idc H x) f) as (d & l & ->). rewrite e. now apply DesUnitLaws.left_unit_top.
-  - unfold right_law, left_law, then_. destruct H_parts as (_ & _ & b & _). mix. rewrite b, (mixed_ids cell T), (idc_mixed x eq_refl), mixed_H. reflexivity.
+  - unfold right_law, left_law. deepen. rewrite deep_H, pdeep_then; auto using deep_H, deep_idc.
   - apply eqv_ok; [reflexivity|exact w| |exact df]. apply (then_ok T then_shape); auto using H_has. apply idc_ok; auto using H_has.
 Qed.
 Lemma one_law_ok G s : ok_sub G s (tower_ctx m 0) -> { t & ok_tm G t (subst_ty one_law s) }.
 Proof.
   intros args. eexists. pose proof (tower_ok T m 0) as w. destruct (top_ok T m 0) as [t dx]. cbn [shape] in *. rewrite Nat.add_0_r in dx.
   unfold one_law. apply (tower_coherence cell T rows name_refl m 0); [apply (kappa_ok cell T rows name_refl)| | | |exact args].
-  - unfold unit_. destruct H_parts as (_ & _ & b & _). mix. rewrite (idc_mixed x eq_refl), mixed_H. now rewrite b, (mixed_ids cell T).
+  - deepen. rewrite deep_H, deep_idc, pdeep_unit; auto using deep_H.
   - cbn [kappa_at]. rewrite (proj1 (subst_ids _)). cbn [side]. rewrite read_base. change (arr H x x) with (arr (type_at refl_ m 0) x x).
     destruct (read_idc x) as [b e]. destruct (read_unit x) as [b' e']. apply (join cell m 1); [lia| |discriminate]. now rewrite e, e', !DesUnitLaws.identity_top.
   - apply eqv_ok; [reflexivity|exact w|apply idc_ok; auto using H_has|apply (unit_ok T unit_shape); auto using H_has].

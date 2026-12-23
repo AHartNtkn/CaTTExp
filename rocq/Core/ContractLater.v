@@ -2,7 +2,7 @@
    instance of the coherence rule. The context is Θ, y : B, c : a ≡ y, followed by
    any entries. c is contracted, and the entries that follow are kept. *)
 From Stdlib Require Import Arith.PeanoNat Bool.Bool Lists.List Lia.
-From CaTTExp Require Import Core.Syntax Core.Typing Core.Subst Core.Cells Core.CellsTyped Core.Contract Core.Variables Core.ContractRun Core.ContractInduction Core.ContractInverse Core.ContractShapes Core.InductionEvery.
+From CaTTExp Require Import Core.Syntax Core.Typing Core.Subst Core.Cells Core.CellsTyped Core.Contract Core.Variables Core.ContractRun Core.ContractDeep Core.ContractInduction Core.ContractInverse Core.ContractShapes Core.InductionEvery.
 Import ListNotations.
 
 Section Later.
@@ -82,7 +82,7 @@ End Later.
 
 Section Typed.
 Context {K : Type} (cell : coh_name -> K) (T : table K).
-Hypothesis rows : forall c ix, term_rows K T (cell c) ix = coh_rows cell (same_name K T) c ix.
+Hypothesis rows : forall c ix r, coh_rows cell (same_name K T) c ix = Some r -> deep_index cell (same_name K T) c ix = true -> term_rows K T (cell c) ix = Some r.
 Hypothesis name_refl : forall k, same_name K T k k = true.
 Local Notation ok_ctx := (ok_ctx K T). Local Notation ok_ty := (ok_ty K T). Local Notation ok_tm := (ok_tm K T). Local Notation ok_sub := (ok_sub K T).
 Local Notation refl_ := (refl_ cell).
@@ -113,7 +113,7 @@ Proof.
   exists (former (cell (via_name false)) (via_ix (D zs) (ind_labels P) A (base zs) (disk A) (generic A) (pattern cell A) r) s).
   assert (not_star : eqb_ty K (same_name K T) A star = false) by (now destruct A).
   eapply (by_row T) with (r := {| premises := [is_ty (D zs) A; is_sub (base zs) (kap zs) (D zs); is_sub (base zs) r (disk A); is_tm (disk A) (pattern cell A) (generic A)]; arity := D zs; result := A |}); cbn [arity result premises]; [|exact dA|exact w| |exact args|reflexivity].
-  - rewrite rows. unfold via_ix, coh_rows. cbn [coh_rows_with]. rewrite found, (proj1 (proj2 (proj2 (eqb_refl K (same_name K T) name_refl)))). fold A0. rewrite er, (proj1 (eqb_refl K (same_name K T) name_refl)), cA, not_star, good. reflexivity.
+  - apply rows; [|reflexivity]. unfold via_ix, coh_rows. cbn [coh_rows_with]. rewrite found, (proj1 (proj2 (proj2 (eqb_refl K (same_name K T) name_refl)))). fold A0. rewrite er, (proj1 (eqb_refl K (same_name K T) name_refl)), cA, not_star, good. reflexivity.
   - apply ok_and; [now constructor|]. apply ok_and; [now constructor|]. apply ok_and; [now constructor|]. apply ok_and; [now constructor|constructor].
 Qed.
 End Typed.

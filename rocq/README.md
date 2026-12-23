@@ -77,6 +77,8 @@ Hence `gray_dual_wf_tm` and `gray_dual_wf_ty`: D preserves Gray typing, meaning 
 
 `Descent/TelescopeFibre.v` proves the main step of Lemma T in `notes/archive/truncation-descent-derivation.md`: the fibre of a telescope is the telescope of the fibres. Unlike the rest of the project it uses axioms, all listed in its header: function extensionality, and the coequaliser of an endomap as a higher inductive type with descent. It is synthetic and does not refer to the kernel.
 
+`Density/CounitUnique.v` proves that in a strict 2-category the counit of an adjunction is determined by the two adjoints and the unit. It uses one triangle identity for each of the two counits. It is a port of `src/CaTTExp/Density/CounitUnique.agda`, and `notes/groupoid-core.md` §1.12 uses it. The 2-category is a record of words in i and p with whiskering and interchange, and is not tied to the kernel. The (∞,ω) form of the statement and the step from it to the epimorphism C → R are not formalised. No axioms.
+
 ## Parity export
 
 `checker/cross-check-rocq.sh` runs everything in this section on the current

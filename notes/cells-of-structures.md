@@ -67,7 +67,7 @@ In ω-categories the interchange 3-cell Γ of φ with a 1-cell commutes with α 
 
 ## 5. The repair: (lift) and (unit) at arrows between structures
 
-*Third version, 2026-12-23. The second version (all k, all entries, by recursion on the cone) was read by five threads. They found: it holds for entries with source X (`reviews/cells-of-structures-check-2026-12-23.md`); it is a new assumption (design review); it covers every pair of disks (`reviews/cells-of-structures-ch8-uses-2026-12-23.md` §4); and it is **unsound at operations with a source A × X or N ×_P X** (`theorem-r-proof.md` §4.13, and independently `fibrations-from-cells.md` §1). This version says less, and none of the corrections is needed in it as an extra clause.*
+*Third version, 2026-12-23. The second version (all k, all entries, by recursion on the cone) was read by five threads. They found: it holds for entries with source X (`reviews/cells-of-structures-check-2026-12-23.md`); it is a new assumption (design review); it covers every pair of disks (`reviews/cells-of-structures-ch8-uses-2026-12-23.md` §4); and it is **unsound at operations with a source A × X or N ×_P X** (`theorem-r-proof.md` §4.13, and independently `fibrations-from-cells.md` §1). It also needs a condition on gaps (`reviews/cells-of-structures-second-reading-2026-12-23.md` §5). This version says less, and none of the corrections is needed in it as an extra clause.*
 
 ### 5.1 The rule
 
@@ -77,7 +77,7 @@ Let Δ = (Δ₀, r) be a cone whose last entry r : u → v (or u ≡ v) is a cel
                                                                         [κ, m] ; p ≡ κ,    [κ, m] ; υ_r ≡ m
 (unit)    λ : f → f′                                              ⟹    [λ ; p, λ ; υ_r] ≡ λ
 ```
-In words: **an arrow between two maps into U is an arrow κ between their images in U₀, and a cell that fills the square of κ and r.**
+In words: **an arrow between two maps into U is an arrow κ between their images in U₀, and a cell that fills the square of κ and r.** κ stands in the gap after W and r in the gap after X, or both before, so that their shapes stand together. In other gaps there is no total cell (`reviews/cells-of-structures-second-reading-2026-12-23.md` §5).
 
 | r | ∂(κ, r) |
 |---|---|
@@ -94,7 +94,7 @@ A cone can be ordered with its operations first, since they do not mention cells
 
 *The coordinator's reading,* "a cell over S(W ⊗ ⟦Dᵏ⟧)", is this one, and it is derived. Its type need not be displayed as a pasting, because it is only the type of a map with source S(W ⊗ ⟦Dᵏ⟧).
 
-*Cell entries with another source* lose nothing. An entry r : u → v between multimaps (X, E ▸ T) or A × X → T is a cell with source X into the function object. So the cone is equivalent to one with source X at its cells, by (lift) and (unit) for maps. Map_Y(E, E′) is an example.
+*Cell entries with another source, or in another gap,* lose nothing. An entry r : u → v between multimaps (X, E ▸ T) or A × X → T is a cell with source X into the function object. So the cone is equivalent to one with source X at its cells, by (lift) and (unit) for maps. Map_Y(E, E′) is an example.
 
 ### 5.3 What is gone from the second version
 - *The recursion on k-cells of cones,* and with it the question which name the side faces have. κ is a cell between maps, so its interchange with u is a coherence.
@@ -104,7 +104,7 @@ A cone can be ordered with its operations first, since they do not mention cells
 
 ### 5.4 What it gives
 - *The lax square:* Δ = (a, b, r : a → b), so U = [I, A]. An arrow of functions is two arrows and a filled square.
-- *The connections, and the fold I ⊗ I → [2]:* squares whose 2-cell is an identity.
+- *The connections, the fold I ⊗ I → [2], and their laws (Q), (Q′):* squares whose 2-cell is an identity or a unit, written out and read in the second reading, §§1–3. So is ⟦Dⁿ⁺¹⟧ as ⟦Dⁿ⟧ ⊗ I with collapsed ends (§4 there).
 - *Homs:* Δ = (r : ! ; x → ! ; y). Then κ is an arrow between maps into ⊤, and an arrow into Hom_A(x, y) is a 2-cell of A.
 - *All disks:* ⟦Dᵏ ⊗ Dʲ⟧ → ⟦Dᵏ⟧ ⊗ ⟦Dʲ⟧ is invertible for all k and j, through k = 1. So Lemma C, `mix` and chapter 8 §8.0 item 3 (iv) are derived again.
 - *1_X, the comma projections and T Y are fibrations,* and Yoneda (`fibrations-from-cells.md`). The entries used there have source X, or are operations as in §5.2.

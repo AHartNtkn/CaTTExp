@@ -1,6 +1,6 @@
 # Tannaka reconstruction
 
-*2026-12-23, ledger S125 item H, row E22. Thread "Check the strict inner interchange proof". Argument level, by hand. **Read, and it holds** (`reviews/tannaka-reconstruction-check-2026-12-23.md`, with T-1 to T-3 written in). The review has a second proof, without excluded middle (§4 there), which is unread. No new rule.*
+*2026-12-23, ledger S125 item H, row E22. Thread "Check the strict inner interchange proof". Argument level, by hand. **Read, and it holds** (`reviews/tannaka-reconstruction-check-2026-12-23.md`). The proof below is the reader's, from §4 there, and I have read it (§4). No new rule.*
 
 ## 0. Outcome
 
@@ -10,55 +10,59 @@ k is a field in which every element is 0 or invertible (T-3), Vec the category o
 
 > **Corollary 2.** If M is symmetric monoidal and ω a symmetric monoidal functor, L is a commutative bialgebra and the equivalence is monoidal. If M has duals, L is a Hopf algebra. So M is the category of representations of the affine group Spec L.
 
-*Classical logic.* As in the usual theorem, a subspace of a finite dimensional space has to have a dimension. This is excluded middle for the propositions about M, ω and k that occur, and it is taken as a hypothesis on the data. It is used in one place only, to have P_X in §1. With "P_X exists" as the hypothesis the rest is constructive. **The theorem holds without it** (`reviews/tannaka-reconstruction-check-2026-12-23.md` §4, unread): there P_X is replaced by the same object for finitely many objects and arrows at a time, which is one kernel.
+*No excluded middle is needed.* The only hypothesis of this kind is on k: every element is 0 or invertible, so that matrices have a rank.
 
 *No universe is used:* M is a given object, and L is a first structure made from it. Vec is the category with objects ℕ and matrices as homs, by Theorem 6 of `literature-rows-written-out.md` (T-2. The classifier of the sets kⁿ has all functions as arrows).
 
-*Literature.* The theorem is classical (Saavedra Rivano; Deligne and Milne, *Tannakian categories*; Joyal and Street). The object P_X of §1 is the one of Deligne and Milne ([text](https://www.jmilne.org/math/xnotes/tc.pdf), Lemma 2.12), compared in the review.
+*Literature.* The theorem is classical (Saavedra Rivano; Deligne and Milne, [*Tannakian categories*](https://www.jmilne.org/math/xnotes/tc.pdf); Joyal and Street). The finite parts of §1 are those of Nori's construction for a representation of a diagram.
 
-## 1. One object at a time
+## 1. Finitely many objects and arrows at a time
 
-As ω is exact and faithful, it reflects isomorphisms, and a subobject Y ⊂ Z is determined by ω(Y) ⊂ ω(Z). For V in Vec and X in M write V\* ⊗ X for the sum of copies of X.
+**Finite parts.** A *finite part* D of M is a finite list of objects X₁, …, X_m and a finite list of arrows f : X_a → X_b between them. Put
+```
+A_D  :=  { (aᵢ) ∈ ∏ End(ω Xᵢ)  :  a_b ∘ ω f = ω f ∘ a_a   for each f in D }
+P_D  :=  the kernel in M of    ⊕ᵢ ω(Xᵢ)* ⊗ Xᵢ  →  ⊕_f ω(X_a)* ⊗ X_b,     (aᵢ) ↦ a_b ∘ f − f ∘ a_a
+```
+Both components of the last map are maps of M: (ω f)\* ⊗ 1 and 1 ⊗ f. As ω is exact, ω(P_D) = A_D. This is an algebra, of finite dimension, with no condition on M. P_D is one kernel, and nothing is intersected.
 
-For X in M let ⟨X⟩ be the full sub-category of the subquotients of the X^n. Let A_X be the algebra of the a in End(ω X) such that aⁿ maps ω(Y) to itself, for all n and all Y ⊂ X^n.
+> **Lemma 3.**
+> 1. For b in A_D, multiplication by b on the right is ω of a map P_D → P_D.
+> 2. For v in ω(Xᵢ) there is a map ev_v : P_D → Xᵢ with ω(ev_v)(a) = aᵢ v.
+> 3. A subspace Γ of ω(Xᵢ) that is stable under A_D is ω(G) for a subobject G of Xᵢ.
 
-**P_X.** For Y ⊂ X^n the condition on a cuts out a subobject of ω(X)\* ⊗ X, the kernel of a map to ω(Y)\* ⊗ (X^n/Y). Let P_X be the intersection of all these. As ω(X)\* ⊗ ω(X) has finite dimension, finitely many suffice. So P_X is in ⟨X⟩ and ω(P_X) = A_X.
+*Proof.* 1. It is the restriction of ⊕ bᵢ\* ⊗ 1, which keeps P_D: after ω it keeps A_D, and ω is faithful and exact. 2. Project to ω(Xᵢ)\* ⊗ Xᵢ and evaluate at v. 3. Let v₁, …, v_r be a basis of Γ, and G the image of ⊕ ev_{v_j} : P_D^r → Xᵢ. Then ω(G) = Σ A_D v_j = Γ, as 1 is in A_D. ∎
 
-> **Lemma 3.** For Z in ⟨X⟩ the map Hom(P_X, Z) → ω(Z), f ↦ ω(f)(1), is an isomorphism.
+## 2. The coalgebra and the theorem
 
-*Proof.* A_X acts on ω(Z) for every Z in ⟨X⟩, naturally: for f : Y/Y′ → W/W′ with Y ⊂ X^n and W ⊂ X^m, the pairs (y, w) with f[y] = [w] are a subobject of X^{n+m}, so A_X keeps it. For f = 1 this says that the action does not depend on how Z is written (T-1). On ω(P_X) = A_X the action is multiplication on the left.
-- *Injective.* ω(f)(a) = a · ω(f)(1). So if ω(f)(1) = 0, then ω(f) = 0 and f = 0.
-- *Surjective.* For Z = X^n and z in ω(X)^n, evaluation at z is a map ω(X)\* ⊗ X → X^n, and on P_X it sends 1 to z. For Z = Y ⊂ X^n and z in ω(Y), the same map sends a to a z, which is in ω(Y). So it factors through Y. For a quotient of Y, lift z to ω(Y). ∎
+Let L be the first structure of a vector space (a set) with elements [X, φ, x], for X in Core(M), φ in ω(X)\*, x in ω(X), bilinear in (φ, x), with the relations [X, φ ∘ ω f, x] ≡ [Y, φ, ω f (x)] for f : X → Y. So, by definition, *linear maps L → W are the natural maps ω → ω ⊗ W.* The coproduct is the map that belongs to ω → ω ⊗ L → ω ⊗ L ⊗ L, and the counit belongs to ω → ω ⊗ k.
 
-So ω on ⟨X⟩ is represented by P_X. This is the case already noted in `filtered-colimits-finality-lax-adjoints.md` §6. As ω is exact and faithful, P_X is projective and every Z in ⟨X⟩ has a presentation P_X^r → P_X^s → Z → 0.
+For a finite part D, A_D\* is the vector space with the same generators and relations, taken only from the X and f in D. This is the dual of the definition of A_D. There are maps A_D\* → L, and A_D\* → A_{D′}\* for D ⊂ D′, and they are maps of coalgebras.
 
-> **Lemma 4.** ω : ⟨X⟩ → Mod(A_X), finite dimensional modules, is an equivalence.
+> **(Fin)** Every element of L merely comes from some A_D\*. If an element of A_D\* goes to 0 in L, it merely goes to 0 in A_{D′}\* for some D′ ⊃ D. The same holds for L ⊗ L with A_D\* ⊗ A_D\*, and for V ⊗ L and V ⊗ L ⊗ L with V of finite dimension.
 
-*Proof.* For Z = P_X, Hom(P_X, Z′) → Hom_A(A_X, ω Z′) is the isomorphism of Lemma 3. Both sides turn a presentation of Z into a kernel, so ω is fully faithful. A finite dimensional module has a presentation A^r → A^s → N → 0. By full faithfulness the first map comes from P_X^r → P_X^s, and N is ω of its cokernel. ∎
+*Proof.* L is the quotient of the free vector space by the subspace spanned by the relations. An element is a finite sum, and it lies in a span iff it merely is a finite combination. Only finitely many objects and arrows occur in it. Two generators may also be identified by a cell X ≅ X′ of Core(M). That is an arrow of M, and it is put into D′ with the others. L ⊗ L is presented in the same way, by the relations of L in either factor. So a finite combination of them for L ⊗ L is one for A_{D′}\* ⊗ A_{D′}\*, with a larger D′. The same with V. ∎
 
-## 2. All objects
+> **Theorem 1, restated.** ω factors through an equivalence M ≃ Comod(L).
 
-Write X ≤ Y if ⟨X⟩ ⊂ ⟨Y⟩. This is a preorder on the objects of M, and it is directed, since X, Y ≤ X ⊕ Y.
+*Proof.* The natural map ω(X) → ω(X) ⊗ L makes ω(X) a comodule, and maps of M are maps of comodules. If X is in D, this coaction comes from the action of A_D on ω(X).
+- *Fully faithful.* ω is faithful. Let g : ω(Z) → ω(Z′) be a map of comodules. This is a finite number of equations in L. Let D contain Z, Z′ and S := Z ⊕ Z′ with the inclusions and projections. By (Fin) make D larger, so that the equations hold in A_D\*. So g commutes with A_D. A_D acts on ω(S) = ω(Z) ⊕ ω(Z′) in each summand, because of the inclusions. So the graph Γ of g is stable, and Γ = ω(G) with G ⊂ S, by Lemma 3. The projection G → Z is an isomorphism, since it is one after ω. So g is ω of Z ≅ G → Z′.
+- *Every comodule occurs.* Let ρ : V → V ⊗ L be a comodule with V of finite dimension. By (Fin) ρ comes from a map V → V ⊗ A_D\*, and after making D larger, coassociativity and the counit law hold there. So V is an A_D-module. Let Z be the cokernel in M of the two maps P_D ⊗ A_D ⊗ V ⇉ P_D ⊗ V, by the right action (Lemma 3, 1) and the action on V. Then ω(Z) = A_D ⊗_{A_D} V = V. The coaction of ω(Z) is natural. On ω(P_D), which lies in ⊕ ω(Xᵢ)\* ⊗ ω(Xᵢ), it is multiplication on the left. So on V it is ρ. ∎
 
-> **Lemma 5.** For X ≤ Y the restriction A_Y → A_X is surjective.
+*What is used.* Kernels, cokernels, sums and images in M; that ω is exact and faithful; bases of finite dimensional spaces; finite combinations. All existence statements are "merely", and what is shown is a property: that a map of sets is onto, and that an object is merely hit. There are no filtered colimits.
 
-*Proof.* P_X is in ⟨Y⟩, so by Lemma 3 there is a map P_Y → P_X with 1 ↦ 1. On ω it is the restriction. Its image is a subobject of P_X whose ω contains 1 and is stable under A_X. So it is all of P_X. ∎
+*Proof of Corollary 2.* From the generators, maps L ⊗ L → W are the natural maps ω(x) ⊗ ω(y) → ω(x) ⊗ ω(y) ⊗ W in two variables. The natural map ω → ω ⊗ L at x ⊗ y is one with W = L. It gives the product L ⊗ L → L. The unit comes from the unit object. The laws are equations between natural maps, and they follow from the coherence of M and ω. The symmetry gives commutativity, and duals give the antipode, by the natural map ω(x\*)\* ≅ ω(x). ∎
 
-Let **L := colim A_X\*** over this preorder, a first structure. The A_X\* are coalgebras, and by Lemma 5 the maps A_X\* → A_Y\* are injective. So L is the union of the coalgebras A_X\*, by Theorem 1 of `filtered-colimits-finality-lax-adjoints.md` (injectivity is a condition on a pullback).
-
-*Proof of Theorem 1.*
-- *The functor.* An A_X-module is an A_X\*-comodule, and so an L-comodule. For X ≤ Y this is compatible, so ω factors through Comod(L).
-- *Every comodule occurs.* Let V → V ⊗ L be a finite dimensional comodule. V ⊗ L is the union of the V ⊗ A_X\*, and V has a finite basis, so the map factors through some V ⊗ A_X\*. The laws hold there, by injectivity. So V is an A_X-module, and by Lemma 4 it is ω(Z) for a Z in ⟨X⟩.
-- *Fully faithful.* Z and Z′ lie in ⟨X⟩ for X := Z ⊕ Z′. By injectivity a linear map is one of L-comodules iff it is one of A_X-modules. Now use Lemma 4.
-- *The universal property.* A natural map ω → ω ⊗ W on ⟨X⟩ is an element of ω(P_X) ⊗ W = A_X ⊗ W, by Lemma 3 and Yoneda, that is, a linear map A_X\* → W. On M it is a compatible family of these, a map L → W. ∎
-
-*Proof of Corollary 2.* Lemma 3 for ω(x) ⊗ ω(y) on ⟨X⟩ × ⟨Y⟩ in both variables shows that maps L ⊗ L → W are the natural maps ω(x) ⊗ ω(y) → ω(x) ⊗ ω(y) ⊗ W. The natural map ω → ω ⊗ L at x ⊗ y is one with W = L. It gives the product L ⊗ L → L. The unit comes from the unit object. The laws are equations between natural maps, and they follow from the coherence of M and ω. The symmetry gives commutativity, and duals give the antipode, by the natural map ω(x\*)\* ≅ ω(x). ∎
+*The classical proof.* It takes for one object X all conditions Y ⊂ Xⁿ at once. Their common part P_X ⊂ ω(X)\* ⊗ X exists by a least dimension, which needs excluded middle. If it exists, it represents ω on the subquotients of the Xⁿ. The first version of this note was written that way and was read. It is compared with Deligne and Milne in §§1 to 3 of the review.
 
 ## 3. What is not covered
 
-- *The version for ∞-categories*, with a stable M over a ring spectrum. If ω is represented by an object, it is monadicity (`monads-and-fractions.md` §4). In general there is no analogue of ⟨X⟩, since subobjects are not available. *Expected route:* comonadicity of Ind(M) → Ind(Vec). Low priority, owner "Check the strict inner interchange proof". The row cites the classical theorem.
+- *The version for ∞-categories*, with a stable M over a ring spectrum. If ω is represented by an object, it is monadicity (`monads-and-fractions.md` §4). In general the finite parts of §1 do not carry over, since images are not available. *Expected route:* comonadicity of Ind(M) → Ind(Vec). Low priority, owner "Check the strict inner interchange proof". The row cites the classical theorem.
 - *The non-neutral case*, with ω over an extension of k.
 
-## 4. To be read
+## 4. Readings
 
-`reviews/tannaka-reconstruction-check-2026-12-23.md` §4, the proof without excluded middle, by this note's author. If it holds, it should replace §§1 and 2.
+The proof in §§1 and 2 is §4 of `reviews/tannaka-reconstruction-check-2026-12-23.md`, by "Ask researchers for the smallest kernel". I read it as the author of the first version, and it holds. Points checked:
+- *Lemma 3, 3.* Γ ⊃ A_D v_j as Γ is stable, and 1 ∈ A_D gives the other inclusion.
+- *(Fin).* Two generators are equal in the free vector space iff they are merely joined by an isomorphism of M and equal vectors over it, and such an isomorphism goes into D′. The maps A_D\* → A_{D′}\* need not be injective, and this is not used.
+- *Fully faithful.* That g is a map of comodules is an equation for each vector of a basis, so finitely many equations in ω(Z′) ⊗ L.
+- *Every comodule occurs.* The product of A_D is composition, and the coproduct of L is made from the same coaction, so comodules of A_D\* are left A_D-modules with no change of side. The coaction on ω(Z) is found from P_D ⊗ V → Z, which is onto, and at 1 ⊗ v it is ρ(v).

@@ -323,6 +323,8 @@ are listed by decreasing level, as for coherence rows.
 
 Substitution, uniqueness of types and the checker then hold with nothing to prove. The table of the whole kernel will take the names of all families as one sum type.
 
+(ind) accepts a declared type as motive. Its computation cell exists only when the motive is a type of cells, since ≡ is not formed at declared types.
+
 The Gray condition has no coherence case between objects, so `path` with the witness `coh` refuses 1_x at an object x. refl_x serves there.
 
 ### Naturality cylinders (port part R4, in progress)

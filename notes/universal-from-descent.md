@@ -73,9 +73,9 @@ From the end 1: ∅ over E₀ and y ↓ E₁ over E₁ give (y, 1) ↓ L(t) in t
 ## 4. The theorem
 
 1. *The arrows of E.* By Lemma 1 and N3, arrows (e, 0) → (y, 1) of E are pairs of u : pe → z and an arrow t(u_!e) → y of E₁. Arrows between points of one end are those of E₀ or E₁, and there are none from 1 to 0. So L(t) → E induces an equivalence on arrows from an end to an end: it sends k ∘ m ∘ λ_u to the same composite.
-2. *It is fully faithful.* The map (e, j) ↓ L(t) → (e, j) ↓ E, pulled back to L(t), is a map of fibrations over L(t). It is invertible over the pieces E₀ and E₁ by 1, so by Lemma 2 it is invertible. So the arrows into a generic point z of L(t) from the two ends agree. These arrows form cartesian families over L(t), and the cartesian form of Lemma 2 gives the same for arrows from any point to z.
+2. *It is enough to test arrows between objects.* By `smallest-type-theory-comparison.md` §3.1, a map is an equivalence if it is one on arrows over the core of its source, and the core of its target lifts. By 3 the cores are those of the ends, so 1 is what is needed.
 3. *Objects.* The core of E lies over Core(S), and S lies over I. By (Ends) and E ×_I {j} = E_j it is Core(E₀) ⊔ Core(E₁), which lifts to L(t).
-4. By (E′) L(t) → E is invertible. ∎
+4. So L(t) → E is invertible. ∎
 
 The cartesian statement is the image under the duality that reverses cells of every dimension. All inputs hold in both variances.
 
@@ -95,4 +95,4 @@ The cartesian statement is the image under the duality that reverses cells of ev
 | (E′), from (cells) | `one-comparison-principle.md` Proposition 1, checked |
 | Commas and free fibrations are fibrations | `fibrations-from-cells.md` |
 
-*For a reader:* Lemma 2 (the claim about ⟦D²⟧), step 3 of Lemma 3, and step 2 of §4.
+*For a reader:* Lemma 2 (the claim about ⟦D²⟧), and step 3 of Lemma 3. Step 2 of §4 was replaced on 2026-12-23 by a statement that is read (`reviews/full-faithfulness-on-objects-check-2026-12-23.md`).

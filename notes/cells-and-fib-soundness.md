@@ -74,6 +74,8 @@ Each step is an equivalence of spaces over the previous one, so the composite is
 
 ## 4. Fib(X) in the ℓ-form
 
+*Read (`reviews/fib-l-form-soundness-check-2026-12-23.md`): Theorem 2 is true, but its proof below needs three repairs, given there. Step 1 fails when E has directed 2-cells, GH Thm 4.5.6 does not speak of algebras, and the cotensor in step 3 must be W\E.*
+
 ```
 Fib(X):   E,  p,  α : T E → E,  o : p ∘ α ≡ cod,  ℓ : pr_E → α,  c : (ℓ ▹ p) ; |o| ≡ uni,  Inv(P)
 P : α ↓ E  →  M := { (t = (e, f), e″, h : e → e″, b : cod f → p e″, θ : p h ≡ f ; b) }   over T E × E,   v ↦ (ℓ_t ; v, p v, c)

@@ -34,7 +34,7 @@ Proof. vm_compute. reflexivity. Qed.
 Definition rec := hd s_lift 2 2 Eten (ids 4).
 Example rec_typed : checks Eten rec (arr star ten (var 2)) = true.
 Proof. vm_compute. reflexivity. Qed.
-Example rec_cell : checks Eten (hd s_lift_cell 2 3 Eten (ids 4))
+Example rec_cell : checks Eten (usual_lift_cell m_st m_rule true 2 3 (d_ctx Eten [] d_nil))
   (eqv (arr star UV (var 2)) (comp UV ten eta (var 2) rec) (var 3)) = true.
 Proof. vm_compute. reflexivity. Qed.
 (* (unit): rec at the universal multimap is the identity *)
@@ -65,7 +65,7 @@ Proof. vm_compute. reflexivity. Qed.
 Definition shape1 := hd s_lift 0 0 ED1 (ids 4).
 Example shape1_typed : checks ED1 shape1 (arr star D1 (var 0)) = true.
 Proof. vm_compute. reflexivity. Qed.
-Example shape1_ends : checks ED1 (hd s_lift_cell 0 1 ED1 (ids 4))
+Example shape1_ends : checks ED1 (usual_lift_cell m_st m_rule true 0 1 (d_ctx ED1 [] d_nil))
   (eqv (arr star nil_ (var 0)) (comp nil_ D1 src1 (var 0) shape1) (var 1)) = true.
 Proof. vm_compute. reflexivity. Qed.
 (* not the other end: the cell at a is not one at b *)

@@ -60,3 +60,15 @@ One point was open on the sheet and is now fixed there: over which entries 1⟨h
 |---|---|
 | P-1: S(h) at μΔ′/∀Δ′ is 1⟨h⟩ (decided, above). The checker is to use it in place of A\h, h/A and h ⊗ k | "Build a runnable kernel checker and dogfood proofs" |
 | Nested signatures with carriers (not in this slice) | "Build a runnable kernel checker and dogfood proofs" |
+
+## Addendum: P-1 closed on the PR head (a321ac0ca, 83d9a4831)
+
+The checker now follows the sheet literally. At a covariant place S of entry j, S(h) is 1_{S(A)}⟨h⟩: (nat) over the prefix signature Δ_{<j}, at C = (S[σ] ▸ S[τ]), closed over the generic τ⃗ and h⃗ before j, and applied to id. This matches the sheet's "σ_e is carried along h by (nat), over the entries before e".
+
+- S(1) takes τ⃗ = σ⃗ and h⃗ = `sig_id_upto(j)`, the same 1_σ prefix that 1_σ itself is built from, so S(1) is S(h) at 1_σ literally.
+- C is a legitimate (nat) type: its source is over Γ, and its target S[τ] is covariant by the slice's predicate.
+- On the head, every numbered vignette passes. So do my tests: a morphism at A\X, at X ⊗ X, and at a two-carrier signature (X, Y, e : A\Y → X, f : X → Y).
+
+**One cleanup.** a321ac0ca adds `checker/vignettes/zz-x.ktt`, a scratch file whose one `check` (a nested Last with carriers, out of this slice) fails. `cross-check.sh` reads only `[0-9]*.ktt`, so it does no harm there, but it should be deleted before merge.
+
+P-1 is closed in the checker. The sheet question in §P-1 above, whether to adopt the structural action instead, is still with "Rewrite the kernel summary sheet". It is no longer a difference between the checker and the sheet.

@@ -207,6 +207,7 @@ Core/PlanarRule.v
 Core/PlanarRuleExamples.v
 Core/PlanarTree.v
 Core/PlanarTreeExamples.v
+Core/PlanarNatural.v
 Core/PlanarRigid.v
 Core/PlanarRigidExamples.v
 Core/Cylinders.v

@@ -262,6 +262,46 @@ At sign − these are Λ, π ∘ Λc ≡ c and (uniq) of §4.1: that [σ] is a m
 
 *What it saves.* One notion of signature, structure and morphism in place of two, and three rules in place of six. The type of a morphism is computed by one program for both signs.
 
+### 6.1 Initial objects are limits, and still are
+
+*Added 2026-12-23. Anthony: "Are initial objects not limits?" Argument level, unchecked.*
+
+They are. The initial object of a category is the limit of its identity functor, that is, of the diagram of **all** its objects. It is also the colimit of the empty diagram. So μΔ is the limit of the carriers of all models of Δ. In the same way a limit is the colimit of the apexes of all its cones, and it is the last cone.
+
+| In the category of structures of Σ | first structure | last structure |
+|---|---|---|
+| as a limit | of all structures | of the empty diagram |
+| as a colimit | of the empty diagram | of all structures |
+
+An ordinary limit of the kernel has a finite diagram. "All models" is not finite, and the binder is what lets a rule speak about it: a family over all models is a term over a variable model. The rule of §6 uses the other corner of the table.
+
+**Nothing is lost except naturality for free.** That μΔ is the limit over all models is a theorem of the rule of §6:
+
+> **Proposition.** Let c : W → X be a term over Γ, Δ, with W over Γ, and let it be *natural*: over a generic model morphism h : σ → τ there is a cell c[σ] ; h ≡ c[τ]. Then there is Λc : W → μΔ over Γ with Λc ; rec_σ ≡ c[σ] for every model σ. If f, g : W → μΔ have f ; rec ≡ g ; rec at the variable model, then f ≡ g.
+
+*Proof.*
+- Put Λc := c[η]. The naturality cell at the morphism rec_σ : η → σ is c[η] ; rec_σ ≡ c[σ].
+- For the second part take the generic model for the variable one. This gives f ; rec_η ≡ g ; rec_η, and rec_η ≡ 1 by uniqueness. ∎
+
+So the legs, the factorisation, β and uniqueness are all there. (BREP-cone) is uniqueness of rec. The one difference is the premise: BREP does not ask for the naturality cell, and its β asserts it for every open term. For a term built from the entries of Δ and from `lim` expressions the cell can be constructed (`ad-hoc-primitives.md` §2.2). For a term that passes through X\X it cannot in general, and there BREP rests on parametricity.
+
+**The three designs.**
+
+| | Binder (BREP) | Two separate rules (§4.1) | One rule with a sign (§6) |
+|---|---|---|---|
+| Statement | every universal object is a limit, over all models of a signature | limits, and initial models | the first or the last structure of a signature |
+| Rules | form, leg, cone, intro, β, uniqueness | six | form, lift, uniqueness |
+| Premises over a variable model | yes | no | no |
+| μΔ is the limit over all models | the rule | theorem, for natural families | theorem, for natural families |
+| Recursion and its uniqueness | derived in about ten lines | the rule | the rule |
+| Naturality of open terms | assumed | proved for each term | proved for each term |
+| Soundness | needs parametricity of all open terms | does not | does not |
+| Wanted result that only this design gives | none found | none | none |
+
+**I recommend the rule with a sign.** It keeps what was good about the binder, one notion for both. It drops only the assumption that every open term is natural.
+
+*A condition to add to §6.* The type of a morphism has to say how a boundary u moves along h. So the terms inside a signature may pass only through `lim` expressions and objects over Γ (`ad-hoc-primitives.md` §2.2). At sign − the terms on the side of the apex are the natural maps S(W) → S′(W).
+
 ## 7. The four comparisons
 
 **Four become two.** Each of the two is a general statement. I do not think that one statement covers both, for the reasons in §7.3.

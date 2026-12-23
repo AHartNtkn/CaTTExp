@@ -555,7 +555,7 @@ conditions = [
 
 [[rule]]
 name = "effective"
-read = "bc4f793dc4cf"
+read = "7439f8eb3d50"
 proof = "notes/descent-is-effectivity.md"
 proves = "> **Proposition 9.** (effective)ᴾ gives (effective)⁺ in the form of the sheet, and conversely."
 where = ["**Side.** A cell between maps W → C stands in the gap after W or before it"]

@@ -35,7 +35,7 @@ So this model shows that (effective) at → is needed, and says nothing against 
 
 ## 5. Consequences
 
-- The open question of `universal-at-arrow-separation.md` §3 is answered: θ_w is invertible, since (universal) at → gives (H). No model separates (universal) at → from the other rules.
+- The open question of `archive/universal-at-arrow-separation.md` §3 is answered: θ_w is invertible, since (universal) at → gives (H). No model separates (universal) at → from the other rules.
 - My §2 of `universality-from-last-structures.md`, which said that nothing is gained at →, was wrong as a conclusion. It is corrected.
 - **R-2, on §8.** "In Cat_ω with ×, (effective) holds at ≡ and fails at →" is meant to show that → does not follow from ≡. Cat_ω with × is no longer a model of the other rules, since (lift) at an arrow gives the lax square. Use (∞,1)-categories with × there. The conclusion stays.
 

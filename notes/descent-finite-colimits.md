@@ -12,7 +12,7 @@
 
 So the one rule, at its two cell types, is enough for every colimit that the kernel forms over a finite index (`kernel-summary.md` §6: colim_Γ[γ] := μ(Cocone(Γ; X)[γ])). No shape beyond one cell between two maps is needed, and in particular no gluing along a cell of dimension ≥ 2 is stated: the higher cells come from the lower ones by Lemma S (§2).
 
-**What is not covered (F9).** Initial models with `grpd_k`, `⋆^{≤n}` or filler entries (‖C‖_n, |W|, the k-cores); the full image Img; infinite indices; and initial models with a recursive sort (ℕ, ℤ, W-types) are not finite colimits. Descent over them would be large elimination, which is independent of the kernel (spec ch. 0, "What this costs"). Results over ℕ that need a family are built another way: the total object as an initial model over ℕ (`truncation-descent-derivation.md`, Idea).
+**What is not covered (F9).** Initial models with `grpd_k`, `⋆^{≤n}` or filler entries (‖C‖_n, |W|, the k-cores); the full image Img; infinite indices; and initial models with a recursive sort (ℕ, ℤ, W-types) are not finite colimits. Descent over them would be large elimination, which is independent of the kernel (spec ch. 0, "What this costs"). Results over ℕ that need a family are built another way: the total object as an initial model over ℕ (`archive/truncation-descent-derivation.md`, Idea).
 
 ## 1. Notation and three small lemmas
 

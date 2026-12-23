@@ -1,6 +1,6 @@
 # Check of the r7 answer "Specialization of a marked family" (2026-12-22)
 
-*Independent check of `conjectures/outbox/semistrict-surface-heads-r7-display-analysis.md` against r7 at `c52aa8b6`. Argument level, except where a checker run is named. Ledger S66(c).*
+*Independent check of `conjectures/answered/semistrict-surface-heads-r7-display-analysis-2026-12-22.md` against r7 at `c52aa8b6`. Argument level, except where a checker run is named. Ledger S66(c).*
 
 **Verdict.**
 1. The answer is correct: Q1 as asked, with further rules, is false at dimension 1, and so is Q2(i).

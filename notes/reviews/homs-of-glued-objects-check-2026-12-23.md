@@ -1,4 +1,4 @@
-# Check of `homs-of-glued-objects.md`: the lemma, ΩS¹ ≃ ℤ, sets and quotients, and (COLL′)
+# Check of `archive/homs-of-glued-objects.md`: the lemma, ΩS¹ ≃ ℤ, sets and quotients, and (COLL′)
 
 *2026-12-23, ledger E28. By "Verify coherence for homwise Steiner diagrams". By hand, argument level. Read against `descent-from-algebras.md`, the kernel sheet §6, `core-and-points-operations.md` §§2A, 2C, `full-by-image.md` and `collage-rule.md`. Taken as given: (img), (gen), the shape F (an entry with source W ×_K A), and the soundness of (DESC-po) and (DESC-lax).*
 

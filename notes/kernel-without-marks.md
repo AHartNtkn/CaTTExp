@@ -146,7 +146,7 @@ Let t be a cell between maps B → C with hd(t) ≥ 1. Let ev_B be the universal
 2. The restriction of □_t along ŷ is invertible, and so is its Gray cell with the top cell of Dᵈ⁻¹, by (INV-fac).
 3. Let g be the top generator of Q := Dᵈ⁻¹ ⊗ D¹. The cell of step 2 is the value at g ⊗ e_t of one map with shape input Q ⊗ ⟦Dʰ⟧, h := hd(t), by the shape-pair row (spec §8.4), since Gray tensors of shape contexts are associative. So it is ≡ to y[q(g)] ⊗ t. The term q(g) is a composite over Dᵈ of the top cell with degenerate cells, since q sends e ⊗ D¹, for e a proper face, to a degenerate cell. So (coh≡) over the pasting context Dᵈ joins q(g) to the top cell, up to the unitors on the boundary. (ind) carries this through – ⊗ t, and 3.8 carries invertibility to y ⊗ t. ∎
 
-*Corrected 2026-12-23.* Step 3 cited (SLOT-coh⊗), which has left the kernel (S96). It was the wrong rule: the objects and slots do not move here, only a shape does. The shape-pair row and a coherence over a disk are enough. The new step is unchecked.
+*Corrected 2026-12-23.* Step 3 cited (SLOT-coh⊗), which has left the kernel (S96). It was the wrong rule: the objects and slots do not move here, only a shape does. The shape-pair row and a coherence over a disk are enough. The new step is read and right (`reviews/ps-as-inverse-step-3-reading-2026-12-23.md`).
 
 The two rules follow. (PS-fac) is (⇐). For (OP-ps), (coh≡) joins ev_B ⊗ coh[γ] to one composite whose top generators are ev_B ⊗ g[γ]. Each is invertible, by (INV-fac) if g[γ] is, and by (PS-fac) if a factor is `ps`. Then (OP-inv).
 

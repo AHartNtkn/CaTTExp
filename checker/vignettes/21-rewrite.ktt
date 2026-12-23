@@ -175,8 +175,8 @@ fail "backwards needs rev" (x y : *) (f g : x -> y) (a a' : f -> g) (m : a -> a'
   : vcomp(a', id2(g)) -> a := rw(m)
 fail "backwards with a lax cell" (x y : *) (f g : x -> y) (a a' : f -> g) (m : a -> a')
   : vcomp(a', id2(g)) -> a := rw(rev(m))
--- every cell into ℕ is inv (ℕ is a set, OBJ-k), so a β rewrites backwards
-check "β backwards into a set" (m : top -> N) : m -> comp(zero, add(m)) := rw(rev(add_z(m)))
+-- β is a comparison cell, hence inv, so it rewrites backwards
+check "β backwards" (m : top -> N) : m -> comp(zero, add(m)) := rw(rev(add_z(m)))
 
 -- the k-th place: at(k; c) counts the candidates in the order rw tries them
 -- (each occurrence at the source, then into the target)

@@ -35,9 +35,9 @@ let gen_id : gen -> id(N)
                                  beta(N; X, z, s; N; comp(rec(N; X, z, s), s))))),
            vcomp(LamC(N; N; lu'(rec(N; X, z, s))),
                  eta(N; id(N))))
--- ℕ is a set (T-init), so every 2-cell into ℕ is inv (OBJ-k) and the reverse
--- is (DES). (Over an initial model that is not a set, Λ on cells has no inv
--- clause and the reverse must be built by mirroring: vignettes/proposed/.)
+-- gen_id is inv by (LAM-inv): Λ on cells of inv components (β and the cone
+-- cell, comparison cells), so the reverse is (DES). (ℕ is no longer a set by a
+-- clause: (T-init) is derived and its filler is not built, K33.)
 let gen_id' : id(N) -> gen := inv_l(gen_id)
 -- the mirrored construction, for comparison: the same cell type
 check "id ⇒ gen built by hand" : id(N) -> gen
@@ -77,8 +77,8 @@ let one : top -> N := comp(zero, succ)
 check "1 + (1 + 1) ⇒ (1 + 1) + 1" : plus(one, plus(one, one)) -> plus(plus(one, one), one)
   := plus_assoc(one, one, one)
 
--- ℕ is a set by (T-init) (spec §9.1, §3.2): ℕ-valued cells satisfy lemmas
--- stated over sets
+-- ℕ is a set by (T-init), a derived rule: ℕ-valued cells would satisfy
+-- lemmas stated over sets once the elaborator builds trinit (E32 (1))
 coh setid (X : *) (Y : *)^{trunc 0} (u : X -> Y) : u -> u
 -- S94 (kernel-align): (T-init) is derived (spec sheet §9, §11) and its filler
 -- is not built, so the checker refuses it; a development takes the filler as a
@@ -87,8 +87,8 @@ fail "ℕ is a set" (m : top -> N) : m -> m := setid(m)
 
 -- negative controls
 fail "a model needs the right types" (m : top -> N) : N -> N := rec(N; N, succ, m)
--- the cone rule needs a strong model morphism. Into ℕ every 2-cell is inv
--- (ℕ is a set, OBJ-k), so the negative control uses an unmarked carrier.
+-- the cone rule needs a strong model morphism. The negative control uses an
+-- unmarked carrier A, so that no mark makes its structure cells inv.
 check "cone into an arbitrary model" (A : *) (a : top -> A) (t : A -> A) (h : N -> A)
     (cz : comp(zero, h) -> a)^inv (cs : comp(succ, h) -> comp(h, t))^inv
   : comp(gen, h) -> rec(N; A, a, t)

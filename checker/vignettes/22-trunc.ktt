@@ -41,7 +41,8 @@ check "the filler is invertible" (W C : *)^{trunc -1} (u v : W -> C)
 fail "an arbitrary object has no filler" (W C : *)^{grpd 1} (u v : W -> C)
   : u -> v := pfill(C, u, v)
 
--- the witness producer at uses: a declared filler, (T-init), (T-lim)
+-- the witness producer at uses: a declared filler or a built T-lim/T-cum
+-- filler; (T-init) and the rest are refused (K33)
 let N := Mu{ (X : *) (z : top -> X) (s : X -> X) }
 let zero : top -> N := Lam(N; top; z)
 let succ : N -> N := Lam(N; N; comp(rec(N; X, z, s), s))

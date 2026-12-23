@@ -3,6 +3,10 @@
 -- model is not trunc 1 (notes/t-init-inv-operations.md). The clause is limited
 -- to inv operations X -> X, where it is derived
 -- (notes/truncation-of-initial-models.md).
+-- Since K33 (T-init) is not a clause of the checker at all: every item below
+-- is rejected for that reason (the checks became fail items), and the
+-- signature conditions are those of Theorem T's hypotheses, kept here for
+-- when the elaborator builds trinit (E32 (1)).
 import "prelude.ktt"
 
 let prod (A B : *) := Lim{ (a : *) (b : *) | A, B }

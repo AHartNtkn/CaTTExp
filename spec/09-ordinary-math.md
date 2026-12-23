@@ -86,7 +86,7 @@ An arrow a : u → v of E is **cocartesian** if every arrow m out of u whose ima
 
 *A detail for use.* The arrow ℓ lies over f only up to the cells o and c. So a factorisation through f is moved along o and c before the condition is applied (sheet §7, `move`).
 
-*Examples.* 1_X and X × F → X are fibrations. The free fibration on a point a of C is a ↓ C → C, whose points are the arrows out of a. Every map to a groupoid is a fibration.
+*Examples.* 1_X and X × F → X are fibrations. The free fibration on a point a of C is a ↓ C → C, whose points are the arrows out of a. Every map to a groupoid is a fibration (`notes/fibrations-by-lifts.md` §4).
 
 **What follows from the data,** without any rule:
 - *Transport.* An arrow c : c₀ → c₁ between maps B → X gives a map tr_c from the restriction c₀*E to c₁*E, and a lift from e to tr_c(e).

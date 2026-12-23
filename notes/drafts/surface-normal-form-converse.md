@@ -34,10 +34,12 @@ For the last line, the *generic environment* γ of D has γ_i = x_i^p with p = �
 
 1. If ⟦A⟧γ = (l, l) for some l, then c(D, A, τ) = F(⟦A⟧τ).
 2. Otherwise, let D have the *shape* of a disk with top entry of the dimension of A, that is, the list of the dimensions of its entries is that of a disk. If the last value of τ has the boundary ⟦A⟧τ, then c(D, A, τ) is that value.
-3. Otherwise, let D have the shape of two disks of dimensions a and b glued along k, with min(a, b) = k + 1 and with A of dimension max(a, b). If the composite of the two top values of τ is defined and has the boundary ⟦A⟧τ, then c(D, A, τ) is that composite.
+3. Otherwise, let D have the shape of a linear pasting context, for example of two disks of dimensions a and b glued along k, with min(a, b) = k + 1 and with A of dimension max(a, b). If the composite of the values of τ at the top cells is defined and has the boundary ⟦A⟧τ, then c(D, A, τ) is that composite.
 4. Otherwise c(D, A, τ) = F(⟦A⟧τ).
 
 *The shapes are read off the list of dimensions.* A disk has the list 0, 0, 1, 1, …, a−1, a−1, a. The glued disks have the same list followed by k, k+1, k+1, …, b−1, b. The first descent gives a and k, and the length gives b.
+
+*Linear pasting contexts* (S135, added after the reading of this draft; the proof is in Rocq, `Core/PastingTree.v`, `Core/SurfaceLinear.v`). In general every descent of the list ends a top cell and gives the dimension k along which the next one is glued. Cutting at the lowest k first gives a tree of binary composites, and D is linear if in every one of them a factor has dimension k + 1. So case 2 is the tree with one leaf, and the glued disks are the tree with two.
 
 The recursion is on the raw syntax: the value of a term is a function of environments and spheres, built from the functions of its parts, including those of D and A. No clause of the definition looks at typing or at the table.
 
@@ -98,6 +100,16 @@ For the laws, both sides are at home, so all composites below are defined.
 - (u) and (i≡) hold because |·| does not change the value, by Lemma 4(c), and refl and 1 have the same value, by Lemma 4(b). ∎
 
 For `clause_word`, about arrows only (`Core/Words.v`), the generic composites and units are those of a sort above all dimensions, and the laws are among those above.
+
+**Lemma 3a (unbiased composites, S135).** Let D be a linear pasting context, w its word of binary composites, and A a type of w over D in T_≈. Then coh_{D,A} at the variables of D has the value of w in every environment that fits D.
+
+*Proof.* By Lemma 3 the value of w is the composite at the top cells. So case 3 applies, once the two ends of A differ in the generic environment (case 1 fails). Weigh a value by the sum of the positions in D of its generic atoms of one dimension d. Claim: for every subtree with value v of dimension n, the source of v has a smaller weight than its target for d = n − 1. For a top cell the two ends are variables, the source before the target. For v = x ∗_{n−1} y the common face lies between. For a composite along a lower dimension, only the factor of dimension n has different ends, and the other factor is the same in both. The weight of a composite is the sum of the weights, so the same number is added on both sides. Here a 1-cell that is copied onto several atoms has weight 0 for d ≥ 2. ∎
+
+So the clause coh_{D,A}[s] ≈ w[s] relates only terms with one value, and the theorem holds with it (`linear_value`, `clauses_sound`).
+
+**Lemma 3b (the condition holds for unbiased boundaries).** Let D be a linear pasting context of dimension n ≥ 1, and let A be its unbiased boundary: the ends are the unbiased composites of ∂⁻D and ∂⁺D (variables if these are disks), and the same for the ends of those. Then w is typed in T_≈, and has the type A there. *On paper only, not in Rocq and not read. The Rocq clause has the typing of w as a premise, and `UnbiasedExamples.v` checks it for its examples.*
+
+*Proof.* By induction on n. Cut D at the lowest dimension k. The source of a composite x ∗_k y is the source of x if n = k + 1, and otherwise x⁻ ∗_k y⁻, where ⁻ replaces an n-cell by its source and leaves a cell of lower dimension. Going down the tree, the source of w is a word of binary composites over ∂⁻D that has each top cell of ∂⁻D once, in order. ∂⁻D is again linear: the cuts along n − 1 disappear, and at the other cuts a factor of dimension k + 1 stays one. So by (A) this source is ≈ the word w⁻ of ∂⁻D, and by induction w⁻ has the type of the unbiased composite of ∂⁻D and is ≈ to it, by the clause. The same holds for the target, and for the faces along which two factors meet, so w is typed. Its type is then ≈ A end by end, and conversion gives the claim. ∎
 
 ## 5. No clause changes the value
 

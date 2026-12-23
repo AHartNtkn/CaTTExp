@@ -3,8 +3,9 @@
    A term is evaluated in an environment, a list of cells of Surface/Values.v, and at a
    sphere, the boundary that its type gives. A former has as value the filler of the
    sphere. A term of the coherence rule has the value of its two ends when they agree
-   generically, the composite of its arguments when its context has the shape of a disk or
-   of two glued disks and the boundary is right, and the filler otherwise. The values are
+   generically, the composite of its arguments when its context is a linear pasting context, read
+   off the dimensions of its entries (PastingTree.v), and the boundary is right, and the filler
+   otherwise. The values are
    defined on raw syntax, and typing plays no part. The gap of a cell between maps
    (Syntax.v, arrg) is not seen: a value is that of the cell in the last gap.
 
@@ -12,6 +13,7 @@
    its type. Then evaluation commutes with substitution ([subst_value]). *)
 From Stdlib Require Import Arith.PeanoNat Bool.Bool Lists.List Lia.
 From CaTTExp Require Import Core.Syntax.
+From CaTTExp Require Export Core.PastingTree.
 From CaTTExp Require Import Surface.Values.
 From CaTTExp Require Surface.NormalForm.
 Import ListNotations.
@@ -70,9 +72,11 @@ Proof.
 Qed.
 Lemma composableb_iff k c d : composableb k c d = true <-> composable k c d.
 Proof. unfold composableb, composable. rewrite !andb_true_iff, orb_true_iff, !Nat.ltb_lt, !Nat.eqb_eq. tauto. Qed.
-Definition composite (l : list nat) (r : env) : option cell := match r with [] => None | d :: _ => match shape l with
-  | None => Some d
-  | Some (i, k) => match entry r i with Some c => if composableb k c d && meetb k c d then Some (join k c d) else None | None => None end end end.
+(* The composite of the entries at the leaves, if they meet *)
+Fixpoint eval (t : tree) (r : env) : option cell := match t with
+  | Leaf i => entry r i
+  | Join k a b => match eval a r, eval b r with Some c, Some d => if composableb k c d && meetb k c d then Some (join k c d) else None | _, _ => None end end.
+Definition composite (l : list nat) (r : env) : option cell := eval (tree_of l) r.
 (* The value of a coherence, from the dimensions of its context, its type in the generic environment and at the arguments, and the arguments *)
 Definition coherence_value (l : list nat) (generic_type p : sphere) (r : env) : value :=
   if agree generic_type then fill p else match composite l r with Some c => fit p c | None => fill p end.
@@ -131,24 +135,23 @@ Proof.
 Qed.
 Lemma entry_in (r : env) i c : entry r i = Some c -> In c r.
 Proof. induction r as [|d r IH]; cbn; [discriminate|]. destruct (Nat.eqb i (length r)); [intros [= ->]; now left|auto]. Qed.
-Lemma composite_good l r c : Forall good r -> composite l r = Some c -> good c.
+Lemma eval_good t r c : Forall good r -> eval t r = Some c -> good c.
 Proof.
-  unfold composite. destruct r as [|d r]; [discriminate|]. intros all. rewrite Forall_forall in all. destruct (shape l) as [[i k]|].
-  - destruct (entry (d :: r) i) as [b|] eqn:e; [|discriminate]. destruct (composableb k b d) eqn:x; [|discriminate]. destruct (meetb k b d) eqn:y; [|discriminate]. cbn [andb]. intros [= <-].
-    apply join_good; [apply all; now apply entry_in in e|apply all; now left|now apply composableb_iff|now apply meetb_iff].
-  - intros [= <-]. apply all. now left.
+  intros all. revert c. induction t as [i|k a IHa b IHb]; intros c; cbn [eval].
+  - intros e. rewrite Forall_forall in all. now apply all, (entry_in r i).
+  - destruct (eval a r) as [x|]; [|discriminate]. destruct (eval b r) as [y|]; [|discriminate]. destruct (composableb k x y) eqn:on; [|discriminate]. destruct (meetb k x y) eqn:me; [|discriminate]. cbn [andb]. intros [= <-].
+    apply join_good; auto; [now apply composableb_iff|now apply meetb_iff].
 Qed.
 Lemma coherence_good l g p r : Forall good r -> good_sphere p -> good (p, coherence_value l g p r).
 Proof.
   intros all gp. unfold coherence_value. destruct (agree g); [exact gp|]. destruct (composite l r) as [c|] eqn:e; [|exact gp].
-  apply good_fit; [exact gp|]. now apply composite_good in e.
+  apply good_fit; [exact gp|]. now apply eval_good in e.
 Qed.
 
 (* ** Evaluation *)
 Section Evaluation.
 (* The names of the coherence rule: [Some true] for the first form, [Some false] for the second *)
 Context {K : Type} (rule_name : K -> option bool).
-Fixpoint dims (D : Ctx K) : list nat := match D with empty => [] | extend D A => dims D ++ [dim A] end.
 Definition closure := sphere -> value.
 Fixpoint ty_value (A : Ty K) (r : env) : sphere := match A with
   | star => []

@@ -117,7 +117,7 @@ conditions = [
 
 [[rule]]
 name = "GRPD-intro-rel"
-read = "7edf70d4f05c"
+read = "7d5976abadd1"
 proof = "notes/object-marks-as-data.md"
 proves = "- **Without (GLB) it is derived.** Substitute X := V, α := u_V"
 conditions = [

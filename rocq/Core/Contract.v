@@ -1,13 +1,16 @@
 (* The coherence rule over contexts with invertible cells, and the operation (eqv)
-   (spec chapter 3 §3.2, sheet §4, notes/invertible-cells-by-coherence.md). They
-   replace refl, ind and path of Core/Cells.v, which stay until definitions and
-   the duality are done for these rows.
+   (spec chapter 3 §3.2, sheet §4, notes/invertible-cells-by-coherence.md).
 
    A cell c : u ≡ y of a context Δ, with y a variable that u does not mention, is
    contracted by y := u, c := refl_u. What is left is a context Γ₀ and a
    substitution κ from Γ₀ to Δ. If Γ₀ is a pasting context and CaTT's condition
    accepts A[κ] over it, then coh_{Δ,A} is a term of type A over Δ. For
    A = (t ≡ u) only the coherence case counts.
+
+   Only the variables written in u are looked at. The types of u's variables may
+   mention y as well. Then κ is not a substitution, and the premise refuses it.
+   What is left keeps the order of Δ, and Γ₀ has to be a pasting context in that
+   order.
 
    It is a former. The index has Δ with a label on each cell to contract, A, and
    the result of the contraction. The row computes the contraction again and

@@ -1,7 +1,7 @@
 (* Core/Contract.v on the examples of notes/invertible-cells-by-coherence.md §3,
    with the Gray side condition in place of CaTT's condition on variables. *)
 From Stdlib Require Import Arith.PeanoNat Bool.Bool Lists.List Lia.
-From CaTTExp Require Import Core.Syntax Core.Typing Core.Subst Core.Cells Core.Side Core.Contract Core.ContractInduction.
+From CaTTExp Require Import Core.Syntax Core.Typing Core.Subst Core.Cells Core.CellsTyped Core.Side Core.Contract Core.ContractInduction Core.ContractInverse.
 Import ListNotations.
 
 (* The coherence rule and heads about which nothing is known but their arity and type *)
@@ -112,6 +112,24 @@ Example two_cells_not_joined : refused (ctx [star; star; e (v 0) (v 1); e (v 0) 
 Example inverse_data_stays : refused Inv (e (v 0) (v 1)) = true. Proof. vm_compute. reflexivity. Qed.
 Example no_move_backwards : refused Mv (o (v 1) (v 3)) = true. Proof. vm_compute. reflexivity. Qed.
 
+(* The second form: the inverse through the pattern y ≡ x over (x, y, c) itself, and
+   f : x → z moved along c : x ≡ y through the pattern x → z over (x, z, f), with
+   the comparison cells. *)
+Definition point_sub := args [v 0; v 0; rf star (v 0)].
+Definition through co := via rule_ co C1 (labels_for (refl_ rule_) C1) (e (v 1) (v 0)) C1 (e (v 1) (v 0)) point_sub.
+Example second_form : in_ C1 (through false (ids 3)) (e (v 1) (v 0)) = true. Proof. vm_compute. reflexivity. Qed.
+Example second_form_value : in_ (ctx [star]) (through true (ids 1)) (eqv (e (v 0) (v 0)) (through false point_sub) (inverse (v 0) (v 0) (rf star (v 0)))) = true.
+Proof. vm_compute. reflexivity. Qed.
+Definition moved P B r := via rule_ false Mv (labels_for (refl_ rule_) Mv) (o (v 3) (v 1)) P B r (ids 5).
+Example second_form_moves : in_ Mv (moved F1 H (ids 3)) (o (v 3) (v 1)) = true. Proof. vm_compute. reflexivity. Qed.
+(* Refused: 1_x : x → x over a point, taken at z and at x. The type has to be x → z. *)
+Example wrong_instance : map (fun i => in_ Mv (moved (ctx [star]) (o (v 0) (v 0)) (args [v i])) (o (v 3) (v 1))) [0; 1] = [false; false]. Proof. vm_compute. reflexivity. Qed.
+(* The order of the context is kept: x, z, h, y, f, g, c : f ; g ≡ h leaves x, z, y, f, g,
+   which is not in the order of a pasting context. With h after g it is. *)
+Example order_kept : (refused (ctx [star; star; H; star; o (v 0) (v 3); o (v 3) (v 1); eqv H (comp (v 0) (v 3) (v 1) (v 4) (v 5)) (v 2)]) (o (v 0) (v 1)),
+  accepted (ctx [star; star; o (v 0) (v 1); star; o (v 1) (v 3); o (v 0) (v 3); eqv (o (v 0) (v 3)) (comp (v 0) (v 1) (v 3) (v 2) (v 4)) (v 5)]) (o (v 0) (v 3))) = (true, true).
+Proof. vm_compute. reflexivity. Qed.
+
 (* The two closed facts that induction needs of a shape (Core/ContractInduction.v),
    up to dimension 6, over any heads *)
 Definition shape_checks hs m k : bool := let A := shape (K := name) m k in let has t B := checks name (table_with hs) 60 (disk A) t B in
@@ -150,3 +168,11 @@ Context (P : Ctx name) (B : Ty name) (a : Tm name) (A : Ty name) (wP : ok_ctx na
 Definition induction := ind_ok rule_ S (fun _ _ => eq_refl) name_eqb_refl P B a A wP cB dB da cA sA dA (fst (shape_of P B cB dB sB6)) (snd (shape_of _ A cA dA sA6) sA).
 Definition induction_at_base := ind_at_base rule_ S (fun _ _ => eq_refl) name_eqb_refl P B a A wP cB dB da cA sA dA (fst (shape_of P B cB dB sB6)) (snd (shape_of _ A cA dA sA6) sA).
 End Six.
+(* |c| and (eqv), at types of dimension up to 6, over any heads *)
+Section Inverses.
+Context (hs : list (Ctx name * Ty name)) (G : Ctx name) (A : Ty name) (shape : has_arrows A = true) (dA : ok_ty name (table_with hs) G A) (small : dim A <= 6).
+Definition arrow_of_cell a b c wfG := arrow_ok rule_ (table_with hs) (fun _ _ => eq_refl) name_eqb_refl G A a b c (fst (shape_of hs G A (arrows_cells A shape) dA small)) wfG shape dA.
+Definition cell_of_inverse a b t s s' l r := eqv_of_ok rule_ (table_with hs) (fun _ _ => eq_refl) name_eqb_refl unit_shape then_shape G A a b t s s' l r shape dA.
+Definition arrow_of_inverse a b t s s' l r da db dt ds ds' dl dr := eqv_arrow_ok rule_ (table_with hs) (fun _ _ => eq_refl) name_eqb_refl unit_shape then_shape G A a b t s s' l r shape dA
+  da db dt ds ds' dl dr (fst (shape_of hs G A (arrows_cells A shape) dA small)).
+End Inverses.

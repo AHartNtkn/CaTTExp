@@ -25,6 +25,8 @@ Proof.
   - intros A p. destruct (proper_code A p) as [[m k] [g _]]. apply (shape_facts cell T A). rewrite g. apply refl_every; auto.
   - intros A p star_. destruct (proper_code A p) as [[m k] [g [e _]]]. cbn [fst snd] in *. apply (shape_facts cell T A). rewrite g. apply pattern_every; auto. rewrite <- e. now destruct A.
   - intros A p. destruct (proper_code A p) as [[m k] [g _]]. cbn [fst snd] in *. destruct (generic_shape A) as [_ [ep _]]. pose proof (shape_ok T m k) as h. rewrite <- g, ep in h. exact h.
+  - intros A u ix s p e. destruct (proper_code A p) as [[m k] [g [d _]]]. cbn [fst snd] in *. 
+    destruct (refl_glob cell A m k u ix s g ltac:(rewrite <- (proj1 (proj2 (generic_shape A))), g; reflexivity) d e) as (D & A' & A0 & keep & -> & h). exact h.
 Qed.
 End Shapes.
 

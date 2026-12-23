@@ -166,8 +166,17 @@ python3 bench/gen.py bench/gen                        # generate the scaling ben
   ≡ r at c = [p, q, r], where c[x] puts υ(x) in the slot of I and
   `mv(m, k_a, k_b)` moves a cell m : a → b along k_a : a ≡ a′, k_b : b ≡ b′
   (one coherence). `ArrUnit{ p | q, r | [c k0 k1 ki => C] | c′, κ₀, κ₁, κᵢ |
-  p_C }` and `ArrUnitB{…}` are its (unit) and (unit-β). Not yet: j ≥ 1
-  (vignette 64).
+  p_C }` and `ArrUnitB{…}` are its (unit) and (unit-β). The residual case:
+  for σ : (A, W⃗ ▸ C), [σ] is `cutc(l; σ)` : (W⃗ ▸ A\C), `rescell(l; σ)` :
+  [σ] ; υ ≡ σ, and `ResUnit{ σ | l | [f k => C] | f′, κ | p_C }` and
+  `ResUnitB{…}` contract (f, κ : f ; υ ≡ σ) to [σ]; row `r` is C/A. At
+  j = 1, `dlift(s, t, p, q, r)` : s → t for s, t : (X⃗, I, Y⃗ ▸ A), p :
+  s[0] → t[0], q : s[1] → t[1], r : ∂ᵢ(s, t; p, q), where ∂ᵢ is
+  s[i] ; q → p ; t[i] for the cell before I and the reverse for the cell
+  after it (the interchanger does the later shape first). `dmove(s, t, p,
+  q, r; c, κ₀, κ₁)` is c[i] moved along κ₀, κ₁, one coherence over the
+  generic cylinder checked by the rule; `dlifti` and (unit) use it. Not
+  yet: j ≥ 2 (vignettes 64–66).
 - **Gaps (rebuild item 3, sheet §5).** `s ->[g] t` is an arrow between
   multimaps with n inputs in gap g < n, after the first g inputs; `s -> t`
   (or `->[n]`) is the last gap. A planar tree's vertex puts its shape in

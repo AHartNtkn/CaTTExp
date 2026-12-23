@@ -249,6 +249,12 @@ Proof.
   f_equal; [lia|]. destruct l as [|n l]; [reflexivity|]. exact (last_any l n b a).
 Qed.
 
+Lemma descents_steps l i a rest : steps a l -> descents i a (l ++ rest) = descents (i + length l) (last l a) rest.
+Proof.
+  revert i a. induction l as [|b l IH]; intros i a; cbn [steps app descents length]; [now rewrite Nat.add_0_r|]. intros [le s]. rewrite (proj2 (Nat.ltb_ge _ _)) by lia. rewrite IH by exact s.
+  f_equal; [lia|]. destruct l as [|n l]; [reflexivity|]. exact (last_any l n b a).
+Qed.
+
 Section Shapes.
 Context {K : Type} (m : nat).
 Lemma dim_globe name n : dim (globe (K := K) m name n) = n.
@@ -267,24 +273,37 @@ Proof.
   - change (l ++ [n; S n]) with (l ++ [n] ++ [S n]). rewrite app_assoc. apply last_snoc.
   - rewrite length_app. cbn. lia.
 Qed.
-Lemma dims_glued k p n : exists l, dims (glued_from (K := K) m k p (S n)) = dims (disk (K := K) m p) ++ k :: l.
+Lemma dims_glued k p n : exists l, dims (glued_from (K := K) m k p (S n)) = dims (disk (K := K) m p) ++ k :: l /\ steps k l /\ last l k = k + S n /\ length l = 2 * n + 1.
 Proof.
-  induction n as [|n [l e]].
-  - exists [S k]. cbn [glued_from dims]. rewrite !dim_globe, Nat.add_0_r, <- app_assoc. reflexivity.
+  induction n as [|n (l & e & s & t & size)].
+  - exists [S k]. cbn [glued_from dims]. rewrite !dim_globe, Nat.add_0_r, <- app_assoc. cbn. repeat split; lia.
   - exists (l ++ [k + S n; S (k + S n)]). change (glued_from (K := K) m k p (S (S n))) with (extend (extend (glued_from (K := K) m k p (S n)) (globe m (right k p) (k + S n))) (globe m (right k p) (S (k + S n)))).
-    cbn [dims]. rewrite e, !dim_globe, <- !app_assoc. reflexivity.
+    cbn [dims]. rewrite e, !dim_globe, <- !app_assoc. split; [reflexivity|]. change (l ++ [k + S n; S (k + S n)]) with (l ++ [k + S n] ++ [S (k + S n)]). rewrite app_assoc. repeat split.
+    + apply steps_snoc; [apply steps_snoc; [exact s|lia]|]. rewrite last_snoc. lia.
+    + rewrite last_snoc. lia.
+    + rewrite !length_app. cbn. lia.
 Qed.
 Lemma shape_disk n : shape (dims (disk (K := K) m n)) = None.
 Proof. destruct (dims_disk n) as (l & e & s & _). rewrite e. cbn [shape]. rewrite <- (app_nil_r l), descent_steps by exact s. reflexivity. Qed.
 Lemma shape_glued k p q : k < p -> k < q -> shape (dims (glued (K := K) m k p q)) = Some (2 * p, k).
 Proof.
-  intros lt lt'. unfold glued. destruct (q - k) as [|n] eqn:d; [lia|]. destruct (dims_glued k p n) as [l' e]. rewrite e. destruct (dims_disk p) as (l & e' & s & t & size). rewrite e'. cbn [app shape].
+  intros lt lt'. unfold glued. destruct (q - k) as [|n] eqn:d; [lia|]. destruct (dims_glued k p n) as (l' & e & _). rewrite e. destruct (dims_disk p) as (l & e' & s & t & size). rewrite e'. cbn [app shape].
   rewrite descent_steps, t, size by exact s. cbn [descent]. now rewrite (proj2 (Nat.ltb_lt _ _) lt).
+Qed.
+Lemma tree_disk n : tree_of (dims (disk (K := K) m n)) = Leaf (2 * n).
+Proof.
+  destruct (dims_disk n) as (l & e & s & _ & size). rewrite e. cbn [tree_of]. rewrite <- (app_nil_r l), descents_steps by exact s. cbn. now rewrite app_nil_r, size.
+Qed.
+Lemma tree_glued k p q : k < p -> k < q -> tree_of (dims (glued (K := K) m k p q)) = Join k (Leaf (2 * p)) (Leaf (2 * p + (2 * q - 2 * k))).
+Proof.
+  intros lt lt'. unfold glued. destruct (q - k) as [|n] eqn:d; [lia|]. destruct (dims_glued k p n) as (l' & e & s' & _ & size'). rewrite e. destruct (dims_disk p) as (l & e' & s & t & size). rewrite e'. cbn [app tree_of].
+  rewrite descents_steps, t, size by exact s. cbn [descents]. rewrite (proj2 (Nat.ltb_lt _ _) lt). rewrite <- (app_nil_r l'), descents_steps by exact s'. rewrite app_nil_r. cbn. f_equal. f_equal. rewrite length_app. cbn. lia.
 Qed.
 Lemma composite_tops k p q r x y : k < p -> k < q -> p = S k \/ q = S k -> tops k p q r x y -> composite (dims (glued (K := K) m k p q)) r = Some (join k x y).
 Proof.
-  intros lt lt' thin (dx & dy & nx & ny & me & h & gx & gy). unfold composite. destruct r as [|d r]; [discriminate|]. injection h as ->. rewrite shape_glued by assumption.
-  pose proof (proj2 nx) as e. rewrite dx in e. rewrite e. rewrite (proj2 (composableb_iff k x y)), (proj2 (meetb_iff k x y) me); [reflexivity|]. unfold composable. rewrite dx, dy. auto.
+  intros lt lt' thin (dx & dy & nx & ny & me & h & gx & gy). unfold composite. rewrite tree_glued by assumption. cbn [eval].
+  pose proof (proj2 nx) as e. rewrite dx in e. rewrite e. pose proof (proj2 ny) as e'. rewrite dy, right_high in e' by lia. rewrite e'.
+  rewrite (proj2 (composableb_iff k x y)), (proj2 (meetb_iff k x y) me); [reflexivity|]. unfold composable. rewrite dx, dy. auto.
 Qed.
 End Shapes.
 

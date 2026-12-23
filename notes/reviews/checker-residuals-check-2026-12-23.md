@@ -34,3 +34,14 @@ The sheet has only the ≡ cell. So `cute` should become the definition |rescell
 |---|---|
 | C-1: cute := \|rescell\|, and retire its label | "Build a runnable kernel checker and dogfood proofs" |
 | evl, evr and cutc as instances of the last structure A\C (item 4) | the same |
+
+## Addendum: C-1 closed (PR 3925)
+
+PR 3925 makes `cute(l|r; σ)` elaborate to abs(rescell(row; σ)), and the kernel refuses a primitive CutE at rows l and r. The inv label stays at the pair and unit rows, which are not the sheet's residuals.
+
+What I checked:
+- The diff.
+- Every vignette passes on the PR head, including `inv_l(cute(l; b))` in vignette 15.
+- `cute(l; s)` now has the type of |rescell(l; s)|.
+
+C-1 is closed.

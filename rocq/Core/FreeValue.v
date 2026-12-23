@@ -1,11 +1,12 @@
 (* The equality of V_∞ in clause (i′) of ≈, and that it respects values.
 
-   V_∞G is the free algebra on a directed computad G in which (A), (U), (D₀) and (ii) hold
-   (notes/surface-faithfulness.md §3.1). A computad is a context of CaTT, that is, of the table
+   V_∞G is the free algebra on a directed computad G in which (A), (U), (D₀) and (ii) hold,
+   and unbiased composites over linear pasting contexts are words (notes/surface-faithfulness.md §3.1, §1). A computad is a context of CaTT, that is, of the table
    [pure] with no formers, with no entry of type ≡. The cells of V_∞G are the terms over G, up to the
    least typed congruence that contains
    - (A), (U) and (D₀) between words over the variables of a computad, at every substitution ([free_word]);
    - (ii): a coherence u → v is 1 if u and v are equal in V_∞ over its context ([free_unit]).
+   - an unbiased composite over a linear pasting context is its word of binary composites ([free_linear]).
    (ii) uses the equality that is being defined, so that is built in steps ([free_level]). A term may be typed
    by conversion along the equality, as in T_≈. [free_value G l r] says that l and r are equal in V_∞G.
 
@@ -19,7 +20,8 @@
 From Stdlib Require Import Arith.PeanoNat Bool.Bool Lists.List Lia.
 From CaTTExp Require Import Core.Syntax Core.Typing Core.Subst Core.Words Core.SurfaceTheory Core.Contract Core.ArrowLaws Core.SortedWords Core.SurfaceClauses.
 From CaTTExp Require Import Core.ContractDeep Core.ContractOrder Core.SurfaceValue Core.SurfaceSound Core.SurfaceFaithful.
-From CaTTExp Require Core.SurfaceWords.
+From CaTTExp Require Core.SurfaceWords Core.SortedTyped Core.SortedComposites Core.SurfaceLinear.
+From CaTTExp Require Import Core.CellsTyped Core.PastingTree Core.ContractInverse.
 Import ListNotations.
 Module W := Core.Words.
 
@@ -30,12 +32,19 @@ Definition pure : table K := {| term_rows := fun _ _ => None; same_name := same_
   pasting := pasting K T; coherence_case := coherence_case K T; operation_case := operation_case K T; width := width K T; width_subst := width_subst K T |}.
 Local Abbreviation none := (fun (_ : K) (_ _ : Data K) => False).
 
+(* The word of a linear pasting context (S135), as [tree_word], but with the composites of CaTT *)
+Fixpoint plain_word (D : Ctx K) (t : tree) : @cell K := match t with
+  | Leaf i => (match lookup D i with Some A => A | None => star end, var i) | Join k a b => comp k (plain_word D a) (plain_word D b) end.
+
 (* ** The equality of V_∞ *)
 Inductive free_clauses (P : Tm K -> Tm K -> Prop) : Tm K -> Tm K -> Prop :=
 | free_word G c d s : pure_ctx G = true -> inhabited (sf_ctx K pure P none G) -> equal_over K (typed_with K pure none P) G c d -> sub_len s = len G ->
     free_clauses P (subst_tm (snd c) s) (subst_tm (snd d) s)
 | free_unit D A l r s : inhabited (ok_tm K pure D (coh D (arr A l r) (ids (len D))) (arr A l r)) -> approx K pure P none D A l r -> sub_len s = len D ->
-    free_clauses P (coh D (arr A l r) s) (subst_tm (snd (one (A, l))) s).
+    free_clauses P (coh D (arr A l r) s) (subst_tm (snd (one (A, l))) s)
+| free_linear D A s : pure_ctx D = true -> linear D = true -> inhabited (ok_ctx K pure D) -> inhabited (ok_tm K pure D (coh D A (ids (len D))) A) ->
+    typed_with K pure none P D (snd (plain_word D (tree_of (dims D)))) (fst (plain_word D (tree_of (dims D)))) -> typed_with K pure none P D (snd (plain_word D (tree_of (dims D)))) A ->
+    sub_len s = len D -> free_clauses P (coh D A s) (subst_tm (snd (plain_word D (tree_of (dims D)))) s).
 Fixpoint free_level n : Tm K -> Tm K -> Prop := match n with 0 => fun _ _ => False | S n => free_clauses (free_level n) end.
 Definition free_value (G : Ctx K) (l r : Tm K) : Prop := pure_ctx G = true /\ inhabited (ok_ctx K pure G) /\ exists n A, approx K pure (free_level n) none G A l r.
 
@@ -75,12 +84,33 @@ Qed.
 End Into.
 Context (comparable : K -> Data K -> Data K -> Prop) (rule : coh_name -> K).
 Local Abbreviation nothing := (fun (_ : Ctx K) (_ _ : Tm K) => False).
+(* A composite of the kernel form is the one of CaTT on cells of → types *)
+Lemma sort_arrows (A : Ty K) : all_arrows A = true -> sort A = S (dim A).
+Proof. destruct A as [|B a b [|g]|B a b]; [reflexivity|reflexivity|discriminate|discriminate]. Qed.
+Lemma join_comp k (c d : @cell K) : all_arrows (fst c) = true -> all_arrows (fst d) = true -> k < cdim c -> k < cdim d -> SortedWords.join rule k c d = comp k c d.
+Proof.
+  intros ac ad lt lt'. unfold SortedWords.join, comp. cbv zeta. rewrite !sort_arrows by assumption. change (dim (fst c)) with (cdim c). change (dim (fst d)) with (cdim d).
+  replace (if cdim c <? cdim d then S (cdim d) else S (cdim c)) with (S (Nat.max (cdim c) (cdim d))) by (destruct (Nat.ltb_spec (cdim c) (cdim d)); lia).
+  assert (e : SortedWords.glued_type rule (S (Nat.max (cdim c) (cdim d))) k (cdim c) (cdim d) = Core.Words.glued_type k (cdim c) (cdim d)).
+  { unfold SortedWords.glued_type, Core.Words.glued_type. rewrite (SortedTyped.raised_composite rule) by (auto; lia). apply (SortedComposites.lift_composite rule); auto; lia. }
+  f_equal; [now rewrite e|]. unfold SortedWords.composite, SortedWords.head. rewrite e, (proj2 (Nat.leb_gt _ _)) by lia. f_equal. rewrite (SortedTyped.raised_glued rule). apply (SortedComposites.lift_glued rule); auto; lia.
+Qed.
+Lemma tree_plain D t : pure_ctx D = true -> thin (dims D) t = true -> tree_word K rule D t = plain_word D t /\ all_arrows (fst (plain_word D t)) = true.
+Proof.
+  intros pD. induction t as [i|k a IHa b IHb]; intros th.
+  - split; [reflexivity|]. cbn. destruct (lookup D i) as [A|] eqn:e; [|reflexivity]. pose proof (pure_lookup D i A pD e) as pA. clear e. induction A as [|B IH u v g|B IH u v]; [reflexivity| |discriminate]. destruct g; [|discriminate]. cbn in pA |- *. apply andb_true_iff in pA as [pB _]. auto.
+  - cbn [thin] in th. rewrite !andb_true_iff, !Nat.ltb_lt in th. destruct th as ((ta & tb) & la & lb & _). destruct (IHa ta) as [ea aa], (IHb tb) as [eb ab]. cbn [tree_word plain_word]. split; [|apply comp_arrows].
+    rewrite ea, eb. apply join_comp; auto; [rewrite <- ea|rewrite <- eb]; now rewrite (SurfaceLinear.tree_dim rule).
+Qed.
 Lemma free_level_into same_value n t u : free_level n t u -> level K T comparable same_value rule n t u.
 Proof.
-  revert t u. induction n as [|n IH]; intros t u; [intros []|]. intros [G c d s _ [g] e size|D A l r s [x] e size].
+  revert t u. induction n as [|n IH]; intros t u; [intros []|]. intros [G c d s _ [g] e size|D A l r s [x] e size|D A s pD lin [g] [x] [w] [w'] size].
   - apply (clause_word K T same_value rule _ _ _ G); [constructor; revert g; now apply wider_ctx| |exact size].
     revert e. apply word_eq_mono. intros y [c' [-> [h]]]. exists c'. split; [reflexivity|]. constructor. revert h. now apply wider_tm.
   - apply clause_unit; [constructor; now apply pure_ok_tm| |exact size]. revert e. now apply approx_wider.
+  - assert (th : thin (dims D) (tree_of (dims D)) = true) by (unfold linear in lin; now apply andb_true_iff in lin).
+    destruct (tree_plain D _ pD th) as [e _]. rewrite <- e in *. replace (coh D A s) with (subst_tm (coh D A (ids (len D))) s) by (cbn; now rewrite <- size, compose_ids).
+    apply (clause_linear K T same_value rule _ _ _ D A); auto; [constructor; now apply pure_ok_ctx|now left|constructor; now apply pure_ok_tm|constructor; revert w; now apply wider_tm|constructor; revert w'; now apply wider_tm].
 Qed.
 Theorem free_related G l r : free_value G l r -> exists A, approx K T (surface K T comparable nothing rule) comparable G A l r.
 Proof. intros (_ & _ & n & A & a). exists A. revert a. apply approx_wider. intros t u h. exists n. now apply free_level_into. Qed.

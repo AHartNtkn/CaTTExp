@@ -1,0 +1,18 @@
+-- Vignette 66: the canonicity evaluator on ℕ with recursion
+-- (notes/canonicity-algorithm.md §2.3, the clause for rec, on the formers
+-- of sheet §6). Run with `kcheck --canon`: each closed point gets a value
+-- υ_z ; υ_s ; … ; υ_s (or the image of one under a lift) and a witness
+-- t ≡ value that the kernel checks. The β step at an entry e is the
+-- sheet's cell [σ]_e after the determination cell p⟨h⟩ ≡ p ; h_X, itself
+-- an instance of (nat) (canon/first.rs).
+import "prelude.ktt"
+
+let top := Lim{ | }
+let N := First{ (X : *) (z : top -> X) (s : X -> X) }
+let zero := ups(N; z)
+let succ := ups(N; s)
+check "a numeral, reassociated" : top -> N := comp(zero, comp(succ, succ))
+check "double, by recursion, at 0" : top -> N := comp(zero, liftS(N; N, zero, comp(succ, succ); X))
+check "double, by recursion, at 2" : top -> N := comp(comp(comp(zero, succ), succ), liftS(N; N, zero, comp(succ, succ); X))
+check "the recursor into any A, at 3" (A : *) (a : top -> A) (f : A -> A) : top -> A := comp(comp(comp(comp(zero, succ), succ), succ), liftS(N; A, a, f; X))
+check "recursion twice: double of double of 1" : top -> N := comp(comp(comp(zero, succ), liftS(N; N, zero, comp(succ, succ); X)), liftS(N; N, zero, comp(succ, succ); X))

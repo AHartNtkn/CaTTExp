@@ -447,11 +447,11 @@ Proved from (DESC), (DESC-maps) (above, so from (effective)), the telescope of �
 - **Colimits of fibrations over one base, fibre by fibre:** Proposition B (finite labelled diagrams), B′ (localisation, (LOC-fib)) and the pointwise Kan extension of families (`notes/lost-results-still-wanted.md` §2; read in `notes/reviews/colimits-fibre-by-fibre-check-2026-12-23.md`, with precisions C-1 to C-6).
 - **Gaps:** Lemma A1 at every position and the source clause with the groupoid on the right (`notes/groupoid-on-the-right.md`).
 
-### Not derived (open, ledger S108)
+### Not on the sheet, and not needed by a wanted result (S108, closed)
 
 No rule or derivation may use these.
 - **Not wanted:** tests at a generic point ⊤ → W ((GLB), (EQ-pt), (INV-pt), Lemma GM, Theorem C); Lemmas D⁺, D⁻. Over the core, (EQ-pt) is (E′), and (INV-pt) follows from it (§6).
-- **Gaps:** the target clause, use_k at every gap for k ≥ 2 (S108 (d)).
+- **Not needed by any wanted result:** the graded target clause of `mix`, and use_k at a gap that is not the last for k ≥ 2 (a derivation of the second, unread: `notes/groupoid-on-the-right.md` §9).
 
 ### First and last structures (ch. 9 §9.3, `notes/ad-hoc-primitives.md` §2.3)
 

@@ -92,7 +92,9 @@ By standard 1 that is no reason against the schema. By standard 14 the schema is
 | A reading of Lemma R | **read**, `reviews/lemma-r-mirror-disks-check-2026-12-23.md`: open at Lemma G (Hom^◁ of Hom^▷ is Hom^▷ of Hom^◁, ends exchanged), used in the construction and in κ. Both routes are tried in §8 |
 | Decide how (cells) and (img) are stated: at both sides, as §8 recommends | "Make the kernel uniform in CaTT style", or whoever the coordinator names |
 | Lemma G, which would show that the two sides of (cells) and (img) are equivalent (§8.1) | this thread, open. No route is known |
-| Whether (swap) (§9.3) should be adopted, against the schema of §8.3 | "Make the kernel uniform in CaTT style" |
+| Whether (swap) (§9.3) should be adopted | low priority. The cubes made it unnecessary for closure, and the join does not need it (§11) |
+| Associativity of the join: the inverse of the comparison of §11 | "List wanted results from the literature" (row D12), with §11 as input |
+| Whether f^{op k} is a fibration in the kernel's sense (§12) | the reader of `opposites-and-stabilisation.md` |
 | The mirror of the coherence rule | **done**, `reviews/coherence-rule-mirror-check-2026-12-23.md` (read) |
 
 ## 6. After the reading: the source X.N, and the separating model again
@@ -263,3 +265,53 @@ The schema is the smaller change to the sheet. (swap) is the stronger result: it
 Here a family at ▷ over I is a functor E₀ → E₁, and (effective) at ◁ glues families at ◁ over the same square along the second factor. That is a finite question about one square, so it can be attacked by hand: either a derivation for this A, or a model that satisfies the kernel and fails it here. Neither is done. A derivation for A = I would not yet give the general case: (effective) is about a variable A, and families over a variable base are not determined by their restrictions to cubes.
 
 **Status.** The question stays open, owned by this thread. The next step is the square.
+
+## 11. Associativity of the join: is it the obstacle of Lemma G?
+
+*At the coordinator's request, for "List wanted results from the literature" (row D12; `remaining-literature-rows.md`, "the join is associative"). Argument level, unread.*
+
+**Answer.** It meets the same *step* as Lemma G, a cell that is not next to the free arrow it has to be unfolded along. But it is a different statement, and neither (swap) nor Lemma G gives it. One of the two comparison maps is derived here, by a connection. Its inverse is what is open. So no wanted result needs (swap) yet.
+
+**The two data.** By the residuals, a map out of (A ⋆ B) ⋆ C, and one out of A ⋆ (B ⋆ C), are maps a, b, c from A, B, C, multimaps n_AB : (A, I, B ▸ X), n_BC : (B, I′, C ▸ X), n_AC, and one multimap (A, I, B, I′, C ▸ X). The input lists are the same. Only the faces differ.
+
+| face | (A ⋆ B) ⋆ C, pattern 1 | A ⋆ (B ⋆ C), pattern 2 |
+|---|---|---|
+| i = 0 | n_AC, constant in B | a, constant in B, I′, C |
+| i = 1 | n_BC, constant in A | n_BC, constant in A |
+| i′ = 0 | n_AB, constant in C | n_AB, constant in C |
+| i′ = 1 | c, constant in A, I, B | n_AC, constant in B |
+
+**Unfolding at I.** (arrow) at j = 0, with the later inputs (B, I′, C), turns the 5-ary multimap into its two ends and a cell in the gap after A, between multimaps (A, B, I′, C ▸ X):
+- pattern 1: r : n_AC → n_BC, with r at i′ = 0 equal to n_AB and r at i′ = 1 the identity of c;
+- pattern 2: r′ : a → n_BC, with r′ at i′ = 0 equal to n_AB and r′ at i′ = 1 equal to n_AC.
+
+To go on, one would unfold r along I′. But r is in the gap after A and I′ stands after B, so they are not neighbours. That is the step of §9.1, and in this sense the obstacle is the same.
+
+**Why (swap) and Lemma G do not give it.**
+- Neither exchanges anything here. The input list stays (A, I, B, I′, C). What changes is which faces are collapsed, a reparametrisation of the two arrows, not a transposition.
+- (swap) needs the ends of both arrows constant in *all* other inputs. The join's faces forget only some inputs: n_AC at i = 0 still depends on A, I′ and C.
+- In Cat_ω, associativity of the join needs no reversal of cells: the join of Steiner complexes is strictly associative (Ara–Maltsiniotis). Lemma G does, since it is proved by °. So the two are different facts, and a rule for one is not a rule for the other.
+
+**One comparison is derived, by a connection.** Let Γ : (I, I′ ▸ I′) be the map of the square with Γ(0, i′) = 0, Γ(1, i′) = i′, Γ(i, 0) = 0 and Γ(i, 1) = i, and with the identity cell. It exists by (arrow): its edges are given, and the cell between the two paths, both equal to i, is the identity. Put ρ := n_AC ∘ (A, Γ, C), a cell a → n_AC in the gap after A between multimaps (A, I′, C ▸ X). Its faces are: at i′ = 0 the identity of a, and at i′ = 1 n_AC itself.
+
+    r ↦ r′ := (ρ whiskered by B) · r
+
+This is a composite of two cells in the same gap, so the coherence rule gives it, and it is natural in B because B is only whiskered. Its faces are: at i′ = 0, 1 · n_AB = n_AB, and at i′ = 1, n_AC · 1 = n_AC. So it is a pattern-2 datum. By Yoneda this gives a map A ⋆ (B ⋆ C) → (A ⋆ B) ⋆ C under A, B and C, for all A, B, C.
+
+**What is open: its inverse.** The inverse would reparametrise r′ by the other connection, (i, i′) ↦ (max(i, i′), i′). That mixes I and I′ across B, which no rule does. Equivalently, every r′ out of a factors uniquely as ρ · r, a lifting property along I′ for a cell that is not next to I′. Two ways to try it:
+- *By homs.* Show the map invertible by (cubes) or by homs, with the homs of a join. Those are derived for cellular B (`descent-in-any-gap.md` §3), so this would give associativity for cellular B. For a variable B the homs of the join need the gap rule, which is open.
+- *By a rule.* A rule that unfolds a cell along a free arrow across an input would give both this and Lemma G. §9.1 shows that it has no form as one cell. A form as a lifting property, "ρ is cocartesian for the restriction to the faces of I′", would be the thing to state. It is not written.
+
+**Cubes.** They remove nothing here. They work for (cells) because no face is collapsed, so the exchange is associativity of ⊗. The join is defined by its collapses, and the two bracketings differ only in them.
+
+**Consequence for §9.4.** Associativity of the join is not a use of (swap). A rule that would give it is the lifting property just described, and it would also give Lemma G. If that rule is stated, (swap) should be judged as a case of it.
+
+## 12. The opposites of `opposites-and-stabilisation.md`
+
+*At the coordinator's request. That note (PR 3778, unread) gives C^{op k}, the cells of one dimension k reversed, for every external k. Argument level, unread.*
+
+1. **Lemma G, (swap) and the join.** Lemma G is proved in Cat_ω with V°, which reverses *every* dimension ≥ 1 of a variable V. The note's Theorem 2 gives one dimension at a time, and says that the induction does not end for an infinite set of dimensions. So it does not give V° for a variable V, and not Lemma G. For V of bounded dimension n, V° would be op 1 ∘ … ∘ op n. But Lemma G also needs Σ_L V ≅ Σ_R(V°), a statement about ⊗, and Theorem 2 says nothing about how op k meets ⊗. The join (§11) needs no reversal at all.
+2. **(effective) at ▷ from ◁ by opposites.** The sides are exchanged by co, which reverses every even dimension. That is an infinite set, so Theorem 2 does not give it. Even for objects of bounded dimension it would need (A ⊗ B)^co ≅ B^co ⊗ A^co. Ara–Maltsiniotis show that, of the dualities of ω-categories, only the identity, op, co and ° are compatible with the Gray tensor. So a single op k, for k ≥ 2, does not meet ⊗ well, and a finite product of them meets it only up to the dimension where it agrees with co. Also, A ⊗ I has dimension one more than A, so a bound does not survive the cylinder. So this does not give (effective) at ▷ for ω-categories, and the kernel still needs both sides as stated.
+3. **Circularity.** The construction uses Theorems C and D of `segal-families-by-modules.md` and `directed-classifier.md`. Both use (effective) for cocartesian families at ◁ (and (img)). So using opposites to get ▷ would not be circular. It just does not reach far enough.
+
+**A point for the reader of that note.** Theorem 2 says that f^{op k} is a fibration of the same variance as f, for k ≥ 2, and checks this on homs, arrow by arrow. The kernel's Fib asks the cocartesian condition for whole objects W of arrows and their cells, and that condition is stated with cells in a gap, so it involves ⊗. Since op k, for k ≥ 2 and not part of co, is not compatible with ⊗, the check on homs may not give Fib in the kernel's sense, and the side of the result should be stated. I have not decided whether the claim holds.

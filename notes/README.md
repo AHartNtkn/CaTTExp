@@ -24,6 +24,8 @@ Read in this order. The first five are the present rules and what follows from t
 8. [directed-classifier.md](directed-classifier.md): from a family of ω-categories, the object whose homs are the functors between the fibres, and what it classifies, against the present rules (E28; checked).
 9. [equivalences-without-directed-descent.md](equivalences-without-directed-descent.md): full faithfulness and maps of fibrations tested on objects, and which wanted rows still need directed descent (S115, S109; read).
 
+- [truncated-families-glue.md](truncated-families-glue.md): (DESC-tr) is derived (Theorem 4), and gluing preserves truncation, over every base at ≡ and over the cylinder (S108; unread).
+
 *Earlier forms and steps, kept for their citations.* Each opens with a line that names what replaced it.
 - [universality-from-last-structures.md](universality-from-last-structures.md): (universal) at ≡ from last structures with an entry N ×_P X. It is row 1 of `descent-is-effectivity.md` §0 (S115; read).
 - [universal-from-descent.md](universal-from-descent.md): (universal) at → from (DESC) and (DESC-maps) by one encode–decode; Lemma 2 step 1 is the proof of (lax-sq), S113 (read).

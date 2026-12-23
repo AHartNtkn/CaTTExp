@@ -22,7 +22,7 @@
    followed by s; `comp` writes them in diagrammatic order.
 
    Higher k and n need entries of dimension 4 and more in a last signature,
-   which Core/Structures.v does not have. *)
+   which Core/Structures.v has since S133; writing them is S134. *)
 From Stdlib Require Import Arith.PeanoNat Bool.Bool Lists.List.
 From CaTTExp Require Import Core.Syntax Core.Typing Core.Cells Core.Contract Core.Brep Core.StructureNames Core.Structures.
 Import ListNotations.

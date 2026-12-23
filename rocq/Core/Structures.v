@@ -78,7 +78,8 @@
    f ; 1 ≡ 1 ; f (or a half of it, or refl), at a cell the component at c of
    the identity morphism (unit_cell_at, below). *)
 From Stdlib Require Import Arith.PeanoNat Bool.Bool Lists.List Lia.
-From CaTTExp Require Import Core.Syntax Core.Typing Core.Cells Core.Contract Core.Brep Core.StructureNames.
+From CaTTExp Require Import Core.Syntax Core.Typing Core.Cells Core.Contract Core.Brep.
+From CaTTExp Require Export Core.StructureNames.
 Import ListNotations.
 
 Section Structures.

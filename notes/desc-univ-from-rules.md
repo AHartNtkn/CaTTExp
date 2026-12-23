@@ -95,3 +95,26 @@ What is still missing is G-tot over B ⊗ I for constant ends. The map C → E e
 It gives no elimination of a variable object B into its cells. No kernel rule does: objects are eliminated only through universal properties (INIT, colimit terms) and the formers. So for a base that is a colimit *term*, C2 follows by §5 and §6.1–6.2. A variable B stays out of reach. The other uniform route I tried restates C2 rather than proving it. Transposing through Π_p, C2 says that Π_p carries Z's fibrewise-pseudo lax arrows to fibrewise lax arrows of Π_p Z over B. That is equivalent, but it is the same statement.
 
 So the uniform principle would be a rule of a new kind: cellular induction on objects. It does not fit the aesthetic (it is an elimination for the ambient, not for a type of the kernel). The cleaner options are (a) keep (DESC-univ) primitive, as set B does, or (b) a C2 rule stated over a variable base. Option (a) is what is adopted. The outbox question decides whether (b) can be derived from axioms stated without the kernel.
+
+### 6.4 The product-cosieve hom lemma (attempt, 2026-12-23)
+
+**Target.** Let K = Dᵏ⁻¹ and t : X₀ × K → X₁. Then Cone(t) = (X₀ × (⊤ ⋆^co K)) ⊔_{X₀ × K} X₁ → Dᵏ is cocartesian, with fibres X₀ and X₁ and transport t. Equivalently, by §6.2, the same holds for the constant-ends cylinder collage over K ⊗ I. With §6.1 and §5 this would give C2 over every finite base.
+
+**First, a dead end: the reduction goes round in a circle.** Cut Dᵏ⁻¹ ⊗ I into its top cell Dᵏ and the lower cylinders ∂Dᵏ⁻¹ ⊗ I ∪ Dᵏ⁻¹ ⊗ ∂I. Base change preserves this finite pushout (§5), so the total space over Dᵏ⁻¹ ⊗ I is the pushout of the total spaces over the pieces. The lower pieces are covered by induction. The top piece, though, is Dᵏ, which is the case we started from. So the lemma has to be proved over Dᵏ directly.
+
+**Reduction over Dᵏ.** By the representables and freeness of §16.9 (steps 1–3, which are not circular), the only thing left to prove is that Cone(t) has the homs of the fibration. Those homs are:
+- between objects over the same end, the products of the fibre homs with the base homs, which is clear for the two pieces;
+- from (e, apex) to x₁, the Grothendieck construction over K of δ ↦ X₁(t(e, δ), x₁), which is H3's comma K ×_{X₁} X₁/x₁.
+
+For the pushout along the cosieve X₀ × K ↪ X₀ × (⊤ ⋆^co K) this needs two things.
+- **(i) Collage homs.** A pushout A ⊔_{A₁} Y along a cosieve A₁ ⊂ A is the collage of the bimodule M(a, y) = ∫^{a₁ ∈ A₁} A(a, a₁) × Y(f a₁, y). This is an enriched coend in Cat_ω with ×, and there are no other new homs. This is the general cosieve-pushout hom lemma (S59) at a product cosieve.
+- **(ii) Lax co-Yoneda.** Here A(⟨e, apex⟩, ⟨e′, δ⟩) = X₀(e, e′) × W(δ), where W := Hom_{⊤ ⋆^co K}(apex, –)|_K. The variable e′ collapses by ordinary enriched Yoneda. What is left is ∫^δ W(δ) × X₁(t(e, δ), x₁). W is not representable: at K = D¹ it is pt → D¹, while K(s, –) is constant pt. Instead W is the weight for lax colimits over K, because ⊤ ⋆^co K is the lax cone. So the coend is the lax colimit of the presheaf, which is its Grothendieck construction. In the model this is the identification of lax colimits with unstraightening (Gepner–Heine, arXiv:2608.02592, §2.3). In the kernel it is a definition: (FIB-tr) and the lax cotensor give the lax weight.
+
+**Status.**
+- (ii) holds in house given (i).
+- (i) holds in the model, by the collage description of pushouts along cosieves (Loubaton arXiv:2406.05425 §4.2, as used in Ex. 4.2.3.12).
+- (i) is **not derivable** from the present kernel rules. No rule computes the homs of a pushout term. Colimit terms have only their universal property for maps *out*. This is the same obstruction as in §2, maps out of a glued total space, now seen on homs.
+
+So the finite case closes in house exactly when the kernel gets a collage-hom rule for pushouts along cosieves. Without that, finite bases stay with the outbox question (its Q3).
+
+**Possible rule (CS-hom).** For a pushout term along a cosieve, the hom from a to y is the coend term, as a cell-level comparison that is `inv`. It is a computation rule for one colimit shape, like (A1) and (C1′). Whether it fits the aesthetic, and whether it can be derived from (DESC₀) applied to the hom fibration (Lemma A over the collage), is the next step here.

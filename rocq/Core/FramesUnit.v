@@ -55,10 +55,10 @@ Definition AU s (X : Tm H) : Ty H := if first then arr star (U s) X else arr sta
 Definition frame_ix G g C : Data H := d_ctx E [] (d_ctx G [] (d_sub g (d_ty C d_nil))).
 Definition plain_ix C : Data H := d_ctx E [] (d_ty C d_nil).
 Definition unit_ : H := structure (mk_st s_unit first q 0). Definition unitb : H := structure (mk_st s_unit_beta first q 0).
-Lemma sig_E : signature first q E = true.
+Lemma sig_E : signature structure (same_head eq_name) first q E = true.
 Proof. unfold signature, E, q. cbn [len]. replace (S (len Γ) - len Γ) with 1 by lia. cbn [seq forallb lookup]. rewrite Nat.eqb_refl. cbn. rewrite andb_true_r. apply Nat.leb_le. lia. Qed.
 Lemma len_diff : S (len Γ) - len Γ = 1. Proof. lia. Qed.
-Lemma ucx_E : ucx structure rule first q sx E = extend E (AU (ids q) (var q)).
+Lemma ucx_E : ucx structure rule (same_head eq_name) first q sx E = extend E (AU (ids q) (var q)).
 Proof. unfold ucx, E, q. cbn [len]. rewrite len_diff. cbn [seq fold_left lookup]. rewrite Nat.eqb_refl. reflexivity. Qed.
 Lemma lift_E : lift_sub structure first q sx E = sub_extend (ids (S q)) (L (ids (S q))).
 Proof. unfold lift_sub, E, q. cbn [len]. rewrite len_diff. cbn [seq fold_left lookup]. rewrite Nat.eqb_refl. reflexivity. Qed.
@@ -72,7 +72,7 @@ Definition up := sub_extend g (var n).
 Definition AUg := AU g (var n).
 Lemma low_g : compose (ids q) up = g.
 Proof. unfold up. rewrite ids_past by lia. rewrite <- lg. apply compose_ids. Qed.
-Lemma ucx_over : instantiate G q g (ucx structure rule first q sx E) = extend P AUg.
+Lemma ucx_over : instantiate G q g (ucx structure rule (same_head eq_name) first q sx E) = extend P AUg.
 Proof.
   rewrite ucx_E, instantiate_snoc by (unfold E; cbn [len]; fold q; lia). unfold E at 1. rewrite instantiate_snoc by (unfold q; lia). rewrite instantiate_nothing by (unfold q; lia).
   cbn [subst_ty]. fold P. f_equal. rewrite AU_subst. unfold model, E, q. cbn [len]. rewrite len_diff. cbn [extend_sub subst_tm]. rewrite Nat.add_0_r. fold up. fold q. rewrite low_g.

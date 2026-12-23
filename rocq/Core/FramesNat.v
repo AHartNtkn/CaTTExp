@@ -34,7 +34,7 @@ Lemma stars_ok G m : ok_ctx H T G -> ok_ctx H T (stars G m).
 Proof. intros w. induction m; cbn [stars]; [exact w|]. constructor; [assumption|constructor]. Qed.
 Lemma stars_instantiate Γ G g m : instantiate G (len Γ) g (stars Γ m) = stars G m.
 Proof. induction m as [|m IH]; cbn [stars]; [now apply instantiate_nothing|]. rewrite instantiate_snoc by (rewrite stars_len; lia). now rewrite IH. Qed.
-Lemma stars_any G m : any_signature (len G) (stars G m) = true.
+Lemma stars_any G m : any_signature structure (same_head eq_name) true (len G) (stars G m) = true.
 Proof. unfold any_signature. rewrite stars_len. apply andb_true_iff. split; [apply Nat.leb_le; lia|]. apply forallb_forall. intros j inj. apply in_seq in inj. now rewrite stars_at by lia. Qed.
 
 (* Two copies of the carriers and the maps between them *)
@@ -43,11 +43,11 @@ Lemma maps_len E q j m : len (maps E q j m) = len E + m.
 Proof. induction m; cbn; lia. Qed.
 Lemma fold_stars G m (f : nat -> Ty H) : (forall k, k < m -> f (len G + k) = star) -> forall X, X = G -> fold_left (fun G k => extend G (f k)) (seq (len G) m) X = stars G m.
 Proof. intros h X ->. induction m as [|m IH]; [reflexivity|]. rewrite seq_S, fold_left_app. cbn [fold_left stars]. rewrite IH by (intros; apply h; lia). now rewrite h by lia. Qed.
-Lemma ncx_stars G m : ncx structure rule (len G) (stars G m) (len G + m) = maps (stars (stars G m) m) (len G) (len G + m) m.
+Lemma ncx_stars G m : ncx structure rule (same_head eq_name) (len G) (stars G m) (len G + m) = maps (stars (stars G m) m) (len G) (len G + m) m.
 Proof.
   unfold ncx. rewrite StructuresNatural.take_all by (rewrite stars_len; lia). replace (len G + m - len G) with m by lia.
   replace (instantiate (stars G m) (len G) (ids (len G)) (stars G m)) with (stars (stars G m) m) by (symmetry; apply stars_instantiate).
-  assert (h : forall k, k <= m -> fold_left (fun X i => extend X (mor_ty structure rule (len G) (stars G m) (len G + m) i)) (seq (len G) k) (stars (stars G m) m) = maps (stars (stars G m) m) (len G) (len G + m) k); [|now apply h].
+  assert (h : forall k, k <= m -> fold_left (fun X i => extend X (mor_ty structure rule (same_head eq_name) (len G) (stars G m) (len G + m) i)) (seq (len G) k) (stars (stars G m) m) = maps (stars (stars G m) m) (len G) (len G + m) k); [|now apply h].
   induction k as [|k IH]; [reflexivity|]. intros le. rewrite seq_S, fold_left_app. cbn [fold_left maps]. rewrite IH by lia. f_equal.
   unfold mor_ty. rewrite stars_at by lia. repeat f_equal; lia.
 Qed.
@@ -63,18 +63,18 @@ Proof.
     replace (len Γ + m + k) with (len Γ + (m + k)) by lia. rewrite !at_ by lia. do 2 f_equal. lia.
 Qed.
 (* 1_σ *)
-Lemma one_stars G m : one_sub structure rule (len G) (stars G m) (len G + m) =
+Lemma one_stars G m : one_sub structure rule (same_head eq_name) (len G) (stars G m) (len G + m) =
   fold_left (fun s k => sub_extend s (one (var k))) (seq (len G) m) (extend_sub (ids (len G + m)) (len G) m).
 Proof.
   unfold one_sub. replace (len G + m - len G) with m by lia.
   assert (e : forall k X, k <= m -> fold_left (fun (s : Sub H) i => sub_extend s (var i)) (seq (len G) k) X = extend_sub X (len G) k).
   { intros k X. induction k as [|k IH]; [reflexivity|]. intros le. rewrite seq_S, fold_left_app, IH by lia. reflexivity. }
   rewrite e by lia. set (X := extend_sub (ids (len G + m)) (len G) m). clearbody X.
-  assert (h : forall k, k <= m -> fold_left (fun s i => sub_extend s (one_at structure rule (len G) (stars G m) i)) (seq (len G) k) X = fold_left (fun (s : Sub H) i => sub_extend s (one (var i))) (seq (len G) k) X); [|now apply h].
-  induction k as [|k IH]; [reflexivity|]. intros le. rewrite !seq_S, !fold_left_app, IH by lia. cbn [fold_left]. unfold one_at. now rewrite stars_at by lia.
+  assert (h : forall k, k <= m -> fold_left (fun s i => sub_extend s (one_at structure rule (same_head eq_name) (len G) (stars G m) i)) (seq (len G) k) X = fold_left (fun (s : Sub H) i => sub_extend s (one (var i))) (seq (len G) k) X); [|now apply h].
+  induction k as [|k IH]; [reflexivity|]. intros le. rewrite !seq_S, !fold_left_app, IH by lia. cbn [fold_left]. unfold one_at. cbn [one_f]. now rewrite stars_at by lia.
 Qed.
 Lemma place_one Γ G g m : sub_len g = len Γ ->
-  place (len Γ) (stars Γ m) G g (one_sub structure rule (len Γ) (stars Γ m) (len Γ + m)) = one_sub structure rule (len G) (stars G m) (len G + m).
+  place (len Γ) (stars Γ m) G g (one_sub structure rule (same_head eq_name) (len Γ) (stars Γ m) (len Γ + m)) = one_sub structure rule (same_head eq_name) (len G) (stars G m) (len G + m).
 Proof.
   intros lg. rewrite !one_stars. unfold place. rewrite stars_len. replace (len Γ + m - len Γ) with m by lia.
   set (v := extend_sub g (len G) m).
@@ -98,12 +98,18 @@ Proof.
   induction k as [|k IH]; [reflexivity|]. intros le. unfold one_ at 2. rewrite !seq_S, !fold_left_app, IH by lia. cbn [fold_left]. fold (one_ (len G) k (extend_sub (ids (len G + m)) (len G) m)). f_equal.
   rewrite <- (el (len Γ + m) (len Γ) m). rewrite high by lia. change (subst_tm (one (var (len Γ + k))) v) with (one (sub_lookup v (len Γ + k))). now rewrite at_ by lia.
 Qed.
-Lemma cov_stars Γ G m C : c_covariant (len G) (len Γ) (stars Γ m) C = true -> c_covariant (len G) (len G) (stars G m) C = true.
+Lemma tau_stars Γ G m t : tau_carrier (len G) (len Γ) (stars Γ m) t = true -> tau_carrier (len G) (len G) (stars G m) t = true.
+Proof.
+  unfold tau_carrier. rewrite !stars_len. replace (len Γ + m - len Γ) with m by lia. replace (len G + m - len G) with m by lia.
+  destruct t as [x| |]; try discriminate. rewrite !andb_true_iff. intros [[c d] _]. split; [split; assumption|].
+  apply Nat.leb_le in c. apply Nat.ltb_lt in d. unfold sort_at. rewrite stars_at by lia. rewrite andb_true_r. apply Nat.leb_le. lia.
+Qed.
+Lemma cov_stars Γ G m C : c_covariant structure (same_head eq_name) (len G) (len Γ) (stars Γ m) C = true -> c_covariant structure (same_head eq_name) (len G) (len G) (stars G m) C = true.
 Proof.
   unfold c_covariant. rewrite !stars_len. replace (len Γ + m - len Γ) with m by lia. replace (len G + m - len G) with m by lia.
-  destruct (bottom_of C) as [[s t]|]; [|discriminate]. rewrite !andb_true_iff, !orb_true_iff. intros [a [b|b]]; split; auto. right.
-  destruct t as [x| |]; try discriminate b. rewrite !andb_true_iff in *. destruct b as [[c d] _]. split; [split; assumption|].
-  apply Nat.leb_le in c. apply Nat.ltb_lt in d. unfold sort_at. rewrite stars_at by lia. rewrite andb_true_r. apply Nat.leb_le. lia.
+  destruct (bottom_of C) as [[s t]|]; [|discriminate]. rewrite !andb_true_iff, !orb_true_iff. intros [a [[b|b]|b]]; split; auto.
+  - left. right. now apply (tau_stars Γ).
+  - right. destruct (ext_args _ _ t) as [[[[[N0 P0] n0] X0] x0]|]; [|discriminate]. apply andb_true_iff in b as [b1 b2]. apply andb_true_iff. split; [exact b1|now apply (tau_stars Γ)].
 Qed.
 Definition frame_ix Γ m G g C : Data H := d_ctx (stars Γ m) [] (d_ctx G [] (d_sub g (d_ty C d_nil))).
 Definition plain_ix G m C : Data H := d_ctx (stars G m) [] (d_ty C d_nil).
@@ -112,7 +118,7 @@ Theorem nat_row Γ m G g C r : sub_len g = len Γ -> rows (nat_ (len Γ)) (frame
   { r' | rows (nat_ (len G)) (plain_ix G m C) = Some r' /\ arity r' = arity r /\ result r' = result r }.
 Proof.
   intros lg. unfold frame_ix, plain_ix. cbn [kernel_rows grpd_rows]. unfold st_rows. cbn [s_kind s_first s_q s_i framed]. rewrite !stars_take, !stars_any. cbn [andb].
-  destruct (c_covariant (len G) (len Γ) (stars Γ m) C) eqn:cv; [|discriminate]. rewrite (cov_stars _ _ _ _ cv). cbn [andb Nat.eqb]. intros [= <-].
+  destruct (c_covariant structure (same_head eq_name) (len G) (len Γ) (stars Γ m) C) eqn:cv; [|discriminate]. rewrite (cov_stars _ _ _ _ cv). cbn [andb Nat.eqb]. intros [= <-].
   eexists. split; [reflexivity|]. cbn [arity result]. split; [|reflexivity].
   assert (li : sub_len (@ids H (len G)) = len G) by apply ids_len.
   rewrite !stars_len, !ncx_stars, (place_one Γ) by exact lg. rewrite (place_one G) by exact li.
@@ -123,7 +129,7 @@ Theorem natb_row Γ m G g C r : sub_len g = len Γ -> rows (natb (len Γ)) (fram
   exists C1 s x, result r = eqv C1 (former (nat_ (len Γ)) (frame_ix Γ m G g C) s) x /\ result r' = eqv C1 (former (nat_ (len G)) (plain_ix G m C) s) x }.
 Proof.
   intros lg. unfold frame_ix, plain_ix. cbn [kernel_rows grpd_rows]. unfold st_rows. cbn [s_kind s_first s_q s_i framed]. rewrite !stars_take, !stars_any. cbn [andb].
-  destruct (c_covariant (len G) (len Γ) (stars Γ m) C) eqn:cv; [|discriminate]. rewrite (cov_stars _ _ _ _ cv). cbn [andb Nat.eqb]. intros [= <-].
+  destruct (c_covariant structure (same_head eq_name) (len G) (len Γ) (stars Γ m) C) eqn:cv; [|discriminate]. rewrite (cov_stars _ _ _ _ cv). cbn [andb Nat.eqb]. intros [= <-].
   eexists. split; [reflexivity|]. cbn [arity result].
   assert (li : sub_len (@ids H (len G)) = len G) by apply ids_len.
   rewrite !stars_len, (place_one Γ) by exact lg. rewrite (place_one G) by exact li. rewrite !stars_instantiate.

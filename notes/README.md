@@ -34,7 +34,7 @@ The notes in this folder are **live**: the spec, a proof we rely on, the checker
 - [`directed-classifier.md`](directed-classifier.md): from a family of ω-categories, the object whose homs are the functors between the fibres, and what it classifies (E28, unchecked).
 - [`monads-and-fractions.md`](monads-and-fractions.md): a coherent monad as its Kleisli object, algebras, monadicity, and homs of a localisation by fractions (E28, checked).
 - [`one-comparison-principle.md`](one-comparison-principle.md): the comparison rules with and without (cells), "a map is an equivalence if it is one on cells of every dimension". (cells) can replace (gen), and (full) becomes a theorem from it and (img) (S109, unchecked).
-- [`wanted-results-additions.md`](wanted-results-additions.md): rows proposed for `wanted-results.md`: adjunctions, monads, lax colimits, small families, localisations, each with an answer or a gap (S106, unchecked).
+- [`wanted-results-additions.md`](wanted-results-additions.md): rows proposed for `wanted-results.md`: adjunctions, monads, lax colimits, small families, localisations, each with an answer, and the corrected statements with proofs (S106; checked).
 - [`derive-connections.md`](derive-connections.md): the marks of min and max derived without (CONN) and without (GLB) (E32; unchecked).
 - `g-abs-one-type-fibres.md`: a model where (G-abs) fails for a family of 1-types over ℕ and the other rules hold (unchecked).
 - [eq-pt-derivability.md](eq-pt-derivability.md): can (EQ-pt) be derived? Answered yes by `eq-pt-derivation.md`. Earlier: Checked: it is equivalent to the lifting condition (CF-1) for the map in question, and a counterexample reproduces itself on an explicit limit.

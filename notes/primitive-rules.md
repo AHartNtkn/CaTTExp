@@ -9,7 +9,7 @@
 
 ## 1. The list
 
-*Derivable* means that a derivation is sketched. *Independent* means that a model is named. *Unknown* means neither.
+*The list for the present sheet, clause by clause, is `why-primitive.md` (E34).* *Derivable* means that a derivation is sketched. *Independent* means that a model is named. *Unknown* means neither.
 
 | Rule | Status | Reason, or what is missing |
 |---|---|---|

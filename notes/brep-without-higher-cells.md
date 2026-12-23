@@ -192,4 +192,4 @@ The cells ν are of type ≡, so they can be used on both sides of an arrow, and
 4. Whether (S) follows from the rules of chapter 8 when arrows between multimaps are *defined* as multimaps with an input ⟦D¹⟧.
 5. Derivations that use (higher) with a chosen form of the cell of cones. They now get that cell up to ≡.
 6. §5: that a comparison d° and a value t_r of type ≡ give the slice of models over t, at entries of every dimension.
-7. §6, (Mul) at the lowest level as a term, for one directed entry, as a test. Only needed if the binder ∀Δ.Φ stays (`sheet-section-6-two-forms.md`).
+7. §6, (Mul) at the lowest level as a term, for one directed entry, as a test. Only needed if the binder ∀Δ.Φ stays (`sheet-section-6-first-or-last.md`).

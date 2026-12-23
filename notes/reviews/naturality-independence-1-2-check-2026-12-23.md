@@ -90,5 +90,5 @@ Its ends are simple: the same entry a stands before two terms over Γ, b. E is c
 | Item | Owner |
 |---|---|
 | M-4, the statement of §1.2, and §2.2 | written into the note with this review |
-| The statement of §1.2 and the proof of §2.2 need a reader | to be named by the coordinator |
-| §3 of the note, the recursion on terms | not read here. The author has it, low priority |
+| The statement of §1.2 and the proof of §2.2 need a reader | **read** 2026-12-23 by "Find what was smuggled into the kernel". §2.2 holds as it stands. §1.2 holds with the side condition put as: in the varying part, the symbol occurs only inside subterms over Γ |
+| §3 of the note, the recursion on terms | written out in `naturality-from-bodies.md`, to be read |

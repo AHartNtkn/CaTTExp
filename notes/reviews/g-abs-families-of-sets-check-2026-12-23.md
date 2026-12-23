@@ -61,12 +61,12 @@ Let P := G × Bℤ/2. A term over G is then t(g) : ⊤ → Bℤ/2. Let D_g be th
 - *Models.* It holds in every ∞-topos model read by global points in which monic maps are detected at points (the result for n-truncated families of "Find unbiased rules for the kernel", read by "Check the strict inner interchange proof"). The proof uses the cover of G by its points, which the kernel cannot form. So a countermodel has to be of another kind.
 - *Admissibility.* For closed terms one can try to define the total object by recursion on the term. FULL is no obstacle: Full(L_g; x. c(g, x)) is the fibre of Full(L; y. c(r y, y)). The first former that is one is the internal hom: the total object of g ↦ [A_g, B_g] is a dependent product along A → G, which the kernel does not have. The same former is missing in (W).
 
-**So (W), the 1-type case and admissibility all meet the same gap: total objects of families given at a generic point of a groupoid.** The three are not equivalent. In parametrized spectra (W) holds and (G-abs) fails, but only at families that are not truncated.
+**Corrected 2026-12-23.** The answer to the question is no, by the model of `../g-abs-one-type-fibres.md` §3 (checked, `g-abs-one-type-fibres-check-2026-12-23.md`). The first version of this section said that (W), the 1-type case and admissibility all lack the same thing, dependent products. For the 1-type case that is wrong: the model has dependent products, and (G-abs) fails in it. For (W) a dependent product suffices, and for admissibility it is the first difficulty.
 
 ## 5. Open items
 
 | Item | Owner |
 |---|---|
 | ~~Reading of §§2–4~~ | done, no gap |
-| ~~The question of §4: derivation or countermodel~~ | countermodel: `../g-abs-one-type-fibres.md` §3 (unchecked) |
+| ~~The question of §4: derivation or countermodel~~ | countermodel: `../g-abs-one-type-fibres.md` §3 (checked) |
 | Admissibility, with the internal hom as the first case | "Check the strict inner interchange proof" (`g-abs-uses.md` §8 (b)) |

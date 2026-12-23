@@ -1,6 +1,6 @@
 # What (G-abs) is still needed for
 
-*2026-12-23, ledger E28. Thread "Check the strict inner interchange proof". Argument level. It starts from the researchers' note `conjectures/answered/g-abs-and-proof-relevant-schemes.md` (the Note). The Note is checked: §§2–5 in `reviews/g-abs-germ-separation-check-2026-12-23.md`, §7 in `reviews/g-abs-section-7-check-2026-12-23.md`. **§§2–4 here are checked** (`reviews/g-abs-uses-check-2026-12-23.md`, N1–N4 applied). **§6 is checked** (`reviews/g-abs-uses-s6-check-2026-12-23.md`). **§§5 and 7 are new and unchecked.***
+*2026-12-23, ledger E28. Thread "Check the strict inner interchange proof". Argument level. It starts from the researchers' note `conjectures/answered/g-abs-and-proof-relevant-schemes.md` (the Note). The Note is checked: §§2–5 in `reviews/g-abs-germ-separation-check-2026-12-23.md`, §7 in `reviews/g-abs-section-7-check-2026-12-23.md`. **§§2–4 here are checked** (`reviews/g-abs-uses-check-2026-12-23.md`, N1–N4 applied). **§6 is checked** (`reviews/g-abs-uses-s6-check-2026-12-23.md`). **§§5 and 7 are checked** (`reviews/g-abs-uses-s5-s7-check-2026-12-23.md`): §5 holds with P1–P3; in §7 the reduction to (W) in §0 item 5 is not shown (W1, the remaining uses need (W_G)), and the monic case needs W2.*
 
 ## 0. Outcome
 
@@ -9,6 +9,8 @@
 3. No derivation listed here needs (G-abs) for data. Each use either concerns a monic map, where the Note's Lemma replaces it, or concludes only that a map or a cell is `inv`.
 4. So for these derivations, (G-abs) can be replaced by one mark rule, (INV-grpd) of §3. This would remove a binding former and a row of the lifting rule.
 5. The form of (INV-grpd) for cells is derivable, and with it (GLB) without (G-abs) (§5). What is left is the form for maps, and it reduces to one statement about groupoids, (W) in §7.
+
+6. The researchers' second note, `conjectures/answered/g-abs-fixed-marks.md`, removes more uses. If it holds, **the only use left is (T-hom-pt)**, and (W) is enough for it (§3.1). Its §8 is checked (`reviews/g-abs-fixed-marks-s8-check-2026-12-23.md`). Its §§2–7 are being read by other threads.
 
 ## 1. The separation and the present kernel
 
@@ -60,6 +62,32 @@ It follows from (G-abs) (`truncation-from-homs.md`, Proposition Q), so it is sou
 (EQ-pt) needs neither (G-abs) nor (GLB) nor (INV-grpd). Its Step 4 is now done with the Lemma (`reviews/g-abs-section-7-check-2026-12-23.md` §2.1, read by me and correct). So (INV-grpd) is needed only for the general form of (GLB), and for the maps in the table that are not monic.
 
 **Lemma A1 without (G-abs), and why this is no circle.** Step 2 of its proof (`reviews/components-test-check-2026-12-23.md` §3) asks for a section of v : D_{j−1}C → G, G := D_jC. v is monic (`collage-rule.md` §5, Proposition 3, step 2), G is a groupoid, and a generic point lifts. So the Lemma makes v `inv`. The Lemma uses the source clause, and the source clause uses Lemma A1, but only when the groupoid is in the right block. In the Lemma, U is in the left block of U ⊗ I. There the cells of U are in the last gap, where use_1 is known before. `derived-rules.toml` has the two halves as separate entries. The Lemma also needs (CONN). So Lemma A1 now comes after (CONN), and (CONN) may not be derived by `connection-marks.md`, whose case Y = U′ uses the source clause in the right block. This is a second reason to keep (CONN).
+
+### 3.1 What is left if the researchers' second note holds
+
+References "R §n" are to `conjectures/answered/g-abs-fixed-marks.md`.
+
+| Use in the table above | Replaced by | Rests on |
+|---|---|---|
+| (EQ-pt); spec §3.3; Lemma A1 and A(1); the "Encoding" step | Lemma GM | checked |
+| (K1); T2, first sentence; T1 | the test of cells, Corollary 2 of §5 | the reading of §5 |
+| T2, second sentence (monic maps over B) | T_m commutes with change of groupoid base, R §2 | the reading of R §§2–5 |
+| (Det), (Det°) in the k-cores and in the inner gaps at k ≥ 2 | Lemmas D⁺ and D⁻, with one hom object computed over the whole of Core², R §§3–5 | the same |
+| (GLB) on the left | Corollary 3 of §5 | the reading of §5 |
+| **(T-hom-pt)**, and through it (O-pd), (T-hom⁻), T-graph, T-loc | **(W)**, by R §8 | checked, given R §2 |
+| `primitive-rules.md` §5, data c(x) | not needed while FULL is a rule | |
+
+So if the readings pass:
+- (G-abs) can be replaced by (W), which is smaller than (INV-grpd): it speaks of groupoids only.
+- (INV-grpd) for a target with no height bound has no use left.
+- (W) is needed only for statements about `trunc`. The cores, the marks and descent do not need it.
+- Pasting objects may not need it either. `truncation-of-initial-models.md` has an argued proof of (O-pd) without (T-hom-pt).
+
+*What (T-hom-pt) needs exactly* [unchecked]. For a groupoid X it is the statement **(T)**: if the paths between generic points of X are (n−1)-truncated, then X is n-truncated. (W) implies (T). Conversely (T) implies (W) when B is truncated: apply (T) from the top level down to P, which becomes truncated, and use the truncated case of §7. Whether (T) is weaker than (W) in general is open.
+
+R §6 and R §7 (sections when the arrow comparison is fully faithful, and maps over G with complemented diagonal) are results beyond these uses. They replace none of the rows.
+
+**No rule changes until the readings are in.**
 
 ## 4. The two options
 
@@ -134,6 +162,8 @@ So no proof can derive (G-abs) from these rules uniformly in the term t. This se
 - *Monic p over G, with B `grpd_k` for a numeral k* [sketch]. At k = 1 this is Lemma GM. For the step use (EQ-pt). Full faithfulness of p is that the comparison p¹ over A × A is `inv`. Over Core(A × A) it is monic, with fibres the homs of B, which are `grpd_{k−1}`, so the induction applies there. Lemmas D⁺ and D⁻ then extend it over A × A.
 - *In general* I found no derivation. Full faithfulness of p is the same statement one level up, without end. The object of inverses of p over G would be monic over G, and Lemma GM would then finish. But it is a dependent product along B → G, and the kernel has no such former.
 - *No countermodel among ∞-topos models read by global points.* Suppose monic maps in 𝒳 are detected at global points, as (tr-lift) at every χ requires (`primitive-rules.md` §4, step 1). Let D := ΔΓB, with its counit D → B. Its image is monic over B and contains every global point, so it is B. So D → B is an effective epimorphism, and pullback along it is conservative. Over D, which is a colimit of points, f is `inv` because its fibres at points are. So f is `inv`. The same argument gives (INV-grpd). A countermodel has to be of another kind.
+- *One may assume that P is a loop object* [unchecked]. Fix a numeral n. If (W) holds for every P that is an n-fold loop object over B, then it holds in general. First, (W) for maps with a section is enough: P ×_B P → P has the diagonal as a section and contractible fibres at points, so it is `inv`, f is monic, and Lemma GM applies. Second, let f have a section s. Then B ×_P B → B is the loop object of P at s, with contractible fibres at points. If it is `inv`, then s is monic. A generic point p of P lifts through s, since the fibre over f p is contractible. So s is `inv` by Lemma GM, and f is too. Repeat n times.
+- *Targets of finite height.* (W) implies (INV-grpd) when B is `grpd_d` for a numeral d (`conjectures/answered/g-abs-fixed-marks.md` §8, checked). This includes the monic case sketched above.
 - *What is derivable.* The image of f, an initial model, is monic over B and lifts points, so it is B by Lemma GM. The same holds for each iterated diagonal. So f is ∞-connected. That is not enough by itself.
 - *Outbox.* The general question is written up in `conjectures/outbox/pointwise-equivalences-over-a-groupoid.md`.
 
@@ -143,11 +173,19 @@ So no proof can derive (G-abs) from these rules uniformly in the term t. This se
 
 **Admissibility of (G-abs) meets the same obstacle** (a remark from the same review, not a proof). Argue by recursion on the term t(g): each former applied at g should be the fibre of a former over G. FULL is no obstacle, since Full(L_g; x. c(g, x)) is the fibre of Full(L; y. c(r y, y)) for r : L → G. The internal hom is the first obstacle. The total object of g ↦ [A_g, B_g] is a dependent product along A → G, which is the former that (W) lacks. So a proof has to show that such products can be added conservatively, or avoid them.
 
+**Admissible or derivable: which one do we need?** For (INV-grpd), admissibility means: if Γ, g ⊢ p_g `inv` is derivable, then so is Γ ⊢ p `inv`.
+- *It would be enough for every use in §3.* A context never holds a hypothesis about a bound g: it declares objects, cells and marks of given cells. In each use the premise is a derivation in Γ, g, produced in the course of the proof or handed over by a rule premise such as that of (T-hom-pt). So each use is an instance of the admissible form. An admissible rule adds no theorem in any context.
+- *What it costs.* A lemma such as (T-hom-pt) would then be a statement about derivations. Its witness is computed from the derivation of its premise and not by one term with that evidence plugged in. So it could not be checked once and used as an opaque definition: it would be rebuilt at every use. The assistant is meant to check large definitions once and use them by name. **So admissibility alone is no reason to drop the rule.** If (W) turns out admissible and not derivable, record that it adds no theorems, with this cost beside it.
+- *What it does not cover.* The extension with declared marks (`declared-marks-extension.md`), where a hypothesis can speak about all points g. There the rule would be needed.
+- *Status.* Not proved. Replaying a derivation over G at the diagonal point turns p_g into p. Limits, FULL and residuals X\A_g with X constant replay directly. Two steps do not: internal homs [A_g, B_g] with a source that depends on g, and recursion out of an initial model with parameters that depend on g, which the kernel obtains by currying into such a hom.
+
 ## 8. Open items
 
 | Item | Owner |
 |---|---|
 | (a) (W): derivation or countermodel | this thread, and `conjectures/outbox/pointwise-equivalences-over-a-groupoid.md` |
-| (b) Is (G-abs) admissible in the present kernel? | this thread |
+| (b) Are (INV-grpd) and (G-abs) admissible in the present kernel? The first would be enough (§7) | this thread |
 | (c) Independent reading of §§5 and 7 | requested from the coordinator |
-| (d) The spec change, (G-abs) to (INV-grpd) or (W), after (c). The places: spec §6.9 "(for Lemma A1 at inner gaps)", §6.10, the sheet's G-abs rows and its (LIFT-inv) instance | this thread |
+| (e) R §§2–5; R §§6–7 (§3.1) | "Get the groupoid core by comprehension"; "Check kernel derivations and research answers" |
+| (f) Is (T) of §3.1 weaker than (W), or derivable? | this thread, and question 3 of the outbox prompt |
+| (d) The spec change, (G-abs) to (W), or to (INV-grpd) if R §§2–5 fail, after (c) and (e). The places: spec §6.9 "(for Lemma A1 at inner gaps)", §6.10, the sheet's G-abs rows and its (LIFT-inv) instance | this thread |

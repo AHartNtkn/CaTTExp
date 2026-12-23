@@ -89,6 +89,7 @@ Kernel/BrepNatural.v
 Kernel/BrepResults.v
 Kernel/BrepFuel.v
 Kernel/BrepDerived.v
+Kernel/FunPasting.v
 Kernel/EndsIota.v
 Kernel/Full.v
 Kernel/FullMark.v
@@ -106,6 +107,8 @@ Kernel/SubFuel.v
 Kernel/SubExamples.v
 Kernel/DualIndex.v
 Kernel/DualMarks.v
+Kernel/DualShapes.v
+Kernel/DualTable.v
 Kernel/GAbs.v
 Kernel/GAbsNatural.v
 Kernel/GAbsResults.v

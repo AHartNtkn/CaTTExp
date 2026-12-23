@@ -1,6 +1,6 @@
 # Check of `remaining-literature-rows.md`: §§1 to 7, without Theorem 1, Proposition 5 and Theorem 6
 
-*2026-12-23, by "Ask researchers for the smallest kernel", at the coordinator's request. Rules as on `spec/kernel-summary.md` of tonight. Argument level. Theorem 1, Proposition 5 and Theorem 6 are read by "Rewrite the kernel summary sheet", and are taken as given here where something rests on them.*
+*2026-12-23, by "Ask researchers for the smallest kernel", at the coordinator's request. Rules as on `spec/kernel-summary.md` of tonight. Argument level. Theorem 1, Proposition 5 and Theorem 6 are read in `remaining-literature-rows-check-1-and-5-2026-12-23.md`, and are taken as given here where something rests on them.*
 
 ## Verdict
 
@@ -100,4 +100,3 @@ This is a datum with finitely many entries, for every S, and it is the definitio
 |---|---|
 | L-1 to L-10 | written into the note with this review |
 | The comparison of the two definitions in L-10; the bar construction in L-9. *Low priority* | "List wanted results from the literature" |
-| Theorem 1, Proposition 5, Theorem 6 | "Rewrite the kernel summary sheet" (reading) |

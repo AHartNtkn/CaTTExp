@@ -168,7 +168,7 @@ All sources are objects over the context, so this is a first signature. For n-ca
 | A3 | Limits and colimits are unique up to a unique isomorphism | on the list | Uniqueness of first and last structures |
 | A4 | Right adjoints preserve limits; left adjoints preserve colimits | on the list | Adjoints and limit cones. The half about colimits is the same proof with arrows reversed |
 | A5 | An equivalence is the same as fully faithful and essentially surjective | on the list | The row of the same name |
-| A6 | General adjoint functor theorem (solution-set form) | derivable | For 1-categories. Over Core(C), take the given weakly initial family S of c ↓ U. The product of S, and then the joint equaliser of its endomorphisms, are limits of a given shape. If D has them and U keeps them, the equaliser is initial. Then use the row "adjoint from universal arrows". The hypothesis "D has all small limits" needs a universe (J4). The (∞,1)-form: `remaining-literature-rows.md` §1, unread |
+| A6 | General adjoint functor theorem (solution-set form) | derivable | For 1-categories. Over Core(C), take the given weakly initial family S of c ↓ U. The product of S, and then the joint equaliser of its endomorphisms, are limits of a given shape. If D has them and U keeps them, the equaliser is initial. Then use the row "adjoint from universal arrows". The hypothesis "D has all small limits" needs a universe (J4). The (∞,1)-form: `remaining-literature-rows.md` §1, read, holds |
 | A7 | Monadicity (Beck) | on the list | The row of the same name |
 | A8 | Eilenberg–Moore and Kleisli categories, and that they are terminal and initial among adjunctions giving the monad | on the list | `monads-and-fractions.md` §§1, 3 |
 | A9 | Limits, adjunctions and Yoneda are all instances of Kan extension | derivable | From Theorem B of `pointwise-kan-extension.md`: at the target ⊤ it is a colimit, along the identity it is Yoneda, along a left adjoint it is composition with the right adjoint |
@@ -288,7 +288,7 @@ All sources are objects over the context, so this is a first signature. For n-ca
 | D28 | Naturality for all pasting diagrams: cylinders and cones, composed | derivable | For each diagram a coherence, for terms over a variable structure (nat-c). As a statement about all diagrams it is outside |
 | D29 | Hom ω-categories, suspension, and opposites in each dimension | derivable | Suspension and homs are on the list, with the opposite in dimension 1. Opposites in a dimension k ≥ 2 as objects are unknown |
 | D30 | ω-categories as a terminal coalgebra for iterated enrichment | universe | The object of all ω-categories. What stays is the row "an object is an n-category if its homs are", and (cells) |
-| D31 | Condensation monads and the n-categorical Karoubi envelope | derivable | For n = 1: `remaining-literature-rows.md` §5, unread. For n ≥ 2 reduced there to two points |
+| D31 | Condensation monads and the n-categorical Karoubi envelope | derivable | For n = 1: `remaining-literature-rows.md` §5, read, repairs K-1 and K-2 of `reviews/remaining-literature-rows-check-1-and-5-2026-12-23.md` to be written in. For n ≥ 2 reduced there to two points |
 | D32 | (∞,n)-categories of iterated spans | **unknown** | §2.5 |
 | D33 | Higher Morita categories of E_n-algebras, with duals and adjoints | **unknown** | §2.5 |
 | D34 | Presentation of (∞,2)-categories by squares; the squares functor | **unknown** | The squares are [⟦Dᵐ⟧ ⊗ ⟦Dⁿ⟧, C]. That they determine C is that C is their colimit, and this needs homs that are categories: `objects-from-homs.md` §4. Theorem B there is not enough |
@@ -391,7 +391,7 @@ The forms without a universe are those of `wanted-results-literature.md`, sectio
 | J1 | maps between the families of homs of a and b are the arrows between a and b | on the list, Yoneda |
 | J2 | each family is the colimit of its representables; a functor extends along a given family | on the list for families of groupoids |
 | J3 | a type depending on C is a fibration, one at a time | on the list, descent and the Grothendieck construction. Over all of C and not a graph: `directed-classifier.md` |
-| J4 | the adjoint exists for a given functor with a given solution set | derivable for 1-categories, as A6. For ∞-categories `remaining-literature-rows.md` §1, unread |
+| J4 | the adjoint exists for a given functor with a given solution set | derivable for 1-categories, as A6. For ∞-categories `remaining-literature-rows.md` §1, read, holds |
 | J5 | descent for a given family | on the list |
 | J6 | a family over ⟦D¹⟧ is a functor between its two fibres | derivable, descent at → |
 | J7 | composites have a normal form, unique up to coherence | derivable for lists (E1). In general outside |

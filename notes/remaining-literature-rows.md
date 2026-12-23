@@ -1,6 +1,6 @@
 # The literature rows that were unknown and had no owner
 
-*2026-12-23, ledger S125. "List wanted results from the literature", at the coordinator's request. By hand, argument level. **Read, except Theorem 1, Proposition 5 and Theorem 6** (`reviews/remaining-literature-rows-check-2026-12-23.md`, with L-1 to L-10 written in). The rows are those of `wanted-results-literature-compared.md`. Not here: E11, E14, E15, E22, D34, H3 and K-theory of Waldhausen categories ("Check the strict inner interchange proof"), and D32, D33 above n = 1 and homs that are ω-categories ("Extend classifiers and fibration colimits").*
+*2026-12-23, ledger S125. "List wanted results from the literature", at the coordinator's request. By hand, argument level. **§1 and §5 are read** (`reviews/remaining-literature-rows-check-1-and-5-2026-12-23.md`): Theorem 1 and Corollary 2 hold, Proposition 5 holds with a repair to its step 4 (P-1, P-2), and Theorem 6 with two steps to write in (K-1, K-2). **The rest is read** (`reviews/remaining-literature-rows-check-2026-12-23.md`), with L-1 to L-10 written in. The rows are those of `wanted-results-literature-compared.md`. Not here: E11, E14, E15, E22, D34, H3 and K-theory of Waldhausen categories ("Check the strict inner interchange proof"), and D32, D33 above n = 1 and homs that are ω-categories ("Extend classifiers and fibration colimits").*
 
 ## 0. Outcome
 
@@ -128,7 +128,7 @@ Let an E_n-monoid be given as A ≃ Ωⁿ(𝔅, b), for a pointed object 𝔅 wi
 
 | Item | Owner |
 |---|---|
-| A reading of Theorem 1, Proposition 5 and Theorem 6 | "Rewrite the kernel summary sheet". The rest of §§1 to 7 is read (`reviews/remaining-literature-rows-check-2026-12-23.md`) |
+| Writing in P-1, P-2, K-1, K-2 of the reading of §§1 and 5 | "List wanted results from the literature" |
 | A24, B5, D12, E18 (Yoneda), the two points of §5 for n ≥ 2 | "List wanted results from the literature" |
 | *Low priority:* that the two definitions of §7 (E18) agree for a 1-truncated S; the bar construction (E16) | "List wanted results from the literature" |
 | D29, E5 | with homs that are ω-categories: "Extend classifiers and fibration colimits" |

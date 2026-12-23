@@ -92,6 +92,7 @@ By standard 1 that is no reason against the schema. By standard 14 the schema is
 | A reading of Lemma R | **read**, `reviews/lemma-r-mirror-disks-check-2026-12-23.md`: open at Lemma G (Hom^◁ of Hom^▷ is Hom^▷ of Hom^◁, ends exchanged), used in the construction and in κ. Both routes are tried in §8 |
 | Decide how (cells) and (img) are stated: at both sides, as §8 recommends | "Make the kernel uniform in CaTT style", or whoever the coordinator names |
 | Lemma G, which would show that the two sides of (cells) and (img) are equivalent (§8.1) | this thread, open. No route is known |
+| Whether (swap) (§9.3) should be adopted, against the schema of §8.3 | "Make the kernel uniform in CaTT style" |
 | The mirror of the coherence rule | **done**, `reviews/coherence-rule-mirror-check-2026-12-23.md` (read) |
 
 ## 6. After the reading: the source X.N, and the separating model again
@@ -150,6 +151,8 @@ D is the first structure, so there is a map φ : D → Y over ℕ. This is the r
 
 ## 8. Lemma G, and disks without a side
 
+> **Decided 2026-12-23:** none of the options of §§8.3 and 9.3. `cubes-in-place-of-disks.md` derives (cells) and (img) at the other side without Lemma G, through the family of cubes, which has no side. The sheet states the assumption with cubes. "No family without a side" in §8.2 holds for disks only.
+
 *After `reviews/lemma-r-mirror-disks-check-2026-12-23.md`, which found that Lemma R needs Lemma G. At the coordinator's request both of its routes are tried here, and they are judged by whether the sheet gets simpler. Argument level, unread.*
 
 **Result.** Neither route closes. Lemma G is the statement that the two suspensions commute. (arrow) gives it at points, and every attempt for a variable input comes back to the same exchange. A family of disks over ℕ without a side cannot be written with the present formers. What does close the question is the treatment (effective) already has: state (cells) and (img) at either side. That makes the sheet simpler, at the same price as for (effective).
@@ -197,3 +200,50 @@ Cell_◁ := Core([D, X]) as now, and Cell_▷ := Core([D^M, X]) with the mirror 
 *Standard 14.* The schema gives what the two-sided (effective) was adopted for: every derived statement has its mirror, by the mirrored derivation. It is not a rule per case, and it removes an arbitrary choice, the side of the disks, from the statement of two rules.
 
 **Recommendation.** Put (cells_w) and (img_w) on the sheet, with the reservation, and keep Lemma G open as the question whether the two sides agree. The decision is for whoever holds the sheet's final form, as with (effective).
+
+## 9. Is Lemma G a case of a more general (arrow)?
+
+*At the coordinator's request, for "Make the kernel uniform in CaTT style", which decides the sheet change of §8.3. The sheet is unchanged. Argument level, unread.*
+
+**Answer.** Not of (arrow) in its present form. The obvious generalisation is not well typed. The present rule, applied with the middle input among the other inputs, only moves the question. A sound rule that gives Lemma G has to move one shape input past the others, and it needs a condition on the ends. It would be a new case of (lift) and (unit), not a reading of (arrow).
+
+### 9.1 The obvious generalisation
+
+(arrow) at j ≥ 1 is about a j-cell c : s → t between multimaps (X⃗, I, Y⃗ ▸ A) *in the gap after X⃗*, the gap right before I. It gives c[0], c[1] and c[i], the total cell of c and i, "which stand in neighbouring gaps" (sheet §6). The generalisation would allow c in a gap that is separated from I by inputs V⃗, for example c in the gap after V for multimaps (X⃗, I, V, Y⃗ ▸ A).
+- Then c and i stand in two gaps with V between them. A total cell of the two would be a (j+1)-cell that lies in both gaps at once. The kernel has such things only as multimaps with two shape inputs on either side of V. By (shape), that is (X⃗, I, V, ⟦Dʲ⟧, Y⃗ ▸ A), which is c itself.
+- So the generalised c[i] is either not a cell, or it is c again. The rule would be ill-typed or circular. The interchanger of the coherence rule is a cell of this mixed kind, but it is a coherence between composites. It does not identify one multimap type with another.
+
+### 9.2 What the present (arrow) gives with the middle input in place
+
+Take Lemma G's left side, a multimap M : (I₁, V, I₂ ▸ Z) with the ends of I₁ at a, b and the ends of I₂ at f, g.
+1. (arrow) at j = 0 allows any inputs after I, so it applies at I₁ with Y⃗ := (V, I₂). It gives p, q : (V, I₂ ▸ Z), which are the constants a and b, and a cell r : p → q in the gap before V.
+2. To unfold r further one would apply (arrow) at j = 1 to r with respect to I₂. But r is in the gap before V, and I₂ is after V. They are not neighbours, which is the case of §9.1.
+
+The right side, (I₂′, V, I₁′ ▸ Z), unfolds in the same way to a cell r′ in the gap after V, between multimaps whose input I₂′ is before V. So the present rule turns Lemma G into this: *cells in the gap before V between multimaps with a free arrow after V are the same as cells in the gap after V between multimaps with a free arrow before V.* That is Lemma G again, one level down.
+
+*V in the context instead of among the inputs.* In this kernel a generic point of V is the input V itself, the identity of V, and not a variable of the context. Putting V : ⋆ into the context changes nothing, because V still has to be an input for the result to be a map out of V. With a point v : ⊤ → V in place of V, the two shape inputs are neighbours, and (arrow) at the other side of I gives Lemma G at v (§8.1). But a statement at every point is not a map out of V. Getting that map is the step the review found missing, and getting it from points would need (cells) for the map in question, which is what we are trying to mirror.
+
+### 9.3 A rule that does give it
+
+```
+(swap)   M : (X⃗, I, V⃗, I′, Y⃗ ▸ A), with the ends of I constant in all other inputs, and those of I′ too
+         ⟺   M^σ : (X⃗, I′, V⃗, I, Y⃗ ▸ A), with the same ends, those of I′ exchanged
+         by (lift) and (unit) in the form of (arrow): the two are joined by unique-up-to-≡ cells
+```
+- *What it says.* For V⃗ empty it is (arrow) at the other side of I, read with constant ends: the transposed square. With V⃗ = V it is Lemma G, in the form Σ_L Σ_R V ≃ Σ_R Σ_L V of §8.1, for every V.
+- *Soundness.* It is true in Cat_ω. Σ_L V ≅ Σ_R(V°) (`reviews/lemma-r-mirror-disks-check-2026-12-23.md` §3), so both sides are maps out of Σ Σ (V°) with the same collapses, naturally in V.
+- *The condition on the ends is needed.* Without it the statement is false already at V⃗ empty: I ⊗ I with its two factors exchanged is the square with its cell reversed, so the exchange is not a map. With the ends constant, the 2-cell between f and g reverses together with the exchange of f and g, and the statement holds.
+- *What it gives.* Lemma G for every V, so Lemma R (§7 with the review's §2), and so the mirrors of (cells), (img), `grpd_k` and `trunc n` with (cells) and (img) kept one-sided. It would also settle whether the two sides of (cells) and (img) are equivalent, which the schema of §8.3 leaves open.
+- *It is a new assumption.* Under the counting of the sheet it belongs to assumption 4, next to (arrow), as one more case of inputs beside the carrier. I see no derivation. It is Lemma G, and §8.1 found none.
+
+### 9.4 Comparison, by whether the sheet gets simpler
+
+| | (cells) and (img) at either side (§8.3) | (swap) (§9.3) |
+|---|---|---|
+| Change to the sheet | the phrase "at either side w" on two rules, with the parameter the sheet has | a new case of (lift) and (unit), with a condition on the ends |
+| Closure under the mirror | immediate | through Lemma G, Lemma R and §7 |
+| Are the two sides of (cells) and (img) equivalent? | open (Lemma G) | yes |
+| Strength | an assumption only if the sides differ, which is unknown | a new assumption, true in Cat_ω, with no derivation known |
+| Other uses | none beyond closure | every statement that moves a shape input past an object, such as homs of iterated suspensions on both sides |
+
+The schema is the smaller change to the sheet. (swap) is the stronger result: it says something true about the tensor that no rule now says, and it removes the open question for (cells) and (img). By standard 14, (swap) has to earn its place by a wanted result beyond the mirror. I know of none yet. **So I recommend the schema of §8.3, with (swap) recorded as the rule that would prove the two sides equal.** If a wanted result appears that moves a shape input past an object, (swap) should be judged again.

@@ -42,7 +42,7 @@ conditions = [
 
 [[rule]]
 name = "coh′"
-read = "c9757e7f4517"
+read = "3d26d726a69a"
 proof = "notes/reviews/invertible-cells-by-coherence-s6-check-2026-12-23.md"
 proves = "## S2. (E): Δ → Γ₀ is an equivalence"
 where = ["with y a variable that u does not mention"]
@@ -284,7 +284,7 @@ conditions = [
 
 [[rule]]
 name = "planar trees"
-read = "5c32b174b3f5"
+read = "af6ee656bc30"
 proof = "notes/one-pasting-rule.md"
 proves = "**Proposition 1.**"
 where = ["**Planar pasting contexts.** Multimaps have no coherence rule of their own."]

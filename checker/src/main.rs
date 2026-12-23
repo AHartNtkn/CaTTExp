@@ -1,4 +1,5 @@
 mod approx;
+mod canon;
 mod betacl;
 mod check;
 mod cyl;
@@ -81,6 +82,9 @@ fn real_main() -> i32 {
             continue;
         }
         let total = t0.elapsed();
+        if args.iter().any(|a| a == "--canon") && !canon::run(&mut el) {
+            all_ok = false;
+        }
         if el.unfold_opaque {
             el.unfold_opaque_all();
             for l in &el.unfold_out {

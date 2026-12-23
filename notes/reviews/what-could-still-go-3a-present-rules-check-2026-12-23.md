@@ -10,7 +10,7 @@
 |---|---|---|
 | (coh′) | not asked: identities and composites occur in the statement of every other rule | – |
 | (coh-β) | no | V-2 |
-| (eqv) | no | flagged ω-categories, **not complete in any dimension** (V-3, in outline) |
+| (eqv) | no | flagged ω-categories, **not complete in any dimension** (V-3) |
 | first structures: (unit) | no | V-1, a corrected M1 |
 | … (unit-β) | no, as the pair is stated | V-2 |
 | … (arrow) at each j ≥ 1 | no | 𝒦ⱼ (`free-arrow-check-2026-12-23.md` §4). No model for j = 0 alone |
@@ -72,9 +72,17 @@ This is model M2 in its present form. *The objection* of the researcher's note, 
 - *The core is the space of objects.* The arrows of X ⊗ I from (x, 0) to (y, 1) are the pairs x → m → y, up to paths in m, and those of X × I are the arrows x → y. If the two agree, then for t : x → y the pairs (1, t) and (t, 1) are joined. So a path from x to y takes t to an identity. The same argument in the homs shows that every cell of X is an identity up to a path. Conversely, a space satisfies the condition.
 - *(img) and (cells) hold:* a full image has the given components of the space of objects, and a map that is an equivalence on every space of cells is one.
 - *(eqv) fails* at the arrow of E.
-- *The rest in outline.* First and last structures exist as in any presentable biclosed setting. The Gray tensor exists without completeness (Campion, arXiv:2311.00205, as cited in `syn-pair-algebraic-gluing.md`), and (arrow) says how ⟦D¹⟧ and ⊗ fit. For (effective), a family over a Segal object is given by its values on cells, so families glue over a pushout. **Two steps are not written:** that last structures with a source X.N exist here, which needs that pullback along a family preserves colimits; and (prod) at n = 2, which has to be checked at pairs of disks, with the mixed cells made into paths.
+- *The rest in outline.* First and last structures exist as in any presentable biclosed setting. The Gray tensor exists without completeness (Campion, arXiv:2311.00205, as cited in `syn-pair-algebraic-gluing.md`), and (arrow) says how ⟦D¹⟧ and ⊗ fit. For (effective), a family over a Segal object is given by its values on cells, so families glue over a pushout. The two steps that need an argument of their own are these.
 
-So the verdict on (eqv) is as good as this outline. It does not rest on the sentence in §3.
+*Pullback along a family N → P preserves colimits in 𝒮* (for the sources X.N, and × is the case P = ⊤). It is enough that N over a pasting shape θ → P is glued from N over the spine of θ.
+- *Composition of arrows.* Over ⟦[2]⟧ the claim is that arrows n₀ → n₂ are the pairs n₀ → n₁ → n₂, modulo the arrows of the middle member N₁. Let N be cocartesian, with n₀ → t(n₀) the lift to the middle. Then the arrows from n₀ to N₁ are the arrows out of t(n₀) in N₁, so the pairs modulo N₁ are the arrows t(n₀) → n₂, and these are the arrows n₀ → n₂. The cartesian case is the mirror image.
+- *Composition of higher cells.* For θ = Σθ′ the homs from N₀ to N₁ are a family over θ′, of the other variance. By induction on dimension it is glued from its parts over the spine of θ′. Homs of the glued object are computed from these, as a colimit of families with an action of N₀ and N₁, which is a colimit of the homs.
+
+Completeness is not used: "modulo N₁" is a quotient by the arrows of N₁, and no arrow has to be a path.
+
+*(prod) at n = 2.* P(A, B) and A × B preserve colimits in each variable, so take disks A = ΣA′, B = ΣB′ (a point is trivial). The homs of P and of the product agree except perhaps from (0, 0) to (1, 1). In ΣA′ ⊗ ΣB′ that hom is A′ × B′ and B′ × A′ (the two orders), joined by a cylinder A′ ⊗ I ⊗ B′ of mixed cells. In P all mixed cells are paths. So I is contracted, and the cylinder becomes P(A′, B′), which is A′ × B′ by induction. What is left is A′ × B′, the hom of the product. *This uses the known form of the hom of ΣA′ ⊗ ΣB′ for disks,* which are free on their cells, so completion plays no part.
+
+So (eqv) is independent, argument level, and it does not rest on the sentence in §3.
 
 ## V-4. The other models, rule by rule in the new form
 
@@ -100,5 +108,5 @@ So the verdict on (eqv) is as good as this outline. It does not rest on the sent
 |---|---|
 | Rows and models in §3a, and the row (nat) in `wanted-results.md` §3.2 | done with this review |
 | Whether each instance of (nat) is derivable when the types of morphisms are given by recursion. No rule waits on it | "Find what was smuggled into the kernel" |
-| V-3: the two unwritten steps for 𝒮 | this thread |
+| V-3: the two steps for 𝒮 | written there |
 | A reading of V-1 to V-3 by another thread | to be named by the coordinator |

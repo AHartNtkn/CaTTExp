@@ -229,11 +229,13 @@ Core/Desc.v
 Core/DescExamples.v
 Core/CircleExamples.v
 Core/ConeCells.v
+Core/CarrierData.v
 Core/StructuresGrpd.v
 Core/Kernel.v
 Core/KernelCells.v
 Core/KernelPlanarExamples.v
 Core/StructuresGrpdExamples.v
+Core/CarrierDataExamples.v
 Core/ConeCellsExamples.v
 Core/PlanarRule.v
 Core/PlanarRuleExamples.v

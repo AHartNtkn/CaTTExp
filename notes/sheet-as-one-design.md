@@ -77,15 +77,14 @@ This is decided (`product-comparison.md` §2, S109) and the sheet does not have 
 | (img) | about one signature | It says what the objects of a full image are. No derivation is known (`reviews/img-derivability-2026-12-23.md`) | keep, open whether derived |
 | T ∈ {→, ≡} in descent | one rule at two types of cell | It is the general pattern: every other rule about cells has both types too | keep |
 | (DESC)ᶜᵒ, (DESC-maps)ᶜᵒ | rules given as "images under a duality" | The kernel has no term for the duality, so they are needed. As text they should be the same two operations with a sign v ∈ {cocartesian, cartesian} beside T, as (lift) has a direction | restate, no change of content |
-| descent with A on the left of ⟦D¹⟧ only | (coh′), (eqv) and (lift) are for every gap | None that I know. The default is the most general version, so the restriction needs a reason and not the extension | §5 |
+| descent with A on the left of ⟦D¹⟧ only | (coh′), (eqv) and (lift) are for every gap | With an input on the right, the gluing datum cannot be written down | keep, §5 |
 | `grpd_k`, `trunc n`, `ps`, `mix`, `inv` on an operation | — | notation for entries, no rules | — |
 
 ## 5. Descent along a cell in any gap
 
-The candidate is L ⊗ ⟦D¹⟧ ⊗ R in place of A ⊗ ⟦D¹⟧ (`kernel-soundness.md` §S.3).
-- *For it:* it removes the one place where the position of an input matters without a stated reason, and it is one more parameter and no further rule.
-- *What it does not do:* it does not replace the cartesian versions. The duality that relates those keeps the order of the inputs, so side and sign are independent.
-- *What has to be settled first is whether it is true.* With R on the right, the restriction of a cocartesian family to an arrow of ⟦D¹⟧ ⊗ R is not along the arrows that the comma T E uses, since that has ⟦D¹⟧ on the right. So the entry e may have to change its direction or its laxness. If it is true, it should be the rule. "Prove the whole kernel sound" has the question.
+**Settled: the present rule stays** (`descent-in-any-gap.md`). I had asked for a reason for the restriction to A ⊗ ⟦D¹⟧, and there is one.
+- As a statement about families over L ⊗ ⟦D¹⟧ ⊗ R it is sound. But for R ≠ ⊤ the gluing datum would be a map that is lax in L and oplax in R. A map of total objects over L ⊗ R is lax in both, so the kernel cannot write the datum down.
+- For a cellular R and any L it is derived from the present rule. Only a variable R is missing, and no wanted result uses one.
 
 ## 6. The kernel after §§2–4 (for the final list see §7)
 
@@ -104,12 +103,12 @@ Thirteen rules, where descent has a type T and a sign. On the sheet now there ar
 |---|---|---|---|
 | 1 | (shape) becomes (lift) and (unit) with side inputs | §2 here | waits for a reading: "Rewrite the kernel summary sheet" |
 | 2 | the unit law is assumed once, as n = 0 of (prod) | §3 here, §1.1 there | below. Goes in with 1 |
-| 3 | \|W\| is no source any more: Core(Y) is the last groupoid over Y. A linear expression is X or N ×_P X | §1.2 there | waits for soundness, naturality and canonicity |
+| 3 | \|W\| is no source any more: Core(Y) is the last groupoid over Y. A linear expression is X or N ×_P X | §1.2 there | sound (`reviews/core-as-last-groupoid-soundness-2026-12-23.md`) and natural (`theorem-r-proof.md` S.6′). Waits for canonicity. The rule has to say: a last signature may have Inv(ev_k) on the carrier |
 | 4 | one groupoid datum, Inv of the universal k-cell. Over a base, of the universal vertical k-cell | §1.3 there | the same |
 | 5 | (img) takes g₀ : G → Core(L), and no datum of G | §1.4 there | read twice, **in the spec** (`reviews/img-without-datum-check-2026-12-23.md`) |
-| 6 | descent as the comparisons (universal) and (effective) | §2 there | waits for a reading: "Settle the kernel mark judgment", then Theorem R and canonicity |
+| 6 | descent as the comparisons (universal) and (effective) | §2 there | read at ≡, and it holds (`reviews/descent-comparison-form-check-2026-12-23.md`). Waits for the case →: "Find what was smuggled into the kernel". Then Theorem R and canonicity |
 | 7 | cartesian descent as a sign, whatever its form | §4 here | text only. Goes in with 6 |
-| 8 | descent in every gap | §5 here | waits for soundness |
+| 8 | descent in every gap | §5 here | **not adopted**, §5 |
 | – | (shape) at disks only (§1.5 there) | | not needed with 1, which has no diagram Θ in its statement |
 
 **On (A1).** The two notes agree on the mathematics and differ in where the assumption stands.

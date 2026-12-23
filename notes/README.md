@@ -38,6 +38,7 @@ Read in this order. The first five are the present rules and what follows from t
 - [second-variance-from-the-first.md](second-variance-from-the-first.md): the cartesian sign through a classifier for contravariant families. Replaced by `descent-is-effectivity.md` §5 (read).
 - [descent-comparison-form.md](descent-comparison-form.md): descent as (universal) and (effective) at →, with (DESC-maps) proved in §3. Its §1a terms are cited by the sheet (S109; checked).
 - [descent-forms-translation.md](descent-forms-translation.md): the forms with (DESC), (DESC-maps) and with (universal), (effective) translate into each other, so soundness, Theorem R and canonicity carry over (S109; §§1, 3 read).
+- [fib-by-a-cocartesian-arrow.md](fib-by-a-cocartesian-arrow.md): the definition of a family in `outbox/descent.md` compared with Fib(X): the same notion, and a shorter form of both, in which the last entry says that ℓ is cocartesian and maps of fibrations need no base data (unread; contexts checked in Rocq).
 - [fibrations-by-lifts-sheet-text.md](fibrations-by-lifts-sheet-text.md): every place that used ρ, min, i, a or u of a fibration, with the replacement text; Lemma N.
 - [fib-as-adjunction.md](fib-as-adjunction.md): the counterexamples to the earlier forms of Fib(X), and u from ℓ and c.
 - [descent-from-algebras.md](descent-from-algebras.md): transport and descent from algebras on the lax comma, the older Fib(X) with Inv(α·ρ); (tr-lift), (tr-comp), DJ-* (S108).

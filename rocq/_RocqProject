@@ -243,6 +243,8 @@ Core/Structures.v
 Core/StructuresExamples.v
 Core/PlanarCoh.v
 Core/PlanarCohExamples.v
+Core/PlanarRule.v
+Core/PlanarRuleExamples.v
 Core/Cylinders.v
 Core/BrepPhi.v
 Core/BrepPhiExamples.v

@@ -91,5 +91,6 @@ The checker of `Core` is sound and complete for every table of rows, and a row i
 | C1–C3 and the unit in `decidability-new-kernel.md` | "Check kernel derivations and decidability" |
 | C3 in `one-pasting-rule.md` §1 ("Decidable"), and the order of the list in chapter 8 | "Settle chapter 8's multimap judgment" |
 | The displayed order in chapter 3, §3.2, and the sheet, §4 | "Make the kernel uniform in CaTT style" |
-| Machine checks 1 and 2 | this thread |
+| Machine check 1 | **done** (`rocq/Core/ContractExamples.v`) |
+| Machine check 2 | **done** by "Move the formalization to Rocq" (`rocq/Core/ContractOrder.v`) |
 | Machine checks 3–5 | "Move the formalization to Rocq" |

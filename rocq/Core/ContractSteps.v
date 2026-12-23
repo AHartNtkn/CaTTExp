@@ -18,9 +18,9 @@ Lemma sphere_arr (B : Ty K) t u : let P := @poles K B in let G := generic B in p
 Proof. unfold poles, generic, boundary. cbn [sphere]. now destruct (sphere B) as [[P G] s]. Qed.
 Lemma sphere_eqv (B : Ty K) t u : let P := @poles K B in let G := generic B in poles (eqv B t u) = extend (extend P G) G /\ generic (eqv B t u) = eqv G (var (len P)) (var (S (len P))) /\ boundary (eqv B t u) = sub_extend (sub_extend (boundary B) t) u.
 Proof. unfold poles, generic, boundary. cbn [sphere]. now destruct (sphere B) as [[P G] s]. Qed.
-Lemma coherence_form r D A s : (exists G k l, contract r all D = Some (G, k, l) /\ coherence cell r D A s = former (cell plain_name) (index D A G (subst_ty A k) l) s) \/
+Lemma coherence_form r D A s : (exists G k l, option_map arranged (contract r all D) = Some (G, k, l) /\ coherence cell r D A s = former (cell plain_name) (index D A G (subst_ty A k) l) s) \/
   coherence cell r D A s = coh empty star s.
-Proof. unfold coherence. destruct (contract r all D) as [[[G k] l]|]; [left; now exists G, k, l|now right]. Qed.
+Proof. unfold coherence. destruct (option_map arranged (contract r all D)) as [[[G k] l]|]; [left; now exists G, k, l|now right]. Qed.
 Lemma boundary_vars (B : Ty K) : incl (sub_vars (boundary B)) (ty_vars B).
 Proof.
   induction B as [|B IH t u|B IH t u]; try (intros x []; fail).

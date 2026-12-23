@@ -21,7 +21,7 @@ Checker: "Settle the kernel mark judgment", 2026-12-22. Independent of the autho
 ## 3. (GRPD-intro-rel) (§2.3)
 
 - **Without (GLB): derived, correct.** At X := V and α := u_V, the premise's hypothesis α ▹ p inv holds, because u_V ▹ p is joined to a degenerate cell. The premise then gives inverse data for u_V, and relative Lemma U (b ⇒ a) gives the datum.
-- **With (GLB): the claim "no use left in K_A" is not yet shown.** **D4.** `low-cores-higher-cuts.md` §5.1 concludes "t grpd_1 relatively" by (GRPD-intro-rel) with (GLB), at every cut. That is not in the SUB plan list of §2.3. If the low cores are off the K_A path (§2.3 says linv_p goes through V_d), the note should say so and cite it. If they are on it, that use needs the relative T1, whose case k = 1 is open. `truncation-descent-derivation.md` §7 uses (GRPD-intro-rel) next to (SUB-uni), so it belongs to the SUB plan, as the note says.
+- **With (GLB): the claim "no use left in K_A" is not yet shown.** **D4.** `low-cores-higher-cuts.md` §5.1 concludes "t grpd_1 relatively" by (GRPD-intro-rel) with (GLB), at every cut. That is not in the SUB plan list of §2.3. If the low cores are off the K_A path (§2.3 says linv_p goes through V_d), the note should say so and cite it. If they are on it, that use needs the relative T1, whose case k = 1 is open. `archive/truncation-descent-derivation.md` §7 uses (GRPD-intro-rel) next to (SUB-uni), so it belongs to the SUB plan, as the note says.
 
 ## 4. The `tgt` evidence form (§2.4)
 

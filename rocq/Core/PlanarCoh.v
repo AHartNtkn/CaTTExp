@@ -3,7 +3,7 @@
    multimap"), at the dimension Core/Multimap.v covers.
 
    A planar context may now have ≡-entries between multimaps. The rule
-   contracts them by step (E) with Core/Contract.v's [contract], at the labels the term displays,, and decides
+   contracts them by step (E) with Core/Contract.v's [contract], at the labels the term displays, and decides
    the bare planar side condition [slot_side] of Core/Multimap.v on the
    contracted context Γ₀ and the moved type A[κ].
    - Before contraction D and A must be built from the heads of §8.1 only,

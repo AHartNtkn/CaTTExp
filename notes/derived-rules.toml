@@ -24,8 +24,7 @@
 
 # Rules of the sheet that are stated in prose, not in a box: name = words of the sheet.
 [text]
-"planar substitution" = "**Planar substitution.** f ∘ ⟪L, g, R⟫ is a term former"
-"identities at every gap" = "So the identity 1_a of a multimap a, and |c|, are terms in every gap"
+"identities at every gap" = "so 1_a, |c|, and composites of arrows exist in every gap"
 "signatures" = "A **signature** Δ over Γ is a context that extends Γ by entries"
 
 # Derived rules that the statement of a rule reads.
@@ -131,13 +130,21 @@ proof = "notes/cylinder-induction.md"
 # ---------------------------------------------------------------- multimaps
 
 [[rule]]
+name = "higher"
+proof = "notes/brep-without-higher-cells.md"
+[rule.uses]
+"shape" = "By (S), l is a map l̂ : (W, Sⁿ ▸ L)."
+"BREP-intro" = "(intro) and (β) give surjectivity"
+"BREP-β" = "(intro) and (β) give surjectivity"
+"uniq" = "By (uniq) at the apex (W, Sⁿ), l̂ ≡ f̂."
+
+[[rule]]
 name = "×-out"
 proof = "notes/chapter8-brep.md"
 [rule.uses]
 "C1′" = "(×-out) is C1′ followed by INIT for μ(X, m : (A, W ▸ X) mix)."
 "BREP-intro" = "The two evaluation rows are the REP instances themselves"
 "higher" = "and the higher clause gives every n"
-"SLOT-coh" = "act on disjoint inputs (planar substitution)"
 
 [[rule]]
 name = "unit row"
@@ -183,7 +190,6 @@ proof = "notes/chapter8-brep.md"
 name = "SLOT-coh⊗"
 proof = "notes/hr-without-a-rule.md"
 [rule.uses]
-"SLOT-coh" = "It is filled by a paste of three base heads"
 "ind" = "every §2.4 head is ind applied to a bare head"
 "coh" = "Composing B₁, N[τ] and B₂⁻¹ with CaTT's `coh` in the hom gives HR_ρ."
 
@@ -256,7 +262,7 @@ name = "source"
 proof = "spec/08-closed-structure.md"
 [rule.uses]
 "use_k (last gap)" = { in = "notes/eq-pt-derivation.md", quote = "Here U is on the left, so only cells of U in the last gap occur." }
-"INV-fac" = "Every factor of □_t along that block is `inv` (use_1 on each input), so □_t is `inv` by (INV-fac)."
+"INV-fac" = "For P: every factor of □_t along that block is `inv` (use_1 on each input), so □_t is `inv` by (INV-fac)."
 
 # ---------------------------------------------------------------- bounded objects
 

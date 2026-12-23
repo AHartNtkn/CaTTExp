@@ -1,0 +1,179 @@
+# Decidability of checking, for the kernel as it now stands
+
+*2026-12-23, thread "Check kernel derivations and decidability", at the coordinator's request. Argument level, unchecked. Read against `spec/kernel-summary.md` as of main after PR 2993, `one-pasting-rule.md` §§1, 4, `rules-from-wanted-results.md` §§4.2, 6–6.3, and `descent-and-what-it-gives.md` §1. The old argument (spec ch. 1 §1.5, the certified checker `CaTTExp.CheckWith` with `Completeness`, and the binder kernel `CaTTExp.Binder.CheckWith`) covers CaTT with operation symbols and INIT's binder. It does not cover the rules changed on 2026-12-23. Ledger S110.*
+
+## 0. Verdict
+
+**Checking is decidable and types are unique, for every rule below, with six repairs to how premises are displayed.** Each repair is the same: something the rule now says the checker "knows" has to be an argument of the term. None needs a new idea. One premise needs a finite search as stated (P1). One depends on a program whose totality is not yet stated (P2).
+
+| Rule | Types unique | Premises decidable from what is displayed | Flag |
+|---|---|---|---|
+| Coherence over planar pasting contexts, with contraction, (coh-β) | yes | yes for Δ. For the pattern Θ, the contraction is not displayed and its result can depend on the order | **P1** |
+| The unit case, ⊤ deleted from input lists | yes | yes, syntactic | — |
+| (eqv), in every gap | yes | yes | — |
+| Universal objects, binder form (BREP) | yes | yes, given the type program of §10 | **P2**, **P3** |
+| Universal objects, first-or-last form (§6) | yes | yes, given the same program. The sign conditions are syntactic | **P2** |
+| Signature abbreviations: relative `grpd_k`, object data, and inverse entries of form (iii) | yes | **no, as worded**: "has a relative datum if … invertible … or a composite of such maps", and "already known to be monic" | **P4**, **P5** |
+| (full) | yes | **yes**: monic and fully faithful are given as elements of Inv in the arity. The checker finds nothing | **P6** (one wording) |
+| (DESC-po), (DESC-lax), their levels, their cartesian images | yes | yes: fixed finite arities, all comparison maps are terms built by fixed formulas | — |
+
+## 1. What has to be shown
+
+The kernel's claim (spec ch. 0 §0.6, sheet §1) is that every judgment is decidable, and that terms carry their premises ("displayed boundaries"), so that types are unique. For a rule set of CaTT's form this follows from four properties of each rule.
+
+1. **Syntax-directed.** The head of a term names one rule. Its conclusion type is a function of the displayed arguments.
+2. **Premises are of three kinds:**
+   - (a) typing judgments on displayed sub-expressions, strictly smaller, or on expressions computed from them by a fixed total program;
+   - (b) syntactic equalities of expressions after substitution;
+   - (c) decidable side conditions that read only displayed data.
+3. **No existential premise.** No premise asks that *some* term, factorisation, order or witness exists unless it is displayed.
+4. **The programs terminate.** Substitution, contraction, the value ⟦–⟧ of a coherence, and the program of sheet §10, which computes the types of model morphisms and of cells of cones.
+
+Given these, a checker recurses on the term. It returns the unique type or fails, and completeness holds because each rule has exactly one way to apply. This is the structure of `CaTTExp.CheckWith`, and of its binder version. Equality is syntactic identity after substitution, so (b) is decidable once substitution terminates. Substitution is structural.
+
+What follows checks 1–4 rule by rule.
+
+## 2. Coherence over planar pasting contexts
+
+The term is coh_{Δ,A;Θ,A₀,ρ}[σ], with the list of contracted entries of Δ displayed. Its type is A[σ]. Recall the rule: Δ contracts to Γ₀ by κ, (Θ, A₀) is a pattern, Γ₀ ⊢ ρ : Θ, A[κ] = A₀[ρ], and Γ ⊢ σ : Δ (sheet §4; `rules-from-wanted-results.md` §4.2), with SC replaced by the planar condition of `one-pasting-rule.md` §1.
+
+- *Contraction of Δ.* This is decidable and deterministic. Each listed entry c : u ≡ y (or y ≡ u) must have y a variable that u does not mention. Remove y and c, put u for y and refl_u for c. Then check that the result Γ₀ is a well-formed context **in the order it inherits**. That check is needed: u may mention a variable declared after y, so an entry between them would refer forward. This is the ordering problem raised on 2026-12-23 ("a valid idempotent mgu can keep a later variable and leave an earlier declaration referring forward to it"). Checking Γ₀ ⊢ settles it. Reordering is not allowed, so no search is needed.
+- *A[κ] = A₀[ρ], Γ₀ ⊢ ρ : Θ, Γ ⊢ σ : Δ.* These are of kinds (a) and (b).
+- **P1. The pattern's own contraction is not displayed.** "(Θ, A₀) is a pattern if Θ contracts along *all* its cells of type ≡ to a pasting context Θ₀". No list is given for Θ. Each ≡ entry can be contracted at either end, when both ends are variables, and in different orders. The result Θ₀ can differ in which variable survives and in its order, so "Θ₀ ⊢ps", which reads the order of the list, can hold for one choice and fail for another. Example: Θ = (x, z, f : x → z, y, c : y ≡ x). Removing y (putting x for it) leaves x, z, f, a pasting context. Removing x (putting y for it) leaves z, f : y → z, y, where f refers forward to y, so it is not a context in that order. So the choice decides acceptance.
+  - *As stated* this is a finite search: at most 2^m · m! choices for m entries of type ≡. So it is decidable, but the checker finds something, and two choices can give different values ⟦–⟧ in 𝔉(Θ₀) up to renaming.
+  - *Repair:* display the contraction of Θ as for Δ, a list with an orientation for each entry. Or fix a canonical choice, "always remove the variable declared later", and prove that Θ₀ ⊢ps does not depend on the choice whenever some choice succeeds. The first is in line with "displayed boundaries" and costs nothing, since patterns are written by the elaborator.
+- *The planar SC* (`one-pasting-rule.md` §1). It is decidable:
+  - read the tree off the context, as CaTT reads a pasting context off a list;
+  - delete ⊤ inputs, a syntactic test (the unit case, §4 there);
+  - form the input word;
+  - test that the shapes stand together, a linear scan;
+  - compute ⟦s⟧, ⟦t⟧ and ∂^±τ_T in the Gray tensor of the shapes, which after currying (Proposition 1, step 1 there) is chapter 2's 𝔉 of ΣΘ₁ ∨ … ∨ ΣΘ_m;
+  - compare.
+
+  Chapter 2's test is decidable and Agda-checked (`Gray/Support.agda`, `Gray/Typing.agda`). Its fast form is open (ledger S77(t)), which is a cost question. Var(s) = Var(T) is a scan.
+- *Values of nested coherences.* A pattern's types are built from variables and coherences over patterns. ⟦coh⟧ is its type's ⟦s⟧, or the total cell in the operation case. This is a recursion on displayed sub-terms, so it is well-founded.
+- *Composite as a coherence.* f ∘ ⟪L, g, R⟫ is the operation case over a two-vertex tree. Its type is (L, X⃗, R ▸ Z), read off the displayed tree. So the planar substitution former and (SLOT-coh) of sheet §8 become instances, and nothing else needs checking.
+- *(coh-β).* It has the same premises and γ : Γ₀. Its type, coh[κ][γ] ≡ coh_{Θ,A₀}[ρ][γ], is determined.
+- *The unit case.* "⊤ may not be the target of an entry of T" and "a term into ⊤ in a pattern has only ⊤ among its inputs" are syntactic, provided ⊤ is one fixed closed expression. An object that is merely equivalent to ⊤ is not deleted, which is right: the test stays syntactic.
+
+## 3. (eqv)
+
+eqv(t; s, s′; l, r) : a ≡ b and eqv°(…) : |eqv(…)| ≡ t. The types are determined.
+
+- t, s, s′, l, r are displayed, and their types are checked (kind (a)).
+- The types of l and r must be **syntactically** s ; t ≡ 1_b and t ; s′ ≡ 1_a (kind (b)). For that, s ; t and 1_b must be fixed terms. With one coherence rule they are: the operation case over the tree of (s, t) in the gap g that t's type displays, and the identity as the operation case of the one-object tree. With `one-pasting-rule.md` adopted, (eqv) holds in every gap, and the gap is read off t : a →_g b.
+- a, b are objects, arrows or parallel multimaps: a syntactic case split on the type of t.
+- |c| is a fixed coherence (sheet §4).
+
+Nothing to flag.
+
+## 4. Universal objects
+
+### 4.1 With the binder (BREP, sheet §6)
+
+The terms are ∀(β; Φ), π_g(β; Φ; A, σ), Λ(β; Φ; W, c), β_σ, cone_h, u(θ) and Λ_Δ θ of (higher). The binder β = X₁ … X_m. Δ is displayed with its base model.
+
+- *The signature.* Checking SORT, OP and CELL entries, and that each Sᵢ and T is a `lim` expression in which sorts occur covariantly, is syntactic. So is "no entry S ≡ T between objects". The base model's values t_d, t_r are displayed and type-checked.
+- *Its comparison cells* d° : d ; T(!) ≡ S(!) ; t_d need the action T(!) of a `lim` expression on a map. This is the program of sheet §10, whose case analysis follows the grammar of T. At a sort it is h_X. At an object over Γ it is 1. At a cotensor it is composition with F(h). At a limit ∀().Φ it is Λ of the cone with legs e_i ; T_i(h) and "the cells of the limit applied to h, whose ends are moved by the naturality of the terms over Δ along h. That naturality is derived."
+- **P2. The type program needs naturality cells of terms over Δ, and they are "derived".** The arrows inside a limit in a `lim` expression are terms over Δ. To compute T(h) the program must *build* a cell u[σ] ; h ≡ u[τ] for each such term u. That is decidable only if "derived" means a total algorithm on the term: structural recursion over u, with cone_h for binder sub-terms, coherence naturality for coherences, and the entries for entries.
+  - It is not total as the grammar stands. A term over Δ may contain an **opaque definition** applied to the model, and `rules-from-wanted-results.md` §6.1 points out that its naturality is not available from its type ("the author of sq has to state and export the lemma").
+  - In the binder form, BREP-β gives it, but only for a term whose body the checker can see. An opaque body is hidden by design.
+  - *Repair,* either: (i) restrict the arrows inside limits in `lim` expressions to terms built from variables, entries, coherences and limit formers, for which the recursion is total; or (ii) display the naturality cell of each such arrow in the signature, as an entry. (i) is what every example uses (commas, Hom, products, cotensors). (ii) is more general and matches the rule's treatment of opaque definitions, whose data are exported as further opaque definitions (sheet §5).
+  - Either way the program is a total function, and type uniqueness holds because its output is one expression.
+- *π, Λ, β_σ, cone_h, u(θ), (higher).* Their types are read off displayed data and computed by the program.
+  - "W over Γ alone" is a syntactic free-variable test.
+  - "h : σ → τ a model morphism" is a typing check against the program's output.
+  - "θ a k-cell of cones from π ∘ u to π ∘ u′" is a cone at apex (W, ⟦Dᵏ⟧) with displayed cells of type ≡ to the ends, all kind (a).
+  - Φ = X_i in (BREP-cone) is syntactic.
+- *Cones and sources over the apex.* The entry grammar k, e, r and the natural maps are syntactic. **P3.** "A ×_K – over a groupoid K" asks that K has the `grpd_1` datum. A datum is data (s_K, ε_K). So it has to be displayed: as an entry of the binder's context, or as an argument of the source. Otherwise the checker would have to find a section and a cell. The same holds for "X is a sort over K" inside Δ′. *Repair:* the source μ(X; Δ′) displays the datum of K, or K is restricted to the syntactic groupoids, Core(–) and |–|, whose datum is a fixed term.
+
+### 4.2 The first-or-last form (`rules-from-wanted-results.md` §6)
+
+(form) U_Σ, υ; (lift) [σ]; (uniq). The sign is displayed.
+
+- *Sign +:* "X occurs in each target T only through `lim`". This is the grammar test of §4.1.
+- *Sign −:* "each source contains X linearly, and each target is over Γ". This is the linearity grammar of sources, a syntactic count of occurrences, and a free-variable test.
+- *Coinductive objects* (§6.3, sign − with X in a target) use the same tests.
+- The types of [σ] and of (uniq) are model morphisms, given by the same program. So **P2 applies unchanged.** It applies with more force here: without the binder, the naturality of an open term is no longer available from β. So repair (i) or (ii) is needed for the program to be total, not only convenient.
+- §6.2, the rule with naturality, takes the naturality cell as a displayed premise. Nothing to find.
+- *Types unique:* (form) is determined by Σ, (lift) by σ and the sign, and (uniq) by h, h′.
+
+So the two forms are equally decidable. The first-or-last form has fewer formers to check, and the same dependence on the program.
+
+### 4.3 Abbreviations in signatures and cones
+
+These are not rules, but they are read by the checker when it checks a signature, so they must be decidable too.
+
+- **P4. Relative `grpd_k`.** The sheet says "a map has a relative datum if it is the structure map of a sort that carries it, is invertible, has a `grpd_k` source, or is a composite of such maps". Read as a test on a given map, this is not decidable:
+  - "is invertible" asks for an element of Inv that is not displayed;
+  - "is a composite of such maps" asks for a factorisation. Equality is syntactic, so only a literal composite term could be recognised, and a map ≡ to a composite would be refused without warning.
+
+  *Repair:* the relative datum is displayed, as an entry (s, ε) of the signature, as the sheet already does for `grpd_k` on a sort. The four cases become ways to *construct* that entry, which are derived lemmas, not tests.
+- **P5. Inverse entries of form (iii).** "One inverse s with one cell, when t is already known to be monic". "Known" has to mean that an element of Inv(t's diagonal) is displayed, or that t is syntactically one of the maps with a fixed proof of monicity (d_C, per the cited Proposition 3). *Repair:* say which. The `grpd_k` datum's d_C is the only current use, and its monicity is a fixed derived term, so the second reading suffices today.
+- *"X and μΔ carry an object datum m only when X is unbased or its base carries m".* This is a check against the displayed data of the base, so it is decidable once P4 is repaired.
+
+## 5. (full)
+
+```
+(full)  L, X : ⋆,  p : X → L with Inv(c_p),  G : ⋆ grpd_1,  g : G → L with Inv(G → G ×_{Core L} G),
+        k : G → Core(X) with Core(p) ∘ k ≡ ⟨g⟩;   h : Img(g) → X its map by initiality     ⟹   Inv(k) ⟺ Inv(h)
+```
+
+**The answer to the question asked: the data are given in the term, and the checker finds nothing.** (full) is two operation symbols (sheet §5) with this arity. Each premise is an entry of the arity context:
+- "p fully faithful" is an element of Inv(c_p). c_p is the canonical comparison [⟦D¹⟧, X] → (X × X) ×_{L×L} [⟦D¹⟧, L], a fixed limit term built from p.
+- "g monic on cores" is an element of Inv of the diagonal G → G ×_{Core L} G, a fixed term.
+- The cell Core(p) ∘ k ≡ ⟨g⟩ is displayed.
+- h is rec of Img(g) at the model built from p, k and the Inv of c_p. It is a fixed term, so it is computed, not found.
+
+Each direction maps an element of Inv(k) to one of Inv(h), or back. Its type is determined by the arity. The instances (img) and (gen) are the operation applied to fixed arguments. For (gen) the monicity of ι : Core(B) → B is needed as an argument. It is a derived term (sheet §6, "The core"), which the elaborator writes once.
+
+- **P6 (wording).** "G : ⋆ grpd_1" must mean that the `grpd_1` datum of G is in the arity, as entries s_G, ε_G. Img(g)'s signature needs it too. That is the reading of sheet §4's table. It should be written into the arity so that no reader takes `grpd_1` for a judgment.
+- *Locus.* "A property of objects is given by its locus, a monic family". This is a definition. A user who forms a locus gives the monic family and its Inv. Nothing is searched.
+
+## 6. The two descent operations
+
+(DESC-po), (DESC-lax), their levels k ≥ 1 for any two fibrations, and their cartesian images are operation symbols with **fixed finite arities** (sheet §5, §7; `descent-and-what-it-gives.md` §1).
+
+- *Arities.* They are Fib(–) telescopes (E, p, α, o, a, t, i), maps of fibrations (h, s, j), elements of Inv, and for (DESC-lax) an arbitrary map h with s_h. Every entry is an ordinary type. The cells inside them, ρ, the comparison α′ ∘ T_b h ⇒ h ∘ α, the pullbacks j*F_B and the canonical map c of ζ, are built from displayed entries by fixed formulas (`descent-from-algebras.md` §§1–2.3), so their types are computed.
+- *Types.* glue : Fib(B ⊔_A C) or Fib(S ⊗ ⟦D¹⟧), the γ's with their Inv, and ζ are all determined by the arity. B ⊔_A C and S ⊗ ⟦D¹⟧ are fixed μ-terms.
+- *Transport* tr_c := α ∘ ⟨pr, ĉ ∘ pr⟩ is a fixed term, so the ζ of (DESC-lax) and the cell σ of the levels have determined types.
+- *Levels.* One operation symbol for each k, with k displayed. The symbol set has decidable equality, as `CaTTExp.CheckWith` requires.
+- *Cartesian images.* The duality D acts on syntax, so their arities and types are D applied to the above.
+- *Valid(h)* is trivially true for each.
+
+Nothing to flag. The only thing the checker could be asked to find, that an arbitrary F is glued, is not a premise. It follows by applying a level to the identity.
+
+## 7. Termination of the programs
+
+| Program | Terminates because |
+|---|---|
+| substitution | structural |
+| contraction of Δ (and of Θ after P1) | one pass over the displayed list, then Γ₀ ⊢ |
+| ⟦–⟧ and the planar SC | structural on the term; the tree and the word are linear in the context; chapter 2's 𝔉 test terminates (Agda) |
+| the type program of sheet §10 | structural on the `lim` expression and on the entry list, **given P2** |
+| canonical comparison terms (c_p, ρ, tr_c, the comparison of a map of fibrations) | fixed formulas in displayed entries |
+
+## 8. Repairs, in one list
+
+| # | Where | Repair |
+|---|---|---|
+| P1 | patterns of (coh′) | display the contraction list and orientation of Θ, or fix "remove the later variable" and prove that the choice does not matter. Also require Γ₀ ⊢ in the inherited order for Δ, as the forward-reference remark shows |
+| P2 | the type program for model morphisms, both forms of universal objects | restrict the arrows inside limits in `lim` expressions to variables, entries, coherences and limit formers; or display their naturality cells in the signature. *With the naturality clause (nat) neither is needed:* the cell is an instance of the rule, and the program is total (`ad-hoc-primitives.md` §2.3, 2026-12-23, unread) |
+| P3 | sources A ×_K – over a groupoid K | display the `grpd_1` datum of K, or restrict K to Core(–) and |–| |
+| P4 | relative `grpd_k` | display the datum; the four cases become derived constructions of it |
+| P5 | inverse entries of form (iii) | say that monicity is displayed, or name the maps with a fixed monicity proof (today d_C) |
+| P6 | (full) | write the `grpd_1` datum of G into the arity |
+
+With these, the Agda proof of decidability for CaTT with operation symbols and a binder (`CaTTExp.Binder.CheckWith`, `Completeness`) has the same structure for the new set. What it lacks is:
+- the planar SC, which reduces to chapter 2's Agda-checked test by currying;
+- the type program as a function, which needs P2;
+- the binder laws for BREP's interfaces, which are still open (ledger S52(b1)) and are about substitution, not about decidability.
+
+## 9. Open
+
+| Item | Owner |
+|---|---|
+| P1–P6 written into the sheet and chapters | "Rewrite the kernel summary sheet" (sheet); "Make the kernel uniform in CaTT style" (P1, P2 in chapters 1 and 6); "Settle the kernel mark judgment" (P6, with §7) |
+| Is Θ₀ ⊢ps independent of the contraction choice? (needed only if P1 takes the canonical-choice route) | this thread, if that route is chosen |
+| An Agda or Rocq statement of decidability for the new set | "Move the formalization to Rocq", after P1–P6 |
+| An independent reading of this note | requested from the coordinator |

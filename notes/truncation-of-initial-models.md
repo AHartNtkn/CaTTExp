@@ -133,6 +133,8 @@ Step 5 is where FULL does what descent cannot. Hom_S(x, y) is contravariant in x
 
 ### 5.2 Dimension 1 without DJ or FULL [sketch]
 
+*2026-12-23: this sketch was also cited for "the ends of I are monic". That fact now has a full proof that does not use it: `collage-equivalence-new-kernel.md` §6 (checked, `reviews/ends-of-i-monic-check-2026-12-23.md`). Cite that instead. The sketch below stays only as a derivation of `trunc 1` for ⟦D¹⟧.*
+
 (O-pd) at n = 1 also has a derivation from the present rules, without encode–decode, DJ or (T-hom⁻).
 1. *A meet.* ∧ : ⟦D¹⟧ × ⟦D¹⟧ → ⟦D¹⟧ is the arrow const₀ → 1 of the marked residual ⟦D¹⟧\ᵐ⟦D¹⟧, given by recursion on ⟦D¹⟧: 1₀ at 0, e at 1, and the unitor square. In the same way there are pseudo transformations π₁ : ∧ ⇒ pr₁ and π₂ : ∧ ⇒ pr₂, and δ : 1 ⇒ ∧ ∘ (1, 1), `inv`, with δ ; π_i ≅ 1. Their higher cells are coherences.
 2. *The projections agree on the diagonal.* Both π₁ and π₂, restricted along (1, 1), are inverse to δ. So they are isomorphic there.

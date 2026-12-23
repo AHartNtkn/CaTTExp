@@ -1,6 +1,6 @@
 # Universality in the new kernel: one derivation from (DESC-po) and (DESC-lax)
 
-*2026-12-23, "Extend classifiers and fibration colimits". Argument level, unchecked as a whole; the parts reused are checked (below). §1 is also in `descent-and-what-it-gives.md` §5, together with the other consequences of descent; §§2–4 are only here.*
+*2026-12-23, "Extend classifiers and fibration colimits". Argument level. §§1, 4 checked (`reviews/u1-and-effective-quotients-check-2026-12-23.md`, U-1–U-5 applied), unchecked as a whole; the parts reused are checked (below). §1 is also in `descent-and-what-it-gives.md` §5, together with the other consequences of descent; §§2–4 are only here.*
 
 **Sources.**
 - K = `conjectures/answered/universality-from-descent-kernel-2026-12-23.md`, checked in `reviews/universality-from-descent-kernel-check-2026-12-23.md` (§§1, 3, 4, 6, 7 hold, with F3–F6).
@@ -19,7 +19,7 @@ No FULL, (G-abs), Dist, test at points, or all-map descent is used anywhere.
 
 ## 1. (U1), K §1
 
-1. *Maps are cylinders.* Map_{/S}(X, Y) is the fibre of Fib(S ⊗ I) → Fib(S)² over (X, Y). This is K's (1).
+1. *Maps are cylinders.* Map_{/S}(X, Y) is the fibre of Fib(S ⊗ I) → Fib(S)² over (X, Y). This is K's (1). Precisely (U-1): the **core** of that fibre is the mapping space, since invertible maps over S ⊗ I fixing the ends are invertible cells of maps. That is all step 3 needs, since invertibility of a map is detected on mapping spaces.
    - (DESC-lax) glues the fibration, and its levels k ≥ 1 glue maps and cells.
    - Uniqueness comes from gluing the identity (§3.2: "uniqueness is derived").
    - In K this was the step that needed descent over an unlabelled arrow with an arbitrary transition. (DESC-lax) is exactly that statement (the check's §1).
@@ -65,17 +65,61 @@ The cartesian statement is the total dual, and it needs both variances of (DESC-
 
 | Row | Through | Status |
 |---|---|---|
-| **Coproducts are stable under pullback** | (U1) over 2 = ⊤ ⊔ ⊤. Any map X → 2 is a fibration, with α = 1, because [I, 2] ≃ 2 (2 is a set: disjointness and trivial endo-homs, by (coll) as a lemma). For X → A ⊔ B, compose with A ⊔ B → 2. Then (U1) gives X ≃ X₀ ⊔ X₁, and X₀ = X ×_{A⊔B} A by (U1) for A ⊔ B → 2 itself | **yes** |
-| **A family over a colimit is given piece by piece, with its total space** | Gluing is (DESC-po) itself. That the total space is the colimit of the pieces is (U1) for pushouts, and (U) for coequalisers and cell attachments | **yes for the total space** (the gluing needs no universality) |
-| **ΩS¹ ≃ ℤ** | Encode–decode with the cover glued by (DESC-po) over S¹ = coeq(1, 1), fibre ℤ, transport +1. Its total space is the coequaliser of ℤ ⇇ ℤ along 1 and +1 by (U) at index dimension 1, and that coequaliser is contractible (a helix). The rest is transport | **yes**, for the contractibility of the total space |
-| **(J2), joins** | A ∗ B = A ⊔_{A×B} B is a pseudo pushout. Encode–decode needs the total space of the code family over the join to be the pushout of the totals, which is (U1). The connectivity estimate then runs on pushouts of totals | **yes** |
-| **Quotients of sets are effective** | *Corrected 2026-12-23* (`yoneda-kan-and-quotients.md` §1): (U) gives the total space over the untruncated coequaliser only. For decidable relations, `descent-and-what-it-gives.md` §3.9, with no descent. In general it needs (DESC-trunc) | **decidable: yes; general: no** |
-| Disjoint coproducts, 0 ≠ 1, ℕ/ℤ/Bool sets | (coll) as a lemma (N2); no universality | not through (U) |
+| **Coproducts are stable under pullback** | (U1) over 2 = ⊤ ⊔ ⊤. 2 is a set by Theorem 2 of `homs-of-glued-objects.md` (Hom_2 by (DESC-po) and its Lemma 1), so any map X → 2 is a fibration by Lemma G0 (any map into a groupoid) (U-3; no (coll), no N2). For X → A ⊔ B, compose with A ⊔ B → 2. (A ⊔ B) ×_2 {0} ≅ A is the restriction clause of the glued family with (U1) for its total. The empty coproduct (∅ strict) is not binary (DESC-po): it is the lemma from (C1′), X → ∅ makes X a retract of X × ∅ ≃ ∅ (U-2) | **yes**, from §1 only |
+| **A family over a colimit is given piece by piece, with its total space** | Gluing is (DESC-po) itself. The total space is the colimit of the pieces by (U1) for pushouts, and for coequalisers and cell attachments **at full marking by iterated (U1)** (U-4): each attachment is along X × ∂Dⁿ_inv → X × Dⁿ_inv, Dⁿ_inv contractible, and a fibration over X × Dⁿ_inv is pulled back from X. No (C2) | **yes** |
+| **ΩS¹ ≃ ℤ** | Theorem 2 of `homs-of-glued-objects.md`, with no universality. (Alternatively: the cover's total space is coeq(ℤ ⇇ ℤ; 1, +1) by iterated (U1), contractible by the null-sequence lemma, Q-3 of `reviews/u1-and-effective-quotients-check-2026-12-23.md`) | **yes** |
+| **(J2), joins** | A ∗ B = A ⊔_{A×B} B is a pseudo pushout. The total space of the code family is the pushout of the totals by (U1). The connectivity estimate runs on pushouts of totals and uses truncations: ‖–‖ₙ as initial models and their universal property for maps into n-types (U-5) | **yes** |
+| **Quotients of sets are effective** | **All equivalence relations** (U-5): `descent-and-what-it-gives.md` §4.10 builds the family with the quotient by stages, by descent at ≡ and recursion on ℕ; the sequential colimit is a pseudo coequaliser, so its total is iterated (U1). No (DESC-trunc) | **yes** |
+| Disjoint coproducts, 0 ≠ 1, ℕ/ℤ/Bool sets | Theorem 2 of `homs-of-glued-objects.md`; no universality, no N2 | not through (U) |
 | Finite sets and BAut(F) classify | gluing and univalence; (U1) only in the step "a map into BAut(F) is a family", for total spaces over the cells of a presentation | partly |
-| Yoneda; left Kan extension is the Kan extension | `yoneda-kan-and-quotients.md` §§2–3: Yoneda from the data alone; Kan from (U1)⁻ and a localisation | **yes** (Kan modulo one unwinding) |
+| Yoneda; left Kan extension is the Kan extension | `yoneda-kan-and-quotients.md` §§2–3 (checked, pseudo homs): Yoneda from the data alone; Kan from (U1)⁻ and a localisation | **yes** |
 
 **What serves what.**
-- Every "yes" above uses (U1), or (U) at index dimension ≤ 1. (U1) needs only §1: (DESC-po), (DESC-lax), and α as a map.
+- Every "yes" above uses (U1), iterated (U1) at full marking (U-4), or no universality at all. (U1) needs only §1: (DESC-po), (DESC-lax), and α as a map.
 - **(C2) and §3 at index dimension ≥ 2 serve no row of the list.** The only candidates are the Kan-extension and Yoneda rows, and their need is not established.
-- So the expensive part (C2, with N2, N3, (gen) and (img)) is needed only if a wanted result glues over a lax colimit of index dimension ≥ 2. None is on the list now. I stop there, as asked.
+- So the expensive part (C2, with N2, N3, (gen) and (img)) is needed only for **lax** colimits; (U) at full marking in every index dimension is iterated (U1). This is the reading of "labelled (pseudo) cell" in `descent-from-algebras.md`'s general row as an invertible globe Dⁿ_inv, confirmed (U-4). None is on the list now. I stop there, as asked.
 - The cheap part, §1, is needed by four rows: stability of coproducts, total spaces of glued families, ΩS¹ and (J2).
+
+## 5. (U) at partial marking: the total object as a lax colimit of its fibres
+
+*2026-12-23, for the row "the total object of a family is the lax colimit of its fibres" (`wanted-results-additions.md`). Argument level. **Checked:** `reviews/u-lax-check-2026-12-23.md`: the statement and the counterexample are right; P-1 to P-3 are applied below. This is the one use of (C2) found so far.*
+
+> **(U-lax).** Let Γ be a finite index context with any marking μ, with a family E of fibrations glued to G → S. Then colim^μ_Γ[E] → G is the **localisation at N := ∪_v N_v**, over the unmarked variables v. Here N_v is *defined* as the family that c_{D^{d−1}⊗I} inverts, as produced by the induction of step 3 (P-1). *Lemma (P-3):* N_v is the generic family of naturality cells over the object of vertical arrows of the base-changed fibrations. For d ≥ 2 it also contains the mixed cells with the D^{d−1} directions, and the triple mixed cells. Read at arrows only, point by point, it is too small (`dj-over-l.md` (L1)). Equivalently, G is the colimit of the fibres with cocones that are lax along the unmarked cells of Γ and pseudo along the arrows inside the fibres. At full marking N is empty, and this is (U).
+
+**Why the localisation is needed.** Over Γ = one unmarked arrow, the data is h : F₀ → F₁. The Gray lax colimit is (F₀ ⊗ I) ⊔_{F₀} F₁, while the total object G is the collage (F₀ × I) ⊔_{F₀} F₁. These differ by the mixed cells of F₀ ⊗ I, which are exactly N, and F₀ ⊗ I[N⁻¹] ≃ F₀ × I is (C1′) (`groupoid-on-the-right.md` §7). So "invertible" is false at partial marking. The Grothendieck construction is the colimit with mixed cells inverted. In Cat_1 the difference does not show, because the components of a lax transformation are strictly natural in the fibre.
+
+**Proof.** This is K §7, steps 1–3, changed at each unmarked v of dimension d.
+1. *The base.* The remaining datum of a cocone is now a *lax* path, relative to the boundary. So the new colimit is S′ ⊔ (B_v ⊗ I), glued along B_v ⊗ ∂I ∪ ∂B_v ⊗ I. This replaces the fold.
+2. *The total over the new piece.*
+   - By (DESC-lax), the fibration over B_v ⊗ I is (E_x|, γ(v)*E_y, transport along v).
+   - (U1) handles the pushout that attaches B_v ⊗ I to S′.
+   - *The total over the cylinder (P-2).* The total of G|_{B_v⊗I} is the collage P_{D^{d−1}⊗I} ⊔_{P|₁} γ(v)*E_y, with P_{D^{d−1}⊗I} := (B_v ⊗ I) ×_{γ(x)} E_x. This is the Lemma of §5.1, not (U1), and not level 1 of (DESC) either, because maps to Z need not preserve transport.
+   - So the new datum of a map G → Z is a map out of P_{D^{d−1}⊗I}, relative to the boundary, with ends r_x pr_E and r_y E_v.
+   - (tr-nat) gives the agreement on overlaps, as in K.
+3. *The comparison.*
+   - For C = colim^μ_Γ[E], the datum is a map out of E_x ⊗ D^{d−1} ⊗ I with the same ends, so it is the datum of G precomposed with c_{D^{d−1}⊗I}.
+   - By (C2) (§2, K §4), c is a localisation. K §6 propagates only epis, which gives a monic restriction and not its image. So propagate *localisations with their families* through the same presentation (P-1), using three facts:
+     1. Localisations are stable under – ⊗ I, with the family f becoming {f ⊗ 0, f ⊗ 1, f ⊗ i}. This holds because a cell of the lax cotensor is invertible iff its ends and its filler are.
+     2. They are stable under composites, with the union of the pulled-back families.
+     3. A map of pushout spans that is a localisation piece by piece is a localisation at the union. Restriction is a fibre product of monics.
+   - The pushouts of the P_K are (U1), as in K §6. So c_K is a localisation for every K of the presentation, and restriction along c_{D^{d−1}⊗I} is monic on mapping spaces with image the maps that invert N_v.
+   - Taking fibres over the prescribed boundary keeps this relative form.
+4. *Induction over the variables.* At marked v the step is K's, an equivalence. At unmarked v it is a localisation at that stage's part of N. By facts 2 and 3 of step 3 (not "epis are closed under pushouts"), the comparison is the localisation at all of N. ∎
+
+**Inputs.** (U1); (C2), with N2, N3, (gen) and (img) behind it; the propagation of localisations of step 3; the Lemma of §5.1, through (COLL′); (DESC-lax); and (tr-nat). At full marking neither §5.1 nor the propagation is needed, because the cylinder is then invertible (U-4). This is where the expensive part of §2 is used: (C2) supplies the image of restriction along c, which iterated (U1) cannot.
+
+### 5.1 Lemma: the total object over a cylinder is the collage
+
+> Let F → S ⊗ I be a fibration, glued by (DESC-lax) from (F₀, F₁, h). Then its total object is the collage of h over S ⊗ I: the pseudo pushout ((S ⊗ I) ×_S F₀) ⊔_{F₀-over-1} F₁, along h.
+
+*Proof, through (COLL′).*
+- Both objects are objects T, T′ over I, through S ⊗ I → I.
+- *Ends.* Over 0 both are F₀; over 1 both are F₁, by the restriction clause of (DESC-lax) and by construction.
+- *Crossings.* H_T(f, y) is a crossing c of S ⊗ I from pf to py together with an arrow of F over c. By N3 such an arrow is an arrow c_! f → y in F₁. Here c_! is transport along c, which by (DESC-lax) is h followed by transport in F₁ along the S-part of c. The crossings of S ⊗ I are [I, S] ×_{t,S,s} [I, S] (K's (3)).
+  - For T′ the same computation holds: its crossings are those of S ⊗ I, together with an arrow from h of the S-transported point.
+  - So H_T ≃ H_{T′} over L × R.
+- (COLL′) gives T ≃ K(H_T) ≃ K(H_{T′}) ≃ T′, over S ⊗ I. ∎
+
+*Inputs:* (COLL′) (N2, `collage-equivalence-new-kernel.md`), N3, (DESC-lax) and K's (3). This settles the item "the collage as total space at →" of `descent-and-what-it-gives.md` §7, modulo a check.
+
+**Over a variable base.** Without a universe there is no diagram of fibres. The only reading of the statement takes lax cocones to be maps E → B × Z over B that need not preserve transport. Then it is the universal property of the product, a tautology. Presenting a variable base by cells meets the same obstruction as (gen) (`gen-from-cells.md` §3).

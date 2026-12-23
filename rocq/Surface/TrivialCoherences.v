@@ -99,7 +99,8 @@ Fixpoint typed (e : expr) : Prop := match e with
   end.
 
 (* The signature is typed and globular, and trivial atoms go from a word to an equal
-   word. By [typed_clean] below, the first hypothesis says that faces are [typed]. *)
+   word. By [typed_clean] below, the first hypothesis says that faces are [typed]. That lemma uses this
+   hypothesis, so the version with [typed] as the hypothesis is not proved. *)
 Hypothesis aface_typed : forall l x, 1 <= adim x -> good (clean (aface l x)).
 Hypothesis aface_globular : forall l x, 2 <= adim x ->
   nf (cface l (clean (aface true x))) = nf (cface l (clean (aface false x))).

@@ -1,6 +1,6 @@
 # The free adjunction, the enriched Yoneda lemma, condensations, and the join
 
-*2026-12-23, ledger S125, rows B5, E18, D31 and D12. "List wanted results from the literature", at the coordinator's request. By hand, argument level. **Read** (`reviews/last-literature-rows-reading-2026-12-23.md`): Theorems 1, 4, 8 and 12 hold. F-1 to F-5 of that reading are written in, among them the definition of a unital cone (F-4). §5 is read as well (`reviews/last-literature-rows-s5-check-2026-12-23.md`), with P13-1 to P13-4, P14-1 and P14-2 written in. Corollary 13a there is **unread**. These are the rows that `remaining-literature-rows.md` §8 left open.*
+*2026-12-23, ledger S125, rows B5, E18, D31 and D12. "List wanted results from the literature", at the coordinator's request. By hand, argument level. **Read** (`reviews/last-literature-rows-reading-2026-12-23.md`): Theorems 1, 4, 8 and 12 hold. F-1 to F-5 of that reading are written in, among them the definition of a unital cone (F-4). §5 is read as well (`reviews/last-literature-rows-s5-check-2026-12-23.md`), with P13-1 to P13-4, P14-1 and P14-2 written in. Corollary 13a there is **read, holds** (`reviews/last-literature-rows-corollary-13a-check-2026-12-23.md`), with C13-1 (the pullback that gives composites) and C13-2 (two naturality lines) to write in. These are the rows that `remaining-literature-rows.md` §8 left open.*
 
 ## 0. Outcome
 
@@ -234,5 +234,5 @@ In the first row M is forgotten, so there I and J are neighbours. In the second 
 | Item | Owner |
 |---|---|
 | A reading of §5, Propositions 13 and 14 | done, write-ins made |
-| A reading of Corollary 13a (V-functors) | asked of the coordinator |
+| A reading of Corollary 13a (V-functors) | done, holds; C13-1 and C13-2 to write in (owner: this note's author) |
 | Does the method of Theorem 12 give Lemma G? | **answered: no**, `descent-four-variances.md` §13. The method needs a comparison map built in one gap, and Lemma G's two sides have the free arrows in the opposite order |

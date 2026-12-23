@@ -1,6 +1,6 @@
 # Parallel cells of the free ω-equivalence, and the orientals as one family
 
-*2026-12-23, ledger S125, items C and F. "List wanted results from the literature". By hand, argument level, **unread**. These are the two statements that `literature-rows-written-out.md` §7 left open. Notation is as there: E is the free ω-equivalence, F the functor of its Theorem 1.*
+*2026-12-23, ledger S125, items C and F. "List wanted results from the literature". By hand, argument level. **Read** (`reviews/joined-cells-and-orientals-reading-2026-12-23.md`): §1 holds; §§2, 4, 4a and 4b hold; in Theorem 5 step 3, uniqueness is shown only for chains c of length ≤ 1 (J-4 there), so Theorem 6 for all n waits on it. These are the two statements that `literature-rows-written-out.md` §7 left open. Notation is as there: E is the free ω-equivalence, F the functor of its Theorem 1.*
 
 ## 0. Outcome
 
@@ -170,4 +170,4 @@ Nothing is added to the kernel.
 
 | Item | Owner |
 |---|---|
-| A reading of §§1 to 4b, above all Lemma 3 and step 3 of Theorem 5 | asked for, through the coordinator |
+| J-4 of the reading: uniqueness in step 3 of Theorem 5 for c of length ≥ 2; J-1 to J-3 | this thread |

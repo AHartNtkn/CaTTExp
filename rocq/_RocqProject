@@ -187,6 +187,7 @@ CylinderMoves.v
 Surface/Words.v
 Surface/NormalForm.v
 Surface/NormalFormSound.v
+Surface/TrivialCoherences.v
 Surface/WordExamples.v
 Surface/Equivalence.v
 Surface/Index.v
@@ -218,6 +219,8 @@ Core/Registry.v
 Core/CellsTable.v
 Core/RegistryExamples.v
 Core/DualCoh.v
+Core/Multimap.v
+Core/MultimapExamples.v
 Core/Cones.v
 Core/Fillers.v
 Core/FillersExamples.v

@@ -1,10 +1,10 @@
 # Invertible cells by one coherence rule
 
-*2026-12-23, thread "Rebuild invertible cells in CaTT style". Proposed replacement for §4 of the kernel sheet. **Argument level, not yet checked by another thread. The spec is unchanged.** The examples of §3 and the derivation of §4 in dimensions 1 and 2 are run by a small checker, `tools/contractible-contexts/`.*
+*2026-12-23, thread "Rebuild invertible cells in CaTT style". Proposed replacement for §4 of the kernel sheet. **Argument level, not yet checked by another thread. The spec is unchanged.** The examples of §3 and the derivation of §4 in dimensions 1 and 2 are run by a small checker, `tools/contractible-contexts/`. **Second version, same day:** the contraction of inverse data, called (B) in the first version, has left the rule. One operation, (eqv), does its work (§2.1).*
 
 ## 0. Result
 
-The kernel now has seven pieces for invertible cells: refl, ind, comp, path, path°, and a list of five witnesses. All of them can be replaced by **one rule, CaTT's coherence rule, with contexts that may contain invertible cells**.
+The kernel now has seven pieces for invertible cells: refl, ind, comp, path, path°, and a list of five witnesses. All of them can be replaced by **one rule, CaTT's coherence rule, with contexts that may contain invertible cells**, and one operation, which says that a cell with an inverse is invertible.
 
 > A context with invertible cells is *contracted*: for c : u ≡ y, replace y by u and c by the identity. If CaTT's rule accepts the type after contraction, it is inhabited before.
 
@@ -28,10 +28,9 @@ A, B ::= ⋆ | t →_A u | t ≡_B u          for →, A is ⋆ or an arrow type
 
 **Contraction.** Let Δ be a context. Some of its entries are contracted, in order. Each step substitutes, and what is left is a context Γ₀ with a substitution κ from Γ₀ to Δ.
 ```
-(E)   c : u ≡_B y   or   c : y ≡_B u,   y a variable on which u does not depend:        y := u,   c := refl_u
-(B)   y : B,  t : u → y,  s, s′ : y → u,  l : s ; t ≡ 1_y,  r : t ; s′ ≡ 1_u:           y := u,   t, s, s′ := 1_u,   l, r := the coherence 1 ; 1 ≡ 1
+c : u ≡_B y   or   c : y ≡_B u,   y a variable on which u does not depend:        y := u,   c := refl_u
 ```
-(E) is Brunerie's extension. (B) is the same for a cell that is given as an arrow with inverse data. Entries may be permuted when no dependency is broken.
+This is Brunerie's extension, and the only one. Entries may be permuted when no dependency is broken.
 
 **The rule.**
 ```
@@ -51,6 +50,20 @@ Inv(t)   :=  (c : a ≡ b,  d : |c| ≡ t)
 ```
 At a multimap type, |c| is taken in the gap in which it is used.
 
+### 2.1 The one operation
+
+```
+(eqv)   arity:   x, y : B,   t : x → y,   s : y → x,   l : s ; t ≡ 1_y,   r : t ; s ≡ 1_x          (B is ⋆ or an arrow type)
+        type:    eqv : x ≡ y,      eqv° : |eqv| ≡ t
+```
+*What it is for.* A user proves that t : A → B is an equivalence, by giving s, l and r. Then t can be used wherever an invertible cell is asked for: a structure on A moves to B by §4, t can label a cocone, and lifts of t are invertible. Without (eqv) a user's equivalence and a cell of type ≡ are two different notions, and every rule has to say which one it takes. That is the wanted result, and I know no other reason for the rule.
+
+*Why it is not derived.* Contraction starts at a cell of type ≡ and never at an arrow. For the bare core, read ≡ as equality in strict ω-categories: every coherence holds, and two isomorphic objects are not equal.
+
+*Why it is not a contraction step.* The first version contracted the group t, s, s′, l, r. That works only with two inverses. With one inverse the group is not contractible, and the rule would be unsound. As an operation, (eqv) says nothing about contractibility, so one inverse is enough, and (coh) stays CaTT and Brunerie.
+
+*Nothing is lost.* From (eqv) one gets |eqv⁻¹| ≡ s. The context with t, s, s′, l, r is a retract, up to ≡, of one with c, d : |c| ≡ t and cells |c⁻¹| ≡ s, |c⁻¹| ≡ s′, which contracts. So each instance of the old group is an instance of (coh), moved along this retraction. The step |eqv⁻¹| ≡ s and the round trip are run by `completeness.py`, for s and l.
+
 **Decidable.** κ is computed. The rest is a syntactic comparison and SC. In SC, a term of type ≡ and an arrow |c| have the value of an identity in 𝔉(Θ₀), and a coherence over a mixed context has the value of its contraction. Nothing is searched for, and nothing computes.
 
 ## 3. Examples
@@ -68,11 +81,12 @@ Lines marked ✓ are run by `tools/contractible-contexts/examples.py`. That chec
 | … agrees with \|c⁻¹\| ; f | the same | moved f ≡ \|c⁻¹\| ; f | f ≡ 1 ; f up to units | ✓ |
 | associator | f, g, h | (f ; g) ; h ≡ f ; (g ; h) | CaTT's own | ✓ |
 | t ≡ t′, t invertible, so t′ is | x, y, c, t, d : \|c\| ≡ t, t′, q : t ≡ t′ | x ≡ y, with its arrow ≡ t′ | three steps (E) | ✓ |
-| an arrow with inverse data | group (B) over x | x ≡ y, with its arrow ≡ t | x ≡ x | ✓ |
-| … its inverse is the given one | the same | \|(…)⁻¹\| ≡ s | 1 ≡ 1 | ✓ |
+| the inverse of (eqv) is the given one | s : z → x, y, c, t, d, j, s ; t ≡ j | j ; \|c⁻¹\| ≡ s | (s ; 1) ; 1 ≡ s | ✓ `completeness.py` |
 | interchange with one invertible factor | c : f ≡ f′, β : g → g′ | (\|c\| ◁ g) ; (f′ ▷ β) ≡ (f ▷ β) ; (\|c\| ◁ g′) | f ▷ β on both sides, up to units | by hand |
 
-**These are refused, as they should be** (✓): the inverse of a plain arrow; x ≡ y from a plain arrow; c ≡ refl for a loop c : x ≡ x; c ≡ d for two cells x ≡ y; x ≡ y from an adjunction, where l and r are arrows; and one-sided inverse data. By hand: the reverse interchanger of two directed cells, since its two sides differ in 𝔉.
+**These are refused, as they should be** (✓): the inverse of a plain arrow; x ≡ y from a plain arrow; c ≡ refl for a loop c : x ≡ x; c ≡ d for two cells x ≡ y; x ≡ y from an adjunction, where l and r are arrows; and x ≡ y from inverse data by (coh) alone. By hand: the reverse interchanger of two directed cells, since its two sides differ in 𝔉.
+
+**Five test cases** of `invertible-coherence-test-cases.md` (`testcases.py`). *whisker* and *along* are single coherences: in |c| ≡ t the end t is a variable, and that is all the contraction needs. *cancel* takes two. *Lemma R*: with the composites named by variables, s ; d ≡ j and d ; r ≡ k give j ; r ≡ s ; k by one coherence. The case is its instance at identities, followed by unit laws. So composite ends are no obstacle: name the end by a variable, use the rule, then instantiate. *use_1* is not run. It uses ind and path only, so §4 and (eqv) cover it.
 
 **One term where there were many.** The composite of n invertible cells, or a whiskered composite with several invertible cells in it, is one coherence. The present rules need one ind per cell, which gave terms of 10⁵ nodes in the checker's audit.
 
@@ -90,7 +104,16 @@ Lines marked ✓ are run by `tools/contractible-contexts/examples.py`. That chec
 
 *Consequence.* Everything proved from (ind) at cell and multimap types stays proved. The converse holds too for the globular core: contract one entry at a time by (ind). For types that contain earlier instances over mixed contexts, the new rule may be stronger. This is the clause that `kernel-without-marks-rules.md` §4 leaves open for (SLOT-coh), and here it needs no clause.
 
-**Requirements.** Against `/mnt/project-files/invertible-cells-catt-style/requirements.md`: O1–O5, O7 and C5 are single instances. O6 is group (B). O9 is the proposition. O8 (|c| ≡ |c′| gives c ≡ c′) goes through (B): c is ≡ the cell that (B) makes from |c| and its inverse data, and that cell depends on |c| only, up to ≡. N1, N2 and N4 are the refused examples, together with the present condition that a signature has no entry of type ≡. N3 holds since a context is finite. O10, moving fibration structures, is not covered: see §6.
+**Requirements.** Against `/mnt/project-files/invertible-cells-catt-style/requirements.md`: O1–O5, O7 and C5 are single instances. O6 is (eqv). O9 is the proposition. O8 (|c| ≡ |c′| gives c ≡ c′) is Lemma E below. N1, N2 and N4 are the refused examples, together with the present condition that a signature has no entry of type ≡. N3 holds since a context is finite. O10, moving fibration structures, is not covered: see §6.
+
+> **Lemma E.** For c, c′ : a ≡ b, a cell |c| ≡ |c′| gives c ≡ c′.
+
+*Proof.* (eqv) at the identity is a loop, not visibly refl. Let ê(t, D) be (eqv) for t with inverse data D, composed with the inverse of that loop. Then |ê(t, D)| ≡ t, since the loop has arrow ≡ 1.
+1. c ≡ ê(|c|, D_c), for D_c the inverse data that c gives. Contracted this is refl ≡ e⁻¹ · e. ✓ `completeness.py`
+2. Read D with two inverses, s with l and s′ with r. Any two data D, D′ for one t are joined: by the round trip of §2.1, with c := ê(t, D), both (s, l) and the pair from D′ are joined to the one made from |c⁻¹|, and the same for (s′, r).
+3. So |c| ≡ |c′| joins (|c|, D_c) to (|c′|, D_{c′}), and §4 moves ê along this. With step 1 at both ends, c ≡ c′. ∎
+
+By (coh) alone this fails, since c and c′ are two unrelated cells. It is a consequence of (eqv), as in type theory (univalence from a section).
 
 ## 5. What the other rules change
 
@@ -101,10 +124,10 @@ Lines marked ✓ are run by `tools/contractible-contexts/examples.py`. That chec
 
 ## 6. What it costs, and what is not covered
 
-- **What the checker does not cover.** It is the globular core with CaTT's condition on variables, not SC, and it has (B) for objects y only.
-- **(B) is an assumption.** It says that an arrow with inverse data comes from an invertible cell (completeness). I do not see how to get it from (E): contraction along ≡ never starts from an arrow.
+- **What the checker does not cover.** It is the globular core with CaTT's condition on variables, not SC. (eqv) is run for objects only.
+- **(eqv) is an assumption** (completeness), kept for the reason in §2.1.
 - **Fibration structures.** The present (ind) also moves elements of Cocart, Cart, Dist, DistPres and CC. (coh) has no counterpart for them, since they are not cell types. "Settle the kernel mark judgment" is replacing them by finite transport data, an ordinary context. Then moving them is §4.
-- **Soundness [argued].** In a model, Δ → Γ₀ is an equivalence: (E) and (B) each add a contractible space, (B) by completeness. So a term of A over Δ is the same as one of A[κ] over Γ₀, and coh_{Θ,A₀}[ρ] is one. This uses that every former acts on paths of its parameters, which the soundness of (ind) uses already. For (Θ, A₀) with mixed indices in A₀, it uses that parallel cells of the free model on a pasting context with equal values are joined, as for the present (coh), and that this holds for the wider class of terms. **That last step is the one to check first.**
+- **Soundness [argued].** In a model, Δ → Γ₀ is an equivalence: each step adds a contractible space, the cells c : u ≡ y out of a fixed u. (eqv) is completeness of the model. So a term of A over Δ is the same as one of A[κ] over Γ₀, and coh_{Θ,A₀}[ρ] is one. This uses that every former acts on paths of its parameters, which the soundness of (ind) uses already. For (Θ, A₀) with mixed indices in A₀, it uses that parallel cells of the free model on a pasting context with equal values are joined, as for the present (coh), and that this holds for the wider class of terms. **That last step is the one to check first.**
 - **Canonicity.** The row of ind is replaced by the row of (coh) over contracted contexts. Not worked out.
 
 ## 7. The rest of the kernel

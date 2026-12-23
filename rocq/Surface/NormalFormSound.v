@@ -15,7 +15,7 @@ From CaTTExp Require Import Surface.NormalForm.
    they have the right dimension, are typed, and satisfy the globular equations up
    to normal form.
 
-   Clause (ii) of the note is not treated, and the words are not yet connected to
+   Clause (ii) of the note is in TrivialCoherences.v. The words are not yet connected to
    the raw terms of Words.v. *)
 Section Rewriting.
 Context {Atom : Type} (adim : Atom -> nat).

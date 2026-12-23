@@ -8,7 +8,7 @@
      (lift)     σ : Σ[A]   ⟹   [σ] : υ → σ (first)   or   [σ] : σ → υ (last), a morphism
      (unit)     [υ] ≡ 1
      (nat)      c over the signature, h : σ → τ   ⟹   nat_c(h) : c[σ] ; T(h) ≡ S(h) ; c[τ]
-     (nat-β)    nat_c(1_σ) ≡ the coherence cell
+     (nat-β)    nat_c(1_σ) ≡ the unit cell
 
    The rule text is spec/kernel-summary.md §6 (from
    notes/reviews/sheet-section-6-draft-check-2026-12-23.md §4 and
@@ -40,10 +40,15 @@
    the move mv are single coherences of Core/Contract.v. Only these base cases
    arise in this fragment; the clause at composites (one coherence for each
    position, reviews/section-6-and-last-structures-check-2026-12-23.md §1) and
-   the clause nat_u(h) are not implemented, so cell entries and cells c with
-   composite ends are refused.
+   the clause nat_u(h) are not implemented, so cell entries and cells c with an
+   end other than an operation entry or a term over Γ (a composite, a
+   coherence, another former) are refused.
 
-   Not yet here: cells with composite ends, cells of dimension 3 and more,
+   Every row's result is checked as a type (Typing.v, `given`), so the
+   examples also check that the coherences ▹, ◃, mv and the unit cell are
+   accepted.
+
+   Not yet here: cell ends other than entries and terms over Γ, cells of dimension 3 and more,
    multimap entries (several sources, exactly one linear for last), sources
    and targets other than X and K (μΔ′, ∀Δ′, so limits and cotensors; the
    linear N ×_P X), the base t of a first signature, the grpd_k datum on a

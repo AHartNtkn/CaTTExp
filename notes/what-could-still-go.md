@@ -178,7 +178,7 @@ This is descent as it is usually stated for ∞-topoi. It is also Rule 4 of `rul
 | (cells) | stays | the model 𝒩 of `cells-and-ghost-disks.md` §2.7, ω-categories with marked cells (read) |
 | (img) | stays. In the ω-categories where idempotents split, every other rule holds and a full image gains the retracts of its objects | `img-is-independent.md` (read) |
 | (effective) at ≡ | stays | model M3, gaunt ω-categories |
-| (effective) at → | stays | model M4, (∞,1)-categories with × |
+| (effective) at → | stays | model M5, spaces. (M4 refutes (img) as well, since the core is written on X ⊗ I) |
 | its clause on the ends | stays. **It is the only place where the kernel says that ⟦D¹⟧ is not ⊤** | model M5, spaces |
 | its clause "m is a lift" | **stays, and (universal) at → goes.** Each follows from the other | `cells-and-ghost-disks.md` §3, `descent-is-effectivity.md` §3 |
 | (universal) at → | **goes.** Derived from (effective) with its last clause | `descent-is-effectivity.md` §3 |
@@ -242,6 +242,16 @@ So they are needed to compute, and that is their reason (`rules-from-wanted-resu
 This is the expected place: it is the rule that gives ΩS¹ ≃ ℤ. The model shows that nothing at → gives it, although A ⊔^≡ is a localisation of A ⊔^→.
 
 **M4, without (effective) at →: (∞,1)-categories with ⊗ := ×.** It is checked for the older text in `reviews/cells-of-structures-design-check-2026-12-23.md` §2. (universal) at → holds in it, since the transport of a fibration over A × I is a map of fibrations.
+
+*With the core of the present sheet, M4 is no model of the other rules.* There Core(Y) is the last X over Y with X ⊗ I → X × I invertible, so in M4 Core(Y) = Y. Then (img) fails: the inclusion of the two points in I is monic, and its full image is I. This costs nothing, since M5 below shows the same independence.
+
+*The other models with the present core* (2026-12-23, "Find what was smuggled into the kernel", argument level, unread):
+- **M5:** every object is a groupoid and ⊗ is ×, so Core(Y) = Y, as it should be. Nothing changes.
+- **M3, and the model where idempotents split:** (effective) at → holds, so (core-grpd) gives that the new core is the old one.
+- **𝒦ₙ** (`tensor-rule-independence.md` §1a): the core is written with I, ⊗, × and maps, which are those of Cat_ω. So it is the core of Cat_ω, also at n = 1, where the proof of (core-grpd) through (tensor) is not available.
+- **𝒩** (`cells-and-ghost-disks.md` §2.7): if X ⊗ I → X × I is invertible, the underlying X is a groupoid, and then all its cells are marked. So the core is the space it was.
+- **𝒬:** I is constant, so X ⊗ I, X × I and the core are computed in each degree.
+- **𝒢:** (prod) at n = 0 fails, and the map X ⊗ I → X × I is made with it. So the core, and with it the types of (img) and (cells), cannot be written before (prod) at n = 0. The model shows that this case does not follow from the rules that can be stated without it.
 
 **M5, spaces: every object a groupoid, ⊗ := ×, ⟦D¹⟧ := ⊤.** This satisfies every rule except one clause.
 - A lax cell is a cell of type ≡, and every map is a fibration. (coh), (eqv), (shape), (lift) at arrows, (prod), (img) and (cells) hold, and so do (universal) and (effective) at ≡, by descent for spaces.

@@ -690,7 +690,7 @@ conditions = [
 
 [[rule]]
 name = "core-grpd"
-read = "5331defd693b"
+read = "2e6eafb7cfb4"
 proof = "notes/signature-places.md"
 proves = "> **Theorem 1.** X is a groupoid (Inv(ev₁), every arrow is |c|) iff can : X ⊗ I → X × I is invertible."
 conditions = [

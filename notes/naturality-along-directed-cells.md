@@ -1,11 +1,11 @@
 # Is (nat) true along a directed cell between morphisms?
 
-*2026-12-23, ledger S111, at the coordinator's request. By hand, argument level, unread. Background: `ad-hoc-primitives.md` §2.3, `kernel-combination-attack.md` §3. f ; g is f first, I = ⟦D¹⟧.*
+*2026-12-23, ledger S111, at the coordinator's request. By hand, argument level. §§1–5 are checked (`reviews/naturality-along-directed-cells-check-2026-12-23.md`). Background: `ad-hoc-primitives.md` §2.3, `kernel-combination-attack.md` §3. f ; g is f first, I = ⟦D¹⟧.*
 
 ## 0. Outcome
 
 1. **S(X) = X ⊗ A is not a counterexample.** For it the statement cannot be written, since S(k) does not exist (§1).
-2. **Where the statement can be written, it is derived up to dimension 3.** If S and T are right-strong and every cell of T(B) of dimension 4 or more is invertible, then c[σ] ; T(k) ≡ S(k) ; c[τ] follows from (nat) along morphisms (§§3–5). So no counterexample exists in an (∞,n)-category for n ≤ 3.
+2. **Where the statement can be written, it is derived in every bounded dimension.** If S and T are right-strong and, for some n, every cell of T(B) of dimension greater than n is invertible, then c[σ] ; T(k) ≡ S(k) ; c[τ] follows from (nat) along morphisms (§§3–5 for n ≤ 3; every n: `reviews/naturality-along-directed-cells-check-2026-12-23.md` §3, unread). So no counterexample exists in an (∞,n)-category for finite n. If c is built through right-strong expressions only, no bound is needed (§4 there, unread).
 3. **With no bound on dimension it is open.** What is always derived is a pair of cells, one in each direction, with one of the two composites ≡ 1. Neither coinduction nor (cells) closes the gap, and §6 names the step that fails.
 
 No rule needs changing. Nothing on the list of wanted results uses the statement.
@@ -19,7 +19,7 @@ So the statement fails to have a type here, and it is not false. If A is a group
 ## 2. The statement
 
 - Σ satisfies (PW), so a structure τ on B gives the pointwise structure [D, τ] on [D, B], for D a disk or a tensor of disks, and maps of shapes D′ → D give morphisms [D, τ] → [D′, τ]. Write P := [I, τ].
-- S is right-strong: it has maps S(Y) ⊗ D → S(Y ⊗ D), natural in Y and D. So S acts on directed cells between maps, and respects their composites. T preserves the cotensors [D, –].
+- S is right-strong: it has maps S(Y) ⊗ D → S(Y ⊗ D), natural in Y and D, for every shape D. At D = ⊤ the map is the identity, and at D ⊗ D′ it is the one for D followed by the one for D′. All cases of (PW) satisfy this. So S acts on directed cells between maps, and respects their composites. T preserves the cotensors [D, –].
 - By (nat) along k̂ : σ → P it is enough to have the statement at P, for the universal arrow ev₀ → ev₁. There it compares two arrows of maps S([I, B]) → T(B), with the same ends:
 ```
 R  :=  c[P], read as an arrow by T([I, B]) = [I, T(B)]
@@ -71,9 +71,11 @@ A 2-cell between two arrows of [I, T(B)] consists of 2-cells at the two ends and
 | α | Ω₁ | unit | Ω₁ · α | unit |
 | β | unit | Ω₂ | β · Ω₂ | unit |
 
+The two units are there because α for P at K₂ is c on k(max(s′, max(s, t))), so by (nat) along max* its 3-cell comes from a shape of dimension 2. For β at K₁ it is the same with min.
+
 So **Ω₁ · α ≡ 1 and β · Ω₂ ≡ 1**, up to β ; α ≡ 1. Hence Ω₁ · e ≡ 1 and e · Ω₂ ≡ 1.
 
-**Ω₁ ; Ω₂.** Place Ω₁ and Ω₂ side by side, on e ; 1_R. Interchange is a 4-cell between the two orders. One order is Ω₁ ; Ω₂. The other is (e · Ω₂) ; (Ω₁ · e) ≡ 1. So there is a 4-cell between Ω₁ ; Ω₂ and 1.
+**Ω₁ ; Ω₂.** Place Ω₁ and Ω₂ side by side, on e ; 1_R. Interchange is a coherence of type ≡ between the two orders. One order is Ω₁ ; Ω₂. The other is (e · Ω₂) ; (Ω₁ · e) ≡ 1. So Ω₁ ; Ω₂ ≡ 1, with no bound, and e is a retract of 1_R.
 
 **Ω₂ ; Ω₁.** Take Ω₂ for the structure P at K₁. It goes from the unit to e, its values at p and q are 1 and Ω₂, and the 3-cell in e at K₁ is Ω₁. So its 4-cell is between Ω₂ ; Ω₁ and 1.
 
@@ -81,7 +83,7 @@ So **Ω₁ · α ≡ 1 and β · Ω₂ ≡ 1**, up to β ; α ≡ 1. Hence Ω₁
 
 ## 6. No bound on dimension: the step that fails
 
-Each round reduces "this cell is invertible" to the same question about cells one dimension higher. With a bound the rounds stop. I expect them to work for every fixed n, but I have only n ≤ 3, and each round so far needed its own argument. Without a bound there are three ways one might finish.
+Each round reduces "this cell is invertible" to the same question about cells one dimension higher. With a bound the rounds stop. They can be written uniformly, for every fixed n (`reviews/naturality-along-directed-cells-check-2026-12-23.md` §3). Without a bound there are three ways one might finish.
 
 - **Induction on ℕ.** The claim in dimension n follows from the claim in dimension n + 1. This is the wrong direction, and there is no first case.
 - **(cells).** To use it, turn "α is invertible" into "the map g ↦ α ; g from arrows out of L to arrows out of R is invertible". (cells) asks that this map be invertible on cells of every dimension, up to ≡. Already in the lowest dimension it asks that every g : R → z be ≡ α ; h for some h. At g := 1_R such an h gives α a right inverse up to ≡. With β ; α ≡ 1 this makes h ≡ β, so e ≡ 1. That is the claim itself. (cells) collects facts about ≡ in each dimension, and here no dimension supplies the first one.

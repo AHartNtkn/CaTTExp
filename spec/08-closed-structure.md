@@ -1,6 +1,6 @@
 # Chapter 8. Maps with several inputs, the tensor and function objects
 
-For ω-categories A and C there are two function objects. In both, the objects are the functors A → C. In one the arrows are the lax transformations, and in the other the oplax ones. This chapter explains how they are obtained. The kernel needs three things for it: maps with several inputs, a coherence rule for them, and one assumption about products. The rules are in sheet §8.
+For ω-categories A and C there are two function objects. In both, the objects are the functors A → C. In one the arrows are the lax transformations, and in the other the oplax ones. This chapter explains how they are obtained. The kernel needs three things for it: maps with several inputs, a coherence rule for them, and two assumptions, about products and about tensors of shapes. The rules are in sheet §8.
 
 **Notation.** ⊗ is the Gray tensor. A\C is the lax function object, and C/A the oplax one. The names follow the position of the argument in the list of inputs (§8.2). A\ᵐC is the function object whose arrows are the pseudo transformations.
 
@@ -23,11 +23,13 @@ A\ᵐC   :=  ∀(W;  e : A × W → C)
 ```
 So no rule is added for ⊗ or for function objects.
 
-**The one assumption.** (prod) of sheet §8 says how ⊗ and × are related: *a product is the tensor with its mixed cells inverted*. Let P(A₁, …, Aₙ) be the first object X with a multimap m : (A₁, …, Aₙ ▸ X) that inverts all mixed cells (§8.1, "Pseudo gaps"). Then the canonical map P(A₁, …, Aₙ) → A₁ × … × Aₙ is invertible. It is stated for all n, and two cases carry the content:
+**The assumption about products.** (prod) of sheet §8 says how ⊗ and × are related: *a product is the tensor with its mixed cells inverted*. Let P(A₁, …, Aₙ) be the first object X with a multimap m : (A₁, …, Aₙ ▸ X) that inverts all mixed cells (§8.1, "Pseudo gaps"). Then the canonical map P(A₁, …, Aₙ) → A₁ × … × Aₙ is invertible. It is stated for all n, and two cases carry the content:
 - **(A1)**, n = 0: the unit of the tensor, the first object with a multimap ( ▸ X), is ⊤. *Why it is needed:* an input can then be discarded, and there are projections (A, B ▸ A) and A ⊗ B → A.
 - **(C1′)**, n = 2: a map out of A × B is the same as a multimap (A, B ▸ Z) that inverts the mixed cells. *Why it is needed:* it gives that the arrows of A\ᵐB are natural transformations with invertible naturality squares, given by components, and that functors into a groupoid form a groupoid.
 
 Neither case follows from the other rules. The case n = 1 does, and n ≥ 3 follows from n = 2.
+
+**The tensor of shapes.** A second assumption of the same form, (tensor) of sheet §8, says what ⊗ is on cells: *the tensor of free objects is free on the pairs of their cells*. For pasting contexts Θ₁, …, Θₙ let Ξ have one cell for each tuple of cells (a₁, …, aₙ), of dimension the sum of theirs. Then the canonical map ⟦Ξ⟧ → ⟦Θ₁⟧ ⊗ … ⊗ ⟦Θₙ⟧ is invertible. For two arrows, ⟦D¹⟧ ⊗ ⟦D¹⟧ is the free object on a square with one directed cell in it. *Why it is needed:* an arrow between maps into a limit is then given by its components and the cells that fill their squares, and a lax transformation is given by its components.
 
 ## 8.1 Multimaps and their cells
 
@@ -102,7 +104,7 @@ e^ℓ  : (A, A\C ▸ C)                evaluation, with the argument first
 e^r  : (C/A, A ▸ C)                evaluation, with the argument last
 e^m  : A × A\ᵐC → C                evaluation for pseudo transformations
 tt   : ( ▸ ⊤)                      the point of the unit
-p    : (⟦Δ⟧, ⟦Θ⟧ ▸ ⟦Δ ⊗ Θ⟧)        for pasting contexts Δ and Θ;  derived, §8.4
+p    : (⟦Δ⟧, ⟦Θ⟧ ▸ ⟦Δ ⊗ Θ⟧)        for pasting contexts Δ and Θ
 ```
 The slash is read off the list of inputs: in A\C the argument A stands on the left.
 
@@ -126,7 +128,7 @@ Each line says that composing with a fixed multimap is an equivalence between tw
 
 "Correspond" means up to ≡ and in every dimension: there is a multimap on the left for each one on the right, and cells between two on the left are the same as cells between their images. κ is the multimap with the two projections as components.
 
-**Where they come from.** *Left*, *right*, *pair* and *marked* are the rule for signatures at the definitions of §8.0. For *pair* with nonempty L and R, first pass L and R into the target, by *left* and *right*. *Unit* is (A1), and *product* is (C1′). *Shape pair* is in §8.4.
+**Where they come from.** *Left*, *right*, *pair* and *marked* are the rule for signatures at the definitions of §8.0. For *pair* with nonempty L and R, first pass L and R into the target, by *left* and *right*. *Unit* is (A1), *product* is (C1′), and *shape pair* is (tensor).
 
 **Shape inputs keep their gap.** In the row *left*, a cell in the last gap of a map B → C\D is a multimap (B, ⟦D¹⟧ ▸ C\D). It corresponds to (C, B, ⟦D¹⟧ ▸ D), and C is put before all inputs.
 
@@ -135,8 +137,7 @@ Each line says that composing with a fixed multimap is an equivalence between tw
 ## 8.4 What is derived
 
 - **Function objects of free objects.** [⟦Θ⟧, C], the object of Θ-diagrams of chapter 6, §6.5, and C/⟦Θ⟧ represent the same maps, so there is a canonical κ_Θ : C/⟦Θ⟧ → [⟦Θ⟧, C]. It is invertible. For Θ = Dⁿ one writes an inverse on each side, using the rows *left* and *right*, and applies (eqv).
-- **Pairs of shapes.** ⟦Δ ⊗ Θ⟧ → ⟦Δ⟧ ⊗ ⟦Θ⟧ is invertible. So a multimap out of (⟦D¹⟧, ⟦D¹⟧) is a lax square. This follows from the clause about arrows into a limit (chapter 6, §6.2), which is the case of the pairs (D¹, Dʲ), and from there one reaches all pairs of disks and then all pasting contexts. The invertibility of κ_Θ is used here, so its proof must not use this row.
-- **Tensors with shapes.** ⟦Δ⟧ ⊗ ⟦Θ⟧ ≃ ⟦Δ ⊗ Θ⟧.
+- **Tensors of shapes.** ⟦Δ ⊗ Θ⟧ → ⟦Δ⟧ ⊗ ⟦Θ⟧ is invertible. So a multimap out of (⟦D¹⟧, ⟦D¹⟧) is a lax square. This is (tensor) for two pasting contexts. Only the pairs (D¹, Dʲ) are really assumed. From them one reaches all pairs of disks, and then all pasting contexts.
 - **Associativity.** (A ⊗ B) ⊗ C ≃ A ⊗ (B ⊗ C), and (A\C)/B ≃ A\(C/B), since both sides represent the same multimaps.
 - **Functoriality.** A ⊗ – acts on lax cells and – ⊗ B on oplax cells.
 - **Tensors with groupoids.** If one of A, W is a groupoid, A ⊗ W ≃ A × W, by the lemma on groupoids and (C1′).

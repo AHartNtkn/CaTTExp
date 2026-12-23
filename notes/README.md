@@ -8,6 +8,7 @@ The notes in this folder are **live**: the spec, a proof we rely on, the checker
 - [conventions.md](conventions.md): composition order, Gray tensor, lax and oplax. This file wins over any other note.
 - [stated-preferences.md](stated-preferences.md): Anthony's exact words on the design, with dates, conditions and the design in place; which decisions stand, which lapsed, and what rests on them (P1–P14 are in its §3).
 - [spec-status.md](spec-status.md): for each chapter of the spec, what is proved, machine-checked, read or open, and where the arguments are.
+- [spec-chapter-9-details.md](spec-chapter-9-details.md): the proofs, conditions and counterexamples behind chapter 9 of the spec, h-levels to lax functors.
 - [surface-options.md](surface-options.md): the options that were compared for each question about the surface language; the answers are in `spec/10-surface.md`.
 - [kernel-design-history.md](kernel-design-history.md): two cases from which the principles of `spec/00-principles.md` §0.7 were learned.
 - [design-decisions.md](design-decisions.md): the main design choices and the evidence for each.
@@ -207,6 +208,7 @@ Read in this order. The first five are the present rules and what follows from t
 - [u-coprod-and-set-grpd-terms.md](u-coprod-and-set-grpd-terms.md): universality of coproducts, and `grpd_1` for ℕ and ⊤ ⊔ ⊤, as terms (E32).
 - [truncation-of-initial-models.md](truncation-of-initial-models.md): truncation of initial models, derived.
 - [t-init-terms-plan.md](t-init-terms-plan.md): building the term trinit in the native checker, step by step, with owners.
+- [eqv-checker.md](eqv-checker.md): the ≡ layer in the native checker (rebuild item 1): contraction, (coh′) with (coh-β), (eqv), planar cells by the input word, and what is left.
 - [truncation-from-homs.md](truncation-from-homs.md): whether truncation follows from the homs at points.
 - [rule-replacements.md](rule-replacements.md): (INV-pt) from a clause of (FULL-mark) (in the spec), and (T-hom-pt) as a lemma (checked).
 - `k-core-closure.md`: closure of the k-test under pseudo pushouts without SUB's tail (S64(c⁗)(ix)); proved for k = 1 only, its word quotient fails (`reviews/k-core-closure-check-2026-12-22.md`); k = 2 is proved by gluing marked commas, and closure at k is reduced to the (k − 1)-core (`reviews/k-core-closure-k2-check-and-rel-2026-12-22.md`)
@@ -227,7 +229,7 @@ Read in this order. The first five are the present rules and what follows from t
 - [kernel-soundness.md](kernel-soundness.md): soundness of the whole kernel, and conservativity by gluing (E11, C5⁺).
 - [desc-cell-match.md](desc-cell-match.md): the kernel's cells of Fib(S) and Desc^μ are the ones the descent theorems are about (S59(a), E11).
 - [inv-certificates-uses.md](inv-certificates-uses.md): which derivations rest on a cyclic certificate for `inv` (none in the kernel), and the condition that would exclude them (S95).
-- [naturality-along-directed-cells.md](naturality-along-directed-cells.md): (nat) along a directed cell between morphisms is derived when cells of dimension 4 or more are invertible, open without a bound; X ⊗ A is no counterexample (S111; argument level, unread).
+- [naturality-along-directed-cells.md](naturality-along-directed-cells.md): (nat) along a directed cell between morphisms is derived when all cells above some finite dimension are invertible, open without a bound; X ⊗ A is no counterexample (S111; argument level, unread).
 - [decidability-new-kernel.md](decidability-new-kernel.md): decidability of checking and uniqueness of types for the kernel as of 2026-12-23, rule by rule, with six display repairs P1–P6 (S110; argument level, unchecked).
 - [`descent-in-any-gap.md`](descent-in-any-gap.md): gluing along a cell in any gap, L ⊗ D¹ ⊗ R. Sound, derived for cellular R, missing only for variable R (the mirror); no finite datum for R ≠ ⊤.
 - [localisation-from-descent.md](localisation-from-descent.md): (LOC-fib)'s four conclusions, derived from descent along cartesian fibrations and transport on the lax comma (E32; argument level, checked).

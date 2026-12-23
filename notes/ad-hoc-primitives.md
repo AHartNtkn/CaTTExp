@@ -101,6 +101,8 @@ When every multimap has one input this is a chain ΣΘ₁ ∨ … ∨ ΣΘₙ, w
 
 ### 2.3 Are initial objects not limits?
 
+> **The rule on the sheet has changed since** (`morphisms-by-contraction.md`): (nat) is a contraction rule, and the type of a morphism needs no program. The (nat) of this section is the derived (nat-c).
+
 *2026-12-23. Anthony's question, about dropping the binder ∀Δ.X. Second version. The first counted "parametricity is hard to prove" against the binder. Anthony: "hard to prove is why it's worth building it in in the first place." Only something false counts against a rule. Argument level, unchecked, except where a source is named.*
 
 **They are.** The initial object of a category is the limit of its identity functor, so an initial model is the limit over all models. A cone over all models is a leg for each model, a cell for each morphism, and so on in every dimension. The binder asks for the legs, as one term c over a variable model, and gives the rest: every open term is natural in the model.
@@ -135,7 +137,7 @@ From `rules-from-wanted-results.md` §§6.2, 6.3, with one repair. Σ is a signa
   - *Directed cells k : h → h′ are not covered.* The action S(k) does not even exist for S(X) = X ⊗ A: it would need X ⊗ A ⊗ ⟦D¹⟧ → X ⊗ ⟦D¹⟧ ⊗ A, which reverses the Gray cell (`kernel-combination-attack.md` §3, F1). Nothing here uses it: the lemmas below and canonicity use cells c, and only morphisms h.
   - *Directed k under (PW),* chapter 9's condition, which gives a structure P := [⟦D¹⟧, τ] on [⟦D¹⟧, B] and makes k a morphism k̂ : σ → P. Say that the wanted statement is c[σ] ; T(k) ≡ S(k) ; c[τ].
     - *If S is over Γ it is derived [argued, unread].* The constant arrows are a morphism const : τ → P. So (nat) gives c[P] ≡ c[τ] ; T(const). With (nat) along k̂, c[σ] ; T(k) ≡ c[P] ; T(ev) is the identity cell of c[τ], as S(k) is the identity.
-    - *Update 2026-12-23 [argued, unread]:* if S and T are right-strong, it is derived when all cells of T(B) of dimension 4 or more are invertible (`naturality-along-directed-cells.md`). With no bound on dimension it is open.
+    - *Update 2026-12-23 [argued, unread]:* if S and T are right-strong, it is derived when all cells of T(B) above some finite dimension are invertible (`naturality-along-directed-cells.md`, and `reviews/naturality-along-directed-cells-check-2026-12-23.md` §3 for every n). With no bound on dimension it is open.
     - *If S contains X* (as first written: open). By (nat) along k̂ it is enough to have it at P. There it is known along S(const) only. It holds for each c without opaque parts for which it can be built from the entries. In general, a transformation that is natural along maps need not be natural along cells, so (nat) for maps does not give it by a formal argument. It would be a further clause, to be judged by what it gives. No result on the list needs it so far.
 - **(nat) and (nat-β) are stated for every signature whose sources and targets are covariant expressions,** also for one that has no first or last structure. The lemma below uses this, for a signature with an entry A → X. Theorem R proves it in this generality.
 

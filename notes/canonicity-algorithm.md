@@ -465,7 +465,7 @@ In both, the witness should check.
 
 ### 7.8 (unit) by contraction: evaluating p⦃h⦄
 
-*Added after the sheet adopted (unit) as a contraction rule (`morphisms-by-contraction.md` §9, PR 3526). Argued, unchecked.* For a first Δ, h : υ → τ, and for a last Δ, h : τ → υ, with τ fixed. The rule gives p⦃h⦄ : C from p : C[[τ]], with (unit-β) p⦃[τ]⦄ ≡ p. The same problem as K-3 arises here. The cells k(h) : [τ] ≡ h of item 2 there are refl⦃h⦄, so they cannot be used to compute p⦃h⦄. So the evaluator computes the comparison itself, and the determination cell between h and the lift is its witness.
+*Added after the sheet adopted (unit) as a contraction rule (`morphisms-by-contraction.md` §9, PR 3526). Argued. **Read: the witness of clause 3 needs K(h) as a term at the generic h, which it is not for a first Δ. Repair V-1: the witness uses k(h) := refl⦃h⦄, and K only gives its values at closed points** (`reviews/canonicity-unit-evaluation-check-2026-12-23.md`).* For a first Δ, h : υ → τ, and for a last Δ, h : τ → υ, with τ fixed. The rule gives p⦃h⦄ : C from p : C[[τ]], with (unit-β) p⦃[τ]⦄ ≡ p. The same problem as K-3 arises here. The cells k(h) : [τ] ≡ h of item 2 there are refl⦃h⦄, so they cannot be used to compute p⦃h⦄. So the evaluator computes the comparison itself, and the determination cell between h and the lift is its witness.
 
 **The comparison K(h).** It is built at the generic h, by recursion on Δ and, at a closed argument, on its value:
 - *First Δ, at a carrier X and a closed point x of U_X.* By the row "Initial models" (Lemma L), x ≡ υ_e(x⃗), with x⃗ smaller. Then

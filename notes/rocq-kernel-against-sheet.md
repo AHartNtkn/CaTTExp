@@ -55,7 +55,7 @@ No file of `Core/` imports `Kernel/`. `Side.v` imports `DesArity`, `DesIdentity`
 | §6 | (nat), (nat-β) | `Structures.v` : `s_nat`, `s_nat_beta` | **older**: nat_c(h) : c[σ] ; T(h) ≡ S(h) ; c[τ], with the type of a morphism computed. The sheet's (nat) (PR 3488) is by contraction: p : C[σ, 1_σ] gives p⟨h⟩ : C for every h, with C displayed | yes | — | "Prove SUB's binder laws" (N25) |
 | §6 | (former clause, replaced by (tensor) on the sheet) arrows into a limit: (lift), (unit) at a cell entry with source X | `ConeCells.v` : `cc_rows` (`cc_name` k = 1, 2, β at operations) | restricted. No kernel rows since (tensor) replaced this clause on the sheet (2026-12-23): they are to be derived from it (`port-scope.md` N24). Not done: (unit) at cells, β at cell entries, k ≥ 3. ConeCells' own guard against sources A × X is not exercised, since `Structures.signature` refuses those contexts first | no | — | "Settle chapter 8's multimap judgment" |
 | §6 | inputs beside the carrier: (lift)/(unit) at disks (shape) and at cones of operations; diagrams as inputs ⟦Θ⟧ | — | missing | no | — | "Settle chapter 8's multimap judgment" (listed in `Structures.v` "Not yet") |
-| §6 | limits ∀Δ as last structures | `Structures.v` last signatures; `CotensorsExamples.v` (PR 3442): C₁C, C₂C, the object of invertible arrows, lifts and (unit) at C₁C. Also `BrepPhi.v`, the cone-with-fillers form | restricted to the signatures of `Structures.v`. `BrepPhi.v` is **older**, and its header now says SUPERSEDED, kept only until `GrpdDatum.v` moves off it (N21) | yes (Structures) | — | "Encode BREP at general diagrams and its inverse laws" (N21) |
+| §6 | limits ∀Δ as last structures | `Structures.v` last signatures; `CotensorsExamples.v` (PR 3442): C₁C, C₂C, the object of invertible arrows, lifts and (unit) at C₁C. (`BrepPhi.v`, the cone-with-fillers form, was removed on 2026-12-23) | restricted to the signatures of `Structures.v`. `BrepPhi.v` is **older**, and its header now says SUPERSEDED, kept only until `GrpdDatum.v` moves off it (N21) | yes (Structures) | — | "Encode BREP at general diagrams and its inverse laws" (N21) |
 | §6 | initial models μΔ | `Brep.v` (BREP at Φ = X_i, positive contexts), `brep_table` | **older**: the header says so and defers to the first and last structures | no | — | "Encode BREP β on cells and telescopes" |
 | §6 | Core(Y) := ∀(X; ι; c : src ≡ tgt, \|c\| ≡ ev) | `CoreLimit.v` : `sig`, `sig_ok`, `core_cone` | **older**, and data only: Core as ∀(e : \|W\| → Y) with \|W\| an initial model over the apex (`core-and-points-operations.md` §2C). Its linear test admits A × – and – ×_G A, a different class from the sheet's linear sources. No former | no | that this is not the sheet's definition of Core | "Move the formalization to Rocq" (the header names it for the former) |
 | §6 | coinductive objects | `CoinductiveExamples.v` (PR 3450): streams ∀(h : X → A, t : X → X), corecursor, its two cells, (unit) | restricted: one example, (unit) at f = 1 only | yes | — | "Encode BREP at general diagrams and its inverse laws" (N23) |
@@ -79,13 +79,11 @@ None now. The rules that had no owner at the first reading are on `port-scope.md
 - (tensor): N24, "Encode limits as last structures in Rocq";
 - (nat) by contraction: N25, "Prove SUB's binder laws";
 - the joined table: N20 (`Kernel.v`), "Move the formalization to Rocq";
-- which form of limits stays: N21, last signatures, with `BrepPhi.v` marked superseded.
+- which form of limits stays: N21, last signatures, `BrepPhi.v` removed (PR 3489 moved `GrpdDatum.v` off it).
 
 The sheet's "What is implemented" (§10) still says that no table joins the formers. Since PR 3441 that is stale ("Rewrite the kernel summary sheet").
 
 ## Older forms the kernel still depends on
 
 - `Side.v` → `DesArity.v`, `DesIdentity.v`, `DesComposition.v`: lemmas only. Move them before N5 deletes the files.
-- `BrepPhi.v` → `Cylinders.v` → `Naturality/` on the earlier syntax. This is not used by `kernel_table`.
-- `GrpdDatum.v` → `BrepPhi.v`: the datum is checked over the older limit former.
 - `ConeCells.v` and `Structures.v` → `Brep.v`: they use only helpers (comp, sort tests) from it, not its rows.

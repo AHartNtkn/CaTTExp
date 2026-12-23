@@ -1,6 +1,6 @@
 # Reading of r7 with displayed boundaries
 
-2026-12-22. Read: the parts of `conjectures/outbox/semistrict-surface-heads-r7.md` changed by PRs 2080 and 2083, and what they depend on. The reviewer suggested the repair (D), so this is not an independent judgment of it.
+2026-12-22. Read: the parts of `archive/conjectures/retired/semistrict-surface-heads-r7.md` changed by PRs 2080 and 2083, and what they depend on. The reviewer suggested the repair (D), so this is not an independent judgment of it.
 
 **Verdict: ready to send with the fixes below, which are applied.** The repair (D) stops both known examples, and I found no erasure that survives it. The display lemma was wrong as stated, and the paragraph on further rules let in rules that refute Q1 trivially.
 

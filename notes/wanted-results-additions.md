@@ -10,13 +10,13 @@
 
 | Result | Example | Answer |
 |---|---|---|
-| Adjoints are unique; adjunctions compose | | **Yes**, for pseudo unit and counit (§A), by coherence and two triangle laws |
+| Adjoints are unique; adjunctions compose | | **Yes**, for pseudo unit and counit, `standard-results-written-out.md` §2 |
 | Mates: pseudo cells L′ f ⇒ g L ↔ pseudo cells f U ⇒ U′ g, compatible with pasting. The mate of an invertible cell need not be invertible: that it is, is the Beck–Chevalley condition | base change maps | **Yes**, coherence: both ways are pastings with unit and counit, and the round trips contract by the triangle laws. For lax cells there is only a comparison: a round trip meets the naturality square of the cell at the unit, which need not be invertible |
-| An adjunction is an equivalence L ↓ D ≃ C ↓ U | | **Yes**, from Yoneda with parameters |
+| An adjunction is an equivalence L ↓ D ≃ C ↓ U | | **Yes**, `standard-results-written-out.md` §1 |
 | Right adjoints preserve limits, left adjoints preserve colimits | U(A × B) ≃ UA × UB | **Yes**, for each limit cone that exists, §A |
 | Limits in an object C of shape J, from a limit cone for each diagram | products in the category of finite sets | **Yes**, §B |
 | Pointwise formula for Kan extensions | (Lan_f d)(b) is the colimit of d over f ↓ b | **Yes** when the homs of B are groupoids and C has these colimits, §B. With the ordinary colimit **false** in general; with a marked colimit argued for every B, `pointwise-kan-extension.md`. The Kan extension of *families* is in `yoneda-kan-and-quotients.md` |
-| A right adjoint is fully faithful iff the counit is invertible | reflective subcategories | **Yes**, Yoneda |
+| A right adjoint is fully faithful iff the counit is invertible | reflective subcategories | **Yes**, `standard-results-written-out.md` §3 |
 | An adjunction with all higher coherence | | **Yes**, as one equivalence of families, `monads-and-fractions.md` §6 |
 
 ## Monads
@@ -44,13 +44,13 @@
 | The category of finite sets; the category of the fibres of a given family | the simplex category | **Yes**, `directed-classifier.md` |
 | Functors C → (small sets) are families over C | representations of a group on finite sets | **Yes**, the same, §3 |
 | Limits and colimits of such functors are computed at each object | | **Yes** for limits. For colimits: the family has to be closed under them, and then §3 of the first note applies |
-| Every functor into small sets is a colimit of representables | | **Yes** in the form "a family with groupoid fibres is a localisation of a comma", `universe-classifiers.md` (d), whose proof must be redone with the present fibrations |
+| Every functor into small sets is a colimit of representables | | **Yes** in the form "a family with groupoid fibres is a localisation of a comma", `standard-results-written-out.md` §8 |
 
 ## Localisations
 
 | Result | Example | Answer |
 |---|---|---|
-| Homs of C[W⁻¹] | zigzags | **Yes**, as an initial model: the free family over C on one element whose transport along W is invertible. Encode–decode with (DESC) at ≡, and (DESC-maps) at → to glue along G ⊗ I → G, with G the parameter of W |
+| Homs of C[W⁻¹] | zigzags | **Yes**: they are the free family over C on one element among the families whose transport along W is invertible, `standard-results-written-out.md` §7 |
 | Homs when W has a reflection L | sheafification, localisation at a prime | **Yes**: Hom(c, U L c′), with the conditions of §C |
 | Calculus of fractions | the derived category | **Yes**, if W acts on fractions by equivalences, `monads-and-fractions.md` §5. For 1-categories the Ore conditions give this |
 | Localisation commutes with finite products | | **Yes**, if both families contain the identities, §C |
@@ -73,7 +73,7 @@
 
 > **Limits.** Let l : Core(Fun(J, C)) → C and let λ : Δ l → ι be a limit cone over Core(Fun(J, C)). Then there is lim : Fun(J, C) → C, right adjoint to Δ, with these values.
 
-*Proof.* The dual of `wanted-rows-derivations.md` §3 at Δ. ∎ So a user gives one construction, for a variable diagram.
+*Proof.* The dual of `wanted-rows-derivations.md` §3 at Δ; `standard-results-written-out.md` §5. ∎ So a user gives one construction, for a variable diagram.
 
 > **Kan extension.** Let the homs of B be groupoids, f : A → B, d : A → C. Let L₀ : Core(B) → C, with a cocone over Core(B) that makes L₀(b) the colimit of d over f ↓ b. Then there are L : B → C with these values and a pseudo cell d → L f, such that pseudo transformations L → e are pseudo transformations d → e f, for every e : B → C.
 

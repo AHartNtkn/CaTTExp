@@ -9,7 +9,8 @@ The test for a rule is Anthony's: it must give a result that we want. This note 
 1. **Every row of the list is derived from the rules on the sheet.** §3 gives the rules, the proof and the reading for each of the 53 rows.
 2. **Every rule that adds strength is needed by some row** (§3.2). (C1′) cannot be avoided for exactly one, and shortens another. Opaque definitions are needed by none, and they add no strength.
 3. **No wanted result needs a rule about a generic point.** Each such rule has a version that speaks of a family of objects instead of one arbitrary object, and that version is enough (§1).
-4. Every row has been read by someone other than its author. **20 rows use the clause for arrows into a limit** (sheet §6, "Arrows into a limit"), in full or in part. They are marked lift→. Until 2026-12-23 the clause was missing, and they waited for the lax square (ledger S113, §3.2a). Its canonicity row is still to be written. Also, the rows that say "lighter" had a lighter reading.
+4. **How well each row is supported** is in the last column of §3, and §3.0 lists what still needs a reader. Of the 53 rows, 9 are a rule or an operation of the sheet and need no proof, 40 have a written proof that someone other than its author read in full, and 4 have a part that is unread or was read only lightly. **None is only a sketch any more:** the sketches are written out in `standard-results-written-out.md`.
+5. **20 rows use the clause for arrows into a limit** (sheet §6, "Arrows into a limit"), in full or in part. They are marked lift→. Until 2026-12-23 the clause was missing, and they waited for the lax square (ledger S113, §3.2a). Its canonicity row is written and read (`reviews/canonicity-cells-of-cones-check-2026-12-23.md`).
 
 *§§1, 2, 4 and 5 are older than the final rules. They explain how the rules were chosen. "The new transport and descent" there is what is now (DESC) and (DESC-maps), and (gen) is now a theorem from (cells).*
 
@@ -95,83 +96,97 @@ It is true in the reference model. It is also true in the model of `without-fibr
 
 "**cells, img, D≡**" is the cost of (gen): the proof lifts cells dimension by dimension over ℕ, and the step from n to n + 1 splits ℕ into 0 and the successors, which is stability of coproducts. (A1) is needed wherever a D occurs, because the map objects in (DESC-maps) discard the parameter W.
 
+### 3.0 Support
+
+*Every row is at argument level: by hand, not formalised.* The column "Support" says:
+- **rule**: the result is a rule or an operation of the sheet, so there is nothing to prove. The machine check of these rows in the column "Read in" was made with the native checker under the earlier rule for limits, and has to be repeated when the checker has the present one.
+- **read**: a written proof, read in full by someone who did not write it.
+- **read lightly**: a written proof, of which the reader says that the depth was lower.
+- **unread**: a written proof that nobody else has read.
+
+**What needs a reader,** the most used first:
+
+| Text | Rows that rest on it | What to look at first |
+|---|---|---|
+| `monads-and-fractions.md` §§4–6 | monadicity, fractions, coherent adjunctions | Theorem 3, step 3 |
+
 ### Composition and constructions
 
-| Result | Example | Rules | Proof | Read in |
-|---|---|---|---|---|
-| Associativity, units, pentagon, Eckmann–Hilton | vignettes 01, 03 | coherence only | spec ch. 2 | native checker |
-| Lax naturality, with its direction | vignette 02 | coherence only | spec ch. 2 | native checker |
-| Products, pullbacks, commas, hom objects, algebras of a monad | vignettes 04, 14 | last, shape | the rule itself | native checker, under the earlier rule for limits |
-| Function objects A\C and C/A for the Gray tensor | vignettes 15, 25 | last | the rule itself | native checker, the same |
-| Function objects for ×: ordinary functions, currying | ℕ → (ℕ → ℕ) | last | the rule itself, source A × W | `reviews/linear-signatures-and-groupoid-clause-check-2026-12-23.md` |
-| Functions of two arguments are functions on pairs, for sets and groupoids, variables included. A functor of two variables is a functor on the product | x ↦ f(x, x) for f : (A, A ▸ C); a monoidal product as a functor C × C → C | A1, C1′, last | `product-comparison.md` §3 | `reviews/product-comparison-check-2026-12-23.md` |
-| ℕ, lists, trees, ℤ with their recursion; associativity of + | vignettes 05, 06, 13 | first | the rule itself | native checker |
-| Free ω-categories, localisations, truncations ‖X‖ₙ, S¹, spheres | vignettes 07, 22 | first, shape | the rule itself | native checker |
-| Induction on ℕ and on these objects | a property of all n | first, last | spec §9.3, dependent elimination | spec |
-| Streams and trees with fixed or label-dependent branching, corecursion and coinduction; the behaviour of an automaton | n ↦ (n, n + 1, …); infinite binary trees with leaves | last | `ad-hoc-primitives.md` §2.3 | `reviews/first-or-last-structure-check-2026-12-23.md` |
-| A construction for an arbitrary model commutes with maps of models. Two that agree in the free model agree in every model | the product of a list, taken from the left or from the right | first | (nat), `ad-hoc-primitives.md` §2.3 | `reviews/first-or-last-structure-check-2026-12-23.md` |
-| A map given by a formula on a variable element, x ↦ t(x), is a map, and is determined by the formula | f is an equivalence if composing with f is one on maps out of every W | last | (nat), the same | the same |
+| Result | Example | Rules | Proof | Read in | Support |
+|---|---|---|---|---|---|
+| Associativity, units, pentagon, Eckmann–Hilton | vignettes 01, 03 | coherence only | spec ch. 2 | native checker | rule |
+| Lax naturality, with its direction | vignette 02 | coherence only | spec ch. 2 | native checker | rule |
+| Products, pullbacks, commas, hom objects, algebras of a monad | vignettes 04, 14 | last, shape | the rule itself | native checker, under the earlier rule for limits | rule |
+| Function objects A\C and C/A for the Gray tensor | vignettes 15, 25 | last | the rule itself | native checker, the same | rule |
+| Function objects for ×: ordinary functions, currying | ℕ → (ℕ → ℕ) | last | the rule itself, source A × W | `reviews/linear-signatures-and-groupoid-clause-check-2026-12-23.md` | rule |
+| Functions of two arguments are functions on pairs, for sets and groupoids, variables included. A functor of two variables is a functor on the product | x ↦ f(x, x) for f : (A, A ▸ C); a monoidal product as a functor C × C → C | A1, C1′, last | `product-comparison.md` §3 | `reviews/product-comparison-check-2026-12-23.md` | read |
+| ℕ, lists, trees, ℤ with their recursion; associativity of + | vignettes 05, 06, 13 | first | the rule itself | native checker | rule |
+| Free ω-categories, localisations, truncations ‖X‖ₙ, S¹, spheres | vignettes 07, 22 | first, shape | the rule itself | native checker | rule |
+| Induction on ℕ and on these objects | a property of all n | first, last | `standard-results-written-out.md` §6 | `reviews/standard-results-5-8-check-2026-12-23.md` §2 | read |
+| Streams and trees with fixed or label-dependent branching, corecursion and coinduction; the behaviour of an automaton | n ↦ (n, n + 1, …); infinite binary trees with leaves | last | `ad-hoc-primitives.md` §2.3 | `reviews/first-or-last-structure-check-2026-12-23.md` | read |
+| A construction for an arbitrary model commutes with maps of models. Two that agree in the free model agree in every model | the product of a list, taken from the left or from the right | first | (nat), `ad-hoc-primitives.md` §2.3 | `reviews/first-or-last-structure-check-2026-12-23.md` | read |
+| A map given by a formula on a variable element, x ↦ t(x), is a map, and is determined by the formula | f is an equivalence if composing with f is one on maps out of every W | last | (nat), the same | the same | read |
 
 ### Equivalences
 
-| Result | Example | Rules | Proof | Read in |
-|---|---|---|---|---|
-| Inverses are unique; composites; two out of three |  | eqv | `invertible-cells-by-coherence.md` §§3–4 | `reviews/invertible-cells-by-coherence-s2-s4-check-2026-12-23.md` |
-| A structure moves along an equivalence that a user proved | a monoid along A ≃ B | eqv | (ind), spec ch. 3 | `reviews/invertible-cells-by-coherence-s2-s4-check-2026-12-23.md` |
-| Fully faithful and essentially surjective implies equivalence; the same for "equivalence on objects and on all homs" | a category and its skeleton | cells, D≡ | §2, Proposition 1; (gen) from (cells): `gen-from-cells.md` §0 | `reviews/wanted-results-and-core-2c-check-2026-12-23.md`, `reviews/gen-from-cells-check-2026-12-23.md` |
-| A functor is an equivalence if it is one on cells of every dimension | comparing two presentations dimension by dimension | cells, lift→ in part | the rule itself | `reviews/cells-rule-soundness-2026-12-23.md` |
-| A pseudo-natural transformation is invertible if its components are |  | cells, D≡ | §2, Proposition 2 | `reviews/wanted-results-and-core-2c-check-2026-12-23.md` |
-| A map to a groupoid with contractible fibres is an equivalence; if there is exactly one y for each x, there is a function x ↦ y | inverses, choosing a limit | last | §1, the family of all fibres | `reviews/wanted-results-and-core-2c-check-2026-12-23.md` |
-| An adjoint from a universal arrow at each object | free monoid on each set | cells, img, D≡, C1′, lift→ | `wanted-rows-derivations.md` §3, with `equivalences-without-directed-descent.md` §2 | `reviews/wanted-rows-derivations-check-2026-12-23.md` |
-| Adjoints are unique and compose; an adjunction as L ↓ D ≃ C ↓ U; a right adjoint preserves every limit cone that exists; it is fully faithful iff its counit is invertible. Units and counits are pseudo | base change, reflective subcategories | last, shape, eqv | `wanted-results-additions.md`, table 1 and §A | `reviews/wanted-results-last-rows-check-2026-12-23.md` §3 |
-| Mates under adjunctions, for pseudo cells | base change maps | eqv | the same | `reviews/wanted-results-last-rows-check-2026-12-23.md` |
+| Result | Example | Rules | Proof | Read in | Support |
+|---|---|---|---|---|---|
+| Inverses are unique; composites; two out of three |  | eqv | `invertible-cells-by-coherence.md` §§3–4 | `reviews/invertible-cells-by-coherence-s2-s4-check-2026-12-23.md` | read |
+| A structure moves along an equivalence that a user proved | a monoid along A ≃ B | eqv | (ind), spec ch. 3 | `reviews/invertible-cells-by-coherence-s2-s4-check-2026-12-23.md` | read |
+| Fully faithful and essentially surjective implies equivalence; the same for "equivalence on objects and on all homs" | a category and its skeleton | cells, D≡ | §2, Proposition 1; (gen) from (cells): `gen-from-cells.md` §0 | `reviews/wanted-results-and-core-2c-check-2026-12-23.md`, `reviews/gen-from-cells-check-2026-12-23.md` | read |
+| A functor is an equivalence if it is one on cells of every dimension | comparing two presentations dimension by dimension | cells, lift→ in part | the rule itself | `reviews/cells-rule-soundness-2026-12-23.md` | rule |
+| A pseudo-natural transformation is invertible if its components are |  | cells, D≡ | §2, Proposition 2 | `reviews/wanted-results-and-core-2c-check-2026-12-23.md` | read |
+| A map to a groupoid with contractible fibres is an equivalence; if there is exactly one y for each x, there is a function x ↦ y | inverses, choosing a limit | last | §1, the family of all fibres | `reviews/wanted-results-and-core-2c-check-2026-12-23.md` | read |
+| An adjoint from a universal arrow at each object | free monoid on each set | cells, img, D≡, C1′, lift→ | `wanted-rows-derivations.md` §3, with `equivalences-without-directed-descent.md` §2 | `reviews/wanted-rows-derivations-check-2026-12-23.md` | read |
+| Adjoints are unique and compose; an adjunction as L ↓ D ≃ C ↓ U; a right adjoint preserves every limit cone that exists; it is fully faithful iff its counit is invertible. Units and counits are pseudo | base change, reflective subcategories | last, shape, eqv; for the limit cones also C1′ (Lemma 4 of the note: adjunctions act on Fun(J, –)) | `standard-results-written-out.md` §§1–3; limit cones: `wanted-results-additions.md` §A | `reviews/standard-results-adjunctions-check-2026-12-23.md`; limit cones: `reviews/wanted-results-last-rows-check-2026-12-23.md` §3 | read |
+| Mates under adjunctions, for pseudo cells | base change maps | eqv | `standard-results-written-out.md` §4 | `reviews/standard-results-adjunctions-check-2026-12-23.md` | read |
 
 ### Cores and truncation levels
 
-| Result | Example | Rules | Proof | Read in |
-|---|---|---|---|---|
-| Core(Y) exists, is a groupoid, and has the maps from groupoids to Y |  | last, eqv | `core-and-points-operations.md` §2C; §4, Lemma 0 | `reviews/wanted-results-and-core-2c-check-2026-12-23.md` |
-| The (∞,k)-core for k ≥ 2 | the (∞,1)-part of an ω-category | last, eqv | `wanted-rows-derivations.md` §7 | `reviews/wanted-rows-derivations-check-2026-12-23.md` |
-| ℕ is a groupoid; colimits and localisations of (∞,k)-categories are (∞,k)-categories | a pushout of categories has no directed 2-cells | first, last, eqv, lift→ in part | `lost-results-still-wanted.md` §1. Entries of type → with a parameter also use P(A, Dⁿ) ≃ A × Dⁿ, `one-comparison-principle.md` §3 | `reviews/colimits-fibre-by-fibre-check-2026-12-23.md` |
-| ℕ, ℤ, Bool are sets; 0 ≠ 1 |  | first, last, D≡ | `descent-and-what-it-gives.md` §§4.6, 4.7 | `reviews/homs-of-glued-objects-check-2026-12-23.md`, `reviews/lost-results-triage-check-first-half-2026-12-23.md` |
-| Limits of n-categories are n-categories, commas and lax limits included; homs lower the level | the comma of two functors of categories | last, lift→ in part | §3.1, Lemma 1 | `reviews/wanted-results-last-rows-check-2026-12-23.md` §1; `reviews/wanted-results-lemmas-and-kan-second-reading-2026-12-23.md` §1 |
-| Functors into an n-category form an n-category; functions into a set form a set | functors C → D between categories; sequences ℕ → ℚ | last, eqv, C1′ | §3.1, Lemma 2. Lemma 3 is a second proof; with (effective) as it is on the sheet now it uses (C1′) as well (`wanted-rows-by-the-single-rule.md` §4) | `reviews/wanted-results-last-rows-check-2026-12-23.md` §2; `reviews/wanted-results-lemmas-and-kan-second-reading-2026-12-23.md` §§2, 3 |
-| Lists and trees over n-categories form an n-category; so do coproducts (n ≥ 0) | lists of integers form a set | cells, img, D≡, C1′, lift→ in part | `lost-results-still-wanted.md` §3; for groupoids of labels D≡ and Lemma 2, `descent-and-what-it-gives.md` §4.7 | `reviews/colimits-fibre-by-fibre-check-2026-12-23.md` |
-| An object is an n-category if its homs are (n−1)-categories | ⟦D¹⟧ is a category | cells, img, D≡, C1′, lift→ | `wanted-rows-derivations.md` §4, with `equivalences-without-directed-descent.md` §2 | `reviews/wanted-rows-derivations-check-2026-12-23.md` |
-| Pasting diagrams of dimension n are n-categories; a free category on a graph is a category |  | cells, img, D≡, D→, C1′, lift→ | `descent-and-what-it-gives.md` §§4.5, 4.8 | `reviews/homs-of-glued-objects-check-2026-12-23.md` |
-| Every map to a groupoid factors as an n-connected one followed by an n-truncated one | image of a map | first, last | `wanted-rows-second-batch.md` §3 | `reviews/wanted-rows-second-batch-check-2026-12-23.md` (lighter) |
+| Result | Example | Rules | Proof | Read in | Support |
+|---|---|---|---|---|---|
+| Core(Y) exists, is a groupoid, and has the maps from groupoids to Y |  | last, eqv | `core-and-points-operations.md` §2C; §4, Lemma 0 | `reviews/wanted-results-and-core-2c-check-2026-12-23.md` | read |
+| The (∞,k)-core for k ≥ 2 | the (∞,1)-part of an ω-category | last, eqv | `wanted-rows-derivations.md` §7 | `reviews/wanted-rows-derivations-check-2026-12-23.md` | read |
+| ℕ is a groupoid; colimits and localisations of (∞,k)-categories are (∞,k)-categories | a pushout of categories has no directed 2-cells | first, last, eqv, lift→ in part | `lost-results-still-wanted.md` §1. Entries of type → with a parameter also use P(A, Dⁿ) ≃ A × Dⁿ, `one-comparison-principle.md` §3 | `reviews/colimits-fibre-by-fibre-check-2026-12-23.md` | read |
+| ℕ, ℤ, Bool are sets; 0 ≠ 1 |  | first, last, D≡ | `descent-and-what-it-gives.md` §§4.6, 4.7 | `reviews/homs-of-glued-objects-check-2026-12-23.md`, `reviews/lost-results-triage-check-first-half-2026-12-23.md` | read |
+| Limits of n-categories are n-categories, commas and lax limits included; homs lower the level | the comma of two functors of categories | last, lift→ in part | §3.1, Lemma 1 | `reviews/wanted-results-last-rows-check-2026-12-23.md` §1; `reviews/wanted-results-lemmas-and-kan-second-reading-2026-12-23.md` §1 | read |
+| Functors into an n-category form an n-category; functions into a set form a set | functors C → D between categories; sequences ℕ → ℚ | last, eqv, C1′ | §3.1, Lemma 2. Lemma 3 is a second proof; with (effective) as it is on the sheet now it uses (C1′) as well (`wanted-rows-by-the-single-rule.md` §4) | `reviews/wanted-results-last-rows-check-2026-12-23.md` §2; `reviews/wanted-results-lemmas-and-kan-second-reading-2026-12-23.md` §§2, 3 | read |
+| Lists and trees over n-categories form an n-category; so do coproducts (n ≥ 0) | lists of integers form a set | cells, img, D≡, C1′, lift→ in part | `lost-results-still-wanted.md` §3; for groupoids of labels D≡ and Lemma 2, `descent-and-what-it-gives.md` §4.7 | `reviews/colimits-fibre-by-fibre-check-2026-12-23.md` | read |
+| An object is an n-category if its homs are (n−1)-categories | ⟦D¹⟧ is a category | cells, img, D≡, C1′, lift→ | `wanted-rows-derivations.md` §4, with `equivalences-without-directed-descent.md` §2 | `reviews/wanted-rows-derivations-check-2026-12-23.md` | read |
+| Pasting diagrams of dimension n are n-categories; a free category on a graph is a category |  | cells, img, D≡, D→, C1′, lift→ | `descent-and-what-it-gives.md` §§4.5, 4.8 | `reviews/homs-of-glued-objects-check-2026-12-23.md` | read |
+| Every map to a groupoid factors as an n-connected one followed by an n-truncated one | image of a map | first, last, eqv; lift→ when the source is not a groupoid | `wanted-rows-second-batch.md` §3 | `reviews/coverings-and-connected-maps-check-2026-12-23.md` | read |
 
 ### Families, gluing, homs
 
-| Result | Example | Rules | Proof | Read in |
-|---|---|---|---|---|
-| Coproducts are disjoint and stable under pullback |  | D≡ | `descent-and-what-it-gives.md` §§4.6, 4.11 | `reviews/homs-of-glued-objects-check-2026-12-23.md`, `reviews/lost-results-triage-check-first-half-2026-12-23.md` |
-| A family over a colimit is given piece by piece | the cover of S¹ with fibre ℤ | cells, img, D≡, D→, C1′, lift→ | (DESC); every finite index: `descent-finite-colimits.md` | `reviews/descent-finite-colimits-check-2026-12-23.md` |
-| ΩS¹ ≃ ℤ; words in a free group |  | D≡ | `descent-and-what-it-gives.md` §§4.1, 4.2 | `reviews/homs-of-glued-objects-check-2026-12-23.md` |
-| Paths in a graph; homs of a suspension, of a collage, of a lax pushout; paths in a pushout of groupoids (van Kampen) | the join of two categories; π₁ of a figure eight | cells, img, D≡, D→, C1′, lift→; for groupoids D≡ only | `descent-and-what-it-gives.md` §§3, 4.3, 4.4 | `reviews/homs-of-glued-objects-check-2026-12-23.md` |
-| Quotients of sets are effective | ℚ from ℤ × ℕ | first, D≡ | `descent-and-what-it-gives.md` §4.10 | `reviews/homs-of-glued-objects-check-2026-12-23.md`, `reviews/u1-and-effective-quotients-check-2026-12-23.md` |
-| Families by recursion on ℕ, with known fibres, for positive steps | Aⁿ | first, D≡ | `wanted-rows-derivations.md` §1 | `reviews/wanted-rows-derivations-check-2026-12-23.md` |
-| The Yoneda lemma | maps of families out of a ↓ C | last, shape, lift→ | `yoneda-kan-and-quotients.md` §2 | `reviews/yoneda-kan-check-2026-12-23.md` |
-| Left Kan extension of families |  | first, last, lift→ | `yoneda-kan-and-quotients.md` §3, with `equivalences-without-directed-descent.md` §3 | `reviews/yoneda-kan-check-2026-12-23.md` |
-| Colimits and localisations of families are computed fibre by fibre; the pointwise formula for Lan | the value of Lan_f E at b | first, last, lift→; for localisation at a family over a base that is not a groupoid also cells, img, D≡, D→, C1′ | `lost-results-still-wanted.md` §2, with `equivalences-without-directed-descent.md` §3 | `reviews/colimits-fibre-by-fibre-check-2026-12-23.md` |
-| The total object of a family is the lax colimit of its fibres | Grothendieck construction | cells, img, D≡, D→, C1′, lift→ | `universality-new-kernel.md` §5, with `universal-from-descent.md` | `reviews/u-lax-check-2026-12-23.md` |
-| Lax, oplax and marked limits and colimits | inserters, collages | first, last, shape | the rule itself | `reviews/sheet-section-6-draft-check-2026-12-23.md` |
-| Homs of a localisation; localisation and products; calculus of fractions | zigzags, sheafification | cells, img, D≡, D→, C1′, lift→ | `wanted-results-additions.md`, last table and §C; fractions: `monads-and-fractions.md` §5. The two others need less: products no D, a reflective subcategory (gen) at most | `reviews/wanted-results-last-rows-check-2026-12-23.md` §5; `reviews/monads-and-fractions-check-2026-12-23.md` (§5 lighter) |
+| Result | Example | Rules | Proof | Read in | Support |
+|---|---|---|---|---|---|
+| Coproducts are disjoint and stable under pullback |  | D≡ | `descent-and-what-it-gives.md` §§4.6, 4.11 | `reviews/homs-of-glued-objects-check-2026-12-23.md`, `reviews/lost-results-triage-check-first-half-2026-12-23.md` | read |
+| A family over a colimit is given piece by piece | the cover of S¹ with fibre ℤ | cells, img, D≡, D→, C1′, lift→ | (DESC); every finite index: `descent-finite-colimits.md` | `reviews/descent-finite-colimits-check-2026-12-23.md` | read |
+| ΩS¹ ≃ ℤ; words in a free group |  | D≡ | `descent-and-what-it-gives.md` §§4.1, 4.2 | `reviews/homs-of-glued-objects-check-2026-12-23.md` | read |
+| Paths in a graph; homs of a suspension, of a collage, of a lax pushout; paths in a pushout of groupoids (van Kampen) | the join of two categories; π₁ of a figure eight | cells, img, D≡, D→, C1′, lift→; for groupoids D≡ only | `descent-and-what-it-gives.md` §§3, 4.3, 4.4 | `reviews/homs-of-glued-objects-check-2026-12-23.md` | read |
+| Quotients of sets are effective | ℚ from ℤ × ℕ | first, D≡ | `descent-and-what-it-gives.md` §4.10 | `reviews/homs-of-glued-objects-check-2026-12-23.md`, `reviews/u1-and-effective-quotients-check-2026-12-23.md` | read |
+| Families by recursion on ℕ, with known fibres, for positive steps | Aⁿ | first, D≡ | `wanted-rows-derivations.md` §1 | `reviews/wanted-rows-derivations-check-2026-12-23.md` | read |
+| The Yoneda lemma | maps of families out of a ↓ C | last, shape, lift→ | `yoneda-kan-and-quotients.md` §2 | `reviews/yoneda-kan-check-2026-12-23.md` | read |
+| Left Kan extension of families |  | first, last, lift→ | `yoneda-kan-and-quotients.md` §3, with `equivalences-without-directed-descent.md` §3 | `reviews/yoneda-kan-check-2026-12-23.md` | read |
+| Colimits and localisations of families are computed fibre by fibre; the pointwise formula for Lan | the value of Lan_f E at b | first, last, lift→; for localisation at a family over a base that is not a groupoid also cells, img, D≡, D→, C1′ | `lost-results-still-wanted.md` §2, with `equivalences-without-directed-descent.md` §3 | `reviews/colimits-fibre-by-fibre-check-2026-12-23.md` | read |
+| The total object of a family is the lax colimit of its fibres | Grothendieck construction | cells, img, D≡, D→, C1′, lift→ | `universality-new-kernel.md` §5, with `universal-from-descent.md` | `reviews/u-lax-check-2026-12-23.md` | read |
+| Lax, oplax and marked limits and colimits | inserters, collages | first, last, shape | the rule itself | `reviews/sheet-section-6-draft-check-2026-12-23.md` | rule |
+| Homs of a localisation; localisation and products; calculus of fractions | zigzags, sheafification | cells, img, D≡, D→, C1′, lift→ | homs: `standard-results-written-out.md` §7; `wanted-results-additions.md` §C; fractions: `monads-and-fractions.md` §5. The two others need less: products no D, a reflective subcategory (gen) at most | `reviews/wanted-results-last-rows-check-2026-12-23.md` §5; `reviews/monads-and-fractions-check-2026-12-23.md` (§5 lighter); homs: `reviews/standard-results-5-8-check-2026-12-23.md` §3 | fractions: read lightly; the rest: read |
 
 ### Objects that classify, and what they give
 
-| Result | Example | Rules | Proof | Read in |
-|---|---|---|---|---|
-| Full subcategory on the objects with a property | commutative monoids | cells, img, D≡ | `full-by-image.md` §§3, 4 | `reviews/full-by-image-check-2026-12-23.md` |
-| The object of finite sets, BAut(F) for a groupoid F, classify families over groupoids |  | first, last, D≡ | `wanted-rows-derivations.md` §5 | `reviews/baut-classifier-check-2026-12-23.md` |
-| The category of the fibres of a given family; functors into it are families | the category of finite sets, the simplex category | cells, img, D≡, D→, C1′, lift→ | `directed-classifier.md` | `reviews/directed-classifier-check-2026-12-23.md` |
-| Kleisli object, coherent monads with their algebras, monadicity, coherent adjunctions | monoids; groups over sets | cells, img, D≡, D→, C1′, lift→ | `monads-and-fractions.md`, with `second-variance-from-the-first.md` §§3, 4 for contravariant families | `reviews/monads-and-fractions-check-2026-12-23.md` (§§4–6 lighter) |
-| Limits and colimits in an object C from a cone for each diagram; pointwise Kan extension into C along f : A → B, when the homs of B are groupoids | products in the category of finite sets | cells, img, D≡, C1′, lift→ | `wanted-results-additions.md` §B, with `equivalences-without-directed-descent.md` §2 | `reviews/wanted-results-last-rows-check-2026-12-23.md` §4; read again by this thread |
-| BM: a monoid is a category with one object. Functors BM → C are monoid maps, for a 1-category C | the loops of BG are G | cells, img, D≡, D→, C1′, lift→ | `wanted-rows-second-batch.md` §1 | `reviews/wanted-rows-second-batch-check-2026-12-23.md` |
-| The opposite category, and the hom functor | presheaves on C | cells, img, D≡, D→, C1′, lift→ | `wanted-rows-second-batch.md` §4 | `reviews/wanted-rows-second-batch-check-2026-12-23.md` |
-| Families of n-categories over a groupoid X live over its (n+1)-truncation; paths in a truncation |  | cells, img, D≡, D→, C1′, lift→ | `wanted-rows-second-batch.md` §5.1 | `reviews/wanted-rows-second-batch-check-2026-12-23.md` |
-| Connected coverings are the subgroups of the fundamental group | coverings of S¹ | first, last, eqv, D≡ | `wanted-rows-second-batch.md` §2. `wanted-rows-second-batch.md` §5.1a replaces §5.1 | `reviews/wanted-rows-second-batch-check-2026-12-23.md` (lighter); §5.1a: `reviews/freudenthal-without-lax-square-check-2026-12-23.md` |
-| Freudenthal; πₙ(Sⁿ) ≃ ℤ |  | first, last, eqv, D≡ | `wanted-rows-second-batch.md` §§5.2–5.4. `wanted-rows-second-batch.md` §5.1a replaces §5.1 | `reviews/wanted-rows-second-batch-check-2026-12-23.md`; §5.1a: `reviews/freudenthal-without-lax-square-check-2026-12-23.md` |
+| Result | Example | Rules | Proof | Read in | Support |
+|---|---|---|---|---|---|
+| Full subcategory on the objects with a property | commutative monoids | cells, img, D≡ | `full-by-image.md` §§3, 4 | `reviews/full-by-image-check-2026-12-23.md` | read |
+| The object of finite sets, BAut(F) for a groupoid F, classify families over groupoids |  | first, last, D≡ | `wanted-rows-derivations.md` §5 | `reviews/baut-classifier-check-2026-12-23.md` | read |
+| The category of the fibres of a given family; functors into it are families | the category of finite sets, the simplex category | cells, img, D≡, D→, C1′, lift→ | `directed-classifier.md` | `reviews/directed-classifier-check-2026-12-23.md` | read |
+| Kleisli object, coherent monads with their algebras, monadicity, coherent adjunctions | monoids; groups over sets | cells, img, D≡, D→, C1′, lift→ | `monads-and-fractions.md`, with `second-variance-from-the-first.md` §§3, 4 for contravariant families | `reviews/monads-and-fractions-check-2026-12-23.md` (§§4–6 lighter) | §§1–3: read; monadicity, coherent adjunctions: read lightly |
+| Limits and colimits in an object C from a cone for each diagram; pointwise Kan extension into C along f : A → B, when the homs of B are groupoids | products in the category of finite sets | cells, img, D≡, C1′, lift→ | limits and colimits: `standard-results-written-out.md` §5; Kan extension: `wanted-results-additions.md` §B, with `equivalences-without-directed-descent.md` §2 | `reviews/wanted-results-last-rows-check-2026-12-23.md` §4; read again by this thread; limits and colimits: `reviews/standard-results-5-8-check-2026-12-23.md` §1 | read |
+| BM: a monoid is a category with one object. Functors BM → C are monoid maps, for a 1-category C | the loops of BG are G | cells, img, D≡, D→, C1′, lift→ | `wanted-rows-second-batch.md` §1 | `reviews/wanted-rows-second-batch-check-2026-12-23.md` | read |
+| The opposite category, and the hom functor | presheaves on C | cells, img, D≡, D→, C1′, lift→ | `wanted-rows-second-batch.md` §4 | `reviews/wanted-rows-second-batch-check-2026-12-23.md` | read |
+| Families of n-categories over a groupoid X live over its (n+1)-truncation; paths in a truncation |  | cells, img, D≡, D→, C1′, lift→ | `wanted-rows-second-batch.md` §5.1 | `reviews/wanted-rows-second-batch-check-2026-12-23.md` | read |
+| Connected coverings are the subgroups of the fundamental group | coverings of S¹ | first, last, eqv, D≡ | `wanted-rows-second-batch.md` §2 | `reviews/coverings-and-connected-maps-check-2026-12-23.md` | read |
+| Freudenthal; πₙ(Sⁿ) ≃ ℤ |  | first, last, eqv, D≡ | `wanted-rows-second-batch.md` §§5.2–5.4. `wanted-rows-second-batch.md` §5.1a replaces §5.1 | `reviews/wanted-rows-second-batch-check-2026-12-23.md`; §5.1a: `reviews/freudenthal-without-lax-square-check-2026-12-23.md` | read |
 
 *Not wanted from the kernel:* objects of all sets, of all presheaves, or of truth values, since there are no universes. A family by recursion on ℕ whose step uses the family as the source of a function object is not derivable, and is not on the list.
 
@@ -223,18 +238,18 @@ It is true in the reference model. It is also true in the model of `without-fibr
 | (nat-β) | **no row's proof cites it on its own** | nothing says which cell (nat) gives, and a closed loop in the circle can fail to be a power of ℓ (`ad-hoc-primitives.md` §2.3) | see finding 3 |
 | (shape) | commas, free objects beside other inputs, transport, so all rows with a D | directed cells and maps out of ⟦D¹⟧ are unrelated | no |
 | (cells) | 19: its own row, all rows with (gen), and all rows with D→ | full faithfulness and surjectivity give no inverse | it does not follow from the rest without ⊗ (`one-comparison-principle.md` §4.1). With ⊗: open |
-| (img) | 16: full subcategories, the rows whose proofs take a full image (`img-is-independent.md` §3), and all rows with D→. (gen) does not need it | an object of a full subcategory need not have the property | no: ω-categories in which idempotents split satisfy all other rules, and a full image gains retracts there (`img-is-independent.md`, unread) |
+| (img) | 16: full subcategories, the rows whose proofs take a full image (`img-is-independent.md` §3), and all rows with D→. (gen) does not need it | an object of a full subcategory need not have the property | no: ω-categories in which idempotents split satisfy all other rules, and a full image gains retracts there (`img-is-independent.md`, read) |
 | D≡ | **26,** one of them in part | ΩS¹, disjoint coproducts, "ℕ is a set" | no: sets with discrete homs (`descent-vs-init.md`) |
 | D→ | **11,** one of them in part: localisations of families (it was 16, `equivalences-without-directed-descent.md` §4): homs of suspensions, graphs and localisations, total objects, the classifier of a family and what follows from it | | no: ∞-groupoids satisfy all other rules (`reviews/effective-with-pullback-check-2026-12-23.md` §3) |
 | D⁻ | **0.** It follows from D≡ and D→, for every base and map (`second-variance-from-the-first.md`, read; `descent-is-effectivity.md` §5, a second proof, read) | | **yes** |
 | (A1) | the row on pairs, and every row with a D (26) | an argument cannot be discarded, so (DESC-maps) cannot be stated | **yes: it is (shape) at the diagram with one point** (`what-could-still-go.md` §1.1, read in `reviews/a1-from-shape-check-2026-12-23.md`). The model 𝒢 refutes both |
 | lift→, the clause for arrows into a limit | **20**, listed in §3.2a: Yoneda, comma projections and free fibrations as fibrations, homs lower the level | a square is not known to be built from its sides and a 2-cell | no (`cells-of-structures.md` §5.5) |
-| (C1′) | **2:** functions of two arguments are functions on pairs; functors into an n-category form an n-category | the first row. For the second the longer proof (§3.1, Lemma 3) uses it too, since (effective) is stated with a plain pushout. *Nine more rows* use it as the short way to test an equivalence on objects and homs (`equivalences-without-directed-descent.md` §1). The rows with D→ use it too, in the derivation of (DESC-maps) at → (`wanted-rows-by-the-single-rule.md` §4) | no: the model 𝒬 (`product-comparison.md` §1) |
+| (C1′) | **2:** functions of two arguments are functions on pairs; functors into an n-category form an n-category | the first row. For the second the longer proof (§3.1, Lemma 3) uses it too, since (effective) is stated with a plain pushout. *Nine more rows* use it as the short way to test an equivalence on objects and homs (`equivalences-without-directed-descent.md` §1). The rows with D→ use it too, in the derivation of (DESC-maps) at → (`wanted-rows-by-the-single-rule.md` §4). *Which form:* that derivation, and with it Lemma 3, needs only the case where one factor is a groupoid, (prod-K) of `one-comparison-principle.md` §3. Whether that is weaker than (C1′) is not known | no: the model 𝒬 (`product-comparison.md` §1) |
 | opaque definitions | **none** | no result. A body can be replaced without checking its uses again | unfolding removes them |
 
 **Findings.**
 1. **Every rule that adds strength is needed by a row,** but (A1) is a case of (shape). Opaque definitions are the only item with no row. They add no strength and are kept for a practical reason, which the sheet should say.
-2. **(C1′) is known to be indispensable for a single row.** 17 entries name it. It also shortens the proof that functors into an n-category form one. Four proofs cited it for something else, and none of them needs it. They are corrected (§3.3). So the case for (C1′) is functions on pairs. (Since it is there, other proofs may use it: that removes D→ and D⁻ from the test of full faithfulness on objects, `equivalences-without-directed-descent.md`.) The model 𝒬 shows that the row cannot be had without it.
+2. **(C1′) is known to be indispensable for a single row.** 18 entries name it. It also shortens the proof that functors into an n-category form one. Four proofs cited it for something else, and none of them needs it. They are corrected (§3.3). So the case for (C1′) is functions on pairs. (Since it is there, other proofs may use it: that removes D→ and D⁻ from the test of full faithfulness on objects, `equivalences-without-directed-descent.md`.) The model 𝒬 shows that the row cannot be had without it.
 3. **(nat-β) is needed to compute, not to prove a row.** The same can be said of no other clause: (coh-β) is used in proofs. The reason for (nat-β) is canonicity, that closed terms reduce to what they should be. That is a property of the kernel and not a row. I think the reason is good, but by standard 14 it has to be stated.
 4. **Some generality in the clauses has no row.**
    - *Targets of last structures that contain a colimit.* Streams, trees and automata have `lim` targets. Finitely branching transition systems would need more, and nobody has asked for them.

@@ -52,7 +52,7 @@ The kernel has these rules:
 | Descent rows (D1–D3), including any two fibrations and Fib⁻ via X ↓ p | `canonicity-descent-and-image.md` §1, §11.2 | read (§5.3; review §4b) |
 | Descent for maps as two finite operations; map objects glued as last structures | §15 | read (review §4c), the mixed part included |
 | K1: G commutes with Core, over the inductive C | `canonicity-descent-and-image.md` §2.2 | read (§5.3); needs S105 (f) |
-| *If Core is the last groupoid over Y* (`what-could-still-go.md` §§1.2–1.3): K1 is no longer an input; only the monicity of G(Core S) → Core(G S) is used, and it is derived | §16 | argued (CCB), unread |
+| *If Core is the last groupoid over Y* (`what-could-still-go.md` §§1.2–1.3): K1 is no longer an input; only the monicity of G(Core S) → Core(G S) is used, and it is derived | §16 | argued (CCB), read |
 | (full), (img), (gen) | §11.5 | read (review §4b) |
 | (img) and (cells) in the form of `ad-hoc-primitives.md` §2.4, with Cell(X) a last structure | §§13, 13.1 | read (review §4c) |
 | Limits with linear entries, \|W\| and W ×_G A | §8, §11.4 | read (§5.4; review §4b) |
@@ -970,7 +970,7 @@ Both are derived, a coherence and a composite of two steps. So no new rule enter
 
 The script's limits (`syn-pair-algebraic-gluing.md` §10.10) still apply: it is first-order, and it does not model the types.
 
-## 16. Core as the last groupoid over Y: K1 is no longer an input (2026-12-23, CCB) [argued, unchecked]
+## 16. Core as the last groupoid over Y: K1 is no longer an input (2026-12-23, CCB) [argued, read: `reviews/canonicity-core-last-groupoid-reading-2026-12-23.md`]
 
 *This checks the candidate of `what-could-still-go.md` §§1.2–1.3 (PR 3172):*
 ```
@@ -1017,6 +1017,8 @@ Hence P → Core_C(Y_C) is monic, being the pullback of a monic map.
 **No row is false.** The step that could have failed is (img). Its C-part compares G_C with a pullback that contains the syntactic core. It holds because a monic map with a section is invertible, and monicity is preserved by G.
 
 ## 17. (lift) and (unit) at cells of cones (`cells-of-structures.md` §5, with the correction of `fibrations-from-cells.md` §1) (2026-12-23, "Settle what the surface may identify") [argued, read once]
+
+*If the sheet adopts (pairs) (`arrows-into-limits-as-shapes.md`), this is replaced by `shape-form-metatheory.md`.*
 
 > **Read 2026-12-23** by "Find unbiased rules for the kernel" (`reviews/canonicity-cells-of-cones-check-2026-12-23.md`): correct, with six points, written in below. The rule on the sheet is now the third version (`cells-of-structures.md` §5): an arrow [κ, m] into U = ∀(Δ₀, r), for one cell entry r with source X. The text below was written for the second version, and the row covers the third as a case. Only k = 1 is needed, so item 1 of §17.2 is not used for the row.
 

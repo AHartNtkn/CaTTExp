@@ -81,7 +81,7 @@ The old theorem was about BREP with an open body, and its main clause was (B), �
   - The classification of an expression as K reads only "an object over Γ, free of carriers". Unfolding never adds a variable, so K stays K even if the body of o uses μ.
 - **Not stable: the program that types a morphism.** For an operation symbol applied to entries, u = o[w], the program gives h_u := nat_u(h), since u is neither an entry, nor over Γ, nor a composite or coherence. After unfolding, |u| = b_o[|w|] may be a coherence or a composite, and then the program gives the pasting P(|u|). So the unfolding of a morphism type is not the morphism type of the unfolded signature. The cells h_r of a morphism have different types on the two sides whenever a cell entry of a signature has an opaque head applied to entries in its boundary.
 - **Repair (argued here).** The determination lemma, repaired as in `reviews/theorem-r-new-packages-check-2026-12-23.md` §6, gives a cell nat_c(h) ≡ P(c) for every term c over Γ, Δ. Both are solutions of the type of nat_c(h) that reduce to the coherence cell at 1_σ, and (nat-β) determines such a solution (`canonicity-new-kernel-assembled.md` §10.2). So |–| is a translation that inserts, at each morphism, the transport of its h_r along these cells. Families are invariant along ≡, so every rule is preserved. The theorem then holds as stated for judgments that do not mention morphism types of such signatures, and up to this transport for the rest. Conservativity (o-free J) is unchanged.
-- **Written:** `opaque-definitions.md` §4.5 states the translation with the transports and adds the row for the morphism program. It is argued and **unread**.
+- **Written and read:** `opaque-definitions.md` §4.5 states the translation with the transports and adds the row for the morphism program (read, `reviews/opaque-unfolding-check-2026-12-23.md`, with its corrections applied). It still needs (nat) at cells with the program's type in the sheet, which the sheet's thread owns.
 
 **2. The new kernel is conservative over CaTT** (canonicity, `canonicity-new-kernel-assembled.md` §0.2). Every closed k-cell e_Θ w → e_Θ w′ is ≡ to e_Θ v for a CaTT term v, and two CaTT terms joined by ≡ are joined in CaTT. This is claimed at free shapes, for closed cells, in C, and it is not claimed in D. Theorem R enters through its relative form in Gl^J, for (nat) and for every rule read at open terms. **It still follows for the changed rules, relative to one input that is not yet written: T5 for the new H3.**
 - *What Theorem R must supply in Gl^J, rule by rule:*
@@ -113,7 +113,7 @@ The proposal is Core(Y) := ∀(e : X → Y; the datum Inv(ev_k) on the carrier),
 | A reading of S.3's unread rows: the planar complex of Δ, last structures in 𝒱^J, nested expressions in H4′(b), (cells), and the package (as opposed to the C and D rows) of (DESC-maps) | a thread other than this one |
 | H2(b) written out beyond the sketch | this thread |
 | T5 for the new H3 (S.6, item 2) | "Prove the whole kernel sound" |
-| The opaque unfolding with transports at morphisms (S.6, item 1) | this thread: written, `opaque-definitions.md` §4.5, **unread** |
+| The opaque unfolding with transports at morphisms (S.6, item 1) | written and read (§4.5); (nat) at cells in the sheet: the sheet's thread |
 
 ---
 

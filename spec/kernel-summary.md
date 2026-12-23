@@ -195,16 +195,16 @@ A conclusion that is a structure or a morphism stands for one term for each carr
 
 **Inputs beside the carrier.** Multimaps have several inputs, and (lift) and (unit) have to say what they mean when the first or last structure is one of them. Two cases are enough, the disks and the residuals:
 ```
-(lift)     α a k-cell between multimaps (X⃗, Y⃗ ▸ A), in the gap after X⃗,  k ≥ 0
+(lift)     α a k-cell between multimaps (X⃗, Y⃗ ▸ A), in the gap after X⃗,  k ≥ 1
                                                ⟹  [α] : (X⃗, ⟦Dᵏ⟧, Y⃗ ▸ A),    [α]|_{Dᵏ} ≡ α
-           Δ a cone of operations with source X itself,  σ a structure on W₁, …, Wₙ
-                                               ⟹  [σ] : (W₁, …, Wₙ ▸ ∀Δ),    [σ] ; υ_d ≡ σ_d
+           σ : (A, W₁, …, Wₙ ▸ C),  n ≥ 0      ⟹  [σ] : (W₁, …, Wₙ ▸ A\C),    [σ] ; υ ≡ σ,    and the same for C/A
 (unit), (unit-β)   the same, where h is
            a multimap f : (X⃗, ⟦Dᵏ⟧, Y⃗ ▸ A)  with cells  κ : f|_{Dᵏ} ≡ α,        (f, κ) contracted to [α] with the cells of (lift)
-           a multimap f : (W₁, …, Wₙ ▸ ∀Δ)  with cells  κ_d : f ; υ_d ≡ σ_d,    (f, κ) contracted to [σ] with the cells of (lift)
+           a multimap f : (W₁, …, Wₙ ▸ A\C)  with a cell  κ : f ; υ ≡ σ,        (f, κ) contracted to [σ] with the cell of (lift)
 ```
-At κ := refl this gives [f|_{Dᵏ}] ≡ f and [f ; υ] ≡ f. The cells κ, and those of (lift), are one for each cell of Dᵏ and one for each operation d.
-f|_{Dᵏ} is the restriction of f to the cells of Dᵏ. Its components at a cell are moved by one coherence along the components at its two ends. A cone of operations is one without cells, and an operation d : (L⃗, X, R⃗ ▸ T) has the value σ_d : (L⃗, W₁, …, Wₙ, R⃗ ▸ T) on a list. A\C and C/A are such cones. The first case says that a k-cell between multimaps is a multimap with one more input ⟦Dᵏ⟧. It is called (shape), and by it what the rule says about maps holds for cells of every dimension. For all other signatures the same is derived, by currying the other inputs away (§11).
+Here υ : (A, A\C ▸ C) is the evaluation, and f ; υ is υ with f in its slot. At κ := refl this gives [f|_{Dᵏ}] ≡ f and [f ; υ] ≡ f. For a disk, κ and the cells of (lift) are one for each cell of Dᵏ.
+
+f|_{Dᵏ} is the restriction of f to the cells of Dᵏ. Its components at a cell are moved by one coherence along the components at its two ends. The first case says that a k-cell between multimaps is a multimap with one more input ⟦Dᵏ⟧. It is called (shape), and by it what the rule says about maps holds for cells of every dimension. The second case says that A\C is the residual for lists of inputs too. Everything else is derived by currying the other inputs away (§11): the input ⟦D⁰⟧, other first structures, and all other limits on a list.
 
 **Diagrams as inputs.** Let Θ be a finite list of points and cells, of type → or ≡, whose boundaries are parallel terms over the earlier ones. The free object ⟦Θ⟧ is the first structure of Θ, with the points placed as x : ( ▸ X). A Θ-diagram in the multimaps (L, –, R ▸ A) is the same as a multimap (L, ⟦Θ⟧, R ▸ A) (§11).
 
@@ -509,7 +509,7 @@ No rule or derivation may use these.
 ### First and last structures (ch. 9 §9.3, `notes/ad-hoc-primitives.md` §2.3)
 
 - **Uniqueness.** Any two morphisms υ → σ (first) or σ → υ (last) are joined by a cell of type ≡, and so on at every level. Both are joined to the lift by (unit), at the carriers by k_X(h) := refl⦃h⦄ : [τ]_X ≡ h_X. At another entry e, [τ]_e⦃h⦄ ≡ h_e, and [τ]_e⦃h⦄ is [τ]_e moved along the k(h) of the earlier entries, since this holds at h = [τ] by (unit-β). Two terms of any type C that are ≡ at h = [τ] are ≡ at every h, by (unit) at the type t ≡ t′. This gives the higher levels (`notes/morphisms-by-contraction.md` §9). So [υ ; f] ≡ f for a map f out of a first structure, and [f ; υ] ≡ f for a map f into a last one, where υ ; f and f ; υ are the structures that make f a morphism.
-- **Structures in multimaps** (`notes/morphisms-by-contraction.md` §7). Let Δ be first, unbased, with one carrier, every target X and every source over Γ. A structure σ of Δ in the multimaps (L, –, R ▸ A) gives [σ] : (L, U, R ▸ A), unique up to ≡: curry σ to a structure on L\A/R, lift and evaluate. This covers diagrams as inputs. Let Δ be a cone in which every linear source is X. A structure on a list W₁, …, Wₙ gives [σ] : (W₁, …, Wₙ ▸ U), unique up to ≡: it is a structure on the tensor of the list.
+- **Structures in multimaps** (`notes/morphisms-by-contraction.md` §7; with their comparison cells, `notes/reviews/kernel-assumptions-sections-1-2-check-2026-12-23.md` §2). Let Δ be first, unbased, with one carrier, every target X and every source over Γ. A structure σ of Δ in the multimaps (L, –, R ▸ A) gives [σ] : (L, U, R ▸ A), unique up to ≡: curry σ to a structure on L\A/R, lift and evaluate. This covers diagrams as inputs, and ⟦D⁰⟧ is the case of one point. Let Δ be a cone in which every linear source is X. A structure on a list W₁, …, Wₙ gives [σ] : (W₁, …, Wₙ ▸ U), unique up to ≡: it is a structure on the tensor of the list.
 - **Naturality of terms.** T(h) is defined as S(h) was in §6. Let c be a term over Γ, Δ and h : σ → τ.
 ```
 (nat-c)       c : (S₁, …, Sₙ ▸ T)                ⟹  nat_c(h) : c[σ] ; T(h) ≡ (S₁(h), …, Sₙ(h)) ; c[τ]

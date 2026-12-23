@@ -18,9 +18,14 @@
    the rest of the tree is the operation case at s ⇒ t. [vertex_case]: any
    globular pasting context of cells, of any dimension, at one vertex, read
    as a CaTT context over the hom at that vertex and accepted by the
-   globular rule, so whiskering by the rest of the tree is a functor. Not here
-   yet: cells at several vertices (the input word, with gaps and the Gray
-   tensor), the coherence case between cells across vertices, and contexts
+   globular rule, so whiskering by the rest of the tree is a functor.
+   [leaf_case]: shapes standing together at the leaves of one vertex, a root
+   with a block of its inputs filled by nullary leaves that carry globular
+   contexts of cells; read, curried, as a CaTT chain, so the type is the total
+   cell of the Gray tensor of the shapes in the order of the word. Not here
+   yet: shapes together across vertices in other positions (the general
+   input word with gaps), the coherence case between cells across vertices,
+   and contexts
    where one object is the edge of several nodes (f, f′, h : (X ▸ X),
    α : f ⇒ f′ gives no f ; h ⇒ f′ ; h here): a tree context has a variable
    for each edge, as for the operation case, so these are refused
@@ -280,10 +285,157 @@ Definition vertex_case (G0 : Ctx K) (A0 : Ty K) : bool :=
       | _, _ => false end
   | _, _, _ => false end.
 
+(* Shapes standing together at the leaves of one vertex: a root m : (X⃗ ▸ Z)
+   whose inputs X_i … X_{i+r−1} are filled by nullary leaves, each leaf a
+   globular pasting context Θ_k of points ( ▸ X_{i+k}) and cells between
+   them, the other inputs left as they are. The type is a cell between
+   multimaps (L⃗, R⃗ ▸ Z), and the shapes stand together in the gap between
+   L⃗ and R⃗. Curried, the tree is the chain
+     u →Θ₀→ X_i →m̂→ M₁ →Θ₁→ M₂ → … →Θ_{r−1}→ M_r
+   with m̂ the curried root and Θ_k (k ≥ 1) acting by evaluation, so it is a
+   globular context Θ′, and a composite m ∘ ⟪p₀, …, p_{r−1}⟫ of points is the
+   chain p₀ ; m̂ ; p₁ ; … ; p_{r−1}. The type is accepted if its reading is
+   accepted by the globular rule at Θ′: with directed cells that is the Gray
+   tensor of the shapes in the order of the word (the total cell of
+   Θ₀ ⊗ … ⊗ Θ_{r−1}). A plain coherence over such a context, with the same
+   block and its root and objects sent to this one's, is read the same way. *)
+Inductive slot := s_obj (k : nat) | s_root | s_entry (e : nat).
+Record leaf_data := { l_root : nat; l_ins : list nat; l_out : nat; l_i : nat; l_r : nat; l_groups : list (list nat) }.
+Definition nullary_out (G : Ctx K) (n : nat) : option nat :=
+  match lookup G n with Some B => match node_io B with Some ([], y) => Some y | _ => None end | None => None end.
+Definition group_of (ins : list nat) (i : nat) (G : Ctx K) (B : Ty K) : option nat :=
+  match base_io B with Some ([], y) => option_map (fun j => j - i) (index_of y ins) | _ => None end.
+Definition leafy (G : Ctx K) : option leaf_data :=
+  let ns := all_nodes G in
+  match filter (fun '(_, (xs, _)) => match xs with [] => false | _ => true end) ns with
+  | [(m, (xs, z))] =>
+      let filled := map (fun x => existsb (fun '(_, (ys, y)) => match ys with [] => Nat.eqb x y | _ => false end) ns) xs in
+      let idx := map fst (filter snd (combine (seq 0 (length xs)) filled)) in
+      match idx with
+      | i :: _ => let r := length idx in
+          if list_eqb idx (seq i r) && forallb (fun x => Nat.leb (count x xs) 1) xs && negb (mem z xs) then
+            let gs := map (fun k => map fst (filter (fun '(e, B) =>
+                         negb (Nat.eqb e m) && match B with star => false | _ => match group_of xs i G B with Some g => Nat.eqb g k | None => false end end)
+                         (es G))) (seq 0 r) in
+            Some {| l_root := m; l_ins := xs; l_out := z; l_i := i; l_r := r; l_groups := gs |}
+          else None
+      | [] => None end
+  | _ => None end.
+(* Θ′ in order: u, X_i, Θ₀, M₁, m̂, then M_{k+1}, Θ_k for k = 1 … r−1 *)
+Definition layout (d : leaf_data) : list slot :=
+  [s_obj 0; s_obj 1] ++ map s_entry (nth 0 (l_groups d) []) ++ [s_obj 2; s_root] ++
+  flat_map (fun k => s_obj (S (S k)) :: map s_entry (nth k (l_groups d) [])) (seq 1 (l_r d - 1)).
+Definition slot_eqb a b := match a, b with
+  | s_obj k, s_obj l => Nat.eqb k l | s_root, s_root => true | s_entry e, s_entry f => Nat.eqb e f | _, _ => false end.
+Fixpoint slot_index (x : slot) (xs : list slot) : option nat := match xs with
+  | [] => None | y :: ys => if slot_eqb x y then Some 0 else option_map S (slot_index x ys) end.
+Definition lpos d x := slot_index x (layout d).
+(* the objects at the ends of column k: u → X_i for k = 0, M_k → M_{k+1} after *)
+Definition col d k := if Nat.eqb k 0 then (lpos d (s_obj 0), lpos d (s_obj 1)) else (lpos d (s_obj (S k)), lpos d (s_obj (S (S k)))).
+Definition top_obj d := lpos d (s_obj (S (l_r d))).
+Definition ovar (o : option nat) : option (Tm K) := option_map var o.
+Definition lmap_ty (a b : option nat) : option (Ty K) := match a, b with Some a, Some b => Some (arr star (var a) (var b)) | _, _ => None end.
+(* p₀ ; m̂ ; p₁ ; … as nested composites, with the objects of the chain *)
+(* acc : o0 → o, the rest of the objects os after o and the maps ts after acc *)
+Fixpoint chain_go (o0 o : Tm K) (acc : Tm K) (os ts : list (Tm K)) : option (Tm K) := match ts, os with
+  | [], [] => Some acc
+  | t :: ts, o' :: os => chain_go o0 o' (then_ star o0 o o' acc t) os ts
+  | _, _ => None end.
+Definition chain_comp (os : list (Tm K)) (ts : list (Tm K)) : option (Tm K) := match os, ts with
+  | o0 :: o1 :: os, t :: ts => chain_go o0 o1 t os ts
+  | _, _ => None end.
+Fixpoint lty (fuel : nat) (G : Ctx K) (d : leaf_data) (B : Ty K) {struct fuel} : option (Ty K) :=
+  match fuel with 0 => None | S f =>
+  match B with
+  | arr star _ _ => match node_io B with
+      | Some (xs, z) =>
+          if list_eqb xs (firstn (l_i d) (l_ins d) ++ skipn (l_i d + l_r d) (l_ins d)) && Nat.eqb z (l_out d)
+          then lmap_ty (lpos d (s_obj 0)) (top_obj d)
+          else match xs, index_of z (l_ins d) with
+            | [], Some j => let '(a, b) := col d (j - l_i d) in if Nat.leb (l_i d) j then lmap_ty a b else None
+            | _, _ => None end
+      | None => None end
+  | arr C a b => match lty f G d C, ltm f G d a, ltm f G d b with Some C', Some a', Some b' => Some (arr C' a' b') | _, _, _ => None end
+  | eqv C a b => match lty f G d C, ltm f G d a, ltm f G d b with Some C', Some a', Some b' => Some (eqv C' a' b') | _, _, _ => None end
+  | _ => None end end
+with ltm (fuel : nat) (G : Ctx K) (d : leaf_data) (t : Tm K) {struct fuel} : option (Tm K) :=
+  match fuel with 0 => None | S f =>
+  match t with
+  | var p => ovar (lpos d (s_entry p))
+  | former k ix s =>
+      match value 50 G t with
+      | Some (Nd m cs) =>
+          if Nat.eqb m (l_root d) && Nat.eqb (length cs) (length (l_ins d)) then
+            let pts := map (fun j => match nth_error cs j with Some (Nd p []) => ovar (lpos d (s_entry p)) | _ => None end)
+                           (seq (l_i d) (l_r d)) in
+            let rest_ok := forallb (fun j => if andb (Nat.leb (l_i d) j) (Nat.ltb j (l_i d + l_r d)) then true
+                              else match nth_error cs j with Some Lf => true | _ => false end) (seq 0 (length cs)) in
+            match all_some pts, all_some (map (fun k => ovar (lpos d (s_obj k))) (seq 0 (S (S (l_r d))))), ovar (lpos d s_root) with
+            | Some (p0 :: pts'), Some os, Some mh => if rest_ok then chain_comp os (p0 :: mh :: pts') else None
+            | _, _, _ => None end
+          else None
+      | Some Lf => None
+      | None =>
+          match ix with
+          | d_ctx D [] (d_ty A _) =>
+              if is_plain k then
+                let args := sub_terms s in
+                match leafy D, lctx f D with
+                | Some dD, Some D' =>
+                    let same_shape := Nat.eqb (l_i dD) (l_i d) && Nat.eqb (l_r dD) (l_r d) && Nat.eqb (length (l_ins dD)) (length (l_ins d)) in
+                    let sends := match nth_error args (l_root dD) with Some (var m) => Nat.eqb m (l_root d) | _ => false end &&
+                      forallb (fun '(x, y) => match nth_error args x with Some (var y') => Nat.eqb y y' | _ => false end)
+                              (combine (l_out dD :: l_ins dD) (l_out d :: l_ins d)) in
+                    match lty f D dD A,
+                          all_some (map (fun sl => match sl with
+                            | s_obj k => ovar (lpos d (s_obj k))
+                            | s_root => ovar (lpos d s_root)
+                            | s_entry e => match nth_error args e with Some a => ltm f G d a | None => None end end) (layout dD)) with
+                    | Some A', Some args' => if same_shape && sends then Some (coh_ rule_ D' A' (fold_left sub_extend args' sub_empty)) else None
+                    | _, _ => None end
+                | _, _ => None end
+              else None
+          | _ => None end end
+  (* a CaTT coherence, such as a composite of cells: read its arguments *)
+  | coh D A s =>
+      (* an object argument is read off a map of D that has it as an end *)
+      let args := sub_terms s in
+      let one '(i, B) := match B with
+        | star => match find (fun '(_, C) => match C with arr star (var a) (var b) => orb (Nat.eqb a i) (Nat.eqb b i) | _ => false end) (Multimap.entries D) with
+            | Some (_, arr star (var a) (var b)) =>
+                match lty f G d (subst_ty (arr star (var a) (var b)) s) with
+                | Some (arr star a' b') => Some (if Nat.eqb a i then a' else b')
+                | _ => None end
+            | _ => None end
+        | _ => match nth_error args i with Some t => ltm f G d t | None => None end end in
+      option_map (fun ts => coh D A (fold_left sub_extend ts sub_empty)) (all_some (map one (Multimap.entries D)))
+  end end
+with lctx (fuel : nat) (G : Ctx K) {struct fuel} : option (Ctx K) :=
+  match fuel with 0 => None | S f =>
+  match leafy G with
+  | Some d =>
+      option_map (fun As => fold_left extend As empty)
+        (all_some (map (fun sl => match sl with
+           | s_obj _ => Some star
+           | s_root => lmap_ty (lpos d (s_obj 1)) (lpos d (s_obj 2))
+           | s_entry e => match lookup G e with Some B => lty f G d B | None => None end end) (layout d)))
+  | None => None end end.
+Definition leaf_case (G0 : Ctx K) (A0 : Ty K) : bool :=
+  match leafy G0 with
+  | Some d =>
+      higher A0 &&
+      Nat.eqb (length (objs G0) + length (all_nodes G0) + length (filter (fun '(_, C) => higher C) (es G0))) (length (es G0)) &&
+      Nat.eqb (length (layout d)) (S (S (S (l_r d))) + length (flat_map (fun x => x) (l_groups d))) &&
+      Nat.eqb (length (flat_map (fun x => x) (l_groups d)) + 1 + length (objs G0)) (length (es G0)) &&
+      match lctx 60 G0, lty 60 G0 d A0 with
+      | Some G', Some A' => globular_accept G' A'
+      | _, _ => false end
+  | None => false end.
+
 Definition tree_side (G0 : Ctx K) (A0 : Ty K) : bool := match A0 with
   | arr star _ _ => op_case G0 A0
-  | arr B s t => coh_case G0 B s t || cell_case G0 B s t || vertex_case G0 A0
-  | eqv B s t => coh_case G0 B s t || vertex_case G0 A0
+  | arr B s t => coh_case G0 B s t || cell_case G0 B s t || vertex_case G0 A0 || leaf_case G0 A0
+  | eqv B s t => coh_case G0 B s t || vertex_case G0 A0 || leaf_case G0 A0
   | _ => false end.
 Definition tree_accept (G0 : Ctx K) (A0 : Ty K) : bool :=
   globular_half_with rule_ same G0 A0 || tree_side G0 A0.

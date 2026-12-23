@@ -65,3 +65,13 @@ So the row is H5 together with the package of §2. **No new input.**
 - `kernel-soundness.md` S.2: in the §6 first and last rows, the clause for (unit) points to §1 here. The note on S117 ("(unit) at entries other than the carriers is open on the sheet") is closed by the rule.
 - `theorem-r-proof.md` S.3: a row for (unit), (unit-β) by contraction points to §2. P4's (unit) clause becomes "(form) and (lift); (unit) is P10 over M".
 - `kernel-coverage.md`: a row like the (nat) one.
+
+## 6. With one path in place of the rule (added after PR 3597)
+
+`conjectures/answered/kernel-assumptions-2026-12-23.md` §1 (read in `reviews/kernel-assumptions-sections-1-2-check-2026-12-23.md` §1, recorded in `morphisms-by-contraction.md` §9) shows that the rule follows from one premise. The premise is a term k(h) : Path_H(a, h), a list of ≡-cells, with nothing said about k(a). Then p⦃h⦄ := move_C(k(a)⁻¹ · k(h), p), and (unit-β) is the cancellation. Every other step is (coh′) and (coh-β).
+
+**What the rows gain.** The input does not change. A section h ↦ k(h) of the paths from a over M(τ) exists exactly when M(τ) is contractible, so §1 and §3 are as they stand. Two steps get shorter.
+- **Theorem R (§2).** The package for k has solutions γ : [τ] ⇝ h in M_{J′}(τ), with no (c, ι) and **no prescription**: (unit-β) is no longer a rule, so the step "on the data with h ≡ [τ], prescribe the constant path and extend by the relative Lemma S" goes. What is left is (S-contr), the space of paths in a contractible space, and (S-face), (S-deg) as in §2. p⦃h⦄ and its β are then terms built from k by (coh′) and (coh-β), so they are covered by those rows (P10 and its comp).
+- **Canonicity (§4).** The glued value of k(h) is a path in M_Gl(τ), whose syntactic part is k(h). p⦃h⦄ is a (coh′)-move, so its value is that row's value. There is no separate transport row for an arbitrary C. The K-1 point stays: for a last structure the C-part of the path lives in P (U-3).
+
+**What does not change.** The algorithm pointer of §4 is the same, since at a closed h the evaluator still needs k(h), which is the old uniqueness program. Whether the sheet states (unit) or k is the sheet's choice. These rows hold for either form.

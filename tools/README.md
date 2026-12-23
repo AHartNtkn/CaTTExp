@@ -18,6 +18,7 @@ Module names are unique across `tools/`, so the scripts still import each other 
 
 ## Top-level tools
 
+- `row_dependencies.py`: which rules and shared lemmas each derived row of the literature list uses. It writes the tables of `notes/what-the-rows-rest-on.md` (`--write`), or checks them (`--check`).
 - `catt.py`: a small CaTT kernel. It uses the same de Bruijn-level syntax as `Syntax.agda` and provides pasting contexts from trees, unbiased composites, binary composites and whiskerings, and substitutions found by unification. Its `infer` mirrors the Agda checker and is used to fail fast.
 - `rc2.py`: Theorem A of `notes/relative-coherence.md` (RC(2)) as an algorithm. It covers contexts whose 1-skeleton is acyclic. It implements sequentialization, the normal form of whiskered generators (Lemma G), canonical path cells (Lemma P), and exchange moves (Lemma E).
   - *Not implemented:* positional pull-back for 1-skeleta with cycles. The proof covers them; the tool does not. So the Eckmann–Hilton example is not generated.

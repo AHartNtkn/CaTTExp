@@ -74,6 +74,13 @@ Proof. vm_compute. reflexivity. Qed.
 (* h has no component at the datum: the context is Eg, then h_W and the cell of h at e *)
 Example unit_context : option_map (fun r => len (arity r)) (rows (structure (mk_st s_unit false 1 0)) uix) = Some 8.
 Proof. vm_compute. reflexivity. Qed.
+(* over a frame (Y, Q) → (Y): p : Core → Q gives W → Q, though Q is not a parameter of the
+   signature. Refused: a map that is not to Y *)
+Definition framed_uix (y : Tm name) := dx Eg (d_ctx (extend (extend empty star) star) [] (d_sub (sub_extend sub_empty y) (d_ty (arr star (var 2) (var 1)) d_nil))).
+Example unit_framed : at_arity (structure (mk_st s_unit false 1 0)) (framed_uix (var 0)) && at_arity (structure (mk_st s_unit_beta false 1 0)) (framed_uix (var 0)) = true.
+Proof. vm_compute. reflexivity. Qed.
+Example unit_framed_wrong : at_arity (structure (mk_st s_unit false 1 0)) (framed_uix (var 2)) = false.
+Proof. vm_compute. reflexivity. Qed.
 (* the old row's name, at a carrier with the signature as index, is gone *)
 Example no_old_unit : rows (structure (mk_st s_unit false 1 1)) (dx Eg d_nil) = None.
 Proof. vm_compute. reflexivity. Qed.

@@ -109,6 +109,19 @@ Example nat_target_operation : rows (nat_ 1) (cix Enat (arr star (var 0) (var 5)
 Proof. vm_compute. reflexivity. Qed.
 Example nat_target_former : rows (nat_ 1) (cix Enat (arr star (var 0) (hd s_form true 1 1 Enat (subs [var 4])))) = None.
 Proof. vm_compute. reflexivity. Qed.
+(* (nat) over a frame G = (P, Q) → Γ = (P): p : Q → X gives p⟨h⟩ : Q → B, though Q is not a
+   parameter of ℕ. Refused: a source that moves, and a frame that is not a map to Γ *)
+Definition framed_ix (g : list (Tm name)) (C : Ty name) : Data name := d_ctx Enat [] (d_ctx (ctx [star; star]) [] (d_sub (subs g) (d_ty C d_nil))).
+Example nat_framed : at_arity (nat_ 1) (framed_ix [var 0] (arr star (var 1) (var 5))) && at_arity (natb 1) (framed_ix [var 0] (arr star (var 1) (var 5))) = true.
+Proof. vm_compute. reflexivity. Qed.
+Example nat_framed_moving_source : rows (nat_ 1) (framed_ix [var 0] (arr star (var 5) (var 5))) = None.
+Proof. vm_compute. reflexivity. Qed.
+Example nat_wrong_frame : at_arity (nat_ 1) (framed_ix [unit_ star (var 0)] (arr star (var 1) (var 5))) = false.
+Proof. vm_compute. reflexivity. Qed.
+(* A frame (Y) with fewer entries than Γ = (P, P′), at g = (Y, Y): both carriers of τ may be the
+   target of C *)
+Example nat_small_frame : map (fun i => at_arity (nat_ 2) (d_ctx (ctx [star; star; star; star]) [] (d_ctx (ctx [star]) [] (d_sub (subs [var 0; var 0]) (d_ty (arr star (var i) (var (i + 2))) d_nil))))) [1; 2] = [true; true].
+Proof. vm_compute. reflexivity. Qed.
 (* (nat) has one name: the flag is `first` *)
 Example nat_one_name : rows (n_st (mk_st s_nat false 1 0)) (cix Enat CPB) = None.
 Proof. vm_compute. reflexivity. Qed.

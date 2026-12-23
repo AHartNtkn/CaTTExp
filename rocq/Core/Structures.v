@@ -36,6 +36,8 @@
    bottom source of C is over Γ, σ, and its bottom target is a carrier of τ or
    over Γ, σ. No other target is accepted, so a target that flips polarity
    (notes/kernel-combination-attack.md §10, as C := (⊤ ▸ B\A)) is refused.
+   C may also be over a frame G with g : G → Γ (`framed`), for (nat) and (unit) alike,
+   since on paper Γ is any context and may have parameters that the signature does not use.
    A morphism h : σ → τ has a map h_X at each carrier and at each other entry e
    one cell of type ≡
        h_e : (S(1) ; σ_e)⟨h⟩ ≡ S(h) ; τ_e
@@ -301,21 +303,38 @@ Definition usual_cell q (E : Ctx K) e (A : Ty K) (src tgt : Sub K) (hm hc : nat 
       back_eq Sa Tb a b (whisk q E src tgt hm A (subst_tm (var e) tgt)) F (hc e)
   | _ => hc e
   end.
+(* The frame of a displayed type C of (nat) or (unit). On paper C is over any Γ, stable under
+   substitution, so it may use parameters that the signature E does not have. Here a frame is a
+   context G with a map g : G → Γ, where Γ is the first q entries of E, and C is over G in the
+   place of Γ, with the entries of σ, τ, h instantiated along g:
+     d_ty C d_nil                               C over Γ itself, G = Γ and g = 1
+     d_ctx G [] (d_sub g (d_ty C d_nil))        C over G *)
+Definition frame := (Ctx K * Sub K * list (premise K))%type.
+Definition framed q (E : Ctx K) (rest : Data K) : option (frame * Ty K) :=
+  match rest with
+  | d_ty C d_nil => Some (Brep.take q E, ids q, [], C)
+  | d_ctx G [] (d_sub g (d_ty C d_nil)) => Some (G, g, [is_sub G g (Brep.take q E)], C)
+  | _ => None
+  end.
+(* The entries n, n + 1, … of s, which is over E, placed over G and the entries of E after q *)
+Definition place q (E : Ctx K) (G : Ctx K) (g : Sub K) (s : Sub K) : Sub K :=
+  let m := len E - q in let v := extend_sub g (len G) m in
+  fold_left (fun r j => sub_extend r (subst_tm (sub_lookup s j) v)) (seq (len E) (sub_len s - len E)) (ids (len G + m)).
 (* The target of C is covariant in B: the bottom source is over Γ, σ, and the bottom target
-   is a carrier of τ or over Γ, σ *)
+   is a carrier of τ or over Γ, σ. The frame has p entries. *)
 Fixpoint bottom_of (A : Ty K) : option (Tm K * Tm K) :=
   match A with
   | arr star s t | eqv star s t => Some (s, t)
   | arr B _ _ | eqv B _ _ => bottom_of B
   | _ => None
   end.
-Definition c_covariant q (E : Ctx K) (C : Ty K) : bool :=
-  let n := len E in
+Definition c_covariant p q (E : Ctx K) (C : Ty K) : bool :=
+  let n := p + (len E - q) in
   match bottom_of C with
   | Some (s, t) =>
       negb (uses_from n s) &&
       (negb (uses_from n t) ||
-       match t with var x => Nat.leb n x && Nat.ltb x (n + (n - q)) && sort_at q E (x - n + q) | _ => false end)
+       match t with var x => Nat.leb n x && Nat.ltb x (n + (len E - q)) && sort_at q E (x - n + q) | _ => false end)
   | None => false
   end.
 
@@ -351,13 +370,9 @@ Definition structure_sig first q (ix : Data K) : option (Ctx K) :=
    and a generic morphism h : υ → τ (first) or τ → υ (last), with h at level n + (k − q):
      (unit)     p : C[[τ]]  ⟹  p⦃h⦄ : C          (unit-β)  p⦃[τ]⦄ ≡ p
    C is any type over that context, displayed: `d_ctx E [] (d_ty C d_nil)`, or with a base
-   `d_ctx E [] (d_sub t (d_ty C d_nil))`. *)
-Definition unit_parts (rest : Data K) : option (Data K * Ty K) :=
-  match rest with
-  | d_ty C d_nil => Some (d_nil, C)
-  | d_sub t (d_ty C d_nil) => Some (d_sub t d_nil, C)
-  | _ => None
-  end.
+   `d_ctx E [] (d_sub t (d_ty C d_nil))`, and in both cases with a frame before C. *)
+Definition unit_parts (rest : Data K) : Data K * Data K :=
+  match rest with d_sub t rest => (d_sub t d_nil, rest) | _ => (d_nil, rest) end.
 Definition uh (E : Ctx K) q k : Tm K := var (len E + (k - q)).
 Definition ucx first q (sx : Data K) (E : Ctx K) : Ctx K :=
   let gs := gen_sub first q sx E in let n := len E in
@@ -418,16 +433,17 @@ Definition st_rows (b : st_name) (ix : Data K) : option (row K) :=
       | None => None
       end
   | s_unit, d_ctx E0 [] rest | s_unit_beta, d_ctx E0 [] rest =>
-      match unit_parts rest with
-      | Some (base, C) =>
-          let sx := d_ctx E0 [] base in
-          match structure_sig first q sx with
-          | Some E =>
+      let '(base, rest) := unit_parts rest in
+      let sx := d_ctx E0 [] base in
+      match structure_sig first q sx with
+      | Some E =>
+          match framed q E rest with
+          | Some (G, g, prem, C) =>
               if Nat.eqb i 0 then
-                let n := len E in let L := lift_sub first q sx E in let C1 := subst_ty C L in
+                let n := len G + (len E - q) in let L := place q E G g (lift_sub first q sx E) in let C1 := subst_ty C L in
                 match s_kind b with
-                | s_unit => Some (mk_row [is_ctx E] (extend (ucx first q sx E) C1) C)
-                | _ => Some (mk_row [is_ctx E] (extend E C1)
+                | s_unit => Some (mk_row (is_ctx E :: prem) (extend (instantiate G q g (ucx first q sx E)) C1) C)
+                | _ => Some (mk_row (is_ctx E :: prem) (extend (instantiate G q g E) C1)
                                (eqv C1 (former (st (mk_st s_unit first q 0)) ix (sub_extend L (var n))) (var n)))
                 end
               else None
@@ -435,17 +451,19 @@ Definition st_rows (b : st_name) (ix : Data K) : option (row K) :=
           end
       | None => None
       end
-  | s_nat, d_ctx E [] (d_ty C d_nil) =>
-      if any_signature q E && (c_covariant q E C && (Nat.eqb i 0 && first)) then
-        let n := len E in
-        Some (mk_row [is_ctx E] (extend (ncx q E n) (subst_ty C (one_sub q E n))) C)
-      else None
-  | s_nat_beta, d_ctx E [] (d_ty C d_nil) =>
-      if any_signature q E && (c_covariant q E C && (Nat.eqb i 0 && first)) then
-        let n := len E in let C1 := subst_ty C (one_sub q E n) in
-        Some (mk_row [is_ctx E] (extend E C1)
-                (eqv C1 (former (st (mk_st s_nat true q 0)) ix (sub_extend (one_sub q E n) (var n))) (var n)))
-      else None
+  | s_nat, d_ctx E [] rest | s_nat_beta, d_ctx E [] rest =>
+      match framed q E rest with
+      | Some (G, g, prem, C) =>
+          if any_signature q E && (c_covariant (len G) q E C && (Nat.eqb i 0 && first)) then
+            let n := len G + (len E - q) in let L := place q E G g (one_sub q E (len E)) in let C1 := subst_ty C L in
+            match s_kind b with
+            | s_nat => Some (mk_row (is_ctx E :: prem) (extend (instantiate G q g (ncx q E (len E))) C1) C)
+            | _ => Some (mk_row (is_ctx E :: prem) (extend (instantiate G q g E) C1)
+                           (eqv C1 (former (st (mk_st s_nat true q 0)) ix (sub_extend L (var n))) (var n)))
+            end
+          else None
+      | None => None
+      end
   | _, _ => None
   end.
 (* At an entry that is not an operation it is the cell of (lift) itself, and var 0 when the

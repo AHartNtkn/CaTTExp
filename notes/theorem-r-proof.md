@@ -39,6 +39,7 @@ The old theorem was about BREP with an open body, and its main clause was (B), �
 | §6 | (form), (lift), (unit): **first** | P4, with H5 in 𝒱^J by the relative Ran of Lemma 1.2 (T7) | rev. 3 check |
 | §6 | (form), (lift), (unit): **last** | P4 with the lemma on last structures (P1 notes); (lift) at cells is P3 | lemma: the check's §4, written in (PR 3089), **unread** as written |
 | §6 | (nat), (nat-β) in the contraction form (PR 3488) | `contraction-nat-metatheory.md` §2: C is a left fibration over σ/Str_J(Δ)^{str}, and the solutions are the cocartesian lifts at p, with Gr(1_σ) := p*σ. The old §5.0 package is history; its step "Comparison of T" drops out | read (`reviews/contraction-nat-metatheory-check-2026-12-23.md`) |
+| §6 | (unit), (unit-β) in the contraction form (S117) | `contraction-unit-metatheory.md` §2: P10's package with base M_{J′}(τ), contractible in 𝒱^{J′} by P4 at every shape. (unit-β) is the comp of P10, the constant path. P4's uniqueness clause at carriers goes | argued, **unread** |
 | §8 | (tensor) for pasting contexts (PR 3488; replaces the clause at arrows and (lift), (unit) at k-cells, now derived) | `shape-form-metatheory.md` §2: a closed map between constant shapes, invertible at each vertex. §4.13 is history | read (`reviews/shape-form-metatheory-check-2026-12-23.md`) |
 | §6 | inputs beside the carrier, two cases (PR 3488) | §4.12 (a): currying into the residual, then P4/P3. The general structures in multimaps are derived | argued here, **unread** |
 | §6 | \|W\|, Core | P4, P8′: pointwise | the check §2 |

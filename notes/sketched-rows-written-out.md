@@ -614,5 +614,5 @@ A **polynomial** is a map B → A of groupoids, with functor P(X) := Σ_a Fun(B_
 | A reading of §§13 to 15 | done (`reviews/sketched-rows-13-15-check-2026-12-23.md`), points written in |
 | A reading of §§16 and 17 | done (`reviews/sketched-rows-16-17-check-2026-12-23.md`), points written in |
 | A reading of §§18 and 19, Theorem 50a included, and of the step added to Lemma 13b | done (`reviews/sketched-rows-check-3-2026-12-23.md`), points written in |
-| A reading of Theorem 2a of `monads-and-fractions.md` (monadicity with split simplicial objects), by the reader, which Theorem 50a uses | "List wanted results from the literature" |
+| A reading of Theorem 2a of `monads-and-fractions.md` (monadicity with split simplicial objects), which Theorem 50a uses | done (`reviews/theorem-2a-monadicity-reading-2026-12-23.md`): it holds, and Theorem 50a uses it within its hypotheses |
 | A reading of Proposition 35a and Theorem 38a. The places to press: 35a, step 2, the last case; 38a, steps 2 and 5 | asked of the coordinator |

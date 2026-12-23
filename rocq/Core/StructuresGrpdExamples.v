@@ -25,7 +25,7 @@ Definition iota := hd s_gen 2 Eg (ids 1).
 Definition cC := hd s_gen 3 Eg (ids 1).
 Definition rC := hd s_gen 4 Eg (ids 1).
 Definition gsub := sub_extend (sub_extend (sub_extend (ids 1) Core) iota) cC.
-Example data_found : data_start st_ rl_ (same_head (fun a : Empty_set => match a with end)) 1 Eg = 3.
+Example data_found : data_start st_ rl_ (same_head (fun a : Empty_set => match a with end)) false 1 Eg = 3.
 Proof. vm_compute. reflexivity. Qed.
 Example core_formed : checks Y1 Core star = true. Proof. vm_compute. reflexivity. Qed.
 Example iota_typed : checks Y1 iota (arr star Core (var 0)) = true. Proof. vm_compute. reflexivity. Qed.
@@ -47,18 +47,26 @@ Example unit_ok : checks Y1 (hd s_unit 1 Eg (ids 1))
   (eqv (arr star Core Core) (hd s_lift 1 Eg (sub_extend gsub rC)) (unit_ star Core)) = true.
 Proof. vm_compute. reflexivity. Qed.
 
-(* Other grades: W a set (trunc 0), a 2-groupoid datum, a proposition (trunc −1) *)
-Definition E_set := with_data Ec [(1, trunc_0 st_)].
+(* The 2-groupoid datum on a last carrier: the 2-core *)
 Definition E_g2 := with_data Ec [(1, grpd2 st_ rl_)].
-Definition E_prop := with_data Ec [(1, trunc_m1 st_)].
-Definition E_both := with_data Ec [(1, grpd1 st_ rl_); (1, trunc_0 st_)].
-Example set_core : checks Y1 (hd s_form 1 E_set (ids 1)) star = true. Proof. vm_compute. reflexivity. Qed.
-Example set_own_datum : checks Y1 (hd s_gen 3 E_set (ids 1))
-  (arr star (P2 st_ (hd s_form 1 E_set (ids 1))) (hd s_form 1 E_set (ids 1))) = true.
-Proof. vm_compute. reflexivity. Qed.
 Example g2_core : checks Y1 (hd s_form 1 E_g2 (ids 1)) star = true. Proof. vm_compute. reflexivity. Qed.
-Example prop_core : checks Y1 (hd s_form 1 E_prop (ids 1)) star = true. Proof. vm_compute. reflexivity. Qed.
-Example both_lift : checks E_both (hd s_lift 1 E_both (ids 7)) (arr star (var 1) (hd s_form 1 E_both (ids 1))) = true.
+
+(* Regression: trunc n on the carrier of a last signature is refused, at every
+   n here and at every row. With it, Δ := (Y; X; ι : X → Y), X trunc −2, would
+   give for every point y : ⊤ → Y (⊤ has the datum) a lift [y] : ⊤ → U with
+   [y] ; ι ≡ y. U is contractible, so [y₀] ≡ [y₁], and so y₀ ≡ y₁ for any two
+   points of any Y: false at Y = ⊤ ⊔ ⊤. At n = −1 the same argument holds, and
+   at n = 0 the circle gives a set with the circle's points. The reason is
+   that a last structure needs its grade closed under colimits (sheet §6). *)
+Definition E_m2 := with_data Ec [(1, trunc_m2 st_)].
+Definition E_prop := with_data Ec [(1, trunc_m1 st_)].
+Definition E_set := with_data Ec [(1, trunc_0 st_)].
+Definition E_t1 := with_data Ec [(1, trunc_1 st_)].
+Definition E_both := with_data Ec [(1, grpd1 st_ rl_); (1, trunc_0 st_)].
+Definition no_row (E : Ctx name) : bool :=
+  forallb (fun '(k, i) => match rows (structure (mk_st k false 1 i)) (d_ctx E [] d_nil) with None => true | Some _ => false end)
+    [(s_form, 1); (s_gen, 2); (s_gen, 3); (s_gen, 4); (s_lift, 1); (s_lift_cell, 2); (s_unit, 1)].
+Example trunc_last_refused : forallb no_row [E_m2; E_prop; E_set; E_t1; E_both] = true.
 Proof. vm_compute. reflexivity. Qed.
 
 (* Refused *)

@@ -164,26 +164,32 @@ Definition covariant_ends (ext : bool) q (E : Ctx K) (Sr Tg : Tm K) : bool :=
   | Some _, Some _ => true
   | _, _ => false
   end.
-(* The entries: carriers, operations S → T, cells between maps, cells between cells,
-   with ends that are any terms *)
-Inductive cshape := c_sort | c_op (Sr Tg : Tm K) | c_cell (d : bool) (Sr Tg u v : Tm K)
-  | c_cell3 (d1 d2 : bool) (Sr Tg u v r r' : Tm K).
+(* The entries: carriers, operations S → T, and cells of any dimension over maps
+   S → T, with ends that are any terms. A cell's type is a tower over S → T: its
+   levels (d, u, v), lowest first, each u, v : the level below, of type → (d) or ≡. *)
+Inductive cshape := c_sort | c_op (Sr Tg : Tm K) | c_cells (ds : list (bool * Tm K * Tm K)) (Sr Tg : Tm K).
+Fixpoint tower (A : Ty K) : option (list (bool * Tm K * Tm K) * Tm K * Tm K) :=
+  match A with
+  | arr star Sr Tg => Some ([], Sr, Tg)
+  | arr B u v => option_map (fun '(ds, Sr, Tg) => (ds ++ [(true, u, v)], Sr, Tg)) (tower B)
+  | eqv B u v => option_map (fun '(ds, Sr, Tg) => (ds ++ [(false, u, v)], Sr, Tg)) (tower B)
+  | _ => None
+  end.
+(* → above ≡ is refused: no coherence has a directed cell between two cells of type ≡
+   (S130), so a level of type ≡ is followed only by levels of type ≡ *)
+Fixpoint upright (ds : list bool) : bool := match ds with [] => true | false :: ds => forallb negb ds | true :: ds => upright ds end.
 Definition cshape_of (A : Ty K) : option cshape :=
   match A with
   | star => Some c_sort
-  | arr star Sr Tg => Some (c_op Sr Tg)
-  | arr (arr star Sr Tg) u v => Some (c_cell true Sr Tg u v)
-  | eqv (arr star Sr Tg) u v => Some (c_cell false Sr Tg u v)
-  | arr (arr (arr star Sr Tg) u v) r r' => Some (c_cell3 true true Sr Tg u v r r')
-  | arr (eqv (arr star Sr Tg) u v) r r' => Some (c_cell3 false true Sr Tg u v r r')
-  | eqv (arr (arr star Sr Tg) u v) r r' => Some (c_cell3 true false Sr Tg u v r r')
-  | eqv (eqv (arr star Sr Tg) u v) r r' => Some (c_cell3 false false Sr Tg u v r r')
-  | _ => None
+  | _ => match tower A with
+      | Some ([], Sr, Tg) => Some (c_op Sr Tg)
+      | Some (ds, Sr, Tg) => if upright (map (fun '(d, _, _) => d) ds) then Some (c_cells ds Sr Tg) else None
+      | None => None end
   end.
 Definition entry_ok (first : bool) q (E : Ctx K) (A : Ty K) : bool :=
   match cshape_of A with
   | Some c_sort => true
-  | Some (c_op Sr Tg) | Some (c_cell _ Sr Tg _ _) | Some (c_cell3 _ _ Sr Tg _ _ _ _) => ends_ok first q E Sr Tg
+  | Some (c_op Sr Tg) | Some (c_cells _ Sr Tg) => ends_ok first q E Sr Tg
   | None => false
   end.
 Definition signature (first : bool) q (E : Ctx K) : bool :=
@@ -192,7 +198,7 @@ Definition signature (first : bool) q (E : Ctx K) : bool :=
 Definition covariant_entry ext q (E : Ctx K) (A : Ty K) : bool :=
   match cshape_of A with
   | Some c_sort => true
-  | Some (c_op Sr Tg) | Some (c_cell _ Sr Tg _ _) | Some (c_cell3 _ _ Sr Tg _ _ _ _) => covariant_ends ext q E Sr Tg
+  | Some (c_op Sr Tg) | Some (c_cells _ Sr Tg) => covariant_ends ext q E Sr Tg
   | None => false
   end.
 Definition any_signature ext q (E : Ctx K) : bool :=
@@ -238,14 +244,24 @@ Definition mv dir x y a a' ka b b' kb m : Tm K :=
   coh_ cell (cx [star; star; obs2 0 1; obs2 0 1; eqv (obs2 0 1) (var 2) (var 3); obs2 0 1; obs2 0 1;
                  eqv (obs2 0 1) (var 5) (var 6); rel dir (obs2 0 1) (var 2) (var 5)])
     (rel dir (obs2 0 1) (var 3) (var 6)) (sb [x; y; a; a'; ka; b; b'; kb; m]).
-(* w x : ⋆, h : w → x, y : ⋆, f g : x → y, al al′ : f ⇒ g, G : al ⇛ al′  ⊢  h ◃ al ⇛ h ◃ al′ *)
-Definition rel2 d1 d2 (x y : nat) (f g al al' : Tm K) : Ty K := rel d2 (rel d1 (obs2 x y) f g) al al'.
-Definition whiskL3 d1 d2 w x h y f g al al' G : Tm K :=
-  coh_ cell (cx [star; star; obs2 0 1; star; obs2 1 3; obs2 1 3; rel d1 (obs2 1 3) (var 4) (var 5); rel d1 (obs2 1 3) (var 4) (var 5);
-                 rel2 d1 d2 1 3 (var 4) (var 5) (var 6) (var 7)])
-    (rel2 d1 d2 0 3 (comp (var 0) (var 1) (var 2) (var 3) (var 4)) (comp (var 0) (var 1) (var 2) (var 3) (var 5))
-       (whiskL d1 (var 0) (var 1) (var 2) (var 3) (var 4) (var 5) (var 6)) (whiskL d1 (var 0) (var 1) (var 2) (var 3) (var 4) (var 5) (var 7)))
-    (sb [w; x; h; y; f; g; al; al'; G]).
+(* Whiskering on the left at every dimension. With the directions dirs = d₁ … dₙ:
+   w x : ⋆, h : w → x, y : ⋆, then for each level k a pair of the type T_{k−1}
+   (T₀ = x → y, T_k = the pair at level k related by d_k), and the cell c : T_n;
+   the result is h ◃ c, of type R_n, R₀ = w → y, R_k = h ◃ (pair k) related by d_k.
+   At n = 1 this is whiskL. *)
+Fixpoint wtys (dirs : list bool) (k : nat) : Ty K := match k with
+  | 0 => obs2 1 3
+  | S j => rel (nth j dirs true) (wtys dirs j) (var (4 + 2 * j)) (var (5 + 2 * j)) end.
+Definition wctx (dirs : list bool) : Ctx K :=
+  let n := length dirs in
+  cx ([star; star; obs2 0 1; star] ++ flat_map (fun j => [wtys dirs j; wtys dirs j]) (seq 0 n) ++ [wtys dirs n]).
+Fixpoint wlvl (dirs : list bool) (k : nat) : Ty K * (Tm K -> Tm K) := match k with
+  | 0 => (obs2 0 3, fun t => comp (var 0) (var 1) (var 2) (var 3) t)
+  | S j => let '(R, W) := wlvl dirs j in
+      let R' := rel (nth j dirs true) R (W (var (4 + 2 * j))) (W (var (5 + 2 * j))) in
+      (R', fun t => coh_ cell (wctx (firstn (S j) dirs)) R' (sb ([var 0; var 1; var 2; var 3] ++ map var (seq 4 (2 * S j)) ++ [t]))) end.
+Definition whiskN (dirs : list bool) (w x h y : Tm K) (uvs : list (Tm K * Tm K)) (c : Tm K) : Tm K :=
+  coh_ cell (wctx dirs) (fst (wlvl dirs (length dirs))) (sb ([w; x; h; y] ++ flat_map (fun '(u, v) => [u; v]) uvs ++ [c])).
 
 Definition mk_row ps ar res : row K := {| premises := ps; arity := ar; result := res |}.
 
@@ -277,15 +293,10 @@ Definition whisk q E (src tgt : Sub K) (hm hc : nat -> Tm K) (A : Ty K) (c : Tm 
   match cshape_of A with
   | Some (c_op Sr Tg) =>
       pre (subst_tm Sr src) (subst_tm Sr tgt) (shat q E src tgt hm hc Sr) (subst_tm Tg tgt) c
-  | Some (c_cell d Sr Tg u v) =>
+  | Some (c_cells ds Sr Tg) =>
       match shat q E src tgt hm hc Sr with
-      | Some h => whiskL d (subst_tm Sr src) (subst_tm Sr tgt) h (subst_tm Tg tgt) (subst_tm u tgt) (subst_tm v tgt) c
-      | None => c
-      end
-  | Some (c_cell3 d1 d2 Sr Tg u v r r') =>
-      match shat q E src tgt hm hc Sr with
-      | Some h => whiskL3 d1 d2 (subst_tm Sr src) (subst_tm Sr tgt) h (subst_tm Tg tgt)
-                    (subst_tm u tgt) (subst_tm v tgt) (subst_tm r tgt) (subst_tm r' tgt) c
+      | Some h => whiskN (map (fun '(d, _, _) => d) ds) (subst_tm Sr src) (subst_tm Sr tgt) h (subst_tm Tg tgt)
+                    (map (fun '(_, u, v) => (subst_tm u tgt, subst_tm v tgt)) ds) c
       | None => c
       end
   | _ => c
@@ -295,16 +306,20 @@ Definition ctype q E (src tgt : Sub K) (hm hc : nat -> Tm K) (A : Ty K) : Ty K :
   let ends Sr Tg := (subst_tm Sr src, subst_tm Sr tgt, shat q E src tgt hm hc Sr, subst_tm Tg tgt) in
   match cshape_of A with
   | Some (c_op Sr Tg) => arr star (subst_tm Sr src) (subst_tm Tg tgt)
-  | Some (c_cell d Sr Tg u v) =>
+  | Some (c_cells ds Sr Tg) =>
       let '(Sa, Sb, hS, Tb) := ends Sr Tg in
-      rel d (arr star Sa Tb) (pre Sa Sb hS Tb (subst_tm u tgt)) (pre Sa Sb hS Tb (subst_tm v tgt))
-  | Some (c_cell3 d1 d2 Sr Tg u v r r') =>
-      let '(Sa, Sb, hS, Tb) := ends Sr Tg in
-      let wr (x : Tm K) := match hS with
-        | Some h => whiskL d1 Sa Sb h Tb (subst_tm u tgt) (subst_tm v tgt) x
-        | None => x end in
-      rel d2 (rel d1 (arr star Sa Tb) (pre Sa Sb hS Tb (subst_tm u tgt)) (pre Sa Sb hS Tb (subst_tm v tgt)))
-        (wr (subst_tm r tgt)) (wr (subst_tm r' tgt))
+      (* level by level: the type so far, the whiskering at it, and the levels done *)
+      let fix go (done : list (bool * Tm K * Tm K)) (rest : list (bool * Tm K * Tm K)) (R : Ty K) (W : Tm K -> Tm K) : Ty K :=
+        match rest with
+        | [] => R
+        | (d, u, v) :: rest =>
+            let u' := subst_tm u tgt in let v' := subst_tm v tgt in
+            let done := done ++ [(d, u', v')] in
+            let W' := match hS with
+              | Some h => fun x => whiskN (map (fun '(d, _, _) => d) done) Sa Sb h Tb (map (fun '(_, u, v) => (u, v)) done) x
+              | None => fun x => x end in
+            go done rest (rel d R (W u') (W v')) W' end in
+      go [] ds (arr star Sa Tb) (pre Sa Sb hS Tb)
   | _ => star
   end.
 

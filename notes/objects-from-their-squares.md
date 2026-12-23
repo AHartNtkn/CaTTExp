@@ -1,6 +1,6 @@
 # Objects from their squares
 
-*2026-12-23, ledger S125 item H, row D34. Thread "Check the strict inner interchange proof", at the coordinator's request. Argument level, by hand, **unread**. It uses Theorems C and D of [`segal-families-by-modules.md`](segal-families-by-modules.md) and the evaluation family of [`directed-classifier.md`](directed-classifier.md). No new rule. f ; g is f first, I is ⟦D¹⟧.*
+*2026-12-23, ledger S125 item H, row D34. Thread "Check the strict inner interchange proof", at the coordinator's request. Argument level, by hand, **read** (`reviews/objects-from-their-squares-check-2026-12-23.md`: holds, with R-1 to R-3 written in). It uses Theorems C and D of [`segal-families-by-modules.md`](segal-families-by-modules.md) and the evaluation family of [`directed-classifier.md`](directed-classifier.md). No new rule. f ; g is f first, I is ⟦D¹⟧.*
 
 ## 0. Outcome
 
@@ -80,7 +80,7 @@ Take the modules D^x of the module note: D^x_n = {τ ∈ X_{n+1} : τ_{n+1} = x}
 **2. The object.** Let B be made as in §3 of the module note from the ∫D^x, for x in Core(V), and F_* = ∫X. By 1 and Theorem 2 of `directed-classifier.md` the family ∫D → V with its map to ∫X is a map V → L = Fun(I, B) ×_B {j(*)}, and it lands in L_X := L_S. This is j. On homs it is v ↦ v_*.
 
 **3. Mixed chains.** Let q ≥ 0 and let c be a chain in Q_V(L_X)_q, that is, x₀ → … → x_q in L_X with vertices in V. For p, q ≥ 0 let C(p, q) be the object of the pairs (c, τ ∈ D^{c₀}_p). Put C(p, −1) := X_p and C(−1, q) := Q_V(L_X)_q.
-- *In q.* The pairs (c, τ) are the lax chains [q] → El of transports whose image in B is c. By the lifting property of El → B, which holds for 2-cells and higher cells of B too, such a chain is its image and its first point. In this form restriction in q is restriction of chains. On arrows: let c → c′ be an arrow with u₀, u₁ at the first two vertices. Then a cell τ ∗ u₀_* → τ′ goes to τ ∗ c₀₁ ∗ u₁_* → τ ∗ u₀_* ∗ c′₀₁ → τ′ ∗ c′₀₁, by the 2-cell of the square.
+- *In q.* The pairs (c, τ) are the lax chains [q] → El of transports whose image in B is c. By the lifting property of El → B, which holds for 2-cells and higher cells of B too, such a chain is its image and its first point. ("Of transports" is asked for every cell of the parameter: the maps [q] ⊗ W → El that are transports along [q]. So the mixed cells of El are the transported ones, which is an Inv condition. R-1 of the reading.) In this form restriction in q is restriction of chains. On arrows: let c → c′ be an arrow with u₀, u₁ at the first two vertices. Then a cell τ ∗ u₀_* → τ′ goes to τ ∗ c₀₁ ∗ u₁_* → τ ∗ u₀_* ∗ c′₀₁ → τ′ ∗ c′₀₁, by the 2-cell of the square.
 - *In p.* All families are cartesian over Δ₊ and all maps preserve that.
 
 So C is a cartesian family over Δ/[1], and Ĉ, its total object over Δ, is a Segal family with Ĉ₀ = V ⊔ V.
@@ -131,7 +131,7 @@ For an ω-category C the same holds with the object Sq(C) := Q_{C₁}(C), whose 
 > 2. *Horizontal.* If v ↦ v_* is monic on the arrows of Y with a companion (Y is locally complete), maps Sq(C) → Y are the maps from the nerve N(C) to Y whose arrows go to companions.
 
 *Proof.* S sends vertical arrows of Sq(C) to arrows with a companion. These contain the identities and are closed under composition. Let V′ ⊂ V_Y have them as its arrows, by (img), and Y^c be Y with the vertices restricted to V′. S factors through Y^c, uniquely. By Theorem 2, Y^c ≃ Q_{V′}(L) with L := L_{Y^c}. By Theorem 3, maps Sq(C) → Y^c are the squares from C₁ → C to V′ → L.
-1. A map from C placed vertically is a map of the 2-cells of C to the squares of Y^c with degenerate horizontal sides. By Lemma 4 those over v, v′ are the cells v_* → v′_* of L. So such a map is a functor C → L on homs together with a lift of the arrows of C to V′. That is the same square.
+1. A map from C placed vertically is a map of the 2-cells of C to the squares of Y^c with degenerate horizontal sides. By Lemma 4 the squares with left side v and right side v′ are the cells v′_* → v_* of L. So a 2-cell v ⇒ v′ of C is placed as the square with left side v′ and right side v (R-2 of the reading). Now exchange the two directions of the bisimplicial forms (R-3). C placed vertically becomes N(C), with vertices in Core(C). A map from it to Y^c lands in the part with degenerate horizontal arrows. That part is a Segal family with vertices Core(V′) and homs V′(x, y), with the cells of L between the v_*. So it is the nerve of an object P, with a map P → L that is fully faithful on 2-cells. By Corollary 8 below, whose proof does not use this one, such maps are the functors C → P, that is, the functors C → L with a lift C₁ → V′. That is the same square.
 2. A map N(C) → Y is a map to Q_{Core(V_Y)}(L_Y°), where L_Y° is the object of Y with its vertices restricted to the core. By Theorem 3 it is a functor C → L_Y°. Its arrows go to companions iff C₁ → L_Y° factors through V′, and the factorisation is unique as V′ is monic on homs over L_Y°. That is the same square again. ∎
 
 > **Corollary 8 (the nerve).** For X with X₀ a groupoid and any object E, maps X → N(E) over Δ, for N(E) := Q_{Core(E)}(E), are the functors L_X → E.

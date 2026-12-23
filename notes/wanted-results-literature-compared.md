@@ -291,7 +291,7 @@ All sources are objects over the context, so this is a first signature. For n-ca
 | D31 | Condensation monads and the n-categorical Karoubi envelope | derivable | For n = 1: `remaining-literature-rows.md` §5, read, repairs K-1 and K-2 of `reviews/remaining-literature-rows-check-1-and-5-2026-12-23.md` to be written in. For n ≥ 2 reduced there to two points |
 | D32 | (∞,n)-categories of iterated spans | **unknown** | §2.5 |
 | D33 | Higher Morita categories of E_n-algebras, with duals and adjoints | **unknown** | §2.5 |
-| D34 | Presentation of (∞,2)-categories by squares; the squares functor | derivable | [`objects-from-their-squares.md`](objects-from-their-squares.md), unread: the squares functor is fully faithful, its image is the double categories with companions in which each horizontal arrow is the companion of one vertical arrow, and the universal property. By Theorem C of `segal-families-by-modules.md` |
+| D34 | Presentation of (∞,2)-categories by squares; the squares functor | derivable | [`objects-from-their-squares.md`](objects-from-their-squares.md), read: the squares functor is fully faithful, its image is the double categories with companions in which each horizontal arrow is the companion of one vertical arrow, and the universal property. By Theorem C of `segal-families-by-modules.md` |
 | D35 | Folk (canonical) model structure on strict ω-categories (**U**) | universe | A model structure on the category of all ω-categories |
 
 ### E. Monoidal structure and higher algebra

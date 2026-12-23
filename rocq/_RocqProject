@@ -287,6 +287,15 @@ Core/PushMaps.v
 Core/FamilySections.v
 Core/GluedPoints.v
 Core/GluedSections.v
+Core/FullyFaithful.v
+Core/IntegerMorphisms.v
+Core/IntegerMaps.v
+Core/CellsByPoints.v
+Core/CoverPoints.v
+Core/CoverData.v
+Core/CoverArgs.v
+Core/CoverTotal.v
+Core/CircleLoops.v
 Core/ConeCells.v
 Core/CarrierData.v
 Core/CarrierDataRows.v

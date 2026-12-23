@@ -1,13 +1,14 @@
 (* Typing with the coherence rule in planar contexts and with maps of several inputs is
-   decidable, over any list of definitions.
+   decidable, over any list of definitions, and so are cones of operations on a list.
 
    The table is the part of the kernel's one table (Core/Kernel.v) that has the rows of the
-   coherence rule and of the list former. Its names, its conditions on patterns and its
+   coherence rule, of the list former and of the cones of Core/ConeLists.v. Its names, its conditions on patterns and its
    gaps are the kernel's. A cell in a middle gap of a map has a list as its source, and
    refl of such a cell keeps that list in its index. Every list has rank 1, so the bound
    [cap] of Core/RuleDecidable.v is 1 here. *)
 From Stdlib Require Import Arith.PeanoNat Bool.Bool Lists.List Lia.
-From CaTTExp Require Import Core.Syntax Core.Typing Core.Cells Core.CellsTyped Core.Contract Core.ContractTable Core.Maps Core.Definitions Core.Registry Core.Multimap Core.CheckerComplete Core.RuleDecidable Core.DefinitionsDecidable Core.Kernel.
+From CaTTExp Require Import Core.Syntax Core.Typing Core.Cells Core.CellsTyped Core.Contract Core.ContractTable Core.Maps Core.Definitions Core.Registry Core.Multimap Core.CheckerComplete Core.RuleDecidable Core.DefinitionsDecidable Core.ConeListsDecidable Core.Kernel.
+From CaTTExp Require Core.ConeLists.
 Import ListNotations.
 
 (* Typed types are calm when a source with two inputs or more has rank at most cap. *)
@@ -69,14 +70,14 @@ Section Part.
 Context {N : Type} (eq_name : N -> N -> bool) (eq_sound : forall a b, eq_name a b = true -> a = b) (eq_refl_ : forall a, eq_name a a = true).
 Local Notation K := (head N).
 Local Notation KT := (kernel eq_name eq_sound).
-Definition in_part (k : K) : bool := match k with rule _ | multimap _ => true | _ => false end.
+Definition in_part (k : K) : bool := match k with rule _ | multimap _ | cone_list _ => true | _ => false end.
 Definition planar_part : table K := {|
   term_rows := fun k ix => if in_part k then term_rows K KT k ix else None;
   same_name := same_name K KT; same_name_sound := same_name_sound K KT;
   pasting := pasting K KT; coherence_case := coherence_case K KT; operation_case := operation_case K KT;
   width := width K KT; width_subst := width_subst K KT; width_former := width_former K KT |}.
 Definition part_bonus (k : K) : nat := match k with
-  | rule (via_name true) => 1 | rule (eqv_name co) => if co then 3 else 2 | multimap (mm_psub _ _ _) => 1 | _ => 0 end.
+  | rule (via_name true) => 1 | rule (eqv_name co) => if co then 3 else 2 | multimap (mm_psub _ _ _) => 1 | cone_list b => cl_bonus b | _ => 0 end.
 Lemma part_unreserved k ix : in_part k = false -> term_rows K planar_part k ix = None.
 Proof. intros e. cbn [term_rows planar_part]. now rewrite e. Qed.
 Lemma part_falls : forall defs b, (forall k, in_part k = true -> b k = part_bonus k) ->
@@ -90,6 +91,7 @@ Proof.
     assert (eqv_ : 2 <= b (rule (eqv_name false)) /\ b (rule (eqv_name true)) = S (b (rule (eqv_name false)))) by (rewrite !own by reflexivity; split; [apply le_n|reflexivity]).
     exact (rule_falls rule b 1 (own (rule plain_name) eq_refl) via eqv_ _ _ _ (with_definitions planar_part defs) calm_ c ix r found all).
   - apply (lists_fall multimap b 1); [intros n; now rewrite own|now rewrite own|intros a' b' c'; now rewrite own|exact found].
+  - apply (cones_fall multimap as_multimap rule cone_list b 1); [intros n; now rewrite own|now rewrite own|now rewrite own|intros b'; now rewrite own|apply le_n|exact found].
 Qed.
 Definition planar_list_dec := list_dec planar_part in_part part_bonus 1.
 Definition planar_dec := defined_dec planar_part part_bonus 1.
@@ -127,6 +129,22 @@ Let B g : Ty K := arrg H (var 3) (var 4) g.
 Let G g : Ctx K := extend (extend (extend (stars 3) H) H) (B g).
 Let run g g' : bool := planar_dec no_names no_names_sound [] (G g) (refl_ rule (B g) (var 5)) (eqv (B g') (var 5) (var 5)).
 Example middle_gap : (map (fun g => run g g) [0; 1; 2; 3], run 2 0) = ([true; true; true; false], false).
+Proof. vm_compute. reflexivity. Qed.
+(* The residual A/B := ∀(e : (W, B ▸ A)) over A, B : ⋆, with its evaluation (A/B, B ▸ A) and the
+   cell of its lift at one input. The evaluation has no type with the inputs exchanged, and a
+   source with the carrier twice is refused. *)
+Let two : Ctx K := extend (extend empty star) star.
+Let src (ts : list (Tm K)) : Ctx K := extend (extend two star) (arr star (ConeLists.lst multimap ts) (var 0)).
+Let E := src [var 2; var 1].
+Let at_ b s : Tm K := former (cone_list b) (d_ctx E [] d_nil) s.
+Let form := at_ (ConeLists.cl_form 2) (ids 2).
+Let ev := at_ (ConeLists.cl_gen 2 0) (ids 2).
+Let dec := planar_dec no_names no_names_sound [].
+Let ev_ty ts : Ty K := arr star (ConeLists.lst multimap ts) (var 0).
+Let cell_ty : Ty K := eqv (ev_ty [var 2; var 1]) (ConeLists.after multimap rule 1 [var 2] [] [var 1] form (var 0) (at_ (ConeLists.cl_lift 2 1) (ids 4)) ev) (var 3).
+Example residual : (dec two form star, dec two ev (ev_ty [form; var 1]), dec E (at_ (ConeLists.cl_cell 2 1 0) (ids 4)) cell_ty) = (true, true, true).
+Proof. vm_compute. reflexivity. Qed.
+Example residual_refused : (dec two ev (ev_ty [var 1; form]), dec two (former (cone_list (ConeLists.cl_form 2)) (d_ctx (src [var 2; var 2]) [] d_nil) (ids 2)) star) = (false, false).
 Proof. vm_compute. reflexivity. Qed.
 End Runs.
 (* Definitions over the part: planar substitution of a map with two inputs into one with one

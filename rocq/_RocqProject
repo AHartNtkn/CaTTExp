@@ -315,6 +315,7 @@ Core/PlanarTree.v
 Core/PlanarTreeExamples.v
 Core/PlanarWordExamples.v
 Core/GapExamples.v
+Core/ComparisonExamples.v
 Core/PlanarChain.v
 Core/PlanarCellCheck.v
 Core/ContractDualPlanar.v

@@ -156,8 +156,18 @@ python3 bench/gen.py bench/gen                        # generate the scaling ben
   (nat-β), (unit), (unit-β) with C displayed; (nat) checks that C's sources
   are over Γ and its target is a carrier or fixed. Not yet: places that are
   first or last structures with carriers in them, carriers over B and X.N,
-  `lim` targets and tensor sources as notation, (arrow) and the residuals at inputs beside the
-  carrier; `Lim{…}` and `Mu{…}` stay until the corpus moves (vignettes 61–62).
+  `lim` targets and tensor sources as notation, and the residuals at inputs
+  beside the carrier; `Lim{…}` and `Mu{…}` stay until the corpus moves
+  (vignettes 61–62).
+- **(arrow), case j = 0 (`src/arrow.rs`).** `Interval()` is U of I = ⟦D¹⟧
+  (entries X, x0, x1, i). For p, q : (X⃗, Y⃗ ▸ A) and r : p → q in the gap
+  after X⃗, `dlift(p, q, r)` : (X⃗, I, Y⃗ ▸ A) is [p, q, r], with
+  `dlift0` : c[0] ≡ p, `dlift1` : c[1] ≡ q and `dlifti` : mv(c[i]; κ₀, κ₁)
+  ≡ r at c = [p, q, r], where c[x] puts υ(x) in the slot of I and
+  `mv(m, k_a, k_b)` moves a cell m : a → b along k_a : a ≡ a′, k_b : b ≡ b′
+  (one coherence). `ArrUnit{ p | q, r | [c k0 k1 ki => C] | c′, κ₀, κ₁, κᵢ |
+  p_C }` and `ArrUnitB{…}` are its (unit) and (unit-β). Not yet: j ≥ 1
+  (vignette 64).
 - **Gaps (rebuild item 3, sheet §5).** `s ->[g] t` is an arrow between
   multimaps with n inputs in gap g < n, after the first g inputs; `s -> t`
   (or `->[n]`) is the last gap. A planar tree's vertex puts its shape in

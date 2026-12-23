@@ -130,7 +130,7 @@ Lines marked ✓ are run by `tools/contractible-contexts/examples.py`. That chec
 
 *Without (coh-β)* a good ind can still be built, by recursion on the dimension of A, correcting each step by the inverse of its own value at refl. `any_dimension.py` runs this for dimensions 1 to 6. It is not needed now, and it leaves the uncorrected terms undetermined.
 
-**Requirements.** Against `/mnt/project-files/invertible-cells-catt-style/requirements.md`: O1–O5, O7 and C5 are single instances. O6 is (eqv). O9 is the proposition, at multimap types too, since a disk in one gap is accepted. O8 (|c| ≡ |c′| gives c ≡ c′) is Lemma E below. N1, N2 and N4 are the refused examples, together with the present condition that a signature has no entry of type ≡. N3 holds since a context is finite. O10, moving fibration structures, is not covered: see §6.
+**Requirements.** Against `/mnt/project-files/invertible-cells-catt-style/requirements.md`: O1–O5, O7 and C5 are single instances. O6 is (eqv). O9 is the proposition, at multimap types too, since a disk in one gap is accepted. O8 (|c| ≡ |c′| gives c ≡ c′) is Lemma E below. N1 and N4 are refused examples, and do not concern signatures: a contraction needs a variable at one end of c, and (eqv) needs l and r of type ≡. N2 is the condition on signatures below. N3 holds since a context is finite. O10, moving fibration structures, is not covered: see §6.
 
 > **Lemma E.** For c, c′ : a ≡ b, a cell |c| ≡ |c′| gives c ≡ c′.
 
@@ -140,6 +140,25 @@ Lines marked ✓ are run by `tools/contractible-contexts/examples.py`. That chec
 3. So |c| ≡ |c′| joins (|c|, D_c) to (|c′|, D_{c′}), and induction moves ê along this. With step 1 at both ends, c ≡ c′. ∎
 
 By (coh) alone this fails, since c and c′ are two unrelated cells. It is a consequence of (eqv), as in type theory (univalence from a section).
+
+> **Lemma E⁺** [argued, unchecked]. Given q : |c| ≡ |c′|, the pair (c′, q) is joined to (c, refl). So c ≡ c′ can be chosen with q as its image, and Inv(t) is a property together with its comparison.
+
+*Proof.* Carry the comparison through the proof above. Let ℓ be the loop (eqv) at the identity, with d₀ : |ℓ| ≡ 1. Then ê(t, D) = ℓ⁻¹ · eqv(t, D) has a comparison ê° : |ê| ≡ t, from eqv° and d₀. The only new point is step 1, that at t = 1 this comparison is the cancellation |ℓ⁻¹ · ℓ| ≡ 1. The cell |ℓ⁻¹| ≡ 1 is made from d₀ by cancelling ℓ, so the two agree by interchange of ≡-cells. ∎
+
+> **Corollary** [argued, unchecked]. The constant map Y → [⟦D¹⟧, Y] is monic. The proof uses neither (CONN) nor a test at points.
+
+*Proof.* Work with maps a, b : W → Y for any W. A cell of type ≡ between the constant arrows on a and b is, by the rule for the limit [⟦D¹⟧, Y], a pair c₀, c₁ : a ≡ b with a filler, which is a cell |c₀| ≡ |c₁| up to units. By Lemma E⁺ the pair (c₁, filler) is joined to (c₀, refl). What is left is one cell c₀ : a ≡ b, and it is sent to the constant one. So cells a ≡ b and cells between the constant arrows correspond, naturally in W, and the diagonal Y → Y ×_{[⟦D¹⟧, Y]} Y is invertible. ∎
+
+### Entries of type ≡ in signatures
+
+The spec says that no entry of a signature has type ≡. The reason given concerns only an entry S ≡ T between *objects*: with X ≡ A and X ≡ B it would give A ≡ B for any two objects. Entries between *maps* need no new condition, since the present one covers them:
+
+> **An entry r : u ≡ v is allowed in a signature under the condition for r : u → v.** u and v are parallel maps S → T, or parallel cells between such maps, with T `lim` over the sorts. There is no entry S ≡ T between objects.
+
+- *Why this is the right condition.* An initial model exists because models are closed under limits, and for that every target must be made from the sorts by limits. A cell u ≡ v into such a T is a condition of the same kind as an arrow u → v. An entry S ≡ T contains a map from the sort X into a fixed object A, which has a target of the wrong kind. The spec refuses t : ⊤ → ⊤ ⊔ ⊤ for the same reason.
+- *An equivalence S ≡ T with S and T both* `lim` *is still expressible,* by d, s, s′ and two cells of type ≡ (`signatures-reduced.md` §2).
+- *The entries in use pass.* In Img(g), d and its inverse have targets made from X by limits. A groupoid has c_f : x ≡ y and r_f : |c_f| ≡ f over the generic arrow f of X. Here x and y are the two maps [⟦D¹⟧, X] → X.
+- *Linear is a different condition.* It is needed only when an initial model S(W) is the source of a cone entry (`core-and-points-operations.md` §2C), because then S must preserve colimits. A signature used only for its initial model need not be linear.
 
 ## 5. What the other rules change
 

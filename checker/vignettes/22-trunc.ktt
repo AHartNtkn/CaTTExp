@@ -3,8 +3,10 @@
 -- fill_C : u₀ → v₀, the filler of the universal parallel pair of level n + 1
 -- over P_{n+2}(C) := lim over ∂D^{n+2} of const C (plus ctr_C : ⊤ → C at
 -- n = −2). fill_C is an implicit parameter in scope by that name; a use of a
--- definition supplies it from the argument (the trunc witness producer) and
--- the kernel re-checks the result.
+-- definition supplies it from the argument: the declared filler, or a filler
+-- term the producer builds (T-lim at n ≤ −1, T-cum from registered lemmas),
+-- whose type the kernel checks. Every other derived truncation (T-init, the
+-- squash's own sq, T-lim at n ≥ 0) is refused (S94): there is no witness atom.
 import "prelude.ktt"
 
 let top := Lim{ | }
@@ -77,8 +79,9 @@ fail "a product with a non-set factor" (A B : *)^{trunc 0} (C : *)
 -- (T-fill) at n = −1 needs a proposition, and ℕ is only a set
 fail "two points of ℕ are not related" (u v : top -> N) : u -> v := pfill(N, u, v)
 
--- coherence heads over a `trunc n` context: the telescope parameter is
--- supplied at each use, and the kernel re-checks its type
+-- coherence heads over a `trunc n` context: the filler is built and its type
+-- checked at each use, but the head's substitution does not keep it (README,
+-- "beyond the kernel")
 coh setid (X : *) (Y : *)^{trunc 0} (u : X -> Y) : u -> u
 -- S94 (kernel-align): (T-init) is derived (spec sheet §9, §11) and its filler
 -- is not built, so the checker refuses it; a development takes the filler as a

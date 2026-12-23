@@ -4,7 +4,8 @@
 -- since SUB left the kernel), and an invertible ε : s ; ι ⇒ id_C, ι := i.
 -- Every 2-cell θ : f ⇒ g of 𝒦(W, C) then has explicit inverse data whose
 -- structure 3-cells are bare-inv: (OBJ-k) at level 1 on C is derived from
--- (OBJ-k) on K, (INV-fac), (OP-inv), (COH-inv), (DES)
+-- (OBJ-k) on K (the checker reads K's mark as a judgment; the kernel uses use_k
+-- from its datum, README "beyond the kernel"), (INV-fac), (OP-inv), (COH-inv), (DES)
 -- and (DES-inv), with Lemma C (conjugation) applied to the Gray cell
 -- θ ⊗ ε. Nothing here reads a grpd atom on C.
 import "prelude.ktt"

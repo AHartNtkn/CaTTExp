@@ -491,7 +491,6 @@ impl Checker {
                             Mm::Gp => ("gp".into(), String::new()),
                             Mm::Gin(j) => ("gin".into(), format!("{}; ", j)),
                             Mm::Gsq(j) => ("gsq".into(), format!("{}; ", j)),
-                            Mm::TrW(n, c) => (if *c { "ctr_w".into() } else { "fill_w".into() }, format!("{}; ", n)),
                             Mm::CutC(r) | Mm::CutE(r) => (
                                 if matches!(k, Mm::CutC(_)) { "cutc".into() } else { "cute".into() },
                                 match r { Row::L => "l; ".into(), Row::R => "r; ".into(), Row::Pair(i) => format!("pair{}; ", i), Row::Unit(i) => format!("unit{}; ", i) },
@@ -694,28 +693,6 @@ impl Checker {
                 }
                 let g = self.mm(Mm::Glue, a.to_vec());
                 Ok(self.map_ty(a[1 + 2 * j], g))
-            }
-            Mm::TrW(n, ctr) => {
-                arity(1)?;
-                self.obj(a[0])?;
-                // S94 item 3: the atom is the checker's own word, not a term
-                if a.len() == 1 {
-                    return Err("fill_w/ctr_w: a truncation witness atom is not a kernel term (S94); give the filler".into());
-                }
-                // the kernel accepts a witness atom exactly where the decision
-                // procedure derives the claim (its provenance is reported,
-                // not checked), and not for a variable's declared filler
-                if self.trunc_kind(a[0], n)?.is_none() {
-                    return Err(format!("{} has a declared filler; a witness atom is not needed", self.pp(a[0])));
-                }
-                if ctr {
-                    if n != -2 {
-                        return Err("ctr is the centre of a (−2)-truncation".into());
-                    }
-                    Ok(self.ctr_ty(a[0]))
-                } else {
-                    self.fill_ty(a[0], n)
-                }
             }
             Mm::Gsq(j) => {
                 let s = self.desc_datum(a)?;
@@ -3660,16 +3637,6 @@ impl Checker {
                 }
                 match self.st.tmd(x).clone() {
                     Tm::Var(v) if self.fill_of.get(&v).map_or(false, |f| !f.2) => out[0] += 1,
-                    Tm::MM(Mm::TrW(n, false), a) => {
-                        if let Ok(k) = self.trunc_kind(a[0], n) {
-                            out[idx(k)] += 1;
-                            // a lemma or clause at a lower derived level is
-                            // followed by T-cum
-                            if k != Some(TrK::Cum) && self.obj_marks(a[0]).ok().and_then(|m| m.trunc).map_or(false, |d| d < n && !(d == -2 && n == -1)) {
-                                out[2] += 1;
-                            }
-                        }
-                    }
                     Tm::Coh(h, sig) => {
                         let es = self.st.ctxs.get(self.st.heads.get(h).ctx).clone();
                         for (i, e) in es.iter().enumerate() {

@@ -22,6 +22,8 @@ No universality is used anywhere in §§2–4. Universality (§5) is needed only
 
 ## 1. The rule
 
+> **On the sheet the rule is two operations:** (DESC), which is level 0 below, and (DESC-maps), one Inv between map objects, which contains all levels k ≥ 1. "Level 1" in this note is (DESC-maps) at the parameter W = ⊤, and "level k + 1" is it at W = ⟦Dᵏ⟧ (`reviews/descent-maps-finite-form-check-2026-12-23.md`). The proofs do not change.
+
 **(DESC) Gluing along a cell of type T**, for T one of → and ≡.
 
 Let j : A → B and k : A → C, and let S be the colimit that glues B and C along one cell c : ι_B ∘ j ⇒ ι_C ∘ k of type T between maps A → S. For T = ≡ this is the pseudo pushout B ⊔_A C. For T = → it is the lax pushout, (A ⊗ ⟦D¹⟧) glued to B at the end 0 and to C at the end 1. The Gray cylinder S₀ ⊗ ⟦D¹⟧ is the case A = B = C = S₀ and j = k = 1. Everything holds with a context of parameters.

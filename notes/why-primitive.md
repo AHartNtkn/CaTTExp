@@ -25,7 +25,7 @@ How to read the second column of §§1–3:
 | last structures with the carrier in a target | streams and other coinductive objects, by the default to the most general version. No result on the list of `wanted-results.md` needs them. They cost no rule: excluding them would be an extra condition |
 | (nat), (nat-β) | uniqueness of maps out of an initial model and into a limit, in every dimension; naturality of opaque definitions (`ad-hoc-primitives.md` §2.3) |
 | (uniq) for maps, derived from (nat) and (unit) | induction on ℕ and shapes (chapter 9 §9.4) |
-| (shape) | that a k-cell between multimaps is a multimap with an input ⟦Dᵏ⟧. With it a lax limit classifies lax cones with their directed cells, an aim of chapters 0 and 6 (`brep-without-higher-cells.md` §2) |
+| (lift) and (unit) with inputs beside the carrier, so (shape) | that a k-cell between multimaps is a multimap with an input ⟦Dᵏ⟧. With it a lax limit classifies lax cones with their directed cells, an aim of chapters 0 and 6 (`brep-without-higher-cells.md` §2) |
 | sorts over a base | families over a set and their total objects (§9.4), R-U, images. The base model is needed for soundness (`brep-without-higher-cells.md` §5) |
 | nested signatures | rose trees and R-U. Derivable for these (§4 there) |
 | `grpd_k`, `⋆^{≤n}` on a sort | truncations, quotient sets |
@@ -36,8 +36,8 @@ How to read the second column of §§1–3:
 | (gen) | (E′), and so (FULL-uni), and (CORE-uni) for a general W (chapter 6 §6.8) |
 | multimaps, planar composites, (SLOT-coh) at invertible cells | ⊗, the closed structure, function sets |
 | (SLOT-coh) at directed cells | A\C on directed cells: naturality of evaluation and the cuts of cells (chapter 8 §8.3) |
-| (A1) | projections out of ⊗, so weakening |
-| (C1′) | function sets as they are derived now. If a cone may have an entry e : A × W → C, they need no comparison of ⊗ with ×, and the remaining uses are in Core and (EQ-pt). "Rebuild invertible cells in CaTT style" is going through them |
+| (prod) at n = 0, (A1) | projections out of ⊗, so weakening |
+| (prod) at n = 2, (C1′) | function sets as they are derived now. If a cone may have an entry e : A × W → C, they need no comparison of ⊗ with ×, and the remaining uses are in Core and (EQ-pt). "Rebuild invertible cells in CaTT style" is going through them |
 
 **Out of the kernel since 2026-12-23**, and no longer in these tables: the fibration types with transport and descent, at both variances (what is wanted back is listed under S108 in `open-issues.md`), FULL and (G-abs), (CONN), `linv_p` on sorts with V_d(F), `grpd_k` on operations, the class `acc`, the labels, and the filler tables with (FIL). The models of §3 stay as information.
 
@@ -67,7 +67,7 @@ How to read the second column of §§1–3:
 | (nat-β) | model | the circle with its rotation has a second reading of (nat) (`ad-hoc-primitives.md` §2.3) |
 | the binder ∀Δ.Φ of older notes | **derived**, checked; no longer a rule | `reviews/binder-and-one-rule-check-2026-12-23.md` §§3, 6 |
 | (higher) | **derived**, checked; no longer a rule | from (uniq) for maps and (shape), `brep-without-higher-cells.md` §2. §3.2 is a model of a schema without (uniq), at one limit only |
-| (shape) | not known. Without side inputs and for maps it is the initial model ⟦Θ⟧. For directed cells and side inputs no derivation is known | whether it follows when arrows between multimaps are defined as multimaps with an input ⟦D¹⟧: `brep-without-higher-cells.md` §7, item 4 |
+| (shape) | an instance of (lift) and (unit) with inputs beside the carrier. Whether this form follows from (lift) without them is not known. Without side inputs and for maps it is the initial model ⟦Θ⟧. For directed cells and side inputs no derivation is known | whether it follows when arrows between multimaps are defined as multimaps with an input ⟦D¹⟧: `brep-without-higher-cells.md` §7, item 4 |
 | the forms of an entry, and the base | not an assumption | conditions on a signature |
 | (PAR), nested signatures | **derivable, new**, for boundaries that use the nested object through its recursor | `signatures-reduced.md` §3.2. Other boundaries: open attempt, this thread |
 | `acc`: colimits and ⊗ | **derivable, new** | they unfold into entries out of `lim` objects (`signatures-reduced.md` §3.1) |

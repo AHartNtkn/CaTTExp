@@ -147,6 +147,47 @@ The checker implementation (`checker/src/check.rs`) follows this table:
 - `positive_src` treats an `Opq` that mentions Δ as non-positive.
 - Every other clause falls through on `Opq` to "no mark" or a rejection.
 
+### 4.5 The rules of the present kernel, and the morphism program (2026-12-23) [argued, read]
+
+> **Read 2026-12-23 (`reviews/opaque-unfolding-check-2026-12-23.md`).** Conservativity holds. The moves are needed at operation entries too, when an opaque head is inside a source or target (P2). Unfold the whole telescope at once, and there is one move for each entry, however deep the definitions are nested. The statement for the kernel of the sheet, without marks, is in §3 there.
+
+*Thread "Review the conservativity reduction proof", for the statement in `theorem-r-proof.md` S.6.*
+
+**The new rules pass the audit of §4.3**, except one. These are:
+- the planar coherence rule with contraction, (coh-β), (eqv) and the entry forms;
+- the signatures, the first and last classification, (form), (lift), (unit), (nat), (nat-β), (shape);
+- Img, (full), (img), (cells);
+- (DESC), (DESC-maps) and their duals, (A1), (C1′), `trunc n`.
+
+Their syntactic premises are typing premises, tests on head-free data, or matches against formers, which an opaque head fails. The classification of an expression as K reads only "an object over Γ with no carrier". Unfolding never adds a variable, so K stays K, even if b_o uses μ.
+
+| Rule class | Syntactic premises | Why stable |
+|---|---|---|
+| The program for the type of a morphism (spec ch. 9 §9.3): h_u is h_d at an entry, 1 over Γ, the pasting P(u) at a composite or coherence, and nat_u(h) otherwise | the form of u | **not stable.** At u = o[w] with w mentioning entries, the program gives nat_u(h). At |u| = b_o[|w|] it may give P(|u|). The two cells have the same type, but they are different terms. |
+
+**Repair: unfold up to a transport.** For every term c over Γ, Δ there is a derivable cell ϑ_c : nat_c(h) ≡ P(c), where P is the program. Both sides inhabit the type of nat_c(h), and both reduce to the coherence cell at h = 1_σ: the left by (nat-β), the right by (coh-β) at each step of the pasting. (nat-β) determines such a cell, by the coslice lemma (`canonicity-new-kernel-assembled.md` §10.2), with step 2 as repaired in `reviews/theorem-r-new-packages-check-2026-12-23.md` §6. This holds at entries too, where it gives nat_d(h) ≡ h_d.
+
+So ‖–‖ is |–| except at morphisms. Five corrections come from the reading (`reviews/opaque-unfolding-check-2026-12-23.md`):
+- (a) the moves are needed at **operation entries** too, and not only at cell entries. An opaque head can stand inside a source or target, for example in the cone of a limit, and then T(h) itself changes;
+- (b) commutation with substitution is **literal**, because the program never looks inside terms over Γ;
+- (c) unfold the **whole telescope in one pass**, so there is one move for each entry, whatever the nesting;
+- (d) the admission premise of a body compares with ‖B_o‖, not with B_o, since otherwise a correct block can be refused at its end;
+- (e) the statement has **no marks** and no (opq-mark). Data such as invertibility are further definitions in the telescope.
+
+For cells, ϑ needs (nat) stated at cells with the program's type. That gap is in the sheet's §6, and the reader has sent it to the sheet's thread.
+
+> **Theorem′ (opaque definitions add no power; the review's §3).** Let 𝕊 be the kernel of the sheet, and 𝕊⁺ its extension by a telescope of opaque definitions, each with an admitted body. The only rule for them is (op). There is a translation ‖–‖ from 𝕊⁺ to 𝕊, commuting with substitution, such that:
+> 1. if J is derivable in 𝕊⁺, then ‖J‖ is derivable in 𝕊. Here J is Γ ⊢, Γ ⊢ A, Γ ⊢ t : A or Δ ⊢ σ : Γ, with multimaps and cells of type ≡ included;
+> 2. ‖–‖ is the identity on expressions without opaque heads, so a judgment without opaque heads is derivable in 𝕊⁺ exactly when it is in 𝕊;
+> 3. ‖–‖ replaces each head by its body, and moves the components of a morphism along the cells ϑ. It is plain unfolding where no opaque head with an argument over the entries occurs in a signature or in the c of (nat);
+> 4. every model of 𝕊 is a model of 𝕊⁺, with ‖–‖ for the interpretation.
+
+*Proof.* The induction of §4.2. At a rule that takes or gives a morphism, the unfolded instance differs from the 𝕊-instance only by the ϑ-moves. Every type of 𝕊 is invariant along ≡ by transport, which is a coherence of the one rule. Facts 1 and 2 hold literally, by (b). ∎ *Status:* argued and read, with (a)–(e) applied. The Agda theorem (§4.4) is about the older system, with marks. It covers neither the program nor the moves.
+
+*Not covered by this section.* P4 of the review: the sheet's §2 allows closed constants in a coherence, and an opaque constant stops being one after unfolding. The repair is to delete "and closed constants" in §2, and it belongs to the sheet's thread.
+
+*Why not change the program instead.* Using nat at coherences and composites would bring back the circularity at entries, which the structural program removes (check §6). Using the pasting at o[w] would need o's body. So the transport is the repair.
+
 ### 4.4 What the Agda covers
 
 `src/CaTTExp/Opaque/`:

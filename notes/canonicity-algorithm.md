@@ -1,6 +1,6 @@
 # Canonicity as an algorithm
 
-*2026-12-23, "Build comparison cells for closed binders" (CCB), at the coordinator's request. Argument level, **unchecked**, and nothing here has been run. The question: can the canonicity proof of `canonicity-new-kernel-assembled.md` (§0) be turned into an algorithm? Given a closed term t : ⊤ → ℕ, we want a numeral n and a cell w : t ≡ sⁿ z built from the kernel's own cells.*
+*2026-12-23, "Build comparison cells for closed binders" (CCB), at the coordinator's request. Argument level, and nothing here has been run. **§2 is read** (`reviews/canonicity-algorithm-check-2026-12-23.md`): the method, termination and function objects are right. The repairs B1–B5 are written in below, and **the clauses to implement are those of §2 of the review**, which replace §2.3. The question: can the canonicity proof of `canonicity-new-kernel-assembled.md` (§0) be turned into an algorithm? Given a closed term t : ⊤ → ℕ, we want a numeral n and a cell w : t ≡ sⁿ z built from the kernel's own cells.*
 
 ## 0. Answer
 
@@ -9,7 +9,7 @@
    - the β cells of rec and of limits;
    - the witnesses of subterms.
 2. **The gluing proof as written is not an algorithm,** because its semantic component is a model of Cat_ω. Its constructive core is the part that never looks at that model: the syntactic component, the span translation, and the normalization N/c of Lemma P_𝒞. §1 sorts each step.
-3. **The algorithm is the gluing proof with the semantic component replaced by values.** For the fragment, values form a computable model: numerals, closed points of free shapes, and tuples. This is the usual move from a gluing argument to normalization by evaluation (Coquand's canonicity for cubical type theory, Sterling–Angiuli's synthetic Tait computability). Here the witnesses are cells of type ≡, not equations.
+3. **The algorithm is a normaliser of points that outputs the kernel cells a model would supply** (K1 of `reviews/canonicity-algorithm-1-3-check-2026-12-23.md`). After B1, values carry closed cells unevaluated and are never compared, so they are *not* a model of the rules. The sorting of §1 is unchanged. Values are numerals, closed points of free shapes, and tuples with their cells. This is the usual move from a gluing argument to normalization by evaluation (Coquand's canonicity for cubical type theory, Sterling–Angiuli's synthetic Tait computability). Here the witnesses are cells of type ≡, not equations.
 
 ## 1. Which steps are constructive
 
@@ -28,7 +28,7 @@
 | K1, (cells) in C | **no**: they use completeness of the inductive model at every dimension | classical |
 | Read-off: fullness at probe objects, G(⟦Θ⟧) ≃ ⟦Θ⟧_C | **half**: the inverse direction is N, which is constructive; the claim that N hits everything uses the semantic model | Lemma P_𝒞 |
 
-**The pattern.** Every non-constructive step is about the semantic model C. The witnesses that canonicity produces live on the syntactic side, and they come from the compatibility cells of glued values. In a glued value (v, t, α), α is a cell of G(A_syn), and a cell of G(A_syn) is a closed syntactic cell. So if C is replaced by a model whose objects are computable sets of values, with a quote map into closed terms, the proof computes the witness. For a fragment this replacement exists (§2). In general it needs a constructive model of every rule, which for last structures and descent is open (§3).
+**The pattern.** Every non-constructive step is about the semantic model C. The witnesses that canonicity produces live on the syntactic side, and they come from the compatibility cells of glued values. In a glued value (v, t, α), α is a cell of G(A_syn), and a cell of G(A_syn) is a closed syntactic cell. So the algorithm follows the proof's construction of glued points and outputs those compatibility cells, without building a model: values keep closed cells as unevaluated data (B1). For a fragment this is §2. *(Restated after the second reading, K1.)* By K4 of that reading, the general case reduces to one missing piece: an evaluator for closed arrows and cells, including those of glued bases (§6.4).
 
 ## 2. The algorithm for coherences, ℕ with recursion, and finite limits
 
@@ -47,16 +47,29 @@
 
 ### 2.2 Values and quoting
 
+> **Read 2026-12-23 (`reviews/canonicity-algorithm-check-2026-12-23.md`): the method is right, two things change.** The values at limits below are wrong: a tuple has to keep its cells unevaluated, and values are never compared (B1). §2.3 misses clauses for free shapes and for equivalences between objects (B2). The clauses to implement are in §2 of the review.
+
 | Object A | Values V(A) | Quote q_A(v) : ⊤ → A |
 |---|---|---|
 | ⊤ | one value ∗ | 1 |
 | ℕ | n ∈ ℕ | sⁿ ∘ z |
 | ⟦Θ⟧ | the 0-cells of Θ, that is, its object variables | the point η(x) |
-| lim of a diagram (A_i, f_k) with ≡-entries | tuples (v_i) of values with f_k-images equal as values | Λ⟨q(v_i)⟩, with the ≡-entries filled by the witnesses of the f_k-images (§2.4) |
+| lim of a cone (e_i; r_k) with ≡-entries | ((v_i), (r_k)): values v_i, and **closed cells r_k between the quoted images, kept unevaluated** (B1) | Λ⟨q(v_i), r_k⟩ |
+
+*Repair B1.* The first version took tuples "with f_k-images equal as values". That is wrong. For Θ = (x, y, c : x ≡ y), the closed tuple Λ⟨1, c⟩ has images x ≠ y. And a loop of ℕ in a pullback would need descent for its witness. **No values are ever compared.** Cells stay as data in the value, and the witness for Λ comes from the coherence rule alone.
 
 A *map value* X → Y is a function on values, given by the term itself and evaluated pointwise. In this first-order fragment there are no function objects, so a map is never stored as a value.
 
 ### 2.3 Evaluation
+
+*Superseded by §2 of the review, which has the full clause list.*
+- *B2:* it adds the clauses for free shapes (η(x), rec out of ⟦Θ⟧), for |c| with c : A ≡ B between objects, and for the legs.
+- *B3:* it uses the correct witness names. Base cases have a unit coherence, composites an associativity coherence, the β cells are entries of [σ], and u(θ) is derived.
+- *Termination:* its measure covers T_pat, which need not be a subterm.
+
+The sketch below is kept for orientation only.
+
+**B4: opaque definitions are unfolded first.** No rule sees an opaque body, so the answer is about the unfolded term, and the output says so.
 
 `eval(t, ρ)` takes a term t : W → A and an environment ρ. The environment gives each variable a value and a witness, and a point of W. It returns a value v ∈ V(A) and a witness w : t[ρ] ≡ q_A(v). Here t[ρ] is t with ρ's quoted values substituted.
 
@@ -96,6 +109,14 @@ So eval terminates by induction on (term size, then n). This is the first-order 
 
 ### 2.4 Cells
 
+*Repair B5.* The claim below is part 3 of canonicity, and eval does **not** compute it: eval never evaluates cells, and N is defined on coherences only.
+- A closed c : t ≡ u may be an entry r_k of a limit, a β entry of [σ], or an instance of (nat). An evaluator for cells is open (owner CCB, §5).
+- Θ must also be a pasting context: for Θ = (x, c : x ≡ x), c is not ≡ to a coherence.
+
+The numerals are unaffected.
+
+*The first version, kept for reference:*
+
 The fragment's terms include closed cells c : t ≡ u. eval treats them as steps, as in §4 of the assembled note: they never need a value of their own, because they enter only as legs and as entries σ(c) at contracted variables. For a closed c : t ≡ u between closed terms of a free shape, part 3 of canonicity asks for a coherence. The algorithm returns:
 - w_t · κ · w_u⁻¹, where κ is the normal coherence between the quoted values (Lemma P_𝒞's N);
 - the cell c ≡ w_t · κ · w_u⁻¹. It comes from N's normal form for ≡-cells at free shapes, which is the RC `coh` (`tools/rc_oracle.py` computes strict images by Steiner tableaux).
@@ -112,17 +133,213 @@ Let t := π₁ ∘ Λ⟨rec_{(2, s∘s)} ∘ s ∘ z, z⟩ : ⊤ → ℕ. This i
 
 Output: 4, with w : t ≡ s⁴ ∘ z. The cell is a composite of β_{π₁}, u(θ), β_s, β_z and associativity coherences.
 
+### 2.6 Extension: residuals (values at function types)
+
+*Added the same day. Argued, unchecked.* Add the residual A\B with its evaluation ev : (A, A\B ▸ B), abstraction curry(c) for c : (A, W ▸ B), and their β cell β_ev : ev ∘ (1, curry c) ≡ c. The other residual B/A is the mirror image.
+
+- **Values.** V(A\B) := closures (c, ρ), where c is a term and ρ an environment of values with witnesses. The quote is q(c, ρ) := curry(c)[q ρ].
+- **New clauses:**
+  ```
+  eval(curry(c), ρ)          = ((c, ρ), refl)
+  eval(ev ∘ (a, f), ρ)       = let (u, w_a) = eval(a, ρ)
+                                   ((c, ρ′), w_f) = eval(f, ρ)
+                                   (v, w) = eval(c, ρ′[in := u])
+                               in (v, ev ∘ (w_a, w_f) · β_ev · w)
+  ```
+- **Witnesses through substitution.** Several clauses need c[t] ≡ c[q v] from w : t ≡ q v, for a term c with a free variable. This is the action of c on the cell w. It is one instance of the general coherence rule: contract (x, y, w : x ≡ y) to x, so it is a coherence and needs no new rule. This also covers the variable clause when a variable's witness is used under a context.
+- **Termination is no longer structural.** rec can now produce functions (higher-order primitive recursion, as in Gödel's T), and ev runs a closure's body. The standard proof is Tait's: define computable values by induction on the object, with closures computable when they send computable arguments to computable results, and show that every term is computable. The proof is constructive, and the evaluator is total on the fragment with residuals. The witnesses add nothing to the termination argument, since they are built alongside the values.
+- **Where (nat) enters.** It does not, for the evaluator. A witness is needed only per application, not as a natural family. (nat) would be needed if a closure value had to be compared with another closure as a value. That is a question about cells at function types, which canonicity does not ask.
+- **Multimaps.** A multimap (X⃗ ▸ Y) is treated like a residual of its last input. Composites are coherences, already covered, and ⊗ values are tuples whose quote is the universal multimap applied to the quoted entries.
+
 ## 3. Beyond the fragment
 
 | Former | Value model | Status |
 |---|---|---|
-| residuals, ⊗, multimaps | values of maps become functions with witnesses, which needs Tait's logical relation at function types | the standard construction; witnesses at function types are natural families of cells, which is (nat) |
-| Core, Img, (cells), (img) | Inv-typed results are determined by O8, so they need no value. Core needs values of invertible cells | constructive if values of a free shape's cells are given by N |
-| descent, (DESC-tr) | values of fibrations over a glued base | open: needs a constructive straightening for the value model |
+| residuals, ⊗, multimaps | closures with per-application witnesses (§2.6) | argued; termination by Tait's method; (nat) not needed |
+| Core, Img, (cells), (img), (A1), (C1′) | the Inv cells need no value, since they are determined by O8. **But each Inv gives a map |c⁻¹| that a closed term can apply** (K2), with these clauses: (A1)'s inverse ⊤ → I gives the point x; (C1′)'s inverse gives (a, w) ↦ m(a, w); (img)'s inverse gives j(x) ↦ x, since Img's other entries make only arrows; (gen)'s inverse gives b ↦ j(b); for (cells), evaluate the inverse of Cell(f) from i at the 0-cell (0, y) | argued, by the second reading |
+| \|S\| sources of last structures | s(r) has the value of r's source, read off its displayed type (K3) | argued |
+| descent, (DESC-tr) | values of fibrations over a glued base, given piecewise (§6) | argued: transport and maps are computed piecewise; cells of the base are kept as words |
 | last structures (streams, conaturals) | values are coinductive (productive) objects. A closed stream's value is a process that computes each observation | each finite observation is computable by running the corecursion; the existence proof of §10.4 is replaced by the corecursion itself |
 | BREP or (nat) at open terms | a value of an open term is its evaluation in an environment, which eval already is | constructive |
 
-**So the obstruction to an algorithm for the whole kernel is descent.** The algorithm needs a constructive interpretation of (DESC) in a model of values. Last structures are not an obstruction for finite observations, since corecursion is productive. Residuals are not one either, since Tait's method covers them.
+*Revised by §6.* Descent is **not** an obstruction for transport, or for maps out of glued families: both are computed piecewise, and the identifying cells are the rule's own outputs. What is left is the evaluator for cells (B5), applied to cells of colimits. Last structures are not an obstruction for finite observations either, since corecursion is productive. Residuals are not one, since Tait's method covers them.
+
+## 6. Computing with descent
+
+*Added the same day, at the coordinator's request. Argued, unchecked.*
+
+### 6.0 An algorithm exists anyway
+
+Canonicity holds and checking is decidable. So a numeral and its cell can be found by search: enumerate the pairs (n, w) and check "w : t ≡ sⁿ ∘ z". The search ends, because canonicity says some pair passes.
+- That this terminates is proved classically. Constructively it is Markov's principle applied to a decidable predicate.
+- It gives no bound and no structure. **The question here is the structural one:** whether eval extends to (DESC) with clauses of its own.
+
+### 6.1 Values of fibrations, piecewise
+
+Keep the discipline of B1: cells are data, and they are never compared.
+- **Points of a glued base** S = B ⊔_A C (T = ≡), or the lax pushout (T = →), are ι_B(v) or ι_C(v).
+- **Cells of S** are kept as words in generators: cells of B and of C under ι, the gluing cells c_a at a ∈ A, and their inverses at T = ≡. A closed cell of S becomes a word by evaluating it as a cell. In the cases below it is a composite of generators, read off the term. In general this is the cell evaluator (B5).
+- **A value of F : Fib(S)** is given piecewise:
+  - the values of F_B over ι_B-points, and of F_C over ι_C-points;
+  - for a generator p, a transport function tr_p on values, with a witness.
+
+**Transport of glue(F_B, F_C, e).**
+- Along a generator inside B or C: the transport of F_B or F_C, moved along the restriction cells γ_B or γ_C, which (DESC) returns with their Inv.
+- Along a gluing cell c_a: e itself. The witness is the rule's cell ζ : tr_c(glue)|_A ≡ e.
+- Along c_a⁻¹ (T = ≡): the inverse s from e's (eqv) data, with witness l or r.
+- Along a word p₁ · … · p_k: fold the generators. The witness composes the comparison tr_{p·q} ≡ tr_q ∘ tr_p, which is (tr-lift)'s comparison, a composite of a, i and coherences (`descent-from-algebras.md` §2.2), with the generators' witnesses.
+
+**A map of glued families** is given by (DESC-·, maps) from pieces (h_B, h_C, σ). Its value is h_B on ι_B-points and h_C on ι_C-points. σ is the witness that it commutes with transport along gluing cells. The inverse that the operation returns is never evaluated: it is the comparison's Inv, determined by O8, and the value is read from the pieces.
+
+**At T = → (the lax pushout)** transport along the gluing arrow is the given map h, with witness ζ. There are no inverses, and there is no word with c⁻¹. This is the easier case, as expected.
+
+### 6.2 The winding number
+
+Take:
+- S¹ := μ(X; x : ⊤ → X; ℓ : x ≡ x);
+- ℤ := μ(X; z : ⊤ → X; s : X → X with its (eqv) inverse data);
+- W : Fib(S¹), glued from (ℤ, s), as in §3 of `descent-and-what-it-gives.md` at V = ⊤ and R = ⊤.
+
+*Input:* tr_{ℓ³}(W)(z), where ℓ³ := ℓ · ℓ · ℓ is a composite coherence.
+
+1. ℓ³ becomes the word [ℓ, ℓ, ℓ]. The witness is the associativity coherence that brackets it.
+2. Transport along the word: tr_{ℓ³} ≡ tr_ℓ ∘ tr_ℓ ∘ tr_ℓ, by two comparison cells.
+3. Each tr_ℓ ≡ s, by ζ.
+4. s ∘ s ∘ s ∘ z evaluates in ℤ to 3, with an associativity coherence and the unit coherence at z.
+
+**Output:** 3, and a cell tr_{ℓ³}(W)(z) ≡ z ; s ; s ; s. It is the composite of:
+- the bracketing coherence, whiskered into tr;
+- two (tr-lift) comparisons;
+- three copies of ζ, each whiskered;
+- the ℤ-side coherences.
+
+Every factor is a kernel cell, and nothing is searched. For ℓ⁻¹ the word is [ℓ⁻¹], step 3 uses the inverse data of s, and the value is −1, written z ; s⁻¹.
+
+This is also the **encode** map of the proof that ΩS¹ ≃ ℤ (§4.1 there): encode(v) := tr_v(z). So eval computes the winding number of any closed loop whose term is a composite of ℓ and ℓ⁻¹ and coherences.
+
+### 6.3 What carries over from cubical Glue types
+
+| In cubical type theory | Here |
+|---|---|
+| Glue [φ ↦ (T, e)] A, and ua e as a special case | glue(F_B, F_C, e) along the gluing cell |
+| Transport in ua e is e's forward map, which holds definitionally | tr_c(glue) ≡ e is the cell ζ, returned by (DESC) |
+| comp in a Glue type uses the contractible fibres of e to repair the boundary, which must match definitionally | **not needed.** Boundaries match up to cells of type ≡, and those cells are carried in the witness. The filling step disappears |
+| Transport along an inverse path uses e's inverse through contractible fibres | the (eqv) inverse s, with l or r as witness |
+| Transport along a composite path is computed by composing | the (tr-lift) comparison |
+| Regularity questions (transport along refl) | (coh-β) at the identity, and the unit a of the algebra |
+
+**What carries over is the shape of the computation:** transport in a glued family along a gluing cell is the gluing equivalence, and along a composite it is the composite of the pieces. **What does not carry over is the hard part of cubical Glue,** the composition operation that makes boundaries agree definitionally. The kernel has no definitional boundaries to satisfy, so a witness cell replaces the filler.
+
+The directed case, gluing along an arrow, has no cubical counterpart. It is like transport in covariant families of directed type theory (Riehl–Shulman), where transport along an arrow is the given functor.
+
+*Second reading (K4 of `reviews/canonicity-algorithm-1-3-check-2026-12-23.md`).* A point depends on a cell only through transport. Points of glued families are tagged values, where the γ's are the tags, and transport along the gluing cell is e with ζ. **So the two open items are one:** an evaluator for closed arrows and cells, at free shapes (B5) and at glued bases. The winding number is its test.
+
+### 6.4 What is left
+
+1. **Cells of colimits as words** for closed cells that are not composites of generators. Examples are cells produced by (nat), by the inverse returned by (DESC-·, maps), or by a coherence over a context with cells of S. This is B5, the cell evaluator, now with colimit generators. Words are kept unevaluated, so no word problem has to be solved: the higher homotopy of S never needs computing.
+2. **The (tr-lift) comparison as an explicit term.** `descent-from-algebras.md` §2.2 names it as a composite of a, i and coherences. Its i_{qp} step is a sketch there, and eval needs it written out.
+3. **Points of total spaces** Σ_S F, through universality (`descent-and-what-it-gives.md` §5, unchecked as a whole). A point is (ι(v), f), and its value is computed piecewise if universality holds as stated.
+
+None of these is a known obstruction.
+
+## 7. An evaluator for closed arrows and cells (B5, and glued bases)
+
+*Added the same day. Argued, unchecked. By K4 of the second reading, this is the one missing piece, for part 3 at free shapes and for descent.*
+
+### 7.1 Cell values
+
+A *cell value* at an object A, between values v and v′, is a **word**: a formal composite, in the order of a pasting, of generator cells applied to values, and of their inverses where the generators are of type ≡. The generators depend on A:
+
+| Object | Generator cells |
+|---|---|
+| ⟦Θ⟧ | the positive-dimensional variables of Θ |
+| a first structure μΔ | the cell entries of Δ, at values. Examples are ℓ for S¹, and the r entries of glued graphs |
+| a glued base B ⊔_A C, or the lax pushout | images of the generators of B and of C, and the gluing cells c_a at a ∈ A |
+| a limit | tuples of words, one per leg, with the cone's cells as further data (B1) |
+| ℕ, ⊤ | none: a cell value there is an empty word, up to the data cells it carries |
+
+The quote q(word) is the composite term. Words are **never compared**, the discipline of B1. So no word problem is solved, and the higher homotopy of a colimit is never computed.
+
+### 7.2 Clauses
+
+`evc(c; u⃗)` takes a closed cell or arrow c, between maps applied to values u⃗. It returns a word w and a witness c[q u⃗] ≡ q(w), mirroring the clauses of eval.
+```
+evc(generator g; u⃗)        = ([g u⃗], unit)
+evc(c · c′)                = concatenate; witness: associativity, and the two witnesses
+evc(c⁻¹)                   = reverse and invert the generators; witness: the inverse coherences
+evc(f ◃ c), whiskering     = map f over the word: each generator g goes to evc(f ∘ g); the action of f on a
+                             generator is read from f's clauses:
+                               rec_σ on an entry d of Δ gives σ_d, with the β entry of [σ] at d as witness;
+                               a leg or a pairing acts componentwise;
+                               a coherence acts by its pasting
+evc(coh[σ])                plain: the pasting of the words of σ's cell components; witness: the coherence
+                             general: the leg T ≡ T_pat as a step, then evc(T_pat)
+evc(β entry of [σ] at d)   = the word of σ_d at the values
+evc(nat_c(h))              = by recursion on c, the constructive form of §10.2:
+                               c an entry d: the cell h_d;
+                               c a composite: paste the nat's of the factors;
+                               c a coherence: the coherence's own naturality, which is a coherence;
+                               c = [–]: h's cells
+                             the witness is the determination cell of §10.2 at those pieces
+evc(r_k of a limit value)  = evc on the closed cell r_k, which a value carries unevaluated
+evc(eqv(t; s, s′; l, r))   = evc(t); for the inverse, evc(s), with l or r
+evc(ζ, γ of (DESC))        = generators of the glued family's transport (§6.1)
+evc(Inv-given maps)        = the K2 clauses of §3, applied to the cells
+```
+
+**Repairs from the reading of §§6–7** (`reviews/canonicity-algorithm-6-7-check-2026-12-23.md`). These clauses replace or extend the ones above.
+
+- **(E1) Inverses by cases.** "Reverse and invert" holds only when every letter is an ≡-letter. In general evc(c⁻¹) is defined by the form of c:
+  - an ≡-letter g: the letter g⁻¹;
+  - c = eqv(t; s, s′; l, r): the word of s, or of s′, with l or r as witness;
+  - a composite c₁ · c₂: evc(c₂⁻¹) · evc(c₁⁻¹);
+  - a coherence: its inverse coherence, by (coh);
+  - an Inv-given cell: the clause of E3.
+
+  This covers eqv of a composite of directed B-arrows, and of the lax gluing arrow, where the word has directed letters.
+- **(E2) Higher cells.** For a cell of dimension ≥ 2, the word also carries coherence letters, such as associators and interchangers, that record how its factors are bracketed and whiskered. N reads them before normalizing. Words of arrows need none, so transport (§6) is unaffected.
+- **(E3) One clause per Inv operation:**
+  - (A1): the inverse ⊤ → I gives the point x;
+  - (C1′): (a, w) ↦ m(a, w);
+  - (img): j(x) ↦ x;
+  - (gen): b ↦ j(b);
+  - (cells): through i at the 0-cell (0, x);
+  - (DESC): e's inverse through (eqv), with ζ.
+- **(E4) Further cell values,** since f ◃ c can take c from any object:
+  - residuals: cell closures, read as in Tait's method;
+  - last structures: cells given by their destructors' values;
+  - Img: words in letters d(w);
+  - Core: words of invertible cells, with their inverse data.
+- **(E5) Further clauses of nat_c(h):** legs, pairings, |eqv|, operation symbols and glue maps. Each acts componentwise, or through its defining cell.
+
+**Termination.** Calls are ordered lexicographically:
+1. ‖t‖, the size of the term, with T_pat counted through its components;
+2. the length of the numeral or word being folded.
+
+This covers the mutual recursion of eval and evc. A call on f ∘ g, with g a letter, is smaller than the call on f ◃ c. nat_c(h) recurses on c.
+
+**Choice of word.** A cell can have several words. At a decidable type the computed value does not depend on the choice. For numerals, q(n) ≡ q(n′) forces n = n′, by ℕ's code family. At other types, the values from two words may differ, and they are then joined by a cell.
+
+**The two items of §6.4 are not obstructions.** (tr-lift) is needed only for the witness, and it is a derived uniqueness cell. Points of total spaces are tags; universality is needed only to define maps out of them.
+
+### 7.3 What it gives
+
+- **Part 3 at free shapes** (Θ a pasting context). For closed c : t ≡ u in ⟦Θ⟧, evc gives a word in the cells of Θ. Lemma P_𝒞's N then takes the word to its normal form, a coherence κ, through the RC `coh` of `tools/rc_oracle.py`, which computes strict images by Steiner tableaux. So the output is c ≡ w_t · κ · w_u⁻¹ with a kernel witness. This is what §2.4 claimed, now computed.
+- **Descent.** Evaluating a closed cell p of a glued base gives a word in generators, and transport along p folds over it (§6.1). This is §6.4 item 1.
+- **The winding number of any closed loop of S¹,** not only composites of ℓ: evc(p) gives a word in ℓ^{±1}, and tr folds s^{±1} over it.
+
+### 7.4 What is not claimed
+
+- **No normal forms of words outside free shapes.** For S¹ the word ℓ · ℓ⁻¹ is kept as is, and its transport is computed as s ∘ s⁻¹ ≡ 1. That it is ≡ refl in S¹ is a theorem (ΩS¹ ≃ ℤ), and evc does not need it.
+- **Cells of ℕ.** Words at ℕ are empty, up to the data cells they carry. A closed loop at a numeral is not shown ≡ refl: that needs discreteness, a theorem of descent.
+- **Opaque definitions** are unfolded first (B4).
+
+### 7.5 Tests
+
+1. ℓ · ℓ · ℓ⁻¹ in S¹, with transport of z: the result is 1.
+2. A closed cell c : t ≡ u in ⟦Θ⟧ for Θ = (x, y, f, g : x → y, α : f ⇒ g), built as a whiskered β entry. The result is α with its witness.
+3. nat_c(h) for c := σ_s ∘ σ_s, over ℕ-structures, at h = [σ]. The result is the pasting of two β entries.
+4. A limit value whose r_k is a coherence. Projecting the cell along a leg gives the coherence's word.
 
 ## 4. For "Build a runnable kernel checker and dogfood proofs"
 
@@ -138,7 +355,10 @@ The output witness can be checked by the checker itself, as a term of type t ≡
 
 | Item | Owner |
 |---|---|
-| Implement §2.3 and check its witnesses with the checker | "Build a runnable kernel checker and dogfood proofs" (proposed) |
-| A reading of §§1–2 | a thread other than CCB |
-| Values at function types (residuals) with witnesses through (nat) | CCB, next |
+| Implement the clauses of the review's §2, with unfolding first (B4), and check the witnesses with the checker | "Build a runnable kernel checker and dogfood proofs" |
+| ~~B1–B5~~ | written in |
+| An evaluator for closed arrows and cells, at free shapes (B5) and at glued bases (§6.4 item 1) | §7, read (`reviews/canonicity-algorithm-6-7-check-2026-12-23.md`), with E1–E5 written in; implementation with the checker thread, tests §7.5 |
+| Computing with descent | §6 (argued, unread). Left: §6.4 items 2–3, and item 1 as the row above, owner CCB |
+| A reading of §§1 and 3 | done: `reviews/canonicity-algorithm-1-3-check-2026-12-23.md`, K1–K4 written in |
+| ~~Values at function types (residuals)~~ | §2.6 (argued, unread) |
 | A constructive model of (DESC) for values | open; candidate for the outbox if it does not move |

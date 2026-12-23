@@ -9,9 +9,11 @@
 
    Only the variables written in u are looked at. The types of u's variables may
    mention y as well. Then κ is not a substitution, and the premise refuses it.
-   The entries of Γ₀ may be listed in another order than in Δ. So the rule does
-   not depend on the order of Δ, and it is stable under duality, which changes
-   the order of a pasting context.
+   The entries of Γ₀ may be listed in another order than in Δ. This is
+   for the duality D, which changes the order of a pasting context: with it, D
+   sends typed terms to typed terms (`kernel_dual_ok` in Core/ContractDuality.v).
+   That two orders of the same entries give the same term up to names is not
+   proved here (notes/port-scope.md, N15).
 
    It is a former. The index has Δ with a label on each cell to contract, A, and
    the result: Γ₀, A[κ], and the variables of Δ that are left, in the order of Γ₀.
@@ -123,6 +125,16 @@ Definition reordered (l keep : Sub K) : bool :=
 
 (* Terms built from variables and coherences, of both kinds *)
 Definition is_plain (k : K) := same k (cell plain_name).
+(* [extra] names further heads that may occur (for planar contexts: the list
+   former and planar substitution); the globular rule has none. *)
+Section Mixed.
+Context (extra : K -> bool).
+Fixpoint mixed_tm_with (t : Tm K) : bool := match t with var _ => true | coh _ _ s => mixed_sub_with s | former k _ s => (is_plain k || extra k) && mixed_sub_with s end
+with mixed_sub_with (s : Sub K) : bool := match s with sub_empty => true | sub_extend s t => mixed_sub_with s && mixed_tm_with t end.
+Fixpoint mixed_ty_with (A : Ty K) : bool := match A with
+  | star => true | arr B t u | eqv B t u => mixed_ty_with B && (mixed_tm_with t && mixed_tm_with u) | tformer _ _ _ => false end.
+Fixpoint mixed_ctx_with (G : Ctx K) : bool := match G with empty => true | extend G A => mixed_ctx_with G && mixed_ty_with A end.
+End Mixed.
 Fixpoint mixed_tm (t : Tm K) : bool := match t with var _ => true | coh _ _ s => mixed_sub s | former k _ s => is_plain k && mixed_sub s end
 with mixed_sub (s : Sub K) : bool := match s with sub_empty => true | sub_extend s t => mixed_sub s && mixed_tm t end.
 Fixpoint mixed_ty (A : Ty K) : bool := match A with
@@ -171,14 +183,14 @@ Definition via_ix D ls A G0 P B b r : Data K := d_ctx D ls (d_ty A (d_ctx G0 [] 
 (* The first form does not compare the types of Γ₀ with those of the contraction:
    every entry of Γ₀ is the value of κ at one entry of Δ, so the premise on κ
    fixes its type. *)
-(* The condition on (Γ₀, A₀) of the first form. [coh_rows_with] takes it as a
-   parameter, so that a planar context can use its own (Core/PlanarCoh.v);
+(* The condition on (Γ₀, A₀) of the first form, and the heads allowed in Δ, Γ₀
+   and A besides coherences. [coh_rows_with] takes both as parameters, so that a planar context can use its own (Core/PlanarCoh.v);
    [coh_rows] is the globular one. *)
 Definition globular_accept (G0 : Ctx K) (A0 : Ty K) : bool := pure_ctx G0 && (is_pasting G0 && side G0 A0).
-Definition coh_rows_with (accept : Ctx K -> Ty K -> bool) (k : coh_name) (ix : Data K) : option (row K) := match k, ix with
+Definition coh_rows_with (extra : K -> bool) (accept : Ctx K -> Ty K -> bool) (k : coh_name) (ix : Data K) : option (row K) := match k, ix with
   | plain_name, d_ctx D ls (d_ty A (d_ctx G0 [] (d_ty A0 (d_sub keep d_nil)))) => do c <- contraction D ls; let '(G, k, l) := c in
       let k := compose k (reordering l keep) in
-      if reordered l keep && (Nat.eqb (len G0) (sub_len keep) && (eq_ty (subst_ty A k) A0 && (mixed_ctx D && (mixed_ctx G0 && (mixed_ty A && accept G0 A0))))) then
+      if reordered l keep && (Nat.eqb (len G0) (sub_len keep) && (eq_ty (subst_ty A k) A0 && (mixed_ctx_with extra D && (mixed_ctx_with extra G0 && (mixed_ty_with extra A && accept G0 A0))))) then
         Some {| premises := [is_sub G0 k D]; arity := D; result := A |} else None
   | via_name co, d_ctx D ls (d_ty A (d_ctx G0 [] (d_ctx P [] (d_ty B (d_tm b (d_sub r d_nil)))))) => do c <- contraction D ls; let '(G, k, _) := c in
       if eq_ctx G G0 && (eq_ty (subst_ty A k) (subst_ty B r) && (of_cells A && (negb (eq_ty A star) && is_pattern P b))) then
@@ -191,7 +203,17 @@ Definition coh_rows_with (accept : Ctx K -> Ty K -> bool) (k : coh_name) (ix : D
           result := if co then eqv (arr G a b) (arrow_of G a b (former (cell (eqv_name false)) ix (ids (n + 7)))) (var (n + 2)) else eqv G a b |}
       else None
   | _, _ => None end.
-Definition coh_rows := coh_rows_with globular_accept.
+(* With no extra heads, the extended check is the plain one *)
+Lemma mixed_none : (forall t, mixed_tm_with (fun _ => false) t = mixed_tm t) /\ (forall s, mixed_sub_with (fun _ => false) s = mixed_sub s).
+Proof.
+  apply (syntax_ind K (fun _ => True) (fun t => mixed_tm_with (fun _ => false) t = mixed_tm t)
+    (fun s => mixed_sub_with (fun _ => false) s = mixed_sub s)); cbn; intros; auto; try rewrite orb_false_r; congruence.
+Qed.
+Lemma mixed_none_ty A : mixed_ty_with (fun _ => false) A = mixed_ty A.
+Proof. induction A; cbn; rewrite ?IHA, ?(proj1 mixed_none); reflexivity. Qed.
+Lemma mixed_none_ctx G : mixed_ctx_with (fun _ => false) G = mixed_ctx G.
+Proof. induction G; cbn; rewrite ?IHG, ?mixed_none_ty; reflexivity. Qed.
+Definition coh_rows := coh_rows_with (fun _ => false) globular_accept.
 (* A term of the second form. The pattern is coh_{Θ,A₀}, the labels are given. *)
 Definition via (co : bool) (D : Ctx K) (ls : labels) (A : Ty K) (P : Ctx K) (B : Ty K) (r s : Sub K) : Tm K := match contraction D ls with
   | Some (G0, _, _) => former (cell (via_name co)) (via_ix D ls A G0 P B (coh_ P B (ids (len P))) r) s | None => var 0 end.

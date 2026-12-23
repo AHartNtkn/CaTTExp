@@ -7,6 +7,8 @@
 - **Dependent arities (a map p : E → A, a family of arity sets): settled (2026-11-23).** In *coalgebra form*, for P given inductively, they need no DESC (routes 5–6, §4; the conaturals are [agda]). In *dialgebra form* (a terminal p-dialgebra), they are not derivable without universality of finite coproducts (a consequence of DESC-grpd), even for the conaturals, p = 1 → 1 + 1. The countermodel is rectangular bands ([agda] `Coinductive/RectBandNoDialgebra.agda`). Universality restores every map between finite copowers. Researcher answer, verified: `conjectures/answered/dependent-m-types-without-descent-2026-11-23.md`.
 - **Anthony's question (2026-11-23): does the HoTT construction hinge on univalence?** No. It hinges on a *universe* (§3).
 
+**In the present kernel** streams, trees and automata are last structures (`ad-hoc-primitives.md` §2.3), so no derivation is needed. This note is kept for the constructions from initial models, and for what they show about descent. It cites rows of the old chapter 8 and the old rule for initial models.
+
 Status tags follow `conventions.md`.
 
 ---

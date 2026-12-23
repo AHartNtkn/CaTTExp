@@ -136,7 +136,7 @@ Notation dsub := (Duality.dual_sub same (@PasteDual.pcd _) (@PasteDual.pct _) (@
 Definition coh_dual (D : Ctx K) (A : Ty K) (s : Sub L) : Tm L :=
   coh (up_ctx (PasteDual.pcd (plain_ctx D))) (up_ty (PasteDual.pct (plain_ctx D) (dty (plain_ty A)))) (reorder (PasteDual.pcq (plain_ctx D)) s).
 (* D as a map of tables, for any images of the formers *)
-Definition dual_map (tms : K -> Data L -> option (nat * Tm L)) (tys : K -> Data L -> option (nat * Ty L)) : table_map := {|
+Definition dual_map (tms : K -> Data K -> Data L -> option (nat * Tm L)) (tys : K -> Data L -> option (nat * Ty L)) : table_map := {|
   tm_image := tms; ty_image := tys; reverse := fun n => negb (Nat.eqb n 0); coh_image := fun D A _ _ => coh_dual D A;
   coh_image_subst := fun D A _ _ r s => f_equal (coh _ _) (reorder_compose _ r s) |}.
 
@@ -146,7 +146,7 @@ Proof.
   induction n as [|n IH]; cbn [Duality.reorder_upto reorder_upto up_sub]; [reflexivity|]. rewrite IH, up_sub_len, <- !up_at.
   now destruct (Nat.ltb (q n) (Old.sub_len _ s)).
 Qed.
-Context (tms : K -> Data L -> option (nat * Tm L)) (tys : K -> Data L -> option (nat * Ty L)).
+Context (tms : K -> Data K -> Data L -> option (nat * Tm L)) (tys : K -> Data L -> option (nat * Ty L)).
 Local Notation m := (dual_map tms tys).
 (* On what the pure theory has, it is the duality of the pure theory. *)
 Lemma dual_deep : (forall A : Ty K, deep_ty A = true -> map_ty m A = up_ty (dty (plain_ty A))) /\ (forall t : Tm K, deep_tm t = true -> map_tm m t = up_tm (dtm (plain_tm t))) /\

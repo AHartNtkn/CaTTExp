@@ -157,7 +157,7 @@ Definition leg_at E ms q i s : Tm K := former (brep (mk_brep b_leg 0 q i)) (d_ct
      marked inv, a 3-cell (r ▹ T(!)) ∗ b° ≅ a° ∗ (S(!) ◃ β♭) for a base part
      β♭ : a♭ ⇒ b♭ (a cell of S[t] → T[t]) free of the sorts, read off r°'s
      type (S(!) ◃ β♭ := β♭ when S is fixed). That is spec §9.3's r° : r ▹ T(!) ≅ β with
-     β := a° ∗ β♭ ∗ b°⁻¹, written as a square so that no inverse is needed;
+     β := a° ∗ (S(!) ◃ β♭) ∗ b°⁻¹, written as a square so that no inverse is needed;
      a° and b° are inv, so the two give equivalent categories of models.
      β♭ is a term over the parameters only (the spec allows β over earlier
      entries); its type is checked by the context premise, not here.
@@ -167,8 +167,9 @@ Definition leg_at E ms q i s : Tm K := former (brep (mk_brep b_leg 0 q i)) (d_ct
    source is a sort, when T[t] = ⊤ and S is unbased (base part ⊤ → ⊤), or when
    S is based and T[t] ≠ ⊤, with the premise that d♭ is inv (base_premises);
    inv on a 2-cell into T with T[t] ≠ ⊤, with the premise that β♭ is inv.
-   Not covered yet: sources built by the acc clauses, ps and grpd marks, and
-   cells of higher level into based sorts or fixed objects. *)
+   Not covered yet: sources built by the acc clauses, ps and grpd marks, cells
+   of higher level into based sorts or fixed objects, and the generic model's
+   operation at an entry into a fixed object from a source that is not a sort. *)
 Fixpoint uses_from q (t : Tm K) : bool :=
   match t with
   | var i => Nat.leb q i

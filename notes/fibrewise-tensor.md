@@ -1,6 +1,6 @@
 # Tensoring two families over a base that is not a groupoid
 
-*2026-12-23, ledger S125 (N-1 of `reviews/mates-as-an-equivalence-check-2026-12-23.md`). By "Check the strict inner interchange proof". Argument level, **unread**. "Family" means a covariant fibration unless the other sign is named. f ; g is f first.*
+*2026-12-23, ledger S125 (N-1 of `reviews/mates-as-an-equivalence-check-2026-12-23.md`). By "Check the strict inner interchange proof". Argument level. **Read**: `reviews/fibrewise-tensor-check-2026-12-23.md` (holds, with write-ins F-1, F-2 and T-1, listed in §5). "Family" means a covariant fibration unless the other sign is named. f ; g is f first.*
 
 ## 0. Outcome
 
@@ -77,3 +77,9 @@ So the external tensor over Δ × Δ, or over Δᵒᵖ × Δ, should not be the 
 1. Lemma 1, step 2 (the induction) and step 3 (the two last structures).
 2. §2, the use of B′ with two families of arrows, and the fibres.
 3. §3, the family T_≤.
+
+*Write-ins from the reading:*
+- **F-1.** The fibres of P ⊗ D and (U ⊗ D) ×_U P over ℕ are P ⊗ Dⁿ and (U ⊗ Dⁿ) ×_U P. ℕ has decidable equality, so D = Dⁿ ⊔ D_{≠n}, and coproducts are disjoint and universal. Then the locus L contains 0 and is closed under suc.
+- **F-2.** The Lemma at W₁ and at W₂, for all P, gives it at W₁ ⊗ W₂. At a groupoid G it holds by Theorem C. So it holds at G ⊗ Dⁿ, and at V ⊗ D over ℕ, as (cells) needs.
+- **T-1.** §2's first family is A ⊗ I ⊗ V → F, with I in a middle gap. B′ applies to it, because its step (K2′) is Lemma 1 applied twice: the pullback is P_A ⊗ I ⊗ P_V over P_A ⊗ P_V.
+- **Limit.** Lemma 1 needs P to have groupoid fibres. For U = ⊤ and P = I, the pullback is I × I and not I ⊗ I.

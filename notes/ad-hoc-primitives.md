@@ -120,6 +120,7 @@ From `rules-from-wanted-results.md` §§6.2, 6.3, with one repair. Σ is a signa
 - *Linear* sources in X are X itself, S ⊗ K, K ⊗ S, K × S, S ×_G K over a groupoid G, |S| and |S|_k, for S linear and K over Γ. |W| is needed for the core, which is the last structure of (W, e : |W| → Y). It is linear because |–| is a left adjoint.
 - *First:* targets are `lim`. This is the initial model. *Last:* sources are linear. With targets over Γ this is the limit, and with X in the targets it is a coinductive object.
 - Uniqueness follows from (nat) at c := [X] and (unit).
+- The premise of (nat) is over exactly Γ, Σ. A further variable whose type mentions X, such as p : ⊤ → X or f : X → A, is not allowed: the statement could not be formed, or would be false.
 - (nat) does not depend on the direction. It speaks about any signature whose entries are covariant in X.
 
 **Why (nat-β) is needed, at every structure.** Without it canonicity fails, and not only its proof. An earlier version of this section asked for it only at h = [υ]. That is too weak ("Find what was smuggled into the kernel", `rules-from-wanted-results.md` §6.2):
@@ -167,7 +168,7 @@ Wanted, by the default to the most general version. The same rule gives them, as
 | Every open term natural in models | yes | no | no | yes |
 | Operations on generalised elements are maps | not visibly | no | no | yes |
 | Coinductive objects | no | no | yes | yes |
-| Condition on terms inside a signature | none | yes | yes | none for the first structure. For the last one, to be checked |
+| Condition on terms inside a signature | none | yes | yes | none on terms, only on the types of entries |
 | Clauses | form, leg, cone, intro, β, uniqueness | universal structure, existence, uniqueness, each twice | form, lift, uniqueness | form, lift, unit, nat, nat-β |
 
 **Recommendation: (c) with (nat).** It contains the binder: ∀Δ.Φ is the limit Φ[U], and Λ c is c[υ]. It gives more, and it says separately two things that BREP says together: that universal objects exist, and that what is defined for a variable structure is natural. The second is what one expects of an internal language of ω-categories.
@@ -177,9 +178,9 @@ Wanted, by the default to the most general version. The same rule gives them, as
 **To be checked before anything changes in the spec**
 1. (nat) at the last structure. **Read: it holds** (`reviews/first-or-last-structure-check-2026-12-23.md` §§1, 2), with last structures computed pointwise as the limit of a tower. Left there: packages for (full), the one coherence rule and the new descent operations, with "Prove the whole kernel sound".
 2. (nat-β): the lemma above, in particular step 2 at entries that are cells, and (nat) for the signature Σ_σ. The review determines nat_c(h) at last structures by another argument, for `lim` targets. The lemma needs no condition on T.
-3. The comparison with BREP in `rules-from-wanted-results.md` §6.2, with (nat-β) added.
-4. Existence of last structures, with entries that are cells. **Read for `lim` targets: it holds** (same review, §§2, 4). Open for other targets, such as ⊤ ⊔ X, whose last structure is the conatural numbers. The argument by colimits of structures above doesn't use the form of the target, so it should cover them in presentable models. To be read.
-5. Canonicity with (nat), (nat-β) and last structures.
+3. The comparison with BREP. **Read: the rule contains BREP, and BREP with (C3) gives it back** (`reviews/binder-and-one-rule-check-2026-12-23.md` §§3, 6.1). The same review found a second loss without (nat): the type of a morphism has no clause for an opaque definition inside a signature.
+4. Existence of last structures, with entries that are cells. **Read for `lim` targets: it holds** (same review, §§2, 4). By colimits of structures it also holds for other targets, such as ⊤ ⊔ X, whose last structure is the conatural numbers, in presentable models (`reviews/binder-and-one-rule-check-2026-12-23.md` §6.2).
+5. Canonicity with (nat), (nat-β) and last structures. Owner: "Build comparison cells for closed binders".
 
 **The four comparisons** (§7 there). I take both reductions. A product is the tensor with its mixed cells inverted, for lists of any length, and (A1) and (C1′) are lengths 0 and 2. Img and Core are inverse to each other, which is (img) and (gen).
 

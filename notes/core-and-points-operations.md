@@ -158,7 +158,7 @@ So **(susp) is not needed.**
 
 ## 2C. The core as a limit in the kernel's own form
 
-*2026-12-23, argument level, unchecked. It replaces the four operations of §2B by one entry of a cone. The derivations in §2B from the four operations stay valid.*
+*2026-12-23, argument level. **Checked:** the derivations in `reviews/wanted-results-and-core-2c-check-2026-12-23.md`, and soundness of the condition on entries, with a complete proof of the Claim, in `reviews/linear-signatures-and-groupoid-clause-check-2026-12-23.md` (P1: – ×_G A needs W, or the sort, over G; say *globular* pasting context). It replaces the four operations of §2B by one entry of a cone. The derivations in §2B from the four operations stay valid.*
 
 **The form.** A limit is an object C with maps W → C corresponding to cones Φ(W), for every W. An entry of a cone is a map e : W → T, or e : A × W → T. The core is described by maps from *groupoids* only, and that is what stops the existing form. But the groupoid can be made from W. Let
 

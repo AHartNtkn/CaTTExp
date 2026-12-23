@@ -1,7 +1,9 @@
 (* A context has at most one coherence of each type (`contraction_unique`): two
    accepted indexes of the first form over the same Δ and A are equal. Γ₀, A₀ and
    the order in which Γ₀ lists what is left are stored in an index because reading a
-   term is by recursion on it, and they are not a choice.
+   term is by recursion on it, and they are not a choice. This is for the globular
+   condition (coh_rows). With the planar condition of PlanarTree.v other orders of Γ₀
+   pass, so it fails there (Core/PlanarOrderExamples.v, notes/planar-order-of-gamma0.md).
 
    The contraction is computed, so both indexes list the same variables. The two
    orders differ by a renaming between two pasting contexts, and that is the identity

@@ -39,34 +39,9 @@ The text of an archived note is not maintained: it describes the design at the t
 - [gray-model-formal-plan.md](gray-model-formal-plan.md): the strict Gray model in Agda. Moved with the Agda code, 2026-12-23.
 - [integrated-kernel.md](integrated-kernel.md): the one Agda kernel that holds all formers. Moved with the Agda code, 2026-12-23.
 - [agda-sketch-findings.md](agda-sketch-findings.md): core CaTT in Agda. Moved with the Agda code, 2026-12-23.
-- [agda-gray-findings.md](agda-gray-findings.md): the two-tier core in Agda. Moved with the Agda code, 2026-12-23.## Notes
-
-- [open-issues-history-2026-12-23.md](open-issues-history-2026-12-23.md): The full text of the ledger before it was rewritten against the present kernel: every row, the old thread list, and the log of researcher questions. The live list is `open-issues.md`.
-- [universal-at-arrow-separation.md](universal-at-arrow-separation.md): the search for a model without (universal) at →, and its reduction to the homs of A ⊗ I and a cell θ_w. Answered by `descent-is-effectivity.md` §§1–2, which derives (universal) at → from last structures.
-- [sheet-section-6-first-or-last.md](sheet-section-6-first-or-last.md): Draft of the kernel sheet's section 6 with one rule for the first or the last structure of a signature. The text is in `spec/kernel-summary.md` §6 and chapter 9 §9.3 since 2026-12-23, with the corrections of `reviews/sheet-section-6-draft-check-2026-12-23.md`.
-- [sheet-section-6-draft.md](sheet-section-6-draft.md): The earlier draft of the same section, with the binder ∀Δ.Φ. That form left the kernel on 2026-12-23.
-- [spec-chapter-3-marks-2026-12-23.md](spec-chapter-3-marks-2026-12-23.md): Spec chapter 3 as it stood with the mark judgment. The kernel has the type t ≡ u in its place since 2026-12-23 (S101).
-- [dcoh-non-ord.md](dcoh-non-ord.md): Lax functors into non-`ord` targets of uniform L. In the two-tier kernel every object is `ord`, and spec §9.8's support criterion is exact.
-- [design-ambiguity-map.md](design-ambiguity-map.md): Snapshot of open design questions on 2026-12-14. Replaced by `open-issues.md`.
-- [design-preference-audit.md](design-preference-audit.md): Audit of the 2026-12-14 spec against Anthony's stated preferences; its rows S38–S45 are done. The preferences themselves are in `stated-preferences.md`.
-- [port-comparison.md](port-comparison.md): Agda, Rocq and Lean compared on one slice. Rocq was chosen; the plan for the move is in `port-scope.md`.
-- [port-requirements.md](port-requirements.md): What the Rocq port had to contain, written for its original developers. The port meets it; the live plan is `port-scope.md`.
-- [simplification-blockers.md](simplification-blockers.md): Snapshot of 2026-12-15. The blockers were settled or have ledger rows; §3 is corrected by `no-go-reexamined.md`.
-- [kernel-uniform-vs-two-tier.md](kernel-uniform-vs-two-tier.md): the comparison of uniform L and two-tier L as the kernel. The outcome is in `design-decisions.md` §17.
-- [uniform-l-alternative.md](uniform-l-alternative.md): The spec text of uniform L, the studied alternative kernel, as it stood on 2026-12-16. Why it is not the kernel: `kernel-uniform-vs-two-tier.md`.
-- [uniform-l-ord-closure.md](uniform-l-ord-closure.md): `ord` under object formers, about uniform L (directed interchange inside objects). The kernel is two-tier L since 2026-12-16 (`kernel-uniform-vs-two-tier.md`), so no rule uses it.
-- [uniform-checker.md](uniform-checker.md): The Agda checker for uniform L (`archive/agda/src/CaTTExp/Uniform/`), about uniform L (directed interchange inside objects). The kernel is two-tier L since 2026-12-16 (`kernel-uniform-vs-two-tier.md`), so no rule uses it.
-- [ord-recovers-two-tier.md](ord-recovers-two-tier.md): The `ord` mark that recovers two-tier L from uniform L. The kernel is now two-tier directly; the one statement still needed is Proposition 1 of `kernel-uniform-vs-two-tier.md`.
-- [split-marks-review.md](split-marks-review.md): Whether `lsplit` and `rsplit` belong in the kernel. Split marks are marks of uniform L and are not in the two-tier kernel.
-- [split-kernel-form.md](split-kernel-form.md): The kernel form of the `split` mark. Split marks are marks of uniform L and are not in the two-tier kernel.
-- [joining-completion.md](joining-completion.md): Joining completions for interchange inside objects (`archive/agda/src/CaTTExp/Join/`), about uniform L (directed interchange inside objects). The kernel is two-tier L since 2026-12-16 (`kernel-uniform-vs-two-tier.md`), so no rule uses it.
-- [surface-mockups.md](surface-mockups.md): Mockups that compared candidate surface syntaxes. The questions are settled in `surface-decisions.md`.
-- [gray-enrichment-agda.md](gray-enrichment-agda.md): Agda plan for trivialized algebras of V (ledger E15, closed), about uniform L (directed interchange inside objects). The kernel is two-tier L since 2026-12-16 (`kernel-uniform-vs-two-tier.md`), so no rule uses it.
-- [gray-tensor-agda.md](gray-tensor-agda.md): Agda plan for the Gray tensor of strict ω-categories (ledger E16, closed). Built in `archive/agda/src/CaTTExp/Strict/GrayTensor/`; its only consumer was the uniform-L item E15.
-- [steiner-nu-freeness.md](steiner-nu-freeness.md): Plan for Steiner's freeness theorem in Agda (ledger A5, closed). The result is in `archive/agda/src/CaTTExp/Strict/`.
-
-- [homs-of-glued-objects.md](homs-of-glued-objects.md): encode–decode for glued objects and its consequences. Merged into `descent-and-what-it-gives.md`, with the repairs of its check.
-- [descent-universality-and-circle.md](descent-universality-and-circle.md): universality from the two gluing operations and ΩS¹ ≃ ℤ. Merged into `descent-and-what-it-gives.md` §§4.1, 5.
+- [agda-gray-findings.md](agda-gray-findings.md): the two-tier core in Agda. Moved with the Agda code, 2026-12-23.
+- [kernel-coverage-with-marks-2026-12-22.md](kernel-coverage-with-marks-2026-12-22.md): what the kernel covered while it had the mark judgment.
+- [surface-faithfulness-marked-kernel.md](surface-faithfulness-marked-kernel.md): what the surface may identify, argued for the kernel with marks. The live note is `surface-faithfulness.md`.
 
 ## Sections taken out of live notes
 

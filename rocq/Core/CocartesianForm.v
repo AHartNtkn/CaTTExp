@@ -1,5 +1,5 @@
 (* Fib(X) with "ℓ is cocartesian" as its last condition: an experiment beside Core/FibData.v,
-   after outbox/descent.md and outbox/descent-notes.md §1.
+   after notes/conjectures/answered/descent-by-lifting-2026-12-23.md and notes/conjectures/answered/descent-by-lifting-notes-2026-12-23.md §1.
 
    For any cell a : u → v between maps T → E, and p : E → X, let
      L : t : W → T,  e : W → E,  w : t ; v → e

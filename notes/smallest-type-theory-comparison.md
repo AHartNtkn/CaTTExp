@@ -1,10 +1,10 @@
 # The researchers' smallest type theory, compared with our kernel
 
-*2026-12-23, ledger S112. By "Ask researchers for the smallest kernel". The answer is `conjectures/answered/smallest-uniform-type-theory-answer-2026-12-23.md`, the question is `…-prompt-2026-12-23.md` beside it. Its mathematics is checked in `reviews/smallest-type-theory-answer-math-check-2026-12-23.md` ("the check" below). Our side is `spec/kernel-summary.md` with the clause of S113 for arrows into a limit, added the same day. Argument level. §§3.1 and 3.2 contain new mathematics that nobody has read.*
+*2026-12-23, ledger S112. By "Ask researchers for the smallest kernel". The answer is `conjectures/answered/smallest-uniform-type-theory-answer-2026-12-23.md`, the question is `…-prompt-2026-12-23.md` beside it. Its mathematics is checked in `reviews/smallest-type-theory-answer-math-check-2026-12-23.md` ("the check" below). Our side is `spec/kernel-summary.md`. **Updated the same day** to the sheet after PR 3488, with one descent rule, (tensor), and (nat) by contraction. Argument level. §§3.1 and 3.2 contain new mathematics that nobody has read.*
 
 ## 0. Outcome
 
-1. **It is not a smaller kernel.** By the count of §1 it makes about 37 separate assumptions and ours makes 13. It says itself that it doesn't claim minimality.
+1. **It is not a smaller kernel.** By the count of §1 it makes about 37 separate assumptions and ours makes 12. It says itself that it doesn't claim minimality.
 2. **⋆ is a universe in it** (§2). The type of all small spaces can be written down, with a univalence rule. So the design as a whole is excluded by "no universes", although it meets the wording of the prompt.
 3. **Canonicity is false for its rules as written.** I found this independently of the check, by the same example. The repair is our (nat-β).
 4. **One proof step shortens our own proofs now.** Full faithfulness tested on objects follows from (cells) and gluing over groupoids. Our proof used directed gluing, both variances and, for commas, the lax square (§3.1).
@@ -15,30 +15,38 @@
 
 ## 1. Role by role
 
-*How I count.* One assumption is one thing that could be dropped or fail by itself. Several universal properties in one table count separately. A rule with two cases for one reason counts once, and I say so. The counts are a judgment. The gap between 37 and 13 does not depend on the borderline cases.
+*How I count.* One assumption is one thing that could be dropped or fail by itself. Several universal properties in one table count separately. A rule with two cases for one reason counts once, and I say so. The counts are a judgment. The gap between 37 and 12 does not depend on the borderline cases.
 
 | Role | The answer | n | Our kernel | n |
 |---|---|---|---|---|
 | Hypotheses at arbitrary points | small and large types; Id with J; Σ; Π with function extensionality | 3 | contexts and substitution only. "For every object" is a family over a core | 0 |
 | ℕ and other inductive data | recursion for 0, 1, + and ℕ (one scheme); its use with values in large types, so in ⋆ | 2 | in the rule for first structures | – |
-| Composition and coherence | planar string diagrams; shapes given by matrices, with [P ⊗ Q] ≃ [P] ⊗ [Q]; attaching a cell to a shape | 3 | (coh′) and (coh-β); (lift) at an arrow between maps into a limit (S113), which gives [P ⊗ Q] ≃ [P] ⊗ [Q] for disks | 3 |
+| Composition and coherence | planar string diagrams; shapes given by matrices, with [P ⊗ Q] ≃ [P] ⊗ [Q]; attaching a cell to a shape | 3 | (coh′) and (coh-β); (tensor), which is [P ⊗ Q] ≃ [P] ⊗ [Q] for pasting contexts | 3 |
 | Invertibility | univalence for ⋆; completeness in an object | 2 | (eqv), at objects and at cells | 1 |
 | Universal properties | ⊤, pullback, pushout, three function objects, sums over a space | 7 | first structures; last structures | 2 |
 | Families over a space | the fibre of a sum; the sum of the fibres | 2 | in descent at ≡ | – |
 | Truncations and k-cores | Tⁿ; Kᵏ; and that the right globe cotensor of an n-category is an n-category | 3 | instances of first and last structures; the third is derived | 0 |
 | ⊗ against × | inverting the mixed cells, with the family b_rs of maps D(r+s) → D(r) ⊗ D(s); the converse | 2 | (prod) | 1 |
 | Cells detect equivalences | constant probes S ≃ M(D(r), iS); detection | 2 | (cells) | 1 |
-| Directed families and gluing | Fam with restriction and evaluation; Fam over a space; Edge; the action on homs with its laws; full image in C; full image of a list of fibres | 6 | (universal); (effective); (img). The first two are read at → and ≡ and at two variances | 3 |
+| Directed families and gluing | Fam with restriction and evaluation; Fam over a space; Edge; the action on homs with its laws; full image in C; full image of a list of fibres | 6 | (effective), read at → and ≡; (img) | 2 |
 | Kan extension of families | existence; the value on a representable | 2 | derived | 0 |
 | Homs of an arrow object | the square rule R, with its pasting laws | 1 | not on the sheet as a rule. Its derivation is being looked at (the check, §8) | 0 |
-| Reversal | Aᵒ on objects, maps and globes | 1 | the sign v in descent. Opposites of categories are derived | 0 |
-| Naturality of open terms | N | 1 | (nat); (nat-β) | 2 |
-| **Sum** | | **37** | | **13** |
+| Reversal | Aᵒ on objects, maps and globes | 1 | none: descent for the other variance is derived, and so are opposites of categories | 0 |
+| Naturality of open terms | N | 1 | (nat); (nat-β), in the form of (coh′) and (coh-β) | 2 |
+| **Sum** | | **37** | | **12** |
 
 **What our own table hides**, by the same standard:
 - A signature has two classes of expressions, covariant and linear, and `grpd_k` is allowed on the carrier of a last structure as an exception. These are conditions of one rule, but they are clauses.
-- (universal) and (effective), which give (DESC) and (DESC-maps), are eight statements: two comparisons, two types of cell, two variances. (universal) at ≡ is derivable (§3.2), which leaves six.
-- Every use of a directed family rests on the telescope Fib(X), seven entries with a law. It was short of a term until the clause of S113. The answer has no such telescope. Its families are a judgment, and it never needs a comma to be a fibration.
+- (effective) is two statements, one for each type of gluing cell. Neither follows from the other.
+- (lift) and (unit) have two extra cases for multimaps: a disk ⟦Dᵏ⟧ beside other inputs, and a cone of operations on a list. The first gives the inputs ⟦Dᵏ⟧ their meaning, and one could count it as an assumption of its own. Then we have 13.
+- (prod) assumes the cases n = 0 and n = 2, and (tensor) the cases (D¹, Dʲ).
+- Every use of a directed family rests on the telescope Fib(X), seven entries with a law. The answer has no such telescope. Its families are a judgment, and it never needs a comma to be a fibration.
+- (unit) promises a cell at every entry of a signature, and the type of that cell is not written yet (S117).
+
+**What changed on our side since the first count** (13, the same day).
+- (universal) left: it is a theorem at both types. Descent at the second variance left too, so the eight statements of descent are now two.
+- The clause for arrows into a limit was replaced by (tensor). That is one assumption for another, but the new one has the form of (prod), (img) and (cells): *a map that one can write down is invertible.* The answer's row [P ⊗ Q] ≃ [P] ⊗ [Q] has the same form.
+- (nat) no longer needs a program that computes the type of a morphism. The count stays at two. The two rules now read like (coh′) and (coh-β): *give the term at an identity.* The answer treats J and N as unrelated rules, so here we are the more uniform side.
 
 **Where the answer breaks the conditions of the question.**
 - It keeps auxiliary rows. The row on globe cotensors is there for the lemma on n-categories only ("Keep just this row for finite globes").
@@ -136,7 +144,7 @@ In words: *given objects can be made the objects of one ω-category, with functo
 
 **Verdict.** The rule is worth having only if both descent rules and (img) go. (img) stays, since (fibres) says nothing about the objects of a full image in a given L. And of descent, (universal) at → would stay at least in the case (susp). So I recommend against it. It remains a theorem of our kernel (`directed-classifier.md`), where it is useful.
 
-**What came out of it.** Descent is now stated as (universal) and (effective). The answer computes maps out of a glued family by putting functions into one object over the base. Done with our last structures, this proves (universal) at ≡: `universality-from-last-structures.md`. So the sheet can drop that case.
+**What came out of it.** Descent was at that time stated as (universal) and (effective). The answer computes maps out of a glued family by putting functions into one object over the base. Done with our last structures, this proves (universal) at ≡: `universality-from-last-structures.md`. So the sheet can drop that case.
 
 **"One operation for a list of objects of C and for a list of fibres."** In the answer this is one name for two rules. Membership is tested differently, and full faithfulness is a separate clause for each target. For us the first is Img, which exists already as a first structure, with (img). The second is (fibres). They have the same sentence, "the full image has the given objects and all arrows", but one speaks of arrows of C and the other of functors, which are not the arrows of any object. So they stay two.
 
@@ -163,16 +171,16 @@ The question described none of our rules beyond coherence. These came back anywa
 | (prod): × is ⊗ with its mixed cells inverted | its marked comparison |
 | two one-sided inverses, so that inverse data are a property | its bi(f) |
 | naturality of open terms as a rule of its own | N |
-| ⟦Δ ⊗ Θ⟧ ≃ ⟦Δ⟧ ⊗ ⟦Θ⟧ has to be assumed (S113, now in the spec) | it assumes this too, for all its finite shapes |
+| ⟦Δ ⊗ Θ⟧ ≃ ⟦Δ⟧ ⊗ ⟦Θ⟧ has to be assumed: now our rule (tensor), in the same form | it assumes this too, for all its finite shapes |
 
-The last row bears on S113. The answer had a free choice of rules and still needed this as an input. That is no proof that it can't be derived from descent at →, which the answer doesn't have.
+The last row bears on S113. The answer had a free choice of rules and still needed this as an input. That is no proof that it can't be derived from descent at →, which the answer doesn't have. It speaks for having the statement about shapes as the rule, which is what the sheet does now.
 
 ## 5. Follow-ups (ledger S115)
 
 | | Item | Owner |
 |---|---|---|
 | (a) | A reading of §3.1, step 2 first. Then go through the rows of `wanted-results.md` that cite Corollary 2 and update what they need | reading: "Check the strict inner interchange proof", which has W8 and the square rule in hand; rows: "Verify the repaired inner interchange proof" |
-| (b) | A reading of `universality-from-last-structures.md`; then (universal) at ≡ leaves the sheet and chapter 9 | reading requested from the coordinator; sheet: "Make the kernel uniform in CaTT style" |
+| (b) | *Closed.* `universality-from-last-structures.md` is read, and (universal) has left the sheet | – |
 
 *Closed:* (fibres) as a rule (§3.2, against). With it goes the question whether a wanted result uses (DESC-maps) at lax cells, which mattered only for that rule.
 

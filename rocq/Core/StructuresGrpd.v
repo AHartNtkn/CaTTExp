@@ -29,7 +29,9 @@
                   [υ] ≡ 1 is derived (`usual_unit_d`).
    A morphism has no component at the data: each is a property. (nat) and
    (nat-β) are those of Core/Structures.v, which refuse an index with data.
-   Any other index gets the rows of Core/Structures.v (`st_rows`).
+   Any other index gets the rows of Core/Structures.v (`st_rows`). One of them starts with
+   two contexts too: d_ctx E [] (d_ctx G [] (d_sub g …)) is a frame g : G → Γ, not data.
+   (unit) over a signature with data has no frame yet.
 
    For a first signature with data, U is the free graded object: the free
    groupoid |W| (notes/core-and-points-operations.md §2C) and the truncation
@@ -96,6 +98,7 @@ Definition lift_sub_d first q (sx : Data K) (E : Ctx K) n0 : Sub K :=
 Definition grpd_rows (b : st_name) (ix : Data K) : option (row K) :=
   let first := s_first b in let q := s_q b in let i := s_i b in
   match ix with
+  | d_ctx _ [] (d_ctx _ [] (d_sub _ _)) => st_rows st cell b ix
   | d_ctx E0 [] (d_ctx D [] rest) =>
       if data_ok first q E0 D then
         let E := app_ctx E0 D in let n0 := len E0 in let n := len E in

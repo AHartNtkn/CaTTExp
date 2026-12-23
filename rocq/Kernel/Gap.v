@@ -15,7 +15,9 @@ Import ListNotations.
      f has the mark at the blocks that the slot maps to these (a cut into L or
      R shifts the blocks, a cut into P or Q enlarges that block by |Φ| - 1).
    Not here: the target clause (it needs linv_p, R7), the cells clause, and
-   evidence (intro, conj, cut), which wait for the evidence layer. Leaving
+   evidence (intro, conj, cut), which wait for the evidence layer. Nothing yet
+   checks that a declared mix fits its variable's type (blocks_ok on the
+   declared type); that test is needed before this file is wired in. Leaving
    clauses out only refuses marks, so the judgment stays sound. *)
 
 Section Gap.
@@ -44,7 +46,8 @@ Definition source_clause (ins : list (Tm K)) lo hi :=
   existsb grpd1 (firstn (hi - lo) (skipn lo ins)).
 
 (* The blocks of f that a cut of Φ (b + 1 inputs) into slot a maps to
-   (lo, gap, hi): every case of the closure clause, read backwards. *)
+   (lo, gap, hi): every case of the closure clause, read backwards. An empty
+   cut (Φ = ⟪⟫, which needs ⊤) is not covered. *)
 Definition preimages a b lo gap hi : list (nat * nat * nat) :=
   (if Nat.leb hi a then [(lo, gap, hi)] else []) ++
   (if Nat.ltb (a + b) lo then [(lo - b, gap - b, hi - b)] else []) ++

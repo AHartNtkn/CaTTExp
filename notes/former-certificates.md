@@ -157,3 +157,40 @@ So the cells of Fib(X) are closed under the operations, and (DESC_{k+1}) may be 
 **Tower scope.** All `inv` evidence is finite, given that of the premises.
 
 **What to check hardest.** In 8.1, that p k is `inv` and that the endomap (1, l k) goes to an identity under r^♮. In 8.3, the use of (CF-wh) for the pair of N_θ with a constant family.
+
+## 9. `dist` read from arbitrary evidence [2026-12-23, argument level, **unchecked**]
+
+*By "Verify the repaired inner interchange proof" (R1 of `reviews/s92-projection-rule-check-2026-12-23.md`). It is needed when projections of evidence are heads (S92), and it is right with either reading.*
+
+**Why.** A `dist` judgment for θ in p : E → X contains the evidence e for p, because its component clause is about ε^♮ := π_ε(e). Write dist_e(θ). The templates above that build a fibration state `dist` for the evidence they build, and use that its projections *are* the recipe's cells. With heads they are not, and an instance of a template then does not conclude the clause as written. So the templates of stages 2 and 3 are read as follows.
+
+**Convention.** `cocart` evidence is a pair (e₁, w) of stage-1 evidence and evidence for (CF-wh). ℓ^♮, η, ε^♮, τ_ℓ and the evidence for the hom maps are projections of e₁. Every `dist` and `dist-pres` below is read from stage-1 evidence, and every template of stage 2 or 3 takes **any** stage-1 evidence for each fibration in it, the constructed one included.
+
+**9.1 The comparison at one level.** Let (ℓ, η, ε, τ) and (ℓ₀, η₀, ε₀, τ₀) be two sets of lift data for p at one level, with the marks of the clauses. The cells ζ_ℓ, ζ_ε of `property-certificates.md` §4.1 are finite terms in them, with ε ≅ ε₀ ∘ ζ_ℓ r and ζ_ℓ `inv`. So for an arrow θ_w, ε at θ_w is `inv` iff ε₀ at θ_w is, by (INV-fac). The next level is about p_{x,y}, which mentions none of these cells. So comparisons at different levels are independent of each other.
+
+**9.2 Independence of evidence (EI).** Template: p, any stage-1 evidence e, e′ for p, and θ with dist_e(θ). Conclusion: dist_{e′}(θ).
+- *Component.* 9.1.
+- *Naturality.* N_θ does not mention the evidence. The hypothesis gives dist_{e_h}(N_θ), with e_h the projection of e at the hom map. The member is the dual instance at (e_h, e′_h, N_θ).
+
+So `dist-pres`, (CF-wh) and `cc` do not depend on the evidence they are read from: use (EI) on the parameter and on the conclusion.
+
+**9.3 A constructed fibration.** Let q be a fibration built by one of the certificates, with explicit lift data (ℓ₀, …), and let d be any stage-1 evidence for q. Each criterion of the form "θ is distinguished for q iff C(θ)" is the pair of templates C(θ) ⟹ dist_d(θ) and its converse.
+- *Component.* The recipe shows that ε₀ at θ_w is `inv` iff C(θ_w). By 9.1 the same holds for π_ε(d).
+- *Naturality.* The hom map of q is, up to a displayed limit comparison κ, a fibration q′ built by the dual template. The clause asks for dist_{d_h}(N_θ). Moved along κ this is dist_{d′}(N_θ), where d′ is d_h moved along κ, some stage-1 evidence for q′. The member is κ · inst of the dual template at d′. The converse unfolds the hypothesis instead, and has the same members.
+
+| q | C(θ) | Evidence in the context |
+|---|---|---|
+| f*p (§3, §8.2) | the image in E is dist_e | e for p, d for f*p |
+| b ↓ G, F ↓ G (§5; `k-core-inputs.md`, Lemma 1) | the filler, and the P-part, are `inv` | d |
+| E → X with E, X `grpd_1` (§4); p `inv` (§7.2) | always | d |
+| p over a groupoidal base (§7.1) | θ is `inv` at points, with `inv` naturality | d |
+| E₁ ×_F E₂ (Lemma 3 there) | both projections are `dist` | e₁, e₂, d |
+| q p (Lemma 4) | dist_e(θ), and dist_{e′}(p θ) | e for p, e′ for q, d |
+| Full(E; e. c(e) ms) (Lemma 5) | the image in E is dist_e | e, d. The hom maps are those of p, so the member is `plain`, by 9.2 |
+| Π_K E (Lemma 6) | the corresponding family of E is `dist` | e, d |
+
+The recipes and their hom maps are those already written; only the evidence in the contexts changes. Templates that conclude `dist-pres` change in the same way: (CF-wh) for q is stated for any d, and its member for the parameter δ is an instance of a `dist` template at d_h.
+
+§§7.3, 8.1, 8.2 (restriction), 8.3 and 8.4 already take the evidence from the generic context. Their members are at its projections, so they do not change.
+
+**What to check hardest.** In 9.3, that d_h moved along κ is stage-1 evidence for q′ over the right base, and that it is complete when d is a finished stage-1 instance of the same certificate. In the converse for composites, that dist_d(θ) gives the two parts separately (`k-core-inputs.md`, Lemma 4, last line).

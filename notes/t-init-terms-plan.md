@@ -37,3 +37,12 @@ S(Y) = ⊤ ⊔ Y. P := P₂, the object of parallel pairs of 1-cells. h_C : P(C)
 6. Assembly and registration (`-- kcheck: trunc-init NAME`), and the general signatures of §1: this thread.
 
 (T-hom-pt) needs DESC₁ at both variances, (G-abs) and cocartesian fibrations (`rule-replacements.md` Part B), none of which the checker has. It stays open with this thread after (T-init).
+
+## Review of this plan (2026-12-23)
+
+`reviews/t-init-terms-plan-check-2026-12-23.md` (PR 2609): the plan follows Theorem T and Lemma F, and gives the term from the present rules once (U-⊔), ℕ's grpd_1 datum and the lid lemma exist as terms. Its points, and what changes here:
+- **T1.** In F4, ht is the height on P(ℕ): the 0-source, then ℕ's height.
+- **T2.** ℕ's grpd_1 gates more than L ⊗ ℕ ≃ L × ℕ: lt, max and the diagonal (1, s ∘ ht) : L → L × ℕ are read on products, and the diagonal has no counterpart into L ⊗ ℕ. So step 3 can build lt and max as multimaps out of ℕ ⊗ ℕ now, but their use waits for step 4 (the ch. 8 product row, through the gap-mark source clause).
+- **T3.** For (O-init-g) at k = 1, take the Core_def route (needs (MIX-refl) and (MIX-iso), written down), not the closure route, which rests on the unchecked `localisation-from-descent.md`.
+- **T4.** Under S101 every `inv` in the plan becomes a ≡ cell, and the `.ktt` terms would be rewritten. The lid lemma (vignette 48) is the most mark-heavy step; it stays as a check of the shape, and its ≡ form is written when S101 is settled.
+- **T5.** (U-⊔) needs evidence only over a discrete base: compose f with A ⊔ B → ⊤ ⊔ ⊤ and split there (the spec's T-coprod row, Lemma G0). Over ⊤ ⊔ ⊤ the `cocart` structure of f is still evidence (Lemma G0's data); taking it on the checker's word would add a case to E32 (9c), so this waits for the evidence layer too, but it shrinks what that layer must express to fibrations over a discrete base.

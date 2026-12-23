@@ -55,3 +55,30 @@ E1–E3 and E5 are applied above. **E4, the H ⊗ I step of conservativity over 
 - **H5, the attachments Q ⊗ D² → Q ⊗ D²_inv, from the two operations.** D² is I ⊗ I with two opposite sides collapsed. By the levels k ≥ 1 of (DESC-lax) over S = Q ⊗ I and (DESC-po) for the collapse, a map between the pullbacks of fibrations F, F′ over Q ⊗ D²_inv ≃ Q ⊗ I is a pair h₀, h₁ over the two 1-cells with a cell h₀ ≡ h₁ relative to the ends, since the transports along the 2-cell are identities. The pair (h₁, cell) contracts, so the map is h₀, a map over Q ⊗ I. Then by (DESC-po) maps over K are the maps over K⁰ for fibrations defined over K. ∎
 - **H6, both variances.** Steps 3 and 4 use descent for cartesian fibrations over the source copy of K; step 5 for cocartesian ones over the target. The cartesian form is the image of (DESC-lax) under the duality reversing cells of every dimension (it keeps the order of ⊗, exchanges the ends of I, and turns p ↓ X into X ↓ p), so it is sound whenever the cocartesian one is. Its statement is with "Settle the kernel mark judgment".
 - **H7.** See §3: (gen) is an input of this proof, and whether (COLL′) gives (gen) is open.
+
+## 6. (Ends) in full: Core(I) ≃ ⊤ ⊔ ⊤
+
+*Written out at the coordinator's request, because `groupoid-on-the-right.md` now uses (COLL′). This replaces the meet argument (`truncation-of-initial-models.md` §5.2), which is not used.*
+
+**Inputs.**
+- (i) The homs of I, by Theorem 2 of `homs-of-glued-objects.md`: Hom_I(0, 0) ≃ ⊤ ≃ Hom_I(1, 1), Hom_I(0, 1) ≃ ⊤ (the arrow), Hom_I(1, 0) ≃ ∅.
+- (ii) Universality over a coproduct of groupoids (`universality-new-kernel.md` §1 at index dimension 0). A map into a groupoid G is a fibration with α = 1, because [I, G] ≃ G, so it applies to every map into G.
+- (iii) (img): for a monic g : G → Core(L), Inv(G → Core(Img(g))).
+- (iv) The universal property of I: a map I → X over a given pair of ends is an arrow of X between them, uniquely up to ≡.
+- (v) A fully faithful map is monic: an ≡ between images lifts to an arrow between the sources, which is invertible because fully faithful maps reflect invertibility; in the kernel an invertible cell is an ≡.
+
+Let g = [d₀, d₁] : ⊤ ⊔ ⊤ → I be the two ends.
+
+**Step 1: g is monic.** Its kernel pair is K := (⊤ ⊔ ⊤) ×_I (⊤ ⊔ ⊤), the pseudo pullback. Its points over (i, j) are the invertible arrows i → j of I.
+- K → (⊤ ⊔ ⊤)² lands in a groupoid, so by (ii) K ≃ ⊔_{i,j} K_{ij}, with K_{ij} := ⊤ ×_{d_i, I, d_j} ⊤ = (Hom_I(i, j))_inv.
+- K_{jj} is a sub-object of Hom_I(j, j) ≃ ⊤ that contains the identity, so K_{jj} ≃ ⊤.
+- K_{01} has a map to Hom_I(1, 0) ≃ ∅, sending an invertible arrow to its inverse, so K_{01} ≃ ∅. Likewise K_{10} ⊂ Hom_I(1, 0) ≃ ∅.
+- So K ≃ ⊤ ⊔ ⊤ by the diagonal, and g is monic. ∎
+
+**Step 2: I ≃ Img(g).** g lands in Core(I), and it is monic there because it is monic into I. Let m : Img(g) → I be the full image. It is fully faithful, hence monic by (v).
+- Img(g) contains the two ends and every arrow of I between them, in particular the generating arrow d₀ → d₁. By (iv) this gives σ : I → Img(g), and m σ is an arrow d₀ → d₁ of I, so m σ ≡ 1_I by (iv) again.
+- A monic map with a section is an equivalence. So m is invertible. ∎
+
+**Step 3.** By (iii), ⊤ ⊔ ⊤ ≃ Core(Img(g)) ≃ Core(I). ∎
+
+**What it rests on.** Theorem 2 (encode–decode for the glued object I), universality over ⊤ ⊔ ⊤ and over (⊤ ⊔ ⊤)², (img), and the universal property of I. No meet argument, no test at points, no (gen).

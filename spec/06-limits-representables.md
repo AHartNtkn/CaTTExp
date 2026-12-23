@@ -24,19 +24,19 @@ lim_Γ[γ]  :=  ∀(Cone(Γ; W)[γ])          with its universal cone  π
 
 ## 6.2 The universal property
 
-It has three parts, each an instance of a rule of sheet §6.
+The first two parts are instances of rules of sheet §6, and the third is derived from them and from (tensor), sheet §8.
 
 **Existence, (lift).** A cone c with apex W gives a map Λc : W → lim_Γ[γ], with a cell Λc ; π_x ≡ c_x for each object x, and cells that relate Λc ; π_t to c_t for each cell t of Γ.
 
 **Uniqueness, (unit).** Every map f : W → lim_Γ[γ] is joined to the lift of its own cone: Λ(f ; π) ≡ f. Together with the fact that lifts respect ≡, this says that two maps with joined cones are joined.
 
-**Arrows.** The first two parts speak of maps up to ≡. They say nothing about directed cells between maps. So (lift) and (unit) have a second clause, for arrows f → f′ between maps into a limit. Such an arrow is the same as a lax map of cones between their cones: an arrow for each leg, and for each p_t a cell that fills the square. For the last cell r of the cone the arrow is written [φ, m]. Here φ is the arrow into the limit of the shorter cone without r, and m is the cell that fills the square of φ and r.
+**Arrows.** The first two parts speak of maps up to ≡. They also say what an arrow f → f′ between two maps W → lim_Γ[γ] is, because such an arrow is a map with one more input, (W, ⟦D¹⟧ ▸ lim_Γ[γ]). So it is a cone on (W, ⟦D¹⟧). At a leg this cone has an arrow between maps W → γ(x). At a cell p_t of the cone it has a cell with two shapes as inputs, ⟦D¹⟧ and the disk of t. By (tensor), the tensor of two disks has one top cell, so this is one cell that fills a square. An arrow between maps into a limit is therefore the same as a lax map of cones: an arrow for each leg, and for each p_t a cell that fills the square. For the last cell r of the cone the arrow is written [φ, m]. Here φ is the arrow into the limit of the shorter cone without r, and m is the cell that fills the square of φ and r (sheet §11, (lift→) and (unit→)).
 
 *Example.* In the example above, an arrow (a, b, p) → (a′, b′, p′) is an arrow φ_a : a → a′, an arrow φ_b : b → b′ and a cell m that fills the square made of p, p′, φ_b and φ_a ; F. In general m is not invertible.
 
 *Why the squares are only filled by a directed cell.* In CaTT_lim (Mikhail, arXiv 2412.13310) the filling cells of maps of cones are forced to be invertible. With a universal property in every dimension, this makes every cell of dimension ≥ 3 in the ambient world invertible. In 𝒦 the naturality square of a lax transformation has a directed filler, and here the rule follows that. If p_t has type ≡ in the cone, its square is filled by a cell of type ≡.
 
-*Higher cells* between maps into a limit need no further clause. A k-cell between maps W → L is an arrow between maps W ⊗ ⟦Dᵏ⁻¹⟧ → L (sheet §6, "Diagrams as inputs"), so it is given by the arrow clause.
+*Higher cells* between maps into a limit need no further clause. A k-cell between maps W → L is an arrow between maps W ⊗ ⟦Dᵏ⁻¹⟧ → L (sheet §6, "Diagrams as inputs"), so it is given in the same way.
 
 **What the user writes.** For a diagram Γ, the program of chapter 5 writes the context of a k-transfor of cones, Tr_k(Γ; W). A filler of dimension k then takes a k-transfor whose boundary is given by cells into L, and returns the k-cell of 𝒦(W, L) with that boundary, and cells of type ≡ that relate the image of the k-cell to the transfor. To state this one needs the image of a cell w under the universal cone: at an object x it is w ; π_x, and at a cell t it is the Gray cell of w and π_t, with the associators that make its type fit.
 
@@ -154,6 +154,8 @@ The cells of X of all dimensions form one groupoid, Cell(X), and the premise is 
 **Tests at points.** (FULL-uni) and (INV-pt) test a map or a cell on Core(W). They cannot be tested at a generic point ⊤ → W (chapter 3, §3.8).
 
 **Meaning.** In 𝒦, Img(g) for a monic family g is the full sub-ω-category on the objects of G. (img) holds because a monic map into a groupoid is a union of components. (cells) holds because ω-categories are determined by their cells.
+
+**Independence.** Neither rule follows from the others. (img) fails in the ω-categories in which idempotents split (`notes/img-is-independent.md`, read). (cells) fails in the ω-categories with marked cells, where every map preserves the marks (`notes/cells-and-ghost-disks.md` §2.7, unread). In each of these models the other rules hold, at argument level.
 
 ## 6.9 The groupoid core
 

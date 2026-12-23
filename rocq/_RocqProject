@@ -165,6 +165,8 @@ Core/ArrowProperty.v
 Core/ArrowInverse.v
 Core/ContractEvery.v
 Core/ContractExamples.v
+Core/ImgCells.v
+Core/ImgCellsExamples.v
 Core/DagExamples.v
 Core/RegistryExamples.v
 Core/DualCoh.v

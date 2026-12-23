@@ -221,6 +221,8 @@ Core/DualCoh.v
 Core/Multimap.v
 Core/MultimapExamples.v
 Core/Cones.v
+Core/CoreLimit.v
+Core/CoreLimitExamples.v
 Core/Fillers.v
 Core/FillersExamples.v
 Core/Shared.v

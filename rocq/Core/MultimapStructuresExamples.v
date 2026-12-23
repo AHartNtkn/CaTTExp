@@ -80,9 +80,15 @@ Proof. vm_compute. reflexivity. Qed.
 Example monoid_cell_not_raw : match mcell_row with
   | Some r => checks Emon mcell (result r) | None => true end = false.
 Proof. vm_compute. reflexivity. Qed.
-(* with rec put into the first place only, the type is not the cell's *)
+(* Controls. With rec put into the first place only, the right end is not even a map of the
+   type. With rec put into the second place first and then into the first, it is (a type),
+   but not the cell's: the right end is the composite in the order of [lpre] *)
 Example monoid_one_place_refused : checks Emon mcell (musual (psub2 0 [var 0; var 0] (var 0) (var 1) mrec)) = false.
 Proof. vm_compute. reflexivity. Qed.
+Definition rec_rec_back := psub2 0 [var 0; Mon] (var 0) (psub2 1 [var 0; var 0] (var 0) (var 1) mrec) mrec.
+Example monoid_other_order_refused :
+  check_ty K T (check_premises K T 60) Emon (musual rec_rec_back) = true /\ checks Emon mcell (musual rec_rec_back) = false.
+Proof. split; vm_compute; reflexivity. Qed.
 (* (unit): rec at m is the identity *)
 Example monoid_unit : checks empty (usual_unit m_st m_rule bare_same Kernel.multimap true 0 0 (d_ctx Emon [] d_nil))
   (eqv (arr star Mon Mon) (hd s_lift 0 0 Emon (subs [Mon; mon_m])) (one Mon)) = true.
@@ -208,11 +214,18 @@ Definition mx_right := psub_at m_mm 2 3 [Mx; var 0; var 1] [Mx; var 0; Mx] (var 
 Example xvx_cell : checks (ar true 1 2 Exvx) (uc true 1 2 Exvx)
   (eqv (arr star Lmx (var 1)) (comp Lmx Mx (hd s_gen 1 2 Exvx (ids 1)) (var 1) mx_lift) mx_right) = true.
 Proof. vm_compute. reflexivity. Qed.
-(* the right end with [σ] in the first place only is not the cell's type *)
+(* the right end with [σ] in the first place only is not a map of the type, so not the cell's;
+   with V's place taken for the last, it is a type and not the cell's *)
 Example xvx_one_place_refused : checks (ar true 1 2 Exvx) (uc true 1 2 Exvx)
   (eqv (arr star Lmx (var 1)) (comp Lmx Mx (hd s_gen 1 2 Exvx (ids 1)) (var 1) mx_lift)
      (psub_at m_mm 0 3 [var 1; var 0; var 1] [Mx; var 0; Mx] (var 1) (var 2) mx_lift)) = false.
 Proof. vm_compute. reflexivity. Qed.
+Definition mx_back := psub_at m_mm 0 3 [var 1; var 0; Mx] [Mx; var 0; Mx] (var 1)
+  (psub_at m_mm 2 3 [var 1; var 0; var 1] [Mx; var 0; Mx] (var 1) (var 2) mx_lift) mx_lift.
+Definition xvx_ty b := eqv (arr star Lmx (var 1)) (comp Lmx Mx (hd s_gen 1 2 Exvx (ids 1)) (var 1) mx_lift) b.
+Example xvx_other_order_refused :
+  check_ty K T (check_premises K T 60) (ar true 1 2 Exvx) (xvx_ty mx_back) = true /\ checks (ar true 1 2 Exvx) (uc true 1 2 Exvx) (xvx_ty mx_back) = false.
+Proof. split; vm_compute; reflexivity. Qed.
 (* Refused: the former at a parameter that is not open (I of ν(X; m : (X, I ▸ X)) is in a
    source of a last entry, so Act is contravariant in it); such a target in a first
    signature; a source of a last entry other than X × K (here X ⊗ V) *)

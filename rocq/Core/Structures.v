@@ -1779,9 +1779,8 @@ Definition st_rows (b : st_name) (ix : Data K) : option (row K) :=
 (* At an entry that is not an operation it is the cell of (lift) itself, and var 0 when the
    index is not a signature (no row answers there).
    The cell of (lift) at an operation in its usual form: υ_e ; T([σ]) ≡ S([σ]) ; σ_e (first)
-   or σ_e ; T([σ]) ≡ S([σ]) ; υ_e (last), over the signature that the rows read. At an
-   operation whose source is a list it is the cell of (lift) itself, of type
-   (S(1) ; σ_e)⟨[σ]⟩ ≡ S([σ]) ; σ_e: no usual form is derived there ([usual_cell]) *)
+   or σ_e ; T([σ]) ≡ S([σ]) ; υ_e (last), over the signature that the rows read, also at
+   an operation whose source is a list ([usual_cell], [list_unit]) *)
 Definition usual_lift_cell first q i (ix : Data K) : Tm K :=
   match structure_sig first q ix with
   | Some E =>

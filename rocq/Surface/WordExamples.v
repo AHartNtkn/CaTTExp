@@ -74,3 +74,27 @@ Proof. apply chain_equal; [cbn; repeat split; auto|cbn; repeat split; auto|refle
 (* 1-cells that do not meet *)
 Example chain_untyped : ~ NormalFormSound.typed fst chain_face (atom 1 0 * atom 1 2).
 Proof. cbn. now intros (_ & _ & _ & _ & meet). Qed.
+
+(* A signature with composite faces. One point, 1-cells F G H, 2-cells
+   A : 1 ∗ (F ∗ G) → H and A′ : F ∗ (G ∗ 1) → H, and a 3-cell M : A → A′. The sources
+   of A and A′ are different words with one normal form, so M is globular only up
+   to normal form. *)
+Inductive named := P | F | G | H | A | A' | M.
+Definition named_dim x := match x with P => 0 | F | G | H => 1 | A | A' => 2 | M => 3 end.
+Definition named_face (last : bool) x := match x, last with
+  | A, false => One (Leaf P) * (Leaf F * Leaf G)
+  | A', false => Leaf F * (Leaf G * One (Leaf P))
+  | A, true | A', true => Leaf H
+  | M, false => Leaf A | M, true => Leaf A'
+  | _, _ => Leaf P
+  end.
+Lemma named_faces_dim l x : edim named_dim (named_face l x) = pred (named_dim x).
+Proof. now destruct x, l. Qed.
+Lemma named_typed l x : 1 <= named_dim x -> NormalFormSound.typed named_dim named_face (named_face l x).
+Proof. intros _. destruct x, l; cbn; repeat split; auto. Qed.
+Lemma named_globular l x : 2 <= named_dim x ->
+  NormalForm.nf named_dim (face named_dim named_face l (named_face true x)) =
+  NormalForm.nf named_dim (face named_dim named_face l (named_face false x)).
+Proof. destruct x, l; cbn; intros big; try reflexivity; now apply le_S_n in big. Qed.
+Example named_sources : NormalFormSound.equal named_dim named_face (named_face false A) (named_face false A').
+Proof. apply (equal_iff_nf _ _ named_faces_dim named_typed named_globular); try apply named_typed; cbn; auto. Qed.

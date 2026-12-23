@@ -75,6 +75,13 @@ Steps 1 and 2 do not need two *arbitrary* comparisons to be joined. They need D_
 - One can contract from the outside in: first the last block, with the inner E's as parameters. Its base value γ(g) ∘ π contains p_y ∘ E_f, and then the next block can be contracted. So for a single head, with a boundary already of the form K ∘ π, the argument of (b) goes through block by block.
 - What is missing is the recursion for ψ. For a head substituted by composites that cross blocks, "the value at φ = 1" depends on the block that is being contracted, so ψ(∂t) has to be stated for all stages of the contraction, and compatibly. I have not found the right statement yet.
 
+- *Candidate statement, by cuts [plan].* For a cut k of R let s^{(k)} be the value of s at the mixed diagram whose blocks below k are the E's, whose block k is a family of maps a from E to γ, and whose blocks above k are the γ's. The passage from end 0 to end 1 is then a chain of two kinds of step:
+  - φ_k: replace a by a′ along an `inv` cylinder a ≅ a′ in block k alone. Its end a is a free variable, so (CYL-ind) applies, and at the identity cylinder the target is a unit.
+  - β_k: move p across the cut, from (p ∘ E_k | γ_{k+1}) to (E_k | γ_{k+1} ∘ p).
+
+  This form is stable under substitution. If a block of R_s goes to several blocks of R, the block that contains the cut is again a family of maps from E to γ, and the others lie on one side.
+- *What it would still need.* The β_k are associativity comparisons for composites in the pullback form, with the functoriality of B_v ×_{γ(x)} – inside, and no variable can be contracted in them. They must be shown coherent relative to a boundary. Also P must be compared with the chain, head by head. So the remaining content of (T) would be the associativity of pullback-form composition, without transversals.
+
 So **(T_R) can be replaced by the statement in (c)**, about given terms and not about all comparisons. If (c) holds, the pullback form needs neither (T) nor (T_R). The case m = 1 covers indices whose cells are never composed along objects.
 
 ## 4. What a check should look at

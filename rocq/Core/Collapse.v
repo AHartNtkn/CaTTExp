@@ -25,7 +25,7 @@ Section Identity.
 Context {K : Type}.
 Lemma dim_subst (A : Ty K) s : dim (subst_ty A s) = dim A. Proof. induction A; cbn; auto. Qed.
 Lemma boundary_subst (A : Ty K) s : boundary (subst_ty A s) = map (fun t => subst_tm t s) (boundary A).
-Proof. induction A as [|B IH t u|B IH t u|]; cbn; auto; now rewrite IH, map_app. Qed.
+Proof. induction A as [|B IH t u|B IH t u]; cbn; auto; now rewrite IH, map_app. Qed.
 Lemma of_list_compose ts r (s : Sub K) : compose (of_list ts r) s = of_list (map (fun t => subst_tm t s) ts) (compose r s).
 Proof. revert r. induction ts as [|t ts IH]; intros r; [reflexivity|]. exact (IH (sub_extend r t)). Qed.
 Lemma one_subst (A : Ty K) t s : subst_tm (snd (one (A, t))) s = snd (one (subst_ty A s, subst_tm t s)).
@@ -152,7 +152,7 @@ Proof.
 Qed.
 Lemma abs_ty_typed Gamma r G A : atoms Gamma r G -> ok_ty Gamma A -> covered_ty r A -> ok_ty G (abs_ty r A).
 Proof.
-  intros listed. induction A as [|B IH t u| |]; cbn [covered_ty]; try contradiction; [constructor|]. intros d (cb & ct & cu).
+  intros listed. induction A as [|B IH t u|]; cbn [covered_ty]; try contradiction; [constructor|]. intros d (cb & ct & cu).
   inversion d; subst. cbn [abs_ty]. constructor; auto; [now destruct B|now apply (abs_tm_typed Gamma)..].
 Qed.
 Lemma abs_pure r : (forall A, covered_ty r A -> pure_ty (abs_ty r A) = true) /\ (forall t, covered_tm r t -> pure_tm (abs_tm r t) = true) /\

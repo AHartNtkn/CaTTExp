@@ -17,7 +17,7 @@ Section Deep.
 Context {K : Type} (cell : coh_name -> K) (same : K -> K -> bool).
 Definition plain_head (k : K) : bool := same k (cell plain_name).
 Fixpoint pdeep_ty (A : Ty K) : bool := match A with
-  | star => true | arr B t u | eqv B t u => pdeep_ty B && (pdeep_tm t && pdeep_tm u) | tformer _ _ _ => false end
+  | star => true | arr B t u | eqv B t u => pdeep_ty B && (pdeep_tm t && pdeep_tm u) end
 with pdeep_tm (t : Tm K) : bool := match t with
   | var _ => true | coh D A s => pdeep_ctx D && (pdeep_ty A && pdeep_sub s)
   | former k ix s => plain_head k && (pdeep_data ix && pdeep_sub s) end
@@ -56,7 +56,7 @@ Lemma pdeep_arguments (f : nat -> Tm K) l : (forall i, ptm (f i) = true) -> psub
 Proof. intros all. induction l as [|i l IH] using rev_ind; [reflexivity|]. rewrite map_app. cbn [map]. rewrite arguments_snoc. cbn [pdeep_sub]. now rewrite IH, all. Qed.
 Lemma pdeep_sphere A : pty A = true -> pctx (poles A) = true /\ pty (generic A) = true /\ psub (boundary A) = true.
 Proof.
-  unfold poles, generic, boundary. induction A as [|B IH t u|B IH t u|]; cbn [pdeep_ty sphere]; intros h; try discriminate; [auto|..]; parts; destruct (sphere B) as [[P G] s]; cbn [fst snd pdeep_ctx pdeep_ty pdeep_sub pdeep_tm] in *;
+  unfold poles, generic, boundary. induction A as [|B IH t u|B IH t u]; cbn [pdeep_ty sphere]; intros h; try discriminate; [auto|..]; parts; destruct (sphere B) as [[P G] s]; cbn [fst snd pdeep_ctx pdeep_ty pdeep_sub pdeep_tm] in *;
     destruct IH as (h1 & h2 & h3); auto; rewrite ?h1, ?h2, ?h3, ?andb_true_iff; auto.
 Qed.
 Lemma pdeep_entry (D : Ctx K) c : pctx D = true -> pty (entry D c) = true.
@@ -70,7 +70,7 @@ Context (r : Ty K -> Tm K -> Tm K) (keeps : forall B u, pty B = true -> ptm u = 
 Lemma pdeep_reduce chosen D fuel : pctx D = true -> forall s s', psub s = true -> reduce r chosen fuel D s = Some s' -> psub s' = true.
 Proof.
   intros mD. induction fuel as [|fuel IH]; intros s s' ms; cbn [reduce]; destruct (next chosen D s) as [c|]; try discriminate; try (intros [= <-]; exact ms).
-  unfold take. pose proof (proj1 pdeep_subst _ _ (pdeep_entry D c mD) ms) as m1. destruct (subst_ty (entry D c) s) as [|B a b|B a b|]; try discriminate. cbn [pdeep_ty] in m1. parts.
+  unfold take. pose proof (proj1 pdeep_subst _ _ (pdeep_entry D c mD) ms) as m1. destruct (subst_ty (entry D c) s) as [|B a b|B a b]; try discriminate. cbn [pdeep_ty] in m1. parts.
   destruct (gone_end chosen a b) as [[y u]|] eqn:g; [|discriminate]. destruct (_ || _); [discriminate|].
   assert (mu : ptm u = true) by (destruct a, b; cbn [gone_end] in g; try discriminate; try destruct (if Bool.eqb _ _ then _ else _); injection g as <- <-; auto).
   apply IH. apply pdeep_subst; [exact ms|]. unfold step, put. apply pdeep_arguments. intros i. destruct (Nat.eqb i c); [|destruct (Nat.eqb i y); [exact mu|reflexivity]].

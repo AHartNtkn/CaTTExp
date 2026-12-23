@@ -92,8 +92,8 @@ Inductive run : Sub K -> list nat -> Prop :=
 | run_step s hs c s' : run s hs -> to_go chosen D s c = true -> take refl_ chosen D s c = Some s' -> run s' (c :: hs).
 Lemma take_tidy s hs c s' : eliminates s hs -> tidy s -> take refl_ chosen D s c = Some s' -> tidy s'.
 Proof.
-  intros e t h. unfold take in h. destruct (subst_ty (entry D c) s) as [|B a b|B a b|] eqn:at_; try discriminate. destruct (gone_end chosen a b) as [[y u]|] eqn:g; [|discriminate]. destruct (_ || _); [discriminate|]. injection h as <-.
-  destruct (entry D c) as [|B0 a0 b0|B0 a0 b0|]; try discriminate. cbn [subst_ty] in at_. injection at_ as <- _ _. apply (tidy_step s hs); auto. intros z ->. exact (gone_better a b y z g).
+  intros e t h. unfold take in h. destruct (subst_ty (entry D c) s) as [|B a b|B a b] eqn:at_; try discriminate. destruct (gone_end chosen a b) as [[y u]|] eqn:g; [|discriminate]. destruct (_ || _); [discriminate|]. injection h as <-.
+  destruct (entry D c) as [|B0 a0 b0|B0 a0 b0]; try discriminate. cbn [subst_ty] in at_. injection at_ as <- _ _. apply (tidy_step s hs); auto. intros z ->. exact (gone_better a b y z g).
 Qed.
 Lemma run_elim s hs : run s hs -> eliminates s hs /\ tidy s /\ forall c, In c hs -> chosen c = true.
 Proof.

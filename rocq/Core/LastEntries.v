@@ -34,7 +34,7 @@ Proof. unfold ends_ok. destruct (classify q E S) as [[k|]|] eqn:e; [| destruct (
 Lemma entry_source q (E : Ctx K) A : entry_ok false q E A = true -> from_carrier q E A.
 Proof.
   unfold entry_ok. intros h.
-  destruct A as [|B u v|B u v|f ix]; [now left| | |cbn in h; discriminate]; right; cbn [cshape_of] in h.
+  destruct A as [|B u v|B u v]; [now left| |]; right; cbn [cshape_of] in h.
   all: repeat match type of h with
     | context [match ?x with _ => _ end] => lazymatch type of x with Ty K => destruct x; try discriminate h end
     end.

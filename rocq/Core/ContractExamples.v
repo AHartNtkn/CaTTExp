@@ -13,7 +13,7 @@ Definition table_with (heads : list (Ctx name * Ty name)) : table name := {|
   term_rows := fun k ix => match k, ix with
     | rule_ c, _ => coh_rows rule_ name_eqb c ix
     | head_ n, d_nil => option_map (fun h => {| premises := []; arity := fst h; result := snd h |}) (nth_error heads n) | _, _ => None end;
-  type_rows := fun _ _ => None; same_name := name_eqb; same_name_sound := name_eqb_sound;
+  same_name := name_eqb; same_name_sound := name_eqb_sound;
   pasting := is_pasting; coherence_case := gray_coherence; operation_case := gray_operation |}.
 Definition T := table_with [].
 Notation c_ := (coh_ rule_).
@@ -174,9 +174,9 @@ Qed.
 Section Six.
 Context (hs : list (Ctx name * Ty name)).
 Local Notation S := (table_with hs).
-Lemma shape_of G A : of_cells A = true -> ok_ty name S G A -> dim A <= 6 -> refl_good rule_ S A * (is_star A = false -> pattern_good rule_ S A).
+Lemma shape_of G A : ok_ty name S G A -> dim A <= 6 -> refl_good rule_ S A * (is_star A = false -> pattern_good rule_ S A).
 Proof.
-  intros cells d le. pose proof (has_shape S G A cells d) as found.
+  intros d le. pose proof (has_shape S G A d) as found.
   assert (some : { mk | generic A = shape (fst mk) (snd mk) /\ dim A = fst mk + snd mk }).
   { destruct (find (fun mk => eqb_ty name name_eqb (generic A) (shape (fst mk) (snd mk)) && Nat.eqb (dim A) (fst mk + snd mk)) (shapes 6)) as [mk|] eqn:e.
     - apply find_some in e as [_ e]. apply andb_true_iff in e as [e f]. exists mk. split; [exact (proj1 (eqb_sound name name_eqb name_eqb_sound) _ _ e)|now apply Nat.eqb_eq].
@@ -186,19 +186,19 @@ Proof.
   destruct some as [[m k] [g f]]. cbn [fst snd] in *. destruct (shape_ok hs m k ltac:(lia)) as [r p]. destruct (shape_facts rule_ S A) as [to_r to_p]. rewrite g in to_r, to_p.
   split; [exact (to_r r)|]. intros other. apply to_p, p. rewrite <- f. now destruct A.
 Qed.
-Context (P : Ctx name) (B : Ty name) (a : Tm name) (A : Ty name) (wP : ok_ctx name S P) (cB : of_cells B = true) (dB : ok_ty name S P B) (da : ok_tm name S P a B)
-  (cA : of_cells A = true) (sA : is_star A = false) (dA : ok_ty name S (motive_ctx P B a) A) (sB6 : dim B <= 6) (sA6 : dim A <= 6).
-Definition induction := ind_ok rule_ S (fun _ _ _ e _ => e) name_eqb_refl P B a A wP cB dB da cA sA dA (fst (shape_of P B cB dB sB6)) (snd (shape_of _ A cA dA sA6) sA).
-Definition induction_at_base := ind_at_base rule_ S (fun _ _ _ e _ => e) name_eqb_refl P B a A wP cB dB da cA sA dA (fst (shape_of P B cB dB sB6)) (snd (shape_of _ A cA dA sA6) sA).
+Context (P : Ctx name) (B : Ty name) (a : Tm name) (A : Ty name) (wP : ok_ctx name S P) (dB : ok_ty name S P B) (da : ok_tm name S P a B)
+  (sA : is_star A = false) (dA : ok_ty name S (motive_ctx P B a) A) (sB6 : dim B <= 6) (sA6 : dim A <= 6).
+Definition induction := ind_ok rule_ S (fun _ _ _ e _ => e) name_eqb_refl P B a A wP dB da sA dA (fst (shape_of P B dB sB6)) (snd (shape_of _ A dA sA6) sA).
+Definition induction_at_base := ind_at_base rule_ S (fun _ _ _ e _ => e) name_eqb_refl P B a A wP dB da sA dA (fst (shape_of P B dB sB6)) (snd (shape_of _ A dA sA6) sA).
 End Six.
 
 (* |c| and (eqv), at types of dimension up to 6, over any heads *)
 Section Inverses.
 Context (hs : list (Ctx name * Ty name)) (G : Ctx name) (A : Ty name) (shape : has_arrows A = true) (dA : ok_ty name (table_with hs) G A) (small : dim A <= 6).
-Definition arrow_of_cell a b c wfG := arrow_ok rule_ (table_with hs) (fun _ _ _ e _ => e) name_eqb_refl G A a b c (fst (shape_of hs G A (arrows_cells A shape) dA small)) wfG shape dA.
+Definition arrow_of_cell a b c wfG := arrow_ok rule_ (table_with hs) (fun _ _ _ e _ => e) name_eqb_refl G A a b c (fst (shape_of hs G A dA small)) wfG shape dA.
 Definition cell_of_inverse a b t s s' l r := eqv_of_ok rule_ (table_with hs) (fun _ _ _ e _ => e) name_eqb_refl unit_shape then_shape G A a b t s s' l r shape dA.
 Definition arrow_of_inverse a b t s s' l r da db dt ds ds' dl dr := eqv_arrow_ok rule_ (table_with hs) (fun _ _ _ e _ => e) name_eqb_refl unit_shape then_shape G A a b t s s' l r shape dA
-  da db dt ds ds' dl dr (fst (shape_of hs G A (arrows_cells A shape) dA small)).
+  da db dt ds ds' dl dr (fst (shape_of hs G A dA small)).
 End Inverses.
 
 (* Patterns are made of variables and coherences, also in an argument that

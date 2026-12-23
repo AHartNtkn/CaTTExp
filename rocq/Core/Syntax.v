@@ -1,8 +1,7 @@
 (* Syntax of the kernel without marks, for any table of formers.
 
-   Types are ⋆, t →_A u, t ≡_A u (the invertible cells), and types that the
-   table declares: tformer k ix s, such as the types of
-   multimaps. Terms are variables, coherences and formers. The
+   Types are ⋆, t →_A u and t ≡_A u (the invertible cells). No table adds a
+   type. Terms are variables, coherences and formers. The
    coherences over contexts with ≡ are formers (Core/Contract.v).
 
    A former k⟨I⟩[σ] is a closed head applied to a substitution. The index I is
@@ -44,7 +43,6 @@ Inductive Ty : Type :=
 | star : Ty
 | arr : Ty -> Tm -> Tm -> Ty
 | eqv : Ty -> Tm -> Tm -> Ty
-| tformer : K -> Data -> Sub -> Ty
 with Tm : Type :=
 | var : nat -> Tm
 | coh : Ctx -> Ty -> Sub -> Tm
@@ -71,7 +69,7 @@ Combined Scheme syntax_data_ind from Ty_ind_mut, Tm_ind_mut, Ctx_ind_mut, Sub_in
 (* What substitution reaches: types, terms and substitutions *)
 Lemma syntax_ind (P : Ty -> Prop) (Q : Tm -> Prop) (S : Sub -> Prop) :
   P star -> (forall A, P A -> forall t, Q t -> forall u, Q u -> P (arr A t u)) ->
-  (forall A, P A -> forall t, Q t -> forall u, Q u -> P (eqv A t u)) -> (forall k ix s, S s -> P (tformer k ix s)) ->
+  (forall A, P A -> forall t, Q t -> forall u, Q u -> P (eqv A t u)) ->
   (forall i, Q (var i)) -> (forall D A s, S s -> Q (coh D A s)) -> (forall k ix s, S s -> Q (former k ix s)) ->
   S sub_empty -> (forall s, S s -> forall t, Q t -> S (sub_extend s t)) ->
   (forall A, P A) /\ (forall t, Q t) /\ (forall s, S s).
@@ -95,24 +93,22 @@ with compose (r s : Sub) {struct r} : Sub := match r with
 Fixpoint subst_ty (A : Ty) (s : Sub) : Ty := match A with
   | star => star
   | arr B t u => arr (subst_ty B s) (subst_tm t s) (subst_tm u s)
-  | eqv B t u => eqv (subst_ty B s) (subst_tm t s) (subst_tm u s)
-  | tformer k ix r => tformer k ix (compose r s) end.
+  | eqv B t u => eqv (subst_ty B s) (subst_tm t s) (subst_tm u s) end.
 Fixpoint ids (n : nat) : Sub := match n with 0 => sub_empty | S m => sub_extend (ids m) (var m) end.
-Fixpoint dim (A : Ty) : nat := match A with star | tformer _ _ _ => 0 | arr B _ _ | eqv B _ _ => S (dim B) end.
+Fixpoint dim (A : Ty) : nat := match A with star => 0 | arr B _ _ | eqv B _ _ => S (dim B) end.
 
 (* Only variables below n *)
 Fixpoint tm_in (n : nat) (t : Tm) : bool := match t with
   | var i => Nat.ltb i n | coh _ _ s | former _ _ s => sub_in n s end
 with sub_in n (s : Sub) : bool := match s with sub_empty => true | sub_extend s t => sub_in n s && tm_in n t end.
 Fixpoint ty_in n (A : Ty) : bool := match A with
-  | star => true | arr B t u | eqv B t u => ty_in n B && (tm_in n t && tm_in n u) | tformer _ _ s => sub_in n s end.
+  | star => true | arr B t u | eqv B t u => ty_in n B && (tm_in n t && tm_in n u) end.
 Fixpoint ctx_in (G : Ctx) : bool := match G with empty => true | extend G A => ctx_in G && ty_in (len G) A end.
 
 Context (eqb_const : K -> K -> bool).
 Fixpoint eqb_ty (A B : Ty) {struct A} : bool := match A, B with
   | star, star => true
   | arr A t u, arr B t' u' | eqv A t u, eqv B t' u' => eqb_ty A B && (eqb_tm t t' && eqb_tm u u')
-  | tformer k ix s, tformer l iy r => eqb_const k l && (eqb_data ix iy && eqb_sub s r)
   | _, _ => false end
 with eqb_tm (t u : Tm) {struct t} : bool := match t, u with
   | var i, var j => Nat.eqb i j
@@ -157,7 +153,7 @@ Proof.
     repeat match goal with H : _ = true |- _ => rewrite H; clear H end; reflexivity.
 Qed.
 End Syntax.
-Arguments star {K}. Arguments arr {K}. Arguments eqv {K}. Arguments tformer {K}.
+Arguments star {K}. Arguments arr {K}. Arguments eqv {K}.
 Arguments var {K}. Arguments coh {K}. Arguments former {K}. Arguments empty {K}. Arguments extend {K}.
 Arguments sub_empty {K}. Arguments sub_extend {K}. Arguments d_nil {K}. Arguments d_ctx {K}. Arguments d_ty {K}.
 Arguments d_tm {K}. Arguments d_sub {K}. Arguments len {K}. Arguments sub_len {K}. Arguments lookup {K}.

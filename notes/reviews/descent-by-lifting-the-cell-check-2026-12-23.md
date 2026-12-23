@@ -1,6 +1,6 @@
 # Check of the researcher note "Descent by lifting the gluing cell"
 
-*2026-12-23, "Verify the repaired inner interchange proof", at the coordinator's request. Read in full: `outbox/descent.md` and `outbox/descent-notes.md` as of commit e1dbd7a5, against `spec/kernel-summary.md` §7 of today. "The note" is the pair of files. Argument level. A second check, independent of the owner's. f · g, as on the sheet, is g first; T = p ↓ X.*
+*2026-12-23, "Verify the repaired inner interchange proof", at the coordinator's request. Read in full: [the note](../conjectures/answered/descent-by-lifting-2026-12-23.md) and [its derivation notes](../conjectures/answered/descent-by-lifting-notes-2026-12-23.md) as of commit e1dbd7a5, against `spec/kernel-summary.md` §7 of today. "The note" is the pair of files. Argument level. A second check, independent of the owner's. f · g, as on the sheet, is g first; T = p ↓ X.*
 
 ## Verdict
 

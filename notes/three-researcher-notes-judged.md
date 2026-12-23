@@ -1,6 +1,6 @@
 # Three researcher notes on signatures, the arrow and descent, judged for the sheet
 
-*2026-12-23, ledger S122, S123, S124. By "Make the kernel uniform in CaTT style". The notes are in `conjectures/answered/`: [first and last](conjectures/answered/first-and-last-2026-12-23.md) ([proofs](conjectures/answered/first-and-last-proofs-2026-12-23.md)), [the free arrow](conjectures/answered/free-arrow-2026-12-23.md) ([proof](conjectures/answered/free-arrow-proof-2026-12-23.md)), [descent](conjectures/answered/descent-by-lifting-2026-12-23.md) ([notes](conjectures/answered/descent-by-lifting-notes-2026-12-23.md)). I ran both check scripts, and they pass. The proofs have not been read independently yet, so nothing here is on the sheet.*
+*2026-12-23, ledger S122, S123, S124. By "Make the kernel uniform in CaTT style". The notes are in `conjectures/answered/`: [first and last](conjectures/answered/first-and-last-2026-12-23.md) ([proofs](conjectures/answered/first-and-last-proofs-2026-12-23.md)), [the free arrow](conjectures/answered/free-arrow-2026-12-23.md) ([proof](conjectures/answered/free-arrow-proof-2026-12-23.md)), [descent](conjectures/answered/descent-by-lifting-2026-12-23.md) ([notes](conjectures/answered/descent-by-lifting-notes-2026-12-23.md)). I ran both check scripts, and they pass. The descent note is read and holds (`reviews/descent-by-lifting-the-cell-check-2026-12-23.md`). The other two are being read, so nothing here is on the sheet yet.*
 
 ## 0. Verdicts
 
@@ -52,12 +52,14 @@ a[0], a[1] and a[i] are a with the points and the arrow of I plugged in. ∂_i(s
 
 *Examples.* j = 0: two points and an arrow give a map out of I. j = 1: an arrow between f, g : I → Z is p, q and a 2-cell f[i] ; q → p ; g[i].
 
+*Read (`reviews/free-arrow-check-2026-12-23.md`): this form is equivalent to the researcher's, and the proof holds. One repair (F-3): SC checks a type and does not give one, so ∂_i is displayed in the rule, like Ξ in (tensor).*
+
 ### 2.2 Against several disks
 
 | | several adjacent disks | the free arrow |
 |---|---|---|
 | Instances | every list k₁, …, k_m | one number j |
-| Redundant instances | many: all follow from (j, 1) and the single disks | none known. The model 𝒦ₙ first fails at j = n |
+| Redundant instances | many: all follow from (j, 1) and the single disks | none for j ≥ 1: the model 𝒦ₙ has every instance except j = n (read) |
 | Objects that the rule names | every ⟦Dᵏ⟧ | I only |
 | What SC has to compute | the tensor of all the disks | the cylinder on a globe |
 | (shape) at k ≥ 2 | part of the rule | a theorem |
@@ -80,11 +82,11 @@ The free arrow is narrower and has less redundancy, and its sentence is one a ma
 | "is a lift" | the same entries at another cell | "is cocartesian", a property of an arrow alone |
 | In words | a lift with a universal property | the usual definition |
 
-**I would take this definition.** It is the known one, it is shorter, and the formula for σ on the sheet goes. The present entries are read off from it: α is the target of a, and ℓ, o, c are the components of s and β. So the proofs that use them stand once the translation (§2 of the notes) is read.
+**I would take this definition.** It is the known one, it is shorter, and the formula for σ on the sheet goes. The present entries are read off from it: α is the target of a, and ℓ, o, c are the components of s and β. So the proofs that use them stand. The translation is read: the two definitions agree in every dimension. The parameter (T, and t : W → T) should stand with the definition of "cocartesian" (N-1 there).
 
 **The rule.** The proposed (effective) says: over a pushout with a directed or an invertible cell c, there is a family that restricts to the given ones and whose transport along c is h. I would keep the present rule and use this sentence to explain it.
 - *The base.* The present rule has the cylinder A ⊗ I at →. The general lax pushout is a pseudo pushout of it, so the proposed base is redundant.
-- *The output.* The present rule gives a structure on a total object that the kernel can already write, and Inv of two maps. The proposed one returns an unknown object G with more data. The clause on transport is derived now (`descent-one-rule.md` §2).
+- *The output.* The present rule gives a structure on a total object that the kernel can already write, and Inv of two maps. The proposed one returns an unknown object G with more data. The clause on transport is derived now (`descent-one-rule.md` §2). The reading comes to the same view (N-3): the two rules prove each other, and maps out of G are direct only when G is displayed.
 
 The proposed sentence is the better introduction to §7, and the notes §4 give one row of pushouts that covers both types.
 
@@ -94,7 +96,6 @@ The proposed sentence is the better introduction to §7, and the notes §4 give 
 |---|---|
 | Reading of the comparison test and the pasting lemma | "Prove the whole kernel sound" |
 | Reading of the free arrow proof, and of the form in §2.1 | "Check the strict inner interchange proof" |
-| Reading of the descent note | "Verify the repaired inner interchange proof" |
 | The new definition of a family against the present Fib(X), in the places that use it | "Decide whether the kernel needs marks" |
 | Reading of `k-core-by-classifier.md` | to be named by the coordinator |
 | The sheet, chapters and condition files | this thread, after the readings |

@@ -363,15 +363,23 @@ Derived as terms from the entries of Fib(X), limits and (coh), at argument level
 ```
 Composites of fibrations (§2.4 there) are a sketch at one step, and are not listed.
 
+### Derived again with descent (read)
+
+Proved from (DESC), (DESC-maps), the telescope of §7 and INIT, at argument level, and read (`notes/reviews/lost-results-triage-check-first-half-2026-12-23.md`, `notes/reviews/lost-results-triage-check-2026-12-23.md`; the table is `notes/lost-results-triage.md` §2).
+- **Transport:** (tr-comp), (tr-ps), (tr-nat) in the base and along a change of base object, (tr-map) for maps and k-cells, tr on cells between cells, at both variances (`notes/lost-results-triage.md` §5).
+- **Homs of a suspension:** the transpose Y → Hom_{ΣY}(s, t) of the generating cell is invertible (`notes/descent-and-what-it-gives.md` §4.4). ΩS¹ ≃ ℤ (§4.1 there).
+- **Coproducts:** disjoint, and stable under pullback along any X → A ⊔ B, (U-⊔) (§§4.6, 4.11 there).
+- **Universality** when every index cell is labelled, in every dimension (§5 there; `notes/universality-new-kernel.md` §1). With unlabelled cells the comparison is a localisation, (U-lax), whose inputs (C2) and the collage lemma wait on a reading.
+- **h-levels:** (T-init) for initial models with operations K × ∏ⱼ [Aⱼ, X], K a `trunc n` groupoid, and for ℤ (§4.7 there); (O-pd) (§4.5 there); (O-init-g) and (O-colim) at k = 1 (`notes/lost-results-still-wanted.md` §1); (T-hom-pt) over the core (`notes/wanted-rows-derivations.md` §4); (EQ-pt) and (INV-pt) over the core (`notes/wanted-results.md` §2).
+- **Families:** (DESC-tr), Theorem 4 of `notes/wanted-rows-second-batch.md` §5.1.
+- **Gaps:** Lemma A1 at every position and the source clause with the groupoid on the right (`notes/groupoid-on-the-right.md`).
+
 ### Not derived (open, ledger S108)
 
-No rule or derivation may use these. Each wanted one is an open question in `notes/open-issues.md` (S108); `notes/lost-results-triage.md` sorts each lost entry as derived again, wanted and open, or not wanted.
-- **Tests at points:** (GLB), cells tested at points and arrows; (EQ-pt), equivalences tested at points; (INV-pt); Lemma GM; Theorem C (components at points). Over the core, (EQ-pt) is (E′), and (INV-pt) follows from it (§6, the full image). No wanted result needs the forms at a generic point ⊤ → W.
-- **Homs of a suspension.**
-- **Gaps:** the target clause, use_k at every gap for k ≥ 2.
-- **Transport and fibrations:** Lemmas D⁺, D⁻; (LOC-fib) and pushouts of fibrations. (Transport, (tr-cc), base change and DJ_L are derived again, above.)
-- **Descent:** descent for all maps, (DESC-tr), universal coproducts (U-⊔).
-- **h-levels:** (T-init), (T-hom-pt), (O-pd), (O-colim), (O-init-g).
+No rule or derivation may use these. Each wanted one is an open question in `notes/open-issues.md` (S108).
+- **Wanted, with proofs written and unread** (`notes/lost-results-still-wanted.md`): (O-colim) and (O-init-g) above k = 1; (LOC-fib) and pushouts of fibrations, computed fibre by fibre.
+- **Not wanted:** tests at a generic point ⊤ → W ((GLB), (EQ-pt), (INV-pt), Lemma GM, Theorem C); Lemmas D⁺, D⁻. Over the core, (EQ-pt) is (E′), and (INV-pt) follows from it (§6).
+- **Gaps:** the target clause, use_k at every gap for k ≥ 2 (S108 (d)).
 
 ### First and last structures (ch. 9 §9.3, `notes/ad-hoc-primitives.md` §2.3)
 

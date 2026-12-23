@@ -12,11 +12,11 @@ The chapter also has the h-levels, defined as data (§9.1), with their closure c
 
 | Construction | Obtained as | Status | Over L (§9.0) |
 |---|---|---|---|
-| Disjoint, universal coproducts (T-coprod) | formerly a theorem of DESC or DJ | **not derived**: it used DESC or the fibration types, removed 2026-12-23 (ledger S108) | — |
-| Effective quotients (EX) | formerly a theorem of DESC or DJ | **not derived**: it used DESC or the fibration types, removed 2026-12-23 (ledger S108) | — |
+| Disjoint, universal coproducts (T-coprod) | a theorem of (DESC) | **derived**, read (`notes/descent-and-what-it-gives.md` §§4.6, 4.11) | — |
+| Effective quotients (EX) | a theorem of (DESC) | **derived**, read, for any equivalence relation (`notes/descent-and-what-it-gives.md` §4.10) | — |
 | Lax colimits as Grothendieck constructions (G) | formerly a theorem of DESC or DJ | **not derived**: it used DESC or the fibration types, removed 2026-12-23 (ledger S108) | — |
 | G⁺ (object-labelled edges) | formerly a theorem of DESC or DJ | **not derived**: it used DESC or the fibration types, removed 2026-12-23 (ledger S108) | — |
-| Directed J (DJ) | formerly a theorem of DESC or DJ | **not derived**: it used DESC or the fibration types, removed 2026-12-23 (ledger S108) | — |
+| Directed J (DJ) | terms from the telescope Fib(X) | **derived**, read: (DJ-sec_L), (DJ-uni_L) (`kernel-summary.md` §11) | — |
 | Truncations ‖X‖_n | instance of INIT with the `trunc n` datum on the sort (`⋆^{≤n}` unfolded, §9.1) | proved, given INIT | same |
 | Free objects on graphs and object-labelled graphs (R-A, R-A⁺) | instances of INIT | proved | same |
 | ℕ, lists, finitary W-types | instances of INIT | proved | same |
@@ -53,8 +53,10 @@ Inside an object, interchange is an equation in both, as in 𝒦 (chapter 2).
 | 9.1 | T-hom | verbatim: Hom_C(a, b) is the pullback of the lax cotensor, a marked limit, so (M) applies at its legs | as stated (proof reads only the horn shapes of §6.2, shared by P and L, and (M)) |
 | 9.1 | T-unit, T-exp as closure of the data | native (S36, S51) | as stated |
 | 9.1 | T-hom⁻ at n = −1 | verbatim (T-hom⁻ already uses the lax cotensor) | paper only, sound in Cat_ω, as stated |
-| 9.1 | (O-colim), (O-pd), (O-init-g), T-init, (T-hom-pt), T-hom⁻ at n ≥ 1 | verbatim | **not derived**: it used DESC or the fibration types, removed 2026-12-23 (ledger S108) |
-| 9.1 | T-coprod | verbatim | **not derived**: it used DESC or the fibration types, removed 2026-12-23 (ledger S108) |
+| 9.1 | (O-pd), T-init, (O-colim) and (O-init-g) at k = 1, (T-hom-pt) over the core | from (DESC) and INIT | **derived**, read (`kernel-summary.md` §11, "Derived again with descent") |
+| 9.1 | (O-colim), (O-init-g) above k = 1 | verbatim | written, unread (`notes/lost-results-still-wanted.md` §1) |
+| 9.1 | T-hom⁻ at n ≥ 1 | verbatim | **not derived**: it used DESC or the fibration types, removed 2026-12-23 (ledger S108) |
+| 9.1 | T-coprod | from (DESC) | **derived**, read (`notes/descent-and-what-it-gives.md` §§4.6, 4.11) |
 | 9.1 | T-trunc | native (the carrier datum of ‖A‖_n) | as stated |
 | 9.1 | T-graph, T-loc | verbatim | **not derived**: it used DESC or the fibration types, removed 2026-12-23 (ledger S108) |
 | 9.3 | first and last structures, INIT, INIT-lax | native: lax cotensors, W ⊗ Dᵏ, strong morphisms; INIT-lax is marked-lax | as stated |
@@ -62,8 +64,8 @@ Inside an object, interchange is an equation in both, as in 𝒦 (chapter 2).
 | 9.3 | the span translation (Props. B.3, B.4) | **holds over L** (`notes/reviews/c5plus-gluing-fourth-reading-2026-12-22.md` §2). (HR) is proved for every coherence of L (`diagram-parametricity-r6`), and it uses SSC only as a theorem about ordinary CaTT terms in single homs. Relative coherence across objects, which fails in L (S37(e′)), is not used. The full image is an initial model, so it is covered; (img) and (cells) are operations | not needed for any rule (the rule of §9.3 is stated without it) |
 | 9.4 | families, sections, dependent elimination (AGS; Theorem 4.1 of the note) | verbatim, with marked (pseudo) cylinders, since θ and ρ are invertible | as stated |
 | 9.5 | ℤ := μ(X, z, s inv); ‖X‖_n; quotient sets | native (INIT) | as stated |
-| 9.5 | ℤ ≃ Hom(x, x) in the localised loop | verbatim | **not derived**: it used DESC or the fibration types, removed 2026-12-23 (ledger S108) |
-| 9.5 | EX | verbatim | **not derived**: it used DESC or the fibration types, removed 2026-12-23 (ledger S108) |
+| 9.5 | ℤ ≃ Hom(x, x) in the localised loop | from (DESC) by encode–decode | **derived**, read (`notes/descent-and-what-it-gives.md` §4.1) |
+| 9.5 | EX | from (DESC) | **derived**, read (`notes/descent-and-what-it-gives.md` §4.10) |
 | 9.6 | (unit), (×-out), the lemmas for `mix`, F8 derived | native: rows of chapter 8's biclosed kernel, stated over L; "under P, F8 is derived the same way" | as stated |
 | 9.7 | object-indexed colimits (lax colimit as total space, pseudo colimit as localisation, Kan extensions, sequential colimits) | verbatim | **not derived**: it used DESC or the fibration types, removed 2026-12-23 (ledger S108) |
 | 9.7 | R-U, R-cot⁺ over a set base | verbatim | **not derived**: it used DESC or the fibration types, removed 2026-12-23 (ledger S108) |
@@ -111,7 +113,7 @@ Introduction and closure rules. They are of three kinds (ledger S49(h), `notes/v
 - **one principle for every atom.** (T-var) and (O-init) read declared data; every clause below is a library definition of a datum, applied by the elaborator and checked by the kernel as a term (chapter 3, §3.2; ledger S90(o)). (T-cum) and the other entailments are inclusions of locality classes. (T-lim) is one clause for every atom and for every marking. For `trunc n` and `grpd_k` it is also one proof: each is the kill or invert mark of a contextual condition stable under the cone-entry operations, and the transfor entry lemma closes every such mark under genuine lax limits (`notes/vestigial-review.md` §8.2);
 - **closure lemmas of particular data:** (T-unit), (T-hom), (T-hom⁻) at n = −1. These are library definitions of data (chapter 3, §3.2); none is primitive. Read `trunc n` and `grpd_k` as locality for a generator table. Then (T-hom), (T-hom⁻) (with exactly its stated exceptions), (T-lim) at these atoms and the ⊤ half of (T-unit) are its finitary introduction rules, all justified by one argument (`notes/grpd-locality.md` §5.2; Agda `Locality/HomClauses.agda`, relative to the locality definition read as an iff; ledger S51(b)). With the witnessed intros (GRPD-intro) and (TRUNC-intro) (chapter 3, §3.9), (T-unit) at ⊤, (T-lim), (T-hom), (T-hom⁻) and left (T-exp) are admissible (sketch), and are kept as syntax-directed shortcuts. Without those intros they are not derivable (the n-truncated-groupoid reading below refutes (T-hom⁻)). (T-exp), both residuals: `B trunc n ⟹ A\B trunc n, B/A trunc n` and the same for `grpd_k`, is a lemma of this kind too. Its datum comes from (GRPD-intro) and (TRUNC-intro), whose premises are the uses use_k and (T-fill) at A\B and B/A, derived below (F8; the right residual via the any-gap reading of chapter 8, §8.1). (T-lim), and a substitution into a variable with the datum, need the datum itself. Its soundness is the same closure argument (`notes/vestigial-review.md` §10). Each is a theorem about one class, not about all of them. Truncation is not closed under colimits, for example (the circle is a colimit of points), so no general colimit or INIT clause exists;
 - **derived:** (T-trunc), below.
-- **not derived since the removal of the fibration types (ledger S108):** (O-colim) at k ≥ 2 (k = 1: chapter 6, §6.9), (O-pd), (O-init-g), (T-hom-pt), (T-init), (T-hom⁻) at n ≥ 1, (T-coprod), (T-graph), (T-loc). Their derivations used descent, transport, (EQ-pt) or the k-cores. Their statements are kept in `notes/rule-replacements.md`, `notes/truncation-of-initial-models.md` and `git show ace1cb4a:spec/09-ordinary-math.md`; they are open questions in the ledger.
+- **derived again from (DESC) and INIT, and read (ledger S108):** (O-pd), (T-init) for initial models with operations K × ∏ⱼ [Aⱼ, X] and for ℤ, (O-colim) and (O-init-g) at k = 1, (T-hom-pt) over the core, (T-coprod) (`kernel-summary.md` §11, "Derived again with descent"). **Written, unread:** (O-colim) and (O-init-g) above k = 1 (`notes/lost-results-still-wanted.md` §1). **Not derived:** (T-hom⁻) at n ≥ 1, (T-graph), (T-loc). Their former statements are in `notes/rule-replacements.md`, `notes/truncation-of-initial-models.md` and `git show ace1cb4a:spec/09-ordinary-math.md`.
 ```
 (T-var)    declarations may carry a truncation  C : ⋆^{≤n};  substitutions must certify it
 (T-cum)    C trunc n  ⟹  C trunc (n+1)

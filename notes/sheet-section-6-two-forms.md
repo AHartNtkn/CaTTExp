@@ -6,9 +6,9 @@
 
 ## 6. Objects with a universal property
 
-### Expressions and terms over sorts
+### Expressions over sorts
 
-Let Δ be a context over Γ that contains sorts X : ⋆. A **`lim` expression** over Δ is an object over Γ, a sort, ⊤, a limit of `lim` expressions, or a cotensor A\F, F/A, A\ᵐF of a `lim` expression F by an object A over Γ. A term over Δ is **covariant** if every object that occurs in it is a `lim` expression or an initial model over Γ.
+Let Δ be a context over Γ that contains sorts X : ⋆. A **`lim` expression** over Δ is an object over Γ, a sort, ⊤, a limit of `lim` expressions, or a cotensor A\F, F/A, A\ᵐF of a `lim` expression F by an object A over Γ. **Condition on signatures:** every object that occurs in a source, a target or a boundary of an entry, or in a term inside one of these, is a `lim` expression over the earlier entries.
 
 ### Limits
 
@@ -37,17 +37,15 @@ When Δ′ has only the operation that makes S(W) one of W, (A, W, B), A × W, A
 A **signature** Δ over Γ is a context that extends Γ by entries, given together with a **base model** t of Δ over Γ:
 ```
 X : ⋆,   p : X → B                             a sort over an object B of Γ;  t_X := B.  Unbased if B = ⊤
-d : (S₁, …, Sₙ ▸ T)      n ≥ 0                 an operation;  Sᵢ, T `lim` expressions over the earlier entries
-r : u → v,   r : u ≡ v                         a cell, u and v parallel covariant terms over the earlier entries, between multimaps (S₁, …, Sₙ ▸ T)
+d : (S₁, …, Sₙ ▸ T)      n ≥ 0                 an operation
+r : u → v,   r : u ≡ v                         a cell, u and v parallel, between multimaps (S₁, …, Sₙ ▸ T)
 ```
-The arrows and cells inside a `lim` expression are covariant terms too.
-
 Each operation and each cell comes with its value in t, a term t_d or t_r over Γ of the same type with t substituted, and with a cell that compares the two: d° : d ; T(!) ≡ S(!) ; t_d, and r° the same one level up. ! is the map from the sorts to their bases, with the cells d°, r°. When T[t] is ⊤, both are left out, so a signature with unbased sorts and no object over Γ in a target has none.
 
 A **model** of Δ on carriers A is a substitution σ : Δ[A/X]. A **model morphism** h : σ → τ has a map h_X for each sort, a cell h_d : σ_d ; T(h) ≡ (S₁(h), …, Sₙ(h)) ; τ_d for each operation, and for each cell r a cell of type ≡ between σ_r and τ_r, moved along the earlier ones. Here
 
 - T(h) is the action of the expression T: h_X at a sort, 1 at an object over Γ, composition with F(h) at a cotensor, and at a limit Λ of the cone with the legs e_i ; T_i(h) and the cells r ▹ K(h);
-- r ▹ K(h) is moved to the ends that the cone asks for by the cells ν_s(h) : s[σ] ; K(h) ≡ S(h) ; s[τ], for the covariant terms s in its ends. ν_s(h) is defined by recursion on s: it is h_d at an operation, the action at a leg, and it comes from the uniqueness of a limit at Λ and of an initial model at rec.
+- r ▹ K(h) is moved to the ends that the cone asks for by the cells ν_s(h) : s[σ] ; K(h) ≡ S(h) ; s[τ], for the terms s in its ends. ν_s(h) is defined by recursion on s: it is h_d at an operation, the action at a leg, and it comes from the uniqueness of a limit at Λ and of an initial model at rec. By the condition on signatures h acts on every object that s passes through.
 
 A cell of type ≡ between model morphisms is a cell for each sort, and for each operation and cell of Δ one of type ≡ one level up.
 
@@ -111,16 +109,18 @@ On a sort of a signature it is written as entries: s : P_{n+2}(X) → C_mX with 
 | premises over a variable model | yes, in (intro), (β), (uniq) | none |
 | cone rule | a rule | derived from the uniqueness of initial models |
 | β at open terms: every term over Δ is natural in models | a rule | **not available** |
-| naturality of the terms inside a signature, which the type of a model morphism needs | for every term, derived (`brep-without-higher-cells.md` §6, Lemma N) | for covariant terms, by recursion. This is the condition *covariant* above |
+| naturality of the terms inside a signature, which the type of a model morphism needs | for every term, derived (`brep-without-higher-cells.md` §6, Lemma N) | for terms that meet the condition on signatures, by recursion |
 | one schema | yes | two of the same form |
 
-**The one cost.** Lemma N uses β at an open term, so it is lost with the binder. The type of a model morphism needs ν_s(h) for each term s in a boundary or in a limit inside Δ. For an arbitrary s, for instance one that passes through X\X, h does not act on the objects in between, and there is no recursion. So the terms must be covariant. The condition is syntactic. It is the condition that sources and targets already have, now asked of the terms as well.
+**The one cost.** Lemma N (checked, `reviews/lemma-n-check-2026-12-23.md`) uses β at an open term, so it is lost with the binder. The type of a model morphism needs ν_s(h) for each term s in a boundary or in a limit inside Δ. For an arbitrary s, for instance one that passes through X\X, h does not act on the objects in between, and there is no recursion. So the condition on signatures covers the terms too. It is syntactic, and sources and targets have it already.
 
-*Do the signatures in use meet it?* The boundaries in the spec are composites of operations, legs, tuples and terms over Γ: ℕ, lists, trees, ℤ, truncations, colimits, free objects, ⊗, |W|, localisations, and Img, whose comparison c is Λ of legs and p. All are covariant. An initial model over Δ as an object in between, μΔ′(X), is not allowed above. It could be, since h acts on it by rec, and the uses found so far are flattened (`brep-without-higher-cells.md` §4).
+**What the kernel computes.** The cells ν_s(h) are part of the program that types a model morphism. They are terms built from the rules, so they are checked like any other, and most mistakes in the program give an ill-typed term. A mistake could still give another cell of the right type, which would change what a model morphism is. So the recursion belongs to the trusted base (sheet §10), where it takes the place of the program for cone shapes.
+
+*Do the signatures in use meet it?* The boundaries in the spec are composites of operations, legs, tuples and terms over Γ: ℕ, lists, trees, ℤ, truncations, colimits, free objects, ⊗, |W|, localisations, and Img, whose comparison c is Λ of legs and p. All meet it. An initial model over Δ as an object in between, μΔ′(X), is not allowed above. It could be, since h acts on it by rec, and the uses found so far are flattened (`brep-without-higher-cells.md` §4).
 
 ## To be checked
 
-1. ν_s(h) by recursion at every former: at a coherence, at Λ, at rec out of an initial model over Γ into a `lim` expression, and at a planar composite; that its cells for equal ends agree, so that it is defined on cells of every dimension.
+1. ν_s(h) by recursion at every former: at a coherence, at Λ, at rec out of an initial model over Γ into a `lim` expression, and at a planar composite; that its cells for equal ends agree, so that it is defined on cells of every dimension. Also that T(f) ; T(h) ≡ T(f ; h), by the induction on levels of `brep-without-higher-cells.md` §6, which does not use the binder.
 2. *Cells of every dimension* for limits: `brep-without-higher-cells.md` §2 with nothing bound, so Step 0's argument is enough.
 3. *Cells between maps out of μΔ.* A loop of model morphisms at h : η → σ is a model morphism from η to a model on [⟦Sⁿ⟧, A], for Sⁿ the free n-loop of type ≡. For a sort over B the carrier is the part of it over the constant loops of B. Uniqueness then makes the loop trivial, as in Step 1 there. So the space of model morphisms η → σ is contractible. For *directed* cells the model on [⟦Dᵏ⟧, A] exists only under (PW) (spec §9.3), in both versions.
 4. That (init) with a cell h ≡ h′ of model morphisms, and no further law, is enough. By 3 it is.

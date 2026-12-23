@@ -149,7 +149,7 @@ Now take B := A, so that C = 0 and |Span(0)| = ⊤. Then (1) says that **|Span(A
 
 ## 4a. Waldhausen categories
 
-*2026-12-23. **Read** (`reviews/waldhausen-additivity-check-2026-12-23.md`): it holds, with the hypotheses of Theorem 13 corrected by the reader (W-3, W-4). Also added by the reader: Corollary 10a (W-1), the cofibrations of S_n C and S_n(F) (W-2), and Lemma N (P-2). Corollary 10a and Lemma N are unread.*
+*2026-12-23. **Read** (`reviews/waldhausen-additivity-check-2026-12-23.md`): it holds, with the hypotheses of Theorem 13 corrected by the reader (W-3, W-4). Also added by the reader: Corollary 10a (W-1), the cofibrations of S_n C and S_n(F) (W-2), and Lemma N (P-2). Corollary 10a and Lemma N are read too, and hold (`reviews/waldhausen-additions-reading-2026-12-23.md`).*
 
 **Setting.** C is an (∞,1)-category with a zero object and a class of arrows, the *cofibrations*, written ↣. They contain the equivalences and all 0 → x, are closed under composition, and have pushouts along every arrow, which are cofibrations again. Every category with finite colimits and a zero object is an example, with all arrows as cofibrations. **S_n C** is the category of the diagrams a on the pairs i ≤ j in [n] with a_{ii} = 0, a_{ij} ↣ a_{ik}, and a_{jk} the quotient of a_{ik} by a_{ij}. Restriction along maps of Δ makes the cores Core(S_n C) a contravariant family of groupoids over Δ, written S_•C. For such a family X let |X| be its realisation, the free groupoid on the total object of the covariant form. Put **K(C) := Ω|S_•C|**.
 
@@ -221,7 +221,7 @@ Let W_n S_m C be the chains of n arrows of S_m C that are in W at each place.
 *Proof.* For x in D_n define a family E_x over M × [n] by its simplices. Over a chain z₀ → … → z_k and i₀ ≤ … ≤ i_k a simplex is a diagram w on P_k over the restriction of x to the i's, with an arrow w₀₀ → z₀, such that w₀₀ → x is vertical, each w_{ab} is w_{aa} ×_{x_{aa}} x_{ab}, and each w_{ab} → w_{bb} is invertible.
 - *A simplex is determined by its vertex 0.* These conditions give w_{0b} = w₀₀ ×_{x₀₀} x_{0b} and w_{ab} ≅ w_{0b}. Such a w exists: w_{0a} ×_{x_{aa}} x_{ab} is w₀₀ ×_{x₀₀} x_{0b}, as the squares of x are cartesian. So E_x is a covariant family of groupoids over M × [n].
 - Its fibre at (z, i) is M/ᵛ(z, x_{ii}), and along i ≤ j it is s ∘ – for the span x_{ii} ← x_{ij} → x_{jj}. So E_x is a functor [n] → L with objects g x_{ii} and arrows in S, that is, [n] → L_S. (The part in Tᵒᵖ is that under x.)
-- This is natural in x and n, so D_• → nerve of N is a map of simplicial groupoids. It is an equivalence at n = 0 and 1, by the definition of L_S. Both sides satisfy the Segal condition, D_• because the other x_{ij} are iterated pullbacks. So it is an equivalence. ∎
+- This is natural in x and n, so D_• → nerve of N is a map of simplicial groupoids. It is an equivalence at n = 1 by the definition of L_S. At n = 0 it is j : Core(M) → Core(L_S), which merely hits every object and is monic, since g is (step 5 of Theorem 1b). Both sides satisfy the Segal condition, D_• because the other x_{ij} are iterated pullbacks. So it is an equivalence. ∎
 
 > **Proposition 14 (the two constructions agree).** For a stable C, |S_•C| ≃ |Span(C)|.
 
@@ -229,7 +229,7 @@ Let W_n S_m C be the chains of n arrows of S_m C that are in W at each place.
 1. For every simplicial groupoid X let X^e_n be X at [n]ᵒᵖ ⋆ [n]. The map X^e → X from [n] ⊂ [n]ᵒᵖ ⋆ [n] is an equivalence after |–|. Both sides preserve colimits in X, so take X = Δ[m]. Then X^e is the nerve of the poset of the pairs i ≤ j in [m], and this has the extreme element (0, m). So both sides are ⊤.
 2. Write n′ < … < 0′ < 0 < … < n for [n]ᵒᵖ ⋆ [n]. For a in S_{2n+1} C put x_{ij} := a_{j′i} for i ≤ j. For n = 1 this is the span a_{0′0} ← a_{1′0} → a_{1′1}. In general it is a chain of n spans with its composites, since the squares of a are bicartesian. This is natural in n. It is an equivalence, since a is determined by its first row, which can be read off from x: a_{n′i} = x_{in}, and a_{n′j′} is the fibre F_j of x_{0n} → x_{0j}. Every x arises: for the first row F_n = 0 → … → F_0 → x_{0n} → … → x_{nn} the quotient of x_{in} by F_j is x_{ij}, since the square of x_{0n}, x_{in}, x_{0j}, x_{ij} is cartesian. So (S_•C)^e is the nerve of Span(C) (Lemma N), whose realisation is |Span(C)|. ∎
 
-**What is left.** Nothing in this row, but the reading of Corollary 10a and Lemma N.
+**What is left.** Nothing in this row.
 
 ## 5. To be read
 
@@ -239,4 +239,4 @@ Let W_n S_m C be the chains of n arrows of S_m C that are in W at each place.
 
 1 to 3 are read. §1a and §4 are read too (`reviews/k-theory-span-families-and-localisation-reading-2026-12-23.md`), with repairs A-1 to A-4. The repairs are made. Step 5 of Theorem 1b is read again and holds (`reviews/mates-with-modifications-and-span-fibres-check-2026-12-23.md`).
 
-§4a is read (`reviews/waldhausen-additivity-check-2026-12-23.md`). To be read there: Corollary 10a and Lemma N, which the reader added.
+§4a is read (`reviews/waldhausen-additivity-check-2026-12-23.md`). Corollary 10a and Lemma N, which the reader added, are read in `reviews/waldhausen-additions-reading-2026-12-23.md`.

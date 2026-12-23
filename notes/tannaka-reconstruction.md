@@ -1,20 +1,20 @@
 # Tannaka reconstruction
 
-*2026-12-23, ledger S125 item H, row E22. Thread "Check the strict inner interchange proof". Argument level, by hand, **unread**. No new rule.*
+*2026-12-23, ledger S125 item H, row E22. Thread "Check the strict inner interchange proof". Argument level, by hand. **Read, and it holds** (`reviews/tannaka-reconstruction-check-2026-12-23.md`, with T-1 to T-3 written in). The review has a second proof, without excluded middle (§4 there), which is unread. No new rule.*
 
 ## 0. Outcome
 
-k is a field, Vec the category of finite dimensional vector spaces over k, M an abelian k-linear category (its homs are sets) and ω : M → Vec an exact faithful k-linear functor.
+k is a field in which every element is 0 or invertible (T-3), Vec the category of finite dimensional vector spaces over k, M an abelian k-linear category (its homs are sets) and ω : M → Vec an exact faithful k-linear functor.
 
 > **Theorem 1.** There is a coalgebra L such that ω factors through an equivalence M ≃ Comod(L), the finite dimensional comodules of L. For every vector space W, linear maps L → W are the natural maps ω → ω ⊗ W. So L is the coend of ω\* ⊗ ω.
 
 > **Corollary 2.** If M is symmetric monoidal and ω a symmetric monoidal functor, L is a commutative bialgebra and the equivalence is monoidal. If M has duals, L is a Hopf algebra. So M is the category of representations of the affine group Spec L.
 
-*Classical logic.* As in the usual theorem, a subspace of a finite dimensional space has to have a dimension. This is excluded middle for the propositions about M, ω and k that occur, and it is taken as a hypothesis on the data. It is used in one place only, to have P_X in §1. With "P_X exists" as the hypothesis the rest is constructive, apart from the choice of a finite presentation.
+*Classical logic.* As in the usual theorem, a subspace of a finite dimensional space has to have a dimension. This is excluded middle for the propositions about M, ω and k that occur, and it is taken as a hypothesis on the data. It is used in one place only, to have P_X in §1. With "P_X exists" as the hypothesis the rest is constructive. **The theorem holds without it** (`reviews/tannaka-reconstruction-check-2026-12-23.md` §4, unread): there P_X is replaced by the same object for finitely many objects and arrows at a time, which is one kernel.
 
-*No universe is used:* M is a given object, and L is a first structure made from it. Vec is the category of the fibres of the family k^n over ℕ (`directed-classifier.md`).
+*No universe is used:* M is a given object, and L is a first structure made from it. Vec is the category with objects ℕ and matrices as homs, by Theorem 6 of `literature-rows-written-out.md` (T-2. The classifier of the sets kⁿ has all functions as arrows).
 
-*Literature.* The theorem is classical (Saavedra Rivano; Deligne and Milne, *Tannakian categories*; Joyal and Street). The object P_X of §1 is the one of Deligne and Milne, recalled from memory and not looked up.
+*Literature.* The theorem is classical (Saavedra Rivano; Deligne and Milne, *Tannakian categories*; Joyal and Street). The object P_X of §1 is the one of Deligne and Milne ([text](https://www.jmilne.org/math/xnotes/tc.pdf), Lemma 2.12), compared in the review.
 
 ## 1. One object at a time
 
@@ -26,7 +26,7 @@ For X in M let ⟨X⟩ be the full sub-category of the subquotients of the X^n. 
 
 > **Lemma 3.** For Z in ⟨X⟩ the map Hom(P_X, Z) → ω(Z), f ↦ ω(f)(1), is an isomorphism.
 
-*Proof.* A_X acts on ω(Z) for every Z in ⟨X⟩, naturally, by its definition. On ω(P_X) = A_X the action is multiplication on the left.
+*Proof.* A_X acts on ω(Z) for every Z in ⟨X⟩, naturally: for f : Y/Y′ → W/W′ with Y ⊂ X^n and W ⊂ X^m, the pairs (y, w) with f[y] = [w] are a subobject of X^{n+m}, so A_X keeps it. For f = 1 this says that the action does not depend on how Z is written (T-1). On ω(P_X) = A_X the action is multiplication on the left.
 - *Injective.* ω(f)(a) = a · ω(f)(1). So if ω(f)(1) = 0, then ω(f) = 0 and f = 0.
 - *Surjective.* For Z = X^n and z in ω(X)^n, evaluation at z is a map ω(X)\* ⊗ X → X^n, and on P_X it sends 1 to z. For Z = Y ⊂ X^n and z in ω(Y), the same map sends a to a z, which is in ω(Y). So it factors through Y. For a quotient of Y, lift z to ω(Y). ∎
 
@@ -61,4 +61,4 @@ Let **L := colim A_X\*** over this preorder, a first structure. The A_X\* are co
 
 ## 4. To be read
 
-Lemma 3, Lemma 5 and the use of finite dimension in §2.
+`reviews/tannaka-reconstruction-check-2026-12-23.md` §4, the proof without excluded middle, by this note's author. If it holds, it should replace §§1 and 2.

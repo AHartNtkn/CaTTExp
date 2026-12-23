@@ -18,11 +18,11 @@
 
 The uses in §§4.1, 4.7, 4.8 and 4.10 of `descent-and-what-it-gives.md` meet them. There is no circle: Core is defined and shown to be a groupoid before, from |W| alone. It is Proposition A of `lost-results-still-wanted.md` at k = 0.
 
-**(DESC-univ): right, and it no longer waits for anything.**
+**(DESC-univ): right, and with every cell labelled it waits for nothing.**
 - *Lemma U* (`descent-and-what-it-gives.md` §5): every step holds. Step 5's σ is of type ≡ because a map of fibrations over the cylinder preserves transport. Step 6 uses only that the equivalence is given by restriction. For coproducts it needs Fib(∅) ≃ ⊤, which is Lemma I of `descent-finite-colimits.md`. It is the same argument as (U1), which was read before.
 - *Every cell labelled, any dimension.* The triage and `descent-finite-colimits.md` §3 (F8) stop at dimension 1, because γX ⊗ ⟦J²⟧ is a lax pushout. But when every cell is labelled the boundary of a cell is labelled too. So the attaching map factors through γX × (∂Dᵈ)_inv, and the step is the pseudo pushout along γX × (∂Dᵈ)_inv → γX, since the invertible globe is contractible. A fibration over γX pulls back to it, so Lemma U applies at each step. This is U-4 of `reviews/u1-and-effective-quotients-check-2026-12-23.md`. F8 is right only when a labelled cell has an unlabelled one in its boundary.
-- *Some cells unlabelled.* The comparison is not invertible. It is a localisation, (U-lax) of `universality-new-kernel.md` §5, checked. (COLL′), which the row waits for, is derived and checked too.
-- So the row is: derived and read, with the corrected statement at unlabelled cells.
+- *Some cells unlabelled.* The comparison is not invertible. It is a localisation, (U-lax) of `universality-new-kernel.md` §5. Its statement is checked, and its inputs (C2) and the collage lemma §5.1 wait on a reading ("Extend classifiers and fibration colimits"). (COLL′) is derived and checked.
+- So the row is derived and read when every cell is labelled. At unlabelled cells it has the corrected statement, and part of its proof is unread.
 
 **DESC-tr: right, and wanted.** The cited proof is archived and superseded. The live one is Theorem 4 of `wanted-rows-second-batch.md` §5.1, by classifiers, and it is checked. It covers families of n-categories with all maps and cells. "Not needed by a wanted result" is wrong: "a family of n-categories over a groupoid X is one over its (n+1)-truncation" is a row of `wanted-results.md`, and connected coverings and Freudenthal use it.
 

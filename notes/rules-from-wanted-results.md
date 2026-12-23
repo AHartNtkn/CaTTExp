@@ -47,7 +47,7 @@
 
 ## 2. Outcome of the comparison
 
-*Compared with `spec/kernel-summary.md` on main at 74df37ce8, and with the planned §6 in `sheet-section-6-draft.md`. "Planned" means that another thread already has the change in hand. "New" means that I did not find it proposed in the notes.*
+*Compared with `spec/kernel-summary.md` on main at 74df37ce8, and with the planned §6 in `archive/sheet-section-6-draft.md`. "Planned" means that another thread already has the change in hand. "New" means that I did not find it proposed in the notes.*
 
 **Anthony's suspicion is right.** Most of what my set does not have was added so that some other rule could be stated or proved. About half of it is already planned to go. The comparison adds these, all unchecked:
 

@@ -112,13 +112,17 @@ The cartesian statement is the total dual, and it needs both variances of (DESC-
 
 > Let F → S ⊗ I be a fibration, glued by (DESC-lax) from (F₀, F₁, h). Then its total object is the collage of h over S ⊗ I: the pseudo pushout ((S ⊗ I) ×_S F₀) ⊔_{F₀-over-1} F₁, along h.
 
-*Proof, through (COLL′).*
-- Both objects are objects T, T′ over I, through S ⊗ I → I.
-- *Ends.* Over 0 both are F₀; over 1 both are F₁, by the restriction clause of (DESC-lax) and by construction.
-- *Crossings.* H_T(f, y) is a crossing c of S ⊗ I from pf to py together with an arrow of F over c. By N3 such an arrow is an arrow c_! f → y in F₁. Here c_! is transport along c, which by (DESC-lax) is h followed by transport in F₁ along the S-part of c. The crossings of S ⊗ I are [I, S] ×_{t,S,s} [I, S] (K's (3)).
-  - For T′ the same computation holds: its crossings are those of S ⊗ I, together with an arrow from h of the S-transported point.
-  - So H_T ≃ H_{T′} over L × R.
-- (COLL′) gives T ≃ K(H_T) ≃ K(H_{T′}) ≃ T′, over S ⊗ I. ∎
+*Proof, through (COLL′).* Checked in `reviews/u-lax-check-2026-12-23.md` §6; its S-1 to S-3 are applied here.
+- *The comparison map first (S-1).* Level 1 of (DESC-lax) gives a map (S ⊗ I) ×_S F₀ → F over S ⊗ I: the identity at the end 0, h at the end 1, and σ = refl. Together with F₁ → F, and the pushout property, this gives κ : T′ → T over S ⊗ I, hence over I. Building κ first means the actions on crossings match automatically, which a separate comparison of H_T with H_{T′} would also have to show.
+- *Ends.* Over 0 and over 1, κ is the identity of F₀ and of F₁, by the restriction clause of (DESC-lax).
+- *Crossings.* A crossing of S ⊗ I factors as c = (b, 1) ∘ (m ⊗ i) ∘ (a, 0) (K's (3)). Transport along it is b_! ∘ h ∘ a_! (S-2). The point where c crosses matters, because h does not commute with transport. By N3, an arrow of F over c from f to y is an arrow b_! h a_! f → y in F₁, so H_T(f, y) is that hom family over the crossings.
+- *The same for T′ (S-3).* The inputs are:
+  - the end fibres over I preserve pushouts (`groupoid-on-the-right.md`);
+  - the homs of a pushout along a cosieve, by (coll), which is a lemma of (DESC-lax);
+  - N3 for the pulled-back fibration (S ⊗ I) ×_S F₀;
+  - the co-Yoneda reduction along the 1-end, which moves the crossing point to give b_! h a_!.
+  Then κ induces H_{T′} ≃ H_T.
+- So κ is fully faithful on crossings and the identity on the ends. (COLL′) gives T′ ≃ K(H_{T′}) ≃ K(H_T) ≃ T, and the composite is κ. ∎
 
 *Inputs:* (COLL′) (N2, `collage-equivalence-new-kernel.md`), N3, (DESC-lax) and K's (3). This settles the item "the collage as total space at →" of `descent-and-what-it-gives.md` §7, modulo a check.
 

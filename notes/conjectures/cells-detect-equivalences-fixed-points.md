@@ -36,5 +36,5 @@ In Cat_ω, (b) is the correspondence between lax natural transformations and arb
 
 1. **Main question.** Let 𝒱 be a fixed point with a Gray structure (a), (b). Do cells detect equivalences in 𝒱? Give a proof or a counterexample.
 2. The same with (a) only.
-3. Does the fixed point of section 2, or an enlargement of it, have a structure (a)? In Cat_ω the object ΣA ⊗ I is an explicit iterated pushout built from ΣA, I and the suspension of the cylinder on A. So G ⊗ I would have to be an object Q that solves the corresponding equation with G ≃ ΣG. One may try to add such objects in the way G was added.
+3. Does the fixed point of section 2, or an enlargement of it, have a structure (a)? In Cat_ω the object ΣA ⊗ I is an explicit iterated pushout built from ΣA, I and the suspension of the cylinder on A. So G ⊗ I would have to be an object Q that solves the corresponding equation with G ≃ ΣG. One may try to add such objects in the way G was added. For this it would be enough to have a Gray tensor product on 𝒱-Cat, functorial in 𝒱, for every presentable 𝒱 with a product, a tensor ⊗ and a monoidal functor from Cat_ω. Its value on ΣA and ΣB would be built from A, B, ×, ⊗ and I. Then one could start from the free such 𝒱₀ on one object g and iterate g ↦ Σg, as in section 2. Does such a tensor exist?
 4. *Fallback.* Please check section 2, or correct it.

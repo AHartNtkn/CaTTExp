@@ -1,70 +1,85 @@
-(* Examples for Core/StructuresGrpd.v, in the kernel's table (Core/Kernel.v),
-   whose structure rows are grpd_rows. The
-   example is the core Core(Y) := last(W groupoid; e : W → Y). *)
+(* Examples for Core/StructuresGrpd.v, in the kernel's table (Core/Kernel.v).
+   The main example is the core Core(Y) := last(W; e : W → Y; the grpd_1 datum of W),
+   with the datum displayed as entries of the signature. *)
 From Stdlib Require Import Arith.PeanoNat Bool.Bool Lists.List.
-From CaTTExp Require Import Core.Syntax Core.Typing Core.Contract Core.Side Core.Cells Core.Brep Core.StructureNames Core.Structures Core.Desc Core.Kernel Core.StructuresGrpd.
+From CaTTExp Require Import Core.Syntax Core.Typing Core.Contract Core.Side Core.Cells Core.Brep Core.StructureNames Core.Structures Core.Kernel Core.CarrierData Core.StructuresGrpd.
 Import ListNotations.
 
 Abbreviation name := (head Empty_set).
+Abbreviation st_ := (@structure Empty_set).
+Abbreviation rl_ := (@rule Empty_set).
 Definition T : table name := bare_kernel.
 Definition rows := term_rows name T.
 Definition checks (G : Ctx name) t A := Typing.checks name T 60 G t A.
 Definition ctx_ok (G : Ctx name) := check_ctx name T (check_premises name T 60) G.
-
-Abbreviation st_ := (@structure Empty_set).
-Abbreviation rl_ := (@rule Empty_set).
 Definition ctx (As : list (Ty name)) := fold_left (@extend name) As empty.
 Definition ar (x y : nat) : Ty name := arr star (var x) (var y).
-(* (Y; W; e : W → Y), W labelled *)
+
+(* (Y; W; e : W → Y), then W's grpd_1 datum at levels 3, 4 *)
 Definition Ec := ctx [star; star; ar 1 0].
-Definition grp : labels := [(1, inv)].
-Definition hd k i ls s : Tm name := former (structure (mk_st k false 1 i)) (d_ctx Ec ls d_nil) s.
+Definition Eg := with_data Ec [(1, grpd1 st_ rl_)].
+Definition hd k i E s : Tm name := former (structure (mk_st k false 1 i)) (d_ctx E [] d_nil) s.
 Definition Y1 := ctx [star].
-Definition Core := hd s_form 1 grp (ids 1).
-Definition iota := hd s_gen 2 grp (ids 1).
-Definition cC := hd s_gen 3 grp (ids 1).
-Definition rC := hd s_gen 4 grp (ids 1).
-Definition c1 X := cot st_ X.
+Definition Core := hd s_form 1 Eg (ids 1).
+Definition iota := hd s_gen 2 Eg (ids 1).
+Definition cC := hd s_gen 3 Eg (ids 1).
+Definition rC := hd s_gen 4 Eg (ids 1).
+Definition gsub := sub_extend (sub_extend (sub_extend (ids 1) Core) iota) cC.
+Example data_found : data_start st_ rl_ (same_head (fun a : Empty_set => match a with end)) 1 Eg = 3.
+Proof. vm_compute. reflexivity. Qed.
 Example core_formed : checks Y1 Core star = true. Proof. vm_compute. reflexivity. Qed.
 Example iota_typed : checks Y1 iota (arr star Core (var 0)) = true. Proof. vm_compute. reflexivity. Qed.
 (* The core's own datum: c : a ≡ b and r : |c| ≡ u at C₁(Core) *)
 Example core_datum_c : checks Y1 cC (datum_c st_ Core) = true. Proof. vm_compute. reflexivity. Qed.
-Example core_datum_r : checks Y1 rC (subst_ty (datum_r st_ rl_ Core 3) (sub_extend (sub_extend (sub_extend (ids 1) Core) iota) cC)) = true.
+Example core_datum_r : checks Y1 rC (subst_ty (datum_r st_ rl_ (var 1) 3) gsub) = true.
 Proof. vm_compute. reflexivity. Qed.
 Lemma core_datum_wf : ok_tm name T Y1 cC (datum_c st_ Core).
 Proof. exact (snd (checks_sound _ _ 60 _ _ _ core_datum_c)). Qed.
 
-(* Factor: a groupoid W with e : W → Y and its datum gives W → Core(Y), and e ≡ [σ] ; ι *)
-Definition Ec' := with_datum st_ rl_ Ec [1].
-Example datum_context_ok : ctx_ok Ec' = true. Proof. vm_compute. reflexivity. Qed.
-Definition lift := hd s_lift 1 grp (ids 5).
-Example lift_typed : checks Ec' lift (arr star (var 1) Core) = true. Proof. vm_compute. reflexivity. Qed.
-Example lift_cell : checks Ec' (hd s_lift_cell 2 grp (ids 5))
+(* Factor: a groupoid W with e : W → Y gives W → Core(Y), and e ≡ [σ] ; ι *)
+Example datum_context_ok : ctx_ok Eg = true. Proof. vm_compute. reflexivity. Qed.
+Definition lift := hd s_lift 1 Eg (ids 5).
+Example lift_typed : checks Eg lift (arr star (var 1) Core) = true. Proof. vm_compute. reflexivity. Qed.
+Example lift_cell : checks Eg (hd s_lift_cell 2 Eg (ids 5))
   (eqv (arr star (var 1) (var 0)) (var 2) (comp (var 1) Core lift (var 0) iota)) = true.
 Proof. vm_compute. reflexivity. Qed.
-(* (unit): [υ] ≡ 1 *)
-Example unit_ok : checks Y1 (hd s_unit 1 grp (ids 1))
-  (eqv (arr star Core Core) (hd s_lift 1 grp (sub_extend (sub_extend (sub_extend (sub_extend (ids 1) Core) iota) cC) rC)) (unit_ star Core)) = true.
+Example unit_ok : checks Y1 (hd s_unit 1 Eg (ids 1))
+  (eqv (arr star Core Core) (hd s_lift 1 Eg (sub_extend gsub rC)) (unit_ star Core)) = true.
+Proof. vm_compute. reflexivity. Qed.
+
+(* Other grades: W a set (trunc 0), a 2-groupoid datum, a proposition (trunc −1) *)
+Definition E_set := with_data Ec [(1, trunc_0 st_)].
+Definition E_g2 := with_data Ec [(1, grpd2 st_ rl_)].
+Definition E_prop := with_data Ec [(1, trunc_m1 st_)].
+Definition E_both := with_data Ec [(1, grpd1 st_ rl_); (1, trunc_0 st_)].
+Example set_core : checks Y1 (hd s_form 1 E_set (ids 1)) star = true. Proof. vm_compute. reflexivity. Qed.
+Example set_own_datum : checks Y1 (hd s_gen 3 E_set (ids 1))
+  (arr star (P2 st_ (hd s_form 1 E_set (ids 1))) (hd s_form 1 E_set (ids 1))) = true.
+Proof. vm_compute. reflexivity. Qed.
+Example g2_core : checks Y1 (hd s_form 1 E_g2 (ids 1)) star = true. Proof. vm_compute. reflexivity. Qed.
+Example prop_core : checks Y1 (hd s_form 1 E_prop (ids 1)) star = true. Proof. vm_compute. reflexivity. Qed.
+Example both_lift : checks E_both (hd s_lift 1 E_both (ids 7)) (arr star (var 1) (hd s_form 1 E_both (ids 1))) = true.
 Proof. vm_compute. reflexivity. Qed.
 
 (* Refused *)
 (* the lift at a W without its datum *)
-Example lift_without_datum : checks Ec (hd s_lift 1 grp (ids 3)) (arr star (var 1) Core) = false.
+Example lift_without_datum : checks Ec (hd s_lift 1 Eg (ids 3)) (arr star (var 1) Core) = false.
 Proof. vm_compute. reflexivity. Qed.
-(* the datum given by an arrow: c : a → b and r : c ≡ u, a well-typed context *)
-Definition ab1 := arr (arr star (c1 (var 1)) (var 1)) (end_a st_ (var 1)) (end_b st_ (var 1)).
+(* a "datum" whose c is an arrow, with c ≡ u: a well-typed context, and no grade's datum *)
+Definition ab1 := arr (arr star (cot st_ (var 1)) (var 1)) (end_a st_ (var 1)) (end_b st_ (var 1)).
 Definition Ec_arrow := ctx [star; star; ar 1 0; ab1; eqv ab1 (var 3) (ucell st_ (var 1))].
 Example arrow_datum_context_ok : ctx_ok Ec_arrow = true. Proof. vm_compute. reflexivity. Qed.
-Example lift_at_arrow : checks Ec_arrow (hd s_lift 1 grp (ids 5)) (arr star (var 1) Core) = false.
+Example arrow_datum_form_refused : rows (structure (mk_st s_form false 1 1)) (d_ctx Ec_arrow [] d_nil) = None.
 Proof. vm_compute. reflexivity. Qed.
-(* the label on an operation, a label other than inv, a carrier labelled twice, a first signature *)
-Example label_on_operation : rows (structure (mk_st s_form false 1 1)) (d_ctx Ec [(2, inv)] d_nil) = None.
-Proof. reflexivity. Qed.
-Example label_ps : rows (structure (mk_st s_form false 1 1)) (d_ctx Ec [(1, ps)] d_nil) = None.
-Proof. reflexivity. Qed.
-Example label_twice : rows (structure (mk_st s_form false 1 1)) (d_ctx Ec [(1, inv); (1, inv)] d_nil) = None.
-Proof. reflexivity. Qed.
-Example label_first : rows (structure (mk_st s_form true 1 1)) (d_ctx Ec grp d_nil) = None.
-Proof. reflexivity. Qed.
-(* Without the label, Core(Y) is Y itself: the last structure (W; e : W → Y) *)
-Example unlabelled_is_last : checks Y1 (hd s_form 1 [] (ids 1)) star = true. Proof. vm_compute. reflexivity. Qed.
+(* data at the parameter Y, not a carrier *)
+Definition E_at_param := with_data Ec [(0, grpd1 st_ rl_)].
+Example data_at_parameter : rows (structure (mk_st s_form false 1 1)) (d_ctx E_at_param [] d_nil) = None.
+Proof. vm_compute. reflexivity. Qed.
+(* data on a first signature *)
+Example data_on_first : rows (structure (mk_st s_form true 1 1)) (d_ctx Eg [] d_nil) = None.
+Proof. vm_compute. reflexivity. Qed.
+(* labels are not read any more *)
+Example label_refused : rows (structure (mk_st s_form false 1 1)) (d_ctx Ec [(1, inv)] d_nil) = None.
+Proof. vm_compute. reflexivity. Qed.
+(* Without data, Core(Y) is Y itself: the last structure (W; e : W → Y) *)
+Example undata_is_last : checks Y1 (hd s_form 1 Ec (ids 1)) star = true. Proof. vm_compute. reflexivity. Qed.

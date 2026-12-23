@@ -479,7 +479,7 @@ A last structure whose targets contain the carrier is a coinductive object.
 
 ## 9.7 Colimits indexed by objects
 
-**Colimits indexed by an object.** A diagram of objects indexed by an object I is a fibration E → I (`kernel-summary.md` §7). Its lax colimit is the total object E, and its pseudo colimit is the localisation of E at the transport arrows. For f : I → J, the left Kan extension has as its fibre at b the object E ×_I (f ↓ b), localised at the transport arrows.
+**Colimits indexed by an object.** A diagram of objects indexed by an object I is a fibration E → I (`kernel-summary.md` §7). Its lax colimit is the total object E, and its pseudo colimit is the localisation of E at the transport cells of every dimension (the arrows alone are not enough: `notes/reviews/localisation-of-families-check-2026-12-23.md` L-2). For f : I → J, the left Kan extension has as its fibre at b the object E ×_I (f ↓ b), localised at the transport arrows.
 - *Derived, read:* the total object as a lax colimit (`notes/universality-new-kernel.md` §5), left Kan extension of families (`notes/yoneda-kan-and-quotients.md` §3) and its pointwise formula (`notes/lost-results-still-wanted.md` §2).
 - *Derived, unread:* sequential colimits, the case where I is glued from ℕ along n → n + 1: families over them, their total objects, colimits of sequences of families fibre by fibre, and their homs (`notes/recursive-families-and-sequential-colimits.md` §§3–5).
 

@@ -46,7 +46,7 @@ Lemma at_d_ok : ok_sub (base zs) at_d (disk A) * (subst_ty (generic A) at_d = A0
 Proof.
   destruct (later_kap_ok cell T rows name_refl P B a wP dB da lB zs w) as [wb k]. pose proof (ty_subst K T _ _ _ k (ctx_scope K T _ w) _ dA) as dA0.
 
-  destruct (sphere_ok T _ A0 dA0 (last_low _ (eq_trans (last_subst A (kap zs)) lA))) as [[[wp tp] b] back]. destruct (sphere_subst A (kap zs)) as [e1 e2]. rewrite e1 in wp, tp, b. rewrite e2 in tp, back. pose proof (sub_length T _ _ _ b) as L.
+  destruct (sphere_ok T _ A0 dA0 (last_low _ (eq_trans (last_subst A (kap zs)) lA))) as [[[wp tp] b] back]. destruct (sphere_subst A (kap zs) ltac:(lists_tac)) as [e1 e2]. rewrite e1 in wp, tp, b. rewrite e2 in tp, back. pose proof (sub_length T _ _ _ b) as L.
   repeat split.
   - unfold at_d, disk. constructor; [exact b|now rewrite back].
   - unfold at_d. rewrite (proj1 unused); [exact back|rewrite L; exact (ty_scope K T _ _ tp)].

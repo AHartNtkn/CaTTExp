@@ -38,11 +38,11 @@ Lemma refl_result B1 u1 k R s1 r : refl_ B1 u1 = former k R s1 -> term_rows K T 
 Proof.
   unfold Contract.refl_. cbn [refl_at]. unfold coherence. match goal with |- context [contract ?r ?c ?D] => destruct (option_map arranged (contract r c D)) as [[[G0 k0] l0]|]; [|discriminate] end. intros [= <- <- _] row. exact (plain _ _ _ _ _ _ row).
 Qed.
-Lemma refl_typed_as G B1 u1 k R s1 B2 a b s2 : refl_ B1 u1 = former k R s1 -> generic B1 = generic B2 -> poles B1 = poles B2 -> ok_tm G (former k R s2) (eqv B2 a b) -> a = b /\ former k R s2 = refl_ B2 a.
+Lemma refl_typed_as G B1 u1 k R s1 B2 a b s2 : lists_at false B1 = true -> refl_ B1 u1 = former k R s1 -> generic B1 = generic B2 -> poles B1 = poles B2 -> ok_tm G (former k R s2) (eqv B2 a b) -> a = b /\ former k R s2 = refl_ B2 a.
 Proof.
-  intros e g p d. rewrite (refl_head _ _ _ _ _ B2 a e g p). inversion d as [| |? ? ? r ? row _ args eG ek eA]; subst.
+  intros lB e g p d. rewrite (refl_head _ _ _ _ _ B2 a e g p). inversion d as [| |? ? ? r ? row _ args eG ek eA]; subst.
   destruct (refl_result _ _ _ _ _ _ e row) as [er eres]. rewrite er in args. rewrite eres in eA. inversion args as [|? s ? t ? ds dt]; subst. pose proof (sub_length T _ _ _ ds) as Ls.
-  cbn [subst_ty subst_tm] in eA. rewrite snoc_last in eA by congruence. injection eA as eB ea eb. subst a b. split; [reflexivity|]. f_equal. f_equal. rewrite <- eB, boundary_subst.
+  cbn [subst_ty subst_tm] in eA. rewrite snoc_last in eA by congruence. injection eA as eB ea eb. subst a b. split; [reflexivity|]. f_equal. f_equal. rewrite <- eB, boundary_subst by exact (lists_generic_at false B1 lB).
   destruct (generic_shape B1) as [_ [_ ->]]. rewrite ids_past by lia. rewrite <- Ls. symmetry. apply compose_ids.
 Qed.
 

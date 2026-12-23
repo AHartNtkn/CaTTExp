@@ -30,7 +30,7 @@ Lemma cases (P : variable_of G -> Prop) : P x0 -> P (vr 1 eq_refl) -> P (vr 2 eq
 Proof. intros a b c [i h]. destruct i as [|[|[|i]]]; [| | |discriminate h]; rewrite (Eqdep_dec.UIP_dec Bool.bool_dec h eq_refl); assumption. Qed.
 Lemma typed_ x : typed_cell T (surface K T cmp sv (@Kernel.rule nat)) cmp G (typed_var G x).
 Proof. revert x. apply cases; split; constructor; cbn; [apply T_ty|apply T_tm|apply T_ty|apply T_tm|apply T_ty|apply T_tm]; repeat constructor. Qed.
-Definition iff m a b := kernel_words_iff Nat.eqb es Nat.eqb_refl none apart cmp sv v G (inhabits (T_ctx K T _ cmp _ (loops_ok Nat.eqb es none))) (fun _ _ => I) (fun _ _ _ _ => I) so af typed_ ltac:(apply cases; reflexivity) ltac:(apply cases; cbn; unfold so; lia)
+Definition iff m a b := kernel_words_iff Nat.eqb es Nat.eqb_refl none apart cmp sv v G (inhabits (T_ctx K T _ cmp _ (loops_ok Nat.eqb es none))) eq_refl (fun _ _ => I) (fun _ _ _ _ => I) so af typed_ ltac:(apply cases; reflexivity) ltac:(apply cases; cbn; unfold so; lia)
   ltac:(intros l; apply (cases (fun x => _ -> _)); intros le; [cbn in le; lia|..]; destruct l; apply cell_refl, (typed_ x0)) ltac:(intros l; apply (cases (fun x => _ -> _)); intros le; try (cbn in le; lia); cbn; reflexivity)
   ltac:(intros l; apply cases; reflexivity) ltac:(intros l; apply (cases (fun x => _ -> _)); intros; cbn; exact I) ltac:(intros l; apply (cases (fun x => _ -> _)); intros le; cbn in le; lia) m a b.
 Definition c := TwoSorts.WLeaf (vr 1 eq_refl). Definition d := TwoSorts.WLeaf (vr 2 eq_refl).

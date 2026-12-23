@@ -84,8 +84,9 @@ Proof.
     split; constructor; [apply T_ty; exact (Subst.typed_type K T _ _ _ cycle_ok d)|now apply T_tm]. }
   apply (SortedSurface.read_typed T surface comparable (surface_subst K T comparable same_value rule_) (fun _ _ => eq_refl) (fun _ _ _ e => eq_sym e) rule_ (fun c ix r e _ => e) (with_reads rule_ T _ _ (fun _ => eq_refl)) name_refl
     (fun _ => eq_refl) (fun _ _ _ _ => eq_refl) (fun _ _ _ _ => eq_refl) cycle) with (asort := fun _ => 1) (aface := ends) (m := 1).
-  - intros D c d s g e size. apply surface_fixed. now apply (clause_sorted K T same_value rule_ _ _ _ D).
+  - intros D c d s g lD e size. apply surface_fixed. now apply (clause_sorted K T same_value rule_ _ _ _ D).
   - constructor. now apply T_ctx, cycle_ok.
+  - reflexivity.
   - intros [|[|[|x]]]; apply word_variable; reflexivity.
   - exact at_ok.
   - intros [|[|[|x]]]; reflexivity.

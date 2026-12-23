@@ -10,7 +10,7 @@ Local Abbreviation K := mm_name.
 Definition mm_table : table K := {|
   term_rows := mm_rows (fun p => p);
   same_name := mm_eqb; same_name_sound := mm_eqb_sound;
-  pasting := is_pasting; coherence_case := gray_coherence; operation_case := gray_operation; width := fun _ => 1; width_subst := fun _ _ => le_n _ |}.
+  pasting := is_pasting; coherence_case := gray_coherence; operation_case := gray_operation; width := fun _ => 1; width_subst := fun _ _ => le_n _; width_former := one_input |}.
 Definition accepts := checks K mm_table 3.
 Definition typed G t := infer K mm_table (check_premises K mm_table 3) G t.
 

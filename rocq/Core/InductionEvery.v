@@ -22,7 +22,7 @@ Proof.
   - now exists (0, 0).
   - exists (dim (arr A t u), 0). cbn [fst snd]. rewrite Nat.add_0_r. split; [|reflexivity]. apply arrows_code. exact (arrows_below T G A ltac:(assumption) ltac:(assumption)).
   - destruct (IH last) as [[m k] [g e]]. exists (m, S k). cbn [fst snd] in *. pose proof (has_shape T G B d last) as (m' & k' & g' & e' & l). assert (l' : len (poles B) = (m + k) + (m + k)) by lia. clear m' k' g' e' l.
-    revert g e l'. unfold generic, poles. cbn [sphere dim]. destruct (sphere B) as [[P H] s]. cbn [fst snd]. intros -> -> l. cbn [shape]. rewrite l. split; [reflexivity|lia].
+    revert g e l'. unfold generic, poles. cbn [sphere_at dim]. destruct (sphere B) as [[P H] s]. cbn [fst snd]. intros -> -> l. cbn [shape]. rewrite l. split; [reflexivity|lia].
 Qed.
 Lemma refl_any G A : ok_ty G A -> last_gaps A = true -> refl_good cell T A.
 Proof. intros d l. destruct (shape_code G A d l) as [[m k] [g _]]. apply (shape_facts cell T A). rewrite g. now apply refl_every. Qed.
@@ -104,7 +104,7 @@ Proof.
   pose proof (tm_subst K T _ _ _ into indisk _ _ (snd goodA)) as dp. rewrite back in dp.
   pose proof (tm_subst K T _ _ _ into indisk _ _ (unit_any _ A sA dA lA)) as du. cbn [subst_ty] in du. rewrite back in du.
   assert (top_ : subst_tm (top A) instance = var n).
-  { unfold top, instance. cbn [subst_tm]. apply sub_last. destruct (sphere_ok T _ W base (eq_trans (low_subst _ _) lowA)) as [[_ b] _]. rewrite (sub_length T _ _ _ b). unfold at_refl. now rewrite (proj1 (sphere_subst A _)). }
+  { unfold top, instance. cbn [subst_tm]. apply sub_last. destruct (sphere_ok T _ W base (eq_trans (low_subst _ _) lowA)) as [[_ b] _]. rewrite (sub_length T _ _ _ b). unfold at_refl. now rewrite (proj1 (sphere_subst A _ (low_lists A lowA))). }
   rewrite top_ in du. pose proof (ind_at_base cell T rows name_refl P B a A wP dB da sA dA goodB goodA lowB lA (extend P W) (ids (S n)) (ids_into K T (extend P W) _ (fun _ _ h => h) wd)) as d1.
   rewrite (proj1 (subst_ids _)) in d1. change (ok_tm (extend P W) (ind cell P B a A true (ids (S n))) (eqv W J_base (subst_tm (pattern cell A) instance))) in d1.
   assert (dv : ok_tm (extend P W) (var n) W) by apply last_ok.

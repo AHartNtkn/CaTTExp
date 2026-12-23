@@ -292,6 +292,8 @@ Core/CarrierData.v
 Core/CarrierDataRows.v
 Core/StructuresGrpd.v
 Core/Kernel.v
+Core/MiddleGaps.v
+Core/MiddleGapsJ.v
 Core/ShapeNatural.v
 Core/ProductsNatural.v
 Core/ConeListsNatural.v

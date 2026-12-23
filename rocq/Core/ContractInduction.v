@@ -183,8 +183,9 @@ Definition pattern (A : Ty K) : Tm K := coh_ cell (disk A) (generic A) (ids (len
 Definition refl_good (A : Ty K) : Type := ok_tm (disk A) (refl_ (generic A) (top A)) (eqv (generic A) (top A) (top A)).
 Definition pattern_good (A : Ty K) : Type := (is_pattern cell (same_name K T) (disk A) (pattern A) = true) * ok_tm (disk A) (pattern A) (generic A).
 
-Lemma generic_dim A : dim (generic A) = @dim K A.
-Proof. unfold generic. induction A as [|B IH t u|B IH t u]; cbn; [reflexivity|..]; destruct (sphere B) as [[P G] s]; cbn in *; now rewrite IH. Qed.
+Lemma generic_dim_at mid A : dim (snd (fst (sphere_at mid A))) = @dim K A.
+Proof. revert mid. induction A as [|B IH t u g|B IH t u]; intros mid; [reflexivity|..]; sphere_cases IH mid B t; cbn [fst snd dim] in *; congruence. Qed.
+Lemma generic_dim A : dim (generic A) = @dim K A. Proof. apply generic_dim_at. Qed.
 Lemma coherence_subst r D A (s q : Sub K) : subst_tm (coherence cell r D A s) q = coherence cell r D A (compose s q).
 Proof. unfold coherence. now destruct (option_map arranged (contract r all D)) as [[[? ?] ?]|]. Qed.
 Lemma refl_generic A a : compose (ids (len (poles A))) (boundary A) = boundary A -> subst_tm (refl_ (generic A) (top A)) (sub_extend (boundary A) a) = refl_ A a.
@@ -206,22 +207,33 @@ Proof.
 Qed.
 Lemma refl_typed G A a : refl_good A -> low_gaps A = true -> ok_ctx G -> ok_ty G A -> ok_tm G a A -> ok_tm G (refl_ A a) (eqv A a a).
 Proof. intros g l _. now apply refl_typed_at. Qed.
-Lemma sphere_subst A s : poles (subst_ty A s) = @poles K A /\ generic (subst_ty A s) = @generic K A.
+(* Substitution keeps the shape when each source read as a list is one (Cells.v, lists_at) *)
+Lemma sphere_subst_at mid (A : Ty K) s : lists_at mid A = true ->
+  fst (fst (sphere_at mid (subst_ty A s))) = fst (fst (sphere_at mid A)) /\ snd (fst (sphere_at mid (subst_ty A s))) = snd (fst (sphere_at mid A)) /\
+  snd (sphere_at mid (subst_ty A s)) = compose (snd (sphere_at mid A)) s.
 Proof.
-  unfold poles, generic. induction A as [|B IH t u|B IH t u]; cbn [subst_ty sphere]; auto; destruct (sphere B) as [[P G] r], (sphere (subst_ty B s)) as [[P' G'] r']; cbn in *;
-    destruct IH as [-> ->]; now split.
+  revert mid. induction A as [|B IH t u g|B IH t u]; intros mid hs; [now cbn|..]; cbn [subst_ty].
+  - destruct (sumbool_of_bool (mid && is_star B)) as [ms|ms].
+    + apply andb_true_iff in ms as [-> sB]. destruct B; try discriminate. unfold lists_at in hs. cbn [mid_srcs_at forallb] in hs.
+      destruct t as [| |k ix l]; try discriminate. cbn [subst_ty subst_tm sphere_at fst snd compose]. now rewrite compose_len.
+    + assert (nm : ~ (mid = true /\ B = star)) by (intros [-> ->]; discriminate).
+      assert (nm' : ~ (mid = true /\ subst_ty B s = star)) by (intros [-> e]; destruct B; try discriminate; apply nm; now split).
+      rewrite (sphere_step mid (subst_ty B s)), (sphere_step mid B) by (intros (f1 & f2 & _); tauto).
+      unfold lists_at in hs. rewrite (mid_srcs_step mid B t u g nm) in hs. destruct (IH _ hs) as (e1 & e2 & e3).
+      destruct (sphere_at _ (subst_ty B s)) as [[P' G'] r'], (sphere_at _ B) as [[P G] r]. cbn [fst snd compose] in *. subst. now repeat split.
+  - unfold lists_at in hs. cbn [mid_srcs_at] in hs. destruct (IH _ hs) as (e1 & e2 & e3). cbn [sphere_at].
+    destruct (sphere_at _ (subst_ty B s)) as [[P' G'] r'], (sphere_at _ B) as [[P G] r]. cbn [fst snd compose] in *. subst. now repeat split.
 Qed.
-
-Lemma boundary_subst (A : Ty K) s : boundary (subst_ty A s) = compose (boundary A) s.
-Proof.
-  unfold boundary. induction A as [|B IH t u|B IH t u]; cbn [subst_ty sphere]; auto; destruct (sphere B) as [[P G] r], (sphere (subst_ty B s)) as [[P' G'] r']; cbn in *; now rewrite IH.
-Qed.
-Lemma refl_at_subst f B u s : subst_tm (refl_at cell (S f) B u) s = refl_at cell (S f) (subst_ty B s) (subst_tm u s).
-Proof. cbn [refl_at]. rewrite coherence_subst. destruct (sphere_subst B s) as [-> ->]. now rewrite boundary_subst. Qed.
+Lemma sphere_subst A s : lists_at false A = true -> poles (subst_ty A s) = @poles K A /\ generic (subst_ty A s) = @generic K A.
+Proof. intros h. unfold poles, generic. destruct (sphere_subst_at false A s h) as (? & ? & _). now split. Qed.
+Lemma boundary_subst (A : Ty K) s : lists_at false A = true -> boundary (subst_ty A s) = compose (boundary A) s.
+Proof. intros h. apply (sphere_subst_at false A s h). Qed.
+Lemma refl_at_subst f B u s : lists_at false B = true -> subst_tm (refl_at cell (S f) B u) s = refl_at cell (S f) (subst_ty B s) (subst_tm u s).
+Proof. intros h. cbn [refl_at]. rewrite coherence_subst. destruct (sphere_subst B s h) as [-> ->]. now rewrite boundary_subst. Qed.
 Lemma refl_at_no_var f B u : is_var (refl_at cell (S f) B u) = false.
 Proof. cbn [refl_at]. unfold coherence. now destruct (option_map _ _) as [[[? ?] ?]|]. Qed.
-Lemma refl_subst B u s : subst_tm (refl_ B u) s = refl_ (subst_ty B s) (subst_tm u s).
-Proof. unfold Contract.refl_. rewrite dim_subst. apply refl_at_subst. Qed.
+Lemma refl_subst B u s : lists_at false B = true -> subst_tm (refl_ B u) s = refl_ (subst_ty B s) (subst_tm u s).
+Proof. intros h. unfold Contract.refl_. rewrite dim_subst. now apply refl_at_subst. Qed.
 
 Context (P : Ctx K) (B : Ty K) (a : Tm K) (A : Ty K).
 Hypothesis wP : ok_ctx P. Hypothesis dB : ok_ty P B. Hypothesis da : ok_tm P a B.
@@ -264,7 +276,7 @@ Lemma kappa_type : subst_ty A (sub_extend (start cell P B a) (var n)) = base_ty.
 Proof. rewrite (proj1 unused); [reflexivity|]. rewrite start_length. exact (ty_scope K T _ _ dA). Qed.
 Lemma rho_ok : ok_sub (extend P base_ty) (sub_extend (boundary base_ty) (var n)) (disk A) * (subst_ty (generic A) (sub_extend (boundary base_ty) (var n)) = base_ty).
 Proof.
-  destruct (sphere_ok T P base_ty base_ok (eq_trans (low_subst _ _) lowA)) as [[[w t] b] back]. destruct (sphere_subst A (start cell P B a)) as [e1 e2]. fold base_ty in e1, e2.
+  destruct (sphere_ok T P base_ty base_ok (eq_trans (low_subst _ _) lowA)) as [[[w t] b] back]. destruct (sphere_subst A (start cell P B a) (low_lists A lowA)) as [e1 e2]. fold base_ty in e1, e2.
   rewrite e1 in w, t, b. rewrite e2 in t, back. pose proof (sub_length T _ _ _ b) as L. split.
   - unfold disk. constructor; [now apply wk_sub_any|]. rewrite back. apply last_ok.
   - rewrite (proj1 unused); [exact back|]. rewrite L. exact (ty_scope K T _ _ t).
@@ -318,7 +330,7 @@ Fixpoint shape (m k : nat) : Ty K := match k with 0 => arrows m | S k => eqv (sh
 Lemma arrows_shape (A : Ty K) : all_arrows A = true -> exists m, generic A = arrows m /\ dim A = m /\ len (poles A) = m + m.
 Proof.
   unfold generic, poles. induction A as [|B IH t u [|g]|B IH t u]; cbn [all_arrows]; try discriminate; intros all; [now exists 0|].
-  destruct (IH all) as (m & g & d & l). exists (S m). cbn [sphere dim]. destruct (sphere B) as [[P G] s]. cbn [fst snd] in *. cbn [arrows len]. rewrite g, d, l. repeat split. lia.
+  destruct (IH all) as (m & g & d & l). exists (S m). cbn [sphere_at dim]. destruct (sphere B) as [[P G] s]. cbn [fst snd] in *. cbn [arrows len]. rewrite g, d, l. repeat split. lia.
 Qed.
 Lemma arrows_last m : last_gaps (arrows m) = true. Proof. induction m; cbn; auto. Qed.
 Lemma shape_last m k : last_gaps (shape m k) = true. Proof. induction k; cbn; auto using arrows_last. Qed.
@@ -327,7 +339,7 @@ Proof.
   induction A as [|B IH t u [|g]|B IH t u]; intros d last; cbn [last_gaps] in last; try discriminate.
   - now exists 0, 0.
   - destruct (arrows_shape (arr B t u)) as (m & g & e & l); [inversion d; subst; exact (arrows_below T G B ltac:(assumption) ltac:(assumption))|]. exists m, 0. rewrite !Nat.add_0_r. auto.
-  - inversion d; subst. destruct (IH ltac:(assumption) last) as (m & k & g & e & l). exists m, (S k). revert g e l. unfold generic, poles. cbn [sphere dim]. destruct (sphere B) as [[P H] s]. cbn [fst snd].
+  - inversion d; subst. destruct (IH ltac:(assumption) last) as (m & k & g & e & l). exists m, (S k). revert g e l. unfold generic, poles. cbn [sphere_at dim]. destruct (sphere B) as [[P H] s]. cbn [fst snd].
     intros -> -> l. cbn [shape len]. rewrite l. repeat split; lia.
 Qed.
 Lemma shape_facts (cell : coh_name -> K) (T : table K) (A : Ty K) : (refl_good cell T (generic A) -> refl_good cell T A) * (pattern_good cell T (generic A) -> pattern_good cell T A).
@@ -335,3 +347,4 @@ Proof.
   unfold refl_good, pattern_good, pattern, disk, top. destruct (generic_shape A) as [-> [-> _]]. now split.
 Qed.
 End Shapes.
+#[export] Hint Resolve arrows_last shape_last : lists.

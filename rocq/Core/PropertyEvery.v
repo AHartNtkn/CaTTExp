@@ -59,7 +59,7 @@ Ltac typ := unfold ArrowProperty.jn, ArrowProperty.inv in *; repeat first [ assu
   | a : SameArrow.above _ _ ?M |- Typing.ok_ctx _ _ ?M => exact (fst (fst a))
   end ].
 Ltac push := unfold ArrowProperty.jn, ArrowProperty.inv in *; repeat first [ progress cbn [subst_ty] | match goal with
-  | |- context [subst_tm (refl_ ?W ?u) ?s] => rewrite (refl_subst cell W u s)
+  | |- context [subst_tm (refl_ ?W ?u) ?s] => rewrite (refl_subst cell W u s) by lists_tac
   | dW : Typing.ok_ty _ _ ?G ?W |- context [subst_tm (div ?W ?x ?y ?z ?p ?q) ?s] => rewrite (div_subst cell T rows name_refl G W dW ltac:(solve_last) x y z p q s)
   | o : op ?M ?E ?E' ?f |- context [subst_tm (?f ?e) ?s] => rewrite (op_nat o s e) by fx
   | d : Typing.ok_tm _ _ ?G ?t ?A |- context [subst_tm ?t ?s] => rewrite (fst (ltac:(fx) : fixes G s) t A d)
@@ -306,7 +306,7 @@ Lemma arrow_op : op G C W ar.
 Proof.
   split.
   - intros N c a dc. apply (arrow_ok cell T rows name_refl); [apply (refl_any cell T rows name_refl N B)|..]; typ.
-  - intros s c fs. rewrite (arrow_subst_any cell B x y c s). now push.
+  - intros s c fs. rewrite (arrow_subst_any cell B x y c s) by lists_tac. now push.
 Qed.
 Lemma arrow_action N c c' : above G N -> ok_tm N c C -> ok_tm N c' C -> inverse N (eqv C c c') (eqv W (ar c) (ar c')) (act N C W ar c c').
 Proof.

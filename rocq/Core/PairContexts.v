@@ -162,7 +162,7 @@ Proof.
     + intros i x lt. unfold s2. unfold D' in lt. cbn [len] in lt. fold n in lt. destruct (Nat.eq_dec i (S n)) as [->|ne].
       { rewrite snoc_last by (cbn [sub_len]; lia). intros r. pose proof (refl_no_var cell Y u) as nv. rewrite r in nv. discriminate. }
       rewrite snoc_old by (cbn [sub_len]; lia). destruct (Nat.eq_dec i n) as [->|ne']; [rewrite snoc_last by lia; intros r; rewrite r in below; specialize (below x (or_introl eq_refl)); lia|]. rewrite snoc_old by lia. apply dn. fold n. lia.
-    + rewrite lo. unfold s2. cbn [compose]. rewrite refl_subst.
+    + rewrite lo. unfold s2. cbn [compose]. rewrite refl_subst by (unfold Y; lists_tac).
       assert (same_ : compose s (names (len D') (left_over D s)) = k).
       { rewrite <- nm. apply sub_ext; rewrite !compose_len; [reflexivity|]. intros i lt. rewrite !compose_at by exact lt. apply (proj1 (proj2 agree)). intros j h'.
         destruct (vs i j ltac:(fold n; lia) h') as [lj kj]. fold n in lj. unfold D'. cbn [len]. fold n. now rewrite !names_at by lia. }

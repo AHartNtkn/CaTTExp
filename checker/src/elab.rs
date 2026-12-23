@@ -40,6 +40,8 @@ pub struct Elab {
     /// names of `lim`-target cell entries that stand for other entries and
     /// name no term here: the message to give at a use
     notation: HashMap<String, String>,
+    /// slice 5: inside the entries of an old `Mu{…}` (a source there stays an old initial model)
+    in_legacy_mu: u32,
     /// item 2: give objects labelled grpd 1 their datum entries (check
     /// contexts only, for now)
     datum_here: bool,
@@ -244,6 +246,7 @@ impl Elab {
             gcoh_orders: HashMap::new(),
             item_note: None,
             notation: HashMap::new(),
+            in_legacy_mu: 0,
             datum_here: false,
             no_grpd_datum: false,
             defs: HashMap::new(),
@@ -1198,8 +1201,10 @@ impl Elab {
                 Ok(self.ck.st.tm(Tm::Sg(SgK::Car(c0), b, vec![])))
             }
             Expr::SgF(kw, d, lists, binders, cty) => self.sg_form(kw, d, lists, binders, cty),
+            Expr::Mu(ctx) if crate::mufirst::mu_sheet() && self.mu_on_sheet(ctx)? => self.expr(&Expr::Sig(false, ctx.clone())),
             Expr::Mu(ctx) => {
                 self.scopes.push(HashMap::new());
+                self.in_legacy_mu += 1;
                 let res = (|| -> R<(Vec<Entry>, Vec<String>)> {
                     let mut es = vec![];
                     let mut names = vec![];
@@ -1218,6 +1223,7 @@ impl Elab {
                     }
                     Ok((es, names))
                 })();
+                self.in_legacy_mu -= 1;
                 self.scopes.pop();
                 let (es, names) = res?;
                 let b = self.ck.st.breps.intern(Brep::Mu(es));
@@ -1652,6 +1658,10 @@ impl Elab {
             "rec" => {
                 one(g, 2)?;
                 let b = self.brep_of(&g[0][0])?;
+                if self.is_first(b) {
+                    let m = self.exprs(&g[1])?;
+                    return self.ck.mf_rec(b, &m);
+                }
                 let m = self.model_exprs(b, &g[1])?;
                 return Ok(self.ck.st.tm(Tm::Pi(b, m, 0)));
             }
@@ -1665,6 +1675,14 @@ impl Elab {
                     let t = self.ck.st.tm(Tm::Sg(SgK::Lift(0), b, sg));
                     self.ck.infer(t)?;
                     return Ok(t);
+                }
+                if self.is_first(b) {
+                    one(g, 3)?;
+                    let c = self.under_first(b, &g[2])?;
+                    if c.len() != 1 {
+                        return Err("Λ over a first structure: one body".into());
+                    }
+                    return self.ck.mf_lam(b, w, c[0]);
                 }
                 let c = if self.is_mu(b) {
                     self.under(b, &g[2])?
@@ -1684,6 +1702,15 @@ impl Elab {
                     let e = self.ck.cone_beta_eq(b, &sg, j)?;
                     let e = if inv { self.ck.esym1(e)? } else { e };
                     return self.ck.coh_abs(e);
+                }
+                if self.is_first(b) {
+                    one(g, 4)?;
+                    let m = self.exprs(&g[1])?;
+                    let c = self.under_first(b, &g[3])?;
+                    if c.len() != 1 {
+                        return Err("β over a first structure: one body".into());
+                    }
+                    return self.ck.mf_beta(b, &m, c[0], inv);
                 }
                 if self.is_mu(b) {
                     one(g, 4)?;
@@ -1809,10 +1836,25 @@ impl Elab {
                 let t = self.exprs(&g[2])?;
                 let h = self.expr(&g[3][0])?;
                 let cs = self.exprs(&g[4])?;
+                if self.is_first(b) {
+                    return self.ck.mf_cone(b, &s, &t, h, &cs, n == "cone'");
+                }
                 return Ok(self.ck.des_if(n == "cone'", Tm::Cone(b, false, s, t, h, cs)));
             }
             "LamC" => {
                 let b = self.brep_of(&g[0][0])?;
+                if self.is_first(b) {
+                    one(g, 3)?;
+                    let _w = self.expr(&g[1][0])?;
+                    let c = self.under_first(b, &g[2])?;
+                    if c.len() != 1 {
+                        return Err("Λ on cells over a first structure: one body".into());
+                    }
+                    let ups = self.ck.sig_upsilon(b)?;
+                    let t = self.ck.mf_inst(b, c[0], &ups)?;
+                    self.ck.infer(t)?;
+                    return Ok(t);
+                }
                 if self.is_mu(b) {
                     one(g, 3)?;
                     let w = self.expr(&g[1][0])?;
@@ -2758,6 +2800,75 @@ impl Elab {
             out.push(x);
         }
         Ok(out)
+    }
+
+    /// slice 5: whether a `Mu{…}` is in the class built on the sheet: one
+    /// carrier X, then unmarked operations S → X with S X or a fixed object.
+    /// Any other Δ keeps the old former (marks, cell entries, sources that
+    /// are limits or cotensors of X, multimap entries).
+    fn mu_on_sheet(&mut self, ctx: &[Binder]) -> R<bool> {
+        if self.in_legacy_mu > 0 {
+            return Ok(false);
+        }
+        self.scopes.push(HashMap::new());
+        let res = (|| -> R<bool> {
+            let mut first = true;
+            let mut xv: Option<TmId> = None;
+            for b in ctx {
+                if !b.marks.is_empty() {
+                    return Ok(false);
+                }
+                for n in &b.names {
+                    let ty = self.ty(&b.ty)?;
+                    if first {
+                        if ty != self.ck.st.star {
+                            return Ok(false);
+                        }
+                        first = false;
+                    } else {
+                        let Ty::Arr(base, s, t) = self.ck.st.tyd(ty).clone() else { return Ok(false) };
+                        let x = xv.ok_or("internal")?;
+                        let Tm::Var(xvv) = self.ck.st.tmd(x).clone() else { return Ok(false) };
+                        if base != self.ck.st.star || t != x || (s != x && self.ck.st.mentions_var(s, &[xvv])) {
+                            return Ok(false);
+                        }
+                    }
+                    let v = self.ck.st.fresh_var(n, ty, Marks::default());
+                    let t = self.ck.st.var(v);
+                    self.bind(n, t)?;
+                    if xv.is_none() {
+                        xv = Some(t);
+                    }
+                }
+            }
+            Ok(!first)
+        })();
+        self.scopes.pop();
+        Ok(res.unwrap_or(false))
+    }
+
+    /// slice 5: a first structure takes the initial-model formers
+    fn is_first(&self, b: BrepId) -> bool {
+        matches!(self.ck.st.breps.get(b), Brep::Sig(false, _))
+    }
+
+    /// Elaborate expressions under the binder of a first structure: Δ's
+    /// names are bound to its generic variables; the results stay open.
+    fn under_first(&mut self, b: BrepId, es: &[Expr]) -> R<Vec<TmId>> {
+        let gens = self.ck.mf_gens_tm(b)?;
+        let names = self.ck.st.brep_names.get(&b).cloned().unwrap_or_default();
+        self.scopes.push(HashMap::new());
+        let res = (|| -> R<Vec<TmId>> {
+            for (i, n) in names.iter().enumerate() {
+                if self.lookup(n) == Some(gens[i]) {
+                    continue;
+                }
+                self.bind(n, gens[i])?;
+            }
+            es.iter().map(|e| self.expr(e)).collect()
+        })();
+        self.scopes.pop();
+        res
     }
 
     fn is_mu(&self, b: BrepId) -> bool {

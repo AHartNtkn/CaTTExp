@@ -530,6 +530,47 @@ impl Elab {
     /// the names bind the generic τ and h of the displayed type C
     fn sg_form(&mut self, kw: &str, d: &Expr, lists: &[Vec<Expr>], binders: &[Vec<String>], cty: &Type) -> R<TmId> {
         // ArrUnit{ p | q, r | [c k₀ k₁ kᵢ => C] | c′, κ₀, κ₁, κᵢ | p_C }, ArrUnitB{ p | q, r | [… => C] | p_C }
+        // ResUnit{ σ | l | [f k => C] | f′, κ | p_C }, ResUnitB{ σ | l | [f k => C] | p_C } (r for C/A)
+        if kw == "ResUnit" || kw == "ResUnitB" {
+            let unit = kw == "ResUnit";
+            if lists.len() != if unit { 3 } else { 2 } || binders.len() != 1 || binders[0].len() != 2 || lists[0].len() != 1 {
+                return Err(format!("{}{{ σ | l or r | [f k => C] | … }}", kw));
+            }
+            let row = match &lists[0][0] {
+                Expr::Id(r, _) if r == "l" => Row::L,
+                Expr::Id(r, _) if r == "r" => Row::R,
+                _ => return Err(format!("{}{{…}}: the row is l (A\\C) or r (C/A)", kw)),
+            };
+            let s = self.expr(d)?;
+            self.scopes.push(HashMap::new());
+            let res = (|| -> R<TyId> {
+                let vs = self.ck.res_generic(row, s, &binders[0])?;
+                for (n, v) in binders[0].iter().zip(&vs) {
+                    let t = self.ck.st.var(*v);
+                    self.bind(n, t)?;
+                }
+                let c = self.ty(cty)?;
+                Ok(self.ck.st.close_ty(c, &vs))
+            })();
+            self.scopes.pop();
+            let c = res?;
+            let mut args = vec![s];
+            let k = if unit {
+                let h = self.exprs(&lists[1])?;
+                if h.len() != 2 {
+                    return Err("ResUnit{…}: f, κ".into());
+                }
+                args.extend(h);
+                args.extend(self.exprs(&lists[2])?);
+                ResK::U(row, c)
+            } else {
+                args.extend(self.exprs(&lists[1])?);
+                ResK::UB(row, c)
+            };
+            let t = self.ck.st.tm(Tm::Res(k, args));
+            self.ck.infer(t)?;
+            return Ok(t);
+        }
         if kw == "ArrUnit" || kw == "ArrUnitB" {
             let unit = kw == "ArrUnit";
             if lists.len() != if unit { 3 } else { 2 } || binders.len() != 1 || binders[0].len() != 4 || lists[0].len() != 2 {
@@ -1103,6 +1144,19 @@ impl Elab {
                     "gsq" => Ok(self.ck.st.tm(Tm::MM(Mm::Gsq(j), a))),
                     _ => self.ck.desc_comparison(&a, j as usize),
                 };
+            }
+            // the residual case of sheet §6: rescell(l; σ) : [σ] ; υ ≡ σ, [σ] = cutc(l; σ)
+            "rescell" => {
+                one(g, 2)?;
+                let row = match &g[0][0] {
+                    Expr::Id(r, _) if r == "l" => Row::L,
+                    Expr::Id(r, _) if r == "r" => Row::R,
+                    _ => return Err("rescell(ROW; σ): ROW is l or r".into()),
+                };
+                let s = self.expr(&g[1][0])?;
+                let t = self.ck.st.tm(Tm::Res(ResK::Cell(row), vec![s]));
+                self.ck.infer(t)?;
+                return Ok(t);
             }
             "cutc" | "cute" => {
                 one(g, 2)?;

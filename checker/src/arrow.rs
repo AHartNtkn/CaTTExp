@@ -13,8 +13,12 @@
 //! mv(m; k_a, k_b) : a′ → b′ is m : a → b moved along k_a : a ≡ a′ and
 //! k_b : b ≡ b′: one coherence, which contracts along k_a and k_b.
 //!
+//! The residual case: σ : (A, W⃗ ▸ C) ⟹ [σ] : (W⃗ ▸ A\C) (the former
+//! `CutC(L)`), with the cell [σ] ; υ ≡ σ, and (unit): f : (W⃗ ▸ A\C) with
+//! κ : f ; υ ≡ σ, (f, κ) contracted to [σ] with that cell; C/A likewise.
+//!
 //! Not here: the case j ≥ 1 (cylinders between j-cells, with the displayed
-//! ∂ᵢ), and the residuals [σ] : (W⃗ ▸ A\C).
+//! ∂ᵢ).
 
 use crate::check::Checker;
 use crate::syntax::*;
@@ -244,6 +248,98 @@ impl Checker {
                 }
             }
             _ => unreachable!(),
+        }
+    }
+
+    /// σ's inputs, output, and the type (W⃗ ▸ A\C) of [σ]
+    fn res_parts(&mut self, row: Row, s: TmId) -> R<(Vec<TmId>, TmId, TyId, TyId)> {
+        let ts = self.infer(s)?;
+        let (ins, z) = self.op_parts(ts).filter(|_| ts != self.st.star).ok_or("the residual case: σ is a map or multimap")?;
+        if ins.is_empty() {
+            return Err("the residual case: σ needs an input to curry".into());
+        }
+        let n = ins.len();
+        let (h, o) = match row {
+            Row::L => (ins[1..].to_vec(), self.mm(Mm::LRes, vec![ins[0], z])),
+            Row::R => (ins[..n - 1].to_vec(), self.mm(Mm::RRes, vec![z, ins[n - 1]])),
+            _ => return Err("the residual case is at A\\C or C/A".into()),
+        };
+        let fty = self.st.multi(h, o);
+        Ok((ins, z, ts, fty))
+    }
+
+    /// κ's type f ; υ ≡ σ, for f : (W⃗ ▸ A\C)
+    fn res_cell_ty(&mut self, row: Row, s: TmId, f: TmId) -> R<TyId> {
+        let (ins, z, ts, fty) = self.res_parts(row, s)?;
+        let (h, o) = self.op_parts(fty).unwrap();
+        let fe = self.row_restrict(row, f, &h, o, &ins, z)?;
+        self.infer(fe)?;
+        Ok(self.st.ty(Ty::Eqv(ts, fe, s)))
+    }
+
+    /// generic (f, κ) over σ, for a displayed C
+    pub(crate) fn res_generic(&mut self, row: Row, s: TmId, names: &[String]) -> R<Vec<VarId>> {
+        let (_, _, _, fty) = self.res_parts(row, s)?;
+        let m = Marks::default();
+        let fv = self.st.fresh_var(&names[0], fty, m);
+        let f = self.st.var(fv);
+        let kt = self.res_cell_ty(row, s, f)?;
+        let kv = self.st.fresh_var(&names[1], kt, m);
+        Ok(vec![fv, kv])
+    }
+
+    pub(crate) fn infer_res(&mut self, k: ResK, a: &[TmId]) -> R<TyId> {
+        let row = match k {
+            ResK::Cell(r) | ResK::U(r, _) | ResK::UB(r, _) => r,
+        };
+        if a.is_empty() {
+            return Err("the residual case: σ first".into());
+        }
+        let s = a[0];
+        let (_, _, _, fty) = self.res_parts(row, s)?;
+        let lift = self.mm(Mm::CutC(row), vec![s]);
+        let tl = self.infer(lift)?;
+        if tl != fty {
+            return Err(format!("internal: [σ] has type {}, expected {}", self.pp_ty(tl), self.pp_ty(fty)));
+        }
+        let cell = self.st.tm(Tm::Res(ResK::Cell(row), vec![s]));
+        match k {
+            ResK::Cell(_) => {
+                if a.len() != 1 {
+                    return Err("the residual cell takes σ".into());
+                }
+                self.res_cell_ty(row, s, lift)
+            }
+            ResK::U(_, c) | ResK::UB(_, c) => {
+                let unit = matches!(k, ResK::U(..));
+                let want = if unit { 4 } else { 2 };
+                if a.len() != want {
+                    return Err(format!("the residual (unit): {} arguments, expected {}", a.len(), want));
+                }
+                let exp = self.st.open_ty(c, &[lift, cell]);
+                self.check_ty(exp)?;
+                let pc = a[a.len() - 1];
+                let tpc = self.infer(pc)?;
+                if tpc != exp {
+                    return Err(format!("the residual (unit): p = {} has type {}, expected C at [σ] = {}", self.pp(pc), self.pp_ty(tpc), self.pp_ty(exp)));
+                }
+                if unit {
+                    let (f, kap) = (a[1], a[2]);
+                    let tf = self.infer(f)?;
+                    if tf != fty {
+                        return Err(format!("the residual (unit): f has type {}, expected {}", self.pp_ty(tf), self.pp_ty(fty)));
+                    }
+                    let kt = self.res_cell_ty(row, s, f)?;
+                    let tk = self.infer(kap)?;
+                    if tk != kt {
+                        return Err(format!("the residual (unit): κ = {} has type {}, expected {}", self.pp(kap), self.pp_ty(tk), self.pp_ty(kt)));
+                    }
+                    Ok(self.st.open_ty(c, &[f, kap]))
+                } else {
+                    let lhs = self.st.tm(Tm::Res(ResK::U(row, c), vec![s, lift, cell, pc]));
+                    Ok(self.st.ty(Ty::Eqv(exp, lhs, pc)))
+                }
+            }
         }
     }
 }

@@ -5,7 +5,11 @@ Import ListNotations.
    cocart and cart (spec 09 §9.2, E29). It comes only from the context's
    marks (here) and, later, from a former's declared marks or a certificate
    row; no composition or dimension rule produces it. *)
-Inductive mark := inv | ps_mark | grpd (grade : nat) | scheme (name : positive).
+Inductive mark := inv | ps_mark | grpd (grade : nat) | scheme (name : positive)
+(* Chapter 8's gap mark mix(P|Q) on a multimap ⟪x₀ … x_{n-1}⟫ → Z, with
+   P = inputs lo .. gap-1 and Q = inputs gap .. hi-1 (spec 08 §8.1). Like
+   scheme, it comes only from the context's marks for now (Kernel/Marks.v). *)
+| mix (lo gap hi : nat).
 Definition marks := list (nat * mark).
 
 Definition mark_eqb a b :=
@@ -13,6 +17,7 @@ Definition mark_eqb a b :=
   | inv, inv | ps_mark, ps_mark => true
   | grpd i, grpd j => Nat.eqb i j
   | scheme a, scheme b => Pos.eqb a b
+  | mix a b c, mix a' b' c' => Nat.eqb a a' && (Nat.eqb b b' && Nat.eqb c c')
   | _, _ => false
   end.
 
@@ -23,6 +28,16 @@ Fixpoint marks_eqb (xs ys : marks) : bool :=
       Nat.eqb i j && (mark_eqb a b && marks_eqb rest others)
   | _, _ => false
   end.
+
+Lemma mark_eqb_eq a b : mark_eqb a b = true -> a = b.
+Proof.
+  destruct a, b; cbn [mark_eqb]; try discriminate; try reflexivity; intros e.
+  - apply Nat.eqb_eq in e. now subst.
+  - apply Pos.eqb_eq in e. now subst.
+  - apply andb_true_iff in e as [e1 [e2 e3]%andb_true_iff]. apply Nat.eqb_eq in e1, e2, e3. now subst.
+Qed.
+Lemma mark_eqb_refl a : mark_eqb a a = true.
+Proof. destruct a; cbn [mark_eqb]; rewrite ?Nat.eqb_refl, ?Pos.eqb_refl; reflexivity. Qed.
 
 Lemma marks_eqb_refl ms : marks_eqb ms ms = true.
 Proof.
@@ -36,7 +51,9 @@ Proof.
     try discriminate; [reflexivity|].
   rewrite !andb_true_iff, Nat.eqb_eq. intros [-> [tag tail]]. rewrite (IH _ tail).
   destruct a, b; cbn [mark_eqb] in tag; try discriminate; try reflexivity;
-    first [apply Nat.eqb_eq in tag | apply Pos.eqb_eq in tag]; now subst.
+    first [ apply andb_true_iff in tag as [e1 [e2 e3]%andb_true_iff];
+            apply Nat.eqb_eq in e1, e2, e3; now subst
+          | apply Nat.eqb_eq in tag | apply Pos.eqb_eq in tag]; now subst.
 Qed.
 
 (* Indices are de Bruijn levels, counted from the left. A former k⟨I⟩[σ] is a

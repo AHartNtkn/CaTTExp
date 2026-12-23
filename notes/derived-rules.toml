@@ -339,3 +339,37 @@ proof = "notes/descent-from-algebras.md"
 [rule.uses]
 "DJ-sec_L" = "Let h′ : a ↓ C → E be any map of fibrations"
 "coh" = "h′ ≅ h′ ∘ μ_⊤ ∘ T η_⊤   (unit cell of μ)"
+
+# ---------------------------------------------------------------- descent as operations (sheet §11)
+
+[[rule]]
+name = "DESC"
+proof = "notes/what-could-still-go.md"
+[rule.uses]
+"effective" = "*Proof.* (DESC) is (effective), with ζ the cell of the pushout."
+"tr" = { in = "notes/descent-comparison-form.md", quote = "the canonical vertical comparison tr_c ⇒ h is invertible." }
+
+[[rule]]
+name = "DESC-maps"
+proof = "notes/descent-comparison-form.md"
+[rule.uses]
+"universal" = "By (universal), a map n : E → E′ over S is a multimap m : (E₀, I ▸ E′), a map h₁ : E₁ → E₁′ and a cell at the end 1."
+"effective" = "by (effective)"
+"tr-comp" = "the naturality cell of c_n is the coherence of (tr-comp), which is invertible."
+"lift" = "ĥ := α₁ ∘ T h : T E₀ → E₁"
+"Proposition B" = "This is Proposition B of `lost-results-still-wanted.md` for one span"
+
+[[rule]]
+name = "tr-comp"
+proof = "notes/lost-results-triage.md"
+[rule.uses]
+"tr" = "So tr_{c;c′} = α ∘ μ applied to (e, ĉ, ĉ′), and tr_{c′} ∘ tr_c = α ∘ Tα applied to the same."
+"coh" = "The associativity lemma α ∘ Tα ≡ α ∘ μ (second check §1, from i) joins them."
+
+[[rule]]
+name = "Proposition B"
+proof = "notes/lost-results-still-wanted.md"
+[rule.uses]
+"universal" = { in = "notes/descent-comparison-form.md", quote = "Its input here is (universal)⁻ at ≡: pullback along [I, S] → S, which is cartesian over the source, preserves this pushout." }
+"lift" = "So they give α_P."
+"coh" = "The unit and associativity cells are glued in the same way."

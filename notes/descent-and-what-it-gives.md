@@ -151,7 +151,7 @@ It holds with parameters, x and y given as maps from any W. So R → A ×_Q A is
 
 ### 4.10 Quotients by any equivalence relation are effective
 
-*2026-12-23, argument level, unchecked. After Rijke's join construction ([arXiv:1701.07538](https://arxiv.org/abs/1701.07538)). There a family of propositions over the quotient comes from a universe. Here the family is built together with the quotient, one stage at a time, so no universe and no object of propositions is used.*
+*2026-12-23, argument level, checked. After Rijke's join construction ([arXiv:1701.07538](https://arxiv.org/abs/1701.07538)). There a family of propositions over the quotient comes from a universe. Here the family is built together with the quotient, one stage at a time, so no universe and no object of propositions is used.*
 
 Let A be a set and R → A × A a monic map that is reflexive, symmetric and transitive.
 
@@ -227,7 +227,7 @@ Let S := B ⊔_A C be the pseudo pushout of j and k. Let E : Fib(S), with E_B :=
 
 **Answer.** It follows from (DESC-lax), (DESC-po), **(gen)** and **(img)**. It does not follow from descent alone by any argument we know; our proof uses (gen):
 
-> For every T → I, given that κ : K(H_T) → T is fully faithful: (COLL′) for all T gives (E′), and (E′) gives (COLL′).
+> For every T → I, κ : K(H_T) → T is fully faithful, and then (E′) gives (COLL′).
 
 *The proof has three parts.*
 
@@ -243,6 +243,8 @@ Let S := B ⊔_A C be the pseudo pushout of j and k. Let E : Fib(S), with E_B :=
 *Is it the same lemma as Theorem 2?* The half H ≃ H_{K(H)} is: it reads the crossings of a collage from a family over it. There L and R are arbitrary objects and not groupoids, so the family is the comma out of a whole end, as in §4.6. The other half, (COLL′), is not. It says that T has nothing besides its ends and crossings, and that is (gen).
 
 *What this gives universality.* Its §4 no longer needs FULL, (G-abs) or a generic point through (COLL′). The other point test there, Lemma N inside Dist, is replaced by `universality-carry-over.md` §1 (N_λ is α applied to a cell). *No circle:* parts 1–3 use the total object of a glued family only over ⊤ ⊔ ⊤, where it is a coproduct, and not universality.
+
+The remaining wanted results (recursion on ℕ, adjoints from universal arrows, n-categories by homs, finite sets and BAut(F), the (∞,k)-core) are in `wanted-rows-derivations.md`.
 
 ## 7. Open
 

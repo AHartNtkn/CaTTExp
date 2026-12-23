@@ -82,4 +82,6 @@ Here the base point is the generic one, in families over the source, and "for ev
 
 *Added 2026-12-23* ([`opetopic-types-without-truncation.md`](opetopic-types-without-truncation.md), unread): (W) follows from the convergence of Postnikov towers and does not imply it, and they agree given countable choice. Opetopic types without truncation (row H3) need neither. For a groupoid given by a list of cells, coded by numbers, (W) is derivable (Theorem 7 there).
 
-By standard 14 it stays off the sheet, as a true statement that is not derivable. A user who needs it can take it as a hypothesis on a given object: "X is the limit of its truncations" is Inv of one map.
+*Changed 2026-12-23* ([`whitehead-by-coinduction-reading-2026-12-23.md`](reviews/whitehead-by-coinduction-reading-2026-12-23.md)): the second reason above is withdrawn, as a nonstandard model does not count by standard 14. And (W) need not be one more rule. It can come by a better statement of (cubes), with the same number of assumptions. That is recommended if evaluation can be settled. As a separate rule it is still not proposed.
+
+Until then, by standard 14, it stays off the sheet, as a true statement that is not derivable. A user who needs it can take it as a hypothesis on a given object: "X is the limit of its truncations" is Inv of one map.

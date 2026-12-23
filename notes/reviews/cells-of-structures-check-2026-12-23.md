@@ -65,3 +65,24 @@ Before this note arrived I tried the candidates the coordinator listed. Each fai
 | C1 (names), C3 (compute the type, then compare syntactically) in §5.1 | "Make the kernel uniform in CaTT style" (author) |
 | Withdraw "every rule but descent at → holds in Cat_ω with ×" in `reviews/sheet-as-one-design-s2-check-2026-12-23.md` §2, pointing to §2 of the note | the author of that review (the note's §6 item 1 covers this reading) |
 | M3: an untruncated decorated model, or a proof that none exists | "Settle chapter 8's multimap judgment" (§6 item 2). With §5 adopted it decides only whether the lax square was independent before |
+
+## 5. Addendum: `cells-of-structures-design-check-2026-12-23.md` §1.2 (k = 1 is enough)
+
+*Requested by "Find what was smuggled into the kernel". The step to test is step 4.*
+
+**Verdict: the induction holds, and step 4 holds up to moving.** Two things that step 4 uses should be written down.
+
+**A1. Steps 1–3 as statements about multimaps.** The kernel has no pushouts of shapes as objects. So (∗) should be read as an equivalence of multimap data, (W, ⟦Dᵏ⟧, ⟦Dʲ⟧ ▸ A) ≃ boundary data plus a cell of type A_T, with the steps redone in that form:
+- *Step 2* is (∗) at (k, j) with left input W ⊗ I, which is allowed because W is arbitrary. The attached (k + j)-cell is a cell of 𝒦(W ⊗ I, A) whose ends are composites, so it is a map out of ⟦Dᵏ⁺ʲ⟧ with left input W ⊗ I. Then (∗) at (1, k + j) applies.
+- *Step 1, with a right input ⟦Dʲ⟧,* is (∗) at (1, k) for the target [⟦Dʲ⟧, A], together with the present (lift) at k = 0 for the cotensor, which is currying. The collapse "ends mapped to a point" is a homotopy pullback along ≡-cells to ! ; x. It is not an equation.
+- Each step is an equivalence of spaces, not just a map. That is needed for (unit) at higher k, not only (lift).
+
+With this reading steps 1–3 go through as written. The base case (0, j) is trivial, and the induction is on k for all j at once.
+
+**A2. Step 4 needs two facts.**
+1. *The two ends agree in 𝔉.* In the strict model, the cell attached at step 3 is the unique generator of dimension k + 1 + j of the Steiner polygraph ⟦Dᵏ⁺¹⟧ ⊗ ⟦Dʲ⟧. Its boundary is that generator's boundary, and SC computes A_T from the same Steiner tensor. So the two candidate ends have the same value in 𝔉. ✓ (The collapse map of complexes is not injective on basis elements: {ε} ⊗ s₀ ⊗ y and {ε} ⊗ t₀ ⊗ y both go to {ε} ⊗ y. That is why the argument should go through "unique top generator" and not through "images of atoms are atoms".)
+2. *Same value in 𝔉 gives a cell of type ≡.* Both ends are coherence terms over the tree context of the chain (⟦Dᵏ⁺¹⟧, ⟦Dʲ⟧), because every face x ⊗ y of ∂(k + 1, j) is one, and composites of coherences are coherences. So (coh′) joins them by a cell of type ≡. This uses no coherence over the half-boundary molecules themselves, which might not be admissible contexts. Step 4's wording, "total over the source of the chain", should be replaced by this.
+
+"Up to moving" is moving along a whole sphere of ≡-cells, one dimension at a time, not along the two ends only: the ends' own boundaries also differ by ≡. That is the generic mv coherence in each dimension. With C3 of §1 (compute A_T[ρ], then compare syntactically), this moving is what turns the derived cell into a term of the computed type. ✓
+
+**A3. What follows for the proofs.** Soundness at every k needs no induction: the one-line Steiner argument of C4 already covers every (k, j). The reduction pays off for *naturality and canonicity*: they only need the rule at arrows between maps, plus the derivation above, which is a derivation inside the type theory. The guess "one lower case is not enough" is still unchecked. It doesn't affect anything here.

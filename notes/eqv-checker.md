@@ -35,7 +35,30 @@
 - 54: planar ≡-entries.
 - 55: planar cells. It is cross-checked with `tools/planar-pasting/reading_word.py`. All 129 one-shape trees with ≤ 3 vertices and arity ≤ 2 agree, and all 117 two-shape trees agree, with the reverse interchanger refused in every case.
 
-## 2. The audit
+## 2. Invertibility is decided by the rule
+
+The checker no longer reads the mark judgment for variables and coherences. `has_mark(t, inv)` is now "Inv(t) is built": `inv_coh` returns the two cells (c, d) or fails.
+- A variable labelled `inv` carries its two entries c_x : a ≡ b and d_x : |c_x| ≡ x.
+- A coherence gets c and d as coherences over its context, extended by the entries of its invertible top cells (§1).
+- A former that the rebuild has not reached yet keeps its label. Its two entries are taken as given. `--old-inv` restores the mark judgment, for comparison.
+
+All vignettes pass under the rule. `--cohinv-audit` reports, over all of them, 1698 elements built by the rule, 544 given by comparison cells (§5 of the rules note), and 1463 from labels of formers that are not yet rebuilt:
+
+| source still read from a label | count | replaced by |
+|---|---|---|
+| cells into an object with grpd_k | 1063 | item 2: grpd_k as Inv(ev_k) |
+| β cells of initial models (Beta, BetaC, BetaCL) | 162 | item 4: signatures and cones as contexts |
+| inv_l, inv_r, λ, ρ of an inverse | 117 | inv_l(t) as \|c_t⁻¹\| (next commit) |
+| Λ on cells (LamC, LamCU, Lam) | 61 | item 4 |
+| opaque heads | 15 | opaque definitions exporting their Inv entries |
+| cones and limit legs (Cone, Pi) | 16 | item 4 |
+| (PS-fac) and (OBJ-seg) coherences | 10 | item 2, with ps as Inv(□) |
+| descent, FULL and lift cells (MM, Cm) | 13 | items 5–6 |
+| evidence nodes | 6 | retired with the evidence layer |
+
+Three marks are not built and not needed: the judgment is no longer asked for them.
+
+## 3. The audit before the switch
 
 `--cohinv-audit` builds, for each `inv` mark the mark judgment finds, one element (c, d) of Inv(t) by the rule:
 - c : S ≡ T is one coherence over h's context, extended by the entries of the invertible top cells;
@@ -43,7 +66,7 @@
 
 Over all 41 vignettes it builds 2266 of 2506 marks. 623 of these are given directly by comparison cells, lifts and inverses (§5 of the rules note). The largest witness DAG has 5360 nodes, and there are no aborts. No mark that the old ind/path procedure built is lost (`/mnt/project-files/eqv-audit/coherence-rule-trial.md`).
 
-## 3. Not built yet
+## 4. Not built yet
 
 The 240 marks that are not built come from sources that the other rebuild items replace:
 - Λ on cells and the BREP labels (about 90), in item 4;

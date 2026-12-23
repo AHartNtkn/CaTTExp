@@ -59,6 +59,9 @@ pub struct Checker {
     pub value_memo: HashMap<TmId, TmId>,
     pub plain_heads: std::collections::HashSet<HeadId>,
     pub inv_hyp2: HashMap<VarId, (TmId, TmId)>,
+    pub old_inv: bool,
+    pub cohinv_legacy: usize,
+    pub cohinv_legacy_kinds: HashMap<String, usize>,
     pub eqv_sizes: (usize, u64),
     pub cohinv_given: u64,
     /// (eqv) and eqv° at each dimension of B (primitive heads)
@@ -133,6 +136,9 @@ impl Checker {
             value_memo: HashMap::new(),
             plain_heads: Default::default(),
             inv_hyp2: HashMap::new(),
+            old_inv: false,
+            cohinv_legacy: 0,
+            cohinv_legacy_kinds: HashMap::new(),
             eqv_sizes: (0, 0),
             cohinv_given: 0,
             eqv_prims: HashMap::new(),
@@ -3907,6 +3913,19 @@ impl Checker {
         self.cnt.mark_calls += 1;
         self.infer(t)?;
         let mut r = match k {
+            // Inv(t) is built by the rule for invertible cells: variables
+            // carry their entries, coherences get theirs by (coh) over a
+            // mixed context. Only the formers the rebuild has not reached
+            // keep their labels (legacy_inv).
+            MK::Inv if !self.old_inv => match self.inv_coh(t) {
+                Ok(_) => true,
+                Err(e) => {
+                    if std::env::var("KC_INVDBG").is_ok() {
+                        eprintln!("inv {}: {}", self.pp(t), e);
+                    }
+                    false
+                }
+            },
             MK::Inv => self.inv_raw(t)?,
             MK::Ps => self.ps_raw(t)?,
         };
@@ -3923,6 +3942,14 @@ impl Checker {
             self.cohinv_audit(t);
         }
         Ok(r)
+    }
+
+    pub(crate) fn obj_k_pub(&mut self, t: TmId) -> R<bool> {
+        self.obj_k(t)
+    }
+
+    pub(crate) fn inv_raw_pub(&mut self, t: TmId) -> R<bool> {
+        self.inv_raw(t)
     }
 
     fn obj_k(&mut self, t: TmId) -> R<bool> {

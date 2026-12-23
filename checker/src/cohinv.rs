@@ -8,7 +8,7 @@
 //! asked of (Θ₀, A₀); for a type t ≡ u only its coherence case counts.
 //! Only the usual case Γ₀ = Θ, ρ = id, and only step (E), are here.
 
-use crate::check::{Checker, HeadInfo};
+use crate::check::{Checker, HeadInfo, MK};
 use crate::syntax::*;
 use std::collections::HashMap;
 
@@ -452,13 +452,62 @@ impl Checker {
         let cv = self.st.fresh_var("c_given", ct, Marks::default());
         let c = self.st.var(cv);
         let ac = self.coh_abs(c)?;
-        let dt = self.st.ty(Ty::Eqv(tt, ac, t));
+        // evidence is not part of the term: d is about the plain cell
+        let ts = self.st.strip_ev(t);
+        let dt = self.st.ty(Ty::Eqv(tt, ac, ts));
         let dv = self.st.fresh_var("d_given", dt, Marks::default());
         let d = self.st.var(dv);
         Ok((c, d))
     }
 
+    /// A source of Inv that the rebuild has not reached yet (items 2 and
+    /// 4–7 of the rebuild list): objects with grpd_k, Λ, cones, β/η, lifts,
+    /// opaque heads, evidence, FULL's witnesses. Its two entries are taken as
+    /// given, on the strength of the former's own label.
+    fn legacy_inv(&mut self, t: TmId) -> R<bool> {
+        if self.obj_k_pub(t)? {
+            return Ok(true);
+        }
+        match self.st.tmd(t).clone() {
+            Tm::Var(_) | Tm::Coh(..) => Ok(false),
+            _ => self.inv_raw_pub(t),
+        }
+    }
+
     fn inv_coh_raw(&mut self, t: TmId) -> R<(TmId, TmId)> {
+        let r = self.inv_coh_raw0(t);
+        if r.is_ok() {
+            return r;
+        }
+        // (PS-fac): an argument labelled ps stands for Inv(□) of its Gray
+        // cell, which the rebuild does not build yet
+        if let Tm::Coh(_, sig) = self.st.tmd(t).clone() {
+            let mut ps = false;
+            for &x in &sig {
+                let tx = self.infer(x)?;
+                // (OBJ-seg) reads grpd_k on an object of the context: item 2
+                let grpd_obj = tx == self.st.star && self.obj_marks(x)?.grpd.is_some();
+                if grpd_obj || (self.st.ty_dim(tx) >= 2 && self.has_mark(x, MK::Ps)?) {
+                    ps = true;
+                    break;
+                }
+            }
+            if ps && self.inv_raw_pub(t)? {
+                self.cohinv_legacy += 1;
+                *self.cohinv_legacy_kinds.entry("PS-fac or OBJ-seg coherence".into()).or_insert(0) += 1;
+                return self.given_entries(t);
+            }
+        }
+        r
+    }
+
+    fn inv_coh_raw0(&mut self, t: TmId) -> R<(TmId, TmId)> {
+        if self.legacy_inv(t)? {
+            self.cohinv_legacy += 1;
+            let k = if self.obj_k_pub(t)? { "grpd_k object".to_string() } else { format!("{:?}", self.st.tmd(t)).split(|c: char| !c.is_alphanumeric()).next().unwrap_or("").to_string() };
+            *self.cohinv_legacy_kinds.entry(k).or_insert(0) += 1;
+            return self.given_entries(t);
+        }
         match self.st.tmd(t).clone() {
             Tm::Var(v) => {
                 if !self.st.vars[v as usize].marks.inv {
@@ -536,7 +585,7 @@ impl Checker {
             // §5: comparison cells and lifts are operations of type ≡, and
             // x⁻¹ is |c⁻¹|: each supplies its element of Inv directly, so
             // the audit takes it as given (fresh entries, as a hypothesis)
-            _ if self.eqv_cmp_cell_pub(t) || matches!(self.st.tmd(t), Tm::Cm(Cmp::Lift, ..) | Tm::Des(..)) => self.given_entries(t),
+            _ if self.eqv_cmp_cell_pub(t) => self.given_entries(t),
             Tm::Opq(..) => Err("an opaque head".into()),
             Tm::Des(..) => Err("an inverse projection (gone)".into()),
             Tm::Ev(..) => Err("evidence (gone)".into()),

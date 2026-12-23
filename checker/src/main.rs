@@ -59,6 +59,7 @@ fn real_main() -> i32 {
         let path = std::path::Path::new(f);
         let mut el = elab::Elab::new(path.parent().map(|p| p.to_path_buf()).unwrap_or_default());
         el.ck.lam_inv = lam_inv;
+        el.ck.old_inv = args.iter().any(|a| a == "--old-inv");
         el.pseudo_default = args.iter().any(|a| a == "--pseudo-default");
         el.lint = args.iter().any(|a| a == "--lint-marks");
         el.infer = args.iter().any(|a| a == "--infer-marks");
@@ -192,7 +193,12 @@ fn real_main() -> i32 {
             }
         }
         if let Some((ok, no, why, mx, tot)) = &el.ck.cohinv_audit {
-            println!("cohinv-audit: built {} not {} given {} maxdag {} totaldag {}", ok, no, el.ck.cohinv_given, mx, tot);
+            println!("cohinv-audit: built {} not {} given {} legacy {} maxdag {} totaldag {}", ok, no, el.ck.cohinv_given, el.ck.cohinv_legacy, mx, tot);
+            let mut lk: Vec<_> = el.ck.cohinv_legacy_kinds.iter().collect();
+            lk.sort();
+            for (k, n) in lk {
+                println!("    └ legacy {} × {}", n, k);
+            }
             let mut w: Vec<_> = why.iter().collect();
             w.sort_by(|a, b| b.1.cmp(a.1));
             for (k, n) in w.iter().take(8) {

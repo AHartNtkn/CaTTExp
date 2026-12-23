@@ -76,6 +76,11 @@ impl Checker {
             n @ (Tm::Var(_) | Tm::Lvl(_) | Tm::BVar(_, _) | Tm::Obj(_) | Tm::Cm(..)) => (n, vec![]),
             Tm::Coh(h, s) => (Tm::Coh(h, z(&s)), s),
             Tm::Des(k, x) => (Tm::Des(k, SK), vec![x]),
+            Tm::Ev(x, k, a) => {
+                let mut ch = vec![x];
+                ch.extend(a.iter().copied());
+                (Tm::Ev(SK, k, z(&a)), ch)
+            }
             Tm::Pi(b, m, g) => (Tm::Pi(b, z(&m), g), m),
             Tm::Lam(b, w, c) => {
                 let mut ch = vec![w];
@@ -100,6 +105,17 @@ impl Checker {
                 ch.push(h);
                 ch.extend(cs.iter().copied());
                 (Tm::Cone(b, i, z(&s), z(&tt), SK, z(&cs)), ch)
+            }
+            Tm::LamCU(b, u, u2, m) => {
+                let mut ch = vec![u, u2];
+                ch.extend(m.iter().copied());
+                (Tm::LamCU(b, SK, SK, z(&m)), ch)
+            }
+            Tm::BetaCU(b, u, u2, m, sg, g) => {
+                let mut ch = vec![u, u2];
+                ch.extend(m.iter().copied());
+                ch.extend(sg.iter().copied());
+                (Tm::BetaCU(b, SK, SK, z(&m), z(&sg), g), ch)
             }
             Tm::LamC(b, w, c) => {
                 let mut ch = vec![w];

@@ -159,6 +159,38 @@ The reader's induction (check §2, steps 1–5) applies with "orthogonal" replac
 
 **Independent cross-check.** The closed formula P_{Π⊗J} ≃ P_Π × |J|^⊔ (`kernel-soundness.md` §41.3) says that O⟨Π ⊗ [1]ⁿ⟩ is discrete. By the comparison theorem (Q1 of the answered result), F_str⟨Π ⊗ [1]ⁿ⟩ is then acyclic in dimensions ≥ 2. So no further filler can be needed. This confirms the list above without using it.
 
+## 2.6 The N-cells by (CYL-ind) on a telescope; directed spine cells; the composite leg
+
+**The N-cells need neither §2.4 nor a contraction of squares.** Take N_i over its *generic scheme*, as in `reviews/hr-without-a-rule-check-2026-12-23.md` §2.
+- Let δ = (f, k₁, …, β₁, …) be the node f, together with the nodes and cells of Π that f's cells reach. The cells may be directed.
+- Take a second copy δ′ and an `inv` cylinder c : δ ⇝ δ′. Its components are p_f : f ⇒ f′ and p_k : k ⇒ k′, and an `inv` filler Σ_β : p_f ; β′ ⇛ β ; p_k for each cell β : f ⇒ k.
+- This is exactly the telescope form of (CYL-ind) (spec §3.9): a cylinder of substitutions all of whose cells are `inv`. The entries β′ may be directed, since an entry carries its own marks and none is asked of β′.
+- N_i's type over Γ, E_δ is the naturality h ; t⟨c⟩ ⇛ s⟨c⟩ ; h[δ′]. At (δ, 1) it is h ; t⟨1⟩ ⇛ s⟨1⟩ ; h, which unit coherences fill.
+- So N_i := ind(A; d; δ′, c), substituted afterwards at f ↦ f₁ ∘ ⟪e⟫, f′ ↦ e ∘ f₀, p_f ↦ s_f, β ↦ β₁ ◃ e, β′ ↦ e ▹ β₀ and Σ_β ↦ σ_β. The type of σ_β, s ; (e ▹ β₀) ⇛ (β₁ ◃ e) ; s, is Σ_β's at this substitution.
+
+**Directed spine cells (open item 1 of §2.4).** With N_i as above, the only other moves are R_i and B₁, B₂.
+- *R_i.* τ_i and σ_{i+1} are two substitutions of Π into one context Π_i⁺. That context is Π with a unary node e_y inserted on the wire y, and it keeps Π's directed cells on the same nodes.
+  - Π_i⁺ is linear when Π is.
+  - A spine node of Π is still a spine node: e is unary, so its one slot is the last.
+  - So Π_i⁺ is a context of the combined form.
+  - R_i : h[τ_i] ⇛ ν ; h[σ_{i+1}] ; ν⁻¹ has two lowest maps with one image in the Gray device 𝔉_mm(Π_i⁺). Moving e_y across a wire is a strict equality of forests, and h's directed part is the same cell on both sides. So R_i is a coherence-case head, and it is `inv`.
+- *B₁ and B₂* are the same with e at the leaves or at the root.
+
+So HR_h exists for operation-case heads such as ⟪L, α⟫ (§41.2 item 11) as well, built from combined-form heads and (CYL-ind). At iterates, the Gray tiles of item 9 are critical branchings of §2.5 with a directed cell as data at a fixed position (H-3 of the check). The directed cell is never rewritten, so the list of §2.5 is unchanged.
+
+**The composite leg at [2] (open item 2).** Contract e″ together with e″ ≅ e′ ∘ e, and each square of e″ together with its filler to the paste of the squares of e and e′ (§2.4). The cylinder along the composite leg is then literally the pasted cylinder. The composition law (§41.2 item 15) relates two things:
+- the sweep along e′ ∘ e, whose N-cells are ind at the pasted cylinder c ; c′;
+- the paste of the two sweeps, whose N-cells are ind at c and then at c′.
+
+These are joined by (CYL-ind) once more. Over the generic scheme with c and c′, contract c′ and then c. At (δ, 1, 1), both sides reduce to ind at identity cylinders, and comp(A; d) : ind(A; d; δ, 1) → d, an `inv` cell, joins each to d. The R-cells of the two sweeps differ by interchange with the N-cells, through bare heads as in §2.3.
+
+**Where S96 stands.**
+- Every (HR) cell that the translation uses is built from bare and combined-form (SLOT-coh) heads, (CYL-ind) with comp, and CaTT's `coh`. That covers [1], [1]ⁿ, Λ and [2], with or without `inv` and directed cells in Π.
+- So **(SLOT-coh⊗) is not needed by canonicity**, and the §2.4 clause is derivable from the bare form with (CYL-ind) (§2.4).
+- Both claims are at argument level, by hand. They need an independent check of §§2.3–2.6 before the rule leaves the spec. The check of §2 and of the induction (PR 2544) covers part of this.
+- The (CYL-ind) side conditions hold here. The motives contain no gap marks depending on δ′, and the cylinders are `inv`.
+- One dependency is new: the translation of ind terms at cube shapes, which is (CYL-ind)'s own row (`kernel-soundness.md` §46.3).
+
 ## 3. Claim H
 
 **Claim H (admissibility of the general side condition).** Let Γ be a finite planar inv-computad in the sense of `slot-coherence.md` §2.6, whose cells may lie between composites, possibly together with directed cells on spine nodes. Assume Γ is aspherical: the planar ∞-operad O⟨Γ⟩ it presents has discrete operation spaces, or, with directed cells, the hom (∞,1)-categories of the pair (𝓜, 𝓔) of `kernel-soundness.md` §41.1 are posets with contractible intervals. Then every type A over Γ that satisfies SC_gen (lowest maps in one component, full) has a term built only from:

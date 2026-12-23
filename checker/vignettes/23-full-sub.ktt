@@ -63,9 +63,13 @@ fail "no Sub uni from an unmarked object" (W A : *) (h : W -> A) : W -> Si(A) :=
 check "SUB-mark: level-1 cells are inv after ι" (A : *) (a b : top -> Si(A)) (al : a -> b)
   : comp(b, iota(Si(A))) -> comp(a, iota(Si(A))) := inv_l(whiskR(al, iota(Si(A))))
 fail "SUB-mark is at ι only" (A : *) (a b : top -> A) (al : a -> b) : b -> a := inv_l(al)
-fail "a ps level profile needs a closure certificate" (A : *) : Sub{ A ; ^ps } -> A := iota(Sub{ A ; ^ps })
-fail "uni on cells is FULL's" (W : *) (A : *)^{grpd 1} (h k : W -> A) (m : h -> k)
+fail "a ps level profile is not an invertibility profile (S_inv)" (A : *) : Sub{ A ; ^ps } -> A := iota(Sub{ A ; ^ps })
+-- S83: ⟨–⟩ on cells is SUB-lift conjugated by ε, as for FULL; its premise
+-- (SUB-cons in this slice) holds here because A is a 1-groupoid
+check "uni on cells for SUB (SUB-lift, S83)" (W : *) (A : *)^{grpd 1} (h k : W -> A) (m : h -> k)
   : uni(Si(A); h) -> uni(Si(A); k) := uni(Si(A); m)
+fail "SUB-lift needs its premise (α inv)" (W A : *) (a b : W -> Si(A)) (al : comp(a, iota(Si(A))) -> comp(b, iota(Si(A))))
+  : a -> b := lift(Si(A); a; b; al)
 
 -- the core: Sub{ L ; tail } is grpd 1 (SUB-grpd)
 let Core (A : *) := Sub{ A ; tail }

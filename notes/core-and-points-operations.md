@@ -290,7 +290,7 @@ Both are conditions on contexts of the kind CaTT has.
 
 *No circle:* Core is used for maps only, and the result gives the higher cells.
 
-**Correction to §2A, item 2.** A datum on both sides, [I, C] and I\C, gives Lemma A1 for the two outer positions of an arrow. It does not visibly give the inner position, cells of the form Z ⊗ I ⊗ W → C, since Z\C is again only known to be a groupoid on one side. What is needed there is D¹ ⊗ U ≃ D¹ × U for a groupoid U. Through the core this says that Core([I, T]) → Core(I\T) is an equivalence for every T: the arrows of T, as a groupoid, are the same from either side. Owner: "Verify the repaired inner interchange proof".
+**Correction to §2A, item 2.** A datum on both sides, [I, C] and I\C, gives Lemma A1 for the two outer positions of an arrow. It does not visibly give the inner position, cells of the form Z ⊗ I ⊗ W → C, since Z\C is again only known to be a groupoid on one side. What is needed there is D¹ ⊗ U ≃ D¹ × U for a groupoid U. Through the core this says that Core([I, T]) → Core(I\T) is an equivalence for every T: the arrows of T, as a groupoid, are the same from either side. **Answered 2026-12-23** (`groupoid-on-the-right.md`, unchecked): Lemma A1 is derived for every groupoid with the one-sided datum, by gluing. Z\C has that datum, so the inner position follows, and the datum needs only one side.
 
 ## 3. (CONN)
 

@@ -255,7 +255,7 @@ Cell(X)  :=  Core(last (W;   q : W → ℕ,   e : D ×_ℕ W → X))
 
 **The two rules.**
 ```
-(img)      g : G → L,   G a groupoid,   i : Inv(G → G ×_{Core(L)} G)            ⟹   Inv( G → Core(Img(g)) )
+(img)      g₀ : G → Core(L),   i : Inv(G → G ×_{Core(L)} G)                     ⟹   Inv( G → Core(Img(ι ∘ g₀)) )
 (cells)    f : X → Y,   i : Inv(Cell(f))                                       ⟹   Inv(f)
 ```
 In words: *a full image has no objects besides the given ones*, and *a map is an equivalence if it is one on cells of every dimension.* Each is one operation symbol for each component of Inv, with a finite arity.

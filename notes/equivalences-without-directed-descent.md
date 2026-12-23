@@ -1,13 +1,13 @@
 # Equivalences tested on objects and homs, and what then needs directed descent
 
-*2026-12-23, ledger S115, S109. "Verify the repaired inner interchange proof", at the coordinator's request. By hand, argument level. §1 is a reading of `smallest-type-theory-comparison.md` §3.1. **§§2–4 are new and unread.** I = ⟦D¹⟧, D → ℕ is the family of all disks of (cells). D≡ and D→ are descent at ≡ and at →, for cocartesian fibrations, and D⁻ is the cartesian form.*
+*2026-12-23, ledger S115, S109. "Verify the repaired inner interchange proof", at the coordinator's request. By hand, argument level. §1 is a reading of `smallest-type-theory-comparison.md` §3.1. **§§2–4 are read** (`reviews/equivalences-without-directed-descent-check-2026-12-23.md`); its corrections are written in. I = ⟦D¹⟧, D → ℕ is the family of all disks of (cells). D≡ and D→ are descent at ≡ and at →, for cocartesian fibrations, and D⁻ is the cartesian form.*
 
 ## 0. Outcome
 
 1. **The new proof holds,** with one input to add: the rule for products (prod), or something in its place (§1). So full faithfulness can be tested on objects without D→, D⁻ or the lax square.
 2. **The stronger Theorem 1 follows too** (§2): a map of fibrations is an equivalence if it is one over the core of the base. That was the main use of D→ and D⁻ in the list of wanted results.
 3. **(universal) at T = ≡ is not an assumption of its own,** for either variance. It follows from last structures with a source N ×_P X, which the sheet has (§3).
-4. **Six rows no longer need D→, and eleven no longer need D⁻** (§4). D⁻ is left in two rows: the total object as a lax colimit, and algebras of a monad.
+4. **Six rows no longer need D→** (§4), **and none needs D⁻,** which follows from the covariant rules.
 
 ## 1. Reading of `smallest-type-theory-comparison.md` §3.1
 
@@ -56,13 +56,14 @@ So Corollary 2, Theorem 3 (n-categories by their homs) and the theorem on adjoin
 *Proof.* Let Z be any object and Π := ∀( k : W → S,  e : W ×_S E → Z ). This is a last structure of the sheet: its second source is N ×_P X with N := E and P := S. A map E → Z is a map S → Π over S. By the universal property of S it is a pair of maps B → Π and C → Π over S with a cell of type ≡ on A. So it is a pair of maps E_B → Z and E_C → Z with a cell of type ≡ on E_A. This is natural in Z, at every parameter. ∎
 
 - *This is not a proof from nothing.* The sheet's condition that N → P is a fibration makes – ×_P N preserve colimits, and that is universality. So the assumption is made there. Stating (universal) at ≡ as well assumes it twice.
-- *At T = → it says nothing:* a map A ⊗ I → Π over S is by definition a map out of E.
+- *At T = → too, (universal) follows,* with (A ⊗ I) ×_A E₀ for the cylinder. An earlier text said that the proposition gives nothing there, since a map A ⊗ I → Π over S is by definition a map out of E. But Π → S is a fibration of the other variance, and its lifts turn such a map into a pair of maps with a vertical arrow (`descent-is-effectivity.md` §2, unread).
+- *The wider form* of the proposition, for an entry of type →, keeps the restriction to the cylinder whole.
 - *(effective) at ≡ is not touched.* It says that families can be made, and this proposition speaks of a given one.
 - *Which of the two should stay* is a question for the design. The source N ×_P X is also used for the classifier (Cl), for algebras of a monad and M-sets, and for the marked cocones of `pointwise-kan-extension.md`. So I would keep it and drop the case ≡ of (universal).
 
-> **Corollary.** Kan extensions of families, and colimits and localisations of families computed in the fibres, need no descent.
+> **Corollary.** Kan extensions of families, and colimits of families computed in the fibres, need no descent. Localisation at a family of arrows indexed by V needs none if V is a groupoid, by (prod). In general it uses (C2)⁻, so D→.
 
-*Proof.* `yoneda-kan-and-quotients.md` §3 and `lost-results-still-wanted.md` §2 use only (U1)⁻, which is the Proposition, and that a property that holds on the pieces of a colimit holds on it. For the last, the points where a cell is invertible form a monic object over it, and the pieces factor through it, so it has a section. ∎
+*Proof.* `yoneda-kan-and-quotients.md` §3 (in the form of 2026-12-23) and `lost-results-still-wanted.md` §2.2 use only (U1)⁻, which is the Proposition, and that a property that holds on the pieces of a colimit holds on it. For the last, the points where a cell is invertible form a monic object over it, and the pieces factor through it, so it has a section. ∎
 
 ## 4. The rows
 
@@ -75,29 +76,30 @@ So Corollary 2, Theorem 3 (n-categories by their homs) and the theorem on adjoin
 | An object is an n-category if its homs are | D≡, D→, D⁻ | **D≡**, C1′ | §2 |
 | Limits and colimits in C; pointwise Kan extension, homs of B groupoids | D≡, D→, D⁻ | **D≡**, C1′ | adjoints; its §4 proof uses Theorem 1 and Corollary 2 only |
 | Left Kan extension of families | D≡, D→, D⁻ | **none** | §3 |
-| Colimits and localisations of families in the fibres | D≡, D→, D⁻ | **none** | §3 |
+| Colimits of families in the fibres | D≡, D→, D⁻ | **none** | §3 |
+| Localisations of families in the fibres | D≡, D→, D⁻ | C1′ over a groupoid, else **D→** | §3 |
 | Pasting diagrams; free categories | D≡, D→, D⁻ | D≡, **D→** | the homs of a suspension are D→ |
 | The category of the fibres of a family | D≡, D→, D⁻ | D≡, **D→** | gluing along arrows. D⁻ came from Corollary 2 and from the product comparison |
 | BM | D≡, D→, D⁻ | D≡, **D→** | through the classifier |
-| The opposite category | D≡, D→, D⁻ | D≡, **D→** | the same |
+| The opposite category | D≡, D→, D⁻ | D≡, **D→**, C1′ | the same. Maps C × I → B are read as maps of fibrations. This holds for every row that goes through Fun(C, B) |
 | Families over a truncation | D≡, D→, D⁻ | D≡, **D→** | the same |
-| Monads and algebras | D≡, D→, D⁻ | unchanged | an algebra is a contravariant family over D. The definition of a monad, and monads from adjunctions, need D≡ only |
-| The total object as a lax colimit | D≡, D→, D⁻ | unchanged | (C2). `universal-from-descent.md` may remove D⁻. Not looked at |
+| Monads and algebras | D≡, D→, D⁻ | D≡, **D→**, C1′, since D⁻ follows | an algebra is a contravariant family over D. The definition of a monad, and monads from adjunctions, need D≡ only |
+| The total object as a lax colimit | D≡, D→, D⁻ | D≡, **D→**, C1′ | (C2)⁺, from D→ (`universal-from-descent.md` §5) |
 | Families over a colimit; paths in a graph, homs of glued objects; localisations | D≡, D→ | unchanged | gluing along an arrow is the content |
 
 *Outside the table.* Theorem A of `pointwise-kan-extension.md`, for every B, uses D⁻ at → in its step 1. When the homs of C are groupoids the proof for the row above covers it, with §2.
 
-**Counts.** D→: 10 rows, it was 16. D⁻: 2 rows, it was 13.
+**Counts.** D→: 10 rows, it was 16, and one more for localisation at a general family. D⁻: none, it was 13.
 
 *What this means for the design.*
 - D→ is still needed, for homs of glued objects and for the classifier with everything after it.
-- D⁻ rests on two rows. If algebras of a monad can be had from covariant families, for example over the opposite category, which needs D→ only, and if (C2) does without it, then the sign v can go. **This is the next thing to try.**
+- **D⁻ can go.** It follows from the covariant rules, for every base and map: `second-variance-from-the-first.md` (read) and, without a classifier, `descent-is-effectivity.md` §5 (unread).
 - In the idea (fibres) of `smallest-type-theory-comparison.md` §3.2, the first obstacle was full faithfulness by directed descent. That part is gone.
 
 ## 5. Items
 
 | Item | Owner |
 |---|---|
-| A reading of §§2–4 | requested from the coordinator |
-| Can D⁻ go? Algebras from families over the opposite category; (C2) without D⁻ | this thread, next |
+| A reading of §§2–4 | done |
+| Can D⁻ go? | yes, `descent-is-effectivity.md` |
 | (universal) at ≡ on the sheet, given §3 | "Make the kernel uniform in CaTT style" |

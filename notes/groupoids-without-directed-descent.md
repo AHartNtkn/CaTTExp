@@ -1,6 +1,6 @@
 # Colimits of groupoids are groupoids, without the core and without descent at →
 
-*2026-12-23, "Find what was smuggled into the kernel", ledger S122. Argument level, **unread**. Rules as on `spec/kernel-summary.md` §§6, 7, 11.*
+*2026-12-23, "Find what was smuggled into the kernel", ledger S122. Argument level. **§§1 to 4 are read by "Get the groupoid core by comprehension" (2026-12-23): all four claims hold, with no hidden use of the core or of descent at →.** The inputs that the reading asked to name are in §4a. Rules as on `spec/kernel-summary.md` §§6, 7, 11.*
 
 **Why.** Since S122, "Core(Y) is a groupoid" is a theorem that uses (effective) at →. The notes prove "S is a groupoid" by recursion from S into Core(S). So ΩS¹, "ℕ is a set", effective quotients, BAut(F) and Freudenthal seemed to rest on descent at → too. They don't. The proofs below use (effective) at ≡ only.
 
@@ -29,7 +29,7 @@ So it is enough to map S to Q(S) over S, by the universal property of S.
 
 *Proof.* Write β : B → S and γ : C → S for the legs.
 
-1. *A family over S.* Take E_B := B ×_S B → B and E_C := B ×_S C → C, the second projections, with pullbacks up to a cell of type ≡. Every map to a groupoid is a fibration, so both are fibrations. Over A both restrict to the object of (b, a, β b ≡ β j a), up to the gluing cell of S. That is an equivalence h over A. By (effective) at ≡ there is a fibration q : G → S with G := G_≡(h), the pushout of E_B and E_C.
+1. *A family over S.* Take E_B := B ×_S B → B and E_C := B ×_S C → C, the second projections, with pullbacks up to a cell of type ≡. Every map to a groupoid is a fibration (`fibrations-by-lifts.md` §4), so both are fibrations. Over A both restrict to the object of (b, a, β b ≡ β j a), up to the gluing cell of S. That is an equivalence h over A. By (effective) at ≡ there is a fibration q : G → S with G := G_≡(h), the pushout of E_B and E_C.
 2. *A map back.* The first projections E_B → B and E_C → B agree over h. So they give ρ : G → B, with a cell ρ ; β ≡ q made of the cells of the two pullbacks.
 3. *A map in.* σ : B → G, b ↦ (b, b, refl) in E_B. It has σ ; ρ ≡ 1 and σ ; q ≡ β.
 4. *Arrows out of β are equalities.* Let V := N ×_S B, with projection b : V → B, and let a : b ; β → y be the universal arrow. q is a fibration, so a has a lift out of b ; σ: an arrow ℓ of G, between maps V → G, with q ▹ ℓ equal to a up to the cells of type ≡ at its ends. Then ρ ▹ ℓ is an arrow between maps V → B. B is a groupoid, so it is |e| for some e of type ≡. So β ▹ (ρ ▹ ℓ) is |β ▹ e|, and it is q ▹ ℓ up to cells of type ≡ at its ends, by step 2. Hence a ≡ |c| for a cell c. This is a map B → Q(S) over β.
@@ -68,7 +68,13 @@ So it is enough to map S to Q(S) over S, by the universal property of S.
 
 > **Lemma 4.** Let E and S be groupoids. Then Fun(E, S) is a groupoid.
 
-*Proof.* An arrow of Fun(E, S) with parameter V is a map E × (V ⊗ I) → S. E is a groupoid, so this is a map E ⊗ (V ⊗ I) → S, by Theorem C′ of `groupoid-on-the-left.md`, that is an arrow between maps E ⊗ V → S. S is a groupoid, so it is |c|. Read back, c is a cell of type ≡ between the two maps V → Fun(E, S). ∎ In a family over a groupoid the same holds, with sources N ×_P W. Whether Theorem C′ at V ⊗ I needs (C1′) is for the reader: that note proves K ⊗ W ≃ K × W with it, and at disks without it. The row on Freudenthal lists (C1′) for this reason.
+*Proof.* An arrow of Fun(E, S) with parameter V is a map E × (V ⊗ I) → S. E is a groupoid, so this is a map E ⊗ (V ⊗ I) → S, by Theorem C′ of `groupoid-on-the-left.md`, that is an arrow between maps E ⊗ V → S. S is a groupoid, so it is |c|. Read back, c is a cell of type ≡ between the two maps V → Fun(E, S). ∎ In a family over a groupoid the same holds, with sources N ×_P W. **This needs (C1′):** that note proves K ⊗ W ≃ K × W with it, and only at disks without it, and here W is V ⊗ I with any V. The row on Freudenthal lists (C1′) for this reason.
+
+## 4a. Inputs named by the reading
+
+- *Every map to a groupoid is a fibration.* Proved in `fibrations-by-lifts.md` §4, by the lift of an invertible cell. No descent and no core.
+- *∅ → ℕ is a fibration* (§3, the pairs with ∅). It needs a map T∅ → ∅ over ℕ, where T∅ = [I, ℕ] ×_ℕ ∅. The reading takes this from "∅ is strictly initial, by (C1′)". It also follows without (C1′): src : [I, ℕ] → ℕ is a fibration, so maps [I, ℕ] ×_ℕ ∅ → Z are maps ∅ → ∀(W → ℕ, [I, ℕ] ×_ℕ W → Z) over ℕ, and there is one, uniquely. So [I, ℕ] ×_ℕ ∅ ≃ ∅. This is the argument for X × ∅ ≃ ∅ in `wanted-results.md` §3.3. The same holds with any fibration in place of src, so all data of the fibration ∅ → ℕ are maps out of ∅. (This way is new and not part of the reading.)
+- *Lemma 4 uses (C1′)* at V ⊗ I.
 
 ## 5. The recount
 
@@ -85,6 +91,6 @@ The 53 rows of `wanted-results.md` §3 are the following.
 
 *What this means for the design.* No row is lost or gained. In the second class the use of descent at → is real for the core as it is now defined: in (∞,1)-categories with × for ⊗, Core(Y) is Y (`what-could-still-go.md` §3a, M4).
 
-## 6. To be read
+## 6. Status
 
-§§1 to 4. The points to attack: step 4 of Theorem 1 (the lift with the parameter V), and Lemma 4 in families.
+§§1 to 4 are read. §5 is a count from the table of `wanted-results.md` and the proofs cited there.

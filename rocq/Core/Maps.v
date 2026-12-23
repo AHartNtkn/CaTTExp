@@ -12,15 +12,17 @@ Import ListNotations.
 
 Section Maps.
 Context {K L : Type}.
-(* An image is a body with the number of variables it has. It is computed from the mapped index. *)
-(* [reverse n]: arrows between cells of dimension n change direction. Types ≡
-   keep theirs. [coh_image] gets a coherence's context
+(* An image is a body with the number of variables it has. It is computed from
+   the index and the mapped index.
+   [reverse n]: the types t → u and t ≡ u of cells of dimension n change
+   direction. Both do, since a cell c : t ≡ u gives |c| : t → u. [coh_image] gets a coherence's context
    and type, then the mapped context, type and arguments. *)
 Record table_map := {
-  tm_image : K -> Data L -> option (nat * Tm L); ty_image : K -> Data L -> option (nat * Ty L);
+  tm_image : K -> Data K -> Data L -> option (nat * Tm L); ty_image : K -> Data L -> option (nat * Ty L);
   reverse : nat -> bool; coh_image : Ctx K -> Ty K -> Ctx L -> Ty L -> Sub L -> Tm L;
   coh_image_subst : forall D0 A0 D A r s, subst_tm (coh_image D0 A0 D A r) s = coh_image D0 A0 D A (compose r s) }.
 Definition directed (back : bool) (A : Ty L) (t u : Tm L) : Ty L := if back then arr A u t else arr A t u.
+Definition directed_eqv (back : bool) (A : Ty L) (t u : Tm L) : Ty L := if back then eqv A u t else eqv A t u.
 Context (m : table_map).
 (* What is not an image is sent to closed terms, so that the map respects substitution on all raw terms. *)
 Definition junk : Tm L := coh empty star sub_empty.
@@ -30,11 +32,12 @@ Definition put_ty (i : option (nat * Ty L)) (s : Sub L) : Ty L := match i with
   | Some (n, A) => if Nat.eqb (sub_len s) n && ty_in n A then subst_ty A s else star | None => star end.
 
 Fixpoint map_ty (A : Ty K) : Ty L := match A with
-  | star => star | arr B t u => directed (reverse m (dim B)) (map_ty B) (map_tm t) (map_tm u) | eqv B t u => eqv (map_ty B) (map_tm t) (map_tm u)
+  | star => star | arr B t u => directed (reverse m (dim B)) (map_ty B) (map_tm t) (map_tm u)
+  | eqv B t u => directed_eqv (reverse m (dim B)) (map_ty B) (map_tm t) (map_tm u)
   | tformer k ix s => put_ty (ty_image m k (map_data ix)) (map_sub s) end
 with map_tm (t : Tm K) : Tm L := match t with
   | var i => var i | coh D A s => coh_image m D A (map_ctx D) (map_ty A) (map_sub s)
-  | former k ix s => put_tm (tm_image m k (map_data ix)) (map_sub s) end
+  | former k ix s => put_tm (tm_image m k ix (map_data ix)) (map_sub s) end
 with map_ctx (G : Ctx K) : Ctx L := match G with empty => empty | extend G A => extend (map_ctx G) (map_ty A) end
 with map_sub (s : Sub K) : Sub L := match s with sub_empty => sub_empty | sub_extend s t => sub_extend (map_sub s) (map_tm t) end
 with map_data (d : Data K) : Data L := match d with
@@ -78,12 +81,13 @@ Lemma map_subst A s : map_ty (subst_ty A s) = subst_ty (map_ty A) (map_sub s).
 Proof.
   induction A as [|B IH t u|B IH t u|k ix r]; cbn [map_ty subst_ty]; rewrite ?IH, ?map_subst_tm; try reflexivity.
   - rewrite dim_subst. unfold directed. now destruct (reverse m (dim B)).
+  - rewrite dim_subst. unfold directed_eqv. now destruct (reverse m (dim B)).
   - now rewrite put_ty_subst, map_compose.
 Qed.
 
 Lemma map_arrows A : has_arrows A = true -> has_arrows (map_ty A) = true. Proof. destruct A; cbn; try discriminate; auto. intros _. unfold directed. now destruct (reverse m (dim A)). Qed.
 Lemma map_cells A : of_cells A = true -> of_cells (map_ty A) = true.
-Proof. destruct A; cbn; try discriminate; auto. intros _. unfold directed. now destruct (reverse m (dim A)). Qed.
+Proof. destruct A; cbn; try discriminate; auto; intros _; unfold directed, directed_eqv; now destruct (reverse m (dim A)). Qed.
 
 Section Typed.
 Context (S : table K) (T : table L).
@@ -94,7 +98,7 @@ Hypothesis coherences : forall D A t u, pasting K S D = true -> pure_ctx D = tru
   ok_tm L T G (coh_image m D (arr A t u) (map_ctx D) (map_ty (arr A t u)) s) (subst_ty (map_ty (arr A t u)) s).
 (* Every image has the announced type, given that the mapped premises hold. *)
 Hypothesis images : forall k ix r, term_rows K S k ix = Some r -> ok_all K S (given r) -> ok_all L T (map map_premise (given r)) ->
-  { t & (tm_image m k (map_data ix) = Some (len (arity r), t)) * ok_tm L T (map_ctx (arity r)) t (map_ty (result r)) }%type.
+  { t & (tm_image m k ix (map_data ix) = Some (len (arity r), t)) * ok_tm L T (map_ctx (arity r)) t (map_ty (result r)) }%type.
 Hypothesis type_images : forall k ix r, type_rows K S k ix = Some r -> ok_all K S (type_given r) -> ok_all L T (map map_premise (type_given r)) ->
   { A & (ty_image m k (map_data ix) = Some (len (type_arity r), A)) * ok_ty L T (map_ctx (type_arity r)) A }%type.
 
@@ -110,7 +114,8 @@ Proof.
     + constructor.
     + pose proof (map_arrows A shape) as shape'. pose proof (map_ok_ty _ _ a) as a'. pose proof (map_ok_tm _ _ _ b) as b'. pose proof (map_ok_tm _ _ _ c) as c'.
       unfold directed. destruct (reverse m (dim A)); now constructor.
-    + constructor; [now apply map_cells|auto..].
+    + pose proof (map_cells A shape) as shape'. pose proof (map_ok_ty _ _ a) as a'. pose proof (map_ok_tm _ _ _ b) as b'. pose proof (map_ok_tm _ _ _ c) as c'.
+      unfold directed_eqv. destruct (reverse m (dim A)); now constructor.
     + pose proof (map_ok_all _ all) as all'. pose proof (map_ok_sub _ _ _ args) as args'.
       destruct (type_images k ix r found all all') as [A [image typed]]. rewrite image. pose proof (sub_scope L T _ _ _ args') as [_ length].
       cbn [put_ty]. rewrite length, map_len, Nat.eqb_refl. pose proof (ty_scope L T _ _ typed) as inside. rewrite map_len in inside. rewrite inside.

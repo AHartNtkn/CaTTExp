@@ -9,9 +9,11 @@
 
    Only the variables written in u are looked at. The types of u's variables may
    mention y as well. Then κ is not a substitution, and the premise refuses it.
-   The entries of Γ₀ may be listed in another order than in Δ. So the rule does
-   not depend on the order of Δ, and it is stable under duality, which changes
-   the order of a pasting context.
+   The entries of Γ₀ may be listed in another order than in Δ. This is
+   for the duality D, which changes the order of a pasting context: with it, D
+   sends typed terms to typed terms (`kernel_dual_ok` in Core/ContractDuality.v).
+   That two orders of the same entries give the same term up to names is not
+   proved here (notes/port-scope.md, N15).
 
    It is a former. The index has Δ with a label on each cell to contract, A, and
    the result: Γ₀, A[κ], and the variables of Δ that are left, in the order of Γ₀.

@@ -2,12 +2,19 @@
 (notes/invertible-cells-by-coherence.md).
 
 It covers the bare core only: variables, objects, arrows, cells of type "eq",
-and the one rule (coh). It uses CaTT's own side condition on variables after
-contraction, so it does not see the Gray direction of interchangers.
+and the one rule (coh) with its comparison cell. After contraction it uses
+CaTT's own side condition on variables. That agrees with the kernel's condition
+on strict images as long as at most one hom of the context has cells of
+dimension 2 or more, since nothing can then be interchanged. A context with two
+such homs is refused as "not decided here", so nothing is accepted wrongly.
 
     ty  = None | (kind, base, src, tgt)      kind in {"ar", "eq"}
     tm  = ("v", name) | ("c", ctx, ty, args)     args: one term per entry of ctx
     ctx = tuple of (name, ty)
+
+("beta", ctx, ty, args, via) is the comparison cell of the general form below:
+args is a substitution for the contracted context, and the type is
+    coh_{ctx,ty}[kappa] eq coh_{theta,ty0}[rho],  substituted.
 
 The second form of the rule ("via") allows heads other than coherences in the
 type: ("c", ctx, ty, args, (theta, ty0, rho)). The contracted type must be
@@ -119,8 +126,16 @@ def closure(ctx, vs):
             todo += list(fv_ty(T[x]))
     return out
 
+def hom(A):
+    """the two objects between which a cell of type A lies"""
+    while A[1] is not None:
+        A = A[1]
+    return A[2:]
+
 def side(ctx, A):
     need(A is not None, "a coherence needs a cell type")
+    need(len({hom(X) for _, X in ctx if dim(X) >= 2}) <= 1,
+         "not decided here: two homs with cells of dimension 2 or more")
     vs = {x for x, _ in ctx}
     s = closure(ctx, fv_tm(A[2]) | fv_ty(A[1]))
     t = closure(ctx, fv_tm(A[3]) | fv_ty(A[1]))
@@ -150,7 +165,7 @@ def wf_ctx(ctx):
         G[x] = A
     return G
 
-def pure_tm(t):
+def pure_tm(t):                # a comparison cell is not pure
     return t[0] == "v" or (t[0] == "c" and len(t) == 4 and all(map(pure_tm, t[3])))
 
 def pure_ty(A):
@@ -196,6 +211,12 @@ def infer(G, t):
         return sty(A, check_sub(G, ctx, t[2]))
     ctx, A, args = t[1:4]
     rule(ctx, A, *t[4:])
+    if t[0] == "beta":
+        base, k = contract(ctx)
+        theta, A0, rho = t[4]
+        l = ("c", ctx, A, tuple(k.get(n, V(n)) for n, _ in ctx), t[4])
+        s = check_sub(G, base, args)
+        return sty(eq(l, ("c", theta, A0, rho), sty(A, k)), s)
     return sty(A, check_sub(G, ctx, args))
 
 # ---------- the few terms that the rule itself mentions ----------

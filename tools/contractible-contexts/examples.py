@@ -95,5 +95,10 @@ reject("inverse data with arrows for l, r (an adjunction)", la, eq(x, y))
 reject("inverse data by coherence alone", B, eq(x, y))
 reject("only one side of the inverse data", B[:4] + [B[5]], eq(x, y))
 reject("move f backwards to its other end", m, ar(z, y))
+al, be, g2 = V("al"), V("be"), V("g2")
+two = [("x", O), ("y", O), ("f", ar(x, y)), ("f2", ar(x, y)), ("al", ar(f, f2, ar(x, y))),
+       ("z", O), ("g", ar(y, z)), ("g2", ar(y, z)), ("be", ar(g, g2, ar(y, z)))]
+fg, fg2 = comp(x, y, z, f, g), comp(x, y, z, f2, g2)
+reject("two cells that could be interchanged: not decided", two, ar(fg, fg2, ar(x, z)))
 print("%d as expected, %d not" % (ok, bad))
 raise SystemExit(bad != 0)

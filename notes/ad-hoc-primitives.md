@@ -33,17 +33,17 @@
 | (higher) for BREP | S | states the universal property at each dimension | derived from uniqueness for maps and one statement about shapes, unchecked | `brep-without-higher-cells.md` §6. "Rewrite the kernel summary sheet" |
 | base parts of entries (d♭, d°, β♭, r°) | L | six clauses that make a sort over a base sound | entries p : X → B and d ; T(p) ≡ S(p) ; d♭ | `brep-without-higher-cells.md` §5. The same thread |
 | filler tables of limits | S | the leg over a composite needs a filler, because the cone is computed from Θ | not needed if the cone is given as a context | tables for descent data stay open. The same thread |
-| (G-abs) | S | its only use left is (T-hom-pt) | one operation of fixed arity, or nothing | is (wh) derivable? "Check the strict inner interchange proof" |
-| (CONN) | L | two particular maps added to `const` on 2026-12-22 | open: the derivation in `derive-connections.md` has a failed step (`reviews/derive-connections-check-2026-12-23.md`) | which wanted result needs it, and a derivation. The same thread |
+| (G-abs) | S | its only use left is (T-hom-pt) | one operation of fixed arity, or nothing | is (wh) derivable? "Check the strict inner interchange proof". *Answer: nothing. Statements are made over the core, with (gen)* |
+| (CONN) | L | two particular maps added to `const` on 2026-12-22 | removed. No proof that survives uses it (`core-and-points-operations.md` §3), and no wanted result was found (`wanted-results.md`) | none |
 | the closed list of operation symbols in §5 | L | it lists what §7 needs | after the removals only the operations of descent are left | – |
 
 ## 2. Not of this kind, but not uniform yet
 
 | Item | What it is | What to do |
 |---|---|---|
-| FULL | the sub-object on the points with a given property. Wanted: the full subcategory of objects with a property, with all arrows between them. Its introduction rule binds a point, which no CaTT operation does | the full image of a family of objects, an initial model, and one operation: `full-by-image.md`. This thread |
+| FULL | the sub-object on the points with a given property. Wanted: the full subcategory of objects with a property, with all arrows between them. Its introduction rule binds a point, which no CaTT operation does | the full image of a family of objects, an initial model, with the operations (img) and (gen): `full-by-image.md`. It covers properties of families of objects too, with a cone entry over a groupoid |
 | (A1) | the empty list of inputs is ⊤. Wanted: evaluating a two-input map at a point ⊤ → A | keep the statement. It would be better as part of (SLOT-coh): an input ⊤ may be dropped. "Settle chapter 8's multimap judgment" |
-| (C1′), with the label `mix(A\|Φ)` | × is ⊗ with its mixed cells inverted. Wanted: function objects, that is, currying for ×. For that alone neither is needed: let a cone have an entry e : A × W → C, and A\ᵐC is its universal object | remove both, if no wanted result needs the comparison of ⊗ with × itself. Find those uses (Core, (EQ-pt)). This thread |
+| (C1′), with the label `mix(A\|Φ)` | × is ⊗ with its mixed cells inverted. Function objects do not need it: a cone has an entry e : A × W → C, and A\ᵐC is its universal object | the label goes. **(C1′) stays**, as an operation. Wanted: the arrows of A\ᵐB are the natural transformations given by components and invertible squares (`full-by-image.md` §5) |
 | (eqv) | an arrow with an inverse is an invertible cell. Wanted: using an equivalence that a user has proved | keep, as one operation: `invertible-cells-by-coherence.md` §2.1 |
 | (SLOT-coh): invertible cells anywhere, directed cells only in last slots | the condition was extended case by case. After the change the first half is the contraction | one condition for directed cells is open. "Settle chapter 8's multimap judgment" |
 | (DESC-univ) beside (DESC_{k+1}) | descent along the base, and for maps. One of them may follow from the other | open, S59. "Extend classifiers and fibration colimits" |

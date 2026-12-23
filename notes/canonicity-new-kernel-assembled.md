@@ -1013,3 +1013,106 @@ Hence P → Core_C(Y_C) is monic, being the pullback of a monic map.
 - *The inductive C.* §1 records that K1 needed the gluing over the inductive model. With K1 gone, nothing in §0's table forces that choice. Whether the gluing also works over the coinductive model D has not been checked. (cells) holds in both models (`one-comparison-principle.md` §4).
 
 **No row is false.** The step that could have failed is (img). Its C-part compares G_C with a pullback that contains the syntactic core. It holds because a monic map with a section is invertible, and monicity is preserved by G.
+
+## 17. (lift) and (unit) at cells of cones (`cells-of-structures.md` §5, with the correction of `fibrations-from-cells.md` §1) (2026-12-23, "Settle what the surface may identify") [argued, read once]
+
+> **Read 2026-12-23** by "Find unbiased rules for the kernel" (`reviews/canonicity-cells-of-cones-check-2026-12-23.md`): correct, with six points, written in below. The rule on the sheet is now the third version (`cells-of-structures.md` §5): an arrow [κ, m] into U = ∀(Δ₀, r), for one cell entry r with source X. The text below was written for the second version, and the row covers the third as a case. Only k = 1 is needed, so item 1 of §17.2 is not used for the row.
+
+*Asked by the coordinator. The rule, in its second version: for a k-cell of cones c on W, a lift [c] with υ ∘ [c] ≡ c, and [υ ∘ f] ≡ f for a k-cell f between maps W → U. The definition of a k-cell of cones is the corrected one: at an entry whose linear source is X (alone, or in a list (L, X, R)), the component is a cell of the type of e ⊗ κ. At an entry with source N ×_P X it is the value at the apex (W, ⟦Dᵏ⟧).*
+
+### 17.1 Result
+
+**No row is false, and only one new input appears: the Gray tensor of two globes in C is free on its polygraph.** The proof has two parts, the row in Gl (§17.2–17.3) and the clauses of Lemma P_𝒞 with the clash script (§17.4).
+
+### 17.2 Reduction to one comparison per dimension
+
+1. *k = 1 is enough.* By `reviews/cells-of-structures-design-check-2026-12-23.md` §1.2, the rule at k = 1, for entries of every dimension j, gives it at every k. That argument uses only pushouts, the fact that I ⊗ – and – ⊗ ⟦Dʲ⟧ preserve them, and the coherence rule. All of these have rows in Gl (§0.3).
+2. *From the rule to disks and back.* By §1.1 of the same review, and given the other rules, the rule at (1, j) is equivalent to the statement that the comparison
+   ```
+   c_j : ⟦D¹ ⊗ Dʲ⟧ → I ⊗ ⟦Dʲ⟧
+   ```
+   is invertible. Here ⟦D¹ ⊗ Dʲ⟧ is the first structure on the generators of the Gray polygraph, and c_j is built from the interchange coherence in I ⊗ ⟦Dʲ⟧.
+   - The direction "comparison ⟹ rule" uses (shape), the present (lift) at the apex (W, ⟦D¹⟧), and the fact that W ⊗ – preserves the pushout that attaches the top cell of ⟦D¹ ⊗ Dʲ⟧. Each of these holds in Gl.
+   - The direction is used entry by entry. At an entry with source N ×_P X the corrected component is the value at the apex. That case is the present (lift), which already has its row, so nothing more is needed there.
+   - *Order.* The induction is on j: c_i for i < j identifies the boundary. Neither (nat) for the new arrows nor descent is used (review §1).
+   - *κ and r both before the carrier.* This case needs the mirrored comparison ⟦Dʲ ⊗ D¹⟧ → ⟦Dʲ⟧ ⊗ I. It has the same proof (review §2).
+   - *An entry r : u ≡ v.* The premise is then a path between two maps, and it needs only c_i for i < j (review §3).
+3. So the rule holds in Gl, **for every last structure U, including those whose glued value is not componentwise** (§10.4), if c_j is invertible in Gl for each j. This is the gain from the reduction: the slice construction P over G(U_syn) is never opened.
+
+### 17.3 c_j in Gl
+
+Glued objects are triples (S, X, s : S → GX) with s right (`conjectures/answered/homotopy-canonicity-marked-gluing-analysis-2026-12-22.md`, "A" below).
+- The glued free shape of a finite polygraph Q is (Q_C, ⟦Q⟧, e_Q), with e_Q right by completeness of the domain (A §1, item 1).
+- The glued tensor is (the right factor of m ∘ (s ⊗ t), X ⊗ Y) (A §2, table). Here m : GX ⊗ GY → G(X ⊗ Y) is Lemma L's lax comparison. On a labelled pair of cells (x : ⟦P⟧ → X, y : ⟦Q⟧ → Y) it is (x ⊗ y) ∘ c_{P,Q}, with c_{P,Q} : ⟦P ⊗ Q⟧ → ⟦P⟧ ⊗ ⟦Q⟧ the interchange comparison. So m needs only the direction of c that always exists, and not the open shape-pair row.
+
+Now take Q := D¹ ⊗ Dʲ.
+1. *Syntactic part.* c_j is invertible in the syntax, because the term model has the rule.
+2. *Semantic part.* It is a map Q_C → R, where R is the right factor of
+   ```
+   I_C ⊗ Dʲ_C  →  G I ⊗ G ⟦Dʲ⟧  →  G(I ⊗ ⟦Dʲ⟧).
+   ```
+   - **The input.** In C, I_C ⊗ Dʲ_C ≅ Q_C. The Gray tensor of two globes is ν of the tensor of their chain complexes, whose basis is strongly loop-free, and ν of such a complex is, strictly, free on its atoms (Steiner, *Omega-categories and chain complexes*, Homology Homotopy Appl. 6 (2004)). It is free in C too, by induction on j from Campion's decomposition of I ⊗ ΣC, whose pushouts may be computed weakly or strictly (arXiv:2311.00205, Lemma 3.6; review §4). The tensor of the two disks has one top atom. C's tensor is Campion's, which is the strict one on Steiner shapes (F1, and `kernel-soundness.md` §1). This is the soundness input of `cells-of-structures.md` §5.6.
+   - The composite above agrees with G(c_syn) ∘ e_Q under this isomorphism. Maps out of Q_C into G(–) are labellings of Q (A §2, the free comparison), so it is enough to compare them on generators. At a generator (a, b) the first gives m(gen a, gen b) = c_syn(g_{a,b}), by the formula for m. The second gives G(c_syn)(g_{a,b}). They are the same cell.
+   - G(c_syn) is invertible and e_Q is right, so the composite is right. So its left factor λ : I_C ⊗ Dʲ_C → R is invertible. The semantic part of c_j is λ ∘ c_C, where c_C : Q_C → I_C ⊗ Dʲ_C is the comparison in C, because the glued interchange cells are the images under λ of those in C. Both are invertible (review §5).
+3. Equivalences in Gl are detected jointly on the two parts (A §1). So c_j is invertible in Gl. ∎
+
+*Stability.* The glued value of [c]_syn is the lift that the rule gives in Gl, taken with its whole package of comparison cells, as A §1, item 2 asks. It is stable under substitution, because both of its parts are.
+
+*Theorem R in Gl^J.* The same reduction works in Gl^J. Disks are constant diagrams and ⊗ is pointwise, so c_j is invertible in Gl^J vertex by vertex. Theorem R itself is owned by "Review the conservativity reduction proof".
+
+### 17.4 Lemma P_𝒞 and the clash list
+
+[c] for a cell of cones takes the old clause of the shape-pair row and of Λ on cells (`kernel-soundness.md` §40, row 28). It is a step cell of type ≡, used as a step and computed only as an atom, as [σ] is in §14. Its β is "C[υ] whiskered by [K] is C at K", and (unit) is a step. Termination is unchanged: [K] recurses on K, which is a displayed subterm.
+
+**The rules added** (`scripts/lemma-p/critical_pairs.py --cells`):
+
+| Rule | Meaning |
+|---|---|
+| flc-beta: postc(liftc(K), at(C, υ)) → atc(C, K) | (lift) at a cell: υ ∘ [K] ≡ K, read at a term C |
+| flc-unit: liftc(upsc(F)) → F | (unit) at a cell |
+| atc-ups: atc(C, upsc(F)) → postc(F, at(C, υ)) | C at the cell of cones of f is C[υ] whiskered by f |
+| postc-, upsc-, liftc-, atc- {id, comp, inv} | functoriality. For liftc this is uniqueness, from (unit). For the others it is a coherence |
+| compc laws: units, inverses, associativity, the completions des-l2/r2 | cells of cones compose componentwise (`fibrations-from-cells.md` §1, fact (i)) |
+
+Cells of cones have their own composite compc, so that no spurious overlaps with the laws of comp arise (the lesson of §14.1).
+
+**Result.**
+
+| Run | Rules | Pairs | Join | Interchange | Open |
+|---|---|---|---|---|---|
+| `--coh-beta --assoc --first-last --cells` | 93 | 372 | 360 | 12 (the old ones) | **0** |
+| `--coh-beta --assoc --first-last` | 68 | 267 | 255 | 12 | 0, output unchanged |
+
+The output is `scripts/lemma-p/critical_pairs.coh-beta.assoc.first-last.cells.out`. Of the 105 new pairs, 85 lie within the new row. The other 20 are the functoriality of postc and upsc against the units, inverses and associativity of comp. All of them join, and no completion was needed beyond the laws I entered at the start. *Limits:* the script is first-order and does not model types, as in §14.1. In particular it does not see the ends of [K], nor the fact that inverses exist only at entries of type ≡.
+
+**A second clash model** (`--arrow-lift`, by CCB). It writes the rule with the two projections and with precomposition:
+```
+al-p      [κ, m] ; p → κ                  al-r      [κ, m] ; υ_r → m
+al-unit   [λ ; p, λ ; υ_r] → λ            al-nat    [g ; κ, g ; m] → g ; [κ, m]
+pre-post  (g ; L) ; P → g ; (L ; P)       (associativity of whiskering, a coherence)
+```
+Whiskering after the cell is `post`, as for (lift) at maps, and whiskering before it is `pre`. al-nat and pre-post are oriented with the precomposition outside. Pairs whose peak contains inv(p) or inv(υ_r) are not formed, because these projections are not invertible.
+
+| Run | Rules | Pairs | Open |
+|---|---|---|---|
+| `--coh-beta --assoc --first-last --arrow-lift` | 73 | 281 | **0** (269 join, 12 interchange) |
+| `--coh-beta --assoc --first-last --cells --arrow-lift` | 98 | 386 | **0** |
+
+The output is `scripts/lemma-p/critical_pairs.coh-beta.assoc.first-last.arrow-lift.out`. *A lesson for the model:* if [κ, m] ; p is written as a vertical composite rather than as a whiskering, the functoriality rules of the other formers fire on it, and 88 spurious open pairs appear.
+
+**For the algorithm** (`canonicity-algorithm.md` §7.1, "a limit"). The value of an arrow into U is a pair: the value of κ and the word of m. [κ, m] ; p and [κ, m] ; υ_r are evaluated as projections, and (unit) is used only in witnesses.
+
+### 17.5 The surface
+
+**≈ needs nothing new.**
+- [K] and υ ∘ f are formers other than coherences. ≈ compares them literally, as atoms (`surface-decision-procedure.md`, N-2). So no identification is added, and faithfulness (`surface-faithfulness.md`, Proposition 3) is unaffected: it treats atoms generically. The rule adds ≡ to the kernel and removes none. The model in which the self-braiding is nontrivial is S², where the rule is sound.
+- υ ∘ [K] ≈ K would be the strict form of the rule's β. It is the same question as (β) for k = 0, item 2 of `surface-faithfulness.md` §6, and it is left there.
+- The displayed type of a component k_e is the total cell of a chain. Its ends are interchange words, c_r · (v ◃ κ) and (u ◃ κ) · c′_r, which ≈ already reads, as mixed whiskers with u and v as atoms. So the elaborator checks a user's component against them and inserts the moving coherence as it does for any displayed type.
+
+### 17.6 Open
+
+| Item | Owner |
+|---|---|
+| A reading of §17 | done, `reviews/canonicity-cells-of-cones-check-2026-12-23.md` |
+| Putting §17.4 together with the independent second clash run (`--arrow-lift`, which has naturality in W as a rule) | done: §17.4 runs both flags together, 386 pairs, 0 open |
+| Theorem R for the rule, in Gl^J | done: Theorem R §4.13 (PR 3276) |

@@ -103,7 +103,7 @@ So this is a fact about 2-categories, and no rule is missing. Theorem C is the m
 S113 asks for a square, a map ⟦D¹⟧ ⊗ ⟦D¹⟧ → X, built from its four sides and a **directed** 2-cell.
 
 - **The theorems never build such a square.** The directed squares are those of m, U, x and y. They come with these cells, as their action on arrows, or as entries of M.
-- **They do use that three projections are fibrations:** C ↓ C → C, E = f ↓ B → B and M → B × C. To show this one builds squares whose filler is the unit or the composition of arrows, the connection and the fold ⟦D¹⟧ ⊗ ⟦D¹⟧ → [2] (F3 of `reviews/fib-as-adjunction-check-2026-12-23.md`). These are derived from (DESC) at → in `connections-from-descent.md`. For E and M one cancellation law is still missing (§4 of its check, `reviews/connections-from-descent-check-2026-12-23.md`). For 1_X nothing is missing.
+- **They do use that three projections are fibrations:** C ↓ C → C, E = f ↓ B → B and M → B × C. To show this one builds squares whose filler is the unit or the composition of arrows, the connection and the fold ⟦D¹⟧ ⊗ ⟦D¹⟧ → [2] (F3 of `reviews/fib-as-adjunction-check-2026-12-23.md`). **Settled if (lift) holds at cells of cones** (`cells-of-structures.md` §5): `fibrations-from-cells.md` §§3, 4 gives all three, with the lifts as terms (read). From (DESC) alone the squares can be had (`connections-from-descent.md`), but not the cancellation laws that E and M need.
 - *This is not special to Kan extensions.* `wanted-rows-derivations.md` §2, Corollary 2 and §3, uses that commas are fibrations in the same way, and so does the Yoneda lemma.
 - *ρ is no further use.* It can be read off from the fibration E → B: for t : a′ → a the arrow s(t) factors through the lift of f t at s(a′), and ρ is the second factor. The general ρ is its transport along v.
 - *The example B = ⟦D²⟧ does use S113 itself,* because Hom(x, y) ≃ ⟦D¹⟧ is computed with ⟦D²⟧ as a lax pushout. The general statement does not.
@@ -114,6 +114,6 @@ S113 asks for a square, a map ⟦D¹⟧ ⊗ ⟦D¹⟧ → X, built from its four
 
 *Right Kan extensions* are dual: b ↓ f, with ≡ at the arrows that are cocartesian over A.
 
-*Open input:* that the three projections of §5 are fibrations, which waits on S113 or a weaker form of it.
+*Open input:* that the three projections of §5 are fibrations, which follows from (lift) at cells, `fibrations-from-cells.md` (read).
 
 *Read:* the four points that stood here (M as a family of both variances; Theorem A step 1 for a general W; composition with U_b; Theorem C and its counterexample) hold, by the reading named at the top.

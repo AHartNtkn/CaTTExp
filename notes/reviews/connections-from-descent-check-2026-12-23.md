@@ -1,6 +1,8 @@
-# Check of `connections-from-descent.md`, and one of its two open laws
+# Check of `connections-from-descent.md`
 
 *2026-12-23, by "Find unbiased rules for the kernel", at the coordinator's request. It reads §§1, 2 and 4. By hand, argument level. I had found the same construction of m⁺ and m⁻ on my own before I read the note, so this is less independent than a reading from outside. I = ⟦D¹⟧. In a square (I, I ▸ X) the first I is the direction of u, and the second is that of the arrows of X. "Pasting along the first I" composes squares as arrows in the first I.*
+
+> **Correction 2026-12-23** (found by the author of the note, its §3a). The proof of the law in §3 below, and of the Lemma in §4, has a gap. Step 4 says that a cell of [I, I] is invertible if its components are. To make the inverse from the components is (lift) at cells, which is S113. So (Q′) is **not** proved from the rules without it. "P_u has a section" and "Z is idempotent" are conditional in the same way. §§1 and 2 are not affected. With (lift) and (unit) at cells everything here is settled: `fibrations-from-cells.md`.
 
 ## 0. Verdict
 
@@ -10,7 +12,7 @@
 | The same for the definition with only ℓ and c | **The proof does not go through** (§2). So the choice between the two definitions matters |
 | §2, the fold | Correct, sides checked |
 | §4, u cannot be pseudo | Correct |
-| §3, cancellation laws | **One of the two is proved below** (§3). The other holds iff one idempotent cell of ⟦D¹⟧ is invertible (§4) |
+| §3, cancellation laws | **Both wait for S113.** The proof of the first in §3 has a gap, and so has the reduction of the second in §4 (correction above) |
 
 ## 1. Circularity
 
@@ -33,7 +35,7 @@ So `fib-as-adjunction.md` §3 is right to keep u, v and j₀. The other choices 
 
 ## 3. The law for pasting along the first I
 
-> **Proposition.** m⁻ and m⁺ pasted along the first I, over their common side 1_I, give the degenerate square: const₀ → 1_I → const₁ is ≡ the arrow c ∘ pr : const₀ → const₁ of maps I → I.
+> **Proposition (given (lift) at cells, S113).** m⁻ and m⁺ pasted along the first I, over their common side 1_I, give the degenerate square: const₀ → 1_I → const₁ is ≡ the arrow c ∘ pr : const₀ → const₁ of maps I → I.
 
 *Proof.*
 1. *u for 1_X.* For X := I put u_f := f ∘ m⁺ for the universal arrow f of I. This is a cell u : 1 ⇒ η ∘ cod of maps [I, I] → [I, I], with components m⁺ in [I, I] and the constant square over cod. Its comma component is invertible, because the 2-cell of m⁺ is.
@@ -61,7 +63,7 @@ The two pastings of a 2 × 2 array of squares agree by the coherence rule over �
 
 Let Z be m⁻ and m⁺ pasted along the **second** I. Its sides in the first I are c, and those in the second are constant. So Z is an endo-cell of c, given as a multimap.
 
-> **Lemma.** Z followed by m⁺ along the first I is m⁺. And Z is idempotent. So **the second law, Z ≡ 1, holds iff Z is invertible.**
+> **Lemma (given (lift) at cells, S113).** Z followed by m⁺ along the first I is m⁺. And Z is idempotent. So **the second law, Z ≡ 1, holds iff Z is invertible.**
 
 *Proof.*
 - Read m⁺ as u_c, and Z as an arrow c → c of [I, I]. As in §3, the interchange cell of u with Z gives Z ; u_c ≡ u_c ; η(cod Z), and cod Z is constant. It is invertible, because its dom component is the 2-cell of the square Z, a composite of invertible ones. So Z ; m⁺ ≡ m⁺.

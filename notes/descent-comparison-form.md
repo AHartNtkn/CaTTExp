@@ -4,6 +4,8 @@
 
 ## 0. Outcome
 
+> **2026-12-23.** The uses of (universal)⁻ and (effective)⁻ at → in this note (§3.3 step 1, and Lemma 2 at the end 0) can be replaced (`descent-is-effectivity.md` §4, unread). So (DESC) and (DESC-maps) at one sign follow from the rules at that sign.
+
 The two comparisons (universal) and (effective), with their cartesian images, give (DESC) and (DESC-maps) at T = →. **Nothing else is assumed.** Two corrections to the statement in the sketch are needed (§1):
 
 1. (effective) also says that the transport of the glued family is the given map.
@@ -31,6 +33,55 @@ with its map to S. This is the Grothendieck construction of h: arrows e → h(e)
 *Both hold in the present kernel.* (universal) is (U-lax) at one unmarked arrow, and (effective) follows from it at F := glue, with ζ for the last clause.
 
 *A general span at →* is a cylinder glued at its ends along ≡, so the cylinder and the checked case ≡ are enough. The cartesian images are used too, written (universal)⁻.
+
+## 1a. The canonical maps as terms
+
+*Requested by "Check kernel derivations and decidability" (`decidability-new-kernel.md` §4.5, P12): the type of a symbol has to be a definite expression. Written for Fib(X) = (E, p, α, o, ℓ, c, j) of `fibrations-by-lifts.md`, at v = +. Read, with three wordings that are now made (`reviews/contraction-and-descent-terms-check-2026-12-23.md` §B). f ; g is f first. A cell written "moved" is moved along fixed cells of type ≡ by the coherence of the sheet: the lift cells of F, the entry m|₁ ≡ h ; i₁ of L(h), and the (shape) cells that read a multimap (E₀, I ▸ Z) as a cell. ι₀ and ι₁ are defined as η_cyl at the points 0 and 1, so that the end maps are literal.* **Two changes to the statement make every type literal, so no inverse from j is written in a rule.**
+
+**Ends.** For F : Fib(S) and ι : A → S, ι*E := ∀(e : W → E, x : W → A, i : e ; p ≡ x ; ι), with projections e_ι, x_ι, i_ι. For the ends ι₀, ι₁ write e_k, x_k, i_k and E_k.
+
+**(universal) at →.**
+```
+ĉ   :=  |i₀| ; (x₀ ▹ c)                    : e₀ ; p → x₀ ; ι₁            c : ι₀ → ι₁ the generating cell of S
+τ   :=  ⟨e₀, x₀ ; ι₁, ĉ⟩                    : E₀ → T E
+t   :=  ⟨τ ; α,  x₀,  (τ ◃ o) moved⟩        : E₀ → E₁                     the transport
+λ   :=  (τ ◃ ℓ) moved                       : e₀ → t ; e₁                 from τ ; pr ≡ e₀  and  t ; e₁ ≡ τ ; α
+i₁′ :=  (t ◃ i₁), then t ; x₁ ≡ x₀          : t ; e₁ ; p  ≡  x₀ ; ι₁
+λ_S :=  (τ ◃ c_F) moved                     : mv(λ ▹ p; i₀, i₁′)  ≡  x₀ ▹ c,   then (shape) applied to both sides
+V   :=  [I, E₀] ×_{[I, A]} A,   with its cell  vert : s → s′ between maps V → E₀
+sq  :=  the square of (shape)(λ) at vert: the formula of the entry of L_→(t) for the inverted squares, at this structure
+        (it is ≡ to the interchange cell of vert and λ, but not literally that cell)
+```
+The arity gets one more entry, **n : Inv(sq)**. The map is then the lift out of the first structure L_→(t), over S:
+```
+can  :=  rec( X := E over S by p;   i₁ := e₁, over S by i₁;   m := λ read as (E₀, I ▸ E) by (shape), over S by λ_S;
+              the cell at the end 1 := the restriction cell of (shape);   the inverse of the square := n )
+type:  Inv(can)
+```
+*On the sheet (03:45Z) the entry is not added:* the type writes the inverse data of sq as the term N_F(sq) of "The inverse of sq as a term" below, so the arity has no extra premise. *Why an entry would also be harmless.* Inv(sq) is a property, and Lemma N of `reviews/descent-proof-with-lifts-check-2026-12-23.md` §2 proves it for every F. So the entry adds no premise in strength. With it the rule names no term made from j.
+
+**(universal) at ≡.** S = B ⊔_A C with cell c : j ; ι_B ≡ k ; ι_C. No lift is needed. j*(ι_B*E) → k*(ι_C*E) is ⟨the point of E, the point of A, i ; (x ▹ c)⟩, and can := rec(e_B, e_C, the lift cell of that pullback), over S by i_B, i_C.
+
+**(effective).** Let q : L(h) → S be the structure map, m₀ : E₀ → L(h) the restriction of m to the end 0, and i₁ : E₁ → L(h) the leg.
+```
+ends at →:     ⟨m₀, p₀, β₀⟩ : E₀ → ι₀*L(h),     ⟨i₁, p₁, β₁⟩ : E₁ → ι₁*L(h)        β_k : the cells of q at m₀ and i₁
+ends at ≡:     the same with the two legs of the pushout
+```
+*The last clause.* "The vertical comparison tr_c ⇒ h is invertible" uses j of the structure that the rule returns. Say instead: **m is a lift.** That is the literal condition of `fibrations-by-lifts.md` §1, for T := E₀, g := m₀, f := p₀ ; ι₁, the cell φ := |β₀| ; (p₀ ▹ c), and
+```
+α := h ; i₁,     o := the cell of h over A, with β₁,     ℓ := m read as a cell by (shape), moved along m|₁ ≡ h ; i₁ to m₀ → h ; i₁,
+c := the cell of q at m, read as a cell by (shape) and moved to the form (ℓ ▹ q) ; |o| ≡ φ
+type of the clause:   Inv(P_m),    P_m : L_m → Q_m   as there
+```
+*The two are equivalent.* The transport of m₀ along φ is a lift of φ too. The comparison v : tr → h ; i₁ is the cell with (lift) ; v ≡ m, and P_m is P of the transport after v. So P_m is invertible iff v is, by the Yoneda argument of `fibrations-by-lifts.md` §2. This form says directly what (effective) adds at →: **the arrows e → h(e) are lifts.** *The clause follows from the others and (universal) at → (`cells-and-ghost-disks.md` §3, unread).*
+
+**The inverse of sq as a term.** The user, or the elaborator, fills the entry n. For one vertical arrow φ := (vert, 1) : t₀ → t₁ of T E, with strong filler, let x := vert ; ℓ_{t₁} and y := ℓ_{t₀} ; α(φ), and let sq go from x to y (for the other direction exchange the roles in 2 and 3).
+1. w₀ := P⁻¹(x, the base component, its filler), with ε : ℓ_{t₀} ; w₀ ≡ x.
+2. ε followed by sq is an arrow of Q from P(w₀) to P(α(φ)), constant in t and e. P⁻¹ of it, moved along P⁻¹ ; P at the ends, is δ : w₀ → α(φ), with ℓ_{t₀} ◃ δ ≡ ε ; sq.
+3. |ε⁻¹| is the filler of an arrow of Q along φ and w₀, from P(1_{α(t₀)}) to P(1_{α(t₁)}). P⁻¹ of it, moved in the same way, is an arrow of L with filler δ′ : α(φ) → w₀.
+4. sq⁻¹ := (ℓ_{t₀} ◃ δ′) ; |ε|. The two unit cells follow, since P applied to δ ; δ′ and to δ′ ; δ gives the same as at identities, and P is invertible on cells. They are P⁻¹ at those cells, moved.
+
+At v = − all cells between maps are reversed.
 
 ## 2. Preliminaries
 
@@ -93,7 +144,9 @@ So the comparison form has the same strength with less text.
 
 **It fails in that model, already in the first clause of (effective).** There L(h) is (E₀ × I) ⊔_{E₀} E₁, for any h over A. Take A = I. Let E₀ := I over I, with one point over each end. Let E₁ have the end ⊤ over 0, the end I over 1, and transport 0 : ⊤ → I. Let h send the point over 1 to 1 ∈ I. Start from the point of E₀ over (0, 0). Lifting first along s and then along A ends at 0 ∈ I. Lifting first along A and then along s ends at 1 ∈ I. The two paths are equal in A × I, and composites of lifts are lifts, so if L(h) → A × I were a fibration the two results would be joined by an invertible arrow over the end. They are not. So "for any h" is what says that ⊗ is not ×, as in (DESC). (universal) does not fail there: the transport of a fibration over A × I is a map of fibrations. ∎
 
-**The lax square, (lax-sq), is not derived.** It says that ⟦D²⟧ → I ⊗ I / ~ is invertible, where I ⊗ I / ~ is I ⊗ I with its sides 0 ⊗ I and 1 ⊗ I collapsed. It is ledger S113. The proof above does not use it. What the form gives, and what it does not:
+*Update 2026-12-23: S113 is closed. (lax-sq) follows from (lift) and (unit) at an arrow between maps into a limit, which the sheet now has (§6). The argument is Lemma 2 step 1 of `universal-from-descent.md`, read in `reviews/universal-from-descent-check-2026-12-23.md` U-1. What follows is about descent without that rule. Whether (lax-sq) follows from descent alone is ledger S113′(a), at low priority.*
+
+**The lax square, (lax-sq), is not derived from descent alone.** It says that ⟦D²⟧ → I ⊗ I / ~ is invertible, where I ⊗ I / ~ is I ⊗ I with its sides 0 ⊗ I and 1 ⊗ I collapsed. It is ledger S113. The proof above does not use it. What the form gives, and what it does not:
 - *It gives:* a fibration over I ⊗ I is a square of objects X₀₀, X₀₁, X₁₀, X₁₁ and four maps, with a cell between the two composites X₀₀ → X₁₁ that need not be invertible. For this, use (universal) and (effective) over A = I and over ⊤, and take the comparison of h at the arrow of I.
 - *This does not mention ⟦D²⟧.* The cell between the composites is a multimap (X₀₀, I ▸ X₁₁), a cell of dimension 1 between maps. The cells of dimension 2 of an object T are the maps ⟦D²⟧ → T, by (shape). The rules of descent speak of ⟦D¹⟧ and ⊗ only, so they say nothing directly about maps out of ⟦D²⟧. The interchange cell gives the comparison ⟦D²⟧ → I ⊗ I / ~. A map back is what is missing, that is, an arrow of Hom_T(x, y) from a 2-cell of T.
 - *Encode–decode does not supply it as it stands.* To compute the homs of ⟦D²⟧ one needs to know the fibrations over ⟦D²⟧, and that is Lemma S, which assumes the statement.
@@ -108,7 +161,8 @@ This applies to (DESC) and (DESC-maps) in the same way. I have no model where de
 
 | Item | Owner |
 |---|---|
+| A reading of §1a, and its two changes to the text of the rules | "Check kernel derivations and decidability"; the sheet: "Make the kernel uniform in CaTT style" |
 | A reading | done, "Extend classifiers and fibration colimits" |
 | The form on the sheet, and in Rocq (D3, D4) | "Settle the kernel mark judgment", "Move the formalization to Rocq" |
 | (lax-sq), S113 | "Settle chapter 8's multimap judgment" |
-| Theorem R and canonicity for (universal), (effective) | after the reading, "Build comparison cells for closed binders" |
+| Theorem R and canonicity for (universal), (effective) | carried over from (DESC), (DESC-maps) in `descent-forms-translation.md`, unread; reader "Build comparison cells for closed binders" |

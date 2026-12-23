@@ -42,9 +42,9 @@ Terms          t, u ::= … | U_X(κ) | υ_e(κ) | [σ]_e(κ) | unit_e(κ; f) | 
 **Invertible cells** (chapter 3, §3.2). The type t ≡ u stands beside t → u. Its rule is the coherence rule, and it binds nothing new.
 ```
 Types   A, B ::= ⋆ | t →_A u | t ≡_B u
-Terms   t, u ::= … | coh_{Δ, A; Θ, A₀, ρ}[σ] | cohβ_{Δ, A; Θ, A₀, ρ}[γ] | eqv(t; s, s′; l, r) | eqv°(t; s, s′; l, r)
+Terms   t, u ::= … | coh_{Δ, A; C; Θ, A₀, ρ}[σ] | cohβ_{Δ, A; C; Θ, A₀, ρ}[γ] | eqv(t; s, s′; l, r) | eqv°(t; s, s′; l, r)
 ```
-The index of coh also lists the cells of Δ that are contracted and those of Θ, each with the end it removes. refl, (ind), comp and (CYL-ind) are derived.
+C is the set of the cells of Δ that are contracted. For Θ nothing is written: that it contracts to a pasting context is a judgment on it, Θ ⊢ct Θ₀, like ⊢ps (chapter 3, §3.2). refl, (ind), comp and (CYL-ind) are derived.
 
 **Displayed boundaries.** Every term argument of a former is written with its type, and so with its iterated sources and targets. An argument t of type u →_B v is written t : u →_B v. No rule has to infer the type of an argument. The general condition is that an expression names the rule that builds it and records every premise of that rule as a complete judgment. A part is left out only if it is computed from the parts that are written, by an operation on raw syntax that uses no typing and commutes with substitution. This is CaTT's own convention: in coh_{Δ, A}[σ], σ passes every face of an argument as a separate entry. For each former:
 
@@ -55,7 +55,7 @@ The index of coh also lists the cells of Δ that are contracted and those of Θ,
 | [σ]_e(κ) | κ; A, σ, and the lists L, R, or W₁, …, Wₙ | σ lists the value of every entry of Δ, with its type |
 | unit_e(κ; f) | κ; f | f is written with its type |
 | nat_c(Δ; h), natβ_c(Δ; σ) | Δ; c; the structures σ, τ and h | c is written with its type (S₁, …, Sₙ ▸ T). σ and τ are substitutions into Δ, and h lists a cell for each entry |
-| coh_{Δ, A; Θ, A₀, ρ}[σ], cohβ_{…}[γ] | Δ with the cells to contract, A, Θ with the cells to contract, A₀, ρ; σ : Δ, or γ : Γ₀ | the context Γ₀ and κ are computed from Δ and the list of cells |
+| coh_{Δ, A; C; Θ, A₀, ρ}[σ], cohβ_{…}[γ] | Δ, A, C, Θ, A₀, ρ; σ : Δ, or γ : Γ₀ | the context Γ₀ and κ are computed from Δ and the set C |
 | eqv, eqv° | t, s, s′, l, r | t is written with its type a → b, and l and r with theirs |
 | f ∘ ⟪L, g, R⟫ | L, R, f : (L, Y, R ▸ Z), g : (P ▸ Y) | the blocks L, P, R and the objects Y, Z are written. For cells, so are their faces (chapter 8, §8.1) |
 
@@ -179,7 +179,7 @@ where Var(t : A) is the set of variables of t and of the terms in A.
 
 A signature 𝕊 is a set of operation symbols with decidable equality, an arity context Γ_h and a type A_h over it for each, and a decidable validity predicate `Valid(h)`. Constants are the operation symbols with empty arity. Pure CaTT is the empty signature.
 
-Later chapters extend the kernel by adding operation symbols, families of them indexed by syntax, inductive judgments in the style of `⊢ps`, one kind of type (t ≡ u, §3.2), and the rule that binds a signature (§9.3). They add no new definitional equalities. The only primitive operation symbols are (img) and (cells) (§6.8), the descent operations (DESC) and (DESC-maps), at both variances (§9.2), and (prod) (§8.0).
+Later chapters extend the kernel by adding operation symbols, families of them indexed by syntax, inductive judgments in the style of `⊢ps`, one kind of type (t ≡ u, §3.2), and the rule that binds a signature (§9.3). They add no new definitional equalities. The only primitive operation symbols are (img) and (cells) (§6.8), the descent comparisons (universal) and (effective), at both variances (§9.2), and (prod) (§8.0).
 
 **Limits, initial models and free objects are terms of the rule of §9.3, not operation symbols.** Chapter 6's `lim_Γ`, the universal cone `λ_{Γ,g}` and the fillers `uni^w_{Γ,n}`, `uni^y_{Γ,n}` (over the generic horn H_n(Γ): Γ, an apex c : ⋆, and the horn variables of Horn_n(Γ, id; c)) are ∀Φ, π, Λ and its derived uniqueness, in horn form (chapter 6, §6.1). Chapter 7's ⟦Γ⟧, η_{Γ,x} and ⟨–⟩_Γ with its LIFT fillers are the instance ⟦Γ⟧ := μ(Δ_Γ): η_{Γ,x} is the generic model at x, and ⟨σ⟩ with its LIFT_n cells is rec with level n (chapter 7, §7.2; ledger S23, S49(c)). The colimits of chapter 6 are the instance colim_Γ[γ] := μ(Cocone(Γ; X)[γ]): the cocone components are the generic model, and couni at level n is INIT's level n (chapter 6, §6.3). The Agda binder kernel has all of these also as operation symbols (`Binder/LimHeads`, `UniHeads`, `Init`, `FreeObj`), which translate into its binder (`Binder/BrepLim`, `BrepInit`).
 

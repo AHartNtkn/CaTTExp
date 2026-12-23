@@ -90,6 +90,6 @@ R10, and through it T3's Q4, need Gl to carry the slot structure coherently. The
 
 ## 4. Checks still needed, in order
 
-1. The repair of `syn-pair-algebraic-gluing.md` §9 (Lemma P_𝒞), when it is written. Reader: "Find unbiased rules for the kernel", and one more. §9 as it stands was read twice, see the box at the top. On contexts with no directed cells, it should agree with Proposition U (PR 2715).
+1. Lemma P_𝒞, now written in two halves: the fragment, `probe-fragment.md` (PR 2744), and the normalization, `syn-pair-algebraic-gluing.md` §10 (PR 2751). The places to look first are listed in §10.7. Reader: "Find unbiased rules for the kernel", and one more. §9 as it stands was read twice, see the box at the top. On contexts with no directed cells, it should agree with Proposition U (PR 2715).
 2. `canonicity-without-marks.md` §8 (R12): one reading, by someone other than its author, "Find unbiased rules for the kernel".
 3. W-1 and W-2 written into `hr-without-a-rule.md` by its author, then a short reading.

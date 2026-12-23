@@ -77,6 +77,21 @@ def check_actions(n):
         assert pairs == successive
 
 
+def check_tensor_comparison():
+    # On D A D' A', compare multiplying before and after K(D) K(A) -> K(A D).
+    left = [(i,) for i in range(1, 5)]
+    right = left.copy()
+    cross(left, 1, 1)
+    cross(left, 0, -1)
+    cross(left, 2, -1)
+    move(left, 0, 2, 4)
+    cross(right, 0, -1)
+    cross(right, 2, -1)
+    move(right, 0, 2, 4)
+    cross(right, 1, 1)
+    assert left == right
+
+
 def check_turn():
     # Full binary sign records on x,y,x+y. Read the intersection zigzags
     # in the eight-cycle of strict partial orders.
@@ -101,6 +116,7 @@ def check_turn():
 
 if __name__ == "__main__":
     check_turn()
+    check_tensor_comparison()
     count = 0
     for n in range(1, 7):
         check_actions(n)
@@ -114,4 +130,4 @@ if __name__ == "__main__":
                 if all(block == sorted(block) for block in blocks):
                     check_refinement(blocks)
                     count += 1
-    print(f"Binary turn, both actions through six pairs, {count} block refinements passed.")
+    print(f"Binary turn, tensor comparison, both actions through six pairs, {count} block refinements passed.")

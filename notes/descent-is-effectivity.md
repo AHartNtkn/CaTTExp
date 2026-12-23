@@ -1,6 +1,6 @@
 # Descent is one rule: (effective), for cocartesian fibrations
 
-*2026-12-23, ledger S115, S109. "Verify the repaired inner interchange proof", which has the question whether the sign v can go. By hand, argument level. **Read, holds** (`reviews/descent-is-effectivity-check-2026-12-23.md`, its precisions D-1 to D-3 written in), except for §§7 and 8, which are later and **unread**. It uses `second-variance-from-the-first.md` only for comparison; that note is read in `reviews/second-variance-from-the-first-check-2026-12-23.md`. I = ⟦D¹⟧ with generating arrow c : 0 → 1, S := A ⊗ I, q : S → A the projection, f ; g is f first. w_! is transport of a cocartesian family, w^* of a cartesian one.*
+*2026-12-23, ledger S115, S109. "Verify the repaired inner interchange proof", which has the question whether the sign v can go. By hand, argument level. **Read, holds** (`reviews/descent-is-effectivity-check-2026-12-23.md`, and `reviews/descent-is-effectivity-second-check-2026-12-23.md`; their precisions written in), except for §§7 and 8, which are later and **unread**. It uses `second-variance-from-the-first.md` only for comparison; that note is read in `reviews/second-variance-from-the-first-check-2026-12-23.md`. I = ⟦D¹⟧ with generating arrow c : 0 → 1, S := A ⊗ I, q : S → A the projection, f ; g is f first. w_! is transport of a cocartesian family, w^* of a cartesian one.*
 
 ## 0. Outcome
 
@@ -29,7 +29,7 @@ the functions out of the members. It is a family of the other variance: w acts b
 > **Lemma 1.** If E → S is cocartesian, then Π(E, Z) → S is cartesian, with w^* g := w_! ; g. If E is cartesian, Π(E, Z) is cocartesian, with w_! g := w^* ; g. No descent is used.
 
 *Proof.* This is Proposition 5 of `fibrations-from-cells.md` with fewer entries. Let E be cocartesian and v : W ⊗ I → S an arrow from b′ to b.
-- *Lift.* ℓ at g : E_b → Z is R_v ; g : E ×_S (W ⊗ I) → Z, where R_v is transport of E along the cell (v, 1) from v̂ to b ∘ q. That cell is a square with an invertible filler, from lift→. The ends of R_v ; g are v_! ; g and g.
+- *Lift.* ℓ at g : E_b → Z is R_v ; g : E ×_S (W ⊗ I) → Z, where R_v is transport of E along the cell (v, 1) from v̂ to b ∘ q. That cell is W ⊗ – of the max square I ⊗ I → I, with sides c, 1, c, 1 and the unit coherence as filler. It is an arrow of [I, I], given by lift→. R_v uses the lifts of E along it as a whole, so Inv(P) at a general point t and not only at t = 1. The ends of R_v ; g are v_! ; g and g.
 - *Inverse of P.* An arrow V₀ over (w ; v) with end g goes to τ ; V₀ over w, where τ is transport of E along (1, v).
 - *The two composites* are compared over W ⊗ ⟦[2]⟧. There E ×_S (W ⊗ ⟦[2]⟧) is the pushout of the parts over the two edges, which is (universal) at ≡. The computation is the one written there, and it does not look at the other entries.
 
@@ -87,7 +87,7 @@ The proof in `descent-comparison-form.md` §3 uses v = − at → twice: in §3.
 
 > **Lemma 5 (testing a cell).** Let n, n′ : J → E′ and let θ : n → n′ be a cell. θ is invertible if its components over Core(J) are, and its naturality squares at the arrows of J between points of Core(J) are, with any parameter.
 
-*Proof.* θ is a map J → [I, E′]. Let J′ be its pullback along the monic map E′ → [I, E′]. By lift→ an arrow of [I, E′] is two components and a filler, and it lies in E′ iff its ends do and the filler is invertible. So J′ → J is an equivalence on homs over the core and on the core. Use `smallest-type-theory-comparison.md` §3.1. ∎
+*Proof.* θ is a map J → [I, E′]. Let J′ be its pullback along the monic map E′ → [I, E′]. By lift→ an arrow of [I, E′] is two components and a filler, and it lies in E′ iff its ends do and the filler is invertible. So J′ → J is an equivalence on homs over the core and on the core. Use `smallest-type-theory-comparison.md` §3.1, which is read twice (`reviews/full-faithfulness-on-objects-check-2026-12-23.md`; `equivalences-without-directed-descent.md` §1, with step 2). ∎
 
 *§3.3 step 1, replaced.* Let n := Φ(h₀, h₁, σ), and let θ : w_! n(e) → n(w_! e) be its comparison, over J := E ×_S [I, S] with points (e, w : p e → s). Its components are invertible by steps 2 and 3 there. An arrow (e, w) → (e₁, w₁) of J is (a : e → e₁, b : s → s₁, φ : w ; b → p a ; w₁). It is a composite of
 - (1, b, 1), from w to w ; b. The square is the coherence (tr-comp), invertible;

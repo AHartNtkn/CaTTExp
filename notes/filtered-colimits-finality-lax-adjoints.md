@@ -9,7 +9,7 @@
 | B26, filtered colimits commute with finite limits | **derived** for families of groupoids, §1, with a definition of "filtered" that is one finite condition. It is a case of Quillen's Theorem B. Ind(C) needs a universe |
 | D5, finality for lax colimits | **derived** for every base and all marks, §2: the condition implies that the limits agree. The converse is derived for families, not for functors alone |
 | D8, adjoints of lax transformations | **derived** for targets that are 2-categories, §3. For a pseudo transformation into any object the adjoint exists |
-| D9, right adjoints against left adjoints | **derived** for a 2-category as target, §3.1 (read) |
+| D9, right adjoints against left adjoints | **derived** for a 2-category as target, §§3.1 to 3.3, as an equivalence of 2-categories (read) |
 | E15, recognition | **derived for the definition by deloopings**, §4. This is weaker than the theorem about algebras over an operad, which is unknown with E14 |
 | E11, lax twisted field theories | **derived**, §5, for a free F as in E10 and C an N-category, N ≥ n + 1: they are the n-dualisable objects of the object of lax arrows. That these are the arrows that are n times adjunctible is derived for n = 1 |
 | B33, D34, E14, E22, H3 | unknown when this was written, §6. B33 and D34 are derived since ([`k-theory-additivity.md`](k-theory-additivity.md), [`objects-from-their-squares.md`](objects-from-their-squares.md)). Corrected there: B33 does not wait for "an object from its homs" |
@@ -182,7 +182,7 @@ The full sub-objects have the cells of dimension 1 and 2 of the whole objects. S
 
 ### 3.3 With all modifications as 2-cells
 
-*2026-12-23. Read (`reviews/mates-with-modifications-and-span-fibres-check-2026-12-23.md`): step 3 is right, the duals are corrected there (O-2), and the gap O-3, that the comparison is one of families of categories over Δ, is closed since in step 4, **unread**. This is Theorem 4.3.6 of [arXiv:2404.03971](https://arxiv.org/abs/2404.03971).* C is a 2-category and A any object. Now Lax(A, C)ʳ is L_S for L := A\C and S the arrows whose components are right adjoints, and Oplax(A, C)ˡ is L_S for L := C/A and S the arrows whose components are left adjoints (Theorem A of `objects-from-homs.md`). Their 2-cells are all modifications.
+*2026-12-23. Read (`reviews/mates-with-modifications-and-span-fibres-check-2026-12-23.md`): it holds. The duals were corrected there (O-2), and the comparison of families over Δ in step 4 was added (O-3) and is read too. This is Theorem 4.3.6 of [arXiv:2404.03971](https://arxiv.org/abs/2404.03971).* C is a 2-category and A any object. Now Lax(A, C)ʳ is L_S for L := A\C and S the arrows whose components are right adjoints, and Oplax(A, C)ˡ is L_S for L := C/A and S the arrows whose components are left adjoints (Theorem A of `objects-from-homs.md`). Their 2-cells are all modifications.
 
 **The two duals.** The nerve of a 2-category P is n ↦ P/[n], with the vertices in Core(P): its W-points are maps from W ⊗ [n], with W *before* the chain (`segal-families-by-modules.md` §4). By Theorem C of [`segal-families-by-modules.md`](segal-families-by-modules.md) there are also
 - **Pᵒᵖ**, the object of the Segal family n ↦ P/[n]ᵒᵖ. Its arrows x → y are the arrows y → x of P, and its 2-cells are those of P.
@@ -194,7 +194,7 @@ The full sub-objects have the cells of dimension 1 and 2 of the whole objects. S
 1. *The nerve of (Oplax(A, C)ˡ)ᶜᵒ.* A map W → [n]\(C/A) is a map [n] ⊗ W ⊗ A → C, that is W ⊗ A → [n]\C. So the W-points of the nerve over (F₀, …, F_n) in Gⁿ⁺¹ are the maps W ⊗ A → L_n over (F_i) : A → Cⁿ⁺¹.
 2. *The nerve of (Lax(A, C)ʳ)ᵒᵖ.* A map W → (A\C)/[n]ᵒᵖ is a map A ⊗ W ⊗ [n]ᵒᵖ → C, that is A ⊗ W → C/[n]ᵒᵖ. So the W-points over (F_i) are the maps A ⊗ W → R_n over (F_i).
 3. *The order of A and W does not matter here.* In 1 and 2 the mixed cells of W and A lie over degenerate cells of Cⁿ⁺¹. A 2-cell of [n]\C over a pair of 2-cells of the vertices is a path between 2-cells of C, since C is a 2-category. So a 2-cell of L_n over invertible 2-cells is invertible, and all cells of dimension 3 or more are invertible anyway. The same holds for R_n. So the mixed cells are inverted, and by (prod) the points of 1 are the maps W × A → L_n over (F_i), and those of 2 are the maps A × W → R_n over (F_i).
-4. *Comparison.* By §3.2, L_n ← E_n → R_n are equivalences over Cⁿ⁺¹. So for each n the categories of 1 and 2 are equivalent, both to W ↦ {maps A × W → E_n over (F_i)}. It is left to do this over Δ (rewritten after O-3 of the reading, this part **unread**).
+4. *Comparison.* By §3.2, L_n ← E_n → R_n are equivalences over Cⁿ⁺¹. So for each n the categories of 1 and 2 are equivalent, both to W ↦ {maps A × W → E_n over (F_i)}. It is left to do this over Δ (added after O-3 of the reading, read).
    - *Groupoids over Δ × Δ.* Take W := [p]. Theorem T of `fibrewise-tensor.md`, used twice, gives a family over Δ × Δ × Δ with the fibres [m] ⊗ ([p] × A) ⊗ [n]ᵒᵖ. Restrict it to m = n. Corollary 2 there and its staircases give, as for Theorem 14, a contravariant family E_{n,p} of groupoids over Δ × Δ, with maps to L_{n,p} and R_{n,p}, the chains of length p in the categories X_n of 1 and Y_n of 2. They are equivalences by §3.2 at each p. So L_{n,p} ≃ R_{n,p} over Δ × Δ.
    - *Back to categories.* X and Y are families of (∞,1)-categories over Δ, as they are nerves of objects. Let Z → Δ be the family with the fibre at n the pairs of a p, a chain in L_{n,p} and a vertex of [p]. The value of the chain at the vertex is a map Z → X of families over Δ. It inverts the class w of the arrows that keep the value at the vertex, that is, the changes of p. This class is kept by the transport in n, so by Proposition B′ (`localisation-of-families.md`) Z[w⁻¹] is a family with the fibres Z_n[w⁻¹]. By Theorem B of `objects-from-homs.md` each Z_n[w⁻¹] → X_n is an equivalence. So Z[w⁻¹] ≃ X over Δ. The same with R and Y. As the two families Z are equivalent, X ≃ Y over Δ. ∎
 
@@ -240,7 +240,7 @@ Let g′ : y → x be the transpose of g. Under the dualities of x and y the two
 
 ### 5.1 Every n
 
-*2026-12-23, **unread**. This closes T-2 of the reading. n is a numeral, as in Proposition 11.*
+*2026-12-23, **read** with §5.2 (`reviews/lax-arrows-n-dualisable-reading-2026-12-23.md`): Lemmas 8′, 8″ and Theorem 12′ hold, with the sides right, and Theorem 12′ is JFS Theorem 7.6 at j = 1 (⟦D¹⟧\C is their C→). Part 2 should cite Proposition 17 in its left-handed form (L-1). This closes T-2 of the reading. n is a numeral, as in Proposition 11.*
 
 **Definitions.** A k-cell is *once right adjunctible* if it has a right adjoint. It is *n times right adjunctible* if it has a right adjoint and the unit and the counit are n − 1 times right adjunctible. Adjoints are unique, so this is a property, and equivalences on homs preserve and reflect it. An object X is *n-dualisable* if it has a dual and ev_X and coev_X are n − 1 times right adjunctible. The usual definition asks for adjoints on both sides at each level. The two agree by Corollary 7.12 of Johnson-Freyd and Scheimbauer ([arXiv:1502.06526](https://arxiv.org/abs/1502.06526)); derived in §5.2.
 
@@ -274,7 +274,7 @@ With Proposition 11: the lax twisted field theories on the free object on one n-
 
 ### 5.2 Adjoints on one side are enough
 
-*2026-12-23, **unread**. This derives the statement cited in §5.1.*
+*2026-12-23, **read** (`reviews/lax-arrows-n-dualisable-reading-2026-12-23.md`): holds; its left-handed form holds by the same proof. This derives the statement cited in §5.1.*
 
 > **Lemma 16.** Let l ⊣ r with unit η : 1 → l ; r and counit ε : r ; l → 1. If η and ε have right adjoints, then r ⊣ l, with unit ε^R : 1 → r ; l and counit η^R : l ; r → 1.
 
@@ -298,7 +298,7 @@ With Proposition 11: the lax twisted field theories on the free object on one n-
 | B33, additivity and localisation in K-theory | *Correction to [`blakers-massey-and-pi4.md`](blakers-massey-and-pi4.md) §6:* this does not wait for item D. A simplicial groupoid is a family over the opposite of the simplex category, and its realisation is the free groupoid on the total object. Realisation commutes with products by Corollary 4, once the simplex category is shown to be sifted. The known proofs of additivity use Theorem A for such families, which is at hand. *Since then:* additivity is derived in another way, with Span(C) as an object, and localisation too ([`k-theory-additivity.md`](k-theory-additivity.md)) |
 | D34, squares | **Derived since**, by Theorem C of `segal-families-by-modules.md`: [`objects-from-their-squares.md`](objects-from-their-squares.md), read. Theorem B of `objects-from-homs.md` was not enough, since the homs are categories |
 | E14, additivity | for the definition of §4 it says nothing: an E_{m+n}-monoid is an m-fold delooping of an n-fold one by definition. The content is the comparison with the operad, which has no finite definition here |
-| E22, Tannaka | *A case.* If U : M → Z is represented by an object m of M, then the endomorphisms of U are U(m), by Yoneda. So a ring is recovered from the forgetful functor on any full category of its modules that contains the ring. *Missing:* the case of finite dimensional comodules, where U is not represented and one needs that a comodule is a filtered union of finite ones (Theorem 1 is what that uses), and the recognition theorem |
+| E22, Tannaka | **Derived since** for abelian categories: [`tannaka-reconstruction.md`](tannaka-reconstruction.md), unread. If U : M → Z is represented by an object m of M, the endomorphisms of U are U(m), by Yoneda. The missing step was to reduce to this case one object at a time |
 | H3, opetopic types | Theorem B of `objects-from-homs.md` starts from a Segal family over Δ. What is missing here comes before that: *to make a Segal family from an opetopic one*, that is, to choose the simplices from the opetopic cells with all their coherence. One search found no proof of this in the literature. [arXiv:2105.00024](https://arxiv.org/abs/2105.00024v1) shows that every type is an ∞-groupoid in this sense in one way, and its abstract claims no comparison for categories. The opetopic models of [arXiv:2001.07924](https://arxiv.org/pdf/2001.07924) are presheaves on free algebras, which for categories are the simplices themselves. After that step Theorem B gives the category. The object of all opetopic types needs a universe |
 
 ## 7. To be read
@@ -308,6 +308,6 @@ With Proposition 11: the lax twisted field theories on the free object on one n-
 3. §3: (♯), Lemma 8, and the step from Dⁿ to Dⁿ⁺¹ in Theorem 9.
 4. §4, step 1.
 
-§3.3 is **unread**, above all its step 3. §5.1 is **unread**, above all Lemma 8′ (the direction of the two 3-cells) and the form of the homs in Lemma 8″. §5.2 is **unread**, above all step 2 of Proposition 17.
+§3.3 is **unread**, above all its step 3. §§5.1 and 5.2 are **read** (`reviews/lax-arrows-n-dualisable-reading-2026-12-23.md`): they hold, including the direction of the two 3-cells in Lemma 8′, the form of the homs in Lemma 8″ and step 2 of Proposition 17.
 
 All of 1 to 4 are read, and so are §3.1, Theorem 12 and part 3 of Theorem 9 (`reviews/k-theory-additivity-and-repairs-check-2026-12-23.md`).

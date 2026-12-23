@@ -23,11 +23,10 @@ Inductive row_ :=
 | r_var (i : nat)
 | r_coh (c a : ref)                       (* the head of a coherence: context and type *)
 | r_former (k : K) (pts : list part)       (* the head of a former: name and index *)
-| r_tformer (k : K) (pts : list part)      (* the head of a declared type *)
-| r_app (h : ref) (args : list ref).      (* a head at arguments: a term, or a declared type *)
+| r_app (h : ref) (args : list ref).      (* a head at arguments *)
 Inductive entry :=
 | e_ctx (G : Ctx K) | e_ty (A : Ty K) | e_tm (t : Tm K)
-| e_coh (D : Ctx K) (A : Ty K) | e_former (k : K) (d : Data K) | e_tformer (k : K) (d : Data K).
+| e_coh (D : Ctx K) (A : Ty K) | e_former (k : K) (d : Data K).
 Definition store := PositiveMap.t (row_ * entry).
 Definition at_ (st : store) (n : ref) : option entry := option_map snd (PositiveMap.find n st).
 Definition ctx_at st n := match at_ st n with Some (e_ctx G) => Some G | _ => None end.
@@ -51,11 +50,9 @@ Definition eval st (r : row_) : option entry := match r with
   | r_var i => Some (e_tm (var i))
   | r_coh c a => do D <- ctx_at st c; do A <- ty_at st a; Some (e_coh D A)
   | r_former k pts => do d <- data_at st pts; Some (e_former k d)
-  | r_tformer k pts => do d <- data_at st pts; Some (e_tformer k d)
   | r_app h ts => do s <- args_at st ts; match at_ st h with
       | Some (e_coh D A) => Some (e_tm (coh D A s))
       | Some (e_former k d) => Some (e_tm (former k d s))
-      | Some (e_tformer k d) => Some (e_ty (tformer k d s))
       | _ => None end end.
 Fixpoint read_from (n : ref) st (rs : list row_) : option store := match rs with
   | [] => Some st
@@ -91,7 +88,7 @@ Qed.
 Lemma eval_more r e : eval old r = Some e -> eval new r = Some e.
 Proof.
   destruct r; cbn [eval]; follow; auto.
-  1,2: destruct (data_at old pts) as [d|] eqn:here; [|discriminate]; now rewrite (data_more _ _ here).
+  1: destruct (data_at old pts) as [d|] eqn:here; [|discriminate]; now rewrite (data_more _ _ here).
   destruct (args_at old args) as [s|] eqn:here; [|discriminate]. rewrite (args_more _ _ here).
   destruct (at_ old h) as [v|] eqn:head; [|discriminate]. now rewrite (at_more _ _ head).
 Qed.
@@ -180,11 +177,7 @@ Definition ends cs c a t u (good : Ty K -> bool) : bool := is_known_ty cs c a &&
 Definition ty_step cs c a : bool := match row_at a with
   | Some r_star => true
   | Some (r_arr b t u) => ends cs c b t u has_arrows
-  | Some (r_eqv b t u) => ends cs c b t u of_cells
-  | Some (r_app h ts) => is_known_head cs h && match at_ st h with
-      | Some (e_tformer k d) => match type_rows K T k d with
-          | Some r => match args_for cs c ts (type_arity r) with Some _ => true | None => false end | None => false end
-      | _ => false end
+  | Some (r_eqv b t u) => ends cs c b t u (fun _ => true)
   | _ => false end.
 Definition tm_step cs c t (A : Ty K) : bool := match row_at t with
   | Some (r_var i) => match ctx_at st c with Some G => is_type K T (lookup G i) A | None => false end
@@ -198,7 +191,6 @@ Definition head_step cs h vs : bool := match row_at h, at_ st h with
   | Some (r_coh c a), Some (e_coh D (arr B t u)) => is_known_ctx cs c && (is_known_ty cs c a &&
       (pasting K T D && (pure_ctx D && (pure_ty (arr B t u) && (coherence_case K T D B t u || operation_case K T D B t u)))))
   | _, Some (e_former k d) => match term_rows K T k d with Some r => show_all cs vs (given r) | None => false end
-  | _, Some (e_tformer k d) => match type_rows K T k d with Some r => show_all cs vs (type_given r) | None => false end
   | _, _ => false end.
 Definition take cs (s : step) : option checked := match s with
   | s_ctx c => if ctx_step cs c then Some {| ctxs := PositiveMap.add c tt (ctxs cs); heads := heads cs; tys := tys cs; tms := tms cs |} else None
@@ -213,7 +205,6 @@ Definition good_head (e : entry K) : Type := match e with
   | e_coh D (arr B t u) => ok_ctx K T D * ok_ty K T D (arr B t u) * (pasting K T D = true) * (pure_ctx D = true) *
       (pure_ty (arr B t u) = true) * (coherence_case K T D B t u || operation_case K T D B t u = true)
   | e_former k d => { r & (term_rows K T k d = Some r) * ok_all K T (given r) }
-  | e_tformer k d => { r & (type_rows K T k d = Some r) * ok_all K T (type_given r) }
   | _ => Empty_set end.
 Record sound (cs : checked) : Type := {
   sound_ctx : forall c G, is_known_ctx cs c = true -> ctx_at st c = Some G -> ok_ctx K T G;
@@ -288,21 +279,17 @@ Qed.
 Lemma ty_step_sound c a G A : ty_step cs c a = true -> ctx_at st c = Some G -> ty_at st a = Some A -> ok_ty K T G A.
 Proof.
   unfold ty_step. destruct (row_at a) as [r|] eqn:row; [|discriminate]. intros all cx ty. pose proof (row_value _ _ _ row (ty_entry _ _ ty)) as value.
-  destruct r as [| | |b t u|b t u| | | | |h ts]; try discriminate; cbn [eval] in value; [injection value as <-; constructor|..].
-  1,2: destruct (ty_at st b) as [B|] eqn:e1; [|discriminate]; destruct (tm_at st t) as [x|] eqn:e2; [|discriminate]; destruct (tm_at st u) as [y|] eqn:e3; [|discriminate];
+  destruct r as [| | |b t u|b t u| | | |h ts]; try discriminate; cbn [eval] in value; [injection value as <-; constructor|..].
+  all: destruct (ty_at st b) as [B|] eqn:e1; [|discriminate]; destruct (tm_at st t) as [x|] eqn:e2; [|discriminate]; destruct (tm_at st u) as [y|] eqn:e3; [|discriminate];
     injection value as <-; destruct (ends_sound _ _ _ _ _ _ all cx _ _ _ e1 e2 e3) as [[[? ?] ?] ?]; constructor; auto.
-  apply andb_true_iff in all as [k all]. destruct (at_ st h) as [e|] eqn:head; [|discriminate]. destruct e as [| | | | |k' d]; try discriminate.
-  destruct (type_rows K T k' d) as [r|] eqn:found; [|discriminate]. destruct (args_for cs c ts (type_arity r)) as [s|] eqn:args; [|discriminate].
-  rewrite (args_value _ _ _ _ args) in value. injection value as <-. destruct (sound_head cs S _ _ k head) as [r' [found' given_]].
-  rewrite found in found'. injection found' as <-. exact (ok_tformer K T _ _ _ _ _ found given_ (args_sound _ _ _ cx _ _ args)).
 Qed.
 Lemma tm_step_sound c t A G u : tm_step cs c t A = true -> ctx_at st c = Some G -> tm_at st t = Some u -> ok_tm K T G u A.
 Proof.
   unfold tm_step. destruct (row_at t) as [r|] eqn:row; [|discriminate]. intros all cx tm. pose proof (row_value _ _ _ row (tm_entry _ _ tm)) as value.
-  destruct r as [| | | | |i| | | |h ts]; try discriminate; cbn [eval] in value.
+  destruct r as [| | | | |i| | |h ts]; try discriminate; cbn [eval] in value.
   - rewrite cx in all. injection value as <-. constructor. exact (is_type_sound K T _ _ all).
   - apply andb_true_iff in all as [k all]. destruct (at_ st h) as [e|] eqn:head; [|discriminate]. pose proof (sound_head cs S _ _ k head) as good.
-    destruct e as [| | |D B|k' d|]; try discriminate.
+    destruct e as [| | |D B|k' d]; try discriminate.
     + destruct (args_for cs c ts D) as [s|] eqn:args; [|discriminate]. rewrite (args_value _ _ _ _ args) in value. injection value as <-.
       apply eq_sound in all as <-. destruct B; try destruct good. repeat match goal with p : (_ * _)%type |- _ => destruct p end.
       constructor; auto. exact (args_sound _ _ _ cx _ _ args).
@@ -313,14 +300,12 @@ Qed.
 Lemma head_step_sound h vs e : head_step cs h vs = true -> at_ st h = Some e -> good_head e.
 Proof.
   unfold head_step. destruct (row_at h) as [r|] eqn:row; intros all head; rewrite head in all; [pose proof (row_value _ _ _ row head) as value|unfold row_at, at_ in *; destruct (PositiveMap.find h st); discriminate].
-  destruct e as [| | |D B|k d|k d]; try (destruct r; discriminate); cbn [good_head].
-  - destruct r; try discriminate. destruct B as [|B t u| |]; try discriminate. cbn [eval] in value.
+  destruct e as [| | |D B|k d]; try (destruct r; discriminate); cbn [good_head].
+  - destruct r; try discriminate. destruct B as [|B t u|]; try discriminate. cbn [eval] in value.
     destruct (ctx_at st c) as [H|] eqn:cx; [|discriminate]. destruct (ty_at st a) as [A|] eqn:ty; [|discriminate]. injection value as -> ->.
     repeat (apply andb_true_iff in all as [? all]). repeat split; auto; [exact (sound_ctx cs S _ _ H cx)|exact (sound_ty cs S _ _ _ _ H0 cx ty)].
   - assert (all' : match term_rows K T k d with Some r => show_all cs vs (given r) | None => false end = true) by (destruct r; exact all).
     destruct (term_rows K T k d) as [w|]; [|discriminate]. exists w. split; [reflexivity|exact (show_all_sound _ _ all')].
-  - assert (all' : match type_rows K T k d with Some r => show_all cs vs (type_given r) | None => false end = true) by (destruct r; exact all).
-    destruct (type_rows K T k d) as [w|]; [|discriminate]. exists w. split; [reflexivity|exact (show_all_sound _ _ all')].
 Qed.
 Lemma take_sound s cs' : take cs s = Some cs' -> sound cs'.
 Proof.
@@ -362,7 +347,7 @@ End Run.
 
 (* Tables with the same rows and side conditions have the same derivations. *)
 Section Same.
-Context {K : Type} (T T' : table K) (terms : forall k ix, term_rows K T k ix = term_rows K T' k ix) (types : forall k ix, type_rows K T k ix = type_rows K T' k ix)
+Context {K : Type} (T T' : table K) (terms : forall k ix, term_rows K T k ix = term_rows K T' k ix)
   (past : forall D, pasting K T D = pasting K T' D)
   (side : forall D A t u, coherence_case K T D A t u || operation_case K T D A t u = coherence_case K T' D A t u || operation_case K T' D A t u).
 Fixpoint same_ctx G (d : ok_ctx K T G) {struct d} : ok_ctx K T' G
@@ -373,7 +358,7 @@ with same_premise h (d : ok_premise K T h) {struct d} : ok_premise K T' h
 with same_all hs (d : ok_all K T hs) {struct d} : ok_all K T' hs.
 Proof.
   - destruct d; constructor; auto.
-  - destruct d; [constructor|constructor; auto|constructor; auto|]. rewrite types in e. apply (ok_tformer K T' _ _ _ _ _ e); auto.
+  - destruct d; [constructor|constructor; auto|constructor; auto].
   - destruct d; [now constructor|..]. + rewrite past in e. rewrite side in e2. constructor; auto. + rewrite terms in e. apply (ok_former K T' _ _ _ _ _ e); auto.
   - destruct d; constructor; auto.
   - destruct d; constructor; auto.
@@ -396,9 +381,9 @@ Proof.
 Qed.
 Definition over es := with_definitions base (stated es).
 Definition over_registered es G t A (d : ok_tm K (over es) G t A) : ok_tm K (with_definitions base (registered base es)) G t A :=
-  same_tm (over es) _ (stated_rows es) (fun _ _ => eq_refl) (fun _ => eq_refl) (fun _ _ _ _ => eq_refl) G t A d.
+  same_tm (over es) _ (stated_rows es) (fun _ => eq_refl) (fun _ _ _ _ => eq_refl) G t A d.
 Definition over_registered_ctx es G (d : ok_ctx K (over es) G) : ok_ctx K (with_definitions base (registered base es)) G :=
-  same_ctx (over es) _ (stated_rows es) (fun _ _ => eq_refl) (fun _ => eq_refl) (fun _ _ _ _ => eq_refl) G d.
+  same_ctx (over es) _ (stated_rows es) (fun _ => eq_refl) (fun _ _ _ _ => eq_refl) G d.
 
 Record certificate := { rows : list (row_ K); defines : list (K * claim); root : claim }.
 Fixpoint define st (es : list (K * definition)) (qs : list (K * claim)) : option (list (K * definition)) := match qs with

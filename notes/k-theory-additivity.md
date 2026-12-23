@@ -8,7 +8,7 @@
 2. For C with finite limits, |Span(Ar C)| ≃ |Span(C)| × |Span(C)|, by source and target (§2).
 3. So for a stable C, with K(C) := Ω|Span(C)|, **additivity holds**: K(F) ≡ K(F′) + K(F″) for a cofibre sequence F′ → F → F″ of exact functors. And K(B) ≃ K(A) × K(C) for a split sequence A → B → C (§3).
 4. **Localisation holds:** for a Verdier sequence A → B → C of stable categories, K(A) → K(B) → K(C) is a fibre sequence (§4, read; the repair A-1 it asked for is in step 5 of Theorem 1b, read).
-5. *Unknown:* Waldhausen categories in general.
+5. **Waldhausen categories:** additivity holds, and an exact functor A → B gives a fibre sequence with a third term made from chains (§4a, **unread**). The fibration theorem for weak equivalences with cylinders holds too.
 
 *Correction.* `filtered-colimits-finality-lax-adjoints.md` §6 planned to work with simplicial groupoids. That is not needed: Span(C) is an object, by [`objects-from-homs.md`](objects-from-homs.md) with the repair in §2.2 of `reviews/objects-from-homs-check-2026-12-23.md`. Here Span(C) is its (∞,1)-core, so the homs are groupoids: a map x → y is an object with maps x ← w → y.
 
@@ -147,9 +147,68 @@ Now take B := A, so that C = 0 and |Span(0)| = ⊤. Then (1) says that **|Span(A
 
 *Karoubi sequences.* If A → B → C is exact only up to retracts, C is not the localisation, and objects of C need not lift. Not covered.
 
-## 4a. What is left
+## 4a. Waldhausen categories
 
-*Waldhausen categories*, where only some arrows have cofibres. Not tried. Owner: "Check the strict inner interchange proof", ledger S125.
+*2026-12-23, **unread**. This replaces "What is left", which had Waldhausen categories as not tried.*
+
+**Setting.** C is an (∞,1)-category with a zero object and a class of arrows, the *cofibrations*, written ↣. They contain the equivalences and all 0 → x, are closed under composition, and have pushouts along every arrow, which are cofibrations again. Every category with finite colimits and a zero object is an example, with all arrows as cofibrations. **S_n C** is the category of the diagrams a on the pairs i ≤ j in [n] with a_{ii} = 0, a_{ij} ↣ a_{ik}, and a_{jk} the quotient of a_{ik} by a_{ij}. Restriction along maps of Δ makes the cores Core(S_n C) a contravariant family of groupoids over Δ, written S_•C. For such a family X let |X| be its realisation, the free groupoid on the total object of the covariant form. Put **K(C) := Ω|S_•C|**.
+
+**E(C)** has as objects the cofibre sequences a ↣ e ↠ c. An arrow is a cofibration if a → a′, c → c′ and e ∪_a a′ → e′ are cofibrations. It is a category of the same kind, with exact functors s, t, q to C, the values a, e, c.
+
+> **Theorem 10 (additivity).** (s, q) : |S_•E(C)| → |S_•C| × |S_•C| is an equivalence.
+
+*Proof.*
+1. *Pieces.* For a simplex a in S_m C let G_a be the simplicial groupoid with
+   (G_a)_n = { θ : [n] → [m], e in S_n E(C), s(e) ≅ θ\*a },
+   the pullback of S_•E(C) along a : Δ[m] → S_•C. So q gives a map G_a → S_•C.
+2. *A push-out.* If θ ≤ θ′ : [n] → [m], there is a natural map θ\*a → θ′\*a in S_n C. Put e′ := e ∪_{θ\*a} θ′\*a, formed at each pair i ≤ j. It exists since a ↣ e at each place, and its quotient is q(e) again. It lies in S_n E(C):
+   - quotients commute with pushouts;
+   - for j ≤ k, along the first row, the arrow e′_j ∪_{a′_j} a′_k → e′_k is the pushout of e_j ∪_{a_j} a_k → e_k, so a cofibration. And e′_j → e′_j ∪_{a′_j} a′_k is a pushout of a′_j ↣ a′_k.
+3. *A homotopy.* For φ : [n] → [1] let θ^φ(j) be θ(j) if φ(j) = 0, and m if φ(j) = 1. Then θ ≤ θ^φ, and this is natural in n. So by 2, (φ, θ, e) ↦ (θ^φ, e ∪_{θ\*a} (θ^φ)\*a) is a map Δ[1] × G_a → G_a over q. At φ = 0 it is the identity. At φ = 1 the diagram (θ^φ)\*a is constant at the vertex m, so it is 0, and the result is q(e). So it is i ∘ q, with i : S_•C → G_a the inclusion of the sequences 0 ↣ c = c over the vertex m. Also q ∘ i ≡ 1. Hence
+   **|q| : |G_a| → |S_•C| is an equivalence, for every a.**
+4. *Gluing.* S_•C is the colimit of the Δ[m] over its simplices a, and colimits are universal. So S_•E(C) is the colimit of the G_a, and S_•C × S_•C that of the Δ[m] × S_•C. Realisation preserves colimits and finite products. As |Δ[m]| ≃ ⊤, the map |G_a| → |Δ[m] × S_•C| ≃ |S_•C| is |q|, which is an equivalence by 3. So the map of colimits is an equivalence. ∎
+
+*What is not used:* Theorem B, Span, limits in C, or that C is stable. So for a stable C this is a second proof of additivity, as |S_•C| and |Span(C)| agree (Proposition 14).
+
+*In terms of families* step 4 says this. Let T be the object of the (a, θ, e) as in 1, over all m and n. For fixed e the pairs (a, θ) with θ\*a ≅ s(e) have an initial one, (s(e), 1). So |T| ≃ |S_•E(C)|, by Quillen's Theorem A. For fixed a the realisation in n is |G_a|. That realisation preserves products is that Δᵒᵖ is sifted, for which see Lemma 7 for the same argument with the diagonal.
+
+> **Corollary 11.** For exact functors F′ ↣ F ↠ F″ : D → C that form a sequence in E(C), K(F) ≡ K(F′) + K(F″). A split sequence of exact functors A → B → C as in Corollary 5 gives K(B) ≃ K(A) × K(C).
+
+*Proof.* As for Theorem 4 from its step 2 on, with (a, c) ↦ (a ↣ a ∨ c ↠ c) as the section of (s, q). ∎
+
+> **Theorem 12 (localisation, general form).** Let F : A → B be exact. Let S_n(F) be the category of the chains b₀ ↣ … ↣ b_n in B with an object of S_n A whose image is their quotients b_j/b_i. Then
+> |S_•A| → |S_•B| → |S_•S_•(F)|
+> is a fibre sequence, where the third term is realised in both variables. So K(A) → K(B) → Ω|S_•S_•(F)| is one too.
+
+*Proof.* As steps 3 and 4 of §4.
+- B → S_n(F) → S_n A, the constant chains and the quotients, is split by b₀ and by a ↦ (0 ↣ a₁ ↣ … ↣ a_n), with b₀ ↣ b_j ↠ b_j/b₀ as the sequence of functors. By Corollary 11 and since the three realisations are connected, |S_•B| → |S_•S_n(F)| → |S_•S_n A| is a fibre sequence.
+- For θ in Δ the map on the fibres is the identity of |S_•B|. By (effective) at ≡ and (universal), the colimit over n gives a fibre sequence |S_•B| → |S_•S_•(F)| → |S_•S_•A|.
+- For F = 1_A the chains b₀ ↣ … ↣ b_n with their quotients are S_{n+1} A, by adding 0 at the start, natural in n. This is a family with an extra degeneracy, so its realisation is S₀ A = 0. So |S_•A| ≃ Ω|S_•S_•A|.
+- F gives a map from the sequence for 1_A to that for F, with the identity on |S_•S_•A|. So the fibre of |S_•B| → |S_•S_•(F)|, which is Ω|S_•S_•A|, is |S_•A|, by F. ∎
+
+*For a Verdier sequence of stable categories* the third term is the one for C, by the argument of Lemmas 7 to 9. That is Theorem 6.
+
+*Literature.* Additivity for Waldhausen categories is a theorem of Waldhausen, and the short simplicial proof is due to McCarthy. I wrote steps 2 and 3 from memory of the idea of a push-out homotopy, not from a source. Theorem 12 is Waldhausen's sequence for an exact functor.
+
+**Weak equivalences.** Let W be a class of arrows of C that contains the equivalences, is closed under composition, and such that
+- a cofibration is in W iff its quotient is in the full sub-category A := C^W of the c with 0 → c in W;
+- there are cylinders: an exact functor T : Ar C → C with natural arrows x ↣ T(f) ↢ y and T(f) → y, for f : x → y, which compose to f and to 1_y. If f is in W, then x ↣ T(f) and y ↣ T(f) are in W. If x ↣ x′ is a cofibration in W over y, so is T(x → y) → T(x′ → y).
+
+Let W_n S_m C be the chains of n arrows of S_m C that are in W at each place.
+
+> **Theorem 13 (fibration theorem).** |S_•A| → |S_•C| → |W_•S_•C| is a fibre sequence.
+
+*Proof.* By Theorem 12 for A ⊂ C it is enough to compare the third terms. S_n(A ⊂ C) consists of the chains b₀ ↣ … ↣ b_n in C with quotients in A, which are the chains of cofibrations in W. So S_m S_n(A ⊂ C) consists of the chains of n arrows of D := S_m C that are cofibrations and in W. Let D_{cW} ⊂ D_W be the categories with these arrows, and with all arrows in W. The claim is that |D_{cW}| → |D_W| is an equivalence, for each m. By Quillen's Theorem A (Corollary 9 of `literature-rows-written-out.md`, the other variance) it is enough that the category of the x → y in W, with the arrows of D_{cW} over y, has |–| ≃ ⊤, for each y in D. T acts on S_m C place by place, as it is exact. The arrows x ↣ T(x → y) ↢ y are over y and in D_{cW}, and natural. So the identity functor is joined to the functor T and T to the constant functor at y = y. Natural arrows are paths after |–|, so |–| ≃ ⊤. ∎
+
+*For ordinary Waldhausen categories*, where S_n C has weak equivalences that are not invertible, this is Waldhausen's form: his K(C, W) is Ω|W_•S_•C|. That |W_•S_•C| is |S_•(C[W⁻¹])| is a separate statement. For stable C it is Lemma 9.
+
+> **Proposition 14 (the two constructions agree).** For a stable C, |S_•C| ≃ |Span(C)|.
+
+*Proof.*
+1. For every simplicial groupoid X let X^e_n be X at [n]ᵒᵖ ⋆ [n]. The map X^e → X from [n] ⊂ [n]ᵒᵖ ⋆ [n] is an equivalence after |–|. Both sides preserve colimits in X, so take X = Δ[m]. Then X^e is the nerve of the poset of the pairs i ≤ j in [m], and this has the extreme element (0, m). So both sides are ⊤.
+2. Write n′ < … < 0′ < 0 < … < n for [n]ᵒᵖ ⋆ [n]. For a in S_{2n+1} C put x_{ij} := a_{j′i} for i ≤ j. For n = 1 this is the span a_{0′0} ← a_{1′0} → a_{1′1}. In general it is a chain of n spans with its composites, since the squares of a are bicartesian. This is natural in n. It is an equivalence, since a is determined by its first row, which can be read off from x: a_{n′i} = x_{in}, and a_{n′j′} is the fibre of x_{0n} → x_{0j}. So (S_•C)^e is the nerve of Span(C), whose realisation is |Span(C)|. ∎
+
+**What is left.** Nothing in this row, but the readings.
 
 ## 5. To be read
 
@@ -158,3 +217,5 @@ Now take B := A, so that C = 0 and |Span(0)| = ⊤. Then (1) says that **|Span(A
 3. The input that Span(C) is an object for every C with pullbacks.
 
 1 to 3 are read. §1a and §4 are read too (`reviews/k-theory-span-families-and-localisation-reading-2026-12-23.md`), with repairs A-1 to A-4. The repairs are made. Step 5 of Theorem 1b is read again and holds (`reviews/mates-with-modifications-and-span-fibres-check-2026-12-23.md`).
+
+§4a is **unread**: first Theorem 10, steps 2 and 3, then step 4, then Theorem 13.

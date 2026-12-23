@@ -275,3 +275,13 @@ An outside reader of the outbox prompt found four errors in how (a)–(c) were s
 4. **P//C needs more than upward closure.** It also needs: for z : u → v in C of dimension ≥ 2, u ∈ C iff v ∈ C. P//C is now defined directly, as a quotient by ~_C.
 
 The searches of §§4.4–4.8 tested three things: the kinds of moved variables, which is (a); upward closure; and whether the target is pasting. They did not test (c) in its old literal form, which is why item 2 did not show up. Every finding of §§4.7–4.8 holds with the corrected statement, because the three routes and Q2′ concern only (a), (b) and the target. The corrected statement is the prompt's Q1.
+
+### 4.10 Second cold read (2026-12-23)
+
+Applied after checking each point.
+- **P//C and p_C** are now defined with C free of objects, and p_C by induction on dimension. The old definition gave no class to u in z : u → v when u ∈ C.
+- **Q2′.** The equivalence in §4.8 ("embeds, closed under faces") is only **necessary**. A map out of a sub-context need not extend. The correct form: π factors through a well-typed unifier τ with a pasting target, equivalently the target of π is a retract of a pasting context. The consequence that Q2′ implies (N) still holds.
+- **Top dimension.** The list argument needs the two words to list their n-cells in the same order. For n ≥ 2, interchange can reorder them. U1_top2 is proved under that hypothesis, so the top-dimensional claim is observed, not proved, in general. §4.1's dimension-1 claims are unaffected.
+- **Other fixes:** the citation (pruning is a pasting context by construction, and Lemma 11 gives the factorisation), faces of composite words, an idempotent mgu, "prove also that π is well typed", and notation.
+
+The prompt is now frozen.

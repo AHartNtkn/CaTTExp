@@ -101,7 +101,7 @@ No clause reads an object mark. Cells into an object with a `grpd_k` datum are `
 (GLB)            in (MIX-intro) (§8), a generic X : ⋆ may be
                  U ⊗ 𝔻_n with U and its grpd_1 datum, n : ⊤ → ℕ generic (𝔻 → ℕ the INIT family of globes)
 (GRPD-intro-rel) Γ, X : ⋆, α a generic level-k cell of 𝒦(X, S), β : (fp ⇒ gp)^{inv}, γ : (α ▹ p ⇛ β)^{inv} ⊢ inverse data for α
-                 ⟹  the relative grpd_k datum of p : S → T     (a substitution at the universal vertical cell; no (GLB) form)
+                 ⟹  the relative grpd_k datum of p : S → T     (S, T, p not mentioning X, α, β, γ; a substitution at the universal vertical cell; no (GLB) form)
 ```
 - (LIFT-inv) covers five kinds of lift: BREP's Λ on cells, FULL's ᾱ, the fillers of (DESC_{k+1}), and the lifts of (G-abs) and (tr-lift) at k ≥ 1. If θ is a tuple of components, θ `inv` means that every component is `inv`.
 - Every comparison cell of a former is `inv`.
@@ -124,7 +124,7 @@ mix:   ! | intro(e) | conj(θ; e_θ; m) | cut(m; s) | tgt(d_Z; d_P; d_Q)
 ```
 (S-mark)    (x : A)^P ∈ Γ                                                      ⟹  x P
 (S-intro)   P has no ∀-clause with parameters;  a cell for each ∃-clause,
-            with evidence for the marks that the clauses ask for               ⟹  t P
+            with evidence for its marks and for each parameter-free mark clause  ⟹  t P
 (S-proj)    t P by e,  clause i an ∃-clause                                    ⟹  πᵢ(t; e), the cell of clause i, with evidence for its mark
 (S-∀)       t P by e,  δ a substitution into the clause's Π                    ⟹  s[t, δ] R by inst(e, δ)
 (S-coh₁)    P is about a cell and passes the generic check                     ⟹  1_u P by coh₁(u)
@@ -362,7 +362,7 @@ A planar pasting context has objects, single-output multimaps, and cells of one 
 **Gap marks.** For t : (L, P, Q, R ▸ Z) with P, Q nonempty blocks, `t mix(P|Q)` says that every mixed cell of ⊗P against ⊗Q is sent to an invertible cell.
 ```
 (declared)    a hypothesis may carry the mark, and a substitution must certify it
-tgt(d_Z; d_P; d_Q)   evidence: linv_p data of the inputs of P, linv_q of Q, grpd_{p+q} datum of Z   ⟹  t mix(P|Q) by evidence
+tgt(d_Z; d_P; d_Q)   evidence: linv_p data of every input of P, linv_q of every input of Q, grpd_{p+q} datum of Z   ⟹  t mix(P|Q) by evidence
 (source)      derived: every input of P, or every input of Q, with a grpd_1 datum makes every square inv
               (use_1 on each factor, (INV-fac)), then (MIX-intro); one grpd_1 input in a longer block is not enough (F1)
 (closure)     t mix(P|Q)                                                                ⟹  so does every cut into L, P, Q or R
@@ -426,13 +426,13 @@ The cotensors are the lax ones. With [⟦D¹⟧, –]^♮ (§7) the statement wo
 
 **Invertibility tested at a point.** From (EQ-pt):
 ```
-(INV-pt)  α a k-cell between maps W → Z,  k ≥ 1,  α ps,   Γ, w : ⊤ → W ⊢ (w ; α) inv   ⟹  α inv, by evidence
+(INV-pt)  α a k-cell between maps W → Z,  k ≥ 1,  α ps,  W, Z, α not mentioning w,   Γ, w : ⊤ → W ⊢ (w ; α) inv   ⟹  α inv, by evidence
 ```
 It is (EQ-pt) at the pullback J → W of the degenerate cells [⟦Dᵏ⁻¹⟧, Z] → [⟦Dᵏ⟧, Z] along the transpose of α. The mark α ps makes the interchangers a ⊗ α invertible, which gives the first premise.
 
-So invertibility along a map into a full sub-object follows, by evidence: if c = x ; α with inv ∈ ms and α ps, then (ι ; α) is `inv` at a generic point of Full(L; x. c ms) by (FULL-mark), hence `inv` by (INV-pt), and so is (h ; α) for every h ending in ι.
+So invertibility along a map into a full sub-object follows, by evidence: if c = x ; α with inv ∈ ms, α ps and α not mentioning x, then (ι ; α) is `inv` at a generic point of Full(L; x. c ms) by (FULL-mark), hence `inv` by (INV-pt), and so is (h ; α) for every h ending in ι.
 
-**Groupoid marks.** use_k holds at a shape input in any gap (§8). (GRPD-intro) holds with its premise restricted as in (GLB). In (GLB) one may take X := U or X := U ⊗ ΣA.
+**Groupoid marks.** use_k holds at a shape input in any gap (§8). (GRPD-intro) holds with its premise restricted as in (GLB). Instead of (GLB)'s premise one may give the two premises X := U and X := U ⊗ ΣA, with A : ⋆ generic. Both are needed: X := U alone tests no cell of positive dimension.
 
 ### Cylinder induction
 
@@ -492,7 +492,7 @@ The comma certificate at T := ⊤, G := 1_C and b := a gives the fibration of di
 
 ### Multimaps
 
-From BREP and the rules of §8: ⊗, I, A\C, C/A and A\ᵐC with their universal multimaps (pairing, evaluation, the unit's point); the rows for pairs, shape pairs, the unit, evaluation on both sides, products and marked evaluation; and their cut and directed-cut rules (GB-cut), (GB-dcut).
+From BREP and the rules of §8: ⊗, I, A\C, C/A and A\ᵐC with their universal multimaps (pairing, evaluation, the unit's point); the rows for pairs, shape pairs, the unit, evaluation on both sides, products and marked evaluation; and their cut and directed-cut rules (GB-cut), (GB-dcut). At the rows for products and marked evaluation, the multimap or cell that is cut must carry the gap mark, read on the cell itself. A shape input stays in its gap: a cut never moves it past the bound object.
 
 ### h-levels
 
@@ -512,8 +512,8 @@ Initial models and objects with truncated homs. Each derivation builds the fille
 ### Constructions
 
 - **From BREP:** limits, weighted limits, elements, homs, commas and cotensors (ch. 6); colimits, free objects, inductive and higher inductive objects, localisations and truncations (chs. 6, 7, 9); ⊗ and the closures (ch. 8); function sets A\ᵐB (ch. 9 §9.6).
-- **From DESC:** disjoint and universal coproducts, effective quotients, and families defined by gluing (ch. 9 §9.2–9.5).
-- **The directed universal property of μΔ.** Cells rec_N ⇒ h into a marked-lax morphism h (INIT-lax), and lax k-cells between model morphisms, are derived when Δ satisfies (PW): each operation whose source mentions X has a right-strong source and target (X, X-free, ×, F ⊗ X, pseudo limits, colimits; X, ⊤, pseudo limits), or is an `inv` cell between right-strong objects (its boundary maps passing only through right-strong objects), or has only sorts marked `grpd_1`, or is an entry that `grpd_k` or `trunc n` on a sort unfolds to (ch. 9 §9.3).
+- **From DESC:** disjoint and universal coproducts, quotients of a set X by an equivalence relation R ↪ X × X, which are effective (R ≃ X ×_Q X), and families defined by gluing (ch. 9 §9.2–9.5).
+- **The directed universal property of μΔ.** Cells rec_N ⇒ h into a marked-lax morphism h, one whose comparisons are `inv` at the marked entries and all of the lax orientation at the others (INIT-lax), and lax k-cells between model morphisms, are derived when Δ satisfies (PW): each operation whose source mentions X has a right-strong source and target (X, X-free, ×, F ⊗ X, pseudo limits, colimits; X, ⊤, pseudo limits), or is an `inv` cell between right-strong objects (its boundary maps passing only through right-strong objects), or has only sorts marked `grpd_1` (over bases that carry the mark, or with the cells read as vertical over a fixed base), or is an entry that `grpd_k` or `trunc n` on a sort unfolds to (ch. 9 §9.3).
 - **As algorithms that produce kernel terms:** Gray tensors of contexts, cylinders, cones and transfor shapes (ch. 5), with every cell they choose in the left-first form (§10), lax functors as substitutions into A^lax (ch. 9 §9.8), and the filler tactics (ch. 9 §9.9).
 
 ### An extension that is not adopted

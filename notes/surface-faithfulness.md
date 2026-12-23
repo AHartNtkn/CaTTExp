@@ -8,7 +8,7 @@ The surface lets a user treat two expressions as the same if they differ only by
 
 > **Claimed theorem.** Every surface derivation gives a kernel derivation of the same judgment, by inserting invertible cells. Any two ways to insert them agree up to an invertible cell, in every dimension. So the surface proves nothing new, and it hides no choice.
 
-**Status: argued, not proved.** The parts about words are argued in every dimension and have been read. Computed shapes need no separate theorem any more, because an index is put in normal form when it is written (§1.1). The assembly was missing until this note. It covers the kernel as it stands, gap marks included (§3.6). Every part, and every input of §4, has been read by a thread other than its author. Only the unfolding of opaque definitions is machine-checked.
+**Status: argued, not proved.** The parts about words are argued in every dimension and have been read. Computed shapes need no separate theorem any more, because an index is put in normal form when it is written (§1.1). The assembly was missing until this note. It covers the kernel as it stands, gap marks included (§3.6). Every part, and every input of §4, has been read by a thread other than its author. Machine-checked: the unfolding of opaque definitions, and, given (P) as a hypothesis, the collapse lemma (with the finite list of atoms as a further hypothesis) and Lemma N (`rocq/Surface/`).
 
 Interchange is never identified. That would be wrong already in dimension 3 (`surface-conservativity.md`, Proposition 4.6).
 
@@ -50,7 +50,7 @@ For two indexes with the same variables and marks, write **Θ ∼ Θ′** if cor
 - *Limits and legs agree.* Let Θ have a cell τ with source f ◃ (α ∗ β), and let Θ′ have (f ◃ α) ∗ (f ◃ β) there. The user may write either. Both give the same limit and literally the same legs. Before, the limits were identified and the legs over τ were not, and the user had to write the comparison.
 - *What the user sees.* The type of the leg over τ is the one computed from L(f ◃ (α ∗ β)). L should be the split form, so that every leg type has one interchanger for each generator. It shows p_f interchanged with α and then with β. 
 - *Splitting cells.* The type of a leg over a whiskered composite depends on how the index is written, with one interchanger or with two. §1.2 says who takes care of this. The user does not.
-- *Surface form and kernel form are two different expressions.* The surface form over Θ is an abbreviation, and unfolds to the kernel form over nf Θ. A kernel form over an index that is not normal is also an expression of T_≈. It is read as it stands, and compared literally in Θ. §2 is about unfolded expressions, so part 3 there holds without change. An equivalence lim_Θ[θ] ≃ lim_{nf Θ}[θ] is a term of T (`r222-full-kernel.md` §4.8).
+- *Surface form and kernel form are two different expressions.* The surface has its own syntax for the first, and a kernel form is written with an explicit mark that it is one. The surface form over Θ is an abbreviation, and unfolds to the kernel form over nf Θ. A kernel form over an index that is not normal is also an expression of T_≈. It is read as it stands, and compared literally in Θ. §2 is about unfolded expressions, so part 3 there holds without change. An equivalence lim_Θ[θ] ≃ lim_{nf Θ}[θ] is a term of T (`r222-full-kernel.md` §4.8).
 - *The table.* Nothing is asked of it except (FIL). The conditions (F1), (F2), (CL), (LF), (LF-χ) and T-1 of spec §5.4 served Theorem G only.
 - *For an implementation* L has to be computable. Lemma N does not need that.
 
@@ -227,13 +227,13 @@ So a certificate in T_≈ becomes a certificate in T, in the same stages. A chec
 |---|---|---|---|---|
 | 1 | (P) for (A), (U) | `conjectures/answered/semistrict-surface-gray-kernel-2026-12-22.md`, and the round-6 follow-up §§1–3.1 | "Verify the repaired inner interchange proof" (`semistrict-surface-heads-r6-response-check`) | argued, read. It rests on five inputs, each read by a thread other than its author (addendum 3 of `reviews/surface-faithfulness-s3-reading-2026-12-23.md`, §§3.1, 3.2, 3.5): AU, the follow-up's relative steps, the raw model structure for the variable rule, left properness, and fullness with Lemma 1.3 of `surface-conservativity.md` |
 | 2 | (P) for (D₀): the resolution is contractible | `whisker-distribution-resolution.md`, `reviews/whisker-distribution-resolution-recheck-2026-12-22.md` | "Review the conservativity reduction proof" | argued, read, with a brute-force test of the main theorem in 48 cases |
-| 3 | Collapse lemma | §3.1 here | "Check kernel derivations and research answers" (`surface-faithfulness-3-1-check-2026-12-23.md`) | argued, read, precisions applied |
+| 3 | Collapse lemma | §3.1 here | "Check kernel derivations and research answers" (`surface-faithfulness-3-1-check-2026-12-23.md`) | argued, read, precisions applied. **Machine-checked from (P)** in `rocq/Surface/Collapse.v`. The finiteness of the list of atoms is a hypothesis there |
 | 4 | Change of a parameter: (CYL-ind) and (C1)–(C5) | spec §3.9, `cylinder-induction.md` | "Build comparison cells for closed binders", and others | a rule of T, and derived cells. Read |
 | 5 | Change of a body | `closed-binder-changes-under-binder.md` §1, and §3.2 here for loops | "Review the conservativity reduction proof" (`surface-faithfulness-s3-reading-2026-12-23.md`) | argued, read |
 | 6 | FULL: moving the premise | `reviews/fu-full-sub-parameters-check-2026-12-22.md` | its author is the reader of the original | argued, read |
 | 7 | Change of the bound telescope of BREP | `r222-full-kernel.md` §3.6 | two readers | sketch, read. Its core is Agda-checked at the 1-truncated level |
 | 8 | Change of the diagram on an index | `r222-full-kernel.md` §3.5, and the first half of §4.9 | two readers each | sketch and argument, read, fixes applied |
-| 9 | Normal form of an index (Lemma N) | §1.1 here, from (P) | "Review the conservativity reduction proof" (addendum) | argued, read twice |
+| 9 | Normal form of an index (Lemma N) | §1.1 here, from (P) | "Review the conservativity reduction proof" (addendum) | argued, read twice. **Machine-checked from (P)** in `rocq/Surface/Index.v` |
 | 10 | Unfolding of opaque definitions | `rocq/Kernel/Names.v` | honesty review | **machine-checked** |
 | 11 | Assembly, with Lemmas 1 and 2 | §§3.4–3.5 here | "Review the conservativity reduction proof" (the same reading) | argued, read |
 | 12 | Computed types, and gap marks that move | §§3.3, 3.6 here | the same (addendum) | argued, read, repair M1 applied |
@@ -271,7 +271,7 @@ These are places where one note's conclusion was not quite the next one's hypoth
 | 2 | **The definition in the spec.** It should be the one of §1, with the literal index and the normal form | nothing fails, but notes can again use different relations | "Settle what the surface may identify" |
 | 3 | **Conditions on the table in spec §5.4,** (F1) to (T-1). Theorem F does not need them, and so not the search in dimension 3. They can go | they are superfluous, not wrong | "Settle what the surface may identify" |
 | 4 | **(Unit) for transfors at l ≥ 1.** *The statement as written is false,* and a repair is sketched in `layer-decomposition.md` §3. Not used any more | – | this thread, if Theorem G is needed again |
-| 5 | **A computable normal form L** for the elaborator. The proposal is (NF′) of `conservativity-reduction.md` §11, which decides (i) and (ii) but not (i′). Its termination and critical pairs are owed | the elaborator accepts fewer pairs Θ, Θ′ as the same. Nothing unsound | "Settle what the surface may identify" |
+| 5 | **A computable normal form L** for the elaborator. The proposal is (NF′) of `conservativity-reduction.md` §11, which decides (i) and (ii) but not (i′). Its uniqueness is machine-checked in every dimension: words equal by (A), (U), (D₀) have the same normal form (`rocq/Surface/NormalForm.v`, `nf_equal`). It is computed by structural recursion, so no termination measure is needed. A block needs whiskers on both sides. Owed: the converse in Rocq, and clause (ii) | the elaborator accepts fewer pairs Θ, Θ′ as the same. Nothing unsound | "Settle what the surface may identify" |
 
 *Not open for this theorem:* the general question about unifiers, (S1) at a generic level, and coherence for arbitrary diagrams without a filler convention.
 

@@ -66,7 +66,7 @@ The two forms therefore prove the same marks, up to evidence.
 5. **Ledger E26.** Retitle to "(FULL-mark) at maps, which gives (INV-pt)". The soundness check stands, since the criterion is the same. Open item (1), the relative criterion, moves to row 33.
 6. **C5⁺.** Row 48 goes away as a row and its content moves into row 33: at the clause for maps, the displayed components are `inv` at every glued point, *by the definition of the glued Full*. So the "glued premise at a point variable" is no longer needed for this rule. What remains is Theorem 2.2′'s criterion in the fibre over the syntactic image. (FULL-uni) still reads its premise over the glued comprehension.
 7. **Rocq.** The certificate row for (INV-pt) is not needed. In its place, the row for (FULL-mark) gets a constructor for the clause at maps: F, h ending in ι, the match of the body with α, and a certificate for α ps. There is no generic point, no nested judgment and no W ≠ ⊤ test. `FibTrPointwiseCC.v` still documents why ps is needed. (INV-pt) can be proved there as a lemma, once (FULL-uni) and (S-conj) are encoded.
-8. **Native checker.** `full_mark` in `checker/src/check.rs` gets the second match. (INV-pt) was never implemented there.
+8. **Native checker.** ~~`full_mark` in `checker/src/check.rs` gets the second match.~~ *Dropped 2026-12-23:* the clause at maps is not a kernel rule any more. It is derived, like (INV-pt) and (EQ-pt) (kernel sheet §11), and derived rules stay out of the trusted checker (E32). `full_mark` accepts only points ⊤ → L, which is what the sheet's §6 asks.
 9. **Surface.** No clause of ≈ reads `inv` (E26 (3)), so nothing changes. The filed and outbox texts that list (INV-pt) list an equivalent rule.
 
 ## Part B. (T-hom-pt) becomes a lemma
@@ -114,7 +114,7 @@ The two forms therefore prove the same marks, up to evidence.
 4. **Spec §3.3, §6.10.** Delete "(T-hom-pt) stays primitive …" and "Once S64(b′)(ii) closes, (T-hom-pt) can become a lemma". Cite this lemma as a use.
 5. **C5⁺.** Row 18 is no longer an independent row. trhom_C follows from rows 33 (FULL), 51 (G-abs), 52 (DESC at v = −) and the rows for DESC, the core's derivation (lim, residuals, (MIX-intro)) and (GRPD-intro). The gluing of row 18 stays valid for checkers that read the clause.
 6. **Ledger.** S82: the item "(T-hom-pt) is primitive" closes. E28 (4) closes. S84 (a)(4) drops (T-hom-pt) from the primitive h-level clauses.
-7. **Checkers and Rocq.** (T-hom-pt) is in neither checker. The native checker can add it as a clause at once, on the authority of the lemma. A term certificate needs DESC₀ at both variances, which is separate work.
+7. **Checkers and Rocq.** (T-hom-pt) is in neither checker. ~~The native checker can add it as a clause at once, on the authority of the lemma.~~ It stays out of the trusted checker, because it is derived (E32). A term certificate needs DESC₀ at both variances, which is separate work.
 
 8. **Other notes that call the rule primitive.** `truncation-of-initial-models.md` (the table before §5.1, §§5.1, 5.3), `truncation-from-homs.md` (§8.4, §9.2) and `kernel-soundness.md` (assumptions that are not gaps in C5⁺).
 9. **The witness.** The term depends on the filler and the datum of Hom_C(x, y), and `trhom_C` shows only C. Say in spec §1.6 that the symbol displays that witness once the elaborator builds the term (review W5).
@@ -127,6 +127,6 @@ The two forms therefore prove the same marks, up to evidence.
 
 | Item | Owner |
 |---|---|
-| The two clauses in the native checker (A.5 item 8, B.4 item 7), after PR 1772 | this thread |
+| ~~The two clauses in the native checker (A.5 item 8, B.4 item 7)~~ | dropped 2026-12-23: both rules are derived, so they are not checker clauses (E32) |
 | The Rocq side of A.5, item 7 | "Settle the kernel mark judgment" |
 | Reading rows 18 and 48 as rewritten | "Prove the whole kernel sound" |

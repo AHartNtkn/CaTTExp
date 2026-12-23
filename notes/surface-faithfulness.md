@@ -1,6 +1,6 @@
 # What the surface may identify, and why it adds nothing to the kernel
 
-*2026-12-23, thread "Verify coherence for homwise Steiner diagrams", at the coordinator's request. Ledger S66, S99, S101. This is the one statement of the result. The proofs are in the notes cited in §4, and `conservativity-reduction.md` is the history of the search for them. §§3.1, 3.2, 3.4 and 3.5 have been read by another thread. **Unread:** an index context is compared literally, and the surface puts it in a normal form first (§1.1). This removes the restriction on legs, and Theorem G is no longer an input. §3.3 and §3.6 (gap marks) are unread too.*
+*2026-12-23, thread "Verify coherence for homwise Steiner diagrams", at the coordinator's request. Ledger S66, S99, S101. This is the one statement of the result. The proofs are in the notes cited in §4, and `conservativity-reduction.md` is the history of the search for them. All of §1.1 and §3 has been read by another thread. Changed after the first version: an index context is compared literally, and the surface puts it in a normal form first (§1.1), so Theorem G is no longer an input.*
 
 ## 0. In short
 
@@ -8,7 +8,7 @@ The surface lets a user treat two expressions as the same if they differ only by
 
 > **Claimed theorem.** Every surface derivation gives a kernel derivation of the same judgment, by inserting invertible cells. Any two ways to insert them agree up to an invertible cell, in every dimension. So the surface proves nothing new, and it hides no choice.
 
-**Status: argued, not proved.** The parts about words are argued in every dimension and have been read. Computed shapes need no separate theorem any more, because an index is put in normal form when it is written (§1.1). The assembly was missing until this note. It covers the kernel as it stands, gap marks included (§3.6). Sections 3.1, 3.2, 3.4 and 3.5 have been read. The normal form of an index, §3.3 and gap marks have not (§6). Nothing except the unfolding of opaque definitions is machine-checked.
+**Status: argued, not proved.** The parts about words are argued in every dimension and have been read. Computed shapes need no separate theorem any more, because an index is put in normal form when it is written (§1.1). The assembly was missing until this note. It covers the kernel as it stands, gap marks included (§3.6). Every part has been read by at least one other thread. Almost nothing is machine-checked. Nothing except the unfolding of opaque definitions is machine-checked.
 
 Interchange is never identified. That would be wrong already in dimension 3 (`surface-conservativity.md`, Proposition 4.6).
 
@@ -30,11 +30,11 @@ A *word* is built from variables, identities, composition and whiskering.
 Four points that the older texts leave open or state differently:
 0. *Typed congruence.* The older texts change one argument at a time, on raw expressions. Since the index is literal, the type of every former is now a template in the arguments that change, so the condition on types holds by itself. It is kept in the definition because then every member of a chain is typed.
 1. *Congruence is for every former.* It includes the bodies of binders, their bound telescopes, the diagram on an index, and evidence. The relation of `conjectures/outbox/semistrict-surface-heads-r7.md` §3 has rigid formers and is smaller there.
-2. *(BREP-cone).* Its argument h is a model morphism of Δ, and the types of h's entries are computed from the words in Δ, like the types of legs. So cone_h and cone_{h′} are identified only when Δ and Δ′ are instances Δ₀[a], Δ₀[a′] of one telescope with a ≈ a′ over Γ, or by a chain of such steps. All other formers over Δ take arguments whose types are substitution instances, and there Δ may change by any ≈.
+2. *(BREP-cone).* Its argument h is a model morphism of Δ, and the types of h's entries are computed from the words in Δ, like the types of legs. So cone_h and cone_{h′} are identified only when Δ and Δ′ are instances Δ₀[a], Δ₀[a′] of one telescope with a ≈ a′ over Γ, or by a chain of such steps. In Δ₀, every maximal subword over Γ is one parameter, and the types of h's entries are computed with these subwords as parameters (spec §9.3). All other formers over Δ take arguments whose types are substitution instances, and there Δ may change by any ≈.
 3. *Marks.* No clause of ≈ reads a mark.
 4. *Displayed premises.* Expressions record the premises of the rule that builds them (spec §1.1). This is needed for raw expressions to determine their types.
 
-### 1.1 Indexes are put in normal form [new, unread]
+### 1.1 Indexes are put in normal form [new, read: addendum of `reviews/surface-faithfulness-s3-reading-2026-12-23.md`]
 
 An index Θ is closed: its boundaries are built from its own variables by coherences (FIL). So nothing in it can change under a substitution, and it can be normalised once, where it is written.
 
@@ -45,8 +45,9 @@ An index Θ is closed: its boundaries are built from its own variables by cohere
 > **Surface convention.** The surface forms lim_Θ[θ], colim_Θ[θ], transfors and descent data over Θ stand for the kernel forms over nf Θ, with the one table of the elaborator.
 
 - *The diagram θ needs no change.* Its entry at τ has a type that is ≈ to the one required by nf Θ.
-- *No restriction is left for the user.* Let Θ have a cell τ with source f ◃ (α ∗ β), and let Θ′ have (f ◃ α) ∗ (f ◃ β) there. The user may write either. Both give the same limit and literally the same legs. Before, the limits were identified and the legs over τ were not, and the user had to write the comparison.
-- *What the user sees.* The type of the leg over τ is the one computed from L(f ◃ (α ∗ β)). L should be the split form, so that every leg type has one interchanger for each generator. It shows p_f interchanged with α and then with β. If the user gives a cone whose entry at τ is typed with one interchanger of p_f with α ∗ β, a splitting cell is needed. That is the interchange law, which ≈ never contains. It has nothing to do with the index. The cell is pure and unique up to join over the shape of the leg (Theorem HSS), so the elaborator can insert it.
+- *Limits and legs agree.* Let Θ have a cell τ with source f ◃ (α ∗ β), and let Θ′ have (f ◃ α) ∗ (f ◃ β) there. The user may write either. Both give the same limit and literally the same legs. Before, the limits were identified and the legs over τ were not, and the user had to write the comparison.
+- *What the user sees.* The type of the leg over τ is the one computed from L(f ◃ (α ∗ β)). L should be the split form, so that every leg type has one interchanger for each generator. It shows p_f interchanged with α and then with β. - *What is left to write.* If the user gives a cone whose entry at τ is typed with one interchanger of p_f with α ∗ β, a splitting cell is needed. That is the interchange law, which ≈ never contains.
+- *Who writes the splitting.* The user, or the elaborator under one restriction: **it inserts the cell only where the type of the entry, as it stands, is literally P(w)[γ] for the boundary w that the user wrote, and it shows the inserted cell.** Without the restriction, an entry could reach the type of the leg in two ways, by an inserted splitting and by a word conversion that exists only for this γ. That the two agree is Theorem G. So free insertion is a convenience that needs Theorem G and its inputs. Theorem F does not.
 - *Kernel terms over an index that is not normal* are still expressions of T_≈, and are compared literally in Θ. An equivalence lim_Θ[θ] ≃ lim_{nf Θ}[θ] is a term of T (`r222-full-kernel.md` §4.8).
 - *The table.* Nothing is asked of it except (FIL). The conditions (F1), (F2), (CL), (LF), (LF-χ) and T-1 of spec §5.4 served Theorem G only.
 - *For an implementation* L has to be computable. Lemma N does not need that.
@@ -109,7 +110,7 @@ Let F(a) ≈ F(a′) with a ≈ a′ in every argument. By induction the argumen
 The atom F(a°) has the type that T's rule computes, say B_F[a°]. The induction also gives an elaboration of the word B_F[a]. They have to agree, coherently.
 - *Template types.* If B_F is a fixed pure term with a put in, both are the same substitution instance. Nothing is to be shown.
 - *Computed types.* Cone, Tr_n, Cocone, coTr_n and Desc^μ are computed from an index by recursion. The type of a leg over a boundary w is a value P(w)[γ]. The index is literal, so w does not change. P(w) is one fixed pure term over the shape of the index, with the diagram γ and the lower legs put in. **So it is a template as well.** It changes only when γ and the lower legs do.
-- *Model morphisms.* By point 2 of §1, two telescopes that are compared in (BREP-cone) are instances of one Δ₀. The computed types are then instances of the same values. *To be checked by a reader:* a subword over Γ is fixed by every model morphism, so its value has to be the identity on it. Then an ≈-step inside that subword changes the value by ≈.
+- *Model morphisms.* By point 2 of §1, two telescopes that are compared in (BREP-cone) are instances of one Δ₀. The computed types are then instances of the same values. The computation must not go into a subword over Γ. If it did, f ◃ (α ∗ β) over Γ would give one interchanger with a unit and (f ◃ α) ∗ (f ◃ β) two, and these are not ≈. So a maximal subword over Γ is a parameter of the template, as point 2 says (repair M1 of the reading).
 
 *Theorem G is not used.* It compares p_κ, the change of a value along a conversion κ : w → w′ of the index, with a word conversion. No p_κ occurs now.
 
@@ -161,7 +162,7 @@ The atom F(a°) has the type that T's rule computes, say B_F[a°]. The induction
 
 So a certificate in T_≈ becomes a certificate in T, in the same stages. A checker that accepts j accepts j⁺. ∎
 
-### 3.6 Gap marks that move [new, unread]
+### 3.6 Gap marks that move [new, read in the same addendum: correct]
 
 (CYL-ind) does not accept a type A in which a gap mark depends on the parameters that move. So row (a) of §3.2 fails for a former with a gap mark among its premises. It is not needed there.
 
@@ -194,15 +195,15 @@ So a certificate in T_≈ becomes a certificate in T, in the same stages. A chec
 | 6 | FULL: moving the premise | `reviews/fu-full-sub-parameters-check-2026-12-22.md` | its author is the reader of the original | argued, read |
 | 7 | Change of the bound telescope of BREP | `r222-full-kernel.md` §3.6 | two readers | sketch, read. Its core is Agda-checked at the 1-truncated level |
 | 8 | Change of the diagram on an index | `r222-full-kernel.md` §3.5, and the first half of §4.9 | two readers each | sketch and argument, read, fixes applied |
-| 9 | Normal form of an index (Lemma N) | §1.1 here, from (P) | nobody | argued, **unread** |
+| 9 | Normal form of an index (Lemma N) | §1.1 here, from (P) | "Review the conservativity reduction proof" (addendum) | argued, read |
 | 10 | Unfolding of opaque definitions | `rocq/Kernel/Names.v` | honesty review | **machine-checked** |
 | 11 | Assembly, with Lemmas 1 and 2 | §§3.4–3.5 here | "Review the conservativity reduction proof" (the same reading) | argued, read |
-| 12 | Computed types, and gap marks that move | §§3.3, 3.6 here | nobody | argued, **unread** |
+| 12 | Computed types, and gap marks that move | §§3.3, 3.6 here | the same (addendum) | argued, read, repair M1 applied |
 
 **Not inputs, although older tables list them.**
 - *Theorem R, and the soundness of (CYL-ind).* Faithfulness is a statement about derivations. (CYL-ind) is a rule of T, so the elaboration may use it whether or not a model is known. Theorem R says that T itself is sound. If (CYL-ind) were withdrawn, then row 4 would be lost. If T were inconsistent, the theorem would hold but say nothing.
 - *The most general unifier, Proposition U1, and the normalization route (N1)–(N3).* Replaced by §3.1.
-- *Theorem G, with G1, Lemmas U and B, Theorem L, (Unit), (N′), (CL), (LF), (LF-χ) and T-1, and the change of an index (`r222-full-kernel.md` §4.8 and the second half of §4.9).* They compare values over different forms of one index. By §1.1 there is only one form. If a reader finds a fault in §1.1, they are the fallback, for the relation in which the index is a congruence position.
+- *Theorem G, with G1, Lemmas U and B, Theorem L, (Unit), (N′), (CL), (LF), (LF-χ) and T-1, and the change of an index (`r222-full-kernel.md` §4.8 and the second half of §4.9).* They compare values over different forms of one index. By §1.1 there is only one form. They are needed only if the elaborator is to insert splitting cells without the restriction of §1.1.
 - *(T), (T_R), (E) of the cylinder route.* Descent data go through the cocone (`cylinder-contraction.md` §3).
 - *Neutral instances of user-declared schemes, (S-coh₁), Theorem 9, comparison of evidence.* Users no longer declare schemes in the kernel (S97). They come back only with the extension of `declared-marks-extension.md`.
 - *Decidability of ≈.* The elaborator needs it. The theorem does not.
@@ -221,18 +222,17 @@ These are places where one note's conclusion was not quite the next one's hypoth
 | 6 | *Side conditions.* The rules have syntactic conditions, and the elaborated arguments contain inserted cells | closed by Lemma 2 (read). Certificates for the fibration marks need an extra template for each template |
 | 7 | *Order of formation.* The nesting of formers is not invariant under ≈, because (U) can add an identity on a face, and the face can contain atoms | closed by Lemma 1 (read) |
 | 8 | *Filler tables in ≈.* The definition of ≈ is older than the tables | tables are compared literally, and the elaborator has one (§1.1) |
-| 9 | *Gap marks.* (CYL-ind) excludes gap marks at positions that move, and congruence does not | closed by §3.6 (unread) |
-| 11 | *Model morphisms.* The types of their entries are computed from words in Δ, and Theorem G was never stated for them | the condition on (BREP-cone) in §1, point 2. §3.3 has one point for a reader |
+| 9 | *Gap marks.* (CYL-ind) excludes gap marks at positions that move, and congruence does not | closed by §3.6 (read) |
+| 11 | *Model morphisms.* The types of their entries are computed from words in Δ, and Theorem G was never stated for them | the condition on (BREP-cone) in §1, point 2. read, with the repair M1 |
 | 10 | *Rigid formers.* The relation in r7 has them, and the adopted one does not | point 1 of §1 |
 
 ## 6. What is open
 
 | # | Item | If it fails | Owner |
 |---|---|---|---|
-| 1 | **Readings:** §1.1 (Lemma N), point 2 of §1, §3.3 with its point on model morphisms, and §3.6 | if §1.1 fails, Theorem G and its inputs are needed again, with item 4, and the user writes a comparison at some legs | "Review the conservativity reduction proof", which reads §3 |
 | 2 | **The definition in the spec.** It should be the one of §1, with the literal index and the normal form | nothing fails, but notes can again use different relations | "Settle what the surface may identify" |
-| 3 | **Conditions on the table in spec §5.4,** (F1) to (T-1). They can go after the reading of §1.1, and with them the search in dimension 3 | they are superfluous, not wrong | "Settle what the surface may identify" |
-| 4 | **(Unit) for transfors at l ≥ 1.** *The statement as written is false,* and a repair is sketched in `layer-decomposition.md` §3. It matters only for the fallback | – | this thread, if the fallback is needed |
+| 3 | **Conditions on the table in spec §5.4,** (F1) to (T-1). Theorem F does not need them, and so not the search in dimension 3. They can go, unless free insertion of splittings is wanted (§1.1) | they are superfluous, not wrong | "Settle what the surface may identify" |
+| 4 | **(Unit) for transfors at l ≥ 1.** *The statement as written is false,* and a repair is sketched in `layer-decomposition.md` §3. It matters only for free insertion of splittings | – | this thread, if free insertion is wanted |
 | 5 | **A computable normal form L** for the elaborator | the elaborator accepts fewer pairs Θ, Θ′ as the same. Nothing unsound | "Settle what the surface may identify" |
 
 *Not open for this theorem:* the general question about unifiers, (S1) at a generic level, and coherence for arbitrary diagrams without a filler convention.

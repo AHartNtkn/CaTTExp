@@ -89,7 +89,7 @@ Cells into a lax morphism out of a first structure are derived under (PW), which
 
 The colimit in 2 can be formed, as a first structure. What is missing is the computation of its homs.
 
-*Update (`objects-from-homs.md`, unread).* Statement 1 is derived, for chosen cells of every dimension, by the staged construction of `directed-classifier.md` with a target L. It gives relations, bimodules (Eilenberg–Watts) and spans of a 1-category. Statement 2 is reduced to two lemmas, L1 and L2 of §3 there.
+*Update (`objects-from-homs.md`, read).* Statement 1 is derived, for any monic family of homs and for chosen cells of every dimension, by the staged construction of `directed-classifier.md` with a target L. It gives relations, spans for every (∞,1)-category with pullbacks, and bimodules. Statement 2 holds for homs that are groupoids (Theorem B there). Homs that are ω-categories are open.
 
 ### 2.6 Lax functors out of an arbitrary object (D1, D2, D3)
 

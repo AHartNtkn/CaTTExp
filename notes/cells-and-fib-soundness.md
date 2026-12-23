@@ -67,10 +67,10 @@ Each step is an equivalence of spaces over the previous one, so the composite is
   - k-cells between morphisms υ → σ are the morphisms υ → σ/⟦Dᵏ⟧ over the ends.
   - σ/⟦Dᵏ⟧ is a structure through the strength S(V/⟦Dᵏ⟧) ⊗ ⟦Dᵏ⟧ → S(V) of a covariant S.
   - So the rule at cells, stated this way, would be sound by the k = 0 row. That is an available extension, not a gap.
-- **Coinductive objects.** `cells-of-structures.md` §5.2 restricts these to k = 0.
-  - In C, a k-cell between [σ] and [σ′] into ∀(hd : X → A, tl : X → X) is given by cells κ_hd and κ_tl. Its n-th component is the pasting of κ_hd with n whiskered copies of κ_tl.
-  - So componentwise data do determine the cells there. They are not given by a structure on the cylinder W ⊗ ⟦Dᵏ⟧: tl would have to be an endomap of the cylinder.
-  - So the apex form is the wrong one for coinductive objects, and the restriction to k = 0 is right until a component form is written.
+- **Coinductive objects.** `cells-of-structures.md` §5.2 restricts these to k = 0. *Corrected 2026-12-23 after `reviews/cells-and-fib-soundness-check-2026-12-23.md` (PR 3289): the restriction is right, but my first reason was wrong.*
+  - *The reason.* Take streams, U = ∀(hd : X → A, tl : X → X) = A^ℕ. Maps into a coinductive object are not structures on their source, already at k = 0. A point ⊤ → U is any stream, but a structure on ⊤ lifts only to a constant stream. So no clause "k-cells into U = data on W" can be an equivalence.
+  - *What I had claimed, withdrawn.* I said that componentwise data (κ_hd, κ_tl) determine the cells. That is false. At W = ⊤ and σ = σ′ = (a, 1), those data give only the diagonal sequences (κ_hd, κ_hd, …), while the cells const_a → const_a in A^ℕ are all sequences (f_n). The remark that tl would have to be an endomap of the cylinder stands.
+  - *What holds at cells.* Cells between morphisms of structures into a last object are contractible, by (lift), (unit) and (nat) at cells. The one-way lift is (lift) at k = 0 with carrier W ⊗ ⟦Dᵏ⟧.
 
 ## 4. Fib(X) in the ℓ-form
 

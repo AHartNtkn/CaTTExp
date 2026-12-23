@@ -19,7 +19,9 @@
      - carriers X : ⋆,
      - operations d : S → T with one source,
      - cells r : u → v and r : u ≡ v between maps S → T, whose ends u and v
-       are each an operation entry or a term over Γ,
+       are each an operation entry, a term over Γ, or a binary composite
+       f ; g (Brep's comp) of such ends through an object that is a carrier or
+       over Γ,
    where each of S and T is a carrier or an object over Γ. This is the
    grammar of covariant expressions cut down to X | K; nothing else is
    accepted, so covariance is a grammar here, not a property that is checked.
@@ -36,19 +38,26 @@
    are one name: the row asks for `first`.
 
    The type of a morphism follows the program of the sheet: an entry d is moved
-   by h_d and a term over Γ by the identity (refl). The whiskerings ▹, ◃ and
-   the move mv are single coherences of Core/Contract.v. Only these base cases
-   arise in this fragment; the clause at composites (one coherence for each
-   position, reviews/section-6-and-last-structures-check-2026-12-23.md §1) and
-   the clause nat_u(h) are not implemented, so cell entries and cells c with an
-   end other than an operation entry or a term over Γ (a composite, a
-   coherence, another former) are refused.
+   by h_d, a term over Γ by the identity (refl), and a composite f ; g by the
+   pasting of the moves of f and g, one coherence for each position from the
+   last, each contracting along the move of that factor, then an associativity
+   (reviews/section-6-and-last-structures-check-2026-12-23.md §1). The
+   whiskerings ▹, ◃ and the move mv are single coherences of Core/Contract.v.
+   The clause nat_u(h) is not implemented, so cell entries and cells c with an
+   end that is another coherence or a former are refused.
+
+   The unit cell at a cell c : u ⇒ v (for nat-β, and the identity morphism's
+   component at a cell entry) is one coherence over x, y, u, v, c when u and v
+   are not composites. When one is, the move of that end along the identity is
+   a pasting of unit cells, and the unit cell is that coherence moved along
+   e_u : K_u ≡ I_u, one coherence over the chain of factors of u, and a
+   congruence for mv.
 
    Every row's result is checked as a type (Typing.v, `given`), so the
    examples also check that the coherences ▹, ◃, mv and the unit cell are
    accepted.
 
-   Not yet here: cell ends other than entries and terms over Γ, cells of dimension 3 and more,
+   Not yet here: cell ends that are other coherences or formers (nat_u(h)), cells of dimension 3 and more,
    multimap entries (several sources, exactly one linear for last), sources
    and targets other than X and K (μΔ′, ∀Δ′, so limits and cotensors; the
    linear N ×_P X), the base t of a first signature, the grpd_k datum on a
@@ -102,9 +111,18 @@ Definition classify q (E : Ctx K) (t : Tm K) : option part :=
 
 (* An end of a cell entry, for this stage: an operation entry, or a term over Γ.
    Its type is the cell's S → T by the premise that E is a context. *)
-Definition simple_end q (E : Ctx K) (u : Tm K) : bool :=
+(* A binary composite f ; g, as Core/Brep.v writes it: comp a b f c g *)
+Definition no_formers (k l : K) := false.
+Definition is_comp_shape (D : Ctx K) (A : Ty K) : bool :=
+  eqb_ctx K no_formers D (composition_context 0) &&
+  eqb_ty K no_formers A (arr (disk_ty 0) (var 0) (var 3)).
+Fixpoint simple_end q (E : Ctx K) (u : Tm K) : bool :=
   match u with
   | var d => Nat.ltb d q || (Nat.leb q d && match lookup E d with Some (arr star _ _) => true | _ => false end)
+  | coh D A (sub_extend (sub_extend (sub_extend (sub_extend (sub_extend sub_empty a) b) f) c) g) =>
+      negb (uses_from q u) ||
+      (is_comp_shape D A && (simple_end q E f && simple_end q E g) &&
+       match classify q E b with Some _ => true | None => false end)
   | _ => negb (uses_from q u)
   end.
 (* The shape of an entry: a carrier, an operation S → T, or a cell u → v (dir = true) or
@@ -202,10 +220,66 @@ Definition mcell2 dir (Sa Sb Ta Tb : Tm K) (hS hT : option (Tm K)) (ua va ub vb 
   let R := match hS with Some h => whiskL dir Sa Sb h Tb ub vb rt | None => rt end in
   eqv (rel dir (arr star Sa Tb) (pre Sa Sb hS Tb ub) (pre Sa Sb hS Tb vb)) M R.
 (* The move of an end u along a morphism: its component at an entry, the identity over Γ *)
-Definition move_end q (hent : nat -> Tm K) (Sa Ta : Tm K) (src : Sub K) (u : Tm K) : Tm K :=
+(* The pasting at a composite f ; g, one coherence for each position, from the last
+   (reviews/section-6-and-last-structures-check-2026-12-23.md §1). The σ side is
+   Sa → Ma → Ta, the τ side Sb → Mb → Tb; kf : f ; M(h) ≡ S(h) ; f', kg : g ; T(h) ≡ M(h) ; g'. *)
+Definition ceqv (x y : nat) (a b : Tm K) : Ty K := eqv (obs2 x y) a b.
+Definition c3 (x y : Tm K) (a b c d k1 k2 k3 : Tm K) : Tm K :=
+  coh_ cell (cx [star; star; obs2 0 1; obs2 0 1; obs2 0 1; obs2 0 1;
+                 ceqv 0 1 (var 2) (var 3); ceqv 0 1 (var 3) (var 4); ceqv 0 1 (var 4) (var 5)])
+    (ceqv 0 1 (var 2) (var 5)) (sb [x; y; a; b; c; d; k1; k2; k3]).
+Definition cm := @comp K.
+(* The contexts below are pasting contexts once κ and q are contracted. *)
+(* position g: (f ; g) ; T(h) ≡ f ; (M(h) ; g') *)
+Definition step_g Sa Ma Ta Tb (hT : option (Tm K)) fa ga (qg kg : Tm K) : Tm K :=
+  match hT with
+  | Some h => coh_ cell (cx [star; star; obs2 0 1; star; obs2 1 3; star; obs2 3 5; obs2 1 5;
+                             ceqv 1 5 (cm (var 1) (var 3) (var 4) (var 5) (var 6)) (var 7)])
+                (ceqv 0 5 (cm (var 0) (var 3) (cm (var 0) (var 1) (var 2) (var 3) (var 4)) (var 5) (var 6))
+                          (cm (var 0) (var 1) (var 2) (var 5) (var 7)))
+                (sb [Sa; Ma; fa; Ta; ga; Tb; h; qg; kg])
+  | None => coh_ cell (cx [star; star; obs2 0 1; star; obs2 1 3; obs2 1 3; ceqv 1 3 (var 4) (var 5)])
+                (ceqv 0 3 (cm (var 0) (var 1) (var 2) (var 3) (var 4)) (cm (var 0) (var 1) (var 2) (var 3) (var 5)))
+                (sb [Sa; Ma; fa; Ta; ga; qg; kg])
+  end.
+(* position f: f ; (M(h) ; g') ≡ (S(h) ; f') ; g' *)
+Definition step_f Sa Ma Mb Tb (hM : option (Tm K)) fa gb (qf kf : Tm K) : Tm K :=
+  match hM with
+  | Some h => coh_ cell (cx [star; star; obs2 0 1; star; obs2 1 3; star; obs2 3 5; obs2 0 3;
+                             ceqv 0 3 (cm (var 0) (var 1) (var 2) (var 3) (var 4)) (var 7)])
+                (ceqv 0 5 (cm (var 0) (var 1) (var 2) (var 5) (cm (var 1) (var 3) (var 4) (var 5) (var 6)))
+                          (cm (var 0) (var 3) (var 7) (var 5) (var 6)))
+                (sb [Sa; Ma; fa; Mb; h; Tb; gb; qf; kf])
+  | None => coh_ cell (cx [star; star; obs2 0 1; star; obs2 1 3; obs2 0 1; ceqv 0 1 (var 2) (var 5)])
+                (ceqv 0 3 (cm (var 0) (var 1) (var 2) (var 3) (var 4)) (cm (var 0) (var 1) (var 5) (var 3) (var 4)))
+                (sb [Sa; Ma; fa; Tb; gb; qf; kf])
+  end.
+(* (S(h) ; f') ; g' ≡ S(h) ; (f' ; g') *)
+Definition step_a Sa Sb Mb Tb (hS : option (Tm K)) fb gb : Tm K :=
+  match hS with
+  | Some h => coh_ cell (cx [star; star; obs2 0 1; star; obs2 1 3; star; obs2 3 5])
+                (ceqv 0 5 (cm (var 0) (var 3) (cm (var 0) (var 1) (var 2) (var 3) (var 4)) (var 5) (var 6))
+                          (cm (var 0) (var 1) (var 2) (var 5) (cm (var 1) (var 3) (var 4) (var 5) (var 6))))
+                (sb [Sa; Sb; h; Mb; fb; Tb; gb])
+  | None => refl_ cell (arr star Sa Tb) (cm Sa Mb fb Tb gb)
+  end.
+Definition paste Sa Sb Ma Mb Ta Tb (hS hM hT : option (Tm K)) fa ga fb gb (kf kg : Tm K) : Tm K :=
+  let qg := pre Ma Mb hM Tb gb in let qf := pre Sa Sb hS Mb fb in
+  c3 Sa Tb (post Sa Ta (cm Sa Ma fa Ta ga) Tb hT) (cm Sa Ma fa Tb qg) (cm Sa Mb qf Tb gb) (pre Sa Sb hS Tb (cm Sb Mb fb Tb gb))
+    (step_g Sa Ma Ta Tb hT fa ga qg kg) (step_f Sa Ma Mb Tb hM fa gb qf kf) (step_a Sa Sb Mb Tb hS fb gb).
+(* The move h_u of an end u : Sr → Tg along a morphism: the component at an entry, the identity
+   over Γ, the pasting at a composite *)
+Fixpoint move q E (hmap hent : nat -> Tm K) (src tgt : Sub K) (Sr Tg u : Tm K) : Tm K :=
+  if negb (uses_from q u) then refl_ cell (arr star (subst_tm Sr src) (subst_tm Tg src)) (subst_tm u src) else
   match u with
-  | var d => if Nat.leb q d then hent d else refl_ cell (arr star Sa Ta) u
-  | _ => refl_ cell (arr star Sa Ta) (subst_tm u src)
+  | var d => hent d
+  | coh D A (sub_extend (sub_extend (sub_extend (sub_extend (sub_extend sub_empty a) b) f) c) g) =>
+      if negb (is_comp_shape D A) then refl_ cell (arr star (subst_tm Sr src) (subst_tm Tg src)) (subst_tm u src) else
+      paste (subst_tm a src) (subst_tm a tgt) (subst_tm b src) (subst_tm b tgt) (subst_tm c src) (subst_tm c tgt)
+        (hat q E hmap a) (hat q E hmap b) (hat q E hmap c)
+        (subst_tm f src) (subst_tm g src) (subst_tm f tgt) (subst_tm g tgt)
+        (move q E hmap hent src tgt a b f) (move q E hmap hent src tgt b c g)
+  | _ => refl_ cell (arr star (subst_tm Sr src) (subst_tm Tg src)) (subst_tm u src)
   end.
 (* The type of a morphism's component at an entry of shape A, between rs at src and rt at tgt *)
 Definition mtype q E (A : Ty K) (src tgt : Sub K) (hmap hent : nat -> Tm K) (rs rt : Tm K) : Ty K :=
@@ -215,7 +289,7 @@ Definition mtype q E (A : Ty K) (src tgt : Sub K) (hmap hent : nat -> Tm K) (rs 
       let Sa := subst_tm Sr src in let Ta := subst_tm Tg src in
       let Sb := subst_tm Sr tgt in let Tb := subst_tm Tg tgt in
       mcell2 dir Sa Sb Ta Tb (hat q E hmap Sr) (hat q E hmap Tg) (subst_tm u src) (subst_tm v src)
-        (subst_tm u tgt) (subst_tm v tgt) (move_end q hent Sa Ta src u) (move_end q hent Sa Ta src v) rs rt
+        (subst_tm u tgt) (subst_tm v tgt) (move q E hmap hent src tgt Sr Tg u) (move q E hmap hent src tgt Sr Tg v) rs rt
   | _ => arr star rs rt
   end.
 
@@ -255,10 +329,92 @@ Definition unit_cell2 dir (sS sT : bool) (Sa Ta u v c : Tm K) : Tm K :=
     (mcell2 dir (var 0) (var 0) (var 1) (var 1) (one_if sS 0) (one_if sT 1) (var 2) (var 3) (var 2) (var 3)
        (id_cell (var 0) (var 1) (var 2) sS sT) (id_cell (var 0) (var 1) (var 3) sS sT) (var 4) (var 4))
     (sb [Sa; Ta; u; v; c]).
+(* At a cell whose ends are composites, the move of an end along the identity is the
+   pasting of unit cells, not the unit cell of the end. The unit cell there is unit_cell2
+   moved along e_u : K_u ≡ I_u and e_v, each one coherence over the chain of the end's
+   factors (a pasting context), and along a congruence for mv. *)
+Definition objl (i : nat) : nat := match i with 0 => 0 | S j => S (j + j) end.
+Definition mapl (i : nat) : nat := i + i.
+Definition one_if q E (t : Tm K) (o : Tm K) : option (Tm K) := if is_sort q E t then Some (one o) else None.
+(* The end u : Sr → Tg as a template over its chain x0, x1, f1, x2, f2, …, with the move
+   along the identity over that chain; also the factors and their targets *)
+Fixpoint abs q E (u Sr Tg : Tm K) (k : nat) : Tm K * Tm K * nat * list (Tm K) * list (Tm K) :=
+  let x := var (objl k) in let y := var (objl (S k)) in let f := var (mapl (S k)) in
+  let leaf := (f, if negb (uses_from q u) then refl_ cell (arr star x y) f
+                  else id_cell x y f (is_sort q E Sr) (is_sort q E Tg), S k, [u], [Tg]) in
+  if negb (uses_from q u) then leaf else
+  match u with
+  | coh D A (sub_extend (sub_extend (sub_extend (sub_extend (sub_extend sub_empty a) b) fu) c) gu) =>
+      if negb (is_comp_shape D A) then leaf else
+      let '(tf, kf, k1, lf, ofs) := abs q E fu a b k in
+      let '(tg, kg, k2, lg, ogs) := abs q E gu b c k1 in
+      let x := var (objl k) in let m := var (objl k1) in let y := var (objl k2) in
+      (cm x m tf y tg, paste x x m m y y (one_if q E a x) (one_if q E b m) (one_if q E c y) tf tg tf tg kf kg,
+       k2, lf ++ lg, ofs ++ ogs)
+  | _ => leaf
+  end.
+Fixpoint chain_ctx (n : nat) : list (Ty K) :=
+  match n with 0 => [star] | S m => chain_ctx m ++ [star; obs2 (objl m) (objl (S m))] end.
+Fixpoint interleave (os ls : list (Tm K)) : list (Tm K) :=
+  match os, ls with o :: os, l :: ls => o :: l :: interleave os ls | _, _ => [] end.
+Definition is_composite q (u : Tm K) : bool :=
+  match u with
+  | coh D A (sub_extend (sub_extend (sub_extend (sub_extend (sub_extend sub_empty _) _) _) _) _) =>
+      uses_from q u && is_comp_shape D A
+  | _ => false
+  end.
+(* e_u : K_u ≡ I_u at an end u : Sr → Tg, along the identity *)
+Definition end_fix q E (Sr Tg u : Tm K) : Tm K :=
+  let sS := is_sort q E Sr in let sT := is_sort q E Tg in
+  let '(t, Kg, n, ls, os) := abs q E u Sr Tg 0 in
+  let x := var 0 in let y := var (objl n) in
+  let hS := one_if q E Sr x in let hT := one_if q E Tg y in
+  if is_composite q u then
+    coh_ cell (cx (chain_ctx n))
+      (eqv (eqv (arr star x y) (post x y t y hT) (pre x x hS y t)) Kg (id_cell x y t sS sT))
+      (sb (Sr :: interleave os ls))
+  else refl_ cell (eqv (arr star Sr Tg) (post Sr Tg u Tg (one_if q E Tg Tg)) (pre Sr Sr (one_if q E Sr Sr) Tg u))
+         (id_cell Sr Tg u sS sT).
+(* mv(m; ka, kb) ≡ mv(m; ka2, kb2) from e1 : ka ≡ ka2, e2 : kb ≡ kb2 *)
+Definition congr_mv dir x y a a' ka ka2 e1 b b' kb kb2 e2 m : Tm K :=
+  coh_ cell (cx [star; star; obs2 0 1; obs2 0 1; ceqv 0 1 (var 2) (var 3); ceqv 0 1 (var 2) (var 3);
+                 eqv (ceqv 0 1 (var 2) (var 3)) (var 4) (var 5);
+                 obs2 0 1; obs2 0 1; ceqv 0 1 (var 7) (var 8); ceqv 0 1 (var 7) (var 8);
+                 eqv (ceqv 0 1 (var 7) (var 8)) (var 9) (var 10); rel dir (obs2 0 1) (var 2) (var 7)])
+    (eqv (rel dir (obs2 0 1) (var 3) (var 8))
+       (mv dir (var 0) (var 1) (var 2) (var 3) (var 4) (var 7) (var 8) (var 9) (var 12))
+       (mv dir (var 0) (var 1) (var 2) (var 3) (var 5) (var 7) (var 8) (var 10) (var 12)))
+    (sb [x; y; a; a'; ka; ka2; e1; b; b'; kb; kb2; e2; m]).
+(* the composite of two cells of type ≡ between parallel cells m1, m2, m3 : u ⇒ v *)
+Definition comp2eq dir x y u v m1 m2 m3 k1 k2 : Tm K :=
+  coh_ cell (cx [star; star; obs2 0 1; obs2 0 1; rel dir (obs2 0 1) (var 2) (var 3); rel dir (obs2 0 1) (var 2) (var 3);
+                 rel dir (obs2 0 1) (var 2) (var 3); eqv (rel dir (obs2 0 1) (var 2) (var 3)) (var 4) (var 5);
+                 eqv (rel dir (obs2 0 1) (var 2) (var 3)) (var 5) (var 6)])
+    (eqv (rel dir (obs2 0 1) (var 2) (var 3)) (var 4) (var 6)) (sb [x; y; u; v; m1; m2; m3; k1; k2]).
+Definition op_id q (E : Ctx K) d : Tm K :=
+  match lookup E d with
+  | Some (arr star Sr Tg) => id_cell Sr Tg (var d) (is_sort q E Sr) (is_sort q E Tg)
+  | _ => one (var d)
+  end.
+Definition unit_cell_at q E dir (Sr Tg u v c : Tm K) : Tm K :=
+  let sS := is_sort q E Sr in let sT := is_sort q E Tg in
+  if is_composite q u || is_composite q v then
+    let hS := one_if q E Sr Sr in let hT := one_if q E Tg Tg in
+    let pu := post Sr Tg u Tg hT in let pv := post Sr Tg v Tg hT in
+    let qu := pre Sr Sr hS Tg u in let qv := pre Sr Sr hS Tg v in
+    let L := match hT with Some h => whiskR dir Sr Tg u v c Tg h | None => c end in
+    let R := match hS with Some h => whiskL dir Sr Sr h Tg u v c | None => c end in
+    let Ku := move q E (fun k => one (var k)) (op_id q E) (ids (len E)) (ids (len E)) Sr Tg u in
+    let Kv := move q E (fun k => one (var k)) (op_id q E) (ids (len E)) (ids (len E)) Sr Tg v in
+    let Iu := id_cell Sr Tg u sS sT in let Iv := id_cell Sr Tg v sS sT in
+    comp2eq dir Sr Tg qu qv (mv dir Sr Tg pu qu Ku pv qv Kv L) (mv dir Sr Tg pu qu Iu pv qv Iv L) R
+      (congr_mv dir Sr Tg pu qu Ku Iu (end_fix q E Sr Tg u) pv qv Kv Iv (end_fix q E Sr Tg v) L)
+      (unit_cell2 dir sS sT Sr Tg u v c)
+  else unit_cell2 dir sS sT Sr Tg u v c.
 Definition unit_at q (E : Ctx K) (A : Ty K) (c : Tm K) : Tm K :=
   match shape_of q E A with
   | Some (sh_op Sr Tg) => id_cell Sr Tg c (is_sort q E Sr) (is_sort q E Tg)
-  | Some (sh_cell dir Sr Tg u v) => unit_cell2 dir (is_sort q E Sr) (is_sort q E Tg) Sr Tg u v c
+  | Some (sh_cell dir Sr Tg u v) => unit_cell_at q E dir Sr Tg u v c
   | _ => one c
   end.
 Definition id_entry q (E : Ctx K) j : Tm K :=

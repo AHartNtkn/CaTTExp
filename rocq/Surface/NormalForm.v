@@ -291,7 +291,10 @@ Fixpoint face last e := match e with
 Fixpoint faces last n e := match n with 0 => e | S n => faces last n (face last e) end.
 
 (* The part of typing that the proof needs: composites have factors of dimension
-   ≥ 1, and two factors of one dimension have faces with the same normal form. *)
+   ≥ 1, and two factors of one dimension have faces with the same normal form.
+   Typing in T implies this, because there the boundaries of the factors agree
+   literally. That implication is argued on paper only: words are not connected
+   to the raw terms of Words.v here. *)
 Fixpoint fits e := match e with
   | Leaf _ => True
   | One e => fits e

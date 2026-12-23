@@ -265,7 +265,11 @@ Section Finite.
 (* Proved for the kernel's tables in Kernel/Presupposition.v ([ok_type]) *)
 Hypothesis presupposed : forall w G t A, fitting sig w G -> oktm w G t A -> okty w G A.
 (* The side condition of T accepts a well typed coherence only if its context has
-   no cells above its own dimension *)
+   no cells above its own dimension.
+
+   This is argued on paper for the kernel's tables, and not proved. It is false
+   for some tables [kit]: a table can give a head a [shape] of higher dimension
+   than the head has. So the lemma is about tables where it holds. *)
 Hypothesis coherence_dim : forall D A t u i B, pasting D -> okty (alone D) D (arr A t u) ->
   kernel_side (rule_of kit) D A t u = true -> lookup D i = Some B -> dim K B <= S (dim K A).
 
@@ -520,8 +524,10 @@ Qed.
 
 (* (2) A substitution into a context J that starts with the two cells k and 1,
    with their common boundary. J can be the context of an invertible cylinder
-   together with its inverses and the cells of their evidence, up to any
-   dimension. *)
+   together with its inverses and the cells of their evidence, up to some
+   dimension. J is one finite context, so this gives each finite stage of an
+   invertible cylinder. It does not give the mark inv of the kernel, nor one
+   choice for all stages. *)
 Definition two_cells (c : @cell K) k : Sub K :=
   sub_extend (of_list (tower (arr (fst c) (snd c) (snd c), k)) sub_empty) (identity c).
 Fixpoint starts (m b : Sub K) : Prop :=

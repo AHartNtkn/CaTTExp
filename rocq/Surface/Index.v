@@ -5,7 +5,13 @@ From CaTTExp Require Import TypingWith Kernel.Rules Kernel.Worlds Kernel.Marks K
 
    The lemma is proved here from two parameters, a value of each term in V_∞ and
    the choice of a lift of each value. V_∞ is not formalized. That such lifts
-   exist is the input (P) of the note, stated as the hypothesis [lift_typed]. *)
+   exist is the hypothesis [lift_typed].
+
+   [lift_typed] is more than the input (P) of the note. (P) is about finite pure
+   computads. The hypothesis is about every context of T, in any world. So for a
+   boundary with formers or inverses of marked cells it also contains the step
+   "Boundaries that are not pure" of the note's proof, which treats these as
+   atoms. That step is not checked here. *)
 Section Index.
 Context (sig : Signature).
 Local Abbreviation K := (constants sig).
@@ -58,7 +64,8 @@ Qed.
 Context (w : world K).
 (* Proved for the kernel's tables in Kernel/Presupposition.v ([ok_type]) *)
 Hypothesis presupposed : forall G t A, fitting sig w G -> oktm w G t A -> okty w G A.
-(* (P): over a context with the same boundaries, every value has a lift whose
+(* (P), and its extension to contexts that are not pure: over a context with the
+   same boundaries, every value has a lift whose
    type is a given one with the right values *)
 Hypothesis lift_typed : forall G D A B t, okctx w G -> okctx w D -> same_ctx G D ->
   okty w D B -> same_ty G A D B -> oktm w G t A ->

@@ -89,7 +89,9 @@ By standard 1 that is no reason against the schema. By standard 14 the schema is
 | Decide whether descent, and with it the source X.N and (ext), are stated for both w | "Make the kernel uniform in CaTT style" |
 | A derivation of (effective) at w = ▷ from the kernel, or a separating model (§4) | this thread, still open. No route is known |
 | A reading of §7 (V-3, V-5) | **done**, `reviews/mirror-cells-img-check-2026-12-23.md`. M-1 and M-2 repaired in V-3a (Lemma R) |
-| A reading of Lemma R | **read**, `reviews/lemma-r-mirror-disks-check-2026-12-23.md`: open at Lemma G (Hom^◁ of Hom^▷ is Hom^▷ of Hom^◁, ends exchanged), used in the construction and in κ. Routes (a) derive Lemma G for disks, (b) a Cell without a side. Owner: this thread |
+| A reading of Lemma R | **read**, `reviews/lemma-r-mirror-disks-check-2026-12-23.md`: open at Lemma G (Hom^◁ of Hom^▷ is Hom^▷ of Hom^◁, ends exchanged), used in the construction and in κ. Both routes are tried in §8 |
+| Decide how (cells) and (img) are stated: at both sides, as §8 recommends | "Make the kernel uniform in CaTT style", or whoever the coordinator names |
+| Lemma G, which would show that the two sides of (cells) and (img) are equivalent (§8.1) | this thread, open. No route is known |
 | The mirror of the coherence rule | **done**, `reviews/coherence-rule-mirror-check-2026-12-23.md` (read) |
 
 ## 6. After the reading: the source X.N, and the separating model again
@@ -145,3 +147,53 @@ D is the first structure, so there is a map φ : D → Y over ℕ. This is the r
 - *`trunc n`* is about δ_n : C_mC → P_{n+2}(C), and both are built from the disks and their boundaries. By V-3a, replacing D by D^M gives equivalent objects, and δ_n up to the exchange of faces, which keeps identities and so keeps δ_n invertible or not. So the two forms of the datum are equivalent.
 
 **What is left of closure under M.** With §§3 and 6, V-3 and V-5, every clause of the sheet has its mirror as a rule or a derived one. The coherence rule was the last step: every instance of (coh′) goes to an instance (`reviews/coherence-rule-mirror-check-2026-12-23.md`, read in `reviews/coherence-rule-mirror-second-reading-2026-12-23.md`).
+
+## 8. Lemma G, and disks without a side
+
+*After `reviews/lemma-r-mirror-disks-check-2026-12-23.md`, which found that Lemma R needs Lemma G. At the coordinator's request both of its routes are tried here, and they are judged by whether the sheet gets simpler. Argument level, unread.*
+
+**Result.** Neither route closes. Lemma G is the statement that the two suspensions commute. (arrow) gives it at points, and every attempt for a variable input comes back to the same exchange. A family of disks over ℕ without a side cannot be written with the present formers. What does close the question is the treatment (effective) already has: state (cells) and (img) at either side. That makes the sheet simpler, at the same price as for (effective).
+
+### 8.1 Lemma G is commuting two suspensions
+
+Write Σ_R W for W ⊗ I with W ⊗ {0} and W ⊗ {1} collapsed to points, and Σ_L W for I ⊗ W with the same collapse. A map V → Hom^◁_{Hom^▷_Z(a,b)}(f, g) is a multimap (I₁, V, I₂ ▸ Z). Every input except I₁ is constant at the ends of I₁ (a and b), and every input except I₂ is constant at the ends of I₂ (f and g). After the collapses this is a map out of Σ_L Σ_R V. The other side of Lemma G is in the same way a map out of Σ_R Σ_L V. So:
+
+> **Lemma G, restated.** Σ_L Σ_R V ≃ Σ_R Σ_L V, relative to their 1-skeleta with the two arrows exchanged, naturally in V.
+
+Both sides are quotients of I ⊗ V ⊗ I = (I ⊗ V) ⊗ I = I ⊗ (V ⊗ I). They differ only in which of the two I's becomes the arrows and which becomes the cells above them.
+- *V = ⊤.* The two I's are neighbours, and (arrow) at the other side of I exchanges them, with the transposed square and its ends exchanged (`reviews/self-duality-new-rules-check-2026-12-23.md` A2). So Lemma G holds at points, as the review says.
+- *V = Σ_R W, by induction.* Σ_L Σ_R Σ_R W against Σ_R Σ_L Σ_R W. Lemma G at W turns the second into Σ_R Σ_R Σ_L W. What is left is to move Σ_L from outside past two Σ_R's to the inside, and that is Lemma G at Σ_R W, the statement being proved. The same happens with Σ_L W. The multimap form says why: the outer I has to pass V as a whole, and splitting V into W and its new I only moves the problem to W, with the collapses no longer of the form that Lemma G at W speaks of.
+- *Pushouts and retracts* in V are kept by both sides, so the class of V for which Lemma G holds is closed under them. The induction above is the step that is missing.
+- *Why it is hard.* In Cat_ω, Σ_L V ≅ Σ_R(V°), where ° reverses all cells of dimension ≥ 1 (review §3). So Lemma G for every V is the commutation of ° with suspension, and it is proved there by ° itself. The kernel has the mirror only as a symmetry of its rules, not as an operation on objects. For disks, V° ≅ V, but that is Lemma R again.
+
+So Lemma G for all inputs would in effect give a reversal of the cells of an object, and no rule gives that. Lemma G for disks alone needs Lemma R, which needs Lemma G at the generic point of Y_n. This is not a proof that it is underivable.
+
+### 8.2 Disks without a side
+
+(effective) and X.N lost their side because the side was a choice in a statement. In the disks it is a choice in a construction: D over ℕ is made by suspending a variable object, and the new cell of a suspension of a variable object stands in some gap.
+- *Both cells at once,* c after the object and c′ before it, with an identification. The identification would be a cell between multimaps with the input lists (X, I) and (I, X). No rule has such a type, and that is again Lemma G at a generic point.
+- *The shapes ⟦Dᵏ⟧.* For a fixed k they have no side, since their cells are between maps out of ⊤. But there is no former for ⟦Dᵏ⟧ at a variable k. That is why D over ℕ is defined by suspension.
+- *Cells read at both sides,* Core([D, X]) ×_{Core X} Core([D^M, X]) (review §4). As the premise of (cells) this is stronger than either side alone. A derivation that shows Inv(Cell(f)) would also have to show Inv(Cell^M(f)) for the same f, and the mirror of a derivation proves something about the mirror of f, not about f. So every use of (cells) would need a second proof, and the sheet would not get simpler.
+
+So the present formers give no family of disks without a side.
+
+### 8.3 What closes it: (cells) and (img) at either side
+
+State (cells) and (img) the way (effective) is stated, at either side w:
+
+```
+(cells_w)   X, Y : ⋆,  f : X → Y,  i : Inv(Cell_w(f))                                  ⟹   Inv(f)
+(img_w)     the same arity as (img), with Img_w, the full image for the cotensor at w     ⟹   the same type
+```
+Cell_◁ := Core([D, X]) as now, and Cell_▷ := Core([D^M, X]) with the mirror disks. `grpd_k` and `trunc n` are definitions. A definition's mirror is a definition, so they need no equivalence for closure: each is read at either side, like Fib, and the rules that mention them, (GRPD-intro) and use_k, are already stated at a shape input in any gap.
+
+*Does the sheet get simpler?* Yes:
+- The mirror sentence becomes: *every rule with a side is stated at both sides, and (arrow) gets its other side by derivation.* Lemma R, Lemma G, V-3 and V-5 are no longer needed for closure.
+- The mechanism is one the sheet already has, the parameter w, so nothing new is introduced.
+- §7 stays as what it is: a proof that the two sides of (cells) and (img) are equivalent, open at Lemma G.
+
+*Price.* As for (effective), the sheet must say that it is not known whether one side follows from the other, and that no separating model is known. Here a positive answer is closer than for (effective): Lemma G at the generic point of Y_n would give it (§7 with the review's §2).
+
+*Standard 14.* The schema gives what the two-sided (effective) was adopted for: every derived statement has its mirror, by the mirrored derivation. It is not a rule per case, and it removes an arbitrary choice, the side of the disks, from the statement of two rules.
+
+**Recommendation.** Put (cells_w) and (img_w) on the sheet, with the reservation, and keep Lemma G open as the question whether the two sides agree. The decision is for whoever holds the sheet's final form, as with (effective).

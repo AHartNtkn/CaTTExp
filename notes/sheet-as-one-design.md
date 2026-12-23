@@ -73,7 +73,7 @@ This is decided (`product-comparison.md` §2, S109) and the sheet does not have 
 | (eqv) | the one rule that concludes ≡ from arrows. It is no contraction, no universal structure and no comparison of objects | It is the comparison between ≡ and maps with inverse data. It can't be an element of Inv of a map: Inv is defined with ≡, and that a map with inverse data has one is (eqv) itself. In dimension 0 there is moreover no object of objects. Without it no arrow is ever shown to be invertible | keep |
 | (cells) | "Inv(Cell f) implies Inv(f)" and not "this canonical map is invertible" | The other form is that X is the colimit of its cells with their operations, which is not one finite signature. The rule itself is finite | keep |
 | the base t of a first signature | last signatures have none | A first structure needs limits of structures, and an object over Γ in a target breaks them. In a last signature such objects are harmless, as constant targets. The mirror condition is on sources, and there it is "exactly one linear source" | keep |
-| "linear" with its two forms | a list of allowed sources | The property is that S preserves colimits. The first form is one operation, used once. The inversion is there for \|W\| only, and through it Core needs no rule | keep. The one place on the sheet that lists cases for a property which is not a syntactic one |
+| "linear" with its two forms (changed by §7, items 3 and 4) | a list of allowed sources | The property is that S preserves colimits. The first form is one operation, used once. The inversion is there for \|W\| only, and through it Core needs no rule | keep. The one place on the sheet that lists cases for a property which is not a syntactic one |
 | (img) | about one signature | It says what the objects of a full image are. No derivation is known (`reviews/img-derivability-2026-12-23.md`) | keep, open whether derived |
 | T ∈ {→, ≡} in descent | one rule at two types of cell | It is the general pattern: every other rule about cells has both types too | keep |
 | (DESC)ᶜᵒ, (DESC-maps)ᶜᵒ | rules given as "images under a duality" | The kernel has no term for the duality, so they are needed. As text they should be the same two operations with a sign v ∈ {cocartesian, cartesian} beside T, as (lift) has a direction | restate, no change of content |
@@ -87,7 +87,7 @@ The candidate is L ⊗ ⟦D¹⟧ ⊗ R in place of A ⊗ ⟦D¹⟧ (`kernel-soun
 - *What it does not do:* it does not replace the cartesian versions. The duality that relates those keeps the order of the inputs, so side and sign are independent.
 - *What has to be settled first is whether it is true.* With R on the right, the restriction of a cocartesian family to an arrow of ⟦D¹⟧ ⊗ R is not along the arrows that the comma T E uses, since that has ⟦D¹⟧ on the right. So the entry e may have to change its direction or its laxness. If it is true, it should be the rule. "Prove the whole kernel sound" has the question.
 
-## 6. The kernel after §§2–4
+## 6. The kernel after §§2–4 (for the final list see §7)
 
 ```
 contraction    (coh′)  (coh-β)            and (eqv), which turns inverse data into ≡
@@ -96,4 +96,36 @@ comparisons    (prod)  (img)  (cells)  (DESC)  (DESC-maps)
 ```
 Thirteen rules, where descent has a type T and a sign. On the sheet now there are also (shape), (A1), (C1′) in place of (prod), and two dual images.
 
-**Owners.** A reading of §2, then the sheet and chapters 8 and 9: "Rewrite the kernel summary sheet". §5: "Prove the whole kernel sound". Comparison with the independent audit: this thread, when that audit is written.
+## 7. One list, from this note and `what-could-still-go.md`
+
+*2026-12-23, after both notes were written. I read §§1.1 and 1.4 there, and both proofs hold.*
+
+| | Change | From | State |
+|---|---|---|---|
+| 1 | (shape) becomes (lift) and (unit) with side inputs | §2 here | waits for a reading: "Rewrite the kernel summary sheet" |
+| 2 | the unit law is assumed once, as n = 0 of (prod) | §3 here, §1.1 there | below. Goes in with 1 |
+| 3 | \|W\| is no source any more: Core(Y) is the last groupoid over Y. A linear expression is X or N ×_P X | §1.2 there | waits for soundness, naturality and canonicity |
+| 4 | one groupoid datum, Inv of the universal k-cell. Over a base, of the universal vertical k-cell | §1.3 there | the same |
+| 5 | (img) takes g₀ : G → Core(L), and no datum of G | §1.4 there | proof read here, and it holds. Second reading: "Extend classifiers and fibration colimits" |
+| 6 | descent as the comparisons (universal) and (effective) | §2 there | waits for a reading: "Settle the kernel mark judgment", then Theorem R and canonicity |
+| 7 | cartesian descent as a sign, whatever its form | §4 here | text only. Goes in with 6 |
+| 8 | descent in every gap | §5 here | waits for soundness |
+| – | (shape) at disks only (§1.5 there) | | not needed with 1, which has no diagram Θ in its statement |
+
+**On (A1).** The two notes agree on the mathematics and differ in where the assumption stands.
+- The proof in §1.1 there is right: (A1) follows from the present (shape). The reason is in the first line of (shape). It reads a point of Θ as a multimap (A, B ▸ T), while the point of ⟦Θ⟧ is a map ⊤ → X. So it says that an input ⊤ can be added and removed, and that is (A1).
+- The unit law is a real assumption: the model 𝒢 satisfies the rest and refutes it (`ordinary-math.md` Theorem 6.4). 𝒢 does satisfy (lift) with side inputs when the points are operations ( ▸ X). So the law has to be stated once, and at present it is stated twice.
+- There are two ways to state it once. *(i)* Keep (shape), and drop (A1). Then there are two rules, (shape) and (C1′). *(ii)* Fold (shape) into (lift), and keep the law as the case n = 0 of (prod). Then there is one rule, (prod), and its sentence "a product is the tensor with its mixed cells inverted, for lists of every length" covers both cases.
+- I take (ii): one rule fewer, and the assumption is visible as a statement about products and not hidden in the reading of a point. If the reading of §2 fails, (i) is the fallback, and (A1) goes.
+
+**On 3 and 4.** With them the row "linear" in §4 loses its excuse, and it should: the inversion form was there for \|W\| only. What replaces it is one condition, that the carrier of a last signature may have the groupoid datum. Its reason is the same fact, that groupoids are closed under colimits, but it is stated about entries that first signatures use already, and the nested sources go.
+
+**On 6.** It answers the irregularity of (DESC) noted in §1. All rules of the third kind then say that a map the kernel can write down is invertible, except that (effective) also gives a fibration structure, which is a property.
+
+**The kernel if all of it holds.**
+```
+contraction    (coh′)  (coh-β)  (eqv)
+structures     (form)  (lift)  (unit)  (nat)  (nat-β)
+comparisons    (prod)  (img)  (cells)  (universal)  (effective)
+```
+Each change goes into the sheet when its reading holds. Order: 1 with 2, then 5, then 3 with 4, then 6 with 7. Text: "Rewrite the kernel summary sheet" for 1, 2 and 7, this thread for 3 to 6.

@@ -83,7 +83,7 @@ The old theorem was about BREP with an open body, and its main clause was (B), �
 - **Repair (argued here).** The determination lemma, repaired as in `reviews/theorem-r-new-packages-check-2026-12-23.md` §6, gives a cell nat_c(h) ≡ P(c) for every term c over Γ, Δ. Both are solutions of the type of nat_c(h) that reduce to the coherence cell at 1_σ, and (nat-β) determines such a solution (`canonicity-new-kernel-assembled.md` §10.2). So |–| is a translation that inserts, at each morphism, the transport of its h_r along these cells. Families are invariant along ≡, so every rule is preserved. The theorem then holds as stated for judgments that do not mention morphism types of such signatures, and up to this transport for the rest. Conservativity (o-free J) is unchanged.
 - **Written and read:** `opaque-definitions.md` §4.5 states the translation with the transports and adds the row for the morphism program (read, `reviews/opaque-unfolding-check-2026-12-23.md`, with its corrections applied). It still needs (nat) at cells with the program's type in the sheet, which the sheet's thread owns.
 
-**2. The new kernel is conservative over CaTT** (canonicity, `canonicity-new-kernel-assembled.md` §0.2). Every closed k-cell e_Θ w → e_Θ w′ is ≡ to e_Θ v for a CaTT term v, and two CaTT terms joined by ≡ are joined in CaTT. This is claimed at free shapes, for closed cells, in C, and it is not claimed in D. Theorem R enters through its relative form in Gl^J, for (nat) and for every rule read at open terms. **It still follows for the changed rules, relative to one input that is not yet written: T5 for the new H3.**
+**2. The new kernel is conservative over CaTT** (canonicity, `canonicity-new-kernel-assembled.md` §0.2). Every closed k-cell e_Θ w → e_Θ w′ is ≡ to e_Θ v for a CaTT term v, and two CaTT terms joined by ≡ are joined in CaTT. This is claimed at free shapes, for closed cells, in C, and it is not claimed in D. Theorem R enters through its relative form in Gl^J, for (nat) and for every rule read at open terms. **It still follows for the changed rules.** T5 for the new H3 is written (§62 of `kernel-soundness.md`) and waits on a reading.
 - *What Theorem R must supply in Gl^J, rule by rule:*
   - first structures: initial models in Gl (canonicity §9.1), with the relative Ran in Gl^J. Gl has the finite limits this needs.
   - last structures: they exist by presentability of the fibre over G(U_syn) in Fun(J, C) (canonicity §§10.4, 10.6, 12). Restriction to faces and projections needs Lan_j, a finite copower, which the syntax has as a coproduct.
@@ -91,7 +91,7 @@ The old theorem was about BREP with an open body, and its main clause was (B), �
   - Core, Img, (full): K1 at each vertex (canonicity §2.2 and line 418). (cells): canonicity §13, argued, **unread**.
   - descent: the descent rows D1–D3 in Gl (read), and the two finite map operations (canonicity §15, argued, **unread**).
   - the coherence rule: the span translation and O §§1–4 (check owned by "Prove the whole kernel sound").
-- **Missing:** T5, that is, H3 and H5 for Gl^J restated for this list, with the existence claims above as the proof. Owner: "Prove the whole kernel sound" (T5 has been theirs since rev. 3).
+- **T5 is written:** `kernel-soundness.md` §62 (PR 3188), row by row in Gl^{(J)} = C^{(J)} ↓ G^{(J)}, in the form above. So conservativity has no unwritten input. §62 needs a reader other than its author and this thread. Its three thinnest points are listed at its end: j_! lifting to structures, the universal property of the gluing residual, and naturality in J of the mixed leg.
 - With opaque definitions, the corollary of `kernel-soundness.md` §33 unfolds first, so it also inherits the repair of item 1.
 
 ### S.6′ If the core becomes the last groupoid (`what-could-still-go.md` §§1.2–1.3) [checked here 2026-12-23; argued]
@@ -112,7 +112,7 @@ The proposal is Core(Y) := ∀(e : X → Y; the datum Inv(ev_k) on the carrier),
 |---|---|
 | A reading of S.3's unread rows: the planar complex of Δ, last structures in 𝒱^J, nested expressions in H4′(b), (cells), and the package (as opposed to the C and D rows) of (DESC-maps) | a thread other than this one |
 | H2(b) written out beyond the sketch | this thread |
-| T5 for the new H3 (S.6, item 2) | "Prove the whole kernel sound" |
+| A reading of T5, `kernel-soundness.md` §62 | a thread other than "Prove the whole kernel sound" and this one |
 | The opaque unfolding with transports at morphisms (S.6, item 1) | written and read (§4.5); (nat) at cells in the sheet: the sheet's thread |
 
 ---

@@ -20,7 +20,7 @@ The chapter also has the h-levels, defined as data (§9.1), with their closure c
 | Truncations ‖X‖_n | instance of INIT with the `trunc n` datum on the sort (`⋆^{≤n}` unfolded, §9.1) | proved, given INIT | same |
 | Free objects on graphs and object-labelled graphs (R-A, R-A⁺) | instances of INIT | proved | same |
 | ℕ, lists, finitary W-types | instances of INIT | proved | same |
-| Object-valued recursion on rose trees (R-U) | instance of INIT; its fibres from disjoint, stable coproducts | the statement is in the kernel again; the proof of the fibres is to be redone (§9.7; ledger S108) | — |
+| Object-valued recursion on rose trees (R-U) | instance of INIT; its fibres from disjoint, stable coproducts | **derived**, `notes/recursive-families-and-sequential-colimits.md` §§1, 2, unread | — |
 | R-cot⁺ over a base I, for a fibration U → I | a last structure with source U ×_I X (§9.3) | derived, by (form) and (lift) (§9.7) | — |
 | T-graph, T-loc | formerly from encode–decode with descent | **not derived** (ledger S108) | — |
 | Higher inductive objects (circle, spheres, suspensions, torus, ‖A‖₋₁ by a squash constructor) and their directed analogues (directed circle BN, directed spheres, Gray suspension) | instances of INIT with cell variables; dependent elimination by Theorem D of `notes/higher-inductive.md` | proved (note level, F11) | same (cells read lax) |
@@ -67,8 +67,8 @@ Inside an object, interchange is an equation in both, as in 𝒦 (chapter 2).
 | 9.5 | ℤ ≃ Hom(x, x) in the localised loop | from (DESC) by encode–decode | **derived**, read (`notes/descent-and-what-it-gives.md` §4.1) |
 | 9.5 | EX | from (DESC) | **derived**, read (`notes/descent-and-what-it-gives.md` §4.10) |
 | 9.6 | (unit), (×-out), the lemmas for `mix`, F8 derived | native: rows of chapter 8's biclosed kernel, stated over L; "under P, F8 is derived the same way" | as stated |
-| 9.7 | object-indexed colimits (lax colimit as total space, pseudo colimit as localisation, Kan extensions, sequential colimits) | from Fib(X) and (DESC) | lax colimits and Kan extensions **derived**, read; sequential colimits to be redone (§9.7; ledger S108) |
-| 9.7 | R-U, R-cot⁺ | R-U from INIT, R-cot⁺ a last structure | R-U: fibres to be redone (ledger S108); R-cot⁺: derived (§9.7) |
+| 9.7 | object-indexed colimits (lax colimit as total space, pseudo colimit as localisation, Kan extensions, sequential colimits) | from Fib(X) and (DESC) | lax colimits and Kan extensions **derived**, read; sequential colimits **derived**, `notes/recursive-families-and-sequential-colimits.md` §§3–5, unread |
+| 9.7 | R-U, R-cot⁺ | R-U from INIT, R-cot⁺ a last structure | R-U: fibres **derived**, `notes/recursive-families-and-sequential-colimits.md` §2, unread; R-cot⁺: derived (§9.7) |
 | 9.8 | A^lax and lax functors as substitutions A^lax ⇒ B | native (a computed context) | as stated |
 | 9.8 | dcoh_S and the support criterion | verbatim (within one hom L is plain CaTT) | as stated. (Under the studied uniform core the criterion fails at non-`ord` B; `notes/reviews/ch9-uniform-L-2026-12-16.md` §3.) |
 | 9.9 | graph filler, localised filler | interchange-free coherences (chapter 5, §5.0, row H1) | as stated: H1 coherences need no hypotheses |
@@ -481,15 +481,15 @@ A last structure whose targets contain the carrier is a coinductive object.
 
 **Colimits indexed by an object.** A diagram of objects indexed by an object I is a fibration E → I (`kernel-summary.md` §7). Its lax colimit is the total object E, and its pseudo colimit is the localisation of E at the transport arrows. For f : I → J, the left Kan extension has as its fibre at b the object E ×_I (f ↓ b), localised at the transport arrows.
 - *Derived, read:* the total object as a lax colimit (`notes/universality-new-kernel.md` §5), left Kan extension of families (`notes/yoneda-kan-and-quotients.md` §3) and its pointwise formula (`notes/lost-results-still-wanted.md` §2).
-- *To be redone:* sequential colimits, the case where I is glued from ℕ along n → n + 1 (§9.4; ledger S108).
+- *Derived, unread:* sequential colimits, the case where I is glued from ℕ along n → n + 1: families over them, their total objects, colimits of sequences of families fibre by fibre, and their homs (`notes/recursive-families-and-sequential-colimits.md` §§3–5).
 
 Colimits *inside* an object C are declared structure: a marking with a filler rule. **Θ-density** (B as the colimit of its pasting-diagram elements) is an instance over an internal Θ and gives extensionality of transformations for arbitrary domains (F5b, F5c drafted).
 
-**Object-valued recursion (no rule).** The internal Θ and the realisation functor (F5d) come from a family U → Θ₀ over the set of rose trees, defined by recursion. It is an INIT instance: U := μ(X, p : X → Θ₀, a : Φ_p(X) → X over Θ₀), where Φ_p(X) has fibre ∨_j ΣX_{t_j} over node(ts). The wanted result is that the fibres are U_{node(ts)} ≃ ∨_j ΣU_{t_j}. *The proof is to be redone* (ledger S108). The one for families over ℕ (`notes/wanted-rows-derivations.md` §1, read) is the model: a is an equivalence, node : List(Θ₀) → Θ₀ is one too, and Φ_p(U) is a colimit computed fibre by fibre over List(Θ₀). (Here X is a sort over the base Θ₀ in the sense of §9.3's "several sorts, over bases"; with a single unbased sort, p's constant target Θ₀ would violate the target condition. F11b.)
+**Object-valued recursion (no rule).** The internal Θ and the realisation functor (F5d) come from a family U → Θ₀ over the set of rose trees, defined by recursion. It is an INIT instance: U := μ(X, p : X → Θ₀, a : Φ_p(X) → X over Θ₀), where Φ_p(X) has fibre ∨_j ΣX_{t_j} over node(ts). Its fibres are U_{node(ts)} ≃ ∨_j ΣU_{t_j} (`notes/recursive-families-and-sequential-colimits.md` §§1, 2, unread): a is an equivalence, node : List(Θ₀) → Θ₀ is one too, and Φ_p(U) is computed over List(Θ₀) by splitting lists. The first step holds for a family by recursion over any inductive index that is a groupoid, and uses no descent. (Here X is a sort over the base Θ₀ in the sense of §9.3's "several sorts, over bases"; with a single unbased sort, p's constant target Θ₀ would violate the target condition. F11b.)
 
 **R-cot⁺ (no rule).** For a fibration q : U → I of either variance, [q, B] → I is the object over I whose maps from W over I are the maps U ×_I W → B. It is the last structure ∀(X → I, e : U ×_I X → B), and U ×_I X is a linear source (§9.3). So it exists by (form), and its universal property is (lift) and (unit). Every map to a groupoid is a fibration, so for I a set, or any groupoid, q can be any map. *Example.* For I a point it is the function object U\ᵐB. For a map q that is not a fibration, [q, B] need not exist: the right adjoint to base change along q exists only if q is exponentiable.
 
-**Status.** The constructions are finite: **proved**. The fibres of R-U and sequential colimits are to be redone from (DESC) (ledger S108). **Source:** `notes/ordinary-math.md` §6; `notes/universe-free-principles.md` §4.3, §6b; ledger F5, F5a–d, F10c.
+**Status.** The constructions are finite: **proved**. The fibres of R-U and sequential colimits are derived again (unread). **Source:** `notes/ordinary-math.md` §6; `notes/universe-free-principles.md` §4.3, §6b; ledger F5, F5a–d, F10c.
 
 ## 9.8 Lax functors
 

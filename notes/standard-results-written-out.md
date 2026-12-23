@@ -158,14 +158,13 @@ Let w : G ⊗ I → C be a family of arrows, with ends w₀, w₁ : G → C, and
 
 *Example.* C = BN. A family over C is an object with an endomorphism, and it inverts W if that is invertible. H = ℤ with n ↦ n + 1 and u = 0: a map from it to (F, f) with f invertible is a point of F. So the loops of the circle are ℤ.
 
-**H as a first structure.** T exists already, so the theorem needs no construction of H. A user who wants to write H as a first signature over C has to say that transport along w is invertible. The inverse has the source w₁*X = G ×_C X, and this is linear only if w₁ : G → C is a fibration, which it usually is not. *An earlier text missed this* (`reviews/wanted-results-last-rows-check-2026-12-23.md` §5). The repair is to use the cartesian fibration N := C ↓ w₁ → C, with the points (y, g, f : y → w₁ g). The entry is
+**H as a first structure.** T exists already, so the theorem needs no construction of H. A user can also write H as a first signature over C: a sort X over C with the data of a fibration, a point u over x, and an inverse of h : w₀*X → w₁*X on each side,
 
-    s(y, g, f, e) over w₀ g,          for f : y → w₁ g and e over y
-    a : h(s(y, g, f, e)) ≡ f_! e
-    b : s(w₁ g, g, 1, h(f_! e)) ≡ f_! e,      for f : y → w₀ g and e over y
-    c : h(b) ≡ a at (w₁ g, g, 1, h(f_! e)).
+    s, s′ : w₁*X → X over w₀,      h(s(g, e)) ≡ e,      s′(g, h(e)) ≡ e.
 
-The source of b and c is linear in the same way, with C ↓ w₀. At f = 1, a and b say that s is an inverse of h on both sides. Conversely, let h be invertible. Then a determines s, and c determines b, so there is exactly one choice of all four. So these entries say that X inverts W, and nothing more. (Without c they would add a choice of b, and the first structure would be a different one. Two separate one-sided inverses do not work here, because the left one would be free at f ≠ 1.)
+The source w₁*X = G ×_C X is a limit in which X occurs in a target only, so it is a covariant expression, and the targets are X. That is all the sheet asks of a first signature. **G → C need not be a fibration:** "linear" is a condition on *last* signatures only.
+
+*Corrected 2026-12-23.* The first version of this paragraph said that the source had to be linear, called the obvious signature illegal, and replaced it by a longer one. That was wrong, and the remark against `reviews/wanted-results-last-rows-check-2026-12-23.md` §5 is withdrawn.
 
 ## 8. Every functor into groupoids is a colimit of representables
 

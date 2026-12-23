@@ -80,4 +80,6 @@ Here the base point is the generic one, in families over the source, and "for ev
 - no row of either list needs it but F11 itself. Blakers–Massey, Freudenthal and π₄(S³) are about a fixed degree (`blakers-massey-and-pi4.md`);
 - it would remove the models over a topos in which it fails, and with them the reading of the kernel as a language for such a topos.
 
+*Added 2026-12-23* ([`opetopic-types-without-truncation.md`](opetopic-types-without-truncation.md), unread): (W) follows from the convergence of Postnikov towers and does not imply it, and they agree given countable choice. Opetopic types without truncation (row H3) need neither.
+
 By standard 14 it stays off the sheet, as a true statement that is not derivable. A user who needs it can take it as a hypothesis on a given object: "X is the limit of its truncations" is Inv of one map.

@@ -120,4 +120,4 @@ It keeps the family Q and adds S. It needs 2 entries of evidence and applies to 
 |---|---|
 | Evaluation at a cover, for both forms | "Prove the whole kernel sound" |
 | Gluing and the other metatheory for the new premise, and Rocq, if evaluation is settled | "Prove the whole kernel sound" names the pieces |
-| A reading of §3 here (Lemma 1, Proposition 2) | the coordinator names a reader |
+| A reading of §3 here (Lemma 1, Proposition 2) | done: `lifting-form-of-detection-reading-2026-12-23.md`. It holds, and the repairs G-1 to G-3 there go to "Check the strict inner interchange proof" |

@@ -5,6 +5,7 @@
    I, [1_I] : ( ▸ I/I), with its cell. *)
 From Stdlib Require Import Bool.Bool Lists.List.
 From CaTTExp Require Import Core.Syntax Core.Typing Core.Contract Core.Multimap Core.StructureNames Core.Structures Core.Products Core.Kernel.
+From CaTTExp Require Core.ShapeInputs.
 From CaTTExp Require Import Core.ConeLists.
 Import ListNotations.
 
@@ -38,4 +39,20 @@ Proof. vm_compute. reflexivity. Qed.
 (* A source with the carrier twice is no cone of this kind, in the kernel too *)
 Definition Ebad : Ctx name := extend (extend empty star) (arr star (tl_ [var 0; var 0]) I).
 Example twice_refused : typed empty (cl_at (cl_form 0) Ebad sub_empty) = None.
+Proof. vm_compute. reflexivity. Qed.
+
+(* ---- For (C1′): the residuals at the free object ⟦D¹⟧ of Core/ShapeInputs.v
+   and their evaluations, A/⟦D¹⟧ with (A/⟦D¹⟧, ⟦D¹⟧ ▸ A) and ⟦D¹⟧\B with
+   (⟦D¹⟧, ⟦D¹⟧\B ▸ B). These carry the universal arrows of □^{A|B}_m, the
+   square of mix(A|B) in P(A, B) (spec/kernel-summary.md §6, "Gap"). ---- *)
+Definition D1 : Tm name := ShapeInputs.disk n_st n_mm 1.
+Example disk_typed : checks empty D1 star = true.
+Proof. vm_compute. reflexivity. Qed.
+Definition Eright : Ctx name := extend (extend (extend empty star) star) (arr star (tl_ [var 1; D1]) (var 0)).
+Definition Eleft : Ctx name := extend (extend (extend empty star) star) (arr star (tl_ [D1; var 1]) (var 0)).
+Definition AD := cl_at (cl_form 1) Eright (ids 1).
+Definition DB := cl_at (cl_form 1) Eleft (ids 1).
+Example disk_residuals : (checks (extend empty star) AD star, checks (extend empty star) DB star,
+  checks (extend empty star) (cl_at (cl_gen 1 0) Eright (ids 1)) (arr star (tl_ [AD; D1]) (var 0)),
+  checks (extend empty star) (cl_at (cl_gen 1 0) Eleft (ids 1)) (arr star (tl_ [D1; DB]) (var 0))) = (true, true, true, true).
 Proof. vm_compute. reflexivity. Qed.

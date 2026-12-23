@@ -151,6 +151,7 @@ Core/Collapse.v
 Core/Pure.v
 Core/Maps.v
 Core/Definitions.v
+Core/Abbreviations.v
 Core/CellsNatural.v
 Core/Registry.v
 DesUnits.v
@@ -187,6 +188,7 @@ Core/ImgCells.v
 Core/ImgCellsExamples.v
 Core/DagExamples.v
 Core/RegistryExamples.v
+Core/AbbreviationsExamples.v
 Core/DualCoh.v
 DualShapes.v
 GrayDualRaw.v
@@ -202,6 +204,7 @@ Core/ContractOrder.v
 Core/Eliminate.v
 Core/ContractChosen.v
 Core/ContractTyped.v
+Core/ContractPremise.v
 Core/ContractComplete.v
 Core/Multimap.v
 Core/MultimapExamples.v
@@ -244,7 +247,9 @@ Core/ConeCells.v
 Core/CarrierData.v
 Core/StructuresGrpd.v
 Core/Kernel.v
+Core/ShapeNatural.v
 Core/KernelCells.v
+Core/KernelContraction.v
 Core/KernelPlanarExamples.v
 Core/StructuresGrpdExamples.v
 Core/CarrierDataExamples.v

@@ -262,6 +262,18 @@ Every object of 𝒪 is computed from shapes. No object of an arbitrary signatur
 | (i) | (DES) destructors | the inverse cells, and their uniqueness |
 | (j) | the shape-pair row ⊗⟦θ⃗⟧ ≃ ⟦θ₁ ⊗ … ⊗ θ_n⟧ | its β and uniqueness cells |
 
+**This is the fragment of `probe-fragment.md` §1** ("Prove the whole kernel sound", PR 2744), items 1–8. That note's §2 shows that every comparison the proof uses is a 𝒞-term, and its §4 shows that 𝒫_𝒞 is a site without reference to E_D's homotopy. The table above matches its items as follows:
+- (b), (h): item 1;
+- the slot action: item 2, handled in clause 5;
+- (i): item 3;
+- (a), INIT: item 4;
+- (c), (d), (e): item 5;
+- (f): item 6;
+- (g), (j): item 7 (iii), (iv);
+- the cylinder actions: item 8, handled in clause 4′ below.
+
+(A1) should be added to its item 5. Where the two lists differ, `probe-fragment.md` governs. This section is the other half of the repair: normalization inside 𝒞.
+
 "Its uniqueness cells at every level" means the higher cuts of the row: LIFT_k for all k, and its analogues for the residual, lim and shape-pair rows. These are what make each universal property contractible, not merely unique up to a cell.
 
 **The site.** 𝒫_𝒞 has lists θ⃗ as objects. Its maps θ⃗′ → θ⃗ are the 𝒞-terms over P_θ⃗ of type (⟦θ⃗′⟧ ▸ X). Its k-paths, for every k, are the `inv` 𝒞-cells of dimension k between them. So 𝒫_𝒞 is the ∞-groupoid-enriched category **generated** by 𝒞. Its higher cells are 𝒞-cells, never arbitrary E_D cells. This meets the addendum's condition.
@@ -321,6 +333,13 @@ This is the second reading's §3 repair, with a tie-breaker. Every clause below 
    - an instance of a (SLOT-coh) head at generic data.
 
    Each has a fixed `inv` step cell e : T ≅ T′, with T′ smaller. Set N(T) := N(T′) and c(T) := c(T′) ∘ e. **So every β-step that c uses is fired at its source.**
+4′. *T a cylinder action, that is, a (CYL-ind) instance ind(d; e) (`probe-fragment.md` item 8), at an `inv` 𝒞-cylinder e.*
+   - If e is refl, this is a redex of clause 4, and its step is comp.
+   - Otherwise, take N(e) and c(e) by recursion, since e is smaller. N(e) is a normal `inv` cell, so its image is an identity. (NF-coh) joins it to the identity cylinder by a `coh` cell ζ.
+   - So e is joined to refl by the `inv` 𝒞-cell ζ ∘ c(e). Apply ind's own action on that 2-cylinder, an instance of item 8 one dimension up, to get ind(d; e) ≅ ind(d; refl). Then comp gives ≅ d. Set N(T) := N(d), with c(T) that composite followed by c(d).
+   - The boundaries are literal, because ind's action on the 2-cylinder has the actions on its sides as its boundary, by typing.
+   - The measure decreases: d and e are proper subterms, and the action on the 2-cylinder is used only as a step, never normalized as a whole. Its own atom case is clause 6 (i).
+   - Motives with p or the cut carry `mix`. They are admitted by `probe-fragment.md` §3 (b), through Lemma M. For the kernel without marks, there is no side condition at all (§10.6, F2).
 5. *T a map applied to a composite or a whiskered cell.* This means F(… , coh[τ], …), for F a cut, ev, a leg, or a slot action. Move F inside by L's functoriality of whiskering, which is a `coh` (§9.5, "At a composite"), and recurse on the pieces.
    - For a slot action on a composite in slot i, use the second reading's §2 with the first reading's remark: curry the right-hand slots by (CEN) (F1: iterated, via Prop. P's reduction); combine the left-hand slots into one probe by the cut; and apply the directed form of (SLOT-coh) to the node cell c.
    - Degeneracies are as in §9.5.

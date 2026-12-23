@@ -25,7 +25,7 @@ The measure is the one Anthony gave: a narrower rule and less redundancy are gai
 | Admitted by the comparison, refused by the table | Is it needed? |
 |---|---|
 | last source X ⊔ X or X ⊔ Y | no. An entry X ⊔ Y → T is two entries X → T and Y → T |
-| first target Stream(X), and every coinductive target | no known use. It does answer the loss that `signature-places.md` §1.2 left open: such targets are sound |
+| first target Stream(X), and every coinductive target | no known use in the first list. The literature has one, the walking ω-equivalence, and it can be written without such a target (`wanted-results-literature-compared.md` §§2.1, 3.1, unread). The generality does answer the loss that `signature-places.md` §1.2 left open: such targets are sound |
 
 So the table is narrower and loses no wanted result known to me. **I would put the table on the sheet**, and explain it by the comparison: an entry that ends in a carrier passes because a projection preserves limits, and one that starts from a carrier with fixed objects beside it passes because ⊗ with a fixed object preserves colimits. That is the reason the table lacked.
 

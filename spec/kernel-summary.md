@@ -519,7 +519,7 @@ Proved from (DESC), (DESC-maps) (above, so from (effective)), the telescope of �
 
 No rule or derivation may use these.
 - **Not wanted:** tests at a generic point ⊤ → W ((GLB), (EQ-pt), (INV-pt), Lemma GM, Theorem C); Lemmas D⁺, D⁻. Over the core, (EQ-pt) is (E′), and (INV-pt) follows from it (§6).
-- **Not needed by any wanted result:** the graded target clause of `mix`, and use_k at a gap that is not the last for k ≥ 2 (a derivation of the second, unread: `notes/groupoid-on-the-right.md` §9).
+- **Not needed by the first list of wanted results:** the graded target clause of `mix`, and use_k at a gap that is not the last for k ≥ 2 (a derivation of the second, unread: `notes/groupoid-on-the-right.md` §9). Two results of the literature list use them (`notes/wanted-results-literature-compared.md` §2.2).
 
 ### First and last structures (ch. 9 §9.3, `notes/ad-hoc-primitives.md` §2.3)
 

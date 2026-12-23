@@ -399,13 +399,75 @@ The ends s[0], s[i] and so on in the type ∂ᵢ of r are literally faces of s a
 
 So s(m(a₁, …, aₙ)) reduces, without the inverse data l, by:
 1. the β of the recursor of ⊗ at m;
-2. the residual β, n − 1 times;
+2. the residual β, only when there are side inputs to curry away (at (D¹, D¹) with no sides it does not occur, §7.6.1);
 3. at each aᵢ, the β of (shape) at the generator, which by induction on dim aᵢ is the (arrow) β at i;
 4. the transports.
 
 The value is e_a⃗, together with the coherence letters of the padding (E2).
 
 **The condition of the earlier §7.6 (a),** that canonical values of a tensor are m-words, still holds, and for the same reason: U ⊗ V is still the first structure μ(X, m), so its closed points and cell words come from the row for first structures (Lemma L, and §7.1 with E4). The pointer in `s122-s123-metatheory.md` §1 asks whether the body of the derived (tensor) reduces to (arrow) and residual lifts. The four steps above answer yes at outline level. That rests on the form of the derivation in the proof notes, which I read at outline level and did not check step by step. That check is the open item of this section.
+
+#### 7.6.1 Worked example: the square, the inverse at (D¹, D¹)
+
+*Step-by-step check of the derived body at the first case, from `conjectures/answered/free-arrow-proof-2026-12-23.md` §§3–4. Done by hand, argued.*
+
+**The objects.**
+- I := ⟦D¹⟧, with cells 0, 1, i : 0 → 1.
+- T := I ⊗ I = μ(X, m : (I, I ▸ X)).
+- Q := ⟦Q₁⟧, the square. Its cells are:
+  - four points (0,0), (0,1), (1,0), (1,1);
+  - four arrows 0⊗i : (0,0) → (0,1), 1⊗i : (1,0) → (1,1), i⊗0 : (0,0) → (1,0), i⊗1 : (0,1) → (1,1);
+  - one 2-cell i⊗i : (0⊗i) ; (i⊗1) → (i⊗0) ; (1⊗i), in the orientation of ∂ᵢ at j = 1 (sheet §6: s[i] ; q → p ; t[i]).
+- The comparison c : Q → T is [a ⊗ b], which sends a⊗b to the total cell of m at (a, b). The inverse is d : T → Q.
+
+**The body of d.** By §4 of the proof notes, d is the E⁰-lift of q, the universal labelling of Q. At j = 1 the equivalence E⁰ of §3 there is the composite of three steps. **Each step inverts to one lift, so the body of d is a term in three lifts, and no other rule:**
+
+| Step of E⁰ | What it is at j = 1 | Its inverse, at the labelling q |
+|---|---|---|
+| plug m | the first property of T | rec_T(σ), with σ : (I, I ▸ Q) |
+| S₁ before I | (shape) at 1, which is (arrow) at j = 0 (S₁ = R₀), in the gap before the second I | σ := [s, t, α] : (I, I ▸ Q), from a 1-cell α : s → t between multimaps (I ▸ Q) |
+| R₁ | (arrow) at j = 1, with X⃗ and Y⃗ empty | α := [p, q, r] : s → t, with s := [(0,0), (0,1), 0⊗i] and t := [(1,0), (1,1), 1⊗i], both (arrow) at j = 0, and p := i⊗0, q := i⊗1, r := i⊗i |
+
+So
+```
+d  :=  rec_T( [ [(0,0), (0,1), 0⊗i],  [(1,0), (1,1), 1⊗i],  [i⊗0, i⊗1, i⊗i] ] )
+```
+The types check:
+- s and t are maps I → Q;
+- α's type needs p : s[0] → t[0], which is (0,0) → (1,0), and q : s[1] → t[1], which is (0,1) → (1,1). Both hold.
+- r : s[i] ; q → p ; t[i] is (0⊗i) ; (i⊗1) → (i⊗0) ; (1⊗i). This is the type of i⊗i.
+
+*There is no padding and no transport at (1, 1).* The pad/top step of §2 there enters only from (shape) at j ≥ 2. So the fourth kind of step in the outline above, the (coh′) transports, first occurs at (D²,–) and at (D¹, D²), not here.
+
+**Evaluation at the closed values.** Every closed cell of T is a word in m-letters at the cells of the two I's, with coherence letters (E2). The nine letters are as follows. The β of rec_T at m comes first throughout. "σ at (x, y)" means σ with x in the first slot and y in the second.
+
+| Letter | Steps | Value |
+|---|---|---|
+| m(0, 0) | σ at (0, 0); [s, t, α][0] ≡ s; s[0] ≡ (0,0) | (0,0) |
+| m(0, 1), m(1, 0), m(1, 1) | the same, with the β at 1 in place of 0 | (0,1), (1,0), (1,1) |
+| m(0, i) | [s, t, α][0] ≡ s, then s at i: s[i] ≡ 0⊗i | 0⊗i |
+| m(1, i) | t[i] ≡ 1⊗i | 1⊗i |
+| m(i, 0) | [s, t, α][i] ≡ α, then α with 0 in the second slot: α[0] ≡ p | i⊗0 |
+| m(i, 1) | α[1] ≡ q | i⊗1 |
+| m(i, i) | [s, t, α][i] ≡ α, then α with i in the second slot, which is the total 2-cell α[i] ≡ r | i⊗i |
+
+The value at m(i, i) is the generator e_{(i,i)} = i⊗i, as the outline claimed.
+
+**The witness at m(i, i), in full.**
+1. *The β of rec_T at m.* This gives d ◃ m(i, i) ≡ σ at (i, i).
+2. *Total cell versus iterated plugging.* "σ at (i, i)" in the term is the total cell of the tree with σ over the two vertices i, i. The steps use "first i into slot 1, then i into slot 2". The two are joined by SC over the generic tree, in face order (proof notes §2, the first compatibility, and §4 for c). This is a coherence letter.
+3. *The (arrow) β at i, in slot 1.* [s, t, α][i] ≡ α, plugged with i in slot 2. Plugging carries paths by congruence (proof notes §2, end of "A compatibility used below"), so this is one congruence instance, built as `canon_ap` builds it.
+4. *The (arrow) β at i, for α at j = 1.* α[i] ≡ r = i⊗i.
+
+The witness is the composite of the cells of steps 1–4. Each is a kernel cell, and nothing in it is evaluated. Every lower letter has the same witness, without step 2's 2-dimensional part, since its total cell is of dimension ≤ 1.
+
+**A composite.** The closed 1-cell w := m(i, 0) ; m(1, i) of T has the word [m(i,0), m(1,i)], so d ◃ w has the word [i⊗0, 1⊗i]. The witness is whiskering and composition of the two letters' witnesses, which are coherences. The 2-cell m(i, i) goes from m(0,i) ; m(i,1) to m(i,0) ; m(1,i). Its image i⊗i has those images as faces, as the type of r requires.
+
+**Inv on the sheet.** The derived (tensor) gives Inv([a ⊗ b]) by (eqv), from (c, d) and the two cells c ; d ≡ 1 and d ; c ≡ 1 of §4 there. Then it is moved along the SC cell between c and the sheet's map. The inverse in that Inv is d transported along this cell in a family whose inverse component is constant (T → Q). So it is ≡ d by one (ind), and its value is that of d. The cells c ; d ≡ 1 and d ; c ≡ 1 are uniqueness cells of (unit) at T and at Q. By §7.8 they are only witnesses, and they are never evaluated.
+
+**What the check shows.**
+- At (D¹, D¹) the inverse needs only the three β rules of (arrow) and the β of the recursor of ⊗. The earlier clause (the one that used l) is not needed.
+- The step-by-step check of the outline is complete for this case. For larger cases, the pad/top transports of proof notes §2 enter at (shape) at j ≥ 2. The disk induction of §4 there adds one such transport for each shifted generator, "in dimension order". These are (coh′) instances over the subglobe, whose value at closed arguments is the value of the operation at the padded ends (§2.3, general form), followed by the coherence. Their termination is by dimension. *These have not been run by hand.* The next case to run is (D¹, D²), the first with a transport.
 
 **Arrows into a limit** are derived from (shape) and the residuals (sheet §11). So after unfolding they reach the clauses above. The row of §7.2 for r_k of a limit value is the value of that derived term.
 
@@ -560,5 +622,5 @@ The output witness can be checked by the checker itself, as a term of type t ≡
 | Evaluate p⟨h⟩ of (nat) by contraction, with T(h) by the recursion tmap on T (K-3 of `reviews/contraction-nat-metatheory-check-2026-12-23.md`) | §7.7, read (`reviews/canonicity-tmap-check-2026-12-23.md`), T1–T6 written in; implementation with the structure formers, CCB |
 | Evaluate p⦃h⦄ of (unit) by contraction | §7.8, read (`reviews/canonicity-unit-evaluation-check-2026-12-23.md`), V-1 to V-3 written in; a look at the new clause 3, "Settle the kernel mark judgment"; implementation with the structure formers, CCB |
 | Bring the algorithm to S122–S124 | done: §6.00 (descent as (effective)), §7.6 ((arrow), derived (tensor)), §7.7 (one table of places, X.N, carriers over an object), §3 and E4 (Core as a last structure); argued, unread |
-| The derived (tensor)'s inverse reduces by (arrow), residual and recursor β steps (§7.6) | checked at outline level against `conjectures/answered/free-arrow-proof-2026-12-23.md` §§2–4; a step-by-step check of the body, CCB |
+| The derived (tensor)'s inverse reduces by (arrow), residual and recursor β steps (§7.6) | (D¹, D¹) run by hand to the end in §7.6.1; next (D¹, D²), the first case with a pad/top transport, CCB |
 | Transport along c in the glued G_→(h) is h, the cocartesian step (§6.00) | argued, unread (by Proposition 2 of `descent-is-effectivity.md` at G); a reading, step 5 first |

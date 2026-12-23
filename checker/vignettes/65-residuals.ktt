@@ -17,3 +17,5 @@ fail "κ over another σ" (A X C : *) (s t : (A, X |> C)) (f : X -> lres(A, C)) 
   : cutc(l; s) == f
   := ResUnit{ s | l | [g c => cutc(l; s) == g] | f, k | refl(cutc(l; s)) }
 fail "σ needs an input" (C : *) (s : ( |> C)) : s == s := rescell(l; s)
+-- C-1: ε at the residual rows is the arrow of rescell, not a primitive
+check "cute is |rescell|" (A X C : *) (s : (A, X |> C)) : cute(l; s) == abs(rescell(l; s)) := refl(abs(rescell(l; s)))

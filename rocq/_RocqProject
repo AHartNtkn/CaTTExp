@@ -274,6 +274,7 @@ Core/SurfaceComposites.v
 Core/SurfaceWords.v
 Core/SurfaceArrows.v
 Core/SurfaceFaithful.v
+Core/FreeValue.v
 Core/KernelFaithful.v
 Core/KernelWordsExample.v
 Core/KernelPlanarExamples.v

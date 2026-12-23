@@ -63,6 +63,8 @@ The coherence rule needs one thing from the tensor: composition of multimaps ove
 
 **Why it matters.** It decides whether the rule can be one closed statement. If ⊠ₙ fails one of these rules, that rule implies (1, n) from lower cases. That would be a real derivation, and it would show which rule carries the higher tensors.
 
+*Another model, 2026-12-23:* `tensor-rule-independence.md` §2 (unread) keeps the Gray tensor and gives the cells of dimension > n a second copy. There (k, j) holds iff k + j ≤ n, and every rule but descent at ≡ holds.
+
 ## 4. Owner
 
 S118 in `open-issues.md`, owned by this thread.

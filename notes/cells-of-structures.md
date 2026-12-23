@@ -74,8 +74,8 @@ In ω-categories the interchange 3-cell Γ of φ with a 1-cell commutes with α 
 Let Δ = (Δ₀, r) be a cone whose last entry r : u → v (or u ≡ v) is a cell of dimension j ≥ 1 between multimaps **with source X**. Put U := ∀Δ, U₀ := ∀Δ₀, and let p : U → U₀ forget r. In diagrammatic order:
 ```
 (lift)    f, f′ : W → U,    κ : f ; p → f′ ; p,    m : ∂(κ, r)     ⟹    [κ, m] : f → f′,
-                                                                        [κ, m] ; p ≡ κ,    [κ, m] ; υ_r ≡ m
-(unit)    λ : f → f′                                              ⟹    [λ ; p, λ ; υ_r] ≡ λ
+                                                                        [κ, m] ; p ≡ κ,    mv([κ, m] ; υ_r) ≡ m
+(unit)    λ : f → f′                                              ⟹    [λ ; p, mv(λ ; υ_r)] ≡ λ
 ```
 In words: **an arrow between two maps into U is an arrow κ between their images in U₀, and a cell that fills the square of κ and r.** κ stands in the gap after W and r in the gap after X, or both before, so that their shapes stand together. In other gaps there is no total cell (`reviews/cells-of-structures-second-reading-2026-12-23.md` §5).
 
@@ -85,9 +85,9 @@ In words: **an arrow between two maps into U is an arrow κ between their images
 | dimension j | the type of the total cell of ⟦D¹⟧ ⊗ ⟦Dʲ⟧: from the faces f ; υ_r and f′ ; υ_r and the interchange cells of κ with u and with v |
 | r : u ≡ v | the same, of type ≡ |
 
-*The type is computed.* κ is a cell (W, ⟦D¹⟧ ▸ U₀), and r is a cell in the gap after it. So they are two vertices of a chain, and the operation case of the coherence rule gives the type A_T of the total cell (§2 of the sheet). The checker computes A_T[ρ], with ρ given by κ, f ; υ_r, f′ ; υ_r and by the terms u and v at the structure of U₀. It moves the two faces at f and f′ along υ|Δ₀ ≡ p ; υ₀, and compares with the type of m syntactically (point C3 of the check). u and v may be any terms. No algorithm for transfor shapes is needed.
+*The type is computed.* κ is a cell (W, ⟦D¹⟧ ▸ U₀), and r is a cell in the gap after it. So they are two vertices of a chain, and the operation case of the coherence rule gives the type A_T of the total cell (§2 of the sheet). The checker computes A_T[ρ], with ρ given by κ, f ; υ_r, f′ ; υ_r and by the terms u and v at the structure of U₀. It moves the two faces at f and f′ along the cells h_u and h_v, which the program for the type of a morphism computes from υ|Δ₀ ≡ p ; υ₀, and compares with the type of m syntactically (point C3 of the check; `decidability-new-kernel.md` P9). In the conclusions, mv is the same move. u and v may be any terms. No algorithm for transfor shapes is needed.
 
-*W may be a list*, as in the rule for maps. The conclusion "[κ, m] ; υ_r ≡ m" is moved along the first one.
+*W may be a list*, as in the rule for maps. The second conclusion is moved along the first one as well.
 
 ### 5.2 Why operations need nothing
 A cone can be ordered with its operations first, since they do not mention cells. Let U₀ have operations only. Then a k-cell between maps W → U₀ is a map out of (W, ⟦Dᵏ⟧), by (shape), and (lift) for maps says that it is a value of each operation at the source S(W, ⟦Dᵏ⟧). For S = A × X that is a map out of A × (W ⊗ ⟦Dᵏ⟧), and for S = N ×_P X a map out of N ×_P (W ⊗ ⟦Dᵏ⟧), over the arrow in P. This is the old (higher), and it is right for operations. *Our error was to give an operation a second description.* The new clause has to be restricted: **This is for entries whose source is X.** At A\ᵐC a lax transformation would lift. So the counterexample does not arise in the present version, and the sources A × X and N ×_P X stay.

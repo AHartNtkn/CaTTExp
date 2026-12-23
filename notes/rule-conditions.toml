@@ -216,7 +216,7 @@ conditions = [
 
 [[rule]]
 name = "lift"
-read = "9ce887996544"
+read = "ca207a284573"
 proof = "notes/reviews/first-or-last-structure-check-2026-12-23.md"
 proves = "The last structure is the limit of ⊤ ← F(⊤) ← F²(⊤) ← …."
 conditions = [
@@ -226,7 +226,7 @@ conditions = [
 
 [[rule]]
 name = "unit"
-read = "ca5e83112167"
+read = "1b7bb6cf8faa"
 proof = "notes/reviews/sheet-as-one-design-s2-check-2026-12-23.md"
 proves = "The clause [f ; υ] ≡ f does, and it is enough."
 where = ["**Structures in multimaps.** In two cases a structure σ may be taken in multimaps"]
@@ -537,7 +537,7 @@ conditions = [
 
 [[rule]]
 name = "tr"
-read = "580f159c75a0"
+read = "bfa38a5189ef"
 proof = "notes/descent-from-algebras.md"
 proves = "### 2.2 Transport along a lax cell (was (FIB-tr) with (tr-lift))"
 conditions = [
@@ -564,7 +564,7 @@ conditions = [
 
 [[rule]]
 name = "base-change"
-read = "197745237000"
+read = "d65019e7bc68"
 proof = "notes/descent-from-algebras.md"
 proves = "### 2.3 Base change"
 conditions = [

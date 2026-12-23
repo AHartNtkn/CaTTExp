@@ -1,7 +1,7 @@
 (* Examples for Core/Structures.v: the first and the last structure, with
    naturality, beside the coherence rule for ≡, in a table of their names. *)
 From Stdlib Require Import Arith.PeanoNat Bool.Bool Lists.List.
-From CaTTExp Require Import Core.Syntax Core.Typing Core.Contract Core.Side Core.Cells Core.Brep Core.Structures.
+From CaTTExp Require Import Core.Syntax Core.Typing Core.Contract Core.Side Core.Cells Core.Brep Core.StructureNames Core.Structures.
 Import ListNotations.
 
 Inductive name := n_cell (c : coh_name) | n_st (b : st_name).

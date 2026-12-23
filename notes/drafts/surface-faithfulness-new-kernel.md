@@ -60,7 +60,15 @@ Points on the definition:
          Δ′ = the same with m : c₁ · (c₂ · c₃) ≡ n
 
      These are the signature of an object with four endomorphisms and three invertible cells whose composite is a chosen n. The free models, and the cone formers cone_h, over Δ and Δ′ are different terms. T has an equivalence between the two free models, the re-indexing of `r222-full-kernel.md` §3.6 along the coherence (c₁ · c₂) · c₃ ≡ c₁ · (c₂ · c₃). The elaborator does not insert it. A user who writes a model of Δ where a model of Δ′ is expected gets an error that names the entry m and the two bracketings, and writes the re-indexing.
-   - *Whether this exception is needed for (A) and (U).* The reason for point 2 of the old note is (D₀): f ◃ (α ∗ β) gives one interchanger and (f ◃ α) ∗ (f ◃ β) two, in the computed types of h's components. Reassociation and units do not change the number of interchangers, since the computed types are defined by recursion on words and the target's composition is associative and unital under ≈. So the exception could probably be narrowed to steps that use (D₀). That would make the example above identified. To be checked: SID.
+   - *Whether this exception is needed for (A) and (U).* The reason for point 2 of the old note is (D₀): f ◃ (α ∗ β) gives one interchanger and (f ◃ α) ∗ (f ◃ β) two, in the computed types of h's components. Reassociation and units do not change the number of interchangers, since the computed types are defined by recursion on words and the target's composition is associative and unital under ≈. So the exception can be narrowed. [argued 2026-12-23, unread]
+     - *Claim.* cone_h ≈ cone_{h′} also when Δ and Δ′ differ by steps (A) and (U) inside words of bound entries, for arrows and for cells of type ≡. The restriction stays for steps that use (D₀) or (ii).
+     - *Why (A) holds.* The type of h's component at an entry m with a word w in its type is P(w)[h]. P is defined by recursion on w. At a composite it is P(x · y) = P(x) ⊙ P(y), where ⊙ is the pasting of the two components with whiskers by h's lower components. ⊙ is built from composition and whiskering, so it is associative under ≈. So P((c₁ · c₂) · c₃) ≈ P(c₁ · (c₂ · c₃)).
+     - *Why (U) holds.* At a unit, P(1) is an interchanger of a lower component with an identity. Its generic ends are ≈, so it is ≈ 1 by (ii), decided generically.
+     - *Why (D₀) does not.* At a whisker, P(f ◃ x) contains the interchanger of p_f with P(x). For x = α ∗ β this is one interchanger, and for (f ◃ α) ∗ (f ◃ β) it is two. These are joined by a naturality cell and are not ≈.
+     - *Why (ii) does not.* A step by (ii) replaces a coherence by an identity. P of a coherence is a computed comparison, and no clause says that it is ≈ 1. I do not claim it.
+     - *Effect.* The example above is then identified, and the user sees nothing. A signature that differs by whisker distribution of bound entries still gets the error and the re-indexing.
+
+     For the spec, the exception in Q0.3 would read: "cone_h and cone_{h′} are identified when the signatures are instances of one telescope with ≈ parameters, **or differ by (A) and (U) inside bound words**, or by a chain of such steps." Owner: SID, after a reading.
 
 ## 2. The theorem
 

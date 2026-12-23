@@ -2,11 +2,13 @@
 
 *2026-12-23, ledger S101. By "Find unbiased rules for the kernel", on the rules of `kernel-without-marks.md` §1.1. [argued, unchecked, except where a Rocq name is given. The Rocq file is `rocq/CylinderMoves.v`. It takes the rule as an interface over Rocq types.]*
 
+> **Checked 2026-12-23** (`reviews/ind-without-marks-check-2026-12-23.md`). The rules hold: one inverse is enough, substitution needs no side condition, and (coh≡) can go at types over ≡. **The model of Proposition 3 does not interpret CaTT's operation case.** A corrected model there shows that no bound on the dimension is enough. No single dimension is needed, though: the witness in dimension n + 1 gives it in dimension n. Points I1–I7 are for the author.
+
 ## 0. Answers
 
 | Question | Answer |
 |---|---|
-| What may A be in (ind)? | Every type of the kernel, ⋆ and the multimap types included. As long as the fibration structures are judgments, also "s carries Q". The side condition is empty (§1) |
+| What may A be in (ind)? | Every type of the kernel, multimap types and the five fibration types included. The motive ⋆ is definable, so it may be left out (`canonicity-without-marks.md` Prop. 4). The side condition is empty (§1) |
 | Variables that depend on b and c | Not covered by the rule as written, but derived (`ind_in`, §1.3). `InvertibleCells.v` uses this silently, because its motives contain functions |
 | Is one entry enough? | Yes, and the proof is shorter than for marks (§2) |
 | Can \|·\| be derived? | Yes, and it should be. Then (coh→) is CaTT's rule, both cases included, and the exception for \|κ\| disappears (§3.1) |
@@ -31,11 +33,11 @@ What each form of A gives:
 
 | A | Reading of ind | Condition |
 |---|---|---|
-| ⋆ | an object that depends on (b, c), equivalent to d at the base | none |
+| ⋆ | the constant object d, with comp := refl_d. No rule is needed (`canonicity-without-marks.md` Prop. 4) | none |
 | t →_{A′} u | a cell moved along c | none. t, u, A′ may contain any former, with b and c anywhere in it |
 | t ≡_{A′} u | an invertible cell moved along c. This replaces the rule's mark clause | none |
 | 𝑋⃗ ▸ Z, or a cell over it | a multimap whose inputs and output depend on (b, c) | none. A gap mark is ≡-data about □_t, so it moves as a further entry (§1.2) |
-| "s carries Q", Q ∈ {`cocart`, `cart`, `dist`, `dist-pres`, `cc`} | evidence moved along c | no comp. **This form is missing in the note's (ind).** It is needed while Q is a judgment with towers of data, because (S-conj) at these marks is derived from it |
+| "s carries Q", Q ∈ {`cocart`, `cart`, `dist`, `dist-pres`, `cc`} | evidence moved along c | no comp. This form was missing in the first version of the note. It is now there, with the fibration structures as types, restricted to the fixed list (`reviews/kernel-without-marks-repairs-check-2026-12-23.md` P2, C2). (S-conj) at these marks is derived from it |
 
 - *Formers inside A.* The components of A are arbitrary terms over Γ, b, c. BREP, FULL, (G-abs), opaque definitions, path and ind itself may occur in them, with b and c inside their bound parts. Nothing is asked, because every former acts on ≡ by (ind).
 - *Marked entries.* b carries no mark. If B is the type of a map that also carries a fibration structure Q, the entry is (b, with Q) and nothing compares the evidence at b with that at a. This clause of (CYL-ind) has to stay too. Contracting c alone leaves a free q at a, and d is given only at the evidence of a.

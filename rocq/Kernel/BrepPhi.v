@@ -38,10 +38,11 @@ Import ListNotations.
    BrepPhiHigher.v: the 2-cell, two 2-cells composable along an arrow, and
    the cylinder at D³; no β is built at D³ yet); its index is d_sub qs (Λ's index), where qs are
    the boundary corrections of the precomposite at the entries of dimension
-   ≥ 2 (empty for dimension ≤ 1). Λ on cells is here for Θ of dimension at
-   most 1, with index d_sub qs (its index) and qs empty; above that the rule
-   would be the same, but there is no test yet. Both are cylinders of the cone
-   context (below). Not here yet: Λ on cells for higher Θ, β for higher Θ
+   ≥ 2 (empty for dimension ≤ 1). Λ on cells is here for the same Θ as β,
+   with index d_sub qs (its index) and the same corrections, used at f and at
+   g (tested at the 2-cell diagram with generic cells of cones,
+   Kernel/BrepPhiHigherCells.v, a slow check). Both are cylinders of the cone
+   context (below). Not here yet: β and Λ on cells for higher Θ
    that is not pasting (composite boundaries or loops, where a datum is not
    fixed by its chains), Λ on cells' comparison Λα ▹ π ⇛ α (a cylinder of a
    cylinder), Λ on cells at higher levels (W ⊗ Dᵏ), Φ(h), the cells u and w. (LAM-inv) at a general
@@ -396,7 +397,7 @@ Definition phi_rule (b : phi_name) (ix : Data K) : option (rule K) :=
           let U := former (phi (mk_phi g_all 0 q 0)) (d_ctx E ms (d_ctx Θ tm (d_sub θ fsd))) v in
           let legs := upto n (fun t => leg_phi E ms Θ tm θ fsd q t md) n in
           let args := lam_cell_args (sub_terms (compose K θ md)) W U f g legs in
-          if phi_decl q E ms Θ θ fs && theta_ok Θ tm && low_dim Θ && hi_ok fs Θ qs && pure_sub qsd && t_pure2 fs Θ qs && Nat.eqb p (len P)
+          if phi_decl q E ms Θ θ fs && theta_ok Θ tm && hi_ok fs Θ qs && pure_sub qsd && t_pure2 fs Θ qs && Nat.eqb p (len P)
              && Nat.eqb (sub_len K v) q && Nat.eqb (sub_len K a) n && Nat.eqb j n then
             Some (plain_rule p P ns (arr (arr star W U) f g)
                     ([has_ctx P ns; has_tm P ns U star []; has_item P ns 0 star [] false;

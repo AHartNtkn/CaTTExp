@@ -67,3 +67,5 @@ Lemma tree_refl k : same_name K tree_table k k = true. Proof. destruct k as [[|[
 Definition tree_op_side := dual_op_side rule tree_table view name_of mm_terms mmh tree_view_sound (fun _ _ => eq_refl) tree_unnamed tree_self.
 Definition tree_coh_side := dual_coh_side rule tree_table view name_of mm_terms mmh tree_view_sound (fun _ _ => eq_refl) tree_unnamed tree_self
   (fun _ => eq_refl) tree_extra tree_accept (fun _ _ => eq_refl) tree_refl.
+Definition tree_cell_side := dual_cell_side rule tree_table view name_of mm_terms mmh tree_view_sound (fun _ _ => eq_refl) tree_unnamed tree_self
+  (fun _ => eq_refl) tree_extra tree_accept (fun _ _ => eq_refl) tree_refl.

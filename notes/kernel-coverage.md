@@ -15,7 +15,7 @@
 
 | Rule | Soundness | Theorem R case | Canonicity | Read | Gap | Conditions: proof against spec |
 |---|---|---|---|---|---|---|
-| (EQ-pt), evidence eqpt (ch. 3) | `rv/eq-pt-check` §1; in C without the tower sources (`ks` §46.2) | P12 (`TR` §4.11), `ks` §52 item 6 | row 53 | yes: `rv/eq-pt-check`, `rv/kernel-soundness-50-check` §1, `rv/kernel-soundness-51-52-check` | none | same; derived now |
+| (EQ-pt) (ch. 3), a lemma since 2026-12-23 | derived: `conjectures/outbox/invertibility-cores-exactness-r6-eq-pt.md` | derived | derived | yes, twice: `rv/eq-pt-derivation-check-first-reader`, `rv/eq-pt-derivation-check-a`; the certificates it uses (`former-certificates.md` §7) no | none | same; derived now |
 | (INV-pt) | derived from (EQ-pt), `collage-rule.md` §5 | derived | derived | yes: `rv/collage-rule-check` §6 | none | same |
 | (G-abs) (ch. 6) | `rv/g-abs-check`; `ks` §44 | `TR` §4.10 | row 51 | yes: `rv/g-abs-row-51-check` | none | same (R1–R3 of its check are in the spec) |
 | (CYL-ind) at one entry, with comp (ch. 3 §3.9) | `rv/cyl-ind-check` §1, `ks` §46.3 | P10a, P10b, relative to H6b | `ks` §46.3, §50 row | yes: `rv/cyl-ind-check`, `rv/cyl-ind-final-text-check`, `rv/kernel-soundness-46-check`, PR 2355 | G1 | same in the spec |
@@ -56,7 +56,7 @@
 | (OBJ-k) at the last gap, (OBJ-seg) | `ms` §4.3 (the cotensor datum's meaning, no SUB); `grpd-k-cotensor.md` §4 | property | row 5 | yes: PR 1675, `rv/grpd-k-cotensor-check` | none (G7 closed) | same |
 | Object marks of each former; `linv_p`; entailments | S-row 21; `ks` §50; `ms` §4.3 | property | rows 25–27, 46 | yes: PRs 1669, 1675, 1677, 1738 | none (G7 closed) | same, except (O-colim) and (O-init-g) below |
 | `trunc n` as a telescope; (TRUNC-intro) | `ks` §13 | `TR` §4.10 | row 44 | yes: row 44, Lemma Tr, `ks` §13 (`rv/kernel-soundness-13-check`) | none | same |
-| Evidence inv, can, clock, rel, dinv, dλ, dρ | `ms` Theorem M; `ks` §§39.2, 40.2 | `TR` §4.10 ("evidence forms") | rows 8–11 | yes: PRs 1579, 1583, 1677, `rv/kernel-soundness-40-check` | none | clock: same as the r3 criterion (four hypotheses). F7: the sheet's `rel` lacked hd(t) ≥ k. Restored |
+| Evidence inv, can, rel, dinv, dλ, dρ | `ms` Theorem M; `ks` §§39.2, 40.2 | `TR` §4.10 ("evidence forms") | rows 8–11 | yes: PRs 1579, 1583, 1677, `rv/kernel-soundness-40-check` | none | F7: the sheet's `rel` lacked hd(t) ≥ k. Restored |
 | Evidence intro, conj, cut for gap marks | `ms` §4.6 | `TR` §4.11, `ks` §52 item 5 | row 13 | yes: `rv/mix-evidence`, `rv/kernel-soundness-51-52-check` (R3, wording) | none | same |
 | (S-mark), (S-proj), (S-intro), (S-sub) | `mark-schemes.md` Thm 9.5 | `TR` §4.10 | row 14 | yes: PRs 1675, 1725 | none | F7: the spec's (S-intro) line did not say "no ∀-clause with parameters". Restored |
 | (S-∀), at computed evidence | Thm 9.5′ items 3′ and 9 | `TR` §4.10 (natural section) | row 14, `ks` §46.4 | part: item 9 read in `rv/cyl-ind-final-text-check` §4; item 3′: `rv/mark-schemes-9-5-prime-items-3-6-check`, right given S1 | G8 | same (S1 is in the spec) |

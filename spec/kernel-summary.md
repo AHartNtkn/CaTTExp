@@ -58,7 +58,7 @@ Only `coh` requires Δ ⊢ps. A diagram over any other well-formed Γ is a subst
 
 t ≡ u is the type of invertible cells from t to u. The rule for them is the coherence rule, with cells of type ≡ allowed in its context.
 
-**Contraction.** For an entry c : u ≡_B y or c : y ≡_B u, with y a variable that u does not mention: remove y and c, and put u for y and refl_u for c. Doing this along a list of entries of Δ gives a context Γ₀ and κ from Γ₀ to Δ. The term displays the list. If a listed entry cannot be contracted, the rule does not apply.
+**Contraction.** For an entry c : u ≡_B y or c : y ≡_B u, with y a variable that u does not mention: remove y and c, and put u for y and refl_u for c. Doing this along a list of entries of Δ gives a context Γ₀ and κ from Γ₀ to Δ. The term displays the list, with the end that each entry removes. If a listed entry cannot be contracted, or Γ₀ is not well formed in the order it inherits from Δ, the rule does not apply.
 
 **Pattern.** (Θ, A₀), with A₀ a type of cells over Θ, is a pattern if Θ contracts along all its cells of type ≡, by a displayed list of the cells, each with the end it removes, to a pasting context Θ₀ that is well formed in the order it inherits, its types and A₀ are built from variables and coherences over patterns, and A₀ after contraction satisfies SC over Θ₀ (§2). For a type t ≡ u it has to be the coherence case.
 ```
@@ -113,7 +113,7 @@ where each Sᵢ and T is a **`lim` expression**: an object over Γ, a sort, ⊤,
 
 Each operation and each cell comes with its value in t, a term t_d or t_r over Γ of the same type with t substituted, and with a cell that compares the two: d° : d ; T(!) ≡ S(!) ; t_d, and r° the same one level up. ! is the map from the variable model to t, and T[t] is T with t substituted. When T[t] is ⊤, both are left out, so a signature with unbased sorts and no object over Γ in a target has none.
 
-A **model** of Δ on carriers A is a substitution σ : Δ[A/X]. A **model morphism** h : σ → τ has a map h_X for each sort, a cell σ_d ; T(h) ≡ (S₁(h), …, Sₙ(h)) ; τ_d for each operation, and for each cell r a cell of type ≡ between σ_r and τ_r, moved along the earlier ones. It is a map over the base model. T(h) is the action of the expression T: h_X at a sort, 1 at an object over Γ, composition with F(h) at a cotensor, and at a limit Λ of the cone with the legs e_i ; T_i(h) and the cells of the limit applied to h, whose ends are moved by the naturality of the terms over Δ along h. That naturality is derived.
+A **model** of Δ on carriers A is a substitution σ : Δ[A/X]. A **model morphism** h : σ → τ has a map h_X for each sort, a cell σ_d ; T(h) ≡ (S₁(h), …, Sₙ(h)) ; τ_d for each operation, and for each cell r a cell of type ≡ between σ_r and τ_r, moved along the earlier ones. It is a map over the base model. T(h) is the action of the expression T: h_X at a sort, 1 at an object over Γ, composition with F(h) at a cotensor, and at a limit Λ of the cone with the legs e_i ; T_i(h) and the cells of the limit applied to h, whose ends are moved by the naturality of the terms over Δ along h. That naturality is derived for every term, opaque definitions included (`notes/brep-without-higher-cells.md` §6, Lemma N).
 
 *Abbreviations in a signature.*
 - d invertible, for one input: the further entries s, s′ : T → S, l : s ; d ≡ 1, r : d ; s′ ≡ 1.

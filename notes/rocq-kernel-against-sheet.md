@@ -39,11 +39,11 @@ No file of `Core/` imports `Kernel/`. `Side.v` imports `DesArity`, `DesIdentity`
 | §4 | (coh-β) | `Contract.v` : `via_name` with flag | exact | yes | — | |
 | §4 | (eqv), eqv° | `Contract.v` : `eqv_name` | restricted: B must be ⋆ or an arrow type (`has_arrows`). Parallel multimaps are covered only as arrows ⟪S⃗⟫ → Z, and "t in any gap" not at all | yes | gaps (Core has none) are not mentioned in `Contract.v` | "Settle chapter 8's multimap judgment" |
 | §4 | refl, \|c\|, Inv(t) as notation | `Contract.v` : `refl_`, `arrow_of`; `ContractEvery.v` | exact, in every dimension | yes | — | |
-| §4 | derived: induction, Lemma E | `InductionEvery.v`, `SameArrow.v`, `ContractEvery.v` | exact for types of cells. Multimap types and Lemma E⁺ are open | yes | — | "Decide whether the kernel needs marks" (S105) |
+| §4 | derived: induction, Lemma E | `InductionEvery.v`, `SameArrow.v`, `ContractEvery.v` | exact for types of cells. Lemma E⁺ is `ArrowProperty.v`, and `ArrowInverse.v` has the inverse of \|·\| on cells of type ≡. Multimap types are open | yes | — | "Decide whether the kernel needs marks" (S105) |
 | §4 | object data `grpd_k` = Inv(ev_k) | `GrpdDatum.v` | **older label**: the header calls s : C₁C → C, ε : s ∗₀ d ≡ 1 "the sheet's" form. The sheet now has Inv(ev_k) as the datum (§4 table), which is the file's *second* telescope. The file only checks that both telescopes are well formed, at k = 1, over `BrepPhi`'s cotensor | no | which form is the sheet's | "Derive groupoid marks from the core" (N11) |
 | §4 | `trunc n` | — | missing | no | — | unowned (see below) |
 | §5 | opaque definitions as operation symbols | `Definitions.v`, `Registry.v`, `ContractTable.v` : `with_definitions`, `definitions_conservative` | exact | yes | — | |
-| §5 | operation symbols (img), (cells), (effective), (prod) | — | missing | no | — | unowned (see below) |
+| §5 | operation symbols (img), (cells), (prod); (effective) is under §7 | — | missing | no | — | unowned (see below) |
 | §6 | signatures: carriers, operations (S⃗ ▸ T), cells → and ≡ | `Structures.v` : `signature`, `shape_of` | restricted: one source per operation, S and T a carrier or an object over Γ, cells of dimension ≤ 3 with entry or simple ends, no μΔ′ or ∀Δ′, no N ×_P X, no `grpd_k` datum on a carrier | no (own table) | — | "Prove SUB's binder laws" (stage 2b); "Settle chapter 8's multimap judgment" (dimension 3) |
 | §6 | (form), (gen) υ, (lift) [σ], (unit) f = 1, (nat), (nat-β), first with a base | `Structures.v` : `st_rows`, `s_form`, `s_gen`, `s_lift`, `s_lift_cell`, `s_unit`, `s_nat`, `s_nat_beta`, `based` | restricted to the signatures above. (unit) has f = 1 only, which is the sheet's rule outside multimap structures. The unit cell at a 3-cell with composite ends is not built (its row's result fails its check) | no | the comment above `Gd` in `StructuresExamples.v` says dimension 3 is not in. After PR 3353 that is stale | as above |
 | §6 | arrows into a limit: (lift), (unit) at a cell entry with source X | `ConeCells.v` : `cc_rows` (`cc_name` k = 1, 2, β at operations) | restricted. The rows stand in for terms to be derived, and say so. Not done: (unit) at cells, β at cell entries, k ≥ 3. ConeCells' own guard against sources A × X is not exercised, since `Structures.signature` refuses those contexts first | no | — | "Settle chapter 8's multimap judgment" |
@@ -53,22 +53,22 @@ No file of `Core/` imports `Kernel/`. `Side.v` imports `DesArity`, `DesIdentity`
 | §6 | Core(Y) := ∀(X; ι; c : src ≡ tgt, \|c\| ≡ ev) | `CoreLimit.v` : `sig`, `sig_ok`, `core_cone` | **older**, and data only: Core as ∀(e : \|W\| → Y) with \|W\| an initial model over the apex (`core-and-points-operations.md` §2C). Its linear test admits A × – and – ×_G A, a different class from the sheet's linear sources. No former | no | that this is not the sheet's definition of Core | "Move the formalization to Rocq" (the header names it for the former) |
 | §6 | coinductive objects | — | missing | no | — | unowned (see below) |
 | §6 | Img, (img), (cells) | — | missing (`Kernel/` has the former FULL) | no | — | unowned (see below) |
-| §7 | Fib(X) as notation, (effective) | — | missing. N12 and N14 were taken off the port when the fibration types left. (effective) is the rule that replaced them, and no N item covers it | no | — | **unowned** |
+| §7 | Fib(X) as notation, (effective) | `FibData.v`: Fib(X) and maps of fibrations as contexts | `Desc.v`, `DescExamples.v`: the rows of (effective) at ≡ and →, every arity and type well formed. Tables use stand-in rows for Q of Fib(X) | no | — | "Decide whether the kernel needs marks" |
 | §8 | planar substitution f ∘ ⟪L, g, R⟫ as a coherence of a two-vertex tree | `Multimap.v` : `mm_psub` (a head); `PlanarTree.v` : `value` reads coherences of trees | **older** alongside exact: psub is still a head, and `PlanarRule`/`PlanarTree` let it through as `extra`. `PlanarTree.v` also has the composite as a coherence | no | that psub should go, now that the composite is a coherence | "Settle chapter 8's multimap judgment" |
 | §8 | no separate rule for multimaps | `Multimap.v` : `slot_coh`; `PlanarCoh.v` : `planar_rows` | **older**: (SLOT-coh) is still a row of `mm_rows`, and `PlanarCoh.v` is a separate planar rule that refuses ≡ between objects (P4), which the sheet now allows. `PlanarRule.v` drops the row (`mmh slot_coh => None`) | no | `Multimap.v`'s header still presents (SLOT-coh) as the rule | "Settle chapter 8's multimap judgment" |
 | §8 | gaps, shape inputs, mix(P\|Q) | — | missing | no | — | "Settle chapter 8's multimap judgment" (N9) |
 | §8 | (prod), with (A1) and (C1′) | — | missing | no | — | unowned (see below) |
 | §8 | derived: rigidity of planar trees | `PlanarRigid.v` : `rigid`, `rigid_cells` | restricted. Root to root is a hypothesis, and coverage is checked on the examples only | no | coverage (review of PR 3324) | "Settle chapter 8's multimap judgment" |
 | §9 | `trunc n` datum | — | missing | no | — | unowned (see below) |
-| §10 | "What is implemented" | — | the sheet's own table is stale. It names `rocq/Kernel/Names.v` as the Rocq kernel and says (coh′), (coh-β) and (eqv) are not in Rocq, but they are in `Core/Contract.v`. It also says §6 is "no", while `Core/Structures.v` and `ConeCells.v` have (form) to (nat-β) on a fragment | — | — | "Rewrite the kernel summary sheet" |
+| §10 | "What is implemented" | — | the sheet's table follows this note | — | — | "Rewrite the kernel summary sheet" |
 
 ## Mismatches without an owner
 
 The rules below are on the sheet and have no Rocq owner. They are not on `port-scope.md`'s N list, and no thread's work covers them:
-- (effective) and Fib(X);
+- (effective) and Fib(X): **owned since 2026-12-23** by "Decide whether the kernel needs marks" (`Desc.v`, `FibData.v`);
 - (prod);
-- (img), (cells) and Img;
-- `trunc n`;
+- (img), (cells) and Img: **owned since 2026-12-23** by "Derive groupoid marks from the core", as N16 and N17 of `port-scope.md`;
+- `trunc n`: **owned since 2026-12-23** by the same thread, as N18;
 - coinductive objects.
 
 S94 ("No checker implements the kernel of the spec") names "Move the formalization to Rocq" for the Rocq side, but its work list is N1–N14, and these rules are not in it.

@@ -13,7 +13,9 @@
    bijection that preserves types sends the root to the root (the one edge that
    is no input), so a type-preserving bijection between two trees is determined,
    and an automorphism is the identity on every entry that the listing reaches.
-   [covers] checks that the listing from the root reaches every entry.
+   [covers] checks that the listing from the root reaches every entry. [covers]
+   (and the order check in the examples) are run on the example trees only, not
+   proved for every tree.
 
    With cells at the vertices: [listing2] and [rigid_cells] below, for the
    chain of cells at a vertex that cell_case accepts.

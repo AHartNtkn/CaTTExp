@@ -71,7 +71,7 @@ The variables that are left have at most one listing that is a pasting context (
 
 | Open | Owner |
 |---|---|
-| For a displayed set C of cells, as in (coh′): does the fixed order contract C whenever some order does, and with the same result? §§2–4 are for C = all cells of type ≡ | "Move the formalization to Rocq" |
+| ~~For a displayed set C of cells, as in (coh′): does the fixed order contract C whenever some order does, and with the same result?~~ Yes, in Rocq (`Core/ContractChosen.v`): `chosen_contracts_iff` and `runs_agree`. If one run takes every cell of C itself, no run is ever stuck (`never_blocked`, `every_order`). Without that condition an order can be stuck where another succeeds, as for C = all cells (`order_matters`) | closed 2026-12-23 |
 | §5 in Rocq, and then the row without its premise on κ | "Move the formalization to Rocq" |
 | An independent reading of §3 and §5 | **done**: §3 correct, §5 true with a shorter proof by induction on the steps, also for planar contexts ([check](reviews/contraction-without-display-check-2026-12-23.md)) |
 | The planar version | "Settle chapter 8's multimap judgment" |

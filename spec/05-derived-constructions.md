@@ -147,7 +147,7 @@ f : x → y      p_f : p_y ⇒ p_x ∗₀ f
 
 ### 5.4.2 Cones over arbitrary contexts
 
-**Input.** Any finite context Γ of objects and cells whose boundaries are built from its variables by coherences (and, among multimaps, by planar substitution). The recursion below has no clause for an operation symbol, a binding former or evidence, so none may occur in Γ.
+**Input.** Any finite context Γ of objects and cells whose boundaries are built from its variables by coherences (and, among multimaps, by planar substitution). The recursion below has no clause for an operation symbol, a binding former or a former of the type ≡, so none may occur in Γ.
 
 **Algorithm.** Extend p to all terms by recursion (lower lifts, then filler, then structural):
 ```

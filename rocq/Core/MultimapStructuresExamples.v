@@ -131,8 +131,8 @@ Example coal_cell : match st_rows m_st m_rule bare_same Kernel.multimap (mk_st s
   | Some r => checks (arity r) (usual_lift_cell m_st m_rule bare_same Kernel.multimap false 1 2 (d_ctx Ecoal [] d_nil)) (result r)
   | None => false end = true.
 Proof. vm_compute. reflexivity. Qed.
-(* The context of morphisms σ → τ: h_X : X → B and h_c, whose type is (nat) at
-   C := (X ▸ B ⊗ V), so T(h) = 1⟨h⟩ is not a new rule *)
+(* The context of morphisms σ → τ is well formed: h_X : X → B and h_c, whose type is built
+   with (nat) at C := (X ▸ B ⊗ V) (comp_ty), so T(h) = 1⟨h⟩ is not a new rule *)
 Example coal_morphisms : checks (ncx m_st m_rule bare_same Kernel.multimap 1 Ecoal 3) (unit_ star (var 0)) (arr star (var 0) (var 0)) = true.
 Proof. vm_compute. reflexivity. Qed.
 (* both places of the tensor are open: ν(X; c : X → X ⊗ X) *)

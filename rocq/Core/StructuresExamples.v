@@ -108,7 +108,9 @@ Proof. vm_compute. reflexivity. Qed.
 (* A target built from B by a former at an open parameter is covariant: here ℕ over B, the
    former U of Enat at its parameter, which occurs only in the source of z. A former at a
    parameter that is not open, which is where a flipped polarity as at C := (⊤ ▸ B\A) would
-   come from, is refused: below, the parameter P of Epar is in the type of the parameter e *)
+   come from, is refused: below, the parameter P of Epar is in the type of the parameter e.
+   (The argument at e is then not over Γ either, which alone would refuse it: an argument
+   over Γ cannot be given at a parameter typed by P once B stands at P.) *)
 Example nat_target_former : at_arity (nat_ 1) (cix Enat (arr star (var 0) (hd s_form true 1 1 Enat (subs [var 4])))) = true.
 Proof. vm_compute. reflexivity. Qed.
 Definition Epar := ctx [star; ar 0 0; star; ar 0 2].

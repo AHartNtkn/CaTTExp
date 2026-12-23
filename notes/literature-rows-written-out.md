@@ -12,7 +12,7 @@
 | Lax functors from any category A to 2-categories are the maps out of one object, with monads and enriched categories as cases. Normalised ones into n-categories: a plan | §3 | none |
 | An object from a groupoid of objects and sets of arrows | §4 | none |
 | Restriction along an initial functor: limits, Quillen's Theorems A and B | §5 | none |
-| Into an (∞,1)-category, lax is pseudo | §6 | none, given Proposition D |
+| Into an (∞,1)-category, lax is pseudo. Proposition D of `groupoid-on-the-right.md` at k = 2 follows | §6 | none, and no use of Proposition D |
 
 ## 1. The free ω-equivalence
 
@@ -28,7 +28,7 @@
 
 Hom_X(a, a) is `lim`, so λ stands for an entry that ends in X. All sources are ⊤ or X. So this is a first signature. Call its first structure **E**.
 
-*In words.* λ is a copy of the whole structure in the homs from a to a. It sends d to a 2-cell λ(d) : (d then g) → 1_a, sends g and h to its inverses, and sends λ(–) to the witnesses for those. This replaces the sketch of the comparison note, which indexed all cells by words over ℕ.
+*In words.* λ is a copy of the whole structure in the homs from a to a. It sends d to a 2-cell λ(d) : (d then g) → 1_a, sends g and h to its inverses, and sends λ(–) to the witnesses for those. This replaces the sketch of the comparison note, which indexed all cells by words over ℕ. So the suspension of maps of families, which that sketch used in every line (point S-1 of its review), is no longer needed. One lemma about disks is left, Lemma 3.
 
 > **Theorem 1 (unfolding).** A map E → Y is the same as an arrow d : a → b of Y, arrows g, h : b → a, and maps E → Hom_Y(a, a) and E → Hom_Y(b, b) that send the arrow of E to a cell (d then g) → 1_a and to a cell (h then d) → 1_b.
 
@@ -123,7 +123,7 @@ In the last lines m(1 then f) is moved to m(f) along the cell of type ≡ betwee
 1. *Families over K.* For k in K let H_k → K be the family with fibre H(k₀, k) over k₀. By `monads-and-fractions.md` §2, with base D := K, there is an object P with a family El → P × K, such that maps W → P are the families of sets over W × K that are merely equivalent to some H_k, and Hom_P(k, k′) is the object of maps H_k → H_k′ over K. As K is a groupoid, the condition about lifts is empty.
 2. *Actions.* An action on such a family F is a map H(k₀, k₁) × F(k₁) → F(k₀), over K × K, with a unit law and an associativity law. Let Act be the last W with a map to P and an action on the pulled back family. The sources are W ×_P N, where N is made from El and H by pullback over K. N → P is a fibration, since El → P × K is one and K is a groupoid. So Act is a last structure. The laws are propositions, since the fibres are sets.
 3. *Arrows of Act.* By (DESC) at →, a family of sets over W ⊗ ⟦D¹⟧ is a map F₀ → F₁ of families over W. An action on it is a pair of actions that the map commutes with. So an arrow of Act is a map that commutes with the actions.
-4. *Representables.* Composition is an action on H_k, so k ↦ H_k is a map K → Act. Let G → Core(Act) be the (−1)-truncation of K over Core(Act), and C := Img(G → Act). Then 1 holds by (img).
+4. *Representables.* Composition is an action on H_k, so k ↦ H_k is a map K → Act. It need not be monic: if H has an isomorphism between k and k′, then H_k ≃ H_k′. So let G → Core(Act) be its (−1)-truncation over Core(Act), which is monic, and C := Img(G → Act). Then 1 holds by (img).
 5. *Homs.* The full image has the homs of Act. A map t : H_k → H_k′ that commutes with the actions is determined by x := t(1_k), as t(f) ≡ t(f · 1_k) ≡ f · x. Every x in H(k, k′) occurs, by f ↦ f · x, which commutes by associativity. So Hom_C(j k, j k′) ≃ H(k, k′). Composition of maps is composition of elements, by associativity, and 1 goes to 1. ∎
 
 - **The objects of C** are K completed: j k and j k′ are joined by ≡ when H has an isomorphism between them. If K already has these as its paths, then j : K → Core(C) is an equivalence: it is merely surjective, and it is an equivalence on paths.
@@ -163,18 +163,29 @@ For colimits and *final* functors use b ↓ f and the other variance.
 
 ## 6. Lax and pseudo into an (∞,1)-category
 
-> **Theorem 11.** Let C be an (∞,1)-category, that is, let it have the `grpd_2` datum. Given Proposition D of `groupoid-on-the-right.md` §9 at k = 2, every multimap (A, W ▸ C) has invertible mixed cells. So A\ᵐC → A\C is an equivalence, and maps A × W → C are the same as multimaps (A, W ▸ C).
+> **Theorem 11.** Let C be an (∞,1)-category, that is, let it have the `grpd_2` datum. Then A\ᵐC → A\C is an equivalence for every A. So maps A × W → C are the same as multimaps (A, W ▸ C), for all A and W.
 
-*Proof.* Let t : (A, W ▸ C). Its square □_t comes from the multimap t ∘ (ev_A, ev_W) with inputs X, ⟦D¹⟧, ⟦D¹⟧, Y, where X := A/⟦D¹⟧ and Y := ⟦D¹⟧\W are the objects of arrows of A and of W. By (tensor) the two neighbouring arrows give a square with one 2-cell in it, so a multimap (X, ⟦D²⟧, Y ▸ C) after composing its sides. By Proposition D at j = k = 2 its top cell is invertible in its gap. So an element of Inv(□_t) exists, which is mix(A | W). It is a property. By (prod) at n = 2, multimaps that have it are the maps out of A × W. Both function objects then represent the same maps in W. ∎
+*This does not use Proposition D of `groupoid-on-the-right.md`* (point D-2 of `reviews/wanted-results-literature-check-2026-12-23.md`). The review argues with a family of arrows of W on the left. The universal arrow of W has its parameters on the right, (⟦D¹⟧, ⟦D¹⟧\W ▸ W), and there the datum does not apply directly. So the proof goes through objects and arrows of W instead.
+
+*Proof.*
+1. *Both sides are (∞,1)-categories.* A\C has the datum, since its cells in the last slot are cells of C in the last slot. For A\ᵐC this is the row "functors into an n-category form an n-category".
+2. *Objects.* For a groupoid V, maps V → A\C are multimaps (A, V ▸ C). A groupoid on the right commutes with everything, so these are the maps A × V → C (`groupoid-on-the-right.md`, Theorem C). So the map is an equivalence on cores.
+3. *Arrows.* Families of arrows of A\C over a groupoid V are multimaps (A, V, ⟦D¹⟧ ▸ C), and V moves to the front. The mixed cells of such a multimap, for A against ⟦D¹⟧, are the 2-cells of (V, A/⟦D¹⟧, ⟦D¹⟧, ⟦D¹⟧ ▸ C) that (tensor) gives. Nothing stands to the right of them, so they are invertible by the datum. By (prod) at n = 2 these multimaps are the maps out of A × ⟦D¹⟧, with V as a parameter. These are the families of arrows of A\ᵐC.
+4. The homs of both sides are groupoids, by 1. So 2 and 3 say that the map is an equivalence on homs over the core. By Corollary 2 of `wanted-rows-derivations.md` §2 it is fully faithful, and with 2 it is an equivalence. ∎
 
 So for ordinary categories and (∞,1)-categories as targets a user need not choose between the two function objects.
+
+> **Corollary 12 (Proposition D at k = 2).** If C has the `grpd_2` datum, so does C/Y, and the top cell of every (X, ⟦Dʲ⟧, Y ▸ C) with j ≥ 2 is invertible in its gap.
+
+*Proof.* Replace C by X\C, which has the datum, so take X = ⊤. By Theorem 11, used twice, multimaps (⟦Dʲ⟧, Y ▸ C), maps ⟦Dʲ⟧ × Y → C, maps Y × ⟦Dʲ⟧ → C and multimaps (Y, ⟦Dʲ⟧ ▸ C) are the same. The same holds for ⟦Dʲ⟧ with its top cell inverted in place of ⟦Dʲ⟧, and restriction is compatible with this. In (Y, ⟦Dʲ⟧ ▸ C) the top cell is invertible by the datum. So every such multimap extends to the disk with its top cell inverted. ∎
+
+For k ≥ 3 the argument stops, since ⊗ and × no longer have the same maps into C. That case is with the author of `groupoid-on-the-right.md` (gap D-1).
 
 ## 7. Open items
 
 | Item | Owner |
 |---|---|
-| A reader for §§1 to 6, first §1 (Theorem 2 with Lemma 3), Theorem 5 and Theorem 10 | "Review the conservativity reduction proof", after Proposition D |
-| Proposition D, on which §6 rests | "Review the conservativity reduction proof" |
+| A reader for §§1 to 6, first §1 (Theorem 2 with Lemma 3), Theorem 5, Theorem 10 and §6 | "Review the conservativity reduction proof" |
 | Composites of ω-equivalences by a system (end of §1); in what sense E is contractible (D24) | "List wanted results from the literature" |
 | The normalised classifier for n ≥ 3, and the orientals as a family over ℕ (§3, D21) | "List wanted results from the literature" |
 | Functors out of the category of Theorem 6, for general K | "List wanted results from the literature" |

@@ -130,15 +130,43 @@ So (C1′) stays, for the results it is kept for (function objects for ×, and n
 
 ## 9. The same at level k ≥ 2 (ledger S108)
 
-*2026-12-23, by the author of this note. Argument level. Read in `reviews/wanted-results-literature-check-2026-12-23.md`: **gap D-1** (the family over ℕ in step 1 is not reached by the argument for each i). No row of `wanted-results.md` uses it. One row of the literature list does, that C/A is an n-category for C an n-category (`wanted-results-literature-compared.md` §2.2). For k = 2 there is another proof, without the gap: `literature-rows-written-out.md` Corollary 12 (unread).*
+*2026-12-23, by the author of this note. Argument level. Read in `reviews/wanted-results-literature-check-2026-12-23.md`: gap D-1 in the first proof. **The proof below is new. It was read twice and holds** (`reviews/proposition-d-by-cubes-check-2026-12-23.md`, W-1 to W-4; `reviews/proposition-d-cubes-check-2026-12-23.md`, D-a). All five write-ins are in. Another route, by induction on k, is in `proposition-d-by-induction.md`. It needs a relative Corollary B, which is not proved, and which the proof below does not use. No row of `wanted-results.md` uses it. One row of the literature list does, that C/A is an n-category for C an n-category (`wanted-results-literature-compared.md` §2.2). For k = 2 there is another proof, without the gap: `literature-rows-written-out.md` Corollary 12 (unread).*
 
 > **Proposition D.** Let C have a `grpd_k` datum, k ≥ 1, and let t : (X, ⟦Dʲ⟧, Y ▸ C) with j ≥ k. Then the top cell of t is invertible, in its gap.
 
 The datum says this for Y = ⊤. For k = 1 it is Corollary B. So let k ≥ 2.
 
-*Proof.* X\C has the datum too, since its cells in the last slot are cells of C in the last slot. So take X = ⊤. Let E be ⟦Dʲ⟧ with its top cell inverted. The claim is that restriction m : E\C → ⟦Dʲ⟧\C is an equivalence: at the W-points (⟦Dʲ⟧, W ▸ C) this is the statement for Y = W.
-1. *Cells.* By (cells) it is enough to look at maps from V ⊗ ⟦Dⁱ⟧, V a groupoid, in families over i. These are the multimaps (⟦Dʲ⟧, V, ⟦Dⁱ⟧ ▸ C). By Theorem C, on both sides, V commutes with ⟦Dʲ⟧ and with E. So they are the multimaps (⟦Dʲ⟧, ⟦Dⁱ⟧ ▸ V\C), and V\C has the datum. So take V = ⊤. What has to be shown is that the top cell of every t : (⟦Dʲ⟧, ⟦Dⁱ⟧ ▸ C) is invertible. As Inv is a property, this gives the inverse map on points. For the family over i, the locus of the i where it holds contains 0 and is closed under successors.
-2. *Two shapes.* Read t as a j-cell of C/⟦Dⁱ⟧. By (tensor) it is a cell of C for each pair (a, b) of cells of Dʲ and Dⁱ, and its top cell consists of the cells (top, b), of dimension j + dim b ≥ k. There is no input to the right of them, so each is invertible by the datum.
-3. *Cells of a limit.* C/⟦Dⁱ⟧ is the limit of C over the cells of Dⁱ with directions reversed (κᵢ, sheet §11, "Multimaps"). An arrow [φ, m] into a limit with φ and m invertible is invertible: its inverse is [φ⁻¹, m*], with m* the inverse of m moved along φ, and the two composites are identities by (unit→). By induction on the entries of the limit, and at [⟦Dʲ⁻¹⟧, C] in place of C for j-cells, the top cell of t is invertible. ∎
+*Rewritten 2026-12-23 to close gap D-1 (the old step 1 took each number i by itself, and (cells) needs all i at once).*
+
+*Proof.* X\C has the datum too, since its cells in the last slot are cells of C in the last slot. So take X = ⊤, and j = k. The claim is that C/Y has the datum, for every Y.
+
+> **Lemma D1.** If T has the `grpd_k` datum, so has T/I.
+
+*Proof.* Let t : (W, ⟦Dᵏ⟧, I ▸ T). By currying W away on the left, take W = ⊤. By (tensor) t is a cell of T for each pair (a, b) of cells of Dᵏ and I, and as a k-cell of T/I its top cell consists of the cells (top, 0), (top, 1), (top, i), of dimensions k, k and k + 1. Nothing stands to the right of them, so each is invertible by the datum. It remains that such a k-cell is invertible in T/I.
+   - *k = 1.* T/I is the limit of two points of T and an arrow between them. An arrow [φ, m] into a limit with φ and m invertible is invertible: its inverse is [φ⁻¹, m*], with m* the inverse of m moved along φ, and the two composites are identities by (unit→).
+   - *k ≥ 2.* ⟦Dᵏ⁻¹⟧\(T/I) ≅ (⟦Dᵏ⁻¹⟧\T)/I, since both have the W-points (⟦Dᵏ⁻¹⟧, W, I ▸ T). A k-cell of T/I is an arrow of this object whose ends are constant, since ⟦Dᵏ⟧ is ⟦Dᵏ⁻¹⟧ ⊗ I with its ends collapsed. So the case of arrows applies, with ⟦Dᵏ⁻¹⟧\T for T: the parts at the lower cells are identities, and the others are the three cells above. (The inputs stand in this order: the new direction is to the right of ⟦Dᵏ⁻¹⟧. The decomposition of cells of a cotensor by I is also in the proof of Lemma G of `k-core-by-classifier.md`, with P-3.) ∎
+
+> **Lemma D2.** Let M → N be monic. If N has the `grpd_k` datum, so has M.
+
+*Proof.* Let u : a → b be the universal k-cell of M. In N it is |c| for a cell c : a ≡ b. As M → N is monic, c lifts to M, and |c| ≡ u there, since the object of k-cells of M is monic in that of N too. ∎
+
+> **Lemma D0 (W-2).** Let K → ℕ be a family with fibres K_i. There is U → ℕ, a last structure, such that the points of U over q : W → ℕ are the maps (W ⊗ K) ×_{ℕ×ℕ} ℕ → C. So its fibre at i is C/K_i, with all its cells.
+
+*Proof.* ℕ ↓ W is taken along the diagonal ℕ → ℕ × ℕ. It is W ×_{ℕ×ℕ} ℕ, since ℕ × ℕ is a groupoid.
+```
+C′  :=  ∀( W;  w : W → ℕ × ℕ;  e : (ℕ ↓ W ▸ C) )
+U   :=  ∀( W;  q : W → ℕ;  e : (W, K ▸ C′);  c : e ; π ≡ (q ⊗ p_K) )
+```
+Every entry starts from W, with fixed objects beside it. A map Z → C′ over Z → ℕ × ℕ is a map Z ×_{ℕ×ℕ} ℕ → C. ℕ ⊗ ℕ ≃ ℕ × ℕ, as ℕ is a groupoid. So the points of U are as stated. If q is constant at i, then (W ⊗ K) ×_{ℕ×ℕ} ℕ = W ⊗ K_i, since K_i is a summand of K, and W ⊗ – preserves coproducts. ∎
+
+*The form with W ×_ℕ K in place of (W ⊗ K) ×_{ℕ×ℕ} ℕ gives the function objects for ×, and not C/K_i. The two agree when W is a groupoid, which is what (cells) uses in step 4.*
+
+1. *Cubes.* Let Q → ℕ be the family of all cubes: Q₀ = ⊤ and Q_{i+1} = Q_i ⊗ I. It is a first structure over ℕ. Also Q_{i+1} ≃ I ⊗ Q_i, for all i at once. For I ⊗ – is a left adjoint, with right adjoint I\–, and I ⊗ (X ⊗ I) ≃ (I ⊗ X) ⊗ I. So it sends Q, the first structure with ⊤ over 0 and the step – ⊗ I, to the first structure with I over 0 and the same step. The family i ↦ Q_{i+1} is that one too.
+2. *C/Q_i has the datum for all i.* Let U → ℕ be the family of the C/Q_i, by Lemma D0. Let L → ℕ be the locus of the i where the datum holds, relative to ℕ. It is monic, since the datum is a property. 0 is in L. Over a groupoid the relative and the absolute datum agree, since every cell of positive dimension of the base is invertible (`k-core-by-classifier.md` §4.1). So U_L is an object with the datum, and Lemma D1 applies to it as a whole: (U_L)/I has the datum. It is the family of the (C/Q_i)/I over L, since L → L/I is an equivalence for the groupoid L. A map (W, I ▸ C/Q_i) is a multimap (W, I, Q_i ▸ C), so this is the family of the C/Q_{i+1}, by step 1. So L is closed under successors. ℕ is the first structure with 0 and a successor, so L → ℕ has a section, and L = ℕ. *Here the hypothesis at i is about C/Q_i, and C/Q_{i+1} is made from the same object. With disks in place of cubes it would not be: Dⁱ⁺¹ is made from Dⁱ ⊗ I, with the new direction on the other side.*
+3. *From cubes to disks.* The map Q → D over ℕ comes by recursion from the entry of D that is the collapse D_i ⊗ I → D_{i+1}. It is an epimorphism at every i, by the argument with the locus of step 2. So C/D_i → C/Q_i is monic (the family of the C/D_i is by Lemma D0 too), and C/D_i has the datum by Lemma D2.
+   - First, G → [D_i, G] is invertible for a groupoid G: at 0 it is trivial, and a map D_{i+1} → G is a map D_i → [I, G] = G. So this is an induction on i for the fixed G.
+   - So D_i → ⊤ is an epimorphism: a cell of type ≡ between two constant maps D_i → Z is a map from D_i to the groupoid of cells x ≡ y, so it is one cell x ≡ y.
+   - D_{i+1} is D_i ⊗ I with its two ends collapsed to points, a pushout along D_i ⊔ D_i → ⊤ ⊔ ⊤. Epimorphisms are closed under ⊔, pushout, – ⊗ I and composition. So Q_i ⊗ I → D_i ⊗ I → D_{i+1} is one if Q_i → D_i is.
+4. *All Y.* Let E be ⟦Dᵏ⟧ with its top cell inverted, so ⟦Dᵏ⁻¹⟧. The claim for all Y is that E\C → ⟦Dᵏ⟧\C is an equivalence, since its Y-points are (E, Y ▸ C) → (⟦Dᵏ⟧, Y ▸ C). By (cells) it is enough to take Y = V ⊗ D_i, for a groupoid V over ℕ. By Theorem C and Theorem C′ of `groupoid-on-the-left.md`, V commutes with ⟦Dᵏ⟧ and with E. So these are the multimaps (V, ⟦Dᵏ⟧, D_i ▸ C), the k-cells of C/D_i over V, and they are invertible by step 3. ∎
 
 **So C/Y has the `grpd_k` datum when C has it.** The graded target clause of `mix` (P with `linv_p`, Q with `linv_q`, Z with `grpd_{p+q}`) is a different statement. No wanted result uses it (`ad-hoc-primitives.md` §2.1), and it is left out on purpose.

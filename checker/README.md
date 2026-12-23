@@ -166,11 +166,15 @@ python3 bench/gen.py bench/gen                        # generate the scaling ben
   with no shape is a cell in every gap. mcomp shifts a whiskered cell's
   gap by the inputs before it. A globular coherence (vcomp, id, …) whose
   arguments are cells in gap g is an instance in gap g; cells of two gaps
-  do not compose (vignette 56). Across objects the gap matters (S127): in
-  gap 0 of unary maps a globular coherence over three or more objects is
-  the instance of its 1-dual (`ophead.rs`), so interchange there points
-  against §2's direction; between multimaps in an inner gap such heads are
-  refused in favour of mcomp (vignette 63).
+  do not compose (vignette 56). The interchanger does the cell of the later
+  shape of the word first: with one input, `β` first in the last gap and
+  `α` first in the first gap. Inside a planar type, first-gap whiskers of
+  maps X → Y (`whiskR`, `whiskL`) are read by the spine. Outside one, a
+  globular coherence over three or more objects instantiated with gap-0
+  cells of unary maps is the instance of its 1-dual (`ophead.rs`), checked
+  by the rule, so §2's interchanger is refused there (S127); between
+  multimaps in an inner gap such heads are refused in favour of mcomp
+  (vignette 63).
   `--cohinv-audit` builds Inv(t) by the rule for each `inv` mark. The marks
   stay until the other sources are rebuilt.
 

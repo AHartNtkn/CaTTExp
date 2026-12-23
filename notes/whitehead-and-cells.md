@@ -1,6 +1,6 @@
 # Whitehead's theorem is not derivable, and how it relates to (cells)
 
-*2026-12-23, ledger S125 item I. By "Check the strict inner interchange proof", at the coordinator's request. Argument level, **unread**.*
+*2026-12-23, ledger S125 item I. By "Check the strict inner interchange proof", at the coordinator's request. Argument level. **Read, and it holds** (`reviews/whitehead-and-cells-check-2026-12-23.md`, with W-1 to W-4 written in).*
 
 ## 0. Outcome
 
@@ -17,16 +17,16 @@ Let 𝔛 be an ∞-topos. Let 𝒱_𝔛 be the ω-categories in 𝔛, that is, t
 
 > **Proposition 1.** 𝒱_𝔛 satisfies every rule of the sheet, (cells) included.
 
-*Proof.* 𝔛 is a left exact localisation of a category of presheaves of spaces, so 𝒱_𝔛 is a localisation λ of the presheaves with values in Cat_ω. The conditions on the X(Θ) are finite limits. So λ is computed on each X(Θ), and it **preserves finite limits, all colimits, ⊗ and ×.** In presheaves everything is pointwise, so all the rules hold there. They pass to 𝒱_𝔛 as follows.
-- *First and last structures, residuals, functions for ×.* 𝒱_𝔛 is presentable, and ⊗ and × preserve colimits in each variable, as for any tensor product of presentable monoidal categories. (nat) by the argument for Cat_ω, which uses only this.
+*Proof.* 𝔛 is a left exact localisation of a category of presheaves of spaces, so 𝒱_𝔛 is a localisation λ of the presheaves with values in Cat_ω. The conditions on the X(Θ) are finite limits. So λ is computed on each X(Θ), and it **preserves finite limits, all colimits, ⊗ and ×.** It also preserves [K, –] for a finite shape K such as ⟦D¹⟧, because the value of [K, X] at Θ is a finite limit of values of X (W-2). In presheaves everything is pointwise, but for one thing: a family there is a fibration iff it is one at each stage *and the restriction maps preserve lifts*. For the glued object of (effective) they do, by `descent-single-rule-soundness.md` §2 for diagrams of any shape (W-1). So all the rules hold there. They pass to 𝒱_𝔛 as follows.
+- *First and last structures, residuals, functions for ×.* 𝒱_𝔛 is presentable, and ⊗ and × preserve colimits in each variable, as for any tensor product of presentable monoidal categories. (nat) by the argument for Cat_ω, which uses only this, and diagram models. These are of the same kind, since Fun(J, 𝒱_𝔛) = 𝒱_{Fun(J, 𝔛)}.
 - *(coh), (coh′), (arrow).* They speak of free shapes, which are constant: the images under Cat_ω → 𝒱_𝔛, a functor that preserves colimits and ⊗. The comparison ⟦Dʲ ⊗ D¹⟧ → ⟦Dʲ⟧ ⊗ ⟦D¹⟧ is the image of an equivalence.
 - *(eqv).* An invertible k-cell is a path, since each X is complete, and this is a finite limit condition on the X(Θ).
 - *(prod).* P(A₁, …, Aₙ) is a colimit, and λ preserves it, the products and the invertible maps.
-- *(img).* The image formed in presheaves is fully faithful over L, a finite limit condition, and it has the core G. λ preserves both, and it preserves the first structure, because the sources of its signature are finite limits.
+- *(img).* The image formed in presheaves is fully faithful over L, a finite limit condition, and it has the core G. λ preserves both. And λ of it is the image in 𝒱_𝔛: a fully faithful map in 𝒱_𝔛 is one in presheaves, so the maps into it are the same (W-4).
 - *(effective),* at ≡ and →. G_∼(h) is a colimit of finite limits. Being a fibration and Inv of the ends are finite limit data. λ preserves all of them.
 - *(cells).* D is constant and ℕ is the sum of copies of ⊤, so Cell(X) is the sum over n of the X(Dⁿ). A map that is invertible at every X(Dⁿ) is so at every X(Θ), by Segal. ∎
 
-*One reservation.* The soundness of (nat) and of open contexts is taken from the proof for Cat_ω (`kernel-soundness.md`), read for a presentable category with these two tensors. I have not gone through that proof line by line for 𝒱_𝔛.
+*(nat) and open contexts* were gone through step by step in the review, §2. A context is a space of data in 𝒱_𝔛, read outside the topos, so nothing has to be stable under a change of stage. No step uses that 𝔛 is hypercomplete, in (nat), (cells) or (effective).
 
 ## 2. (W) fails in it
 
@@ -66,6 +66,8 @@ So with X := (⊤, 𝕊) and Y := ⊤ the hypothesis of (W) holds and the conclu
 
 > With (cells) and (W), a map f : X → Y of any two objects is invertible iff for every n the map of groupoids Core[⟦Dⁿ⟧, f] is an isomorphism on all homotopy groups, at all base points, and on components.
 
+Here the base point is the generic one, in families over the source, and "for every n" is one datum over ℕ (W-3). For a general topos 𝔛, a groupoid of 𝒱_𝔛 that is not empty can have no point ⊤ → X.
+
 **The common form.** Both say that a map is invertible if it is seen to be so at each stage of a sequence indexed by ℕ. The stages are the cells of dimension n for (cells), and the truncations ‖–‖ₙ for (W). Neither follows by induction on ℕ, for the same reason: the induction gives an inverse at every finite stage, and nothing puts these together.
 
 *A difference.* In (cells) the data at stage n are whole groupoids, with all their homotopy. In (W) they are sets with group structure. That is why (cells) is true in 𝒱_𝔛 for every topos, and (W) is not: (cells) is about the shapes Dⁿ, which are generators of Cat_ω, and (W) is about the spheres, which need not detect maps in 𝔛.
@@ -79,8 +81,3 @@ So with X := (⊤, 𝕊) and Y := ⊤ the hypothesis of (W) holds and the conclu
 - it would remove the models over a topos in which it fails, and with them the reading of the kernel as a language for such a topos.
 
 By standard 14 it stays off the sheet, as a true statement that is not derivable. A user who needs it can take it as a hypothesis on a given object: "X is the limit of its truncations" is Inv of one map.
-
-## 6. To be read
-
-1. Proposition 1, that λ is computed on each X(Θ), and the reservation on (nat).
-2. Proposition 2.

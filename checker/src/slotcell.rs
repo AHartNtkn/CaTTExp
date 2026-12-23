@@ -351,14 +351,34 @@ impl Checker {
         let r = if self.op_parts(tt).is_some() && tt != self.st.star {
             self.dev_map(d, t)?
         } else {
-            match self.st.tmd(t).clone() {
+            // the argument that is a cell, when t whiskers a cell by maps
+            let whiskered = match self.st.tmd(t).clone() {
                 Tm::MM(Mm::Comp, a) => {
                     let tys: Vec<TyId> = a.iter().map(|&x| self.infer(x)).collect::<R<_>>()?;
                     let p = (0..a.len()).find(|&i| self.op_parts(tys[i]).is_none()).ok_or("internal: a cell composite with no cell")?;
-                    let inner = self.dev_tm(d, a[p])?;
+                    Some(a[p])
+                }
+                // whiskR and whiskL of maps X → Y in the first gap: the chain
+                // lists the later map first, so they are read by the spine,
+                // not as the same head over the chain
+                Tm::Coh(h, args) if self.ty_has_gap(tt) => {
+                    if self.canon.get("whiskR") == Some(&h) {
+                        Some(args[4])
+                    } else if self.canon.get("whiskL") == Some(&h) {
+                        Some(args[6])
+                    } else {
+                        None
+                    }
+                }
+                _ => None,
+            };
+            match self.st.tmd(t).clone() {
+                _ if whiskered.is_some() => {
+                    let cell = whiskered.unwrap();
+                    let inner = self.dev_tm(d, cell)?;
                     // the spine nodes of the whole and of the cell, at its source
                     let whole = self.low_src(t)?;
-                    let part = self.low_src(a[p])?;
+                    let part = self.low_src(cell)?;
                     let wn = self.spine_nodes(d, whole)?;
                     let pn = self.spine_nodes(d, part)?;
                     let (lo, hi) = match (pn.first(), pn.last()) {

@@ -97,6 +97,39 @@ When every multimap has one input this is a chain ΣΘ₁ ∨ … ∨ ΣΘₙ, w
 
 *The exception for inner gaps* may go too. The identity of a in an inner gap is a, with ⟦D¹⟧ → ⊤ put in at that gap and the unit removed there by (A1). |c| in that gap is then induction. To check, with 4: "Settle chapter 8's multimap judgment".
 
+### 2.3 Are initial objects not limits?
+
+*2026-12-23. Anthony's question, about dropping the binder ∀Δ.X. Argument level, unchecked. It weighs three designs. (c) is `rules-from-wanted-results.md` §6.*
+
+**They are.** The initial object of a category is the limit of its identity functor. So an initial model is the limit over all models, and ∀Δ.X says exactly this. The unification is real. The question is what a cone over *all models* is, when a rule has to ask for one.
+
+- Over a finite diagram a cone is finite data: a leg for each object and a cell for each arrow.
+- Over all models it is a map c_σ : W → A for each model σ, a cell h ∘ c_σ ≡ c_τ for each morphism h, a cell for each composable pair, and so on in every dimension. That is not finite data.
+- The binder asks for the legs only, as one term c over a variable model. It then assumes the rest: (BREP-β) says that every such term is natural. So the rule is "initial models are limits", together with "every term that can be written is natural in the model". The second part is parametricity, and it is a separate assumption.
+
+**In the other direction it is a theorem.** Suppose only that μΔ is initial. Let c be a family over a variable model X, natural along the one map rec_X : μΔ → X. Then f := c[μΔ, η] is the unique map W → μΔ with rec_X ∘ f ≡ c. So initial models are limits, for all families that are known to be natural. By §2.2, item 1, naturality is derived for every term that passes only through `lim` expressions. What the binder adds is naturality for the other terms, for example one through X\X.
+
+| | (a) binder, trimmed | (b) two rules | (c) one rule with a direction |
+|---|---|---|---|
+| Ideas | limit over a finite diagram inside a variable model | limit; initial model | structure on an object; morphism of structures; the first or the last one |
+| Rules | object with legs, Λ, β, uniqueness, and (BREP-cone) at Φ = X. The last cannot be derived (`binder-representability.md` B.2) | universal structure, existence, uniqueness, each twice | universal structure, existence, uniqueness |
+| Premises | over a variable model | over Γ | over Γ |
+| Assumed beyond the wanted results | naturality of every open term | nothing known | nothing known |
+| Soundness | needs Theorem R (parametricity) | first and last structures exist in Cat_ω | the same |
+| Canonicity by gluing | (BREP-β) has to be shown again in the glued model, so parametricity again (`kernel-soundness.md`, step 3 of the plan after row 8) | the glued model needs its own limits and initial models | the same |
+| "An initial model is a limit" | is the rule | theorem, for natural families | theorem, for natural families |
+
+**Recommendation: (c).** (a) replaces two rules by one, but needs a cone clause for one case and a strong assumption about all terms. (c) also has one rule, and makes no such assumption. (b) is (c) written out twice.
+
+**Is the direction a second rule in disguise?** It is one idea with two instances, and neither instance gives the other.
+- *What is shared:* the notion of signature, of structure, and of morphism, σ_d ; T(h) ≡ S(h) ; τ_d, and all three clauses. A cone over a diagram is a structure whose targets are over Γ. Nothing in the clauses depends on the direction except which end of the morphism is the universal one.
+- *What differs* is the condition: for the first structure every *target* preserves limits, for the last one every *source* preserves colimits. The two conditions are mirror images. This is like the operation case in CaTT, whose condition asks one thing of the source and the mirror image of the target. It is unlike it in one respect: in CaTT both ends occur in one instance, and here an instance has one direction.
+- *It has to be there.* The ambient has no duality that exchanges the two. In Cat_ω, A × – preserves colimits and A ⊔ – does not preserve limits.
+
+**One condition to look at again.** In (c) the last structure is allowed only when targets are over Γ. The mirror image of the first condition would also allow the carrier in a target. That gives coinductive objects, X → A × X for example. The counterexample to final models in spec §9.3 has a source that does not preserve colimits, so it does not apply. The wider condition is simpler and stronger. Whether the strength is wanted is not settled: streams are derived already, and infinite trees whose branching depends on the label are not, without descent (`coinductive.md` §4). `wanted-results.md` does not mention coinductive objects, and it should say yes or no. Until then the restriction stays.
+
+**The four comparisons** (§7 there). I take both reductions. A product is the tensor with its mixed cells inverted, for lists of any length, and (A1) and (C1′) are lengths 0 and 2. Img and Core are inverse to each other, which is (img) and (gen).
+
 ## 3. Not of this kind
 
 - **The type t ≡ u.** This one needs saying plainly. The spec does justify it by "no finite context of arrows presents an invertible cell" (§3.1, "Something has to be primitive"). That is reason N, and the paragraph should go. The type itself is the cell type of Brunerie's type theory, which has CaTT's one rule. It has a finite rule, stands for no infinite data, and nothing in the kernel is an exception because of it. So I propose to keep the type, with the coherence rule as its only rule, and to drop the justification.

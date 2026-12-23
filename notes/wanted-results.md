@@ -277,7 +277,7 @@ So every row stays whose families live over groupoids: ΩS¹, free groups, van K
 | homs of glued objects | arrows: graphs, suspensions, collages, lax pushouts | paths in a pushout of groupoids |
 | localisations | homs in general; fractions | products; a reflective subcategory |
 
-*What settles it.* `cells-of-structures.md` §5 corrects the definition of a cell between cones, so that (lift) and (unit) hold for cells of every dimension. Then a square is the same as its sides with a 2-cell, 2-cells are arrows of homs, and ⟦Δ ⊗ Θ⟧ ≃ ⟦Δ⟧ ⊗ ⟦Θ⟧ for disks. **All 20 rows are then free,** with no other new assumption. That repair is unread. Without it I know no derivation (`connections-from-descent.md` §§0a, 3a).
+*What settles it.* `cells-of-structures.md` §5 corrects the definition of a cell between cones, so that (lift) and (unit) hold for cells of every dimension. Then a square is the same as its sides with a 2-cell, 2-cells are arrows of homs, and ⟦Δ ⊗ Θ⟧ ≃ ⟦Δ⟧ ⊗ ⟦Θ⟧ for disks. **All 20 rows are then free,** with no other new assumption. It is read twice (`reviews/cells-of-structures-check-2026-12-23.md`, `reviews/cells-of-structures-second-reading-2026-12-23.md`), with two corrections to the definition that no row here depends on. Commas, free fibrations and Yoneda are in `fibrations-from-cells.md` (unread). It is not on the sheet yet, so the rows stay marked. Without it I know no derivation (`connections-from-descent.md` §§0a, 3a).
 
 *With the definition of Fib by ℓ, c and Inv(P)* (`fib-as-adjunction.md` §3), 1_X and base changes are fibrations without any square. Comma projections and the free fibration still need the fold and its laws.
 

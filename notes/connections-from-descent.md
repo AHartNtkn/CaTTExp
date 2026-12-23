@@ -71,6 +71,8 @@ Put H := Hom_I(0, 1), with the point c. There are two laws:
 
 *Why descent does not finish it.* The rules of descent see an arrow of the base only through the transport of a fibration. A fibration that tells two arrows of I apart has homs of I as its fibres, so it is a comma, and that a comma is a fibration is what we want to prove. So **the proof of Hom_I(0, 1) ≃ ⊤ by encode–decode (`descent-and-what-it-gives.md` Theorem 2) is conditional on S113 too.** This is the fact (arr) of `descent-comparison-form.md`, which that note takes as proved in the present kernel. I have no model in which the laws fail, so this is not an independence proof.
 
+*With (lift) and (unit) at cells both laws are proved,* `reviews/cells-of-structures-second-reading-2026-12-23.md` §3.
+
 *What settles it.* (lift) and (unit) at cells of structures (`cells-of-structures.md` §5): a square is then the same as its sides with its 2-cell, and the uniqueness half is the laws (Q) and (Q′). Equally, in the form of a comparison: If **⟦D¹ ⊗ D¹⟧ → ⟦D¹⟧ ⊗ ⟦D¹⟧ is invertible** (option (b) of S113), a square is the same as its boundary with its 2-cell. Then:
 - the connections, the fold and the laws (Q), (Q′) are immediate, and §§1, 2 are not needed;
 - commas are fibrations, so the rows of `wanted-results.md` §3.2a that wait for item 1 are free;

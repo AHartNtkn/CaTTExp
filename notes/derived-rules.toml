@@ -25,7 +25,7 @@
 # Rules of the sheet that are stated in prose, not in a box: name = words of the sheet.
 [text]
 "planar substitution" = "**Planar substitution.** f ∘ ⟪L, g, R⟫ is a term former"
-"CEN" = "- *Cells labelled `inv`*, at any gap"
+"identities at every gap" = "the identity 1_a of a multimap a is a term in every gap"
 "positive contexts" = "A positive context Δ over Γ has sorts"
 
 # Derived rules that the statement of a rule reads.
@@ -33,11 +33,8 @@
 "DESC₀" = ["tr-nat", "tr-comp", "tr-ps", "fib"]
 "DESC_{k+1}" = ["tr-nat", "tr-comp", "tr-ps", "tr-map"]
 "DESC-univ" = ["DESC₀"]
-# The square of a gap is one cell only through the row for pairs of shapes. The
-# label mix reads the same square, so BREP at a signature or a cone target with
-# that label comes after the row, and the row's proof may use BREP only without it.
-"CONN" = ["shape-pair row"]
-"C1′" = ["shape-pair row"]
+# (CONN), (C1′) and the label mix read the square of a gap. It is a Gray cell built from
+# the right row and (coh) (spec §8.1), so they need no derived rule.
 
 # ---------------------------------------------------------------- invertible cells
 
@@ -176,10 +173,17 @@ proof = "notes/chapter8-brep.md"
 "cut" = "implicit: a cut of the marked evaluation is marked"
 
 [[rule]]
+name = "transport between gaps"
+proof = "notes/gaps-and-invertible-cells.md"
+[rule.uses]
+"ind" = "|c|_g := ind(a →_g b; 1_a; b, c)"
+"identities at every gap" = "starts from the identity 1_a in gap g"
+
+[[rule]]
 name = "a′"
 proof = "notes/residual-beta-gap.md"
 [rule.uses]
-"CEN" = "With (CEN), the chain of `reviews/gap-transport-check-2026-12-22.md` §§3–4 gives λ_n"
+"transport between gaps" = "With (CEN), the chain of `reviews/gap-transport-check-2026-12-22.md` §§3–4 gives λ_n"
 "unit row" = { in = "notes/primitive-rules.md", quote = "That is the unit row at ⊤. So with (CEN), (a′) goes and (A1) stays" }
 "higher" = "INIT's higher clause, lim's β and L's `uni`"
 "BREP-β" = "INIT's higher clause, lim's β and L's `uni`"

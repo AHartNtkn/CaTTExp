@@ -1,6 +1,6 @@
 # The kernel with a fixed list of marks
 
-*2026-12-23, ledger S97. By "Find what was smuggled into the kernel". Follows item 6 of `reviews/kernel-smuggling-review-2026-12-22.md`. Argument level, **unchecked**. The spec is not changed yet: §6 has the text to apply after a check.*
+*2026-12-23, ledger S97. By "Find what was smuggled into the kernel". Follows item 6 of `reviews/kernel-smuggling-review-2026-12-22.md`. Argument level. **Checked 2026-12-23** (`reviews/fixed-marks-kernel-check-2026-12-23.md`): the list and the uses are right. The rule (FIB-coind) was unsound as first written and is replaced below; the new form is sound in both models (`reviews/fib-coind-check-2026-12-23.md`, with fixes V1–V4). **In the spec since 2026-12-23** (spec §3.9, sheet §4). The spec text is the current statement of the rule.*
 
 ## 0. Result
 
@@ -16,13 +16,13 @@
 | Mark | On | Concluded by |
 |---|---|---|
 | `inv` | a cell | its clauses (ch. 3 §3.3), inv(t; …), `can`, ind, `eqpt` if kept |
-| `ps` | a cell | (OP-ps), (INV⇒PS), ind |
-| `cocart`, `cart` | a map | (DESC₀), (LOC-fib), certificates, and explicit data for the first level with evidence for the hom maps |
+| `ps` | a cell | (OP-ps), (INV⇒PS), (MIX-intro), ind |
+| `cocart`, `cart` | a map over a base T (T = ⊤ is the absolute case; the same for the three marks below) | (DESC₀), (LOC-fib), certificates, and explicit data for the first level with evidence for the hom maps |
 | `dist` | a family of cells in a fibration | (tr-mark), certificates |
-| `dist-pres` | a map of fibrations | certificates; it is a clause of `cocart` |
+| `dist-pres` | a map of fibrations | certificates; (LOC-fib) for its unit; (DESC-cc) at maps; it is a clause of `cocart` |
 | `cc` | a cell over the base between maps of fibrations | certificates; the fillers of (DESC_{k+1}) and (DESC-cc) |
 
-Object marks stand for entries (S90(o)), and gap marks for one `inv` square (E32 (5)). So neither is a scheme here.
+Object marks stand for entries (S90(o)), and gap marks for one `inv` square (E32 (5)). So neither is a scheme here. Gap marks stay a built-in judgment until E32 (5) is adopted. (FULL-mark), (S-conj) and (opq-mark) conclude every mark.
 
 Each clause list is written once, in chapter 3 or 9. The generic rules become these instances:
 
@@ -73,13 +73,23 @@ I searched these chapters, and the notes that carry their proofs, for user schem
 
 So the rule stays, limited to the fibration marks:
 
-> **(FIB-coind)** A certificate is a finite set of templates. Each has a generic context, a conclusion "s carries Q" with Q one of `cocart`, `cart`, `dist`, `dist-pres`, `cc`, and a recipe: a term for each cell that Q asks for, ordinary evidence for each `inv` or `ps` it asks for, and for each clause that asks for a fibration mark a member. A member is an instance of a template, evidence from the generic context, or a former applied to members, moved along displayed limit comparisons. For a clause "for all δ, s carries R" the recipe gives the evidence in the generic context extended by δ. No clause may be left without it. Then every instance of a template carries its mark.
+> **(FIB-coind)** A certificate is a finite set of templates. Each has a generic context Θ, a conclusion "s carries Q", with Q one of `cocart`, `cart`, `dist`, `dist-pres`, `cc` over a base T, and a recipe. The recipe gives:
+> - for each cell that Q asks for, a term over Θ;
+> - for each `inv` or `ps` that Q asks for, complete evidence over Θ;
+> - for each clause that asks for a fibration mark, a member over Θ;
+> - for each clause "for all δ, …", the same three things over Θ, δ.
+>
+> A **member** is `plain e` (complete evidence), `inst j σ` (an instance of template j, with complete evidence in σ), or a member moved along a displayed limit comparison. **Complete** evidence, and every term, contains no instance of a template of this certificate. In particular no projection and no (S-∀) is applied to one. Finished certificates may occur anywhere.
+>
+> The marks are read in stages: `cocart` and `cart` without (CF-wh); then `dist`; then `dist-pres`, (CF-wh) and `cc`. A clause type mentions evidence of an earlier stage only. Then every instance of a template carries its mark.
 
-The sentence about "for all δ" is needed because `dist`, `dist-pres` and `cc` are such clauses. Without it an empty recipe would certify them (F3 in `reviews/proof-versus-spec-conditions-2026-12-23.md`). Spec §3.9 excludes schemes with parametrised clauses as conclusions, and gives `dist-pres` in this way as a clause of `cocart`. Here the same is asked at all three marks. *To check:* that the evidence in the extended context, which is natural in δ, is what Theorem 9.5′ of `mark-schemes.md` needs.
+*Correction, 2026-12-23.* My first version did not say that a template may not use its own instance as evidence. A template that concludes "u is `dist-pres`" could then fill its own clause by (S-∀) at itself, and every arrow became `inv`. It also allowed a former applied to a member, which fails at the lax cotensor. Both counterexamples, and the soundness argument for the rule above, are in the check, §§2–4.
 
 This is the present format with fewer conclusions. It is a coinduction principle, and the sheet should call it one. The facts in the table are then theorems of the library, and the spec does not have to list them as rules.
 
 *What would remove it.* A finite condition equivalent to `cocart` at all levels, as the cotensor datum is for `grpd_k`. The lax form of (CF-1) is not one: `dj-over-l.md` §11.2 shows that it is too strong. I do not know another candidate.
+
+*Also used, and derived in the same way* (check, W2): closure facts about `dist` and `cc`, written in `former-certificates.md` §8.
 
 ## 4. No tower concludes `inv`
 
@@ -92,10 +102,10 @@ So the core would have no tower source of `inv`, and the limits on (CYL-ind), (S
 `property-certificates.md` §4.1 joins any two pieces of `cocart` evidence by an `inv` cylinder. I worked the argument out separately before finding that section, and reached the same ζ_ℓ, and the same step of treating a 2-cell together with its triangle. Its ζ_ε is better than mine: it is explicit, from the derived triangle. This agreement is not a check, since I did not go through the (CF-wh) clause at every level.
 
 **If it holds:**
-- *No comparison of evidence.* The kernel compares evidence only at schemes that are not certified as properties. The fixed list has none. So e ≈_c e′, its rule refl and the entry q leave (CYL-ind). E_a is (b : B, c : a → b `inv`), and evidence at b is carried by the variable.
+- *No comparison of evidence.* The kernel compared evidence only at schemes that are not certified as properties. In the fixed list every mark is a property, so nothing is compared. So e ≈_c e′, its rule refl and the entry q leave (CYL-ind). E_a is (b : B, c : a → b `inv`), and evidence at b is carried by the variable.
 - *S92.* The projections compute because, for a scheme that is not a property, nothing joins a separate projection to the cell that the evidence supplies. For a property the certificate joins them. `kernel-soundness-39-6-and-trunc-filler-check-2026-12-22.md` §2, A3 says this for `inv`, and the same would hold for `cocart` and `cart`. So all projections can be terms that do not compute, and no comparison cylinder has to be added as a rule. The gluing row at `cocart` still has to be reread with separate projections.
 
-## 6. Text for the spec, after the check
+## 6. The change in the spec [made 2026-12-23]
 
 1. **§3.9.** Replace the general declaration by the list of §1, with the clauses of `inv` and `ps` there and those of the fibration marks in §9.2. Delete the condition on ∀-parameters, (S-coh₁), (PROP), closure and entailment certificates for user schemes.
 2. **§9.2.** State (FIB-coind), and list the facts of §3 as derived.
@@ -104,6 +114,8 @@ So the core would have no tower source of `inv`, and the limits on (CYL-ind), (S
 5. **Sheet §4 and §7:** the same.
 
 ## 7. User-declared schemes as an extension
+
+*The rules are kept in `declared-marks-extension.md`.*
 
 *What the core loses.* Marks that a user defines. The examples in the notes are coinductive one-sided inverses (RInv), adjoints at every level (LAdj) and full dualizability (`mark-schemes.md` §3). A finite number of levels can still be written as context entries, and in an (∞, n)-setting that is the whole of dualizability. What is lost is the infinite tower as one hypothesis. Closure and entailment certificates for such schemes go with them.
 
@@ -123,7 +135,7 @@ So the core would have no tower source of `inv`, and the limits on (CYL-ind), (S
 
 | Item | Owner |
 |---|---|
-| check of this note, and of `property-certificates.md` §4.1 | requested |
-| spec change of §6, after the check | "Find what was smuggled into the kernel" |
+| check of this note, and of `property-certificates.md` §4.1 | done |
+| spec change of §6 | done |
 | projections that do not compute, using §5 | "Settle the kernel mark judgment" (S92) |
 | what §4 leaves open (S95) | "Find unbiased rules for the kernel" |

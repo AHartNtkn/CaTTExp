@@ -101,12 +101,11 @@ Proof. induction A; cbn [pure_ty mixed_ty]; try discriminate; auto. intros h. pa
 Lemma pure_mixed_ctx G : pure_ctx G = true -> mixed_ctx cell same G = true.
 Proof. induction G; cbn [pure_ctx mixed_ctx]; auto. intros h. parts. now rewrite IHG, pure_mixed_ty. Qed.
 
-(* t ≡ u for every pure coherence in the coherence case *)
-Theorem pure_eqv_ok D B u v G s : is_pasting D = true -> pure_ctx D = true -> pure_ty (arr B u v) = true ->
-  deep_ctx D = true -> deep_ty (arr B u v) = true -> gray_coherence D B u v = true ->
-  ok_ctx D -> ok_ty D (eqv B u v) -> ok_sub G s D -> ok_tm G (coh_ cell D (eqv B u v) s) (subst_ty (eqv B u v) s).
+(* A coherence whose context has no cell to contract *)
+Theorem clean_ok D A G s : is_pasting D = true -> pure_ctx D = true -> mixed_ty cell same A = true -> side D A = true ->
+  ok_ctx D -> ok_ty D A -> ok_sub G s D -> ok_tm G (coh_ cell D A s) (subst_ty A s).
 Proof.
-  intros ps pc pt dc dt case wD dA args.
+  intros ps pc m sd wD dA args.
   pose proof (run_leaves cell D [] (fun _ _ => eq_refl)) as r.
   assert (new : arguments (map (fun i => var (K := K) (place i (numbered D))) (seq 0 (len D))) = ids (len D)).
   { apply arguments_ids. intros i below. now rewrite (proj2 (numbered_has D i below)). }
@@ -116,11 +115,7 @@ Proof.
     apply map_ext. intros e. symmetry. apply (subst_ids (len D)). }
   assert (l : labels_for refl_ D = []) by (unfold labels_for; now rewrite (plan_leaves cell D pc)).
   unfold coh_, coherence. rewrite l. change (contract refl_ D []) with (contraction cell D []). rewrite c, (proj1 (subst_ids (len D))).
-  assert (sd : side D (eqv B u v) = true).
-  { cbn [deep_ty] in dt. apply andb_true_iff in dt as [d1 dt]. apply andb_true_iff in dt as [d2 d3]. destruct (read_plain (K := K)) as [ty [tm [cx _]]].
-    unfold side. destruct B; [discriminate case|..]; rewrite ?(cx D dc), (ty _ d1), (tm _ d2), (tm _ d3); exact case. }
-  assert (m : mixed_ty cell same (eqv B u v) = true) by exact (pure_mixed_ty (arr B u v) pt).
-  pose proof (plain_row cell same name_refl globular_accept _ _ (eqv B u v) _ _ _ c) as row. rewrite (proj1 (subst_ids (len D))) in row.
+  pose proof (plain_row cell same name_refl globular_accept _ _ A _ _ _ c) as row. rewrite (proj1 (subst_ids (len D))) in row.
   unfold globular_accept in row. rewrite (pure_mixed_ctx D pc), pc, ps, sd, m in row.
   eapply (by_row T).
   - rewrite rows. exact row.
@@ -129,6 +124,15 @@ Proof.
   - repeat constructor; try assumption. now apply ids_into.
   - exact args.
   - reflexivity.
+Qed.
+(* t ≡ u for every pure coherence in the coherence case *)
+Theorem pure_eqv_ok D B u v G s : is_pasting D = true -> pure_ctx D = true -> pure_ty (arr B u v) = true ->
+  deep_ctx D = true -> deep_ty (arr B u v) = true -> gray_coherence D B u v = true ->
+  ok_ctx D -> ok_ty D (eqv B u v) -> ok_sub G s D -> ok_tm G (coh_ cell D (eqv B u v) s) (subst_ty (eqv B u v) s).
+Proof.
+  intros ps pc pt dc dt case wD dA args. apply clean_ok; auto; [exact (pure_mixed_ty (arr B u v) pt)|].
+  cbn [deep_ty] in dt. apply andb_true_iff in dt as [d1 dt]. apply andb_true_iff in dt as [d2 d3]. destruct (read_plain (K := K)) as [ty [tm [cx _]]].
+  unfold side. destruct B; [discriminate case|..]; rewrite ?(cx D dc), (ty _ d1), (tm _ d2), (tm _ d3); exact case.
 Qed.
 
 Section Arrow.

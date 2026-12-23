@@ -11,8 +11,8 @@ Section Natural.
 Context {K : Type} (brep : brep_name -> K) (m : @table_map K K).
 Hypothesis kept : forall n, reverse m n = false.
 Hypothesis to_coherence : forall D0 A0 D A s, coh_image m D0 A0 D A s = coh D A s.
-Hypothesis brep_image : forall b ix r, brep_rows brep b ix = Some r ->
-  tm_image m (brep b) ix = Some (len (arity r), former (brep b) ix (ids (len (arity r)))).
+Hypothesis brep_image : forall b ix0 ix r, brep_rows brep b ix = Some r ->
+  tm_image m (brep b) ix0 ix = Some (len (arity r), former (brep b) ix (ids (len (arity r)))).
 Local Notation rows := (brep_rows brep).
 
 Lemma m_arr A t u : map_ty m (arr A t u) = arr (map_ty m A) (map_tm m t) (map_tm m u).
@@ -122,8 +122,8 @@ Qed.
 Lemma map_former b ix s r : rows b (map_data m ix) = Some r -> sub_len s = len (arity r) ->
   map_tm m (former (brep b) ix s) = former (brep b) (map_data m ix) (map_sub m s).
 Proof.
-  intros found length. change (map_tm m (former (brep b) ix s)) with (put_tm (tm_image m (brep b) (map_data m ix)) (map_sub m s)).
-  rewrite (brep_image _ _ _ found). cbn [put_tm]. rewrite map_sub_len, length, Nat.eqb_refl.
+  intros found length. change (map_tm m (former (brep b) ix s)) with (put_tm (tm_image m (brep b) ix (map_data m ix)) (map_sub m s)).
+  rewrite (brep_image _ _ _ _ found). cbn [put_tm]. rewrite map_sub_len, length, Nat.eqb_refl.
   cbn [andb tm_in]. rewrite ids_in by lia. cbn [subst_tm]. rewrite <- length, <- (map_sub_len m). now rewrite compose_ids.
 Qed.
 Lemma map_forall E q i s : declaration q i E = true -> sub_len s = q ->
@@ -326,13 +326,13 @@ Proof.
   constructor.
   - intros defs apart [c|b|n] ix r found all; [| |discriminate]; cbn [term_rows brep_table] in *.
     + apply (coh_natural rule same_named same_named_refl same_named_sound globular_accept (unfold brep_table defs) (fun _ => eq_refl) (fun _ _ _ _ _ => eq_refl)) with (T := with_definitions brep_table defs).
-      * intros c' ix' r' here. exact (separate_itself brep_table defs (rule c') ix' r' apart here).
+      * intros c' ix0 ix' r' here. exact (separate_itself brep_table defs (rule c') ix0 ix' r' apart here).
       * intros k iy n A e. discriminate.
       * intros ix'. destruct some_row as [iy [r' here]]. cbn [term_rows with_definitions]. now rewrite (apart _ _ _ here).
       * exact found.
       * exact all.
     + apply (brep_natural rep (unfold brep_table defs) (fun _ => eq_refl) (fun _ _ _ _ _ => eq_refl)); [|exact found].
-      intros b' ix' r' here. exact (separate_itself brep_table defs (rep b') ix' r' apart here).
+      intros b' ix0 ix' r' here. exact (separate_itself brep_table defs (rep b') ix0 ix' r' apart here).
   - intros defs apart k ix r found. discriminate.
   - intros defs D m dc. cbn. unfold is_pasting. destruct (plain_map m (fun _ => eq_refl) (fun _ _ _ _ _ => eq_refl)) as [_ [_ [cx _]]]. now rewrite (cx D dc).
   - intros defs D A t u m dc dt. cbn. unfold gray_coherence, gray_operation. destruct (plain_map m (fun _ => eq_refl) (fun _ _ _ _ _ => eq_refl)) as [ty [tm [cx _]]].

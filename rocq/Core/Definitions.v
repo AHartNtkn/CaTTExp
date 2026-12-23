@@ -18,7 +18,7 @@ Definition with_definitions (defs : definitions) : table K := {|
 
 (* The body of a definition is stored with earlier definitions unfolded. *)
 Definition unfold (defs : definitions) : table_map := {|
-  tm_image := fun k ix => match defs k with Some d => Some (len (def_arity d), def_body d) | None => itself base k ix end;
+  tm_image := fun k _ ix => match defs k with Some d => Some (len (def_arity d), def_body d) | None => itself base k ix end;
   ty_image := itself_type base; reverse := fun _ => false; coh_image := fun _ _ => coh; coh_image_subst := fun _ _ D A r s => eq_refl |}.
 
 (* What the table without definitions has to satisfy. The rules must not see a
@@ -26,8 +26,8 @@ Definition unfold (defs : definitions) : table_map := {|
    from unfolded data is the unfolded row, and so for the side conditions on
    variables and coherences. *)
 Definition separate (defs : definitions) := forall k ix r, term_rows K base k ix = Some r -> defs k = None.
-Lemma separate_itself defs k ix r : separate defs -> term_rows K base k ix = Some r ->
-  tm_image (unfold defs) k ix = Some (len (arity r), former k ix (ids (len (arity r)))).
+Lemma separate_itself defs k ix0 ix r : separate defs -> term_rows K base k ix = Some r ->
+  tm_image (unfold defs) k ix0 ix = Some (len (arity r), former k ix (ids (len (arity r)))).
 Proof. intros apart found. cbn. now rewrite (apart k ix r found); unfold itself; rewrite found. Qed.
 Record natural : Type := {
   rows_natural : forall defs, separate defs -> forall k ix r, term_rows K base k ix = Some r -> ok_all K (with_definitions defs) (given r) ->
@@ -51,7 +51,7 @@ Definition unfold_coherences :=
     (fun D A t u pc pt side => eq_trans (f_equal2 orb (proj1 (side_natural nat_ defs D A t u pc pt)) (proj2 (side_natural nat_ defs D A t u pc pt))) side).
 Lemma unfold_images k ix r : term_rows K (with_definitions defs) k ix = Some r -> ok_all K (with_definitions defs) (given r) ->
   ok_all K base (map (map_premise (unfold defs)) (given r)) ->
-  { t & (tm_image (unfold defs) k (map_data (unfold defs) ix) = Some (len (arity r), t)) *
+  { t & (tm_image (unfold defs) k ix (map_data (unfold defs) ix) = Some (len (arity r), t)) *
         ok_tm K base (map_ctx (unfold defs) (arity r)) t (map_ty (unfold defs) (result r)) }%type.
 Proof.
   cbn [term_rows with_definitions tm_image unfold]. destruct (defs k) as [d|] eqn:here; intros found all all'.

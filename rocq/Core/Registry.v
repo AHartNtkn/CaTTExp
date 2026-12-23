@@ -21,7 +21,7 @@ with fresh_data (d : Data K) : bool := match d with
   | d_tm t d => fresh_tm t && fresh_data d | d_sub s d => fresh_sub s && fresh_data d end.
 (* Two maps that differ at n only agree where n does not occur. *)
 Lemma maps_agree {L} (m m' : @table_map K L) :
-  (forall k ix, same k n = false -> tm_image m k ix = tm_image m' k ix) -> (forall k ix, ty_image m k ix = ty_image m' k ix) ->
+  (forall k ix0 ix, same k n = false -> tm_image m k ix0 ix = tm_image m' k ix0 ix) -> (forall k ix, ty_image m k ix = ty_image m' k ix) ->
   (forall n, reverse m n = reverse m' n) -> (forall D0 A0 D A s, coh_image m D0 A0 D A s = coh_image m' D0 A0 D A s) ->
   (forall A, fresh_ty A = true -> map_ty m A = map_ty m' A) /\ (forall t, fresh_tm t = true -> map_tm m t = map_tm m' t) /\
   (forall G, fresh_ctx G = true -> map_ctx m G = map_ctx m' G) /\ (forall s, fresh_sub s = true -> map_sub m s = map_sub m' s) /\
@@ -67,7 +67,7 @@ Lemma more n d es e : fresh_entry n e = true ->
 Proof.
   intros f. unfold entry_ok. unfold fresh_entry in f. apply andb_true_iff in f as [f1 f2].
   destruct (maps_agree same n (unfold base (registered es)) (unfold base (registered ((n, d) :: es)))) as [tys [_ [ctxs _]]].
-  - intros k' ix other. cbn [unfold tm_image registered]. now rewrite other.
+  - intros k' ix0 ix other. cbn [unfold tm_image registered]. now rewrite other.
   - reflexivity.
   - reflexivity.
   - reflexivity.
@@ -86,7 +86,7 @@ Proof.
     pose proof (unfold_tm_ok base nat_ (registered es) (registered_apart es all) IH _ _ _ typed) as body.
     pose proof f1 as f. unfold fresh_entry in f. apply andb_true_iff in f as [g1 g2].
     destruct (maps_agree same n (unfold base (registered es)) (unfold base (registered ((n, d) :: es)))) as [tys [_ [ctxs _]]].
-    + intros k' ix other. cbn [unfold tm_image registered]. now rewrite other.
+    + intros k' ix0 ix other. cbn [unfold tm_image registered]. now rewrite other.
     + reflexivity.
     + reflexivity.
     + reflexivity.

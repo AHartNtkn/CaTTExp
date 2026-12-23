@@ -377,6 +377,35 @@ Chapter 8 has no judgmental planar substitution. The slot action ⟪L, –, R⟫
 - *Package.* The null-homotopies of ℓ_i form a contractible space (paths in a contractible space). Choose them by induction on k, compatibly on ∂Dᵏ, using the relative Lemma S. At general Φ the image is taken through the values of θ at J × Λ × 𝔼, as in §4.7.
 - β at α is then the step 4 composite corrected on its boundary by these null-homotopies. It is strict on ∂Dᵏ, and it is a value of ⟦–⟧. ∎
 
+### 5.0 (nat) and (nat-β) for any signature whose entries act on maps [added 2026-12-23, thread "Review the conservativity reduction proof"; argued, unchecked]
+
+*Asked by "Prove SUB's binder laws" (`reviews/binder-and-one-rule-check-2026-12-23.md` §6.3). (nat) is needed at signatures with no universal structure, such as Σ_σ for a last-type Σ. Their sources include A ⊗ X, X ⊗ A, A × X, X ×_K E over a groupoid K, and |X|, which are not `lim`.*
+
+**Hypothesis H4′, for a signature Σ that need not have a universal structure.** Each source and target of an entry of Σ:
+- (a) is a functor of the structure built so far, on strong morphisms;
+- (b) is pointwise in 𝒱^{(J)}, for every shape J.
+
+Limit-preservation and accessibility are **not** assumed. H4 asks for them only so that H5 holds, that is, so that a universal structure exists. (nat) does not need one.
+
+**(b) holds for every source and target the kernel admits.**
+- `lim` expressions: limits in 𝒱^{(J)} are pointwise.
+- A ⊗ X, X ⊗ A, A × X, with A a point of Γ: 𝒱^{(J)} = Fun^{str}(J, 𝒱) (H2(b)), and ⊗ and × are functors on strong maps. So post-composition gives these pointwise, and they are H3's ⊗ and × in 𝒱^{(J)} for a factor that comes from Γ.
+- X ×_K E over a groupoid K, with the map to K an earlier entry: a pullback, so pointwise.
+- |X|: the localisation of X at all its cells, a colimit, so pointwise.
+- A constant source A, as in Σ_σ's entry h : A → X: trivially pointwise.
+
+**Lemma 4.6′ (graph lemma for Σ).** Under H4′, Str_{J×Λ}(Σ) ≃ Fun(Λ, Str_J(Σ)^{str}) at points constant along Λ, naturally in J. *Proof.* The proof of Lemma 4.6, entry by entry along the telescope. It uses only (a) and (b) of H4′, together with the clause for cell entries. ∎
+
+**Corollary 5.0 ((nat) is sound).** Let c : S ▸ T be a term over Γ, Σ, and h : σ → τ a strong J-morphism of Σ-structures. Let G be the graph of h (P6, which uses Lemma 4.6′ in place of 4.6).
+- ⟦c⟧ at (p*γ, G) is a map S(G) → T(G) in Y_{J×Λ}.
+- By (b), S(G) and T(G) are the spans of values. Read them by P6′.
+- By (E), the two ends are c[σ] and c[τ]. With l⁻¹ and ω, the reading gives the cell nat_c(h) : c[σ] ; T(h) ≡ S(h) ; c[τ], as a value of ⟦–⟧.
+- For a cell c at k ≥ 1, the same holds at J × Λ × Dᵏ, with the boundary corrected as in "Cell bodies" above. ∎
+
+**(nat-β) at every identity.** The graph of 1_σ is the constant diagram. By P6′'s constant data (§4.6), its reading is the identity span with the identity identification, by choice. So nat_c(1_σ) is the degenerate cell. ✓
+
+**What is not needed.** The category of Σ-structures need be neither presentable nor complete. Existence of a universal structure is a separate question, asked only of signatures that are of first or last type: H5 for the first, and §4.1's note on first and last structures for the last. Σ_σ is of neither type, and nothing asks it to have a universal structure.
+
 **Corollary 5.1 (the BREP rules at every shape).**
 - (BREP-form), (BREP-leg), (BREP-intro) and (higher) are P5 and P3.
 - (BREP-β) is (B), at every k.

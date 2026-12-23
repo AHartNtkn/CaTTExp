@@ -44,7 +44,7 @@
 | D20, G15, E10 | the statements about all computads, all presentations, or manifolds are outside |
 | E14, E15 | the comparison with the little cubes operad |
 | E22 | the form for stable ∞-categories |
-| H3 | homs that are not truncated, and the tower of a category as one object over ℕ |
+| H3 | homs that are not truncated |
 
 ### 0.2 The sketched rows
 

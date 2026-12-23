@@ -6,7 +6,7 @@
 
 > **(cells)** A map is an equivalence if it is one on cells of every dimension.
 
-1. It has a finite form (§1), and it is a wanted result in its own right (Whitehead's theorem for ω-categories, now a row of `wanted-results.md`).
+1. It has a finite form (§1), and it is a wanted result in its own right ("an object is its cells", now a row of `wanted-results.md`). It is not Whitehead's theorem: for groupoids the premise in dimension 0 is already the conclusion, and nothing is said about homotopy groups.
 2. **It replaces (gen).** Then (full) is a theorem, and what is left of it as a rule is (img) alone: *the objects of Img(g) are the given ones.*
 3. **It does not make (prod) go away.** It reduces (prod) to one case: B ⊗ K ≃ B × K for a groupoid K and any B, with the unit law (§3). Two groupoids are not enough, as far as I can see.
 4. **I recommend the set B of §2:** (prod) in its general form, (img), and (cells). It has the same size as the present set, each rule says one thing that a user can read, and it proves more.
@@ -53,7 +53,7 @@ That the fibre of D at n is the disk Dⁿ is a theorem (`wanted-rows-derivations
 | objects and cells | half of (full), as (gen) | (cells): Inv(Core[D, f]) gives Inv(f) |
 | operation symbols | (prod) at n = 0, 2; (full) in two directions | (prod) at n = 0, 2; (img); (cells) |
 | theorem in one, rule in the other | (img), (gen) are the two directions of (full) | (gen), by Proposition 1; then (full) |
-| proves Whitehead's theorem | for each given finite dimension | in general |
+| proves that a map bijective on cells of every dimension is an equivalence | for objects of a given finite dimension | in general |
 | what has to exist before the rules | I, Core, Img | also ℕ and D |
 | (C2), (COLL′), full faithfulness on objects | theorems | theorems |
 
@@ -129,6 +129,6 @@ The question is written for researchers, in general form, in `conjectures/outbox
 | Item | Owner |
 |---|---|
 | Whether B replaces A in the spec | "Make the kernel uniform in CaTT style", after the reading |
-| This note: §1 (the arity), §3 (Theorem 2), §§4, 5 | "Find what was smuggled into the kernel" |
+| If B is adopted: the sentence in spec ch. 3, "no rule concludes a cell of type ≡ from infinitely many cells". It should say: from infinitely many cells of *inverse data* | "Make the kernel uniform in CaTT style" |
 | If B is adopted: the rows of (cells) in the proofs of soundness, canonicity and naturality | the owners of those notes |
 | A proof of (cells) from the other rules, or a model that separates them | researchers (outbox), and this thread |

@@ -1,91 +1,62 @@
-(* The first or last structure of a signature, with naturality
-   (notes/ad-hoc-primitives.md §2.3; notes/rules-from-wanted-results.md §6.2),
-   as rows of a table in the kernel without marks. One family of rows for both
-   directions: the signature, the structures and the type of a morphism are
-   shared, and the direction is a parameter of the name.
+(* The first or last structure of a signature, with naturality by contraction
+   (spec/kernel-summary.md §6; notes/morphisms-by-contraction.md §2), as rows of a
+   table in the kernel without marks. One family of rows for both directions: the
+   signature, the structures and the type of a morphism are shared, and the
+   direction is a parameter of the name.
 
      (form)     U_i : ⋆ for each sort i,   υ : Σ[U]
      (lift)     σ : Σ[A]   ⟹   [σ] : υ → σ (first)   or   [σ] : σ → υ (last), a morphism
      (unit)     [υ] ≡ 1
-     (nat)      c over the signature, h : σ → τ   ⟹   nat_c(h) : c[σ] ; T(h) ≡ S(h) ; c[τ]
-     (nat-β)    nat_c(1_σ) ≡ the unit cell
+     (nat)      p : C[σ, 1_σ]   ⟹   p⟨h⟩ : C
+     (nat-β)    p⟨1_σ⟩ ≡ p
 
-   The rule text is spec/kernel-summary.md §6 (from
-   notes/reviews/sheet-section-6-draft-check-2026-12-23.md §4 and
-   notes/reviews/opaque-unfolding-check-2026-12-23.md P1).
    A signature is an index context `d_ctx E []` whose first q entries are
    parameters (Γ), as in Core/Brep.v. The fragment encoded here: the entries
    after q are
      - carriers X : ⋆,
      - operations d : S → T with one source,
-     - cells r : u → v and r : u ≡ v between maps S → T, whose ends u and v
-       are each an operation entry, a term over Γ, or a binary composite
-       f ; g (Brep's comp) of such ends through an object that is a carrier or
-       over Γ,
-   where each of S and T is a carrier or an object over Γ. This is the
-   grammar of covariant expressions cut down to X | K; nothing else is
-   accepted, so covariance is a grammar here, not a property that is checked.
+     - cells r : u → v and r : u ≡ v between maps S → T,
+     - cells G : r → r′ and G : r ≡ r′ between such cells,
+   where each of S and T is a carrier or an object over Γ, and the ends u, v, r,
+   r′ are any terms: nothing reads them.
      - first: every target is a carrier, or the index displays a base
        t : E over Γ, `d_ctx E [] (d_sub t d_nil)`, and then targets may also be
        over Γ. With a base the rows read E followed by the entries of
        ! : σ → t (`based`), so structures come with ! and morphisms are over t.
-       The base of a cell entry gives an entry of dimension 3, which is not in
-       yet, so a based signature with cell entries is refused.
-       A base is also accepted when no target is over Γ; that is sound (the
-       first structure over t is then 0 → t) but not needed, since t is ⊤ there.
      - last: the one source is a carrier, the linear case with one input.
-   (nat) and (nat-β) are for every signature of the fragment, whatever the
-   direction and with no universal structure, at maps c : S → T and at cells
-   c : u → v or u ≡ v between maps (with ends as for cell entries), with the
-   type of a morphism's component there: mv(c[σ] ▹ T(h); h_u, h_v) ≡
-   S(h) ◃ c[τ]. h is always a morphism, never a cell between morphisms (F1 of
-   notes/kernel-combination-attack.md). The two direction flags of their names
-   are one name: the row asks for `first`.
 
-   The type of a morphism follows the program of the sheet: an entry d is moved
-   by h_d, a term over Γ by the identity (refl), and a composite f ; g by the
-   pasting of the moves of f and g, one coherence for each position from the
-   last, each contracting along the move of that factor, then an associativity
-   (reviews/section-6-and-last-structures-check-2026-12-23.md §1). The
-   whiskerings ▹, ◃ and the move mv are single coherences of Core/Contract.v.
-   The clause at other coherences (one coherence per position over their
-   arguments) and the clause nat_u(h) are not implemented, so cell entries and
-   cells c with an end that is another coherence or a former are refused.
+   Morphisms. (nat) and (nat-β) are over the context of (nat), Γ, σ, τ, h, a
+   generic morphism h : σ → τ of structures of E. Their index displays C:
+   `d_ctx E [] (d_ty C d_nil)`. The side condition is a syntactic scan: the
+   bottom source of C is over Γ, σ, and its bottom target is a carrier of τ or
+   over Γ, σ. No other target is accepted, so a target that flips polarity
+   (notes/kernel-combination-attack.md §10, as C := (⊤ ▸ B\A)) is refused.
+   A morphism h : σ → τ has a map h_X at each carrier and at each other entry e
+   one cell of type ≡
+       h_e : (S(1) ; σ_e)⟨h⟩ ≡ S(h) ; τ_e
+   where ⟨h⟩ is (nat) over the prefix of the signature before e at
+   C_e := the type of S(h) ; τ_e, and S(1) is the literal substitution of 1_σ:
+   1 at a carrier, nothing over Γ. S(h) ; – is composition at an operation and
+   the whiskering ◃ (a coherence of Core/Contract.v) at a cell. So C_e is
+   S(A) → T(B) at an operation, S(h) ; u[τ] → S(h) ; v[τ] at a cell r : u → v,
+   and S(h) ◃ r[τ] ⇛ S(h) ◃ r′[τ] at a cell G : r ⇛ r′. The identity 1_σ is 1
+   at carriers and the (nat-β) cell at e. Everything recurses on the length of
+   the signature only, and no end is moved. h is always a morphism, never a
+   cell between morphisms (F1 of notes/kernel-combination-attack.md). The two
+   direction flags of the names of (nat) and (nat-β) are one name: the rows
+   ask for `first`.
 
-   The unit cell at a cell c : u ⇒ v (for nat-β, and the identity morphism's
-   component at a cell entry) is one coherence over x, y, u, v, c when u and v
-   are not composites. When one is, the move of that end along the identity is
-   a pasting of unit cells, and the unit cell is that coherence moved along
-   e_u : K_u ≡ I_u, one coherence over the chain of factors of u, and a
-   congruence for mv.
+   Every row's result is checked as a type (Typing.v, `given`), so the examples
+   also check that each C_e is the type of (nat) at the prefix.
 
-   Every row's result is checked as a type (Typing.v, `given`), so the
-   examples also check that the coherences ▹, ◃, mv and the unit cell are
-   accepted.
-
-   Cells between cells: an entry G : r → r′ (or ≡) whose ends r, r′ are cell
-   entries u → v between maps S → T, with u, v as above. Its component along
-   h is mcell3: mv3(G[σ] ▹ T(h); h_u, h_v, h_r, h_r′) ≡ S(h) ◃ G[τ], with the
-   whiskerings ▹, ◃ of G and the move mv3 single coherences, and (nat-β)
-   compares with unit_cell3, one coherence, when u and v are not composites
-   (with composite ends the unit cell is not yet built, and the row's result
-   then fails its check).
-
-   Not yet here: cell ends that are other coherences (the clause at
-   coherences) or formers (nat_u(h)), cells between cells whose ends are
-   not entries, cells of dimension 4 and more,
-   multimap entries (several sources, exactly one linear for last), sources
-   and targets other than X and K (μΔ′, ∀Δ′, so limits and cotensors; the
-   linear N ×_P X), bases of first signatures with cell entries, the grpd_k datum on a
-   carrier of a last signature, opaque definitions and other formers inside a
-   signature, (unit) with f ≠ 1 and at the lift cells, structures in
+   Not yet here: cells of dimension 4 and more, multimap entries (several
+   sources, exactly one linear for last), sources and targets other than X and
+   K (μΔ′, ∀Δ′, so limits and cotensors; the linear N ×_P X), the grpd_k datum
+   on a carrier of a last signature, opaque definitions and other formers inside
+   a signature, (unit) with f ≠ 1 and at the lift cells, structures in
    multimaps and (shape), operations with no source, stability under
-   substitution in Γ, and the derived results (nat_d(h) ≡ h_d, composites,
-   uniqueness).
-
-   (nat-β) compares with the unit cell: at an operation the coherence
-   f ; 1 ≡ 1 ; f (or a half of it, or refl), at a cell the component at c of
-   the identity morphism (unit_cell_at, below). *)
+   substitution in Γ, and the derived results (the old nat_c(h) at a map, as in
+   the note §3.1, nat_d(h) ≡ h_d, uniqueness). *)
 From Stdlib Require Import Arith.PeanoNat Bool.Bool Lists.List Lia.
 From CaTTExp Require Import Core.Syntax Core.Typing Core.Cells Core.Contract Core.Brep.
 From CaTTExp Require Export Core.StructureNames.
@@ -93,7 +64,6 @@ Import ListNotations.
 
 Section Structures.
 Context {K : Type} (st : st_name -> K) (cell : coh_name -> K).
-
 (* A source or target of an operation: a sort, or an object over the parameters *)
 Inductive part := p_sort (k : nat) | p_const.
 Definition classify q (E : Ctx K) (t : Tm K) : option part :=
@@ -102,75 +72,47 @@ Definition classify q (E : Ctx K) (t : Tm K) : option part :=
   | _ => if uses_from q t then None else Some p_const
   end.
 
-(* An end of a cell entry: an operation entry, a term over Γ, or a binary composite of these.
-   Its type is the cell's S → T by the premise that E is a context. *)
-(* A binary composite f ; g, as Core/Brep.v writes it: comp a b f c g *)
-Definition no_formers (k l : K) := false.
-Definition is_comp_shape (D : Ctx K) (A : Ty K) : bool :=
-  eqb_ctx K no_formers D (composition_context 0) &&
-  eqb_ty K no_formers A (arr (disk_ty 0) (var 0) (var 3)).
-Fixpoint simple_end q (E : Ctx K) (u : Tm K) : bool :=
-  match u with
-  | var d => Nat.ltb d q || (Nat.leb q d && match lookup E d with Some (arr star _ _) => true | _ => false end)
-  | coh D A (sub_extend (sub_extend (sub_extend (sub_extend (sub_extend sub_empty a) b) f) c) g) =>
-      negb (uses_from q u) ||
-      (is_comp_shape D A && (simple_end q E f && simple_end q E g) &&
-       match classify q E b with Some _ => true | None => false end)
-  | _ => negb (uses_from q u)
-  end.
-(* The shape of an entry: a carrier, an operation S → T, or a cell u → v (dir = true) or
-   u ≡ v (dir = false) between maps S → T *)
-(* sh_cell3 d1 d2 Sr Tg u v r r′: a cell r → r′ (d2) between two cell entries
-   r, r′ : u → v (d1) between maps S → T *)
-Inductive shape := sh_sort | sh_op (Sr Tg : Tm K) | sh_cell (dir : bool) (Sr Tg u v : Tm K)
-  | sh_cell3 (d1 d2 : bool) (Sr Tg u v r r' : Tm K).
-(* A cell entry of E, as an end of a cell between cells *)
-Definition cell_var q (E : Ctx K) (t : Tm K) : bool :=
-  match t with
-  | var d => Nat.leb q d && match lookup E d with Some (arr (arr star _ _) _ _) | Some (eqv (arr star _ _) _ _) => true | _ => false end
-  | _ => false
-  end.
-Definition cell_shape q (E : Ctx K) (d2 : bool) (B : Ty K) (a b : Tm K) : option shape :=
-  match B with
-  | arr star Sr Tg => if simple_end q E a && simple_end q E b then Some (sh_cell d2 Sr Tg a b) else None
-  | arr (arr star Sr Tg) u v =>
-      if simple_end q E u && simple_end q E v && cell_var q E a && cell_var q E b then Some (sh_cell3 true d2 Sr Tg u v a b) else None
-  | eqv (arr star Sr Tg) u v =>
-      if simple_end q E u && simple_end q E v && cell_var q E a && cell_var q E b then Some (sh_cell3 false d2 Sr Tg u v a b) else None
-  | _ => None
-  end.
-Definition shape_of q (E : Ctx K) (A : Ty K) : option shape :=
-  match A with
-  | star => Some sh_sort
-  | arr star Sr Tg => Some (sh_op Sr Tg)
-  | arr B a b => cell_shape q E true B a b
-  | eqv B a b => cell_shape q E false B a b
-  | _ => None
-  end.
+
 Definition ends_ok (first : bool) q (E : Ctx K) (Sr Tg : Tm K) : bool :=
   match classify q E Sr, classify q E Tg with
   | Some cs, Some ct => match (if first then ct else cs) with p_sort _ => true | p_const => false end
   | _, _ => false
   end.
+(* (nat) is for every signature of the fragment *)
+Definition covariant_ends q (E : Ctx K) (Sr Tg : Tm K) : bool :=
+  match classify q E Sr, classify q E Tg with Some _, Some _ => true | _, _ => false end.
+(* The entries: carriers, operations S → T, cells between maps, cells between cells,
+   with ends that are any terms *)
+Inductive cshape := c_sort | c_op (Sr Tg : Tm K) | c_cell (d : bool) (Sr Tg u v : Tm K)
+  | c_cell3 (d1 d2 : bool) (Sr Tg u v r r' : Tm K).
+Definition cshape_of (A : Ty K) : option cshape :=
+  match A with
+  | star => Some c_sort
+  | arr star Sr Tg => Some (c_op Sr Tg)
+  | arr (arr star Sr Tg) u v => Some (c_cell true Sr Tg u v)
+  | eqv (arr star Sr Tg) u v => Some (c_cell false Sr Tg u v)
+  | arr (arr (arr star Sr Tg) u v) r r' => Some (c_cell3 true true Sr Tg u v r r')
+  | arr (eqv (arr star Sr Tg) u v) r r' => Some (c_cell3 false true Sr Tg u v r r')
+  | eqv (arr (arr star Sr Tg) u v) r r' => Some (c_cell3 true false Sr Tg u v r r')
+  | eqv (eqv (arr star Sr Tg) u v) r r' => Some (c_cell3 false false Sr Tg u v r r')
+  | _ => None
+  end.
 Definition entry_ok (first : bool) q (E : Ctx K) (A : Ty K) : bool :=
-  match shape_of q E A with
-  | Some sh_sort => true
-  | Some (sh_op Sr Tg) | Some (sh_cell _ Sr Tg _ _) | Some (sh_cell3 _ _ Sr Tg _ _ _ _) => ends_ok first q E Sr Tg
+  match cshape_of A with
+  | Some c_sort => true
+  | Some (c_op Sr Tg) | Some (c_cell _ Sr Tg _ _) | Some (c_cell3 _ _ Sr Tg _ _ _ _) => ends_ok first q E Sr Tg
   | None => false
   end.
 Definition signature (first : bool) q (E : Ctx K) : bool :=
   Nat.leb q (len E) && forallb (fun j => match lookup E j with Some A => entry_ok first q E A | None => false end)
                                 (seq q (len E - q)).
-(* (nat) is for every signature of the fragment *)
-Definition covariant_ends q (E : Ctx K) (Sr Tg : Tm K) : bool :=
-  match classify q E Sr, classify q E Tg with Some _, Some _ => true | _, _ => false end.
 Definition covariant_entry q (E : Ctx K) (A : Ty K) : bool :=
-  match shape_of q E A with
-  | Some sh_sort => true
-  | Some (sh_op Sr Tg) | Some (sh_cell _ Sr Tg _ _) | Some (sh_cell3 _ _ Sr Tg _ _ _ _) => covariant_ends q E Sr Tg
+  match cshape_of A with
+  | Some c_sort => true
+  | Some (c_op Sr Tg) | Some (c_cell _ Sr Tg _ _) | Some (c_cell3 _ _ Sr Tg _ _ _ _) => covariant_ends q E Sr Tg
   | None => false
   end.
-Definition any_signature q (E : Ctx K) :=
+Definition any_signature q (E : Ctx K) : bool :=
   Nat.leb q (len E) && forallb (fun j => match lookup E j with Some A => covariant_entry q E A | None => false end)
                                 (seq q (len E - q)).
 
@@ -187,23 +129,12 @@ Definition gen_term first q (ix : Data K) (E : Ctx K) j : Tm K :=
 Definition gen_sub first q (ix : Data K) (E : Ctx K) : Sub K :=
   fold_left (fun s j => sub_extend s (gen_term first q ix E j)) (seq q (len E - q)) (ids q).
 
-(* The cell of a morphism at an operation f : Sr → Tg (source side) and g (target side):
-     f ; T(h)  ≡  S(h) ; g
-   src and tgt read the signature at the two structures, and hmap k is the map at the sort k. *)
+
+(* S(h) ; g at an operation g : Sa → Tb, with hS the map at S if S is a carrier *)
 Definition pre (Sa Sb : Tm K) (hS : option (Tm K)) (Tb g : Tm K) : Tm K :=
   match hS with Some h => comp Sa Sb h Tb g | None => g end.
-Definition post (Sa Ta f Tb : Tm K) (hT : option (Tm K)) : Tm K :=
-  match hT with Some h => comp Sa Ta f Tb h | None => f end.
 Definition hat q E (hmap : nat -> Tm K) (t : Tm K) : option (Tm K) :=
   match classify q E t with Some (p_sort k) => Some (hmap k) | _ => None end.
-Definition mcell q E (Sr Tg : Tm K) (src tgt : Sub K) (hmap : nat -> Tm K) (f g : Tm K) : Ty K :=
-  let Sa := subst_tm Sr src in let Ta := subst_tm Tg src in
-  let Sb := subst_tm Sr tgt in let Tb := subst_tm Tg tgt in
-  eqv (arr star Sa Tb) (post Sa Ta f Tb (hat q E hmap Tg)) (pre Sa Sb (hat q E hmap Sr) Tb g).
-
-(* The cell of a morphism at a cell entry r : u → v (or u ≡ v) between maps S → T:
-     mv(r[σ] ▹ T(h); h_u, h_v)  ≡  S(h) ◃ r[τ]
-   with the whiskerings and the move mv as coherences (Core/Contract.v). *)
 Definition rel (dir : bool) (B : Ty K) (a b : Tm K) : Ty K := if dir then arr B a b else eqv B a b.
 Definition obs2 (x y : nat) : Ty K := arr star (var x) (var y).
 Definition cx (As : list (Ty K)) : Ctx K := fold_left extend As empty.
@@ -218,279 +149,170 @@ Definition whiskL dir w x h y f g al : Tm K :=
   coh_ cell (cx [star; star; obs2 0 1; star; obs2 1 3; obs2 1 3; rel dir (obs2 1 3) (var 4) (var 5)])
     (rel dir (obs2 0 3) (comp (var 0) (var 1) (var 2) (var 3) (var 4)) (comp (var 0) (var 1) (var 2) (var 3) (var 5)))
     (sb [w; x; h; y; f; g; al]).
+(* Used by Core/ConeCells.v *)
 (* x y : ⋆, a a' : x → y, ka : a ≡ a', b b' : x → y, kb : b ≡ b', m : a ⇒ b  ⊢  a' ⇒ b' *)
 Definition mv dir x y a a' ka b b' kb m : Tm K :=
   coh_ cell (cx [star; star; obs2 0 1; obs2 0 1; eqv (obs2 0 1) (var 2) (var 3); obs2 0 1; obs2 0 1;
                  eqv (obs2 0 1) (var 5) (var 6); rel dir (obs2 0 1) (var 2) (var 5)])
     (rel dir (obs2 0 1) (var 3) (var 6)) (sb [x; y; a; a'; ka; b; b'; kb; m]).
-Definition mcell2 dir (Sa Sb Ta Tb : Tm K) (hS hT : option (Tm K)) (ua va ub vb ku kv rs rt : Tm K) : Ty K :=
-  let L := match hT with Some h => whiskR dir Sa Ta ua va rs Tb h | None => rs end in
-  let M := mv dir Sa Tb (post Sa Ta ua Tb hT) (pre Sa Sb hS Tb ub) ku (post Sa Ta va Tb hT) (pre Sa Sb hS Tb vb) kv L in
-  let R := match hS with Some h => whiskL dir Sa Sb h Tb ub vb rt | None => rt end in
-  eqv (rel dir (arr star Sa Tb) (pre Sa Sb hS Tb ub) (pre Sa Sb hS Tb vb)) M R.
-(* At a cell G : al → al′ (d2) between al al′ : f → g (d1): the whiskerings of G, and the
-   move of G along ka, kb and the moves km : mv(m; ka, kb) ≡ n, km′ of its ends *)
+(* w x : ⋆, h : w → x, y : ⋆, f g : x → y, al al′ : f ⇒ g, G : al ⇛ al′  ⊢  h ◃ al ⇛ h ◃ al′ *)
 Definition rel2 d1 d2 (x y : nat) (f g al al' : Tm K) : Ty K := rel d2 (rel d1 (obs2 x y) f g) al al'.
-(* x y : ⋆, f g : x → y, al al' : f ⇒ g, G : al ⇛ al', z : ⋆, h : y → z  ⊢  al ▹ h ⇛ al' ▹ h *)
-Definition whiskR3 d1 d2 a b f g al al' G c h : Tm K :=
-  coh_ cell (cx [star; star; obs2 0 1; obs2 0 1; rel d1 (obs2 0 1) (var 2) (var 3); rel d1 (obs2 0 1) (var 2) (var 3);
-                 rel2 d1 d2 0 1 (var 2) (var 3) (var 4) (var 5); star; obs2 1 7])
-    (rel2 d1 d2 0 7 (comp (var 0) (var 1) (var 2) (var 7) (var 8)) (comp (var 0) (var 1) (var 3) (var 7) (var 8))
-       (whiskR d1 (var 0) (var 1) (var 2) (var 3) (var 4) (var 7) (var 8)) (whiskR d1 (var 0) (var 1) (var 2) (var 3) (var 5) (var 7) (var 8)))
-    (sb [a; b; f; g; al; al'; G; c; h]).
-(* w x : ⋆, h : w → x, y : ⋆, f g : x → y, al al' : f ⇒ g, G : al ⇛ al'  ⊢  h ◃ al ⇛ h ◃ al' *)
 Definition whiskL3 d1 d2 w x h y f g al al' G : Tm K :=
   coh_ cell (cx [star; star; obs2 0 1; star; obs2 1 3; obs2 1 3; rel d1 (obs2 1 3) (var 4) (var 5); rel d1 (obs2 1 3) (var 4) (var 5);
                  rel2 d1 d2 1 3 (var 4) (var 5) (var 6) (var 7)])
     (rel2 d1 d2 0 3 (comp (var 0) (var 1) (var 2) (var 3) (var 4)) (comp (var 0) (var 1) (var 2) (var 3) (var 5))
        (whiskL d1 (var 0) (var 1) (var 2) (var 3) (var 4) (var 5) (var 6)) (whiskL d1 (var 0) (var 1) (var 2) (var 3) (var 4) (var 5) (var 7)))
     (sb [w; x; h; y; f; g; al; al'; G]).
-(* x y, a a' ka, b b' kb, m n km : mv(m; ka, kb) ≡ n, m' n' km', G : m ⇛ m'  ⊢  n ⇛ n' *)
-Definition mv3 d1 d2 x y a a' ka b b' kb m n km m' n' km' G : Tm K :=
-  let mvv (k : nat) := mv d1 (var 0) (var 1) (var 2) (var 3) (var 4) (var 5) (var 6) (var 7) (var k) in
-  coh_ cell (cx [star; star; obs2 0 1; obs2 0 1; eqv (obs2 0 1) (var 2) (var 3); obs2 0 1; obs2 0 1;
-                 eqv (obs2 0 1) (var 5) (var 6);
-                 rel d1 (obs2 0 1) (var 2) (var 5); rel d1 (obs2 0 1) (var 3) (var 6); eqv (rel d1 (obs2 0 1) (var 3) (var 6)) (mvv 8) (var 9);
-                 rel d1 (obs2 0 1) (var 2) (var 5); rel d1 (obs2 0 1) (var 3) (var 6); eqv (rel d1 (obs2 0 1) (var 3) (var 6)) (mvv 11) (var 12);
-                 rel2 d1 d2 0 1 (var 2) (var 5) (var 8) (var 11)])
-    (rel2 d1 d2 0 1 (var 3) (var 6) (var 9) (var 12)) (sb [x; y; a; a'; ka; b; b'; kb; m; n; km; m'; n'; km'; G]).
-(* The component at G : r ⇛ r′ between cell entries, from the components kr, kr′ at r, r′:
-     mv(G[σ] ▹ T(h); h_u, h_v, kr, kr′)  ≡  S(h) ◃ G[τ] *)
-Definition mcell3 d1 d2 (Sa Sb Ta Tb : Tm K) (hS hT : option (Tm K)) (ua va ub vb ku kv rs rs' Gs rt rt' Gt kr kr' : Tm K) : Ty K :=
-  let L r := match hT with Some h => whiskR d1 Sa Ta ua va r Tb h | None => r end in
-  let R r := match hS with Some h => whiskL d1 Sa Sb h Tb ub vb r | None => r end in
-  let L3 := match hT with Some h => whiskR3 d1 d2 Sa Ta ua va rs rs' Gs Tb h | None => Gs end in
-  let R3 := match hS with Some h => whiskL3 d1 d2 Sa Sb h Tb ub vb rt rt' Gt | None => Gt end in
-  let pu := post Sa Ta ua Tb hT in let qu := pre Sa Sb hS Tb ub in
-  let pv := post Sa Ta va Tb hT in let qv := pre Sa Sb hS Tb vb in
-  eqv (rel d2 (rel d1 (arr star Sa Tb) qu qv) (R rt) (R rt'))
-    (mv3 d1 d2 Sa Tb pu qu ku pv qv kv (L rs) (R rt) kr (L rs') (R rt') kr' L3) R3.
-Definition ent (hent : nat -> Tm K) (t : Tm K) : Tm K := match t with var d => hent d | _ => t end.
-(* The pasting at a composite f ; g, one coherence for each position, from the last
-   (reviews/section-6-and-last-structures-check-2026-12-23.md §1). The σ side is
-   Sa → Ma → Ta, the τ side Sb → Mb → Tb; kf : f ; M(h) ≡ S(h) ; f', kg : g ; T(h) ≡ M(h) ; g'. *)
-Definition ceqv (x y : nat) (a b : Tm K) : Ty K := eqv (obs2 x y) a b.
-Definition c3 (x y : Tm K) (a b c d k1 k2 k3 : Tm K) : Tm K :=
-  coh_ cell (cx [star; star; obs2 0 1; obs2 0 1; obs2 0 1; obs2 0 1;
-                 ceqv 0 1 (var 2) (var 3); ceqv 0 1 (var 3) (var 4); ceqv 0 1 (var 4) (var 5)])
-    (ceqv 0 1 (var 2) (var 5)) (sb [x; y; a; b; c; d; k1; k2; k3]).
-Definition cm := @comp K.
-(* The contexts below are pasting contexts once κ and q are contracted. *)
-(* position g: (f ; g) ; T(h) ≡ f ; (M(h) ; g') *)
-Definition step_g Sa Ma Ta Tb (hT : option (Tm K)) fa ga (qg kg : Tm K) : Tm K :=
-  match hT with
-  | Some h => coh_ cell (cx [star; star; obs2 0 1; star; obs2 1 3; star; obs2 3 5; obs2 1 5;
-                             ceqv 1 5 (cm (var 1) (var 3) (var 4) (var 5) (var 6)) (var 7)])
-                (ceqv 0 5 (cm (var 0) (var 3) (cm (var 0) (var 1) (var 2) (var 3) (var 4)) (var 5) (var 6))
-                          (cm (var 0) (var 1) (var 2) (var 5) (var 7)))
-                (sb [Sa; Ma; fa; Ta; ga; Tb; h; qg; kg])
-  | None => coh_ cell (cx [star; star; obs2 0 1; star; obs2 1 3; obs2 1 3; ceqv 1 3 (var 4) (var 5)])
-                (ceqv 0 3 (cm (var 0) (var 1) (var 2) (var 3) (var 4)) (cm (var 0) (var 1) (var 2) (var 3) (var 5)))
-                (sb [Sa; Ma; fa; Ta; ga; qg; kg])
-  end.
-(* position f: f ; (M(h) ; g') ≡ (S(h) ; f') ; g' *)
-Definition step_f Sa Ma Mb Tb (hM : option (Tm K)) fa gb (qf kf : Tm K) : Tm K :=
-  match hM with
-  | Some h => coh_ cell (cx [star; star; obs2 0 1; star; obs2 1 3; star; obs2 3 5; obs2 0 3;
-                             ceqv 0 3 (cm (var 0) (var 1) (var 2) (var 3) (var 4)) (var 7)])
-                (ceqv 0 5 (cm (var 0) (var 1) (var 2) (var 5) (cm (var 1) (var 3) (var 4) (var 5) (var 6)))
-                          (cm (var 0) (var 3) (var 7) (var 5) (var 6)))
-                (sb [Sa; Ma; fa; Mb; h; Tb; gb; qf; kf])
-  | None => coh_ cell (cx [star; star; obs2 0 1; star; obs2 1 3; obs2 0 1; ceqv 0 1 (var 2) (var 5)])
-                (ceqv 0 3 (cm (var 0) (var 1) (var 2) (var 3) (var 4)) (cm (var 0) (var 1) (var 5) (var 3) (var 4)))
-                (sb [Sa; Ma; fa; Tb; gb; qf; kf])
-  end.
-(* (S(h) ; f') ; g' ≡ S(h) ; (f' ; g') *)
-Definition step_a Sa Sb Mb Tb (hS : option (Tm K)) fb gb : Tm K :=
-  match hS with
-  | Some h => coh_ cell (cx [star; star; obs2 0 1; star; obs2 1 3; star; obs2 3 5])
-                (ceqv 0 5 (cm (var 0) (var 3) (cm (var 0) (var 1) (var 2) (var 3) (var 4)) (var 5) (var 6))
-                          (cm (var 0) (var 1) (var 2) (var 5) (cm (var 1) (var 3) (var 4) (var 5) (var 6))))
-                (sb [Sa; Sb; h; Mb; fb; Tb; gb])
-  | None => refl_ cell (arr star Sa Tb) (cm Sa Mb fb Tb gb)
-  end.
-Definition paste Sa Sb Ma Mb Ta Tb (hS hM hT : option (Tm K)) fa ga fb gb (kf kg : Tm K) : Tm K :=
-  let qg := pre Ma Mb hM Tb gb in let qf := pre Sa Sb hS Mb fb in
-  c3 Sa Tb (post Sa Ta (cm Sa Ma fa Ta ga) Tb hT) (cm Sa Ma fa Tb qg) (cm Sa Mb qf Tb gb) (pre Sa Sb hS Tb (cm Sb Mb fb Tb gb))
-    (step_g Sa Ma Ta Tb hT fa ga qg kg) (step_f Sa Ma Mb Tb hM fa gb qf kf) (step_a Sa Sb Mb Tb hS fb gb).
-(* The move h_u of an end u : Sr → Tg along a morphism: the component at an entry, the identity
-   over Γ, the pasting at a composite. *)
-Fixpoint move q E (hmap hent : nat -> Tm K) (src tgt : Sub K) (Sr Tg u : Tm K) : Tm K :=
-  if negb (uses_from q u) then refl_ cell (arr star (subst_tm Sr src) (subst_tm Tg src)) (subst_tm u src) else
-  match u with
-  | var d => hent d
-  | coh D A (sub_extend (sub_extend (sub_extend (sub_extend (sub_extend sub_empty a) b) f) c) g) =>
-      if negb (is_comp_shape D A) then refl_ cell (arr star (subst_tm Sr src) (subst_tm Tg src)) (subst_tm u src) else
-      paste (subst_tm a src) (subst_tm a tgt) (subst_tm b src) (subst_tm b tgt) (subst_tm c src) (subst_tm c tgt)
-        (hat q E hmap a) (hat q E hmap b) (hat q E hmap c)
-        (subst_tm f src) (subst_tm g src) (subst_tm f tgt) (subst_tm g tgt)
-        (move q E hmap hent src tgt a b f) (move q E hmap hent src tgt b c g)
-  | _ => refl_ cell (arr star (subst_tm Sr src) (subst_tm Tg src)) (subst_tm u src)
-  end.
-(* The type of a morphism's component at an entry of shape A, between rs at src and rt at tgt *)
-Definition mtype q E (A : Ty K) (src tgt : Sub K) (hmap hent : nat -> Tm K) (rs rt : Tm K) : Ty K :=
-  match shape_of q E A with
-  | Some (sh_op Sr Tg) => mcell q E Sr Tg src tgt hmap rs rt
-  | Some (sh_cell dir Sr Tg u v) =>
-      let Sa := subst_tm Sr src in let Ta := subst_tm Tg src in
-      let Sb := subst_tm Sr tgt in let Tb := subst_tm Tg tgt in
-      mcell2 dir Sa Sb Ta Tb (hat q E hmap Sr) (hat q E hmap Tg) (subst_tm u src) (subst_tm v src)
-        (subst_tm u tgt) (subst_tm v tgt) (move q E hmap hent src tgt Sr Tg u) (move q E hmap hent src tgt Sr Tg v) rs rt
-  | Some (sh_cell3 d1 d2 Sr Tg u v r r') =>
-      let Sa := subst_tm Sr src in let Ta := subst_tm Tg src in
-      let Sb := subst_tm Sr tgt in let Tb := subst_tm Tg tgt in
-      mcell3 d1 d2 Sa Sb Ta Tb (hat q E hmap Sr) (hat q E hmap Tg) (subst_tm u src) (subst_tm v src)
-        (subst_tm u tgt) (subst_tm v tgt) (move q E hmap hent src tgt Sr Tg u) (move q E hmap hent src tgt Sr Tg v)
-        (subst_tm r src) (subst_tm r' src) rs (subst_tm r tgt) (subst_tm r' tgt) rt (ent hent r) (ent hent r')
-  | _ => arr star rs rt
-  end.
-
-(* The context of (nat): the parameters, a structure σ, a structure τ, and a
-   morphism h : σ → τ. With n := len E and m := n − q, σ's entry j is at level
-   j, τ's at n + (j − q), and h's at n + m + (j − q). *)
-Definition tau_sub q (E : Ctx K) : Sub K := extend_sub (ids q) (len E) (len E - q).
-Definition h_at q (E : Ctx K) j : Tm K := var (len E + (len E - q) + (j - q)).
-Definition mor_entry q (E : Ctx K) j : Ty K :=
-  match lookup E j with
-  | Some A => mtype q E A (ids (len E)) (tau_sub q E) (h_at q E) (h_at q E) (var j) (var (len E + (j - q)))
-  | None => arr star (var j) (var (len E + (j - q)))
-  end.
-Definition nat_ctx q (E : Ctx K) : Ctx K :=
-  fold_left (fun G j => extend G (mor_entry q E j)) (seq q (len E - q)) (instantiate E q (ids q) E).
-
-(* The identity morphism at the structure in E's own entries: τ := σ, h_k := 1, and at an
-   operation the coherence cell f ; 1 ≡ 1 ; f (or its halves at a constant end) *)
-Definition one (a : Tm K) : Tm K := unit_ star a.
-Definition xyf : Ctx K := extend (extend (extend empty star) star) (obs2 0 1).
-Definition cohs_at (A : Ty K) (a b f : Tm K) : Tm K :=
-  coh_ cell xyf A (sub_extend (sub_extend (sub_extend sub_empty a) b) f).
-Definition id_cell (Sa Ta f : Tm K) (sS sT : bool) : Tm K :=
-  match sS, sT with
-  | true, true => cohs_at (eqv (obs2 0 1) (comp (var 0) (var 1) (var 2) (var 1) (one (var 1)))
-                                          (comp (var 0) (var 0) (one (var 0)) (var 1) (var 2))) Sa Ta f
-  | false, true => cohs_at (eqv (obs2 0 1) (comp (var 0) (var 1) (var 2) (var 1) (one (var 1))) (var 2)) Sa Ta f
-  | true, false => cohs_at (eqv (obs2 0 1) (var 2) (comp (var 0) (var 0) (one (var 0)) (var 1) (var 2))) Sa Ta f
-  | false, false => refl_ cell (arr star Sa Ta) f
-  end.
-Definition is_sort q E t := match classify q E t with Some (p_sort _) => true | _ => false end.
-(* The unit cell at a cell c : u ⇒ v between maps Sa → Ta, one coherence over x, y, u, v, c.
-   It has the type of the identity morphism's component at c when neither end is a
-   composite; otherwise see unit_cell_at. *)
-Definition unit_cell2 dir (sS sT : bool) (Sa Ta u v c : Tm K) : Tm K :=
-  let one_if (b : bool) (k : nat) : option (Tm K) := if b then Some (one (var k)) else None in
-  coh_ cell (cx [star; star; obs2 0 1; obs2 0 1; rel dir (obs2 0 1) (var 2) (var 3)])
-    (mcell2 dir (var 0) (var 0) (var 1) (var 1) (one_if sS 0) (one_if sT 1) (var 2) (var 3) (var 2) (var 3)
-       (id_cell (var 0) (var 1) (var 2) sS sT) (id_cell (var 0) (var 1) (var 3) sS sT) (var 4) (var 4))
-    (sb [Sa; Ta; u; v; c]).
-(* At a cell whose ends are composites, the move of an end along the identity is the
-   pasting of unit cells, not the unit cell of the end. The unit cell there is unit_cell2
-   moved along e_u : K_u ≡ I_u and e_v, each one coherence over the chain of the end's
-   factors (a pasting context), and along a congruence for mv. *)
-Definition objl (i : nat) : nat := match i with 0 => 0 | S j => S (j + j) end.
-Definition mapl (i : nat) : nat := i + i.
-Definition one_if q E (t : Tm K) (o : Tm K) : option (Tm K) := if is_sort q E t then Some (one o) else None.
-(* The end u : Sr → Tg as a template over its chain x0, x1, f1, x2, f2, …, with the move
-   along the identity over that chain; also the factors and their targets *)
-Fixpoint abs q E (u Sr Tg : Tm K) (k : nat) : Tm K * Tm K * nat * list (Tm K) * list (Tm K) :=
-  let x := var (objl k) in let y := var (objl (S k)) in let f := var (mapl (S k)) in
-  let leaf := (f, if negb (uses_from q u) then refl_ cell (arr star x y) f
-                  else id_cell x y f (is_sort q E Sr) (is_sort q E Tg), S k, [u], [Tg]) in
-  if negb (uses_from q u) then leaf else
-  match u with
-  | coh D A (sub_extend (sub_extend (sub_extend (sub_extend (sub_extend sub_empty a) b) fu) c) gu) =>
-      if negb (is_comp_shape D A) then leaf else
-      let '(tf, kf, k1, lf, ofs) := abs q E fu a b k in
-      let '(tg, kg, k2, lg, ogs) := abs q E gu b c k1 in
-      let x := var (objl k) in let m := var (objl k1) in let y := var (objl k2) in
-      (cm x m tf y tg, paste x x m m y y (one_if q E a x) (one_if q E b m) (one_if q E c y) tf tg tf tg kf kg,
-       k2, lf ++ lg, ofs ++ ogs)
-  | _ => leaf
-  end.
-Fixpoint chain_ctx (n : nat) : list (Ty K) :=
-  match n with 0 => [star] | S m => chain_ctx m ++ [star; obs2 (objl m) (objl (S m))] end.
-Fixpoint interleave (os ls : list (Tm K)) : list (Tm K) :=
-  match os, ls with o :: os, l :: ls => o :: l :: interleave os ls | _, _ => [] end.
-Definition is_composite q (u : Tm K) : bool :=
-  match u with
-  | coh D A (sub_extend (sub_extend (sub_extend (sub_extend (sub_extend sub_empty _) _) _) _) _) =>
-      uses_from q u && is_comp_shape D A
-  | _ => false
-  end.
-(* e_u : K_u ≡ I_u at an end u : Sr → Tg, along the identity *)
-Definition end_fix q E (Sr Tg u : Tm K) : Tm K :=
-  let sS := is_sort q E Sr in let sT := is_sort q E Tg in
-  let '(t, Kg, n, ls, os) := abs q E u Sr Tg 0 in
-  let x := var 0 in let y := var (objl n) in
-  let hS := one_if q E Sr x in let hT := one_if q E Tg y in
-  if is_composite q u then
-    coh_ cell (cx (chain_ctx n))
-      (eqv (eqv (arr star x y) (post x y t y hT) (pre x x hS y t)) Kg (id_cell x y t sS sT))
-      (sb (Sr :: interleave os ls))
-  else refl_ cell (eqv (arr star Sr Tg) (post Sr Tg u Tg (one_if q E Tg Tg)) (pre Sr Sr (one_if q E Sr Sr) Tg u))
-         (id_cell Sr Tg u sS sT).
-(* mv(m; ka, kb) ≡ mv(m; ka2, kb2) from e1 : ka ≡ ka2, e2 : kb ≡ kb2 *)
-Definition congr_mv dir x y a a' ka ka2 e1 b b' kb kb2 e2 m : Tm K :=
-  coh_ cell (cx [star; star; obs2 0 1; obs2 0 1; ceqv 0 1 (var 2) (var 3); ceqv 0 1 (var 2) (var 3);
-                 eqv (ceqv 0 1 (var 2) (var 3)) (var 4) (var 5);
-                 obs2 0 1; obs2 0 1; ceqv 0 1 (var 7) (var 8); ceqv 0 1 (var 7) (var 8);
-                 eqv (ceqv 0 1 (var 7) (var 8)) (var 9) (var 10); rel dir (obs2 0 1) (var 2) (var 7)])
-    (eqv (rel dir (obs2 0 1) (var 3) (var 8))
-       (mv dir (var 0) (var 1) (var 2) (var 3) (var 4) (var 7) (var 8) (var 9) (var 12))
-       (mv dir (var 0) (var 1) (var 2) (var 3) (var 5) (var 7) (var 8) (var 10) (var 12)))
-    (sb [x; y; a; a'; ka; ka2; e1; b; b'; kb; kb2; e2; m]).
-(* the composite of two cells of type ≡ between parallel cells m1, m2, m3 : u ⇒ v *)
-Definition comp2eq dir x y u v m1 m2 m3 k1 k2 : Tm K :=
-  coh_ cell (cx [star; star; obs2 0 1; obs2 0 1; rel dir (obs2 0 1) (var 2) (var 3); rel dir (obs2 0 1) (var 2) (var 3);
-                 rel dir (obs2 0 1) (var 2) (var 3); eqv (rel dir (obs2 0 1) (var 2) (var 3)) (var 4) (var 5);
-                 eqv (rel dir (obs2 0 1) (var 2) (var 3)) (var 5) (var 6)])
-    (eqv (rel dir (obs2 0 1) (var 2) (var 3)) (var 4) (var 6)) (sb [x; y; u; v; m1; m2; m3; k1; k2]).
-Definition op_id q (E : Ctx K) d : Tm K :=
-  match lookup E d with
-  | Some (arr star Sr Tg) => id_cell Sr Tg (var d) (is_sort q E Sr) (is_sort q E Tg)
-  | _ => one (var d)
-  end.
-Definition unit_cell_at q E dir (Sr Tg u v c : Tm K) : Tm K :=
-  let sS := is_sort q E Sr in let sT := is_sort q E Tg in
-  if is_composite q u || is_composite q v then
-    let hS := one_if q E Sr Sr in let hT := one_if q E Tg Tg in
-    let pu := post Sr Tg u Tg hT in let pv := post Sr Tg v Tg hT in
-    let qu := pre Sr Sr hS Tg u in let qv := pre Sr Sr hS Tg v in
-    let L := match hT with Some h => whiskR dir Sr Tg u v c Tg h | None => c end in
-    let R := match hS with Some h => whiskL dir Sr Sr h Tg u v c | None => c end in
-    let Ku := move q E (fun k => one (var k)) (op_id q E) (ids (len E)) (ids (len E)) Sr Tg u in
-    let Kv := move q E (fun k => one (var k)) (op_id q E) (ids (len E)) (ids (len E)) Sr Tg v in
-    let Iu := id_cell Sr Tg u sS sT in let Iv := id_cell Sr Tg v sS sT in
-    comp2eq dir Sr Tg qu qv (mv dir Sr Tg pu qu Ku pv qv Kv L) (mv dir Sr Tg pu qu Iu pv qv Iv L) R
-      (congr_mv dir Sr Tg pu qu Ku Iu (end_fix q E Sr Tg u) pv qv Kv Iv (end_fix q E Sr Tg v) L)
-      (unit_cell2 dir sS sT Sr Tg u v c)
-  else unit_cell2 dir sS sT Sr Tg u v c.
-(* The unit cell at G : r ⇛ r′ between cell entries with ends that are not composites,
-   one coherence over x, y, u, v, r, r′, G *)
-Definition unit_cell3 d1 d2 (sS sT : bool) (Sa Ta u v r r' c : Tm K) : Tm K :=
-  let one_b (b : bool) (k : nat) : option (Tm K) := if b then Some (one (var k)) else None in
-  coh_ cell (cx [star; star; obs2 0 1; obs2 0 1; rel d1 (obs2 0 1) (var 2) (var 3); rel d1 (obs2 0 1) (var 2) (var 3);
-                 rel2 d1 d2 0 1 (var 2) (var 3) (var 4) (var 5)])
-    (mcell3 d1 d2 (var 0) (var 0) (var 1) (var 1) (one_b sS 0) (one_b sT 1) (var 2) (var 3) (var 2) (var 3)
-       (id_cell (var 0) (var 1) (var 2) sS sT) (id_cell (var 0) (var 1) (var 3) sS sT)
-       (var 4) (var 5) (var 6) (var 4) (var 5) (var 6)
-       (unit_cell2 d1 sS sT (var 0) (var 1) (var 2) (var 3) (var 4)) (unit_cell2 d1 sS sT (var 0) (var 1) (var 2) (var 3) (var 5)))
-    (sb [Sa; Ta; u; v; r; r'; c]).
-Definition unit_at q (E : Ctx K) (A : Ty K) (c : Tm K) : Tm K :=
-  match shape_of q E A with
-  | Some (sh_op Sr Tg) => id_cell Sr Tg c (is_sort q E Sr) (is_sort q E Tg)
-  | Some (sh_cell dir Sr Tg u v) => unit_cell_at q E dir Sr Tg u v c
-  | Some (sh_cell3 d1 d2 Sr Tg u v r r') => unit_cell3 d1 d2 (is_sort q E Sr) (is_sort q E Tg) Sr Tg u v r r' c
-  | _ => one c
-  end.
-Definition id_entry q (E : Ctx K) j : Tm K :=
-  match lookup E j with Some A => unit_at q E A (var j) | None => one (var j) end.
-Definition id_args q (E : Ctx K) : Sub K :=
-  fold_left (fun s j => sub_extend s (id_entry q E j)) (seq q (len E - q))
-    (fold_left (fun s j => sub_extend s (var j)) (seq q (len E - q)) (ids (len E))).
-
-Definition nat_ix (E : Ctx K) Sr Tg c : Data K := d_ctx E [] (d_tm Sr (d_tm Tg (d_tm c d_nil))).
 
 Definition mk_row ps ar res : row K := {| premises := ps; arity := ar; result := res |}.
+
+(* S(h) ; c for c : A[tgt], where A is the type of an entry of E and hm k is the map at
+   the carrier k: composition at an operation, whiskering at a cell, nothing when the
+   source is over Γ *)
+Definition one (a : Tm K) : Tm K := unit_ star a.
+Definition whisk q E (src tgt : Sub K) (hm : nat -> Tm K) (A : Ty K) (c : Tm K) : Tm K :=
+  match cshape_of A with
+  | Some (c_op Sr Tg) =>
+      pre (subst_tm Sr src) (subst_tm Sr tgt) (hat q E hm Sr) (subst_tm Tg tgt) c
+  | Some (c_cell d Sr Tg u v) =>
+      match hat q E hm Sr with
+      | Some h => whiskL d (subst_tm Sr src) (subst_tm Sr tgt) h (subst_tm Tg tgt) (subst_tm u tgt) (subst_tm v tgt) c
+      | None => c
+      end
+  | Some (c_cell3 d1 d2 Sr Tg u v r r') =>
+      match hat q E hm Sr with
+      | Some h => whiskL3 d1 d2 (subst_tm Sr src) (subst_tm Sr tgt) h (subst_tm Tg tgt)
+                    (subst_tm u tgt) (subst_tm v tgt) (subst_tm r tgt) (subst_tm r' tgt) c
+      | None => c
+      end
+  | _ => c
+  end.
+(* Its type C: the sources are over σ (src), the target over τ (tgt) *)
+Definition ctype q E (src tgt : Sub K) (hm : nat -> Tm K) (A : Ty K) : Ty K :=
+  let ends Sr Tg := (subst_tm Sr src, subst_tm Sr tgt, hat q E hm Sr, subst_tm Tg tgt) in
+  match cshape_of A with
+  | Some (c_op Sr Tg) => arr star (subst_tm Sr src) (subst_tm Tg tgt)
+  | Some (c_cell d Sr Tg u v) =>
+      let '(Sa, Sb, hS, Tb) := ends Sr Tg in
+      rel d (arr star Sa Tb) (pre Sa Sb hS Tb (subst_tm u tgt)) (pre Sa Sb hS Tb (subst_tm v tgt))
+  | Some (c_cell3 d1 d2 Sr Tg u v r r') =>
+      let '(Sa, Sb, hS, Tb) := ends Sr Tg in
+      let wr (x : Tm K) := match hS with
+        | Some h => whiskL d1 Sa Sb h Tb (subst_tm u tgt) (subst_tm v tgt) x
+        | None => x end in
+      rel d2 (rel d1 (arr star Sa Tb) (pre Sa Sb hS Tb (subst_tm u tgt)) (pre Sa Sb hS Tb (subst_tm v tgt)))
+        (wr (subst_tm r tgt)) (wr (subst_tm r' tgt))
+  | _ => star
+  end.
+
+(* The context of (nat) at the prefix of length j: Γ, σ, τ, h. σ's entry k is at level k,
+   τ's at j + (k − q), h's at j + (j − q) + (k − q). *)
+Definition tsub q j : Sub K := extend_sub (ids q) j (j - q).
+Definition hv q j k : Tm K := var (j + (j - q) + (k - q)).
+Definition nat_head q (E : Ctx K) e (A : Ty K) : Data K :=
+  d_ctx (Brep.take e E) [] (d_ty (ctype q (Brep.take e E) (ids e) (tsub q e) (hv q e) A) d_nil).
+(* The arguments of the head at the prefix before e, from a morphism src → tgt with maps
+   hm and components hc, and p *)
+Definition prefix_args q (E : Ctx K) e (src tgt : Sub K) (hm hc : nat -> Tm K) (p : Tm K) : Sub K :=
+  let comp_at k := match lookup E k with Some star => hm k | _ => hc k end in
+  sub_extend
+    (fold_left (fun s k => sub_extend s (comp_at k)) (seq q (e - q))
+      (fold_left (fun s k => sub_extend s (subst_tm (var k) tgt)) (seq q (e - q))
+         (fold_left (fun s k => sub_extend s (subst_tm (var k) src)) (seq q (e - q)) (ids q))))
+    p.
+(* The type of the component at the entry e of A : (S(1) ; σ_e)⟨h⟩ ≡ S(h) ; τ_e *)
+Definition comp_ty q (E : Ctx K) e (A : Ty K) (src tgt : Sub K) (hm hc : nat -> Tm K) : Ty K :=
+  let p := whisk q E src src (fun k => one (subst_tm (var k) src)) A (subst_tm (var e) src) in
+  eqv (ctype q E src tgt hm A)
+    (former (st (mk_st s_nat true q 0)) (nat_head q E e A) (prefix_args q E e src tgt hm hc p))
+    (whisk q E src tgt hm A (subst_tm (var e) tgt)).
+Definition mor_ty q (E : Ctx K) j k : Ty K :=
+  match lookup E k with
+  | Some star => arr star (var k) (var (j + (k - q)))
+  | Some A => comp_ty q E k A (ids j) (tsub q j) (hv q j) (hv q j)
+  | None => star
+  end.
+Definition ncx q (E : Ctx K) j : Ctx K :=
+  let Ej := Brep.take j E in
+  fold_left (fun G k => extend G (mor_ty q Ej j k)) (seq q (j - q)) (instantiate Ej q (ids q) Ej).
+(* 1_σ: 1 at a carrier, the (nat-β) cell at another entry *)
+Definition one_at q (E : Ctx K) k : Tm K :=
+  match lookup E k with
+  | Some star => one (var k)
+  | Some A => former (st (mk_st s_nat_beta true q 0)) (nat_head q E k A)
+                (sub_extend (ids k) (whisk q E (ids k) (ids k) (fun m => one (var m)) A (var k)))
+  | None => var k
+  end.
+Definition one_sub q (E : Ctx K) j : Sub K :=
+  fold_left (fun s k => sub_extend s (one_at q E k)) (seq q (j - q))
+    (fold_left (fun s k => sub_extend s (var k)) (seq q (j - q)) (ids j)).
+
+(* The cell of a morphism at an operation e : S → T in its usual form,
+       σ_e ; T(h)  ≡  S(h) ; τ_e,
+   derived from h_e by determination (spec/kernel-summary.md §6: p⟨h⟩ ≡ p ; T(h)). It is
+   h_e moved along F : (S(1) ; σ_e)⟨h⟩ ≡ σ_e ; T(h), which is (nat) over the entries up to
+   e at the type of F, given at 1_σ by (nat-β) and a unit coherence S(1) ; σ_e ≡ σ_e ; T(1). *)
+Definition post (Sa Ta f Tb : Tm K) (hT : option (Tm K)) : Tm K :=
+  match hT with Some h => comp Sa Ta f Tb h | None => f end.
+(* x y : ⋆, a b c : x → y, α : a ≡ b, β : b ≡ c  ⊢  a ≡ c *)
+Definition trans_eq x y a b c al be : Tm K :=
+  coh_ cell (cx [star; star; obs2 0 1; obs2 0 1; obs2 0 1; eqv (obs2 0 1) (var 2) (var 3); eqv (obs2 0 1) (var 3) (var 4)])
+    (eqv (obs2 0 1) (var 2) (var 4)) (sb [x; y; a; b; c; al; be]).
+(* x y : ⋆, a b c : x → y, F : b ≡ a, L : b ≡ c  ⊢  a ≡ c *)
+Definition back_eq x y a b c F L : Tm K :=
+  coh_ cell (cx [star; star; obs2 0 1; obs2 0 1; obs2 0 1; eqv (obs2 0 1) (var 3) (var 2); eqv (obs2 0 1) (var 3) (var 4)])
+    (eqv (obs2 0 1) (var 2) (var 4)) (sb [x; y; a; b; c; F; L]).
+(* S(1) ; f ≡ f ; T(1) for f : S → T, by the sorts among S, T *)
+Definition unit_swap (sS sT : bool) (Sr Tg f : Tm K) : Tm K :=
+  let L (x y f : Tm K) := if sS then comp x x (one x) y f else f in
+  let R (x y f : Tm K) := if sT then comp x y f y (one y) else f in
+  if sS || sT then coh_ cell (cx [star; star; obs2 0 1]) (eqv (obs2 0 1) (L (var 0) (var 1) (var 2)) (R (var 0) (var 1) (var 2))) (sb [Sr; Tg; f])
+  else refl_ cell (arr star Sr Tg) f.
+Definition usual_index q (E : Ctx K) e (A : Ty K) : Data K :=
+  let n := S e in let Ee := Brep.take n E in
+  let p := whisk q Ee (ids n) (ids n) (fun k => one (var k)) A (var e) in
+  match A with
+  | arr star Sr Tg =>
+      d_ctx Ee [] (d_ty (eqv (ctype q Ee (ids n) (tsub q n) (hv q n) A)
+        (former (st (mk_st s_nat true q 0)) (nat_head q Ee e A) (prefix_args q Ee e (ids n) (tsub q n) (hv q n) (hv q n) p))
+        (post Sr Tg (var e) (subst_tm Tg (tsub q n)) (hat q Ee (hv q n) Tg))) d_nil)
+  | _ => d_nil
+  end.
+Definition usual_cell q (E : Ctx K) e (A : Ty K) (src tgt : Sub K) (hm hc : nat -> Tm K) : Tm K :=
+  match A with
+  | arr star Sr Tg =>
+      let n := S e in let Ee := Brep.take n E in
+      let p := whisk q Ee (ids n) (ids n) (fun k => one (var k)) A (var e) in
+      let sS := match classify q E Sr with Some (p_sort _) => true | _ => false end in
+      let sT := match classify q E Tg with Some (p_sort _) => true | _ => false end in
+      let beta := former (st (mk_st s_nat_beta true q 0)) (nat_head q Ee e A) (sub_extend (ids e) p) in
+      let p1 := former (st (mk_st s_nat true q 0)) (nat_head q Ee e A) (sub_extend (one_sub q Ee e) p) in
+      let w := trans_eq Sr Tg p1 p (post Sr Tg (var e) Tg (if sT then Some (one Tg) else None)) beta (unit_swap sS sT Sr Tg (var e)) in
+      let F := former (st (mk_st s_nat true q 0)) (usual_index q E e A) (prefix_args q Ee n src tgt hm hc (subst_tm w src)) in
+      let Sa := subst_tm Sr src in let Tb := subst_tm Tg tgt in
+      let a := post Sa (subst_tm Tg src) (subst_tm (var e) src) Tb (hat q E hm Tg) in
+      let b := former (st (mk_st s_nat true q 0)) (nat_head q E e A)
+                 (prefix_args q E e src tgt hm hc (whisk q E src src (fun k => one (subst_tm (var k) src)) A (subst_tm (var e) src))) in
+      back_eq Sa Tb a b (whisk q E src tgt hm A (subst_tm (var e) tgt)) F (hc e)
+  | _ => hc e
+  end.
+(* The target of C is covariant in B: the bottom source is over Γ, σ, and the bottom target
+   is a carrier of τ or over Γ, σ *)
+Fixpoint bottom_of (A : Ty K) : option (Tm K * Tm K) :=
+  match A with
+  | arr star s t | eqv star s t => Some (s, t)
+  | arr B _ _ | eqv B _ _ => bottom_of B
+  | _ => None
+  end.
+Definition c_covariant q (E : Ctx K) (C : Ty K) : bool :=
+  let n := len E in
+  match bottom_of C with
+  | Some (s, t) =>
+      negb (uses_from n s) &&
+      (negb (uses_from n t) ||
+       match t with var x => Nat.leb n x && Nat.ltb x (n + (n - q)) && sort_at q E (x - n + q) | _ => false end)
+  | None => false
+  end.
 
 (* A first signature with its base t : E over Γ (spec/kernel-summary.md §6). A
    structure comes with a morphism ! : σ → t, and morphisms are over t; the
@@ -501,7 +323,8 @@ Definition mk_row ps ar res : row K := {| premises := ps; arity := ar; result :=
 Definition bang q (E : Ctx K) k : Tm K := var (len E + (k - q)).
 Definition bang_entry q (E : Ctx K) (t : Sub K) j : Ty K :=
   match lookup E j with
-  | Some A => mtype q E A (ids (len E)) t (bang q E) (bang q E) (var j) (sub_lookup t j)
+  | Some star => arr star (var j) (sub_lookup t j)
+  | Some A => comp_ty q E j A (ids (len E)) t (bang q E) (bang q E)
   | None => star
   end.
 Definition based q (E : Ctx K) (t : Sub K) : Ctx K :=
@@ -555,8 +378,8 @@ Definition st_rows (b : st_name) (ix : Data K) : option (row K) :=
               let gs := gen_sub first q ix E in
               if op_entry q E i then
                 Some (mk_row [is_ctx E] E
-                        (if first then mtype q E A gs (ids (len E)) lift lcell (subst_tm (var i) gs) (var i)
-                         else mtype q E A (ids (len E)) gs lift lcell (var i) (subst_tm (var i) gs)))
+                        (if first then comp_ty q E i A gs (ids (len E)) lift lcell
+                         else comp_ty q E i A (ids (len E)) gs lift lcell))
               else None
           | None => None
           end
@@ -572,45 +395,33 @@ Definition st_rows (b : st_name) (ix : Data K) : option (row K) :=
           else None
       | None => None
       end
-  | s_nat, d_ctx E [] (d_tm Sr (d_tm Tg (d_tm c d_nil))) =>
-      match classify q E Sr, classify q E Tg with
-      | Some _, Some _ =>
-          if any_signature q E && (Nat.eqb i 0 && first) then
-            Some (mk_row [is_ctx E; is_tm E c (arr star Sr Tg)] (nat_ctx q E)
-                    (mcell q E Sr Tg (ids (len E)) (tau_sub q E) (h_at q E) c (subst_tm c (tau_sub q E))))
-          else None
-      | _, _ => None
-      end
-  | s_nat, d_ctx E [] (d_ty A (d_tm c d_nil)) =>
-      match shape_of q E A with
-      | Some (sh_cell _ Sr Tg _ _) | Some (sh_cell3 _ _ Sr Tg _ _ _ _) =>
-          if any_signature q E && (covariant_ends q E Sr Tg && (Nat.eqb i 0 && first)) then
-            Some (mk_row [is_ctx E; is_tm E c A] (nat_ctx q E)
-                    (mtype q E A (ids (len E)) (tau_sub q E) (h_at q E) (h_at q E) c (subst_tm c (tau_sub q E))))
-          else None
-      | _ => None
-      end
-  | s_nat_beta, d_ctx E [] (d_ty A (d_tm c d_nil)) =>
-      match shape_of q E A with
-      | Some (sh_cell _ Sr Tg _ _) | Some (sh_cell3 _ _ Sr Tg _ _ _ _) =>
-          let N := former (st (mk_st s_nat first q 0)) ix (id_args q E) in
-          let At1 := mtype q E A (ids (len E)) (ids (len E)) (fun k => one (var k)) (id_entry q E) c c in
-          if any_signature q E && (covariant_ends q E Sr Tg && (Nat.eqb i 0 && first)) then
-            Some (mk_row [is_ctx E; is_tm E c A; is_tm E N At1] E (eqv At1 N (unit_at q E A c)))
-          else None
-      | _ => None
-      end
-  | s_nat_beta, d_ctx E [] (d_tm Sr (d_tm Tg (d_tm c d_nil))) =>
-      match classify q E Sr, classify q E Tg with
-      | Some _, Some _ =>
-          let N := former (st (mk_st s_nat first q 0)) ix (id_args q E) in
-          if any_signature q E && (Nat.eqb i 0 && first) then
-            Some (mk_row [is_ctx E; is_tm E N (mcell q E Sr Tg (ids (len E)) (ids (len E)) (fun k => one (var k)) c c)] E
-                    (eqv (mcell q E Sr Tg (ids (len E)) (ids (len E)) (fun k => one (var k)) c c) N
-                         (id_cell Sr Tg c (is_sort q E Sr) (is_sort q E Tg))))
-          else None
-      | _, _ => None
-      end
+  | s_nat, d_ctx E [] (d_ty C d_nil) =>
+      if any_signature q E && (c_covariant q E C && (Nat.eqb i 0 && first)) then
+        let n := len E in
+        Some (mk_row [is_ctx E] (extend (ncx q E n) (subst_ty C (one_sub q E n))) C)
+      else None
+  | s_nat_beta, d_ctx E [] (d_ty C d_nil) =>
+      if any_signature q E && (c_covariant q E C && (Nat.eqb i 0 && first)) then
+        let n := len E in let C1 := subst_ty C (one_sub q E n) in
+        Some (mk_row [is_ctx E] (extend E C1)
+                (eqv C1 (former (st (mk_st s_nat true q 0)) ix (sub_extend (one_sub q E n) (var n))) (var n)))
+      else None
   | _, _ => None
   end.
+(* The cell of (lift) at an operation in its usual form: υ_e ; T([σ]) ≡ S([σ]) ; σ_e (first)
+   or σ_e ; T([σ]) ≡ S([σ]) ; υ_e (last), over the signature that the rows read *)
+Definition usual_lift_cell first q i (ix : Data K) : Tm K :=
+  match structure_sig first q ix with
+  | Some E =>
+      match lookup E i with
+      | Some A =>
+          let lift k := at_head st s_lift first q k ix (ids (len E)) in
+          let lcell d := at_head st s_lift_cell first q d ix (ids (len E)) in
+          let gs := gen_sub first q ix E in
+          if first then usual_cell q E i A gs (ids (len E)) lift lcell else usual_cell q E i A (ids (len E)) gs lift lcell
+      | None => var 0
+      end
+  | None => var 0
+  end.
+Definition usual_lift_cell_at first q i (ix : Data K) (s : Sub K) : Tm K := subst_tm (usual_lift_cell first q i ix) s.
 End Structures.

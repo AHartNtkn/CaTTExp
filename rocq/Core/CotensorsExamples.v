@@ -30,8 +30,8 @@ Definition d := hd s_lift false 1 1 E1 deg.
 Example d_typed : checks Cx d (arr star (var 0) C1) = true.
 Proof. vm_compute. reflexivity. Qed.
 (* ζ : 1 ≡ d ; s, and 1 ≡ d ; t *)
-Example d_ends : (checks Cx (hd s_lift_cell false 1 2 E1 deg) (eqv (ar 0 0) (one (var 0)) (comp (var 0) C1 d (var 0) src)),
-                  checks Cx (hd s_lift_cell false 1 3 E1 deg) (eqv (ar 0 0) (one (var 0)) (comp (var 0) C1 d (var 0) tgt))) = (true, true).
+Example d_ends : (checks Cx (subst_tm (usual false 1 2 (sig E1)) deg) (eqv (ar 0 0) (one (var 0)) (comp (var 0) C1 d (var 0) src)),
+                  checks Cx (subst_tm (usual false 1 3 (sig E1)) deg) (eqv (ar 0 0) (one (var 0)) (comp (var 0) C1 d (var 0) tgt))) = (true, true).
 Proof. vm_compute. reflexivity. Qed.
 Example d_cell : is_eqv (typed Cx (hd s_lift_cell false 1 4 E1 deg)) = true.
 Proof. vm_compute. reflexivity. Qed.

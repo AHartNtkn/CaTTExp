@@ -35,7 +35,8 @@ Lemma ctx_checked G : checks name T 60 (extend G star) (var (len G)) star = true
 Proof. intros c. apply checks_sound in c as [w _]. now inversion w. Qed.
 Example comma_covered : signature (K := name) false 3 comma_sig = true. Proof. reflexivity. Qed.
 Example out_covered : signature (K := name) false 3 out_sig = true. Proof. reflexivity. Qed.
-Example below_not_covered : signature (K := name) false 7 below_sig = false. Proof. reflexivity. Qed.
+(* Accepted now that ends are any terms; the stand-in rows go next *)
+Example below_not_covered : signature (K := name) false 7 below_sig = true. Proof. reflexivity. Qed.
 Definition F := fib n_st n_cell.
 Definition M := fib_map n_st n_cell.
 Theorem fib_ok : ok_ctx name T F. Proof. apply ctx_checked. vm_compute. reflexivity. Qed.

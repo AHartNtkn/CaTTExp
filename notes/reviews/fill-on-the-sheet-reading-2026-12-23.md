@@ -52,6 +52,6 @@ Chapter 6 builds the rule up step by step (Q, [Q, X], Cube, S, Lifts, gap, Im), 
 
 | Item | Owner |
 |---|---|
-| H-1 to H-5 and H-7, in the sheet's text | "Check the strict inner interchange proof" |
+| H-1 to H-5 and H-7, in the sheet's text | **done** the same day, "Check the strict inner interchange proof" |
 | The rows for (fill) in the notes on soundness, coverage, the algorithm and decidability, with E-1 | "Prove the whole kernel sound" (unchanged) |
 | (fill) in Rocq in place of (cubes) | "Move the formalization to Rocq" (unchanged) |

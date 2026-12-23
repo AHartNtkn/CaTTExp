@@ -1,9 +1,9 @@
 -- Vignette 67 (rebuild item 4). Places with carriers in them (sheet §6): a
 -- carrier may stand in A\F and F/A at F, with A fixed, and in F ⊗ G. They
--- are open places: sources of first entries, targets of last ones. The
--- maps at the carriers act on them (A\h := [ev ; h], h ⊗ k := [pair ;
--- (h, k)]), in S⃗(h) of a morphism, and (nat) takes such targets. X\A
--- (X at the fixed place) is refused. Nested signatures with carriers in
+-- are open places: sources of first entries, targets of last ones. In S⃗(h)
+-- of a morphism such a place S gives S(h) := 1_{S(A)}⟨h⟩, by (nat) over the
+-- entries before (sheet §6), and (nat) takes such targets. X\A (X at the
+-- fixed place) is refused. Nested signatures with carriers in
 -- them are not in this slice.
 import "prelude.ktt"
 let top := Lim{ | }

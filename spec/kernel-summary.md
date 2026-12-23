@@ -379,10 +379,18 @@ No rule concludes `trunc n`: to show it is to give the telescope. The usual case
 
 ## 10. Chosen cells and the trusted base
 
-**Left-first form** (LF, ch. 5 §5.4.2). The cells that the kernel chooses are the fillers of cones, cylinders and transfor shapes and the pastings of descent data. Each writes a pasting of cells that lie side by side inside one hom in one order: the top cells are listed by the leftmost-first traversal of the pasting tree. For α : f ⇒ f′ and β : g ⇒ g′ side by side, it is (α ▹ g) followed by (f′ ◃ β), never (f ◃ β) followed by (α ▹ g′). A user never supplies such a cell. Across an object there is nothing to choose, because interchange there is directed (§2).
+**Displayed fillers** (ch. 5 §5.4.2, ledger S99). The kernel chooses no cells. A rule whose type mentions a computed shape (a cone, a cylinder, a transfor shape or descent data) takes a filler table Φ in its index, and checks it:
 
-**The trusted base** is a checker for the rules of §§1–9, together with two programs that those rules call:
-- the algorithms that compute cones, cylinders, transfor shapes and descent data, with the cells they choose (above);
+```
+(FIL)   each entry Φ(Q, B) is a term over the shape of its key, of type P_Φ(τc₀) → T_{c₀};
+        each entry is built from variables and coherences only;
+        the keys are exactly the heads that occur in Θ's boundaries and in the entries' types, each once;
+        a composite face of descent data is read through the entries for its heads
+```
+
+The only bracketing that a rule fixes is the leg formula of ch. 5 §5.4.1. The left-first form (LF), with (LF-χ) and its tie-break, (N′) and B-3′ are conditions on the **elaborator's** table, used by the surface's faithfulness argument. They are not kernel rules.
+
+**The trusted base** is a checker for the rules of §§1–9, including (FIL), together with one program that those rules call:
 - the duality D (§7), which takes a rule at v = − to v = +. That it preserves typing is proved only for tables without the projections of `inv`, which the kernel has, and on the assumption that it preserves marks, which is not yet proved.
 
 Coherence insertion, tactics and every other producer of kernel terms are untrusted, and the checker checks what they output.

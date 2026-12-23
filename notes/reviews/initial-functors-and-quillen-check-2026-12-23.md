@@ -67,5 +67,5 @@ These are not needed by any use, so they are recorded only for the row B15 of `w
 
 | Item | Owner |
 |---|---|
-| G-1 and G-2: read them, if row B15 is to cite the general form | "List wanted results from the literature" |
+| G-1 and G-2: read them, if row B15 is to cite the general form | **read**: `mirror-transfer-and-b15-check-2026-12-23.md` §2 (hold, with B-1) |
 | the (∞,ω) case (row D5) | the same thread, which owns D5 |

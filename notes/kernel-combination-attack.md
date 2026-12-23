@@ -275,7 +275,7 @@ Test objects as in §9: ΣM, I = ⟦D¹⟧, ⊤ ⊔ ⊤, Core([I, A]), the colla
 | 12 | (nat) at nested structures: T(B) := μ(Y, nil, cons : B × Y → Y), and T(B) := ∀(e : B ⊗ Y → C) | List(B), B\C | The first is covariant (B in the source of a first structure's operation), and contraction gives List(h)-transport. The second is contravariant (B in the source of a cone entry). If it passed as covariant, then C := (⊤ ▸ B\A) would give a retraction of every h. **See 10.2** |
 | 13 | Contraction with ends that pass through mixed types: u := ev ∘ ⟨Λ(1_B), h ∘ a⟩ | Λ(1_B) : ⊤ → B\B | The target of C is B, which is covariant. u is ≡ h ∘ a by β, so the conclusion is the one for h ∘ a. The rule's soundness asks that every term over Δ^σ be natural along morphisms. That is the same claim the old (nat) made for terms over Γ, Δ, whose carrier is also a variable (note §4). **No new strength** |
 | 14 | U1 uniqueness against (unit) at f = 1 only: is a map out of μΔ determined when Δ has composite cell ends? | Δ = (X, f, g : X → X, r : f ; g → g ; f) | C := (h_X ≡ [τ]) at (υ, 1) is (unit)⁻¹, so h_X ≡ [τ] for every morphism. A map k with no morphism structure is not claimed to be [anything]. This is right: in C a map out of μΔ is a lift only with its comparison cells. **Holds** |
-| 15 | (img) and (cells) under contraction: transport Img(h ∘ g) from Img(g) | g : ⊤ → Core(A) | Img is covariant along squares, so C passes, and the conclusion is the factorisation's functoriality, which holds in C. **Holds** |
+| 15 | (img) and (cells) under contraction: transport Img(h ∘ g) from Img(g) | g : ⊤ → Core(A) | *Corrected:* Img(g) has L as the base of its sort, and the polarity rule refuses B as a base (`reviews/polarity-of-formers-2026-12-23.md`). So C is refused, although Img is semantically covariant. Its functoriality is a derived map. **Holds (refused, safely)** |
 | 16 | (effective) at ≡ under contraction with h : B ⊔_A C → D generic | ΩS¹ | Any C transported is a cell over D natural in h. ΩS¹ ≃ ℤ is about the glued object, which contraction does not change. **Holds** |
 
 ### 10.2 The covariance test
@@ -284,7 +284,7 @@ Item 12 is the only place where a plausible reading of the text gives a false re
 - B occurring in a *target* of an entry of μΔ′ or ∀Δ′: same polarity;
 - B occurring in a *source* of an operation of a first Δ′: same polarity (List, ⊗, colimits);
 - B occurring in a *source* of an entry of a last Δ′: polarity flips (residuals, cotensors A\F with A := B, function sets);
-- B occurring in the base of a based sort: to be stated. A sort over B is covariant in B only for first structures, where the base is the target of !.
+- B occurring in the base of a based sort: refused. There is no uniform semantic answer (`reviews/polarity-of-formers-2026-12-23.md` §0).
 A uniform rule such as "B in any source is positive" or "only the outer target counts" admits C := (⊤ ▸ B\A). With p := Λ(1_A) at 1_A, it gives an element of B\A for every h : A → B, so a retraction of every map. In ΣM ⊗ I that is a retraction of ι₀, which does not exist. **The sheet text for (nat) should state these four cases.** This replaces the general wording of N3 in `decidability-new-kernel.md` §4.8.
 
 ### 10.3 Items

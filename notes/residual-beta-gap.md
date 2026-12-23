@@ -124,10 +124,46 @@ This follows `reviews/cen-check-2026-12-22.md` §4. Each consumer of (a′) in t
 
 **User terms.** Any term containing κ_n gets its `inv` mark through (OP-inv), (INV-fac) or FULL only if κ_n is marked. With (CEN), κ_n has explicit inverse data, but by spec §3's saturation theorem the mark cannot be recovered from that data.
 
-**Decision.** (a′) stays a mark clause.
+**Decision (2026-12-22, superseded by §3.4).** (a′) stays a mark clause.
 - Removing it would shrink the mark judgment on user terms. Standard 4 says to keep the more general kernel.
 - Its content is now justified by (CEN): κ_n is an equivalence by derivation. So (a′) is the mark on a map already shown to be invertible, like the clauses A1 and C1′.
 - Spec §8.0 item 3 records this. If the project later wants fewer primitives, this table is the list of what to change.
+
+## 3.4 Recheck of the repaired (CEN), and (a′) by evidence (2026-12-23)
+
+*By this thread, which wrote §3.2, so this is **not an independent reading**. It compares §3.2 with the repair that `reviews/cen-check-2026-12-22.md` §2 prescribes, and closes two points that the check did not cover.*
+
+**§3.2 is the review's repair, word for word in content.**
+
+| Review §2 asks for | §3.2 |
+|---|---|
+| (SLOT-coh) under SC_gen, with the gaps of `inv` entries and `inv` heads forgotten | yes |
+| a time-slot entry θ counts as the cell entry ∂₀θ ≅ ∂₁θ | yes |
+| the asphericity test runs on the nodes together with these entries | yes |
+| the central colour is dropped | yes |
+| directed cells, and cells with a directed boundary, are refused | yes |
+| a head at g′ is the (Q)-transport of the essentially unique path | yes |
+
+The loop entry and the parallel pair, which were the check's counterexamples, are now refused by T1: a loop or two parallel cells make a class that is not a pasting context. With cells between composites, (R2) refuses the loop, since a rule l → l is not strictly oriented.
+
+**Point 1, k ≥ 2: "fully invertible" gives a core cell at every gap.** The check states (Q) relative to S^{k−1} ⊂ E^k but does not say why a fully invertible k-cell at gap g is a map out of L₁ ⊗ |Dᵏ| ⊗ L₂.
+- |Dᵏ| is Dᵏ with all its generators inverted, a pushout of Dᵏ along maps D^j → E^j, one for each generator.
+- L₁ ⊗ – ⊗ L₂ preserves colimits. So L₁ ⊗ |Dᵏ| ⊗ L₂ is the pushout along the maps L₁ ⊗ D^j ⊗ L₂ → L₁ ⊗ E^j ⊗ L₂.
+- An extension along each of these maps is exactly the `inv` mark of θ's j-face as a gap-g cell.
+- So full invertibility, the mark on θ and on every cell of its boundary, gives L₁ ⊗ |Dᵏ| ⊗ L₂ → Z. By (Q) that is a k-disk in Map(⊗L, Z), the same at every gap. The rest is the check's argument. ✓
+- The entry's faces are the gap-g cell type's own faces, which are terms over earlier entries. So no shape point of ⟦D¹⟧ appears in a boundary term, and §2.6's boundary condition (bare heads only) holds.
+
+**Point 2, substitution.** A substitution must send each `inv` time-slot entry to a cell with the `inv` mark at the same gap, as for every marked entry. A cell marked at gap g is then a core path at every gap, by Point 1. So the mark premise does not depend on the gap at which the substitution's value is typed. ✓
+
+**Verdict.** The repaired (CEN) holds at argument level, with Points 1 and 2 added. An independent reading is still needed before the spec adopts it.
+
+**(a′) now follows as a mark, by evidence.** The check's §4 and §3.3 above said that (a′) follows only as an equivalence, because the kernel had no inv-intro. That is no longer so. The evidence layer (spec §3.7) has inv-intro, `inv(t; s, s′, l, r; e_l, e_r)`, checked by the checker.
+- With (CEN), the chain of `reviews/gap-transport-check-2026-12-22.md` §§3–4 gives λ_n with l : λ_n ; κ_n ⇛ 1 and r : κ_n ; λ_n ⇛ 1. Both are composites of `inv` cells: β₁, gt(β₁) (a coherence-case head), INIT's higher clause, lim's β and L's `uni`. So they have evidence e_l and e_r by (OP-inv) and `can`.
+- Hence Γ ⊢ κ_n inv by inv(κ_n; λ_n, λ_n, l, r; e_l, e_r), for every n and C. This is a derived schema in n, as other derived rules are.
+- The saturation theorem (§3.7) is about the evidence-free judgment `!`, not this one.
+- *What changes for users.* A term containing κ_n gets its mark through `can`, with κ_n's evidence as an argument, rather than through `!`. Every consumer listed in §3.3 reads marks with evidence. So no mark is lost, only the bare `!` form, and the elaborator can insert the evidence (`kernel-shortcuts.md` row 6).
+
+**So (a′) can leave the kernel as soon as (CEN) is adopted.** Its mark is derivable, and no derivation needs it as a primitive.
 
 ## 4. What is left
 

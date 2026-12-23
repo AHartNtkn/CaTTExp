@@ -2,7 +2,7 @@
 
 *Thread "Check the strict inner interchange proof", 2026-12-22. By argument; nothing here is formalized. §3 has a second reading, whose fixes F1–F3 are applied (`archive/reviews/r6-chosen-cells-second-reading-2026-12-22.md`).*
 
-**This table is part of adding a rule.** A PR that adds or changes a rule of `spec/kernel-summary.md` adds or changes its row here. `python3 tools/check_chosen_cells.py` lists the rule names of the summary that this note does not mention. It checks names only, not the argument in a row.
+**This table is part of adding a rule.** A PR that adds or changes a rule of `spec/kernel-summary.md` adds or changes its row here. `python3 tools/check_chosen_cells.py` lists the rule names of the summary that this note does not mention. It checks names only, not the argument in a row. The conditions of a rule's proof have their own list, `rule-conditions.toml` (`tools/check_rule_conditions.py`).
 
 ## 1. What is being tested
 
@@ -87,6 +87,7 @@ The last two are the ones that are easy to write by accident, since they read as
 | Fib(X), (CF-hom) | the dual data on hom maps | the data at x, y : T → E, and those at the generic pair pulled back | (H), **if given at the generic pair only.** Wording repaired: §3.3 |
 | Fib(X), (CF-wh) | marks on comparisons | | (P) |
 | k-cells of Fib(X) | components on the lift data | the mates of the component on E | (D): the unit and counit components fix them |
+| (FIL) | none: the fillers are supplied in a table, which is an index of the shape | the same head filled in another table | a different shape, related by the map τ (`notes/reviews/displayed-fillers-check-2026-12-23.md` §3) |
 | Desc^μ | E_v with one boundary identification | two identifications, one for each face | one only, as stated |
 | (DESC₀) | glue, gp with its Fib data, R_μ(gp e) ≅ e | two gluings of one e | (F) with the next row. The Fib data are determined by gp, by (H) |
 | (DESC_{k+1}) | v, R_μ v ≅ θ | | (F). An `inv` θ meets the cocartesian condition, so the join of two lifts exists at a partial μ too |

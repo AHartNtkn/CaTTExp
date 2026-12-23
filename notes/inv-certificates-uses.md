@@ -29,7 +29,7 @@ The condition is a check on the names in a certificate. It is stable under subst
 | `cocart`, `cart`: base change, maps between groupoids, comma objects (`former-certificates.md`; `kernel-soundness.md` §45) | mutual, cyclic through (CF-hom) | no. Their `inv` clauses have finite evidence, from (DES), coherences and pullback of `inv` cells | unchanged |
 | property certificate of `cocart`, `cart` (`property-certificates.md` §4.1) | mutual, cyclic | the ζᵢ are `inv` by finite terms at each level; the recursion is through the marks `cocart` and `cart` | unchanged |
 | property certificates of `grpd_k`, `linv_p`, `trunc n`, `mix` (`object-mark-certificates.md`) | not cyclic; "none is tower-sourced" (§5 there) | no | unchanged |
-| preservation of lifts in the derivations of `collage-rule.md` §§4–5 | recursion through all levels, a finished certificate | it concludes preservation. Its comparisons at each level are asked to be `inv` | **to confirm:** that each comparison is `inv` by finite evidence. I read it so, but the certificate is not written out |
+| preservation of lifts in the derivations of `collage-rule.md` §§4–5 | recursion through all levels, a finished certificate | it concludes preservation. Its comparisons at each level are asked to be `inv` | unchanged. Each comparison is `inv` by finite evidence (confirmed, `reviews/fixed-marks-kernel-check-2026-12-23.md` §7) |
 | (S-coh₁) (`coh1-and-clock.md` §1) | cyclic for a cyclic scheme | no. An `inv` clause has (COH-inv) or ind evidence, which is finite | unchanged |
 | closure of RInv and LAdj (`mark-schemes.md` §9.2) | cyclic | no | unchanged |
 | closure of Inv under composition (`Schemes/`, `compCert`) | a toy instance | yes | not needed: (OP-inv) |
@@ -51,4 +51,4 @@ The condition is a check on the names in a certificate. It is stable under subst
 
 ## 5. Recommendation
 
-Add the condition to the certificate format in spec §3.9. It removes no derivation that we have, and it is what the restriction to C asks for. Before that: confirm the row of `collage-rule.md`, and settle DJ_L at full height by a route without Inv templates.
+Add the condition to the certificate format in spec §3.9. It removes no derivation that we have, and it is what the restriction to C asks for. For DJ_L at full height there is now a route without Inv templates (`dj-from-transport.md`, argued, unchecked). It uses (tr-lift) in place of the coinduction.

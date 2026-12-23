@@ -11,8 +11,9 @@ An **ω-poset** is a poset with suprema of increasing sequences, as an operation
 3. **What a countermodel must avoid** (§3). If D holds somewhere, then there WLPO is false, so LPO too, and there is no subobject classifier and no set of covers of ℕ that refine all others. Passing to objects with a group action, or to sheaves on a connected and locally connected space or site, cannot produce it from a base where ¬D holds.
 4. **Whether the kernel proves ¬D is open.** I tried the constructions the kernel has besides sets (§4). Each stops at the same place: a sequence of objects that exist merely has to be lifted to codes.
 5. **The averaging form of 0 ≢ 1** (§4a, from the second answer) holds. It is equivalent to a complete premetric space with a short path between two different points (Proposition 5). If WLPO is false, nothing made from ℕ and Bool by limits, function objects, dependent products and sums, sub-objects, and trees without equations is such a space or a non-discrete ω-poset (Theorem 8). So a construction has to use a first structure with a cell entry, of type ≡ (a quotient, equations) or →. Truncation to a proposition does not help.
-6. **Effective quotients are needed** (§4b, Theorem 10, unread). There is a category of sets with limits, dependent products, images and initial algebras of all signatures, where D holds and 0 ≡ 1 in R. Only effectiveness of equivalence relations fails.
-7. **What the other three answers settle** (§4c). No row of the list changes. Families of truth values exist for all laws except those that make a join least, on one carrier.
+6. **Effective quotients are needed** (§4b, Theorem 10). There is a category of sets with limits, dependent products, images and initial algebras of all signatures, where D holds and 0 ≡ 1 in R. Only effectiveness of equivalence relations fails.
+7. **A countermodel has no small sums, or no small set of generators** (§4b, Theorem 11, unread). So it is not made from sheaves in the usual ways.
+8. **What the other three answers settle** (§4c). No row of the list changes. Families of truth values exist for all laws except those that make a join least, on one carrier.
 
 ## 1. Reading of the answer
 
@@ -188,7 +189,7 @@ Let T be an object with a point. Call X *T-null* if every map T → X is constan
 
 *Proof.* *The rules.* They hold over every ∞-topos (`whitehead-and-cells.md`, Proposition 1), with (cells) in place of (fill). For (fill): in terms of the objects of cells in 𝔛, the hypothesis says that a map and all its iterated diagonals are covers, as "merely" is meant locally. So the map is ∞-connected, and it is invertible if 𝔛 is hypercomplete. K is compact Hausdorff and totally disconnected, so its covering dimension is 0, and the same holds for each clopen part. So 𝔛 is locally of homotopy dimension 0, hence hypercomplete (Lurie, *Higher Topos Theory*, §§7.2.1 to 7.2.3).
 
-*WLPO.* Suppose WLPO holds on an open U that is not empty. U contains a clopen V that is not empty. V has a point x₀ and it is not isolated, so V minus x₀ is a disjoint sum of non-empty clopen V₀, V₁, … that shrink to x₀. Let α : V → Bool^ℕ be constantly 0 on Vₙ for even n and at x₀, and on Vₙ for odd n the sequence with its only 1 at n. It is continuous, so it is a sequence in Bool over V. The largest open set on which α is constantly 0 is the sum of the Vₙ with n even, and the largest on which it is not constantly 0 is the sum of those with n odd. Neither contains x₀. This contradicts WLPO on V. So WLPO holds on no such U, which says that it is false. ∎
+*WLPO.* Suppose WLPO holds on an open U that is not empty. U contains a clopen V that is not empty. V has a point x₀ and it is not isolated, so V minus x₀ is a disjoint sum of non-empty clopen V₀, V₁, … that shrink to x₀. Let α : V → Bool^ℕ be constantly 0 on Vₙ for even n and at x₀, and on Vₙ for odd n the sequence with its only 1 at n. It is continuous at x₀, as on Vₙ and all later parts the first n terms are 0 (N-4), and a map to Bool^ℕ in 𝔛 is a continuous one. So it is a sequence in Bool over V. The largest open set on which α is constantly 0 is the sum of the Vₙ with n even, and the largest on which it is not constantly 0 is the sum of those with n odd. Neither contains x₀. This contradicts WLPO on V. So WLPO holds on no such U, which says that it is false. ∎
 
 So by Theorem 8 the kernel does not prove, by the means in 2 there, that a separating space or poset exists. ¬D does hold in this model, as 𝔛 has a subobject classifier. So it says something about these means only, and is no countermodel.
 
@@ -198,7 +199,7 @@ So by Theorem 8 the kernel does not prove, by the means in 2 there, that a separ
 
 ## 4b. Without effective quotients the answer is no
 
-*New, **unread**.* Theorem 8 can be turned into a model. The null sets are closed under everything but quotients, and quotients can be replaced by their null reflections.
+*Theorem 10 and Proposition 9 are **read, hold** (`reviews/null-sets-cantor-space-check-2026-12-23.md`), with N-1 to N-5 written in. Theorem 11 is **unread**.* Theorem 8 can be turned into a model. The null sets are closed under everything but quotients, and quotients can be replaced by their null reflections.
 
 > **Theorem 10.** Let 𝔛 be the topos of sheaves of sets on the Cantor space, where WLPO is false (Proposition 9). Let 𝓝 ⊂ 𝔛 be the full subcategory of the objects that are W-null and J-null, internally. Then:
 > 1. 𝓝 has finite limits, dependent products along all maps, stable disjoint finite sums, ℕ, sub-objects with stable images, and trees with shapes in 𝓝 and arities of any size. In it 0 ≢ 1 in ℕ.
@@ -208,15 +209,21 @@ So by Theorem 8 the kernel does not prove, by the means in 2 there, that a separ
 > So 𝓝 has all that the researchers' question assumes, except that equivalence relations are effective.
 
 *Proof.*
-1. Theorem 8.2, read internally in 𝔛. ℕ and Bool are null by 8.1, and finite sums are sums over null bases. They are those of 𝔛, so disjoint and stable. The image in 𝔛 of a map in 𝓝 is a sub-object of a null object, so it is in 𝓝. A cover in 𝔛 between null objects is the coequalizer of its kernel pair in 𝔛, so also in 𝓝.
-2. "Null" can be made part of a signature: for T = W, J add to each sort X an operation c : X^T → X, with the equation c(x) = x(t) for all x : T → X and t in T. If c exists, x(t) does not depend on t. If X is null, c is evaluation at the point. So c is unique, and algebras for the enlarged signature in 𝔛 are the algebras whose sorts are null. The arities T are objects of 𝔛, so the enlarged signature is again of the allowed kind, over 𝔛. 𝔛 has its initial algebras in all slices, stable under pullback. The sorts are null, limits and function objects agree in 𝓝 and 𝔛, so this is the initial algebra in 𝓝. For a dependent signature, a sort over an earlier null sort is treated fibre by fibre, and the total object is null by 8.2.
-3. The notions of ω-poset and of separated complete premetric space use limits, function objects, propositions and "merely" for sub-objects of null objects, so they are the same in 𝓝 and in 𝔛. By 8.3 every ω-poset in 𝓝 is discrete, so ⊥ ≡ ⊤ in the Σ of 𝓝. The Cauchy reals of 𝓝 are such a space, with the short path rat, so rat 0 ≡ rat 1. ∎
+1. Theorem 8.2, read internally in 𝔛. ℕ and Bool are null by 8.1, and finite sums are sums over null bases. They are those of 𝔛, so disjoint and stable. The image in 𝔛 of a map in 𝓝 is a sub-object of a null object, so it is in 𝓝. A cover in 𝔛 between null objects is the coequalizer of its kernel pair in 𝔛, so also in 𝓝. Conversely let e : A → B be a regular epi of 𝓝, and I its image in 𝔛. I is null and e factors through it, so I = B and e is a cover in 𝔛 (N-1). So 𝓝 is regular, with the covers of 𝔛.
+2. "Null" can be made part of a signature: for T = W, J add to each sort X an operation c : X^T → X, with the equation c(x) = x(t) for all x : T → X and t in T. If c exists, x(t) does not depend on t. If X is null, c is evaluation at the point. So c is unique, and algebras for the enlarged signature in 𝔛 are the algebras whose sorts are null. The arities T are objects of 𝔛, so the enlarged signature is again of the allowed kind, over 𝔛. 𝔛 has its initial algebras in all slices: X ↦ X^B is accessible and 𝔛 is locally presentable, so there are free algebras, and those that satisfy the equations are reflective. They are stable under pullback, since Π_S sends algebras over S to algebras, pointwise (N-2). This is classical reasoning about the model, and nothing the kernel uses. The sorts are null, limits and function objects agree in 𝓝 and 𝔛, so this is the initial algebra in 𝓝. For a dependent signature, a sort over an earlier null sort is treated fibre by fibre, and the total object is null by 8.2.
+3. *Theorem 8.3 is applied in 𝔛,* where the reals of 𝔛 and Theorem 38a are available; Theorem 38a is not needed inside 𝓝 (N-5). The notions of ω-poset and of separated complete premetric space use limits, function objects, propositions and "merely" for sub-objects of null objects, so they are the same in 𝓝 and in 𝔛. By 8.3 every ω-poset in 𝓝 is discrete, so ⊥ ≡ ⊤ in the Σ of 𝓝. The Cauchy reals of 𝓝 are such a space, with the short path rat, so rat 0 ≡ rat 1. ∎
 
-*Where effectiveness fails.* Take Bool^ℕ with "both or neither has a 1". Its quotient in 𝓝 is a null set. If the relation were effective in 𝓝, the quotient of 𝔛 would be a sub-object of that null set, so null. But countable choice holds in 𝔛: covers of open sets of the Cantor space are refined by disjoint clopen ones, and so have global sections. So in 𝔛 the quotient is an ω-poset that is not discrete, and by 8.3 it is not null.
+*Where effectiveness fails.* Take Bool^ℕ with "both or neither has a 1". Its quotient in 𝓝 is a null set. If the relation were effective in 𝓝, the quotient of 𝔛 would be a sub-object of that null set, so null. But countable choice holds in 𝔛: every open U of the Cantor space is zero-dimensional and Lindelöf, so each cover of U is refined by a disjoint one, and a surjection onto U has a section over U. For a sequence of surjections choose one section for each n (N-3). So in 𝔛 the quotient is an ω-poset that is not discrete, and by 8.3 it is not null.
 
 **What follows.** ¬D, and 0 ≢ 1 in R, cannot be proved from limits, dependent products, sums, images and initial algebras of all signatures. A proof has to use that some equivalence relation is effective. In the kernel that is (effective) at ≡, for a quotient or for another first structure with cells ≡. This is a statement about sets. I have not checked the other rules of the kernel in the ω-categories built from null objects, so it is not yet an independence result between the rules.
 
-*A candidate for a countermodel.* The objects of a topos that are quotients of null ones, by null equivalence relations, form an exact category. Over the Cantor space it does not make D true, by the paragraph above. It might over a base where sequences do not lift. What has to be seen there is whether this category has dependent products and initial algebras, and whether its ω-posets are discrete.
+*A countermodel with quotients?* One could take the objects of a topos that are quotients of null ones, and close under what is missing. This cannot work:
+
+> **Theorem 11.** Let 𝔛 be a nondegenerate Grothendieck topos, and 𝓔 ⊂ 𝔛 a full subcategory that contains the point and is closed under small sums, images in 𝔛 of its objects, and X ↦ X^ℕ. Then 𝓔 has an object V with two different elements ⊥ ≤ ⊤ that is an ω-poset, and even has countable joins that are true only if a member is.
+
+*Proof.* Let V₀ ⊂ Ω be the image of ⊥, ⊤ : 1 + 1 → Ω. Let V_{i+1} be the image of V_i^ℕ → Ω, s ↦ ∃n s(n), and take unions at limits. The V_i increase, by constant sequences. Each is in 𝓔, as an image of V_i^ℕ, or of a sum. Ω has only a set of sub-objects, so V_{i+1} = V_i for some ordinal i. This V := V_i is closed under countable joins. ∎
+
+No choice is used, also outside: the ordinal is that of Hartogs. By Giraud's theorem the same holds for every pretopos with small sums that are disjoint and stable and a small set of generators, as this is a Grothendieck topos. **So a countermodel has no small sums, or no small set of generators.** The usual ways to make models from sheaves, or as subcategories of sheaves closed under quotients and sums, are excluded. What is left are models of a syntactic or a realizability kind, or with a proper class of generators. This also shows why an internal proof is hard: the argument iterates as long as needed, along an ordinal that comes from the set of all sub-objects of Ω. The kernel has the stages over any given well-founded order (§4c), but no order that is known to be long enough.
 
 ## 4c. The other three answers, and what they settle
 
@@ -234,7 +241,7 @@ All are read and hold: nesting (`reviews/truth-values-nesting-reading-2026-12-23
 - a truth predicate on formulas with countable or larger ∃ and ∀, taken up to the laws of distributive lattices (second line);
 - semidecidable propositions, their countable unions, and so on for any well-founded number of steps, each as a set with equality equal to equivalence, where a sequence at one level needs no lift (fourth line). For the kernel the order is written as a carrier over the levels, with source and target (S-1 of the review), and the carriers are sets by K-1.
 
-*A follow-up question.* None is written now. The general question of the prompt is still the most general one, and the researchers have it. Theorem 10 sharpens what a proof has to use. If it is read and holds, it is the first new fact for a next round.
+*A follow-up question.* None is written now. The general question of the prompt is still the most general one, and the researchers have it. Theorem 10 sharpens what a proof has to use. It is read and holds, so it is the first new fact for a next round, with Theorem 11.
 
 ## 5. Items
 
@@ -243,9 +250,10 @@ All are read and hold: nesting (`reviews/truth-values-nesting-reading-2026-12-23
 | ¬D, or a model of the first structures where D holds. For researchers: `conjectures/answered/truth-values-from-initial-algebras-prompt-2026-12-23.md` | this note's author |
 | A reading of Propositions 5 and 6 (§4a) | done, `reviews/truth-values-limits-reading-2026-12-23.md` |
 | A reading of Theorem 8 (§4a) | an independent reading too, `reviews/truth-values-theorem-8-reading-2026-12-23.md`: holds, with K-1 to K-3 written in. Also done by this note's author, who did not write it: it holds, with all closure properties. In 1 for J, the sequences of the next l and u are literally those of the midpoint, so the first law is not used |
-| A reading of Proposition 9 (§4a) | asked of the coordinator |
+| A reading of Proposition 9 (§4a) | done, the same |
 | A named model of the kernel where WLPO is false | done, Proposition 9 |
-| A reading of Theorem 10 (§4b) | asked of the coordinator |
-| The candidate for a countermodel at the end of §4b | this note's author |
-| The other rules of the kernel for null objects (§4b) | this note's author, after the reading |
+| A reading of Theorem 10 (§4b) | done, `reviews/null-sets-cantor-space-check-2026-12-23.md` |
+| The candidate for a countermodel: quotients of null objects | closed, it cannot work (Theorem 11) |
+| A reading of Theorem 11 (§4b) | asked of the coordinator |
+| The other rules of the kernel for null objects (§4b) | this note's author. Low priority |
 | Theorem 1 for (∞,1)-categories | done, §2a |

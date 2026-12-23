@@ -167,7 +167,7 @@ Conversely (img) and (gen) give (full): (⇐) k is ⟨j⟩ followed by Core(h); 
 
 **Properties as loci.** The objects with a property are given by their locus, a monic family.
 - *A cell of a fixed object.* For a cell c of a fixed Z, given over Core(L), take G := Core(L) ×_{C_k Z} C_{k−1} Z, the locus where c is degenerate up to an invertible cell. It is a limit, and it is monic by `notes/collage-rule.md` §5, Proposition 3, step 2. This covers Inv(Y), Ps(Y) and lim^pt.
-- *A map between objects that depend on the point.* For m : A → C over K := Core(L), the locus of "m_x is an equivalence" is the universal X over K with inverse data s, s′ : X ×_K C → X ×_K A on both sides. It needs the cone entry with source X ×_K C over a groupoid (`wanted-results.md` §4, (F)). It is monic, because inverse data with separate left and right inverses is a property.
+- *A map between objects that depend on the point.* For m : A → C over K := Core(L), the locus of "m_x is an equivalence" is the universal X over K with inverse data s, s′ : X ×_K C → X ×_K A on both sides. It uses the cone entry with source X ×_K C (chapter 9, §9.3). It is monic, because inverse data with separate left and right inverses is a property.
 
 **Derived.**
 ```
@@ -230,5 +230,5 @@ So a map W → Core(Y) is a map |W| → Y. *Example.* For Y = ⟦D¹⟧ the core
 
 ## 6.10 Abstraction over the points of a groupoid (removed)
 
-(G-abs) was removed on 2026-12-23 (ledger E32). Its uses with a proof are served by (gen) through (E′) (§6.8), except Lemma A1 (chapter 8), which stays **not derived**. Its two outer positions are argued without (G-abs) in `notes/core-and-points-operations.md` §2C, and the inner one is open. No derivation used its data at a generic point (`notes/reviews/full-mark-2026-12-23.md` §7.3). Its former text is in the history of this file.
+(G-abs) was removed on 2026-12-23 (ledger E32). Its uses with a proof are served by (gen) through (E′) (§6.8), and Lemma A1 (chapter 8) is derived without it (`notes/groupoid-on-the-right.md`). No derivation used its data at a generic point (`notes/reviews/full-mark-2026-12-23.md` §7.3). Its former text is in the history of this file.
 

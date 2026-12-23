@@ -27,7 +27,7 @@ A, B ::= ⋆ | t →_A u | t ≡_B u           For →, A is ⋆ or an arrow typ
 
 ### Contraction
 
-Let Δ be a context, and let c : u ≡_B y or c : y ≡_B u be an entry of it, where y is a variable and u does not mention y. **Contracting** c removes y and c from Δ, and puts u for y and refl_u for c in the later entries. A context is contracted along a list of its cells, one after the other. The term displays the list, and if a listed cell cannot be contracted, there is no term. The result is a context Γ₀ and a substitution κ from Γ₀ to Δ.
+Let Δ be a context, and let c : u ≡_B y or c : y ≡_B u be an entry of it, where y is a variable and u does not mention y. **Contracting** c removes y and c from Δ, and puts u for y and refl_u for c in the later entries. A context is contracted along a list of its cells, one after the other. The term displays the list, with the end each cell removes, and if a listed cell cannot be contracted, there is no term. The result is a context Γ₀ and a substitution κ from Γ₀ to Δ. Γ₀ must be well formed in the order it inherits from Δ.
 
 *Example.* Take f, f′ : x → y, c : f ≡ f′ and g : y → z. Contracting c gives f : x → y and g : y → z.
 
@@ -36,9 +36,9 @@ A loop c : x ≡ x cannot be contracted, since both ends are the same variable.
 ### The rule
 
 Call Θ, with a type A₀ of cells over it, a **pattern** if
-1. Θ contracts, along all its cells of type ≡, to a pasting context Θ₀;
+1. Θ contracts, along all its cells of type ≡, to a pasting context Θ₀: a globular one (chapter 1, §1.3), or a planar tree (chapter 8, §8.1). The contraction is **displayed**, as it is for Δ: the term lists the cells in order, each with the end it removes, and Θ₀ must be a well-formed context in the order it inherits from Θ. The choice can matter: in (x, z, f : x → z, y, c : y ≡ x), removing y leaves a pasting context, but removing x would leave f before its source. So the checker finds nothing (`notes/decidability-new-kernel.md` §2, P1);
 2. the types in Θ and A₀ are built from variables and from coherences whose own contexts and types are patterns;
-3. A₀, after contraction, satisfies the side condition SC of chapter 1 over Θ₀. If A₀ is a type t ≡ u, it has to be the coherence case.
+3. A₀, after contraction, satisfies the side condition SC of chapter 1 over Θ₀ (for a tree, the side condition of chapter 8, §8.1, which is chapter 2's when every vertex has one input). If A₀ is a type t ≡ u, it has to be the coherence case.
 
 Over a pattern there is a coherence coh_{Θ, A₀}[σ] : A₀[σ] for each σ : Θ. This is the case (coh) of the rule below.
 
@@ -69,7 +69,7 @@ Inv(t)   :=  (c : a ≡ b,  d : |c| ≡ t)                                    fo
 (eqv)    t : a → b,   s, s′ : b → a,   l : s ; t ≡ 1_b,   r : t ; s′ ≡ 1_a      ⟹  eqv(t; s, s′; l, r) : a ≡ b
                                                                                    eqv°(t; s, s′; l, r) : |eqv(t; s, s′; l, r)| ≡ t
 ```
-An arrow with an inverse on each side comes from an invertible cell. a and b are objects, arrows, or parallel multimaps, with t in the last gap. A user who has proved that t is an equivalence can then use it wherever an invertible cell is asked for. The rule is an assumption. It does not follow from (coh), because contraction starts from a cell of type ≡ and never from an arrow. l and r have type ≡. With arrows in their place, every adjunction would be an equivalence.
+An arrow with an inverse on each side comes from an invertible cell. a and b are objects, arrows, or parallel multimaps, with t in any gap (chapter 8, §8.1). A user who has proved that t is an equivalence can then use it wherever an invertible cell is asked for. The rule is an assumption. It does not follow from (coh), because contraction starts from a cell of type ≡ and never from an arrow. l and r have type ≡. With arrows in their place, every adjunction would be an equivalence.
 
 ### Conditions
 
@@ -99,7 +99,7 @@ An arrow with an inverse on each side comes from an invertible cell. a and b are
 
 There are two standard kinds of data on an object. Each is a telescope of ordinary entries, and the notation (C : ⋆)^{…} stands for it.
 - `(C : ⋆)^{grpd_k}` (k ≥ 1) is `C : ⋆, s_C : C_kC → C_{k−1}C, ε_C : d_C ∘ s_C ≡ 1_{C_kC}`. Here C_jC := [⟦Dʲ⟧, C] is the lax cotensor, and d_C := C(σ_k) : C_{k−1}C → C_kC sends a cell to its degenerate cell, with σ_k : Dᵏ → Dᵏ⁻¹ the collapse. At k = 1 it reads s_C : [⟦D¹⟧, C] → C (`notes/grpd-k-cotensor.md` §§1, 9). It says that every cell of hom-dimension ≥ k into C is invertible.
-- `⋆^{≤n}` (`trunc n`, n ≥ −2) is a `grpd` datum with a filler (chapter 9, §9.1). It is the telescope `(C : ⋆)^{grpd_{max(n+1,1)}}, fill_C`, plus a point at n = −2 (`notes/trunc-definable.md`).
+- `⋆^{≤n}` (`trunc n`, n ≥ −2) is the datum that the map δ_n, from n-cells to parallel pairs of (n+1)-cells, is invertible (chapter 9, §9.1). It gives the `grpd_{max(n+1,1)}` datum and a filler.
 
 *In a signature* the same entries are used, over the sort (chapter 9, §9.3).
 

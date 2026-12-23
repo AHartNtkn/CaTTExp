@@ -42,7 +42,7 @@ conditions = [
 
 [[rule]]
 name = "coh′"
-read = "a24bded499b9"
+read = "c9757e7f4517"
 proof = "notes/reviews/invertible-cells-by-coherence-s6-check-2026-12-23.md"
 proves = "## S2. (E): Δ → Γ₀ is an equivalence"
 where = ["with y a variable that u does not mention"]
@@ -63,13 +63,12 @@ none = "It has the premises of (coh′)."
 
 [[rule]]
 name = "eqv"
-read = "1b5db10d27b8"
+read = "eaca00c31933"
 proof = "notes/reviews/invertible-cells-by-coherence-s6-check-2026-12-23.md"
 proves = "(eqv) is sound in complete models."
 where = ["a and b are objects, arrows, or parallel multimaps"]
 conditions = [
   { proof = "give (eqv) the arity with two inverses", rule = "l : s ; t ≡ 1_b,   r : t ; s′ ≡ 1_a" },
-  { proof = "The witness `data` is stated for arrows in the last gap only.", in = "notes/gaps-and-invertible-cells.md", rule = "with t in the last gap" },
 ]
 
 [[rule]]
@@ -94,7 +93,7 @@ conditions = [
 
 [[rule]]
 name = "relative grpd_k on cells"
-read = "f5f3735c2fdf"
+read = "0ec0903c24b5"
 proof = "notes/object-marks-as-data.md"
 proves = "**rel(p; e) is derived** [argued]:"
 where = ["If p : S → T has a relative `grpd_k` datum"]
@@ -158,7 +157,7 @@ conditions = [
 
 [[rule]]
 name = "entries of type ≡"
-read = "a698195c3e28"
+read = "f60f54686916"
 proof = "notes/invertible-cells-by-coherence.md"
 proves = "**An entry r : u ≡ v is allowed in a signature under the condition for r : u → v.**"
 where = ["There is no entry S ≡ T between objects."]
@@ -181,31 +180,32 @@ conditions = [
 
 [[rule]]
 name = "sources over the apex"
-read = "d69d0fa74e56"
+read = "f6f5575e1978"
 proof = "notes/reviews/linear-signatures-and-groupoid-clause-check-2026-12-23.md"
 proves = "**The proof of the claim.**"
 where = ["is *linear* or an *inversion*"]
 conditions = [
   { proof = "*Where linearity is used:* only in", rule = "its source is built from exactly one occurrence of W or X" },
-  { proof = "so it has to be mentioned", rule = "For A ×_K –, W is an object over K" },
+  { proof = "so it has to be mentioned", rule = "and W is an object over P" },
+  { proof = "every cocartesian fibration of (∞,∞)-categories is exponentiable", rule = "N → P a fibration, of either variance", in = "notes/reviews/wanted-rows-derivations-check-2026-12-23.md" },
   { proof = "For globular pasting contexts this collapse exists, because sources and targets are variables.", rule = "for a globular pasting context Θ and a cell t", in = "notes/reviews/wanted-results-and-core-2c-check-2026-12-23.md" },
 ]
 
 [[rule]]
 name = "naturality along a model morphism"
-read = "6d5d63d96692"
+read = "f6bd982226af"
 proof = "notes/reviews/lemma-n-check-2026-12-23.md"
 proves = "**The lemma holds, and there is no circle."
-where = ["That naturality is derived."]
+where = ["That naturality is derived for every term"]
 conditions = [
-  { proof = "**h has to be a morphism over the base model.**", rule = "It is a map over the base model." },
+  { proof = "**h has to be a morphism over the base model.**", rule = "A model morphism is a map over the base model." },
 ]
 
 [[rule]]
 name = "relative grpd_k and object data of X"
-read = "2d06ee758f18"
+read = "c40c4b2e2eea"
 proof = "spec/09-ordinary-math.md"
-proves = "A map p : S → T has a relative `grpd_k` datum when it is the structure map of a sort that carries it"
+proves = "It is constructed for the structure map of a sort that carries it"
 where = ["`grpd_k` relative to p : S → T says that a cell u of S of level ≥ k is invertible as soon as u ▹ p is."]
 conditions = [
   { proof = "| absolute `grpd` or `trunc` on X over B | the mark is relative |", rule = "X itself, and μΔ, carry an object datum m only when X is unbased or its base carries m.", in = "notes/reviews/signatures-by-construction-2026-12-22.md" },
@@ -268,19 +268,19 @@ conditions = [
 ]
 
 [[rule]]
-name = "higher"
-read = "fcf953c12783"
-proof = "notes/theorem-r-proof.md"
-proves = "k = 0 is (BREP-intro); k ≥ 1 is Λ on cells."
+name = "shape"
+read = "329959e9ed4c"
+proof = "notes/brep-without-higher-cells.md"
+proves = "**Step 0. (S) is an equivalence of spaces**"
 conditions = [
-  { proof = "k ≥ 1 is Λ on cells", rule = "is a cone with apex (W, ⟦Dᵏ⟧) whose restrictions to the ends" },
+  { proof = "where the boundary of a cell is a pair of parallel *terms* over the earlier entries", rule = "whose boundaries are parallel terms over the earlier ones" },
 ]
 
 # ---- The full image (chapter 6 §6.8) ----
 
 [[rule]]
 name = "full"
-read = "db5b6880874b"
+read = "847768fa039b"
 proof = "notes/reviews/full-by-image-check-2026-12-23.md"
 proves = "Img(g) is the full sub-object on the objects of G."
 where = ["Img(g) := μ( X over L;"]
@@ -297,18 +297,17 @@ conditions = [
 # ---- Multimaps and gaps (chapter 8) ----
 
 [[rule]]
-name = "SLOT-coh"
-read = "4d25237a7215"
-proof = "notes/slot-coherence.md"
-proves = "**Status of §2.3.** It is stated here, with the corrected condition"
+name = "planar trees"
+read = "5c32b174b3f5"
+proof = "notes/one-pasting-rule.md"
+proves = "**Proposition 1.**"
+where = ["**Planar pasting contexts.** Multimaps have no coherence rule of their own."]
 conditions = [
-  { proof = "A = (s →_B u) is a cell type of dimension ≥ 2 over Π.", rule = "Π a planar pasting context,  A a cell type s ⇒ t of dimension ≥ 2 over Π" },
-  { proof = "must form, desuspended once, a **pasting context** in that hom", rule = "They are contracted first (§4)." },
-  { proof = "the two lowest maps of A have equal forests after collapsing, and every class and every object of Π occurs in both", rule = "The condition then asks for equal forests, with every node and every object on both sides" },
-  { proof = "Only spine nodes may carry directed cells.", rule = "one may sit only at a vertex with no input of the composite to its right" },
-  { proof = "Π must also be **linear**: each node and each wire is used once, that is, the object variables on the forest's edges are distinct", rule = "in a linear context" },
-  { proof = "A node with its cells is one vertex", rule = "a vertex being a hom's multimaps with all the cells between them" },
-  { proof = "No other head is allowed.", rule = "The type is built only from variables, list objects, slot actions, `coh` and (SLOT-coh)." },
+  { proof = "its edges are object variables, x : ⋆;", rule = "its edges are object variables" },
+  { proof = "whose other cells all stand in one gap g_v", rule = "whose other cells all stand in one gap g_v" },
+  { proof = "When the shapes stand next to each other, with g objects before them, their tensor is one shape and τ_T is a **cell in gap g**", rule = "When the shapes stand together after g objects in w(T), τ_T is a cell in gap g" },
+  { proof = "and s and t each use every variable of T", rule = "each side using every variable" },
+  { proof = "Subtrees without cells are composed into their vertex first.", rule = "they follow from the one-input rule by currying" },
 ]
 
 [[rule]]
@@ -327,11 +326,11 @@ none = "It holds for all A and W."
 
 [[rule]]
 name = "identities at every gap"
-read = "861569aa3f35"
+read = "2644fd134cee"
 proof = "notes/reviews/derived-rules-without-marks-check-2026-12-23.md"
 proves = "**D2. The identity at a gap.**"
-where = ["So the identity 1_a of a multimap a, and |c|, are terms in every gap"]
-none = "It is about any multimap, and it is joined to a term built from the unit row."
+where = ["so 1_a, |c|, and composites of arrows exist in every gap"]
+none = "It is about any multimap: the coherence case over the tree with the one vertex a (spec §8.1)."
 
 [[rule]]
 name = "source"
@@ -466,8 +465,18 @@ proves = "(CORE-cons) and (CORE-η) are mono."
 none = "It is an instance of (CORE-cons), at the cell ε."
 
 [[rule]]
+name = "higher"
+read = "37eafa46391a"
+proof = "notes/brep-without-higher-cells.md"
+proves = "Then there is v : u → u′ with R v ≡ θ."
+conditions = [
+  { proof = "A *k-cell of cones* from c to c′ is a cone with apex (W, ⟦Dᵏ⟧) and with the given ends.", rule = "is a cone with apex (W, ⟦Dᵏ⟧) whose restrictions to the ends" },
+  { proof = "let u, u′ be parallel (k−1)-cells of 𝒦(W, L)", rule = "Let u, u′ be parallel (k−1)-cells of maps W → ∀Δ.Φ, k ≥ 1." },
+]
+
+[[rule]]
 name = "closure of trunc n"
-read = "ab5029338933"
+read = "911556a1edd4"
 proof = "spec/09-ordinary-math.md"
 proves = "(T-lim)    every object vertex of γ has trunc n"
 where = ["(T-fill), (T-inv), (T-ctr), (TRUNC-intro)"]
@@ -477,7 +486,7 @@ conditions = [
 
 [[rule]]
 name = "INIT-lax"
-read = "448a2520ca2d"
+read = "902548b6c955"
 proof = "notes/marked-init.md"
 proves = "**Theorem L [proved here, sketch;"
 where = ["**The directed universal property of μΔ.**"]

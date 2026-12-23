@@ -9,6 +9,7 @@
 | The rule: one gluing operation, read at the type of the gluing cell | §1 | the statement handed to the spec |
 | Encode–decode: homs out of a family of sources are a fibration with the free property | §2 | checked |
 | Homs of an object glued from a graph are an initial model | §3 | checked |
+| Lemma S: a stage of an initial model over ℕ is the initial model of its own entries | §3.1 | argument level, unchecked |
 | ΩS¹ ≃ ℤ, as groups | §4.1 | checked |
 | Free groups, paths, suspensions, pasting diagrams are n-categories, free categories on graphs | §§4.2–4.5, 4.8 | checked |
 | Coproducts are disjoint; ℕ, ℤ, Bool are sets; 0 ≠ 1 | §§4.6–4.7 | checked |
@@ -77,6 +78,41 @@ The pullbacks of F_V to P are fibrations over P, because they are pulled back fr
 - H is an ordinary initial model with a sort over a base, which the kernel has. The entry r must be read as R ×_{a′} X → R ×_{b′} X over R, an equivalence: a label `inv` needs an invertible base part (sheet §6), and b′ is not one (check H1).
 - The product P ×_a X appears, and not P ⊗ X, because F_V is constant along the cells of P.
 
+
+### 3.1 Initial models in stages over ℕ
+
+*2026-12-23, "Review the checker's new features", at the coordinator's request. Argument level, unchecked. It fills the step "from recursion alone" in §4.10 (gap Q-2 of `reviews/u1-and-effective-quotients-check-2026-12-23.md`) and in `wanted-rows-derivations.md` §5. Recursion gives maps out of the whole initial model. It does not by itself give a universal property of one stage, which is what those steps use.*
+
+**Stratified signatures.** Let Δ be a positive context whose sorts all lie over ℕ, either directly or over sorts that do (T over X over ℕ, or over A × ℕ). Each entry has a **stage**, a term n + c in its context n : ℕ, with c a constant ≥ 0. Its target lies at that stage, and every sort occurring in its sources lies at a stage ≤ it. Sources at the entry's own stage are allowed, such as an evaluation T_n × F → E_n. Write μ := μΔ, μ_m for its fibre over m, and μ_{<k} for its restriction to the stages below k.
+
+For k : ℕ, let **Δ_k[μ_{<k}]** be the positive context whose sorts are the stage-k sorts and whose entries are the entries of Δ at stage k. Each occurrence of a sort at a stage below k is replaced by the corresponding fixed object of μ, and each entry below k by μ's.
+
+> **Lemma S.** In every context k : ℕ, the stage μ_k, with μ's entries at stage k, is the initial model of Δ_k[μ_{<k}].
+
+*Proof.*
+1. *Splitting.* Order on ℕ is decidable, so ℕ ≃ ℕ_{<k} ⊔ {k} ⊔ ℕ_{>k}.
+   - Over a coproduct of bases a sort is the coproduct of its restrictions (§4.11).
+   - A source, being a limit of sorts at stages ≤ its entry's, restricts with it.
+   - So a model of Δ can be given piece by piece: carriers on each piece, and each entry by its restriction to the piece that contains its stage.
+2. *Glued models.* For a model M of Δ_k[μ_{<k}], let μ_{<k} ∪ M ∪ t be the following model.
+   - Its carriers are μ below k, M at k, and the base model t_Δ above k. t_Δ is the terminal model (spec §9.3), so it has fibres ⊤ over the bases.
+   - Entries at stages above k land in t_Δ, which receives any source.
+   - Entries at stage k are M's.
+   - Entries at stages below k are μ's, which is possible because their sources lie below k.
+   - So this is a model of Δ. The labels hold, because they hold in μ, in M and in t_Δ.
+3. *Existence.*
+   - Initiality gives h : μ → μ_{<k} ∪ M ∪ t.
+   - The projection π : μ → μ_{<k} ∪ t is the identity below k and ! from k on. It is a model map.
+   - The composite of h with the map μ_{<k} ∪ M ∪ t → μ_{<k} ∪ t that is the identity below k and ! from k on is also a model map.
+   - By uniqueness this composite is π. So h below k is joined to the identity by an invertible cell of model maps.
+   - Transporting along that cell, h at k is a model map μ_k → M of Δ_k[μ_{<k}].
+4. *Uniqueness.* A model map u : μ_k → M of Δ_k[μ_{<k}] extends to the model map 1 ∪ u ∪ ! of Δ, because its cells at entries above k lie in the terminal model. So u is h at k. Cells between model maps are handled the same way, one level up. Every step is stable under substitution, so the statement holds in every context. ∎
+
+**How it is used.**
+- Δ_k[μ_{<k}] is a finite positive context over fixed objects, with no recursion in k. So the stage is computed by exhibiting a model with the universal property, usually glued by (DESC), and Lemma S identifies it with μ_k. At k = 0 there is nothing below.
+- When an entry has a source at its own stage (an evaluation T_k × F → E_k), the stage-k sorts are computed **together**. A candidate for E_k is only a candidate together with its evaluation map, and the universal property to check is the joint one (`reviews/baut-classifier-check-2026-12-23.md`, B-1).
+- *Why stratified.* An entry whose target lies below one of its sources (for example from stage n + 1 into stage n) breaks step 2: μ below k would then need data from M.
+- *Lambek's lemma* (the structure map of an initial model is invertible), with ℕ ≃ ⊤ ⊔ ℕ, gives the same description for signatures with point entries only, as in `wanted-rows-derivations.md` §1. Lemma S also covers the free families and the cell entries.
 
 ## 4. Consequences
 
@@ -168,8 +204,9 @@ All entries have a sort as target and sources that are limits, so this is an ord
 > **Claim, for every n.** (The locus is made in two stages: first the n with (a) and (b), then over it the n with (c), which is an Inv only once T_n is known to be monic.) (a) T_n → A × X_n is monic. (b) ρ : R(a, a′) → T_n(a, j a′) is an equivalence. (c) If T_n(a′, x), then R(a, a′) and T_n(a, x) imply each other.
 
 *Proof by induction on n.* The claim says that certain maps are equivalences or exist into a monic family, so it is a locus in ℕ as in 4.7. It is enough that it holds at 0 and passes from n to n + 1.
-- *n = 0.* From recursion alone, X₀ is A and T₀ is R. (c) is symmetry and transitivity.
-- *n + 1.* From recursion alone, X_{n+1} is the object glued from X_n and A along T_n, by g. T_{n+1} is the family over A × X_{n+1} freely generated by ρ, i_T and the relation.
+- *n = 0.* By Lemma S (§3.1), X₀ is A and T₀ is R. (c) is symmetry and transitivity.
+- *Why recursion gives the stages.* Put M′₀ := (A, R), and let M′_{n+1} be the pushout with the free family over it, built from the stage M_n. M′ is a model by way of M′ → M. Recursion gives M → M′. The composite on M is the identity by initiality, and the other one because M → M′ is a morphism. So M ≃ M′. (It uses ℕ ≃ ⊤ ⊔ ℕ and §4.11. This answers point Q-2 of `reviews/u1-and-effective-quotients-check-2026-12-23.md`.)
+- *n + 1.* By Lemma S (§3.1) at k = n + 1, X_{n+1} is the object glued from X_n and A along T_n, by g. T_{n+1} is the family over A × X_{n+1} freely generated by ρ, i_T and the relation.
   1. Glue a family E over A × X_{n+1} from T_n(a, –) over X_n and R(a, –) over A. The glue over T_n is, at t in T_n(a′, x), the equivalence of propositions R(a, a′) ≃ T_n(a, x) of (c). This is (DESC-po).
   2. A map from E to any family F is a pair of maps out of T_n and R that agree over the glue. By (a) and (c) that is exactly a pair (i_T, ρ) with the relation. So E has the universal property of T_{n+1}, and T_{n+1} ≃ E.
   3. So T_{n+1} restricts to T_n on X_n and to R on A, along equivalences. This gives (b), and (a), since being a proposition holds on both pieces and so on all of X_{n+1}.
@@ -255,3 +292,4 @@ The remaining wanted results (recursion on ℕ, adjoints from universal arrows, 
 | A reading of §5 | "Review the checker's new features" (reading `universality-new-kernel.md` §1, the same argument) |
 | H5 and H7 in `collage-equivalence-new-kernel.md`; the collage as total space at → and (coll) | "Extend classifiers and fibration colimits" |
 | Does (COLL′) give (gen)? Nothing needs it | recorded only |
+| An independent reading of Lemma S (§3.1) | "Check kernel derivations and research answers" (owner of this note) |

@@ -77,7 +77,7 @@ If a use turns up, the statement to derive is the case p = q = 1: into an (∞,1
 *2026-12-23, argument level, unchecked.*
 
 **1. The binder of BREP (its §4.1).** *Revised 2026-12-23.* I had agreed to drop it, with two reasons that do not count: that its β is hard to prove sound, and that no listed result uses it at an open term. The first is a reason for having a rule. The question is taken up again in §2.3. What the search found stays useful:
-- In the present spec, β at an open term is used to build the operations and data of μΔ, and to type a model morphism: the terms s inside a signature have to be natural in the model (`sheet-section-6-two-forms.md`). With (nat) of §2.3 that cell is given for every s, and a signature needs no condition on the terms inside it.
+- In the present spec, β at an open term is used to build the operations and data of μΔ, and to type a model morphism: the terms s inside a signature have to be natural in the model (`sheet-section-6-first-or-last.md`). With (nat) of §2.3 that cell is given for every s, and a signature needs no condition on the terms inside it.
 - Uniqueness in every dimension needs no rule for cells (Prop. B.1, step 5 of `binder-representability.md`; `brep-without-higher-cells.md` §2 for limits).
 
 **2. One coherence rule (its §4.2). Agreed that it is one rule. The pattern may not be restricted to a plain pasting context.**
@@ -114,19 +114,58 @@ From `rules-from-wanted-results.md` §§6.2, 6.3, with one repair. Σ is a signa
 (form)     U : ⋆,   υ : Σ[U]
 (lift)     σ : Σ[A]                       ⟹   [σ] : υ → σ  (first)    [σ] : σ → υ  (last)
 (unit)     [υ] ≡ 1
-(nat)      Γ, Σ ⊢ c : S ▸ T,  h : σ → τ   ⟹   nat_c(h) : c[σ] ; T(h) ≡ S(h) ; c[τ],    and one level up for cells
-(nat-β)    nat_c([υ])  ≡  the cell that (unit) gives
+(nat)      Γ, Σ ⊢ c : S ▸ T,  h : σ → τ   ⟹   nat_c(h) : c[σ] ; T(h) ≡ S(h) ; c[τ],    and for cells c of every dimension, relative to their ends
+(nat-β)    nat_c(1_σ)  ≡  the coherence cell  c[σ] ; T(1) ≡ S(1) ; c[σ],                 σ any structure, and for cells c of every dimension
 ```
-- *First:* targets are `lim`. This is the initial model. *Last:* sources are linear. With targets over Γ this is the limit, and with X in the targets it is a coinductive object.
-- Uniqueness follows from (nat) at c := [X] and (unit).
-- (nat) does not depend on the direction. It speaks about any signature whose entries are covariant in X.
+- *Linear* sources in X are X itself, S ⊗ K, K ⊗ S, K × S, S ×_G K over a groupoid G, |S| and |S|_k, for S linear and K over Γ. |W| is needed for the core, which is the last structure of (W, e : |W| → Y). It is linear because |–| is a left adjoint.
+- *Covariant* expressions are built from objects over Γ and carriers by the clauses for `lim` and for linear expressions. A map acts on them.
+- The two conditions are mirror images. *First:* targets are `lim`, sources covariant. *Last:* sources are linear, targets covariant. The covariant expressions are needed for (nat) in any case, so this adds no class. With `lim` targets only, one would get the same polynomial examples in another form: the conatural numbers, X → ⊤ ⊔ X, are also a : X → {zero, succ} with b : X ×_A E → X. What would be lost are targets that are not polynomial, such as finite sets of elements of X, as in transition systems with finite branching. There is no condition on the terms inside Σ, which may use opaque definitions.
+- *First* is the initial model. *Last* is the following. With targets over Γ this is the limit, and with X in the targets it is a coinductive object.
+- Uniqueness follows from (nat) at c := [X] and (unit), at every level (Lemma U below).
+- The premise of (nat) is over exactly Γ, Σ. A further variable whose type mentions X, such as p : ⊤ → X or f : X → A, is not allowed: the statement could not be formed, or would be false.
+- **(nat) and (nat-β) are stated for every signature whose sources and targets are covariant expressions,** also for one that has no first or last structure. The lemma below uses this, for a signature with an entry A → X. Theorem R proves it in this generality.
 
-**Why (nat-β) is needed.** Without it canonicity fails, and not only its proof. Take the circle, Σ := (X, x : ⊤ → X, w : x ≡ x), with first structure U.
-- nat_x([υ]), compared with (unit), is a closed loop at the base point of U.
-- In the standard reading it is trivial. There is a second reading: U is a group, so its loop w moves every map into U along itself, by a cell e that is natural. Replace nat_c(h) by nat_c(h) followed by c[υ] ; e ; [τ]. The other clauses still hold, and now the loop is w.
-- So no rule says which power of w it is, and it is joined to none.
+**Why (nat-β) is needed, at every structure.** Without it canonicity fails, and not only its proof. An earlier version of this section asked for it only at h = [υ]. That is too weak ("Find what was smuggled into the kernel", `rules-from-wanted-results.md` §6.2):
+- Take Σ := (X, E : 1_X ≡ 1_X). Its first structure is ∅, so a clause at [υ] says nothing about terms with a source S(X).
+- There is a second reading of (nat): nat_c(h) moved along S(E_τ) ; c[τ]. All other clauses hold.
+- For the circle with its rotation, the cell for c = 1_X and h = 1 is then the loop of the circle at the base point, where the first reading gives the trivial one. No rule says which it is.
+- The clause at every 1_σ excludes the second reading. The version at [υ] follows from it, by moving along [υ] ≡ 1.
 
-This is the same defect that (coh-β) repairs for the coherence rule, and the repair is the same: say what the new cell is at an identity. With (nat-β) every nat_c(h) is determined. Two candidates differ by a loop over the signature of a morphism. That loop is itself natural, so it comes from its value at the first such structure. There h is [υ], and the loop is trivial. In particular nat at an entry d of Σ is h_d. *The binder does not have this defect,* since its Λ_Δ c is a new term and not c[υ].
+This is the same defect that (coh-β) repairs for the coherence rule, and the repair is the same: say what the new cell is at an identity. The binder needs such a clause too. It is (C3) of `binder-representability.md` §2, that the cone cell along an identity is the identity.
+
+> **Lemma [argued; read by "Prove SUB's binder laws", no fault found].** (nat-β) determines nat_c(h) for every signature Σ, every S and T, and every h.
+
+*Proof.* Add the second candidate as a second former nat′. Then δ := nat′⁻¹ ; nat is a term, and (nat) applies to it. δ(h) is a loop at S(h) ; c[τ], a map S(A) → T(B), for h : (A, σ) → (B, τ).
+1. Put A and σ into the context. Over it, let Σ_σ be the signature with carrier B and entries τ : Σ[B], h : A → B, and the cells h_d. Then δ is a cell over Σ_σ. Its source S(A) is over the context, and its target is T(B).
+2. (A, σ, 1_σ) is a structure of Σ_σ, and h is a morphism from it to (B, τ, h). At the entry h this is 1 ; h ≡ h. At an entry h_d it is that 1_σ composed with h is h, which is a coherence.
+3. (nat) one level up, for δ along this morphism, says that δ(h) is δ(1_σ) ; T(h), up to the squares of its ends. By (nat-β) δ(1_σ) is trivial. A trivial loop moved along cells is trivial. ∎
+
+- This is the Yoneda argument: a morphism out of σ is reached from 1_σ. No first or last structure is used, so it holds for both directions alike, and there is no condition on S and T beyond that maps act on them. It includes the source |X| and the target ⊤ ⊔ X, which the proof in `rules-from-wanted-results.md` leaves out.
+- It uses (nat) for Σ_σ, which has the entry h : A → X and cells between maps S(A) → T(X). So (nat) must be stated for every covariant signature, and not only for those that have a first or last structure.
+- For a cell c the argument is the same, one dimension up each time. So (nat-β) is needed at cells of every dimension. If it stopped at dimension n − 2, a second reading with an n-cell loop E : 1_X ≡ … on the sphere would come back at c of dimension n − 1 (`canonicity-new-kernel-assembled.md` §10.3).
+- In particular nat at an entry d of Σ is h_d.
+
+**Composites.** nat_c(f ; h) is the composite of nat_c(f) and nat_c(h). Fix f : ρ → σ and σ in the context, and vary h : σ → τ as in the lemma. The two cells differ by a loop, and at h = 1_σ it is trivial by (nat-β). So it is trivial at every h.
+
+**Uniqueness at every level.** This needs no structure on [⟦Sⁿ⟧, A].
+
+> **Lemma U [argued, unchecked].** Morphisms υ → σ (first), or σ → υ (last), with cells of type ≡ between them, form a contractible object: there is one, any two are joined by a cell, any two such cells with the same ends are joined, and so on.
+
+*Proof.* Say the direction is *first*.
+1. (nat) at the terms that make up [–], with (unit), gives for each morphism h a cell k(h) : h ≡ [σ] of morphisms.
+2. Let ℓ : h ≡ h′ be a cell of morphisms. We want W(ℓ) : ℓ ≡ k(h) ; k(h′)⁻¹. It is there for h′ = h and ℓ = 1, by a coherence with k(h) for a variable. The rest is the following remark, for the list of entries (h′, ℓ).
+   - *The list is made of pairs (y, c : w ≡ y).* The map h′ goes with ℓ_X, and h′_d with ℓ_d. For d the term w is not h_d but h_d composed with coherences, so the list does not contract to (h, 1) itself. (Gap found and repaired by "Rewrite the kernel summary sheet".)
+   - *A statement P(y, c) that holds at one point of such a list holds at every point.* For one pair: from (y₀, c₀) to (w, refl) contract (y, c) with p : P(y, c) as a later variable, and use it at (y₀, c₀, p₀). From (w, refl) to any (y, c) contract once more. For a longer list, move the pairs one after the other from the first to the last. The later pairs are variables too, so they are moved along. Each stays a point of its own pair, and it does not matter which.
+3. Two cells ℓ, ℓ′ with the same ends are joined by W(ℓ) ; W(ℓ′)⁻¹. For the next level use the remark for (ℓ′, m : ℓ ≡ ℓ′), with W in place of k. And so on. ∎
+
+This is the usual argument that a type with a centre and a contraction is contractible at every level. It is about cells of type ≡. A directed cell between maps out of U is a map into [⟦D¹⟧, A] or out of ⟦D¹⟧ ⊗ U, and the lemma applies to the structure given there.
+
+**The type of a morphism is computed by a total program** (premise P2 of `decidability-new-kernel.md`). T(h) at a limit T needs, for each term u inside T, a cell that moves the ends along h. This cell is nat_u(h), one instance of the rule with u displayed. It is not built by recursion on u, so opaque definitions are no obstacle, and terms need no restriction. *It is not circular:*
+- For an entry d of Σ, the terms u inside its type are over the earlier part Σ_{<d}. So nat_u(h) uses h only as a morphism of Σ_{<d}, whose type comes earlier.
+- The type of nat_u(h) needs S′(h) and T′(h) for u : S′ → T′. S′ and T′ are entries' types in the cone of the limit T, so they are smaller than T. The terms inside them are treated in the same way.
+- So the program recurses on the pair (length of Σ, size of T), and stops.
+
+The coherence cell in (nat-β) is built with it: T(1) ≡ 1 at a limit T uses (nat-β) for the terms u inside T, which is an earlier instance.
 
 #### What naturality gives a user
 
@@ -142,7 +181,7 @@ Wanted, by the default to the most general version. The same rule gives them, as
 
 *Soundness.* I tried to break the argument of §6.3 there at entries that are cells, and did not. A cell r between terms S(X) → T(X) is a map S(X) ⊗ ⟦Dᵏ⟧ → T(X) with given ends. Its source is linear, so on a colimit of structures it is given by its values on the pieces, and the ends agree since the terms are natural. No limit of the targets is used. Conditions of this kind on accessible functors give accessible categories. So structures form a presentable category, and it has a last object.
 
-*No conflict with "no infinite towers".* An object of cells that are invertible by an infinite tower of data can now be formed. But no rule gives a cell of type ≡ from an element of it, since (eqv) asks for l and r of type ≡.
+*Invertibility by an infinite tower is never identified with ≡.* That rule would be false in the model ("Prove the whole kernel sound", PR 3019), and the sheet should say so.  An object of cells that are invertible by an infinite tower of data can now be formed. But no rule gives a cell of type ≡ from an element of it, since (eqv) asks for l and r of type ≡.
 
 #### Comparison
 
@@ -153,7 +192,7 @@ Wanted, by the default to the most general version. The same rule gives them, as
 | Every open term natural in models | yes | no | no | yes |
 | Operations on generalised elements are maps | not visibly | no | no | yes |
 | Coinductive objects | no | no | yes | yes |
-| Condition on terms inside a signature | none | yes | yes | none for the first structure. For the last one, to be checked |
+| Condition on terms inside a signature | none | yes | yes | none on terms, only on the types of entries |
 | Clauses | form, leg, cone, intro, β, uniqueness | universal structure, existence, uniqueness, each twice | form, lift, uniqueness | form, lift, unit, nat, nat-β |
 
 **Recommendation: (c) with (nat).** It contains the binder: ∀Δ.Φ is the limit Φ[U], and Λ c is c[υ]. It gives more, and it says separately two things that BREP says together: that universal objects exist, and that what is defined for a variable structure is natural. The second is what one expects of an internal language of ω-categories.
@@ -161,11 +200,13 @@ Wanted, by the default to the most general version. The same rule gives them, as
 **Is the direction a second rule in disguise?** It is one idea with two instances, and neither gives the other. Signature, structure, morphism and every clause are shared. Only the condition differs, and the two conditions are mirror images: targets preserve limits, or sources preserve colimits. The ambient has no duality that exchanges them, so the direction has to be chosen. (X, s : X → X) meets both conditions, and has the first structure ∅ and the last structure ⊤.
 
 **To be checked before anything changes in the spec**
-1. (nat) at the last structure. The graph of a morphism h is a span of structures for every covariant signature, so the argument of Theorem R should apply unchanged. Its author should read this.
-2. (nat-β): the second reading above, and that the clause determines every nat_c(h).
-3. The comparison with BREP in `rules-from-wanted-results.md` §6.2, with (nat-β) added.
-4. Existence of last structures, with entries that are cells.
-5. Canonicity with (nat), (nat-β) and last structures.
+1. (nat) at the last structure. **Read: it holds** (`reviews/first-or-last-structure-check-2026-12-23.md` §§1, 2), with last structures computed pointwise as the limit of a tower. The packages of Theorem R for descent, the full image, (full) and the one coherence rule are written.
+2. (nat-β): the lemma above. **Read twice: it holds,** at entries that are cells too, and the clause is sound (`reviews/first-or-last-structure-check-2026-12-23.md` §7).
+3. The comparison with BREP. **Read: the rule contains BREP, and BREP with (C3) gives it back** (`reviews/binder-and-one-rule-check-2026-12-23.md` §§3, 6.1). The same review found a second loss without (nat): the type of a morphism has no clause for an opaque definition inside a signature.
+4. Existence of last structures, with entries that are cells. **Read for `lim` targets: it holds** (same review, §§2, 4). By colimits of structures it also holds for other targets, such as ⊤ ⊔ X, whose last structure is the conatural numbers, in presentable models (`reviews/binder-and-one-rule-check-2026-12-23.md` §6.2).
+5. Lemma U and "Composites" above.
+6. Whether an object of cells with inverses all the way up, formed as a last structure, clashes with (eqv), where the depth is finite. The argument above says no. Owner: "Prove the whole kernel sound".
+7. Canonicity with (nat), (nat-β) and last structures. **Argued: it holds, in both directions** (`canonicity-new-kernel-assembled.md` §10). Being read by "Prove the whole kernel sound".
 
 **The four comparisons** (§7 there). I take both reductions. A product is the tensor with its mixed cells inverted, for lists of any length, and (A1) and (C1′) are lengths 0 and 2. Img and Core are inverse to each other, which is (img) and (gen).
 

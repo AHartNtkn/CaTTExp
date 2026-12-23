@@ -117,7 +117,7 @@ Lemma entry_source q (E : Ctx K) A : entry_ok st eqK mm false q E A = true -> fr
 Proof.
   unfold entry_ok, cshape_of. intros h. destruct A as [|B u v|B u v]; [now left| |]; right.
   all: destruct (tower _) as [[[ds S] T]|] eqn:t; [|discriminate h].
-  all: assert (ok : exists k, at_carrier q E S k) by (destruct ds; [exact (op_src _ _ _ _ h)|destruct (upright _); [exact (ends_src _ _ _ _ h)|discriminate h]]).
+  all: assert (ok : exists k, at_carrier q E S k) by (destruct ds; [exact (op_src _ _ _ _ h)|destruct (upright _); [exact (op_src _ _ _ _ (proj2 (proj1 (andb_true_iff _ _) h)))|discriminate h]]).
   all: destruct ok as (k & ok'); eexists _, _, k; split; [exact (tower_base _ _ _ _ t)|exact ok'].
 Qed.
 Lemma sig_entries q (E : Ctx K) : signature st eqK mm false q E = true -> forall j A, q <= j -> lookup E j = Some A -> from_carrier q E A.

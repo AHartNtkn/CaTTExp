@@ -360,10 +360,22 @@ Proof.
   - destruct (list_parts st same mm q E Sr) as [ps|] eqn:lp; [|discriminate]. rewrite (r_classify_none _ _ _ _ lp c1), (r_list_parts _ _ _ _ lp).
     destruct (classify st same mm q E Tg) as [p2|] eqn:c2; [|discriminate]. now rewrite (r_classify _ _ _ _ c2).
 Qed.
+Lemma r_all_eqv i ds : all_eqv (r_levels i ds) = all_eqv ds.
+Proof.
+  assert (g : forall l : list (bool * Tm K * Tm K), all_eqv l = forallb negb (map (fun '(d, _, _) => d) l))
+    by (intros l; unfold all_eqv; induction l as [|[[d u] v] l IH]; [reflexivity|]; cbn [map forallb]; now rewrite IH).
+  now rewrite !g, r_levels_dirs.
+Qed.
+Lemma r_cell_source_ok q E ds Sr : cell_source_ok st same mm q E ds Sr = true -> cell_source_ok st same mm q (mC E) (r_levels 0 ds) (mt Sr) = true.
+Proof.
+  unfold cell_source_ok. destruct (classify st same mm q E Sr) as [p1|] eqn:c1; [now rewrite (r_classify _ _ _ _ c1)|].
+  intros a. destruct (classify st same mm q (mC E) (mt Sr)); [reflexivity|]. now rewrite r_all_eqv.
+Qed.
 Lemma r_entry_ok first q E A : Structures.entry_ok st same mm first q E A = true -> Structures.entry_ok st same mm first q (mC E) (mT A) = true.
 Proof.
   unfold Structures.entry_ok. destruct (cshape_of A) as [sh|] eqn:e; [|discriminate]. rewrite (r_cshape_of _ _ e).
-  destruct sh as [|Sr Tg|ds Sr Tg]; cbn [r_cshape]; [reflexivity|apply r_op_ends_ok|apply r_ends_ok].
+  destruct sh as [|Sr Tg|ds Sr Tg]; cbn [r_cshape]; [reflexivity|apply r_op_ends_ok|].
+  rewrite !andb_true_iff. intros [h1 h2]. split; [now apply r_cell_source_ok|now apply r_op_ends_ok].
 Qed.
 Theorem r_signature first q E : signature st same mm first q E = true -> signature st same mm first q (mC E) = true.
 Proof.
@@ -373,7 +385,8 @@ Qed.
 Lemma r_covariant_entry q E A : covariant_entry st same mm true q E A = true -> covariant_entry st same mm true q (mC E) (mT A) = true.
 Proof.
   unfold covariant_entry. destruct (cshape_of A) as [sh|] eqn:e; [|discriminate]. rewrite (r_cshape_of _ _ e).
-  destruct sh as [|Sr Tg|ds Sr Tg]; cbn [r_cshape]; [reflexivity|apply r_op_covariant_ends|apply r_covariant_ends].
+  destruct sh as [|Sr Tg|ds Sr Tg]; cbn [r_cshape]; [reflexivity|apply r_op_covariant_ends|].
+  rewrite !andb_true_iff. intros [h1 h2]. split; [now apply r_cell_source_ok|now apply r_op_covariant_ends].
 Qed.
 Theorem r_any_signature q E : any_signature st same mm true q E = true -> any_signature st same mm true q (mC E) = true.
 Proof.

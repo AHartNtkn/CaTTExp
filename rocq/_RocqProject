@@ -203,3 +203,6 @@ Core/CellsTyped.v
 Core/Side.v
 Core/Reference.v
 Core/Examples.v
+Core/Fibration.v
+Core/FibrationTyped.v
+Core/FibrationExamples.v

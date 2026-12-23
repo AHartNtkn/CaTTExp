@@ -66,6 +66,7 @@ For n = 0 the map M → N₀ is the identity. For the step, Contr says that Xₙ
 ## 5. For the kernel
 
 - *Truncated families.* Proposition 4 gives a construction. A fibrant structure X with X₀ k-truncated comes with the sequence of monads Mₙ. For n = k + 2 the family Xₙ is contractible, so it is an Mₙ-algebra. Lemma 3 then goes down from n to n − 1, until n = 0. This is a recursion over ℕ, with k a variable. It chooses no simplices one dimension at a time, which was the difficulty in the draft. No universe is needed, as the monads Mₙ are part of the given data.
+- *Done since for truncated families:* [`opetopic-types-in-the-kernel.md`](opetopic-types-in-the-kernel.md), unread.
 - *What it needs:* Lemma 3 in the kernel, for a form of "polynomial monad" that the kernel has. For Corollary 2 the monads are Id and its slices.
 - *Without truncation* Lemma 6 needs that a space is the limit of its Postnikov tower. The kernel does not have this ([`whitehead-and-cells.md`](whitehead-and-cells.md)). So there it is a hypothesis on X₀. Whether the theorem holds without it is open. An idea: a fibrant structure on X₀ is a map to the operad of endomorphisms of X₀ from an operad P(M) that is glued from cells and does not depend on X₀. Then P(M) → M can be tested in spaces, where it is an equivalence by the theorem.
 

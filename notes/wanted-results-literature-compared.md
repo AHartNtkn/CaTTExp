@@ -11,9 +11,9 @@
 | Status | Number | Rows |
 |---|---|---|
 | **Derived, and read by someone else** | 101 | A1, A2, A3, A4, A5, A6, A7, A8, A10, A13, A14, A17, A18, A19, A20, A21, A22, A23, B1, B2, B3, B4, B6, B7, B9, B10, B11, B14, B15, B21, B26, B27, B29, B30, B31, B32, B33, C2, C3, C4, C5, C7, C8, C21, C22, D1, D2, D3, D4, D5, D6, D7, D8, D9, D10, D11, D15, D17, D18, D20, D21, D22, D24, D26, D27, D28, D34, E3, E6, E7, E10, E11, E12, E13, E15, E22, F1, F2, F3, F6, F7, F8, F9, F13, F15, F19, G1, G2, G3, G5, G7, G8, G10, G11, G14, G15, G16, H2, H4, H5, H6 |
-| **Derived, unread** | 19 | A9, A11, A12, A15, B5, B12, B13, B17, B20, B22, D12, D29, D31, E5, E8, E14, E16, E18, F4 |
+| **Derived, unread** | 20 | A9, A11, A12, A15, B5, B12, B13, B17, B20, B22, D12, D29, D31, E5, E8, E14, E16, E18, F4, H3 |
 | **Sketched only** | 41 | A16, A24, B8, B16, B18, B19, B28, C1, C10, C11, C12, C13, C14, C16, C20, C23, D13, D16, D23, E1, E2, E4, E9, E17, E20, E21, F5, F10, F12, F14, F16, F20, G4, G6, G9, G12, G13, H1, H7, H9, H10 |
-| **Open** | 3 | D32, D33, H3 |
+| **Open** | 2 | D32, D33 |
 | **Not derivable** | 1 | F11 |
 | **Needs a universe** | 13 | B23, B24, B25, C6, C9, C15, C17, C18, C19, D14, D30, D35, E19 |
 | **Outside the language** | 5 | D19, D25, F17, F18, H8 |
@@ -28,7 +28,6 @@
 |---|---|---|
 | D32, iterated spans | the case n = 1 is derived (`objects-from-homs.md` §2.2). For n ≥ 2 iterate Theorem C of `segal-families-by-modules.md`, with homs that are ω-categories. Not written | "Extend classifiers and fibration colimits" |
 | D33, higher Morita categories | the same. The case n = 1 is `objects-from-homs.md` §2.3 | the same |
-| H3, opetopic structures | a Segal family from an opetopic one. It exists in spaces (`opetopic-structures-are-algebras.md`, unread); to be done in the kernel, for truncated families first | "Check the strict inner interchange proof" |
 
 **Rows counted by their main statement, with a part that is left:**
 
@@ -42,6 +41,7 @@
 | D20, G15, E10 | the statements about all computads, all presentations, or manifolds are outside |
 | E14, E15 | the comparison with the little cubes operad |
 | E22 | the form for stable ∞-categories |
+| H3 | the converse (an opetopic type from a category, as an inverse), and homs that are not truncated |
 
 ### 0.2 The sketched rows, and where each proof will be
 
@@ -439,7 +439,7 @@ All sources are objects over the context, so this is a first signature. For n-ca
 |---|---|---|---|
 | H1 | Structure identity principle: isomorphic structures satisfy the same statements | derivable | For one kind of structure at a time: induction along ≡, and descent for the family of structures |
 | H2 | Semisimplicial types, and Segal-type definitions of ∞-categories inside the theory | derivable | The definition is a family over the opposite of Δ (A23). A Segal family comes from exactly one object, and maps of such families are functors: Theorems C, D and E of `segal-families-by-modules.md`, read |
-| H3 | ∞-groupoids and ∞-categories as internal coinductive structures (opetopic types) | **unknown** | True in spaces. The definition is a last structure. Missing in the kernel: a Segal family from an opetopic one. In spaces it exists ([`opetopic-structures-are-algebras.md`](opetopic-structures-are-algebras.md), unread), by a recursion that could be done in the kernel for truncated families. After that, Theorem B of `objects-from-homs.md` gives the category |
+| H3 | ∞-groupoids and ∞-categories as internal coinductive structures (opetopic types) | derivable | [`opetopic-types-in-the-kernel.md`](opetopic-types-in-the-kernel.md), unread: the definition is a last structure, and a category-like opetopic type with truncated homs gives a Segal family, so a category. In spaces the two notions are equivalent ([`opetopic-structures-are-algebras.md`](opetopic-structures-are-algebras.md), unread). In the kernel the converse and homs that are not truncated are unknown |
 | H4 | Homotopy-coherent diagrams of any finite or infinite shape | derivable | Maps out of the free object on the shape. An infinite shape is a family of cells over ℕ |
 | H5 | Models of a theory in a category; categorical semantics of type theory (CwFs, comprehension categories) | derivable | As definitions, for a given category |
 | H6 | Comprehension bicategories: semantics of directed type theory | derivable | As definitions, in dimension 2 |

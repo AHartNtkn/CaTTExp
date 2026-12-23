@@ -236,6 +236,7 @@ Core/BrepNatural.v
 Core/StructureNames.v
 Core/Structures.v
 Core/StructuresExamples.v
+Core/StructuresSlowExamples.v
 Core/FirstExamples.v
 Core/CoinductiveExamples.v
 Core/CotensorsExamples.v

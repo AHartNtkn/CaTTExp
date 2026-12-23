@@ -404,7 +404,7 @@ Trunc_n(C : ⋆)  :=  ∀ u, v parallel cells into C of level ≥ n + 1.  ∃ f 
     - A ranges over cell types, mark judgments, comparison judgments and cylinders of these. It may mention ind at the variables.
     - Nothing reduces. At a certified entry there is no comp, and none is needed.
     - ind carries every mark of d. For `mix`, this rests on the mark being replete (`notes/kernel-soundness.md` §39.4).
-    - Side condition, relative to E_δ: no part of A that depends on δ′, c or q⃗ is a gap mark, or an object mark without its datum: `grpd_k`, `linv_p` or `trunc n` given only by its judgment. An object mark moves along a change through its datum, so without the datum it does not move. Opaque names are tracked by a flag in their interface, which records whether the body meets this condition. The condition is decidable and stable under substitution.
+    - Side condition, relative to E_δ: no part of A that depends on δ′, c or q⃗ is a gap mark. An object mark is its datum (§3.2), so it moves along a change as cells do. Opaque names are tracked by a flag in their interface, which records whether the body meets this condition. The condition is decidable and stable under substitution.
     - Certificates: a member is `plain e` or `inst j σ`, with e and the evidence in σ complete. ind is complete evidence, so `inst` never occurs under it. Finished fixE may occur anywhere, also in the cells of c (agrees with `notes/kernel-soundness.md` §39.6).
     - ind binds E_δ in A. Like the other binding formers, it may occur in the substitution of a coherence, and never in its context or type (chapter 1, §1.4).
     - Lax cylinders are excluded. The action of formers along `inv` cylinders ((E-act)) is a consequence, not a premise.

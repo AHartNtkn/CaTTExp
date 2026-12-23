@@ -25,7 +25,7 @@ The comparison cells β_σ, cone_h, ε_h, E_α and β_t are `inv`, and their inv
 |---|---|
 | Γ ⊢, Γ ⊢ A, Γ ⊢ t : A, Δ ⊢ σ : Γ | contexts, types, terms, substitutions |
 | Γ ⊢ps | Γ is a pasting context |
-| Γ ⊢ t m, Γ ⊢ D m | the cell t, or the object D, has the mark m |
+| Γ ⊢ t m | the cell t has the mark m |
 | Γ ⊢ t m by e | the same, by evidence e (m = `inv`, `ps`, a gap mark or a declared scheme) |
 | Γ ⊢ q : e ≈_c e′ | the evidence e and e′ correspond along the cylinder c (§4) |
 | Γ ⊢ t : (X₁, …, Xₙ ▸ Z) | t is a multimap (§8); a map X → Z is the case n = 1 |
@@ -152,7 +152,7 @@ mix:   ! | intro(e) | conj(θ; e_θ; m) | cut(m; s) | tgt(d_Z; d_P; d_Q)
 (CYL-ind)   Γ, E_a ⊢ A,   Γ ⊢ d : A[a, 1, refl],   Γ ⊢ (b, c, q) : E_a
             ⟹  ind(A; d; b, c, q) : A[b, c, q],   comp(A; d) : ind(A; d; a, 1, refl) → d,  inv
 ```
-- *What A may be:* a cell type, a mark judgment, a comparison, or a cylinder of these. No part of A that depends on b, c or q may be a gap mark, or an object mark without its datum (`grpd_k`, `linv_p` or `trunc n` given only by its judgment). An object mark moves along c through its datum, and a gap mark moves only by its own `conj`. An opaque definition (§5) records whether its body meets this condition.
+- *What A may be:* a cell type, a mark judgment, a comparison, or a cylinder of these. No part of A that depends on b, c or q may be a gap mark, because a gap mark moves only by its own `conj`. An object mark is its datum (above), so it moves along c as cells do. An opaque definition (§5) records whether its body meets this condition.
 - comp is a comparison over 1 when A is a judgment of evidence, and it is absent when A is a mark whose scheme is not compared. ind carries every mark that d has. Nothing reduces.
 - ind binds E_a in A. Like every binding former, it may occur in the substitution of a coherence, but not in its context or type (§2).
 
@@ -170,7 +170,7 @@ A user cannot add an assumption to the signature. Assumptions are context variab
 - its marks M_o, read by (opq-mark), each with neutral evidence, so that a projection of it is a new term;
 - one bit, whether its body meets the condition of (CYL-ind) on A (§4). It is read when o occurs in such an A with an argument that depends on b, c or q.
 
-Everything in the interface is checked against the body once, when o is defined, so a new body with the same interface leaves every use of o valid. M_o may not contain a gap mark, or an object mark without its datum. No rule of this sheet needs that limit. It is there because the surface converts inside the arguments of o.
+Everything in the interface is checked against the body once, when o is defined, so a new body with the same interface leaves every use of o valid. An object mark on the body's object is a datum, so it is exported as further opaque definitions and not in M_o. M_o may not contain a gap mark. No rule of this sheet needs that limit. It is there because the surface converts inside the arguments of o.
 
 The rules of o are (op) and
 ```
@@ -393,7 +393,7 @@ Coherence insertion, tactics and every other producer of kernel terms are untrus
 |---|---|---|
 | §§1–2: syntax, (coh) | yes | yes |
 | §4: marks `inv` and `ps`, without evidence | yes | yes |
-| §4: object marks | in a separate file | as a judgment, without building the data |
+| §4: object marks as data | no: a separate file decides them by a judgment | no: decided by a judgment, without building the data |
 | §4: evidence, schemes, certificates | the data and some forms, not used by the table | no |
 | §4: (CYL-ind) | at cell types | no |
 | §5: opaque definitions | yes | yes |

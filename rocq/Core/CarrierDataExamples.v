@@ -46,6 +46,19 @@ Example trunc_1_ok : last_ok (trunc_1 st_ X 1) = true. Proof. vm_compute. reflex
 Example trunc_m2_arrow : arrow_refused (trunc_m2 st_ X 1) = (true, false). Proof. vm_compute. reflexivity. Qed.
 Example trunc_0_arrow : arrow_refused (trunc_0 st_ X 1) = (true, false). Proof. vm_compute. reflexivity. Qed.
 Example trunc_1_arrow : arrow_refused (trunc_1 st_ X 1) = (true, false). Proof. vm_compute. reflexivity. Qed.
+(* Every k and n (S134): the generic definitions are the ones above at k = 1, 2 and
+   n = 0, 1, and give grpd_3 and trunc 2, which need cells of dimension 4 *)
+Example grpd_k_old : grpd_k st_ rl_ 0 X 1 = grpd1 st_ rl_ X 1 /\ grpd_k st_ rl_ 1 X 1 = grpd2. Proof. split; reflexivity. Qed.
+Example trunc_n_old : trunc_n st_ 0 X 1 = trunc_0 st_ X 1 /\ trunc_n st_ 1 X 1 = trunc_1 st_ X 1. Proof. split; reflexivity. Qed.
+Example c3_formed : checks X1 (Ck st_ 3 X) star = true. Proof. vm_compute. reflexivity. Qed.
+Example delta_2_typed : checks X1 (delta_n st_ 2 X) (arr star (Ck st_ 2 X) (Pj st_ 4 X)) = true. Proof. vm_compute. reflexivity. Qed.
+Example grpd3_ok : last_ok (grpd_k st_ rl_ 2 X 1) = true. Proof. vm_compute. reflexivity. Qed.
+Example grpd3_arrow : arrow_refused (grpd_k st_ rl_ 2 X 1) = (true, false). Proof. vm_compute. reflexivity. Qed.
+Example trunc2_ok : last_ok (trunc_n st_ 2 X 1) = true. Proof. vm_compute. reflexivity. Qed.
+Example trunc2_arrow : arrow_refused (trunc_n st_ 2 X 1) = (true, false). Proof. vm_compute. reflexivity. Qed.
+(* The grade is read back from the first entry *)
+Example grades_read : map (fun g => grade_of (hd star (datum st_ rl_ g X 1))) [g_grpd 0; g_grpd 2; g_trunc 0; g_trunc 1; g_trunc 2; g_trunc 4] =
+  map Some [g_grpd 0; g_grpd 2; g_trunc 0; g_trunc 1; g_trunc 2; g_trunc 4]. Proof. vm_compute. reflexivity. Qed.
 Lemma trunc_0_wf : ok_ctx name T (with_entries (trunc_0 st_ X 1)).
 Proof. assert (h : checks (with_entries (trunc_0 st_ X 1)) (var 2) (eqv (arr star (P2 st_ X) (P2 st_ X)) (comp (P2 st_ X) X (var 1) (P2 st_ X) (delta_0 st_ X)) (one (P2 st_ X))) = true) by (vm_compute; reflexivity).
   exact (fst (checks_sound _ _ 80 _ _ _ h)). Qed.

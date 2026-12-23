@@ -12,11 +12,16 @@
    the label mix(P|Q) = Inv(□_t) on m, which Core/Multimap.v does not have
    yet ("Settle chapter 8's multimap judgment"); until then every n other
    than 0 is refused. n = 1 is derivable and n ≥ 3 follows from n = 2
-   (notes/what-could-still-go.md §3a), so nothing else is to be added.
+   (notes/what-could-still-go.md §3a). The sheet states the rule for every n
+   on purpose; n = 0 and n = 2 are the cases that are assumed, and the others
+   are not planned as rows.
 
-   A former of the kernel's table (rocq/Core/Kernel.v, notes/port-scope.md
-   "What a former provides"): names with a sound equality, and rows over any
-   K given the injections of the heads it writes. *)
+   Built to the shape of a former of the kernel's table (rocq/Core/Kernel.v,
+   notes/port-scope.md "What a former provides"): names with a sound
+   equality, and rows over any K given the injections of the heads it writes.
+   It is not in Kernel.v yet: it writes multimap heads, which join the kernel
+   with PR 3577; (prod) joins after that. Until then it is checked in its own
+   table, ProductsExamples.v. *)
 From Stdlib Require Import Bool.Bool Lists.List.
 From CaTTExp Require Import Core.Syntax Core.Typing Core.Contract Core.Multimap Core.StructureNames Core.Structures.
 Import ListNotations.

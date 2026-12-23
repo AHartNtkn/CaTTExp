@@ -37,3 +37,7 @@ Proof. vm_compute. reflexivity. Qed.
 (* refused: other n, until mix(P|Q) is in *)
 Example other_n_refused : (typed empty (former (n_pr (pr_eqv 2)) d_nil sub_empty), typed empty (former (n_pr (pr_cell 1)) d_nil sub_empty)) = (None, None).
 Proof. vm_compute. reflexivity. Qed.
+(* refused: the flipped values. e at ⊤ ≡ I, ! the other way, and d with the wrong ends *)
+Example flips_refused : (checks empty e0 (eqv star Top I), checks empty bang (arr star Top I),
+  checks empty d0 (eqv (arr star I Top) bang (arrow_of n_rule star I Top e0))) = (false, false, false).
+Proof. vm_compute. reflexivity. Qed.

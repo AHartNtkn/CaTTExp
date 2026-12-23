@@ -84,7 +84,7 @@ This is a k-cube of E over c, the *free lift*. It costs one call to the point cl
   The cost is one free lift, four vertex lifts, four edge lifts and eight corrections.
 - **General k.** A j-face of Qₖ needs one D-lift at level 1 and corrections at levels 2, …, j + 1. So the number of calls is at most Σⱼ f_j(k) · (j + 1), where f_j(k) is the number of j-faces of Qₖ.
 
-*What still needs a reader:* the two paragraphs above, and §3.1.
+*Read:* §3.1 and the two paragraphs above, by `whitehead-evaluation-independent-reading-2026-12-23.md` (PR 4021). It could not break them. L-1 and L-2 are written in. Its T-1 to T-3 are gaps in the old face tower, and §3.1 removes them.
 
 ### 3.1 The clause in every dimension
 
@@ -101,13 +101,13 @@ This is a k-cube of E over c, the *free lift*. It costs one call to the point cl
    - Lift v along g to u, with δ : g(u) ≡ v.
    - The pair (r(u), ℓ) and the composite identification g′(r u) ≡ s(g u) ≡ s(v) ≡ g′(ℓ) (by δ and h) form a point of the target of D g′. Lift it to get ε : r(u) ≡ ℓ, with a 2-cell ω between g′(ε) and that composite.
    - Then (δ, ε, ω) is an identification γ(u) ≡ (v, ℓ, h) in the pullback.
-   - *n ≥ 1.* D commutes with pullbacks, so Dⁿ γ is the gap map of the square of the Dⁿ's. ∎
+   - *n ≥ 1.* D commutes with pullbacks, so Dⁿ γ is the gap map of the square of the Dⁿ's. Precisely, it is that gap map up to a comparison built from pullback cells. The comparison is a kernel term and costs no σ call (L-1 of `whitehead-evaluation-independent-reading-2026-12-23.md`). ∎
 5. *Pullbacks.* The map between pullbacks of two cospans of ω-liftable maps h₁ → h₀ ← h₂ is ω-liftable, with N = N(h₁, n) + N(h₂, n) + N(h₀, n + 1). This is the same argument as 4: lift the two points separately, then join their images by a lift along D h₀.
 
 **The base.** Let C^D_k(g) be g on the groupoids of maps out of the globe ⟦D_k⟧, and let C^∂_k(g) be g on the groupoids of maps out of ∂D_k.
 - *(lifting).* Dⁿ(C_k f) ≃ gap_n(C_k f) is liftable by σ_{k,n}, so C_k f is ω-liftable with N = 1.
 - *(detection).* C_k(f) ≃ Core(Aᵏ f), and Core commutes with D. So Dⁿ C_k f ≃ Core(Dⁿ Aᵏ f), and Dⁿ Aᵏ f ≼ f by composite squares, whose comparison inverses are kernel terms built from κ_A and κ_D. Then 2 applies over the cover, so N = 1.
-- *Globes.* ⟦D_k⟧ is a retract of Q_k, by Prop. 5 of `cubes-in-place-of-disks.md`. So C^D_k f is a retract of C_k f and is ω-liftable by 3, with N = 1.
+- *Globes.* ⟦D_k⟧ is a retract of Q_k, by Prop. 5 of `cubes-in-place-of-disks.md`. So C^D_k f is a retract of C_k f and is ω-liftable by 3, with N = 1. The retraction holds only up to ≡, which is enough for 3. The section and the retraction are closed terms, built by recursion on the numeral k (L-2 of the independent reading).
 - *Boundaries.* ∂D₀ = ∅, so C^∂_0 f is the identity of ⊤. ∂D_{k+1} is two copies of D_k glued along ∂D_k, so C^∂_{k+1} f is the map of pullbacks of C^D_k f → C^∂_k f ← C^D_k f. By 5 and induction, it is ω-liftable, with
   ```
   N^∂(0, n) = 0,      N^∂(k+1, n) = 2 + N^∂(k, n+1),      so  N^∂(k, n) = 2k.

@@ -39,7 +39,7 @@ A missing or ill-typed entry makes the rule's premise fail. Nothing is searched 
 
 The surface argument (Proposition C, (G), Lemma T and (Red)) uses only three properties of the fillers:
 - **(F1) One filler per head.** The same head gets the same filler at every occurrence.
-- **(F2) Shape.** Every entry satisfies (LF), inside one hom, and (N′) of `reviews/desc-cocone-route-check-2026-12-22.md` §4.5. Across an object the form is forced by the type (§11 of `conservativity-reduction.md`, (U)).
+- **(F2) Shape.** Every entry satisfies (LF), inside one hom, and (N′) of `reviews/desc-cocone-route-check-2026-12-22.md` §4.5. Across an object, each interchanger stands as late as possible, by the position rule (LF-χ) of spec §5.4.2 (PR 2474).
 - **(F3) Substitution stability.**
 
 With displayed fillers:

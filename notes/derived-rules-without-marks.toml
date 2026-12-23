@@ -1,0 +1,226 @@
+# The derived rules of derived-rules.toml in the kernel without marks (ledger S101, E32).
+#
+# Checked by: python3 tools/check_derived_rules.py --without-marks
+# It translates the uses in derived-rules.toml to the proposed kernel, and fails on
+#   - a derived entry without a status here, or a status for an unknown entry;
+#   - a rule that is derived in the present kernel and is listed as a rule here
+#     (a removed rule that comes back);
+#   - a use that is neither a rule of the proposed kernel nor derived in it;
+#   - a cycle, and a quoted text that is no longer in its file.
+# The proofs are in derived-rules-without-marks.md. When the spec changes, move the
+# new uses to derived-rules.toml and delete this file and the option.
+
+# The entries that carry over with the dictionary only.
+same = [
+  "×-out",
+  "unit row",
+  "marked evaluation",
+  "shape-pair row",
+  "SLOT-coh⊗",
+  "GRPD-intro",
+  "use_k (last gap)",
+  "Lemma A1 (use_1 at every gap)",
+  "source",
+  "GRPD-intro-rel",
+  "certificate for groupoidal bases, Y → ⊤ included",
+  "tr-cc",
+  "tr-ps",
+  "tr-nat",
+  "tr-comp",
+  "tr-map",
+  "CORE-cons",
+  "CORE-η",
+  "CORE-uni",
+  "homs of a suspension",
+  "CORE-tail (last gap)",
+  "CORE-grpd",
+  "CORE-tail",
+  "source (groupoid on the left)",
+  "Lemma GM",
+  "Det, Det° (with Lemmas D⁺, D⁻)",
+  "DJ-uni",
+  "DJ-sec",
+  "pushouts in Fib(C)",
+  "descent for all maps",
+  "DESC-cc",
+  "use_k (every gap)",
+  "Theorem C and C°",
+  "target",
+  "O-init-g at k = 1",
+  "coproducts are universal (U-⊔)",
+  "k-cores T_k",
+  "O-colim",
+  "O-init-g",
+  "Lemma V",
+  "T-init",
+  "T-hom-pt",
+  "O-pd",
+  "DESC-tr",
+]
+
+# Rules of the present sheet that stay, with an element of Inv for `inv`.
+kept = [
+  "DESC₀", "DESC_{k+1}", "DESC-univ", "FIB-tr", "tr-mark", "tr-lift", "G-abs",
+  "FULL-uni", "FULL-lift", "BREP-intro", "BREP-β", "BREP-mark", "higher", "SLOT-coh", "coh",
+]
+
+# New rules: name = words of kernel-without-marks.md, or { in = FILE, quote = "..." }.
+[new]
+"ind" = "(ind)    Γ, b : B, c : a ≡_B b ⊢ A"
+"path" = "(path)   t : a → b,   w a witness for t"
+"A1" = "the maps of (A1), (C1′)"
+"C1′" = "the maps of (A1), (C1′)"
+"CONN" = "□ of the two connections, (CONN)"
+"pr" = "pr(q) : Π(q ; ι)"
+"fib" = { in = "notes/kernel-without-marks-rules.md", quote = "> **(fib)** A certificate 𝒞 is a finite set of templates j" }
+
+# What replaces a rule of the present kernel in the uses. An empty list: nothing is
+# left to use, because the premise is the statement.
+[replace]
+"LIFT-inv" = ["path"]
+"COH-inv" = ["path"]
+"S-intro" = ["path"]
+"CYL-ind" = ["ind"]
+"S-proj" = ["data_of_Inv"]
+"DES-inv" = ["Inv_inverse"]
+"OP-inv" = ["Inv_comp"]
+"INV-fac" = ["Inv_factor"]
+"conj" = ["S-conj"]
+"MIX-intro" = []
+"closure" = ["Lemma M"]
+"FULL-mark" = ["pr"]
+"FIB-coind" = ["fib"]
+
+# Lemmas that replace rules, with what they use.
+[[lemma]]
+name = "data_of_Inv"
+proof = "notes/kernel-without-marks.md"
+states = "`Inv_of_data`, `data_of_Inv`"
+uses = ["ind", "path"]
+
+[[lemma]]
+name = "Inv_inverse"
+proof = "notes/kernel-without-marks.md"
+states = "| 3.5 | An inverse is invertible |"
+uses = ["ind", "path", "data_of_Inv", "S-conj"]
+
+[[lemma]]
+name = "Inv_factor"
+proof = "notes/kernel-without-marks.md"
+states = "| 3.7 | An operation applied to an invertible cell is invertible, if it is at the identity |"
+uses = ["ind", "path", "S-conj"]
+
+[[lemma]]
+name = "Inv_comp"
+proof = "notes/kernel-without-marks.md"
+states = "| 3.6 | A composite of invertible cells is invertible |"
+uses = ["ind", "path", "Inv_factor", "S-conj"]
+
+[[lemma]]
+name = "Lemma G"
+proof = "notes/derived-rules-without-marks.md"
+states = "> **Lemma G (gap transport).**"
+uses = ["ind"]
+
+# Entries whose proof or statement changes. `drop` and `add` change the translated uses.
+[[restate]]
+name = "S-conj (one cell)"
+proof = "notes/kernel-without-marks.md"
+states = "| 3.8 | t ≡ t′ carries Inv(t) to Inv(t′) |"
+drop = ["CYL-ind"]
+add = ["ind"]
+
+[[restate]]
+name = "S-conj"
+proof = "notes/derived-rules-without-marks.md"
+states = "| N 3.8 at Inv(t) or Inv(□_t); (ind) at a fibration type |"
+add = ["ind"]
+
+[[restate]]
+name = "CYL-ind on telescopes"
+proof = "notes/ind-without-marks.md"
+states = "What is left is the two-entry step, which is `ext_based`, starting from `point_based`."
+drop = ["CYL-ind", "S-proj", "OP-inv"]
+add = ["ind"]
+
+[[restate]]
+name = "Lemma M"
+proof = "notes/derived-rules-without-marks.md"
+states = "> **Lemma M′.** Let t : (A, W ▸ Z) with an element of Inv(□_t)."
+drop = ["MIX-intro", "×-out", "LIFT-inv"]
+add = ["BREP-β"]
+
+[[restate]]
+name = "a′"
+proof = "notes/derived-rules-without-marks.md"
+states = "goes through with Lemma G in place of (CEN)"
+drop = ["CEN"]
+add = ["Lemma G"]
+
+[[restate]]
+name = "independence of evidence (EI)"
+proof = "notes/derived-rules-without-marks.md"
+states = "One use of (ind) at the entry \"a map together with an element of Cocart\""
+drop = ["FIB-coind", "OP-inv", "DES-inv"]
+add = ["ind"]
+
+[[restate]]
+name = "base-change certificate"
+proof = "notes/derived-rules-without-marks.md"
+states = "It concerns the base-change certificate, commas, limits, composites, full sub-objects, Π_K"
+add = ["ind", "Inv_comp", "Inv_inverse"]
+
+[[restate]]
+name = "k-core-inputs Lemma 1 (commas of two maps)"
+proof = "notes/derived-rules-without-marks.md"
+states = "It concerns the base-change certificate, commas, limits, composites, full sub-objects, Π_K"
+add = ["ind", "Inv_comp", "Inv_inverse"]
+
+[[restate]]
+name = "k-core-inputs Lemmas 3-5 (limits, composites, full sub-objects)"
+proof = "notes/derived-rules-without-marks.md"
+states = "It concerns the base-change certificate, commas, limits, composites, full sub-objects, Π_K"
+add = ["ind", "Inv_comp", "Inv_inverse"]
+
+[[restate]]
+name = "DJ-cocart_L"
+proof = "notes/derived-rules-without-marks.md"
+states = "It concerns the base-change certificate, commas, limits, composites, full sub-objects, Π_K"
+add = ["ind", "Inv_comp", "Inv_inverse"]
+
+[[restate]]
+name = "closure of dist and cc"
+proof = "notes/derived-rules-without-marks.md"
+states = "and part 8.2 (base change) of the closure of `dist`"
+add = ["ind"]
+
+[[restate]]
+name = "transport"
+proof = "notes/derived-rules-without-marks.md"
+states = "**Lemma A** (a transport gives a fibration)."
+add = ["path"]
+
+[[restate]]
+name = "LOC-fib"
+proof = "notes/derived-rules-without-marks.md"
+states = "*Restates `localisation-from-descent.md`."
+add = ["path", "ind", "fib"]
+
+[[restate]]
+name = "EQ-pt"
+proof = "notes/derived-rules-without-marks.md"
+states = "*Restates `eq-pt-derivation.md`, Steps 1–6.*"
+drop = ["MIX-intro"]
+add = ["path", "fib"]
+
+[[restate]]
+name = "INV-pt"
+proof = "notes/derived-rules-without-marks.md"
+states = "(PS-fac), that is N Prop. 4.1, is not needed."
+drop = ["PS-fac"]
+
+# Entries with nothing left to prove.
+[[gone]]
+name = "CYL-ind on telescopes (gap marks)"
+proof = "notes/ind-without-marks.md"
+states = "four of its cases disappear, because an entry of type t ≡ u is an ordinary entry and a gap mark is one too"

@@ -263,6 +263,7 @@ Core/CarrierData.v
 Core/StructuresGrpd.v
 Core/Kernel.v
 Core/ShapeNatural.v
+Core/ProductsNatural.v
 Core/KernelCells.v
 Core/KernelContraction.v
 Core/KernelComposites.v

@@ -9,8 +9,10 @@
              [p, q, r][0] ≡ p,  [p, q, r][1] ≡ q,  [p, q, r][i] ≡ r
 
    The case j = 0 is (shape) at k = 1 with inputs beside it, Core/ShapeInputs.v
-   (sh_lift 1 a c, its cells sh_cell 1 a c e, and (unit), (unit-β)); nothing
-   is added for it here.
+   (sh_lift 1 a c, its cells sh_cell 1 a c e, and (unit), (unit-β)). Its rows
+   are here too, as ShapeInputs' rows at k = 1 under the names ar_zero b, so
+   that once (arrow) has every j, the rows of (shape) can leave the table
+   (sheet §11: (shape) at other k is derived).
 
    Here: the case j = 1. s, t : (X⃗, I, Y⃗ ▸ A); s[0], s[1] and s[i] are
    ShapeInputs' restrictions of s at the two points and at the arrow of I.
@@ -63,18 +65,21 @@ From Stdlib Require Import Arith.PeanoNat Bool.Bool Lists.List.
 From CaTTExp Require Import Core.Syntax Core.Typing Core.Cells Core.Contract Core.Brep Core.Multimap Core.StructureNames Core.Structures Core.ShapeInputs Core.InductionEvery.
 Import ListNotations.
 
-Inductive ar_name := ar_lift (a c : nat) | ar_cell (a c e : nat) | ar_unit (a c : nat) | ar_unit_beta (a c : nat).
+Inductive ar_name := ar_lift (a c : nat) | ar_cell (a c e : nat) | ar_unit (a c : nat) | ar_unit_beta (a c : nat) | ar_zero (b : sh_name).
 Definition ar_eqb x y := match x, y with
   | ar_lift a c, ar_lift a' c' | ar_unit a c, ar_unit a' c' | ar_unit_beta a c, ar_unit_beta a' c' => Nat.eqb a a' && Nat.eqb c c'
   | ar_cell a c e, ar_cell a' c' e' => Nat.eqb a a' && (Nat.eqb c c' && Nat.eqb e e')
+  | ar_zero b, ar_zero b' => sh_eqb b b'
   | _, _ => false end.
 Lemma ar_eqb_sound x y : ar_eqb x y = true -> x = y.
 Proof.
-  destruct x, y; cbn [ar_eqb]; try discriminate; rewrite ?andb_true_iff, ?Nat.eqb_eq;
+  destruct x, y; cbn [ar_eqb]; try discriminate; try (intros e; f_equal; exact (sh_eqb_sound _ _ e)); rewrite ?andb_true_iff, ?Nat.eqb_eq;
     first [intros (-> & ->) | intros (-> & -> & ->)]; reflexivity.
 Qed.
 Lemma ar_eqb_refl x : ar_eqb x x = true.
-Proof. destruct x; cbn [ar_eqb]; now rewrite ?Nat.eqb_refl. Qed.
+Proof. destruct x; cbn [ar_eqb]; [now rewrite ?Nat.eqb_refl..|apply sh_eqb_refl]. Qed.
+(* the dimension of the disk of a (shape) name *)
+Definition sh_k (b : sh_name) : nat := match b with sh_lift k _ _ | sh_cell k _ _ _ | sh_unit k _ _ | sh_unit_beta k _ _ => k end.
 
 Section Arrow.
 Context {K : Type} (self : ar_name -> K) (st : st_name -> K) (mm : mm_name -> K) (cell : coh_name -> K) (eqK : K -> K -> bool).
@@ -202,5 +207,7 @@ Definition ar_rows (b : ar_name) (ix : Data K) : option (row K) :=
         Some {| premises := [is_ty (ar_base a c) D; is_ty (unit_ctx a c D) C]; arity := extend (ar_ctx a c D) C1;
                 result := eqv C1 (former (self (ar_unit a c)) ix (sub_extend (lift_sub a c D) (var m))) (var m) |}
       else None
+  (* j = 0: the rows of (shape) at k = 1 (ShapeInputs.v), under the names of (arrow) *)
+  | ar_zero b, _ => if Nat.eqb (sh_k b) 1 then sh_rows st mm cell (fun n => self (ar_zero n)) b ix else None
   | _, _ => None end.
 End Arrow.

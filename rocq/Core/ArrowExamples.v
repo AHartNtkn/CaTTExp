@@ -133,3 +133,15 @@ Proof. vm_compute. reflexivity. Qed.
 (* refused: (unit) at a C that is not a type over the context *)
 Example unit_bad_C_refused : checks (extend (U 0) (C1 0)) (former (n_ar (ar_unit 0 0)) (d_ty (Sq 0 0) (d_ty (eqv star (var 11) (var 0)) d_nil)) (ids 11)) (eqv star (var 11) (var 0)) = false.
 Proof. vm_compute. reflexivity. Qed.
+
+(* j = 0: [p, q, r] : (X⃗, I, Y⃗ ▸ A) for r : p → q, the rows of (shape) at k = 1 under the names of (arrow) *)
+Definition z b := former (n_ar (ar_zero b)) d_nil (ids (len (alpha_ctx n_mm 1 1 1))).
+Definition z_lift := z (sh_lift 1 1 1).
+Example zero_lift_typed : checks (alpha_ctx n_mm 1 1 1) z_lift (fmap n_st n_mm 1 1 1) = true.
+Proof. vm_compute. reflexivity. Qed.
+Example zero_cells_typed : map (fun e => checks (alpha_ctx n_mm 1 1 1) (z (sh_cell 1 1 1 e))
+  (kappa_ty n_st n_mm n_rule 1 1 1 z_lift e (map (fun i => z (sh_cell 1 1 1 i)) (seq 0 e)))) [0; 1; 2] = [true; true; true].
+Proof. vm_compute. reflexivity. Qed.
+(* only k = 1: the disk D² is not the free arrow *)
+Example zero_other_k_refused : infer name T (check_premises name T 60) (alpha_ctx n_mm 2 1 1) (former (n_ar (ar_zero (sh_lift 2 1 1))) d_nil (ids (len (alpha_ctx n_mm 2 1 1)))) = None.
+Proof. vm_compute. reflexivity. Qed.

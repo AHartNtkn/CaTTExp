@@ -309,9 +309,10 @@ are listed by decreasing level, as for coherence rows.
 | `Subst.v` | substitution for every table, with no condition on its rows, and that the type of a typed term is a type |
 | `Cells.v` | refl, induction on ≡ with its computation cell, (path) with its comparison cell, as rows, and \|c\| defined by induction. (path) has the witnesses that the core has: inverse data, and a coherence in the coherence case |
 | `CellsTyped.v` | those rules in any context, with the usual premises |
-| `Side.v` | the pasting check and the Gray side condition, read through the pure syntax of `Syntax.v`, and that composites and units pass them in every dimension |
+| `Side.v` | the pasting check and the Gray side condition, read through the pure syntax of `Syntax.v`, and that composites and units pass them in every dimension. Nothing it depends on reads marks: the shapes of composition and identity are in `DesArity.v`, not `DesHeads.v` |
+| `Dag.v` | certificates for (coh): a certificate accepted by the pure-CaTT checker of `DagGray.v` is a derivation in every table with the side conditions of `Side.v` (`check_scheduled_gray_core`). No mark table is read |
 | `Reference.v` | a derivation in the table with only these rows gives a derivation in `Equiv/Rules.v` (`forget`), for any side conditions. The converse is rule by rule, in `CellsTyped.v`; it is not stated as a map of derivations |
-| `Examples.v` | the checker on accepted and refused terms |
+| `Examples.v` | the checker on accepted and refused terms, and a certificate for 1_f carried into a derivation |
 
 **Adding a former.** One file per family, `Core/<Family>.v`:
 

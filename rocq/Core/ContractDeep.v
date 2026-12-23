@@ -96,6 +96,31 @@ Lemma pdeep_refl B u : pty B = true -> ptm u = true -> ptm (refl_ cell B u) = tr
 Lemma pdeep_contraction chosen D G k l : pctx D = true -> contraction cell chosen D = Some (G, k, l) -> pctx G = true /\ psub k = true.
 Proof. intros mD c. destruct (pdeep_contract _ pdeep_refl _ _ _ _ _ mD c) as (h1 & h2 & _). now split. Qed.
 Lemma pdeep_coh D A s : pctx D = true -> pty A = true -> psub s = true -> ptm (coh_ cell D A s) = true. Proof. apply (pdeep_coherence _ pdeep_refl). Qed.
+(* A rule with more heads and a wider condition has the rows of the globular
+   rule at every deep index. *)
+Section Wider.
+Context (extra : K -> bool) (accept : Ctx K -> Ty K -> bool).
+Hypothesis wider : forall G A, pctx G = true -> pty A = true -> globular_accept G A = true -> accept G A = true.
+Lemma mixed_more : (forall t, mixed_tm cell same t = true -> mixed_tm_with cell same extra t = true) /\ (forall s, mixed_sub cell same s = true -> mixed_sub_with cell same extra s = true).
+Proof.
+  apply (syntax_ind K (fun _ => True) (fun t => mixed_tm cell same t = true -> mixed_tm_with cell same extra t = true) (fun s => mixed_sub cell same s = true -> mixed_sub_with cell same extra s = true));
+    cbn [mixed_tm mixed_sub mixed_tm_with mixed_sub_with]; intros; auto; parts; rewrite ?andb_true_iff, ?orb_true_iff; auto.
+Qed.
+Lemma mixed_more_ty A : mixed_ty cell same A = true -> mixed_ty_with cell same extra A = true.
+Proof. induction A; cbn [mixed_ty mixed_ty_with]; intros; auto; parts; rewrite ?andb_true_iff; repeat split; auto; now apply mixed_more. Qed.
+Lemma mixed_more_ctx G : mixed_ctx cell same G = true -> mixed_ctx_with cell same extra G = true.
+Proof. induction G; cbn [mixed_ctx mixed_ctx_with]; intros; auto; parts; rewrite ?andb_true_iff; auto using mixed_more_ty. Qed.
+Theorem wider_rows c ix r : coh_rows cell same c ix = Some r -> deep_index cell same c ix = true -> coh_rows_with cell same extra accept c ix = Some r.
+Proof.
+  destruct c as [|co|co]; [|intros e _; exact e..]. unfold coh_rows. cbn [coh_rows_with deep_index].
+  destruct ix as [|D [|? ?] [|? ? ?|A [|G0 [|? ?] [|? ? ?|A0 [|? ? ?|? ?|? ?|keep [|? ? ?|? ?|? ?|? ?]]|? ?|? ?]|? ?|? ?|? ?]|? ?|? ?]|? ?|? ?|? ?]; try discriminate.
+  destruct (contraction cell all D) as [[[G k] l]|]; [|discriminate]. cbn. intros e deep.
+  match type of e with (if ?b then _ else _) = _ => destruct b eqn:t; [|discriminate] end. rewrite <- e. parts.
+  match goal with |- (if ?b then _ else _) = _ => replace b with true; [reflexivity|symmetry] end.
+  repeat match goal with h : mixed_ctx_with _ _ _ _ = true |- _ => rewrite (mixed_none_ctx cell same) in h | h : mixed_ty_with _ _ _ _ = true |- _ => rewrite (mixed_none_ty cell same) in h end.
+  rewrite !andb_true_iff. repeat split; auto using mixed_more_ty, mixed_more_ctx.
+Qed.
+End Wider.
 (* cbn would open the mutual definition at a type that is not a constructor *)
 Lemma pdeep_extend G A : pctx (extend G A) = pctx G && pty A. Proof. reflexivity. Qed.
 Lemma pdeep_arr A t u : pty (arr A t u) = pty A && (ptm t && ptm u). Proof. reflexivity. Qed.

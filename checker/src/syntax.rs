@@ -215,6 +215,8 @@ pub enum Wit {
     Coh,
     Cmp,
     Data(TmId, TmId, TmId, TmId),
+    /// lift(i), i = (c, d) : Inv(θ) for the cell θ of a FULL lift
+    Lift(TmId, TmId),
 }
 
 /// S101: the motive of (ind): Γ, b : B, c : a ≡_B b ⊢ A. A is stored
@@ -679,6 +681,7 @@ impl Store {
                         self.map_tm(*c, depth, f, memo),
                         self.map_tm(*d, depth, f, memo),
                     ),
+                    Wit::Lift(c, d) => Wit::Lift(self.map_tm(*c, depth, f, memo), self.map_tm(*d, depth, f, memo)),
                     w => *w,
                 };
                 self.tm(Tm::Path(t2, w2, *o))

@@ -49,3 +49,18 @@ fail "inverse data at the wrong side" (x y : *) (f : x -> y) (s s2 : y -> x)
     (l : comp(f, s2) == id(x)) (r : comp(f, s2) == id(x)) : x == y
   := path(f; s, s2, l, r)
 fail "a path is not an arrow" (x y : *) (c : x == y) : x -> y := c
+
+-- (path) with lift(i) and cmp, at FULL (as in vignette 45)
+let top := Lim{ | }
+let Fu (A : *) (e : A -> A) (th : id(A) -> e) := Full{ A ; x => whiskL(x, th) ; ^inv }
+check "lift(i): the lift of a ≡-cell's arrow" (W A : *) (e : A -> A) (th : id(A) -> e) (u v : W -> Fu(A, e, th))
+  (al : comp(u, iota(Fu(A, e, th))) -> comp(v, iota(Fu(A, e, th))))
+  (c : comp(u, iota(Fu(A, e, th))) == comp(v, iota(Fu(A, e, th)))) (d : abs(c) == al)
+  : u == v := path(lift(Fu(A, e, th); u; v; al); lift(c, d))
+fail "lift(i) needs i for the lifted cell" (W A : *) (e : A -> A) (th : id(A) -> e) (u v : W -> Fu(A, e, th))
+  (al be : comp(u, iota(Fu(A, e, th))) -> comp(v, iota(Fu(A, e, th))))
+  (c : comp(u, iota(Fu(A, e, th))) == comp(v, iota(Fu(A, e, th)))) (d : abs(c) == be)
+  : u == v := path(lift(Fu(A, e, th); u; v; al); lift(c, d))
+check "cmp: the lift's comparison" (W A : *) (e : A -> A) (th : id(A) -> e) (f : W -> Fu(A, e, th))
+  : whiskR(etaf(Fu(A, e, th); f), iota(Fu(A, e, th))) == eps(Fu(A, e, th); comp(f, iota(Fu(A, e, th))))
+  := path(liftE(Fu(A, e, th); uni(Fu(A, e, th); comp(f, iota(Fu(A, e, th)))); f; eps(Fu(A, e, th); comp(f, iota(Fu(A, e, th))))); cmp)

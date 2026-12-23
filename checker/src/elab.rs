@@ -822,6 +822,7 @@ impl Elab {
                     [Expr::Id(k, _)] if k == "coh" => Wit::Coh,
                     [Expr::Id(k, _)] if k == "cmp" => Wit::Cmp,
                     [a, b, c, d] => Wit::Data(self.expr(a)?, self.expr(b)?, self.expr(c)?, self.expr(d)?),
+                    [Expr::App(k, ig, _)] if k == "lift" && ig.len() == 1 && ig[0].len() == 2 => Wit::Lift(self.expr(&ig[0][0])?, self.expr(&ig[0][1])?),
                     _ => return Err(format!("{}: the witness is coh, cmp or s, s', l, r", n)),
                 };
                 let p = self.ck.st.tm(Tm::Path(t, w, n == "pathO"));
@@ -2070,6 +2071,10 @@ impl Elab {
                         Ok(())
                     }
                     (a, b) if a == b => Ok(()),
+                    (Wit::Lift(a1, b1), Wit::Lift(a2, b2)) => {
+                        self.match_tm(*a1, *a2, metas, sol)?;
+                        self.match_tm(*b1, *b2, metas, sol)
+                    }
                     _ => Err("cannot match two paths with different witnesses".into()),
                 }
             }

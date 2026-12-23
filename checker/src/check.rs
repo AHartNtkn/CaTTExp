@@ -495,6 +495,12 @@ impl Checker {
                 match w {
                     Wit::Coh => out.push_str("; coh"),
                     Wit::Cmp => out.push_str("; cmp"),
+                    Wit::Lift(c, e) => {
+                        out.push_str("; lift ");
+                        self.pp_into(c, out, depth + 1);
+                        out.push_str(", ");
+                        self.pp_into(e, out, depth + 1);
+                    }
                     Wit::Data(a, b, c, e) => {
                         out.push_str("; data ");
                         for (i, y) in [a, b, c, e].into_iter().enumerate() {
@@ -1620,6 +1626,26 @@ impl Checker {
             Wit::Cmp => {
                 if !self.eqv_cmp_cell(t) {
                     return Err(format!("path(cmp): {} is not a comparison cell", self.pp(t)));
+                }
+            }
+            Wit::Lift(c, d) => {
+                // (LIFT) with lift(i): t = lift(F; u; u′; θ), i = (c, d) : Inv(θ)
+                let th = match self.st.tmd(t).clone() {
+                    Tm::Cm(Cmp::Lift, args, _) => args[3],
+                    _ => return Err(format!("path(lift): {} is not a lift", self.pp(t))),
+                };
+                let tth = self.infer(th)?;
+                let (tb, x, y) = self.arr_parts(tth, "path(lift)")?;
+                let want_c = self.st.ty(Ty::Eqv(tb, x, y));
+                let tc = self.infer(c)?;
+                if tc != want_c {
+                    return Err(format!("path(lift): {} has type {}, expected {}", self.pp(c), self.pp_ty(tc), self.pp_ty(want_c)));
+                }
+                let ac = self.eqv_abs(c)?;
+                let want_d = self.st.ty(Ty::Eqv(tth, ac, th));
+                let td = self.infer(d)?;
+                if td != want_d {
+                    return Err(format!("path(lift): {} has type {}, expected {}", self.pp(d), self.pp_ty(td), self.pp_ty(want_d)));
                 }
             }
             Wit::Data(s1, s2, l, r) => {

@@ -47,7 +47,7 @@ pub fn children(st: &Store, t: TmId, out: &mut Vec<TmId>, tys: &mut Vec<TyId>) {
         Tm::MM(_, a) => out.extend(a.iter().copied()),
         Tm::Refl(a) => out.push(*a),
         Tm::EqInd(m, _, d, b, c) => { out.extend([m.a, *d, *b, *c]); }
-        Tm::Path(t, w, _) => { out.push(*t); if let Wit::Data(a, b, c, d) = w { out.extend([*a, *b, *c, *d]); } }
+        Tm::Path(t, w, _) => { out.push(*t); match w { Wit::Data(a, b, c, d) => out.extend([*a, *b, *c, *d]), Wit::Lift(c, d) => out.extend([*c, *d]), _ => {} } }
         Tm::Cm(_, a, b) => {
             out.extend(a.iter().copied());
             out.extend(b.iter().copied());

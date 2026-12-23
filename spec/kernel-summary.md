@@ -62,7 +62,6 @@ t ≡ u is the type of invertible cells from t to u. The rule for them is the co
 
 **Pattern.** (Θ, A₀), with A₀ a type of cells over Θ, is a pattern if Θ contracts along all its cells of type ≡ to a pasting context Θ₀, its types and A₀ are built from variables and coherences over patterns, and A₀ after contraction satisfies SC over Θ₀ (§2). For a type t ≡ u it has to be the coherence case.
 ```
-(coh)    (Θ, A₀) a pattern,   Γ ⊢ σ : Θ                                   ⟹  coh_{Θ, A₀}[σ] : A₀[σ]
 (coh′)   Δ contracts to Γ₀ by κ,   Δ ⊢ A a type of cells,
          (Θ, A₀) a pattern,   Γ₀ ⊢ ρ : Θ,   A[κ] = A₀[ρ],   Γ ⊢ σ : Δ     ⟹  coh_{Δ, A; Θ, A₀, ρ}[σ] : A[σ]
 (coh-β)  the same premises,   Γ ⊢ γ : Γ₀          ⟹  a cell  coh_{Δ, A; Θ, A₀, ρ}[κ][γ] ≡ coh_{Θ, A₀}[ρ][γ]
@@ -74,10 +73,10 @@ refl_a := coh at x ≡ x, over one generic cell x : B, at a : B
 Inv(t) := (c : a ≡ b, d : |c| ≡ t)             for t : a → b, with d over the arrow type a → b (ends fixed)
 ```
 **Entries that state an inverse.** An entry of a signature, a datum or a cone that says a map or cell t is invertible takes one of three forms: (i) an element of Inv(t); (ii) two one-sided inverses with one cell each, s with t ∘ s ≡ 1 and s′ with s′ ∘ t ≡ 1, as in (eqv); (iii) one inverse s with one cell, when t is already known to be monic, so that the section is unique (the `grpd_k` datum, whose d_C is monic by `collage-rule.md` §5, Proposition 3, step 2). Never one map s with both cells t ∘ s ≡ 1 and s ∘ t ≡ 1: that is not a property, and an initial model then gets a free cell that is not there in the intended object (`notes/reviews/linear-signatures-and-groupoid-clause-check-2026-12-23.md`, P3). The derived inverse c⁻¹ of (DES-inv) with its two cancellations is not an entry, so it is not affected.
-- (coh) without cells of type ≡ is the rule of §2, and it is (coh′) with Δ = Θ and A = A₀. (coh′) is for types that contain other formers. A[κ] and A₀[ρ] are equal as expressions. (coh-β) says that at identities the term is the pattern's.
+- (coh′) is the only coherence rule. For Δ = Θ, A = A₀, with nothing listed and ρ the identity, its term is written coh_{Θ, A₀}[σ] : A₀[σ], and this case is called (coh). If Θ has no cells of type ≡, it is the rule of §2. The coherences in a pattern are of this case. The general case is for types A that contain other formers. A[κ] and A₀[ρ] are equal as expressions. (coh-β) says that at identities the term is the pattern's.
 - **In SC,** a term of type ≡ and its arrow |c| have the value of an identity in 𝔉(Θ₀). A coherence over a context with cells of type ≡ has the value of its contraction.
 - **(eqv)** a and b are objects, arrows, or parallel multimaps, with t in the last gap. l and r have type ≡.
-- (coh′) does not occur inside a pattern. In a positive context (§6) it does not mention a sort.
+- Outside the case (coh), (coh′) does not occur inside a pattern. In a positive context (§6) it does not mention a sort.
 - No rule concludes a ≡ b from infinitely many cells.
 
 Induction along c : a ≡ b, inverses, composites, and closure of invertibility under every operation are derived (§11).
@@ -200,7 +199,7 @@ Img(g) := μ( X over L;  j : G → X over g;  d, d′ : (X × X) ×_{L×L} [⟦D
 (img)     L : ⋆,  G : ⋆ grpd_1,  g : G → L,  an element of Inv(G → G ×_{Core L} G)   ⟹   Inv( G → Core(Img g) )
 (gen)     B : ⋆                                                                    ⟹   Inv( Img(ι_B) → B )
 ```
-By initiality Img is left adjoint to Core, between monic families of objects and fully faithful maps. (img) says its unit is invertible and (gen) its counit, so together they say that Img and Core are inverse equivalences. The two are independent (`notes/reviews/full-by-image-check-2026-12-23.md` §5). A property of objects is given by its **locus**, a monic family: for a cell c, G := Core(L) ×_{C_k Z} C_{k−1}Z; for a map m between objects that depend on the point, the universal X over Core(L) with inverse data on both sides (ch. 6 §6.8).
+By initiality Img is left adjoint to Core, between monic families of objects and fully faithful maps. (img) says its unit is invertible and (gen) its counit, so together they say that Img and Core are inverse equivalences. Whether (img) follows from (gen) and the rest is open (`notes/reviews/img-derivability-2026-12-23.md`). A property of objects is given by its **locus**, a monic family: for a cell c, G := Core(L) ×_{C_k Z} C_{k−1}Z; for a map m between objects that depend on the point, the universal X over Core(L) with inverse data on both sides (ch. 6 §6.8).
 
 Derived (ch. 6 §6.8): (E′), f fully faithful with s : Core(B) → P and f s ≡ ι gives Inv(f), from (gen); (FULL-uni), maps into Img(g) from maps whose restriction to the core factors through G, from (E′); (FULL-lift), from d; (FULL-pr) over Core(W), from (CORE-uni) and (img); (INV-pt) over the core, a pseudo cell α with α ∘ ι_W invertible is invertible, from (E′). Wanted results: for (img), an object of a full sub-object has the property (an arrow mapped into Inv(Y) gets inverse data over the core); for (gen), (FULL-uni) and (CORE-uni) for a general W.
 

@@ -72,7 +72,7 @@ The author has since replaced (eq) by (gen): Inv(Img(ι_B) → B), with arity B 
 - **Sound.** (gen) holds in Cat_ω, in presheaf models with Core computed stagewise (so in the model of `without-fibration-types.md` §3), and also in ω-Cat over D¹. In the slice, a groupoid is a map to S that inverts every cell over an identity. So Core(S × I) has all four objects, and its image is all of S × I.
 
 **Are (img) and (gen) cases of one statement? Not as far as I can see. They are independent in at least one direction.**
-- (gen) does **not** give (img). The model over D¹ satisfies (gen), as just shown, and refutes (img) at G = ⊤ ⊔ ⊤ → I, by §1.
+- (gen) does **not** give (img). The model over D¹ satisfies (gen), as just shown, and refutes (img) at G = ⊤ ⊔ ⊤ → I, by §1. *Correction (2026-12-23, `img-derivability-2026-12-23.md` §4): this model is not known to satisfy the closed structure of chapter 8, so it does not show independence from the whole kernel. The question is open.*
 - (img) does not visibly give (gen). With (img) at G := Core(B), the map Img(ι_B) → B is fully faithful and an equivalence on cores. Concluding that it is an equivalence is (E′) itself. I have no model with (img) and without (gen).
 - A common generalization would have to say what Core(Img g) is for a g that is **not** monic: the image of G in Core(L). The kernel has no image factorization of groupoids to state that. So two operations stay.
 

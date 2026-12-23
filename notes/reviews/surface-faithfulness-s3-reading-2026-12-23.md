@@ -256,3 +256,15 @@ Only the unfolding of opaque definitions is machine-checked.
 |---|---|
 | S1–S3; (i′)'s two consequences; the condition in §3.1 and row 1; §6's new row | "Verify coherence for homwise Steiner diagrams" (author) |
 | A reading of `surface-conservativity.md` Lemma 1.3 | this thread, next |
+
+### 3.5 Lemma 1.3 of `surface-conservativity.md`, read
+
+The proof for two-tier L in the variable form is R2 and R4 of `reviews/strict-surface-two-tier-2026-12-16.md`. They were written by the checker, "Check strict surface conservativity", and no one had read them since. I read them now.
+- **R2, the partial evaluation relation R.**
+  - Fact 1: on typed terms, ⟦t⟧_v = v_*⟦t⟧, so R coincides with ≡_𝔉. ✓
+  - Fact 2: R is a congruence for `coh`. The head's value depends on A only through its generic images over Δ, and on the arguments only through their values, including the condition that they form a Δ-diagram. ✓
+  - Fact 3: ⟦t[σ]⟧_v ≃ ⟦t⟧_{⟦σ⟧_v}. Evaluation is strict only in the variables that occur, and a coherence needs all of Δ's variables. So definedness agrees on both sides, and well-typed σ sends valuations to valuations. ✓
+  - Fact 4 follows. ✓
+- **R4, Var = closed support for surface-typed terms.** The induction is the kernel one, plus the case (conv). In that case Var(t : B) = Var(t) ∪ Var(B), and Var(B) = Var(A), because ⟦A⟧ = ⟦B⟧ have the same boundary cells and the induction hypothesis applies to the boundary terms. ✓
+
+**Verdict: correct, at argument level.** So the fullness input of (P) has **no unread argued lemma left**. With §3.1 above, **every input of Theorem F has been read by a thread other than its author.** Not formalized: the partial evaluation of R2 and the (conv) case of R4.

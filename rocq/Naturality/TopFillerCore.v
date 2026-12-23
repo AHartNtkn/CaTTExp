@@ -14,9 +14,11 @@ Import ListNotations.
    - Q↑Y is then a pasting context, and the filler is one coherence, or an
      opposite of one (see [coherent]).
    - Inside t, a composite can have an argument that is selected together with
-     its source and target. For composites of two discs the filler is written
-     out: the whiskers p ∗ θ and θ ∗ q along every cut, and the vertical
-     composite.
+     its boundary. For composites of two discs the filler is written out: the
+     whiskers p ∗ θ and θ ∗ q along every cut with θ, its source and its target
+     selected; the vertical composite with everything from some dimension up
+     selected; and p ∗ θ along j with everything from dimension j up selected,
+     when θ is one dimension above p.
    Any other coherence and selection gives junk, which the kernel rejects at
    the type asked for. Nothing is proved about the family; the checker is run on
    what it gives (TopFillerTest.v). *)
@@ -91,6 +93,53 @@ Definition distribute_right j k (q : cell) (cs : list cell) : bool -> cell :=
   distribute G (stack_args cs ++ [to q; fst q])
     k (fun c => cc j c q) (fun c => cc j c (ctx_cell G (S l))) vars cs.
 
+(* Two squares u₁ ∗ m ⇛ s ∗ w₁ and u₂ ∗ t ⇛ m ∗ w₂ along k, each given as
+   (u, w, square), make (u₁ ∗ u₂) ∗ t ⇛ s ∗ (w₁ ∗ w₂), as a list to compose. *)
+Definition exchange k (one two : cell * cell * cell) (s m t : cell) : list cell :=
+  let '(u1, w1, sq1) := one in let '(u2, w2, sq2) := two in
+  let first := rewrite_at k 1 2 (sq2, [m; w2]) ([u1; u2; t], []) in
+  let both := rewrite_at k 0 2 (sq1, [s; w1]) first in
+  snd both ++ [stack_coh k (fst both) (along k) (grouped_at k 1 2)].
+
+(* A coherence S ⇛ T between groupings of a composite of (k+1)-cells along k is
+   natural in the cell at position pos, for φ : w ⇛ w′ there:
+   S(φ) ∗ coh(w′) ⇛ coh(w) ∗ T(φ) along k + 1. *)
+Fixpoint stack_ctx_at k pos n : Ctx K * list cell * cell * cell :=
+  match n with
+  | 0 => (disc k, [], no_cell, no_cell)
+  | S m =>
+      let '(G, cs, w', phi) := stack_ctx_at k pos m in
+      let e := len G in
+      let source := match m with 0 => 2 * k | S i => if i =? pos then e - 4 else e - 2 end in
+      let A := arr (sph k) (var source) (var e) in
+      let G := extend (extend G (sph k)) A in
+      if m =? pos then
+        let P := arr A (var (S e)) (var (e + 2)) in
+        (extend (extend G A) P, cs ++ [(var (S e), A)], (var (e + 2), A), (var (e + 3), P))
+      else (G, cs ++ [(var (S e), A)], w', phi)
+  end.
+Definition put pos (c : cell) (cs : list cell) := firstn pos cs ++ c :: skipn (S pos) cs.
+Definition natural k pos (S T : list cell -> cell) (cs : list cell) (w' phi : cell) : cell :=
+  let '(G, vs, v', psi) := stack_ctx_at k pos (length cs) in
+  let args := bd (base (hd no_cell cs)) ++ from (hd no_cell cs) ::
+    concat (map (fun '(i, c) => if i =? pos then [to c; fst c; fst w'; fst phi] else [to c; fst c])
+      (combine (seq 0 (length cs)) cs)) in
+  let source cs w' phi : cell := cc (Datatypes.S k) (S (put pos phi cs)) (stack_coh k (put pos w' cs) S T) in
+  let target cs phi := cc (Datatypes.S k) (stack_coh k cs S T) (T (put pos phi cs)) in
+  coherence G args (source vs v' psi) (target vs psi) (source cs w' phi) (target cs phi).
+
+(* The interchange of two (k+1)-cells p, q along j < k: q first, then p, to p
+   first, then q. *)
+Definition interchange j k (p q : cell) : cell :=
+  let G := glue (S k) (S k) j in
+  let l := len G in
+  let B := bd (snd q) in
+  let source p q := cc k (cc j (from p, base p) q) (cc j p (to q, base q)) in
+  let target p q := cc k (cc j p (from q, base q)) (cc j (to p, base p) q) in
+  let vp := ctx_cell G (2 * S k) in let vq := ctx_cell G (l - 1) in
+  coherence G (bd (snd p) ++ [fst p; nth (2 * j + 1) B (var 0)] ++ skipn (2 * j + 2) B ++ [fst q])
+    (source vp vq) (target vp vq) (source p q) (target p q).
+
 Section Family.
 Context (Kf : filler (K:=K)).
 Variables (Q : Ctx K) (Y : Sel).
@@ -99,14 +148,22 @@ Let minus i := ctx_cell D (base_of Y i).
 Let plus i := ctx_cell D (base_of Y i + 1).
 Let up i := ctx_cell D (base_of Y i + 2).
 
-(* θ₁ ∗ θ₂ along k, for (k+1)-cells selected with their k-boundaries: the square
-   of θ₂, then the square of θ₁. *)
-Definition vertical k : cell :=
+(* θ₁ ∗ θ₂ along k, for (k+1)-cells selected with their boundary from
+   dimension m up, m ≤ k: the whiskers along m, …, k − 1 distribute over the
+   composite, then the square of θ₂, the square of θ₁, and back. *)
+Definition vertical m k : cell :=
+  let dims := seq m (k - m) in
+  let right i c := cc i c (up (2 * i + 1)) in
+  let left i c := cc i (up (2 * i)) c in
+  let all (f : nat -> cell -> cell) js c := fold_left (fun c i => f i c) js c in
   let one := 2 * k + 2 in let two := 2 * k + 4 in
-  let s := 2 * k in let m := 2 * k + 1 in let t := 2 * k + 3 in
-  let first := rewrite_at k 1 2 (up two, [up m; plus two]) ([minus one; minus two; up t], []) in
-  let both := rewrite_at k 0 2 (up one, [up s; plus one]) first in
-  along (S k) (snd both ++ [stack_coh k (fst both) (along k) (grouped_at k 1 2)]).
+  let s := up (2 * k) in let t := up (2 * k + 3) in
+  let part (f : nat -> cell -> cell) i (step : cell) := all f (seq (S i) (k - S i)) step in
+  let ends f v i := map (all f (seq m (i - m))) [v one; v two] in
+  along (S k) (map (fun i => cc k (part right i (distribute_right i k (up (2 * i + 1)) (ends right minus i) false)) t) dims
+  ++ exchange k (all right dims (minus one), all left dims (plus one), up one)
+       (all right dims (minus two), all left dims (plus two), up two) s (up (2 * k + 1)) t
+  ++ map (fun i => cc k s (part left i (distribute_left i k (up (2 * i)) (ends left plus i) true))) (rev dims)).
 
 (* p ∗ θ and θ ∗ q along j, for a (k+1)-cell θ selected with its k-boundary,
    j < k: the whiskered square of θ. *)
@@ -122,6 +179,36 @@ Definition whisker_right j k : cell :=
   along (S k) [distribute_right j k q [minus theta; up t] true; cc j (up theta) q;
                distribute_right j k q [up s; plus theta] false].
 
+(* p ∗ θ along j, for a (j+1)-cell p and a (j+2)-cell θ, everything from
+   dimension j up selected. With θ : b ⇛ b′ the ends contain the squares of p ∗ b and
+   p ∗ b′, which [exchange] gives as lists. The cell p⁻ ∗ θ⁻ moves through the
+   second list one entry at a time: each entry is natural in θ, except that
+   the square of b′ becomes the square of b by θ↑, and the square of p passes
+   θ by an interchange. *)
+Definition whisker_left_all j : cell :=
+  let k := S j in
+  let f := up (2 * j) in let g := up (2 * j + 1) in let h := up (2 * j + 3) in
+  let pp := 2 * j + 2 in let b := 2 * j + 4 in let b' := 2 * j + 5 in let th := 2 * j + 6 in
+  let low b := exchange j (minus pp, plus pp, up pp) (minus b, plus b, up b) f g h in
+  let p := minus pp in
+  let theta := cc j (minus th) h in let theta' := cc j g (plus th) in
+  let squares := [
+    natural j 1 (along j) (grouped_at j 1 2) [p; minus b; h] (minus b') (minus th);
+    along (S k) [distribute_left j k p [theta; up b'] true; cc j p (up th); distribute_left j k p [up b; theta'] false];
+    natural j 2 (grouped_at j 1 2) (along j) [p; g; plus b] (plus b') (plus th);
+    natural j 2 (along j) (grouped_at j 0 2) [p; g; plus b] (plus b') (plus th);
+    interchange j k (up pp) (plus th);
+    natural j 2 (grouped_at j 0 2) (along j) [f; plus pp; plus b] (plus b') (plus th);
+    natural j 2 (along j) (grouped_at j 1 2) [f; plus pp; plus b] (plus b') (plus th)] in
+  let u := plus th in let q := plus pp in
+  let passing := [cc j p theta; cc j p theta'; cc j (cc j p g) u; cc j (cc j p g) u;
+                  cc j (cc j f q) u; cc j (cc j f q) u; cc j f (cc j q u)] in
+  let start := cc j (cc j p (minus th)) h :: low b' in
+  let moved := fold_left (fun '(i, s) '(square, e) =>
+      (S i, rewrite_at k i 2 (square, [e; nth i passing no_cell]) s))
+    (combine squares (low b)) (0, (start, [])) in
+  along (S k) (stack_coh k start (grouped_at k 1 7) (along k) :: snd (snd moved)).
+
 (* The coherence is a composite of two discs. *)
 Definition same_sel (Z : Sel) := (length Y =? length Z) && forallb (fun p => Bool.eqb (fst p) (snd p)) (combine Y Z).
 Definition only (chosen : list nat) : Sel := map (fun i => existsb (Nat.eqb i) chosen) (seq 0 (len Q)).
@@ -129,13 +216,18 @@ Definition composite (B : Ty K) p q k := eqb_ctx K eqk Q (glue p q k) && eqb_ty 
 Definition by_shape (B : Ty K) : Tm K :=
   let k := dim K B - 1 in
   let l := len Q in
-  if composite B (S k) (S k) k && same_sel (only [2*k; 2*k+1; 2*k+2; 2*k+3; 2*k+4]) then fst (vertical k) else
+  match (if composite B (S k) (S k) k then find (fun m => same_sel (only (seq (2 * m) (l - 2 * m)))) (seq 0 (S k)) else None) with
+  | Some m => fst (vertical m k)
+  | None =>
+  if (1 <=? k) && composite B k (S k) (k - 1) && same_sel (only (seq (2 * (k - 1)) (l - 2 * (k - 1))))
+  then fst (whisker_left_all (k - 1)) else
   match find (fun j => composite B (S j) (S k) j && same_sel (only [l-3; l-2; l-1])) (seq 0 k) with
   | Some j => fst (whisker_left j k)
   | None => match find (fun j => composite B (S k) (S j) j && same_sel (only [2*k; 2*k+1; 2*k+2])) (seq 0 k) with
     | Some j => fst (whisker_right j k)
     | None => junk
     end
+  end
   end.
 End Family.
 

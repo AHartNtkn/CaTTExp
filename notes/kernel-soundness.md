@@ -2,6 +2,131 @@
 
 *Thread "Re-derive DJ and its consequences over L", 2026-12-22. It owns E11 (whole-kernel soundness), the DESC and INIT row, and C5⁺ (spec §8.5). Starting point: `limits-free-soundness.md` §3 (the existence table) and §§10.1, 12.3 (Proposition C′).*
 
+## The statement, for the kernel as it now stands (2026-12-23) [argument level; supersedes §0 and the table of §60 for the current rules]
+
+*By "Prove the whole kernel sound", at the coordinator's request. This section is the statement. §§0–61 below are the working record, kept because other notes cite them by number. A row of the record whose rule is gone is not part of the statement. The gone rules are BREP's binder, INIT as a separate rule, refl/ind/path, the witnesses, FULL, (G-abs), (GLB), (EQ-pt), (INV-pt), (SLOT-coh), (CEN), marks and their schemes, (FIB-tr), (LOC-fib), and DESC₀ and DESC_k.*
+
+### S.1 The kernel and the model
+
+**Kernel.** `spec/kernel-summary.md` §§1–9, with §6 replaced by the first-or-last rule (`sheet-section-6-first-or-last.md`, which waits only on the reading of the repaired morphism type).
+
+**Model C.** Loubaton's inductive (∞,ω)-categories (arXiv:2307.11931). The reading is as follows:
+- an object is an (∞,ω)-category and a map is a functor;
+- a cell between maps is a lax transformation, a map out of – ⊗ ⟦Dᵏ⟧ with the Gray tensor on the side the sheet gives;
+- t ≡ u is an invertible cell.
+
+**Facts about C that are used throughout.**
+- C is presentable (with Goldthorpe, arXiv:2307.00442) and cartesian closed.
+- C is Gray-biclosed, with the strict tensor on Steiner shapes (Campion, arXiv:2311.00205), and its unit is the point.
+- C is complete, and invertibility is decided at a finite level.
+- Straightening holds (Loubaton arXiv:2406.05425 Thm 4.1.4.2; Gepner–Heine arXiv:2608.02592).
+- The total dual D is a monoidal automorphism (S.3).
+
+> **Theorem S.** Every rule of the kernel has an interpretation in C under which it is sound, strictly compatible with substitution. In particular the kernel is consistent: there is no closed map ⊤ → ∅, for ∅ := μ(X).
+
+Strictness of substitution is by the strict-substitution model of §0 (Theorem L), unchanged. The same holds in the coinductive model D, for the rules marked D below. Canonicity is a separate theorem in the gluing Gl (`canonicity-new-kernel-assembled.md` §§1–11). Its inputs are K1, S105 (f), the gluing over C, and (B2), and it is read in `reviews/canonicity-first-last-structures-check-2026-12-23.md`.
+
+### S.2 Each rule, with its citation or proof
+
+| Sheet | Rule | Published | Ours, and its readers |
+|---|---|---|---|
+| §1 | structural rules, (op) | interpretation of a dependent theory in a category with families, by induction on derivations | the substitution lemma, as for CaTT (Benjamin–Finster–Mimram) |
+| §2, §4 | (coh′) over globular contexts without ≡-cells | BFM: CaTT is sound in weak ω-categories. Pasting diagrams are gaunt objects of C, free on Θ (Loubaton). Directed side condition: Campion's Gray tensor on strongly loop-free Steiner complexes | `pseudo-vs-gray.md` Thm 2; Lemma P_𝒞 (§10.14). Read |
+| §4 | (coh′) over contexts with ≡-cells, contracted | based path spaces are contractible, and families are invariant under paths | Lemmas V and W. **Two readers** |
+| §4 | (coh-β) | the same | **two readers** |
+| §4 | (eqv), (eqv°), two inverses | completeness of C. Bi-invertibility is a proposition (HoTT book Thm 4.3.2) | S3 of the s6 check. Read |
+| §4 | entry forms (i)–(iii) | (i), (ii): propositions. (iii): a monic has at most one section | the monicity of d_C (`collage-rule.md` §5, Prop. 3) and of δ_n. Read |
+| §5 | opaque definitions | none needed: interpreted by their body, and no rule reads it | — |
+| §6 | (form), (lift), (unit): **first** | structures with `lim` targets have limits computed on carriers, and the category is accessible (inserters and equifiers of accessible functors: Adámek–Rosický 2.72, HTT 5.4.6.6). Accessible and complete gives an initial object | INIT's row for linear signatures (`reviews/linear-signatures-and-groupoid-clause-check-2026-12-23.md` §2). Read |
+| §6 | (form), (lift), (unit): **last** | linear sources are left adjoints, so a structure is a coalgebra of a limit-preserving F. The last structure is lim(⊤ ← F⊤ ← F²⊤ ← …) (Adámek, dualised) | `reviews/first-or-last-structure-check-2026-12-23.md` §2. One reader. Needs: \|W\| admitted as linear (§4 there) |
+| §6 | (nat), (nat-β), at every dimension of the term, along 1-morphisms | an ∞-natural transformation has identity naturality cells at identities | Theorem R's argument: a morphism is a structure in C^{[1]} (`reviews/first-or-last-structure-check-2026-12-23.md` §1). The coslice lemma: **two readers**. Theorem R's packages for (full), the one coherence rule and the descent operations: argued, owner this thread |
+| §6 | (shape) | ⟦Θ⟧ is free on Θ, and C is Gray-biclosed | — |
+| §6 | limits, cotensors, commas, residuals, ⊗ as μ, colimits | completeness, cocompleteness, cartesian closure, Gray-biclosure | — |
+| §6 | \|W\| (first) and Core = ∀(e : \|W\| → Y) (last) | ∞-groupoids are reflective and coreflective in C | the groupoid clause is closure under colimits. Read |
+| §6 | Img(g), with d, d′ two one-sided inverses | the full image is the (L, R)-factorisation generated by W ⊗ ∂I → W ⊗ I, W in Θ, in presentable C | **two readers** |
+| §6 | (full), both directions, so (img) and (gen) | Loubaton's characterisation of equivalences as eso and fully faithful at every level. The core of the full image of a monic family is the family | Img's d gives full faithfulness at every level. **Two readers** |
+| §7 | Fib(X) as data | the algebras for the lax comma are the cocartesian fibrations, and their maps are the pseudo-morphisms (Gepner–Heine arXiv:2607.18418 Thm 4.5.6, Cor. 4.5.9, Prop. 3.2.12) | `cocart-as-comma-algebras.md`. Read twice |
+| §7 | (DESC-po) with its levels, for any two fibrations | straightening, and Fun(–, Cat) sends colimits to limits (Loubaton Cor. 4.1.2.17) | §61.2. Unread |
+| §7 | (DESC-lax) with its levels, for any two fibrations | Loubaton arXiv:2406.05425 Prop. 4.1.3.28 and Cor. 4.1.3.30, in the orientation checked | §61.2. Unread |
+| §7 | (DESC-po)ᶜᵒ, (DESC-lax)ᶜᵒ | the D-images of the two above (S.3) | S.3 |
+| §8 | planar trees in (coh′): operation case | Steiner's tensor of loop-free complexes. Campion's strict Gray tensor of shapes | — |
+| §8 | … coherence case without cells | composites along a tree in a monoidal ∞-category are contractible (*Higher Algebra* §2.1) | — |
+| §8 | … coherence case with cells | the ordinary rule | Prop. 1 and Lemma 2 of `one-pasting-rule.md`, with (higher) and (shape). (higher): `brep-without-higher-cells.md` §2, **unread** |
+| §8 | … c : x ≡ y between objects, contracted (spec ch. 3, PR 3097) | completeness of C | — |
+| §8 | (A1) | the unit of the Gray tensor is the point (Campion) | — |
+| §8 | (C1′) | A × W is the localisation of A ⊗ W at the mixed cells (Campion's cube density; `gray-cartesian-locality-classes` Thm 1.1) | §40, row 42. Read |
+| §9 | `trunc n` | none: it is a datum, and no rule | — |
+
+**In D.** The rows of §§1–6 and §8 transfer by the reflection Q, as in §§22 and 55–57. §7 holds in D by §61.3, which includes Q0′ and is unread.
+
+### S.3 The syntax is self-dual under the total dual
+
+*This answers the coordinator's question. It also corrects my Q1 (`reviews/canonicity-first-last-structures-check-2026-12-23.md` §4b), which said that the duality exchanges first and last structures. It does not.*
+
+**The duality.** Let D act on the syntax as follows:
+- it keeps object variables, maps and multimaps, with the order of inputs;
+- it reverses every cell type t →_A u, t ≡_B u at every dimension above maps: D(t →_A u) := D(u) →_{DA} D(t);
+- it reverses composites of cells and sends ⟦Θ⟧ to ⟦Θ°⟧ (so ⟦Dᵏ⟧ to ⟦Dᵏ⟧ with its ends exchanged);
+- it exchanges the comma p ↓ X with X ↓ p.
+
+Semantically it is X ↦ X°, the dual of (∞,ω)-categories that reverses cells of every dimension. It is **covariant on maps**, so it sends limits to limits and colimits to colimits. In particular it keeps first structures first and last structures last. My Q1 had D reverse the maps as well. That would be C ↦ C^op, which is not realised by any operation on C.
+
+> **Theorem (self-duality, argued).** For every rule of the kernel, the D-image of each instance is an instance of a rule of the kernel, or of a term derived from rules, and D is an involution. So the D-image of every derivation is a derivation.
+
+*Proof, rule by rule.*
+- *Semantic input.* (A ⊗ B)° ≅ A° ⊗ B°, with the order kept.
+  - For strict ω-categories this follows from Ara–Maltsiniotis (arXiv:1607.00668, the dualities of the Gray tensor). (A ⊗ B)^op ≅ B^op ⊗ A^op and (A ⊗ B)^co ≅ B^co ⊗ A^co, and the total dual is op ∘ co, so two swaps keep the order.
+  - For C it transfers through Campion's construction, which is generated by the strict tensor of Steiner shapes. *To confirm for C, as a citation.*
+  - Checked by hand on ⟦D¹⟧ ⊗ ⟦D¹⟧: (i, j) ↦ (1 − i, 1 − j) carries the dual square's 2-cell to the original one.
+- *(coh′), globular.* Pasting contexts are closed under the total dual. Maps are kept, so the wedge ΣΘ₁ ∨ … ∨ ΣΘₙ goes to ΣΘ₁° ∨ … ∨ ΣΘₙ° in the same order. 𝔉's homs go to ν(λΘ₁° ⊗ … ⊗ λΘⱼ°) ≅ (that hom)°. The coherence case of SC is symmetric. The operation case exchanges ∂⁻ and ∂⁺ together with the ends of the type. *The interchanger, checked:* D of (f◁β);(α▷g′) → (α▷g);(f′◁β) is (f′◁Dβ);(Dα▷g) → (Dα▷g′);(f◁Dβ). That is the same rule at Dα : f′ ⇒ f and Dβ : g′ ⇒ g. So directed coherences go to directed coherences, and the reverse interchanger stays refused.
+- *Contraction, (coh-β).* Contraction is allowed at either end of c, so it is closed under reversing c.
+- *(eqv).* For t between cells, l and r go to r-form and l-form at Dt: two separate inverses are symmetric under D. For t a map, only the ≡-cells l and r are reversed, which is a derived inverse.
+- *§6.* Covariant, `lim` and linear expressions are closed under D:
+  - A\C and C/A go to DA\DC and DC/DA;
+  - f ↓ g goes to Dg ↓ Df;
+  - ⊗ keeps its order;
+  - N ×_P S is allowed for fibrations of either variance, which D exchanges.
+
+  So D(μΣ) = μ(DΣ) and D(∀Σ) = ∀(DΣ). (nat) and (nat-β) are stated for directed cells of every dimension, so they are closed under D. Core, |W|, Img with d, d′, and (full) are all closed: Inv is self-dual, and [⟦D¹⟧, –] goes to itself with its ends exchanged.
+- *§7.* Fib goes to Fib⁻, (DESC-po) to (DESC-po)ᶜᵒ, and (DESC-lax) to (DESC-lax)ᶜᵒ. These are the two operations the sheet already assumes, and their arities are stated as these images.
+- *§8.* Trees, words and gaps are kept, and shapes go to their duals in the same gap. (A1) and (C1′) are closed: mix(A|W) is Inv of a Gray cell.
+- *§9.* δ_n goes to δ_n, with the identities reversed. ∎
+
+**What it gives.**
+- (DESC-po)ᶜᵒ and (DESC-lax)ᶜᵒ need no soundness argument of their own: their soundness is S.2's rows composed with D.
+- The sheet can state them in one sentence, "the kernel is closed under D", in place of two operations. *Recommendation:* keep them as operation symbols, because the checker needs their arities, and derive their soundness rows from D. That is how S.2 has it.
+- Every derived result has its dual for free. Examples: the cartesian half of encode–decode (H6); X ↓ p in place of p ↓ X; oplax-comma statements; and the dual readings of Img and the core.
+
+**Where the syntax is one-sided: the mirror.** The other two dualities that are compatible with ⊗ are op (odd dimensions) and co (even dimensions). Each **reverses** the order of ⊗, so on the syntax it reflects input words and moves cells from the last gap to the first.
+- *(coh′) over trees, (A1), (C1′), cones and residuals.* Closed under the mirror: the rule speaks about every gap, and A\– is exchanged with –/A.
+- *(full).* Closed. Full faithfulness at every level is the same property for either lax cotensor.
+- ***Descent* is where it breaks.** (DESC-lax) glues over S ⊗ ⟦D¹⟧ with S on the left, and Fib uses the lax comma E ×_X [⟦D¹⟧, X] built from that side. The mirror image is gluing over ⟦D¹⟧ ⊗ S for fibrations with respect to the other comma. That is not a rule, and no derivation of it is known.
+- *Tensor orientation.* So the tensor's orientation is invisible to D, and it is fixed only by descent.
+
+**The choice, with the evidence.**
+- *Leave descent one-sided.* Then the kernel's symmetry group is ℤ/2, generated by D.
+- *Add the mirror pair, (DESC-lax)ᵐ and (DESC-po)ᵐ.* Then the group is ℤ/2 × ℤ/2 = {1, D, op, co}. The mirror pair is sound in C, because op is an automorphism of C that reverses ⊗, and straightening holds for either orientation.
+  - What it gives: gluing over oplax cylinders and the Grothendieck construction for oplax functors. With them the dual argument is free for every result, and not only for those that use D.
+  - By standard 14, it must give a wanted result. I have not found one in `wanted-results.md` that needs the oplax side and cannot get it by D.
+- *Recommendation:* do not add it. The kernel is self-dual under D as it stands. Record the mirror as the one asymmetry and the reason the orientation of ⊗ is a choice. Owner of reopening it: whoever finds a wanted result on the oplax side.
+
+### S.4 Inputs still unread
+
+| Input | Where | Owner of the reading |
+|---|---|---|
+| (DESC) in C for general A, and in D with Q0′ | §61 | a reader other than "Review the conservativity reduction proof" |
+| (higher) without directed planar instances | `brep-without-higher-cells.md` §2 | with that note's reading |
+| The last structure as a tower, and \|W\| admitted as linear | `reviews/first-or-last-structure-check-2026-12-23.md` §§2, 4 | second reader, with the sheet's §6 |
+| Theorem R's packages for (full), (coh′) with ≡-contexts, and descent | `reviews/first-or-last-structure-check-2026-12-23.md` §1.3 | this thread: writing them |
+| (A ⊗ B)° ≅ A° ⊗ B° in C, as a citation | S.3 | this thread: to pin |
+| The self-duality theorem | S.3 | a reader |
+| The repaired morphism type | `sheet-section-6-first-or-last.md` | "Prove SUB's binder laws", with its author |
+
+
+---
+
+*The working record follows.*
+
 > **Independent check 2026-12-22** (`reviews/kernel-soundness-2026-12-22.md`), of §§1–3, 6 and 8–11. Two claims do not hold as written.
 > 1. *C″ (§§3.1, 6).* Pointwise choice is compatible with binders. The real gap is naturality of BREP's bodies along model morphisms, which BREP-β needs and C″ does not supply (an open object term is not a functor of its variable: X\∅). BREP-β has no soundness proof over L yet. The review's §3 proposes a relational repair.
 > 2. *C5⁺ (§10).* Theorem K gives only the statement about cells between terms (C5-full). That every derivable cell is connected to a term *by a derivable cell* does not follow from soundness in one model. It needs a gluing argument (review §7).
@@ -1787,7 +1912,7 @@ Base change in Gl is componentwise, since G preserves pullbacks (§26.1).
 | 35 | Fib(X): (CF-1) with τ_ℓ, (CF-hom) at the generic pair, (CF-wh) (§7) | A Part III; §38.10 for τ_ℓ; §40.2 (c) for the generic pair | τ_ℓ yes (PR 1646); generic pair yes (`reviews/kernel-soundness-40-check-2026-12-22.md` §3) | — |
 | 36 | Desc^μ: E_v with its boundary identification, κ_v at even and odd d, read with all components (§7) | A Part III with (R1), (R4′); §38.10; §40.2 (c) for odd d and the reading of the mark | E_v and even d: yes (PR 1646); odd d and the reading: yes (`reviews/kernel-soundness-40-check-2026-12-22.md` §3) | — |
 | 37 | (DESC₀), (DESC_{k+1}), (DESC-cc), (DESC-univ) (§7) | A Part III; §38.10 | yes: PRs 1583, 1646 | (R1), (R4′) |
-| 38 | (DESC-tr) as a lift schema (§7). *No longer an independent row (2026-12-22): it is a lemma from rows for DESC at μ = all and INIT (`truncation-descent-derivation.md`). The direct argument stands* | §40.2 (b) | yes: `reviews/kernel-soundness-40-check-2026-12-22.md` §3 | DESC-tr in C (cited, verified); §39.7 |
+| 38 | (DESC-tr) as a lift schema (§7). *No longer an independent row (2026-12-22): it is a lemma from rows for DESC at μ = all and INIT (`archive/truncation-descent-derivation.md`). The direct argument stands* | §40.2 (b) | yes: `reviews/kernel-soundness-40-check-2026-12-22.md` §3 | DESC-tr in C (cited, verified); §39.7 |
 | 39 | (LOC-fib) with its functoriality line (§7) | §31 (componentwise, with the comparison into G(Loc) `inv` by the rule's own clause); A §5.3 for the transitions | yes: PR 1583 | — |
 | 40 | Multimaps, shape inputs, planar substitution (§8) | A §2, along D | yes: PR 1583 | row 41 |
 | 41 | (SLOT-coh) and its (HR) clause (§8) | `slot-coherence.md` §2.5 | bare Π: yes (the independent review of the clause, §38.8, PASS WITH FIXES; soundness of the cylinder in `reviews/kernel-soundness-40-check-2026-12-22.md` §4, reread in `reviews/kernel-soundness-40-second-reading-2026-12-22.md` §1); Π with `inv` 2-cells: **no, sketch** (PR 1719) | (SLOT-coh⊗) (`slot-coherence.md` §2.7) meets §41.2 (`reviews/slot-tensor-check-2026-12-22.md`), and its Theorem B rests on §§41–41.3, which are checked. Shapes are restricted to 𝒮 (PRs 1881, 1887, 1895, brute-force recheck passed). The rewriting test is not a base test (PR 1930). The optional rewriting extension is sound too, since Claim D is proved at argument level (§2.6, two checks). `inv` cells of dimension ≥ 3 in Π are refused by the base test: sound, but incomplete (S40) |
@@ -2945,6 +3070,8 @@ The rest is right. The map of pairs P_{Π⊗J} → E_D uses clause 1. The parts 
 
 ## 60. Soundness of the target kernel: the published facts each rule rests on [in-house, 2026-12-23, argument level]
 
+*Superseded for the current rules by "The statement" at the top of this file (S.2).*
+
 *At the coordinator's request. The kernel meant here has five parts:*
 - *the one coherence rule over contexts with ≡-cells, contracted by (E) (`invertible-cells-by-coherence.md` §2);*
 - *(coh-β) (`canonicity-one-coherence-rule.md`);*
@@ -2970,6 +3097,12 @@ The rest is right. The map of pairs P_{Π⊗J} → E_D uses clause 1. The parts 
 | (img) | the core of the full subcategory spanned by a monic family G → Core(L) is G. This is immediate from the pullback description | the monicity condition as stated (Inv(G → G ×_{Core L} G)) is the ∞-categorical monomorphism of spaces |
 | (DESC-po), with levels k ≥ 1 (`descent-from-algebras.md` §3.2) | straightening as an equivalence of (∞,ω)-categories (Loubaton arXiv:2406.05425, Thm 4.1.4.2; Gepner–Heine arXiv:2608.02592). LCart^c sends colimits to limits (Loubaton Cor. 4.1.2.17) | — (provided the kernel's pseudo pushout is the colimit in C, which is BREP's row) |
 | (DESC-lax), with levels k ≥ 1 | **Loubaton arXiv:2406.05425, Prop. 4.1.3.28 and Cor. 4.1.3.30**, at n = 1 and I = B♭. Functors B ⊗ [1] → ω are *arbitrary* maps over B, in the variance and orientation of S ⊗ ⟦D¹⟧ with the end 0 as source, as read in the paper in `reviews/desc0-unmarked-check-2026-12-23.md` §4. Prop. 4.1.3.28 at maximal marking gives the maps between glued data, as squares with an invertible comparison. Thm 4.1.4.2 gives cells, with a product F × Dⁿ⁻¹, which matches the vertical cells of D3 | — (the step I had called ours is this citation: `reviews/descent-from-algebras-second-reading-2026-12-23.md` §5) |
+| One pasting rule (`one-pasting-rule.md`), operation case | Steiner's tensor of loop-free complexes. Campion's strict Gray tensor of shapes in C | — |
+| … coherence case, trees without cells | *Higher Algebra* §2.1: composites along a tree in the ∞-operad of a monoidal ∞-category are contractible. Campion's monoidal Gray tensor | — |
+| … coherence case, trees with cells | the ordinary rule | **Proposition 1 with Lemma 2, (higher) and (shape)** (`brep-without-higher-cells.md` §2, unchecked) |
+| … c : X ≡ Y between objects in contexts | completeness of C | — |
+| (nat), (nat-β) (`ad-hoc-primitives.md` §2.3) | an ∞-natural transformation has identity naturality cells at identities | parametricity of terms over a variable structure (Theorem R's argument). (nat-β) determines nat_c(h) at every structure, by the coslice lemma (`ad-hoc-primitives.md` §2.3). Both clauses are stated at cells of every dimension |
+| Last structures (coinductive objects) | presentability of structure categories for accessible functors, and existence of terminal objects | linear sources preserve colimits (§2C's claim). For canonicity, the glued last structure over G(U_syn) (`canonicity-new-kernel-assembled.md` §10.4). K2 is false and not needed (`reviews/canonicity-first-last-structures-check-2026-12-23.md`) |
 
 ### Where a rule holds in C only by an argument of ours
 
@@ -2982,10 +3115,66 @@ These are the ones that need, or have, a second reader.
 | Linear signatures give colimit-preserving μΔ(W), including the free-algebra step and the localisation to `grpd_k` | one, "Verify the repaired inner interchange proof": correct, with a complete proof (`reviews/linear-signatures-and-groupoid-clause-check-2026-12-23.md` §2). Precision P1: – ×_G A needs W, or the sort, over G | — |
 | ×_G A preserves colimits for (∞,ω)-categories | the same: **published**, Gepner–Heine arXiv:2608.02592 Thm 1.8.11 (cocartesian fibrations are exponentiable), and a direct proof by the constant presheaf G (`reviews/linear-signatures-and-groupoid-clause-check-2026-12-23.md` §1) | — |
 | The groupoid clause is exactly closure under colimits, and (c, r) presents \|W\| | the same: correct; the entries (c, r) are a property (`reviews/linear-signatures-and-groupoid-clause-check-2026-12-23.md` §3) | — |
-| Img(g) exists as the μ with the non-linear entry d, and equals the full image | the same: **not as written.** One map d with c ∘ d ≡ 1 and d ∘ c ≡ 1 is extra data and not a property (P3). With two one-sided inverses it is correct: Img(g) is the factorisation of g in a small-generated factorisation system, and INIT is not needed (`reviews/linear-signatures-and-groupoid-clause-check-2026-12-23.md` §4) | the repair P3 in `full-image-and-core-draft.md` §1, "Make the kernel uniform in CaTT style" |
-| Img's d gives full faithfulness at every level, for (gen) | partly: `reviews/full-by-image-check-2026-12-23.md` read the earlier form; the same: correct once P3 is applied (`reviews/linear-signatures-and-groupoid-clause-check-2026-12-23.md` §4) | — |
+| Img(g) exists as the μ with the non-linear entry d, and equals the full image | the same: **not as written.** One map d with c ∘ d ≡ 1 and d ∘ c ≡ 1 is extra data and not a property (P3). With two one-sided inverses it is correct: Img(g) is the factorisation of g in a small-generated factorisation system, and INIT is not needed (`reviews/linear-signatures-and-groupoid-clause-check-2026-12-23.md` §4). Second reader ("Verify the repaired inner interchange proof", 2026-12-23) agrees: Img(g) is the (L, R)-factorisation generated by W ⊗ ∂I → W ⊗ I, W in Θ, in presentable C, and is not an INIT instance | the repair P3 in `full-image-and-core-draft.md` §1, "Make the kernel uniform in CaTT style" |
+| Img's d gives full faithfulness at every level, for (gen) | partly: `reviews/full-by-image-check-2026-12-23.md` read the earlier form; the same: correct once P3 is applied (`reviews/linear-signatures-and-groupoid-clause-check-2026-12-23.md` §4). Second reader agrees: by the orthogonality, X and L have equivalent spaces of (n+1)-cells between given ends at every n, and the generators are eso, so G → Img(g) is eso | — |
 
 **What this section changes elsewhere.**
 - For the five parts listed at the top, this table replaces the soundness rows of refl, ind, comp, path, path°, the witnesses, FULL, (G-abs), (GLB), (EQ-pt) and (INV-pt).
 - The other rows (BREP, INIT on linear signatures, lim, (CEN), (SLOT-coh)) stay as in §§2–57.
 - Descent: (DESC-po) and (DESC-lax) are now in the table, at citation level in C (added 2026-12-23). Still open: their form, the general row (`descent-from-algebras.md` §3.2, item 5), (DESC-tr), and (LOC-fib).
+
+## 61. Descent along a cell of type ≡ or → in C and in D [in-house, 2026-12-23, argument level, unchecked; thread "Review the conservativity reduction proof", taken over from this thread at the coordinator's request]
+
+*The rule is (DESC) of `descent-and-what-it-gives.md` §1. It glues along one cell c of type T between maps A → S. T = ≡ gives (DESC-po), and T = → gives the lax pushout, with (DESC-lax) as the case A = B = C. It is also H3 row 12 of `theorem-r-proof.md`, as restated in its §4.9. §60 gives (DESC-po) and (DESC-lax) in C at citation level. This section does three things: it identifies the kernel's Fib with the fibrations of the citations, covers the lax pushout for general A → B, C, and transfers everything to the coinductive model D.*
+
+### 61.1 The kernel's Fib(X) is the cited notion
+
+Fib(X) is the context (α : p ↓ X → E over X, a : α η ≡ 1, Inv(α · ρ)) of `kernel-summary.md` §7. Its maps are the maps h with Inv(c_h).
+- In C and in D, these are exactly the Gepner–Heine cocartesian fibrations, with the pseudo-morphisms, that is, the maps that preserve cocartesian cells at every level (`cocart-as-comma-algebras.md` §0 items 4 and 6, §3; checked in `reviews/cocart-as-comma-algebras-check-2026-12-23.md` and `reviews/cocart-as-comma-algebras-s3-reading-2026-12-23.md`).
+- The free fibration is the lax comma (Gepner–Heine arXiv:2607.18418, Thm 4.5.6 with Cor. 4.5.9). The hom-wise characterisation is their Prop. 3.2.12.
+- So Fib(X) in the model is the ∞-groupoid of objects of CoCart(X), and maps of fibrations are its maps. ✓ [argument, from checked notes]
+
+### 61.2 In C
+
+**T = ≡.** S = B ⊔_A C is a pseudo pushout in C. Straightening gives CoCart(S) ≃ Fun(S, Cat) (Loubaton Thm 4.1.4.2 and Cor. 4.1.4.3). Fun(–, Cat) sends colimits to limits, so CoCart(S) ≃ CoCart(B) ×_{CoCart(A)} CoCart(C), with the two maps given by base change along j and k. The fibre over (F_B, F_C) is the space of equivalences j*F_B ≃ k*F_C over A, which is (e, Inv(e)). This holds at the level of objects. At level 1 it is the equivalence of mapping spaces. At level k ≥ 2 it is level 1 applied to the fibrewise cotensor F′^{Dᵏ}, which is a fibration and straightens to the pointwise cotensor. So (DESC) at T = ≡ holds at every level. **[citation]**
+
+**T = →, general A → B, C.** S := B ⊔_{A × {0}} (A ⊗ ⟦D¹⟧) ⊔_{A × {1}} C, with A on the left of ⊗ as in the spec.
+- Fun(S, Cat) ≃ Fun(B, Cat) ×_{Fun(A, Cat)} Fun(A ⊗ ⟦D¹⟧, Cat) ×_{Fun(A, Cat)} Fun(C, Cat).
+- A functor A ⊗ ⟦D¹⟧ → Cat is a lax transformation between its two ends. Lax transformations between straightened functors correspond to **arbitrary** maps over A between the unstraightenings (Loubaton Prop. 4.1.3.28 and Cor. 4.1.3.30 at n = 1 with maximal marking; the orientation as read in `reviews/desc0-unmarked-check-2026-12-23.md` §4).
+- So the fibre over (F_B, F_C) is the space of maps e : j*E_B → k*E_C over A, with no condition. That is the arity at T = →.
+- Maps of the glued data: a strong transformation between functors out of A ⊗ ⟦D¹⟧ is (h₀, h₁) with an **invertible** modification between the two composites of lax squares. That is (h_B, h_C, σ) with σ of type ≡, as in the rule's levels. Here strong is the oriented product with [1] of `theorem-r-proof.md` H2(b), which commutes with the cells of the source.
+- The transport along c of a glued fibration, restricted to the ends, is the component of the lax transformation, so it is e. That is the result's cell of type ≡.
+- **[citation, with the orientation as checked]**
+
+**Levels for any two fibrations, not only glued ones.** Fun(S, Cat) is a limit of the three functor categories, so a map F → F′ in it is determined by its restrictions and the modification, whatever F and F′ are. So the rule's clause "for any F, F′ : Fib(S)" holds. ✓
+
+**(DESC-loc), if adopted.** Fun(Y[W⁻¹], Cat) is the full subcategory of Fun(Y, Cat) on the functors that invert W, by the universal property of the localisation. **[standard]**
+
+### 61.3 In D, the coinductive model
+
+D ⊂ C is the full subcategory of coinductively complete objects, with reflection Q (§22.2; arXiv:2603.11005 Cor. 5.31). Colimits in D are Q of colimits in C, and the Gray tensor of D is Q(– ⊗ –).
+1. *Fibrations.* A fibration in D over S is a fibration in C over S with complete fibres. For complete S this is §22.2, Lemma Q1 (checked in `reviews/kernel-soundness-desc-gluing-2026-12-22.md`, with ORW's proof). So CoCart_D(S) ≃ Fun(S, Cat_D).
+2. *Q is invisible to functors into Cat_D.* Cat_D is complete, so Fun(S, Cat_D) ≃ Fun(QS, Cat_D) for every S in C (§22.2).
+3. *T = ≡.* S_D = Q(B ⊔_A C). By 1 and 2, CoCart_D(S_D) ≃ Fun(B ⊔_A C, Cat_D), and §61.2 applies with Cat_D for Cat. Cat_D is closed under the limits used there. The fibres F_B and F_C are complete, so the descent data are those of D. ✓
+4. *T = →.* S_D = Q(B ⊔ (A ⊗ ⟦D¹⟧) ⊔ C), computed in C and reflected. By 2 only the C-colimit matters, and §61.2 applies. **One point needs confirming (Q0′):** the D-Gray tensor A ⊗_D ⟦D¹⟧ must be Q(A ⊗ ⟦D¹⟧). This holds if ∞-surjections are stable under – ⊗ ⟦D¹⟧. It is the Gray analogue of Lemma Q0 (products). It follows if ∞-surjections are the left class of a factorisation system that is stable under tensoring with an object. That is the form in which arXiv:2603.11005 characterises them, but the exact statement for the Gray tensor is **to confirm**.
+
+   **Q0′ proved [argument, 2026-12-23].** It reduces to a closure property of D.
+   - *Reduction.* For complete Z, Map(QA ⊗ ⟦D¹⟧, Z) ≃ Map(QA, [⟦D¹⟧, Z]) and Map(A ⊗ ⟦D¹⟧, Z) ≃ Map(A, [⟦D¹⟧, Z]), with [⟦D¹⟧, –] the residual for this side of ⊗. If [⟦D¹⟧, Z] is complete, the two agree by the universal property of A → QA. Then A ⊗ ⟦D¹⟧ → QA ⊗ ⟦D¹⟧ is inverted by Q, which is Q0′.
+   - *[⟦D¹⟧, Z] is complete when Z is,* by coinduction on the definition of completeness: complete on objects, and every hom complete.
+     - *Homs.* The hom from f : a → b to f′ : a′ → b′ consists of u : a → a′, v : b → b′ and a cell between f′u and vf, a lax comma of hom-objects of Z. Those hom-objects are complete. Completeness is closed under pullbacks, because D is reflective. A comma is a pullback of a lax cotensor by ⟦D¹⟧ one level down. So the coinductive hypothesis applies.
+     - *Objects.* A coinductive equivalence in [⟦D¹⟧, Z] projects to coinductive equivalences u and v in Z, which are invertible since Z is complete. Its cell is a coinductive equivalence in a hom of Z, so it is invertible as well. So the square is invertible.
+   - The same argument covers the other residual and lax cotensors by any K over Γ.
+   - So D is closed under the lax cotensors, Q is compatible with – ⊗ K, and the D-Gray tensor is Q(– ⊗ –). **(DESC) at T = → holds in D at argument level.**
+5. *Levels.* As in C, by 1 and 2 at the cotensors F′^{Dᵏ}. Cotensors of complete objects are complete. ✓
+
+### 61.4 Status, and what it closes
+
+| | C | D |
+|---|---|---|
+| Fib(X) = cocartesian fibrations | argument, from checked notes | the same, with complete fibres (Q1) |
+| (DESC) at T = ≡, every level | citation | argument, from Q1 and completeness of Cat_D |
+| (DESC) at T = →, general A, every level | citation, with the orientation checked | argument (Q0′ proved in item 4) |
+| levels for any two fibrations | citation | argument |
+| (DESC-loc) | standard | argument (localisations in D are Q of those in C) |
+
+So H3 row 12 of `theorem-r-proof.md` §4.9 holds in C. It holds in D at argument level (Q0′ in item 4). Not covered: the gluing Gl (T5); the general row over a finite labelled index, which reduces to iterated use of (DESC) and still has to be written out (`descent-from-algebras.md` §3.2); and (DESC-tr). **Next:** an independent reading of §61, Q0′ included.

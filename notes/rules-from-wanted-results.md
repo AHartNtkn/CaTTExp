@@ -113,7 +113,7 @@
 
 Both compare an object with a universal property on one side with one that has it on the other: the unit I with ⊤, and the pseudo quotient of ⊗ with ×. A universal property cannot give this, since it speaks about one side only.
 - *(A1) as a rule about lists.* It is equivalent to weakening, "from f : (Φ ▸ C) get (Φ, A ▸ C)", with its naturality. From I → ⊤ invertible, weakening is composition with A → ⊤ ≃ I. Conversely, weakening of x : ( ▸ I) gives a constant map κ_A : A → I, natural in A. κ_I and 1_I agree at x, so κ_I ≡ 1_I by uniqueness out of I. Then every g : A → I is ≡ g ; κ_I ≡ κ_A, and I is terminal. *Neither form is shorter.* The operation has no premise and no new term former, so I would keep it.
-- *(C1′)* is the only other statement of this kind. Whether descent or (gen) gives it is open. Its owner is named in §5.
+- *(C1′)* is the only other statement of this kind. Descent and (gen) do not give it, by a model, but its use for natural transformations is derived (`product-comparison.md`, unchecked).
 
 So these two are not a list that will grow by itself. They are the cases n = 0 and n = 2 of one statement (§7.1).
 
@@ -175,7 +175,7 @@ Let C_mC := [⟦Dᵐ⟧, C], and let P_{n+2}(C) be the object of parallel pairs 
 
 > **`trunc n`, n ≥ −2:** the map δ_n : C_mC → P_{n+2}(C), m := max(n, 0), that sends an m-cell x to the pair (1_x, 1_x), or to (x, x) at n = −1 and to the point at n = −2, is invertible.
 
-So the three cases become one Inv. For n ≥ 0 this map is in `truncation-descent-derivation.md`. That it can be the definition for all n is new.
+So the three cases become one Inv. For n ≥ 0 this map is in `archive/truncation-descent-derivation.md`. That it can be the definition for all n is new.
 
 *Equivalent to the telescope of §9 for n ≥ −1.*
 - *From left to right.* Let u be an (m+1)-cell. For n ≥ 0 the pair (u, u) is ≡ to some (1_x, 1_x), so u is degenerate. This is the `grpd_{m+1}` datum. For n = −1 any two maps into C are joined, so [⟦D¹⟧, C] ≃ C. For a parallel pair (u, v), the cell (u, v) ≡ δ_n(x) contracts, and gives u ≡ v with the boundary fixed. This is the filler.
@@ -245,8 +245,8 @@ with u, v built from the earlier entries. A *structure* σ on A is an instance o
 
 | Sign | Condition on the entries | Universal structure |
 |---|---|---|
-| + | X occurs in each target T only through limits (`lim`) | the first one |
-| − | each source S contains X linearly, and each target is over Γ | the last one |
+| + | X occurs in each source and each target only through limits (`lim`) | the first one |
+| − | each source S contains X linearly, where the free groupoid \|X\| counts as linear, and each target is over Γ (wider in §6.3) | the last one |
 
 ```
 (form)     U_Σ : ⋆,   υ : Σ[U_Σ]
@@ -307,7 +307,7 @@ An open term is one more entry of the signature, and a morphism of structures re
            h : σ → τ a morphism of structures         ⟹   nat_c(h) : c[σ] ; T(h)  ≡  S(h) ; c[τ],   and one level up for a cell
 (nat-β)    σ a structure                              ⟹   nat_c(1_σ)  ≡  the coherence cell  c[σ] ; T(1) ≡ S(1) ; c[σ]
 ```
-S and T are expressions on which a map acts. c may contain anything, opaque definitions included.
+The context of c is exactly Γ, Σ. With a further variable such as p : ⊤ → X the conclusion could not be stated. S and T are expressions on which a map acts. c may contain anything, opaque definitions included.
 
 **Uniqueness is derived.** [–] is itself an open term: over the variable structure it is a map U_Σ → X. For any morphism h : υ → σ, (nat) gives [υ] ; h ≡ [σ], and [υ] ≡ 1, so h ≡ [σ]. At the last structure it is the same with the arrows reversed. That this is a cell of morphisms is (nat) for the cells that make up [–].
 
@@ -317,18 +317,23 @@ S and T are expressions on which a map acts. c may contain anything, opaque defi
 - For the circle with its rotation, σ = (S¹, E), the closed cell nat′_{1_X}(1_σ) at the base point is the loop of S¹, where the first reading gives the trivial one. So no rule decides which it is, and canonicity fails.
 - With the clause at every 1_σ the second reading is excluded.
 
-> **Lemma [argued, unchecked].** Suppose the targets of Σ are `lim` expressions, and T is one, and S is one after currying and unfolding. Then (nat-β) determines nat_c(h) for every h.
+> **Lemma [argued, checked by its two authors only].** (nat-β) determines nat_c(h) for every h, c, S and T.
 
-*Proof.* Two candidates differ by a loop δ(h) at S(h) ; c[τ]. It is a term over the signature Σ^→ of two structures and a morphism h : (A, σ) → (B, τ).
-- Add an entry w : V → S(A), with V over the context, and let (U, υ) be the first structure of (Σ, w). There is a morphism from (U, U, 1) to (A, B, h), given by the two lifts, and its square commutes by uniqueness.
-- w ; δ(h) is a cell with source V, so (nat) one level up gives w ; δ(h) ≡ (w_U ; δ(1)) ; T([τ]). By (nat-β) δ(1) is trivial.
-- Take V := S(A) and w := 1. ∎
+*The proof is by "Make the kernel uniform in CaTT style".* It replaces a longer one of mine, which needed `lim` targets. (nat) and (nat-β) are taken for every signature whose entries are covariant, whether or not it has a first or a last structure, and for cells as well as for maps.
+- Two candidates differ by a loop δ(h) at S(h) ; c[τ], with h : (A, σ) → (B, τ).
+- Put (A, σ) into the context. Over it let Σ_σ have the carrier B and the entries τ, h : A → B and h_d. It is covariant in B, since S(A) is now over the context. δ(h) is a cell over Σ_σ.
+- (A, σ, 1_σ) is a structure of Σ_σ, and h is a morphism from it to (B, τ, h). So (nat) for the cell δ says that δ(1_σ) ; T(h) and δ(h) agree, after conjugation with the naturality of their common end. It does not matter which cell that is.
+- δ(1_σ) is trivial by (nat-β), so δ(h) is trivial. ∎
 
-- *The direction does not matter.* The proof uses the first structure of (Σ, w), also when the rule is applied to a last structure. It covers limits and streams.
-- *Higher levels* are the same argument at cells.
-- *Sources on the sheet* are of this kind: a ⊗ is curried, and colimits and nested models unfold.
-- *When T is over Γ* S may be anything linear, |X| included, if Σ has a last structure. Use the morphism from (A, B, h) to (U, U, 1), on whose side T acts as 1.
-- *Not covered:* a target such as ⊤ ⊔ X, and the source |X| with a target that contains X.
+*Why h is a morphism of Σ_σ.*
+- At τ_d it is h_d. At h it is 1 ; h ≡ h.
+- At h_d, d an operation, both sides are h_d once, pasted with T(1) ; T(h) ≡ T(h) and S(1) ; S(h) ≡ S(h). So a coherence and the functoriality of S and T fill it. At a limit S, functoriality is the statement that naturality cells compose, for the terms inside S. Those are over Σ′, the earlier entries. So the induction below proves two statements together, entry by entry: that the cells are determined, and that they compose.
+- At h_r, r : u → v a cell, both sides are h_r once. Its ends contain the naturality cells of u and v, over Σ on one side and over Σ_σ on the other, and these have to be compared. Go by induction on the entries. Let Σ′ be the part of Σ before r. By induction there is a morphism m from 1_σ to h over Σ′_σ.
+  - *Two parallel cells P(h), Q(h) over Σ′_σ that agree at 1_σ agree at h.* Their difference is a loop over Σ′_σ. (nat) for it along m carries it to its value at 1_σ. This is the argument of the lemma again, but only for Σ′, so nothing is circular.
+  - The naturality cells to be compared are such pairs, one dimension after the other. At 1_σ they agree by (nat-β). For this m has to be the identity morphism at h = 1_σ. If the chosen filler F(h) at an entry is not, correct it by the loop F(1_σ)⁻¹ ; I, where I is the filler of the identity. Whiskered with T(h), this is a loop at Y(1_σ) ; T(h), with Y(h) the target side of the condition. It is moved to Y(h) along the naturality cell of the terms in Y, which are over Σ′_σ. Here the structure (A, σ, 1_σ) has the cells of the identity morphism as its entries h_d and h_r, and they are coherences by (nat-β).
+- So the terms inside a signature need no condition. They may contain opaque definitions, or pass through X\X.
+
+*Status.* The induction for h_r was read by "Prove SUB's binder laws" and holds. Three points of theirs are included above. The earlier version of the lemma, for `lim` targets, was read and holds (`reviews/binder-and-one-rule-check-2026-12-23.md` §6.1).
 
 In particular nat at an entry d is h_d, since h_d is a candidate and is trivial at 1_σ. And nat_c([υ]) is the cell that (unit) gives, by moving (nat-β) at υ along [υ] ≡ 1. So the version at [υ] follows from this one.
 
@@ -341,7 +346,7 @@ In particular nat at an entry d is h_d, since h_d is a candidate and is trivial 
 
 *From BREP to this rule.* (unit) and uniqueness are Proposition B.1 of `binder-representability.md`. For (nat):
 - Suppose first that S is over Γ and T = X. Then c[σ] ; h ≡ Λc ; π_σ ; h ≡ Λc ; π_τ ≡ c[τ], by β, (BREP-cone) and β.
-- For T a `lim` expression use BREP with that cone target.
+- For T a `lim` expression, split T into its legs. A leg into a sort is the case before, with cotensors moved to the source. A leg into an object K over Γ says c[σ] ≡ c[τ]: add a sort Z with an entry j : K → Z, and take Z := K, j := 1 in both models. (Correction from the check, §3.2. The cone rule for a general target is not on the sheet.)
 - For S over the sorts, work over a context with an object V, and add an entry w : V → S to Σ. It is allowed, since S is `lim`. The case before applies to w ; c, which has its source V over the context. Take V := S(σ) and the models (σ, 1) and (τ, S(h)). The result is c[σ] ; T(h) ≡ S(h) ; c[τ].
 - (nat-β) is clause (C3) of `binder-representability.md` §2: the cone cell along an identity is the identity. BREP needs that clause too, and there it is stated as a coherence condition of the cone. ∎
 
@@ -351,7 +356,7 @@ So the rule keeps all the strength of the binder, and says apart what BREP says 
 
 ### 6.3 Coinductive objects
 
-**Yes, from the same rule.** Let the last structure be formed when every source is linear in X, with targets that may contain X:
+**Yes, from the same rule.** Let the last structure be formed when every source is linear in X, with targets that may contain X. *Correction 2026-12-23: in each entry exactly one source is linear in X and the others are over Γ. (X, X ▸ A) has no last structure (`reviews/sheet-section-6-draft-check-2026-12-23.md` §1).*
 
 | | Sources | Targets |
 |---|---|---|
@@ -379,9 +384,14 @@ So the rule keeps all the strength of the binder, and says apart what BREP says 
 | Coinductive objects | no | no | yes |
 | Clauses | form, leg, cone, intro, β, uniqueness | six | form, lift, unit, (nat), (nat-β) |
 
-**I recommend the last one, once two things have been read:** that (nat) is true at sign −, and the soundness argument of §6.3. If (nat) fails at sign −, it can be kept for the first structure only, and the rule is still as strong as BREP.
+**I recommend the last one.** Three readings support it, all at argument level:
+- (nat) holds at the last structure, by the argument of Theorem R (`reviews/first-or-last-structure-check-2026-12-23.md` §1). Theorem R still needs its cases for the new descent operations.
+- Last structures exist for `lim` targets, streams included (§§2, 4 there).
+- The proposition of §6.2 holds in both directions, and every use of the binder is covered (`reviews/binder-and-one-rule-check-2026-12-23.md` §§3.2, 6.1).
 
-*A condition to add to §6.* The type of a morphism has to say how a boundary u moves along h. So the terms inside a signature may pass only through `lim` expressions and objects over Γ (`ad-hoc-primitives.md` §2.2). At sign − the terms on the side of the apex are the natural maps S(W) → S′(W).
+Still open: canonicity with (nat) and last structures.
+
+*The condition on terms inside a signature.* The type of a morphism has to say how a boundary u moves along h. With (nat) this is nat_u(h), over the entries before. So only the types of these terms are restricted, to `lim` expressions, and the terms are free (the check, §3.4). Without (nat) the terms too may pass only through `lim` expressions, and an opaque definition is not allowed.
 
 ## 7. The four comparisons
 
@@ -431,9 +441,9 @@ As a general rule this would need a condition that says for which objects and si
 
 For groups that are not trivial, the first structure of Σ_Γ has Γ as the loops at its point, so it is not ⊤. For Γ trivial it may still have higher cells. Adding a filler for them, X `trunc 1`, makes "only if" into "if and only if". So any general rule has to list the cases that it accepts, and (prod) and (full) are such a list.
 
-**A common reason exists, but it is not finite.** In ω-categories all four hold because a map is invertible if it is so on cells of every shape Dⁿ. That principle has a premise for each n. Its finite part for objects and arrows is (gen).
+**A common reason exists, but it is not finite.** In ω-categories all four hold because a map is invertible if it is so on cells of every shape Dⁿ. That principle has a premise for each n. (*Later:* with the disks as one family over ℕ it is one premise, `one-comparison-principle.md`.) Its finite part for objects and arrows is (gen).
 
-**The two are about different things.** (prod) compares two ways to combine objects. (full) compares an object with its objects and arrows. The models 𝒢 and 𝒬 of Theorem 6.4 change only the tensor, and limits, colimits, Core and Img are computed in each degree. So (img) and (gen) hold there [argued], while (prod) fails at n = 0 in 𝒢 and at n = 2 in 𝒬. So (full) does not give (prod). That (prod) does not give (full) I have not shown. Whether (C1′) follows from (gen) *together with descent* is a different question and stays open (§5).
+**The two are about different things.** (prod) compares two ways to combine objects. (full) compares an object with its objects and arrows. The models 𝒢 and 𝒬 of Theorem 6.4 change only the tensor, and limits, colimits, Core and Img are computed in each degree. So (img) and (gen) hold there [argued], while (prod) fails at n = 0 in 𝒢 and at n = 2 in 𝒬. So (full) does not give (prod). That (prod) does not give (full) I have not shown. (C1′) does not follow from (gen) together with descent either (`product-comparison.md` §1, checked). Splitting (full) into (img) and (cells), "an object is its cells", would be stronger than (full): `reviews/one-comparison-principle-check-2026-12-23.md` §3.
 
 ## 8. The set after this
 

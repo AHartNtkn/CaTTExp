@@ -45,7 +45,7 @@ Terms          t, u ::= … | ∀(β; Φ) | π_g(β; Φ; A, σ) | Λ(β; Φ; W, 
 Types   A, B ::= ⋆ | t →_A u | t ≡_B u
 Terms   t, u ::= … | coh_{Δ, A; Θ, A₀, ρ}[σ] | cohβ_{Δ, A; Θ, A₀, ρ}[γ] | eqv(t; s, s′; l, r) | eqv°(t; s, s′; l, r)
 ```
-The index of coh also lists the cells of Δ that are contracted. refl, (ind), comp and (CYL-ind) are derived.
+The index of coh also lists the cells of Δ that are contracted and those of Θ, each with the end it removes. refl, (ind), comp and (CYL-ind) are derived.
 
 **Displayed boundaries.** Every term argument of a former is written with its type, and so with its iterated sources and targets. An argument t of type u →_B v is written t : u →_B v. No rule has to infer the type of an argument. The general condition is that an expression names the rule that builds it and records every premise of that rule as a complete judgment. A part is left out only if it is computed from the parts that are written, by an operation on raw syntax that uses no typing and commutes with substitution. This is CaTT's own convention: in coh_{Δ, A}[σ], σ passes every face of an argument as a separate entry. For each former:
 
@@ -55,7 +55,7 @@ The index of coh also lists the cells of Δ that are contracted. refl, (ind), co
 | ∀(β; Φ), and the entries of a positive context | θ; the sources, targets and base parts of the entries | θ is a substitution into Θ. In an (OP) entry, S, T, d♭ : S[t] → T[t] and s : S → T[t] are written, and in a (CELL) entry S, T, u, v, β♭ : u[t] ⇒ v[t] and the cell β over it. The cells s[t] ≅ d♭ and β[t] ≅ β♭ are written with both ends (§9.3) |
 | π_g(β; Φ; A, σ), β_σ, cone_h | (β; Φ; A, σ); for β_σ also W and c; for cone_h the models σ, τ and h | σ is a substitution into Δ[A/X], and h is a substitution into the arrow context Δ^→, which lists both models |
 | Λ(β; Φ; W, c) | W and c; for Λ on cells also the prescribed boundary maps or cells into ∀Δ.Φ | c is a substitution into the cone context Φ(W), or into its cylinder relative to that boundary |
-| coh_{Δ, A; Θ, A₀, ρ}[σ], cohβ_{…}[γ] | Δ with the cells to contract, A, Θ, A₀, ρ; σ : Δ, or γ : Γ₀ | the context Γ₀ and κ are computed from Δ and the list of cells |
+| coh_{Δ, A; Θ, A₀, ρ}[σ], cohβ_{…}[γ] | Δ with the cells to contract, A, Θ with the cells to contract, A₀, ρ; σ : Δ, or γ : Γ₀ | the context Γ₀ and κ are computed from Δ and the list of cells |
 | eqv, eqv° | t, s, s′, l, r | t is written with its type a → b, and l and r with theirs |
 | f ∘ ⟪L, g, R⟫ | L, R, f : (L, Y, R ▸ Z), g : (P ▸ Y) | the blocks L, P, R and the objects Y, Z are written. For cells, so are their faces (chapter 8, §8.1) |
 
@@ -123,6 +123,8 @@ A pasting context is a context that presents a globular pasting diagram, listed 
 
 **Semantics.** A pasting context Γ presents a pasting diagram, i.e. an object of Joyal's Θ. In a strict ω-category, Γ presents the free strict ω-category ν(λΓ) (Steiner), whose cells are determined by their supports (chapter 2, §2.2).
 
+**Planar pasting contexts.** Chapter 8, §8.1 adds a second kind: a planar tree of multimaps, each vertex a globular pasting context of multimaps with its cells in one gap. A pasting context of this section is the tree in which every vertex has one input: a chain ΣΘ₁ ∨ … ∨ ΣΘₙ, each Θᵢ a vertex. So there is one notion of pasting context, and Γ ⊢ps covers both (`notes/one-pasting-rule.md`).
+
 **Status.** Agda-checked: the judgments `CaTTExp.Pasting`; tree construction `CaTTExp.PastingTrees` (`psOf`); deterministic decision `CaTTExp.PastingCheck`. **Source:** `notes/agda-sketch-findings.md`; Finster–Mimram, *A type-theoretical definition of weak ω-categories* (LICS 2017).
 
 ## 1.4 The coherence rule
@@ -135,7 +137,7 @@ A pasting context is a context that presents a globular pasting diagram, listed 
 
 **Side condition.** `SC(Δ, t →_A u)` is a decidable predicate that sees **only** the coherence's own pasting context Δ and its type. It never looks at Γ or σ. This is what makes substitution admissible for every choice of SC (§1.5).
 
-The kernel's side condition is the lax one of chapter 2. For reference, plain CaTT's is:
+The kernel's side condition is the lax one of chapter 2, read over a planar tree as in chapter 8, §8.1, when Δ is one. The rule is the general form of chapter 3, §3.2, of which the rule above is the case with nothing contracted. For reference, plain CaTT's is:
 
 ```
 (full coherence)   Var(t : A) = Var(Δ) = Var(u : A)

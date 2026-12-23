@@ -52,12 +52,12 @@ Suppose ≈ were extended by this clause: two parallel terms over Γ are ≈ if,
 
 ## 3. What does get simpler in ≈
 
-- **(ii⁺)** coh_{Δ, u ≡ v}[σ] ≈ refl_{u[σ]} for every coherence of the new rule such that u ≈ v over Δ. Here Δ may contain ≡-entries, and u, v are compared as words over Δ, with each |c| an atom. Then |coh| ≈ 1 by congruence and the next clause.
+- **(ii⁺)** coh_{Δ, u ≡ v}[σ] ≈ refl_{u[σ]} for every coherence of the new rule such that u ≈ v over Δ **and, when it is accepted through a pattern (Θ, u₀ ≡ v₀) with A[κ] = A₀[ρ], also u₀ ≈ v₀ over Θ**. *Repaired 2026-12-23:* without the second condition the self-braiding χ(α, |α|) over Δ = (x, α : 1ₓ ≡ 1ₓ) would be refl, since its ends are ≈ over Δ while (coh-β) joins it to the braiding (`reviews/surface-faithfulness-new-kernel-check-2026-12-23.md` §1). The same holds at arrow types u → v. The current statement is `surface-faithfulness.md` §1. Here Δ may contain ≡-entries, and u, v are compared as words over Δ, with each |c| an atom. Then |coh| ≈ 1 by congruence and the next clause.
   - The new clause has more instances than (ii) has, because there are more coherences. Its condition is the same as in (ii), and §2 is the reason to keep it so.
 - **|refl_t| ≈ 1_t** is a clause of its own (corrected 2026-12-23). |c| is the coherence over (x, y, c) at x → y, and x, y are ≈ only after the substitution [t, t, refl_t]. So |refl_t| is not an instance of (ii). V_∞ gets the equation |refl_x| = 1_x, and (P) has to be stated with it.
 - **Fewer atoms.** ind, comp, path, path°, the five witnesses, `cmp`, `lift` and `const` were atoms or rules. Now they are coherences or operations with results of type ≡. The induction of §3 of `surface-faithfulness.md` has fewer classes of atoms. The operations of a fixed arity, such as (A1), (C1′), (CONN) and (wh), stay atoms.
 - **Inserted cells are coherences more often.** A conversion along ≈ that passes an invertible cell, for example a whisker of a composite with two ≡-factors, used to need one ind for each factor. Now it is one coherence. The collapse lemma applies to it directly, since (ii⁺) makes it an identity in V_∞.
-- **No (S-conj), no §3.6, no certificate templates j⁺.** Gap marks and fibration marks leave with the labels and the fibration types, as `surface-faithfulness.md` §7 already foresaw for ≡.
+- **No (S-conj), no §3.6, no certificate templates j⁺.** Gap marks and fibration marks leave with the labels and the fibration types, as §7 of the note for the marked kernel (`archive/surface-faithfulness-marked-kernel.md`) already foresaw for ≡.
 
 ## 4. Claim 3 and Theorem 4
 
@@ -98,7 +98,7 @@ Suppose ≈ were extended by this clause: two parallel terms over Γ are ≈ if,
 - **To add.**
   - An arrow |c| is an atom of a word.
   - The units 1_t and |refl_t| have the same normal form.
-  - Clause (ii⁺) has to be decided. That is the clause (ii) still owed in §6 row 5 of `surface-faithfulness.md`, with more coherences. It needs the test "ends ≈ over Δ", which (NF′) gives, and the acceptance of the coherence, which the kernel's checker gives.
+  - Clause (ii⁺) has to be decided. That is item 3 of §6 of `surface-faithfulness.md`, with condition 2 of its (ii). It needs the test "ends ≈ over Δ", which (NF′) gives, and the acceptance of the coherence, which the kernel's checker gives.
 - **`Collapse.v`** depends on (P). **`Index.v`** (Lemma N) depends on the index and its table, which change if the labels go.
 
 ## 6. Open, and owners

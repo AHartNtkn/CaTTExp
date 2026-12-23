@@ -151,7 +151,7 @@ F ::= K | X | μΔ′ | ∀Δ′                        K an object over Γ,  X 
 A **linear** expression is X, or N ×_P X for an object P over Γ, a fibration N → P over Γ of either variance (§7), and X an object over P by an earlier entry X → P of Δ. The source displays the fibration data of N → P. Every map to a groupoid is a fibration, and so is every N → ⊤, so A × X is the case P = ⊤.
 
 - Δ is **first** if every target T is `lim`. A structure t of Δ over Γ, the **base**, is then displayed.
-- Δ is **last** if in every entry exactly one Sᵢ is linear, and the others are objects over Γ. Besides these entries, a carrier may have the `grpd_k` datum Inv(ev_k) of §4. Its source C_kX is not linear. It is allowed because it is a property, and objects with it are closed under colimits.
+- Δ is **last** if in every entry exactly one Sᵢ is linear, and the others are objects over Γ. Besides these entries, a carrier may have the `grpd_k` datum Inv(ev_k) of §4. Its source C_kX is not linear. It is allowed because it is a property, and objects with it are closed under colimits. The `trunc n` datum (§9) is not allowed there, since ⊤ has it and its colimits need not: if ι : X → Y were the last map from an object with `trunc −2`, every two points of Y would factor through X, so they would be joined.
 
 ### Structures and morphisms
 
@@ -226,7 +226,7 @@ lim_Θ[θ] and colim_Θ[θ], for a finite context Θ, are the limit of the cone 
 *Abbreviations in a signature.*
 - d invertible, for one input: the further entries s, s′ : T → S, l : s ; d ≡ 1, r : d ; s′ ≡ 1.
 - `grpd_k` on a sort X over B: the two entries of Inv(ev_k), for the universal **vertical** k-cell of X, that is ev_k restricted to C_kX ×_{C_kB} C_{k−1}B. They say that a cell u of X of level ≥ k is invertible as soon as its image in B is an identity, and so as soon as that image is invertible. For X unbased this is the datum of §4. A map p : S → T has the relative datum if this holds for S over T. It holds for the structure map of a sort that carries it, for invertible maps, for maps with a `grpd_k` source, and for composites. A term that uses it displays it.
-- `⋆^{≤n}` on a sort: the entries s_X, ε_X of §9. For a sort X : `grpd_1` over a groupoid B, *n-truncated over B* is the datum that the (n+2)-fold iterated diagonal of X → B is invertible: a section of it, and at n = −2 an inverse. Its source is a limit of X (`notes/wanted-rows-second-batch.md` §3).
+- `⋆^{≤n}` on a sort, in a first Δ only: the entries s_X, ε_X of §9. For a sort X : `grpd_1` over a groupoid B, *n-truncated over B* is the datum that the (n+2)-fold iterated diagonal of X → B is invertible: a section of it, and at n = −2 an inverse. Its source is a limit of X (`notes/wanted-rows-second-batch.md` §3).
 
 A sort X, and μΔ, have an absolute datum m only when X is unbased or its base carries m.
 
@@ -343,7 +343,7 @@ P_m(C) := lim_{(∂Dᵐ)°}(const C) carries the universal parallel pair of leve
 ```
 δ_n : C_mC → P_{n+2}(C),     x ↦ (1_x, 1_x)  (n ≥ 0),     x ↦ (x, x)  (n = −1),     the map to ⊤  (n = −2)
 ```
-**C is `trunc n`** when δ_n is invertible: every parallel pair of cells of level n + 1 is a pair of equal identities. Its datum, which is also what `X : ⋆^{≤n}` adds to a signature, is
+**C is `trunc n`** when δ_n is invertible: every parallel pair of cells of level n + 1 is a pair of equal identities. Its datum, which is also what `X : ⋆^{≤n}` adds to a first signature, is
 ```
 s_C : P_{n+2}(C) → C_mC,     ε_C : δ_n ∘ s_C ≡ 1          and at n = −2, where C_mC = C, instead of ε_C:   s_C ∘ ! ≡ 1_C
 ```

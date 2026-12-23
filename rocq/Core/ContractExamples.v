@@ -109,6 +109,14 @@ Example no_cell_from_an_arrow : refused F1 (e (v 0) (v 1)) = true. Proof. vm_com
 Example a_loop_is_not_refl : refused (ctx [star; e (v 0) (v 0)]) (eqv (e (v 0) (v 0)) (v 1) (rf star (v 0))) = true. Proof. vm_compute. reflexivity. Qed.
 Example two_cells_not_joined : refused (ctx [star; star; e (v 0) (v 1); e (v 0) (v 1)]) (eqv (e (v 0) (v 1)) (v 2) (v 3)) = true. Proof. vm_compute. reflexivity. Qed.
 (* Inverse data in the context is not contracted. Only (eqv) uses it. *)
+(* c, c' : a ≡ b and d : c ≡ c', all to be contracted: d can go first, and then c
+   ends the contraction. After c, no step at c' is left to make (ContractChosen.v). *)
+Example order_matters : let D := ctx [star; star; e (v 0) (v 1); e (v 0) (v 1); eqv (e (v 0) (v 1)) (v 2) (v 3)] in
+  let next_ c s := match s with Some s => take (refl_ rule_) all D s c | None => None end in
+  let start := Some (ids 5) in
+  (match next_ 2 (next_ 4 start) with Some s => next all D s | None => Some 0 end,
+   match next_ 2 start with Some _ => true | None => false end, match next_ 3 (next_ 2 start) with Some _ => true | None => false end) = (None, true, false).
+Proof. vm_compute. reflexivity. Qed.
 Example inverse_data_stays : refused Inv (e (v 0) (v 1)) = true. Proof. vm_compute. reflexivity. Qed.
 Example no_move_backwards : refused Mv (o (v 1) (v 3)) = true. Proof. vm_compute. reflexivity. Qed.
 

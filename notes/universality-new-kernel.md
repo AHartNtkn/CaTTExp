@@ -82,9 +82,9 @@ The cartesian statement is the total dual, and it needs both variances of (DESC-
 
 ## 5. (U) at partial marking: the total object as a lax colimit of its fibres
 
-*2026-12-23, for the row "the total object of a family is the lax colimit of its fibres" (`wanted-results-additions.md`). Argument level, unchecked. This is the one use of (C2) found so far.*
+*2026-12-23, for the row "the total object of a family is the lax colimit of its fibres" (`wanted-results-additions.md`). Argument level. **Checked:** `reviews/u-lax-check-2026-12-23.md`: the statement and the counterexample are right; P-1 to P-3 are applied below. This is the one use of (C2) found so far.*
 
-> **(U-lax).** Let Γ be a finite index context with any marking μ, with a family E of fibrations glued to G → S. Then colim^μ_Γ[E] → G is the **localisation at N**, the family of naturality cells N_θ(d) of §2 (K §4, (7)) at the vertical arrows d of the pieces P_v, for the unmarked variables v. Equivalently, G is the colimit of the fibres with cocones that are lax along the unmarked cells of Γ and pseudo along the arrows inside the fibres. At full marking N is empty, and this is (U).
+> **(U-lax).** Let Γ be a finite index context with any marking μ, with a family E of fibrations glued to G → S. Then colim^μ_Γ[E] → G is the **localisation at N := ∪_v N_v**, over the unmarked variables v. Here N_v is *defined* as the family that c_{D^{d−1}⊗I} inverts, as produced by the induction of step 3 (P-1). *Lemma (P-3):* N_v is the generic family of naturality cells over the object of vertical arrows of the base-changed fibrations. For d ≥ 2 it also contains the mixed cells with the D^{d−1} directions, and the triple mixed cells. Read at arrows only, point by point, it is too small (`dj-over-l.md` (L1)). Equivalently, G is the colimit of the fibres with cocones that are lax along the unmarked cells of Γ and pseudo along the arrows inside the fibres. At full marking N is empty, and this is (U).
 
 **Why the localisation is needed.** Over Γ = one unmarked arrow, the data is h : F₀ → F₁. The Gray lax colimit is (F₀ ⊗ I) ⊔_{F₀} F₁, while the total object G is the collage (F₀ × I) ⊔_{F₀} F₁. These differ by the mixed cells of F₀ ⊗ I, which are exactly N, and F₀ ⊗ I[N⁻¹] ≃ F₀ × I is (C1′) (`groupoid-on-the-right.md` §7). So "invertible" is false at partial marking. The Grothendieck construction is the colimit with mixed cells inverted. In Cat_1 the difference does not show, because the components of a lax transformation are strictly natural in the fibre.
 
@@ -92,14 +92,34 @@ The cartesian statement is the total dual, and it needs both variances of (DESC-
 1. *The base.* The remaining datum of a cocone is now a *lax* path, relative to the boundary. So the new colimit is S′ ⊔ (B_v ⊗ I), glued along B_v ⊗ ∂I ∪ ∂B_v ⊗ I. This replaces the fold.
 2. *The total over the new piece.*
    - By (DESC-lax), the fibration over B_v ⊗ I is (E_x|, γ(v)*E_y, transport along v).
-   - By (U1) for the gluing pushout, the new datum of a map G → Z is a map out of P_{D^{d−1} ⊗ I} := (B_v ⊗ I) ×_{γ(x)} E_x, relative to the boundary, with ends r_x pr_E and r_y E_v.
+   - (U1) handles the pushout that attaches B_v ⊗ I to S′.
+   - *The total over the cylinder (P-2).* The total of G|_{B_v⊗I} is the collage P_{D^{d−1}⊗I} ⊔_{P|₁} γ(v)*E_y, with P_{D^{d−1}⊗I} := (B_v ⊗ I) ×_{γ(x)} E_x. This is the Lemma of §5.1, not (U1), and not level 1 of (DESC) either, because maps to Z need not preserve transport.
+   - So the new datum of a map G → Z is a map out of P_{D^{d−1}⊗I}, relative to the boundary, with ends r_x pr_E and r_y E_v.
    - (tr-nat) gives the agreement on overlaps, as in K.
 3. *The comparison.*
    - For C = colim^μ_Γ[E], the datum is a map out of E_x ⊗ D^{d−1} ⊗ I with the same ends, so it is the datum of G precomposed with c_{D^{d−1}⊗I}.
-   - By (C2) (§2, K §4) and its propagation along ⊗ D^{d−1} (K §6), restriction along c_{D^{d−1}⊗I} is a monomorphism on mapping spaces whose image is the maps that invert N there.
+   - By (C2) (§2, K §4), c is a localisation. K §6 propagates only epis, which gives a monic restriction and not its image. So propagate *localisations with their families* through the same presentation (P-1), using three facts:
+     1. Localisations are stable under – ⊗ I, with the family f becoming {f ⊗ 0, f ⊗ 1, f ⊗ i}. This holds because a cell of the lax cotensor is invertible iff its ends and its filler are.
+     2. They are stable under composites, with the union of the pulled-back families.
+     3. A map of pushout spans that is a localisation piece by piece is a localisation at the union. Restriction is a fibre product of monics.
+   - The pushouts of the P_K are (U1), as in K §6. So c_K is a localisation for every K of the presentation, and restriction along c_{D^{d−1}⊗I} is monic on mapping spaces with image the maps that invert N_v.
    - Taking fibres over the prescribed boundary keeps this relative form.
-4. *Induction over the variables.* At marked v the step is K's, an equivalence. At unmarked v it is a localisation at that stage's part of N. Localisations compose and are stable under the pushouts of the presentation (K §6: epis are closed under pushouts and composites). So the comparison is the localisation at all of N. ∎
+4. *Induction over the variables.* At marked v the step is K's, an equivalence. At unmarked v it is a localisation at that stage's part of N. By facts 2 and 3 of step 3 (not "epis are closed under pushouts"), the comparison is the localisation at all of N. ∎
 
-**Inputs.** (U1), (C2) (with N2, N3, (gen) and (img) behind it), K §6, (DESC-lax) and (tr-nat). This is where the expensive part of §2 is used: (C2) supplies the image of restriction along c, which iterated (U1) cannot.
+**Inputs.** (U1); (C2), with N2, N3, (gen) and (img) behind it; the propagation of localisations of step 3; the Lemma of §5.1, through (COLL′); (DESC-lax); and (tr-nat). At full marking neither §5.1 nor the propagation is needed, because the cylinder is then invertible (U-4). This is where the expensive part of §2 is used: (C2) supplies the image of restriction along c, which iterated (U1) cannot.
+
+### 5.1 Lemma: the total object over a cylinder is the collage
+
+> Let F → S ⊗ I be a fibration, glued by (DESC-lax) from (F₀, F₁, h). Then its total object is the collage of h over S ⊗ I: the pseudo pushout ((S ⊗ I) ×_S F₀) ⊔_{F₀-over-1} F₁, along h.
+
+*Proof, through (COLL′).*
+- Both objects are objects T, T′ over I, through S ⊗ I → I.
+- *Ends.* Over 0 both are F₀; over 1 both are F₁, by the restriction clause of (DESC-lax) and by construction.
+- *Crossings.* H_T(f, y) is a crossing c of S ⊗ I from pf to py together with an arrow of F over c. By N3 such an arrow is an arrow c_! f → y in F₁. Here c_! is transport along c, which by (DESC-lax) is h followed by transport in F₁ along the S-part of c. The crossings of S ⊗ I are [I, S] ×_{t,S,s} [I, S] (K's (3)).
+  - For T′ the same computation holds: its crossings are those of S ⊗ I, together with an arrow from h of the S-transported point.
+  - So H_T ≃ H_{T′} over L × R.
+- (COLL′) gives T ≃ K(H_T) ≃ K(H_{T′}) ≃ T′, over S ⊗ I. ∎
+
+*Inputs:* (COLL′) (N2, `collage-equivalence-new-kernel.md`), N3, (DESC-lax) and K's (3). This settles the item "the collage as total space at →" of `descent-and-what-it-gives.md` §7, modulo a check.
 
 **Over a variable base.** Without a universe there is no diagram of fibres. The only reading of the statement takes lax cocones to be maps E → B × Z over B that need not preserve transport. Then it is the universal property of the product, a tautology. Presenting a variable base by cells meets the same obstruction as (gen) (`gen-from-cells.md` §3).

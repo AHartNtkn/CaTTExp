@@ -54,3 +54,19 @@ Lemma inv_comp_objects_derivable :
     (eqv (arr star (var 0) (var 2)) (bar star (var 0) (var 2) (Inv_comp_cell G0 star (var 0) (var 1) (var 2) (var 5) (var 7)))
          (comp star (var 0) (var 1) (var 2) (var 3) (var 4))).
 Proof. apply check_ok. vm_compute. reflexivity. Qed.
+
+(* Inverse data from Inv(t), and back to Inv(t) by (path): data_of_Inv. *)
+Definition inv_goal (Pre : Ctx) (A : Ty) : bool :=
+  let k := len Pre in
+  let G := ctx_for Pre A in
+  let a := var k in let b := var (k+1) in let t := var (k+3) in
+  let c := var (k+5) in let d := var (k+6) in
+  T G (inverse G A a b c) (arr A b a)
+  && T G (inv_l G A a b t c d) (eqv (arr A b b) (comp A b a b (inverse G A a b c) t) (unit A b))
+  && T G (inv_r G A a b t c d) (eqv (arr A a a) (comp A a b a t (inverse G A a b c)) (unit A a))
+  && T G (path t (data_of_Inv G A a b t c d)) (eqv A a b)
+  (* the inverse is invertible (DES-inv): (sym c, refl) *)
+  && T G (refl (inverse G A a b c)) (eqv (arr A b a) (bar A b a (sym G A a b c)) (inverse G A a b c)).
+Example inverse_objects : inv_goal empty star = true. Proof. vm_compute. reflexivity. Qed.
+Example inverse_cells : inv_goal (extend (extend empty star) star) (arr star (var 0) (var 1)) = true.
+Proof. vm_compute. reflexivity. Qed.

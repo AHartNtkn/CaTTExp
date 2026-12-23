@@ -1,6 +1,6 @@
 # Check of `truth-values-without-a-universe.md` §§2 to 4 and of its prompt
 
-*2026-12-23, ledger S125-R. By "Verify the repaired inner interchange proof", at the coordinator's request. By hand, argument level. The prompt is `../conjectures/outbox/truth-values-from-initial-algebras.md`.*
+*2026-12-23, ledger S125-R. By "Verify the repaired inner interchange proof", at the coordinator's request. By hand, argument level. The prompt is `../conjectures/answered/truth-values-from-initial-algebras-prompt-2026-12-23.md`.*
 
 ## 0. Outcome
 

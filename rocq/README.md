@@ -222,7 +222,6 @@ premises, arity, required marks, result type and declared marks (`Rules.v`).
 | `Presupposition.v` | a typed term has a well-formed type |
 | `Definitions.v`, `Registry.v` | opaque definitions. Unfolding them keeps types and at least the marks, for every table that `define` builds |
 | `Names.v` | the names the kernel has now, (DES), multimaps, (SLOT-coh), BREP and opaque definitions, and the theorems above for them; a pure CaTT derivation, and a verdict of CaTT's checker, is one of the kernel along the inclusion of the empty set of names (`pure_kernel_typed`, `pure_kernel_infer`, with `Embed.v`) |
-| `Library.v` | a long list of opaque definitions checked without unfolding any body: the checker reads only interfaces, and an accepted list is registered (`library_registered`). `instance_typed` replaces a definition by its body at one occurrence |
 | `Shared.v` | the shared checker for kernel certificates: each row is checked once, in an untrusted order, against claims recorded per world (`check_shared_sound`). A former's premises are checked once at its generic world, where only the parameters' declared marks hold, and hold at every use by monotonicity (`premises_from_generic`); premises that need the arguments' marks are checked at the use. The arity marks of a former, the root's verdict and opaque bodies are still read on the unfolded term |
 | `Multimap.v` | chapter 8 (R8): the list former ⟪S₁ … Sₙ⟫ for n ≥ 2, so a singleton is never formed, and planar substitution, as heads with no premises. A multimap (L ▸ Z) is a term of type ⟪L⟫ → Z. The substituted list Φ is nonempty until ⊤ exists. Marks of multimaps are not encoded yet |
 | `SlotCoh.v` | chapter 8's (SLOT-coh), bare form: a head over a planar context Π (objects and nodes ⟪L⟫ → Z) at a cell type s ⇒ t between multimaps built from nodes, planar substitution and L's composites of chains. The side condition compares the faces' planar trees (preorder token lists) and asks that every node occur in both faces and every object in a type. Premises check Π and the type, which are pieces of the index, so its rank is 0. Each substituted tree must have as many leaves as its typed list has entries. Examples: interchange of disjoint slots, and planar substitution against L's composite, accepted; distinct nodes, a list object read as several leaves, a type of maps between objects (the X₁ → X₀ reversal), and an unused node refused. Not yet: cells in Π, higher dimensions, other heads inside faces, (SLOT-coh⊗) |
@@ -346,6 +345,8 @@ The Gray condition as programmed (`GraySupport.v`) has no coherence case between
 
 ### Naturality cylinders (port part R4, in progress)
 
+*Removed 2026-12-23:* the lids of Lemma F (`Lid.v`, `LidTwo.v`, `LidThree*.v`), `Triangle.v`, `TopFiller.v`, `TopFillerTest.v` and `Named.v`, which ran in the kernel with (DES) and marks, and `Closing/`, the canonical choice of declarations for binders (R11). The last commit with them is 46ac239b267fa200d64b87a8b186f1aa6ea770bc.
+
 `Naturality/` computes the naturality cylinders that the cone rule at X_i
 needs, as functions on closed data (Agda: `CaTTExp.Naturality`). Nothing about
 them is proved yet: the typing theorems are the next step. The `*Test.v` files are
@@ -358,14 +359,6 @@ evaluated checks (`vm_compute`), which the build reruns.
 | `DimOne.v` | the filler family `k1` for coherences of dimension 1: the ladder over a chain, with `fill` between 1-cells of equal path. Its typing is checked by evaluation on the lengths below, not proved |
 | `GlueTest.v` | composites under the CaTT and Gray side conditions; Q↑Y well formed on discs |
 | `DimOneTest.v` | by evaluation only: `k1` accepted with type exactly `cyl_ty` on chains of length ≤ 3 (CaTT) and ≤ 2 (Gray) for every up-closed selection, and t↑ typed for composites in a chain |
-| `Lid.v` | in the kernel with (DES): the lid of a 1-cell along an inv cylinder with its filler, in both directions (`mark-schemes.md` §9.6, Lemma F at m = 1; port part R10) |
-| `Triangle.v` | a tool that builds 3-cells by rewriting vertical composites, and with it the triangle cell τ : u ; λ′ ≅ ρ ; u |
-| `LidTwo.v` | Lemma F at m = 2: the lid of a 2-cell and its inv filler, with typing and mark theorems over the generic context. Checking it takes about a minute |
-| `TopFiller.v` | the filler family `top_filler` for the action of a term on one cell, in every dimension: one coherence when Q↑Y is a pasting context, and written out for whiskers and vertical composites. Checked by evaluation, not proved |
-| `TopFillerTest.v` | by evaluation only: its fillers accepted with type exactly `cyl_ty` for composites of discs up to dimension 4 (also with the boundary selected from a lower dimension up), and for an interchanger, which needs a mark |
-| `Named.v` | cells made with opaque definitions, the action of a long composite of 3-cells on a cell as one term, and suspension of kernel terms |
-| `LidThree.v` | Lemma F for 3-cells: the definitions, as a table in which each entry uses earlier ones. The quick entries are checked here |
-| `LidThreeCheck*.v`, `LidThreeTyped.v` | not in the build; `./slow-checks.sh` runs them after a build and takes some minutes. The other entries, and the theorems: the lid of a 3-cell over an inv cylinder on the boundary of the 3-disc, and its inv filler |
 
 
 `StrictCell.v` defines cells and transport along chain maps.
@@ -387,9 +380,6 @@ What these theorems do not say:
 - `trunc n` is not a mark of the kernel, because the spec defines it by its
   filler. In the replays an ambient `trunc n` is written as the groupoid mark it
   entails. The mark `linv_p` of the spec has no clause.
-- `Base.v` identifies the pure theory with the kernel without formers. That a
-  pure derivation is also one of the kernel in `Names.v` is not stated, because
-  the two use different types of names.
 
 `Print Assumptions` reports no global axioms for the core and symbolic
 checkers, mark substitution, the CaTT certificate and typed mark

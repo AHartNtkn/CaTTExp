@@ -70,8 +70,6 @@ StrictHomAttachment.v
 DesComposition.v
 DesInterfaces.v
 Kernel/Rules.v
-Closing/Abstract.v
-Closing/Reading.v
 Kernel/Worlds.v
 Kernel/Marks.v
 Kernel/Typing.v
@@ -97,7 +95,6 @@ Kernel/SubMark.v
 Kernel/Ind.v
 Kernel/Embed.v
 Kernel/Names.v
-Kernel/Library.v
 DagOperations.v
 Kernel/Shared.v
 Naturality/Glue.v
@@ -105,14 +102,7 @@ Naturality/Cylinder.v
 Naturality/DimOne.v
 Naturality/GlueTest.v
 Naturality/Cells.v
-Naturality/Lid.v
-Naturality/Triangle.v
-Naturality/LidTwo.v
 Naturality/TopFillerCore.v
-Naturality/TopFiller.v
-Naturality/TopFillerTest.v
-Naturality/Named.v
-Naturality/LidThree.v
 Naturality/DimOneTest.v
 Kernel/Cones.v
 Kernel/BrepPhi.v

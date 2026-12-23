@@ -1,5 +1,7 @@
 # Is (universal) at → independent of the other rules? Models, and what it reduces to
 
+> **The rule on the sheet has changed since** (`descent-one-rule.md`): the question here is settled. (universal) at → is a theorem (`descent-is-effectivity.md` §2), so no model separates it.
+
 *2026-12-23, "Extend classifiers and fibration colimits", at the coordinator's request, as the other side of the attempt by "Ask researchers for the smallest kernel" to derive (universal) at →. Argument level, **unread**. Notation of `descent-comparison-form.md`: S := A ⊗ I, ends E₀, E₁, transport t, and L(h).*
 
 ## 0. Outcome

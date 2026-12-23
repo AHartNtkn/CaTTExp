@@ -263,6 +263,7 @@ Read in this order. The first five are the present rules and what follows from t
 ## Soundness and models
 
 - [kernel-duality.md](kernel-duality.md): the total duality D on the whole kernel, extended to chapters 1–9 except descent (S64(b′)).
+- [structures-duality-d.md](structures-duality-d.md): the duality D on the rows of `Core/Structures.v`, a plan for Rocq; the lift cell, (unit) and (nat) need (nat) along ≡.
 - [t5-rows-for-new-rules.md](t5-rows-for-new-rules.md): the rows of T5 (kernel-soundness §62) for the clause at k-cells of cones, the ℓ-form Fib(X), and (universal) and (effective) in the gluing.
 - [arrows-into-limits-as-shapes.md](arrows-into-limits-as-shapes.md): the clause for arrows into a limit is equivalent to Inv of ⟦Dᵏ ⊗ Dʲ⟧ → ⟦Dᵏ⟧ ⊗ ⟦Dʲ⟧; proofs both ways, the restrictions come out by themselves, and a comparison of the two forms.
 - [tensor-rule-independence.md](tensor-rule-independence.md): models in which (tensor) fails from a given dimension on and every other rule holds (cells as families over an acyclic space); (tensor), (prod) and (cells) do not reduce to fewer; the wanted result behind each rule.

@@ -8,7 +8,7 @@
 
 | Row | Answer |
 |---|---|
-| Quotients of sets are effective | **Correction:** my "yes" in `universality-new-kernel.md` §4 was too broad. (U) computes the total space of a family over the *untruncated* coequaliser C. Effectiveness is a statement about Q = ‖C‖₀. For a decidable relation, `homs-of-glued-objects.md` §3.9 proves it without descent. For a general R the missing statement is **(DESC-trunc)** (§1), and I have no derivation of it |
+| Quotients of sets are effective | **Correction:** my "yes" in `universality-new-kernel.md` §4 was too broad. (U) computes the total space of a family over the *untruncated* coequaliser C. Effectiveness is a statement about Q = ‖C‖₀. For a decidable relation, `descent-and-what-it-gives.md` §3.9 proves it without descent. For a general R the missing statement is **(DESC-trunc)** (§1), and I have no derivation of it |
 | The Yoneda lemma | **Yes, with no descent.** It is the free-algebra property of a ↓ C, from the data alone (§2) |
 | Left Kan extension is the Kan extension | **Yes, modulo one unwinding** (§3). It uses (U1) at the cartesian variance and localisation as a finite pushout, and nothing at index dimension ≥ 2 |
 
@@ -20,7 +20,7 @@ Let A be a set, R ⇉ A an equivalence relation with propositional fibres, C := 
 - (DESC-po) over C glues the family x ↦ R(x, –). The transport along r : x ~ y is the equivalence R(x, –) ≅ R(y, –) given by symmetry and transitivity.
 - (U) at index dimension 1 gives its total space.
 
-But the homs of C are free words in R (`homs-of-glued-objects.md` Theorem 2), so effectiveness is false for C itself. The statement is about Q.
+But the homs of C are free words in R (`descent-and-what-it-gives.md` §3, Theorem 2), so effectiveness is false for C itself. The statement is about Q.
 
 *What is missing.*
 
@@ -29,12 +29,12 @@ But the homs of C are free words in R (`homs-of-glued-objects.md` Theorem 2), so
 Applied with n = −1 to x ↦ R(x, –), it gives a family over Q. Encode–decode then gives q x ≡ q y ⇒ R(x, y).
 - *Sound* in Cat_ω and in every ∞-topos model: n-truncated maps into X are classified by an (n+1)-truncated object, so they factor through ‖X‖_{n+1}.
 - *Finite arity:* C, a numeral n, F : Fib(C), and the evidence that its fibres are `trunc n`.
-- *Not derivable from (DESC-po) and (DESC-lax)* as far as I can see. ‖C‖_{n+1} is not a finite gluing of C, because its entry fills every loop, so the source depends on C. Its universal property gives maps out into truncated objects, and a fibration is not such a map (there is no universe). This is the same diagnosis as `homs-of-glued-objects.md` §4.
+- *Not derivable from (DESC-po) and (DESC-lax)* as far as I can see. ‖C‖_{n+1} is not a finite gluing of C, because its entry fills every loop, so the source depends on C. Its universal property gives maps out into truncated objects, and a fibration is not such a map (there is no universe). This is the same diagnosis as `descent-and-what-it-gives.md` §4.
 - *Why the obvious route fails.* For propositional fibres, transport along every loop is the identity (a prop has one endomap), so the family "kills" exactly what truncation kills. Turning that into an extension needs a descent statement along the truncation map, like (DESC-loc) for localisations. Truncation collapses cells. It does not invert them, so (DESC-loc) does not apply as stated.
 
-**Update:** (DESC-trunc) is not needed for quotients. `homs-of-glued-objects.md` §3.10 proves effectiveness for every equivalence relation from (DESC-po), by stages over ℕ (checked, `reviews/homs-of-glued-objects-check-2026-12-23.md`). The paragraph below is superseded.
+**Update:** (DESC-trunc) is not needed for quotients. `descent-and-what-it-gives.md` §3.10 proves effectiveness for every equivalence relation from (DESC-po), by stages over ℕ (checked, `reviews/homs-of-glued-objects-check-2026-12-23.md`). The paragraph below is superseded.
 
-**So:** decidable relations (which covers ℚ) need nothing. A general R needs (DESC-trunc) as a third descent operation. That is only worth adding if a wanted result needs a non-decidable R, the reals as Cauchy sequences being the example in `homs-of-glued-objects.md` §4. I propose no rule.
+**So:** decidable relations (which covers ℚ) need nothing. A general R needs (DESC-trunc) as a third descent operation. That is only worth adding if a wanted result needs a non-decidable R, the reals as Cauchy sequences being the example in `descent-and-what-it-gives.md` §4. I propose no rule.
 
 ## 2. The Yoneda lemma
 

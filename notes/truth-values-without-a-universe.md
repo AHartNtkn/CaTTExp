@@ -1,13 +1,13 @@
 # Truth values closed under joins, without a universe
 
-*2026-12-23, ledger S125-R (G38-2). "List wanted results from the literature", at the coordinator's request. By hand, argument level. §1 is a reading of the researcher's answer ([descent](conjectures/answered/families-over-infinitary-initial-algebras-analysis-2026-12-23.md), [joins](conjectures/answered/families-over-infinitary-initial-algebras-joins-2026-12-23.md)). §§2 to 4 are new and **unread**.*
+*2026-12-23, ledger S125-R (G38-2). "List wanted results from the literature", at the coordinator's request. By hand, argument level. §1 is a reading of the researcher's answer ([descent](conjectures/answered/families-over-infinitary-initial-algebras-analysis-2026-12-23.md), [joins](conjectures/answered/families-over-infinitary-initial-algebras-joins-2026-12-23.md)). §§2 to 4 are new and **unread**; §2a was added later the same day, and gives more than §2.*
 
 An **ω-poset** is a poset with suprema of increasing sequences, as an operation. It is *discrete* if x ≤ y implies x = y. Σ is the first poset with ⊥, ⊤ and countable joins, and D is the proposition ⊥ = ⊤ in Σ. "n-category" means a category whose homs between objects are (n−1)-truncated groupoids, for a numeral n ≥ 1.
 
 ## 0. Outcome
 
 1. **The answer holds, and all it uses is in the kernel** (§1). So 0 ≢ 1 in the Cauchy reals follows from ¬D, and ¬D from one ω-poset that is not discrete. This needs less than Theorem 38b of `sketched-rows-written-out.md` §15.7, which asks that a join is true only if a member is.
-2. **The kernel's categories do not give more than its posets** (§2, Theorem 1). D holds iff every n-category with finite colimits and colimits of sequences is the point, for every n. So one such n-category with two different objects would give ¬D. For (∞,1)-categories this is open.
+2. **The same question for categories of any height** (§2a, Theorem 3). D holds iff every (∞,1)-category with colimits of sequences is a groupoid. So one (∞,1)-category with colimits of sequences and one arrow that is not invertible gives ¬D, and with it 0 ≢ 1 in R. No other colimits and no truncation are asked. §2 is an earlier, weaker form with a different proof.
 3. **What a countermodel must avoid** (§3). If D holds somewhere, then there LPO is false, and there is no subobject classifier and no set of covers of ℕ that refine all others. Passing to objects with a group action, or to sheaves on a connected and locally connected space or site, cannot produce it from a base where ¬D holds.
 4. **Whether the kernel proves ¬D is open.** I tried the constructions the kernel has besides sets (§4). Each stops at the same place: a sequence of objects that exist merely has to be lifted to codes.
 
@@ -65,7 +65,38 @@ The kernel has first structures that are not sets, among them free categories wi
 
 *Example.* The category of the sets in a given family (`directed-classifier.md`) that has ∅ and ⊤ is not the point. So if D is not refuted, no such category can be shown to have finite colimits and colimits of sequences, whatever the family is.
 
-*For (∞,1)-categories* the induction has no start, and I do not know whether 3 holds. In a stable category the maps in E(a) are all invertible: x ⊔_a x ≃ x says that the cofibre of a → x is 0. So Lemma 1 gives nothing there. An (∞,1)-category with countable colimits and two different objects does not obviously give ¬D.
+*For (∞,1)-categories* this induction has no start, and in a stable category the maps in E(a) are all invertible, since x ⊔_a x ≃ x says that the cofibre of a → x is 0. §2a has another proof, which covers them.
+
+## 2a. All (∞,1)-categories
+
+> **Lemma 2.** Let C be an (∞,1)-category with colimits of sequences, and End(C) the full sub-object of Fun(C, C) on the functors that keep them. Call η : 1 → L in End(C) *idempotent* if ηL and Lη : L → LL are invertible. The idempotent ones form an ω-poset 𝓘(C), as a full subcategory of 1 ↓ End(C). Its least element is the identity.
+
+*Proof.* Idempotent is a property, and so is keeping colimits of sequences (`full-by-image.md`).
+
+*A poset.* Let η : 1 → L and η′ : 1 → L′ be idempotent, with a map u : L → L′ under 1. Say that a functor G : C → C is L-local if ηG is invertible.
+- For G L-local, composition with ηF is an equivalence Map(LF, G) ≃ Map(F, G). This is the universal property of the reflection given by L, acting on Fun(C, C) by composition.
+- L′ is L-local. The composite L′ → LL′ → L′L′ ≃ L′ of ηL′ and uL′ is the identity, as uη = η′. So L′ is a retract of LL′, by maps for which η is natural, so ηL′ is a retract of ηLL′. That is invertible, and retracts of invertible arrows are invertible.
+- So Map(L, L′) → Map(1, L′), composition with η, is an equivalence. Its fibre at η′ is the groupoid of maps L → L′ under 1, so it is a point.
+
+So this groupoid is always a proposition. A full subcategory of 1 ↓ End(C) whose homs are propositions is a poset.
+
+*Suprema.* An increasing sequence L_n in 𝓘(C) is a functor from the free category ω on 0 → 1 → 2 → … to 1 ↓ End(C). Let L := colim L_n, formed at each object of C. It keeps colimits of sequences, as these commute with each other. As the L_n keep them too, LL ≃ colim_n colim_m L_n L_m ≃ colim_n L_n L_n, along the diagonal of ω × ω. Under this Lη is the colimit of the L_n η_n, and ηL that of the η_n L_n. So both are invertible. A map L → L′ under 1 is a point of a limit of the propositions L_n ≤ L′, so L is the supremum. ∎
+
+> **Theorem 3.** D holds iff every (∞,1)-category with colimits of sequences is a groupoid.
+
+*Proof.* *If.* Σ is a poset with suprema of increasing sequences. A poset that is a groupoid is discrete, so ⊥ = ⊤.
+
+*Only if.* Suppose D, and let C have colimits of sequences.
+1. *With a last object t.* Let L be the constant functor at t, with the one map η : 1 → L. It is idempotent, since every map between functors with value t is invertible. It keeps colimits of sequences: the colimit of the constant sequence at t is t, because Map(t, z) is the limit of the constant tower on it. So 1 ≤ L in 𝓘(C). By D this ω-poset is discrete (§1.1), so η is invertible. So every object is t, by an invertible map, and C is the point.
+2. *In general.* For x in C the slice C ↓ x has a last object, and it has colimits of sequences, formed in C. By step 1 it is the point. So every arrow y → x is invertible. ∎
+
+*Used:* Fun(C, C), commas, full sub-objects, colimits of functors at each object, and that colimits commute (`standard-results-written-out.md` §5). No choice: a sequence in 𝓘(C) is a sequence of functors with a property, never of codes. Idempotent objects of a monoidal category, and that they form a poset, are in Lurie, *Higher Algebra*, §4.8.2.
+
+*Consequences.*
+- Theorem 1 follows, and holds with no bound on n: a category with a first object that is a groupoid is the point. It also holds for stable categories, where Lemma 1 gives nothing.
+- For an ω-category C whose colimits of sequences have their universal property for the cells of type ≡, apply this to its (∞,1)-core. If D holds, all 1-cells of C are invertible.
+- D is also equivalent to: every (∞,1)-category with limits of sequences ω^op → C is a groupoid, by the opposite category. The kernel makes limits as last structures, with no quotient. But the object that has them has to be a category of given objects, and closing that under limits is the gap of §4 again.
+- *One object.* A sequence of objects needs no lift when there is only one object. So a monoid M ≠ 1 in which 1 is the only invertible element, and for which each sequence m₀, m₁, … has a universal (c_n) with c_n = c_{n+1} m_n, would give ¬D. I have no such M. For a monoid that is a join semilattice it fails: with a join e ≠ 1, the sequence e, e, … has as its colimit a splitting of the idempotent e, and there is none.
 
 ## 3. What a countermodel must avoid
 
@@ -74,7 +105,7 @@ D is one proposition, so a model where ¬D is not provable gives, over the subob
 - *There is no subobject classifier, and no set of covers of ℕ that refine all others* (Theorems 38b and 38c). So countable choice fails too, and with it the usual realizability models and setoid models are excluded.
 - *It is not enough to add an action or a topology.*
 
-> **Proposition 2.** Let Δ : 𝓔₀ → 𝓔 keep finite limits, finite coproducts, ℕ, and exponentials. If 𝓔₀ has an ω-poset with a global x ≤ y and x = y impossible, so has 𝓔.
+> **Proposition 4.** Let Δ : 𝓔₀ → 𝓔 keep finite limits, finite coproducts, ℕ, and exponentials. If 𝓔₀ has an ω-poset with a global x ≤ y and x = y impossible, so has 𝓔.
 
 *Proof.* The object of increasing sequences in L is made from L^ℕ and the order by finite limits and exponentials. So ΔL has an order and a supremum operation, and the equations hold. The equalizer of Δx and Δy is Δ∅ = ∅. ∎ Such Δ are the constant objects in the actions of a group, and in the sheaves on a locally connected site. The model of Roberts where the covers of ℕ fail (arXiv:1311.3074) is made from group actions of this kind, over sets.
 
@@ -99,5 +130,5 @@ So a countermodel must fail countable choice in an essential way, and not have, 
 | Item | Owner |
 |---|---|
 | ¬D, or a model of the first structures where D holds. For researchers: `conjectures/outbox/truth-values-from-initial-algebras.md` | this note's author |
-| A reading of §§2 and 3 | asked of the coordinator |
-| Theorem 1 for (∞,1)-categories | not needed for G38-2. It is a question of the prompt only as part of the general one |
+| A reading of §§2, 2a and 3 | "Verify the repaired inner interchange proof" |
+| Theorem 1 for (∞,1)-categories | done, §2a |

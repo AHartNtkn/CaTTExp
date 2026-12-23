@@ -188,7 +188,12 @@ python3 bench/gen.py bench/gen                        # generate the scaling ben
   stand only in its open places. A last entry may start from X.N, the lax
   pullback N ↓ X or X ↓ N along any n : N → P over Γ and an earlier entry
   x : X → P, with r in either gap, written as the nested `Last{…}`; it
-  counts as the entry's carrier (S126, vignette 68).
+  counts as the entry's carrier (S126, vignette 68). In a first
+  signature, p : X → B right after the carrier X (B over Γ) makes X a
+  carrier over B: each later entry d ending in X is followed by o_d :
+  d ; p ≡ w, and a cell r : u → v between such entries by o_r :
+  mv(r ▹ p; o_u, o_v) ≡ ω (vignette 69). Not yet: cells over X whose
+  ends are composites, and the surface `X : * over B`.
 - **Gaps (rebuild item 3, sheet §5).** `s ->[g] t` is an arrow between
   multimaps with n inputs in gap g < n, after the first g inputs; `s -> t`
   (or `->[n]`) is the last gap. A planar tree's vertex puts its shape in

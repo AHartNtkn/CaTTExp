@@ -1,0 +1,26 @@
+-- Vignette 69 (rebuild item 4). Carriers over an object (sheet §6): in a
+-- first signature, X : ⋆ followed by p : X → B (B over Γ) is a carrier over
+-- B. Each later entry d that ends in X is followed by its cell
+-- o_d : d ; p ≡ w, w a term over the entries before d; for a cell r : u → v
+-- between entries, o_r : mv(r ▹ p; o_u, o_v) ≡ ω. Morphisms whisker cells
+-- of type ≡ by the maps at their inputs (one coherence).
+import "prelude.ktt"
+let top := Lim{ | }
+-- ℕ over B: a dependent eliminator's data, zero over b0, succ over f
+let NB (B : *) (b0 : top -> B) (f : B -> B) := First{ (X : *) (p : X -> B) (z : top -> X) (oz : comp(z, p) == b0) (s : X -> X) (os : comp(s, p) == comp(p, f)) }
+check "a carrier over B" (B : *) (b0 : top -> B) (f : B -> B) : * := NB(B, b0, f)
+check "its lift" (B A : *) (b0 : top -> B) (f : B -> B) (q : A -> B) (a : top -> A) (oa : comp(a, q) == b0) (g : A -> A) (og : comp(g, q) == comp(q, f))
+  : NB(B, b0, f) -> A := liftS(NB(B, b0, f); A, q, a, oa, g, og; X)
+check "a cell over ω between entries" (B : *) (b0 : top -> B) (w : b0 -> b0) : * := First{ (X : *) (p : X -> B) (z : top -> X) (oz : comp(z, p) == b0) (l : z -> z) (ol : mv(whiskR(l, p), oz, oz) == w) }
+fail "o_d is required" (B : *) (b0 : top -> B) : * := First{ (X : *) (p : X -> B) (z : top -> X) (s : X -> X) }
+fail "o_d of the wrong side" (B : *) (b0 : top -> B) : * := First{ (X : *) (p : X -> B) (z : top -> X) (oz : b0 == comp(z, p)) }
+fail "p must come right after its carrier" (B : *) (b0 : top -> B) : * := First{ (X : *) (z : top -> X) (p : X -> B) }
+fail "w is over the entries before d" (B : *) : * := First{ (X : *) (p : X -> B) (s : X -> X) (os : comp(s, p) == comp(s, p)) }
+let mor (B A C : *) (b0 : top -> B) (f : B -> B) (q : A -> B) (a : top -> A) (oa : comp(a, q) == b0) (g : A -> A) (og : comp(g, q) == comp(q, f))
+  (r : C -> B) (c : top -> C) (oc : comp(c, r) == b0) (k : C -> C) (ok : comp(k, r) == comp(r, f))
+  (h0 h1 h2 h3 h4 h5 : Mor{ NB(B, b0, f) | A, q, a, oa, g, og | C, r, c, oc, k, ok }) := h1
+let uz (B A : *) (b0 : top -> B) (f : B -> B) (q : A -> B) (a : top -> A) (oa : comp(a, q) == b0) (g : A -> A) (og : comp(g, q) == comp(q, f))
+  := liftS(NB(B, b0, f); A, q, a, oa, g, og; oz)
+-- a cell of type ≡ between multimaps with carrier inputs: S⃗(h) ; τ_c whiskers it
+let M := First{ (X : *) (m : (X, X |> X)) (c : m == m) }
+let mmor (A B : *) (m : (A, A |> A)) (c : m == m) (n : (B, B |> B)) (d : n == n) (h0 h1 h2 : Mor{ M | A, m, c | B, n, d }) := h2

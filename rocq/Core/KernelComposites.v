@@ -37,6 +37,8 @@ Context (same_value : Ctx K -> Tm K -> Tm K -> Prop) (G : Ctx K).
 Local Abbreviation surface := (surface K T comparable same_value rule).
 Local Abbreviation typed_cell := (typed_cell T surface comparable G). Local Abbreviation same_cell := (same_cell T surface comparable G).
 Hypothesis G_ok : inhabited (sf_ctx K T surface comparable G).
+(* refl and |·| are read in the first and last gaps (Core/SurfaceClauses.v, clause_sorted) *)
+Hypothesis G_low : Cells.low_ctx G = true.
 Context {Atom : Type} (at_ : Atom -> @cell K) (asort : Atom -> nat) (aface : bool -> Atom -> TwoSorts.word (Atom := Atom)).
 Local Abbreviation adim := (adim at_). Local Abbreviation eface := (TwoSorts.eface aface). Local Abbreviation read := (read rule at_). Local Abbreviation nf := (NormalForm.nf adim).
 Hypothesis at_word : forall x, word rule G (at_ x).
@@ -49,18 +51,18 @@ Hypothesis eface_dim : forall l x, NormalForm.edim adim (eface l x) = pred (adim
 Hypothesis eface_typed : forall l x, 1 <= adim x -> NormalFormSound.typed adim eface (eface l x).
 Hypothesis eface_globular : forall l x, 2 <= adim x -> nf (NormalForm.face adim eface l (eface true x)) = nf (NormalForm.face adim eface l (eface false x)).
 Local Abbreviation typed := (TwoSorts.typed adim asort aface).
-Lemma surface_words D c d s : inhabited (sf_ctx K T surface comparable D) -> word_eq rule D (fun c => inhabited (sf_tm K T surface comparable D (snd c) (fst c))) c d -> sub_len s = len D -> surface (subst_tm (snd c) s) (subst_tm (snd d) s).
-Proof. intros g e size. apply surface_fixed. now apply (clause_sorted K T same_value rule _ _ _ D). Qed.
+Lemma surface_words D c d s : inhabited (sf_ctx K T surface comparable D) -> Cells.low_ctx D = true -> word_eq rule D (fun c => inhabited (sf_tm K T surface comparable D (snd c) (fst c))) c d -> sub_len s = len D -> surface (subst_tm (snd c) s) (subst_tm (snd d) s).
+Proof. intros g lD e size. apply surface_fixed. now apply (clause_sorted K T same_value rule _ _ _ D). Qed.
 Theorem kernel_read_typed m w : typed m w -> typed_cell (read w).
 Proof.
   exact (read_typed T surface comparable (surface_subst K T comparable same_value rule) comparable_refl comparable_sym rule (defined_globular eq_name eq_sound defs apart) (kernel_reads eq_name eq_sound defs apart) (same_head_refl eq_name eq_refl_)
-    (fun _ => eq_refl) (fun _ _ _ _ => eq_refl) (fun _ _ _ _ => eq_refl) G surface_words G_ok at_ asort aface at_word at_typed at_sorted asort_bounds aface_sorted eface_dim eface_typed eface_globular at_faces m w).
+    (fun _ => eq_refl) (fun _ _ _ _ => eq_refl) (fun _ _ _ _ => eq_refl) G surface_words G_ok G_low at_ asort aface at_word at_typed at_sorted asort_bounds aface_sorted eface_dim eface_typed eface_globular at_faces m w).
 Qed.
 Theorem kernel_read_equal m v w : typed m v -> typed m w -> nf (TwoSorts.erase v) = nf (TwoSorts.erase w) ->
   approx_ty K T surface comparable G (fst (read v)) (fst (read w)) /\ approx K T surface comparable G (fst (read v)) (snd (read v)) (snd (read w)).
 Proof.
   intros tv tw e. assert (r := read_equal T surface comparable (surface_subst K T comparable same_value rule) comparable_refl comparable_sym rule (defined_globular eq_name eq_sound defs apart) (kernel_reads eq_name eq_sound defs apart) (same_head_refl eq_name eq_refl_)
-    (fun _ => eq_refl) (fun _ _ _ _ => eq_refl) (fun _ _ _ _ => eq_refl) G surface_words G_ok at_ asort aface at_word at_typed at_sorted asort_bounds aface_sorted eface_dim eface_typed eface_globular at_faces m v w tv tw e).
+    (fun _ => eq_refl) (fun _ _ _ _ => eq_refl) (fun _ _ _ _ => eq_refl) G surface_words G_ok G_low at_ asort aface at_word at_typed at_sorted asort_bounds aface_sorted eface_dim eface_typed eface_globular at_faces m v w tv tw e).
   split; [exact (cell_types T surface comparable G _ _ r)|exact (cell_terms T surface comparable comparable_sym G _ _ r)].
 Qed.
 End Surface.

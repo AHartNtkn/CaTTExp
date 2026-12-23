@@ -24,6 +24,8 @@ Lemma globe_last name n : last_gaps (globe name n) = true.
 Proof. induction n as [|n IH]; [reflexivity|]. cbn [globe]. unfold cell_ty. now destruct (m <=? S n). Qed.
 Fixpoint disk n : Ctx K := match n with
   | 0 => extend empty star | S n => extend (extend (disk n) (globe (fun i => i) n)) (globe (fun i => i) (S n)) end.
+Lemma disk_last n : last_ctx (disk n) = true.
+Proof. induction n as [|n IH]; [reflexivity|]. cbn [disk last_ctx]. now rewrite IH, !globe_last. Qed.
 Fixpoint glued_from k p n : Ctx K := match n with
   | 0 => disk p
   | S n => extend (extend (glued_from k p n) (globe (W.right_variable k p) (k + n))) (globe (W.right_variable k p) (S (k + n))) end.

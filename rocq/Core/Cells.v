@@ -43,6 +43,14 @@ Proof.
 Qed.
 Lemma low_subst A s : low_gaps (subst_ty A s) = low_gaps A.
 Proof. induction A as [|B IH t u g|B IH t u]; cbn; congruence. Qed.
+Fixpoint low_ctx (G : Ctx K) : bool := match G with empty => true | extend G A => low_ctx G && low_gaps A end.
+Lemma low_lookup G x A : low_ctx G = true -> lookup G x = Some A -> low_gaps A = true.
+Proof.
+  induction G as [|G IH B]; cbn; [discriminate|]. intros h. apply andb_true_iff in h as [h b].
+  destruct (Nat.eqb x (len G)); [now intros [= <-]|auto].
+Qed.
+Lemma last_ctx_low G : last_ctx G = true -> low_ctx G = true.
+Proof. induction G as [|G IH B]; cbn; [reflexivity|]. intros h. apply andb_true_iff in h as [h b]. now rewrite IH, last_low. Qed.
 Lemma last_subst A s : last_gaps (subst_ty A s) = last_gaps A.
 Proof. induction A as [|B IH t u g|B IH t u]; cbn; congruence. Qed.
 Lemma pure_last A : pure_ty A = true -> last_gaps A = true.

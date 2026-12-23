@@ -80,7 +80,10 @@ check "1 + (1 + 1) ⇒ (1 + 1) + 1" : plus(one, plus(one, one)) -> plus(plus(one
 -- ℕ is a set by (T-init) (spec §9.1, §3.2): ℕ-valued cells satisfy lemmas
 -- stated over sets
 coh setid (X : *) (Y : *)^{trunc 0} (u : X -> Y) : u -> u
-check "ℕ is a set" (m : top -> N) : m -> m := setid(m)
+-- S94 (kernel-align): (T-init) is derived (spec sheet §9, §11) and its filler
+-- is not built, so the checker refuses it; a development takes the filler as a
+-- hypothesis
+fail "ℕ is a set" (m : top -> N) : m -> m := setid(m)
 
 -- negative controls
 fail "a model needs the right types" (m : top -> N) : N -> N := rec(N; N, succ, m)

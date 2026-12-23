@@ -33,4 +33,7 @@ check "any automorphism gives a map out of ℤ" (A : *) (a : top -> A) (t : A ->
 
 -- ℤ is a set (T-init with the inv mark)
 coh setid (X : *) (Y : *)^{trunc 0} (u : X -> Y) : u -> u
-check "ℤ is a set" : id(Z) -> id(Z) := setid(id(Z))
+-- S94 (kernel-align): (T-init) is derived (spec sheet §9, §11) and its filler
+-- is not built, so the checker refuses it; a development takes the filler as a
+-- hypothesis
+fail "ℤ is a set" : id(Z) -> id(Z) := setid(id(Z))

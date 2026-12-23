@@ -54,6 +54,8 @@ impl Marks {
         let s = self.close_obj();
         req.linv.map_or(true, |p| s.linv.map_or(false, |q| p <= q))
             && req.grpd.map_or(true, |k| s.grpd.map_or(false, |g| g <= k))
+            // the decision only: every use of a trunc entry asks
+            // `trunc_witness` for the filler term (S94)
             && req.trunc.map_or(true, |n| s.trunc.map_or(false, |m| m <= n))
     }
     /// Meet of two closed object markings (what holds of both).

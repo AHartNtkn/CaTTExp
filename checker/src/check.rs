@@ -699,6 +699,10 @@ impl Checker {
             Mm::TrW(n, ctr) => {
                 arity(1)?;
                 self.obj(a[0])?;
+                // S94 item 3: the atom is the checker's own word, not a term
+                if a.len() == 1 {
+                    return Err("fill_w/ctr_w: a truncation witness atom is not a kernel term (S94); give the filler".into());
+                }
                 // the kernel accepts a witness atom exactly where the decision
                 // procedure derives the claim (its provenance is reported,
                 // not checked), and not for a variable's declared filler
@@ -3087,6 +3091,9 @@ impl Checker {
                 if !have.entails_obj(&om) {
                     return Err(format!("the carrier must have marks [{}]", om.show()));
                 }
+                if let Some(n) = om.trunc {
+                    self.trunc_witness(m[j], n)?;
+                }
             }
         }
         Ok(m[0])
@@ -3115,7 +3122,14 @@ impl Checker {
         let om = ms.obj_part();
         if !om.is_empty() {
             match self.obj_marks(t) {
-                Ok(have) => return Ok(have.entails_obj(&om)),
+                Ok(have) if !have.entails_obj(&om) => return Ok(false),
+                Ok(_) => {
+                    if let Some(n) = om.trunc {
+                        if self.trunc_witness(t, n).is_err() {
+                            return Ok(false);
+                        }
+                    }
+                }
                 Err(_) => return Ok(false),
             }
         }
@@ -3549,7 +3563,9 @@ impl Checker {
             Tm::Obj(b) => {
                 self.check_brep(b)?;
                 match self.st.breps.get(b).clone() {
-                    // (T-lim): every object vertex has the mark
+                    // (T-lim) is derived (spec sheet §11): the mark is the
+                    // decision only; `trunc_witness` must build the filler
+                    // (built at n = −2, −1 for object-only diagrams, K24)
                     Brep::Lim(c, th) => {
                         let es = self.st.ctxs.get(c).clone();
                         let mut acc = Marks { trunc: Some(-2), ..Marks::default() }.close_obj();
@@ -3561,79 +3577,13 @@ impl Checker {
                         }
                         acc.close_obj()
                     }
-                    // (O-init) and (T-init)
+                    // (O-init)
                     Brep::Mu(es) => {
                         let mut m = es[0].marks.obj_part().without_linv().close_obj();
-                        // S74: ‖A‖_n-style μ: the sort is grpd_{max(n+1,1)} and
-                        // Δ has a recursive filler sq : u₀ → v₀ over P_{n+2}(X)
-                        if let Some(sn) = self.sq_level(b)? {
-                            m = join_obj(m, Marks { trunc: Some(sn), ..Marks::default() });
-                        }
-                        let mut n: i32 = 0;
-                        let mut ok = true;
-                        // whether every operation marked inv is X -> X
-                        let mut unary = true;
-                        // the marks every parameter has: greatest grpd level, least linv
-                        let (mut pgrpd, mut plinv) = (0u32, u32::MAX);
-                        let gens = self.brep_gens[&b].clone();
-                        for e in es.iter().skip(1) {
-                            match self.st.tyv(e.ty) {
-                                Ty::Arr(a, s, _) if a == self.st.star => {
-                                    if e.marks.inv {
-                                        unary &= matches!(self.st.tmd(s), Tm::BVar(0, 0));
-                                    }
-                                    if let Tm::BVar(0, 0) = self.st.tmd(s) {
-                                        continue;
-                                    }
-                                    let gtm: Vec<TmId> = gens.iter().map(|v| self.st.var(*v)).collect();
-                                    let so = self.st.open_tm(s, &gtm);
-                                    // K8: finite products of X and parameters count
-                                    // their parameters only
-                                    let mut parts = vec![so];
-                                    while let Some(p) = parts.pop() {
-                                        if p == gtm[0] {
-                                            continue;
-                                        }
-                                        if !self.st.mentions_var(p, &gens) {
-                                            let pm = self.obj_marks(p)?.close_obj();
-                                            match pm.trunc {
-                                                Some(k) => n = n.max(k),
-                                                None => ok = false,
-                                            }
-                                            pgrpd = pgrpd.max(pm.grpd.unwrap_or(u32::MAX));
-                                            plinv = plinv.min(pm.linv.unwrap_or(0));
-                                            continue;
-                                        }
-                                        match self.st.tmd(p).clone() {
-                                            Tm::Obj(lb) => match self.st.breps.get(lb).clone() {
-                                                Brep::Lim(c, th) => {
-                                                    let es = self.st.ctxs.get(c).clone();
-                                                    if es.iter().any(|e| e.ty != self.st.star) {
-                                                        ok = false;
-                                                    }
-                                                    parts.extend(th.iter().copied());
-                                                }
-                                                _ => ok = false,
-                                            },
-                                            _ => ok = false,
-                                        }
-                                    }
-                                }
-                                _ => ok = false,
-                            }
-                        }
-                        // (T-init) is derived when the inv operations are X -> X
-                        // (notes/truncation-of-initial-models.md); with several inputs it is
-                        // false in general (notes/t-init-inv-operations.md)
-                        // A mark on X that the parameters lack makes μ a localisation, which
-                        // need not be trunc n (ibid. §5): the classifying space of a category
-                        let xm = es[0].marks.obj_part().close_obj();
-                        let free = xm.grpd.map_or(true, |k| k as i64 > n as i64 || pgrpd <= k)
-                            && xm.linv.map_or(true, |p| n == 0 || plinv >= p);
-                        if ok && unary && free {
-                            let tm = Marks { trunc: Some(n), ..Marks::default() };
-                            m = join_obj(m, tm);
-                        }
+                        // (T-init) and the trunc of ‖A‖_n from its sq are derived
+                        // (spec sheet §9, §11: "no rule concludes trunc n"; PR 2452);
+                        // their fillers are not built, so μ gets no trunc mark here
+                        m.trunc = None;
                         m.close_obj()
                     }
                 }
@@ -3924,11 +3874,14 @@ impl Checker {
             }
             Some(TrK::Lim) if n <= -1 && self.lim_built(c, n).is_some() => self.lim_built(c, n).unwrap(),
             Some(k) if n >= 0 && k != TrK::Hyp && self.cum_built(c, n).is_some() => (self.cum_built(c, n).unwrap(), None),
+            // S94 item 3: no witness atom. A derived trunc whose filler the
+            // producer cannot build is refused; take the filler as a visible
+            // assumption (a declared `trunc n` variable) instead
             Some(k) => {
-                let _ = k;
-                let f = self.mm(Mm::TrW(n, false), vec![c]);
-                let ct = if n == -2 { Some(self.mm(Mm::TrW(n, true), vec![c])) } else { None };
-                (f, ct)
+                return Err(format!(
+                    "{} is {}-truncated only by a derived rule ({}) whose filler is not built; declare the filler as a hypothesis (C : *)^{{trunc {}}} instead",
+                    self.pp(c), n, match k { TrK::Hyp => "a hypothesis mark without its filler", TrK::Cum => "T-cum without a registered lemma", TrK::Lim => "T-lim above level −1", TrK::Init => "T-init", TrK::Sq => "the squash filler" }, n
+                ));
             }
         };
         let exp = self.fill_ty(c, n)?;

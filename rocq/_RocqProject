@@ -204,6 +204,7 @@ Core/UniverseRepresentations.v
 Core/UniverseFamilyMaps.v
 Core/UniverseEquivalences.v
 Core/UniverseRepresentationLift.v
+Core/UniverseRepresentationUnit.v
 Core/UniverseClosure.v
 Core/UniverseDeclarationTypes.v
 Core/UniverseImageSignature.v

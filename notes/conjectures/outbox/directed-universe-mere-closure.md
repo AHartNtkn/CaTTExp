@@ -129,5 +129,9 @@ closed fields it appends. A successful slot traversal is stable as the
 fuel increases, and the typing checks accept derivable premises with
 sufficient fuel. This uses the ordinary table's fuel interface. The
 verification of the slot reader against the full signature grammar,
-including nested open entries and fixed coefficients, remains a separate
-check for the port.
+including nested open entries and fixed coefficients, remains a topic for
+independent review. The branch has checked examples for the terminal
+fibration diagram, seed membership reuse, ordered generation, and rejection of
+missing and circular evidence. The extracted OCaml checker accepts the
+ordered closure example and rejects the same declaration before its family.
+The full build passes with Rocq 9.3.1 and stdlib 9.2.0.

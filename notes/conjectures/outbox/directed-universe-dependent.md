@@ -121,6 +121,12 @@ The parts most in need of an independent check are the pure substitution compari
 
 ## Rocq prerequisites from the independent reading
 
+The [declaration insertion calculation](../../../rocq/Core/UniverseProgramRelabel.v)
+proves that relabeling preserves the availability and lookup of declared
+fields and commutes with ordinary variable substitution. To use insertion
+in a derivation, the ordinary rule rows still need to commute with this
+relabelling.
+
 The argument above remains at paper level. The independent reading against
 the Rocq table identified three places where the proposed derivations need
 additional work.

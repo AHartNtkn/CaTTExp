@@ -258,6 +258,7 @@ Core/UniverseDeclarations.v
 Core/UniverseClosureChecking.v
 Core/UniverseSlotSpecification.v
 Core/UniverseProgramSpecification.v
+Core/UniverseProgramRelabel.v
 Core/Multimap.v
 Core/MultimapExamples.v
 Core/ShapeInputs.v

@@ -70,7 +70,11 @@ and the [hierarchy](../notes/conjectures/outbox/directed-universe-hierarchy.md).
   literal declaration programs, with soundness and eventual completeness.
   A checked program can be split at a declaration boundary. Each
   declaration appends one field block, and any admitted suffix preserves
-  earlier typing.
+  earlier typing. `Core/UniverseProgramRelabel.v` proves that inserting
+  field blocks preserves declared field lookup under renumbering, that
+  renumbering commutes with local substitution, and that references
+  available in the earlier prefix are unchanged. Typing preservation
+  for renamed ordinary rows still needs a proof.
 - `Core/UniverseClosureExamples.v` exercises the two fibres of a closed
   fibration diagram, reuses the seed membership in both contexts and checks
   a second generation seeded by the first label groupoid. It rejects

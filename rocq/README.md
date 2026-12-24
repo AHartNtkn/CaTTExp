@@ -88,7 +88,9 @@ and the [hierarchy](../notes/conjectures/outbox/directed-universe-hierarchy.md).
   targets. `Core/UniverseSlotExamples.v` covers nullary sources, covariant
   targets in based prefixes, nested last structures, graded signatures,
   fixed pullback legs, escapes across binders, and the fibre of a point
-  inclusion into a discrete pair.
+  inclusion into a discrete pair. `Core/UniverseCoverExamples.v` checks
+  the ordinary identity cover and its triangle on the label groupoid
+  of a checked seed generation.
 - `Core/RelativeImage.v` constructs the relative image as an ordinary
   based first structure. `Core/UniverseImageSignature.v` proves that the
   generating data are typed and checks the factor and diagonal comparisons

@@ -315,6 +315,7 @@ Core/InvertibleLiftEquiv.v
 Core/GroupoidFibrations.v
 Core/TopGroupoid.v
 Core/UniverseClosureExamples.v
+Core/UniverseCoverExamples.v
 Core/UniverseSlotExamples.v
 Core/FramesNat.v
 Core/FramesUnit.v

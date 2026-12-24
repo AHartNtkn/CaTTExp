@@ -1,6 +1,6 @@
 (* The two conclusion fields of literal closure are formed in a formed
    declaration program as soon as the diagram and family are supplied. *)
-From Stdlib Require Import Lists.List Bool.Bool.
+From Stdlib Require Import Lists.List Bool.Bool Arith.PeanoNat.
 From CaTTExp Require Import Core.Syntax Core.Typing Core.Brep Core.Kernel
   Core.FibData Core.Subst Core.UniverseFamilyMaps Core.UniverseEquivalences
   Core.UniverseClosure Core.UniverseDeclarations Core.UniverseClosureChecking.
@@ -100,3 +100,31 @@ Proof.
 Qed.
 
 Print Assumptions literal_close_from_formed.
+
+Local Definition closure_result state family diagram :=
+  {| declaration_fields := declaration_fields state ++ [closure_fields (declaration_fields state) family diagram];
+     universe_families := universe_families state |}.
+Local Definition closure_result_substitution family diagram :=
+  representation_data family (sub_lookup diagram 5) (sub_lookup diagram 0)
+    (subst_tm composite diagram).
+
+Theorem literal_closure_fields_typed state family diagram base total G :
+  declarations_formed state ->
+  literal_declaration state (Close family diagram base total) (closure_result state family diagram) ->
+  let es := declaration_fields state in
+  let n := length es in
+  let T := declaration_table (declaration_fields (closure_result state family diagram)) in
+  let members := closure_result_substitution family diagram in
+  (ok_tm K T G (entry n 0) (member_type 0 (subs members)) *
+   ok_tm K T G (entry n 1) (member_type 1 (subs (members ++ [entry n 0]))))%type.
+Proof.
+  intros prefix closure. cbv zeta.
+  assert (formed : declarations_formed (closure_result state family diagram)).
+  { eapply (literal_program_formed state [Close family diagram base total]); [exact prefix|].
+    eapply literal_cons; [exact closure|constructor]. }
+  split; apply declaration_entry_typed; [exact formed| |exact formed|];
+    unfold field_type, closure_result; cbn [declaration_fields];
+    rewrite nth_error_app2, Nat.sub_diag by reflexivity; reflexivity.
+Qed.
+
+Print Assumptions literal_closure_fields_typed.

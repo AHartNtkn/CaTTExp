@@ -35,7 +35,9 @@ types the full morphism context and the ordinary last unit. The
 both appended fields for a closed diagram using an earlier generated
 family. The [closed-body substitution theorem](../rocq/Core/UniverseBodySubstitution.v)
 transports ordinary derivations through replacements of opaque fields
-by typed closed bodies. The
+by typed closed bodies. The [identity membership proof](../rocq/Core/UniverseIdentityMembership.v)
+uses the ordinary right unitor to recover membership for the original
+family arrow from an admitted literal declaration. The
 [cover descent proof](../rocq/Core/ImageCoverDescent.v) applies to any
 ordinary pulled-back map. The [triangle form](../rocq/Core/ImageCoverDescentTriangle.v)
 uses a cover equipped with a comparison to that pullback. Membership

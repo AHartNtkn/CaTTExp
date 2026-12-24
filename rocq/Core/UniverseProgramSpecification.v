@@ -1,5 +1,5 @@
 (* Fuel-free typing judgments for actual literal universe declarations. *)
-From Stdlib Require Import Arith.PeanoNat Bool.Bool Lists.List Lia.
+From Stdlib Require Import Logic.ConstructiveEpsilon Arith.PeanoNat Bool.Bool Lists.List Lia.
 From CaTTExp Require Import Core.Syntax Core.Typing Core.Brep Core.Kernel Core.CheckerComplete
   Core.UniverseDeclarations Core.UniverseClosure Core.UniverseClosureChecking
   Core.UniverseSlotSpecification.
@@ -223,3 +223,54 @@ Qed.
 Print Assumptions literal_program_split.
 Print Assumptions literal_program_field_blocks.
 Print Assumptions literal_extension_preserves_typing.
+
+(* Recover the ordinary typing data from a fuel-free derivation of a
+   literal declaration program. The executable checker is a decidable
+   search predicate, and completeness supplies its finite bound. *)
+Lemma literal_declaration_deterministic state d a b :
+  literal_declaration state d a -> literal_declaration state d b -> a = b.
+Proof. intros first second. destruct first; inversion second; reflexivity. Qed.
+
+Theorem literal_program_deterministic state ds a b :
+  literal_program state ds a -> literal_program state ds b -> a = b.
+Proof.
+  intros first. revert b. induction first as [state|state d next rest a step tail IH]; intros b second.
+  - now inversion second.
+  - inversion second as [|? ? middle ? ? step' tail']; subst.
+    pose proof (literal_declaration_deterministic _ _ _ _ step step') as eq.
+    subst middle. now apply IH.
+Qed.
+
+Local Definition check_returns fuel state ds :=
+  match check_declarations fuel state ds with Some _ => true | None => false end.
+
+Theorem literal_program_checker_witness state ds final :
+  literal_program state ds final ->
+  { fuel : nat | check_declarations fuel state ds = Some final }.
+Proof.
+  intros derived.
+  assert (exists fuel, check_returns fuel state ds = true) as exists_success.
+  { destruct (check_literal_program_complete _ _ _ derived) as [bound checked].
+    exists bound. unfold check_returns. now rewrite checked. }
+  destruct (constructive_indefinite_ground_description_nat
+    (fun fuel => check_returns fuel state ds = true)
+    (fun fuel => Bool.bool_dec (check_returns fuel state ds) true)
+    exists_success) as [fuel returned].
+  exists fuel. unfold check_returns in returned.
+  destruct (check_declarations fuel state ds) as [found|] eqn:checked; [|discriminate].
+  pose proof (check_literal_program_sound _ _ _ _ checked) as sound.
+  now rewrite (literal_program_deterministic _ _ _ _ sound derived).
+Qed.
+
+Theorem literal_program_formed state ds final :
+  declarations_formed state -> literal_program state ds final -> declarations_formed final.
+Proof.
+  intros prefix program.
+  destruct (literal_program_checker_witness _ _ _ program) as [fuel checked].
+  exact (check_declarations_sound _ _ _ _ prefix checked).
+Qed.
+
+Print Assumptions literal_declaration_deterministic.
+Print Assumptions literal_program_deterministic.
+Print Assumptions literal_program_checker_witness.
+Print Assumptions literal_program_formed.

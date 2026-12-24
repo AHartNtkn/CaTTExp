@@ -78,11 +78,17 @@ and the [hierarchy](../notes/conjectures/outbox/directed-universe-hierarchy.md).
   literal declaration programs, with soundness and eventual completeness.
   A checked program can be split at a declaration boundary. Each
   declaration appends one field block, and any admitted suffix preserves
-  earlier typing. `Core/UniverseFamilyFields.v` locates and types earlier
+  earlier typing. A fuel-free literal program also supplies a checked
+  typing registry by constructive search for sufficient fuel.
+  `Core/UniverseFamilyFields.v` locates and types earlier
   generated families. `Core/UniverseDeclaredRepresentations.v` types their
   representation projections for actual closed diagrams.
   `Core/UniverseMembershipFields.v` and `Core/UniverseClosureFields.v`
   type both appended fields of literal closure from those premises.
+  `Core/UniverseMembershipTransport.v` transports these two witnesses
+  along a path between family arrows with the same endpoints.
+  `Core/UniverseIdentityMembership.v` applies the transport at the right
+  unitor of an admitted literal closure whose middle leg is an identity.
   `Core/UniverseProgramRelabel.v` proves that inserting
   field blocks preserves declared field lookup under renumbering, that
   renumbering commutes with local substitution, and that references

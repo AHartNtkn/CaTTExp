@@ -162,7 +162,15 @@ The [identity diagram](../../../rocq/Core/UniverseIdentityDiagram.v)
 is typed for a family over a groupoid, and a closed instance with
 available names passes the diagram checker at sufficient fuel. A
 [pullback of the identity](../../../rocq/Core/IdentityPullback.v) has
-inverse data over its base.
+inverse data over its base. The [membership transport proof](../../../rocq/Core/UniverseMembershipTransport.v)
+transports both witnesses along a path between displayed arrows into
+the same base, with the induction comparison used to type the second
+witness. The [identity membership proof](../../../rocq/Core/UniverseIdentityMembership.v)
+uses this at the right unitor. Once both literal fibre premises have
+been supplied, it reads the two actual declaration fields and derives
+membership for the original family arrow in the extended registry.
+The witnesses use only names available in that registry when the
+original family arguments have available names.
 
 The three-instance calculation in §1 is a paper reduction with explicit
 cover and change-of-base hypotheses. Its formalization must construct the

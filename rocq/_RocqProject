@@ -278,7 +278,10 @@ Core/UniverseBodySubstitution.v
 Core/UniverseAvailability.v
 Core/UniverseIdentityDiagram.v
 Core/UniverseMembershipFields.v
+Core/UniverseMembershipTransport.v
 Core/UniverseClosureFields.v
+Core/UniverseIdentityMembership.v
+Core/UniverseIdentityMembershipExamples.v
 Core/Multimap.v
 Core/MultimapExamples.v
 Core/ShapeInputs.v

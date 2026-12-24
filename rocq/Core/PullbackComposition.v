@@ -2,7 +2,7 @@
    their composite in the ordinary pullback syntax. *)
 From Stdlib Require Import Lists.List.
 From CaTTExp Require Import Core.Syntax Core.Typing Core.Brep Core.Kernel
-  Core.Contract Core.Desc Core.FibData Core.Equations.
+  Core.Contract Core.Desc Core.FibData Core.Equations Core.Subst.
 Import ListNotations.
 
 Local Abbreviation K := (head Empty_set).
@@ -112,3 +112,40 @@ Qed.
 
 Print Assumptions consecutive_restriction_over_base_ok.
 Print Assumptions composite_restriction_over_base_ok.
+
+Definition generic_pullback_context : Ctx K := ctx_of [star; star; ob 0 1; star; ob 3 1].
+Local Definition generic_pullback := pull st (v 0) (v 1) (v 2) (v 3) (v 4).
+Local Definition generic_left := p_up st (v 0) (v 1) (v 2) (v 3) (v 4).
+Local Definition generic_right := p_down st (v 0) (v 1) (v 2) (v 3) (v 4).
+Local Definition generic_cell := p_cell st (v 0) (v 1) (v 2) (v 3) (v 4).
+Local Definition generic_cell_type :=
+  eqv (hom generic_pullback (v 1))
+    (comp generic_pullback (v 0) generic_left (v 1) (v 2))
+    (comp generic_pullback (v 3) generic_right (v 1) (v 4)).
+Local Lemma generic_pullback_data :
+  (ok_tm K bare_kernel generic_pullback_context generic_pullback star *
+   ok_tm K bare_kernel generic_pullback_context generic_left (hom generic_pullback (v 0)) *
+   ok_tm K bare_kernel generic_pullback_context generic_right (hom generic_pullback (v 3)) *
+   ok_tm K bare_kernel generic_pullback_context generic_cell generic_cell_type)%type.
+Proof.
+  repeat split; refine (snd (checks_sound K bare_kernel 60 _ _ _ _)); vm_compute; reflexivity.
+Qed.
+
+Theorem pullback_generators_at D s :
+  ok_sub K bare_kernel D s generic_pullback_context ->
+  (ok_tm K bare_kernel D (subst_tm generic_pullback s) star *
+   ok_tm K bare_kernel D (subst_tm generic_left s) (subst_ty (hom generic_pullback (v 0)) s) *
+   ok_tm K bare_kernel D (subst_tm generic_right s) (subst_ty (hom generic_pullback (v 3)) s) *
+   ok_tm K bare_kernel D (subst_tm generic_cell s) (subst_ty generic_cell_type s))%type.
+Proof.
+  intros args.
+  assert (scope : ctx_in generic_pullback_context = true) by (vm_compute; reflexivity).
+  destruct generic_pullback_data as [[[carrier_typed left_typed] right_typed] cell_typed].
+  repeat split.
+  - exact (tm_subst K bare_kernel _ _ _ args scope _ _ carrier_typed).
+  - exact (tm_subst K bare_kernel _ _ _ args scope _ _ left_typed).
+  - exact (tm_subst K bare_kernel _ _ _ args scope _ _ right_typed).
+  - exact (tm_subst K bare_kernel _ _ _ args scope _ _ cell_typed).
+Qed.
+
+Print Assumptions pullback_generators_at.

@@ -126,7 +126,15 @@ the diagonal and projected law of a composite of monic maps.
 The [forward image comparison](../../../rocq/Core/UniverseImageRestriction.v)
 maps the image formed after pulling back the representation projection
 into the pullback of the original image, with its law over the new base.
-Membership descent still requires the inverse comparison.
+The [descent derivation for covers](../../../rocq/Core/ImageCoverDescent.v)
+uses this forward map. To apply it to membership in step 1, the
+representation projection of the restricted family still needs a
+comparison with the pulled-back projection. The inverse comparison for
+relative images uses stability of covers under base change. The
+[relative image unit covers](../../../rocq/Core/RelativeImageCover.v),
+as required for that argument. A [finite tower of already realized
+covering refinements](../../../rocq/Core/CoverTelescope.v) has a typed
+cover as its composite.
 
 The [section signature](../../../rocq/Core/ExtensionSections.v) types
 the ordinary last object of sections over a comma extension. The cover

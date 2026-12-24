@@ -3,7 +3,7 @@ From Stdlib Require Import Lists.List.
 From CaTTExp Require Import Core.Syntax Core.Typing Core.Brep Core.Kernel
   Core.Contract Core.Desc Core.FibData Core.Equations Core.Subst Core.Cells
   Core.RelativeImage Core.UniverseCoverFactor Core.Structures.
-From CaTTExp Require Import Core.UniverseImageSignature.
+From CaTTExp Require Import Core.UniverseImageSignature Core.PullbackComposition.
 From CaTTExp Require Import Core.PullbackMonicMaps.
 Import ListNotations.
 
@@ -120,24 +120,6 @@ Local Lemma cover_factor_section_ok :
   ok_tm K bare_kernel cover_test_context cover_factor_section (ob 1 3).
 Proof. refine (snd (checks_sound K bare_kernel 60 _ _ _ _)). vm_compute. reflexivity. Qed.
 
-Local Definition generic_pullback_context : Ctx K := ctx_of [star; star; ob 0 1; star; ob 3 1].
-Local Definition generic_pullback := pull st (x 0) (x 1) (x 2) (x 3) (x 4).
-Local Definition generic_left := p_up st (x 0) (x 1) (x 2) (x 3) (x 4).
-Local Definition generic_right := p_down st (x 0) (x 1) (x 2) (x 3) (x 4).
-Local Definition generic_cell := p_cell st (x 0) (x 1) (x 2) (x 3) (x 4).
-Local Definition generic_cell_type :=
-  eqv (hom generic_pullback (x 1))
-    (comp generic_pullback (x 0) generic_left (x 1) (x 2))
-    (comp generic_pullback (x 3) generic_right (x 1) (x 4)).
-Local Lemma generic_pullback_data :
-  (ok_tm K bare_kernel generic_pullback_context generic_pullback star *
-   ok_tm K bare_kernel generic_pullback_context generic_left (hom generic_pullback (x 0)) *
-   ok_tm K bare_kernel generic_pullback_context generic_right (hom generic_pullback (x 3)) *
-   ok_tm K bare_kernel generic_pullback_context generic_cell generic_cell_type)%type.
-Proof.
-  repeat split; refine (snd (checks_sound K bare_kernel 60 _ _ _ _)); vm_compute; reflexivity.
-Qed.
-
 Local Definition compose_span := subs [I; C; i; B; tm v].
 Local Lemma compose_span_ok :
   ok_sub K bare_kernel cover_composition_context compose_span generic_pullback_context.
@@ -164,12 +146,7 @@ Proof.
   pose proof (fst (checks_sound K bare_kernel 60 _ _ _ cover_factor_checked)) as formed.
   pose proof (tm_subst K bare_kernel _ _ _ first_cover_test_ok (ctx_scope K bare_kernel _ formed)
     _ _ cover_factor_section_ok) as section_typed.
-  assert (scope : ctx_in generic_pullback_context = true) by (vm_compute; reflexivity).
-  destruct generic_pullback_data as [[[carrier_typed left_typed] right_typed] cell_typed].
-  pose proof (tm_subst K bare_kernel _ _ _ compose_span_ok scope _ _ carrier_typed) as dP.
-  pose proof (tm_subst K bare_kernel _ _ _ compose_span_ok scope _ _ left_typed) as dleft.
-  pose proof (tm_subst K bare_kernel _ _ _ compose_span_ok scope _ _ right_typed) as dright.
-  pose proof (tm_subst K bare_kernel _ _ _ compose_span_ok scope _ _ cell_typed) as dsquare.
+  destruct (pullback_generators_at _ _ compose_span_ok) as [[[dP dleft] dright] dsquare].
   apply ok_snoc; [|exact (cover_factor_section_law_at _ _ first_cover_test_ok)].
   apply ok_snoc; [|exact dsquare].
   apply ok_snoc; [|now apply ok_var].

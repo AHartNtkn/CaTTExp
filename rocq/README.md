@@ -94,6 +94,11 @@ and the [hierarchy](../notes/conjectures/outbox/directed-universe-hierarchy.md).
   `Core/UniverseCoverFactor.v` proves right cancellation for covers by
   factoring the composite through the relative image of its second map.
   `Core/CoverComposition.v` proves that covers compose.
+  `Core/RelativeImageCover.v` proves that the map into the relative
+  image is itself a cover. `Core/ImageCoverDescent.v` proves cover descent
+  from the pulled-back map along a covering change of base.
+  `Core/CoverTelescope.v` types the composite of any finite succession
+  of already realized covering refinements.
   `Core/PullbackComposition.v` constructs maps in both directions between
   consecutive pullbacks and pullback along the composite, with their
   triangles over the new base. The inverse laws require a further

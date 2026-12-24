@@ -222,6 +222,10 @@ Core/ExtensionSections.v
 Core/GroupoidPullback.v
 Core/UniverseCoverFactor.v
 Core/CoverComposition.v
+Core/IdentityCover.v
+Core/CoverTelescope.v
+Core/RelativeImageCover.v
+Core/ImageCoverDescent.v
 Core/FillCubes.v
 Core/FillExamples.v
 Core/DagExamples.v

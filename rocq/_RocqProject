@@ -257,6 +257,7 @@ Core/SectionConeReconstruction.v
 Core/SectionReconstructionProjection.v
 Core/SectionLegReadings.v
 Core/SectionMapProjection.v
+Core/SectionLiftEvaluation.v
 Core/SectionProjectionPaths.v
 Core/SectionProjectionMonic.v
 Core/CoverRestrictionData.v

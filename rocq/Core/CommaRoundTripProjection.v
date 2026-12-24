@@ -1,4 +1,4 @@
-(* The comma round trip, with its comparison over the test projection. *)
+(* The comma round trip, with its comparison over either projection. *)
 From Stdlib Require Import Lists.List.
 From CaTTExp Require Import Core.Syntax Core.Typing Core.Brep Core.Kernel
   Core.Contract Core.FibData Core.Equations Core.Cells Core.Desc Core.LastLifts Core.Subst
@@ -17,7 +17,11 @@ Local Abbreviation R := (v 3).
 Local Abbreviation p := Inverse.p.
 Local Abbreviation q := Inverse.q.
 Local Abbreviation span := Inverse.span.
-Local Definition output := mp E R Inverse.right.
+Section Projection.
+Variable right_projection : bool.
+Local Definition k := if right_projection then 7 else 6.
+Local Definition F := if right_projection then R else v 0.
+Local Definition output := mp E F (if right_projection then Inverse.right else Inverse.left).
 Local Definition f := cmp p q.
 Local Definition g := mp E E Inverse.universal_lift.
 Local Definition h := id_ E.
@@ -26,38 +30,28 @@ Local Definition first := eqn E E (tm f) (tm g)
 Local Definition second := eqn E E (tm g) (tm h) Inverse.universal_unit.
 Local Definition comparison := thn cell first second.
 Local Definition q_beta :=
-  lk 5 Inverse.S span [P; Inverse.e; Inverse.r; Inverse.rho_arrow] 7 R.
+  lk 5 Inverse.S span [P; Inverse.e; Inverse.r; Inverse.rho_arrow] k F.
 Local Definition front := path cell (assoc cell p q output)
-  [pre_ cell p (Equations.turn cell q_beta); Equations.turn cell Inverse.right_change].
-Local Definition middle := lk 5 Inverse.S span [E; Inverse.left; Inverse.right; Inverse.gamma] 7 R.
+  [pre_ cell p (Equations.turn cell q_beta); Equations.turn cell (if right_projection then Inverse.right_change else Inverse.left_change)].
+Local Definition middle := lk 5 Inverse.S span [E; Inverse.left; Inverse.right; Inverse.gamma] k F.
 Local Definition back := Equations.turn cell (one_l cell output).
 Local Definition projected := post_ cell comparison output.
 Local Definition first_projected :=
-  subst_tm compatible_comma_cones_fusion_right Inverse.fusion_args.
-Local Definition second_projected := subst_tm (generated_cone_unit_projection true true) (ids 5).
-Local Definition prefix := subs [E; E; R; tm output; tm f; tm g; tm h; pf first; pf second;
+  subst_tm (compatible_comma_cones_fusion_projection right_projection) Inverse.fusion_args.
+Local Definition second_projected := subst_tm (generated_cone_unit_projection true right_projection) (ids 5).
+Local Definition prefix := subs [E; E; F; tm output; tm f; tm g; tm h; pf first; pf second;
   tm output; pf front; pf middle; pf back].
 Local Lemma prefix_ok : ok_sub K bare_kernel G prefix (Brep.take 13 projected_path_join_context).
 Proof.
-  pose proof (tm_subst K bare_kernel _ _ _ Inverse.fusion_args_ok eq_refl _ _ compatible_comma_cones_fusion_ok)
-    as fused.
-  apply ok_snoc.
-  2: { apply (infer_sound K bare_kernel (check_premises K bare_kernel 60)
-         (check_premises_sound K bare_kernel 60)). vm_compute. reflexivity. }
-  apply ok_snoc.
-  2: { apply (infer_sound K bare_kernel (check_premises K bare_kernel 60)
-         (check_premises_sound K bare_kernel 60)). vm_compute. reflexivity. }
-  apply ok_snoc.
-  2: { apply (infer_sound K bare_kernel (check_premises K bare_kernel 60)
-         (check_premises_sound K bare_kernel 60)). vm_compute. reflexivity. }
-  apply ok_snoc.
-  2: { apply (infer_sound K bare_kernel (check_premises K bare_kernel 60)
-         (check_premises_sound K bare_kernel 60)). vm_compute. reflexivity. }
-  apply ok_snoc; [|exact Inverse.universal_unit_ok].
-  apply ok_snoc; [|exact fused].
-  apply (check_sub_sound K bare_kernel (check_premises K bare_kernel 60)
-    (check_premises_sound K bare_kernel 60)).
-  vm_compute. reflexivity.
+  pose proof (tm_subst K bare_kernel _ _ _ Inverse.fusion_args_ok eq_refl _ _ compatible_comma_cones_fusion_ok) as fused.
+  cbv delta [prefix front middle back q_beta output k F].
+  destruct right_projection.
+  all: (do 4 (apply ok_snoc; [|apply (infer_sound K bare_kernel (check_premises K bare_kernel 60)
+      (check_premises_sound K bare_kernel 60)); vm_compute; reflexivity]);
+    apply ok_snoc; [|exact Inverse.universal_unit_ok];
+    apply ok_snoc; [|exact fused];
+    apply (check_sub_sound K bare_kernel (check_premises K bare_kernel 60)
+      (check_premises_sound K bare_kernel 60)); vm_compute; reflexivity).
 Qed.
 
 Local Lemma unit_span_ok : ok_sub K bare_kernel G (ids 5) (Brep.take 5 Inverse.S).
@@ -86,22 +80,31 @@ Proof.
   exact (tm_subst K bare_kernel _ _ _ args eq_refl _ _ join_ok).
 Qed.
 
-Definition comma_round_trip_projection := subst_tm projected_path_join
+Definition comma_round_trip_at_projection := subst_tm projected_path_join
   (sub_extend (sub_extend prefix first_projected) second_projected).
 
-Theorem comma_round_trip_projection_ok :
-  ok_tm K bare_kernel G comma_round_trip_projection
-    (eqv (eq_ty projected) (pf projected) (pf (thn cell front back))).
+End Projection.
+
+Theorem comma_round_trip_at_projection_ok right_projection :
+  ok_tm K bare_kernel G (comma_round_trip_at_projection right_projection)
+    (eqv (eq_ty (projected right_projection)) (pf (projected right_projection))
+      (pf (thn cell (front right_projection) (back right_projection)))).
 Proof.
   pose proof (tm_subst K bare_kernel _ _ _ Inverse.fusion_args_ok eq_refl _ _
-    compatible_comma_cones_fusion_right_ok) as first_ok.
+    (compatible_comma_cones_fusion_projection_ok right_projection)) as first_ok.
   pose proof (tm_subst K bare_kernel _ _ _ unit_span_ok eq_refl _ _
-    (generated_cone_unit_projection_ok true true)) as second_ok.
+    (generated_cone_unit_projection_ok true right_projection)) as second_ok.
   assert (args : ok_sub K bare_kernel G
-    (sub_extend (sub_extend prefix first_projected) second_projected) projected_path_join_context).
-  { apply ok_snoc; [apply ok_snoc; [exact prefix_ok|exact first_ok]|exact second_ok]. }
-  exact (tm_subst K bare_kernel _ _ _ args eq_refl _ _ projected_path_join_ok).
+    (sub_extend (sub_extend (prefix right_projection) (first_projected right_projection))
+      (second_projected right_projection)) projected_path_join_context).
+  { destruct right_projection.
+    all: apply ok_snoc; [apply ok_snoc; [apply prefix_ok|exact first_ok]|exact second_ok]. }
+  destruct right_projection;
+    exact (tm_subst K bare_kernel _ _ _ args eq_refl _ _ projected_path_join_ok).
 Qed.
 
+Definition comma_round_trip_projection := comma_round_trip_at_projection true.
+Definition comma_round_trip_projection_ok := comma_round_trip_at_projection_ok true.
 Print Assumptions comma_round_trip_ok.
+Print Assumptions comma_round_trip_at_projection_ok.
 Print Assumptions comma_round_trip_projection_ok.

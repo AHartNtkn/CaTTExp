@@ -170,19 +170,27 @@ Proof. refine (snd (checks_sound K bare_kernel 60 _ _ _ _)). vm_compute. reflexi
 
 Print Assumptions compatible_comma_cones_fusion_ok.
 
-Local Definition fused_right := at_k 5 S params source full_target (raw_prefix ++ [join_comparisons]) 7 (v 3).
-Local Definition comma_right_path i :=
+Section Projection.
+Variable right_projection : bool.
+Local Definition k := if right_projection then 7 else 6.
+Local Definition F := if right_projection then v 3 else v 0.
+Local Definition leg_path := if right_projection then legR else legA.
+Local Definition usual_leg := if right_projection then usual_right else usual_left.
+Local Definition leg_comparison := if right_projection then right_comparison else left_comparison.
+
+Local Definition fused_projection := at_k 5 S params source full_target (raw_prefix ++ [join_comparisons]) k F.
+Local Definition comma_projection_path i :=
   let W := nt source 0 in
   let U := Uo 5 S params in
-  let right := mp U (v 3) (gn 5 S params 7) in
+  let right := mp U F (gn 5 S params k) in
   let into := mp (v 9) U (lft 5 S params full_target) in
   path cell (assoc cell h into right)
-    [pre_ cell h (Equations.turn cell (lk 5 S params full_target 7 (v 3)));
-     Equations.turn cell i; lk 5 S params source 7 (v 3)].
-Local Definition fused_right_raw :=
-  subst_tm (fuse_at_g 5 S 7 (v 3)) (subs (params ++ source ++ full_target ++ raw_prefix ++ [join_comparisons])).
-Local Definition fuse_right_type := eqv (eq_ty fused_right) (pf fused_right) (pf (comma_right_path legR)).
-Local Definition projected_right_comparison :=
+    [pre_ cell h (Equations.turn cell (lk 5 S params full_target k F));
+     Equations.turn cell i; lk 5 S params source k F].
+Local Definition fused_projection_raw :=
+  subst_tm (fuse_at_g 5 S k F) (subs (params ++ source ++ full_target ++ raw_prefix ++ [join_comparisons])).
+Local Definition fuse_projection_type := eqv (eq_ty fused_projection) (pf fused_projection) (pf (comma_projection_path leg_path)).
+Local Definition projected_comparison :=
   let W := v 0 in let X := v 1 in
   let H := hom W X in
   let eq i j k := eqn W X (v i) (v j) (v k) in
@@ -191,22 +199,28 @@ Local Definition projected_right_comparison :=
   let take k := path cell (eq 2 4 8) [Equations.turn cell (eq 3 4 k); eq 3 9 10] in
   let U := Uo 5 S params in
   let into := mp (v 9) U (lft 5 S params full_target) in
-  let right := mp U (v 3) (gn 5 S params 7) in
+  let right := mp U F (gn 5 S params k) in
   let front := thn cell (assoc cell h into right)
-    (pre_ cell h (Equations.turn cell (lk 5 S params full_target 7 (v 3)))) in
-  let rear := lk 5 S params source 7 (v 3) in
+    (pre_ cell h (Equations.turn cell (lk 5 S params full_target k F))) in
+  let rear := lk 5 S params source k F in
   FibData.under cell D (eq_ty (take 5)) (pf (take 5)) (pf (take 6))
-    [v 5; v 3; lhs front; lhs legR; rhs legR; pf usual_right; pf legR; right_comparison;
+    [v 5; F; lhs front; lhs leg_path; rhs leg_path; pf usual_leg; pf leg_path; leg_comparison;
      pf front; rhs rear; pf rear].
-Definition compatible_comma_cones_fusion_right :=
+Definition compatible_comma_cones_fusion_projection :=
   let H := ob 0 1 in let P := eqv H (v 2) (v 3) in
   FibData.under cell [star; star; H; H; P; P; P; eqv P (v 4) (v 5); eqv P (v 5) (v 6)]
-    P (v 4) (v 6) [v 5; v 3; lhs fused_right; rhs fused_right;
-      pf fused_right; pf (comma_right_path usual_right); pf (comma_right_path legR);
-      fused_right_raw; projected_right_comparison].
+    P (v 4) (v 6) [v 5; F; lhs fused_projection; rhs fused_projection;
+      pf fused_projection; pf (comma_projection_path usual_leg); pf (comma_projection_path leg_path);
+      fused_projection_raw; projected_comparison].
 
-Theorem compatible_comma_cones_fusion_right_ok :
-  ok_tm K bare_kernel comma_compatibility_context compatible_comma_cones_fusion_right fuse_right_type.
-Proof. refine (snd (checks_sound K bare_kernel 60 _ _ _ _)). vm_compute. reflexivity. Qed.
+End Projection.
 
-Print Assumptions compatible_comma_cones_fusion_right_ok.
+Theorem compatible_comma_cones_fusion_projection_ok right_projection :
+  ok_tm K bare_kernel comma_compatibility_context
+    (compatible_comma_cones_fusion_projection right_projection)
+    (fuse_projection_type right_projection).
+Proof. destruct right_projection; refine (snd (checks_sound K bare_kernel 60 _ _ _ _)); vm_compute; reflexivity. Qed.
+
+Definition compatible_comma_cones_fusion_right := compatible_comma_cones_fusion_projection true.
+Definition compatible_comma_cones_fusion_right_ok := compatible_comma_cones_fusion_projection_ok true.
+Print Assumptions compatible_comma_cones_fusion_projection_ok.

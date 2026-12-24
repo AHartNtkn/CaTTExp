@@ -170,8 +170,9 @@ For cover stability the original cover factors through this projection.
 The resulting section evaluates to a section of the restricted image
 projection, which gives its inverse by monicity. The
 [comma–pullback equivalence](../../../rocq/Core/CommaPullbackEquivalence.v)
-is proved over a groupoid, and both round trips have prescribed paths
-over the test projection. The [map of comma extensions](../../../rocq/Core/CommaMaps.v)
+is proved over a groupoid. Both round trips have prescribed paths over
+each projection, for the [comma](../../../rocq/Core/CommaRoundTripProjection.v)
+and the [pullback](../../../rocq/Core/PullbackRoundTripProjection.v). The [map of comma extensions](../../../rocq/Core/CommaMaps.v)
 induced by a map of spans specializes to comparing the comma of a
 restricted source family with the original comma over the composed
 test map.

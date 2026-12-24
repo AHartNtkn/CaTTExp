@@ -104,8 +104,11 @@ moving its left endpoint by the projection comparison.
 also type using an ordinary pullback over a groupoid in place of the
 comma. The two maps use the determined section action, with its
 triangle over the family. This is the action used in the ordinary
-[section reconstruction](../../../rocq/Core/SectionConeReconstruction.v). The comparison of both round trips for dependent products
-and the general signature induction are still needed. The
+[section reconstruction](../../../rocq/Core/SectionConeReconstruction.v). The [section lift calculation](../../../rocq/Core/SectionLiftEvaluation.v)
+reads the evaluation and last triangle from the raw lift components and
+compares the raw base component with its reconstruction from the usual
+base triangle. Assembling the dependent-product round trips and the
+general signature induction are still needed. The
 [independent reading](directed-universe-dependent.md#rocq-prerequisites-from-the-independent-reading)
 identifies relative grades on based carriers and the restriction of
 iterated pullback targets as separate typing prerequisites.

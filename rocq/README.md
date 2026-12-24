@@ -97,7 +97,7 @@ and the [hierarchy](../notes/conjectures/outbox/directed-universe-hierarchy.md).
   `Core/CommaMorphismComparison.v` compares the converted comma arrow
   with the precomposed target path moved along both leg comparisons.
   `Core/CommaRawMorphism.v` derives comma-lift fusion from the
-  compatible displayed arrows and proves its law at the right leg.
+  compatible displayed arrows and proves the law at both legs.
   `Core/ConeLegReadings.v` and `Core/CommaLegReadings.v` identify the
   projection paths used by the carried-cone proofs and the ordinary
   lift rows.
@@ -108,7 +108,7 @@ and the [hierarchy](../notes/conjectures/outbox/directed-universe-hierarchy.md).
   `Core/ConeUnitProjection.v` proves the projected unit laws for
   comma and pullback lifts. `Core/CommaRoundTripProjection.v` and
   `Core/PullbackRoundTripProjection.v` give both round trips with
-  prescribed paths over the test projection.
+  prescribed paths over both projections.
   `Core/PullbackCompositionCoherence.v` compares the cone paths for
   direct and consecutive restriction using the ordinary associator
   and the two lift compatibilities.
@@ -135,6 +135,9 @@ and the [hierarchy](../notes/conjectures/outbox/directed-universe-hierarchy.md).
   projection over the base.
   `Core/SectionConeReconstruction.v` turns an arbitrary section map
   over a test map into a full cone and recovers the map from its lift.
+  `Core/SectionLiftEvaluation.v` reads the evaluation and last triangle
+  of an ordinary section lift from its raw components. It compares the
+  raw base component with the one obtained from the usual base triangle.
   `Core/SectionReconstructionProjection.v` gives both projected laws
   of the reconstruction in the full cone context.
   `Core/SectionProjectionMonic.v` proves the diagonal and projected

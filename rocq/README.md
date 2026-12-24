@@ -89,7 +89,10 @@ and the [hierarchy](../notes/conjectures/outbox/directed-universe-hierarchy.md).
   available in the earlier prefix are unchanged. The same file proves
   preservation of raw equality tests, variable lookup and the ordinary
   pasting and coherence inputs. Typing preservation
-  for renamed ordinary rows still needs a proof.
+  for pure renumbering of the ordinary rows still needs a proof.
+  `Core/UniverseBodySubstitution.v` proves that replacing opaque fields by
+  closed bodies of their translated types preserves ordinary derivations
+  and the checker’s name guard when the replacement bodies are available.
 - `Core/UniverseClosureExamples.v` exercises the two fibres of a closed
   fibration diagram, reuses the seed membership in both contexts and checks
   a second generation seeded by the first label groupoid. It rejects

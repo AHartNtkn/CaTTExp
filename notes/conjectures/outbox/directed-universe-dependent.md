@@ -125,7 +125,12 @@ The [declaration insertion calculation](../../../rocq/Core/UniverseProgramRelabe
 proves that relabeling preserves the availability and lookup of declared
 fields and commutes with ordinary variable substitution. To use insertion
 in a derivation, the ordinary rule rows still need to commute with this
-relabelling.
+relabelling. The [closed-body substitution theorem](../../../rocq/Core/UniverseBodySubstitution.v)
+replaces earlier opaque fields throughout ordinary derivations once their
+closed bodies have been supplied at the translated types. It also
+preserves name availability if the supplied bodies have available
+names. The translation of complete declaration programs still has to
+construct those bodies and transport the presentation checks.
 
 The argument above remains at paper level. The independent reading against
 the Rocq table identified three places where the proposed derivations need

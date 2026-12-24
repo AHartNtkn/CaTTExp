@@ -274,6 +274,7 @@ Core/UniverseDeclaredRepresentations.v
 Core/UniverseSlotSpecification.v
 Core/UniverseProgramSpecification.v
 Core/UniverseProgramRelabel.v
+Core/UniverseBodySubstitution.v
 Core/UniverseAvailability.v
 Core/UniverseIdentityDiagram.v
 Core/UniverseMembershipFields.v

@@ -1,7 +1,8 @@
 (* Closed declaration programs checked by the ordinary kernel table. *)
 From Stdlib Require Import Lists.List.
-From CaTTExp Require Import Core.Syntax Core.Typing Core.Brep Core.Kernel Core.Contract Core.Structures Core.FibData Core.StructureNames
-  Core.UniverseDeclarations Core.UniverseClosure Core.UniverseClosureChecking.
+From CaTTExp Require Import Core.Syntax Core.Typing Core.Cells Core.Brep Core.Kernel Core.Contract Core.Structures Core.FibData Core.StructureNames
+  Core.UniverseDeclarations Core.UniverseClosure Core.UniverseClosureChecking
+  Core.UniverseBodySubstitution Core.Maps.
 From CaTTExp Require Core.Desc Core.FillFormers Core.TopGroupoid.
 Import ListNotations.
 
@@ -159,3 +160,33 @@ Proof. vm_compute. reflexivity. Qed.
 Example pullback_target_reads_the_fixed_base :
   external_objects 60 0 (SignatureObject pullback_target_object) = Some [unit_object].
 Proof. vm_compute. reflexivity. Qed.
+
+(* The second opaque field has a type that mentions the first field. *)
+Local Abbreviation dependent_registry := ([[star; hom (entry 0 0) (entry 0 0)]] : registry).
+Local Definition body (_ j : nat) : Tm K :=
+  match j with 0 => unit_object | _ => unit_ star unit_object end.
+Local Abbreviation translated := (declaration_body_map dependent_registry body).
+
+Local Lemma closed_body_lookup n j A : field_type dependent_registry n j = Some A ->
+  ok_tm K (declaration_table []) empty (body n j) (map_ty translated A).
+Proof.
+  intros found.
+  destruct n as [|[|n]], j as [|[|[|j]]];
+    cbn [field_type nth_error] in found; try discriminate;
+    injection found as <-;
+    refine (snd (checks_sound K (declaration_table []) 30 _ _ _ _));
+    vm_compute; reflexivity.
+Qed.
+
+Example dependent_field_substitution :
+  ok_tm K (declaration_table []) empty (map_tm translated (entry 0 1))
+    (hom unit_object unit_object).
+Proof.
+  change (ok_tm K (declaration_table []) (map_ctx translated empty)
+    (map_tm translated (entry 0 1)) (map_ty translated (hom (entry 0 0) (entry 0 0)))).
+  apply (declaration_body_substitution_tm dependent_registry [] body closed_body_lookup).
+  refine (snd (checks_sound K (declaration_table dependent_registry) 30 _ _ _ _)).
+  vm_compute. reflexivity.
+Qed.
+
+Print Assumptions dependent_field_substitution.

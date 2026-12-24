@@ -197,3 +197,11 @@ Example fixed_pullback_reads_its_leg_and_base :
   external_objects 60 0 (SignatureObject fixed_leg_presentation) =
     Some [fixed_pullback_leg; unit_object].
 Proof. vm_compute. reflexivity. Qed.
+
+Definition fibre_at_pair_point (point : Tm K) :=
+  subst_tm (fibre_at varying_closure_diagram total_fibre) (subs [point]).
+
+Example varying_fibre_specializes_at_both_points :
+  Typing.checks K (declaration_table []) 60 empty (fibre_at_pair_point first_point) star = true /\
+  Typing.checks K (declaration_table []) 60 empty (fibre_at_pair_point second_point) star = true.
+Proof. vm_compute. split; reflexivity. Qed.

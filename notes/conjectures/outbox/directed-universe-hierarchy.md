@@ -43,3 +43,12 @@ A telescope may also use independent families and later bound both by one argume
 In the full model choose a fresh inaccessible bound large enough for the argument. Equivalently for finite proofs use the increasing bounds of §3. For the [raw gluing proof](directed-universe-raw.md#1-adjoin-witnesses-on-the-syntactic-side-only) treat M_π(A) as one more representation cover over 1 when forming the enlarged syntax. Include it also in the possible temporary lists if using the local version. Its argument has already been interpreted. The semantic part of A is small at the new bound by the closed-expression induction above with the relative size lemma in place of each use of closure. Earlier semantic generation blocks fit since the bounds increase, and the syntactic point objects are bounded simultaneously as in [the gluing inputs](directed-universe-gluing.md#inputs-and-scope). The calculation of the semantic representation fibre now uses X = A_c. There is a syntactic representative in the enlarged syntax by the added parameter for this cover. The image map in the comma is therefore invertible exactly as for ordinary closure. This lifts the particular seed proof, keeping its original syntactic projection. It requires no choice of a raw code in the starting syntax.
 
 The usual readout still needs descent for the chosen version of the image scheme. This change of hierarchy neither solves nor worsens the dependent choice problem. The argument concerns the inductive model and finite proofs. It supplies no internal sequence of all universes, no resizing, and no bound on arbitrary new opaque object constants. Such constants would require their own size and gluing inputs.
+
+## Rocq status
+
+The [literal program judgment](../../../rocq/Core/UniverseProgramSpecification.v)
+characterizes admission of finite programs. It includes the closed
+one-seed generation and its ordered declaration fields. The checker
+exercises a later generation seeded by an earlier label object. The
+transitivity argument in §2 still requires base change of representation
+images and membership descent along covers.

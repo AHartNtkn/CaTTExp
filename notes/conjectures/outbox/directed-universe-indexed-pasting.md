@@ -44,3 +44,10 @@ In particular, for a primitive coherence the recipe on its free diagram gives a 
 ## 4. Contractions
 
 A contracted pair y,c in (coh′) is interpreted by a pair of data of the expanded telescope with an identification to the prescribed data. For objects this uses equivalences over S and (eqv) on the total map. The triangle identifies the transported projection. For cells it includes the path on the projection comparison. These are contractible pairs by cylinder induction, including the extra comparisons, in dependency order. For an ordinary (coh) on a pattern Θ keep its specialization coh_Θ[κ] at the centre. It is pure over the contracted bare tree, with identity substitutions. It need not be literally the head for the smaller pattern. Use §§1–3 there, then transport out along the free pairs before substituting any actual arguments. In particular the substituted identifications need never be reflexivities. For general (coh′) use the ordinary pattern term with its displayed substitution at the centre. The centre comparison is (coh-β) with the comparisons of the contractions. Any two comparisons under restriction having this value at the centre agree by the very same contraction. This treats patterns with equivalences between object variables as well. In particular at an object identification the contracted pure case is on a singleton object, since the tree has distinct edge variables and the coherence case requires full support. Use the reflexive identification of the family there. The comparison with the specialized ordinary term at 1 is pure coherence on that singleton. A cell with two previously fixed ends has nowhere been contracted as a free pair.
+
+## Rocq status
+
+This construction remains at paper level. The
+[dependent-elimination review](directed-universe-dependent.md#rocq-prerequisites-from-the-independent-reading)
+identifies the comparison of cells across vertices as a prerequisite for
+replaying the indexed mixed-square proof in the ordinary kernel.

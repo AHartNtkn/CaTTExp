@@ -88,3 +88,13 @@ using the action on η for the middle map. The triangle gives the new unit squar
 Consequently the restriction of a first object is first by testing against ΠY, and the restriction of a last object is last by testing from ΣY. The tests are in variable structure contexts. They transport the contraction to the lift, including at each comparison entry. In particular the unique comparison to the solution formed after restriction is an equivalence of structures with the specified unit comparisons. This proves the formation, lift and unit claims. Compatibility for two base changes follows by comparing the two morphisms of universal structures using these same contractions. For the lift after changing a given structure, use the contraction at that structure. For any specified further boundary of comparisons repeat at its dimension using [uniqueness at all levels](../../../spec/kernel-summary.md#the-rule).
 
 The induction uses §3 for expressions and terms **in the entries** before using §4 for the new first or last object. When this object is subsequently used as a covariant expression, its action comparison is the one of §3 using the just constructed restriction equivalence. This order avoids assuming stability of the very lift to which the proof is being applied.
+
+## Rocq status
+
+The [occurrence specification](../../../rocq/Core/UniverseSlotSpecification.v)
+verifies dependency reading for the supported ordinary signatures. The
+indexed interpretation and its morphism comparisons in this note remain
+paper derivations. The
+[independent reading](directed-universe-dependent.md#rocq-prerequisites-from-the-independent-reading)
+identifies relative grades on based carriers and the restriction of
+iterated pullback targets as separate typing prerequisites.

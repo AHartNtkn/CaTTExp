@@ -89,7 +89,9 @@ The [composition comparison](../../../rocq/Core/MultimapPostcomposeBridge.v)
 relates the ordinary composite at a list source to explicit planar
 postcomposition. The proof determines both at the identity using the
 unit calculation. [Binary tensor maps preserve identity and composition](../../../rocq/Core/TensorFunctoriality.v)
-by comparisons at the generators. The
+by comparisons at the generators. They [preserve paths and equivalences](../../../rocq/Core/TensorMapPaths.v),
+with both inverse laws and a comparison identifying the directed map of
+the resulting equivalence with the tensor of the given maps. The
 [dependent-elimination review](directed-universe-dependent.md#rocq-prerequisites-from-the-independent-reading)
 identifies the comparison of cells across vertices as a prerequisite for
 replaying the indexed mixed-square proof in the ordinary kernel.

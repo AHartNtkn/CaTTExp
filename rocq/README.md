@@ -153,7 +153,9 @@ and the [hierarchy](../notes/conjectures/outbox/directed-universe-hierarchy.md).
   `Core/BasedSectionObject.v` forms the pullback of section objects
   used for based carriers. `Core/BasedSectionAmbientEvaluation.v`
   gives the evaluation over the ambient groupoid and its projection
-  to the fixed family base. The comparison over the full based carrier
+  to the fixed family base. `Core/BasedSectionInput.v` maps the evaluation
+  domain to the original based family domain with both projection
+  triangles. The comparison over the full based carrier
   and its universal property remain to be proved.
   `Core/SectionReconstructionProjection.v` gives both projected laws
   of the reconstruction in the full cone context.
@@ -263,6 +265,11 @@ and the [hierarchy](../notes/conjectures/outbox/directed-universe-hierarchy.md).
   `Core/DependentProductPullback.v` types the two transposition maps
   for dependent products over a groupoid using the determined section
   action and comparing its evaluations over the family.
+  `Core/DependentProductEvaluationRoundTrip.v` recovers a supplied
+  evaluation and its family triangle. `Core/DependentProductLiftRoundTrip.v`
+  recovers the original section with its triangle over the test map.
+  `Core/CommaPullbackFamilyRoundTrips.v` compares the displayed
+  round-trip paths with those using the usual projection triangles.
   `Core/MixedSquareMark.v` types the ordinary mixed square of a binary
   multimap. It derives the path and arrow reading from the inverse data
   and derives inverse data from the path and reading. It transports the

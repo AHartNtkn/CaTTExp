@@ -63,10 +63,12 @@ Local Definition composite_cone : Tm K :=
 Definition composite_restriction_first_leg : Tm K :=
   pair_ st A B p R u F f to_R composite_cone.
 
+Definition composite_restriction_first_over_right : Tm K :=
+  pair_down st cell A B p R u F f to_R composite_cone.
+
 Local Definition composite_over_R : Tm K :=
-  let comparison := pair_down st cell A B p R u F f to_R composite_cone in
   pf (turn cell (eqn F R to_R
-    (comp F P composite_restriction_first_leg R r) comparison)).
+    (comp F P composite_restriction_first_leg R r) composite_restriction_first_over_right)).
 
 Definition composite_restriction_map : Tm K :=
   pair_ st P R r S w F composite_restriction_first_leg z composite_over_R.
@@ -137,6 +139,18 @@ Proof.
   refine (snd (checks_sound K bare_kernel 60 _ _ _ _)).
   vm_compute. reflexivity.
 Qed.
+
+Theorem composite_restriction_first_leg_ok :
+  ok_tm K bare_kernel consecutive_restriction_context composite_restriction_first_leg (hom F P).
+Proof. refine (snd (checks_sound K bare_kernel 60 _ _ _ _)). vm_compute. reflexivity. Qed.
+
+Theorem composite_restriction_first_over_right_ok :
+  ok_tm K bare_kernel consecutive_restriction_context composite_restriction_first_over_right
+    (eqv (hom F R) to_R (comp F P composite_restriction_first_leg R r)).
+Proof. refine (snd (checks_sound K bare_kernel 60 _ _ _ _)). vm_compute. reflexivity. Qed.
+
+Print Assumptions composite_restriction_first_leg_ok.
+Print Assumptions composite_restriction_first_over_right_ok.
 
 Theorem composite_restriction_over_intermediate_ok :
   ok_tm K bare_kernel consecutive_restriction_context composite_restriction_over_intermediate

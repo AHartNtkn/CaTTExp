@@ -243,6 +243,8 @@ Core/UniverseImageRestriction.v
 Core/ExtensionSections.v
 Core/ExtensionSectionMaps.v
 Core/DependentProductPullback.v
+Core/DependentProductEvaluationRoundTrip.v
+Core/DependentProductLiftRoundTrip.v
 Core/SectionConeTrianglePath.v
 Core/SectionConeEvaluationPath.v
 Core/SectionTriangleProjection.v
@@ -274,6 +276,7 @@ Core/SectionConeFromComparison.v
 Core/SectionMapPostcomposition.v
 Core/BasedSectionObject.v
 Core/BasedSectionAmbientEvaluation.v
+Core/BasedSectionInput.v
 Core/SectionProjectionPaths.v
 Core/SectionProjectionMonic.v
 Core/CoverRestrictionData.v
@@ -481,6 +484,7 @@ Core/CommaPullbackEquivalence.v
 Core/ConeUnitProjection.v
 Core/ProjectedPathJoin.v
 Core/CommaRoundTripProjection.v
+Core/CommaPullbackFamilyRoundTrips.v
 Core/PullbackRoundTripProjection.v
 Core/GluedPoints.v
 Core/GluedSections.v

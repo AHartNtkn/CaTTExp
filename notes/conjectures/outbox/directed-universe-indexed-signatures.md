@@ -115,16 +115,23 @@ has the expected associator with its triangle. A comparison of two
 restrictions with a specified projection law gives a [round trip on
 the restricted evaluation and its triangle](../../../rocq/Core/SectionPrecompositionRoundTrip.v).
 A [comparison of section lifts](../../../rocq/Core/SectionConeFromComparison.v)
-then computes the path over the test map. Combining these with the
-comma–pullback comparisons for the pullback formulation and proving the
-general signature induction are still needed.
+then computes the path over the test map. The [left-leg change of
+projection readings](../../../rocq/Core/CommaPullbackFamilyRoundTrips.v)
+allows the comma–pullback round trips to use the usual family triangles.
+For dependent products over an ordinary pullback, the
+[evaluation round trip](../../../rocq/Core/DependentProductEvaluationRoundTrip.v)
+recovers the evaluation and its family triangle, and the
+[lift round trip](../../../rocq/Core/DependentProductLiftRoundTrip.v)
+recovers the section and its test-map triangle. Reindexing the indexed
+signature interpretation still requires the general signature induction.
 For the based case, [postcomposition of sections](../../../rocq/Core/SectionMapPostcomposition.v)
 gives the map on the two section objects and the evaluation comparison.
 The [pullback of those section objects](../../../rocq/Core/BasedSectionObject.v)
 has a checked projection to the based carrier. Its
 [ambient evaluation](../../../rocq/Core/BasedSectionAmbientEvaluation.v)
-has the triangle over the fixed family base. The comparison over the
-full based carrier and the universal property of the based section
+has the triangle over the fixed family base. The [input comparison](../../../rocq/Core/BasedSectionInput.v)
+maps its domain to the original family domain with triangles over both
+projections. Comparing that map with the evaluation over the full based carrier and the universal property of the based section
 object remain open. The
 [independent reading](directed-universe-dependent.md#rocq-prerequisites-from-the-independent-reading)
 identifies relative grades on based carriers and the restriction of

@@ -67,7 +67,15 @@ with a terminal object at the empty list and the given object at a
 singleton. Ordinary [pullbacks of groupoid labels](../../../rocq/Core/GroupoidPullbackData.v)
 also carry the two groupoid witnesses.
 
-The indexed pasting construction remains at paper level. The
+[Ordered product diagonals](../../../rocq/Core/OrderedProductDiagonals.v)
+are typed for every finite arity, with the path to the identity at each
+coordinate. [Tensor label projections](../../../rocq/Core/TensorLabelProjection.v)
+delete either input of a binary tensor by using the corresponding residual.
+[Indexed tensor formation](../../../rocq/Core/IndexedTensorFormation.v)
+iterates the binary construction with independent labels and pulls back
+along the diagonal. Its empty source is the base and its singleton
+source is the given family. The comparison with restriction and the
+indexed pasting construction remain paper derivations. The
 [dependent-elimination review](directed-universe-dependent.md#rocq-prerequisites-from-the-independent-reading)
 identifies the comparison of cells across vertices as a prerequisite for
 replaying the indexed mixed-square proof in the ordinary kernel.

@@ -216,7 +216,16 @@ and the [hierarchy](../notes/conjectures/outbox/directed-universe-hierarchy.md).
   `Core/ArrowOfPath.v` compares directed arrows of paths with whiskering
   on both sides and with composition.
   `Core/UniverseFamilyRestriction.v` restricts the evaluation of a family
-  map along changes of both label bases, with its target triangle. `Core/PullbackCones.v` compares
+  map along changes of both label bases, with its target triangle.
+  `Core/FamilyEvaluationUnrestriction.v` types evaluations back in both
+  directions after re-expanding a pulled-back source along a groupoid
+  base change. The representation round-trip laws are still needed.
+  `Core/IndexedTensorFormation.v` forms a finite ordered tensor over a
+  groupoid. It uses deletion from tensors and
+  `Core/OrderedProductDiagonals.v`, which checks the diagonal at every
+  coordinate. The comparison under base change and the indexed pasting
+  rule remain open.
+  `Core/PullbackCones.v` compares
   lifts of compatible cones and computes the comparison over the base.
   `Core/PullbackReconstruction.v` compares a map into a pullback with
   the lift of its cone. `Core/PullbackMonic.v` uses monicity to compare

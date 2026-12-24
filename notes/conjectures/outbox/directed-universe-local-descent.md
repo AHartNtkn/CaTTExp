@@ -132,7 +132,9 @@ only requires a map from a covering source to the pulled-back source,
 with its triangle over the new base. [Descent for declared representation
 projections](../../../rocq/Core/UniverseDeclaredCoverDescent.v) derives both
 membership entries given that comparison. Constructing the comparison
-from reindexed presentations is still needed for step 1. The inverse comparison for
+from reindexed presentations is still needed for step 1. [Transport back to the original evaluations](../../../rocq/Core/FamilyEvaluationUnrestriction.v)
+gives the maps in both evaluation directions and their label triangles.
+The corresponding round-trip laws of the representation signature remain to be transported. The inverse comparison for
 relative images uses [stability of covers under base change over a
 groupoid](../../../rocq/Core/CoverBaseChange.v). With groupoid data on the original relative image, the
 [reverse comparison](../../../rocq/Core/RelativeImageReverse.v) applies

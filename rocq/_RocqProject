@@ -292,6 +292,9 @@ Core/BinaryProductMaps.v
 Core/GroupoidRetract.v
 Core/FreeGroupoidMaps.v
 Core/BinaryProductGroupoid.v
+Core/OrderedProductDiagonals.v
+Core/TensorLabelProjection.v
+Core/IndexedTensorFormation.v
 Core/GroupoidPullback.v
 Core/GroupoidPullbackData.v
 Core/ArrowOfPath.v
@@ -301,6 +304,8 @@ Core/CommaMaps.v
 Core/CommaRestrictionReverse.v
 Core/CommaReconstruction.v
 Core/UniverseFamilyRestriction.v
+Core/FamilyEvaluationPrecomposition.v
+Core/FamilyEvaluationUnrestriction.v
 Core/UniverseCoverFactor.v
 Core/CoverTriangles.v
 Core/CoverComposition.v

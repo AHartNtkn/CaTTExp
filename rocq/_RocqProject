@@ -261,6 +261,16 @@ Core/SectionExtensionActionArrow.v
 Core/SectionActionPathNormalization.v
 Core/SectionActionPullbackCone.v
 Core/SectionActionPullbackComparison.v
+Core/PullbackTestConeChange.v
+Core/PullbackLiftSolved.v
+Core/PullbackTestChangeMap.v
+Core/SectionActionOnPullbacks.v
+Core/PullbackTestChangeComposition.v
+Core/PullbackTestComposeCone.v
+Core/PullbackTestCompositionPath.v
+Core/PullbackTestTriangleChange.v
+Core/SectionPrefixFromTestTriangle.v
+Core/SectionActionFromTestTriangle.v
 Core/ActionUnitTriangles.v
 Core/SectionTriangleReading.v
 Core/SectionTriangleTransportCancellation.v

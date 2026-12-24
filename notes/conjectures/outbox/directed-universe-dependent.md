@@ -144,9 +144,15 @@ interpretation.
 with the specified label and leg comparisons. Over a groupoid, its
 [converted path gives a compatible pullback cone](../../../rocq/Core/SectionActionPullbackCone.v).
 The [pullback lift comparison](../../../rocq/Core/SectionActionPullbackComparison.v)
-computes the projected path on both legs. Precomposition naturality of
-the dependent-product evaluation still requires the comparison with
-changing its test domain.
+computes the projected path on both legs. A
+[displayed test triangle](../../../rocq/Core/SectionPrefixFromTestTriangle.v)
+supplies the raw prefix morphism and is recovered by reading it back.
+[The action for that triangle agrees with the ordinary pullback map](../../../rocq/Core/SectionActionFromTestTriangle.v).
+[Ordinary pullback maps for successive changes of test compose](../../../rocq/Core/PullbackTestCompositionPath.v)
+using the pasted label triangle. [Changing the label triangle along a path](../../../rocq/Core/PullbackTestTriangleChange.v)
+also keeps the specified comparison over the family. These calculations
+leave the naturality comparison for the dependent-product evaluation
+with its family triangle.
 
 The argument above remains at paper level. The independent reading against
 the Rocq table identified three places where the proposed derivations need

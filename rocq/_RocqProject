@@ -221,6 +221,9 @@ Core/PullbackCompositionBoundary.v
 Core/PullbackCompositionCoherence.v
 Core/PullbackCompositeRoundTrip.v
 Core/PullbackCompositeProjection.v
+Core/PullbackBridgeProjection.v
+Core/ConsecutiveInnerCone.v
+Core/ConsecutiveInnerRoundTrip.v
 Core/PullbackCones.v
 Core/PullbackReconstruction.v
 Core/PullbackMonic.v

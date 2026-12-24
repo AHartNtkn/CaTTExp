@@ -115,6 +115,9 @@ and the [hierarchy](../notes/conjectures/outbox/directed-universe-hierarchy.md).
   `Core/PullbackCompositeRoundTrip.v` derives the round trip on the
   composite pullback. `Core/PullbackCompositeProjection.v` gives
   the prescribed comparison over the final base.
+  `Core/PullbackBridgeProjection.v` proves the right-leg law of an
+  arbitrary pullback map's reconstruction. `Core/ConsecutiveInnerRoundTrip.v`
+  identifies the inner component of the other round trip.
   `Core/PullbackMapsFromCones.v` compares maps into an ordinary
   pullback from compatible reconstructed cones and proves that the
   comparison projects to the supplied path over the base.

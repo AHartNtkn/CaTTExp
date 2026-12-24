@@ -109,7 +109,13 @@ identifies the composite pullback through the consecutive pullback and
 back with the identity. Its
 [projected law](../../../rocq/Core/PullbackCompositeProjection.v)
 uses the two comparison triangles over the final base.
-The other consecutive-restriction round trip still needs a derivation.
+For the other round trip, the
+[inner comparison](../../../rocq/Core/ConsecutiveInnerRoundTrip.v)
+identifies the composite into the intermediate pullback with the
+original projection. The
+[reconstruction law](../../../rocq/Core/PullbackBridgeProjection.v)
+gives the path of pullback reconstruction at its right leg. The outer
+comparison still needs a derivation.
 The [comparison of maps into a pullback](../../../rocq/Core/PullbackMapsFromCones.v)
 uses the compatibility of reconstructed cones and proves its law at the
 base projection. The [map of comma extensions](../../../rocq/Core/CommaMaps.v)

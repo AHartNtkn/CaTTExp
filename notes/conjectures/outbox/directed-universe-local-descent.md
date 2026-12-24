@@ -108,8 +108,13 @@ constructs inverse data for the projection of a relative image test
 through which a cover factors. It uses the ordinary image lift and the
 inverse data of the image projection to construct the section. The
 diagonal of the test gives the other inverse law. This is the
-factorization step in §1. Membership descent also needs the comparison
-between a pulled-back representation image and the original image.
+factorization step in §1. Right cancellation follows in Rocq by applying
+the step to the factorization of a covering composite through the image
+of its second map. The [restriction of the image unit](../../../rocq/Core/UniverseImageBaseChange.v)
+gives a map from the pullback of the original source into the pullback
+of its relative image, with comparisons at both projections. Membership
+descent still requires an equivalence with the relative image formed
+after pulling back the representation projection.
 
 The tree proof in §3 uses completion to contract the label groupoid over
 the monic map and to turn membership of the tree into a code over the

@@ -185,3 +185,41 @@ Qed.
 
 Print Assumptions check_universe_program_iff.
 Print Assumptions literal_program_append.
+
+Theorem literal_program_split state ds es final :
+  literal_program state (ds ++ es) final ->
+  exists middle, literal_program state ds middle /\ literal_program middle es final.
+Proof.
+  revert state. induction ds as [|d ds IH]; intros state program.
+  - exists state. split; [constructor|exact program].
+  - cbn [app] in program. inversion program as [|start head next tail stop step rest]; subst.
+    destruct (IH _ rest) as [middle [prefix suffix]].
+    exists middle. split; [econstructor; eassumption|exact suffix].
+Qed.
+
+Theorem literal_program_field_blocks state ds final :
+  literal_program state ds final ->
+  exists blocks, declaration_fields final = declaration_fields state ++ blocks /\
+    length blocks = length ds.
+Proof.
+  induction 1 as [state|state d next rest final step program [tail [fields count]]].
+  - exists []. split; [now rewrite app_nil_r|reflexivity].
+  - destruct step as [state seed scope typed formed|
+      state family diagram base total known scope available typed input output formed];
+      cbn [declaration_fields] in fields; rewrite <- app_assoc in fields; cbn [app] in fields.
+    all: eexists; split; [exact fields|now cbn [length]; rewrite count].
+Qed.
+
+Theorem literal_extension_preserves_typing state ds final G t A :
+  literal_program state ds final ->
+  ok_tm K (declaration_table (declaration_fields state)) G t A ->
+  ok_tm K (declaration_table (declaration_fields final)) G t A.
+Proof.
+  intros derived. apply declaration_tm_weaken.
+  destruct (literal_program_field_blocks _ _ _ derived) as [blocks [fields _]].
+  rewrite fields. apply includes_append.
+Qed.
+
+Print Assumptions literal_program_split.
+Print Assumptions literal_program_field_blocks.
+Print Assumptions literal_extension_preserves_typing.

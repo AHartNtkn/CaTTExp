@@ -112,3 +112,59 @@ Proof.
 Qed.
 
 Print Assumptions cover_factor_inverse_at.
+
+(* If a composite covers, its second map covers. The composite factors
+   through the relative image of the second map by its image unit. *)
+Definition cover_right_cancellation_context : Ctx K :=
+  let composite := comp (v 0) (v 1) (v 3) (v 2) (v 4) in
+  let carrier := relative_image st cell (v 0) (v 2) composite in
+  let comparison := eqv star carrier (v 2) in
+  ctx_of [star; star; star; ob 0 1; ob 1 2; comparison;
+    eqv (hom carrier (v 2)) (arrow_of cell star carrier (v 2) (v 5))
+      (relative_image_projection st cell (v 0) (v 2) composite)].
+
+Local Abbreviation A := (v 0).
+Local Abbreviation M := (v 1).
+Local Abbreviation C := (v 2).
+Local Abbreviation g := (v 3).
+Local Abbreviation f := (v 4).
+Local Abbreviation I := (relative_image st cell M C f).
+Local Abbreviation i := (relative_image_projection st cell M C f).
+Local Abbreviation eta := (relative_image_factor st cell M C f).
+
+Definition cover_right_cancellation_test : Sub K :=
+  let gm := mp A M g in
+  let fm := mp M C f in
+  let intro := mp M I eta in
+  let incl := mp I C i in
+  let factor := eqn M C (tm (cmp intro incl)) f
+    (relative_image_factor_comparison st cell M C f) in
+  let triangle := path cell (assoc cell gm intro incl) [pre_ cell gm factor] in
+  subs [A; C; tm (cmp gm fm); I; i; tm (cmp gm intro); pf triangle;
+    relative_image_diagonal st cell M C f;
+    relative_image_diagonal_comparison st cell M C f; v 5; v 6].
+
+Lemma cover_right_cancellation_test_ok :
+  ok_sub K bare_kernel cover_right_cancellation_context
+    cover_right_cancellation_test cover_test_context.
+Proof.
+  apply (check_sub_sound K bare_kernel (check_premises K bare_kernel 60)
+    (check_premises_sound K bare_kernel 60)).
+  vm_compute. reflexivity.
+Qed.
+
+Definition cover_right_cancellation : Tm K :=
+  subst_tm cover_factor_inverse cover_right_cancellation_test.
+
+Definition cover_right_cancellation_arrow : Tm K :=
+  subst_tm cover_factor_inverse_arrow cover_right_cancellation_test.
+
+Theorem cover_right_cancellation_ok :
+  (ok_tm K bare_kernel cover_right_cancellation_context
+    cover_right_cancellation (eqv star I C) *
+   ok_tm K bare_kernel cover_right_cancellation_context
+    cover_right_cancellation_arrow
+    (eqv (hom I C) (arrow_of cell star I C cover_right_cancellation) i))%type.
+Proof. exact (cover_factor_inverse_at _ _ cover_right_cancellation_test_ok). Qed.
+
+Print Assumptions cover_right_cancellation_ok.

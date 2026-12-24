@@ -68,6 +68,9 @@ and the [hierarchy](../notes/conjectures/outbox/directed-universe-hierarchy.md).
 - `Core/UniverseProgramSpecification.v` gives fuel-free typing and
   occurrence judgments for both generic presentations and for whole
   literal declaration programs, with soundness and eventual completeness.
+  A checked program can be split at a declaration boundary. Each
+  declaration appends one field block, and any admitted suffix preserves
+  earlier typing.
 - `Core/UniverseClosureExamples.v` exercises the two fibres of a closed
   fibration diagram, reuses the seed membership in both contexts and checks
   a second generation seeded by the first label groupoid. It rejects
@@ -84,6 +87,10 @@ and the [hierarchy](../notes/conjectures/outbox/directed-universe-hierarchy.md).
   check formation, the generating data, the lift with its cells, and the
   comparison of a test morphism with the lift. They also check the map
   induced on pullbacks by a pair of maps over a fixed base.
+  `Core/UniverseImageBaseChange.v` applies that map to the relative image
+  unit and proves its comparisons at both projections.
+  `Core/UniverseCoverFactor.v` proves right cancellation for covers by
+  factoring the composite through the relative image of its second map.
 - `Core/PullbackShape.v` shares the pullback signature with `Core/Desc.v`
   and checks the dependencies of pullback sources over a fixed base.
   The naturality prefix in `Core/Structures.v` retains both map legs.

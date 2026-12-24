@@ -208,6 +208,7 @@ Core/UniverseRepresentationUnit.v
 Core/UniverseClosure.v
 Core/UniverseDeclarationTypes.v
 Core/UniverseImageSignature.v
+Core/UniverseImageBaseChange.v
 Core/UniverseCoverFactor.v
 Core/FillCubes.v
 Core/FillExamples.v

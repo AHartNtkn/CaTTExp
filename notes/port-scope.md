@@ -27,7 +27,9 @@ mere closure in the ordinary Core table with closed declared entries. The
 two generic fibre premises retain ordinary typing and carry explicit
 membership data at their external object inputs. The [slot specification](../rocq/Core/UniverseSlotSpecification.v)
 relates the reader and program checker to fuel-free judgments. The
-[dependent-elimination proof](conjectures/outbox/directed-universe-dependent.md)
+[program specification](../rocq/Core/UniverseProgramSpecification.v)
+proves splitting and weakening along admitted suffixes and counts one
+field block per declaration. The [dependent-elimination proof](conjectures/outbox/directed-universe-dependent.md)
 remains at paper level, with port prerequisites recorded there. Semantic
 soundness, canonicity and the derived universe theory remain separate.
 

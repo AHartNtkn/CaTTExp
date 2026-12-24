@@ -81,7 +81,9 @@ Definition signature_entry_slots first q (E : Ctx K) j : list (bool * Tm K) :=
   | Some A =>
       match cshape_of A with
       | Some (c_op source target) | Some (c_cells _ source target) =>
-          signature_source_slots first q E source ++ [(negb first || carrier_leaf q E target, target)]
+          signature_source_slots first q E source ++
+          (if first then [(carrier_leaf q E target, target)]
+           else source_leaf_slots true q E target)
       | _ => []
       end
   | None => []

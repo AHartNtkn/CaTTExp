@@ -72,7 +72,20 @@ and the [hierarchy](../notes/conjectures/outbox/directed-universe-hierarchy.md).
 The fill and membership code use the ordinary relative image. The universe
 checker uses the same fuel interface as the ordinary checker. Unique
 classification and the oriented universe belong to the subsequent derived
-development.
+development. The OCaml extraction entry point is `ExtractUniverses.v`.
+Run it from a separate output directory after building the Rocq library.
+
+```sh
+# From rocq/
+rocq_dir=$PWD
+mkdir -p /tmp/cattexp-universe-ocaml
+cd /tmp/cattexp-universe-ocaml
+rocq compile -Q "$rocq_dir" CaTTExp "$rocq_dir/ExtractUniverses.v"
+ocamlopt -c $(ocamldep -sort *.mli *.ml)
+```
+
+The generated `UniverseClosureChecking` module provides declaration admission
+and shared term checking against the admitted table.
 
 `TypingWith.v` defines syntax-directed judgments relative to a signature and
 a Boolean coherence side condition. `CheckWith.v` proves soundness and

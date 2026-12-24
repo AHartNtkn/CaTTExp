@@ -112,3 +112,22 @@ Take σ = (K,i), identifying Core(K) with K. Fix its section and law. For a vari
 This is allowed because the observation type, including the indicated free boundaries, is fixed. Its two *ends* need no variance check. Specialize h to i from (K,i) to (C,id), with the unitor as structure comparison. At the target the transported section and law agree with the standard ones because sections of a monic map form a proposition. Also Core(C) ≃ C. This gives precisely the comparison with the public observation. For several levels repeat with all public parameters fixed and one cover variable at a time. The other covers remain parameters. Combining with the public readout proves the claimed relative result.
 
 This last argument is why exposing the generating family to ordinary terms is compatible with the proposed check on closure declarations. A statement **about** K, a term whose boundary mentions K, or a declaration whose diagram depends arbitrarily on K cannot simply be transported by this argument. For the unrestricted image scheme the internal comparison theorem still holds, but the closed canonicity proof here does not cover those additional declarations.
+
+## Rocq kernel port
+
+The branch `rocq/directed-universes` checks the literal scheme in the
+ordinary Core table. A generation supplies one closed object. A closure
+names an earlier generation and supplies the closed diagram with its
+fibration data. Each presentation is checked in its own one-point
+context, and the comparison and membership witnesses are checked in the
+preceding declaration table. The closure appends the two inverse data
+for the image projection over the given base. See the
+[Rocq status](../../../rocq/README.md).
+
+The checker proves soundness for the two presentation checks and for the
+closed fields it appends. A successful slot traversal is stable as the
+fuel increases, and the typing checks accept derivable premises with
+sufficient fuel. This uses the ordinary table's fuel interface. The
+verification of the slot reader against the full signature grammar,
+including nested open entries and fixed coefficients, remains a separate
+check for the port.

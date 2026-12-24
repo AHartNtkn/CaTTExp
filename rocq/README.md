@@ -137,6 +137,10 @@ and the [hierarchy](../notes/conjectures/outbox/directed-universe-hierarchy.md).
   over a test map into a full cone and recovers the map from its lift.
   `Core/SectionReconstructionProjection.v` gives both projected laws
   of the reconstruction in the full cone context.
+  `Core/SectionProjectionMonic.v` proves the diagonal and projected
+  law of the section projection for a monic section leg.
+  `Core/CoverBaseChange.v` uses it to prove pullback stability of
+  covers over a groupoid in the ordinary kernel.
   `Core/PullbackMapsFromCones.v` compares maps into an ordinary
   pullback from compatible reconstructed cones and proves that the
   comparison projects to the supplied path over the base.

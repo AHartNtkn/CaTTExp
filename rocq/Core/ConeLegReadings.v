@@ -11,14 +11,15 @@ Local Abbreviation v := (@var K).
 Local Abbreviation st := (@structure Empty_set).
 Local Abbreviation cell := (@rule Empty_set).
 Section Leg.
+Variable signature : Ctx K.
 Variable right : bool.
 Local Definition i := if right then 7 else 6.
 Local Definition target_index := if right then 3 else 0.
 Local Definition n := S i.
 Local Definition entries := n - 5.
-Local Definition E := Brep.take n (pull_sig (K := K)).
+Local Definition E := Brep.take n signature.
 Local Definition E0 := Brep.take i E.
-Definition leg_morphism_context := ncx st cell bare_same (@multimap Empty_set) 5 E n.
+Definition leg_morphism_context_for := ncx st cell bare_same (@multimap Empty_set) 5 E n.
 Local Definition params := Row 0 5.
 Local Definition source := Row 5 entries.
 Local Definition target := Row n entries.
@@ -80,9 +81,13 @@ Local Definition join_legs :=
     (pf (path cell (turn cell U) [turn cell C; L]))
     [v 5; codomain; lhs_of_comparison; t; selected; rhs displayed; standard; constant_proof;
      pf (one_l cell (mp (v 5) codomain selected)); v (n + 2 * entries - 1); compare_comparisons].
-Definition leg_readings_comparison := join_legs.
-Definition leg_morphism_comparison_type := eqv (eq_ty displayed) usual (pf displayed).
+Definition leg_readings_comparison_for := join_legs.
+Definition leg_morphism_comparison_type_for := eqv (eq_ty displayed) usual (pf displayed).
 End Leg.
+
+Definition leg_morphism_context := leg_morphism_context_for (pull_sig (K := K)).
+Definition leg_readings_comparison := leg_readings_comparison_for (pull_sig (K := K)).
+Definition leg_morphism_comparison_type := leg_morphism_comparison_type_for (pull_sig (K := K)).
 
 Theorem leg_readings_comparison_ok right :
   ok_tm K bare_kernel (leg_morphism_context right) (leg_readings_comparison right)

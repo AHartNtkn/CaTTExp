@@ -131,7 +131,9 @@ uses this forward map. The [triangle form](../../../rocq/Core/ImageCoverDescentT
 only requires a map from a covering source to the pulled-back source,
 with its triangle over the new base. To apply it to membership in step 1,
 that comparison is still needed for the actual representation projections. The inverse comparison for
-relative images uses stability of covers under base change. The
+relative images uses [stability of covers under base change over a
+groupoid](../../../rocq/Core/CoverBaseChange.v). The comparison for
+relative images still needs an application to the original image unit. The
 [relative image unit covers](../../../rocq/Core/RelativeImageCover.v),
 as required for that argument. A [finite tower of already realized
 covering refinements](../../../rocq/Core/CoverTelescope.v) has a typed
@@ -153,8 +155,11 @@ Their lift comparison has the prescribed path over the base given by
 the two lift triangles. Monicity of the section projection uses the [reconstruction of an arbitrary map](../../../rocq/Core/SectionConeReconstruction.v)
 from its evaluated lift. The [projected unit law](../../../rocq/Core/SectionReconstructionProjection.v)
 computes both paths over the base for a full section cone. Its
-application to the specified test triangle and the resulting monic
-diagonal are the remaining steps. The
+application to the specified test triangle gives the
+[monic diagonal of the section projection](../../../rocq/Core/SectionProjectionMonic.v).
+For cover stability the original cover factors through this projection.
+The resulting section evaluates to a section of the restricted image
+projection, which gives its inverse by monicity. The
 [comma–pullback equivalence](../../../rocq/Core/CommaPullbackEquivalence.v)
 is proved over a groupoid, and both round trips have prescribed paths
 over the test projection. The [map of comma extensions](../../../rocq/Core/CommaMaps.v)

@@ -250,6 +250,13 @@ Core/SectionTriangleReading.v
 Core/SectionTriangleTransportCancellation.v
 Core/SectionConeReconstruction.v
 Core/SectionReconstructionProjection.v
+Core/SectionLegReadings.v
+Core/SectionMapProjection.v
+Core/SectionProjectionPaths.v
+Core/SectionProjectionMonic.v
+Core/CoverRestrictionData.v
+Core/CoverRestrictionSection.v
+Core/CoverBaseChange.v
 Core/BinaryProductMaps.v
 Core/GroupoidRetract.v
 Core/FreeGroupoidMaps.v

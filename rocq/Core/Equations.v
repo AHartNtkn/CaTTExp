@@ -2,7 +2,7 @@
    are programs that write terms, one coherence of Core/FibData.v's `under` for each step. The
    kernel's table checks the terms where they are used. *)
 From Stdlib Require Import Lists.List.
-From CaTTExp Require Import Core.Syntax Core.Typing Core.Contract Core.Cells Core.Brep Core.StructureNames Core.Telescope Core.FibData.
+From CaTTExp Require Import Core.Syntax Core.Typing Core.Contract Core.Cells Core.Brep Core.StructureNames Core.Telescope Core.FibData Core.Structures.
 Import ListNotations.
 Section Equations.
 Context {K : Type} (cell : coh_name -> K).
@@ -28,7 +28,7 @@ Definition pre_ (h : map_) (e : eq_) : eq_ :=
 Definition post_ (e : eq_) (k : map_) : eq_ :=
   let c f := comp (from e) (to e) f (cod_ k) (tm k) in
   eqn (from e) (cod_ k) (c (lhs e)) (c (rhs e))
-    (under (cells ++ [star; ob 1 5]) (ob 0 5) (comp (v 0) (v 1) (v 2) (v 5) (v 6)) (comp (v 0) (v 1) (v 3) (v 5) (v 6)) [from e; to e; lhs e; rhs e; pf e; cod_ k; tm k]).
+    (Structures.post_eq cell (from e) (to e) (lhs e) (rhs e) (pf e) (cod_ k) (tm k)).
 (* (f ; g) ; h ≡ f ; (g ; h),  1 ; f ≡ f  and  f ; 1 ≡ f *)
 Definition assoc (f g h : map_) : eq_ := eqn (dom f) (cod_ h) (tm (cmp (cmp f g) h)) (tm (cmp f (cmp g h)))
   (under [star; star; ob 0 1; star; ob 1 3; star; ob 3 5] (ob 0 5)

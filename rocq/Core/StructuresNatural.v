@@ -2007,13 +2007,88 @@ Proof.
   apply long; [apply take_all; reflexivity|reflexivity].
 Qed.
 
-Lemma map_first_suffix q G D : first_suffix st same mm q G D = true ->
-  first_suffix st same mm q (mC G) (mC D) = true.
+Lemma map_post_eq S0 X f g e P p :
+  mt (post_eq cell S0 X f g e P p) = post_eq cell (mt S0) (mt X) (mt f) (mt g) (mt e) (mt P) (mt p).
 Proof.
-  unfold first_suffix. rewrite !map_len, <- map_app_ctx, !forallb_forall.
+  assert (exists ix r,
+    (forall s, coh_ cell post_eq_ctx post_eq_ty s = former (cell plain_name) ix s) /\
+    coh_rows cell same plain_name ix = Some r /\
+    deep_index cell same plain_name ix = true /\ arity r = post_eq_ctx /\
+    map_data m ix = ix) as (ix & r & head & row & deep & size & fixed).
+  { eexists _, _. split; [intros; reflexivity|].
+    repeat split; try reflexivity.
+    lazymatch goal with
+    | |- map_data m ?ix = _ =>
+        let literal := eval vm_compute in ix in
+        lazymatch literal with
+        | d_ctx ?D [] (d_ty ?A (d_ctx ?G [] (d_ty ?B (d_sub ?s d_nil)))) =>
+            change (Contract.index (mC D) (mT A) (mC G) (mT B) (mS s) = literal)
+        end
+    end.
+    repeat first [rewrite m_ext | rewrite m_arr | rewrite m_eqv | rewrite m_coh |
+      rewrite m_subx | rewrite m_var | rewrite m_star].
+    reflexivity. }
+  assert (rows : coh_rows_with cell same extra accept plain_name ix = Some r).
+  { rewrite <- rowsT. apply globular; now rewrite same_T. }
+  unfold post_eq. rewrite !head.
+  rewrite (ContractNatural.map_row_former cell same accept extra m cell_image plain_name ix _ r).
+  - now rewrite fixed, map_sb.
+  - now rewrite fixed.
+  - now rewrite size.
+Qed.
+
+Lemma map_projected_entry q E (t : Sub K) j A B u :
+  projected_entry cell q E t j A = Some (B, u) ->
+  projected_entry cell q (mC E) (mS t) j (mT A) = Some (mT B, mt u).
+Proof.
+  destruct A as [|A Sr Tg gap|A f g]; [discriminate| |].
+  - destruct A, Tg as [k| |], gap; try discriminate.
+    cbn [projected_entry]. destruct (sort_at q E k) eqn:sort; [|discriminate].
+    intros [= <- <-].
+    rewrite m_arr, m_star, m_var. cbn [projected_entry].
+    rewrite (map_sort_at m _ _ _ sort), m_arr, m_star, mcomp, !m_var, map_at.
+    unfold bang. now rewrite map_len.
+  - destruct A as [|A Sr Tg gap|A l r]; [discriminate| |discriminate].
+    destruct A, Tg as [k| |], gap; try discriminate.
+    cbn [projected_entry]. destruct (sort_at q E k) eqn:sort; [|discriminate].
+    intros [= <- <-].
+    rewrite m_eqv, m_arr, m_star, m_var. cbn [projected_entry].
+    rewrite (map_sort_at m _ _ _ sort), m_eqv, m_arr, m_star, !mcomp, map_post_eq, !m_var, map_at.
+    unfold bang. now rewrite map_len.
+Qed.
+
+Lemma map_based_comparison q E (t : Sub K) F j A :
+  based_comparison cell same q E t F j A = true ->
+  based_comparison cell same q (mC E) (mS t) (mC F) j (mT A) = true.
+Proof.
+  destruct A as [|A u v g|B u w]; try discriminate. destruct j as [|i]; [discriminate|].
+  cbn [based_comparison]. rewrite m_eqv. cbn [based_comparison].
+  rewrite lookup_map. destruct (lookup F i) as [C|] eqn:entry; [|rewrite !andb_false_r; discriminate].
+  destruct (projected_entry cell q E t i C) as [[B' u']|] eqn:projected;
+    [|rewrite andb_false_r; discriminate].
+  cbn [option_map]. rewrite (map_projected_entry _ _ _ _ _ _ _ projected).
+  rewrite !andb_true_iff. intros [scope [ty tm]].
+  apply (proj1 (eqb_sound K same same_sound)) in ty as ->.
+  apply (proj1 (proj2 (eqb_sound K same same_sound))) in tm as ->.
+  rewrite (proj1 (eqb_refl K same same_refl)), (proj1 (proj2 (eqb_refl K same same_refl))).
+  repeat split.
+  apply vars_below, Forall_forall. apply (proj1 (proj2 vars_below)) in scope.
+  rewrite Forall_forall in scope. intros k ik. apply scope. exact (proj1 (map_vars m to_coherence) _ _ ik).
+Qed.
+
+Lemma map_first_suffix q E (t : Sub K) D :
+  any_signature st same mm true q E = true -> ctx_in E = true ->
+  first_suffix st cell same mm q E t D = true ->
+  first_suffix st cell same mm q (mC E) (mS t) (mC D) = true.
+Proof.
+  intros sg sc. unfold first_suffix.
+  rewrite <- (map_based _ _ _ sg sc), !map_len, <- map_app_ctx, !forallb_forall.
   intros h j jD. specialize (h j jD). rewrite lookup_map.
-  destruct (lookup (app_ctx G D) j) as [A|] eqn:found; [|discriminate].
-  cbn [option_map]. now apply map_entry_ok.
+  destruct (lookup (app_ctx (based st cell same mm q E t) D) j) as [A|] eqn:found; [|discriminate].
+  cbn [option_map]. apply orb_true_iff in h as [ordinary|comparison]; apply orb_true_iff.
+  - left. now apply map_entry_ok.
+  - right. apply andb_true_iff in comparison as [after recognized].
+    rewrite after. cbn [andb]. now apply map_based_comparison.
 Qed.
 
 Lemma based_signature_parts first q E0 (t : Sub K) D E :
@@ -2023,7 +2098,7 @@ Lemma based_signature_parts first q E0 (t : Sub K) D E :
 Proof.
   intros h sc. unfold based_signature in h |- *.
   set (G := based st cell same mm q E0 t) in *.
-  destruct (first && (Nat.leb q (len E0) && base_ok q E0 t && any_signature st same mm false q (app_ctx G D) && first_suffix st same mm q G D)) eqn:guard;
+  destruct (first && (Nat.leb q (len E0) && base_ok q E0 t && any_signature st same mm false q (app_ctx G D) && first_suffix st cell same mm q E0 t D)) eqn:guard;
     [injection h as <-|discriminate].
   rewrite !andb_true_iff in guard. destruct guard as [f [[[bound bo] sgf] suffix]].
   pose proof (any_ext_true _ _ sgf) as sg. split; [exact sg|].
@@ -2037,8 +2112,8 @@ Proof.
   { pose proof (take_fold (bang_entry st cell same mm q E0 t) (seq q (len E0 - q)) E0) as tk.
     fold G in tk.
     rewrite <- tk. split; [apply any_signature_take; auto; lia|now apply ctx_in_take]. }
-  rewrite f, map_len, bound, (map_base_ok _ _ _ bo), <- (map_based _ _ _ sg0 sc0).
-  fold G. rewrite (map_first_suffix _ _ _ suffix), <- map_app_ctx.
+  rewrite f, map_len, bound, (map_base_ok _ _ _ bo), (map_first_suffix _ _ _ _ sg0 sc0 suffix).
+  rewrite <- (map_based _ _ _ sg0 sc0). fold G. rewrite <- map_app_ctx.
   now rewrite (map_any_signature_x _ _ _ sgf).
 Qed.
 

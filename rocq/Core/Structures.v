@@ -1761,20 +1761,66 @@ Fixpoint app_ctx (G D : Ctx K) : Ctx K :=
 Lemma len_app (G D : Ctx K) : len (app_ctx G D) = len G + len D.
 Proof. induction D as [|D IH A]; cbn; lia. Qed.
 
-(* The generated prefix provides the maps to the base. The appended
-   entries here are ordinary first entries. In particular appending an
-   operation cannot supply an unrelated map into a fixed object. *)
-Definition first_suffix q (G D : Ctx K) : bool :=
-  let E := app_ctx G D in
-  forallb (fun j => match lookup E j with
-    | Some A => entry_ok true q E A
+(* Postcomposition of an equivalence between two maps. The context and
+   motive are fixed, with the maps and the equivalence supplied as arguments. *)
+Definition post_eq_ctx : Ctx K :=
+  cx [star; star; arr star (var 0) (var 1); arr star (var 0) (var 1);
+      eqv (arr star (var 0) (var 1)) (var 2) (var 3);
+      star; arr star (var 1) (var 5)].
+
+Definition post_eq_ty : Ty K :=
+  eqv (arr star (var 0) (var 5))
+    (comp (var 0) (var 1) (var 2) (var 5) (var 6))
+    (comp (var 0) (var 1) (var 3) (var 5) (var 6)).
+
+Definition post_eq (S X f g e B p : Tm K) : Tm K :=
+  coh_ cell post_eq_ctx post_eq_ty (sb [S; X; f; g; e; B; p]).
+
+(* A comparison follows the entry it projects. This gives each entry at
+   most one prescribed value and places that value before the entry.
+   The projection belongs to a carrier of the original based prefix. *)
+Definition projected_entry q (E : Ctx K) (t : Sub K) (entry : nat) (A : Ty K)
+    : option (Ty K * Tm K) :=
+  let project k make :=
+    if sort_at q E k then make (sub_lookup t k) (bang q E k) else None in
+  match A with
+  | arr star Sr (var k) =>
+      project k (fun B p => Some (arr star Sr B, comp Sr (var k) (var entry) B p))
+  | eqv (arr star Sr (var k)) f g =>
+      project k (fun B p => Some
+        (eqv (arr star Sr B) (comp Sr (var k) f B p) (comp Sr (var k) g B p),
+         post_eq Sr (var k) f g (var entry) B p))
+  | _ => None
+  end.
+
+Definition based_comparison q (E : Ctx K) (t : Sub K) (F : Ctx K) j (A : Ty K) : bool :=
+  match A, j with
+  | eqv C u w, S i =>
+      tm_in i w &&
+      match lookup F i with
+      | Some B =>
+          match projected_entry q E t i B with
+          | Some (C', u') => eqb_ty K same C C' && eqb_tm K same u u'
+          | None => false
+          end
+      | None => false
+      end
+  | _, _ => false
+  end.
+
+Definition first_suffix q (E : Ctx K) (t : Sub K) (D : Ctx K) : bool :=
+  let G := based q E t in
+  let F := app_ctx G D in
+  forallb (fun j => match lookup F j with
+    | Some A => entry_ok true q F A ||
+        (Nat.ltb (len G) j && based_comparison q E t F j A)
     | None => false
     end) (seq (len G) (len D)).
 
 Definition based_signature first q (E : Ctx K) (t : Sub K) (D : Ctx K) : option (Ctx K) :=
   let G := based q E t in
   let F := app_ctx G D in
-  if first && (Nat.leb q (len E) && base_ok q E t && any_signature false q F && first_suffix q G D)
+  if first && (Nat.leb q (len E) && base_ok q E t && any_signature false q F && first_suffix q E t D)
   then Some F else None.
 
 (* The signature that the rows of a first or last structure read, if the index is one *)

@@ -2,8 +2,39 @@
    diagonal law depends on the generated projection to the base. *)
 From Stdlib Require Import Lists.List.
 From CaTTExp Require Import Core.Syntax Core.Typing Core.Brep Core.Kernel
-  Core.Structures Core.Desc Core.FibData Core.Equations Core.PullbackShape Core.Cells.
+  Core.Structures Core.Contract Core.Subst Core.Desc Core.FibData Core.Equations Core.PullbackShape Core.Cells.
 Import ListNotations.
+
+Section Image.
+Context {K : Type} (st : st_name -> K) (cell : coh_name -> K).
+Local Abbreviation v := (@var K).
+
+Definition relative_image_carriers : Ctx K := ctx_of [star; star; ob 0 1; star].
+Definition relative_image_base : Sub K := subs [v 0; v 1; v 2; v 1].
+
+Definition relative_image_entries : Ctx K :=
+  let S := pull st (v 3) (v 1) (v 4) (v 3) (v 4) in
+  let left := p_up st (v 3) (v 1) (v 4) (v 3) (v 4) in
+  let right := p_down st (v 3) (v 1) (v 4) (v 3) (v 4) in
+  let projected_join := post_ cell (eqn S (v 3) left right (v 7)) (mp (v 3) (v 1) (v 4)) in
+  ctx_of [ob 0 3; eqv (ob 0 1) (comp (v 0) (v 3) (v 5) (v 1) (v 4)) (v 2);
+     eqv (hom S (v 3)) left right;
+     eqv (eq_ty projected_join) (pf projected_join) (p_cell st (v 3) (v 1) (v 4) (v 3) (v 4))].
+
+Definition relative_image_index : Data K :=
+  d_ctx relative_image_carriers []
+    (d_sub relative_image_base (d_ctx relative_image_entries [] d_nil)).
+
+Definition relative_image (X Y f : Tm K) : Tm K :=
+  at_head st s_form true 3 3 relative_image_index (subs [X; Y; f]).
+
+Definition relative_image_projection (X Y f : Tm K) : Tm K :=
+  at_head st s_gen true 3 4 relative_image_index (subs [X; Y; f]).
+
+Definition relative_image_factor (X Y f : Tm K) : Tm K :=
+  at_head st s_gen true 3 5 relative_image_index (subs [X; Y; f]).
+
+End Image.
 
 Local Abbreviation K := (head Empty_set).
 Local Abbreviation v := (@var K).
@@ -20,8 +51,8 @@ Definition image_pairs : Tm K := pull st M H p M p.
 Definition first_projection : Tm K := p_up st M H p M p.
 Definition second_projection : Tm K := p_down st M H p M p.
 
-Definition image_carrier_context : Ctx K := ctx_of [star; star; ob 0 1; star].
-Definition image_base_substitution : Sub K := subs [G; H; a; H].
+Local Abbreviation image_carrier_context := (relative_image_carriers (K := K)).
+Local Abbreviation image_base_substitution := (relative_image_base (K := K)).
 Definition image_base_index : Data K :=
   d_ctx image_carrier_context [] (d_sub image_base_substitution d_nil).
 
@@ -33,20 +64,12 @@ Example image_based_prefix_read :
     Some image_based_prefix.
 Proof. reflexivity. Qed.
 
-Definition image_entries : Ctx K :=
-  let pair_maps := hom image_pairs M in
-  let projected_join := post_ cell
-    (eqn image_pairs M first_projection second_projection (v 7))
-    (mp M H p) in
-  ctx_of [ob 0 3; eqv (hom G H) (comp G M eta H p) a;
-     eqv pair_maps first_projection second_projection;
-     eqv (eq_ty projected_join) (pf projected_join) (p_cell st M H p M p)].
+Local Abbreviation image_entries := (relative_image_entries st cell).
 
 Definition image_signature : Ctx K := app_ctx image_based_prefix image_entries.
 
-(* Exercise ordinary appended entries on the same based carrier. The
-   projection comparisons of the full image telescope still need their
-   own check before the whole signature can be admitted. *)
+(* Exercise the ordinary entries of a based signature independently of
+   its prescribed comparisons. *)
 Definition based_entry_suffix : Ctx K :=
   ctx_of [ob 0 3; eqv (hom image_pairs M) first_projection second_projection].
 
@@ -107,6 +130,97 @@ Proof.
     (check_premises_sound K bare_kernel 60)).
   vm_compute. reflexivity.
 Qed.
+
+Local Abbreviation image_index := (relative_image_index st cell).
+
+Example image_signature_read :
+  structure_sig st cell bare_same (@multimap Empty_set) true 3 image_index = Some image_signature.
+Proof. reflexivity. Qed.
+
+Local Abbreviation I := (relative_image st cell G H a).
+Local Abbreviation pi := (relative_image_projection st cell G H a).
+Local Abbreviation factor := (relative_image_factor st cell G H a).
+Definition image_parameters := Brep.take 3 image_signature.
+
+Example image_factorization_checked :
+  checks K bare_kernel 60 image_parameters I star = true /\
+  checks K bare_kernel 60 image_parameters pi (hom I H) = true /\
+  checks K bare_kernel 60 image_parameters factor (hom G I) = true /\
+  checks K bare_kernel 60 image_parameters (at_head st s_gen true 3 6 image_index (ids 3))
+    (eqv (hom G H) (comp G I factor H pi) a) = true.
+Proof. vm_compute. repeat split; reflexivity. Qed.
+
+Definition image_lift : Tm K := at_head st s_lift true 3 3 image_index (ids 9).
+
+Definition check_image_row kind entry ix : bool :=
+  let head := st (mk_st kind true 3 entry) in
+  match term_rows K bare_kernel head ix with
+  | Some r => checks K bare_kernel 60 (arity r)
+      (former head ix (ids (len (arity r)))) (result r)
+  | None => false
+  end.
+
+Example image_diagonal_checked :
+  forallb (fun j => check_image_row s_gen j image_index) [7; 8] = true.
+Proof. vm_compute. reflexivity. Qed.
+
+Example image_lift_checked :
+  checks K bare_kernel 60 image_signature image_lift (hom I M) = true /\
+  forallb (fun j => check_image_row s_lift_cell j image_index) [4; 5; 6; 7; 8] = true.
+Proof. vm_compute. split; reflexivity. Qed.
+
+(* The generic morphism from the image generators to a test
+   factorization has the same carrier map as the canonical lift. *)
+Definition image_test_morphism_context : Ctx K :=
+  ucx st cell bare_same (@multimap Empty_set) true 3 image_index image_signature.
+
+Definition image_lift_comparison : Ty K :=
+  eqv (hom I M) image_lift (uh image_signature 3 3).
+
+Definition image_lift_comparison_index : Data K :=
+  d_ctx image_carrier_context [] (d_sub image_base_substitution
+    (d_ctx image_entries [] (d_ty image_lift_comparison d_nil))).
+
+Definition image_lift_comparison_term : Tm K :=
+  at_head st s_unit true 3 0 image_lift_comparison_index
+    (sub_extend (ids (len image_test_morphism_context)) (refl_ cell (hom I M) image_lift)).
+
+Example image_lift_comparison_checked :
+  checks K bare_kernel 60 image_test_morphism_context image_lift_comparison_term image_lift_comparison = true.
+Proof. vm_compute. reflexivity. Qed.
+
+Lemma image_lift_comparison_ok :
+  ok_tm K bare_kernel image_test_morphism_context image_lift_comparison_term image_lift_comparison.
+Proof. exact (snd (checks_sound K bare_kernel 60 _ _ _ image_lift_comparison_checked)). Qed.
+
+Theorem image_lift_comparison_at D s :
+  ok_sub K bare_kernel D s image_test_morphism_context ->
+  ok_tm K bare_kernel D (subst_tm image_lift_comparison_term s)
+    (subst_ty image_lift_comparison s).
+Proof.
+  intros typed.
+  pose proof (checks_sound K bare_kernel 60 _ _ _ image_lift_comparison_checked) as [wctx wterm].
+  exact (tm_subst K bare_kernel _ _ _ typed (ctx_scope K bare_kernel _ wctx) _ _ wterm).
+Qed.
+
+Example image_lift_on_generators_checked :
+  checks K bare_kernel 60 image_parameters
+    (usual_unit st cell bare_same (@multimap Empty_set) true 3 3 image_index)
+    (eqv (hom I I)
+      (subst_tm image_lift (gen_sub st true 3 image_index image_signature))
+      (unit_ star I)) = true.
+Proof. vm_compute. reflexivity. Qed.
+
+Example image_unrelated_comparison_refused :
+  based_comparison cell bare_same 3 image_carrier_context image_base_substitution image_signature 6
+    (eqv (hom G H) a a) = false.
+Proof. reflexivity. Qed.
+
+Example image_self_dependent_comparison_refused :
+  let projected := comp G M eta H p in
+  based_comparison cell bare_same 3 image_carrier_context image_base_substitution image_signature 6
+    (eqv (hom G H) projected projected) = false.
+Proof. reflexivity. Qed.
 
 (* The prefix ends after p. Counting only object variables would stop
    after M, leaving the two appearances of p outside the prefix. *)

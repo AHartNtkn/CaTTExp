@@ -4,7 +4,7 @@ From Stdlib Require Import Lists.List.
 From CaTTExp Require Import Core.Syntax Core.Typing Core.Brep Core.Kernel
   Core.Contract Core.FibData Core.Subst Core.Cells Core.Equations Core.Structures
   Core.StructureNames Core.Desc Core.CarrierData Core.GroupoidPullback
-  Core.ExtensionSections Core.ExtensionSectionMaps.
+  Core.ExtensionSections Core.ExtensionSectionMaps Core.SectionConeReconstruction.
 Import ListNotations.
 
 Local Abbreviation K := (head Empty_set).
@@ -25,9 +25,9 @@ Local Definition c := mp C R (at_head st s_gen false 5 6 (sig_ix (ext_sig true))
 Local Definition m_map := mp M R m.
 Local Definition comparison_args := subs [R; S0; u; W; w; v 7; v 8].
 Local Definition old_args := subs [v 0; v 1; v 2; v 3; v 4; v 5; v 6; v 9; v 10].
-Local Definition new_evaluation := mp C M (subst_tm section_test_evaluation old_args).
+Local Definition new_evaluation := mp C M (subst_tm section_action_evaluation old_args).
 Local Definition new_triangle := eqn C R (tm (cmp new_evaluation m_map)) (tm c)
-  (subst_tm section_test_triangle old_args).
+  (subst_tm section_action_triangle old_args).
 Local Definition q := mp P C (subst_tm pullback_to_comma comparison_args).
 Local Definition q_triangle := eqn P R (tm p) (tm (cmp q c))
   (subst_tm pullback_to_comma_left comparison_args).

@@ -240,6 +240,14 @@ and the [hierarchy](../notes/conjectures/outbox/directed-universe-hierarchy.md).
   formed after restriction to the restriction of the original image.
   `Core/ExtensionSections.v` verifies the last signature for sections
   over a fixed comma extension and types its generators and lift.
+  `Core/DependentProductPullback.v` types the two transposition maps
+  for dependent products over a groupoid using the determined section
+  action and comparing its evaluations over the family.
+  `Core/MixedSquareMark.v` types the ordinary mixed square of a binary
+  multimap. It derives the path and arrow reading from the inverse data
+  and derives inverse data from the path and reading. It transports the
+  mark along a parallel comparison and compares two marks with their
+  arrow readings.
   `Core/GroupoidPullback.v` types the maps between the comma extension
   and the pullback over a groupoid, and proves the path comparison
   for converting the arrow of a path back to a path.

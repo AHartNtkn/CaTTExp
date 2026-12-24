@@ -22,8 +22,8 @@
    the other direction, l : s ; □ ≡ 1 and r : □ ; s′ ≡ 1 ([mix_entries]).
    The sheet's label stands for the two entries of Inv(□), c : P ≡ Q and
    |c| ≡ □. The four entries give them by (eqv), as eqv(□; s, s′; l, r) and
-   eqv°, and the converse is derived. The two forms are not compared in Rocq
-   here.
+   eqv°. MixedSquareMark.v derives the converse and compares the markings
+   in the ordinary kernel for the binary square without side inputs.
 
    Not here yet: blocks of several objects (which need ⊗P), mix as an entry
    of a signature such as P(A, B) := μ(X; m : (A, B ▸ X); mix) (Structures.v

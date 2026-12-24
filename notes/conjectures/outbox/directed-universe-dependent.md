@@ -156,8 +156,11 @@ additional work.
   [Grade format](../../../rocq/Core/StructuresGrpd.v)
 - The binary product and arbitrary-gap arrow arguments invoke ordinary
   rules and comparisons from the paper kernel that are only partly ported.
-  Checking the component cells of a planar diagram leaves the mixed-square
-  comparison to prove. The [binary product proof](../../../rocq/Core/BinaryProductMaps.v)
+  The [binary mixed square](../../../rocq/Core/MixedSquareMark.v) has
+  checked marking and inverse data in both directions, transport along
+  a parallel comparison, and comparison of marks with their arrow
+  readings. Comparing the indexed square with its ordinary expansion
+  still requires the pasting calculation. The [binary product proof](../../../rocq/Core/BinaryProductMaps.v)
   supplies the projected paths and the projection laws of the unit.
   The [product groupoid proof](../../../rocq/Core/BinaryProductGroupoid.v)
   now gives groupoid data on ordered finite products.

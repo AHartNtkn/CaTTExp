@@ -102,8 +102,9 @@ path over the new base. The other round trip restores the
 moving its left endpoint by the projection comparison.
 [Dependent product evaluation and lifting](../../../rocq/Core/DependentProductPullback.v)
 also type using an ordinary pullback over a groupoid in place of the
-comma. This gives the maps and projection triangles for the carrier
-transposition. The comparison of both round trips for dependent products
+comma. The two maps use the determined section action, with its
+triangle over the family. This is the action used in the ordinary
+[section reconstruction](../../../rocq/Core/SectionConeReconstruction.v). The comparison of both round trips for dependent products
 and the general signature induction are still needed. The
 [independent reading](directed-universe-dependent.md#rocq-prerequisites-from-the-independent-reading)
 identifies relative grades on based carriers and the restriction of

@@ -373,6 +373,30 @@ Proof.
     + intros. unfold inverse_arrow. typ.
     + intros q y' c' f. unfold inverse_arrow. now push.
 Qed.
+(* Invert an arrow given a mark and a comparison with its arrow reading. *)
+Theorem arrow_inverse_at y c t h :
+  ok_tm G y B -> ok_tm G c (eqv B x y) -> ok_tm G t (arr B x y) ->
+  ok_tm G h (eqv (arr B x y) (arrow_of cell B x y c) t) ->
+  (ok_tm G (inverse_arrow y c) (arr B y x) *
+   { l & ok_tm G l (eqv (arr B y y) (then_ B y x y (inverse_arrow y c) t) (unit_ B y)) } *
+   { r & ok_tm G r (eqv (arr B x x) (then_ B x y x t (inverse_arrow y c)) (unit_ B x)) })%type.
+Proof.
+  intros dy dc dt dh.
+  assert (dU : ok_ty G (arr B x y)) by typ.
+  assert (da : ok_tm G (arrow_of cell B x y c) (arr B x y)) by typ.
+  assert (di : ok_tm G (inverse_arrow y c) (arr B y x)) by (unfold inverse_arrow; typ).
+  destruct (arrow_inverse y c dy dc) as [[l dl] [r dr]].
+  split; [split; [exact di|]|].
+  - apply (by_ind G (arr B x y) (arrow_of cell B x y c)
+      (fun t _ => eqv (arr B y y) (then_ B y x y (inverse_arrow y c) t) (unit_ B y)) l t h); auto.
+    + intros. typ.
+    + intros s z p f. now push.
+  - apply (by_ind G (arr B x y) (arrow_of cell B x y c)
+      (fun t _ => eqv (arr B x x) (then_ B x y x t (inverse_arrow y c)) (unit_ B x)) r t h); auto.
+    + intros. typ.
+    + intros s z p f. now push.
+Qed.
+
 (* Two cells with the same arrow, up to a cell, are the same up to a cell. *)
 Theorem same_arrow y c c' h : ok_tm G y B -> ok_tm G c (eqv B x y) -> ok_tm G c' (eqv B x y) ->
   ok_tm G h (eqv (arr B x y) (arrow_of cell B x y c) (arrow_of cell B x y c')) -> { p & ok_tm G p (eqv (eqv B x y) c c') }.

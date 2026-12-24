@@ -384,6 +384,7 @@ Core/ConeLists.v
 Core/ConeListsExamples.v
 Core/ConeListsKernelExamples.v
 Core/Mix.v
+Core/MixedSquareMark.v
 Core/MixExamples.v
 Core/MultimapStructures.v
 Core/MultimapStructuresExamples.v

@@ -55,7 +55,14 @@ whiskering on each side and with composition. The
 show the corresponding compatibility for conversion from arrows to
 paths over groupoids.
 
-This construction remains at paper level. The
+The [binary product proof](../../../rocq/Core/BinaryProductMaps.v)
+compares maps from paths of their two projections. It types the
+projection law of the last-structure unit at both legs. Groupoid
+data on the factors give a path between the endpoints of a directed
+arrow into the product. The comparison between the arrow of this
+path and the original arrow still needs a proof.
+
+The indexed pasting construction remains at paper level. The
 [dependent-elimination review](directed-universe-dependent.md#rocq-prerequisites-from-the-independent-reading)
 identifies the comparison of cells across vertices as a prerequisite for
 replaying the indexed mixed-square proof in the ordinary kernel.

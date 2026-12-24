@@ -132,6 +132,14 @@ preserves name availability if the supplied bodies have available
 names. The translation of complete declaration programs still has to
 construct those bodies and transport the presentation checks.
 
+The [point reindexing proof](../../../rocq/Core/UniversePointReindexing.v)
+composes a realized dependent substitution with the point map of a
+closed refinement. Its composite and identity comparisons are ordinary
+associators and unitors. An ordinary object term sends paths of points
+to paths of its evaluations by induction. Constructing the refinement
+and the first realization of a choice still requires the indexed
+interpretation.
+
 The argument above remains at paper level. The independent reading against
 the Rocq table identified three places where the proposed derivations need
 additional work.
@@ -149,7 +157,9 @@ additional work.
 - The binary product and arbitrary-gap arrow arguments invoke ordinary
   rules and comparisons from the paper kernel that are only partly ported.
   Checking the component cells of a planar diagram leaves the mixed-square
-  comparison to prove. [Product rows](../../../rocq/Core/Products.v) ·
+  comparison to prove. The [binary product proof](../../../rocq/Core/BinaryProductMaps.v)
+  supplies the projected paths and the projection laws of the unit.
+  [Product rows](../../../rocq/Core/Products.v) ·
   [Planar trees](../../../rocq/Core/PlanarTree.v)
 
 At the program level a translation must also transport references to

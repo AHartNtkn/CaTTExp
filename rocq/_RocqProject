@@ -222,6 +222,8 @@ Core/PullbackMonic.v
 Core/PullbackMonicMaps.v
 Core/UniverseImageRestriction.v
 Core/ExtensionSections.v
+Core/ExtensionSectionMaps.v
+Core/BinaryProductMaps.v
 Core/GroupoidPullback.v
 Core/ArrowOfPath.v
 Core/GroupoidArrowWhiskering.v
@@ -282,6 +284,7 @@ Core/UniverseMembershipTransport.v
 Core/UniverseClosureFields.v
 Core/UniverseIdentityMembership.v
 Core/UniverseIdentityMembershipExamples.v
+Core/UniversePointReindexing.v
 Core/Multimap.v
 Core/MultimapExamples.v
 Core/ShapeInputs.v

@@ -140,7 +140,11 @@ cover as its composite.
 The [section signature](../../../rocq/Core/ExtensionSections.v) types
 the ordinary last object of sections over a comma extension. Its
 universal evaluation and the triangle with the test-domain projection
-are typed from the generator substitution. The cover stability argument
+are typed from the generator substitution. [Restriction of section evaluations](../../../rocq/Core/ExtensionSectionMaps.v)
+then gives the evaluation on a test comma and its triangle. Two such
+evaluations from the same test map are joined over the family when the
+section leg is monic. The last-structure unit also reconstructs the
+section map from a full cone. The cover stability argument
 still needs monicity of the section projection and the comparison of
 the comma extension with pullback over a groupoid. The [comparison maps](../../../rocq/Core/GroupoidPullback.v)
 and their projection triangles are typed. Their inverse laws still need

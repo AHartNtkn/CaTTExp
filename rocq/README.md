@@ -112,6 +112,9 @@ and the [hierarchy](../notes/conjectures/outbox/directed-universe-hierarchy.md).
   `Core/PullbackCompositionCoherence.v` compares the cone paths for
   direct and consecutive restriction using the ordinary associator
   and the two lift compatibilities.
+  `Core/PullbackCompositeRoundTrip.v` derives the round trip on the
+  composite pullback. `Core/PullbackCompositeProjection.v` gives
+  the prescribed comparison over the final base.
   `Core/PullbackMapsFromCones.v` compares maps into an ordinary
   pullback from compatible reconstructed cones and proves that the
   comparison projects to the supplied path over the base.

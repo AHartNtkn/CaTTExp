@@ -104,7 +104,13 @@ The [consecutive-pullback calculation](../../../rocq/Core/PullbackComposition.v)
 constructs the two ordinary cone maps for composite restriction and
 their projection triangles. The [cone calculation](../../../rocq/Core/PullbackCompositionCoherence.v)
 compares the direct and transported cone paths from the two inner lift
-compatibilities. The [comparison of maps into a pullback](../../../rocq/Core/PullbackMapsFromCones.v)
+compatibilities. The [composite-pullback round trip](../../../rocq/Core/PullbackCompositeRoundTrip.v)
+identifies the composite pullback through the consecutive pullback and
+back with the identity. Its
+[projected law](../../../rocq/Core/PullbackCompositeProjection.v)
+uses the two comparison triangles over the final base.
+The other consecutive-restriction round trip still needs a derivation.
+The [comparison of maps into a pullback](../../../rocq/Core/PullbackMapsFromCones.v)
 uses the compatibility of reconstructed cones and proves its law at the
 base projection. The [map of comma extensions](../../../rocq/Core/CommaMaps.v)
 constructs the comparison from the comma of a restricted source family

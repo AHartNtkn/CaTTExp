@@ -296,6 +296,9 @@ Core/OrderedProductDiagonals.v
 Core/TensorLabelProjection.v
 Core/TensorMaps.v
 Core/PlanarMultimapComparisons.v
+Core/MultimapPostcomposeUnit.v
+Core/MultimapPostcomposeBridge.v
+Core/TensorFunctoriality.v
 Core/IndexedTensorFormation.v
 Core/PullbackLabelComparison.v
 Core/IndependentTensorCoordinates.v

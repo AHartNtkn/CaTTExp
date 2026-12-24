@@ -84,7 +84,12 @@ with a path at their generator. The ordinary first-structure unit compares
 an arbitrary map to the recursor from its value at the generator, and
 gives postcomposition of recursors. [Planar multimap comparisons](../../../rocq/Core/PlanarMultimapComparisons.v)
 compare substitution into the two slots with planar postcomposition,
-with a path of the outer operation, and with successive input substitutions. The
+with a path of the outer operation, and with successive input substitutions.
+The [composition comparison](../../../rocq/Core/MultimapPostcomposeBridge.v)
+relates the ordinary composite at a list source to explicit planar
+postcomposition. The proof determines both at the identity using the
+unit calculation. [Binary tensor maps preserve identity and composition](../../../rocq/Core/TensorFunctoriality.v)
+by comparisons at the generators. The
 [dependent-elimination review](directed-universe-dependent.md#rocq-prerequisites-from-the-independent-reading)
 identifies the comparison of cells across vertices as a prerequisite for
 replaying the indexed mixed-square proof in the ordinary kernel.

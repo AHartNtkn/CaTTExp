@@ -234,6 +234,7 @@ Core/UniverseCoverFactor.v
 Core/CoverTriangles.v
 Core/CoverComposition.v
 Core/IdentityCover.v
+Core/IdentityPullback.v
 Core/CoverTelescope.v
 Core/RelativeImageCover.v
 Core/ImageCoverDescent.v
@@ -268,9 +269,15 @@ Core/ConeListsDecidable.v
 Core/MultimapDecidable.v
 Core/UniverseDeclarations.v
 Core/UniverseClosureChecking.v
+Core/UniverseFamilyFields.v
+Core/UniverseDeclaredRepresentations.v
 Core/UniverseSlotSpecification.v
 Core/UniverseProgramSpecification.v
 Core/UniverseProgramRelabel.v
+Core/UniverseAvailability.v
+Core/UniverseIdentityDiagram.v
+Core/UniverseMembershipFields.v
+Core/UniverseClosureFields.v
 Core/Multimap.v
 Core/MultimapExamples.v
 Core/ShapeInputs.v

@@ -156,6 +156,12 @@ interpretation would give a section by translating both the lift and its
 triangle. That route depends on proving the interpretation first.
 See the [independent reading of the indexed argument](directed-universe-dependent.md#rocq-prerequisites-from-the-independent-reading).
 
+The [identity diagram](../../../rocq/Core/UniverseIdentityDiagram.v)
+is typed for a family over a groupoid, and a closed instance with
+available names passes the diagram checker at sufficient fuel. A
+[pullback of the identity](../../../rocq/Core/IdentityPullback.v) has
+inverse data over its base.
+
 The three-instance calculation in §1 is a paper reduction with explicit
 cover and change-of-base hypotheses. Its formalization must construct the
 cover premises, their membership descent, and the resulting finite

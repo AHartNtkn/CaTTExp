@@ -135,7 +135,10 @@ using these occurrences and ordinary typing of its premises and fields.
 The [representation unit](../../../rocq/Core/UniverseRepresentationUnit.v)
 has a typed morphism context and comparison in the ordinary table. The
 [canonical lift substitution](../../../rocq/Core/UniverseRepresentationArguments.v)
-is typed at every entry.
+is typed at every entry. The [literal conclusion proof](../../../rocq/Core/UniverseClosureFields.v)
+types both appended fields in the actual declaration program. It uses
+the typed closed diagram and the generating-family entries from its
+checked prefix.
 
 These results concern literal declarations. The [dependent interpretation](directed-universe-dependent.md#rocq-prerequisites-from-the-independent-reading)
 and [membership descent along covers](directed-universe-local-descent.md)

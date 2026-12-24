@@ -49,6 +49,9 @@ and the [hierarchy](../notes/conjectures/outbox/directed-universe-hierarchy.md).
   it at any representation test cone.
 - `Core/UniverseClosure.v` gives the diagram with its fibration data, the
   two generic fibres, and their specialization at a closed diagram.
+  `Core/UniverseIdentityDiagram.v` forms a diagram with an identity middle
+  leg for any typed family over a groupoid. Closed instances with
+  available names eventually pass the diagram checker.
 - `Core/UniverseMembership.v` gives membership as inverse data for the
   ordinary relative image projection.
 - `Core/UniverseDeclarationTypes.v` assembles the generator and closure
@@ -75,7 +78,12 @@ and the [hierarchy](../notes/conjectures/outbox/directed-universe-hierarchy.md).
   literal declaration programs, with soundness and eventual completeness.
   A checked program can be split at a declaration boundary. Each
   declaration appends one field block, and any admitted suffix preserves
-  earlier typing. `Core/UniverseProgramRelabel.v` proves that inserting
+  earlier typing. `Core/UniverseFamilyFields.v` locates and types earlier
+  generated families. `Core/UniverseDeclaredRepresentations.v` types their
+  representation projections for actual closed diagrams.
+  `Core/UniverseMembershipFields.v` and `Core/UniverseClosureFields.v`
+  type both appended fields of literal closure from those premises.
+  `Core/UniverseProgramRelabel.v` proves that inserting
   field blocks preserves declared field lookup under renumbering, that
   renumbering commutes with local substitution, and that references
   available in the earlier prefix are unchanged. The same file proves
@@ -137,7 +145,9 @@ and the [hierarchy](../notes/conjectures/outbox/directed-universe-hierarchy.md).
   `Core/PullbackMonicMaps.v` gives the pullback diagonal and its law over
   the new base for any monic map. `Core/MonicComposition.v` gives both
   witnesses for a composite of monic maps. `Core/MonicSection.v` obtains
-  inverse data from the section of a monic map.
+  inverse data from the section of a monic map. `Core/IdentityPullback.v`
+  verifies monicity of identity maps and gives inverse data for the
+  projection of a pullback of an identity.
   `Core/UniverseImageRestriction.v` constructs the map from the image
   formed after restriction to the restriction of the original image.
   `Core/ExtensionSections.v` verifies the last signature for sections

@@ -41,6 +41,12 @@ and the [hierarchy](../notes/conjectures/outbox/directed-universe-hierarchy.md).
   ordinary relative image projection.
 - `Core/UniverseDeclarationTypes.v` assembles the generator and closure
   conclusions from that image and the representing last signature.
+- `Core/UniverseDeclarations.v` checks generation in declaration order.
+  Each generation takes one closed seed and appends the generating
+  family and seed membership. Its rows use the ordinary kernel table
+  and the two fill operations. The checker is sound and accepts every
+  derivable generation given enough fuel. Later declarations preserve
+  earlier rows and their typings.
 - `Core/RelativeImage.v` constructs the relative image as an ordinary
   based first structure. `Core/UniverseImageSignature.v` checks the factor
   and diagonal comparisons against the generated projection. The examples
@@ -59,9 +65,9 @@ and the [hierarchy](../notes/conjectures/outbox/directed-universe-hierarchy.md).
   in the relative image signature. The ordinary first-signature checker
   accepts the diagonal entry and selects that action and comparison.
 
-The fill and membership code use the ordinary relative image. The
-declaration checker remains open and must read the fixed object positions to check
-the external membership witnesses. Unique classification and the oriented
+The fill and membership code use the ordinary relative image. Admission
+of mere-closure declarations remains open. The checker still needs to read
+the fixed object positions to check external membership witnesses. Unique classification and the oriented
 universe belong to the subsequent derived development.
 
 `TypingWith.v` defines syntax-directed judgments relative to a signature and

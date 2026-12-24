@@ -234,6 +234,7 @@ Core/RuleDecidable.v
 Core/DefinitionsDecidable.v
 Core/ConeListsDecidable.v
 Core/MultimapDecidable.v
+Core/UniverseDeclarations.v
 Core/Multimap.v
 Core/MultimapExamples.v
 Core/ShapeInputs.v

@@ -56,11 +56,10 @@ Proof.
   - exact epsC_ok.
 Qed.
 Definition inC := subst_tm inv_c toD. Definition inD := subst_tm inv_d toD.
-Lemma Dim_ok : ok_ctx K T Dim. Proof. exact (fst (accepted _ _ _ inv_c_ok)). Qed.
 Lemma inC_ok : okt Gam inC (eqv star (ImG CX CY Cf) LC).
-Proof. refine (at_ _ _ _ _ _ _ Dim_ok toD_ok (snd (accepted _ _ _ inv_c_ok)) _). reflexivity. Qed.
+Proof. refine (at_ _ _ _ _ _ _ Dim_ok toD_ok (fst image_projection_inverse_ok) _). reflexivity. Qed.
 Lemma inD_ok : okt Gam inD (eqv (hom (ImG CX CY Cf) LC) (bar_ (ImG CX CY Cf) LC inC) (toG CX CY Cf)).
-Proof. refine (at_ _ _ _ _ _ _ Dim_ok toD_ok (snd (accepted _ _ _ inv_d_ok)) _). reflexivity. Qed.
+Proof. refine (at_ _ _ _ _ _ _ Dim_ok toD_ok (snd image_projection_inverse_ok) _). reflexivity. Qed.
 (* inC and inD are large, so they are variables in the comparisons of types *)
 Definition toA (c r : Tm) : Sub K := subs [v 0; v 1; v 2; c; r].
 Lemma toA_ok c r : okt Gam c (eqv star (ImG CX CY Cf) LC) -> okt Gam r (eqv (hom (ImG CX CY Cf) LC) (bar_ (ImG CX CY Cf) LC c) (toG CX CY Cf)) ->
@@ -68,23 +67,20 @@ Lemma toA_ok c r : okt Gam c (eqv star (ImG CX CY Cf) LC) -> okt Gam r (eqv (hom
 Proof.
   intros dc dr. unfold toA, fill_arity, ctx. cbn [subs fold_left ctx_of].
   apply snoc; [apply snoc; [apply snoc; [apply snoc; [apply snoc; [constructor|]|]|]|]|].
-  - apply ctm_sound. vmc.
-  - apply ctm_sound. vmc.
-  - apply ctm_sound. vmc.
-  - match goal with |- okt _ _ (subst_ty ?A ?s) => assert (e : subst_ty A s = eqv star (ImG CX CY Cf) LC) by (vm_compute; reflexivity) end.
-    rewrite e. exact dc.
-  - match goal with |- okt _ _ (subst_ty ?A ?s) => assert (e : subst_ty A s = eqv (hom (ImG CX CY Cf) LC) (bar_ (ImG CX CY Cf) LC c) (toG CX CY Cf)) by (vm_compute; reflexivity) end.
-    rewrite e. exact dr.
+  - apply ok_var. reflexivity.
+  - apply ok_var. reflexivity.
+  - apply ok_var. reflexivity.
+  - exact dc.
+  - exact dr.
 Qed.
-Lemma A_ok : ok_ctx K T fill_arity. Proof. exact (fst (accepted _ _ _ fill_c_ok)). Qed.
 Definition cubes_c := fill_at fill_c [v 0; v 1; v 2; inC; inD]. Definition cubes_d := fill_at fill_d [v 0; v 1; v 2; inC; inD].
 Lemma use_fill c r : ok_sub K T Gam (toA c r) fill_arity ->
   (okt Gam (fill_at fill_c [v 0; v 1; v 2; c; r]) (eqv star (v 0) (v 1)) *
    okt Gam (fill_at fill_d [v 0; v 1; v 2; c; r]) (eqv (ob 0 1) (bar_ (v 0) (v 1) (fill_at fill_c [v 0; v 1; v 2; c; r])) (v 2)))%type.
 Proof.
   intros d. split.
-  - refine (at_ _ _ _ _ _ _ A_ok d (snd (accepted _ _ _ fill_c_ok)) _). vm_compute. reflexivity.
-  - refine (at_ _ _ _ _ _ _ A_ok d (snd (accepted _ _ _ fill_d_ok)) _). vm_compute. reflexivity.
+  - exact (fill_c_typed _ _ d).
+  - exact (fill_d_typed _ _ d).
 Qed.
 Theorem cubes_from_fill : (okt Gam cubes_c (eqv star (v 0) (v 1)) * okt Gam cubes_d (eqv (ob 0 1) (bar_ (v 0) (v 1) cubes_c) (v 2)))%type.
 Proof. exact (use_fill _ _ (toA_ok _ _ inC_ok inD_ok)). Qed.

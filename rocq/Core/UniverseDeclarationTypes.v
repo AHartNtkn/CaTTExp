@@ -1,6 +1,6 @@
 (* The conclusions of the two S139 declaration schemes, as dependent
-   contexts. Their image terms still use the image row of Core/Fill.v.
-   Admission of declarations will also check their scope and premises. *)
+   contexts. They use the ordinary relative image. Declaration admission
+   also needs to check scope and premises. *)
 From Stdlib Require Import Lists.List.
 From CaTTExp Require Import Core.Syntax Core.Typing Core.Brep Core.StructureNames
   Core.FibData Core.Kernel Core.Fill Core.UniverseRepresentations Core.UniverseEquivalences

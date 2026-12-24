@@ -3,8 +3,7 @@
    field of membership identifies the image with P.
 
    This file starts the port at the output of the representation cone.
-   The image is the one from Fill.v, with the same current limitation on
-   its signature. There is no rule here that supplies either field. *)
+   The image is the ordinary relative image used by Fill.v. *)
 From Stdlib Require Import Lists.List.
 From CaTTExp Require Import Core.Syntax Core.Typing Core.Subst Core.Cells
   Core.Contract Core.Brep Core.FibData Core.Equations Core.Fill.
@@ -22,7 +21,7 @@ Definition image_comparison_type (R P r : term) : ty :=
 Definition image_arrow_type (R P r c : term) : ty :=
   eqv (hom (Im R P r) P)
       (bar_ (Im R P r) P c)
-      (im im_to R P r).
+      (im_projection R P r).
 
 Definition projection_context : context :=
   ctx [star; star; ob 0 1].
@@ -76,6 +75,6 @@ Theorem split_projection_membership_ok :
 Proof.
   apply membership_substitution.
   - apply projection_substitution_ok; apply ok_var; reflexivity.
-  - exact (snd (accepted _ _ _ FillImage.inv_c_ok)).
-  - exact (snd (accepted _ _ _ FillImage.inv_d_ok)).
+  - exact (fst FillImage.image_projection_inverse_ok).
+  - exact (snd FillImage.image_projection_inverse_ok).
 Qed.

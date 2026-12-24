@@ -196,6 +196,7 @@ Core/ImgCells.v
 Core/ImgCellsExamples.v
 Core/FillFormers.v
 Core/FillGap.v
+Core/RelativeImage.v
 Core/Fill.v
 Core/FillImage.v
 Core/UniverseMembership.v

@@ -22,7 +22,7 @@ Example weak_parts : (MultimapStructuresExamples.checks FillGap.Gc Lw star, Mult
 Proof. vm_compute. reflexivity. Qed.
 Definition LwC := at_g Lw CX CY Cf. Definition gapwC := at_g gapw CX CY Cf. Definition forgetC := at_g forget CX CY Cf.
 Definition GNC := GN CX CY Cf. Definition LC := Lifts CX CY Cf.
-Definition ImW := Im GNC LwC gapwC. Definition toW := im im_to GNC LwC gapwC.
+Definition ImW := Im GNC LwC gapwC. Definition toW := im_projection GNC LwC gapwC.
 (* a premise Inv(t : A → B) in place of the one of (fill), and the rule applied to it *)
 Definition with_premise (A B t : Tm K) : Ctx K := ctx [star; star; ob 0 1; eqv star A B; eqv (hom A B) (bar_ A B (v 3)) t].
 Definition rule_at (G : Ctx K) := checks G (fill_at fill_c v5) (eqv star (v 0) (v 1)).

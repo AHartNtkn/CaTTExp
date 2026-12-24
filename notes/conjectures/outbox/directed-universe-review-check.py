@@ -21,6 +21,58 @@ def dependent_choices():
     print("Two first test points, no dependent lifts, loop collapse detects failure.")
 
 
+def diagonal_transposition():
+    # One input element per label in each slot. A section on independent
+    # labels has one choice per point in the fibre of the diagonal.
+    def transpose(values, arity):
+        labels = range(len(values))
+        return {w: tuple(values[s] for s in labels if (s,) * arity == w)
+                for w in product(labels, repeat=arity)}
+
+    def evaluate(table, size, arity):
+        # At arity zero every label has the same empty word.
+        return tuple(table[(s,) * arity][0 if arity else s]
+                     for s in range(size))
+
+    maps = [tuple(f) for size in range(3)
+            for f in product(range(2), repeat=size)]
+    count = 0
+    for arity in range(4):
+        for u in maps:
+            for fibre_sizes in product(range(3), repeat=2):
+                for values in product(*(range(n) for n in fibre_sizes)):
+                    old = transpose(values, arity)
+                    assert evaluate(old, 2, arity) == values
+                    restricted = tuple(values[s] for s in u)
+                    new = transpose(restricted, arity)
+                    assert evaluate(new, len(u), arity) == restricted
+                    for k in range(3):
+                        for v in product(range(len(u)), repeat=k):
+                            twice = transpose(tuple(evaluate(new, len(u), arity)[r]
+                                                    for r in v), arity)
+                            direct = transpose(tuple(values[u[r]] for r in v), arity)
+                            assert twice == direct
+                            count += 1
+
+    # A family with an empty fibre need have no global operation.
+    # Test each independent tuple directly, including the empty word.
+    for arity in range(4):
+        for u in maps:
+            for word in product(range(len(u)), repeat=arity):
+                indices = [r for r in range(len(u)) if (r,) * arity == word]
+                sizes = [0 if u[r] == 0 else 2 for r in indices]
+                fibre = list(product(*(range(size) for size in sizes)))
+                assert bool(fibre) == all(u[r] != 0 for r in indices)
+
+    # Empty source fibre of the diagonal gives a singleton product.
+    # Pulling the old right adjoint back along the collapse 2 → 1
+    # instead would retain both elements at the off-diagonal pair.
+    old_fibre = {transpose((x,), 2)[0, 0] for x in range(2)}
+    new_fibre = {transpose((x, x), 2)[0, 1] for x in range(2)}
+    assert len(old_fibre) == 2 and new_fibre == {()}
+    print(f"{count} diagonal restrictions compose. Off-diagonal fault detected.")
+
+
 def tags():
     # Both the parameter groupoid and the completed core are B(C2).
     # The family is the two-element set with its transposition action.
@@ -127,4 +179,5 @@ def normalizations():
 if __name__ == "__main__":
     tags()
     dependent_choices()
+    diagonal_transposition()
     normalizations()

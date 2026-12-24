@@ -42,7 +42,7 @@ over the map to D. Include its comparison to the D projection. This is the displ
 
     (uⁿ)* δ_{S*} F  ≄  δ_{R*} u* F.
 
-For S a point, R a discrete pair, n = 2 and F a discrete pair, the left side is a pair off the diagonal and the right side is terminal there. No comparison of these two objects is needed.
+For S a point, R a discrete pair, n = 2 and F a discrete pair, the left side is a pair off the diagonal and the right side is terminal there. No comparison of these two objects is needed. The [finite test](directed-universe-review-check.py) detects this failure and checks the evaluation procedure on composable changes, including empty bases, empty fibres and nullary operations.
 
 These expansions preserve the outside variance test under nesting. In a nested first signature an outer carrier occurs in a source, including inside the tensor and its pullback. In a nested last signature it can occur in the target F of the displayed last object. The factors beside Y and the objects of its extension were fixed for the enclosing signatures, so their totals are fixed too. Maps selecting projections and comparisons in boundaries need no extra variance test. The only new indexing objects are products of S. Thus the recursion on nested signatures still produces legal expressions.
 

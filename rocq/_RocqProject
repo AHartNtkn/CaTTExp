@@ -228,6 +228,8 @@ Core/ConsecutiveInnerProjection.v
 Core/ConsecutiveOuterCone.v
 Core/ConsecutiveOuterRoundTrip.v
 Core/ConsecutiveOuterProjection.v
+Core/InverseCompositionOverBase.v
+Core/CommaConsecutiveRestriction.v
 Core/PullbackCones.v
 Core/PullbackReconstruction.v
 Core/PullbackMonic.v

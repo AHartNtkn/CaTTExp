@@ -123,6 +123,10 @@ and the [hierarchy](../notes/conjectures/outbox/directed-universe-hierarchy.md).
   round trip on the consecutive pullback and
   `Core/ConsecutiveOuterProjection.v` gives its prescribed path over
   the final base.
+  `Core/CommaConsecutiveRestriction.v` composes these comparisons
+  with the comma–pullback comparisons to give inverse maps for
+  comma restriction across two groupoid bases, with their triangles
+  over the test object.
   `Core/SectionConeEvaluationPath.v` compares the lifts of two section
   cones with the same test map when their evaluations and triangles
   agree by compatible paths.

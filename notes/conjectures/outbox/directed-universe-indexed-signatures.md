@@ -134,6 +134,11 @@ base, original family and test object terminal. Change base to a
 directed interval, with the test map selecting its terminal vertex.
 The restricted comma is the slice at that vertex, which is again a
 directed interval, while the original comma is terminal.
+The [comparison through pullbacks](../../../rocq/Core/CommaConsecutiveRestriction.v)
+supplies an ordinary inverse pair when both bases are groupoids, with
+a triangle over the test object for each direction. Its comparison
+with the direct cone maps and the projected laws of the two composite
+round trips remain to be checked.
 
 [Pullbacks of groupoids](../../../rocq/Core/GroupoidPullbackData.v)
 carry ordinary groupoid data. The proof first extends the two

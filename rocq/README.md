@@ -23,8 +23,7 @@ In a container without Rocq, `sh rocq/setup.sh` installs it, and `. rocq/env.sh`
 puts it on `PATH`.
 
 The S139 universe port starts with the literal mere-closure proposal and its
-closed declaration order. The current files provide the ordinary typed data
-that a declaration checker will use. See the [universe proposal](../notes/conjectures/outbox/directed-universe-mere-closure.md)
+closed declaration order. The development is on `rocq/directed-universes`. See the [universe proposal](../notes/conjectures/outbox/directed-universe-mere-closure.md)
 and the [hierarchy](../notes/conjectures/outbox/directed-universe-hierarchy.md).
 
 - `Core/UniverseRepresentations.v` gives the generating-family entries and
@@ -47,6 +46,11 @@ and the [hierarchy](../notes/conjectures/outbox/directed-universe-hierarchy.md).
   and the two fill operations. The checker is sound and accepts every
   derivable generation given enough fuel. Later declarations preserve
   earlier rows and their typings.
+- `Core/UniverseClosureChecking.v` checks a mixed list of generations and
+  literal closure declarations. It checks the closed diagram and reads
+  external object slots from each presentation, then checks both image
+  fields before committing the declaration. The soundness theorem records
+  the typing of all those premises and of the admitted fields.
 - `Core/RelativeImage.v` constructs the relative image as an ordinary
   based first structure. `Core/UniverseImageSignature.v` checks the factor
   and diagonal comparisons against the generated projection. The examples
@@ -65,10 +69,10 @@ and the [hierarchy](../notes/conjectures/outbox/directed-universe-hierarchy.md).
   in the relative image signature. The ordinary first-signature checker
   accepts the diagonal entry and selects that action and comparison.
 
-The fill and membership code use the ordinary relative image. Admission
-of mere-closure declarations remains open. The checker still needs to read
-the fixed object positions to check external membership witnesses. Unique classification and the oriented
-universe belong to the subsequent derived development.
+The fill and membership code use the ordinary relative image. The universe
+checker uses the same fuel interface as the ordinary checker. Unique
+classification and the oriented universe belong to the subsequent derived
+development.
 
 `TypingWith.v` defines syntax-directed judgments relative to a signature and
 a Boolean coherence side condition. `CheckWith.v` proves soundness and

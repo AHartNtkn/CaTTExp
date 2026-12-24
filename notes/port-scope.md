@@ -22,6 +22,12 @@ The formalization is in Rocq, in `rocq/`. The Agda development was archived in `
 
 A full build takes 28 seconds on four cores. `rocq/README.md` has the commands, and `rocq/setup.sh` installs Rocq in a container that lacks it. A reviewer of Rocq work installs it and builds, and does not rely on the author's build.
 
+The [S139 branch](../rocq/README.md) checks ordered generation and literal
+mere closure in the ordinary Core table with closed declared entries. The
+two generic fibre premises retain ordinary typing and carry explicit
+membership data at their external object inputs. Semantic soundness,
+canonicity, and the derived universe theory remain separate from this port.
+
 ## Plan
 
 The design of the kernel with formers is [rocq-kernel-design.md](rocq-kernel-design.md): every former is a closed head described by one record, with one term syntax, one typing judgment and one checker. The steps depend on each other as listed.

@@ -220,6 +220,7 @@ Core/PullbackCones.v
 Core/PullbackReconstruction.v
 Core/PullbackMonic.v
 Core/PullbackMonicMaps.v
+Core/PullbackMapsFromCones.v
 Core/UniverseImageRestriction.v
 Core/ExtensionSections.v
 Core/ExtensionSectionMaps.v

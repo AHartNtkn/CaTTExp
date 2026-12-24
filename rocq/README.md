@@ -102,6 +102,9 @@ and the [hierarchy](../notes/conjectures/outbox/directed-universe-hierarchy.md).
   derive the two round trips over a groupoid. Their equivalence in
   `Core/CommaPullbackEquivalence.v` compares its underlying arrow with
   the ordinary map from the comma to the pullback.
+  `Core/PullbackMapsFromCones.v` compares maps into an ordinary
+  pullback from compatible reconstructed cones and proves that the
+  comparison projects to the supplied path over the base.
   `Core/UniverseProgramRelabel.v` proves that inserting
   field blocks preserves declared field lookup under renumbering, that
   renumbering commutes with local substitution, and that references

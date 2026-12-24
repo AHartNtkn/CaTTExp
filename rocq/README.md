@@ -282,6 +282,11 @@ and the [hierarchy](../notes/conjectures/outbox/directed-universe-hierarchy.md).
   between their test triangles. `Core/CommaPullbackFamilyRoundTrips.v`
   compares the displayed
   round-trip paths with those using the usual projection triangles.
+  `Core/SectionExtensionActionArrow.v` derives the action on the comma
+  arrow from the test label and both leg comparisons.
+  `Core/SectionActionPullbackComparison.v` identifies the converted
+  action with its ordinary pullback lift and computes both projected
+  paths.
   `Core/MixedSquareMark.v` types the ordinary mixed square of a binary
   multimap. It derives the path and arrow reading from the inverse data
   and derives inverse data from the path and reading. It transports the

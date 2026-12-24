@@ -140,6 +140,14 @@ to paths of its evaluations by induction. Constructing the refinement
 and the first realization of a choice still requires the indexed
 interpretation.
 
+[The section action preserves the comma arrow](../../../rocq/Core/SectionExtensionActionArrow.v)
+with the specified label and leg comparisons. Over a groupoid, its
+[converted path gives a compatible pullback cone](../../../rocq/Core/SectionActionPullbackCone.v).
+The [pullback lift comparison](../../../rocq/Core/SectionActionPullbackComparison.v)
+computes the projected path on both legs. Precomposition naturality of
+the dependent-product evaluation still requires the comparison with
+changing its test domain.
+
 The argument above remains at paper level. The independent reading against
 the Rocq table identified three places where the proposed derivations need
 additional work.

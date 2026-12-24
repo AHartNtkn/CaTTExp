@@ -253,6 +253,14 @@ Core/SectionConeProjection.v
 Core/SectionMonicCones.v
 Core/SectionExtensionAction.v
 Core/SectionExtensionActionTest.v
+Core/SectionExtensionActionLabel.v
+Core/SectionExtensionActionLabelIdentity.v
+Core/ArrowWhiskerIdentity.v
+Core/SectionExtensionActionTransport.v
+Core/SectionExtensionActionArrow.v
+Core/SectionActionPathNormalization.v
+Core/SectionActionPullbackCone.v
+Core/SectionActionPullbackComparison.v
 Core/ActionUnitTriangles.v
 Core/SectionTriangleReading.v
 Core/SectionTriangleTransportCancellation.v

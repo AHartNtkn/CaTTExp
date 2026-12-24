@@ -39,9 +39,14 @@ and the [hierarchy](../notes/conjectures/outbox/directed-universe-hierarchy.md).
   proves that the complete generating data form a typed substitution.
   `Core/StructuresGenerated.v` supplies that theorem for ordinary first
   and last signatures, including based first signatures.
-- `Core/UniverseRepresentationUnit.v` proves that the ordinary last unit
-  compares a test morphism with the canonical lift in a well-formed
-  test-morphism context, and that the comparison specializes by substitution.
+- `Core/UniverseRepresentationUnit.v` proves formation of the generic
+  test-morphism context and types the ordinary last unit comparing a test
+  morphism with the canonical lift. The comparison specializes along any
+  typed substitution. The formation proof uses the prefix derivations
+  certified by `Core/ContextCheckCache.v`.
+  `Core/UniverseRepresentationArguments.v` types the full canonical lift
+  substitution, including all operation and cell entries, and specializes
+  it at any representation test cone.
 - `Core/UniverseClosure.v` gives the diagram with its fibration data, the
   two generic fibres, and their specialization at a closed diagram.
 - `Core/UniverseMembership.v` gives membership as inverse data for the

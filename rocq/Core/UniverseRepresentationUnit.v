@@ -1,12 +1,11 @@
 (* The ordinary last unit compares a representation morphism with the
-   canonical lift. The typing proof works in a well-formed context of
-   test morphisms and transports along any substitution into it. *)
-(* The ordinary last operations for the representation groupoid (S139). *)
+   canonical lift. The comparison transports along any typed substitution
+   into the generic test-morphism context. *)
 From Stdlib Require Import Lists.List.
 From CaTTExp Require Import Core.Syntax Core.Typing Core.Subst Core.Brep
   Core.StructureNames Core.Structures Core.Kernel Core.FibData Core.Contract
   Core.UniverseEquivalences Core.UniverseRepresentationLift Core.Variables
-  Core.StructuresGrpd Core.Telescope.
+  Core.StructuresGrpd Core.Telescope Core.ContextCheckCache.
 From CaTTExp Require Core.Fill.
 Import ListNotations.
 
@@ -32,6 +31,20 @@ Definition representation_comparison : Tm K :=
 Local Abbreviation U := representation_test_context.
 Local Abbreviation B := (hom W R).
 Local Abbreviation diagonal := (eqv B lift lift).
+
+Local Lemma representation_test_context_prefix :
+  ok_ctx K Fill.base (Brep.take 23 U).
+Proof. change (ok_ctx K Fill.base E). exact representation_signature_ok. Qed.
+
+(* Each morphism entry is checked over the available prefix. The soundness
+   proof reuses the derivations of those prefixes when checking premises. *)
+Lemma representation_test_context_ok : ok_ctx K Fill.base U.
+Proof.
+  rewrite <- (Telescope.take_all 40 U) at 1 by reflexivity.
+  do 17 (eapply (check_ctx_entry_sound Fill.base 16);
+    [|first [native_compute; reflexivity | vm_compute; reflexivity]]).
+  exact representation_test_context_prefix.
+Qed.
 
 Lemma representation_comparison_row :
   term_rows K Fill.base (st (mk_st s_unit false 6 0))
@@ -83,9 +96,10 @@ Proof.
   exact (snd (checks_sound K Fill.base 60 _ _ _ checked)).
 Qed.
 
-Lemma representation_reflexivity_in_test (formed : ok_ctx K Fill.base U) :
+Lemma representation_reflexivity_in_test :
   ok_tm K Fill.base U (refl_ cell B lift) diagonal.
 Proof.
+  pose proof representation_test_context_ok as formed.
   pose proof (typed_type K Fill.base _ _ _ formed representation_lift_in_test) as hom_typed.
   inversion hom_typed as [|? ? ? ? ? _ left right| |]; subst.
   assert (args : ok_sub K Fill.base U (subs [W; R; lift]) (ctx_of [star; star; ob 0 1])).
@@ -95,9 +109,10 @@ Proof.
   exact (tm_subst K Fill.base _ _ _ args eq_refl _ _ generic_arrow_reflexivity).
 Qed.
 
-Theorem representation_unit_from_test (formed : ok_ctx K Fill.base U) :
+Theorem representation_unit_from_test :
   ok_tm K Fill.base U representation_comparison representation_lift_comparison.
 Proof.
+  pose proof representation_test_context_ok as formed.
   pose proof (typed_type K Fill.base _ _ _ formed representation_lift_in_test) as hom_typed.
   assert (comparison_ty : ok_ty K Fill.base U representation_lift_comparison).
   { apply ok_eqv; [exact hom_typed|exact representation_lift_in_test|].
@@ -123,18 +138,18 @@ Proof.
         now rewrite (proj1 (subst_ids _)) in weakened.
     + constructor; [constructor; exact representation_signature_ok|constructor].
   - constructor; [exact input|].
-    rewrite (proj1 (subst_ids _)). exact (representation_reflexivity_in_test formed).
+    rewrite (proj1 (subst_ids _)). exact representation_reflexivity_in_test.
 Qed.
 
 Theorem representation_comparison_at D s :
-  ok_ctx K Fill.base U ->
   ok_sub K Fill.base D s U ->
   ok_tm K Fill.base D (subst_tm representation_comparison s)
     (subst_ty representation_lift_comparison s).
 Proof.
-  intros formed morphism.
-  exact (tm_subst K Fill.base _ _ _ morphism (ctx_scope K Fill.base _ formed)
-    _ _ (representation_unit_from_test formed)).
+  intros morphism.
+  exact (tm_subst K Fill.base _ _ _ morphism
+    (ctx_scope K Fill.base _ representation_test_context_ok) _ _ representation_unit_from_test).
 Qed.
 
+Print Assumptions representation_test_context_ok.
 Print Assumptions representation_comparison_at.

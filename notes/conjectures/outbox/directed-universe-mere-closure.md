@@ -132,6 +132,10 @@ slot. Covariant targets allowed in a based first prefix are read through
 their open places. The forming substitution is scoped before opening the
 new binders. The program checker has an equivalent fuel-free judgment
 using these occurrences and ordinary typing of its premises and fields.
+The [representation unit](../../../rocq/Core/UniverseRepresentationUnit.v)
+has a typed morphism context and comparison in the ordinary table. The
+[canonical lift substitution](../../../rocq/Core/UniverseRepresentationArguments.v)
+is typed at every entry.
 
 These results concern literal declarations. The [dependent interpretation](directed-universe-dependent.md#rocq-prerequisites-from-the-independent-reading)
 and [membership descent along covers](directed-universe-local-descent.md)

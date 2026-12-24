@@ -262,6 +262,15 @@ Core/RelativeImageReverseCone.v
 Core/RelativeImageReverse.v
 Core/MonicComparisonEquivalence.v
 Core/RelativeImageChangeOfBase.v
+Core/LoopNaturality.v
+Core/LoopRecursors.v
+Core/LoopTransport.v
+Core/PostcompositionArrowPath.v
+Core/MonicLoopReflection.v
+Core/ArrowTransportLaws.v
+Core/ArrowTransportPostcomposition.v
+Core/MonicGroupoid.v
+Core/RelativeImageOverGroupoid.v
 Core/BinaryProductMaps.v
 Core/GroupoidRetract.v
 Core/FreeGroupoidMaps.v

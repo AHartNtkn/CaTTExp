@@ -26,7 +26,8 @@ a declarative specification, and Rocq proves both directions of its
 correctness. The representation morphism context and the relative image
 conclusion have structural typing proofs. Covers pull back over a
 groupoid, monic maps pull back and compose, and the relative image
-comparison has inverse maps when the original image has groupoid data.
+comparison has inverse maps over a groupoid base. A monic map into a
+groupoid gives both groupoid witnesses on its source.
 The general inheritance of those data, descent for actual representation
 projections, and dependent local-presentation elimination are still open
 in Rocq. [Rocq formalization status](../rocq/README.md)

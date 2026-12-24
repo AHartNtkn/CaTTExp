@@ -144,9 +144,9 @@ These results concern literal declarations. The
 [base-change proof](../../../rocq/Core/CoverBaseChange.v) derives
 stability of covers over a groupoid by the ordinary last section
 structure. The
-[relative image comparison](../../../rocq/Core/RelativeImageChangeOfBase.v)
-has both inverse laws over the new base given groupoid data on the
-original image. The target of this comparison is the pullback of that
+[relative image comparison](../../../rocq/Core/RelativeImageOverGroupoid.v)
+has both inverse laws over the new base when the original base is a
+groupoid. Its monic projection supplies the groupoid data on the image. The target of this comparison is the pullback of that
 image. The comparison with the completed family's representation
 object remains a paper result.
 

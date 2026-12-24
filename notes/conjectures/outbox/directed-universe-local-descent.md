@@ -135,10 +135,10 @@ relative images uses [stability of covers under base change over a
 groupoid](../../../rocq/Core/CoverBaseChange.v). With groupoid data on the original relative image, the
 [reverse comparison](../../../rocq/Core/RelativeImageReverse.v) applies
 this to the original image unit.
-[Image change of base](../../../rocq/Core/RelativeImageChangeOfBase.v)
+[Image change of base](../../../rocq/Core/RelativeImageOverGroupoid.v)
 then gives inverse maps and the prescribed paths over the new base.
-The groupoid data on the original image still need a Rocq derivation
-from monicity over a groupoid. The
+[Monicity over a groupoid](../../../rocq/Core/MonicGroupoid.v)
+supplies the two groupoid witnesses of the original image. The
 [relative image unit covers](../../../rocq/Core/RelativeImageCover.v),
 as required for that argument. A [finite tower of already realized
 covering refinements](../../../rocq/Core/CoverTelescope.v) has a typed

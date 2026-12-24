@@ -1989,6 +1989,59 @@ Proof.
    (rewrite (map_comp_ty q E (ids (len E)) t (bang q E) (bang q E) (bang q E) (bang q E)); [unfold bang; now rewrite map_ids, map_len|exact sg|exact sc|now intros|
      subst B; repeat split; auto; try lia; discriminate|now intros])).
 Qed.
+Lemma map_app_ctx G D : mC (app_ctx G D) = app_ctx (mC G) (mC D).
+Proof.
+  induction D as [|D IH A]; [reflexivity|].
+  cbn [app_ctx]. now rewrite !m_ext, IH.
+Qed.
+
+Lemma take_app_ctx_prefix (G D : Ctx K) : Brep.take (len G) (app_ctx G D) = G.
+Proof.
+  assert (long : forall H, Brep.take (len G) H = G -> len G <= len H ->
+    Brep.take (len G) (app_ctx H D) = G).
+  { induction D as [|D IH A]; intros H take below; [exact take|].
+    assert (len G <= len (app_ctx H D)) by (rewrite len_app; lia).
+    cbn [app_ctx Brep.take].
+    destruct (Nat.leb_spec (len (extend (app_ctx H D) A)) (len G)); [cbn [len] in *; lia|].
+    now apply IH. }
+  apply long; [apply take_all; reflexivity|reflexivity].
+Qed.
+
+Lemma map_first_suffix q G D : first_suffix st same mm q G D = true ->
+  first_suffix st same mm q (mC G) (mC D) = true.
+Proof.
+  unfold first_suffix. rewrite !map_len, <- map_app_ctx, !forallb_forall.
+  intros h j jD. specialize (h j jD). rewrite lookup_map.
+  destruct (lookup (app_ctx G D) j) as [A|] eqn:found; [|discriminate].
+  cbn [option_map]. now apply map_entry_ok.
+Qed.
+
+Lemma based_signature_parts first q E0 (t : Sub K) D E :
+  based_signature st cell same mm first q E0 t D = Some E -> ctx_in E = true ->
+  any_signature st same mm true q E = true /\
+  based_signature st cell same mm first q (mC E0) (mS t) (mC D) = Some (mC E).
+Proof.
+  intros h sc. unfold based_signature in h |- *.
+  set (G := based st cell same mm q E0 t) in *.
+  destruct (first && (Nat.leb q (len E0) && base_ok q E0 t && any_signature st same mm false q (app_ctx G D) && first_suffix st same mm q G D)) eqn:guard;
+    [injection h as <-|discriminate].
+  rewrite !andb_true_iff in guard. destruct guard as [f [[[bound bo] sgf] suffix]].
+  pose proof (any_ext_true _ _ sgf) as sg. split; [exact sg|].
+  pose proof (proj1 (Nat.leb_le _ _) bound) as qE0.
+  assert (extends : len E0 <= len G) by (unfold G, based; rewrite fold_ctx_len; lia).
+  assert (any_signature st same mm true q G = true /\ ctx_in G = true) as [sgG scG].
+  { pose proof (take_app_ctx_prefix G D) as prefix.
+    rewrite <- prefix.
+    split; [apply any_signature_take; [exact sg|exact sc|rewrite len_app; lia]|now apply ctx_in_take]. }
+  assert (any_signature st same mm true q E0 = true /\ ctx_in E0 = true) as [sg0 sc0].
+  { pose proof (take_fold (bang_entry st cell same mm q E0 t) (seq q (len E0 - q)) E0) as tk.
+    fold G in tk.
+    rewrite <- tk. split; [apply any_signature_take; auto; lia|now apply ctx_in_take]. }
+  rewrite f, map_len, bound, (map_base_ok _ _ _ bo), <- (map_based _ _ _ sg0 sc0).
+  fold G. rewrite (map_first_suffix _ _ _ suffix), <- map_app_ctx.
+  now rewrite (map_any_signature_x _ _ _ sgf).
+Qed.
+
 Definition sig_ctx (ix : Data K) : option (Ctx K) := match ix with d_ctx E _ _ => Some E | _ => None end.
 Lemma structure_parts first q ix E : structure_sig st cell same mm first q ix = Some E -> ctx_in E = true ->
   any_signature st same mm true q E = true /\ structure_sig st cell same mm first q (map_data m ix) = Some (mC E).
@@ -1998,16 +2051,16 @@ Proof.
   - cbn [structure_sig] in h |- *. destruct (signature st same mm first q E0) eqn:sg; [|discriminate]. injection h as <-.
     split; [exact (signature_any _ _ _ sg)|]. change (map_data m (d_ctx E0 [] d_nil)) with (d_ctx (mC E0) [] d_nil). cbn [structure_sig].
     now rewrite (map_signature _ _ _ sg).
-  - destruct d; try discriminate. cbn [structure_sig] in h |- *.
-    destruct (first && (base_ok q E0 t && any_signature st same mm false q (based st cell same mm q E0 t))) eqn:g; [|discriminate]. injection h as <-.
-    rewrite !andb_true_iff in g. destruct g as [f [bo sgf]]. pose proof (any_ext_true _ _ sgf) as sg. split; [exact sg|].
-    assert (any_signature st same mm true q E0 = true /\ ctx_in E0 = true) as [sg0 sc0].
-    { pose proof (take_fold (bang_entry st cell same mm q E0 t) (seq q (len E0 - q)) E0) as tk. fold (based st cell same mm q E0 t) in tk.
-      pose proof (any_len _ _ sg) as lB. unfold based in lB. rewrite fold_ctx_len, length_seq in lB.
-      assert (len (based st cell same mm q E0 t) = len E0 + (len E0 - q)) as lb by (unfold based; now rewrite fold_ctx_len, length_seq).
-      rewrite <- tk. split; [apply any_signature_take; auto; lia|now apply ctx_in_take]. }
-    change (map_data m (d_ctx E0 [] (d_sub t d_nil))) with (d_ctx (mC E0) [] (d_sub (mS t) d_nil)). cbn [structure_sig].
-    rewrite f, (map_base_ok _ _ _ bo), <- (map_based _ _ _ sg0 sc0), (map_any_signature_x _ _ _ sgf). cbn [andb]. now rewrite map_based.
+  - destruct d as [|D labels rest| | |]; try discriminate.
+    + change (based_signature st cell same mm first q E0 t empty = Some E) in h.
+      change (any_signature st same mm true q E = true /\
+        based_signature st cell same mm first q (mC E0) (mS t) empty = Some (mC E)).
+      exact (based_signature_parts _ _ _ _ _ _ h sc).
+    + destruct labels, rest; try discriminate.
+      change (based_signature st cell same mm first q E0 t D = Some E) in h.
+      change (any_signature st same mm true q E = true /\
+        based_signature st cell same mm first q (mC E0) (mS t) (mC D) = Some (mC E)).
+      exact (based_signature_parts _ _ _ _ _ _ h sc).
 Qed.
 
 (* The formers of the structure at the same index *)
@@ -2115,7 +2168,11 @@ End AtIndex.
 
 (* (unit) and (unit-β) *)
 Lemma map_unit_parts rest base rest' : unit_parts rest = (base, rest') -> unit_parts (map_data m rest) = (map_data m base, map_data m rest').
-Proof. destruct rest as [|? ? ?|C' d|? ?|t d]; cbn [unit_parts]; intros [= <- <-]; reflexivity. Qed.
+Proof.
+  destruct rest as [|? ? ?|C' d|? ?|t d]; try (intros [= <- <-]; reflexivity).
+  destruct d as [|D labels tail| | |]; try (intros [= <- <-]; reflexivity).
+  destruct labels, tail; intros [= <- <-]; reflexivity.
+Qed.
 Lemma unit_natural kind first q i ix r : kind = s_unit \/ kind = s_unit_beta ->
   st_rows st cell same mm (mk_st kind first q i) ix = Some r -> (forall D, In (is_ctx D) (premises r) -> ctx_in D = true) ->
   st_rows st cell same mm (mk_st kind first q i) (map_data m ix) = Some (map_row m r).

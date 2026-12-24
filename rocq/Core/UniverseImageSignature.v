@@ -1,7 +1,5 @@
-(* The relative image signature from the kernel sheet. This file checks the
-   underlying telescope while the based first-signature elaboration is
-   being extended. Its source for the diagonal law depends on a carrier
-   and its projection to the base. *)
+(* The relative image signature from the kernel sheet. The source of the
+   diagonal law depends on the generated projection to the base. *)
 From Stdlib Require Import Lists.List.
 From CaTTExp Require Import Core.Syntax Core.Typing Core.Brep Core.Kernel
   Core.Structures Core.Desc Core.FibData Core.Equations Core.PullbackShape Core.Cells.
@@ -35,16 +33,73 @@ Example image_based_prefix_read :
     Some image_based_prefix.
 Proof. reflexivity. Qed.
 
-Definition image_signature : Ctx K :=
+Definition image_entries : Ctx K :=
   let pair_maps := hom image_pairs M in
   let projected_join := post_ cell
     (eqn image_pairs M first_projection second_projection (v 7))
     (mp M H p) in
-  fold_left extend
-    [ob 0 3; eqv (hom G H) (comp G M eta H p) a;
+  ctx_of [ob 0 3; eqv (hom G H) (comp G M eta H p) a;
      eqv pair_maps first_projection second_projection;
-     eqv (eq_ty projected_join) (pf projected_join) (p_cell st M H p M p)]
-    image_based_prefix.
+     eqv (eq_ty projected_join) (pf projected_join) (p_cell st M H p M p)].
+
+Definition image_signature : Ctx K := app_ctx image_based_prefix image_entries.
+
+(* Exercise ordinary appended entries on the same based carrier. The
+   projection comparisons of the full image telescope still need their
+   own check before the whole signature can be admitted. *)
+Definition based_entry_suffix : Ctx K :=
+  ctx_of [ob 0 3; eqv (hom image_pairs M) first_projection second_projection].
+
+Definition based_entry_index : Data K :=
+  d_ctx image_carrier_context [] (d_sub image_base_substitution (d_ctx based_entry_suffix [] d_nil)).
+
+Definition based_entry_signature : Ctx K := app_ctx image_based_prefix based_entry_suffix.
+
+Example based_entries_read :
+  structure_sig st cell bare_same (@multimap Empty_set) true 3 based_entry_index =
+    Some based_entry_signature.
+Proof. reflexivity. Qed.
+
+Example based_entries_refused_as_last :
+  structure_sig st cell bare_same (@multimap Empty_set) false 3 based_entry_index = None.
+Proof. reflexivity. Qed.
+
+Example unrelated_base_map_refused :
+  let D := ctx_of [ob 3 1] in
+  let ix := d_ctx image_carrier_context [] (d_sub image_base_substitution (d_ctx D [] d_nil)) in
+  structure_sig st cell bare_same (@multimap Empty_set) true 3 ix = None.
+Proof. reflexivity. Qed.
+
+Example based_entries_with_parameters_in_suffix_refused :
+  let t := subs [G; H; a; M] in
+  let ix := d_ctx image_carrier_context [] (d_sub t (d_ctx based_entry_suffix [] d_nil)) in
+  structure_sig st cell bare_same (@multimap Empty_set) true 5 ix = None.
+Proof. reflexivity. Qed.
+
+Local Definition based_carrier : Tm K :=
+  at_head st s_form true 3 3 based_entry_index (ids 3).
+Local Definition based_entry_lift : Tm K :=
+  at_head st s_lift true 3 3 based_entry_index (ids 7).
+
+Example based_entry_factor_checked :
+  checks K bare_kernel 60 (Brep.take 3 based_entry_signature)
+    (at_head st s_gen true 3 5 based_entry_index (ids 3)) (hom G based_carrier) = true.
+Proof. vm_compute. reflexivity. Qed.
+
+Example based_entry_lift_over_base_checked :
+  let projection := at_head st s_gen true 3 4 based_entry_index (ids 3) in
+  checks K bare_kernel 60 based_entry_signature
+    (usual_lift_cell st cell bare_same (@multimap Empty_set) true 3 4 based_entry_index)
+    (eqv (hom based_carrier H) projection (comp based_carrier M based_entry_lift H p)) = true.
+Proof. vm_compute. reflexivity. Qed.
+
+Example based_entry_lift_on_generator_checked :
+  checks K bare_kernel 60 (Brep.take 3 based_entry_signature)
+    (usual_unit st cell bare_same (@multimap Empty_set) true 3 3 based_entry_index)
+    (eqv (hom based_carrier based_carrier)
+      (subst_tm based_entry_lift (gen_sub st true 3 based_entry_index based_entry_signature))
+      (unit_ star based_carrier)) = true.
+Proof. vm_compute. reflexivity. Qed.
 
 Lemma image_signature_ok : ok_ctx K bare_kernel image_signature.
 Proof.

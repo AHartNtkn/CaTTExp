@@ -1754,12 +1754,35 @@ Definition base_ok q (E : Ctx K) (t : Sub K) : bool :=
   Nat.eqb (sub_len t) (len E) &&
   (forallb (fun j => match sub_lookup t j with var k => Nat.eqb j k | _ => false end) (seq 0 q) &&
    forallb (fun j => negb (uses_from q (sub_lookup t j))) (seq q (len E - q))).
+(* Entries in D use the variables of G followed by earlier entries of D. *)
+Fixpoint app_ctx (G D : Ctx K) : Ctx K :=
+  match D with empty => G | extend D A => extend (app_ctx G D) A end.
+
+Lemma len_app (G D : Ctx K) : len (app_ctx G D) = len G + len D.
+Proof. induction D as [|D IH A]; cbn; lia. Qed.
+
+(* The generated prefix provides the maps to the base. The appended
+   entries here are ordinary first entries. In particular appending an
+   operation cannot supply an unrelated map into a fixed object. *)
+Definition first_suffix q (G D : Ctx K) : bool :=
+  let E := app_ctx G D in
+  forallb (fun j => match lookup E j with
+    | Some A => entry_ok true q E A
+    | None => false
+    end) (seq (len G) (len D)).
+
+Definition based_signature first q (E : Ctx K) (t : Sub K) (D : Ctx K) : option (Ctx K) :=
+  let G := based q E t in
+  let F := app_ctx G D in
+  if first && (Nat.leb q (len E) && base_ok q E t && any_signature false q F && first_suffix q G D)
+  then Some F else None.
+
 (* The signature that the rows of a first or last structure read, if the index is one *)
 Definition structure_sig first q (ix : Data K) : option (Ctx K) :=
   match ix with
   | d_ctx E [] d_nil => if signature first q E then Some E else None
-  | d_ctx E [] (d_sub t d_nil) =>
-      if first && (base_ok q E t && any_signature false q (based q E t)) then Some (based q E t) else None
+  | d_ctx E [] (d_sub t d_nil) => based_signature first q E t empty
+  | d_ctx E [] (d_sub t (d_ctx D [] d_nil)) => based_signature first q E t D
   | _ => None
   end.
 
@@ -1767,9 +1790,17 @@ Definition structure_sig first q (ix : Data K) : option (Ctx K) :=
    and a generic morphism h : υ → τ (first) or τ → υ (last), with h at level n + (k − q):
      (unit)     p : C[[τ]]  ⟹  p⦃h⦄ : C          (unit-β)  p⦃[τ]⦄ ≡ p
    C is any type over that context, displayed: `d_ctx E [] (d_ty C d_nil)`, or with a base
-   `d_ctx E [] (d_sub t (d_ty C d_nil))`, and in both cases with a frame before C. *)
+   `d_ctx E [] (d_sub t (d_ty C d_nil))`, and in both cases with a frame before C.
+   A based signature can display the entries D after its generated projection.
+   In a unit index D precedes the motive or its frame. The frame of a
+   based signature with no D displays its substitution immediately. *)
 Definition unit_parts (rest : Data K) : Data K * Data K :=
-  match rest with d_sub t rest => (d_sub t d_nil, rest) | _ => (d_nil, rest) end.
+  match rest with
+  | d_sub t (d_ctx D [] (d_ty C r)) => (d_sub t (d_ctx D [] d_nil), d_ty C r)
+  | d_sub t (d_ctx D [] (d_ctx G ls r)) => (d_sub t (d_ctx D [] d_nil), d_ctx G ls r)
+  | d_sub t r => (d_sub t d_nil, r)
+  | _ => (d_nil, rest)
+  end.
 Definition uh (E : Ctx K) q k : Tm K := var (len E + (k - q)).
 Definition ucx first q (sx : Data K) (E : Ctx K) : Ctx K :=
   let gs := gen_sub first q sx E in let n := len E in
@@ -1892,7 +1923,12 @@ Definition usual_unit first q i (sx : Data K) : Tm K :=
       let U := at_head st s_form first q i sx (ids q) in
       let AU := if first then arr star U (var i) else arr star (var i) U in
       let C := eqv AU (at_head st s_lift first q i sx (ids n)) (uh E q i) in
-      let ix := d_ctx E0 [] (match base with d_sub t _ => d_sub t (d_ty C d_nil) | _ => d_ty C d_nil end) in
+      let motive := d_ty C d_nil in
+      let ix := d_ctx E0 [] (match base with
+        | d_sub t (d_ctx D [] d_nil) => d_sub t (d_ctx D [] motive)
+        | d_sub t _ => d_sub t motive
+        | _ => motive
+        end) in
       let one_k k := match lookup E k with Some star => one (at_head st s_form first q k sx (ids q)) | _ => subst_tm (one_at q E k) gs end in
       let args := fold_left (fun s k => sub_extend s (one_k k)) (seq q (n - q)) gs in
       let lu := at_head st s_lift first q i sx gs in

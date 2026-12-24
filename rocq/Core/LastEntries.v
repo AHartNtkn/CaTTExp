@@ -134,8 +134,6 @@ Proof. induction E as [|E IH B]; [reflexivity|]. intros h. cbn [Brep.take]. dest
   rewrite IH by exact h. cbn in *. destruct (Nat.eqb_spec j (len E)); [lia|reflexivity]. Qed.
 Lemma lookup_lt (E : Ctx K) j A : lookup E j = Some A -> j < len E.
 Proof. induction E as [|E IH B]; [discriminate|]. cbn. destruct (Nat.eqb_spec j (len E)); [lia|]. intros l. specialize (IH l). lia. Qed.
-Lemma len_app (G D : Ctx K) : len (app_ctx G D) = len G + len D.
-Proof. induction D as [|D IH B]; cbn; lia. Qed.
 Lemma lookup_app (G D : Ctx K) j : j < len G -> lookup (app_ctx G D) j = lookup G j.
 Proof. induction D as [|D IH B]; [reflexivity|]. intros h. cbn [app_ctx lookup]. rewrite len_app.
   destruct (Nat.eqb_spec j (len G + len D)); [lia|]. now apply IH. Qed.
@@ -143,13 +141,17 @@ Proof. induction D as [|D IH B]; [reflexivity|]. intros h. cbn [app_ctx lookup].
    nothing after it, or with a type C, possibly over a frame, after it at (unit) and (unit-β). (nat) and (nat-β)
    have no last rows, and a base is only for a first signature. *)
 Lemma sig_last q iy (E : Ctx K) : structure_sig st cell eqK mm false q iy = Some E -> iy = d_ctx E [] d_nil /\ signature st eqK mm false q E = true.
-Proof. unfold structure_sig. intros T.
+Proof. unfold structure_sig, based_signature. intros T.
   repeat match type of T with match ?x with _ => _ end = _ => destruct x eqn:?; try discriminate T end; try discriminate.
   all: try (injection T as <-; auto). Qed.
 Definition shown kd (rest : Data K) := rest = d_nil \/ ((kd = s_unit \/ kd = s_unit_beta) /\ exists C : Ty K, rest = d_ty C d_nil \/ exists G g, rest = d_ctx G [] (d_sub g (d_ty C d_nil))).
 Lemma framed_shape q (E : Ctx K) rest C fr : unit_parts rest = (d_nil, C) -> framed q E C = Some fr ->
   exists C : Ty K, rest = d_ty C d_nil \/ exists G g, rest = d_ctx G [] (d_sub g (d_ty C d_nil)).
-Proof. intros u f. assert (rest = C) as -> by (destruct rest; cbn in u; congruence).
+Proof.
+  intros u f. assert (rest = C) as ->.
+  { destruct rest as [|? ? ?|? ?|? ?|t d]; try (injection u; auto).
+    destruct d as [|D labels tail| | |]; try discriminate u.
+    destruct labels, tail; discriminate u. }
   unfold framed in f. repeat match type of f with match ?x with _ => _ end = _ => destruct x; try discriminate f end; eauto. Qed.
 Lemma st_last q i kd iy r : st_rows st cell eqK mm (mk_st kd false q i) iy = Some r ->
   exists E rest, iy = d_ctx E [] rest /\ signature st eqK mm false q E = true /\ shown kd rest.

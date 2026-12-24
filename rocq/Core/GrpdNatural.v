@@ -461,8 +461,6 @@ Proof.
   revert Bs. induction As as [|A As IH]; intros [|B Bs]; cbn; try discriminate; [reflexivity|]. rewrite andb_true_iff. intros [e es].
   rewrite (proj1 (eqb_sound H (same_head eq_name) (same_head_sound eq_name eq_sound)) A B e), (IH Bs es). reflexivity.
 Qed.
-Lemma map_app_ctx G D : map_ctx m (app_ctx G D) = app_ctx (map_ctx m G) (map_ctx m D).
-Proof. induction D as [|D IH A]; [reflexivity|]. change (extend (map_ctx m (app_ctx G D)) (map_ty m A) = extend (app_ctx (map_ctx m G) (map_ctx m D)) (map_ty m A)). now rewrite IH. Qed.
 Lemma map_datum_at first q E0 E l : datum_at structure rule (same_head eq_name) first q E0 E l = true ->
   datum_at structure rule (same_head eq_name) first q (map_ctx m E0) (map_ctx m E) l = true.
 Proof.

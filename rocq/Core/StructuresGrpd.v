@@ -80,7 +80,6 @@ Definition datum_at first q (E0 E : Ctx K) (l : nat) : bool :=
    the signature is E := E₀ ++ D. Nothing is found by shape: a plain index d_ctx E [] rest
    has no data, whatever its last entries are, and each pair of D is checked at its
    place. *)
-Fixpoint app_ctx (G D : Ctx K) : Ctx K := match D with empty => G | extend D A => extend (app_ctx G D) A end.
 Definition data_ok first q (E0 D : Ctx K) : bool :=
   let n0 := len E0 in let m := len D in
   Nat.ltb 0 m && (Nat.even m && (signature st eqK mm first q E0 &&

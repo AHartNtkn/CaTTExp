@@ -150,9 +150,11 @@ evaluations with a compatible comparison of their triangles induces a
 [Monic section legs](../../../rocq/Core/SectionMonicCones.v)
 supply this compatibility for any two cones over the same test map.
 Their lift comparison has the prescribed path over the base given by
-the two lift triangles. Monicity of the section projection also
-requires identifying each original map with its evaluated lift, with
-the path over the base prescribed by its test triangle. The
+the two lift triangles. Monicity of the section projection uses the [reconstruction of an arbitrary map](../../../rocq/Core/SectionConeReconstruction.v)
+from its evaluated lift. The [projected unit law](../../../rocq/Core/SectionReconstructionProjection.v)
+computes both paths over the base for a full section cone. Its
+application to the specified test triangle and the resulting monic
+diagonal are the remaining steps. The
 [comma–pullback equivalence](../../../rocq/Core/CommaPullbackEquivalence.v)
 is proved over a groupoid, and both round trips have prescribed paths
 over the test projection. The [map of comma extensions](../../../rocq/Core/CommaMaps.v)

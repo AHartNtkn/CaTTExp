@@ -244,6 +244,12 @@ Core/SectionTriangleProjection.v
 Core/SectionEvaluationProjection.v
 Core/SectionConeProjection.v
 Core/SectionMonicCones.v
+Core/SectionExtensionAction.v
+Core/ActionUnitTriangles.v
+Core/SectionTriangleReading.v
+Core/SectionTriangleTransportCancellation.v
+Core/SectionConeReconstruction.v
+Core/SectionReconstructionProjection.v
 Core/BinaryProductMaps.v
 Core/GroupoidRetract.v
 Core/FreeGroupoidMaps.v

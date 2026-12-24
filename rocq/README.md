@@ -109,6 +109,9 @@ and the [hierarchy](../notes/conjectures/outbox/directed-universe-hierarchy.md).
   comma and pullback lifts. `Core/CommaRoundTripProjection.v` and
   `Core/PullbackRoundTripProjection.v` give both round trips with
   prescribed paths over the test projection.
+  `Core/PullbackCompositionCoherence.v` compares the cone paths for
+  direct and consecutive restriction using the ordinary associator
+  and the two lift compatibilities.
   `Core/PullbackMapsFromCones.v` compares maps into an ordinary
   pullback from compatible reconstructed cones and proves that the
   comparison projects to the supplied path over the base.

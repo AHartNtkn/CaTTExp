@@ -147,8 +147,12 @@ section leg is monic. The last-structure unit also reconstructs the
 section map from a full cone. For a fixed test map, a path of
 evaluations with a compatible comparison of their triangles induces a
 [path of section lifts](../../../rocq/Core/SectionConeEvaluationPath.v).
-The cover stability argument still needs monicity of the section
-projection, including the projection law for the resulting path. The
+[Monic section legs](../../../rocq/Core/SectionMonicCones.v)
+supply this compatibility for any two cones over the same test map.
+Their lift comparison has the prescribed path over the base given by
+the two lift triangles. Monicity of the section projection also
+requires identifying each original map with its evaluated lift, with
+the path over the base prescribed by its test triangle. The
 [comma–pullback equivalence](../../../rocq/Core/CommaPullbackEquivalence.v)
 is proved over a groupoid, and both round trips have prescribed paths
 over the test projection. The [map of comma extensions](../../../rocq/Core/CommaMaps.v)

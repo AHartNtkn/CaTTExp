@@ -240,6 +240,10 @@ Core/ExtensionSections.v
 Core/ExtensionSectionMaps.v
 Core/SectionConeTrianglePath.v
 Core/SectionConeEvaluationPath.v
+Core/SectionTriangleProjection.v
+Core/SectionEvaluationProjection.v
+Core/SectionConeProjection.v
+Core/SectionMonicCones.v
 Core/BinaryProductMaps.v
 Core/GroupoidRetract.v
 Core/FreeGroupoidMaps.v

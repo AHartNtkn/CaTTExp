@@ -130,6 +130,9 @@ and the [hierarchy](../notes/conjectures/outbox/directed-universe-hierarchy.md).
   `Core/SectionConeEvaluationPath.v` compares the lifts of two section
   cones with the same test map when their evaluations and triangles
   agree by compatible paths.
+  `Core/SectionMonicCones.v` constructs this path for any two cones
+  over a fixed test map into a monic section leg and computes its
+  projection over the base.
   `Core/PullbackMapsFromCones.v` compares maps into an ordinary
   pullback from compatible reconstructed cones and proves that the
   comparison projects to the supplied path over the base.

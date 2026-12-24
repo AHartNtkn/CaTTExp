@@ -138,9 +138,11 @@ covering refinements](../../../rocq/Core/CoverTelescope.v) has a typed
 cover as its composite.
 
 The [section signature](../../../rocq/Core/ExtensionSections.v) types
-the ordinary last object of sections over a comma extension. The cover
-stability argument still needs its monicity and the comparison of the
-comma extension with pullback over a groupoid. The [comparison maps](../../../rocq/Core/GroupoidPullback.v)
+the ordinary last object of sections over a comma extension. Its
+universal evaluation and the triangle with the test-domain projection
+are typed from the generator substitution. The cover stability argument
+still needs monicity of the section projection and the comparison of
+the comma extension with pullback over a groupoid. The [comparison maps](../../../rocq/Core/GroupoidPullback.v)
 and their projection triangles are typed. Their inverse laws still need
 proofs. The [map of comma extensions](../../../rocq/Core/CommaMaps.v)
 induced by a map of spans specializes to comparing the comma of a

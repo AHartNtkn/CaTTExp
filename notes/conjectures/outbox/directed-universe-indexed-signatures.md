@@ -133,10 +133,17 @@ gives the map on the two section objects and the evaluation comparison.
 The [pullback of those section objects](../../../rocq/Core/BasedSectionObject.v)
 has a checked projection to the based carrier. Its
 [ambient evaluation](../../../rocq/Core/BasedSectionAmbientEvaluation.v)
-has the triangle over the fixed family base. The [input comparison](../../../rocq/Core/BasedSectionInput.v)
+has the triangle over the fixed family base. The
+[ambient test comparison](../../../rocq/Core/BasedSectionAmbientTestComparison.v)
+computes the label triangle around the pullback of section objects.
+[Evaluating both paths of that square in the base sections](../../../rocq/Core/BasedSectionBaseEvaluation.v)
+gives a comparison with its triangle over the fixed family.
+[Evaluation under change of test](../../../rocq/Core/DependentProductTestFamily.v)
+keeps its specified projection to the fixed family. The
+[input comparison](../../../rocq/Core/BasedSectionInput.v)
 maps its domain to the original family domain with triangles over both
-projections. Comparing that map with the evaluation over the full based carrier and the universal property of the based section
-object remain open. The
+projections. The evaluation comparison over the full based carrier and
+the universal property of the based section object remain open. The
 [independent reading](directed-universe-dependent.md#rocq-prerequisites-from-the-independent-reading)
 identifies relative grades on based carriers and the restriction of
 iterated pullback targets as separate typing prerequisites.

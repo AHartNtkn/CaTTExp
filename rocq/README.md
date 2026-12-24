@@ -158,7 +158,11 @@ and the [hierarchy](../notes/conjectures/outbox/directed-universe-hierarchy.md).
   `Core/BasedSectionObject.v` forms the pullback of section objects
   used for based carriers. `Core/BasedSectionAmbientEvaluation.v`
   gives the evaluation over the ambient groupoid and its projection
-  to the fixed family base. `Core/BasedSectionInput.v` maps the evaluation
+  to the fixed family base. `Core/BasedSectionAmbientTestComparison.v`
+  computes the label comparison between the two paths around the
+  section pullback square. `Core/BasedSectionBaseEvaluation.v` compares
+  the evaluations of those two paths in the base sections with their
+  triangles over the fixed family. `Core/BasedSectionInput.v` maps the evaluation
   domain to the original based family domain with both projection
   triangles. The comparison over the full based carrier
   and its universal property remain to be proved.
@@ -302,8 +306,10 @@ and the [hierarchy](../notes/conjectures/outbox/directed-universe-hierarchy.md).
   a common evaluation using projected paths of test maps.
   `Core/SectionEvaluationCompleteTestComparison.v` pastes these ordinary
   comparisons and restores the chosen family triangles at both ends.
-  The higher comparison for the dependent-product evaluator still needs
-  these calculations instantiated with its comma and pullback maps.
+  `Core/DependentProductEvaluationRestriction.v` applies the calculation
+  to one test using its comma and pullback maps.
+  `Core/DependentProductTestFamily.v` compares evaluation under a change
+  of test domain with its specified family triangle.
   `Core/MixedSquareMark.v` types the ordinary mixed square of a binary
   multimap. It derives the path and arrow reading from the inverse data
   and derives inverse data from the path and reading. It transports the

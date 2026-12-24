@@ -161,8 +161,11 @@ likewise computes at the fixed family. The ordinary evaluation calculation
 [inserts a round trip](../../../rocq/Core/SectionEvaluationInsertRoundTrip.v)
 between restrictions, [compares through a common test](../../../rocq/Core/SectionEvaluationCompareTestMaps.v),
 and [pastes the projected comparisons](../../../rocq/Core/SectionEvaluationCompleteTestComparison.v)
-with the chosen triangles at both ends. Its application to the full
-dependent-product evaluation comparison remains open.
+with the chosen triangles at both ends. The
+[dependent-product comparison](../../../rocq/Core/DependentProductTestFamily.v)
+instantiates this calculation with the comma and pullback maps at both tests.
+Its family triangle uses the usual projections of the evaluation and the
+change-of-test map.
 
 The argument above remains at paper level. The independent reading against
 the Rocq table identified three places where the proposed derivations need

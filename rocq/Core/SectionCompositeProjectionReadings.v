@@ -28,6 +28,10 @@ Definition type := eqv (eq_ty before) (pf expanded) (pf before).
 Definition proof := coh_ cell context type (ids 15).
 Theorem proof_ok : ok_tm K bare_kernel context proof type.
 Proof. refine (snd (checks_sound K bare_kernel 65 _ _ _ _)); vm_compute; reflexivity. Qed.
+Definition reassociate_type := eqv (eq_ty before) (pf (thn cell (path cell a [b; c; d; f]) g)) (pf expanded).
+Definition reassociate := coh_ cell context reassociate_type (ids 15).
+Theorem reassociate_ok : ok_tm K bare_kernel context reassociate reassociate_type.
+Proof. refine (snd (checks_sound K bare_kernel 65 _ _ _ _)); vm_compute; reflexivity. Qed.
 End Triple.
 
 Module Double.
@@ -47,3 +51,4 @@ Proof. refine (snd (checks_sound K bare_kernel 65 _ _ _ _)); vm_compute; reflexi
 End Double.
 Print Assumptions Triple.proof_ok.
 Print Assumptions Double.proof_ok.
+Print Assumptions Triple.reassociate_ok.

@@ -310,10 +310,15 @@ Core/SectionEvaluationInsertRoundTrip.v
 Core/SectionEvaluationCompareTestMaps.v
 Core/SectionCompositeProjectionReadings.v
 Core/SectionEvaluationCompleteTestComparison.v
+Core/DependentProductEvaluationRestriction.v
+Core/DependentProductTestFamily.v
 Core/SectionConeFromComparison.v
 Core/SectionMapPostcomposition.v
 Core/BasedSectionObject.v
 Core/BasedSectionAmbientEvaluation.v
+Core/BasedSectionTestTriangles.v
+Core/BasedSectionAmbientTestComparison.v
+Core/BasedSectionBaseEvaluation.v
 Core/BasedSectionInput.v
 Core/SectionProjectionPaths.v
 Core/SectionProjectionMonic.v

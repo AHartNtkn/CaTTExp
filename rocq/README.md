@@ -101,6 +101,13 @@ and the [hierarchy](../notes/conjectures/outbox/directed-universe-hierarchy.md).
   `Core/PullbackReconstruction.v` compares a map into a pullback with
   the lift of its cone. `Core/PullbackMonic.v` uses monicity to compare
   lifts of cones that agree on the base leg.
+  `Core/PullbackMonicMaps.v` gives the pullback diagonal and its law over
+  the new base for any monic map. `Core/MonicComposition.v` gives both
+  witnesses for a composite of monic maps.
+  `Core/UniverseImageRestriction.v` constructs the map from the image
+  formed after restriction to the restriction of the original image.
+  `Core/ExtensionSections.v` verifies the last signature for sections
+  over a fixed comma extension and types its generators and lift.
 - `Core/PullbackShape.v` shares the pullback signature with `Core/Desc.v`
   and checks the dependencies of pullback sources over a fixed base.
   The naturality prefix in `Core/Structures.v` retains both map legs.

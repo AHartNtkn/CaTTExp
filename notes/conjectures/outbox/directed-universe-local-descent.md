@@ -117,8 +117,19 @@ of its relative image, with comparisons at both projections.
 the prescribed projection of the cancellation path. The
 [pullback calculation for cones](../../../rocq/Core/PullbackMonic.v)
 uses that computation when two cones into a monic leg agree over the new
-base. Membership descent still requires an equivalence with the relative image formed
-after pulling back the representation projection.
+base. Reconstruction of arbitrary maps into the pullback gives
+[stability of monicity under base change](../../../rocq/Core/PullbackMonicMaps.v).
+The [composition proof](../../../rocq/Core/MonicComposition.v) computes
+the diagonal and projected law of a composite of monic maps.
+The [forward image comparison](../../../rocq/Core/UniverseImageRestriction.v)
+maps the image formed after pulling back the representation projection
+into the pullback of the original image, with its law over the new base.
+Membership descent still requires the inverse comparison.
+
+The [section signature](../../../rocq/Core/ExtensionSections.v) types
+the ordinary last object of sections over a comma extension. The cover
+stability argument still needs its monicity and the comparison of the
+comma extension with pullback over a groupoid.
 
 The tree proof in §3 uses completion to contract the label groupoid over
 the monic map and to turn membership of the tree into a code over the

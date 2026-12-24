@@ -278,6 +278,8 @@ Core/OrdinaryContractionRelabel.v
 Core/OrdinaryGlobularRelabel.v
 Core/OrdinaryPlanarRelabel.v
 Core/OrdinaryCoherenceRowRelabel.v
+Core/OrdinaryShapeRelabel.v
+Core/OrdinaryConeListRelabel.v
 Core/OrdinaryRuleRelabel.v
 Core/BinaryProductMaps.v
 Core/GroupoidRetract.v

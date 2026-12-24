@@ -377,6 +377,10 @@ Core/ArrowOfCarriedPath.v
 Core/CommaRawMorphism.v
 Core/CommaPullbackOtherInverse.v
 Core/CommaPullbackEquivalence.v
+Core/ConeUnitProjection.v
+Core/ProjectedPathJoin.v
+Core/CommaRoundTripProjection.v
+Core/PullbackRoundTripProjection.v
 Core/GluedPoints.v
 Core/GluedSections.v
 Core/FullyFaithful.v

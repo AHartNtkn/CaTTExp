@@ -145,9 +145,12 @@ and [comma round trip](../../../rocq/Core/CommaPullbackOtherInverse.v)
 give the two inverse laws. Their
 [equivalence](../../../rocq/Core/CommaPullbackEquivalence.v)
 has the comma-to-pullback comparison as its underlying arrow up to a
-specified path. This is a comparison for a single span. The law over
-the test projection and its use in the two-base restriction comparison
-still need derivations. The
+specified path. Both inverse laws also have versions with a prescribed
+projection to the test object, for the
+[comma](../../../rocq/Core/CommaRoundTripProjection.v) and the
+[pullback](../../../rocq/Core/PullbackRoundTripProjection.v).
+These comparisons are for a single span. The two-base restriction
+comparison still needs derivations. The
 [arrow inverse property](../../../rocq/Core/KernelCells.v) compares the
 arrow witnesses together with their underlying paths. The
 [family evaluation](../../../rocq/Core/UniverseFamilyRestriction.v)

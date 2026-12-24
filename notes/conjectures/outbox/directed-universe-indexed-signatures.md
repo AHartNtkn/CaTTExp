@@ -94,7 +94,12 @@ The induction uses §3 for expressions and terms **in the entries** before using
 The [occurrence specification](../../../rocq/Core/UniverseSlotSpecification.v)
 verifies dependency reading for the supported ordinary signatures. The
 indexed interpretation and its morphism comparisons in this note remain
-paper derivations. The
+paper derivations. The ordinary pullback transposition types
+the map with its two projection triangles. The round trip back to a
+[pullback map](../../../rocq/Core/PullbackTransposition.v) has the prescribed
+path over the new base. The other round trip restores the
+[old-base triangle](../../../rocq/Core/PullbackTransposeAgreement.v) after
+moving its left endpoint by the projection comparison. The
 [independent reading](directed-universe-dependent.md#rocq-prerequisites-from-the-independent-reading)
 identifies relative grades on based carriers and the restriction of
 iterated pullback targets as separate typing prerequisites.

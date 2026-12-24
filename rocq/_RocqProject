@@ -222,6 +222,10 @@ Core/PullbackCompositionCoherence.v
 Core/PullbackCompositeRoundTrip.v
 Core/PullbackCompositeProjection.v
 Core/PullbackBridgeProjection.v
+Core/PullbackProjectionCancellation.v
+Core/PullbackTransposition.v
+Core/PullbackTransposeForward.v
+Core/PullbackTransposeAgreement.v
 Core/ConsecutiveInnerCone.v
 Core/ConsecutiveInnerRoundTrip.v
 Core/ConsecutiveInnerProjection.v

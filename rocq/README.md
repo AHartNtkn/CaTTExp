@@ -89,6 +89,11 @@ and the [hierarchy](../notes/conjectures/outbox/directed-universe-hierarchy.md).
   along a path between family arrows with the same endpoints.
   `Core/UniverseIdentityMembership.v` applies the transport at the right
   unitor of an admitted literal closure whose middle leg is an identity.
+  `Core/IdentityFibrePresentation.v` uses the direct identity pullback
+  comparison to supply the terminal presentation of the first fibre with
+  an empty slot list. `Core/UniverseIdentityClosure.v` takes the ordinary
+  presentation of the second fibre and derives both membership witnesses
+  in the registry extended by one literal declaration.
   `Core/UniverseProgramRelabel.v` proves that inserting
   field blocks preserves declared field lookup under renumbering, that
   renumbering commutes with local substitution, and that references

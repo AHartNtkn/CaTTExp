@@ -241,6 +241,7 @@ Core/CoverTriangles.v
 Core/CoverComposition.v
 Core/IdentityCover.v
 Core/IdentityPullback.v
+Core/IdentityPullbackDirect.v
 Core/CoverTelescope.v
 Core/RelativeImageCover.v
 Core/ImageCoverDescent.v
@@ -287,6 +288,8 @@ Core/UniverseMembershipFields.v
 Core/UniverseMembershipTransport.v
 Core/UniverseClosureFields.v
 Core/UniverseIdentityMembership.v
+Core/IdentityFibrePresentation.v
+Core/UniverseIdentityClosure.v
 Core/UniverseIdentityMembershipExamples.v
 Core/UniversePointReindexing.v
 Core/Multimap.v

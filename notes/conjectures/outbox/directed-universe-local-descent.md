@@ -170,11 +170,15 @@ inverse data over its base. The [membership transport proof](../../../rocq/Core/
 transports both witnesses along a path between displayed arrows into
 the same base, with the induction comparison used to type the second
 witness. The [identity membership proof](../../../rocq/Core/UniverseIdentityMembership.v)
-uses this at the right unitor. Once both literal fibre premises have
-been supplied, it reads the two actual declaration fields and derives
-membership for the original family arrow in the extended registry.
-The witnesses use only names available in that registry when the
-original family arguments have available names.
+uses this at the right unitor. The
+[terminal presentation](../../../rocq/Core/IdentityFibrePresentation.v)
+supplies the first fibre premise with an empty slot list. Its comparison
+uses the [direct inverse of the pullback projection](../../../rocq/Core/IdentityPullbackDirect.v)
+and the two cone triangles. With a literal presentation of the second
+fibre, [the identity closure theorem](../../../rocq/Core/UniverseIdentityClosure.v)
+derives the two membership witnesses for the original family arrow in
+the registry extended by one literal declaration. Their names are
+available there when the family arguments have available names.
 
 The three-instance calculation in §1 is a paper reduction with explicit
 cover and change-of-base hypotheses. Its formalization must construct the

@@ -4,7 +4,8 @@ From Stdlib Require Import Lists.List.
 From CaTTExp Require Import Core.Syntax Core.Typing Core.Brep Core.Kernel Core.Cells
   Core.FibData Core.Contract Core.UniverseDeclarations Core.UniverseClosureChecking
   Core.UniverseIdentityDiagram Core.UniverseClosure Core.UniverseProgramSpecification Core.UniverseClosureFields
-  Core.UniverseMembershipTransport Core.UniverseIdentityMembership Core.UniverseAvailability Core.TopGroupoid.
+  Core.UniverseMembershipTransport Core.UniverseIdentityMembership Core.UniverseAvailability Core.TopGroupoid
+  Core.UniverseIdentityClosure.
 From CaTTExp Require Core.Fill.
 Import ListNotations.
 
@@ -84,3 +85,25 @@ Qed.
 Print Assumptions terminal_identity_closure.
 Print Assumptions terminal_identity_membership.
 Print Assumptions terminal_identity_membership_names.
+
+Definition terminal_automatic_identity_program :=
+  [Close 0 diagram (identity_base_presentation sample_arguments) presentation].
+
+Example terminal_automatic_identity_closure :
+  literal_program seed_state terminal_automatic_identity_program next.
+Proof.
+  assert (names : available_sub (declaration_fields seed_state) sample_arguments = true)
+    by (vm_compute; reflexivity).
+  exact (fst (fst (identity_closure_membership_once seed_state 0 sample_arguments presentation
+    seed_formed (or_introl eq_refl) arguments_ok names presentation_ok))).
+Qed.
+
+Example terminal_automatic_identity_checker :
+  exists fuel, check_declarations fuel seed_state terminal_automatic_identity_program = Some next.
+Proof.
+  destruct (literal_program_checker_witness _ _ _ terminal_automatic_identity_closure) as [fuel accepts].
+  now exists fuel.
+Qed.
+
+Print Assumptions terminal_automatic_identity_closure.
+Print Assumptions terminal_automatic_identity_checker.

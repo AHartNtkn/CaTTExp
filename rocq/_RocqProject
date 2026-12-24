@@ -258,6 +258,13 @@ Core/SectionReconstructionProjection.v
 Core/SectionLegReadings.v
 Core/SectionMapProjection.v
 Core/SectionLiftEvaluation.v
+Core/SectionPrefixChange.v
+Core/SectionTriangleReadback.v
+Core/SectionEvaluationTriangles.v
+Core/SectionLiftPrefixComparison.v
+Core/SectionLiftEvaluationBeta.v
+Core/SectionEvaluationPrecompose.v
+Core/SectionPrecompositionAssociativity.v
 Core/SectionProjectionPaths.v
 Core/SectionProjectionMonic.v
 Core/CoverRestrictionData.v

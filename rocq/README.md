@@ -138,6 +138,12 @@ and the [hierarchy](../notes/conjectures/outbox/directed-universe-hierarchy.md).
   `Core/SectionLiftEvaluation.v` reads the evaluation and last triangle
   of an ordinary section lift from its raw components. It compares the
   raw base component with the one obtained from the usual base triangle.
+  `Core/SectionLiftEvaluationBeta.v` proves that evaluation of this lift
+  recovers the supplied evaluation with its prescribed family triangle.
+  `Core/SectionEvaluationPrecompose.v` preserves this comparison when
+  restricting a section. `Core/SectionPrecompositionAssociativity.v`
+  compares two successive restrictions with restriction along the
+  composite, including the triangle.
   `Core/SectionReconstructionProjection.v` gives both projected laws
   of the reconstruction in the full cone context.
   `Core/SectionProjectionMonic.v` proves the diagonal and projected

@@ -107,7 +107,12 @@ triangle over the family. This is the action used in the ordinary
 [section reconstruction](../../../rocq/Core/SectionConeReconstruction.v). The [section lift calculation](../../../rocq/Core/SectionLiftEvaluation.v)
 reads the evaluation and last triangle from the raw lift components and
 compares the raw base component with its reconstruction from the usual
-base triangle. Assembling the dependent-product round trips and the
+base triangle. [Evaluation of the section lift](../../../rocq/Core/SectionLiftEvaluationBeta.v)
+recovers the given evaluation and the prescribed family triangle.
+[Precomposition](../../../rocq/Core/SectionEvaluationPrecompose.v)
+preserves such comparisons, and [successive precomposition](../../../rocq/Core/SectionPrecompositionAssociativity.v)
+has the expected associator with its triangle. Combining these with the
+comma–pullback comparisons for the pullback formulation and proving the
 general signature induction are still needed. The
 [independent reading](directed-universe-dependent.md#rocq-prerequisites-from-the-independent-reading)
 identifies relative grades on based carriers and the restriction of

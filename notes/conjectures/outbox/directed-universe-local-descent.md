@@ -155,7 +155,9 @@ are typed from the generator substitution. [Restriction of section evaluations](
 then gives the evaluation on a test comma and its triangle. Two such
 evaluations from the same test map are joined over the family when the
 section leg is monic. The last-structure unit also reconstructs the
-section map from a full cone. For a fixed test map, a path of
+section map from a full cone. [Evaluating an ordinary section lift](../../../rocq/Core/SectionLiftEvaluationBeta.v)
+returns the given evaluation together with its comparison over the fixed
+family. For a fixed test map, a path of
 evaluations with a compatible comparison of their triangles induces a
 [path of section lifts](../../../rocq/Core/SectionConeEvaluationPath.v).
 [Monic section legs](../../../rocq/Core/SectionMonicCones.v)

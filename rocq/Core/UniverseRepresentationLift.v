@@ -2,8 +2,8 @@
    Its comparison is the ordinary last lift cell at the projection entry. *)
 From CaTTExp Require Import Core.Syntax Core.Typing Core.Subst Core.Brep
   Core.StructureNames Core.Structures Core.Kernel Core.FibData
-  Core.UniverseEquivalences.
-From CaTTExp Require Core.Fill.
+  Core.UniverseEquivalences Core.StructuresGenerated.
+From CaTTExp Require Core.Desc Core.Fill.
 
 Local Abbreviation K := Fill.K.
 Local Abbreviation st := (@structure Fill.fill_name).
@@ -15,6 +15,30 @@ Local Abbreviation ix := (sig_ix E).
 
 Lemma representation_signature_ok : ok_ctx K Fill.base E.
 Proof. exact (fst (checks_sound K Fill.base 60 _ _ _ representation_lift_checked)). Qed.
+
+Lemma representation_signature_read :
+  structure_sig st cell same mm false 6 ix = Some E.
+Proof. vm_compute. reflexivity. Qed.
+
+Theorem representation_generators_ok :
+  ok_sub K Fill.base (Brep.take 6 E) (gen_sub st false 6 ix E) E.
+Proof.
+  apply ordinary_signature_generators_typed.
+  - exact representation_signature_read.
+  - vm_compute. repeat constructor.
+  - exact representation_signature_ok.
+Qed.
+
+Theorem representation_generators_at D s :
+  ok_sub K Fill.base D s (Brep.take 6 E) ->
+  ok_sub K Fill.base D (compose (gen_sub st false 6 ix E) s) E.
+Proof.
+  intros parameters.
+  apply (sub_subst K Fill.base (Brep.take 6 E) D s parameters).
+  - apply (ctx_scope K Fill.base), Desc.take_ok, representation_signature_ok.
+  - exact representation_generators_ok.
+  - exact (ctx_scope K Fill.base _ representation_signature_ok).
+Qed.
 
 Definition representation_lift_projection := representation_head s_lift_cell 7 (ids (len E)).
 
@@ -42,4 +66,5 @@ Proof.
     _ _ representation_lift_projection_ok).
 Qed.
 
+Print Assumptions representation_generators_at.
 Print Assumptions representation_lift_projection_at.

@@ -35,7 +35,10 @@ and the [hierarchy](../notes/conjectures/outbox/directed-universe-hierarchy.md).
   round-trip laws, including the comparisons on the comma arrows. It
   uses the ordinary core entries on the representing carrier.
 - `Core/UniverseRepresentationLift.v` checks the ordinary lift comparison
-  at the projection entry and proves its typing at any test cone.
+  at the projection entry and proves its typing at any test cone. It also
+  proves that the complete generating data form a typed substitution.
+  `Core/StructuresGenerated.v` supplies that theorem for ordinary first
+  and last signatures, including based first signatures.
 - `Core/UniverseClosure.v` gives the diagram with its fibration data, the
   two generic fibres, and their specialization at a closed diagram.
 - `Core/UniverseMembership.v` gives membership as inverse data for the
@@ -60,8 +63,9 @@ and the [hierarchy](../notes/conjectures/outbox/directed-universe-hierarchy.md).
   declaration. It also checks how the slot reader treats open parameters
   and fixed bases of pullback targets.
 - `Core/RelativeImage.v` constructs the relative image as an ordinary
-  based first structure. `Core/UniverseImageSignature.v` checks the factor
-  and diagonal comparisons against the generated projection. The examples
+  based first structure. `Core/UniverseImageSignature.v` proves that the
+  generating data are typed and checks the factor and diagonal comparisons
+  against the generated projection. The examples
   check formation, the generating data, the lift with its cells, and the
   comparison of a test morphism with the lift. They also check the map
   induced on pullbacks by a pair of maps over a fixed base.

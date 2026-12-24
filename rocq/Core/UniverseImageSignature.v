@@ -2,7 +2,8 @@
    diagonal law depends on the generated projection to the base. *)
 From Stdlib Require Import Lists.List.
 From CaTTExp Require Import Core.Syntax Core.Typing Core.Brep Core.Kernel
-  Core.Structures Core.Contract Core.Subst Core.Desc Core.FibData Core.Equations Core.RelativeImage Core.PullbackShape Core.Cells.
+  Core.Structures Core.Contract Core.Subst Core.Desc Core.FibData Core.Equations Core.RelativeImage Core.PullbackShape Core.Cells
+  Core.StructuresGenerated.
 Import ListNotations.
 
 Local Abbreviation K := (head Empty_set).
@@ -110,6 +111,30 @@ Local Abbreviation I := (relative_image st cell G H a).
 Local Abbreviation pi := (relative_image_projection st cell G H a).
 Local Abbreviation factor := (relative_image_factor st cell G H a).
 Definition image_parameters := Brep.take 3 image_signature.
+
+Theorem image_generators_ok :
+  ok_sub K bare_kernel image_parameters (gen_sub st true 3 image_index image_signature)
+    image_signature.
+Proof.
+  apply ordinary_signature_generators_typed.
+  - exact image_signature_read.
+  - repeat constructor.
+  - exact image_signature_ok.
+Qed.
+
+Theorem image_generators_at D s :
+  ok_sub K bare_kernel D s image_parameters ->
+  ok_sub K bare_kernel D (compose (gen_sub st true 3 image_index image_signature) s)
+    image_signature.
+Proof.
+  intros parameters.
+  apply (sub_subst K bare_kernel image_parameters D s parameters).
+  - apply (ctx_scope K bare_kernel), Desc.take_ok, image_signature_ok.
+  - exact image_generators_ok.
+  - exact (ctx_scope K bare_kernel _ image_signature_ok).
+Qed.
+
+Print Assumptions image_generators_at.
 
 Example image_factorization_checked :
   checks K bare_kernel 60 image_parameters I star = true /\

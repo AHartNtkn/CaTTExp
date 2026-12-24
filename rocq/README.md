@@ -143,7 +143,11 @@ and the [hierarchy](../notes/conjectures/outbox/directed-universe-hierarchy.md).
   `Core/SectionEvaluationPrecompose.v` preserves this comparison when
   restricting a section. `Core/SectionPrecompositionAssociativity.v`
   compares two successive restrictions with restriction along the
-  composite, including the triangle.
+  composite, including the triangle. `Core/SectionPrecompositionRoundTrip.v`
+  cancels two restrictions from a path of the composite to the identity
+  with its specified projection. `Core/SectionConeFromComparison.v`
+  lifts a comparison of evaluations and triangles and computes its
+  projection over the test map.
   `Core/SectionReconstructionProjection.v` gives both projected laws
   of the reconstruction in the full cone context.
   `Core/SectionProjectionMonic.v` proves the diagonal and projected

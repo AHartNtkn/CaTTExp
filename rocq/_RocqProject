@@ -265,6 +265,12 @@ Core/SectionLiftPrefixComparison.v
 Core/SectionLiftEvaluationBeta.v
 Core/SectionEvaluationPrecompose.v
 Core/SectionPrecompositionAssociativity.v
+Core/SectionPrecompositionComparison.v
+Core/SectionPrecompositionIdentity.v
+Core/SectionEvaluationComparisonCompose.v
+Core/SectionEvaluationComparisonReverse.v
+Core/SectionPrecompositionRoundTrip.v
+Core/SectionConeFromComparison.v
 Core/SectionProjectionPaths.v
 Core/SectionProjectionMonic.v
 Core/CoverRestrictionData.v

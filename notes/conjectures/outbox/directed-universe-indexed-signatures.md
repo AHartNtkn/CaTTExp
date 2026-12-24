@@ -111,7 +111,11 @@ base triangle. [Evaluation of the section lift](../../../rocq/Core/SectionLiftEv
 recovers the given evaluation and the prescribed family triangle.
 [Precomposition](../../../rocq/Core/SectionEvaluationPrecompose.v)
 preserves such comparisons, and [successive precomposition](../../../rocq/Core/SectionPrecompositionAssociativity.v)
-has the expected associator with its triangle. Combining these with the
+has the expected associator with its triangle. A comparison of two
+restrictions with a specified projection law gives a [round trip on
+the restricted evaluation and its triangle](../../../rocq/Core/SectionPrecompositionRoundTrip.v).
+A [comparison of section lifts](../../../rocq/Core/SectionConeFromComparison.v)
+then computes the path over the test map. Combining these with the
 comma–pullback comparisons for the pullback formulation and proving the
 general signature induction are still needed. The
 [independent reading](directed-universe-dependent.md#rocq-prerequisites-from-the-independent-reading)

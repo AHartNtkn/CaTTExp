@@ -159,6 +159,8 @@ additional work.
   Checking the component cells of a planar diagram leaves the mixed-square
   comparison to prove. The [binary product proof](../../../rocq/Core/BinaryProductMaps.v)
   supplies the projected paths and the projection laws of the unit.
+  The [product groupoid proof](../../../rocq/Core/BinaryProductGroupoid.v)
+  now gives groupoid data on ordered finite products.
   [Product rows](../../../rocq/Core/Products.v) ·
   [Planar trees](../../../rocq/Core/PlanarTree.v)
 

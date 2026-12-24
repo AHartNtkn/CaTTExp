@@ -113,6 +113,14 @@ directed interval, with the test map selecting its terminal vertex.
 The restricted comma is the slice at that vertex, which is again a
 directed interval, while the original comma is terminal.
 
+[Pullbacks of groupoids](../../../rocq/Core/GroupoidPullbackData.v)
+carry ordinary groupoid data. The proof first extends the two
+projections through the free groupoid. The
+[map comparison for free groupoids](../../../rocq/Core/FreeGroupoidMaps.v)
+extends their cone path with its prescribed comparison along the
+unit. The pullback lift then exhibits the original pullback as a
+retract of the free groupoid.
+
 The [comma unit calculation](../../../rocq/Core/CommaReconstruction.v)
 compares any map into a comma object with a compatible cone lift. The
 [comma and pullback lifts](../../../rocq/Core/GroupoidPullback.v) now have

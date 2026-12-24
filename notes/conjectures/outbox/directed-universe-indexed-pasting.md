@@ -57,10 +57,15 @@ paths over groupoids.
 
 The [binary product proof](../../../rocq/Core/BinaryProductMaps.v)
 compares maps from paths of their two projections. It types the
-projection law of the last-structure unit at both legs. Groupoid
-data on the factors give a path between the endpoints of a directed
-arrow into the product. The comparison between the arrow of this
-path and the original arrow still needs a proof.
+projection law of the last-structure unit at both legs. The
+[product groupoid proof](../../../rocq/Core/BinaryProductGroupoid.v)
+factors the product projections through the free groupoid to give a
+retraction. Its [retract lemma](../../../rocq/Core/GroupoidRetract.v)
+produces both the path and its comparison with the original arrow.
+The finite ordered product of groupoid labels carries these data,
+with a terminal object at the empty list and the given object at a
+singleton. Ordinary [pullbacks of groupoid labels](../../../rocq/Core/GroupoidPullbackData.v)
+also carry the two groupoid witnesses.
 
 The indexed pasting construction remains at paper level. The
 [dependent-elimination review](directed-universe-dependent.md#rocq-prerequisites-from-the-independent-reading)

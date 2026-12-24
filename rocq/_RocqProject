@@ -224,7 +224,11 @@ Core/UniverseImageRestriction.v
 Core/ExtensionSections.v
 Core/ExtensionSectionMaps.v
 Core/BinaryProductMaps.v
+Core/GroupoidRetract.v
+Core/FreeGroupoidMaps.v
+Core/BinaryProductGroupoid.v
 Core/GroupoidPullback.v
+Core/GroupoidPullbackData.v
 Core/ArrowOfPath.v
 Core/GroupoidArrowWhiskering.v
 Core/GroupoidArrowComposition.v

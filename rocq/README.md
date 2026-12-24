@@ -110,6 +110,11 @@ and the [hierarchy](../notes/conjectures/outbox/directed-universe-hierarchy.md).
   inclusion into a discrete pair. `Core/UniverseCoverExamples.v` checks
   the ordinary identity cover and its triangle on the label groupoid
   of a checked seed generation.
+- `Core/GroupoidRetract.v`, `Core/BinaryProductGroupoid.v` and
+  `Core/GroupoidPullbackData.v` construct the two witnesses for
+  groupoid retracts, ordered finite products and pullbacks.
+  `Core/FreeGroupoidMaps.v` compares maps out of a free groupoid
+  using their prescribed comparison along the unit.
 - `Core/RelativeImage.v` constructs the relative image as an ordinary
   based first structure. `Core/UniverseImageSignature.v` proves that the
   generating data are typed and checks the factor and diagonal comparisons

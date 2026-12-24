@@ -123,11 +123,16 @@ retract of the free groupoid.
 
 The [comma unit calculation](../../../rocq/Core/CommaReconstruction.v)
 compares any map into a comma object with a compatible cone lift. The
-[comma and pullback lifts](../../../rocq/Core/GroupoidPullback.v) now have
-typed comparisons at the directed arrow and path entries. For the two
-restriction composites, compatibility still has to compare the comma
-arrows after transport along both projection triangles. The comparison from
-the unit also needs its projected law at the test projection. The
+[comma and pullback lifts](../../../rocq/Core/GroupoidPullback.v) have
+typed comparisons at the directed arrow and path entries. The
+[comparison for comma morphisms](../../../rocq/Core/CommaMorphismComparison.v)
+expresses the converted arrow as the precomposed target path carried
+along the two projection comparisons. It applies to the
+[ordinary comma lift](../../../rocq/Core/CommaLiftComparison.v).
+The [first inverse law](../../../rocq/Core/CommaPullbackInverse.v)
+uses this calculation to identify the map from the pullback through
+the comma and back with the pullback identity. The other composite
+and the law over the test projection still need derivations. The
 [arrow inverse property](../../../rocq/Core/KernelCells.v) compares the
 arrow witnesses together with their underlying paths. The
 [family evaluation](../../../rocq/Core/UniverseFamilyRestriction.v)

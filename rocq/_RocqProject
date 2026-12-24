@@ -365,6 +365,11 @@ Core/PointTransport.v
 Core/PointLifts.v
 Core/PushMaps.v
 Core/FamilySections.v
+Core/GroupoidArrowBoundary.v
+Core/CommaMorphismComparison.v
+Core/CommaLiftComparison.v
+Core/CommaPullbackFusion.v
+Core/CommaPullbackInverse.v
 Core/GluedPoints.v
 Core/GluedSections.v
 Core/FullyFaithful.v

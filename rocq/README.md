@@ -94,6 +94,10 @@ and the [hierarchy](../notes/conjectures/outbox/directed-universe-hierarchy.md).
   an empty slot list. `Core/UniverseIdentityClosure.v` takes the ordinary
   presentation of the second fibre and derives both membership witnesses
   in the registry extended by one literal declaration.
+  `Core/CommaMorphismComparison.v` compares the converted comma arrow
+  with the precomposed target path moved along both leg comparisons.
+  `Core/CommaPullbackInverse.v` uses the comparison for the comma lift
+  to derive the pullback-to-comma-to-pullback identity over a groupoid.
   `Core/UniverseProgramRelabel.v` proves that inserting
   field blocks preserves declared field lookup under renumbering, that
   renumbering commutes with local substitution, and that references

@@ -153,6 +153,15 @@ Definition list_args (t : Tm K) : option (list (Tm K)) :=
   | former h d_nil s => if Nat.leb 2 (sub_len s) && same h (mm (Multimap.mm_list (sub_len s - 2))) then Some (sub_list s) else None
   | _ => None
   end.
+(* An explicit multimap input list may also be empty. The unary
+   input is written as its object and is not an explicit list. *)
+Definition explicit_inputs (t : Tm K) : option (list (Tm K)) :=
+  match t with
+  | former h d_nil sub_empty =>
+      if same h (mm Multimap.mm_nil) then Some [] else None
+  | _ => list_args t
+  end.
+
 Definition sort_entry q (E : Ctx K) i := Nat.leb q i && match lookup E i with Some star => true | _ => false end.
 (* Formers applied to carriers (spec/kernel-summary.md §6, F ::= K | X | μΔ′ | ∀Δ′): the
    former U of a first or last structure of a signature E′ with q′ parameters, at arguments

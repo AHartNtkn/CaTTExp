@@ -71,7 +71,7 @@ Definition source_leaf_slots first q (E : Ctx K) (t : Tm K)
 
 Definition signature_source_slots first q (E : Ctx K) (t : Tm K)
     : list (bool * Tm K) :=
-  match list_args same mm t with
+  match explicit_inputs same mm t with
   | Some ts => flat_map (source_leaf_slots first q E) ts
   | None => source_leaf_slots first q E t
   end.
@@ -82,11 +82,49 @@ Definition signature_entry_slots first q (E : Ctx K) j : list (bool * Tm K) :=
       match cshape_of A with
       | Some (c_op source target) | Some (c_cells _ source target) =>
           signature_source_slots first q E source ++
-          (if first then [(carrier_leaf q E target, target)]
+          (if first then
+             match classify st same mm q E target with
+             | Some p_open | Some (p_sort _) => source_leaf_slots true q E target
+             | _ => [(false, target)]
+             end
            else source_leaf_slots true q E target)
       | _ => []
       end
   | None => []
+  end.
+
+(* Arguments and displayed entries supply different sorts of positions.
+   A bare endpoint is accounted for by its parameter or carrier declaration.
+   The fresh variables stand for the bound carriers and their dependent data. *)
+Inductive slot_position :=
+| NoSlot
+| ObjectSlot (opened : bool) (object : Tm K).
+
+Definition parameter_position first q (E : Ctx K) (s : Sub K) j : slot_position :=
+  match lookup E j with
+  | Some star => ObjectSlot (param_open st same mm first q E j) (sub_lookup s j)
+  | _ => NoSlot
+  end.
+
+Definition endpoint_position (generic : Sub K) (endpt : bool * Tm K) : slot_position :=
+  let '(opened, a) := endpt in
+  match a with
+  | var _ => NoSlot
+  | _ => ObjectSlot opened (subst_tm a generic)
+  end.
+
+Definition signature_positions first q (E : Ctx K) (s : Sub K) fresh : list slot_position :=
+  map (parameter_position first q E s) (seq 0 q) ++
+  map (endpoint_position (extend_sub s fresh (len E - q)))
+    (flat_map (signature_entry_slots first q E) (seq q (len E - q))).
+
+Definition read_position ambient fresh (descend : Tm K -> option (list (Tm K))) p :=
+  match p with
+  | NoSlot => Some []
+  | ObjectSlot false t => fixed_slot ambient t
+  | ObjectSlot true (var j) => if Nat.ltb j ambient then Some [var j]
+      else if Nat.ltb j fresh then Some [] else None
+  | ObjectSlot true t => descend t
   end.
 
 (* The ambient context is the context of the generic fibre. Variables
@@ -98,34 +136,13 @@ Fixpoint presentation_slots fuel ambient fresh (t : Tm K) : option (list (Tm K))
   | S remaining =>
       match t with
       | former (structure (mk_st s_form first q i)) ix s =>
-          if Nat.eqb (sub_len s) q then
+          if Nat.eqb (sub_len s) q && sub_in fresh s then
             match read_presentation_signature first q i ix with
             | Some E =>
-                let next := fresh + (len E - q) in
-                let generic := extend_sub s fresh (len E - q) in
-                let slot (open : bool) (a : Tm K) :=
-                  if open then
-                    match a with
-                    | var k => if Nat.ltb k ambient then Some [a] else Some []
-                    | _ => presentation_slots remaining ambient next a
-                    end
-                  else fixed_slot ambient a in
-                let parameter j :=
-                  match lookup E j with
-                  | Some star => slot (param_open st same mm first q E j) (sub_lookup s j)
-                  | _ => Some []
-                  end in
-                let entry_slots :=
-                  flat_map (signature_entry_slots first q E) (seq q (len E - q)) in
-                let entry_slot '(open, a) :=
-                  match a with
-                  | var _ => Some []
-                  | _ => slot open (subst_tm a generic)
-                  end in
-                match collect_slots parameter (seq 0 q), collect_slots entry_slot entry_slots with
-                | Some inputs, Some bodies => Some (inputs ++ bodies)
-                | _, _ => None
-                end
+                collect_slots
+                  (read_position ambient (fresh + (len E - q))
+                    (presentation_slots remaining ambient (fresh + (len E - q))))
+                  (signature_positions first q E s fresh)
             | None => None
             end
           else None
@@ -497,48 +514,11 @@ Proof.
   destruct h as [r|m|[kind first q i]|d|sh|p|l|name]; try exact found.
   destruct kind; try exact found.
   cbn [presentation_slots] in *.
-  destruct (Nat.eqb (sub_len s) q); [|discriminate].
+  destruct (Nat.eqb (sub_len s) q && sub_in fresh s); [|discriminate].
   destruct (read_presentation_signature first q i ix) as [E|]; [|discriminate].
-  set (next := fresh + (len E - q)) in *.
-  set (generic := extend_sub s fresh (len E - q)) in *.
-  assert (slot_more : forall (opened : bool) (a : Tm K) here,
-    (if opened then
-      match a with
-      | var k => if Nat.ltb k ambient then Some [a] else Some []
-      | _ => presentation_slots small ambient next a
-      end else fixed_slot ambient a) = Some here ->
-    (if opened then
-      match a with
-      | var k => if Nat.ltb k ambient then Some [a] else Some []
-      | _ => presentation_slots large ambient next a
-      end else fixed_slot ambient a) = Some here).
-  { intros [|] [k|D B args|key index args] here read; try exact read.
-    all: eapply IH; [lia|exact read]. }
-  match type of found with
-  | context [collect_slots ?read (seq 0 q)] =>
-      destruct (collect_slots read (seq 0 q)) as [inputs|] eqn:read_params; [|discriminate]
-  end.
-  match type of found with
-  | context [collect_slots ?read ?entries] =>
-      destruct (collect_slots read entries) as [bodies|] eqn:read_entries; [|discriminate]
-  end.
-  match goal with
-  | |- context [collect_slots ?read (seq 0 q)] =>
-      assert (checked_params : collect_slots read (seq 0 q) = Some inputs)
-  end.
-  { eapply collect_slots_more; [|exact read_params].
-    intros j here read. cbn beta in read |- *. destruct (lookup E j) as [[|B x y g|B x y]|];
-      try exact read. now apply slot_more. }
-  rewrite checked_params.
-  match goal with
-  | |- context [collect_slots ?read ?entries] =>
-      assert (checked_entries : collect_slots read entries = Some bodies)
-  end.
-  { eapply collect_slots_more; [|exact read_entries].
-    intros [opened [j|D B args|key index args]] here read; cbn beta iota in read |- *; try exact read;
-      now apply slot_more. }
-  rewrite checked_entries.
-  exact found.
+  eapply collect_slots_more; [|exact found].
+  intros [|[|] [j|D B args|key index args]] here read; try exact read.
+  all: eapply IH; [lia|exact read].
 Qed.
 
 Lemma external_objects_more small large ambient e objects :
@@ -661,6 +641,21 @@ Proof.
       (closure_fields (declaration_fields state) family diagram)); [|discriminate].
     intros [= <-]. apply declaration_tm_weaken, includes_append.
 Qed.
+
+Theorem checked_extension_preserves_typing fuel state ds next G t A :
+  check_declarations fuel state ds = Some next ->
+  ok_tm K (declaration_table (declaration_fields state)) G t A ->
+  ok_tm K (declaration_table (declaration_fields next)) G t A.
+Proof.
+  revert state. induction ds as [|d rest IH]; intros state checked typed.
+  - cbn [check_declarations] in checked. now injection checked as <-.
+  - cbn [check_declarations] in checked.
+    destruct (admit_declaration fuel state d) as [middle|] eqn:step; [|discriminate].
+    apply (IH middle checked).
+    exact (admitted_declaration_weaken _ _ _ _ _ _ _ step typed).
+Qed.
+
+Print Assumptions checked_extension_preserves_typing.
 
 (* For a fixed budget, checking admission is a decision. Unbounded typing
    inherits the ordinary kernel's eventual completeness. *)

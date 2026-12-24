@@ -6,6 +6,8 @@ The difficulty is a failure of closed witnesses. Even the terminal category mere
 
 **Result for review.** [Section 4](#4-a-raw-rule-with-local-presentations) gives a relative canonicity proof with no completion substitution. It permits local choices in the presentation premises. For the original rule with no such choices, [§3](#3-what-the-literal-raw-rule-already-proves) proves descent for a single point context. [Section 5](#5-a-test-for-the-remaining-step) isolates the extra statement needed in general.
 
+**Update.** [Removing dependent local presentations](directed-universe-dependent.md) gives a proposed proof of the implication in §5 for arbitrary finite derivations after unfolding. It constructs the covers used below. The local proof here is independent of that translation.
+
 The [local descent calculation](directed-universe-local-descent.md) eliminates local premises presented by covers, treats tests for closed monic maps, weakens the refinement criterion to decoded families, and isolates a smaller sufficient inference for readout.
 
 ## 1. Adjoin witnesses on the syntactic side only

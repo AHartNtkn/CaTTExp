@@ -4,7 +4,8 @@ S139. Work with [literal raw image closure](directed-universe-mere-closure.md#on
 
 * Both generic premises can use arbitrary covers by actual groupoids, including a tower of dependent covers. The result translates back to literal closure, even for a directed middle object.
 * In the canonicity proof it suffices to realize the **decoded objects up to equivalence** along a cover. The base terms themselves need not be maps, even locally.
-* For unrestricted syntax one can remove the local option from the presentation checker altogether if a separate, much narrower inference on closed propositions is retained. This last variant is an extension. I have no derivation of that inference for arbitrary syntactic dependencies from literal closure alone.
+* [Removing dependent local presentations](directed-universe-dependent.md) proposes to realize arbitrary dependencies by induction on their derivations after unfolding. The proof here only needs its one-variable conclusion.
+* Without that induction one can remove the local option from the presentation checker altogether if a separate, much narrower inference on closed propositions is retained. This last variant is an extension.
 
 ## 1. Elimination in both premises
 
@@ -81,7 +82,7 @@ The list is restricted to the actual representation projections of the earlier i
 
 **Check of the additional proof declaration.** In the full model the finite tower has points successively by the hypotheses and the body supplies P. In the relative gluing proof interpret the earlier prefix first. Each new local parameter can be instantiated at a semantic point of its representation fibre because the earlier glued image projection is invertible. The point includes its syntactic comparison in the enlarged syntax. Interpreting the body gives a semantic point of P. Its image and the prescribed new syntactic proof agree in G(P_s), since G preserves the terminal object and the diagonal equivalence expressing subterminality. This lifts the specified proof in the comma. It is a closed head, so the old constant-cylinder argument applies. The extra proof declarations generate no further representation fibres. The usual finite-support argument therefore still applies to the enlarged system.
 
-This locates a precise fallback. For the covered instances of §§1–3 use literal closure. For general relative canonicity one can keep either the existing local option or just the closed proposition inference. The latter suffices for readout. No implication from that inference to arbitrary local **presentations** is claimed. Establishing the unrestricted elimination in the literal system remains open.
+This locates a precise fallback. For the covered instances of §§1–3 use literal closure. For general relative canonicity one can keep either the existing local option or just the closed proposition inference. The latter suffices for readout. No implication from that inference to arbitrary local **presentations** is claimed. The separate proof by interpretation goes through §1 and bypasses this fallback.
 
 ## 5. Why detection of closed covers is insufficient
 

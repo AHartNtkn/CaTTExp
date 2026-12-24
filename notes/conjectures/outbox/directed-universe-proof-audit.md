@@ -5,7 +5,7 @@ S139. This is an author audit of the outbox arguments against the current [kerne
 | Claim | Outcome of this audit |
 | --- | --- |
 | Relative readout with the local convention | The new rows go through conditional on the old relative gluing and size inputs below. The two uses of images have different directions. |
-| Same readout with the literal scheme | Holds for supports realized as in [the descent note](directed-universe-local-descent.md#2-it-suffices-to-realize-the-decoding). The general descent step is outstanding. |
+| Same readout with the literal scheme | Holds for supports realized as in [the descent note](directed-universe-local-descent.md#2-it-suffices-to-realize-the-decoding). The subsequent [proof for visible terms](directed-universe-dependent.md) goes beyond this audit. |
 | Internal coherence on the completed colours | The argument uses the set of natural automorphisms, marked substitution, finite-core convergence and realization. A pentagon alone would be insufficient. |
 | Internal coherence for an arbitrary given family | Restriction works inside a common coefficient. The construction without a hierarchy needs all three [closure hypotheses](directed-universe-currying.md#5-a-relative-theorem-without-a-hierarchy). |
 

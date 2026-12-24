@@ -13,6 +13,7 @@
    signature itself, so the two rows are equal only up to ≡ (notes/frames-are-derived.md §1). *)
 From Stdlib Require Import Arith.PeanoNat Bool.Bool Lists.List Lia.
 From CaTTExp Require Import Core.Syntax Core.Typing Core.Subst Core.CellsTyped Core.Contract Core.Brep Core.Telescope Core.StructureNames Core.Structures Core.CarrierData Core.StructuresGrpd Core.StructuresNatural Core.Kernel.
+From CaTTExp Require Core.PullbackShape.
 Import ListNotations.
 Section Frames.
 Context {N : Type} (eq_name : N -> N -> bool) (eq_sound : forall a b, eq_name a b = true -> a = b).
@@ -110,7 +111,15 @@ Proof.
   destruct (bottom_of C) as [[s t]|]; [|discriminate]. rewrite !andb_true_iff, !orb_true_iff. intros [a [[[b|b]|b]|b]]; split; auto.
   - left. left. right. now apply (tau_stars Γ).
   - left. right. destruct (ext_args _ _ t) as [[[[[N0 P0] n0] X0] x0]|]; [|discriminate]. apply andb_true_iff in b as [b1 b2]. apply andb_true_iff. split; [exact b1|now apply (tau_stars Γ)].
-  - right. revert b. apply open_head_mono; [exact (fun a h => h)|]. apply oleaf_mono; [|exact (fun a h => h)]. intros k h. now apply (tau_stars Γ).
+  - right. destruct b as [b|b].
+    + left. revert b. apply open_head_mono; [exact (fun a h => h)|].
+      apply oleaf_mono; [|exact (fun a h => h)]. intros k h. now apply (tau_stars Γ).
+    + right. apply andb_true_iff in b as [shape b]. rewrite shape. cbn [andb].
+      unfold tau_pullback in *. destruct (PullbackShape.read_pullback _ _ t); [|discriminate].
+      unfold tau_pullback_leg in *. rewrite !andb_true_iff in b |- *.
+      destruct b as [[base left] right]. split; [split; [exact base|]|];
+        apply orb_true_iff; [destruct (proj1 (orb_true_iff _ _) left)|destruct (proj1 (orb_true_iff _ _) right)];
+        [now left|right; now apply (tau_stars Γ)|now left|right; now apply (tau_stars Γ)].
 Qed.
 Definition frame_ix Γ m G g C : Data H := d_ctx (stars Γ m) [] (d_ctx G [] (d_sub g (d_ty C d_nil))).
 Definition plain_ix G m C : Data H := d_ctx (stars G m) [] (d_ty C d_nil).

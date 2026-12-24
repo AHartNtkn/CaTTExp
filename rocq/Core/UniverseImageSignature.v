@@ -77,6 +77,39 @@ Example pullback_with_wrong_map_codomain_refused :
   fixed_base_pullback st bare_same 3 (Brep.take 5 image_signature) (pull st M G p M p) = false.
 Proof. reflexivity. Qed.
 
+(* Naturality of the pullback source in the two copies of the carrier
+   projection. The original source belongs to the source structure and
+   both target legs belong to the target structure. *)
+Definition image_pairs_motive : Ty K :=
+  hom image_pairs (pull st (v 5) H (v 6) (v 5) (v 6)).
+
+Definition image_pairs_nat_index : Data K :=
+  d_ctx image_based_prefix [] (d_ty image_pairs_motive d_nil).
+
+Definition check_image_pairs_naturality kind : bool :=
+  let head := st (mk_st kind true 3 0) in
+  match term_rows K bare_kernel head image_pairs_nat_index with
+  | Some row =>
+      checks K bare_kernel 60 (arity row)
+        (former head image_pairs_nat_index (ids (len (arity row)))) (result row)
+  | None => false
+  end.
+
+Example image_pairs_naturality_checked :
+  check_image_pairs_naturality s_nat = true /\
+  check_image_pairs_naturality s_nat_beta = true.
+Proof. vm_compute. split; reflexivity. Qed.
+
+Example image_pairs_nat_varying_base_refused :
+  c_covariant st bare_same (@multimap Empty_set) 3 3 3 image_based_prefix
+    (hom image_pairs (pull st (v 5) (v 5) (v 6) (v 5) (v 6))) = false.
+Proof. reflexivity. Qed.
+
+Example image_pairs_nat_object_path_refused :
+  c_covariant st bare_same (@multimap Empty_set) 3 3 3 image_based_prefix
+    (eqv star image_pairs (pull st (v 5) H (v 6) (v 5) (v 6))) = false.
+Proof. reflexivity. Qed.
+
 (* The induced map on pullbacks over a fixed base. The map on each leg
    comes with its own triangle. This supplies a term for the covariance
    calculation needed when a morphism changes the image carrier. *)

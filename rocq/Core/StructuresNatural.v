@@ -35,6 +35,7 @@
 From Stdlib Require Import Arith.PeanoNat Bool.Bool Lists.List Lia.
 From CaTTExp Require Core.CellsNatural Core.ContractShapes Core.ContractDualSide Core.ContractDuality.
 From CaTTExp Require Import Core.Variables Core.ContractRun Core.Syntax Core.Typing Core.Subst Core.Pure Core.Side Core.Maps Core.Definitions Core.Registry Core.Cells Core.CellsTyped Core.ContractInduction Core.Contract Core.ContractNatural Core.ContractTable Core.ContractDeep Core.Brep Core.BrepNatural Core.Multimap Core.MultimapNatural Core.Structures.
+From CaTTExp Require Core.PullbackShape.
 Import ListNotations.
 
 Section Natural.
@@ -444,6 +445,34 @@ Proof.
   rewrite (map_st _ _ _ r); [|cbn [map_data]; rewrite map_ext_sig; exact found|cbn; lia].
   cbn [map_data]. now rewrite map_ext_sig.
 Qed.
+Lemma map_pullback_signature :
+  mC (PullbackShape.pullback_signature (K := K)) = PullbackShape.pullback_signature.
+Proof.
+  unfold PullbackShape.pullback_signature. cbn [fold_left].
+  rewrite !m_ext, m_eqv, !m_arr, !m_star, !mcomp, !m_var. reflexivity.
+Qed.
+
+Definition map_pullback_span (b : PullbackShape.pullback_span) : PullbackShape.pullback_span :=
+  {| PullbackShape.left_object := mt (PullbackShape.left_object b);
+     PullbackShape.base_object := mt (PullbackShape.base_object b);
+     PullbackShape.left_map := mt (PullbackShape.left_map b);
+     PullbackShape.right_object := mt (PullbackShape.right_object b);
+     PullbackShape.right_map := mt (PullbackShape.right_map b) |}.
+
+Lemma map_pullback_term (b : PullbackShape.pullback_span (K := K)) :
+  mt (PullbackShape.pullback_term st b) = PullbackShape.pullback_term st (map_pullback_span b).
+Proof.
+  assert (fixed_index : map_data m (sig_ix (PullbackShape.pullback_signature (K := K))) =
+    sig_ix PullbackShape.pullback_signature).
+  { change (d_ctx (mC PullbackShape.pullback_signature) [] d_nil =
+      d_ctx PullbackShape.pullback_signature [] d_nil). now rewrite map_pullback_signature. }
+  destruct b. unfold PullbackShape.pullback_term, at_head.
+  rewrite (map_st _ _ _ (mk_row [is_ctx PullbackShape.pullback_signature]
+    (Brep.take 5 PullbackShape.pullback_signature) star)).
+  - rewrite fixed_index, map_subs. reflexivity.
+  - rewrite fixed_index. reflexivity.
+  - reflexivity.
+Qed.
 Lemma uses_ext dir N P n X x q : uses_from q (ext_head st dir N P n X x) =
   uses_from q N || uses_from q P || uses_from q n || uses_from q X || uses_from q x.
 Proof. unfold ext_head. cbn [uses_from sub_uses]. reflexivity. Qed.
@@ -781,6 +810,89 @@ Proof.
   rewrite nth_error_map in e. destruct (nth_error (sub_list s) j) as [a0|] eqn:e0; [|discriminate]. injection e as <-.
   destruct (proj1 (open_args_iff st same mm _ _ _ _ _ _ lt) oa j a0 e0) as [fa|[po la]]; [left; now apply hf|right; split; [now apply m_param_open|now apply hl]].
 Qed.
+Lemma map_has_map_bottom A : has_map_bottom (mT A) = has_map_bottom A.
+Proof.
+  induction A as [|B IH u v g|B IH u v].
+  - reflexivity.
+  - rewrite m_arrg. destruct B.
+    + destruct g; reflexivity.
+    + rewrite m_arrg in IH |- *. destruct g; exact IH.
+    + rewrite m_eqv in IH |- *. destruct g; exact IH.
+  - rewrite m_eqv. exact IH.
+Qed.
+
+Lemma map_tau_pullback p r q E t :
+  (forall a, tau_carrier p r q E a = true -> tau_carrier p r q (mC E) (mt a) = true) ->
+  tau_pullback st same p r q E t = true ->
+  tau_pullback st same p r q (mC E) (mt t) = true.
+Proof.
+  intros carrier. unfold tau_pullback.
+  destruct (PullbackShape.read_pullback st same t) as [b|] eqn:read; [|discriminate].
+  apply (PullbackShape.read_pullback_sound st same same_sound) in read as ->.
+  rewrite map_pullback_term, PullbackShape.read_pullback_term by exact same_refl.
+  cbn [map_pullback_span PullbackShape.base_object PullbackShape.left_object
+    PullbackShape.left_map PullbackShape.right_object PullbackShape.right_map].
+  unfold tau_pullback_leg. rewrite !andb_true_iff.
+  intros [[base left] right]. split; [split|].
+  - apply negb_true_iff in base. apply negb_true_iff. now apply (map_uses m to_coherence).
+  - apply orb_true_iff in left as [fixed|varying]; apply orb_true_iff.
+    + left. apply negb_true_iff in fixed. apply negb_true_iff. apply orb_false_iff in fixed as [a f].
+      apply orb_false_iff. split; now apply (map_uses m to_coherence).
+    + right. now apply carrier.
+  - apply orb_true_iff in right as [fixed|varying]; apply orb_true_iff.
+    + left. apply negb_true_iff in fixed. apply negb_true_iff. apply orb_false_iff in fixed as [a f].
+      apply orb_false_iff. split; now apply (map_uses m to_coherence).
+    + right. now apply carrier.
+Qed.
+
+(* A fixed-base source accepted by the dependency test supplies an
+   admissible motive for its action on a morphism. *)
+Lemma fixed_base_pullback_motive q E t :
+  q <= len E -> PullbackShape.fixed_base_pullback st same q E t = true ->
+  c_covariant st same mm q q q E (arr star t (subst_tm t (tsub q (len E)))) = true.
+Proof.
+  intros qe recognized.
+  destruct (PullbackShape.fixed_base_pullback_sound st same same_sound _ _ _ recognized)
+    as (b & -> & scoped & base & l & r).
+  unfold c_covariant. cbn [bottom_of].
+  replace (q + (len E - q)) with (len E) by lia.
+  rewrite (in_not_uses _ _ scoped). cbn [negb andb].
+  apply orb_true_iff; right. apply orb_true_iff; right.
+  cbn [has_map_bottom andb].
+  assert (fixed : forall a, uses_from q a = false -> subst_tm a (tsub q (len E)) = a).
+  { intros a h. apply subst_extend_ids, not_uses_in, h. }
+  assert (leg : forall (A P f : Tm K), PullbackShape.fixed_base_leg same q E A P f = true ->
+    tau_pullback_leg q q q E (subst_tm A (tsub q (len E))) (subst_tm f (tsub q (len E))) = true).
+  { intros A P f good. unfold PullbackShape.fixed_base_leg in good.
+    apply orb_true_iff in good as [constant|moving].
+    - apply negb_true_iff, orb_false_iff in constant as [ua uf].
+      unfold tau_pullback_leg. rewrite !fixed by assumption. now rewrite ua, uf.
+    - destruct (PullbackShape.carrier_map_entry_sound same same_sound _ _ _ _ _ moving)
+        as (k & d & -> & -> & carrier & kd & found).
+      assert (q <= k) as qk by
+        (unfold sort_at in carrier; apply andb_true_iff in carrier as [h _]; now apply Nat.leb_le).
+      pose proof (lookup_below _ _ _ found) as de.
+      unfold tau_pullback_leg. apply orb_true_iff; right.
+      unfold tsub. cbn [subst_tm].
+      rewrite extend_sub_lookup_high by (rewrite ids_len; lia). rewrite ids_len.
+      unfold tau_carrier. replace (q + (len E - q)) with (len E) by lia.
+      rewrite (proj2 (Nat.leb_le (len E) (len E + (k - q))) ltac:(lia)),
+        (proj2 (Nat.ltb_lt (len E + (k - q)) (len E + (len E - q))) ltac:(lia)).
+      cbn [andb]. replace (len E + (k - q) - len E + q) with k by lia.
+      exact carrier. }
+  set (shift := tsub q (len E)) in *.
+  destruct b as [A P f B g].
+  change (tau_pullback st same q q q E
+    (PullbackShape.pullback_term st
+      {| PullbackShape.left_object := subst_tm A shift; PullbackShape.base_object := subst_tm P shift;
+         PullbackShape.left_map := subst_tm f shift; PullbackShape.right_object := subst_tm B shift;
+         PullbackShape.right_map := subst_tm g shift |}) = true).
+  unfold tau_pullback. rewrite PullbackShape.read_pullback_term by exact same_refl.
+  cbn [PullbackShape.left_object PullbackShape.base_object PullbackShape.left_map
+       PullbackShape.right_object PullbackShape.right_map] in *.
+  rewrite (fixed P base), base, (leg A P f l), (leg B P g r). reflexivity.
+Qed.
+
 (* The guards of (nat) and (nat-β) hold of mapped data *)
 Lemma map_c_covariant p r q E C : c_covariant st same mm p r q E C = true -> c_covariant st same mm p r q (mC E) (mT C) = true.
 Proof.
@@ -790,7 +902,10 @@ Proof.
   { intros X t. destruct X as [x| |]; try discriminate. rewrite m_var. unfold tau_carrier in *. rewrite map_len.
     rewrite !andb_true_iff in t |- *. destruct t as [[l1 l2] so]. repeat split; [exact l1|exact l2|now apply map_sort_at]. }
   destruct ub as [[[ub|ub]|ub]|ub]; [left; left; left; now apply (map_uses m to_coherence)|left; left; right; now apply tc| |].
-  2:{ right. assert (fx : forall a0, negb (uses_from p a0) = true -> negb (uses_from p (mt a0)) = true)
+  2:{ right. destruct ub as [ub|ub]; [left|right].
+      2:{ apply andb_true_iff in ub as [shape pullback].
+          rewrite map_has_map_bottom, shape. now apply map_tau_pullback. }
+      assert (fx : forall a0, negb (uses_from p a0) = true -> negb (uses_from p (mt a0)) = true)
           by (intros a0 fa; apply negb_true_iff in fa; apply negb_true_iff; now apply (map_uses m to_coherence)).
         revert ub. apply map_open_head; [exact fx|]. apply m_oleaf; [|exact fx]. intros k; exact (tc (var k)). }
   left; right.
@@ -983,7 +1098,7 @@ Proof.
   - assert (tm_in q Tg = true) as iq by (apply not_uses_in; exact (classify_const_uses _ _ _ c)).
     unfold tsub. rewrite (subst_extend_ids _ _ _ _ iq). apply orb_true_iff. left. apply orb_true_iff. left. apply orb_true_iff. left. apply negb_true_iff, in_not_uses.
     apply (proj1 (proj2 (in_more q e qe))), iq.
-  - destruct (classify_open st same mm _ _ _ c) as [_ oh]. apply orb_true_iff. right.
+  - destruct (classify_open st same mm _ _ _ c) as [_ oh]. apply orb_true_iff. right. apply orb_true_iff. left.
     destruct (open_head_elim st same mm same_sound _ _ _ oh) as (f & i & E' & s & et & _). rewrite et in oh |- *. cbn [subst_tm].
     revert oh. apply (open_head_map st same mm _ _ _ _ (fun t => subst_tm t (tsub q e))); [apply sub_list_compose| |].
     + intros a fa. cbv beta in fa |- *. apply negb_true_iff in fa. apply not_uses_in in fa as ia. unfold tsub. rewrite (subst_extend_ids _ _ _ _ ia). now apply negb_true_iff.
@@ -1179,7 +1294,7 @@ Proof.
   apply andb_true_iff. split.
   - apply negb_true_iff. rewrite (proj1 (proj2 (uses_vars j))). apply not_true_iff_false. intros u. apply existsb_exists in u as [k [ik uk]].
     specialize (vj k ik). apply Nat.leb_le in uk. lia.
-  - apply orb_true_iff. right. cbn [subst_tm]. revert oh.
+  - apply orb_true_iff. right. apply orb_true_iff. left. cbn [subst_tm]. revert oh.
     apply (open_head_map st same mm _ _ _ _ (fun a => subst_tm a (tsub q j))); [apply sub_list_compose| |].
     + intros a fa. cbv beta in fa |- *. apply negb_true_iff in fa. apply not_uses_in in fa as ia. unfold tsub. rewrite (subst_extend_ids _ _ _ _ ia). now apply negb_true_iff.
     + intros a ia la. cbv beta.

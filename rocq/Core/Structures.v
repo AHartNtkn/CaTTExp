@@ -96,7 +96,7 @@
    the note §3.1, nat_d(h) ≡ h_d, uniqueness). *)
 From Stdlib Require Import Arith.PeanoNat Bool.Bool Lists.List Lia.
 From CaTTExp Require Import Core.Syntax Core.Typing Core.Cells Core.Contract Core.ContractInduction Core.Brep.
-From CaTTExp Require Core.Multimap Core.BrepNatural.
+From CaTTExp Require Core.Multimap Core.BrepNatural Core.PullbackShape.
 From CaTTExp Require Export Core.StructureNames.
 Import ListNotations.
 
@@ -1626,6 +1626,27 @@ Fixpoint bottom_of (A : Ty K) : option (Tm K * Tm K) :=
 Definition tau_carrier p r q (E : Ctx K) (t : Tm K) : bool :=
   let n := p + (len E - r) in
   match t with var x => Nat.leb n x && Nat.ltb x (n + (len E - q)) && sort_at q E (x - n + q) | _ => false end.
+Fixpoint has_map_bottom (A : Ty K) : bool :=
+  match A with
+  | arr star _ _ => true
+  | arrg B _ _ _ | eqv B _ _ => has_map_bottom B
+  | star => false
+  end.
+
+Definition tau_pullback_leg p r q (E : Ctx K) (A f : Tm K) : bool :=
+  negb (uses_from p A || uses_from p f) || tau_carrier p r q E A.
+
+(* The two legs are covariant over a fixed base. As for comma sources,
+   ordinary typing checks the maps into the base. *)
+Definition tau_pullback p r q (E : Ctx K) (t : Tm K) : bool :=
+  match PullbackShape.read_pullback st same t with
+  | Some b =>
+      negb (uses_from p (PullbackShape.base_object b)) &&
+      tau_pullback_leg p r q E (PullbackShape.left_object b) (PullbackShape.left_map b) &&
+      tau_pullback_leg p r q E (PullbackShape.right_object b) (PullbackShape.right_map b)
+  | None => false
+  end.
+
 Definition c_covariant p r q (E : Ctx K) (C : Ty K) : bool :=
   let n := p + (len E - r) in
   match bottom_of C with
@@ -1642,7 +1663,8 @@ Definition c_covariant p r q (E : Ctx K) (C : Ty K) : bool :=
        end ||
        (* a former of a first or last structure at leaves (carriers of τ, or such formers) in its open
           parameters and terms over Γ (over the frame) in the others *)
-       open_head (oleaf (tau_carrier p r q E) (fun a => negb (uses_from p a))) (fun a => negb (uses_from p a)) t)
+       (open_head (oleaf (tau_carrier p r q E) (fun a => negb (uses_from p a))) (fun a => negb (uses_from p a)) t ||
+        (has_map_bottom C && tau_pullback p r q E t)))
   | None => false
   end.
 

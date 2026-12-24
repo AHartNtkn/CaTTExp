@@ -74,8 +74,11 @@ delete either input of a binary tensor by using the corresponding residual.
 [Indexed tensor formation](../../../rocq/Core/IndexedTensorFormation.v)
 iterates the binary construction with independent labels and pulls back
 along the diagonal. Its empty source is the base and its singleton
-source is the given family. The comparison with restriction and the
-indexed pasting construction remain paper derivations. The
+source is the given family. [Indexed tensor projections](../../../rocq/Core/IndexedTensorProjections.v)
+give the map into a factor at any position and its specified triangle over
+the base. The proof [reads the labels of the independent tensor](../../../rocq/Core/IndependentTensorCoordinates.v)
+in order and projects the pullback square to that coordinate. The comparison
+with restriction and the indexed pasting construction remain paper derivations. The
 [dependent-elimination review](directed-universe-dependent.md#rocq-prerequisites-from-the-independent-reading)
 identifies the comparison of cells across vertices as a prerequisite for
 replaying the indexed mixed-square proof in the ordinary kernel.

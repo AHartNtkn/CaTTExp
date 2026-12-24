@@ -845,6 +845,97 @@ Proof.
     + right. now apply carrier.
 Qed.
 
+(* The free variables at or above q are exactly variables read from
+   carrier-map entries. Unfolding can erase fixed arguments without
+   changing this part of the support. *)
+Lemma fixed_base_leg_map q E (A P f : Tm K) :
+  PullbackShape.fixed_base_leg same q E A P f = true ->
+  PullbackShape.fixed_base_leg same q (mC E) (mt A) (mt P) (mt f) = true /\
+  (forall k, q <= k -> In k (tm_vars A ++ tm_vars f) ->
+    In k (tm_vars (mt A) ++ tm_vars (mt f))).
+Proof.
+  unfold PullbackShape.fixed_base_leg. intros h.
+  apply orb_true_iff in h as [fixed|moving].
+  - apply negb_true_iff, orb_false_iff in fixed as [a f0]. split.
+    + apply orb_true_iff. left. apply negb_true_iff, orb_false_iff.
+      split; now apply (map_uses m to_coherence).
+    + intros k qk i. exfalso. rewrite in_app_iff in i.
+      assert (absent : forall t, uses_from q t = false -> ~ In k (tm_vars t)).
+      { intros t no ik. rewrite (proj1 (proj2 (uses_vars q))) in no.
+        assert (existsb (Nat.leb q) (tm_vars t) = true) as yes
+          by (apply existsb_exists; exists k; split; [exact ik|now apply Nat.leb_le]).
+        congruence. }
+      destruct i; [now apply (absent A a)|now apply (absent f f0)].
+  - destruct (PullbackShape.carrier_map_entry_sound same same_sound _ _ _ _ _ moving)
+      as (k & d & -> & -> & carrier & earlier & found).
+    rewrite !m_var. split; [|auto]. apply orb_true_iff. right.
+    cbn [PullbackShape.carrier_map_entry].
+    rewrite (map_sort_at m q E k carrier), (proj2 (Nat.ltb_lt _ _) earlier),
+      lookup_map, found. cbn [option_map].
+    rewrite m_arr, m_star, m_var, (proj1 (eqb_refl K same same_refl)).
+    reflexivity.
+Qed.
+
+Lemma fixed_base_pullback_map q E t :
+  PullbackShape.fixed_base_pullback st same q E t = true ->
+  PullbackShape.fixed_base_pullback st same q (mC E) (mt t) = true /\
+  (forall k, q <= k -> In k (tm_vars t) -> In k (tm_vars (mt t))).
+Proof.
+  intros recognized.
+  destruct (PullbackShape.fixed_base_pullback_sound st same same_sound _ _ _ recognized)
+    as ([A P f B g] & -> & scoped & base & left & right).
+  cbn [PullbackShape.left_object PullbackShape.base_object PullbackShape.left_map
+    PullbackShape.right_object PullbackShape.right_map] in *.
+  destruct (fixed_base_leg_map _ _ _ _ _ left) as [left' left_vars].
+  destruct (fixed_base_leg_map _ _ _ _ _ right) as [right' right_vars].
+  rewrite map_pullback_term. unfold map_pullback_span. cbn [PullbackShape.left_object
+    PullbackShape.base_object PullbackShape.left_map PullbackShape.right_object
+    PullbackShape.right_map].
+  split.
+  - unfold PullbackShape.fixed_base_pullback.
+    rewrite PullbackShape.read_pullback_term by exact same_refl.
+    cbn [PullbackShape.left_object PullbackShape.base_object PullbackShape.left_map
+      PullbackShape.right_object PullbackShape.right_map].
+    rewrite left', right', (map_uses m to_coherence _ _ base), map_len.
+    assert (moved : tm_in (len E) (mt (PullbackShape.pullback_term st
+      {| PullbackShape.left_object := A; PullbackShape.base_object := P;
+         PullbackShape.left_map := f; PullbackShape.right_object := B;
+         PullbackShape.right_map := g |})) = true).
+    { apply vars_below, Forall_forall. apply (proj1 (proj2 vars_below)) in scoped.
+      rewrite Forall_forall in scoped. intros k ik.
+      apply scoped. exact (proj1 (map_vars m to_coherence) _ _ ik). }
+    rewrite map_pullback_term in moved. unfold map_pullback_span in moved.
+    cbn [PullbackShape.left_object PullbackShape.base_object PullbackShape.left_map
+      PullbackShape.right_object PullbackShape.right_map] in moved. now rewrite moved.
+  - intros k qk. unfold PullbackShape.pullback_term, at_head in *.
+    cbn [tm_vars sub_vars subs fold_left PullbackShape.left_object PullbackShape.base_object
+      PullbackShape.left_map PullbackShape.right_object PullbackShape.right_map].
+    rewrite !in_app_iff. cbn [In].
+    assert (no_base : ~ In k (tm_vars P)).
+    { intros i. pose proof (not_uses_in _ _ base) as bound.
+      apply (proj1 (proj2 (vars_below (K := K)))) in bound.
+      rewrite Forall_forall in bound. specialize (bound k i). lia. }
+    (* Split the two pairs of leg arguments before reassembling the support. *)
+    intros i.
+    assert (l : In k (tm_vars A) \/ In k (tm_vars f) ->
+                  In k (tm_vars (mt A)) \/ In k (tm_vars (mt f))).
+    { intros h. apply in_app_iff, left_vars; [exact qk|now apply in_app_iff]. }
+    assert (r : In k (tm_vars B) \/ In k (tm_vars g) ->
+                  In k (tm_vars (mt B)) \/ In k (tm_vars (mt g))).
+    { intros h. apply in_app_iff, right_vars; [exact qk|now apply in_app_iff]. }
+    tauto.
+Qed.
+
+Lemma fixed_base_pullback_top_map q E t :
+  PullbackShape.fixed_base_pullback st same q E t = true ->
+  open_top q (mC E) (mt t) = open_top q E t.
+Proof.
+  intros h. destruct (fixed_base_pullback_map _ _ _ h) as [_ support].
+  apply Nat.le_antisymm; apply open_top_lub; intros k ik qk.
+  - exact (proj1 (map_vars m to_coherence) _ _ ik).
+  - now apply support.
+Qed.
+
 (* A fixed-base source accepted by the dependency test supplies an
    admissible motive for its action on a morphism. *)
 Lemma fixed_base_pullback_motive q E t :

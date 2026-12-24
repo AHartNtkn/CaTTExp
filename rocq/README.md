@@ -48,8 +48,10 @@ and the [hierarchy](../notes/conjectures/outbox/directed-universe-hierarchy.md).
   and checks the dependencies of pullback sources over a fixed base.
   The naturality prefix in `Core/Structures.v` retains both map legs.
   The dependency test supplies both naturality rows at the free-variable
-  prefix. The image tests check the generated source action and its
-  identity comparison.
+  prefix. Unfolding definitions preserves that prefix and the dependency
+  test. Appending grade data preserves recognition of sources that use
+  carrier maps. The image tests check the generated source action and
+  its identity comparison.
 
 The image former and the declaration checker remain open. The former
 needs based first signatures whose entries can use the carrier projection

@@ -19,7 +19,7 @@
 From Stdlib Require Import Arith.PeanoNat Bool.Bool Lists.List Lia.
 From CaTTExp Require Core.ContractDualSide Core.ContractDuality.
 From CaTTExp Require Import Core.Syntax Core.Typing Core.Subst Core.Pure Core.Maps Core.Definitions Core.Contract Core.ContractNatural Core.Brep Core.BrepNatural Core.LastEntries Core.Structures Core.CarrierData Core.StructuresGrpd Core.StructuresNatural Core.Registry Core.Kernel Core.ShapeNatural Core.ProductsNatural Core.Cells Core.CellsTyped Core.ContractInduction Core.ContractInverse Core.CarrierDataRows Core.MultimapNatural.
-From CaTTExp Require Core.ConeListsNatural.
+From CaTTExp Require Core.ConeListsNatural Core.PullbackShape.
 Import ListNotations.
 
 (* Over E = E₀ ++ D, where no entry of D is a carrier or an operation from a variable, the
@@ -44,6 +44,77 @@ Proof.
   destruct (Nat.ltb_spec j (len E0)) as [lt|ge]; [now rewrite lookup_app|].
   rewrite (lookup_none_above E0 j ge). destruct (lookup E j) as [A|] eqn:lk; [|reflexivity].
   pose proof (no_carrier j A ge lk) as pl. destruct A as [|B a b [|g]|B a b]; try reflexivity; destruct B; try reflexivity; destruct a; try reflexivity; discriminate pl.
+Qed.
+Lemma fixed_base_leg_app q A P f :
+  PullbackShape.fixed_base_leg same q E A P f =
+    PullbackShape.fixed_base_leg same q E0 A P f.
+Proof.
+  unfold PullbackShape.fixed_base_leg, PullbackShape.carrier_map_entry.
+  destruct A as [k| |], f as [j| |]; try reflexivity.
+  rewrite sort_at_app. f_equal. f_equal.
+  destruct (Nat.ltb_spec j (len E0)) as [lt|ge]; [now rewrite lookup_app|].
+  rewrite (lookup_none_above E0 j ge). destruct (lookup E j) as [T|] eqn:lk; [|reflexivity].
+  destruct (eqb_ty K same T (arr star (var k) P)) eqn:matches; [|reflexivity].
+  apply (proj1 (eqb_sound K same same_sound)) in matches as ->.
+  discriminate (no_carrier j _ ge lk).
+Qed.
+
+Lemma fixed_base_pullback_app q t :
+  uses_from q t = true ->
+  PullbackShape.fixed_base_pullback st same q E t =
+    PullbackShape.fixed_base_pullback st same q E0 t.
+Proof.
+  intros moving. unfold PullbackShape.fixed_base_pullback.
+  destruct (PullbackShape.read_pullback st same t) as [[A P f B g]|] eqn:read;
+    [|reflexivity].
+  cbn [PullbackShape.left_object PullbackShape.base_object PullbackShape.left_map
+    PullbackShape.right_object PullbackShape.right_map].
+  rewrite !fixed_base_leg_app.
+  destruct (negb (uses_from q P)) eqn:base,
+    (PullbackShape.fixed_base_leg same q E0 A P f) eqn:l,
+    (PullbackShape.fixed_base_leg same q E0 B P g) eqn:r;
+    rewrite ?andb_false_r, ?andb_true_r; try reflexivity.
+  apply negb_true_iff in base.
+  apply (PullbackShape.read_pullback_sound st same same_sound) in read as ->.
+  unfold PullbackShape.pullback_term, at_head in moving.
+  cbn [uses_from sub_uses tm_in sub_in subs fold_left PullbackShape.left_object
+    PullbackShape.base_object PullbackShape.left_map PullbackShape.right_object
+    PullbackShape.right_map] in moving.
+  assert (leg : forall X h, PullbackShape.fixed_base_leg same q E0 X P h = true ->
+    (uses_from q X = false /\ uses_from q h = false) \/
+    (q <= len E0 /\ tm_in (len E0) X = true /\ tm_in (len E0) h = true)).
+  { intros X h good. unfold PullbackShape.fixed_base_leg in good.
+    apply orb_true_iff in good as [fixed|varying].
+    - left. now apply negb_true_iff, orb_false_iff in fixed.
+    - right. destruct (PullbackShape.carrier_map_entry_sound same same_sound _ _ _ _ _ varying)
+        as (k & d & -> & -> & carrier & earlier & found).
+      pose proof (lookup_below _ _ _ found) as bound.
+      unfold sort_at in carrier. apply andb_true_iff in carrier as [qk _].
+      apply Nat.leb_le in qk. cbn [tm_in]. repeat split; try apply Nat.ltb_lt; lia. }
+  pose proof (leg _ _ l) as left_scope.
+  pose proof (leg _ _ r) as right_scope.
+  assert (bound : q <= len E0).
+  { destruct left_scope as [[uA uf]|[bound _]], right_scope as [[uB ug]|[bound' _]]; auto.
+    now rewrite base, uA, uf, uB, ug in moving. }
+  assert (fixed : forall x : Tm K, uses_from q x = false -> tm_in (len E0) x = true)
+    by (intros x ux; apply (proj1 (proj2 (in_more _ _ bound))), not_uses_in, ux).
+  assert (scopes : forall X h : Tm K,
+    (uses_from q X = false /\ uses_from q h = false) \/
+    (q <= len E0 /\ tm_in (len E0) X = true /\ tm_in (len E0) h = true) ->
+    tm_in (len E0) X = true /\ tm_in (len E0) h = true).
+  { intros X h [[ux uh]|[_ typed]]; [split; now apply fixed|exact typed]. }
+  destruct (scopes _ _ left_scope) as [iA if0].
+  destruct (scopes _ _ right_scope) as [iB ig].
+  assert (scoped : tm_in (len E0) (PullbackShape.pullback_term st
+    {| PullbackShape.left_object := A; PullbackShape.base_object := P;
+       PullbackShape.left_map := f; PullbackShape.right_object := B;
+       PullbackShape.right_map := g |}) = true).
+  { cbn [PullbackShape.pullback_term at_head tm_in sub_in subs fold_left
+      PullbackShape.left_object PullbackShape.base_object PullbackShape.left_map
+      PullbackShape.right_object PullbackShape.right_map].
+    now rewrite iA, if0, (fixed _ base), iB, ig. }
+  rewrite scoped.
+  apply (proj1 (proj2 (in_more (len E0) (len E) ltac:(rewrite len_app; lia))) _ scoped).
 Qed.
 Lemma classify_app q t : classify st same mm q E t = classify st same mm q E0 t.
 Proof.

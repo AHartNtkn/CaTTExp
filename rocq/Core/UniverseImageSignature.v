@@ -183,6 +183,30 @@ Example image_lift_comparison_checked :
   checks K bare_kernel 60 image_test_morphism_context image_lift_comparison_term image_lift_comparison = true.
 Proof. vm_compute. reflexivity. Qed.
 
+Lemma image_test_morphism_context_ok : ok_ctx K bare_kernel image_test_morphism_context.
+Proof. exact (fst (checks_sound K bare_kernel 60 _ _ _ image_lift_comparison_checked)). Qed.
+
+Definition image_lift_arguments : Sub K := lift_sub st true 3 image_index image_signature.
+
+Lemma image_lift_arguments_ok :
+  ok_sub K bare_kernel image_signature image_lift_arguments image_test_morphism_context.
+Proof.
+  apply (check_sub_sound K bare_kernel (check_premises K bare_kernel 60)
+    (check_premises_sound K bare_kernel 60)).
+  vm_compute. reflexivity.
+Qed.
+
+Theorem image_lift_arguments_at D s :
+  ok_sub K bare_kernel D s image_signature ->
+  ok_sub K bare_kernel D (compose image_lift_arguments s) image_test_morphism_context.
+Proof.
+  intros test.
+  exact (sub_subst K bare_kernel _ _ _ test (ctx_scope K bare_kernel _ image_signature_ok)
+    _ _ image_lift_arguments_ok (ctx_scope K bare_kernel _ image_test_morphism_context_ok)).
+Qed.
+
+Print Assumptions image_lift_arguments_at.
+
 Lemma image_lift_comparison_ok :
   ok_tm K bare_kernel image_test_morphism_context image_lift_comparison_term image_lift_comparison.
 Proof. exact (snd (checks_sound K bare_kernel 60 _ _ _ image_lift_comparison_checked)). Qed.
@@ -390,3 +414,50 @@ Lemma induced_pullback_map_legs_checked :
     (pair_down st cell (v 5) (v 0) (v 7) (v 6) (v 8) S (tm l) (tm r) (pf c))
     (eqv (hom S (v 6)) (tm r) (comp S T induced_pullback_map (v 6) project_right)) = true.
 Proof. vm_compute. split; reflexivity. Qed.
+
+(* Test a relative image projection on two maps with a supplied comparison
+   over the base. The pullback cone and its projection comparisons let the
+   image's diagonal entry compare the two maps themselves. *)
+Definition image_cancellation_context : Ctx K :=
+  ctx_of [star; star; ob 0 1; star; hom (v 3) I; hom (v 3) I;
+    eqv (hom (v 3) H) (comp (v 3) I (v 4) H pi) (comp (v 3) I (v 5) H pi)].
+
+Local Abbreviation test_source := (v 3).
+Local Abbreviation test_left := (v 4).
+Local Abbreviation test_right := (v 5).
+Local Abbreviation test_over := (v 6).
+Local Abbreviation image_self_pullback := (pull st I H pi I pi).
+
+Definition image_cancellation_cone : Tm K :=
+  pair_ st I H pi I pi test_source test_left test_right test_over.
+
+Definition image_cancellation : Tm K :=
+  let cone := mp test_source image_self_pullback image_cancellation_cone in
+  let left := mp image_self_pullback I (p_up st I H pi I pi) in
+  let right := mp image_self_pullback I (p_down st I H pi I pi) in
+  let to_left := eqn test_source I test_left (tm (cmp cone left))
+    (pair_up st cell I H pi I pi test_source test_left test_right test_over) in
+  let to_right := eqn test_source I test_right (tm (cmp cone right))
+    (pair_down st cell I H pi I pi test_source test_left test_right test_over) in
+  let compare := eqn image_self_pullback I (tm left) (tm right)
+    (relative_image_diagonal st cell G H a) in
+  pf (path cell to_left [pre_ cell cone compare; turn cell to_right]).
+
+Definition image_cancellation_type : Ty K :=
+  eqv (hom test_source I) test_left test_right.
+
+Lemma image_cancellation_checked :
+  checks K bare_kernel 60 image_cancellation_context
+    image_cancellation image_cancellation_type = true.
+Proof. vm_compute. reflexivity. Qed.
+
+Theorem image_cancellation_at D s :
+  ok_sub K bare_kernel D s image_cancellation_context ->
+  ok_tm K bare_kernel D (subst_tm image_cancellation s) (subst_ty image_cancellation_type s).
+Proof.
+  intros args.
+  destruct (checks_sound K bare_kernel 60 _ _ _ image_cancellation_checked) as [ctx typed].
+  exact (tm_subst K bare_kernel _ _ _ args (ctx_scope K bare_kernel _ ctx) _ _ typed).
+Qed.
+
+Print Assumptions image_cancellation_at.

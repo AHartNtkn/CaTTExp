@@ -208,6 +208,7 @@ Core/UniverseRepresentationUnit.v
 Core/UniverseClosure.v
 Core/UniverseDeclarationTypes.v
 Core/UniverseImageSignature.v
+Core/UniverseCoverFactor.v
 Core/FillCubes.v
 Core/FillExamples.v
 Core/DagExamples.v
@@ -289,6 +290,7 @@ Core/InvertibleLiftEquiv.v
 Core/GroupoidFibrations.v
 Core/TopGroupoid.v
 Core/UniverseClosureExamples.v
+Core/UniverseSlotExamples.v
 Core/FramesNat.v
 Core/FramesUnit.v
 Core/Desc.v

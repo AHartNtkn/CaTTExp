@@ -124,14 +124,15 @@ preceding declaration table. The closure appends the two inverse data
 for the image projection over the given base. See the
 [Rocq status](../../../rocq/README.md).
 
-The checker proves soundness for the two presentation checks and for the
-closed fields it appends. A successful slot traversal is stable as the
-fuel increases, and the typing checks accept derivable premises with
-sufficient fuel. This uses the ordinary table's fuel interface. The
-verification of the slot reader against the full signature grammar,
-including nested open entries and fixed coefficients, remains a topic for
-independent review. The branch has checked examples for the terminal
-fibration diagram, seed membership reuse, ordered generation, and rejection of
-missing and circular evidence. The extracted OCaml checker accepts the
-ordered closure example and rejects the same declaration before its family.
-The full build passes with Rocq 9.3.1 and stdlib 9.2.0.
+The [declarative account](../../../rocq/Core/UniverseSlotSpecification.v)
+specifies ordered occurrences in the ordinary signature grammar and
+proves soundness and completeness of the reader. The signature review
+found three cases to correct. Nullary input lists contribute no object
+slot. Covariant targets allowed in a based first prefix are read through
+their open places. The forming substitution is scoped before opening the
+new binders. The program checker has an equivalent fuel-free judgment
+using these occurrences and ordinary typing of its premises and fields.
+
+These results concern literal declarations. The [dependent interpretation](directed-universe-dependent.md#rocq-prerequisites-from-the-independent-reading)
+and [membership descent along covers](directed-universe-local-descent.md)
+remain to be formalized.

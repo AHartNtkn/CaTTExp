@@ -59,12 +59,24 @@ and the [hierarchy](../notes/conjectures/outbox/directed-universe-hierarchy.md).
   external object slots from each presentation, then checks both image
   fields before committing the declaration. The soundness theorem records
   the typing of all those premises and of the admitted fields.
+- `Core/UniverseSlotSpecification.v` specifies external occurrences in
+  signature order, with separate rules for object parameters, operation
+  and cell endpoints, and recursive descent. The soundness and
+  completeness proofs cover plain, based and graded signatures, nested
+  open parameters, fixed coefficients, comma extensions and pullbacks.
+  The ordinary formation row still checks the whole graded telescope.
+- `Core/UniverseProgramSpecification.v` gives fuel-free typing and
+  occurrence judgments for both generic presentations and for whole
+  literal declaration programs, with soundness and eventual completeness.
 - `Core/UniverseClosureExamples.v` exercises the two fibres of a closed
   fibration diagram, reuses the seed membership in both contexts and checks
   a second generation seeded by the first label groupoid. It rejects
   missing membership, circular evidence and use of a family before its
-  declaration. It also checks how the slot reader treats open parameters
-  and fixed bases of pullback targets.
+  declaration. It also checks open parameters and fixed bases of pullback
+  targets. `Core/UniverseSlotExamples.v` covers nullary sources, covariant
+  targets in based prefixes, nested last structures, graded signatures,
+  fixed pullback legs, escapes across binders, and the fibre of a point
+  inclusion into a discrete pair.
 - `Core/RelativeImage.v` constructs the relative image as an ordinary
   based first structure. `Core/UniverseImageSignature.v` proves that the
   generating data are typed and checks the factor and diagonal comparisons

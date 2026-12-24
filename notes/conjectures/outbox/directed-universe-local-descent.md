@@ -100,3 +100,27 @@ Now take a first representative r. At 1 there is none since A has no fixed point
 No actual cover W → A can realize this operation, even up to equivalence on the decoded objects. Choose an underlying point of W and the resulting T-point constant in BD. Every genuine family over W restricts there with trivial monodromy around BD. The required pair has nontrivial monodromy. In particular adding more actual refinements will not fix this example.
 
 The [finite calculation](directed-universe-review-check.py) includes a useful diagnostic. Add the endomorphism of T which is the identity on A and sends the loop of BD to the identity. It fixes every T-point of A but changes the prescribed output. The operation immediately fails this naturality test. The example therefore rules out extrapolating from closed image detection alone. A positive proof for the actual syntax can exploit substitution or the bodies of terms. Treating an arbitrary operation on test points as an old term would give a spurious negative answer to question 1.
+
+## Scope of the Rocq work
+
+The [cover factorization proof](../../../rocq/Core/UniverseCoverFactor.v)
+constructs inverse data for the projection of a relative image test
+through which a cover factors. It uses the ordinary image lift and the
+inverse data of the image projection to construct the section. The
+diagonal of the test gives the other inverse law. This is the
+factorization step in §1. Membership descent also needs the comparison
+between a pulled-back representation image and the original image.
+
+The tree proof in §3 uses completion to contract the label groupoid over
+the monic map and to turn membership of the tree into a code over the
+base. Raw labels may have several representatives of the point. The
+closed monic test therefore needs a separate raw derivation in a port
+that postpones completion. For visible lifts, the simultaneous
+interpretation would give a section by translating both the lift and its
+triangle. That route depends on proving the interpretation first.
+See the [independent reading of the indexed argument](directed-universe-dependent.md#rocq-prerequisites-from-the-independent-reading).
+
+The three-instance calculation in §1 is a paper reduction with explicit
+cover and change-of-base hypotheses. Its formalization must construct the
+cover premises, their membership descent, and the resulting finite
+extension of the declaration program.

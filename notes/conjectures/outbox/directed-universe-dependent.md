@@ -118,3 +118,31 @@ This finishes the rows. Interpret the derivation of H over S, using the constant
 As a check, the same argument for a point term z ⊢ x(z) : 1 → C gives a section of S × C over S and hence a map S → C agreeing at z. This gives the visible-body form of the old [(G-abs) admissibility question](../../g-abs-uses.md). For a section premise include its projection comparison in the interpretation. The [countermodel for arbitrary semantic operations](../../g-abs-one-type-fibres.md) explicitly distinguishes that problem from admissibility. The [separation example](directed-universe-local-descent.md#5-why-detection-of-closed-covers-is-insufficient) fails the restriction comparison and so cannot be substituted for such a body. No inference from a test on all global points is being used.
 
 The parts most in need of an independent check are the pure substitution comparisons, determination with the expanded prefix, and the transport of the whole mixed square by (2). Failure in any of these rows would leave §1 as a reduction for the expressions whose rows do work. No new operation symbol or change of kernel equality is proposed.
+
+## Rocq prerequisites from the independent reading
+
+The argument above remains at paper level. The independent reading against
+the Rocq table identified three places where the proposed derivations need
+additional work.
+
+- Restriction of a naturality motive may introduce an iterated pullback
+  whose varying input is itself a pullback. The current covariance test
+  recognizes a literal carrier at that input. A candidate derivation
+  determines the two projections and their compared triangle separately,
+  then assembles the comparison by the last-structure unit. The comparison
+  and its β law still need a proof. [Covariance test](../../../rocq/Core/Structures.v)
+- The indexed expansion bases its first carriers. The displayed grade
+  format in Rocq only supports unbased first carriers. The expansion
+  needs relative grade entries and proofs for the lift and unit.
+  [Grade format](../../../rocq/Core/StructuresGrpd.v)
+- The binary product and arbitrary-gap arrow arguments invoke ordinary
+  rules and comparisons from the paper kernel that are only partly ported.
+  Checking the component cells of a planar diagram leaves the mixed-square
+  comparison to prove. [Product rows](../../../rocq/Core/Products.v) ·
+  [Planar trees](../../../rocq/Core/PlanarTree.v)
+
+At the program level a translation must also transport references to
+earlier declaration fields after inserting auxiliary instances. The
+existing append lemma preserves a fixed reference when extending the
+prefix. Inserting instances before a later declaration requires renaming
+the references in that declaration's types and terms. [Declaration checker](../../../rocq/Core/UniverseClosureChecking.v)

@@ -20,6 +20,18 @@
 
 *Source:* project standard 5, as changed on 2026-12-23: a universe is a research goal, S139. Until then the standard was "no universes, ever", and `notes/pseudo-vs-gray.md` §4.7 records the reasons given for it.
 
+**Rocq status.** The S139 branch checks literal generation and mere-closure
+declarations in the ordinary kernel table. The external slot reader has
+a declarative specification, and Rocq proves both directions of its
+correctness. The representation morphism context and the relative image
+conclusion have structural typing proofs. Covers pull back over a
+groupoid, monic maps pull back and compose, and the relative image
+comparison has inverse maps when the original image has groupoid data.
+The general inheritance of those data, descent for actual representation
+projections, and dependent local-presentation elimination are still open
+in Rocq. [Rocq formalization status](../rocq/README.md)
+
+
 ### 0.3 Universal properties are witnessed by cells
 
 *Source:* project standard 5; `notes/archive/design-decisions.md` §1.1 (laws of T are never definitional); ledger S6, S19 (surface conveniences).

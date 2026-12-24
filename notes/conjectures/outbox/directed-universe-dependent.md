@@ -164,6 +164,14 @@ additional work.
   [Product rows](../../../rocq/Core/Products.v) ·
   [Planar trees](../../../rocq/Core/PlanarTree.v)
 
+Rocq derives [cover stability over a groupoid](../../../rocq/Core/CoverBaseChange.v)
+from the monic section projection. The
+[relative image comparison](../../../rocq/Core/RelativeImageChangeOfBase.v)
+uses groupoid data on the original image and gives the two projected
+inverse laws. These results supply part of the descent argument. The
+generic-point interpretation and the comparison for actual
+representation projections are still needed.
+
 At the program level a translation must also transport references to
 earlier declaration fields after inserting auxiliary instances. The
 existing append lemma preserves a fixed reference when extending the

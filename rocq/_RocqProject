@@ -201,7 +201,9 @@ Core/FillImage.v
 Core/UniverseMembership.v
 Core/UniverseRepresentations.v
 Core/UniverseFamilyMaps.v
+Core/UniverseEquivalences.v
 Core/UniverseClosure.v
+Core/UniverseDeclarationTypes.v
 Core/FillCubes.v
 Core/FillExamples.v
 Core/DagExamples.v

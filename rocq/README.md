@@ -31,16 +31,20 @@ and the [hierarchy](../notes/conjectures/outbox/directed-universe-hierarchy.md).
   the equivalence data for two pullbacks over a test object.
 - `Core/UniverseFamilyMaps.v` constructs the last structure for a pair of
   labels and a map of the corresponding families. Its evaluation lifts to
-  the target comma with a checked comparison over the label. The inverse
-  laws needed for the representation groupoid are still open.
+  the target comma with a checked comparison over the label.
+- `Core/UniverseEquivalences.v` adds two one-sided inverses and their
+  round-trip laws, including the comparisons on the comma arrows. It
+  uses the ordinary core entries on the representing carrier.
 - `Core/UniverseClosure.v` gives the diagram with its fibration data, the
   two generic fibres, and their specialization at a closed diagram.
 - `Core/UniverseMembership.v` gives membership as inverse data for the
   relative image projection, using the image in `Core/Fill.v`.
+- `Core/UniverseDeclarationTypes.v` assembles the generator and closure
+  conclusions from that image and the representing last signature.
 
-The remaining kernel work is to construct the representing last signature,
-complete the image former, and check the seed and closure declarations in
-order. The signature checker must read the fixed object positions to check
+The image former and the declaration checker remain open. The former
+needs based first signatures whose entries can use the carrier projection
+and sources formed by pulling back two copies of that carrier. The signature checker must read the fixed object positions to check
 the external membership witnesses. Unique classification and the oriented
 universe belong to the subsequent derived development.
 

@@ -271,6 +271,9 @@ Core/SectionEvaluationComparisonCompose.v
 Core/SectionEvaluationComparisonReverse.v
 Core/SectionPrecompositionRoundTrip.v
 Core/SectionConeFromComparison.v
+Core/SectionMapPostcomposition.v
+Core/BasedSectionObject.v
+Core/BasedSectionAmbientEvaluation.v
 Core/SectionProjectionPaths.v
 Core/SectionProjectionMonic.v
 Core/CoverRestrictionData.v

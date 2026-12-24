@@ -148,6 +148,13 @@ and the [hierarchy](../notes/conjectures/outbox/directed-universe-hierarchy.md).
   with its specified projection. `Core/SectionConeFromComparison.v`
   lifts a comparison of evaluations and triangles and computes its
   projection over the test map.
+  `Core/SectionMapPostcomposition.v` gives the induced map of section
+  objects and its evaluation comparison with the family triangle.
+  `Core/BasedSectionObject.v` forms the pullback of section objects
+  used for based carriers. `Core/BasedSectionAmbientEvaluation.v`
+  gives the evaluation over the ambient groupoid and its projection
+  to the fixed family base. The comparison over the full based carrier
+  and its universal property remain to be proved.
   `Core/SectionReconstructionProjection.v` gives both projected laws
   of the reconstruction in the full cone context.
   `Core/SectionProjectionMonic.v` proves the diagonal and projected

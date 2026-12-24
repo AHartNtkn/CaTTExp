@@ -117,7 +117,15 @@ the restricted evaluation and its triangle](../../../rocq/Core/SectionPrecomposi
 A [comparison of section lifts](../../../rocq/Core/SectionConeFromComparison.v)
 then computes the path over the test map. Combining these with the
 comma–pullback comparisons for the pullback formulation and proving the
-general signature induction are still needed. The
+general signature induction are still needed.
+For the based case, [postcomposition of sections](../../../rocq/Core/SectionMapPostcomposition.v)
+gives the map on the two section objects and the evaluation comparison.
+The [pullback of those section objects](../../../rocq/Core/BasedSectionObject.v)
+has a checked projection to the based carrier. Its
+[ambient evaluation](../../../rocq/Core/BasedSectionAmbientEvaluation.v)
+has the triangle over the fixed family base. The comparison over the
+full based carrier and the universal property of the based section
+object remain open. The
 [independent reading](directed-universe-dependent.md#rocq-prerequisites-from-the-independent-reading)
 identifies relative grades on based carriers and the restriction of
 iterated pullback targets as separate typing prerequisites.

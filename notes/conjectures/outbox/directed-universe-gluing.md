@@ -43,6 +43,8 @@ over Q. Classifying the source and the map gives **one map Q → M over Ga ∘ x
 
 ## Size lemma for the certificates
 
+For the induction with parameters use [the independent reading of the size test](directed-universe-canonicity-review.md#1-the-size-test-with-nested-signatures). Carry the projection from pairs of a parameter and a structure throughout the induction. The adjoints giving nested solutions extend with this projection. Separate accessibility ranks at each parameter would not supply that conclusion.
+
 For clarity, the universe-change argument needed here is the following. Present inductive categories by a small presheaf presentation with the fixed localization data inside the smaller universe. Use the accessible structure presentations of the old soundness proof. On enlarging universes:
 
 * A presentable category presented at regular λ by a small category of λ-compact generators and λ-filtered completion has the same generators in the enlargement. An accessible functor presented at this rank extends by λ-filtered colimits. For two small inputs the hom space is unchanged, by its generator formula. For fixed smaller data one may increase the common rank below κ to accommodate all the functors and diagrams involved. In particular diagrams of size less than λ commute with λ-filtered colimits of spaces. Increase the rank also to make the functors preserve compact objects of that rank, using the usual sharply larger rank bound for accessible functors.

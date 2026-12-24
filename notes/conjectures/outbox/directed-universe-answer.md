@@ -8,7 +8,7 @@ Response to [the question](directed-universe.md), S139. Paper proposal for the i
 
 See also [the hierarchy by declaration order](directed-universe-hierarchy.md), [elimination of local premises along covers](directed-universe-local-descent.md) and [the proof audit](directed-universe-proof-audit.md). General dependent lists still require a descent argument for literal closure.
 
-The direct pair and the two-tree certificate scheme below are retained as a comparison. They are **not** additional premises of the revised proposal. The [earlier gluing note](directed-universe-gluing.md) supplies the common metatheory inputs and the relative size lemma. These are research notes awaiting independent review.
+The direct pair and the two-tree certificate scheme below are retained as a comparison. They are **not** additional premises of the revised proposal. The [earlier gluing note](directed-universe-gluing.md) supplies the common metatheory inputs and the relative size lemma. Independent readings cover [relative canonicity with local presentations](directed-universe-canonicity-review.md) and [internal coherence](directed-universe-coherence-review.md), subject to the inputs listed there.
 
 ## Which classifier?
 

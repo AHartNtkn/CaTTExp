@@ -4,7 +4,7 @@
    and its projection to the base. *)
 From Stdlib Require Import Lists.List.
 From CaTTExp Require Import Core.Syntax Core.Typing Core.Brep Core.Kernel
-  Core.Structures Core.Desc Core.FibData Core.Equations Core.PullbackShape.
+  Core.Structures Core.Desc Core.FibData Core.Equations Core.PullbackShape Core.Cells.
 Import ListNotations.
 
 Local Abbreviation K := (head Empty_set).
@@ -109,6 +109,32 @@ Example image_pairs_nat_object_path_refused :
   c_covariant st bare_same (@multimap Empty_set) 3 3 3 image_based_prefix
     (eqv star image_pairs (pull st (v 5) H (v 6) (v 5) (v 6))) = false.
 Proof. reflexivity. Qed.
+
+(* Build the source action using just the generated morphism context.
+   Its identity comparison is the same expression the lift machinery
+   uses for the other open sources. *)
+Definition image_pairs_morphism_context : Ctx K :=
+  ncx st cell bare_same (@multimap Empty_set) 3 image_based_prefix 5.
+
+Definition image_pairs_action : Tm K :=
+  open_action st 3 image_based_prefix (ids 5) (tsub 3 5)
+    (hv 3 5) (hv 3 5) image_pairs.
+
+Example image_pairs_action_checked :
+  checks K bare_kernel 60 image_pairs_morphism_context
+    image_pairs_action image_pairs_motive = true.
+Proof. vm_compute. reflexivity. Qed.
+
+Definition image_pairs_action_at_identity : Tm K :=
+  subst_tm image_pairs_action
+    (one_sub st cell bare_same (@multimap Empty_set) 3 image_based_prefix 5).
+
+Example image_pairs_action_beta_checked :
+  checks K bare_kernel 60 image_based_prefix
+    (open_action_beta st 3 image_based_prefix image_pairs)
+    (eqv (hom image_pairs image_pairs)
+      image_pairs_action_at_identity (unit_ star image_pairs)) = true.
+Proof. vm_compute. reflexivity. Qed.
 
 (* The induced map on pullbacks over a fixed base. The map on each leg
    comes with its own triangle. This supplies a term for the covariance

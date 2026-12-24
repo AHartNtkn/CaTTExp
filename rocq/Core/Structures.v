@@ -1341,13 +1341,20 @@ Definition open_top q (E : Ctx K) (t : Tm K) : nat :=
   fold_left (fun j k => Nat.max j (S k)) (tm_vars t) q.
 Definition open_index q (E : Ctx K) (Sr : Tm K) : Data K :=
   let j := open_top q E Sr in d_ctx (Brep.take j E) [] (d_ty (arr star Sr (subst_tm Sr (tsub q j))) d_nil).
+Definition open_action q E (src tgt : Sub K) (hm hc : nat -> Tm K) (t : Tm K) : Tm K :=
+  former (st (mk_st s_nat true q 0)) (open_index q E t)
+    (prefix_args q E (open_top q E t) src tgt hm hc (one (subst_tm t src))).
+
+Definition open_action_beta q (E : Ctx K) (t : Tm K) : Tm K :=
+  former (st (mk_st s_nat_beta true q 0)) (open_index q E t)
+    (sub_extend (ids (open_top q E t)) (one t)).
+
 Definition shat q E (src tgt : Sub K) (hm hc : nat -> Tm K) (t : Tm K) : option (Tm K) :=
   match classify q E t with
   | Some (p_sort k) => Some (hm k)
   | Some (p_ext k d) =>
       Some (former (st (mk_st s_nat true q 0)) (ext_index q E d t) (prefix_args q E (S d) src tgt hm hc (one (subst_tm t src))))
-  | Some p_open =>
-      Some (former (st (mk_st s_nat true q 0)) (open_index q E t) (prefix_args q E (open_top q E t) src tgt hm hc (one (subst_tm t src))))
+  | Some p_open => Some (open_action q E src tgt hm hc t)
   | _ => None
   end.
 Lemma sub_uses_args q (s : Sub K) : sub_uses q s = existsb (uses_from q) (sub_list s).
@@ -1553,7 +1560,7 @@ Definition usual_index q (E : Ctx K) e (A : Ty K) : Data K :=
 Definition one_cell q (E : Ctx K) (t : Tm K) : option (Tm K) :=
   match classify q E t with
   | Some (p_ext k d) => Some (former (st (mk_st s_nat_beta true q 0)) (ext_index q E d t) (sub_extend (ids (S d)) (one t)))
-  | Some p_open => Some (former (st (mk_st s_nat_beta true q 0)) (open_index q E t) (sub_extend (ids (open_top q E t)) (one t)))
+  | Some p_open => Some (open_action_beta q E t)
   | _ => None
   end.
 (* x x′ y : ⋆, s u : x → x′, β : s ≡ u, f : x′ → y  ⊢  s ; f ≡ u ; f *)

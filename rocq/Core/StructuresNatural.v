@@ -893,6 +893,67 @@ Proof.
   rewrite (fixed P base), base, (leg A P f l), (leg B P g r). reflexivity.
 Qed.
 
+Lemma fixed_base_leg_take q E j a p f :
+  tm_in j a = true -> tm_in j f = true ->
+  PullbackShape.fixed_base_leg same q (Brep.take j E) a p f =
+    PullbackShape.fixed_base_leg same q E a p f.
+Proof.
+  intros ina inf. unfold PullbackShape.fixed_base_leg, PullbackShape.carrier_map_entry.
+  destruct a as [k|D A args|h ix args]; [|reflexivity..].
+  destruct f as [d|D A args|h ix args]; [|reflexivity..].
+  cbn [tm_in] in ina, inf. apply Nat.ltb_lt in ina, inf.
+  unfold sort_at. now rewrite !lookup_take by assumption.
+Qed.
+
+Lemma fixed_base_pullback_take q E j t :
+  j <= len E -> tm_in j t = true ->
+  PullbackShape.fixed_base_pullback st same q E t = true ->
+  PullbackShape.fixed_base_pullback st same q (Brep.take j E) t = true.
+Proof.
+  intros bound scoped good. unfold PullbackShape.fixed_base_pullback in good |- *.
+  destruct (PullbackShape.read_pullback st same t) as [b|] eqn:read; [|discriminate].
+  rewrite BrepNatural.take_len by exact bound. rewrite scoped.
+  apply (PullbackShape.read_pullback_sound st same same_sound) in read as ->.
+  destruct b as [A P f B g].
+  unfold PullbackShape.pullback_term, at_head in scoped.
+  cbn [tm_in sub_in subs fold_left andb PullbackShape.left_object PullbackShape.base_object
+    PullbackShape.left_map PullbackShape.right_object PullbackShape.right_map] in scoped.
+  rewrite !andb_true_iff in scoped.
+  destruct scoped as [[[[ina _] inf] inb] ing].
+  cbn [PullbackShape.left_object PullbackShape.left_map
+    PullbackShape.right_object PullbackShape.right_map].
+  rewrite !fixed_base_leg_take by assumption.
+  rewrite !andb_true_iff in good |- *. tauto.
+Qed.
+
+Lemma fixed_base_pullback_top q E t :
+  q <= len E -> PullbackShape.fixed_base_pullback st same q E t = true ->
+  open_top q E t <= len E.
+Proof.
+  intros qe good. apply open_top_le; [exact qe|].
+  destruct (PullbackShape.fixed_base_pullback_sound st same same_sound _ _ _ good)
+    as (_ & _ & scoped & _).
+  apply (proj1 (proj2 vars_below)) in scoped.
+  now rewrite Forall_forall in scoped.
+Qed.
+
+Lemma fixed_base_pullback_motive_at_top q E t :
+  q <= len E -> PullbackShape.fixed_base_pullback st same q E t = true ->
+  let j := open_top q E t in
+  c_covariant st same mm q q q (Brep.take j E)
+    (arr star t (subst_tm t (tsub q j))) = true.
+Proof.
+  intros qe good j.
+  pose proof (fixed_base_pullback_top _ _ _ qe good) as bound. fold j in bound.
+  assert (scoped : tm_in j t = true).
+  { apply vars_below, Forall_forall. intros k ik. exact (open_top_in q E t k ik). }
+  pose proof (fixed_base_pullback_take _ _ _ _ bound scoped good) as prefix.
+  pose proof (BrepNatural.take_len j E bound) as size.
+  assert (q <= len (Brep.take j E)) as qj by (rewrite size; apply open_top_ge).
+  pose proof (fixed_base_pullback_motive _ _ _ qj prefix) as motive.
+  now rewrite size in motive.
+Qed.
+
 (* The guards of (nat) and (nat-β) hold of mapped data *)
 Lemma map_c_covariant p r q E C : c_covariant st same mm p r q E C = true -> c_covariant st same mm p r q (mC E) (mT C) = true.
 Proof.
@@ -1190,6 +1251,29 @@ Proof.
   destruct (nat_rows_framed q E (d_ty C d_nil) _ _ _ _ eq_refl sg ltac:(rewrite lt, ids_len; exact cv)) as [[r [a b]] [r' [a' b']]]. rewrite lt, ids_len in b, b'.
   split; [exists r|exists r']; (split; [assumption|lia]).
 Qed.
+(* A recognized source gives both rows used by open_action and
+   open_action_beta at the prefix determined by that source. *)
+Lemma fixed_base_pullback_action_rows q E t :
+  any_signature st same mm true q E = true -> ctx_in E = true ->
+  PullbackShape.fixed_base_pullback st same q E t = true ->
+  let j := open_top q E t in
+  (exists r, rows (mk_st s_nat true q 0) (open_index q E t) = Some r /\
+    len (arity r) = S (j + (j - q) + (j - q))) /\
+  (exists r, rows (mk_st s_nat_beta true q 0) (open_index q E t) = Some r /\
+    len (arity r) = S j).
+Proof.
+  intros signature scoped recognized j.
+  assert (qe : q <= len E).
+  { unfold any_signature in signature. apply andb_true_iff in signature as [bound _].
+    now apply Nat.leb_le. }
+  assert (bounds : q <= j <= len E).
+  { split; [apply open_top_ge|now apply (fixed_base_pullback_top q E t)]. }
+  pose proof (any_signature_take q E j signature scoped bounds) as prefix.
+  pose proof (fixed_base_pullback_motive_at_top q E t qe recognized) as motive.
+  pose proof (nat_rows _ _ _ prefix motive) as found.
+  unfold open_index. fold j. now rewrite (BrepNatural.take_len j E) in found by lia.
+Qed.
+
 Lemma map_nat_former q E C s : any_signature st same mm true q E = true -> c_covariant st same mm q q q E C = true -> sub_len s = S (len E + (len E - q) + (len E - q)) ->
   mt (former (st (mk_st s_nat true q 0)) (nat_ix E C) s) = former (st (mk_st s_nat true q 0)) (nat_ix (mC E) (mT C)) (mS s).
 Proof.
@@ -1513,7 +1597,7 @@ Proof.
   - assert (qe : q <= len E) by (unfold any_signature in sg; apply andb_true_iff in sg as [l _]; now apply Nat.leb_le).
     set (j := open_top q E t). assert (qj : q <= j) by apply open_top_ge.
     assert (je : j <= len E) by (now apply (open_source_top_le st same mm)).
-    unfold open_index. rewrite (open_top_map _ _ _ e). fold j. symmetry.
+    unfold open_action, open_index. rewrite (open_top_map _ _ _ e). fold j. symmetry.
     change (d_ctx (Brep.take j E) [] (d_ty (arr star t (subst_tm t (tsub q j))) d_nil))
       with (nat_ix (Brep.take j E) (arr star t (subst_tm t (tsub q j)))).
     rewrite (map_nat_former q (Brep.take j E)).

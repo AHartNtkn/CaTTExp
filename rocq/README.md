@@ -47,8 +47,9 @@ and the [hierarchy](../notes/conjectures/outbox/directed-universe-hierarchy.md).
 - `Core/PullbackShape.v` shares the pullback signature with `Core/Desc.v`
   and checks the dependencies of pullback sources over a fixed base.
   The naturality prefix in `Core/Structures.v` retains both map legs.
-  Naturality accepts a fixed-base pullback as the target of a map motive.
-  The dependency test implies the guard for the induced map on that source.
+  The dependency test supplies both naturality rows at the free-variable
+  prefix. The image tests check the generated source action and its
+  identity comparison.
 
 The image former and the declaration checker remain open. The former
 needs based first signatures whose entries can use the carrier projection

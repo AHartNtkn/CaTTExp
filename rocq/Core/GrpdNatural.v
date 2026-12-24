@@ -91,7 +91,7 @@ Proof.
       pose proof (sort_at_len _ _ _ so). lia. }
     pose proof (open_source_top_le st same mm _ _ _ c qe) as je.
     pose proof (open_top_ge q E0 t) as qj.
-    unfold open_index. rewrite tops, take_app by lia.
+    unfold open_action, open_index. rewrite tops, take_app by lia.
     rewrite (prefix_args_app q (open_top q E0 t) src tgt hm hc hm' hc'); [reflexivity|exact je|].
     intros k kj. split; [apply am|apply ac]; lia.
 Qed.

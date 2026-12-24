@@ -142,7 +142,10 @@ gives a comparison with its triangle over the fixed family.
 keeps its specified projection to the fixed family. The
 [input comparison](../../../rocq/Core/BasedSectionInput.v)
 maps its domain to the original family domain with triangles over both
-projections. The evaluation comparison over the full based carrier and
+projections. The [composite restriction comparison](../../../rocq/Core/PullbackTestCompositeRestriction.v)
+identifies the change of test for the literal composite label with the
+consecutive restriction map and computes both projected paths.
+The evaluation comparison over the full based carrier and
 the universal property of the based section object remain open. The
 [independent reading](directed-universe-dependent.md#rocq-prerequisites-from-the-independent-reading)
 identifies relative grades on based carriers and the restriction of

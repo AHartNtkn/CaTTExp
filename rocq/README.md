@@ -164,7 +164,10 @@ and the [hierarchy](../notes/conjectures/outbox/directed-universe-hierarchy.md).
   the evaluations of those two paths in the base sections with their
   triangles over the fixed family. `Core/BasedSectionInput.v` maps the evaluation
   domain to the original based family domain with both projection
-  triangles. The comparison over the full based carrier
+  triangles. `Core/PullbackTestCompositeRestriction.v` compares consecutive
+  restriction with the change of test that uses the reflexive label
+  triangle. It computes the comparison at both pullback projections.
+  The comparison over the full based carrier
   and its universal property remain to be proved.
   `Core/SectionReconstructionProjection.v` gives both projected laws
   of the reconstruction in the full cone context.

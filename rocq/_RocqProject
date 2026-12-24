@@ -265,6 +265,8 @@ Core/SectionActionPullbackComparison.v
 Core/PullbackTestConeChange.v
 Core/PullbackLiftSolved.v
 Core/PullbackTestChangeMap.v
+Core/PullbackConeCellChange.v
+Core/PullbackTestCompositeRestriction.v
 Core/SectionActionOnPullbacks.v
 Core/PullbackTestChangeComposition.v
 Core/PullbackTestComposeCone.v

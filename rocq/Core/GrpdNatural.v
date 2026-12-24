@@ -119,9 +119,11 @@ Qed.
 Lemma classify_app q t : classify st same mm q E t = classify st same mm q E0 t.
 Proof.
   destruct t; cbn [classify]; [now rewrite sort_at_app|..];
-    (destruct (negb _); [reflexivity|]);
+    (destruct (uses_from q _) eqn:used; [cbn [negb]|reflexivity]);
+    unfold open_source;
     (rewrite (open_head_ext st same mm (open_leaf st same mm q E) (open_leaf st same mm q E0)) by (intros a _; apply oleaf_ext; intros j _; cbn [carrier_leaf]; apply sort_at_app));
-    (destruct (open_head _ _ _ _ _ _); [reflexivity|]);
+    (rewrite fixed_base_pullback_app by exact used);
+    (destruct (_ || _); [reflexivity|]);
     destruct (ext_args st same _) as [[[[[N P] n] [kk| |]] [dd| |]]|]; try reflexivity;
     now rewrite sort_at_app, ext_lookup_app.
 Qed.
@@ -153,13 +155,8 @@ Proof.
     now rewrite (am k (lookup_lt _ _ _ lk)).
   - pose proof (ext_below _ _ _ _ c) as dl. unfold ext_index. rewrite take_app by lia.
     rewrite (prefix_args_app q (S d) src tgt hm hc hm' hc') by (lia || (intros; split; [apply am|apply ac]; lia)). reflexivity.
-  - destruct (classify_open st same mm _ _ _ c) as [u _].
-    assert (tops : open_top q E t = open_top q E0 t) by reflexivity.
-    assert (qe : q <= len E0).
-    { rewrite (proj1 (proj2 (uses_vars q))) in u.
-      apply existsb_exists in u as [k [ik qk]]. apply Nat.leb_le in qk.
-      destruct (open_source_variables st same mm _ _ _ c k ik) as [l|so]; [lia|].
-      pose proof (sort_at_len _ _ _ so). lia. }
+  - assert (tops : open_top q E t = open_top q E0 t) by reflexivity.
+    pose proof (open_source_param_le st same mm _ _ _ c) as qe.
     pose proof (open_source_top_le st same mm _ _ _ c qe) as je.
     pose proof (open_top_ge q E0 t) as qj.
     unfold open_action, open_index. rewrite tops, take_app by lia.

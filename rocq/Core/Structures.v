@@ -96,7 +96,7 @@
    the note §3.1, nat_d(h) ≡ h_d, uniqueness). *)
 From Stdlib Require Import Arith.PeanoNat Bool.Bool Lists.List Lia.
 From CaTTExp Require Import Core.Syntax Core.Typing Core.Cells Core.Contract Core.ContractInduction Core.Brep.
-From CaTTExp Require Core.Multimap Core.BrepNatural Core.PullbackShape.
+From CaTTExp Require Core.Multimap Core.BrepNatural Core.PullbackShape Core.Variables.
 From CaTTExp Require Export Core.StructureNames.
 Import ListNotations.
 
@@ -289,12 +289,16 @@ Definition oleaf := oleaf_at nested_sig param_open.
    parameters (comma objects over the parameters included), or a former applied to
    leaves (carriers, or such formers again) at open parameters (p_open, above) *)
 Definition open_leaf q (E : Ctx K) : Tm K -> bool := oleaf (carrier_leaf q E) (fun a => negb (uses_from q a)).
+Definition open_source q (E : Ctx K) (t : Tm K) : bool :=
+  open_head (open_leaf q E) (fun a => negb (uses_from q a)) t ||
+  PullbackShape.fixed_base_pullback st same q E t.
+
 Definition classify q (E : Ctx K) (t : Tm K) : option part :=
   match t with
   | var j => if sort_at q E j then Some (p_sort j) else if Nat.ltb j q then Some p_const else None
   | _ =>
       if negb (uses_from q t) then Some p_const else
-      if open_head (open_leaf q E) (fun a => negb (uses_from q a)) t then Some p_open else
+      if open_source q E t then Some p_open else
       match ext_args t with
       | Some (N, P, n, var k, var d) =>
           if negb (uses_from q N || uses_from q P || uses_from q n) && sort_at q E k && Nat.ltb k d && Nat.leb q d
@@ -324,7 +328,7 @@ Lemma classify_ext (sound : forall a b, same a b = true -> a = b) q E t k d : cl
 Proof. unfold classify. destruct t as [j|D A s|f ix s].
   - destruct (sort_at q E j); [discriminate|]. destruct (Nat.ltb j q); discriminate.
   - destruct (negb _); [discriminate|]. cbn. discriminate.
-  - destruct (negb (uses_from q (former f ix s))); [discriminate|]. destruct (open_head _ _ _); [discriminate|].
+  - destruct (negb (uses_from q (former f ix s))); [discriminate|]. destruct (open_source _ _ _); [discriminate|].
     destruct (ext_args (former f ix s)) as [[[[[N P] n] X] x]|] eqn:a; [|discriminate].
     destruct X as [k'| |]; try discriminate. destruct x as [d'| |]; try discriminate.
     destruct (_ && _) eqn:c; [|discriminate]. intros [= <- <-].
@@ -341,7 +345,7 @@ Lemma classify_sort q E t k : classify q E t = Some (p_sort k) -> t = var k /\ s
 Proof. unfold classify. destruct t as [j|D A s|f ix s].
   - destruct (sort_at q E j) eqn:so; [now intros [= <-]|]. destruct (Nat.ltb j q); discriminate.
   - destruct (negb _); [discriminate|]. cbn. discriminate.
-  - destruct (negb _); [discriminate|]. destruct (open_head _ _ _); [discriminate|].
+  - destruct (negb _); [discriminate|]. destruct (open_source _ _ _); [discriminate|].
     destruct (ext_args (former f ix s)) as [[[[[? ?] ?] [k'| |]] [d'| |]]|]; try discriminate.
     destruct (_ && _); discriminate. Qed.
 Lemma classify_const_uses q E t : classify q E t = Some p_const -> uses_from q t = false.
@@ -349,7 +353,7 @@ Proof.
   unfold classify. destruct t as [j|D A r|h ix r].
   - destruct (sort_at q E j); [discriminate|]. destruct (Nat.ltb_spec j q); [|discriminate]. intros _. cbn [uses_from]. now apply Nat.leb_gt.
   - destruct (uses_from q _); [|reflexivity]. cbn. discriminate.
-  - destruct (uses_from q _); [|reflexivity]. cbn [negb]. destruct (open_head _ _ _); [discriminate|].
+  - destruct (uses_from q _); [|reflexivity]. cbn [negb]. destruct (open_source _ _ _); [discriminate|].
     destruct (ext_args _) as [[[[[? ?] ?] [| |]] [| |]]|]; try discriminate. destruct (_ && _); discriminate.
 Qed.
 (* An extended carrier N ↓ X is not a former at an open parameter: X is in the type of x *)
@@ -364,13 +368,27 @@ Proof.
   rewrite pf in o. cbn [andb] in o. discriminate o. right; right; right; now left. Qed.
 (* A former applied to carriers: its head, index and arguments *)
 Lemma classify_open q E t : classify q E t = Some p_open ->
-  uses_from q t = true /\ open_head (open_leaf q E) (fun a => negb (uses_from q a)) t = true.
+  uses_from q t = true /\ open_source q E t = true.
 Proof. unfold classify. destruct t as [j|D A s|f ix s].
   - destruct (sort_at q E j); [discriminate|]. destruct (Nat.ltb j q); discriminate.
   - destruct (negb _); [discriminate|]. cbn. discriminate.
-  - destruct (uses_from q _); [|discriminate]. cbn [negb]. destruct (open_head _ _ _); [now split|].
+  - destruct (uses_from q _); [|discriminate]. cbn [negb]. destruct (open_source _ _ _); [now split|].
     destruct (ext_args (former f ix s)) as [[[[[? ?] ?] [k'| |]] [d'| |]]|]; try discriminate.
     destruct (_ && _); discriminate. Qed.
+
+Lemma classify_open_intro q E t :
+  uses_from q t = true -> open_source q E t = true -> classify q E t = Some p_open.
+Proof.
+  destruct t as [k|D A s|h ix s]; [discriminate 2|discriminate 2|].
+  cbn [classify]. now intros -> ->.
+Qed.
+
+Lemma ext_not_pullback q E dir N P n X x :
+  PullbackShape.fixed_base_pullback st same q E (ext_head dir N P n X x) = false.
+Proof.
+  unfold PullbackShape.fixed_base_pullback, PullbackShape.read_pullback, ext_head.
+  destruct dir, (same _ _); reflexivity.
+Qed.
 
 (* X × K := ∀(Z; p₁ : Z → A, p₂ : Z → B) at a carrier X in one place and an object K over Γ in
    the other: X.N of the sheet (spec/kernel-summary.md §6) at P := ⊤, N := K, which a last
@@ -383,6 +401,24 @@ Definition prod_source q (E : Ctx K) (t : Tm K) : bool :=
       forallb (fun a => carrier_leaf q E a || negb (uses_from q a)) (sub_list s)
   | _ => false
   end.
+Lemma pullback_not_prod (sound : forall a b, same a b = true -> a = b) q E t :
+  PullbackShape.fixed_base_pullback st same q E t = true -> prod_source q E t = false.
+Proof.
+  intros recognized.
+  destruct (PullbackShape.fixed_base_pullback_sound st same sound _ _ _ recognized)
+    as ([dir A P f B g] & -> & _).
+  unfold PullbackShape.pullback_term, at_head, sig_ix, prod_source.
+  destruct dir. all: cbn [PullbackShape.reverse_comparison]; now rewrite andb_false_r.
+Qed.
+
+Lemma classify_prod_open (sound : forall a b, same a b = true -> a = b) q E t :
+  classify q E t = Some p_open -> prod_source q E t = true ->
+  open_head (open_leaf q E) (fun a => negb (uses_from q a)) t = true.
+Proof.
+  intros h prod. destruct (classify_open _ _ _ h) as [_ h'].
+  apply orb_true_iff in h' as [open|pullback]; [exact open|].
+  rewrite (pullback_not_prod sound _ _ _ pullback) in prod. discriminate.
+Qed.
 (* A former applied to carriers is a source of any first entry, and of a last entry when it is
    X × K; and a target of a last entry *)
 Definition ends_ok (first : bool) q (E : Ctx K) (Sr Tg : Tm K) : bool :=
@@ -942,7 +978,7 @@ Proof.
     assert (oh : open_head (open_leaf q E) (fun a => negb (uses_from q a)) (former h ix r) = true).
     { exact (open_lt ns nested_sig po param_open (nd_tm (former h ix r)) (fun f q E _ h => hn f q E h) (fun f q E j _ h => hp f q E j h)
         _ _ _ _ _ (fun k h => h) (fun a h => h) (le_n _) o). }
-    rewrite oh. reflexivity.
+    unfold open_source. now rewrite oh.
 Qed.
 Lemma nparts_g_all q E ts ps : nparts_g ns po q E ts = Some ps -> all_parts q E ts = Some ps.
 Proof.
@@ -1418,10 +1454,11 @@ Qed.
 
 (* The current grammar accepts only carrier variables in open positions.
    This gives a bound even before a separate term-typing premise is used. *)
-Lemma open_source_variables q E t : classify q E t = Some p_open ->
+Lemma open_source_variables q E t :
+  open_head (open_leaf q E) (fun a => negb (uses_from q a)) t = true ->
   forall k, In k (tm_vars t) -> k < q \/ sort_at q E k = true.
 Proof.
-  intros c. destruct (classify_open _ _ _ c) as [_ oh].
+  intros oh.
   assert (ol : oleaf (carrier_leaf q E) (fun a => negb (uses_from q a)) t = true).
   { destruct t as [|D A r|h ix r]; try discriminate. rewrite oleaf_former. exact oh. }
   apply (oleaf_vars (carrier_leaf q E) (fun a => negb (uses_from q a))
@@ -1434,12 +1471,35 @@ Proof.
     by (apply existsb_exists; now exists j). rewrite e' in fa. discriminate.
 Qed.
 
+Lemma classified_open_scope q E t :
+  classify q E t = Some p_open -> q <= len E ->
+  forall k, In k (tm_vars t) -> k < len E.
+Proof.
+  intros c qe. destruct (classify_open _ _ _ c) as [_ source].
+  apply orb_true_iff in source as [open|pullback].
+  - intros k ik. destruct (open_source_variables _ _ _ open k ik) as [l|so]; [lia|].
+    now apply (sort_at_len q E).
+  - apply PullbackShape.fixed_base_pullback_scoped in pullback.
+    apply (proj1 (proj2 Variables.vars_below)) in pullback. now rewrite Forall_forall in pullback.
+Qed.
+
 Lemma open_source_top_le q E t : classify q E t = Some p_open ->
   q <= len E -> open_top q E t <= len E.
 Proof.
-  intros c qe. apply open_top_le; [exact qe|]. intros k ik.
-  destruct (open_source_variables _ _ _ c k ik) as [l|so]; [lia|].
-  now apply (sort_at_len q E).
+  intros c qe. apply open_top_le; [exact qe|now apply (classified_open_scope q E t)].
+Qed.
+
+Lemma open_source_param_le q E t : classify q E t = Some p_open -> q <= len E.
+Proof.
+  intros c. destruct (classify_open _ _ _ c) as [u source].
+  rewrite (proj1 (proj2 (BrepNatural.uses_vars q))) in u.
+  apply existsb_exists in u as [k [ik qk]]. apply Nat.leb_le in qk.
+  apply orb_true_iff in source as [open|pullback].
+  - destruct (open_source_variables q E t open k ik) as [l|sort]; [lia|].
+    pose proof (sort_at_len _ _ _ sort). lia.
+  - apply PullbackShape.fixed_base_pullback_scoped in pullback.
+    apply (proj1 (proj2 Variables.vars_below)) in pullback.
+    rewrite Forall_forall in pullback. specialize (pullback k ik). lia.
 Qed.
 (* The maps at the slots of a list ts: S(h) at each place *)
 Definition lmaps q E (src tgt : Sub K) (hm hc : nat -> Tm K) (ts : list (Tm K)) (i : nat) : Tm K :=

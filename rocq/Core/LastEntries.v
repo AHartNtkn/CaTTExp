@@ -92,9 +92,12 @@ Proof. unfold ends_ok. destruct (classify st eqK mm q E S) as [c|] eqn:e; [|disc
   - destruct (classify_ext st eqK mm eqK_sound _ _ _ _ _ e) as (dir & N & P & n & -> & uN & uP & un & sk & kd & qd & l).
     exists k. split; [exact sk|right; left]. exists dir, N, P, n, d. repeat split; auto.
   - destruct ct; discriminate h.
-  - cbn [negb andb] in h. destruct (classify_open st eqK mm _ _ _ e) as [_ oh].
-    destruct (open_head_elim st eqK mm eqK_sound _ _ _ oh) as (f & i & E' & s & -> & _ & _ & oa).
-    assert (h' : prod_source st eqK q E (former (st (mk_st s_form f (sub_len s) i)) (d_ctx E' [] d_nil) s) = true) by (destruct ct; [exact h|discriminate|exact h|exact h]). clear h. rename h' into h.
+  - cbn [negb andb] in h.
+    assert (prod : prod_source st eqK q E S = true)
+      by (destruct ct; try exact h; discriminate).
+    clear h. rename prod into h.
+    pose proof (classify_prod_open st eqK mm eqK_sound _ _ _ e h) as oh.
+    destruct (open_head_elim st eqK mm eqK_sound _ _ _ oh) as (f & i & E' & s & -> & _ & _ & _).
     cbn [prod_source] in h. rewrite !andb_true_iff in h. destruct h as [[[hs es] n1] fl]. apply eqK_sound in hs. rewrite hs.
     apply (proj1 (proj2 (proj2 (eqb_sound K eqK eqK_sound)))) in es as ->.
     apply Nat.eqb_eq in n1. destruct (one_true _ _ n1) as (i0 & a & ea & la & others). destruct a as [k| |]; try discriminate. cbn [carrier_leaf] in la.

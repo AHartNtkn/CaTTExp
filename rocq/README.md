@@ -53,11 +53,12 @@ and the [hierarchy](../notes/conjectures/outbox/directed-universe-hierarchy.md).
   carrier maps. Duality interchanges the two directions of the pullback
   comparison cell and preserves recognition. The image tests check the
   generated source action in both directions and its identity comparison
-  in the relative image signature.
+  in the relative image signature. The ordinary first-signature checker
+  accepts the diagonal entry and selects that action and comparison.
 
 The image former and the declaration checker remain open. The former
-needs based first signatures whose entries can use the carrier projection
-and sources formed by pulling back two copies of that carrier. The signature checker must read the fixed object positions to check
+needs a based first signature whose dependent entries can use the
+carrier projection. The signature checker must read the fixed object positions to check
 the external membership witnesses. Unique classification and the oriented
 universe belong to the subsequent derived development.
 

@@ -157,6 +157,9 @@ Proof.
     by (apply (ext_not_open st same mm same_sound _ _ _ _ _ _ _ _ ea); cbn [uses_from negb]; now rewrite (proj2 (Nat.leb_le q k) qk)).
   unfold ext_head in ea, no |- *. unfold classify.
   cbn [uses_from sub_uses]. rewrite (proj2 (Nat.leb_le q k) qk), !orb_true_r. cbn [negb].
+  fold (ext_head st dir N P n (var k) (var d)).
+  unfold open_source. rewrite ext_not_pullback, orb_false_r.
+  unfold ext_head.
   rewrite no, ea, uN, uP, un, so, lk.
   rewrite (proj2 (Nat.ltb_lt k d) kd), (proj2 (Nat.leb_le q d) qd), Nat.eqb_refl, (proj1 (proj2 (eqb_refl K same same_refl))). reflexivity.
 Qed.
@@ -304,6 +307,11 @@ Proof.
   destruct (oleaf_vars st same mm _ _ (fun k => k < q \/ carrier_leaf q E (var k) = true) hv hf t ol k ik) as [l|ck]; [apply Nat.leb_le in qk; lia|].
   apply existsb_exists. exists k. split; [|exact qk]. exact (r_oleaf_vars _ _ (carrier_apart q E) t ol k ik ck).
 Qed.
+Hypothesis fixed_base_pullback_image : forall q E t,
+  PullbackShape.fixed_base_pullback st same q E t = true ->
+  PullbackShape.fixed_base_pullback st same q (mC E) (mt t) = true /\
+  (uses_from q t = true -> uses_from q (mt t) = true).
+
 Lemma r_classify q E t p : classify st same mm q E t = Some p -> classify st same mm q (mC E) (mt t) = Some p.
 Proof.
   destruct p as [k|k d| |].
@@ -320,14 +328,16 @@ Proof.
       destruct (Nat.ltb_spec j q); [reflexivity|lia].
     + apply classify_c, r_uses. cbn [classify] in c. destruct (uses_from q (coh D A r)) eqn:u; [|reflexivity]. cbn in c. discriminate.
     + apply classify_c, r_uses. unfold classify in c. destruct (uses_from q (former f ix r)) eqn:u; [|reflexivity].
-      cbn [negb] in c. destruct (open_head _ _ _ _ _ _); [discriminate|].
+      cbn [negb] in c. destruct (open_source _ _ _ _ _ _); [discriminate|].
       destruct (ext_args st same (former f ix r)) as [[[[[? ?] ?] [| |]] [| |]]|]; try discriminate. destruct (_ && _); discriminate.
-  - intros c. destruct (classify_open st same mm _ _ _ c) as [u oh].
-    pose proof (r_open_uses _ _ _ oh u) as u'.
-    assert (oh' := r_open_head _ _ (open_leaf st same mm q (mC E)) (fun a => negb (uses_from q a)) _ oh
-      ltac:(intros a fa; cbv beta in fa |- *; apply negb_true_iff in fa; apply negb_true_iff; now apply r_uses) ltac:(intros a _; apply r_open_leaf)).
-    destruct (open_head_elim st same mm same_sound _ _ _ oh) as (f & i & E' & s & -> & ns & se & oa).
-    rewrite (open_image f i E' s ns se) in u', oh' |- *. unfold classify. rewrite u'. cbn [negb]. now rewrite oh'.
+  - intros c. destruct (classify_open st same mm _ _ _ c) as [u source].
+    apply orb_true_iff in source as [oh|pullback].
+    + pose proof (r_open_uses _ _ _ oh u) as u'.
+      assert (oh' := r_open_head _ _ (open_leaf st same mm q (mC E)) (fun a => negb (uses_from q a)) _ oh
+        ltac:(intros a fa; cbv beta in fa |- *; apply negb_true_iff in fa; apply negb_true_iff; now apply r_uses) ltac:(intros a _; apply r_open_leaf)).
+      apply classify_open_intro; [exact u'|]. unfold open_source. now rewrite oh'.
+    + destruct (fixed_base_pullback_image _ _ _ pullback) as [mapped used].
+      apply classify_open_intro; [now apply used|]. unfold open_source. now rewrite mapped, orb_true_r.
 Qed.
 
 (* List sources ⟪T₁ … Tₙ⟫ *)
@@ -371,7 +381,7 @@ Lemma r_prod_sig : mC (prod_sig (K := K)) = prod_sig.
 Proof. unfold prod_sig. cbn. unfold directed. rewrite rev0. reflexivity. Qed.
 Lemma r_prod_source q E t : classify st same mm q E t = Some p_open -> prod_source st same q E t = true -> prod_source st same q (mC E) (mt t) = true.
 Proof.
-  intros c ps. destruct (classify_open st same mm _ _ _ c) as [_ oh].
+  intros c ps. pose proof (classify_prod_open st same mm same_sound _ _ _ c ps) as oh.
   destruct (open_head_elim st same mm same_sound _ _ _ oh) as (f & i & E' & s & -> & ns & se & oa).
   rewrite (open_image f i E' s ns se). cbn [prod_source] in ps |- *. rewrite !andb_true_iff in ps |- *. destruct ps as [[[hs es] n1] fl].
   apply (proj1 (proj2 (proj2 (eqb_sound K same same_sound)))) in es as ->. rewrite r_prod_sig.
@@ -676,7 +686,7 @@ Theorem dual_rows first q E (b : st_name) r : signature st same mm first q E = t
   s_kind b = s_form \/ s_kind b = s_gen \/ s_kind b = s_lift -> s_first b = first -> s_q b = q ->
   st_rows st cell same mm b (d_ctx E [] d_nil) = Some r ->
   st_rows st cell same mm b (map_data D (d_ctx E [] d_nil)) = Some (map_row D r).
-Proof. intros sg. exact (r_rows D st same mm same_sound same_refl D_rev0 D_ext_image D_coh_vars D_open_image D_list_image cell st_image first q E sg b r). Qed.
+Proof. intros sg. exact (r_rows D st same mm same_sound same_refl D_rev0 D_ext_image D_coh_vars D_open_image D_list_image D_fixed_base_pullback cell st_image first q E sg b r). Qed.
 End Images.
 End D.
 

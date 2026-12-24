@@ -120,6 +120,24 @@ Definition image_pairs_action : Tm K :=
   open_action st 3 image_based_prefix (ids 5) (tsub 3 5)
     (hv 3 5) (hv 3 5) image_pairs.
 
+Example image_pairs_action_selected :
+  shat st bare_same (@multimap Empty_set) 3 image_based_prefix
+    (ids 5) (tsub 3 5) (hv 3 5) (hv 3 5) image_pairs = Some image_pairs_action /\
+  one_cell st bare_same (@multimap Empty_set) 3 image_based_prefix image_pairs =
+    Some (open_action_beta st 3 image_based_prefix image_pairs).
+Proof. split; reflexivity. Qed.
+
+Example image_diagonal_ordinary_first_entry :
+  entry_ok st bare_same (@multimap Empty_set) true 3 image_based_prefix
+    (eqv (hom image_pairs M) first_projection second_projection) = true.
+Proof. reflexivity. Qed.
+
+Example image_pullback_invalid_dependencies_refused :
+  classify st bare_same (@multimap Empty_set) 3 (Brep.take 4 image_signature) image_pairs = None /\
+  classify st bare_same (@multimap Empty_set) 3 image_based_prefix
+    (pull st M M p M p) = None.
+Proof. split; reflexivity. Qed.
+
 Example image_pairs_action_checked :
   checks K bare_kernel 60 image_pairs_morphism_context
     image_pairs_action image_pairs_motive = true.

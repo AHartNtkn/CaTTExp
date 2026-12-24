@@ -115,6 +115,13 @@ Definition fixed_base_pullback q (prefix : Ctx K) (t : Tm K) : bool :=
   | None => false
   end.
 
+Lemma fixed_base_pullback_scoped q prefix t :
+  fixed_base_pullback q prefix t = true -> tm_in (len prefix) t = true.
+Proof.
+  unfold fixed_base_pullback. destruct (read_pullback t); [|discriminate].
+  rewrite !andb_true_iff. tauto.
+Qed.
+
 Lemma carrier_map_entry_sound
     (same_sound : forall h k, same h k = true -> h = k) q prefix A P f :
   carrier_map_entry q prefix A P f = true ->

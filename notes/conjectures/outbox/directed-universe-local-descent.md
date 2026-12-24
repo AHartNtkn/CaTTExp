@@ -140,7 +140,11 @@ The [section signature](../../../rocq/Core/ExtensionSections.v) types
 the ordinary last object of sections over a comma extension. The cover
 stability argument still needs its monicity and the comparison of the
 comma extension with pullback over a groupoid. The [comparison maps](../../../rocq/Core/GroupoidPullback.v)
-are typed. Their inverse laws still need to be checked.
+and their projection triangles are typed. Their inverse laws still need
+proofs. The [map of comma extensions](../../../rocq/Core/CommaMaps.v)
+induced by a map of spans specializes to comparing the comma of a
+restricted source family with the original comma over the composed
+test map.
 
 The tree proof in §3 uses completion to contract the label groupoid over
 the monic map and to turn membership of the tree into a code over the

@@ -27,14 +27,17 @@ Local Definition rhs := comp E R (leg 7) B u.
 Local Definition arrow_args := subs [B; v 5; v 6; E; lhs; rhs; leg 8].
 Local Definition converted_cell := subst_tm phi_bar arrow_args.
 
+Local Definition pullback_left := p_up st A B f R u.
+Local Definition pullback_right := p_down st A B f R u.
+Local Definition pullback_arrow :=
+  arrow_of cell (hom P B) (comp P A pullback_left B f) (comp P R pullback_right B u)
+    (p_cell st A B f R u).
+Local Definition lift_arguments := subs (params ++ [P; pullback_left; pullback_right; pullback_arrow]).
+
 Definition comma_to_pullback :=
   pair_ st A B f R u E (leg 6) (leg 7) converted_cell.
 Definition pullback_to_comma :=
-  let up := p_up st A B f R u in
-  let down := p_down st A B f R u in
-  let cube := arrow_of cell (hom P B) (comp P A up B f) (comp P R down B u)
-    (p_cell st A B f R u) in
-  at_head st s_lift false 5 5 index (subs (params ++ [P; up; down; cube])).
+  at_head st s_lift false 5 5 index lift_arguments.
 
 Theorem comma_to_pullback_ok :
   ok_tm K bare_kernel groupoid_span_context comma_to_pullback (hom E P).
@@ -45,6 +48,42 @@ Proof. refine (snd (checks_sound K bare_kernel 60 _ _ _ _)). vm_compute. reflexi
 
 Print Assumptions comma_to_pullback_ok.
 Print Assumptions pullback_to_comma_ok.
+
+Definition comma_to_pullback_left :=
+  pair_up st cell A B f R u E (leg 6) (leg 7) converted_cell.
+Definition comma_to_pullback_right :=
+  pair_down st cell A B f R u E (leg 6) (leg 7) converted_cell.
+Definition pullback_to_comma_left :=
+  usual_lift_cell_at st cell bare_same (@multimap Empty_set)
+    false 5 6 index lift_arguments.
+Definition pullback_to_comma_right :=
+  usual_lift_cell_at st cell bare_same (@multimap Empty_set)
+    false 5 7 index lift_arguments.
+
+Theorem comma_to_pullback_left_ok :
+  ok_tm K bare_kernel groupoid_span_context comma_to_pullback_left
+    (eqv (hom E A) (leg 6) (comp E P comma_to_pullback A pullback_left)).
+Proof. refine (snd (checks_sound K bare_kernel 60 _ _ _ _)). vm_compute. reflexivity. Qed.
+
+Theorem comma_to_pullback_right_ok :
+  ok_tm K bare_kernel groupoid_span_context comma_to_pullback_right
+    (eqv (hom E R) (leg 7) (comp E P comma_to_pullback R pullback_right)).
+Proof. refine (snd (checks_sound K bare_kernel 60 _ _ _ _)). vm_compute. reflexivity. Qed.
+
+Theorem pullback_to_comma_left_ok :
+  ok_tm K bare_kernel groupoid_span_context pullback_to_comma_left
+    (eqv (hom P A) pullback_left (comp P E pullback_to_comma A (leg 6))).
+Proof. refine (snd (checks_sound K bare_kernel 60 _ _ _ _)). vm_compute. reflexivity. Qed.
+
+Theorem pullback_to_comma_right_ok :
+  ok_tm K bare_kernel groupoid_span_context pullback_to_comma_right
+    (eqv (hom P R) pullback_right (comp P E pullback_to_comma R (leg 7))).
+Proof. refine (snd (checks_sound K bare_kernel 60 _ _ _ _)). vm_compute. reflexivity. Qed.
+
+Print Assumptions comma_to_pullback_left_ok.
+Print Assumptions comma_to_pullback_right_ok.
+Print Assumptions pullback_to_comma_left_ok.
+Print Assumptions pullback_to_comma_right_ok.
 
 (* Converting an arrow back to a path is inverse to taking the arrow of
    a path. The comparison is supplied by the ordinary same-arrow theorem. *)

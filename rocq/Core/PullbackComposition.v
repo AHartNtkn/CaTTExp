@@ -113,6 +113,43 @@ Qed.
 Print Assumptions consecutive_restriction_over_base_ok.
 Print Assumptions composite_restriction_over_base_ok.
 
+Definition consecutive_restriction_over_left : Tm K :=
+  pair_up st cell A B p S composite Q consecutive_left s (pf consecutive_cone).
+
+Definition composite_restriction_first_over_left : Tm K :=
+  pair_up st cell A B p R u F f to_R composite_cone.
+
+Definition composite_restriction_over_intermediate : Tm K :=
+  pair_up st cell P R r S w F composite_restriction_first_leg z composite_over_R.
+
+Theorem consecutive_restriction_over_left_ok :
+  ok_tm K bare_kernel consecutive_restriction_context consecutive_restriction_over_left
+    (eqv (hom Q A) consecutive_left (comp Q F consecutive_restriction_map A f)).
+Proof.
+  refine (snd (checks_sound K bare_kernel 60 _ _ _ _)).
+  vm_compute. reflexivity.
+Qed.
+
+Theorem composite_restriction_first_over_left_ok :
+  ok_tm K bare_kernel consecutive_restriction_context composite_restriction_first_over_left
+    (eqv (hom F A) f (comp F P composite_restriction_first_leg A a)).
+Proof.
+  refine (snd (checks_sound K bare_kernel 60 _ _ _ _)).
+  vm_compute. reflexivity.
+Qed.
+
+Theorem composite_restriction_over_intermediate_ok :
+  ok_tm K bare_kernel consecutive_restriction_context composite_restriction_over_intermediate
+    (eqv (hom F P) composite_restriction_first_leg (comp F Q composite_restriction_map P q)).
+Proof.
+  refine (snd (checks_sound K bare_kernel 60 _ _ _ _)).
+  vm_compute. reflexivity.
+Qed.
+
+Print Assumptions consecutive_restriction_over_left_ok.
+Print Assumptions composite_restriction_first_over_left_ok.
+Print Assumptions composite_restriction_over_intermediate_ok.
+
 Definition generic_pullback_context : Ctx K := ctx_of [star; star; ob 0 1; star; ob 3 1].
 Local Definition generic_pullback := pull st (v 0) (v 1) (v 2) (v 3) (v 4).
 Local Definition generic_left := p_up st (v 0) (v 1) (v 2) (v 3) (v 4).

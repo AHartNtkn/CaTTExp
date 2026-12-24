@@ -102,6 +102,9 @@ iterated pullback targets as separate typing prerequisites.
 
 The [consecutive-pullback calculation](../../../rocq/Core/PullbackComposition.v)
 constructs the two ordinary cone maps for composite restriction and
-their triangles over the new base. This checks the underlying maps in
-the change-of-base calculation. The inverse laws and the comparisons
+their projection triangles. The [map of comma extensions](../../../rocq/Core/CommaMaps.v)
+constructs the comparison from the comma of a restricted source family
+to the original comma, with its triangle over the test object. The
+[family evaluation](../../../rocq/Core/UniverseFamilyRestriction.v)
+restricts along changes of both label bases. The inverse laws and the comparisons
 on the indexed signatures still need derivations.

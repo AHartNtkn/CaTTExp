@@ -223,6 +223,8 @@ Core/PullbackMonicMaps.v
 Core/UniverseImageRestriction.v
 Core/ExtensionSections.v
 Core/GroupoidPullback.v
+Core/CommaMaps.v
+Core/UniverseFamilyRestriction.v
 Core/UniverseCoverFactor.v
 Core/CoverComposition.v
 Core/IdentityCover.v

@@ -110,8 +110,12 @@ and the [hierarchy](../notes/conjectures/outbox/directed-universe-hierarchy.md).
   of already realized covering refinements.
   `Core/PullbackComposition.v` constructs maps in both directions between
   consecutive pullbacks and pullback along the composite, with their
-  triangles over the new base. The inverse laws require a further
-  comparison of the pullback cells. `Core/PullbackCones.v` compares
+  projection triangles. The inverse laws require a further comparison
+  of the pullback cells. `Core/CommaMaps.v` gives the map of comma
+  extensions induced by a map of spans with their triangles. It
+  specializes this construction to restricting a source family.
+  `Core/UniverseFamilyRestriction.v` restricts the evaluation of a family
+  map along changes of both label bases, with its target triangle. `Core/PullbackCones.v` compares
   lifts of compatible cones and computes the comparison over the base.
   `Core/PullbackReconstruction.v` compares a map into a pullback with
   the lift of its cone. `Core/PullbackMonic.v` uses monicity to compare

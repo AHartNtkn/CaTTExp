@@ -131,6 +131,11 @@ typed comparisons at the directed arrow and path entries. The
 expresses the converted arrow as the precomposed target path carried
 along the two projection comparisons. It applies to the
 [ordinary comma lift](../../../rocq/Core/CommaLiftComparison.v).
+The [leg comparison proof](../../../rocq/Core/ConeLegReadings.v)
+identifies the two ordinary readings of each projection path for
+comma and pullback lifts. The
+[comma calculation](../../../rocq/Core/CommaLegReadings.v) identifies
+the paths in the carried-arrow proof with the ordinary lift paths.
 [Comma cone fusion](../../../rocq/Core/CommaRawMorphism.v)
 uses compatible carried arrows to compare a composite of a carrier
 map and a lift with the lift of the source cone. It also gives the

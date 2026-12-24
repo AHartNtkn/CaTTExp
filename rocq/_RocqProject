@@ -369,6 +369,8 @@ Core/FamilySections.v
 Core/GroupoidArrowBoundary.v
 Core/CommaMorphismComparison.v
 Core/CommaLiftComparison.v
+Core/ConeLegReadings.v
+Core/CommaLegReadings.v
 Core/CommaPullbackFusion.v
 Core/CommaPullbackInverse.v
 Core/ArrowOfCarriedPath.v

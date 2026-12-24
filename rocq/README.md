@@ -98,6 +98,9 @@ and the [hierarchy](../notes/conjectures/outbox/directed-universe-hierarchy.md).
   with the precomposed target path moved along both leg comparisons.
   `Core/CommaRawMorphism.v` derives comma-lift fusion from the
   compatible displayed arrows and proves its law at the right leg.
+  `Core/ConeLegReadings.v` and `Core/CommaLegReadings.v` identify the
+  projection paths used by the carried-cone proofs and the ordinary
+  lift rows.
   `Core/CommaPullbackInverse.v` and `Core/CommaPullbackOtherInverse.v`
   derive the two round trips over a groupoid. Their equivalence in
   `Core/CommaPullbackEquivalence.v` compares its underlying arrow with

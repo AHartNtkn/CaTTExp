@@ -65,7 +65,7 @@ Lemma fixed_base_pullback_app q t :
     PullbackShape.fixed_base_pullback st same q E0 t.
 Proof.
   intros moving. unfold PullbackShape.fixed_base_pullback.
-  destruct (PullbackShape.read_pullback st same t) as [[A P f B g]|] eqn:read;
+  destruct (PullbackShape.read_pullback st same t) as [[dir A P f B g]|] eqn:read;
     [|reflexivity].
   cbn [PullbackShape.left_object PullbackShape.base_object PullbackShape.left_map
     PullbackShape.right_object PullbackShape.right_map].
@@ -106,7 +106,7 @@ Proof.
   destruct (scopes _ _ left_scope) as [iA if0].
   destruct (scopes _ _ right_scope) as [iB ig].
   assert (scoped : tm_in (len E0) (PullbackShape.pullback_term st
-    {| PullbackShape.left_object := A; PullbackShape.base_object := P;
+    {| PullbackShape.reverse_comparison := dir; PullbackShape.left_object := A; PullbackShape.base_object := P;
        PullbackShape.left_map := f; PullbackShape.right_object := B;
        PullbackShape.right_map := g |}) = true).
   { cbn [PullbackShape.pullback_term at_head tm_in sub_in subs fold_left

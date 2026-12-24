@@ -23,7 +23,8 @@
    dual entries (the obstacle of the note, §2), and the lift cell, (unit), (unit-β), (nat) and
    (nat-β) (notes/open-issues.md, S129). *)
 From Stdlib Require Import Arith.PeanoNat Bool.Bool Lists.List Lia.
-From CaTTExp Require Import Core.Syntax Core.Typing Core.Subst Core.Pure Core.Maps Core.Cells Core.Contract Core.ContractNatural Core.Brep Core.BrepNatural Core.Structures Core.DualCoh Core.Kernel.
+From CaTTExp Require Import Core.Variables Core.Syntax Core.Typing Core.Subst Core.Pure Core.Maps Core.Cells Core.Contract Core.ContractNatural Core.Brep Core.BrepNatural Core.Structures Core.DualCoh Core.Kernel.
+From CaTTExp Require Core.PullbackShape.
 Import ListNotations.
 
 Section Reversing.
@@ -80,6 +81,72 @@ Lemma r_arr0 t u : mT (arr star t u) = arr star (mt t) (mt u).
 Proof. change (mT (arr star t u)) with (directed (reverse m 0) star (mt t) (mt u)). unfold directed. now rewrite rev0. Qed.
 Lemma r_lookup E j : lookup (mC E) j = option_map mT (lookup E j).
 Proof. induction E as [|E IH A]; cbn; [reflexivity|]. rewrite map_len. now destruct (Nat.eqb j (len E)). Qed.
+Lemma r_fixed_base_leg q E (A P f : Tm K) :
+  PullbackShape.fixed_base_leg same q E A P f = true ->
+  PullbackShape.fixed_base_leg same q (mC E) (mt A) (mt P) (mt f) = true /\
+  (uses_from q A || uses_from q f = true ->
+    uses_from q (mt A) || uses_from q (mt f) = true).
+Proof.
+  unfold PullbackShape.fixed_base_leg. intros h.
+  apply orb_true_iff in h as [fixed|moving].
+  - apply negb_true_iff in fixed. split; [|now rewrite fixed].
+    apply orb_true_iff. left. apply negb_true_iff, orb_false_iff.
+    apply orb_false_iff in fixed as [ua uf]. split; now apply r_uses.
+  - destruct (PullbackShape.carrier_map_entry_sound same same_sound _ _ _ _ _ moving)
+      as (k & j & -> & -> & carrier & earlier & found).
+    change (mt (var k)) with (@var K k). change (mt (var j)) with (@var K j).
+    split; [|exact (fun h => h)].
+    apply orb_true_iff. right. cbn [PullbackShape.carrier_map_entry].
+    rewrite (r_sort_at _ _ _ carrier), (proj2 (Nat.ltb_lt _ _) earlier), r_lookup, found.
+    cbn [option_map]. rewrite r_arr0, (proj1 (eqb_refl K same same_refl)).
+    reflexivity.
+Qed.
+
+Lemma r_fixed_base_pullback (flip : bool -> bool)
+    (image : forall dir (A P f B g : Tm K),
+      mt (PullbackShape.pullback_term st (PullbackShape.span_at dir A P f B g)) =
+      PullbackShape.pullback_term st
+        (PullbackShape.span_at (flip dir) (mt A) (mt P) (mt f) (mt B) (mt g)))
+    q E t :
+  PullbackShape.fixed_base_pullback st same q E t = true ->
+  PullbackShape.fixed_base_pullback st same q (mC E) (mt t) = true /\
+  (uses_from q t = true -> uses_from q (mt t) = true).
+Proof.
+  intros h.
+  destruct (PullbackShape.fixed_base_pullback_sound st same same_sound _ _ _ h)
+    as ([dir A P f B g] & -> & scoped & base & l & r).
+  change ({| PullbackShape.reverse_comparison := dir; PullbackShape.left_object := A;
+    PullbackShape.base_object := P; PullbackShape.left_map := f;
+    PullbackShape.right_object := B; PullbackShape.right_map := g |})
+    with (PullbackShape.span_at dir A P f B g) in *.
+  cbn [PullbackShape.span_at PullbackShape.left_object PullbackShape.base_object
+    PullbackShape.left_map PullbackShape.right_object PullbackShape.right_map] in *.
+  destruct (r_fixed_base_leg _ _ _ _ _ l) as [l' ul].
+  destruct (r_fixed_base_leg _ _ _ _ _ r) as [r' ur].
+  pose proof (r_uses _ _ base) as ub.
+  assert (mapped : tm_in (len E) (mt (PullbackShape.pullback_term st
+    (PullbackShape.span_at dir A P f B g))) = true).
+  { apply vars_below, Forall_forall. apply (proj1 (proj2 vars_below)) in scoped.
+    rewrite Forall_forall in scoped. intros k ik.
+    apply scoped. exact (proj1 r_vars _ _ ik). }
+  rewrite image in mapped |- *. split.
+  - unfold PullbackShape.fixed_base_pullback.
+    rewrite PullbackShape.read_pullback_term by exact same_refl.
+    cbn [PullbackShape.span_at PullbackShape.left_object PullbackShape.base_object
+      PullbackShape.left_map PullbackShape.right_object PullbackShape.right_map].
+    now rewrite map_len, mapped, ub, l', r'.
+  - unfold PullbackShape.pullback_term, at_head.
+    cbn [PullbackShape.span_at uses_from sub_uses subs fold_left
+      PullbackShape.left_object PullbackShape.base_object PullbackShape.left_map
+      PullbackShape.right_object PullbackShape.right_map].
+    rewrite base, ub. cbn [orb]. rewrite !orb_false_r.
+    rewrite <- (orb_assoc (uses_from q A || uses_from q f)),
+      <- (orb_assoc (uses_from q (mt A) || uses_from q (mt f))).
+    intros used. apply orb_true_iff in used as [ul0|ur0]; apply orb_true_iff.
+    + left. now apply ul.
+    + right. now apply ur.
+Qed.
+
 Lemma classify_ext_intro q E dir N P n k d : uses_from q N = false -> uses_from q P = false -> uses_from q n = false ->
   sort_at q E k = true -> k < d -> q <= d -> lookup E d = Some (arr star (var k) P) ->
   classify st same mm q E (ext_head st dir N P n (var k) (var d)) = Some (p_ext k d).
@@ -525,6 +592,39 @@ Proof.
   change (sub_extend (sub_extend (sub_extend (sub_extend (sub_extend sub_empty (map_tm D N)) (map_tm D P)) (map_tm D n)) (map_tm D X)) (map_tm D x))
     with (map_sub D (sub_extend (sub_extend (sub_extend (sub_extend (sub_extend sub_empty N) P) n) X) x)).
   cbn [compose subst_tm sub_lookup sub_len Nat.eqb]. reflexivity.
+Qed.
+Lemma pullback_signature_dual dir :
+  map_ctx D (PullbackShape.pullback_signature_at (K := K) dir) =
+  PullbackShape.pullback_signature_at (negb dir).
+Proof. destruct dir; reflexivity. Qed.
+
+Lemma D_pullback_image dir (A P f B g : Tm K) :
+  map_tm D (PullbackShape.pullback_term st (PullbackShape.span_at dir A P f B g)) =
+  PullbackShape.pullback_term st
+    (PullbackShape.span_at (negb dir) (map_tm D A) (map_tm D P) (map_tm D f)
+      (map_tm D B) (map_tm D g)).
+Proof.
+  set (b := mk_st s_form false 5 5).
+  set (Sg := PullbackShape.pullback_signature_at (K := K) dir).
+  set (Sg' := PullbackShape.pullback_signature_at (K := K) (negb dir)).
+  assert (found : st_rows st cell same mm b (sig_ix Sg') =
+    Some (mk_row [is_ctx Sg'] (Brep.take 5 Sg') star)) by (destruct dir; reflexivity).
+  change (put_tm (tms (st b) (sig_ix Sg) (sig_ix (map_ctx D Sg)))
+      (map_sub D (subs [A; P; f; B; g])) =
+    former (st b) (sig_ix Sg') (subs [map_tm D A; map_tm D P; map_tm D f;
+      map_tm D B; map_tm D g])).
+  unfold Sg at 2. rewrite pullback_signature_dual. fold Sg'.
+  rewrite (st_image b _ _ _ (or_introl eq_refl) found).
+  destruct dir; reflexivity.
+Qed.
+
+Lemma D_fixed_base_pullback q E t :
+  PullbackShape.fixed_base_pullback st same q E t = true ->
+  PullbackShape.fixed_base_pullback st same q (map_ctx D E) (map_tm D t) = true /\
+  (uses_from q t = true -> uses_from q (map_tm D t) = true).
+Proof.
+  exact (r_fixed_base_pullback D st same same_sound same_refl D_rev0 D_coh_vars
+    negb D_pullback_image q E t).
 Qed.
 (* the list formers ⟪…⟫ go to themselves, when their images are the formers *)
 Hypothesis mm_list_image : forall n ix0, tms (mm (Multimap.mm_list n)) ix0 d_nil =

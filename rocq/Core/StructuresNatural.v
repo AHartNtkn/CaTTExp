@@ -445,33 +445,31 @@ Proof.
   rewrite (map_st _ _ _ r); [|cbn [map_data]; rewrite map_ext_sig; exact found|cbn; lia].
   cbn [map_data]. now rewrite map_ext_sig.
 Qed.
-Lemma map_pullback_signature :
-  mC (PullbackShape.pullback_signature (K := K)) = PullbackShape.pullback_signature.
+Lemma map_pullback_signature dir :
+  mC (PullbackShape.pullback_signature_at (K := K) dir) = PullbackShape.pullback_signature_at dir.
 Proof.
-  unfold PullbackShape.pullback_signature. cbn [fold_left].
-  rewrite !m_ext, m_eqv, !m_arr, !m_star, !mcomp, !m_var. reflexivity.
+  destruct dir; unfold PullbackShape.pullback_signature_at; cbn [fold_left];
+    rewrite !m_ext, m_eqv, !m_arr, !m_star, !mcomp, !m_var; reflexivity.
 Qed.
 
 Definition map_pullback_span (b : PullbackShape.pullback_span) : PullbackShape.pullback_span :=
-  {| PullbackShape.left_object := mt (PullbackShape.left_object b);
-     PullbackShape.base_object := mt (PullbackShape.base_object b);
-     PullbackShape.left_map := mt (PullbackShape.left_map b);
-     PullbackShape.right_object := mt (PullbackShape.right_object b);
-     PullbackShape.right_map := mt (PullbackShape.right_map b) |}.
+  PullbackShape.span_at (PullbackShape.reverse_comparison b)
+     (mt (PullbackShape.left_object b)) (mt (PullbackShape.base_object b))
+     (mt (PullbackShape.left_map b)) (mt (PullbackShape.right_object b)) (mt (PullbackShape.right_map b)).
 
 Lemma map_pullback_term (b : PullbackShape.pullback_span (K := K)) :
   mt (PullbackShape.pullback_term st b) = PullbackShape.pullback_term st (map_pullback_span b).
 Proof.
-  assert (fixed_index : map_data m (sig_ix (PullbackShape.pullback_signature (K := K))) =
-    sig_ix PullbackShape.pullback_signature).
-  { change (d_ctx (mC PullbackShape.pullback_signature) [] d_nil =
-      d_ctx PullbackShape.pullback_signature [] d_nil). now rewrite map_pullback_signature. }
-  destruct b. unfold PullbackShape.pullback_term, at_head.
-  rewrite (map_st _ _ _ (mk_row [is_ctx PullbackShape.pullback_signature]
-    (Brep.take 5 PullbackShape.pullback_signature) star)).
+  destruct b as [dir A P f B g].
+  set (Sg := PullbackShape.pullback_signature_at (K := K) dir).
+  assert (fixed_index : map_data m (sig_ix Sg) = sig_ix Sg).
+  { change (d_ctx (mC Sg) [] d_nil = d_ctx Sg [] d_nil). unfold Sg; now rewrite map_pullback_signature. }
+  unfold PullbackShape.pullback_term, at_head. cbn [PullbackShape.reverse_comparison].
+  fold Sg.
+  rewrite (map_st _ _ _ (mk_row [is_ctx Sg] (Brep.take 5 Sg) star)).
   - rewrite fixed_index, map_subs. reflexivity.
-  - rewrite fixed_index. reflexivity.
-  - reflexivity.
+  - rewrite fixed_index. destruct dir; reflexivity.
+  - destruct dir; reflexivity.
 Qed.
 Lemma uses_ext dir N P n X x q : uses_from q (ext_head st dir N P n X x) =
   uses_from q N || uses_from q P || uses_from q n || uses_from q X || uses_from q x.
@@ -830,7 +828,7 @@ Proof.
   destruct (PullbackShape.read_pullback st same t) as [b|] eqn:read; [|discriminate].
   apply (PullbackShape.read_pullback_sound st same same_sound) in read as ->.
   rewrite map_pullback_term, PullbackShape.read_pullback_term by exact same_refl.
-  cbn [map_pullback_span PullbackShape.base_object PullbackShape.left_object
+  cbn [map_pullback_span PullbackShape.span_at PullbackShape.base_object PullbackShape.left_object
     PullbackShape.left_map PullbackShape.right_object PullbackShape.right_map].
   unfold tau_pullback_leg. rewrite !andb_true_iff.
   intros [[base left] right]. split; [split|].
@@ -883,32 +881,32 @@ Lemma fixed_base_pullback_map q E t :
 Proof.
   intros recognized.
   destruct (PullbackShape.fixed_base_pullback_sound st same same_sound _ _ _ recognized)
-    as ([A P f B g] & -> & scoped & base & left & right).
-  cbn [PullbackShape.left_object PullbackShape.base_object PullbackShape.left_map
+    as ([dir A P f B g] & -> & scoped & base & left & right).
+  cbn [PullbackShape.reverse_comparison PullbackShape.left_object PullbackShape.base_object PullbackShape.left_map
     PullbackShape.right_object PullbackShape.right_map] in *.
   destruct (fixed_base_leg_map _ _ _ _ _ left) as [left' left_vars].
   destruct (fixed_base_leg_map _ _ _ _ _ right) as [right' right_vars].
-  rewrite map_pullback_term. unfold map_pullback_span. cbn [PullbackShape.left_object
+  rewrite map_pullback_term. unfold map_pullback_span, PullbackShape.span_at. cbn [PullbackShape.reverse_comparison PullbackShape.left_object
     PullbackShape.base_object PullbackShape.left_map PullbackShape.right_object
     PullbackShape.right_map].
   split.
   - unfold PullbackShape.fixed_base_pullback.
     rewrite PullbackShape.read_pullback_term by exact same_refl.
-    cbn [PullbackShape.left_object PullbackShape.base_object PullbackShape.left_map
+    cbn [PullbackShape.reverse_comparison PullbackShape.left_object PullbackShape.base_object PullbackShape.left_map
       PullbackShape.right_object PullbackShape.right_map].
     rewrite left', right', (map_uses m to_coherence _ _ base), map_len.
     assert (moved : tm_in (len E) (mt (PullbackShape.pullback_term st
-      {| PullbackShape.left_object := A; PullbackShape.base_object := P;
+      {| PullbackShape.reverse_comparison := dir; PullbackShape.left_object := A; PullbackShape.base_object := P;
          PullbackShape.left_map := f; PullbackShape.right_object := B;
          PullbackShape.right_map := g |})) = true).
     { apply vars_below, Forall_forall. apply (proj1 (proj2 vars_below)) in scoped.
       rewrite Forall_forall in scoped. intros k ik.
       apply scoped. exact (proj1 (map_vars m to_coherence) _ _ ik). }
-    rewrite map_pullback_term in moved. unfold map_pullback_span in moved.
-    cbn [PullbackShape.left_object PullbackShape.base_object PullbackShape.left_map
+    rewrite map_pullback_term in moved. unfold map_pullback_span, PullbackShape.span_at in moved.
+    cbn [PullbackShape.reverse_comparison PullbackShape.left_object PullbackShape.base_object PullbackShape.left_map
       PullbackShape.right_object PullbackShape.right_map] in moved. now rewrite moved.
   - intros k qk. unfold PullbackShape.pullback_term, at_head in *.
-    cbn [tm_vars sub_vars subs fold_left PullbackShape.left_object PullbackShape.base_object
+    cbn [tm_vars sub_vars subs fold_left PullbackShape.reverse_comparison PullbackShape.left_object PullbackShape.base_object
       PullbackShape.left_map PullbackShape.right_object PullbackShape.right_map].
     rewrite !in_app_iff. cbn [In].
     assert (no_base : ~ In k (tm_vars P)).
@@ -972,14 +970,14 @@ Proof.
       cbn [andb]. replace (len E + (k - q) - len E + q) with k by lia.
       exact carrier. }
   set (shift := tsub q (len E)) in *.
-  destruct b as [A P f B g].
+  destruct b as [dir A P f B g].
   change (tau_pullback st same q q q E
     (PullbackShape.pullback_term st
-      {| PullbackShape.left_object := subst_tm A shift; PullbackShape.base_object := subst_tm P shift;
+      {| PullbackShape.reverse_comparison := dir; PullbackShape.left_object := subst_tm A shift; PullbackShape.base_object := subst_tm P shift;
          PullbackShape.left_map := subst_tm f shift; PullbackShape.right_object := subst_tm B shift;
          PullbackShape.right_map := subst_tm g shift |}) = true).
   unfold tau_pullback. rewrite PullbackShape.read_pullback_term by exact same_refl.
-  cbn [PullbackShape.left_object PullbackShape.base_object PullbackShape.left_map
+  cbn [PullbackShape.reverse_comparison PullbackShape.left_object PullbackShape.base_object PullbackShape.left_map
        PullbackShape.right_object PullbackShape.right_map] in *.
   rewrite (fixed P base), base, (leg A P f l), (leg B P g r). reflexivity.
 Qed.
@@ -996,16 +994,23 @@ Proof.
   unfold sort_at. now rewrite !lookup_take by assumption.
 Qed.
 
-Lemma fixed_base_pullback_take q E j t :
-  j <= len E -> tm_in j t = true ->
-  PullbackShape.fixed_base_pullback st same q E t = true ->
-  PullbackShape.fixed_base_pullback st same q (Brep.take j E) t = true.
+Lemma fixed_base_pullback_take_eq q E j t :
+  tm_in j t = true ->
+  PullbackShape.fixed_base_pullback st same q (Brep.take j E) t =
+  PullbackShape.fixed_base_pullback st same q E t.
 Proof.
-  intros bound scoped good. unfold PullbackShape.fixed_base_pullback in good |- *.
-  destruct (PullbackShape.read_pullback st same t) as [b|] eqn:read; [|discriminate].
+  intros scoped.
+  destruct (Nat.le_gt_cases j (len E)) as [bound|above].
+  2:{ assert (all : forall G : Ctx K, len G <= j -> Brep.take j G = G).
+      { intros G lower. destruct G as [|G A]; [reflexivity|].
+        cbn [len] in lower. cbn [Brep.take len]. now rewrite (proj2 (Nat.leb_le _ _) lower). }
+      now rewrite all by lia. }
+  unfold PullbackShape.fixed_base_pullback.
+  destruct (PullbackShape.read_pullback st same t) as [b|] eqn:read; [|reflexivity].
   rewrite BrepNatural.take_len by exact bound. rewrite scoped.
+  rewrite (proj1 (proj2 (in_more _ _ bound)) _ scoped).
   apply (PullbackShape.read_pullback_sound st same same_sound) in read as ->.
-  destruct b as [A P f B g].
+  destruct b as [dir A P f B g].
   unfold PullbackShape.pullback_term, at_head in scoped.
   cbn [tm_in sub_in subs fold_left andb PullbackShape.left_object PullbackShape.base_object
     PullbackShape.left_map PullbackShape.right_object PullbackShape.right_map] in scoped.
@@ -1013,9 +1018,14 @@ Proof.
   destruct scoped as [[[[ina _] inf] inb] ing].
   cbn [PullbackShape.left_object PullbackShape.left_map
     PullbackShape.right_object PullbackShape.right_map].
-  rewrite !fixed_base_leg_take by assumption.
-  rewrite !andb_true_iff in good |- *. tauto.
+  now rewrite !fixed_base_leg_take by assumption.
 Qed.
+
+Lemma fixed_base_pullback_take q E j t :
+  j <= len E -> tm_in j t = true ->
+  PullbackShape.fixed_base_pullback st same q E t = true ->
+  PullbackShape.fixed_base_pullback st same q (Brep.take j E) t = true.
+Proof. intros _ scoped. now rewrite fixed_base_pullback_take_eq. Qed.
 
 Lemma fixed_base_pullback_top q E t :
   q <= len E -> PullbackShape.fixed_base_pullback st same q E t = true ->

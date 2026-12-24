@@ -50,8 +50,10 @@ and the [hierarchy](../notes/conjectures/outbox/directed-universe-hierarchy.md).
   The dependency test supplies both naturality rows at the free-variable
   prefix. Unfolding definitions preserves that prefix and the dependency
   test. Appending grade data preserves recognition of sources that use
-  carrier maps. The image tests check the generated source action and
-  its identity comparison.
+  carrier maps. Duality interchanges the two directions of the pullback
+  comparison cell and preserves recognition. The image tests check the
+  generated source action in both directions and its identity comparison
+  in the relative image signature.
 
 The image former and the declaration checker remain open. The former
 needs based first signatures whose entries can use the carrier projection

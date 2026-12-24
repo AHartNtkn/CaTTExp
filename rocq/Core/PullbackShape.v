@@ -9,14 +9,21 @@ Section Pullbacks.
 Context {K : Type}.
 Local Abbreviation v := (@var K).
 
-Definition pullback_signature : Ctx K :=
+(* Reversing the comparison cell preserves the two legs. Both orders
+   are ordinary last signatures, and duality interchanges them. *)
+Definition pullback_signature_at (reverse_comparison : bool) : Ctx K :=
   let ob x y := arr star (v x) (v y) in
+  let left := comp (v 5) (v 0) (v 6) (v 1) (v 2) in
+  let right := comp (v 5) (v 3) (v 7) (v 1) (v 4) in
   fold_left extend
     [star; star; ob 0 1; star; ob 3 1; star; ob 5 0; ob 5 3;
-     eqv (ob 5 1) (comp (v 5) (v 0) (v 6) (v 1) (v 2))
-       (comp (v 5) (v 3) (v 7) (v 1) (v 4))] empty.
+     if reverse_comparison then eqv (ob 5 1) right left
+     else eqv (ob 5 1) left right] empty.
+
+Definition pullback_signature : Ctx K := pullback_signature_at false.
 
 Record pullback_span := {
+  reverse_comparison : bool;
   left_object : Tm K;
   base_object : Tm K;
   left_map : Tm K;
@@ -27,20 +34,26 @@ Record pullback_span := {
 Context (st : st_name -> K).
 
 Definition pullback_term (b : pullback_span) : Tm K :=
-  at_head st s_form false 5 5 (sig_ix pullback_signature)
+  at_head st s_form false 5 5 (sig_ix (pullback_signature_at (reverse_comparison b)))
     (subs [left_object b; base_object b; left_map b; right_object b; right_map b]).
 
 Context (same : K -> K -> bool).
+
+Definition span_at dir A P f B g : pullback_span :=
+  {| reverse_comparison := dir; left_object := A; base_object := P;
+     left_map := f; right_object := B; right_map := g |}.
 
 Definition read_pullback (t : Tm K) : option pullback_span :=
   match t with
   | former h (d_ctx signature [] d_nil)
       (sub_extend (sub_extend (sub_extend (sub_extend (sub_extend
         sub_empty A) P) f) B) g) =>
-      if same h (st (mk_st s_form false 5 5)) &&
-         eqb_ctx K same signature pullback_signature
-      then Some {| left_object := A; base_object := P; left_map := f;
-                   right_object := B; right_map := g |}
+      if same h (st (mk_st s_form false 5 5)) then
+        if eqb_ctx K same signature (pullback_signature_at false) then
+          Some (span_at false A P f B g)
+        else if eqb_ctx K same signature (pullback_signature_at true) then
+          Some (span_at true A P f B g)
+        else None
       else None
   | _ => None
   end.
@@ -48,10 +61,15 @@ Definition read_pullback (t : Tm K) : option pullback_span :=
 Lemma read_pullback_term (same_refl : forall h, same h h = true) b :
   read_pullback (pullback_term b) = Some b.
 Proof.
-  destruct b. unfold read_pullback, pullback_term, at_head, sig_ix.
-  cbn [left_object base_object left_map right_object right_map subs fold_left].
-  rewrite same_refl, (proj1 (proj2 (proj2 (eqb_refl K same same_refl)))).
-  reflexivity.
+  destruct b as [dir A P f B g]. unfold read_pullback, pullback_term, at_head, sig_ix.
+  cbn [reverse_comparison left_object base_object left_map right_object right_map subs fold_left].
+  rewrite same_refl.
+  destruct dir.
+  - assert (different : eqb_ctx K same (pullback_signature_at true)
+        (pullback_signature_at false) = false) by reflexivity.
+    rewrite different, (proj1 (proj2 (proj2 (eqb_refl K same same_refl)))).
+    reflexivity.
+  - rewrite (proj1 (proj2 (proj2 (eqb_refl K same same_refl)))). reflexivity.
 Qed.
 
 Lemma read_pullback_sound (same_sound : forall h k, same h k = true -> h = k) t b :
@@ -62,12 +80,14 @@ Proof.
   | |- match ?x with _ => _ end = _ -> _ =>
       lazymatch type of x with bool => fail | _ => destruct x; try discriminate end
   end.
-  destruct (same h (st (mk_st s_form false 5 5)) &&
-    eqb_ctx K same c pullback_signature) eqn:matches; [|discriminate].
-  apply andb_true_iff in matches as [head index].
+  destruct (same h (st (mk_st s_form false 5 5))) eqn:head; [|discriminate].
   apply same_sound in head as ->.
-  apply (proj1 (proj2 (proj2 (eqb_sound K same same_sound)))) in index as ->.
-  now intros [= <-].
+  destruct (eqb_ctx K same c (pullback_signature_at false)) eqn:forward.
+  - apply (proj1 (proj2 (proj2 (eqb_sound K same same_sound)))) in forward as ->.
+    now intros [= <-].
+  - destruct (eqb_ctx K same c (pullback_signature_at true)) eqn:backward; [|discriminate].
+    apply (proj1 (proj2 (proj2 (eqb_sound K same same_sound)))) in backward as ->.
+    now intros [= <-].
 Qed.
 
 Definition carrier_map_entry q (prefix : Ctx K) (A P f : Tm K) : bool :=

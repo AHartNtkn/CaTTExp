@@ -136,6 +136,21 @@ Example image_pairs_action_beta_checked :
       image_pairs_action_at_identity (unit_ star image_pairs)) = true.
 Proof. vm_compute. reflexivity. Qed.
 
+(* Duality reverses the comparison in the last signature while
+   leaving both object and map arguments in place. *)
+Definition reversed_image_pairs : Tm K :=
+  pullback_term st (span_at true M H p M p).
+
+Definition reversed_image_pairs_target : Tm K :=
+  pullback_term st (span_at true (v 5) H (v 6) (v 5) (v 6)).
+
+Example reversed_image_pairs_action_checked :
+  checks K bare_kernel 60 image_pairs_morphism_context
+    (open_action st 3 image_based_prefix (ids 5) (tsub 3 5)
+      (hv 3 5) (hv 3 5) reversed_image_pairs)
+    (hom reversed_image_pairs reversed_image_pairs_target) = true.
+Proof. vm_compute. reflexivity. Qed.
+
 (* The induced map on pullbacks over a fixed base. The map on each leg
    comes with its own triangle. This supplies a term for the covariance
    calculation needed when a morphism changes the image carrier. *)

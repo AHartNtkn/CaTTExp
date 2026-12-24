@@ -271,6 +271,14 @@ Core/ArrowTransportLaws.v
 Core/ArrowTransportPostcomposition.v
 Core/MonicGroupoid.v
 Core/RelativeImageOverGroupoid.v
+Core/OrdinaryHeadRelabel.v
+Core/TypingRelabel.v
+Core/OrdinaryRowRelabel.v
+Core/OrdinaryContractionRelabel.v
+Core/OrdinaryGlobularRelabel.v
+Core/OrdinaryPlanarRelabel.v
+Core/OrdinaryCoherenceRowRelabel.v
+Core/OrdinaryRuleRelabel.v
 Core/BinaryProductMaps.v
 Core/GroupoidRetract.v
 Core/FreeGroupoidMaps.v

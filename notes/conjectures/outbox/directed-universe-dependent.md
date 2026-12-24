@@ -154,7 +154,9 @@ also keeps the specified comparison over the family. The [evaluation
 map is natural under that change of test](../../../rocq/Core/DependentProductTestNaturality.v).
 The [composition path for the test maps has its specified family
 projection](../../../rocq/Core/PullbackTestCompositionFamily.v). The
-family projection of the resulting evaluation comparison remains open.
+[comparison for a displayed test triangle](../../../rocq/Core/SectionActionTestFamily.v)
+likewise computes at the fixed family. The family projection of
+the resulting evaluation comparison remains open.
 
 The argument above remains at paper level. The independent reading against
 the Rocq table identified three places where the proposed derivations need

@@ -300,6 +300,10 @@ Core/SectionEvaluationRestrictionPath.v
 Core/DependentProductTestNaturality.v
 Core/PullbackConeFamilyProjection.v
 Core/PullbackTestCompositionFamily.v
+Core/SectionActionProjectionJoin.v
+Core/SectionActionOnPullbacksFamily.v
+Core/PullbackTestFamilyReadings.v
+Core/SectionActionTestFamily.v
 Core/SectionConeFromComparison.v
 Core/SectionMapPostcomposition.v
 Core/BasedSectionObject.v

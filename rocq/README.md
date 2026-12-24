@@ -93,6 +93,7 @@ and the [hierarchy](../notes/conjectures/outbox/directed-universe-hierarchy.md).
   and identifies the projected path with the given comparison.
   `Core/UniverseCoverFactor.v` proves right cancellation for covers by
   factoring the composite through the relative image of its second map.
+  `Core/CoverComposition.v` proves that covers compose.
   `Core/PullbackComposition.v` constructs maps in both directions between
   consecutive pullbacks and pullback along the composite, with their
   triangles over the new base. The inverse laws require a further
@@ -103,11 +104,15 @@ and the [hierarchy](../notes/conjectures/outbox/directed-universe-hierarchy.md).
   lifts of cones that agree on the base leg.
   `Core/PullbackMonicMaps.v` gives the pullback diagonal and its law over
   the new base for any monic map. `Core/MonicComposition.v` gives both
-  witnesses for a composite of monic maps.
+  witnesses for a composite of monic maps. `Core/MonicSection.v` obtains
+  inverse data from the section of a monic map.
   `Core/UniverseImageRestriction.v` constructs the map from the image
   formed after restriction to the restriction of the original image.
   `Core/ExtensionSections.v` verifies the last signature for sections
   over a fixed comma extension and types its generators and lift.
+  `Core/GroupoidPullback.v` types the maps between the comma extension
+  and the pullback over a groupoid, and proves the path comparison
+  for converting the arrow of a path back to a path.
 - `Core/PullbackShape.v` shares the pullback signature with `Core/Desc.v`
   and checks the dependencies of pullback sources over a fixed base.
   The naturality prefix in `Core/Structures.v` retains both map legs.

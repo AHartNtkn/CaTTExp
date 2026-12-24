@@ -210,6 +210,7 @@ Core/UniverseDeclarationTypes.v
 Core/UniverseImageSignature.v
 Core/MonicCancellation.v
 Core/MonicComposition.v
+Core/MonicSection.v
 Core/UniverseImageBaseChange.v
 Core/PullbackComposition.v
 Core/PullbackCones.v
@@ -218,7 +219,9 @@ Core/PullbackMonic.v
 Core/PullbackMonicMaps.v
 Core/UniverseImageRestriction.v
 Core/ExtensionSections.v
+Core/GroupoidPullback.v
 Core/UniverseCoverFactor.v
+Core/CoverComposition.v
 Core/FillCubes.v
 Core/FillExamples.v
 Core/DagExamples.v

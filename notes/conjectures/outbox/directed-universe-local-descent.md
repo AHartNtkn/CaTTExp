@@ -110,7 +110,9 @@ inverse data of the image projection to construct the section. The
 diagonal of the test gives the other inverse law. This is the
 factorization step in §1. Right cancellation follows in Rocq by applying
 the step to the factorization of a covering composite through the image
-of its second map. The [restriction of the image unit](../../../rocq/Core/UniverseImageBaseChange.v)
+of its second map. The [composition of covers](../../../rocq/Core/CoverComposition.v)
+uses its two applications to the image of the composite and the
+restriction of that image along the second map. The [restriction of the image unit](../../../rocq/Core/UniverseImageBaseChange.v)
 gives a map from the pullback of the original source into the pullback
 of its relative image, with comparisons at both projections.
 [Monic cancellation](../../../rocq/Core/MonicCancellation.v) computes
@@ -129,7 +131,8 @@ Membership descent still requires the inverse comparison.
 The [section signature](../../../rocq/Core/ExtensionSections.v) types
 the ordinary last object of sections over a comma extension. The cover
 stability argument still needs its monicity and the comparison of the
-comma extension with pullback over a groupoid.
+comma extension with pullback over a groupoid. The [comparison maps](../../../rocq/Core/GroupoidPullback.v)
+are typed. Their inverse laws still need to be checked.
 
 The tree proof in §3 uses completion to contract the label groupoid over
 the monic map and to turn membership of the tree into a code over the

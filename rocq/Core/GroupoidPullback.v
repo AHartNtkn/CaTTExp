@@ -1,0 +1,83 @@
+(* The two comparison maps between a comma extension and a pullback
+   over a groupoid. *)
+From Stdlib Require Import Lists.List.
+From CaTTExp Require Import Core.Syntax Core.Typing Core.Brep Core.Kernel
+  Core.Contract Core.Desc Core.FibData Core.Structures Core.StructureNames
+  Core.Cells Core.GroupoidFibrations Core.CarrierData Core.Subst Core.KernelCells Core.Definitions.
+Import ListNotations.
+Local Abbreviation K := (head Empty_set).
+Local Abbreviation v := (@var K).
+Local Abbreviation st := (@structure Empty_set).
+Local Abbreviation cell := (@rule Empty_set).
+Local Abbreviation A := (v 0).
+Local Abbreviation B := (v 1).
+Local Abbreviation f := (v 2).
+Local Abbreviation R := (v 3).
+Local Abbreviation u := (v 4).
+
+Definition groupoid_span_context :=
+  ctx_of [star; star; ob 0 1; star; ob 3 1; datum_c st B; datum_r st cell B 5].
+Local Definition E := ext_head st true A B f R u.
+Local Definition P := pull st A B f R u.
+Local Definition index := sig_ix (ext_sig true (K := K)).
+Local Definition params := [A; B; f; R; u].
+Local Definition leg j := at_head st s_gen false 5 j index (subs params).
+Local Definition lhs := comp E A (leg 6) B f.
+Local Definition rhs := comp E R (leg 7) B u.
+Local Definition arrow_args := subs [B; v 5; v 6; E; lhs; rhs; leg 8].
+Local Definition converted_cell := subst_tm phi_bar arrow_args.
+
+Definition comma_to_pullback :=
+  pair_ st A B f R u E (leg 6) (leg 7) converted_cell.
+Definition pullback_to_comma :=
+  let up := p_up st A B f R u in
+  let down := p_down st A B f R u in
+  let cube := arrow_of cell (hom P B) (comp P A up B f) (comp P R down B u)
+    (p_cell st A B f R u) in
+  at_head st s_lift false 5 5 index (subs (params ++ [P; up; down; cube])).
+
+Theorem comma_to_pullback_ok :
+  ok_tm K bare_kernel groupoid_span_context comma_to_pullback (hom E P).
+Proof. refine (snd (checks_sound K bare_kernel 60 _ _ _ _)). vm_compute. reflexivity. Qed.
+Theorem pullback_to_comma_ok :
+  ok_tm K bare_kernel groupoid_span_context pullback_to_comma (hom P E).
+Proof. refine (snd (checks_sound K bare_kernel 60 _ _ _ _)). vm_compute. reflexivity. Qed.
+
+Print Assumptions comma_to_pullback_ok.
+Print Assumptions pullback_to_comma_ok.
+
+(* Converting an arrow back to a path is inverse to taking the arrow of
+   a path. The comparison is supplied by the ordinary same-arrow theorem. *)
+Definition groupoid_path_context : Ctx K :=
+  extend (Brep.take 6 Gp) (eqv (ob 3 0) (v 4) (v 5)).
+Local Definition path_arrow := arrow_of cell (ob 3 0) (v 4) (v 5) (v 6).
+Local Definition round_trip_arguments := sub_extend (ids 6) path_arrow.
+Definition groupoid_path_round_trip := subst_tm phi_bar round_trip_arguments.
+
+Theorem groupoid_path_round_trip_ok :
+  { p : Tm K & ok_tm K bare_kernel groupoid_path_context p
+      (eqv (eqv (ob 3 0) (v 4) (v 5)) groupoid_path_round_trip (v 6)) }.
+Proof.
+  assert (args : ok_sub K bare_kernel groupoid_path_context round_trip_arguments Gp).
+  { apply (check_sub_sound K bare_kernel (check_premises K bare_kernel 60)
+      (check_premises_sound K bare_kernel 60)). vm_compute; reflexivity. }
+  destruct every_cell_invertible as [[formed converted] arrow_comparison].
+  pose proof (ctx_scope K bare_kernel _ formed) as scope.
+  pose proof (tm_subst K bare_kernel _ _ _ args scope _ _ converted) as path_ok.
+  pose proof (tm_subst K bare_kernel _ _ _ args scope _ _ arrow_comparison) as arrow_ok.
+  assert (empty_defs : separate bare_kernel (fun _ => None)).
+  { split; [reflexivity|discriminate]. }
+  refine (@cell_same_arrow Empty_set _ _ _ _ empty_defs groupoid_path_context
+    (ob 3 0) (v 4) (v 5) groupoid_path_round_trip (v 6)
+    (subst_tm phi_eq round_trip_arguments) _ eq_refl _ _ _ path_ok _ arrow_ok).
+  - intros a. destruct a.
+  - apply (check_ctx_sound K bare_kernel (check_premises K bare_kernel 60)
+      (check_premises_sound K bare_kernel 60)). vm_compute; reflexivity.
+  - apply (check_ty_sound K bare_kernel (check_premises K bare_kernel 60)
+      (check_premises_sound K bare_kernel 60)). vm_compute; reflexivity.
+  - now apply ok_var.
+  - now apply ok_var.
+  - now apply ok_var.
+Qed.
+
+Print Assumptions groupoid_path_round_trip_ok.

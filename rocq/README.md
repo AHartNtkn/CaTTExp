@@ -88,13 +88,19 @@ and the [hierarchy](../notes/conjectures/outbox/directed-universe-hierarchy.md).
   comparison of a test morphism with the lift. They also check the map
   induced on pullbacks by a pair of maps over a fixed base.
   `Core/UniverseImageBaseChange.v` applies that map to the relative image
-  unit and proves its comparisons at both projections.
+  unit and proves its comparisons at both projections. It also
+  instantiates `Core/MonicCancellation.v`, which cancels against a monic map
+  and identifies the projected path with the given comparison.
   `Core/UniverseCoverFactor.v` proves right cancellation for covers by
   factoring the composite through the relative image of its second map.
   `Core/PullbackComposition.v` constructs maps in both directions between
   consecutive pullbacks and pullback along the composite, with their
   triangles over the new base. The inverse laws require a further
-  comparison of the pullback cells.
+  comparison of the pullback cells. `Core/PullbackCones.v` compares
+  lifts of compatible cones and computes the comparison over the base.
+  `Core/PullbackReconstruction.v` compares a map into a pullback with
+  the lift of its cone. `Core/PullbackMonic.v` uses monicity to compare
+  lifts of cones that agree on the base leg.
 - `Core/PullbackShape.v` shares the pullback signature with `Core/Desc.v`
   and checks the dependencies of pullback sources over a fixed base.
   The naturality prefix in `Core/Structures.v` retains both map legs.

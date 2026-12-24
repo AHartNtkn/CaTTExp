@@ -112,8 +112,12 @@ factorization step in §1. Right cancellation follows in Rocq by applying
 the step to the factorization of a covering composite through the image
 of its second map. The [restriction of the image unit](../../../rocq/Core/UniverseImageBaseChange.v)
 gives a map from the pullback of the original source into the pullback
-of its relative image, with comparisons at both projections. Membership
-descent still requires an equivalence with the relative image formed
+of its relative image, with comparisons at both projections.
+[Monic cancellation](../../../rocq/Core/MonicCancellation.v) computes
+the prescribed projection of the cancellation path. The
+[pullback calculation for cones](../../../rocq/Core/PullbackMonic.v)
+uses that computation when two cones into a monic leg agree over the new
+base. Membership descent still requires an equivalence with the relative image formed
 after pulling back the representation projection.
 
 The tree proof in §3 uses completion to contract the label groupoid over

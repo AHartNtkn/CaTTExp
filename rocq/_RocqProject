@@ -208,8 +208,12 @@ Core/UniverseRepresentationUnit.v
 Core/UniverseClosure.v
 Core/UniverseDeclarationTypes.v
 Core/UniverseImageSignature.v
+Core/MonicCancellation.v
 Core/UniverseImageBaseChange.v
 Core/PullbackComposition.v
+Core/PullbackCones.v
+Core/PullbackReconstruction.v
+Core/PullbackMonic.v
 Core/UniverseCoverFactor.v
 Core/FillCubes.v
 Core/FillExamples.v

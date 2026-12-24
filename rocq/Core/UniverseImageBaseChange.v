@@ -2,7 +2,8 @@
 From Stdlib Require Import Lists.List.
 From CaTTExp Require Import Core.Syntax Core.Typing Core.Brep Core.Kernel
   Core.Contract Core.Subst Core.Desc Core.FibData Core.Equations
-  Core.RelativeImage Core.UniverseImageSignature Core.Cells.
+  Core.RelativeImage Core.UniverseImageSignature Core.Cells Core.MonicCancellation.
+From CaTTExp Require Core.Structures.
 Import ListNotations.
 
 Local Abbreviation K := (head Empty_set).
@@ -87,3 +88,36 @@ Qed.
 Print Assumptions restricted_image_unit_ok.
 Print Assumptions restricted_image_unit_right_ok.
 Print Assumptions restricted_image_unit_left_ok.
+
+(* The diagonal law of a relative image gives cancellation with the
+   prescribed projection, uniformly in the two maps into the image. *)
+Definition image_monic_arguments : Sub K :=
+  subs [I; B; i; v 3; v 4; v 5; v 6;
+    relative_image_diagonal st cell A B f;
+    relative_image_diagonal_comparison st cell A B f].
+
+Lemma image_monic_arguments_ok :
+  ok_sub K bare_kernel image_cancellation_context
+    image_monic_arguments monic_cancellation_context.
+Proof.
+  apply (check_sub_sound K bare_kernel (check_premises K bare_kernel 60)
+    (check_premises_sound K bare_kernel 60)).
+  vm_compute. reflexivity.
+Qed.
+
+Definition image_monic_cancellation := subst_tm monic_cancellation_path image_monic_arguments.
+Definition image_monic_cancellation_comparison :=
+  subst_tm monic_cancellation_over_base image_monic_arguments.
+
+Theorem image_monic_cancellation_ok :
+  let left := v 4 in
+  let right := v 5 in
+  let W := v 3 in
+  (ok_tm K bare_kernel image_cancellation_context
+    image_monic_cancellation (eqv (hom W I) left right) *
+   ok_tm K bare_kernel image_cancellation_context image_monic_cancellation_comparison
+     (eqv (eqv (hom W B) (comp W I left B i) (comp W I right B i))
+       (Structures.post_eq cell W I left right image_monic_cancellation B i) (v 6)))%type.
+Proof. exact (monic_cancellation_at _ _ image_monic_arguments_ok). Qed.
+
+Print Assumptions image_monic_cancellation_ok.

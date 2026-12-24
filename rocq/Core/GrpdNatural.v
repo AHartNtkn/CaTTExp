@@ -82,20 +82,15 @@ Proof.
     now rewrite (am k (lookup_lt _ _ _ lk)).
   - pose proof (ext_below _ _ _ _ c) as dl. unfold ext_index. rewrite take_app by lia.
     rewrite (prefix_args_app q (S d) src tgt hm hc hm' hc') by (lia || (intros; split; [apply am|apply ac]; lia)). reflexivity.
-  - destruct (classify_open st same mm _ _ _ c) as [u oh].
-    destruct (open_head_elim st same mm same_sound _ _ _ oh) as (f & i & E' & s & et & _ & _ & oa).
-    assert (tops : open_top q E t = open_top q E0 t).
-    { apply Nat.le_antisymm; apply open_top_lub; intros k ik so; (split; [exact ik|]); [now rewrite <- sort_at_app|now rewrite sort_at_app]. }
+  - destruct (classify_open st same mm _ _ _ c) as [u _].
+    assert (tops : open_top q E t = open_top q E0 t) by reflexivity.
     assert (qe : q <= len E0).
-    { assert (ol : oleaf st same mm (carrier_leaf q E0) (fun a => negb (uses_from q a)) t = true) by (rewrite et in oh |- *; rewrite oleaf_former; exact oh).
-      rewrite (proj1 (proj2 (uses_vars q))) in u. apply existsb_exists in u as [k [ik qk]]. apply Nat.leb_le in qk.
-      assert (hv : forall j, carrier_leaf q E0 (var j) = true -> j < q \/ sort_at q E0 j = true) by (intros j l; now right).
-      assert (hf : forall (a : Tm K) j, negb (uses_from q a) = true -> In j (tm_vars a) -> j < q \/ sort_at q E0 j = true).
-      { intros a j fa ja. left. apply negb_true_iff in fa. rewrite (proj1 (proj2 (uses_vars q))) in fa. apply Nat.leb_gt. destruct (Nat.leb q j) eqn:e; [|reflexivity].
-        assert (existsb (Nat.leb q) (tm_vars a) = true) as e' by (apply existsb_exists; now exists j). rewrite e' in fa. discriminate. }
-      destruct (oleaf_vars st same mm _ _ (fun j => j < q \/ sort_at q E0 j = true) hv hf t ol k ik) as [l|l]; [lia|].
-      pose proof (sort_at_len _ _ _ l). lia. }
-    pose proof (open_top_le q E0 t qe) as je. pose proof (open_top_ge q E0 t) as qj.
+    { rewrite (proj1 (proj2 (uses_vars q))) in u.
+      apply existsb_exists in u as [k [ik qk]]. apply Nat.leb_le in qk.
+      destruct (open_source_variables st same mm _ _ _ c k ik) as [l|so]; [lia|].
+      pose proof (sort_at_len _ _ _ so). lia. }
+    pose proof (open_source_top_le st same mm _ _ _ c qe) as je.
+    pose proof (open_top_ge q E0 t) as qj.
     unfold open_index. rewrite tops, take_app by lia.
     rewrite (prefix_args_app q (open_top q E0 t) src tgt hm hc hm' hc'); [reflexivity|exact je|].
     intros k kj. split; [apply am|apply ac]; lia.

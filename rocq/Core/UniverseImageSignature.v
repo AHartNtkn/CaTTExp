@@ -1,0 +1,105 @@
+(* The relative image signature from the kernel sheet. This file checks the
+   underlying telescope while the based first-signature elaboration is
+   being extended. Its source for the diagonal law depends on a carrier
+   and its projection to the base. *)
+From Stdlib Require Import Lists.List.
+From CaTTExp Require Import Core.Syntax Core.Typing Core.Brep Core.Kernel
+  Core.Structures Core.Desc Core.FibData Core.Equations.
+Import ListNotations.
+
+Local Abbreviation K := (head Empty_set).
+Local Abbreviation v := (@var K).
+Local Abbreviation st := (@structure Empty_set).
+Local Abbreviation cell := (@rule Empty_set).
+Local Abbreviation G := (v 0).
+Local Abbreviation H := (v 1).
+Local Abbreviation a := (v 2).
+Local Abbreviation M := (v 3).
+Local Abbreviation p := (v 4).
+Local Abbreviation eta := (v 5).
+
+Definition image_pairs : Tm K := pull st M H p M p.
+Definition first_projection : Tm K := p_up st M H p M p.
+Definition second_projection : Tm K := p_down st M H p M p.
+
+Definition image_signature : Ctx K :=
+  let pair_maps := hom image_pairs M in
+  let projected_join := post_ cell
+    (eqn image_pairs M first_projection second_projection (v 7))
+    (mp M H p) in
+  ctx_of [star; star; ob 0 1; star; ob 3 1; ob 0 3;
+       eqv (hom G H) (comp G M eta H p) a;
+       eqv pair_maps first_projection second_projection;
+       eqv (eq_ty projected_join) (pf projected_join) (p_cell st M H p M p)].
+
+Lemma image_signature_ok : ok_ctx K bare_kernel image_signature.
+Proof.
+  apply (check_ctx_sound K bare_kernel (check_premises K bare_kernel 60)
+    (check_premises_sound K bare_kernel 60)).
+  vm_compute. reflexivity.
+Qed.
+
+(* The prefix ends after p. Counting only object variables would stop
+   after M, leaving the two appearances of p outside the prefix. *)
+Example image_pairs_prefix :
+  open_top 3 image_signature image_pairs = 5.
+Proof. reflexivity. Qed.
+
+(* The induced map on pullbacks over a fixed base. The map on each leg
+   comes with its own triangle. This supplies a term for the covariance
+   calculation needed when a morphism changes the image carrier. *)
+Definition pullback_map_context : Ctx K :=
+  ctx_of [star; star; star; ob 1 0; ob 2 0;
+          star; star; ob 5 0; ob 6 0; ob 1 5; ob 2 6;
+          eqv (ob 1 0) (comp (v 1) (v 5) (v 9) (v 0) (v 7)) (v 3);
+          eqv (ob 2 0) (comp (v 2) (v 6) (v 10) (v 0) (v 8)) (v 4)].
+
+Definition pullback_map_source := pull st (v 1) (v 0) (v 3) (v 2) (v 4).
+Definition pullback_map_target := pull st (v 5) (v 0) (v 7) (v 6) (v 8).
+
+Local Abbreviation S := pullback_map_source.
+Local Abbreviation T := pullback_map_target.
+
+Definition induced_pullback_cone : map_ (K := K) * map_ (K := K) * eq_ (K := K) :=
+  let l := mp S (v 1) (p_up st (v 1) (v 0) (v 3) (v 2) (v 4)) in
+  let r := mp S (v 2) (p_down st (v 1) (v 0) (v 3) (v 2) (v 4)) in
+  let f := mp (v 1) (v 5) (v 9) in
+  let g := mp (v 2) (v 6) (v 10) in
+  let p' := mp (v 5) (v 0) (v 7) in
+  let q' := mp (v 6) (v 0) (v 8) in
+  let alpha := eqn (v 1) (v 0) (tm (cmp f p')) (v 3) (v 11) in
+  let beta := eqn (v 2) (v 0) (tm (cmp g q')) (v 4) (v 12) in
+  let c := eqn S (v 0)
+    (tm (cmp l (mp (v 1) (v 0) (v 3))))
+    (tm (cmp r (mp (v 2) (v 0) (v 4))))
+    (p_cell st (v 1) (v 0) (v 3) (v 2) (v 4)) in
+  (cmp l f, cmp r g,
+   path cell (assoc cell l f p')
+     [pre_ cell l alpha; c; turn cell (pre_ cell r beta);
+      turn cell (assoc cell r g q')]).
+
+Definition induced_pullback_map : Tm K :=
+  let '(l, r, c) := induced_pullback_cone in
+  pair_ st (v 5) (v 0) (v 7) (v 6) (v 8) S (tm l) (tm r) (pf c).
+
+Lemma induced_pullback_map_checked :
+  checks K bare_kernel 60 pullback_map_context induced_pullback_map (hom S T) = true.
+Proof. vm_compute. reflexivity. Qed.
+
+Lemma induced_pullback_map_ok :
+  ok_tm K bare_kernel pullback_map_context induced_pullback_map (hom S T).
+Proof.
+  exact (snd (checks_sound K bare_kernel 60 _ _ _ induced_pullback_map_checked)).
+Qed.
+
+Lemma induced_pullback_map_legs_checked :
+  let '(l, r, c) := induced_pullback_cone in
+  let project_left := p_up st (v 5) (v 0) (v 7) (v 6) (v 8) in
+  let project_right := p_down st (v 5) (v 0) (v 7) (v 6) (v 8) in
+  checks K bare_kernel 60 pullback_map_context
+    (pair_up st cell (v 5) (v 0) (v 7) (v 6) (v 8) S (tm l) (tm r) (pf c))
+    (eqv (hom S (v 5)) (tm l) (comp S T induced_pullback_map (v 5) project_left)) = true /\
+  checks K bare_kernel 60 pullback_map_context
+    (pair_down st cell (v 5) (v 0) (v 7) (v 6) (v 8) S (tm l) (tm r) (pf c))
+    (eqv (hom S (v 6)) (tm r) (comp S T induced_pullback_map (v 6) project_right)) = true.
+Proof. vm_compute. split; reflexivity. Qed.

@@ -47,7 +47,7 @@
        first entry, and the source of a last entry when it is X × K (`prod_source`: the
        product ∀(Z; p₁ : Z → A, p₂ : Z → B) with one carrier and an object over Γ, X.N of the
        sheet at P := ⊤).
-       S(h) at it is 1⟨h⟩ by (nat) over the entries up to its last carrier, anywhere inside
+       S(h) at it is 1⟨h⟩ by (nat) over the entries up to its last free variable
        (`open_index`, `open_top`).
        It may also be a place of a list of a first entry, where its map 1⟨h⟩ is put into the
        slot by planar substitution like h_X at a carrier (`carries`, `lmaps`); in a last
@@ -1334,9 +1334,11 @@ Definition prefix_args q (E : Ctx K) e (src tgt : Sub K) (hm hc : nat -> Tm K) (
     p.
 Definition ext_index q (E : Ctx K) d (Sr : Tm K) : Data K :=
   let j := S d in d_ctx (Brep.take j E) [] (d_ty (arr star Sr (subst_tm Sr (tsub q j))) d_nil).
-(* At a former applied to carriers, over the entries up to its last carrier *)
-Definition vtop q (E : Ctx K) (j k : nat) : nat := if sort_at q E k then Nat.max j (S k) else j.
-Definition open_top q (E : Ctx K) (t : Tm K) : nat := fold_left (vtop q E) (tm_vars t) q.
+(* The naturality prefix includes each free variable of the expression.
+   In particular it includes operation entries when the expression depends
+   on a map. The prefix also contains the parameter context. *)
+Definition open_top q (E : Ctx K) (t : Tm K) : nat :=
+  fold_left (fun j k => Nat.max j (S k)) (tm_vars t) q.
 Definition open_index q (E : Ctx K) (Sr : Tm K) : Data K :=
   let j := open_top q E Sr in d_ctx (Brep.take j E) [] (d_ty (arr star Sr (subst_tm Sr (tsub q j))) d_nil).
 Definition shat q E (src tgt : Sub K) (hm hc : nat -> Tm K) (t : Tm K) : option (Tm K) :=
@@ -1358,33 +1360,79 @@ Proof.
   induction l as [|a l IH]; intros h; [reflexivity|]. cbn [map filter]. rewrite (h a (or_introl eq_refl)).
   destruct (carrier_leaf q E a); cbn [length]; rewrite IH; auto; intros b i; exact (h b (or_intror i)).
 Qed.
-Lemma fold_vtop_ge q E l j : j <= fold_left (vtop q E) l j.
+Lemma fold_dependency_ge l j :
+  j <= fold_left (fun j k => Nat.max j (S k)) l j.
 Proof.
-  revert j. induction l as [|a l IH]; intros j; [reflexivity|]. cbn [fold_left]. etransitivity; [|apply IH].
-  unfold vtop. destruct (sort_at q E a); lia.
+  revert j. induction l as [|a l IH]; intros j; [reflexivity|].
+  cbn [fold_left]. etransitivity; [apply Nat.le_max_l|apply IH].
 Qed.
-Lemma fold_vtop_in q E l j k : In k l -> sort_at q E k = true -> k < fold_left (vtop q E) l j.
+
+Lemma fold_dependency_in l j k : In k l ->
+  k < fold_left (fun j k => Nat.max j (S k)) l j.
 Proof.
-  revert j. induction l as [|a l IH]; intros j i so; [destruct i|]. cbn [fold_left]. destruct i as [->|i]; [|now apply IH].
-  eapply Nat.lt_le_trans; [|apply fold_vtop_ge]. unfold vtop. rewrite so. lia.
+  revert j. induction l as [|a l IH]; intros j i; [contradiction|].
+  cbn [fold_left]. destruct i as [->|i]; [|now apply IH].
+  eapply Nat.lt_le_trans; [|apply fold_dependency_ge].
+  apply Nat.lt_le_trans with (m := S k); [lia|apply Nat.le_max_r].
 Qed.
-Lemma fold_vtop_le q E l j n : j <= n -> (forall k, In k l -> sort_at q E k = true -> k < n) -> fold_left (vtop q E) l j <= n.
+
+Lemma fold_dependency_le l j n :
+  j <= n -> (forall k, In k l -> k < n) ->
+  fold_left (fun j k => Nat.max j (S k)) l j <= n.
 Proof.
-  revert j. induction l as [|a l IH]; intros j jn h; [exact jn|]. cbn [fold_left]. apply IH; [|intros k i; apply h; now right].
-  unfold vtop. destruct (sort_at q E a) eqn:so; [specialize (h a (or_introl eq_refl) so); lia|exact jn].
+  revert j. induction l as [|a l IH]; intros j jn h; [exact jn|].
+  cbn [fold_left]. apply IH.
+  - apply Nat.max_lub; [exact jn|]. specialize (h a (or_introl eq_refl)). lia.
+  - intros k i. apply h. now right.
 Qed.
+
 Lemma sort_at_len q (E : Ctx K) k : sort_at q E k = true -> k < len E.
 Proof. unfold sort_at. destruct (lookup E k) eqn:l; [intros _; exact (lookup_below _ _ _ l)|now rewrite andb_false_r]. Qed.
-Lemma open_top_le q (E : Ctx K) t : q <= len E -> open_top q E t <= len E.
-Proof. intros qe. apply fold_vtop_le; [exact qe|]. intros k _. apply sort_at_len. Qed.
+
+Lemma open_top_le q (E : Ctx K) t : q <= len E ->
+  (forall k, In k (tm_vars t) -> k < len E) -> open_top q E t <= len E.
+Proof. apply fold_dependency_le. Qed.
+
 Lemma open_top_ge q (E : Ctx K) t : q <= open_top q E t.
-Proof. apply fold_vtop_ge. Qed.
-Lemma open_top_in q (E : Ctx K) t k : In k (tm_vars t) -> sort_at q E k = true -> k < open_top q E t.
-Proof. apply fold_vtop_in. Qed.
-Lemma open_top_lub q (E E' : Ctx K) t t' : (forall k, In k (tm_vars t) -> sort_at q E k = true -> In k (tm_vars t') /\ sort_at q E' k = true) ->
+Proof. apply fold_dependency_ge. Qed.
+
+Lemma open_top_in q (E : Ctx K) t k : In k (tm_vars t) -> k < open_top q E t.
+Proof. apply fold_dependency_in. Qed.
+
+Lemma open_top_lub q (E E' : Ctx K) t t' :
+  (forall k, In k (tm_vars t) -> q <= k -> In k (tm_vars t')) ->
   open_top q E t <= open_top q E' t'.
 Proof.
-  intros h. apply fold_vtop_le; [apply open_top_ge|]. intros k ik so. destruct (h k ik so) as [ik' so']. exact (open_top_in _ _ _ _ ik' so').
+  intros h. apply fold_dependency_le; [apply open_top_ge|].
+  intros k ik. destruct (Nat.le_gt_cases q k) as [qk|kq].
+  - apply open_top_in. now apply h.
+  - eapply Nat.lt_le_trans; [exact kq|apply open_top_ge].
+Qed.
+
+(* The current grammar accepts only carrier variables in open positions.
+   This gives a bound even before a separate term-typing premise is used. *)
+Lemma open_source_variables q E t : classify q E t = Some p_open ->
+  forall k, In k (tm_vars t) -> k < q \/ sort_at q E k = true.
+Proof.
+  intros c. destruct (classify_open _ _ _ c) as [_ oh].
+  assert (ol : oleaf (carrier_leaf q E) (fun a => negb (uses_from q a)) t = true).
+  { destruct t as [|D A r|h ix r]; try discriminate. rewrite oleaf_former. exact oh. }
+  apply (oleaf_vars (carrier_leaf q E) (fun a => negb (uses_from q a))
+    (fun k => k < q \/ sort_at q E k = true) (fun k l => or_intror l)) with (t := t);
+    [|exact ol].
+  intros a j fa ja. left. apply negb_true_iff in fa.
+  rewrite (proj1 (proj2 (BrepNatural.uses_vars q))) in fa.
+  apply Nat.leb_gt. destruct (Nat.leb q j) eqn:e; [|reflexivity].
+  assert (existsb (Nat.leb q) (tm_vars a) = true) as e'
+    by (apply existsb_exists; now exists j). rewrite e' in fa. discriminate.
+Qed.
+
+Lemma open_source_top_le q E t : classify q E t = Some p_open ->
+  q <= len E -> open_top q E t <= len E.
+Proof.
+  intros c qe. apply open_top_le; [exact qe|]. intros k ik.
+  destruct (open_source_variables _ _ _ c k ik) as [l|so]; [lia|].
+  now apply (sort_at_len q E).
 Qed.
 (* The maps at the slots of a list ts: S(h) at each place *)
 Definition lmaps q E (src tgt : Sub K) (hm hc : nat -> Tm K) (ts : list (Tm K)) (i : nat) : Tm K :=

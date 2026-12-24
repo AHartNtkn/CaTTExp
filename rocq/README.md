@@ -41,6 +41,10 @@ and the [hierarchy](../notes/conjectures/outbox/directed-universe-hierarchy.md).
   relative image projection, using the image in `Core/Fill.v`.
 - `Core/UniverseDeclarationTypes.v` assembles the generator and closure
   conclusions from that image and the representing last signature.
+- `Core/UniverseImageSignature.v` checks the relative image telescope
+  and the map induced on pullbacks by a pair of maps over a fixed base.
+  The naturality prefix in `Core/Structures.v` now retains all free
+  variables, including the projection used by the pullback source.
 
 The image former and the declaration checker remain open. The former
 needs based first signatures whose entries can use the carrier projection

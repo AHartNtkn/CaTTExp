@@ -1166,25 +1166,14 @@ Proof.
     (proj2 (Nat.ltb_lt (S d + (k - q)) (S d + (S d - q))) ltac:(lia)). cbn [andb].
   replace (S d + (k - q) - S d + q) with k by lia. unfold sort_at in sk |- *. rewrite lookup_take by lia. rewrite sk. now rewrite orb_true_r.
 Qed.
-(* The variables of a former applied to carriers: the carriers, and parameters in fixed arguments *)
-Lemma open_vars q E t : classify st same mm q E t = Some p_open -> forall k, In k (tm_vars t) -> k < q \/ sort_at q E k = true.
-Proof.
-  intros c. destruct (classify_open st same mm _ _ _ c) as [_ oh].
-  assert (ol : oleaf st same mm (carrier_leaf q E) (fun a => negb (uses_from q a)) t = true).
-  { destruct t as [|D A r|h ix r]; try discriminate. rewrite oleaf_former. exact oh. }
-  apply (oleaf_vars st same mm (carrier_leaf q E) (fun a => negb (uses_from q a)) (fun k => k < q \/ sort_at q E k = true) (fun k l => or_intror l)) with (t := t); [|exact ol].
-  intros a j fa ja. left. apply negb_true_iff in fa. rewrite (proj1 (proj2 (uses_vars q))) in fa. apply Nat.leb_gt. destruct (Nat.leb q j) eqn:e; [|reflexivity].
-  assert (existsb (Nat.leb q) (tm_vars a) = true) as e' by (apply existsb_exists; now exists j). rewrite e' in fa. discriminate.
-Qed.
-(* At a former applied to carriers, (nat) at C := (S(A) ▸ S(B)) over the entries up to its last carrier *)
+(* At a former applied to carriers, (nat) at C := (S(A) ▸ S(B)) over its free-variable prefix *)
 Lemma open_covariant q E t : classify st same mm q E t = Some p_open -> q <= len E ->
   c_covariant st same mm q q q (Brep.take (open_top q E t) E) (arr star t (subst_tm t (tsub q (open_top q E t)))) = true.
 Proof.
-  intros c qe. pose proof (open_vars _ _ _ c) as vs. destruct (classify_open st same mm _ _ _ c) as [_ oh].
-  set (j := open_top q E t). assert (qj : q <= j) by apply open_top_ge. assert (je : j <= len E) by (apply open_top_le; exact qe).
-  assert (inj : forall k, In k (tm_vars t) -> sort_at q E k = true -> k < j) by (intros k ik so; exact (open_top_in q E t k ik so)).
-  assert (vj : forall k, In k (tm_vars t) -> k < j) by (intros k ik; destruct (vs k ik) as [l|l]; [lia|exact (inj k ik l)]).
-  destruct (open_head_elim st same mm same_sound _ _ _ oh) as (f & i & E' & s & et & _ & _ & oa). rewrite et in oh, vs, inj, vj |- *. fold j.
+  intros c qe. destruct (classify_open st same mm _ _ _ c) as [_ oh].
+  set (j := open_top q E t). assert (qj : q <= j) by apply open_top_ge. assert (je : j <= len E) by (now apply (open_source_top_le st same mm)).
+  assert (vj : forall k, In k (tm_vars t) -> k < j) by apply open_top_in.
+  destruct (open_head_elim st same mm same_sound _ _ _ oh) as (f & i & E' & s & et & _ & _ & oa). rewrite et in oh, vj |- *. fold j.
   assert (le : len (Brep.take j E) = j) by (apply BrepNatural.take_len; lia).
   unfold c_covariant. rewrite le. replace (q + (j - q)) with j by lia. cbn [bottom_of].
   apply andb_true_iff. split.
@@ -1196,7 +1185,7 @@ Proof.
     + intros a ia la. cbv beta.
       assert (la' : oleaf st same mm (fun x => carrier_leaf q E x && match x with var k => Nat.ltb k j | _ => false end) (fun a => negb (uses_from q a)) a = true).
       { rewrite <- la. apply oleaf_ext. intros k ka. cbn [carrier_leaf]. destruct (sort_at q E k) eqn:so; [|reflexivity]. cbn [andb].
-        apply Nat.ltb_lt. apply inj; [cbn [tm_vars]; exact (sub_list_vars _ _ _ ia ka)|exact so]. }
+        apply Nat.ltb_lt. apply vj. cbn [tm_vars]. exact (sub_list_vars _ _ _ ia ka). }
       revert la'. apply oleaf_subst; [|intros a0 fa; cbv beta in fa |- *; apply negb_true_iff in fa; apply not_uses_in in fa as ia0;
         unfold tsub; rewrite (subst_extend_ids _ _ _ _ ia0); now apply negb_true_iff].
       intros k lk. cbn [carrier_leaf] in lk. apply andb_true_iff in lk as [la0 kj]. apply Nat.ltb_lt in kj.
@@ -1212,10 +1201,10 @@ Proof.
   intros c. destruct (classify_open st same mm _ _ _ c) as [_ oh].
   assert (ol : oleaf st same mm (carrier_leaf q E) (fun a => negb (uses_from q a)) t = true).
   { destruct t as [|D A r|h ix r]; try discriminate. rewrite oleaf_former. exact oh. }
-  apply Nat.le_antisymm; apply open_top_lub; intros k ik so.
-  - assert (ik' := proj1 (map_vars m to_coherence) t k ik). split; [exact ik'|].
-    destruct (open_vars _ _ _ c k ik') as [l|l]; [|exact l]. exfalso. unfold sort_at in so. apply andb_true_iff in so as [so _]. apply Nat.leb_le in so. lia.
-  - split; [exact (m_oleaf_vars _ _ (carrier_apart q E) t ol k ik so)|exact (map_sort_at m _ _ _ so)].
+  apply Nat.le_antisymm; apply open_top_lub; intros k ik qk.
+  - exact (proj1 (map_vars m to_coherence) t k ik).
+  - apply (m_oleaf_vars _ _ (carrier_apart q E) t ol k ik).
+    destruct (open_source_variables st same mm _ _ _ c k ik) as [l|so]; [lia|exact so].
 Qed.
 
 (* Planar substitution into each carrier slot of a list source commutes with the map *)
@@ -1408,7 +1397,7 @@ Proof.
     + rewrite prefix_args_len by lia. rewrite BrepNatural.take_len by lia. lia.
   - assert (qe : q <= len E) by (unfold any_signature in sg; apply andb_true_iff in sg as [l _]; now apply Nat.leb_le).
     set (j := open_top q E t). assert (qj : q <= j) by apply open_top_ge.
-    assert (je : j <= len E) by (apply open_top_le; exact qe).
+    assert (je : j <= len E) by (now apply (open_source_top_le st same mm)).
     unfold open_index. rewrite (open_top_map _ _ _ e). fold j. symmetry.
     change (d_ctx (Brep.take j E) [] (d_ty (arr star t (subst_tm t (tsub q j))) d_nil))
       with (nat_ix (Brep.take j E) (arr star t (subst_tm t (tsub q j)))).

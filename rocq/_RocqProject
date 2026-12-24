@@ -204,6 +204,7 @@ Core/UniverseFamilyMaps.v
 Core/UniverseEquivalences.v
 Core/UniverseClosure.v
 Core/UniverseDeclarationTypes.v
+Core/UniverseImageSignature.v
 Core/FillCubes.v
 Core/FillExamples.v
 Core/DagExamples.v

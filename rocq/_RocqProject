@@ -224,6 +224,8 @@ Core/UniverseImageRestriction.v
 Core/ExtensionSections.v
 Core/GroupoidPullback.v
 Core/CommaMaps.v
+Core/CommaRestrictionReverse.v
+Core/CommaReconstruction.v
 Core/UniverseFamilyRestriction.v
 Core/UniverseCoverFactor.v
 Core/CoverComposition.v

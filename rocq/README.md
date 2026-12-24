@@ -114,6 +114,10 @@ and the [hierarchy](../notes/conjectures/outbox/directed-universe-hierarchy.md).
   of the pullback cells. `Core/CommaMaps.v` gives the map of comma
   extensions induced by a map of spans with their triangles. It
   specializes this construction to restricting a source family.
+  `Core/CommaRestrictionReverse.v` constructs the reverse map over a
+  groupoid base and types its comparison at the test projection.
+  `Core/CommaReconstruction.v` compares a map into an ordinary comma
+  object with the lift of its compatible cone, including its arrow entry.
   `Core/UniverseFamilyRestriction.v` restricts the evaluation of a family
   map along changes of both label bases, with its target triangle. `Core/PullbackCones.v` compares
   lifts of compatible cones and computes the comparison over the base.

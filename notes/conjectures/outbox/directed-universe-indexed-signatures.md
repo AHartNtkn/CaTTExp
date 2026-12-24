@@ -105,6 +105,9 @@ constructs the two ordinary cone maps for composite restriction and
 their projection triangles. The [map of comma extensions](../../../rocq/Core/CommaMaps.v)
 constructs the comparison from the comma of a restricted source family
 to the original comma, with its triangle over the test object. The
+[reverse map](../../../rocq/Core/CommaRestrictionReverse.v) uses groupoid
+data on the original base. The [comma unit calculation](../../../rocq/Core/CommaReconstruction.v)
+compares any map into a comma object with a compatible cone lift. The
 [family evaluation](../../../rocq/Core/UniverseFamilyRestriction.v)
 restricts along changes of both label bases. The inverse laws and the comparisons
 on the indexed signatures still need derivations.

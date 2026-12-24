@@ -284,6 +284,7 @@ Core/FactorisationForm.v
 Core/InvertibleLiftEquiv.v
 Core/GroupoidFibrations.v
 Core/TopGroupoid.v
+Core/UniverseClosureExamples.v
 Core/FramesNat.v
 Core/FramesUnit.v
 Core/Desc.v

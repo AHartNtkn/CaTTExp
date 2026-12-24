@@ -51,6 +51,12 @@ and the [hierarchy](../notes/conjectures/outbox/directed-universe-hierarchy.md).
   external object slots from each presentation, then checks both image
   fields before committing the declaration. The soundness theorem records
   the typing of all those premises and of the admitted fields.
+- `Core/UniverseClosureExamples.v` exercises the two fibres of a closed
+  fibration diagram, reuses the seed membership in both contexts and checks
+  a second generation seeded by the first label groupoid. It rejects
+  missing membership, circular evidence and use of a family before its
+  declaration. It also checks how the slot reader treats open parameters
+  and fixed bases of pullback targets.
 - `Core/RelativeImage.v` constructs the relative image as an ordinary
   based first structure. `Core/UniverseImageSignature.v` checks the factor
   and diagonal comparisons against the generated projection. The examples

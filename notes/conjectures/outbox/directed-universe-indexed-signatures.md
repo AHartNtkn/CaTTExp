@@ -106,8 +106,20 @@ their projection triangles. The [map of comma extensions](../../../rocq/Core/Com
 constructs the comparison from the comma of a restricted source family
 to the original comma, with its triangle over the test object. The
 [reverse map](../../../rocq/Core/CommaRestrictionReverse.v) uses groupoid
-data on the original base. The [comma unit calculation](../../../rocq/Core/CommaReconstruction.v)
-compares any map into a comma object with a compatible cone lift. The
+data on the original base. For an equivalence of these comma objects,
+the new base also needs to be a groupoid. For example, take the original
+base, original family and test object terminal. Change base to a
+directed interval, with the test map selecting its terminal vertex.
+The restricted comma is the slice at that vertex, which is again a
+directed interval, while the original comma is terminal.
+
+The [comma unit calculation](../../../rocq/Core/CommaReconstruction.v)
+compares any map into a comma object with a compatible cone lift. For
+the two composites the compatibility must compare the comma arrows
+after transport along both projection triangles. The comparison from
+the unit also needs its projected law at the test projection. The
+[arrow inverse property](../../../rocq/Core/KernelCells.v) compares the
+arrow witnesses together with their underlying paths. The
 [family evaluation](../../../rocq/Core/UniverseFamilyRestriction.v)
 restricts along changes of both label bases. The inverse laws and the comparisons
 on the indexed signatures still need derivations.

@@ -203,6 +203,7 @@ Core/UniverseMembership.v
 Core/UniverseRepresentations.v
 Core/UniverseFamilyMaps.v
 Core/UniverseEquivalences.v
+Core/UniverseRepresentationLift.v
 Core/UniverseClosure.v
 Core/UniverseDeclarationTypes.v
 Core/UniverseImageSignature.v

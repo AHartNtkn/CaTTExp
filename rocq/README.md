@@ -34,6 +34,8 @@ and the [hierarchy](../notes/conjectures/outbox/directed-universe-hierarchy.md).
 - `Core/UniverseEquivalences.v` adds two one-sided inverses and their
   round-trip laws, including the comparisons on the comma arrows. It
   uses the ordinary core entries on the representing carrier.
+- `Core/UniverseRepresentationLift.v` checks the ordinary lift comparison
+  at the projection entry and proves its typing at any test cone.
 - `Core/UniverseClosure.v` gives the diagram with its fibration data, the
   two generic fibres, and their specialization at a closed diagram.
 - `Core/UniverseMembership.v` gives membership as inverse data for the
@@ -84,8 +86,8 @@ Run it from a separate output directory after building the Rocq library.
 ```sh
 # From rocq/
 rocq_dir=$PWD
-mkdir -p /tmp/cattexp-universe-ocaml
-cd /tmp/cattexp-universe-ocaml
+ocaml_dir=$(mktemp -d)
+cd "$ocaml_dir"
 rocq compile -Q "$rocq_dir" CaTTExp "$rocq_dir/ExtractUniverses.v"
 ocamlopt -c $(ocamldep -sort *.mli *.ml)
 ```

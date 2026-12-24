@@ -22,6 +22,24 @@ A build with `make vos` is not enough, because it skips proofs.
 In a container without Rocq, `sh rocq/setup.sh` installs it, and `. rocq/env.sh`
 puts it on `PATH`.
 
+The S139 universe port starts with the literal mere-closure proposal and its
+closed declaration order. The current files provide the ordinary typed data
+that a declaration checker will use. See the [universe proposal](../notes/conjectures/outbox/directed-universe-mere-closure.md)
+and the [hierarchy](../notes/conjectures/outbox/directed-universe-hierarchy.md).
+
+- `Core/UniverseRepresentations.v` gives the generating-family entries and
+  the equivalence data for two pullbacks over a test object.
+- `Core/UniverseClosure.v` gives the diagram with its fibration data, the
+  two generic fibres, and their specialization at a closed diagram.
+- `Core/UniverseMembership.v` gives membership as inverse data for the
+  relative image projection, using the image in `Core/Fill.v`.
+
+The remaining kernel work is to construct the representing last signature,
+complete the image former, and check the seed and closure declarations in
+order. The signature checker must read the fixed object positions to check
+the external membership witnesses. Unique classification and the oriented
+universe belong to the subsequent derived development.
+
 `TypingWith.v` defines syntax-directed judgments relative to a signature and
 a Boolean coherence side condition. `CheckWith.v` proves soundness and
 completeness for the raw checker. `Pure.v` specializes it to the empty

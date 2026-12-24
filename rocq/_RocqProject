@@ -198,6 +198,9 @@ Core/FillFormers.v
 Core/FillGap.v
 Core/Fill.v
 Core/FillImage.v
+Core/UniverseMembership.v
+Core/UniverseRepresentations.v
+Core/UniverseClosure.v
 Core/FillCubes.v
 Core/FillExamples.v
 Core/DagExamples.v

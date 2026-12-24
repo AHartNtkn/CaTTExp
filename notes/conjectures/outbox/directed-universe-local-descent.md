@@ -144,11 +144,14 @@ are typed from the generator substitution. [Restriction of section evaluations](
 then gives the evaluation on a test comma and its triangle. Two such
 evaluations from the same test map are joined over the family when the
 section leg is monic. The last-structure unit also reconstructs the
-section map from a full cone. The cover stability argument
-still needs monicity of the section projection and the comparison of
-the comma extension with pullback over a groupoid. The [comparison maps](../../../rocq/Core/GroupoidPullback.v)
-and their projection triangles are typed. Their inverse laws still need
-proofs. The [map of comma extensions](../../../rocq/Core/CommaMaps.v)
+section map from a full cone. For a fixed test map, a path of
+evaluations with a compatible comparison of their triangles induces a
+[path of section lifts](../../../rocq/Core/SectionConeEvaluationPath.v).
+The cover stability argument still needs monicity of the section
+projection, including the projection law for the resulting path. The
+[comma–pullback equivalence](../../../rocq/Core/CommaPullbackEquivalence.v)
+is proved over a groupoid, and both round trips have prescribed paths
+over the test projection. The [map of comma extensions](../../../rocq/Core/CommaMaps.v)
 induced by a map of spans specializes to comparing the comma of a
 restricted source family with the original comma over the composed
 test map.

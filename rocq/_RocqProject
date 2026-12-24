@@ -236,6 +236,8 @@ Core/PullbackMapsFromCones.v
 Core/UniverseImageRestriction.v
 Core/ExtensionSections.v
 Core/ExtensionSectionMaps.v
+Core/SectionConeTrianglePath.v
+Core/SectionConeEvaluationPath.v
 Core/BinaryProductMaps.v
 Core/GroupoidRetract.v
 Core/FreeGroupoidMaps.v

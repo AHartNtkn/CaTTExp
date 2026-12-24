@@ -123,6 +123,9 @@ and the [hierarchy](../notes/conjectures/outbox/directed-universe-hierarchy.md).
   round trip on the consecutive pullback and
   `Core/ConsecutiveOuterProjection.v` gives its prescribed path over
   the final base.
+  `Core/SectionConeEvaluationPath.v` compares the lifts of two section
+  cones with the same test map when their evaluations and triangles
+  agree by compatible paths.
   `Core/PullbackMapsFromCones.v` compares maps into an ordinary
   pullback from compatible reconstructed cones and proves that the
   comparison projects to the supplied path over the base.

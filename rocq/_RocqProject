@@ -349,6 +349,13 @@ Core/IndexedTensorFormation.v
 Core/PullbackLabelComparison.v
 Core/IndependentTensorCoordinates.v
 Core/IndexedTensorProjections.v
+Core/LabelledTensorMaps.v
+Core/ProductDiagonalMaps.v
+Core/OrderedPowerMaps.v
+Core/IndependentTensorMaps.v
+Core/PullbackSquareMaps.v
+Core/IndexedTensorMaps.v
+Core/IndexedTensorRestriction.v
 Core/GroupoidPullback.v
 Core/GroupoidPullbackData.v
 Core/ArrowOfPath.v

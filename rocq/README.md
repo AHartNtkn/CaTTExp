@@ -250,8 +250,12 @@ and the [hierarchy](../notes/conjectures/outbox/directed-universe-hierarchy.md).
   `Core/IndexedTensorFormation.v` forms a finite ordered tensor over a
   groupoid. It uses deletion from tensors and
   `Core/OrderedProductDiagonals.v`, which checks the diagonal at every
-  coordinate. The comparison under base change and the indexed pasting
-  rule remain open.
+  coordinate. `Core/IndexedTensorMaps.v` combines maps of the input
+  families, carrying their label triangles to a triangle over the map of
+  groupoid bases. `Core/IndexedTensorRestriction.v` constructs the
+  comparison from the tensor of the restricted inputs to the restriction
+  of the tensor, with its two projection paths. The inverse comparison
+  and the indexed pasting rule remain open.
   `Core/PullbackCones.v` compares
   lifts of compatible cones and computes the comparison over the base.
   `Core/PullbackReconstruction.v` compares a map into a pullback with

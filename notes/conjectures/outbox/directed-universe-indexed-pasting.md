@@ -77,8 +77,16 @@ along the diagonal. Its empty source is the base and its singleton
 source is the given family. [Indexed tensor projections](../../../rocq/Core/IndexedTensorProjections.v)
 give the map into a factor at any position and its specified triangle over
 the base. The proof [reads the labels of the independent tensor](../../../rocq/Core/IndependentTensorCoordinates.v)
-in order and projects the pullback square to that coordinate. The comparison
-with restriction and the indexed pasting construction remain paper derivations.
+in order and projects the pullback square to that coordinate.
+[Finite indexed tensor maps](../../../rocq/Core/IndexedTensorMaps.v) combine
+maps of the inputs with their label triangles over a common map of
+groupoid bases. Their proof uses
+[naturality of the ordered diagonal](../../../rocq/Core/OrderedPowerMaps.v)
+and the ordinary diagonal pullback. The
+[forward restriction comparison](../../../rocq/Core/IndexedTensorRestriction.v)
+maps the tensor of the restricted inputs into the restriction of the
+tensor and computes its two projection paths. Its inverse and the
+indexed pasting construction remain paper derivations.
 [Binary tensor maps](../../../rocq/Core/TensorMaps.v) act on two input maps
 with a path at their generator. The ordinary first-structure unit compares
 an arbitrary map to the recursor from its value at the generator, and

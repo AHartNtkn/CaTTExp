@@ -27,6 +27,7 @@
    The rows are assumptions: nothing in this file says that they are sound. *)
 From Stdlib Require Import Arith.PeanoNat Bool.Bool Lists.List Lia.
 From CaTTExp Require Import Core.Syntax Core.Typing Core.Subst Core.Cells Core.CellsTyped Core.Contract Core.Maps Core.Definitions Core.Brep Core.StructureNames Core.Structures Core.Telescope Core.FibData.
+From CaTTExp Require Core.PullbackShape.
 Import ListNotations.
 
 Inductive glue_type := t_eqv | t_arr.
@@ -90,8 +91,7 @@ End Rec.
 End Push.
 
 (* Base change of p : E → S along i : A → S *)
-Definition pull_sig : Ctx := ctx_of
-  [star; star; ob 0 1; star; ob 3 1; star; ob 5 0; ob 5 3; eqv (ob 5 1) (comp (v 5) (v 0) (v 6) (v 1) (v 2)) (comp (v 5) (v 3) (v 7) (v 1) (v 4))].
+Definition pull_sig : Ctx := PullbackShape.pullback_signature.
 Definition pull_head k_ i (s : list Tm) : Tm := at_head st k_ false 5 i (sig_ix pull_sig) (subs s).
 Section Pull.
 Context (E S p A i : Tm).

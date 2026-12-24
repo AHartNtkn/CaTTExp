@@ -260,6 +260,7 @@ Core/Brep.v
 Core/BrepExamples.v
 Core/BrepNatural.v
 Core/StructureNames.v
+Core/PullbackShape.v
 Core/Structures.v
 Core/StructuresExamples.v
 Core/CommaSourcesExamples.v

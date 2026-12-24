@@ -4,7 +4,7 @@
    and its projection to the base. *)
 From Stdlib Require Import Lists.List.
 From CaTTExp Require Import Core.Syntax Core.Typing Core.Brep Core.Kernel
-  Core.Structures Core.Desc Core.FibData Core.Equations.
+  Core.Structures Core.Desc Core.FibData Core.Equations Core.PullbackShape.
 Import ListNotations.
 
 Local Abbreviation K := (head Empty_set).
@@ -22,15 +22,29 @@ Definition image_pairs : Tm K := pull st M H p M p.
 Definition first_projection : Tm K := p_up st M H p M p.
 Definition second_projection : Tm K := p_down st M H p M p.
 
+Definition image_carrier_context : Ctx K := ctx_of [star; star; ob 0 1; star].
+Definition image_base_substitution : Sub K := subs [G; H; a; H].
+Definition image_base_index : Data K :=
+  d_ctx image_carrier_context [] (d_sub image_base_substitution d_nil).
+
+Definition image_based_prefix : Ctx K :=
+  based st cell bare_same (@multimap Empty_set) 3 image_carrier_context image_base_substitution.
+
+Example image_based_prefix_read :
+  structure_sig st cell bare_same (@multimap Empty_set) true 3 image_base_index =
+    Some image_based_prefix.
+Proof. reflexivity. Qed.
+
 Definition image_signature : Ctx K :=
   let pair_maps := hom image_pairs M in
   let projected_join := post_ cell
     (eqn image_pairs M first_projection second_projection (v 7))
     (mp M H p) in
-  ctx_of [star; star; ob 0 1; star; ob 3 1; ob 0 3;
-       eqv (hom G H) (comp G M eta H p) a;
-       eqv pair_maps first_projection second_projection;
-       eqv (eq_ty projected_join) (pf projected_join) (p_cell st M H p M p)].
+  fold_left extend
+    [ob 0 3; eqv (hom G H) (comp G M eta H p) a;
+     eqv pair_maps first_projection second_projection;
+     eqv (eq_ty projected_join) (pf projected_join) (p_cell st M H p M p)]
+    image_based_prefix.
 
 Lemma image_signature_ok : ok_ctx K bare_kernel image_signature.
 Proof.
@@ -43,6 +57,24 @@ Qed.
    after M, leaving the two appearances of p outside the prefix. *)
 Example image_pairs_prefix :
   open_top 3 image_signature image_pairs = 5.
+Proof. reflexivity. Qed.
+
+(* The recognizer reads two copies of the same earlier map. It
+   also checks scope and refuses a base involving the varying carrier. *)
+Example image_pairs_recognized :
+  fixed_base_pullback st bare_same 3 (Brep.take 5 image_signature) image_pairs = true.
+Proof. reflexivity. Qed.
+
+Example image_pairs_before_projection_refused :
+  fixed_base_pullback st bare_same 3 (Brep.take 4 image_signature) image_pairs = false.
+Proof. reflexivity. Qed.
+
+Example pullback_over_varying_carrier_refused :
+  fixed_base_pullback st bare_same 3 (Brep.take 5 image_signature) (pull st M M p M p) = false.
+Proof. reflexivity. Qed.
+
+Example pullback_with_wrong_map_codomain_refused :
+  fixed_base_pullback st bare_same 3 (Brep.take 5 image_signature) (pull st M G p M p) = false.
 Proof. reflexivity. Qed.
 
 (* The induced map on pullbacks over a fixed base. The map on each leg

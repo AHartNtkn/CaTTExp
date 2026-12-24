@@ -91,6 +91,10 @@ and the [hierarchy](../notes/conjectures/outbox/directed-universe-hierarchy.md).
   unit and proves its comparisons at both projections.
   `Core/UniverseCoverFactor.v` proves right cancellation for covers by
   factoring the composite through the relative image of its second map.
+  `Core/PullbackComposition.v` constructs maps in both directions between
+  consecutive pullbacks and pullback along the composite, with their
+  triangles over the new base. The inverse laws require a further
+  comparison of the pullback cells.
 - `Core/PullbackShape.v` shares the pullback signature with `Core/Desc.v`
   and checks the dependencies of pullback sources over a fixed base.
   The naturality prefix in `Core/Structures.v` retains both map legs.

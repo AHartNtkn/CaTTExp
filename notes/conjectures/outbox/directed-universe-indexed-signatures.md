@@ -98,3 +98,10 @@ paper derivations. The
 [independent reading](directed-universe-dependent.md#rocq-prerequisites-from-the-independent-reading)
 identifies relative grades on based carriers and the restriction of
 iterated pullback targets as separate typing prerequisites.
+
+
+The [consecutive-pullback calculation](../../../rocq/Core/PullbackComposition.v)
+constructs the two ordinary cone maps for composite restriction and
+their triangles over the new base. This checks the underlying maps in
+the change-of-base calculation. The inverse laws and the comparisons
+on the indexed signatures still need derivations.

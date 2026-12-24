@@ -209,6 +209,7 @@ Core/UniverseClosure.v
 Core/UniverseDeclarationTypes.v
 Core/UniverseImageSignature.v
 Core/UniverseImageBaseChange.v
+Core/PullbackComposition.v
 Core/UniverseCoverFactor.v
 Core/FillCubes.v
 Core/FillExamples.v

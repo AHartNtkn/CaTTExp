@@ -32,8 +32,10 @@ proves splitting and weakening along admitted suffixes and counts one
 field block per declaration. The [representation proof](../rocq/Core/UniverseRepresentationUnit.v)
 types the full morphism context and the ordinary last unit. The
 [cover descent proof](../rocq/Core/ImageCoverDescent.v) applies to any
-ordinary pulled-back map. Membership descent also needs the comparison
-for the restricted representation projection. The
+ordinary pulled-back map. The [triangle form](../rocq/Core/ImageCoverDescentTriangle.v)
+uses a cover equipped with a comparison to that pullback. Membership
+descent still needs the comparison for the restricted representation
+projection. The
 [dependent-elimination proof](conjectures/outbox/directed-universe-dependent.md)
 remains at paper level, with port prerequisites recorded there. Semantic
 soundness, canonicity and the derived universe theory remain separate.

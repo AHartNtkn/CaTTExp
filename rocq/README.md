@@ -78,7 +78,9 @@ and the [hierarchy](../notes/conjectures/outbox/directed-universe-hierarchy.md).
   earlier typing. `Core/UniverseProgramRelabel.v` proves that inserting
   field blocks preserves declared field lookup under renumbering, that
   renumbering commutes with local substitution, and that references
-  available in the earlier prefix are unchanged. Typing preservation
+  available in the earlier prefix are unchanged. The same file proves
+  preservation of raw equality tests, variable lookup and the ordinary
+  pasting and coherence inputs. Typing preservation
   for renamed ordinary rows still needs a proof.
 - `Core/UniverseClosureExamples.v` exercises the two fibres of a closed
   fibration diagram, reuses the seed membership in both contexts and checks
@@ -104,10 +106,14 @@ and the [hierarchy](../notes/conjectures/outbox/directed-universe-hierarchy.md).
   and identifies the projected path with the given comparison.
   `Core/UniverseCoverFactor.v` proves right cancellation for covers by
   factoring the composite through the relative image of its second map.
+  `Core/CoverTriangles.v` extends cancellation to composites identified
+  with the covering map by a specified triangle.
   `Core/CoverComposition.v` proves that covers compose.
   `Core/RelativeImageCover.v` proves that the map into the relative
   image is itself a cover. `Core/ImageCoverDescent.v` proves cover descent
   from the pulled-back map along a covering change of base.
+  `Core/ImageCoverDescentTriangle.v` also accepts a covering source
+  mapping into that pullback along a specified triangle.
   `Core/CoverTelescope.v` types the composite of any finite succession
   of already realized covering refinements.
   `Core/PullbackComposition.v` constructs maps in both directions between
@@ -120,6 +126,8 @@ and the [hierarchy](../notes/conjectures/outbox/directed-universe-hierarchy.md).
   groupoid base and types its comparison at the test projection.
   `Core/CommaReconstruction.v` compares a map into an ordinary comma
   object with the lift of its compatible cone, including its arrow entry.
+  `Core/ArrowOfPath.v` compares directed arrows of paths with whiskering
+  on both sides and with composition.
   `Core/UniverseFamilyRestriction.v` restricts the evaluation of a family
   map along changes of both label bases, with its target triangle. `Core/PullbackCones.v` compares
   lifts of compatible cones and computes the comparison over the base.

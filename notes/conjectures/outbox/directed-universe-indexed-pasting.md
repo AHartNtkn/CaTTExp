@@ -47,6 +47,14 @@ A contracted pair y,c in (coh′) is interpreted by a pair of data of the expand
 
 ## Rocq status
 
+The [arrow comparisons](../../../rocq/Core/ArrowOfPath.v) give ordinary
+derivations for the compatibility of the directed arrow of a path with
+whiskering on each side and with composition. The
+[whiskering](../../../rocq/Core/GroupoidArrowWhiskering.v) and
+[composition](../../../rocq/Core/GroupoidArrowComposition.v) proofs
+show the corresponding compatibility for conversion from arrows to
+paths over groupoids.
+
 This construction remains at paper level. The
 [dependent-elimination review](directed-universe-dependent.md#rocq-prerequisites-from-the-independent-reading)
 identifies the comparison of cells across vertices as a prerequisite for

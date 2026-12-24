@@ -127,9 +127,10 @@ The [forward image comparison](../../../rocq/Core/UniverseImageRestriction.v)
 maps the image formed after pulling back the representation projection
 into the pullback of the original image, with its law over the new base.
 The [descent derivation for covers](../../../rocq/Core/ImageCoverDescent.v)
-uses this forward map. To apply it to membership in step 1, the
-representation projection of the restricted family still needs a
-comparison with the pulled-back projection. The inverse comparison for
+uses this forward map. The [triangle form](../../../rocq/Core/ImageCoverDescentTriangle.v)
+only requires a map from a covering source to the pulled-back source,
+with its triangle over the new base. To apply it to membership in step 1,
+that comparison is still needed for the actual representation projections. The inverse comparison for
 relative images uses stability of covers under base change. The
 [relative image unit covers](../../../rocq/Core/RelativeImageCover.v),
 as required for that argument. A [finite tower of already realized

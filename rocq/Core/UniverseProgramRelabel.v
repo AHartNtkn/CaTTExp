@@ -1,7 +1,7 @@
 (* Relabel the declaration references when a program is extended by
    insertion. Substitution of local variables commutes with this relabelling. *)
 From Stdlib Require Import Arith.PeanoNat Bool.Bool Lists.List Lia.
-From CaTTExp Require Import Core.Syntax Core.Typing Core.Kernel Core.UniverseDeclarations.
+From CaTTExp Require Import Core.Syntax Core.Typing Core.Side Core.Kernel Core.UniverseDeclarations.
 Import ListNotations.
 
 Section RelabelSubstitution.
@@ -158,8 +158,89 @@ Proof.
   now rewrite (fields _ _ _ found).
 Qed.
 
+Lemma same_head_relabel index :
+  (forall a b, index a = index b -> a = b) ->
+  forall a b,
+    same_head declaration_eqb (declaration_relabel index a) (declaration_relabel index b) =
+    same_head declaration_eqb a b.
+Proof.
+  intros injective.
+  assert (same : forall a b, (index a =? index b) = (a =? b)).
+  { intros a b. destruct (Nat.eqb_spec a b) as [->|different].
+    - apply Nat.eqb_refl.
+    - apply Nat.eqb_neq. intros eq. apply different, injective, eq. }
+  intros a b. destruct a, b;
+    repeat match goal with x : declaration_name |- _ => destruct x end;
+    cbn [declaration_relabel same_head declaration_eqb];
+    now rewrite ?same.
+Qed.
+
+Section Equality.
+Context {M N : Type} (f : M -> N) (same_M : M -> M -> bool) (same_N : N -> N -> bool).
+Hypothesis preserves_names : forall a b, same_N (f a) (f b) = same_M a b.
+
+Theorem relabel_eqb :
+  (forall A B, eqb_ty N same_N (relabel_ty f A) (relabel_ty f B) = eqb_ty M same_M A B) /\
+  (forall t u, eqb_tm N same_N (relabel_tm f t) (relabel_tm f u) = eqb_tm M same_M t u) /\
+  (forall G D, eqb_ctx N same_N (relabel_ctx f G) (relabel_ctx f D) = eqb_ctx M same_M G D) /\
+  (forall s r, eqb_sub N same_N (relabel_sub f s) (relabel_sub f r) = eqb_sub M same_M s r) /\
+  (forall d e, eqb_data N same_N (relabel_data f d) (relabel_data f e) = eqb_data M same_M d e).
+Proof.
+  apply syntax_data_ind; intros;
+    match goal with
+    | |- _ = eqb_ty _ _ _ ?x => destruct x
+    | |- _ = eqb_tm _ _ _ ?x => destruct x
+    | |- _ = eqb_ctx _ _ _ ?x => destruct x
+    | |- _ = eqb_sub _ _ _ ?x => destruct x
+    | |- _ = eqb_data _ _ _ ?x => destruct x
+    end;
+    cbn [relabel_ty relabel_tm relabel_ctx relabel_sub relabel_data eqb_ty eqb_tm eqb_ctx eqb_sub eqb_data];
+    try rewrite preserves_names;
+    repeat match goal with IH : forall _, _ = _ |- _ => progress rewrite IH end;
+    reflexivity.
+Qed.
+End Equality.
+
+Lemma relabel_len {M N : Type} (f : M -> N) G : len (relabel_ctx f G) = len G.
+Proof. induction G; cbn; auto. Qed.
+
+Lemma relabel_lookup {M N : Type} (f : M -> N) G i :
+  lookup (relabel_ctx f G) i = option_map (relabel_ty f) (lookup G i).
+Proof.
+  induction G; cbn [relabel_ctx lookup]; [reflexivity|].
+  rewrite relabel_len. now destruct (Nat.eqb i (len G)).
+Qed.
+
+Theorem plain_relabel {M N : Type} (f : M -> N) :
+  (forall A, plain_ty (relabel_ty f A) = plain_ty A) /\
+  (forall t, plain_tm (relabel_tm f t) = plain_tm t) /\
+  (forall G, plain_ctx (relabel_ctx f G) = plain_ctx G) /\
+  (forall s, plain_sub (relabel_sub f s) = plain_sub s).
+Proof.
+  pose proof (@syntax_data_ind M
+    (fun A => plain_ty (relabel_ty f A) = plain_ty A)
+    (fun t => plain_tm (relabel_tm f t) = plain_tm t)
+    (fun G => plain_ctx (relabel_ctx f G) = plain_ctx G)
+    (fun s => plain_sub (relabel_sub f s) = plain_sub s)
+    (fun _ => True)) as structural.
+  assert (all : ((forall A, plain_ty (relabel_ty f A) = plain_ty A) /\
+    (forall t, plain_tm (relabel_tm f t) = plain_tm t) /\
+    (forall G, plain_ctx (relabel_ctx f G) = plain_ctx G) /\
+    (forall s, plain_sub (relabel_sub f s) = plain_sub s) /\
+    (forall d : Data M, True))).
+  { apply structural; intros; try exact I;
+      repeat match goal with |- context [arrg _ _ _ ?g] => is_var g; destruct g end;
+      cbn [relabel_ty relabel_tm relabel_ctx relabel_sub plain_ty plain_tm plain_ctx plain_sub];
+      now f_equal. }
+  intuition.
+Qed.
+
 Print Assumptions relabel_substitution.
 Print Assumptions available_relabel.
 Print Assumptions insert_registry_fields.
 Print Assumptions prefix_available_relabel_identity.
 Print Assumptions declared_row_relabel.
+Print Assumptions same_head_relabel.
+Print Assumptions relabel_eqb.
+Print Assumptions relabel_lookup.
+Print Assumptions plain_relabel.

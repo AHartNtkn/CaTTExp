@@ -148,8 +148,16 @@ structure. The
 has both inverse laws over the new base when the original base is a
 groupoid. Its monic projection supplies the groupoid data on the image. The target of this comparison is the pullback of that
 image. The comparison with the completed family's representation
-object remains a paper result.
+object remains a paper result. [Declared membership descent](../../../rocq/Core/UniverseDeclaredCoverDescent.v)
+derives both membership entries once supplied with the covering
+comparison to the pulled-back representation. Building that comparison
+from a general dependent presentation remains open.
 
-The [dependent interpretation](directed-universe-dependent.md#rocq-prerequisites-from-the-independent-reading)
-and [membership descent along covers](directed-universe-local-descent.md)
-remain to be formalized.
+[Extension of literal presentations](../../../rocq/Core/UniversePresentationExtension.v)
+preserves occurrence evidence, ordinary typing and availability of
+names. [Two identity closures](../../../rocq/Core/UniverseIdentityClosurePair.v)
+can therefore use presentations from the same starting registry and
+retain both sets of membership witnesses. The
+[dependent interpretation](directed-universe-dependent.md#rocq-prerequisites-from-the-independent-reading)
+still has to produce the family presentations and covers used in the
+general finite-extension argument.

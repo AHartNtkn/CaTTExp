@@ -94,6 +94,11 @@ and the [hierarchy](../notes/conjectures/outbox/directed-universe-hierarchy.md).
   an empty slot list. `Core/UniverseIdentityClosure.v` takes the ordinary
   presentation of the second fibre and derives both membership witnesses
   in the registry extended by one literal declaration.
+  `Core/UniversePresentationExtension.v` weakens literal presentations,
+  memberships and diagrams under inclusion of declaration fields.
+  `Core/UniverseIdentityClosurePair.v` checks two independently
+  presented identity closures in sequence and types both pairs of
+  membership witnesses in the final registry.
   `Core/CommaMorphismComparison.v` compares the converted comma arrow
   with the precomposed target path moved along both leg comparisons.
   `Core/CommaRawMorphism.v` derives comma-lift fusion from the
@@ -268,7 +273,10 @@ and the [hierarchy](../notes/conjectures/outbox/directed-universe-hierarchy.md).
   `Core/DependentProductEvaluationRoundTrip.v` recovers a supplied
   evaluation and its family triangle. `Core/DependentProductLiftRoundTrip.v`
   recovers the original section with its triangle over the test map.
-  `Core/CommaPullbackFamilyRoundTrips.v` compares the displayed
+  `Core/DependentProductEvaluationComparison.v` compares evaluations
+  of two section maps joined by a path with a specified compatibility
+  between their test triangles. `Core/CommaPullbackFamilyRoundTrips.v`
+  compares the displayed
   round-trip paths with those using the usual projection triangles.
   `Core/MixedSquareMark.v` types the ordinary mixed square of a binary
   multimap. It derives the path and arrow reading from the inverse data

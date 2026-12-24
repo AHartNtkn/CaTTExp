@@ -252,6 +252,7 @@ Core/SectionEvaluationProjection.v
 Core/SectionConeProjection.v
 Core/SectionMonicCones.v
 Core/SectionExtensionAction.v
+Core/SectionExtensionActionTest.v
 Core/ActionUnitTriangles.v
 Core/SectionTriangleReading.v
 Core/SectionTriangleTransportCancellation.v
@@ -272,6 +273,11 @@ Core/SectionPrecompositionIdentity.v
 Core/SectionEvaluationComparisonCompose.v
 Core/SectionEvaluationComparisonReverse.v
 Core/SectionPrecompositionRoundTrip.v
+Core/SectionTestTriangleChange.v
+Core/SectionMapPathEvaluation.v
+Core/SectionEvaluationComparisonOrientation.v
+Core/SectionMapPairComparison.v
+Core/DependentProductEvaluationComparison.v
 Core/SectionConeFromComparison.v
 Core/SectionMapPostcomposition.v
 Core/BasedSectionObject.v
@@ -394,6 +400,8 @@ Core/UniverseClosureFields.v
 Core/UniverseIdentityMembership.v
 Core/IdentityFibrePresentation.v
 Core/UniverseIdentityClosure.v
+Core/UniversePresentationExtension.v
+Core/UniverseIdentityClosurePair.v
 Core/UniverseIdentityMembershipExamples.v
 Core/UniversePointReindexing.v
 Core/Multimap.v

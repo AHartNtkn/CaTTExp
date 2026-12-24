@@ -50,5 +50,10 @@ The [literal program judgment](../../../rocq/Core/UniverseProgramSpecification.v
 characterizes admission of finite programs. It includes the closed
 one-seed generation and its ordered declaration fields. The checker
 exercises a later generation seeded by an earlier label object. The
-transitivity argument in §2 still requires base change of representation
-images and membership descent along covers.
+transitivity argument in §2 uses the proved
+[change of base of relative images](../../../rocq/Core/RelativeImageOverGroupoid.v)
+and [descent of declared membership](../../../rocq/Core/UniverseDeclaredCoverDescent.v)
+when given the covering comparison triangle. Comparison of the
+representation families and the construction of that triangle remain
+open. [Presentation weakening](../../../rocq/Core/UniversePresentationExtension.v)
+retains old witnesses when literal declarations are appended.

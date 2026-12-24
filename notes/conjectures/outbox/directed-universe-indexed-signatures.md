@@ -122,7 +122,11 @@ For dependent products over an ordinary pullback, the
 [evaluation round trip](../../../rocq/Core/DependentProductEvaluationRoundTrip.v)
 recovers the evaluation and its family triangle, and the
 [lift round trip](../../../rocq/Core/DependentProductLiftRoundTrip.v)
-recovers the section and its test-map triangle. Reindexing the indexed
+recovers the section and its test-map triangle. When a path between
+section maps relates their chosen test triangles, the
+[evaluation comparison](../../../rocq/Core/DependentProductEvaluationComparison.v)
+carries that path together with the prescribed family triangles.
+Reindexing the indexed
 signature interpretation still requires the general signature induction.
 For the based case, [postcomposition of sections](../../../rocq/Core/SectionMapPostcomposition.v)
 gives the map on the two section objects and the evaluation comparison.

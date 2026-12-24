@@ -120,3 +120,72 @@ Proof.
 Qed.
 
 Print Assumptions groupoid_path_round_trip_ok.
+
+(* The component at the directed arrow is a dependent comparison. It
+   uses the raw morphism components at both projection entries. *)
+Local Definition comma_signature := ext_sig true (K := K).
+Local Definition pullback_cone_arrow_type :=
+  arr (hom (v 5) (v 1))
+    (comp (v 5) (v 0) (v 6) (v 1) (v 2))
+    (comp (v 5) (v 3) (v 7) (v 1) (v 4)).
+Local Definition lift_map k := at_head st s_lift false 5 k index (ids 9).
+Local Definition lift_cell k := at_head st s_lift_cell false 5 k index (ids 9).
+Definition pullback_to_comma_arrow_type :=
+  subst_ty
+    (comp_ty st cell bare_same (@multimap Empty_set) 5 comma_signature 8
+      pullback_cone_arrow_type (ids 9) (gen_sub st false 5 index comma_signature)
+      lift_map lift_cell)
+    lift_arguments.
+Definition pullback_to_comma_arrow_comparison :=
+  subst_tm (lift_cell 8) lift_arguments.
+
+Theorem pullback_to_comma_arrow_comparison_ok :
+  ok_tm K bare_kernel groupoid_span_context pullback_to_comma_arrow_comparison
+    pullback_to_comma_arrow_type.
+Proof.
+  assert (at_signature :
+    ok_tm K bare_kernel comma_signature (lift_cell 8)
+      (comp_ty st cell bare_same (@multimap Empty_set) 5 comma_signature 8
+        pullback_cone_arrow_type (ids 9) (gen_sub st false 5 index comma_signature)
+        lift_map lift_cell)).
+  { refine (snd (checks_sound K bare_kernel 60 _ _ _ _)). vm_compute. reflexivity. }
+  assert (args : ok_sub K bare_kernel groupoid_span_context lift_arguments comma_signature).
+  { apply (check_sub_sound K bare_kernel (check_premises K bare_kernel 60)
+      (check_premises_sound K bare_kernel 60)). vm_compute. reflexivity. }
+  exact (tm_subst K bare_kernel _ _ _ args eq_refl _ _ at_signature).
+Qed.
+
+Print Assumptions pullback_to_comma_arrow_comparison_ok.
+
+Local Definition pullback_index := sig_ix (pull_sig (K := K)).
+Local Definition comma_cone_path_type :=
+  eqv (hom (v 5) (v 1))
+    (comp (v 5) (v 0) (v 6) (v 1) (v 2))
+    (comp (v 5) (v 3) (v 7) (v 1) (v 4)).
+Local Definition pullback_lift_map k :=
+  at_head st s_lift false 5 k pullback_index (ids 9).
+Local Definition pullback_lift_cell k :=
+  at_head st s_lift_cell false 5 k pullback_index (ids 9).
+Local Definition cone_path_arguments :=
+  subs (params ++ [E; leg 6; leg 7; converted_cell]).
+Local Definition pullback_cone_cell_type :=
+  comp_ty st cell bare_same (@multimap Empty_set) 5 pull_sig 8
+    comma_cone_path_type (ids 9) (gen_sub st false 5 pullback_index pull_sig)
+    pullback_lift_map pullback_lift_cell.
+Definition comma_to_pullback_path_type := subst_ty pullback_cone_cell_type cone_path_arguments.
+Definition comma_to_pullback_path_comparison :=
+  subst_tm (pullback_lift_cell 8) cone_path_arguments.
+
+Theorem comma_to_pullback_path_comparison_ok :
+  ok_tm K bare_kernel groupoid_span_context comma_to_pullback_path_comparison
+    comma_to_pullback_path_type.
+Proof.
+  assert (at_signature : ok_tm K bare_kernel pull_sig (pullback_lift_cell 8) pullback_cone_cell_type).
+  { refine (snd (checks_sound K bare_kernel 60 _ _ _ _)). vm_compute. reflexivity. }
+  assert (args : ok_sub K bare_kernel groupoid_span_context cone_path_arguments pull_sig).
+  { apply (check_sub_sound K bare_kernel (check_premises K bare_kernel 60)
+      (check_premises_sound K bare_kernel 60)). vm_compute. reflexivity. }
+  exact (tm_subst K bare_kernel _ _ _ args eq_refl _ _ at_signature).
+Qed.
+
+Print Assumptions comma_to_pullback_path_comparison_ok.

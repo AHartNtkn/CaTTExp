@@ -114,9 +114,11 @@ The restricted comma is the slice at that vertex, which is again a
 directed interval, while the original comma is terminal.
 
 The [comma unit calculation](../../../rocq/Core/CommaReconstruction.v)
-compares any map into a comma object with a compatible cone lift. For
-the two composites the compatibility must compare the comma arrows
-after transport along both projection triangles. The comparison from
+compares any map into a comma object with a compatible cone lift. The
+[comma and pullback lifts](../../../rocq/Core/GroupoidPullback.v) now have
+typed comparisons at the directed arrow and path entries. For the two
+restriction composites, compatibility still has to compare the comma
+arrows after transport along both projection triangles. The comparison from
 the unit also needs its projected law at the test projection. The
 [arrow inverse property](../../../rocq/Core/KernelCells.v) compares the
 arrow witnesses together with their underlying paths. The

@@ -29,6 +29,10 @@ and the [hierarchy](../notes/conjectures/outbox/directed-universe-hierarchy.md).
 
 - `Core/UniverseRepresentations.v` gives the generating-family entries and
   the equivalence data for two pullbacks over a test object.
+- `Core/UniverseFamilyMaps.v` constructs the last structure for a pair of
+  labels and a map of the corresponding families. Its evaluation lifts to
+  the target comma with a checked comparison over the label. The inverse
+  laws needed for the representation groupoid are still open.
 - `Core/UniverseClosure.v` gives the diagram with its fibration data, the
   two generic fibres, and their specialization at a closed diagram.
 - `Core/UniverseMembership.v` gives membership as inverse data for the

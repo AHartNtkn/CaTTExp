@@ -200,6 +200,7 @@ Core/Fill.v
 Core/FillImage.v
 Core/UniverseMembership.v
 Core/UniverseRepresentations.v
+Core/UniverseFamilyMaps.v
 Core/UniverseClosure.v
 Core/FillCubes.v
 Core/FillExamples.v

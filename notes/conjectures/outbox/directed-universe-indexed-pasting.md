@@ -91,7 +91,12 @@ postcomposition. The proof determines both at the identity using the
 unit calculation. [Binary tensor maps preserve identity and composition](../../../rocq/Core/TensorFunctoriality.v)
 by comparisons at the generators. They [preserve paths and equivalences](../../../rocq/Core/TensorMapPaths.v),
 with both inverse laws and a comparison identifying the directed map of
-the resulting equivalence with the tensor of the given maps. The
+the resulting equivalence with the tensor of the given maps.
+[The binary label projections commute with tensor maps](../../../rocq/Core/TensorProjectionNaturality.v).
+The recursor comparison uses the original deletion operations at the generators.
+Precomposition and postcomposition in the binary residual identify the two
+identity points with the retained map, and substitution in the discarded
+input preserves the terminal constant. The
 [dependent-elimination review](directed-universe-dependent.md#rocq-prerequisites-from-the-independent-reading)
 identifies the comparison of cells across vertices as a prerequisite for
 replaying the indexed mixed-square proof in the ordinary kernel.

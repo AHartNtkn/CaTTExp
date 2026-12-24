@@ -132,8 +132,13 @@ only requires a map from a covering source to the pulled-back source,
 with its triangle over the new base. To apply it to membership in step 1,
 that comparison is still needed for the actual representation projections. The inverse comparison for
 relative images uses [stability of covers under base change over a
-groupoid](../../../rocq/Core/CoverBaseChange.v). The comparison for
-relative images still needs an application to the original image unit. The
+groupoid](../../../rocq/Core/CoverBaseChange.v). With groupoid data on the original relative image, the
+[reverse comparison](../../../rocq/Core/RelativeImageReverse.v) applies
+this to the original image unit.
+[Image change of base](../../../rocq/Core/RelativeImageChangeOfBase.v)
+then gives inverse maps and the prescribed paths over the new base.
+The groupoid data on the original image still need a Rocq derivation
+from monicity over a groupoid. The
 [relative image unit covers](../../../rocq/Core/RelativeImageCover.v),
 as required for that argument. A [finite tower of already realized
 covering refinements](../../../rocq/Core/CoverTelescope.v) has a typed

@@ -141,6 +141,9 @@ and the [hierarchy](../notes/conjectures/outbox/directed-universe-hierarchy.md).
   law of the section projection for a monic section leg.
   `Core/CoverBaseChange.v` uses it to prove pullback stability of
   covers over a groupoid in the ordinary kernel.
+  `Core/RelativeImageChangeOfBase.v` proves the comparison of the
+  two relative images over the new base when given groupoid data on
+  the original image, with both projected inverse laws.
   `Core/PullbackMapsFromCones.v` compares maps into an ordinary
   pullback from compatible reconstructed cones and proves that the
   comparison projects to the supplied path over the base.

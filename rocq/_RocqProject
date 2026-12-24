@@ -257,6 +257,11 @@ Core/SectionProjectionMonic.v
 Core/CoverRestrictionData.v
 Core/CoverRestrictionSection.v
 Core/CoverBaseChange.v
+Core/PullbackDomainComparison.v
+Core/RelativeImageReverseCone.v
+Core/RelativeImageReverse.v
+Core/MonicComparisonEquivalence.v
+Core/RelativeImageChangeOfBase.v
 Core/BinaryProductMaps.v
 Core/GroupoidRetract.v
 Core/FreeGroupoidMaps.v

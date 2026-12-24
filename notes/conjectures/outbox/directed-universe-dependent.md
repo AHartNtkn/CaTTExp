@@ -150,9 +150,11 @@ supplies the raw prefix morphism and is recovered by reading it back.
 [The action for that triangle agrees with the ordinary pullback map](../../../rocq/Core/SectionActionFromTestTriangle.v).
 [Ordinary pullback maps for successive changes of test compose](../../../rocq/Core/PullbackTestCompositionPath.v)
 using the pasted label triangle. [Changing the label triangle along a path](../../../rocq/Core/PullbackTestTriangleChange.v)
-also keeps the specified comparison over the family. These calculations
-leave the naturality comparison for the dependent-product evaluation
-with its family triangle.
+also keeps the specified comparison over the family. The [evaluation
+map is natural under that change of test](../../../rocq/Core/DependentProductTestNaturality.v).
+The [composition path for the test maps has its specified family
+projection](../../../rocq/Core/PullbackTestCompositionFamily.v). The
+family projection of the resulting evaluation comparison remains open.
 
 The argument above remains at paper level. The independent reading against
 the Rocq table identified three places where the proposed derivations need

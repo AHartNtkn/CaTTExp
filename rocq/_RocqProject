@@ -296,6 +296,10 @@ Core/SectionMapPathEvaluation.v
 Core/SectionEvaluationComparisonOrientation.v
 Core/SectionMapPairComparison.v
 Core/DependentProductEvaluationComparison.v
+Core/SectionEvaluationRestrictionPath.v
+Core/DependentProductTestNaturality.v
+Core/PullbackConeFamilyProjection.v
+Core/PullbackTestCompositionFamily.v
 Core/SectionConeFromComparison.v
 Core/SectionMapPostcomposition.v
 Core/BasedSectionObject.v

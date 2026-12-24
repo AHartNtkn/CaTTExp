@@ -289,7 +289,11 @@ and the [hierarchy](../notes/conjectures/outbox/directed-universe-hierarchy.md).
   paths. `Core/SectionActionFromTestTriangle.v` compares the action
   for a supplied test triangle with the corresponding pullback map.
   `Core/PullbackTestCompositionPath.v` checks composition of the
-  pullback maps with the pasted label triangle.
+  pullback maps with the pasted label triangle, and
+  `Core/PullbackTestCompositionFamily.v` computes the path over
+  the family. `Core/DependentProductTestNaturality.v` proves
+  naturality of the evaluation map under a change of test domain.
+  The corresponding higher comparison over the family remains open.
   `Core/MixedSquareMark.v` types the ordinary mixed square of a binary
   multimap. It derives the path and arrow reading from the inverse data
   and derives inverse data from the path and reading. It transports the

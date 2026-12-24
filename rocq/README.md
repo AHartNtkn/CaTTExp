@@ -194,6 +194,13 @@ and the [hierarchy](../notes/conjectures/outbox/directed-universe-hierarchy.md).
   from the pulled-back map along a covering change of base.
   `Core/ImageCoverDescentTriangle.v` also accepts a covering source
   mapping into that pullback along a specified triangle.
+  `Core/OrdinaryDeclaredTyping.v` embeds all six ordinary typing
+  judgments into an arbitrary declaration registry. The row comparison
+  also covers the plain and graded structure rules.
+  `Core/UniverseDeclaredCoverDescent.v` derives both membership entries
+  for a declared representation projection from the covering comparison
+  triangle. Constructing that triangle from reindexed local presentations
+  remains open.
   `Core/CoverTelescope.v` types the composite of any finite succession
   of already realized covering refinements.
   `Core/PullbackComposition.v` constructs maps in both directions between

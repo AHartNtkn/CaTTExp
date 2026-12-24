@@ -168,9 +168,11 @@ Rocq derives [cover stability over a groupoid](../../../rocq/Core/CoverBaseChang
 from the monic section projection. The
 [relative image comparison](../../../rocq/Core/RelativeImageOverGroupoid.v)
 uses groupoid data on the original base and gives the two projected
-inverse laws. Its monic projection supplies the groupoid data on the image. These results supply part of the descent argument. The
-generic-point interpretation and the comparison for actual
-representation projections are still needed.
+inverse laws. Its monic projection supplies the groupoid data on the image.
+[Descent for declared representation projections](../../../rocq/Core/UniverseDeclaredCoverDescent.v)
+derives the two membership entries from the covering comparison triangle.
+The generic-point interpretation and the construction of that triangle
+from reindexed presentations are still needed.
 
 At the program level a translation must also transport references to
 earlier declaration fields after inserting auxiliary instances. The

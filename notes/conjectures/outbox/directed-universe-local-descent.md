@@ -129,8 +129,10 @@ into the pullback of the original image, with its law over the new base.
 The [descent derivation for covers](../../../rocq/Core/ImageCoverDescent.v)
 uses this forward map. The [triangle form](../../../rocq/Core/ImageCoverDescentTriangle.v)
 only requires a map from a covering source to the pulled-back source,
-with its triangle over the new base. To apply it to membership in step 1,
-that comparison is still needed for the actual representation projections. The inverse comparison for
+with its triangle over the new base. [Descent for declared representation
+projections](../../../rocq/Core/UniverseDeclaredCoverDescent.v) derives both
+membership entries given that comparison. Constructing the comparison
+from reindexed presentations is still needed for step 1. The inverse comparison for
 relative images uses [stability of covers under base change over a
 groupoid](../../../rocq/Core/CoverBaseChange.v). With groupoid data on the original relative image, the
 [reverse comparison](../../../rocq/Core/RelativeImageReverse.v) applies

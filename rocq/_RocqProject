@@ -283,7 +283,11 @@ Core/OrdinaryConeListRelabel.v
 Core/OrdinaryStructureRecognizers.v
 Core/OrdinaryStructureActions.v
 Core/OrdinaryGradeRelabel.v
+Core/OrdinaryStructureRows.v
+Core/OrdinaryGradedRows.v
 Core/OrdinaryRuleRelabel.v
+Core/OrdinaryDeclaredTyping.v
+Core/UniverseDeclaredCoverDescent.v
 Core/BinaryProductMaps.v
 Core/GroupoidRetract.v
 Core/FreeGroupoidMaps.v

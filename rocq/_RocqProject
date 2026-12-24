@@ -370,6 +370,10 @@ Core/CommaMorphismComparison.v
 Core/CommaLiftComparison.v
 Core/CommaPullbackFusion.v
 Core/CommaPullbackInverse.v
+Core/ArrowOfCarriedPath.v
+Core/CommaRawMorphism.v
+Core/CommaPullbackOtherInverse.v
+Core/CommaPullbackEquivalence.v
 Core/GluedPoints.v
 Core/GluedSections.v
 Core/FullyFaithful.v

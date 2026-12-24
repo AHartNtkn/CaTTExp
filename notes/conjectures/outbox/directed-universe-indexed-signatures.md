@@ -129,12 +129,20 @@ typed comparisons at the directed arrow and path entries. The
 expresses the converted arrow as the precomposed target path carried
 along the two projection comparisons. It applies to the
 [ordinary comma lift](../../../rocq/Core/CommaLiftComparison.v).
-The [first inverse law](../../../rocq/Core/CommaPullbackInverse.v)
-uses this calculation to identify the map from the pullback through
-the comma and back with the pullback identity. The other composite
-and the law over the test projection still need derivations. The
+[Comma cone fusion](../../../rocq/Core/CommaRawMorphism.v)
+uses compatible carried arrows to compare a composite of a carrier
+map and a lift with the lift of the source cone. It also gives the
+projected comparison at the right leg. The
+[pullback round trip](../../../rocq/Core/CommaPullbackInverse.v)
+and [comma round trip](../../../rocq/Core/CommaPullbackOtherInverse.v)
+give the two inverse laws. Their
+[equivalence](../../../rocq/Core/CommaPullbackEquivalence.v)
+has the comma-to-pullback comparison as its underlying arrow up to a
+specified path. This is a comparison for a single span. The law over
+the test projection and its use in the two-base restriction comparison
+still need derivations. The
 [arrow inverse property](../../../rocq/Core/KernelCells.v) compares the
 arrow witnesses together with their underlying paths. The
 [family evaluation](../../../rocq/Core/UniverseFamilyRestriction.v)
-restricts along changes of both label bases. The inverse laws and the comparisons
-on the indexed signatures still need derivations.
+restricts along changes of both label bases. The restriction comparisons
+on indexed signatures still need derivations.

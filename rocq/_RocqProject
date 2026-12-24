@@ -280,6 +280,9 @@ Core/OrdinaryPlanarRelabel.v
 Core/OrdinaryCoherenceRowRelabel.v
 Core/OrdinaryShapeRelabel.v
 Core/OrdinaryConeListRelabel.v
+Core/OrdinaryStructureRecognizers.v
+Core/OrdinaryStructureActions.v
+Core/OrdinaryGradeRelabel.v
 Core/OrdinaryRuleRelabel.v
 Core/BinaryProductMaps.v
 Core/GroupoidRetract.v

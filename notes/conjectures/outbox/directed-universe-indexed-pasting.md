@@ -78,7 +78,13 @@ source is the given family. [Indexed tensor projections](../../../rocq/Core/Inde
 give the map into a factor at any position and its specified triangle over
 the base. The proof [reads the labels of the independent tensor](../../../rocq/Core/IndependentTensorCoordinates.v)
 in order and projects the pullback square to that coordinate. The comparison
-with restriction and the indexed pasting construction remain paper derivations. The
+with restriction and the indexed pasting construction remain paper derivations.
+[Binary tensor maps](../../../rocq/Core/TensorMaps.v) act on two input maps
+with a path at their generator. The ordinary first-structure unit compares
+an arbitrary map to the recursor from its value at the generator, and
+gives postcomposition of recursors. [Planar multimap comparisons](../../../rocq/Core/PlanarMultimapComparisons.v)
+compare substitution into the two slots with planar postcomposition,
+with a path of the outer operation, and with successive input substitutions. The
 [dependent-elimination review](directed-universe-dependent.md#rocq-prerequisites-from-the-independent-reading)
 identifies the comparison of cells across vertices as a prerequisite for
 replaying the indexed mixed-square proof in the ordinary kernel.

@@ -294,6 +294,8 @@ Core/FreeGroupoidMaps.v
 Core/BinaryProductGroupoid.v
 Core/OrderedProductDiagonals.v
 Core/TensorLabelProjection.v
+Core/TensorMaps.v
+Core/PlanarMultimapComparisons.v
 Core/IndexedTensorFormation.v
 Core/PullbackLabelComparison.v
 Core/IndependentTensorCoordinates.v

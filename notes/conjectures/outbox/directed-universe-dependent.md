@@ -147,6 +147,8 @@ The [pullback lift comparison](../../../rocq/Core/SectionActionPullbackCompariso
 computes the projected path on both legs. A
 [displayed test triangle](../../../rocq/Core/SectionPrefixFromTestTriangle.v)
 supplies the raw prefix morphism and is recovered by reading it back.
+The section evaluation and the action on arbitrary tests use this same
+prefix construction.
 [The action for that triangle agrees with the ordinary pullback map](../../../rocq/Core/SectionActionFromTestTriangle.v).
 [Ordinary pullback maps for successive changes of test compose](../../../rocq/Core/PullbackTestCompositionPath.v)
 using the pasted label triangle. [Changing the label triangle along a path](../../../rocq/Core/PullbackTestTriangleChange.v)

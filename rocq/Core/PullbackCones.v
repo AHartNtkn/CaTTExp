@@ -1,9 +1,9 @@
 (* The ordinary comparison of compatible pullback cones with the same
-   domain. The last calculation records its projection to the base. *)
+   domain, with its path at either projection. *)
 From Stdlib Require Import Lists.List.
 From CaTTExp Require Import Core.Syntax Core.Typing Core.Brep Core.Kernel
   Core.Contract Core.Desc Core.FibData Core.Equations Core.PointMorphisms Core.Cells Core.Subst.
-From CaTTExp Require Core.PullLifts Core.PullLiftLoops Core.CoverPoints.
+From CaTTExp Require Core.PullLifts Core.PullLiftLoops Core.CoverPoints Core.PullbackFusion.
 Import ListNotations.
 Local Abbreviation name := (head Empty_set).
 Local Abbreviation T := bare_kernel.
@@ -128,37 +128,53 @@ Local Definition post_inverse_then (d e : eq_ (K := name)) (p : map_ (K := name)
 Local Definition first_cone := [v 5; v 6; v 7; v 13].
 Local Definition second_cone := [v 5; v 8; v 9; v 10].
 Local Definition span := [v 0; v 1; v 2; v 3; v 4].
-Local Definition lk1 := lk 5 PullLifts.PS span first_cone 7 (v 3).
-Local Definition lk2 := lk 5 PullLifts.PS span second_cone 7 (v 3).
 Local Definition right_map := mp (v 5) P right_lift.
-Local Definition based := mp P (v 3) (p_down st (v 0) (v 1) (v 2) (v 3) (v 4)).
-Local Definition fused_at_base :=
-  subst_tm PullLifts.PAd (subs (map v (seq 0 16) ++ [PullLiftLoops.FKK])).
-Local Definition before_at_base := post_ (thn (turn fused_lifts) (one_l right_map)) based.
-Local Definition after_at_base := path (turn lk1) [beta; lk2].
+Local Definition leg_index (test : bool) := if test then 7 else 6.
+Local Definition leg_object (test : bool) := if test then v 3 else v 0.
+Local Definition leg_cell test cone :=
+  lk 5 PullLifts.PS span cone (leg_index test) (leg_object test).
+Local Definition leg_projection (test : bool) :=
+  let projection := if test then p_down else p_up in
+  mp P (leg_object test) (projection st (v 0) (v 1) (v 2) (v 3) (v 4)).
 
-Definition compatible_pullback_cones_at_base :=
+Local Definition projected_cone_comparison test :=
+  post_ (thn (turn fused_lifts) (one_l right_map)) (leg_projection test).
+Local Definition computed_cone_comparison (test : bool) :=
+  path (turn (leg_cell test first_cone)) [if test then beta else alpha; leg_cell test second_cone].
+
+Definition compatible_pullback_cones_at_projection (test : bool) :=
+  let first := leg_cell test first_cone in
+  let second := leg_cell test second_cone in
+  let between := if test then beta else alpha in
+  let over_identity := if test then ub else ua in
+  let target := if test then r2 else e2 in
+  let projection := leg_projection test in
   CoverPoints.calc
-    [(0, true, lk1); (0, true, beta); (2, true, lk2);
-     (2, false, one_l r2); (3, false, one_l (cmp right_map based));
-     (5, false, assoc h right_map based)]
-    [(0, 4, ub, (fun g _ => thn (g 1) (turn (g 3))), refl_ cell (eq_ty ub) (pf ub));
-     (5, 4, pre_ h (turn lk2), (fun g _ => path (g 4) [turn (g 2); turn (g 3)]),
-        precompose_by_unit (turn lk2));
-     (6, 1, post_ fused_lifts based, (fun g s => path (g 5) [s 1; turn (s 0); g 0]),
-        subst_tm fused_at_base fuse_arguments);
-     (6, 3, post_ (one_l right_map) based, (fun g _ => thn (g 5) (g 4)), post_unit right_map based);
-     (1, 3, before_at_base, (fun _ s => thn (turn (s 2)) (s 3)),
-        post_inverse_then fused_lifts (one_l right_map) based)]
+    [(0, true, first); (0, true, between); (2, true, second);
+     (2, false, one_l target); (3, false, one_l (cmp right_map projection));
+     (5, false, assoc h right_map projection)]
+    [(0, 4, over_identity, (fun g _ => thn (g 1) (turn (g 3))), refl_ cell (eq_ty over_identity) (pf over_identity));
+     (5, 4, pre_ h (turn second), (fun g _ => path (g 4) [turn (g 2); turn (g 3)]),
+        precompose_by_unit (turn second));
+     (6, 1, post_ fused_lifts projection, (fun g s => path (g 5) [s 1; turn (s 0); g 0]),
+        subst_tm (PullbackFusion.fusion_projection test) fuse_arguments);
+     (6, 3, post_ (one_l right_map) projection, (fun g _ => thn (g 5) (g 4)), post_unit right_map projection);
+     (1, 3, projected_cone_comparison test, (fun _ s => thn (turn (s 2)) (s 3)),
+        post_inverse_then fused_lifts (one_l right_map) projection)]
     (fun _ s => s 4) (fun g _ => path (turn (g 0)) [g 1; g 2]).
 
-Definition compatible_pullback_cones_at_base_type : Ty name :=
-  eqv (eq_ty before_at_base) (pf before_at_base) (pf after_at_base).
+Definition compatible_pullback_cones_at_projection_type test :=
+  let projected := projected_cone_comparison test in
+  eqv (eq_ty projected) (pf projected) (pf (computed_cone_comparison test)).
 
-Theorem compatible_pullback_cones_at_base_ok :
-  ok_tm name T compatible_pullback_cones_context compatible_pullback_cones_at_base
-    compatible_pullback_cones_at_base_type.
-Proof. refine (snd (checks_sound name T 60 _ _ _ _)). vm_compute. reflexivity. Qed.
+Theorem compatible_pullback_cones_at_projection_ok test :
+  ok_tm name T compatible_pullback_cones_context (compatible_pullback_cones_at_projection test)
+    (compatible_pullback_cones_at_projection_type test).
+Proof. destruct test; refine (snd (checks_sound name T 65 _ _ _ _)); vm_compute; reflexivity. Qed.
+
+Definition compatible_pullback_cones_at_base := compatible_pullback_cones_at_projection true.
+Definition compatible_pullback_cones_at_base_type := compatible_pullback_cones_at_projection_type true.
+Definition compatible_pullback_cones_at_base_ok := compatible_pullback_cones_at_projection_ok true.
 
 Theorem compatible_pullback_cones_at D s :
   ok_sub name T D s compatible_pullback_cones_context ->
@@ -176,4 +192,5 @@ Proof.
   - exact (tm_subst name T _ _ _ args scope _ _ compatible_pullback_cones_at_base_ok).
 Qed.
 
+Print Assumptions compatible_pullback_cones_at_projection_ok.
 Print Assumptions compatible_pullback_cones_at.

@@ -5,9 +5,11 @@ From CaTTExp Require Import Core.Syntax Core.Typing Core.Brep Core.Kernel
   Core.Contract Core.Cells Core.FibData Core.Subst Core.Equations Core.Structures
   Core.StructureNames Core.ConstantTargets Core.ExtensionSections Core.ExtensionSectionMaps Core.PointMorphisms.
 From CaTTExp Require Import Core.SectionExtensionAction Core.SectionTriangleReading Core.SectionTriangleTransportCancellation.
+From CaTTExp Require Core.SectionPrefixFromTestTriangle.
 Import ListNotations.
 Module Action := SectionExtensionAction.
 Module Tests := ExtensionSectionMaps.
+Module Prefix := SectionPrefixFromTestTriangle.
 Local Abbreviation K := (head Empty_set).
 Local Abbreviation v := (@var K).
 Local Abbreviation st := (@structure Empty_set).
@@ -16,30 +18,26 @@ Local Abbreviation G := section_map_context.
 Local Abbreviation E := extension_sections_signature.
 Local Abbreviation J := extension_sections_object.
 Local Abbreviation W := (v 5).
-Local Abbreviation B := (v 0).
 Local Abbreviation R := (v 1).
 Local Abbreviation M := (v 3).
 Local Abbreviation j := extension_sections_projection.
-Local Abbreviation w := (v 6).
 Local Abbreviation h := (v 7).
 
 Local Definition src := map v (seq 0 7).
 Local Definition tst := [J; j].
-Local Definition first := pf (thn cell (one_l cell (mp W B w)) Tests.test_comparison).
-Local Definition raw_w_identity_type := hom W B.
-Local Definition raw_w_identity := tm (cmp (id_ W) (mp W B w)).
-Local Definition raw_w_nat :=
-  along st 5 (Brep.take 6 E) raw_w_identity_type (firstn 6 src) [J] [h] raw_w_identity.
-Local Definition raw_w_unchanged :=
-  constant st 5 (Brep.take 6 E) raw_w_identity_type (firstn 6 src) [J] [h] raw_w_identity.
-Local Definition raw_w := pf (thn cell (eqn W B raw_w_nat raw_w_identity raw_w_unchanged)
-  (eqn W B raw_w_identity (comp W J h B j) first)).
-Local Definition prefix_args := subs (src ++ tst ++ [h; raw_w]).
-Local Lemma prefix_args_ok : ok_sub K bare_kernel G prefix_args section_extension_action_context.
+Local Definition test_args := subs (src ++ tst ++ [h; pf Tests.test_comparison]).
+Local Definition raw_w_identity := subst_tm Prefix.center test_args.
+Local Definition raw_w_nat := subst_tm Prefix.raw_on_test test_args.
+Local Definition raw_w_unchanged := subst_tm Prefix.constant_label test_args.
+Local Definition raw_w := subst_tm Prefix.raw test_args.
+Local Definition prefix_args := compose Prefix.section_prefix_test_args test_args.
+Local Lemma test_args_ok : ok_sub K bare_kernel G test_args Prefix.section_prefix_test_context.
 Proof.
   apply (check_sub_sound K bare_kernel (check_premises K bare_kernel 60)
     (check_premises_sound K bare_kernel 60)). vm_compute. reflexivity.
 Qed.
+Local Lemma prefix_args_ok : ok_sub K bare_kernel G prefix_args section_extension_action_context.
+Proof. exact (Prefix.section_prefix_test_args_at _ _ test_args_ok). Qed.
 
 Definition section_action_map := subst_tm section_extension_action prefix_args.
 Local Definition action := mp Action.source section_evaluation_domain section_action_map.

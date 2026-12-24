@@ -4,7 +4,7 @@ From Stdlib Require Import Lists.List.
 From CaTTExp Require Import Core.Syntax Core.Typing Core.Brep Core.Kernel
   Core.Contract Core.FibData Core.Equations Core.Cells Core.Desc Core.LastLifts Core.Subst
   Core.Structures Core.StructureNames Core.GroupoidPullback Core.GroupoidFibrations.
-From CaTTExp Require Core.PullLifts Core.PullLiftLoops.
+From CaTTExp Require Core.PullLifts Core.PullLiftLoops Core.PullbackFusion.
 From CaTTExp Require Import Core.CommaLiftComparison Core.CommaPullbackFusion.
 Import ListNotations.
 
@@ -104,14 +104,9 @@ Proof.
 Qed.
 
 Local Definition universal_lift := pair_ st A B f R u P e r rho.
-Local Definition fusion_context := ctx_of PullLiftLoops.Ms.
-Local Definition fusion_rule_type :=
-  let Z := pull st (v 0) (v 1) (v 2) (v 3) (v 4) in
-  eqv (hom (v 5) Z)
-    (comp (v 5) (v 9) (v 13) Z (pair_ st (v 0) (v 1) (v 2) (v 3) (v 4) (v 9) (v 10) (v 11) (v 12)))
-    (pair_ st (v 0) (v 1) (v 2) (v 3) (v 4) (v 5) (v 6) (v 7) (v 8)).
-Local Lemma fusion_rule_ok : ok_tm K bare_kernel fusion_context PullLiftLoops.PFs fusion_rule_type.
-Proof. refine (snd (checks_sound K bare_kernel 60 _ _ _ _)). vm_compute. reflexivity. Qed.
+Local Definition fusion_context := PullbackFusion.fusion_context.
+Local Definition fusion_rule_type := PullbackFusion.fusion_type.
+Local Definition fusion_rule_ok := PullbackFusion.fusion_ok.
 Local Definition universal_unit :=
   last_unit st cell bare_same (@multimap Empty_set) 5 PullLifts.PS span.
 Local Lemma universal_unit_ok : ok_tm K bare_kernel G universal_unit

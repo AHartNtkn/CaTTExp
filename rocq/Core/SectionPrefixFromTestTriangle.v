@@ -30,6 +30,14 @@ Proof.
   apply (check_sub_sound K bare_kernel (check_premises K bare_kernel 65)
     (check_premises_sound K bare_kernel 65)). vm_compute. reflexivity.
 Qed.
+
+Theorem section_prefix_test_args_at G s :
+  ok_sub K bare_kernel G s section_prefix_test_context ->
+  ok_sub K bare_kernel G (compose section_prefix_test_args s) section_extension_action_context.
+Proof.
+  intro args.
+  exact (sub_subst K bare_kernel _ _ _ args eq_refl _ _ section_prefix_test_args_ok eq_refl).
+Qed.
 Local Definition agreement :=
   subst_tm section_extension_action_label_agreement section_prefix_test_args.
 Local Definition usual :=
@@ -54,4 +62,5 @@ Theorem section_prefix_test_label_ok :
     (eqv (eq_ty given) usual (pf given)).
 Proof. refine (snd (checks_sound K bare_kernel 75 _ _ _ _)); vm_compute; reflexivity. Qed.
 Print Assumptions section_prefix_test_args_ok.
+Print Assumptions section_prefix_test_args_at.
 Print Assumptions section_prefix_test_label_ok.

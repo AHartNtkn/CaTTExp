@@ -234,6 +234,7 @@ Core/ConsecutiveOuterRoundTrip.v
 Core/ConsecutiveOuterProjection.v
 Core/InverseCompositionOverBase.v
 Core/CommaConsecutiveRestriction.v
+Core/PullbackFusion.v
 Core/PullbackCones.v
 Core/PullbackReconstruction.v
 Core/PullbackMonic.v

@@ -3,10 +3,9 @@
 From Stdlib Require Import Lists.List.
 From CaTTExp Require Import Core.Syntax Core.Typing Core.Brep Core.Kernel
   Core.Contract Core.Cells Core.Desc Core.FibData Core.Subst Core.Equations Core.PointMorphisms.
-From CaTTExp Require Core.PullLifts Core.PullLiftLoops Core.CommaPullbackInverse.
+From CaTTExp Require Core.PullLifts Core.PullLiftLoops Core.PullbackFusion.
 From CaTTExp Require Import Core.PullbackTestConeChange Core.PullbackTestChangeMap Core.PullbackLiftSolved.
 Import ListNotations.
-Module Inverse := CommaPullbackInverse.
 Module Test := PullbackTestChangeMap.
 Local Abbreviation K := (head Empty_set).
 Local Abbreviation v := (@var K).
@@ -78,14 +77,14 @@ Local Definition fusion_prefix :=
   subs [R; S0; tm u; U; tm w''; P; tm l; tm (cmp (cmp r g) b); pf further_source;
     Q; tm l'; tm (cmp r' b); pf further_target; tm first; pf left; pf right_twice].
 Local Lemma fusion_prefix_ok :
-  ok_sub K bare_kernel G fusion_prefix (Brep.take 16 Inverse.fusion_context).
+  ok_sub K bare_kernel G fusion_prefix (Brep.take 16 PullbackFusion.fusion_context).
 Proof.
   apply (check_sub_sound K bare_kernel (check_premises K bare_kernel 75)
     (check_premises_sound K bare_kernel 75)). vm_compute. reflexivity.
 Qed.
 Local Definition fusion_args :=
   sub_extend fusion_prefix (subst_tm pullback_test_cone_change solve_args).
-Local Lemma fusion_args_ok : ok_sub K bare_kernel G fusion_args Inverse.fusion_context.
+Local Lemma fusion_args_ok : ok_sub K bare_kernel G fusion_args PullbackFusion.fusion_context.
 Proof.
   apply ok_snoc; [exact fusion_prefix_ok|].
   exact (tm_subst K bare_kernel _ _ _ solve_args_ok eq_refl _ _ pullback_test_cone_change_ok).
@@ -99,6 +98,6 @@ Theorem pullback_test_change_composition_ok :
   ok_tm K bare_kernel G pullback_test_change_composition
     (eqv (hom P F) (tm (cmp first second)) pullback_test_change_twice).
 Proof.
-  exact (tm_subst K bare_kernel _ _ _ fusion_args_ok eq_refl _ _ Inverse.fusion_rule_ok).
+  exact (tm_subst K bare_kernel _ _ _ fusion_args_ok eq_refl _ _ PullbackFusion.fusion_ok).
 Qed.
 Print Assumptions pullback_test_change_composition_ok.

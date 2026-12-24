@@ -256,8 +256,9 @@ and the [hierarchy](../notes/conjectures/outbox/directed-universe-hierarchy.md).
   comparison from the tensor of the restricted inputs to the restriction
   of the tensor, with its two projection paths. The inverse comparison
   and the indexed pasting rule remain open.
-  `Core/PullbackCones.v` compares
-  lifts of compatible cones and computes the comparison over the base.
+  `Core/PullbackFusion.v` types the composition of pullback lifts and
+  computes its path at either projection. `Core/PullbackCones.v` uses
+  that calculation to compare lifts of compatible cones.
   `Core/PullbackReconstruction.v` compares a map into a pullback with
   the lift of its cone. `Core/PullbackMonic.v` uses monicity to compare
   lifts of cones that agree on the base leg.

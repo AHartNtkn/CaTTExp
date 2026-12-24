@@ -4,7 +4,7 @@ From CaTTExp Require Import Core.Syntax Core.Typing Core.Brep Core.Kernel
   Core.Contract Core.FibData Core.Equations Core.Cells Core.Desc Core.LastLifts Core.Subst
   Core.Structures Core.StructureNames Core.GroupoidPullback Core.PointMorphisms
   Core.CommaPullbackInverse.
-From CaTTExp Require Core.PullLifts Core.PullLiftLoops.
+From CaTTExp Require Core.PullLifts Core.PullLiftLoops Core.PullbackFusion.
 From CaTTExp Require Import Core.ConeUnitProjection Core.ProjectedPathJoin.
 Import ListNotations.
 Module Inverse := CommaPullbackInverse.
@@ -42,20 +42,8 @@ Local Definition front := path cell (assoc cell q p output)
 Local Definition middle := lk 5 PullLifts.PS span [P; Inverse.e; Inverse.r; Inverse.rho] k F.
 Local Definition back := Equations.turn cell (one_l cell output).
 Local Definition projected := post_ cell comparison output.
-Local Definition solved_fusion := sub_extend (ids 16) PullLiftLoops.FKK.
-Local Definition projection_rule_type := subst_ty (PullLifts.pat_ty k (if right_projection then PullLifts.UX else PullLifts.UE)) solved_fusion.
-Local Definition projection_rule := subst_tm (if right_projection then PullLifts.PAd else PullLifts.PAt) solved_fusion.
-Local Lemma projection_rule_ok :
-  ok_tm K bare_kernel Inverse.fusion_context projection_rule projection_rule_type.
-Proof.
-  assert (solved_ok : ok_sub K bare_kernel Inverse.fusion_context solved_fusion (ctx_of PullLifts.Mg)).
-  { apply (check_sub_sound K bare_kernel (check_premises K bare_kernel 60)
-      (check_premises_sound K bare_kernel 60)). vm_compute. reflexivity. }
-  unfold projection_rule, projection_rule_type, k.
-  destruct right_projection.
-  - exact (tm_subst K bare_kernel _ _ _ solved_ok eq_refl _ _ (snd PullLifts.pull_fuse_at)).
-  - exact (tm_subst K bare_kernel _ _ _ solved_ok eq_refl _ _ (fst PullLifts.pull_fuse_at)).
-Qed.
+Local Definition projection_rule := PullbackFusion.fusion_projection right_projection.
+Local Definition projection_rule_ok := PullbackFusion.fusion_projection_ok right_projection.
 Local Definition first_projected := subst_tm projection_rule fusion_args.
 Local Definition second_projected := subst_tm (generated_cone_unit_projection false right_projection) (ids 5).
 Local Definition prefix := subs [P; P; F; tm output; tm f; tm g; tm h; pf first; pf second;

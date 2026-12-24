@@ -4,7 +4,7 @@ From Stdlib Require Import Lists.List.
 From CaTTExp Require Import Core.Syntax Core.Typing Core.Brep Core.Kernel
   Core.Contract Core.Cells Core.FibData Core.Desc Core.Subst Core.Equations Core.PointMorphisms
   Core.ProjectedPathJoin.
-From CaTTExp Require Core.PullLifts Core.PullLiftLoops Core.CommaPullbackInverse.
+From CaTTExp Require Core.PullLifts Core.PullLiftLoops Core.PullbackFusion Core.CommaPullbackInverse.
 From CaTTExp Require Import Core.PullbackConeFamilyProjection Core.PullbackTestCompositionPath.
 From CaTTExp Require Core.PullbackTestChangeComposition Core.PullbackTestChangeMap.
 Import ListNotations.
@@ -35,22 +35,15 @@ Local Definition front :=
   path cell (assoc cell Comp.first Comp.second p)
     [pre_ cell Comp.first (turn cell betam); turn cell Comp.left].
 Local Definition back := thn cell Path.left betad.
-Local Definition generic_solved := sub_extend (ids 16) PullLiftLoops.FKK.
-Local Lemma generic_solved_ok :
-  ok_sub K bare_kernel Inverse.fusion_context generic_solved (ctx_of PullLifts.Mg).
-Proof.
-  apply (check_sub_sound K bare_kernel (check_premises K bare_kernel 65)
-    (check_premises_sound K bare_kernel 65)). vm_compute. reflexivity.
-Qed.
 Local Definition fuse_projection :=
-  subst_tm (subst_tm PullLifts.PAt generic_solved) Comp.fusion_args.
+  subst_tm (PullbackFusion.fusion_projection false) Comp.fusion_args.
 Local Definition projected_fuse := post_ cell Path.fuse p.
 Local Lemma fuse_projection_ok :
   ok_tm K bare_kernel G fuse_projection
     (eqv (eq_ty projected_fuse) (pf projected_fuse) (pf (thn cell front betat))).
 Proof.
   exact (tm_subst K bare_kernel _ _ _ Comp.fusion_args_ok eq_refl _ _
-    (tm_subst K bare_kernel _ _ _ generic_solved_ok eq_refl _ _ (fst PullLifts.pull_fuse_at))).
+    (PullbackFusion.fusion_projection_ok false)).
 Qed.
 Local Definition compare_projection :=
   subst_tm compatible_pullback_cones_at_family Path.solved.

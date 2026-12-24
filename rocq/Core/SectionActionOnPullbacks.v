@@ -124,15 +124,26 @@ Proof.
       (check_premises_sound K bare_kernel 75)). vm_compute. reflexivity. }
   exact (tm_subst K bare_kernel _ _ _ args eq_refl _ _ typed).
 Qed.
-Theorem section_action_on_pullbacks_ok :
-  { a : Tm K & ok_tm K bare_kernel G a section_action_on_pullbacks_type }.
+Definition section_action_on_pullbacks_from_cone c :=
+  pf (path cell reassociated [attach c; fused]).
+
+Theorem section_action_on_pullbacks_from_cone_ok c :
+  ok_tm K bare_kernel G c section_action_pullback_cone_type ->
+  ok_tm K bare_kernel G (section_action_on_pullbacks_from_cone c) section_action_on_pullbacks_type.
 Proof.
-  destruct section_action_pullback_cone_ok as [c dc].
+  intro dc.
   pose (args := sub_extend (sub_extend link_prefix (pf (attach c))) (pf fused)).
   assert (typed : ok_sub K bare_kernel G args comparison_context).
   { apply ok_snoc; [|exact (tm_subst K bare_kernel _ _ _ fusion_args_ok eq_refl _ _ Inverse.fusion_rule_ok)].
     apply ok_snoc; [exact link_prefix_ok|exact (attach_ok c dc)]. }
-  exists (subst_tm chain args).
   exact (tm_subst K bare_kernel _ _ _ typed eq_refl _ _ chain_ok).
+Qed.
+
+Theorem section_action_on_pullbacks_ok :
+  { a : Tm K & ok_tm K bare_kernel G a section_action_on_pullbacks_type }.
+Proof.
+  destruct section_action_pullback_cone_ok as [c dc].
+  exists (section_action_on_pullbacks_from_cone c).
+  exact (section_action_on_pullbacks_from_cone_ok c dc).
 Qed.
 Print Assumptions section_action_on_pullbacks_ok.

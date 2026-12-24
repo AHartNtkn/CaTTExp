@@ -4,13 +4,11 @@ From Stdlib Require Import Lists.List.
 From CaTTExp Require Import Core.Syntax Core.Typing Core.Brep Core.Kernel
   Core.Contract Core.Cells Core.Desc Core.FibData Core.Subst Core.Equations Core.ProjectedPathJoin.
 From CaTTExp Require Import Core.SectionActionFromTestTriangle Core.SectionActionOnPullbacksFamily Core.PullbackTestFamilyReadings Core.SectionActionPullbackCone.
-From CaTTExp Require Core.SectionActionOnPullbacks Core.SectionActionPullbackComparison Core.SectionExtensionActionArrow Core.PullbackTestTriangleChange.
+From CaTTExp Require Core.SectionActionOnPullbacks.
 Import ListNotations.
 Module Chosen := SectionActionFromTestTriangle.
 Module Action := SectionActionOnPullbacks.
 Module Family := SectionActionOnPullbacksFamily.
-Module Span := SectionExtensionActionArrow.
-Module Change := PullbackTestTriangleChange.
 Local Abbreviation K := (head Empty_set).
 Local Abbreviation v := (@var K).
 Local Abbreviation st := (@structure Empty_set).
@@ -20,19 +18,11 @@ Local Abbreviation P := Chosen.P.
 Local Abbreviation Q := Chosen.Q.
 Local Abbreviation R := (v 1).
 Local Definition p := mp Q R (p_up st R (v 0) (v 2) (v 7) (v 8)).
-Local Definition alpha c :=
-  eqn P Q Chosen.determined Chosen.raw
-    (subst_tm (section_action_on_pullbacks_path c) Chosen.action_args).
-Local Definition beta :=
-  eqn P Q Chosen.raw Chosen.supplied
-    (subst_tm Change.pullback_test_triangle_change Chosen.map_args).
+Local Definition alpha := Chosen.action_comparison.
+Local Definition beta := Chosen.label_comparison.
 Local Definition front :=
-  eqn P R (subst_tm (lhs Family.displayed) Chosen.action_args)
-    (tm Action.l)
-    (subst_tm (pf (path cell (assoc cell (cmp Action.q Span.h) Action.i Family.p)
-      [pre_ cell (cmp Action.q Span.h) (turn cell Family.i_left);
-        assoc cell Action.q Span.h Span.l'; pre_ cell Action.q (turn cell Span.left);
-        turn cell Action.old_left])) Chosen.action_args).
+  eqn P R (subst_tm (lhs Family.family_front) Chosen.action_args)
+    (tm Action.l) (subst_tm (pf Family.family_front) Chosen.action_args).
 Local Definition overlap :=
   eqn P R (tm Action.l) (comp P Q Chosen.raw R (tm p))
     (subst_tm pullback_test_family_displayed Chosen.map_args).
@@ -47,20 +37,9 @@ Proof.
     (check_premises_sound K bare_kernel 80)). vm_compute. reflexivity.
 Qed.
 
-Definition section_action_test_path c := pf (thn cell (alpha c) beta).
-Theorem section_action_test_path_ok c :
-  ok_tm K bare_kernel section_action_groupoid_context c section_action_pullback_cone_type ->
-  ok_tm K bare_kernel G (section_action_test_path c) section_action_from_triangle_type.
-Proof.
-  intro dc.
-  assert (wf : ok_ctx K bare_kernel G).
-  { apply (check_ctx_sound K bare_kernel (check_premises K bare_kernel 75)
-      (check_premises_sound K bare_kernel 75)). vm_compute. reflexivity. }
-  exact (good_thn G wf (alpha c) beta
-    (tm_subst K bare_kernel _ _ _ Chosen.action_args_ok eq_refl _ _ (section_action_on_pullbacks_path_ok c dc))
-    (tm_subst K bare_kernel _ _ _ Chosen.map_args_ok eq_refl _ _ Change.pullback_test_triangle_change_ok)
-    eq_refl eq_refl eq_refl).
-Qed.
+Definition section_action_test_path := section_action_from_triangle_path.
+Definition section_action_test_path_ok := section_action_from_triangle_path_ok.
+
 Local Definition family_projection_prefix c :=
   sub_extend (sub_extend base (pf (alpha c))) (pf beta).
 Local Definition family_projection_args c :=
@@ -73,10 +52,8 @@ Proof.
   intro dc.
   do 4 (apply ok_snoc; [|apply (infer_sound K bare_kernel (check_premises K bare_kernel 80)
     (check_premises_sound K bare_kernel 80)); vm_compute; reflexivity]).
-  apply ok_snoc.
-  2: { exact (tm_subst K bare_kernel _ _ _ Chosen.map_args_ok eq_refl _ _ Change.pullback_test_triangle_change_ok). }
-  apply ok_snoc; [exact base_ok|].
-  exact (tm_subst K bare_kernel _ _ _ Chosen.action_args_ok eq_refl _ _ (section_action_on_pullbacks_path_ok c dc)).
+  apply ok_snoc; [|exact Chosen.label_comparison_ok].
+  apply ok_snoc; [exact base_ok|exact (Chosen.action_comparison_ok c dc)].
 Qed.
 
 Local Definition project_args c :=

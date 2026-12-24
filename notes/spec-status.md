@@ -28,9 +28,11 @@ conclusion have structural typing proofs. Covers pull back over a
 groupoid, monic maps pull back and compose, and the relative image
 comparison has inverse maps over a groupoid base. A monic map into a
 groupoid gives both groupoid witnesses on its source.
-The general inheritance of those data, descent for actual representation
-projections, and dependent local-presentation elimination are still open
-in Rocq. [Rocq formalization status](../rocq/README.md)
+Membership descends for declared representation projections given the
+typed covering comparison triangle. Constructing that comparison from
+reindexed presentations, closed monic detection, and dependent
+local-presentation elimination remain open in Rocq.
+[Rocq formalization status](../rocq/README.md)
 
 
 ### 0.3 Universal properties are witnessed by cells

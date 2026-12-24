@@ -305,6 +305,11 @@ Core/SectionActionProjectionJoin.v
 Core/SectionActionOnPullbacksFamily.v
 Core/PullbackTestFamilyReadings.v
 Core/SectionActionTestFamily.v
+Core/SectionEvaluationTriangleChange.v
+Core/SectionEvaluationInsertRoundTrip.v
+Core/SectionEvaluationCompareTestMaps.v
+Core/SectionCompositeProjectionReadings.v
+Core/SectionEvaluationCompleteTestComparison.v
 Core/SectionConeFromComparison.v
 Core/SectionMapPostcomposition.v
 Core/BasedSectionObject.v

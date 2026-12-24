@@ -157,8 +157,12 @@ map is natural under that change of test](../../../rocq/Core/DependentProductTes
 The [composition path for the test maps has its specified family
 projection](../../../rocq/Core/PullbackTestCompositionFamily.v). The
 [comparison for a displayed test triangle](../../../rocq/Core/SectionActionTestFamily.v)
-likewise computes at the fixed family. The family projection of
-the resulting evaluation comparison remains open.
+likewise computes at the fixed family. The ordinary evaluation calculation
+[inserts a round trip](../../../rocq/Core/SectionEvaluationInsertRoundTrip.v)
+between restrictions, [compares through a common test](../../../rocq/Core/SectionEvaluationCompareTestMaps.v),
+and [pastes the projected comparisons](../../../rocq/Core/SectionEvaluationCompleteTestComparison.v)
+with the chosen triangles at both ends. Its application to the full
+dependent-product evaluation comparison remains open.
 
 The argument above remains at paper level. The independent reading against
 the Rocq table identified three places where the proposed derivations need

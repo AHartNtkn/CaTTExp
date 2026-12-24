@@ -295,8 +295,15 @@ and the [hierarchy](../notes/conjectures/outbox/directed-universe-hierarchy.md).
   the family. `Core/DependentProductTestNaturality.v` proves
   naturality of the evaluation map under a change of test domain.
   `Core/SectionActionTestFamily.v` computes the family projection
-  of the underlying comparison of test maps. The higher comparison
-  of the evaluation over the family remains open.
+  of the underlying comparison of test maps.
+  `Core/SectionEvaluationInsertRoundTrip.v` computes the family triangle
+  after inserting a round trip between two restriction maps.
+  `Core/SectionEvaluationCompareTestMaps.v` compares restrictions through
+  a common evaluation using projected paths of test maps.
+  `Core/SectionEvaluationCompleteTestComparison.v` pastes these ordinary
+  comparisons and restores the chosen family triangles at both ends.
+  The higher comparison for the dependent-product evaluator still needs
+  these calculations instantiated with its comma and pullback maps.
   `Core/MixedSquareMark.v` types the ordinary mixed square of a binary
   multimap. It derives the path and arrow reading from the inverse data
   and derives inverse data from the path and reading. It transports the

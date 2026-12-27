@@ -46,11 +46,29 @@ In E-2 the value of `next` at s is a universe built from s. The family w over th
 
 *What it needs.* S has to be a groupoid. Over a directed S the paths do not carry Δ_{s′} to Δ_s, and fibres are not computed pointwise. This is E-1 again: the source of `next` is a core. *Fibrewise* is a syntactic condition on the declarations. Without it, an entry could move between fibres, and the lemma fails.
 
+## 4. The base as a list (`structures-over-the-sort.md` §1 "Base", `structures-over-the-sort-canonicity.md` §5)
+
+*Asked afterwards by "Design a universe of ω-categories":* the base of a carrier is a finite list (k : B; W : ⋆; v : W → D_k), with B an object and D families over B, and each part may be missing. Does (form) need more, does the check stay decidable with unique types, and is it still the grammar of sheet §6?
+
+**Verdict: yes, it is the grammar of §6 in its principle. (form) needs three sentences, and the check is decidable with unique types.**
+
+- *The principle.* On the sheet, a base is data on the carrier that every entry has to specify and every morphism preserves. That is why p is a base and not an entry: (X; z : ⊤ → X; p : X → A) has no first structure. The same holds for v. As an entry, v : El → p ; D would have to be chosen at every point that the other entries make, and a morphism preserves it at z. So it has to be part of the base, with each entry giving its own value. The list therefore keeps the sheet's reason for bases. It adds base kinds (an object, ⋆, ⋆ over a fixed family) and no new idea.
+- *What (form) has to say.*
+  1. **Dependency of the parts.** v requires W. If k is missing, B := ⊤, and D is a family over ⊤, that is an object. The raw syntax displays which parts are present, as for every former.
+  2. **Entries.** d : S⃗ → X is declared over (b, w, ν), with ν : w → b ; D a cell between families over the source, at the gap of v. It stands for d, o_d, o′_d, and o″_d : (d ▹ v) ≡ ν, moved along o_d and o′_d. o″_d is a cell of type ≡ between cells, which the sheet allows.
+  3. **Cells.** r : u → v is declared over (ω, ω′, ω″), where ω″ is the cell of type ≡ that makes the square commute: ν_u, then transport of D along ω, against ω′, then ν_v. This uses that D is a family, covariant at ◁. For the other variances the square is mirrored.
+- *Morphisms, (lift), (unit), (nat).* A morphism preserves p, El and v by cells of type ≡. p ; D moves along h only through p, which h preserves, so v is preserved like El. (nat) at ⋆ is still asked only for fixed families. No new text.
+- *Decidability and unique types.* Each part is a typed declaration. b is checked by typing, w by its display (N-1 and §2 above), and ν and ω″ by typing. With the present parts displayed, every term has one type. ✓
+- *Soundness.* This is the object M of the canonicity note §2, with D over B, in place of V, as there.
+
+*More general, if wanted (standard 4).* The same argument allows any finite list of cells between W and fixed families over B, in either direction, for example a map D′_k → W as well. The object that replaces V is still a limit in C. Only v : W → D is used now (canonicity §5). The general form costs nothing more in (form) and could be stated at once.
+
 ## Write-ins (owner: "Design a universe of ω-categories")
 
 1. Two bases, as in §1, with the sentence about the parts that end in ⋆.
 2. "Fixed" as the closure of §2, with the condition on the outer carrier.
 3. T-1, and its two conditions (a groupoid base, fibrewise declarations), at the place where E-2 forms a family of universes.
+4. The three sentences of §4 for the base as a list, and possibly its general form.
 
 ## Open items
 

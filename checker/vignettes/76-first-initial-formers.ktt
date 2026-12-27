@@ -14,7 +14,8 @@
 --   cone(N; σ; τ; h; c⃗) is |U⁻¹|, U : [τ]_X ≡ [σ]_X ; h by (unit) at the
 --                    composite morphism [σ] ; (h, c⃗) : υ → τ
 --   LamC(N; W; γ)    is γ at υ
--- With KMU_SHEET set, vignette 5's own Mu{…} is elaborated this way.
+-- Vignette 5's own Mu{…} is elaborated this way by default (KMU_LEGACY keeps
+-- the old former, for comparison).
 import "prelude.ktt"
 
 let top := Lim{ | }
@@ -129,3 +130,6 @@ check "cone between arbitrary models" (A B : *) (a : top -> A) (f : A -> A) (b :
 check "β at a model, at an entry" (A : *) (a : top -> A) (f : A -> A)
   : comp(zero, rec(N; A, a, f)) -> a
   := beta(N; A, a, f; top; z)
+-- η's triangle at a model: one coherence over G
+check "η's triangle at a model" (W Y : *) (f : W -> N) (y : top -> Y) (t : Y -> Y)
+  : whiskR(eta(N; f), rec(N; Y, y, t)) -> beta(N; Y, y, t; W; comp(f, rec(N; X, z, s))) := etaTri(N; f; Y, y, t)

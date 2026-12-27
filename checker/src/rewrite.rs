@@ -265,6 +265,8 @@ impl Checker {
         }
         match self.st.tmd(t) {
             Tm::Pi(b, m, _) if !m.is_empty() && matches!(self.st.breps.get(*b), Brep::Mu(_)) => out.push(t),
+            // a lift of a first structure (slice 5) at a structure other than υ
+            Tm::Sg(SgK::Lift(0), b, m) if !m.is_empty() && matches!(self.st.breps.get(*b), Brep::Sig(false, _)) && !m[1..].iter().all(|x| matches!(self.st.tmd(*x), Tm::Sg(SgK::Up(_), _, _))) => out.push(t),
             Tm::Coh(_, a) => {
                 for x in a.clone() {
                     self.rec_nodes(x, out, seen);
@@ -449,6 +451,50 @@ impl Checker {
         let uw = self.st.arr(cb, p, cl);
         let unit = self.fill(uw)?;
         self.comp(unit, cone)
+    }
+
+    /// rec_step over a first structure (slice 5): [σ] → [τ] for a step in
+    /// entry k, by the sheet's cone of the identity of the carrier (no cell
+    /// entries on the sheet's class, so nothing else moves)
+    fn rec_step_first(&mut self, b: BrepId, m: &[TmId], k: usize, st: &Step) -> R<(TmId, Vec<TmId>, Vec<TmId>)> {
+        let (_, es) = self.sig_entries(b)?;
+        let mut sg = m.to_vec();
+        let mut ta = m.to_vec();
+        sg[k] = st.from;
+        ta[k] = st.to;
+        self.sig_structure(b, &sg, "the source structure")?;
+        self.sig_structure(b, &ta, "the target structure")?;
+        let a = sg[0];
+        let h = self.id(a)?;
+        let gens = self.mf_gens(b)?;
+        let gt: Vec<TmId> = gens.iter().map(|&v| self.st.var(v)).collect();
+        let x = gt[0];
+        let mut cells = vec![];
+        for j in 1..es.len() {
+            let opened = self.st.open_ty(es[j].ty, &gt);
+            let (_, src, _) = self.arr_parts(opened, "an operation")?;
+            let l = self.comp(sg[j], h)?;
+            let (base, r) = if src == x {
+                (self.map_ty(a, a), self.comp(h, ta[j])?)
+            } else {
+                (self.map_ty(src, a), ta[j])
+            };
+            let want = self.st.arr(base, l, r);
+            let c = if j == k {
+                let lem = Lemma { label: "step".into(), cell: st.cell, metas: vec![], shown: vec![], nth: None, rev: false };
+                self.rewrite(want, &[lem]).map_err(|e| format!("the structure cell is not built: {}", e))?.0
+            } else {
+                self.fill(want).map_err(|e| format!("structure cell {} is not a coherence: {}", j, e))?
+            };
+            cells.push(c);
+        }
+        let cone = self.mf_cone(b, &sg, &ta, h, &cells, false)?;
+        let ct = self.infer(cone)?;
+        let Ty::Arr(cb, cl, _) = self.st.tyv(ct) else { return Err("cone is not a cell".into()) };
+        let p = self.st.tm(Tm::Sg(SgK::Lift(0), b, sg.clone()));
+        let uw = self.st.arr(cb, p, cl);
+        let unit = self.fill(uw)?;
+        Ok((self.comp(unit, cone)?, sg, ta))
     }
 
     /// Replace every occurrence of `sub` in t (through coherence arguments).
@@ -1054,20 +1100,28 @@ impl Checker {
             let mut recs = vec![];
             self.rec_nodes(cur, &mut recs, &mut Default::default());
             for rn in recs {
-                let Tm::Pi(bb, m, _) = self.st.tmd(rn).clone() else { continue };
+                let (bb, m, first) = match self.st.tmd(rn).clone() {
+                    Tm::Pi(bb, m, _) => (bb, m, false),
+                    Tm::Sg(SgK::Lift(0), bb, m) => (bb, m, true),
+                    _ => continue,
+                };
                 for k in 1..m.len() {
                     let Ok(mt) = self.infer(m[k]) else { continue };
                     let Ok((inner, _)) = self.rw_cands(mt, m[k], lem, target_side, inverse, limit) else { continue };
                     for st in inner {
-                        let (cell, sg, ta) = match self.rec_step(bb, &m, k, &st, !target_side) {
+                        let r = if first { self.rec_step_first(bb, &m, k, &st) } else { self.rec_step(bb, &m, k, &st, !target_side) };
+                        let (cell, sg, ta) = match r {
                             Ok(c) => c,
                             Err(e) => {
                                 note.get_or_insert(Try::Refused(format!("{} occurs in the model of {}, but {}", lem.label, self.pp(rn), e)));
                                 continue;
                             }
                         };
-                        let l1 = self.st.tm(Tm::Pi(bb, sg.clone(), 0));
-                        let l2 = self.st.tm(Tm::Pi(bb, ta.clone(), 0));
+                        let (l1, l2) = if first {
+                            (self.st.tm(Tm::Sg(SgK::Lift(0), bb, sg.clone())), self.st.tm(Tm::Sg(SgK::Lift(0), bb, ta.clone())))
+                        } else {
+                            (self.st.tm(Tm::Pi(bb, sg.clone(), 0)), self.st.tm(Tm::Pi(bb, ta.clone(), 0)))
+                        };
                         let note2 = self.moved_note(&sg, &ta, k, cell, "entries");
                         let how = format!("{}, {}, in the model of {} by the cone of the identity{} ({})", side, dir, self.pp(rn), note2, st.how);
                         if rn == cur {

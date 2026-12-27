@@ -1,11 +1,11 @@
 # What the derived results rest on
 
-*2026-12-23, ledger S125. "List wanted results from the literature", at the coordinator's request. For the 164 derived rows of [`wanted-results-literature-compared.md`](wanted-results-literature-compared.md): the rules and shared lemmas each proof uses (§4), the lemmas by number of rows (§1), what the machine check of the twelve most used ones needs (§2), and the assumptions by number of rows (§3). The tables are computed by `tools/row_dependencies.py` from data that I read off the proofs by hand. **Read** (`reviews/what-the-rows-rest-on-check-2026-12-23.md`): the ten rows drawn at random agree, and the changes asked for there are made (R-1 to R-6, the rows E21, G9, G12, G13, and the wording).*
+*2026-12-23, ledger S125. "List wanted results from the literature", at the coordinator's request. For the 167 derived rows of [`wanted-results-literature-compared.md`](wanted-results-literature-compared.md): the rules and shared lemmas each proof uses (§4), the lemmas by number of rows (§1), what the machine check of the twelve most used ones needs (§2), and the assumptions by number of rows (§3). The tables are computed by `tools/row_dependencies.py` from data that I read off the proofs by hand. **Read** (`reviews/what-the-rows-rest-on-check-2026-12-23.md`): the ten rows drawn at random agree, and the changes asked for there are made (R-1 to R-6, the rows E21, G9, G12, G13, and the wording).*
 
 ## 0. Outcome
 
-1. **No assumption is without a use.** Each of the eleven is used by at least 93 of the 164 rows (§3). The same holds for the separate cases of (arrow), (prod) and (effective).
-2. **A few lemmas carry most of the list.** Eighteen of the 59 shared lemmas are under 76 rows or more each. The first twelve are under 93 or more. All twelve are read.
+1. **No assumption is without a use.** Each of the eleven is used by at least 96 of the 167 rows (§3). The same holds for the separate cases of (arrow), (prod) and (effective).
+2. **A few lemmas carry most of the list.** Eighteen of the 59 shared lemmas are under 79 rows or more each. The first twelve are under 96 or more. All twelve are read.
 3. **Encode first:** the gap in the types of cells, then (arrow) for cells of dimension ≥ 1, then the extended carrier X.N (§2.3).
 4. **A correction to `wanted-results.md` §3.** Its column "Rules" left out (tensor) in ten rows of that table and D→ in one (§3.3). It is corrected there. No assumption is added to the list as a whole.
 
@@ -21,27 +21,27 @@
 
 | | Lemma | Proof | Rows, in all | Rows, directly | Lemmas it uses directly |
 |---|---|---|---|---|---|
-| L1 | Induction along ≡ | `invertible-cells-by-coherence.md` §4 | 137 | 1 | – |
-| L2 | Arrows into a limit, (lift→), and (tensor) | sheet §11 | 134 | 4 | L1 |
-| L3 | Commas, free families, base changes and composites are fibrations | `fibrations-from-cells.md` §3 | 131 | 6 | L2 |
-| L4 | A family over a pushout is the pushout of its restrictions | `universality-from-last-structures.md` | 114 | 7 | L2, L3 |
-| L5 | Yoneda for families | `fibrations-from-cells.md` §5 | 112 | 23 | L2, L3 |
-| L6 | Gluing families and their maps at ≡, over a groupoid or a coproduct | `wanted-rows-by-the-single-rule.md` §§1, 2 | 111 | 7 | L4 |
-| L7 | Inverse data are a property | `invertible-cells-by-coherence.md` §§3, 4, Lemmas E, E⁺ | 110 | 6 | L1 |
-| L8 | Core(Y) is a groupoid | `signature-places.md` §3; sheet §11, (core-grpd) | 98 | 4 | L3, L7, L9 |
-| L9 | A groupoid on the left has invertible mixed cells | `groupoid-on-the-left.md`, Theorem C′, first part | 98 | 0 | L1 |
-| L10 | Fully faithful, and every object lifts: an equivalence | `wanted-results.md` §2, Proposition 1; `cubes-in-place-of-disks.md` §3, Proposition 2 | 97 | 3 | L6, L8, L11 |
-| L11 | For a groupoid K, K ⊗ W is K × W | `groupoid-on-the-left.md`, Theorem C′, second part | 97 | 0 | L9 |
-| L12 | Equivalences of families, and full faithfulness, are tested on objects | `equivalences-without-directed-descent.md` §§1, 2; `wanted-rows-derivations.md` §2 | 94 | 3 | L2, L3, L6, L10, L11 |
-| L13 | Induction on a first structure | `standard-results-written-out.md` §6, Theorem 9 | 91 | 15 | – |
-| L14 | Gluing families and their maps at →, and at ≡ over any base | sheet §11, (DESC), (DESC-maps), (universal), (C2) | 84 | 3 | L2, L3, L6, L12, L16 |
-| L15 | A first structure in stages over ℕ | `descent-and-what-it-gives.md` §3.1, Lemma S; `recursive-families-and-sequential-colimits.md` §1 | 84 | 2 | L6, L13 |
-| L16 | Left Kan extension and colimits of families | `yoneda-kan-and-quotients.md` §3; `lost-results-still-wanted.md` §2.2 | 84 | 2 | L3, L4, L5 |
-| L17 | Encode and decode | `descent-and-what-it-gives.md` §2, Lemma 1 | 80 | 0 | L5 |
-| L18 | Full subcategories | `full-by-image.md` §§3, 4 | 77 | 13 | L10 |
-| L19 | The category of the fibres of a given family | `directed-classifier.md`, Theorems 1, 2 | 60 | 17 | L5, L6, L12, L14, L15, L17, L18 |
+| L1 | Induction along ≡ | `invertible-cells-by-coherence.md` §4 | 139 | 1 | – |
+| L2 | Arrows into a limit, (lift→), and (tensor) | sheet §11 | 136 | 4 | L1 |
+| L3 | Commas, free families, base changes and composites are fibrations | `fibrations-from-cells.md` §3 | 133 | 6 | L2 |
+| L4 | A family over a pushout is the pushout of its restrictions | `universality-from-last-structures.md` | 116 | 7 | L2, L3 |
+| L5 | Yoneda for families | `fibrations-from-cells.md` §5 | 114 | 23 | L2, L3 |
+| L6 | Gluing families and their maps at ≡, over a groupoid or a coproduct | `wanted-rows-by-the-single-rule.md` §§1, 2 | 113 | 7 | L4 |
+| L7 | Inverse data are a property | `invertible-cells-by-coherence.md` §§3, 4, Lemmas E, E⁺ | 112 | 6 | L1 |
+| L8 | Core(Y) is a groupoid | `signature-places.md` §3; sheet §11, (core-grpd) | 100 | 4 | L3, L7, L9 |
+| L9 | A groupoid on the left has invertible mixed cells | `groupoid-on-the-left.md`, Theorem C′, first part | 100 | 0 | L1 |
+| L10 | Fully faithful, and every object lifts: an equivalence | `wanted-results.md` §2, Proposition 1; `cubes-in-place-of-disks.md` §3, Proposition 2 | 99 | 3 | L6, L8, L11 |
+| L11 | For a groupoid K, K ⊗ W is K × W | `groupoid-on-the-left.md`, Theorem C′, second part | 99 | 0 | L9 |
+| L12 | Equivalences of families, and full faithfulness, are tested on objects | `equivalences-without-directed-descent.md` §§1, 2; `wanted-rows-derivations.md` §2 | 96 | 3 | L2, L3, L6, L10, L11 |
+| L13 | Induction on a first structure | `standard-results-written-out.md` §6, Theorem 9 | 93 | 15 | – |
+| L14 | Gluing families and their maps at →, and at ≡ over any base | sheet §11, (DESC), (DESC-maps), (universal), (C2) | 86 | 3 | L2, L3, L6, L12, L16 |
+| L15 | A first structure in stages over ℕ | `descent-and-what-it-gives.md` §3.1, Lemma S; `recursive-families-and-sequential-colimits.md` §1 | 86 | 2 | L6, L13 |
+| L16 | Left Kan extension and colimits of families | `yoneda-kan-and-quotients.md` §3; `lost-results-still-wanted.md` §2.2 | 86 | 2 | L3, L4, L5 |
+| L17 | Encode and decode | `descent-and-what-it-gives.md` §2, Lemma 1 | 82 | 0 | L5 |
+| L18 | Full subcategories | `full-by-image.md` §§3, 4 | 79 | 13 | L10 |
+| L19 | The category of the fibres of a given family | `directed-classifier.md`, Theorems 1, 2 | 62 | 17 | L5, L6, L12, L14, L15, L17, L18 |
 | L20 | Localisation of a family, fibre by fibre | `localisation-of-families.md` §1; `lost-results-still-wanted.md` §2.3 | 41 | 11 | L14, L16 |
-| L21 | Homs of an object glued along arrows | `descent-and-what-it-gives.md` §§3, 4.3 to 4.5, 4.8 | 23 | 3 | L6, L14, L15, L17 |
+| L21 | Homs of an object glued along arrows | `descent-and-what-it-gives.md` §§3, 4.3 to 4.5, 4.8 | 25 | 5 | L6, L14, L15, L17 |
 | L22 | An object over the arrow is a collage, (COLL′) | `descent-and-what-it-gives.md` §6 | 22 | 0 | L10, L18, L21 |
 | L23 | An adjunction is an equivalence of commas; uniqueness, composition | `standard-results-written-out.md` §§1 to 3 | 20 | 15 | L3, L5, L7 |
 | L24 | A sub-object with chosen arrows; the realisation of a Segal family of groupoids | `objects-from-homs.md`, Theorems A, A′, A_k, B | 20 | 11 | L6, L14, L15, L17, L18, L19, L20 |
@@ -56,14 +56,14 @@
 | L33 | Initial and final functors; Quillen's Theorem A | `literature-rows-written-out.md` §5, Theorem 7 to Corollary 9 | 12 | 10 | L5, L12, L20 |
 | L34 | A family representable at each object is represented by a functor | `pointwise-kan-extension.md` §2, Theorem A | 12 | 6 | L5, L10, L12, L14 |
 | L35 | Limits of n-categories, and functors into one | `wanted-results.md` §3.1, Lemmas 1, 2 | 12 | 1 | L2 |
-| L36 | The classifier of lax functors | `literature-rows-written-out.md` §3, Theorem 5 | 10 | 6 | L35 |
-| L37 | A category from a groupoid of objects and sets of arrows | `literature-rows-written-out.md` §4, Theorems 6, 6a | 9 | 9 | L5, L10, L14, L18, L19 |
+| L36 | A category from a groupoid of objects and sets of arrows | `literature-rows-written-out.md` §4, Theorems 6, 6a | 11 | 11 | L5, L10, L14, L18, L19 |
+| L37 | The classifier of lax functors | `literature-rows-written-out.md` §3, Theorem 5 | 10 | 6 | L35 |
 | L38 | The free ω-equivalence | `literature-rows-written-out.md` §1, Theorems 1 to 3d | 9 | 3 | L2, L13, L15 |
 | L39 | The classifier of a family of groupoids | `wanted-rows-derivations.md` §5, Theorem 4 | 9 | 1 | L15, L29 |
 | L40 | Mates | `standard-results-written-out.md` §4 | 8 | 8 | L7 |
 | L41 | Families over a truncation; paths in a truncation | `wanted-rows-second-batch.md` §§5.1, 5.1a | 8 | 4 | L29, L30, L39 |
 | L42 | Limits and colimits as functors, and that they commute | `standard-results-written-out.md` §5 | 6 | 6 | L23, L26 |
-| L43 | Orientals as one family; lax functors for all n | `joined-cells-and-orientals.md` §§2 to 4b | 6 | 6 | L15, L17, L19, L20, L36, L38 |
+| L43 | Orientals as one family; lax functors for all n | `joined-cells-and-orientals.md` §§2 to 4b | 6 | 6 | L15, L17, L19, L20, L37, L38 |
 | L44 | Pointwise Kan extension | `pointwise-kan-extension.md` §§3, 4 | 6 | 6 | L34 |
 | L45 | The wedge lemma, Freudenthal, πₙ(Sⁿ) | `wanted-rows-second-batch.md` §§5.2 to 5.4 | 6 | 5 | L4, L6, L29, L30, L41 |
 | L46 | A groupoid on the right does; lax cells into an n-category | `groupoid-on-the-right.md`, Theorem C, Propositions D, D1 | 6 | 4 | L6, L11, L22 |
@@ -166,7 +166,7 @@ The next table counts the rows for which every rule is there after each step. It
 | 3 | (arrow) at j ≥ 1 | 47 | 16: A1, A2, A22, B2, B4, B9, B10, C1, C5, C7, C13, C16, D7, D15, E2, F3 |
 | 4 | (effective) at ≡, with (prod) for no factors | 58 | 11: D22, D23, E1, F1, F4, F7, F15, G9, G10, G12, H4 |
 | 5 | (prod) for two factors | 63 | 5: A4, C12, D1, F6, F8 |
-| 6 | (effective) at →, (img) and (fill) | 165 | 102 |
+| 6 | (effective) at →, (img) and (fill) | 167 | 104 |
 
 <!-- end: steps -->
 
@@ -184,17 +184,17 @@ The numbers are those of the sheet's list. Where the last column would name more
 
 | | Assumption | Rows whose proof uses it | Rows whose proof does not |
 |---|---|---|---|
-| 1 | (coh′) | 165 | – |
-| 2 | (coh-β) | 161 | 4: B1, C3, D27, F2 |
-| 3 | (eqv) | 136 | 29: A3, B1, B7, C3, D4, D10, D11, D27, D28, E3, E7, E10, E13, F2, G1, G2, G3, G5, G6, G7, G8, G11, G13, G14, G15, G16, H5, H6, H9 |
-| 4 | First structures, with (arrow) | 154 | 11: B1, C2, C3, D10, D27, F2, G5, G16, H5, H6, H9 |
-| 5 | Last structures | 153 | 12: B1, C2, C3, D27, E10, E13, F2, G7, G8, G11, G14, G15 |
-| 6 | (nat) | 160 | 5: B1, C2, C3, D27, F2 |
-| 7 | (nat-β) | 160 | 5: B1, C2, C3, D27, F2 |
-| 8 | (prod) | 115 | 50: A1, A2, A3, A22, B1, B2, B4, B7, B9, B10, C1, C2, C3, C5, C7, C13, C16, D4, D7, D8, D10, D11, D15, D27, D28, E2, E3, E7, E10, E13, E15, E21, F2, F3, F11, G1, G2, G3, G5, G6, G7, G8, G11, G13, G14, G15, G16, H5, H6, H9 |
-| 9 | (img) | 94 | 71 |
-| 10 | (fill) | 101 | 64 |
-| 11 | (effective) | 112 | 53: A1, A2, A3, A4, A22, B1, B2, B4, B7, B9, B10, C1, C2, C3, C5, C7, C12, C13, C16, D1, D4, D7, D8, D10, D11, D15, D27, D28, E2, E3, E7, E10, E13, E15, E21, F2, F3, F11, G1, G2, G3, G5, G6, G7, G8, G11, G13, G14, G15, G16, H5, H6, H9 |
+| 1 | (coh′) | 167 | – |
+| 2 | (coh-β) | 163 | 4: B1, C3, D27, F2 |
+| 3 | (eqv) | 138 | 29: A3, B1, B7, C3, D4, D10, D11, D27, D28, E3, E7, E10, E13, F2, G1, G2, G3, G5, G6, G7, G8, G11, G13, G14, G15, G16, H5, H6, H9 |
+| 4 | First structures, with (arrow) | 156 | 11: B1, C2, C3, D10, D27, F2, G5, G16, H5, H6, H9 |
+| 5 | Last structures | 155 | 12: B1, C2, C3, D27, E10, E13, F2, G7, G8, G11, G14, G15 |
+| 6 | (nat) | 162 | 5: B1, C2, C3, D27, F2 |
+| 7 | (nat-β) | 162 | 5: B1, C2, C3, D27, F2 |
+| 8 | (prod) | 117 | 50: A1, A2, A3, A22, B1, B2, B4, B7, B9, B10, C1, C2, C3, C5, C7, C13, C16, D4, D7, D8, D10, D11, D15, D27, D28, E2, E3, E7, E10, E13, E15, E21, F2, F3, F11, G1, G2, G3, G5, G6, G7, G8, G11, G13, G14, G15, G16, H5, H6, H9 |
+| 9 | (img) | 96 | 71 |
+| 10 | (fill) | 103 | 64 |
+| 11 | (effective) | 114 | 53: A1, A2, A3, A4, A22, B1, B2, B4, B7, B9, B10, C1, C2, C3, C5, C7, C12, C13, C16, D1, D4, D7, D8, D10, D11, D15, D27, D28, E2, E3, E7, E10, E13, E15, E21, F2, F3, F11, G1, G2, G3, G5, G6, G7, G8, G11, G13, G14, G15, G16, H5, H6, H9 |
 
 <!-- end: assumptions -->
 
@@ -206,12 +206,12 @@ The cases that are independent of each other:
 
 | Case | Rows | Of these, only through "Core(Y) is a groupoid" |
 |---|---|---|
-| (arrow) at j = 0 | 138 | 1: G4 |
-| (arrow) at j ≥ 1 | 134 | 1: G4 |
-| (prod), no factors | 112 | 1: G4 |
-| (prod), two factors | 102 | – |
-| (effective) at ≡ | 111 | – |
-| (effective) at → | 98 | 14: A5, A15, A16, B3, B6, B11, B17, B19, B20, C4, C11, F5, F16, G4 |
+| (arrow) at j = 0 | 140 | 1: G4 |
+| (arrow) at j ≥ 1 | 136 | 1: G4 |
+| (prod), no factors | 114 | 1: G4 |
+| (prod), two factors | 104 | – |
+| (effective) at ≡ | 113 | – |
+| (effective) at → | 100 | 14: A5, A15, A16, B3, B6, B11, B17, B19, B20, C4, C11, F5, F16, G4 |
 
 <!-- end: cases -->
 
@@ -274,12 +274,12 @@ Use is not yet need. The third column names a model where the other rules hold a
 | A16 | `sketched-rows-written-out.md` §10.1 | arrow₊, prod₂, (img), (cubes), D≡, D→† | L13, L26 |
 | A17 | `literature-rows-written-out.md` §5 | arrow₊, prod₂, (img), (cubes), D≡, D→ | L33 |
 | A18 | `literature-rows-written-out.md` §5, Theorem 10 | arrow₊, prod₂, (img), (cubes), D≡, D→ | L4, L6, L12, L20, L23, L28, L46 |
-| A19 | `wanted-results-literature-compared.md` §3, §2.5 | arrow₊, prod₂, (img), (cubes), D≡, D→ | L37 |
-| A20 | `remaining-literature-rows.md` §2 | arrow₊, prod₂, (img), (cubes), D≡, D→ | L13, L37 |
-| A21 | `wanted-results-literature-compared.md` §3, §3.2 | arrow₊, prod₂, (img), (cubes), D≡, D→ | L37 |
+| A19 | `wanted-results-literature-compared.md` §3, §2.5 | arrow₊, prod₂, (img), (cubes), D≡, D→ | L36 |
+| A20 | `remaining-literature-rows.md` §2 | arrow₊, prod₂, (img), (cubes), D≡, D→ | L13, L36 |
+| A21 | `wanted-results-literature-compared.md` §3, §3.2 | arrow₊, prod₂, (img), (cubes), D≡, D→ | L36 |
 | A22 | `wanted-results.md` §3 | arrow₊ | L3 |
 | A23 | `directed-classifier.md` §0 | arrow₊, prod₂, (img), (cubes), D≡, D→ | L27, L32 |
-| A24 | `sketched-rows-written-out.md` §19 | arrow₊, prod₂, (img), (cubes), D≡, D→ | L13, L27, L32, L37 |
+| A24 | `sketched-rows-written-out.md` §19 | arrow₊, prod₂, (img), (cubes), D≡, D→ | L13, L27, L32, L36 |
 | B1 | `wanted-results.md` §3 | coherence only | – |
 | B2 | sheet §11 | arrow₊ | L5 |
 | B3 | `wanted-results.md` §3 | arrow₊, prod₂, (cubes), D≡, D→† | L7, L58 |
@@ -315,21 +315,23 @@ Use is not yet need. The third column names a model where the other rules hold a
 | C3 | `wanted-results.md` §3 | coherence only | – |
 | C4 | `wanted-results.md` §3 | arrow₊, prod₂, (cubes), D≡, D→† | L10 |
 | C5 | `wanted-results.md` §3 | arrow₊ | L5 |
+| C6 | `strictification-without-a-universe.md` §2 | arrow₊, prod₂, (img), (cubes), D≡, D→ | L21, L36 |
 | C7 | `cocart-as-comma-algebras.md` | arrow₊ | L3, L5 |
 | C8 | `wanted-results.md` §3 | arrow₊, prod₂, (img), (cubes), D≡, D→ | L56 |
 | C10 | `sketched-rows-written-out.md` §17.4 | arrow₊, prod₂, (img), (cubes), D≡, D→ | L19, L34 |
-| C11 | `sketched-rows-written-out.md` §6.3 | arrow₊, prod₂, (img), (cubes), D≡, D→† | L26, L36 |
-| C12 | `sketched-rows-written-out.md` §14.2 | arrow₊, prod₂ | L2, L36 |
+| C11 | `sketched-rows-written-out.md` §6.3 | arrow₊, prod₂, (img), (cubes), D≡, D→† | L26, L37 |
+| C12 | `sketched-rows-written-out.md` §14.2 | arrow₊, prod₂ | L2, L37 |
 | C13 | `sketched-rows-written-out.md` §14.1 | arrow₊ | L23, L40 |
 | C14 | `sketched-rows-written-out.md` §6.2 | arrow₊, prod₂, (img), (cubes), D≡, D→ | L5, L16, L31 |
 | C16 | `sketched-rows-written-out.md` §16.2 | arrow₊ | L7, L23 |
+| C17 | `strictification-without-a-universe.md` §3 | arrow₊, prod₂, (img), (cubes), D≡, D→ | L21, L36 |
 | C20 | `sketched-rows-written-out.md` §17.3 | arrow₊, prod₂, (img), (cubes), D≡, D→ | L23, L24, L50, L51 |
 | C21 | `objects-from-homs.md` §2.3 | arrow₊, prod₂, (img), (cubes), D≡, D→ | L24 |
 | C22 | `objects-from-homs.md` §2.2 | arrow₊, prod₂, (img), (cubes), D≡, D→ | L24 |
-| C23 | `sketched-rows-written-out.md` §16.1 | arrow₊, prod₂, (img), (cubes), D≡, D→ | L34, L37 |
-| D1 | `literature-rows-written-out.md` §3 | arrow₊, prod₂ | L36 |
-| D2 | `literature-rows-written-out.md` §3; `remaining-literature-rows.md` §3 | arrow₊, prod₂, (img), (cubes), D≡, D→ | L36, L43 |
-| D3 | `literature-rows-written-out.md` §3; `joined-cells-and-orientals.md` §§4, 4a | arrow₊, prod₂, (img), (cubes), D≡, D→ | L36, L43 |
+| C23 | `sketched-rows-written-out.md` §16.1 | arrow₊, prod₂, (img), (cubes), D≡, D→ | L34, L36 |
+| D1 | `literature-rows-written-out.md` §3 | arrow₊, prod₂ | L37 |
+| D2 | `literature-rows-written-out.md` §3; `remaining-literature-rows.md` §3 | arrow₊, prod₂, (img), (cubes), D≡, D→ | L37, L43 |
+| D3 | `literature-rows-written-out.md` §3; `joined-cells-and-orientals.md` §§4, 4a | arrow₊, prod₂, (img), (cubes), D≡, D→ | L37, L43 |
 | D4 | `wanted-results.md` §3 | first, last, arrow₀ | – |
 | D5 | `filtered-colimits-finality-lax-adjoints.md` §2; `remaining-literature-rows.md` §4 | arrow₊, prod₂, (img), (cubes), D≡, D→ | L5, L12, L19, L20 |
 | D6 | `wanted-results.md` §3 | arrow₊, prod₂, (img), (cubes), D≡, D→ | L20, L56 |
@@ -343,7 +345,7 @@ Use is not yet need. The third column names a model where the other rules hold a
 | D15 | `wanted-results.md` §3 | arrow₊ | L5 |
 | D16 | `sketched-rows-written-out.md` §17.1 | arrow₊, prod₂, (img), (cubes), D≡, D→ | L2, L32, L55 |
 | D17 | `wanted-results.md` §3 | arrow₊, prod₂, (img), (cubes), D≡, D→ | L26, L44 |
-| D18 | `wanted-results-literature-compared.md` §3, §2.2 | arrow₊, prod₂, (img), (cubes), D≡, D→ | L35, L36, L46 |
+| D18 | `wanted-results-literature-compared.md` §3, §2.2 | arrow₊, prod₂, (img), (cubes), D≡, D→ | L35, L37, L46 |
 | D20 | `wanted-results-literature-compared.md` §3 | arrow₊, prod₂, (img), (cubes), D≡, D→ | L21 |
 | D21 | `joined-cells-and-orientals.md` §§2, 3 | arrow₊, prod₂, (img), (cubes), D≡, D→ | L27, L43 |
 | D22 | `literature-rows-written-out.md` §1 | arrow₊, D≡ | L38 |
@@ -365,7 +367,7 @@ Use is not yet need. The third column names a model where the other rules hold a
 | E6 | `remaining-literature-rows.md` §6 | arrow₊, prod₂, (img), (cubes), D≡, D→ | L19, L24, L48 |
 | E7 | `wanted-results-literature-compared.md` §3 | first, last | – |
 | E8 | `sketched-rows-written-out.md` §5 | arrow₊, prod₂, (img), (cubes), D≡, D→ | L18, L23, L32, L34 |
-| E9 | `sketched-rows-written-out.md` §18.2 | arrow₊, prod₂, (img), (cubes), D≡, D→ | L37, L40 |
+| E9 | `sketched-rows-written-out.md` §18.2 | arrow₊, prod₂, (img), (cubes), D≡, D→ | L36, L40 |
 | E10 | `wanted-results-literature-compared.md` §3 | first | – |
 | E11 | `filtered-colimits-finality-lax-adjoints.md` §5 | arrow₊, prod₂, (img), (cubes), D≡, D→ | L23, L40, L46 |
 | E12 | `wanted-results-literature-compared.md` §3; `remaining-literature-rows.md` §7 | arrow₊, prod₂, (img), (cubes), D≡, D→ | L18, L19 |
@@ -375,9 +377,9 @@ Use is not yet need. The third column names a model where the other rules hold a
 | E16 | `remaining-literature-rows.md` §7; `last-literature-rows.md` §5 | arrow₊, prod₂, (img), (cubes), D≡, D→ | L5, L20, L24, L31 |
 | E17 | `sketched-rows-written-out.md` §18.3 | arrow₊, prod₂, (img), (cubes), D≡, D→ | L5, L16, L18, L19 |
 | E18 | `remaining-literature-rows.md` §7; `last-literature-rows.md` §2 | arrow₊, prod₂, (img), (cubes), D≡, D→ | L5, L18, L19, L27, L43 |
-| E20 | `sketched-rows-written-out.md` §18.4 | arrow₊, prod₂, (img), (cubes), D≡, D→ | L5, L19, L26, L31, L37, L47 |
+| E20 | `sketched-rows-written-out.md` §18.4 | arrow₊, prod₂, (img), (cubes), D≡, D→ | L5, L19, L26, L31, L36, L47 |
 | E21 | `sketched-rows-written-out.md` §14.4 | (eqv), first, last, arrow₀ | L7 |
-| E22 | `tannaka-reconstruction.md` | arrow₊, prod₂, (img), (cubes), D≡, D→ | L10, L29, L37 |
+| E22 | `tannaka-reconstruction.md` | arrow₊, prod₂, (img), (cubes), D≡, D→ | L10, L29, L36 |
 | F1 | `wanted-results.md` §3 | arrow₊, D≡ | L29 |
 | F2 | `wanted-results.md` §3 | coherence only | – |
 | F3 | `wanted-results.md` §3 | arrow₊ | L30 |
@@ -420,7 +422,7 @@ Use is not yet need. The third column names a model where the other rules hold a
 | H6 | `wanted-results-literature-compared.md` §3 | last | – |
 | H7 | `sketched-rows-written-out.md` §15.5 | arrow₊, prod₂, (img), (cubes), D≡, D→ | L5, L18, L19 |
 | H9 | `sketched-rows-written-out.md` §15.4 | last | – |
-| H10 | `sketched-rows-written-out.md` §15.6 | arrow₊, prod₂, (img), (cubes), D≡, D→ | L29, L37 |
+| H10 | `sketched-rows-written-out.md` §15.6 | arrow₊, prod₂, (img), (cubes), D≡, D→ | L29, L36 |
 
 <!-- end: rows -->
 

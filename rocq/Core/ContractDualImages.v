@@ -183,8 +183,11 @@ Proof.
   destruct b as [| |k ix s]; try discriminate. cbn [is_pattern]. intros pat. apply andb_true_iff in pat as [k1 s1]. apply (eqb_sound K same (same_name_sound K T)) in s1.
   change (is_plain cell same k && mixed_sub s = true). rewrite k1, s1. apply (ContractShapes.mixed_ids cell T).
 Qed.
-(* D of the contraction of Δ: Δ has every gap the first or the last (ContractDual.v, dual_sphere) *)
-Theorem via_image_w co ix r : low_ctx (arity_of ix) = true \/ (forall t, width K T t <= 1) -> coh_rows cell same (via_name co) ix = Some r -> negb strict || wm_tm cell same strict (via_pattern ix) = true -> ok_all K T (given r) -> ok_all K T (map (map_premise dual) (given r)) ->
+(* The cells of Δ that the second form contracts have their types in the first and
+   last gaps: D reads refl at them through the sphere (ContractDual.v, dual_sphere) *)
+Definition via_low (ix : Data K) : Prop := match ix with d_ctx D ls _ => low_at (marked ls) D | _ => True end.
+(* D of the contraction of Δ *)
+Theorem via_image_w co ix r : via_low ix \/ (forall t, width K T t <= 1) -> coh_rows cell same (via_name co) ix = Some r -> negb strict || wm_tm cell same strict (via_pattern ix) = true -> ok_all K T (given r) -> ok_all K T (map (map_premise dual) (given r)) ->
   (dual_image cell T name_of terms (cell (via_name co)) ix (D_data ix) = Some (len (arity r), via_dual cell co ix (D_data ix))) * ok_tm (D_ctx (arity r)) (via_dual cell co ix (D_data ix)) (D_ty (result r)).
 Proof.
   intros low found hb all all'.
@@ -202,7 +205,7 @@ Proof.
     inversion all' as [|? ? _ b2]; subst. inversion b2 as [|? ? q1 b3]; subst. inversion b3 as [|? ? q2 b4]; subst. inversion b4 as [|? ? q3 b5]; subst. inversion b5 as [|? ? q4 _]; subst. inversion q1; subst. inversion q2; subst. inversion q3; subst. inversion q4; subst. repeat split; assumption. }
   destruct parts_ as [[[[[[[[[[[wD' tA'] wG'] dk] dk'] dq'] wP'] db'] db] tA] wG] dq].
   assert (wD : ok_ctx D) by (unfold given in all; rewrite pr in all; inversion all as [|? ? _ a2]; subst; inversion a2 as [|? ? p1 _]; subst; inversion p1; assumption).
-  pose proof (contraction_dual cell T name_refl sides name_of name_of_cell terms solid_terms _ D G0 k l (low_entries D ltac:(destruct low as [l0|n]; [exact l0|exact (ctx_low T n D wD)])) c (typed_all_fine T sides _ _ _ dk)) as c'.
+  pose proof (contraction_dual cell T name_refl sides name_of name_of_cell terms solid_terms _ D G0 k l ltac:(destruct low as [l0|n]; [exact l0|exact (low_ctx_at _ D (ctx_low T n D wD))]) c (typed_all_fine T sides _ _ _ dk)) as c'.
   assert (wb : wm_tm cell same strict b = true) by (destruct strict; [exact hb|rewrite (proj1 (proj2 (wm_lax cell same false eq_refl))); now apply (pattern_mixed P)]).
   assert (lA : last_gaps A = true) by (rewrite <- (last_subst A k), t2, last_subst; exact (pattern_last P b B db pat wb)).
   destruct (pattern_form P b B db pat wb) as [ixb [s eb]]. rewrite eb in db'.

@@ -1,6 +1,6 @@
 # The Gray tensor has one coherent structure
 
-*2026-12-27, ledger S139 (P-3). Thread "Check the universe's lax structure". Argument level, **unread**. It came out of the reading in `reviews/directed-universe-lax-structure-reading-2026-12-27.md`. It combines two arguments of the researchers: the induction of `conjectures/outbox/directed-universe-currying.md` and the cube calculation of `conjectures/outbox/directed-universe-rigidity.md`, §§1–3. The combination is new.*
+*2026-12-27, ledger S139 (P-3). Thread "Check the universe's lax structure". Argument level, **read, holds** (`reviews/gray-tensor-is-rigid-check-2026-12-27.md`). It came out of the reading in `reviews/directed-universe-lax-structure-reading-2026-12-27.md`. It combines two arguments of the researchers: the induction of `conjectures/outbox/directed-universe-currying.md` and the cube calculation of `conjectures/outbox/directed-universe-rigidity.md`, §§1–3. The combination is new.*
 
 ## 0. Outcome
 
@@ -52,7 +52,7 @@ Let α : T_r → T_r. By rigidity §§1–3 its component at a tuple of cubes of
 
 *Proof of Corollary 1. Existence.* This is the Proposition of `conjectures/outbox/directed-universe-oriented.md` §4, whose second check is Theorem R. For α : [m] → [n] let B_α : Vⁿ → Vᵐ be the block functor. The blocks note gives equivalences B_id ≃ 1 and B_β B_α ≃ B_{αβ}, merely. The space of self-equivalences of B_α is a product of those of the T_r of its blocks, so it is contractible. In Δᵒᵖ × Cat take the objects ([n], Vⁿ), and over α the component of B_α. By Theorem A of `objects-from-homs.md` these are the arrows of a category 𝓛. The projection 𝓛 → Δᵒᵖ is fully faithful and hits every object, so it is an equivalence. Its inverse followed by the projection to Cat is the structure M.
 
-*Uniqueness.* Let M′ → Δᵒᵖ be any cocartesian fibration with M′₁ ≃ V and invertible Segal maps, with binary transport merely equivalent to ⊗. Its unit e has e ≃ e ⊗ 1 ≃ 1. Every transport is made from projections, binary tensors and units, so it is merely a B_α. So M′, with its identifications M′_n ≃ Vⁿ, is a section of 𝓛 → Δᵒᵖ, and the space of sections is contractible. ∎
+*Uniqueness.* Let M′ → Δᵒᵖ be any cocartesian fibration with M′₁ ≃ V and invertible Segal maps, with binary transport merely equivalent to ⊗. Its unit e has e ≃ e ⊗ 1 ≃ 1. Every transport is made from projections, binary tensors and units, so it is merely a B_α. So M′, with its identifications M′_n ≃ Vⁿ, is a section of 𝓛 → Δᵒᵖ, and the space of sections is contractible. The identifications are no extra choice: once M′₁ ≃ V is fixed, two choices at n differ by a self-equivalence of Vⁿ that commutes with the projections, merely, and the component of the identity among these is contractible, by Theorem R at r = 1. ∎
 
 **Consequences for the outbox notes.**
 1. *The three constructions of the coefficient agree:* by currying, by operators on tests, and by rigidity.
@@ -72,8 +72,6 @@ Currying §5 lists the closure needed for one family: the point, I, ⊗, both re
 
 Regularity of κ is not used. A universe needs it, for totals over a small base. So **the coherent lax structure does not need an inaccessible cardinal**. In the axiom for a universe, only closure under totals has that strength.
 
-## 6. To be read
+## 6. Reading
 
-1. Lemma 1, the step d + 1, and the use of (1) for the enlarged family.
-2. Lemma 2, the identification of E_{Q_c} φ♯.
-3. Corollary 1, uniqueness: that M′ is a section of 𝓛.
+`reviews/gray-tensor-is-rigid-check-2026-12-27.md`. It checks Lemmas 1 and 2, Theorem R, Corollary 1 and §5.

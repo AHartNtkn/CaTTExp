@@ -48,6 +48,25 @@ struct LamcParts {
 impl Checker {
     /// the targets A_j of a discrete cone, or None
     pub(crate) fn cone_legs(&self, b: BrepId) -> Option<Vec<TmId>> {
+        let legs = self.cone_legs_raw(b)?;
+        // review A-2 (slice 2): a leg's target is over Γ
+        if legs.iter().any(|&a| self.bvar_free_ro(a)) {
+            return None;
+        }
+        Some(legs)
+    }
+
+    /// does t mention a bound variable of the enclosing signature, through
+    /// coherence and multimap arguments (read-only, for review A-2)
+    pub(crate) fn bvar_free_ro(&self, t: TmId) -> bool {
+        match self.st.tmd(t) {
+            Tm::BVar(..) => true,
+            Tm::Coh(_, a) | Tm::MM(_, a) => a.iter().any(|&x| self.bvar_free_ro(x)),
+            _ => false,
+        }
+    }
+
+    fn cone_legs_raw(&self, b: BrepId) -> Option<Vec<TmId>> {
         let Brep::Sig(true, es) = self.st.breps.get(b) else { return None };
         if es.is_empty() || es[0].ty != self.st.star {
             return None;
@@ -72,6 +91,48 @@ impl Checker {
         for &t in th {
             let ty = self.st.arr(star, wt, t);
             ses.push(Entry { ty: self.st.close_ty(ty, &[wv]), marks: Marks::default() });
+        }
+        let b = self.st.breps.intern(Brep::Sig(true, ses));
+        let mut nm = vec!["W".to_string()];
+        nm.extend(names.iter().cloned());
+        self.st.brep_names.entry(b).or_insert(nm);
+        let al = self.st.sig_alias.entry(b).or_default();
+        if !al.iter().any(|a| a == names) {
+            al.push(names.to_vec());
+        }
+        self.check_brep(b)?;
+        self.sig_table(b)?;
+        Ok(b)
+    }
+
+    /// the cone of a diagram with objects and lax arrows (slice 2):
+    /// Last{ (W : *) (a_v : W -> A_v) … (r_f : a_y -> comp(a_x, θ_f)) … },
+    /// an arrow f : x → y of the diagram giving the cell entry r_f, in the
+    /// direction of the old former's components and legs
+    pub(crate) fn cone_brep_arrows(&mut self, es: &[Entry], th: &[TmId], names: &[String]) -> R<BrepId> {
+        let star = self.st.star;
+        let wv = self.st.fresh_var("W", star, Marks::default());
+        let wt = self.st.var(wv);
+        let mut vs = vec![wv];
+        let mut ses = vec![Entry { ty: star, marks: Marks::default() }];
+        for (i, e) in es.iter().enumerate() {
+            let ty = if e.ty == star {
+                self.st.arr(star, wt, th[i])
+            } else {
+                let Ty::Arr(a0, x, y) = self.st.tyd(e.ty).clone() else { return Err("cone: an entry of the diagram that is neither an object nor an arrow".into()) };
+                if a0 != star {
+                    return Err("cone: 2-cells of the diagram are slice 4".into());
+                }
+                let (xi, yi) = (self.lvl_idx(x)? as usize, self.lvl_idx(y)? as usize);
+                let ax = self.st.var(vs[xi + 1]);
+                let ay = self.st.var(vs[yi + 1]);
+                let r = self.comp(ax, th[i])?;
+                let base = self.st.arr(star, wt, th[yi]);
+                self.st.arr(base, ay, r)
+            };
+            let v = self.st.fresh_var(&names[i], ty, Marks::default());
+            ses.push(Entry { ty: self.st.close_ty(ty, &vs), marks: Marks::default() });
+            vs.push(v);
         }
         let b = self.st.breps.intern(Brep::Sig(true, ses));
         let mut nm = vec!["W".to_string()];
@@ -126,7 +187,11 @@ impl Checker {
         if !last || es.is_empty() || es[0].ty != star {
             return Err("a cone: a last signature whose first entry is its carrier".into());
         }
+        let arrows = self.is_arrow_cone(b);
         for e in &es[1..] {
+            if arrows && matches!(self.st.tyd(e.ty), Ty::Arr(a0, _, _) if *a0 != star) {
+                continue;
+            }
             let Some((ins, out)) = self.op_parts(e.ty) else {
                 return Err("a cone with entries other than legs W → A (arrows of the diagram: not in this slice)".into());
             };
@@ -274,6 +339,9 @@ impl Checker {
 
     /// η : [h ; υ⃗]_W ≡ h
     pub(crate) fn cone_eta_eq(&mut self, b: BrepId, h: TmId) -> R<TmId> {
+        if self.is_arrow_cone(b) {
+            return self.ac_eta_eq(b, h);
+        }
         let n = self.cone_check(b)?;
         let (_, ups) = self.cone_lifts(b, &[], n);
         let ht = self.infer(h)?;

@@ -11,7 +11,7 @@
 - **The bookkeeping can be cut down** (§1). Two changes of base are enough, z : ⊤ → S and S → ⊤, in place of all maps R → S and their composites.
 - **A consequence outside the universe:** claim (1) for terms says that (G-abs) is admissible for visible terms (§5).
 
-"Check canonicity of the closure rule" read §2 and found a gap, W-1: the labels of a diagram have to vary too ([its §5](mere-closure-canonicity-check-2026-12-27.md)). §2 below is the repaired text. It differs from the repair proposed there in one point, explained at its end. That part, "The labels", again has one author.
+"Check canonicity of the closure rule" read §2 and found a gap, W-1: the labels of a diagram have to vary too ([its §5](mere-closure-canonicity-check-2026-12-27.md)). §2 below is the repaired text. It differs from the repair proposed there in one point, explained at its end. That thread read the new version too ([its second note, §6](universe-as-last-family-canonicity-check-2026-12-27.md)): it holds after a further repair, J-1, which is written in (the structure M in step 4 of "The labels"). So every part of §2 has been read by two threads.
 
 ## 1. Which changes of base are needed
 
@@ -62,11 +62,14 @@ with its faces k at the faces of p. At a substituted term q[τ] it is k_q at the
 | B | h_v ≡ 1 | one object |
 
    At each stage the ends are pure terms of the same value over a context that contracts to a pasting context, and they use every variable. A closed loop never has to be contracted.
-4. *The two recursions agree.* A Π-structure Q with x = S is also a Λ-structure. The recursion carries a cell j_p(Q) : λ_p(Q) ≡ λ^Π_p(Q). Put λ_c(Pⁱ) := λ^Π_c(Pⁱ), with its ends moved along j_s and j_t. For j_c(Q), contract the cells on the path and use the morphism Pⁱ → Q given by the d. Both sides are natural in it, so Q = Pⁱ is enough. There ℓ is the projection of step 2, and j_c is the computation rule of the pairing.
+4. *The two recursions agree.* A Π-structure Q with x = S is also a Λ-structure. For such a Q, and a Λ-structure M with the same labels, operations and δ and with cells θ_v : σ^M_v ≡ σ^Q_v, the recursion carries a cell j_p(Q, M, θ) : λ_p(M) ≡ λ^Π_p(Q).
+   - At a vertex it is θ_v.
+   - At q[τ] it is j_q at the computed structures, with j_τ(Q, M, θ) for θ. This is literal. M is needed here: the structure computed from M has the cells λ_τ, and the one computed from Q has the cells λ^Π_τ, and these are joined by j_τ but not equal.
+   - At a coherence c, contract θ first, so that M is Q. Put λ_c(Pⁱ) := λ^Π_c(Pⁱ), with its ends moved along j_s and j_t. For j_c(Q), contract the cells on the path and use the morphism Pⁱ → Q given by the d. Both sides are natural in it, so Q = Pⁱ is enough. There ℓ is the projection of step 2, and j_c is the computation rule of the pairing.
 
 With this, r_p(E) is a term over Λ_E. The map m : F → E with ℓ on the labels is a morphism of Λ_E-structures, since F is free on its inputs and its labels are N. No condition about λ has to be checked for it. In step 4 both sides are terms over Λ_E, their sources come from F₀ and S and are fixed, and the target S ×_{L_out} E_out is a limit with carriers in its targets. So (nat) and (nat-β) apply as stated.
 
-*The comparisons ζ, q and ω at a coherence.* q is k at the diagram E with all labels ⊤, for which r_p(E) is the constant family on p[E]. For ζ, first change the base from S to ⊤ along z: the restriction of λ_p over S is λ_p over ⊤ with the diagonals δ_e(z). This is one more component of the recursion. By 1 to 4 it reduces to Π, where it is (nat) for a pure term along z : ⊤ → S on the path. What is left is k over the base ⊤, followed by q over ⊤. ω is one more identification of this kind, by step 4.
+*The comparisons ζ, q and ω at a coherence.* q is k at the diagram E with all labels ⊤, for which r_p(E) is the constant family on p[E]. For ζ, first change the base from S to ⊤ along z: the restriction of λ_p over S is λ_p over ⊤ with the diagonals δ_e(z). This is one more component of the recursion. Like j, it is stated for two structures whose cells σ are joined by cells θ. By 1 to 4 it reduces to Π, where it is (nat) for a pure term along z : ⊤ → S on the path. What is left is k over the base ⊤, followed by q over ⊤. ω is one more identification of this kind, by step 4.
 
 *Why the λ_p are not entries.* W-1 as first written puts the λ_p into the signature as cells, and shows that the map of labels preserves them when the labels are products. But step 4 uses k_s(E, δ\*E, 1) for the **generic** structure of the signature, and k_s is made in step 3 from the map m : F → E. For a generic λ_p nothing says that m preserves it, since λ_p could be changed by a loop of L_out. As terms over the σ_v the λ_p are preserved by (nat).
 
@@ -132,5 +135,5 @@ One sentence could be added there: in the last row λ has to be taken above the 
 | Item | Owner |
 |---|---|
 | The verdict on P-1, with `directed-universe-raw.md` and the size induction | "Check canonicity of the closure rule" |
-| A second reading of the part "The labels" of §2, as rewritten after W-1 | "Check canonicity of the closure rule" |
+| A second reading of the part "The labels" of §2 | done, with J-1 written in |
 | Writing §§1 and 2 into the proposal | "Design a universe of ω-categories" |

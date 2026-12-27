@@ -273,6 +273,12 @@ following, which the kernel does not have (ledger E32; each is owned there):
   the old former back on, for comparison). Limits of diagrams with arrows
   are still the old former. Inv of `LamC` with invertible legs still reads
   (LAM-inv).
+- **Cones of diagrams with lax arrows** (rebuild item 4, slice 2,
+  `src/acone.rs`, vignette 78). A last signature with legs W → A_v and
+  cell entries a_y → a_x ; θ takes `pi`, `Lam`, `beta` (at vertices and
+  arrows) and `eta`, built from (lift), (nat) and (unit). `Lim{ … }` with
+  arrows is still the old former unless `KLIM_ARROWS=1`, until Λ and β on
+  cells over such cones are built.
 - **Initial models are partly the sheet's first structures** (rebuild item
   4, slice 5, `src/mufirst.rs`, vignette 76). On a `First{…}` structure,
   `rec`, `Lam`, `beta`, `eta`, `etaTri`, `cone` and `LamC` are notation

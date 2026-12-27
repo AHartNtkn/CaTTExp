@@ -121,8 +121,22 @@ An operation's source may now be a discrete cone of X and fixed objects, such as
 
 β, the cone rule and `rw` in a model use these. The cone rule's structure cell at such a source is c_e : σ_e ; h → q ; τ_e, with q written as a pairing, as the old former has it. A `Mu{…}` with such sources is now on the sheet by default. Vignette 13's binary trees read no label, and label reads over the corpus go from 279 to 270.
 
-**What still reads the old initial-model formers** (Beta 55, LamC 9, Lam 5, LamCU 4, Cone 4, Pi 2 over the corpus):
-- marked Δ: `^inv` operations (vignettes 6, 10), cell entries such as l : b → b (vignettes 7, 21), and `grpd k` carriers (vignettes 16, 22);
+## Status (slice 5, step 4)
+
+Review of step 3: `notes/reviews/checker-mu-first-step3-check-2026-12-27.md` (no findings).
+
+Cell entries are on the sheet when they run between points with fixed sources, such as the loop l : b → b of vignette 7 or a : s → t of the walking arrow. Three pieces are built, all from (nat), (unit) and coherence heads:
+
+| Piece | Built as |
+|---|---|
+| `betaC(N; σ; W; l)` : (υ_l ▹ [σ]) ; β_v → β_u ; σ_l | (nat) of the lift at C′ := Nat⟨k⟩(υ_l) ≡ conj(k′_u, υ_l ▹ k_X, k′_v), with its base NatB_l, one head that writes a cell as conj(m(u)⁻¹, c ▹ 1, m(v)⁻¹), one from det_i's own C′, and a congruence of conj; then a head that turns X : conj(e, w, e′) ≡ m into w ; e′ ≡ e ; m |
+| the cone's component at a cell entry | the same C′ for the morphism k, the points' cancellation k′_i ≡ r_i (one head), a head H6 that carries β at the points and betaC of σ, and a head that uses the user's d_l : (σ_l ▹ h) ; c_v → c_u ; τ_l with its ≡ and the point's D_u : abs(ce_u) ≡ c_u |
+| `rw` inside a model with cell entries | the old `rec_cone` path (S75(e′), S75(e″)), now over either representation: its structure cells are the same, and the cone at the end is `mf_cone` |
+
+A `Mu{…}` with such cell entries is a first structure by default, and model arguments of `rec`, `beta` and `betaC` close gaps to Δ's entry types as before (vignette 44). Vignette 77 checks β on cells, the cone at one and at two cell entries, between arbitrary models, `rw` at a cell entry and at a point under one, and four controls. Label reads over the corpus go from 270 to 265 (vignettes 7 and 21's D1 and S read none).
+
+**What still reads the old initial-model formers** (after step 3):
+- marked Δ: `^inv` operations and `^inv` cell entries (vignettes 6, 7's S¹, 10), and `grpd k` carriers (vignettes 16, 22); cell entries between unmarked points are built in step 4;
 - operations whose source is a limit with arrows, a tensor, a cotensor or a colimit of X (vignettes 13's T2, 22, 24; the rest of review N-1), and multimap entries (vignette 25);
 - `betaC`, `LamCU` and `betaCU` over an initial model (vignette 9).
 BetaCL (32) and the Beta reads of vignettes 4 and 39–41 belong to limits with arrows (slice 2).

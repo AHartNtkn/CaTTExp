@@ -279,10 +279,10 @@ following, which the kernel does not have (ledger E32; each is owned there):
   for (lift), (unit) and (nat) terms; β is built by recursion on the body,
   and `match`, `fam`, DESC₀, hole filling and `rw` work there. A `Mu{…}`
   with one carrier and unmarked operations S → X (S X, a fixed object or a
-  discrete cone of these) is
-  elaborated as such a structure (`KMU_LEGACY` turns the old former back
-  on). Marked Δ, cell entries, sources built from X and multimap entries
-  are still the old former.
+  discrete cone of these), and unmarked cell entries between points with
+  fixed sources, is elaborated as such a structure (`betaC` at a cell entry
+  too; vignette 77; `KMU_LEGACY` turns the old former back on). Marked Δ,
+  other sources built from X and multimap entries are still the old former.
 - **A coherence head's `trunc n` parameter.** At each use the checker builds
   the filler term and checks its type, but the head's substitution does not
   keep it: the stored term has the object only.

@@ -1,6 +1,6 @@
 # A universe rule without a finite list and without "closed under formation"
 
-*2026-12-27, S139. Thread "Check whether finitely many operations suffice", at the coordinator's request. Argument level, being read by "Check kernel derivations and decidability". It uses `conjectures/outbox/directed-universe-closure.md`, `-mere-closure.md` and `-last-gluing.md`, and the check `reviews/directed-universe-sheaf-model-check-2026-12-27.md`, called [SM].*
+*2026-12-27, S139. Thread "Check whether finitely many operations suffice", at the coordinator's request. Argument level. §§1–6 are **read, and the rule holds** (`reviews/universe-by-small-places-check-2026-12-27.md`); §§7 and 8 are being read by the same thread, "Check kernel derivations and decidability". The design taken forward is `universe-as-last-family.md`, called [L], which has the same condition in a better form. §7 also proves its rules sound in open contexts. This note uses `conjectures/outbox/directed-universe-closure.md`, `-mere-closure.md` and `-last-gluing.md`, and the check `reviews/directed-universe-sheaf-model-check-2026-12-27.md`, called [SM].*
 
 ## 0. Outcome
 
@@ -62,6 +62,10 @@ For a family T → P over a groupoid P let **Code_P(T)** be the groupoid of a po
 - *Dependent totals.* P is the core of the object of a k with a map F_k → U. The fibre is small by the second clause.
 - *The proposition P′ of the sheaf model.* P = ⊤. The fixed places of its signature are D′, E′ and 1, which are small. So it has a code.
 
+*Two points from the reading.*
+- The rule declares a universe. It is not the closure of a given family, such as the finite sets over ℕ, because at P = K it makes F univalent.
+- The second clause of "small" can be stated without U: a small object B, a family q : A → B with the inverse of Code_{Core B}(q) → Core B, and an identification X ≡ A. The map c is then the one that q has by `directed-classifier.md`. This is the better statement, since U stays a construction.
+
 ## 3. Relation to the researchers' rules
 
 > **Proposition 1.** For a given K and F, (small) is equivalent to the rule of unique classification of `directed-universe-closure.md` ("The proposed sheet").
@@ -111,7 +115,7 @@ So the two have the same models and strength for the universe itself. What (smal
 |---|---|---|
 | family | any F, membership *merely*, codes in the completion | univalent F, unique codes |
 | totals | a second rule | the second clause of "small", so one rule |
-| context | any | closed |
+| context | any | any (§7) |
 | parameter P | none | in the statement |
 
 - *The first row* is a choice of presentation, by Proposition 2.
@@ -143,7 +147,28 @@ Let (small) be stated over any Γ, with K and F closed constants. This is its ro
 - (nat) is sound with (small) in open contexts, by the same corollary as for the other rules.
 - The premise is what makes this work. Without small objects at the fixed places, step 1 fails: with W → W′ in place of a constant, the fibre moves along an arrow and its code cannot.
 - *Inputs:* H2(b), as for every row, and the size lemma in C.
-- *Canonicity* is a separate matter. The gluing calculation of `directed-universe-closure.md` already works at an arbitrary environment over x, but it is written for closed heads.
+- *Canonicity* is a separate matter. It needs the row in the diagrams of the syntax too, not only in C. There, step 1 gives an equivalence at a generic point x, and one has to pass to all of P. PR 4120 (thread "Check canonicity of the closure rule") derives this passage from the rule itself.
+
+### 7.1 The rules (lift) and (unit) of [L]
+
+Here B is any object and F a family over it. Both may contain carriers of a signature, so in an environment of shape J both are diagrams that vary along J. U and El are constant. The premise is S small and e : S ≡ F_b at a generic b.
+
+> **Proposition.** In 𝒱^{(J)} the pairs (h : B → U, k : h\*El ≡ F) form a contractible space, and restriction to faces and projections preserves it. So (lift), (unit) and (unit-β) are sound in every context.
+
+*Proof.*
+1. *Fibres.* Let b be a point of B_j. On j/J it is a point ⊤ → B, so the premise applies. S is constant on j/J, by induction on "small": El_a because a is a map between constant diagrams, a formation by the Lemma, F\*El because its base is constant by induction. So for j → j′ the map from the fibre of F_j at b to the fibre of F_{j′} at the image of b is an equivalence.
+2. *Squares.* F is a family in 𝒱^{(J)}, so the transition F_j → F_{j′} preserves lifts. So F_j → B_j ×_{B_{j′}} F_{j′} is a map of families over B_j, and by 1 it is an equivalence on fibres. So it is an equivalence, and the square is a pullback.
+3. *Classification.* At a vertex, F_j has small fibres, so the space Sol_j of pairs over B_j is contractible. By 2 a pair over B_{j′} restricts to one over B_j. A map from B to the constant diagram U is a compatible family of maps B_j → U, and k is a compatible family of the k_j. So the space of pairs is the limit of the Sol_j over Jᵒᵖ, and it is contractible.
+4. *Faces.* An end face of J restricts the limit to a part of J, and both spaces are contractible. This is (S-contr), and (unit) with (unit-β) is the package of the other (unit) rows of S.3, over this contractible base. ∎
+
+*What it asks of F.*
+- F is a **family** over B and not only a map with small fibres. Step 2 uses it, and "many parallel arrows" is the counterexample without it.
+- The fibre at b is small **by the expression S, at a generic b**. This is evaluated at points of every B_j, so evidence at closed points would not do.
+- Nothing else. F and B need not be closed, B need not be a groupoid, and neither has to be constant along J.
+
+*Example.* In a signature with a carrier X and an entry d : X → U, take B := X and F := d\*El. The fibre at b is El_{d(b)}, which is small, and [F] ≡ d. Along X → X′ over U the codes agree by step 3. *Refused:* over B := ⊤ the family X → ⊤, and over B := X × X the cells x ≡ x′, since X stands in a place.
+
+*Inputs:* H2(b), the size lemma, and the classification of small families in C.
 
 ## 8. Can the parameter P be dropped?
 
@@ -168,14 +193,18 @@ Conversely `directed-universe-local-descent.md` §3 derives (GM) for closed maps
 
 **Verdict.** Keep P. The alternative is a second rule of a kind that the sheet has removed. P has a plain reading: closure has to hold for families of small objects and not only for one at a time.
 
+*A second model.* "Check canonicity of the closure rule" found a model of the same kind independently, with one more component at one stage (PR 4120, §2). It also derives (GM), there called (mono-point), from the generic premise of the universe rule in any context.
+
+*The rule of [L].* It has no P. But its (lift) goes from a generic b of B to a map B → U, so B is in the place of P and the step is part of the rule. The model above refutes any version of (lift) that gives only a code at each b. So the generic premise of (lift) is not a detail that an admissibility argument could remove.
+
 This also settles the difference with the two open rules (§6): as stated, without P, they do not give the map C² → C.
 
 ## 9. Open
 
 | Item | Owner |
 |---|---|
-| A reading of this note, §§3, 4, 7 and 8 | "Check kernel derivations and decidability" |
-| A reading of "Canonicity for the revised rule" in `directed-universe-closure.md`, now the main input for canonicity | "Check canonicity of the closure rule" |
-| Canonicity of (small) in open contexts | "Check canonicity of the closure rule", with the row above |
-| Whether to put (small) in place of mere closure as the baseline | "Design a universe of ω-categories" |
+| A reading of §§7 and 8 | "Check kernel derivations and decidability" |
+| Canonicity of [L], closed and then open instances, with the row in the diagrams of the syntax | "Design a universe of ω-categories"; reader "Check canonicity of the closure rule" |
 | The finite basis question (P-8) | this thread. It no longer blocks a design: it matters only if leastness is wanted |
+
+*Closed:* "Canonicity for the revised rule" of `directed-universe-closure.md` was read by "Check canonicity of the closure rule", and it holds relative to S107 and the size proof. Whether (small) should be the baseline is settled: [L] is.

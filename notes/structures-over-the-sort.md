@@ -85,6 +85,21 @@ Grp  :=  ∀( W;  G : W → U;   m : (G ; El) ×_W (G ; El) → El  over G;   e 
 ```
 A map B → Grp is a family of small groups over B. For any signature there is the object of its small structures, in the same way. For directed arrows, one says by an inverse whether they are strict or lax homomorphisms.
 
+**The tests T1–T12** (`conjectures/outbox/directed-universe.md` §3). The proofs in `conjectures/outbox/directed-universe-tests.md` use classification and closure only. Classification is item 4 of the outcome of `directed-classifier.md`. So what is left is to say which entries each test needs.
+
+| Test | Entries, beside "full in ⋆" |
+|---|---|
+| T1 classification, T2 homs, T11 descent for small families | none |
+| T3 the next universe; the full part of the sets, of the n-categories | `u`, `up`; none |
+| T4 Yoneda | none. The homs of C have to be in U |
+| T5, T6 Kan extensions, adjoint functors | the list of `kan-extensions-with-a-universe.md` §7, Theorem 9 |
+| T7, T12 groups, rings, statements about all of them | products. Free groups: the first structure in question, truncated |
+| T8 T(n+1) ≡ Fun(T(n), T(n)) | `fun`. Without a universe, see above |
+| T9 truth values | ⊤, ∅, products, truncated sums, `sum` |
+| T10 the object of all copies of F | `F : ⊤ → X` only |
+
+T10 shows what is gained: "all copies of F" is the first full part of ⋆ that contains F.
+
 **Refused.**
 - *An entry for every object,* c : (A : ⋆) → X over A. Here ⋆ would be a source. It has no first structure: maps to two points separate any A from the rest.
 - *A code for U in U.* U is not in scope in its own signature.
@@ -105,6 +120,16 @@ So **a first structure over ⋆ is a first structure over an object V, and V dro
 *Along diagrams of shape J,* for (nat), V is constant. That a fixed family is a map to the constant V is Proposition 3 of `universe-as-last-family-canonicity.md` §2. The case where the objects over Γ in w vary themselves along J is not written.
 
 *Strength.* It depends on the entries. Img(F) needs nothing new. With `sum` and `fun` one gets an inaccessible cardinal, as for every universe of this kind. In type theory the general scheme is induction–recursion (Dybjer and Setzer). There, w may be any function, and this needs a Mahlo cardinal. Here w is built by the formers of the kernel, so one inaccessible above the data is enough.
+
+### Canonicity, in outline
+
+Let X_s, El_s be the syntactic part of a first structure over ⋆, and D := G El_s, a family over G X_s with classifier d. A glued structure over this syntactic part is an object X_c over G X_s with a small family L and a map L → D over it. That is the same as a map from X_c to
+```
+M  :=  G X_s ×_{d, V, ev₁} Fun(I, V)
+```
+So in the gluing ⋆ is replaced by M, as it is replaced by V in C. An entry d over w becomes an entry over a map into M: its value is the glued object w, which has a small semantic part since w is fixed, over the syntactic code d_s. An arrow of M is a pair of maps with a commuting square. So "full in ⋆" becomes "full in M", because X_s is full in ⋆ in the syntax. What is left is the row for an ordinary first structure with base M, relative to X_s, and the cut of step 2. The semantic part of U is then the full part of the triples (k, L, v) that the entries generate.
+
+Naturality along J is a rule here, (nat) at ⋆ for fixed w. So its syntactic part is given, and Lemma 4 of `universe-as-last-family-canonicity.md` is not needed. *This outline is not a proof.* The row has to be written.
 
 ## 5. What it means for the assumptions
 
@@ -127,7 +152,7 @@ What stops it is one point. Cells F → G are lax: they need not preserve lifts.
 
 ## 6. What is still unattractive
 
-1. **The condition "fixed".** It is a reading of the places that §6 has, but the expression E is given at a generic point of the source. No code at a generic point is turned into a map: w is given as a family over the whole source.
+1. **The condition "fixed".** It is a reading of the places that §6 has, but the expression E is given at a generic point of the source. No code at a generic point is turned into a map: w is given as a family over the whole source. But (nat) at ⋆ says that w is preserved over the whole source, on evidence at a generic point. That is a test at generic points again, in a weaker place than before.
 2. **A universe is closed only under what is listed.** There may be no finite list that gives all first and last structures. If a construction needs one more, one adds an entry and gets a larger universe. For Kan extensions and the adjoint functor theorem the list is short (`kan-extensions-with-a-universe.md` §7).
 3. **Core in the sources of `fun` and `sum`.** Fun is contravariant in its first place, so it is defined on the core.
 4. **Descent still has its own text,** and Fib(B) its seven entries.
@@ -146,6 +171,5 @@ What stops it is one point. Cells F → G are lax: they need not preserve lifts.
 | | Owner |
 |---|---|
 | Attack on §§1–4: the condition "fixed", step 2 of the claim, and the entries of the full image over ⋆ | "Check kernel derivations and decidability" |
-| The twelve tests for the U of §3, with the entries that each one needs | "Design a universe of ω-categories" |
 | The case of §4 where objects over Γ vary along J | "Design a universe of ω-categories" |
 | Canonicity: the row for a first structure over ⋆ | "Design a universe of ω-categories", then "Check canonicity of the closure rule" reads it |

@@ -84,7 +84,7 @@ Each primitive of `spec/kernel-summary.md`, and why it stays primitive. "Content
 | `trunc n` | hub-and-spoke filler | Done (S74). |
 | (T-init), (O-pd) witness heads | HoTT proves ℕ is a set by encode–decode | Being derived (S74(b), lemma W). Owned. |
 | Colimit heads | colim as μ(Cocone) | Being removed (S37(e′)). Owned. |
-| FULL | pullback of a sub-object | No limit is a full sub-object on a property of points (spec §6.8). Comprehension on points needs a classifier or a primitive, and universes are excluded. Content given standard 5. |
+| FULL | pullback of a sub-object | No limit is a full sub-object on a property of points (spec §6.8). Comprehension on points needs a classifier or a primitive, and the kernel has no universe (S139). |
 | SUB | derivation of the core from mixed-variance formers | Open as Conjecture C (outbox prompt ready). Owned. |
 | DESC, DESC-tr | HoTT gets descent from univalence | No universes (standard 5), so descent is an axiom, as in an ∞-topos. DESC-tr's derivation from DESC + INIT is blocker 9 of `archive/simplification-blockers.md`. Owned (UFREE). |
 | A1 (I → ⊤ `inv`) | ⟦D⁰⟧ ≃ ⊤ by INIT | Not derivable: I is the unit of the multimap judgment, and "the unit is terminal" (semicartesianness) is a property of Gray's tensor, not of representable multicategories in general. Content. |

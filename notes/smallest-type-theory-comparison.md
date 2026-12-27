@@ -5,7 +5,7 @@
 ## 0. Outcome
 
 1. **It is not a smaller kernel.** By the count of §1 it makes about 37 separate assumptions and ours makes 12. It says itself that it doesn't claim minimality.
-2. **⋆ is a universe in it** (§2). The type of all small spaces can be written down, with a univalence rule. So the design as a whole is excluded by "no universes", although it meets the wording of the prompt.
+2. **⋆ is a universe in it** (§2). The type of all small spaces can be written down, with a univalence rule. So the design as a whole is excluded by "no universes", the rule at the time (a universe has been a research goal since 2026-12-23 (S139)), although it meets the wording of the prompt.
 3. **Canonicity is false for its rules as written.** I found this independently of the check, by the same example. The repair is our (nat-β).
 4. **One proof step shortens our own proofs now.** Full faithfulness tested on objects follows from (cells) and gluing over groupoids. Our proof used directed gluing, both variances and, for commas, the lax square (§3.1).
 5. **One idea looked as if it could replace both gluing rules, and it can't** (§3.2): take the object of the fibres of given families as the rule. It needs no universe, but it does not determine families over a directed cell without a further assumption, and (img) would stay as well. Working on it gave something else: **(universal) at ≡ follows from the rule for last structures** (`universality-from-last-structures.md`, read). Another thread then showed the same at → (`descent-is-effectivity.md`, read), so (universal) is no assumption at all, and neither is the sign of (effective).

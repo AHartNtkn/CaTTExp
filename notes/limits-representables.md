@@ -116,7 +116,7 @@ Source: [arXiv 2406.05425](https://arxiv.org/abs/2406.05425).
 - **Lax Grothendieck construction** (Thm 4.1.4.2): lax functors to ω correspond to left cartesian fibrations.
 - **Yoneda** (Thm 4.2.1.20): `C → Ĉ := Hom(Cᵗ, ω)` is fully faithful.
 
-Relevance: this is the semantic target, and also a warning. Loubaton's Yoneda lemma is stated with **ω, the (∞,ω)-category of (∞,ω)-categories, as a universe**. Universes are excluded from this design, so we can only have *representability* statements (maps out of a shape correspond to data), not "presheaves are a category." §5 is designed around that restriction.
+Relevance: this is the semantic target, and also a warning. Loubaton's Yoneda lemma is stated with **ω, the (∞,ω)-category of (∞,ω)-categories, as a universe**. The kernel has no universe (a universe has been a research goal since 2026-12-23 (S139)), so for now we can only have *representability* statements (maps out of a shape correspond to data), not "presheaves are a category." §5 is designed around that restriction.
 
 ### 2.3 Abellán–Haugseng–Martini [paper, abstract level]
 
@@ -433,7 +433,7 @@ Option (a) is the in-style route: a presentation is a context plus a marking, an
 |---|---|---|
 | Colimits indexed by an *object* I (sequential colimits, Kan extensions along non-shapes) | The diagram is a map `I → C`, not a context. Its universal property mentions `[I, C]`. | Left adjoint to `C → [I, C]` [→ Gray]. Or, for Cat-valued diagrams given as a fibration `E → I`, the localisation `E[cocart⁻¹]` (AHM Thm F), which is a finite pushout against the walking equivalence. |
 | Dependent eliminators (induction on N, directed J) | Need type families | Fibrations as maps plus a (co)cartesian-lift rule [→ fibrations] |
-| Yoneda for presheaves (Loubaton) | Needs ω as an object | Out of scope, since universes are excluded. Use corepresentability (§5.2) instead. |
+| Yoneda for presheaves (Loubaton) | Needs ω as an object | Not available while the kernel has no universe (S139). Use corepresentability (§5.2) instead. |
 | Density / extensionality of elements | Not implied by the existence of ⊤ | Cylinder rule `Hom(⟦Γ⟧,D)(u,v) ≃ Hom(⟦(Γ⊗D¹)^μ⟧,D)` with the cylinder cells marked [→ Gray] |
 | Infinite diagrams | Contexts are finite computads | Object-indexed (co)limits, first row |
 

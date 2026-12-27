@@ -21,7 +21,7 @@ The preservation cell is the usual one. A morphism h : σ → τ preserves an en
 ```
 El_a := a*El             for a : ⊤ → U                      is small
 U_X(Φ)                   if Φ is a signature of sheet §6 and every object over Γ in a place of Φ is small
-F*El                     for F : B → U with B small          is small
+F*El                     for F : B → U with B small          is small      (and F*El⁻ for F : B → Uᵒᵖ, see §8)
 ```
 *Place* has the meaning of sheet §6: the sources and targets of the entries, the objects beside a carrier, the base of a carrier, N and P in X.N, and the same inside nested signatures. The terms at the ends of cells are not inspected. A variable X : ⋆ is not small. U and El are not small either: their signature is not one of sheet §6, because its entry is a family. Without this condition the second clause would make U small, since no object stands in a place of its signature. An opaque definition (sheet §10) is not small, because the test must not look at its body. Whoever wants a code for one exports the code and the decoding as a further opaque definition. The test needs no search and no evidence, and it is stable under substitution.
 
@@ -96,12 +96,11 @@ The list of the proposals in the `family` files ends with the same lead (`review
 
 All three have a separate line for totals. A signature form that takes a family over a small base as a place would remove it.
 
-*Kan extensions* need homs of diagrams (P1) and weighted colimits (P2) (`kan-extensions-with-a-universe.md`). P1 is a last structure on small objects, so this rule gives it. P2 follows from closure when the homs of the index category are groupoids. For all index categories there is Theorem 9 of that note, which is read. Both derivations use totals of *contravariant* families, and it is open whether the rule here gives a small expression for them.
+*Kan extensions* need homs of diagrams (P1) and weighted colimits (P2) (`kan-extensions-with-a-universe.md`). P1 is a last structure on small objects, so this rule gives it. P2 follows from closure when the homs of the index category are groupoids. For all index categories there is Theorem 9 of that note, which is read. Both derivations use totals of *contravariant* families over a small B, and no closure under opposites. So the third clause of "small" has to be read for both variances: El⁻ → Uᵒᵖ is the contravariant family that U determines (`second-variance-from-the-first.md` §3), and its pullback along F : B → Uᵒᵖ is small if B is. The size argument is the same, a small sum of small fibres. I know no derivation of this case from the covariant one. It would follow if every object were glued from its cubes.
 
 ## 9. Open
 
 | | Owner |
 |---|---|
 | Reading of `universe-as-last-family-canonicity.md` | "Check canonicity of the closure rule" |
-| A small expression for Aᵒᵖ, for small A, and for the total of a contravariant family Aᵒᵖ → U. A candidate for Aᵒᵖ: glue the cubes of A, Core([Q, A]) ⊗ Q, with their ends exchanged. The places are small. What is missing is a proof that every object is glued from its cubes | "Design a universe of ω-categories" |
 | Reading of `families-as-maps-to-the-sort.md` | "Check kernel derivations and decidability" |

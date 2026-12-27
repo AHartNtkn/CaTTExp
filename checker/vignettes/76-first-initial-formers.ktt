@@ -133,3 +133,6 @@ check "β at a model, at an entry" (A : *) (a : top -> A) (f : A -> A)
 -- η's triangle at a model: one coherence over G
 check "η's triangle at a model" (W Y : *) (f : W -> N) (y : top -> Y) (t : Y -> Y)
   : whiskR(eta(N; f), rec(N; Y, y, t)) -> beta(N; Y, y, t; W; comp(f, rec(N; X, z, s))) := etaTri(N; f; Y, y, t)
+-- Λ on cells checks its apex (review W-1)
+fail "LamC at the wrong apex" : succ -> succ := LamC(N; top; id2(comp(rec(N; X, z, s), s)))
+fail "LamC at the wrong apex, a hole" : succ -> succ := LamC(N; top; ?)

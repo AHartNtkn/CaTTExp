@@ -26,6 +26,9 @@ See [the model and lift](directed-universe-family-tests-proof.md).
 and [review two](directed-universe-family-tests-review-two.md)
 check this proposal, including simultaneous transfer. The latter
 gives an example where the missed family already has a name.
+A [further closed assertion](directed-universe-family-closed.md)
+rules out that model and forces the least universe in the full
+classical interpretation. Its constructive consequence is weaker.
 
 There is also an [ordinary comparison inside two given
 answers](directed-universe-family-common.md). That calculation

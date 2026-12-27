@@ -1,17 +1,18 @@
 # A first predicate that separates the finite operations
 
 For [the remaining expression question](directed-universe-family-closure.md#2-what-the-finite-mixed-rule-buys).
-There is a candidate **negative** answer even with seed 1. Here
+There is a **negative** answer relative to the model inputs, even with seed 1. Here
 is the separating calculation, including why dependent totals
 and the outside last test matter. It uses a large cardinal in the
 metatheory. There is no large constant, free seed or extra truth
 sort in the expression.
 
-I distinguish the sheaf calculation from the soundness of a model
-of the entire sheet. The former gives an obstruction in the
-indexed reading below. The latter needs the model inputs in §5.
-In particular this is not an unconditional syntactic independence
-theorem. In the usual full classical model the expression passes.
+The [soundness argument](directed-universe-family-sheaves.md)
+now gives the transfer to the sheet under the old model inputs.
+Its [specific independent judgment](directed-universe-family-sheaves.md#8-one-specific-independent-judgment)
+uses a variant of §1 with membership already derived for the
+fixed inputs. In the usual full classical model the expression
+passes.
 
 ## 1. The test expression
 
@@ -191,7 +192,15 @@ simplicial presentation of the indexing category and the two-sided
 bar construction, with the same argument on strings and mapping
 simplices. Strict diagrams here use the usual rectification of
 space diagrams, with small replacements on the initial segments
-by restriction to predecessors.
+by restriction to predecessors. More explicitly, present
+a space diagram by its left fibration. At a stage use sections
+over the undercategory of that stage (arrows going to earlier
+stages), pulling the fibration back along the target. Evaluation
+at the initial identity is an equivalence and the restriction
+maps by precomposition are strict. This uses only the smaller
+tail of indices reached from that stage. The same construction
+applies to strings with their simplicial operators below, since
+they add only a small set of reachable indices.
 
 For the accessible version test the output by maps from a small
 generating collection of compact objects at a sufficiently large
@@ -313,61 +322,12 @@ locally and hence globally, contrary to §2.
 
 ## 5. Status of the separation
 
-The jump in §2 is a calculation in ordinary sheaves of sets.
-The finite-operation argument in §§3–4 uses the indicated
-indexed category operations. It explains why neither the usual
-inaccessible-cut proof nor an induction using only those
-operations in such an indexed setting proves the desired
-closure. In particular it tests the **actual** finite list,
-unlike a small list omitting powers or totals.
-
-To promote this to independence for the raw syntax one needs
-soundness of that syntax for the proposed sheaf interpretation.
-Here is the outstanding scope of that assertion.
-
-* Model old contexts and their operations in the presentable
-  category of sheaves of inductive ω-categories with the
-  reflected pointwise tensor. The split topology makes the
-  reflector particularly simple. On each member of a split
-  the local comparison is computed after further splits, and
-  two finite refinements have a common refinement. This is
-  why tensoring a local equivalence should still give a local
-  equivalence. One needs the whole shape and cylinder argument,
-  including the rules in both gaps.
-* Carry the [old structure argument](../../kernel-soundness.md)
-  through for this category, including arbitrary term boundaries,
-  the naturality rule and linear extensions. Restriction to a
-  basic open has right adjoint given by sections on intersections.
-  For the specific proposition in §1, the subobject interpretation
-  computes the required leastness directly. A general last
-  expression cannot just be evaluated on each open separately.
-  Already function objects require the smaller opens.
-* For descent, an internal family should give sectionwise
-  fibrations with restriction preserving lifts by the comma
-  algebra tests. Conversely one needs assembly of the sectionwise
-  descent data, including the comparisons on restrictions and
-  sheafification of the glued base. For a disjoint split, sections
-  of the total over a tuple must be products of the corresponding
-  sections. Sectionwise descent without this verification does
-  not prove the indexed version. The same issue concerns the
-  classifier used in the total graph.
-* For arbitrary subsequent carrier declarations use bounds
-  above the **whole** site and all earlier data. This requires
-  the relative accessibility and smallness proof for ordinary
-  signatures in sheaves at those larger bounds. There is no
-  requirement that arbitrary ordinary signatures preserve the
-  special limit at κ. Imposing that condition here would assume
-  the issue in dispute.
-
-The old arguments for the full category and for a particular
-comma do not by themselves discharge this list. A putative
-derivation could use any rule of the sheet and further
-declarations, so verifying only the operations appearing in
-the conclusion would be insufficient. My conclusion is
-conditional. **If** the indicated sheaf model validates the
-whole sheet and the family rules, then even closure over 1
-for the empty-prefix ordinary expressions fails for the worked
-least family. There is then no need to test the harder case of
-later parameters. Without that model theorem I would retain
-the finite rule for leastness and would not claim it implements
-all S139 closures.
+This note supplies the stage and compactness calculations.
+For the remaining steps see [the split-site model](directed-universe-family-sheaves.md).
+Its §§2–4 treat reflected tensor, signatures and the finite
+tests. §5 takes descent through reflection, §6 treats
+simultaneous interpretation at generalized points, and §7
+allows further declarations at larger bounds. §8 gives the
+judgment separated by the models. The implication for syntax
+uses the earlier soundness results and the stated metatheoretic
+size assumptions. These arguments have not been mechanized.

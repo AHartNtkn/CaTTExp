@@ -10,8 +10,9 @@ result changes the assumptions. I do not have a derivation of the
 remaining obligation for the finite universe signature alone.
 
 For a subsequent obstruction with the **full finite list** see
-[the limit test](directed-universe-family-limit.md). Its implication
-for raw derivability depends on the sheaf soundness question there.
+[the limit test](directed-universe-family-limit.md). The [split-site soundness argument](directed-universe-family-sheaves.md)
+gives a relative independence result for a specific instance
+with all fixed inputs already represented.
 
 ## 1. A reduction in both directions
 
@@ -276,8 +277,8 @@ appending local productions to the original least answer.
 ## 6. Design conclusion
 
 If firstness of the very family receiving all later closures
-is essential, keep the finite proposal separate and leave E
-for its worked signature open. If full S139 is essential, §3
+is essential, keep the finite proposal separate and see the
+[obstruction to E for the worked signature](directed-universe-family-sheaves.md#8-one-specific-independent-judgment). If full S139 is essential, §3
 with the restricted production and the single total graph
 suffices. One can recover the finite mixed problems by §4.
 For S139 alone there is no saving in trusted assumptions from

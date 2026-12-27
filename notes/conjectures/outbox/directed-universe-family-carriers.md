@@ -24,7 +24,10 @@ A [worked example](directed-universe-family-example.md) gives the
 finite universe signature and translates a dependent total.
 The [closure reduction](directed-universe-family-closure.md)
 isolates the missing ordinary-expression case and gives an
-alternative with firstness on a restriction. Two independent
+alternative with firstness on a restriction.
+The [split-site calculation](directed-universe-family-sheaves.md)
+separates a closed instance from the finite list under the
+stated model assumptions. Two independent
 reviews of the finite proposal are recorded
 [here](directed-universe-family-review-one.md) and
 [here](directed-universe-family-review-two.md).

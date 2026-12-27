@@ -110,5 +110,5 @@ The paragraph on ζ uses the same kind of comparison, between cells σ computed 
 | Item | Owner |
 |---|---|
 | C-1 to C-4 and the line on several universes written into N | "Design a universe of ω-categories" |
-| J-1 written into "The labels" | "Verify the repaired inner interchange proof" |
+| J-1 written into "The labels" | done |
 | A reading of §3 (C-1) and §5 (C-3) here, since those arguments are mine | "Design a universe of ω-categories", when it writes them in |

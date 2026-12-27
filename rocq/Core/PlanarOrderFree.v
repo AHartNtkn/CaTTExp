@@ -313,7 +313,8 @@ Proof.
   rewrite a. destruct (g n) as [u|]; cbn; [|reflexivity]. destruct (all_some (map (Generic.replace g) cs)) as [cs'|]; cbn; [|reflexivity].
   rewrite fill_map. destruct (Generic.fill u cs') as [[v [|? ?]]|]; reflexivity.
 Qed.
-(* The a-th leaf of t, filled by gv, as Generic.value computes it for planar substitution *)
+(* nl gv i t fills leaf i − 1 of t (counted from 0) by gv, and 0 means done: Generic.value
+   calls it at a + 1 for planar substitution at slot a *)
 Definition nl (gv : tr) := fix nth_leaf (i : nat) (t : tr) {struct t} : option (tr * nat) := match t with
   | Lf => match i with 0 => Some (Lf, 0) | S 0 => Some (gv, 0) | S j => Some (Lf, j) end
   | Nd n cs => let fix go (cs : list tr) (i : nat) : option (list tr * nat) := match cs with

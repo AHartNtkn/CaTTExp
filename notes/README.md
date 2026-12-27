@@ -281,6 +281,7 @@ Read in this order. The first five are the present rules and what follows from t
 - `low-cores-higher-cuts.md`: every p-low core has a finite term with its lifting rule (sketch, S64(c⁗)(ix))
 - [kan-extensions-with-a-universe.md](kan-extensions-with-a-universe.md): right Kan extension of families in the present kernel, and with a universe: exchange of variance, weighted colimits, the free cocompletion, presentable objects and the adjoint functor theorem (S139; unread).
 - [universe-as-last-family.md](universe-as-last-family.md): our design of a universe, as the last object with a small family, where "small" is read off an expression (S139; unread).
+- [universe-as-last-family-canonicity.md](universe-as-last-family-canonicity.md): soundness in open contexts and canonicity for that design (S139; unread).
 - [universe-as-hypothesis.md](universe-as-hypothesis.md): a closed family over a groupoid as a context, so that a universe can be assumed without a new rule (S139; unread).
 - [universe-by-small-places.md](universe-by-small-places.md): a universe rule as a condition on (form): if every fixed place holds a small object, the result is small, with a unique code. No finite list, no entry "closed under formation"; equivalent to the researchers' unique classification (S139, unread).
 - [universe-cost.md](universe-cost.md): what "no universes" costs.

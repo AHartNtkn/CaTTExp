@@ -61,7 +61,7 @@ F ≡ F′ over B stands for an equivalence of the total objects over B. S may m
 ## 5. The known obstacles
 
 - **O1, codes against (nat).** (nat) puts a variable structure τ on carriers B : ⋆. These are not small, so no code can be formed from them. A hypothesis that makes a carrier small has to be maps between X and El_a that are inverse to each other. A morphism preserves them, so it is an equivalence, and then (nat) says nothing false.
-  *In a model of diagrams of shape J:* small objects are constant along J up to equivalence. Points of a fixed object are constant there, by (nat) at a fixed target. A formation whose places are constant is constant. So [F] exists in this model.
+  *In a model of diagrams of shape J:* small objects are constant along J up to equivalence. Points of a fixed object are constant there, by (nat) at a fixed target. A formation whose places are constant is constant. So [F] exists in this model. Written out in `universe-as-last-family-canonicity.md` §2, for carriers in B and F and for F of any variance.
 - **The proposition Im(Core(W) → ⊤) for a variable W** (`directed-universe-last-gluing.md` §1) broke an earlier rule. Here it is refused, since W stands in a place.
 - **The closed numeral that is 0 in one model and 1 in another** (`directed-universe-last-diagonal.md`) needs an admission test with a negation in it. "Small" has none.
 - **Many arrows with small fibres.** An object with two points and a large set of arrows between them has point fibres over I, and is not small. It is not a family over I, so (lift) does not apply, and the third clause is about families.
@@ -71,13 +71,13 @@ F ≡ F′ over B stands for an equivalence of the total objects over B. S may m
 
 - *Soundness.* Let κ be an uncountable inaccessible cardinal, and U the classifier of the κ-small ω-categories. Small expressions denote κ-small objects: for formations this is the size lemma (`reviews/universe-table-inputs-reading-2026-12-27.md` §2), and for the third clause it is the regularity of κ. Then (lift) and (unit) are the classification theorem. Regularity is used in the third clause only.
 - *Decidability.* The test for "small" is a recursion on the expression, and the other premises are typing. Types stay unique, because "small" is not part of a type.
-- *Canonicity.* For closed instances the gluing proof of `directed-universe-closure.md` ("Canonicity for the revised rule") adapts. The glued codes are triples (a syntactic code, a small semantic object, a comparison), and (lift) and (unit) hold because semantic univalence contracts the last two. The size lemma is applied at one point b at a time. The proof does not need the translation of terms into families over a groupoid (`directed-universe-dependent.md`), which was used to remove temporary names. It rests on the old gluing theorem.
+- *Canonicity.* Written out in `universe-as-last-family-canonicity.md` (unread). For closed instances the proof is short: a glued code is a triple (a closed code, a small object, a comparison), and a glued family with small fibres is a map into these triples. For instances with variables one step goes from a generic point to the whole base, and (lift) gives that step itself. The translation of terms into families over a groupoid (`directed-universe-dependent.md`) is not needed. It rests on the inputs of our canonicity theorem (S107).
 
 ## 7. What is still unattractive
 
 1. **"Small" is a second judgment about objects.** It is cheap and has a precedent in Γ ⊢ps, but it is new.
 2. **Its third clause is separate.** Totals of small families are not given by the second clause, because U and El stand in places of the pullback. I see no way to derive it. It is where the inaccessible cardinal comes from.
-3. **The premise of (lift) speaks of a generic point b.** The sheet avoids such premises in general. Here the conclusion is a property of the fibres, so pointwise evidence is enough.
+3. **The premise of (lift) speaks of a generic point b.** The sheet avoids such premises. With it the rule contains a test at generic points: a property that holds at a generic point of a groupoid holds over the groupoid (`universe-as-last-family-canonicity.md`, Lemma 4). Some step of this kind is needed: there is a model in which every Fun(El_a, El_b) has a code and there is no map (a, b) ↦ fun(a, b) (`reviews/universe-open-rules-canonicity-2026-12-27.md` §2).
 4. **A family is a new kind of entry,** and it is used in one signature only. More general last signatures with a family among their entries make sense, for example the object of small families with a section, which is El. All that I tried can be built from U.
 5. **The numbering of universes** is external.
 
@@ -95,13 +95,14 @@ The list of the proposals in the `family` files ends with the same lead (`review
 
 All three have a separate line for totals. A signature form that takes a family over a small base as a place would remove it.
 
-*Kan extensions* need only function objects, finite limits, totals and pushouts (`kan-extensions-with-a-universe.md` §7), which this rule gives.
+*Kan extensions* need homs of diagrams (P1) and weighted colimits (P2) (`kan-extensions-with-a-universe.md`). P1 is a last structure on small objects, so this rule gives it. P2 follows from closure when the homs of the index category are groupoids. For index categories with directed cells above dimension 1 it is not derived (`reviews/kan-extensions-with-a-universe-check-2026-12-27.md`).
 
 ## 9. Open
 
 | | Owner |
 |---|---|
 | Attack on the rules, above all (lift) in an open context with carriers in F and B (§5), and the word "place" | "Check kernel derivations and decidability" |
-| Canonicity: write the adaptation in full, for closed instances, then for open ones | "Design a universe of ω-categories" |
+| Reading of `universe-as-last-family-canonicity.md` | "Check canonicity of the closure rule" |
 | Whether assumption 11 and this rule can be one: families as multimaps (X ▸ ⋆), so that descent is (lift) of first structures into ⋆ | "Design a universe of ω-categories" |
+| P2 for an index category with directed cells of dimension 2 and more: is the weighted colimit one first structure on small objects? | "Design a universe of ω-categories" |
 | Whether the third clause can be avoided | "Design a universe of ω-categories" |

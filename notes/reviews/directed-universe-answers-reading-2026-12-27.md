@@ -91,7 +91,7 @@ The oriented universe (`-oriented`, `-pseudo-part`, `-general-pseudo`) is a stru
 Closed constants K, F for each universe, with a seed that occurs in it, and one scheme: the principle of §1 for closed P, B, A, b, q.
 
 - *Soundness:* fine. A small base with small fibres has a small total, because q is a family. Without that condition the rule is false (many parallel arrows over one arrow).
-- *Compatibility with (nat):* fine, since every new term is a closed constant. In a finite proof the constants can be replaced by variables, which gives a proof in the present kernel in a longer context.
+- *Compatibility with (nat):* fine, since every new term is a closed constant. So a finite proof is a proof in the present kernel extended by finitely many fresh constants of ordinary types. (An earlier version said that the constants can be replaced by variables. That is false: a constant can stand inside a signature or the context of a coherence, and a variable cannot.)
 - *Canonicity:* argued **relative to** our gluing theorem and its size inputs. A closed code need not have a raw representative, since swapping two copies of every code is a symmetry. The argument adds representatives on the syntactic side and removes them at the end, with a tree W that has a code only if the given proposition P holds. *I checked the tree argument (`directed-universe-raw.md` §2).* For the scheme as stated, the removal needs `directed-universe-dependent.md`, which translates every rule of the kernel into families over a groupoid. Its author names it as the part most in need of a check. With temporary representatives allowed in the premises, this step is not needed.
 
 ### 4.2 First structures over a context

@@ -167,4 +167,29 @@ for(let rules=0;rules<65536;rules++){
 // Every fibre is inhabited. There is no section fixed by the loop.
 const sections=[0,1].filter(x=>x===1-x);
 if(sections.length)throw Error("support shortcut");
-console.log({checks,systems,swapSections:sections.length});
+// Preservation on actual witnesses over closed predicates.
+// P0; a,b from P0 into W0; P1 from W0; c from P1 and W0 into W1;
+// P2 from W1; d from P2 into W0. Every target must have all three
+// predicates. A(all) has W0 = [a,b,d], W1 = [c(a),c(b),c(d)].
+// The back edge d adds a new witness after both other grades are active.
+function vectors(n,k) {
+  if(k===0) return [[]];
+  return vectors(n,k-1).flatMap(xs=>Array.from({length:n},(_,i)=>xs.concat(i)));
+}
+let targets=0, mapPairs=0, lostByMerging=0;
+for(let n=1;n<=3;n++)for(let m=1;m<=3;m++){
+  const f0=vectors(n,3), f1=vectors(m,3);
+  for(const [a,b,d] of f0)for(const c of vectors(m,n)){
+    let lifts=0;
+    for(const u of f0)for(const v of f1){
+      ++mapPairs;
+      if(u[0]!==a || u[1]!==b || u[2]!==d)continue;
+      if(!v.every((z,i)=>z===c[u[i]]))continue;
+      ++lifts;
+    }
+    if(lifts!==1)throw Error("comparison count "+lifts);
+    if(a!==b)++lostByMerging;
+    ++targets;
+  }
+}
+console.log({checks,systems,swapSections:sections.length,targets,mapPairs,lostByMerging});

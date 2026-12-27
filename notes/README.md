@@ -279,6 +279,7 @@ Read in this order. The first five are the present rules and what follows from t
 - `k-core-inputs.md`: the fibration lemmas under the k-core theorem: commas of two maps, cells over their ends, limits, composites, FULL and ℕ\(–) on fibrations, colimits of preserving maps in Fib(A), iterates over T (S90; argument level, checked, fixes applied)
 - `k-core-by-homs.md`: the k-core term's lifting rule and density of globes, one question given closure and monicity (S64(c⁗)(ix); checked, with corrections, in `reviews/k-core-density-check-2026-12-22.md` and `reviews/density-infinity-one-check-2026-12-22.md`)
 - `low-cores-higher-cuts.md`: every p-low core has a finite term with its lifting rule (sketch, S64(c⁗)(ix))
+- [kan-extensions-with-a-universe.md](kan-extensions-with-a-universe.md): right Kan extension of families in the present kernel, and with a universe: exchange of variance, weighted colimits, the free cocompletion, presentable objects and the adjoint functor theorem (S139; unread).
 - [universe-as-hypothesis.md](universe-as-hypothesis.md): a closed family over a groupoid as a context, so that a universe can be assumed without a new rule (S139; unread).
 - [universe-cost.md](universe-cost.md): what "no universes" costs.
 - [universe-classifiers.md](universe-classifiers.md): small classifiers, maps of fibrations and density without universes.

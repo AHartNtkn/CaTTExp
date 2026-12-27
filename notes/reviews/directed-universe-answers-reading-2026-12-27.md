@@ -6,7 +6,7 @@
 
 1. **There is a good notion, and it is a pseudo one inside the theory.** The universe is the classifier U of a family F → K over a groupoid that is closed under the operations of the kernel. Its homs are Fun, and all of its directed structure is derived by `directed-classifier.md`.
 2. **The lax universe exists too, as a structure and not as an object.** It is determined by U and determines U. Widening the objects of the theory once would not turn it into an object (§2).
-3. **All twelve tests hold for U,** on paper, with T5 depending on the longest argument. This includes 0 ≠ 1 in the Cauchy reals (§3).
+3. **All twelve tests hold for U,** on paper, T5 and T6 after repairs that are unread. This includes 0 ≠ 1 in the Cauchy reals (§3).
 4. **One can use a universe today without a new rule,** as a hypothesis in the context. A rule is needed only for a closed universe. It is a new assumption: in the full model it amounts to an inaccessible cardinal.
 5. **There are two candidate rules** (§4). *Mere closure* is one scheme made for universes. *First structures over a context* makes the universe a case of a more general rule. The second is the better explanation, and not the better rule. **Recommendation: adopt neither yet.** Mere closure is the baseline, and §4.3 argues that it should not be replaced by the general rule: with a universe, the graded families that the general rule was meant for are ordinary signatures.
 
@@ -49,7 +49,7 @@ The derivations are in `directed-universe-tests.md`.
 | T1, T2, T11 | From the classifier. Descent is used to prove T1, so T11 does **not** make descent redundant. |
 | T3 | The next universe is a fresh family with a proof that K and F occur in it. No arithmetic of levels (`directed-universe-hierarchy.md`). |
 | T4 | Yoneda, with Cᵒᵖ as the image of C in Fun(C, U). Followed, holds. |
-| T5, T6 | An internal route to Kan extensions. **Not checked step by step.** |
+| T5, T6 | An internal route to Kan extensions. **They hold,** with five steps repaired (`directed-universe-kan-extensions-check-2026-12-27.md`). |
 | T7, T12 | Monoids as a pullback of a comma, with homs the homomorphisms. Holds. |
 | T8 | Holds. Mere closure gives C² → C, whose diagonal is iterated. |
 | T9 | **Holds.** Take L ∼_ε M if L(q) implies M(q − ε), and conversely, and lim X (q) := ∃ δ. X_δ(q + δ). I redid the limit law and the separation. |
@@ -85,7 +85,7 @@ first W over (A : ⋆)
 
 **Not yet as a rule,** for five reasons.
 
-1. **"Closed under formation" is not an entry.** It is a binder over derivations of the kernel, and no signature of §6 has one. It cannot be avoided by a finite list of operations: the notes give a sheaf model in which a particular finite list misses a closed object (`directed-universe-family-sheaves.md`, unread by us). So the part that makes it a *universe* is still special. Mere closure also reads the external places of a formation, but as a premise of one rule. Here it becomes an entry, which every comparison has to carry along.
+1. **"Closed under formation" is not an entry.** It is a binder over derivations of the kernel, and no signature of §6 has one. The notes give a sheaf model in which a particular finite list misses a closed object (`directed-universe-family-sheaves.md`). *Corrected 2026-12-27:* the model holds, but it does not show that no finite list works. One more row, localisation, gives that object and a large class of others, and whether some finite list gives everything is open (P-8; `directed-universe-sheaf-model-check-2026-12-27.md`). Until that is settled, the part that makes it a *universe* is still special. Mere closure also reads the external places of a formation, but as a premise of one rule. Here it becomes an entry, which every comparison has to carry along.
 2. **Not every signature over a context has a first structure.** A constructor without inputs for every object A has none: a two-point model can separate any A from the others, so there would be too many points. *Checked.* So the rule needs a new side condition, bounds on the places, with its own checker.
 3. **It does not hold in open contexts.** The first structure is compared only with closed competitors that come with certificates. This is weaker than (lift) of §6, and the closed instances do not force W to be least: a model can skip an inaccessible cardinal (`directed-universe-family-spectrum.md`).
    Leastness also gives no induction over the small objects. To show that a property P is closed under formation, a proof may use nothing about the unknown formation, so it can only cite families that are already closed (`universe-table-inputs-reading-2026-12-27.md` §4). The Rocq branch refuses induction for such a declaration as well.
@@ -117,7 +117,8 @@ So a universe with the present §6 already gives the graded families that the ge
 | P-1. Canonicity of mere closure: raw §§1–4, the size induction in canonicity-review §1, and dependent | **read** (`mere-closure-canonicity-check-2026-12-27.md`): it holds, relative to S107; §7 there says what carries over to another rule |
 | P-2. The general rule: family-current, splitting and table | the rules: **read** (`directed-universe-family-current-check-2026-12-27.md`), no contradiction, decidable given the supplied derivations; splitting and table: **read**, they hold after two repairs (`universe-split-and-table-reading-2026-12-27.md`); the older inputs those cite: **read** (`universe-table-inputs-reading-2026-12-27.md`), they hold given P-1 |
 | P-3. The lax structure: currying, representability, density, and the comparison in pseudo-part §§3–5 | **read**, holds with no repair (`directed-universe-lax-structure-reading-2026-12-27.md`); a shorter proof with uniqueness in `../gray-tensor-is-rigid.md` (unread) |
-| P-4. The sheaf model of §4.3, reason 1: sheaves, limit, dense | "Check whether finitely many operations suffice" |
-| P-5. T5 and T6: extensions, "An internal route to T5" | "Check Kan extensions from the universe" |
+| P-4. The sheaf model of §4.3, reason 1: sheaves, limit, dense | **read, holds** for the one list it treats (`directed-universe-sheaf-model-check-2026-12-27.md`) |
+| P-5. T5 and T6: extensions, "An internal route to T5" | **read**, they hold (`directed-universe-kan-extensions-check-2026-12-27.md`), with five steps repaired in `../kan-extensions-with-a-universe.md` (unread) |
 | P-6. The two Rocq branches, compared with §4 | "Check the researchers' universe formalization" |
 | P-7. The proposition and the verdict of §4.3 | argued here; to be read with P-2 by "Check kernel derivations and decidability" |
+| P-8. Does some finite list of operations give every closed first and last structure? | "Check whether finitely many operations suffice" |

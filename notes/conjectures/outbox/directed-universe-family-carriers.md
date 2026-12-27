@@ -22,6 +22,12 @@ For details see the [signature grammar and examples](directed-universe-family-si
 and the [model and relative canonicity argument](directed-universe-family-gluing.md).
 A [worked example](directed-universe-family-example.md) gives the
 finite universe signature and translates a dependent total.
+The [closure reduction](directed-universe-family-closure.md)
+isolates the missing ordinary-expression case and gives an
+alternative with firstness on a restriction. Two independent
+reviews of the finite proposal are recorded
+[here](directed-universe-family-review-one.md) and
+[here](directed-universe-family-review-two.md).
 These are paper proofs. In particular the relative proof relies on
 the existing gluing hypotheses for ordinary structures.
 

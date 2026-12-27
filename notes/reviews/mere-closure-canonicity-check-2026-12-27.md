@@ -60,7 +60,7 @@ The proof in `directed-universe-canonicity-review.md` §1 compares a small unive
 - *Entries.* An operation or a cell adds a pullback along a functor 𝓔 → Fun(K, C), with K finite, given by the ends of the entry. Such a functor is κ-good if its values at the vertices of K are, and these are expressions. **So a term in an end may pass through an arbitrarily large object.** Only its naturality in morphisms of structures is used, which makes it a functor on 𝓔.
 - *Nesting.* Let p : 𝒟 → 𝓔 send a structure of the inner signature over E to E. p is κ-good.
   - *Inner first.* The section E ↦ (E, first structure) is left adjoint to p. It preserves colimits. It preserves μ-compact objects where p preserves μ-filtered colimits. So it is κ-good.
-  - *Inner last.* The section R is right adjoint to p. The functor p maps the κ-small set 𝒟^λ to objects of a common rank below κ, so R is accessible at a rank below κ. For E in 𝓔^{<κ} the fibre 𝒟_E is κ-good by Lemma 2. Its terminal object is a κ-small colimit of objects of 𝒟^{<κ}, by the proof of Lemma 1 (b), and 𝒟_E → 𝒟 preserves the filtered colimits used. So R(E) is in 𝒟^{<κ}.
+  - *Inner last.* The section R is right adjoint to p. The functor p maps the κ-small set 𝒟^λ to objects of a common rank below κ, so R is accessible at a rank below κ. For E in 𝓔^{<κ} the fibre 𝒟_E is κ-good by Lemma 2. Take λ above the rank of 𝒟_E → 𝒟. The terminal object of 𝒟_E is a κ-small λ-filtered colimit of objects of 𝒟^{<κ}, by the proof of Lemma 1 (b), and 𝒟_E → 𝒟 preserves it. So R(E) is in 𝒟^{<κ}.
 
   The adjunctions exist because structures restrict along E → E′ for an inner first signature and push forward for an inner last one (`section-6-and-last-structures-check-2026-12-23.md` §4).
 
@@ -125,6 +125,8 @@ F §2 replaces a step that the researchers' note leaves open: that the compariso
 | Step 4 for other labels | **gap, W-1** |
 | Stages 0, A, B | ✓ The comparisons for the ends are terms of the case (coh), over a context with cells of type ≡ that contracts to a pasting context. The sheet allows these inside a pattern, so both ends are pure, and SC reads them after contraction. After contraction every variable occurs on both sides: at stage A what is left is the f_v and the nullary d at the leaves off the path |
 
+> **Corrected (2026-12-27).** The λ_p must not be entries of the signature, as W-1 has them below. F §2, "The labels", has the right form: they are terms over the operations on labels and the diagonals.
+
 **W-1. The labels have to vary.** F is the free diagram on the inputs δ\*E, with one label S for each leaf. The labels of E are other groupoids L_e, already S × S if an input edge stands for a composite with two leaves. F says: compose the projection of F with the map of labels, and use step 4 over L. But this changes the restriction. For F_e = δ\*E_e over S and L_e = S × S, the pullback of F_e → S → S × S along the diagonal is
 ```
 { (s, y, a, b) :  y in E over (s′, s′),   a, b : s ≡ s′ },
@@ -172,6 +174,7 @@ So a design with a univalent U and closure operations that return codes has the 
 
 | Item | Owner |
 |---|---|
-| A reading of §2 and of W-1 by someone else | "Verify the repaired inner interchange proof" (asked) |
-| W-1 written into F §2 and into the proposal | F: "Verify the repaired inner interchange proof"; the proposal: "Design a universe of ω-categories" |
+| A reading of §2 | **done**, holds (`universe-families-over-a-groupoid-reading-2026-12-27.md` §6) |
+| W-1 | **done**: written into F §2 in a corrected form, with the λ_p as terms and not as entries. That form is read in `universe-as-last-family-canonicity-check-2026-12-27.md` §6 |
+| F §2 written into the proposal | "Design a universe of ω-categories" |
 | The inputs of S107, on which all of this rests | S107 |

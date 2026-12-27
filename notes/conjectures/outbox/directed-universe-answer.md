@@ -10,6 +10,14 @@ Response to [the question](directed-universe.md), S139. Paper proposal for the i
 
 **For an alternative to a primitive universe scheme** see [family carriers](directed-universe-family-carriers.md). The [worked instance](directed-universe-family-example.md) uses an ordinary seed and a finite signature. The [existence and gluing argument](directed-universe-family-gluing.md) explains the extra strength and the old inputs. For full S139 with induction on the same family see the [recommended family signature](directed-universe-family-sheet.md). It uses [collection](directed-universe-family-rows.md) with a [uniform bound and gluing argument](directed-universe-family-rows-proof.md). The [alternative with induction on a restriction](directed-universe-family-closure.md) needs no collection. For the subsequent [choice-independent universal property](directed-universe-family-tests.md), distinguish arbitrary test parameters from the weaker closed instances. One [additional closed assertion](directed-universe-family-closed.md) forces the least cut in full classical models and gives double-negated comparison internally. The [comparison in two ambient answers](directed-universe-family-common.md) is an ordinary construction. These are paper proposals.
 
+**For the unified proposal** see [first and last for a judgment](directed-universe-family-unified.md).
+It binds a checked entry in the same way that the carrier can be based on
+a judgment. The universe example uses a seed and one such entry.
+The [finite check](directed-universe-family-unified-check.py) verifies
+624 conditional comparisons and 5,832 run calculations on small supports.
+The distinction between certified targets and the full mathematical
+universal property remains important.
+
 **For constructive leastness** see [images of diagrams](directed-universe-family-image.md).
 The [dense-open counterexample](directed-universe-family-dense.md)
 separates the earlier negative proposal from positive induction.

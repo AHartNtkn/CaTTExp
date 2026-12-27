@@ -409,6 +409,12 @@ are listed by decreasing level, as for coherence rows.
 | `PullLiftLoops.v` | lifts into a base change i\*E: composition with a loop i ≡ i as a map (`Lam`), and s ; g ≡ g ; (that map) for a lift g whose cell changes by the loop along s (`suc_then_lift`) |
 | `GluedCellOver.v`, `PointValues.v`, `LoopOverCover.v`, `CoverOverLoop.v` | the cell of an object glued over S = B ⊔_A C lies over the cell of S (`glued_cell_over`, over the arity of the rule), what this says at one point of A (`value_at_point`), and for A = ⊤ ⊔ ⊤ that going once around the base is the loop of S (`cover_over_loop`). The last file has the arguments at the universal cover (`cover_args`) |
 | `CircleSuccessor.v`, `CircleZero.v` | for g : ℤ → ΩS¹ as above, in the empty context: suc ; g ≡ g ; (composition with the loop of S¹) (`successor_goes_round`, with the loop written out in `the_loop`), and 0 ; g is the constant loop (`zero_is_constant`). Not here: that g is an equivalence of groups |
+| `PullUnit.v`, `PointIsLift.v` | the universal point of a base change is its identity (`unit_args`, `unit_value`); so a map into a base change is the lift of its two components (`point_is`), and two maps with equal components over the base are equal, by a cell with exactly these components (`same_components`) |
+| `DoublePull.v` | the same for a base change of a base change, compared after the maps to E and to A (`same_over_base`), and h ; h′ ≡ 1 for maps over E and A (`round_trip`) |
+| `RestrictedCan.v`, `ComparisonInverse.v` | for E over S and j ; ι_B ≡ k ; ι_C: the comparison j\*ι_B\*E → k\*ι_C\*E, and that it and the one with B and C exchanged are inverse to each other (`comparison_round`, `comparison_back`) |
+| `PushFuseAt.v`, `CanOverBase.v` | the cell of `push_fuse` along each leg (`push_fuse_at`); the map can : L → E from the object glued from the restrictions of E is over S (`can_over_base`, `can_over_base_at`) |
+| `PieceEquations.v`, `PieceMaps.v`, `PieceUnique.v`, `PieceFaithful.v`, `PieceInclusion.v`, `PieceEndo.v`, `PieceCells.v`, `PieceEntries.v` | one piece ι : B → S of such an L, when ι\*E → ι\*L has an inverse: cells into L out of the piece are determined after can (`unique_in_piece`, `cells_over_E`), and an endomorphism of L over E fixes the piece (`endo_cell`, `endo_cell_at`) |
+| `GluedEndo.v`, `GluedFamily.v` | every endomorphism of L over E is the identity (`endo_is_one`, `over_E_is_one`), so a section of can is its inverse (`section_is_inverse`) |
 
 **Adding a former.** One file per family, `Core/<Family>.v`:
 

@@ -154,3 +154,81 @@ the monic stage, where the presentation of all operation
 instances on R is unnecessary. These are paper translations,
 conditional on the indicated family constructions. They
 give no general decision procedure for finding such data.
+
+## 4. Can the signature itself say that witnesses are unique?
+
+For first the answer is already on the
+[sheet](../../../spec/kernel-summary.md), in Im(a).
+Write one more entry
+
+    t : pr₁ ≡ pr₂ : W ×_Δ W → W    over the displayed match.
+
+On a part R this is literally the cell on W ×_R W of §8.
+The equivalence of the two sources uses fullness for matches,
+including loops. In a presentation by arbitrary repeated names
+one must first form the actual match object. Pulling back over
+the repeated names themselves could miss pairs.
+
+The projections agree over the base by t. Thus the diagonal
+has inverse pr₁, with the second composite identified by
+the pair of reflexivity and t over the prescribed boundary.
+Conversely an invertible diagonal gives the cell. Once the
+diagonal is invertible the space of such comparisons is
+contractible, as is seen by taking the fibre of the diagonal
+at the pair with its match. The cell is a first entry since
+its two sources of witnesses occur in an open limit and
+the target is W. It need not inspect a code for Δ.
+
+Thus in the proposed context notation the universe can
+literally end its list of first entries with the same
+identification as the ordinary image. At a match of two
+decoded objects the cell lifts **that equivalence** of
+objects. The diagonal argument gives uniqueness with its
+boundary. It does not identify all automorphisms with the
+identity. For an operation on this carrier the choice of an
+output over the prescribed substitution is contractible
+whenever it exists, and so are the preservation comparisons.
+This explains the larger admissible class of first signatures
+from the cell itself. A checker can recognize this written
+entry before checking the bound. The existence argument
+for large collections of instances still uses §2 of the
+[context proposal](directed-universe-family-extensions.md).
+Writing t alone cannot turn the old finite rule into that
+existence theorem.
+
+For last the same entry would use two copies of W in its
+source. There is a useful replacement theorem for §2 above.
+Suppose g′ : D → R is monic, so observation is a property
+of the grade. Keep all prescribed branches and successor
+grades. Then the ordinary **last answer is already monic**.
+
+Here is a proof in the full model with stable images on
+spaces. For a coalgebra W take U ⊆ R the image of its
+points, with q : W → U. The map exists since R is a space
+and U is a union of components. The observation descends
+to U by monicity of D over R. For each branch at a grade
+of U the demanded successor grade belongs to U. Indeed
+pull back the cover Core(W) → U along the branch projection
+C ×_D U → U. On the cover the original successor supplies
+a point at that grade. The assertion descends since U is
+monic. This gives the successor map to U with its equation.
+The comma source here is C ×_D U by the free family formula.
+The comparison q preserves these entries since all the
+required matches in D and U over the boundary are unique
+together with their identifications.
+
+Apply this to last W. The comparison back from U exists
+by lastness. The composite on W is identified over R with
+the identity by uniqueness. Hence W is a retract of a
+monic object in the slice and is monic. Equivalently apply
+the retraction to the unique lift of a match in U.
+This argument needs no choice of representatives for q.
+With two different observations at the same grade and no
+branches the last object can retain both observations, so
+the monic observation hypothesis does real work. For a raw
+derivation of this proof one would also have to implement
+the indicated image descent and comparison cells.
+
+The asymmetry matches §6. A first entry can demand the
+identification on a pair. A last entry can force uniqueness
+through what one state reveals.

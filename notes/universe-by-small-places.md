@@ -102,12 +102,31 @@ So the two have the same models and strength for the universe itself. What (smal
 - *What is assumed?* That there is a closed univalent family with this closure. This is the inaccessible cardinal, and it cannot be derived.
 - *What is still not pretty:* the premise at a generic point with a separate P. It would go away if the kernel could turn a term over x : ⊤ → P into a map out of P. For closed P that is the translation of `directed-universe-dependent.md`, a theorem about derivations and not a rule. I see no way to drop P from the statement at present.
 
-## 6. Open
+## 6. Comparison with the two open rules
+
+`reviews/universe-rule-design-suggestions-2026-12-27.md` came independently to the same idea: closure is a condition on (form), read at its fixed places. The differences:
+
+| | the two open rules | (small) |
+|---|---|---|
+| family | any F, membership *merely*, codes in the completion | univalent F, unique codes |
+| totals | a second rule | the second clause of "small", so one rule |
+| context | any | closed |
+| parameter P | none | in the statement |
+
+- *The first row* is a choice of presentation, by Proposition 2.
+- *The second row* answers item 3 of §4 there: totals need no form of signature of their own, if a small object may be given as the total of a map B → U.
+- *Open contexts* look sound for (small) too. The type of a code asks that it agree along W → W′ for every variable W. It does: the fixed places are small, so they vary only by equivalences, and the terms of Φ agree by (nat) (§4, third row). To be written out with the soundness row asked for there.
+- *The parameter cannot simply be dropped.* The suggestion reads a code for Fun(D_a, D_b) in the context a, b : ⊤ → C as a map C² → C. A term over a, b is not a map: the kernel has no rule that abstracts a point. Without the map there is no recursion on ℕ, so T8 is not reached. One needs either P in the statement or the translation of `directed-universe-dependent.md`, extended to the new rule, and that extension is again the rule with P.
+
+So the form I would put forward is **(small), with P, in any context**.
+
+## 7. Open
 
 | Item | Owner |
 |---|---|
 | A reading of this note, §§3 and 4 first | to be named by the coordinator |
 | A reading of "Canonicity for the revised rule" in `directed-universe-closure.md`, now the main input for canonicity | proposed: "Check canonicity of the closure rule", which reads the harder version |
 | Whether to put (small) in place of mere closure as the baseline | "Design a universe of ω-categories" |
+| Soundness of (small) in open contexts, written out (§6) | this thread; reader: "Check kernel derivations and decidability" |
 | The generic point: can P be dropped from the statement? | this thread |
 | The finite basis question (P-8) | this thread. It no longer blocks a design: it matters only if leastness is wanted |

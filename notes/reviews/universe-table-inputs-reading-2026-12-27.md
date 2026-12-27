@@ -40,3 +40,17 @@
 | The relative first and last rows of the old gluing theorem, and its readout at free shapes and numerals | `kernel-soundness.md` §62 and `canonicity-new-kernel-assembled.md`, which have their own ledger rows |
 
 So the canonicity of the general rule and of mere closure rest on the same open proof, P-1.
+
+## 4. Two questions from the reading of the rules
+
+They are C-1, C-2 and C-4 of `directed-universe-family-current-check-2026-12-27.md`. The answers are at argument level and unread.
+
+**Is a competitor in a context Γ worth having (C-1, C-2)?** It would need a proof that Z is closed under every formation. The rules allow such a proof to use nothing about the derivation except its slots (`-places` §5), so in the present rules it can only cite the closure of families that are already closed (`-implementation` §1). Such a Z is put together from earlier closed families, for example by intersections or by cases. A property like "the objects A with P(A)" is not, for a P that does not come from closed families. So the restriction to declared competitors loses little. The real limit is the binder itself: **"least" gives a comparison with other closed families, and no induction over the small objects.** This holds for closed competitors too. The Rocq branch `rocq/context-extensions` agrees: there a comparison out of a sheet with an inherited clause needs a target sheet with the same clause, and the check for induction into a part refuses such a sheet. (Reported by "Check the researchers' universe formalization" from the source.)
+
+**Does soundness transfer to the reference model C (C-4)?** Yes, because every new head is a closed constant.
+
+> **Lemma.** Extend the kernel by a finite list of constants c₁, …, cₙ with empty arity, the type Bᵢ of each in the old rules over the earlier ones. If in C each ⟦Bᵢ⟧, at the values of the earlier constants, has a point, then the extended kernel is sound in C, and Theorem R holds for it.
+
+*Proof.* Take these points as the values, in order. A substitution does nothing to a closed constant, so strict substitution holds. In the model of diagrams of shape J take the constant diagram on the value. It is a point of ⟦Bᵢ⟧ there, since the constant diagrams are the image of C under J → 1, which commutes with the old rules. ∎
+
+So no part of the object classifier that is stable under substitution is needed. What has to be shown is that the values exist in C. That is the existence argument of the notes, carried out in C: the objects of C below κ, closed under formation by the size lemma. The empty arity matters. A membership W(E) as an open rule, with a parameter x of E that may move along a directed cell, would fail in the diagram model, because E would vary along J while its name could not. For the same reason mere closure takes its parameters from groupoids.

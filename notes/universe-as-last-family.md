@@ -81,13 +81,17 @@ F ≡ F′ over B stands for an equivalence of the total objects over B. S may m
 4. **A family is a new kind of entry,** and it is used in one signature only. More general last signatures with a family among their entries make sense, for example the object of small families with a section, which is El. All that I tried can be built from U.
 5. **The numbering of universes** is external.
 
-## 8. Compared with two open rules for "Small"
+## 8. Compared with two other suggestions
 
-`reviews/universe-rule-design-suggestions-2026-12-27.md` came independently to a similar place: rules in open contexts, no parameter object, and the places of a signature read off as (form) reads them. It keeps a family F → K, makes Small(X) a proposition of the theory (X merely occurs in F), and has two rules, for formations and for totals.
+**`universe-by-small-places.md`** (thread "Check whether finitely many operations suffice") was written at the same time. It reaches the same condition: if a small object stands at every place of a signature, the result is small. It explains by the sheaf model why "closed under formation" was needed only for a *least* universe. It keeps constants K and F, and its rule says that a family over a closed groupoid P has exactly one classifying map to K. It proves this equivalent to unique classification, so by the Proposition of §4 the rule here gives its rule. I read its Propositions 1 and 2, and they hold. What is added here is the form: U is a last structure like any other. So K, F, the object of codes and the groupoid P are not in the rule, and B may be directed. "Small" is also read off the expression, without a code at each place.
+
+**Two open rules for "Small".**
+
+`reviews/universe-rule-design-suggestions-2026-12-27.md` also came to a similar place: rules in open contexts, no parameter object, and the places of a signature read off as (form) reads them. It keeps a family F → K, makes Small(X) a proposition of the theory (X merely occurs in F), and has two rules, for formations and for totals.
 - *For it:* no new judgment. Smallness is a term.
 - *Against it:* it needs the image, and three constants without a universal property. And its rules give Small(Fun(D_a, D_b)) at a generic pair of points a, b. That is not yet a map C × C → C, since the kernel has no abstraction over a generic point. (lift) here is what makes that step.
 
-Both have a separate line for totals. In both, a signature form that takes a family over a small base as a place would remove it.
+All three have a separate line for totals. A signature form that takes a family over a small base as a place would remove it.
 
 *Kan extensions* need only function objects, finite limits, totals and pushouts (`kan-extensions-with-a-universe.md` §7), which this rule gives.
 

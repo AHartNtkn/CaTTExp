@@ -8,7 +8,7 @@
 2. **The lax universe exists too, as a structure and not as an object.** It is determined by U and determines U. Widening the objects of the theory once would not turn it into an object (§2).
 3. **All twelve tests hold for U,** on paper, with T5 depending on the longest argument. This includes 0 ≠ 1 in the Cauchy reals (§3).
 4. **One can use a universe today without a new rule,** as a hypothesis in the context. A rule is needed only for a closed universe. It is a new assumption: in the full model it amounts to an inaccessible cardinal.
-5. **There are two candidate rules** (§4). *Mere closure* is one scheme made for universes. *First structures over a context* makes the universe a case of a more general rule. The second is the better idea and is not yet a better rule. **Recommendation: adopt neither yet.** Mere closure is the baseline, and the general rule has to pass the tests of §4.3.
+5. **There are two candidate rules** (§4). *Mere closure* is one scheme made for universes. *First structures over a context* makes the universe a case of a more general rule. The second is the better explanation, and not the better rule. **Recommendation: adopt neither yet.** Mere closure is the baseline, and §4.3 argues that it should not be replaced by the general rule: with a universe, the graded families that the general rule was meant for are ordinary signatures.
 
 The prompt itself was read separately, and its maths holds (`directed-universe-maths-check-2026-12-27.md`).
 
@@ -83,14 +83,26 @@ first W over (A : ⋆)
 
 **Yes as mathematics.** This explains where a universe comes from: it is the least class of objects closed under what the kernel can form. Univalence is an ordinary cell, closure under totals is one line about commas, and the universe gets an induction principle. No part of it speaks of directedness.
 
-**Not yet as a rule,** for four reasons.
+**Not yet as a rule,** for five reasons.
 
-1. **"Closed under formation" is not an entry.** It is a binder over derivations of the kernel, and no signature of §6 has one. It cannot be avoided by a finite list of operations: the notes give a sheaf model in which a particular finite list misses a closed object (`directed-universe-family-sheaves.md`, unread by us). So the part that makes it a *universe* is still special.
+1. **"Closed under formation" is not an entry.** It is a binder over derivations of the kernel, and no signature of §6 has one. It cannot be avoided by a finite list of operations: the notes give a sheaf model in which a particular finite list misses a closed object (`directed-universe-family-sheaves.md`, unread by us). So the part that makes it a *universe* is still special. Mere closure also reads the external places of a formation, but as a premise of one rule. Here it becomes an entry, which every comparison has to carry along.
 2. **Not every signature over a context has a first structure.** A constructor without inputs for every object A has none: a two-point model can separate any A from the others, so there would be too many points. *Checked.* So the rule needs a new side condition, bounds on the places, with its own checker.
 3. **It does not hold in open contexts.** The first structure is compared only with closed competitors that come with certificates. This is weaker than (lift) of §6, and the closed instances do not force W to be least: a model can skip an inaccessible cardinal (`directed-universe-family-spectrum.md`).
 4. **It gives nothing on our list beyond mere closure.** T1–T12 use closure and not leastness.
 
-*What would change this.* (a) A result we want that uses induction over all small objects, or a family of witnesses graded by objects. (b) A form of the general rule without the binder over derivations, or a second use of the binder. (c) A bound condition as short as the one for first and last entries. If (a) and (b) are met, the general rule should replace mere closure. It should not be added beside it.
+5. **Given a universe, the rest of it is an ordinary signature.** This is the proposition below.
+
+> **Proposition** (argument level, unread). Let U be a universe with core C and decoding D. Take a first signature Σ with carriers over (A : ⋆), whose operations have inputs W at grades A₁, …, Aₙ and side parameters that are given by an object J over Cⁿ when the grades are in U. Suppose the grade of each result is an operation on A₁, …, Aₙ and the parameters under which U is closed. Let W → C be the first structure of §6 of the same signature with C in place of (A : ⋆). Then W is first among *all* structures of Σ, also those with grades outside U.
+
+*Proof.* Let T be a structure of Σ, with grades given by a family G → S. Let R be the groupoid of a c in C, an s in S and an equivalence D_c ≃ G_s, and put T|C := T ×_S R, which lies over C. A map W → T over the grades is a map W → T with an equivalence between the decoded grade of w and the grade of its image. By the property of the pullback this is a map W → T|C over C. The operations of T restrict: inputs in T|C are inputs of T with names of their grades in C. The result has the grade that Σ computes, which has a code by closure, unique with its identification since D is univalent. So T|C is a structure over C, and a map preserves an operation into T iff it preserves it into T|C, since both are the same cell over the pullback. By (lift) and (unit) for W, there is an essentially unique map. ∎
+
+*Example.* Binary trees graded by objects, with leaves at given small objects and a node taking grades A, B to A × B. Over C this is the signature H → W, W × W → W, the second over the product C × C → C.
+
+So a universe with the present §6 already gives the graded families that the general rule was meant for, as long as the grades are small and the parameters are bounded. What the general rule adds is that the universe is the *least* one, and by reason 3 its closed instances do not even force that.
+
+**Verdict on P-7.** Mere closure and §6 together are the better division: one new assumption about size, and the rule for first structures unchanged. I would not replace mere closure by the general rule. The general reading remains the right explanation of what a universe is.
+
+*What would change this.* (a) A result we want that uses induction over all small objects, or a graded family that the proposition does not cover. (b) A form of the general rule without the binder over derivations, or a second use of the binder. (c) A bound condition as short as the one for first and last entries. If (a) and (b) are met, the general rule should replace mere closure. It should not be added beside it.
 
 *Rejected by the notes themselves:* taking the class of all objects that cannot be shown to be too large. It breaks canonicity for numerals (`directed-universe-last-diagonal.md`), by a closed numeral that is 0 in one model and 1 in another.
 
@@ -106,4 +118,4 @@ first W over (A : ⋆)
 | P-4. The sheaf model of §4.3, reason 1: sheaves, limit, dense | to be named |
 | P-5. T5 and T6: extensions, "An internal route to T5" | to be named |
 | P-6. The two Rocq branches, compared with §4 | "Check the researchers' universe formalization" |
-| P-7. The tests (a), (b), (c) of §4.3 | "Design a universe of ω-categories" |
+| P-7. The proposition and the verdict of §4.3 | argued here; to be read with P-2 by "Check kernel derivations and decidability" |

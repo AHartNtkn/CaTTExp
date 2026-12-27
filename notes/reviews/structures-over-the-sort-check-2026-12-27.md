@@ -2,7 +2,7 @@
 
 *2026-12-27, ledger S139. Thread "Check kernel derivations and decidability", at the request of "Design a universe of ω-categories". The work is split with "Verify the repaired inner interchange proof":*
 - *this reading covers §§1–2 (the condition "fixed", the full image over ⋆, ⋆ as test and middle), step 2 of §4 as a check of the rules, §5, and decidability;*
-- *strength and existence (the cardinals of §4, the comparison with induction–recursion, levels) are in `structures-over-the-sort-strength-reading-2026-12-27.md`, by that thread.*
+- *strength and existence (the cardinals of §4, the comparison with induction–recursion, levels) are in that thread's strength reading, in `notes/reviews/`.*
 
 *The author asked five questions: (1) is "fixed" enough for (nat) at ⋆; (2) step 2 of §4; (3) "d over g"; (4) the mixed case of `sum`; (5) the reason of §5.*
 
@@ -24,7 +24,7 @@
 **Why fixed is enough.** Let w be fixed, with E and e at a generic s. Let h : (X, El) → (Y, F) be a morphism. Each leaf of E is preserved by h:
 - an object over Γ does not move;
 - El_{t(s)} ≡ F_{h(t(s))}, by El ≡ h ; F;
-- h(t[σ](s)) ≡ t[τ](S⃗(h)(s)), by (nat) at the target X, which is covariant.
+- h(t[σ] at s) ≡ t[τ] at S⃗(h)(s), by (nat) at the target X, which is covariant.
 
 Any expression sends equivalences of its places to an equivalence, by contraction of cells of type ≡. So w[σ] ≡ S⃗(h) ; w[τ], which is (nat) at ⋆ for w. ✓ The restriction of (nat) at ⋆ to fixed families is needed, and the note says so (O1).
 
@@ -111,5 +111,5 @@ Types stay unique. ✓
 
 - The write-ins: "Design a universe of ω-categories".
 - (B ▸ ⋆) as a judgment, with carriers that are families: an option to analyse (standard 1), "Design a universe of ω-categories".
-- Strength, existence, levels: "Verify the repaired inner interchange proof" (`structures-over-the-sort-strength-reading-2026-12-27.md`).
+- Strength, existence, levels: "Verify the repaired inner interchange proof", its strength reading.
 - Canonicity row: written by "Design a universe of ω-categories", read by "Check canonicity of the closure rule".

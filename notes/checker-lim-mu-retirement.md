@@ -107,9 +107,23 @@ The class is now on by default (`KMU_LEGACY` turns the old former back on, for c
 | a colimit source | an old `Mu{…}` may have a first structure M(X) as a source: positivity reads its operations, and M(h) is [M(B), S_j(h) ; o_j]_Y with o_j M(B)'s operation at υ |
 | `LamC(N; W; ?)` | a hole at the expected type itself |
 
+## Status (slice 5, step 3)
+
+Review of step 2: `notes/reviews/checker-mu-first-step2-check-2026-12-23.md` (one minor finding, W-1: `LamC` over a first structure did not check its apex; it now does, vignette 76).
+
+An operation's source may now be a discrete cone of X and fixed objects, such as X × X (review N-1, first part). On the sheet the action of such a source S on h is (nat) of the identity, S(h) := 1_{S(N)}⟨h⟩. Three lemmas connect it to the cone, each by (nat) over the carrier with its value at 1 from (nat-β) and unit coherences:
+
+| Lemma | Built as |
+|---|---|
+| S(h) ; π_k ≡ π_k ; h (≡ π_k at a fixed leg) | (nat) at C′(t, k) := (S⟨k⟩ ; π_k ≡ π_k ; k) |
+| nat at a pairing c = [c⃗] into S: c[υ] ; S([σ]) ≡ c[σ] | uniq at S(A), with each leg through the lemma above, β of the two cones and nat of c_k |
+| S([σ]) ; q ≡ S([σ] ; h), for the user's pairing q = [π_k ; h] | two maps into a cone with ≡ legs are ≡ (uniq twice) |
+
+β, the cone rule and `rw` in a model use these. The cone rule's structure cell at such a source is c_e : σ_e ; h → q ; τ_e, with q written as a pairing, as the old former has it. A `Mu{…}` with such sources is now on the sheet by default. Vignette 13's binary trees read no label, and label reads over the corpus go from 279 to 270.
+
 **What still reads the old initial-model formers** (Beta 55, LamC 9, Lam 5, LamCU 4, Cone 4, Pi 2 over the corpus):
 - marked Δ: `^inv` operations (vignettes 6, 10), cell entries such as l : b → b (vignettes 7, 21), and `grpd k` carriers (vignettes 16, 22);
-- operations whose source is a limit, a tensor or a cotensor of X (vignettes 13, 24, review N-1), and multimap entries (vignette 25);
+- operations whose source is a limit with arrows, a tensor, a cotensor or a colimit of X (vignettes 13's T2, 22, 24; the rest of review N-1), and multimap entries (vignette 25);
 - `betaC`, `LamCU` and `betaCU` over an initial model (vignette 9).
 BetaCL (32) and the Beta reads of vignettes 4 and 39–41 belong to limits with arrows (slice 2).
 

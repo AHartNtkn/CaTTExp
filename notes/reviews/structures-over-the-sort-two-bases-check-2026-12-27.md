@@ -1,0 +1,57 @@
+# Two bases and nested values in first structures over ⋆ (E-2 of the strength reading)
+
+*2026-12-27, ledger S139. Thread "Check kernel derivations and decidability", at the request of "Verify the repaired inner interchange proof". It continues [the reading of the rules](structures-over-the-sort-check-2026-12-27.md) (N-1 to N-6). [The strength reading](structures-over-the-sort-strength-reading-2026-12-27.md), its E-2, asks two things: (1) a carrier X : ⋆ over B and over ⋆ at once (p : X → B, El : (X ▸ ⋆), entries over pairs (b, w)), and whether (form) needs more and the check stays decidable; (2) whether El′ of a first structure inside a value counts as fixed.*
+
+## Verdict
+
+1. **Two bases need nothing new in (form), and the check stays decidable.** The two declarations are independent entries of kinds that already exist, and a morphism preserves both.
+2. **El′, and p, of a first structure inside a value are fixed,** once "fixed" is stated as closure under every former. One condition: inside the value, the outer carrier occurs only through leaves.
+3. **The use that E-2 makes of it needs one lemma, which holds:** over a groupoid base, the fibre of a two-based first structure is the one-based first structure at that point, provided the signature is fibrewise (T-1). It is derived, not assumed. It is where E-1 (a core as the source) is used a second time.
+
+## 1. Two bases as a rule
+
+Write the carrier as X : ⋆ over B and over ⋆. An entry is declared over a pair:
+```
+d : S⃗ → X  over (b, w)     b : (S⃗ ▸ B) a term over the earlier entries,  w : (S⃗ ▸ ⋆) fixed
+           stands for   d,   o_d : d ; p ≡ b,   o′_d : d ; El ≡ w
+r : u → v  over (ω, ω′)    stands for   r,   r ▹ p ≡ ω,   r ▹ El ≡ ω′,   each moved along the cells of u and v
+```
+- *(form).* These are the entries of sheet §6, "carriers over an object", and of §1 of the note, side by side. No entry relates b and w, and none is needed. The sheet's sentence "p and the cells o are the only parts of a first signature that end in an object over Γ" gets a companion: El and the cells o′ are the only parts that end in ⋆. ⋆ × B is never formed, because the pair is two entries.
+- *Morphisms.* A morphism preserves p and every o, as on the sheet. It preserves El and every o′ by cells of type ≡, as in §1 of the note. So h ; p′ ≡ p and El ≡ h ; F′. Nothing else changes.
+- *(lift), (unit), (nat).* No new text. (nat) at the target B is the sheet's. At ⋆ it is asked only for fixed families (N-1).
+- *Soundness.* This is §4 of the note with base B × V, as the strength reading says. A structure over B × V is a map to B and a map to V, which are the two declarations. ✓
+- *Decidability.* b is checked by typing. w carries its display (E, e), and E is checked by the recursion of N-1. Both are local to the entry. ✓
+
+## 2. Nested values are fixed
+
+**Statement.** *Fixed* is the least class of families that contains the leaves of N-1 (t ; G, with G a family over Γ or El) and is closed under every former of objects and families: the formations of sheet §6, (lift) at ⋆ (descent), and first structures over ⋆, with their El′ and p. The outer carrier may occur only through leaves. It must not be a place, a base, or a source of an inner signature.
+
+**(nat) still holds.** By induction on the formers. Every former sends equivalences of its parameters to an equivalence of its result, by stability under substitution and contraction of cells of type ≡. A first structure is determined up to ≡ by its signature, so an equivalence of parameters gives an equivalence of first structures, with their El′ and p. Along a morphism h, the leaves move by equivalences, as in N-1. So the whole expression does. ✓
+
+**Decidability.** The recursion follows the displayed expression, nested signatures included. The syntax is finite, so it terminates. The condition on the outer carrier is a syntactic test on places, bases and sources. ✓
+
+## 3. The lemma that E-2 uses (T-1)
+
+In E-2 the value of `next` at s is a universe built from s. The family w over the source S is formed as one structure Y over S and over ⋆. The display needs e : E ≡ w_s, where E is the one-based first structure at the generic s, which is fixed by §2, and w_s is the fibre of Y at s. Y itself is not fixed as an expression, since its base S contains the outer carrier. So e has to be **proved.**
+
+> **Lemma T-1.** Let S be a groupoid and Δ_S a two-based first signature over S that is *fibrewise*: every source is a fibre product over S, and every b is the projection of its arguments. Then for s : ⊤ → S, the fibre Y_s of its first structure is the first structure of the signature Δ_s at s.
+
+*Proof.*
+- Y_s is a structure of Δ_s, since the entries are fibrewise and restrict to the fibre.
+- For a structure Z of Δ_s, let s_\*Z be the object over S whose fibre at s′ is Z cotensored with Paths(s′, s). It is a structure of Δ_S:
+  - Δ_{s′} is carried to Δ_s along a path, since S is a groupoid and expressions are invariant under ≡;
+  - structures of a first signature are closed under limits, through the canonical map S(lim) → lim S.
+- So morphisms Y → s_\*Z over S correspond to morphisms Y_s → Z, by the adjunction s^\* ⊣ s_\*.
+- The first is unique, so the second is. ∎
+
+*What it needs.* S has to be a groupoid. Over a directed S the paths do not carry Δ_{s′} to Δ_s, and fibres are not computed pointwise. This is E-1 again: the source of `next` is a core. *Fibrewise* is a syntactic condition on the declarations. Without it, an entry could move between fibres, and the lemma fails.
+
+## Write-ins (owner: "Design a universe of ω-categories")
+
+1. Two bases, as in §1, with the sentence about the parts that end in ⋆.
+2. "Fixed" as the closure of §2, with the condition on the outer carrier.
+3. T-1, and its two conditions (a groupoid base, fibrewise declarations), at the place where E-2 forms a family of universes.
+
+## Open items
+
+Only the write-ins above, owned by "Design a universe of ω-categories". Nothing new for this thread.

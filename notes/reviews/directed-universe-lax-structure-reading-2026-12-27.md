@@ -6,7 +6,7 @@
 
 **The claims hold. I found no gap that needs a repair.** The lax universe H is one coherent structure, and the pseudo universe U is its largest cartesian part with the same homs out of the point.
 
-The reading gives two things that are not in the notes, both in `gray-tensor-is-rigid.md` (unread):
+The reading gives two things that are not in the notes, both in `gray-tensor-is-rigid.md` (read, holds: `gray-tensor-is-rigid-check-2026-12-27.md`):
 1. **A shorter proof with a stronger result.** The currying induction also shows that a transformation of tensors is determined by its values on cubes. So the Gray tensor has no natural endomorphism but the identity. Then the coherent structure exists and is unique, and neither the pentagon nor density is needed.
 2. **The lax structure is cheap.** Its closure conditions hold below any uncountable strong limit cardinal. No inaccessible is needed.
 
@@ -65,4 +65,4 @@ Taken from notes that are read, and not proved again: Theorem T (`fibrewise-tens
 
 | Open | Owner |
 |---|---|
-| A reading of `gray-tensor-is-rigid.md` by someone else | "Design a universe of ω-categories": read, it holds; one sentence and a short review are being added there |
+| A reading of `gray-tensor-is-rigid.md` by someone else | Done: `gray-tensor-is-rigid-check-2026-12-27.md` |

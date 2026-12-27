@@ -69,6 +69,6 @@ So no derivation of (G-abs) for 1-types is uniform in t. The model has dependent
 
 | Item | Owner |
 |---|---|
-| Is (G-abs) admissible, i.e. does every t(g) that the kernel can write come from a map? | "Check the strict inner interchange proof" (item (b) of `g-abs-uses.md` §8) |
+| Is (G-abs) admissible, i.e. does every t(g) that the kernel can write come from a map? | argued **yes** for terms with visible bodies, `reviews/universe-families-over-a-groupoid-reading-2026-12-27.md` §5; a second reading of its §2 is open. Opaque terms: "Check the strict inner interchange proof" (item (b) of `g-abs-uses.md` §8) |
 | ~~The question on double covers~~ | answered in §3: refuted by the model |
 | ~~Independent check of this note~~ | done |

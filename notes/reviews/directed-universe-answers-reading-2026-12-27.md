@@ -85,9 +85,10 @@ first W over (A : ⋆)
 
 **Not yet as a rule,** for five reasons.
 
-1. **"Closed under formation" is not an entry.** It is a binder over derivations of the kernel, and no signature of §6 has one. It cannot be avoided by a finite list of operations: the notes give a sheaf model in which a particular finite list misses a closed object (`directed-universe-family-sheaves.md`, unread by us). So the part that makes it a *universe* is still special. Mere closure also reads the external places of a formation, but as a premise of one rule. Here it becomes an entry, which every comparison has to carry along.
+1. **"Closed under formation" is not an entry.** It is a binder over derivations of the kernel, and no signature of §6 has one. The notes give a sheaf model in which a particular finite list misses a closed object (`directed-universe-family-sheaves.md`). *Corrected 2026-12-27:* the model holds, but it does not show that no finite list works. One more row, localisation, gives that object and a large class of others, and whether some finite list gives everything is open (P-8; `directed-universe-sheaf-model-check-2026-12-27.md`). Until that is settled, the part that makes it a *universe* is still special. Mere closure also reads the external places of a formation, but as a premise of one rule. Here it becomes an entry, which every comparison has to carry along.
 2. **Not every signature over a context has a first structure.** A constructor without inputs for every object A has none: a two-point model can separate any A from the others, so there would be too many points. *Checked.* So the rule needs a new side condition, bounds on the places, with its own checker.
 3. **It does not hold in open contexts.** The first structure is compared only with closed competitors that come with certificates. This is weaker than (lift) of §6, and the closed instances do not force W to be least: a model can skip an inaccessible cardinal (`directed-universe-family-spectrum.md`).
+   Leastness also gives no induction over the small objects. To show that a property P is closed under formation, a proof may use nothing about the unknown formation, so it can only cite families that are already closed (`universe-table-inputs-reading-2026-12-27.md` §4). The Rocq branch refuses induction for such a declaration as well.
 4. **It gives nothing on our list beyond mere closure.** T1–T12 use closure and not leastness.
 5. **Given a universe, the rest of it is an ordinary signature.** This is the proposition below.
 
@@ -103,20 +104,21 @@ So a universe with the present §6 already gives the graded families that the ge
 
 **Verdict on P-7.** Mere closure and §6 together are the better division: one new assumption about size, and the rule for first structures unchanged. I would not replace mere closure by the general rule. The general reading remains the right explanation of what a universe is.
 
-*What would change this.* (a) A result we want that uses induction over all small objects, or a graded family that the proposition does not cover. (b) A form of the general rule without the binder over derivations, or a second use of the binder. (c) A bound condition as short as the one for first and last entries. If (a) and (b) are met, the general rule should replace mere closure. It should not be added beside it.
+*What would change this.* (a) A result we want that uses leastness, together with a rule that lets it be used for more than comparisons with other closed families, or a graded family that the proposition does not cover. (b) A form of the general rule without the binder over derivations, or a second use of the binder. (c) A bound condition as short as the one for first and last entries. If (a) and (b) are met, the general rule should replace mere closure. It should not be added beside it.
 
 *Rejected by the notes themselves:* taking the class of all objects that cannot be shown to be too large. It breaks canonicity for numerals (`directed-universe-last-diagonal.md`), by a closed numeral that is 0 in one model and 1 in another.
 
 ## 5. What was read, and what is open
 
-**Read in full:** answer (most of it), mere-closure, closure, raw, hierarchy, tests, pseudo-part, oriented, extensions, proof-audit, canonicity-review, dependent, last, last-diagonal, and of the family files current, decision, splitting, table, implementation, unified, extensions, contexts, spectrum. **Read in part:** coherence-review, local-descent, first-arities, dense, sheaves, limit, parameters, carriers. **Opening only:** the rest. "Checked" above marks what I verified myself. The 18 finite check scripts were run and pass. They test finite cases and prove none of the theorems.
+**Read in full:** answer (most of it), mere-closure, closure, raw, hierarchy, tests, pseudo-part, oriented, extensions, proof-audit, canonicity-review, dependent, last, last-diagonal, and of the family files current, decision, splitting, table, implementation, unified, extensions, contexts, spectrum, matching, gluing. **Read in part:** coherence-review, local-descent, first-arities, dense, sheaves, limit, parameters, carriers. **Opening only:** the rest. "Checked" above marks what I verified myself. The 18 finite check scripts were run and pass. They test finite cases and prove none of the theorems.
 
 | Open | Reader |
 |---|---|
 | P-1. Canonicity of mere closure: raw §§1–4, the size induction in canonicity-review §1, and dependent | "Check canonicity of the closure rule" |
-| P-2. The general rule: family-current, splitting and table | the rules: "Check kernel derivations and decidability"; splitting and table: **read**, they hold after two repairs (`universe-split-and-table-reading-2026-12-27.md`); the older inputs those cite: "Design a universe of ω-categories" |
-| P-3. The lax structure: currying, representability, density, and the comparison in pseudo-part §§3–5 | "Check the universe's lax structure" |
-| P-4. The sheaf model of §4.3, reason 1: sheaves, limit, dense | "Check whether finitely many operations suffice" |
+| P-2. The general rule: family-current, splitting and table | the rules: **read** (`directed-universe-family-current-check-2026-12-27.md`), no contradiction, decidable given the supplied derivations; splitting and table: **read**, they hold after two repairs (`universe-split-and-table-reading-2026-12-27.md`); the older inputs those cite: **read** (`universe-table-inputs-reading-2026-12-27.md`), they hold given P-1 |
+| P-3. The lax structure: currying, representability, density, and the comparison in pseudo-part §§3–5 | **read**, holds with no repair (`directed-universe-lax-structure-reading-2026-12-27.md`); a shorter proof with uniqueness in `../gray-tensor-is-rigid.md` (unread) |
+| P-4. The sheaf model of §4.3, reason 1: sheaves, limit, dense | **read, holds** for the one list it treats (`directed-universe-sheaf-model-check-2026-12-27.md`) |
 | P-5. T5 and T6: extensions, "An internal route to T5" | "Check Kan extensions from the universe" |
 | P-6. The two Rocq branches, compared with §4 | "Check the researchers' universe formalization" |
 | P-7. The proposition and the verdict of §4.3 | argued here; to be read with P-2 by "Check kernel derivations and decidability" |
+| P-8. Does some finite list of operations give every closed first and last structure? | "Check whether finitely many operations suffice" |

@@ -189,7 +189,7 @@ So no proof can derive (G-abs) from these rules uniformly in the term t. This se
 | Item | Owner |
 |---|---|
 | (a) (W): derivation or countermodel | this thread, and `archive/conjectures/retired/pointwise-equivalences-over-a-groupoid.md` |
-| (b) Are (INV-grpd) and (G-abs) admissible in the present kernel? The first would be enough (§7) | this thread |
+| (b) Are (INV-grpd) and (G-abs) admissible in the present kernel? The first would be enough (§7) | **answered yes for visible terms**, conditional on a reading of §2 of `reviews/universe-families-over-a-groupoid-reading-2026-12-27.md` (ledger S140) |
 | (g) The form of the rule in CaTT style, §9 | agreed with "Rebuild invertible cells in CaTT style". An independent reading is requested from the coordinator |
 | (f) Is (T) of §3.1 weaker than (W), or derivable? | this thread, and question 3 of the outbox prompt |
 | (d) The spec change, (G-abs) to (W) in the form of §9, together with the new §4 of the sheet ("Rebuild invertible cells in CaTT style"). The list of edits is in §9. The derivations in the spec no longer cite (G-abs), except (T-hom-pt). The places: spec §6.9 "(for Lemma A1 at inner gaps)", §6.10, the sheet's G-abs rows and its (LIFT-inv) instance | this thread |

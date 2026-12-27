@@ -203,6 +203,24 @@ before storing α and the proof, and trying to descend
 either as a function of the endpoints, would fail even
 for a choice of two different parallel arrows.
 
+**Automorphism check.** In the ordinary finite-set example
+take the telescope
+
+    A : ⋆,   f : A → A,   x : 1 → A,   e : f x ≡ x
+
+and a single name with A a four-element discrete object,
+f the transposition (12), and x = 3. The space of object
+matches has 24 points. The map field restricts these to
+the centralizer of (12), consisting of the independent
+permutations of {1,2} and {3,4}. The point field restricts
+the four to two, and e adds no choice by discreteness.
+Thus the self-match has two points. The image of this one
+name has a nontrivial loop even though the original names
+have none. If one tried to descend x to the completed
+prefix (A,f), the automorphism (34) would move it. The
+construction stores x before taking the image and gives
+exactly the stabilizer.
+
 ## 6. Raw syntax
 
 **Exhaustion lemma.** Read the type of a variable from ⋆

@@ -208,11 +208,11 @@ powers or a hierarchy.
 
 At the opposite extreme an operation returning the label groupoid
 itself with no bounded inputs is inadmissible. In a context with
-a variable family its whole label sort has no such bound. If it
-and Boolean powers and arbitrary subsets were permitted on a
-separated answer, the components of the labels would bound the
-number of represented cardinalities while the putative answer
-could grow past that size. More directly, allowing arbitrary
+a variable family its whole label sort has no such bound. For example, on the full universe instance the
+component set of the labels has at least κ elements, since the
+cardinals below the inaccessible κ are cofinal. If the labels
+themselves were admitted, component closure and subsets would
+admit the first missing cardinal κ. More directly, allowing arbitrary
 object variables as nullary outputs would require a single
 ambient-small total to dominate every ambient set. The restrictions
 on coefficients and observation proofs are substantive.

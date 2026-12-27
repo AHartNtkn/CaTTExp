@@ -1,5 +1,10 @@
 # Which last structure gives a universe?
 
+**Follow-up.** The [family carrier proposal](directed-universe-family-carriers.md)
+removes the ambient classifier by extending the sort of carriers.
+It has a new existence assumption and a [relative proof](directed-universe-family-gluing.md).
+The construction below keeps the existing sorts.
+
 [S139](directed-universe.md). **Use the ordinary last rule inside
 an ambient classifier.** A first structure can generate the family
 from one seed and specified operations, and a nested last structure

@@ -20,6 +20,8 @@ answer alone would not do this.
 
 For details see the [signature grammar and examples](directed-universe-family-signatures.md)
 and the [model and relative canonicity argument](directed-universe-family-gluing.md).
+A [worked example](directed-universe-family-example.md) gives the
+finite universe signature and translates a dependent total.
 These are paper proofs. In particular the relative proof relies on
 the existing gluing hypotheses for ordinary structures.
 
@@ -36,8 +38,8 @@ The first is support inclusion. The second keeps both a map I → J
 and the identification of X with the pullback of Y. These expressions
 use only the old first and last structures. Sections are the relative
 product along I → 1. The same construction works over a groupoid of
-parameters. Do not replace either expression by a mere section of
-the untruncated projection. Support inclusion composes by pulling
+parameters. In particular the truncation for inclusion is inside each
+fibre, whereas Cart retains an actual section. Support inclusion composes by pulling
 back the two representation covers successively and using the image
 property. It is unchanged by replacing a family by another of the
 same support.

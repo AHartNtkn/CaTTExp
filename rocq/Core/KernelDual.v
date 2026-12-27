@@ -98,9 +98,10 @@ Proof.
   intros typed hd wi. exact (plain_image_w rule T kernel_name_refl kernel_sides kernel_shapes kernel_name_of kernel_name_of_cell terms solid_terms true kernel_reads kernel_writes
     (deep_index rule same plain_name) kernel_writes_wide kernel_wide_dual ix r (or_introl eq_refl) typed hd wi).
 Qed.
-(* The contraction of Δ is read through refl at the types of Δ's cells ≡, whose sphere
-   D keeps in the first and last gaps; in a middle gap it is open (notes/open-issues.md, S127) *)
-Theorem kernel_via_image co ix r : low_ctx (arity_of ix) = true -> coh_rows rule same (via_name co) ix = Some r -> wm_tm rule same true (via_pattern ix) = true ->
+(* The contraction of Δ is read through refl at the types of the cells ≡ that it
+   contracts, whose sphere D keeps in the first and last gaps; in a middle gap it is
+   open (notes/open-issues.md, S127). Other cells of Δ may be in any gap. *)
+Theorem kernel_via_image co ix r : via_low ix -> coh_rows rule same (via_name co) ix = Some r -> wm_tm rule same true (via_pattern ix) = true ->
   ok_all H T (given r) -> ok_all H T (map (map_premise dual) (given r)) ->
   (dual_image rule T kernel_name_of terms (rule (via_name co)) ix (map_data dual ix) = Some (len (arity r), via_dual rule co ix (map_data dual ix))) *
   ok_tm H T (map_ctx dual (arity r)) (via_dual rule co ix (map_data dual ix)) (map_ty dual (result r)).

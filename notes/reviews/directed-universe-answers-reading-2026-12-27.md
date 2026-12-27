@@ -114,7 +114,7 @@ So a universe with the present §6 already gives the graded families that the ge
 
 | Open | Reader |
 |---|---|
-| P-1. Canonicity of mere closure: raw §§1–4, the size induction in canonicity-review §1, and dependent | "Check canonicity of the closure rule" |
+| P-1. Canonicity of mere closure: raw §§1–4, the size induction in canonicity-review §1, and dependent | **read** (`mere-closure-canonicity-check-2026-12-27.md`): it holds, relative to S107; §7 there says what carries over to another rule |
 | P-2. The general rule: family-current, splitting and table | the rules: **read** (`directed-universe-family-current-check-2026-12-27.md`), no contradiction, decidable given the supplied derivations; splitting and table: **read**, they hold after two repairs (`universe-split-and-table-reading-2026-12-27.md`); the older inputs those cite: **read** (`universe-table-inputs-reading-2026-12-27.md`), they hold given P-1 |
 | P-3. The lax structure: currying, representability, density, and the comparison in pseudo-part §§3–5 | **read**, holds with no repair (`directed-universe-lax-structure-reading-2026-12-27.md`); a shorter proof with uniqueness in `../gray-tensor-is-rigid.md` (unread) |
 | P-4. The sheaf model of §4.3, reason 1: sheaves, limit, dense | **read, holds** for the one list it treats (`directed-universe-sheaf-model-check-2026-12-27.md`) |

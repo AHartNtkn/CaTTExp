@@ -1,6 +1,6 @@
 # A universe rule without a finite list and without "closed under formation"
 
-*2026-12-27, S139. Thread "Check whether finitely many operations suffice", at the coordinator's request. Argument level, unread. It uses `conjectures/outbox/directed-universe-closure.md`, `-mere-closure.md` and `-last-gluing.md`, and the check `reviews/directed-universe-sheaf-model-check-2026-12-27.md`, called [SM].*
+*2026-12-27, S139. Thread "Check whether finitely many operations suffice", at the coordinator's request. Argument level, being read by "Check kernel derivations and decidability". It uses `conjectures/outbox/directed-universe-closure.md`, `-mere-closure.md` and `-last-gluing.md`, and the check `reviews/directed-universe-sheaf-model-check-2026-12-27.md`, called [SM].*
 
 ## 0. Outcome
 
@@ -8,7 +8,8 @@
 2. **It does not force the clause "closed under what the kernel can form".** That clause comes from asking for more: that the universe be the *least* such family, given by a signature. An induction principle has to name every closure step, so all formations have to become one entry.
 3. **Without leastness the clause disappears into a rule that the kernel has.** (form) is already one scheme over all signatures. The universe rule is a condition on it: *if every fixed place holds a small object, the result is small.* "Fixed place" is a notion of sheet §6, so nothing new is inspected.
 4. **The conclusion is one statement of the form "this map is invertible":** the family has exactly one classifying map. Univalence is a case of it.
-5. **It is not a new assumption beside the researchers' ones.** It is equivalent to their rule of unique classification, and the completion of a merely closed family satisfies it. So their proofs of T1–T12, soundness and canonicity carry over, relative to the same inputs.
+5. **The parameter groupoid P has to stay** (§8).
+6. **It is not a new assumption beside the researchers' ones.** It is equivalent to their rule of unique classification, and the completion of a merely closed family satisfies it. So their proofs of T1–T12, soundness and canonicity carry over, relative to the same inputs.
 
 ## 1. What forces the clause
 
@@ -100,7 +101,7 @@ So the two have the same models and strength for the universe itself. What (smal
 
 - *Is it a special case of a better rule?* It is the size reading of (form): the rule that forms an object also says when the object is small. This is how type theories with universes state closure, one level annotation on each formation rule. Here there is one formation rule, so there is one annotation.
 - *What is assumed?* That there is a closed univalent family with this closure. This is the inaccessible cardinal, and it cannot be derived.
-- *What is still not pretty:* the premise at a generic point with a separate P. It would go away if the kernel could turn a term over x : ⊤ → P into a map out of P. For closed P that is the translation of `directed-universe-dependent.md`, a theorem about derivations and not a rule. I see no way to drop P from the statement at present.
+- *What is still not pretty:* the premise at a generic point with a separate P. It cannot be dropped (§8).
 
 ## 6. Comparison with the two open rules
 
@@ -115,18 +116,66 @@ So the two have the same models and strength for the universe itself. What (smal
 
 - *The first row* is a choice of presentation, by Proposition 2.
 - *The second row* answers item 3 of §4 there: totals need no form of signature of their own, if a small object may be given as the total of a map B → U.
-- *Open contexts* look sound for (small) too. The type of a code asks that it agree along W → W′ for every variable W. It does: the fixed places are small, so they vary only by equivalences, and the terms of Φ agree by (nat) (§4, third row). To be written out with the soundness row asked for there.
-- *The parameter cannot simply be dropped.* The suggestion reads a code for Fun(D_a, D_b) in the context a, b : ⊤ → C as a map C² → C. A term over a, b is not a map: the kernel has no rule that abstracts a point. Without the map there is no recursion on ℕ, so T8 is not reached. One needs either P in the statement or the translation of `directed-universe-dependent.md`, extended to the new rule, and that extension is again the rule with P.
+- *Open contexts* look sound for (small) too. The type of a code asks that it agree along W → W′ for every variable W. It does: the fixed places are small, so they vary only by equivalences, and the terms of Φ agree by (nat) (§4, third row). This is written out in §7.
+- *The parameter cannot simply be dropped.* The suggestion reads a code for Fun(D_a, D_b) in the context a, b : ⊤ → C as a map C² → C. A term over a, b is not a map: the kernel has no rule that abstracts a point. Without the map there is no recursion on ℕ, so T8 is not reached. §8 has a model.
 
 So the form I would put forward is **(small), with P, in any context**.
 
-## 7. Open
+## 7. Soundness in open contexts
+
+Let (small) be stated over any Γ, with K and F closed constants. This is its row for Theorem R (`theorem-r-proof.md` S.3), in the inductive model C. The argument is the one sketched as I-2 in `reviews/universe-inputs-section4-check-2026-12-27.md` §2, written out.
+
+**Setting.** 𝒱^{(J)} is the category of J-diagrams with strong naturality, and K, F are constant diagrams. The data are P, T → P and the premise, in an environment of shape J. Inv is a proposition, so the solution space is contractible as soon as Code_P(T) → P is invertible in 𝒱^{(J)}. Faces and projections are then automatic.
+
+> **Lemma.** Let U have an initial object and let p : U → 1. Let Δ be a signature in 𝒱^{(U)} whose fixed places are constant diagrams. Then Δ is p* of a signature Δ₀ of 𝒱, and its first or last structure is p* of that of Δ₀.
+
+*Proof.* By induction on the length of Δ.
+- *Expressions.* A fixed place is constant and a carrier occurs only covariantly. So every expression in a carrier diagram X is computed at each vertex. For a residual K\X with K constant, the value at u is a limit over u/U of terms in which only X varies, which is K\X_u.
+- *Ends of cells.* An end u is an operation on all structures X of the earlier part, natural in X. The map p*(X_j) → X over j/U is a morphism of structures, so the component of u at j depends only on X_j. At a constant structure p*A, u is a map between constant diagrams on U. Since U has an initial object, such maps are the maps between the values. So the components of u at all vertices agree, coherently, and u comes from an operation u₀ on structures in 𝒱.
+- *The structure.* So Δ ≃ p*Δ₀. Restriction along a projection preserves first and last structures (the weak H4′ of S.3). ∎
+
+**The row.**
+1. *Fibres vary by equivalences.* Let j be a vertex and x a point of P_j. On U := j/J, an end face with initial object j, x gives a point ⊤ → P|_U, which is an environment for the premise. A small object there is constant: a map ⊤ → K of diagrams on U is one point of K, so F_k is constant, and a total of c*El is constant if its base B is, since c is then a map between constant diagrams. By the Lemma the fibre T_x is a constant diagram on U. So for each arrow j → j′ the map from the fibre of T_j at x to that of T_{j′} at the image of x is an equivalence.
+2. *Code is computed at each vertex.* Its only part that is not a limit is the equivalence T_x ≃ F_k. By 1 the diagram of fibres is locally constant, so this is the groupoid of equivalences at each vertex, with transitions by composition.
+3. *At a vertex* the statement is (small) in C: each fibre of T_j is the structure of a signature with small places, or a small total. So it is small, and it has a unique code. ∎
+
+**Consequences.**
+- (nat) is sound with (small) in open contexts, by the same corollary as for the other rules.
+- The premise is what makes this work. Without small objects at the fixed places, step 1 fails: with W → W′ in place of a constant, the fibre moves along an arrow and its code cannot.
+- *Inputs:* H2(b), as for every row, and the size lemma in C.
+- *Canonicity* is a separate matter. The gluing calculation of `directed-universe-closure.md` already works at an arbitrary environment over x, but it is written for closed heads.
+
+## 8. Can the parameter P be dropped?
+
+Let **(small₀)** be the rule for one object, in any context: if every fixed place of Φ holds a small object, or X is small, then Code_⊤(X) → ⊤ is invertible. It is (small) at P = ⊤. Univalence of F is then a separate assumption. The hope is that (small) follows, because a term given at a generic point of a groupoid comes from a map (`reviews/universe-families-over-a-groupoid-reading-2026-12-27.md`, claim (1) and §5).
+
+**It does not follow.** That claim is about the rules of the present kernel. It is proved by recursion on the derivation, with one clause for each rule. A new rule needs a clause of its own, and the clause for (small₀) over a groupoid S is (small) at P = S. The next model shows that this clause cannot be supplied from the other rules.
+
+> **Proposition 3.** There is a model of the kernel, (small₀) in every context, and univalence of F, in which there is no map m : K × K → K with F_{m(k, l)} ≃ Fun(F_k, F_l) over K × K.
+
+*Proof.* Take C^{[1]}, the arrows X₁ → X₀ of C, which are presheaves on a category with two objects. It is a model of the kernel as in [SM] §1, with the trivial topology. A context is read as the space of its global data. This is allowed, since no rule of the present kernel has a premise at a generic point.
+- *The family.* Let κ be inaccessible and X₀ a set with at least κ elements. Let K at level 1 be the groupoid of constant objects X = X with X κ-small. At level 0 let it be the groupoid of κ-small objects together with the component of X₀. This is a sub-object of the universe of C^{[1]} at a larger bound, so the family F on it is univalent.
+- *(small₀).* A point of K is a point at level 1, so a constant κ-small object. If B is constant, a map from B to the classifier of F is determined at level 1, so it takes only κ-small constant values, and its total is constant and small. By the Lemma of §7, for the shape [1], the first or last structure of a signature with constant fixed places is constant. It is κ-small by the size lemma, so it has a code, and this is unique. With a diagram shape J as well, a point of K is still constant.
+- *No m.* At level 0, m(X₀, X₀) would be a code for Fun(X₀, X₀). This set has more elements than X₀ and is not κ-small, so no point of K has it as its fibre. ∎
+
+So with (small₀) alone there is a code of Fun(F_k, F_l) for given k and l, and no family of codes. Admissibility of "generic point ⟹ map" is *lost* when (small₀) is added.
+
+**What P is worth.** Univalence makes Code_P(T) → P monic. So (small) follows from (small₀) and univalence as soon as one has the test
+
+> (GM) a monic map of groupoids through which a generic point lifts is invertible.
+
+Conversely `directed-universe-local-descent.md` §3 derives (GM) for closed maps from closure over parameters. So, for closed data, **(small) is the same as (small₀), univalence and (GM)**, relative to that section, which I followed only in outline. (GM) is a test at generic points, which the sheet lists as not wanted (§11), and the model above refutes it at Code_{K×K}.
+
+**Verdict.** Keep P. The alternative is a second rule of a kind that the sheet has removed. P has a plain reading: closure has to hold for families of small objects and not only for one at a time.
+
+This also settles the difference with the two open rules (§6): as stated, without P, they do not give the map C² → C.
+
+## 9. Open
 
 | Item | Owner |
 |---|---|
-| A reading of this note, §§3 and 4 first | to be named by the coordinator |
-| A reading of "Canonicity for the revised rule" in `directed-universe-closure.md`, now the main input for canonicity | proposed: "Check canonicity of the closure rule", which reads the harder version |
+| A reading of this note, §§3, 4, 7 and 8 | "Check kernel derivations and decidability" |
+| A reading of "Canonicity for the revised rule" in `directed-universe-closure.md`, now the main input for canonicity | "Check canonicity of the closure rule" |
+| Canonicity of (small) in open contexts | "Check canonicity of the closure rule", with the row above |
 | Whether to put (small) in place of mere closure as the baseline | "Design a universe of ω-categories" |
-| Soundness of (small) in open contexts, written out (§6) | this thread; reader: "Check kernel derivations and decidability" |
-| The generic point: can P be dropped from the statement? | this thread |
 | The finite basis question (P-8) | this thread. It no longer blocks a design: it matters only if leastness is wanted |

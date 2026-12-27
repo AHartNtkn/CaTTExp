@@ -130,6 +130,6 @@ It is known for lifting signatures (§4, unread). The cases left:
 | Item | Owner |
 |---|---|
 | The finite basis question, cases 1 to 3 | this thread; prompt: `conjectures/outbox/finite-basis-for-closure.md` |
-| A reading of §§3 and 4 | to be named by the coordinator |
+| A reading of §§3 and 4 | "Check Kan extensions from the universe" |
 | H2(b) of Theorem R beyond the sketch | its owner in `theorem-r-proof.md` S.7 |
 | What this changes in the choice of rule (P-7) | "Design a universe of ω-categories" |

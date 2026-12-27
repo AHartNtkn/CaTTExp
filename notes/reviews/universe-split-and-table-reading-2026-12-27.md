@@ -6,11 +6,11 @@
 
 - **The split construction is right** in the full model for signatures without directed witnesses (§1). I could not break it.
 - **One claim about its scope is wrong** (§2). With several witness inputs it computes the answer for the product, and the kernel's operations use the Gray tensor. The repair is short, and the proof survives it.
-- **The relative canonicity proof holds with one step added** (§3). As written it does not say how to treat a formation derivation that mentions later constants. A lemma on abstracting constants closes this.
+- **The relative canonicity proof holds with one step added** (§3). As written it does not say how to treat a formation derivation that mentions later constants. Letting the derivations use fresh constants with arbitrary values closes this. *(Corrected the same day: the first version turned the constants into variables, which is false for the formal syntax.)*
 - **The restriction on cells can be weakened** (§4).
 - **For the design:** the split shows that a mixed declaration needs no assumption beyond the pure one. So a mixed declaration should be a derived form and not a rule (§5).
 
-"Holds" means relative to the inputs named above. Nothing here is machine checked.
+"Holds" means relative to the inputs named above. Only the set-level form of §1 has been machine checked (§6).
 
 ## 1. The split construction
 
@@ -60,11 +60,15 @@ The proof lifts a closed table to the comma. For a first family it takes the sup
 
 **The missing step.** For an inherited formation entry, closure of U is asked "for every actual glued assignment to a clause". Here an assignment is a formation derivation. In a finite table U may be followed by an introduction whose derivation Δ mentions *later* constants, for example a comparison out of U. When U is constructed, those constants have no interpretation yet. If the derivations range over the whole table, the definition of U is circular. If they range over the prefix of U, the later introduction is not covered.
 
-*Repair.* Let the derivations range over the language of the prefix of U, in **any** finite telescope Γ, at every glued assignment to Γ. Then use:
+*Repair.* Let the derivations range over the language of the prefix of U together with **any** finite list of fresh constants y₁, …, yₙ, where the type of each is an ordinary type over the earlier ones. An assignment gives each yᵢ an arbitrary glued value of its type. The interpretation treats it like any other closed constant, with a constant cylinder. Then:
 
-> **Lemma.** Let Δ be a formation derivation, with its membership evidence, in the language with the later constants h₁, …, hₙ. Replace these by fresh variables x₁, …, xₙ, in dependency order. The result Δ′ is a derivation over the telescope (x₁, …, xₙ) in the language of the prefix, and Δ = Δ′[h/x].
+> **Lemma.** Let Δ be a formation derivation, with its membership evidence, in the language with the later constants h₁, …, hₙ. Rename these to y₁, …, yₙ, in dependency order. The result Δ′ is a derivation in the language of the prefix with the fresh constants y, and Δ is Δ′ with y renamed to h.
 
-*Proof.* The constants have empty arity, and the type of each is an ordinary type over the earlier ones (`-table` §1). So (x₁, …, xₙ) is a telescope. No old rule asks that a term be closed or be a constant, and constants never occur in the pattern of a contraction. They lie over the prefix, so in a signature, and in (nat), the variables stand where only data over Γ is allowed. The new rules need closed data, but they are used to declare a constant and not inside an ordinary term. ∎
+*Proof.* Constants have empty arity, and the type of each is an ordinary type over the earlier ones (`-table` §1). The old rules see only the type of a constant. So an injective renaming of constants commutes with every rule, also inside signatures and coherences. The new rules need closed data, but they are used to declare a constant and not inside an ordinary term. ∎
+
+S is still closed, because the size lemma holds at every interpretation of the constants. The intersection is unchanged.
+
+*Correction.* The first version replaced the constants by **variables** of a telescope. That is false for the formal syntax, as "Check the researchers' universe formalization" found with a compiled example. There the signature of a former and the context of a coherence are closed data. A constant h can stand inside them, as in the last signature (W; W → h), and a variable cannot. With a variable one has to write another expression, the signature (A; W; W → A) applied to it. The two last structures are equivalent but not the same term. With fresh constants nothing has to be moved out, so neither a restriction on constants nor a transport is needed.
 
 When the later introduction is lifted, h₁, …, hₙ have been lifted, and closure of U at Δ′ with this assignment gives the output. The bound still holds, since the external object slots of Δ have to occur in U. The same reading is needed for Z when such an entry is forwarded, and in §6 of `-unified`, which has the same wording. Entries that are written out are not affected: an assignment to them consists of data.
 
@@ -92,6 +96,6 @@ This is a sketch, and I have not used it in the verdict.
 | Item | Owner |
 |---|---|
 | Put the repairs of §§2 and 3, and the design point of §5, into the proposal | "Design a universe of ω-categories" |
-| Machine check of §1, and of the lemma of §3 for the formal syntax | "Check the researchers' universe formalization" |
+| Machine check of §1: **done for sets** in Rocq, without axioms, for any number of sorts and operations and any types of positions; not for cells between witnesses or higher structure. The renaming lemma of §3 for the formal syntax: taken by that thread, partly proved. The product in place of the Gray tensor in `ExtensionUniform.v` and `ExtensionSplit.v` (branch `rocq/context-extensions`), where the repair of §2 is missing; `ExtensionWitness.v` uses the Gray tensor | "Check the researchers' universe formalization" |
 | The older inputs: the comma for ordinary structures with the size lemma, and the matching construction | "Design a universe of ω-categories", which is reading the whole set |
 | The sketch of §4, if a mixed declaration with such a cell is wanted | "Verify the repaired inner interchange proof" |

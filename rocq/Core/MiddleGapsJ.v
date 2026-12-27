@@ -58,3 +58,15 @@ Lemma arrow_maps : map (fun g => ck G5 (arrow_at g H (var 3) (var 4) (var 5)) (a
 Proof. vm_compute. reflexivity. Qed.
 Lemma unit_above : map (fun g => ck (G g) (unit_at g (B g) (var 5)) (arrg (B g) (var 5) (var 5) g)) [0; 1; 2] = [true; true; true].
 Proof. vm_compute. reflexivity. Qed.
+
+(* refl at towers of cells in a middle gap g of a map with n inputs, k cells high
+   (a cell of dimension k + 1): T₀ = (X₁, …, X_n ▸ Y), T_{j+1} the cells in gap g
+   between the last two cells of type T_j *)
+Fixpoint tw (n g k : nat) : list (Ty K) * Ty K := match k with
+  | 0 => ([], mm_hom (@multimap nat) (seq 0 n) n)
+  | S k => let '(l, A) := tw n g k in let b := S n + length l in (l ++ [A; A], arrg A (var b) (var (S b)) g) end.
+Definition tower_at n g k := let '(l, A) := tw n g k in (cx (repeat star (S n) ++ l ++ [A]), A).
+Definition refl_tower n g k := let '(D, A) := tower_at n g k in ck D (refl_ (@rule nat) A (var (len D - 1))) (eqv A (var (len D - 1)) (var (len D - 1))).
+Lemma refl_towers : map (fun '(n, g, k) => refl_tower n g k)
+  [(2, 2, 1); (2, 2, 2); (2, 2, 3); (3, 2, 1); (3, 3, 1); (3, 2, 2); (3, 3, 2); (3, 3, 3); (4, 4, 2); (4, 4, 3)] = repeat true 10.
+Proof. vm_compute. reflexivity. Qed.

@@ -283,15 +283,11 @@ impl Checker {
     /// inverse law inv_l(inv_ρ(s))); with the target known, the same for the
     /// inverse step, inverted. Returns the cell and the two models.
     fn rec_step(&mut self, b: BrepId, m: &[TmId], k: usize, st: &Step, known_src: bool) -> R<(TmId, Vec<TmId>, Vec<TmId>)> {
-        let delta = match self.st.breps.get(b).clone() {
-            Brep::Mu(d) => d,
-            _ => return Err("not an initial model".into()),
-        };
-        let gt = self.gens_tm(b)?;
+        let (_, delta, gt) = self.rs_delta(b)?;
         // the cell variables touching k, as (entry, k is its source)
         let mut touch = vec![];
         for j in 1..delta.len() {
-            let opened = self.st.open_ty(delta[j].ty, &gt);
+            let opened = self.st.open_ty(delta[j], &gt);
             if let Ty::Arr(ba, ox, oy) = self.st.tyv(opened) {
                 if ba != self.st.star {
                     let (xk, yk) = (gt.get(k) == Some(&ox), gt.get(k) == Some(&oy));
@@ -342,14 +338,12 @@ impl Checker {
     /// cone rule asks every structure cell to be inv, so only invertible
     /// steps go through (the kernel decides).
     fn rec_cone(&mut self, b: BrepId, sg: &[TmId], ta: &[TmId], k: usize, st: &Step, extra: &[(usize, TmId)]) -> R<TmId> {
-        let delta = match self.st.breps.get(b).clone() {
-            Brep::Mu(d) => d,
-            _ => return Err("not an initial model".into()),
-        };
+        let (first, delta, gt) = self.rs_delta(b)?;
         // a point moved under a cell variable changes that variable's type:
         // its entry would have to move too (not built yet, S75(e″))
         for (m, side) in [(sg, "source"), (ta, "target")] {
-            if let Err(e) = self.check_model(b, m) {
+            let r = if first { self.sig_structure(b, m, side).map(|_| ()) } else { self.check_model(b, m).map(|_| ()) };
+            if let Err(e) = r {
                 return Err(format!(
                     "the {} model is not a model ({}): cell variables at that operation depend on it and would have to move too, which rw does not build",
                     side, e
@@ -358,12 +352,11 @@ impl Checker {
         }
         let a = sg[0];
         let h = self.id(a)?;
-        let xv = self.brep_gens[&b][0];
+        let Tm::Var(xv) = self.st.tmd(gt[0]).clone() else { return Err("internal: carrier".into()) };
         let mut cells: Vec<TmId> = vec![];
         let mut src_x: Vec<Option<TmId>> = vec![None; delta.len()];
-        let gt = self.gens_tm(b)?;
         for j in 1..delta.len() {
-            let opened = self.st.open_ty(delta[j].ty, &gt);
+            let opened = self.st.open_ty(delta[j], &gt);
             let Ty::Arr(ba, ox, oy) = self.st.tyv(opened) else { return Err("unexpected entry of Δ".into()) };
             if ba != self.st.star {
                 // a cell variable l : x ⇒ y between earlier operations: the
@@ -423,7 +416,10 @@ impl Checker {
                 cells.push(c);
                 continue;
             }
-            let (_, src) = self.op_source(b, delta[j].ty)?;
+            let src = match self.st.tyv(opened) {
+                Ty::Arr(_, s, _) => s,
+                _ => return Err("unexpected entry of Δ".into()),
+            };
             let l = self.comp(sg[j], h)?;
             let (base, r) = if self.st.mentions_var(src, &[xv]) {
                 let mut ma = HashMap::new();
@@ -444,64 +440,28 @@ impl Checker {
             };
             cells.push(c);
         }
-        let cone = self.st.tm(Tm::Cone(b, false, sg.to_vec(), ta.to_vec(), h, cells));
+        let (cone, p) = if first {
+            (self.mf_cone(b, sg, ta, h, &cells, false)?, self.st.tm(Tm::Sg(SgK::Lift(0), b, sg.to_vec())))
+        } else {
+            (self.st.tm(Tm::Cone(b, false, sg.to_vec(), ta.to_vec(), h, cells)), self.st.tm(Tm::Pi(b, sg.to_vec(), 0)))
+        };
         let ct = self.infer(cone)?;
         let Ty::Arr(cb, cl, _) = self.st.tyv(ct) else { return Err("cone is not a cell".into()) };
-        let p = self.st.tm(Tm::Pi(b, sg.to_vec(), 0));
         let uw = self.st.arr(cb, p, cl);
         let unit = self.fill(uw)?;
         self.comp(unit, cone)
     }
 
-    /// rec_step over a first structure (slice 5): [σ] → [τ] for a step in
-    /// entry k, by the sheet's cone of the identity of the carrier (no cell
-    /// entries on the sheet's class, so nothing else moves)
-    fn rec_step_first(&mut self, b: BrepId, m: &[TmId], k: usize, st: &Step) -> R<(TmId, Vec<TmId>, Vec<TmId>)> {
-        let (_, es) = self.sig_entries(b)?;
-        let mut sg = m.to_vec();
-        let mut ta = m.to_vec();
-        sg[k] = st.from;
-        ta[k] = st.to;
-        self.sig_structure(b, &sg, "the source structure")?;
-        self.sig_structure(b, &ta, "the target structure")?;
-        let a = sg[0];
-        let h = self.id(a)?;
-        let gens = self.mf_gens(b)?;
-        let gt: Vec<TmId> = gens.iter().map(|&v| self.st.var(v)).collect();
-        let x = gt[0];
-        let mut cells = vec![];
-        for j in 1..es.len() {
-            let opened = self.st.open_ty(es[j].ty, &gt);
-            let (_, src, _) = self.arr_parts(opened, "an operation")?;
-            let l = self.comp(sg[j], h)?;
-            let (base, r) = if src == x {
-                (self.map_ty(a, a), self.comp(h, ta[j])?)
-            } else if self.st.mentions_var(src, &gens) {
-                // a cone of X and fixed objects: S(1) as the pairing
-                let mut ma = HashMap::new();
-                ma.insert(gens[0], a);
-                let sa = self.st.subst_tm(src, &ma, &mut HashMap::new());
-                let sh = self.src_action(src, gens[0], a, a, h)?;
-                (self.map_ty(sa, a), self.comp(sh, ta[j])?)
-            } else {
-                (self.map_ty(src, a), ta[j])
-            };
-            let want = self.st.arr(base, l, r);
-            let c = if j == k {
-                let lem = Lemma { label: "step".into(), cell: st.cell, metas: vec![], shown: vec![], nth: None, rev: false };
-                self.rewrite(want, &[lem]).map_err(|e| format!("the structure cell is not built: {}", e))?.0
-            } else {
-                self.fill(want).map_err(|e| format!("structure cell {} is not a coherence: {}", j, e))?
-            };
-            cells.push(c);
+    /// Δ's entry types and generic variables, for Mu and for first structures
+    fn rs_delta(&mut self, b: BrepId) -> R<(bool, Vec<TyId>, Vec<TmId>)> {
+        if let Brep::Mu(d) = self.st.breps.get(b).clone() {
+            let gt = self.gens_tm(b)?;
+            return Ok((false, d.iter().map(|e| e.ty).collect(), gt));
         }
-        let cone = self.mf_cone(b, &sg, &ta, h, &cells, false)?;
-        let ct = self.infer(cone)?;
-        let Ty::Arr(cb, cl, _) = self.st.tyv(ct) else { return Err("cone is not a cell".into()) };
-        let p = self.st.tm(Tm::Sg(SgK::Lift(0), b, sg.clone()));
-        let uw = self.st.arr(cb, p, cl);
-        let unit = self.fill(uw)?;
-        Ok((self.comp(unit, cone)?, sg, ta))
+        let (_, es) = self.sig_entries(b)?;
+        let gens = self.mf_gens(b)?;
+        let gt = gens.iter().map(|&v| self.st.var(v)).collect();
+        Ok((true, es.iter().map(|e| e.ty).collect(), gt))
     }
 
     /// Replace every occurrence of `sub` in t (through coherence arguments).
@@ -1116,7 +1076,7 @@ impl Checker {
                     let Ok(mt) = self.infer(m[k]) else { continue };
                     let Ok((inner, _)) = self.rw_cands(mt, m[k], lem, target_side, inverse, limit) else { continue };
                     for st in inner {
-                        let r = if first { self.rec_step_first(bb, &m, k, &st) } else { self.rec_step(bb, &m, k, &st, !target_side) };
+                        let r = self.rec_step(bb, &m, k, &st, !target_side);
                         let (cell, sg, ta) = match r {
                             Ok(c) => c,
                             Err(e) => {

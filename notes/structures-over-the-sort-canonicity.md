@@ -139,7 +139,7 @@ So the schema should read:
 
 *Soundness.* The object M of §2 with D over B in place of G El_s is an object of C, and Lemma 1 is its universal property. So (a) to (c) hold with M for V.
 
-*What it costs.* One more line in the grammar. Without it, canonicity holds as in §4, for closed instances.
+*What it costs.* Three sentences in (form) (`structures-over-the-sort.md` §1). It is decidable with unique types, and the reason for it is the reason for bases on the sheet (`reviews/structures-over-the-sort-two-bases-check-2026-12-27.md` §4). Without it, canonicity holds as in §4, for closed instances.
 
 ## 6. Inputs and open points
 
@@ -147,4 +147,3 @@ So the schema should read:
 |---|---|
 | K1, the row of ordinary first structures relative to X_s, residuals as sources | S107 |
 | A reading of §§2–5, first Lemma 4, the right adjoints in §3, and step 4 of §4 | "Check canonicity of the closure rule" |
-| The base as a list: is it decidable, and is the grammar still that of §6 of the sheet | "Check kernel derivations and decidability", with E-2 |

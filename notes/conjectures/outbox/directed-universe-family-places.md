@@ -1,5 +1,12 @@
 # Which parameters of an entry have to be bounded?
 
+**Revision.** The [current rule](directed-universe-family-current.md)
+removes the retained telescope and the condition on discarded
+inputs for written first operations. Their arguments are kept
+at an ordinary probe in [the split proof](directed-universe-family-splitting.md).
+The bounds, cell clause and formation pattern below are
+still used.
+
 For [S139](directed-universe.md). I would put the following
 condition next to the fixed and open places of
 [§6](../../../spec/kernel-summary.md#signatures).

@@ -1015,8 +1015,9 @@ impl Elab {
     /// there has a known type, and with insertion on a gap to that type is
     /// closed (T₁ under the former, K25).
     fn model_exprs(&mut self, b: BrepId, es_in: &[Expr]) -> R<Vec<TmId>> {
-        let es = match self.ck.st.breps.get(b).clone() {
-            Brep::Mu(es) => es,
+        let es: Vec<TyId> = match self.ck.st.breps.get(b).clone() {
+            Brep::Mu(es) => es.iter().map(|e| e.ty).collect(),
+            _ if self.is_first(b) => self.ck.sig_entries(b)?.1.iter().map(|e| e.ty).collect(),
             _ => return self.exprs(es_in),
         };
         if es_in.len() != es.len() {
@@ -1031,7 +1032,7 @@ impl Elab {
             // Δ's entry types mention only earlier entries
             let mut pad = m.clone();
             pad.resize(es.len(), m[0]);
-            let want = self.ck.st.open_ty(es[j].ty, &pad);
+            let want = self.ck.st.open_ty(es[j], &pad);
             let mut t = self.expr_want(e, Some(want))?;
             let tt = self.ck.infer(t)?;
             if tt != want {
@@ -1659,7 +1660,7 @@ impl Elab {
                 one(g, 2)?;
                 let b = self.brep_of(&g[0][0])?;
                 if self.is_first(b) {
-                    let m = self.exprs(&g[1])?;
+                    let m = self.model_exprs(b, &g[1])?;
                     return self.ck.mf_rec(b, &m);
                 }
                 let m = self.model_exprs(b, &g[1])?;
@@ -1705,7 +1706,7 @@ impl Elab {
                 }
                 if self.is_first(b) {
                     one(g, 4)?;
-                    let m = self.exprs(&g[1])?;
+                    let m = self.model_exprs(b, &g[1])?;
                     let c = self.under_first(b, &g[3])?;
                     if c.len() != 1 {
                         return Err("β over a first structure: one body".into());
@@ -1729,6 +1730,16 @@ impl Elab {
             "betaC" | "betaC'" => {
                 let inv = n == "betaC'";
                 let b = self.brep_of(&g[0][0])?;
+                if self.is_first(b) {
+                    // betaC(N; σ; W; l) at a cell entry l
+                    one(g, 4)?;
+                    let m = self.model_exprs(b, &g[1])?;
+                    let _w = self.expr(&g[2][0])?;
+                    let Expr::Id(en, _) = &g[3][0] else { return Err("betaC over a first structure: the body is a cell entry (other bodies: not yet)".into()) };
+                    let names = self.ck.st.brep_names.get(&b).cloned().unwrap_or_default();
+                    let j = names.iter().position(|x| x == en).ok_or("betaC over a first structure: the body is a cell entry (other bodies: not yet)")?;
+                    return self.ck.mf_betac_entry(b, &m, j, inv);
+                }
                 if !self.is_mu(b) {
                     // betaC(L; W; c; c'; m; g), S74(a)
                     one(g, 6)?;
@@ -1853,14 +1864,15 @@ impl Elab {
                 let b = self.brep_of(&g[0][0])?;
                 if self.is_first(b) {
                     one(g, 3)?;
-                    let _w = self.expr(&g[1][0])?;
+                    let wt = self.expr(&g[1][0])?;
                     let c = self.under_first(b, &g[2])?;
                     if c.len() != 1 {
                         return Err("Λ on cells over a first structure: one body".into());
                     }
                     let ups = self.ck.sig_upsilon(b)?;
                     let t = self.ck.mf_inst(b, c[0], &ups)?;
-                    self.ck.infer(t)?;
+                    let tt = self.ck.infer(t)?;
+                    self.ck.mf_lamc_apex(wt, tt)?;
                     return Ok(t);
                 }
                 if self.is_mu(b) {
@@ -2327,7 +2339,8 @@ impl Elab {
                 if self.is_first(b) && matches!(g[2][0], Expr::Hole(_)) {
                     // over a first structure LamC(N; W; γ) is γ at υ, so a
                     // hole for γ is a hole at the expected type itself
-                    self.expr(&g[1][0])?;
+                    let wt = self.expr(&g[1][0])?;
+                    self.ck.mf_lamc_apex(wt, w)?;
                     return self.expr_want(&g[2][0], Some(w));
                 }
                 if !self.is_mu(b) {
@@ -2830,6 +2843,7 @@ impl Elab {
         let res = (|| -> R<bool> {
             let mut first = true;
             let mut xv: Option<TmId> = None;
+            let mut fixed_pts: Vec<TmId> = Vec::new();
             for b in ctx {
                 if !b.marks.is_empty() {
                     return Ok(false);
@@ -2845,13 +2859,41 @@ impl Elab {
                         let Ty::Arr(base, s, t) = self.ck.st.tyd(ty).clone() else { return Ok(false) };
                         let x = xv.ok_or("internal")?;
                         let Tm::Var(xvv) = self.ck.st.tmd(x).clone() else { return Ok(false) };
-                        if base != self.ck.st.star || t != x || (s != x && self.ck.st.mentions_var(s, &[xvv])) {
+                        if base != self.ck.st.star && fixed_pts.contains(&s) && fixed_pts.contains(&t) {
+                            // a cell entry between points with fixed sources
+                            let v = self.ck.st.fresh_var(n, ty, Marks::default());
+                            let tv = self.ck.st.var(v);
+                            self.bind(n, tv)?;
+                            continue;
+                        }
+                        if base != self.ck.st.star || t != x {
                             return Ok(false);
                         }
+                        if s != x && self.ck.st.mentions_var(s, &[xvv]) {
+                            // a discrete cone of X and fixed objects (review N-1)
+                            let legs = match self.ck.st.tmd(s).clone() {
+                                Tm::Sg(SgK::Car(0), cb, a0) if a0.is_empty() => self.ck.cone_legs(cb),
+                                _ => None,
+                            };
+                            let Some(legs) = legs else { return Ok(false) };
+                            if !legs.iter().all(|&l| l == x || !self.ck.st.mentions_var(l, &[xvv])) {
+                                return Ok(false);
+                            }
+                        }
                     }
+                    let fixed_src = match (self.ck.st.tyd(ty).clone(), xv) {
+                        (Ty::Arr(bs, s, _), Some(x)) if bs == self.ck.st.star => match self.ck.st.tmd(x).clone() {
+                            Tm::Var(xvv) => !self.ck.st.mentions_var(s, &[xvv]),
+                            _ => false,
+                        },
+                        _ => false,
+                    };
                     let v = self.ck.st.fresh_var(n, ty, Marks::default());
                     let t = self.ck.st.var(v);
                     self.bind(n, t)?;
+                    if fixed_src {
+                        fixed_pts.push(t);
+                    }
                     if xv.is_none() {
                         xv = Some(t);
                     }

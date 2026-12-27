@@ -149,14 +149,17 @@ Fixpoint value (fuel : nat) (G : Ctx K) (t : Tm K) {struct fuel} : option tr := 
       match nth_error args (a + c + b + 3), nth_error args (a + c + b + 4) with
       | Some ft, Some gt => match value f G ft, value f G gt with
           | Some fv, Some gv =>
-              (* g goes into the a-th leaf of f *)
+              (* g goes into the a-th leaf of f, and into no other: nth_leaf counts
+                 down from a + 1, fills the leaf where it reaches 1, and 0 then means
+                 done (before 2026-12-27 it filled every leaf from the a-th on, which
+                 typed f ∘ (g, 1) ≡ f ∘ (g, g), Core/PlanarSubstValue.v) *)
               let fix nth_leaf (i : nat) (t : tr) : option (tr * nat) := match t with
-                | Lf => if Nat.eqb i 0 then Some (gv, 0) else Some (Lf, i - 1)
+                | Lf => match i with 0 => Some (Lf, 0) | S 0 => Some (gv, 0) | S j => Some (Lf, j) end
                 | Nd n cs => let fix go (cs : list tr) (i : nat) : option (list tr * nat) := match cs with
                     | [] => Some ([], i)
                     | c :: cs => match nth_leaf i c with Some (c', j) => match go cs j with Some (cs', k) => Some (c' :: cs', k) | None => None end | None => None end end in
                     match go cs i with Some (cs', j) => Some (Nd n cs', j) | None => None end end in
-              match nth_leaf a fv with Some (v, _) => Some v | None => None end
+              match nth_leaf (S a) fv with Some (v, _) => Some v | None => None end
           | _, _ => None end
       | _, _ => None end
       | _ => None end

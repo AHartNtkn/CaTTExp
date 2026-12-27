@@ -2,6 +2,8 @@
 
 *2026-12-23, ledger S139. Thread "Design a universe of ω-categories". Argument level, **unread**. It rests on `directed-classifier.md` (checked). No kernel rule is proposed.*
 
+**Corrected 2026-12-27.** The total objects of §1 ask for too much. With a code for the point, s gives a section of K → Core(B). For the finite sets, coded by ℕ, there is none. The right hypothesis is that the total objects *merely* occur in the family, which gives unique codes in the completed family over Core(B) (`reviews/directed-universe-answers-reading-2026-12-27.md` §1). Outcomes 1 and 2 hold with this change, and §3 (1) to (3) are answered there on paper.
+
 ## 0. Outcome
 
 1. A closed family over a groupoid can be described by finitely many variables for each closure condition, with no circularity. The classifier B is a term in the variables K and F, so a later variable may mention it.

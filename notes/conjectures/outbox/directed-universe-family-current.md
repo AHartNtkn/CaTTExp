@@ -1,5 +1,18 @@
 # First and last over context extensions — current proposal
 
+> **Corrections, 2026-12-27** (from the [reading](../../reviews/universe-split-and-table-reading-2026-12-27.md)).
+> 1. Several inputs of an operation are combined by the relative tensor of [indexed signatures](directed-universe-indexed-signatures.md) §2, not by a product. With the product, the rule over the empty telescope would not agree with the present first structures.
+> 2. The derivations of an inherited formation entry range over the language before the family with any finite list of fresh constants, at arbitrary values. Later constants are renamed to these (§3 of the reading).
+> 3. Only the pure family is an assumption. A mixed declaration is a derived form, by the [split](directed-universe-family-splitting.md).
+>
+> From the [reading of the rules](../../reviews/directed-universe-family-current-check-2026-12-27.md):
+>
+> 4. "First" means first among carriers declared in the table, not among structures in a context. An inherited formation entry binds a derivation, and no term implements it. So leastness gives comparisons with other closed families, and no induction over the admitted objects.
+> 5. No old signature has a membership entry over its own carrier, because the carrier would occur in it contravariantly. This is why (nat) does not reach memberships.
+> 6. The directed universe is Theorem C of [the classifier note](../../directed-classifier.md) applied to the declared family F → K.
+> 7. Every finite table has a model in C if there are enough inaccessibles for it, one for each nested family. For a rule with an assumed object as seed, every ambient object needs an inaccessible above it. The transfer to C is in §4 of the [reading of the inputs](../../reviews/universe-table-inputs-reading-2026-12-27.md).
+> 8. The literal form of the input, with exchange resolved, is a requirement on what the checker is given. Hidden definitions are sound by expansion. A checker that never expands them needs their indexed comparisons exported.
+
 For [S139](directed-universe.md), paper design for review.
 This is the reading order and the scope I would implement.
 It replaces the earlier choice between ordinary and monic

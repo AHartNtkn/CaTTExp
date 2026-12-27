@@ -66,10 +66,10 @@ Proof. intros h c. unfold entry. destruct (lookup D c) eqn:e; [exact (low_lookup
 Lemma ctx_low (narrow : forall t, width K T t <= 1) D : ok_ctx D -> low_ctx D = true.
 Proof. induction 1 as [|G A wG IH dA]; cbn [low_ctx]; [reflexivity|]. now rewrite IH, (typed_low T narrow G A dA). Qed.
 (* over contexts with every gap the first or the last (ContractDual.v, dual_sphere) *)
-Theorem contraction_dual chosen D G k l : (forall c, low_gaps (entry D c) = true) -> contraction cell chosen D = Some (G, k, l) -> all_fine fine k ->
+Theorem contraction_dual chosen D G k l : low_at chosen D -> contraction cell chosen D = Some (G, k, l) -> all_fine fine k ->
   contraction cell chosen (D_ctx D) = Some (D_ctx G, D_sub k, l).
 Proof.
-  apply (contraction_commutes cell dual (proj1 dual_vars) dual_ty_vars (dual_solid cell T name_of terms solid_terms) fine fine_before (fun B => low_gaps B = true)).
+  unfold low_at. apply (contraction_commutes cell dual (proj1 dual_vars) dual_ty_vars (dual_solid cell T name_of terms solid_terms) fine fine_before (fun B => low_gaps B = true)).
   - intros B s h. now rewrite low_subst.
   - intros B a b h. exact h.
   - intros B u low. apply dual_refl; auto.
@@ -208,7 +208,7 @@ Proof.
     apply (proj1 vars_below) in sx. rewrite Forall_forall in sx. now apply sx. }
   assert (inx' : incl xs' ys) by (intros z hz; apply back_; refine (NoDup_length_incl ndx _ inc' z hz); lia).
   assert (full : full_contraction cell (D_ctx D) = Some (dual_ctx G0, compose (D_sub k) (reordering l (arguments (map var xs'))), arguments (map var xs'))).
-  { pose proof (arranged_found cell (D_ctx D) iD' (D_ctx G) (D_sub k) l ys xs' (contraction_dual _ _ _ _ _ (low_entries D lD) c (kfine _ _ _ c)) el nd' inx' ltac:(lia)) as h. cbv zeta in h. rewrite laid in h.
+  { pose proof (arranged_found cell (D_ctx D) iD' (D_ctx G) (D_sub k) l ys xs' (contraction_dual _ _ _ _ _ (low_ctx_at _ D lD) c (kfine _ _ _ c)) el nd' inx' ltac:(lia)) as h. cbv zeta in h. rewrite laid in h.
     unfold globular_accept in acc. rewrite !andb_true_iff in acc. now apply h. }
   assert (same_k : compose (D_sub (compose k (reordering l keep))) (turned G0) = compose (D_sub k) (reordering l (arguments (map var xs')))).
   { rewrite map_compose, fixed_, <- whole'. apply assoc. rewrite Lr. apply vars_below. apply Forall_forall. intros z hz. apply (proj2 dual_vars) in hz. apply (proj2 (proj2 vars_below)) in sk. rewrite Forall_forall in sk. now apply sk. }

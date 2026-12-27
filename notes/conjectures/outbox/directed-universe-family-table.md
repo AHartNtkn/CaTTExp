@@ -1,5 +1,7 @@
 # Closed declarations, comparison and relative canonicity
 
+> **Correction, 2026-12-27.** In the closure condition for an inherited formation entry, "every actual glued assignment" is to be read with derivations in the language before the family, in any finite telescope. A later introduction whose derivation mentions later constants is covered by replacing them with variables. The lemma is in §3 of the [reading](../../reviews/universe-split-and-table-reading-2026-12-27.md).
+
 Use the [current split construction](directed-universe-family-splitting.md)
 with this proof. The optional subobject size case below
 can be omitted.

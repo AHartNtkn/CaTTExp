@@ -14,6 +14,8 @@ For a subsequent obstruction with the **full finite list** see
 gives a relative independence result for a specific instance
 with all fixed inputs already represented.
 
+For a third option see [collection in a first signature](directed-universe-family-rows.md). It changes the finite problem and keeps induction on the answer relative to a common bound operation.
+
 ## 1. A reduction in both directions
 
 Fix any closed family F on K. Write X ≤ F for the relative

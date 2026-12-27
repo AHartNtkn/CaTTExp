@@ -34,6 +34,9 @@ reviews of the finite proposal are recorded
 These are paper proofs. In particular the relative proof relies on
 the existing gluing hypotheses for ordinary structures.
 
+For the recommended extension with collection see
+[a family signature on the sheet](directed-universe-family-sheet.md).
+
 ## 1. Old data used by the rule
 
 Write X for a family on a groupoid I and Y for one on J. Use the

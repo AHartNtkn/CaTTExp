@@ -9,20 +9,24 @@ Definition cl_bonus (b : cl_name) : nat := match b with
   | cl_form _ => 0 | cl_gen _ _ | cl_lift _ _ => 1 | cl_cell _ _ _ => 2 | cl_unit _ _ => 3 | cl_unit_beta _ _ => 4 end.
 
 Section Fall.
-Context {K : Type} (mm : mm_name -> K) (view : K -> option mm_name) (cell : coh_name -> K) (cl : cl_name -> K) (bonus : K -> nat) (cap : nat).
+Context {K : Type} (mm : mm_name -> K) (view : K -> option mm_name) (cell : coh_name -> K) (cl : cl_name -> K) (bonus : K -> nat) (cap : nat) (weight : K -> Data K -> nat -> nat -> nat).
 Hypothesis flat : forall n, bonus (mm (mm_list n)) = 0.
 Hypothesis flat_nil : bonus (mm mm_nil) = 0.
 Hypothesis plain_low : bonus (cell plain_name) = 0.
 Hypothesis order : forall b, bonus (cl b) = cl_bonus b.
 Hypothesis room : 1 <= cap.
-Local Abbreviation tm := (h_tm bonus cap). Local Abbreviation ty := (h_ty bonus cap).
-Local Abbreviation cx := (h_ctx bonus cap). Local Abbreviation su := (h_sub bonus cap).
+(* These heads count nothing more of their index. *)
+Hypothesis none_cell : forall c ix a b, weight (cell c) ix a b = 0.
+Hypothesis none_mm : forall m ix a b, weight (mm m) ix a b = 0.
+Hypothesis none_cl : forall c ix a b, weight (cl c) ix a b = 0.
+Local Abbreviation tm := (h_tm bonus cap weight). Local Abbreviation ty := (h_ty bonus cap weight).
+Local Abbreviation cx := (h_ctx bonus cap weight). Local Abbreviation su := (h_sub bonus cap weight).
 Local Notation below n := (Forall (fun t => tm t <= n)).
 
 Lemma below_vars n l : below n (map (@var K) l).
 Proof. apply forall_map. intros i. apply Nat.le_0_l. Qed.
 Lemma sl_low n ts : below n ts -> su (sl ts) <= n.
-Proof. exact (h_arguments bonus cap n ts). Qed.
+Proof. exact (h_arguments bonus cap weight n ts). Qed.
 Lemma fold_low n As : forall G, cx G <= n -> Forall (fun A => ty A <= n) As -> cx (fold_left extend As G) <= n.
 Proof.
   induction As as [|A As IH]; intros G l a; [exact l|]. inversion a; subst. cbn [fold_left]. apply IH; [|assumption].
@@ -33,9 +37,9 @@ Proof. intros n G l. apply fold_low; [exact l|]. induction m; cbn [repeat]; cons
 Lemma lst_low n ts : 1 <= n -> below n ts -> tm (lst mm ts) <= n.
 Proof.
   intros o all. destruct ts as [|t [|u ts]].
-  - change (Nat.max (bonus (mm mm_nil) + 1) 0 <= n). rewrite flat_nil. lia.
+  - change (Nat.max (bonus (mm mm_nil) + S (weight (mm mm_nil) d_nil 0 0)) 0 <= n). rewrite flat_nil, none_mm. lia.
   - now inversion all.
-  - change (Nat.max (bonus (mm (mm_list (length (t :: u :: ts) - 2))) + 1) (su (sl (t :: u :: ts))) <= n). rewrite flat. pose proof (sl_low n _ all). lia.
+  - change (Nat.max (bonus (mm (mm_list (length (t :: u :: ts) - 2))) + S (weight (mm (mm_list (length (t :: u :: ts) - 2))) d_nil 0 0)) (su (sl (t :: u :: ts))) <= n). rewrite flat, none_mm. pose proof (sl_low n _ all). lia.
 Qed.
 Lemma arr_low n A t u g : ty A <= n -> tm t <= n -> tm u <= n -> ty (arrg A t u g) <= n.
 Proof. intros. change (Nat.max (ty A) (Nat.max (tm t) (tm u)) <= n). lia. Qed.
@@ -59,7 +63,7 @@ Lemma items_low S : below (tm S) (items view S).
 Proof.
   assert (one : below (tm S) [S]) by (constructor; [apply le_n|constructor]).
   destruct S as [i|D A s|k [] s]; try exact one. unfold items. destruct (view k) as [[]|]; try exact one;
-    (generalize (terms_low s); apply Forall_impl; intros u l; change (tm (former k d_nil s)) with (Nat.max (bonus k + 1) (su s)); lia).
+    (generalize (terms_low s); apply Forall_impl; intros u l; change (tm (former k d_nil s)) with (Nat.max (bonus k + S (weight k d_nil 0 0)) (su s)); lia).
 Qed.
 Lemma split_low n q ts : below n ts -> forall l r, split_at q ts = Some (l, r) -> below n l /\ below n r.
 Proof.
@@ -100,7 +104,7 @@ Qed.
 (* υ_d after a list: the coherence over a tree of dimension 1 *)
 Lemma objlist_low vs : tm (objlist mm vs) <= 1.
 Proof.
-  unfold objlist. destruct vs as [|v [|w vs]]; simpl; rewrite ?flat, ?flat_nil; [lia|lia|].
+  unfold objlist. destruct vs as [|v [|w vs]]; simpl; rewrite ?flat, ?flat_nil, ?none_mm; [lia|lia|].
   unfold sub_of. enough (e : forall l, su (sub_rev l) = 0) by (rewrite e; lia). induction l as [|x l IH]; simpl; [reflexivity|]. now rewrite IH.
 Qed.
 Lemma hom_low vs z : ty (hom mm vs z) <= 1.
@@ -114,18 +118,18 @@ Proof.
   assert (s : su (sl (l ++ ws ++ [U] ++ r ++ [T; f; g])) <= n) by (apply sl_low; repeat (apply Forall_app; split); auto).
   assert (d : dims (tree mm m l r) <= 1) by (unfold tree; cbn [fold_left dims]; rewrite dims_stars; cbn; lia).
   assert (h : cx (tree mm m l r) <= 1) by (unfold tree; apply fold_low; [apply stars_low, Nat.le_0_l|apply Forall_cons; [apply hom_low|apply Forall_cons; [apply hom_low|apply Forall_nil]]]).
-  assert (q : calm_ctx bonus cap (tree mm m l r)) by (unfold tree; cbn [fold_left]; repeat apply calm_extend; try (now apply low_calm); apply calm_stars).
-  eapply Nat.le_trans; [apply (h_coherence cell bonus cap plain_low _ _ _ _ (cap + 1) q)|]; [|lia|pose proof (hom_low (seq 0 (length l + m) ++ seq (S (length l + m)) (length r)) (length l + m + length r + 1)) as z; unfold tree_ty; lia|lia|lia].
+  assert (q : calm_ctx bonus cap weight (tree mm m l r)) by (unfold tree; cbn [fold_left]; repeat apply calm_extend; try (now apply low_calm); apply calm_stars).
+  eapply Nat.le_trans; [apply (h_coherence cell bonus cap weight plain_low none_cell _ _ _ _ (cap + 1) q)|]; [|lia|pose proof (hom_low (seq 0 (length l + m) ++ seq (S (length l + m)) (length r)) (length l + m + length r + 1)) as z; unfold tree_ty; lia|lia|lia].
   intros B u c l1 l2 l3. eapply Nat.le_trans; [now apply refl_height|]. lia.
 Qed.
 
-Theorem cones_fall b ix r : cl_rows mm view cell cl b ix = Some r -> falls_at bonus cap (cl b) ix r.
+Theorem cones_fall b ix r : cl_rows mm view cell cl b ix = Some r -> falls_at bonus cap weight (cl b) ix r.
 Proof.
-  destruct (high_is bonus cap) as (h1 & _ & h3 & _). unfold falls_at, high_premise. rewrite h1, h3.
+  destruct (high_is bonus cap weight) as (h1 & _ & h3 & _). unfold falls_at, high_premise. rewrite h1, h3.
   destruct ix as [|E [|] rest| | |]; try discriminate.
   set (R := S (Nat.max (cx E) (cap + dims E))).
   assert (forms : forall b s n, cl_bonus b + R <= n -> su s <= n -> tm (at_ cl b E s) <= n).
-  { intros b0 s n x y. change (Nat.max (bonus (cl b0) + S (Nat.max (Nat.max (cx E) 0) (cap + dims E))) (su s) <= n). rewrite order. unfold R in x. lia. }
+  { intros b0 s n x y. change (Nat.max (bonus (cl b0) + S (Nat.max (Nat.max (Nat.max (cx E) 0) (cap + dims E)) (weight (cl b0) (d_ctx E [] d_nil) (cx E) (Nat.max (cx E) 0)))) (su s) <= n). rewrite order, none_cl. unfold R in x. lia. }
   assert (vars : forall n m, su (ids m) <= n) by (intros n m; rewrite h_ids; apply Nat.le_0_l).
   assert (e0 : cx E < R /\ cap < R) by (unfold R; lia). destruct e0 as [e0 e1].
   assert (app3 : forall n l u r, below n l -> below n u -> below n r -> below n (l ++ u ++ r)) by (intros; repeat (apply Forall_app; split); assumption).
@@ -139,7 +143,7 @@ Proof.
     apply eqv_low_; [apply arr_low; [apply Nat.le_0_l|apply lst_low; [lia|]; now apply app3|exact a3]| |apply Nat.le_0_l].
     apply after_low; [lia|exact a0|exact a1|exact a2|apply forms; [cbn [cl_bonus]; lia|auto]|exact a3|exact y|apply forms; [cbn [cl_bonus]; lia|auto]]. }
   destruct rest as [| |C [| | | |]| |]; try discriminate; cbn [cl_rows].
-  - change (rank bonus cap (cl b) (d_ctx E [] d_nil)) with (bonus (cl b) + S (Nat.max (Nat.max (cx E) 0) (cap + dims E))). rewrite order, Nat.max_0_r. fold R.
+  - change (rank bonus cap weight (cl b) (d_ctx E [] d_nil)) with (bonus (cl b) + S (Nat.max (Nat.max (Nat.max (cx E) 0) (cap + dims E)) (weight (cl b) (d_ctx E [] d_nil) (cx E) (Nat.max (cx E) 0)))). rewrite order, none_cl, !Nat.max_0_r. fold R.
     destruct b as [q|q j|q m|q m j|q m|q m]; try discriminate; destruct (cl_ops view q E) as [ops|] eqn:e; try discriminate.
     + intros [= <-]. cbn [arity result premises cl_bonus]. pose proof (take_low q E). repeat split; [lia|apply Nat.lt_0_succ|]. apply Forall_cons; [rewrite h3; lia|constructor].
     + destruct (nth_error ops j) as [[[l r0] T]|] eqn:here; [|discriminate]. intros [= <-]. cbn [arity result premises cl_bonus]. pose proof (take_low q E).
@@ -150,7 +154,7 @@ Proof.
     + destruct (nth_error ops j) as [[[l r0] T]|] eqn:here; [|discriminate]. intros [= <-]. cbn [arity result premises cl_bonus]. pose proof (lift_ctx_low R q E m ops ltac:(lia) ltac:(lia) e).
       split; [lia|split; [|apply Forall_cons; [rewrite h3; lia|constructor]]]. apply le_n_S. apply (cells q m ops j l r0 T); auto.
   - set (R' := S (Nat.max (Nat.max (cx E) (Nat.max (ty C) 0)) (cap + dims E))). assert (r1 : R <= R' /\ ty C < R') by (unfold R, R'; lia). destruct r1 as [r1 r2].
-    change (rank bonus cap (cl b) (d_ctx E [] (d_ty C d_nil))) with (bonus (cl b) + R'). rewrite order.
+    assert (e0' : forall b, rank bonus cap weight (cl b) (d_ctx E [] (d_ty C d_nil)) = bonus (cl b) + R') by (intros b'; unfold rank; rewrite none_cl, Nat.max_0_r; reflexivity). rewrite e0'. rewrite order.
     destruct b as [q|q j|q m|q m j|q m|q m]; try discriminate; destruct (cl_ops view q E) as [ops|] eqn:e; try discriminate;
       match goal with |- context [is_ty ?u C] => set (ucx := u) end;
       match goal with |- context [subst_ty C ?s] => set (lsub := s) end;
@@ -158,13 +162,13 @@ Proof.
            apply Nat.max_lub; [apply lift_ctx_low; [lia|lia|exact e]|apply arr_low; [apply Nat.le_0_l|apply lst_low; [lia|apply below_vars]|apply forms; [cbn [cl_bonus]; lia|auto]]]
          |apply forall_map; intros j; destruct (nth_error ops j) as [[[l r0] T]|] eqn:here; [apply (cells q m ops j l r0 T); auto; apply Nat.le_0_l|apply Nat.le_0_l]]));
       (assert (u2 : su lsub <= S (S R)) by (unfold lsub; apply sl_low, app3; [apply below_vars|apply one; apply forms; [cbn [cl_bonus]; lia|auto]|apply forall_map; intros j; apply forms; [cbn [cl_bonus]; lia|auto]]));
-      pose proof (proj1 (h_subst bonus cap) C lsub) as u3; pose proof (lift_ctx_low R q E m ops ltac:(lia) ltac:(lia) e) as u4;
+      pose proof (proj1 (h_subst bonus cap weight) C lsub) as u3; pose proof (lift_ctx_low R q E m ops ltac:(lia) ltac:(lia) e) as u4;
       intros [= <-]; cbn [arity result premises cl_bonus];
       (split; [|split; [|repeat apply Forall_cons; [| |constructor]; rewrite ?h1, ?h3; lia]]).
     + change (Nat.max (cx ucx) (ty (subst_ty C lsub)) < 3 + R'). lia.
     + lia.
     + change (Nat.max (cx (lift_ctx mm q E m ops)) (ty (subst_ty C lsub)) < 4 + R'). lia.
     + apply le_n_S. apply eqv_low_; [lia| |apply Nat.le_0_l].
-      change (Nat.max (bonus (cl (cl_unit q m)) + R') (Nat.max (su lsub) 0) <= 3 + R'). rewrite order. cbn [cl_bonus]. lia.
+      change (Nat.max (rank bonus cap weight (cl (cl_unit q m)) (d_ctx E [] (d_ty C d_nil))) (Nat.max (su lsub) 0) <= 3 + R'). rewrite e0', order. cbn [cl_bonus]. lia.
 Qed.
 End Fall.

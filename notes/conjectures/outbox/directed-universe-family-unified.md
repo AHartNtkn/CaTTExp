@@ -27,6 +27,13 @@ between the full mathematical universal property and the
 closed checking interface. See §8 before using the proposal
 as a specification of models.
 
+**After the audit.** See the [decision note](directed-universe-family-decision.md)
+for the proposed sheet and the reduction of directed totals
+to composition over groupoids. The
+[comparison context](directed-universe-family-parameters.md)
+and [cut classification](directed-universe-family-spectrum.md)
+make the distinction in §8 precise.
+
 ## 1. Changing the base
 
 A monic carrier over a fixed groupoid B represents a judgment
@@ -163,7 +170,10 @@ For first comparison with a separated Z check each entry.
 
 * For a fixed generator check its occurrence in Z.
 * For a written telescope give an ordinary proof over its
-  fresh data and fresh premise proofs in Z. Allow earlier
+  fresh data, an arbitrary restriction of its parameter,
+  and premise proofs in Z on the restricted inputs. Equivalently
+  give the output on the [active locus](directed-universe-family-interface.md#2-local-premises-are-mandatory).
+  A proof assuming all instances active is insufficient. Allow earlier
   fixed heads and ordinary terms. Alternatively forward the
   same entry of an already formed target, matching indices
   and coefficients. The fresh proof cannot call for new

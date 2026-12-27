@@ -175,6 +175,10 @@ We ask for the general notion: all dimensions, all objects X as bases, all the o
 
 **Partial answers.** We would rather have the right notion with some proofs open than a complete treatment of a special case. State each open step precisely. *Fallback, only if the general question is out of reach:* the same questions for a universe of small groupoids, which classifies the families with groupoid fibres over an arbitrary X and gives T4 for (∞,1)-categories, T9 and T10. Say then what stands in the way of the general case.
 
+**What gave me pause** The cells between our maps are lax transformations, and those can't be the 2-cells of any object in our kernel. So a universe that is an object has pseudo transformations inside it. Lax ones still appear, but only as cells between maps into it. The world our theory describes, with functors and all lax transformations, is a different kind of structure, called an oriented category.
+
+It's possible that the right universe is that oriented one, and that ours is only its shadow. The draft does ask this, but in a late section, as a side question. Since we default to lax over pseudo, it should be part of the main question: should the universe be an object of the theory at all, or should the theory's objects be widened so that the lax one fits?
+
 ## Appendix A. The classifier of a given family
 
 This is the construction behind Theorem C, for a groupoid K and a map F → K. It is an argument on paper. If you use it, please check it.

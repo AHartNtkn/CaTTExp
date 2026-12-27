@@ -697,7 +697,6 @@ Section Words.
 (* The clause of T_≈ for words: a pair of words over D, related by the laws through typed words, at any arguments *)
 Hypothesis word_clause : forall D c d s, inhabited (SurfaceTheory.sf_ctx K T P comparable D) -> word_eq rule D (fun c => inhabited (SurfaceTheory.sf_tm K T P comparable D (snd c) (fst c))) c d -> sub_len s = len D -> P (subst_tm (snd c) s) (subst_tm (snd d) s).
 Hypothesis G_ok : inhabited (SurfaceTheory.sf_ctx K T P comparable G).
-(* refl and |·| are read in the first and last gaps (Core/SurfaceClauses.v, clause_sorted) *)
 Context {Atom : Type} (at_ : Atom -> cell) (asort : Atom -> nat) (aface : bool -> Atom -> TS.word (Atom := Atom)).
 Definition adim x := cdim (at_ x).
 Hypothesis at_word : forall x, word rule G (at_ x).

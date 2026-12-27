@@ -31,15 +31,6 @@ Local Abbreviation ty_home := (ty_home rule_name). Local Abbreviation tm_home :=
 Local Abbreviation args_home := (args_home rule_name). Local Abbreviation head := (head rule_name).
 Local Abbreviation full := (full rule_name). Local Abbreviation valof := (value_of rule_name). Local Abbreviation wordy := (wordy rule_name).
 Local Abbreviation in_T G t A := (inhabited (ok_tm K T G t A)).
-(* The values read a cell through the sphere of a disk, which is its sphere when each
-   gap is the first or the last (Cells.v, sphere_at). In a middle gap the generic type
-   keeps the map's list of inputs, which the values do not read (open-issues.md, S127),
-   so refl and |·| are read in the first and last gaps (SurfaceClauses.v, clauses). *)
-Lemma flat_low (G : Ctx K) : low_ctx (flat_ctx G) = true.
-Proof.
-  assert (fl : forall A : Ty K, low_gaps (flat_ty A) = true) by (induction A as [|B IH t u|B IH t u]; cbn [flat_ty low_gaps]; auto).
-  induction G as [|G IH B]; cbn [flat_ctx low_ctx]; [reflexivity|]. now rewrite IH, fl.
-Qed.
 Hypothesis same_value_sound : forall G A B l r, same_value G l r -> in_T G l A -> in_T G r B -> inhabited (ok_ctx K T G) /\ forall e, fits G e -> valof e (A, l) = valof e (B, r).
 
 Lemma head_subst t b D A q s : head t = Some (b, D, A, q) -> head (subst_tm t s) = Some (b, D, A, compose q s).

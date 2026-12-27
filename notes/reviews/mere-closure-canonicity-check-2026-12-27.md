@@ -80,7 +80,7 @@ The gluing gives a canonical value v and a proof of z ≡ v that uses finitely m
 
 W has nodes N(a, f), for a code a that contracts if Q holds and a map f from its decoding to W, and W is made contractible over Q. *Checked by hand and in Rocq.* The argument: N is injective by Lambek's lemma. Let e be an equivalence from a coded object to W, and n := N(a, e). Let J be the part of W where "w ≡ n implies Q". J is closed under nodes, since a node equal to n has n among its children. So J is all of W, and at n it gives Q. The relative form over a monic P → S (`directed-universe-local-descent.md` §3) is the same argument over S. All its signatures are first: the carrier occurs in sources only in open places.
 
-*The Rocq check* states the lemma for types, with the universal property of W, function extensionality and the contraction of the labels over Q as premises. It has no axioms and does not use uniqueness of identity proofs. It does not check that the signatures are legal in the kernel. That part is by hand. The file is brought in by a separate PR after an independent reading.
+*The Rocq check* states the lemma for types, with the universal property of W, function extensionality and the contraction of the labels over Q as premises. It has no axioms and does not use uniqueness of identity proofs. It does not check that the signatures are legal in the kernel. That part is by hand. The file is [`directed_universe_tree_check.v`](directed_universe_tree_check.v); it is not part of the `rocq/` build. "Check the researchers' universe formalization" read it independently, and it passes (2026-12-27).
 
 ### 3.2 The two readouts
 
@@ -174,5 +174,4 @@ So a design with a univalent U and closure operations that return codes has the 
 |---|---|
 | A reading of §2 and of W-1 by someone else | "Verify the repaired inner interchange proof" (asked) |
 | W-1 written into F §2 and into the proposal | F: "Verify the repaired inner interchange proof"; the proposal: "Design a universe of ω-categories" |
-| The Rocq file of §3.1: independent reading, then its PR | this thread |
 | The inputs of S107, on which all of this rests | S107 |

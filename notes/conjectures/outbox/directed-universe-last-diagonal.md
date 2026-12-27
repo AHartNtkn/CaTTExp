@@ -197,3 +197,47 @@ no positive bound in the empty context. A negative assertion only
 about the generated family's own members does not supply (2)
 either. This is why the direction of the test in [first on arities](directed-universe-first-arities.md#3-separating-minimality-from-admission)
 matters.
+
+## 5. Why taking the last structure in an ambient universe is safe
+
+One can use [the ordinary graph construction](directed-universe-relative-last.md#1-a-general-last-predicate)
+on an ambient completed S with the negative row guard instead of
+the positive test. Call the resulting subobject R → S. Among
+**already S-classified** coalgebras it admits every guarded source.
+This does not give the contradiction above. The diagonal set uses
+the entire family on R as a coefficient. There is no S-code for
+that coefficient in the construction.
+
+More sharply, adding just **S-membership of the label groupoid R**
+would block effective numeral canonicity under the following
+hypotheses. Take S to have the literal closure instances, and
+assume the added membership can be used in later such instances.
+The family on R has S-small fibres tautologically, so the total
+instance makes its entire decoding S-small too. This family is
+univalent since R → S is monic. Use it directly for D over C
+in §2, without a further completion.
+
+Take P from §4. It is S-small by the ordinary constructions of the
+presented group, the equality fibre, implication to 0 and coproduct.
+The point has an R-code by the terminal coalgebra with one state.
+The locus A and its family E in §2 now have S-small coefficients
+throughout. Explicitly the groupoid test, relative diagonal,
+contraction over P and their inverse loci are built from R, its
+decoding, P and finite limits and relative function objects on
+these data. Thus the first signature for W has S-small coefficients.
+Obtain its S-code by literal closure. The three kinds of states
+in §1(2) then have an S-classification by the diagonal and
+constant families, with the comparisons in the ambient hom graph.
+Their negative guards give the lift to R. Finally the family Q
+of §2 has S-small fibres uniformly by the pullback and image
+presentations with E_a and W as coefficients. Its classification
+lifts to R by §1(1) with the same ambient proviso. These are
+exactly the two uses required in the diagonal. This proves the
+claim by §4.
+
+This applies even if the full classical interpretation happens
+to have a proper smaller inaccessible and hence regards R as
+small. Syntactic resizing of this particular negative locus has
+a computational cost. There is no such deduction here for the
+positive mixed signature, nor any objection to placing R in a
+*further* generation.

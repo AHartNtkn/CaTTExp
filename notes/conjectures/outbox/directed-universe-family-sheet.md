@@ -8,6 +8,14 @@ constructions. Here is the version I would take to review.
 It is a proposal in outbox. Nothing here changes the spec
 or makes the current checker accept a new head.
 
+**After review.** [Reading one](directed-universe-family-rows-review-one.md)
+and [reading two](directed-universe-family-rows-review-two.md)
+support prototyping this version under the stated hypotheses.
+The second shows that changing the operation can change the
+universe itself. For leastness independent of that choice see
+[induction with tests](directed-universe-family-tests.md).
+The new argument has not had those reviews.
+
 ## 1. The short reading
 
 In an ordinary signature the unknown is an object. For a family

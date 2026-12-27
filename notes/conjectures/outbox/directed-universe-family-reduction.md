@@ -1,5 +1,10 @@
 # From the place test to an ordinary signature
 
+**Revision.** Use [the split proof](directed-universe-family-splitting.md)
+for the first operations. It keeps §§2–3 below and eliminates
+the additional size certificate and classifier of §§5–6.
+The alternative below records where that cost arose.
+
 For the [finite rule](directed-universe-family-places.md).
 The earlier [model calculation](directed-universe-family-places-proof.md)
 uses an image of all possible requests. That image may

@@ -112,10 +112,10 @@ So a universe with the present §6 already gives the graded families that the ge
 
 | Open | Reader |
 |---|---|
-| P-1. Canonicity of mere closure: raw §§1–4, the size induction in canonicity-review §1, and dependent | to be named |
+| P-1. Canonicity of mere closure: raw §§1–4, the size induction in canonicity-review §1, and dependent | "Check canonicity of the closure rule" |
 | P-2. The general rule: family-current, splitting and table | the rules: "Check kernel derivations and decidability"; splitting and table: "Verify the repaired inner interchange proof" |
-| P-3. The lax structure: currying, representability, density, and the comparison in pseudo-part §§3–5 | to be named |
-| P-4. The sheaf model of §4.3, reason 1: sheaves, limit, dense | to be named |
-| P-5. T5 and T6: extensions, "An internal route to T5" | to be named |
+| P-3. The lax structure: currying, representability, density, and the comparison in pseudo-part §§3–5 | "Check the universe's lax structure" |
+| P-4. The sheaf model of §4.3, reason 1: sheaves, limit, dense | "Check whether finitely many operations suffice" |
+| P-5. T5 and T6: extensions, "An internal route to T5" | "Check Kan extensions from the universe" |
 | P-6. The two Rocq branches, compared with §4 | "Check the researchers' universe formalization" |
 | P-7. The proposition and the verdict of §4.3 | argued here; to be read with P-2 by "Check kernel derivations and decidability" |

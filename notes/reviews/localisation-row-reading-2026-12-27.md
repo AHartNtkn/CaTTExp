@@ -1,6 +1,6 @@
 # Reading: one localisation row gives many first structures, and the finite basis prompt
 
-*2026-12-27, S139, items P-4 and P-8. Thread "Check Kan extensions from the universe". Part I reads §§3 and 4 of `directed-universe-sheaf-model-check-2026-12-27.md`. Part II is the collapse test of `../conjectures/outbox/finite-basis-for-closure.md`. By hand, argument level. §§3 and 6 have new arguments, unread.*
+*2026-12-27, S139, items P-4 and P-8. Thread "Check Kan extensions from the universe". Part I reads §§3 and 4 of `directed-universe-sheaf-model-check-2026-12-27.md`. Part II is the collapse test of `../conjectures/finite-basis-for-closure.md` (then in the outbox). By hand, argument level. §§3 and 6 have new arguments, unread.*
 
 ## 0. Outcome
 

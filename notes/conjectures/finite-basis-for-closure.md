@@ -1,5 +1,7 @@
 # Do finitely many operations generate all inductive and coinductive constructions?
 
+*Status: parked, 2026-12-27 (S139, P-8). Not for sending. The universe design does not depend on the answer.*
+
 A universe in type theory is usually asked to be closed under a scheme: every inductive or coinductive construction whose data lie in the universe gives an object of the universe. We ask whether a finite list of operations is enough.
 
 ## 1. Setting

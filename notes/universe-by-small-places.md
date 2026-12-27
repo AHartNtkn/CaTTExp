@@ -204,6 +204,6 @@ This also settles the difference with the two open rules (§6): as stated, witho
 | Item | Owner |
 |---|---|
 | Canonicity of [L], closed and then open instances, with the row in the diagrams of the syntax | "Design a universe of ω-categories"; reader "Check canonicity of the closure rule" |
-| The finite basis question (P-8) | this thread. It no longer blocks a design: it matters only if leastness is wanted |
+| The finite basis question (P-8) | **parked** (S139). It matters only if leastness is wanted |
 
 *Closed:* "Canonicity for the revised rule" of `directed-universe-closure.md` was read by "Check canonicity of the closure rule", and it holds relative to S107 and the size proof. Whether (small) should be the baseline is settled: [L] is.

@@ -29,10 +29,11 @@ impl Checker {
         let mut cells = 0;
         for (j, e) in es.iter().enumerate().skip(1) {
             match self.st.tyd(e.ty) {
-                Ty::Arr(s0, x, _) if *s0 == star => {
+                Ty::Arr(s0, x, a) if *s0 == star => {
                     if !matches!(self.st.tmd(*x), Tm::BVar(0, 0)) {
                         return false;
                     }
+                    thetas.push(*a);
                 }
                 Ty::Arr(base, uy, r) => {
                     let Ty::Arr(s0, x, _) = self.st.tyd(*base) else { return false };

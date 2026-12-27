@@ -48,6 +48,25 @@ struct LamcParts {
 impl Checker {
     /// the targets A_j of a discrete cone, or None
     pub(crate) fn cone_legs(&self, b: BrepId) -> Option<Vec<TmId>> {
+        let legs = self.cone_legs_raw(b)?;
+        // review A-2 (slice 2): a leg's target is over Γ
+        if legs.iter().any(|&a| self.bvar_free_ro(a)) {
+            return None;
+        }
+        Some(legs)
+    }
+
+    /// does t mention a bound variable of the enclosing signature, through
+    /// coherence and multimap arguments (read-only, for review A-2)
+    pub(crate) fn bvar_free_ro(&self, t: TmId) -> bool {
+        match self.st.tmd(t) {
+            Tm::BVar(..) => true,
+            Tm::Coh(_, a) | Tm::MM(_, a) => a.iter().any(|&x| self.bvar_free_ro(x)),
+            _ => false,
+        }
+    }
+
+    fn cone_legs_raw(&self, b: BrepId) -> Option<Vec<TmId>> {
         let Brep::Sig(true, es) = self.st.breps.get(b) else { return None };
         if es.is_empty() || es[0].ty != self.st.star {
             return None;

@@ -119,6 +119,7 @@ Design/HeadExamples.v
 Design/HeadReview.v
 Design/InvertibleCells.v
 Design/FibrationTests.v
+Design/SplitFirstSets.v
 Schemes/Tower.v
 Schemes/Declarations.v
 Schemes/EvidenceSubstModel.v
@@ -342,6 +343,17 @@ Core/UnbiasedExamples.v
 Core/KernelPlanarExamples.v
 Core/GapDefect.v
 Core/PlanarSubstValue.v
+Core/Relabel.v
+Core/RenameHeads.v
+Core/RelabelTyping.v
+Core/RenameContraction.v
+Core/RenameGlobular.v
+Core/RenamePlanar.v
+Core/RenameRows.v
+Core/RenameCoherenceRows.v
+Core/RenameShapes.v
+Core/RenameConeLists.v
+Core/RenameKernel.v
 Core/PlanarOrderExamples.v
 Core/PlanarOrderFree.v
 Core/StructuresGrpdExamples.v

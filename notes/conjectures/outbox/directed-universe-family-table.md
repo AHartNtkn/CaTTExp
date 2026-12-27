@@ -1,5 +1,9 @@
 # Closed declarations, comparison and relative canonicity
 
+Use the [current split construction](directed-universe-family-splitting.md)
+with this proof. The optional subobject size case below
+can be omitted.
+
 Use the [factorization](directed-universe-family-reduction.md).
 This note specifies a finite interface for which I can
 justify the new structural and gluing cases. All claims

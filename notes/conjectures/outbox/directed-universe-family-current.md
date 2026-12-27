@@ -1,5 +1,10 @@
 # First and last over context extensions — current proposal
 
+> **Corrections, 2026-12-27** (from the [reading](../../reviews/universe-split-and-table-reading-2026-12-27.md)).
+> 1. Several inputs of an operation are combined by the relative tensor of [indexed signatures](directed-universe-indexed-signatures.md) §2, not by a product. With the product, the rule over the empty telescope would not agree with the present first structures.
+> 2. The derivations of an inherited formation entry range over the language before the family, in any finite telescope. Later constants are replaced by variables (§3 of the reading).
+> 3. Only the pure family is an assumption. A mixed declaration is a derived form, by the [split](directed-universe-family-splitting.md).
+
 For [S139](directed-universe.md), paper design for review.
 This is the reading order and the scope I would implement.
 It replaces the earlier choice between ordinary and monic

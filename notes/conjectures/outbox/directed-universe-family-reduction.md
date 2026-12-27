@@ -1,5 +1,7 @@
 # From the place test to an ordinary signature
 
+> **Superseded in part, 2026-12-27.** §1 says that the applications have no recursive premise in the subobject. The [split](directed-universe-family-splitting.md) needs one, T ≤ M, and the [table](directed-universe-family-table.md) §1 allows it.
+
 **Revision.** Use [the split proof](directed-universe-family-splitting.md)
 for the first operations. It keeps §§2–3 below and eliminates
 the additional size certificate and classifier of §§5–6.

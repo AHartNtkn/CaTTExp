@@ -109,12 +109,12 @@ So a universe with the present §6 already gives the graded families that the ge
 
 ## 5. What was read, and what is open
 
-**Read in full:** answer (most of it), mere-closure, closure, raw, hierarchy, tests, pseudo-part, oriented, extensions, proof-audit, canonicity-review, dependent, last, last-diagonal, and of the family files current, decision, splitting, table, implementation, unified, extensions, contexts, spectrum. **Read in part:** coherence-review, local-descent, first-arities, dense, sheaves, limit, parameters, carriers. **Opening only:** the rest. "Checked" above marks what I verified myself. The 18 finite check scripts were run and pass. They test finite cases and prove none of the theorems.
+**Read in full:** answer (most of it), mere-closure, closure, raw, hierarchy, tests, pseudo-part, oriented, extensions, proof-audit, canonicity-review, dependent, last, last-diagonal, and of the family files current, decision, splitting, table, implementation, unified, extensions, contexts, spectrum, matching, gluing. **Read in part:** coherence-review, local-descent, first-arities, dense, sheaves, limit, parameters, carriers. **Opening only:** the rest. "Checked" above marks what I verified myself. The 18 finite check scripts were run and pass. They test finite cases and prove none of the theorems.
 
 | Open | Reader |
 |---|---|
 | P-1. Canonicity of mere closure: raw §§1–4, the size induction in canonicity-review §1, and dependent | "Check canonicity of the closure rule" |
-| P-2. The general rule: family-current, splitting and table | the rules: "Check kernel derivations and decidability"; splitting and table: **read**, they hold after two repairs (`universe-split-and-table-reading-2026-12-27.md`); the older inputs those cite: "Design a universe of ω-categories" |
+| P-2. The general rule: family-current, splitting and table | the rules: "Check kernel derivations and decidability"; splitting and table: **read**, they hold after two repairs (`universe-split-and-table-reading-2026-12-27.md`); the older inputs those cite: **read** (`universe-table-inputs-reading-2026-12-27.md`), they hold given P-1 |
 | P-3. The lax structure: currying, representability, density, and the comparison in pseudo-part §§3–5 | "Check the universe's lax structure" |
 | P-4. The sheaf model of §4.3, reason 1: sheaves, limit, dense | "Check whether finitely many operations suffice" |
 | P-5. T5 and T6: extensions, "An internal route to T5" | "Check Kan extensions from the universe" |

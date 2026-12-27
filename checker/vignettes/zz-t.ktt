@@ -1,0 +1,4 @@
+import "prelude.ktt"
+let T (U V : *) := First{ (X : *) (m : (U, V |> X)) }
+check "tcut" (U V Z : *) (b c : (U, V |> Z)) (s : b -> c) : liftS(T(U, V); Z, b; X) -> liftS(T(U, V); Z, c; X) := tcut(s)
+check "tcut unary" (U Z : *) (b c : U -> Z) (s : b -> c) : * := tcut(s)

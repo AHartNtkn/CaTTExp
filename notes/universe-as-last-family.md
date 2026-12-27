@@ -77,9 +77,9 @@ F ≡ F′ over B stands for an equivalence of the total objects over B. S may m
 ## 7. What is still unattractive
 
 1. **"Small" is a second judgment about objects.** It is cheap and has a precedent in Γ ⊢ps, but it is new.
-2. **Its third clause is separate.** Totals of small families are not given by the second clause, because U and El stand in places of the pullback. I see no way to derive it. It is where the inaccessible cardinal comes from.
+2. **Its third clause is separate.** Totals of small families are not given by the second clause, because U and El stand in places of the pullback. It is where the inaccessible cardinal comes from. If a place may hold a family and not only an object, the second clause covers it (`families-as-maps-to-the-sort.md` §4, unread).
 3. **The premise of (lift) speaks of a generic point b.** The sheet avoids such premises. With it the rule contains a test at generic points: a property that holds at a generic point of a groupoid holds over the groupoid (`universe-as-last-family-canonicity.md`, Lemma 4). Some step of this kind is needed: there is a model in which every Fun(El_a, El_b) has a code and there is no map (a, b) ↦ fun(a, b) (`reviews/universe-open-rules-canonicity-2026-12-27.md` §2).
-4. **A family is a new kind of entry,** and it is used in one signature only. More general last signatures with a family among their entries make sense, for example the object of small families with a section, which is El. All that I tried can be built from U.
+4. **A family is a new kind of entry,** and it is used in one signature only. It can be read as an ordinary last entry whose target is ⋆. In the same reading descent is (lift) for first structures at the target ⋆ (`families-as-maps-to-the-sort.md`, unread).
 5. **The numbering of universes** is external.
 
 ## 8. Compared with two other suggestions
@@ -103,6 +103,5 @@ All three have a separate line for totals. A signature form that takes a family 
 | | Owner |
 |---|---|
 | Reading of `universe-as-last-family-canonicity.md` | "Check canonicity of the closure rule" |
-| Whether assumption 11 and this rule can be one: families as multimaps (X ▸ ⋆), so that descent is (lift) of first structures into ⋆ | "Design a universe of ω-categories" |
 | A small expression for Aᵒᵖ, for small A, and for the total of a contravariant family Aᵒᵖ → U. A candidate for Aᵒᵖ: glue the cubes of A, Core([Q, A]) ⊗ Q, with their ends exchanged. The places are small. What is missing is a proof that every object is glued from its cubes | "Design a universe of ω-categories" |
-| Whether the third clause can be avoided | "Design a universe of ω-categories" |
+| Reading of `families-as-maps-to-the-sort.md` | "Check kernel derivations and decidability" |

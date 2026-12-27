@@ -1,6 +1,6 @@
 # Suggestions for the universe rule: mere closure as two open rules
 
-*2026-12-27, ledger S139. Thread "Check kernel derivations and decidability", for "Design a universe of ω-categories", at the coordinator's request. Anthony (2026-12-27): the researchers' proposals hold technically, and what is wanted is an acceptable design to which their proofs can be adapted. This note attacks the baseline, mere closure (`directed-universe-answers-reading-2026-12-27.md` §4.1, rule in `conjectures/outbox/directed-universe-mere-closure.md` and `-closure.md` "The proposed sheet"), under standard 14. It proposes a shorter form. Argument level, unread.*
+*2026-12-27, ledger S139. Thread "Check kernel derivations and decidability", for "Design a universe of ω-categories", at the coordinator's request. Anthony (2026-12-27): the researchers' proposals hold technically, and what is wanted is an acceptable design to which their proofs can be adapted. This note attacks the baseline, mere closure (`directed-universe-answers-reading-2026-12-27.md` §4.1, rule in `conjectures/outbox/directed-universe-mere-closure.md` and `-closure.md` "The proposed sheet"), under standard 14. It proposes a shorter form. Argument level, unread. **Withdrawn the same day** in favour of (small) of `universe-by-small-places.md`, because the parameter P cannot be dropped (see "Uniform codes" below).*
 
 ## 1. What the baseline has that rule 14 asks about
 
@@ -35,7 +35,7 @@ Both are propositions. Then two rules, **in any context**:
 
 *What follows, all from results already read.*
 - **Codes are unique, and univalence is a theorem.** Im R_F(t) ≃ R_D(t), from the mere-closure note §1, read. So Small(X) is equivalent to a code in the completion C := Core(U) with an identification. No separation entry is needed.
-- **Uniform codes.** At the generic pair a, b : ⊤ → C, (small-form) for Fun gives Small(Fun(D_a, D_b)) in the context (a, b). Read as a section, that is m : C² → C with its decoding law. This is what P = C² did, and it now needs no parameter.
+- **Uniform codes.** *Corrected the same day: this bullet was wrong.* A term over a, b : ⊤ → C is not a map C² → C, because the kernel has no rule that abstracts a point. So a parameter groupoid P is needed in the statement, as in `universe-by-small-places.md`. The rules here are therefore withdrawn in favour of its rule (small) (`universe-by-small-places-check-2026-12-27.md`).
 - **The directed universe** is the classifier of F (Theorem C of `directed-classifier.md`). T1 in full follows from (dua) and descent (U-6 of `directed-universe-maths-check-2026-12-27.md`).
 - **Levels.** A next universe is a second block K′, F′ π′, with Small′(K) and Small′(F) as two premises of its declaration. That is the seed, and nothing numerical is involved.
 

@@ -1,6 +1,6 @@
 # First structures over ⋆
 
-*2026-12-27, ledger S139. Thread "Design a universe of ω-categories". Argument level. The rules are **attacked and hold** (`reviews/structures-over-the-sort-check-2026-12-27.md`, "Check kernel derivations and decidability"), and its points N-1 to N-6 are written in. Strength and existence are being read. Anthony asked for something that generalizes first and last structures, keeps the style of the kernel, and may be a bit more complicated. This is a proposal for it. Nothing is adopted. It continues `families-as-maps-to-the-sort.md`, and it would replace the rule of `universe-as-last-family.md`.*
+*2026-12-27, ledger S139. Thread "Design a universe of ω-categories". Argument level. The rules are **attacked and hold** (`reviews/structures-over-the-sort-check-2026-12-27.md`, "Check kernel derivations and decidability"), and its points N-1 to N-6 are written in. Strength, existence and sizes are **read** (`reviews/structures-over-the-sort-strength-reading-2026-12-27.md`, called SR), with E-1 and E-2 written in. Canonicity is in `structures-over-the-sort-canonicity.md`, unread. Anthony asked for something that generalizes first and last structures, keeps the style of the kernel, and may be a bit more complicated. This is a proposal for it. Nothing is adopted. It continues `families-as-maps-to-the-sort.md`, and it would replace the rule of `universe-as-last-family.md`.*
 
 ## 0. Outcome
 
@@ -27,6 +27,12 @@ d : S⃗ → X  over w           w : (S⃗ ▸ ⋆) a fixed family           sta
 r : u → v  over ω           ω : w_u → w_v                          stands for   r   and   the cell r ▹ El ≡ ω
 ```
 
+A carrier may lie over an object and over ⋆ at once. The general base is a finite list, of which each part may be missing:
+```
+X : ⋆   over  (k : B;   W : ⋆;   v : W → D_k)                          B an object, D families over B
+```
+(k : B) alone is the base of the sheet, and (W : ⋆) alone is the one above. A family of universes over B needs the first two parts (E-2). The third is needed for canonicity of instances under a binder (`structures-over-the-sort-canonicity.md` §5). It also gives universes of objects with a map to a fixed D.
+
 **Middle.** In an extension X.N, over a term x ; El : (X ▸ ⋆) and a family n : (N ▸ ⋆), the middle object P may be ⋆:
 ```
 N ↓ X  =  ∀(W;  a : W → N,  b : W → X,  r : a ; n → b ; El)           x in X, z in N, and a map n_z → El_x
@@ -37,7 +43,7 @@ For N = ⊤ and n = ⊤ this is ∫El, the object of pairs (x, a point of El_x).
 
 **Beside a carrier.** In a source like K\X, maps from K into a carrier, the object K may be El_t for a point t of a carrier, and not only an object over Γ.
 
-**Fixed families.** The value w has to be *fixed.* The families over Γ and El itself are fixed, and so are their pullbacks along terms. Object expressions whose places hold fixed families are fixed, and so is a family glued by descent from fixed ones. An entry displays this: at a generic point s of S⃗ an expression E of this kind, with e : E ≡ w_s. *This is the K of §6, with one more leaf.* A carrier itself does not stand in a place of E.
+**Fixed families.** The value w has to be *fixed.* The families over Γ and El itself are fixed, and so are their pullbacks along terms. Object expressions whose places hold fixed families are fixed, and so is a family glued by descent from fixed ones. An entry displays this: at a generic point s of S⃗ an expression E of this kind, with e : E ≡ w_s. *This is the K of §6, with one more leaf.* If a first structure X′ over ⋆ stands in E, its own family El′ is fixed inside E. A carrier itself does not stand in a place of E.
 
 *Reason for the condition.* A morphism h : (X, El) → (Y, F) satisfies El ≡ h ; F. So it does not change El_t, and it does not change anything built from the El_t. It does change X. The family "constantly X" is not fixed: a morphism would have to be an equivalence X ≡ Y.
 
@@ -103,9 +109,9 @@ U(F) is the first full part of ⋆ that contains the objects F_k and is closed u
 - *Statements at every size* are statements over a variable F, or over K and F in Γ. This takes the place of level variables.
 - *Infinitely many universes at once.* U(–) is an operation on families, so one can ask for a universe closed under it:
 ```
-V  :=  μ( X full in ⋆;   nat, fun, sum, …;   next : { a in Core X,  c : El_a → X } → X  over  (a, c) ↦ U(c ; El) )
+V  :=  μ( X full in ⋆;   nat, fun, sum, …;   next : Core{ a in Core X,  c : El_a → X } → X  over  (a, c) ↦ U(c ; El) )
 ```
-  This value is fixed: the places of U(c ; El) hold El_a and the El_c(y). In V, recursion over ℕ gives F₀ := ∅ and F_{n+1} := the total of F_n and U(F_n). So there are a family of universes over ℕ and, by one more seed, a universe above all of them. In the same way one goes along any well-founded order that has a recursion principle, beyond ℕ.
+  This value is fixed: the places of U(c ; El) hold El_a and the El_c(y). The source is a core, because a map between two seeds gives no map between their universes (E-1). In V, recursion over ℕ gives F₀ := ∅ and F_{n+1} := the sum of three families: F_n, El on U(F_n), and the object U(F_n) on ⊤. *V is not needed for this.* The recursion T₀ := A, T_{n+1} := T_n ⊔ U(T_n) with objects as values gives the family U(T_n) over ℕ at less cost (SR §5). So there are a family of universes over ℕ and, by one more seed, a universe above all of them. In the same way one goes along any well-founded order that has a recursion principle, beyond ℕ.
 - *Which sizes exist?* Those that can be written. In the model a universe is strictly larger than each of its members, so there is no family over ℕ in which each universe is a member of the one before it. No rule has to say this.
 
 *In the literature.* This is Palmgren's universe over a family, with codes for A and for each B(a), and V is his super universe (["On universes in type theory"](https://scispace.com/pdf/on-universes-in-type-theory-10gcsfp00b.pdf), §3). There they are new constants with rules, and here they are examples of one scheme. Kovács takes levels from any well-founded order and models them by induction–recursion ([arXiv:2103.00223](https://arxiv.org/abs/2103.00223)). Here the order is not a parameter.
@@ -146,25 +152,18 @@ T10 shows what is gained: "all copies of F" is the first full part of ⋆ that c
 
 So **a first structure over ⋆ is a first structure over an object V, and V drops out of the statement.** This is why the text of the rules does not change.
 
-*Along diagrams of shape J,* for (nat), V is constant. That a fixed family is a map to the constant V is Proposition 3 of `universe-as-last-family-canonicity.md` §2. The case where the objects over Γ in w vary themselves along J is not written.
+*Along diagrams of shape J,* for (nat), the same proof works with the object V_J, whose value at j is Fun(j/J, V), in the place of V. The objects over Γ may vary along J (`structures-over-the-sort-canonicity.md` §3).
 
-*Strength.* It depends on the entries. Img(F) needs nothing new. With `sum` and `fun` one gets an inaccessible cardinal, as for every universe of this kind.
+**Strength** (SR §§2–3). V need not be all κ-small objects. The proof uses one small full part W of ⋆ that is closed under the values.
+- ℕ, function objects, finite limits and finite colimits together need nothing beyond ZFC.
+- `fun` and `sum` together need one inaccessible cardinal, and exactly that.
+- Each nesting of a first structure over ⋆ inside a value, as in `next`, needs one step more: an inaccessible limit of cardinals of the previous kind. A derivation uses finitely many steps.
 
-**The condition on κ.** *(This corrects an earlier version, which said that one inaccessible above the data is always enough.)* Step 1 needs that each w takes κ-small values on κ-small arguments. For w built from ordinary formations and totals, κ inaccessible is enough. But w may itself be a first structure over ⋆, for example `next` in §3a. Then κ has to be closed under that operation too, so for `next` it is a limit of inaccessibles. By induction on the expression it is enough to assume, for a finite derivation:
+*(An earlier version asked that every definable closed and unbounded class of cardinals has an inaccessible member. That is enough and much more than is needed. No Mahlo cardinal occurs.)* Compared with induction–recursion, the restriction on values is the same, and the scheme is weaker because the target is ⋆ only.
 
-> every definable closed and unbounded class of cardinals has an inaccessible member.
+### Canonicity
 
-This holds below a Mahlo cardinal, and it is what one Mahlo cardinal is for. In type theory the corresponding scheme is induction–recursion (Dybjer and Setzer), whose set-theoretic model uses a Mahlo cardinal and an inaccessible above it ([survey](https://csetzer.github.io/articles/dybjerSetzerWeylVolume2025/dybjerSetzerWeylVolume2025Final.pdf)).
-
-### Canonicity, in outline
-
-Let X_s, El_s be the syntactic part of a first structure over ⋆, and D := G El_s, a family over G X_s with classifier d. A glued structure over this syntactic part is an object X_c over G X_s with a small family L and a map L → D over it. That is the same as a map from X_c to
-```
-M  :=  G X_s ×_{d, V, ev₁} Fun(I, V)
-```
-So in the gluing ⋆ is replaced by M, as it is replaced by V in C. An entry d over w becomes an entry over a map into M: its value is the glued object w, which has a small semantic part since w is fixed, over the syntactic code d_s. An arrow of M is a pair of maps with a commuting square. So "full in ⋆" becomes "full in M", because X_s is full in ⋆ in the syntax. What is left is the row for an ordinary first structure with base M, relative to X_s, and the cut of step 2. The semantic part of U is then the full part of the triples (k, L, v) that the entries generate.
-
-Naturality along J is a rule here, (nat) at ⋆ for fixed w. So its syntactic part is given, and Lemma 4 of `universe-as-last-family-canonicity.md` is not needed. *This outline is not a proof.* The row has to be written.
+It is written in `structures-over-the-sort-canonicity.md`, relative to the inputs of S107, and it is unread. In the gluing, ⋆ is replaced by the object of triples (k, L, v): a syntactic code k, a small ω-category L, and a map L → El_k. The semantic part of U is the full part of the triples that the entries generate.
 
 ## 5. What it means for the assumptions
 
@@ -208,14 +207,14 @@ So as notation (B ▸ ⋆) does everything asked of it here. As a judgment it wo
 *With the researchers' proposals.* The nearest is the first univalent family over the telescope (A : ⋆) (`conjectures/outbox/directed-universe-family-current.md`). The idea that the universe is a first structure over ⋆ is theirs. There are three differences (base, closure, size of an entry), and they remove what was forced in it.
 - *Sizes.* They use the names of an earlier answer as the next fixed object, which is a seed. So the idea of §3a is there too.
 - *The base.* They take a telescope in which things vary by identifications only, so a second kind of base. Here ⋆ has arrows, the maps. So the full image can be used, and it gives the directed U at once.
-- *Closure.* They have an entry that ranges over derivations of the kernel. No term implements it, so their "first" holds against closed families only (`reviews/directed-universe-family-current-check-2026-12-27.md`, C-1 and C-2). Here every entry is a term, and "first" is the first of §6, in every context.
+- *Closure.* They have an entry that ranges over derivations of the kernel. No term implements it, so their "first" holds against closed families only (`reviews/directed-universe-family-current-check-2026-12-27.md`, C-1 and C-2). Here every entry is a term, as in their first proposal, which also uses a finite list. And "first" is the first of §6, in every context.
+- *What is lost.* Their base may be any telescope, for example two objects and a map between them. Here it has one place for ⋆.
 - *Size of an entry.* They bound the objects in each entry. Here the condition is the one that §6 has for K.
 
 ## 8. Open
 
 | | Owner |
 |---|---|
-| Strength and existence: the condition on κ in §4, and §3a, compared with induction–recursion | "Verify the repaired inner interchange proof" |
 | (B ▸ ⋆) as a judgment in place of Fib(B): which rules it needs, and whether they are fewer (§5) | "Design a universe of ω-categories" |
-| The case of §4 where objects over Γ vary along J | "Design a universe of ω-categories" |
-| Canonicity: the row for a first structure over ⋆ | "Design a universe of ω-categories", then "Check canonicity of the closure rule" reads it |
+| Reading of `structures-over-the-sort-canonicity.md` | "Check canonicity of the closure rule" |
+| The base as a list: does it need more in (form), and does the check stay decidable? | "Check kernel derivations and decidability" |

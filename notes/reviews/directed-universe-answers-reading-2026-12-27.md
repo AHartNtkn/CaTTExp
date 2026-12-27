@@ -10,6 +10,8 @@
 4. **One can use a universe today without a new rule,** as a hypothesis in the context. A rule is needed only for a closed universe. It is a new assumption: in the full model it amounts to an inaccessible cardinal.
 5. **There are two candidate rules** (§4). *Mere closure* is one scheme made for universes. *First structures over a context* makes the universe a case of a more general rule. The second is the better idea and is not yet a better rule. **Recommendation: adopt neither yet.** Mere closure is the baseline, and the general rule has to pass the tests of §4.3.
 
+The prompt itself was read separately, and its maths holds (`directed-universe-maths-check-2026-12-27.md`).
+
 ## 1. The notion
 
 Let F → K be any family over a groupoid, U its classifier, C := Core(U) and D the decoding over C. For a family t : T → P over a groupoid, write R_F(t) for the groupoid of a point x of P, a k and an equivalence T_x ≃ F_k. "t merely occurs in F" means that the relative image of R_F(t) → P is all of P.
@@ -98,10 +100,10 @@ first W over (A : ⋆)
 
 | Open | Reader |
 |---|---|
-| U-1. Canonicity of mere closure: raw §§1–4, the size induction in canonicity-review §1, and dependent | "Check kernel derivations and decidability" |
-| U-2. The general rule: splitting and table | "Verify the repaired inner interchange proof" |
-| U-3. The lax structure: currying, representability, density, and the comparison in pseudo-part §§3–5 | to be named |
-| U-4. The sheaf model of §4.3, reason 1: sheaves, limit, dense | to be named |
-| U-5. T5 and T6: extensions, "An internal route to T5" | to be named |
-| U-6. The two Rocq branches, compared with §4 | "Check the researchers' universe formalization" |
-| U-7. The tests (a), (b), (c) of §4.3 | "Design a universe of ω-categories" |
+| P-1. Canonicity of mere closure: raw §§1–4, the size induction in canonicity-review §1, and dependent | to be named |
+| P-2. The general rule: family-current, splitting and table | the rules: "Check kernel derivations and decidability"; splitting and table: "Verify the repaired inner interchange proof" |
+| P-3. The lax structure: currying, representability, density, and the comparison in pseudo-part §§3–5 | to be named |
+| P-4. The sheaf model of §4.3, reason 1: sheaves, limit, dense | to be named |
+| P-5. T5 and T6: extensions, "An internal route to T5" | to be named |
+| P-6. The two Rocq branches, compared with §4 | "Check the researchers' universe formalization" |
+| P-7. The tests (a), (b), (c) of §4.3 | "Design a universe of ω-categories" |

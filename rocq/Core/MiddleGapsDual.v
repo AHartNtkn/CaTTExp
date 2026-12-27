@@ -5,7 +5,7 @@
    and (coh′) along p at x ≡ y with the point as pattern. c is in a middle gap, so Δ is
    not low (low_ctx), but p, the one cell contracted, is. *)
 From Stdlib Require Import Arith.PeanoNat Lists.List Bool.Bool.
-From CaTTExp Require Import Core.Syntax Core.Typing Core.Cells Core.Contract Core.ContractStrict Core.Multimap Core.Kernel Core.ContractDualImages.
+From CaTTExp Require Import Core.Syntax Core.Typing Core.Cells Core.Contract Core.ContractStrict Core.ContractDual Core.Multimap Core.Maps Core.Kernel Core.ContractDualImages Core.ContractDualRow Core.KernelDual.
 Import ListNotations.
 Abbreviation K := (head nat).
 Definition T : table K := kernel Nat.eqb (fun a b => proj1 (Nat.eqb_eq a b)).
@@ -33,3 +33,19 @@ Proof.
   intros c B a b h e. cbn [marked existsb] in h. rewrite orb_false_r in h. apply Nat.eqb_eq in h. subst c.
   vm_compute in e. injection e as <- _ _. reflexivity.
 Qed.
+(* So kernel_via_image applies here, in both directions: every premise is discharged,
+   the premises under D included (from the review of PR 4096) *)
+Definition terms : K -> Data K -> Data K -> option (nat * Tm K) := fun k _ ix => match k with multimap (mm_list n) => Some (S (S n), former k ix (ids (S (S n)))) | _ => None end.
+Lemma solid : forall k a b n t, terms k a b = Some (n, t) -> is_var t = false.
+Proof. intros k a b n t. unfold terms. destruct k as [|m| | | | | |]; try discriminate. destruct m; try discriminate. now intros [= _ <-]. Qed.
+Definition du := ContractDual.dual rule T kernel_name_of terms.
+Definition rw co := match coh_rows rule (same_name K T) (via_name co) ix with Some r => r | None => {| premises := []; arity := empty; result := star |} end.
+Lemma found_ co : coh_rows rule (same_name K T) (via_name co) ix = Some (rw co).
+Proof.
+  unfold rw. assert (e : match coh_rows rule (same_name K T) (via_name co) ix with Some _ => true | None => false end = true) by (destruct co; vm_compute; reflexivity).
+  destruct (coh_rows _ _ _ _); [reflexivity|discriminate].
+Qed.
+Lemma pa co : check_premises K T 20 (given (rw co)) = true. Proof. destruct co; vm_compute; reflexivity. Qed.
+Lemma pb co : check_premises K T 20 (map (map_premise du) (given (rw co))) = true. Proof. destruct co; vm_compute; reflexivity. Qed.
+Definition at_example co := kernel_via_image Nat.eqb (fun a b => proj1 (Nat.eqb_eq a b)) Nat.eqb_refl terms solid co ix (rw co) low_here (found_ co) strict_pattern
+  (check_premises_sound K T 20 _ (pa co)) (check_premises_sound K T 20 _ (pb co)).

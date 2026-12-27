@@ -2,6 +2,8 @@
 
 *2026-12-27, ledger S139. Thread "Design a universe of ω-categories". A design, argument level, **attacked once** by "Check kernel derivations and decidability" (`reviews/universe-as-last-family-check-2026-12-27.md`), whose points L-1 to L-6 are written in. No rule is adopted. It uses the researchers' proofs (`conjectures/outbox/directed-universe-*.md`) and none of their rules. What their rules were and why they were needed: `reviews/directed-universe-answers-reading-2026-12-27.md` §4.*
 
+> **A more general form** is `structures-over-the-sort.md`: there a universe is an example of a first structure and not a rule. This note is kept as the rule it is compared with.
+
 ## 0. Outcome
 
 1. **What went wrong in every earlier form.** The kernel has one sort ⋆ of objects, and nothing in an expression says how big the object is. So each proposal had to *recognise* small objects, with codes for the inputs of a formation, a second grammar, temporary names, or a clause that ranges over derivations. That is where the ugliness comes from.
@@ -96,7 +98,7 @@ The list of the proposals in the `family` files ends with the same lead (`review
 
 All three have a separate line for totals. A signature form that takes a family over a small base as a place would remove it.
 
-*Kan extensions* need homs of diagrams (P1) and weighted colimits (P2) (`kan-extensions-with-a-universe.md`). P1 is a last structure on small objects, so this rule gives it. P2 follows from closure when the homs of the index category are groupoids. For all index categories there is Theorem 9 of that note, which is read. Both derivations use totals of *contravariant* families over a small B, and no closure under opposites. So the third clause of "small" has to be read for both variances: El⁻ → Uᵒᵖ is the contravariant family that U determines (`second-variance-from-the-first.md` §3), and its pullback along F : B → Uᵒᵖ is small if B is. The size argument is the same, a small sum of small fibres. I know no derivation of this case from the covariant one. It would follow if every object were glued from its cubes.
+*Kan extensions* need homs of diagrams (P1) and weighted colimits (P2) (`kan-extensions-with-a-universe.md`). P1 is a last structure on small objects, so this rule gives it. P2 follows from closure when the homs of the index category are groupoids. For all index categories there is Theorem 9 of that note, which is read. Both derivations use totals of *contravariant* families over a small B, and no closure under opposites. So the third clause of "small" has to be read for both variances: El⁻ → Uᵒᵖ is the contravariant family that U determines (`second-variance-from-the-first.md` §3), and its pullback along F : B → Uᵒᵖ is small if B is. The size argument is the same, a small sum of small fibres. If the evidence for the fibres is displayed, this case is derived, since the fibre of El⁻ at c is El_c (`reviews/families-as-maps-to-the-sort-check-2026-12-27.md` §3).
 
 ## 9. Open
 

@@ -321,6 +321,7 @@ Core/StructuresGrpd.v
 Core/Kernel.v
 Core/MiddleGaps.v
 Core/MiddleGapsJ.v
+Core/MiddleGapsSurface.v
 Core/MiddleGapsDual.v
 Core/ShapeNatural.v
 Core/ProductsNatural.v

@@ -18,19 +18,25 @@ Context {K : Type} (cell : coh_name -> K) (bonus : K -> nat).
 (* A bound for the heads of lists of inputs. The generic type of a cell in a middle gap keeps
    the list of its map, so refl of such a cell has that head in its index. *)
 Context (cap : nat).
+(* What a head counts of its index beyond this: it reads the index, the height of the
+   index's first context and the height of the whole index. It is 0 for the rule's heads.
+   For the heads of structures (Core/StructuresDecidable.v) it counts the length and the
+   dimension of the signature, since their rows recurse on its prefixes. *)
+Context (weight : K -> Data K -> nat -> nat -> nat).
 (* The highest dimension of an entry *)
 Fixpoint dims (G : Ctx K) : nat := match G with empty => 0 | extend G A => Nat.max (dims G) (dim A) end.
 Definition size (ix : Data K) : nat := match ix with d_ctx D _ _ => cap + dims D | d_ty G _ => cap + dim G | _ => 0 end.
 Fixpoint h_ty (A : Ty K) : nat := match A with star => 0 | arrg B t u _ | eqv B t u => Nat.max (h_ty B) (Nat.max (h_tm t) (h_tm u)) end
 with h_tm (t : Tm K) : nat := match t with
   | var _ => 0 | coh D A s => Nat.max (h_ctx D) (Nat.max (h_ty A) (h_sub s))
-  | former k ix s => Nat.max (bonus k + S (Nat.max (h_data ix) (size ix))) (h_sub s) end
+  | former k ix s => Nat.max (bonus k + S (Nat.max (Nat.max (h_data ix) (size ix)) (weight k ix (match ix with d_ctx D _ _ => h_ctx D | _ => 0 end) (h_data ix)))) (h_sub s) end
 with h_ctx (G : Ctx K) : nat := match G with empty => 0 | extend G A => Nat.max (h_ctx G) (h_ty A) end
 with h_sub (s : Sub K) : nat := match s with sub_empty => 0 | sub_extend s t => Nat.max (h_sub s) (h_tm t) end
 with h_data (d : Data K) : nat := match d with
   | d_nil => 0 | d_ctx G _ d => Nat.max (h_ctx G) (h_data d) | d_ty A d => Nat.max (h_ty A) (h_data d)
   | d_tm t d => Nat.max (h_tm t) (h_data d) | d_sub s d => Nat.max (h_sub s) (h_data d) end.
-Definition rank (k : K) (ix : Data K) : nat := bonus k + S (Nat.max (h_data ix) (size ix)).
+Definition h_first (ix : Data K) : nat := match ix with d_ctx D _ _ => h_ctx D | _ => 0 end.
+Definition rank (k : K) (ix : Data K) : nat := bonus k + S (Nat.max (Nat.max (h_data ix) (size ix)) (weight k ix (h_first ix) (h_data ix))).
 Lemma high_is : (forall A, high_ty K rank A = h_ty A) /\ (forall t, high_tm K rank t = h_tm t) /\ (forall G, high_ctx K rank G = h_ctx G) /\ (forall s, high_sub K rank s = h_sub s) /\ (forall d : Data K, True).
 Proof. apply syntax_data_ind; intros; cbn; auto. Qed.
 
@@ -94,7 +100,7 @@ Proof.
   - destruct (mid && is_star B) eqn:here.
     + apply andb_true_iff in here as [-> b]. destruct B; try discriminate. cbn [mid_srcs_at] in l. inversion l as [|? ? l1 _]; subst. destruct t as [| |k ix s]; try contradiction.
       cbn [low_list] in l1. cbn [sphere_at]. destruct (h_stars (S (sub_len s))) as [-> ->]. unfold rank in *.
-      cbn [dims dim is_star mid_srcs_at h_ty h_tm h_sub]. rewrite h_ids. repeat split; try lia; [constructor; [exact l1|constructor]|apply calm_stars].
+      cbn [dims dim is_star mid_srcs_at h_ty h_tm h_sub]. rewrite h_ids. fold (h_first ix). repeat split; try lia; [constructor; [exact l1|constructor]|apply calm_stars].
     + assert (nm : ~ (mid = true /\ B = star)) by (intros [-> ->]; discriminate). rewrite (sphere_step mid B t u g) by tauto. rewrite (mid_srcs_step mid B t u g nm) in l.
       specialize (IH _ l). destruct (sphere_at _ B) as [[P G] s]. destruct IH as (a1 & a2 & a3 & a4 & a5 & a6 & a7 & a8).
       assert (cG : calm G) by (destruct g as [|[|]]; [destruct mid|destruct mid|]; auto using calm_mid).
@@ -155,12 +161,13 @@ Qed.
 
 (* A coherence, and refl in it one dimension down *)
 Hypothesis plain_low : bonus (cell plain_name) = 0.
+Hypothesis light : forall c ix a b, weight (cell c) ix a b = 0.
 Lemma h_coherence r D A s n : calm_ctx D -> (forall B u, calm B -> dim B < dims D -> h_ty B <= n -> h_tm u <= n -> h_tm (r B u) <= n) ->
   h_ctx D <= n -> h_ty A <= n -> cap + dims D <= n -> h_tm (coherence cell r D A s) <= Nat.max (S n) (h_sub s).
 Proof.
   intros quiet good l1 l2 l3. unfold coherence. destruct (contract r all D) as [[[G k] l]|] eqn:c; [|cbn [option_map h_tm h_ctx h_ty]; lia]. apply (h_contract r all D n l1 l3 quiet good) in c as (a & b & d). cbn [option_map].
   destruct (arranged (G, k, l)) as [[G' k'] l'] eqn:e. apply (h_arranged n _ _ _ _ _ _ a b d) in e as (a' & b' & d').
-  cbn [h_tm]. rewrite plain_low. unfold index. cbn [h_data size]. pose proof (proj1 h_subst A k'). lia.
+  cbn [h_tm]. rewrite plain_low, light. unfold index. cbn [h_data size]. pose proof (proj1 h_subst A k'). lia.
 Qed.
 Lemma h_refl_at m : forall B u, calm B -> dim B < m -> h_tm (refl_at cell m B u) <= Nat.max (S (cap + dim B)) (Nat.max (h_ty B) (h_tm u)).
 Proof.
@@ -203,11 +210,11 @@ Proof.
   - destruct ix as [|D [|] [| |A [|G0 [|] [| |A0 [| | | |keep [| | | |]]| |]| | |]| |]| | |]; try discriminate.
     destruct (full_contraction cell D) as [[[G k] l]|] eqn:c; [|discriminate]. destruct (_ && _); [|discriminate]. intros [= <-] all. cbn [arity result premises] in *.
     assert (qD : calm_ctx D) by (inversion all as [|? ? here _]; inversion here; subst; now apply typed_calm_ctx).
-    destruct (h_full D G k l (Nat.max (h_ctx D) (cap + dims D)) qD ltac:(lia) ltac:(lia) c) as (_ & b & _). unfold rank. cbn [h_data size].
+    destruct (h_full D G k l (Nat.max (h_ctx D) (cap + dims D)) qD ltac:(lia) ltac:(lia) c) as (_ & b & _). unfold rank. rewrite !light. cbn [h_data size].
     split; [|split]; [lia..|]. repeat apply Forall_cons; [|apply Forall_nil]. rewrite h3, h4. lia.
   - destruct ix as [|D ls [| |A [|G0 [|] [|P [|] [| |B [| | |b [| | | |r0 [| | | |]]|]| |]| | |]| | |]| |]| | |]; try discriminate.
     destruct (contraction cell (marked ls) D) as [[[G k] l]|] eqn:c; [|discriminate]. destruct (_ && _); [|discriminate].
-    match goal with |- context [rank _ ?ix] => set (M := Nat.max (h_data ix) (size ix)); assert (m : (h_ctx D <= M /\ cap + dims D <= M /\ h_ty A <= M /\ h_ctx G0 <= M) /\ h_ctx P <= M /\ h_ty B <= M /\ h_tm b <= M /\ h_sub r0 <= M) by (unfold M; cbn [h_data size]; repeat split; inside); assert (R : forall co, rank (cell (via_name co)) ix = bonus (cell (via_name co)) + S M) by reflexivity; set (whole := ix) in * end.
+    match goal with |- context [rank _ ?ix] => set (M := Nat.max (h_data ix) (size ix)); assert (m : (h_ctx D <= M /\ cap + dims D <= M /\ h_ty A <= M /\ h_ctx G0 <= M) /\ h_ctx P <= M /\ h_ty B <= M /\ h_tm b <= M /\ h_sub r0 <= M) by (unfold M; cbn [h_data size]; repeat split; inside); assert (R : forall co, rank (cell (via_name co)) ix = bonus (cell (via_name co)) + S M) by (intros co'; unfold rank; rewrite light, Nat.max_0_r; reflexivity); set (whole := ix) in * end.
     clearbody M. destruct m as ((m1 & m2 & m3 & m4) & m5 & m6 & m7 & m8).
     intros found all. assert (qD : calm_ctx D) by (destruct co; injection found as <-; inversion all as [|? ? _ more]; inversion more as [|? ? here _]; inversion here; subst; now apply typed_calm_ctx).
     destruct (h_contraction _ D G k l M qD m1 m2 c) as (_ & bk & _). revert found. clear all.
@@ -229,8 +236,8 @@ Proof.
     destruct (h_shape G qG) as (p & g & b & _).
     assert (z : h_ctx (inverse_ctx G) <= Nat.max cap (h_ty G)) by (unfold inverse_ctx, data_ctx, then_, unit_, then_ctx; cbn [h_ctx h_ty h_tm h_sub]; repeat apply Nat.max_lub; try apply Nat.le_0_l; first [apply Nat.le_max_r | eapply Nat.le_trans; [first [exact g|exact p]|apply Nat.le_max_l] | eapply Nat.le_trans; [exact b|apply Nat.le_max_r]]).
     pose proof (h_arrow_of G (var (len (poles G))) (var (len (poles G) + 1)) (former (cell (eqv_name false)) (d_ty G d_nil) (ids (len (poles G) + 7))) qG) as s1.
-    cbn [h_tm h_data size] in s1. rewrite h_ids in s1.
-    split; [|split]; [| |repeat apply Forall_cons; [|apply Forall_nil]; rewrite h1, h3]; unfold rank; cbn [h_data size]; try lia. destruct co; cbn [h_ty h_tm]; lia.
+    cbn [h_tm h_data size] in s1. rewrite h_ids, light in s1.
+    split; [|split]; [| |repeat apply Forall_cons; [|apply Forall_nil]; rewrite h1, h3]; unfold rank; rewrite ?light; cbn [h_data size]; try lia. destruct co; cbn [h_ty h_tm]; rewrite ?light; lia.
 Qed.
 End Rank.
 
@@ -240,11 +247,12 @@ Section Table.
 Context {N : Type} (eq_name : N -> N -> bool) (eq_sound : forall a b, eq_name a b = true -> a = b) (eq_refl_ : forall a, eq_name a a = true).
 Local Notation T := (kernel_table eq_name eq_sound).
 Definition rule_bonus (k : named N) : nat := match k with rule (via_name true) => 1 | rule (eqv_name co) => if co then 3 else 2 | _ => 0 end.
-Definition typed_dec : Ctx (named N) -> Tm (named N) -> Ty (named N) -> bool := decide (named N) T (rank rule_bonus 0).
+Definition no_weight {K} (k : K) (ix : Data K) (a b : nat) : nat := 0.
+Definition typed_dec : Ctx (named N) -> Tm (named N) -> Ty (named N) -> bool := decide (named N) T (rank rule_bonus 0 no_weight).
 Theorem typing_decided G t A : typed_dec G t A = true <-> inhabited (ok_ctx (named N) T G * ok_tm (named N) T G t A).
 Proof.
   apply decide_iff; [exact (same_named_refl eq_name eq_refl_)|]. intros [c|n] ix r; [|discriminate].
-  apply (rule_falls rule rule_bonus 0); [reflexivity|reflexivity|split; [apply le_n|reflexivity]|].
+  apply (rule_falls rule rule_bonus 0 no_weight); [reflexivity|reflexivity|reflexivity|split; [apply le_n|reflexivity]|].
   intros G' A' d. apply low_calm. exact (typed_low T (fun _ => le_n 1) G' A' d).
 Qed.
 End Table.

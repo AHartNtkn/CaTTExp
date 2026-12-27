@@ -226,6 +226,9 @@ Core/RuleDecidable.v
 Core/DefinitionsDecidable.v
 Core/ConeListsDecidable.v
 Core/MultimapDecidable.v
+Core/StructuresDecidable.v
+Core/ShapeInputsDecidable.v
+Core/KernelDecidable.v
 Core/Multimap.v
 Core/MultimapExamples.v
 Core/ShapeInputs.v

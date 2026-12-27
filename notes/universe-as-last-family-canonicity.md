@@ -40,9 +40,9 @@ Tensors and colimits are pointwise. For a constant A, so are A\F and F/A. So for
 
 So F is a diagram of κ-small families whose squares are pullbacks. By descent this is the same as one κ-small family over colim_J B, so a map colim_J B → V, so a map from B to the constant diagram V. It is unique with its decoding. That is (lift), and the uniqueness gives (unit) and (unit-β). ∎
 
-*What this answers.* The first attack listed in the design was (lift) with carriers in F and B. F itself may be of mixed variance in the carriers. The proof uses only that its fibres are constant.
+*What this answers.* The first attack asked for was (lift) with carriers in F and B. "Check kernel derivations and decidability" made it and found the same argument (`reviews/universe-as-last-family-check-2026-12-27.md`, L-2). F itself may be of mixed variance in the carriers. The proof uses only that its fibres are constant.
 
-*The word "place".* The proof shows what it has to mean: every object of the signature that the category of structures depends on, apart from the ends of cells. The ends are harmless because of fullness (Lemma 1). For J without a contractible nerve this would fail, and no such J is used.
+*The word "place".* The proof shows what it has to mean: every object of the signature that the category of structures depends on, apart from the ends of cells. The ends are harmless for the variation because of fullness (Lemma 1). They are harmless for the size too: the size lemma bounds a first or last structure by its places alone. For J without a contractible nerve this would fail, and no such J is used.
 
 ## 3. Canonicity, closed instances
 

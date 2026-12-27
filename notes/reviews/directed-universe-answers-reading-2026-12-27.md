@@ -6,7 +6,7 @@
 
 1. **There is a good notion, and it is a pseudo one inside the theory.** The universe is the classifier U of a family F → K over a groupoid that is closed under the operations of the kernel. Its homs are Fun, and all of its directed structure is derived by `directed-classifier.md`.
 2. **The lax universe exists too, as a structure and not as an object.** It is determined by U and determines U. Widening the objects of the theory once would not turn it into an object (§2).
-3. **All twelve tests hold for U,** on paper, T5 and T6 after repairs that are unread. This includes 0 ≠ 1 in the Cauchy reals (§3).
+3. **All twelve tests hold for U,** on paper, T5 and T6 after repairs (read). This includes 0 ≠ 1 in the Cauchy reals (§3).
 4. **One can use a universe today without a new rule,** as a hypothesis in the context. A rule is needed only for a closed universe. It is a new assumption: in the full model it amounts to an inaccessible cardinal.
 5. **The notes contain many proposals for a rule, twelve outside the `family` files and twelve inside them.** §4 lists the first twelve with what is unattractive in each and what forced it. **None is a candidate for adoption.** They are used here as mathematics: theorems, obstacles and counterexamples. Our own design is `../universe-as-last-family.md`. *(Corrected: an earlier version spoke of two candidate rules and called one of them the baseline.)*
 
@@ -143,7 +143,7 @@ So a universe with the present §6 already gives the graded families whose grade
 | P-2. The general rule: family-current, splitting and table | the rules: **read** (`directed-universe-family-current-check-2026-12-27.md`), no contradiction, decidable given the supplied derivations; splitting and table: **read**, they hold after two repairs (`universe-split-and-table-reading-2026-12-27.md`); the older inputs those cite: **read** (`universe-table-inputs-reading-2026-12-27.md`), they hold given P-1 |
 | P-3. The lax structure: currying, representability, density, and the comparison in pseudo-part §§3–5 | **read**, holds with no repair (`directed-universe-lax-structure-reading-2026-12-27.md`); a shorter proof with uniqueness in `../gray-tensor-is-rigid.md` (checked) |
 | P-4. The sheaf model of §4.3, reason 1: sheaves, limit, dense | **read, holds** for the one list it treats (`directed-universe-sheaf-model-check-2026-12-27.md`) |
-| P-5. T5 and T6: extensions, "An internal route to T5" | **read**, they hold (`directed-universe-kan-extensions-check-2026-12-27.md`), with five steps repaired in `../kan-extensions-with-a-universe.md` (unread) |
+| P-5. T5 and T6: extensions, "An internal route to T5" | **read**, they hold (`directed-universe-kan-extensions-check-2026-12-27.md`), with five steps repaired in `../kan-extensions-with-a-universe.md` (read) |
 | P-6. The two Rocq branches, compared with §4 | "Check the researchers' universe formalization" |
 | P-7. The proposition and the verdict of §4.3 | argued here; to be read with P-2 by "Check kernel derivations and decidability" |
 | P-8. Does some finite list of operations give every closed first and last structure? | "Check whether finitely many operations suffice" |

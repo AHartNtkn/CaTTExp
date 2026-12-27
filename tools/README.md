@@ -10,7 +10,7 @@ The maintained toolkit (the kernel mirror `catt.py`, `emit_agda.py`, `agda_bridg
 |---|---|---|
 | `surface/` | 516 | `semistrict_surface_*`: semistrict-surface conservativity and coherence-insertion probes (`notes/surface-conservativity.md`) |
 | `relative_coherence/` | 114 | `relative_coherence_*`: relative-coherence probes (`notes/relative-coherence.md`) |
-| `gray/` | 83 | `gray_*`: Gray tensor, cylinder and side-condition probes |
+| `gray/` | 84 | `gray_*`: Gray tensor, cylinder and side-condition probes |
 | `homotopy_polygraphs/` | 44 | `homotopy_*`, `tier_complex_check.py`, `layering3_check.py`, `order_partition_dismantle.py` (`notes/homotopy-polygraphs.md`, `notes/hpol-obligations.md`) |
 | `fibration/` | 25 | `fibration_*`: finite fibration tests |
 

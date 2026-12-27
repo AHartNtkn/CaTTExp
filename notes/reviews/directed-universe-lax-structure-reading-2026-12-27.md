@@ -65,4 +65,4 @@ Taken from notes that are read, and not proved again: Theorem T (`fibrewise-tens
 
 | Open | Owner |
 |---|---|
-| A reading of `gray-tensor-is-rigid.md` by someone else | "Verify the repaired inner interchange proof"; repairs: "Check the universe's lax structure" |
+| A reading of `gray-tensor-is-rigid.md` by someone else | "Design a universe of ω-categories": read, it holds; one sentence and a short review are being added there |

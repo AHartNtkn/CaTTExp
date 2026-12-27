@@ -247,3 +247,19 @@ the fibre is inhabited but there is no invariant
 element. The true operation cannot be activated by
 that family of points. A test on the mere support
 would activate it.
+
+A third test checks witness maps directly. Start with P₀,
+two constructors a,b into W₀ from P₀, P₁ from W₀, a
+constructor c into W₁ from P₁ and W₀, P₂ from W₁,
+and a further constructor d into W₀ from P₂. Thus a
+new W₀ witness becomes available after the cycle has
+been traversed. Every model has all three predicates.
+At that tuple of predicates the ordinary answer has
+W₀ = {a,b,d} and W₁ = {c(a),c(b),c(d)}. For all
+target sets of sizes one through three with all choices
+of the constants and c, exactly one pair of functions
+out of these sets preserves the constructors. The
+script checks 596,588 pairs in 1,090 labelled targets.
+Identifying a and b would lose the comparison to
+704 of the targets. This checks actual preservation
+in sets. Higher preservation uses the §6 argument.

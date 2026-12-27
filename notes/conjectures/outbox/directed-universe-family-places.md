@@ -22,6 +22,21 @@ I would start with these two cases. No truncation index,
 cardinal, predicate declaring a carrier monic, or search
 for a smaller arity belongs in the declaration.
 
+For example, with A₀ already fixed, the library declaration is
+
+    First W over (A : ⋆)
+        pr₁ ≡ pr₂ on W ×_(A : ⋆) W over the match
+        W(A₀)
+        inherit first formation
+        inherit last formation
+        for a : E → B, from W(B) and (b in B ⊢ W(a ↓ b)) give W(E)
+
+The first line of the body is the old image cell on the new
+base. The two inherited entries cite that line. The last
+entry keeps all its parameters. Its bounds use the two
+inputs and it would pass without the image cell. See the
+[worked checks](directed-universe-family-places-proof.md#5-three-applications).
+
 ## 1. The proposed sheet
 
 Keep every old signature. In an extension over substitutions,

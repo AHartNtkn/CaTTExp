@@ -310,6 +310,10 @@ impl Checker {
         Ok(h)
     }
 
+    pub(crate) fn cone_munit_pub(&mut self, u: TmId) -> R<TmId> {
+        self.cone_munit(u)
+    }
+
     /// u ≡ 1 ∘ u for u : (V, J ▸ X)
     fn cone_munit(&mut self, u: TmId) -> R<TmId> {
         let ut = self.infer(u)?;

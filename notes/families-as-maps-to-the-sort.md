@@ -1,6 +1,13 @@
 # Families as maps to ⋆: descent and the universe as two cases of old rules
 
-*2026-12-27, ledger S139. Thread "Design a universe of ω-categories". Argument level, **unread**. It answers the question left in `universe-as-last-family.md` §9: can descent (assumption 11) and the rule for the universe be one? Nothing in the sheet is changed by this note.*
+*2026-12-27, ledger S139. Thread "Design a universe of ω-categories". Argument level, **read**. It answers the question left in `universe-as-last-family.md` §9: can descent (assumption 11) and the rule for the universe be one? Nothing in the sheet is changed by this note.*
+
+> **Read:** `reviews/families-as-maps-to-the-sort-check-2026-12-27.md`. It holds, with these corrections.
+> - *§2.* It is also needed that every target is a carrier itself, and that cells stand in an end gap (M-1). (unit) at ⋆ uses (DESC-maps) at ≡ too (M-2). (nat) must not be read at the target ⋆ without a condition (M-3).
+> - *§4.* The place has to show its evidence, S with S ≡ F_b, as (lift) does. Otherwise the clause is circular. Then the case of contravariant families is derived, since the fibre of El⁻ at c is El_c.
+> - *§5.* The text of assumption 4 changes. "Ten in place of eleven" is a way to count.
+>
+> **Continued** in `structures-over-the-sort.md`, where ⋆ may also be the base of a carrier. There the universe is a first structure, and §§3–4 here are not needed.
 
 ## 0. Outcome
 

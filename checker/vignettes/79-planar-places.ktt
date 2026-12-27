@@ -1,0 +1,19 @@
+-- Vignette 79. Planar composition fills one place (regression, ledger S140)
+-- f ∘ (g, 1) puts g into the first place of f only. The Rocq kernel's
+-- planar rule once put g into every later place too, and so accepted the
+-- false f ∘ (g, 1) ≡ f ∘ (g, g) (fixed in Rocq, PR 4121). The native
+-- checker's (SLOT-coh) compares images in the free planar multicategory on
+-- the context, and rejects it.
+import "prelude.ktt"
+
+fail coh twoPlaces (x Z : *) (f : (x, x |> Z)) (g : x -> x) : mcomp(f; g, id(x)) == mcomp(f; g, g)
+fail coh twoPlacesR (x Z : *) (f : (x, x |> Z)) (g : x -> x) : mcomp(f; id(x), g) == mcomp(f; g, g)
+fail coh threePlaces (x Z : *) (f : (x, x, x |> Z)) (g : x -> x) : mcomp(f; g, id(x), id(x)) == mcomp(f; g, g, g)
+fail coh swapPlaces (x Z : *) (f : (x, x |> Z)) (g : x -> x) : mcomp(f; g, id(x)) == mcomp(f; id(x), g)
+coh onePlace (x Z : *) (f : (x, x |> Z)) (g : x -> x) : mcomp(f; g, id(x)) == mcomp(mcomp(f; id(x), id(x)); g, id(x))
+coh onePlaceR (x Z : *) (f : (x, x |> Z)) (g : x -> x) : mcomp(f; id(x), g) == mcomp(mcomp(f; id(x), id(x)); id(x), g)
+coh bothPlaces (x Z : *) (f : (x, x |> Z)) (g : x -> x) : mcomp(f; g, g) == mcomp(mcomp(f; g, id(x)); id(x), g)
+-- the coherence used at a composite: its type is substituted place by place
+check "onePlace at f := f ∘ (1, g)" (x Z : *) (f : (x, x |> Z)) (g : x -> x)
+  : mcomp(mcomp(f; id(x), g); g, id(x)) == mcomp(mcomp(mcomp(f; id(x), g); id(x), id(x)); g, id(x))
+  := onePlace(mcomp(f; id(x), g), g)

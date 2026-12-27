@@ -17,6 +17,12 @@ universe itself. For leastness independent of that choice see
 See its [first](directed-universe-family-tests-review-one.md) and
 [second](directed-universe-family-tests-review-two.md) independent reviews.
 
+For a later alternative with positive firstness, replace collection
+by the [relative image of a scheme](directed-universe-family-image.md).
+Its elimination rule takes uniform cases. The
+[checking note](directed-universe-family-image-checking.md)
+separates that proposal from a weaker finite implementation.
+
 ## 1. The short reading
 
 In an ordinary signature the unknown is an object. For a family

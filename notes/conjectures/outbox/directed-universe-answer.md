@@ -10,6 +10,13 @@ Response to [the question](directed-universe.md), S139. Paper proposal for the i
 
 **For an alternative to a primitive universe scheme** see [family carriers](directed-universe-family-carriers.md). The [worked instance](directed-universe-family-example.md) uses an ordinary seed and a finite signature. The [existence and gluing argument](directed-universe-family-gluing.md) explains the extra strength and the old inputs. For full S139 with induction on the same family see the [recommended family signature](directed-universe-family-sheet.md). It uses [collection](directed-universe-family-rows.md) with a [uniform bound and gluing argument](directed-universe-family-rows-proof.md). The [alternative with induction on a restriction](directed-universe-family-closure.md) needs no collection. For the subsequent [choice-independent universal property](directed-universe-family-tests.md), distinguish arbitrary test parameters from the weaker closed instances. One [additional closed assertion](directed-universe-family-closed.md) forces the least cut in full classical models and gives double-negated comparison internally. The [comparison in two ambient answers](directed-universe-family-common.md) is an ordinary construction. These are paper proposals.
 
+**For constructive leastness** see [images of diagrams](directed-universe-family-image.md).
+The [dense-open counterexample](directed-universe-family-dense.md)
+separates the earlier negative proposal from positive induction.
+The new proof covers arbitrary algebras for the image operation.
+Its [case requirement](directed-universe-family-image-checking.md)
+is the main cost of generalizing the source of first.
+
 See also [the hierarchy by declaration order](directed-universe-hierarchy.md), [elimination of local premises along covers](directed-universe-local-descent.md) and [the proof audit](directed-universe-proof-audit.md). The new [dependent elimination argument](directed-universe-dependent.md) proposes to remove the local premises altogether by translating finite derivations into families over groupoids. It uses the same unfolding convention as old canonicity and needs separate review.
 
 The direct pair and the two-tree certificate scheme below are retained as a comparison. They are **not** additional premises of the revised proposal. The [earlier gluing note](directed-universe-gluing.md) supplies the common metatheory inputs and the relative size lemma. Independent readings cover [relative canonicity with local presentations](directed-universe-canonicity-review.md) and [internal coherence](directed-universe-coherence-review.md), subject to the inputs listed there.

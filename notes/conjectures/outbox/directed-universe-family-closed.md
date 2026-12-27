@@ -17,6 +17,11 @@ actual map for stable comparison propositions. Keep the positive
 induction tests for constructive comparisons. I do not have unrestricted
 positive induction in the closed constructive calculus.
 
+**Subsequent result.** The [dense-open model](directed-universe-family-dense.md)
+refutes the stronger constructive conclusion for this rule.
+[Images of diagrams](directed-universe-family-image.md) change
+the positive predicate and the notion of an algebra.
+
 ## 1. The one map
 
 Use the [worked finite graphs](directed-universe-family-example.md#1-a-finite-signature)

@@ -116,7 +116,7 @@ So a universe with the present §6 already gives the graded families that the ge
 |---|---|
 | P-1. Canonicity of mere closure: raw §§1–4, the size induction in canonicity-review §1, and dependent | "Check canonicity of the closure rule" |
 | P-2. The general rule: family-current, splitting and table | the rules: **read** (`directed-universe-family-current-check-2026-12-27.md`), no contradiction, decidable given the supplied derivations; splitting and table: **read**, they hold after two repairs (`universe-split-and-table-reading-2026-12-27.md`); the older inputs those cite: **read** (`universe-table-inputs-reading-2026-12-27.md`), they hold given P-1 |
-| P-3. The lax structure: currying, representability, density, and the comparison in pseudo-part §§3–5 | "Check the universe's lax structure" |
+| P-3. The lax structure: currying, representability, density, and the comparison in pseudo-part §§3–5 | **read**, holds with no repair (`directed-universe-lax-structure-reading-2026-12-27.md`); a shorter proof with uniqueness in `../gray-tensor-is-rigid.md` (unread) |
 | P-4. The sheaf model of §4.3, reason 1: sheaves, limit, dense | "Check whether finitely many operations suffice" |
 | P-5. T5 and T6: extensions, "An internal route to T5" | "Check Kan extensions from the universe" |
 | P-6. The two Rocq branches, compared with §4 | "Check the researchers' universe formalization" |

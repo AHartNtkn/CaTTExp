@@ -198,7 +198,10 @@ comparisons exist by (gen) and separation at F_s. In the semantic
 part all their values are small. For Γ this uses the bound at a
 generic instance. Its inputs occur in S by the supplied old proof,
 so the input direction of the image result applies. The semantic
-total of S is never used as a small coefficient.
+total of S is never used as a small coefficient. Apply §4 also
+to the family of input values. Occurrence gives semantic smallness
+by the same image lemma and a syntactic comparison by separation.
+This supplies the input map of the graph over all positions.
 
 Use the ordinary mixed first signature **in the comma** on this
 graph and call the resulting restricted family T. Its projection
@@ -235,8 +238,15 @@ proofs and restriction along a cover. It follows that the map
 lands in Run_S(T) = T. This gives a cartesian map into T.
 Its space is contractible since T is separated. Consequently
 the prescribed inverse data for Cart → 1 lift, including the
-comparison with the syntactic witnesses. This last step would
-fail if one simply chose the entire S as the first answer.
+comparison with the syntactic witnesses. Choosing the entire S would
+already suffice for (last) with premises lifted for S, by size
+detection and §4. It is **(first)** that can fail. With only a
+point production, identity observation and no successors, the
+image of the point label is closed since Run is identity. But S
+also contains the empty semantic decoding over that syntactic
+label, using the empty comparison map. This cannot be in the
+image, by the semantic image bound and the decoding comparison
+at the point production.
 
 ## 6. Standalone last and readout
 

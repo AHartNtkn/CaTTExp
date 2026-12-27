@@ -115,15 +115,20 @@ changes that first problem.
 
 ## 3. Why the outside rule is essential
 
-Take two values 0,1,
-observation constantly 0, one self-loop at each value, seed 0,
-and no other productions. Testing firstness on the proposed answer
-{0} succeeds. A run confined to that answer never reaches 1.
-But the outside coalgebra with sole state 1 passes the observation
-test and recurs forever. It cannot map into {0}. The mixed answer
-is {0,1}. Dually just requiring lastness for the bound supplied
-by the answer does not force leastness. With identity observations
-and self-loops, every subset containing the seed passes that test.
+Use constants 0, 1 and discrete 2, observation Core and successors
+all homs. In the full model take the separated family consisting
+of those three classes, with their equivalences. It is closed under
+observations and successors. It passes the interior first test
+since the productions already cover its base. But take the family
+of 0, 1 and the walking arrow. Its cores are 0, 1 and 2, and its
+homs are empty or terminal. It passes the outside premises. No
+cartesian map into the proposed answer exists since the walking
+arrow is not discrete. This example satisfies size detection.
+
+Conversely, with identity observations and no successors, every
+separated support containing the seed passes the outside test for
+its own bound. Only the seed class is forced by generation. Thus
+one also needs the interior test.
 
 [The finite program](directed-universe-family-check.py) compares
 the two tests with independent enumeration of externally closed

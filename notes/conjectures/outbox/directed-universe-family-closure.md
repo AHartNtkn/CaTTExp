@@ -9,6 +9,10 @@ the cost of moving the first test to a subfamily. The second
 result changes the assumptions. I do not have a derivation of the
 remaining obligation for the finite universe signature alone.
 
+For a subsequent obstruction with the **full finite list** see
+[the limit test](directed-universe-family-limit.md). Its implication
+for raw derivability depends on the sheaf soundness question there.
+
 ## 1. A reduction in both directions
 
 Fix any closed family F on K. Write X ≤ F for the relative

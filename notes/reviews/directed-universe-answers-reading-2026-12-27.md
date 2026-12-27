@@ -146,4 +146,4 @@ So a universe with the present §6 already gives the graded families whose grade
 | P-5. T5 and T6: extensions, "An internal route to T5" | **read**, they hold (`directed-universe-kan-extensions-check-2026-12-27.md`), with five steps repaired in `../kan-extensions-with-a-universe.md` (read) |
 | P-6. The two Rocq branches, compared with §4 | "Check the researchers' universe formalization" |
 | P-7. The proposition and the verdict of §4.3 | argued here; to be read with P-2 by "Check kernel derivations and decidability" |
-| P-8. Does some finite list of operations give every closed first and last structure? | "Check whether finitely many operations suffice" |
+| P-8. Does some finite list of operations give every closed first and last structure? | **parked** (S139): it matters only for a least universe |

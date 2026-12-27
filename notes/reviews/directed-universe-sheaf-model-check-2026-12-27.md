@@ -134,7 +134,7 @@ It is known for lifting signatures (§4). The cases:
 
 | Item | Owner |
 |---|---|
-| The finite basis question, cases 2 and 3 | this thread; prompt: `conjectures/outbox/finite-basis-for-closure.md` |
+| The finite basis question, cases 2 and 3 | **parked** (S139, P-8); written up in `conjectures/finite-basis-for-closure.md` |
 | ~~A reading of §§3 and 4~~: done, `localisation-row-reading-2026-12-27.md` | — |
 | H2(b) of Theorem R beyond the sketch | its owner in `theorem-r-proof.md` S.7 |
 | What this changes in the choice of rule (P-7) | "Design a universe of ω-categories" |

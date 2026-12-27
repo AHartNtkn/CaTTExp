@@ -1,6 +1,6 @@
 # First structures over ⋆
 
-*2026-12-27, ledger S139. Thread "Design a universe of ω-categories". Argument level, **unread**. Anthony asked for something that generalizes first and last structures, keeps the style of the kernel, and may be a bit more complicated. This is a proposal for it. Nothing is adopted. It continues `families-as-maps-to-the-sort.md`, and it would replace the rule of `universe-as-last-family.md`.*
+*2026-12-27, ledger S139. Thread "Design a universe of ω-categories". Argument level. The rules are **attacked and hold** (`reviews/structures-over-the-sort-check-2026-12-27.md`, "Check kernel derivations and decidability"), and its points N-1 to N-6 are written in. Strength and existence are being read. Anthony asked for something that generalizes first and last structures, keeps the style of the kernel, and may be a bit more complicated. This is a proposal for it. Nothing is adopted. It continues `families-as-maps-to-the-sort.md`, and it would replace the rule of `universe-as-last-family.md`.*
 
 ## 0. Outcome
 
@@ -35,7 +35,9 @@ For N = ⊤ and n = ⊤ this is ∫El, the object of pairs (x, a point of El_x).
 
 **Test.** In (lift) for a first signature, A may be ⋆. This applies to signatures in which no carrier stands in a source and every target is a carrier itself, since ⋆ is not a source and ⋆ × ⋆ is not an object. Cells stand after the whole source, or before it (`reviews/families-as-maps-to-the-sort-check-2026-12-27.md`, M-1). For a signature over ⋆, a structure is an object A with a family F over it.
 
-**Fixed families.** w : (S⃗ ▸ ⋆) is fixed if at a generic point s of S⃗ it is given by an object expression E, with e : E ≡ w_s, in which every place holds an object over Γ or El_t for a point t of X. *This is the K of §6, with one more leaf.* A carrier itself does not stand in a place of E.
+**Beside a carrier.** In a source like K\X, maps from K into a carrier, the object K may be El_t for a point t of a carrier, and not only an object over Γ.
+
+**Fixed families.** The value w has to be *fixed.* The families over Γ and El itself are fixed, and so are their pullbacks along terms. Object expressions whose places hold fixed families are fixed, and so is a family glued by descent from fixed ones. An entry displays this: at a generic point s of S⃗ an expression E of this kind, with e : E ≡ w_s. *This is the K of §6, with one more leaf.* A carrier itself does not stand in a place of E.
 
 *Reason for the condition.* A morphism h : (X, El) → (Y, F) satisfies El ≡ h ; F. So it does not change El_t, and it does not change anything built from the El_t. It does change X. The family "constantly X" is not fixed: a morphism would have to be an equivalence X ≡ Y.
 
@@ -46,10 +48,10 @@ For N = ⊤ and n = ⊤ this is ∫El, the object of pairs (x, a point of El_x).
 - **Descent.** A structure of the pushout on ⋆ is two families and an equivalence on the overlap. A structure of the cylinder A ⊗ I on ⋆ is two families over A and any map between them. (lift) gives the glued family. These are the two cases of (effective).
 - **The full image of a family.** Sheet §8 has Img(g) for a map g : G → L. Put ⋆ for L. For a family F : (K ▸ ⋆):
 ```
-Img(F)  :=  μ( X over ⋆;   j : K → X over F;   d, d′ : Arr(X) → [I, X] over X × X,   inverse to the comparison )
+Img(F)  :=  μ( X over ⋆;   j : K → X over F;   d, d′ : Arr(X) → [I, X] over X × X,   c ∘ d ≡ 1,   d′ ∘ c ≡ 1 )
 Arr(X)  :=  ∀(W;  a, b : W → X;  g : a ; El → b ; El)                  two points of X and a map between their objects
 ```
-  So the arrows a → b of Img(F) are the maps El_a → El_b. This is the classifier of F, the object B of `directed-classifier.md`. The construction there, with its stages and its localisation, is a proof that Img(F) exists in the present kernel. *"d over g" needs descent at →,* because g has to be read as a family over I. So the parts fit in this order: descent, then full images in ⋆.
+  So the arrows a → b of Img(F) are the maps El_a → El_b. This is the classifier of F, the object B of `directed-classifier.md`. The construction there, with its stages and its localisation, is a proof that Img(F) exists in the present kernel. Here c : [I, X] → Arr(X) sends an arrow to its transport. The entries are those of sheet §8. That d(g) lies over g is the cell c ∘ d ≡ 1, and it is not a further entry, since that would leave a free loop. *Descent at → is needed* to compare this with the family over I glued along g. So the parts fit in this order: descent, then full images in ⋆.
 - **Totals.** ∫F is the extension with N = ⊤ (§1).
 
 ## 3. Examples
@@ -64,7 +66,7 @@ U  :=  μ( X full in ⋆;
           sum  : { a in Core X,  c : El_a → X } → X           over  (a, c) ↦ ∫(c ; El)
           pb, po, … )                                          whatever else is wanted
 ```
-In words: *the first full part of ⋆ that contains ℕ and is closed under function objects and totals.* The arrows of U are functors. (lift) says that U lies in every other full part with these closures. (unit) is induction over U, in any context, and a motive may use the variables of the context.
+In words: *the first full part of ⋆ that contains ℕ and is closed under function objects and totals.* The arrows of U are functors. (lift) says that U lies in every other full part with these closures. (unit) is induction over U for *properties* of small objects, in any context, and a motive may use the variables of the context. Recursion on codes into any object needs a carrier that is not full, such as Ty below.
 
 **The next universe.** Add to the list `u : ⊤ → X over U` and `up : U → X over El`. No numbers are needed. §3a says what takes their place.
 
@@ -135,9 +137,9 @@ T10 shows what is gained: "all copies of F" is the first full part of ⋆ that c
 
 ## 4. Why it is sound
 
-> **Claim.** Let κ be an inaccessible cardinal above the objects over Γ that occur. Then every first signature over ⋆ has a first structure in C.
+> **Claim.** Let κ be an inaccessible cardinal above the objects over Γ that occur and the fibres of the families over Γ, and below the bound of C. Then every first signature over ⋆ has a first structure in C.
 
-*Proof.* Let V be the classifier of the families with κ-small fibres. It is an object of C, in the next universe of sets.
+*Proof.* Let V be the classifier of the families with κ-small fibres. It is an object of C.
 1. Read ⋆ as V in the signature. Since V is an object, this is a signature of the present §6, with base V and middle V. A fixed family w is a map to V: its fibres are formed from objects over Γ and from fibres El_t, which are κ-small, so the size lemma applies. *Full in ⋆* becomes full in V, which is Img of sheet §8 with L := V. So there is a first structure (X, El).
 2. Let (Y, F) be a structure whose objects F_y may be of any size. Let Y′ be the full part of the y with F_y κ-small. It is closed under all entries: the value of an entry at arguments in Y′ is w at these arguments, and that is κ-small. So Y′ is a structure with base V.
 3. A morphism from X to Y has El ≡ h ; F, so it lands in Y′. So the morphisms to Y are the morphisms to Y′, and there is exactly one. ∎
@@ -181,7 +183,16 @@ So there are ten assumptions in place of eleven, and universes are included. *Th
 - a family of formations over B is a map to ⋆, for example b′ ↦ Hom(b, b′);
 - carriers may be families, X : (B ▸ ⋆). This is attractive: μ(X : (B ▸ ⋆); d : ⊤ → X at b) is Hom(b, –), and Kan extensions f_! E and f_\* E are μ and ∀ of one entry each.
 
-What stops it is one point. Cells F → G are lax: they need not preserve lifts. A morphism between carriers that are families has to preserve them, since otherwise Hom(b, –) is not first. So one would need both kinds of arrow, and with them a mark for the strong ones. Such marks were removed from the kernel on purpose. So (B ▸ ⋆) stays notation for Fib(B).
+*Correction.* An earlier version said that this needs two kinds of arrow, because a morphism between carriers that are families has to preserve lifts. That is no obstacle: preserving lifts is a property of a map (N-6 of the reading).
+
+**The third point needs no new rule.** The entries of Fib(B) all end in the carrier, or in a limit of carriers, so they are legal in a first signature today. `directed-classifier.md` §1 uses this. So a carrier X : (B ▸ ⋆) is notation for a carrier over B with these entries, and a morphism preserves them, so it preserves lifts. This gives
+```
+Hom(b, –)  =  μ( X : (B ▸ ⋆);   d : ⊤ → X  at b )
+f_! E      =  μ( X : (B ▸ ⋆);   d : E → f ; X )                 the left Kan extension of a family along f : A → B
+```
+The right Kan extension is one last structure (`kan-extensions-with-a-universe.md`, Theorem 1).
+
+So as notation (B ▸ ⋆) does everything asked of it here. As a judgment it would replace the seven entries of Fib(B) by a rule that turns a fibration into a map to ⋆ and back. Whether that is shorter is open.
 
 ## 6. What is still unattractive
 
@@ -205,6 +216,6 @@ What stops it is one point. Cells F → G are lax: they need not preserve lifts.
 | | Owner |
 |---|---|
 | Strength and existence: the condition on κ in §4, and §3a, compared with induction–recursion | "Verify the repaired inner interchange proof" |
-| Attack on §§1–4: the condition "fixed", step 2 of the claim, and the entries of the full image over ⋆ | "Check kernel derivations and decidability" |
+| (B ▸ ⋆) as a judgment in place of Fib(B): which rules it needs, and whether they are fewer (§5) | "Design a universe of ω-categories" |
 | The case of §4 where objects over Γ vary along J | "Design a universe of ω-categories" |
 | Canonicity: the row for a first structure over ⋆ | "Design a universe of ω-categories", then "Check canonicity of the closure rule" reads it |

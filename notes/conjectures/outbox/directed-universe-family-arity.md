@@ -175,3 +175,29 @@ alone gives no procedure to find a small presentation
 for an unknown parameterized operation, and its use of
 spaces does not license truncating directed witness data
 by their sets of objects.
+
+## 6. Finite checks
+
+I checked the following finite specializations by enumeration.
+
+* For one through three discrete grades, enumerate each ordered
+  input list of length zero through four, each output grade
+  and each pair of source and target supports. Compare
+  “all listed inputs in the source implies output in the
+  target” with the same implication using containment of
+  the input support. All 24,244 tests agree. Including
+  unrelated supports tests the mixed operation formula
+  even before requiring a carrier comparison.
+* On two grades there are eight possible pairs of an input
+  subset and output. For each of their 256 subcollections
+  close the empty support by two passes through the rules.
+  This agrees with intersection of all closed supports in
+  every case. Two passes suffice since every nonstationary
+  pass adds a grade.
+* Of the 16 Boolean functions on an ordered binary input,
+  exactly eight are fixed by swapping the two middle entries
+  of the truth table. These are the answers for the unordered
+  two-position example. Forgetting the swap would double
+  the number of answers.
+
+These checks concern the finite formulas only.

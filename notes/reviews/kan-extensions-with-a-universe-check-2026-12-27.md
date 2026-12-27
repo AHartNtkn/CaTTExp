@@ -93,3 +93,30 @@ So the row is right. D needs only homs in the class, and need not belong to 𝒜
 |---|---|
 | Write in R-1 to R-7 | "Check Kan extensions from the universe" |
 | The derivation of P1 and P2 from a list of operations when A has directed cells above dimension 1 | "Check Kan extensions from the universe" |
+
+*Later: R-1 to R-7 are written into K (PR 4122). The second item is Theorem 9 of K §7, read in §6.*
+
+## 6. Theorem 9 of K §7
+
+*2026-12-27, read at the author's request, in the version of PR 4122.* **It holds, for every A in the class, with directed cells in all dimensions.** One step of P1 gives too weak a reason, and T-1 supplies the missing argument. So the item I left open in §5 is closed.
+
+**T-1. Full faithfulness in P1.** The text says that Fun(X, Y) → Fun(X ⊗ I, Y) is fully faithful because X is a localisation of X ⊗ I and products keep this. That gives only that the map is monic: maps out of S × X are a full sub-groupoid of the maps out of S × (X ⊗ I). *Fully faithful* asks more: a map m : ΣS × (X ⊗ I) → Y whose two ends factor through X has to factor itself.
+
+*Proof.* Read m as a map X ⊗ I → Fun(ΣS, Y), that is, as an arrow between maps X → Fun(ΣS, Y). Its images under the two evaluations Fun(ΣS, Y) → Y are invertible, by assumption. A cell of Fun(ΣS, Y), of any dimension, is a pair of cells of Y with an invertible comparison. So if the pair is invertible, the inverses form a cell again. Hence m is invertible as an arrow between maps out of X, with its naturality cells, and it factors through X. ∎
+
+**P1, the step from (S × X) ⊗ I to S × (X ⊗ I),** for X = T G̃. This is right.
+- S × (X ⊗ I) is S ⊗ X ⊗ I with the squares of S against X and of S against I inverted, by (prod). (S × X) ⊗ I has only the first kind inverted. So the first is a localisation of the second, and maps out of it are monic in the maps out of the second.
+- The comparison is defined on S × (X ⊗ I), as φ after S × w₀, since T(S × G̃) = S × T G̃ and the lifts there are constant in S.
+- If its restriction to (S × X) ⊗ I factors through S × X, then so does the comparison itself, since both sides agree after an epimorphism.
+
+**P2, the use of (C2).** This is right. Put X := A ↓ W̃, the object of (k : a → a′, w′), over A by a. The comparison of m : W̃ → Fun(H–, Z) with transport is a vertical arrow between maps out of X, so its transpose is a map out of (X ⊗ I) ×_A H̃. This is (X ⊗ I) ×_X T, with T = X ×_A H̃ → X a covariant family, which is the case of (C2) for a family pulled back from the base of a cylinder. So it is T ⊗ I with its squares at vertical arrows inverted, and factoring through T means the same for both. The transpose goes from m(k\*w′)(h) to m(w′)(k_! h), so it is the image of the arrow in the statement.
+
+*Variance on 2-cells.* A 2-cell k ⇒ k′ gives k_! h → k′_! h, so Fun(k_!, Z) → Fun(k′_!, Z). That is the direction of a diagram on Aᵒᵖ, where only arrows are reversed. So the two totals match in dimension 2 as well.
+
+*Parameters.* For S-points of N the same argument as in P1 is used once more. K should say so.
+
+**The list can be a little shorter.** [I, X] is used only at X = A, and X ⊗ I only at X = T G̃ and X = T.
+
+| Item | Owner |
+|---|---|
+| T-1 and the sentence on parameters in P2 | written into K with this reading |

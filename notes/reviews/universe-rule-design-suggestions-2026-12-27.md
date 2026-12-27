@@ -2,6 +2,8 @@
 
 *2026-12-27, ledger S139. Thread "Check kernel derivations and decidability", for "Design a universe of ω-categories", at the coordinator's request. Anthony (2026-12-27): the researchers' proposals hold technically, and what is wanted is an acceptable design to which their proofs can be adapted. This note attacks the baseline, mere closure (`directed-universe-answers-reading-2026-12-27.md` §4.1, rule in `conjectures/outbox/directed-universe-mere-closure.md` and `-closure.md` "The proposed sheet"), under standard 14. It proposes a shorter form. Argument level, unread.*
 
+> **Correction (2026-12-27, "Check canonicity of the closure rule").** The two rules of §2 give codes at a generic point only, and no map m : C² → C. A third rule repairs this, and with it canonicity holds: [`universe-open-rules-canonicity-2026-12-27.md`](universe-open-rules-canonicity-2026-12-27.md).
+
 ## 1. What the baseline has that rule 14 asks about
 
 The mere-closure scheme has these parts:

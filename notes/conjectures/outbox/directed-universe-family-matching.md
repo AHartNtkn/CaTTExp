@@ -7,11 +7,12 @@ In particular there is no descent problem for a term across a
 quotient of its arguments. The term is evaluated on the generic
 arguments before taking the quotient.
 
-This gives the required matching, completion and descent for
-finite telescopes of indexed fields as below. The proof works
-over an old parameter context. The distinction between an
-indexed field and an arbitrary raw type matters at the
-[syntax boundary](directed-universe-family-matching.md#6-raw-syntax).
+**Result.** At the level of the existing paper argument for
+indexed interpretation, this covers every finite well-typed
+telescope of the current kernel with visible derivations.
+The proof works over an old parameter context. There is a
+separate limitation for a black-box operation with hidden
+parameter dependence. See [§6](#6-raw-syntax).
 
 ## 1. The precise induction input
 
@@ -204,43 +205,99 @@ for a choice of two different parallel arrows.
 
 ## 6. Raw syntax
 
-Section 5 is unconditional on new universe rules. For
-arbitrary *expressions* in its boundaries it uses the
-paper [simultaneous interpretation](directed-universe-dependent.md#2-a-simultaneous-interpretation)
-on a generic family. That argument is on visible finite
-derivations. Its base-change and substitution comparisons
-are essential. The construction above does not establish
-them anew. In particular [opaque definitions](../../../spec/kernel-summary.md)
-can be expanded for an admissibility result on the expanded
-derivation. No internal equality with a hidden body follows.
+**Exhaustion lemma.** Read the type of a variable from ⋆
+outward through the common types of its endpoints. Its
+constructors have the form
 
-There is a further issue with the literal
-[raw syntax](../../../spec/01-core-syntax.md). The formation
-rule for a directed type permits the following test if
-read with unrestricted common type.
+    ⋆   (directed)*   (identification)* .
 
-    A, B : ⋆
-    c, d : A ≡ B
-    α : c →_(A ≡ B) d
+This concerns the spine. Terms in the boundaries may mention
+both sorts in any well-typed order, including dependence on
+proofs. In particular a *new variable* of directed type
+may depend on an identification in the prefix.
 
-The relative diagonal gives the space of c and d. A path
-in that space represents c ≡ d. The ordinary directed disk
-between the underlying maps represents |c| → |d|. These
-are three distinct raw expressions. Neither (eqv°) on a
-single arrow nor cylinder induction on one free endpoint
-identifies the last directed type with the displayed one.
-After contracting c the other endpoint can still be a
-nontrivial loop. A signature entry identifying two objects
-is expressly excluded by §6. One cannot simply place both
-object identifications in a cone as operations.
+Proof by inversion of [the kernel typing rules](../../../rocq/Core/Typing.v).
+The zero-gap rule ok_arr requires has_arrows. This accepts
+⋆ and a zero-gap arrow only. The positive-gap rule ok_gap
+requires gap_ok at S g. On an identification this reduces
+to testing S g against zero. On a map it checks the width
+and above a higher arrow it keeps that arrow's gap.
+Thus neither arrow rule applies immediately above an
+identification. The rule ok_eqv admits any earlier common
+type. Induct on that type. This argument includes both
+outside gaps and every internal one.
 
-Thus the proof covers arbitrary finite *dependency length*
-and the indicated families of fields. To extend this proof
-to every literal raw telescope one must supply the display
-and substitution comparisons also for directed cells above
-identification boundaries, or derive a boundary replacement
-lemma preserving those cells. This is a gap in the argument,
-not an independence result. It does not arise for the
-universe parameter (A : ⋆), or for the two object parameters
-and middle matching of the path example. There is no reason
-to postulate general telescope descent to solve this issue.
+In particular the apparent exception
+
+    c, d : A ≡ B,    α : c →_(A ≡ B) d
+
+is ill typed. The grammar of pre-expressions in
+[chapter 1](../../../spec/01-core-syntax.md) alone could
+suggest otherwise. See S130 in the [ledger](../../open-issues.md)
+and the checked negative examples mixed_globe_refused and
+mixed_globe_no_context in [StructuresExamples](../../../rocq/Core/StructuresExamples.v).
+No operation comparing this proposed type with |c| → |d|
+is required. The latter type has an ordinary directed spine.
+
+**Application.** For an empty spine use an object supply.
+For a nonempty directed prefix use the map and disk steps
+of §5, retaining its gap. For a first identification directly
+above ⋆ use the equivalence display between the two object
+expressions. For every other identification use the relative
+diagonal of the preceding choice display. To specify its two
+sections use the interpretations of the two endpoints at
+the common type. Repeat with the resulting display. This is
+induction on a *type*, nested inside induction on the length
+of the telescope. Its constructions therefore include, for
+example, an identification between proofs of equivalence of
+two object expressions, followed by a map whose source was
+computed from that very identification.
+
+**Where the hard term theorem enters.** Supply the
+[simultaneous interpretation](directed-universe-dependent.md#2-a-simultaneous-interpretation)
+on the generic preceding diagram. Its input is the typing
+derivation of each displayed expression, with a block for
+each earlier variable. The universal choices in §5 give
+exactly those blocks. Its restriction comparison says the
+boundary at a pulled-back diagram agrees with the pullback
+of the boundary used in the display. Its substitution
+comparison transports later ends along the earlier choices.
+Its comparison at 1 returns the actual old types and terms.
+Thus the induction requires no new row in that interpretation.
+In the old calculus omit the later universe heads entirely.
+This is a reduction to the existing paper proof, including
+its stated review obligations for binders and pasting.
+The Rocq evidence here fixes the grammar only.
+
+## 7. What is and is not uniform
+
+For a finite derivation with definitions available, use
+[expansion in declaration order](directed-universe-dependent.md)
+throughout the problem before applying the construction.
+This proves admissibility on the expanded presentation.
+A fixed earlier object or closed head can instead be taken
+as a constant family. An exported indexed action and its
+comparisons also suffice without expansion.
+
+A stronger interpretation would ask to infer a family
+action for an unknown operation from its arity and result
+alone. Consider a fixed space P → G, a point variable z of
+G and a black-box section value t(z) in P_z, including the
+projection comparison. A uniform interpretation of this
+term on the diagonal of G gives a section G → P with its
+triangle, by interpreting the projection comparison too.
+That is precisely the abstraction test. The
+[one-type example](../../g-abs-one-type-fibres.md) explains
+why the analogous argument for arbitrary semantic operations
+is unavailable under its model assumptions. It does not
+refute admissibility for visible kernel terms. Nor does
+the test prove that matching alone implies abstraction.
+
+The kernel's opacity convention gives no internal equality
+between an application and its hidden body. Accordingly
+there are two distinct claims. The displayed-type induction
+is exhaustive for well-typed telescopes. Turning the resulting
+construction into an operation on unchanged sealed syntax
+would additionally need the indexed comparisons for its
+hidden parameterized heads. Nothing in the descent argument
+permits the checker to inspect them.

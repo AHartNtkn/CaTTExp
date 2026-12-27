@@ -1,4 +1,20 @@
-(* wip *)
+(* The rows of first and last structures fall in the rank of Core/RuleDecidable.v.
+
+   A row at a signature E writes terms that hold these heads again: (nat) and (nat-β) at
+   the shorter prefixes of E, with types C that the row computes ([nat_head], [one_f]), and
+   whiskerings of a cell of dimension d, which nest d inductions on ≡ ([wlvl], [elvl]). So
+   their rank counts the highest rank in E, the length of E and its dimension
+   ([st_weight]). With a base, or with data at the carriers, the rows read a longer
+   signature that they compute from the index; its height is bounded by the same count
+   ([based_low], [data_fits]). The heads at one signature are ordered by [st_position]: the
+   carriers, the operations and cells in their order, the lifts, the cells of the lifts in
+   their order, (unit), (unit-β).
+
+   The computed terms are bounded one after the other: induction on ≡ ([ind_low]), the
+   whiskerings ([whiskN_low], [lwhisk_low]), S(h) ; c and its type ([whisk_low],
+   [ctype_low]), 1_σ ([one_f_low]), the component of a morphism ([comp_ty_low]), then the
+   rows ([structures_fall], [graded_fall]). Typing is used for one fact: an entry of a
+   typed signature uses only the entries before it. *)
 From Stdlib Require Import Arith.PeanoNat Bool.Bool Lists.List Lia.
 From CaTTExp Require Import Core.Syntax Core.Typing Core.Subst Core.Cells Core.CellsTyped Core.Contract Core.ContractInduction Core.Variables Core.Brep Core.StructureNames Core.Structures Core.StructuresGrpd Core.CheckerComplete Core.RuleDecidable.
 From CaTTExp Require Core.Multimap.

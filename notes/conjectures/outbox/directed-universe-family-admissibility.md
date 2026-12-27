@@ -19,6 +19,9 @@ existence to ordinary §6 under its usual model hypotheses.
 It does not derive the strength of large signatures from
 the old finite syntax. Read [the calculations](directed-universe-family-admissibility-examples.md)
 for the universe and for two examples retaining witnesses.
+The [two relative truncations](directed-universe-family-arity.md)
+give an explicit rule on polynomial arities with one formula
+for all three cases.
 
 ## 1. The test
 

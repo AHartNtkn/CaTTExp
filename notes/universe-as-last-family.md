@@ -96,7 +96,7 @@ The list of the proposals in the `family` files ends with the same lead (`review
 
 All three have a separate line for totals. A signature form that takes a family over a small base as a place would remove it.
 
-*Kan extensions* need homs of diagrams (P1) and weighted colimits (P2) (`kan-extensions-with-a-universe.md`). P1 is a last structure on small objects, so this rule gives it. P2 follows from closure when the homs of the index category are groupoids. For all index categories there is Theorem 9 of that note, unread. Both derivations use totals of *contravariant* families, and it is open whether the rule here gives a small expression for them.
+*Kan extensions* need homs of diagrams (P1) and weighted colimits (P2) (`kan-extensions-with-a-universe.md`). P1 is a last structure on small objects, so this rule gives it. P2 follows from closure when the homs of the index category are groupoids. For all index categories there is Theorem 9 of that note, which is read. Both derivations use totals of *contravariant* families, and it is open whether the rule here gives a small expression for them.
 
 ## 9. Open
 
@@ -104,5 +104,5 @@ All three have a separate line for totals. A signature form that takes a family 
 |---|---|
 | Reading of `universe-as-last-family-canonicity.md` | "Check canonicity of the closure rule" |
 | Whether assumption 11 and this rule can be one: families as multimaps (X ▸ ⋆), so that descent is (lift) of first structures into ⋆ | "Design a universe of ω-categories" |
-| A small expression for the total of a contravariant family Aᵒᵖ → U over a small A, and for Aᵒᵖ | "Design a universe of ω-categories" |
+| A small expression for Aᵒᵖ, for small A, and for the total of a contravariant family Aᵒᵖ → U. A candidate for Aᵒᵖ: glue the cubes of A, Core([Q, A]) ⊗ Q, with their ends exchanged. The places are small. What is missing is a proof that every object is glued from its cubes | "Design a universe of ω-categories" |
 | Whether the third clause can be avoided | "Design a universe of ω-categories" |

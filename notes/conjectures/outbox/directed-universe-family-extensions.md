@@ -282,11 +282,13 @@ the stated library hypotheses. No universe-specific
 formation test occurs. A later example may use the previous
 name object as an ordinary seed.
 
-For implementation I would use context extension as the
-common statement, the old §6 rules on represented problems,
-and bounded monic formation for the genuinely large step.
-Accept the reductions of §3 by elaboration where their
-ordinary translations are given. Keep [rigid comparison
+For implementation I would use the [common admissibility
+test](directed-universe-family-admissibility.md) and its
+[explicit polynomial rule](directed-universe-family-arity.md).
+Treat §2 and §3 as ways of proving that test. Declare the
+ordinary carrier and its cells once. The projection cell
+then licenses the [universe reduction](directed-universe-family-admissibility-examples.md#1-first-over-objects)
+through the information it gives about possible answers. Keep [rigid comparison
 parameters](directed-universe-family-parameters.md) and
 the [closed comparison limitation](directed-universe-family-unified.md#8-what-closed-checking-does-not-force).
 An absolute comparison in the full model does not enlarge

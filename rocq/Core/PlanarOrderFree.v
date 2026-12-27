@@ -315,7 +315,7 @@ Proof.
 Qed.
 (* The a-th leaf of t, filled by gv, as Generic.value computes it for planar substitution *)
 Definition nl (gv : tr) := fix nth_leaf (i : nat) (t : tr) {struct t} : option (tr * nat) := match t with
-  | Lf => if Nat.eqb i 0 then Some (gv, 0) else Some (Lf, i - 1)
+  | Lf => match i with 0 => Some (Lf, 0) | S 0 => Some (gv, 0) | S j => Some (Lf, j) end
   | Nd n cs => let fix go (cs : list tr) (i : nat) : option (list tr * nat) := match cs with
       | [] => Some ([], i)
       | c :: cs => match nth_leaf i c with Some (c', j) => match go cs j with Some (cs', k) => Some (c' :: cs', k) | None => None end | None => None end end in
@@ -323,7 +323,7 @@ Definition nl (gv : tr) := fix nth_leaf (i : nat) (t : tr) {struct t} : option (
 Lemma nl_map gv t : forall i, nl (mapt f gv) i (mapt f t) = option_map (fun '(v, j) => (mapt f v, j)) (nl gv i t).
 Proof.
   revert t. fix IH 1. intros [|n cs] i; cbn.
-  - destruct (Nat.eqb i 0); reflexivity.
+  - destruct i as [|[|]]; reflexivity.
   - assert (go : forall i, (fix go (cs : list tr) (i : nat) : option (list tr * nat) := match cs with
       | [] => Some ([], i)
       | c :: cs => match nl (mapt f gv) i c with Some (c', j) => match go cs j with Some (cs', k) => Some (c' :: cs', k) | None => None end | None => None end end) (map (mapt f) cs) i
@@ -356,7 +356,7 @@ Proof.
       destruct (nth_error (Generic.sub_terms r) (a + c + b + 4)) as [gt|]; cbn; [|reflexivity]. rewrite !IH.
       destruct (Generic.value rule_ same view_ fu G ft) as [fv|]; cbn; [|reflexivity].
       destruct (Generic.value rule_ same view_ fu G gt) as [gv|]; cbn; [|reflexivity].
-      fold (nl (mapt f gv)). fold (nl gv). rewrite nl_map. destruct (nl gv a fv) as [[v ?]|]; reflexivity.
+      fold (nl (mapt f gv)). fold (nl gv). rewrite nl_map. destruct (nl gv (S a) fv) as [[v ?]|]; reflexivity.
     + cbn -[Generic.replace Generic.op_case Generic.total]. destruct (_ && _); [|reflexivity]. destruct (Generic.total _ _ _) as [[[tree ?] ?]|]; [|reflexivity].
       rewrite sub_terms_compose, <- replace_map. apply replace_ext. intros p. rewrite nth_error_map. destruct (nth_error _ p); cbn; [apply IH|reflexivity].
 Qed.

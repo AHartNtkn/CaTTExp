@@ -41,6 +41,11 @@ It holds. The second proof (`universe-by-small-places.md` §7.1) was read separa
 
 **Several universes.** N treats one. The same proof works for U₀, U₁, … : take κ₀ < κ₁ < … above the size of the syntax. Then the semantic part of U_j and its family are κ_i-small for j < i, since κ_i is inaccessible, and U_j is constant along J. One line in N would do.
 
+**The clause added since.** The design now also calls F\*El⁻ small, for F : B → Uᵒᵖ with B small. N was written before that. The three places that go through the clauses of "small" extend to it. Here I take El⁻ as given by `second-variance-from-the-first.md` §3, which I have not read.
+- *Constancy along J:* Uᵒᵖ and El⁻ are constant, since they are made from U and El. So F and its total are constant for constant B.
+- *Size:* the fibres of El⁻ are those of El, so the total is a small sum of small fibres, in the glued model too.
+- *Legs in §4:* the leg of B is an equivalence by induction, and F_r is joined to it followed by F₀.
+
 ## 3. §4, step 1: the ends of cells
 
 *The claim* is that for small A both legs A_r → A₀ and A_r → A₁ are equivalences. *The proof* says that for a formation all inputs vary along cells of type ≡, which can be contracted.

@@ -147,7 +147,7 @@ Let (small) be stated over any Γ, with K and F closed constants. This is its ro
 - (nat) is sound with (small) in open contexts, by the same corollary as for the other rules.
 - The premise is what makes this work. Without small objects at the fixed places, step 1 fails: with W → W′ in place of a constant, the fibre moves along an arrow and its code cannot.
 - *Inputs:* H2(b), as for every row, and the size lemma in C.
-- *Canonicity* is a separate matter. It needs the row in the diagrams of the syntax too, not only in C. There, step 1 gives an equivalence at a generic point x, and one has to pass to all of P. PR 4120 (thread "Check canonicity of the closure rule") derives this passage from the rule itself.
+- *Canonicity* is a separate matter. It needs the row in the diagrams of the syntax too, not only in C. There, step 1 gives an equivalence at a generic point x, and one has to pass to all of P. `reviews/universe-open-rules-canonicity-2026-12-27.md` §5.2 derives this passage from the rule itself.
 
 ### 7.1 The rules (lift) and (unit) of [L]
 
@@ -193,7 +193,7 @@ Conversely `directed-universe-local-descent.md` §3 derives (GM) for closed maps
 
 **Verdict.** Keep P. The alternative is a second rule of a kind that the sheet has removed. P has a plain reading: closure has to hold for families of small objects and not only for one at a time.
 
-*A second model.* "Check canonicity of the closure rule" found a model of the same kind independently, with one more component at one stage (PR 4120, §2). It also derives (GM), there called (mono-point), from the generic premise of the universe rule in any context.
+*A second model.* "Check canonicity of the closure rule" found a model of the same kind independently, with one more component at one stage (`reviews/universe-open-rules-canonicity-2026-12-27.md` §2). It also derives (GM), there called (mono-point), from the generic premise of the universe rule in any context.
 
 *The rule of [L].* It has no P. But its (lift) goes from a generic b of B to a map B → U, so B is in the place of P and the step is part of the rule. The model above refutes any version of (lift) that gives only a code at each b. So the generic premise of (lift) is not a detail that an admissibility argument could remove.
 

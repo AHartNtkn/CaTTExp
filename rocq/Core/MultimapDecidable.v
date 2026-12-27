@@ -3,7 +3,7 @@
 
    A cell in a middle gap of a map has a list as its source, and refl of such a cell keeps
    that list in its index. Every list has rank 1, so the bound [cap] of
-   Core/RuleDecidable.v is 1 where these heads occur (Core/PartDecidable.v). *)
+   Core/RuleDecidable.v is 1 where these heads occur (Core/KernelDecidable.v). *)
 From Stdlib Require Import Arith.PeanoNat Bool.Bool Lists.List Lia.
 From CaTTExp Require Import Core.Syntax Core.Typing Core.Cells Core.CellsTyped Core.Contract Core.Multimap Core.CheckerComplete Core.RuleDecidable.
 Import ListNotations.

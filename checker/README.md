@@ -278,7 +278,8 @@ following, which the kernel does not have (ledger E32; each is owned there):
   `rec`, `Lam`, `beta`, `eta`, `etaTri`, `cone` and `LamC` are notation
   for (lift), (unit) and (nat) terms; β is built by recursion on the body,
   and `match`, `fam`, DESC₀, hole filling and `rw` work there. A `Mu{…}`
-  with one carrier and unmarked operations S → X (S X or a fixed object) is
+  with one carrier and unmarked operations S → X (S X, a fixed object or a
+  discrete cone of these) is
   elaborated as such a structure (`KMU_LEGACY` turns the old former back
   on). Marked Δ, cell entries, sources built from X and multimap entries
   are still the old former.

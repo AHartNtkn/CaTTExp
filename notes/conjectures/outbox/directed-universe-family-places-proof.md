@@ -246,3 +246,69 @@ The finite test is deliberately stricter than semantic
 smallness. For example a redundant unconstrained parameter
 with a contractible pair of answers could be eliminated
 by an explicit equivalence before applying it.
+
+## 7. Substitution in the check
+
+There is a small syntactic stability lemma that is useful
+before implementing this. Substitute an earlier fixed prefix
+Γ′ → Γ with the old admissible substitution and lift it
+through the displayed telescopes. Keep the structural
+entries and their references. Given the old substitution
+and slot traversal lemmas, this sends a successful
+certificate to a successful certificate.
+
+For a fixed leaf substitute the term in Γ first and then
+weaken. At an input leaf substitute its position and use
+associativity of substitution on its grade. The identification
+step is old substitution. In the comma step lift through
+the point variable. For formation keep the very same
+occurrences of external places and lift to their displayed
+prefixes. This last argument needs the traversal on the
+signature's places. Traversing **inside** the expression
+substituted at a fixed place could create arbitrarily many
+new obligations. The variable formation pattern keeps its
+kind and its references. At a written operation both copies
+of the identity telescope undergo the same substitution,
+and a projected action can keep its supplied proofs even
+if its substitution becomes an identity. The two generic
+fillers of a cell and the two generic earlier structures
+in the mixed check are fresh extensions, so the proof
+terms reindex by the ordinary rule. Weakening is the
+projection case.
+
+This lemma concerns substitution of fixed data. In contrast
+a use of an operation at θ′ → Θ instantiates the operation
+already declared. It does not rebind θ′ as the indexing
+context of a new operation. For example pulling a constant
+point operation back along an extra object parameter gives
+the *same* point at every parameter. Requiring a freely
+chosen point per object would be a different signature.
+The latter fails the place test in the absence of an
+identification. Keeping these two substitutions distinct
+is essential even in sets.
+
+## 8. Executable boundary
+
+The [JavaScript check](directed-universe-family-places-check.js)
+implements the structural pass for a single object output,
+with input, fixed, formation and comma bound nodes and the
+two formation patterns. Its input convention assumes old
+typing, a comparison of σ with identity, the interned
+expressions at their recorded scopes, and recognition of
+the literal projection cells. Those facts are supplied by
+the fixtures. Never take a Boolean identity flag or an
+unverified slot list from a user declaration in a kernel.
+The file does not implement parsing, the old judgments,
+transport by supplied equivalence, generic cell checking
+or the last translation.
+
+The 21 checks include refusal of a reference before its
+sort, loss of a nonunique input or output, a missing
+comma premise and use of a position in the wrong prefix.
+A separate enumeration compares the existence of answers
+before and after the image reduction. Two retained grades,
+four possible further lists per grade including a repetition,
+all subsets of those eight instances, four input and four
+output supports, and zero to two retained witnesses at
+each grade give 36,864 comparisons. No discrepancy was
+found. These tests concern finite discrete data only.

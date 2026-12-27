@@ -15,7 +15,10 @@ The [dense-open counterexample](directed-universe-family-dense.md)
 separates the earlier negative proposal from positive induction.
 The new proof covers arbitrary algebras for the image operation.
 Its [case requirement](directed-universe-family-image-checking.md)
-is the main cost of generalizing the source of first.
+is the main cost of generalizing the source of first. The
+[finite substitution rules](directed-universe-family-splicing.md)
+suffice for the universe application. For general certificates
+see [ordinary sections](directed-universe-family-sections.md).
 
 See also [the hierarchy by declaration order](directed-universe-hierarchy.md), [elimination of local premises along covers](directed-universe-local-descent.md) and [the proof audit](directed-universe-proof-audit.md). The new [dependent elimination argument](directed-universe-dependent.md) proposes to remove the local premises altogether by translating finite derivations into families over groupoids. It uses the same unfolding convention as old canonicity and needs separate review.
 

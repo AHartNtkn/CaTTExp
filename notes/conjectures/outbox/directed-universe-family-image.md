@@ -17,6 +17,12 @@ and the [model and lift](directed-universe-family-image-proof.md).
 This is a proposal for the mathematics of the rule. I would keep
 the extra proof language out of the kernel pending a cost comparison.
 
+**Simpler proof formats.** [Substitution of trees](directed-universe-family-splicing.md)
+covers the universe application and has a precise limit.
+[Sections in the old calculus](directed-universe-family-sections.md)
+can replace the separate arithmetic proof language for general
+certificates, at the cost of representing the case verifier.
+
 ## 1. Start with just one input family
 
 Fix a closed family A on a groupoid I. No separation or bound

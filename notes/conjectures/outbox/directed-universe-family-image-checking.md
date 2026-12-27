@@ -4,6 +4,12 @@ Companion to [images of diagrams](directed-universe-family-image.md).
 The following distinctions affect both leastness and the size of
 the trusted checker.
 
+**Simpler proof formats.** [Substitution of trees](directed-universe-family-splicing.md)
+covers the universe application and has a precise limit.
+[Sections in the old calculus](directed-universe-family-sections.md)
+can replace the separate arithmetic proof language for general
+certificates, at the cost of representing the case verifier.
+
 ## 1. The literal rule and a finite version
 
 In the mathematical rule a case family is indexed by ordinary

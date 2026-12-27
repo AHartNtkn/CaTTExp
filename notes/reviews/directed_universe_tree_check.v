@@ -8,7 +8,19 @@
 
     [D : C -> Type] is the completed family at the generation of the tree.
     [W] is the first carrier with a node and with a contraction over [P].
-    [W] lies in a larger universe than [D], so no smallness is hidden. *)
+    [W] lies in a larger universe than [D], so no smallness is hidden.
+
+    Three steps between this file and the kernel are by hand:
+    - [Mor] leaves out the cells at the entries over [P].  In the kernel a
+      morphism has them.  They exist and are unique because the targets are
+      contractible over [P], and this is what makes [unique] available.
+    - [lift] and [unique] are used at the type [J] of all [w] such that
+      [w = n] implies [P].  In the kernel [J] is a relative function object
+      over the groupoid [W], and it is closed under nodes by transposition
+      along the universal path, not pointwise.
+    - Types stand for groupoids, so nothing is said about directed cells.
+      [W] is a groupoid by its signature.
+    That the signatures are legal in the kernel is not checked here. *)
 
 Set Universe Polymorphism.
 

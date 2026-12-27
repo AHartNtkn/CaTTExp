@@ -476,6 +476,13 @@ impl Checker {
             let l = self.comp(sg[j], h)?;
             let (base, r) = if src == x {
                 (self.map_ty(a, a), self.comp(h, ta[j])?)
+            } else if self.st.mentions_var(src, &gens) {
+                // a cone of X and fixed objects: S(1) as the pairing
+                let mut ma = HashMap::new();
+                ma.insert(gens[0], a);
+                let sa = self.st.subst_tm(src, &ma, &mut HashMap::new());
+                let sh = self.src_action(src, gens[0], a, a, h)?;
+                (self.map_ty(sa, a), self.comp(sh, ta[j])?)
             } else {
                 (self.map_ty(src, a), ta[j])
             };

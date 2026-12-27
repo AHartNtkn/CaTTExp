@@ -46,7 +46,9 @@ following two already meaningful choices.
   in the pullbacks. Replacing them by equality of isomorphism
   classes loses automorphisms.
 
-Here is a presentation criterion for the second case. A small
+The [telescope calculation](directed-universe-family-matching.md)
+derives the following presentation criterion for the second
+case under the old indexed interpretation. A small
 diagram of substitutions has a space of names and the fields
 of Δ in that family. Require ordinary presentations of the
 spaces of matches between two such diagrams over their names,
@@ -290,11 +292,13 @@ the [closed comparison limitation](directed-universe-family-unified.md#8-what-cl
 An absolute comparison in the full model does not enlarge
 the range of a finite closed checker.
 
-These are sufficient conditions. There is no theorem here
-that every raw dependent telescope admits the matching
-and descent construction, that arbitrary entries localize,
-or that the semantic comparison equivalences by themselves
-generate raw substitution and β rules. The relative proof
+The [type induction](directed-universe-family-matching.md#6-raw-syntax)
+covers every legal dependent telescope with the indicated
+indexed term comparisons. The argument on visible derivations
+does not supply those comparisons for a hidden parameterized
+operation from its type alone. The localization tests remain
+sufficient conditions. Semantic comparison equivalences by
+themselves do not generate raw substitution and β rules. The relative proof
 for monic objects requires the previous gluing hypotheses.
 The ordinary reductions rely on the old rules for their
 local signatures. This leaves a precise next formalization

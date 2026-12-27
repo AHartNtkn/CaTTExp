@@ -1,6 +1,6 @@
 # A universe rule without a finite list and without "closed under formation"
 
-*2026-12-27, S139. Thread "Check whether finitely many operations suffice", at the coordinator's request. Argument level. §§1–6 are **read, and the rule holds** (`reviews/universe-by-small-places-check-2026-12-27.md`); §§7 and 8 are being read by the same thread, "Check kernel derivations and decidability". The design taken forward is `universe-as-last-family.md`, called [L], which has the same condition in a better form. §7 also proves its rules sound in open contexts. This note uses `conjectures/outbox/directed-universe-closure.md`, `-mere-closure.md` and `-last-gluing.md`, and the check `reviews/directed-universe-sheaf-model-check-2026-12-27.md`, called [SM].*
+*2026-12-27, S139. Thread "Check whether finitely many operations suffice", at the coordinator's request. Argument level. §§1–6 are **read, and the rule holds** (`reviews/universe-by-small-places-check-2026-12-27.md`); §§7, 7.1 and 8 are **read and hold** as well (`reviews/universe-open-soundness-check-2026-12-27.md`), and its points R-1 to R-3 are written in. The design taken forward is `universe-as-last-family.md`, called [L], which has the same condition in a better form. §7 also proves its rules sound in open contexts. This note uses `conjectures/outbox/directed-universe-closure.md`, `-mere-closure.md` and `-last-gluing.md`, and the check `reviews/directed-universe-sheaf-model-check-2026-12-27.md`, called [SM].*
 
 ## 0. Outcome
 
@@ -135,7 +135,7 @@ Let (small) be stated over any Γ, with K and F closed constants. This is its ro
 
 *Proof.* By induction on the length of Δ.
 - *Expressions.* A fixed place is constant and a carrier occurs only covariantly. So every expression in a carrier diagram X is computed at each vertex. For a residual K\X with K constant, the value at u is a limit over u/U of terms in which only X varies, which is K\X_u.
-- *Ends of cells.* An end u is an operation on all structures X of the earlier part, natural in X. The map p*(X_j) → X over j/U is a morphism of structures, so the component of u at j depends only on X_j. At a constant structure p*A, u is a map between constant diagrams on U. Since U has an initial object, such maps are the maps between the values. So the components of u at all vertices agree, coherently, and u comes from an operation u₀ on structures in 𝒱.
+- *Ends of cells.* An end u is an operation on all structures X of the earlier part, natural in X. The map p*(X_j) → X over j/U is a morphism of structures, because naturality in 𝒱^{(J)} is strong (H2(b)), so the component of u at j depends only on X_j. At a constant structure p*A, u is a map between constant diagrams on U. Since U has an initial object, such maps are the maps between the values. So the components of u at all vertices agree, coherently, and u comes from an operation u₀ on structures in 𝒱.
 - *The structure.* So Δ ≃ p*Δ₀. Restriction along a projection preserves first and last structures (the weak H4′ of S.3). ∎
 
 **The row.**
@@ -157,8 +157,8 @@ Here B is any object and F a family over it. Both may contain carriers of a sign
 
 *Proof.*
 1. *Fibres.* Let b be a point of B_j. On j/J it is a point ⊤ → B, so the premise applies. S is constant on j/J, by induction on "small": El_a because a is a map between constant diagrams, a formation by the Lemma, F\*El because its base is constant by induction. So for j → j′ the map from the fibre of F_j at b to the fibre of F_{j′} at the image of b is an equivalence.
-2. *Squares.* F is a family in 𝒱^{(J)}, so the transition F_j → F_{j′} preserves lifts. So F_j → B_j ×_{B_{j′}} F_{j′} is a map of families over B_j, and by 1 it is an equivalence on fibres. So it is an equivalence, and the square is a pullback.
-3. *Classification.* At a vertex, F_j has small fibres, so the space Sol_j of pairs over B_j is contractible. By 2 a pair over B_{j′} restricts to one over B_j. A map from B to the constant diagram U is a compatible family of maps B_j → U, and k is a compatible family of the k_j. So the space of pairs is the limit of the Sol_j over Jᵒᵖ, and it is contractible.
+2. *Squares.* F is a family in 𝒱^{(J)}, so the transition F_j → F_{j′} preserves lifts. So F_j → B_j ×_{B_{j′}} F_{j′} is a map of families over B_j, and by 1 it is an equivalence on fibres. So it is an equivalence, by straightening in C (in the kernel this is (DESC-maps)⁺), and the square is a pullback.
+3. *Classification.* At a vertex, F_j has small fibres, so the space Sol_j of pairs over B_j is contractible. By 2 a pair over B_{j′} restricts to one over B_j. A map from B to the constant diagram U is a compatible family of maps B_j → U, and k is a compatible family of the k_j, which restrict along transitions because the squares of 2 are pullbacks. So the space of pairs is the limit of the Sol_j over Jᵒᵖ, and it is contractible.
 4. *Faces.* An end face of J restricts the limit to a part of J, and both spaces are contractible. This is (S-contr), and (unit) with (unit-β) is the package of the other (unit) rows of S.3, over this contractible base. ∎
 
 *What it asks of F.*
@@ -203,7 +203,6 @@ This also settles the difference with the two open rules (§6): as stated, witho
 
 | Item | Owner |
 |---|---|
-| A reading of §§7 and 8 | "Check kernel derivations and decidability" |
 | Canonicity of [L], closed and then open instances, with the row in the diagrams of the syntax | "Design a universe of ω-categories"; reader "Check canonicity of the closure rule" |
 | The finite basis question (P-8) | this thread. It no longer blocks a design: it matters only if leastness is wanted |
 

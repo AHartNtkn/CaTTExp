@@ -1,6 +1,6 @@
 # The sheaf model against a finite list of operations: a check
 
-*2026-12-27, S139 item P-4. Thread "Check whether finitely many operations suffice". A reading of `conjectures/outbox/directed-universe-family-sheaves.md`, `directed-universe-family-limit.md` and `directed-universe-family-dense.md`, all in full, with the rows they use in `directed-universe-family-example.md`, `-carriers.md`, `-closure.md`, `-signatures.md` and `-gluing.md`. Argument level. §§3 and 4 contain new arguments, unread.*
+*2026-12-27, S139 item P-4. Thread "Check whether finitely many operations suffice". A reading of `conjectures/outbox/directed-universe-family-sheaves.md`, `directed-universe-family-limit.md` and `directed-universe-family-dense.md`, all in full, with the rows they use in `directed-universe-family-example.md`, `-carriers.md`, `-closure.md`, `-signatures.md` and `-gluing.md`. Argument level. §§3 and 4 contain new arguments, **read** (`localisation-row-reading-2026-12-27.md`, called [LR]): they hold, and its repairs L-1 to L-3 are written in.*
 
 ## 0. Outcome
 
@@ -8,7 +8,7 @@
 2. **It does not show that a finite list is not enough.** It shows that *this* list is not enough. What fails is not finiteness: the same proof excludes P′ for any set of rows of the same kind, infinite sets included (§3.1).
 3. **One more row gives P′** (§3.2): localisation at a family of maps. So the obstruction is a fact about a choice of list.
 4. **That one row gives much more** (§4): every first structure on groupoids whose sources are families of mapping spaces. This covers W-types, inductive families, least predicates, truncations, quotients, pushouts and algebras with infinitary operations and laws.
-5. **Whether some finite list gives every closed first and last structure is open.** §5 names the three cases that are left. If the answer is yes, a universe is the first family closed under a finite list, and the general rule needs no binder over derivations.
+5. **Whether some finite list gives every closed first and last structure is open.** §5 names the two cases that are left. If the answer is yes, a universe is the first family closed under a finite list, and the general rule needs no binder over derivations.
 
 So the sentence in reason 1 of §4.3 in `directed-universe-answers-reading-2026-12-27.md` that the binder "cannot be avoided by a finite list of operations" was too strong. It is corrected there.
 
@@ -61,9 +61,9 @@ So P′ holds everywhere but at κ. ∎ This part needs only that κ is regular 
 
 ### 3.1 Finiteness is not what fails
 
-> **Observation.** Let Λ be any set of rows, each of which is a limit, a function object, a total, a run, or an operation that is an accessible functor of its inputs. Then, given a weakly compact κ above the size of Λ and the ranks of its operations, with inaccessibles above κ, the least family for Λ misses P′ in the sheaf model at κ.
+> **Observation.** Let Λ be any set of rows, each of which is a limit, a function object, a total, a run, or an operation given by an accessible functor on diagrams in C, applied to sections and then sheafified. The operations are given before κ is chosen. Then, given a weakly compact κ above the size of Λ and the sizes of presentations of its functors as colimits of representables, with inaccessibles above κ, the least family for Λ misses P′ in the sheaf model at κ.
 
-*Proof.* §2 uses nothing else about the rows. ∎
+*Proof.* §2 uses nothing else about the rows. An operation defined inside the sheaf model could have a rank that grows with the site, so it is excluded (L-2). ∎
 
 So an infinite list of finite colimits, truncations and so on fails as well. What P′ needs is *generation with arities taken from the family itself*. In its rule the hypothesis q(s) ⇒ P′ has the arity E′_s, which varies with the input and stands on the left of an arrow. The operation (D, E) ↦ P′ is therefore not a functor of E along all maps, and the tower lemma does not apply to it. The worked list has no row of this kind, not even W-types.
 
@@ -79,7 +79,7 @@ It is a legitimate row. The output is one ordinary first structure with fixed ob
 
 **A repair that does not work.** One might add W-types and use the truncation of the W-type of (D′, E′). *In the sheaf model this is not P′.* P′ holds at the stage ω, and the truncation does not:
 - *No section over all stages below ω.* Let w be one, with label s. For each n, use C(s) at the stage n + 1 with t = s_{n+1}. It fails at n + 1 and holds at n, so q(s) holds at n whether or not it holds at n + 1. So q(s) holds at every stage below ω, and the branch of w is again a section over all of them (up to isolated points). This repeats for ever, against well-foundedness.
-- *No section near ω.* As long as the label's q holds at ω, the branch is again a section near ω. By well-foundedness some label in this chain has q false at ω. By C, its q holds at all stages below ω, so its branch is a section over those, which the first point excludes.
+- *No section near ω.* The first point holds for every open set that contains all stages below ω, whichever isolated points it misses. As long as the label's q holds at ω, the branch is again a section near ω. By well-foundedness some label in this chain has q false at ω. By C, its q holds at all stages below ω, so its branch is a section over those, which the first point excludes.
 
 The reason is that (q ⇒ ‖W‖) does not give ‖q ⇒ W‖. The truncation has to be generated together with the operation, and Loc does that.
 
@@ -91,14 +91,14 @@ The reason is that (q ⇒ ‖W‖) does not give ‖q ⇒ W‖. The truncation h
 
 ## 4. How far one row goes
 
-**Row Loc, over a category.** The same, for diagrams: K is a category in F, A is in F, and S_a → T_a and X are K-indexed diagrams of groupoids in F. The output is the localisation of X among diagrams on K. This is again one first structure over fixed objects: X is a carrier over K with transport along arrows, and the sources Map_K(S_a, X) are nested last structures.
+**Row Loc, over a category.** The same, for diagrams: K is a category in F, that is, its groupoids of n-simplices are in F, uniformly in n; A is in F, and S_a → T_a and X are K-indexed diagrams of groupoids in F. The output is the localisation of X among diagrams on K. This is again one first structure over fixed objects: X is a carrier over K with transport along arrows, and the sources Map_K(S_a, X) are nested last structures.
 
 A **lifting signature** over a groupoid B in F is built in finitely many stages. Stage 0 is Alg₀ := Fun(B, Gpd). A stage adds, for a groupoid P in F and maps j_p : S_p → T_p of diagrams in F, a section of Map(T_p, X) → Map(S_p, X) for each p. *Examples:*
 - *An operation* Map(S_p, X) → X_{b(p)}: T_p = S_p ⊔ y(b(p)), with y the representable diagram.
 - *A law* u ≡ v on the same source: by Yoneda, u and v are two points of the free algebra on S_p at b(p). Let LS_p be this free algebra, and glue the two points in it to get T_p.
 - *A higher cell* is the same with a sphere y(b) × S^{k−1} → LS_p filled by y(b).
 
-> **Theorem 2.** Let F be closed under 1, pullbacks, functions, totals, pushouts and Loc over categories. Then F contains the first structure of every lifting signature with data in F.
+> **Theorem 2.** Let F contain 1 and the walking arrow I, and be closed under pullbacks, functions, totals, pushouts and Loc over categories. Then F contains the first structure of every lifting signature with data in F, if its fixed objects are groupoids.
 
 *Proof.* By induction on stages, Alg_n is the category of local objects in Fun(K_n, Gpd) for a family 𝒲_n, with K_n and 𝒲_n in F. For n = 0 take K₀ = B and 𝒲₀ empty. At a stage (P, j):
 - *K_n* is the collage of K := K_{n−1} and P: the objects of both, with Hom(v_p, k) := T_p(k) and no arrows from K to P. It is the pushout of P ← N → K with N × I, where N → P × K is the total of T. Its homs are right because N_p → K is a left fibration, so that |N_p ×_K K/k| ≃ T_p(k). So K_n is in F.
@@ -107,7 +107,9 @@ A **lifting signature** over a groupoid B in F is built in finitely many stages.
 
 So the local objects are Alg_n. The free algebra LS_p of the next stage is a value of Loc at stage n, so the data of the next stage are in F. The first structure is Loc of the empty diagram on the last K_n, and its carriers are the fibres over B. ∎
 
-**Which sources are allowed.** S(X) may be any Σ_{p : P} Map(S_p, X). This class contains the fixed objects and the carriers, and it is closed under totals and under limits indexed by objects of F: a product over a of sums is a sum over choice functions, and an equation between two values is a pushout of the S_p. So it contains every nested *last* source whose targets are of this kind and do not mention its own carrier. A nested *first* source μΔ′(X) can be made a further sort, by the usual exchange of nested and simultaneous initial algebras, as long as no later law uses recursion on it.
+**Which sources are allowed.** S(X) may be any Σ_{p : P} Map(S_p, X). This class contains the fixed objects and the carriers, and it is closed under totals and under limits indexed by objects of F: a product over a of sums is a sum over choice functions, and an equation between two values is a pushout of the S_p. So it contains every nested *last* source whose targets are of this kind and do not mention its own carrier. A nested *first* source μΔ′(X) can be made a further sort, by the usual exchange of nested and simultaneous initial algebras, also when later laws use recursion on it (§5, item 1).
+
+*Why I is in the list (L-1).* Without it every row keeps groupoids, and K_n would not be in F. It also gives ∅, as the pullback of its two points. The worked list has it. *A fixed category A* counts through its groupoid |A|, which is in F by a localisation over the cone on A, if some groupoid that covers Core(A) is in F (L-3).
 
 *Status.* The proof is about groupoid-valued diagrams in any model where these colimits and localisations behave as usual. It has not been written as a derivation in the kernel, which would use `directed-classifier.md` for diagrams and Yoneda.
 
@@ -117,10 +119,13 @@ So the local objects are Alg_n. The free algebra LS_p of the next stage is a val
 
 > **Question (finite basis).** Is there a finite list of rows Λ such that every family closed under Λ and under runs is closed under every closed first or last structure with fixed objects in the family?
 
-It is known for lifting signatures (§4, unread). The cases left:
+It is known for lifting signatures (§4). The cases:
 
-1. **Laws that use recursion on a nested first structure.** The exchange of nested and simultaneous algebras fails there, because "Y is initial" is not a limit condition.
-2. **Last structures with their carrier under a first structure that is not a sum of mapping spaces,** such as streams whose steps are quotients, or a greatest predicate. For sums of mapping spaces these are M-types, which are limits over ℕ. In general one needs a bound on arities, which classically comes from choice. This is the likeliest place for a real obstruction, and a dual row for last structures is the first thing to try.
+1. **Laws that use recursion on a nested first structure: closed** by [LR] §3. One adds the recursor r : Y → Z as an operation, with the data that make it a morphism. I read the proof. It holds with two additions.
+   - *Z may contain Y* (reversing a list, for example). Then r ∘ i : Y₀ → Z(X, Y) does not land in Z(X, Y₀), so step 2 there cannot restrict r. Take the recursor r₀ : Y₀ → Z(X, Y₀) instead. The map Z(i) is a morphism of the structures, by (nat). So Z(i) ∘ r₀ and r ∘ i are morphisms out of an initial structure and agree, and (1, i) is still a morphism. The laws restrict because they end in X, where the map is the identity.
+   - *Recursion with parameters.* The structure on Z may depend on the variables s of the law. Then r has the source S(X, Y) × Y. Recursion with parameters is unique as well, so steps 1 to 3 go through, for groupoids.
+2. **Last structures with their carrier under a first structure that is not a sum of mapping spaces,** such as streams whose steps are quotients, or a greatest predicate. For sums of mapping spaces these are M-types, which are limits over ℕ. In general one needs a bound on arities, which classically comes from choice. This is the likeliest place for a real obstruction. The smallest open instance is νP. μQ. φ(P, Q) for predicates. By [LR] §6 the alternation of least and greatest fixed points is a strict hierarchy in arithmetic, which suggests that no finite list is enough.
+   - *What a counterexample needs.* A fixed point of predicates is a family of propositions, and "in F" is asked of each fibre. With classical logic every proposition is 0 or 1, so every predicate is in F. So this instance can fail only in a model with other truth values, as P′ does. The theorem in arithmetic counts sets of numbers that a formula defines, and has no direct counterpart here: the alternation has to be carried by the truth values.
 3. **Carriers that are not groupoids.** Sources such as X ⊗ X are families of mapping spaces only cell by cell. One would present an object by its cubes and get it back as a colimit of them.
 
 *What it decides.* Test (b) of §4.3 in the reading note: a form of the general rule without the binder over derivations. With a finite basis a universe is a finite signature on family carriers. Mere closure gains as well: its scheme over all signatures becomes a finite list of closure entries, with no claim that the family is least. The verdict on P-7 there has four other reasons, so a finite basis alone does not reverse it. If there is none, the binder is needed for a reason about the maths, and we would know which structures force it.
@@ -129,7 +134,7 @@ It is known for lifting signatures (§4, unread). The cases left:
 
 | Item | Owner |
 |---|---|
-| The finite basis question, cases 1 to 3 | this thread; prompt: `conjectures/outbox/finite-basis-for-closure.md` |
+| The finite basis question, cases 2 and 3 | this thread; prompt: `conjectures/outbox/finite-basis-for-closure.md` |
 | ~~A reading of §§3 and 4~~: done, `localisation-row-reading-2026-12-27.md` | — |
 | H2(b) of Theorem R beyond the sketch | its owner in `theorem-r-proof.md` S.7 |
 | What this changes in the choice of rule (P-7) | "Design a universe of ω-categories" |

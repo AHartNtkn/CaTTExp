@@ -14,7 +14,8 @@ support prototyping this version under the stated hypotheses.
 The second shows that changing the operation can change the
 universe itself. For leastness independent of that choice see
 [induction with tests](directed-universe-family-tests.md).
-The new argument has not had those reviews.
+See its [first](directed-universe-family-tests-review-one.md) and
+[second](directed-universe-family-tests-review-two.md) independent reviews.
 
 ## 1. The short reading
 

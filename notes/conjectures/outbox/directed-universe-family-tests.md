@@ -22,8 +22,10 @@ There are two strengths of this statement.
   models. There is no internal object of all such parameters.
 
 See [the model and lift](directed-universe-family-tests-proof.md).
-This is a new paper proposal. The independent reviews below are
-of the earlier collection proposal only.
+[Review one](directed-universe-family-tests-review-one.md)
+and [review two](directed-universe-family-tests-review-two.md)
+check this proposal, including simultaneous transfer. The latter
+gives an example where the missed family already has a name.
 
 There is also an [ordinary comparison inside two given
 answers](directed-universe-family-common.md). That calculation

@@ -2,7 +2,12 @@
 
 Response to [the question](directed-universe.md), S139. Paper proposal for the inductive model. The results below distinguish consequences in the old calculus, a proposed extension, and arguments in the model. No change to the kernel is required to use the results with hypotheses.
 
-**For the current design review start with [the decision on first judgments](directed-universe-family-decision.md).**
+**For the current design review start with [first and last over a context extension](directed-universe-family-extensions.md).**
+The [comma calculation](directed-universe-family-contexts.md)
+gives the universe entry on arbitrary maps. The
+[witness translations](directed-universe-family-localization.md)
+give ordinary signatures for two classes of extensions.
+These refine the [earlier decision on first judgments](directed-universe-family-decision.md).
 The [composition proof](directed-universe-family-composition.md)
 and [Core/Hom alternative](directed-universe-family-hom-total.md)
 derive directed totals under different hypotheses.

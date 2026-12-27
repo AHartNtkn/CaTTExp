@@ -5,8 +5,12 @@ Paper proposal for discussion. The positive result below is **in the full
 classical model**, with choice and the size hypotheses made explicit below.
 It gives a recursive last structure starting with a single object A. No
 family of small objects, even of small sets, is an input. There is a new
-existence principle. I do not have a soundness and canonicity proof for a
-new rule of the sheet.
+existence principle.
+
+**Update.** The full-model calculation stands. The unrestricted
+closed rule considered in §6 [fails numeral canonicity](directed-universe-last-diagonal.md).
+Use the [mixed first and last construction](directed-universe-relative-last.md)
+in an ambient classifier. See the [results and recommendation](directed-universe-last.md).
 
 The observation of X consists of the components of its objects and, for
 each pair of objects, another state decoding their hom. The difficult
@@ -332,7 +336,7 @@ of the seed guard. For first, the same bound suffices since its support
 is contained in the last one.
 
 An existence hypothesis for the particular guard of §3 supplies the
-new strength. A possible **closed declaration** would take A, append
+new strength. The now refuted **closed declaration** would take A, append
 a family, assert the root guard and mere successor occurrence, and
 allow inclusion of other closed coalgebras by relative image over
 their states. Here inclusion means that their underlying families
@@ -374,8 +378,8 @@ So there is a genuine last construction **including generation** in
 the intended full-size semantics. It can use the inductive model of
 ω-categories. The coinduction is on admissible decoded objects.
 The construction does not establish that enrichment of the universe
-is itself terminal among enriched categories. I would retain literal
-closure on the sheet while investigating the second and fourth checks.
+is itself terminal among enriched categories. The [subsequent investigation](directed-universe-last.md) recommends
+retaining the literal closure proposal under review.
 A particularly conservative use of the result is to interpret the
 existing declarations by these last structures without exposing their
 minimality to terms.

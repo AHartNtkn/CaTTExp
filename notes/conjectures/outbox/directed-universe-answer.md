@@ -3,6 +3,8 @@
 Response to [the question](directed-universe.md), S139. Paper proposal for the inductive model. The results below distinguish consequences in the old calculus, a proposed extension, and arguments in the model. No change to the kernel is required to use the results with hypotheses.
 
 **For the current design review start with [first and last over a context extension](directed-universe-family-extensions.md).**
+The [matching and descent proof](directed-universe-family-matching.md)
+constructs the required presentations for dependent telescopes.
 The [comma calculation](directed-universe-family-contexts.md)
 gives the universe entry on arbitrary maps. The
 [witness translations](directed-universe-family-localization.md)

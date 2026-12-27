@@ -121,6 +121,22 @@ An operation's source may now be a discrete cone of X and fixed objects, such as
 
 β, the cone rule and `rw` in a model use these. The cone rule's structure cell at such a source is c_e : σ_e ; h → q ; τ_e, with q written as a pairing, as the old former has it. A `Mu{…}` with such sources is now on the sheet by default. Vignette 13's binary trees read no label, and label reads over the corpus go from 279 to 270.
 
+## Status (slice 2, step 1)
+
+Review of slice 5, step 4: `notes/reviews/checker-mu-first-step4-check-2026-12-27.md` (no findings).
+
+A diagram with lax arrows has the cone Last{ (W : *) (a_v : W -> A_v) … (r_f : a_y -> comp(a_x, θ_f)) … }, with one cell entry per arrow f : x → y, in the direction of the old former's legs and components (`src/acone.rs`). The checker recognises such a signature by its shape, so a cone written out as `Last{ … }` already takes `pi`, `Lam`, `beta`, `beta'` and `eta`:
+
+| Former | Built as |
+|---|---|
+| `pi(L; v)`, `pi(L; f)` | υ at the leg, υ at the cell entry (type π_y → π_x ; θ_f) |
+| `Lam(L; W; c⃗)` | (lift) at the carrier |
+| `beta` at a vertex | as for a discrete cone |
+| `beta` at an arrow: (Λc ◃ π_f) ; assoc′(Λc, π_x, θ) ; (β_x ▹ θ) → β_y ; c_f | (lift)'s cell at r_f, Nat⟨[σ]⟩(1 ◃ c_f) ≡ [σ] ◃ υ_f, with det at the cell, Nat⟨k⟩(1 ◃ c_f) ≡ conj(k′_y, 1 ◃ c_f, K(k′_x)), by (nat) over the entries before r_f (its value at 1 from (nat-β), and from (nat-β) of the vertices' det). The rest is generic heads (conj inverted, mf_h4, associativity and whiskering of ≡ for 2-cells) and two heads E1, E2 over e_x, e_y that contract to pasting contexts. A cell with a composite end such as υ_f is never a head's variable: it enters only by instantiating a head over cells with variable ends. |
+| `eta(L; f)` | (unit) at C := ([σ] ≡ h_W), with σ := (h ; υ_v, (h ◃ υ_f) ; assoc′(h, υ_x, θ)) as the old former has it; the morphism's cell at r_f is det at the cell followed by unit and associator heads |
+
+Vignette 78 checks these over the walking arrow, a lax pullback and the parallel pair, with three controls; it reads no label. `Lim{ … }` with arrows is translated to this cone only under `KLIM_ARROWS=1`, because Λ on cells (`LamC`, `LamCU`) and β on cells (`betaC`, `betaCU`, `betaCL`) over it are not built yet. Under the switch the corpus still fails in vignettes 4, 18, 21–25, 38–41 and 44, all at those formers (or at items that name their results). They need (lift→) for a cone with cell entries: the slice-0 route through (lift) in the multimaps (V, I ▸ –) gives the legs, and the arrow components need (arrow) at the cell entries' level. That is step 2.
+
 ## Status (slice 5, step 4)
 
 Review of step 3: `notes/reviews/checker-mu-first-step3-check-2026-12-27.md` (no findings).

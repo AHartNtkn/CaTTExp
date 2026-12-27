@@ -11,7 +11,7 @@
 - **The bookkeeping can be cut down** (§1). Two changes of base are enough, z : ⊤ → S and S → ⊤, in place of all maps R → S and their composites.
 - **A consequence outside the universe:** claim (1) for terms says that (G-abs) is admissible for visible terms (§5).
 
-What I would still have a second reader check is §2, since it is my argument and not the authors'.
+"Check canonicity of the closure rule" read §2 and found a gap, W-1: the labels of a diagram have to vary too ([its §5](mere-closure-canonicity-check-2026-12-27.md)). §2 below is the repaired text. It differs from the repair proposed there in one point, explained at its end. That part, "The labels", again has one author.
 
 ## 1. Which changes of base are needed
 
@@ -41,11 +41,19 @@ with its faces k at the faces of p. At a substituted term q[τ] it is k_q at the
 3. There is a map m : F → E of independent diagrams with δ\*m = ev, up to the cells given by freeness of F. The naturality of r_c along m is a cell of the required type, once the naturality of r_s along m followed by k_s(E, δ\*E, 1) is identified with k_s(F, δ\*E, δ\*m), and the same for t.
 4. This identification holds for any fixed F₀ and any m : F₀ → E, for every pure s, with the identification at ∂s as its face. *Proof:* its target is δ\*E, which is covariant in E, and its sources are over F₀. At m = 1 both sides agree by (nat-β). So (nat) gives it. It is defined directly from its type and not by recursion on s, so its faces are literally those named. ∎
 
-The labels L of E and F are fixed objects over Γ in steps 3 and 4. For E over other labels than F, first compose the projection of F with the map of labels.
+*Labels vary in steps 3 and 4.* The labels of E need not be those of F. An input edge of E may stand for a composite with two leaves, and then its label is S × S. So (nat) is applied to a signature Λ_E in which the labels are carriers as well.
 
-*The comparisons ζ, q and ω at a coherence.* q is k at the diagram E with all labels ⊤, for which r_p(E) is the constant family on p[E]. ζ is made in the same way as k, with the fibre of E at the diagonal of z in place of δ\*E, which maps to E. ω is one more identification of this kind, by step 4.
+**The label signature Λ.** Over the tree T and the fixed groupoid S it has
+- a carrier L_e for each edge and one operation g_v from the labels of the inputs of v to the label of its output;
+- the shape diagram of each vertex on the labels, with cells ε of type ≡ from it to the degenerate diagram on g_v;
+- for each edge a map δ_e : S → L_e, and for each vertex a cell σ_v : δ at the inputs, on the diagonal of S, followed by g_v ≡ δ at the output.
 
-**The labels.** For r_p(E) one needs λ_p : p[L] on the diagonals δ of the inputs ≡ δ of the output. This is §1 of `-indexed-pasting`. The danger is a loop: S is not discrete, so two choices of λ may differ. The same method works. The label object is a product, so go to one coordinate i. Off the path of i put ⊤. On an edge off the path keep a nullary d_e, and on a vertex of the path a unary map h_v. Take three recursions one after the other, each a literal one:
+Λ_E adds the E_e with their operations, the projections E_e → L_e, and their squares. (nat) holds for any signature, so projections between carriers are allowed. Substitution is literal: for a substituted term q[τ], the g, ε, δ and σ on the tree of q are computed from those on T.
+
+**The cells λ.** r_p(E) needs λ_p : p[L] on the diagonals δ of the inputs ≡ δ of the output. These are *terms* over Λ, given by one literal recursion on p, with λ of the faces as faces. The danger is a loop: S is not discrete, so two choices of λ may differ. We use that λ_s commutes with every morphism of Λ-structures. This is (nat), since its source is S and its target is a carrier. At a coherence c:
+1. *From L to products.* Let N be the structure whose label at an edge is the product of copies of S over the leaves above it, with diagonals. The composites of the g_v at the δ of the leaves give a morphism ℓ : N → L. On S-tuples ⊗ and × agree, S being a groupoid. Put λ_c(L) := λ_c(N) followed by ℓ, with its ends moved by (nat) for λ_s and λ_t.
+2. *From N to one coordinate.* A cell into a product is given by its coordinates. The projection to the coordinate i is a morphism N → Pⁱ, where Pⁱ has S on the path of i and ⊤ off it. So it is enough to find λ_c(Pⁱ).
+3. *One path.* Let Π be the context with objects y_e and nullary d_e off the path, one object x on it, cells f_w(d, …, d) ≡ d′ off the path, f_v(d, …, –, …, d) ≡ h_v and h_v ≡ 1 on it, and the shape diagrams with their ε. Over Π let λ^Π_p : p on the d ≡ 1 be given by the literal recursion in which a coherence is filled by (coh′). It is filled in three stages, each of them a recursion of its own:
 
 | Stage | Data at a vertex | The context contracts to |
 |---|---|---|
@@ -53,7 +61,14 @@ The labels L of E and F are fixed objects over Γ in steps 3 and 4. For E over o
 | A | off the path f_w(d, …, d) ≡ d′; on the path f_v(d, …, –, …, d) ≡ h_v | the tree with nullary inputs, since each d′ and h_v is a variable that is contracted |
 | B | h_v ≡ 1 | one object |
 
-At each stage the ends of the wanted cell are pure terms in a context that contracts to a pasting context, both of the same value and using every variable. So the coherence case of (coh′) gives the cell, whatever the ends look like. A closed loop never has to be contracted. This is what the text means by "leave the unary maps as variables", put in a form where the faces are literal.
+   At each stage the ends are pure terms of the same value over a context that contracts to a pasting context, and they use every variable. A closed loop never has to be contracted.
+4. *The two recursions agree.* A Π-structure Q with x = S is also a Λ-structure. The recursion carries a cell j_p(Q) : λ_p(Q) ≡ λ^Π_p(Q). Put λ_c(Pⁱ) := λ^Π_c(Pⁱ), with its ends moved along j_s and j_t. For j_c(Q), contract the cells on the path and use the morphism Pⁱ → Q given by the d. Both sides are natural in it, so Q = Pⁱ is enough. There ℓ is the projection of step 2, and j_c is the computation rule of the pairing.
+
+With this, r_p(E) is a term over Λ_E. The map m : F → E with ℓ on the labels is a morphism of Λ_E-structures, since F is free on its inputs and its labels are N. No condition about λ has to be checked for it. In step 4 both sides are terms over Λ_E, their sources come from F₀ and S and are fixed, and the target S ×_{L_out} E_out is a limit with carriers in its targets. So (nat) and (nat-β) apply as stated.
+
+*The comparisons ζ, q and ω at a coherence.* q is k at the diagram E with all labels ⊤, for which r_p(E) is the constant family on p[E]. For ζ, first change the base from S to ⊤ along z: the restriction of λ_p over S is λ_p over ⊤ with the diagonals δ_e(z). This is one more component of the recursion. By 1 to 4 it reduces to Π, where it is (nat) for a pure term along z : ⊤ → S on the path. What is left is k over the base ⊤, followed by q over ⊤. ω is one more identification of this kind, by step 4.
+
+*Why the λ_p are not entries.* W-1 as first written puts the λ_p into the signature as cells, and shows that the map of labels preserves them when the labels are products. But step 4 uses k_s(E, δ\*E, 1) for the **generic** structure of the signature, and k_s is made in step 3 from the map m : F → E. For a generic λ_p nothing says that m preserves it, since λ_p could be changed by a loop of L_out. As terms over the σ_v the λ_p are preserved by (nat).
 
 **Trees with object identifications** are contracted first (`-indexed-pasting` §4). ✓
 
@@ -94,10 +109,28 @@ The tensor lemma that is used (`fibrewise-tensor.md`, Lemma 1) needs a fibration
 
 Take H(z) := X(z) and a term x(z). The same proof gives a section of D → S. So a term given at a generic point of a groupoid comes from a map, for every term with visible bodies. This is the admissibility question left open in `g-abs-uses.md` §8 and `g-abs-one-type-fibres.md` §6. It does not contradict the model in the second note, where (G-abs) fails for an arbitrary element of the model: such an element has no derivation to recurse on. No rule changes, since the kernel does not use (G-abs).
 
-## 6. Open items
+## 6. Second reading of the size induction
+
+This is §2 of `mere-closure-canonicity-check-2026-12-27.md`, read as asked. **It holds**, given the old input that the nested structures restrict or push forward.
+
+| Step | Check |
+|---|---|
+| Lemma 1 (a) | ✓ a filtered colimit of points is a point |
+| Lemma 1 (b) | ✓ T is the colimit of its canonical diagram, and 𝒜^λ/T ≃ 𝒜^λ is κ-small. It is also λ-filtered, which the last-structure case uses |
+| Lemma 2, compact objects at higher ranks | ✓ (ν^λ)⁺ ≫ λ, and it is below κ. For a κ-good functor, a μ-compact object is a retract of a μ-small filtered colimit of objects of a fixed rank, and the functor preserves that colimit |
+| Lemma 2, pullbacks | ✓ An object with μ-compact components is μ-compact, since mapping spaces are finite limits. The projections are κ-good |
+| Expressions | ✓ An object whose mapping spaces from the κ-small set of generators are κ-small is a κ-small colimit of them. This gives the residual |
+| Entries | ✓ Filtered colimits and compactness in Fun(K, C), K finite, are tested at the vertices. For a directed cell K contains S ⊗ I, which is an expression. So the ends enter only by their naturality |
+| Inner first | ✓ Structures restrict along E → E′ because the outer carriers stand in sources, and the bases are fixed places. So E ↦ (E, first) is left adjoint to p |
+| Inner last, rank of R | ✓ For D in 𝒟^λ and a μ-filtered colimit, Map(D, R(colim E)) = Map(pD, colim E) = colim Map(D, R E). The generators D detect equivalences |
+| Inner last, size of R(E) | ✓ {E} → 𝓔 is κ-good for E in 𝓔^{<κ}, also for filtered colimits, since these are contractible. So 𝒟_E is κ-good at arbitrarily large ranks below κ. Take λ above the rank of 𝒟_E → 𝒟. The colimit of Lemma 1 (b) is λ-filtered and so preserved, and its terms lie in 𝒟^{<κ} |
+
+One sentence could be added there: in the last row λ has to be taken above the rank of 𝒟_E → 𝒟, because otherwise the colimit need not be preserved.
+
+## 7. Open items
 
 | Item | Owner |
 |---|---|
 | The verdict on P-1, with `directed-universe-raw.md` and the size induction | "Check canonicity of the closure rule" |
-| A second reading of §2 | "Check canonicity of the closure rule", if it agrees; otherwise the coordinator names a reader |
+| A second reading of the part "The labels" of §2, as rewritten after W-1 | "Check canonicity of the closure rule" |
 | Writing §§1 and 2 into the proposal | "Design a universe of ω-categories" |

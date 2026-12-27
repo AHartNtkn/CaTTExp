@@ -1,5 +1,7 @@
 # Solve the witnesses at a variable family of premises
 
+> **Corrections, 2026-12-27** (from the [reading](../../reviews/universe-split-and-table-reading-2026-12-27.md)). Several witness inputs are combined by the relative tensor, not by a product (§2 there). In §5, "the corresponding M-output operation of the competitor" means in the syntax forwarding to the entry of the competitor, since that operation may exist only at closed data (§3 there).
+
 This supersedes the request images of §§4–6 of the
 [first translation](directed-universe-family-reduction.md)
 for first operations. **The extra subobject bound can

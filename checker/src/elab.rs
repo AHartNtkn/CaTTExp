@@ -1853,14 +1853,15 @@ impl Elab {
                 let b = self.brep_of(&g[0][0])?;
                 if self.is_first(b) {
                     one(g, 3)?;
-                    let _w = self.expr(&g[1][0])?;
+                    let wt = self.expr(&g[1][0])?;
                     let c = self.under_first(b, &g[2])?;
                     if c.len() != 1 {
                         return Err("Λ on cells over a first structure: one body".into());
                     }
                     let ups = self.ck.sig_upsilon(b)?;
                     let t = self.ck.mf_inst(b, c[0], &ups)?;
-                    self.ck.infer(t)?;
+                    let tt = self.ck.infer(t)?;
+                    self.ck.mf_lamc_apex(wt, tt)?;
                     return Ok(t);
                 }
                 if self.is_mu(b) {
@@ -2327,7 +2328,8 @@ impl Elab {
                 if self.is_first(b) && matches!(g[2][0], Expr::Hole(_)) {
                     // over a first structure LamC(N; W; γ) is γ at υ, so a
                     // hole for γ is a hole at the expected type itself
-                    self.expr(&g[1][0])?;
+                    let wt = self.expr(&g[1][0])?;
+                    self.ck.mf_lamc_apex(wt, w)?;
                     return self.expr_want(&g[2][0], Some(w));
                 }
                 if !self.is_mu(b) {
@@ -2845,8 +2847,19 @@ impl Elab {
                         let Ty::Arr(base, s, t) = self.ck.st.tyd(ty).clone() else { return Ok(false) };
                         let x = xv.ok_or("internal")?;
                         let Tm::Var(xvv) = self.ck.st.tmd(x).clone() else { return Ok(false) };
-                        if base != self.ck.st.star || t != x || (s != x && self.ck.st.mentions_var(s, &[xvv])) {
+                        if base != self.ck.st.star || t != x {
                             return Ok(false);
+                        }
+                        if s != x && self.ck.st.mentions_var(s, &[xvv]) {
+                            // a discrete cone of X and fixed objects (review N-1)
+                            let legs = match self.ck.st.tmd(s).clone() {
+                                Tm::Sg(SgK::Car(0), cb, a0) if a0.is_empty() => self.ck.cone_legs(cb),
+                                _ => None,
+                            };
+                            let Some(legs) = legs else { return Ok(false) };
+                            if !legs.iter().all(|&l| l == x || !self.ck.st.mentions_var(l, &[xvv])) {
+                                return Ok(false);
+                            }
                         }
                     }
                     let v = self.ck.st.fresh_var(n, ty, Marks::default());

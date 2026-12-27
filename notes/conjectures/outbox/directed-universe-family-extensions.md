@@ -258,8 +258,20 @@ is equally substantive.
 
 ## 6. Universe and status
 
-Take Δ = (A : ⋆), a monic extension and exactly the three
-lines of [the example](directed-universe-family-contexts.md).
+Here is the complete proposed surface declaration. Write the
+monic condition as the ordinary image cell, as justified in
+[the two translations, §4](directed-universe-family-localization.md#4-can-the-signature-itself-say-that-witnesses-are-unique).
+
+    First W over (A : ⋆)
+        seed at A₀
+        inherit first and last formation
+        for a : E → B, from W(B) and (b in B ⊢ W(a ↓ b)) give W(E)
+        pr₁ ≡ pr₂ on W ×_(A : ⋆) W over the given match
+
+See [composition of extensions](directed-universe-family-contexts.md)
+for the meaning of the third entry. The last source matches
+two families on their fields. It does not use a map into an
+object of all objects.
 A name with its object field gives decoding. The comparison
 is over the field, so its identification is retained.
 Separation gives unique naming with identification.

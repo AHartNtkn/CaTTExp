@@ -64,7 +64,7 @@ The proof lifts a closed table to the comma. For a first family it takes the sup
 
 > **Lemma.** Let Δ be a formation derivation, with its membership evidence, in the language with the later constants h₁, …, hₙ. Rename these to y₁, …, yₙ, in dependency order. The result Δ′ is a derivation in the language of the prefix with the fresh constants y, and Δ is Δ′ with y renamed to h.
 
-*Proof.* Constants have empty arity, and the type of each is an ordinary type over the earlier ones (`-table` §1). The old rules see only the type of a constant. So renaming constants commutes with every rule, also inside signatures and coherences. The new rules need closed data, but they are used to declare a constant and not inside an ordinary term. ∎
+*Proof.* Constants have empty arity, and the type of each is an ordinary type over the earlier ones (`-table` §1). The old rules see only the type of a constant. So an injective renaming of constants commutes with every rule, also inside signatures and coherences. The new rules need closed data, but they are used to declare a constant and not inside an ordinary term. ∎
 
 S is still closed, because the size lemma holds at every interpretation of the constants. The intersection is unchanged.
 
@@ -96,6 +96,6 @@ This is a sketch, and I have not used it in the verdict.
 | Item | Owner |
 |---|---|
 | Put the repairs of §§2 and 3, and the design point of §5, into the proposal | "Design a universe of ω-categories" |
-| Machine check of §1: **done for sets** in Rocq, without axioms, for any number of sorts and operations and any types of positions; not for cells between witnesses or higher structure. The renaming lemma of §3 for the formal syntax. The product in place of the Gray tensor in `ExtensionUniform.v` and `ExtensionSplit.v` (branch `rocq/context-extensions`), where the repair of §2 is missing; `ExtensionWitness.v` uses the Gray tensor | "Check the researchers' universe formalization" |
+| Machine check of §1: **done for sets** in Rocq, without axioms, for any number of sorts and operations and any types of positions; not for cells between witnesses or higher structure. The renaming lemma of §3 for the formal syntax: taken by that thread, partly proved. The product in place of the Gray tensor in `ExtensionUniform.v` and `ExtensionSplit.v` (branch `rocq/context-extensions`), where the repair of §2 is missing; `ExtensionWitness.v` uses the Gray tensor | "Check the researchers' universe formalization" |
 | The older inputs: the comma for ordinary structures with the size lemma, and the matching construction | "Design a universe of ω-categories", which is reading the whole set |
 | The sketch of §4, if a mixed declaration with such a cell is wanted | "Verify the repaired inner interchange proof" |

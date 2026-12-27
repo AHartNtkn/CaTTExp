@@ -14,9 +14,9 @@ Import ListNotations.
 
 (* Typed types are calm when a source with two inputs or more has rank at most cap. *)
 Section Wide.
-Context {K : Type} (T : table K) (bonus : K -> nat) (cap : nat).
-Hypothesis wide : forall t, 2 <= width K T t -> low_list bonus cap t.
-Lemma wide_calm_at G A : ok_ty K T G A -> calm bonus cap A /\ (forall g, gap_ok (width K T) A (S (S g)) = true -> Forall (low_list bonus cap) (mid_srcs_at true A)).
+Context {K : Type} (T : table K) (bonus : K -> nat) (cap : nat) (weight : K -> Data K -> nat -> nat -> nat).
+Hypothesis wide : forall t, 2 <= width K T t -> low_list bonus cap weight t.
+Lemma wide_calm_at G A : ok_ty K T G A -> calm bonus cap weight A /\ (forall g, gap_ok (width K T) A (S (S g)) = true -> Forall (low_list bonus cap weight) (mid_srcs_at true A)).
 Proof.
   revert G. induction A as [|B IH t u g'|B IH t u]; intros G d.
   - split; [constructor|intros; constructor].
@@ -30,37 +30,38 @@ Proof.
       * cbn [gap_ok] in e. apply Nat.eqb_eq in e. subst g'. cbn [mid_srcs_at]. exact (l1 g (gB g eq_refl)).
   - assert (dB : ok_ty K T G B) by (inversion d; assumption). destruct (IH G dB) as [l0 l1]. split; [exact l0|]. intros g e. discriminate.
 Qed.
-Definition wide_calm G A (d : ok_ty K T G A) : calm bonus cap A := proj1 (wide_calm_at G A d).
+Definition wide_calm G A (d : ok_ty K T G A) : calm bonus cap weight A := proj1 (wide_calm_at G A d).
 End Wide.
 
 (* The rows of the list former fall. The arity and the result of planar substitution hold
    lists, so its bonus is one more. *)
 Section Rows.
-Context {K : Type} (mm : mm_name -> K) (bonus : K -> nat) (cap : nat).
+Context {K : Type} (mm : mm_name -> K) (bonus : K -> nat) (cap : nat) (weight : K -> Data K -> nat -> nat -> nat).
 Hypothesis flat : forall n, bonus (mm (mm_list n)) = 0.
 Hypothesis flat_nil : bonus (mm mm_nil) = 0.
+Hypothesis none : forall m ix a b, weight (mm m) ix a b = 0.
 Hypothesis over_lists : forall a b c, 1 <= bonus (mm (mm_psub a b c)).
-Lemma h_sub_rev vs : h_sub bonus cap (sub_rev (K := K) vs) = 0.
+Lemma h_sub_rev vs : h_sub bonus cap weight (sub_rev (K := K) vs) = 0.
 Proof. induction vs as [|v vs IH]; simpl; [reflexivity|]. now rewrite IH. Qed.
-Lemma h_stars_ n : h_ctx bonus cap (stars (K := K) n) = 0.
+Lemma h_stars_ n : h_ctx bonus cap weight (stars (K := K) n) = 0.
 Proof. induction n as [|n IH]; simpl; [reflexivity|]. now rewrite IH. Qed.
-Lemma h_objlist vs : h_tm bonus cap (objlist mm vs) <= 1.
+Lemma h_objlist vs : h_tm bonus cap weight (objlist mm vs) <= 1.
 Proof.
-  unfold objlist. destruct vs as [|v [|w vs]]; simpl; rewrite ?flat, ?flat_nil; [lia|lia|].
+  unfold objlist. destruct vs as [|v [|w vs]]; simpl; rewrite ?flat, ?flat_nil, ?none; [lia|lia|].
   unfold sub_of. rewrite h_sub_rev. lia.
 Qed.
-Lemma h_hom vs z : h_ty bonus cap (mm_hom mm vs z) <= 1.
-Proof. pose proof (h_objlist vs) as l. unfold mm_hom. change (Nat.max 0 (Nat.max (h_tm bonus cap (objlist mm vs)) 0) <= 1). lia. Qed.
-Theorem lists_fall m ix r : mm_rows mm m ix = Some r -> falls_at bonus cap (mm m) ix r.
+Lemma h_hom vs z : h_ty bonus cap weight (mm_hom mm vs z) <= 1.
+Proof. pose proof (h_objlist vs) as l. unfold mm_hom. change (Nat.max 0 (Nat.max (h_tm bonus cap weight (objlist mm vs)) 0) <= 1). lia. Qed.
+Theorem lists_fall m ix r : mm_rows mm m ix = Some r -> falls_at bonus cap weight (mm m) ix r.
 Proof.
-  destruct (high_is bonus cap) as (h1 & _ & h3 & _). unfold falls_at. rewrite h1, h3. unfold rank.
+  destruct (high_is bonus cap weight) as (h1 & _ & h3 & _). unfold falls_at. rewrite h1, h3. unfold rank.
   destruct m as [n| |a b c], ix; try discriminate; intros [= <-]; cbn [arity result premises h_data size].
   - pose proof (h_stars_ (S (S n))) as z. simpl in z |- *. repeat split; [lia|lia|constructor].
   - cbn. repeat split; [lia|lia|constructor].
   - pose proof (over_lists a b c) as l0. pose proof (h_stars_ (psub_objects a b c)) as l1.
     pose proof (h_hom (psub_L1 a ++ [a] ++ psub_L2 a c) (psub_Z a b c)) as l2. pose proof (h_hom (psub_Phi a b c) a) as l3.
     split; [|split; [|constructor]].
-    + change (Nat.max (Nat.max (h_ctx bonus cap (stars (psub_objects a b c))) (h_ty bonus cap (psub_f_ty mm a b c))) (h_ty bonus cap (psub_g_ty mm a b c)) < bonus (mm (mm_psub a b c)) + 1).
+    + change (Nat.max (Nat.max (h_ctx bonus cap weight (stars (psub_objects a b c))) (h_ty bonus cap weight (psub_f_ty mm a b c))) (h_ty bonus cap weight (psub_g_ty mm a b c)) < bonus (mm (mm_psub a b c)) + S (weight (mm (mm_psub a b c)) d_nil 0 0)).
       unfold psub_f_ty, psub_g_ty. lia.
     + eapply Nat.le_lt_trans; [apply h_hom|]. cbn. lia.
 Qed.
@@ -106,25 +107,25 @@ Definition part_bonus (k : K) : nat := match k with
 Lemma part_unreserved k ix : own_name k = false -> term_rows K planar_part k ix = None.
 Proof. now destruct k. Qed.
 Lemma part_falls : forall defs b, (forall k, own_name k = true -> b k = part_bonus k) ->
-  forall k ix r, term_rows K planar_part k ix = Some r -> ok_all K (with_definitions planar_part defs) (given r) -> falls_at b 1 k ix r.
+  forall k ix r, term_rows K planar_part k ix = Some r -> ok_all K (with_definitions planar_part defs) (given r) -> falls_at b 1 no_weight k ix r.
 Proof.
   intros defs b own k ix r found all. destruct k as [c|m|?|?|?|?|?|?]; try discriminate found.
-  - assert (calm_ : forall G A, ok_ty K (with_definitions planar_part defs) G A -> calm b 1 A).
+  - assert (calm_ : forall G A, ok_ty K (with_definitions planar_part defs) G A -> calm b 1 no_weight A).
     { apply wide_calm. intros t l. destruct t as [i|D A s|k [] s]; try (cbn in l; lia). destruct k as [| m| | | | | |]; try (cbn in l; lia).
       destruct m as [n| |a' b' c']; try (cbn in l; lia). unfold low_list, rank. rewrite own by reflexivity. apply le_n. }
     assert (via : b (rule (via_name true)) = S (b (rule (via_name false)))) by now rewrite !own.
     assert (eqv_ : 2 <= b (rule (eqv_name false)) /\ b (rule (eqv_name true)) = S (b (rule (eqv_name false)))) by (rewrite !own by reflexivity; split; [apply le_n|reflexivity]).
-    exact (rule_falls rule b 1 (own (rule plain_name) eq_refl) via eqv_ _ _ _ (with_definitions planar_part defs) calm_ c ix r found all).
-  - apply (lists_fall multimap b 1); [intros n; now rewrite own|now rewrite own|intros a' b' c'; now rewrite own|exact found].
-  - apply (cones_fall multimap as_multimap rule cone_list b 1); [intros n; now rewrite own|now rewrite own|now rewrite own|intros b'; now rewrite own|apply le_n|exact found].
+    exact (rule_falls rule b 1 no_weight (own (rule plain_name) eq_refl) (fun _ _ _ _ => eq_refl) via eqv_ _ _ _ (with_definitions planar_part defs) calm_ c ix r found all).
+  - apply (lists_fall multimap b 1 no_weight); [intros n; now rewrite own|now rewrite own|reflexivity|intros a' b' c'; now rewrite own|exact found].
+  - apply (cones_fall multimap as_multimap rule cone_list b 1 no_weight); [intros n; now rewrite own|now rewrite own|now rewrite own|intros b'; now rewrite own|apply le_n|reflexivity..|exact found].
 Qed.
-Definition planar_list_dec := list_dec planar_part own_name part_bonus 1.
-Definition planar_dec := defined_dec planar_part part_bonus 1.
+Definition planar_list_dec := list_dec planar_part own_name part_bonus 1 no_weight.
+Definition planar_dec := defined_dec planar_part part_bonus 1 no_weight.
 Theorem planar_lists_decided es : planar_list_dec es = true <-> inhabited (ok_list planar_part own_name es).
-Proof. exact (list_dec_iff planar_part own_name part_bonus 1 (same_head_refl eq_name eq_refl_) part_falls es). Qed.
+Proof. exact (list_dec_iff planar_part own_name part_bonus 1 no_weight (same_head_refl eq_name eq_refl_) part_falls es). Qed.
 Theorem planar_typing_decided es : planar_list_dec es = true -> let D := with_definitions planar_part (registered planar_part es) in
   forall G t A, planar_dec es G t A = true <-> inhabited (ok_ctx K D G * ok_tm K D G t A).
-Proof. intros all. apply planar_lists_decided in all as [all]. exact (defined_dec_iff planar_part own_name part_bonus 1 (same_head_refl eq_name eq_refl_) part_falls es all). Qed.
+Proof. intros all. apply planar_lists_decided in all as [all]. exact (defined_dec_iff planar_part own_name part_bonus 1 no_weight (same_head_refl eq_name eq_refl_) part_falls es all). Qed.
 (* What is typed over a list in the part is typed over it in the kernel's table, and a list
    checked over the part is a list checked over the kernel. *)
 Lemma part_rows es k ix r : term_rows K (with_definitions planar_part (registered planar_part es)) k ix = Some r ->

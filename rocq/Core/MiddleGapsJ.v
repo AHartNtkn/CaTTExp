@@ -68,5 +68,5 @@ Fixpoint tw (n g k : nat) : list (Ty K) * Ty K := match k with
 Definition tower_at n g k := let '(l, A) := tw n g k in (cx (repeat star (S n) ++ l ++ [A]), A).
 Definition refl_tower n g k := let '(D, A) := tower_at n g k in ck D (refl_ (@rule nat) A (var (len D - 1))) (eqv A (var (len D - 1)) (var (len D - 1))).
 Lemma refl_towers : map (fun '(n, g, k) => refl_tower n g k)
-  [(2, 2, 1); (2, 2, 2); (2, 2, 3); (3, 2, 1); (3, 3, 1); (3, 2, 2); (3, 3, 2); (3, 3, 3); (4, 4, 2)] = repeat true 9.
+  [(2, 2, 1); (2, 2, 2); (2, 2, 3); (3, 2, 1); (3, 3, 1); (3, 2, 2); (3, 3, 2); (3, 3, 3); (4, 4, 2); (4, 4, 3)] = repeat true 10.
 Proof. vm_compute. reflexivity. Qed.

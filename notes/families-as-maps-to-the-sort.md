@@ -73,6 +73,8 @@ covers totals, and the third clause of the design goes. The size lemma for place
 
 *Is this only a change of words?* As mathematics, yes. ∫F is E, the object that F is notation for. As a definition of "small" it has one clause less, and it says why totals belong there: a family is one of the things that a signature can mention. An object El or U stands in no place of ∫(f ; El), because El is not mentioned as an object but as a family, with fibre El_{f(b)} at b.
 
+*Contravariant families.* A place may hold a family of either variance. This gives the totals of contravariant families too, which Kan extensions need (`universe-as-last-family.md` §8).
+
 *Check against U : U.* ∫El has the place U, by its base, so it is not small. ∀(X; El small) is not a signature of sheet §6, so U is refused as before.
 
 *Check against many parallel arrows.* A map E → I with small fibres that is not a family is not of the form (I ▸ ⋆), so ∫ does not apply.

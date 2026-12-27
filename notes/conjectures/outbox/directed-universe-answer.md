@@ -2,9 +2,13 @@
 
 Response to [the question](directed-universe.md), S139. Paper proposal for the inductive model. The results below distinguish consequences in the old calculus, a proposed extension, and arguments in the model. No change to the kernel is required to use the results with hypotheses.
 
-**For the current design review start with [first and last over a context extension](directed-universe-family-extensions.md).**
-For the finite rule see [which parameters must be bounded](directed-universe-family-places.md)
-and its [proof and tests](directed-universe-family-places-proof.md).
+**For the current design review start with [the proposed rule and its scope](directed-universe-family-current.md).**
+The [split construction](directed-universe-family-splitting.md)
+handles simultaneous operations with and without unique answers.
+See the [comparison interface](directed-universe-family-implementation.md)
+and the [closed table and relative canonicity proof](directed-universe-family-table.md).
+The [context extension proposal](directed-universe-family-extensions.md)
+explains the choice of parameters.
 The [common admissibility test](directed-universe-family-admissibility.md)
 and [arity formula](directed-universe-family-arity.md)
 treat ordinary and monic carriers together. See the

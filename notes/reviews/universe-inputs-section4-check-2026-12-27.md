@@ -49,4 +49,4 @@ So a W(E) with E moving along a directed cell is never concluded: its premises a
 ## Open items
 
 - I-1: a sentence in §4 of the inputs reading, by its author.
-- I-3: the probe rule of mixed problems. It is open, and it is listed for the coordinator to give to the thread that holds the split construction.
+- I-3: the probe rule of mixed problems. **Closed without work** (2026-12-27): nothing of ours uses it (`universe-proposals-family-files-2026-12-27.md` §4).

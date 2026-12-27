@@ -8,7 +8,7 @@
 2. **The lax universe exists too, as a structure and not as an object.** It is determined by U and determines U. Widening the objects of the theory once would not turn it into an object (§2).
 3. **All twelve tests hold for U,** on paper, T5 and T6 after repairs that are unread. This includes 0 ≠ 1 in the Cauchy reals (§3).
 4. **One can use a universe today without a new rule,** as a hypothesis in the context. A rule is needed only for a closed universe. It is a new assumption: in the full model it amounts to an inaccessible cardinal.
-5. **The notes contain many proposals for a rule, about a dozen outside the `family` files and more inside them.** §4 lists them with what is unattractive in each and what forced it. **None is a candidate for adoption.** They are used here as mathematics: theorems, obstacles and counterexamples. Our own design is `../universe-as-last-family.md`. *(Corrected: an earlier version spoke of two candidate rules and called one of them the baseline.)*
+5. **The notes contain many proposals for a rule, twelve outside the `family` files and twelve inside them.** §4 lists the first twelve with what is unattractive in each and what forced it. **None is a candidate for adoption.** They are used here as mathematics: theorems, obstacles and counterexamples. Our own design is `../universe-as-last-family.md`. *(Corrected: an earlier version spoke of two candidate rules and called one of them the baseline.)*
 
 The prompt itself was read separately, and its maths holds (`directed-universe-maths-check-2026-12-27.md`).
 
@@ -61,7 +61,7 @@ The derivations are in `directed-universe-tests.md`.
 
 ### 4.0 The list, without the `family` files
 
-The `directed-universe-family-*.md` files are listed by "Verify the repaired inner interchange proof" in a note of its own. Technically most of these hold. *Kept* is what survives without the rule.
+The proposals in the `directed-universe-family-*.md` files, twelve more, are listed in the same way in `universe-proposals-family-files-2026-12-27.md`. Technically most of these hold. *Kept* is what survives without the rule.
 
 | Proposal | What is unattractive | What forced it | Kept |
 |---|---|---|---|

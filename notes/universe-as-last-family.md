@@ -85,6 +85,8 @@ F ≡ F′ over B stands for an equivalence of the total objects over B. S may m
 
 **`universe-by-small-places.md`** (thread "Check whether finitely many operations suffice") was written at the same time. It reaches the same condition: if a small object stands at every place of a signature, the result is small. It explains by the sheaf model why "closed under formation" was needed only for a *least* universe. It keeps constants K and F, and its rule says that a family over a closed groupoid P has exactly one classifying map to K. It proves this equivalent to unique classification, so by the Proposition of §4 the rule here gives its rule. I read its Propositions 1 and 2, and they hold. What is added here is the form: U is a last structure like any other. So K, F, the object of codes and the groupoid P are not in the rule, and B may be directed. "Small" is also read off the expression, without a code at each place.
 
+The list of the proposals in the `family` files ends with the same lead (`reviews/universe-proposals-family-files-2026-12-27.md` §2.1): closure as a second conclusion of (form).
+
 **Two open rules for "Small".**
 
 `reviews/universe-rule-design-suggestions-2026-12-27.md` also came to a similar place: rules in open contexts, no parameter object, and the places of a signature read off as (form) reads them. It keeps a family F → K, makes Small(X) a proposition of the theory (X merely occurs in F), and has two rules, for formations and for totals.

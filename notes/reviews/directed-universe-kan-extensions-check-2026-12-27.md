@@ -14,6 +14,8 @@
 | E-4 | T5, free cocompletion | "Restriction is inverse by Yoneda and density, also on transformations" is one sentence for the main claim | K Theorem 6. Density is Yoneda and y_! ⊣ y* |
 | E-5 | T6, "presentable" | A reflective subobject of P(C) with no bound on the reflection. The theorem is true for it, but nothing says that such an L comes from small data | K §5: local objects for a small family of maps. The reflection is a first structure |
 
+**None of this depends on the researchers' rules.** The proofs use two closure properties of the classifier of any given family: homs of diagrams, and weighted colimits (K §7). The adjoint functor theorem uses only the first.
+
 ## 1. What I checked and found right
 
 - **The universal arrow argument.** With pseudo squares, the arrows over h : x → x′ are the fibre of the comparison at h followed by u′, so there is exactly one. This is the read theorem of `wanted-rows-derivations.md` §3.

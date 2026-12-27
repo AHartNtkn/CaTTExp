@@ -3,7 +3,7 @@
 For [S139](directed-universe.md). Replace the restricted composition
 line in the [previous design](directed-universe-family-decision.md).
 Here is the object example of the
-[context proposal](directed-universe-family-contexts.md).
+[context proposal](directed-universe-family-extensions.md).
 
     First X over (A : ⋆)
         X at the given seed

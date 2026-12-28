@@ -101,7 +101,7 @@ An arrow a : u → v of E is **cocartesian** if every arrow m out of u whose ima
 
 ### Descent
 
-**The rule** (sheet §§6, 7). *Families over the pieces of a glued base, with a map between them over the overlap, glue to a family over the base whose restrictions are the given ones.* This is the rule (lift) for first structures (§9.3): a glued base is a first structure, and the given families are a structure of its signature on ⋆. A family over B is written B → ⋆ there. Every case comes from two.
+**The rule** (sheet §§6, 7). *Families over the pieces of a glued base, with a map between them over the overlap, glue to a family over the base whose restrictions are the given ones.* This follows from first structures over ⋆ (§9.3). A glued base is a first structure μΔ. Declare the same entries again for a carrier X over ⋆, each over the given family. The result U′ has a family El, and it has the structure of Δ, so there is a map μΔ → U′. The glued family is El pulled back along it. Every case comes from two.
 - **≡.** The base is a pushout B ⊔_A C. Given are fibrations E_B over B and E_C over C, and an equivalence h over A between their restrictions.
 - **→.** The base is the cylinder A ⊗ ⟦D¹⟧. Given are fibrations E₀ and E₁ over A, and any map h : E₀ → E₁ over A.
 
@@ -204,7 +204,7 @@ A **structure** of Δ on A, or **model**, gives a value to each entry, with A fo
 ### The rule
 
 - **(form)** gives the object and its structure υ. For a first signature it is written μΔ, with structure η, and it is called the **initial model**. For a last one it is ∀Δ, with structure π.
-- **(lift)** gives, for a structure σ on A, a morphism [σ]: from υ to σ, or from σ to υ. It is written rec_σ and Λσ in the two cases. If all sources of a first signature are over Γ, then A may be ⋆: each operation gets a family and each cell a map of families, and [σ] is a family over μΔ. This is descent (§9.2).
+- **(lift)** gives, for a structure σ on A, a morphism [σ]: from υ to σ, or from σ to υ. It is written rec_σ and Λσ in the two cases. If all sources of a first signature are over Γ, there is also a [σ] for a structure σ on ⋆, that is, a family for each operation and a map of families for each cell. It is a family over μΔ, and it is derived (§9.2, descent).
 - **(unit)** says: *to give a cell for every morphism between a structure τ and υ, give it for the lift.* So let C be a type that depends on a morphism h, from υ to τ or from τ to υ. From p : C[[τ]] one gets p⦃h⦄ : C, for all h.
 - **(unit-β)** says that p⦃[τ]⦄ ≡ p.
 - **(nat)** says: *to give a cell for every morphism h out of σ, give it for the identity of σ.* So let C be a type that depends on a structure τ and a morphism h : σ → τ. From p : C[σ, 1_σ] one gets p⟨h⟩ : C, for all τ and h.

@@ -146,7 +146,7 @@ At ≡ the same, with (universal) at ≡ (`universality-from-last-structures.md`
 
 ### 7a. The clause at ⋆ is derived from carriers over ⋆
 
-*Found by "Encode the universe rules in Rocq", 2026-12-28. Not read yet, so the sheet still has the clause.*
+*Found by "Encode the universe rules in Rocq", 2026-12-28. **Read, holds** (`reviews/lift-into-the-sort-derived-check-2026-12-28.md`). The clause is off the sheet.*
 
 > **Proposition.** (lift) with ⋆ for A follows from first structures with a carrier over ⋆. So ⋆ is needed in one place only: as a base.
 
@@ -157,7 +157,9 @@ At ≡ the same, with (universal) at ≡ (`universality-from-last-structures.md`
 1. *Δ′ is legal.* Every value σ_d is a family over Γ, so it is a leaf. Every σ_r is a cell of families in the gap of the side, since that is what a structure on ⋆ is. The value w_u of a term u is computed as for a structure on ⋆.
 2. Let (U′, El′, d′, o′, …) be its first structure. Without El′ and the o′ it is a structure of Δ. So (lift) at the object U′ gives u : μΔ → U′ with cells υ_d ; u ≡ d′, and υ_r ▹ u ≡ r′, moved along them.
 3. Put [σ] := u ; El′. Then υ_d ; [σ] ≡ d′ ; El′ ≡ σ_d, by o′.
-4. Transport of u ; El′ along υ_r is transport of El′ along υ_r ▹ u (base change, §2). That is transport along r′, and so σ_r, by o′. ∎
+4. Transport of u ; El′ along υ_r is transport of El′ along υ_r ▹ u (base change, §2). That is transport along r′, and so σ_r, by o′. For a cell of dimension 2 or more this goes by induction on the dimension, and "moved along" means along the images under ▹ El′ of the cells for the lower entries. ∎
+
+*Uniqueness.* Let F be a family over μΔ with the cells of a morphism to σ. Then (μΔ, F) is a structure of Δ′. So there is v : U′ → μΔ with v ; F ≡ El′, and u ; v ≡ 1 by (unit) at μΔ. So F ≡ u ; El′ = [σ], also at every entry. This is all that (effective) and §11 of the sheet use. (unit) at ⋆ for an arbitrary type C is not claimed: it would need one more lemma, and nothing uses it (U-1 of the reading).
 
 *Is descent used in forming Δ′?* No. Its values are leaves, so no core occurs, and nothing about Core(Z) being a groupoid is needed. (form), the generators, (lift) at objects, pullback and transport do not use descent. In the model, that Δ′ has a first structure is as strong as descent, so the strength has moved and is not gone. The two cases ≡ and → are still independent of each other: they are now two kinds of signatures over ⋆.
 

@@ -125,6 +125,8 @@ Bases of this form are derived from the base ⋆ (`reviews/structures-over-the-s
 
 *The base ⋆ used directly gives the wrong object.* Take Δ := Img(F), and let F vary along r → u by a map F_r → F_u that is not invertible. The arrows a → b at r have to be pairs of maps F_r(a) → F_r(b) and F_u(a) → F_u(b) with a square. The plain first structure on F_r has only the first of the two. The derived one first collects the objects F_r(k) in a full part T of ⋆, and then takes the full image over the triples. It has the pairs.
 
+*Families of first structures.* A value w may be a first structure over a core S and over ⋆, as for `next`. That it is computed fibrewise, also in the diagrams of the syntax, is `first-structures-restrict-over-groupoids.md`. It is derived from the rules, so it needs no row.
+
 *Constant data.* The apex over constant parameters is the constant one, by lifts in both directions and (unit). Theorem R's clause for projections needs this on the syntactic side.
 
 *One condition.* The recursion of `naturality-from-bodies.md` translates its own output and counts nested signatures. The derivation of the list adds the structure T, so it raises the depth. So a first structure over a list has to be a *named* derived former there. It is not unfolded, and it has its own clause, which exists since lists are closed under diagrams.

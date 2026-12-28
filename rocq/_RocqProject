@@ -349,6 +349,7 @@ Core/UnbiasedExamples.v
 Core/KernelPlanarExamples.v
 Core/GapDefect.v
 Core/PlanarSubstValue.v
+Core/PlanarWhiskerExamples.v
 Core/Relabel.v
 Core/RenameHeads.v
 Core/RelabelTyping.v

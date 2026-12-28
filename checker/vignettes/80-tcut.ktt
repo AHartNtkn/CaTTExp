@@ -1,0 +1,27 @@
+-- Vignette 80. 2-cells out of a free object on a multimap (item 4, slice 2, step 2a)
+-- T := First{ (X : *) (m : (W⃗ |> X)) } is the free object on a multimap.
+-- Its own rules give maps out of T ((lift)) and cells of type ≡ between
+-- them ((unit)). A directed 2-cell [T; Z, b] → [T; Z, c] from a cell
+-- s : b → c in the last gap is derived as sheet §6's "structures in
+-- multimaps" says: curry, lift, evaluate. A := [b, c, s] by (arrow) at
+-- j = 0 over the list apex, g := [T; Z/I, cutc(r; A)], M := evr ∘ (g, 1_I),
+-- and tcut(s) := mv(M ∘ (1, i), κ₀, κ₁) with κ_ε : M ∘ (1, x_ε) ≡ [T; Z, b or c]
+-- by T's (unit). No label is read. Λ on cells into a cone with arrows uses
+-- it for the cones' arrow components.
+import "prelude.ktt"
+
+let T (U V : *) := First{ (X : *) (m : (U, V |> X)) }
+let T1 (U : *) := First{ (X : *) (m : U -> X) }
+check "a 2-cell out of T" (U V Z : *) (b c : (U, V |> Z)) (s : b -> c)
+  : liftS(T(U, V); Z, b; X) -> liftS(T(U, V); Z, c; X) := tcut(s)
+check "one input" (U Z : *) (b c : U -> Z) (s : b -> c)
+  : liftS(T1(U); Z, b; X) -> liftS(T1(U); Z, c; X) := tcut(s)
+check "three inputs" (U V Y Z : *) (b c : (U, V, Y |> Z)) (s : b -> c)
+  : liftS(First{ (X : *) (m : (U, V, Y |> X)) }; Z, b; X) -> liftS(First{ (X : *) (m : (U, V, Y |> X)) }; Z, c; X) := tcut(s)
+-- controls
+fail "the direction is the cell's" (U V Z : *) (b c : (U, V |> Z)) (s : b -> c)
+  : liftS(T(U, V); Z, c; X) -> liftS(T(U, V); Z, b; X) := tcut(s)
+fail "a cell of type ≡ is not a directed cell" (U V Z : *) (b c : (U, V |> Z)) (s : b == c)
+  : liftS(T(U, V); Z, b; X) -> liftS(T(U, V); Z, c; X) := tcut(s)
+fail "a cell in an earlier gap" (U V Z : *) (b c : (U, V |> Z)) (s : b ->[1] c)
+  : liftS(T(U, V); Z, b; X) -> liftS(T(U, V); Z, c; X) := tcut(s)

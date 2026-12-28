@@ -1028,4 +1028,163 @@ impl Checker {
         let (_, p, q) = self.arr_parts(mt, "ru2")?;
         self.coh_at(hd, vec![p, q, x, y, w])
     }
+
+    // ---- slice 2, step 2: 2-cells out of T := First{ (X : *) (m : (W⃗ ▸ X)) }
+
+    /// T := First{ (X : *) (m : (W⃗ ▸ X)) }, its carrier and υ_m
+    pub(crate) fn ac_tsig(&mut self, ws: &[TmId]) -> R<(BrepId, TmId, TmId)> {
+        let star = self.st.star;
+        let xv = self.st.fresh_var("X", star, Marks::default());
+        let xt = self.st.var(xv);
+        let mty = self.st.multi(ws.to_vec(), xt);
+        let es = vec![Entry { ty: star, marks: Marks::default() }, Entry { ty: self.st.close_ty(mty, &[xv]), marks: Marks::default() }];
+        let tb = self.st.breps.intern(Brep::Sig(false, es));
+        self.st.brep_names.entry(tb).or_insert(vec!["X".into(), "m".into()]);
+        self.check_brep(tb)?;
+        self.sig_table(tb)?;
+        let tcar = self.st.tm(Tm::Sg(SgK::Car(0), tb, vec![]));
+        let um = self.st.tm(Tm::Sg(SgK::Up(1), tb, vec![]));
+        Ok((tb, tcar, um))
+    }
+
+    /// Cut(s) : [T; Z, b] → [T; Z, c] for s : b → c between multimaps
+    /// (W⃗ ▸ Z), through the residual Z/I: A := [b, c, s] by (arrow),
+    /// g := [T; Z/I, cutc(r; A)], M := evr ∘ (g, 1_I), and Cut(s) :=
+    /// mv(M[i], κ₀, κ₁) with κ_ε : M[x_ε] ≡ [T; Z, b or c] by T's (unit).
+    /// Returns Cut(s), M and the κ's.
+    pub(crate) fn ac_cut(&mut self, tb: BrepId, s: TmId) -> R<(TmId, TmId, TmId, TmId)> {
+        let st = self.infer(s)?;
+        let (mty, b, c) = self.cell_parts(st, "Cut")?;
+        let (ws, z) = self.op_parts(mty).ok_or("Cut: a cell between multimaps")?;
+        if self.cell_gap(st)? as usize != ws.len() {
+            return Err("tcut: the cell must be in the last gap (a 2-cell out of T is a cell after the last input)".into());
+        }
+        let bi = self.interval()?;
+        let icar = self.st.tm(Tm::Sg(SgK::Car(0), bi, vec![]));
+        let x0 = self.st.tm(Tm::Sg(SgK::Up(1), bi, vec![]));
+        let x1 = self.st.tm(Tm::Sg(SgK::Up(2), bi, vec![]));
+        let ii = self.st.tm(Tm::Sg(SgK::Up(3), bi, vec![]));
+        let a = self.st.tm(Tm::Sg(SgK::ArrL, bi, vec![b, c, s]));
+        self.infer(a)?;
+        let rz = self.st.tm(Tm::MM(Mm::RRes, vec![z, icar]));
+        let mp = self.st.tm(Tm::MM(Mm::CutC(Row::R), vec![a]));
+        self.infer(mp)?;
+        let g = self.st.tm(Tm::Sg(SgK::Lift(0), tb, vec![rz, mp]));
+        self.infer(g)?;
+        let evr = self.st.tm(Tm::MM(Mm::EvR, vec![icar, z]));
+        let ii_d = self.id(icar)?;
+        let m = self.mcomp_canon(vec![evr, g, ii_d])?;
+        self.infer(m)?;
+        let tcar = self.st.tm(Tm::Sg(SgK::Car(0), tb, vec![]));
+        let it = self.id(tcar)?;
+        let mut kap = vec![];
+        for (xe, end, kk) in [(x0, b, SgK::ArrK0), (x1, c, SgK::ArrK1)] {
+            let h0 = self.mcomp_canon(vec![m, it, xe])?;
+            self.infer(h0)?;
+            let ke = self.st.tm(Tm::Sg(kk, bi, vec![b, c, s]));
+            self.infer(ke)?;
+            let rc = self.st.tm(Tm::Res(ResK::Cell(Row::R), vec![a]));
+            self.infer(rc)?;
+            let u = self.ac_tunit(tb, z, end, h0, g, mp, rc, ke, evr, xe)?; // [T; Z, end] ≡ h0
+            kap.push(self.esym1(u)?);
+        }
+        let mi = self.mcomp_canon(vec![m, it, ii])?;
+        self.infer(mi)?;
+        let cut = self.mv(mi, kap[0], kap[1])?;
+        self.infer(cut)?;
+        Ok((cut, m, kap[0], kap[1]))
+    }
+
+    /// [T; Z, e] ≡ h0 for h0 := (evr ∘ (g, 1)) ∘ (1, x_ε), by (unit) at
+    /// C := ([τ] ≡ k_X) with the morphism (h0, det_m ; H) and H the head
+    /// ((e′ ∘ (g, 1)) ∘ (1, z)) ∘ u ≡ b over gb : g ∘ u ≡ m′,
+    /// rc : e′ ∘ (m′, 1) ≡ A and ke : A ∘ (1⃗, z) ≡ b
+    #[allow(clippy::too_many_arguments)]
+    fn ac_tunit(&mut self, tb: BrepId, z: TmId, e: TmId, h0: TmId, g: TmId, mp: TmId, rc: TmId, ke: TmId, ev: TmId, xe: TmId) -> R<TmId> {
+        let ups = self.sig_upsilon(tb)?;
+        let tau = vec![z, e];
+        // g ∘ υ_m ≡ m′ (lift at m)
+        let sgj = {
+            let t = self.infer(g)?;
+            let (_, _, rz) = self.arr_parts(t, "Cut")?;
+            vec![rz, mp]
+        };
+        let gb = {
+            let d = self.cone_det_at(tb, &ups, &sgj, &[g], 1, true)?;
+            let ds = self.esym1(d)?;
+            let l1 = self.st.tm(Tm::Sg(SgK::Lift(1), tb, sgj.clone()));
+            self.infer(l1)?;
+            self.etr_any(ds, l1)?
+        };
+        let ut = self.infer(ups[1])?;
+        let (ws, t0) = self.op_parts(ut).ok_or("internal: Cut, υ_m")?;
+        let n = ws.len();
+        let hd = self.cone_gen_head(&format!("ac_tunit_{}", n), &mut |ck, gn| {
+            let star = ck.st.star;
+            let v: Vec<TmId> = (0..n).map(|i| gn.v(ck, &format!("V{}", i), star)).collect();
+            let j = gn.v(ck, "J", star);
+            let zz = gn.v(ck, "Z", star);
+            let t0 = gn.v(ck, "T0", star);
+            let r = gn.v(ck, "R", star);
+            let ut = ck.st.multi(v.clone(), t0);
+            let u = gn.v(ck, "u", ut);
+            let gt = ck.st.arr(star, t0, r);
+            let g = gn.v(ck, "g", gt);
+            let et = ck.st.multi(vec![r, j], zz);
+            let e = gn.v(ck, "e", et);
+            let mpt = ck.st.multi(v.clone(), r);
+            let mp = gn.v(ck, "mp", mpt);
+            let gu = ck.mcomp_canon(vec![g, u])?;
+            let gbt = ck.st.ty(Ty::Eqv(mpt, gu, mp));
+            gn.v(ck, "gb", gbt);
+            let at = ck.st.multi([v.clone(), vec![j]].concat(), zz);
+            let a = gn.v(ck, "A", at);
+            let ij = ck.id(j)?;
+            let emp = ck.mcomp_canon(vec![e, mp, ij])?;
+            let rct = ck.st.ty(Ty::Eqv(at, emp, a));
+            gn.v(ck, "rc", rct);
+            let pt = ck.st.multi(vec![], j);
+            let zp = gn.v(ck, "z", pt);
+            let bt = ck.st.multi(v.clone(), zz);
+            let b = gn.v(ck, "b", bt);
+            let iv: Vec<TmId> = v.iter().map(|x| ck.id(*x)).collect::<R<Vec<_>>>()?;
+            let az = ck.mcomp_canon([vec![a], iv.clone(), vec![zp]].concat())?;
+            let ket = ck.st.ty(Ty::Eqv(bt, az, b));
+            gn.v(ck, "ke", ket);
+            let eg = ck.mcomp_canon(vec![e, g, ij])?;
+            let it0 = ck.id(t0)?;
+            let egz = ck.mcomp_canon(vec![eg, it0, zp])?;
+            let lhs = ck.mcomp_canon(vec![egz, u])?;
+            Ok(ck.st.ty(Ty::Eqv(bt, lhs, b)))
+        })?;
+        let icar = { let t = self.infer(xe)?; let (_, o) = self.op_parts(t).ok_or("internal")?; o };
+        let gt = self.infer(g)?;
+        let (_, _, r) = self.arr_parts(gt, "Cut")?;
+        let a = self.eq_rhs_of(rc)?;
+        let hh = self.coh_at(hd, [ws.clone(), vec![icar, z, t0, r, ups[1], g, ev, mp, gb, a, rc, xe, e, ke]].concat())?;
+        // the morphism υ → τ: (h0, det_m(h) ; H)
+        let mut k = vec![h0];
+        let d = self.cone_det_at(tb, &ups, &tau, &k, 1, true)?;
+        k.push(self.etr_any(d, hh)?);
+        // (unit) at C := ([τ] ≡ k_X)
+        let mut hv: Vec<VarId> = vec![];
+        let mut ht: Vec<TmId> = vec![];
+        for q in 0..2 {
+            let ty = self.sig_mor_ty(tb, &ups, &tau, &ht, q)?;
+            let vv = self.st.fresh_var(&format!("h{}", q), ty, Marks::default());
+            hv.push(vv);
+            ht.push(self.st.var(vv));
+        }
+        let lift = self.st.tm(Tm::Sg(SgK::Lift(0), tb, tau.clone()));
+        let lt = self.infer(lift)?;
+        let body = self.st.ty(Ty::Eqv(lt, lift, ht[0]));
+        let cc = self.st.close_ty(body, &hv);
+        let p = self.refl_any(lift)?;
+        let mut args = tau.clone();
+        args.extend(k);
+        args.push(p);
+        let u = self.st.tm(Tm::Sg(SgK::Unit(cc), tb, args));
+        self.infer(u)?;
+        Ok(u)
+    }
 }

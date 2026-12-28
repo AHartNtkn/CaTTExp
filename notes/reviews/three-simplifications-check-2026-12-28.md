@@ -113,3 +113,21 @@ It holds. `what-could-still-go.md` §3a (read) derives n ≥ 3 from 2 and n = 1 
 | W-3: (coh!) in place of the displayed w; measure the cheap test on the vignettes; the complexity of uniqueness | same |
 | W-4, W-5: sentences to write in | same |
 | W-6: reread the sheet where the term of (coh′) is named | same, with the sheet text |
+
+## Update, 2026-12-28: second look at the repaired note (PR 4228)
+
+The note now takes (coh!) in place of a displayed w, and adds Lemmas 1 and 2, Proposition 1 over ⊢ct, Proposition 2 for trees, the decision steps with measurements, and the text for the sheet. **All of it holds.** Two sentences should be added.
+
+- **Lemma 1 holds.** The crucial step is "c not in Θ_S implies y not in Θ_S". It is right: κ(c) = refl_{κ(y)}, and its type, mention the same variables as κ(y) and its type. A cell c of Θ_S that the full run removes as the y of a higher cell c′ is also handled, since then c′ is in Θ_S by the same step. The variables left in Θ_S are exactly those of S.
+- **Lemma 2 holds.** The new case uses that τ(c), being a term of type ≡ over a context without cells of type ≡, is a coherence of the coherence case, so Var-full over its Φ₀. *Add that reason in one clause.* The recursion on ρ is on smaller terms.
+- **Proposition 1 holds.**
+  - EL is today's coherence case over Θ_S ⊢ct S, with Var read over S.
+  - KC is Theorem B, whose whiskering heads by |c| are operation-case heads over ⊢ct contexts that contract to disks.
+  - ε comes from KC one variable at a time, as stated.
+  
+  This closes W-1.
+- **Proposition 2 holds,** including level 0 with an object input contracted. Let c : X ≡ X′ be contracted. Moving s : (…, X, … ▸ Z) to the type with X′ needs a map X′ → X in that input, so it uses |c⁻¹|, or |c| when the type goes the other way. c⁻¹ is the coherence of type X′ ≡ X over (X, X′, c), whose contraction is a point. Plugging it in is an operation-case head over a tree with two vertices. *Say which of |c| and |c⁻¹| is used at an input and which after the output.* The summands by fixed 0-cells are right, and parallel terms lie in one summand. This closes W-2.
+- **§1.5** is right, including the 3,693 questions that the quick steps settle. The faster step 3 is marked unproved and nothing depends on it.
+- **§4, the sheet text and the reread for W-6,** is consistent with the sheet. The contraction text drops the old clause "unless it is itself an entry of C that has not been contracted yet". That is right now that C is all the entries of type ≡, contracted from the highest dimension. Theorem R and canonicity for (coh!) and (con) remain to be read, as §5 of the note says.
+
+**Left:** the two sentences above, and §5 of the note. Owner: "Consider three simplifications to the checker's rules".

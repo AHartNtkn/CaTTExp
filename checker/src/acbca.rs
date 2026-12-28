@@ -1200,6 +1200,14 @@ impl Checker {
                     let jy = self.st.tm(Tm::Sg(SgK::Unit(cj), b, a));
                     let (raw, l2) = self.etr_parts(lk0)?;
                     eprintln!("KA: KF's Lk term is RW's J_y ; L2: {} (L2 = {})", raw == jy, self.abc_hname(l2).unwrap_or_default());
+                    let c0 = self.ac_c0(b, &sg1)?;
+                    let lifts0 = self.st.tm(Tm::Sg(SgK::Lift(0), b, sg1.clone()));
+                    let rl = self.refl_any(lifts0)?;
+                    let mut ua = sg1.clone(); ua.extend(hm.iter().copied()); ua.push(rl);
+                    let uh = self.st.tm(Tm::Sg(SgK::Unit(c0), b, ua));
+                    let (_, uns) = self.etr_parts(lp.ends[0].3)?;
+                    let un = self.esym_arg_pub(uns)?;
+                    eprintln!("KA: Λ's un is RW's U(h⃗₀): {}", un == uh);
                 }
                 match self.rt_l1ac(za, uns, pig) {
                     Ok(x) => {

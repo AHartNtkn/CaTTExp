@@ -215,7 +215,7 @@ Proof.
 Qed.
 Lemma side_value (G0 : Ctx K) (B : Ty K) (t u : Tm K) q : pure_ctx G0 = true -> is_pasting G0 = true -> side G0 (eqv B t u) = true -> B <> star -> top_ (Old.coh (read_ctx G0) (read_ty (eqv B t u)) q) = [].
 Proof.
-  intros pc ps h other_. pose proof (pasting_deep G0 pc ps) as dc.
+  clear. intros pc ps h other_. pose proof (pasting_deep G0 pc ps) as dc.
   destruct (read_plain (K := K)) as [_ [_ [cx _]]]. unfold side in h. apply andb_true_iff in h as [gaps h]. unfold side_cells in h. cbn [read_ty]. rewrite GrayDual.top_coh, equal_empty; [reflexivity| | |exact h].
   - rewrite (cx _ dc). apply PastingCheck.check_pasting_sound in ps; [exact ps|intros []].
   - destruct B as [|C a b [|g]|C a b]; [congruence|now intros ?|discriminate gaps|now intros ?].

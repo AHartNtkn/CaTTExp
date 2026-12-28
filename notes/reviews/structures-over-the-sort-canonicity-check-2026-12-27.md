@@ -102,7 +102,7 @@ Y′  :=  ∀( W;  y : W → Y,  a : W → T,  e : a ; El ≡ y ; F )
 - *N §5 goes through with the smaller rule.* The apex X_r is built by 1 to 4 over the X_u. For a structure (A_j) one takes the unique morphisms at the u, pulls A_r back along them to B, and applies the Proposition.
 - *The base (k : B; W : ⋆) of E-2 is derivable too:* it is the case D := ⊤. So are families of universes.
 - *The base ⋆ is needed as a primitive only for signatures that are full in ⋆.* For any other Δ over ⋆, such as Ty, the case B := ⊤, D := ⊤ gives X as an ordinary structure over the object T.
-- *No strength is added.* The values of T are those of Δ, so its depth is the same.
+- *The scheme gets no stronger.* The values and the parameters of T are those of Δ, so T has the same depth, and SR's Theorem 3 (a) gives both from the same d-good cardinal. The hypothesis (H) stays the same. *For a single Δ that is not full* the detour can ask for more than Δ itself: T is closed under the values at all maps El_a → P(T), and not only at those that come from codes. Where SR shows that such a Δ needs nothing beyond ZFC by its Theorem 2, T does not need more either, since P(T) commutes with filtered unions as X does, when no El_a → X occurs.
 
 **What speaks for the list all the same.** Two things, so this is a choice for the design:
 1. *Length.* The list is a line in the grammar, and the detour is a construction.
@@ -116,6 +116,6 @@ By standard 14 I would keep the list off the sheet and name the derived former: 
 
 | Item | Owner |
 |---|---|
-| S-1 to S-4, and the sentence on constant parameters, written into N | "Design a universe of ω-categories" |
-| List on the sheet, or derived (§5) | "Design a universe of ω-categories" |
-| A reading of the Proposition of §5, which is new and mine | "Check kernel derivations and decidability" (asked) |
+| S-1 to S-4, and the sentence on constant parameters, written into N | **done** for S-1 to S-4, by "Design a universe of ω-categories" |
+| List on the sheet, or derived (§5) | **decided:** derived |
+| A reading of the Proposition of §5 | **done**, it holds (`list-base-derivation-check-2026-12-28.md`) |

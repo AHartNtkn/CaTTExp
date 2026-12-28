@@ -369,13 +369,6 @@ impl Checker {
         self.coh_at(h, args)
     }
 
-    /// Ak, (arrow)'s analogue of slice 0's Lk at j = 0 (I in the last
-    /// slot): for U := arr_uniq0(p, q, r; c, k₀, k₁, kᵢ) : [p, q, r] ≡ c,
-    /// etr((U ▹ x₀)⁻¹, κ₀[p, q, r]) ≡ k₀, by (unit) at the type of that ≡
-    /// with (unit-β) and L1z at the lift
-    pub(crate) fn arr_ak(&mut self, p: TmId, q: TmId, r: TmId, c: TmId, k0: TmId, k1: TmId, ki: TmId) -> R<TmId> {
-        self.arr_ak_at(p, q, r, c, k0, k1, ki, 0)
-    }
 
     /// Ak at the end ε: etr((U ▹ x_ε)⁻¹, κ_ε[p, q, r]) ≡ k_ε
     #[allow(clippy::too_many_arguments)]

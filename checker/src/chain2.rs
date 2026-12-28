@@ -91,10 +91,4 @@ impl Checker {
         Ok((self.mf_chain(steps)?, out))
     }
 
-    fn is_trivial_group(&mut self, s: TmId) -> bool {
-        match self.infer(s) {
-            Ok(t) => matches!(self.st.tyd(t).clone(), Ty::Eqv(_, l, r) if l == r),
-            Err(_) => false,
-        }
-    }
 }

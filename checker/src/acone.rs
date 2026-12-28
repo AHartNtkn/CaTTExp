@@ -727,11 +727,6 @@ impl Checker {
         ck.st.arr(s, p, q)
     }
 
-    fn acu_pq(&mut self, x: TmId) -> R<(TmId, TmId)> {
-        let t = self.infer(x)?;
-        let (_, p, q) = self.arr_parts(t, "a 1-cell")?;
-        Ok((p, q))
-    }
 
     /// C1 : f ≡ (f ; |l|) ; |l⁻¹| for f : x → y, l : y ≡ z
     fn acu_c1(&mut self, f: TmId, l: TmId) -> R<TmId> {

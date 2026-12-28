@@ -108,6 +108,13 @@ Theorem kernel_via_image co ix r : via_low ix -> coh_rows rule same (via_name co
 Proof.
   intros lD found hb. exact (via_image_w rule T kernel_name_refl kernel_sides kernel_shapes kernel_name_of kernel_name_of_cell terms solid_terms true kernel_reads kernel_writes kernel_row_parts co ix r (or_introl lD) found hb).
 Qed.
+(* (con): D reads refl at the type B of y, so B is in the first and last gaps; the type C
+   may be in any gap. The image of (con-β) is it turned round, and that needs refl at C. *)
+Theorem kernel_con_image co ix r : con_low ix -> coh_rows rule same (con_name co) ix = Some r -> ok_all H T (given r) -> ok_all H T (map (map_premise dual) (given r)) ->
+  (co = true -> forall A p a, map_ty dual (result r) = eqv A p a -> ok_tm H T (map_ctx dual (arity r)) a A -> ok_tm H T (map_ctx dual (arity r)) (refl_ rule A a) (eqv A a a)) ->
+  (dual_image rule T kernel_name_of terms (rule (con_name co)) ix (map_data dual ix) = Some (len (arity r), con_dual rule T co (map_data dual ix))) *
+  ok_tm H T (map_ctx dual (arity r)) (con_dual rule T co (map_data dual ix)) (map_ty dual (result r)).
+Proof. exact (con_image_w rule T kernel_name_refl kernel_sides kernel_name_of kernel_name_of_cell terms kernel_writes co ix r). Qed.
 Theorem kernel_eqv_image co G r : coh_rows rule same (eqv_name co) (d_ty G d_nil) = Some r -> ok_all H T (given r) -> ok_all H T (map (map_premise dual) (given r)) ->
   (dual_image rule T kernel_name_of terms (rule (eqv_name co)) (d_ty G d_nil) (map_data dual (d_ty G d_nil)) = Some (len (arity r), swapped rule T kernel_name_of terms G co)) *
   ok_tm H T (map_ctx dual (arity r)) (swapped rule T kernel_name_of terms G co) (map_ty dual (result r)).

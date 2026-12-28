@@ -22,7 +22,7 @@ Context {K : Type} (st : st_name -> K) (mm : mm_name -> K) (cell : coh_name -> K
 Context (bonus : K -> nat) (cap : nat) (weight : K -> Data K -> nat -> nat -> nat).
 Hypothesis some_cap : 1 <= cap.
 Hypothesis plain_low : bonus (cell plain_name) = 0.
-Hypothesis via_flat : bonus (cell (via_name false)) = 0.
+Hypothesis con_flat : bonus (cell (con_name false)) = 0.
 Hypothesis light : forall c ix a b, weight (cell c) ix a b = 0.
 Hypothesis flat : forall n, bonus (mm (mm_list n)) = 0.
 Hypothesis flat_nil : bonus (mm mm_nil) = 0.
@@ -38,14 +38,14 @@ Local Notation below n := (Forall (fun t => tm t <= n)).
 Local Notation low := (low_list bonus cap weight).
 
 (* Bounds of Core/StructuresDecidable.v, at these heads *)
-Let sub_fold := sub_fold cell bonus cap weight plain_low via_flat.
-Let cx_low := cx_low cell bonus cap weight plain_low via_flat.
-Let cx_dims := cx_dims cell bonus plain_low via_flat.
-Let in_pairs {X} := @in_pairs K cell bonus plain_low via_flat X.
-Let pairs_len {X} := @pairs_len K cell bonus plain_low via_flat X.
-Let cx_len := cx_len cell bonus plain_low via_flat.
+Let sub_fold := sub_fold cell bonus cap weight plain_low con_flat.
+Let cx_low := cx_low cell bonus cap weight plain_low con_flat.
+Let cx_dims := cx_dims cell bonus plain_low con_flat.
+Let in_pairs {X} := @in_pairs K cell bonus plain_low con_flat X.
+Let pairs_len {X} := @pairs_len K cell bonus plain_low con_flat X.
+Let cx_len := cx_len cell bonus plain_low con_flat.
 Let below_vars := below_vars bonus cap weight. Let below_app := below_app bonus cap weight. Let below_nth := below_nth bonus cap weight.
-Let subst_ty_low := subst_ty_low cell bonus cap weight plain_low via_flat.
+Let subst_ty_low := subst_ty_low cell bonus cap weight plain_low con_flat.
 
 Lemma arrg_h A t u g : ty (arrg A t u g) = Nat.max (ty A) (Nat.max (tm t) (tm u)). Proof. reflexivity. Qed.
 Lemma eqv_h A t u : ty (eqv A t u) = Nat.max (ty A) (Nat.max (tm t) (tm u)). Proof. reflexivity. Qed.
@@ -118,7 +118,7 @@ Qed.
 Lemma disk_low k kind j : (kind = s_form /\ j = 0 \/ kind = s_gen /\ j <= 2 * k + 1) -> tm (former (st (mk_st kind true 0 j)) (d_ctx (disk_sig mm k) [] d_nil) sub_empty) <= disk_bound cap k.
 Proof.
   intros c. rewrite former_h. destruct (disk_sig_low k) as (a & b & l).
-  rewrite (head_rank st cell bonus cap weight plain_low via_flat st_bon st_wei) by (destruct c as [[-> _]|[-> _]]; reflexivity). unfold top. rewrite d_ctx_h. change (su sub_empty) with 0. change (h_data bonus cap weight d_nil) with 0. cbn [spread tallest].
+  rewrite (head_rank st cell bonus cap weight plain_low con_flat st_bon st_wei) by (destruct c as [[-> _]|[-> _]]; reflexivity). unfold top. rewrite d_ctx_h. change (su sub_empty) with 0. change (h_data bonus cap weight d_nil) with 0. cbn [spread tallest].
   unfold disk_bound. destruct c as [[-> ->]|[-> lt]]; cbn [st_position s_kind s_i]; lia.
 Qed.
 Lemma disk_h k : tm (disk st mm k) <= disk_bound cap k. Proof. apply disk_low. auto. Qed.

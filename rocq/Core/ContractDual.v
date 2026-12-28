@@ -71,12 +71,22 @@ Definition eqv_dual (co : bool) (G0 G : Ty K) : Tm K :=
   if co then turn_cell (arr G x y) (arrow_of G x y (eqv_of cell G args)) (v 2) (eqv_arrow cell G args)
   else eqv_of cell G args.
 
+(* (con): D turns c round, and the rule has both directions of c, so the image of con is
+   con at the image of its index. The image of (con-β) is it turned round. *)
+Definition con_dual (co : bool) (ix : Data K) : Tm K := match ix with
+  | d_ctx D' [] (d_ty C' d_nil) => match contractible same D' with
+      | Some (G', B', u') => let n := len G' in let C0 := subst_ty C' (start cell G' B' u') in
+          if co then turn_at cell (extend G' C0) C0 (con cell false D' C' (sub_extend (start cell G' B' u') (var n))) (var n) (con cell true D' C' (ids (S n)))
+          else con cell false D' C' (ids (S (len D')))
+      | None => junk end
+  | _ => junk end.
 Definition dual_image (k : K) (ix0 ix : Data K) : option (nat * Tm K) := match name_of k with
   | None => terms k ix0 ix
   | Some plain_name => Some (len (arity_of ix), plain_dual ix0 ix)
   | Some (via_name false) => Some (len (arity_of ix), via_dual false ix0 ix)
   | Some (via_name true) => match ix with d_ctx _ _ (d_ty _ (d_ctx G _ _)) => Some (len G, via_dual true ix0 ix) | _ => None end
-  | Some (eqv_name co) => match ix0, ix with d_ty G0 _, d_ty G _ => Some (len (poles G) + 7, eqv_dual co G0 G) | _, _ => None end end.
+  | Some (eqv_name co) => match ix0, ix with d_ty G0 _, d_ty G _ => Some (len (poles G) + 7, eqv_dual co G0 G) | _, _ => None end
+  | Some (con_name co) => Some (if co then len (arity_of ix) - 1 else S (len (arity_of ix)), con_dual co ix) end.
 Definition dual : @table_map K K := dual_map dual_image.
 Local Notation D_ty := (map_ty dual). Local Notation D_tm := (map_tm dual). Local Notation D_ctx := (map_ctx dual).
 Local Notation D_sub := (map_sub dual). Local Notation D_data := (map_data dual).
@@ -241,12 +251,13 @@ Proof. unfold via. now destruct (contraction cell (marked ls) D) as [[[G k] l]|]
 Lemma dual_solid t : is_var (D_tm t) = is_var t.
 Proof.
   destruct t as [i|G A s|k ix s]; [reflexivity|reflexivity|]. rewrite step_former. unfold put_tm. destruct (dual_image k ix (D_data ix)) as [[n t]|] eqn:e; [|reflexivity]. destruct (_ && _); [|reflexivity]. apply still_no_var. revert e.
-  unfold dual_image. destruct (name_of k) as [[|[|]|co]|]; [| | | |apply solid_terms].
+  unfold dual_image. destruct (name_of k) as [[|[|]|co|co]|]; [| | | | |apply solid_terms].
   - intros [= _ <-]. unfold plain_dual. destruct (refl_shape ix); [destruct (D_data ix) as [|[|]| | |]; try reflexivity; apply coherence_no_var|].
     destruct (arrow_shape ix); [|reflexivity]. destruct (D_data ix) as [|[|[|[|]]]| | |]; try reflexivity. unfold turned_arrow. destruct (back _); apply coherence_no_var.
   - destruct (D_data ix) as [|? ? [| |? [|? ? ?| | |]| |]| | |]; try discriminate. intros [= _ <-]. unfold via_dual.
     repeat match goal with |- is_var (match ?x with _ => _ end) = false => destruct x; try reflexivity end; apply via_no_var.
   - intros [= _ <-]. unfold via_dual. repeat match goal with |- is_var (match ?x with _ => _ end) = false => destruct x; try reflexivity end.
-  - destruct ix as [| |G0 ?| |]; try discriminate. destruct (D_data _) as [| |G ?| |]; try discriminate. intros [= _ <-]. unfold eqv_dual. destruct co; [apply via_no_var|reflexivity].
+  - destruct ix as [| |G0 ?| |]; try discriminate. destruct (D_data _) as [| |G ?| |]; try discriminate. intros [= _ <-]. unfold eqv_dual. destruct co; reflexivity.
+  - intros [= _ <-]. unfold con_dual. repeat match goal with |- is_var (match ?x with _ => _ end) = false => destruct x; try reflexivity end.
 Qed.
 End Dual.

@@ -165,7 +165,7 @@ Definition shape_checks hs m k : bool := let A := shape (K := name) m k in let h
   (Nat.eqb (m + k) 0 || is_pattern rule_ name_eqb (disk A) (pattern rule_ A) && has (pattern rule_ A) (generic A)).
 Definition shapes n := flat_map (fun d => map (fun m => (m, d - m)) (seq 0 (S d))) (seq 0 (S n)).
 Lemma shapes_checked hs : forallb (fun p => shape_checks hs (fst p) (snd p)) (shapes 6) = true. Proof. vm_compute. reflexivity. Qed.
-Lemma name_eqb_refl a : name_eqb a a = true. Proof. destruct a as [[|[]|[]]|n]; cbn; auto using Nat.eqb_refl. Qed.
+Lemma name_eqb_refl a : name_eqb a a = true. Proof. destruct a as [[|[]|[]|[]]|n]; cbn; auto using Nat.eqb_refl. Qed.
 Lemma shape_ok hs m k : m + k <= 6 -> refl_good rule_ (table_with hs) (shape m k) * (m + k <> 0 -> pattern_good rule_ (table_with hs) (shape m k)).
 Proof.
   intros le. pose proof (proj1 (forallb_forall _ _) (shapes_checked hs) (m, k)) as here.
@@ -192,9 +192,9 @@ Proof.
   split; [exact (to_r r)|]. intros other. apply to_p, p. rewrite <- f. now destruct A.
 Qed.
 Context (P : Ctx name) (B : Ty name) (a : Tm name) (A : Ty name) (wP : ok_ctx name S P) (dB : ok_ty name S P B) (da : ok_tm name S P a B)
-  (sA : is_star A = false) (dA : ok_ty name S (motive_ctx P B a) A) (lB : last_gaps B = true) (lA : last_gaps A = true) (sB6 : dim B <= 6) (sA6 : dim A <= 6).
-Definition induction := ind_ok rule_ S (fun _ _ _ e _ => e) name_eqb_refl P B a A wP dB da sA dA (refl_typed_at rule_ S P B a (fst (shape_of P B dB lB sB6)) (last_low B lB) dB da) (snd (shape_of _ A dA lA sA6) sA) lA.
-Definition induction_at_base := ind_at_base rule_ S (fun _ _ _ e _ => e) name_eqb_refl P B a A wP dB da sA dA (refl_typed_at rule_ S P B a (fst (shape_of P B dB lB sB6)) (last_low B lB) dB da) (snd (shape_of _ A dA lA sA6) sA) lA.
+  (sA : is_star A = false) (dA : ok_ty name S (motive_ctx P B a) A) (lB : last_gaps B = true) (sB6 : dim B <= 6).
+Definition induction := ind_ok rule_ S (fun _ _ _ e _ => e) name_eqb_refl P B a A wP dB da sA dA (refl_typed_at rule_ S P B a (fst (shape_of P B dB lB sB6)) (last_low B lB) dB da).
+Definition induction_at_base := ind_at_base rule_ S (fun _ _ _ e _ => e) name_eqb_refl P B a A wP dB da sA dA (refl_typed_at rule_ S P B a (fst (shape_of P B dB lB sB6)) (last_low B lB) dB da).
 End Six.
 
 (* |c| and (eqv), at types of dimension up to 6, over any heads *)

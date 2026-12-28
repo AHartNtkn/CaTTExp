@@ -539,22 +539,22 @@ Proof.
   unfold refl_good, disk, top, poles, generic in *. rewrite e. rewrite sphere1 in good. exact good.
 Qed.
 
-(* J along a cell c : a ≡_B y whose type B has its cells in a middle gap, into a type
-   of cells A in the last gaps, with its comparison cell (InductionEvery.v, J_ok_at and
+(* J along a cell c : a ≡_B y whose type B has its cells in a middle gap, into any
+   type of cells A, with its comparison cell (InductionEvery.v, J_ok_at and
    J_comp_ok_at, with refl at a from refl_middle) *)
 Lemma rows_d c ix r : coh_rows R (same_name K T) c ix = Some r -> deep_index R (same_name K T) c ix = true -> term_rows K T (R c) ix = Some r.
 Proof. exact (defined_globular eqn eqs defs apart c ix r). Qed.
 Lemma name_refl_d k : same_name K T k k = true. Proof. exact (same_head_refl eqn eqr k). Qed.
 Theorem middle_induction P B a A : ok_ctx _ T P -> ok_ty _ T P B -> ok_tm _ T P a B -> is_star A = false -> ok_ty _ T (motive_ctx P B a) A ->
-  cells_only B = true -> low_gaps B = false -> last_gaps A = true ->
+  cells_only B = true -> low_gaps B = false ->
   forall G s d b c, ok_sub _ T G s P -> ok_tm _ T G d (subst_ty (at_refl R P B a A) s) -> ok_tm _ T G b (subst_ty B s) -> ok_tm _ T G c (eqv (subst_ty B s) (subst_tm a s) b) ->
   ok_tm _ T G (J R P B a A s d b c) (subst_ty A (sub_extend (sub_extend s b) c)).
-Proof. intros wP dB da sA dA co lg lA. exact (J_ok_at R T rows_d name_refl_d P B a A wP dB da sA dA (refl_middle P B a dB co lg da) lA). Qed.
+Proof. intros wP dB da sA dA co lg. exact (J_ok_at R T rows_d name_refl_d P B a A wP dB da sA dA (refl_middle P B a dB co lg da)). Qed.
 Theorem middle_induction_at_refl P B a A : ok_ctx _ T P -> ok_ty _ T P B -> ok_tm _ T P a B -> is_star A = false -> ok_ty _ T (motive_ctx P B a) A ->
-  cells_only B = true -> low_gaps B = false -> last_gaps A = true ->
+  cells_only B = true -> low_gaps B = false ->
   forall G s d, ok_sub _ T G s P -> ok_tm _ T G d (subst_ty (at_refl R P B a A) s) ->
   ok_tm _ T G (J_comp R P B a A s d) (eqv (subst_ty (at_refl R P B a A) s) (J R P B a A s d (subst_tm a s) (subst_tm (refl_ R B a) s)) d).
-Proof. intros wP dB da sA dA co lg lA. exact (J_comp_ok_at R T rows_d name_refl_d P B a A wP dB da sA dA (refl_middle P B a dB co lg da) lA). Qed.
+Proof. intros wP dB da sA dA co lg. exact (J_comp_ok_at R T rows_d name_refl_d P B a A wP dB da sA dA (refl_middle P B a dB co lg da)). Qed.
 (* refl at every cell of any typed cell type with no ≡ level, in every gap: the last
    gaps by refl_ok (InductionEvery.v), the first by refl_first, the middle ones by refl_middle *)
 Theorem refl_cells G A a : ok_ctx _ T G -> ok_ty _ T G A -> cells_only A = true -> ok_tm _ T G a A -> ok_tm _ T G (refl_ R A a) (eqv A a a).
@@ -563,15 +563,15 @@ Proof.
   destruct (low_gaps A) eqn:lw; [exact (refl_first G A a d co lw la da)|exact (refl_middle G A a d co lw da)].
 Qed.
 Theorem cells_induction P B a A : ok_ctx _ T P -> ok_ty _ T P B -> ok_tm _ T P a B -> is_star A = false -> ok_ty _ T (motive_ctx P B a) A ->
-  cells_only B = true -> last_gaps A = true ->
+  cells_only B = true ->
   forall G s d b c, ok_sub _ T G s P -> ok_tm _ T G d (subst_ty (at_refl R P B a A) s) -> ok_tm _ T G b (subst_ty B s) -> ok_tm _ T G c (eqv (subst_ty B s) (subst_tm a s) b) ->
   ok_tm _ T G (J R P B a A s d b c) (subst_ty A (sub_extend (sub_extend s b) c)).
-Proof. intros wP dB da sA dA co lA. exact (J_ok_at R T rows_d name_refl_d P B a A wP dB da sA dA (refl_cells P B a wP dB co da) lA). Qed.
+Proof. intros wP dB da sA dA co. exact (J_ok_at R T rows_d name_refl_d P B a A wP dB da sA dA (refl_cells P B a wP dB co da)). Qed.
 Theorem cells_induction_at_refl P B a A : ok_ctx _ T P -> ok_ty _ T P B -> ok_tm _ T P a B -> is_star A = false -> ok_ty _ T (motive_ctx P B a) A ->
-  cells_only B = true -> last_gaps A = true ->
+  cells_only B = true ->
   forall G s d, ok_sub _ T G s P -> ok_tm _ T G d (subst_ty (at_refl R P B a A) s) ->
   ok_tm _ T G (J_comp R P B a A s d) (eqv (subst_ty (at_refl R P B a A) s) (J R P B a A s d (subst_tm a s) (subst_tm (refl_ R B a) s)) d).
-Proof. intros wP dB da sA dA co lA. exact (J_comp_ok_at R T rows_d name_refl_d P B a A wP dB da sA dA (refl_cells P B a wP dB co da) lA). Qed.
+Proof. intros wP dB da sA dA co. exact (J_comp_ok_at R T rows_d name_refl_d P B a A wP dB da sA dA (refl_cells P B a wP dB co da)). Qed.
 (* |c| at every cell type with no ≡ level and its cells in a gap g ≥ 1, every dimension:
    between cells, not between maps (a map type has last_gaps true) *)
 Theorem arrow_cells G B a b c : ok_ty _ T G B -> cells_only B = true -> last_gaps B = false ->

@@ -310,7 +310,7 @@ Lemma same_named_sound a b : same_named a b = true -> a = b.
 Proof. destruct a, b; cbn; try discriminate; intros e; f_equal; auto using coh_name_eqb_sound, brep_eqb_sound. Qed.
 Lemma same_named_refl a : same_named a a = true.
 Proof.
-  destruct a as [c|[k p q i]|n]; cbn; auto; [now destruct c as [|[]|[]]|].
+  destruct a as [c|[k p q i]|n]; cbn; auto; [now destruct c as [|[]|[]|[]]|].
   unfold brep_eqb; cbn [b_kind b_p b_q b_i]. now rewrite !Nat.eqb_refl.
 Qed.
 Definition brep_table : table (named N) := {|

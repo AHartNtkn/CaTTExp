@@ -276,6 +276,8 @@ Core/CommaSourcesExamples.v
 Core/ImageSource.v
 Core/FullOver.v
 Core/FullOverExamples.v
+Core/Image.v
+Core/ImageExamples.v
 Core/OverObjectExamples.v
 Core/FirstExamples.v
 Core/CoinductiveExamples.v

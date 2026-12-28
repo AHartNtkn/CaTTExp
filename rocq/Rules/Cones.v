@@ -20,7 +20,8 @@ Fixpoint cone_ones (es : list entry) (σ : list tm) : list tm := match es, σ wi
   | _ :: _, X :: _ => [id_ob X] | _, _ => [] end.
 (* (1 ; σ_e)⟨h⟩ for a morphism h from σ, at the entry after the first n. The list e has the components of h at those entries, and
    then the structure in which h ends *)
-Record cone_part := Part { carried_ : list tm -> tm; drop_ : list tm -> tm; at_one : list tm; type_ : hom }.
+Record cone_part := Part { carried_ : list tm -> tm; drop_ : list tm -> tm; drop_val : tm; drop_one : tm;
+  carried_one : tm; type_ : hom }.
 Definition part_at (P : sg) (σ : list tm) (n : nat) : cone_part :=
   let k := length (entries P) - n in let es := skipn k (entries P) in let s := skipn k σ in
   match nth (k - 1) (entries P) carrier with field A r =>
@@ -30,11 +31,21 @@ Definition part_at (P : sg) (σ : list tm) (n : nat) : cone_part :=
     let C := gen_C no_self Last es a s ones in let pt := point_of no_self Last es a s ones x in
     let gen_carried := con (eMor (wk_sg K (Sg Last es)) (map (wk K) s)) (ren_ty (wk_in K K) C) (wk K pt) (vs 0 K) in
     let q := con (eMor (Sg Last es) s) C pt in
-    Part q (con (eMor (Sg Last es) s) (eqT (maps [wk K W] (wk K Z)) gen_carried (wk K x))
-             (glue H [q (ones ++ s); pt; x] [(0, 1, conb (eMor (Sg Last es) s) C pt); (1, 2, unit_l W Z x)] 0 2)) (ones ++ s) H
-  | _ => Part (fun _ => var 0) (fun _ => var 0) [] (Hom None 0 []) end.
+    let dC := eqT (maps [wk K W] (wk K Z)) gen_carried (wk K x) in let E := eMor (Sg Last es) s in
+    let dp := glue H [q (ones ++ s); pt; x] [(0, 1, conb E C pt); (1, 2, unit_l W Z x)] 0 2 in
+    Part q (con E dC dp) dp (conb E dC dp) (conb E C pt) H
+  | _ => Part (fun _ => var 0) (fun _ => var 0) (var 0) (var 0) (var 0) (Hom None 0 []) end.
 (* the cell t ; υ_e ≡ σ_e *)
 Definition cone_beta (P : sg) (σ : list tm) (n : nat) : tm :=
   let e := map (lft P σ) (rev (seq 0 n)) ++ map (gen P) (rev (seq 0 n)) in let D := part_at P σ n in
   let W := last σ (var 0) in let x := nth (length (entries P) - n - 1) σ (var 0) in
   glue (type_ D) [carried_ D e; thenm W (gen P 0) (output (type_ D)) (lft P σ 0) (gen P n); x] [(0, 1, lft P σ n); (0, 2, drop_ D e)] 1 2.
+
+(* The telescopes (y, c : u ≡ y) and (y, c : y ≡ u) *)
+Definition path_from (T : ty) (u : tm) : tel := ePt true (gap_of (last_gap (view T))) T u.
+Definition path_to (T : ty) (u : tm) : tel := ePt false (gap_of (last_gap (view T))) T u.
+(* F[u] ≡ F[y] from c : u ≡ y, or from c : y ≡ u if [flip] is set. F : ty_of H is over one more variable, of type T *)
+Definition cong (H : hom) (F : tm) (flip : bool) (T : ty) (u y c : tm) : tm :=
+  let Fu := sub (at_ [u]) F in
+  con (if flip then path_to T u else path_from T u)
+      (eq_ (view (wk_ty 2 (ty_of H))) (wk 2 Fu) (ren (fun n => match n with 0 => 1 | S n => n + 2 end) F)) (refl H Fu) [c; y].

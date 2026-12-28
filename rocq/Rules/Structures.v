@@ -4,9 +4,7 @@ From CaTTExp Require Export SelfPull.
 (* ** Families of cells over ⋆. The transport r ▹ El and the value of a cell over ⋆ are both a pair (t, s): a cell t : T
    between maps of total objects, and a cell s : S[t] that says what t lies over. S is a type over (Γ, y : T). *)
 Record pair := Pair { pT : ty; pS : ty; fst_ : tm; snd_ : tm }.
-Definition under1 (S_ : ty) : ty := ren_ty (fun n => match n with 0 => 1 | S n => n + 3 end) S_.   (* over (Γ, y), read over (Γ, y, c) *)
-Definition path_from (T : ty) (u : tm) : tel := ePt true (gap_of (last_gap (view T))) T u.
-Definition path_to (T : ty) (u : tm) : tel := ePt false (gap_of (last_gap (view T))) T u.
+Definition under1 (S_ : ty) : ty := ren_ty (fun n => match n with 0 => 1 | S n => n + 2 end) S_.   (* over (Γ, y), read over (Γ, y, c) *)
 Definition ty_at (S_ : ty) (t : tm) : ty := S_[^ [t]].
 Definition wk_tel2 (E : tel) : tel := tr_tel (nat -> nat) (fun f n => var (f n)) up_ren (Nat.add 2) E.
 (* s, moved along o : t ≡ t′ *)
@@ -135,7 +133,7 @@ Definition comp_ty (es : list entry) (e : entry) (j : nat) (σ τ h ones : list 
 Definition one_comp (es : list entry) (e : entry) (j : nat) (σ ones : list tm) : tm := let v := var in match e with
   | carrier => id_ob (nth 0 σ (v 0))
   | el _ _ n => let '(X, E, p) := el_at es n σ in match j with 0 => id_ob E
-      | 1 => gencoh [star; star; maps [v 0] (v 1)] (eqT (maps [v 0] (v 1)) (thenm (v 0) (v 0) (v 1) (id_ob (v 0)) (v 2)) (thenm (v 0) (v 1) (v 1) (v 2) (id_ob (v 1)))) [E; X; p]
+      | 1 => swap_one E X p
       | 2 => fst (self_pull E X p) | _ => snd (self_pull E X p) end
   | _ => let k := entry_size e - j in one_at self_pull d (cut e j es) (Atom (part_ty es e j) (part_sources es e j)) (skipn k σ) ones (nth (k - 1) σ (v 0)) end.
 Fixpoint one_mor (es : list entry) (σ : list tm) : list tm := match es with [] => [] | e :: es =>

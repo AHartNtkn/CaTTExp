@@ -6,9 +6,9 @@ From CaTTExp.Checker Require Export Decide.
 
 Definition opt {A} (o : option A) : bool := match o with Some _ => true | None => false end.
 Definition over_b (k : nat) (t : tm) : bool := over_last k t.
-Definition full_entry_b (e : entry) : bool := match e with el _ _ n => n =? 8 | over_value _ _ n => n =? 4 | over_cell _ _ _ n => n =? 2
+Definition full_entry_b (e : entry) : bool := match e with el _ _ n => n =? 8 | over_value _ _ n => n =? 4 | over_cell _ _ _ _ n => n =? 2
   | star_cell k _ _ _ bs n => n =? match k, bs with Eq, [] => 4 | _, _ => 2 end | _ => true end.
-Definition cut_entry_b (e : entry) : bool := match e with over_value _ _ 1 | over_cell _ _ _ 1 | star_cell _ _ _ _ _ 1 => true | _ => full_entry_b e end.
+Definition cut_entry_b (e : entry) : bool := match e with over_value _ _ 1 | over_cell _ _ _ _ 1 | star_cell _ _ _ _ _ 1 => true | _ => full_entry_b e end.
 Definition closed_b (es : list entry) : bool := match es with
   | field A _ :: es => negb (opt (proj_of es (target_of A))) && negb (opt (el_of es (target_of A)))
   | over _ :: field A _ :: es => negb (opt (el_of es (target_of A))) | _ => true end.
@@ -81,7 +81,8 @@ with entry_b (n : nat) (m : mode) (vis hid : list entry) (bz : option tm) (es : 
   | over_value w r _ => negb (mode_eqb m LastOnly) && alone && match fst (fst (declared es)) with maps [S_] (var X) => eqtm S_ (val_source w) &&
         match el_of es X with Some (Fam v s _) => match value_sign w with None => true | Some (v', s') => sign_beq v v' && side_beq s s' end | _ => false end | _ => false end
       && term_b n (es ++ vis) hid bz w && recorded_b es (val_total w) r
-  | over_cell w c r _ => negb (mode_eqb m LastOnly) && alone && let A := fst (fst (declared es)) in match A with cell _ g _ _ _ =>
+  | over_cell w c i r _ => negb (mode_eqb m LastOnly) && alone && let A := fst (fst (declared es)) in match A with cell k g A' _ _ =>
+        (length i =? match k, A' with Eq, maps _ _ => 2 | _, _ => 0 end) &&
         match el_of es (target_of A) with Some (Fam _ s _) => g =? gap_at s | _ => false end | _ => false end
       && forallb (fun t => recorded_b es t r) (inputs (view (pT (fst (cell_over es w c)))))
   | star_cell k F G r bs _ => negb (mode_eqb m FirstOnly) && closed_b es && term_b n (es ++ vis) hid bz F && term_b n (es ++ vis) hid bz G && eqtm (val_source F) (val_source G) &&
@@ -149,7 +150,7 @@ with sliced_b (n : nat) (hid : list entry) (Z : tm) (vis es : list entry) : bool
     | coh _ _ (o :: _ :: w' :: _) => eqtm w (based (hom_of (followed A C q')) w' (wk 1 q) o) | _ => false end end in
   match es with
   | [] => true
-  | el _ _ _ :: es | over_value _ _ _ :: es | over_cell _ _ _ _ :: es => rec es
+  | el _ _ _ :: es | over_value _ _ _ :: es | over_cell _ _ _ _ _ :: es => rec es
   | star_cell _ F _ _ _ _ :: es => opt (lies es (val_source F)) && rec es
   | over w :: field A _ :: es => match target A with
       | var i => is_carrier es i && match list_ es A, lies es (target A) with Some q, Some q' => right A (C es) q' q w | _, _ => false end | _ => false end && rec es

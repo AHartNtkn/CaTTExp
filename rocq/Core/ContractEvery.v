@@ -72,7 +72,7 @@ Local Notation D := (with_definitions T defs).
 Lemma every_name c : { ix & { r | term_rows K T (cell c) ix = Some r } }.
 Proof.
   set (P := @extend K empty star). set (B := @eqv K star (var 0) (var 0)). set (s := @sub_extend K sub_empty (var 0)).
-  destruct c as [|co|co|co]; [exact (some_row eq_name eq_sound)|exists (via_ix P nil B P P B (coh_ cell P B s) s)|exists (d_ty star d_nil)|exists (con_ix (motive_ctx P star (var 0)) B)]; destruct co; eexists; reflexivity.
+  destruct c as [|co|co]; [exact (some_row eq_name eq_sound)|exists (d_ty star d_nil)|exists (con_ix (motive_ctx P star (var 0)) B)]; destruct co; eexists; reflexivity.
 Qed.
 Lemma rows_defined c ix : term_rows K D (cell c) ix = coh_rows cell (same_name K D) c ix.
 Proof.

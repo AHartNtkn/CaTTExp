@@ -167,28 +167,25 @@ Definition Down := ctx [star; star; H; H; arr H (v 3) (v 2); H; arr H (v 5) (v 3
 Definition down := then_ H (v 5) (v 3) (v 2) (v 6) (v 4).
 Example dual_composite : let A := eqv (arr H (v 5) (v 2)) down down in (accepted Down A, map (fun order => in_order order Down A) [[0; 1; 2; 3; 4; 5; 6]; [0; 1; 5; 3; 6; 2; 4]]) = (true, [false; true]). Proof. vm_compute. reflexivity. Qed.
 
-(* The two closed facts that induction needs of a shape (Core/ContractInduction.v),
+(* The closed fact that induction needs of a shape (Core/ContractInduction.v),
    up to dimension 6, over any heads *)
 Definition shape_checks hs m k : bool := let A := shape (K := name) m k in let has t B := checks name (table_with hs) 60 (disk A) t B in
-  has (refl_ rule_ (generic A) (top A)) (eqv (generic A) (top A) (top A)) &&
-  (Nat.eqb (m + k) 0 || is_pattern rule_ name_eqb (disk A) (pattern rule_ A) && has (pattern rule_ A) (generic A)).
+  has (refl_ rule_ (generic A) (top A)) (eqv (generic A) (top A) (top A)).
 Definition shapes n := flat_map (fun d => map (fun m => (m, d - m)) (seq 0 (S d))) (seq 0 (S n)).
 Lemma shapes_checked hs : forallb (fun p => shape_checks hs (fst p) (snd p)) (shapes 6) = true. Proof. vm_compute. reflexivity. Qed.
-Lemma name_eqb_refl a : name_eqb a a = true. Proof. destruct a as [[|[]|[]|[]]|n]; cbn; auto using Nat.eqb_refl. Qed.
-Lemma shape_ok hs m k : m + k <= 6 -> refl_good rule_ (table_with hs) (shape m k) * (m + k <> 0 -> pattern_good rule_ (table_with hs) (shape m k)).
+Lemma name_eqb_refl a : name_eqb a a = true. Proof. destruct a as [[|[]|[]]|n]; cbn; auto using Nat.eqb_refl. Qed.
+Lemma shape_ok hs m k : m + k <= 6 -> refl_good rule_ (table_with hs) (shape m k).
 Proof.
   intros le. pose proof (proj1 (forallb_forall _ _) (shapes_checked hs) (m, k)) as here.
   assert (listed : In (m, k) (shapes 6)).
   { unfold shapes. apply in_flat_map. exists (m + k). split; [apply in_seq; lia|]. apply in_map_iff. exists m. split; [f_equal; lia|apply in_seq; lia]. }
-  specialize (here listed). cbn [fst snd] in here. unfold shape_checks in here. apply andb_true_iff in here as [r p]. split.
-  - exact (snd (checks_sound _ _ _ _ _ _ r)).
-  - intros other. destruct (Nat.eqb_spec (m + k) 0); [contradiction|]. cbn [orb] in p. apply andb_true_iff in p as [p q]. split; [exact p|exact (snd (checks_sound _ _ _ _ _ _ q))].
+  specialize (here listed). cbn [fst snd] in here. unfold shape_checks in here. exact (snd (checks_sound _ _ _ _ _ _ here)).
 Qed.
 (* Induction on c : a ≡_B y into any type of cells A, up to dimension 6, over any heads *)
 Section Six.
 Context (hs : list (Ctx name * Ty name)).
 Local Notation S := (table_with hs).
-Lemma shape_of G A : ok_ty name S G A -> last_gaps A = true -> dim A <= 6 -> refl_good rule_ S A * (is_star A = false -> pattern_good rule_ S A).
+Lemma shape_of G A : ok_ty name S G A -> last_gaps A = true -> dim A <= 6 -> refl_good rule_ S A.
 Proof.
   intros d l le. pose proof (has_shape S G A d l) as found.
   assert (some : { mk | generic A = shape (fst mk) (snd mk) /\ dim A = fst mk + snd mk }).
@@ -197,23 +194,22 @@ Proof.
     - exfalso. destruct found as (m & k & g & f & _). pose proof (find_none _ _ e (m, k)) as no. cbn [fst snd] in no.
       rewrite g, f, Nat.eqb_refl, (proj1 (eqb_refl name name_eqb name_eqb_refl)) in no. discriminate no.
       unfold shapes. apply in_flat_map. exists (m + k). split; [apply in_seq; lia|]. apply in_map_iff. exists m. split; [f_equal; lia|apply in_seq; lia]. }
-  destruct some as [[m k] [g f]]. cbn [fst snd] in *. destruct (shape_ok hs m k ltac:(lia)) as [r p]. destruct (shape_facts rule_ S A) as [to_r to_p]. rewrite g in to_r, to_p.
-  split; [exact (to_r r)|]. intros other. apply to_p, p. rewrite <- f. now destruct A.
+  destruct some as [[m k] [g f]]. cbn [fst snd] in *. apply (shape_facts rule_ S A). rewrite g. apply (shape_ok hs m k). lia.
 Qed.
 Context (P : Ctx name) (B : Ty name) (a : Tm name) (A : Ty name) (wP : ok_ctx name S P) (dB : ok_ty name S P B) (da : ok_tm name S P a B)
   (sA : is_star A = false) (dA : ok_ty name S (motive_ctx P B a) A) (lB : last_gaps B = true) (sB6 : dim B <= 6).
-Definition induction := ind_ok rule_ S (fun _ _ _ e _ => e) name_eqb_refl P B a A wP dB da sA dA (refl_typed_at rule_ S P B a (fst (shape_of P B dB lB sB6)) (last_low B lB) dB da).
-Definition induction_at_base := ind_at_base rule_ S (fun _ _ _ e _ => e) name_eqb_refl P B a A wP dB da sA dA (refl_typed_at rule_ S P B a (fst (shape_of P B dB lB sB6)) (last_low B lB) dB da).
+Definition induction := ind_ok rule_ S (fun _ _ _ e _ => e) name_eqb_refl P B a A wP dB da sA dA (refl_typed_at rule_ S P B a (shape_of P B dB lB sB6) (last_low B lB) dB da).
+Definition induction_at_base := ind_at_base rule_ S (fun _ _ _ e _ => e) name_eqb_refl P B a A wP dB da sA dA (refl_typed_at rule_ S P B a (shape_of P B dB lB sB6) (last_low B lB) dB da).
 End Six.
 
 (* |c| and (eqv), at types of dimension up to 6, over any heads *)
 Section Inverses.
 Context (hs : list (Ctx name * Ty name)) (G : Ctx name) (A : Ty name) (shape : has_arrows A = true) (dA : ok_ty name (table_with hs) G A) (small : dim A <= 6).
 Let lA : last_gaps A = true := all_last A (arrows_below (table_with hs) G A shape dA).
-Definition arrow_of_cell a b c wfG := arrow_ok rule_ (table_with hs) (fun _ _ _ e _ => e) name_eqb_refl G A a b c (fst (shape_of hs G A dA lA small)) wfG shape dA.
+Definition arrow_of_cell a b c wfG := arrow_ok rule_ (table_with hs) (fun _ _ _ e _ => e) name_eqb_refl G A a b c (shape_of hs G A dA lA small) wfG shape dA.
 Definition cell_of_inverse a b t s s' l r := eqv_of_ok rule_ (table_with hs) (fun _ _ _ e _ => e) name_eqb_refl unit_shape then_shape G A a b t s s' l r shape dA.
 Definition arrow_of_inverse a b t s s' l r da db dt ds ds' dl dr := eqv_arrow_ok rule_ (table_with hs) (fun _ _ _ e _ => e) name_eqb_refl unit_shape then_shape G A a b t s s' l r shape dA
-  da db dt ds ds' dl dr (fst (shape_of hs G A dA lA small)).
+  da db dt ds ds' dl dr (shape_of hs G A dA lA small).
 End Inverses.
 
 (* Patterns are made of variables and coherences, also in an argument that

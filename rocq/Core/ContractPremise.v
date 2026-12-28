@@ -1,4 +1,4 @@
-(* The first form of the coherence rule can be read without its premise.
+(* The coherence rule (coh) can be read without its premise.
 
    The row of Core/Contract.v asks that κ is a substitution from Γ₀ to Δ. For a
    context Δ and an index that the rule accepts, that holds exactly when Γ₀ is a

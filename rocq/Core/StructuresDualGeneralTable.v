@@ -43,7 +43,7 @@
    levels of Core/StructuresDualGeneral.v refused, and (nat-β) at E3, EG and Q pass, in 8 to 16
    minutes each ([svT 8 k ix] at those rows of [Lmv]). *)
 From Stdlib Require Import Lists.List.
-From CaTTExp Require Import Core.Syntax Core.Typing Core.Maps Core.StructureNames Core.Structures Core.Kernel Core.Contract Core.ContractDual Core.Cells Core.StructuresExamples Core.StructuresDualExamples Core.StructuresDualSurvey Core.StructuresDualGeneral.
+From CaTTExp Require Import Core.Syntax Core.Typing Core.Maps Core.StructureNames Core.Structures Core.Kernel Core.Contract Core.ContractPairs Core.ContractDual Core.Cells Core.StructuresExamples Core.StructuresDualExamples Core.StructuresDualSurvey Core.StructuresDualGeneral.
 Import ListNotations.
 Open Scope bool_scope.
 Definition tbl := list (Tm name * Tm name * hat).
@@ -103,15 +103,15 @@ Fixpoint cmpS (f : nat) (q : st) (t0 t0' : Tm name) (tb : tbl) : option (Tm name
       let '(oh, tb) := match find tb (key md mask (hd t0)) (hd t0') with Some h => (Some h, tb) | None => rec mask (hd t0) (hd t0') tb end in
       match oh with None => (None, tb) | Some h =>
         let tbm := tb in (* D as it stands once the head's comparison is made *)
-        let fix inst (l : list (nat * option (nat * nat))) (ss ss' : list (Tm name)) (acc : Sub name) (tb : tbl) : option (Sub name) * tbl :=
+        let fix inst (l : list (nat * option (nat * nat))) (ss ss' : list (Tm name)) (acc : Sub name) (ps : list (Tm name)) (tb : tbl) : option (Sub name) * tbl :=
           match l, ss, ss' with
-          | [], _, _ => (Some acc, tb)
-          | (_, None) :: l, x :: ss, x' :: ss' => if eqt (subst_tm (DT md tbm x) (s_D q)) (subst_tm x' (s_P q)) then inst l ss ss' (sub_extend acc (subst_tm (DT md tbm x) (s_D q))) tb else (None, tb)
+          | [], _, _ => (Some (fold_left (@sub_extend name) ps acc), tb)
+          | (_, None) :: l, x :: ss, x' :: ss' => if eqt (subst_tm (DT md tbm x) (s_D q)) (subst_tm x' (s_P q)) then inst l ss ss' (sub_extend acc (subst_tm (DT md tbm x) (s_D q))) ps tb else (None, tb)
           | (_, Some _) :: l, x :: ss, x' :: ss' => match cmpS f q x x' tb with
-              | (Some c, tb) => inst l ss ss' (sub_extend (sub_extend (sub_extend acc (subst_tm (DT md tbm x) (s_D q))) (subst_tm x' (s_P q))) c) tb
+              | (Some c, tb) => inst l ss ss' (sub_extend acc (subst_tm (DT md tbm x) (s_D q))) (ps ++ [subst_tm x' (s_P q); c]) tb
               | (None, tb) => (None, tb) end
           | _, _, _ => (None, tb) end in
-        match inst (h_lay h) (sub_terms s) (sub_terms s') sub_empty tb with (Some r, tb) => (Some (subst_tm (h_term h) r), tb) | (None, tb) => (None, tb) end end
+        match inst (h_lay h) (sub_terms s) (sub_terms s') sub_empty [] tb with (Some r, tb) => (Some (subst_tm (h_term h) r), tb) | (None, tb) => (None, tb) end end
   | _, _ => (None, tb) end end.
 End S.
 Section S2.
@@ -170,28 +170,28 @@ Definition transS (q : st) (back : bool) (A0 A' : Ty name) (y : Tm name) (tb : t
 (* bit: the arguments of this entry differ at the use of a kept comparison (for D the mask is
    empty, so always false) *)
 Definition stepS (bit : bool) (q : st) (A0 A' : Ty name) (tb : tbl) : option st * tbl :=
-  let G := s_G q in let x := len G in
+  let G := s_G q in let i := length (s_lay q) in let y := len G in
   let AD := subst_ty (DY md tb A0) (s_D q) in let AP := subst_ty A' (s_P q) in
   if negb md && negb bit && negb (eqT AD AP) then (None, tb) else
-  if eqT AD AP && negb bit then (Some {| s_G := extend G AD; s_D := sub_extend (s_D q) (var x); s_P := sub_extend (s_P q) (var x);
-                              s_hats := s_hats q ++ [None]; s_marks := s_marks q; s_lay := s_lay q ++ [(x, None)] |}, tb)
+  if eqT AD AP && negb bit then (Some {| s_G := G; s_D := s_D q; s_P := sub_extend (s_P q) (var i);
+                              s_hats := s_hats q ++ [None]; s_pairs := s_pairs q; s_lay := s_lay q ++ [(i, None)] |}, tb)
   else
-    match transS q false A0 A' (var x) tb with (None, tb) => (None, tb) | (Some Tx, tb) =>
-      (Some {| s_G := extend (extend (extend G AD) AP) (eqv AP Tx (var (S x)));
-              s_D := sub_extend (s_D q) (var x); s_P := sub_extend (s_P q) (var (S x));
-              s_hats := s_hats q ++ [Some (var (S (S x)))]; s_marks := s_marks q ++ [S (S x)];
-              s_lay := s_lay q ++ [(x, Some (S x, S (S x)))] |}, tb) end.
+    match transS q false A0 A' (var i) tb with (None, tb) => (None, tb) | (Some Tx, tb) =>
+      (Some {| s_G := extend (extend G AP) (eqv AP Tx (var y));
+              s_D := s_D q; s_P := sub_extend (s_P q) (var y);
+              s_hats := s_hats q ++ [Some (var (S y))]; s_pairs := S (s_pairs q);
+              s_lay := s_lay q ++ [(i, Some (y, S y))] |}, tb) end.
 Fixpoint stepsS (mask : list bool) (q : st) (n i : nat) (D0 D' : Ctx name) (tb : tbl) : option st * tbl := match n with 0 => (Some q, tb) | S n =>
   match stepS (nth i mask false) q (entryT D0 i) (entryT D' i) tb with (Some q, tb) => stepsS mask q n (S i) D0 D' tb | (None, tb) => (None, tb) end end.
 Definition make_genS (D0 : Ctx name) (R0 : Ty name) (D' : Ctx name) (R' : Ty name) (F' : Sub name -> Tm name)
     (fixed : option (tbl -> Tm name)) (mask : list bool) (tb : tbl) : option hat * tbl :=
   let tb := if md then ens_ty (szY R0) R0 (ens_ctx (szC D0) D0 tb) else tb in
   let n := len D0 in
-  let q0 := {| s_G := empty; s_D := sub_empty; s_P := sub_empty; s_hats := []; s_marks := []; s_lay := [] |} in
+  let q0 := {| s_G := if md then map_ctx (Dof tb) D0 else D0; s_D := ids n; s_P := sub_empty; s_hats := []; s_pairs := 0; s_lay := [] |} in
   match stepsS mask q0 n 0 D0 D' tb with (None, tb) => (None, tb) | (Some q, tb) =>
     let F' := F' (s_P q) in
     let RD := subst_ty (DY md tb R0) (s_D q) in let RP := subst_ty R' (s_P q) in
-    match contraction n_cell (marked (s_marks q)) (s_G q) with None => (None, tb) | Some (G0, kap, _) =>
+    match pairs_at n_cell (same_name name T) (s_pairs q) (s_G q) with None => (None, tb) | Some (G0, kap) =>
       let '(oimg, tb) := match fixed with Some t => (Some (t tb), tb) | None =>
           let '(b, tb) := transS q true R0 R' F' tb in (option_map (fun b => subst_tm b kap) b, tb) end in
       match oimg with None => (None, tb) | Some img =>
@@ -206,11 +206,7 @@ Definition make_genS (D0 : Ctx name) (R0 : Ty name) (D' : Ctx name) (R' : Ty nam
                 ((if dir then cancelA (subst_ty M kap) (k Du) (k Dw) (k u') (k w') (k cu) (k cw) (k F')
                   else cancel cr (subst_ty M kap) (k Du) (k Dw) (k u') (k w') (k cu) (k cw) (k F')), tb)
             | (None, tb) => (dflt, tb) end end in
-          let RPk := subst_ty RP kap in
-          let Pc := ext_all (poles RP) [Gm RP; Gm RP; eqv (Gm RP) (W RP 0) (W RP 1)] in
-          let Bc := eqv (Gm RP) (W RP 0) (W RP 1) in
-          let rc := withb RPk [subst_tm lhs kap; subst_tm F' kap; val] in
-          (Some {| h_ctx := s_G q; h_term := via n_cell false (s_G q) (s_marks q) A Pc Bc rc (ids (len (s_G q))); h_lay := s_lay q; h_img := img |}, tb)
+          (Some {| h_ctx := s_G q; h_term := con_pairs n_cell (same_name name T) (s_pairs q) (s_G q) A val; h_lay := s_lay q; h_img := img |}, tb)
         end end end end.
 (* for D: the pair (head at the index, head at the dual index); kept (no D): the pair (G, G),
    for coherence heads only so far *)
@@ -256,16 +252,15 @@ Proof. vm_compute. reflexivity. Qed.
    the mask of the differing entry, instantiated. *)
 Definition hd0 (t : Tm name) := match t with former k a _ => former k a sub_empty | coh D A _ => coh D A sub_empty | t => t end.
 Definition args_of (t : Tm name) := match t with former _ _ s | coh _ _ s => sub_terms s | _ => [] end.
-(* a kept hat at arguments: untripled entries take the D-side argument, tripled ones (aD, aP, c) *)
-Fixpoint inst_at (l : list (nat * option (nat * nat))) (aD aP cs : list (Tm name)) : list (Tm name) := match l, aD, aP, cs with
-  | [], _, _, _ => []
-  | (_, None) :: l, x :: aD, _ :: aP, _ :: cs => x :: inst_at l aD aP cs
-  | (_, Some _) :: l, x :: aD, y :: aP, c :: cs => x :: y :: c :: inst_at l aD aP cs
-  | _, _, _, _ => [] end.
+(* a kept hat at arguments: the D-side arguments, then (aP, c) for each entry with a pair *)
+Fixpoint pairs_of (l : list (nat * option (nat * nat))) (aP cs : list (Tm name)) : list (Tm name) := match l, aP, cs with
+  | (_, None) :: l, _ :: aP, _ :: cs => pairs_of l aP cs
+  | (_, Some _) :: l, y :: aP, c :: cs => y :: c :: pairs_of l aP cs
+  | _, _, _ => [] end.
 Definition kept_at (tD tP : Tm name) (cs : list (Tm name)) : option (Tm name) :=
   let mask := map (fun p => negb (eqt (fst p) (snd p))) (combine (args_of tD) (args_of tP)) in
   match fst (mk 8 false mask (hd0 tD) (hd0 tD) []) with
-  | Some h => Some (subst_tm (h_term h) (subsL (inst_at (h_lay h) (args_of tD) (args_of tP) cs)))
+  | Some h => Some (subst_tm (h_term h) (subsL (args_of tD ++ pairs_of (h_lay h) (args_of tP) cs)))
   | None => None end.
 Definition Gk := context (K := name) [star; star; ar 0 1; ar 0 1; eqv (ar 0 1) (var 2) (var 3); star; ar 1 5].
 Definition fh := comp (var 0) (var 1) (var 2) (var 5) (var 6). Definition gh := comp (var 0) (var 1) (var 3) (var 5) (var 6).

@@ -7,7 +7,7 @@
    accepts A[κ] over it, then coh_{Δ,A} is a term of type A over Δ. For
    A = (t ≡ u) only the coherence case counts.
 
-   In this first form the contraction is computed, and nothing about it is chosen:
+   The contraction is computed, and nothing about it is chosen:
    every cell of type ≡ goes, one of the highest dimension first. This order is no
    restriction here. If some order of steps contracts Δ, this one does, with the same Γ₀ and κ
    (`accepts_iff` in Core/ContractComplete.v), and a context Δ has at most one coherence
@@ -30,13 +30,6 @@
    the rule can be read without it. Substitution, the checkers
    and the certificates hold as for every table.
 
-   The second form takes A up to a pattern: A[κ] = A₀[ρ] for (Θ, A₀) accepted by
-   the first. A may then contain any former. Here Δ has a mark on each cell to
-   contract, because cells of type ≡ may also stay. The marked cells go in the same
-   computed order, and it is no restriction either: if some order contracts them,
-   this one does, with the same κ (Core/ContractChosen.v). The comparison cell of the second form, (coh-β), says
-   that at κ the term is the pattern's.
-
    Contraction (con), at a cell of type ≡ (sheet §4, notes/three-simplifications.md §4):
 
        E = (y : B, c : u ≡ y) or (y : B, c : y ≡ u), u over Γ;   C a type of cells over Γ, E
@@ -53,10 +46,10 @@ From CaTTExp Require GraySupport PastingCheck PasteOrder.
 Import ListNotations.
 Local Notation "'do' x <- e ; f" := (match e with Datatypes.Some x => f | Datatypes.None => Datatypes.None end) (at level 200, x name, f at level 200).
 
-(* The two forms of the rule, (eqv), and contraction (con). [co] marks the comparison cell. *)
-Inductive coh_name := plain_name | via_name (co : bool) | eqv_name (co : bool) | con_name (co : bool).
-Definition coh_name_eqb a b := match a, b with plain_name, plain_name => true | via_name a, via_name b | eqv_name a, eqv_name b | con_name a, con_name b => Bool.eqb a b | _, _ => false end.
-Lemma coh_name_eqb_sound a b : coh_name_eqb a b = true -> a = b. Proof. destruct a as [|[]|[]|[]], b as [|[]|[]|[]]; cbn; congruence. Qed.
+(* The coherence rule, (eqv), and contraction (con). [co] marks the comparison cell. *)
+Inductive coh_name := plain_name | eqv_name (co : bool) | con_name (co : bool).
+Definition coh_name_eqb a b := match a, b with plain_name, plain_name => true | eqv_name a, eqv_name b | con_name a, con_name b => Bool.eqb a b | _, _ => false end.
+Lemma coh_name_eqb_sound a b : coh_name_eqb a b = true -> a = b. Proof. destruct a as [|[]|[]], b as [|[]|[]]; cbn; congruence. Qed.
 
 Abbreviation index_in := PasteOrder.index_in.
 
@@ -120,11 +113,6 @@ Definition contract (D : Ctx K) : option (Ctx K * Sub K * Sub K) := do s <- redu
   Some (context (map (fun x => subst_ty (entry D x) k) xs), k, arguments (map var xs)).
 End Steps.
 Definition all (c : nat) : bool := true.
-Definition marked (ls : labels) (c : nat) : bool := existsb (Nat.eqb c) ls.
-(* The set C of the general form, as a list: increasing, and only of entries of type
-   ≡. So a set has one list. *)
-Definition eqv_entry (D : Ctx K) (c : nat) : bool := match lookup D c with Some (eqv _ _ _) => true | _ => false end.
-Definition listed (D : Ctx K) (ls : labels) : bool := labels_eqb ls (filter (fun c => marked ls c && eqv_entry D c) (seq 0 (len D))).
 (* Γ₀ in its order: that of Δ, unless what is left is a pasting context in another
    order, which PasteOrder.v computes. Then it is that one. So Δ determines the order.
    [reordering] renames the variables that are left, from their order in Δ (l) to that in Γ₀ (keep). *)
@@ -142,7 +130,7 @@ Fixpoint refl_at (n : nat) (B : Ty K) (u : Tm K) : Tm K := match n with 0 => var
   coherence (refl_at n) (extend (poles B) G) (eqv G v v) (sub_extend (boundary B) u) end.
 Definition refl_ (B : Ty K) (u : Tm K) : Tm K := refl_at (S (dim B)) B u.
 Definition contraction := contract refl_.
-(* The contraction of the first form: every cell goes, and Γ₀ is in its order *)
+(* The contraction of the rule (coh): every cell goes, and Γ₀ is in its order *)
 Definition full_contraction (D : Ctx K) := option_map arranged (contraction all D).
 Definition coh_ := coherence refl_.
 (* |c| : a → b for c : a ≡_B b *)
@@ -202,13 +190,10 @@ Definition side (G : Ctx K) (A : Ty K) : bool := last_gaps A && side_cells G A.
 (* The arity of (eqv): the poles of B, a b : B, t : a → b, s s' : b → a, l : s ; t ≡ 1_b, r : t ; s' ≡ 1_a *)
 Definition inverse_ctx (G : Ty K) : Ctx K := data_ctx G.
 Definition cell_ix (B : Ty K) : Data K := d_ty (generic B) d_nil.
-(* The pattern (Θ, A₀), as the term coh_{Θ,A₀} at the variables of Θ *)
-Definition is_pattern (P : Ctx K) (b : Tm K) : bool := match b with former c _ s => is_plain c && eq_sub s (ids (len P)) | _ => false end.
-Definition via_ix D ls A G0 P B b r : Data K := d_ctx D ls (d_ty A (d_ctx G0 [] (d_ctx P [] (d_ty B (d_tm b (d_sub r d_nil)))))).
-(* The first form does not compare the types of Γ₀ with those of the contraction:
+(* The coherence row does not compare the types of Γ₀ with those of the contraction:
    every entry of Γ₀ is the value of κ at one entry of Δ, so the premise on κ
    fixes its type. *)
-(* The condition on (Γ₀, A₀) of the first form, and the heads allowed in Δ, Γ₀
+(* The condition on (Γ₀, A₀) of the rule, and the heads allowed in Δ, Γ₀
    and A besides coherences. [coh_rows_with] takes both as parameters, so that a planar context can use its own (Core/PlanarRule.v, Core/PlanarTree.v);
    [coh_rows] is the globular one. *)
 Definition globular_accept (G0 : Ctx K) (A0 : Ty K) : bool := pure_ctx G0 && (is_pasting G0 && side G0 A0).
@@ -224,11 +209,6 @@ Definition coh_rows_with (extra : K -> bool) (accept : Ctx K -> Ty K -> bool) (k
   | plain_name, d_ctx D [] (d_ty A (d_ctx G0 [] (d_ty A0 (d_sub keep d_nil)))) => do c <- full_contraction D; let '(G, k, l) := c in
       if eq_sub keep l && (eq_ctx G G0 && (eq_ty (subst_ty A k) A0 && (mixed_ctx_with extra D && (mixed_ctx_with extra G0 && (mixed_ty_with extra A && accept G0 A0))))) then
         Some {| premises := [is_sub G0 k D]; arity := D; result := A |} else None
-  | via_name co, d_ctx D ls (d_ty A (d_ctx G0 [] (d_ctx P [] (d_ty B (d_tm b (d_sub r d_nil)))))) => do c <- contraction (marked ls) D; let '(G, k, _) := c in
-      if eq_ctx G G0 && (eq_ty (subst_ty A k) (subst_ty B r) && (negb (eq_ty A star) && (listed D ls && is_pattern P b))) then
-        let given := [is_ty D A; is_sub G0 k D; is_sub G0 r P; is_tm P b B] in
-        Some (if co then {| premises := given; arity := G0; result := eqv (subst_ty A k) (former (cell (via_name false)) ix k) (subst_tm b r) |}
-              else {| premises := given; arity := D; result := A |}) else None
   | eqv_name co, d_ty G d_nil => let n := len (poles G) in let a := var n in let b := var (n + 1) in
       if eq_ty (generic G) G && has_arrows G then
         Some {| premises := [is_ty (poles G) G]; arity := inverse_ctx G;
@@ -251,9 +231,6 @@ Proof. induction A; cbn; rewrite ?IHA, ?(proj1 mixed_none); reflexivity. Qed.
 Lemma mixed_none_ctx G : mixed_ctx_with (fun _ => false) G = mixed_ctx G.
 Proof. induction G; cbn; rewrite ?IHG, ?mixed_none_ty; reflexivity. Qed.
 Definition coh_rows := coh_rows_with (fun _ => false) globular_accept.
-(* A term of the second form. The pattern is coh_{Θ,A₀}, the marks are given. *)
-Definition via (co : bool) (D : Ctx K) (ls : labels) (A : Ty K) (P : Ctx K) (B : Ty K) (r s : Sub K) : Tm K := match contraction (marked ls) D with
-  | Some (G0, _, _) => former (cell (via_name co)) (via_ix D ls A G0 P B (coh_ P B (ids (len P))) r) s | None => coh empty star s end.
 Definition eqv_of (B : Ty K) (s : Sub K) : Tm K := former (cell (eqv_name false)) (cell_ix B) s.
 Definition eqv_arrow (B : Ty K) (s : Sub K) : Tm K := former (cell (eqv_name true)) (cell_ix B) s.
 (* con_{E,C}(p) at arguments for Γ, E and p, and its comparison cell at arguments for Γ and p *)

@@ -1,5 +1,5 @@
-(* Contraction along a set of cells of type ≡ (the second form of the coherence
-   rule displays such a set; the first form takes all cells): the order does not
+(* Contraction along a set of cells of type ≡ (the coherence rule takes the set of all
+   cells): the order does not
    matter, and the computation finds a contraction when there is one.
 
    Core/Contract.v's computation takes the chosen cells of the highest dimension

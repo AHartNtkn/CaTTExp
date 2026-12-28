@@ -1,4 +1,4 @@
-(* The first form of the coherence rule for ≡ under the duality D: the row of
+(* The coherence rule (coh) for ≡ under the duality D: the row of
    the dual index is there, and the dual coherence has the dual type. *)
 From Stdlib Require Import Arith.PeanoNat Bool.Bool Lists.List Lia.
 From CaTTExp Require Syntax TypingWith Pasting PastingCheck GraySupport Duality PasteDual GrayDual GrayDualRaw DualShapes Pure.

@@ -2,13 +2,13 @@
    (spec ch. 8, §8.1; notes/one-pasting-rule.md), at the dimension that
    Core/Multimap.v's [slot_side] decides.
 
-   The table has the coherence rule (plain, via, eqv) and the multimap heads
+   The table has the coherence rule (plain, eqv, con) and the multimap heads
    of Core/Multimap.v (the list former and planar substitution), but not
    Multimap.v's separate (SLOT-coh) row: a planar coherence is a plain_name
    coherence like any other. The rule's heads check lets the list former and
    planar substitution through ([extra]), and its acceptance test is
    [globular_half] (globular_accept on patterns with no further heads) or [planar_side], which runs [slot_side] on (Γ₀, A₀). So
-   contraction, the second form, (coh-β) and refl come from Contract.v as
+   (con) with (con-β) and refl come from Contract.v as
    they are. With one input, globular_accept is the ordinary rule.
 
    Not here yet: planar substitution as a coherence of a two-vertex tree (it

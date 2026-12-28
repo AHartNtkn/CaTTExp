@@ -31,7 +31,6 @@ Definition index_glob {K} (ix : Data K) : bool := match ix with d_ctx _ _ (d_ty 
 (* The facts about shapes that the proof uses. Core/ContractShapes.v has them. *)
 Record shapes_good {K} (cell : coh_name -> K) (T : table K) : Type := {
   shape_refl : forall A, proper A = true -> refl_good cell T A;
-  shape_pattern : forall A, proper A = true -> is_star A = false -> pattern_good cell T A;
   shape_poles : forall A, proper A = true -> ok_ctx K T (poles A) * ok_ty K T (poles A) (generic A);
   (* the pattern of refl is a CaTT pattern, whatever else the table accepts *)
   shape_refl_glob : forall A u ix s, proper A = true -> Contract.refl_ cell A u = former (cell plain_name) ix s -> index_glob ix = true }.
@@ -52,7 +51,7 @@ Local Notation dual := (dual cell T name_of terms).
 Local Notation D_ty := (map_ty dual). Local Notation D_tm := (map_tm dual). Local Notation D_ctx := (map_ctx dual).
 Local Notation D_sub := (map_sub dual). Local Notation D_data := (map_data dual).
 
-(* What the row of the first form says about its index *)
+(* What the row of (coh) says about its index *)
 Record plain_facts D A G0 A0 keep (r : row K) : Prop := {
   pf_row : exists G k l ys, contraction cell all D = Some (G, k, l) /\ l = arguments (map (var (K := K)) ys) /\ NoDup ys /\ Forall (fun y => y < len D) ys /\
     exists xs, keep = arguments (map (var (K := K)) xs) /\ length xs = length ys /\ length xs = len G0 /\ incl ys xs /\ A0 = subst_ty A (compose k (reordering l keep)) /\

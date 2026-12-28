@@ -28,7 +28,6 @@ Lemma shapes : shapes_good cell T.
 Proof.
   constructor.
   - intros A p. destruct (proper_code A p) as [[m k] [g _]]. apply (shape_facts cell T A). rewrite g. apply refl_every; auto.
-  - intros A p star_. destruct (proper_code A p) as [[m k] [g [e _]]]. cbn [fst snd] in *. apply (shape_facts cell T A). rewrite g. apply pattern_every; auto. rewrite <- e. now destruct A.
   - intros A p. destruct (proper_code A p) as [[m k] [g _]]. cbn [fst snd] in *. destruct (generic_shape A) as [_ [ep _]]. pose proof (shape_ok T m k) as h. rewrite <- g, ep in h. exact h.
   - intros A u ix s p e. destruct (proper_code A p) as [[m k] [g [d _]]]. cbn [fst snd] in *. 
     destruct (refl_glob cell A m k u ix s g ltac:(rewrite <- (proj1 (proj2 (generic_shape A))), g; reflexivity) d e) as (D & A' & A0 & keep & -> & h). exact h.
@@ -67,9 +66,8 @@ Lemma dual_images k ix r : term_rows K src k ix = Some r -> ok_all K src (given 
   { t & (tm_image D k ix (map_data D ix) = Some (len (arity r), t)) * ok_tm K T (map_ctx D (arity r)) t (map_ty D (result r)) }%type.
 Proof.
   intros found' all0 all'. pose proof (turned_rows _ _ _ found') as found. pose proof (Shared.same_all src T turned_rows (fun _ => eq_refl) (fun _ _ _ _ => eq_refl) eq_refl _ all0) as all. change (tm_image D k ix (map_data D ix)) with (dual_image cell T name_of terms k ix (map_data D ix)). destruct (name_of k) as [c|] eqn:nk.
-  - assert (low : turnable k ix = true) by (cbn in found'; now destruct (turnable k ix)). unfold turnable in low. rewrite nk in low. apply name_of_sound in nk. subst k. rewrite rows in found. destruct c as [|co|co|co].
+  - assert (low : turnable k ix = true) by (cbn in found'; now destruct (turnable k ix)). unfold turnable in low. rewrite nk in low. apply name_of_sound in nk. subst k. rewrite rows in found. destruct c as [|co|co].
     + eexists. now apply (plain_image cell T rows name_refl sides shapes name_of name_of_cell terms solid_terms narrow).
-    + eexists. now apply (via_image cell T rows name_refl sides shapes name_of name_of_cell terms solid_terms narrow).
     + assert (form : {G | ix = d_ty G d_nil}) by (destruct ix as [| |G [| | | |]| |]; try (exfalso; discriminate found); now exists G). destruct form as [G ->].
       eexists. now apply (eqv_image cell T rows name_refl sides name_of name_of_cell terms).
     + eexists. apply (con_image cell T rows name_refl sides name_of name_of_cell terms narrow); auto. now intros ->.

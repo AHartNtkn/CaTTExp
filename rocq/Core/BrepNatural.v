@@ -310,7 +310,7 @@ Lemma same_named_sound a b : same_named a b = true -> a = b.
 Proof. destruct a, b; cbn; try discriminate; intros e; f_equal; auto using coh_name_eqb_sound, brep_eqb_sound. Qed.
 Lemma same_named_refl a : same_named a a = true.
 Proof.
-  destruct a as [c|[k p q i]|n]; cbn; auto; [now destruct c as [|[]|[]|[]]|].
+  destruct a as [c|[k p q i]|n]; cbn; auto; [now destruct c as [|[]|[]]|].
   unfold brep_eqb; cbn [b_kind b_p b_q b_i]. now rewrite !Nat.eqb_refl.
 Qed.
 Definition brep_table : table (named N) := {|
@@ -327,7 +327,6 @@ Proof.
   - intros defs apart [c|b|n] ix r found all; [| |discriminate]; cbn [term_rows brep_table] in *.
     + apply (coh_natural rule same_named same_named_refl same_named_sound globular_accept (unfold brep_table defs) (fun _ => eq_refl) (fun _ _ _ _ _ => eq_refl)) with (T := with_definitions brep_table defs).
       * intros c' ix0 ix' r' here. exact (separate_itself brep_table defs (rule c') ix0 ix' r' apart here).
-      * intros k ix0 iy n t. now apply unfold_solid_image.
       * intros ix'. destruct some_row as [iy [r' here]]. cbn [term_rows with_definitions]. now rewrite (proj1 apart _ _ _ here).
       * reflexivity.
       * exact found.

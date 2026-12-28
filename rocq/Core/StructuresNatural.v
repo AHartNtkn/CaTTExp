@@ -1897,7 +1897,7 @@ Definition same_snamed (a b : snamed N) : bool := match a, b with
 Lemma same_snamed_sound a b : same_snamed a b = true -> a = b.
 Proof. destruct a, b; cbn; try discriminate; intros e; f_equal; auto using coh_name_eqb_sound, st_eqb_sound, Multimap.mm_eqb_sound. Qed.
 Lemma same_snamed_refl a : same_snamed a a = true.
-Proof. destruct a as [c|b|m|n]; cbn; [now destruct c as [|[]|[]|[]]| |apply Multimap.mm_eqb_refl|apply eq_refl_]. destruct b; unfold st_eqb; now rewrite ?eqb_reflx, !Nat.eqb_refl. Qed.
+Proof. destruct a as [c|b|m|n]; cbn; [now destruct c as [|[]|[]]| |apply Multimap.mm_eqb_refl|apply eq_refl_]. destruct b; unfold st_eqb; now rewrite ?eqb_reflx, !Nat.eqb_refl. Qed.
 Definition st_table : table (snamed N) := {|
   term_rows := fun k ix => match k with srule c => coh_rows srule same_snamed c ix | sstruct b => st_rows sstruct srule same_snamed smm b ix | smm p => Multimap.mm_rows smm p ix | sdefined _ => None end;
   same_name := same_snamed; same_name_sound := same_snamed_sound;
@@ -1917,7 +1917,6 @@ Proof.
   - intros defs apart [c|b|p|n] ix r found all; [| | |discriminate]; cbn [term_rows st_table] in *.
     + apply (coh_natural srule same_snamed same_snamed_refl same_snamed_sound globular_accept (unfold st_table defs) (fun _ => eq_refl) (fun _ _ _ _ _ => eq_refl)) with (T := with_definitions st_table defs).
       * intros c' ix0 ix' r' here. exact (separate_itself st_table defs (srule c') ix0 ix' r' apart here).
-      * intros k ix0 iy n t. now apply unfold_solid_image.
       * intros ix'. destruct some_row as [iy [r' here]]. cbn [term_rows with_definitions]. now rewrite (proj1 apart _ _ _ here).
       * reflexivity.
       * exact found.

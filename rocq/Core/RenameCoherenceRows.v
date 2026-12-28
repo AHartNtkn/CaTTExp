@@ -74,19 +74,6 @@ Proof.
   intuition.
 Qed.
 
-Local Lemma listed_relabel D ls : listed (rctx D) ls = listed D ls.
-Proof.
-  unfold listed. rewrite relabel_len. f_equal. apply filter_ext. intros c.
-  unfold eqv_entry. rewrite relabel_lookup. destruct (lookup D c) as [[| |]|]; reflexivity.
-Qed.
-Local Lemma is_pattern_relabel P b : is_pattern rc' same' (rctx P) (rtm b) = is_pattern rc same P b.
-Proof.
-  destruct b as [| |k ix s]; [reflexivity..|].
-  change (is_plain rc' same' (label k) && eqb_sub L same' (rsub s) (ids (len (rctx P))) =
-    is_plain rc same k && eqb_sub K same s (ids (len P))).
-  rewrite relabel_len, <- ((RenameContraction.ids_relabel (rho := rho)) (len P)) at 1.
-  now rewrite cmp_sub, plain_head_relabel.
-Qed.
 Local Lemma has_arrows_relabel A : has_arrows (rty A) = has_arrows A.
 Proof. destruct A as [|? ? ? []|]; reflexivity. Qed.
 
@@ -104,7 +91,7 @@ Lemma coherence_row_relabel accept accept' :
   coh_rows_with rc' same' in_patterns accept' c (rdata ix) =
     option_map (relabel_row label) (coh_rows_with rc same in_patterns accept c ix).
 Proof.
-  intros accepts c ix. destruct c as [|comparison|comparison|comparison].
+  intros accepts c ix. destruct c as [|comparison|comparison].
   - destruct ix as [|D [|x xs] rest| | |]; try reflexivity.
     destruct rest as [| |A rest| |]; try reflexivity.
     destruct rest as [|D0 [|x xs] rest| | |]; try reflexivity.
@@ -117,27 +104,6 @@ Proof.
     rewrite cmp_sub, cmp_ctx, <- cv, cmp_ty.
     destruct mixed_relabel as [mt [_ [mD _]]]. rewrite !mD, mt, accepts.
     now destruct (_ && _).
-  - destruct ix as [|D ls rest| | |]; try reflexivity.
-    destruct rest as [| |A rest| |]; try reflexivity.
-    destruct rest as [|D0 [|x xs] rest| | |]; try reflexivity.
-    destruct rest as [|P [|x xs] rest| | |]; try reflexivity.
-    destruct rest as [| |B rest| |]; try reflexivity.
-    destruct rest as [| | |b rest|]; try reflexivity.
-    destruct rest as [| | | |s rest]; try reflexivity.
-    destruct rest; try reflexivity.
-    cbn [coh_rows_with relabel_data].
-    rewrite (contraction_relabel (rho := rho)).
-    destruct (contraction rc (marked ls) D) as [[[G k] l]|]; cbn [option_map RenameContraction.mapped_cone]; [|reflexivity].
-    rewrite cmp_ctx, <- !cv, !cmp_ty, listed_relabel, is_pattern_relabel.
-    fold (relabel_ty label) (relabel_tm label) (relabel_ctx label) (relabel_sub label) (relabel_data label).
-    pose proof (cmp_ty A star) as is_star.
-    change (eqb_ty L same' (rty A) star = eqb_ty K same A star) in is_star.
-    rewrite is_star.
-    destruct (_ && _); [|reflexivity].
-    destruct comparison; [|reflexivity].
-    unfold relabel_row. cbn [option_map arity result premises map relabel_premise relabel_ty relabel_tm relabel_data].
-    fold (relabel_ty label) (relabel_tm label) (relabel_ctx label) (relabel_sub label).
-    rewrite cv. try rewrite ct. reflexivity.
   - destruct ix as [| |A rest| |]; try reflexivity. destruct rest; try reflexivity.
     cbn [coh_rows_with relabel_data].
     rewrite (RenameContraction.generic_relabel (rho := rho)), cmp_ty, has_arrows_relabel, (RenameContraction.poles_relabel (rho := rho)), relabel_len.

@@ -37,8 +37,7 @@
    Rows: the lift [p, q, r] (ar_lift a c) and its three cells,
    [p, q, r][0] ≡ p, [p, q, r][1] ≡ q (ar_cell a c 0, 1) and
    mv([p, q, r][i]) ≡ r (ar_cell a c 2), where mv moves the square along the
-   first two cells: one use of the general form of the coherence rule (via,
-   (coh′)) with both cells contracted ([move_sq]), in the gap g0. The
+   first two cells: two uses of contraction (con), one inside the other ([move_sq]), in the gap g0. The
    composites are coherences over the n objects of the maps ([thn]).
    j = 0 is accepted at every c, and j = 1 at every a and c. With a, c ≥ 1, g0 is
    a middle gap, and the contraction in the move puts refl for a cell there,
@@ -176,23 +175,17 @@ Definition mv_base : Ctx K := let P := Pn n in
   cx (repeat star (S n) ++ [P; P; P; P; arrg P (vv 1) (vv 3) g; arrg P (vv 2) (vv 4) g; arrg P (vv 1) (vv 2) g; arrg P (vv 3) (vv 4) g]).
 Definition sq_on (l r : Tm K) : Ty K :=
   arrg (arrg (Pn n) (vv 1) (vv 4) g) (thn n g (aobjs n) (vv 1) (vv 3) (vv 4) (vv 5) r) (thn n g (aobjs n) (vv 1) (vv 2) (vv 4) l (vv 6)) g.
-(* The move is one use of the general form of the coherence rule (Core/Contract.v's
-   via, (coh′)), at every gap: over the base, p (n+9), k₀ : c₀ ≡ p (n+10), q (n+11),
-   k₁ : c₁ ≡ q (n+12) and m : sᵢ ; c₁ → c₀ ; tᵢ (n+13), of type sᵢ ; q → p ; tᵢ, with
-   k₀ and k₁ contracted. The pattern is the generic 2-cell between maps with n inputs
-   in the gap g, at m. Its cell (via at true) gives mv(m; refl, refl) ≡ the pattern at m, coh_{disk2}[…, m], and one more coherence over disk2 gives ≡ m. *)
-Definition mv_ctx : Ctx K := let P := Pn n in
-  fold_left extend [arrg P (vv 1) (vv 2) g; eqv (arrg P (vv 1) (vv 2) g) (vv 7) (vv 9);
-                    arrg P (vv 3) (vv 4) g; eqv (arrg P (vv 3) (vv 4) g) (vv 8) (vv 11); sq_on (vv 7) (vv 8)] mv_base.
-Definition mv_labels : list nat := [n + 10; n + 12].
-Definition disk2 : Ctx K := let P := Pn n in
-  cx (repeat star (S n) ++ [P; P; arrg P (vv 1) (vv 2) g; arrg P (vv 1) (vv 2) g; arrg (arrg P (vv 1) (vv 2) g) (vv 3) (vv 4) g]).
-Definition disk2_ty : Ty K := arrg (arrg (Pn n) (vv 1) (vv 2) g) (vv 3) (vv 4) g.
-(* the pattern's arguments, over what is left after the contraction: the base, c₀ (n+7), c₁ (n+8), m (n+9) *)
-Definition mv_at : Sub K :=
-  sl (aobjs n ++ [vv 1; vv 4; thn n g (aobjs n) (vv 1) (vv 3) (vv 4) (vv 5) (vv 8); thn n g (aobjs n) (vv 1) (vv 2) (vv 4) (vv 7) (vv 6); vv 9]).
+(* The move is two contractions (con) (Core/Contract.v), at every gap. Over the base and
+   m : sᵢ ; c₁ → c₀ ; tᵢ (n+9): first p (n+10) and k₀ : c₀ ≡ p (n+11), from m itself, then
+   q (n+12) and k₁ : c₁ ≡ q (n+13), from the first. The result is of type sᵢ ; q → p ; tᵢ. At
+   refls the two cells (con-β) join it to m. *)
+Definition mv_1 : Ctx K := let P := Pn n in
+  fold_left extend [sq_on (vv 7) (vv 8); arrg P (vv 1) (vv 2) g; eqv (arrg P (vv 1) (vv 2) g) (vv 7) (vv 10)] mv_base.
+Definition mv_2 : Ctx K := let P := Pn n in
+  fold_left extend [arrg P (vv 3) (vv 4) g; eqv (arrg P (vv 3) (vv 4) g) (vv 8) (vv 12)] mv_1.
 Definition move_sq (base : list (Tm K)) (c0 c1 p q k0 k1 m : Tm K) : Tm K :=
-  via cell false mv_ctx mv_labels (sq_on (vv 9) (vv 11)) disk2 disk2_ty mv_at (sl (base ++ [c0; c1; p; k0; q; k1; m])).
+  let b := base ++ [c0; c1; m; p; k0] in
+  con cell false mv_2 (sq_on (vv 10) (vv 12)) (sl (b ++ [q; k1; con cell false mv_1 (sq_on (vv 10) (vv 8)) (sl (b ++ [m]))])).
 End Move.
 
 Definition lift_ar a c (D : Ty K) : Tm K := former (self (ar_lift a c)) (d_ty D d_nil) (ids (len (ar_ctx a c D))).

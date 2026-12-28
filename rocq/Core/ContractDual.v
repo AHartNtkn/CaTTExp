@@ -49,17 +49,6 @@ Definition plain_dual (ix0 ix : Data K) : Tm K :=
 Definition turn_cell (A : Ty K) (a b c : Tm K) : Tm K := let n := len (poles A) in
   ind cell (disk A) (generic A) (var n) (eqv (generic A) (var (S n)) (var n)) false (sub_extend (sub_extend (sub_extend (sub_extend (boundary A) a) b) c) (refl_ A a)).
 
-(* The second form: the pattern is replaced by the dual pattern. *)
-Definition via_dual (co : bool) (ix0 ix : Data K) : Tm K := match ix0, ix with
-  | d_ctx D ls _, d_ctx D' _ (d_ty A' (d_ctx G0' _ (d_ctx _ _ (d_ty _ (d_tm (former _ ixb s) (d_sub r _)))))) =>
-      let P := arity_of ixb in let B := result_of ixb in let r' := compose s r in
-      let b := former (cell plain_name) ixb (ids (len P)) in let iv := via_ix D' ls A' G0' P B b r' in
-      if co then match contraction cell (marked ls) D' with
-        | Some (_, k, _) => turn_cell (subst_ty A' k) (former (cell (via_name false)) iv k) (subst_tm b r') (former (cell (via_name true)) iv (ids (len G0')))
-        | None => junk end
-      else former (cell (via_name false)) iv (ids (len D'))
-  | _, _ => junk end.
-
 (* (eqv): inverse data of t is inverse data of D t, with the two inverses exchanged. *)
 Definition eqv_dual (co : bool) (G0 G : Ty K) : Tm K :=
   let n := len (poles G) in let v i := var (n + i) in let flip_ := back (dim G0) in
@@ -83,8 +72,6 @@ Definition con_dual (co : bool) (ix : Data K) : Tm K := match ix with
 Definition dual_image (k : K) (ix0 ix : Data K) : option (nat * Tm K) := match name_of k with
   | None => terms k ix0 ix
   | Some plain_name => Some (len (arity_of ix), plain_dual ix0 ix)
-  | Some (via_name false) => Some (len (arity_of ix), via_dual false ix0 ix)
-  | Some (via_name true) => match ix with d_ctx _ _ (d_ty _ (d_ctx G _ _)) => Some (len G, via_dual true ix0 ix) | _ => None end
   | Some (eqv_name co) => match ix0, ix with d_ty G0 _, d_ty G _ => Some (len (poles G) + 7, eqv_dual co G0 G) | _, _ => None end
   | Some (con_name co) => Some (if co then len (arity_of ix) - 1 else S (len (arity_of ix)), con_dual co ix) end.
 Definition dual : @table_map K K := dual_map dual_image.
@@ -246,17 +233,12 @@ Qed.
 Hypothesis solid_terms : forall k ix0 ix n t, terms k ix0 ix = Some (n, t) -> is_var t = false.
 Lemma coherence_no_var r D A s : is_var (coherence cell r D A s) = false.
 Proof. destruct (coherence_form cell r D A s) as [[G [k [l [_ ->]]]]| ->]; reflexivity. Qed.
-Lemma via_no_var co D ls A P B r s : is_var (via cell co D ls A P B r s) = false.
-Proof. unfold via. now destruct (contraction cell (marked ls) D) as [[[G k] l]|]. Qed.
 Lemma dual_solid t : is_var (D_tm t) = is_var t.
 Proof.
   destruct t as [i|G A s|k ix s]; [reflexivity|reflexivity|]. rewrite step_former. unfold put_tm. destruct (dual_image k ix (D_data ix)) as [[n t]|] eqn:e; [|reflexivity]. destruct (_ && _); [|reflexivity]. apply still_no_var. revert e.
-  unfold dual_image. destruct (name_of k) as [[|[|]|co|co]|]; [| | | | |apply solid_terms].
+  unfold dual_image. destruct (name_of k) as [[|co|co]|]; [| | |apply solid_terms].
   - intros [= _ <-]. unfold plain_dual. destruct (refl_shape ix); [destruct (D_data ix) as [|[|]| | |]; try reflexivity; apply coherence_no_var|].
     destruct (arrow_shape ix); [|reflexivity]. destruct (D_data ix) as [|[|[|[|]]]| | |]; try reflexivity. unfold turned_arrow. destruct (back _); apply coherence_no_var.
-  - destruct (D_data ix) as [|? ? [| |? [|? ? ?| | |]| |]| | |]; try discriminate. intros [= _ <-]. unfold via_dual.
-    repeat match goal with |- is_var (match ?x with _ => _ end) = false => destruct x; try reflexivity end; apply via_no_var.
-  - intros [= _ <-]. unfold via_dual. repeat match goal with |- is_var (match ?x with _ => _ end) = false => destruct x; try reflexivity end.
   - destruct ix as [| |G0 ?| |]; try discriminate. destruct (D_data _) as [| |G ?| |]; try discriminate. intros [= _ <-]. unfold eqv_dual. destruct co; reflexivity.
   - intros [= _ <-]. unfold con_dual. repeat match goal with |- is_var (match ?x with _ => _ end) = false => destruct x; try reflexivity end.
 Qed.

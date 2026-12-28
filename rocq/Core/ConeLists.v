@@ -14,7 +14,7 @@
    υ_d ∘ ⟪L⃗, f, R⃗⟫ is the coherence over the planar tree with f below υ_d
    (Core/PlanarTree.v). A\C := ∀(e : (A, W ▸ C)) and C/A := ∀(e : (W, A ▸ C))
    are such cones, ⊤ is the cone with no entry, and n = 0 gives points
-   ( ▸ U). (unit) has the form of (coh′), as in Core/ShapeInputs.v.
+   ( ▸ U). (unit) has the form of (con), as in Core/ShapeInputs.v.
 
    The signature is an index d_ctx E [] d_nil whose first q entries are Γ,
    the entry q the carrier W, and every later entry an operation

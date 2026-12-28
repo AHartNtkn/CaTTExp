@@ -1,7 +1,7 @@
 (* The comparison of notes/comparing-translations.md §§2 and 4 at multimaps, in the kernel's table.
    Every object x has a second one x′ and x̂ : x ≡ x′. T transports a multimap (X₁, …, Xₙ ▸ Z) along
    the comparisons of its objects ([carry]). The comparison of a planar composite with the composite
-   of the second copies is one coherence of the first form, at objects of any place ([composites]).
+   of the second copies is one coherence (coh), at objects of any place ([composites]).
    The same for cells between multimaps: T of a cell, and T of a vertical composite ([cells_vertical]). *)
 From Stdlib Require Import Arith.PeanoNat Lists.List Bool.Bool.
 From CaTTExp Require Import Core.Syntax Core.Typing Core.Contract Core.Multimap Core.PlanarRule Core.PlanarTree.

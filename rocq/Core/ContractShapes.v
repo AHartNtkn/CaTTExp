@@ -1,7 +1,5 @@
-(* The two closed facts that Core/ContractInduction.v asks of a type of cells,
-   refl at its generic cell and the pattern "a cell of its own type", in every
-   dimension. So induction on t ≡ u, with its comparison cell, is an instance of
-   the coherence rule of Core/Contract.v for every type of cells.
+(* The closed fact that induction asks of a type of cells: refl at its generic cell, in
+   every dimension, for every table with the coherence rule of Core/Contract.v.
 
    A type of cells has m levels of → and then k levels of ≡. Its disk is the disk
    of dimension m, followed by k pairs: a cell v of the type so far, and a cell
@@ -340,10 +338,6 @@ Proof.
       destruct k as [|k]; [destruct m; [lia|reflexivity]|]. rewrite type_step. reflexivity. }
     rewrite cells, read_base. apply join; auto. intros ->. now left.
 Qed.
-Lemma type_side m k : m + k <> 0 -> side (tower_ctx m 0) (T_ m k) = true.
-Proof.
-  destruct k as [|k]; [|intros _; apply refl_side]. destruct m as [|m]; [lia|]. intros _. unfold type_at. cbn [tower fst arrows]. unfold side. cbn [last_gaps]. rewrite arrows_last. cbn [andb side_cells read_tm]. rewrite read_base, read_arrows. apply DesUnits.disk_top_side.
-Qed.
 
 (* The arguments that are left are the variables of the disk *)
 Fixpoint old_ids n : Old.Sub E := match n with 0 => Old.sub_empty | S n => Old.sub_extend (old_ids n) (Old.var n) end.
@@ -360,21 +354,6 @@ Lemma read_kappa m k i : i < S (m + m) -> Old.sub_lookup E (read_sub (kappa m k)
 Proof.
   intros lt. induction k as [|k IH]; [apply read_ids_lookup|]. cbn [kappa_at read_sub Old.sub_lookup Old.sub_len]. rewrite read_len, kappa_len.
   destruct (Nat.eqb_spec i (S (S (m + k + (m + k))))); [lia|]. destruct (Nat.eqb_spec i (S (m + k + (m + k)))); [lia|exact IH].
-Qed.
-Lemma read_coherence m k A : read_tm (coh_ cell (tower_ctx m k) A (kappa m k)) = Old.coh (DesArity.disk m) (read_ty (subst_ty A (kappa m k))) (old_ids (S (m + m))).
-Proof. unfold coh_. rewrite coherence_tower by (first [exact (refl_in cell)|intros _; exact (refl_steady_ cell)]). cbn [read_tm index]. now rewrite read_base, pick_ids by (apply read_kappa). Qed.
-(* The composite of one cell, and the cell *)
-Lemma unit_side m k : m + k <> 0 -> side (tower_ctx m 0) (eqv (T_ m k) (coh_ cell (tower_ctx m k) (shape m k) (kappa m k)) (rho m k)) = true.
-Proof.
-  intros pos. set (t := coh_ cell (tower_ctx m k) (shape m k) (kappa m k)).
-  assert (cells : side (tower_ctx m 0) (eqv (T_ m k) t (rho m k)) = GraySupport.gray_coherence (read_ctx (tower_ctx (K := K) m 0)) (read_ty (T_ m k)) (read_tm t) (read_tm (rho m k))).
-  { unfold side. change (last_gaps (eqv (T_ m k) t (rho m k))) with (last_gaps (T_ m k)). rewrite type_last. cbn [andb]. unfold side_cells.
-    destruct k as [|k]; [destruct m; [lia|reflexivity]|]. rewrite type_step. reflexivity. }
-  rewrite cells, read_base. unfold t. rewrite read_coherence, kappa_shape. destruct k as [|k].
-  - assert (e : GraySupport.top_support (Old.coh (DesArity.disk (K := E) m) (read_ty (T_ m 0)) (old_ids (S (m + m)))) = [[m + m]]).
-    { change (T_ m 0) with (arrows (K := K) m). rewrite read_arrows, old_ids_id, DesUnits.unary_top. destruct m; [lia|reflexivity]. }
-    apply join; [exact pos|rewrite e; reflexivity|intros _; rewrite e; now left].
-  - apply join; [exact pos| |discriminate]. rewrite cell_next, read_coherence, refl_type. reflexivity.
 Qed.
 (* The pattern of refl over a shape is a CaTT pattern *)
 Lemma refl_glob B m k u ix s : generic B = shape m k -> poles B = poles (shape m k) -> dim B = m + k ->
@@ -463,32 +442,10 @@ Proof.
   induction k as [|k [[dk dr] dT]].
   - destruct (top_ok m 0) as [a b]. rewrite Nat.add_0_r in b. repeat split; [|exact b|exact a]. cbn [kappa_at]. rewrite <- (base_len (K := K) m). apply (ids_into K T); [auto|apply tower_ok].
   - assert (next : ok_tm (tower_ctx m 0) (rho m (S k)) (T_ m (S k))).
-    { rewrite cell_step, type_step. apply refl_typed; auto using tower_ok, type_low. destruct (shape_facts cell T (T_ m k)) as [to _]. apply to. rewrite (proj1 (type_shape refl_ m k)). exact (refl_shape m k dk). }
+    { rewrite cell_step, type_step. apply refl_typed; auto using tower_ok, type_low. apply (shape_facts cell T (T_ m k)). rewrite (proj1 (type_shape refl_ m k)). exact (refl_shape m k dk). }
     repeat split; [|exact next|rewrite type_step; now constructor]. cbn [kappa_at tower_ctx]. constructor; [constructor; [exact dk|now rewrite kappa_shape]|].
     rewrite type_step in next. cbn [shape subst_ty subst_tm]. rewrite (proj1 unused) by (rewrite kappa_len; apply shape_in; lia). rewrite kappa_shape.
     rewrite sub_before by (rewrite kappa_len; lia). rewrite kappa_last, sub_last by apply kappa_len. exact next.
 Qed.
 Theorem refl_every m k : refl_good cell T (shape m k). Proof. apply refl_shape, kappa_ok. Qed.
-Lemma pattern_at m k : pattern cell (shape m k) = coh_ cell (tower_ctx m k) (shape m k) (ids (S ((m + k) + (m + k)))).
-Proof. unfold pattern. now rewrite generic_of, disk_shape, tower_len. Qed.
-Theorem pattern_every m k : m + k <> 0 -> pattern_good cell T (shape m k).
-Proof.
-  intros pos. unfold pattern_good. rewrite pattern_at, generic_of, disk_shape. split.
-  - unfold coh_. rewrite coherence_tower by (first [exact (refl_in cell)|intros _; exact (refl_steady_ cell)]). unfold is_pattern, is_plain. rewrite name_refl, tower_len. apply (eqb_refl K (same_name K T) name_refl).
-  - set (B := shape m k). rewrite <- (proj1 (subst_ids (S ((m + k) + (m + k)))) B) at 2. unfold B. destruct (top_ok m k) as [dT _]. apply tower_coherence; [apply kappa_ok|apply deep_shape| |exact dT|].
-    + rewrite kappa_shape. now apply type_side.
-    + rewrite <- (tower_len (K := K) m k). apply (ids_into K T); [auto|apply tower_ok].
-Qed.
-(* The composite of one cell is joined to the cell *)
-Definition unit_cell (A : Ty K) : Tm K := coh_ cell (disk A) (eqv (generic A) (pattern cell A) (top A)) (ids (len (disk A))).
-Theorem unit_every m k : m + k <> 0 -> ok_tm (disk (shape m k)) (unit_cell (shape m k)) (eqv (shape m k) (pattern cell (shape m k)) (top (shape m k))).
-Proof.
-  intros pos. unfold unit_cell, top. rewrite generic_of, disk_shape, tower_len, poles_len. set (A := eqv _ _ _). rewrite <- (proj1 (subst_ids (S ((m + k) + (m + k)))) A) at 2. destruct (top_ok m k) as [dT dv].
-  pose proof (snd (pattern_every m k pos)) as dp. rewrite generic_of, disk_shape in dp. apply tower_coherence; [apply kappa_ok|..].
-  - unfold A. deepen. now rewrite deep_shape, pattern_at, (pdeep_coh cell (same_name K T) name_refl _ _ _ (deep_tower m k) (deep_shape m k) (pdeep_ids _ _ _)).
-  - unfold A. cbn [subst_ty subst_tm]. rewrite kappa_shape, kappa_last, pattern_at. unfold coh_. rewrite coherence_subst.
-    rewrite <- (kappa_len refl_ m k) at 1. rewrite compose_ids. now apply unit_side.
-  - unfold A. constructor; auto.
-  - rewrite <- (tower_len (K := K) m k). apply (ids_into K T); [auto|apply tower_ok].
-Qed.
 End Facts.

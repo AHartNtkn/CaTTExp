@@ -122,7 +122,7 @@ Definition usual_one q E k (ps sg : list (Tm name)) F : Tm name := let m := k - 
     [W; F; x; a1; pf c; one_; kn_beta q (con_ix q E k (tgt_ E k)) (ps ++ firstn m sg ++ [opP W X; along_one n_st q (Brep.take k E) (arr star (v q) (tgt_ E k)) (ps ++ firstn m sg) (opP W X)])].
 
 (* 3. The kernel's whiskering of ≡ by a map, which is an induction term, and the same as one coherence *)
-(* whiskering by the kernel's second form and by one coherence *)
+(* whiskering by contraction (con) and by one coherence *)
 Definition Pw : list (Ty name) := [star; star; ob 0 1; star; ob 1 3].
 Definition Pwc := ctx_of Pw.
 Definition hv_ f := comp (v 0) (v 1) (v 2) (v 3) f.

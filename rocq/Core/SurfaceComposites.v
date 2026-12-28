@@ -352,7 +352,7 @@ Local Abbreviation bind := (bind rule_name). Local Abbreviation generic_env := (
 Local Abbreviation ty_home := (ty_home rule_name). Local Abbreviation tm_home := (tm_home rule_name). Local Abbreviation sub_home := (sub_home rule_name).
 Local Abbreviation args_home := (args_home rule_name). Local Abbreviation ctx_home := (ctx_home rule_name).
 Local Abbreviation glued := (glued (K := K) m). Local Abbreviation the_head := (SortedWords.head rule m).
-(* The generic composite is a term of the coherence rule, of the first form *)
+(* The generic composite is a term of the coherence rule *)
 Hypothesis is_head : forall k p q A s, k < p -> k < q -> head rule_name (the_head k p q A s) = Some (true, glued k p q, A, s).
 
 Lemma disk_home n : ctx_home (disk m n).

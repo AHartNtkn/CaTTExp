@@ -3,7 +3,7 @@
    A cell c : a ≡ b between cells a, b in gap 2 of a binary map (MiddleGapsJ.v, G 2) has a
    type that is not of first or last gaps. refl_a is typed there, and its value in the
    generic environment is the identity of a, as SurfaceWords.v ([refl_has]) gives in every
-   gap. So the words theorems, clause_sorted, clause_plain and clause_via no longer ask first
+   gap. So the words theorems, clause_sorted and clause_plain no longer ask first
    or last gaps.
 
    |c| of the words (SortedWords.v, [bar]) has the type a → b of gap 0, which is not typed

@@ -58,12 +58,11 @@ Definition two : Ctx K := extend (extend (extend (stars 2) (arr star (var 0) (va
 Example ordinary_composite : accepts two (c_ two (arr star (var 0) (var 3))) (arr star (var 0) (var 3)) = true.
 Proof. vm_compute. reflexivity. Qed.
 
-(* (coh-β) at a planar pattern: over Γ₀ = base without h, the instance at κ is
-   the pattern's coherence g ∘ f ⇒ g ∘ f *)
+(* (con-β) at a planar cell: h and c : g ∘ f ≡ h are contracted, from p : g ∘ f ⇒ g ∘ f *)
 Definition fg : Ctx K := extend (extend (stars 3) (hom [0] 1)) (hom [1] 2).
 Definition loop : Ty K := arr (hom [0] 2) gf gf.
-Definition beta_term := via rule true E [len base] h_to_gf fg loop (ids 5) (ids 5).
-Example planar_coh_beta_typed : match typed fg beta_term with Some (eqv _ _ _) => true | _ => false end = true.
+Definition beta_term := con rule true E h_to_gf (ids 6).
+Example planar_con_beta_typed : match typed (extend fg loop) beta_term with Some (eqv _ _ r) => eqb_tm K (same_name K T) r (var 5) | _ => false end = true.
 Proof. vm_compute. reflexivity. Qed.
 
 (* The globular half does not judge a pattern with a head it cannot read: over

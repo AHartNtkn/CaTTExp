@@ -56,7 +56,7 @@ Definition same_head (a b : head N) : bool := match a, b with
 Lemma same_head_sound a b : same_head a b = true -> a = b.
 Proof. destruct a, b; cbn; try discriminate; intros e; f_equal; auto using coh_name_eqb_sound, mm_eqb_sound, st_eqb_sound, desc_eqb_sound, sh_eqb_sound, prod_eqb_sound, ConeLists.cl_eqb_sound, fill_eqb_sound, image_eqb_sound. Qed.
 Lemma same_head_refl a : same_head a a = true.
-Proof. destruct a as [c|m|b|d|b|p|b|f|i|n]; cbn; [now destruct c as [|[]|[]|[]]|destruct m; cbn; now rewrite ?Nat.eqb_refl| | |apply sh_eqb_refl|destruct p; apply Nat.eqb_refl|apply ConeLists.cl_eqb_refl|apply fill_eqb_refl|apply image_eqb_refl|apply eq_refl_]; [destruct b; unfold st_eqb; now rewrite ?eqb_reflx, !Nat.eqb_refl|destruct d as [[] i]; unfold desc_eqb; cbn; apply Nat.eqb_refl]. Qed.
+Proof. destruct a as [c|m|b|d|b|p|b|f|i|n]; cbn; [now destruct c as [|[]|[]]|destruct m; cbn; now rewrite ?Nat.eqb_refl| | |apply sh_eqb_refl|destruct p; apply Nat.eqb_refl|apply ConeLists.cl_eqb_refl|apply fill_eqb_refl|apply image_eqb_refl|apply eq_refl_]; [destruct b; unfold st_eqb; now rewrite ?eqb_reflx, !Nat.eqb_refl|destruct d as [[] i]; unfold desc_eqb; cbn; apply Nat.eqb_refl]. Qed.
 (* The coherence rule reads the multimap heads through [as_multimap]: they may
    occur in its patterns, and a pattern may meet the planar condition in place of
    the globular one (PlanarTree.v). *)
@@ -96,7 +96,6 @@ Proof.
   intros defs apart ix r found all. cbn [kernel_rows] in *.
   apply (coh_natural_with rule same_head same_head_refl same_head_sound accept in_patterns (unfold kernel defs) (fun _ => eq_refl) (fun _ _ _ _ _ => eq_refl)) with (T := with_definitions kernel defs).
   - intros c' ix0 ix' r' here. exact (separate_itself kernel defs (rule c') ix0 ix' r' apart here).
-  - intros k ix0 iy n t. now apply unfold_solid_image.
   - intros ix'. destruct some_row as [iy [r' here]]. cbn [term_rows with_definitions]. now rewrite (proj1 apart _ _ _ here).
   - reflexivity.
   - intros k ix' r' s e here length. destruct k as [c'|n| | | | | | | |]; try discriminate e. exact (mm_image kernel multimap (fun _ _ => eq_refl) defs apart n ix' r' s here length).
@@ -162,7 +161,7 @@ Proof. exact (wider_rows rule same_head in_patterns accept accept_wider c ix r).
 Lemma rule_has_row c : { ix & { r | term_rows (head N) kernel (rule c) ix = Some r } }.
 Proof.
   set (P := @extend (head N) empty star). set (B := @eqv (head N) star (var 0) (var 0)). set (s := @sub_extend (head N) sub_empty (var 0)).
-  destruct c as [|co|co|co]; [exact some_row|exists (via_ix P nil B P P B (coh_ rule P B s) s)|exists (d_ty star d_nil)|exists (con_ix (Cells.motive_ctx P star (var 0)) B)]; destruct co; eexists; reflexivity.
+  destruct c as [|co|co]; [exact some_row|exists (d_ty star d_nil)|exists (con_ix (Cells.motive_ctx P star (var 0)) B)]; destruct co; eexists; reflexivity.
 Qed.
 Theorem defined_globular defs (apart : separate kernel defs) c ix r : coh_rows rule same_head c ix = Some r -> deep_index rule same_head c ix = true ->
   term_rows (head N) (with_definitions kernel defs) (rule c) ix = Some r.

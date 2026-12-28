@@ -50,7 +50,7 @@ Theorem kernel_premise_iff A G0 A0 keep r : last_ctx D = true -> rows (index D A
 Proof. intros lD. rewrite plain_rows. exact (premise_iff cell T globular name_refl D wD lD _ _ A G0 A0 keep r). Qed.
 Theorem kernel_kappa_typed chosen G k l : last_ctx D = true -> contraction cell chosen D = Some (G, k, l) -> ok_sub K T G k D.
 Proof. intros lD. exact (kappa_typed cell T globular name_refl D wD lD chosen G k l). Qed.
-(* The same for the cells that an index of the second form marks: *)
+(* The same for any set of cells: *)
 Section Chosen.
 Context (chosen : nat -> bool).
 Theorem kernel_chosen_iff : (exists G k l, contraction cell chosen D = Some (G, k, l)) <->

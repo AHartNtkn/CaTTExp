@@ -294,8 +294,8 @@ Proof.
     + rewrite p2 in c2. injection c2 as ->. contradiction.
 Qed.
 
-(* The cells to contract are the chosen ones. The coherence rule chooses all, and
-   the second form displays its choice. A chosen cell of type A is taken only when
+(* The cells to contract are the chosen ones. The coherence rule chooses
+   all. A chosen cell of type A is taken only when
    no chosen cell between cells of type A is left. *)
 Context (chosen : nat -> bool).
 Definition kept_cell s c := exists B a b, lookup D c = Some (eqv B a b) /\ sub_lookup s c = var c.

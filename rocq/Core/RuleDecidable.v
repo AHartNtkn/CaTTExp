@@ -192,9 +192,8 @@ Proof.
 Qed.
 
 Ltac inside := first [exact (le_n _) | eapply Nat.le_trans; [|apply Nat.le_max_l]; inside | eapply Nat.le_trans; [|apply Nat.le_max_r]; inside].
-(* The rows of the rule fall, for any condition on the pattern. (coh-β) names (coh′) at
+(* The rows of the rule fall, for any condition on (Γ₀, A₀). (con-β) names (con) at
    the same index, and (eqv) has cells up to two dimensions above its type. *)
-Hypothesis via_low : bonus (cell (via_name true)) = S (bonus (cell (via_name false))).
 Hypothesis con_low : bonus (cell (con_name true)) = S (bonus (cell (con_name false))).
 Hypothesis eqv_low : 2 <= bonus (cell (eqv_name false)) /\ bonus (cell (eqv_name true)) = S (bonus (cell (eqv_name false))).
 Context (same : K -> K -> bool) (extra : K -> bool) (accept : Ctx K -> Ty K -> bool) (same_sound : forall k l, same k l = true -> k = l).
@@ -207,31 +206,12 @@ Proof. induction 1 as [|G A g IH a]; [intros x A; discriminate|apply calm_extend
 Theorem rule_falls c ix r : coh_rows_with cell same extra accept c ix = Some r -> ok_all K T (given r) -> falls_at (cell c) ix r.
 Proof.
   destruct high_is as (h1 & h2 & h3 & h4 & _). unfold falls_at, high_premise. rewrite h3, h1.
-  destruct c as [|co|co|co]; cbn [coh_rows_with].
+  destruct c as [|co|co]; cbn [coh_rows_with].
   - destruct ix as [|D [|] [| |A [|G0 [|] [| |A0 [| | | |keep [| | | |]]| |]| | |]| |]| | |]; try discriminate.
     destruct (full_contraction cell D) as [[[G k] l]|] eqn:c; [|discriminate]. destruct (_ && _); [|discriminate]. intros [= <-] all. cbn [arity result premises] in *.
     assert (qD : calm_ctx D) by (inversion all as [|? ? here _]; inversion here; subst; now apply typed_calm_ctx).
     destruct (h_full D G k l (Nat.max (h_ctx D) (cap + dims D)) qD ltac:(lia) ltac:(lia) c) as (_ & b & _). unfold rank. rewrite !light. cbn [h_data size].
     split; [|split]; [lia..|]. repeat apply Forall_cons; [|apply Forall_nil]. rewrite h3, h4. lia.
-  - destruct ix as [|D ls [| |A [|G0 [|] [|P [|] [| |B [| | |b [| | | |r0 [| | | |]]|]| |]| | |]| | |]| |]| | |]; try discriminate.
-    destruct (contraction cell (marked ls) D) as [[[G k] l]|] eqn:c; [|discriminate]. destruct (_ && _); [|discriminate].
-    match goal with |- context [rank _ ?ix] => set (M := Nat.max (h_data ix) (size ix)); assert (m : (h_ctx D <= M /\ cap + dims D <= M /\ h_ty A <= M /\ h_ctx G0 <= M) /\ h_ctx P <= M /\ h_ty B <= M /\ h_tm b <= M /\ h_sub r0 <= M) by (unfold M; cbn [h_data size]; repeat split; inside); assert (R : forall co, rank (cell (via_name co)) ix = bonus (cell (via_name co)) + S M) by (intros co'; unfold rank; rewrite light, Nat.max_0_r; reflexivity); set (whole := ix) in * end.
-    clearbody M. destruct m as ((m1 & m2 & m3 & m4) & m5 & m6 & m7 & m8).
-    intros found all. assert (qD : calm_ctx D) by (destruct co; injection found as <-; inversion all as [|? ? _ more]; inversion more as [|? ? here _]; inversion here; subst; now apply typed_calm_ctx).
-    destruct (h_contraction _ D G k l M qD m1 m2 c) as (_ & bk & _). revert found. clear all.
-    pose proof (proj1 h_subst A k) as s1. pose proof (proj1 (proj2 h_subst) b r0) as s2.
-    assert (low1 : forall co, S M <= rank (cell (via_name co)) whole) by (intros co'; rewrite R; lia).
-    assert (four : Forall (fun h => high_premise K rank h <= M) [is_ty D A; is_sub G0 k D; is_sub G0 r0 P; is_tm P b B])
-      by (repeat apply Forall_cons; try apply Forall_nil; cbn [high_premise]; rewrite ?h1, ?h2, ?h3, ?h4; apply Nat.max_lub; assumption).
-    assert (four' : forall co, Forall (fun h => high_premise K rank h < rank (cell (via_name co)) whole) [is_ty D A; is_sub G0 k D; is_sub G0 r0 P; is_tm P b B])
-      by (intros co'; specialize (low1 co'); revert four; apply Forall_impl; intros h; lia).
-    destruct co; intros [= <-]; cbn [arity result premises]; (split; [|split; [|exact (four' _)]]).
-    + specialize (low1 true). lia.
-    + change (h_ty (eqv (subst_ty A k) (former (cell (via_name false)) whole k) (subst_tm b r0))) with
-        (Nat.max (h_ty (subst_ty A k)) (Nat.max (Nat.max (rank (cell (via_name false)) whole) (h_sub k)) (h_tm (subst_tm b r0)))).
-      rewrite !R, via_low. clear R low1 four four'. lia.
-    + specialize (low1 false). lia.
-    + specialize (low1 false). lia.
   - destruct ix as [| |G [| | | |]| |]; try discriminate. destruct (_ && _); [|discriminate]. intros [= <-] all. cbn [arity result premises] in *.
     assert (qG : calm G) by (inversion all as [|? ? _ more]; inversion more as [|? ? here _]; inversion here; subst; eauto).
     destruct (h_shape G qG) as (p & g & b & _).
@@ -267,13 +247,13 @@ End Rank.
 Section Table.
 Context {N : Type} (eq_name : N -> N -> bool) (eq_sound : forall a b, eq_name a b = true -> a = b) (eq_refl_ : forall a, eq_name a a = true).
 Local Notation T := (kernel_table eq_name eq_sound).
-Definition rule_bonus (k : named N) : nat := match k with rule (via_name true) | rule (con_name true) => 1 | rule (eqv_name co) => if co then 3 else 2 | _ => 0 end.
+Definition rule_bonus (k : named N) : nat := match k with rule (con_name true) => 1 | rule (eqv_name co) => if co then 3 else 2 | _ => 0 end.
 Definition no_weight {K} (k : K) (ix : Data K) (a b : nat) : nat := 0.
 Definition typed_dec : Ctx (named N) -> Tm (named N) -> Ty (named N) -> bool := decide (named N) T (rank rule_bonus 0 no_weight).
 Theorem typing_decided G t A : typed_dec G t A = true <-> inhabited (ok_ctx (named N) T G * ok_tm (named N) T G t A).
 Proof.
   apply decide_iff; [exact (same_named_refl eq_name eq_refl_)|]. intros [c|n] ix r; [|discriminate].
-  apply (rule_falls rule rule_bonus 0 no_weight); [reflexivity|reflexivity|reflexivity|reflexivity|split; [apply le_n|reflexivity]|exact (same_name_sound _ T)|].
+  apply (rule_falls rule rule_bonus 0 no_weight); [reflexivity|reflexivity|reflexivity|split; [apply le_n|reflexivity]|exact (same_name_sound _ T)|].
   intros G' A' d. apply low_calm. exact (typed_low T (fun _ => le_n 1) G' A' d).
 Qed.
 End Table.

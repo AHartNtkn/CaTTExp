@@ -2,8 +2,8 @@
    step (2)). The kernel's rows give the typing direction (`kernel_globular`),
    the shape of a plain row, the shapes of refl and |c|, and D keeps the deep
    condition. The reading direction is the claim (H), proved here as
-   [kernel_reads]. From it, the images of the first and the
-   second form and of (eqv) are typed at the kernel. *)
+   [kernel_reads]. From it, the images of the
+   coherences, of (con) and of (eqv) are typed at the kernel. *)
 From Stdlib Require Import Arith.PeanoNat Bool.Bool Lists.List Lia.
 From CaTTExp Require Import Core.Syntax Core.Typing Core.Subst Core.Cells Core.Pure Core.Side Core.Maps Core.DualCoh Core.Contract Core.ContractDeep Core.ContractStrict Core.ContractDual Core.ContractDualSide Core.ContractDualDeep Core.ContractDualRow Core.ContractDualImages Core.ContractDuality Core.ContractRun Core.Kernel.
 From CaTTExp Require Core.PlanarTree Core.PlanarRule.
@@ -101,15 +101,6 @@ Qed.
 (* The contraction of Δ is read through refl at the types of the cells ≡ that it
    contracts, whose sphere D keeps in the first and last gaps; in a middle gap it is
    open (notes/open-issues.md, S127). Other cells of Δ may be in any gap. *)
-Theorem kernel_via_image co ix r : via_low ix -> coh_rows rule same (via_name co) ix = Some r -> wm_tm rule same true (via_pattern ix) = true ->
-  ok_all H T (given r) -> ok_all H T (map (map_premise dual) (given r)) ->
-  (dual_image rule T kernel_name_of terms (rule (via_name co)) ix (map_data dual ix) = Some (len (arity r), via_dual rule co ix (map_data dual ix))) *
-  ok_tm H T (map_ctx dual (arity r)) (via_dual rule co ix (map_data dual ix)) (map_ty dual (result r)).
-Proof.
-  intros lD found hb. exact (via_image_w rule T kernel_name_refl kernel_sides kernel_shapes kernel_name_of kernel_name_of_cell terms solid_terms true kernel_reads kernel_writes kernel_row_parts co ix r (or_introl lD) found hb).
-Qed.
-(* (con): D reads refl at the type B of y, so B is in the first and last gaps; the type C
-   may be in any gap. The image of (con-β) is it turned round, and that needs refl at C. *)
 Theorem kernel_con_image co ix r : con_low ix -> coh_rows rule same (con_name co) ix = Some r -> ok_all H T (given r) -> ok_all H T (map (map_premise dual) (given r)) ->
   (co = true -> forall A p a, map_ty dual (result r) = eqv A p a -> ok_tm H T (map_ctx dual (arity r)) a A -> ok_tm H T (map_ctx dual (arity r)) (refl_ rule A a) (eqv A a a)) ->
   (dual_image rule T kernel_name_of terms (rule (con_name co)) ix (map_data dual ix) = Some (len (arity r), con_dual rule T co (map_data dual ix))) *

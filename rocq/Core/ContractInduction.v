@@ -35,8 +35,6 @@ Proof. intros c. rewrite (plain_row_with same name_refl _ _ _ _ _ _ _ c), !mixed
 (* Θ, y : B, c : a ≡ y, d : A[a, refl] *)
 Local Notation start := (start cell).
 Definition ind_ctx P B a A : Ctx K := extend (motive_ctx P B a) (subst_ty A (start P B a)).
-(* The set {c}, for the instances of the second form of the rule that contract c alone *)
-Definition ind_labels (P : Ctx K) : labels := [S (len P)].
 Context (P : Ctx K) (B : Ty K) (a : Tm K) (A : Ty K) (inP : ctx_in P = true) (inB : ty_in (len P) B = true) (ina : tm_in (len P) a = true)
   (inr : tm_in (len P) (refl_ B a) = true) (inA : ty_in (S (S (len P))) A = true).
 Local Notation n := (len P).
@@ -117,14 +115,6 @@ Proof.
     change (len M) with (S (S n)). rewrite !seq_S, !filter_app. cbn [plus filter]. rewrite !lf by lia. rewrite !Nat.eqb_refl, andb_false_r. cbn [negb andb]. rewrite !app_nil_r.
     apply filter_seq. intros x hx. rewrite lf by lia. destruct (Nat.eqb_spec x n) as [E_|_]; [lia|]. destruct (Nat.eqb_spec x (S n)) as [E_|_]; [lia|reflexivity].
 Qed.
-Lemma marked_ind c : marked (ind_labels P) c = Nat.eqb c (S n).
-Proof. unfold marked, ind_labels. cbn [existsb]. apply orb_false_r. Qed.
-Lemma ind_fit : motive_labels_fit (marked (ind_labels P)).
-Proof.
-  unfold motive_labels_fit. rewrite !marked_ind, Nat.eqb_refl. replace (Nat.eqb n (S n)) with false by (symmetry; apply Nat.eqb_neq; lia). split; [|split; [now destruct B|split; [reflexivity|]]].
-  - intros c hc. rewrite marked_ind. replace (Nat.eqb c (S n)) with false by (symmetry; apply Nat.eqb_neq; lia). now destruct (lookup P c) as [[]|].
-  - destruct a as [x| |]; auto. cbn [tm_in] in ina. apply Nat.ltb_lt in ina. rewrite marked_ind. apply Nat.eqb_neq. lia.
-Qed.
 End Contraction.
 
 Section Typed.
@@ -137,11 +127,9 @@ Local Notation refl_ := (refl_ cell).
 (* The generic cell of the shape of A, with its poles *)
 Definition disk (A : Ty K) : Ctx K := extend (poles A) (generic A).
 Definition top (A : Ty K) : Tm K := var (len (poles A)).
-Definition pattern (A : Ty K) : Tm K := coh_ cell (disk A) (generic A) (ids (len (disk A))).
-(* What is asked of a shape: refl at the generic cell, and the pattern "a cell of
-   the type of the generic cell". Both are closed facts, decided by the checker. *)
+(* What is asked of a shape: refl at the generic cell. It is a closed fact, decided by the
+   checker. *)
 Definition refl_good (A : Ty K) : Type := ok_tm (disk A) (refl_ (generic A) (top A)) (eqv (generic A) (top A) (top A)).
-Definition pattern_good (A : Ty K) : Type := (is_pattern cell (same_name K T) (disk A) (pattern A) = true) * ok_tm (disk A) (pattern A) (generic A).
 
 Lemma generic_dim_at mid A : dim (snd (fst (sphere_at mid A))) = @dim K A.
 Proof. revert mid. induction A as [|B IH t u g|B IH t u]; intros mid; [reflexivity|..]; sphere_cases IH mid B t; cbn [fst snd dim] in *; congruence. Qed.
@@ -265,9 +253,7 @@ Proof.
   - inversion d; subst. destruct (IH ltac:(assumption) last) as (m & k & g & e & l). exists m, (S k). revert g e l. unfold generic, poles. cbn [sphere_at dim]. destruct (sphere B) as [[P H] s]. cbn [fst snd].
     intros -> -> l. cbn [shape len]. rewrite l. repeat split; lia.
 Qed.
-Lemma shape_facts (cell : coh_name -> K) (T : table K) (A : Ty K) : (refl_good cell T (generic A) -> refl_good cell T A) * (pattern_good cell T (generic A) -> pattern_good cell T A).
-Proof.
-  unfold refl_good, pattern_good, pattern, disk, top. destruct (generic_shape A) as [-> [-> _]]. now split.
-Qed.
+Lemma shape_facts (cell : coh_name -> K) (T : table K) (A : Ty K) : refl_good cell T (generic A) -> refl_good cell T A.
+Proof. unfold refl_good, disk, top. now destruct (generic_shape A) as [-> [-> _]]. Qed.
 End Shapes.
 #[export] Hint Resolve arrows_last shape_last : lists.

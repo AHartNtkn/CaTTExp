@@ -150,7 +150,7 @@ Qed.
 
 (* ** Evaluation *)
 Section Evaluation.
-(* The names of the coherence rule: [Some true] for the first form, [Some false] for the second *)
+(* The names of the coherence rule: [Some true] for (coh). [Some false] would be a second rule of the same form; no table has one now *)
 Context {K : Type} (rule_name : K -> option bool).
 Definition closure := sphere -> value.
 Fixpoint ty_value (A : Ty K) (r : env) : sphere := match A with

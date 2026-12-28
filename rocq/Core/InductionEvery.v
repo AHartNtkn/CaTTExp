@@ -26,15 +26,6 @@ Proof.
 Qed.
 Lemma refl_any G A : ok_ty G A -> last_gaps A = true -> refl_good cell T A.
 Proof. intros d l. destruct (shape_code G A d l) as [[m k] [g _]]. apply (shape_facts cell T A). rewrite g. now apply refl_every. Qed.
-Lemma pattern_any G A : is_star A = false -> ok_ty G A -> last_gaps A = true -> pattern_good cell T A.
-Proof.
-  intros proper d l. destruct (shape_code G A d l) as [[m k] [g e]]. cbn [fst snd] in *. apply (shape_facts cell T A). rewrite g. apply pattern_every; auto. rewrite <- e. now destruct A.
-Qed.
-Lemma unit_any G A : is_star A = false -> ok_ty G A -> last_gaps A = true -> ok_tm (disk A) (unit_cell cell A) (eqv (generic A) (pattern cell A) (top A)).
-Proof.
-  intros proper d l. destruct (shape_code G A d l) as [[m k] [g e]]. cbn [fst snd] in *. pose proof (unit_every cell T rows name_refl m k) as good. rewrite <- g in good.
-  revert good. unfold unit_cell, pattern, disk, top. destruct (generic_shape A) as [-> [-> _]]. intros good. apply good. rewrite <- e. now destruct A.
-Qed.
 (* For cells in the last gap. A cell in another gap has no pasting context of its
    own yet (Cells.v, low_gaps), so its refl is not typed. *)
 Theorem refl_ok G A a : ok_ctx G -> ok_ty G A -> last_gaps A = true -> ok_tm G a A -> ok_tm G (refl_ A a) (eqv A a a).

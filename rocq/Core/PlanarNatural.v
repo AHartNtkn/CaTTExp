@@ -13,7 +13,7 @@ Import ListNotations.
 Local Abbreviation K := pname.
 
 Lemma pname_eqb_refl k : pname_eqb k k = true.
-Proof. destruct k as [[|[]|[]|[]]|[n| |a b c]]; cbn; rewrite ?Nat.eqb_refl; reflexivity. Qed.
+Proof. destruct k as [[|[]|[]]|[n| |a b c]]; cbn; rewrite ?Nat.eqb_refl; reflexivity. Qed.
 
 Section Table.
 Variables (E : K -> bool) (A : Ctx K -> Ty K -> bool).
@@ -36,7 +36,6 @@ Proof.
       apply (coh_natural_with rule pname_eqb pname_eqb_refl pname_eqb_sound A E (unfold ptable defs) (fun _ => eq_refl) (fun _ _ _ _ _ => eq_refl))
         with (T := with_definitions ptable defs).
       * intros c' ix0 ix' r' here. exact (separate_itself ptable defs (rule c') ix0 ix' r' apart here).
-      * intros k ix0 iy n t. now apply unfold_solid_image.
       * intros ix'. destruct some_row as [iy [r' here]]. cbn [term_rows with_definitions]. now rewrite (proj1 apart (rule plain_name) iy r' here).
       * reflexivity.
       * intros k ix' r' s e here length.

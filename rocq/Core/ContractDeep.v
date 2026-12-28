@@ -26,8 +26,7 @@ with pdeep_sub (s : Sub K) : bool := match s with sub_empty => true | sub_extend
 with pdeep_data (d : Data K) : bool := match d with
   | d_nil => true | d_ctx G _ d => pdeep_ctx G && pdeep_data d | d_ty A d => pdeep_ty A && pdeep_data d
   | d_tm t d => pdeep_tm t && pdeep_data d | d_sub s d => pdeep_sub s && pdeep_data d end.
-(* What the rule asks of an index of the first form; the other forms use no
-   condition on a pattern. *)
+(* What the coherence rule asks of an index; the other names use no condition. *)
 Definition deep_index (c : coh_name) (ix : Data K) : bool := match c, ix with
   | plain_name, d_ctx _ _ (d_ty _ (d_ctx G0 _ (d_ty A0 _))) => pdeep_ctx G0 && pdeep_ty A0
   | _, _ => true end.
@@ -121,7 +120,7 @@ Lemma mixed_more_ctx G : mixed_ctx cell same G = true -> mixed_ctx_with cell sam
 Proof. induction G; cbn [mixed_ctx mixed_ctx_with]; intros; auto; parts; rewrite ?andb_true_iff; auto using mixed_more_ty. Qed.
 Theorem wider_rows c ix r : coh_rows cell same c ix = Some r -> deep_index cell same c ix = true -> coh_rows_with cell same extra accept c ix = Some r.
 Proof.
-  destruct c as [|co|co|co]; [|intros e _; exact e..]. unfold coh_rows. cbn [coh_rows_with deep_index].
+  destruct c as [|co|co]; [|intros e _; exact e..]. unfold coh_rows. cbn [coh_rows_with deep_index].
   destruct ix as [|D [|? ?] [|? ? ?|A [|G0 [|? ?] [|? ? ?|A0 [|? ? ?|? ?|? ?|keep [|? ? ?|? ?|? ?|? ?]]|? ?|? ?]|? ?|? ?|? ?]|? ?|? ?]|? ?|? ?|? ?]; try discriminate.
   destruct (full_contraction cell D) as [[[G k] l]|]; [|discriminate]. cbn. intros e deep.
   match type of e with (if ?b then _ else _) = _ => destruct b eqn:t; [|discriminate] end. rewrite <- e. parts.

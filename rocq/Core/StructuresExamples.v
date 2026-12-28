@@ -73,7 +73,7 @@ Example unit_typed : checks P1 (uunit true 1 1 (sig Enat))
   (eqv (arr star U U) (hd s_lift true 1 1 Enat gens) (one U)) = true.
 Proof. vm_compute. reflexivity. Qed.
 
-(* The second form of the coherence rule at a type with terms of a structure in it:
+(* Contraction (con) at a type with terms of a structure in it:
    over y : P → U and c : zero ≡ y, the cell zero ; succ ≡ y ; succ, by induction
    on c from refl. An arrow c : zero ⇒ y does not do. *)
 Definition over (c : Ty name -> Tm name -> Tm name -> Ty name) := ctx [star; arr star (var 0) U; c (arr star (var 0) U) zero (var 1)].

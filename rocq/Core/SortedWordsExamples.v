@@ -17,7 +17,7 @@ Example all_accepted : in_every 4 (fun m k p q => accepted (glued m k p q) (glue
 Proof. vm_compute. reflexivity. Qed.
 
 Lemma name_refl k : same_name K T k k = true.
-Proof. destruct k as [[|[]|[]|[]]|n]; try reflexivity. exact (Nat.eqb_refl n). Qed.
+Proof. destruct k as [[|[]|[]]|n]; try reflexivity. exact (Nat.eqb_refl n). Qed.
 (* SortedTyped.v at this table: every composite with typed arguments is typed, for all dimensions and sorts *)
 Theorem every_composite m k p q G s : 0 < m -> k < p -> k < q -> p = S k \/ q = S k -> ok_sub K T G s (glued m k p q) ->
   ok_tm K T G (composite rule_ m k p q s) (subst_ty (glued_type rule_ m k p q) s).

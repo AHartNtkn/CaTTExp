@@ -4,16 +4,17 @@
    with comparisons the other way, is not); notes/structures-duality-d.md §3).
 
    For a head F with arity Δ and result R, and F′ the head at the dual index with Δ′, R′:
-   Δ̂ lists each entry x of Δ as x : DA, and, where DA and A′ differ, also x′ : A′ and
-   x̂ : T_A(x) ≡ x′ ([step]). T_A transports along the comparisons of the ends of A
+   Δ̂ is DΔ, with an entry x : DA for each entry x of Δ, and then, for each entry where DA and
+   A′ differ, a pair x′ : A′ and x̂ : T_A(x) ≡ x′ ([step]). T_A transports along the comparisons of the ends of A
    ([tdata], [trans]): at ≡ with the inverse when D exchanged the ends and A′ did not, at →
    with the ends in order. The comparison t̂ of a term is by recursion on t ([cmp]): x̂ at a
    variable, refl where the two readings agree, and F̂ at the comparisons of the arguments at a
-   head, for raw coherences too. Contracting all x̂ leaves DΔ, with κ ([make_gen]). The image
-   is T_R⁻¹(F′[e]) at κ; F̂ is one term of the second form over Δ̂ whose value at κ is the
+   head, for raw coherences too. Contracting the pairs, the last first, leaves DΔ, with κ
+   ([make_gen], [con_pairs] of Core/ContractPairs.v). The image
+   is T_R⁻¹(F′[e]) at κ; F̂ is one (con) for each pair, over Δ̂, from the
    cancellation T_R(T_R⁻¹(y)) ≡ y (one coherence, [cancel], [cancelA]), or refl where DR and R′
    agree, for a structure head,
-   and a coherence of the first form for a coherence head. [level f] iterates this f times,
+   and a coherence (coh) for a coherence head. [level f] iterates this f times,
    starting from images that are the identity, so that heads inside arities and results get
    their images first.
 
@@ -23,7 +24,7 @@
    levels of [level]. Core/StructuresDualGeneralTable.v computes each comparison once, with a
    table, and checks the survey's rows there. *)
 From Stdlib Require Import Lists.List.
-From CaTTExp Require Import Core.Syntax Core.Typing Core.Maps Core.StructureNames Core.Structures Core.Kernel Core.Contract Core.ContractDual Core.Cells Core.StructuresExamples Core.StructuresDualExamples Core.StructuresDualBeta Core.StructuresDualSurvey.
+From CaTTExp Require Import Core.Syntax Core.Typing Core.Maps Core.StructureNames Core.Structures Core.Kernel Core.Contract Core.ContractPairs Core.ContractDual Core.Cells Core.StructuresExamples Core.StructuresDualExamples Core.StructuresDualBeta Core.StructuresDualSurvey.
 Import ListNotations.
 Open Scope bool_scope.
 Definition eqt := eqb_tm name (same_name name T).
@@ -56,7 +57,7 @@ Definition cancelA M Du Dw u' w' cu cw z := let G := Gm M in let w i := W M i in
   let Cn := ext_all (poles M) [G; G; G; G; eqv G (w 0) (w 1); eqv G (w 2) (w 3); arr G (w 1) (w 3)] in
   cc Cn (eqv (arr G (w 1) (w 3)) (fwdA G (w 0) (w 2) (w 1) (w 3) (w 4) (w 5) (backA G (w 0) (w 2) (w 1) (w 3) (w 4) (w 5) (w 6))) (w 6))
     (withb M [Du; u'; Dw; w'; cu; cw; z]).
-(* the cancellation T(T⁻¹(z)) ≡ z, one coherence of the first form *)
+(* the cancellation T(T⁻¹(z)) ≡ z, one coherence (coh) *)
 Definition cancel (cr : bool) M Du Dw u' w' cu cw z :=
   let G := Gm M in let w i := W M i in
   let Cn := ext_all (poles M) [G; G; G; G; eqv G (w 0) (w 1); eqv G (w 2) (w 3); eqv G (w 1) (w 3)] in
@@ -83,8 +84,8 @@ Section Build.
 Variable Dm : @table_map name name.
 Variable H : Tm name -> Tm name -> option hat.
 Definition Dt t := map_tm Dm t. Definition DT A := map_ty Dm A.
-(* the state of Δ̂ during its construction *)
-Record st := { s_G : Ctx name; s_D : Sub name; s_P : Sub name; s_hats : list (option (Tm name)); s_marks : list nat; s_lay : list (nat * option (nat * nat)) }.
+(* the state of Δ̂ during its construction: DΔ and the pairs so far *)
+Record st := { s_G : Ctx name; s_D : Sub name; s_P : Sub name; s_hats : list (option (Tm name)); s_pairs : nat; s_lay : list (nat * option (nat * nat)) }.
 Fixpoint cmp (f : nat) (q : st) (t0 t0' : Tm name) : option (Tm name) :=
   let Dside := subst_tm (Dt t0) (s_D q) in let Pside := subst_tm t0' (s_P q) in
   match f with 0 => None | S f =>
@@ -96,15 +97,15 @@ Fixpoint cmp (f : nat) (q : st) (t0 t0' : Tm name) : option (Tm name) :=
       if eqt Dside Pside then match ty_of2 (s_G q) Dside with Some B => Some (rfl B Dside) | None => None end else
       let hd t := match t with former k a _ => former k a sub_empty | coh D A _ => coh D A sub_empty | t => t end in
       match H (hd t0) (hd t0') with None => None | Some h =>
-        let fix inst (l : list (nat * option (nat * nat))) (ss ss' : list (Tm name)) (acc : Sub name) :=
+        let fix inst (l : list (nat * option (nat * nat))) (ss ss' : list (Tm name)) (acc : Sub name) (ps : list (Tm name)) :=
           match l, ss, ss' with
-          | [], _, _ => Some acc
-          | (_, None) :: l, x :: ss, x' :: ss' => if eqt (subst_tm (Dt x) (s_D q)) (subst_tm x' (s_P q)) then inst l ss ss' (sub_extend acc (subst_tm (Dt x) (s_D q))) else None
+          | [], _, _ => Some (fold_left (@sub_extend name) ps acc)
+          | (_, None) :: l, x :: ss, x' :: ss' => if eqt (subst_tm (Dt x) (s_D q)) (subst_tm x' (s_P q)) then inst l ss ss' (sub_extend acc (subst_tm (Dt x) (s_D q))) ps else None
           | (_, Some _) :: l, x :: ss, x' :: ss' => match cmp f q x x' with
-              | Some c => inst l ss ss' (sub_extend (sub_extend (sub_extend acc (subst_tm (Dt x) (s_D q))) (subst_tm x' (s_P q))) c)
+              | Some c => inst l ss ss' (sub_extend acc (subst_tm (Dt x) (s_D q))) (ps ++ [subst_tm x' (s_P q); c])
               | None => None end
           | _, _, _ => None end in
-        match inst (h_lay h) (sub_terms s) (sub_terms s') sub_empty with Some r => Some (subst_tm (h_term h) r) | None => None end end
+        match inst (h_lay h) (sub_terms s) (sub_terms s') sub_empty [] with Some r => Some (subst_tm (h_term h) r) | None => None end end
   | _, _ => None end end.
 (* transport at a type, forward (D side to dual side) or back *)
 (* the data of the transport at a cell type: base M, crossed or not, the D-side ends Du, Dw
@@ -139,18 +140,18 @@ Definition trans (f : nat) (q : st) (back : bool) (A0 A' : Ty name) (y : Tm name
   | Some (true, M, _, Du, Dw, u', w', cu, cw) => Some (if back then backA M Du Dw u' w' cu cw y else fwdA M Du Dw u' w' cu cw y)
   | None => None end.
 Definition entryT (G : Ctx name) i := match lookup G i with Some A => A | None => star end.
-(* add entry i of Δ0 (and of Δ′) to Δ̂ *)
+(* add the pair of entry i of Δ0 (and of Δ′) to Δ̂, if there is one; x is var i of DΔ *)
 Definition step (q : st) (A0 A' : Ty name) : option st :=
-  let G := s_G q in let x := len G in
+  let G := s_G q in let i := length (s_lay q) in let y := len G in
   let AD := subst_ty (DT A0) (s_D q) in let AP := subst_ty A' (s_P q) in
-  if eqT AD AP then Some {| s_G := extend G AD; s_D := sub_extend (s_D q) (var x); s_P := sub_extend (s_P q) (var x);
-                              s_hats := s_hats q ++ [None]; s_marks := s_marks q; s_lay := s_lay q ++ [(x, None)] |}
+  if eqT AD AP then Some {| s_G := G; s_D := s_D q; s_P := sub_extend (s_P q) (var i);
+                              s_hats := s_hats q ++ [None]; s_pairs := s_pairs q; s_lay := s_lay q ++ [(i, None)] |}
   else
-    match trans (S (szY A0)) q false A0 A' (var x) with None => None | Some Tx =>
-      Some {| s_G := extend (extend (extend G AD) AP) (eqv AP Tx (var (S x)));
-              s_D := sub_extend (s_D q) (var x); s_P := sub_extend (s_P q) (var (S x));
-              s_hats := s_hats q ++ [Some (var (S (S x)))]; s_marks := s_marks q ++ [S (S x)];
-              s_lay := s_lay q ++ [(x, Some (S x, S (S x)))] |} end.
+    match trans (S (szY A0)) q false A0 A' (var i) with None => None | Some Tx =>
+      Some {| s_G := extend (extend G AP) (eqv AP Tx (var y));
+              s_D := s_D q; s_P := sub_extend (s_P q) (var y);
+              s_hats := s_hats q ++ [Some (var (S y))]; s_pairs := S (s_pairs q);
+              s_lay := s_lay q ++ [(i, Some (y, S y))] |} end.
 Fixpoint steps (q : st) (n i : nat) (D0 D' : Ctx name) : option st := match n with 0 => Some q | S n =>
   match step q (entryT D0 i) (entryT D' i) with Some q => steps q n (S i) D0 D' | None => None end end.
 Definition is_coh (k : name) := match k with n_cell _ => true | _ => false end.
@@ -159,11 +160,11 @@ Definition is_coh (k : name) := match k with n_cell _ => true | _ => false end.
    image is T_R⁻¹(F′[e]) *)
 Definition make_gen (D0 : Ctx name) (R0 : Ty name) (D' : Ctx name) (R' : Ty name) (F' : Sub name -> Tm name) (fixed : option (Tm name)) : option hat :=
     let n := len D0 in
-    let q0 := {| s_G := empty; s_D := sub_empty; s_P := sub_empty; s_hats := []; s_marks := []; s_lay := [] |} in
+    let q0 := {| s_G := map_ctx Dm D0; s_D := ids n; s_P := sub_empty; s_hats := []; s_pairs := 0; s_lay := [] |} in
     match steps q0 n 0 D0 D' with None => None | Some q =>
       let F' := F' (s_P q) in
       let RD := subst_ty (DT R0) (s_D q) in let RP := subst_ty R' (s_P q) in
-      match contraction n_cell (marked (s_marks q)) (s_G q) with None => None | Some (G0, kap, _) =>
+      match pairs_at n_cell (same_name name T) (s_pairs q) (s_G q) with None => None | Some (G0, kap) =>
         match (match fixed with Some t => Some t | None => option_map (fun b => subst_tm b kap) (trans (S (szY R0)) q true R0 R' F') end) with None => None | Some img =>
           match trans (S (szY R0)) q false R0 R' (subst_tm img (s_D q)) with None => None | Some lhs =>
             let A := eqv RP lhs F' in
@@ -175,11 +176,7 @@ Definition make_gen (D0 : Ctx name) (R0 : Ty name) (D' : Ctx name) (R' : Ty name
                   (if dir then cancelA (subst_ty M kap) (k Du) (k Dw) (k u') (k w') (k cu) (k cw) (k F')
                    else cancel cr (subst_ty M kap) (k Du) (k Dw) (k u') (k w') (k cu) (k cw) (k F'))
               | None => dflt end end in
-            let RPk := subst_ty RP kap in
-            let Pc := ext_all (poles RP) [Gm RP; Gm RP; eqv (Gm RP) (W RP 0) (W RP 1)] in
-            let Bc := eqv (Gm RP) (W RP 0) (W RP 1) in
-            let rc := withb RPk [subst_tm lhs kap; subst_tm F' kap; val] in
-            Some {| h_ctx := s_G q; h_term := via n_cell false (s_G q) (s_marks q) A Pc Bc rc (ids (len (s_G q))); h_lay := s_lay q; h_img := img |}
+            Some {| h_ctx := s_G q; h_term := con_pairs n_cell (same_name name T) (s_pairs q) (s_G q) A val; h_lay := s_lay q; h_img := img |}
           end end end end.
 Definition make (t t' : Tm name) : option hat := match t, t' with
   | former k ix0 _, former _ ix _ => match term_rows name T k ix0, term_rows name T k ix with

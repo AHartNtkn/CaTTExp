@@ -41,7 +41,7 @@ Proof. vm_compute. reflexivity. Qed.
 (* What stays refused, at well-typed types. A loop p : f ≡ f or p : f ⇒ f of the context against the identity,
    and two parallel cells, are refused because of the context: no contraction, or a cell with no place in the tree.
    [part_of_tree] and [other_heads] are over contexts where [loops_joined] and [composites_joined] hold: a type over
-   a part of the tree, and a cell written with another head than a coherence of the first form, which the row does
+   a part of the tree, and a cell written with another head than a coherence (coh), which the row does
    not read. *)
 Example loops_refused : (refused (Cell2' (Loop (v 3))) (eqv (Loop (v 3)) (v 4) (rf_ (v 3))),
   refused (Cell2' (arr Mz (v 3) (v 3))) (eqv (arr Mz (v 3) (v 3)) (v 4) (c_ One2 (arr Mz (v 3) (v 3)) [v 0; v 1; v 2; v 3])),
@@ -49,6 +49,6 @@ Example loops_refused : (refused (Cell2' (Loop (v 3))) (eqv (Loop (v 3)) (v 4) (
 Proof. vm_compute. reflexivity. Qed.
 Example part_of_tree : refused Two (eqv (eqv Mz (v 4) (v 4)) (rf_ (v 4)) (rf_ (v 4))) = (true, false).
 Proof. vm_compute. reflexivity. Qed.
-Definition by_value := via rule false (Cell2 (eqv Mz (v 3) (v 4))) [5] (Loop (v 3)) One2 (Loop (v 3)) (subs [v 0; v 1; v 2; v 3]) (subs [v 0; v 1; v 2; v 3; v 3; rf_ (v 3)]).
+Definition by_value := con rule false (Cell2 (eqv Mz (v 3) (v 4))) (Loop (v 3)) (subs [v 0; v 1; v 2; v 3; v 3; rf_ (v 3); rf_ (v 3)]).
 Example other_heads : refused One2 (eqv (Loop (v 3)) by_value (rf_ (v 3))) = (true, false).
 Proof. vm_compute. reflexivity. Qed.

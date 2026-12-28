@@ -251,4 +251,88 @@ Proof.
   - now rewrite valid.
   - symmetry. apply forallb_forall. intros x h. apply in_flat_map in h as (_ & _ & [<-|[]]). apply Nat.eqb_refl.
 Qed.
+Lemma existsb_none {A} (f : A -> bool) l : (forall x, In x l -> f x = false) -> existsb f l = false.
+Proof. induction l as [|a l IH]; intros h; [reflexivity|]. cbn. rewrite (h a (or_introl eq_refl)), IH; auto. intros x i. apply h. now right. Qed.
+Lemma shape_wf r k0 i : shape_at [(r, k0)] (wf r i) = Nat.eqb i (2 * k0).
+Proof.
+  unfold wf, shape_at. pose proof (Nat.div2_odd i) as e. destruct (Nat.even i) eqn:ev; cbn [existsb]; rewrite <- Nat.negb_even, ev in e; cbn [negb Nat.b2n] in e.
+  - rewrite Nat.eqb_refl, orb_false_r. cbn [andb]. destruct (Nat.eqb_spec (Nat.div2 i) k0), (Nat.eqb_spec i (2 * k0)); try reflexivity; lia.
+  - destruct (Nat.eqb_spec i (2 * k0)); [lia|reflexivity].
+Qed.
+Variable p : wparts.
+Hypothesis p_tree : w_tree p = Nd (S n) (repeat Lf n).
+Lemma G_columns k0 : k0 <= n -> wcolumns view_ G p [(S n, k0)] = Some ([n], n - k0, n).
+Proof.
+  intros lk. unfold wcolumns. rewrite p_tree, word_tree, length_map, length_seq.
+  rewrite (filter_ext_in _ (fun i => Nat.eqb i (2 * k0))).
+  2:{ intros i h. apply in_seq in h. rewrite nth_word by lia. apply shape_wf. }
+  rewrite filter_eq_seq by lia. cbn [List.last].
+  cbv beta iota zeta. rewrite existsb_none by (intros i _; destruct (Nat.ltb_spec (2 * k0) i), (Nat.ltb_spec i (2 * k0)); cbn; lia || reflexivity). cbn [negb].
+  - rewrite Nat.sub_diag. cbn [seq flat_map]. rewrite nth_word by lia. unfold wf. destruct (even_double k0) as (ev & _ & dv & _). rewrite ev, dv.
+    rewrite vout_1. unfold shape_at. cbn [existsb]. rewrite !Nat.eqb_refl. cbn [andb orb app firsts mem existsb].
+    change (fun i : nat => if Nat.even i then w_gap (S n) (Nat.div2 i) else w_obj) with (wf (S n)). change (0 :: seq 1 (2 * n)) with (seq 0 (S (2 * n))).
+    replace (seq 0 (S (2 * n))) with (seq 0 (2 * k0) ++ seq (2 * k0) (S (2 * (n - k0)))) by (rewrite <- seq_app; f_equal; lia).
+    rewrite map_app, skipn_app, length_map, length_seq, Nat.sub_diag. cbn [skipn app]. rewrite skipn_all2 by (rewrite length_map, length_seq; lia). cbn [app].
+    rewrite objs_from, filter_app, length_app, objs_from.
+    replace (length (filter is_obj (map (wf (S n)) (seq 0 (2 * k0))))) with k0.
+    + do 2 f_equal; lia.
+    + symmetry. destruct k0 as [|k]; [reflexivity|]. replace (2 * S k) with (S (2 * k) + 1) by lia. rewrite seq_app, map_app, filter_app, length_app.
+      pose proof (objs_from (S n) 0 k) as h. change (2 * 0) with 0 in h. rewrite h. replace (0 + S (2 * k)) with (S (2 * k)) by lia. cbn [seq map filter]. unfold wf.
+      rewrite (proj1 (proj2 (even_double k))). cbn. lia.
+Qed.
+Hypothesis p_leaves : w_leaves p = seq 0 n.
+Hypothesis p_root : w_root p = n.
+Local Abbreviation env := (make_env view_ G p [n]).
+Lemma G_layout : wlayout view_ G [n] = ws_obj 0 :: ws_obj 1 :: map ws_entry (seq (S n) (S (S (length cs)))).
+Proof. unfold wlayout. cbn [length seq flat_map nth_error]. rewrite G_vertex. cbn [app map]. now rewrite app_nil_r. Qed.
+Lemma wslot_entries a m j : j < m -> wslot_index (ws_entry (a + j)) (map ws_entry (seq a m)) = Some j.
+Proof.
+  revert a j. induction m as [|m IH]; intros a j l; [lia|]. cbn [seq map wslot_index wslot_eqb]. destruct j as [|j].
+  - now rewrite Nat.add_0_r, Nat.eqb_refl.
+  - rewrite (proj2 (Nat.eqb_neq _ _)) by lia. replace (a + S j) with (S a + j) by lia. now rewrite IH by lia.
+Qed.
+Lemma env_slot j : j < S (S (length cs)) -> e_slot env (S n + j) = Some (S (S j)).
+Proof. intros l. cbn [e_slot make_env]. rewrite G_layout. cbn [wslot_index wslot_eqb]. now rewrite wslot_entries. Qed.
+Lemma env_obj0 : e_obj env 0 = 0. Proof. cbn [e_obj make_env]. now rewrite G_layout. Qed.
+Lemma env_obj1 : e_obj env 1 = 1. Proof. cbn [e_obj make_env]. now rewrite G_layout. Qed.
+Lemma env_io : e_io env = io_n. Proof. cbn [e_io make_env]. now rewrite p_leaves, p_root. Qed.
+Lemma env_m : e_m env = 1. Proof. reflexivity. Qed.
+
+(* The reading of an entry: the map is the 1-cell between the objects 0 and 1, and
+   the entry S n + j is the variable 2 + j *)
+Definition rdt (t : Tm K) : Tm K := match t with var a => var (a + 2 - S n) | _ => var 0 end.
+Fixpoint rd (B : Ty K) : Ty K := match B with
+  | star => star
+  | arrg star _ _ _ => arr star (var 0) (var 1)
+  | arrg C t u _ => arr (rd C) (rdt t) (rdt u)
+  | eqv C t u => eqv (rd C) (rdt t) (rdt u) end.
+Definition inslot (t : Tm K) := exists a, t = var a /\ S n <= a < S n + S (S (length cs)).
+Fixpoint rb (B : Ty K) : Prop := match B with
+  | star => False
+  | arrg star _ _ _ => B = hom_n
+  | arrg C t u _ => rb C /\ inslot t /\ inslot u
+  | eqv C t u => rb C /\ inslot t /\ inslot u end.
+Variable rule_ : Contract.coh_name -> K.
+Variable same : K -> K -> bool.
+Lemma wtm_slot f t : inslot t -> wtm rule_ same view_ (S f) G env t = Some (rdt t).
+Proof.
+  intros (a & -> & l1 & l2). cbn [wtm rdt]. replace a with (S n + (a - S n)) at 1 by lia. rewrite env_slot by lia. cbn [option_map]. do 2 f_equal. lia.
+Qed.
+Lemma yd_arr (C : Ty K) t u g0 : ydepth (arrg C t u g0) = S (Nat.max (ydepth C) (Nat.max (mdepth t) (mdepth u))). Proof. reflexivity. Qed.
+Lemma yd_eqv (C : Ty K) t u : ydepth (eqv C t u) = S (Nat.max (ydepth C) (Nat.max (mdepth t) (mdepth u))). Proof. reflexivity. Qed.
+Lemma wty_rd B : forall f, rb B -> ydepth B <= f -> wty rule_ same view_ f G env B = Some (rd B).
+Proof.
+  induction B as [|C IH t u g0|C IH t u]; intros f r d; [destruct r|..]; (destruct f as [|f]; [cbn in d; lia|]).
+  - destruct C as [|C' t' u' g'|C' t' u'].
+    + cbn [rb] in r. rewrite r. unfold hom_n at 1, mm_hom. cbn [wty rd]. fold (mm_hom mm (seq 0 n) n). fold hom_n. rewrite node_hom, env_io, io_eqb_refl, env_obj0, env_m, env_obj1. reflexivity.
+    + destruct r as (rC & it & iu). first [rewrite yd_arr in d|rewrite yd_eqv in d]. change (wty rule_ same view_ (S f) G env (arrg (arrg C' t' u' g') t u g0)) with
+        (match wty rule_ same view_ f G env (arrg C' t' u' g'), wtm rule_ same view_ f G env t, wtm rule_ same view_ f G env u with Some C', Some a', Some b' => Some (arr C' a' b') | _, _, _ => None end).
+      rewrite (IH f rC) by lia. destruct f as [|f]; [destruct it as (a0 & -> & _); cbn [mdepth] in d; lia|]. rewrite !wtm_slot by assumption. reflexivity.
+    + destruct r as (rC & it & iu). first [rewrite yd_arr in d|rewrite yd_eqv in d]. change (wty rule_ same view_ (S f) G env (arrg (eqv C' t' u') t u g0)) with
+        (match wty rule_ same view_ f G env (eqv C' t' u'), wtm rule_ same view_ f G env t, wtm rule_ same view_ f G env u with Some C', Some a', Some b' => Some (arr C' a' b') | _, _, _ => None end).
+      rewrite (IH f rC) by lia. destruct f as [|f]; [destruct it as (a0 & -> & _); cbn [mdepth] in d; lia|]. rewrite !wtm_slot by assumption. reflexivity.
+  - destruct r as (rC & it & iu). first [rewrite yd_arr in d|rewrite yd_eqv in d]. change (wty rule_ same view_ (S f) G env (eqv C t u)) with
+        (match wty rule_ same view_ f G env C, wtm rule_ same view_ f G env t, wtm rule_ same view_ f G env u with Some C', Some a', Some b' => Some (eqv C' a' b') | _, _, _ => None end).
+    rewrite (IH f rC) by lia. destruct f as [|f]; [destruct it as (a0 & -> & _); cbn [mdepth] in d; lia|]. rewrite !wtm_slot by assumption. reflexivity.
+Qed.
 End Vertex.

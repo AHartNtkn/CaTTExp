@@ -12,7 +12,7 @@
 
 For signatures without ⋆ this is an induction on the length of Δ. It never looks into a term (§§2, 3). `morphisms-by-contraction.md` §2 has its main step. Over ⋆ the same induction works once the parts of a morphism at El and at the cells o are written out (§4).
 
-**The sheet has to say seven things for this.** Since 2026-12-28 it says F1 to F6. The sentence for F7 is proposed in §6. Each is judged by standard 14: does it make explicit what the sheet means, or does it change the kernel?
+**The sheet had to say seven things for this**, and since 2026-12-28 it does. Each is judged by standard 14: does it make explicit what the sheet means, or does it change the kernel?
 
 | | What | Where it is used | Kind |
 |---|---|---|---|
@@ -168,7 +168,7 @@ A last signature has no carrier over ⋆. But a cell r : u → v or u ≡ v of i
 ```
 h_r : (S⃗(1) ◃ σ_r)⟨h⟩  ≡  S⃗(h) ◃ τ_r            C_r := ( S⃗(h) ; u[τ]  →  S⃗(h) ; v[τ] )
 ```
-Here S⃗(h) ; F is the pullback, and S⃗(h) ◃ m the pullback of a map m of total objects, with its cell over the source. *It is a type:* pullback along S⃗(h) is a term, so C_r[σ, 1_σ] is literally the type of S⃗(1) ◃ σ_r, as in §2. *Is C_r allowed for (nat)?* Its sources are over G. But ⋆ is no covariant expression, and the clause for terms of ⋆ had only w ≡ w′. So at → it was refused, and h_r, (lift), (unit) and (nat) had no type at these cones.
+Here S⃗(h) ; F is the pullback, and S⃗(h) ◃ m the pullback of a map m of total objects, with its cell over the source. *It is a type:* pullback along S⃗(h) is a term, so C_r[σ, 1_σ] is literally the type of S⃗(1) ◃ σ_r, as in §2. *Is C_r allowed for (nat)?* Its sources are over G. But ⋆ is no covariant expression, and until F7 the clause for terms of ⋆ had only w ≡ w′. So at → it was refused, and h_r, (lift), (unit) and (nat) had no type at these cones.
 
 > **Lemma 2.** Let w and w′ be terms of ⋆ over G, M(Δ), or such terms after a map, with sources S⃗ over G. Let C be w → w′ or w ≡ w′, or a type of cells ≡ between two elements of such a type, of any dimension. From p : C[σ, 1_σ] one derives a term p⟨h⟩ : C with p⟨1_σ⟩ ≡ p, by (nat) at the types that F2 allows. So two elements of C that are ≡ at 1_σ are ≡ at every h.
 
@@ -181,7 +181,7 @@ Here S⃗(h) ; F is the pullback, and S⃗(h) ◃ m the pullback of a map m of t
 
 *Why the text should have it.* Without F7 the type of h_r has to be written with c_u and c_v. Then there are moves in the type of a morphism again, and only at this one kind of entry. With F7 the formula of §2 holds at every entry of a last signature. The second half of F7, cells ≡ over C, is what determination uses (`morphisms-by-contraction.md` §8a).
 
-*The restriction to ≡ was not needed.* `structures-over-a-base.md` §5 kept it because a map w[σ] → w[τ] might carry h covariantly into a contravariant place of w. But every w that is allowed here satisfies w₀ ≡ w, so no direction is left in it.
+*The restriction to ≡ was not needed.* `structures-over-a-base.md` §5 had kept it because a map w[σ] → w[τ] might carry h covariantly into a contravariant place of w. But every w that is allowed here satisfies w₀ ≡ w, so no direction is left in it.
 
 ## 5. Opaque definitions
 
@@ -199,9 +199,7 @@ The condition on the sheet that a body is not a single variable stays. Contracti
 
 ## 6. Where the sheet says it
 
-`../spec/kernel-summary.md`: F3 in §1; F1, F4 and F5 in §6, "Structures and morphisms"; F2 in the condition on C in §6; F6 after (arrow).
-
-*Proposed for F7,* in place of the sentence for F2: "C may also be a type w → w′ or w ≡ w′, or a type of cells ≡ between such cells, with sources over Γ, where w and w′ are terms of ⋆ (§8), or such terms after a map. A morphism preserves them." The sheet's thread, "Design a universe of ω-categories", has it.
+`../spec/kernel-summary.md`: F3 in §1; F1, F4 and F5 in §6, "Structures and morphisms"; F2 and F7 in the condition on C in §6; F6 after (arrow).
 
 ## 7. What this does not show
 

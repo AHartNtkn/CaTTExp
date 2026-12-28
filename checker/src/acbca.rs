@@ -1060,6 +1060,33 @@ impl Checker {
             }
             let t = self.infer(spn)?;
             eprintln!("split ksN ok: {}", self.pp_ty(t).len());
+            if std::env::var("KBCA_OS").is_ok() {
+                // xs (VS's middle) down to XC(A) and XC(B)
+                let (_, _, xr) = self.eq_ends(xp)?;
+                let Tm::Coh(_, xa) = self.st.tmd(xr).clone() else { return Err("x".into()) };
+                let k = xa.len() - 14;
+                let (kf2, kg2, ks2_) = (xa[k + 3], xa[k + 6], xa[k + 9]);
+                let e = self.esym1(kf2)?;
+                let (ksss, _) = self.abc_kss(e, kg2, ks2_, xa[k + 12])?;
+                let r = (|| -> R<TmId> {
+                    let s0 = self.rt_xsxc(e, kg2, ksss).map_err(|x| format!("[XSXC] {}", x))?;
+                    // ksss = MVK(ESS, refl)⁻¹ ; ks′, ks′ = MVK(KF, KG)⁻¹ ; ksN
+                    let (m1s, ksp) = self.etr_parts(ksss)?;
+                    let m1 = self.esym_arg_pub(m1s)?;
+                    let Tm::Coh(_, m1a) = self.st.tmd(m1).clone() else { return Err("m1".into()) };
+                    let s1 = self.rt_x1i(m1a[m1a.len() - 7], m1a[m1a.len() - 2], ksp).map_err(|x| format!("[X1I a] {}", x))?;
+                    let (m2s, ksn0) = self.etr_parts(ksp)?;
+                    let m2 = self.esym_arg_pub(m2s)?;
+                    let Tm::Coh(_, m2a) = self.st.tmd(m2).clone() else { return Err("m2".into()) };
+                    let s2 = self.rt_x1i(m2a[m2a.len() - 7], m2a[m2a.len() - 2], ksn0).map_err(|x| format!("[X1I b] {}", x))?;
+                    eprintln!("OS: ksN is X′'s: {}", ksn0 == ksn);
+                    let s3 = self.rt_xcc(spn).map_err(|x| format!("[XCC] {}", x))?;
+                    let s4 = self.rt_x2(an, bn).map_err(|x| format!("[X2] {}", x))?;
+                    let _ = (s0, s1, s2, s3, s4);
+                    Ok(s4)
+                })();
+                match r { Ok(_) => eprintln!("OS: xs down to XC(A), XC(B): pieces ok"), Err(x) => eprintln!("OS: failed: {}", x) }
+            }
             if std::env::var("KBCA_KA").is_ok() {
                 let bf0 = lp.ends[0].2.iter().flatten().next().copied().ok_or("KA: no B_f")?;
                 let mut f = vec![]; self.abc_etr_factors(bf0, &mut f);
@@ -1125,6 +1152,18 @@ impl Checker {
                         Ok(x) => { let (_, l, _) = self.eq_ends(x)?; eprintln!("KA: XSXC ok; lhs is B_f(0)'s XS: {}", l == xsb); }
                         Err(x) => eprintln!("KA: XSXC failed: {}", x),
                     }
+                }
+                {
+                    let (_xi, yi, _) = self.ac_arrow_ends(b, g)?;
+                    let mut sg1 = vec![w]; sg1.extend_from_slice(c);
+                    let (k0, e0, bfs0, _) = lp.ends[0].clone();
+                    let lk0 = self.ac_lk(b, &sg1, k0, &e0, &bfs0, yi)?;
+                    let (_, _, hm) = self.ac_uniq_parts(b, &sg1, k0, &e0, &bfs0)?;
+                    let (cj, base) = self.ac_lk_fam(b, &sg1, yi)?;
+                    let mut a = sg1.clone(); a.extend(hm.iter().copied()); a.push(base);
+                    let jy = self.st.tm(Tm::Sg(SgK::Unit(cj), b, a));
+                    let (raw, l2) = self.etr_parts(lk0)?;
+                    eprintln!("KA: KF's Lk term is RW's J_y ; L2: {} (L2 = {})", raw == jy, self.abc_hname(l2).unwrap_or_default());
                 }
                 match self.rt_l1ac(za, uns, pig) {
                     Ok(x) => {

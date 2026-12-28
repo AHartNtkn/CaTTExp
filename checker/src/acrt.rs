@@ -966,4 +966,88 @@ impl Checker {
         })?;
         self.rt_inst(hd, &[("e", e), ("kg", kb), ("Ks", ks)])
     }
+
+    /// X1I : XC(MVK(s; P, Q)⁻¹ ; ks) ≡ ((s₂ ◃ AC(Q)⁻¹) ; XC(ks)) ; (AC(P) ▹ s)
+    pub(crate) fn rt_x1i(&mut self, p: TmId, q: TmId, ks: TmId) -> R<TmId> {
+        let p0 = self.eq_ends(p)?.1;
+        let n = self.rt_n_of_move(p0)?;
+        let hd = self.rt_head(&format!("rt_x1i{}", n), &mut |ck, gn| {
+            let (_, _, mt) = ck.gmaps(gn, n);
+            let f = gn.v(ck, "f", mt);
+            let (f2, kk) = ck.abc_kv(gn, mt, f, "K");
+            let t = ck.st.ty(Ty::Eqv(mt, f, f2));
+            let k2 = gn.v(ck, "Kb", t);
+            let pt = ck.st.ty(Ty::Eqv(t, kk, k2));
+            let pp = gn.v(ck, "P", pt);
+            let g = gn.v(ck, "g", mt);
+            let (g2, gg) = ck.abc_kv(gn, mt, g, "G");
+            let t = ck.st.ty(Ty::Eqv(mt, g, g2));
+            let gg2 = gn.v(ck, "Gb", t);
+            let qt = ck.st.ty(Ty::Eqv(t, gg, gg2));
+            let qq = gn.v(ck, "Q", qt);
+            let st = ck.st.arr(mt, f, g);
+            let s = gn.v(ck, "s", st);
+            let st2 = ck.st.arr(mt, f2, g2);
+            let (_, ks) = ck.abc_mvv(gn, s, kk, gg, st2, "s")?;
+            let mk = ck.abc_mvk(s, pp, qq)?;
+            let mks = ck.mf_esym(mk)?;
+            let k0 = ck.mf_etr(mks, ks)?;
+            let l = ck.rt_xc(k0)?;
+            let (_, _, s2) = ck.eq_ends(ks)?;
+            let acq = ck.rt_ac(qq)?;
+            let acqs = ck.mf_esym(acq)?;
+            let v1 = ck.evcr_at(s2, acqs)?;
+            let xc = ck.rt_xc(ks)?;
+            let acp = ck.rt_ac(pp)?;
+            let v2 = ck.evcl_at(acp, s)?;
+            let r0 = ck.mf_etr(v1, xc)?;
+            let r = ck.mf_etr(r0, v2)?;
+            ck.eqv_of(l, r)
+        })?;
+        self.rt_inst(hd, &[("P", p), ("Q", q), ("Ks", ks)])
+    }
+
+    /// X2 : XC(VCMV(a, b)) ≡ D1 ; (s1′ ◃ XC(b)) ; D2 ; (XC(a) ▹ s2) ; D3
+    pub(crate) fn rt_x2(&mut self, a: TmId, b: TmId) -> R<TmId> {
+        let (_, ml, _) = self.eq_ends(a)?;
+        let Tm::Coh(_, ma) = self.st.tmd(ml).clone() else { return Err("X2".into()) };
+        let n = self.rt_n_of_move(ma[ma.len() - 5])?;
+        let hd = self.rt_head(&format!("rt_x2{}", n), &mut |ck, gn| {
+            let (_, _, mt) = ck.gmaps(gn, n);
+            let f = gn.v(ck, "f", mt);
+            let (f2, kf) = ck.abc_kv(gn, mt, f, "f");
+            let h = gn.v(ck, "h", mt);
+            let (h2, km) = ck.abc_kv(gn, mt, h, "h");
+            let t1 = ck.st.arr(mt, f, h);
+            let s1 = gn.v(ck, "s1", t1);
+            let t1p = ck.st.arr(mt, f2, h2);
+            let (s1p, ka) = ck.abc_mvv(gn, s1, kf, km, t1p, "a")?;
+            let g = gn.v(ck, "g", mt);
+            let (g2, kg) = ck.abc_kv(gn, mt, g, "g");
+            let t2 = ck.st.arr(mt, h, g);
+            let s2 = gn.v(ck, "s2", t2);
+            let t2p = ck.st.arr(mt, h2, g2);
+            let (s2p, kb) = ck.abc_mvv(gn, s2, km, kg, t2p, "b")?;
+            let v = ck.abc_vcmv(ka, kb)?;
+            let l = ck.rt_xc(v)?;
+            let ab = |ck: &mut Checker, x: TmId| -> R<TmId> { let e = ck.esym1(x)?; ck.coh_abs(e) };
+            let (af, am, ag) = (ab(ck, kf)?, ab(ck, km)?, ab(ck, kg)?);
+            let xb = ck.rt_xc(kb)?;
+            let xa = ck.rt_xc(ka)?;
+            let w1 = ck.evcr_at(s1p, xb)?;
+            let w2 = ck.evcl_at(xa, s2)?;
+            let d1l = { let x = ck.vc(s1p, s2p)?; ck.comp(x, ag)? };
+            let d1r = { let x = ck.comp(s2p, ag)?; ck.comp(s1p, x)? };
+            let d1 = ck.rt_cohq("rt_x2d1", n, d1l, d1r)?;
+            let d2l = { let x = ck.comp(am, s2)?; ck.comp(s1p, x)? };
+            let d2r = { let x = ck.comp(s1p, am)?; ck.comp(x, s2)? };
+            let d2 = ck.rt_cohq("rt_x2d2", n, d2l, d2r)?;
+            let d3l = { let x = ck.comp(af, s1)?; ck.comp(x, s2)? };
+            let d3r = { let x = ck.vc(s1, s2)?; ck.comp(af, x)? };
+            let d3 = ck.rt_cohq("rt_x2d3", n, d3l, d3r)?;
+            let r = ck.mf_chain(vec![d1, w1, d2, w2, d3])?;
+            ck.eqv_of(l, r)
+        })?;
+        self.rt_inst(hd, &[("Ka", a), ("Kb", b)])
+    }
 }

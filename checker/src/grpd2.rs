@@ -594,7 +594,7 @@ impl Checker {
         self.gen_head(&g, ty, if right { "evcr" } else { "evcl" })
     }
 
-    fn evcr_at(&mut self, a: TmId, k: TmId) -> R<TmId> {
+    pub(crate) fn evcr_at(&mut self, a: TmId, k: TmId) -> R<TmId> {
         let (mt, f, gg) = self.cell_of(a)?;
         let (_, b, b2) = self.eq_ends(k)?;
         let (_, _, h) = self.cell_of(b)?;
@@ -605,7 +605,7 @@ impl Checker {
         self.coh_at(hh, args)
     }
 
-    fn evcl_at(&mut self, k: TmId, b: TmId) -> R<TmId> {
+    pub(crate) fn evcl_at(&mut self, k: TmId, b: TmId) -> R<TmId> {
         let (_, a, a2) = self.eq_ends(k)?;
         let (mt, f, gg) = self.cell_of(a)?;
         let (_, _, h) = self.cell_of(b)?;

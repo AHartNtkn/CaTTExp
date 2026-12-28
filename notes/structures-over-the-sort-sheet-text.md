@@ -28,7 +28,7 @@
 > ∫_F G            F fixed over S,  G fixed over ∫F
 > U_Y(Ψ) → S       S a core,  Ψ first or last over S,  its places hold totals of fixed families over S
 > ```
-> X does not occur otherwise, and the values of Ψ's own entries are fixed in the same sense. A core is Core(Z), ⊤, or a fibre product of cores over Γ. *Reason:* a morphism preserves El, so it preserves what is built from it. It does not preserve X, and an entry with value X has no first structure.
+> X does not occur otherwise, the values of Ψ's own entries are fixed in the same sense, and full in ⋆ is read over S. A core is Core(Z), ⊤, or a fibre product of cores over Γ. *Reason:* a morphism preserves El, so it preserves what is built from it. It does not preserve X, and an entry with value X has no first structure.
 >
 > *Places.* In a signature over ⋆, the object K beside a carrier in a source K\X may be El_t. For X a carrier over ⋆ and a fixed family n : (N ▸ ⋆), N ↓ X and X ↓ N (§6) may stand in a source, with ⋆ for P and El for x. So a point of N ↓ X is a point z of N, a point x of X, and a map n_z → El_x, or, in X ↓ N, a map El_x → n_z. *No entry of a last signature ends in ⋆.* The target of C in (nat) may be a cell of type ≡ between fixed families.
 >

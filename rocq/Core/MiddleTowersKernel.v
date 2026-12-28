@@ -223,7 +223,7 @@ Proof.
   cbn [gap_ok Typing.width kernel] in gt. apply Nat.leb_le in gt.
   destruct src as [i| |k ix l]; [cbn [mm_width] in gt; lia|cbn [mm_width] in gt; lia|].
   destruct ix; [|destruct k; cbn [mm_width] in gt; lia..].
-  destruct k as [c|m|b|d0|b|p|b|n0]; cbn [mm_width as_multimap] in gt; try lia. destruct m as [m| |]; cbn [mm_width as_multimap] in gt; try lia.
+  destruct k; cbn [mm_width as_multimap] in gt; try lia. match goal with |- context [former (multimap ?m0) _ _] => destruct m0 as [m| |] end; cbn [mm_width as_multimap] in gt; try lia.
   inversion ds; subst.
   match goal with H : term_rows _ _ _ _ = Some _ |- _ => rename H into found end.
   match goal with H : ok_sub _ _ G l _ |- _ => rename H into dl end.

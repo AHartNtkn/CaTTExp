@@ -6,7 +6,7 @@
    ([image_c_ok], [image_d_ok]), and premises and conclusions near it are refused, each over a context that
    is well formed. A refusal says that the rule does not take that premise as it is. It does not say that the
    conclusion cannot be derived from it in another way.
-   Not here: a validity test beyond typing, soundness (argument level, notes/kernel-soundness.md), and D. *)
+   Not here: soundness (argument level, notes/kernel-soundness.md), and D. *)
 From Stdlib Require Import Arith.PeanoNat Bool.Bool Lists.List.
 From CaTTExp Require Import Core.Syntax Core.Typing Core.Cells Core.Contract Core.Brep Core.Multimap Core.StructureNames Core.Structures Core.Kernel Core.Desc Core.FibData Core.FillRows Core.Image Core.ImgRows.
 Import ListNotations.

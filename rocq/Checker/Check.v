@@ -57,73 +57,114 @@ Definition fixed_in_b (vis hid : list entry) (t : tm) : bool := over_last (total
 Definition over_core_b (Z : tm) (es : list entry) : bool := match rev es with
   | carrier :: field A _ :: _ => eqty A (maps [var 0] (wk 1 (core Z))) | carrier :: proj B :: _ => eqtm B (wk 1 (core Z)) | _ => false end.
 Definition not_total_b (vis : list entry) (Z : tm) : bool := match Z with var i => negb (opt (comp_index vis i)) || is_carrier vis i | _ => true end.
-Fixpoint cov_b (n : nat) (vis hid : list entry) (bz : option tm) (t : tm) : bool := match n with 0 => false | S n =>
-  fixed_b n vis hid bz t || match t with var i => opt (comp_index vis i)
-  | gen P i => (i <? sg_size P) && is_carrier (entries P) (sg_size P - 1 - i) && placed_b n (match dir_of P with First => FirstOnly | Last => LastOnly end) vis hid bz P | _ => false end end
-with fixed_b (n : nat) (vis hid : list entry) (bz : option tm) (t : tm) : bool := match n with 0 => false | S n =>
+(* Each check at positive fuel uses the same suite of checks at one less.
+   Keep the step definitions separate so Rocq checks structural recursion on
+   fuel independently of the tests for each form of signature entry. *)
+Record signature_checks := SignatureChecks {
+  check_cov : list entry -> list entry -> option tm -> tm -> bool;
+  check_fixed : list entry -> list entry -> option tm -> tm -> bool;
+  check_placed : mode -> list entry -> list entry -> option tm -> sg -> bool;
+  check_entries : mode -> list entry -> list entry -> option tm -> list entry -> bool;
+  check_entry : mode -> list entry -> list entry -> option tm -> list entry -> entry -> bool;
+  check_from : list entry -> list entry -> option tm -> list entry -> tm -> bool;
+  check_term : list entry -> list entry -> option tm -> value -> bool;
+  check_family : list entry -> list entry -> option tm -> tm -> family -> bool;
+  check_lies : list entry -> tm -> list entry -> tm -> option tm;
+  check_sliced : list entry -> tm -> list entry -> list entry -> bool;
+}.
+
+Definition no_signature_checks : signature_checks :=
+  {|
+     check_cov := fun _ _ _ _ => false;
+     check_fixed := fun _ _ _ _ => false;
+     check_placed := fun _ _ _ _ _ => false;
+     check_entries := fun _ _ _ _ _ => false;
+     check_entry := fun _ _ _ _ _ _ => false;
+     check_from := fun _ _ _ _ _ => false;
+     check_term := fun _ _ _ _ => false;
+     check_family := fun _ _ _ _ _ => false;
+     check_lies := fun _ _ _ _ => None;
+     check_sliced := fun _ _ _ _ => false;
+  |}.
+
+Section CheckStep.
+Context (previous : signature_checks).
+
+Definition cov_step (vis hid : list entry) (bz : option tm) (t : tm) : bool :=
+  check_fixed previous vis hid bz t || match t with var i => opt (comp_index vis i)
+  | gen P i => (i <? sg_size P) && is_carrier (entries P) (sg_size P - 1 - i) && check_placed previous (match dir_of P with First => FirstOnly | Last => LastOnly end) vis hid bz P | _ => false end.
+
+Definition fixed_step (vis hid : list entry) (bz : option tm) (t : tm) : bool :=
   over_last (total entry_size (vis ++ hid)) t || match bz with None => false | _ => let k := total entry_size vis in over_last k t && let t := unwk k t in
-    match bz with Some Z => eqtm t (core Z) | None => false end || match value_of_total hid t with Some w => term_b n [] hid bz w | None => false end end end
-with placed_b (n : nat) (m : mode) (vis hid : list entry) (bz : option tm) (P : sg) : bool := match n with 0 => false | S n =>
-  entries_b n m vis hid bz (entries P) && forallb full_entry_b (entries P) && closed_b (entries P) end
-with entries_b (n : nat) (m : mode) (vis hid : list entry) (bz : option tm) (es : list entry) : bool := match n with 0 => false | S n =>
-  match es with [] => true | e :: es => entries_b n m vis hid bz es && entry_b n m vis hid bz es e end end
-with entry_b (n : nat) (m : mode) (vis hid : list entry) (bz : option tm) (es : list entry) (e : entry) : bool := match n with 0 => false | S n =>
+    match bz with Some Z => eqtm t (core Z) | None => false end || match value_of_total hid t with Some w => check_term previous [] hid bz w | None => false end end.
+
+Definition placed_step (m : mode) (vis hid : list entry) (bz : option tm) (P : sg) : bool :=
+  check_entries previous m vis hid bz (entries P) && forallb full_entry_b (entries P) && closed_b (entries P).
+
+Definition entries_step (m : mode) (vis hid : list entry) (bz : option tm) (es : list entry) : bool :=
+  match es with [] => true | e :: es => check_entries previous m vis hid bz es && check_entry previous m vis hid bz es e end.
+
+Definition entry_step (m : mode) (vis hid : list entry) (bz : option tm) (es : list entry) (e : entry) : bool :=
   let alone := match es with field A _ :: es => negb (opt (proj_of es (target_of A))) | _ => true end in
   match e with
   | carrier => closed_b es
-  | proj B => negb (mode_eqb m LastOnly) && match es with carrier :: _ => fixed_b n (es ++ vis) hid bz B | _ => false end
+  | proj B => negb (mode_eqb m LastOnly) && match es with carrier :: _ => check_fixed previous (es ++ vis) hid bz B | _ => false end
   | el _ _ _ => negb (mode_eqb m LastOnly) && match es with carrier :: _ => true | proj _ :: _ => opt bz | _ => false end
   | field A r => closed_b es && of_maps_b A && let '(Xs, Z) := base_type A in zipb (recorded_b es) Xs r &&
       (if opt (el_of es (target_of A)) then star_type_b A && (length Xs =? 1) else true) && match m with
-      | AnySignature => forallb (cov_b n (es ++ vis) hid bz) Xs && cov_b n (es ++ vis) hid bz Z && not_total_b (es ++ vis) Z
-      | FirstOnly => forallb (cov_b n (es ++ vis) hid bz) Xs && match Z with var i => is_carrier es i | _ => false end
-      | LastOnly => cov_b n (es ++ vis) hid bz Z && not_total_b (es ++ vis) Z && existsb (fun i => from_b n vis hid bz es (nth i Xs (var 0)) && forallb (fixed_b n (es ++ vis) hid bz) (firstn i Xs ++ skipn (S i) Xs)) (seq 0 (length Xs)) end
+      | AnySignature => forallb (check_cov previous (es ++ vis) hid bz) Xs && check_cov previous (es ++ vis) hid bz Z && not_total_b (es ++ vis) Z
+      | FirstOnly => forallb (check_cov previous (es ++ vis) hid bz) Xs && match Z with var i => is_carrier es i | _ => false end
+      | LastOnly => check_cov previous (es ++ vis) hid bz Z && not_total_b (es ++ vis) Z && existsb (fun i => check_from previous vis hid bz es (nth i Xs (var 0)) && forallb (check_fixed previous (es ++ vis) hid bz) (firstn i Xs ++ skipn (S i) Xs)) (seq 0 (length Xs)) end
   | over _ => negb (mode_eqb m LastOnly) && match es with field A _ :: es => opt (proj_of es (target_of A)) | _ => false end
   | over_value w r _ => negb (mode_eqb m LastOnly) && alone && match fst (fst (declared es)) with maps [S_] (var X) => eqtm S_ (val_source w) &&
         match el_of es X with Some (Fam v s _) => match value_sign w with None => true | Some (v', s') => sign_beq v v' && side_beq s s' end | _ => false end | _ => false end
-      && term_b n (es ++ vis) hid bz w && recorded_b es (val_total w) r
+      && check_term previous (es ++ vis) hid bz w && recorded_b es (val_total w) r
   | over_cell w c i r _ => negb (mode_eqb m LastOnly) && alone && let A := fst (fst (declared es)) in match A with cell k g A' _ _ =>
         (length i =? match k, A' with Eq, maps _ _ => 2 | _, _ => 0 end) &&
         match el_of es (target_of A) with Some (Fam _ s _) => g =? gap_at s | _ => false end | _ => false end
       && forallb (fun t => recorded_b es t r) (inputs (view (pT (fst (cell_over es w c)))))
-  | star_cell k F G r bs _ => negb (mode_eqb m FirstOnly) && closed_b es && term_b n (es ++ vis) hid bz F && term_b n (es ++ vis) hid bz G && eqtm (val_source F) (val_source G) &&
+  | star_cell k F G r bs _ => negb (mode_eqb m FirstOnly) && closed_b es && check_term previous (es ++ vis) hid bz F && check_term previous (es ++ vis) hid bz G && eqtm (val_source F) (val_source G) &&
       match value_sign F, value_sign G with Some (a, b), Some (a', b') => sign_beq a a' && side_beq b b' | _, _ => true end &&
-      (if mode_eqb m LastOnly then from_b n vis hid bz es (val_source F) else cov_b n (es ++ vis) hid bz (val_source F)) &&
-      match bs with [] => true | _ => eqk k Eq && Nat.even (length bs) end && recorded_b es (val_total (fst (star_ends F G))) r end end
-with from_b (n : nat) (vis hid : list entry) (bz : option tm) (es : list entry) (t : tm) : bool := match n with 0 => false | S n => match t with
+      (if mode_eqb m LastOnly then check_from previous vis hid bz es (val_source F) else check_cov previous (es ++ vis) hid bz (val_source F)) &&
+      match bs with [] => true | _ => eqk k Eq && Nat.even (length bs) end && recorded_b es (val_total (fst (star_ends F G))) r end.
+
+Definition from_step (vis hid : list entry) (bz : option tm) (es : list entry) (t : tm) : bool := match t with
   | var i => is_carrier es i
   | gen P 0 => existsb (fun flip => match comma_args flip P with
-      | Some (g, N, var i, Q, a, x) => is_carrier es i && (g <=? 1) && fixed_b n (es ++ vis) hid bz N && fixed_b n (es ++ vis) hid bz Q &&
+      | Some (g, N, var i, Q, a, x) => is_carrier es i && (g <=? 1) && check_fixed previous (es ++ vis) hid bz N && check_fixed previous (es ++ vis) hid bz Q &&
           (over_last (total entry_size (es ++ vis ++ hid)) a || match bz with None => false | _ => let k := total entry_size (es ++ vis) in
-             match value_of_total hid (unwk k N) with Some w => term_b n [] hid bz w && eqtm N (wk k (val_total w)) && eqtm Q (wk k (val_source w)) && eqtm a (wk k (val_map w)) | None => false end end)
+             match value_of_total hid (unwk k N) with Some w => check_term previous [] hid bz w && eqtm N (wk k (val_total w)) && eqtm Q (wk k (val_source w)) && eqtm a (wk k (val_map w)) | None => false end end)
       | _ => false end) [false; true] || existsb (fun i => is_carrier es i && match star_comma_args P (var i) with
-          | Some (_, N, F, x, M, G) => fixed_b n (es ++ vis) hid bz N && family_b n (es ++ vis) hid bz N F && family_b n (es ++ vis) hid bz M G && match x with None => eqtm M (var i) | _ => true end
+          | Some (_, N, F, x, M, G) => check_fixed previous (es ++ vis) hid bz N && check_family previous (es ++ vis) hid bz N F && check_family previous (es ++ vis) hid bz M G && match x with None => eqtm M (var i) | _ => true end
           | None => false end) (seq 0 (total entry_size es))
-  | _ => false end end
-with term_b (n : nat) (vis hid : list entry) (bz : option tm) (w : value) : bool := match n with 0 => false | S n => match w with
-  | pulled _ _ N F | itself N F => family_b n vis hid bz N F
-  | structure Z P => (cov_b n vis hid bz Z || match bz with Some Z0 => eqtm Z (wk (total entry_size vis) Z0) | None => false end) && placed_b n (match dir_of P with First => FirstOnly | Last => LastOnly end) [] (vis ++ hid) (Some Z) P &&
-      over_core_b Z (entries P) && sliced_b n (vis ++ hid) Z [] (entries P) end end
-with family_b (n : nat) (vis hid : list entry) (bz : option tm) (N : tm) (F : family) : bool := match n with 0 => false | S n =>
+  | _ => false end.
+
+Definition term_step (vis hid : list entry) (bz : option tm) (w : value) : bool := match w with
+  | pulled _ _ N F | itself N F => check_family previous vis hid bz N F
+  | structure Z P => (check_cov previous vis hid bz Z || match bz with Some Z0 => eqtm Z (wk (total entry_size vis) Z0) | None => false end) && check_placed previous (match dir_of P with First => FirstOnly | Last => LastOnly end) [] (vis ++ hid) (Some Z) P &&
+      over_core_b Z (entries P) && check_sliced previous (vis ++ hid) Z [] (entries P) end.
+
+Definition family_step (vis hid : list entry) (bz : option tm) (N : tm) (F : family) : bool :=
   let all := vis ++ hid in let k := total entry_size all in match F with
   | Fam _ _ G => (over_last k N && forallb (over_last k) G && (length G =? fib_size)) || match N with var i => match el_of all i with Some F' => eqfam F F' | None => false end | _ => false end
   | Val w => match bz with None => false | _ => let j := total entry_size vis in let w' := tr_value (nat -> nat) (fun f n => var (f n)) up_ren (fun n => n - j) w in
-      eqvalue w (wkv j w') && eqtm N (val_source w) && term_b n [] hid bz w' end end end
-with lies_b (n : nat) (hid : list entry) (Z : tm) (vis : list entry) (S_ : tm) : option tm := match n with 0 => None | S n => let S0 := S_ in
+      eqvalue w (wkv j w') && eqtm N (val_source w) && check_term previous [] hid bz w' end end.
+
+Definition lies_step (hid : list entry) (Z : tm) (vis : list entry) (S_ : tm) : option tm := let S0 := S_ in
   let C := core_at vis Z in let k := total entry_size vis in
   if eqtm S_ C then Some (id_ob C) else
   let value := if over_last k S_ then match value_of_total hid (unwk k S_) with
-    | Some w => if term_b n [] hid (Some Z) w && eqtm (val_source w) (core Z) && eqtm S_ (wk k (val_total w)) then Some (wk k (val_map w)) else None | None => None end else None in
+    | Some w => if check_term previous [] hid (Some Z) w && eqtm (val_source w) (core Z) && eqtm S_ (wk k (val_total w)) then Some (wk k (val_map w)) else None | None => None end else None in
   match value with Some q => Some q | None => match S_ with
   | var 0 => None
   | var (S i) => if is_carrier vis (S i) then match nth_error (sg_ctx vis) i with
         | Some A => if eqty (wk_ty (S i) A) (maps [S_] C) then Some (var i) else None | None => None end
       else match find (fun p => eqtm (fam_total (snd p)) S_) (els vis) with
-        | Some (i, F) => option_map (thenm S_ (var i) C (fam_map F)) (lies_b n hid Z vis (var i)) | None => None end
+        | Some (i, F) => option_map (thenm S_ (var i) C (fam_map F)) (check_lies previous hid Z vis (var i)) | None => None end
   | gen P 0 =>
-      let leg flip X := option_map (thenm S_ X C (gen P (comma_leg flip))) (lies_b n hid Z vis X) in
+      let leg flip X := option_map (thenm S_ X C (gen P (comma_leg flip))) (check_lies previous hid Z vis X) in
       let comma flip := match comma_args flip P with
-        | Some (g, N, X, Q, a, x) => if (forallb (fixed_in_b vis hid) [N; Q; a] || (eqtm Q C && match lies_b n hid Z vis X, lies_b n hid Z vis N with Some q, Some q' => eqtm x q && eqtm a q' | _, _ => false end))
+        | Some (g, N, X, Q, a, x) => if (forallb (fixed_in_b vis hid) [N; Q; a] || (eqtm Q C && match check_lies previous hid Z vis X, check_lies previous hid Z vis N with Some q, Some q' => eqtm x q && eqtm a q' | _, _ => false end))
              then leg flip X else None | None => None end in
       let star := match entries P with
         | [star_cell _ _ _ _ _ _; field (maps _ L') _; field (maps _ L) _; _] =>
@@ -134,14 +175,15 @@ with lies_b (n : nat) (hid : list entry) (Z : tm) (vis : list entry) (S_ : tm) :
       let disk_ := match entries P with
         | [field (maps [a; b] _) _; carrier] => let a := unwk 1 a in let b := unwk 1 b in
             let try flip S_ D := match D with gen Q 0 => let k := (length (entries Q) - 1) / 2 in
-              if eqtm S0 (with_disk flip S_ k) then option_map (disk_proj flip S_ k C) (lies_b n hid Z vis S_) else None | _ => None end in
+              if eqtm S0 (with_disk flip S_ k) then option_map (disk_proj flip S_ k C) (check_lies previous hid Z vis S_) else None | _ => None end in
             match try false a b with Some q => Some q | None => try true b a end
         | _ => None end in
       match (match (match comma false with Some q => Some q | None => comma true end) with Some q => Some q | None => match star with Some q => Some q | None => disk_ end end) with Some q => Some q | None =>
-        if over_core_b (wk k Z) (entries P) && sliced_b n hid Z vis (entries P) then Some (gen P 1) else None end
-  | _ => None end end end
-with sliced_b (n : nat) (hid : list entry) (Z : tm) (vis es : list entry) : bool := match n with 0 => false | S n =>
-  let rec := sliced_b n hid Z vis in let lies es := lies_b n hid Z (es ++ vis) in let C es := core_at (es ++ vis) Z in
+        if over_core_b (wk k Z) (entries P) && check_sliced previous hid Z vis (entries P) then Some (gen P 1) else None end
+  | _ => None end end.
+
+Definition sliced_step (hid : list entry) (Z : tm) (vis es : list entry) : bool :=
+  let rec := check_sliced previous hid Z vis in let lies es := check_lies previous hid Z (es ++ vis) in let C es := core_at (es ++ vis) Z in
   let list_ es A := match fst (base_type A) with
     | [S_] => lies es S_
     | [a; b] => let try flip S_ D := match D with gen Q 0 => let k := (length (entries Q) - 1) / 2 in
@@ -164,7 +206,39 @@ with sliced_b (n : nat) (hid : list entry) (Z : tm) (vis es : list entry) : bool
          | field A' _ :: es, cell Eq _ _ _ w => match list_ es A', lies es (target A') with
              | Some q, Some q' => (let c := followed A' (C es) q' in eqty A (eqT (ty_of (hom_of c)) (term c) w)) && right A' (C es) q' q w && rec es | _, _ => false end
          | _, _ => false end
-  | _ => false end end.
+  | _ => false end.
+
+Definition signature_step : signature_checks :=
+  {|
+     check_cov := cov_step;
+     check_fixed := fixed_step;
+     check_placed := placed_step;
+     check_entries := entries_step;
+     check_entry := entry_step;
+     check_from := from_step;
+     check_term := term_step;
+     check_family := family_step;
+     check_lies := lies_step;
+     check_sliced := sliced_step;
+  |}.
+End CheckStep.
+
+Fixpoint checks_at (n : nat) : signature_checks := match n with
+  | 0 => no_signature_checks
+  | S n => signature_step (checks_at n)
+  end.
+
+Definition cov_b n := check_cov (checks_at n).
+Definition fixed_b n := check_fixed (checks_at n).
+Definition placed_b n := check_placed (checks_at n).
+Definition entries_b n := check_entries (checks_at n).
+Definition entry_b n := check_entry (checks_at n).
+Definition from_b n := check_from (checks_at n).
+Definition term_b n := check_term (checks_at n).
+Definition family_b n := check_family (checks_at n).
+Definition lies_b n := check_lies (checks_at n).
+Definition sliced_b n := check_sliced (checks_at n).
+
 Definition dir_mode (P : sg) := match dir_of P with First => FirstOnly | Last => LastOnly end.
 (* It finds only the families El of carriers in C, and these are well typed since they are variables. For an object over Γ it
    looks for one term of ⋆ whose total object it is, S ×_z E for the family El of a first structure μP and z : S → X

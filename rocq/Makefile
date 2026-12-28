@@ -1,4 +1,4 @@
-.PHONY: all check-project audit tests clean
+.PHONY: all check-project audit tests timing clean
 
 all: check-project Makefile.rocq
 	+$(MAKE) -f Makefile.rocq all
@@ -14,6 +14,9 @@ audit: all
 
 tests: all
 	bash Tests/run.sh
+
+timing: check-project
+	+python3 -B check_timing.py "$(MAKE)"
 
 clean: Makefile.rocq
 	+$(MAKE) -f Makefile.rocq clean

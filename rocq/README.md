@@ -13,10 +13,13 @@ cd rocq
 make -j4         # the default build
 make -j4 tests   # the existing checker test suite
 make -j4 audit   # theorem types, assumptions and independent library checking
+make -j4 timing  # clean library build with file and command timings
 Tests/run.sh slow
 ```
 
 `Statements.v` records Thm 2 (finite substitution laws) and Thm 5 (uniqueness of types). The audit checks each proof against its stated type and requires it to have no global assumptions. It runs `rocq check` on the compiled library and audit module, and requires the context summary to report no axioms or disabled kernel checks.
+
+`make timing` builds the library in a temporary directory and reports each file’s wall time and slowest command. It fails if the current library exceeds 120 seconds, a file exceeds 10 seconds, a command exceeds 2 seconds, or timing data is missing. Run it on four cores without competing builds. The test suite and independent proof audit are separate.
 
 The larger tests take about 7 minutes and less than 2 GB: 343 tests in four groups, none wrong on 2026-12-28. The program shares equal parts of terms (`Tests/share.ml`, `Tests/sharing.sh`), and it checks a term in the shortest context that it needs. For the second it takes for granted that a judgment also holds in a longer context (`Tests/run.ml`, *Weakening*).
 

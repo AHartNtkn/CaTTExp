@@ -31,7 +31,7 @@
 > **Terms of ⋆.** Over the entries of a signature these are
 > ```
 > t ; G                  t a term,  G a family over Γ, or the El of a carrier
-> U_Y(Ψ) → Core(Z)       Ψ first or last, over Core(Z). In its places stand objects over Γ, and terms of ⋆
+> U_Y(Ψ) → Core(Z)       Ψ first or last, in the objects over Core(Z) (§4a). In its places stand objects over Γ, and terms of ⋆
 > ```
 > *Reason:* a morphism preserves El, and so everything built from it. It does not preserve X, so "constantly X" is not a term of ⋆.
 >
@@ -113,6 +113,37 @@ since a cell from the constant family ⊤ to a ; G is a section of G along a. Ho
 **One head.** ⊤ → Core(⊤) and Core(X) × Core(Y) ← Core(X × Y) are invertible, and so is the map for a fibre product, since Core is a last structure. For a fibre product over a directed K this uses that ι : Core(K) → K is monic. A family over ⊤ whose value is an object over Γ is a leaf. So the check reads one head, Core.
 
 **One grammar.** The places of Ψ hold objects over Γ and terms of ⋆. This is the condition "fixed" of the sheet, with terms of ⋆ allowed. The check is the check of a signature.
+
+### 4a. What "over Core(Z)" means
+
+*2026-12-28, ledger S157. Found by "Review the Rocq port" in the review of the new Rocq kernel. Not read yet.*
+
+The sheet asked that Ψ is over Core(Z), and that its sources are fibre products over Core(Z). That is half of the condition of Lemma T-1 (`reviews/structures-over-the-sort-two-bases-check-2026-12-27.md` §3). The other half is that every entry lies over the projection of its source. It was in `fixed-families-by-their-form.md` §1 ("every other entry lies over S") and was lost in the shorter text.
+
+**The example.** Let the outer signature have X and c : ⊤ → Core(X). Take
+```
+Ψ  :=  ( W;   p : W → Core(X);   r : p ≡ ! ; c )          last
+```
+Its one source is W, which is a fibre product over Core(X). A map V → ∀Ψ is a map V → Core(X) with a cell to the constant map c. So ∀Ψ ≡ ⊤, with p the point c, and at z the family is the object of cells z ≡ c. Let h : (X, c) → (X′, c′) be a morphism. If the family were a term of ⋆, then by the clause of (nat) for such terms it would be preserved:
+```
+U(Ψ)  ≡  Core(h)^* U(Ψ′),       at z:    (z ≡ c)  ≡  (h z ≡ c′)
+```
+For X := ⊤ ⊔ ⊤ and X′ := ⊤ this is ⊤ ≡ Core(⊤ ⊔ ⊤) on total objects. It is false. The first structure (W over Core(X); k : ⊤ → W over c) is refused already by the condition on sources. It gives the same family.
+
+**The reason.** The proof that U(Ψ) is preserved replaces a map V → k^\*U(Ψ′) over Core(Z) by a map V → U(Ψ′) over Core(Z′), for k := Core(Z(h)). So a structure over Core(Z) has to be the same as a structure over Core(Z′) along k. That holds for maps and cells *over* the base. It fails for an entry that ends in the base, since k need not be monic. The points of Core(Z) are points of X, and equality of points of X is not preserved, for the same reason as X itself.
+
+**The condition.** One sentence covers all of it: *Ψ is a signature in the objects over Core(Z).* That is the grammar of §6 in the slice, where Core(Z) is ⊤. Every object there has its map to Core(Z), every product is a fibre product, and every map and cell lies over Core(Z). An equation between maps into the base is then no entry: the base is terminal, and all maps into it are equal. T-1 and the Proposition of `fixed-families-by-their-form.md` are proved for exactly these Ψ.
+
+**The rest of the paragraph,** checked for the same omission:
+- *Terms inside Ψ.* The ends of cells may use entries of the outer signature. They are maps over Core(Z) between places. Places are preserved up to ≡, and such a term is natural, by (nat) at a target that is preserved. So a cell between two sections of a place is preserved. For example, u ≡ v for two points u, v of El_z is allowed, while z ≡ c is not. ✓
+- *Leaves.* t ; G uses Core(Z) as the source of t. t is a term into N over Γ, or into X with G = El. Both are preserved. ✓
+- *X.N inside Ψ.* The middle object P is in the slice too, so n : N → P and x : X → P are maps over Core(Z). An n into Core(Z) itself, such as ! ; c, is then refused. The old text did not refuse it. ✓
+- *Full.* It is over the base by the same reading, and needs no clause of its own. ✓
+- *The first form.* G has to be a family, G : Fib^v(N). "G over Γ" did not say it by itself. It does now.
+
+**One base.** A carrier has one base. In Ψ the object Core(Z) stands for ⊤, so a first Ψ may have its carrier over ⋆. This is what a family of universes needs, and it is the case that the two-bases reading was made for. X over a general object and over ⋆ is the derived list (`structures-over-the-sort.md` §1).
+
+**E as a source.** The total object of El is ⊤ ↓ X, which the clause X.N allows. A morphism acts on it by the cell El ≡ h ; El′. So writing E for it adds nothing. As a target it would be a leg into X and a cell of ⋆, which is an entry that ends in a base, and so it is refused.
 
 ## 5. (nat)
 

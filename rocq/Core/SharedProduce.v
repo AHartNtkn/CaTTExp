@@ -19,16 +19,18 @@ Definition row_eqb (r q : row_ K) := match r, q with
 Definition step_eqb (s r : step) := match s, r with
   | s_ctx a, s_ctx b | s_head a _, s_head b _ => Pos.eqb a b | s_ty a b, s_ty c d => Pos.eqb a c && Pos.eqb b d
   | s_tm a b c, s_tm d e f => Pos.eqb a d && (Pos.eqb b e && Pos.eqb c f) | _, _ => false end.
-(* Rows and steps so far, the newest first, and the number of the next row *)
-Record made := { made_rows : list (row_ K * ref); next : ref; made_steps : list step }.
+(* Rows and steps so far, the newest first, the number of the next row, and
+   whether a check ran out of fuel (then the run is repeated with more) *)
+Record made := { made_rows : list (row_ K * ref); next : ref; made_steps : list step; starved : bool }.
 Definition M (A : Type) := made -> A * made.
 Definition ret {A} (a : A) : M A := fun m => (a, m).
 Definition bind {A B} (x : M A) (f : A -> M B) : M B := fun m => let (a, m) := x m in f a m.
 Local Notation "x <- a ;; b" := (bind a (fun x => b)) (at level 61, a at next level, right associativity).
 Definition row (r : row_ K) : M ref := fun m => match find (fun e => row_eqb r (fst e)) (made_rows m) with
-  | Some e => (snd e, m) | None => (next m, {| made_rows := (r, next m) :: made_rows m; next := Pos.succ (next m); made_steps := made_steps m |}) end.
+  | Some e => (snd e, m) | None => (next m, {| made_rows := (r, next m) :: made_rows m; next := Pos.succ (next m); made_steps := made_steps m; starved := starved m |}) end.
 Definition did (s : step) : M bool := fun m => (existsb (step_eqb s) (made_steps m), m).
-Definition do_ (s : step) : M unit := fun m => (tt, {| made_rows := made_rows m; next := next m; made_steps := s :: made_steps m |}).
+Definition do_ (s : step) : M unit := fun m => (tt, {| made_rows := made_rows m; next := next m; made_steps := s :: made_steps m; starved := starved m |}).
+Definition starve : M unit := fun m => (tt, {| made_rows := made_rows m; next := next m; made_steps := made_steps m; starved := true |}).
 Fixpoint put_ty (A : Ty K) : M ref := match A with
   | star => row r_star
   | arr B t u => b <- put_ty B ;; x <- put_tm t ;; y <- put_tm u ;; row (r_arr b x y)
@@ -53,7 +55,7 @@ Context (T : table K).
 Inductive job := j_ctx (G : Ctx K) | j_ty (G : Ctx K) (A : Ty K) | j_tm (G : Ctx K) (t : Tm K) | j_sub (G : Ctx K) (s : Sub K).
 Fixpoint all_ {A B} (f : A -> M B) (xs : list A) : M (list B) := match xs with [] => ret [] | x :: xs => y <- f x ;; ys <- all_ f xs ;; ret (y :: ys) end.
 Definition once (s : step) (parts : M unit) : M unit := b <- did s ;; if b then ret tt else (_ <- parts ;; do_ s).
-Fixpoint check (fuel : nat) (j : job) : M unit := match fuel with 0 => ret tt | S fuel =>
+Fixpoint check (fuel : nat) (j : job) : M unit := match fuel with 0 => starve | S fuel =>
   let show (h : premise K) : M evidence := match h with
     | is_ctx D => _ <- check fuel (j_ctx D) ;; c <- put_ctx D ;; ret (v_ctx c)
     | is_ty D A => _ <- check fuel (j_ctx D) ;; _ <- check fuel (j_ty D A) ;; c <- put_ctx D ;; a <- put_ty A ;; ret (v_ty c a)
@@ -74,16 +76,23 @@ Fixpoint check (fuel : nat) (j : job) : M unit := match fuel with 0 => ret tt | 
   | j_sub G s => match s with sub_empty => ret tt | sub_extend s t => _ <- check fuel (j_sub G s) ;; check fuel (j_tm G t) end end end.
 Definition claims_of fuel G t A : M claim := fun m =>
   let '(q, m) := (_ <- check fuel (j_ctx G) ;; _ <- check fuel (j_tm G t) ;; c <- put_ctx G ;; x <- put_tm t ;; a <- put_ty A ;; ret (c, x, a))
-    {| made_rows := made_rows m; next := next m; made_steps := [] |} in
+    {| made_rows := made_rows m; next := next m; made_steps := []; starved := starved m |} in
   let '(c, x, a) := q in ({| steps := rev (made_steps m); claim_ctx := c; claim_tm := x; claim_ty := a |}, m).
 End Produce.
-Definition fuel_ := 200.
-Definition blank {K} : @made K := {| made_rows := []; next := 1%positive; made_steps := [] |}.
+Definition blank {K} : @made K := {| made_rows := []; next := 1%positive; made_steps := []; starved := false |}.
 (* The definitions are given the latest first, as in Core/Registry.v. *)
-Fixpoint produce_list {K} (base : table K) (es : list (K * definition)) : M (K := K) (list (K * claim)) := match es with
+Fixpoint produce_list {K} (fuel : nat) (base : table K) (es : list (K * definition)) : M (K := K) (list (K * claim)) := match es with
   | [] => ret []
-  | (n, d) :: es => bind (produce_list base es) (fun qs => bind (claims_of (same_name K base) (over base es) fuel_ (def_arity d) (def_body d) (def_result d))
+  | (n, d) :: es => bind (produce_list fuel base es) (fun qs => bind (claims_of (same_name K base) (over base es) fuel (def_arity d) (def_body d) (def_result d))
       (fun q => ret (qs ++ [(n, q)]))) end.
-Definition produce {K} (base : table K) es G t A : certificate :=
-  let '((qs, q), m) := bind (produce_list base es) (fun qs => bind (claims_of (same_name K base) (over base es) fuel_ G t A) (fun q => ret (qs, q))) blank in
-  {| rows := rev (map fst (made_rows m)); defines := qs; root := q |}.
+Definition produce_with {K} (fuel : nat) (base : table K) es G t A : certificate * bool :=
+  let '((qs, q), m) := bind (produce_list fuel base es) (fun qs => bind (claims_of (same_name K base) (over base es) fuel G t A) (fun q => ret (qs, q))) blank in
+  ({| rows := rev (map fst (made_rows m)); defines := qs; root := q |}, starved m).
+(* No fixed depth (ledger S145): a run that ran out of fuel is repeated with
+   twice as much. Each run's work is bounded by its fuel, so the total is at
+   most twice the last run's. The 64 doublings from 200 are far beyond any
+   depth a run can reach in memory. *)
+Fixpoint produce_from {K} (k fuel : nat) (base : table K) es G t A : certificate :=
+  let '(c, s) := produce_with fuel base es G t A in
+  match k with 0 => c | S k => if s then produce_from k (fuel + fuel) base es G t A else c end.
+Definition produce {K} (base : table K) es G t A : certificate := produce_from 64 200 base es G t A.

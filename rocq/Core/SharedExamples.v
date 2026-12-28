@@ -36,6 +36,11 @@ Definition a_square := sym (var 0) (var 1) (var 2).
 Example definitions_accepted : with_list listed edge (former (defined 1) d_nil (ids 3)) (eqv star (var 0) (var 1)) = true. Proof. vm_compute. reflexivity. Qed.
 Example same_definitions : match run_certificate (produce T listed edge a_square (eqv star (var 1) (var 0))) with
   | Some (es, _) => map fst es | None => [] end = map fst listed. Proof. vm_compute. reflexivity. Qed.
+(* Fuel 1 runs out at once; the doubling (S145) still reaches the certificate,
+   and a single run at fuel 1 does not *)
+Example from_one_fuel : (passed (run_certificate (produce_from 64 1 T listed edge a_square (eqv star (var 1) (var 0)))),
+  passed (run_certificate (fst (produce_with 1 T listed edge a_square (eqv star (var 1) (var 0)))))) = (true, false).
+Proof. vm_compute. reflexivity. Qed.
 Example wrong_result : with_list listed edge a_square (eqv star (var 0) (var 1)) = false. Proof. vm_compute. reflexivity. Qed.
 Example too_early : with_list [(defined 0, sym_def); (defined 1, twice_def)] edge a_square (eqv star (var 1) (var 0)) = false. Proof. vm_compute. reflexivity. Qed.
 Example name_of_rule : with_list [(rule plain_name, sym_def)] edge (var 0) star = false. Proof. vm_compute. reflexivity. Qed.

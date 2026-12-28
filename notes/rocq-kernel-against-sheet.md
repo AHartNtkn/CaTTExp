@@ -44,7 +44,7 @@
 
 (g) (mor) also takes a signature whose last entry is d without its cell o, or the map of a cone without its cell over the apex. The sheet says that an initial part has all of an entry over ⋆ or none. The type of the component at o uses (con) at the part with d alone. No other part is accepted.
 
-(h) The sheet declares a cell r over ω with ω : w_u → w_v, moved along the cells o of u and v. Here ω goes from u ; p to v ; p, which is the same datum after the move.
+(h) A cell r : u → v is declared over ω : u ; p → v ; p. The sheet first had ω : w_u → w_v and moved r along the cells o of u and v. That is the same datum, but w_u is found by recursion on the body of u, so unfolding an opaque definition in u would have changed the type of o_r. The sheet now has the form of the table, and the other form is notation (S160 (iii)). The tests have r : d → d over a cell ω₀ : w → w moved along o_d, which is accepted, and over ω₀ itself, which is refused.
 
 (i) In the condition on C at (mor), a cell w → w′ of families is a map W → W′ of the total objects with a cell that says that it lies over S. So the condition admits the type of maps W → W′, and types of cells ≡ between maps W → W′ or W → S (`natural_cells`, `natural_over`), and w ≡ w′ with all types of cells ≡ over it (`natural_values`). It does not ask that a map W → W′ in C lies over S. By conjugation with W ≡ w₀, which is Lemma F of `morphisms-by-contraction.md` §8a for the objects alone, this too is derived. The component of a morphism at a cell of a cone does not need this clause: its C is a type of maps from an object over Γ to the total object W′, which is covariant.
 
@@ -61,7 +61,7 @@ A family over Γ is given by the eight terms of Fib(N). They are premises of the
 - **Signatures over objects:** ℕ, monoids with associativity, cells up to dimension 2, a list source that contains a tensor, a carrier over an object, two commas. For each: all components of 1_υ and of [υ], and the telescopes of (lift) and (mor).
 - **Signatures over ⋆:** a point over a family, an arrow between points in each of the four variances, and ≡ between points (with inverse data), between arrows and between cells ≡. Cones with cells → and ≡ between families, and ≡ between those, also between two cells F ≡ G. A carrier beside a carrier over ⋆ with a binary operation. A small universe with a function object, Core(X × X) → X over (a, b) ↦ Hom_⋆(El_a, El_b).
 - **The identity morphism at El** (`SelfPull.v`). A morphism has at El an equivalence of the total objects over the base. For 1_σ this is E ≡ E ×_X X, and its term was only described in `rules-typed-at-every-signature.md` §4. It is now written, with (unit) and (nat) for the pullback.
-- **69 judgments that must fail,** among them the interchanger in the wrong direction, two cells f ; g → f′ ; g′, contravariant places, a base in a last signature, "constantly X", a directed 2-cell over ⋆, a wrong record, and the examples of the next section.
+- **70 judgments that must fail,** among them the interchanger in the wrong direction, two cells f ; g → f′ ; g′, contravariant places, a base in a last signature, "constantly X", a directed 2-cell over ⋆, a wrong record, and the examples of the next section.
 
 ## Found by the check
 

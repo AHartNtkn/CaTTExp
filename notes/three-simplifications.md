@@ -252,10 +252,54 @@ The lemma joins every term T of the fragment 𝒞 to a normal cell, by a square 
 
 *Result:* one new step, e, and no new kind of filler. [argued, read]
 
-## 6. What is left
+## 6. What a change costs in Rocq and in the native checker
+
+*Counted 2026-12-28 on main, from the files and not by trying the change. The two changes are independent, and (con) is much the cheaper one.*
+
+### 6.1 (con)
+
+**(lift) and (mor) cost names only.** The rows `s_unit`, `s_nat` and their β in `Core/Structures.v`, and `infer_sg` with `nat_condition` in `checker/src/sig.rs`, have the form of (con) already.
+
+**(≡) in Rocq.** The general (coh′) is `via_name` in `Core/Contract.v`. It is named in 21 files, and 14 build its index.
+- *Induction hides it.* 88 files mention the induction files, `ContractInduction.v`, `ContractLater.v` and `ContractPair.v`. If their theorems keep their statements, with (con) in the proofs, the users of these theorems do not change.
+- *What goes:* the computation of the contraction and of the pattern for induction (`contraction_ind` in `ContractInduction.v`, `pattern_good`, a part of `ContractShapes.v`).
+- *What has to be redone:* the new row's laws, that is, naturality under definitions (`ContractNatural.v`), renaming (`RenameCoherenceRows.v`), decidability (`RuleDecidable.v` and the files `*Decidable.v` that build on it) and the duality (`ContractDualImages.v`); the clause for `via` in `SurfaceClauses.v` and `SurfaceFaithful.v`; and the instances that contract in one step what (con) does in several (`FormerAlongEqv.v`, `ExchangedEnds.v`, `MiddleGapsDual.v`).
+
+**(≡) in the native checker.** The form `via [c, …] p(ρ)` with its `_beta`, in `parse.rs`, `elab.rs`, `syntax.rs` and `cohinv.rs`. 3 of the 81 vignettes use it, on 14 lines.
+
+### 6.2 (coh!)
+
+**What does not depend on the two cases in Rocq.** `coh_rows_with` takes the test on (Γ₀, A₀) as a parameter. So these hold for any test: substitution, types of types and uniqueness of types; that a contraction is typed and does not depend on the order (`ContractTyped.v`, `ContractChosen.v`, `ContractComplete.v`, `KernelContraction.v`); naturality under definitions; and decidability.
+
+**What does.**
+
+| Proof | Files | Why |
+|---|---|---|
+| the value of a term | `GraySupport.v`, `StrictInterpret.v`, `StrictSoundness.v` | the value of a coherence is ∅ or the total chain. It becomes the one cell, which has to be found |
+| duality D | `ContractDualSide.v`, `ContractDualRow.v`, `ContractDualPlanarCases.v`, `ContractDualWord.v` (1,454 lines), `DualCoh.v`, `GrayDual*.v` | they go through the cases |
+| renaming of names | `RenamePlanar.v`, `RenameGlobular.v` (1,159 lines) | the same |
+| order of Γ₀ | `PlanarOrderFree.v` (527 lines) | the same |
+| that a given shape is accepted: units, composites, refl, whiskerings (S141) | `ContractShapes.v`, `SortedComposites.v`, `Side.v`, `Whisker*.v` and the examples | they only show that a case holds |
+
+The last row moves with one lemma, *what a case accepts, the new test accepts* (§1.1). It needs that the empty chain and the total chain are alone, that is, that the basis is loop-free, which I have not found in Rocq.
+
+**S141** (does the planar rule accept every whiskering by planar substitution?) becomes neither easier nor pointless. The coherences there are of the operation case, and to show that the total cell is the value is still the way to show that there is exactly one cell. What is proved there stays in use through the lemma.
+
+**In the native checker** the value of a coherence and the test are in `gray.rs`. About 175 of its 478 lines go. In their place come the chains, the linear system and the search of §1.5.
+
+### 6.3 Order
+
+1. (con) in the native checker, with the 3 vignettes.
+2. (con) in Rocq as a new row beside `via_name`; then the proofs of the induction theorems; then the direct uses; then `via_name` goes. The table is sound at every step.
+3. (coh!) in the native checker, with the old test run beside it on all vignettes.
+4. In Rocq, the lemma of §6.2 first, on its own. Then the value of a term, then renaming and order, then the duality.
+
+Steps 1 and 2 make sense without 3 and 4. For (coh!) the sheet gets shorter and the Rocq side gets longer.
+
+## 7. What is left
 
 1. Anthony sees the rules of §§1 and 2 first. The edit of the sheet and of chapters 1, 2, 3, 6, 8 and 9 is written and waits for that.
-2. Then the checker (S94) and Rocq (S86).
+2. Then the checker (S94) and Rocq (S86), in the order of §6.3.
 3. The converse of §1.5, for speed only.
 
 The owner of each is on ledger row S149.

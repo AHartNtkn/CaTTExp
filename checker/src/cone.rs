@@ -218,7 +218,7 @@ impl Checker {
         let Ty::Eqv(pt, lhs, _) = self.st.tyd(lhs_ty).clone() else { return Err("internal: cone_det".into()) };
         let (c, bj, pj) = match self.st.tmd(lhs).clone() {
             Tm::Sg(SgK::Nat(c), bj, a) => (c, bj, *a.last().ok_or("internal: cone_det")?),
-            _ => return Err("internal: cone_det, not a (nat) term".into()),
+            _ => return Err("internal: cone_det, not a (con) at (mor) term".into()),
         };
         // C′ over (τ⃗, h⃗) of the first j entries
         let mut tv: Vec<VarId> = vec![];
@@ -1192,7 +1192,7 @@ impl Checker {
     }
 
     /// L1b : (apl(X, pa))⁻¹ ; b ≡ b from u : X ≡ refl(s)
-    fn cone_l1b(&mut self, s: TmId, pa: TmId, b: TmId, x: TmId, u: TmId) -> R<TmId> {
+    pub(crate) fn cone_l1b(&mut self, s: TmId, pa: TmId, b: TmId, x: TmId, u: TmId) -> R<TmId> {
         let (v, p) = self.ends_of(s)?;
         let (_, a) = self.ends_of(pa)?;
         let sa = self.eq_rhs(b)?;
@@ -1873,3 +1873,67 @@ impl Checker {
     }
 }
 
+
+impl Checker {
+    /// uniq's (unit) family C₀ := ([σ] ≡ h₀) over the morphisms h⃗ : σ → υ
+    pub(crate) fn ac_c0(&mut self, b: BrepId, sg: &[TmId]) -> R<TyId> {
+        let n = self.sig_entries(b)?.1.len();
+        let ups = self.sig_upsilon(b)?;
+        let lift0 = self.st.tm(Tm::Sg(SgK::Lift(0), b, sg.to_vec()));
+        let mut hv: Vec<VarId> = vec![];
+        let mut htm: Vec<TmId> = vec![];
+        for j in 0..n {
+            let ty = self.sig_mor_ty(b, sg, &ups, &htm, j)?;
+            let vv = self.st.fresh_var(&format!("h{}", j), ty, Marks::default());
+            hv.push(vv);
+            htm.push(self.st.var(vv));
+        }
+        let lt = self.infer(lift0)?;
+        let body = self.st.ty(Ty::Eqv(lt, lift0, htm[0]));
+        Ok(self.st.close_ty(body, &hv))
+    }
+
+    /// Lk's (unit) family at a leg j and its base at the lifts (as `ac_lk`)
+    pub(crate) fn ac_lk_fam(&mut self, b: BrepId, sg: &[TmId], j: usize) -> R<(TyId, TmId)> {
+        let n = self.sig_entries(b)?.1.len();
+        let c0 = self.ac_c0(b, sg)?;
+        let (lifts, ups) = self.cone_lifts(b, sg, n);
+        let bj = self.cone_beta_eq(b, sg, j)?;
+        let mut hv: Vec<VarId> = vec![];
+        let mut ht: Vec<TmId> = vec![];
+        for i in 0..n {
+            let ty = self.sig_mor_ty(b, sg, &ups, &ht, i)?;
+            let v = self.st.fresh_var(&format!("h{}", i), ty, Marks::default());
+            hv.push(v);
+            ht.push(self.st.var(v));
+        }
+        let rl = self.refl_any(lifts[0])?;
+        let mut ua = sg.to_vec();
+        ua.extend(ht.iter().copied());
+        ua.push(rl);
+        let uh = self.st.tm(Tm::Sg(SgK::Unit(c0), b, ua));
+        self.infer(uh)?;
+        let au = self.cone_apl(uh, ups[j])?;
+        let aus = self.esym1(au)?;
+        let lhs = self.etr_any(aus, bj)?;
+        let hjs = self.esym1(ht[j])?;
+        let dj = self.cone_det(b, sg, &ups, &ht, j)?;
+        let lam = self.cone_lueq(sg[j])?;
+        let dl = self.etr_any(dj, lam)?;
+        let rhs = self.etr_any(hjs, dl)?;
+        let lt = self.infer(lhs)?;
+        let body = self.st.ty(Ty::Eqv(lt, lhs, rhs));
+        let cj = self.st.close_ty(body, &hv);
+        let mut ul = sg.to_vec();
+        ul.extend(lifts.iter().copied());
+        ul.push(rl);
+        let ulift = self.st.tm(Tm::Sg(SgK::Unit(c0), b, ul));
+        self.infer(ulift)?;
+        let mut ub = sg.to_vec();
+        ub.push(rl);
+        let ubeta = self.st.tm(Tm::Sg(SgK::UnitB(c0), b, ub));
+        self.infer(ubeta)?;
+        let base = self.cone_l1b(lifts[0], ups[j], bj, ulift, ubeta)?;
+        Ok((cj, base))
+    }
+}

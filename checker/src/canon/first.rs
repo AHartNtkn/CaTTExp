@@ -41,7 +41,7 @@ impl<'a> Canon<'a> {
         }
     }
 
-    fn aux_via(&mut self, name: &str, src: &str) -> R<OpqId> {
+    fn aux_con(&mut self, name: &str, src: &str) -> R<OpqId> {
         if let Some(o) = self.opq_by_name(name) {
             return Ok(o);
         }
@@ -119,9 +119,9 @@ impl<'a> Canon<'a> {
     /// comp(f, g) ≡ comp(f′, g) from w : f ≡ f′ (side 0), or in g (side 1)
     fn ap_comp(&mut self, f: TmId, g: TmId, v: TmId, w: TmId, side: u8) -> R<TmId> {
         let o = if side == 0 {
-            self.aux_via("canon_apcl", "coh canon_apcl (x y : *) (f : x -> y) (z : *) (g : y -> z) (f2 : x -> y) (w : f == f2) : comp(f, g) == comp(f2, g) via [w] refl(comp(f, g))\n")?
+            self.aux_con("canon_apcl", "con canon_apcl (x y : *) (f : x -> y) (z : *) (g : y -> z) (f2 : x -> y) (w : f == f2) : comp(f, g) == comp(f2, g) := refl(comp(f, g))\n")?
         } else {
-            self.aux_via("canon_apcr", "coh canon_apcr (x y : *) (f : x -> y) (z : *) (g : y -> z) (g2 : y -> z) (w : g == g2) : comp(f, g) == comp(f, g2) via [w] refl(comp(f, g))\n")?
+            self.aux_con("canon_apcr", "con canon_apcr (x y : *) (f : x -> y) (z : *) (g : y -> z) (g2 : y -> z) (w : g == g2) : comp(f, g) == comp(f, g2) := refl(comp(f, g))\n")?
         };
         let (x, y) = self.ends(f)?;
         let (_, z) = self.ends(g)?;
@@ -267,7 +267,7 @@ impl<'a> Canon<'a> {
         };
         let (c, bj, na) = match self.el.ck.st.tmd(lhs).clone() {
             Tm::Sg(SgK::Nat(c), bj, na) => (c, bj, na),
-            _ => return Err("internal: the lift's left side is not (nat)".into()),
+            _ => return Err("internal: the lift's left side is not (con) at (mor)".into()),
         };
         let j = (na.len() - 1) / 3;
         let p = na[na.len() - 1];

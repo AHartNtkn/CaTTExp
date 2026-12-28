@@ -1905,4 +1905,94 @@ impl Checker {
         let atoms: Vec<(&str, TmId)> = atoms.iter().map(|(n, t)| (n.as_str(), *t)).collect();
         self.rt_gen(l, r, &atoms)
     }
+
+    /// TX's shape: AP ; (ThP ; (Th0⁻¹ ; A0⁻¹))
+    pub(crate) fn rt_tx_chain(&mut self, ap: TmId, thp: TmId, th0: TmId, a0: TmId) -> R<TmId> {
+        let x = self.mf_esym(th0)?;
+        let y = self.mf_esym(a0)?;
+        let xy = self.mf_etr(x, y)?;
+        let t = self.mf_etr(thp, xy)?;
+        self.mf_etr(ap, t)
+    }
+
+    /// RT′ : (W ◃ AP) ; (v3P⁻¹ ; βB) ≡ (W ◃ ACX) ; ((W ◃ A0) ; (v30⁻¹ ; (BF ; (r⁻¹ ; t5))))
+    /// from RT : βB ≡ ((((v3P ; (W ◃ ThP)) ; va) ; q⁻¹) ; BF) ; (r⁻¹ ; t5), q = (v30 ; (W ◃ Th0)) ; va,
+    /// and TX : ACX ≡ AP ; (ThP ; (Th0⁻¹ ; A0⁻¹)) (the groupoid glue; every cell opaque)
+    #[allow(clippy::too_many_arguments)]
+    pub(crate) fn rt_rtk(&mut self, thp: TmId, th0: TmId, ap: TmId, a0: TmId, v3p: TmId, v30: TmId, va: TmId, bf: TmId, r: TmId, t5: TmId, rt: TmId, tx: TmId) -> R<TmId> {
+        let (_, w, _) = { let (_, l, _) = self.eq_ends(va)?; let Tm::Coh(_, a) = self.st.tmd(l).clone() else { return Err("RTK: va".into()) }; (0, a[a.len() - 3], 0) };
+        let (mt, _, _) = self.cell_of(w)?;
+        let n = self.io(mt)?.0.len();
+        let hd = self.rt_head(&format!("rt_rtk{}", n), &mut |ck, gn| {
+            let (_, _, mt) = ck.gmaps(gn, n);
+            let a = gn.v(ck, "a", mt);
+            let b = gn.v(ck, "b", mt);
+            let ab = ck.st.arr(mt, a, b);
+            let w = gn.v(ck, "W", ab);
+            let c = gn.v(ck, "c", mt);
+            let bc = ck.st.arr(mt, b, c);
+            let ac = ck.st.arr(mt, a, c);
+            let ip = gn.v(ck, "IP", bc);
+            let mid = gn.v(ck, "Mid", bc);
+            let t = ck.st.ty(Ty::Eqv(bc, ip, mid));
+            let thp = gn.v(ck, "ThP", t);
+            let i0 = gn.v(ck, "I0", bc);
+            let t = ck.st.ty(Ty::Eqv(bc, i0, mid));
+            let th0 = gn.v(ck, "Th0", t);
+            let pp = gn.v(ck, "PP", bc);
+            let t = ck.st.ty(Ty::Eqv(bc, pp, ip));
+            let ap = gn.v(ck, "AP", t);
+            let p0 = gn.v(ck, "P0", bc);
+            let t = ck.st.ty(Ty::Eqv(bc, p0, i0));
+            let a0 = gn.v(ck, "A0", t);
+            let vp = gn.v(ck, "VP", ac);
+            let wip = ck.comp(w, ip)?;
+            let t = ck.st.ty(Ty::Eqv(ac, vp, wip));
+            let v3p = gn.v(ck, "v3P", t);
+            let v0 = gn.v(ck, "V0", ac);
+            let wi0 = ck.comp(w, i0)?;
+            let t = ck.st.ty(Ty::Eqv(ac, v0, wi0));
+            let v30 = gn.v(ck, "v30", t);
+            let vaa = gn.v(ck, "VA", ac);
+            let wm = ck.comp(w, mid)?;
+            let t = ck.st.ty(Ty::Eqv(ac, wm, vaa));
+            let va = gn.v(ck, "va", t);
+            let z0 = gn.v(ck, "Z0", ac);
+            let t = ck.st.ty(Ty::Eqv(ac, v0, z0));
+            let bf = gn.v(ck, "BF", t);
+            let y = gn.v(ck, "Y", ac);
+            let t = ck.st.ty(Ty::Eqv(ac, y, z0));
+            let r = gn.v(ck, "r", t);
+            let zp = gn.v(ck, "ZP", ac);
+            let t = ck.st.ty(Ty::Eqv(ac, y, zp));
+            let t5 = gn.v(ck, "t5", t);
+            let t = ck.st.ty(Ty::Eqv(ac, vp, zp));
+            let bb = gn.v(ck, "BB", t);
+            let rs = ck.mf_esym(r)?;
+            let tr = ck.mf_etr(rs, t5)?;
+            let e_p = ck.evcr_at(w, thp)?;
+            let e_0 = ck.evcr_at(w, th0)?;
+            let q = { let x = ck.mf_etr(v30, e_0)?; ck.mf_etr(x, va)? };
+            let qs = ck.mf_esym(q)?;
+            let rhs = { let x = ck.mf_etr(v3p, e_p)?; let x = ck.mf_etr(x, va)?; let x = ck.mf_etr(x, qs)?; let x = ck.mf_etr(x, bf)?; ck.mf_etr(x, tr)? };
+            let bt = ck.infer(bb)?;
+            let t = ck.st.ty(Ty::Eqv(bt, bb, rhs));
+            gn.v(ck, "RT", t);
+            let t = ck.st.ty(Ty::Eqv(bc, pp, p0));
+            let acx = gn.v(ck, "ACX", t);
+            let txr = ck.rt_tx_chain(ap, thp, th0, a0)?;
+            let at = ck.infer(acx)?;
+            let t = ck.st.ty(Ty::Eqv(at, acx, txr));
+            gn.v(ck, "TX", t);
+            let wap = ck.evcr_at(w, ap)?;
+            let v3ps = ck.mf_esym(v3p)?;
+            let l = { let x = ck.mf_etr(v3ps, bb)?; ck.mf_etr(wap, x)? };
+            let wacx = ck.evcr_at(w, acx)?;
+            let wa0 = ck.evcr_at(w, a0)?;
+            let v30s = ck.mf_esym(v30)?;
+            let rr = { let x = ck.mf_etr(bf, tr)?; let x = ck.mf_etr(v30s, x)?; let x = ck.mf_etr(wa0, x)?; ck.mf_etr(wacx, x)? };
+            ck.eqv_of(l, rr)
+        })?;
+        self.rt_inst(hd, &[("ThP", thp), ("Th0", th0), ("AP", ap), ("A0", a0), ("v3P", v3p), ("v30", v30), ("va", va), ("BF", bf), ("r", r), ("t5", t5), ("RT", rt), ("TX", tx)])
+    }
 }

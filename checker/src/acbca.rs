@@ -1331,6 +1331,23 @@ impl Checker {
                                         if std::env::var("KBCA_TXL").is_ok() { at2.push(("!L2x".into(), l2x)); }
                                         let at2r: Vec<(&str, TmId)> = at2.iter().map(|(n, t)| (n.as_str(), *t)).collect();
                                         match self.rt_gen(lhs, rhs, &at2r) { Ok(_) => eprintln!("TX: ok"), Err(e) => eprintln!("TX: failed: {}", e.chars().take(2500).collect::<String>()) }
+                                        // RT′
+                                        let r = (|| -> R<TmId> {
+                                            let txc = self.rt_tx_chain(ap, thp, th0, a0)?;
+                                            let tx = self.rt_gen(rhs, txc, &at2r)?;
+                                            let mut rs_ = vec![]; self.abc_etr_factors(rr, &mut rs_);
+                                            let (v3p, va) = (fs[0], fs[2]);
+                                            let v30 = qs[0];
+                                            let (_, rtr) = self.etr_parts(rr)?;
+                                            let (rsx, t5) = self.etr_parts(rtr)?;
+                                            let r_ = self.esym_arg_pub(rsx)?;
+                                            let bf = bfs0[g - 1].ok_or("no bf")?;
+                                            let q = self.esym_arg_pub(fs[3])?;
+                                            let qq = { let w0x = w0_of(self, v30)?; let e0_ = self.evcr_at(w0x, th0)?; let x = self.mf_etr(v30, e0_)?; self.mf_etr(x, va)? };
+                                            eprintln!("RTK: q nesting matches: {}", qq == q);
+                                            self.rt_rtk(thp, th0, ap, a0, v3p, v30, va, bf, r_, t5, rt, tx)
+                                        })();
+                                        match r { Ok(x) => { let t = self.infer(x)?; eprintln!("RTK: ok ({})", self.pp_ty(t).len()); }, Err(e) => eprintln!("RTK: failed: {}", e.chars().take(2500).collect::<String>()) }
                                     }
                                     Err(e) => eprintln!("TX: XRELL2 failed: {}", e.chars().take(1500).collect::<String>()),
                                 }
@@ -6343,4 +6360,11 @@ impl Checker {
         let rt = self.ac_rt(bbh, e, h4a)?;
         Ok((bbh, rt))
     }
+}
+
+/// the W of v3 : V ≡ W ; I
+fn w0_of(ck: &mut Checker, v3: TmId) -> R<TmId> {
+    let (_, _, r) = ck.eq_ends(v3)?;
+    let Tm::Coh(_, a) = ck.st.tmd(r).clone() else { return Err("w0_of".into()) };
+    Ok(a[a.len() - 3])
 }

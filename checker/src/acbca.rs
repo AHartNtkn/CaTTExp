@@ -1538,9 +1538,11 @@ impl Checker {
                                                         }
                                                     }
                                                     for (bb, tau) in taus {
-                                                        if lktaus.contains(&tau) { continue; }
+                                                        if lktaus.contains(&tau) || std::env::var("K5NOBRT").is_ok() { continue; }
                                                         let n = self.cone_check(bb)?;
+                                                        let jsel: Option<usize> = std::env::var("K5BRTJ").ok().and_then(|x| x.parse().ok());
                                                         for j in 1..n {
+                                                            if jsel.map_or(false, |q| q != j) { continue; }
                                                             let r: R<(TmId, TmId)> = (|| {
                                                                 let beta = self.cone_beta_eq(bb, &tau, j)?;
                                                                 let (ls, d) = self.etr_parts(beta)?;
@@ -1548,7 +1550,11 @@ impl Checker {
                                                                 Ok((beta, self.rt_brt(l, d)?))
                                                             })();
                                                             match r {
-                                                                Ok((b_, t_)) => { eprintln!("KT: BRT at {} leg {} ok", self.pp(tau[0]), j); lkn.push((format!("!BB{}", k), b_)); lkn.push((format!("!BRT{}", k), t_)); k += 1; }
+                                                                Ok((b_, t_)) => {
+                                                                    eprintln!("KT: BRT at {} leg {} ok", self.pp(tau[0]), j);
+                                                                    if std::env::var("K5BRTD").is_ok() { let (_, dd) = self.etr_parts(b_)?; lkn.push((format!("!BD{}", k), dd)); }
+                                                                    else { lkn.push((format!("!BB{}", k), b_)); lkn.push((format!("!BRT{}", k), t_)); }
+                                                                    k += 1; }
                                                                 Err(e) => eprintln!("KT: BRT at {} leg {}: {}", self.pp(tau[0]), j, e.chars().take(150).collect::<String>()),
                                                             }
                                                         }

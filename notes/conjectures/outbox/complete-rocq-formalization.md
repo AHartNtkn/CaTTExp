@@ -25,7 +25,7 @@ Each item is complete when the Rocq definition expresses exactly the cited text,
 ### A.1 Syntax and judgments
 
 **Def 1. Raw syntax (§1).** Contexts, types, terms and substitutions as inductive types, with the formers of §1 and no others. Terms are taken up to renaming of bound variables. Every former carries the data that the paragraph *Displayed boundaries* of §1 asks for.
-- Signatures and the expressions `F ::= K | X | μΔ′ | ∀Δ′` have their own inductive type. There is one encoding of them into contexts and one decoder, with the theorem that `decode d = Some S` iff `d = encode S`. No definition or proof recognizes a signature by inspecting a raw context.
+- Signatures and the expressions `F ::= K | X | μΔ′ | ∀Δ′` have their own inductive type. The context of a signature is computed from it by one function. No definition or proof recognizes a signature by inspecting a raw context.
 - The syntax has no object standing for a list of objects, and no separate former for planar substitution. Multimaps are a type (Def 3), and a planar composite is a coherence (§5).
 - No term stores a part that can be computed from its other parts without typing, such as Θ₀ or κ in a coherence.
 
@@ -61,6 +61,8 @@ Each item is complete when the Rocq definition expresses exactly the cited text,
 - (≡), at both orientations of c, for objects, multimaps and cells, in every gap;
 - (lift), for first and last structures, and the two forms with inputs beside the carrier (Def 16);
 - (mor), with the condition on C of §6: all sources are over Γ, and the target is a covariant expression in the carriers B, or C is a type w ≡ w′ with sources over Γ, where w and w′ are terms of ⋆ (Def 14) or such terms after a map. If a source of w and w′ could contain a carrier, (nat) would be inconsistent. Here w ≡ w′ is two entries: an equivalence of the total objects, and a cell of type ≡ between maps over S⃗. (con) gives one term for each. The second type mentions the first term, and at the point it is moved along (con-β) of the first.
+
+At (mor) the signature may be any initial part Δ′ of a signature. So Δ′ may end with an entry d, or with the map of total objects of a cell between families, before the cell o that belongs to it. The type of the component at o uses this. No other incomplete entry is allowed (Def 14).
 
 E is always the last part of the context. Later entries are handled by Thm 20. C is displayed and may contain any former. At (≡) it is any type but ⋆. At (lift) and (mor) it is a type of multimaps, or of cells → or ≡ of any dimension between multimaps, apart from the case w ≡ w′ of (mor). The type (con-β) is con(p)[δ] ≡ p, with p itself on the right.
 
@@ -344,7 +346,7 @@ Statements about fibrations are required in the cocartesian and the cartesian fo
 |---|---|---|
 | F1 | No single paper proof covers all rules in one text. `notes/kernel-soundness.md` §S.2 and `notes/theorem-r-proof.md` §S.3 have one row for each rule, and each row points to the note with the argument | Thm S |
 | F2 | P6 and P10 are used in a slightly different form than the source has: the localization is derived from the density of cubes, and the pullback theorem is stated for marked slices. P13 passes from Steiner complexes to C by density | P6, P10, P13 |
-| F3 | Later entries (Thm 20) are proved in Rocq for one orientation of c, with later entries in the last gap. Other gaps have not been written out | Thm 20 |
+| F3 | Later entries (Thm 20) were proved in the earlier Rocq code (G.4) for one orientation of c, with later entries in the last gap. Other gaps have not been written out | Thm 20 |
 | F4 | The decidability argument is for the sheet of 2026-12-23. The condition "exactly one cell" needs a finite search in some cases (`notes/three-simplifications.md` §1.5), and its cost is unknown. The test for terms of ⋆ is described in `notes/structures-over-a-base.md` §4 | Thms 11, 12 |
 | F5 | Duality D: the images of the components of morphisms, (con), lift cells, (arrow), and the symbols (prod), (img) and (fill) are not written out in general. The argument is rule by rule and does not give these terms | Thm 15 |
 | F6 | Canonicity: (arrow) for j ≥ 1 and structures over ⋆ were added after the main proof was read, and their arguments are relative to it. The proof uses a finite list of overlapping cases that was checked by a script (`scripts/lemma-p/critical_pairs.py`), and it needs a proof in Rocq. Signatures with carriers at both sides are not treated separately | Thm K |
@@ -355,47 +357,83 @@ Statements about fibrations are required in the cocartesian and the cartesian fo
 
 ## Part G: the existing Rocq code
 
-`rocq/` has about 96,000 lines for Rocq 9.3.1 with standard library 9.2.0. `rocq/Core/` is the current development, with one table of rules in `Core/Kernel.v`. It is axiom-free. It has no soundness or canonicity proof. A comparison with the sheet, rule by rule, is in `notes/rocq-kernel-against-sheet.md`. The team may keep the code or start again. What counts is Parts A–E and the standards of Part H.
+`rocq/` has about 11,400 lines for Rocq 9.3.1 with standard library 9.2.0, pinned in `rocq/cattexp.opam`. It is axiom-free. The default build takes about 15 seconds. `rocq/README.md` explains the layout and the build.
 
-**Worth keeping, or reusing as a template**
+**In short.** The kernel is defined, in `rocq/Kernel/` (about 1,650 lines), with every rule of §§1–10 in one table. Of its theorems only uniqueness of types (Thm 5) is proved. There is no soundness or canonicity proof. The team may keep this code or start again. What counts is Parts A–E and the standards of Part H.
 
-| Code | Why |
+### G.1 The definitions of Part A in the current kernel
+
+`notes/rocq-kernel-against-sheet.md` compares the kernel with the sheet rule by rule and gives the file and the name for each rule.
+
+| Def | Where, in `rocq/Kernel/` | State |
+|---|---|---|
+| 1, 2 | `Syntax.v` | written |
+| 3, 4 | `Syntax.v`, `Rules.v` (`rule_tm`, `rule`, `derivable`) | written |
+| 5–8 | `Coherence.v` (`globular`, `planar`, `pasting`, `the_cell`, `SC`) | written. A cell between given ends is a list of generators z with ∂z = b − a. That these are the cells of ν(K) has to be proved with Thms 8–10 |
+| 9–12 | `Coherence.v` (`ct`), `Rules.v` (`contracts_to`, cases `coh`, `con`, `conb`, `inv`), `Places.v` (`natural`) | written, except the condition on C at (mor): of the types over ⋆ it has w ≡ w′ only |
+| 13 | `Syntax.v` (`sg`, `entry`), `Places.v` | written |
+| 14 | `Syntax.v` (`value`, `family`), `Places.v` (`star_term`, `lies_over`, `sliced`), `Rules.v` (`families_ok`) | written, with the differences in G.2 |
+| 15, 16 | `Morphisms.v`, `Structures.v`, `SelfPull.v`, `Cones.v`, `Rules.v` | written |
+| 17 | `Notions.v` (`grpd`, `grpd_over`, `trunc`, `trunc_over`, `pseudo`) | in part, see G.2 |
+| 18 | `Limits.v`, section `Fib`; `Notions.v` (`fib_map`) | written |
+| 19 | `Core.v`, `Operations.v`, `Notions.v` (`free_groupoid_sg`) | "full over" is written over an object only |
+| 20 | `Operations.v`, `Rules.v` (`symbol`, `opaque`, `definitions_ok`) | written |
+| 21 | `Named.v`, `Limits.v`, `Operations.v` | written |
+| 22 | `Notions.v`, `Tests/` | in part, see G.2 |
+| 23, 24, 25 | | missing |
+
+### G.2 What differs from Part A, or is missing
+
+1. **Def 14, sources over ⋆.** An entry over ⋆ has one source S. A list S₁, …, Sₙ is written as S₁ ⊗ … ⊗ Sₙ. Part A allows the list.
+2. **Def 14, values U(Ψ).** "Is a fibre product over Core(Z)" is a relation `lies_over` on expressions, which accepts a fixed list of forms and compares projections by syntactic equality. The team has to show that it accepts every form that Def 14 allows, or extend it.
+3. **Def 17.** The relative form of `grpd_k` for p : S → T is stated by k-cells a of S with a cell u ▹ p ≡ v ▹ p that is a ▹ p, in place of a pullback. mix(P|Q) is written for two inputs only, and *pseudo* for cells in the first gap only.
+4. **Def 19.** "X is full over ⋆" is missing.
+5. **Def 20.** The second symbol of (prod) at two factors states its equation for the composite with the universal multimap of A ⊗ B, and not for the two projections. By (unit) this is the same up to ≡.
+6. **Def 22.** lim_Θ and colim_Θ are missing. The example universe has El, one point and function objects, and is not full.
+7. **Data in the syntax.** The entries over ⋆ carry the number of their parts, which is constant in every signature that a rule accepts. This has no effect on what is derivable. It has to be removed if Def 1 is read strictly.
+
+Where the current code and Part A differ, Part A is the requirement. A different but equivalent form is acceptable only with a proof of the equivalence in the library, or if Part A leaves the choice open.
+
+### G.3 Other files in the current tree
+
+| Files | What they are | At completion |
+|---|---|---|
+| `rocq/Checker/` | a program that decides the side conditions and runs the table. It is **not proved correct**, and only the tests use it. It is not the decision procedure of Thm 12 | proved correct and complete, or replaced |
+| `rocq/Tests/` | tests of accepted and refused terms, among them many of the list in H.6. `Tests/run.sh` runs them in about one minute | extended to H.6, behind `make tests` |
+| `rocq/FreeStructure/` | theorems on the strict ω-categories of globular pasting contexts: the complex of a context, chains, tensors, values of terms, and duality. They cover much of the globular case of Thms 8–11. They use a syntax of their own (`FreeStructure/Syntax.v`), which still has invertibility marks that the sheet does not have | moved to the kernel's syntax, or removed (H.4) |
+| `rocq/Facts/` | uniqueness of types (Thm 5), and two single results | Thm 5 kept |
+
+### G.4 Earlier code that a proof can follow
+
+An earlier development, about 96,000 lines, was removed on 2026-12-28. Its last commit is `ead440351`, and `git show ead440351:rocq/Core/Typing.v` shows a file. It is about an earlier form of the kernel, so its theorems do not count for Parts B–E. The methods carry over.
+
+| Files at `ead440351`, in `rocq/` | Use |
 |---|---|
 | `Core/Typing.v`, `Core/Subst.v` | substitution, presupposition and uniqueness of types for *any* table of rules. A rule is a function from a name and closed data to its premises, arity and result. Adding a rule needs no new proof (Thms 1–5) |
 | `Core/CheckerComplete.v`, `Core/RuleDecidable.v`, `Core/KernelDecidable.v` | the checker is correct and total for any table with a decreasing rank (Thm 12) |
-| `Core/ContractRun.v`, `ContractOrder.v`, `ContractComplete.v`, `KernelContraction.v` | contraction does not depend on the order (Thm 7) |
+| `Core/ContractRun.v`, `Core/ContractOrder.v`, `Core/ContractComplete.v`, `Core/KernelContraction.v` | contraction does not depend on the order (Thm 7) |
 | `Core/Definitions.v`, `Core/Registry.v` | unfolding of opaque definitions (Thm 13) |
-| `Strict*.v`, `Gray*.v`, `Paste*.v` in `rocq/` | the free structure 𝔉(Δ) and values of terms for globular contexts (Thms 8–11) |
-| `Core/MorphismTyped.v`, `Core/RowsTyped.v`, `Core/RowsTypedData.v` | the only proof of Thm 6 so far, for signatures without lists of sources and without carriers over ⋆. The method (induction on the signature) is right, and `notes/rules-typed-at-every-signature.md` extends it to all signatures |
-| `Core/InductionEvery.v`, `LaterEntries.v`, `ContractLater.v`, `ArrowProperty.v`, `PropertyEvery.v`, `SameArrow.v` | much of Thms 17 and 20 |
-| `Core/FibData.v`, `FullOver.v`, `Image.v`, `CoreCan.v`, `FillFormers.v`, `FillGap.v`, `ImageSource.v`, `ImgRows.v`, `FillRows.v`, `FillCubes.v`, `Universal.v`, `CocartesianEquiv.v`, `TransportBaseChange.v` | terms and definitions of §§7–8 as on the sheet, and parts of Thms 25, 27 and 30 |
+| `Core/MorphismTyped.v`, `Core/RowsTyped.v`, `Core/RowsTypedData.v` | Thm 6 for signatures without lists of sources and without carriers over ⋆. The method (induction on the signature) is right, and `notes/rules-typed-at-every-signature.md` extends it to all signatures |
+| `Core/InductionEvery.v`, `Core/LaterEntries.v`, `Core/ContractLater.v`, `Core/ArrowProperty.v`, `Core/PropertyEvery.v`, `Core/SameArrow.v` | much of Thms 17 and 20 |
+| `Core/FibData.v`, `Core/FullOver.v`, `Core/Image.v`, `Core/CoreCan.v`, `Core/FillFormers.v`, `Core/FillGap.v`, `Core/ImageSource.v`, `Core/ImgRows.v`, `Core/FillRows.v`, `Core/FillCubes.v`, `Core/Universal.v`, `Core/CocartesianEquiv.v`, `Core/TransportBaseChange.v` | constructions of §§7–8, and parts of Thms 25, 27 and 30 |
 
-**To be replaced**
-
-| Code | By |
-|---|---|
-| the side condition as a program with two cases (`Core/Side.v`, `PlanarTree.v`, `PlanarRule.v`, reading terms into the older syntax of `rocq/Syntax.v`). | Def 8 as a proposition, and Thm 11 beside it |
-| two formers for coherence (the constructor `coh` and the row `plain_name`), and `via_name`, a contraction rule for sets of cells | the one rule of Def 10, and (con) |
-| `mm_list` and `mm_psub` in `Core/Multimap.v`: a list of objects as an object, and planar substitution as a former | the type of multimaps (Def 3), and coherences over trees |
-| recognition of signatures from raw contexts in `Core/Structures.v`, `StructuresGrpd.v` | the inductive type of Def 1 |
-| `Core/Desc.v`: descent as an assumption | carriers over ⋆ (Def 14) and Thm 27 |
-| `Core/Arrow.v` (j = 0 and part of j = 1), `Core/Products.v` (no factors only), `Core/CarrierData.v` (`trunc n` for n ≤ 1), rules given at the last gap only | the general rules of Part A |
-| `Design/OverSort*.v`: rules over ⋆ beside the kernel's table. Two kinds of signature have ill-typed rules there, because the encoding cuts El into parts | the same rules in the one kernel |
-| `Core/StructuresDual*.v`, `ContractDual*.v`: the dual on part of the rules | Thm 15 |
-
-**To be removed:** `rocq/Kernel/` (an earlier kernel) and the files that exist for it (`DesInterfaces.v`, `DagOperations.v`, `ExtractReference.v`); `Core/Brep*.v`, `CoreLimit.v`, `ConeCells.v`; and every other file about a rule that the sheet does not have. Some of these files hold helper lemmas that kept files import: `Core/Side.v` uses lemmas about disks from `Des*.v`, and `Core/Structures.v`, `MorphismTyped.v` and `RowsTyped*.v` use helpers from `Core/Brep.v` and `BrepNatural.v`. Those have to move first, if they are still used.
-
-**Work that is not in the current tree and may be copied from.** None of it needs to be used.
+Some unfinished work is in the history and may also be copied from. The last commit is on the branch `claude/project-thread-nqvw83`, the others are in the history of `main`.
 
 | Commit | Content |
 |---|---|
-| `f46ad8177` | "exactly one cell" as the side condition, with a certificate that finds it, and removal of `via_name`. Not everything compiles |
+| `f46ad8177` | "exactly one cell" as the side condition, with a certificate that finds it. Not everything compiles |
 | `966bf5604` | `Core/Model.v`: interpretation at points for any table, with one obligation for each rule. It is a template for J = one point only, which is not enough for Thm S |
 | `2a0fc6ae3` | steps of Thm 6 for carriers over ⋆ |
 | `b0994fa69` | directed cells with a list of sources |
 | `e28070261` | base change of fibrations (Thm 25), against an earlier version of the kernel |
 
-**Lessons from this code.** Test cases at chosen signatures missed three defects that a general proof found. A first version whose cells did not record their gap was unsound: it typed the interchanger in both directions. Checking large closed terms by computation took from minutes to hours, while lemmas in a small generic context, instantiated by typed substitution, are fast. For Part E a tactic that finds the coherence between two composites of the same cells is worth having first, since associativity and units are not definitional. Each construction needs its lemmas on renaming, substitution, duality and typing together.
+### G.5 Lessons
+
+- Test cases at chosen signatures missed three defects that a general proof found. A first version whose cells did not record their gap was unsound: it typed the interchanger in both directions.
+- Three side conditions of the current kernel were too weak in its first version, and each made the rules inconsistent: a family over Γ was not required to be a fibration, a signature could contain a part of El, and a value U(Ψ) was not required to lie over Core(Z). A reader found them, not the tests. The refused tests of H.6 contain all of them.
+- Checking large closed terms by computation took from minutes to hours. Lemmas in a small generic context, instantiated by typed substitution, are fast.
+- For Part E a tactic that finds the coherence between two composites of the same cells is worth having first, since associativity and units are not definitional.
+- Each construction needs its lemmas on renaming, substitution, duality and typing together.
 
 ---
 
@@ -414,7 +452,7 @@ Statements about fibrations are required in the cocartesian and the cartesian fo
    - `make tests` takes at most 2 minutes more.
    - The Rocq version and all libraries are pinned.
 
-   *Why these limits are attainable.* General lemmas about an inductive syntax are checked in milliseconds. An earlier stage of this project's Rocq code built in 28 seconds on 4 cores (`notes/archive/port-scope.md`). It had syntax and typing, and no soundness or canonicity proof. The build became slow through tables of examples, computed closed terms, and case analysis over large tables of rules. This document rules out the first two, and the third is avoided by general lemmas about all rules.
+   *Why these limits are attainable.* General lemmas about an inductive syntax are checked in milliseconds. The current definitions of the whole kernel, with the files of Part G, build in about 15 seconds. An earlier development became slow, up to an hour, through tables of examples, computed closed terms, and case analysis over large tables of rules. This document rules out the first two, and the third is avoided by general lemmas about all rules.
 8. **Readable statements.** One file, `Statements.v`, states every theorem of Parts B–E as a definition of type `Prop` or `Type`, under its number in this document. It imports definitions only. Each definition of Part A has a comment with its number and the section of the sheet. Each field of `StandardModel` has its label (P1–P14, O1, O2) and its source.
 
 ---
@@ -433,7 +471,7 @@ The formalization is complete when all of the following hold for one commit.
    - the meanings in C.3 with the definition of ⟦–⟧ in Rocq.
 5. The written proofs of O1 and O2 are in the repository with a reader's report, unless O1 and O2 are proved in Rocq.
 6. A table in the repository gives the file and name of each Def and Thm of this document.
-7. The code named under *To be removed* in Part G is gone.
+7. Nothing is left of code that no definition or theorem of this document uses. `rocq/FreeStructure/` in particular is about the kernel's own syntax, or is gone.
 
 A definition or theorem that is present in a restricted form counts as missing.
 

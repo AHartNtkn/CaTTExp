@@ -751,6 +751,14 @@ impl Checker {
     /// one Inv whatever its labels say at the moment; a label only where the
     /// rule does not build it.
     fn inv_coh_raw0(&mut self, t: TmId) -> R<(TmId, TmId)> {
+        // Λ on cells into a cone with arrows is a coherence mv(σ(1⃗, i), κ₀,
+        // κ₁); (LAM-inv) reads it like Λ on cells into a cone, every
+        // component inv (a read until slice 6 derives it)
+        if self.lam_inv && self.ac_lamc_inv(t)? {
+            self.cohinv_legacy += 1;
+            *self.cohinv_legacy_kinds.entry("LamC (cone)".into()).or_insert(0) += 1;
+            return self.given_entries(t);
+        }
         let vc = matches!(self.st.tmd(t), Tm::Var(_) | Tm::Coh(..));
         if vc && !self.invrule_fail.contains(&t) {
             match self.inv_coh_rule(t) {

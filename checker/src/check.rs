@@ -98,6 +98,9 @@ pub struct Checker {
     /// Λ on cells into a cone (item 4) is a built term; its components, so
     /// that a coercion can close a gap leg by leg
     pub cone_lamc_of: HashMap<TmId, (BrepId, TmId, Vec<TmId>, Vec<TmId>, Vec<TmId>)>,
+    /// Λ on cells into a cone with arrows, mv(σ(1⃗, i), κ₀, κ₁), with its components
+    /// (for the (LAM-inv) read, as cone_lamc_cyl for cones)
+    pub ac_lamc_cyl: HashMap<TmId, Vec<TmId>>,
     pub sig_table_ok: std::collections::HashSet<BrepId>,
     /// S127: the 1-dual of a globular head, for its instances in gap 0
     pub op_head_memo: HashMap<HeadId, R<(HeadId, Vec<usize>)>>,
@@ -196,6 +199,7 @@ impl Checker {
             mf_gen_vars: HashMap::new(),
             mf_g_memo: HashMap::new(),
             cone_lamc_of: HashMap::new(),
+            ac_lamc_cyl: HashMap::new(),
             sig_table_ok: std::collections::HashSet::new(),
             op_head_memo: HashMap::new(),
             lam_inv: true,
@@ -3914,14 +3918,27 @@ impl Checker {
         let mut subs = vec![];
         let mut seen = std::collections::HashSet::new();
         let mut stack = vec![t];
-        while let Some(x) = stack.pop() {
-            if !seen.insert(x) {
-                continue;
+        // through the entry types of signatures too: a cone's legs carry the
+        // diagram's objects there (slice 2: a Lim{…} with arrows is a cone)
+        let mut tstack: Vec<TyId> = vec![];
+        let mut tseen = std::collections::HashSet::new();
+        while !stack.is_empty() || !tstack.is_empty() {
+            if let Some(x) = stack.pop() {
+                if !seen.insert(x) {
+                    continue;
+                }
+                subs.push(x);
+                let (mut cs, mut ys) = (vec![], vec![]);
+                crate::stats::children(&self.st, x, &mut cs, &mut ys);
+                stack.extend(cs);
+                if matches!(self.st.tmd(x), Tm::Sg(..)) {
+                    tstack.extend(ys);
+                }
+            } else if let Some(y) = tstack.pop() {
+                if tseen.insert(y) {
+                    crate::stats::ty_children(&self.st, y, &mut stack, &mut tstack);
+                }
             }
-            subs.push(x);
-            let (mut cs, mut ys) = (vec![], vec![]);
-            crate::stats::children(&self.st, x, &mut cs, &mut ys);
-            stack.extend(cs);
         }
         let top = self.top_obj();
         let mut found: Option<Marks> = None;
@@ -3980,6 +3997,20 @@ impl Checker {
                 for l in legs {
                     let mj = self.obj_marks(l)?.without_linv();
                     acc = Marks::meet_obj(acc, mj);
+                }
+                acc.close_obj()
+            }
+            // (T-lim) at a cone with arrows (slice 2): as at the Lim{…} it
+            // stands for, the meet over the vertex entries; a decision only
+            // until slice 6 derives the datum (gap (g), review G-2 of PR 4190)
+            Tm::Sg(SgK::Car(0), b, a) if a.is_empty() && self.is_arrow_cone(b) => {
+                let n = match self.st.breps.get(b) { Brep::Sig(_, es) => es.len(), _ => 0 };
+                let mut acc = Marks { trunc: Some(-2), ..Marks::default() }.close_obj();
+                for j in 1..n {
+                    if let Some(l) = self.cone_legs_at(b, j) {
+                        let mj = self.obj_marks(l)?.without_linv();
+                        acc = Marks::meet_obj(acc, mj);
+                    }
                 }
                 acc.close_obj()
             }
@@ -4482,6 +4513,17 @@ impl Checker {
         self.obj_k(t)
     }
 
+    /// (LAM-inv) at Λ on cells into a cone with arrows: every component inv
+    pub(crate) fn ac_lamc_inv(&mut self, t: TmId) -> R<bool> {
+        let Some(m) = self.ac_lamc_cyl.get(&t).cloned() else { return Ok(false) };
+        for x in m {
+            if !self.has_mark(x, MK::Inv)? {
+                return Ok(false);
+            }
+        }
+        Ok(true)
+    }
+
     pub(crate) fn inv_raw_pub(&mut self, t: TmId) -> R<bool> {
         self.inv_raw(t)
     }
@@ -4500,10 +4542,11 @@ impl Checker {
         if self.obj_k(t)? {
             return Ok(true);
         }
-        // (LAM-inv) at Λ on cells into a cone (item 4, slice 3): every leg
-        // inv. A read until slice 6 derives it
+        // (LAM-inv) at Λ on cells into a cone (item 4, slices 3 and 2):
+        // every component inv (legs, and the arrow components of a cone with
+        // arrows). A read until slice 6 derives it
         if self.lam_inv {
-            if let Some(m) = self.cone_lamc_cyl(t) {
+            if let Some(m) = self.cone_lamc_cyl(t).or_else(|| self.ac_lamc_cyl.get(&t).cloned()) {
                 for x in m {
                     if !self.has_mark(x, MK::Inv)? {
                         return Ok(false);

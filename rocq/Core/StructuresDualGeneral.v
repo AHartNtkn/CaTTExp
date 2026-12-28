@@ -67,7 +67,14 @@ Example cancel_shape : let M := arr star (v 0) (v 1) in
     (cancel true M (v 2) (v 4) (v 3) (v 5) (v 6) (v 7) (v 8)) (eqv (eqv M (v 3) (v 5)) (fwdT true M (v 2) (v 4) (v 3) (v 5) (v 6) (v 7) (backT true M (v 2) (v 4) (v 3) (v 5) (v 6) (v 7) (v 8))) (v 8)) = true.
 Proof. vm_compute. reflexivity. Qed.
 Fixpoint sub_terms (s : Sub name) : list (Tm name) := match s with sub_empty => [] | sub_extend s t => sub_terms s ++ [t] end.
-Definition ty_of2 (G : Ctx name) t := infer name T (check_premises name T 60) G t.
+(* sizes, for the fuels: each recursion below goes to a strict part of its input *)
+Fixpoint szY (A : Ty name) : nat := match A with star => 1 | arrg B t u _ | eqv B t u => S (szY B + szT t + szT u) end
+with szT (t : Tm name) : nat := match t with var _ => 1 | coh G A s => S (szC G + szY A + szS s) | former _ d s => S (szD d + szS s) end
+with szC (G : Ctx name) : nat := match G with empty => 1 | extend G A => S (szC G + szY A) end
+with szS (s : Sub name) : nat := match s with sub_empty => 1 | sub_extend s t => S (szS s + szT t) end
+with szD (d : Data name) : nat := match d with d_nil => 1 | d_ctx G _ d => S (szC G + szD d) | d_ty A d => S (szY A + szD d)
+  | d_tm t d => S (szT t + szD d) | d_sub s d => S (szS s + szD d) end.
+Definition ty_of2 (G : Ctx name) t := infer name T (check_premises name T (szC G + szT t)) G t.
 (* the comparison of a head at its indexes: Δ̂, F̂ over Δ̂, the layout (x_i, and x′_i, x̂_i
    where tripled), and the image over DΔ *)
 Record hat := { h_ctx : Ctx name; h_term : Tm name; h_lay : list (nat * option (nat * nat)); h_img : Tm name }.
@@ -130,7 +137,6 @@ Definition trans (f : nat) (q : st) (back : bool) (A0 A' : Ty name) (y : Tm name
   | Some (false, M, cr, Du, Dw, u', w', cu, cw) => Some (if back then backT cr M Du Dw u' w' cu cw y else fwdT cr M Du Dw u' w' cu cw y)
   | Some (true, M, _, Du, Dw, u', w', cu, cw) => Some (if back then backA M Du Dw u' w' cu cw y else fwdA M Du Dw u' w' cu cw y)
   | None => None end.
-Definition fuel := 40.
 Definition entryT (G : Ctx name) i := match lookup G i with Some A => A | None => star end.
 (* add entry i of Δ0 (and of Δ′) to Δ̂ *)
 Definition step (q : st) (A0 A' : Ty name) : option st :=
@@ -139,7 +145,7 @@ Definition step (q : st) (A0 A' : Ty name) : option st :=
   if eqT AD AP then Some {| s_G := extend G AD; s_D := sub_extend (s_D q) (var x); s_P := sub_extend (s_P q) (var x);
                               s_hats := s_hats q ++ [None]; s_marks := s_marks q; s_lay := s_lay q ++ [(x, None)] |}
   else
-    match trans fuel q false A0 A' (var x) with None => None | Some Tx =>
+    match trans (S (szY A0)) q false A0 A' (var x) with None => None | Some Tx =>
       Some {| s_G := extend (extend (extend G AD) AP) (eqv AP Tx (var (S x)));
               s_D := sub_extend (s_D q) (var x); s_P := sub_extend (s_P q) (var (S x));
               s_hats := s_hats q ++ [Some (var (S (S x)))]; s_marks := s_marks q ++ [S (S x)];
@@ -157,13 +163,13 @@ Definition make_gen (D0 : Ctx name) (R0 : Ty name) (D' : Ctx name) (R' : Ty name
       let F' := F' (s_P q) in
       let RD := subst_ty (DT R0) (s_D q) in let RP := subst_ty R' (s_P q) in
       match contraction n_cell (marked (s_marks q)) (s_G q) with None => None | Some (G0, kap, _) =>
-        match (match fixed with Some t => Some t | None => option_map (fun b => subst_tm b kap) (trans fuel q true R0 R' F') end) with None => None | Some img =>
-          match trans fuel q false R0 R' (subst_tm img (s_D q)) with None => None | Some lhs =>
+        match (match fixed with Some t => Some t | None => option_map (fun b => subst_tm b kap) (trans (S (szY R0)) q true R0 R' F') end) with None => None | Some img =>
+          match trans (S (szY R0)) q false R0 R' (subst_tm img (s_D q)) with None => None | Some lhs =>
             let A := eqv RP lhs F' in
             let Ak := subst_ty A kap in
             let val := match fixed with Some _ => cc G0 Ak (ids (len G0)) | None =>
               if eqT RD RP then rfl (subst_ty RP kap) (subst_tm F' kap) else
-              match tdata fuel q R0 R' with
+              match tdata (S (szY R0)) q R0 R' with
               | Some (dir, M, cr, Du, Dw, u', w', cu, cw) => let k t := subst_tm t kap in
                   (if dir then cancelA (subst_ty M kap) (k Du) (k Dw) (k u') (k w') (k cu) (k cw) (k F')
                    else cancel cr (subst_ty M kap) (k Du) (k Dw) (k u') (k w') (k cu) (k cw) (k F'))

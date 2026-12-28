@@ -22,6 +22,8 @@ mod cone;
 mod mufirst;
 mod acone;
 mod acsig;
+mod chain2;
+mod acbeta;
 mod grpd;
 mod grpd2;
 mod rewrite;

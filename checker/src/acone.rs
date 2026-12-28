@@ -67,7 +67,7 @@ impl Checker {
     }
 
     /// the vertex entries an arrow entry j : a_y → a_x ; θ sits between, and θ
-    fn ac_arrow_ends(&mut self, b: BrepId, j: usize) -> R<(usize, usize, TmId)> {
+    pub(crate) fn ac_arrow_ends(&mut self, b: BrepId, j: usize) -> R<(usize, usize, TmId)> {
         let (_, es) = self.sig_entries(b)?;
         let ups = self.sig_upsilon(b)?;
         let ty = self.st.open_ty(es[j].ty, &ups);
@@ -522,7 +522,7 @@ impl Checker {
         self.mf_chain(vec![s1, s2, s3, s4, s5])
     }
 
-    fn ac_2cells(ck: &mut Checker, gn: &mut crate::grpd::Gen, n: usize) -> (TyId, Vec<TmId>) {
+    pub(crate) fn ac_2cells(ck: &mut Checker, gn: &mut crate::grpd::Gen, n: usize) -> (TyId, Vec<TmId>) {
         let s = ck.st.star;
         let p = gn.v(ck, "P", s);
         let q = gn.v(ck, "Q", s);
@@ -538,7 +538,7 @@ impl Checker {
         (mt, out)
     }
 
-    fn ac_2args(&mut self, cells: &[TmId]) -> R<Vec<TmId>> {
+    pub(crate) fn ac_2args(&mut self, cells: &[TmId]) -> R<Vec<TmId>> {
         let t = self.infer(cells[0])?;
         let (mt, f0, _) = self.arr_parts(t, "2-cells")?;
         let (_, p, q) = self.arr_parts(mt, "2-cells")?;
@@ -553,7 +553,7 @@ impl Checker {
     }
 
     /// comp3(a, b, c) ≡ a ; (b ; c) for 2-cells
-    fn ac_v3(&mut self, a: TmId, b: TmId, c: TmId) -> R<TmId> {
+    pub(crate) fn ac_v3(&mut self, a: TmId, b: TmId, c: TmId) -> R<TmId> {
         let hd = self.mf_head("ac_v3", &mut |ck, gn| {
             let (_, v) = Self::ac_2cells(ck, gn, 3);
             let l = ck.comp3(v[1], v[3], v[5])?;
@@ -567,7 +567,7 @@ impl Checker {
     }
 
     /// a ; (b ; c) ≡ (a ; b) ; c for 2-cells
-    fn ac_va(&mut self, a: TmId, b: TmId, c: TmId) -> R<TmId> {
+    pub(crate) fn ac_va(&mut self, a: TmId, b: TmId, c: TmId) -> R<TmId> {
         let hd = self.mf_head("ac_va", &mut |ck, gn| {
             let (_, v) = Self::ac_2cells(ck, gn, 3);
             let bc = ck.comp(v[3], v[5])?;

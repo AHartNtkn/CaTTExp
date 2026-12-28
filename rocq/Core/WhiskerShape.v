@@ -1,4 +1,4 @@
-(* S141 (notes/open-issues.md) at height 1: the input word reads the generic whiskering
+(* S141 (notes/open-issues.md) at every height. At height 1: the input word reads the generic whiskering
    pattern ([pat] of Core/PlanarWhiskerExamples.v), for every list of n places, every
    nonempty set of places that carry and every gap g ≤ n, as the disk of dimension 2 with
    the type of its top cell ([reading_pat], [reads_disk]), so the kernel's coherence rule's
@@ -7,9 +7,17 @@
    nodes of the context, its tree (the node f with h_j above the places that carry), its
    parts, the input word and the columns of the shape placed in gap g, the vertices,
    the value of f with h put in (the tree itself), the layout o₀, o₁, f, f′, c and the
-   reading of each type. Height 2 and up is open (S141). *)
+   reading of each type. At every height k + 1: the pattern [patk k] (its column of cells
+   c₀, c₀′, …, c_k and its type, whose ends are the whiskers of the height below; [pat] at
+   height 1, [pat2] at height 2) is read as the disk of dimension k + 2 with a type like
+   that of its top cell ([reading_patk], [reads_disk_every]), and [Kernel.accept] holds on
+   it ([accept_every]), for every list, nonempty set of places that carry and gap g ≤ n.
+   The reading of an inner whisker is [wtm_W]; the type at each height is read by
+   induction ([read_Ak]); the disk at each height is accepted ([accept_Thk]). That
+   [patk] is a type is checked by computation up to height 5 only. *)
 From Stdlib Require Import Bool.Bool Lists.List Arith.PeanoNat Lia.
 From CaTTExp Require Import Core.Syntax Core.Typing Core.Cells Core.Contract Core.ContractRun Core.Multimap Core.Structures Core.MultimapStructures Core.Kernel Core.PlanarTree Core.PlanarWhiskerExamples.
+From CaTTExp Require Core.Side Core.ContractInduction Core.ContractInverse Core.CellsTyped Core.WhiskerReading WhiskerSide DesArity Core.Variables PasteOrder Core.CarrierData Core.CarrierDataRows Core.Pure GraySupport.
 Import ListNotations.
 
 Local Abbreviation K := mhead.
@@ -1224,3 +1232,194 @@ Proof.
     cbn [Generic.tree_side]. unfold Generic.word_case. rewrite r. apply orb_true_r.
 Qed.
 
+(* Every height. The context that the input word reads at height k is the disk of
+   dimension k + 2 ([Thk_disk]); it is in pasting order already ([sorted_Thk]). The type
+   that it reads, [Rk k], has as ends at each height above 2 unary coherences of the disk
+   below, at its top cells; each has the support of that cell ([Rk_sim], by
+   WhiskerSide.unary_sim), so the coherence rule's test accepts it ([accept_Thk], by
+   WhiskerReading.like_top_accepted). *)
+Module OldS := Side.Old.
+Definition Pk i : Ctx K := fold_left (@extend K) (star :: star :: arr star (var 0) (var 1) :: arr star (var 0) (var 1) :: flat_map (fun j => [Bk j; Bk j]) (seq 0 i)) empty.
+Lemma len_Pk i : len (Pk i) = 4 + 2 * i.
+Proof. unfold Pk. rewrite CarrierDataRows.len_fold. cbn [len length]. induction i as [|i IH]; [reflexivity|]. rewrite seq_S, flat_map_app, length_app in *. cbn [flat_map app length] in *. lia. Qed.
+Lemma Pk_S i : Pk (S i) = extend (extend (Pk i) (Bk i)) (Bk i).
+Proof. unfold Pk. rewrite seq_S, flat_map_app. cbn [flat_map app]. rewrite app_comm_cons, !app_comm_cons, fold_left_app. reflexivity. Qed.
+Lemma sphere_Bk i : exists s, sphere (Bk i) = (Pk i, Bk i, s).
+Proof.
+  induction i as [|i [s IH]]; [eexists; reflexivity|].
+  change (Bk (S i)) with (arrg (Bk i) (@var K (4 + 2 * i)) (var (5 + 2 * i)) 0). cbn [sphere_at].
+  rewrite IH, len_Pk, Pk_S. eexists. reflexivity.
+Qed.
+Lemma Thk_disk k : Thk k = ContractInduction.disk (Bk k).
+Proof.
+  unfold ContractInduction.disk, poles, generic. destruct (sphere_Bk k) as [s ->]. cbn [fst snd].
+  unfold Thk, Tck, Pk. rewrite !app_comm_cons, fold_left_app. reflexivity.
+Qed.
+Lemma arrows_Bk i : CellsTyped.all_arrows (Bk i) = true.
+Proof. induction i as [|i IH]; [reflexivity|exact IH]. Qed.
+Lemma len_Thk k : len (Thk k) = 5 + 2 * k.
+Proof. rewrite Thk_disk. unfold ContractInduction.disk, poles. destruct (sphere_Bk k) as [s ->]. cbn [fst len]. rewrite len_Pk. lia. Qed.
+Lemma index_in_seq_at a n i : a <= i < a + n -> PasteOrder.index_in i (seq a n) = i - a.
+Proof.
+  revert a. induction n as [|n IH]; intros a h; [lia|]. cbn [seq PasteOrder.index_in].
+  destruct (Nat.eqb_spec a i) as [->|ne]; [lia|]. rewrite IH by lia. lia.
+Qed.
+Lemma pasting_Thk k : PastingCheck.check_pasting Side.no_name (Side.plain_ctx (Thk k)) = true.
+Proof. rewrite Thk_disk. exact (proj1 (Side.unit_shape _ (arrows_Bk k))). Qed.
+Lemma sorted_Thk k : Generic.sorted_reading (Thk k) (Rk k) = (Thk k, Rk k, seq 0 (5 + 2 * k)).
+Proof.
+  unfold Generic.sorted_reading. rewrite (PasteOrder.canonical_pasting Side.no_name) by (apply pasting_Thk). rewrite len_Thk.
+  rewrite ContractRun.plain_length, len_Thk.
+  rewrite (Variables.arguments_ids (5 + 2 * k)) by (intros i li; rewrite index_in_seq_at by lia; f_equal; lia).
+  rewrite (proj1 (subst_ids _)). rewrite (map_ext _ (entry (Thk k))) by (intros x; apply (proj1 (subst_ids _))).
+  rewrite <- (len_Thk k), Variables.context_entries. reflexivity.
+Qed.
+Lemma togo_Thk k c : Contract.to_go all (Thk k) (ids (len (Thk k))) c = false.
+Proof.
+  unfold Contract.to_go. replace (match lookup (Thk k) c with Some (eqv _ _ _) => true | _ => false end) with false; [now rewrite !andb_false_r|].
+  unfold Thk. change (fold_left (@extend K) ?l empty) with (CarrierData.cxs l). rewrite CarrierDataRows.lookup_cxs.
+  destruct (nth_error _ c) as [B|] eqn:e; [|reflexivity]. apply nth_error_In in e.
+  assert (nb : forall j, match Bk j with eqv _ _ _ => true | _ => false end = false) by (intros [|j]; reflexivity).
+  destruct e as [<-|[<-|[<-|[<-|e]]]]; try reflexivity. unfold Tck in e. apply in_app_iff in e. destruct e as [e|[<-|[]]]; [|symmetry; apply nb].
+  apply in_flat_map in e. destruct e as (j & _ & [<-|[<-|[]]]); symmetry; apply nb.
+Qed.
+Lemma coh_paste (D : Ctx K) A s : (forall c, Contract.to_go all D (ids (len D)) c = false) -> Side.is_pasting D = true ->
+  coh_ m_rule D A s = former (m_rule plain_name) (d_ctx D [] (d_ty A (d_ctx D [] (d_ty (subst_ty A (ids (len D))) (d_sub (ids (len D)) d_nil))))) s.
+Proof.
+  intros h p. unfold coh_, coherence. rewrite contract_nothing by (intros c _; apply h). cbn [option_map]. unfold arranged. rewrite p. reflexivity.
+Qed.
+Lemma dim_Bk i : dim (Bk i) = i + 2.
+Proof. induction i as [|i IH]; [reflexivity|]. cbn [Bk dim]. rewrite IH. reflexivity. Qed.
+Lemma read_Thk k : read_ctx (Thk k) = DesArity.disk (k + 2).
+Proof.
+  rewrite Thk_disk. destruct (ContractInverse.deep_sphere (Bk k) (arrows_Bk k)) as [dc dt].
+  assert (dD : Pure.deep_ctx (ContractInduction.disk (Bk k)) = true) by (unfold ContractInduction.disk; cbn [Pure.deep_ctx]; now rewrite dc, dt).
+  destruct (ContractInverse.read_plain (K := K)) as [_ [_ [cx _]]]. rewrite (cx _ dD).
+  unfold ContractInduction.disk. rewrite (proj1 (Side.plain_sphere _ (arrows_Bk k))), dim_Bk. reflexivity.
+Qed.
+Lemma tops_pick m s : GraySupport.sub_tops (pick (@ids K m) s) = map (fun i => GraySupport.top_support (OldS.sub_lookup _ s i)) (seq 0 m).
+Proof. induction m as [|m IH]; [reflexivity|]. cbn [ids pick GraySupport.sub_tops]. rewrite IH, seq_S, map_app. reflexivity. Qed.
+Lemma read_args m (x : nat) : read_sub (arguments (map (@var K) (seq 0 m) ++ [var x])) = OldS.sub_extend (read_sub (arguments (map (@var K) (seq 0 m)))) (OldS.var x).
+Proof. unfold arguments. rewrite fold_left_app. reflexivity. Qed.
+Lemma read_args_len m : OldS.sub_len _ (read_sub (arguments (map (@var K) (seq 0 m)))) = m.
+Proof. induction m as [|m IH]; [reflexivity|]. rewrite seq_S, map_app. cbn [map]. rewrite read_args. cbn [OldS.sub_len]. rewrite IH. lia. Qed.
+Lemma is_arr_Rk k : match read_ty (Rk k) with OldS.arr _ _ _ => True | _ => False end.
+Proof. destruct k; exact I. Qed.
+Lemma sim_arr (B B' : OldS.Ty Empty_set) t u t' u' : match B with OldS.arr _ _ _ => True | _ => False end -> match B' with OldS.arr _ _ _ => True | _ => False end ->
+  WhiskerSide.sim B B' -> GraySupport.top_support t = GraySupport.top_support t' -> GraySupport.top_support u = GraySupport.top_support u' ->
+  WhiskerSide.sim (OldS.arr B t u) (OldS.arr B' t' u').
+Proof. destruct B as [|C a b]; [contradiction|]. destruct B' as [|C' a' b']; [contradiction|]. intros _ _ h e1 e2. cbn [WhiskerSide.sim]. tauto. Qed.
+Lemma Rk_sim k : WhiskerSide.sim (read_ty (Rk k)) (DesArity.disk_ty (k + 2)).
+Proof.
+  induction k as [|k IH]; [cbn; tauto|].
+  assert (top : forall x, x = k + 2 + (k + 2) \/ x = S (k + 2 + (k + 2)) -> GraySupport.top_support (read_tm (coh_ m_rule (Thk k) (Rk k) (arguments (map var (seq 0 (4 + 2 * k)) ++ [var x])))) = GraySupport.top_support (OldS.var (K := Empty_set) x)).
+  { intros x hx. rewrite coh_paste by (apply togo_Thk || apply pasting_Thk). cbn [read_tm]. rewrite read_Thk, (proj1 (subst_ids _)).
+    replace (k + 2) with (S (k + 1)) by lia. rewrite (WhiskerSide.unary_sim (k + 1)) by (replace (S (k + 1)) with (k + 2) by lia; exact IH).
+    rewrite tops_pick, len_Thk, read_args. unfold GraySupport.image_support. cbn [flat_map GraySupport.image_tuple].
+    rewrite nth_indep with (d' := GraySupport.top_support (OldS.sub_lookup _ (OldS.sub_extend (read_sub (arguments (map (@var K) (seq 0 (4 + 2 * k))))) (OldS.var x)) (S (k + 1) + S (k + 1)))) by (rewrite length_map, length_seq; lia).
+    rewrite map_nth with (f := fun i => GraySupport.top_support (OldS.sub_lookup _ _ i)). rewrite seq_nth by lia.
+    cbn [OldS.sub_lookup]. rewrite read_args_len. replace (Nat.eqb (0 + (S (k + 1) + S (k + 1))) (4 + 2 * k)) with true by (symmetry; apply Nat.eqb_eq; lia).
+    cbn. reflexivity. }
+  cbn [Rk read_ty]. replace (S k + 2) with (S (k + 2)) by lia. cbn [DesArity.disk_ty].
+  replace (k + 2 + (k + 2)) with (4 + 2 * k) by lia.
+  apply sim_arr; [apply is_arr_Rk|replace (k + 2) with (S (S k)) by lia; exact I|exact IH|apply top; left; lia|apply top; right; lia].
+Qed.
+Lemma last_Rk k : last_gaps (Rk k) = true.
+Proof. induction k as [|k IH]; [reflexivity|]. cbn [Rk last_gaps]. exact IH. Qed.
+Lemma generic_Bk k : generic (Bk k) = Bk k.
+Proof. unfold generic. destruct (sphere_Bk k) as [s ->]. reflexivity. Qed.
+Lemma accept_Thk k : globular_accept (Thk k) (Rk k) = true.
+Proof.
+  rewrite Thk_disk. destruct k as [|k].
+  - cbn [Rk]. rewrite <- (generic_Bk 0) at 2. apply WhiskerReading.top_accepted; [apply arrows_Bk|rewrite dim_Bk; lia].
+  - cbn [Rk]. apply WhiskerReading.like_top_accepted; [apply arrows_Bk|rewrite dim_Bk; lia|apply last_Rk|].
+    rewrite (proj1 (proj2 (Side.plain_sphere _ (arrows_Bk (S k))))), dim_Bk. exact (Rk_sim (S k)).
+Qed.
+Theorem all_sorted_ok k : sorted_ok k.
+Proof. split; [apply sorted_Thk|apply accept_Thk]. Qed.
+
+(* S141 at every height k: the input word reads the whiskering pattern at height k as
+   the disk of dimension k + 2 with the type [Rk k], and the kernel accepts it, for every
+   list of places with a nonempty set of places that carry and every gap g ≤ n. *)
+Section Every.
+Variables (cs : list bool) (g : nat).
+Local Abbreviation Z := (length cs + length (car cs)).
+Hypothesis some_carry : 1 <= length (car cs).
+Hypothesis gvalid : Generic.gap_valid (length cs) g = true.
+Lemma Ak_base k cl : Generic.wbase as_multimap (Ak cs g k cl) = Some (pleaves cs, Z) /\ Generic.wgap (Ak cs g k cl) = Some g /\ Generic.wcell (Ak cs g k cl) = true.
+Proof.
+  induction k as [|k IH].
+  - cbn [Ak]. unfold A1. split; [cbn [Generic.wbase]; apply io_base|split; reflexivity].
+  - cbn [Ak]. cbv zeta. destruct (Ak_arrg cs g k cl) as (C & x & y & k' & e & hC). rewrite e in IH |- *.
+    destruct IH as (wb & wg & _). rewrite <- wb, <- wg.
+    destruct C; [contradiction|split; [reflexivity|split; reflexivity]|split; [reflexivity|split; reflexivity]].
+Qed.
+Lemma Ak_depth k cl : 2 * k + 3 <= Generic.ydepth (Ak cs g k cl).
+Proof.
+  revert cl. induction k as [|k IH]; intros cl.
+  - cbn [Ak]. unfold A1. cbn [Generic.ydepth Generic.mdepth]. lia.
+  - cbn [Ak]. cbv zeta. rewrite (coh_exact (cx (pbase cs (col cs g k)))) by first [apply (togo_pat cs (col cs g k) (col_plain cs g some_carry k)) | apply pure_pat].
+    cbn [Generic.ydepth Generic.mdepth Generic.ddepth]. specialize (IH (col cs g k)). lia.
+Qed.
+Lemma slots_gen a n : map (fun x => match nth_error (map Generic.ws_entry (seq a n)) x with Some (Generic.ws_entry e) => Some e | _ => None end) (seq 0 n) = map Some (seq a n).
+Proof.
+  revert a. induction n as [|n IH]; intros a; [reflexivity|]. cbn [seq map nth_error]. f_equal. rewrite <- (seq_shift n 0), map_map. cbn [nth_error]. apply IH.
+Qed.
+Lemma slots_k k : map (fun x => match nth_error (Lq cs (col cs g k)) x with Some (Generic.ws_entry e) => Some e | _ => None end) (seq 0 (5 + 2 * k)) =
+  None :: None :: map Some (seq (Z + 1) (3 + 2 * k)).
+Proof.
+  unfold Lq. rewrite (col_length cs g some_carry k). replace (2 + (2 * k + 1)) with (3 + 2 * k) by lia.
+  change (seq 0 (5 + 2 * k)) with (0 :: 1 :: seq 2 (3 + 2 * k)). rewrite <- (seq_shift (3 + 2 * k) 1), <- (seq_shift (3 + 2 * k) 0), !map_map.
+  cbn [map nth_error]. f_equal. f_equal. rewrite map_map. cbn [nth_error]. apply slots_gen.
+Qed.
+Theorem reading_patk k : Generic.word_reading rule sh as_multimap (fst (patk cs g k)) (snd (patk cs g k)) =
+  Some (Thk k, Rk k, None :: None :: map Some (seq (Z + 1) (3 + 2 * k))).
+Proof.
+  unfold patk. cbn [fst snd]. set (cl := col cs g k).
+  assert (h : 2 * k + 3 <= Generic.wfuel (cx (pbase cs cl)) (Ak cs g k cl)) by (unfold Generic.wfuel; pose proof (Ak_depth k cl); lia).
+  destruct (Generic.wfuel (cx (pbase cs cl)) (Ak cs g k cl)) as [|f] eqn:ef; [lia|].
+  destruct (Ak_base k cl) as (wb & wg & wc).
+  assert (cc := col_cell cs g some_carry k). assert (lc := col_length cs g some_carry k).
+  rewrite (reading_gen cs g cl cc some_carry ltac:(unfold cl; lia) gvalid (Ak cs g k cl) f (Tck k) (Rk k) wc wb wg ef).
+  - destruct (all_sorted_ok k) as [so ga]. fold (Thk k). rewrite so. cbv beta iota zeta. rewrite ga. unfold cl. rewrite slots_k. reflexivity.
+  - apply (col_read cs g some_carry); [exact cc|unfold cl; lia|unfold cl; lia|lia].
+  - apply (read_Ak cs g some_carry k (fun j _ => all_sorted_ok j) cl f cc); unfold cl; lia.
+Qed.
+Lemma wm_Ak j cl : ContractStrict.wm_ty rule sh true (Ak cs g j cl) = false.
+Proof.
+  induction j as [|j IH].
+  - cbn [Ak]. unfold A1. destruct g; cbn [ContractStrict.wm_ty negb andb]; [|reflexivity].
+    cbn [ContractStrict.wm_tm lgen]. assert (e : Contract.is_plain rule sh (m_mm (mm_list (length cs - 2))) = false) by reflexivity.
+    now rewrite e.
+  - cbn [Ak]. cbv zeta. destruct g; cbn [ContractStrict.wm_ty negb andb]; [rewrite IH; reflexivity|reflexivity].
+Qed.
+Theorem accept_patk k : Kernel.accept (fun (e : Empty_set) _ => match e with end) (fst (patk cs g k)) (snd (patk cs g k)) = true.
+Proof.
+  unfold Kernel.accept, Generic.tree_accept. apply orb_true_iff. right.
+  pose proof (reading_patk k) as r. unfold patk in r |- *. cbn [fst snd] in r |- *. apply andb_true_iff. split.
+  - unfold Generic.classic. rewrite andb_comm. rewrite wm_Ak. reflexivity.
+  - destruct (Ak_arrg cs g k (col cs g k)) as (C & x & y & k' & e & hC). rewrite e in r |- *.
+    destruct C; [contradiction| |]; cbn [Generic.tree_side]; unfold Generic.word_case; rewrite r; apply orb_true_r.
+Qed.
+End Every.
+(* Height 1 is the pattern of PlanarWhiskerExamples.v; height 2 is its pat2 ([patk_two]) *)
+Example patk_one cs g : patk cs g 0 = pat cs g.
+Proof. reflexivity. Qed.
+Theorem reads_disk_every cs g k : 1 <= length (car cs) -> g <= length cs ->
+  match Generic.word_reading rule sh as_multimap (fst (patk cs g k)) (snd (patk cs g k)) with
+  | Some (Th, R, _) => Th = ContractInduction.disk (Bk k) /\ WhiskerSide.sim (read_ty R) (Side.plain_ty (generic (Bk k))) | None => False end.
+Proof.
+  intros m1 le. rewrite (reading_patk cs g m1 (gap_valid_le _ _ le)). split; [apply Thk_disk|].
+  rewrite (proj1 (proj2 (Side.plain_sphere _ (arrows_Bk k)))), dim_Bk. apply Rk_sim.
+Qed.
+Theorem accept_every cs g k : 1 <= length (car cs) -> g <= length cs ->
+  Kernel.accept (fun (e : Empty_set) _ => match e with end) (fst (patk cs g k)) (snd (patk cs g k)) = true.
+Proof. intros m1 le. exact (accept_patk cs g m1 (gap_valid_le _ _ le) k). Qed.
+(* That [patk] is a type, and that the table's check of the coherence over it passes, is
+   checked by computation at heights 3 to 5 (k = 2, 3, 4) for small lists, as
+   Core/PlanarWhiskerExamples.v checks heights 1 and 2; for every height it is not proved here. *)
+Definition ok_k k (cs : list bool) g := let '(D, A) := patk cs g k in
+  andb (check_ty K mtable (check_premises K mtable 60) D A) (checks K mtable 60 D (coh_ m_rule D A (ids (len D))) A).
+Definition all_ok_k k n := forallb (fun cs => if existsb (fun b => b) cs then forallb (ok_k k cs) (seq 0 (S n)) else true) (bools n).
+Example heights_three_to_five : map (fun k => all_ok_k k 3) [2; 3] = [true; true] /\ all_ok_k 4 2 = true.
+Proof. split; vm_compute; reflexivity. Qed.

@@ -95,7 +95,8 @@ Definition cell_types : list (bool * ty) :=
   let w := itself (v 13) (fam Cocart After 5) in let S_ := v 14 in let S' := v 15 in let at_ S_ f := pull (val_total w) S_ (v 13) (val_map w) f in
   let W := at_ S_ (v 0) in let W' := at_ S_ (v 1) in let A := maps [W] W' in let To_ A := cell To 1 A (v 0) (v 0) in let Eq_ A := cell Eq 1 A (v 0) (v 0) in
   let E := eqT star W W' in
-  [(true, E); (true, Eq0 E); (true, Eq0 (Eq0 E)); (false, To0 E); (false, Eq0 (To0 E)); (true, A); (true, Eq_ A); (true, Eq_ (Eq_ A)); (true, Eq_ (maps [W] S_));
+  let given S_ := let El := Sg First [el Cocart After 8; carrier] in pull (gen El 1) S_ (gen El 0) (gen El 2) (v 16) in                          (* a family over Γ: that of the first structure *)
+  [(true, E); (true, Eq0 E); (true, Eq0 (Eq0 E)); (false, To0 E); (false, Eq0 (To0 E)); (true, A); (true, Eq_ A); (true, Eq_ (Eq_ A)); (true, Eq_ (maps [W] S_)); (true, maps [given S_] W'); (false, maps [given S'] W');
    (false, eqT star W (at_ S' (v 1))); (false, maps [W] (at_ S' (v 1))); (false, To_ A); (false, Eq_ (To_ A)); (false, maps [W] S');    (* another source, and a directed cell *)
    (false, maps [val_total w] (val_total w)); (false, eqT star (val_total w) (val_total w)); (false, maps [W] (v 13))].                (* a source that is not over Γ *)
 Definition cell_types_that (ok : bool) : list test := map (fun p => J (j_natural [] PX (snd p))) (filter (fun p => Bool.eqb (fst p) ok) cell_types).

@@ -5,6 +5,7 @@
    LIMIT is the time for one item in seconds, KNOWN a file with the items where the two kernels are known to differ, and SHOW and
    DEPTH print more of a difference *)
 open Kernel
+open Share
 open Run
 
 (* ** The order of the entries in a coherence. The checker and the table name the same composite by coherences that can differ in the

@@ -1,7 +1,8 @@
 (* The types of the components of Design/OverSort.v commute with substitution: S(h), S(h) ; c and the type of c at an entry, for a
    substitution s that fixes the parameters. As in Core/StructuresSubst.v for the kernel's rows; what differs is that a morphism has
-   components at some entries only ([comps]) and that (nat) is used over an initial part of E that has whole families ([top_x]).
-   Sources that are function objects ([fun_value]) are left out here ([source_ok]). *)
+   components at some entries only ([comps]) and that (nat) is used over an initial part of E that is meant to have whole families ([top_x]; it does not always, S151 (i)).
+   There are two hypotheses on the source S of the entry e ([source_ok]). S is not a function object ([fun_value]), and [top_x] of S is
+   at most e. That the second follows when S lies over the first e entries is not proved. *)
 From Stdlib Require Import Arith.PeanoNat Bool.Bool Lists.List Lia.
 From CaTTExp Require Core.Kernel.
 From CaTTExp Require Core.StructuresNatural.

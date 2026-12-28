@@ -1,4 +1,5 @@
-(* The square of a family of Design/OverSort.v, written out, and its substitution and scope (S151).
+(* The usual cell at p of a family of Design/OverSort.v, from which its square is made, written out, with its substitution and scope
+   (S151). The step from it to [square], one more cell around it, is not done here.
 
    At the map p : E → X of a carrier X over ⋆ both ends are carriers, so S(h) and T(h) are components of the morphism, and the
    usual form of its cell ([usual_x]) is one expression in the components ([usual_at]). *)

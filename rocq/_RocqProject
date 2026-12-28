@@ -382,6 +382,7 @@ Core/ConeCellsExamples.v
 Core/PlanarRule.v
 Core/PlanarRuleExamples.v
 Core/PlanarTree.v
+Core/PlanarFuel.v
 Core/PlanarTreeExamples.v
 Core/PlanarWordExamples.v
 Core/PlanarCover.v

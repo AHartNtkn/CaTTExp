@@ -494,7 +494,8 @@ Definition wcolumns (G : Ctx K) (p : wparts) (asg : list (nat * nat)) : option (
 (* The fuel that [wty] needs. Each recursive call of [wty] and [wtm] is on a part of its
    argument, or on [subst_ty Bn s] for Bn an entry of the context of a former and s its
    arguments, and [wsize] counts a former as one more than its index and its arguments
-   together, so it goes down by one at each call and that fuel is never used up (before
+   together, so it goes down by one at each call and that fuel is never used up
+   (`PlanarFuel.enough`: any two fuels of at least the size give the same result; before
    2026-12-28 the fuel was 60, and a cell of dimension about 60 off the last gap was refused). *)
 Fixpoint wsize_ty (A : Ty K) : nat := match A with
   | star => 1 | arrg C a b _ | eqv C a b => S (Nat.max (wsize_ty C) (Nat.max (wsize_tm a) (wsize_tm b))) end

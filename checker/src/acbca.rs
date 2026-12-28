@@ -1138,7 +1138,18 @@ impl Checker {
                                             let (_, fb) = self.etr_parts(chx)?;
                                             let Tm::Coh(_, fba) = self.st.tmd(fb).clone() else { return Err("KT: fb".into()) };
                                             let (ya, yb) = (fba[fba.len() - 5], fba[fba.len() - 1]);
-                                            let ex: Vec<(&str, TmId)> = if std::env::var("KGEN_AUTO0").is_ok() { vec![] } else { {
+                                            let mut aix: Vec<(String, TmId)> = vec![];
+                                            if std::env::var("KGEN_AI").is_ok() {
+                                                let (xi, yi, th) = self.ac_arrow_ends(b, g)?;
+                                                let sgm = self.ac_sigma(th, m[xi - 1], m[yi - 1], c[g - 1], c2[g - 1], m[g - 1])?;
+                                                for (nm, k) in [("R", 1usize), ("T", 2)] {
+                                                    let a = sgm.aks[k].clone();
+                                                    let ai = self.rt_ai_at(a[0], a[1], a[2], a[3], a[4], a[5], a[6])?;
+                                                    aix.push((format!("!ki{}", nm), a[6]));
+                                                    aix.push((format!("!Ai{}", nm), ai));
+                                                }
+                                            }
+                                            let ex: Vec<(&str, TmId)> = if std::env::var("KGEN_AI").is_ok() { aix.iter().map(|(n, t)| (n.as_str(), *t)).collect() } else if std::env::var("KGEN_AUTO0").is_ok() { vec![] } else { {
                                                 let (ea, ka, eb, kb) = (fba[fba.len() - 7], fba[fba.len() - 6], fba[fba.len() - 3], fba[fba.len() - 2]);
                                                 let (_, kml, _) = self.eq_ends(kmid_out)?;
                                                 let (_, kgl, _) = self.eq_ends(kgid)?;

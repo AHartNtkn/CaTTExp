@@ -326,7 +326,16 @@ impl Checker {
         let mut path = self.path_of(t)?;
         let mut paths = vec![path.clone()];
         let mut at = vec![];
-        for _ in 0..256 {
+        // no step budget: the sequence terminates structurally. Cone β
+        // [Λ, π_v] ⇒ c_v shrinks the term; G removes an atom; β at an entry
+        // moves the lift one place left, and what it leaves on its right
+        // comes from its σ, a subterm. Taking lifts left to right, each one
+        // consumes finitely many atoms and any new lift is a smaller
+        // subterm. A new redex kind must keep this argument, or this loop
+        // can hang; `seen` only catches cycles.
+        let mut seen = std::collections::HashSet::new();
+        seen.insert(path.clone());
+        loop {
             match self.beta_redex(&path, false) {
                 None => return Ok((paths, at)),
                 Some((i, cell)) => {
@@ -340,12 +349,14 @@ impl Checker {
                     np.extend(mid);
                     np.extend(path[i + 2..].iter().copied());
                     path = np;
+                    if !seen.insert(path.clone()) {
+                        return Err("β-normalisation revisits a path".into());
+                    }
                     paths.push(path.clone());
                     at.push(i);
                 }
             }
         }
-        Err("β-normalisation did not finish in 256 steps".into())
     }
 
     /// A 2-cell u → v between maps, by β on paths and one-head

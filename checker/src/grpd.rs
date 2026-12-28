@@ -61,7 +61,12 @@ impl Checker {
 
     pub(crate) fn coh_at(&mut self, h: HeadId, args: Vec<TmId>) -> R<TmId> {
         let t = self.st.tm(Tm::Coh(h, args));
-        self.infer(t)?;
+        if let Err(e) = self.infer(t) {
+            if std::env::var("KDEBUG_HEAD").is_ok() {
+                return Err(format!("[{}] {}", self.st.head_names.get(&h).cloned().unwrap_or_default(), e));
+            }
+            return Err(e);
+        }
         Ok(t)
     }
 

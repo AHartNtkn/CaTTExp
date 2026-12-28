@@ -203,7 +203,15 @@ f_! E      =  μ( X : (B ▸ ⋆);   d : E → f ; X )                 the left 
 ```
 The right Kan extension is one last structure (`kan-extensions-with-a-universe.md`, Theorem 1).
 
-So as notation (B ▸ ⋆) does everything asked of it here. As a judgment it would replace the seven entries of Fib(B) by a rule that turns a fibration into a map to ⋆ and back. Whether that is shorter is open.
+So as notation (B ▸ ⋆) does everything asked of it here.
+
+**As a judgment it would not be shorter.** Suppose that F : (B ▸ ⋆) is primitive.
+- *Fib(B) does not go away.* It is a signature, so it can be written whether it is wanted or not. It is a definition and not an assumption, so nothing is saved in the list by dropping it.
+- *A rule is needed that relates the two.* For p : E → B, the arrows out of p, E ↓ B → B, are a fibration. Without a rule nothing says that they are the total of a map to ⋆. Already for p := b : ⊤ → B this is needed: the first family Hom(b, –) above comes with a map from the arrows out of b, by transport along them. The way back is a map out of Hom(b, –), and that goes only into families. So the arrows out of b would have to be one first.
+- *If the rule covers every fibration,* then (B ▸ ⋆) is Fib(B), and the judgment can be eliminated by its definition. The text of descent gets shorter, and the text of this rule is new.
+- *If it does not,* there are two notions of a family, and each construction has to say for which one it works.
+
+In both cases there is an assumption more and no new result. So (B ▸ ⋆) stays notation. *What could change this:* a kernel in which fibrations are never needed as maps with lifts. The kernel's comma objects and its descent both produce them.
 
 ## 6. What is still unattractive
 
@@ -227,5 +235,4 @@ So as notation (B ▸ ⋆) does everything asked of it here. As a judgment it wo
 
 | | Owner |
 |---|---|
-| (B ▸ ⋆) as a judgment in place of Fib(B): which rules it needs, and whether they are fewer (§5) | "Design a universe of ω-categories" |
 | Reading of `structures-over-the-sort-canonicity.md` | "Check canonicity of the closure rule" |

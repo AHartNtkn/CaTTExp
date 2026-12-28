@@ -1,6 +1,6 @@
 # Diagram models: a full proof of H2(b)
 
-*2026-12-28, ledger E11. Thread "Prove the kernel sound in Rocq". By hand, argument level, **unread**. It replaces the sketch of H2(b) in `theorem-r-proof.md` §0 and Lemma 2.1 there. It writes out, and extends, Lemmas A and B of `reviews/kernel-soundness-48-check-2026-12-22.md`. The published statements that are used were opened and are listed in §8.*
+*2026-12-28, ledger E11. Thread "Prove the kernel sound in Rocq". By hand, argument level, **read, holds** (`reviews/diagram-models-independent-reading-2026-12-28.md`; its D-1 to D-4 are written in). It replaces the sketch of H2(b) in `theorem-r-proof.md` §0 and Lemma 2.1 there. It writes out, and extends, Lemmas A and B of `reviews/kernel-soundness-48-check-2026-12-22.md`. The published statements that are used were opened and are listed in §8. This note is about maps with one input and cells on one side; `multimap-presentation.md` extends it to lists of inputs and cells in every gap.*
 
 ## 0. Outcome
 
@@ -59,11 +59,13 @@ It is functorial in A, and it is a presheaf because S(yw) = y S(w): a functor θ
 
 **Theorems 3 to 7 hold for any small set F.**
 
+**The model D.** 𝒲 is the ∞-category of univalent (inductive) (∞,ω)-categories throughout. The coinductively complete categories D are an object of the same Or: their homs lie in 𝒲 by the inclusion, which is lax monoidal, since D's tensor is the reflection of C's. So one 𝓜_or serves both models.
+
 **Why the third class is needed.** Without it N𝔼 is local and is not equivalent to a point. Then the presentation has two objects that are joined by an invertible arrow and by no path, Y → Y^{N𝔼} is not an equivalence, and a path in Map(R, Y) is more than an equivalence of tuples.
 
 > **Proposition 2 (Theorem L still applies).** For every θ in Θ^or, yθ is a discrete fibrant object of 𝓜_or, and for every pasting context Γ the spine inclusion Sp Γ → yΓ is a weak equivalence.
 
-*Proof.* yθ is discrete since Θ^or is a 1-category. It is local for (Segal) and (hom), because it is the nerve of θ, whose homs are gaunt and so lie in 𝒲. It is local for (univalence): a functor 𝔼 → θ is a functor 𝔼 → [k], which is constant. The spine inclusions were weak equivalences before the last localisation or by F-locality of homs, and they remain so. The proof in §B.3 of the note uses nothing else about 𝓜_or. ∎
+*Proof.* yθ is discrete since Θ^or is a 1-category. It is local for (Segal) and (hom), because it is the nerve of θ, whose homs are gaunt and so lie in 𝒲. It is local for (univalence): a functor from 𝔼 to the underlying category of θ is constant, since θ(a, b) is empty for a > b and θ(a, a) = ∗. The spine inclusions were weak equivalences before the last localisation or by F-locality of homs, and they remain so. The proof in §B.3 of the note uses nothing else about 𝓜_or. ∎
 
 ## 2. Pieces over a wedge
 
@@ -124,7 +126,7 @@ X_θ  :=  yθ ×_{NΔ[k]} NX.
 
 ## 5. H2(b)
 
-**Ordinary categories as objects of Or.** For a complete Segal space K, NK is local. *Proof:* NK(θ) = K_k, so (Segal) is the Segal condition of K. The presheaf NK(a, b) is constant with value the space K(a, b). It is the nerve of that space as an ω-groupoid, since every w in W_Θ has a contractible classifying space, so it is F-local. (The classifying space functor is monoidal: |A ⊗ B| → |A| × |B| is a map of functors that preserve colimits in each variable, both sides are points at cubes, and cubes are dense. So it takes Gray products of objects of Θ to products of points.) And U(NK) = K, because p ∘ j = 1. ∎ So for a category J, with completion Ĵ, the object of Or that J presents is NĴ, and NJ → NĴ is a local equivalence by Corollary 4.1 (b). For J = Λ and its powers, Ĵ = J. For 𝔼 it is the point.
+**Ordinary categories as objects of Or.** For a complete Segal space K, NK is local, in the sense that its fibrant replacement is a levelwise equivalence. (p\*K need not be injectively fibrant, and only derived mapping spaces are used.) *Proof:* NK(θ) = K_k, so (Segal) is the Segal condition of K. The presheaf NK(a, b) is constant with value the space K(a, b). It is the nerve of that space as an ω-groupoid, since every w in W_Θ has a contractible classifying space, so it is F-local. (The classifying space functor is monoidal: |A ⊗ B| → |A| × |B| is a map of functors that preserve colimits in each variable, both sides are points at cubes, and cubes are dense. So it takes Gray products of objects of Θ to products of points.) And U(NK) = K, because p ∘ j = 1. ∎ So for a category J, with completion Ĵ, the object of Or that J presents is NĴ, and NJ → NĴ is a local equivalence by Corollary 4.1 (b). For J = Λ and its powers, Ĵ = J. For 𝔼 it is the point.
 
 > **Theorem 5.** Let J be a small category, and let 𝒱 in Or be presented by a fibrant Y.
 > 1. *(Exponential.)* The product functor − × J : Or → Or has a right adjoint 𝒱 ↦ 𝒱^{(J)}, and Y^{NJ} is fibrant and presents 𝒱^{(J)}.
@@ -175,7 +177,7 @@ All steps are natural in w and J, and maps out of all w detect limits in 𝒲. �
 
 *Proof.* Functor categories into a presentable one are presentable (HTT 5.5.3.6), colimits are computed at each j, and ⊗ preserves them in 𝒱. So the adjoint functor theorem gives the residuals. For the value at j, maps from X to the residual at j are maps of diagrams A ⊗ (X × J(j, –)) → C. By Theorem 7 these are the limit over Tw(j/J) of the spaces of maps A_k ⊗ X → C_{k′}. The last statement is Theorem 7 together with 𝒱(W_j, L_{j′})(w) = Map(w ⊗ W_j, L_{j′}), on the side on which 𝒱 is enriched. ∎
 
-For the end faces and projections of □ this gives what Lemmas 1.2 and 1.3 of `theorem-r-proof.md` say about limits, colimits, ⊗ and residuals. For an end face U and j in U, all of j/J lies in U. For a projection J × K → J with K = Λ or 𝔼 and A, C constant along K, the limit over Tw(j/J × k/K) is the limit over Tw(j/J), because k/K has an initial object and so Tw(k/K) has a contractible nerve.
+For the end faces and projections of □ this gives what Lemmas 1.2 and 1.3 of `theorem-r-proof.md` say about limits, colimits, ⊗ and residuals. For an end face U and j in U, a coordinate of U in a Λ direction is an end, and no arrow leaves it, so j/J stays in U there. In an 𝔼 direction, where U fixes e, j/J contains the whole of e/𝔼. That category has an initial object, so Tw(e/𝔼) has a contractible nerve, and diagrams on 𝔼 send every arrow to an equivalence. So in both cases the limit over Tw(j/J) is the limit over Tw(j/U). For a projection J × K → J with K = Λ or 𝔼 and A, C constant along K, the limit over Tw(j/J × k/K) is the limit over Tw(j/J), because k/K has an initial object and so Tw(k/K) has a contractible nerve.
 
 ## 7. What this does not cover
 

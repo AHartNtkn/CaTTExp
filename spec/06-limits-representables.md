@@ -113,7 +113,9 @@ which sends an arrow of X to its ends and its image in L. The signature is in sh
 
 By the rule for first structures, maps from Img(g) into a fully faithful X → L are the same as maps from G to X over L. But the rule does not say what the objects of Img(g) are. That is an assumption:
 
-> **(img).** If g₀ : G → Core(L) is monic, G → Core(Img(ι ∘ g₀)) is invertible.
+> **(img).** If g₀ : G → Core(L) is monic, Core(j) : Core(G) → Core(Img(ι ∘ g₀)) is invertible, for the map j : G → Img(ι ∘ g₀) of the signature.
+
+G is then a groupoid, since Core(L) is one, so G ≃ Core(G), and the assumption says that G → Core(Img(ι ∘ g₀)) is invertible. The form at Core(j) needs no proof that G is a groupoid to be stated.
 
 In words: *a full image has no objects besides the given ones.*
 

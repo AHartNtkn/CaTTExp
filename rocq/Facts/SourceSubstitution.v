@@ -17,20 +17,20 @@ Proof.
   now apply sub_tm_comp.
 Qed.
 
-Local Lemma wk_zero t : wk 0 t = t.
+Lemma wk_zero t : wk 0 t = t.
 Proof. rewrite wk_as_sub. now apply sub_tm_identity. Qed.
 
-Local Lemma wk_add a b t : wk a (wk b t) = wk (a + b) t.
+Lemma wk_add a b t : wk a (wk b t) = wk (a + b) t.
 Proof. unfold wk. apply ren_ren. intros i. lia. Qed.
 
-Local Lemma up_sub_shift n f i : up_sub n f (n + i) = wk n (f i).
+Lemma up_sub_shift n f i : up_sub n f (n + i) = wk n (f i).
 Proof.
   unfold up_sub.
   assert (above : (n + i <? n) = false) by (apply Nat.ltb_ge; lia).
   rewrite above. now replace (n + i - n) with i by lia.
 Qed.
 
-Local Lemma sub_wk_across a n f t :
+Lemma sub_wk_across a n f t :
   sub (up_sub (a + n) f) (wk a t) = wk a (sub (up_sub n f) t).
 Proof.
   rewrite (wk_as_sub a t), (wk_as_sub a (sub (up_sub n f) t)).
@@ -47,7 +47,7 @@ Proof.
       symmetry. apply wk_add.
 Qed.
 
-Local Lemma sub_wk_closed n f t :
+Lemma sub_wk_ambient n f t :
   sub (up_sub n f) (wk n t) = wk n (sub f t).
 Proof.
   pose proof (sub_wk_across n 0 f t) as across.
@@ -56,7 +56,7 @@ Proof.
   change (up_sub 0 f (0 + i) = f i). rewrite up_sub_shift. apply wk_zero.
 Qed.
 
-Local Lemma unwk_wk a t : unwk a (wk a t) = t.
+Lemma unwk_wk a t : unwk a (wk a t) = t.
 Proof.
   unfold unwk, wk. transitivity (wk 0 t); [|apply wk_zero].
   apply ren_ren. intros i. lia.
@@ -78,7 +78,7 @@ Proof.
   rewrite nth_overflow by lia. f_equal. lia.
 Qed.
 
-Local Lemma subst_instantiated_source f σ t :
+Lemma subst_instantiated_source f σ t :
   sub f (t[! σ]) = (sub (up_sub (length σ) f) t)[! sub_args f σ].
 Proof.
   rewrite (sub_tm_comp t (at_ σ) f (fun i => sub f (at_ σ i))) by reflexivity.
@@ -90,13 +90,13 @@ Proof.
     rewrite subst_args_cancel_wk. unfold at_. now rewrite nth_overflow.
 Qed.
 
-Local Lemma substituted_signature_entry_size f P : sg_size (sub_sg f P) = sg_size P.
+Lemma substituted_signature_entry_size f P : sg_size (sub_sg f P) = sg_size P.
 Proof. destruct P. apply total_tr, entry_size_tr. Qed.
 
-Local Lemma substituted_signature_mor_size f P : sg_mor (sub_sg f P) = sg_mor P.
+Lemma substituted_signature_mor_size f P : sg_mor (sub_sg f P) = sg_mor P.
 Proof. destruct P. apply total_tr, mor_size_tr. Qed.
 
-Local Lemma subst_source_body f n m t :
+Lemma subst_source_body f n m t :
   sub (up_sub (n + m) f) (sub (fun x => if x <? n then var (m + x) else var (x + m)) t) =
   sub (fun x => if x <? n then var (m + x) else var (x + m)) (sub (up_sub n f) t).
 Proof.
@@ -135,11 +135,11 @@ Proof.
     destruct P as [d es].
     cbn [sub tr_tm tr_tel tel_size sub_ty tr_ty dir_of entries sg_size sg_mor].
     cbn [map sg_size sg_mor entries]. fold sub sub_sg sub_args.
-    rewrite sub_wk_closed, subst_source_body.
+    rewrite sub_wk_ambient, subst_source_body.
     unfold sub_args. now rewrite map_app.
 Qed.
 
-Local Lemma substituted_signature_length f d es :
+Lemma substituted_signature_length f d es :
   length (entries (sub_sg f (Sg d es))) = length es.
 Proof.
   induction es as [|e es IH]; [reflexivity|].
@@ -147,14 +147,14 @@ Proof.
   now rewrite IH.
 Qed.
 
-Local Lemma skipn_substituted_signature f d k es :
+Lemma skipn_substituted_signature f d k es :
   skipn k (entries (sub_sg f (Sg d es))) = entries (sub_sg f (Sg d (skipn k es))).
 Proof.
   revert es. induction k as [|k IH]; intros [|e es]; try reflexivity.
   exact (IH es).
 Qed.
 
-Local Lemma firstn_substituted_signature_measure f d k es measure :
+Lemma firstn_substituted_signature_measure f d k es measure :
   (forall g e, measure (sub_entry g e) = measure e) ->
   total measure (firstn k (entries (sub_sg f (Sg d es)))) = total measure (firstn k es).
 Proof.
@@ -165,7 +165,7 @@ Proof.
   now rewrite stable, IH.
 Qed.
 
-Local Lemma total_split measure k es :
+Lemma total_split measure k es :
   total measure (firstn k es) + total measure (skipn k es) = total measure es.
 Proof.
   revert es. induction k as [|k IH]; intros [|e es]; try reflexivity.
@@ -186,7 +186,7 @@ Proof.
     cbn [total] in *. lia.
 Qed.
 
-Local Lemma source_component_in_bounds es t j :
+Lemma source_component_in_bounds es t j :
   source_comp_index es t = Some j -> j < total mor_size es.
 Proof.
   destruct t as [i| | | | | | | | |]; try discriminate.
@@ -199,7 +199,7 @@ Proof.
     intros same. injection same as <-. cbn [total mor_size] in width. lia.
 Qed.
 
-Local Lemma skipn_sub_args f n s : skipn n (sub_args f s) = sub_args f (skipn n s).
+Lemma skipn_sub_args f n s : skipn n (sub_args f s) = sub_args f (skipn n s).
 Proof. unfold sub_args. apply skipn_map. Qed.
 
 Theorem recorded_object_source_map_substitution self f d es σ τ h ones t m :
@@ -244,7 +244,7 @@ Proof.
   intros i inside. symmetry. now apply at_sub_args.
 Qed.
 
-Local Lemma subst_pull_part f E S_ X p u j :
+Lemma subst_pull_part f E S_ X p u j :
   sub f (gen (pull_sg E S_ X p u) j) =
   gen (pull_sg (sub f E) (sub f S_) (sub f X) (sub f p) (sub f u)) j.
 Proof.

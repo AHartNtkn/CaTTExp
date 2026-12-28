@@ -127,7 +127,7 @@ Proof.
   intro width. split; [apply scoped_variable_list|]; lia.
 Qed.
 
-Local Lemma numbered_prefix_bound {A} j first count (entries : list A) i v :
+Lemma numbered_prefix_bound {A} j first count (entries : list A) i v :
   In (i,v) (firstn j (combine (seq first count) entries)) -> i < first + j.
 Proof.
   revert first count entries. induction j as [|j IH]; intros first [|count] [|x xs];
@@ -161,7 +161,7 @@ Proof.
   now rewrite same in scoped.
 Qed.
 
-Local Lemma scoped_pair_levels n A :
+Lemma scoped_pair_levels n A :
   scoped_ty n A -> levels_scope n [A; A].
 Proof.
   intros scoped [|[|i]] B found.
@@ -199,7 +199,7 @@ Proof.
   apply generic_faces_levels.
 Qed.
 
-Local Lemma pair_levels_length {A B} (f : A -> B) xs :
+Lemma pair_levels_length {A B} (f : A -> B) xs :
   length (flat_map (fun i => [f i; f i]) xs) = 2 * length xs.
 Proof. induction xs; cbn [flat_map app length]; [reflexivity|lia]. Qed.
 

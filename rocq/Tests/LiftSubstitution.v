@@ -1,6 +1,6 @@
 (* An ambient source retains its recorded naturality prefix under substitution. *)
 From CaTTExp.Checker Require Import Check.
-From CaTTExp.Facts Require Import Equality RunSound.
+From CaTTExp.Facts Require Import Equality RunSound StructureSourceSubstitution.
 Import ListNotations.
 
 Local Definition Γlift := [maps [var 0] (var 0); star].
@@ -51,3 +51,12 @@ Example recorded_family_total_uses_naturality :
   source_map self_pull First [] [] [] [] [] (of_value w (Some 0)) =
   Some ([var 7], con (eMor (Sg First []) []) (maps [var 7] (var 7)) (id_ob (var 7)) []).
 Proof. vm_compute. reflexivity. Qed.
+
+(* A concrete nonidentity substitution into the kernel's self-pull witness. *)
+Example self_pull_first_substitution_at_top :
+  first_self_component_substitutes self_pull (at_ [id_ob top; top; top])
+    (var 2) (var 1) (var 0).
+Proof.
+  unfold first_self_component_substitutes.
+  apply eqtm_eq. vm_compute. reflexivity.
+Qed.

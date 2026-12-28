@@ -2854,6 +2854,73 @@ impl Checker {
         self.acs_sg_pub(SgK::ArrU(c1), [f, vec![c, k0, k1, ki, base]].concat())
     }
 
+    /// (unit) J over an arrunit U : ℓ ≡ d out of ℓ = [p, q, r] (`a2` =
+    /// p, q, r, d, d₀, d₁, dᵢ): an ≡ L ≡ R whose sides mention d only through
+    /// U's data. The family C(d…) := L(d…) ≡ R(d…) is read off L and R with
+    /// d's data named apart; its base at the lift (d := ℓ, where every arrunit
+    /// at ℓ meets its (unit-β)) is one GEN.
+    pub(crate) fn rt_jarr(&mut self, l: TmId, r: TmId, a2: &[TmId], extra: &[(&str, TmId)]) -> R<TmId> {
+        let bi = self.interval()?;
+        let (p, q, rr) = (a2[0], a2[1], a2[2]);
+        let orig = [a2[3], a2[4], a2[5], a2[6]];
+        let (ins, out, g, tp, tr) = self.arrow_parts(p, q, rr)?;
+        if g as usize != ins.len() { return Err("J: at the last slot only".into()); }
+        let u = self.st.tm(Tm::Sg(SgK::Car(0), bi, vec![]));
+        let mut ins2 = ins.clone();
+        ins2.push(u);
+        let cty = self.st.multi(ins2, out);
+        let f = vec![p, q, rr];
+        let lift = self.acs_sg_pub(SgK::ArrL, f.clone())?;
+        let kl0 = self.acs_sg_pub(SgK::ArrK0, f.clone())?;
+        let kl1 = self.acs_sg_pub(SgK::ArrK1, f.clone())?;
+        let kli = self.acs_sg_pub(SgK::ArrKi, f.clone())?;
+        let m0 = Marks::default();
+        let dv = self.st.fresh_var("d", cty, m0);
+        let d = self.st.var(dv);
+        let c0 = self.arrow_end(bi, d, g, 1)?;
+        let c1 = self.arrow_end(bi, d, g, 2)?;
+        let t0 = self.st.ty(Ty::Eqv(tp, c0, p));
+        let t1 = self.st.ty(Ty::Eqv(tp, c1, q));
+        let d0v = self.st.fresh_var("d0", t0, m0);
+        let d1v = self.st.fresh_var("d1", t1, m0);
+        let (d0, d1) = (self.st.var(d0v), self.st.var(d1v));
+        let (_, _, ti) = self.arrow_cells_ty(bi, d, g, p, q, rr, tp, tr, d0, d1)?;
+        let div = self.st.fresh_var("di", ti, m0);
+        let di = self.st.var(div);
+        let sub = |ck: &mut Checker, t: TmId, to: &[TmId]| -> TmId {
+            let mut memo: HashMap<(TmId, u32), TmId> = HashMap::new();
+            for (a, b) in orig.iter().zip(to.iter()) { for k in 0..8 { memo.insert((*a, k), *b); } }
+            ck.st.map_tm(t, 0, &mut |_, _, _| None, &mut memo)
+        };
+        let gv = [d, d0, d1, di];
+        let lv = sub(self, l, &gv);
+        let rv = sub(self, r, &gv);
+        let lt = self.infer(lv).map_err(|e| format!("J: L over d: {}", e))?;
+        let rt = self.infer(rv).map_err(|e| format!("J: R over d: {}", e))?;
+        if lt != rt { return Err(format!("J: L and R over d differ: {} vs {}", self.pp_ty(lt).chars().take(400).collect::<String>(), self.pp_ty(rt).chars().take(400).collect::<String>())); }
+        let body = self.st.ty(Ty::Eqv(lt, lv, rv));
+        let fam = self.st.close_ty(body, &[dv, d0v, d1v, div]);
+        // the base at the lift
+        let lb = sub(self, l, &[lift, kl0, kl1, kli]);
+        let rb = sub(self, r, &[lift, kl0, kl1, kli]);
+        let mut found: Vec<TmId> = vec![];
+        let mut st = vec![lb, rb];
+        let mut seen = std::collections::HashSet::new();
+        while let Some(t) = st.pop() {
+            if !seen.insert(t) { continue; }
+            match self.st.tmd(t).clone() {
+                Tm::Sg(SgK::ArrU(_), _, a) => { if a.len() > 3 && a[3] == lift && !found.contains(&t) { found.push(t); } st.extend(a); }
+                Tm::Sg(_, _, a) | Tm::Coh(_, a) | Tm::MM(_, a) => st.extend(a),
+                _ => {}
+            }
+        }
+        let names: Vec<String> = (0..found.len()).map(|i| format!("UB{}", i)).collect();
+        let mut atoms: Vec<(&str, TmId)> = extra.to_vec();
+        for (i, &t) in found.iter().enumerate() { let b = self.rt_akb(t)?; atoms.push((names[i].as_str(), b)); }
+        let base = self.rt_gen_auto(lb, rb, &atoms).map_err(|e| format!("[J base] {}", e))?;
+        self.acs_sg_pub(SgK::ArrU(fam), [f, orig.to_vec(), vec![base]].concat())
+    }
+
     /// Ak at the lift ≡ its base, by (unit-β) of Ak's family
     fn rt_akb(&mut self, ak: TmId) -> R<TmId> {
         let Tm::Sg(SgK::ArrU(c1), _, a) = self.st.tmd(ak).clone() else { return Err("Ak: not an arrunit".into()) };
@@ -3025,7 +3092,7 @@ impl Checker {
     /// F_kx's atoms: ℓ's data, U₁, U_θ, their Ak's and Ai's (and kx, W⃗, the
     /// interval's points)
     #[allow(clippy::type_complexity)]
-    fn rt_fkx_atoms(&mut self, a1: &[TmId], a2: &[TmId]) -> R<(Vec<(String, TmId)>, TmId, Vec<TmId>, Vec<TmId>)> {
+    pub(crate) fn rt_fkx_atoms(&mut self, a1: &[TmId], a2: &[TmId]) -> R<(Vec<(String, TmId)>, TmId, Vec<TmId>, Vec<TmId>)> {
         let bi = self.interval()?;
         let (p, q, r) = (a1[0], a1[1], a1[2]);
         let (c, c0, c1, ci) = (a1[3], a1[4], a1[5], a1[6]);

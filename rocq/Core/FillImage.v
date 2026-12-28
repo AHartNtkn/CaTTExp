@@ -1,12 +1,12 @@
 (* The image of a map with a section is everything: for a : G → H and s : H → G with s ; a ≡ 1, the map
-   Im(a) → H is invertible ([inv_c_ok], [inv_d_ok]), in the table of Core/Fill.v. The inverse is s ; η. One composite is
+   Im(a) → H is invertible ([inv_c_ok], [inv_d_ok]), in the kernel's table. The inverse is s ; η. One composite is
    s ; a ≡ 1. The other is a map Im(a) → Im(a) over H, so it is joined to 1 by the entry t of Im. *)
 From Stdlib Require Import Arith.PeanoNat Bool.Bool Lists.List.
-From CaTTExp Require Import Core.Syntax Core.Typing Core.Cells Core.Contract Core.Brep Core.Multimap Core.StructureNames Core.Structures Core.Kernel Core.Desc Core.FibData Core.Equations Core.LastLifts Core.Fill.
+From CaTTExp Require Import Core.Syntax Core.Typing Core.Cells Core.Contract Core.Brep Core.Multimap Core.StructureNames Core.Structures Core.Kernel Core.Desc Core.FibData Core.EquationCells Core.LastLifts Core.Fill.
 Import ListNotations.
 Local Abbreviation K := Fill.K. Local Abbreviation T := Fill.T.
 Local Notation Tm := (Tm K). Local Notation v := (@var K).
-Local Notation cell := (@rule fill_name). Local Notation st := (@structure fill_name).
+Local Notation cell := (@rule Empty_set). Local Notation st := (@structure Empty_set).
 Local Notation path := (path cell). Local Notation turn := (turn cell). Local Notation pre_ := (pre_ cell). Local Notation post_ := (post_ cell).
 Local Notation assoc := (assoc cell). Local Notation one_l := (one_l cell). Local Notation one_r := (one_r cell).
 Definition Dim : Ctx K := ctx [star; star; ob 0 1; ob 1 0; eqv (ob 1 1) (comp (v 1) (v 0) (v 3) (v 1) (v 2)) (unit_ star (v 1))].

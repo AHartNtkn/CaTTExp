@@ -9,7 +9,7 @@
    the value of f with h put in (the tree itself), the layout o₀, o₁, f, f′, c and the
    reading of each type. At every height k + 1: the pattern [patk k] (its column of cells
    c₀, c₀′, …, c_k and its type, whose ends are the whiskers of the height below; [pat] at
-   height 1, [pat2] at height 2) is read as the disk of dimension k + 2 with a type like
+   height 1, and [pat2] at height 2 on the lists of [patk_two]) is read as the disk of dimension k + 2 with a type like
    that of its top cell ([reading_patk], [reads_disk_every]), and [Kernel.accept] holds on
    it ([accept_every]), for every list, nonempty set of places that carry and gap g ≤ n.
    The reading of an inner whisker is [wtm_W]; the type at each height is read by
@@ -1402,7 +1402,7 @@ Proof.
     destruct C; [contradiction| |]; cbn [Generic.tree_side]; unfold Generic.word_case; rewrite r; apply orb_true_r.
 Qed.
 End Every.
-(* Height 1 is the pattern of PlanarWhiskerExamples.v; height 2 is its pat2 ([patk_two]) *)
+(* Height 1 is the pattern of PlanarWhiskerExamples.v; height 2 is its pat2 on the lists checked in [patk_two] *)
 Example patk_one cs g : patk cs g 0 = pat cs g.
 Proof. reflexivity. Qed.
 Theorem reads_disk_every cs g k : 1 <= length (car cs) -> g <= length cs ->

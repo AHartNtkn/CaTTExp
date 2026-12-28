@@ -1348,6 +1348,7 @@ impl Checker {
                                             self.rt_rtk(thp, th0, ap, a0, v3p, v30, va, bf, r_, t5, rt, tx)
                                         })();
                                         match r { Ok(x) => { let t = self.infer(x)?; eprintln!("RTK: ok ({})", self.pp_ty(t).len()); }, Err(e) => eprintln!("RTK: failed: {}", e.chars().take(2500).collect::<String>()) }
+                                        match self.abc_lkf_k(b, &sg1, &hm, g) { Ok(x) => { let t = self.infer(x)?; eprintln!("LKF′: ok ({})", self.pp_ty(t).len()); }, Err(e) => eprintln!("LKF′: failed: {}", e.chars().take(2500).collect::<String>()) }
                                     }
                                     Err(e) => eprintln!("TX: XRELL2 failed: {}", e.chars().take(1500).collect::<String>()),
                                 }
@@ -6367,4 +6368,104 @@ fn w0_of(ck: &mut Checker, v3: TmId) -> R<TmId> {
     let (_, _, r) = ck.eq_ends(v3)?;
     let Tm::Coh(_, a) = ck.st.tmd(r).clone() else { return Err("w0_of".into()) };
     Ok(a[a.len() - 3])
+}
+
+impl Checker {
+    /// βB′(h⃗) := (W_h ◃ ABSK_h) ; (v3_h⁻¹ ; βB(h⃗)) : W_h ; |K_h⁻¹| ≡ |e_y(h⃗)| ; σ_g
+    pub(crate) fn abc_bbk(&mut self, bb: TmId, th: TmId) -> R<TmId> {
+        let (_, bl, _) = self.eq_ends(bb)?;
+        let Tm::Coh(_, la) = self.st.tmd(bl).clone() else { return Err("βB′: lhs".into()) };
+        let (wl, asl, xl) = (la[la.len() - 5], la[la.len() - 3], la[la.len() - 1]);
+        let Tm::Coh(_, xa) = self.st.tmd(xl).clone() else { return Err("βB′: X".into()) };
+        let Tm::Coh(_, aa) = self.st.tmd(xa[xa.len() - 3]).clone() else { return Err("βB′: |e_x|".into()) };
+        let ex = *aa.last().unwrap();
+        let absk = self.abc_absk(ex, th)?;
+        let v3 = self.ac_v3(wl, asl, xl)?;
+        let v3s = self.mf_esym(v3)?;
+        let w = self.evcr_at(wl, absk)?;
+        let x = self.mf_etr(v3s, bb)?;
+        self.mf_etr(w, x)
+    }
+
+    /// the pieces of LKF′'s family at h⃗: (SY′(h⃗), RW′(h⃗)), RW′ a GEN over U(h⃗),
+    /// J_y(h⃗) and XRELJ(h⃗)
+    pub(crate) fn abc_sidek(&mut self, b: BrepId, sg: &[TmId], h: &[TmId], g: usize, key: Option<&str>) -> R<(TmId, TmId)> {
+        let (ix, iy, th) = self.ac_arrow_ends(b, g)?;
+        let ups = self.sig_upsilon(b)?;
+        let n = ups.len();
+        let lifts: Vec<TmId> = (0..n).map(|q| self.st.tm(Tm::Sg(SgK::Lift(q as u32), b, sg.to_vec()))).collect();
+        let bb = self.ac_beta_arrow_at(b, sg, h, g)?;
+        let bbk = self.abc_bbk(bb, th)?;
+        let sy = self.abc_solve(bbk)?;
+        let (_, _, lhs) = self.eq_ends(sy)?;
+        let bbl = self.ac_beta_arrow(b, sg, g)?;
+        let bblk = self.abc_bbk(bbl, th)?;
+        let syl = self.abc_solve(bblk)?;
+        let (_, _, rhs) = self.eq_ends(syl)?;
+        let c0 = self.ac_c0(b, sg)?;
+        let rl = self.refl_any(lifts[0])?;
+        let mut ua = sg.to_vec();
+        ua.extend(h.iter().copied());
+        ua.push(rl);
+        let u = self.st.tm(Tm::Sg(SgK::Unit(c0), b, ua));
+        self.infer(u)?;
+        let jv = |ck: &mut Checker, v: usize| -> R<TmId> {
+            let (cj, base) = ck.ac_lk_fam(b, sg, v)?;
+            let mut a = sg.to_vec();
+            a.extend(h.iter().copied());
+            a.push(base);
+            let t = ck.st.tm(Tm::Sg(SgK::Unit(cj), b, a));
+            ck.infer(t)?;
+            Ok(t)
+        };
+        let jx = jv(self, ix)?;
+        let jy = jv(self, iy)?;
+        let xrj = self.rt_xrelj(jx, th).map_err(|x| format!("[XRELJ] {}", x))?;
+        let (_, kh, _) = self.eq_ends(xrj)?;
+        let (_, jyl, eh) = self.eq_ends(jy)?;
+        let (_, eyl) = self.etr_parts(jyl)?;
+        let (_, jxl, _) = self.eq_ends(jx)?;
+        let (_, exl) = self.etr_parts(jxl)?;
+        let kl = self.rt_kform(exl, th)?;
+        let (_, cxx, _) = self.eq_ends(kl)?;
+        let ugt = self.infer(ups[g])?;
+        let (_, _, gg) = self.arr_parts(ugt, "LKF′")?;
+        let lt = self.infer(lifts[0])?;
+        let (wins, tt) = self.io(lt)?;
+        let bt = { let t = self.infer(ups[iy])?; let (_, _, x) = self.arr_parts(t, "LKF′")?; x };
+        let wn: Vec<String> = (0..wins.len()).map(|i| format!("W{}", i)).collect();
+        let mut atoms: Vec<(&str, TmId)> = wins.iter().enumerate().map(|(i, w)| (wn[i].as_str(), *w)).collect();
+        atoms.extend([("T", tt), ("l1", lifts[0]), ("%h0", h[0]), ("U", u), ("B", bt), ("uy", ups[iy]), ("!G", gg), ("ug", ups[g]), ("cy", sg[iy]), ("!eyL", eyl), ("!CX", cxx), ("!KL", kl), ("!eh", eh), ("!Jy", jy), ("!Kh", kh), ("!XRJ", xrj)]);
+        let rw = self.rt_gen_k(key, lhs, rhs, &atoms).map_err(|x| format!("[RW′] {}", x))?;
+        Ok((sy, rw))
+    }
+
+    /// LKF′ : SY′(lifts) ; RW′(lifts) ≡ SY′(h⃗) ; RW′(h⃗) at the given h⃗, by (unit)
+    pub(crate) fn abc_lkf_k(&mut self, b: BrepId, sg: &[TmId], hm: &[TmId], g: usize) -> R<TmId> {
+        let ups = self.sig_upsilon(b)?;
+        let n = ups.len();
+        let lifts: Vec<TmId> = (0..n).map(|q| self.st.tm(Tm::Sg(SgK::Lift(q as u32), b, sg.to_vec()))).collect();
+        let mut hv: Vec<VarId> = vec![];
+        let mut ht: Vec<TmId> = vec![];
+        for i in 0..n {
+            let ty = self.sig_mor_ty(b, sg, &ups, &ht, i)?;
+            let v = self.st.fresh_var(&format!("h{}", i), ty, Marks::default());
+            hv.push(v);
+            ht.push(self.st.var(v));
+        }
+        let (s1, r1) = self.abc_sidek(b, sg, &ht, g, Some("rw_k")).map_err(|x| format!("[LKF′ family] {}", x))?;
+        let r = self.mf_etr(s1, r1)?;
+        let (s0, r0) = self.abc_sidek(b, sg, &lifts, g, Some("rw_k")).map_err(|x| format!("[LKF′ at the lifts] {}", x))?;
+        let l0 = self.mf_etr(s0, r0)?;
+        let t = self.infer(l0)?;
+        let body = self.st.ty(Ty::Eqv(t, l0, r));
+        let cg = self.st.close_ty(body, &hv);
+        let base = self.refl_any(l0)?;
+        let mut a = sg.to_vec();
+        a.extend_from_slice(hm);
+        a.push(base);
+        let raw = self.st.tm(Tm::Sg(SgK::Unit(cg), b, a));
+        self.infer(raw).map_err(|x| format!("[LKF′ (con) at (lift)] {}", x))?;
+        Ok(raw)
+    }
 }

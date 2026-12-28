@@ -1444,9 +1444,13 @@ impl Checker {
         if let Some(k) = key {
             if let Some(&h) = self.cone_heads.get(&format!("rt_genk_{}", k)) {
                 // reuse the general head when it matches; otherwise build afresh
-                if let Ok(res) = self.rt_inst(h, atoms) {
-                    let (_, l2, r2) = self.eq_ends(res)?;
-                    if l2 == l && r2 == r { return Ok(res); }
+                match self.rt_inst(h, atoms) {
+                    Ok(res) => {
+                        let (_, l2, r2) = self.eq_ends(res)?;
+                        if l2 == l && r2 == r { return Ok(res); }
+                        if std::env::var("KGEN_DEBUG").is_ok() { eprintln!("GEN reuse {}: ends differ {} {}", k, l2 == l, r2 == r); }
+                    }
+                    Err(e) => if std::env::var("KGEN_DEBUG").is_ok() { eprintln!("GEN reuse {}: {}", k, e.chars().take(600).collect::<String>()); }
                 }
                 return self.rt_gen_k(None, l, r, atoms);
             }
@@ -1529,12 +1533,15 @@ impl Checker {
         let mut seed: HashMap<(TmId, u32), TmId> = HashMap::new();
         let mut avs: Vec<VarId> = vec![];
         let mut sub: HashMap<VarId, TmId> = HashMap::new();
+        let mut vname: HashMap<VarId, String> = HashMap::new();
         for &(nm, a) in atoms {
             // an atom equal to an earlier one is the same variable
             if seed.contains_key(&(a, 0)) { continue; }
             // an original variable keeps its name (it may occur inside a
             // signature, where nothing is renamed); it only takes its place
-            if let Tm::Var(v) = self.st.tmd(a).clone() { avs.push(v); continue; }
+            // ('%': rename it anyway; the caller vouches that it occurs only
+            // inside other atoms and in the statement)
+            if let Tm::Var(v) = self.st.tmd(a).clone() { if !nm.starts_with('%') { avs.push(v); vname.insert(v, nm.to_string()); continue; } }
             let at = self.infer(a).map_err(|e| format!("GEN: atom {}: {}", nm, e))?;
             let mut memo = seed.clone();
             let atab = self.st.map_ty(at, 0, &mut |_, _, _| None, &mut memo);
@@ -1595,7 +1602,7 @@ impl Checker {
         let skey = format!("rt_gen_{}_{}", c, lty);
         let hd = if let Some(&h) = self.cone_heads.get(&skey) { h } else {
             let h = self.mk_head(es, lty, &skey);
-            let names: Vec<String> = all.iter().map(|&v| self.st.vars[v as usize].name.clone()).collect();
+            let names: Vec<String> = all.iter().map(|&v| vname.get(&v).cloned().unwrap_or_else(|| self.st.vars[v as usize].name.clone())).collect();
             self.check_head(h).map_err(|e| format!("GEN head over {:?}: {}", names, e))?;
             self.head_entry_names.entry(h).or_default().push(names);
             self.cone_heads.insert(skey.clone(), h);
@@ -1994,5 +2001,42 @@ impl Checker {
             ck.eqv_of(l, rr)
         })?;
         self.rt_inst(hd, &[("ThP", thp), ("Th0", th0), ("AP", ap), ("A0", a0), ("v3P", v3p), ("v30", v30), ("va", va), ("BF", bf), ("r", r), ("t5", t5), ("RT", rt), ("TX", tx)])
+    }
+
+    /// K(e) := (e ▹ θ)⁻¹ ; as(k, p, θ) for e : k ; p ≡ c (as ABSK builds it)
+    pub(crate) fn rt_kform(&mut self, e: TmId, th: TmId) -> R<TmId> {
+        let (_, kux, _) = self.eq_ends(e)?;
+        let Tm::Coh(_, ka) = self.st.tmd(kux).clone() else { return Err("K-form".into()) };
+        let (k, ux) = (ka[ka.len() - 3], ka[ka.len() - 1]);
+        let w = self.mf_wr(e, th)?;
+        let w = self.esym1(w)?;
+        let a = self.mf_as(k, ux, th)?;
+        self.etr_any(w, a)
+    }
+
+    /// XRELJ : K(ek) ≡ K(ej) ; (U ▹ (p ; θ)) from J : (U ▹ p)⁻¹ ; ej ≡ ek (θ-only GEN)
+    pub(crate) fn rt_xrelj(&mut self, j: TmId, th: TmId) -> R<TmId> {
+        let (_, jl, ek) = self.eq_ends(j)?;
+        let (ups, ej) = self.etr_parts(jl)?;
+        let up = self.esym_arg_pub(ups)?;
+        let uu = self.cone_apl_arg(up)?;
+        let Tm::Coh(_, ua) = self.st.tmd(up).clone() else { return Err("XRELJ: apl".into()) };
+        let p = *ua.last().unwrap();
+        let (lt, ss, k0) = self.eq_ends(uu)?;
+        let (wins, ll) = self.io(lt)?;
+        let pt = self.infer(p)?;
+        let (_, _, pa_) = self.arr_parts(pt, "XRELJ")?;
+        let tht = self.infer(th)?;
+        let (_, _, tb) = self.arr_parts(tht, "XRELJ")?;
+        let (_, _, c) = self.eq_ends(ej)?;
+        let kj = self.rt_kform(ej, th)?;
+        let kk = self.rt_kform(ek, th)?;
+        let g = self.comp(p, th)?;
+        let ug = self.mf_wr(uu, g)?;
+        let rhs = self.mf_etr(kj, ug)?;
+        let wn: Vec<String> = (0..wins.len()).map(|i| format!("W{}", i)).collect();
+        let mut atoms: Vec<(&str, TmId)> = wins.iter().enumerate().map(|(i, w)| (wn[i].as_str(), *w)).collect();
+        atoms.extend([("L", ll), ("S", ss), ("%k0", k0), ("U", uu), ("A", pa_), ("p", p), ("c", c), ("!ej", ej), ("!ek", ek), ("!J", j), ("B", tb), ("th", th)]);
+        self.rt_gen_k(Some("xrelj"), kk, rhs, &atoms)
     }
 }

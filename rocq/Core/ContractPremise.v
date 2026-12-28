@@ -62,12 +62,12 @@ Theorem pasting_ok (G : Ctx K) : pure_ctx G = true -> is_pasting G = true -> ok_
 Proof.
   intros pu ps. unfold is_pasting in ps. apply PastingCheck.check_pasting_sound in ps; [|intros []].
   assert (d : deep_ctx G = true) by (apply simple_ctx_deep; [exact pu|destruct ps as [G' x h]; now apply dangling_simple in h]).
-  rewrite <- (proj1 (proj2 (proj2 up_plain)) G d). destruct sides as [s1 [s2 s3]]. apply (up_ok_ctx T s1 s2 s3). apply DerivedWithBase.pasting_wf; [intros []|intros []|exact ps].
+  rewrite <- (proj1 (proj2 (proj2 up_plain)) G d). destruct sides as [s1 [s2 s3]]. apply (up_ok_ctx T s1 s3). apply DerivedWithBase.pasting_wf; [intros []|intros []|exact ps].
 Qed.
 
 Corollary globular_premise A G0 A0 keep r : coh_rows cell same plain_name (index D A G0 A0 keep) = Some r -> inhabited (ok_all K T (premises r)).
 Proof.
   intros found. rewrite (premise_iff _ _ _ _ _ _ _ found). destruct (accepted_full cell T D _ _ _ _ _ _ _ found) as (_ & _ & _ & _ & _ & ac).
-  constructor. unfold globular_accept in ac. rewrite !andb_true_iff in ac. now apply pasting_ok.
+  constructor. rewrite globular_spec in ac. rewrite !andb_true_iff in ac. now apply pasting_ok.
 Qed.
 End Premise.

@@ -228,12 +228,12 @@ Lemma generic_ok (D : Old.Ctx Empty_set) (A : Old.Ty Empty_set) (t u : Old.Tm Em
   ok_sub G s (lift_ctx D) -> ok_tm G (coh (lift_ctx D) (lift_ty (Old.arr A t u)) s) (subst_ty (lift_ty (Old.arr A t u)) s).
 Proof.
   intros pD dA sided ds. change (lift_ty (K := K) (Old.arr A t u)) with (arr (lift_ty (K := K) A) (lift_tm t) (lift_tm u)). assert (wD : TypingWith.wf_ctx CaTTExp.Pure.pure gray D) by now apply pure_pasting.
-  pose proof (carry_ctx T T_pasting T_coherence T_operation D wD) as cD.
-  apply (ok_coh K T); [| | | |exact cD|exact (carry_ty T T_pasting T_coherence T_operation D _ dA cD)|exact ds].
+  pose proof (carry_ctx T T_pasting T_operation D wD) as cD.
+  apply (ok_coh K T); [| | | |exact cD|exact (carry_ty T T_pasting T_operation D _ dA cD)|exact ds].
   - rewrite T_pasting. unfold is_pasting. rewrite (proj1 (proj2 (proj2 plain_lift))). exact (PastingCheck.check_pasting_complete Side.no_name D pD).
   - apply lift_pure_ctx.
   - exact (proj1 (proj1 lift_pure (Old.arr A t u))).
-  - rewrite T_coherence, T_operation. unfold gray_coherence, gray_operation.
+  - rewrite T_operation. unfold gray_operation.
     rewrite (proj1 (proj2 (proj2 plain_lift))), (proj1 plain_lift), !(proj1 (proj2 plain_lift)). exact sided.
 Qed.
 

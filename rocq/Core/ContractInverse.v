@@ -64,7 +64,7 @@ Proof.
   intros ps pc deep sd wD dA args. pose proof (proj1 (pdeep_mixed cell same) A deep) as m.
   pose proof (contraction_pure cell all D pc) as c. rewrite (coh_pasting cell _ _ _ _ _ _ c ps), (proj1 (subst_ids (len D))).
   pose proof (plain_row cell same name_refl globular_accept _ A _ _ _ (full_pasting cell _ _ _ _ c ps)) as row. rewrite (proj1 (subst_ids (len D))) in row.
-  unfold globular_accept in row. rewrite (pure_mixed_ctx D pc), pc, ps, sd, m in row.
+  rewrite globular_spec in row. rewrite (pure_mixed_ctx D pc), pc, ps, sd, m in row.
   eapply (by_row T).
   - apply rows; [exact row|]. cbn [deep_index index]. now rewrite (proj2 (proj2 (pdeep_deep cell same)) D (deep_ok_ctx T D wD pc)), deep.
   - exact dA.
@@ -80,7 +80,7 @@ Theorem pure_eqv_ok D B u v G s : is_pasting D = true -> pure_ctx D = true -> pu
 Proof.
   intros ps pc pt dc dt case wD dA args. apply clean_ok; auto; [exact (proj1 (pdeep_deep cell same) (arr B u v) dt)|].
   pose proof (deep_last _ dt) as lB. cbn [deep_ty] in dt. apply andb_true_iff in dt as [d1 dt]. apply andb_true_iff in dt as [d2 d3]. destruct (read_plain (K := K)) as [ty [tm [cx _]]].
-  unfold side. change (last_gaps (eqv B u v)) with (last_gaps (arr B u v)). rewrite lB. cbn [andb]. unfold side_cells. destruct B; [discriminate case|..]; rewrite ?(cx D dc), (ty _ d1), (tm _ d2), (tm _ d3); exact case.
+  unfold side. change (last_gaps (eqv B u v)) with (last_gaps (arr B u v)). rewrite lB. cbn [andb]. unfold side_cells. rewrite ?(cx D dc), (ty _ d1), (tm _ d2), (tm _ d3); exact case.
 Qed.
 
 Section Arrow.
@@ -132,7 +132,7 @@ Proof.
   destruct (Side.unit_shape A below) as [ps op].
   assert (condition : side (disk A) (arr H (var n) (var n)) = true).
   { unfold side. cbn [last_gaps]. rewrite last_generic, (all_last A below). cbn [andb]. unfold side_cells. destruct (read_plain (K := K)) as [ty [_ [cx _]]]. rewrite (cx _ dD), (ty _ dt). exact op. }
-  unfold globular_accept. rewrite mD, mB, (pure_mixed_ctx _ pD), pD, condition. unfold disk at 1. rewrite ps. reflexivity.
+  rewrite globular_spec. rewrite mD, mB, (pure_mixed_ctx _ pD), pD, condition. unfold disk at 1. rewrite ps. reflexivity.
 Qed.
 Lemma arrow_given : ok_all K T (given {| premises := [is_sub (disk A) (start cell (disk A) H (var n)) D]; arity := D; result := B |}).
 Proof. apply ok_and; [exact (ok_is_ty K T _ _ wD dB)|]. apply ok_and; [exact (ok_is_sub K T _ _ _ wdisk into_disk)|constructor]. Qed.

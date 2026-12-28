@@ -101,7 +101,7 @@ Qed.
 (* What is left after the contraction stays accepted. *)
 Lemma accepted G A : deep_ctx G = true -> good_ty cell T A -> globular_accept G A = true -> globular_accept (dual_ctx G) (subst_ty (D_ty A) (turned G)) = true.
 Proof.
-  intros dG gA h. unfold globular_accept in *. apply andb_true_iff in h as [_ h]. apply andb_true_iff in h as [ps h]. pose proof (pasting_of G dG ps) as p.
+  intros dG gA h. rewrite globular_spec in h |- *. apply andb_true_iff in h as [_ h]. apply andb_true_iff in h as [ps h]. pose proof (pasting_of G dG ps) as p.
   rewrite !andb_true_iff. split; [apply up_pure|]. split.
   { unfold is_pasting, dual_ctx. rewrite (proj1 (proj2 (proj2 plain_up))). apply PastingCheck.check_pasting_complete, PasteDual.pcd_pasting. }
   assert (lA' : last_gaps A = true) by (unfold side in h; apply andb_true_iff in h as [l _]; exact l).
@@ -110,7 +110,7 @@ Proof.
   destruct A as [|B t u [|g]|B t u]; try discriminate; try (cbn in lA; discriminate).
   - rewrite step_arr in *. destruct (back (dim B)); cbn [subst_ty read_ty] in *; rewrite <- h; now apply GrayDualRaw.gray_side_raw.
   - destruct B as [|C a b [|g]|C a b]; try (cbn in lA; discriminate).
-    + cbn. unfold dual_ctx. now rewrite up_len, (PasteDual.pcd_len _ p), plain_len.
+    + rewrite !step_eqv in *. destruct (back (dim (@star K))); cbn [subst_ty read_ty] in *; rewrite <- h; now apply GrayDualRaw.gray_coherence_raw.
     + rewrite !step_eqv, ?step_arr in *. destruct (back (dim (arr C a b))), (back (dim C)); cbn [subst_ty read_ty] in *; rewrite <- h; now apply GrayDualRaw.gray_coherence_raw.
     + rewrite !step_eqv in *. destruct (back (dim (eqv C a b))), (back (dim C)); cbn [subst_ty read_ty] in *; rewrite <- h; now apply GrayDualRaw.gray_coherence_raw.
 Qed.
@@ -153,14 +153,14 @@ Qed.
 
 (* The renaming from the dual pasting context *)
 Lemma dual_ctx_ok G : inhabited (Pasting.pasting (plain_ctx G)) -> ok_ctx (dual_ctx G).
-Proof. intros p. destruct sides as [s1 [s2 s3]]. unfold dual_ctx. apply (up_ok_ctx T s1 s2 s3). apply DerivedWithBase.pasting_wf; [intros []|intros []|]. apply PasteDual.pcd_pasting. Qed.
+Proof. intros p. destruct sides as [s1 [s2 s3]]. unfold dual_ctx. apply (up_ok_ctx T s1 s3). apply DerivedWithBase.pasting_wf; [intros []|intros []|]. apply PasteDual.pcd_pasting. Qed.
 Lemma turned_ok G : is_pasting G = true -> ok_ctx G -> pure_ctx G = true -> ok_ctx (D_ctx G) -> ok_sub (dual_ctx G) (turned G) (D_ctx G).
 Proof.
   intros ps wG pu wD. pose proof (deep_ok_ctx T G wG pu) as dG. destruct sides as [s1 [s2 s3]]. pose proof (pasting_of G dG ps) as p. pose proof (proj1 (proj2 (proj2 (dual_deep (dual_image cell T name_of terms)))) G dG) as e. change (map_ctx (dual_map (dual_image cell T name_of terms)) G) with (D_ctx G) in e.
-  assert (pG : pure_ctx (D_ctx G) = true) by (rewrite e; apply up_pure). pose proof (plain_ok_ctx T s1 s2 s3 _ wD pG) as w. rewrite e, (proj1 (proj2 (proj2 plain_up))) in w.
-  rewrite e, turned_up. unfold dual_ctx. apply (up_ok_sub T s1 s2 s3); [|now apply dual_ctx_ok].
+  assert (pG : pure_ctx (D_ctx G) = true) by (rewrite e; apply up_pure). pose proof (plain_ok_ctx T s1 s3 _ wD pG) as w. rewrite e, (proj1 (proj2 (proj2 plain_up))) in w.
+  rewrite e, turned_up. unfold dual_ctx. apply (up_ok_sub T s1 s3); [|now apply dual_ctx_ok].
   assert (pg : Pasting.pasting (plain_ctx G)) by (apply PastingCheck.check_pasting_sound in ps; [exact ps|intros []]).
-  apply PasteDual.pasting_turn; [intros []|intros []|exact pg|apply (plain_ok_ctx T s1 s2 s3 _ wG pu)|exact w].
+  apply PasteDual.pasting_turn; [intros []|intros []|exact pg|apply (plain_ok_ctx T s1 s3 _ wG pu)|exact w].
 Qed.
 
 
@@ -180,7 +180,7 @@ Proof.
   assert (back_ : incl xs ys) by (apply NoDup_length_incl; [exact nd|lia|exact inc]).
   destruct (turned_order G0 ys xs p ndx l2 inc) as [ro [lx' [inc' [nd' whole]]]]. cbn zeta in ro. set (xs' := map (fun j => nth (pcq (plain_ctx G0) j) xs 0) (seq 0 (length xs))) in *.
   exists (compose k (reordering l keep)). subst r. do 3 (split; [reflexivity|]).
-  assert (acc : globular_accept (dual_ctx G0) (subst_ty (D_ty A0) (turned G0)) = true) by (apply accepted; [exact d0|exact goodA0|]; unfold globular_accept; now rewrite a1, a2, a3).
+  assert (acc : globular_accept (dual_ctx G0) (subst_ty (D_ty A0) (turned G0)) = true) by (apply accepted; [exact d0|exact goodA0|]; rewrite globular_spec; now rewrite a1, a2, a3).
   pose proof (ctx_scope K T _ wD) as iD. pose proof (ctx_scope K T _ wD') as iD'. destruct (contraction_scope cell D iD _ G k l c) as [Lk sk].
   assert (Ll : sub_len l = length ys) by (now rewrite el, arguments_length, length_map).
   assert (Lr : forall s, sub_len (reordering l s) = sub_len l) by (intros s; unfold reordering; now rewrite arguments_length, length_map, el, vars_arguments, arguments_length, length_map).
@@ -209,7 +209,7 @@ Proof.
   assert (inx' : incl xs' ys) by (intros z hz; apply back_; refine (NoDup_length_incl ndx _ inc' z hz); lia).
   assert (full : full_contraction cell (D_ctx D) = Some (dual_ctx G0, compose (D_sub k) (reordering l (arguments (map var xs'))), arguments (map var xs'))).
   { pose proof (arranged_found cell (D_ctx D) iD' (D_ctx G) (D_sub k) l ys xs' (contraction_dual _ _ _ _ _ (low_ctx_at _ D lD) c (kfine _ _ _ c)) el nd' inx' ltac:(lia)) as h. cbv zeta in h. rewrite laid in h.
-    unfold globular_accept in acc. rewrite !andb_true_iff in acc. now apply h. }
+    rewrite globular_spec in acc. rewrite !andb_true_iff in acc. now apply h. }
   assert (same_k : compose (D_sub (compose k (reordering l keep))) (turned G0) = compose (D_sub k) (reordering l (arguments (map var xs')))).
   { rewrite map_compose, fixed_, <- whole'. apply assoc. rewrite Lr. apply vars_below. apply Forall_forall. intros z hz. apply (proj2 dual_vars) in hz. apply (proj2 (proj2 vars_below)) in sk. rewrite Forall_forall in sk. now apply sk. }
   assert (h3 : subst_ty (D_ty A) (compose (D_sub k) (reordering l (arguments (map var xs')))) = subst_ty (D_ty A0) (turned G0)).

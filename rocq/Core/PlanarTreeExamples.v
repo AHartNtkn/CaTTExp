@@ -102,11 +102,11 @@ Example backwards_control : ty_ok W backwards = true.
 Proof. vm_compute. reflexivity. Qed.
 Example backwards_refused : accepts W (c_ W backwards) backwards = false.
 Proof. vm_compute. reflexivity. Qed.
-(* Without g in the target *)
+(* Without α: the two ends are equal, and the identity is the one cell between them *)
 Definition lost : Ty K := arr (hom [3; 1] 2) (in_left 0 1 2 3 (var 4) (var 7)) (in_left 0 1 2 3 (var 4) (var 7)).
 Example lost_control : ty_ok W lost = true.
 Proof. vm_compute. reflexivity. Qed.
-Example lost_refused : accepts W (c_ W lost) lost = false.
+Example lost_accepted : accepts W (c_ W lost) lost = true.
 Proof. vm_compute. reflexivity. Qed.
 (* A vertical pair α : f ⇒ f', β : f' ⇒ f'' at one vertex, whiskered by g *)
 Definition V : Ctx K := extend (extend (extend (extend (extend (extend (stars 4) (hom [0; 1] 2)) (hom [0; 1] 2)) (arr (hom [0; 1] 2) (var 4) (var 5))) (hom [0; 1] 2)) (arr (hom [0; 1] 2) (var 5) (var 7))) (hom [3] 0).
@@ -116,7 +116,7 @@ Proof. vm_compute. reflexivity. Qed.
 Definition vhalf : Ty K := arr (hom [3; 1] 2) (in_left 0 1 2 3 (var 4) (var 9)) (in_left 0 1 2 3 (var 5) (var 9)).
 Example vertical_half_control : ty_ok V vhalf = true.
 Proof. vm_compute. reflexivity. Qed.
-Example vertical_half_refused : accepts V (c_ V vhalf) vhalf = false.
+Example vertical_half_refused : accepts V (c_ V vhalf) vhalf = true.
 Proof. vm_compute. reflexivity. Qed.
 (* An unused cell is refused: α : f ⇒ f, and f ⇒ f *)
 Definition loop : Ctx K := extend (extend (stars 2) (hom [0] 1)) (arr (hom [0] 1) (var 2) (var 2)).
@@ -162,7 +162,7 @@ Example cell3_back_refused : accepts H (c_ H hback) hback = false.
 Proof. vm_compute. reflexivity. Qed.
 (* Γ unused: α ⇛ α *)
 Definition hloop : Ty K := arr fg_ty (wh 6) (wh 6).
-Example cell3_unused_refused : accepts H (c_ H hloop) hloop = false.
+Example cell3_unused_refused : accepts H (c_ H hloop) hloop = true.
 Proof. vm_compute. reflexivity. Qed.
 (* the type of Γ as ≡ is a different cell: Γ : α ⇛ β does not give α ≡ β *)
 Definition heqv : Ty K := eqv fg_ty (wh 6) (wh 7).

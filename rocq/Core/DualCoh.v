@@ -68,7 +68,7 @@ Proof.
       * rewrite T_pasting. unfold is_pasting. rewrite (proj1 (proj2 (proj2 plain_up))). now apply PastingCheck.check_pasting_complete.
       * apply up_pure.
       * exact (proj1 up_pure (Old.arr A t u)).
-      * rewrite T_coherence, T_operation. unfold gray_coherence, gray_operation. destruct plain_up as [a [b [c _]]]. rewrite c, a, !b. exact side.
+      * rewrite T_operation. unfold gray_operation. destruct plain_up as [a [b [c _]]]. rewrite c, a, !b. exact side.
       * exact wd'.
       * exact (up_ok_ty _ _ ty wd').
       * auto.
@@ -108,7 +108,7 @@ Proof.
       * rewrite T_pasting in ps. unfold is_pasting in ps. apply PastingCheck.check_pasting_sound in ps; [exact ps|intros []].
       * exact wd'.
       * exact (plain_ok_ty _ _ ty pt wd').
-      * rewrite T_coherence, T_operation in side. exact side.
+      * rewrite T_operation in side. exact side.
       * exact (plain_ok_sub _ _ _ args p pc wf).
   - destruct d as [G|G s D t A a b]; [now constructor|]. intros p q wf. cbn in p, q. apply andb_true_iff in p as [p1 p2]. apply andb_true_iff in q as [q1 q2].
     cbn. constructor; auto. rewrite <- plain_subst by exact q2. auto.
@@ -175,10 +175,10 @@ Proof.
   assert (here : ok_tm K S D (coh D (arr A t u) (ids (len D))) (arr A t u)).
   { rewrite <- (proj1 (subst_ids (len D)) (arr A t u)) at 2. apply ok_coh; auto. now apply ids_into. }
   assert (pure_ids : forall n, pure_sub (K := K) (ids n) = true) by (induction n; cbn; auto; now rewrite IHn).
-  pose proof (plain_ok_tm S s1 s2 s3 _ _ _ here (pure_ids _) (plain_ok_ctx S s1 s2 s3 _ wd pc)) as plain.
+  pose proof (plain_ok_tm S s1 s3 _ _ _ here (pure_ids _) (plain_ok_ctx S s1 s3 _ wd pc)) as plain.
   apply GrayDual.pure_gray_dual in plain. destruct dual_deep as [tys_ [_ [ctxs _]]].
   assert (back : ok_tm L T (map_ctx m D) (up_tm (dtm (plain_tm (coh D (arr A t u) (ids (len D)))))) (map_ty m (arr A t u))).
-  { rewrite (ctxs D dc), (tys_ _ dt) in *. exact (up_ok_tm (K := L) T t1 t2 t3 _ _ _ plain wd'). }
+  { rewrite (ctxs D dc), (tys_ _ dt) in *. exact (up_ok_tm (K := L) T t1 t3 _ _ _ plain wd'). }
   pose proof (tm_subst L T _ _ _ args (ctx_scope L T _ wd') _ _ back) as moved.
   match type of moved with ok_tm _ _ _ ?x _ => replace (coh_image m D (arr A t u) (map_ctx m D) (map_ty m (arr A t u)) s) with x; [exact moved|] end.
   cbn [plain_tm Duality.dual_tm up_tm subst_tm coh_image dual_map]. unfold coh_dual. f_equal.

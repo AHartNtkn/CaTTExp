@@ -77,11 +77,12 @@ Proof. vm_compute. reflexivity. Qed.
 (* The guard is deep: a plain coherence whose own pattern is planar, nested in
    t, passes the shallow check (mixed_ty) but not the guard. *)
 Definition nested : Tm K := c_ (extend (stars 3) (hom [0; 1] 2)) (hom [0; 1] 2).
-Example nested_shallow : mixed_ty rule pname_eqb (eqv star nested nested) = true.
+Definition round : Ty K := arr star (var 0) (var 0).
+Example nested_shallow : mixed_ty rule pname_eqb (eqv round nested nested) = true.
 Proof. vm_compute. reflexivity. Qed.
-Example nested_globular : globular_accept (stars 1) (eqv star nested nested) = true.
+Example nested_globular : globular_accept (stars 1) (eqv round nested nested) = true.
 Proof. vm_compute. reflexivity. Qed.
-Example nested_refused : accept (stars 1) (eqv star nested nested) = false.
+Example nested_refused : accept (stars 1) (eqv round nested nested) = false.
 Proof. vm_compute. reflexivity. Qed.
 
 (* Restated from the (SLOT-coh) row of MultimapExamples.v, now as coherences.

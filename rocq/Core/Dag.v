@@ -120,7 +120,7 @@ Proof.
         exact (PastingCheck.check_pasting_complete Side.no_name D pD).
       * apply lift_pure_ctx.
       * exact (proj1 (proj1 lift_pure (Old.arr A t u))).
-      * rewrite T_coherence, T_operation. unfold gray_coherence, gray_operation.
+      * rewrite T_operation. unfold gray_operation.
         rewrite (proj1 (proj2 (proj2 plain_lift))), (proj1 plain_lift), !(proj1 (proj2 plain_lift)). exact sd.
     + destruct k.
   - intros cG. destruct d as [G dG|G s D t A ds dt].

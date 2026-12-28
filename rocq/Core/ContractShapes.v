@@ -334,7 +334,7 @@ Lemma refl_glob B m k u ix s : generic B = shape m k -> poles B = poles (shape m
   refl_ B u = former (cell plain_name) ix s -> exists D A A0 keep, ix = index D A (tower_ctx m 0) A0 keep /\ globular_accept (tower_ctx m 0) A0 = true.
 Proof.
   intros g p d e. rewrite (refl_of_shape cell B m k u g p d) in e. unfold coh_ in e. rewrite coherence_tower in e by (first [exact (refl_in cell)|intros _; exact (refl_steady_ cell)]).
-  injection e as <- _. do 4 eexists. split; [reflexivity|]. unfold globular_accept. rewrite tower_pure, base_pasting. cbn [andb]. change (side (tower_ctx m 0) (subst_ty (eqv (shape m k) (var (K := K) ((m + k) + (m + k))) (var ((m + k) + (m + k)))) (kappa m k)) = true). rewrite refl_type. apply refl_side.
+  injection e as <- _. do 4 eexists. split; [reflexivity|]. rewrite globular_spec. rewrite tower_pure, base_pasting. cbn [andb]. change (side (tower_ctx m 0) (subst_ty (eqv (shape m k) (var (K := K) ((m + k) + (m + k))) (var ((m + k) + (m + k)))) (kappa m k)) = true). rewrite refl_type. apply refl_side.
 Qed.
 End Sides.
 
@@ -395,7 +395,7 @@ Lemma tower_coherence m k A G s : ok_sub (tower_ctx m 0) (kappa m k) (tower_ctx 
 Proof.
   intros dk deep side_ dA args. pose proof (proj1 (pdeep_mixed cell (same_name K T)) A deep) as mixed. unfold coh_. rewrite coherence_tower by (first [exact (refl_in cell)|intros _; exact (refl_steady_ cell)]). eapply (by_row T).
   - apply rows; [|cbn [deep_index index]; now rewrite deep_tower, (proj1 (pdeep_subst cell (same_name K T)) _ _ deep (deep_kappa m k))]. unfold coh_rows. rewrite (plain_row cell (same_name K T) name_refl _ _ _ _ _ _ (full_pasting cell _ _ _ _ (contract_tower refl_ (refl_in cell) m k (fun _ => refl_steady_ cell)) (base_pasting m))).
-    unfold globular_accept. rewrite !mixed_tower, mixed, tower_pure, base_pasting, side_. reflexivity.
+    rewrite globular_spec. rewrite !mixed_tower, mixed, tower_pure, base_pasting, side_. reflexivity.
   - exact dA.
   - exact (tower_ok m k).
   - cbn [premises]. constructor; [|constructor]. constructor; [exact (tower_ok m 0)|exact dk].

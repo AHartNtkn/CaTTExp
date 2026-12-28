@@ -61,7 +61,7 @@ Record plain_facts D A G0 A0 keep (r : row K) : Prop := {
 Lemma plain_facts_of D A G0 A0 keep r : coh_rows cell same plain_name (index D A G0 A0 keep) = Some r -> plain_facts D A G0 A0 keep r.
 Proof.
   unfold index, coh_rows. cbn [coh_rows_with]; rewrite ?mixed_none_ctx, ?mixed_none_ty. destruct (full_contraction cell D) as [[[G1 k0] keep1]|] eqn:f; [|discriminate]. destruct (_ && _) eqn:e; [|discriminate]. intros [= <-].
-  unfold globular_accept in e. rewrite !andb_true_iff in e. destruct e as (e1 & e2 & e3 & m1 & m2 & m3 & a1 & a2 & a3). apply (eqb_sound K same (same_name_sound K T)) in e1, e2, e3. subst keep1 G1.
+  rewrite globular_spec in e. rewrite !andb_true_iff in e. destruct e as (e1 & e2 & e3 & m1 & m2 & m3 & a1 & a2 & a3). apply (eqb_sound K same (same_name_sound K T)) in e1, e2, e3. subst keep1 G1.
   destruct (full_ok cell D _ _ _ f) as (G & k & l & c & -> & ys & xs & el & nd & below & ek & l1 & l2 & _ & inc & _ & e0). constructor; auto. exists G, k, l, ys.
   split; [exact c|]. split; [exact el|]. split; [exact nd|]. split; [now apply Forall_forall|]. exists xs. repeat split; auto.
 Qed.
@@ -203,7 +203,7 @@ Proof.
   - pose proof (shape_refl_glob cell T facts A u ix s0 shape e) as gl. revert e gl. unfold Contract.refl_. cbn [refl_at].
     set (D := extend (poles A) (generic A)). set (v := var (len (poles A))).
     destruct (coherence_form cell (refl_at cell (dim A)) D (eqv (generic A) v v) (sub_extend (boundary A) u)) as [[G0 [k [l [c ->]]]]| ->]; [|discriminate]. intros [= <- <-] gl.
-    cbn [index_glob index] in gl. unfold globular_accept in gl. apply andb_true_iff in gl as [a1 gl]. apply andb_true_iff in gl as [_ a3].
+    cbn [index_glob index] in gl. rewrite globular_spec in gl. apply andb_true_iff in gl as [a1 gl]. apply andb_true_iff in gl as [_ a3].
     cbn [read_tm index]. cbn [subst_ty] in *. rewrite side_value; [|exact a1|exact a3|].
     + destruct (dim A); [congruence|reflexivity].
     + intros none. apply pos. rewrite <- generic_dim, <- (dim_subst (generic A) k), none. reflexivity.

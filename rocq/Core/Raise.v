@@ -125,7 +125,7 @@ Proof.
     assert (c : exists l, contraction rule all (up_ctx D) = Some (G0, k, l)) by (destruct (contraction_pairs rule T rows plain name_refl _ _ _ q) as [l [c _]]; eauto).
     apply (pairs_coherence rule T rows plain name_refl _ G0 k); auto; [apply up_deep|apply up_deep|]. destruct c as [l c]. now rewrite c in ac.
   - apply andb_true_iff in ac as [a1 ac]. apply andb_true_iff in ac as [a2 ac]. apply andb_true_iff in ac as [a3 ac]. pose proof (up_last A) as lu. destruct (up_ty A) as [|B t u [|g]|]; try discriminate; try (cbn in lu; discriminate).
-    apply (ok_coh K T); auto; [now rewrite T_pasting|now rewrite T_coherence, T_operation|now apply raised_ctx].
+    apply (ok_coh K T); auto; [now rewrite T_pasting|now rewrite T_operation|now apply raised_ctx].
 Qed.
 
 (* The judgment on raised terms, with the rules of pure CaTT *)

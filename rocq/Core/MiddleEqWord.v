@@ -176,7 +176,7 @@ Proof.
 Qed.
 Theorem gaccepted i : globular_accept GT (gtype (S i)) = true.
 Proof.
-  unfold globular_accept. rewrite GT_tower, tower_pure, base_pasting. cbn [andb].
+  rewrite globular_spec. rewrite GT_tower, tower_pure, base_pasting. cbn [andb].
   rewrite <- (refl_side rule_ m i). rewrite gtype_step, type_step. destruct (gread i) as (et & ec & el & es).
   assert (sT : exists C x y, T' i = arr C x y \/ T' i = eqv C x y).
   { destruct i as [|i]; [unfold type_at; cbn [tower fst]; destruct m as [|m']; [lia|cbn [arrows]; eauto]|rewrite type_step; eauto]. }

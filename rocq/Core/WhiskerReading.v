@@ -22,7 +22,7 @@ Proof.
   assert (dD : deep_ctx (disk B) = true) by (unfold disk; cbn [deep_ctx]; now rewrite dc, dt).
   destruct (unit_shape B below) as [ps _].
   destruct (plain_sphere B below) as [e [f _]].
-  unfold globular_accept. rewrite pD. unfold disk at 1. rewrite ps. cbn [andb].
+  rewrite globular_spec. rewrite pD. unfold disk at 1. rewrite ps. cbn [andb].
   unfold side. rewrite last_generic, (all_last B below). cbn [andb]. unfold side_cells.
   destruct (read_plain (K := K)) as [ty [tm [cx _]]]. rewrite (cx _ dD). unfold disk. rewrite e.
   remember (generic B) as G eqn:eG. destruct (dim B) as [|m] eqn:dm; [lia|].
@@ -43,7 +43,7 @@ Proof.
   assert (dD : deep_ctx (disk B) = true) by (unfold disk; cbn [deep_ctx]; now rewrite dc, dt).
   destruct (unit_shape B below) as [ps _].
   destruct (plain_sphere B below) as [e [f _]].
-  unfold globular_accept. rewrite pD. unfold disk at 1. rewrite ps. cbn [andb].
+  rewrite globular_spec. rewrite pD. unfold disk at 1. rewrite ps. cbn [andb].
   unfold side. cbn [last_gaps]. rewrite lC. cbn [andb]. unfold side_cells.
   destruct (read_plain (K := K)) as [_ [_ [cx _]]]. rewrite (cx _ dD). unfold disk. rewrite e.
   rewrite f in h. destruct (dim B) as [|m]; [lia|]. exact (WhiskerSide.disk_side_sim m _ _ _ h).

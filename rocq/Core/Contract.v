@@ -176,11 +176,9 @@ with read_ctx (G : Ctx K) : Old.Ctx Empty_set := match G with
 with read_sub (s : Sub K) : Old.Sub Empty_set := match s with
   | sub_empty => Old.sub_empty | sub_extend s t => Old.sub_extend (read_sub s) (read_tm t) end.
 
-(* CaTT's condition on A₀ over Γ₀. GraySupport.v has no coherence case between
-   objects; there the condition says that Γ₀ is a point. *)
+(* The condition of (coh!) on A₀ over Γ₀: exactly one cell for →, equal values for ≡ *)
 Definition side_cells (G : Ctx K) (A : Ty K) : bool := let D := read_ctx G in match A with
   | arr B t u => GraySupport.gray_side D (read_ty B) (read_tm t) (read_tm u)
-  | eqv star t u => Nat.eqb (len G) 1
   | eqv B t u => GraySupport.gray_coherence D (read_ty B) (read_tm t) (read_tm u)
   | _ => false end.
 (* The globular rule knows the last gap only (S127): a type with a cell in another
@@ -196,7 +194,10 @@ Definition cell_ix (B : Ty K) : Data K := d_ty (generic B) d_nil.
 (* The condition on (Γ₀, A₀) of the rule, and the heads allowed in Δ, Γ₀
    and A besides coherences. [coh_rows_with] takes both as parameters, so that a planar context can use its own (Core/PlanarRule.v, Core/PlanarTree.v);
    [coh_rows] is the globular one. *)
-Definition globular_accept (G0 : Ctx K) (A0 : Ty K) : bool := pure_ctx G0 && (is_pasting G0 && side G0 A0).
+(* The side condition is computed only over a pasting context: over others its search may not be short *)
+Definition globular_accept (G0 : Ctx K) (A0 : Ty K) : bool := if pure_ctx G0 && is_pasting G0 then side G0 A0 else false.
+Lemma globular_spec G0 A0 : globular_accept G0 A0 = pure_ctx G0 && (is_pasting G0 && side G0 A0).
+Proof. unfold globular_accept. now destruct (pure_ctx G0), (is_pasting G0). Qed.
 (* Γ, E ▷ (u, refl_u): from Γ, y : B, c, the context Γ, the type B and the end u of c other than y *)
 Definition contractible (D : Ctx K) : option (Ctx K * Ty K * Tm K) := match D with
   | extend (extend G B) (eqv B' l r) => let n := len G in

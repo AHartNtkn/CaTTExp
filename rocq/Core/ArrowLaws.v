@@ -173,7 +173,7 @@ Proof.
 Qed.
 Lemma side_laws t u : GraySupport.top_support (read_tm t) = [[S m + S m]] -> GraySupport.top_support (read_tm u) = [[S m + S m]] -> side D (eqv (arr H x y) t u) = true.
 Proof.
-  intros e1 e2. unfold side. cbn [last_gaps]. rewrite arrows_last. cbn [andb side_cells]. rewrite read_base. apply (join cell (S m) 0); [lia|now rewrite e1, e2|]. intros _. rewrite e1. now left.
+  intros e1 e2. unfold side. cbn [last_gaps]. rewrite arrows_last. cbn [andb side_cells]. rewrite read_base. apply (join cell (S m) 0); [lia|now rewrite e1, e2].
 Qed.
 Lemma right_term_ok G s : ok_sub G s D -> ok_tm G (coh_ cell D right_law s) (subst_ty right_law s).
 Proof.

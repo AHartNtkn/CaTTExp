@@ -9,7 +9,7 @@
      term h, and its type becomes h ≡ h.
    - [composite_accepted]: CaTT's condition holds for h ≡ h. If the type of h has a level ≡, it is of the form
      h' ≡ h', and [join_above] goes up from there. If not, h is the composite of
-     arrows, and it uses every variable of the glued disks ([composite_full]). *)
+     arrows. In both cases the two sides have the same value. *)
 From Stdlib Require Import Arith.PeanoNat Bool.Bool Lists.List Lia.
 From CaTTExp Require Subst Pasting PastingCheck GraySupport GraySupportFacts StrictFaces StrictReach StrictComplex Surface.Words Surface.Composites Surface.CompositeSide OneCellCases.
 From CaTTExp Require Import Core.Syntax Core.Typing Core.Subst Core.Cells Core.CellsTyped Core.Side Core.Dag Core.Contract Core.ContractDeep Core.ContractOrder Core.Variables Core.ContractRun Core.ContractSteps Core.ContractInduction Core.ContractInverse Core.ContractShapes Core.ContractPaths Core.PairContexts Core.Raise.
@@ -249,7 +249,7 @@ Lemma left_pasting k p q : k < p -> k < q -> Pasting.pasting (left_ctx k p q).
 Proof. intros lt lt'. unfold left_ctx. destruct (k <? M) eqn:c; [apply C.glued_pasting; apply Nat.ltb_lt in c; lia|apply C.disk_pasting]. Qed.
 Lemma left_accept k p q A : k < p -> k < q -> side (up_ctx (left_ctx k p q)) A = true -> globular_accept (up_ctx (left_ctx k p q)) A = true.
 Proof.
-  intros lt lt' s. unfold globular_accept. rewrite s, andb_true_r. rewrite (left_lift k p q lt lt'), lift_pure_ctx. cbn [andb].
+  intros lt lt' s. rewrite globular_spec. rewrite s, andb_true_r. rewrite (left_lift k p q lt lt'), lift_pure_ctx. cbn [andb].
   unfold is_pasting. rewrite (proj1 (proj2 (proj2 plain_lift))). exact (PastingCheck.check_pasting_complete Side.no_name _ (left_pasting k p q lt lt')).
 Qed.
 

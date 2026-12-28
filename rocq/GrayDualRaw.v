@@ -30,7 +30,7 @@ Proof.
 Qed.
 
 Section Context_.
-Context (D : Ctx K) (p : pasting D).
+Context (D : Ctx K) (p : inhabited (pasting D)).
 Local Notation sg := (pcq (pcd D)).
 Lemma dual_low B' t' u' B t u : dual_types sg (arr B' t' u') (arr B t u) -> match B with star => same_var sg t' t /\ same_var sg u' u | _ => True end.
 Proof. destruct B; [|easy]. now intros [_ [[_ a] [_ b]]]. Qed.
@@ -38,7 +38,7 @@ Lemma dual_high B' t' u' B t u : dual_types sg (arr B' t' u') (arr B t u) -> B <
 Proof. destruct B; [easy|]. now intros [_ [[a _] [b _]]]. Qed.
 Lemma raw_cell B' t' u' B t u : dual_types sg (arr B' t' u') (arr B t u) -> same_option sg (only_cell (pcd D) B' t' u' (top_support t') (top_support u')) (only_cell D B t u (top_support t) (top_support u)).
 Proof.
-  intros all. pose proof all as [h _]. apply dual_cell; [exact p|exact (dual_star _ _ _ h)|exact (dual_dim _ _ _ h)|exact (dual_endpoints _ _ _ h)|exact (dual_low _ _ _ _ _ _ all)|exact (dual_high _ _ _ _ _ _ all)].
+  intros all. pose proof all as [h _]. destruct p as [q]. apply dual_cell; [exact q|exact (dual_star _ _ _ h)|exact (dual_dim _ _ _ h)|exact (dual_endpoints _ _ _ h)|exact (dual_low _ _ _ _ _ _ all)|exact (dual_high _ _ _ _ _ _ all)].
 Qed.
 
 (* A coherence over the dual context, at corresponding arguments *)
@@ -51,7 +51,7 @@ Proof.
 Qed.
 Theorem gray_coherence_raw B' t' u' B t u : dual_types sg (arr B' t' u') (arr B t u) -> gray_coherence (pcd D) B' t' u' = gray_coherence D B t u.
 Proof.
-  intros all. pose proof all as [h _]. unfold gray_coherence. apply (dual_same D p); [exact (dual_star _ _ _ h)|exact (dual_low _ _ _ _ _ _ all)|exact (dual_high _ _ _ _ _ _ all)].
+  intros all. pose proof all as [h _]. destruct p as [q]. unfold gray_coherence. apply (dual_same D q); [exact (dual_star _ _ _ h)|exact (dual_low _ _ _ _ _ _ all)|exact (dual_high _ _ _ _ _ _ all)].
 Qed.
 Theorem gray_side_raw B' t' u' B t u : dual_types sg (arr B' t' u') (arr B t u) -> gray_side (pcd D) B' t' u' = gray_side D B t u.
 Proof. intros all. pose proof (raw_cell _ _ _ _ _ _ all) as h. unfold gray_side, gray_operation. now destruct (only_cell D B t u _ _), (only_cell (pcd D) B' t' u' _ _). Qed.

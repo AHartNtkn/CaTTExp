@@ -418,7 +418,7 @@ Proof.
   intros ok.
   unfold kernel_side, coherence_case, operation_case, shape_side.
   rewrite e_shape_ty, !e_shape_tm, e_shape_ctx.
-  change (gray_coherence (e_ctx D) (e_ty A) (e_tm t) (e_tm u) || gray_side (e_ctx D) (e_ty A) (e_tm t) (e_tm u) = true). rewrite e_gray_side, ok. apply orb_true_r.
+  change (gray_coherence (e_ctx (L:=K) D) (e_ty A) (e_tm t) (e_tm u) || gray_side (e_ctx (L:=K) D) (e_ty A) (e_tm t) (e_tm u) = true). rewrite e_gray_side, ok. apply orb_true_r.
 Qed.
 
 Fixpoint pure_ctx w G (d : wf_ctx pure gray_side G) : ok_ctx kernel_names R w (e_ctx G)

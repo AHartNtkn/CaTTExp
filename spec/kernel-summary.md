@@ -330,10 +330,12 @@ Core(Y) says that the squares of X ⊗ I are invertible. *Derived* from (effecti
 
 A carrier X over a base B is **full over B** if it has two entries, a cell → and a cell ≡:
 ```
-d : a → b  over g              for a, b : X  and  g : a ; p → b ; p          that is, with the source  X ↓ X := ∀(W;  a, b : W → X;  g : a ; p → b ; p)
-e : d(r ▹ p) ≡ r  over 1       for r : a → b in X                           that is, with the source  [⟦D¹⟧, X]
+d : a → b  over g        for a, b : X  and  g : a ; p → b ; p
+                         source   H := X ↓ X := ∀(W;  a, b : W → X;  g : a ; p → b ; p)
+e : d ≡ r  over κ        for a, b, g  as in d,  r : a → b  and  κ : g ≡ r ▹ p
+                         source   ∀(W;  h : W → H;  r : h ; a → h ; b;  κ : h ◃ g ≡ r ▹ p)
 ```
-In words: *every arrow of B between two images has a chosen arrow over it, and every arrow of X is the chosen one over its image.* So the map c : [⟦D¹⟧, X] → X ↓ X, which sends r to its image, is invertible. d, e and their cells over B are a half adjoint inverse of c, and such data are a property (`notes/structures-over-a-base.md` §2, read).
+In words: *every arrow g of B between two images has a chosen arrow over it, and every arrow over g is the chosen one.* In e, the cell d is h ◃ d. It lies over h ◃ g and r lies over r ▹ p, so κ, a variable of the source, is the cell that e lies over. Nothing has to be derived to write it: the cell o_e : e ▹ p ≡ κ is moved along h ◃ o_d by a coherence. So the arrows of X over g are one object with one point, up to ≡, and the map [⟦D¹⟧, X] → H that sends r to its image is invertible. The data d, e with their cells are a property (`notes/structures-over-a-base.md` §2).
 
 The full sub-object is an initial model. (img) says what its objects are, and (fill) says when a map is an equivalence. Both are operation symbols (§10).
 ```

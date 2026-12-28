@@ -1608,6 +1608,12 @@ impl Checker {
     pub(crate) fn ac_h4_pub(&mut self, e: TmId, w: TmId, e2: TmId, m: TmId, x: TmId) -> R<TmId> {
         self.ac_h4(e, w, e2, m, x)
     }
+    pub(crate) fn acu_c1_pub(&mut self, f: TmId, l: TmId) -> R<TmId> {
+        self.acu_c1(f, l)
+    }
+    pub(crate) fn ac_fin_pub(&mut self, z: TmId, ex: TmId, ey: TmId, lx: TmId, ly: TmId, th: TmId, cj: TmId, w: TmId) -> R<TmId> {
+        self.ac_fin(z, ex, ey, lx, ly, th, cj, w)
+    }
     pub(crate) fn acu_c4_pub(&mut self, e: TmId, m: TmId) -> R<TmId> {
         self.acu_c4(e, m)
     }

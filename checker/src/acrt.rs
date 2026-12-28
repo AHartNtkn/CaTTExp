@@ -306,4 +306,249 @@ impl Checker {
         let s3 = self.rt_g2(h5a, h5b).map_err(|x| format!("[G2] {}", x))?;
         self.mf_chain(vec![s1, s2, s3])
     }
+
+    /// h4(.., X) ≡ h4(.., X2) from S : X ≡ X2
+    fn rt_h4cong(&mut self, h4: TmId, sx: TmId) -> R<TmId> {
+        let Tm::Coh(_, a) = self.st.tmd(h4).clone() else { return Err("h4cong: not h4".into()) };
+        let (e, e2, w) = (a[4], a[7], a[8]);
+        let hd = self.rt_head("rt_h4cong", &mut |ck, gn| {
+            let (mt, _, g, e, _, g2, e2, w) = Self::rt_h4ctx(ck, gn)?;
+            let mty = ck.st.arr(mt, g, g2);
+            let m = gn.v(ck, "m", mty);
+            let cj = ck.mf_conj(e, w, e2)?;
+            let xt = ck.st.ty(Ty::Eqv(mty, cj, m));
+            let x = gn.v(ck, "X", xt);
+            let x2 = gn.v(ck, "X2", xt);
+            let st = ck.st.ty(Ty::Eqv(xt, x, x2));
+            gn.v(ck, "S", st);
+            let l = ck.ac_h4_pub(e, w, e2, m, x)?;
+            let r = ck.ac_h4_pub(e, w, e2, m, x2)?;
+            ck.eqv_of(l, r)
+        })?;
+        self.rt_inst(hd, &[("e", e), ("e2", e2), ("w", w), ("S", sx)])
+    }
+
+    /// f ; a ≡ g ; a congruence: vwr(z, a) ≡ vwr(z2, a) from S : z ≡ z2
+    fn rt_vwrcong(&mut self, sz: TmId, a: TmId) -> R<TmId> {
+        let hd = self.rt_head("rt_vwrcong", &mut |ck, gn| {
+            let mt = Self::rt_hom(ck, gn);
+            let x = gn.v(ck, "x", mt);
+            let y = gn.v(ck, "y", mt);
+            let ft = ck.st.arr(mt, x, y);
+            let f = gn.v(ck, "f", ft);
+            let g = gn.v(ck, "g", ft);
+            let et = ck.st.ty(Ty::Eqv(ft, f, g));
+            let z1 = gn.v(ck, "z1", et);
+            let z2 = gn.v(ck, "z2", et);
+            let st = ck.st.ty(Ty::Eqv(et, z1, z2));
+            gn.v(ck, "S", st);
+            let yy = gn.v(ck, "yy", mt);
+            let at = ck.st.arr(mt, y, yy);
+            let a = gn.v(ck, "a", at);
+            let l = ck.ac_vwr(z1, a)?;
+            let r = ck.ac_vwr(z2, a)?;
+            ck.eqv_of(l, r)
+        })?;
+        self.rt_inst(hd, &[("S", sz), ("a", a)])
+    }
+
+    /// G5 : vwr((s ; t) ; r, a) ≡ vwr(s ; t, a) ; vwr(r, a)
+    fn rt_g5(&mut self, s: TmId, t: TmId, r: TmId, a: TmId) -> R<TmId> {
+        let hd = self.rt_head("rt_g5", &mut |ck, gn| {
+            let mt = Self::rt_hom(ck, gn);
+            let x = gn.v(ck, "x", mt);
+            let y = gn.v(ck, "y", mt);
+            let ft = ck.st.arr(mt, x, y);
+            let c0 = gn.v(ck, "C0", ft);
+            let c1 = gn.v(ck, "C1", ft);
+            let t1 = ck.st.ty(Ty::Eqv(ft, c0, c1));
+            let s = gn.v(ck, "s", t1);
+            let c2 = gn.v(ck, "C2", ft);
+            let t2 = ck.st.ty(Ty::Eqv(ft, c1, c2));
+            let t = gn.v(ck, "t", t2);
+            let c3 = gn.v(ck, "C3", ft);
+            let t3 = ck.st.ty(Ty::Eqv(ft, c2, c3));
+            let r = gn.v(ck, "r", t3);
+            let yy = gn.v(ck, "yy", mt);
+            let at = ck.st.arr(mt, y, yy);
+            let a = gn.v(ck, "a", at);
+            let st = ck.mf_etr(s, t)?;
+            let str = ck.mf_etr(st, r)?;
+            let l = ck.ac_vwr(str, a)?;
+            let v1 = ck.ac_vwr(st, a)?;
+            let v2 = ck.ac_vwr(r, a)?;
+            let rr = ck.mf_etr(v1, v2)?;
+            ck.eqv_of(l, rr)
+        })?;
+        self.rt_inst(hd, &[("s", s), ("t", t), ("r", r), ("a", a)])
+    }
+
+    /// M : Y ≡ (Y ; |l⁻¹|) ; |l|, a coherence
+    fn rt_m(&mut self, l: TmId, y: TmId) -> R<TmId> {
+        let hd = self.rt_head("rt_m", &mut |ck, gn| {
+            let mt = Self::rt_hom(ck, gn);
+            let x = gn.v(ck, "x", mt);
+            let y1 = gn.v(ck, "y1", mt);
+            let z1 = gn.v(ck, "z1", mt);
+            let lt = ck.st.ty(Ty::Eqv(mt, y1, z1));
+            let l = gn.v(ck, "l", lt);
+            let yt = ck.st.arr(mt, x, z1);
+            let y = gn.v(ck, "Y", yt);
+            let ls = ck.esym1(l)?;
+            let als = ck.coh_abs(ls)?;
+            let al = ck.coh_abs(l)?;
+            let r0 = ck.comp(y, als)?;
+            let r = ck.comp(r0, al)?;
+            ck.eqv_of(y, r)
+        })?;
+        self.rt_inst(hd, &[("l", l), ("Y", y)])
+    }
+
+    /// Hc : vwr(c1(A0, l) ; vwr(V, |l⁻¹|), |l|) ≡ V ; M(Y), V : A0 ; |l| ≡ Y
+    fn rt_hc(&mut self, l: TmId, a0: TmId, v: TmId) -> R<TmId> {
+        let hd = self.rt_head("rt_hc", &mut |ck, gn| {
+            let mt = Self::rt_hom(ck, gn);
+            let x = gn.v(ck, "x", mt);
+            let y1 = gn.v(ck, "y1", mt);
+            let at = ck.st.arr(mt, x, y1);
+            let a0 = gn.v(ck, "A0", at);
+            let z1 = gn.v(ck, "z1", mt);
+            let lt = ck.st.ty(Ty::Eqv(mt, y1, z1));
+            let l = gn.v(ck, "l", lt);
+            let yt = ck.st.arr(mt, x, z1);
+            let y = gn.v(ck, "Y", yt);
+            let al = ck.coh_abs(l)?;
+            let a0l = ck.comp(a0, al)?;
+            let vt = ck.st.ty(Ty::Eqv(yt, a0l, y));
+            let v = gn.v(ck, "V", vt);
+            let c1 = ck.acu_c1_pub(a0, l)?;
+            let ls = ck.esym1(l)?;
+            let als = ck.coh_abs(ls)?;
+            let vr = ck.ac_vwr(v, als)?;
+            let c1v = ck.mf_etr(c1, vr)?;
+            let lhs = ck.ac_vwr(c1v, al)?;
+            let m = ck.rt_m(l, y)?;
+            let rhs = ck.mf_etr(v, m)?;
+            ck.eqv_of(lhs, rhs)
+        })?;
+        self.rt_inst(hd, &[("l", l), ("A0", a0), ("V", v)])
+    }
+
+    /// Hd : vwr(c1(B0, l)⁻¹, |l|) ≡ M(B0 ; |l|)⁻¹, a coherence
+    fn rt_hd(&mut self, l: TmId, b0: TmId) -> R<TmId> {
+        let hd = self.rt_head("rt_hd", &mut |ck, gn| {
+            let mt = Self::rt_hom(ck, gn);
+            let x = gn.v(ck, "x", mt);
+            let y1 = gn.v(ck, "y1", mt);
+            let bt = ck.st.arr(mt, x, y1);
+            let b0 = gn.v(ck, "B0", bt);
+            let z1 = gn.v(ck, "z1", mt);
+            let lt = ck.st.ty(Ty::Eqv(mt, y1, z1));
+            let l = gn.v(ck, "l", lt);
+            let c1 = ck.acu_c1_pub(b0, l)?;
+            let c1s = ck.mf_esym(c1)?;
+            let al = ck.coh_abs(l)?;
+            let lhs = ck.ac_vwr(c1s, al)?;
+            let b0l = ck.comp(b0, al)?;
+            let m = ck.rt_m(l, b0l)?;
+            let rhs = ck.mf_esym(m)?;
+            ck.eqv_of(lhs, rhs)
+        })?;
+        self.rt_inst(hd, &[("l", l), ("B0", b0)])
+    }
+
+    /// G3 : (((t1 ; t2) ; t3) ; t4) ; t5 ≡ ((((t1 ; t2) ; t3) ; q⁻¹) ; b) ; (r⁻¹ ; t5)
+    /// from S4 : t4 ≡ (q⁻¹ ; b) ; r⁻¹
+    fn rt_g3(&mut self, t: [TmId; 5], q: TmId, b: TmId, r: TmId, s4: TmId) -> R<TmId> {
+        let hd = self.rt_head("rt_g3", &mut |ck, gn| {
+            let mt = Self::rt_hom(ck, gn);
+            let x = gn.v(ck, "x", mt);
+            let y = gn.v(ck, "y", mt);
+            let ft = ck.st.arr(mt, x, y);
+            let mut xs = vec![gn.v(ck, "X0", ft)];
+            let mut ts = vec![];
+            for i in 0..5 {
+                let xi = gn.v(ck, &format!("X{}", i + 1), ft);
+                let tt = ck.st.ty(Ty::Eqv(ft, xs[i], xi));
+                ts.push(gn.v(ck, &format!("t{}", i + 1), tt));
+                xs.push(xi);
+            }
+            let y0 = gn.v(ck, "Y0", ft);
+            let qt = ck.st.ty(Ty::Eqv(ft, y0, xs[3]));
+            let q = gn.v(ck, "q", qt);
+            let y1 = gn.v(ck, "Y1", ft);
+            let bt = ck.st.ty(Ty::Eqv(ft, y0, y1));
+            let b = gn.v(ck, "b", bt);
+            let rt = ck.st.ty(Ty::Eqv(ft, xs[4], y1));
+            let r = gn.v(ck, "r", rt);
+            let qs = ck.mf_esym(q)?;
+            let rs = ck.mf_esym(r)?;
+            let qb = ck.mf_etr(qs, b)?;
+            let v = ck.mf_etr(qb, rs)?;
+            let t4t = ck.st.ty(Ty::Eqv(ft, xs[3], xs[4]));
+            let st = ck.st.ty(Ty::Eqv(t4t, ts[3], v));
+            gn.v(ck, "S4", st);
+            let t12 = ck.mf_etr(ts[0], ts[1])?;
+            let t123 = ck.mf_etr(t12, ts[2])?;
+            let t1234 = ck.mf_etr(t123, ts[3])?;
+            let l = ck.mf_etr(t1234, ts[4])?;
+            let tl = ck.mf_etr(t123, qs)?;
+            let tlb = ck.mf_etr(tl, b)?;
+            let tr = ck.mf_etr(rs, ts[4])?;
+            let rr = ck.mf_etr(tlb, tr)?;
+            ck.eqv_of(l, rr)
+        })?;
+        self.rt_inst(hd, &[("t1", t[0]), ("t2", t[1]), ("t3", t[2]), ("t4", t[3]), ("t5", t[4]), ("q", q), ("b", b), ("r", r), ("S4", s4)])
+    }
+
+    /// RT : βB ≡ T_left ; bf ; T_right⁻¹ with T_left = s₁₂₃′ ; s₁₂₃⁻¹ and
+    /// T_right⁻¹ = s₅⁻¹ ; s₅′ (primes: βB's, at e′_v; unprimed: acu_cell's,
+    /// at e_v). `bb` is βB, `h4b` βB's Z (h4 at βB's X2), `rt1` : X2 ≡ X,
+    /// `za` acu_cell's Z, `v` acu_cell's v = (s₁₂₃⁻¹ ; bf) ; s₅⁻¹.
+    pub(crate) fn ac_rt(&mut self, bb: TmId, rt1: TmId, h4a: TmId) -> R<TmId> {
+        let (_, t4) = { let (b1234, _) = self.etr_parts(bb)?; self.etr_parts(b1234)? };
+        let Tm::Coh(_, t4a) = self.st.tmd(t4).clone() else { return Err("RT: s4".into()) };
+        let h4b = t4a[6];
+        let Tm::Coh(_, ha) = self.st.tmd(h4a).clone() else { return Err("RT: h4a".into()) };
+        let xx = ha[10];
+        let (x123, _) = self.etr_parts(xx)?;
+        let (x12, _) = self.etr_parts(x123)?;
+        let (_, x2) = self.etr_parts(x12)?;
+        let Tm::Coh(_, x2a) = self.st.tmd(x2).clone() else { return Err("RT: x2".into()) };
+        let za = *x2a.last().unwrap();
+        let (c1vr0, _) = self.etr_parts(za)?;
+        let (_, vr0) = self.etr_parts(c1vr0)?;
+        let Tm::Coh(_, vra) = self.st.tmd(vr0).clone() else { return Err("RT: vr".into()) };
+        let v = vra[6];
+        // Z_β ≡ Z_a
+        let c = self.rt_h4cong(h4b, rt1).map_err(|x| format!("[H4CONG] {}", x))?;
+        let r2 = self.ac_rt2(h4a)?;
+        let zz = self.mf_etr(c, r2)?;
+        // βB's factors
+        let (b1234, t5) = self.etr_parts(bb)?;
+        let (b123, t4) = self.etr_parts(b1234)?;
+        let (b12, t3) = self.etr_parts(b123)?;
+        let (t1, t2) = self.etr_parts(b12)?;
+        let Tm::Coh(_, t4a) = self.st.tmd(t4).clone() else { return Err("RT: s4".into()) };
+        let alam = *t4a.last().unwrap();
+        // vwr(Z_β, |λ|) ≡ v
+        let s4a = self.rt_vwrcong(zz, alam).map_err(|x| format!("[VWRCONG] {}", x))?;
+        let (c1vr, c1bs) = self.etr_parts(za)?;
+        let (c1, vr) = self.etr_parts(c1vr)?;
+        let g5 = self.rt_g5(c1, vr, c1bs, alam).map_err(|x| format!("[G5] {}", x))?;
+        let Tm::Coh(_, c1a) = self.st.tmd(c1).clone() else { return Err("RT: c1".into()) };
+        let (a0, l) = (c1a[4], c1a[6]);
+        let c1b = self.esym_arg_pub(c1bs)?;
+        let Tm::Coh(_, c1ba) = self.st.tmd(c1b).clone() else { return Err("RT: c1b".into()) };
+        let b0 = c1ba[4];
+        let hc = self.rt_hc(l, a0, v).map_err(|x| format!("[Hc] {}", x))?;
+        let hdd = self.rt_hd(l, b0).map_err(|x| format!("[Hd] {}", x))?;
+        let g2 = self.rt_g2(hc, hdd).map_err(|x| format!("[G2'] {}", x))?;
+        let s4 = self.mf_chain(vec![s4a, g5, g2])?;
+        let (qb, rs) = self.etr_parts(v)?;
+        let (qs, b) = self.etr_parts(qb)?;
+        let q = self.esym_arg_pub(qs)?;
+        let r = self.esym_arg_pub(rs)?;
+        self.rt_g3([t1, t2, t3, t4, t5], q, b, r, s4).map_err(|x| format!("[G3] {}", x))
+    }
 }

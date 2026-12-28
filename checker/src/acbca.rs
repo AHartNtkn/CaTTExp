@@ -907,7 +907,19 @@ impl Checker {
                         let kks = self.esym1(kk)?;
                         let h4 = self.ac_h4_pub(kys, w, kks, p, xx);
                         match h4.and_then(|h| self.ac_rt2(h)) {
-                            Ok(r2) => eprintln!("RT2 ok: {}", self.pp(r2).len()),
+                            Ok(r2) => {
+                                eprintln!("RT2 ok: {}", self.pp(r2).len());
+                                let h4a = self.ac_h4_pub(kys, w, kks, p, xx)?;
+                                match self.ac_rt(bbh, e, h4a) {
+                                    Ok(rt) => {
+                                        let (_, l, r) = self.eq_ends(rt)?;
+                                        let (_, _, rr) = self.eq_ends(r)?;
+                                        let _ = rr;
+                                        eprintln!("RT ok: lhs is βB {}; middle has bf {}", l == bbh, self.pp(r).contains(&self.pp(bf)));
+                                    }
+                                    Err(x) => eprintln!("RT failed: {}", x),
+                                }
+                            }
                             Err(x) => eprintln!("RT2 failed: {}", x),
                         }
                     }

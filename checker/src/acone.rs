@@ -371,6 +371,17 @@ impl Checker {
 
     /// β at an arrow entry j : a_y → a_x ; θ of the cone, as an ≡:
     /// (Λc ◃ π_j) ; assoc(Λc, π_x, θ) ; (β_x ▹ θ) ≡ β_y ; c_j
+    /// X′ : Λc ◃ π_j ≡ conj(k′_y, c_j, K(k′_x)) at an arrow entry j
+    pub(crate) fn ac_det_conj(&mut self, b: BrepId, sg: &[TmId], j: usize) -> R<TmId> {
+        self.sig_structure(b, sg, "β of a cone")?;
+        let n = self.sig_entries(b)?.1.len();
+        let lifts: Vec<TmId> = (0..n).map(|q| self.st.tm(Tm::Sg(SgK::Lift(q as u32), b, sg.to_vec()))).collect();
+        let ups = self.sig_upsilon(b)?;
+        let dc = self.ac_det_cell(b, sg, &ups, &lifts, j)?;
+        let dcs = self.mf_esym(lifts[j])?;
+        self.mf_etr(dcs, dc)
+    }
+
     pub(crate) fn ac_beta_arrow(&mut self, b: BrepId, sg: &[TmId], j: usize) -> R<TmId> {
         self.sig_structure(b, sg, "β of a cone")?;
         let (ix, iy, th) = self.ac_arrow_ends(b, j)?;
@@ -455,6 +466,17 @@ impl Checker {
         let (f, _) = { let t = self.infer(e)?; match self.st.tyd(t).clone() { Ty::Eqv(_, a, c) => (a, c), _ => return Err("internal".into()) } };
         let (f2, _) = { let t = self.infer(e2)?; match self.st.tyd(t).clone() { Ty::Eqv(_, a, c) => (a, c), _ => return Err("internal".into()) } };
         self.coh_at(hd, vec![p, nn, f, g, e, f2, g2, e2, m, w, y])
+    }
+
+    /// (e, m, e2) of conj(e, m, e2)
+    pub(crate) fn ac_conj_parts(&mut self, cj: TmId) -> R<(TmId, TmId, TmId)> {
+        let Tm::Coh(_, o) = self.st.tmd(cj).clone() else { return Err("internal: conj parts".into()) };
+        let (inner, ae2) = (o[o.len() - 3], o[o.len() - 1]);
+        let Tm::Coh(_, ia) = self.st.tmd(inner).clone() else { return Err("internal: conj parts".into()) };
+        let (aes, m) = (ia[ia.len() - 3], ia[ia.len() - 1]);
+        let e = { let es = self.abs_arg(aes)?; self.esym_arg(es)? };
+        let e2 = self.abs_arg(ae2)?;
+        Ok((e, m, e2))
     }
 
     /// the e of coh_abs(e)

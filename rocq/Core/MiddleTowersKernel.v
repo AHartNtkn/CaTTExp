@@ -95,6 +95,37 @@ Proof.
 Qed.
 End Spheres.
 
+(* The first gap: the generic type reads the source as one object, so a tower of cells
+   in the first gap has the tower of a map with one input as its generic type *)
+Section First.
+Context {K : Type} (mm : mm_name -> K).
+Local Abbreviation tA := (tA mm 1 1). Local Abbreviation tl_ := (tl_ mm 1 1).
+Local Abbreviation dk := (dk mm 1 1).
+Lemma sphere1 k : sphere (tA k) = (vctx 1 (tl_ k), tA k, ids (S 1 + 2 * k)).
+Proof.
+  induction k as [|k IH]; [reflexivity|].
+  rewrite (tA_S mm 1 1 (le_n 1)). destruct (tA_form mm 1 1 (le_n 1) k) as (C & t & u & h & e). rewrite e, sphere_arrg, <- e.
+  change (match 1 with S (S _) => true | _ => false end) with false.
+  rewrite IH. cbn zeta. unfold vctx. rewrite tl_S, !app_assoc, !fold_left_app. cbn [fold_left]. rewrite !MiddleTowers.len_fold, repeat_length, (tl_len mm 1 1 (le_n 1)).
+  cbn [len]. replace (S 1 + 2 * S k) with (S (S (S 1 + 2 * k))) by lia. replace (0 + S 1 + 2 * k) with (S 1 + 2 * k) by lia. reflexivity.
+Qed.
+Lemma poles1 k : poles (tA k) = vctx 1 (tl_ k). Proof. unfold poles. now rewrite sphere1. Qed.
+Lemma generic1 k : generic (tA k) = tA k. Proof. unfold generic. now rewrite sphere1. Qed.
+Lemma boundary1 k : boundary (tA k) = ids (S 1 + 2 * k). Proof. unfold boundary. now rewrite sphere1. Qed.
+Lemma poles_len1 k : len (poles (tA k)) = S 1 + 2 * k.
+Proof. rewrite poles1, vctx_len, (tl_len mm 1 1 (le_n 1)). reflexivity. Qed.
+Lemma disk1 k : disk (tA k) = dk k.
+Proof. unfold disk, MiddleTowersKernel.dk, vctx. rewrite poles1, generic1. unfold vctx. now rewrite app_assoc, (fold_left_app _ (repeat star (S 1) ++ tl_ k) [tA k]). Qed.
+Theorem refl_tA1 (cell : coh_name -> K) k : 1 <= k ->
+  refl_ cell (generic (tA k)) (top (tA k)) = former (cell plain_name) (index (dk k) (reflT mm 1 1 k) (dk k) (reflT mm 1 1 k) (ids (len (dk k)))) (ids (len (dk k))).
+Proof.
+  intros l. unfold top. rewrite poles_len1, generic1. unfold Contract.refl_. rewrite refl_at_S, poles_len1, poles1, generic1, boundary1.
+  change (extend (vctx 1 (tl_ k)) (tA k)) with (fold_left extend [tA k] (vctx 1 (tl_ k))). unfold vctx. rewrite <- fold_left_app, <- app_assoc. fold (vctx 1 (tl_ k ++ [tA k])). fold (MiddleTowersKernel.dk mm 1 1 k).
+  unfold coherence. rewrite (dk_contract mm 1 1 (le_n 1)).
+  cbn [option_map]. unfold arranged. rewrite (dk_pure mm 1 1 (le_n 1) k l), orb_true_r. rewrite (proj1 (subst_ids _)), (dk_len mm 1 1 (le_n 1)). reflexivity.
+Qed.
+End First.
+
 (* In the kernel *)
 Section InKernel.
 Context {N : Type} (eqn : N -> N -> bool) (eqs : forall a b, eqn a b = true -> a = b) (eqr : forall a, eqn a a = true).
@@ -244,6 +275,14 @@ Proof.
 Qed.
 End MiddleGood.
 
+Theorem refl_good_first {N : Type} (eqn : N -> N -> bool) (eqs : forall a b, eqn a b = true -> a = b) (eqr : forall a, eqn a a = true)
+  (defs : @definitions (head N)) (apart : separate (kernel eqn eqs) defs) k : 1 <= k ->
+  refl_good (@rule N) (with_definitions (kernel eqn eqs) defs) (tA (@multimap N) 1 1 k).
+Proof.
+  intros l. unfold refl_good. rewrite (refl_tA1 _ _ k l), disk1. unfold top. rewrite generic1, poles_len1.
+  exact (refl_former_ok eqn eqs eqr defs apart 1 1 eq_refl (le_n 1) (le_n 1) k l).
+Qed.
+
 (* Every typed cell type of the kernel whose lowest cell is in a middle gap, with no
    ≡ level, has a middle tower as its generic type *)
 Section Shapes.
@@ -342,6 +381,45 @@ Proof.
   pose proof (refl_good_tA eqn eqs eqr defs apart n g v m2 k k1) as good.
   unfold refl_good, disk, top, poles, generic in *. rewrite e. rewrite (sphere_false mm n g tw (low1 m2) m2 k k1) in good. exact good.
 Qed.
+(* The first gap: a typed cell type with no ≡ level, low gaps and a cell in the first
+   gap has the tower of a map with one input as its generic type *)
+Lemma first_base G c1 c2 h t u : ok_ty _ T G (arrg (arrg star c1 c2 h) t u 1) ->
+  fst (sphere (arrg (arrg star c1 c2 h) t u 1)) = (vctx 1 (tl_ mm 1 1 1), tA mm 1 1 1).
+Proof.
+  intros d. inversion d; subst. match goal with H : ok_ty _ _ G (arrg star c1 c2 h) |- _ => rename H into dB end.
+  inversion dB; subst; [|match goal with H : gap_ok _ star _ = true |- _ => discriminate H end].
+  transitivity (fst (sphere (tA mm 1 1 1))); [|now rewrite sphere1]. reflexivity.
+Qed.
+Theorem first_shape G A : ok_ty _ T G A -> cells_only A = true -> low_gaps A = true -> last_gaps A = false ->
+  {k | 1 <= k /\ top_gap A = 1 /\ fst (sphere A) = (vctx 1 (tl_ mm 1 1 k), tA mm 1 1 k)}.
+Proof.
+  induction A as [|B IH t u g0|B IH t u]; intros d co lw la; [discriminate| |discriminate].
+  cbn [cells_only] in co. cbn [low_gaps] in lw. apply andb_true_iff in lw as [g01 lwB]. apply Nat.leb_le in g01.
+  destruct B as [|C c1 c2 h|C c1 c2]; [|..|discriminate].
+  - inversion d; subst; [discriminate|]. match goal with H : gap_ok _ _ _ = true |- _ => discriminate H end.
+  - assert (dB : ok_ty _ T G (arrg C c1 c2 h)) by (inversion d; subst; assumption).
+    destruct g0 as [|[|g0]]; [|..|lia].
+    + exfalso. cbn [last_gaps] in la. destruct (IH dB co lwB la) as (k & _ & tg & _). cbn [top_gap] in tg. subst h.
+      inversion d; subst. match goal with H : has_arrows _ = true |- _ => cbn [has_arrows] in H; discriminate H end.
+    + destruct C as [|D d1 d2 h'|D d1 d2]; [|..|discriminate].
+      * exists 1. split; [lia|split; [reflexivity|]]. exact (first_base G c1 c2 h t u d).
+      * assert (hg : h = 1). { inversion d; subst. match goal with H : gap_ok _ _ _ = true |- _ => cbn [gap_ok] in H; apply Nat.eqb_eq in H end. lia. }
+        subst h. assert (lB : last_gaps (arrg (arrg D d1 d2 h') c1 c2 1) = false) by reflexivity.
+        destruct (IH dB co lwB lB) as (k & k1 & _ & e).
+        exists (S k). split; [lia|split; [reflexivity|]].
+        rewrite sphere_arrg. change (match 1 with S (S _) => true | _ => false end) with false.
+        destruct (sphere (arrg (arrg D d1 d2 h') c1 c2 1)) as [[P H] s]. cbn [fst] in e. injection e as -> ->. cbn [fst].
+        rewrite (tl_S mm 1 1), vctx_step, (tA_S mm 1 1 (le_n 1)), vctx_len, (tl_len mm 1 1 (le_n 1)). reflexivity.
+Qed.
+(* refl at every cell of a typed cell type whose cells are in the first gap *)
+Theorem refl_first G A a : ok_ty _ T G A -> cells_only A = true -> low_gaps A = true -> last_gaps A = false -> ok_tm _ T G a A -> ok_tm _ T G (refl_ R A a) (eqv A a a).
+Proof.
+  intros d co lw la da. apply refl_typed_wide; [|exact d|exact da].
+  destruct (first_shape G A d co lw la) as (k & k1 & _ & e).
+  pose proof (refl_good_first eqn eqs eqr defs apart k k1) as good.
+  unfold refl_good, disk, top, poles, generic in *. rewrite e. rewrite sphere1 in good. exact good.
+Qed.
+
 (* J along a cell c : a ≡_B y whose type B has its cells in a middle gap, into a type
    of cells A in the last gaps, with its comparison cell (InductionEvery.v, J_ok_at and
    J_comp_ok_at, with refl at a from refl_middle) *)
@@ -358,4 +436,21 @@ Theorem middle_induction_at_refl P B a A : ok_ctx _ T P -> ok_ty _ T P B -> ok_t
   forall G s d, ok_sub _ T G s P -> ok_tm _ T G d (subst_ty (at_refl R P B a A) s) ->
   ok_tm _ T G (J_comp R P B a A s d) (eqv (subst_ty (at_refl R P B a A) s) (J R P B a A s d (subst_tm a s) (subst_tm (refl_ R B a) s)) d).
 Proof. intros wP dB da sA dA co lg lA. exact (J_comp_ok_at R T rows_d name_refl_d P B a A wP dB da sA dA (refl_middle P B a dB co lg da) lA). Qed.
+(* refl at every cell of any typed cell type with no ≡ level, in every gap: the last
+   gaps by refl_ok (InductionEvery.v), the first by refl_first, the middle ones by refl_middle *)
+Theorem refl_cells G A a : ok_ctx _ T G -> ok_ty _ T G A -> cells_only A = true -> ok_tm _ T G a A -> ok_tm _ T G (refl_ R A a) (eqv A a a).
+Proof.
+  intros w d co da. destruct (last_gaps A) eqn:la; [exact (refl_ok R T rows_d name_refl_d G A a w d la da)|].
+  destruct (low_gaps A) eqn:lw; [exact (refl_first G A a d co lw la da)|exact (refl_middle G A a d co lw da)].
+Qed.
+Theorem cells_induction P B a A : ok_ctx _ T P -> ok_ty _ T P B -> ok_tm _ T P a B -> is_star A = false -> ok_ty _ T (motive_ctx P B a) A ->
+  cells_only B = true -> last_gaps A = true ->
+  forall G s d b c, ok_sub _ T G s P -> ok_tm _ T G d (subst_ty (at_refl R P B a A) s) -> ok_tm _ T G b (subst_ty B s) -> ok_tm _ T G c (eqv (subst_ty B s) (subst_tm a s) b) ->
+  ok_tm _ T G (J R P B a A s d b c) (subst_ty A (sub_extend (sub_extend s b) c)).
+Proof. intros wP dB da sA dA co lA. exact (J_ok_at R T rows_d name_refl_d P B a A wP dB da sA dA (refl_cells P B a wP dB co da) lA). Qed.
+Theorem cells_induction_at_refl P B a A : ok_ctx _ T P -> ok_ty _ T P B -> ok_tm _ T P a B -> is_star A = false -> ok_ty _ T (motive_ctx P B a) A ->
+  cells_only B = true -> last_gaps A = true ->
+  forall G s d, ok_sub _ T G s P -> ok_tm _ T G d (subst_ty (at_refl R P B a A) s) ->
+  ok_tm _ T G (J_comp R P B a A s d) (eqv (subst_ty (at_refl R P B a A) s) (J R P B a A s d (subst_tm a s) (subst_tm (refl_ R B a) s)) d).
+Proof. intros wP dB da sA dA co lA. exact (J_comp_ok_at R T rows_d name_refl_d P B a A wP dB da sA dA (refl_cells P B a wP dB co da) lA). Qed.
 End Shapes.

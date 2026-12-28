@@ -1639,8 +1639,34 @@ impl Checker {
             }
             out
         };
-        let (hd, all, orig) = match self.genk_head(&all, ty, &vname) {
-            Ok(h) => (h, all.clone(), all.iter().map(|&v| (v, v)).collect::<HashMap<VarId, VarId>>()),
+        // objects placed lazily, just before the first entry that needs them,
+        // so that what is left after contraction can be in pasting order
+        // (a chain W → L → B with B declared before L); tried when the
+        // given order is not a pasting context
+        let lazy = |ck: &mut Checker, all: &[VarId]| -> Vec<VarId> {
+            let star = ck.st.star;
+            let mut out: Vec<VarId> = vec![];
+            fn place(ck: &mut Checker, v: VarId, all: &[VarId], out: &mut Vec<VarId>) {
+                if out.contains(&v) { return; }
+                let t = ck.st.vars[v as usize].ty;
+                let mut ws = vec![]; ck.st.vars_in_ty(t, &mut ws);
+                for w in ws { if all.contains(&w) { place(ck, w, all, out); } }
+                if !out.contains(&v) { out.push(v); }
+            }
+            for &v in all { if ck.st.vars[v as usize].ty != star { place(ck, v, all, &mut out); } }
+            for &v in all { if !out.contains(&v) { out.push(v); } }
+            out
+        };
+        let first = match self.genk_head(&all, ty, &vname) {
+            Err(e) if e.contains("pasting context") => {
+                let all3 = lazy(self, &all);
+                if all3 != all { match self.genk_head(&all3, ty, &vname) { Ok(h) => Ok((h, all3)), Err(e3) => Err(format!("{} / objects placed lazily: {}", e, e3)) } } else { Err(e) }
+            }
+            Ok(h) => Ok((h, all.clone())),
+            Err(e) => Err(e),
+        };
+        let (hd, all, orig) = match first {
+            Ok((h, a)) => (h, a.clone(), a.iter().map(|&v| (v, v)).collect::<HashMap<VarId, VarId>>()),
             Err(e) => match self.gen_linearize(&all, ty, &vname) {
                 Some((all2, ty2, orig, names2)) => {
                     let h = self.genk_head(&all2, ty2, &names2).map_err(|e2| format!("{} / named apart: {}", e, e2))?;
@@ -2716,6 +2742,99 @@ impl Checker {
         let sx = self.coh_at(sh, [base.clone(), vec![x]].concat())?;
         let st = self.coh_at(rth, [base, vec![x]].concat())?;
         Ok((sx, st))
+    }
+
+    /// r ≡ r₀ ; e⁻¹ from E : r ; e ≡ r₀ (≡'s between maps)
+    pub(crate) fn rt_solve_tail(&mut self, ee: TmId) -> R<TmId> {
+        let (_, l, r0) = self.eq_ends(ee)?;
+        let (r, e) = self.etr_parts(l)?;
+        let (mt, x, y) = self.eq_ends(r)?;
+        let (_, _, z) = self.eq_ends(e)?;
+        let (ins, out) = self.io(mt)?;
+        let n = ins.len();
+        let hd = self.mf_head(&format!("rt_solve_tail{}", n), &mut |ck, gn| {
+            let st = ck.st.star;
+            let ws = ck.objs_n(gn, n, "W");
+            let c = gn.v(ck, "C", st);
+            let mt = ck.st.multi(ws, c);
+            let x = gn.v(ck, "x", mt); let y = gn.v(ck, "y", mt); let z = gn.v(ck, "z", mt);
+            let t = ck.st.ty(Ty::Eqv(mt, x, y)); let r = gn.v(ck, "r", t);
+            let t = ck.st.ty(Ty::Eqv(mt, y, z)); let e = gn.v(ck, "e", t);
+            let t = ck.st.ty(Ty::Eqv(mt, x, z)); let r0 = gn.v(ck, "r0", t);
+            let re = ck.mf_etr(r, e)?;
+            let t = ck.eqv_of(re, r0)?; gn.v(ck, "E", t);
+            let es = ck.esym1(e)?;
+            let rhs = ck.mf_etr(r0, es)?;
+            ck.eqv_of(r, rhs)
+        })?;
+        let mut a = ins; a.extend([out, x, y, z, r, e, r0, ee]);
+        self.coh_at(hd, a)
+    }
+
+    /// congruence of a right nest in its last factor: rnest(k⃗, t) ≡
+    /// rnest(k⃗, t′) from e : t ≡ t′, for a chain c = rnest(k⃗, t)
+    pub(crate) fn rt_cong_last(&mut self, c: TmId, nk: usize, e: TmId) -> R<TmId> {
+        if nk == 0 { return Ok(e); }
+        let Tm::Coh(_, ca) = self.st.tmd(c).clone() else { return Err("cong last: not an etr".into()) };
+        let (_, rest) = self.etr_parts(c)?;
+        let inner = self.rt_cong_last(rest, nk - 1, e)?;
+        self.rt_hcong(c, ca.len() - 1, inner)
+    }
+
+    /// Naturality of a coherence X = h(a⃗, ff, rest) : rnest(k⃗, rest) ≡
+    /// rnest(t⃗, rest) in its last two arguments: from E19 : ff ≡ ff₀ and
+    /// E20 : rest ; E19 ≡ rest₀, X ≡ T(h(a⃗, ff₀, rest₀)), T moving along
+    /// E20′ : rest ≡ rest₀ ; E19⁻¹ (congruence, regrouping, whiskering by
+    /// E19⁻¹); one head over h's context with ff₀, E19, rest₀, E20
+    pub(crate) fn rt_nat_tail(&mut self, x: TmId, e19: TmId, e20: TmId) -> R<TmId> {
+        let Tm::Coh(h, args) = self.st.tmd(x).clone() else { return Err("nat tail: not a coherence instance".into()) };
+        let hd = self.st.heads.get(h).clone();
+        let es = self.st.ctxs.get(hd.ctx).clone();
+        let n = es.len();
+        let hh = self.mf_head(&format!("rt_nat_tail_{}", h), &mut |ck, gn| {
+            let mut g: Vec<TmId> = vec![];
+            for (i, en) in es.iter().enumerate() {
+                let ty = ck.st.inst_ty(en.ty, &g);
+                g.push(gn.v(ck, &format!("x{}", i), ty));
+            }
+            let (ff, rest) = (g[n - 2], g[n - 1]);
+            let fft = ck.infer(ff)?;
+            let ff0 = gn.v(ck, "ff0", fft);
+            let t = ck.st.ty(Ty::Eqv(fft, ff, ff0)); let e19 = gn.v(ck, "E19", t);
+            let (rmt, rx, _) = ck.eq_ends(rest)?;
+            let t = ck.st.ty(Ty::Eqv(rmt, rx, ff0)); let rest0 = gn.v(ck, "rest0", t);
+            let re = ck.mf_etr(rest, e19)?;
+            let t = ck.eqv_of(re, rest0)?; let e20 = gn.v(ck, "E20", t);
+            let xg = ck.coh_at(h, g.clone())?;
+            let mut g0 = g.clone(); g0[n - 2] = ff0; g0[n - 1] = rest0;
+            let x0 = ck.coh_at(h, g0)?;
+            let (_, ll, rr) = ck.eq_ends(xg)?;
+            let mut kf = vec![]; ck.abc_etr_factors(ll, &mut kf);
+            let mut tf = vec![]; ck.abc_etr_factors(rr, &mut tf);
+            if kf.last() != Some(&rest) || tf.last() != Some(&rest) { return Err("nat tail: sides do not end in the tail".into()); }
+            let (nk, nt) = (kf.len() - 1, tf.len() - 1);
+            let e19s = ck.esym1(e19)?;
+            let e20p = ck.rt_solve_tail(e20)?;
+            let c1 = ck.rt_cong_last(ll, nk, e20p)?;
+            let mut f2 = kf[..nk].to_vec(); f2.push(rest0); f2.push(e19s);
+            let c2 = ck.rt_regroup(&f2, nk + 1)?;
+            let (_, _, c2r) = ck.eq_ends(c2)?;
+            let Tm::Coh(_, c2a) = ck.st.tmd(c2r).clone() else { return Err("nat tail: etr".into()) };
+            let c3 = ck.rt_hcong(c2r, c2a.len() - 3, x0)?;
+            let mut f4 = tf[..nt].to_vec(); f4.push(rest0); f4.push(e19s);
+            let c4 = ck.rt_regroup(&f4, nt + 1)?;
+            let c4s = ck.mf_esym(c4)?;
+            let (_, c4l, _) = ck.eq_ends(c4)?;
+            let e20ps = ck.mf_esym(e20p)?;
+            let c5 = ck.rt_cong_last(c4l, nt, e20ps)?;
+            let tt = ck.mf_chain(vec![c1, c2, c3, c4s, c5])?;
+            ck.eqv_of(xg, tt)
+        })?;
+        let (_, _, ff0) = self.eq_ends(e19)?;
+        let (_, _, rest0) = self.eq_ends(e20)?;
+        let mut a = args;
+        a.extend([ff0, e19, rest0, e20]);
+        self.coh_at(hh, a)
     }
 
     /// The right nest k₁ ; (k₂ ; (… ; kₘ)) of a chain of ≡'s

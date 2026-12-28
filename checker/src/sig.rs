@@ -199,7 +199,7 @@ impl Checker {
             srcs.push(x);
         }
         let mut vs: Vec<VarId> = vec![];
-        let mut nv = |ck: &mut Checker, nm: &str, ty: TyId, vs: &mut Vec<VarId>| -> TmId {
+        let nv = |ck: &mut Checker, nm: &str, ty: TyId, vs: &mut Vec<VarId>| -> TmId {
             let v = ck.st.fresh_var(nm, ty, m0);
             vs.push(v);
             ck.st.var(v)

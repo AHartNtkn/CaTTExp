@@ -40,11 +40,11 @@ python3 bench/gen.py bench/gen                        # generate the scaling ben
   exactly one cell from ⟦t⟧ to ⟦u⟧, a set w of generators one dimension
   up with ∂w = ⟦u⟧ − ⟦t⟧ (§1.5: w = ∅ when ⟦t⟧ = ⟦u⟧, otherwise a bounded
   0/1 search that stops at two). That cell is the coherence's value, and
-  (OP-inv)/(OP-ps) read it. `src/gray.rs`; with `KSC_COMPARE=1` the old
-  two-case test (`sideG` of `Gray/SupportG ∅ ccV`) runs beside it and
-  every head is reported (same cell, or accepted by one rule only). Over
-  the corpus the two agree wherever the old one accepts, and 11 heads are
-  accepted only by (coh!) (unused variables, whiskers beside an unused cell).
+  (OP-inv)/(OP-ps) read it. `src/gray.rs`. The old two-case test (`sideG`
+  of `Gray/SupportG ∅ ccV`) was compared with it over the corpus before it
+  was removed on 2026-12-28: they agree wherever the old one accepts, and 11
+  heads are accepted only by (coh!) (unused variables, whiskers beside an
+  unused cell).
 - **Marks** (spec §3.2–3.3). Cell marks `inv`, `ps`; object marks
   `grpd k`, `trunc n`, `linv p` with their entailments, decided as a
   judgment (see "What the checker accepts beyond the kernel"). `trunc n` is
@@ -283,8 +283,7 @@ following, which the kernel does not have (ledger E32; each is owned there):
   cell entries a_y → a_x ; θ takes `pi`, `Lam`, `beta` (at vertices and
   arrows) and `eta`, built from (lift), (nat) and (unit), and Λ on cells
   and `betaC` at a leg, built from 2-cells out of a free object on a
-  multimap (vignette 81). `Lim{ … }` with lax arrows is such a cone
-  (`KLIM_ARROWS_LEGACY` turns the old former back on, for comparison).
+  multimap (vignette 81). `Lim{ … }` with lax arrows is such a cone.
   `betaC` at an arrow entry still reads: its type is the old former's
   4-cell path_B ⇛ path_A, and the audit names it "betaC at an arrow
   (cone)" (`src/acbca.rs`, gap (a) of the plan).
@@ -299,7 +298,7 @@ following, which the kernel does not have (ledger E32; each is owned there):
   with one carrier and unmarked operations S → X (S X, a fixed object or a
   discrete cone of these), and unmarked cell entries between points with
   fixed sources, is elaborated as such a structure (`betaC` at a cell entry
-  too; vignette 77; `KMU_LEGACY` turns the old former back on). Marked Δ,
+  too; vignette 77). Marked Δ,
   other sources built from X and multimap entries are still the old former.
 - **A coherence head's `trunc n` parameter.** At each use the checker builds
   the filler term and checks its type, but the head's substitution does not

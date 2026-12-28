@@ -74,7 +74,6 @@ pub struct Cx<'a> {
     map: &'a HashMap<VarId, u32>,
     prefix: String,
     /// the check's variables and its number (0: closed terms only)
-    vs: Vec<VarId>,
     scope: usize,
 }
 
@@ -166,7 +165,7 @@ impl KExport {
         let hd = ck.st.heads.get(h).clone();
         let es = ck.st.ctxs.get(hd.ctx).clone();
         let empty = HashMap::new();
-        let cx = Cx { map: &empty, prefix: prefix.to_string(), vs: vec![], scope: 0 };
+        let cx = Cx { map: &empty, prefix: prefix.to_string(), scope: 0 };
         let mut ctx = String::from("ε");
         for e in &es {
             let a = self.ty(ck, &cx, e.ty, 0, 0)?;
@@ -517,7 +516,7 @@ impl KExport {
                 Ok(format!("(bnd (kf Fu.kIota) 0 {tel} ⟨⟩)"))
             }
             Cmp::Lift | Cmp::LiftE => Err("a FULL lift (S83; the Agda Binder/Full lift is not in CaTTExp.Kernel's signature yet)".into()),
-            Cmp::Uni | Cmp::Eps(_) | Cmp::Eta(_) => {
+            Cmp::Uni | Cmp::Eps(_) => {
                 let tel = self.cm_tel(ck, cx, a[0])?;
                 let h = a[1];
                 let bty = ck.infer(h)?;
@@ -533,20 +532,12 @@ impl KExport {
                 let ws = self.tm(ck, cx, w, 0, 0)?;
                 let bs = self.ty(ck, cx, bty, 0, 0)?;
                 let hs = self.tm(ck, cx, h, 0, 0)?;
-                // FULL has no primitive ε⁻, η, η⁻ in the Agda kernel (ledger
-                // S83): η_f is the derived lift of ε (Kernel.fullEtaK, at
-                // maps), and the inverses are (DES)'s, which this export
-                // does not build.
+                // FULL has no primitive ε⁻ in the Agda kernel (ledger S83):
+                // the inverse is (DES)'s, which this export does not build.
                 match k {
                     Cmp::Uni => Ok(format!("(fullIntroK Fu.kIntro {tel} {ws} {bs} {hs})")),
                     Cmp::Eps(false) => Ok(format!("(fullIntroK Fu.kEps {tel} {ws} {bs} {hs})")),
-                    Cmp::Eps(true) | Cmp::Eta(true) => Err("FULL's ε⁻/η⁻ are (DES)'s in the Agda kernel (S83), not exported".into()),
-                    _ => {
-                        if !matches!(ck.st.tyv(bty), Ty::Arr(b, _, _) if b == ck.st.star) {
-                            return Err("FULL's η on cells is not encoded in the Agda kernel (S83)".into());
-                        }
-                        Ok(format!("(fullEtaK {tel} {ws} {hs})"))
-                    }
+                    _ => Err("FULL's ε⁻ is (DES)'s in the Agda kernel (S83), not exported".into()),
                 }
             }
         }
@@ -811,27 +802,6 @@ impl KExport {
                 let s = self.sub(ck, cx, &m, sh, loc)?;
                 Ok(Self::bnd(if inv { "kBetaI" } else { "kBeta" }, "pt", 0, &tel, &s))
             }
-            Tm::Eta(b, inv, f) => {
-                // η over a limit: Agda builds Λ of f's cone (Brep
-                // `EtaLim`, seam K-I21)
-                let (theta, tθ, _) = self.brep_tel(ck, cx, b, sh, loc)?;
-                if ck.st.has_dangling_bvar(f) {
-                    return Err("η under a binder (its type is not computed here)".into());
-                }
-                let tf = ck.infer(f)?;
-                let star = ck.st.star;
-                // S77(p): η of a multimap is η at the list apex ⟪W₁ … W_k⟫,
-                // and the multimap type is read as ⟪W₁ … W_k⟫ → Z (S1′)
-                let (w, fty) = match ck.st.tyv(tf) {
-                    Ty::Arr(_, w, o) => (w, ck.st.arr(star, w, o)),
-                    Ty::Multi(ins, _) if ins.len() != 1 => (ck.st.tm(Tm::MM(Mm::Lst, ins)), tf),
-                    _ => return Err("η's argument is not a map".into()),
-                };
-                let wt = self.tag(ck, cx, star, w, Self::deeper(sh, loc)?, 0)?;
-                let ft = self.tag(ck, cx, fty, f, Self::deeper(sh, loc)?, 0)?;
-                let tel = format!("({tθ} ▸ {wt} ▸ {ft})");
-                Ok(Self::bndb(ck, b, if inv { "kEtaI" } else { "kEta" }, &theta, 0, &tel, "⟨⟩"))
-            }
             Tm::Cone(b, inv, sg, ta, h, cells) => {
                 // the cone rule at a limit source: Agda builds the source
                 // action (Brep `actTm`, seam K-I17)
@@ -981,7 +951,7 @@ impl KExport {
         let mut ctx = String::from("ε");
         for (i, v) in vs.iter().enumerate() {
             let vi = ck.st.vars[*v as usize].clone();
-            let cx = Cx { map: &map, prefix: prefix.to_string(), vs: vs[..i].to_vec(), scope: self.n + 1 };
+            let cx = Cx { map: &map, prefix: prefix.to_string(), scope: self.n + 1 };
             let ty = self.ty(ck, &cx, vi.ty, 0, 0)?;
             ctx = format!("({} ▸[ {} ] {})", ctx, Self::marks(&vi.marks)?, ty);
             map.insert(*v, i as u32);
@@ -991,7 +961,7 @@ impl KExport {
 
     fn reject_raw(&mut self, ck: &mut Checker, prefix: &str, label: &str, vs: &[VarId], a: TyId, w: TmId) -> R<()> {
         let (map, ctx) = self.ctx_of(ck, prefix, vs)?;
-        let cx = Cx { map: &map, prefix: prefix.to_string(), vs: vs.to_vec(), scope: self.n + 1 };
+        let cx = Cx { map: &map, prefix: prefix.to_string(), scope: self.n + 1 };
         let ts = self.tm(ck, &cx, w, 0, 0)?;
         let tys = self.ty(ck, &cx, a, 0, 0)?;
         let n = format!("{}c{}", prefix, self.n);
@@ -1023,12 +993,12 @@ impl KExport {
         let mut defs = String::new();
         for (i, v) in vs.iter().enumerate() {
             let vi = ck.st.vars[*v as usize].clone();
-            let cx = Cx { map: &map, prefix: prefix.to_string(), vs: vs[..i].to_vec(), scope: self.n + 1 };
+            let cx = Cx { map: &map, prefix: prefix.to_string(), scope: self.n + 1 };
             let ty = self.ty(ck, &cx, vi.ty, 0, 0)?;
             ctx = format!("({} ▸[ {} ] {})", ctx, Self::marks(&vi.marks)?, ty);
             map.insert(*v, i as u32);
         }
-        let cx = Cx { map: &map, prefix: prefix.to_string(), vs: vs.to_vec(), scope: self.n + 1 };
+        let cx = Cx { map: &map, prefix: prefix.to_string(), scope: self.n + 1 };
         let ts = self.tm(ck, &cx, w, 0, 0)?;
         let tys = self.ty(ck, &cx, a, 0, 0)?;
         let n = format!("{}c{}", prefix, self.n);
@@ -1058,7 +1028,6 @@ impl KExport {
                     todo.push(h);
                     todo.extend(cells);
                 }
-                Tm::Eta(_, _, f) => todo.push(f),
                 Tm::MM(_, a) => todo.extend(a),
                 _ => {}
             }

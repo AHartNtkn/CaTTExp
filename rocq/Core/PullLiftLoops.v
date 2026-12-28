@@ -106,4 +106,3 @@ Definition gG' := lft 5 PS gP_ [v 0; tm (cmp ki kt); v 10; pf kLHS].
 Definition gsuc : Tm name := pf (path (eqn (v 0) gPO (comp (v 0) (v 0) (v 4) gPO gG) gG' gpf) [turn (eqn (v 0) gPO (comp (v 0) gPO gG gPO gLam) gG' gyf)]).
 Theorem suc_then_lift : ok_ctx name T (ctx_of LK) * ok_tm name T (ctx_of LK) gsuc (eqv (hom (v 0) gPO) (comp (v 0) (v 0) (v 4) gPO gG) (comp (v 0) gPO gG gPO gLam)).
 Proof. split; [apply closed_sound|apply ctm_sound]; vmc. Qed.
-Print Assumptions suc_then_lift.

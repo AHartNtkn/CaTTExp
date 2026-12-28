@@ -6,7 +6,7 @@
    [Components], and substitution. It is the step of the induction over the entries at these two entries. *)
 From Stdlib Require Import Arith.PeanoNat Bool.Bool Lists.List.
 From CaTTExp Require Core.Kernel.
-From CaTTExp Require Import Core.Syntax Core.Typing Core.Subst Core.Contract Core.Cells Core.Brep Core.StructureNames Core.Structures Core.Telescope Core.FibData Core.Desc Core.StructuresExamples Core.Equations Core.CoreCan Design.OverSort Design.Remembering.
+From CaTTExp Require Import Core.Syntax Core.Typing Core.Subst Core.Contract Core.Cells Core.Brep Core.StructureNames Core.Structures Core.Telescope Core.FibData Core.Desc Core.StructuresExamples Core.Equations Core.CoreCan Design.OverSort Core.CheckOnce.
 Import ListNotations.
 Local Notation v := (@var name). Local Notation T' := star_table.
 Local Notation tm_ := (ok_tm name T'). Local Notation ty_ := (ok_ty name T').
@@ -16,9 +16,9 @@ Definition square_ty : Ty name := eqv (arr star (v 5) (v 1)) (comp (v 5) (v 0) (
 Definition Over : Ctx name := ctx_of [star; star; arr star (v 0) (v 1); star; arr star (v 3) (v 1); star; arr star (v 5) (v 0); arr star (v 5) (v 3); square_ty].
 Definition Components : Ctx name := extend Over (inverse1 (v 5) base_change).
 Definition second_ty : Ty name := inverse2 n_cell (v 5) base_change (pair_ n_st (v 0) (v 1) (v 2) (v 3) (v 4) (v 5) (v 6) (v 7) (v 8)) (v 9).
-Lemma components_checked : remembers T' [is_ctx (extend Components second_ty)] = true. Proof. vm_cast_no_check (eq_refl true). Qed.
+Lemma components_checked : all_once T' [is_ctx (extend Components second_ty)] = true. Proof. vm_cast_no_check (eq_refl true). Qed.
 Lemma components_ok : ok_ctx name T' Components * ty_ Components second_ty.
-Proof. pose proof (remembers_sound T' _ components_checked) as h. inversion h as [|? ? p _]; subst. inversion p as [? w| | |]; subst. now inversion w. Qed.
+Proof. pose proof components_checked as h. apply all_once_sound in h. inversion h as [|? ? p _]; subst. inversion p as [? w| | |]; subst. now inversion w. Qed.
 Section At.
 Context (G : Ctx name) (e x p sx hx se he sp sq : Tm name).
 Hypothesis (de : tm_ G e star) (dx : tm_ G x star) (dp : tm_ G p (arr star e x)) (dsx : tm_ G sx star) (dhx : tm_ G hx (arr star sx x))
@@ -36,4 +36,3 @@ Proof.
   intros wG dd. refine (ty_subst name T' _ _ _ (ok_snoc _ _ _ _ _ _ _ (over_sub wG) _) (ctx_scope _ _ _ (fst components_ok)) _ (snd components_ok)). exact dd.
 Qed.
 End At.
-Print Assumptions second_component.

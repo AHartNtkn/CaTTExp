@@ -156,5 +156,3 @@ Proof.
   repeat constructor. now apply stars_ok.
 Qed.
 End Frames.
-Print Assumptions nat_frame_typed.
-Print Assumptions natb_row.

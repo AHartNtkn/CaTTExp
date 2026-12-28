@@ -117,5 +117,3 @@ Proof.
 Qed.
 End Scope.
 End Map.
-Print Assumptions usual_in.
-Print Assumptions usual_subst.

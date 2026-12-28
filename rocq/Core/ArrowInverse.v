@@ -162,4 +162,3 @@ Proof.
 Qed.
 End At.
 End Inverse.
-Print Assumptions arrow_cell_inverse.

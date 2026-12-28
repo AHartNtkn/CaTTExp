@@ -8,7 +8,7 @@
    at sum. Their types are too large to be written out. *)
 From Stdlib Require Import Arith.PeanoNat Bool.Bool Lists.List.
 From CaTTExp Require Core.Kernel.
-From CaTTExp Require Import Core.Syntax Core.Typing Core.Subst Core.Contract Core.Cells Core.Brep Core.StructureNames Core.Structures Core.Telescope Core.FibData Core.Desc Core.StructuresExamples Core.Equations Design.OverSort Design.Remembering Design.OverSortExamples Design.OverSortGenerators Design.OverSortFull.
+From CaTTExp Require Import Core.Syntax Core.Typing Core.Subst Core.Contract Core.Cells Core.Brep Core.StructureNames Core.Structures Core.Telescope Core.FibData Core.Desc Core.StructuresExamples Core.Equations Design.OverSort Core.CheckOnce Design.OverSortExamples Design.OverSortGenerators Design.OverSortFull.
 Import ListNotations.
 Local Notation v := (@var name).
 (* over X and El (0 to 8): W, a : W → X, c : a ; El → X *)
@@ -30,20 +30,17 @@ Definition sum_c : Tm name := comp sum_F (pull n_st e X p Z a) sum_in X c.
 Definition sum_W := pull n_st e X p sum_F sum_c.
 Definition sum_pW : Tm name := comp sum_W sum_F (p_down n_st e X p sum_F sum_c) sum_S sum_pF.
 End Sum.
-Example pairs_signature : ok_ctx_ pairs_sig && last_signature 9 pairs_sig = true. Proof. vm_cast_no_check (eq_refl true). Qed.
-Example pairs_rows : ok_last s_form 9 9 (sig pairs_sig) && forallb (fun i => ok_last s_gen i 9 (sig pairs_sig)) [10; 11] && forallb (fun i => ok_last s_lift_cell i 9 (sig pairs_sig)) [10; 11] = true.
-Proof. vm_cast_no_check (eq_refl true). Qed.
 Definition V2 := op_ V1 2 (sum_S 2) (sum_W 2) (sum_pW 2).
 (* o_d for any S, W and p_w, over El and these three; and at given ones *)
 Definition Over : Ctx name := op_ (fold_left extend [star; star; arr star (v 10) (v 9)] (fib_ctx n_st n_cell (extend empty star) (v 0))) 0 (v 9) (v 10) (v 11).
 Example over_context : ok_ctx_ Over = true. Proof. vm_cast_no_check (eq_refl true). Qed.
 Definition at_ : Sub name := subs (map v (seq 2 9) ++ [sum_S 2; sum_W 2; sum_pW 2]).
-Example at_typed : remembers star_table [is_sub V1 at_ (Brep.take 12 Over)] = true. Proof. vm_cast_no_check (eq_refl true). Qed.
+Example at_typed : all_once star_table [is_sub V1 at_ (Brep.take 12 Over)] = true. Proof. vm_cast_no_check (eq_refl true). Qed.
 Lemma V2_is : V2 = instantiate V1 12 at_ Over. Proof. vm_cast_no_check (eq_refl V2). Qed.
-Lemma ctx_of T (G : Ctx name) : remembers T [is_ctx G] = true -> ok_ctx name T G.
-Proof. intros h%remembers_sound. inversion h as [|? ? p _]; subst. now inversion p. Qed.
-Lemma sub_of T (G : Ctx name) s D : remembers T [is_sub G s D] = true -> ok_ctx name T G * ok_sub name T G s D.
-Proof. intros h%remembers_sound. inversion h as [|? ? p _]; subst. inversion p; subst. now split. Qed.
+Lemma ctx_of T (G : Ctx name) : all_once T [is_ctx G] = true -> ok_ctx name T G.
+Proof. intros h%all_once_sound. inversion h as [|? ? p _]; subst. now inversion p. Qed.
+Lemma sub_of T (G : Ctx name) s D : all_once T [is_sub G s D] = true -> ok_ctx name T G * ok_sub name T G s D.
+Proof. intros h%all_once_sound. inversion h as [|? ? p _]; subst. inversion p; subst. now split. Qed.
 Lemma below : 12 <= len Over. Proof. vm_compute. repeat constructor. Qed.
 Theorem sum_context : ok_ctx name star_table V2.
 Proof.

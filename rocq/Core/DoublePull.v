@@ -156,4 +156,3 @@ Lemma tdp_ok : ok_sub name T RT (list_sub tdp) DP. Proof. apply (args_known _ _ 
 Definition rt_ := sub_ d2 tdp.
 Theorem round_trip : ok_tm name T RT rt_ (eqv (hom dU dU) (unit_ star dU) (tm (cmp (mp dU (v 7) (v 14)) (mp (v 7) dU (v 15))))).
 Proof. refine (puts _ DP _ _ _ _ DP_ok tdp_ok same_over_base _). vm_compute. reflexivity. Qed.
-Print Assumptions same_over_base. Print Assumptions round_trip.

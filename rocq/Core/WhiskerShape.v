@@ -9,12 +9,13 @@
    the value of f with h put in (the tree itself), the layout o₀, o₁, f, f′, c and the
    reading of each type. At every height k + 1: the pattern [patk k] (its column of cells
    c₀, c₀′, …, c_k and its type, whose ends are the whiskers of the height below; [pat] at
-   height 1, and [pat2] at height 2 on the lists of [patk_two]) is read as the disk of dimension k + 2 with a type like
+   height 1, and [pat2] at height 2 on the lists of [patk_two] in Examples/WhiskerShapeExamples.v) is read as the disk of dimension k + 2 with a type like
    that of its top cell ([reading_patk], [reads_disk_every]), and [Kernel.accept] holds on
    it ([accept_every]), for every list, nonempty set of places that carry and gap g ≤ n.
    The reading of an inner whisker is [wtm_W]; the type at each height is read by
    induction ([read_Ak]); the disk at each height is accepted ([accept_Thk]). That
-   [patk] is a type is checked by computation up to height 5 only. *)
+   [patk] is a type is checked by computation up to height 5 only,
+   in Examples/WhiskerShapeExamples.v. *)
 From Stdlib Require Import Bool.Bool Lists.List Arith.PeanoNat Lia.
 From CaTTExp Require Import Core.Syntax Core.Typing Core.Cells Core.Contract Core.ContractRun Core.Multimap Core.Structures Core.MultimapStructures Core.Kernel Core.PlanarTree Core.PlanarWhiskerExamples.
 From CaTTExp Require Core.Side Core.ContractInduction Core.ContractInverse Core.CellsTyped Core.WhiskerReading WhiskerSide DesArity Core.Variables PasteOrder Core.CarrierData Core.CarrierDataRows Core.Pure GraySupport.
@@ -1102,8 +1103,6 @@ Fixpoint Ak cs g (k : nat) (cl : list (Ty K)) {struct k} : Ty K :=
                         (sbs (map var (seq 0 (Z + 2 + length (col cs g k))) ++ [x] ++ map (fun j => var (Z + 3 + length cl + j)) (seq 0 (length (car cs))))) in
            arrg (Ak cs g k cl) (W (var (Z + 3 + 2 * k))) (W (var (Z + 4 + 2 * k))) g end.
 Definition patk cs g k := (cx (pbase cs (col cs g k)), Ak cs g k (col cs g k)).
-Example patk_two : forall cs, In cs [[true; false]; [false; true]; [true; true]; [true; false; true]] -> forall g, g <= 3 -> patk cs g 1 = pat2 cs g.
-Proof. intros cs i g lg. destruct i as [<-|[<-|[<-|[<-|[]]]]]; (destruct g as [|[|[|[|g]]]]; [| | | |lia]); vm_compute; reflexivity. Qed.
 
 Section Heights.
 Variables (cs : list bool) (g : nat).
@@ -1402,9 +1401,6 @@ Proof.
     destruct C; [contradiction| |]; cbn [Generic.tree_side]; unfold Generic.word_case; rewrite r; apply orb_true_r.
 Qed.
 End Every.
-(* Height 1 is the pattern of PlanarWhiskerExamples.v; height 2 is its pat2 on the lists checked in [patk_two] *)
-Example patk_one cs g : patk cs g 0 = pat cs g.
-Proof. reflexivity. Qed.
 Theorem reads_disk_every cs g k : 1 <= length (car cs) -> g <= length cs ->
   match Generic.word_reading rule sh as_multimap (fst (patk cs g k)) (snd (patk cs g k)) with
   | Some (Th, R, _) => Th = ContractInduction.disk (Bk k) /\ WhiskerSide.sim (read_ty R) (Side.plain_ty (generic (Bk k))) | None => False end.
@@ -1421,5 +1417,3 @@ Proof. intros m1 le. exact (accept_patk cs g m1 (gap_valid_le _ _ le) k). Qed.
 Definition ok_k k (cs : list bool) g := let '(D, A) := patk cs g k in
   andb (check_ty K mtable (check_premises K mtable 60) D A) (checks K mtable 60 D (coh_ m_rule D A (ids (len D))) A).
 Definition all_ok_k k n := forallb (fun cs => if existsb (fun b => b) cs then forallb (ok_k k cs) (seq 0 (S n)) else true) (bools n).
-Example heights_three_to_five : map (fun k => all_ok_k k 3) [2; 3] = [true; true] /\ all_ok_k 4 2 = true.
-Proof. split; vm_compute; reflexivity. Qed.

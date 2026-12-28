@@ -174,4 +174,3 @@ Proof.
   pose proof (all _ (generic_fits rule_name D)) as eg. apply (clear_eval D _ _ ri hD), ends_differ in eg. cbn [fst] in eg. rewrite eg, (all r f). apply fit_pair.
 Qed.
 End Linear.
-Print Assumptions linear_value.

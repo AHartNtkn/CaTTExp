@@ -160,4 +160,3 @@ Proof.
   { apply (args_known empty Tr [0; 1; 2; 3; 4; 5; 6]); [reflexivity|]. repeat split; [now inversion h1|now inversion h1|now inversion h2|now inversion h3|exact d1|exact d2|exact d3]. }
   exact (puts _ _ _ _ _ _ (fst Tr_ok) s (snd Tr_ok) eq_refl).
 Qed.
-Print Assumptions loops_of_the_circle.

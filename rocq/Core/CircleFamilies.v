@@ -18,7 +18,6 @@ Definition Auto : list (Ty name) := [star; ob 0 0; ob 0 0; eqv (ob 0 0) (comp (v
 Definition A_ := v 0. Definition ea := mp A_ A_ (v 1). Definition ea' := mp A_ A_ (v 2).
 Definition ab := eqn A_ A_ (tm (cmp ea ea')) (unit_ star A_) (v 3). Definition ba := eqn A_ A_ (tm (cmp ea' ea)) (unit_ star A_) (v 4).
 Definition oA : ov := mkov A_ (bang_ A_) top_ (bang_ (Two top_)).
-Example same_points : top_ = point /\ bang_ two = to_point two /\ Two top_ = two. Proof. vm_compute. repeat split; reflexivity. Qed.
 (* A map e : A → A as a map A ↓ ⊤ → A, and the cell for its inverse *)
 Definition over_pt i (e : map_ (K := name)) : map_ := cmp (pr_ csig (pt oA i)) e.
 Definition cancel (k0 k1 l0 l1 e e' : map_ (K := name)) (c : eq_ (K := name)) i : eq_ := let p := pt oA i in let kh := k_hat oA oA k0 k1 i in
@@ -102,4 +101,3 @@ Proof.
   - exact (fst (h_legs D wD oA A_ (bang_ A_) (bang_ (Two top_)) oA_ok oA_ok _ _ m0 m1)).
   - exact (fst (h_legs D wD oA A_ (bang_ A_) (bang_ (Two top_)) oA_ok oA_ok _ _ m0 m2)).
 Qed.
-Print Assumptions hA_inverse.

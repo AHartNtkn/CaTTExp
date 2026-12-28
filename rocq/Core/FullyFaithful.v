@@ -95,4 +95,3 @@ Proof. split; [apply closed_sound|apply ctm_sound]; vmc. Qed.
 Theorem full_ok : ok_ctx name T (ctx_of UD). Proof. apply closed_sound. vmc. Qed.
 Theorem full : ok_tm name T (ctx_of UD) (pf ur_) (eqv (ob 1 7) (v 8) (v 9)). Proof. apply ctm_sound. vmc. Qed.
 Theorem full_at : ok_tm name T (ctx_of UD) urt (eqv (eq_ty gK) (pf (pre_ hs ur_)) (v 10)). Proof. apply ctm_sound. vmc. Qed.
-Print Assumptions nb_ok. Print Assumptions full_one. Print Assumptions full. Print Assumptions full_at.

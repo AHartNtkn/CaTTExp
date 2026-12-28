@@ -486,4 +486,3 @@ Proof.
 Qed.
 End Component.
 End Subst.
-Print Assumptions comp_ty_subst. Print Assumptions comp_ty_scope.

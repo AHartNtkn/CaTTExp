@@ -133,5 +133,3 @@ Proof.
   intros a b c d h. cbn in h. rewrite !andb_true_iff in h. destruct h as (x & y & z & _).
   unfold unit_swap_at. destruct S1, T1, bS, bT; cbn in *; now rewrite ?a, ?b, ?c, ?d, ?x, ?y, ?z.
 Qed.
-Print Assumptions whisk_x_scope.
-Print Assumptions ctype_x_subst.

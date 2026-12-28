@@ -44,4 +44,3 @@ Definition Row17 := Row 0 17 ++ [sub_ (pf FullyFaithful.ur_) ofa].
 Lemma o18m : ok_tm name T OSm (sub_ FullyFaithful.urt ofa) (typ (ctx_of OSe) 18 Row17). Proof. refine (put _ _ _ _ _ _ FullyFaithful.full_ok ofa_ok FullyFaithful.full_at _). vm_compute. reflexivity. Qed.
 Lemma o18 : ok_tm name T OS_ (nt oar 18) (typ (ctx_of OSe) 18 oar).
 Proof. change (nt oar 18) with (sub_ (sub_ FullyFaithful.urt ofa) oar1). refine (through OS_ OSm (ctx_of OSe) 18 _ Row17 oar oar1 _ OSm_ok oar1_ok eq_refl _ _ o18m); [vm_compute; reflexivity|reflexivity]. Qed.
-Print Assumptions o18.

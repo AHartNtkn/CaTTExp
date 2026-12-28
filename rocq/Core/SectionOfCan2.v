@@ -130,4 +130,3 @@ Lemma vsa_ok : ok_sub name T VS (list_sub vsa) VR. Proof. apply (args_known _ _ 
 Definition Lg := sub_ vL vsa. Definition can_ := sub_ vcan vsa. Definition back_ := sub_ Rback vsa. Definition back_cell := sub_ Rcell vsa.
 Theorem section_of_can : is_back VS Lg can_ back_ back_cell.
 Proof. exact (move_section VS VR vsa vL vcan Rback Rcell VR_ok vsa_ok eq_refl section_R). Qed.
-Print Assumptions section_of_can.

@@ -18,12 +18,12 @@
    kernel's table alone does not give it. *)
 From Stdlib Require Import Arith.PeanoNat Bool.Bool Lists.List.
 From CaTTExp Require Core.Kernel Core.InductionEvery.
-From CaTTExp Require Import Core.Syntax Core.Typing Core.Subst Core.Contract Core.Cells Core.Brep Core.StructureNames Core.Structures Core.Telescope Core.FibData Core.Desc Core.StructuresExamples Core.EquationCells Core.Equations Design.OverSort Design.Remembering Design.OverSortExamples Design.OverSortGenerators.
+From CaTTExp Require Import Core.Syntax Core.Typing Core.Subst Core.Contract Core.Cells Core.Brep Core.StructureNames Core.Structures Core.Telescope Core.FibData Core.Desc Core.StructuresExamples Core.EquationCells Core.Equations Design.OverSort Core.CheckOnce Design.OverSortExamples Design.OverSortGenerators.
 Import ListNotations.
 Local Notation v := (@var name).
 Local Notation path := (path n_cell). Local Notation turn := (turn n_cell). Local Notation pre_ := (pre_ n_cell). Local Notation post_ := (post_ n_cell).
 Local Notation assoc := (assoc n_cell). Local Notation one_l := (one_l n_cell).
-Definition holds (G : Ctx name) (l : list (Tm name * Ty name)) : bool := remembers star_table (map (fun '(t, A) => is_tm G t A) l).
+Definition holds (G : Ctx name) (l : list (Tm name * Ty name)) : bool := all_once star_table (map (fun '(t, A) => is_tm G t A) l).
 (* cells between objects *)
 Definition back_cell (a b c : Tm name) : Tm name := FibData.under n_cell [star; star; eqv star (v 0) (v 1)] star (v 1) (v 0) [a; b; c].
 Definition then_cell (a b c x y : Tm name) : Tm name := FibData.under n_cell [star; star; star; eqv star (v 0) (v 1); eqv star (v 1) (v 2)] star (v 0) (v 2) [a; b; c; x; y].
@@ -104,42 +104,37 @@ End Gluing.
 Example glued_context : ok_ctx_ (Glued true) && ok_ctx_ (Glued false) = true. Proof. vm_cast_no_check (eq_refl true). Qed.
 Example glued_signature : star_signature 19 (Glued true) && star_signature 19 (Glued false) = true. Proof. vm_cast_no_check (eq_refl true). Qed.
 Lemma context_of G : ok_ctx_ G = true -> ok_ctx name star_table G.
-Proof. intros h%remembers_sound. inversion h as [|? ? p _]; subst. now inversion p. Qed.
+Proof. intros h%all_once_sound. inversion h as [|? ? p _]; subst. now inversion p. Qed.
 Theorem glued_generators d : ok_sub name star_table (Par d) (gens true 19 (Glued d)) (Glued d).
 Proof.
   destruct (proj1 (andb_true_iff _ _) glued_context) as [w1 w2]. destruct (proj1 (andb_true_iff _ _) glued_signature) as [s1 s2].
   assert (e : Par d = Brep.take 19 (Glued d)) by (destruct d; vm_compute; reflexivity). rewrite e.
   apply generators_ok; [destruct d; now apply context_of|destruct d; assumption].
 Qed.
-Example base_signature : forallb (fun d => ok_ctx_ (Base d) && signature n_st n_cell Kernel.bare_same Kernel.multimap true 19 (Base d)) [true; false] = true.
-Proof. vm_cast_no_check (eq_refl true). Qed.
 Example lift_ok : forallb (fun d => holds (Base d) (lift_types d)) [true; false] = true. Proof. vm_cast_no_check (eq_refl true). Qed.
-Lemma onto_ok : forallb (fun d => remembers star_table [is_sub (Par d) (onto d) (Base d)]) [true; false] = true. Proof. vm_cast_no_check (eq_refl true). Qed.
+Lemma onto_ok : forallb (fun d => all_once star_table [is_sub (Par d) (onto d) (Base d)]) [true; false] = true. Proof. vm_cast_no_check (eq_refl true). Qed.
 Lemma tms_of G l : holds G l = true -> forall t A, In (t, A) l -> inhabited (ok_ctx name star_table G * ok_tm name star_table G t A).
 Proof.
-  unfold holds. intros h%remembers_sound. induction l as [|[s B] l IH]; intros t A m; [destruct m|]. cbn [map] in h. inversion h as [|? ? p more]; subst.
+  unfold holds. intros h%all_once_sound. induction l as [|[s B] l IH]; intros t A m; [destruct m|]. cbn [map] in h. inversion h as [|? ? p more]; subst.
   destruct m as [[= -> ->]|m]; [|exact (IH more t A m)]. inversion p; subst. now constructor.
 Qed.
 (* u : U → U′, b_i ; u ≡ b_i′, and the cell of u at r, whose right end is r′ *)
 Theorem glue_ok d t A : In (t, A) (lift_types d) -> inhabited (ok_tm name star_table (Par d) (subst_tm t (onto d)) (subst_ty A (onto d))).
 Proof.
   intros m. destruct (tms_of _ _ (proj1 (forallb_forall _ _) lift_ok d ltac:(destruct d; cbn; auto)) t A m) as [[w h]]. constructor.
-  pose proof (proj1 (forallb_forall _ _) onto_ok d ltac:(destruct d; cbn; auto)) as s. cbv beta in s. apply remembers_sound in s. inversion s as [|? ? p _]; subst. inversion p; subst.
+  pose proof (proj1 (forallb_forall _ _) onto_ok d ltac:(destruct d; cbn; auto)) as s. cbv beta in s. apply all_once_sound in s. inversion s as [|? ? p _]; subst. inversion p; subst.
   eapply (tm_subst name star_table); [eassumption|exact (ctx_scope _ _ _ w)|exact h].
 Qed.
-Example lift_r_end : forallb (fun d => match lift_r_ty d with eqv (arrg _ x y _) _ r | eqv (eqv _ x y) _ r => forallb (fun '(a, b) => eqb_tm name Kernel.bare_same a b) [(x, v 20); (y, v 21); (r, v 22)] | _ => false end) [true; false] = true.
-Proof. vm_compute. reflexivity. Qed.
 (* at b0 for e = false and at b1 for e = true *)
 Definition args_at d (e : bool) := let '(i, j, f) := if e then (21, 33, 9) else (20, 28, 1) in subs [new d 20; U' d; v 0; new d 21; bu d i; new d j; end_cell d i; v f; new d (3 + j)].
-Lemma args_ok : forallb (fun d => remembers star_table [is_sub (Par d) (args_at d false) totals; is_sub (Par d) (args_at d true) totals]) [true; false] = true.
+Lemma args_ok : forallb (fun d => all_once star_table [is_sub (Par d) (args_at d false) totals; is_sub (Par d) (args_at d true) totals]) [true; false] = true.
 Proof. vm_cast_no_check (eq_refl true). Qed.
 Local Opaque new U' u U bu end_cell.
 Theorem restrict_ok d (e : bool) : ok_tm name star_table (Par d) (if e then restrict d 21 33 9 else restrict d 20 28 1) (if e then eqv star (total d (bu d 21)) (v 9) else eqv star (total d (bu d 20)) (v 1)).
 Proof.
   assert (s : ok_sub name star_table (Par d) (args_at d e) totals).
-  { pose proof (proj1 (forallb_forall _ _) args_ok d ltac:(destruct d; cbn; auto)) as a. cbv beta in a. apply remembers_sound in a. inversion a as [|? ? a1 a2]; subst. inversion a2 as [|? ? a3 _]; subst.
+  { pose proof (proj1 (forallb_forall _ _) args_ok d ltac:(destruct d; cbn; auto)) as a. cbv beta in a. apply all_once_sound in a. inversion a as [|? ? a1 a2]; subst. inversion a2 as [|? ? a3 _]; subst.
     destruct e; [now inversion a3|now inversion a1]. }
-  pose proof same_total_ok as g. unfold holds in g. cbn [map] in g. apply remembers_sound in g. inversion g as [|? ? g1 _]; subst. inversion g1 as [| |? ? ? w t|]; subst.
+  pose proof same_total_ok as g. unfold holds in g. cbn [map] in g. apply all_once_sound in g. inversion g as [|? ? g1 _]; subst. inversion g1 as [| |? ? ? w t|]; subst.
   pose proof (tm_subst name star_table _ _ _ s (ctx_scope _ _ _ w) _ _ t) as r. destruct e; unfold args_at in r; exact r.
 Qed.
-Print Assumptions restrict_ok.

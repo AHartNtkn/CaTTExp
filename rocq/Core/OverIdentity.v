@@ -102,7 +102,6 @@ Definition m_of W t e w := comp2 W (v 0) (tu W t) (tv W t) (lwhisker W (v 3) t (
 Definition chi_of (l : list (Tm name)) := let W := nt l 0 in let t := nt l 1 in let e := nt l 2 in let w := nt l 3 in
   [W; t; e; m_of W t e w; whisker W (v 0) (tv W t) e w (v 1) (v 2); chi_r n_cell W (v 0) (tu W t) (tv W t) (lwhisker W (v 3) t (v 0) (v 4) (v 5) (v 6)) e w (v 1) (v 2)].
 Definition ch := mp Lx Rx (toR (chi_of Lall)).
-Example ch_is : tm ch = chi n_st n_cell (v 0) (v 1) (v 2) (v 3) (v 4) (v 5) (v 6). Proof. vm_compute. reflexivity. Qed.
 Definition Dd : list (Ty name) := [star; star; eqv star (v 0) (v 1); ob 0 1; eqv (ob 0 1) (ar star (v 0) (v 1) (v 2)) (v 3)].
 Definition back_ := ar star (v 1) (v 0) (under [star; star; eqv star (v 0) (v 1)] star (v 1) (v 0) (map v (seq 0 3))).
 Definition dargs := [Lx; Rx; v 7; tm ch; v 8].
@@ -263,5 +262,3 @@ Proof.
   pose proof (Kernel.kernel_subst _ _ Pg Pf _ _ _ wg s_g_ok x) as x1. pose proof (Kernel.kernel_subst _ _ Pg Pf _ _ _ wg s_g_ok y) as y1.
   split; [exact (Kernel.kernel_subst _ _ Pf Pa _ _ _ wf s_f_ok x1)|exact (Kernel.kernel_subst _ _ Pf Pa _ _ _ wf s_f_ok y1)].
 Qed.
-
-Print Assumptions over_identity.

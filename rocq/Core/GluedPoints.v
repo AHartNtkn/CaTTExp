@@ -122,5 +122,3 @@ Proof.
   - refine (put _ _ _ _ _ _ M3_ok p_B_ok point_fuse_at _). vmc.
   - refine (put _ _ _ _ _ _ M3_ok p_C_ok point_fuse_at _). vmc.
 Qed.
-
-Print Assumptions lifts_ok. Print Assumptions rKK_ok.

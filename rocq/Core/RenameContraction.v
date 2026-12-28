@@ -289,6 +289,3 @@ Proof.
   rewrite !then_relabel, !unit_relabel. reflexivity.
 Qed.
 End Renaming.
-
-Print Assumptions full_contraction_relabel.
-Print Assumptions arrow_of_relabel.

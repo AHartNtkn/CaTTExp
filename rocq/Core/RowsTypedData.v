@@ -288,5 +288,3 @@ Proof.
   - right. rewrite grpd_plain in h by exact s. split; [exact h|]. exact (all_plain _ _ _ _ _ _ h).
 Qed.
 End KernelData.
-Print Assumptions kernel_data_typed.
-Print Assumptions all_rows.

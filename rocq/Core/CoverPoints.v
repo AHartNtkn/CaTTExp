@@ -235,4 +235,3 @@ Proof.
 Qed.
 Lemma Qt_ok : ok_ctx name T Qt. Proof. apply closed_sound. vmc. Qed.
 Theorem KKq_ok : ok_tm name T Qt KKq (is_ niEq zgl). Proof. apply ctm_sound. vmc. Qed.
-Print Assumptions at_points. Print Assumptions usQ_ok. Print Assumptions KKq_ok.

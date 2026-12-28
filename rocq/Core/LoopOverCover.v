@@ -143,4 +143,3 @@ Proof.
   pose proof (Kernel.kernel_subst _ _ OM ON _ _ _ OM_ok w cover_over_loop) as d.
   apply (args_known ON (ctx_of LK) [15]); [vmc|]. repeat split. refine (ok_as _ _ _ _ d _). vmc.
 Qed.
-Print Assumptions cover_over_loop.

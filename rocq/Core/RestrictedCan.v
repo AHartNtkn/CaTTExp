@@ -40,4 +40,3 @@ Definition ican := mp iL (v 0) (recS igp ikE). Definition ipi := mp iL (v 1) (re
 Theorem IC_ok : ok_ctx name T IC. Proof. apply closed_sound. vmc. Qed.
 Lemma iQ2_ok : ok_tm name T IC iQ2 (typ KA 30 ika). Proof. apply ctm_sound. vmc. Qed.
 Theorem ika_ok : ok_sub name T IC (list_sub ika) KA. Proof. apply (args_known _ _ [30]); [vmc|exact (iQ2_ok, tt)]. Qed.
-Print Assumptions ika_ok.

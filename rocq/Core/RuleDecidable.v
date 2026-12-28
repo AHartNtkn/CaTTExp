@@ -282,6 +282,3 @@ End Table.
 Definition no_names (a b : Empty_set) : bool := true.
 Lemma no_names_sound a b : no_names a b = true -> a = b. Proof. destruct a. Qed.
 Definition map_ctx_ : Ctx (named Empty_set) := extend (extend (extend empty star) star) (arr star (var 0) (var 1)).
-Example runs : let H := arr star (var 0) (var 1) in let d := typed_dec no_names no_names_sound map_ctx_ (refl_ rule H (var 2)) in
-  (d (eqv H (var 2) (var 2)), d (arr H (var 2) (var 2))) = (true, false).
-Proof. vm_compute. reflexivity. Qed.

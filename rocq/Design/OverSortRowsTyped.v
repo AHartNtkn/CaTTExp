@@ -35,4 +35,3 @@ Proof.
     destruct first; constructor; first [reflexivity|exact c|apply ok_var; exact e|constructor; fail|constructor].
 Qed.
 End Rows.
-Print Assumptions star_form_typed.

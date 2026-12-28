@@ -442,4 +442,3 @@ Proof.
 Qed.
 End At.
 End Kernel.
-Print Assumptions kernel_nat_typed. Print Assumptions kernel_form_typed. Print Assumptions kernel_unit_typed.

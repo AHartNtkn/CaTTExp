@@ -117,5 +117,3 @@ Proof.
 Qed.
 End Natural.
 End Rows.
-Print Assumptions unit_beta_typed. Print Assumptions nat_beta_typed.
-

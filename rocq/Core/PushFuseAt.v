@@ -36,4 +36,3 @@ Definition atFR ps sg ta h (us : nat -> eq_ (K := name)) i := path (turn (assoc 
 Definition PFt i := atF (Row 0 5) (Row 5 4) (Row 9 4) (v 13) usv (v 16) i.
 Definition PFty i := let ps := Row 0 5 in eqt_ (pre_ (lgS ps i) SFv) (atFR ps (Row 5 4) (Row 9 4) (v 13) usv i).
 Theorem push_fuse_at : (ok_tm name T MS (PFt 0) (PFty 0) * ok_tm name T MS (PFt 1) (PFty 1))%type. Proof. split; apply ctm_sound; vmc. Qed.
-Print Assumptions push_fuse_at.

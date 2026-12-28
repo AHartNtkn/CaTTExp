@@ -89,4 +89,3 @@ Proof.
   now rewrite take_all in d by lia.
 Qed.
 End Generators.
-Print Assumptions generators_ok.

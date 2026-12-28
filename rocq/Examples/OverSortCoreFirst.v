@@ -5,7 +5,7 @@
    [star_signature] does not accept such an entry. *)
 From Stdlib Require Import Arith.PeanoNat Bool.Bool Lists.List.
 From CaTTExp Require Core.Kernel.
-From CaTTExp Require Import Core.Syntax Core.Typing Core.Contract Core.Brep Core.StructureNames Core.Structures Core.Telescope Core.FibData Core.StructuresExamples Design.OverSort Design.Remembering.
+From CaTTExp Require Import Core.Syntax Core.Typing Core.Contract Core.Brep Core.StructureNames Core.Structures Core.Telescope Core.FibData Core.StructuresExamples Design.OverSort Core.CheckOnce.
 Import ListNotations.
 Local Notation v := (@var name).
 (* V; Z : ⋆, f : Core(Z) → V, X over ⋆ *)
@@ -14,5 +14,5 @@ Definition core_first : Ctx name :=
 Example core_first_read : star_any 1 core_first && star_any 1 (Brep.take 2 core_first) && negb (star_signature 1 core_first) = true. Proof. vm_compute. reflexivity. Qed.
 Example kernel_refuses : any_signature n_st Kernel.bare_same Kernel.multimap 1 (Brep.take 3 core_first) = false. Proof. vm_compute. reflexivity. Qed.
 (* Γ, σ, τ, h is well formed, and (σ, 1_σ) is a point of it, so (nat) and (nat-β) are well typed at every C (Design/OverSortEveryType.v) *)
-Example core_first_ready : remembers star_table [is_ctx core_first; is_ctx (ncx_x 1 core_first); is_sub core_first (one_sub_x 1 core_first) (ncx_x 1 core_first)] = true.
+Example core_first_ready : all_once star_table [is_ctx core_first; is_ctx (ncx_x 1 core_first); is_sub core_first (one_sub_x 1 core_first) (ncx_x 1 core_first)] = true.
 Proof. vm_cast_no_check (eq_refl true). Qed.

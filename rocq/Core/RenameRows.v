@@ -99,9 +99,3 @@ Local Abbreviation image_at_ N := (@image_rows (head N) (@structure N) (@rule N)
 Lemma image_row_relabel b ix : image_at_ N b (rix ix) = option_map (relabel_row label) (image_at_ M b ix).
 Proof. destruct ix; try reflexivity. destruct b; vm_compute; reflexivity. Qed.
 End Renaming.
-
-Print Assumptions multimap_row_relabel.
-Print Assumptions product_row_relabel.
-Print Assumptions descent_row_relabel.
-Print Assumptions fill_row_relabel.
-Print Assumptions image_row_relabel.

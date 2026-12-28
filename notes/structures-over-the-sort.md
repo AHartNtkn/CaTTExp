@@ -1,6 +1,6 @@
 # First structures over ⋆
 
-*2026-12-27, ledger S139. Thread "Design a universe of ω-categories". Argument level. The rules are **attacked and hold** (`reviews/structures-over-the-sort-check-2026-12-27.md`, "Check kernel derivations and decidability"), and its points N-1 to N-6 are written in. Strength, existence and sizes are **read** (`reviews/structures-over-the-sort-strength-reading-2026-12-27.md`, called SR), with E-1 and E-2 written in. Canonicity is in `structures-over-the-sort-canonicity.md`, unread. Anthony asked for something that generalizes first and last structures, keeps the style of the kernel, and may be a bit more complicated. This is a proposal for it. Nothing is adopted. It continues `families-as-maps-to-the-sort.md`, and it would replace the rule of `universe-as-last-family.md`.*
+*2026-12-27, ledger S139. Thread "Design a universe of ω-categories". Argument level. The rules are **attacked and hold** (`reviews/structures-over-the-sort-check-2026-12-27.md`, "Check kernel derivations and decidability"), and its points N-1 to N-6 are written in. Strength, existence and sizes are **read** (`reviews/structures-over-the-sort-strength-reading-2026-12-27.md`, called SR), with E-1 and E-2 written in. Soundness in open contexts and canonicity are in `structures-over-the-sort-canonicity.md`, **read** too. Anthony asked for something that generalizes first and last structures, keeps the style of the kernel, and may be a bit more complicated. This is a proposal for it. Nothing is adopted. It continues `families-as-maps-to-the-sort.md`, and it would replace the rule of `universe-as-last-family.md`.*
 
 ## 0. Outcome
 
@@ -27,17 +27,19 @@ d : S⃗ → X  over w           w : (S⃗ ▸ ⋆) a fixed family           sta
 r : u → v  over ω           ω : w_u → w_v                          stands for   r   and   the cell r ▹ El ≡ ω
 ```
 
-A carrier may lie over an object and over ⋆ at once. The general base is a finite list, of which each part may be missing:
+**A list as base, derived.** Two constructions need a carrier over more than ⋆:
 ```
 X : ⋆   over  (k : B;   W : ⋆;   v : W → D_k)                          B an object, D families over B
 ```
-(k : B) alone is the base of the sheet, and (W : ⋆) alone is the one above. A family of universes over B needs the first two parts (E-2). The third is needed for canonicity of instances under a binder (`structures-over-the-sort-canonicity.md` §5). It also gives universes of objects with a map to a fixed D. What (form) says about it (`reviews/structures-over-the-sort-two-bases-check-2026-12-27.md` §4, where it is found decidable, with unique types):
-- *Parts.* The parts that are present are displayed. v requires W. If k is missing, B is ⊤.
-- *Entries.* d : S⃗ → X is declared over (b, w, ν), with b : (S⃗ ▸ B), w a fixed family and ν : w → b ; D. It stands for d, o : d ; k ≡ b, o′ : d ; El ≡ w, and o″ : d ▹ v ≡ ν, moved along o and o′.
-- *Cells.* r : u → v′ is declared over (ω, ω′, ω″). Here ω″ is a cell of type ≡, the square of ν_u, ω′, ν_v′ and the transport of D along ω. For a carrier over the parts k and W only, ν and ω″ are absent.
-- El, v and the cells o′, o″ are the only parts of a first signature that end in ⋆ or in a family. A morphism preserves k, El and v by cells of type ≡.
+A family of universes over B needs k and W (E-2). Instances under a binder need v as well, for canonicity. An earlier version made this a rule. It is not needed (`reviews/structures-over-the-sort-canonicity-check-2026-12-27.md` §5, checked in `reviews/list-base-derivation-check-2026-12-28.md`):
+```
+P(T)  :=  ∀( W;  k : W → B,  a : W → T,  v : a ; El → k ; D )                          the triples
+T     :=  μ( T full in ⋆;   op_d : S⃗(P(T)) → T   over w_d,   for each entry d )        the values that occur
+X     :=  μ( X over P(T);   the entries of Δ,   d over (b_d, op_d, ν_d) )               an ordinary first structure
+```
+X is the first structure of Δ over the list, with El_X the family of its code in T. So the list is a *named derived former.* Its rules, with the cells that an entry stands for, are in `reviews/structures-over-the-sort-two-bases-check-2026-12-27.md` §4.
 
-*Why a base and not an entry.* As an entry, v would need a value at every point that the other entries make. That is the reason why the sheet has bases at all.
+*What this says about the base ⋆.* With B := ⊤ and D := ⊤ the same construction applies to every signature over ⋆. So the base ⋆ is needed as a primitive only for signatures that are full in ⋆. All others, such as Ty in §3, are ordinary first structures over such a T. In one sentence: *what is new is the first full part of ⋆ that is closed under given operations.*
 
 *The use for a family of universes* needs a lemma, which holds (T-1 in §3 of the same review): over a groupoid S, the fibre at s of a first structure over S and ⋆ is the first structure of the signature at s, if every source is a fibre product over S and every b is a projection.
 
@@ -45,7 +47,7 @@ X : ⋆   over  (k : B;   W : ⋆;   v : W → D_k)                          B a
 ```
 N ↓ X  =  ∀(W;  a : W → N,  b : W → X,  r : a ; n → b ; El)           x in X, z in N, and a map n_z → El_x
 ```
-For N = ⊤ and n = ⊤ this is ∫El, the object of pairs (x, a point of El_x). A map from {x} × El_x into X, for varying x, is an entry of this kind.
+The cell r may go either way between El and a fixed family, or between two pullbacks of El. The triples P(T) above use El → D, and Arr(X) in §2 uses El → El. For N = ⊤ and n = ⊤ this is ∫El, the object of pairs (x, a point of El_x). A map from {x} × El_x into X, for varying x, is an entry of this kind.
 
 **Test.** In (lift) for a first signature, A may be ⋆. This applies to signatures in which no carrier stands in a source and every target is a carrier itself, since ⋆ is not a source and ⋆ × ⋆ is not an object. Cells stand after the whole source, or before it (`reviews/families-as-maps-to-the-sort-check-2026-12-27.md`, M-1). For a signature over ⋆, a structure is an object A with a family F over it.
 
@@ -175,7 +177,7 @@ So **a first structure over ⋆ is a first structure over an object V, and V dro
 
 ### Canonicity
 
-It is written in `structures-over-the-sort-canonicity.md`, relative to the inputs of S107, and it is unread. In the gluing, ⋆ is replaced by the object of triples (k, L, v): a syntactic code k, a small ω-category L, and a map L → El_k. The semantic part of U is the full part of the triples that the entries generate.
+It is written in `structures-over-the-sort-canonicity.md`, relative to the inputs of S107, and it is read (`reviews/structures-over-the-sort-canonicity-check-2026-12-27.md`). In the gluing, ⋆ is replaced by the object of triples (k, L, v): a syntactic code k, a small ω-category L, and a map L → El_k. The semantic part of U is the full part of the triples that the entries generate.
 
 ## 5. What it means for the assumptions
 
@@ -187,7 +189,7 @@ It is written in `structures-over-the-sort-canonicity.md`, relative to the input
 | the classifier of a family, a long construction | Img at L := ⋆ |
 | a universe | an example |
 
-So there are ten assumptions in place of eleven, and universes are included. *The text of descent does not get shorter by much:* somewhere it has to be written what object G_∼(h) the glued family is.
+So the list of assumptions does not get longer, and universes are included. Whether descent then counts as an assumption of its own is a way to count. *Its text stays:* somewhere it has to be written what object G_∼(h) the glued family is. The text for the sheet is one paragraph (`structures-over-the-sort-sheet-text.md`).
 
 **Can Fib(B) go too?** One would make (B ▸ ⋆) a judgment. Three things would then have to be rules:
 - cells F → G are maps ∫F → ∫G over B;
@@ -203,7 +205,15 @@ f_! E      =  μ( X : (B ▸ ⋆);   d : E → f ; X )                 the left 
 ```
 The right Kan extension is one last structure (`kan-extensions-with-a-universe.md`, Theorem 1).
 
-So as notation (B ▸ ⋆) does everything asked of it here. As a judgment it would replace the seven entries of Fib(B) by a rule that turns a fibration into a map to ⋆ and back. Whether that is shorter is open.
+So as notation (B ▸ ⋆) does everything asked of it here.
+
+**As a judgment it would not be shorter.** Suppose that F : (B ▸ ⋆) is primitive.
+- *Fib(B) does not go away.* It is a signature, so it can be written whether it is wanted or not. It is a definition and not an assumption, so nothing is saved in the list by dropping it.
+- *A rule is needed that relates the two.* For p : E → B, the arrows out of p, E ↓ B → B, are a fibration. Without a rule nothing says that they are the total of a map to ⋆. Already for p := b : ⊤ → B this is needed: the first family Hom(b, –) above comes with a map from the arrows out of b, by transport along them. The way back is a map out of Hom(b, –), and that goes only into families. So the arrows out of b would have to be one first.
+- *If the rule covers every fibration,* then (B ▸ ⋆) is Fib(B), and the judgment can be eliminated by its definition. The text of descent gets shorter, and the text of this rule is new.
+- *If it does not,* there are two notions of a family, and each construction has to say for which one it works.
+
+In both cases there is an assumption more and no new result. So (B ▸ ⋆) stays notation. *What could change this:* a kernel in which fibrations are never needed as maps with lifts. The kernel's comma objects and its descent both produce them.
 
 ## 6. What is still unattractive
 
@@ -227,5 +237,5 @@ So as notation (B ▸ ⋆) does everything asked of it here. As a judgment it wo
 
 | | Owner |
 |---|---|
-| (B ▸ ⋆) as a judgment in place of Fib(B): which rules it needs, and whether they are fewer (§5) | "Design a universe of ω-categories" |
-| Reading of `structures-over-the-sort-canonicity.md` | "Check canonicity of the closure rule" |
+| Whether it goes on the sheet, after Anthony has seen the design | "Design a universe of ω-categories" |
+| Rocq encoding, on a branch | "Check the researchers' universe formalization" |

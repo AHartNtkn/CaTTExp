@@ -80,19 +80,6 @@ Lemma r_arr0 t u : mT (arr star t u) = arr star (mt t) (mt u).
 Proof. change (mT (arr star t u)) with (directed (reverse m 0) star (mt t) (mt u)). unfold directed. now rewrite rev0. Qed.
 Lemma r_lookup E j : lookup (mC E) j = option_map mT (lookup E j).
 Proof. induction E as [|E IH A]; cbn; [reflexivity|]. rewrite map_len. now destruct (Nat.eqb j (len E)). Qed.
-Lemma classify_ext_intro q E dir N P n k d : uses_from q N = false -> uses_from q P = false -> uses_from q n = false ->
-  sort_at q E k = true -> k < d -> q <= d -> lookup E d = Some (arr star (var k) P) ->
-  classify st same mm q E (ext_head st dir N P n (var k) (var d)) = Some (p_ext k d).
-Proof.
-  intros uN uP un so kd qd lk. assert (qk : q <= k) by (unfold sort_at in so; apply andb_true_iff in so as [so _]; now apply Nat.leb_le).
-  pose proof (ext_args_head st same same_refl dir N P n (var k) (var d)) as ea.
-  assert (no : open_head st same mm (open_leaf st same mm q E) (fun a => negb (uses_from q a)) (ext_head st dir N P n (var k) (var d)) = false)
-    by (apply (ext_not_open st same mm same_sound _ _ _ _ _ _ _ _ ea); cbn [uses_from negb]; now rewrite (proj2 (Nat.leb_le q k) qk)).
-  unfold ext_head in ea, no |- *. unfold classify.
-  cbn [uses_from sub_uses]. rewrite (proj2 (Nat.leb_le q k) qk), !orb_true_r. cbn [negb].
-  rewrite no, ea, uN, uP, un, so, lk.
-  rewrite (proj2 (Nat.ltb_lt k d) kd), (proj2 (Nat.leb_le q d) qd), Nat.eqb_refl, (proj1 (proj2 (eqb_refl K same same_refl))). reflexivity.
-Qed.
 (* Shapes of entries: D keeps the shape and swaps the ends of cells of
    dimension ≥ 2 exactly where [reverse] says *)
 Definition swap_if (b : bool) (u v : Tm K) : Tm K * Tm K := if b then (v, u) else (u, v).
@@ -176,11 +163,6 @@ Proof.
   unfold mentions. intros h. apply not_true_iff_false. intros e. apply existsb_exists in e as [x [i e]]. apply not_true_iff_false in h. apply h.
   apply existsb_exists. exists x. split; [exact (proj1 r_vars t x i)|exact e].
 Qed.
-Lemma r_ty_mentions j A : ty_mentions j A = false -> ty_mentions j (mT A) = false.
-Proof.
-  unfold ty_mentions. intros h. apply not_true_iff_false. intros e. apply existsb_exists in e as [x [i e]]. apply not_true_iff_false in h. apply h.
-  apply existsb_exists. exists x. split; [exact (r_ty_vars A x i)|exact e].
-Qed.
 (* The nested signatures and their open parameters are kept, at every level *)
 Lemma r_himg f i E' s : nested_sig st same mm f (sub_len s) E' = true -> nested_sig st same mm f (sub_len s) (mC E') = true -> sort_entry (sub_len s) E' i = true ->
   exists s', mt (former (st (mk_st s_form f (sub_len s) i)) (d_ctx E' [] d_nil) s) = former (st (mk_st s_form f (sub_len s) i)) (d_ctx (mC E') [] d_nil) s' /\
@@ -188,12 +170,12 @@ Lemma r_himg f i E' s : nested_sig st same mm f (sub_len s) E' = true -> nested_
 Proof. intros n _ se. exists (mS s). split; [exact (open_image f i E' s n se)|apply r_sub_list]. Qed.
 Lemma r_nested_sig f q' E' : nested_sig st same mm f q' E' = true -> nested_sig st same mm f q' (mC E') = true.
 Proof.
-  exact (g_nested_sig st same mm same_sound same_refl mt mT mC (r_levels 0) (fun k => eq_refl) (proj1 r_vars) r_ty_vars r_lookup (map_len m) r_cshape_of
+  exact (g_nested_sig st same mm same_sound same_refl mt mT mC (r_levels 0) (fun k => eq_refl) (proj1 r_vars) r_lookup (map_len m) r_cshape_of
     r_list_args (fun q E i h => r_sort_at q E i h) r_himg f q' E').
 Qed.
 Lemma r_param_open f q' E' j : param_open st same mm f q' E' j = true -> param_open st same mm f q' (mC E') j = true.
 Proof.
-  exact (g_param_open_top st same mm same_sound same_refl mt mT mC (r_levels 0) (fun k => eq_refl) (proj1 r_vars) r_ty_vars r_lookup (map_len m) r_cshape_of
+  exact (g_param_open_top st same mm same_sound same_refl mt mT mC (r_levels 0) (fun k => eq_refl) (proj1 r_vars) r_lookup (map_len m) r_cshape_of
     r_list_args (fun q E i h => r_sort_at q E i h) r_himg f q' E' j).
 Qed.
 Lemma r_gf f i E' s : nested_sig st same mm f (sub_len s) E' = true -> sort_entry (sub_len s) E' i = true ->
@@ -216,36 +198,32 @@ Proof.
   intros fa ka. apply negb_true_iff in fa. rewrite (proj1 (proj2 (uses_vars q))) in fa. apply Nat.leb_gt. destruct (Nat.leb q k) eqn:e; [|reflexivity].
   assert (existsb (Nat.leb q) (tm_vars a) = true) as e' by (apply existsb_exists; now exists k). rewrite e' in fa. discriminate.
 Qed.
-Lemma carrier_apart q E a k : negb (uses_from q a) = true -> In k (tm_vars a) -> carrier_leaf q E (var k) = false.
+Lemma entry_apart q E a k : negb (uses_from q a) = true -> In k (tm_vars a) -> entry_leaf q E (var k) = false.
 Proof.
-  intros fa ka. pose proof (uses_not_in q a k fa ka). cbn [carrier_leaf]. unfold sort_at. now rewrite (proj2 (Nat.leb_gt q k) ltac:(lia)).
+  intros fa ka. pose proof (uses_not_in q a k fa ka). cbn [entry_leaf]. now rewrite (proj2 (Nat.leb_gt q k) ltac:(lia)).
 Qed.
 Lemma r_open_leaf q E a : open_leaf st same mm q E a = true -> open_leaf st same mm q (mC E) (mt a) = true.
 Proof.
-  apply r_oleaf; [intros k; cbn [carrier_leaf]; apply r_sort_at|].
+  apply r_oleaf; [intros k; cbn [entry_leaf]; now rewrite map_len|].
   intros a0 fa. cbv beta in fa |- *. apply negb_true_iff in fa. apply negb_true_iff. now apply r_uses.
 Qed.
 Lemma r_open_uses q E t : open_head st same mm (open_leaf st same mm q E) (fun a => negb (uses_from q a)) t = true -> uses_from q t = true ->
   uses_from q (mt t) = true.
 Proof.
-  intros oh u. assert (ol : oleaf st same mm (carrier_leaf q E) (fun a => negb (uses_from q a)) t = true).
+  intros oh u. assert (ol : oleaf st same mm (entry_leaf q E) (fun a => negb (uses_from q a)) t = true).
   { destruct t as [|D0 A r|h ix r]; try discriminate. rewrite oleaf_former. exact oh. }
   rewrite (proj1 (proj2 (uses_vars q))) in u |- *. apply existsb_exists in u as [k [ik qk]].
-  assert (hv : forall j, carrier_leaf q E (var j) = true -> j < q \/ carrier_leaf q E (var j) = true) by (intros j l; now right).
-  assert (hf : forall a j, negb (uses_from q a) = true -> In j (tm_vars a) -> j < q \/ carrier_leaf q E (var j) = true)
+  assert (hv : forall j, entry_leaf q E (var j) = true -> j < q \/ entry_leaf q E (var j) = true) by (intros j l; now right).
+  assert (hf : forall a j, negb (uses_from q a) = true -> In j (tm_vars a) -> j < q \/ entry_leaf q E (var j) = true)
     by (intros a j fa ja; left; exact (uses_not_in q a j fa ja)).
-  destruct (oleaf_vars st same mm _ _ (fun k => k < q \/ carrier_leaf q E (var k) = true) hv hf t ol k ik) as [l|ck]; [apply Nat.leb_le in qk; lia|].
-  apply existsb_exists. exists k. split; [|exact qk]. exact (r_oleaf_vars _ _ (carrier_apart q E) t ol k ik ck).
+  destruct (oleaf_vars st same mm _ _ (fun k => k < q \/ entry_leaf q E (var k) = true) hv hf t ol k ik) as [l|ck]; [apply Nat.leb_le in qk; lia|].
+  apply existsb_exists. exists k. split; [|exact qk]. exact (r_oleaf_vars _ _ (entry_apart q E) t ol k ik ck).
 Qed.
 Lemma r_classify q E t p : classify st same mm q E t = Some p -> classify st same mm q (mC E) (mt t) = Some p.
 Proof.
-  destruct p as [k|k d| |].
+  destruct p as [k| |].
   - intros c. destruct (classify_sort st same mm _ _ _ _ c) as [-> so]. change (mt (var k)) with (@var K k). cbn [classify].
     now rewrite (r_sort_at q E k so).
-  - intros c. destruct (classify_ext st same mm same_sound q E t k d c) as (dir & N & P & n & -> & uN & uP & un & so & kd & qd & lk).
-    rewrite ext_image. change (mt (var k)) with (@var K k). change (mt (var d)) with (@var K d).
-    apply classify_ext_intro; try apply r_uses; try assumption; [now apply r_sort_at|].
-    rewrite r_lookup, lk. cbn [option_map]. now rewrite r_arr0.
   - intros c. destruct t as [j|D A r|f ix r].
     + cbn [classify] in c |- *. change (mt (var j)) with (@var K j). cbn [classify]. destruct (sort_at q E j) eqn:so; [discriminate|].
       destruct (Nat.ltb j q) eqn:lt; [|discriminate]. apply Nat.ltb_lt in lt.
@@ -253,8 +231,7 @@ Proof.
       destruct (Nat.ltb_spec j q); [reflexivity|lia].
     + apply classify_c, r_uses. cbn [classify] in c. destruct (uses_from q (coh D A r)) eqn:u; [|reflexivity]. cbn in c. discriminate.
     + apply classify_c, r_uses. unfold classify in c. destruct (uses_from q (former f ix r)) eqn:u; [|reflexivity].
-      cbn [negb] in c. destruct (open_head _ _ _ _ _ _); [discriminate|].
-      destruct (ext_args st same (former f ix r)) as [[[[[? ?] ?] [| |]] [| |]]|]; try discriminate. destruct (_ && _); discriminate.
+      cbn [negb] in c. destruct (open_head _ _ _ _ _ _); discriminate.
   - intros c. destruct (classify_open st same mm _ _ _ c) as [u oh].
     pose proof (r_open_uses _ _ _ oh u) as u'.
     assert (oh' := r_open_head _ _ (open_leaf st same mm q (mC E)) (fun a => negb (uses_from q a)) _ oh
@@ -283,7 +260,7 @@ Proof.
   revert ps. induction ts as [|t' ts IH]; intros ps h i u; [destruct i|]. cbn [all_parts] in h.
   destruct (classify st same mm q E t') as [p|] eqn:c; [|discriminate]. destruct (all_parts st same mm q E ts) eqn:a; [|destruct p; discriminate].
   destruct i as [<-|i]; [|destruct p; try discriminate; exact (IH _ eq_refl i u)].
-  destruct p as [k|k d| |]; try discriminate.
+  destruct p as [k| |]; try discriminate.
   - destruct (classify_sort st same mm _ _ _ _ c) as [-> _]. exact u.
   - rewrite (const_uses _ _ _ c) in u; discriminate.
   - exact (proj1 (classify_open st same mm _ _ _ (r_classify _ _ _ _ c))).
@@ -318,12 +295,23 @@ Proof.
   - rewrite r_sub_list, (filter_leaf_map q E (mC E)); [exact n1|]. intros a ia. exact (proj1 (each a ia)).
   - rewrite r_sub_list, forallb_forall. intros b ib. apply in_map_iff in ib as (a & <- & ia). exact (proj2 (each a ia)).
 Qed.
+Lemma r_ext_source q E t : ext_source st same q E t = true -> ext_source st same q (mC E) (mt t) = true.
+Proof.
+  unfold ext_source. destruct (ext_args st same t) as [[[[[N P] n] X] x]|] eqn:a; [|discriminate].
+  destruct (ext_args_sound st same same_sound _ _ _ _ _ _ a) as [dir ->]. rewrite ext_image, (ext_args_head st same same_refl).
+  destruct X as [k| |], x as [x| |]; try discriminate. change (mt (var k)) with (@var K k). change (mt (var x)) with (@var K x). cbv iota beta.
+  rewrite r_lookup, !andb_true_iff, !negb_true_iff, !orb_false_iff.
+  intros [[[[[[uN uP] un] sk] kd] qd] l]. revert l. destruct (lookup E x) as [[|[] [k'| |] P' [|g]|]|]; try discriminate. intros l. cbn [option_map]. rewrite r_arr0.
+  change (mt (var k')) with (@var K k'). apply andb_true_iff in l as [-> eP]. apply (proj1 (proj2 (eqb_sound K same same_sound))) in eP as ->.
+  repeat split; try (now apply r_uses); try assumption; [now apply r_sort_at|]. exact (proj1 (proj2 (eqb_refl K same same_refl)) (mt P)).
+Qed.
 (* The checks read only the ends Sr, Tg of the shape, which D maps as terms *)
 Lemma r_ends_ok first q E Sr Tg : ends_ok st same mm first q E Sr Tg = true -> ends_ok st same mm first q (mC E) (mt Sr) (mt Tg) = true.
 Proof.
   unfold ends_ok. destruct (classify st same mm q E Sr) as [p1|] eqn:c1; [|discriminate].
   destruct (classify st same mm q E Tg) as [p2|] eqn:c2; [|destruct p1; discriminate]. rewrite (r_classify _ _ _ _ c1), (r_classify _ _ _ _ c2).
-  destruct p2; try discriminate; destruct first, p1; auto; cbn [negb andb]; intros h; now apply r_prod_source.
+  destruct p2; try discriminate; destruct first, p1; auto; cbn [negb andb]; rewrite !orb_true_iff; intros [h|h];
+    (left; now apply r_prod_source) || (right; now apply r_ext_source).
 Qed.
 Lemma r_op_ends_ok first q E Sr Tg : op_ends_ok st same mm first q E Sr Tg = true -> op_ends_ok st same mm first q (mC E) (mt Sr) (mt Tg) = true.
 Proof.
@@ -562,7 +550,7 @@ Qed.
 Lemma D_nested_sig f q E : nested_sig st same mm f q E = true -> nested_sig st same mm f q (map_ctx D E) = true.
 Proof.
   exact (g_nested_sig st same mm same_sound same_refl (map_tm D) (map_ty D) (map_ctx D) (r_levels D 0) (fun k => eq_refl) (proj1 (r_vars D D_coh_vars))
-    (r_ty_vars D D_coh_vars) (r_lookup D) (map_len D) (r_cshape_of D D_rev0) (r_list_args D same mm same_sound same_refl D_list_image)
+    (r_lookup D) (map_len D) (r_cshape_of D D_rev0) (r_list_args D same mm same_sound same_refl D_list_image)
     (fun q E i h => r_sort_at D q E i h) D_himg f q E).
 Qed.
 Lemma D_open_image f i E' s : nested_sig st same mm f (sub_len s) E' = true -> sort_entry (sub_len s) E' i = true ->

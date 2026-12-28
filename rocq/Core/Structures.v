@@ -24,10 +24,9 @@
      - cells r : u → v and r : u ≡ v between maps S → T,
      - cells G : r → r′ and G : r ≡ r′ between such cells,
    where each of S, T and the Sᵢ is a carrier or an object over Γ (or a former applied to
-   carriers, below), and the ends u, v, r,
+   entries, below), and the ends u, v, r,
    r′ are any terms: nothing reads them. A list is read place by place, left to right
-   (`list_parts`); an extended carrier is not a place of a list, and a list is never a
-   target. The ends of cells are maps with one source.
+   (`list_parts`), and a list is never a target. The ends of cells are maps with one source.
      - first: every target is a carrier, or the index displays a base
        t : E over Γ, `d_ctx E [] (d_sub t d_nil)`, and then targets may also be
        over Γ. With a base the rows read E followed by the entries of
@@ -36,18 +35,21 @@
        source has exactly one carrier and fixed objects at its other places
        (spec/kernel-summary.md §6, (K⃗, X, K⃗′ ▸ F)). For first every place is open.
      - a former U of a first or last structure (μΔ′, ∀Δ′ of the grammar) applied to
-       leaves at its open parameters and to objects over Γ at the others (`open_head`,
-       `p_open`): X ⊗ V, X × V, ℕ over X. A leaf is a carrier or again such a former applied
-       to leaves, to any depth (`oleaf`, `open_leaf`): X ⊗ (X ⊗ V). A parameter of Δ′ is open if it is in no
-       parameter's type and occurs only in the sources of a first Δ′, or only in the targets
+       leaves at its open parameters and to terms over Γ at the others (`open_head`,
+       `p_open`): X ⊗ V, X × V, ℕ over X, M ×_H M along an entry p : M → H. A leaf is an
+       earlier entry or again such a former applied
+       to leaves, to any depth (`oleaf`, `open_leaf`): X ⊗ (X ⊗ V). An argument at a parameter
+       that is no object (p above) is thus an entry itself, or over Γ; a composite of entries is
+       not one yet. A parameter of Δ′ is open if it
+       occurs only in the sources of a first Δ′, or only in the targets
        of a last Δ′, as itself, at a place of a list, or at the open places of a former there.
        Δ′ is a nested signature (`nested_sig`, a signature by `nested_signature`): its
        entries may hold such formers again, read at the level below (`lv`, final at
        the depth of formers in Δ′, `lv_final`). Such a former may be the target of a last entry, the source of a
        first entry, and the source of a last entry when it is X × K (`prod_source`: the
        product ∀(Z; p₁ : Z → A, p₂ : Z → B) with one carrier and an object over Γ, X.N of the
-       sheet at P := ⊤).
-       S(h) at it is 1⟨h⟩ by (nat) over the entries up to its last carrier, anywhere inside
+       sheet at P := ⊤) or X.N itself, N ↓ X or X ↓ N at an entry x : X → P (`ext_source`).
+       S(h) at it is 1⟨h⟩ by (nat) over the entries up to the last one that it uses
        (`open_index`, `open_top`).
        It may also be a place of a list of a first entry, where its map 1⟨h⟩ is put into the
        slot by planar substitution like h_X at a carrier (`carries`, `lmaps`); in a last
@@ -57,7 +59,7 @@
    generic morphism h : σ → τ of structures of E. Their index displays C:
    `d_ctx E [] (d_ty C d_nil)`. The side condition is a syntactic scan: the
    bottom source of C is over Γ, σ, and its bottom target is a carrier of τ or
-   over Γ, σ, or a former applied to leaves over τ at its open parameters (carriers of τ,
+   over Γ, σ, or a former applied to leaves over τ at its open parameters (entries of τ,
    or such formers again, as above).
    No other target is accepted, so a target that flips polarity
    (notes/kernel-combination-attack.md §10, as C := (⊤ ▸ B\A)) is refused. So T(h) at
@@ -154,11 +156,11 @@ Definition list_args (t : Tm K) : option (list (Tm K)) :=
   | _ => None
   end.
 Definition sort_entry q (E : Ctx K) i := Nat.leb q i && match lookup E i with Some star => true | _ => false end.
-(* Formers applied to carriers (spec/kernel-summary.md §6, F ::= K | X | μΔ′ | ∀Δ′): the
+(* Formers applied to entries (spec/kernel-summary.md §6, F ::= K | X | μΔ′ | ∀Δ′): the
    former U of a first or last structure of a signature E′ with q′ parameters, at arguments
-   that are objects over Γ, or carriers at the open parameters of E′, or again such formers
-   (`oleaf`, below). A parameter j is open if it is in no parameter's type and, in each entry
-   of E′, occurs only in the sources of a first E′ or only in the targets of a last E′, as
+   that are terms over Γ, or entries at the open parameters of E′, or again such formers
+   (`oleaf`, below). A parameter j is open if, in each entry
+   of E′, it occurs only in the sources of a first E′ or only in the targets of a last E′, as
    itself, as a place of a list, or at the open places of a former there, to any depth
    ([only_at_g]). E′ is a nested signature ([nested_sig]): its sources and targets are
    carriers, objects over its parameters, (sources of operations) lists of those, and
@@ -169,9 +171,11 @@ Definition sort_entry q (E : Ctx K) i := Nat.leb q i && match lookup E i with So
    former at all (level 0). A context holds formers to a finite depth [nd_ctx], so its
    level S (nd_ctx E′) is final ([lv_final]). *)
 Definition mentions (j : nat) (t : Tm K) : bool := existsb (Nat.eqb j) (tm_vars t).
-Definition ty_mentions (j : nat) (A : Ty K) : bool := existsb (Nat.eqb j) (ty_vars A).
+(* An entry of E after the parameters, as an argument of a former: a carrier at an object
+   parameter, an operation or cell at a parameter of its type *)
+Definition entry_leaf q (E : Ctx K) (a : Tm K) : bool := match a with var k => Nat.leb q k && Nat.ltb k (len E) | _ => false end.
 Definition carrier_leaf q (E : Ctx K) (a : Tm K) : bool := match a with var k => sort_at q E k | _ => false end.
-Inductive part := p_sort (k : nat) | p_ext (k d : nat) | p_const | p_open.
+Inductive part := p_sort (k : nat) | p_const | p_open.
 Definition is_sort (p : part) : bool := match p with p_sort _ => true | _ => false end.
 Definition is_open (p : part) : bool := match p with p_open => true | _ => false end.
 Definition nsorts (ps : list part) : nat := length (filter is_sort ps).
@@ -190,7 +194,7 @@ Definition open_head_at (leaf fixed : Tm K -> bool) (t : Tm K) : bool :=
         open_args_at leaf fixed f' q' E' (sub_list s)) [true; false]
   | _ => false
   end.
-(* Formers applied to formers: an argument at an open parameter is a leaf (a carrier) or
+(* Formers applied to formers: an argument at an open parameter is a leaf (an entry) or
    again a former applied to leaves at its open parameters, X ⊗ (X ⊗ V), to any depth
    (spec/kernel-summary.md §6, "Δ′ first or last, with F's in its open places") *)
 Fixpoint oleaf_at (leaf fixed : Tm K -> bool) (t : Tm K) {struct t} : bool :=
@@ -215,7 +219,6 @@ Definition only_at_g (j : nat) (t : Tm K) : bool :=
   | None => at_j j t
   end.
 Definition param_open_g (first' : bool) q' (E' : Ctx K) (j : nat) : bool :=
-  forallb (fun k => match lookup E' k with Some A => negb (ty_mentions j A) | None => false end) (seq 0 q') &&
   forallb (fun e => match lookup E' e with
     | Some A => match cshape_of A with
         | Some c_sort => true
@@ -229,7 +232,7 @@ Definition nbasic_g q' (E' : Ctx K) (t : Tm K) : option part :=
   match t with
   | var k => if sort_at q' E' k then Some (p_sort k) else if Nat.ltb k q' then Some p_const else None
   | _ => if negb (uses_from q' t) then Some p_const else
-         if open_head_at (oleaf_at (carrier_leaf q' E') (fun a => negb (uses_from q' a))) (fun a => negb (uses_from q' a)) t
+         if open_head_at (oleaf_at (entry_leaf q' E') (fun a => negb (uses_from q' a))) (fun a => negb (uses_from q' a)) t
          then Some p_open else None
   end.
 Fixpoint nparts_g q' (E' : Ctx K) (ts : list (Tm K)) : option (list part) :=
@@ -284,24 +287,16 @@ Definition param_open (first' : bool) q' (E' : Ctx K) (j : nat) : bool := snd (l
 Definition open_args := open_args_at param_open.
 Definition open_head := open_head_at nested_sig param_open.
 Definition oleaf := oleaf_at nested_sig param_open.
-(* A source or target of an operation: a carrier k, the carrier k extended at an entry
-   d : k → P along n : N → P with N, P, n over the parameters, an object over the
-   parameters (comma objects over the parameters included), or a former applied to
-   leaves (carriers, or such formers again) at open parameters (p_open, above) *)
-Definition open_leaf q (E : Ctx K) : Tm K -> bool := oleaf (carrier_leaf q E) (fun a => negb (uses_from q a)).
+(* A source or target of an operation: a carrier k, an object over the
+   parameters, or a former applied to
+   leaves (entries, or such formers again) at open parameters (p_open, above) *)
+Definition open_leaf q (E : Ctx K) : Tm K -> bool := oleaf (entry_leaf q E) (fun a => negb (uses_from q a)).
 Definition classify q (E : Ctx K) (t : Tm K) : option part :=
   match t with
   | var j => if sort_at q E j then Some (p_sort j) else if Nat.ltb j q then Some p_const else None
   | _ =>
       if negb (uses_from q t) then Some p_const else
-      if open_head (open_leaf q E) (fun a => negb (uses_from q a)) t then Some p_open else
-      match ext_args t with
-      | Some (N, P, n, var k, var d) =>
-          if negb (uses_from q N || uses_from q P || uses_from q n) && sort_at q E k && Nat.ltb k d && Nat.leb q d
-             && match lookup E d with Some (arr star (var k') P') => Nat.eqb k k' && eqb_tm K same P' P | _ => false end
-          then Some (p_ext k d) else None
-      | _ => None
-      end
+      if open_head (open_leaf q E) (fun a => negb (uses_from q a)) t then Some p_open else None
   end.
 
 
@@ -318,59 +313,23 @@ Proof. unfold ext_args. destruct t as [|D A s|h ix s]; try discriminate.
 Lemma ext_args_head (refl : forall a, same a a = true) dir N P n X x : ext_args (ext_head dir N P n X x) = Some (N, P, n, X, x).
 Proof. unfold ext_args, ext_head. rewrite refl. cbn [andb]. pose proof (proj1 (proj2 (proj2 (eqb_refl K same refl)))) as r.
   destruct dir; rewrite r; [reflexivity|]. now rewrite orb_true_r. Qed.
-Lemma classify_ext (sound : forall a b, same a b = true -> a = b) q E t k d : classify q E t = Some (p_ext k d) ->
-  exists dir N P n, t = ext_head dir N P n (var k) (var d) /\ uses_from q N = false /\ uses_from q P = false /\
-    uses_from q n = false /\ sort_at q E k = true /\ k < d /\ q <= d /\ lookup E d = Some (arr star (var k) P).
-Proof. unfold classify. destruct t as [j|D A s|f ix s].
-  - destruct (sort_at q E j); [discriminate|]. destruct (Nat.ltb j q); discriminate.
-  - destruct (negb _); [discriminate|]. cbn. discriminate.
-  - destruct (negb (uses_from q (former f ix s))); [discriminate|]. destruct (open_head _ _ _); [discriminate|].
-    destruct (ext_args (former f ix s)) as [[[[[N P] n] X] x]|] eqn:a; [|discriminate].
-    destruct X as [k'| |]; try discriminate. destruct x as [d'| |]; try discriminate.
-    destruct (_ && _) eqn:c; [|discriminate]. intros [= <- <-].
-    rewrite !andb_true_iff in c. destruct c as ((((nu & sk) & kd) & qd) & l).
-    rewrite negb_true_iff, !orb_false_iff in nu. destruct nu as ((uN & uP) & un).
-    apply Nat.ltb_lt in kd. apply Nat.leb_le in qd.
-    destruct (lookup E d') as [B|] eqn:lB; [|discriminate].
-    destruct B as [|B0 S0 P' [|gB]|B0 S0 P']; try discriminate; destruct B0; try discriminate; destruct S0 as [k''| |]; try discriminate; try (cbn in l; discriminate).
-    apply andb_true_iff in l as [kk pp]. apply Nat.eqb_eq in kk as <-.
-    apply (proj1 (proj2 (eqb_sound K same sound))) in pp as ->.
-    destruct (ext_args_sound sound _ _ _ _ _ _ a) as [dir ->]. exists dir, N, P, n. repeat split; auto. Qed.
-
 Lemma classify_sort q E t k : classify q E t = Some (p_sort k) -> t = var k /\ sort_at q E k = true.
-Proof. unfold classify. destruct t as [j|D A s|f ix s].
-  - destruct (sort_at q E j) eqn:so; [now intros [= <-]|]. destruct (Nat.ltb j q); discriminate.
-  - destruct (negb _); [discriminate|]. cbn. discriminate.
-  - destruct (negb _); [discriminate|]. destruct (open_head _ _ _); [discriminate|].
-    destruct (ext_args (former f ix s)) as [[[[[? ?] ?] [k'| |]] [d'| |]]|]; try discriminate.
-    destruct (_ && _); discriminate. Qed.
+Proof.
+  unfold classify. destruct t as [j| |]; [|destruct (negb _); [discriminate|]; destruct (open_head _ _ _); discriminate..].
+  destruct (sort_at q E j) eqn:so; [now intros [= <-]|]. destruct (Nat.ltb j q); discriminate.
+Qed.
 Lemma classify_const_uses q E t : classify q E t = Some p_const -> uses_from q t = false.
 Proof.
-  unfold classify. destruct t as [j|D A r|h ix r].
-  - destruct (sort_at q E j); [discriminate|]. destruct (Nat.ltb_spec j q); [|discriminate]. intros _. cbn [uses_from]. now apply Nat.leb_gt.
-  - destruct (uses_from q _); [|reflexivity]. cbn. discriminate.
-  - destruct (uses_from q _); [|reflexivity]. cbn [negb]. destruct (open_head _ _ _); [discriminate|].
-    destruct (ext_args _) as [[[[[? ?] ?] [| |]] [| |]]|]; try discriminate. destruct (_ && _); discriminate.
+  unfold classify. destruct t as [j| |]; [|destruct (uses_from q _); [|reflexivity]; cbn [negb]; destruct (open_head _ _ _); discriminate..].
+  destruct (sort_at q E j); [discriminate|]. destruct (Nat.ltb_spec j q); [|discriminate]. intros _. cbn [uses_from]. now apply Nat.leb_gt.
 Qed.
-(* An extended carrier N ↓ X is not a former at an open parameter: X is in the type of x *)
-Lemma ext_not_open (sound : forall a b, same a b = true -> a = b) leaf fixed t N P n X x :
-  ext_args t = Some (N, P, n, X, x) -> fixed X = false -> open_head leaf fixed t = false.
-Proof.
-  intros a fX. destruct (ext_args_sound sound _ _ _ _ _ _ a) as [dir ->]. unfold ext_head, open_head, open_head_at.
-  cbn [sub_len sub_list app]. apply not_true_iff_false. intros h. apply existsb_exists in h as [f' [_ h]].
-  rewrite !andb_true_iff in h. destruct h as [[_ _] o]. unfold open_args_at in o. rewrite forallb_forall in o.
-  specialize (o (3, X)). cbn [seq combine In fst snd] in o. rewrite fX in o. cbn [orb] in o.
-  assert (pf : param_open f' 5 (ext_sig dir) 3 = false) by (destruct f', dir; reflexivity).
-  rewrite pf in o. cbn [andb] in o. discriminate o. right; right; right; now left. Qed.
 (* A former applied to carriers: its head, index and arguments *)
 Lemma classify_open q E t : classify q E t = Some p_open ->
   uses_from q t = true /\ open_head (open_leaf q E) (fun a => negb (uses_from q a)) t = true.
-Proof. unfold classify. destruct t as [j|D A s|f ix s].
-  - destruct (sort_at q E j); [discriminate|]. destruct (Nat.ltb j q); discriminate.
-  - destruct (negb _); [discriminate|]. cbn. discriminate.
-  - destruct (uses_from q _); [|discriminate]. cbn [negb]. destruct (open_head _ _ _); [now split|].
-    destruct (ext_args (former f ix s)) as [[[[[? ?] ?] [k'| |]] [d'| |]]|]; try discriminate.
-    destruct (_ && _); discriminate. Qed.
+Proof.
+  unfold classify. destruct t as [j| |]; [|destruct (uses_from q _); [|discriminate]; cbn [negb]; destruct (open_head _ _ _); [now split|discriminate]..].
+  destruct (sort_at q E j); [discriminate|]. destruct (Nat.ltb j q); discriminate.
+Qed.
 
 (* X × K := ∀(Z; p₁ : Z → A, p₂ : Z → B) at a carrier X in one place and an object K over Γ in
    the other: X.N of the sheet (spec/kernel-summary.md §6) at P := ⊤, N := K, which a last
@@ -383,21 +342,29 @@ Definition prod_source q (E : Ctx K) (t : Tm K) : bool :=
       forallb (fun a => carrier_leaf q E a || negb (uses_from q a)) (sub_list s)
   | _ => false
   end.
-(* A former applied to carriers is a source of any first entry, and of a last entry when it is
-   X × K; and a target of a last entry *)
+(* N ↓ X or X ↓ N at a carrier X and an earlier entry x : X → P: X.N of the sheet, which a last
+   entry may start from *)
+Definition ext_source q (E : Ctx K) (t : Tm K) : bool :=
+  match ext_args t with
+  | Some (N, P, n, var k, var d) =>
+      negb (uses_from q N || uses_from q P || uses_from q n) && sort_at q E k && Nat.ltb k d && Nat.leb q d
+         && match lookup E d with Some (arr star (var k') P') => Nat.eqb k k' && eqb_tm K same P' P | _ => false end
+  | _ => false
+  end.
+(* A former applied to entries is a source of any first entry, and of a last entry when it is
+   X × K or X.N; and a target of a last entry *)
 Definition ends_ok (first : bool) q (E : Ctx K) (Sr Tg : Tm K) : bool :=
   match classify q E Sr, classify q E Tg with
-  | Some _, Some (p_ext _ _) => false
   | Some cs, Some ct => match (if first then ct else cs) with
-      | p_sort _ => true | p_ext _ _ => negb first | p_open => negb first && prod_source q E Sr | p_const => false end
+      | p_sort _ => true | p_open => negb first && (prod_source q E Sr || ext_source q E Sr) | p_const => false end
   | _, _ => false
   end.
-(* (nat) is for every signature of the fragment. An extended carrier is never a target,
-   and is a source only if ext (it is not, for a first signature with a base) *)
-Definition covariant_ends (ext : bool) q (E : Ctx K) (Sr Tg : Tm K) : bool :=
+(* (nat) is for every signature of the fragment (any = true). For a first signature with a
+   base (any = false), a former applied to entries is not a target: an entry of a first
+   signature ends in a carrier, or over Γ where the base gives its value (S144) *)
+Definition covariant_ends (any : bool) q (E : Ctx K) (Sr Tg : Tm K) : bool :=
   match classify q E Sr, classify q E Tg with
-  | Some _, Some (p_ext _ _) => false
-  | Some (p_ext _ _), Some _ => ext
+  | Some _, Some p_open => any
   | Some _, Some _ => true
   | _, _ => false
   end.
@@ -410,7 +377,6 @@ Fixpoint all_parts q (E : Ctx K) (ts : list (Tm K)) : option (list part) :=
   match ts with
   | [] => Some []
   | t :: ts => match classify q E t, all_parts q E ts with
-               | Some (p_ext _ _), _ => None
                | Some p, Some ps => Some (p :: ps)
                | _, _ => None end
   end.
@@ -425,16 +391,16 @@ Definition op_ends_ok (first : bool) q (E : Ctx K) (Sr Tg : Tm K) : bool :=
   | Some _ => ends_ok first q E Sr Tg
   | None =>
       match list_parts q E Sr, classify q E Tg with
-      | Some ps, Some ct => list_ok first ps && match ct with p_sort _ => true | p_ext _ _ => false | _ => negb first end
+      | Some ps, Some ct => list_ok first ps && match ct with p_sort _ => true | _ => negb first end
       | _, _ => false
       end
   end.
-Definition op_covariant_ends (ext : bool) q (E : Ctx K) (Sr Tg : Tm K) : bool :=
+Definition op_covariant_ends (any : bool) q (E : Ctx K) (Sr Tg : Tm K) : bool :=
   match classify q E Sr with
-  | Some _ => covariant_ends ext q E Sr Tg
+  | Some _ => covariant_ends any q E Sr Tg
   | None =>
       match list_parts q E Sr, classify q E Tg with
-      | Some _, Some (p_ext _ _) => false
+      | Some _, Some p_open => any
       | Some _, Some _ => true
       | _, _ => false
       end
@@ -454,15 +420,15 @@ Definition entry_ok (first : bool) q (E : Ctx K) (A : Ty K) : bool :=
 Definition signature (first : bool) q (E : Ctx K) : bool :=
   Nat.leb q (len E) && forallb (fun j => match lookup E j with Some A => entry_ok first q E A | None => false end)
                                 (seq q (len E - q)).
-Definition covariant_entry ext q (E : Ctx K) (A : Ty K) : bool :=
+Definition covariant_entry any q (E : Ctx K) (A : Ty K) : bool :=
   match cshape_of A with
   | Some c_sort => true
-  | Some (c_op Sr Tg) => op_covariant_ends ext q E Sr Tg
-  | Some (c_cells ds Sr Tg) => cell_source_ok q E ds Sr && op_covariant_ends ext q E Sr Tg
+  | Some (c_op Sr Tg) => op_covariant_ends any q E Sr Tg
+  | Some (c_cells ds Sr Tg) => cell_source_ok q E ds Sr && op_covariant_ends any q E Sr Tg
   | None => false
   end.
-Definition any_signature ext q (E : Ctx K) : bool :=
-  Nat.leb q (len E) && forallb (fun j => match lookup E j with Some A => covariant_entry ext q E A | None => false end)
+Definition any_signature any q (E : Ctx K) : bool :=
+  Nat.leb q (len E) && forallb (fun j => match lookup E j with Some A => covariant_entry any q E A | None => false end)
                                 (seq q (len E - q)).
 
 (* Formers applied to carriers: what the recognizer reads, and that a nested signature is a
@@ -847,7 +813,7 @@ Proof.
 Qed.
 Lemma param_open_lt f q E j : nd_ctx E <= d -> param_open_g ns po f q E j = true -> param_open_g ns' po' f q E j = true.
 Proof.
-  unfold param_open_g. rewrite !andb_true_iff, !forallb_forall. intros le [h1 h2]. split; [exact h1|]. intros e ie. specialize (h2 e ie).
+  unfold param_open_g. rewrite !forallb_forall. intros le h2 e ie. specialize (h2 e ie).
   destruct (lookup E e) as [A|] eqn:lA; [|discriminate]. pose proof (nd_lookup _ _ _ lA) as lA'.
   destruct (cshape_of A) as [[|Sr Tg|ds Sr Tg]|] eqn:c; try exact h2;
     [destruct (nd_cshape A Sr Tg (or_introl c)) as [b1 b2]|destruct (nd_cshape A Sr Tg (or_intror (ex_intro _ ds c))) as [b1 b2]];
@@ -925,11 +891,6 @@ Section ToSignature.
 Context (ns : bool -> nat -> Ctx K -> bool) (po : bool -> nat -> Ctx K -> nat -> bool).
 Hypothesis hn : forall f q E, ns f q E = true -> nested_sig f q E = true.
 Hypothesis hp : forall f q E j, po f q E j = true -> param_open f q E j = true.
-Lemma nbasic_g_ext q E t k d : nbasic_g ns po q E t = Some (p_ext k d) -> False.
-Proof.
-  destruct t as [j| |]; cbn [nbasic_g]; [destruct (sort_at q E j); [discriminate|destruct (Nat.ltb j q); discriminate]|..];
-    destruct (negb _); try discriminate; destruct (open_head_at _ _ _ _ _); discriminate.
-Qed.
 Lemma nbasic_g_sort q E t k : nbasic_g ns po q E t = Some (p_sort k) -> t = var k /\ sort_at q E k = true.
 Proof.
   destruct t as [j| |]; cbn [nbasic_g]; [destruct (sort_at q E j) eqn:so; [now intros [= <-]|destruct (Nat.ltb j q); discriminate]|..];
@@ -948,13 +909,13 @@ Lemma nparts_g_all q E ts ps : nparts_g ns po q E ts = Some ps -> all_parts q E 
 Proof.
   revert ps. induction ts as [|t ts IH]; intros ps h; [exact h|]. cbn [nparts_g all_parts] in h |- *.
   destruct (nbasic_g ns po q E t) as [p|] eqn:c; [|discriminate]. destruct (nparts_g ns po q E ts) as [ps'|]; [|discriminate]. injection h as <-.
-  rewrite (nbasic_g_classify _ _ _ _ c), (IH _ eq_refl). destruct p as [|k d| |]; [reflexivity|exfalso; exact (nbasic_g_ext _ _ _ _ _ c)|reflexivity..].
+  rewrite (nbasic_g_classify _ _ _ _ c), (IH _ eq_refl). reflexivity.
 Qed.
 Lemma nparts_g_uses q E ts ps : nparts_g ns po q E ts = Some ps -> nsorts ps <> 0 -> existsb (uses_from q) ts = true.
 Proof.
   revert ps. induction ts as [|t ts IH]; intros ps h n; cbn [nparts_g] in h; [injection h as <-; now destruct n|].
   destruct (nbasic_g ns po q E t) as [p|] eqn:c; [|discriminate]. destruct (nparts_g ns po q E ts) as [ps'|]; [|discriminate]. injection h as <-.
-  cbn [existsb]. destruct p as [k| | |]; [destruct (nbasic_g_sort _ _ _ _ c) as [-> so]; cbn [uses_from]; unfold sort_at in so;
+  cbn [existsb]. destruct p as [k| |]; [destruct (nbasic_g_sort _ _ _ _ c) as [-> so]; cbn [uses_from]; unfold sort_at in so;
     apply andb_true_iff in so as [so _]; now rewrite so|..]; rewrite (IH ps' eq_refl n); apply orb_true_r.
 Qed.
 Lemma nested_entry_g_ok first q E A : nested_entry_g ns po first q E A = true -> entry_ok first q E A = true.
@@ -965,20 +926,18 @@ Proof.
       * rewrite (list_uses_classify _ _ _ _ la u). unfold list_parts. rewrite la, (nparts_g_all _ _ _ _ np), (nbasic_g_classify _ _ _ _ bt).
         unfold list_ok. destruct first; cbn [orb andb]; intros h.
         -- destruct ct; try discriminate. reflexivity.
-        -- unfold nsorts in h. rewrite h. destruct ct as [|k d| |]; [reflexivity|exfalso; exact (nbasic_g_ext _ _ _ _ _ bt)|reflexivity..].
+        -- unfold nsorts in h. rewrite h. now destruct ct.
       * rewrite (classify_unused _ _ _ u). unfold ends_ok. rewrite (classify_unused _ _ _ u), (nbasic_g_classify _ _ _ _ bt). destruct first; intros h.
         -- destruct ct; try discriminate. reflexivity.
         -- exfalso. apply andb_true_iff in h as [h _]. apply Nat.eqb_eq in h. destruct (list_args_sub _ _ la) as (hd & s & -> & ->).
            cbn [uses_from] in u. rewrite sub_uses_sub_list, (nparts_g_uses _ _ _ _ np ltac:(lia)) in u. discriminate.
     + destruct (nbasic_g ns po q E Sr) as [cs|] eqn:bs; [|discriminate]. rewrite (nbasic_g_classify _ _ _ _ bs). unfold ends_ok.
       rewrite (nbasic_g_classify _ _ _ _ bs), (nbasic_g_classify _ _ _ _ bt).
-      destruct ct as [|k d| |]; [|exfalso; exact (nbasic_g_ext _ _ _ _ _ bt)|..]; destruct first, cs; cbn [is_sort]; try discriminate; try reflexivity;
-        exfalso; exact (nbasic_g_ext _ _ _ _ _ bs).
+      destruct ct, first, cs; cbn [is_sort]; try discriminate; reflexivity.
   - destruct (nbasic_g ns po q E Sr) as [cs|] eqn:bs; [|discriminate]. destruct (nbasic_g ns po q E Tg) as [ct|] eqn:bt; [|discriminate].
     unfold cell_source_ok, op_ends_ok. rewrite (nbasic_g_classify _ _ _ _ bs). cbn [andb].
     unfold ends_ok. rewrite (nbasic_g_classify _ _ _ _ bs), (nbasic_g_classify _ _ _ _ bt).
-    destruct ct as [|k d| |]; [|exfalso; exact (nbasic_g_ext _ _ _ _ _ bt)|..]; destruct first, cs; cbn [is_sort]; try discriminate; try reflexivity;
-      exfalso; exact (nbasic_g_ext _ _ _ _ _ bs).
+    destruct ct, first, cs; cbn [is_sort]; try discriminate; reflexivity.
 Qed.
 Lemma nested_sig_g_signature first q E : nested_sig_g ns po first q E = true -> signature first q E = true.
 Proof.
@@ -1012,16 +971,16 @@ Proof.
   destruct (IH (fun a i => u a (or_intror i))) as [ps ->]. now exists (p_const :: ps).
 Qed.
 Lemma nbasic_g_open ns po q E t : nbasic_g ns po q E t = Some p_open ->
-  uses_from q t = true /\ open_head_at ns po (oleaf_at ns po (carrier_leaf q E) (fun a => negb (uses_from q a))) (fun a => negb (uses_from q a)) t = true.
+  uses_from q t = true /\ open_head_at ns po (oleaf_at ns po (entry_leaf q E) (fun a => negb (uses_from q a))) (fun a => negb (uses_from q a)) t = true.
 Proof.
   destruct t as [j|D A r|h ix r]; cbn [nbasic_g]; [destruct (sort_at q E j); [discriminate|destruct (Nat.ltb j q); discriminate]|..];
     destruct (uses_from q _); cbn [negb]; try discriminate; destruct (open_head_at _ _ _ _ _); try discriminate; now split.
 Qed.
 Lemma at_j_not_list ns po j u : at_j ns po j u = true -> list_args u = None.
 Proof. destruct u as [|D A r|h ix r]; [reflexivity|reflexivity|]. destruct ix; [discriminate|reflexivity..]. Qed.
-Lemma carrier_leaf_apart q E (a : Tm K) k : negb (uses_from q a) = true -> In k (tm_vars a) -> carrier_leaf q E (var k) = false.
+Lemma entry_leaf_apart q E (a : Tm K) k : negb (uses_from q a) = true -> In k (tm_vars a) -> entry_leaf q E (var k) = false.
 Proof.
-  intros fa ka. apply negb_true_iff in fa. rewrite (proj1 (proj2 (BrepNatural.uses_vars (K := K) q))) in fa. cbn [carrier_leaf]. unfold sort_at.
+  intros fa ka. apply negb_true_iff in fa. rewrite (proj1 (proj2 (BrepNatural.uses_vars (K := K) q))) in fa. cbn [entry_leaf].
   destruct (Nat.leb q k) eqn:qk; [|reflexivity]. exfalso. assert (existsb (Nat.leb q) (tm_vars a) = true) as e by (apply existsb_exists; now exists k).
   rewrite e in fa. discriminate.
 Qed.
@@ -1030,7 +989,6 @@ Context (sound : forall a b, same a b = true -> a = b) (refl : forall a, same a 
 Context (g : Tm K -> Tm K) (gT : Ty K -> Ty K) (gC : Ctx K -> Ctx K) (glev : list (bool * Tm K * Tm K) -> list (bool * Tm K * Tm K)).
 Hypothesis gv : forall k, g (var k) = var k.
 Hypothesis gvars : forall t, incl (tm_vars (g t)) (tm_vars t).
-Hypothesis gtvars : forall A, incl (ty_vars (gT A)) (ty_vars A).
 Hypothesis glookup : forall E i, lookup (gC E) i = option_map gT (lookup E i).
 Hypothesis gl : forall E, len (gC E) = len E.
 Hypothesis gcs : forall A c, cshape_of A = Some c -> cshape_of (gT A) = Some (match c with
@@ -1041,11 +999,6 @@ Lemma g_mentions j t : mentions j t = false -> mentions j (g t) = false.
 Proof.
   unfold mentions. intros h. apply not_true_iff_false. intros e. apply existsb_exists in e as [x [i e]]. apply not_true_iff_false in h. apply h.
   apply existsb_exists. exists x. split; [exact (gvars t x i)|exact e].
-Qed.
-Lemma g_ty_mentions j A : ty_mentions j A = false -> ty_mentions j (gT A) = false.
-Proof.
-  unfold ty_mentions. intros h. apply not_true_iff_false. intros e. apply existsb_exists in e as [x [i e]]. apply not_true_iff_false in h. apply h.
-  apply existsb_exists. exists x. split; [exact (gtvars A x i)|exact e].
 Qed.
 Lemma g_uses q t : uses_from q t = false -> uses_from q (g t) = false.
 Proof.
@@ -1076,29 +1029,27 @@ Proof.
 Qed.
 Lemma g_param_open f q' E' j : param_open_g ns po f q' E' j = true -> param_open_g ns po f q' (gC E') j = true.
 Proof.
-  unfold param_open_g. rewrite gl, !andb_true_iff, !forallb_forall. intros [h1 h2]. split.
-  - intros k ik. specialize (h1 k ik). rewrite glookup. destruct (lookup E' k) as [A|]; [|discriminate]. cbn [option_map].
-    apply negb_true_iff in h1. apply negb_true_iff. now apply g_ty_mentions.
-  - intros e ie. specialize (h2 e ie). rewrite glookup. destruct (lookup E' e) as [A|]; [|discriminate]. cbn [option_map].
+  unfold param_open_g. rewrite gl, !forallb_forall. intros h2.
+  intros e ie. specialize (h2 e ie). rewrite glookup. destruct (lookup E' e) as [A|]; [|discriminate]. cbn [option_map].
     destruct (cshape_of A) as [sh|] eqn:c; [|discriminate]. rewrite (gcs _ _ c).
     destruct sh as [|Sr Tg|ds Sr Tg]; [reflexivity|..]; destruct f; rewrite !andb_true_iff in h2 |- *; destruct h2 as [a b];
       (split; [try (now apply g_only_at); apply negb_true_iff; apply negb_true_iff in a; now apply g_mentions|
                try (now apply g_only_at); apply negb_true_iff; apply negb_true_iff in b; now apply g_mentions]).
 Qed.
 (* a former applied over E′ that uses E′ still does after the map *)
-Lemma g_open_uses q E t : open_head_at ns po (oleaf_at ns po (carrier_leaf q E) (fun a => negb (uses_from q a))) (fun a => negb (uses_from q a)) t = true ->
+Lemma g_open_uses q E t : open_head_at ns po (oleaf_at ns po (entry_leaf q E) (fun a => negb (uses_from q a))) (fun a => negb (uses_from q a)) t = true ->
   uses_from q t = true -> uses_from q (g t) = true.
 Proof.
-  intros oh u. assert (ol : oleaf_at ns po (carrier_leaf q E) (fun a => negb (uses_from q a)) t = true).
+  intros oh u. assert (ol : oleaf_at ns po (entry_leaf q E) (fun a => negb (uses_from q a)) t = true).
   { destruct t as [|D A r|h ix r]; try discriminate. rewrite at_oleaf_former. exact oh. }
   rewrite (proj1 (proj2 (BrepNatural.uses_vars (K := K) q))) in u |- *. apply existsb_exists in u as [k [ik qk]].
-  assert (ck : carrier_leaf q E (var k) = true).
-  { assert (hv : forall j, carrier_leaf q E (var j) = true -> j < q \/ carrier_leaf q E (var j) = true) by (intros j l; now right).
-    assert (hf : forall (a : Tm K) j, negb (uses_from q a) = true -> In j (tm_vars a) -> j < q \/ carrier_leaf q E (var j) = true).
-    2:{ destruct (at_oleaf_vars ns po _ _ (fun k => k < q \/ carrier_leaf q E (var k) = true) hv hf t ol k ik) as [l|l]; [apply Nat.leb_le in qk; lia|exact l]. }
+  assert (ck : entry_leaf q E (var k) = true).
+  { assert (hv : forall j, entry_leaf q E (var j) = true -> j < q \/ entry_leaf q E (var j) = true) by (intros j l; now right).
+    assert (hf : forall (a : Tm K) j, negb (uses_from q a) = true -> In j (tm_vars a) -> j < q \/ entry_leaf q E (var j) = true).
+    2:{ destruct (at_oleaf_vars ns po _ _ (fun k => k < q \/ entry_leaf q E (var k) = true) hv hf t ol k ik) as [l|l]; [apply Nat.leb_le in qk; lia|exact l]. }
     intros a j fa ja. left. apply negb_true_iff in fa. rewrite (proj1 (proj2 (BrepNatural.uses_vars (K := K) q))) in fa. apply Nat.leb_gt. destruct (Nat.leb q j) eqn:e; [|reflexivity].
       assert (existsb (Nat.leb q) (tm_vars a) = true) as e' by (apply existsb_exists; now exists j). rewrite e' in fa. discriminate. }
-  apply existsb_exists. exists k. split; [|exact qk]. exact (at_g_oleaf_vars ns po sound g gC gv gf _ _ (carrier_leaf_apart q E) t ol k ik ck).
+  apply existsb_exists. exists k. split; [|exact qk]. exact (at_g_oleaf_vars ns po sound g gC gv gf _ _ (entry_leaf_apart q E) t ol k ik ck).
 Qed.
 Lemma g_nbasic q' E' t p : nbasic_g ns po q' E' t = Some p -> nbasic_g ns po q' (gC E') (g t) = Some p.
 Proof.
@@ -1113,11 +1064,11 @@ Proof.
     cbn [negb]. destruct (open_head_at ns po _ _ _) eqn:o; [|discriminate]. intros [= <-].
     pose proof (g_open_uses _ _ _ o u) as u'.
     destruct (at_open_head_elim ns po sound _ _ _ o) as (f & i & E'' & s & e & _ & se & _). rewrite e in o, u' |- *.
-    assert (o' : open_head_at ns po (oleaf_at ns po (carrier_leaf q' (gC E')) (fun a => negb (uses_from q' a))) (fun a => negb (uses_from q' a))
+    assert (o' : open_head_at ns po (oleaf_at ns po (entry_leaf q' (gC E')) (fun a => negb (uses_from q' a))) (fun a => negb (uses_from q' a))
       (g (former (st (mk_st s_form f (sub_len s) i)) (d_ctx E'' [] d_nil) s)) = true).
     { apply (at_g_open_head ns po sound refl g gC gf gn gp gs gl _ _ _ _ _ o).
       - intros a fa. apply negb_true_iff in fa. apply negb_true_iff. now apply g_uses.
-      - intros a _. apply (at_g_oleaf ns po sound refl g gC gv gf gn gp gs gl); [intros k; exact (g_sort_at q' E' k)|].
+      - intros a _. apply (at_g_oleaf ns po sound refl g gC gv gf gn gp gs gl); [intros k; cbn [entry_leaf]; now rewrite gl|].
         intros a0 fa. apply negb_true_iff in fa. apply negb_true_iff. now apply g_uses. }
     destruct (at_open_head_elim ns po sound _ _ _ o') as (f' & i' & E3 & s3 & e3 & _). rewrite e3 in u', o' |- *. cbn [nbasic_g].
     rewrite u'. cbn [negb]. now rewrite o'.
@@ -1138,9 +1089,8 @@ Proof.
     + destruct (nbasic_g ns po q' E' Sr) as [cs|] eqn:bs; [|discriminate]. destruct (list_args (g Sr)) as [ts'|] eqn:la'.
       * (* g Sr is a list: Sr is then an object over the parameters *)
         assert (cs = p_const) as ->.
-        { destruct cs as [k|k d| |]; [| |reflexivity|].
+        { destruct cs as [k| |]; [|reflexivity|].
           - destruct (nbasic_g_sort ns po _ _ _ _ bs) as [-> _]. rewrite gv in la'. discriminate.
-          - exfalso. exact (nbasic_g_ext ns po _ _ _ _ _ bs).
           - destruct (nbasic_g_open _ _ _ _ _ bs) as [_ o].
             destruct (at_open_head_elim ns po sound _ _ _ o) as (f' & i' & E3 & s3 & e3 & ns3 & se3 & _). rewrite e3 in la'.
               destruct (gf _ _ _ _ ns3 se3) as (s' & ge & _). rewrite ge in la'. discriminate. }
@@ -1320,9 +1270,9 @@ Definition mk_row ps ar res : row K := {| premises := ps; arity := ar; result :=
    the carrier k: composition at an operation, whiskering at a cell, nothing when the
    source is over Γ *)
 Definition one (a : Tm K) : Tm K := unit_ star a.
-(* S(h) : S(A) → S(B) at a source S: h_X at a carrier, 1⟨h⟩ at an extended carrier (by (nat)
-   at C := (S(A) ▸ S(B)) over the entries up to d, at p := 1) and at a former applied to
-   carriers (the same, over the entries up to its last variable), nothing over Γ *)
+(* S(h) : S(A) → S(B) at a source S: h_X at a carrier; at a former applied to entries, 1⟨h⟩
+   by (nat) at C := (S(A) ▸ S(B)), over the entries up to the last one that it uses, at
+   p := 1; nothing over Γ *)
 Definition tsub q j : Sub K := extend_sub (ids q) j (j - q).
 Definition hv q j k : Tm K := var (j + (j - q) + (k - q)).
 Definition prefix_args q (E : Ctx K) e (src tgt : Sub K) (hm hc : nat -> Tm K) (p : Tm K) : Sub K :=
@@ -1332,20 +1282,15 @@ Definition prefix_args q (E : Ctx K) e (src tgt : Sub K) (hm hc : nat -> Tm K) (
       (fold_left (fun s k => sub_extend s (subst_tm (var k) tgt)) (seq q (e - q))
          (fold_left (fun s k => sub_extend s (subst_tm (var k) src)) (seq q (e - q)) (ids q))))
     p.
-Definition ext_index q (E : Ctx K) d (Sr : Tm K) : Data K :=
-  let j := S d in d_ctx (Brep.take j E) [] (d_ty (arr star Sr (subst_tm Sr (tsub q j))) d_nil).
-(* At a former applied to carriers, over the entries up to its last carrier *)
-Definition vtop q (E : Ctx K) (j k : nat) : nat := if sort_at q E k then Nat.max j (S k) else j.
-Definition open_top q (E : Ctx K) (t : Tm K) : nat := fold_left (vtop q E) (tm_vars t) q.
+(* At a former applied to entries, over the entries up to the last one that it uses *)
+Definition open_top q (t : Tm K) : nat := fold_left (fun j k => Nat.max j (S k)) (tm_vars t) q.
 Definition open_index q (E : Ctx K) (Sr : Tm K) : Data K :=
-  let j := open_top q E Sr in d_ctx (Brep.take j E) [] (d_ty (arr star Sr (subst_tm Sr (tsub q j))) d_nil).
+  let j := open_top q Sr in d_ctx (Brep.take j E) [] (d_ty (arr star Sr (subst_tm Sr (tsub q j))) d_nil).
 Definition shat q E (src tgt : Sub K) (hm hc : nat -> Tm K) (t : Tm K) : option (Tm K) :=
   match classify q E t with
   | Some (p_sort k) => Some (hm k)
-  | Some (p_ext k d) =>
-      Some (former (st (mk_st s_nat true q 0)) (ext_index q E d t) (prefix_args q E (S d) src tgt hm hc (one (subst_tm t src))))
   | Some p_open =>
-      Some (former (st (mk_st s_nat true q 0)) (open_index q E t) (prefix_args q E (open_top q E t) src tgt hm hc (one (subst_tm t src))))
+      Some (former (st (mk_st s_nat true q 0)) (open_index q E t) (prefix_args q E (open_top q t) src tgt hm hc (one (subst_tm t src))))
   | _ => None
   end.
 Lemma sub_uses_args q (s : Sub K) : sub_uses q s = existsb (uses_from q) (sub_list s).
@@ -1358,33 +1303,26 @@ Proof.
   induction l as [|a l IH]; intros h; [reflexivity|]. cbn [map filter]. rewrite (h a (or_introl eq_refl)).
   destruct (carrier_leaf q E a); cbn [length]; rewrite IH; auto; intros b i; exact (h b (or_intror i)).
 Qed.
-Lemma fold_vtop_ge q E l j : j <= fold_left (vtop q E) l j.
-Proof.
-  revert j. induction l as [|a l IH]; intros j; [reflexivity|]. cbn [fold_left]. etransitivity; [|apply IH].
-  unfold vtop. destruct (sort_at q E a); lia.
-Qed.
-Lemma fold_vtop_in q E l j k : In k l -> sort_at q E k = true -> k < fold_left (vtop q E) l j.
-Proof.
-  revert j. induction l as [|a l IH]; intros j i so; [destruct i|]. cbn [fold_left]. destruct i as [->|i]; [|now apply IH].
-  eapply Nat.lt_le_trans; [|apply fold_vtop_ge]. unfold vtop. rewrite so. lia.
-Qed.
-Lemma fold_vtop_le q E l j n : j <= n -> (forall k, In k l -> sort_at q E k = true -> k < n) -> fold_left (vtop q E) l j <= n.
-Proof.
-  revert j. induction l as [|a l IH]; intros j jn h; [exact jn|]. cbn [fold_left]. apply IH; [|intros k i; apply h; now right].
-  unfold vtop. destruct (sort_at q E a) eqn:so; [specialize (h a (or_introl eq_refl) so); lia|exact jn].
-Qed.
 Lemma sort_at_len q (E : Ctx K) k : sort_at q E k = true -> k < len E.
 Proof. unfold sort_at. destruct (lookup E k) eqn:l; [intros _; exact (lookup_below _ _ _ l)|now rewrite andb_false_r]. Qed.
-Lemma open_top_le q (E : Ctx K) t : q <= len E -> open_top q E t <= len E.
-Proof. intros qe. apply fold_vtop_le; [exact qe|]. intros k _. apply sort_at_len. Qed.
-Lemma open_top_ge q (E : Ctx K) t : q <= open_top q E t.
-Proof. apply fold_vtop_ge. Qed.
-Lemma open_top_in q (E : Ctx K) t k : In k (tm_vars t) -> sort_at q E k = true -> k < open_top q E t.
-Proof. apply fold_vtop_in. Qed.
-Lemma open_top_lub q (E E' : Ctx K) t t' : (forall k, In k (tm_vars t) -> sort_at q E k = true -> In k (tm_vars t') /\ sort_at q E' k = true) ->
-  open_top q E t <= open_top q E' t'.
+Lemma open_top_ge q (t : Tm K) : q <= open_top q t.
+Proof. unfold open_top. generalize (tm_vars t) q. induction l as [|a l IH]; intros j; [reflexivity|]. cbn [fold_left]. etransitivity; [|apply IH]. lia. Qed.
+Lemma open_top_in q (t : Tm K) k : In k (tm_vars t) -> k < open_top q t.
 Proof.
-  intros h. apply fold_vtop_le; [apply open_top_ge|]. intros k ik so. destruct (h k ik so) as [ik' so']. exact (open_top_in _ _ _ _ ik' so').
+  unfold open_top. generalize (tm_vars t) q. induction l as [|a l IH]; intros j i; [destruct i|]. cbn [fold_left]. destruct i as [->|i]; [|now apply IH].
+  assert (ge : forall l j, j <= fold_left (fun j k => Nat.max j (S k)) l j).
+  { clear. induction l as [|a l IH]; intros j; [reflexivity|]. cbn [fold_left]. etransitivity; [|apply IH]. lia. }
+  eapply Nat.lt_le_trans; [|apply ge]. lia.
+Qed.
+Lemma open_top_le q n (t : Tm K) : q <= n -> (forall k, In k (tm_vars t) -> k < n) -> open_top q t <= n.
+Proof.
+  unfold open_top. generalize (tm_vars t) q. induction l as [|a l IH]; intros j jn h; [exact jn|]. cbn [fold_left]. apply IH; [|intros k i; apply h; now right].
+  specialize (h a (or_introl eq_refl)). lia.
+Qed.
+Lemma open_top_lub q (t t' : Tm K) : (forall k, In k (tm_vars t) -> q <= k -> In k (tm_vars t')) -> open_top q t <= open_top q t'.
+Proof.
+  intros h. apply open_top_le; [apply open_top_ge|]. intros k ik. destruct (Nat.leb_spec q k) as [so|lt]; [exact (open_top_in _ _ _ (h k ik so))|].
+  pose proof (open_top_ge q t'). lia.
 Qed.
 (* The maps at the slots of a list ts: S(h) at each place *)
 Definition lmaps q E (src tgt : Sub K) (hm hc : nat -> Tm K) (ts : list (Tm K)) (i : nat) : Tm K :=
@@ -1471,7 +1409,7 @@ Definition one_sub q (E : Ctx K) j : Sub K :=
    derived from h_e by determination (spec/kernel-summary.md §6: p⟨h⟩ ≡ p ; T(h)). It is
    h_e moved along F : (S(1) ; σ_e)⟨h⟩ ≡ σ_e ; T(h), which is (nat) over the entries up to
    e at the type of F, given at 1_σ by (nat-β) and a unit coherence S(1) ; σ_e ≡ σ_e ; T(1).
-   At an extended carrier or a former applied to carriers, S(1) or T(1) is 1⟨1_σ⟩ at its
+   At a former applied to entries, S(1) or T(1) is 1⟨1_σ⟩ at its
    index, moved to 1 by (nat-β) there ([one_cell], [unit_swap_at]). At a list source S(1) ; σ_e
    is σ_e with these units in its places, ≡ σ_e by a planar coherence ([list_unit]). *)
 Definition post (Sa Ta f Tb : Tm K) (hT : option (Tm K)) : Tm K :=
@@ -1500,12 +1438,11 @@ Definition usual_index q (E : Ctx K) e (A : Ty K) : Data K :=
         (post Sr Tg (var e) (subst_tm Tg (tsub q n)) (shat q Ee (ids n) (tsub q n) (hv q n) (hv q n) Tg))) d_nil)
   | _ => d_nil
   end.
-(* At an extended carrier or a former applied to carriers t, S(1) is 1⟨1_σ⟩ at its index,
+(* At a former applied to entries t, S(1) is 1⟨1_σ⟩ at its index,
    and (nat-β) there is the cell S(1) ≡ 1 *)
 Definition one_cell q (E : Ctx K) (t : Tm K) : option (Tm K) :=
   match classify q E t with
-  | Some (p_ext k d) => Some (former (st (mk_st s_nat_beta true q 0)) (ext_index q E d t) (sub_extend (ids (S d)) (one t)))
-  | Some p_open => Some (former (st (mk_st s_nat_beta true q 0)) (open_index q E t) (sub_extend (ids (open_top q E t)) (one t)))
+  | Some p_open => Some (former (st (mk_st s_nat_beta true q 0)) (open_index q E t) (sub_extend (ids (open_top q t)) (one t)))
   | _ => None
   end.
 (* x x′ y : ⋆, s u : x → x′, β : s ≡ u, f : x′ → y  ⊢  s ; f ≡ u ; f *)
@@ -1628,23 +1565,18 @@ Fixpoint bottom_of (A : Ty K) : option (Tm K * Tm K) :=
 Definition tau_carrier p r q (E : Ctx K) (t : Tm K) : bool :=
   let n := p + (len E - r) in
   match t with var x => Nat.leb n x && Nat.ltb x (n + (len E - q)) && sort_at q E (x - n + q) | _ => false end.
+(* an entry of τ *)
+Definition tau_entry p r q (E : Ctx K) (t : Tm K) : bool :=
+  let n := p + (len E - r) in match t with var x => Nat.leb n x && Nat.ltb x (n + (len E - q)) | _ => false end.
 Definition c_covariant p r q (E : Ctx K) (C : Ty K) : bool :=
   let n := p + (len E - r) in
   match bottom_of C with
   | Some (s, t) =>
       negb (uses_from n s) &&
       (negb (uses_from n t) || tau_carrier p r q E t ||
-       (* N ↓ B or B ↓ N, with B a carrier of τ in its open place and N, P, n over Γ (over the
-          frame). The map x : B → P is not read: typing fixes its type, and N ↓ – is covariant in
-          the pair (B, x) for a fixed P over Γ. N, P, m are asked to be over the frame, and not to use
-           entries of σ after it, which is stricter than the sheet, where σ is given over Γ *)
-       match ext_args t with
-       | Some (N, P, m, X, _) => negb (uses_from p N || uses_from p P || uses_from p m) && tau_carrier p r q E X
-       | None => false
-       end ||
        (* a former of a first or last structure at leaves (carriers of τ, or such formers) in its open
           parameters and terms over Γ (over the frame) in the others *)
-       open_head (oleaf (tau_carrier p r q E) (fun a => negb (uses_from p a))) (fun a => negb (uses_from p a)) t)
+       open_head (oleaf (tau_entry p r q E) (fun a => negb (uses_from p a))) (fun a => negb (uses_from p a)) t)
   | None => false
   end.
 

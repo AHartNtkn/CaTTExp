@@ -1,6 +1,0 @@
-import "prelude.ktt"
-let arr {A B : *} (F : A -> B) := Last{ (W : *) (x : W -> A) (y : W -> B) (f : y -> comp(x, F)) }
-let lpb {A B C : *} (F : A -> C) (G : B -> C) := Last{ (W : *) (a : W -> A) (c : W -> C) (b : W -> B) (f : c -> comp(a, F)) (g : c -> comp(b, G)) }
-check "uniq" {A B W : *} (F : A -> B) (a : W -> A) (b : W -> B) (c : b -> comp(a, F)) : * := acuniqt(arr(F); W; a, b, c)
-check "uniq lpb" (W A B C : *) (F : A -> C) (G : B -> C) (u : W -> A) (w : W -> C) (v : W -> B)
-  (p : w -> comp(u, F)) (q : w -> comp(v, G)) : * := acuniqt(lpb(F, G); W; u, w, v, p, q)

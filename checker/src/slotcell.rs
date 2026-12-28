@@ -308,7 +308,7 @@ impl Checker {
             self.st.head_names.entry(h0).or_insert(format!("{}ᴸ", nm));
         }
         self.plain_heads.insert(h0);
-        let info = self.check_head(h0).map_err(|e| format!("(planar), read over the chain of shapes: {}", e))?;
+        let info = self.check_head_internal(h0).map_err(|e| format!("(planar), read over the chain of shapes: {}", e))?;
         self.cnt.heads_checked += 1;
         self.heads.insert(h, info);
         self.slot_heads.insert(h);

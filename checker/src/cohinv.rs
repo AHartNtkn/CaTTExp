@@ -162,20 +162,26 @@ impl Checker {
                 if !alive[j] || !matches!(self.st.tyd(es[j].ty), Ty::Eqv(..)) || (mode == 2 && self.st.ty_dim(es[j].ty) != top) {
                     continue;
                 }
-                let mut best: Option<(usize, TmId)> = None;
+                let mut best: Option<(usize, Vec<bool>, HashMap<VarId, TmId>)> = None;
                 for i in (0..n).rev() {
                     if let Some(u) = self.step_ok(&es, &gens, &vids, &alive, &sub, j, i) {
-                        best = Some((i, u));
-                        break;
+                        // a step whose substitution is ill typed is skipped
+                        // (the kernel checks the display in any case)
+                        let (mut a2, mut s2) = (alive.clone(), sub.clone());
+                        if self.apply_step(&vids, &mut a2, &mut s2, j, i, u).is_ok() {
+                            best = Some((i, a2, s2));
+                            break;
+                        }
                     }
                 }
-                if let Some((i, u)) = best {
-                    step = Some((j, i, u));
+                if let Some((i, a2, s2)) = best {
+                    step = Some((j, i, a2, s2));
                     break;
                 }
             }
-            let Some((j, i, u)) = step else { break };
-            self.apply_step(&vids, &mut alive, &mut sub, j, i, u)?;
+            let Some((j, i, a2, s2)) = step else { break };
+            alive = a2;
+            sub = s2;
             steps.push((j as u32, i as u32));
         }
         if (0..n).any(|j| alive[j] && matches!(self.st.tyd(es[j].ty), Ty::Eqv(..))) {
@@ -445,7 +451,7 @@ impl Checker {
             eprintln!("KCONTR {} entries {}: {}", hd.disp, es0.len(), self.pp_ty(t0));
         }
         self.plain_heads.insert(c.h0);
-        let info = match self.check_head(c.h0) {
+        let info = match self.check_head_internal(c.h0) {
             Ok(i) => i,
             Err(e) => {
                 if std::env::var("KPLAN_DBG").is_ok() {

@@ -57,6 +57,9 @@ pub struct Checker {
     /// experimental (cohinv.rs): contracted mixed heads, values in 𝔉
     pub contracted: HashMap<HeadId, crate::cohinv::Contracted>,
     pub plain_heads: std::collections::HashSet<HeadId>,
+    /// > 0 while the checker checks a head that it built itself (a
+    /// contracted head h0, a chain head); user heads get the (v) check
+    pub internal_depth: u32,
     pub inv_hyp2: HashMap<VarId, (TmId, TmId)>,
     pub old_inv: bool,
     pub no_ps_obj: bool,
@@ -167,6 +170,7 @@ impl Checker {
             cm_used: false,
             contracted: HashMap::new(),
             plain_heads: Default::default(),
+            internal_depth: 0,
             inv_hyp2: HashMap::new(),
             old_inv: false,
             no_ps_obj: false,
@@ -1307,11 +1311,34 @@ impl Checker {
     // ---------------------------------------------------------------
     // Coherence heads.
 
+    /// check a head that the checker built itself (h0 of a contraction, the
+    /// chain head of a planar cell head): it may write a type ≡ as →
+    pub(crate) fn check_head_internal(&mut self, h: HeadId) -> R<HeadInfo> {
+        self.internal_depth += 1;
+        let r = self.check_head(h);
+        self.internal_depth -= 1;
+        r
+    }
+
     pub fn check_head(&mut self, h: HeadId) -> R<HeadInfo> {
+        let hd = self.st.heads.get(h).clone();
+        // sheet §1: →_A only for A with no ≡ in it (S160 (v)). Checked before
+        // the cache, and for every head but the checker's own internal ones,
+        // which write a type ≡ as →: a user head equal to an earlier h0 is
+        // the same HeadId, so the exemption is a property of the call
+        if self.internal_depth == 0 {
+            let es = self.st.ctxs.get(hd.ctx).clone();
+            for t in es.iter().map(|e| e.ty).chain(std::iter::once(hd.ty)) {
+                if let Ty::Arr(a, _, _) = self.st.tyd(t).clone() {
+                    if self.tower_has_eqv(a) {
+                        return Err(format!("a cell type → over {}, which has ≡ in it (a cell between invertible cells is a ≡)", self.pp_ty(a)));
+                    }
+                }
+            }
+        }
         if let Some(i) = self.heads.get(&h) {
             return Ok(*i);
         }
-        let hd = self.st.heads.get(h).clone();
         if !self.plain_heads.contains(&h) && self.is_mixed_head(h) {
             return self.check_mixed_head(h);
         }
@@ -1447,6 +1474,57 @@ impl Checker {
                 match self.st.tmd(*x) {
                     Tm::Lvl(j) if (*j as usize) < i && self.st.tyv(es[*j as usize].ty) == Ty::Star => {}
                     _ => return Err(format!("(SLOT-coh): node {} must go between earlier object entries", i + 1)),
+                }
+            }
+        }
+        // one planar tree, each edge used once (sheet §5; S160 (iv)): an
+        // object is the output of at most one node and an input at most once,
+        // and with nodes there is one root and no object outside them
+        {
+            let mut produced: Vec<Option<usize>> = vec![None; es.len()];
+            let mut consumed: Vec<Option<usize>> = vec![None; es.len()];
+            let mut nodes = vec![];
+            for (i, e) in es.iter().enumerate() {
+                let Some((ins, out)) = self.op_parts(e.ty) else { continue };
+                let lv = |t: TmId| match self.st.tmd(t) { Tm::Lvl(j) => *j as usize, _ => usize::MAX };
+                let o = lv(out);
+                if produced[o].replace(i).is_some() {
+                    return Err("(SLOT-coh): the context is not a tree: an object is the output of two nodes".into());
+                }
+                for x in ins {
+                    if consumed[lv(x)].replace(i).is_some() {
+                        return Err("(SLOT-coh): the context is not a tree: an object is used at two places (a coherence over it is an instance of the one over its tree, with the copies named apart)".into());
+                    }
+                }
+                nodes.push(o);
+            }
+            if !nodes.is_empty() {
+                let roots: Vec<usize> = nodes.iter().copied().filter(|&o| consumed[o].is_none()).collect();
+                if roots.len() != 1 {
+                    return Err(format!("(SLOT-coh): the context is not one tree: {} roots", roots.len()));
+                }
+                // every node is reached from the root (no cycle beside the tree)
+                let mut seen = 0usize;
+                let mut stack = vec![roots[0]];
+                let mut visited = vec![false; es.len()];
+                while let Some(o) = stack.pop() {
+                    let Some(v) = produced[o] else { continue };
+                    if visited[v] { continue; }
+                    visited[v] = true;
+                    seen += 1;
+                    if let Some((ins, _)) = self.op_parts(es[v].ty) {
+                        for x in ins {
+                            if let Tm::Lvl(j) = self.st.tmd(x) { stack.push(*j as usize); }
+                        }
+                    }
+                }
+                if seen != nodes.len() {
+                    return Err("(SLOT-coh): the context is not one tree: some nodes form a cycle off the root".into());
+                }
+                for (j, e) in es.iter().enumerate() {
+                    if self.st.tyv(e.ty) == Ty::Star && produced[j].is_none() && consumed[j].is_none() {
+                        return Err(format!("(SLOT-coh): the context is not one tree: object {} is on no node", j + 1));
+                    }
                 }
             }
         }
@@ -1681,6 +1759,15 @@ impl Checker {
 
     // ---------------------------------------------------------------
     // Typing.
+
+    /// whether ≡ occurs in the tower of a type
+    pub(crate) fn tower_has_eqv(&self, a: TyId) -> bool {
+        match self.st.tyd(a) {
+            Ty::Eqv(..) => true,
+            Ty::Arr(b, _, _) | Ty::Gap(_, b, _, _) => self.tower_has_eqv(*b),
+            _ => false,
+        }
+    }
 
     pub fn check_ty(&mut self, t: TyId) -> R<()> {
         match self.st.tyv(t) {

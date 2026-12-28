@@ -10,10 +10,14 @@ fail coh twoPlaces (x Z : *) (f : (x, x |> Z)) (g : x -> x) : mcomp(f; g, id(x))
 fail coh twoPlacesR (x Z : *) (f : (x, x |> Z)) (g : x -> x) : mcomp(f; id(x), g) == mcomp(f; g, g)
 fail coh threePlaces (x Z : *) (f : (x, x, x |> Z)) (g : x -> x) : mcomp(f; g, id(x), id(x)) == mcomp(f; g, g, g)
 fail coh swapPlaces (x Z : *) (f : (x, x |> Z)) (g : x -> x) : mcomp(f; g, id(x)) == mcomp(f; id(x), g)
-coh onePlace (x Z : *) (f : (x, x |> Z)) (g : x -> x) : mcomp(f; g, id(x)) == mcomp(mcomp(f; id(x), id(x)); g, id(x))
-coh onePlaceR (x Z : *) (f : (x, x |> Z)) (g : x -> x) : mcomp(f; id(x), g) == mcomp(mcomp(f; id(x), id(x)); id(x), g)
-coh bothPlaces (x Z : *) (f : (x, x |> Z)) (g : x -> x) : mcomp(f; g, g) == mcomp(mcomp(f; g, id(x)); id(x), g)
--- the coherence used at a composite: its type is substituted place by place
+-- The sheet's contexts are trees, each object used once (§5; S160 (iv)), so
+-- f : (x, x ▸ Z) with g : x → x is not a context: the coherences below are
+-- instances of the ones over the tree, with the copies of x named apart.
+fail coh onePlace0 (x Z : *) (f : (x, x |> Z)) (g : x -> x) : mcomp(f; g, id(x)) == mcomp(mcomp(f; id(x), id(x)); g, id(x))
+coh onePlace (y x x' Z : *) (f : (x, x' |> Z)) (g : y -> x) : mcomp(f; g, id(x')) == mcomp(mcomp(f; id(x), id(x')); g, id(x'))
+coh onePlaceR (y x x' Z : *) (f : (x, x' |> Z)) (g : y -> x') : mcomp(f; id(x), g) == mcomp(mcomp(f; id(x), id(x')); id(x), g)
+coh bothPlaces (y y' x x' Z : *) (f : (x, x' |> Z)) (g : y -> x) (g' : y' -> x') : mcomp(f; g, g') == mcomp(mcomp(f; g, id(x')); id(y), g')
+-- the coherence used at a composite, and at an f that uses x twice
 check "onePlace at f := f ∘ (1, g)" (x Z : *) (f : (x, x |> Z)) (g : x -> x)
   : mcomp(mcomp(f; id(x), g); g, id(x)) == mcomp(mcomp(mcomp(f; id(x), g); id(x), id(x)); g, id(x))
   := onePlace(mcomp(f; id(x), g), g)

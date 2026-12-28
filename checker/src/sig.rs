@@ -249,19 +249,21 @@ impl Checker {
     }
 
     /// the left side of o_d: d ; p for an operation d, and for a cell
-    /// r : u → v between entries with cells o_u, o_v, r ▹ p moved along them
+    /// r : u → v between entries, r ▹ p (ω : u ; p → v ; p)
     fn over_lhs(&mut self, d: TmId, ty: TyId, p: TmId, over: &std::collections::HashMap<TmId, TmId>) -> R<TmId> {
         if self.op_parts(ty).is_some() {
             return self.mcomp_canon(vec![p, d]);
         }
         match self.st.tyd(ty).clone() {
             Ty::Arr(b, u, v) | Ty::Gap(_, b, u, v) if self.op_parts(b).is_some() => {
-                let (Some(&ou), Some(&ov)) = (over.get(&u), over.get(&v)) else {
+                // sheet §6 (S160 (iii)): ω : u ; p → v ; p and o_r : r ▹ p ≡ ω,
+                // nothing moved (the ends' cells o_u, o_v are not used here)
+                if !(over.contains_key(&u) && over.contains_key(&v)) {
                     return Err("a cell over a carrier over an object has entries as its ends here (ends that are composites: not in this slice)".into());
-                };
+                }
                 let rp = self.mcomp_canon(vec![p, d])?;
                 self.infer(rp)?;
-                self.mv(rp, ou, ov)
+                Ok(rp)
             }
             _ => Err("over an object: operations and cells between them (cells of type ≡ and higher cells: not in this slice)".into()),
         }

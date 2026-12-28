@@ -8214,7 +8214,16 @@ impl Checker {
             for (nm, full, core, eqs) in [("E", "TUE", epv.clone(), eqs_e.clone()), ("X", "TUX", xpv.clone(), eqs_x.clone())] {
                 let f = self.slots.get(full).copied().ok_or("TU slot")?;
                 if std::env::var("KOS_STONLY").map(|v| v != nm).unwrap_or(false) { continue; }
-                match self.abc_os_strip_fac(f, core, &eqs) { Ok(_) => eprintln!("OS: strip {} GEN ok", nm), Err(e) => eprintln!("OS: strip {} failed: {}", nm, e.chars().take(1500).collect::<String>()) }
+                match self.abc_os_strip_fac(f, core.clone(), &eqs) {
+                    Ok(lem) => {
+                        eprintln!("OS: strip {} GEN ok", nm);
+                        match self.abc_os_recomb(f, &core, &lem) {
+                            Ok(r) => { self.infer(r)?; eprintln!("OS: recomb {} ok", nm); self.slots.insert(if nm == "E" { "RCE" } else { "RCX" }, r); }
+                            Err(e) => eprintln!("OS: recomb {} failed: {}", nm, e.chars().take(1500).collect::<String>()),
+                        }
+                    }
+                    Err(e) => eprintln!("OS: strip {} failed: {}", nm, e.chars().take(1500).collect::<String>()),
+                }
             }
         }
         Ok((el, xl))
@@ -8334,7 +8343,7 @@ impl Checker {
 
     /// per factor: f ≡ ρ ; evcr(W, f′) ; ρ′⁻¹, by GEN with the factor's ≡'s,
     /// their ends, the leaves and their ends opaque
-    pub(crate) fn abc_os_strip1(&mut self, w: TmId, f: TmId, fp: TmId, eqs: &[TmId], tc: bool) -> R<TmId> {
+    pub(crate) fn abc_os_strip1(&mut self, w: TmId, f: TmId, fp: TmId, eqs: &[TmId], tc: bool) -> R<(TmId, Option<TmId>, Option<TmId>)> {
         let (_, s, t) = self.eq_ends(f)?;
         let (_, sp, tp) = self.eq_ends(fp)?;
         let mut stop = vec![];
@@ -8392,7 +8401,135 @@ impl Checker {
         let exr: Vec<(&str, TmId)> = ex.iter().map(|(n, t)| (n.as_str(), *t)).collect();
         let g = self.rt_gen_auto(f, rhs, &exr)?;
         self.infer(g)?;
-        Ok(g)
+        Ok((g, ri, ro))
+    }
+
+    /// a chain of θ factors, each with its strip lemma, against the W-whiskered
+    /// stripped chain: full ≡ ρ̂₀ ; evcr(W, core) ; ρ̂ₙ⁻¹ (ρ̂ at the finest leaves)
+    pub(crate) fn abc_os_recomb(&mut self, full: TmId, fc: &[TmId], lem: &[(TmId, Option<TmId>, Option<TmId>)]) -> R<TmId> {
+        let mut fs = vec![]; self.abc_etr_factors(full, &mut fs);
+        let (_, s0, _) = self.eq_ends(full)?;
+        let mut lv0 = vec![]; let _ = self.rt_vtree(s0, &mut lv0);
+        let w = lv0[0];
+        let (mt, n0, n1) = self.cell_of(w)?;
+        let (_, p, q) = self.arr_parts(mt, "recomb")?;
+        // the junctions: T_i, T′_i and ρ̂_i
+        let mut tj = vec![]; let mut tpj = vec![];
+        { let (_, a, _) = self.eq_ends(fs[0])?; let (_, ap, _) = self.eq_ends(fc[0])?; tj.push(a); tpj.push(ap); }
+        for i in 0..fs.len() { let (_, _, b) = self.eq_ends(fs[i])?; let (_, _, bp) = self.eq_ends(fc[i])?; tj.push(b); tpj.push(bp); }
+        let mut rh = vec![];
+        for i in 0..tj.len() { rh.push(self.abc_os_rho(w, tj[i], tpj[i], &[])?); }
+        // a coarse ρ against the canonical one: both rebracketings at the finest leaves
+        let fix = |ck: &mut Checker, r: TmId, rc: TmId| -> R<TmId> {
+            let (_, a, b) = ck.eq_ends(rc)?;
+            let mut lv = vec![]; for x in [a, b] { ck.abc_leaves_stop(x, &[], &mut lv); }
+            let mut ex: Vec<(String, TmId)> = vec![("P".into(), p), ("Q".into(), q)];
+            let mut nodes = vec![];
+            for (i, &l) in lv.iter().enumerate() {
+                let (_, x, y) = ck.cell_of(l)?;
+                for e in [x, y] { if !nodes.contains(&e) { nodes.push(e); ex.push((format!("!n{}", nodes.len() - 1), e)); } }
+                ex.push((format!("!L{}", i), l));
+            }
+            let exr: Vec<(&str, TmId)> = ex.iter().map(|(n, t)| (n.as_str(), *t)).collect();
+            ck.rt_gen_auto(r, rc, &exr)
+        };
+        // per factor: f_i ≡ ρ̂_{i-1} ; evcr(W, f′_i) ; ρ̂_i⁻¹
+        let mut cur = full;
+        let mut steps = vec![];
+        for i in 0..fs.len() {
+            let (g, ri, ro) = lem[i];
+            let mut gi = g;
+            let (_, _, mut rhs) = self.eq_ends(g)?;
+            for (r, rc) in [(ri, rh[i]), (ro, rh[i + 1])] {
+                if let (Some(r), Some(rc)) = (r, rc) {
+                    if r != rc {
+                        let e = fix(self, r, rc).map_err(|e| format!("recomb ρ fix at {}: {}", i, e.chars().take(600).collect::<String>()))?;
+                        let st = self.rt_rewrite(rhs, e)?;
+                        rhs = self.eq_rhs_of(st)?;
+                        gi = self.mf_etr(gi, st)?;
+                    }
+                } else if r.is_some() != rc.is_some() { return Err(format!("recomb: ρ presence differs at {}", i)); }
+            }
+            let st = self.rt_rewrite(cur, gi)?;
+            cur = self.eq_rhs_of(st)?;
+            steps.push(st);
+        }
+        // the R chain against ρ̂₀ ; evcr(W, core) ; ρ̂ₙ⁻¹: a generic coherence
+        // over distinct T′_i (some f′_i are loops), contracting f′_i and ρ̂_i
+        if std::env::var("KRC_GEN").is_err() {
+            let pat: Vec<bool> = rh.iter().map(|r| r.is_some()).collect();
+            let key = format!("abc_os_recomb_{}", pat.iter().map(|b| if *b { '1' } else { '0' }).collect::<String>());
+            let n = fs.len();
+            let pat2 = pat.clone();
+            let hd = self.mf_head(&key, &mut |ck, gn| {
+                let st = ck.st.star;
+                let p = gn.v(ck, "P", st); let q = gn.v(ck, "Q", st);
+                let mt = ck.st.arr(st, p, q);
+                let n0 = gn.v(ck, "n0", mt); let n1 = gn.v(ck, "n1", mt);
+                let t = ck.st.arr(mt, n0, n1); let w = gn.v(ck, "W", t);
+                let n3 = gn.v(ck, "n3", mt);
+                let tpt = ck.st.arr(mt, n1, n3);
+                let tt = ck.st.arr(mt, n0, n3);
+                let mut tp = vec![]; let mut fv = vec![]; let mut rv: Vec<Option<TmId>> = vec![];
+                for i in 0..=n {
+                    let x = gn.v(ck, &format!("Tp{}", i), tpt);
+                    if i > 0 { let ty = ck.eqv_of(tp[i - 1], x)?; fv.push(gn.v(ck, &format!("f{}", i), ty)); }
+                    tp.push(x);
+                    if pat2[i] {
+                        let ti = gn.v(ck, &format!("T{}", i), tt);
+                        let wt = ck.vc(w, x)?;
+                        let ty = ck.eqv_of(ti, wt)?;
+                        rv.push(Some(gn.v(ck, &format!("r{}", i), ty)));
+                    } else { rv.push(None); }
+                }
+                let mut rs = vec![];
+                for i in 0..n {
+                    let mut c = vec![];
+                    if let Some(r) = rv[i] { c.push(r); }
+                    c.push(ck.evcr_at(w, fv[i])?);
+                    if let Some(r) = rv[i + 1] { c.push(ck.mf_esym(r)?); }
+                    rs.push(ck.mf_chain(c)?);
+                }
+                let l = ck.mf_chain(rs)?;
+                let core = ck.mf_chain(fv.clone())?;
+                let mut c = vec![];
+                if let Some(r) = rv[0] { c.push(r); }
+                c.push(ck.evcr_at(w, core)?);
+                if let Some(r) = rv[n] { c.push(ck.mf_esym(r)?); }
+                let r = ck.mf_chain(c)?;
+                ck.eqv_of(l, r)
+            })?;
+            let (_, _, n3) = self.cell_of(tpj[0])?;
+            let mut args = vec![p, q, n0, n1, w, n3];
+            for i in 0..=n {
+                args.push(tpj[i]);
+                if i > 0 { args.push(fc[i - 1]); }
+                if let Some(r) = rh[i] { args.push(tj[i]); args.push(r); }
+            }
+            let b = self.coh_at(hd, args)?;
+            let (_, l, _) = self.eq_ends(b)?;
+            if l != cur { return Err("recomb: generic lhs differs from the rewritten chain".into()); }
+            steps.push(b);
+            return self.mf_chain(steps);
+        }
+        let core = self.mf_chain(fc.to_vec())?;
+        let mut ch = vec![];
+        if let Some(r) = rh[0] { ch.push(r); }
+        ch.push(self.evcr_at(w, core)?);
+        if let Some(r) = rh[tj.len() - 1] { ch.push(self.mf_esym(r)?); }
+        let target = self.mf_chain(ch)?;
+        let (_, _, n3) = self.cell_of(tpj[0])?;
+        let mut ex: Vec<(String, TmId)> = vec![("P".into(), p), ("Q".into(), q), ("!n0".into(), n0), ("!n1".into(), n1), ("!W".into(), w), ("!n3".into(), n3)];
+        for i in 0..tj.len() {
+            if i > 0 && tpj[i] == tpj[i - 1] { } else { ex.push((format!("!Tp{}", i), tpj[i])); }
+            if i > 0 { ex.push((format!("!f{}", i), fc[i - 1])); }
+            if let Some(r) = rh[i] { ex.push((format!("!T{}", i), tj[i])); ex.push((format!("!r{}", i), r)); }
+        }
+        if let Ok(d) = std::env::var("KRC_DROP") { ex.retain(|x| !d.split(',').any(|q| q == x.0)); }
+        let exr: Vec<(&str, TmId)> = ex.iter().map(|(n, t)| (n.as_str(), *t)).collect();
+        let b = self.rt_gen_auto(cur, target, &exr).map_err(|e| format!("recomb GEN: {}", e.chars().take(1500).collect::<String>()))?;
+        steps.push(b);
+        self.mf_chain(steps)
     }
 
     /// evcr((W ; y), X) ≡ ρ ; evcr(W, evcr(y, X)) ; ρ′⁻¹, a generic coherence
@@ -8431,7 +8568,7 @@ impl Checker {
         self.coh_at(hd, vec![p, q, n0, n1, w, n2, y, n3, b, b2, x])
     }
 
-    pub(crate) fn abc_os_strip_fac(&mut self, full: TmId, fc: Vec<TmId>, eqs: &[Vec<TmId>]) -> R<Vec<TmId>> {
+    pub(crate) fn abc_os_strip_fac(&mut self, full: TmId, fc: Vec<TmId>, eqs: &[Vec<TmId>]) -> R<Vec<(TmId, Option<TmId>, Option<TmId>)>> {
         let mut fs = vec![]; self.abc_etr_factors(full, &mut fs);
         if fs.len() != fc.len() || fs.len() != eqs.len() { return Err(format!("strip: {} full factors, {} core, {} eq lists", fs.len(), fc.len(), eqs.len())); }
         let (_, s, _) = self.eq_ends(full)?;
@@ -8448,7 +8585,15 @@ impl Checker {
                 if lp.len() == 2 && lp[0] == w { Some((lp[1], x)) } else { None }
             } else { None };
             let res = if let Some((y, x)) = ev2 {
-                self.abc_os_strip_evcr2(w, y, x).and_then(|g| { let (_, l, _) = self.eq_ends(g)?; if l == fs[i] { Ok(g) } else { Err("evcr2: lhs differs".into()) } })
+                self.abc_os_strip_evcr2(w, y, x).and_then(|g| {
+                    let (_, l, _) = self.eq_ends(g)?;
+                    if l != fs[i] { return Err("evcr2: lhs differs".into()); }
+                    let Tm::Coh(_, ga) = self.st.tmd(g).clone() else { unreachable!() };
+                    let _ = ga;
+                    let (_, s0, t0) = self.eq_ends(fs[i])?; let (_, sp, tp) = self.eq_ends(fc[i])?;
+                    let (_, b, b2) = self.eq_ends(x)?;
+                    let ri = self.abc_os_rho(w, s0, sp, &[b, b2])?; let ro = self.abc_os_rho(w, t0, tp, &[b, b2])?;
+                    Ok((g, ri, ro)) })
             } else {
                 // a coherence factor's ≡ arguments are opaque too
                 let mut eq = eqs[i].clone();
@@ -8563,7 +8708,7 @@ impl Checker {
             }
             if let Ok(d) = std::env::var("KOS_BTDROP") { bx.retain(|x| !d.split(',').any(|q| q == x.0)); }
             let bxr: Vec<(&str, TmId)> = bx.iter().map(|(n, t)| (n.as_str(), *t)).collect();
-            match self.rt_gen_auto(l, r, &bxr) { Ok(g) => { let _ = self.infer(g)?; eprintln!("OS: β rest GEN ok"); } Err(e) => eprintln!("OS: β rest GEN failed: {}", e.chars().take(2500).collect::<String>()) }
+            match self.rt_gen_auto(l, r, &bxr) { Ok(g) => { let _ = self.infer(g)?; eprintln!("OS: β rest GEN ok"); self.slots.insert("BETA", g); } Err(e) => eprintln!("OS: β rest GEN failed: {}", e.chars().take(2500).collect::<String>()) }
         }
         if std::env::var("KOS_VT").is_ok() {
             let mut fs = vec![]; self.abc_etr_factors(cur, &mut fs);
@@ -8690,7 +8835,149 @@ impl Checker {
         let fin = self.rt_gen_auto(gl_, gr_, &exr).map_err(|e| format!("[final GEN] {}", e))?;
         let _ = self.infer(fin)?;
         eprintln!("OS: final GEN ok");
+        if let (Some(&rce), Some(&rcx), Some(&beta)) = (self.slots.get("RCE"), self.slots.get("RCX"), self.slots.get("BETA")) {
+            let os = self.abc_os_final(cur, xiq, fin, rce, rcx, beta)?;
+            eprintln!("OS: E ≡ Ξ_Q assembled");
+            return self.mf_etr(ch, os);
+        }
         self.mf_etr(ch, fin)
+    }
+
+    /// an ≡ chain's etr tree, leaves collected
+    fn abc_etree(&mut self, t: TmId, out: &mut Vec<TmId>) -> crate::acrt::VT {
+        use crate::acrt::VT;
+        if self.pp(t).starts_with("etr") { if let Ok((a, b)) = self.etr_parts(t) { let x = self.abc_etree(a, out); let y = self.abc_etree(b, out); return VT::c2(x, y); } }
+        out.push(t);
+        VT::L(out.len() - 1)
+    }
+    fn abc_etree_build(&mut self, t: &crate::acrt::VT, ls: &[TmId]) -> R<TmId> {
+        use crate::acrt::VT;
+        match t { VT::L(i) => Ok(ls[*i]), VT::C2(a, b) => { let x = self.abc_etree_build(a, ls)?; let y = self.abc_etree_build(b, ls)?; self.mf_etr(x, y) } VT::C3(..) => Err("etree: ternary".into()) }
+    }
+
+    /// E ≡ Ξ_Q from the θ part (strip lemmas, recombination, the core GEN),
+    /// the β part and two generic split lemmas
+    pub(crate) fn abc_os_final(&mut self, e: TmId, xiq: TmId, fin: TmId, rce: TmId, rcx: TmId, beta: TmId) -> R<TmId> {
+        // θ: E_θ ≡ Ξ_θ
+        let (_, _, re) = self.eq_ends(rce)?;
+        let st = self.rt_rewrite(re, fin)?;
+        let (_, _, re2) = self.eq_ends(st)?;
+        let (_, _, rx) = self.eq_ends(rcx)?;
+        if re2 != rx { return Err("OS final: θ sides differ after the core".into()); }
+        let rcxi = self.mf_esym(rcx)?;
+        let th = self.mf_chain(vec![rce, st, rcxi])?;
+        // the pieces
+        let mut fl = vec![]; let et = self.abc_etree(e, &mut fl);
+        let mut xl = vec![]; let xt = self.abc_etree(xiq, &mut xl);
+        if fl.len() != 12 || xl.len() != 7 { return Err(format!("OS final: {} E factors, {} Ξ_Q factors", fl.len(), xl.len())); }
+        let Tm::Coh(_, f7a) = self.st.tmd(fl[6]).clone() else { return Err("f7".into()) };
+        let (ra, q) = (f7a[f7a.len() - 3], f7a[f7a.len() - 1]);
+        let (s1, rest) = self.etr_parts(ra)?;
+        let (bbk, s5) = self.etr_parts(rest)?;
+        let (wab, ybb) = self.etr_parts(bbk)?;
+        let (y, bb) = self.etr_parts(ybb)?;
+        let et2 = et.clone(); let xt2 = xt.clone();
+        // split 1: E ≡ (E_θ ; evcl(bb, q)) ; (evcl(s5, q) ; f8 … f12)
+        let h1 = self.mf_head(&format!("abc_os_split1_{}", et.key()), &mut |ck, gn| {
+            let st = ck.st.star;
+            let p = gn.v(ck, "P", st); let qq = gn.v(ck, "Q", st);
+            let mt = ck.st.arr(st, p, qq);
+            let n0 = gn.v(ck, "n0", mt); let m = gn.v(ck, "m", mt);
+            let at = ck.st.arr(mt, n0, m);
+            let mut a = vec![gn.v(ck, "A0", at)];
+            let mut ks = vec![];
+            for (i, nm) in ["s1", "wab", "y", "bb", "s5"].iter().enumerate() {
+                let x = gn.v(ck, &format!("A{}", i + 1), at);
+                let ty = ck.eqv_of(a[i], x)?; ks.push(gn.v(ck, nm, ty)); a.push(x);
+            }
+            let n3 = gn.v(ck, "n3", mt);
+            let t = ck.st.arr(mt, m, n3); let q = gn.v(ck, "q", t);
+            let dt = ck.st.arr(mt, n0, n3);
+            let mut d = vec![gn.v(ck, "D0", dt)];
+            let mut f = vec![];
+            for i in 1..=6 {
+                let x = if i == 6 { ck.vc(a[0], q)? } else { gn.v(ck, &format!("D{}", i), dt) };
+                let ty = ck.eqv_of(d[i - 1], x)?; f.push(gn.v(ck, &format!("f{}", i), ty)); d.push(x);
+            }
+            let mut ee = vec![ck.vc(a[5], q)?];
+            let mut g = vec![];
+            for i in 8..=12 {
+                let x = gn.v(ck, &format!("E{}", i), dt);
+                let ty = ck.eqv_of(*ee.last().unwrap(), x)?; g.push(gn.v(ck, &format!("f{}", i), ty)); ee.push(x);
+            }
+            // f7 as built
+            let yb = ck.mf_etr(ks[2], ks[3])?; let wy = ck.mf_etr(ks[1], yb)?; let r5 = ck.mf_etr(wy, ks[4])?; let r = ck.mf_etr(ks[0], r5)?;
+            let f7 = ck.evcl_at(r, q)?;
+            let mut leaves = f.clone(); leaves.push(f7); leaves.extend(g.iter().copied());
+            let l = ck.abc_etree_build(&et2, &leaves)?;
+            let wy2 = ck.mf_etr(ks[1], ks[2])?; let r1 = ck.mf_etr(ks[0], wy2)?;
+            let mut th = f.clone(); th.push(ck.evcl_at(r1, q)?);
+            let eth = ck.mf_chain(th)?;
+            let x6 = ck.evcl_at(ks[3], q)?;
+            let mut bl = vec![ck.evcl_at(ks[4], q)?]; bl.extend(g.iter().copied());
+            let bl = ck.mf_chain(bl)?;
+            let r = { let a = ck.mf_etr(eth, x6)?; ck.mf_etr(a, bl)? };
+            ck.eqv_of(l, r)
+        })?;
+        let (_, d0, _) = self.eq_ends(fl[0])?;
+        let (_, a0, _) = self.eq_ends(s1)?;
+        let (mt, n0, m) = self.cell_of(a0)?;
+        let (_, p, pq) = self.arr_parts(mt, "split")?;
+        let (_, _, n3) = self.cell_of(q)?;
+        let mut args = vec![p, pq, n0, m, a0];
+        for k in [s1, wab, y, bb, s5] { let (_, _, b) = self.eq_ends(k)?; args.push(b); args.push(k); }
+        args.push(n3); args.push(q);
+        args.push(d0);
+        for i in 0..6 { let (_, _, b) = self.eq_ends(fl[i])?; if i < 5 { args.push(b); } args.push(fl[i]); }
+        for i in 7..12 { let (_, _, b) = self.eq_ends(fl[i])?; args.push(b); args.push(fl[i]); }
+        let l1 = self.coh_at(h1, args).map_err(|e| format!("OS split1: {}", e.chars().take(600).collect::<String>()))?;
+        let (_, l1l, l1r) = self.eq_ends(l1)?;
+        if l1l != e { return Err("OS split1: lhs is not E".into()); }
+        eprintln!("OS: split1 ok");
+        // split 2: Ξ_Q ≡ (Ξ_θ ; evcl(bb, q)) ; x7
+        let h2 = self.mf_head(&format!("abc_os_split2_{}", xt.key()), &mut |ck, gn| {
+            let st = ck.st.star;
+            let p = gn.v(ck, "P", st); let qq = gn.v(ck, "Q", st);
+            let mt = ck.st.arr(st, p, qq);
+            let n0 = gn.v(ck, "n0", mt); let m = gn.v(ck, "m", mt);
+            let at = ck.st.arr(mt, n0, m);
+            let a3 = gn.v(ck, "A3", at); let a4 = gn.v(ck, "A4", at);
+            let ty = ck.eqv_of(a3, a4)?; let bb = gn.v(ck, "bb", ty);
+            let n3 = gn.v(ck, "n3", mt);
+            let t = ck.st.arr(mt, m, n3); let q = gn.v(ck, "q", t);
+            let dt = ck.st.arr(mt, n0, n3);
+            let mut d = vec![gn.v(ck, "X0", dt)];
+            let mut x = vec![];
+            for i in 1..=5 {
+                let v = if i == 5 { ck.vc(a3, q)? } else { gn.v(ck, &format!("X{}", i), dt) };
+                let ty = ck.eqv_of(d[i - 1], v)?; x.push(gn.v(ck, &format!("x{}", i), ty)); d.push(v);
+            }
+            let e12 = gn.v(ck, "E12", dt);
+            let a4q = ck.vc(a4, q)?;
+            let ty = ck.eqv_of(a4q, e12)?; let x7 = gn.v(ck, "x7", ty);
+            let x6 = ck.evcl_at(bb, q)?;
+            let mut leaves = x.clone(); leaves.push(x6); leaves.push(x7);
+            let l = ck.abc_etree_build(&xt2, &leaves)?;
+            let xth = ck.mf_chain(x.clone())?;
+            let r = { let a = ck.mf_etr(xth, x6)?; ck.mf_etr(a, x7)? };
+            ck.eqv_of(l, r)
+        })?;
+        let (_, a3, a4) = self.eq_ends(bb)?;
+        let mut args = vec![p, pq, n0, m, a3, a4, bb, n3, q, d0];
+        for i in 0..5 { let (_, _, b) = self.eq_ends(xl[i])?; if i < 4 { args.push(b); } args.push(xl[i]); }
+        let (_, _, e12) = self.eq_ends(xl[6])?; args.push(e12); args.push(xl[6]);
+        let l2 = self.coh_at(h2, args).map_err(|e| format!("OS split2: {}", e.chars().take(600).collect::<String>()))?;
+        let (_, l2l, l2r) = self.eq_ends(l2)?;
+        if l2l != xiq { return Err("OS split2: lhs is not Ξ_Q".into()); }
+        eprintln!("OS: split2 ok");
+        // E ≡ (E_θ ; x6) ; βl ≡ (Ξ_θ ; x6) ; βl ≡ (Ξ_θ ; x6) ; x7 ≡ Ξ_Q
+        let s_th = self.rt_rewrite(l1r, th)?;
+        let (_, _, m1) = self.eq_ends(s_th)?;
+        let s_b = self.rt_rewrite(m1, beta)?;
+        let (_, _, m2) = self.eq_ends(s_b)?;
+        if m2 != l2r { return Err("OS final: the two splits do not meet".into()); }
+        let l2i = self.mf_esym(l2)?;
+        self.mf_chain(vec![l1, s_th, s_b, l2i])
     }
 
     /// leaves of a right-nested KCOMP: (mvmv⁻¹ ; cong(ks)) ; rest

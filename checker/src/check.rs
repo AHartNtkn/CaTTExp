@@ -4666,7 +4666,7 @@ impl Checker {
                     // over its one cell (coh!); a mixed head keeps the total chain
                     let hd = self.st.heads.get(h).clone();
                     let ci = self.gray.info(&self.st, hd.ctx);
-                    let cell: crate::gray::TSet = match self.gray.witness.get(&h) { Some(w) => (**w).clone(), None => ci.top.clone() };
+                    let cell = self.op_cell(h, &ci)?;
                     let mut all = true;
                     for tup in cell.iter() {
                         if !self.gray_inv(&ci, info, &g, tup)? {
@@ -4800,7 +4800,7 @@ impl Checker {
                     // (OP-ps)
                     let hdd = self.st.heads.get(h).clone();
                     let ci = self.gray.info(&self.st, hdd.ctx);
-                    let cell: crate::gray::TSet = match self.gray.witness.get(&h) { Some(w) => (**w).clone(), None => ci.top.clone() };
+                    let cell = self.op_cell(h, &ci)?;
                     let mut all = true;
                     for tup in cell.iter() {
                         if self.gray_inv(&ci, info, &g, tup)? {
@@ -4829,6 +4829,18 @@ impl Checker {
     /// Is the Gray cell g[γ] invertible, for a top generator g (a tuple)?
     /// (INV-fac), (INV-obj), (PS-fac), (OBJ-seg); restricted outside the
     /// all-`ord` fragment as described in checker/README.md.
+    /// the cell an (OP-inv)/(OP-ps) test reads: the head's one cell (coh!);
+    /// the total chain only for a head that gray.side did not decide
+    /// (review B-2: mixed and (SLOT-coh) heads; over the corpus only mixed
+    /// heads reach it)
+    fn op_cell(&mut self, h: HeadId, ci: &crate::gray::CtxInfo) -> R<crate::gray::TSet> {
+        match self.gray.witness.get(&h) {
+            Some(w) => Ok((**w).clone()),
+            None if self.st.mixed.contains_key(&h) || self.slot_heads.contains(&h) => Ok(ci.top.clone()),
+            None => Err("internal: an operation-case head with no cell from (coh!)".into()),
+        }
+    }
+
     fn gray_inv(&mut self, ci: &crate::gray::CtxInfo, _info: HeadInfo, g: &[TmId], tup: &[u32]) -> R<bool> {
         let dims: Vec<u32> = tup.iter().map(|x| ci.cells.iter().find(|c| c.lvl == *x).map(|c| c.hdim).unwrap_or(0)).collect();
         // (INV-fac)

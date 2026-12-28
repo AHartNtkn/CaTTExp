@@ -89,7 +89,7 @@ impl Checker {
 
     /// Apply a library head to its locally maximal arguments (in context
     /// order); the others are read off their types.
-    fn lib_app(&mut self, name: &'static str, ex: &[TmId]) -> R<TmId> {
+    pub(crate) fn lib_app(&mut self, name: &'static str, ex: &[TmId]) -> R<TmId> {
         let h = self.canon[name];
         let hd = self.st.heads.get(h).clone();
         let es = self.st.ctxs.get(hd.ctx).clone();
@@ -127,7 +127,7 @@ impl Checker {
     }
 
     /// Build the library heads (once).
-    fn betacl_lib(&mut self) -> R<()> {
+    pub(crate) fn betacl_lib(&mut self) -> R<()> {
         if self.canon.contains_key("bcl_ich") {
             return Ok(());
         }

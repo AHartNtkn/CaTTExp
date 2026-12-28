@@ -27,4 +27,4 @@ The extracted files write the array type as `'a1 'a Parray.t`, which OCaml rejec
 
 **Agda**, in `agda/`: `DagH3Run` runs the existing `runCertQ`, compiled by GHC, on the strings of `DagHoriz3Q2Data` saved as text files. `AssocB` and `AssocRun` are the tree benchmark.
 
-Certificates used: `Generated/DagSmall*`, `Generated/DagMid*`, and `dag-certs/DagHoriz3Q2{Data,QTable}.agda` in the project folder (82 MB, not in git).
+Certificates used: `Generated/DagSmall*`, `Generated/DagMid*`, and `DagHoriz3Q2{Data,QTable}.agda` from the branch `data/horiz3-certificate` (82 MB unpacked, stored there compressed with `xz`).

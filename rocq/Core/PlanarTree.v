@@ -132,17 +132,20 @@ Fixpoint replace (f : nat -> option tr) (t : tr) : option tr := match t with
       | _, _ => None end end.
 
 Definition is_plain (k : K) := same k (rule_ plain_name).
-(* The value of a map term over G: a planar tree whose vertices are G's nodes *)
+(* The argument at entry n of Γ₀, which is an entry of Δ *)
+Definition kept (keep s : Sub K) (n : nat) : option (Tm K) := match nth_error (sub_terms keep) n with Some (var m) => nth_error (sub_terms s) m | _ => None end.
+(* The value of a map term over G: a planar tree whose vertices are G's nodes. A coherence is
+   read at its contraction (Γ₀, A₀), as on the sheet (§5): Δ may have entries of type ≡, and
+   the terms for them have the value of an identity, so they are not in the tree (S146). *)
 Fixpoint value (fuel : nat) (G : Ctx K) (t : Tm K) {struct fuel} : option tr := match fuel with 0 => None | S f =>
   match t with
   | var n => match lookup G n with
       | Some B => match node_io B with Some (xs, _) => Some (Nd n (repeat Lf (length xs))) | None => None end
       | None => None end
   | former k (d_ctx D [] (d_ty A (d_ctx G0 [] (d_ty A0 (d_sub keep d_nil))))) s =>
-      if is_plain k && op_case D A then
-        match total D [] with
-        | Some (tree, _, _) => let args := sub_terms s in
-            replace (fun n => match nth_error args n with Some a => value f G a | None => None end) tree
+      if is_plain k && op_case G0 A0 then
+        match total G0 [] with
+        | Some (tree, _, _) => replace (fun n => match kept keep s n with Some a => value f G a | None => None end) tree
         | None => None end
       else None
   | former k0 d_nil s => match view_ k0 with Some (mm_psub a b c) => let args := sub_terms s in
@@ -173,6 +176,8 @@ Fixpoint tdepth (t : Tm K) : nat := match t with former _ _ s => S (sdepth s) | 
 with sdepth (s : Sub K) : nat := match s with sub_empty => 0 | sub_extend r t => Nat.max (sdepth r) (tdepth t) end.
 Definition vvalue (G : Ctx K) (t : Tm K) : option tr := value (tdepth t) G t.
 
+Lemma kept_in keep s n a : kept keep s n = Some a -> In a (sub_terms s).
+Proof. unfold kept. destruct (nth_error (sub_terms keep) n) as [[m| |]|]; try discriminate. apply nth_error_In. Qed.
 Lemma sub_terms_depth s a : In a (sub_terms s) -> tdepth a <= sdepth s.
 Proof.
   induction s as [|r IH t]; cbn [sub_terms sdepth]; [intros []|]. rewrite in_app_iff. intros [i|[<-|[]]]; [specialize (IH i)|]; lia.
@@ -209,8 +214,8 @@ Proof.
             destruct (nth_error (sub_terms s) (a + c + b + 4)) as [gt|] eqn:ng; [|discriminate e];
             destruct (value f G ft) as [fv|] eqn:vf; [|discriminate e]; destruct (value f G gt) as [gv|] eqn:vg; [|discriminate e];
             rewrite (sub ft fv (nth_error_In _ _ nf) vf), (sub gt gv (nth_error_In _ _ ng) vg); exact e).
-all: revert e; destruct (is_plain k && op_case D A); [|discriminate]; destruct (total D []) as [[[tree ?] ?]|]; [|discriminate]; apply replace_more.
-  all: intros nn w; destruct (nth_error (sub_terms s) nn) as [aa|] eqn:na; [apply sub; exact (nth_error_In _ _ na)|auto].
+all: revert e; destruct (is_plain k && op_case G0 A0); [|discriminate]; destruct (total G0 []) as [[[tree ?] ?]|]; [|discriminate]; apply replace_more.
+  all: intros nn w; destruct (kept keep s nn) as [aa|] eqn:na; [apply sub; exact (kept_in _ _ _ _ na)|auto].
 Qed.
 Lemma vvalue_of f G t v : value f G t = Some v -> vvalue G t = Some v.
 Proof. intros e. apply (value_more f G t v (tdepth t) e). now right. Qed.
@@ -359,10 +364,6 @@ Definition sorted_reading (Th : Ctx K) (A : Ty K) : Ctx K * Ty K * list nat :=
   let xs := PasteOrder.canonical no_name (plain_ctx Th) in
   let ren := arguments (map (fun i => var (index_in i xs)) (seq 0 (len Th))) in
   (context (map (fun x => subst_ty (entry Th x) ren) xs), subst_ty A ren, xs).
-(* An inner coherence's Δ may hold cells ≡, as the Δ of the move MV_l does; the
-   globular rule judges its contraction, as for an outer coherence *)
-Definition contracted_accept (Th : Ctx K) (A : Ty K) : bool :=
-  match full_contraction rule_ Th with Some (G, k, _) => globular_accept G (subst_ty A k) | None => false end.
 (* The fuel that [wty] needs: each step of [wty] or [wtm] goes to a part, or to a type built
    from parts, of smaller [ydepth]/[mdepth]. A former or a coherence counts its index and its
    arguments together, so a type of its context with the arguments put in
@@ -404,8 +405,11 @@ with wtm (fuel : nat) (G : Ctx K) (env : wenv) (t : Tm K) {struct fuel} : option
         else None
     | None =>
     match t with
-    | former k (d_ctx D [] (d_ty A _)) s =>
+    (* read at its contraction (Γ₀, A₀), as [value] does: D and A are those, and s the arguments that are kept *)
+    | former k (d_ctx _ [] (d_ty _ (d_ctx D [] (d_ty A (d_sub keep d_nil))))) s0 =>
         if is_plain k then
+          match all_some (map (kept keep s0) (seq 0 (sub_len keep))) with None => None | Some given =>
+          let s := fold_left sub_extend given sub_empty in
           let args := sub_terms s in
           let objs_here := map (e_obj env) (seq 0 (S (e_m env))) in
           match wparts_of D with
@@ -450,13 +454,13 @@ with wtm (fuel : nat) (G : Ctx K) (env : wenv) (t : Tm K) {struct fuel} : option
                              | ws_entry e => match nth_error args e with Some a => wtm f G env a | None => None end end) lD) with
                     | Some Ts, Some A', Some args' =>
                         let '(Th, A'', xs) := sorted_reading (fold_left extend Ts empty) A' in
-                        if globular_accept Th A'' || contracted_accept Th A'' then
+                        if globular_accept Th A'' then
                           Some (coh_ rule_ Th A'' (arguments (map (fun x => match nth_error args' x with Some a => a | None => var 0 end) xs)))
                         else None
                     | _, _, _ => None end
                   else None
               | None => None end
-          | None => None end
+          | None => None end end
         else None
     (* a CaTT coherence, such as a composite of cells: read its arguments. An object
        argument is read off a map of D that has it as an end. *)

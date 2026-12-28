@@ -1,7 +1,7 @@
 (* Scope of built-in operation types and of a well-formed opaque registry. *)
 From CaTTExp.Kernel Require Import Rules Scope.
 From CaTTExp.Facts Require Import NamedScope RuleResultScope RuleScope ScopeTraversal Substitution.
-From CaTTExp.Facts Require Export ScopeReflection.
+From CaTTExp.Facts Require Import ScopeReflection.
 Import ListNotations.
 
 Local Lemma signature_template_scope n d k es s :
@@ -18,18 +18,6 @@ Proof.
   intros i bound. apply scoped_args_nth.
   - now apply scoped_all_iff_Forall, Forall_rev, scoped_all_iff_Forall.
   - now rewrite length_rev, width.
-Qed.
-
-Local Lemma compose_map_scope n X Y Z f g :
-  scoped_tm n X -> scoped_tm n Y -> scoped_tm n Z -> scoped_tm n f -> scoped_tm n g ->
-  scoped_tm n (thenm X Y Z f g).
-Proof.
-  intros X_scope Y_scope Z_scope f_scope g_scope.
-  assert (template : scoped_tm 5 (thenm (var 4) (var 3) (var 2) (var 1) (var 0)))
-    by (apply check_tm_scope_sound; vm_compute; reflexivity).
-  destruct template as [context [result _]].
-  exact (conj context (conj result (conj g_scope (conj f_scope
-    (conj X_scope (conj Z_scope (conj Y_scope I))))))).
 Qed.
 
 Local Lemma object_congruence_scope n X Y c :
@@ -65,7 +53,7 @@ Proof.
   change (scoped_sg n P /\ scoped_sg n P /\ scoped_sg n P /\ scoped_sg n P /\
     scoped_tm n (thenm (gen P 0) X Y (gen P 1) f) /\ scoped_sg n P /\ True).
   refine (conj src (conj src (conj src (conj src (conj _ (conj src I)))))).
-  apply compose_map_scope; assumption.
+  apply thenm_scope; assumption.
 Qed.
 
 (* Elaborating a signature lowers each level in its own context. The source
@@ -134,7 +122,7 @@ Proof.
   assert (G_scope : scoped_tm 5 G) by (unfold G; cbn [scoped_tm]; lia).
   assert (L_scope : scoped_tm 5 L) by (unfold L; cbn [scoped_tm]; lia).
   assert (g_scope : scoped_tm 5 g).
-  { unfold g. apply compose_map_scope; try assumption.
+  { unfold g. apply thenm_scope; try assumption.
     - now apply core_scope.
     - cbn [scoped_tm]. lia.
     - exact (core_scope 5 L L_scope). }

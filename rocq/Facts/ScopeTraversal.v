@@ -209,6 +209,13 @@ Proof.
   - apply IH; [exact (proj2 scope)|now apply Nat.succ_lt_mono].
 Qed.
 
+Lemma scoped_args_wk n k s :
+  scoped_args n s -> scoped_args (k+n) (map (wk k) s).
+Proof.
+  induction s as [|t s IH]; [exact (fun scope => scope)|].
+  intros [head tail]. split; [now apply wk_tm_scope_iff|now apply IH].
+Qed.
+
 Lemma scoped_args_skipn n k s : scoped_args n s -> scoped_args n (skipn k s).
 Proof.
   revert s. induction k as [|k IH]; intros [|t s]; try exact (fun h => h).

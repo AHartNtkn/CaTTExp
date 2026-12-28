@@ -1,6 +1,6 @@
 (* Scope of the inverse data for base change along the identity. *)
 From CaTTExp.Kernel Require Import Scope SelfPull.
-From CaTTExp.Facts Require Import ScopeTraversal SymbolScope.
+From CaTTExp.Facts Require Import ScopeTraversal ScopeReflection.
 Import ListNotations.
 
 Lemma self_pull_template_scope :

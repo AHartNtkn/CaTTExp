@@ -191,6 +191,8 @@ For ordinary sources and non-structure family totals, `Kernel/Morphisms.v` · `o
 
 `Facts/ConeSubstitution.v` · `cone_ones_substitution` proves that substitution preserves the identity components for a cone built on one carrier with a structure argument of the required length. The predicate `carrier_cone` requires each field to have that carrier as its sole source, recorded at the first entry, with at most one face and gap at most one. Both the pullback signature and the prefix obtained by dropping its latest entry satisfy this predicate. `Facts/ConePartsSubstitution.v` · `part_at_selected_substitution` and `cone_beta_selected_substitution` prove substitution for the components and β term at a selected field under the carrier, shape and length conditions.
 
+For a pullback signature, `Facts/PullConeSubstitution.v` proves that substitution commutes with `part_at` and `cone_beta` at indices 1, 2 and 3 for a four-term argument list. `Facts/PasteSubstitution.v` · `paste_substitution` uses these projection laws for a four-term structure and at least six additional arguments.
+
 ## From rule premises to scope
 
 `Facts/ScopePremises.v` · `full_premise_scope` includes the result type of each term premise. This matters for a family whose base appears in the type of its projection. `Facts/SignatureScope.v` · `any_signature_scoped` and `first_or_last_scoped` recover scope of the entire signature from its structural conditions and scope of the `sg_ok` premises.
@@ -210,3 +212,7 @@ For ordinary sources and non-structure family totals, `Kernel/Morphisms.v` · `o
 `recorded_nonstructure_source_scope` handles family totals for non-structure values with complete fibration data. `Facts/MorphismWhiskScope.v` · `whisk_no_post_scope` covers a list of scoped input insertions whose length does not exceed the number of inputs, with no subsequent output composition.
 
 `Facts/SelfPullScope.v` · `self_pull_template_scope` proves scope of the first self-pull component on three variables. The two components have equivalent scope. Transferring the result to arbitrary scoped arguments still requires the template instantiation equality in `self_pull_scope_from_template`.
+
+`Facts/StructureSourceScope.v` · `recorded_structure_source_scope` proves scope of a structure’s source map from the record, core, scope and length conditions, assuming the first component of the self-pull operation preserves scope.
+
+`Facts/MorphismComponentTypesScope.v` proves scope of the morphism component types for a carrier and an El entry. `Facts/IdentityComponentScope.v` proves the carrier identity case and reduces the El identity case to scope of both self-pull components.

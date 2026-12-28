@@ -11,15 +11,6 @@ Proof.
   - unfold at_. rewrite nth_overflow by exact outside. cbn [scoped_tm]. lia.
 Qed.
 
-Local Lemma identity_object_scope n t :
-  scoped_tm n t -> scoped_tm n (id_ob t).
-Proof.
-  intro input.
-  change (scoped_ctx 0 [star] /\ scoped_ty 1 (maps [var 0] (var 0)) /\ scoped_args n [t]).
-  exact (conj (conj I I) (conj (conj (conj (Nat.lt_0_succ 0) I)
-    (Nat.lt_0_succ 0)) (conj input I))).
-Qed.
-
 Lemma object_source_map_scope n d es σ τ h t :
   scoped_sg n (Sg d es) ->
   length σ = total entry_size es -> scoped_args n σ ->
@@ -47,7 +38,7 @@ Proof.
       * split; [|exact I]. now apply wk_tm_scope_iff.
       * eapply substitute_tm_scope; [|exact scope].
         intros i bound. destruct (i <? total entry_size es); cbn [scoped_tm]; unfold sg_size, sg_mor; cbn [entries]; lia.
-    + split; [now apply identity_object_scope|]. apply scoped_all_app; now split.
+    + split; [now apply id_ob_scope|]. apply scoped_all_app; now split.
 Qed.
 
 Local Lemma signature_scope_drop n d k es :

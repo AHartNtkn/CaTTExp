@@ -65,6 +65,8 @@ Facts/StructureSourceWeakening.v
 Facts/StructureSourceSubstitution.v
 Facts/ConeSubstitution.v
 Facts/ConePartsSubstitution.v
+Facts/PullConeSubstitution.v
+Facts/PasteSubstitution.v
 Facts/SubstitutionJudgment.v
 Facts/ScopePremises.v
 Facts/SignatureScope.v
@@ -82,6 +84,9 @@ Facts/ArrowResultScope.v
 Facts/ResidualResultScope.v
 Facts/MorphismWhiskScope.v
 Facts/MorphismSourceScope.v
+Facts/StructureSourceScope.v
+Facts/IdentityComponentScope.v
+Facts/MorphismComponentTypesScope.v
 Facts/MorphismScope.v
 Facts/TypingScope.v
 Facts/TreeEnumeration.v

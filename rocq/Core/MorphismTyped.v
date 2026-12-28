@@ -16,7 +16,7 @@
    entry. It is proved when the source of every entry is one object ([direct_all]). At a source that is a list ⟪T₁ … Tₙ⟫ it is
    not proved here, and everything else in this file holds for such entries once it is.
    T is any table with the coherence rule, its side conditions, and the rows (nat) and (nat-β) of Core/Structures.v, such as the
-   kernel's (Core/RowsTyped.v). Signatures that show data (Core/StructuresGrpd.v) are not covered. *)
+   kernel's (Core/RowsTyped.v). Signatures that show data (Core/StructuresGrpd.v) follow from the case without data, in Core/RowsTypedData.v. *)
 From Stdlib Require Import Arith.PeanoNat Bool.Bool Lists.List Lia.
 From CaTTExp Require Syntax GraySupport PastingCheck.
 From CaTTExp Require Core.StructuresNatural Core.BrepNatural Core.Desc.

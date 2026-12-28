@@ -479,4 +479,5 @@ Core/StructuresPrefix.v
 Core/WhiskerTyped.v
 Core/MorphismTyped.v
 Core/RowsTyped.v
+Core/RowsTypedData.v
 Core/RowsTypedExamples.v

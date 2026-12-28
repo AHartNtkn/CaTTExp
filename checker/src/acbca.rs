@@ -1236,20 +1236,30 @@ impl Checker {
                                 let (c0, c1, ci) = (a1[4], a1[5], a1[6]);
                                 let e0 = self.esym1(c0)?; let e1 = self.esym1(c1)?;
                                 let gr = self.mv(s0, e0, e1)?;
-                                let rp = sgm.rparts.clone();
                                 let bi = self.interval()?;
                                 let kk = self.st.tm(Tm::Sg(SgK::Car(0), bi, vec![]));
                                 let upz: Vec<TmId> = (1..=3).map(|x| self.st.tm(Tm::Sg(SgK::Up(x), bi, vec![]))).collect();
-                                let ex14: Vec<(&str, TmId)> = vec![("K", kk), ("z0", upz[0]), ("z1", upz[1]), ("zi", upz[2]), ("!tcx", a1[0]), ("!tcx2", a1[1]), ("!mxt", a1[2]), ("!pp", rp[4]), ("!rr", rp[7]), ("!rl", rp[0])];
-                                let (zk, rtsk) = self.rt_mvsolve(rp[2]).map_err(|e| format!("[MVSOLVE] {}", e.chars().take(1500).collect::<String>()))?;
+                                let rp = sgm.rparts.clone();
+                                let ev = sgm.ev.clone();
+                                let a0 = sgm.aks[0].clone();
+                                let (mm_, k0m, pf, k0p, k1p, kip, k1m, pg, k0q, k1q, kiq) = (ev[0], ev[1], ev[2], ev[3], ev[4], ev[5], ev[8], ev[9], ev[10], ev[11], ev[12]);
+                                let Tm::Sg(_, _, pfa) = self.st.tmd(pf).clone() else { return Err("L14: P".into()) };
+                                let Tm::Sg(_, _, pga) = self.st.tmd(pg).clone() else { return Err("L14: Q".into()) };
+                                let (z0k, rts0) = self.rt_mvsolve(rp[1]).map_err(|e| format!("[MVSOLVE0] {}", e.chars().take(800).collect::<String>()))?;
+                                let (z1k, rts1) = self.rt_mvsolve(rp[2]).map_err(|e| format!("[MVSOLVE1] {}", e.chars().take(800).collect::<String>()))?;
                                 eprintln!("KT: MVSOLVE ok");
-                                let mut ex14 = ex14; ex14.extend([("!k1r", rp[2]), ("Z", zk), ("RTS", rtsk)]);
-                                let gp = self.rt_gen_auto(ml, gr, &ex14).map_err(|e| format!("[G′] {}", e.chars().take(1500).collect::<String>()))?;
+                                let _ = a0;
+                                let ex14: Vec<(&str, TmId)> = vec![("K", kk), ("z0", upz[0]), ("z1", upz[1]), ("zi", upz[2]),
+                                    ("cy", pfa[0]), ("!tcx", pfa[1]), ("cf", pfa[2]), ("cy2", pga[0]), ("!tcx2", pga[1]), ("cf2", pga[2]),
+                                    ("P", pf), ("k0P", k0p), ("k1P", k1p), ("kiP", kip), ("Q", pg), ("k0Q", k0q), ("k1Q", k1q), ("kiQ", kiq),
+                                    ("!mxt", a1[2]), ("my", sgm.aks[0][2]), ("!rr", rp[7]), ("!rl", rp[0]), ("!k0r", rp[1]), ("!k1r", rp[2]), ("kir", rp[3]),
+                                    ("!Z0", z0k), ("!RTS0", rts0), ("!Z1", z1k), ("!RTS1", rts1), ("m", mm_), ("k0m", k0m), ("k1m", k1m), ("kim", rp[6])];
+                                let gp = self.rt_gen_k(None, ml, gr, &ex14).map_err(|e| format!("[G′] {}", e.chars().take(1500).collect::<String>()))?;
                                 eprintln!("KT: L14's G′ ok");
                                 let mi = self.abc_mvinv(ci)?;
                                 let rhs = self.mf_etr(gp, mi)?;
                                 let mut ex2 = ex14.clone(); ex2.push(("!Gp", gp));
-                                let l14 = self.rt_gen_auto(k14, rhs, &ex2).map_err(|e| format!("[L14] {}", e.chars().take(1500).collect::<String>()))?;
+                                let l14 = self.rt_gen_k(None, k14, rhs, &ex2).map_err(|e| format!("[L14] {}", e.chars().take(1500).collect::<String>()))?;
                                 let t = self.infer(l14)?; eprintln!("KT: L14 ok ({})", self.pp_ty(t).len());
                                 Ok(())
                             })();

@@ -2528,7 +2528,7 @@ impl Checker {
             let ms = ck.mv(s, kf, kg).map_err(|e| format!("ms {}", e))?;
             let kt = ck.eqv_of(s2, ms)?;
             let k = gn.v(ck, "k", kt);
-            let ek = ck.esym1(k).map_err(|e| format!("ek {}", e))?;
+            let ek = ck.mf_esym(k).map_err(|e| format!("ek {}", e))?;
             let z = ck.abc_mvinv(ek).map_err(|e| format!("z {}", e))?;
             let z2 = ck.abc_mvinv(z).map_err(|e| format!("z2 {}", e))?;
             let mut at: Vec<(String, TmId)> = ws.iter().enumerate().map(|(i, w)| (format!("W{}", i), *w)).collect();
@@ -2537,14 +2537,15 @@ impl Checker {
             let kff = { let a = ck.esym1(kf).map_err(|e| format!("kff {}", e))?; ck.esym1(a)? };
             let kgg = { let a = ck.esym1(kg)?; ck.esym1(a)? };
             let df = ck.rt_gen_k(Some(&format!("rt_dinv{}", n)), kf, kff, &atr[..ws.len() + 4])?;
-            let dg = ck.rt_gen_k(Some(&format!("rt_dinv{}", n)), kg, kgg, &atr)?;
+            let mut atg: Vec<(&str, TmId)> = atr[..ws.len() + 1].to_vec(); atg.extend([("f", g), ("f2", g2), ("kf", kg)]);
+            let dg = ck.rt_gen_k(Some(&format!("rt_dinv{}", n)), kg, kgg, &atg)?;
             let mk = ck.abc_mvk(s, df, dg).map_err(|e| format!("mk {}", e))?;
             let ch = ck.mf_etr(mk, z2).map_err(|e| format!("ch {}", e))?;
             let fz = ck.mf_esym(ch).map_err(|e| format!("fz {}", e))?;
             ck.eqv_of(k, fz)
         })?;
         let rts = self.rt_inst(hd, &[("k", k)])?;
-        let ek = self.esym1(k)?;
+        let ek = self.mf_esym(k)?;
         let z = self.abc_mvinv(ek)?;
         Ok((z, rts))
     }

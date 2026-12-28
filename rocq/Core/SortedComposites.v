@@ -289,7 +289,7 @@ Proof.
       rewrite (globe_value id id k s) by (intros; apply f; unfold within; lia). cbn [subst_tm]. rewrite <- (Nat.add_0_r (2 * k)) at 1. rewrite f, g by (unfold within; lia).
       unfold Raise.level_ty. rewrite (proj2 (Nat.leb_le _ _)) by lia. rewrite !value_low by lia. unfold name2. now rewrite (proj2 (Nat.ltb_ge k M) le).
     + rewrite <- tower_disk by lia. apply refl_side.
-    + intros X. rewrite read_disk. apply join; [lia|reflexivity|discriminate].
+    + intros X. rewrite read_disk. apply join; [lia|reflexivity].
   - pose proof (CS.face_cases k p q low1 low2 thin) as cases. pose proof (values_face k p q 0 s low1 low2 ltac:(lia) thin big vals) as v0. pose proof (values_face k p q 1 s low1 low2 ltac:(lia) thin big vals) as v1.
     pose proof (left_face k p q low1 low2 thin big) as same. pose proof (values_same k _ _ _ _ low1 low2 v1 v0) as eq.
     set (p' := W.first_face p q) in *. set (q' := W.second_face p q) in *. set (r := compose (up_sub (W.face_sub k p q 0)) s) in *.

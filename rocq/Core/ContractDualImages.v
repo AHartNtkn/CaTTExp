@@ -76,11 +76,11 @@ Proof. intros wG lA dc. pose proof (typed_type K T _ _ _ wG dc) as d. inversion 
 (* Inverse data of t is inverse data of D t, with the two inverses exchanged. *)
 Lemma unit_shape_ : forall A, all_arrows A = true -> let n := len (@poles K A) in
   pasting K T (extend (poles A) (generic A)) = true /\
-  coherence_case K T (extend (poles A) (generic A)) (generic A) (var n) (var n) || operation_case K T (extend (poles A) (generic A)) (generic A) (var n) (var n) = true.
+  operation_case K T (extend (poles A) (generic A)) (generic A) (var n) (var n) = true.
 Proof. destruct sides as [-> [-> ->]]. exact Side.unit_shape. Qed.
 Lemma then_shape_ : forall A, all_arrows A = true -> let n := len (@poles K A) in
   pasting K T (then_ctx A) = true /\
-  coherence_case K T (then_ctx A) (generic A) (var n) (var (n + 3)) || operation_case K T (then_ctx A) (generic A) (var n) (var (n + 3)) = true.
+  operation_case K T (then_ctx A) (generic A) (var n) (var (n + 3)) = true.
 Proof. destruct sides as [-> [-> ->]]. exact Side.then_shape. Qed.
 Lemma ty_arr_dual A t u : D_ty (arr A t u) = if back (dim A) then arr (D_ty A) (D_tm u) (D_tm t) else arr (D_ty A) (D_tm t) (D_tm u). Proof. reflexivity. Qed.
 Definition swapped (G : Ty K) (co : bool) : Tm K := eqv_dual cell co G (D_ty G).

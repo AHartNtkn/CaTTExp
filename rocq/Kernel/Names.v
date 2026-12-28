@@ -413,11 +413,12 @@ Qed.
 End Shapes.
 
 Lemma e_kernel_side (rule_of : K -> Data K -> option (rule K)) D A t u :
-  kernel_side rule_of (e_ctx D) (e_ty A) (e_tm t) (e_tm u) = gray_side D A t u.
+  gray_side D A t u = true -> kernel_side rule_of (e_ctx D) (e_ty A) (e_tm t) (e_tm u) = true.
 Proof.
+  intros ok.
   unfold kernel_side, coherence_case, operation_case, shape_side.
   rewrite e_shape_ty, !e_shape_tm, e_shape_ctx.
-  rewrite <- (e_gray_side (L:=K) D A t u). reflexivity.
+  change (gray_coherence (e_ctx D) (e_ty A) (e_tm t) (e_tm u) || gray_side (e_ctx D) (e_ty A) (e_tm t) (e_tm u) = true). rewrite e_gray_side, ok. apply orb_true_r.
 Qed.
 
 Fixpoint pure_ctx w G (d : wf_ctx pure gray_side G) : ok_ctx kernel_names R w (e_ctx G)
@@ -437,7 +438,7 @@ Proof.
       * exact (e_pasting _ past).
       * exact (pure_ctx _ D g).
       * exact (pure_ty _ D _ a).
-      * now rewrite e_kernel_side.
+      * now apply e_kernel_side.
       * exact (pure_sub w G s D args).
     + destruct k.
   - destruct d as [G g|G s D t A prefix typed].

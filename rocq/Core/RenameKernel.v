@@ -58,12 +58,10 @@ Proof.
   unfold is_pasting. now rewrite (proj1 (proj2 (proj2 (plain_relabel label)))).
 Qed.
 Lemma coherence_renames D A t u :
-  coherence_case K S D A t u || operation_case K S D A t u = true ->
-  coherence_case L T (relabel_ctx label D) (relabel_ty label A) (relabel_tm label t) (relabel_tm label u) ||
+  operation_case K S D A t u = true ->
   operation_case L T (relabel_ctx label D) (relabel_ty label A) (relabel_tm label t) (relabel_tm label u) = true.
 Proof.
-  change (gray_coherence D A t u || gray_operation D A t u = true ->
-    gray_coherence (relabel_ctx label D) (relabel_ty label A) (relabel_tm label t) (relabel_tm label u) ||
+  change (gray_operation D A t u = true ->
     gray_operation (relabel_ctx label D) (relabel_ty label A) (relabel_tm label t) (relabel_tm label u) = true).
   unfold gray_coherence, gray_operation.
   destruct (plain_relabel label) as [ty [tm [ctx _]]].

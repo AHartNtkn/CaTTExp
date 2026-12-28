@@ -166,7 +166,7 @@ Hypothesis S_side : (pasting K S = is_pasting) /\ (coherence_case K S = gray_coh
 Hypothesis T_side : (pasting L T = is_pasting) /\ (coherence_case L T = gray_coherence) /\ (operation_case L T = gray_operation).
 (* The dual of a typed coherence is typed: the condition that Core/Maps.v asks for. *)
 Theorem dual_coherences D A t u : pasting K S D = true -> pure_ctx D = true -> pure_ty (arr A t u) = true ->
-  coherence_case K S D A t u || operation_case K S D A t u = true -> ok_ctx K S D -> ok_ty K S D (arr A t u) ->
+  operation_case K S D A t u = true -> ok_ctx K S D -> ok_ty K S D (arr A t u) ->
   ok_ctx L T (map_ctx m D) -> ok_ty L T (map_ctx m D) (map_ty m (arr A t u)) -> forall G s, ok_sub L T G s (map_ctx m D) ->
   ok_tm L T G (coh_image m D (arr A t u) (map_ctx m D) (map_ty m (arr A t u)) s) (subst_ty (map_ty m (arr A t u)) s).
 Proof.

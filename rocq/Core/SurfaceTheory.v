@@ -106,7 +106,7 @@ with sf_ty : Ctx K -> Ty K -> Type :=
 with sf_tm : Ctx K -> Tm K -> Ty K -> Type :=
 | sf_var G i A : lookup G i = Some A -> sf_tm G (var i) A
 | sf_coh G D A t u s : pasting K T D = true -> pure_ctx D = true -> pure_ty (arr A t u) = true ->
-    coherence_case K T D A t u || operation_case K T D A t u = true ->
+    operation_case K T D A t u = true ->
     sf_ctx D -> sf_ty D (arr A t u) -> sf_sub G s D -> sf_tm G (coh D (arr A t u) s) (subst_ty (arr A t u) s)
 | sf_former G k ix r s : term_rows K T k ix = Some r -> sf_all (given r) -> sf_sub G s (arity r) -> sf_tm G (former k ix s) (subst_ty (result r) s)
 | sf_convert G t A B : sf_tm G t A -> sf_ty G B -> step_ty A B -> sf_tm G t B

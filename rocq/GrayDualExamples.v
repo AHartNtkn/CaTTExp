@@ -36,12 +36,13 @@ Proof. first [left; eexists; split; [reflexivity|]; split; [vm_compute; discrimi
 Definition E9 : Ctx K := @ctx_of K (br (br (br leaf leaf) e1) leaf). (* x y f g a a' F h b *)
 Eval vm_compute in (map (pcq E9) (seq 0 9)).
 Definition D2 : Ctx K := @ctx_of K (br e1 leaf).
-Definition bad := coh E9 (o 0 1) (subs [v 0; v 0; v 0; v 0; v 0; v 0; v 4]).
-Eval vm_compute in (gray_side D2 (arr (o 0 1) (v 2) (v 3)) bad bad,
-  match pct D2 (dty (arr (arr (o 0 1) (v 2) (v 3)) bad bad)) with arr A' t' u' => gray_side (pcd D2) A' t' u' | _ => true end).
+(* the value of F at a, with the last two arguments missing: they are read by the dual *)
+Definition bad := coh E9 (arr (arr (o 0 1) (v 2) (v 3)) (v 4) (v 5)) (subs [v 0; v 0; v 0; v 0; v 0; v 0; v 4]).
+Eval vm_compute in (gray_side D2 (arr (o 0 1) (v 2) (v 3)) bad (v 4),
+  match pct D2 (dty (arr (arr (o 0 1) (v 2) (v 3)) bad (v 4))) with arr A' t' u' => gray_side (pcd D2) A' t' u' | _ => true end).
 Definition side_dual_raw (side : Ctx K -> Ty K -> Tm K -> Tm K -> bool) := forall D A t u A' t' u', pasting D -> side D A t u = true -> pct D (dty (arr A t u)) = arr A' t' u' -> side (pcd D) A' t' u' = true.
 Goal side_dual_raw gray_side -> False.
-Proof. intros h. pose proof (h D2 (arr (o 0 1) (v 2) (v 3)) bad bad _ _ _ (ctx_of_pasting _) ltac:(vm_compute; reflexivity) eq_refl) as e. vm_compute in e. discriminate e. Qed.
+Proof. intros h. pose proof (h D2 (arr (o 0 1) (v 2) (v 3)) bad (v 4) _ _ _ (ctx_of_pasting _) ltac:(vm_compute; reflexivity) eq_refl) as e. vm_compute in e. discriminate e. Qed.
 
 (* 4: the new theorem *)
 Print Assumptions supports_dual. Print Assumptions gray_side_dual. Print Assumptions gray_dual_wf_tm. Print Assumptions gray_dual_wf_ty. Print Assumptions pure_gray_dual.

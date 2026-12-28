@@ -1,4 +1,5 @@
 From Stdlib Require Import Arith.PeanoNat Bool.Bool Lists.List PArith.BinPos NArith FSets.FMapPositive.
+From CaTTExp Require GrayDual.
 From CaTTExp Require Import Syntax DagTable DagIndexed DagSchedule DagQueryEq
   Pure GraySupport GraySupportFacts OneCellTest.
 Import ListNotations.
@@ -21,9 +22,9 @@ Lemma image_tuple_congr X Y w :
 Proof.
   intros related. induction w as [|i w IH]; intros v; [reflexivity|].
   pose proof (support_slot _ _ i related) as slot.
-  cbn [image_tuple]. rewrite !in_product.
-  split; intros (x & y & hx & hy & ->); exists x, y;
-    (split; [now apply slot|split; [now apply IH|reflexivity]]).
+  cbn [image_tuple]. rewrite !GrayDual.product_support_in.
+  split; intros (x & y & -> & hx & hy); exists x, y;
+    (split; [reflexivity|split; [now apply slot|now apply IH]]).
 Qed.
 
 Lemma image_support_congr X Y support :

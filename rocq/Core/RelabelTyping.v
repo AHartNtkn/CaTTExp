@@ -27,8 +27,7 @@ Hypothesis rows : forall k ix r, term_rows K source k ix = Some r ->
 Hypothesis preserves_pasting : forall D, pasting K source D = true ->
   pasting L target (rctx D) = true.
 Hypothesis preserves_coherence : forall D A t u,
-  coherence_case K source D A t u || operation_case K source D A t u = true ->
-  coherence_case L target (rctx D) (rty A) (rtm t) (rtm u) ||
+  operation_case K source D A t u = true ->
   operation_case L target (rctx D) (rty A) (rtm t) (rtm u) = true.
 Hypothesis preserves_width : forall t, width L target (rtm t) = width K source t.
 

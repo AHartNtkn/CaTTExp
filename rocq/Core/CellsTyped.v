@@ -305,11 +305,10 @@ Proof.
 Qed.
 Hypothesis unit_shape : forall A, all_arrows A = true -> let n := len (@poles K A) in
   pasting K T (extend (poles A) (generic A)) = true /\
-  coherence_case K T (extend (poles A) (generic A)) (generic A) (var n) (var n) ||
   operation_case K T (extend (poles A) (generic A)) (generic A) (var n) (var n) = true.
 Hypothesis then_shape : forall A, all_arrows A = true -> let n := len (@poles K A) in
   pasting K T (then_ctx A) = true /\
-  coherence_case K T (then_ctx A) (generic A) (var n) (var (n + 3)) || operation_case K T (then_ctx A) (generic A) (var n) (var (n + 3)) = true.
+  operation_case K T (then_ctx A) (generic A) (var n) (var (n + 3)) = true.
 
 Ltac by_lookup := constructor; cbn [lookup len]; decide_eqs; reflexivity.
 

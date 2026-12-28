@@ -44,16 +44,15 @@ Proof.
 Qed.
 Lemma unit_shape (A : Ty K) : all_arrows A = true -> let n := len (poles A) in
   is_pasting (extend (poles A) (generic A)) = true /\
-  gray_coherence (extend (poles A) (generic A)) (generic A) (var n) (var n) ||
   gray_operation (extend (poles A) (generic A)) (generic A) (var n) (var n) = true.
 Proof.
-  intros all n. unfold n, is_pasting, gray_coherence, gray_operation. destruct (plain_sphere A all) as [-> [-> ->]]. split.
+  intros all n. unfold n, is_pasting, gray_operation. destruct (plain_sphere A all) as [-> [-> ->]]. split.
   - apply (PastingCheck.check_pasting_complete no_name), DesArity.disk_pasting.
   - exact (DesIdentity.disk_identity_side (dim A)).
 Qed.
 Lemma then_shape (A : Ty K) : all_arrows A = true -> let n := len (poles A) in
   is_pasting (then_ctx A) = true /\
-  gray_coherence (then_ctx A) (generic A) (var n) (var (n + 3)) || gray_operation (then_ctx A) (generic A) (var n) (var (n + 3)) = true.
+  gray_operation (then_ctx A) (generic A) (var n) (var (n + 3)) = true.
 Proof.
   intros all n. assert (same : plain_ctx (then_ctx A) = DesArity.composition_context (dim A)).
   { destruct (plain_sphere A all) as [a [b c]]. unfold then_ctx. cbn [plain_ctx plain_ty plain_tm] in *. rewrite a, b, c.

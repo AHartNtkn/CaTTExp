@@ -116,7 +116,7 @@ Proof. intros p. destruct (raised_pairs D p) as [G [k q]]. apply (pairs_typed ru
 Definition accepts (D : Old.Ctx E) (A : Old.Ty E) : bool := if m <=? Old.dim _ A
   then match contraction rule all (up_ctx D) with Some (G, k, _) => globular_accept G (subst_ty (up_ty A) k) | None => false end
   else is_pasting (up_ctx D) && (pure_ctx (up_ctx D) && (pure_ty (up_ty A) && match up_ty A with
-    | arr B t u => gray_coherence (up_ctx D) B t u || gray_operation (up_ctx D) B t u | _ => false end)).
+    | arr B t u => gray_operation (up_ctx D) B t u | _ => false end)).
 Theorem raised_coh D A G s : Pasting.pasting D -> ok_ty (up_ctx D) (up_ty A) -> accepts D A = true -> ok_sub G s (up_ctx D) ->
   ok_tm G (coh_at (Old.dim _ A) (up_ctx D) (up_ty A) s) (subst_ty (up_ty A) s).
 Proof.

@@ -124,8 +124,10 @@ Proof.
 Qed.
 Corollary same_accepted A t u : cell_term G t A -> cell_term G u A -> gray_coherence G A t u = true -> gray_side G A t u = true.
 Proof. intros ct cu same. unfold gray_side, gray_operation. now rewrite (same_only A t u ct cu same). Qed.
+Lemma same_value B a b t u : top_support t = top_support u -> gray_coherence G (arr B a b) t u = true.
+Proof. intros e. apply difference_zero. now rewrite e. Qed.
 Lemma same_value_refl B a b t : gray_coherence G (arr B a b) t t = true.
-Proof. apply difference_zero. reflexivity. Qed.
+Proof. now apply same_value. Qed.
 Lemma same_refl A t : cell_term G t A -> gray_coherence G A t t = true.
 Proof. destruct A; [intros (x & -> & _); cbn; apply Nat.eqb_refl|]. intros _. apply same_value_refl. Qed.
 

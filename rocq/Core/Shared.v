@@ -189,7 +189,7 @@ Definition tm_step cs c t (A : Ty K) : bool := match row_at t with
   | _ => false end.
 Definition head_step cs h vs : bool := match row_at h, at_ st h with
   | Some (r_coh c a), Some (e_coh D (arr B t u)) => is_known_ctx cs c && (is_known_ty cs c a &&
-      (pasting K T D && (pure_ctx D && (pure_ty (arr B t u) && (coherence_case K T D B t u || operation_case K T D B t u)))))
+      (pasting K T D && (pure_ctx D && (pure_ty (arr B t u) && (operation_case K T D B t u)))))
   | _, Some (e_former k d) => match term_rows K T k d with Some r => show_all cs vs (given r) | None => false end
   | _, _ => false end.
 Definition take cs (s : step) : option checked := match s with
@@ -203,7 +203,7 @@ Fixpoint run cs (ss : list step) : option checked := match ss with [] => Some cs
 Context (values : consistent st).
 Definition good_head (e : entry K) : Type := match e with
   | e_coh D (arr B t u) => ok_ctx K T D * ok_ty K T D (arr B t u) * (pasting K T D = true) * (pure_ctx D = true) *
-      (pure_ty (arr B t u) = true) * (coherence_case K T D B t u || operation_case K T D B t u = true)
+      (pure_ty (arr B t u) = true) * (operation_case K T D B t u = true)
   | e_former k d => { r & (term_rows K T k d = Some r) * ok_all K T (given r) }
   | _ => Empty_set end.
 Record sound (cs : checked) : Type := {
@@ -349,7 +349,7 @@ End Run.
 Section Same.
 Context {K : Type} (T T' : table K) (terms : forall k ix r, term_rows K T k ix = Some r -> term_rows K T' k ix = Some r)
   (past : forall D, pasting K T D = pasting K T' D)
-  (side : forall D A t u, coherence_case K T D A t u || operation_case K T D A t u = coherence_case K T' D A t u || operation_case K T' D A t u)
+  (side : forall D A t u, operation_case K T D A t u = operation_case K T' D A t u)
   (widths : width K T = width K T').
 Fixpoint same_ctx G (d : ok_ctx K T G) {struct d} : ok_ctx K T' G
 with same_ty G A (d : ok_ty K T G A) {struct d} : ok_ty K T' G A

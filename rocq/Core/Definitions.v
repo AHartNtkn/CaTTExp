@@ -60,7 +60,7 @@ Context (defs : definitions) (apart : separate defs) (entries : forall k d, defs
 Definition unfold_coherences :=
   straight_coherences (unfold defs) (fun _ => eq_refl) (fun _ _ _ _ _ => eq_refl) (with_definitions defs) base
     (fun D pc ps => eq_trans (pasting_natural nat_ defs D pc) ps)
-    (fun D A t u pc pt side => eq_trans (f_equal2 orb (proj1 (side_natural nat_ defs D A t u pc pt)) (proj2 (side_natural nat_ defs D A t u pc pt))) side).
+    (fun D A t u pc pt side => eq_trans (proj2 (side_natural nat_ defs D A t u pc pt)) side).
 Lemma unfold_images k ix r : term_rows K (with_definitions defs) k ix = Some r -> ok_all K (with_definitions defs) (given r) ->
   ok_all K base (map (map_premise (unfold defs)) (given r)) ->
   { t & (tm_image (unfold defs) k ix (map_data (unfold defs) ix) = Some (len (arity r), t)) *

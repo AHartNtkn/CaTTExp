@@ -48,7 +48,7 @@ with m_ty (m : memory) (G : Ctx K) (A : Ty K) {struct A} : memory * bool :=
 with m_tm (m : memory) (G : Ctx K) (t : Tm K) {struct t} : memory * option (Ty K) := match t with
   | var i => (m, lookup G i)
   | coh D A s => match A with
-      | arr B t u => if pasting K T D && (pure_ctx D && (pure_ty (arr B t u) && (coherence_case K T D B t u || operation_case K T D B t u))) then
+      | arr B t u => if pasting K T D && (pure_ctx D && (pure_ty (arr B t u) && (operation_case K T D B t u))) then
           let '(m, a) := m_ctx m D in if a then let '(m, a) := m_ty m D A in if a then let '(m, a) := m_sub m G s D in (m, if a then Some (subst_ty A s) else None)
           else (m, None) else (m, None) else (m, None)
       | _ => (m, None) end

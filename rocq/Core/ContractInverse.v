@@ -163,11 +163,10 @@ Proof. intros o. unfold arrow_of, coh_. rewrite coherence_subst. destruct (gener
 (* (eqv) *)
 Hypothesis unit_shape : forall A, all_arrows A = true -> let n := len (@poles K A) in
   pasting K T (extend (poles A) (generic A)) = true /\
-  coherence_case K T (extend (poles A) (generic A)) (generic A) (var n) (var n) ||
   operation_case K T (extend (poles A) (generic A)) (generic A) (var n) (var n) = true.
 Hypothesis then_shape : forall A, all_arrows A = true -> let n := len (@poles K A) in
   pasting K T (then_ctx A) = true /\
-  coherence_case K T (then_ctx A) (generic A) (var n) (var (n + 3)) || operation_case K T (then_ctx A) (generic A) (var n) (var (n + 3)) = true.
+  operation_case K T (then_ctx A) (generic A) (var n) (var (n + 3)) = true.
 Section Inverse.
 Context (G : Ctx K) (A : Ty K) (a b t s s' l r : Tm K) (wfG : ok_ctx G) (shape : has_arrows A = true) (dA : ok_ty G A)
   (da : ok_tm G a A) (db : ok_tm G b A) (dt : ok_tm G t (arr A a b)) (ds : ok_tm G s (arr A b a)) (ds' : ok_tm G s' (arr A b a))

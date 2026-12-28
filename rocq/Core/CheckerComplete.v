@@ -40,7 +40,7 @@ Proof.
     + apply always. intros m. unfold finds. cbn [infer]. rewrite e. apply is_type_refl.
     + pose proof (both _ _ (complete_ctx _ ctx_) (both _ _ (complete_ty _ _ ty_) (complete_sub _ _ _ sub_))) as h.
       revert h. apply same. intros m e. unfold finds.
-      change (infer K T (ck m) G (coh D (arr A t u) s)) with (if pasting K T D && (pure_ctx D && (pure_ty (arr A t u) && ((coherence_case K T D A t u || operation_case K T D A t u) &&
+      change (infer K T (ck m) G (coh D (arr A t u) s)) with (if pasting K T D && (pure_ctx D && (pure_ty (arr A t u) && ((operation_case K T D A t u) &&
         (check_ctx K T (ck m) D && (check_ty K T (ck m) D (arr A t u) && check_sub K T (ck m) G s D))))) then Some (subst_ty (arr A t u) s) else None).
       rewrite p, c, y, sides, e. apply is_type_refl.
     + pose proof (both _ _ (later _ (complete_all _ all)) (complete_sub _ _ _ sub_)) as h.
@@ -95,7 +95,7 @@ Proof.
     + unfold finds. cbn [infer]. rewrite e. apply is_type_refl.
     + change (Nat.max (high_ctx D) (Nat.max (high_ty (arr A t u)) (high_sub s)) < m) in l.
       pose proof (enough_ctx _ ctx_ m ltac:(lia)) as e1. pose proof (enough_ty _ _ ty_ m ltac:(lia)) as e2. pose proof (enough_sub _ _ _ sub_ m ltac:(lia)) as e3. unfold finds.
-      change (infer K T (ck m) G (coh D (arr A t u) s)) with (if pasting K T D && (pure_ctx D && (pure_ty (arr A t u) && ((coherence_case K T D A t u || operation_case K T D A t u) &&
+      change (infer K T (ck m) G (coh D (arr A t u) s)) with (if pasting K T D && (pure_ctx D && (pure_ty (arr A t u) && ((operation_case K T D A t u) &&
         (check_ctx K T (ck m) D && (check_ty K T (ck m) D (arr A t u) && check_sub K T (ck m) G s D))))) then Some (subst_ty (arr A t u) s) else None).
       rewrite p, c, y, sides, e1, e2, e3. apply is_type_refl.
     + cbn [high_tm] in l. destruct (falls k ix r row_ all) as (l1 & l2 & l3). pose proof (enough_sub _ _ _ sub_ m ltac:(lia)) as e2.

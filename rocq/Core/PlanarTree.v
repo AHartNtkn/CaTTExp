@@ -491,6 +491,20 @@ Definition wcolumns (G : Ctx K) (p : wparts) (asg : list (nat * nat)) : option (
         | w_obj => [] end in
       Some (firsts (flat_map pick (seq first (S (last - first)))) [], length (filter is_obj (skipn last W)), length (filter is_obj W)) end.
 (* The reading Θ′, A′ of a pattern, and for each entry of Θ′ the entry of G0 that it is *)
+(* The fuel that [wty] needs. Each recursive call of [wty] and [wtm] is on a part of its
+   argument, or on [subst_ty Bn s] for Bn an entry of the context of a former and s its
+   arguments, and [wsize] counts a former as one more than its index and its arguments
+   together, so it goes down by one at each call and that fuel is never used up (before
+   2026-12-28 the fuel was 60, and a cell of dimension about 60 off the last gap was refused). *)
+Fixpoint wsize_ty (A : Ty K) : nat := match A with
+  | star => 1 | arrg C a b _ | eqv C a b => S (Nat.max (wsize_ty C) (Nat.max (wsize_tm a) (wsize_tm b))) end
+with wsize_tm (t : Tm K) : nat := match t with
+  | var _ => 1 | coh D A s => S (wsize_ctx D + wsize_ty A + wsize_sub s) | former _ ix s => S (wsize_data ix + wsize_sub s) end
+with wsize_sub (s : Sub K) : nat := match s with sub_empty => 1 | sub_extend r t => Nat.max (wsize_sub r) (wsize_tm t) end
+with wsize_ctx (D : Ctx K) : nat := match D with empty => 1 | extend D A => Nat.max (wsize_ctx D) (wsize_ty A) end
+with wsize_data (d : Data K) : nat := match d with
+  | d_nil => 1 | d_ctx D _ d => Nat.max (wsize_ctx D) (wsize_data d) | d_ty A d => Nat.max (wsize_ty A) (wsize_data d)
+  | d_tm t d => Nat.max (wsize_tm t) (wsize_data d) | d_sub s d => Nat.max (wsize_sub s) (wsize_data d) end.
 Definition word_reading (G0 : Ctx K) (A0 : Ty K) : option (Ctx K * Ty K * list (option nat)) :=
   if negb (wcell A0) then None else
   match wparts_of G0, wbase A0 with
@@ -510,8 +524,8 @@ Definition word_reading (G0 : Ctx K) (A0 : Ty K) : option (Ctx K * Ty K * list (
                   let l := wlayout G0 cols in
                   match all_some (map (fun sl => match sl with
                            | ws_obj _ => Some star
-                           | ws_entry e => match lookup G0 e with Some B => wty 60 G0 env B | None => None end end) l),
-                        wty 60 G0 env A0 with
+                           | ws_entry e => match lookup G0 e with Some B => wty (wsize_ty B) G0 env B | None => None end end) l),
+                        wty (wsize_ty A0) G0 env A0 with
                   | Some Ts, Some A' =>
                       let '(Th, A'', xs) := sorted_reading (fold_left extend Ts empty) A' in
                       if globular_accept Th A'' then

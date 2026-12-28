@@ -877,19 +877,30 @@ Local Definition top_candidate {N : Type}
         | Some (Generic.ws_entry i) => Some i | _ => None end) xs)
     else None
   | _, _ => None end.
+(* [wty] reads each type with the fuel of its size, which relabelling keeps *)
+Local Lemma wsize_relabel :
+  (forall A : Ty (head M), Generic.wsize_ty (rty A) = Generic.wsize_ty A) /\
+  (forall t : Tm (head M), Generic.wsize_tm (rtm t) = Generic.wsize_tm t) /\
+  (forall G : Ctx (head M), Generic.wsize_ctx (rctx G) = Generic.wsize_ctx G) /\
+  (forall s : Sub (head M), Generic.wsize_sub (relabel_sub label s) = Generic.wsize_sub s) /\
+  (forall d : Data (head M), Generic.wsize_data (relabel_data label d) = Generic.wsize_data d).
+Proof. apply syntax_data_ind; intros; simpl; congruence. Qed.
+Local Abbreviation sized T := (fun D env B => T (Generic.wsize_ty B) D env B).
 Local Lemma top_candidate_relabel D A p' p cols : parts_agree p' p ->
-  top_candidate (wty' 60) vw' (rctx D) (rty A) p' cols =
-  option_map reading_result (top_candidate (wty 60) vw D A p cols).
+  top_candidate (sized wty') vw' (rctx D) (rty A) p' cols =
+  option_map reading_result (top_candidate (sized wty) vw D A p cols).
 Proof.
   intros parts. unfold top_candidate. rewrite wlayout_relabel.
   pose proof (env_relabel D p' p cols parts) as agrees.
-  destruct (word_relabel 60) as [ty _].
-  rewrite (ty D _ _ A agrees).
-  rewrite (list_map_agree rty (word_layout_ty (wty 60 D (Generic.make_env vw D p cols)) D)).
-  2: intros sl; apply layout_ty_relabel; intros; now apply ty.
-  destruct (Generic.all_some (map (word_layout_ty (wty 60 D (Generic.make_env vw D p cols)) D)
+  assert (ty : forall B, wty' (Generic.wsize_ty (rty B)) (rctx D) (Generic.make_env vw' (rctx D) p' cols) (rty B) =
+      option_map rty (wty (Generic.wsize_ty B) D (Generic.make_env vw D p cols) B)).
+  { intros B. rewrite (proj1 wsize_relabel). exact (proj1 (word_relabel _) D _ _ B agrees). }
+  cbv beta. rewrite ty.
+  rewrite (list_map_agree rty (word_layout_ty (fun B => wty (Generic.wsize_ty B) D (Generic.make_env vw D p cols) B) D)).
+  2: { intros [j|i]; [reflexivity|]. cbn [word_layout_ty]. rewrite relabel_lookup. destruct (lookup D i); cbn [option_map]; [apply ty|reflexivity]. }
+  destruct (Generic.all_some (map (word_layout_ty (fun B => wty (Generic.wsize_ty B) D (Generic.make_env vw D p cols) B) D)
     (Generic.wlayout vw D cols))) as [Ts|],
-    (wty 60 D (Generic.make_env vw D p cols) A) as [B|]; cbn [option_map]; try reflexivity.
+    (wty (Generic.wsize_ty A) D (Generic.make_env vw D p cols) A) as [B|]; cbn [option_map]; try reflexivity.
   pose proof ((RenameContraction.fold_ctx_relabel (rho := rho)) Ts empty) as read_context.
   change (rctx (fold_left extend Ts empty) = fold_left extend (map rty Ts) empty) in read_context.
   rewrite <- read_context, sorted_reading_relabel.
@@ -938,8 +949,8 @@ Proof.
   { apply forallb_pointwise. intros y. now rewrite in_vertex_relabel. }
   rewrite outside.
   destruct (_ && _); [|reflexivity].
-  change (top_candidate (wty' 60) vw' (rctx D) (rty A) p' cols =
-    option_map reading_result (top_candidate (wty 60) vw D A p cols)).
+  change (top_candidate (sized wty') vw' (rctx D) (rty A) p' cols =
+    option_map reading_result (top_candidate (sized wty) vw D A p cols)).
   now apply top_candidate_relabel.
 Qed.
 

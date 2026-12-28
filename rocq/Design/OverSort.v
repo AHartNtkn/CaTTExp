@@ -13,7 +13,7 @@
      - r : u → v (or u ≡ v) over ω, for u, v : S → X, is r followed by o_r. Here ω is a map of the total
        objects u ; El → v ; El over S. It is given by its map u ; El → E, and o_r says that the transport of
        El along r is that map: one cell between maps to E, and its cell over X. For r : u ≡ v this map has to be
-       given by an equivalence u ; El ≡ v ; El ([by_cell]).
+       given by an equivalence u ; El ≡ v ; El over S ([by_cell]).
 
    So nearly every entry is an entry of Core/Structures.v, with E as a second carrier, and the component of a
    morphism at it is the one there. Three kinds of entry are different ([role]):
@@ -199,18 +199,25 @@ Definition over_by (x : nat) (P t om o w be : Tm K) : Tm K := let e := v (S x) i
 (* o_r at the entries j + 1, j + 2, for j : u → w or u ≡ w between maps S → X: t ≡ om, and the cell of t over X is the one of om.
    om and its cell be : om ; p ≡ down ; w are given before r: with r in it, o_r could compare the ends after going around r, and
    a first structure need not exist.
-   For r : u ≡ w the transport is invertible, so om has to be an equivalence for which that is known: om = ω ; (w ; El → El) for a cell
-   ω : u ; El ≡ w ; El of objects ([by_cell]). With any map f in that place, a first structure would make f invertible *)
-Definition by_cell (x : nat) (S_ u w om : Tm K) : bool := let e := v (S x) in let X := v x in let p := v (2 + x) in
-  let P := pull n_st e X p S_ u in let Q := pull n_st e X p S_ w in match args_of om with
-  | [_; _; a; _; _] => eqt om (comp P Q (arrow_of n_cell star P Q (last (args_of a) (v 0))) e (p_up n_st e X p S_ w))
-  | _ => false end.
+   For r : u ≡ w the transport is an equivalence over S. So om and be have to come from one: a cell ω : u ; El ≡ w ; El of objects and
+   th : ω ; down ≡ down ([by_cell]). With any map in place of ω, or with ω alone, a first structure would invert maps that have no
+   inverse *)
+Definition glue_map (x : nat) (S_ u w om : Tm K) : map_ := let e := v (S x) in let X := v x in let p := v (2 + x) in
+  let P := pull n_st e X p S_ u in let Q := pull n_st e X p S_ w in mp P e (comp P Q (arrow_of n_cell star P Q om) e (p_up n_st e X p S_ w)).
+Definition glue_over (x : nat) (S_ u w om th : Tm K) : eq_ := let e := v (S x) in let X := v x in let p := v (2 + x) in
+  let P := pull n_st e X p S_ u in let Q := pull n_st e X p S_ w in let o := mp P Q (arrow_of n_cell star P Q om) in
+  let up := mp Q e (p_up n_st e X p S_ w) in let dn := mp Q S_ (p_down n_st e X p S_ w) in let mw := mp S_ X w in let pr := mp e X p in
+  path n_cell (assoc n_cell o up pr) [pre_ n_cell o (eqn Q X (tm (cmp up pr)) (tm (cmp dn mw)) (p_cell n_st e X p S_ w)); turn n_cell (assoc n_cell o dn mw);
+    post_ n_cell (eqn P S_ (tm (cmp o dn)) (p_down n_st e X p S_ u) th) mw].
+Definition by_cell (x : nat) (S_ u w om be : Tm K) : bool :=
+  let c := last (args_of (nth 2 (args_of om) (v 0))) (v 0) in let th := nth 4 (args_of (last (args_of be) (v 0))) (v 0) in
+  eqt om (tm (glue_map x S_ u w c)) && eqt be (pf (glue_over x S_ u w c th)).
 Definition cell_over q (E : Ctx K) j : bool :=
   match lookup E j with
   | Some A => match cshape_of A with
     | Some (c_cells [(d, u, w)] S_ (var x)) => over_star q E x && match lookup E (1 + j), lookup E (2 + j) with
       | Some (eqv (arr star P e) t om), Some (eqv _ l b) => let be := last (args_of b) (v 0) in
-          eqt P (pull n_st (v (S x)) (v x) (v (2 + x)) S_ u) && eqt e (v (S x)) && eqt t (transport x d S_ u w (v j)) && negb (mentions j om) && (d || by_cell x S_ u w om) &&
+          eqt P (pull n_st (v (S x)) (v x) (v (2 + x)) S_ u) && eqt e (v (S x)) && eqt t (transport x d S_ u w (v j)) && negb (mentions j om) && (d || by_cell x S_ u w om be) &&
           eqt l (transport_over x d S_ u w (v j)) && eqt b (over_by x P t om (v (1 + j)) (comp P S_ (p_down n_st (v (S x)) (v x) (v (2 + x)) S_ u) (v x) w) be) &&
           negb (mentions j be || mentions (1 + j) be)
       | _, _ => false end

@@ -2782,6 +2782,7 @@ With it, H1 holds for Gl. H2(b) holds for every (∞,ω)-category, Gl included. 
      - Y^{NJ} presents 𝒱^{(J)} by Lemma A and adjunction.
      - Powers preserve pullbacks, so (Y_Gl)_J is literally the comma of the diagram objects, which is §47's Gl^J ≃ 𝒱^J ↓ G^J, and the same holds for right triples.
      - **I agree.** One addition: for the 𝔼 factors of `theorem-r-proof.md` rev. 3, the faces of 𝔼 are its two objects, and N𝔼 is locally a point, so the same matching computation applies. Fillers and packages are then chosen over the syntax by the relative form of Lemma S, along the Reedy fibration π_•, with Lemma 2.3 as stated for a fibration.
+   - *[2026-12-28: this is for one input. For lists of inputs and cells in every gap there is no literal power; `multimap-presentation.md` §7 uses a Reedy replacement relative to the syntax (Theorems 6 and 7 there, unread).]*
 4. **Size: one universe** (check §4). The full 𝒱 of U-small objects, with H7 only. §49.2 becomes a remark.
 5. **Strict lifts.** Lifting along Y_Gl → Y_𝒱 × Y_𝓕 makes both projections strict at once. The structure on Y_𝓕 is fixed first, so the unit is not disturbed.
 

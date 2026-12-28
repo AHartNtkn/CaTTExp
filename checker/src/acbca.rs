@@ -414,6 +414,16 @@ impl Checker {
         let x1 = self.abc_fold(s1, x2).map_err(|x| format!("[fold 1] {}", x))?;
         let tx = self.infer(x1)?;
         let out0 = out0 + &format!(" FOLD {}", self.pp_ty(tx).len());
+        // collapse the outer two moves as a test
+        let (_, _, xr) = self.eq_ends(x1)?;
+        let _ = xr;
+        let c1 = self.abc_collapse(x1).map_err(|x| format!("[collapse] {}", x))?;
+        let (_, _, cr) = self.eq_ends(c1)?;
+        let Tm::Coh(_, ca) = self.st.tmd(cr).clone() else { return Err("x".into()) };
+        let inner_last = *ca.last().unwrap();
+        if inner_last != m[g - 1] { return Err(format!("collapse did not reach m_f: {}", self.pp(inner_last).chars().take(300).collect::<String>())); }
+        let tc = self.infer(c1)?;
+        let out0 = out0 + &format!(" MV2MV2 {}", self.pp_ty(tc).len());
         let t = self.infer(s12i)?;
         let out = out0 + &format!("s1 {} s2 {} SQE {} links: {} {}", self.pp(s1).len(), self.pp(s2).len(), self.pp_ty(t).len(), { let Tm::Coh(_, a) = self.st.tmd(sqer).clone() else { return Err("x".into()) }; *a.last().unwrap() == sq2l }, { let (_, _, r) = self.eq_ends(sqe2)?; let Tm::Coh(_, a) = self.st.tmd(r).clone() else { return Err("x".into()) }; *a.last().unwrap() == s12l });
         Ok(out)
@@ -833,5 +843,150 @@ impl Checker {
         let nn = la.len() - 14;
         let c = self.abc_mv2c(la[nn + 3], la[nn + 6], la[nn + 9], la[nn + 12], b)?;
         self.mf_etr(a, c)
+    }
+}
+
+impl Checker {
+    /// the composite move: KS : mv(s, kf ; kf2, kg ; kg2) ≡ s3 from
+    /// ks : mv(s, kf, kg) ≡ s2 and ks2 : mv(s2, kf2, kg2) ≡ s3
+    pub(crate) fn abc_kcomp(&mut self, ks: TmId, ks2: TmId) -> R<TmId> {
+        let (_, l, _) = self.eq_ends(ks)?;
+        let Tm::Coh(_, la) = self.st.tmd(l).clone() else { return Err("KCOMP: not a move".into()) };
+        let (s, kf, kg) = (la[la.len() - 1], la[la.len() - 5], la[la.len() - 2]);
+        let (_, l2, _) = self.eq_ends(ks2)?;
+        let Tm::Coh(_, lb) = self.st.tmd(l2).clone() else { return Err("KCOMP: not a move".into()) };
+        let (kf2, kg2) = (lb[lb.len() - 5], lb[lb.len() - 2]);
+        let a = self.acc_mvmv(s, kf, kg, kf2, kg2)?;
+        let a = self.mf_esym(a)?;
+        let b = self.acs_mvcong_pub(ks, kf2, kg2)?;
+        self.mf_chain(vec![a, b, ks2])
+    }
+
+    /// MV2MV2 : mv2(kf2, kg2, ks2, kt2; mv2(kf, kg, ks, kt; m)) ≡ mv2(kf ; kf2, kg ; kg2, KS, KT; m)
+    pub(crate) fn abc_mv2mv2(&mut self, outer: TmId) -> R<TmId> {
+        let Tm::Coh(_, oa) = self.st.tmd(outer).clone() else { return Err("MV2MV2: not mv2".into()) };
+        let no = oa.len() - 14;
+        let (kf2, kg2, ks2, kt2, inner) = (oa[no + 3], oa[no + 6], oa[no + 9], oa[no + 12], oa[no + 13]);
+        let Tm::Coh(_, ia) = self.st.tmd(inner).clone() else { return Err("MV2MV2: inner not mv2".into()) };
+        let ni = ia.len() - 14;
+        let (kf, kg, ks, kt, m) = (ia[ni + 3], ia[ni + 6], ia[ni + 9], ia[ni + 12], ia[ni + 13]);
+        let n = ni;
+        let h = self.mf_head(&format!("abc_mv2mv2{}", n), &mut |ck, gn| {
+            let v = ck.mv2_ctx(gn, n)?;
+            let (kf, kg, ks, kt, m, s2, t2) = (v[0], v[1], v[2], v[3], v[4], v[5], v[6]);
+            let (mt, _, f2) = ck.eq_ends(kf)?;
+            let (_, _, g2) = ck.eq_ends(kg)?;
+            let f3 = gn.v(ck, "f3", mt);
+            let t = ck.st.ty(Ty::Eqv(mt, f2, f3));
+            let kf2 = gn.v(ck, "kf2", t);
+            let g3 = gn.v(ck, "g3", mt);
+            let t = ck.st.ty(Ty::Eqv(mt, g2, g3));
+            let kg2 = gn.v(ck, "kg2", t);
+            let ct3 = ck.st.arr(mt, f3, g3);
+            let s3 = gn.v(ck, "s3", ct3);
+            let ms = ck.mv(s2, kf2, kg2)?;
+            let t = ck.eqv_of(ms, s3)?;
+            let ks2 = gn.v(ck, "ks2", t);
+            let t3 = gn.v(ck, "t3", ct3);
+            let mtt = ck.mv(t2, kf2, kg2)?;
+            let t = ck.eqv_of(mtt, t3)?;
+            let kt2 = gn.v(ck, "kt2", t);
+            let inner = ck.mv2_at(kf, kg, ks, kt, m)?;
+            let l = ck.mv2_at(kf2, kg2, ks2, kt2, inner)?;
+            let kff = ck.etr_any(kf, kf2)?;
+            let kgg = ck.etr_any(kg, kg2)?;
+            let kss = ck.abc_kcomp(ks, ks2)?;
+            let ktt = ck.abc_kcomp(kt, kt2)?;
+            let r = ck.mv2_at(kff, kgg, kss, ktt, m)?;
+            ck.eqv_of(l, r)
+        })?;
+        let mut a = self.mv2_args(kf, kg, ks, kt, m)?;
+        let (_, _, f3) = self.eq_ends(kf2)?;
+        let (_, _, g3) = self.eq_ends(kg2)?;
+        let (_, _, s3) = self.eq_ends(ks2)?;
+        let (_, _, t3) = self.eq_ends(kt2)?;
+        a.extend([f3, kf2, g3, kg2, s3, ks2, t3, kt2]);
+        self.coh_at(h, a)
+    }
+}
+
+impl Checker {
+    /// MVH2 : mvh(ks, kt; m) ≡ mv2(refl, refl, MVR(s) ; ks, MVR(t) ; kt; m), MVR(s) : mv(s, refl, refl) ≡ s
+    pub(crate) fn abc_mvh2(&mut self, x: TmId) -> R<TmId> {
+        let Tm::Coh(_, la) = self.st.tmd(x).clone() else { return Err("MVH2: not mvh".into()) };
+        let n = la.len() - 10;
+        let h = self.mf_head(&format!("abc_mvh2{}", n), &mut |ck, gn| {
+            let (_, _, mt) = ck.gmaps(gn, n);
+            let f = gn.v(ck, "f", mt);
+            let g = gn.v(ck, "g", mt);
+            let ct = ck.st.arr(mt, f, g);
+            let s = gn.v(ck, "s", ct);
+            let s2 = gn.v(ck, "s2", ct);
+            let tt = ck.st.ty(Ty::Eqv(ct, s, s2));
+            let ks = gn.v(ck, "ks", tt);
+            let t = gn.v(ck, "t", ct);
+            let t2 = gn.v(ck, "t2", ct);
+            let tt = ck.st.ty(Ty::Eqv(ct, t, t2));
+            let kt = gn.v(ck, "kt", tt);
+            let mty = ck.st.arr(ct, s, t);
+            let m = gn.v(ck, "m", mty);
+            let l = ck.mvh_pub(ks, kt, m)?;
+            let rf = ck.refl_any(f)?;
+            let rg = ck.refl_any(g)?;
+            let a = ck.abc_mvr(s, rf, rg)?;
+            let b = ck.abc_mvr(t, rf, rg)?;
+            let ks2 = ck.mf_etr(a, ks)?;
+            let kt2 = ck.mf_etr(b, kt)?;
+            let r = ck.mv2_at(rf, rg, ks2, kt2, m)?;
+            ck.eqv_of(l, r)
+        })?;
+        self.coh_at(h, la)
+    }
+
+    /// MVR : mv(s, refl, refl) ≡ s
+    pub(crate) fn abc_mvr(&mut self, s: TmId, rf: TmId, rg: TmId) -> R<TmId> {
+        let (mt, f, g) = self.cell_of(s)?;
+        let (ins, out) = self.io(mt)?;
+        let n = ins.len();
+        let h = self.mf_head(&format!("abc_mvr{}", n), &mut |ck, gn| {
+            let (_, _, mt) = ck.gmaps(gn, n);
+            let f = gn.v(ck, "f", mt);
+            let g = gn.v(ck, "g", mt);
+            let ct = ck.st.arr(mt, f, g);
+            let s = gn.v(ck, "s", ct);
+            let rf = ck.refl_any(f)?;
+            let rg = ck.refl_any(g)?;
+            let l = ck.mv(s, rf, rg)?;
+            ck.eqv_of(l, s)
+        })?;
+        let _ = (rf, rg);
+        let mut a = ins;
+        a.extend([out, f, g, s]);
+        self.coh_at(h, a)
+    }
+
+    /// collapse a nest of mv2 (and mvh) moves on the right of K into one mv2
+    pub(crate) fn abc_collapse(&mut self, k: TmId) -> R<TmId> {
+        let mut cur = k;
+        loop {
+            let (_, _, r) = self.eq_ends(cur)?;
+            let Tm::Coh(_, oa) = self.st.tmd(r).clone() else { return Ok(cur) };
+            if oa.len() < 14 { return Ok(cur) }
+            let inner = oa[oa.len() - 1];
+            let no = oa.len() - 14;
+            let mvh_inner = self.abc_mvh2(inner).ok();
+            if let Some(e) = mvh_inner {
+                let (_, il, _) = self.eq_ends(e)?;
+                if il == inner {
+                    let c = self.abc_mv2c(oa[no + 3], oa[no + 6], oa[no + 9], oa[no + 12], e)?;
+                    cur = self.mf_etr(cur, c)?;
+                    continue;
+                }
+            }
+            match self.abc_mv2mv2(r) {
+                Ok(e) => cur = self.mf_etr(cur, e)?,
+                Err(_) => return Ok(cur),
+            }
+        }
     }
 }

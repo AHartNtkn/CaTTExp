@@ -879,6 +879,40 @@ impl Checker {
                 let (_, l1, r1) = self.eq_ends(bbh)?;
                 let (_, l2, r2) = self.eq_ends(bf)?;
                 eprintln!("same ends: {} {}", l1 == l2, r1 == r2);
+                // RT piece 1
+                let ups = self.sig_upsilon(b)?;
+                let dc = self.ac_det_cell(b, &sg1, &ups, &hm, g)?;
+                let (dc0, xps) = self.etr_parts(hm[g])?;
+                let xpa = self.esym_arg_pub(xps)?;
+                let r1 = self.ac_rt1(dc, xpa);
+                match r1 {
+                    Ok(e) => {
+                        let hs = self.mf_esym(hm[g])?;
+                        let xb = self.mf_etr(hs, dc)?;
+                        let x2 = self.ac_invconj_pub(xb)?;
+                        let (_, l, _) = self.eq_ends(e)?;
+                        eprintln!("RT1 ok; dc same {}; lhs is βB's X2: {}", dc0 == dc, l == x2);
+                        let (_, c6) = self.etr_parts(xpa)?;
+                        let Tm::Coh(_, c6a) = self.st.tmd(c6).clone() else { return Err("c6".into()) };
+                        let (ky, kk, xx) = (c6a[4], c6a[7], *c6a.last().unwrap());
+                        let (_, _, r) = self.eq_ends(e)?;
+                        eprintln!("RT1 rhs is acu's X: {}", r == xx);
+                        let (_, inner, p) = self.eq_ends(xx)?;
+                        let _ = inner;
+                        let (c5s, _) = self.etr_parts(xpa)?;
+                        let c5 = self.esym_arg_pub(c5s)?;
+                        let Tm::Coh(_, c5a) = self.st.tmd(c5).clone() else { return Err("c5".into()) };
+                        let w = *c5a.last().unwrap();
+                        let kys = self.esym1(ky)?;
+                        let kks = self.esym1(kk)?;
+                        let h4 = self.ac_h4_pub(kys, w, kks, p, xx);
+                        match h4.and_then(|h| self.ac_rt2(h)) {
+                            Ok(r2) => eprintln!("RT2 ok: {}", self.pp(r2).len()),
+                            Err(x) => eprintln!("RT2 failed: {}", x),
+                        }
+                    }
+                    Err(x) => eprintln!("RT1 failed: {}", x),
+                }
             }
             if std::env::var("KBCA_SPL").is_ok() {
                 for (nm, k) in [("A", an), ("B", bn)] {

@@ -1603,3 +1603,136 @@ impl Checker {
         self.coh_at(hd, args)
     }
 }
+
+impl Checker {
+    pub(crate) fn ac_h4_pub(&mut self, e: TmId, w: TmId, e2: TmId, m: TmId, x: TmId) -> R<TmId> {
+        self.ac_h4(e, w, e2, m, x)
+    }
+    pub(crate) fn acu_c4_pub(&mut self, e: TmId, m: TmId) -> R<TmId> {
+        self.acu_c4(e, m)
+    }
+    pub(crate) fn ac_invconj_pub(&mut self, y: TmId) -> R<TmId> {
+        self.ac_invconj(y)
+    }
+
+    /// RT, piece 1: invconj((dc ; xp⁻¹)⁻¹ ; dc) ≡ X for xp = c5⁻¹ ; c6(X),
+    /// X : conj(e⁻¹, w, e2⁻¹) ≡ m, dc : L ≡ conj(e, m, e2): βB's X2 at the
+    /// morphism whose cell is acu_cell's (dc ; xp⁻¹), against acu_cell's X.
+    /// CANC, then the congruence of invconj, then INV56.
+    pub(crate) fn ac_rt1(&mut self, dc: TmId, xpa: TmId) -> R<TmId> {
+        let xps = self.mf_esym(xpa)?;
+        let hj = self.mf_etr(dc, xps)?;
+        let hjs = self.mf_esym(hj)?;
+        let xb = self.mf_etr(hjs, dc)?;
+        let canc = self.ac_rt_canc(dc, xpa).map_err(|x| format!("[CANC] {}", x))?;
+        let _ = xb;
+        let ic = self.ac_rt_invc(canc).map_err(|x| format!("[INVC] {}", x))?;
+        let i56 = self.ac_rt_inv56(xpa).map_err(|x| format!("[INV56] {}", x))?;
+        self.mf_etr(ic, i56)
+    }
+
+    /// CANC : (dc ; x⁻¹)⁻¹ ; dc ≡ x, for dc : L ≡ C and x : w ≡ C (2-cells)
+    fn ac_rt_canc(&mut self, dc: TmId, x: TmId) -> R<TmId> {
+        let hd = self.mf_head("ac_rt_canc", &mut |ck, gn| {
+            let mt = Self::acu_hom(ck, gn);
+            let f = gn.v(ck, "f", mt);
+            let g = gn.v(ck, "g", mt);
+            let ct = ck.st.arr(mt, f, g);
+            let c = gn.v(ck, "C", ct);
+            let l = gn.v(ck, "L", ct);
+            let dt = ck.st.ty(Ty::Eqv(ct, l, c));
+            let dc = gn.v(ck, "dc", dt);
+            let w = gn.v(ck, "w", ct);
+            let xt = ck.st.ty(Ty::Eqv(ct, w, c));
+            let x = gn.v(ck, "x", xt);
+            let xs = ck.mf_esym(x)?;
+            let hj = ck.mf_etr(dc, xs)?;
+            let hjs = ck.mf_esym(hj)?;
+            let lhs = ck.mf_etr(hjs, dc)?;
+            ck.eqv_of(lhs, x)
+        })?;
+        let (ct, l, c) = self.eq_ends(dc)?;
+        let (_, w, _) = self.eq_ends(x)?;
+        let Ty::Arr(mt, f, g) = self.st.tyd(ct).clone() else { return Err("CANC".into()) };
+        let (_, p, q) = self.arr_parts(mt, "CANC")?;
+        self.coh_at(hd, vec![p, q, f, g, c, l, dc, w, x])
+    }
+
+    /// invconj(Y) ≡ invconj(Y2) from S : Y ≡ Y2, Y : w ≡ conj(e, m, e2)
+    fn ac_rt_invc(&mut self, s: TmId) -> R<TmId> {
+        let (_, y, y2) = self.eq_ends(s)?;
+        let hd = self.mf_head("ac_rt_invc", &mut |ck, gn| {
+            let mt = Self::acu_hom(ck, gn);
+            let f = gn.v(ck, "f", mt);
+            let g = gn.v(ck, "g", mt);
+            let et = ck.st.ty(Ty::Eqv(mt, f, g));
+            let e = gn.v(ck, "e", et);
+            let f2 = gn.v(ck, "f2", mt);
+            let g2 = gn.v(ck, "g2", mt);
+            let et2 = ck.st.ty(Ty::Eqv(mt, f2, g2));
+            let e2 = gn.v(ck, "e2", et2);
+            let mty = ck.st.arr(mt, f, f2);
+            let m = gn.v(ck, "m", mty);
+            let wt = ck.st.arr(mt, g, g2);
+            let w = gn.v(ck, "w", wt);
+            let cj = ck.mf_conj(e, m, e2)?;
+            let yt = ck.st.ty(Ty::Eqv(wt, w, cj));
+            let y = gn.v(ck, "Y", yt);
+            let y2 = gn.v(ck, "Y2", yt);
+            let st = ck.st.ty(Ty::Eqv(yt, y, y2));
+            gn.v(ck, "S", st);
+            let l = ck.ac_invconj(y)?;
+            let r = ck.ac_invconj(y2)?;
+            ck.eqv_of(l, r)
+        })?;
+        let (wt, w, cj) = self.eq_ends(y)?;
+        let _ = wt;
+        let (e, m, e2) = self.ac_conj_parts(cj)?;
+        let (mt, f, g) = self.eq_ends(e)?;
+        let (_, f2, g2) = self.eq_ends(e2)?;
+        let (_, p, q) = self.arr_parts(mt, "INVC")?;
+        self.coh_at(hd, vec![p, q, f, g, e, f2, g2, e2, m, w, y, y2, s])
+    }
+
+    /// INV56 : invconj(c5(e, w, e2)⁻¹ ; c6(e, X, e2)) ≡ X, X : conj(e⁻¹, w, e2⁻¹) ≡ m
+    fn ac_rt_inv56(&mut self, xpa: TmId) -> R<TmId> {
+        let (_, c6) = self.etr_parts(xpa)?;
+        let Tm::Coh(_, c6a) = self.st.tmd(c6).clone() else { return Err("not C6".into()) };
+        let xx = *c6a.last().unwrap();
+        let (e, e2) = (c6a[4], c6a[7]);
+        let c5 = { let (c5s, _) = self.etr_parts(xpa)?; self.esym_arg(c5s)? };
+        let Tm::Coh(_, c5a) = self.st.tmd(c5).clone() else { return Err("not C5".into()) };
+        let w = *c5a.last().unwrap();
+        let hd = self.mf_head("ac_rt_inv56", &mut |ck, gn| {
+            let mt = Self::acu_hom(ck, gn);
+            let f = gn.v(ck, "f", mt);
+            let g = gn.v(ck, "g", mt);
+            let et = ck.st.ty(Ty::Eqv(mt, f, g));
+            let e = gn.v(ck, "e", et);
+            let f2 = gn.v(ck, "f2", mt);
+            let g2 = gn.v(ck, "g2", mt);
+            let et2 = ck.st.ty(Ty::Eqv(mt, f2, g2));
+            let e2 = gn.v(ck, "e2", et2);
+            let wt = ck.st.arr(mt, g, g2);
+            let w = gn.v(ck, "w", wt);
+            let es = ck.esym1(e)?;
+            let e2s = ck.esym1(e2)?;
+            let inner = ck.mf_conj(es, w, e2s)?;
+            let mty = ck.st.arr(mt, f, f2);
+            let m = gn.v(ck, "m", mty);
+            let xt = ck.st.ty(Ty::Eqv(mty, inner, m));
+            let x = gn.v(ck, "X", xt);
+            let c5 = ck.acu_c5(e, w, e2)?;
+            let c5s = ck.mf_esym(c5)?;
+            let c6 = ck.acu_c6(e, x, e2)?;
+            let xp = ck.mf_etr(c5s, c6)?;
+            let l = ck.ac_invconj(xp)?;
+            ck.eqv_of(l, x)
+        })?;
+        let (mt, f, g) = self.eq_ends(e)?;
+        let (_, f2, g2) = self.eq_ends(e2)?;
+        let (_, p, q) = self.arr_parts(mt, "INV56")?;
+        let (_, _, m) = self.eq_ends(xx)?;
+        self.coh_at(hd, vec![p, q, f, g, e, f2, g2, e2, w, m, xx])
+    }
+}

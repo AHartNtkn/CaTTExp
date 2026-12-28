@@ -16,6 +16,7 @@ Kernel/Core.v
 Kernel/Places.v
 Kernel/Operations.v
 Kernel/Rules.v
+Kernel/Renaming.v
 Kernel/Notions.v
 Statements.v
 Checker/GeneratorEquality.v
@@ -104,6 +105,12 @@ Facts/OverCellSourceScope.v
 Facts/PartSourceScope.v
 Facts/TypingScope.v
 Facts/TypedSubstitutionLaws.v
+Facts/RenamingSyntax.v
+Facts/TypedRenaming.v
+Facts/RenamingStructural.v
+Facts/RenamingClosedTerms.v
+Facts/RenamingSubstitution.v
+Facts/NaturalityAmbient.v
 Facts/TreeEnumeration.v
 Facts/PastingOrder.v
 Facts/TreeChecks.v

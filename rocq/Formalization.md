@@ -40,7 +40,7 @@ Run `make -j4 audit` from `rocq/`. An audited row gives a proof checked against 
 
 | Theorem | File and declaration or open obligation |
 | --- | --- |
-| 1 | Open · renaming and weakening |
+| 1 | Open · [ambient renaming and weakening](#ambient-renaming-and-naturality) |
 | 2 | Audited · `Facts/FiniteSubstitution.v` · `finite_substitution_laws` proves `Statements.Thm2` for well-scoped types, terms and substitutions. See [the typed laws](#from-rule-premises-to-scope) for checked registries. |
 | 3 | Open · substitution preserves judgments |
 | 4 | Open · `Facts/Presupposition.v` · `term_context`, `type_context`, `arguments_context`, `substitution_contexts` and `context_suffix` prove context formation. Formation of the result type and typing of displayed parts remain open. |
@@ -177,6 +177,16 @@ The current syntax represents the first part of an entry by `over_value_first`, 
 `Facts/SignaturePrefixes.v` · `first_part_type` and `first_part_sources` preserve the first displayed type and its sources. For entries with at most two morphism components and a valid component index, `cut_context`, `cut_signature` and `cut_signature_premises` describe the context suffix and preserve signature admissibility and derivability of the signature premises. `cut_scoped` preserves raw scope. `Facts/ScopeTraversal.v` proves scope laws for renaming, weakening and substitution under binders. See [the scope proof](#from-rule-premises-to-scope) for the five typing judgments over a checked registry.
 
 An independent issue concerns structural side judgments. `Tests/NaturalityScope.v` · `standalone_natural_type_unscoped` shows that the isolated naturality judgment accepts the target variable 0 in the empty context for an ordinary map with no inputs. The enclosing term rule also checks type formation. A scope theorem for typing judgments must distinguish these premises.
+
+## Ambient renaming and naturality
+
+`Kernel/Renaming.v` · `typed_renaming` requires two formed contexts and preservation of each variable's declared type as viewed in its full context. Over a checked registry, `Facts/RenamingSubstitution.v` · `typed_renaming_iff_substitution` identifies these maps with derivable substitutions whose entries are the renamed identity variables.
+
+`Facts/TypedRenaming.v` proves identity, composition, weakening, lifting under formed extensions and preservation of variable typing. `Facts/RenamingStructural.v` and `Facts/RenamingClosedTerms.v` reconstruct structural, coherence and operation rules given the transported premises. A complete substitution target stays fixed. In a relative argument telescope the renaming acts on ambient variables below the local declarations.
+
+`Tests/NaturalityRenaming.v` swaps two object variables. Both standalone motives are formed, yet renaming the entire motive loses naturality. In the morphism rule the signature and morphism components bind a prefix. Lifting the swap under that prefix preserves the carrier variable and moves the ambient source.
+
+`Facts/NaturalityAmbient.v` proves naturality after ambient renaming for maps with fixed sources and a fixed or carrier-place target, and for `natural_over` with fixed family data in either variance. Theorem 1 still needs the other naturality cases, including generated covariant signatures, and transport of the typing premises throughout the rules.
 
 ## Recorded sources and substitution
 

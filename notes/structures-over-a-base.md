@@ -165,6 +165,8 @@ At ≡ the same, with (universal) at ≡ (`universality-from-last-structures.md`
 
 *Both sides.* This gives descent for families at ◁, with cells after the source. For ▷ the base ⋆ has to be read with families at ▷ and cells before the source. So the text on bases has to say that ⋆ may be read at either side.
 
+*In Rocq.* `rocq/Design/OverSortDescent.v` has two cases, the cylinder A ⊗ I with any map F₀ → F₁ and its form at ≡ with an equivalence: Δ′ is accepted, and steps 2 and 3 are typed there. Its header lists what is not written out.
+
 *What goes.* The sentence of (lift) on ⋆, and one of the two sentences that assumption 4 has on ⋆.
 
 ## 8. What does not go

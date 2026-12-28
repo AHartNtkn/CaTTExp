@@ -194,7 +194,6 @@ pub enum Cmp {
     /// η_f : ⟨ι ∘ f⟩ ⇒ f (true: η⁻_f), args [F, f]. Not a kernel rule
     /// since S83 (spec §6.8): η is the lift of ε_{ι∘f}, η⁻ is (DES)'s; the
     /// kernel refuses this node, the elaborator builds the derived term
-    Eta(bool),
     /// (FULL-lift), (SUB-lift): ᾱ : u ⇒ u′ for parallel maps u, u′ : W → F
     /// and α : ι·u ⇒ ι·u′; args [F, u, u′, α]
     Lift,
@@ -246,7 +245,6 @@ pub enum Tm {
     /// β on a 2-cell between cones of a limit (Lim only), at an object
     /// entry g: (b, inv, W, c ++ c' ++ m as for LamC, g). S74(a).
     BetaCL(BrepId, bool, TmId, Vec<TmId>, u32),
-    Eta(BrepId, bool, TmId),
     /// cone cell along a strong model morphism: (b, inv, σ, τ, h, cells)
     Cone(BrepId, bool, Vec<TmId>, Vec<TmId>, TmId, Vec<TmId>),
     /// Λ on 2-cells. Mu: [γ] under the binder. Lim: c ++ c' ++ m.
@@ -681,11 +679,6 @@ impl Store {
                 let w2 = self.map_tm(*w, depth, f, memo);
                 let c2 = self.map_vec(c, bd, f, memo);
                 self.tm(Tm::BetaCL(b2, *inv, w2, c2, *g))
-            }
-            Tm::Eta(b, inv, x) => {
-                let b2 = self.map_brep(*b, depth, f, memo);
-                let x2 = self.map_tm(*x, depth, f, memo);
-                self.tm(Tm::Eta(b2, *inv, x2))
             }
             Tm::Cone(b, inv, s, tt, h, cs) => {
                 let b2 = self.map_brep(*b, depth, f, memo);

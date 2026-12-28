@@ -166,24 +166,6 @@ impl Checker {
         Ok(vec![cv, k0v, k1v, kiv])
     }
 
-    /// the binary composite of two cells between maps or multimaps, in their
-    /// common gap (a globular coherence, read in that gap)
-    pub(crate) fn vcomp2(&mut self, x: TmId, y: TmId) -> R<TmId> {
-        let tx = self.infer(x)?;
-        let ty = self.infer(y)?;
-        let (b, f, g) = self.cell_parts(tx, "vcomp")?;
-        let (_, g2, h) = self.cell_parts(ty, "vcomp")?;
-        if g2 != g {
-            return Err(format!("vcomp: {} does not end where {} starts", self.pp(x), self.pp(y)));
-        }
-        let (ins, out) = self.op_parts(b).ok_or("vcomp: cells between maps or multimaps")?;
-        let src = if ins.len() == 1 { ins[0] } else { self.mm(Mm::Lst, ins) };
-        let hd = self.comp_head(1);
-        let t = self.st.tm(Tm::Coh(hd, vec![src, out, f, g, x, h, y]));
-        self.infer(t)?;
-        Ok(t)
-    }
-
     /// The sphere of a cell between multimaps (any gap, any dimension):
     /// its multimap type and the pairs (s_m, t_m) of its boundary, lowest
     /// first. A multimap itself has no pairs.

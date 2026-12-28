@@ -22,7 +22,6 @@ pub struct ItemResult {
     pub lifts: u64,
     pub curried: u64,
     pub rewrites: u64,
-    pub infer_calls: u64,
     pub reports: Vec<String>,
     /// S74: truncation witnesses by kind (filler variable, Hyp, Cum, Lim, Init)
     pub trw: [u64; 6],
@@ -114,10 +113,6 @@ pub fn children(st: &Store, t: TmId, out: &mut Vec<TmId>, tys: &mut Vec<TyId>) {
             brep(*b, out, tys);
             out.push(*w);
             out.extend(c.iter().copied());
-        }
-        Tm::Eta(b, _, f) => {
-            brep(*b, out, tys);
-            out.push(*f);
         }
         Tm::Cone(b, _, s, tt, h, cs) => {
             brep(*b, out, tys);
@@ -241,6 +236,5 @@ pub fn measure(
         rewrites: ck.cnt.rewrites - c0.rewrites,
         reports: ck.reports[c0.reports as usize..].to_vec(),
         trw: if term.is_some() { ck.last_trw } else { [0; 6] },
-        infer_calls: ck.cnt.infer_calls - c0.infer_calls,
     }
 }

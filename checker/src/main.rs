@@ -74,7 +74,7 @@ fn real_main() -> i32 {
     let mut all_ok = true;
     for (fi, f) in args.iter().enumerate().filter(|(i, a)| !a.starts_with("--") && !(*i > 0 && (args[*i - 1] == "--agda" || args[*i - 1] == "--agda-kernel" || args[*i - 1] == "--dagjson"))).map(|(_, a)| a).enumerate() {
         let path = std::path::Path::new(f);
-        let mut el = elab::Elab::new(path.parent().map(|p| p.to_path_buf()).unwrap_or_default());
+        let mut el = elab::Elab::new();
         el.ck.lam_inv = lam_inv;
         el.ck.old_inv = args.iter().any(|a| a == "--old-inv");
         el.ck.unfold_inv = !args.iter().any(|a| a == "--fold-inv");
@@ -309,7 +309,7 @@ fn serve(no_lam_inv: bool) -> i32 {
             _ => (q.to_string(), None),
         };
         let path = std::path::Path::new(&f);
-        let mut el = elab::Elab::new(path.parent().map(|p| p.to_path_buf()).unwrap_or_default());
+        let mut el = elab::Elab::new();
         el.ck.lam_inv = !no_lam_inv;
         el.goals = true;
         let fname = path.file_name().map(|s| s.to_string_lossy().to_string()).unwrap_or_default();

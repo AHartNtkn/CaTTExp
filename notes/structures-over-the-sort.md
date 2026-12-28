@@ -31,7 +31,15 @@ A carrier may lie over an object and over ⋆ at once. The general base is a fin
 ```
 X : ⋆   over  (k : B;   W : ⋆;   v : W → D_k)                          B an object, D families over B
 ```
-(k : B) alone is the base of the sheet, and (W : ⋆) alone is the one above. A family of universes over B needs the first two parts (E-2). The third is needed for canonicity of instances under a binder (`structures-over-the-sort-canonicity.md` §5). It also gives universes of objects with a map to a fixed D.
+(k : B) alone is the base of the sheet, and (W : ⋆) alone is the one above. A family of universes over B needs the first two parts (E-2). The third is needed for canonicity of instances under a binder (`structures-over-the-sort-canonicity.md` §5). It also gives universes of objects with a map to a fixed D. What (form) says about it (`reviews/structures-over-the-sort-two-bases-check-2026-12-27.md` §4, where it is found decidable, with unique types):
+- *Parts.* The parts that are present are displayed. v requires W. If k is missing, B is ⊤.
+- *Entries.* d : S⃗ → X is declared over (b, w, ν), with b : (S⃗ ▸ B), w a fixed family and ν : w → b ; D. It stands for d, o : d ; k ≡ b, o′ : d ; El ≡ w, and o″ : d ▹ v ≡ ν, moved along o and o′.
+- *Cells.* r : u → v′ is declared over (ω, ω′, ω″). Here ω″ is a cell of type ≡, the square of ν_u, ω′, ν_v′ and the transport of D along ω. For a carrier over the parts k and W only, ν and ω″ are absent.
+- El, v and the cells o′, o″ are the only parts of a first signature that end in ⋆ or in a family. A morphism preserves k, El and v by cells of type ≡.
+
+*Why a base and not an entry.* As an entry, v would need a value at every point that the other entries make. That is the reason why the sheet has bases at all.
+
+*The use for a family of universes* needs a lemma, which holds (T-1 in §3 of the same review): over a groupoid S, the fibre at s of a first structure over S and ⋆ is the first structure of the signature at s, if every source is a fibre product over S and every b is a projection.
 
 **Middle.** In an extension X.N, over a term x ; El : (X ▸ ⋆) and a family n : (N ▸ ⋆), the middle object P may be ⋆:
 ```
@@ -43,7 +51,11 @@ For N = ⊤ and n = ⊤ this is ∫El, the object of pairs (x, a point of El_x).
 
 **Beside a carrier.** In a source like K\X, maps from K into a carrier, the object K may be El_t for a point t of a carrier, and not only an object over Γ.
 
-**Fixed families.** The value w has to be *fixed.* The families over Γ and El itself are fixed, and so are their pullbacks along terms. Object expressions whose places hold fixed families are fixed, and so is a family glued by descent from fixed ones. An entry displays this: at a generic point s of S⃗ an expression E of this kind, with e : E ≡ w_s. *This is the K of §6, with one more leaf.* If a first structure X′ over ⋆ stands in E, its own family El′ is fixed inside E. A carrier itself does not stand in a place of E.
+**Fixed families.** The value w has to be *fixed.* Fixed families are the least class that
+- contains the leaves t ; G, for t a term out of the source and G a family over Γ or El;
+- is closed under every former of objects and families: the formations of sheet §6, descent, and first structures over ⋆ with their El′ and k′.
+
+The outer carrier occurs in it only through leaves. It is not a place, a base or a source of an inner signature. An entry displays this: at a generic point s of S⃗ an expression E of this kind, with e : E ≡ w_s. *This is the K of §6, with one more leaf.*
 
 *Reason for the condition.* A morphism h : (X, El) → (Y, F) satisfies El ≡ h ; F. So it does not change El_t, and it does not change anything built from the El_t. It does change X. The family "constantly X" is not fixed: a morphism would have to be an equivalence X ≡ Y.
 
@@ -191,7 +203,15 @@ f_! E      =  μ( X : (B ▸ ⋆);   d : E → f ; X )                 the left 
 ```
 The right Kan extension is one last structure (`kan-extensions-with-a-universe.md`, Theorem 1).
 
-So as notation (B ▸ ⋆) does everything asked of it here. As a judgment it would replace the seven entries of Fib(B) by a rule that turns a fibration into a map to ⋆ and back. Whether that is shorter is open.
+So as notation (B ▸ ⋆) does everything asked of it here.
+
+**As a judgment it would not be shorter.** Suppose that F : (B ▸ ⋆) is primitive.
+- *Fib(B) does not go away.* It is a signature, so it can be written whether it is wanted or not. It is a definition and not an assumption, so nothing is saved in the list by dropping it.
+- *A rule is needed that relates the two.* For p : E → B, the arrows out of p, E ↓ B → B, are a fibration. Without a rule nothing says that they are the total of a map to ⋆. Already for p := b : ⊤ → B this is needed: the first family Hom(b, –) above comes with a map from the arrows out of b, by transport along them. The way back is a map out of Hom(b, –), and that goes only into families. So the arrows out of b would have to be one first.
+- *If the rule covers every fibration,* then (B ▸ ⋆) is Fib(B), and the judgment can be eliminated by its definition. The text of descent gets shorter, and the text of this rule is new.
+- *If it does not,* there are two notions of a family, and each construction has to say for which one it works.
+
+In both cases there is an assumption more and no new result. So (B ▸ ⋆) stays notation. *What could change this:* a kernel in which fibrations are never needed as maps with lifts. The kernel's comma objects and its descent both produce them.
 
 ## 6. What is still unattractive
 
@@ -215,6 +235,4 @@ So as notation (B ▸ ⋆) does everything asked of it here. As a judgment it wo
 
 | | Owner |
 |---|---|
-| (B ▸ ⋆) as a judgment in place of Fib(B): which rules it needs, and whether they are fewer (§5) | "Design a universe of ω-categories" |
 | Reading of `structures-over-the-sort-canonicity.md` | "Check canonicity of the closure rule" |
-| The base as a list: does it need more in (form), and does the check stay decidable? | "Check kernel derivations and decidability" |

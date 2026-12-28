@@ -52,7 +52,9 @@ A family over Γ is given by the eight terms of Fib(N). They are premises of the
 
 ## What was checked
 
-`rocq/Tests/run.sh` runs a checker extracted from the table. The checker is not proved. Its answer "yes" on a term means that every type that the table writes for this term, at any depth, is a type and equals the one that is asked for.
+`rocq/Tests/run.sh` runs a checker extracted from the table. The checker is not proved. Its answer "yes" on a term means that the premises hold at any depth, that every type that is found equals the one that is asked for, and (since 2026-12-28) that the type of the term is a type.
+
+`checker/cross-check.sh` runs the same table on the checks and coherences of the native checker's vignettes, about 6,900 items (`Tests/replay.ml`; `checker/README.md`, "The second check"). It found that the type of mv was ill formed when the free arrow is not the last input, which is repaired, and that X ↓ N is written with its two legs in the other order than on the sheet (S160).
 
 - **The named terms:** composites and whiskerings in dimensions 0 to 3, cells at the free arrow, mv.
 - **Every former:** (arrow) at j = 0 and 1 with (con) along it, residuals on both sides, (eqv) between objects and between multimaps, the types of all eight operation symbols.

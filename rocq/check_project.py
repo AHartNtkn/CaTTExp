@@ -14,6 +14,8 @@ import re
 import subprocess
 import sys
 
+from build_stages import library_stages
+
 ROOT = Path(__file__).resolve().parent
 AUDIT = "Audit.v"
 STATEMENTS = "Statements.v"
@@ -96,7 +98,11 @@ def main():
     args = parser.parse_args()
 
     project = (ROOT / "_RocqProject").read_text(encoding="utf-8")
-    library = [line.strip() for line in project.splitlines() if line.strip().endswith(".v")]
+    try:
+        library = [source for sources in library_stages(project).values() for source in sources]
+    except ValueError as error:
+        print(error, file=sys.stderr)
+        return 1
     sources = {
         f.relative_to(ROOT).as_posix(): without_comments(f.read_text(encoding="utf-8"))
         for f in sorted(ROOT.rglob("*.v"))

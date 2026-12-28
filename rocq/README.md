@@ -13,15 +13,25 @@ cd rocq
 make -j4         # the default build
 make -j4 tests   # the existing checker test suite
 make -j4 audit   # theorem types, assumptions and independent library checking
-make -j4 timing  # clean library build with file and command timings
+make -j4 timing  # clean stage builds, file and command timings, fast tests
 Tests/run.sh slow
 ```
 
 `Statements.v` records Thm 2 (finite substitution laws) and Thm 5 (uniqueness of types). The audit checks each proof against its stated type and requires it to have no global assumptions. It runs `rocq check` on the compiled library and audit module, and requires the context summary to report no axioms or disabled kernel checks.
 
-`make timing` builds the library in a temporary directory and reports each file’s wall time and slowest command. It fails if the current library exceeds 120 seconds, a file exceeds 10 seconds, a command exceeds 2 seconds, or timing data is missing. Run it on four cores without competing builds. The test suite and independent proof audit are separate.
+The default build runs the following targets in order. You can also run any one with `make -j4`. Its dependencies are built as needed.
 
-The separate slow suite passed all 343 cases in four groups at `ee50f8cbd`. It took 13 minutes 22 seconds on the shared four-core machine, with other verification jobs running concurrently. The program shares equal parts of terms (`Tests/share.ml`, `Tests/sharing.sh`), and it checks a term in the shortest context that it needs. For the second it takes for granted that a judgment also holds in a longer context (`Tests/run.ml`, *Weakening*).
+| Target | Modules |
+| --- | --- |
+| `parts-ab` | Kernel, Checker, Facts, FreeStructure and Statements |
+| `parts-cd` | Soundness and future Canonicity modules |
+| `part-e` | Derived results. This stage has no sources yet. |
+
+`_RocqProject` lists every library file. `build_stages.py` checks that earlier stages do not depend on later ones. The fast tests depend on Parts A and B. The audit covers the full library.
+
+Run `make timing` on four cores without competing builds. It verifies the pinned versions, builds in a fresh directory with four jobs, and runs the fast tests. Each nonempty stage has 120 seconds, and the fast tests have another 120 seconds. Each library file has 10 seconds and each command has 2 seconds. The check fails for missing timing data or a command reported at the limit where measurement precision cannot rule out an overrun. The independent proof audit and extended suite are separate.
+
+The separate slow suite passed all 343 cases in four groups with the ordered solver in `847954555`. The run took 18 minutes 37 seconds on the shared four-core machine, including pauses during other timing checks. The program shares equal parts of terms (`Tests/share.ml`, `Tests/sharing.sh`), and it checks a term in the shortest context that it needs. For the second it takes for granted that a judgment also holds in a longer context (`Tests/run.ml`, *Weakening*).
 
 **Before merging a pull request that touches `rocq/`**, run `./premerge.sh` with the branch checked out and committed. It merges current `main` into the branch, runs `check_project.py`, builds, and pushes the branch only if the build passes. If a file of `Kernel/` or `Checker/` has changed, run `Tests/run.sh` too.
 

@@ -364,6 +364,11 @@ Core/RenameRows.v
 Core/RenameCoherenceRows.v
 Core/RenameShapes.v
 Core/RenameConeLists.v
+Core/RenameSignatures.v
+Core/RenameActions.v
+Core/RenameStructureRows.v
+Core/RenameGrades.v
+Core/RenameGradedRows.v
 Core/RenameKernel.v
 Core/PlanarOrderExamples.v
 Core/PlanarOrderFree.v

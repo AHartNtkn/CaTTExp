@@ -2501,3 +2501,51 @@ impl Checker {
         Ok((x1, ee, fk))
     }
 }
+
+impl Checker {
+    /// the solve trick for moves: for k : s₂ ≡ mv(s; kf, kg), Z := mvinv(k⁻¹) :
+    /// mv(s₂; kf⁻¹, kg⁻¹) ≡ s contracts s, and MVRTS : k ≡ F(Z) contracts a
+    /// forced k, with F(Z) := (mvk(kf ≡ kf⁻¹⁻¹, kg ≡ kg⁻¹⁻¹) ; mvinv(Z))⁻¹.
+    /// Returns (Z, MVRTS).
+    pub(crate) fn rt_mvsolve(&mut self, k: TmId) -> R<(TmId, TmId)> {
+        let (ct, _, _) = self.eq_ends(k)?;
+        let (mt, _, _) = self.arr_parts(ct, "MVSOLVE")?;
+        let n = self.io(mt)?.0.len();
+        let hd = self.rt_head(&format!("rt_mvrts{}", n), &mut |ck, gn| {
+            let (ws, c, mt) = ck.gmaps(gn, n);
+            let f = gn.v(ck, "f", mt);
+            let f2 = gn.v(ck, "f2", mt);
+            let t = ck.st.ty(Ty::Eqv(mt, f, f2));
+            let kf = gn.v(ck, "kf", t);
+            let g = gn.v(ck, "g", mt);
+            let g2 = gn.v(ck, "g2", mt);
+            let t = ck.st.ty(Ty::Eqv(mt, g, g2));
+            let kg = gn.v(ck, "kg", t);
+            let st = ck.st.arr(mt, f, g);
+            let s = gn.v(ck, "s", st);
+            let st2 = ck.st.arr(mt, f2, g2);
+            let s2 = gn.v(ck, "s2", st2);
+            let ms = ck.mv(s, kf, kg).map_err(|e| format!("ms {}", e))?;
+            let kt = ck.eqv_of(s2, ms)?;
+            let k = gn.v(ck, "k", kt);
+            let ek = ck.esym1(k).map_err(|e| format!("ek {}", e))?;
+            let z = ck.abc_mvinv(ek).map_err(|e| format!("z {}", e))?;
+            let z2 = ck.abc_mvinv(z).map_err(|e| format!("z2 {}", e))?;
+            let mut at: Vec<(String, TmId)> = ws.iter().enumerate().map(|(i, w)| (format!("W{}", i), *w)).collect();
+            at.extend([("C".to_string(), c), ("f".into(), f), ("f2".into(), f2), ("kf".into(), kf), ("g".into(), g), ("g2".into(), g2), ("kg".into(), kg)]);
+            let atr: Vec<(&str, TmId)> = at.iter().map(|(a, b)| (a.as_str(), *b)).collect();
+            let kff = { let a = ck.esym1(kf).map_err(|e| format!("kff {}", e))?; ck.esym1(a)? };
+            let kgg = { let a = ck.esym1(kg)?; ck.esym1(a)? };
+            let df = ck.rt_gen_k(Some(&format!("rt_dinv{}", n)), kf, kff, &atr[..ws.len() + 4])?;
+            let dg = ck.rt_gen_k(Some(&format!("rt_dinv{}", n)), kg, kgg, &atr)?;
+            let mk = ck.abc_mvk(s, df, dg).map_err(|e| format!("mk {}", e))?;
+            let ch = ck.mf_etr(mk, z2).map_err(|e| format!("ch {}", e))?;
+            let fz = ck.mf_esym(ch).map_err(|e| format!("fz {}", e))?;
+            ck.eqv_of(k, fz)
+        })?;
+        let rts = self.rt_inst(hd, &[("k", k)])?;
+        let ek = self.esym1(k)?;
+        let z = self.abc_mvinv(ek)?;
+        Ok((z, rts))
+    }
+}

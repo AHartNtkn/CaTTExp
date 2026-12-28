@@ -1240,7 +1240,10 @@ impl Checker {
                                 let bi = self.interval()?;
                                 let kk = self.st.tm(Tm::Sg(SgK::Car(0), bi, vec![]));
                                 let upz: Vec<TmId> = (1..=3).map(|x| self.st.tm(Tm::Sg(SgK::Up(x), bi, vec![]))).collect();
-                                let ex14: Vec<(&str, TmId)> = vec![("K", kk), ("z0", upz[0]), ("z1", upz[1]), ("zi", upz[2]), ("!tcx", a1[0]), ("!tcx2", a1[1]), ("!mxt", a1[2]), ("!pp", rp[4]), ("!qq", rp[5]), ("!rr", rp[7]), ("!rl", rp[0])];
+                                let ex14: Vec<(&str, TmId)> = vec![("K", kk), ("z0", upz[0]), ("z1", upz[1]), ("zi", upz[2]), ("!tcx", a1[0]), ("!tcx2", a1[1]), ("!mxt", a1[2]), ("!pp", rp[4]), ("!rr", rp[7]), ("!rl", rp[0])];
+                                let (zk, rtsk) = self.rt_mvsolve(rp[2]).map_err(|e| format!("[MVSOLVE] {}", e.chars().take(1500).collect::<String>()))?;
+                                eprintln!("KT: MVSOLVE ok");
+                                let mut ex14 = ex14; ex14.extend([("!k1r", rp[2]), ("Z", zk), ("RTS", rtsk)]);
                                 let gp = self.rt_gen_auto(ml, gr, &ex14).map_err(|e| format!("[G′] {}", e.chars().take(1500).collect::<String>()))?;
                                 eprintln!("KT: L14's G′ ok");
                                 let mi = self.abc_mvinv(ci)?;

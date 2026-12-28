@@ -451,7 +451,7 @@ impl Checker {
             eprintln!("KCONTR {} entries {}: {}", hd.disp, es0.len(), self.pp_ty(t0));
         }
         self.plain_heads.insert(c.h0);
-        let info = match self.check_head(c.h0) {
+        let info = match self.check_head_internal(c.h0) {
             Ok(i) => i,
             Err(e) => {
                 if std::env::var("KPLAN_DBG").is_ok() {

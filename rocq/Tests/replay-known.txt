@@ -2,6 +2,6 @@
 # checker/cross-check.sh fails if one of them agrees, so that the line is removed. The ledger row is S160 in notes/open-issues.md.
 
 # kcheck refuses a coherence that the sheet has
-coherence:43-slot-coh.ktt:52 the type is a type of multimaps, and kcheck wants cells there
+coherence:43-slot-coh.ktt:54 the type is a type of multimaps, and kcheck wants cells there
 coherence:73-s136-first-node.ktt:26 the cell does not use all shapes of the tree, and kcheck reads only the composite of all
 

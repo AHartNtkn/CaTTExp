@@ -19,9 +19,9 @@
 
    The construction is computed, not proved: each Example below checks with the kernel's
    checker that D, with these images, sends the row of a head over its arity to a term of the
-   dual type ([svD] of Core/StructuresDualSurvey.v). The rows checked here are a sample; the
-   others of the survey are in Core/StructuresDualGeneralRows.v, which is not in the build
-   because it takes about 45 minutes. *)
+   dual type ([svD] of Core/StructuresDualSurvey.v). The rows checked here are a sample, at four
+   levels of [level]. Core/StructuresDualGeneralTable.v computes each comparison once, with a
+   table, and checks the survey's rows there. *)
 From Stdlib Require Import Lists.List.
 From CaTTExp Require Import Core.Syntax Core.Typing Core.Maps Core.StructureNames Core.Structures Core.Kernel Core.Contract Core.ContractDual Core.Cells Core.StructuresExamples Core.StructuresDualExamples Core.StructuresDualBeta Core.StructuresDualSurvey.
 Import ListNotations.

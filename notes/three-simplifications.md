@@ -36,6 +36,13 @@ Both drop today's two cases and the variable condition. By standard 14 the versi
 
 *What is accepted beyond today:* coherences that do not use every variable, and types whose only cell is not total.
 
+*Examples of what is new.* These are single coherences now, and each is meant:
+- over α : f → f′ and β : g → g′ across an object, the type f ; g′ → f′ ; g′, with the value α ▹ g′. The cell β is not used;
+- over Γ : α → β, the type α → α, with the identity as its cell;
+- x ≡ x over any pasting context with an object x.
+
+No condition that every variable is used is kept anywhere. By Proposition 1 it would add nothing: each of these types has a term under the old rule too.
+
 *What is refused because there are two cells.* Over the 2-disk (x, y, f, g, α : f → g) the type x → y has the cells f and g. Over α and β composable across an object, f ; g → f′ ; g′ has two, the two orders of composing. Over three composable 2-cells there are two cells from the first path around the cube to the last one, the front three faces and the back three.
 
 ### 1.2 It accepts nothing false
@@ -148,7 +155,9 @@ Also, "path induction would be primitive; now it is derived" is weaker than it s
 - The general (coh′) is an iterated (con) that starts from coh_{Θ,A₀}[ρ], and (coh-β) is the composite of the (con-β) (§1 of that review, read).
 - (con) at (≡) follows from today's (coh′) and (coh-β) (§2 of that review, read).
 - **The open point K-1 of the review does not arise.** It is about a (coh) whose type may contain con(p). Here the type of a (coh) contains variables and coherences only, as today. K-1 itself names this as the exact alternative.
-- *Later entries.* The old rule had entries Φ after E. They are left out here, and nothing is lost (check, W-5). Step 2 of §4 of the old note moves Φ back to δ, works over a **variable** z₀ : Φ[δ], and puts the moved entries for z₀ only at the very end. So E is always last when (con) is used.
+- *Later entries.* The old rule had entries Φ after E. They are left out here, and the statement with later entries follows from (con) (check, W-5). *Corrected 2026-12-28, from the Rocq proof (`rocq/Core/LaterEntries.v`, `ContractLater.v`):* step 2 of §4 of the old note uses entries that are moved back and forth, and its step 1 took them from the old (coh′). They come from (con) alone. Move φ along the pair (q : y ≡ u, with a cell that joins q to refl), and show by (con) that moving along the inverse pair undoes it. So E is always last when (con) is used.
+  - *The value* is not (con-β) itself. Moving an entry at the point gives back the entry only up to ≡. So one gets a cell p[κ] ≡ d, built by moving the later entries.
+  - *Scope in Rocq:* the pair is c : a ≡ y with y the variable, and the types of the later entries are in the last gap. Whether the argument goes through for later entries in other gaps, which the old (coh′) allowed, is not checked (row S149).
 - *Why (con) should be a rule.* Its first case is the sheet's own derived (ind). The set C, ρ and the comparison with a pattern are there only so that (ind) can be derived (check, W-6).
 
 The two false closures of `one-contraction-rule.md` §3 are excluded: E is one step, and nothing stands after it.
@@ -254,13 +263,17 @@ The lemma joins every term T of the fragment 𝒞 to a normal cell, by a square 
 
 ## 6. What a change costs in Rocq and in the native checker
 
-*Counted 2026-12-28 on main, from the files and not by trying the change. The two changes are independent, and (con) is much the cheaper one.*
+*Counted 2026-12-28 on main, from the files and not by trying the change. The work has begun since then. Its state is on ledger rows S149, S86 and S94.*
+
+*The two changes are independent, and (con) is much the cheaper one.*
 
 ### 6.1 (con)
 
 **(lift) and (mor) cost names only.** The rows `s_unit`, `s_nat` and their β in `Core/Structures.v`, and `infer_sg` with `nat_condition` in `checker/src/sig.rs`, have the form of (con) already.
 
 **(≡) in Rocq.** The general (coh′) is `via_name` in `Core/Contract.v`. It is named in 21 files, and 14 build its index.
+- *p is an argument.* The row is over Γ, p : C[δ], y, c, with the index (Γ, y, c; C). Every p over Γ is an instance by substitution, so no law about p is needed. (nat) and (unit) are encoded in the same way.
+- *No condition on the gaps of C* is left, since it came from the pattern.
 - *Induction hides it.* 88 files mention the induction files, `ContractInduction.v`, `ContractLater.v` and `ContractPair.v`. If their theorems keep their statements, with (con) in the proofs, the users of these theorems do not change.
 - *What goes:* the computation of the contraction and of the pattern for induction (`contraction_ind` in `ContractInduction.v`, `pattern_good`, a part of `ContractShapes.v`).
 - *What has to be redone:* the new row's laws, that is, naturality under definitions (`ContractNatural.v`), renaming (`RenameCoherenceRows.v`), decidability (`RuleDecidable.v` and the files `*Decidable.v` that build on it) and the duality (`ContractDualImages.v`); the clause for `via` in `SurfaceClauses.v` and `SurfaceFaithful.v`; and the instances that contract in one step what (con) does in several (`FormerAlongEqv.v`, `ExchangedEnds.v`, `MiddleGapsDual.v`).
@@ -281,7 +294,7 @@ The lemma joins every term T of the fragment 𝒞 to a normal cell, by a square 
 | order of Γ₀ | `PlanarOrderFree.v` (527 lines) | the same |
 | that a given shape is accepted: units, composites, refl, whiskerings (S141) | `ContractShapes.v`, `SortedComposites.v`, `Side.v`, `Whisker*.v` and the examples | they only show that a case holds |
 
-The last row moves with one lemma, *what a case accepts, the new test accepts* (§1.1). It needs that the empty chain and the total chain are alone, that is, that the basis is loop-free, which I have not found in Rocq.
+The last row moves with one lemma, *what a case accepts, the new test accepts* (§1.1). It needs that the empty chain and the total chain are alone, that is, that a chain without boundary is empty. "Move the formalization to Rocq" reports it proved for the tensor of the homs of a pasting context (`OneCell.v`, not on main yet), and with it that the new test accepts what the old cases accept, with the same values.
 
 **S141** (does the planar rule accept every whiskering by planar substitution?) becomes neither easier nor pointless. The coherences there are of the operation case, and to show that the total cell is the value is still the way to show that there is exactly one cell. What is proved there stays in use through the lemma.
 

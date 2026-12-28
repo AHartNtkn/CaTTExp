@@ -1,0 +1,76 @@
+# Rocq formalization index
+
+The [completion criteria](../notes/conjectures/outbox/complete-rocq-formalization.md) give the full statements. The reference for §§1–10 is `spec/kernel-summary.md` at `7e881b5ad`, with the clarifications in Part A. The tables give entry points for reviewers. A location alone does not certify that the definition covers every instance. G.2 numbers refer to gaps in the completion criteria.
+
+## Definitions
+
+Paths are relative to `Kernel/` unless a directory is shown.
+
+| Def | File and declaration | Scope and outstanding work |
+| --- | --- | --- |
+| 1 | `Syntax.v` · `ty`, `tm`, `sg`, `entry` | Raw syntax. Remove stored part counts per G.2.13. |
+| 2 | `Syntax.v` · `sub`, `sub_ty`, `sub_ctx`, `sub_args`, `ids`, `compose_args` | Finite lists act by `at_`. An ambient suffix remains after a partial substitution. |
+| 3 | `Syntax.v` · `maps`, `cell` and `Rules.v` · `directed`, `side_holds` | Multimaps and gaps. |
+| 4 | `Rules.v` · `judgment`, `rule_tm`, `rule`, `derivable` | The table expands some judgments into lists of premises. |
+| 5 | `Coherence.v` · `globular`, `planar`, `pasting` | Input word and total cell open. |
+| 6 | `FreeStructure/DirectedComplex.v` · `directed_complex`, `tensor_complex` and `FreeStructure/Nu.v` · `nu`, `nu_compose` | The pieces in `Coherence.v` still need a comparison with ν. |
+| 7 | `Coherence.v` · `value_of` | Interpretation in the free structure open. |
+| 8 | `Coherence.v` · `SC` | The connection to ν and decidability remain open. |
+| 9 | `Coherence.v` · `step`, `steps`, `ct` | Context contraction. |
+| 10 | `Coherence.v` · `coherent` and `Rules.v` · `rule_tm` | Coherence uses Def 8. |
+| 11 | `Rules.v` · `contracts_to` and `Places.v` · `natural` | Check the linked components of family cells at (mor), G.2.3. |
+| 12 | `Rules.v` · `rule_tm` (inv) and `Named.v` · `refl`, `arrow_of` | Review the formation premise for (eqv). |
+| 13 | `Syntax.v` · `sg` and `Places.v` · `first_or_last` | Translations of limit targets and tensor sources open. |
+| 14 | `Syntax.v` · `value`, `family` and `Rules.v` · `families_ok` | Cones, sources and forms of values need the comparisons in G.2.4–7. |
+| 15 | `Morphisms.v` · `source_map`, `comp_at` and `Structures.v` · `sg_ctx`, `mor_ctx`, `one_mor` | Structures and morphisms. |
+| 16 | `Rules.v` · `rule_tm`, `arr_part`, `res_part` | Formation and lifting. |
+| 17 | `Notions.v` · `grpd`, `trunc`, `pseudo` | Relative forms, signature entries, general mixes, gaps and labels open per G.2.8. |
+| 18 | `Limits.v` · `fib_ty` and `Notions.v` · `fib_map` | Fibration data and maps. |
+| 19 | `Core.v` · `core`, `Operations.v` · `full_entries`, `Img` and `Notions.v` · `free_groupoid_sg` | Fullness over ⋆ open. |
+| 20 | `Operations.v` · `kernel_symbol` and `Rules.v` · `symbol`, `definitions_ok` | Compare the binary product equation with the projections, G.2.10. |
+| 21 | `Named.v` · `idt`, `seqc`, `whisk`, `mv` and `Limits.v` · `pull` | Family pullback data, lift comparison and descent map open. |
+| 22 | `Notions.v` · `circle_sg`, `streams_sg`, `free_sg` | General shapes, limits, colimits and the full universe open. |
+| 23 | Open | Dual. |
+| 24 | Open | Mirror. |
+| 25 | Open | Free shapes. |
+
+## Theorems
+
+Run `make -j4 audit` from `rocq/`. An audited row gives a proof checked against a definition in `Statements.v` by `Audit.v`. The other rows track obligations for which the audit cannot yet certify completion.
+
+| Theorem | File and declaration or open obligation |
+| --- | --- |
+| 1 | Open · renaming and weakening |
+| 2 | Open · `Facts/Substitution.v` · `sub_ty_comp`, `sub_tm_comp`, `sub_args_comp` concern total assignments. |
+| 3 | Open · substitution preserves judgments |
+| 4 | Open · presupposition |
+| 5 | Audited · `Facts/UniqueTypes.v` · `unique_types` proves `Statements.Thm5` |
+| 6 | Open · rule typing at every signature |
+| 7 | Open · independence of contraction choices |
+| 8 | Open · freeness |
+| 9 | Open · term values |
+| 10 | Open · named cases and refusals |
+| 11 | Open · decidability of SC. `FreeStructure/Nu.v` · `filler_top_iff` is a boundary criterion. |
+| 12 | Open · checker correctness and totality. `Checker/Check.v` · `run` uses fuel. |
+| 13 | Open · unfolding |
+| 14 | Open · simultaneous coverage of 1–13 |
+| 15 | Open · duality |
+| 16 | Open · mirror |
+| S1–S13 | Open · all intermediate claims at every shape, Part C.5 |
+| S, S′, S″ | Open · soundness, consequences and adequacy. The model interface is also open. |
+| K, K′ | Open · canonicity and conservativity |
+| 17 | Open · calculus of ≡ |
+| 18 | Open · invertibility and pseudo cells |
+| 19 | Open · data are properties |
+| 20 | Open · contraction with later entries |
+| 21 | Open · uniqueness of universal structures |
+| 22 | Open · naturality and determination |
+| 23 | Open · shapes as inputs |
+| 24 | Open · cells into limits |
+| 25 | Open · fibrations |
+| 26 | Open · sources over a base |
+| 27 | Open · descent |
+| 28 | Open · core |
+| 29 | Open · full image |
+| 30 | Open · equivalences on cubes and cells |
+| 31 | Open · products of arbitrary finite arity |

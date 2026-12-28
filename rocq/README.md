@@ -2,6 +2,8 @@
 
 `Kernel/` is the kernel of [spec/kernel-summary.md](../spec/kernel-summary.md) §§1–10, called the sheet below, and the only kernel here. It was written from the sheet on 2026-12-28 and replaces three earlier ones. A comparison with the sheet, rule by rule, is in [rocq-kernel-against-sheet.md](../notes/rocq-kernel-against-sheet.md). What remains to be proved is listed in [complete-rocq-formalization.md](../notes/conjectures/outbox/complete-rocq-formalization.md).
 
+The [formalization index](Formalization.md) maps the numbered definitions and theorems to declarations and records open obligations.
+
 ## Build
 
 The project pins Rocq 9.3.1 and its standard library 9.2.0 in `cattexp.opam`. In a container without Rocq, `sh rocq/setup.sh` installs them, and `. rocq/env.sh` puts them on `PATH`.

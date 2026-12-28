@@ -12,8 +12,8 @@ Paths are relative to `Kernel/` unless a directory is shown.
 | 2 | `Syntax.v` · `sub`, `sub_ty`, `sub_ctx`, `sub_args`, `ids`, `compose_args` | Finite lists act by `at_`. An ambient suffix remains after a partial substitution. |
 | 3 | `Syntax.v` · `maps`, `cell` and `Rules.v` · `directed`, `side_holds` | Multimaps and gaps. |
 | 4 | `Rules.v` · `judgment`, `rule_tm`, `rule`, `derivable` | `j_sub` checks a context target and `j_args` handles a telescope. See `Facts/SubstitutionJudgment.v` · `substitution_telescope_iff` for the identity suffix. |
-| 5 | `Coherence.v` · `globular`, `planar`, `pasting` | Input word and total cell open. |
-| 6 | `FreeStructure/DirectedComplex.v` · `directed_complex`, `tensor_complex` and `FreeStructure/Nu.v` · `nu`, `nu_compose` | `FreeStructure/GlobeComplex.v` · `lambda_complex` constructs λΘ from `globular`. Comparing planar pieces with ν remains open. |
+| 5 | `Coherence.v` · `globular`, `planar`, `pasting` | `FreeStructure/PlanarPieces.v` · `input_word` orders inputs and vertices. Total cell open. |
+| 6 | `FreeStructure/DirectedComplex.v` · `directed_complex`, `tensor_complex` and `FreeStructure/Nu.v` · `nu`, `nu_compose` | `FreeStructure/GlobeComplex.v` · `lambda_complex` constructs λΘ from `globular`. `FreeStructure/PlanarPieces.v` · `connected_piece_cells` gives ν cells for a connected subtree. Comparison with SC remains open. |
 | 7 | `Coherence.v` · `value_of` | Interpretation in the free structure open. |
 | 8 | `Coherence.v` · `SC` | The connection to ν and decidability remain open. |
 | 9 | `Coherence.v` · `step`, `steps`, `ct` | Context contraction. |

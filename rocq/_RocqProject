@@ -30,6 +30,7 @@ FreeStructure/DerivedWithBase.v
 FreeStructure/DirectedComplex.v
 FreeStructure/GlobeComplex.v
 FreeStructure/Nu.v
+FreeStructure/PlanarPieces.v
 FreeStructure/Duality.v
 FreeStructure/GrayDual.v
 FreeStructure/GraySupport.v

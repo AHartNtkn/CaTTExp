@@ -396,7 +396,19 @@ impl Checker {
         let e7 = self.acc_mvmv(sf, z0, z1, y0, y1).map_err(|x| format!("[e7] {}", x))?;
         let ee = self.mf_chain(vec![e1, e2, e3, e4, e5, e6, e7])?;
         let t = self.infer(ee)?;
-        let out = format!("s1 {} s2 {} E {}", self.pp(s1).len(), self.pp(s2).len(), self.pp_ty(t).len());
+        // x1 ≡ mv(σ_f, Ka ; ap⁻¹, Kb ; aq⁻¹)
+        let _ = t;
+        let ei = self.acc_mvi(ee).map_err(|x| format!("[mvi] {}", x))?;
+        let (_, _, eir) = self.eq_ends(ei)?;
+        let Tm::Coh(_, eia) = self.st.tmd(eir).clone() else { return Err("internal: E′".into()) };
+        let (inner, q0, q1) = (eia[eia.len() - 1], eia[eia.len() - 5], eia[eia.len() - 2]);
+        let Tm::Coh(_, ina) = self.st.tmd(inner).clone() else { return Err("internal: E′".into()) };
+        let (ka0, kb0) = (ina[ina.len() - 5], ina[ina.len() - 2]);
+        let mm = self.acc_mvmv(sgm.cell, ka0, kb0, q0, q1)?;
+        let ef = self.mf_etr(ei, mm)?;
+        let sqe = self.abc_sqe(&ws, icar, ef, ups[0], ups[1], ups[2]).map_err(|x| format!("[SQE] {}", x))?;
+        let t = self.infer(sqe)?;
+        let out = format!("s1 {} s2 {} SQE {}", self.pp(s1).len(), self.pp(s2).len(), self.pp_ty(t).len());
         Ok(out)
     }
 }
@@ -553,5 +565,92 @@ impl Checker {
         let (mt, f, g) = self.cell_of(x)?;
         let (_, t, b) = self.arr_parts(mt, "UL")?;
         self.coh_at(h, vec![t, b, f, g, x])
+    }
+}
+
+impl Checker {
+    /// SQE's context: y : s2 → t2, ka : s2 ≡ s, kb : t2 ≡ t, x : s → t and
+    /// E : x ≡ mv(y, ka, kb) in the last gap of (W⃗, J ▸ C), e : p₀ → p₁ in J;
+    /// returns W⃗ and [J, C, s2, t2, y, s, ka, t, kb, x, E, p₀, p₁, e]
+    fn abc_sqe_ctx(&mut self, gn: &mut crate::grpd::Gen, n: usize) -> R<(Vec<TmId>, Vec<TmId>)> {
+        let (ws, j, c, _, mj) = self.gmaps_j(gn, n);
+        let s2 = gn.v(self, "s2", mj);
+        let t2 = gn.v(self, "t2", mj);
+        let yt = self.st.arr(mj, s2, t2);
+        let y = gn.v(self, "y", yt);
+        let s = gn.v(self, "s", mj);
+        let t = self.st.ty(Ty::Eqv(mj, s2, s));
+        let ka = gn.v(self, "ka", t);
+        let tt = gn.v(self, "t", mj);
+        let t = self.st.ty(Ty::Eqv(mj, t2, tt));
+        let kb = gn.v(self, "kb", t);
+        let xt = self.st.arr(mj, s, tt);
+        let x = gn.v(self, "x", xt);
+        let my = self.mv(y, ka, kb)?;
+        let et = self.eqv_of(x, my)?;
+        let e = gn.v(self, "E", et);
+        let (p0, p1, pe) = self.points(gn, j, "p");
+        Ok((ws, vec![j, c, s2, t2, y, s, ka, tt, kb, x, e, p0, p1, pe]))
+    }
+
+    /// KS (src) : mv(y[p₀] ; t2[e], ka[p₀], kb[p₁]) ≡ x[p₀] ; t[e], or
+    /// KT : mv(s2[e] ; y[p₁], …) ≡ s[e] ; x[p₁]
+    fn abc_sqe_k(&mut self, ws: &[TmId], v: &[TmId], src: bool) -> R<TmId> {
+        let n = ws.len();
+        let h = self.mf_head(&format!("abc_sqe_k{}{}", n, if src { "s" } else { "t" }), &mut |ck, gn| {
+            let (ws, v) = ck.abc_sqe_ctx(gn, n)?;
+            let (l, r) = ck.abc_sqe_k_sides(&ws, &v, src)?;
+            ck.eqv_of(l, r)
+        })?;
+        let mut a = ws.to_vec();
+        a.extend_from_slice(v);
+        self.coh_at(h, a)
+    }
+
+    fn abc_sqe_k_sides(&mut self, ws: &[TmId], v: &[TmId], src: bool) -> R<(TmId, TmId)> {
+        let (s2, t2, y, s, ka, t, kb, x, p0, p1, pe) = (v[2], v[3], v[4], v[5], v[6], v[7], v[8], v[9], v[11], v[12], v[13]);
+        let kf = self.ept_at(ka, p0)?;
+        let kg = self.ept_at(kb, p1)?;
+        let (l0, r) = if src {
+            let a = self.plug(y, ws, &[p0])?;
+            let b = self.plug(t2, ws, &[pe])?;
+            let c = self.plug(x, ws, &[p0])?;
+            let d = self.plug(t, ws, &[pe])?;
+            (self.vc(a, b)?, self.vc(c, d)?)
+        } else {
+            let a = self.plug(s2, ws, &[pe])?;
+            let b = self.plug(y, ws, &[p1])?;
+            let c = self.plug(s, ws, &[pe])?;
+            let d = self.plug(x, ws, &[p1])?;
+            (self.vc(a, b)?, self.vc(c, d)?)
+        };
+        let l = self.mv(l0, kf, kg)?;
+        Ok((l, r))
+    }
+
+    /// SQE : sqa(x, e) ≡ mv2(ka[p₀], kb[p₁], KS, KT; sqa(y, e)) from E : x ≡ mv(y, ka, kb)
+    pub(crate) fn abc_sqe(&mut self, ws: &[TmId], j: TmId, ee: TmId, p0: TmId, p1: TmId, pe: TmId) -> R<TmId> {
+        let n = ws.len();
+        let h = self.mf_head(&format!("abc_sqe{}", n), &mut |ck, gn| {
+            let (ws, v) = ck.abc_sqe_ctx(gn, n)?;
+            let (j, c, s2, t2, y, s, ka, t, kb, x, p0, p1, pe) = (v[0], v[1], v[2], v[3], v[4], v[5], v[6], v[7], v[8], v[9], v[11], v[12], v[13]);
+            let l = ck.sqa_at(&ws, j, c, s, t, x, p0, p1, pe)?;
+            let r0 = ck.sqa_at(&ws, j, c, s2, t2, y, p0, p1, pe)?;
+            let kf = ck.ept_at(ka, p0)?;
+            let kg = ck.ept_at(kb, p1)?;
+            let ks = ck.abc_sqe_k(&ws, &v, true)?;
+            let kt = ck.abc_sqe_k(&ws, &v, false)?;
+            let r = ck.mv2_at(kf, kg, ks, kt, r0)?;
+            ck.eqv_of(l, r)
+        })?;
+        let (_, x, my) = self.eq_ends(ee)?;
+        let Tm::Coh(_, ma) = self.st.tmd(my).clone() else { return Err("SQE: E's right end is mv(y, ka, kb)".into()) };
+        let (y, ka, kb) = (ma[ma.len() - 1], ma[ma.len() - 5], ma[ma.len() - 2]);
+        let (mj, s2, s) = self.eq_ends(ka)?;
+        let (_, t2, t) = self.eq_ends(kb)?;
+        let (_, c) = self.io(mj)?;
+        let mut a = ws.to_vec();
+        a.extend([j, c, s2, t2, y, s, ka, t, kb, x, ee, p0, p1, pe]);
+        self.coh_at(h, a)
     }
 }

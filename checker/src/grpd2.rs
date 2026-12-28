@@ -288,7 +288,7 @@ impl Checker {
     }
 
     /// over (W⃗, J ▸ C): objects, J, C and the map type
-    fn gmaps_j(&mut self, g: &mut Gen, n: usize) -> (Vec<TmId>, TmId, TmId, TyId, TyId) {
+    pub(crate) fn gmaps_j(&mut self, g: &mut Gen, n: usize) -> (Vec<TmId>, TmId, TmId, TyId, TyId) {
         let ws = self.objs_n(g, n, "W");
         let star = self.st.star;
         let j = g.v(self, "J", star);
@@ -473,7 +473,7 @@ impl Checker {
         self.gen_head(&g, ty, "S12")
     }
 
-    fn ept_at(&mut self, r: TmId, p: TmId) -> R<TmId> {
+    pub(crate) fn ept_at(&mut self, r: TmId, p: TmId) -> R<TmId> {
         let (mj, a, b) = self.eq_ends(r)?;
         let (ins, c) = self.io(mj)?;
         let n = ins.len() - 1;

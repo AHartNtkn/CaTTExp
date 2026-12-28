@@ -1,91 +1,118 @@
-# Three simplifications: a coherence that names its cell, one contraction rule, two products
+# Three simplifications: one cell, one coherence; one contraction rule; two products
 
-*2026-12-28, "Consider three simplifications to the checker's rules". Anthony passed on an outside report on the sheet at commit 0fd2f0d with three proposals. This note tests each one. Argument level, **unread**. Nothing here is on the sheet: an independent attack comes first (§5).*
+*2026-12-28, "Consider three simplifications to the checker's rules". Anthony passed on an outside report on the sheet at commit 0fd2f0d with three proposals. This note tests each one. Argument level. The first version was checked by "Check kernel derivations and decidability" (`reviews/three-simplifications-check-2026-12-28.md`): no counterexample, and a better form of proposal 1, which is now §1. Its points W-1 to W-6 are worked in. The same thread then read §§1 to 4 in their present form, and they hold. **§5 is unread.** Nothing here is on the sheet yet.*
 
 ## 0. Answer
 
 | Proposal | Is it right? | Is the sheet better with it? | Is the checker simpler? |
 |---|---|---|---|
-| **1.** A coherence carries a chain w | **Yes**, for contexts with one input (§1.2, §1.3). It accepts nothing false and inhabits no new type. w must be displayed, since it is not determined by the type (§1.1) | **Yes.** The two cases, the variable condition and τ_Δ become one sentence: *w is a cell of 𝔉(Δ) from ⟦t⟧ to ⟦u⟧*. Completeness becomes true by definition | Yes. About 175 of the 478 lines of `gray.rs` give way to about 50 |
+| **1.** A coherence carries a chain w | Yes, but a better rule does without w: **a type has a coherence if the free structure has exactly one cell of it** (§1). Nothing false gets in, and no new type is inhabited, also with cells of type ≡ and several inputs (§§1.3, 1.4) | **Yes, in that form.** One sentence replaces two cases and the variable condition. A coherence is still determined by its type | Mostly. The closures under faces go. A search comes in for types that are refused today (§1.5) |
 | **2.** One induction rule | **Yes, in a form that the report does not have** (§2.2): keep (coh) over a whole contractible context, and let (con) replace the general form of (coh′), (nat) and (unit) | **Yes, in that form.** The earlier refusal compared it with the wrong thing (§2.1). As the report states it, no: everyday coherences become nested inductions | Yes: one rule and one β in place of three of each, and no set C |
 | **3.** (prod) at no factors and at two | **Yes**, already proved and read | **Yes**, slightly. The sheet kept all n only "because it is one statement" | Yes: two fixed declarations. No list of cuts |
 
-## 1. A coherence that names its cell
+## 1. A coherence for every type with exactly one cell
 
 ### 1.0 The rule
 
-Let Δ be a pasting context and t, u parallel operation-free terms over it, with values in a hom ν(K) of 𝔉(Δ). Write ⟦t⟧ₙ for the top chain of ⟦t⟧.
+Let Δ be a pasting context and t, u parallel operation-free terms over it. **SC** is replaced by one sentence.
 ```
-Δ ⊢ps     Δ ⊢ t →_A u     Δ, t →_A u operation-free     w : ⟦t⟧ → ⟦u⟧ a cell of 𝔉(Δ)     Γ ⊢ σ : Δ
-───────────────────────────────────────────────────────────────────────────────────────────────────────── (coh_w)
-                      Γ ⊢ coh_{Δ, t →_A u, w}[σ] : (t →_A u)[σ]                         ⟦coh_{Δ,A,w}[σ]⟧ = 𝔉(σ)(w)
+(coh!)     SC(Δ, t →_A u)    :⟺    𝔉(Δ) has exactly one cell from ⟦t⟧ to ⟦u⟧        and the value of coh_{Δ, t →_A u} is this cell
+           SC(Δ, t ≡_A u)    :⟺    ⟦t⟧ = ⟦u⟧
 ```
-w is given by a finite set of generators of dimension n + 1 with ∂w = ⟦u⟧ₙ − ⟦t⟧ₙ. The empty set is the identity, and it needs ⟦t⟧ₙ = ⟦u⟧ₙ. For t ≡ u, w has to be empty. If t and u are objects, w is one generator of dimension 0 in the hom from t to u, that is a path of arrows.
+The rest of (coh) stays, and so does its term coh_{Δ,A}[σ]. In words: *a type over a diagram has a coherence when the free structure on the diagram has exactly one cell of that type.* This is the principle behind CaTT's rule. The spaces of cells of 𝔉(Δ) are discrete, so "contractible" means "exactly one".
 
-*Why the boundary equation is enough.* A cell of ν(K) is a table of positive chains x₀^±, …, xₙ₊₁ with ∂xᵢ₊₁^± = xᵢ⁺ − xᵢ⁻. The lower rows of ⟦t⟧ and ⟦u⟧ agree because t and u have literally the same type. So the only thing left to give is the last row.
+*The cell as a set.* ⟦t⟧ and ⟦u⟧ agree below their top dimension n, because t and u have literally the same type. So a cell between them is only its top chain w, a set of generators of dimension n + 1 with ∂w = ⟦u⟧ₙ − ⟦t⟧ₙ. It is called a **witness** below. It is a set because coefficients in a cell of a loop-free unital basis are 0 or 1 (Steiner 2004; the probe allowed 2 and found none). If t and u are objects, w is one generator of dimension 0, a path of arrows.
 
-*Why a set and not a chain with coefficients.* Coefficients of a cell of a strong Steiner complex are 0 or 1 (known for supports, `lax-sc-completeness.md` (B); every witness in the probe of §1.5, which allowed 2, has them). So "nonnegative" needs no check: a set cannot be negative.
+**Where it comes from.** The report asked for w to be displayed in the term. The first version of this note agreed. The check (`reviews/three-simplifications-check-2026-12-28.md` W-3) proposed (coh!) instead, and it is better:
+- *Displayed w:* completeness is true by definition. But every coherence term gets a new part, and a coherence is no longer determined by its type.
+- *(coh!):* no new part, and Δ and A determine the coherence, as in CaTT. Where a type has two cells, one writes a composite, as today.
 
-Today's rule is the case w = τ_Δ, and the case w = ∅ with every variable used.
+Both drop today's two cases and the variable condition. By standard 14 the version without a new datum wins. That the checker is saved a search is a fact about the checker.
 
-### 1.1 w cannot be left out, and the kernel cannot compute it
+### 1.1 Both of today's cases are instances
 
-**It is not unique.**
-- *In plain CaTT.* Over the 2-disk (x, y, f, g : x → y, α : f → g), the type x → y has w = f and w = g.
-- *Between cells.* Over three composable 2-cells α, β, γ, 𝔉 is the cube ⟦D¹⟧ ⊗ ⟦D¹⟧ ⊗ ⟦D¹⟧. From "first path" to "last path" there are two cells, the front three faces and the back three faces. They are different: the inside of the cube is a directed cell from one to the other.
+- *Coherence case.* ⟦t⟧ = ⟦u⟧, so w = ∅ is a witness. Another one would be a nonempty w′ with ∂w′ = 0, and a loop-free basis has none.
+- *Operation case.* τ_Δ is a witness, of the top dimension of its hom. So any witness w consists of top generators, and τ_Δ contains them all. Then τ_Δ ∖ w has boundary 0, so it is empty.
 
-So a rule that says "accepted if some w exists" would give one term two meanings. The alternative *the kernel computes w* fails at these types, unless it refuses them, and then it needs a condition that says when w is unique. Today's condition is one such: w has to use every generator.
+*What is accepted beyond today:* coherences that do not use every variable, and types whose only cell is not total.
 
-*What this changes.* In CaTT a coherence is determined by Δ and A. Here it is determined by Δ, A and w. It differs from CaTT only where the free model really has two cells of one type.
+*What is refused because there are two cells.* Over the 2-disk (x, y, f, g, α : f → g) the type x → y has the cells f and g. Over α and β composable across an object, f ; g → f′ ; g′ has two, the two orders of composing. Over three composable 2-cells there are two cells from the first path around the cube to the last one, the front three faces and the back three.
 
 ### 1.2 It accepts nothing false
 
-- *In the strict model* there is nothing to prove: w is a cell of 𝔉(Δ) from ⟦t⟧ to ⟦u⟧.
-- *In 𝒦.* The free oriented (∞,ω)-category on a pasting context is 𝔉(Δ), with discrete spaces of cells (`lax-sc-completeness.md` §1). So each w names one cell there, up to a contractible choice, and σ carries it to 𝒦. This is the argument for today's rule (`pseudo-vs-gray.md`, Theorem 2). It never used that w is total.
-- *Direction.* The reverse interchanger would need w = −(α ⊗ β), which is not a set of generators. The type f ; g → f′ ; g′, refused today, is accepted with two witnesses, the two orders of composing α and β. So there is still no composite that leaves the order open.
-- *Loops.* A nonempty w with ∂w = 0 would be a cell t → t that is not the identity. There is none, since the complexes are loop-free.
-- *Unused variables.* CaTT's variable condition does two jobs. It fixes the direction and excludes types without a cell. Here w does both. A coherence that does not use an entry of Δ is the one over the smaller context, applied to a part of σ.
+- *In the strict model* the coherence is the cell w.
+- *In 𝒦.* The free oriented (∞,ω)-category on a pasting context is 𝔉(Δ), with discrete spaces of cells (`lax-sc-completeness.md` §1). So w names one cell there, up to a contractible choice, and σ carries it to 𝒦. This is the argument for today's rule (`pseudo-vs-gray.md`, Theorem 2), and it never used that w is total.
+- *Direction.* The reverse interchanger would need w = −(α ⊗ β), which is not a set of generators.
+- *Unused variables.* CaTT's condition on variables fixes the direction and excludes types without a cell. The cell does both.
 
 ### 1.3 It inhabits no new type
 
-> **Proposition 1.** For contexts Δ with one input there is a translation t ↦ t\* from terms with (coh_w) to terms of today's rule. It keeps values, commutes with substitution, and is the identity on today's terms.
+Today's system is called T here, and **operation-free** terms are those built from variables and coherences.
 
-*Proof.* Recursion on the head. For (Δ, s → t, w) the terms s\* and t\* are parallel, and w is a cell from ⟦s\*⟧ = ⟦s⟧ to ⟦t\*⟧ = ⟦t⟧. Theorem 1 of `lax-sc-completeness.md` (fullness, read) gives a term v : s\* → t\* over Δ of today's system with ⟦v⟧ = w. If today's rule accepts the head, take v to be the head itself. Put (coh_{Δ,A,w}[σ])\* := v[σ\*]. A head is closed, so this commutes with substitution, and literal equalities of types are kept. For s ≡ t take the coherence over the variables that s\* uses; these are those that t\* uses, by Lemma 4.2 there. ∎
+> **Lemma 1 (sub-contexts).** Let Θ ⊢ct Θ₀ by κ, and let S be a sub-context of Θ₀ that is a pasting context. Let Θ_S be the entries v of Θ for which κ(v) and its type mention only variables of S. Then Θ_S is a sub-context of Θ, and Θ_S ⊢ct S by the restriction of κ. If t is a term over Θ and κ(t) mentions only S, then t mentions only Θ_S.
 
-*Consequences.* Today's terms are literally among the new ones, and every type that the new rule inhabits is, after \*, inhabited today. So the system is consistent if today's is.
+*Proof.* If z occurs in a term t, then κ(z) occurs in κ(t). This gives the last sentence, and with t the type of an entry it gives that Θ_S is a context. Now run the contraction of Θ and leave out the steps y ← c with c not in Θ_S. Let s be a state of the full run.
+- *States stay inside.* If v is in Θ_S and z occurs in s(v), then κ(z) occurs in κ(s(v)) = κ(v), so z is in Θ_S.
+- *A step inside Θ_S* removes y in favour of u, and both are ends of c in the state. They mention only Θ_S by the first point, so the step can be made there.
+- *A step outside.* If c is not in Θ_S, then y is not either: κ(c) = refl_{κ(y)} and κ(y) mention the same variables. So replacing y does not change s(v) for v in Θ_S.
 
-**Contexts with cells of type ≡.** w lives over the contracted context Δ₀ (sheet §4). Δ₀ and κ depend on Δ only, and the theorem that finds them does not look at the side condition (`contraction-without-display.md` §§2, 3). *Sketch, to be attacked:* for the translation one needs v over Δ and not over Δ₀. Take v₀ over Δ₀, substitute the variables that are left, and correct the boundary by coherences over Δ whose sides have equal value, one dimension after the other (KC, `lax-sc-completeness.md` §3.1, over ⊢ct in place of ⊢ps).
+At the end every entry of type ≡ has become a refl, and the variables left are those of S. The result of a contraction does not depend on the steps (`contraction-without-display.md` §§2, 3). ∎
 
-**Completeness is now immediate.** For a cell c : ⟦t⟧ → ⟦u⟧ of 𝔉(Δ) the term is coh_{Δ, t → u, c}. Today this is Theorem 1, with projections, sub-contexts and KC behind it. That is the main reason to prefer the rule: it says what coherences are for, *every cell of the free structure has a name*, and today's text says it by two special cases that turn out to be enough.
+> **Lemma 2 (variables are the support).** Lemma 4.2 of `lax-sc-completeness.md` holds for operation-free terms of T over a pasting context that contain coherences over contexts Ψ ⊢ct Ψ₀.
 
-### 1.4 The rest of the sheet
+*Proof.* Its induction needs one more case, coh_{Ψ,A}[τ] with Ψ ⊢ct Ψ₀. The value is that over Ψ₀, whose variables all occur in it. A contracted pair (y, c : u ≡ y) goes to τ(y) and τ(c) : τ(u) ≡ τ(y). It is enough that these mention only what the support of ⟦τ(u)⟧ contains. For τ(y) this is the induction hypothesis, since ⟦τ(y)⟧ = ⟦τ(u)⟧. The term τ(c) is itself a coherence coh_{Φ, a ≡ b}[ρ] of the coherence case, because the pasting context around it has no entry of type ≡, so no variable has such a type. So its ends use every variable of Φ₀. The value of a uses all of Φ₀, so by the same argument for Φ, all of ρ is in the support of ⟦a[ρ]⟧ = ⟦τ(u)⟧. ∎
 
-- **Gaps and planar trees (§5).** For a type in gap g, w may use only generators whose entries of positive dimension belong to vertices with their shape in gap g. At the other vertices the entry is a 0-cell. Without this clause a product of a cell in one gap and a cell in another would be a generator, and such a pair has no composite. ∂ stays inside this part, so the equation makes sense there. For maps, (X⃗ ▸ Z), w is the subtree with these inputs and this output, with a 0-cell at each vertex. *Not covered by Proposition 1:* its use of Theorem 1 and Lemma 4.2 is for one input. Currying (`one-pasting-rule.md` §3) should carry it over.
-- **(arrow) (§6).** "c[i] : ∂ᵢ(…) is an operation, which SC checks" becomes "c[i] is the coherence with w = {c ⊗ i}". This needs no total cell, so the special treatment that the report expects is one phrase.
-- **(OP-inv) (§11)** becomes: coh_w is invertible if every generator in w is sent to an invertible cell. It then covers all coherences and not only the total ones.
-- **Decidability.** Substitution of chains, one boundary, one comparison. No closure under faces is computed.
+> **Proposition 1.** Over a context Θ ⊢ct Θ₀, every type of operation-free terms of T that (coh!) accepts is inhabited by an operation-free term of T with the same value. So there is a translation t ↦ t\* from the new system to T that keeps values, commutes with substitution, and is the identity on terms of T.
 
-### 1.5 Tests
+*Proof.*
+1. *EL over Θ.* Let t, u be parallel with ⟦t⟧ = ⟦u⟧. By Lemma 2, κ(t) and κ(u), with their types, use the same variables, and these form a pasting context S. By Lemma 1 both live over Θ_S ⊢ct S. There today's coherence case accepts t → u, u → t and t ≡ u. Two objects with the same value are the case where S is a point.
+2. *KC over Θ.* A term s : B can be moved to any type B′ with the same value, and keeps its value. This is Theorem B of `surface-conservativity.md` §3.2, with "equal values over Θ₀" for ≈. It is stated for any context, and it needs EL and whiskering by coherences over linear trees. At level 0 the whiskering is by arrows such as \|c\|.
+3. *A substitution Θ ⊢ ε : Θ₀ with ⟦ε(x)⟧ = x.* Go through the entries x : D of Θ₀. The variable x has over Θ a type with the same value as D[ε]. Move it there by step 2, and call the result ε(x). For example g : y → z becomes \|c\| ; g if c : x ≡ y is contracted.
+4. *The term.* Let w be the cell of t → u. By Lemma S of `lax-sc-completeness.md` some operation-free s over Θ₀ has the value w. Then s[ε] has the value w too, and step 2 moves it to t → u.
+5. *The translation* is by recursion on the head: coh_{Θ,A}[σ] goes to v[σ\*] for the term v of step 4 at A\*, or to the head itself if T accepts it. Heads are closed, so this commutes with substitution, and literal equalities of types are kept. ∎
 
-- **Is every w a composite of generators?** `tools/gray/chain_witness.py` builds 12 homs of 𝔉 up to dimension 4: disks, composable and whiskered cells, and tensors of two and three of them, the cube included. It finds all cells by the rule, with coefficients up to 2, and all composites of generators. The two sets are equal in all 12. No coefficient is 2, no nonempty w is closed, and the counts of §1.1 come out (the cube has one pair of parallel 1-cells with two witnesses, and its two end points have six).
-- **Does it agree with today's checker?** `tools/gray/chain_side.patch` runs both conditions on every coherence that the vignettes ask about, 3,743 questions.
+*Used from elsewhere:* Lemma S and Lemma 4.2 (read), Theorem B (proved on paper and in Agda over an interface for whiskering).
 
-| Today | Number | With a witness |
-|---|---|---|
-| accepted as a coherence | 2,519 | all, w = ∅ |
-| accepted as an operation | 1,096 | all, w = the total chain |
-| refused | 10 | accepted with w = ∅: a variable is unused |
-| refused | 21 | accepted with another w; for 3 of them there are two choices |
-| refused | 92 | refused, by a search through all sets of generators |
-| refused, a type of maps between objects | 5 | not searched |
+**t ≡ t\* is one coherence** of the new system when the types agree, since the values are equal. Otherwise it is one after a move of the ends.
 
-- **Size of w.** In these files w has at most 3 generators. In general it can be large: with n homs that each have two composable 2-cells, the total chain has 2ⁿ generators and Δ has O(n) entries. For a fixed number n of homs it is polynomial, at most |Δ|ⁿ. Today's checker computes the same set, so time is no worse, but a term now stores it. A checker can share it, since it belongs to the head and substitution does not touch it.
+### 1.4 Several inputs
+
+**The gap clause.** Let T be a planar tree and g a gap. Fix a 0-cell of Θ_v at each vertex v whose shape does not stand in gap g. The generators with these entries there, and any entry at the other vertices, span a sub-complex that is closed under ∂, and it is ⊗ λΘ_v over the vertices v of gap g, in the order of the word. 𝔉(T)_g is the sum of these over all choices of the fixed 0-cells. A type in gap g is read there. Two parallel terms have the same fixed 0-cells, so "exactly one cell" is a question about one summand. For maps, a cell is a subtree with a 0-cell at each vertex, and the inputs and the output determine the subtree.
+
+> **Proposition 2.** Proposition 1 holds over planar trees.
+
+*Proof.* No currying is needed, since each step goes through in one summand K = ⊗ λΘ_v.
+- *Lemma S.* K is a tensor of the same complexes as before, so its cells are composites of atoms. An atom is a tuple (θ_v). Take the tree T with a disk of dimension dim θ_v for each Θ_v. Its total cell is accepted by today's operation case, and the substitution that sends each disk to θ_v gives the atom. Composites inside K are coherences over a tree with one vertex X⃗ → Z that carries a globular pasting context, in gap g. For maps, the tuple of 0-cells is the composite along the tree.
+- *Lemmas 1 and 2, EL.* The projections of K to its factors are the ones used before. The support is a subtree of T with a pasting sub-context at each vertex, so it is a planar tree. The coherence case over it accepts the type. The uniqueness of the contraction holds with any condition on Γ₀ (`contraction-without-display.md` §6).
+- *KC.* Whiskering at levels ≥ 1 is over a tree with one vertex. At level 0 the ends are objects. To move s from X to X′ along c : X ≡ X′, put \|c\| : X → X′ after s if X is the output. If X is an input, plug \|c⁻¹\| : X′ → X into it, where c⁻¹ is the coherence X′ ≡ X over (X, X′, c). ∎
+
+### 1.5 Deciding it
+
+For a type t → u let d := ⟦u⟧ₙ − ⟦t⟧ₙ.
+1. If d = 0, accept: w = ∅ is the only witness.
+2. If the hom has no generator of dimension n + 2, there is at most one witness. *Reason:* two witnesses differ by a cycle, the complex has the homology of a point, so the cycle is the boundary of a chain of dimension n + 2, which is 0. So w is the solution of a linear system, if it has one. For a total type it is all the top generators.
+3. Otherwise search the sets w with ∂w = d. The search is finite. The elaborator may give w as a hint outside the term.
+
+**Measured** on the 3,743 questions that the vignettes ask (`tools/gray/chain_side.patch`):
+
+| Step | Questions | Accepted | Accepted today |
+|---|---|---|---|
+| 1, d = 0 | 2,529 | 2,529 | 2,519. In the other 10 a variable is unused |
+| 2, nothing above | 1,164 | 1,096 | 1,096 |
+| 3, search | 50 | 18. Of the rest, 29 have no witness and 3 have two | 0 |
+
+So the quick steps settle 98.7 %, and everything that is accepted today. The patch computes these numbers beside today's test and does not implement the rule.
+
+**A faster step 3, not proved.** If a generator g of dimension n + 2 has its source or its target inside w, then exchanging the two gives a second witness. Is the converse true, that w is alone if no such g exists? It holds for all witnesses in 14 homs, cubes and tensors with disks and whiskers up to dimension 4 (`tools/gray/unique_witness.py`; in the 4-cube only for paths). With it, step 3 would need no search once w is known. The rule does not depend on it.
+
+*Tests of the rest.* `tools/gray/chain_witness.py`: in 12 homs up to dimension 4 the sets w with the right boundary are exactly the composites of generators. `unique_witness.py`, second part: Lemma 1 on 60,000 random contexts that contract, 38,222 of them with a proper sub-context, with composite ends and nested cells. No failure.
 
 ### 1.6 What it costs
 
-- A term displays one more thing, and a user who writes a type with two witnesses has to choose. The elaborator can try ∅ and the total chain first, which is today's behaviour.
-- Theorem R and canonicity have rows for the coherence rule that speak of the total cell or of equal values. They have to be read again for a general w. Proposition 1 does not give canonicity by itself, because one also needs t ≡ t\*.
-- In Rocq the side condition is a parameter of the table, but the index of a coherence gets the entry w, and "Δ and A determine the index" becomes "Δ, A and w".
+- The decision needs the search of step 3 for types that are refused today. Its complexity is not known.
+- Theorem R and canonicity have rows for the coherence rule that speak of the total cell or of equal values. For them a coherence can be replaced by its translation, a composite of coherences of today's rule, by the cell t ≡ t\*. The rows are in §5.
+- (OP-inv) of sheet §11 extends in the same way: a coherence is invertible if every generator in its cell is sent to an invertible cell.
+- The total cell stays on the sheet, for (arrow), (tensor) and pseudo cells. Only its part in SC goes.
 
 ## 2. One contraction rule
 
@@ -121,7 +148,8 @@ Also, "path induction would be primitive; now it is derived" is weaker than it s
 - The general (coh′) is an iterated (con) that starts from coh_{Θ,A₀}[ρ], and (coh-β) is the composite of the (con-β) (§1 of that review, read).
 - (con) at (≡) follows from today's (coh′) and (coh-β) (§2 of that review, read).
 - **The open point K-1 of the review does not arise.** It is about a (coh) whose type may contain con(p). Here the type of a (coh) contains variables and coherences only, as today. K-1 itself names this as the exact alternative.
-- *Later entries.* The old rule had entries Φ after E. They are left out here. A cell of Φ is moved by the maps and cells that (con) gives over E alone, as in step 2 of §4 of the old note. **This direction is new and unread.**
+- *Later entries.* The old rule had entries Φ after E. They are left out here, and nothing is lost (check, W-5). Step 2 of §4 of the old note moves Φ back to δ, works over a **variable** z₀ : Φ[δ], and puts the moved entries for z₀ only at the very end. So E is always last when (con) is used.
+- *Why (con) should be a rule.* Its first case is the sheet's own derived (ind). The set C, ρ and the comparison with a pattern are there only so that (ind) can be derived (check, W-6).
 
 The two false closures of `one-contraction-rule.md` §3 are excluded: E is one step, and nothing stands after it.
 
@@ -139,21 +167,91 @@ The report also wants coherences over several cells to be sequences of induction
 - *Nothing uses a longer list as a primitive.* A search of `notes/` and `spec/` finds P(A₁, …, Aₙ) only in the statement of the rule and in proofs that cover it. No program or Rocq table has it yet beyond no factors, so nothing has to be rewritten.
 - *Why the sheet still has every n:* "because it is one statement". The audit asked for the change, and `reviews/kernel-summary-whole-reading-2026-12-23.md` R-2 left the choice open. By standard 14 a rule should not contain instances that are derived. The two lines are also shorter: the cuts, the order in which the cases are read, and two sentences on which n are assumed all go.
 
-## 4. Together
+## 4. Together, and the text for the sheet
 
-Proposals 1 and 2 meet in one place, (coh), and do not disturb each other: over Θ ⊢ct Θ₀ the coherence carries a cell w of 𝔉(Θ₀). The assumptions about cells would then read:
-1. *every cell of a free diagram has a name* (coh);
-2. *to give a cell over something contractible, give it at the point* (con), and there it is what was given (con-β);
-3. (eqv).
+(coh) over ⊢ct with (coh!) as its condition, and (con), do not disturb each other. Counted as the sheet counts, ten assumptions become nine: (coh-β), (nat) and (nat-β) go, and (con) and (con-β) come. Also (unit) and (unit-β) leave the assumptions about first and last structures.
 
-Counted as the sheet counts, ten assumptions become nine: (coh-β), (nat) and (nat-β) go, and (con) and (con-β) come. Also (unit) and (unit-β) leave the assumptions about first and last structures. The replacement text for the sheet is not drafted yet, so its length is not measured.
+**§2, in place of the two cases of SC and of τ_Δ in the decision device:**
 
-## 5. What has to be attacked before anything goes on the sheet
+> **SC**(Δ, t →_A u) holds if 𝔉(Δ) has exactly one cell from ⟦t⟧ to ⟦u⟧, and SC(Δ, t ≡_A u) if ⟦t⟧ = ⟦u⟧. This cell is the value of the coherence. A cell from ⟦t⟧ to ⟦u⟧ is a set of generators of the next dimension whose boundary is ⟦u⟧ − ⟦t⟧ in the top dimension. For example, there is exactly one if ⟦t⟧ = ⟦u⟧, and exactly one from the source to the target of the total cell τ_Δ. *In words:* a type has a coherence if the free structure has one cell of it.
 
-1. Proposition 1, and above all its extension to contexts with cells of type ≡ and to planar trees (§§1.3, 1.4).
-2. The gap clause of §1.4.
-3. Canonicity and Theorem R for a general w (§1.6).
-4. (con) without later entries (§2.3).
-5. The mixed system as a whole: is there something that the general (coh′) gives and an iterated (con) does not?
+**§4, in place of the paragraphs "Contraction", "Pattern", (coh′), (coh-β) and their bullet:**
 
-The owner is on ledger row S149.
+> **Θ ⊢ct Θ₀**, by κ : Θ₀ → Θ. For an entry c : u ≡_B y or c : y ≡_B u, with y a variable that u does not mention, remove y and c, and put u for y and refl_u for c. If both ends are variables, the one declared later is removed. Do this with a cell of the highest dimension that is left, until no entry of type ≡ is left. If this ends in a pasting context Θ₀, in some order, then Θ ⊢ct Θ₀. The choices do not change Θ₀ or κ.
+> ```
+> (coh)     Θ ⊢ct Θ₀ by κ,   Θ and A operation-free,   A a type of cells,   SC(Θ₀, A[κ]),   Γ ⊢ σ : Θ     ⟹   coh_{Θ,A}[σ] : A[σ]
+> (con)     Γ ⊢ E ▷ δ,   C a type of cells over Γ, E,   p : C[δ],   e : E                                  ⟹   con_{E,C}(p)[e] : C[e]
+> (con-β)   the same C and p                                                                              ⟹   con_{E,C}(p)[δ] ≡ p
+>
+> Γ ⊢ E ▷ δ:    (y : B, c : u ≡ y)  or  (y : B, c : y ≡ u)   ▷   (u, refl_u)          and the cases (lift) and (mor) of §6
+> ```
+> (con) says: *to give a cell over something contractible, give it at the point.*
+
+**§6, in place of (unit), (unit-β), (nat), (nat-β):**
+
+> ```
+> (lift)    (h : υ → τ) if Δ is first,   (h : τ → υ) if Δ is last      ▷   [τ]           τ : Δ[B] over Γ
+> (mor)     (B : ⋆ for each carrier,  τ : Δ[B],  h : σ → τ)            ▷   (A, σ, 1_σ)    σ : Δ[A] over Γ.  Condition on C: its sources are over Γ and its target is covariant in B
+> ```
+> con at (lift) is written p⦃h⦄, and at (mor) p⟨h⟩.
+
+The paragraphs of §6 that explain the two rules, the condition on C and the cases for (arrow) and residuals stay, with (con) for the names.
+
+**Length.** The texts that go have 660 words and the new ones 382, symbols counted as words.
+
+**Places on the sheet that name the term of (coh′)**, reread for the check's W-6:
+- *§4, last bullets: (coh′) may stand in a signature and mention a sort, and (nat) carries it along a morphism.* With (con) it is one more former that binds E, like p⟨h⟩ now. Its naturality is (con) itself: at e = δ the type of the naturality cell is that of p, moved along (con-β).
+- *§6, types of morphisms:* they use p⟨h⟩ and (nat-β). Both keep their notation.
+- *§11, (ind) and comp:* these are now (con) and (con-β) at the first case, with later entries by §2.3.
+- *§1, the syntax; the list of assumptions; the table of what is implemented:* names only.
+- Nothing states a rule that depends on what C, ρ or A₀ were.
+
+## 5. Theorem R and canonicity
+
+*Added 2026-12-28, unread. Theorem R needs no new package, and Lemma P_𝒞 needs one new step.*
+
+**(con) at (lift) and (mor)** is (unit) and (nat), so the rows of `contraction-unit-metatheory.md` and `contraction-nat-metatheory.md` (both read) apply as they stand.
+
+**(con) at (≡).** The rows are those of the general (coh′), with the given p in place of the value of the pattern. By Proposition 3 of `canonicity-one-coherence-rule.md` the general (coh′) with (coh-β) is the plain form with ind and comp, and these two are (con) and (con-β) here.
+- *Soundness.* The space of pairs (y, c : u ≡ y) is a based path space, so it is contractible. A family over it has a section with the value p at (u, refl_u).
+- *Theorem R.* The package is P10 (`theorem-r-proof.md` §4.1, "the general form"), with one based path space in place of an iterated one. *Data:* u, p, (y, c) and the ends of C. *Solutions:* a path from (u, refl_u) to (y, c), and an element of C with an identification with the transport of p along it. This space is contractible at every shape. For (con-β), take the constant path and p.
+- *Canonicity.* Steps 1 to 3 of the row of (coh) in `canonicity-one-coherence-rule.md` §3. Step 2, "the pattern has a value", becomes "p has a value", which is the hypothesis of the induction. (con-β) is used where (coh-β) was.
+
+**(coh) with (coh!).**
+- *Theorem R.* The package is P1 with the complex of Δ (§4.1 there). It adds h to E_A ≃ Δ₀, with an identification with the cell that the side condition gives. The proof that E_A → R_A is a trivial cofibration uses that this is a cell of the free object on Δ₀. It does not use that the cell is total or that it uses every variable. (coh!) gives such a cell.
+- *Canonicity.* Step 4 of the row uses Lemma 4 there: t is joined to a term t̂ of the plain rule with the same value and support.
+  - The term t̂ is t\* of Proposition 1, with its ends moved along the joins of the boundary.
+  - The join t ≡ t̂ is one coherence, since the values are equal. The support is no longer needed for it. This is as well, because a term of the new system may mention variables that its value does not use.
+  - The value of t is then that of t̂, moved along the join.
+- *The algorithm* (`canonicity-algorithm.md` §2.3) evaluates a coherence as its total composite. For a coherence whose cell is not total, evaluate t\* and compose with the join.
+
+### 5.1 Lemma P_𝒞
+
+The lemma joins every term T of the fragment 𝒞 to a normal cell, by a square ⟦T⟧ that is defined by recursion on T (`syn-pair-algebraic-gluing.md` §§10.2, 10.13 and 10.14; for the present rules `canonicity-new-kernel-assembled.md` §§4 and 14). These are the clauses and arguments that mention a coherence.
+
+**(coh) with (coh!).** Let T = coh_{Δ,A}[σ] be a coherence that today's rule refuses, and let v : A\* be the term of Proposition 1, step 4. It is closed over Δ and built with today's rule only.
+- *Clause 2 (a coherence).* Add one step in front of it, of the kind of clause 4: e : T ≡ v[σ], where the ends of v are moved along the squares of the ends of A. This is one coherence, since the values are equal. Then ⟦T⟧ is e followed by the square of v in the environment ⟦σ⟧.
+- *Termination.* v is not a subterm of T, so this needs a word. v has no refused coherence in it, and the recursion for such terms is the present one, which is complete. So first define the square for terms of today's rule. Then define it for all terms by recursion on T, which calls the first one at v, and itself only at σ and at the ends of A.
+- *Boundary and substitution (L1).* The ends of e are chosen at the given squares of the ends, so ∂⟦T⟧ = ⟦∂T⟧ literally. v depends only on the head (Δ, A), which is closed, so the clause commutes with substitution literally.
+- *Clause 5 (a map applied to a coherence).* The order of evaluation normalizes arguments first. So a map meets v[σ] and not T, and its present clause applies.
+- *Critical pairs.* e fires only at the new heads, and no other clause fires there. The one overlap is a map applied to T, with e inside. Its filler is the action of the map on e, the first kind of the list. The run of the clash script stands, since the heads that it knows are unchanged.
+- *Clause 6 (a step cell as an atom of another term).* e has equal values at its ends, and ⟦T⟧ contains it by definition. This is case (i).
+- *Equal values are joined (NF-coh).* This is relative coherence (RC) over strong Steiner contexts. It is about normal cells, and N(T) = N(v[σ]) is a composite built with today's rule. So RC is used as it stands.
+
+**(con) at (≡).** Let T = con_{E,C}(p)[e] with e = (t, d) and d : u ≡ t.
+- *The square* is that of §4 there, in two pieces. The leg is a cell T ≡ p, moved along d at the ends. It is itself an instance of (con), with (con-β) as its value at the point. The second piece is ⟦p⟧. It was the square of the pattern, and that piece needed Θ, A₀ and ρ.
+- *Termination.* The calls are on p, on t, d and u, and on the ends of C. All are displayed. The leg is a step and is not evaluated.
+- *Boundary.* The leg is chosen relative to the legs of the ends of C. The type of p is C[u, refl_u] literally. This is what A[κ] = A₀[ρ] was used for.
+- *Substitution.* p lives over Γ and is not closed. So (con)[γ] is con(p[γ]), and ⟦p[γ]⟧ = ⟦p⟧(⟦γ⟧) is L1 at the subterm p. The same was needed for ρ.
+
+**(con) at (lift) and (mor)** has the clauses of (nat) and (unit) in §14 there, under new names.
+
+*Result:* one new step, e, and no new kind of filler. [argued, unread]
+
+## 6. What is left
+
+1. A reading of §5.
+2. Then the sheet, the checker (S94) and Rocq (S86).
+3. The converse of §1.5, for speed only.
+
+The owner of each is on ledger row S149.

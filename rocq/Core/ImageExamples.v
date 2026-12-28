@@ -19,8 +19,8 @@ Proof. vm_compute. reflexivity. Qed.
 Example img_rows : forallb (fun i => at_arity (n_st (mk_st s_gen true 3 i)) (sig (image_sig n_st n_cell))) [5] &&
   at_arity (n_st (mk_st s_lift true 3 3)) (sig (image_sig n_st n_cell)) = true.
 Proof. vm_compute. reflexivity. Qed.
-(* a typed instance of the lift: over a structure (Y, q, k, o_k, d_Y, o_dY, e_Y, o_eY) of the same
-   signature, which is image_sig itself read as a context, the lift is a map Img(g) → Y *)
+(* a typed instance of the lift: over a structure (X, p, j, o_j, d, o_d, e, o_e) of the same
+   signature, which is image_sig itself read as a context, the lift is a map Img(g) → X *)
 Definition img_lift_typed_ctx : Ctx name := image_sig n_st n_cell.
 Example img_lift_typed : checks img_lift_typed_ctx (img_lift n_st n_cell (v 0) (v 1) (v 2) (map v [3; 4; 5; 6; 7; 8; 9; 10]))
   (arr star (Img n_st n_cell (v 0) (v 1) (v 2)) (v 3)) = true.

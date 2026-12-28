@@ -289,7 +289,6 @@
 | S114 | Pointwise Kan extensions into an object, for a target category with directed homs | Done: argued and read (`pointwise-kan-extension.md`, `fibrations-from-cells.md` §4). |
 | S115 | What our kernel can take from the answer to S112 | Done: descent is one rule, (effective); universality and the contravariant forms are theorems (`descent-is-effectivity.md`, read twice). The wanted results need no more than that (`wanted-rows-by-the-single-rule.md`, read), and the localisation of a family holds with its corrections made. |
 | S118 | Is (tensor) at (D¹, Dʲ) for all j implied by finitely many cases? | Done: no. In 𝒦ₙ of `tensor-rule-independence.md` §1a every rule holds, descent at ≡ included, and (k, j) holds iff k + j ≤ n. Read in `reviews/tensor-rule-independence-1a-check-2026-12-23.md`, with two precisions. The analysis of the square is in `tensor-pairs-from-the-square.md` §§1–2. |
-| S150 | Full over a base: two points the text of §2 left out (E's parameters, κ up to associativity) | Done, 2026-12-28: both are stated in `structures-over-a-base.md` §2, with the Rocq tests that show them (`rocq/Core/FullOver.v` (5), `FullOverExamples.v`). Over ⋆ the move is along the associativity of a ; El, checked only for an object base so far |
 
 ## Earlier closures (short form)
 

@@ -154,14 +154,18 @@ impl Checker {
     fn apply_step(&mut self, vids: &[VarId], alive: &mut [bool], sub: &mut HashMap<VarId, TmId>, j: usize, i: usize, u: TmId) -> R<()> {
         let mut memo = HashMap::new();
         let u = self.st.subst_tm(u, sub, &mut memo);
+        // both removed entries are replaced in the earlier replacements:
+        // an earlier one can mention the ≡-entry j itself (a variable m
+        // removed by X : t ≡ m, where t mentions e, before e is contracted)
+        let r = self.refl(u)?;
         let mut s1: HashMap<VarId, TmId> = HashMap::new();
         s1.insert(vids[i], u);
+        s1.insert(vids[j], r);
         for v in sub.values_mut() {
             let mut m = HashMap::new();
             *v = self.st.subst_tm(*v, &s1, &mut m);
         }
         sub.insert(vids[i], u);
-        let r = self.refl(u)?;
         sub.insert(vids[j], r);
         alive[i] = false;
         alive[j] = false;

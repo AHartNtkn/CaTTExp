@@ -1,0 +1,120 @@
+(* Scope of the move between endpoints used by the last arrow component. *)
+From CaTTExp.Kernel Require Import Rules Scope.
+From CaTTExp.Facts Require Import ArrowTensorScope CompositeScope NamedScope ScopeTraversal WhiskScope.
+Import ListNotations.
+
+Lemma the_I_scope n slot : scoped_slot n (the_I slot).
+Proof.
+  assert (signature : scoped_sg n arrow_sg).
+  { cbn [arrow_sg scoped_tm scoped_sg scoped_bindings total entry_size scoped_entry
+      scoped_ty scoped_all length Nat.add]. repeat split; lia. }
+  exact (conj signature (conj signature signature)).
+Qed.
+
+Local Lemma view_fold_base g (fs : list (kind * tm * tm)) A :
+  base_of (view (fold_left (fun B '(k,t,u) => cell k g B t u) fs A)) = base_of (view A).
+Proof.
+  revert A. induction fs as [|[[k t] u] fs IH]; intro A; [reflexivity|].
+  cbn [fold_left]. now rewrite IH.
+Qed.
+
+Local Lemma view_ty_of_base H :
+  base_of (view (ty_of H)) = base_of H.
+Proof.
+  unfold ty_of. rewrite view_fold_base. now destruct (base_of H) as [[Xs Z]|].
+Qed.
+
+Local Lemma view_ren_base f A :
+  base_of (view (ren_ty f A)) =
+  option_map (fun '(Xs,Z) => (map (ren f) Xs, ren f Z)) (base_of (view A)).
+Proof.
+  induction A; [reflexivity|reflexivity|exact IHA].
+Qed.
+
+Local Lemma valid_slot_weaken I H m :
+  valid_slot I H -> valid_slot I (view (wk_ty m (ty_of H))).
+Proof.
+  unfold valid_slot, inputs, wk_ty. rewrite view_ren_base, view_ty_of_base.
+  destruct (base_of H) as [[Xs Z]|]; [|intros [impossible _]; contradiction].
+  cbn [option_map]. rewrite length_map. intros [_ bound]. now split; [discriminate|].
+Qed.
+
+Local Lemma con_eq_scope n H left u C p y c :
+  scoped_hom n H -> scoped_tm n u -> scoped_ty (2+n) (C (var 1)) ->
+  scoped_tm n p -> scoped_tm n y -> scoped_tm n c ->
+  scoped_tm n (con_eq H left u C p y c).
+Proof.
+  intros H_scope u_scope motive p_scope y_scope c_scope.
+  exact (conj (conj (Logic.proj2 (ty_of_scope n H) H_scope) u_scope)
+    (conj motive (conj p_scope (conj c_scope (conj y_scope I))))).
+Qed.
+
+Local Lemma equality_hom_scope n H t u :
+  scoped_hom n H -> scoped_tm n t -> scoped_tm n u -> scoped_ty n (eq_ H t u).
+Proof. intros typed left right. exact (conj (Logic.proj2 (ty_of_scope n H) typed) (conj left right)). Qed.
+
+Local Lemma to_hom_scope n H t u :
+  scoped_hom n H -> scoped_tm n t -> scoped_tm n u -> scoped_ty n (to_ H t u).
+Proof. intros typed left right. exact (conj (Logic.proj2 (ty_of_scope n H) typed) (conj left right)). Qed.
+
+Local Lemma move_tail_levels n H :
+  let G := set_gap n (generic 0 H) in let L := set_gap (length (inputs H)) G in
+  let o := shape_size H in
+  levels_scope o [ty_of G; ty_of G; eq_ L (var o) (var (o + 1)); ty_of G; ty_of G;
+    eq_ L (var (o + 3)) (var (o + 4)); to_ G (var o) (var (o + 3))].
+Proof.
+  cbn zeta.
+  set (o := shape_size H). set (G := set_gap n (generic 0 H)).
+  set (L := set_gap (length (inputs H)) G).
+  assert (G_scope : scoped_hom o G) by (apply scoped_view_unchanged_gap, generic_hom_scope).
+  assert (L_scope : scoped_hom o L) by now apply scoped_view_unchanged_gap.
+  intros [|[|[|[|[|[|[|i]]]]]]] B found; [| | | | | | |destruct i; discriminate];
+    injection found as <-.
+  all: try solve [apply ty_of_scope, (scoped_hom_weaken_depth o); [lia|exact G_scope]].
+  all: try solve [apply equality_hom_scope; [apply (scoped_hom_weaken_depth o); [lia|exact L_scope]|cbn [scoped_tm]; lia|cbn [scoped_tm]; lia]].
+Qed.
+
+Theorem mv_scope depth n H a b a' b' m k l :
+  valid_slot (the_I n) H -> scoped_hom depth H ->
+  scoped_tm depth a -> scoped_tm depth b -> scoped_tm depth a' -> scoped_tm depth b' ->
+  scoped_tm depth m -> scoped_tm depth k -> scoped_tm depth l ->
+  scoped_tm depth (mv n H a b a' b' m k l).
+Proof.
+  intros located H_scope sa sb sa' sb' sm sk sl.
+  unfold mv. destruct (faces H) as [|face more].
+  - set (A := end_hom (the_I n) false H).
+    set (G := set_gap n (generic 0 A)). set (L := set_gap (length (inputs A)) G).
+    set (o := shape_size A). fold A G L o.
+    assert (A_scope : scoped_hom depth A) by (apply endpoint_hom_scope; [exact located|exact H_scope|apply the_I_scope]).
+    apply gencoh_scope.
+    + apply levels_scope_app; [apply generic_ctx_levels|].
+      rewrite generic_ctx_length, Nat.add_0_l. apply move_tail_levels.
+    + rewrite length_app, generic_ctx_length. cbn [length]. fold o.
+      apply to_hom_scope.
+      * apply (scoped_hom_weaken_depth o).
+        -- change (o <= o + 7). lia.
+        -- apply scoped_view_unchanged_gap, generic_hom_scope.
+      * cbn [scoped_tm]. fold (end_hom (the_I n) false H). fold o. lia.
+      * cbn [scoped_tm]. fold (end_hom (the_I n) false H). fold o. lia.
+    + apply scoped_all_app. split; [now apply scoped_shape_arguments|].
+      cbn [scoped_all]. tauto.
+  - set (I := the_I n).
+    set (H2 := view (wk_ty 2 (ty_of H))).
+    assert (H2_scope : scoped_hom (2 + depth) H2).
+    { apply view_scope, wk_ty_scope_iff, ty_of_scope. exact H_scope. }
+    assert (H2_valid : valid_slot I H2) by now apply valid_slot_weaken.
+    assert (motive_left : scoped_ty (2+depth) (ty_of (tens I H2 (var 1) (wk 2 b)))).
+    { apply ty_of_scope, tens_scope; try assumption.
+      - apply the_I_scope.
+      - cbn [scoped_tm]. lia.
+      - now apply wk_tm_scope_iff. }
+    assert (motive_right : scoped_ty (2+depth) (ty_of (tens I H2 (wk 2 a') (var 1)))).
+    { apply ty_of_scope, tens_scope; try assumption.
+      - apply the_I_scope.
+      - now apply wk_tm_scope_iff.
+      - cbn [scoped_tm]. lia. }
+    assert (forall b, scoped_hom depth (set_gap n (end_hom I b H))) as ends_scope.
+    { intro b0. apply scoped_view_unchanged_gap, endpoint_hom_scope; [exact located|exact H_scope|apply the_I_scope]. }
+    fold I H2. apply con_eq_scope; try assumption; [apply ends_scope|].
+    apply con_eq_scope; try assumption. apply ends_scope.
+Qed.

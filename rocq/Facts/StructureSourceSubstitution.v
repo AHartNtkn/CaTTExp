@@ -5,12 +5,6 @@ From CaTTExp.Facts Require Import SourceSubstitution Substitution FiniteSubstitu
 Import ListNotations.
 Import SourceSubstitution.
 
-Local Lemma sub_sg_comp P f g v :
-  (forall i, sub g (f i) = v i) -> sub_sg g (sub_sg f P) = sub_sg v P.
-Proof.
-  intros agree. pose proof (sub_tm_comp (gen P 0) f g v agree) as same. now injection same.
-Qed.
-
 Local Lemma sub_value_comp w f g v :
   (forall i, sub g (f i) = v i) -> sub_value g (sub_value f w) = sub_value v w.
 Proof.
@@ -20,7 +14,7 @@ Proof.
   exact (values w f g v).
 Qed.
 
-Local Lemma subst_weakened_signature f k P :
+Lemma subst_weakened_signature f k P :
   sub_sg (up_sub k f) (wk_sg k P) = wk_sg k (sub_sg f P).
 Proof.
   pose proof (SourceSubstitution.sub_wk_ambient k f (gen P 0)) as same. now injection same.
@@ -29,7 +23,7 @@ Qed.
 Local Lemma ren_as_sub f t : ren f t = sub (fun i => var (f i)) t.
 Proof. pose proof (ren_ty_as_sub f (maps [] t)) as same. now injection same. Qed.
 
-Local Lemma subst_wk_in f k n C :
+Lemma subst_wk_in f k n C :
   sub_ty (up_sub (k + n) f) (ren_ty (wk_in k n) C) =
   ren_ty (wk_in k n) (sub_ty (up_sub k f) C).
 Proof.
@@ -150,28 +144,24 @@ Proof.
   change (up_sub k f i = var i). unfold up_sub. now rewrite (Corelib.Init.Logic.proj2 (Nat.ltb_lt _ _) inside).
 Qed.
 
-Local Lemma subst_wk_args n f s :
+Lemma subst_wk_args n f s :
   sub_args (up_sub n f) (map (wk n) s) = map (wk n) (sub_args f s).
 Proof.
   unfold sub_args. rewrite !map_map. apply map_ext. intros t.
   apply SourceSubstitution.sub_wk_ambient.
 Qed.
 
-Local Lemma strengthened_wk_ren a : forall t,
-  ren (fun i => i - a) (wk a t) = t.
-Proof. exact (SourceSubstitution.unwk_wk a). Qed.
-
 Local Lemma lower_weakened_signature a P :
   tr_sg (nat -> nat) (fun f n => var (f n)) up_ren (fun n => n - a) (wk_sg a P) = P.
-Proof. pose proof (strengthened_wk_ren a (gen P 0)) as same. now injection same. Qed.
+Proof. pose proof (SourceSubstitution.unwk_wk a (gen P 0)) as same. now injection same. Qed.
 
 Local Lemma lower_weakened_structure a Z P :
   tr_value (nat -> nat) (fun f n => var (f n)) up_ren (fun n => n - a)
     (structure (wk a Z) (wk_sg a P)) = structure Z P.
 Proof.
-  change (structure (ren (fun i => i - a) (wk a Z))
+  change (structure (unwk a (wk a Z))
     (tr_sg (nat -> nat) (fun f n => var (f n)) up_ren (fun n => n - a) (wk_sg a P)) = structure Z P).
-  now rewrite strengthened_wk_ren, lower_weakened_signature.
+  now rewrite SourceSubstitution.unwk_wk, lower_weakened_signature.
 Qed.
 
 Local Lemma subst_wkv_structure a n f Z P :
@@ -185,7 +175,7 @@ Proof.
   rewrite base. f_equal. now injection signature.
 Qed.
 
-Local Lemma up_sub_nested f k n i :
+Lemma up_sub_nested f k n i :
   up_sub k (up_sub n f) i = up_sub (k + n) f i.
 Proof.
   unfold up_sub at 1 3.
@@ -200,7 +190,7 @@ Proof.
       rewrite SourceSubstitution.wk_add. replace (i - k - n) with (i - (k + n)) by lia. reflexivity.
 Qed.
 
-Local Lemma sub_ty_agree_globally f g C :
+Lemma sub_ty_agree_globally f g C :
   (forall i, f i = g i) -> sub_ty f C = sub_ty g C.
 Proof.
   intros agree. rewrite <- (sub_ty_identity C var (fun _ => eq_refl)) at 1.

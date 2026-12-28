@@ -60,6 +60,7 @@ Facts/ScopeTraversal.v
 Facts/SourceMap.v
 Facts/SourceSubstitution.v
 Facts/StructureSourceSubstitution.v
+Facts/ConeSubstitution.v
 Facts/SubstitutionJudgment.v
 Facts/ScopePremises.v
 Facts/SignatureScope.v
@@ -70,8 +71,14 @@ Facts/RuleScope.v
 Facts/SymbolScope.v
 Facts/ContractionPointScope.v
 Facts/WhiskScope.v
+Facts/CompositeScope.v
+Facts/ArrowTensorScope.v
+Facts/ArrowMoveScope.v
 Facts/ArrowResultScope.v
 Facts/ResidualResultScope.v
+Facts/MorphismSourceScope.v
+Facts/MorphismScope.v
+Facts/TypingScope.v
 Facts/TreeEnumeration.v
 Facts/PastingOrder.v
 Facts/TreeChecks.v

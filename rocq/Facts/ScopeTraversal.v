@@ -209,6 +209,12 @@ Proof.
   - apply IH; [exact (proj2 scope)|now apply Nat.succ_lt_mono].
 Qed.
 
+Lemma scoped_args_skipn n k s : scoped_args n s -> scoped_args n (skipn k s).
+Proof.
+  revert s. induction k as [|k IH]; intros [|t s]; try exact (fun h => h).
+  intros [_ tail]. now apply IH.
+Qed.
+
 Lemma partial_substitution_ty_scope n s A :
   scoped_args n s -> (scoped_ty n (A[^ s]) <-> scoped_ty (length s + n) A).
 Proof.

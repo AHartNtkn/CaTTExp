@@ -1393,6 +1393,10 @@ impl Checker {
             return Err("a coherence's context and type may contain only its variables and coherences".into());
         }
         let case = self.gray.side(&self.st, h)?;
+        if std::env::var("KSC_COMPARE").is_ok() {
+            let names = self.st.ctx_names.get(&hd.ctx).cloned().unwrap_or_default();
+            eprintln!("SCTY head={} ({}) : {}", h, names.join(" "), self.pp_ty(ty));
+        }
         self.cnt.heads_checked += 1;
         match case {
             Some(cc) => {
@@ -1414,9 +1418,10 @@ impl Checker {
                 if tys.chars().count() > 160 {
                     tys = tys.chars().take(160).collect::<String>() + "…";
                 }
+                let why = self.gray.refusal.get(&h).cloned().unwrap_or_default();
                 Err(format!(
-                    "side condition fails for the coherence of type {}: neither the coherence nor the operation clause holds in 𝔉.{}",
-                    tys, hint
+                    "side condition fails for the coherence of type {}: {}.{}",
+                    tys, if why.is_empty() { "𝔉(Δ) does not have exactly one cell of it".to_string() } else { why }, hint
                 ))
             }
         }
@@ -4658,10 +4663,12 @@ impl Checker {
                     true // (COH-inv)
                 } else {
                     // (OP-inv): every top generator g[γ] inv
+                    // over its one cell (coh!); a mixed head keeps the total chain
                     let hd = self.st.heads.get(h).clone();
                     let ci = self.gray.info(&self.st, hd.ctx);
+                    let cell: crate::gray::TSet = match self.gray.witness.get(&h) { Some(w) => (**w).clone(), None => ci.top.clone() };
                     let mut all = true;
-                    for tup in ci.top.clone().iter() {
+                    for tup in cell.iter() {
                         if !self.gray_inv(&ci, info, &g, tup)? {
                             all = false;
                             break;
@@ -4793,8 +4800,9 @@ impl Checker {
                     // (OP-ps)
                     let hdd = self.st.heads.get(h).clone();
                     let ci = self.gray.info(&self.st, hdd.ctx);
+                    let cell: crate::gray::TSet = match self.gray.witness.get(&h) { Some(w) => (**w).clone(), None => ci.top.clone() };
                     let mut all = true;
-                    for tup in ci.top.clone().iter() {
+                    for tup in cell.iter() {
                         if self.gray_inv(&ci, info, &g, tup)? {
                             continue;
                         }

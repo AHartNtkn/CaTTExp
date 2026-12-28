@@ -62,6 +62,11 @@ Facts/TreeChecks.v
 Facts/KernelPieces.v
 Facts/PieceGapLabels.v
 Facts/GeneratorWord.v
+Facts/GeneratorGapUniqueness.v
+Facts/BoundarySlots.v
+Facts/BoundaryCoordinates.v
+Facts/BoundaryWord.v
+Facts/BoundaryRelabel.v
 FreeStructure/CheckWith.v
 FreeStructure/DerivedWithBase.v
 FreeStructure/DirectedComplex.v

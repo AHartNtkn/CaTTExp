@@ -151,7 +151,7 @@ pub enum Item {
     Let { name: String, ctx: Vec<Binder>, ty: Option<Type>, body: Expr, line: usize },
     Check { ctx: Vec<Binder>, ty: Type, body: Expr, line: usize, expect_fail: bool, label: Option<String> },
     /// `section S (assumptions)` … `end S` (spec Q3.3 option D)
-    Section { name: String, ctx: Vec<Binder>, line: usize },
+    Section { name: String, ctx: Vec<Binder> },
     End { name: String, line: usize },
     /// `opaque S` … `end S`: the typed lets of the block are transparent
     /// inside it and become opaque heads at `end S`
@@ -270,7 +270,7 @@ impl Parser {
             "section" => {
                 let name = self.ident()?;
                 let ctx = self.ctx()?;
-                Ok(Item::Section { name, ctx, line })
+                Ok(Item::Section { name, ctx })
             }
             "opaque" => {
                 let name = self.ident()?;

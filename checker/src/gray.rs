@@ -41,10 +41,6 @@ pub struct CtxInfo {
     pub objs: Vec<u32>,
     pub cells: Vec<El>,
     pub homs: Vec<HomT>,
-    pub dimk: u32,
-    pub full: TSet,
-    pub bdry_m: TSet,
-    pub bdry_p: TSet,
     pub top: TSet,
 }
 
@@ -61,9 +57,6 @@ pub struct Gray {
     pub calls: u64,
     /// search nodes spent in (coh!)'s step 3, over the run
     pub search_nodes: u64,
-    /// the comparison run: values as the old rule had them
-    old_mode: bool,
-    tops_old: HashMap<TmId, Rc<TSet>>,
 }
 
 /// A search for the 0/1 solutions of Σ cols[v]·x_v = target, with bounds
@@ -212,18 +205,9 @@ fn chain_t(sg: bool, k: u32, hs: &[HomT]) -> TSet {
     out
 }
 
-fn lower_t(m: u32, hs: &[HomT]) -> TSet {
-    let mut out = vec![];
-    for k in 0..m {
-        out.extend(chain_t(false, k, hs));
-        out.extend(chain_t(true, k, hs));
-    }
-    out
-}
-
 impl Gray {
     pub fn new() -> Gray {
-        Gray { ctx_info: HashMap::new(), tops: HashMap::new(), coh_case: HashMap::new(), witness: HashMap::new(), refusal: HashMap::new(), two: HashMap::new(), calls: 0, search_nodes: 0, old_mode: false, tops_old: HashMap::new() }
+        Gray { ctx_info: HashMap::new(), tops: HashMap::new(), coh_case: HashMap::new(), witness: HashMap::new(), refusal: HashMap::new(), two: HashMap::new(), calls: 0, search_nodes: 0 }
     }
 
     pub fn info(&mut self, st: &Store, c: CtxId) -> Rc<CtxInfo> {
@@ -258,17 +242,7 @@ impl Gray {
         }
         let dimk: u32 = homs.iter().map(|h| h.hd).sum();
         let top = norm(chain_t(true, dimk, &homs));
-        let mut full = lower_t(dimk, &homs);
-        full.extend(top.iter().cloned());
-        let mk_b = |sg: bool| {
-            let d1 = dimk.saturating_sub(1);
-            let mut b = lower_t(d1, &homs);
-            b.extend(chain_t(sg, d1, &homs));
-            norm(b)
-        };
-        let bdry_m = mk_b(false);
-        let bdry_p = mk_b(true);
-        let info = Rc::new(CtxInfo { len: es.len() as u32, objs, cells, homs, dimk, full: norm(full), bdry_m, bdry_p, top });
+        let info = Rc::new(CtxInfo { len: es.len() as u32, objs, cells, homs, top });
         self.ctx_info.insert(c, info.clone());
         info
     }
@@ -277,59 +251,6 @@ impl Gray {
 
     fn find_el<'a>(ci: &'a CtxInfo, n: u32) -> Option<&'a El> {
         ci.cells.iter().find(|c| c.lvl == n)
-    }
-    fn bd_el(ci: &CtxInfo, w: u32) -> Vec<u32> {
-        match Self::find_el(ci, w) {
-            Some(c) if c.hdim > 0 => vec![c.src, c.tgt],
-            _ => vec![],
-        }
-    }
-    fn leq_l(ci: &CtxInfo, n: u32, a: u32, b: u32) -> bool {
-        if a == b {
-            return true;
-        }
-        if n == 0 {
-            return false;
-        }
-        Self::bd_el(ci, b).into_iter().any(|c| Self::leq_l(ci, n - 1, a, c))
-    }
-    fn leq_t(ci: &CtxInfo, n: u32, x: &Tuple, y: &Tuple) -> bool {
-        x.len() == y.len() && x.iter().zip(y.iter()).all(|(a, b)| Self::leq_l(ci, n, *a, *b))
-    }
-    fn covers(ci: &CtxInfo, s: &TSet, r: &TSet) -> bool {
-        s.iter().all(|x| r.iter().any(|y| Self::leq_t(ci, ci.dimk, x, y)))
-    }
-    pub fn same_down(ci: &CtxInfo, s: &TSet, r: &TSet) -> bool {
-        Self::covers(ci, s, r) && Self::covers(ci, r, s)
-    }
-    fn faces_t(ci: &CtxInfo, t: &Tuple) -> TSet {
-        let mut out = vec![];
-        for i in 0..t.len() {
-            for b in Self::bd_el(ci, t[i]) {
-                let mut u = t.clone();
-                u[i] = b;
-                out.push(u);
-            }
-        }
-        out
-    }
-    pub fn down(ci: &CtxInfo, s: &TSet) -> TSet {
-        let mut cur = norm(s.clone());
-        for _ in 0..ci.dimk {
-            let mut nxt = cur.clone();
-            for t in &cur {
-                nxt.extend(Self::faces_t(ci, t));
-            }
-            let nxt = norm(nxt);
-            if nxt.len() == cur.len() {
-                break;
-            }
-            cur = nxt;
-        }
-        cur
-    }
-    fn same_down_closure(ci: &CtxInfo, s: &TSet, r: &TSet) -> bool {
-        Self::down(ci, s) == Self::down(ci, r)
     }
 
     // ---------- supports ----------
@@ -349,13 +270,8 @@ impl Gray {
             Tm::Coh(h, rho) if st.mixed.contains_key(&h) => {
                 let (h0, keep) = st.mixed[&h].clone();
                 let rho0: Vec<TmId> = keep.iter().map(|&i| rho[i]).collect();
-                if self.old_mode {
-                    self.top_coh_old(st, h0, &rho0)?
-                } else {
-                    return self.top_coh(st, t, h0, rho0);
-                }
+                return self.top_coh(st, t, h0, rho0);
             }
-            Tm::Coh(h, rho) if self.old_mode => self.top_coh_old(st, h, &rho)?,
             Tm::Coh(h, rho) => return self.top_coh(st, t, h, rho),
             _ => return Err("only variables and coherences may occur in a coherence's type".into()),
         };
@@ -400,130 +316,12 @@ impl Gray {
         Ok(r)
     }
 
-    /// The old value of a coherence (∅ in the coherence case, the total
-    /// chain otherwise), for the comparison run only.
-    fn top_coh_old(&mut self, st: &Store, h: HeadId, rho: &[TmId]) -> Result<TSet, String> {
-        let hd = st.heads.get(h).clone();
-        let (base, s, u) = match st.tyd(hd.ty) {
-            Ty::Arr(a, s, u) => (*a, *s, *u),
-            _ => return Err("coherence of type ⋆".into()),
-        };
-        if self.coh_case_v(st, hd.ctx, base, s, u)? {
-            return Ok(vec![]);
-        }
-        let ci = self.info(st, hd.ctx);
-        let mut tops = vec![];
-        for &x in rho {
-            tops.push(self.top_s(st, x)?);
-        }
-        let mut out = vec![];
-        for tup in ci.top.iter() {
-            let mut acc: TSet = vec![vec![]];
-            for &w in tup {
-                let tw = &tops[w as usize];
-                let mut nacc = vec![];
-                for a in &acc {
-                    for b in tw.iter() {
-                        let mut c = a.clone();
-                        c.extend(b.iter().copied());
-                        nacc.push(c);
-                    }
-                }
-                acc = nacc;
-            }
-            out.extend(acc);
-        }
-        Ok(norm(out))
-    }
-
-    fn supp_ty(&mut self, st: &Store, a: TyId) -> Result<TSet, String> {
-        match st.tyv(a) {
-            Ty::Multi(..) | Ty::Gap(..) => Err("multimap type in a pasting problem".into()),
-            Ty::Eqv(b, x, y) => {
-                let ar = Ty::Arr(b, x, y);
-                let _ = ar;
-                match st.tyd(b) {
-                    Ty::Star => Ok(vec![]),
-                    _ => {
-                        let mut out = self.supp_ty(st, b)?;
-                        out.extend(self.top_s(st, x)?.iter().cloned());
-                        out.extend(self.top_s(st, y)?.iter().cloned());
-                        Ok(norm(out))
-                    }
-                }
-            }
-            Ty::Star => Ok(vec![]),
-            Ty::Arr(b, s, u) => match st.tyd(b) {
-                Ty::Star => Ok(vec![]),
-                _ => {
-                    let mut out = self.supp_ty(st, b)?;
-                    out.extend(self.top_s(st, s)?.iter().cloned());
-                    out.extend(self.top_s(st, u)?.iter().cloned());
-                    Ok(out)
-                }
-            },
-        }
-    }
-
-    fn supp(&mut self, st: &Store, t: TmId, a: TyId) -> Result<TSet, String> {
-        let mut out = self.top_s(st, t)?.as_ref().clone();
-        out.extend(self.supp_ty(st, a)?);
-        Ok(norm(out))
-    }
-
-    fn ends_ok(st: &Store, ci: &CtxInfo, a: TyId) -> bool {
-        match ends_ty(st, a) {
-            None => false,
-            Some((s, t)) => {
-                lvl_of(st, s) == ci.objs.first().copied() && lvl_of(st, t) == ci.objs.last().copied()
-            }
-        }
-    }
-
-    fn var_full(ci: &CtxInfo, s: &TSet) -> bool {
-        let d = Self::down(ci, s);
-        (0..ci.len).all(|i| ci.objs.contains(&i) || d.iter().any(|tup| tup.contains(&i)))
-    }
-
-    /// §2.2's coherence clause (graySideV's cohCaseV).
-    pub fn coh_case_v(&mut self, st: &Store, c: CtxId, a: TyId, t: TmId, u: TmId) -> Result<bool, String> {
-        self.calls += 1;
-        if matches!(st.tyd(a), Ty::Star) {
-            return Ok(false);
-        }
-        let ci = self.info(st, c);
-        if !Self::ends_ok(st, &ci, a) {
-            return Ok(false);
-        }
-        let st_ = self.supp(st, t, a)?;
-        let su = self.supp(st, u, a)?;
-        Ok(Self::same_down_closure(&ci, &st_, &su) && Self::var_full(&ci, &st_) && Self::var_full(&ci, &su))
-    }
-
-    pub fn op_case(&mut self, st: &Store, c: CtxId, a: TyId, t: TmId, u: TmId) -> Result<bool, String> {
-        self.calls += 1;
-        let ci = self.info(st, c);
-        if matches!(st.tyd(a), Ty::Star) {
-            return Ok(ci.dimk == 0
-                && lvl_of(st, t) == ci.objs.first().copied()
-                && lvl_of(st, u) == ci.objs.last().copied());
-        }
-        if !Self::ends_ok(st, &ci, a) || st.ty_dim(a) != ci.dimk {
-            return Ok(false);
-        }
-        let st_ = self.supp(st, t, a)?;
-        let su = self.supp(st, u, a)?;
-        // closure form, as SupportG's opCaseC (review K-R1 (ii))
-        Ok(Self::same_down_closure(&ci, &st_, &ci.bdry_m) && Self::same_down_closure(&ci, &su, &ci.bdry_p))
-    }
-
     /// The side condition (coh!), spec/kernel-summary.md §2 and
     /// notes/three-simplifications.md §1: a type t → u over the pasting
     /// context has a coherence iff 𝔉(Δ) has exactly one cell from ⟦t⟧ to
     /// ⟦u⟧. Some(true) when that cell is empty (⟦t⟧ = ⟦u⟧, what the
     /// coherence case was), Some(false) for any other cell, None when there
-    /// is none or more than one. With KSC_COMPARE the old two-case test is
-    /// run beside it and differences are printed.
+    /// is none or more than one.
     pub fn side(&mut self, st: &Store, h: HeadId) -> Result<Option<bool>, String> {
         let hd = st.heads.get(h).clone();
         if !matches!(st.tyd(hd.ty), Ty::Arr(..)) {
@@ -534,29 +332,7 @@ impl Gray {
         if let Some(c) = r {
             self.coh_case.insert(h, c);
         }
-        if std::env::var("KSC_COMPARE").is_ok() {
-            self.compare(st, h, w.as_deref());
-        }
         Ok(r)
-    }
-
-    fn compare(&mut self, st: &Store, h: HeadId, w: Option<&TSet>) {
-        let old = self.side_old(st, h);
-        let hd = st.heads.get(h).clone();
-        let ci = self.info(st, hd.ctx);
-        let tag = match (&old, w) {
-            (Ok(Some(true)), Some(w)) if w.is_empty() => "same-coh",
-            (Ok(Some(false)), Some(w)) if *w == ci.top => "same-op",
-            (Ok(Some(_)), Some(_)) => "DIFF-value",
-            (Ok(Some(_)), None) => "DIFF-old-only",
-            (Ok(None), Some(w)) if w.is_empty() => "new-only-empty",
-            (Ok(None), Some(_)) => "new-only-cell",
-            (Ok(None), None) => "both-refuse",
-            (Err(_), Some(_)) => "old-err-new-accepts",
-            (Err(_), None) => "old-err-new-refuses",
-        };
-        let why = if w.is_none() { self.refusal.get(&h).cloned().unwrap_or_default() } else { String::new() };
-        eprintln!("SCCMP {} head={} {}", tag, h, why);
     }
 
     /// (coh!) at a head, cached: its one cell, or None.
@@ -722,39 +498,7 @@ impl Gray {
         })
     }
 
-    /// The old two-case side condition (`Gray/SupportG ∅ ccV`: the
-    /// variable-form coherence case and the operation case in closure
-    /// form), kept for the comparison run (KSC_COMPARE).
-    pub fn side_old(&mut self, st: &Store, h: HeadId) -> Result<Option<bool>, String> {
-        let hd = st.heads.get(h).clone();
-        let (a, t, u) = match st.tyd(hd.ty) {
-            Ty::Arr(a, t, u) => (*a, *t, *u),
-            _ => return Err("a coherence's type must be an arrow type".into()),
-        };
-        let saved = std::mem::replace(&mut self.tops, std::mem::take(&mut self.tops_old));
-        self.old_mode = true;
-        let r = (|| -> Result<Option<bool>, String> {
-            if self.coh_case_v(st, hd.ctx, a, t, u)? {
-                return Ok(Some(true));
-            }
-            if self.op_case(st, hd.ctx, a, t, u)? {
-                return Ok(Some(false));
-            }
-            Ok(None)
-        })();
-        self.old_mode = false;
-        self.tops_old = std::mem::replace(&mut self.tops, saved);
-        r
-    }
-
     // ---------- diagnosis (Q2.3 option B) ----------
-
-    fn maximal(ci: &CtxInfo, s: &TSet) -> TSet {
-        s.iter()
-            .filter(|x| !s.iter().any(|y| y != *x && Self::leq_t(ci, ci.dimk, x, y)))
-            .cloned()
-            .collect()
-    }
 
     fn show(s: &TSet, names: &[String]) -> String {
         let mut parts: Vec<String> = s

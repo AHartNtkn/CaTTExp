@@ -55,59 +55,6 @@ impl Checker {
         }
     }
 
-    /// The value in 𝔉(Θ₀) of a term over the contracted context.
-    pub fn eqv_value(&mut self, t: TmId) -> R<TmId> {
-        if let Some(&v) = self.value_memo.get(&t) {
-            return Ok(v);
-        }
-        let r = match self.st.tmd(t).clone() {
-            Tm::Coh(h, s) => {
-                let ty = self.infer(t)?;
-                if let Ty::Eqv(_, a, _) = self.st.tyd(ty).clone() {
-                    // a cell of type ≡ is an identity in 𝔉
-                    let va = self.eqv_value(a)?;
-                    self.id(va)?
-                } else if self.is_mixed_head(h) {
-                    let c = self.contract_head(h)?;
-                    let mut s0 = vec![];
-                    for &i in &c.keep {
-                        s0.push(self.eqv_value(s[i])?);
-                    }
-                    self.st.tm(Tm::Coh(c.h0, s0))
-                } else {
-                    let mut s0 = vec![];
-                    for &x in &s {
-                        s0.push(self.eqv_value(x)?);
-                    }
-                    self.st.tm(Tm::Coh(h, s0))
-                }
-            }
-            Tm::Var(_) => {
-                let ty = self.infer(t)?;
-                if let Ty::Eqv(..) = self.st.tyd(ty) {
-                    return Err(format!("{}: a variable of type ≡ is left after contraction", self.pp(t)));
-                }
-                t
-            }
-            _ => t,
-        };
-        self.value_memo.insert(t, r);
-        Ok(r)
-    }
-
-    pub fn eqv_value_ty(&mut self, t: TyId) -> R<TyId> {
-        match self.st.tyd(t).clone() {
-            Ty::Star => Ok(t),
-            Ty::Multi(..) => Err("multimap types are not in this slice".into()),
-            Ty::Arr(b, s, u) | Ty::Eqv(b, s, u) | Ty::Gap(_, b, s, u) => {
-                let b2 = self.eqv_value_ty(b)?;
-                let s2 = self.eqv_value(s)?;
-                let u2 = self.eqv_value(u)?;
-                Ok(self.st.arr(b2, s2, u2))
-            }
-        }
-    }
-
     /// Is the step c := refl, y := (the other end of c) allowed, given the
     /// substitution so far? Returns the other end u. "u does not depend on
     /// y", transitively over the supports of u and B; c not in u or B.
@@ -689,14 +636,6 @@ impl Checker {
         let c = self.st.tm(Tm::Des(DesKind::GivC, t));
         let d = self.st.tm(Tm::Des(DesKind::GivD, t));
         Ok((c, d))
-    }
-
-    /// A source of Inv that the rebuild has not reached yet (items 2 and
-    /// 4–7 of the rebuild list): objects with grpd_k, Λ, cones, β/η, lifts,
-    /// opaque heads, evidence, FULL's witnesses. Its two entries are taken as
-    /// given, on the strength of the former's own label.
-    pub(crate) fn legacy_inv_pub(&mut self, t: TmId) -> R<bool> {
-        self.legacy_inv(t)
     }
 
     fn legacy_inv(&mut self, t: TmId) -> R<bool> {

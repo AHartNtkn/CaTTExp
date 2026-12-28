@@ -56,7 +56,6 @@ pub struct Checker {
     pub cm_used: bool,
     /// experimental (cohinv.rs): contracted mixed heads, values in 𝔉
     pub contracted: HashMap<HeadId, crate::cohinv::Contracted>,
-    pub value_memo: HashMap<TmId, TmId>,
     pub plain_heads: std::collections::HashSet<HeadId>,
     pub inv_hyp2: HashMap<VarId, (TmId, TmId)>,
     pub old_inv: bool,
@@ -71,7 +70,6 @@ pub struct Checker {
     /// Inv built from an object's grpd₁ datum (item 2)
     pub cohinv_datum: usize,
     pub cohinv_legacy_kinds: HashMap<String, usize>,
-    pub eqv_sizes: (usize, u64),
     pub cohinv_given: u64,
     /// (eqv) and eqv° at each dimension of B (primitive heads)
     pub eqv_prims: HashMap<(u32, bool), crate::syntax::OpqId>,
@@ -81,9 +79,6 @@ pub struct Checker {
     pub datum_named: std::collections::HashSet<TmId>,
     /// (built, not built, reasons, largest dag, total dag)
     pub cohinv_audit: Option<(u64, u64, HashMap<String, u64>, usize, u64)>,
-    /// S101: the entries c_x, d_x of Inv(x) for a hypothesis x marked inv
-    /// (three entries, rules note §1), made on first use
-    pub inv_hyp: HashMap<VarId, (TmId, TmId)>,
     /// the audit's node budget per mark (`--cohinv-audit`)
     pub eqv_budget: usize,
     pub obj_memo: HashMap<TmId, Marks>,
@@ -171,7 +166,6 @@ impl Checker {
             mark_memo: HashMap::new(),
             cm_used: false,
             contracted: HashMap::new(),
-            value_memo: HashMap::new(),
             plain_heads: Default::default(),
             inv_hyp2: HashMap::new(),
             old_inv: false,
@@ -185,13 +179,11 @@ impl Checker {
             cohinv_legacy: 0,
             cohinv_datum: 0,
             cohinv_legacy_kinds: HashMap::new(),
-            eqv_sizes: (0, 0),
             cohinv_given: 0,
             eqv_prims: HashMap::new(),
             invcoh_memo: HashMap::new(),
             datum_named: Default::default(),
             cohinv_audit: None,
-            inv_hyp: HashMap::new(),
             eqv_budget: usize::MAX,
             obj_memo: HashMap::new(),
             brep_gens: HashMap::new(),
@@ -512,10 +504,6 @@ impl Checker {
         self.st.arr(s, a, b)
     }
 
-    pub(crate) fn is_lst(&self, w: TmId) -> bool {
-        matches!(self.st.tmd(w), Tm::MM(Mm::Lst, _))
-    }
-
     // ---------------------------------------------------------------
     // Pretty printing (for errors).
 
@@ -558,8 +546,6 @@ impl Checker {
             s
         }
     }
-    pub fn pp_into_pub(&self, t: TmId, out: &mut String) { self.pp_into_big(t, out) }
-    fn pp_into_big(&self, t: TmId, out: &mut String) { self.pp_into(t, out, 0) }
     fn pp_into(&self, t: TmId, out: &mut String, depth: u32) {
         if out.len() > 2000 {
             return;
@@ -589,7 +575,6 @@ impl Checker {
                 Cmp::Iota => "iota".into(),
                 Cmp::Uni => "uni".into(),
                 Cmp::Eps(i) => if i { "eps'".into() } else { "eps".into() },
-                Cmp::Eta(i) => if i { "eta_f'".into() } else { "eta_f".into() },
                 Cmp::Lift => "lift".into(),
                 Cmp::LiftE => "liftE".into(),
             };
@@ -612,7 +597,7 @@ impl Checker {
             Tm::Cm(..) => unreachable!(),
             Tm::MM(k, a) => {
                 let a = a.clone();
-                let mut p = |i: usize, out: &mut String| self.pp_into(a[i], out, depth + 1);
+                let p = |i: usize, out: &mut String| self.pp_into(a[i], out, depth + 1);
                 match k {
                     // Q8.2: residuals by position, A\C and C/A
                     Mm::Tensor => { out.push('('); p(0, out); out.push_str(" ⊗ "); p(1, out); out.push(')'); }
@@ -747,11 +732,6 @@ impl Checker {
             Tm::Beta(b, i, _, _, _, g) => out.push_str(&format!("beta{}(B{}, {})", if *i { "'" } else { "" }, b, g)),
             Tm::BetaC(b, i, _, _, _) => out.push_str(&format!("betaC{}(B{})", if *i { "'" } else { "" }, b)),
             Tm::BetaCL(b, i, _, _, g) => out.push_str(&format!("betaC{}(B{}, {})", if *i { "'" } else { "" }, b, g)),
-            Tm::Eta(b, i, f) => {
-                out.push_str(&format!("eta{}(B{}; ", if *i { "'" } else { "" }, b));
-                self.pp_into(*f, out, depth + 1);
-                out.push(')');
-            }
             Tm::Cone(b, i, _, _, _, _) => out.push_str(&format!("cone{}(B{})", if *i { "'" } else { "" }, b)),
             Tm::LamC(b, _, _) => out.push_str(&format!("LamC(B{})", b)),
             Tm::LamCU(b, _, _, _) => out.push_str(&format!("LamCU(B{})", b)),
@@ -950,43 +930,6 @@ impl Checker {
                 Ok(self.st.arr(tb, rc, b))
             }
         }
-    }
-
-    /// One step of implicit currying (Q8.3 B), an untrusted producer: if
-    /// `exp` is the curried (resp. uncurried) form of `tt` along the left or
-    /// right row, return c (resp. r(t)); the kernel re-checks the result.
-    pub fn curry_step(&mut self, t: TmId, tt: TyId, exp: TyId) -> R<Option<TmId>> {
-        let (Some((ai, az)), Some((ei, ez))) = (self.op_parts(tt), self.op_parts(exp)) else { return Ok(None) };
-        let out_res = |ck: &Checker, z: TmId| -> Option<(Mm, TmId, TmId)> {
-            match ck.st.tmd(z) {
-                Tm::MM(Mm::LRes, v) => Some((Mm::LRes, v[0], v[1])),
-                Tm::MM(Mm::RRes, v) => Some((Mm::RRes, v[0], v[1])),
-                _ => None,
-            }
-        };
-        // currying: exp's output is a residual whose argument tt has as an input
-        if let Some((k, x, y)) = out_res(self, ez) {
-            let (row, a, c) = if k == Mm::LRes { (Row::L, x, y) } else { (Row::R, y, x) };
-            let ok = match row {
-                Row::L => ai.first() == Some(&a) && az == c && ai[1..] == ei[..],
-                _ => ai.last() == Some(&a) && az == c && ai[..ai.len() - 1] == ei[..],
-            };
-            if ok && !ai.is_empty() {
-                return Ok(Some(self.mm(Mm::CutC(row), vec![t])));
-            }
-        }
-        // uncurrying: tt's output is a residual, exp has its argument as an input
-        if let Some((k, x, y)) = out_res(self, az) {
-            let (row, a, c) = if k == Mm::LRes { (Row::L, x, y) } else { (Row::R, y, x) };
-            let ok = match row {
-                Row::L => ei.first() == Some(&a) && ez == c && ei[1..] == ai[..],
-                _ => ei.last() == Some(&a) && ez == c && ei[..ei.len() - 1] == ai[..],
-            };
-            if ok && !ei.is_empty() {
-                return Ok(Some(self.row_restrict(row, t, &ai, az, &ei, ez)?));
-            }
-        }
-        Ok(None)
     }
 
     /// A chain of currying steps from tt to exp (each the left or right row),
@@ -1398,10 +1341,6 @@ impl Checker {
             return Err("a coherence's context and type may contain only its variables and coherences".into());
         }
         let case = self.gray.side(&self.st, h)?;
-        if std::env::var("KSC_COMPARE").is_ok() {
-            let names = self.st.ctx_names.get(&hd.ctx).cloned().unwrap_or_default();
-            eprintln!("SCTY head={} ({}) : {}", h, names.join(" "), self.pp_ty(ty));
-        }
         self.cnt.heads_checked += 1;
         match case {
             Some(cc) => {
@@ -1819,9 +1758,9 @@ impl Checker {
     fn eqv_cmp_cell(&self, t: TmId) -> bool {
         matches!(
             self.st.tmd(t),
-            Tm::Beta(..) | Tm::BetaC(..) | Tm::BetaCL(..) | Tm::Eta(..) | Tm::Cone(..)
+            Tm::Beta(..) | Tm::BetaC(..) | Tm::BetaCL(..) | Tm::Cone(..)
                 | Tm::Des(..) | Tm::MM(Mm::CutE(_) | Mm::Gsq(_), _)
-                | Tm::Cm(Cmp::Eps(_) | Cmp::Eta(_) | Cmp::LiftE, _, _)
+                | Tm::Cm(Cmp::Eps(_) | Cmp::LiftE, _, _)
         )
     }
 
@@ -2239,7 +2178,6 @@ impl Checker {
                 }
                 Ok(if inv { self.st.arr(tl, r, l) } else { self.st.arr(tl, l, r) })
             }
-            Tm::Eta(..) => Err("η is not a kernel rule (S83, spec §9.3): η_f is Λ on cells from Λ(π ∘ f) to f with the β cells as components; η⁻ is (DES)'s".into()),
             Tm::Cone(b, inv, sg, ta, h, cells) => {
                 self.check_brep(b)?;
                 let delta = match self.st.breps.get(b).clone() {
@@ -3871,7 +3809,7 @@ impl Checker {
             Cmp::Uni => {
                 arity(2)?;
                 self.infer(a[0])?;
-                let (l, kind, _) = self.cm_parts(a[0])?;
+                let (l, _, _) = self.cm_parts(a[0])?;
                 let th = self.infer(a[1])?;
                 let (base, s, t) = self.arr_parts(th, "⟨–⟩'s argument")?;
                 if base == self.st.star {
@@ -3883,30 +3821,13 @@ impl Checker {
                 }
                 // ⟨–⟩ on cells is derived (S83, spec §6.8): the elaborator
                 // builds lift(⟨h⟩, ⟨h′⟩, ε_h ; α ; inv_l(ε_{h′}))
-                let _ = kind;
-                if true {
-                    return Err("⟨–⟩ on cells is not a kernel rule (S83, spec §6.8): it is lift(⟨h⟩, ⟨h′⟩, ε_h ; α ; ε_{h′}⁻ˡ)".into());
-                }
-                if !matches!(kind, Cmp::Full(_)) {
-                    return Err("⟨–⟩ on cells is for FULL only in this slice (SUB's higher clause is SUB-uni at W ⊗ Dᵏ)".into());
-                }
-                let (b0, w, l2) = self.arr_parts(base, "⟨–⟩'s argument")?;
-                if b0 != self.st.star || l2 != l {
-                    return Err("⟨–⟩ on cells: a 2-cell between maps into L (higher cells are not in this slice)".into());
-                }
-                let us = self.st.tm(Tm::Cm(Cmp::Uni, vec![a[0], s], None));
-                let ut = self.st.tm(Tm::Cm(Cmp::Uni, vec![a[0], t], None));
-                self.infer(us)?;
-                self.infer(ut)?;
-                let mt = self.map_ty(w, a[0]);
-                Ok(self.st.arr(mt, us, ut))
+                Err("⟨–⟩ on cells is not a kernel rule (S83, spec §6.8): it is lift(⟨h⟩, ⟨h′⟩, ε_h ; α ; ε_{h′}⁻ˡ)".into())
             }
             Cmp::Eps(true) => Err("ε⁻ is not a kernel rule (S83, spec §6.8): it is (DES)'s inv_l(ε)".into()),
-            Cmp::Eta(_) => Err("η is not a kernel rule (S83, spec §6.8): η_f is lift(⟨f ; ι⟩, f, ε_{f;ι}), η⁻ is (DES)'s".into()),
             Cmp::Lift | Cmp::LiftE => {
                 arity(4)?;
                 self.cm_used = true;
-                let (l, kind, _) = self.cm_parts(a[0])?;
+                let (l, _, _) = self.cm_parts(a[0])?;
                 self.infer(a[0])?;
                 let (u, u2, al) = (a[1], a[2], a[3]);
                 let tu = self.infer(u)?;
@@ -4225,7 +4146,7 @@ impl Checker {
             let v = self.st.tm(Tm::Sg(SgK::Up(2), b, vec![]));
             return Ok((p, u, v));
         }
-        if m == 2 && crate::elab::lim_sheet() && crate::elab::lim_arrows() {
+        if m == 2 && crate::elab::lim_sheet() {
             // item 4, slice 2: P₂(C) is the cone with arrows of its diagram,
             // as the surface's Lim{…} is
             let b = self.cone_brep_arrows(&es, &th, &names)?;
@@ -4687,14 +4608,14 @@ impl Checker {
             Tm::Ev(..) => true,
             // (opq-mark): the marks stored when the definition was made opaque
             Tm::Opq(o, _) => self.st.opqs[o as usize].inv,
-            Tm::Beta(..) | Tm::BetaC(..) | Tm::BetaCL(..) | Tm::Eta(..) | Tm::Cone(..) => true, // head marks
+            Tm::Beta(..) | Tm::BetaC(..) | Tm::BetaCL(..) | Tm::Cone(..) => true, // head marks
             // ε of (GB-cut_{ρ,0}) at the pair and unit rows is invertible (chapter 8
             // §8.3); at the residual rows ε is |rescell|, refused as a primitive
             Tm::MM(Mm::CutE(_), _) => true,
             // DESC₀: the square is invertible
             Tm::MM(Mm::Gsq(_), _) => true,
             // FULL's ε/ε⁻ and η/η⁻ are invertible witnesses
-            Tm::Cm(Cmp::Eps(_) | Cmp::Eta(_) | Cmp::LiftE, _, _) => true,
+            Tm::Cm(Cmp::Eps(_) | Cmp::LiftE, _, _) => true,
             // (LIFT-inv): the lift of an inv cell is inv
             Tm::Cm(Cmp::Lift, a, _) => self.has_mark(a[3], MK::Inv)?,
             Tm::Pi(b, _, g) => match self.st.breps.get(b).clone() {

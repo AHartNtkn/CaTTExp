@@ -98,7 +98,6 @@ impl Checker {
                 ch.extend([w, g]);
                 (Tm::BetaC(b, i, z(&m), SK, SK), ch)
             }
-            Tm::Eta(b, i, x) => (Tm::Eta(b, i, SK), vec![x]),
             Tm::Cone(b, i, s, tt, h, cs) => {
                 let mut ch = s.clone();
                 ch.extend(tt.iter().copied());

@@ -205,7 +205,4 @@ impl Json {
         s
     }
 
-    pub fn len(&self) -> usize {
-        self.items.len()
-    }
 }

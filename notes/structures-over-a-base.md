@@ -59,6 +59,10 @@ E  :=  ∀( W;  h : W → H;  r : h ; a → h ; b;  κ : h ◃ g ≡ r ▹ p )
 ```
 Both are covariant expressions, so both entries are entries of the grammar, a cell → and a cell ≡, and both are declared over a cell of B like every other entry. The exception goes.
 
+Two points that the notation hides, both found when E was checked in Rocq (`rocq/Core/FullOver.v` (5), S150):
+- *E is a structure over X, B, p only.* H is the former X ↓ X inside E, and a, b, g are its generators. E is not a structure with H, a, b, g as parameters. The arguments of a former are leaves, and a generator term is none. Written with those parameters, E is refused as the source of e (`e_source_params_refused`).
+- *κ is up to associativity.* h ◃ g ends at h ; (a ; p), and r ▹ p ends at (h ; a) ; p. So κ is a cell between r ▹ p and h ◃ g moved along the two associativity cells, which is one coherence (`moved_whisker`). With this reading, the signature (d, o_d, e, o_e) is accepted and Img(g) is formed (`e_signature`, `kappa_moved`).
+
 **The cell of e.** Its ends are h ◃ d and r. By the schema h ◃ d lies over h ◃ g, by h ◃ o_d, and r lies over r ▹ p. So e has to be declared over a cell h ◃ g ≡ r ▹ p, and κ is one. o_e is e ▹ p ≡ κ, moved along h ◃ o_d. The one cell that this uses is
 ```
 (h ◃ d) ▹ p  ≡  h ◃ (d ▹ p)

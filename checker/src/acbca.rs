@@ -613,6 +613,22 @@ impl Checker {
             let (_, _, r) = self.eq_ends(pf)?;
             let t = self.infer(xiq)?;
             eprintln!("ΞQ ok: {}; |ΞQ| ≡ Q: {}", self.pp_ty(t).len(), r == qq);
+            let gl = self.abc_goals(b, w, c, c2, m, g, xp).map_err(|x| format!("[goals] {}", x))?;
+            let ty = self.ac_bca_type(b, w, c, c2, m, g)?;
+            let (_, l, _) = self.eq_ends(gl.pb3)?;
+            eprintln!("goals ok; pb3's left end is path_B: {}", l == ty.path_b);
+            let os_t = self.eqv_of(gl.vs, gl.xiq)?;
+            let ov = self.st.fresh_var("OS", os_t, Marks::default());
+            let os = self.st.var(ov);
+            let (_, vtl, vtr) = self.eq_ends(gl.vt)?;
+            if vtl != vtr { return Err("VT is not an endo-≡".into()); }
+            let rf = self.refl_any(vtl)?;
+            let ot_t = self.eqv_of(gl.vt, rf)?;
+            let tv = self.st.fresh_var("OT", ot_t, Marks::default());
+            let ot = self.st.var(tv);
+            let asm = self.abc_assemble(&gl, os, ot, ty.path_a).map_err(|x| format!("[assemble] {}", x))?;
+            let t = self.infer(asm)?;
+            eprintln!("ASSEMBLY ok (with test hypotheses): {}", self.pp_ty(t).len());
         }
         if std::env::var("KBCA_LKF").is_ok() {
             let mut sg1 = vec![w]; sg1.extend_from_slice(c);
@@ -3315,4 +3331,470 @@ impl Checker {
         let pf = self.mf_etr(ra, rc)?;
         Ok((xiq, pf, qq))
     }
+}
+
+#[derive(Clone, Debug)]
+pub(crate) enum Br {
+    L(usize),
+    C(Box<Br>, Box<Br>),
+}
+
+impl Br {
+    pub(crate) fn rn(lo: usize, hi: usize) -> Br {
+        if hi - lo == 1 { Br::L(lo) } else { Br::C(Box::new(Br::L(lo)), Box::new(Br::rn(lo + 1, hi))) }
+    }
+    pub(crate) fn c(a: Br, b: Br) -> Br {
+        Br::C(Box::new(a), Box::new(b))
+    }
+}
+
+impl Checker {
+    fn abc_br_build(&mut self, xs: &[TmId], t: &Br) -> R<TmId> {
+        match t {
+            Br::L(i) => Ok(xs[*i]),
+            Br::C(a, b) => {
+                let x = self.abc_br_build(xs, a)?;
+                let y = self.abc_br_build(xs, b)?;
+                self.comp(x, y)
+            }
+        }
+    }
+
+    /// t₁(xs) ≡ t₂(xs) for a chain of 3-cells xs and two bracketings
+    pub(crate) fn abc_assoc3(&mut self, xs: &[TmId], t1: &Br, t2: &Br) -> R<TmId> {
+        let n = xs.len();
+        let key = format!("abc_assoc3_{}_{:?}_{:?}", n, t1, t2);
+        let (t1c, t2c) = (t1.clone(), t2.clone());
+        let hd = self.mf_head(&key, &mut |ck, gn| {
+            let ct = ck.abc_h2(gn);
+            let mut cur = gn.v(ck, "f0", ct);
+            let mut cells = vec![];
+            for i in 0..n {
+                let nx = gn.v(ck, &format!("f{}", i + 1), ct);
+                let t = ck.st.arr(ct, cur, nx);
+                cells.push(gn.v(ck, &format!("a{}", i), t));
+                cur = nx;
+            }
+            let l = ck.abc_br_build(&cells, &t1c)?;
+            let r = ck.abc_br_build(&cells, &t2c)?;
+            ck.eqv_of(l, r)
+        })?;
+        let (_, f0, _) = self.cell_of(xs[0])?;
+        let mut args = self.abc_h2_args(f0)?;
+        args.push(f0);
+        for &x in xs {
+            let (_, _, y) = self.cell_of(x)?;
+            args.push(y);
+            args.push(x);
+        }
+        self.coh_at(hd, args)
+    }
+
+    /// ABSC : |k| ≡ |k′| from K : k ≡ k′ (k between 2-cells)
+    pub(crate) fn abc_absc(&mut self, ke: TmId) -> R<TmId> {
+        let hd = self.mf_head("abc_absc", &mut |ck, gn| {
+            let ct = ck.abc_h2(gn);
+            let f = gn.v(ck, "f", ct);
+            let g = gn.v(ck, "g", ct);
+            let t = ck.st.ty(Ty::Eqv(ct, f, g));
+            let k = gn.v(ck, "k", t);
+            let k2 = gn.v(ck, "k2", t);
+            let tt = ck.eqv_of(k, k2)?;
+            gn.v(ck, "K", tt);
+            let l = ck.coh_abs(k)?;
+            let r = ck.coh_abs(k2)?;
+            ck.eqv_of(l, r)
+        })?;
+        let (_, k, k2) = self.eq_ends(ke)?;
+        let (_, f, g) = self.eq_ends(k)?;
+        let mut args = self.abc_h2_args(f)?;
+        args.extend([f, g, k, k2, ke]);
+        self.coh_at(hd, args)
+    }
+
+    /// ABSC for k between 1-cells (maps): |k| ≡ |k′| from K : k ≡ k′
+    pub(crate) fn abc_absc1(&mut self, ke: TmId) -> R<TmId> {
+        let (_, k, k2) = self.eq_ends(ke)?;
+        let (mt, f, g) = self.eq_ends(k)?;
+        let (ins, out) = self.io(mt)?;
+        let n = ins.len();
+        let hd = self.mf_head(&format!("abc_absc1_{}", n), &mut |ck, gn| {
+            let (_, _, mt) = ck.gmaps(gn, n);
+            let f = gn.v(ck, "f", mt);
+            let g = gn.v(ck, "g", mt);
+            let t = ck.st.ty(Ty::Eqv(mt, f, g));
+            let k = gn.v(ck, "k", t);
+            let k2 = gn.v(ck, "k2", t);
+            let tt = ck.eqv_of(k, k2)?;
+            gn.v(ck, "K", tt);
+            let l = ck.coh_abs(k)?;
+            let r = ck.coh_abs(k2)?;
+            ck.eqv_of(l, r)
+        })?;
+        let mut args = ins;
+        args.extend([out, f, g, k, k2, ke]);
+        self.coh_at(hd, args)
+    }
+
+    /// WLC : wl3(a, m) ≡ |a;s ≡ a′;s| ; (wl3(a′, m) ; |a′;t ≡ a;t|) from A : a ≡ a′
+    /// (the whiskering ≡'s are ac_vwr(A, s) and its inverse at t)
+    pub(crate) fn abc_wlc(&mut self, ae: TmId, m: TmId) -> R<TmId> {
+        self.betacl_lib()?;
+        let hd = self.mf_head("abc_wlc", &mut |ck, gn| {
+            let s = ck.st.star;
+            let x = gn.v(ck, "x", s);
+            let y = gn.v(ck, "y", s);
+            let xy = ck.st.arr(s, x, y);
+            let f = gn.v(ck, "f", xy);
+            let g = gn.v(ck, "g", xy);
+            let fg = ck.st.arr(xy, f, g);
+            let a = gn.v(ck, "a", fg);
+            let a2 = gn.v(ck, "a2", fg);
+            let t = ck.st.ty(Ty::Eqv(fg, a, a2));
+            let ae = gn.v(ck, "A", t);
+            let h = gn.v(ck, "h", xy);
+            let gh = ck.st.arr(xy, g, h);
+            let b = gn.v(ck, "b", gh);
+            let c = gn.v(ck, "c", gh);
+            let bc = ck.st.arr(gh, b, c);
+            let m = gn.v(ck, "m", bc);
+            let l = ck.lib_app("bcl_wl3", &[a, m])?;
+            let w2 = ck.lib_app("bcl_wl3", &[a2, m])?;
+            let v1 = ck.ac_vwr(ae, b)?;
+            let v2 = ck.ac_vwr(ae, c)?;
+            let v2 = ck.mf_esym(v2)?;
+            let x1 = ck.coh_abs(v1)?;
+            let x2 = ck.coh_abs(v2)?;
+            let r = ck.comp(w2, x2)?;
+            let r = ck.comp(x1, r)?;
+            ck.eqv_of(l, r)
+        })?;
+        let (_, a, a2) = self.eq_ends(ae)?;
+        let (fg, f, gg) = self.cell_of(a)?;
+        let (_, x, y) = self.arr_parts(fg, "WLC")?;
+        let _ = fg;
+        let (_, b, c) = self.cell_of(m)?;
+        let (_, _, h) = self.cell_of(b)?;
+        self.coh_at(hd, vec![x, y, f, gg, a, a2, ae, h, b, c, m])
+    }
+
+    /// WRVC : wr3v(m, c) ≡ |s;c ≡ s;c′| ; (wr3v(m, c′) ; |t;c′ ≡ t;c|) from C : c ≡ c′
+    pub(crate) fn abc_wrvc(&mut self, m: TmId, ce: TmId) -> R<TmId> {
+        self.betacl_lib()?;
+        let hd = self.mf_head("abc_wrvc", &mut |ck, gn| {
+            let s = ck.st.star;
+            let x = gn.v(ck, "x", s);
+            let y = gn.v(ck, "y", s);
+            let xy = ck.st.arr(s, x, y);
+            let f = gn.v(ck, "f", xy);
+            let g = gn.v(ck, "g", xy);
+            let fg = ck.st.arr(xy, f, g);
+            let a = gn.v(ck, "a", fg);
+            let b = gn.v(ck, "b", fg);
+            let ab = ck.st.arr(fg, a, b);
+            let m = gn.v(ck, "m", ab);
+            let h = gn.v(ck, "h", xy);
+            let gh = ck.st.arr(xy, g, h);
+            let c = gn.v(ck, "c", gh);
+            let c2 = gn.v(ck, "c2", gh);
+            let t = ck.st.ty(Ty::Eqv(gh, c, c2));
+            let ce = gn.v(ck, "C", t);
+            let l = ck.lib_app("bcl_wr3v", &[m, c])?;
+            let w2 = ck.lib_app("bcl_wr3v", &[m, c2])?;
+            let v1 = ck.mf_vwl(a, ce)?;
+            let v2 = ck.mf_vwl(b, ce)?;
+            let v2 = ck.mf_esym(v2)?;
+            let x1 = ck.coh_abs(v1)?;
+            let x2 = ck.coh_abs(v2)?;
+            let r = ck.comp(w2, x2)?;
+            let r = ck.comp(x1, r)?;
+            ck.eqv_of(l, r)
+        })?;
+        let (_, a, b2) = self.cell_of(m)?;
+        let (fg, f, gg) = self.cell_of(a)?;
+        let (_, x, y) = self.arr_parts(fg, "WRVC")?;
+        let (_, c, c2) = self.eq_ends(ce)?;
+        let (_, _, h) = self.cell_of(c)?;
+        self.coh_at(hd, vec![x, y, f, gg, a, b2, m, h, c, c2, ce])
+    }
+}
+
+impl Checker {
+    /// RK : assoc_r(S, p, θ) ; (|e| ▹ θ) ≡ |(e ▹ θ)⁻¹ ; as(S, p, θ)|⁻¹ (as |esym1(…)|)
+    pub(crate) fn abc_rk(&mut self, s: TmId, p: TmId, th: TmId, e: TmId) -> R<TmId> {
+        let hd = self.mf_head("abc_rk", &mut |ck, gn| {
+            let st = ck.st.star;
+            let w = gn.v(ck, "W", st);
+            let l = gn.v(ck, "L", st);
+            let wl = ck.st.arr(st, w, l);
+            let s = gn.v(ck, "S", wl);
+            let a = gn.v(ck, "A", st);
+            let la = ck.st.arr(st, l, a);
+            let p = gn.v(ck, "p", la);
+            let b = gn.v(ck, "B", st);
+            let ab = ck.st.arr(st, a, b);
+            let th = gn.v(ck, "th", ab);
+            let wa = ck.st.arr(st, w, a);
+            let c = gn.v(ck, "c", wa);
+            let sp = ck.comp(s, p)?;
+            let t = ck.st.ty(Ty::Eqv(wa, sp, c));
+            let e = gn.v(ck, "e", t);
+            let a0 = ck.assoc_r(s, p, th)?;
+            let ae = ck.coh_abs(e)?;
+            let b0 = ck.whisk_r(ae, th)?;
+            let l = ck.comp(a0, b0)?;
+            let wj = ck.mf_wr(e, th)?;
+            let wjs = ck.esym1(wj)?;
+            let asp = ck.mf_as(s, p, th)?;
+            let kg = ck.etr_any(wjs, asp)?;
+            let kgs = ck.esym1(kg)?;
+            let r = ck.coh_abs(kgs)?;
+            ck.eqv_of(l, r)
+        })?;
+        let (w, l) = self.ends3(s)?;
+        let (_, a) = self.ends3(p)?;
+        let (_, b) = self.ends3(th)?;
+        let (_, _, c) = self.eq_ends(e)?;
+        self.coh_at(hd, vec![w, l, s, a, p, b, th, c, e])
+    }
+
+    /// ABSREFL : |refl(x)| ≡ id(x) for a 2-cell x
+    pub(crate) fn abc_absrefl(&mut self, x: TmId) -> R<TmId> {
+        let hd = self.mf_head("abc_absrefl", &mut |ck, gn| {
+            let ct = ck.abc_h2(gn);
+            let x = gn.v(ck, "x", ct);
+            let r = ck.refl_any(x)?;
+            let l = ck.coh_abs(r)?;
+            let i = ck.id(x)?;
+            ck.eqv_of(l, i)
+        })?;
+        let mut args = self.abc_h2_args(x)?;
+        args.push(x);
+        self.coh_at(hd, args)
+    }
+
+    /// RU3 : a ; (b ; id) ≡ a ; b for 3-cells
+    pub(crate) fn abc_ru3(&mut self, a: TmId, b: TmId) -> R<TmId> {
+        let hd = self.mf_head("abc_ru3", &mut |ck, gn| {
+            let ct = ck.abc_h2(gn);
+            let f = gn.v(ck, "f", ct);
+            let g = gn.v(ck, "g", ct);
+            let fg = ck.st.arr(ct, f, g);
+            let a = gn.v(ck, "a", fg);
+            let h = gn.v(ck, "h", ct);
+            let gh = ck.st.arr(ct, g, h);
+            let b = gn.v(ck, "b", gh);
+            let ih = ck.id(h)?;
+            let bi = ck.comp(b, ih)?;
+            let l = ck.comp(a, bi)?;
+            let r = ck.comp(a, b)?;
+            ck.eqv_of(l, r)
+        })?;
+        let (_, f, g) = self.cell_of(a)?;
+        let (_, _, h) = self.cell_of(b)?;
+        let mut args = self.abc_h2_args(f)?;
+        args.extend([f, g, a, h, b]);
+        self.coh_at(hd, args)
+    }
+
+    /// Ξ_P : T₂ ; rest ≡ β_c(y) ; (m_y ; c′_g) and |Ξ_P| ≡ P := p₂ ; (… ; p₆)
+    pub(crate) fn abc_xip(&mut self, b: BrepId, w: TmId, c: &[TmId], c2: &[TmId], m: &[TmId], g: usize) -> R<(TmId, TmId, TmId)> {
+        self.betacl_lib()?;
+        let (xi, yi, theta) = self.ac_arrow_ends(b, g)?;
+        let bu = self.sig_upsilon(b)?;
+        let (pif, pix, piy) = (bu[g], bu[xi], bu[yi]);
+        let mut sg1 = vec![w];
+        sg1.extend_from_slice(c);
+        let mut sg2 = vec![w];
+        sg2.extend_from_slice(c2);
+        let l2 = self.st.tm(Tm::Sg(SgK::Lift(0), b, sg2.clone()));
+        let aa = self.ac_lamc(b, w, c, c2, m)?;
+        let e = self.cone_beta_eq(b, &sg2, xi)?;
+        let b2x = self.coh_abs(e)?;
+        let e = self.cone_beta_eq(b, &sg2, yi)?;
+        let b2y = self.coh_abs(e)?;
+        let e = self.cone_beta_eq(b, &sg1, yi)?;
+        let b1y = self.coh_abs(e)?;
+        let bb2 = self.ac_beta_arrow(b, &sg2, g)?;
+        let b2f = self.coh_abs(bb2)?;
+        let chy = self.ac_betac_leg(b, w, c, c2, m, yi)?;
+        let bcy = self.coh_abs(chy)?;
+        let my = m[yi - 1];
+        let c2f = c2[g - 1];
+        let l2pif = self.whisk_l(l2, pif)?;
+        let a2 = self.assoc_r(l2, pix, theta)?;
+        let b2xt = self.whisk_r(b2x, theta)?;
+        let aapy = self.whisk_r(aa, piy)?;
+        let p2 = self.lib_app("bcl_brk1", &[aapy, l2pif, a2, b2xt])?;
+        let p3 = self.lib_app("bcl_wl3", &[aapy, b2f])?;
+        let p4 = self.lib_app("bcl_va", &[aapy, b2y, c2f])?;
+        let p5 = self.lib_app("bcl_wr3v", &[bcy, c2f])?;
+        let p6 = self.lib_app("bcl_va'", &[b1y, my, c2f])?;
+        let pp = self.abc_rnest(&[p2, p3, p4, p5, p6])?;
+        let x2 = self.abc_lib_e("bcl_brk1", p2)?;
+        let a2e = self.abc_lib_a("bcl_brk1", p2)?;
+        let x3 = self.abc_lib_c("bcl_wl3", p3, bb2)?;
+        let a3e = self.abc_lib_ca("bcl_wl3", p3, bb2)?;
+        let x4 = self.abc_lib_e("bcl_va", p4)?;
+        let a4e = self.abc_lib_a("bcl_va", p4)?;
+        let x5 = self.abc_lib_c("bcl_wr3v", p5, chy)?;
+        let a5e = self.abc_lib_ca("bcl_wr3v", p5, chy)?;
+        let x6 = self.abc_lib_e("bcl_va'", p6)?;
+        let a6e = self.abc_lib_a("bcl_va'", p6)?;
+        let (xip, ra) = self.abc_rchain_abs(&[x2, x3, x4, x5, x6])?;
+        let rc = self.abc_rnest_cong(&[a2e, a3e, a4e, a5e, a6e])?;
+        let pf = self.mf_etr(ra, rc)?;
+        Ok((xip, pf, pp))
+    }
+}
+
+impl Checker {
+    /// The pieces the identification has to prove, and the assembly from them.
+    /// From X′ : ich(Φ, π_g) ≡ mv2(kf, kg, ks, kt; m_g) returns (VS, Ξ_Q, VT′, …)
+    /// where the two goals are OS : VS ≡ Ξ_Q and OT : VT′ ≡ refl, and, given
+    /// them, the ≡ path_B ≡ path_A.
+    #[allow(clippy::too_many_arguments)]
+    pub(crate) fn abc_goals(&mut self, b: BrepId, w: TmId, c: &[TmId], c2: &[TmId], m: &[TmId], g: usize, xp: TmId) -> R<AbcGoals> {
+        self.betacl_lib()?;
+        let (xi, yi, theta) = self.ac_arrow_ends(b, g)?;
+        let bu = self.sig_upsilon(b)?;
+        let pix = bu[xi];
+        let mut sg1 = vec![w];
+        sg1.extend_from_slice(c);
+        let mut sg2 = vec![w];
+        sg2.extend_from_slice(c2);
+        let l2 = self.st.tm(Tm::Sg(SgK::Lift(0), b, sg2.clone()));
+        let (_, ich, xr) = self.eq_ends(xp)?;
+        let Tm::Coh(_, xa) = self.st.tmd(xr).clone() else { return Err("goals: X′".into()) };
+        let k = xa.len() - 14;
+        let (kf, kg, ks, kt) = (xa[k + 3], xa[k + 6], xa[k + 9], xa[k + 12]);
+        let mg = m[g - 1];
+        let ej = self.esym_arg_pub(kf)?;
+        let e2x = self.cone_beta_eq(b, &sg2, xi)?;
+        let rk = self.abc_rk(l2, pix, theta, e2x)?;
+        let (_, rest, akgs) = self.eq_ends(rk)?;
+        let (_, s2, t2) = self.cell_of(ich)?;
+        let (_, s, t) = self.cell_of(mg)?;
+        // E1 : p₁ ≡ |s₂ ; rest ≡ s₂ ; |kg⁻¹|| ; (wr3v(ich, |kg⁻¹|) ; |…|⁻¹)
+        let p1 = self.lib_app("bcl_wr3v", &[ich, rest])?;
+        let e1 = self.abc_wrvc(ich, rk)?;
+        let v1 = self.mf_vwl(s2, rk)?;
+        let v1t = { let x = self.mf_vwl(t2, rk)?; self.mf_esym(x)? };
+        // E2 : wr3v(ich, |kg⁻¹|) ≡ wr3v(mv2(…), |kg⁻¹|) ≡ |XS| ; (wl3(|e|, m) ; |XT|)
+        let wi = self.lib_app("bcl_wr3v", &[ich, akgs])?;
+        let e2a = self.abc_lib_m("bcl_wr3v", wi, xp)?;
+        let e2b = self.abc_mv2x(kf, kg, ks, kt, mg)?;
+        let e2 = self.mf_etr(e2a, e2b)?;
+        let e = self.esym1(kf)?;
+        let (ks2, kt2) = self.abc_kss(e, kg, ks, kt)?;
+        let xs = self.abc_xs(e, kg, ks2)?;
+        let xt = self.abc_xt(e, kg, kt2)?;
+        // E3 : wl3(|e|, m) ≡ |vA_s| ; (wl3(β_c(y), m) ; |vA_t⁻¹|)
+        let ess = self.abc_ess(ej)?;
+        let esss = self.mf_esym(ess)?;
+        let ae = self.abc_absc1(esss)?;
+        let e3 = self.abc_wlc(ae, mg)?;
+        let vas = self.ac_vwr(ae, s)?;
+        let vat = { let x = self.ac_vwr(ae, t)?; self.mf_esym(x)? };
+        let b1y = self.coh_abs(ej)?;
+        let wl = self.lib_app("bcl_wl3", &[b1y, mg])?;
+        // p₁ ≡ the 7-factor composite, then path_B
+        let (axs, axt) = (self.coh_abs(xs)?, self.coh_abs(xt)?);
+        let (av1, av1t) = (self.coh_abs(v1)?, self.coh_abs(v1t)?);
+        let (avas, avat) = (self.coh_abs(vas)?, self.coh_abs(vat)?);
+        let ae0 = self.coh_abs(e)?;
+        let wl0 = self.lib_app("bcl_wl3", &[ae0, mg])?;
+        // wl0 ≡ avas ; (wl ; avat)   (E3)
+        // XS-block: axs ; (wl0 ; axt) ≡ axs ; ((avas ; (wl ; avat)) ; axt)
+        let rx = self.refl_any(axs)?;
+        let rt = self.refl_any(axt)?;
+        let c1 = self.abc_cong3(e3, rt)?;
+        let c2_ = self.abc_cong3(rx, c1)?;
+        let e2 = self.mf_etr(e2, c2_)?;
+        // p₁ ≡ av1 ; (W ; av1t) with W ≡ (by e2) …
+        let (_, _, e1r) = self.eq_ends(e1)?;
+        let _ = e1r;
+        let r1 = self.refl_any(av1)?;
+        let r2 = self.refl_any(av1t)?;
+        let c3 = self.abc_cong3(e2, r2)?;
+        let c4 = self.abc_cong3(r1, c3)?;
+        let pb1 = self.mf_etr(e1, c4)?; // p₁ ≡ av1 ; ((axs ; ((avas ; (wl ; avat)) ; axt)) ; av1t)
+        let (xip, xipf, pp) = self.abc_xip(b, w, c, c2, m, g)?;
+        let (xiq, xiqf, qq) = self.abc_xiq(b, w, c, c2, m, g)?;
+        // path_B = p₁ ; P
+        let rp = self.refl_any(pp)?;
+        let pb2 = self.abc_cong3(pb1, rp)?;
+        let leaves = [av1, axs, avas, wl, avat, axt, av1t, pp];
+        let t1 = Br::c(Br::c(Br::L(0), Br::c(Br::c(Br::L(1), Br::c(Br::c(Br::L(2), Br::c(Br::L(3), Br::L(4))), Br::L(5))), Br::L(6))), Br::L(7));
+        let t2_ = Br::c(Br::rn(0, 3), Br::c(Br::L(3), Br::rn(4, 8)));
+        let ra = self.abc_assoc3(&leaves, &t1, &t2_)?;
+        let pb3 = self.mf_etr(pb2, ra)?;
+        // the goals
+        let (vs, vsa) = self.abc_rchain_abs(&[v1, xs, vas])?;
+        let (vt, vta) = self.abc_rchain_abs(&[vat, xt, v1t, xip])?;
+        let _ = (s, t, ks2, kt2);
+        Ok(AbcGoals { vs, vsa, xiq, xiqf, qq, vt, vta, xipf, pb3, wl, leaves: leaves.to_vec(), p1 })
+    }
+
+    /// the assembly from OS : VS ≡ Ξ_Q and OT : VT ≡ refl
+    pub(crate) fn abc_assemble(&mut self, gl: &AbcGoals, os: TmId, ot: TmId, path_a: TmId) -> R<TmId> {
+        // prefix: av1 ; (axs ; avas) ≡ |VS| ≡ |Ξ_Q| ≡ Q
+        let s1 = self.mf_esym(gl.vsa)?;
+        let s2 = self.abc_absc(os)?;
+        let pre = self.mf_chain(vec![s1, s2, gl.xiqf])?;
+        // suffix: avat ; (axt ; (av1t ; P)) ≡ |VT| (with P ≡ |Ξ_P|) ≡ |refl| ≡ id
+        let lv = &gl.leaves;
+        let (ra4, ra5, ra6) = (self.refl_any(lv[4])?, self.refl_any(lv[5])?, self.refl_any(lv[6])?);
+        let xps = self.mf_esym(gl.xipf)?;
+        let a = self.abc_cong3(ra6, xps)?;
+        let a = self.abc_cong3(ra5, a)?;
+        let a = self.abc_cong3(ra4, a)?;
+        let vtas = self.mf_esym(gl.vta)?;
+        let ot2 = self.abc_absc(ot)?;
+        let (_, _, rf) = self.eq_ends(ot)?;
+        let (_, _, x) = self.eq_ends(rf).map(|(a, b, _)| (a, b, b)).or_else(|_| -> R<(TyId, TmId, TmId)> { let rf_t = self.infer(rf)?; let Ty::Eqv(t, x, _) = self.st.tyd(rf_t).clone() else { return Err("x".into()) }; Ok((t, x, x)) })?;
+        let ar = self.abc_absrefl(x)?;
+        let suf = self.mf_chain(vec![a, vtas, ot2, ar])?;
+        // path_B ≡ pre-part ; (wl ; suf-part) ≡ Q ; (wl ; id) ≡ Q ; wl ≡ path_A
+        let rw = self.refl_any(gl.wl)?;
+        let c1 = self.abc_cong3(rw, suf)?;
+        let c2 = self.abc_cong3(pre, c1)?;
+        let ru = self.abc_ru3(gl.qq, gl.wl)?;
+        let Tm::Coh(_, _) = self.st.tmd(gl.qq).clone() else { return Err("Q".into()) };
+        // Q ; wl is (q₁ ; (… ; q₇)) ; wl; path_A is q₁ ; (… ; (q₇ ; wl))
+        let mut qs = vec![];
+        let mut cur = gl.qq;
+        for _ in 0..6 {
+            let Tm::Coh(_, a) = self.st.tmd(cur).clone() else { return Err("Q's factors".into()) };
+            let n = a.len();
+            qs.push(a[n - 3]);
+            cur = a[n - 1];
+        }
+        qs.push(cur);
+        qs.push(gl.wl);
+        let t1 = Br::c(Br::rn(0, 7), Br::L(7));
+        let t2 = Br::rn(0, 8);
+        let fin = self.abc_assoc3(&qs, &t1, &t2)?;
+        let all = self.mf_chain(vec![gl.pb3, c2, ru, fin])?;
+        let (_, _, r) = self.eq_ends(all)?;
+        if r != path_a {
+            return Err("assembly: the right end is not path_A".into());
+        }
+        Ok(all)
+    }
+}
+
+pub(crate) struct AbcGoals {
+    pub vs: TmId,
+    pub vsa: TmId,
+    pub xiq: TmId,
+    pub xiqf: TmId,
+    pub qq: TmId,
+    pub vt: TmId,
+    pub vta: TmId,
+    pub xipf: TmId,
+    pub pb3: TmId,
+    pub wl: TmId,
+    pub leaves: Vec<TmId>,
+    pub p1: TmId,
 }

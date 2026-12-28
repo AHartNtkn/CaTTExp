@@ -1281,7 +1281,7 @@ impl Checker {
                                 eprintln!("KT: L14's G′ ok");
                                 let mi = self.abc_mvinv(ci)?;
                                 let rhs = self.mf_etr(gp, mi)?;
-                                let mut ex2 = ex14.clone(); ex2.push(("!Gp", gp));
+                                let ex2 = ex14.clone();
                                 let l14 = self.rt_gen_k(None, k14, rhs, &ex2).map_err(|e| format!("[L14] {}", e.chars().take(1500).collect::<String>()))?;
                                 let t = self.infer(l14)?; eprintln!("KT: L14 ok ({})", self.pp_ty(t).len());
                                 Ok(())

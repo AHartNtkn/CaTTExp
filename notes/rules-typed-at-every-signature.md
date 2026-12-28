@@ -1,6 +1,6 @@
 # The rules are well typed at every signature
 
-*2026-12-28, ledger S153, thread "Encode structures over ⋆ in Rocq". Argument level. The theorem and its proof (§§1 to 4) are read independently (`reviews/rules-typed-check-2026-12-28.md`). Its corrections R-1 to R-4 are written in. It is the paper proof of Thm 6 of `conjectures/outbox/complete-rocq-formalization.md` (gap F4 there). f ; g is f first.*
+*2026-12-28, ledger S153, thread "Encode structures over ⋆ in Rocq". Argument level. The theorem and its proof (§§1 to 4) are read independently (`reviews/rules-typed-check-2026-12-28.md`). Its corrections R-1 to R-4 are written in, and the corrected text got a second look. It is the paper proof of Thm 6 of `conjectures/outbox/complete-rocq-formalization.md` (gap F4 there). f ; g is f first.*
 
 ## 0. Result
 
@@ -91,7 +91,7 @@ So S(h) : S(σ) → S(τ), and S(1_σ) : S(σ) → S(σ) is its instance.
 
 **(con)** in general: C is a type over Γ, E and p : C[δ], so C[e] is a type by substitution, and con(p)[δ] ≡ p is formed over C[δ].
 
-**Inputs beside the carrier.** *Residuals:* [σ] : (W⃗ ▸ A\C) and [σ] ; υ ≡ σ are typed by one planar composite. The telescope (f, κ) has the point ([σ], the cell of (lift)). *(arrow):* c[0], c[1] and c[i] are planar coherences. For c[i] the root carries the disk of c in the gap before the slot of I, and the slot is filled by the vertex of i. Their shapes are neighbours in the input word, so the tree has a total cell, and SC holds for a displayed type whose ends have the value of its two boundaries. Such a type exists for every j: `../spec/05-derived-constructions.md` §5.3.1 writes one by recursion on j, whose lower faces are s[0], s[i], t[0], t[i] literally. mv(m; k, l) is (con) along k and then along l, at the type ∂ᵢ(s, t; –, –), which is allowed since (≡) has no condition on C. So mv(m; refl, refl) ≡ m is (con-β) there. At j = 0, where mv(m; k, l) is k⁻¹ ; m ; l, both are coherences.
+**Inputs beside the carrier.** *Residuals:* [σ] : (W⃗ ▸ A\C) and [σ] ; υ ≡ σ are typed by one planar composite. The telescope (f, κ) has the point ([σ], the cell of (lift)). *(arrow):* c[0], c[1] and c[i] are planar coherences. For c[i] the root carries the disk of c in the gap before the slot of I, and the slot is filled by the vertex of i. Their shapes are neighbours in the input word, so the tree has a total cell, and SC holds for a displayed type whose ends have the value of its two boundaries. Such a type exists for every j: `../spec/05-derived-constructions.md` §5.3.1 writes one by recursion on j, whose lower faces are s[0], s[i], t[0], t[i] literally. mv(m; k, l) is (con) along k and then along l, at the type ∂ᵢ(s, t; –, –), which is allowed since (≡) has no condition on C. So mv(m; refl, refl) ≡ m is (con-β) there, used twice. At j = 0, where mv(m; k, l) is k⁻¹ ; m ; l, both are coherences.
 
 **(prod), (img), (fill)** are not indexed by signatures. Their types are finitely many closed expressions over a generic context, and are typed by the parts above and by §8.
 

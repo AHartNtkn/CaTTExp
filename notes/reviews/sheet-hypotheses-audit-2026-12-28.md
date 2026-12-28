@@ -98,3 +98,32 @@ All of them lie over S⃗ by the principle, and none of the false conclusions fo
 *One wording point:* the formula (θ ▹ p_G) · o′ ≡ o is given at ⋆⁺. At ⋆⁻ it reads (θ ▹ p_F) · o′ ≡ o, with m : E_G → E_F. "At ⋆⁻ reversed" could be added. It is a reading, not a gap.
 
 **The sheet part of S158 is closed.**
+
+## Update 3, 2026-12-28: §11 against today's narrower signatures
+
+The coordinator asked first: does any derived rule of §11 use an entry that S155, S157 or S158 now refuses? Those entries are directed cells of dimension ≥ 2 over ⋆, signatures over Core(Z) that are not fibrewise, cells ≡ between families that do not lie over S⃗, and cells over ⋆ outside the gap of the side.
+
+**No derived rule uses a refused entry.** Rule by rule:
+
+| Derived rule | What it uses | Affected? |
+|---|---|---|
+| (effective), (DESC), (DESC-maps), (universal), (C2), (glue-tr), (effective⁻) | (lift) into ⋆ at the pushout (a cell ≡ between operations) and at the cylinder (an arrow between maps) | no |
+| Gluing over a finite colimit; universality "in every dimension" | (DESC) at most twice for each variable of Γ. An index cell of dimension ≥ 2 is glued through iterated cylinders, which makes the cell pseudo in the fibre by itself (`directed-cells-over-the-sort.md` §2, last paragraph). (lift) into ⋆ is not used at a Δ with 2-cells | no |
+| Homs of a suspension, ΩS¹ ≃ ℤ, coproducts, the Grothendieck construction over graphs | operations with a shape input, and cells of dimension 1 or ≡ | no |
+| (core-grpd), (k-core), and the classifier of `directed-classifier.md` | (DESC) at → and ≡ along cylinders and pseudo pushouts, a sequential colimit as one pushout over ℕ, and a localisation as a gluing at ≡. "Img(F) for a family F" is "full" over ⋆, whose κ lies over W since S158 | no |
+| Over ⋆: the list base (k : B; W : ⋆; v : W → D_k) | the middle cell v : a ; El → k ; D_k, a cell of a cone in ⋆ between families over W, in either direction. It lies over W by the S158 principle. "Middle" here is the middle of X.N, not a gap | no |
+| Over ⋆: a family with fibres in a full X over Core(S) is classified by one map | Ψ over Core(S) | this is the text of S157, which "Prove the whole kernel sound" reads; not reread here |
+| (tr), (tr-lift), (base-change), (DJ-…), Fib(G, G′), Map_Y | cones over Γ. Their cells are cells of cones, so they lie over the base because s is an entry | no |
+| (ext), (shape), (tensor), (lift→), (higher), cells of cones, (cubes), (cells), (ff-side), invertible cells, gaps, groupoid data, Core | objects over Γ | no |
+
+**B-1, one statement whose proof does not reach all of today's signatures.** "Composition of morphisms", "Determination", "Change of structure", "Uniqueness", "Terms over a variable structure" and (nat-c) cite `morphisms-by-contraction.md` §§3, 8 and 9 (2026-12-23). That proof is an induction on the entries of an unbased signature. It predates carriers over a base. So the entries p and o (over an object), El with its lifts and the cells o with inverse data (over ⋆), and the entries of Ψ over Core(Z) are not among its cases.
+
+*The missing cases, argued here:*
+- **p and o over an object B.** They are entries, and their components are those of an operation into an object over Γ and of a cell. Both cases exist in §8 there.
+- **El over ⋆.** The component is an equivalence El_σ ≡ h_X ; El_τ over σ_X. For f ; g the composite is El_σ ≡ f ; El_τ ≡ f ; g ; El_ρ, by base change along f. Its uniqueness is (nat) at the type w ≡ w′ (§6, the clause for terms of ⋆). Lifts are a property and need no case.
+- **The cells o over ⋆.** These are cell entries between total objects, so they fall under the case of a cell entry, with the total objects carried along by the El components above.
+- **Ψ over Core(Z).** Ψ is a signature in the objects over Core(Z), so the same induction runs in that slice.
+
+So I expect the statements to hold, but the external team should be told that the cited proof covers unbased signatures only, and that the cases above are argued, unread. *Owner of the write-up:* this thread, as an addition to `morphisms-by-contraction.md` §8, with a reader to be asked.
+
+**Rest of §11.** I read it for the hypotheses it states against the notes it cites, as far as the coordinator's question goes. Nothing else needs a condition that the sheet no longer allows.

@@ -12,18 +12,25 @@ rocq makefile -f _RocqProject -o Makefile.rocq
 make -j4 -f Makefile.rocq
 ```
 
-**What is in the default build.** `_RocqProject` lists the library: definitions, theorems and the lemmas they need.
-Examples, tables of computed cases, refused terms and the axiom audit (`Examples/Assumptions.v`) are listed in
-`_RocqExamples`. No theorem depends on them. Build them after the library, when a rule or a checker that they run has
-changed:
+**What is in the default build.** There are three lists of files, built in this order:
+
+- `_RocqProject`, the default: the kernel, its checker and the theorems about them.
+- `_RocqDerived`: constructions inside the kernel, such as families over a circle, (cubes) from (fill), and structures
+  over ⋆. Each is a particular term, and most of the proofs run the checker on it, which is slow. No theorem of the
+  default build uses them.
+- `_RocqExamples`: examples, tables of computed cases, refused terms and the axiom audit (`Examples/Assumptions.v`).
+  Nothing depends on them.
+
+The last two are not checked by a default build or by `premerge.sh`. Build them when a rule, or a checker that they run,
+has changed:
 
 ```sh
-rocq makefile -f _RocqExamples -o Makefile.examples
-make -j4 -f Makefile.examples
+rocq makefile -f _RocqDerived -o Makefile.derived && make -j4 -f Makefile.derived
+rocq makefile -f _RocqExamples -o Makefile.examples && make -j4 -f Makefile.examples
 ```
 
 `python3 check_project.py` checks this split, and that there is no axiom and no unfinished proof. `premerge.sh` runs it.
-An `Example` may stay in a library file only if a proof there uses it.
+An `Example` may stay outside `_RocqExamples` only if a proof uses it.
 
 **Before merging a pull request that touches `rocq/`**, run `./premerge.sh` right before the merge, with the
 branch checked out and committed. Two pull requests that each build alone can break `main` together. The script

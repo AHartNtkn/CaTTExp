@@ -25,3 +25,6 @@ cross_runner.ml*
 Makefile.examples
 Makefile.examples.conf
 .Makefile.examples.d
+Makefile.derived
+Makefile.derived.conf
+.Makefile.derived.d

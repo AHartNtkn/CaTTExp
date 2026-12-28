@@ -2873,6 +2873,14 @@ impl Checker {
             let ds = self.esym1(de)?;
             rs.push(self.etr_any(ce, ds)?);
         }
+        if std::env::var("KFKX_H").is_ok() {
+            for e in 0..2 {
+                match self.rt_gen_k(None, wz[e], rs[e], &atr) {
+                    Ok(h) => { let t = self.infer(h)?; eprintln!("F_kx: H{} ok ({})", e, self.pp_ty(t).len()); }
+                    Err(x) => eprintln!("F_kx: H{} failed: {}", e, x.chars().take(1500).collect::<String>()),
+                }
+            }
+        }
         let gl = self.mv(s, wz[0], wz[1])?;
         let gr = self.mv(s, rs[0], rs[1])?;
         let x1 = self.rt_gen_k(Some(&format!("fkx_g{}", n)), gl, gr, &atr).map_err(|x| format!("[F_kx G] {}", x))?;

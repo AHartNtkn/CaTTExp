@@ -239,7 +239,9 @@ impl Checker {
                 // a ≡ left in the type after contraction is a cell like any
                 // other here, as in the bare form (check_slot_head)
                 Ty::Eqv(b, _, _) if self.op_parts(b).is_none() => a = b,
-                Ty::Arr(b, s, u) | Ty::Gap(_, b, s, u) => {
+                // the lowest level may itself be a ≡ between the maps (an
+                // invertible cell over them), as in the bare form
+                Ty::Arr(b, s, u) | Ty::Gap(_, b, s, u) | Ty::Eqv(b, s, u) => {
                     if self.op_parts(b).is_some() && b != star {
                         let tg = self.cell_gap(a)?;
                         if let Some(wg) = word_gap {

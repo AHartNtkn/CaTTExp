@@ -40,7 +40,7 @@ There is one syntax, with de Bruijn indices, and one table of rules. A context, 
 
 `Checker/` decides the side conditions and runs the table. It is **not proved correct**, and no file of `Kernel/` uses it. It exists for the tests.
 
-`Tests/` runs the checker as an OCaml program. The tests cover every former, all kinds of entries of signatures, the components of the identity morphism and of the lift for each of a list of signatures, and side conditions that must fail. A test says that one instance is well typed. That every accepted signature has well-typed rules is a theorem to be proved, not something the tests show.
+`Tests/` runs the checker as an OCaml program. The tests cover every former, all kinds of entries of signatures, the components of the identity morphism and of the lift for each of a list of signatures, and side conditions that must fail. `Tests/replay.ml` runs the table on items that the native checker exports, see [checker/README.md](../checker/README.md), "The second check". A test says that one instance is well typed. That every accepted signature has well-typed rules is a theorem to be proved, not something the tests show.
 
 ## Other files
 

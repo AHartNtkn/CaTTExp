@@ -10,7 +10,7 @@ for f in Common Terms Structures OverStar NotionCases Refused; do
     rocq compile -native-compiler no -w none -Q .. CaTTExp $f.v; fresh=0; fi
 done
 rocq compile -native-compiler no -w none -Q .. CaTTExp -output-directory "$out" All.v
-cp main.ml "$out"; cd "$out"
-ocamlfind ocamlopt -O3 -w -a -package unix -linkpkg kernel.mli kernel.ml main.ml -o tests
+cp run.ml main.ml "$out"; cd "$out"
+ocamlfind ocamlopt -O3 -w -a -package unix -linkpkg kernel.mli kernel.ml run.ml main.ml -o tests
 ulimit -s unlimited 2>/dev/null || true
 exec ./tests "$@"

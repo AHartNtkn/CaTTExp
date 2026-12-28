@@ -56,6 +56,10 @@ pub struct Elab {
     /// the rejected `fail` items (negative controls), for the export's
     /// `checks Γ t A ≡ false` claims (ledger S77(g)): (label, Γ, A, t)
     pub rejected: Vec<(String, Vec<VarId>, TyId, TmId)>,
+    /// the coherence of the `coh` item at hand, and those of the rejected
+    /// `fail coh` items, for the export
+    pending_head: Option<HeadId>,
+    pub rejected_heads: Vec<(String, HeadId)>,
     pub imported: Vec<String>,
     pub file: String,
     /// The variable of a closed telescope is canonical in its prefix: two
@@ -255,6 +259,8 @@ impl Elab {
             pending_check: None,
             pending_reject: None,
             rejected: vec![],
+            pending_head: None,
+            rejected_heads: vec![],
             sizes: Default::default(),
             insert: false,
             mu_names: HashMap::new(),
@@ -3379,10 +3385,14 @@ impl Elab {
         };
         self.pending_check = None;
         self.pending_reject = None;
+        self.pending_head = None;
         self.defaulted = 0;
         let res = self.item_inner(it);
         if let (Err(_), Some(pr), true) = (&res, self.pending_reject.take(), expect_fail) {
             self.rejected.push((format!("{}:{}", self.file, line), pr.0, pr.1, pr.2));
+        }
+        if let (Err(_), Some(h), true) = (&res, self.pending_head.take(), expect_fail) {
+            self.rejected_heads.push((format!("{}:{}", self.file, line), h));
         }
         if self.pseudo_default && self.defaulted > 0 && matches!(it, Item::Check { .. }) {
             self.lint_out.push(format!(
@@ -3829,6 +3839,9 @@ impl Elab {
                 self.ck.st.ctx_names.entry(c).or_insert(names.clone());
                 let h = self.ck.st.heads.intern(Head { ctx: c, ty: lty, disp: 0 });
                 self.ck.st.head_names.insert(h, name.clone());
+                // a contraction that the user writes can be refused where the
+                // coherence is not; the Rocq kernel finds its own
+                self.pending_head = Some(h).filter(|_| disp.is_none());
                 // a head with ≡-entries carries its contraction, displayed
                 // (the elaborator chooses it; the kernel verifies it)
                 let h = match disp {

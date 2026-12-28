@@ -1,3 +1,0 @@
-name: kcheck-cross
-include: . ../../archive/agda/src
-flags: --safe

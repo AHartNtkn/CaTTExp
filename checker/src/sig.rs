@@ -468,7 +468,7 @@ impl Checker {
     }
 
     /// generic τ⃗ and h⃗ : σ → τ over the first j entries: (τ⃗ ++ h⃗ variables, τ⃗ terms)
-    fn sig_generic(&mut self, b: BrepId, sg: &[TmId], j: usize) -> R<(Vec<VarId>, Vec<TmId>)> {
+    pub(crate) fn sig_generic(&mut self, b: BrepId, sg: &[TmId], j: usize) -> R<(Vec<VarId>, Vec<TmId>)> {
         let (_, es) = self.sig_entries(b)?;
         let star = self.st.star;
         let mut tv: Vec<VarId> = vec![];

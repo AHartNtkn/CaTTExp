@@ -1,8 +1,6 @@
 -- Vignette 8. The mark rules of spec §3.3 on pure terms, one rule at a time.
 -- Each positive item takes inv_l of a pure term, so (DES) asks for `inv`;
--- each negative item removes the mark that the rule reads. The cross-check
--- (`cross-check.sh`) proves every inv/ps verdict on the pure subterms
--- against CaTTExp.Gray.MarksG.
+-- each negative item removes the mark that the rule reads.
 import "02-lax-naturality.ktt"
 import "03-gray-cube-eh.ktt"
 

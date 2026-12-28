@@ -62,7 +62,7 @@ Definition homs o s (Z : tm) (x : nat) (a b : tm) : sg :=                       
   let F f := pulled (v 1) (to f) (v (x + 2)) (fam o s (x - 6)) in
   Sg Last (star_cell To (F a) (F b) (shortest es (val_total (fst (star_ends (F a) (F b))))) [] 2 :: es).
 Definition universe o s : list entry := let P := times_sg (v 14) (v 14) in
-  valued (fld (point o s) (maps [Core.core (times (v 13) (v 13))] (v 13))) (structure (gen P 0) (homs o s (gen P 0) 14 (gen P 2) (gen P 1))).
+  valued (fld (point o s) (maps [Core.core (times (v 13) (v 13))] (v 13))) (structure (gen P 0) (homs o s (gen P 0) 14 (gen P 1) (gen P 2))).
 Definition universes (_ : unit) : list test := wrap Cocart After (universe Cocart After) ++ [signature_ok (Sg First (universe Cart Before))].
 (* the components of the morphisms *)
 Definition lifts_at o s (es : list entry) := let P := Sg First es in lifts_ok (FC o s) P (gens P).

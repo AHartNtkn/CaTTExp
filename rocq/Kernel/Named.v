@@ -175,8 +175,9 @@ Definition con_eq (H : hom) (left : bool) (u : tm) (C : tm -> ty) (p y c : tm) :
 Definition mv (n : nat) (H : hom) (a b a' b' m k l : tm) : tm :=
   let I := the_I n in
   match faces H with
-  | [] => let A := hom_of (at_end I false (Cel H (var 0))) in let G := set_gap n (generic 0 A) in let o := shape_size A in
-          gencoh (generic_ctx 0 A ++ [ty_of G; ty_of G; eq_ G (var o) (var (o + 1)); ty_of G; ty_of G; eq_ G (var (o + 3)) (var (o + 4)); to_ G (var o) (var (o + 3))])
+  | [] => let A := hom_of (at_end I false (Cel H (var 0))) in let G := set_gap n (generic 0 A) in
+          let L := set_gap (length (inputs A)) G in let o := shape_size A in      (* k and l stand in the last gap, as every cell ≡ between maps *)
+          gencoh (generic_ctx 0 A ++ [ty_of G; ty_of G; eq_ L (var o) (var (o + 1)); ty_of G; ty_of G; eq_ L (var (o + 3)) (var (o + 4)); to_ G (var o) (var (o + 3))])
                  (to_ G (var (o + 1)) (var (o + 4))) (shape_args A ++ [a; a'; k; b; b'; l; m])
   | _ => let w := wk_ty 2 in let H2 := view (w (ty_of H)) in
          let A := set_gap n (end_hom I false H) in let B := set_gap n (end_hom I true H) in

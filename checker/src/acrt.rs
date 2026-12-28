@@ -1441,6 +1441,15 @@ impl Checker {
     /// instances are matched against it by the atoms' names, so an instance
     /// whose atoms coincide (two objects equal) still uses the general head
     pub(crate) fn rt_gen_k(&mut self, key: Option<&str>, l: TmId, r: TmId, atoms: &[(&str, TmId)]) -> R<TmId> {
+        // atoms ordered by their raw types first; if that head is refused,
+        // by their types as abstracted (an atom inside another doesn't count)
+        match self.rt_gen_k_in(key, l, r, atoms, false) {
+            Ok(x) => Ok(x),
+            Err(e) => self.rt_gen_k_in(key, l, r, atoms, true).map_err(|e2| if std::env::var("KGEN_DEBUG").is_ok() { format!("{} / abstracted order: {}", e, e2) } else { e }),
+        }
+    }
+
+    fn rt_gen_k_in(&mut self, key: Option<&str>, l: TmId, r: TmId, atoms: &[(&str, TmId)], abs_order: bool) -> R<TmId> {
         if let Some(k) = key {
             if let Some(&h) = self.cone_heads.get(&format!("rt_genk_{}", k)) {
                 // reuse the general head when it matches; otherwise build afresh
@@ -1452,7 +1461,7 @@ impl Checker {
                     }
                     Err(e) => if std::env::var("KGEN_DEBUG").is_ok() { eprintln!("GEN reuse {}: {}", k, e.chars().take(600).collect::<String>()); }
                 }
-                return self.rt_gen_k(None, l, r, atoms);
+                return self.rt_gen_k_in(None, l, r, atoms, abs_order);
             }
         }
         // order the atoms so that each comes after the atoms in its type
@@ -1512,14 +1521,21 @@ impl Checker {
         let tys: Vec<TyId> = uniq.iter().map(|x| self.infer(x.1)).collect::<R<Vec<_>>>()?;
         let dummy = { let st = self.st.star; let v = self.st.fresh_var("_occ", st, Marks::default()); self.st.var(v) };
         let mut dep = vec![vec![false; n]; n];
+        // j occurs in i's type outside the other atoms (as it will after
+        // abstraction)
+        let dummy2 = { let st = self.st.star; let v = self.st.fresh_var("_occ2", st, Marks::default()); self.st.var(v) };
         for j in 0..n {
             let mut seed1: HashMap<(TmId, u32), TmId> = HashMap::new();
-            seed1.insert((uniq[j].1, 0), dummy);
+            if abs_order { for k in 0..n { if k != j { seed1.insert((uniq[k].1, 0), dummy2); } } }
+            let mut seed2 = seed1.clone();
+            seed2.insert((uniq[j].1, 0), dummy);
             for i in 0..n {
                 if i == j { continue; }
                 let mut memo = seed1.clone();
+                let t1 = self.st.map_ty(tys[i], 0, &mut |_, _, _| None, &mut memo);
+                let mut memo = seed2.clone();
                 let t2 = self.st.map_ty(tys[i], 0, &mut |_, _, _| None, &mut memo);
-                if t2 != tys[i] { dep[i][j] = true; }
+                if t2 != t1 { dep[i][j] = true; }
             }
         }
         let mut done = vec![false; n];
@@ -2160,5 +2176,61 @@ impl Checker {
         };
         let x = self.mf_etr(bbk, s5)?;
         self.mf_etr(s1, x)
+    }
+
+    /// Kθ's middle: (Φ ▹ (π ; θ)) ; |K′⁻¹| ≡ |K⁻¹| ; (m ▹ θ), from betaC at x
+    /// (chx : (Φ ▹ π) ; |e′| ≡ |e| ; m) by one GEN, with S := solve(chx)
+    /// contracting m and chx ≡ unsolve(S) contracting chx; K, K′ are the
+    /// K-forms (e ▹ θ)⁻¹ ; as given by the ends of `km` and `kg`
+    pub(crate) fn rt_kt_mid(&mut self, chx: TmId, km: TmId, kg: TmId, phi: TmId, pix: TmId, th: TmId) -> R<TmId> {
+        let (_, _, kk) = self.eq_ends(km)?;
+        let (_, _, kp) = self.eq_ends(kg)?;
+        let q = self.comp(pix, th)?;
+        let wq = self.whisk_r(phi, q)?;
+        let a = { let x = self.esym1(kp)?; self.coh_abs(x)? };
+        let l = self.comp(wq, a)?;
+        let (_, cl, cr) = self.eq_ends(chx)?;
+        let Tm::Coh(_, cra) = self.st.tmd(cr).clone() else { return Err("Kθ: chx rhs".into()) };
+        let mx = *cra.last().unwrap();
+        let Tm::Coh(_, cla) = self.st.tmd(cl).clone() else { return Err("Kθ: chx lhs".into()) };
+        let abe2 = *cla.last().unwrap();
+        let abe = cra[cra.len() - 3];
+        let mt = self.whisk_r(mx, th)?;
+        let b = { let x = self.esym1(kk)?; self.coh_abs(x)? };
+        let r = self.comp(b, mt)?;
+        let (abe, abe2) = (self.st.strip_ev(abe), self.st.strip_ev(abe2));
+        if std::env::var("KGEN_DEBUG").is_ok() { eprintln!("KT mid: abe = {:?} {}\n abe2 = {:?} {}", std::mem::discriminant(self.st.tmd(abe)), self.pp(abe).chars().take(200).collect::<String>(), std::mem::discriminant(self.st.tmd(abe2)), self.pp(abe2).chars().take(200).collect::<String>()); }
+        let ex = self.abs_arg(abe)?;
+        let ex2 = self.abs_arg(abe2)?;
+        let (_, lw, cx) = self.eq_ends(ex)?;
+        let (_, lw2, cx2) = self.eq_ends(ex2)?;
+        let (_, l1, l2) = { let t = self.infer(phi)?; match self.st.tyd(t).clone() { Ty::Arr(b, x, y) => (b, x, y), _ => return Err("Kθ: Φ".into()) } };
+        if std::env::var("KGEN_DEBUG").is_ok() {
+            for (nm, k, e) in [("K", kk, ex), ("K'", kp, ex2)] {
+                let (a, _) = self.etr_parts(k)?;
+                let a = self.esym_arg_pub(a)?;
+                let Tm::Coh(_, aa) = self.st.tmd(a).clone() else { continue };
+                let ek = aa[aa.len() - 3];
+                let (_, x1, y1) = self.eq_ends(ek)?;
+                let (_, x2, y2) = self.eq_ends(e)?;
+                eprintln!("KT mid: {}'s e is chx's: {} (ends {} {})", nm, ek == e, x1 == x2, y1 == y2);
+            }
+        }
+        let (ww, tt) = { let t = self.infer(l1)?; let (i, c) = self.io(t)?; (i[0], c) };
+        let aa = { let t = self.infer(pix)?; let (_, c) = self.io(t)?; c };
+        let bb = { let t = self.infer(th)?; let (_, c) = self.io(t)?; c };
+        let s = self.abc_solve(chx)?;
+        let rts = self.rt_rts(chx)?;
+        let _ = (lw, lw2);
+        self.rt_gen_k(Some("kt_mid"), l, r, &[("W", ww), ("T", tt), ("l1", l1), ("l2", l2), ("!Phi", phi), ("A", aa), ("pix", pix), ("cx", cx), ("!ex", ex), ("cx2", cx2), ("!ex2", ex2), ("mx", mx), ("B", bb), ("th", th), ("!chx", chx), ("!S", s), ("!RTS", rts)])
+    }
+
+    /// R_θ : s₂′ ; |kg⁻¹| ≡ |km⁻¹| ; s₂ (XC(B)'s type), from MID and the
+    /// move identities km ≡ K, kg ≡ K′
+    pub(crate) fn rt_kt_target(&mut self, kmid: TmId, kgid: TmId, mid: TmId, s2p: TmId, s2: TmId) -> R<TmId> {
+        let a1 = { let q = self.rt_ac(kgid)?; self.evcr_at(s2p, q)? };
+        let a3 = { let q = self.rt_ac(kmid)?; let qs = self.mf_esym(q)?; self.evcl_at(qs, s2)? };
+        let x = self.mf_etr(mid, a3)?;
+        self.mf_etr(a1, x)
     }
 }

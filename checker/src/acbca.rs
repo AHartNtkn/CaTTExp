@@ -1109,6 +1109,36 @@ impl Checker {
                             eprintln!("   {} :\n      {}\n    ≡ {}", self.abc_tree(*f, 0), a.chars().take(900).collect::<String>(), bb.chars().take(900).collect::<String>());
                         }
                     }
+                    {
+                        let (xi, _, th) = self.ac_arrow_ends(b, g)?;
+                        let chx = self.ac_betac_leg(b, w, c, c2, m, xi)?;
+                        let (_, _, br) = self.eq_ends(bn)?;
+                        let Tm::Coh(_, bra) = self.st.tmd(br).clone() else { return Err("KT: B rhs".into()) };
+                        let (phi, q) = (bra[bra.len() - 3], bra[bra.len() - 1]);
+                        let pix = bu[xi];
+                        let q2 = self.comp(pix, th)?;
+                        eprintln!("KT: q is π_x ; θ: {}", q == q2);
+                        let (_, kml, kmr) = self.eq_ends(kmid_out)?;
+                        let (_, kgl, kgr) = self.eq_ends(kgid)?;
+                        eprintln!("KT: kmid : {} ≡ {}\n  kgid : {} ≡ {}\n  km is B's: {}; kg is B's: {}", self.abc_tree(kml, 0), self.abc_tree(kmr, 0), self.abc_tree(kgl, 0), self.abc_tree(kgr, 0), kml == km, kgl == kg);
+                        match self.rt_kt_mid(chx, kmid_out, kgid, phi, pix, th) {
+                            Ok(x) => {
+                                let t = self.infer(x)?; eprintln!("KT: MID ok ({})", self.pp_ty(t).len());
+                                let (_, bl, _) = self.eq_ends(bn)?;
+                                let Tm::Coh(_, bla) = self.st.tmd(bl).clone() else { return Err("KT: B lhs".into()) };
+                                let s2 = *bla.last().unwrap();
+                                match self.rt_kt_target(kmid_out, kgid, x, br, s2) {
+                                    Ok(rt) => {
+                                        let xb = self.rt_xc(bn)?;
+                                        let t1 = self.infer(xb)?; let t2 = self.infer(rt)?;
+                                        eprintln!("KT: R_θ ok; parallel to XC(B): {}", t1 == t2);
+                                    }
+                                    Err(e) => eprintln!("KT: R_θ failed: {}", e.chars().take(600).collect::<String>()),
+                                }
+                            }
+                            Err(e) => eprintln!("KT: MID failed: {}", e.chars().take(1500).collect::<String>()),
+                        }
+                    }
                     let mut lv = vec![]; self.abc_leaves(bn, &mut lv)?;
                     eprintln!("KT: B has {} leaves", lv.len());
                     for x in &lv {

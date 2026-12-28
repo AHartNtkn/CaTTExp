@@ -50,7 +50,7 @@
 | Item | Owner |
 |---|---|
 | TR write-ins H-1 to H-4 (`rv/theorem-r-remaining-rows-check-2026-12-23`) | "Review the conservativity reduction proof" |
-| **`multimap-presentation.md` §7**: the gluing over the syntax for lists of inputs, for canonicity, and the Lemma (slices) in §3. (§§1 to 6 there, `diagram-models.md` and `accessible-with-limits.md` are read, `reviews/diagram-models-independent-reading-2026-12-28.md`) | "Prove the whole kernel sound" |
+| ~~`diagram-models.md`, `accessible-with-limits.md`, `multimap-presentation.md`~~ **read** (`reviews/diagram-models-independent-reading-2026-12-28.md`, `reviews/multimap-presentation-reading-2026-12-28.md`) | — |
 | ~~Core by X ⊗ I (S122) in Theorem R and canonicity, written out in `KS` S.5~~ **read** (`rv/pr-3639-rows-check-2026-12-23` §1) | — |
 | ~~Fib(X) by a cocartesian arrow (S124): a second reading of the equivalence, and the TR line of `KS` S.5~~ **read** (`rv/pr-3639-rows-check-2026-12-23` §2) | — |
 | `s122-s123-metatheory.md` §5, items 1–3: the reduction of (arrow) to (Dʲ, D¹) and its Gl row (the main item); Theorem R for first structures with the weak H4′(b); K1 under the new Core. KS S.5 and these are two write-ups of overlapping rows | a reader, as that note asks |

@@ -634,6 +634,14 @@ impl Checker {
             let (_, _, sp1) = self.abc_split(k1, "l1s", &|ck, v| { let n = v.len() - 12; ck.cone_apl_pub(v[n + 3], v[n + 10]) }).map_err(|x| format!("[split l1s] {}", x))?;
             self.infer(sp1)?;
             eprintln!("split l1s ok");
+            let ksn = ca[nn + 9];
+            let (_, _, spn) = self.abc_split_rec(ksn).map_err(|x| format!("[split ksN] {}", x))?;
+            let t = self.infer(spn)?;
+            eprintln!("split ksN ok: {}", self.pp_ty(t).len());
+            let ktn = ca[nn + 12];
+            let (_, _, spt) = self.abc_split_rec(ktn).map_err(|x| format!("[split ktN] {}", x))?;
+            let t = self.infer(spt)?;
+            eprintln!("split ktN ok: {}", self.pp_ty(t).len());
         }
         if std::env::var("KBCA_LKF").is_ok() {
             let mut sg1 = vec![w]; sg1.extend_from_slice(c);
@@ -3910,6 +3918,22 @@ impl Checker {
                 }
             }
         }
+        // add ≡-hypotheses over used entries
+        loop {
+            let mut ch = false;
+            for k in 0..ids.len() {
+                if used[k] { continue }
+                let t = self.st.vars[ids[k] as usize].ty;
+                if !matches!(self.st.tyd(t), Ty::Eqv(..)) { continue }
+                let mut ws = vec![];
+                self.st.vars_in_ty(t, &mut ws);
+                if ws.iter().all(|w| ids.iter().position(|x| x == w).is_none_or(|p| used[p])) {
+                    used[k] = true;
+                    ch = true;
+                }
+            }
+            if !ch { break }
+        }
         Ok((0..ids.len()).filter(|&k| used[k]).collect())
     }
 
@@ -3972,5 +3996,387 @@ impl Checker {
         let b = self.coh_at(hb, ba)?;
         let s = self.coh_at(hs, args)?;
         Ok((a, b, s))
+    }
+}
+
+/// composing splits along ksN's KCOMP nest
+impl Checker {
+    /// the ≡-variables f, f2, kf over a map type
+    fn abc_kv(&mut self, gn: &mut crate::grpd::Gen, mt: TyId, a: TmId, nm: &str) -> (TmId, TmId) {
+        let b = gn.v(self, &format!("{}2", nm), mt);
+        let t = self.st.ty(Ty::Eqv(mt, a, b));
+        let k = gn.v(self, &format!("k{}", nm), t);
+        (b, k)
+    }
+
+    fn abc_mvv(&mut self, gn: &mut crate::grpd::Gen, s: TmId, kf: TmId, kg: TmId, tgt: TyId, nm: &str) -> R<(TmId, TmId)> {
+        let s2 = gn.v(self, &format!("{}p", nm), tgt);
+        let m = self.mv(s, kf, kg)?;
+        let t = self.eqv_of(m, s2)?;
+        let k = gn.v(self, &format!("K{}", nm), t);
+        Ok((s2, k))
+    }
+
+    /// KCOMPC : KCOMP(ks, ks2) ≡ KCOMP(ks′, ks2′) from S : ks ≡ ks′, S2 : ks2 ≡ ks2′
+    pub(crate) fn abc_kcompc(&mut self, sa: TmId, sb: TmId) -> R<TmId> {
+        let (_, ks, ksp) = self.eq_ends(sa)?;
+        let (_, ks2, ks2p) = self.eq_ends(sb)?;
+        let (_, l, s2) = self.eq_ends(ks)?;
+        let Tm::Coh(_, la) = self.st.tmd(l).clone() else { return Err("KCOMPC".into()) };
+        let (s, kf, kg) = (la[la.len() - 1], la[la.len() - 5], la[la.len() - 2]);
+        let (_, l2, s3) = self.eq_ends(ks2)?;
+        let Tm::Coh(_, lb) = self.st.tmd(l2).clone() else { return Err("KCOMPC".into()) };
+        let (kf2, kg2) = (lb[lb.len() - 5], lb[lb.len() - 2]);
+        let (mt, f, f2) = self.eq_ends(kf)?;
+        let (_, g, g2) = self.eq_ends(kg)?;
+        let (_, _, f3) = self.eq_ends(kf2)?;
+        let (_, _, g3) = self.eq_ends(kg2)?;
+        let (ins, out) = self.io(mt)?;
+        let n = ins.len();
+        let hd = self.mf_head(&format!("abc_kcompc{}", n), &mut |ck, gn| {
+            let (_, _, mt) = ck.gmaps(gn, n);
+            let f = gn.v(ck, "f", mt);
+            let (f2, kf) = ck.abc_kv(gn, mt, f, "f");
+            let g = gn.v(ck, "g", mt);
+            let (g2, kg) = ck.abc_kv(gn, mt, g, "g");
+            let ct = ck.st.arr(mt, f, g);
+            let s = gn.v(ck, "s", ct);
+            let ct2 = ck.st.arr(mt, f2, g2);
+            let (s2, ks) = ck.abc_mvv(gn, s, kf, kg, ct2, "s")?;
+            let tks = ck.infer(ks)?;
+            let ksp = gn.v(ck, "ksp", tks);
+            let t = ck.st.ty(Ty::Eqv(tks, ks, ksp));
+            let sa = gn.v(ck, "S", t);
+            let (f3, kf2) = ck.abc_kv(gn, mt, f2, "f3");
+            let (g3, kg2) = ck.abc_kv(gn, mt, g2, "g3");
+            let ct3 = ck.st.arr(mt, f3, g3);
+            let (_, ks2) = ck.abc_mvv(gn, s2, kf2, kg2, ct3, "s3")?;
+            let tks2 = ck.infer(ks2)?;
+            let ks2p = gn.v(ck, "ks2p", tks2);
+            let t = ck.st.ty(Ty::Eqv(tks2, ks2, ks2p));
+            let _sb = gn.v(ck, "S2", t);
+            let _ = sa;
+            let l = ck.abc_kcomp(ks, ks2)?;
+            let r = ck.abc_kcomp(ksp, ks2p)?;
+            ck.eqv_of(l, r)
+        })?;
+        let mut a = ins;
+        a.extend([out, f, f2, kf, g, g2, kg, s, s2, ks, ksp, sa, f3, kf2, g3, kg2, s3, ks2, ks2p, sb]);
+        self.coh_at(hd, a)
+    }
+
+    /// VCMVC : KCOMP(VCMV(a, b), VCMV(a2, b2)) ≡ VCMV(KCOMP(a, a2), KCOMP(b, b2))
+    pub(crate) fn abc_vcmvc(&mut self, a: TmId, b: TmId, a2: TmId, b2: TmId) -> R<TmId> {
+        let (_, al, s1p) = self.eq_ends(a)?;
+        let (_, bl, s2p) = self.eq_ends(b)?;
+        let (_, a2l, s1pp) = self.eq_ends(a2)?;
+        let (_, _, s2pp) = self.eq_ends(b2)?;
+        let Tm::Coh(_, aa) = self.st.tmd(al).clone() else { return Err("VCMVC".into()) };
+        let Tm::Coh(_, ba) = self.st.tmd(bl).clone() else { return Err("VCMVC".into()) };
+        let Tm::Coh(_, a2a) = self.st.tmd(a2l).clone() else { return Err("VCMVC".into()) };
+        let (s1, kf, km) = (aa[aa.len() - 1], aa[aa.len() - 5], aa[aa.len() - 2]);
+        let (s2, kg) = (ba[ba.len() - 1], ba[ba.len() - 2]);
+        let (kf2, km2) = (a2a[a2a.len() - 5], a2a[a2a.len() - 2]);
+        let Tm::Coh(_, b2a) = ({ let (_, x, _) = self.eq_ends(b2)?; self.st.tmd(x).clone() }) else { return Err("VCMVC".into()) };
+        let kg2 = b2a[b2a.len() - 2];
+        let (mt, f, f2) = self.eq_ends(kf)?;
+        let (_, h, h2) = self.eq_ends(km)?;
+        let (_, g, g2) = self.eq_ends(kg)?;
+        let (_, _, f3) = self.eq_ends(kf2)?;
+        let (_, _, h3) = self.eq_ends(km2)?;
+        let (_, _, g3) = self.eq_ends(kg2)?;
+        let (ins, out) = self.io(mt)?;
+        let n = ins.len();
+        let hd = self.mf_head(&format!("abc_vcmvc{}", n), &mut |ck, gn| {
+            let (_, _, mt) = ck.gmaps(gn, n);
+            let f = gn.v(ck, "f", mt);
+            let (f2, kf) = ck.abc_kv(gn, mt, f, "f");
+            let h = gn.v(ck, "h", mt);
+            let (h2, km) = ck.abc_kv(gn, mt, h, "h");
+            let t = ck.st.arr(mt, f, h);
+            let s1 = gn.v(ck, "s1", t);
+            let t = ck.st.arr(mt, f2, h2);
+            let (s1p, a) = ck.abc_mvv(gn, s1, kf, km, t, "s1")?;
+            let g = gn.v(ck, "g", mt);
+            let (g2, kg) = ck.abc_kv(gn, mt, g, "g");
+            let t = ck.st.arr(mt, h, g);
+            let s2 = gn.v(ck, "s2", t);
+            let t = ck.st.arr(mt, h2, g2);
+            let (s2p, b) = ck.abc_mvv(gn, s2, km, kg, t, "s2")?;
+            let (f3, kf2) = ck.abc_kv(gn, mt, f2, "f3");
+            let (h3, km2) = ck.abc_kv(gn, mt, h2, "h3");
+            let t = ck.st.arr(mt, f3, h3);
+            let (_, a2) = ck.abc_mvv(gn, s1p, kf2, km2, t, "s1q")?;
+            let (g3, kg2) = ck.abc_kv(gn, mt, g2, "g3");
+            let t = ck.st.arr(mt, h3, g3);
+            let (_, b2) = ck.abc_mvv(gn, s2p, km2, kg2, t, "s2q")?;
+            let v1 = ck.abc_vcmv(a, b)?;
+            let v2 = ck.abc_vcmv(a2, b2)?;
+            let l = ck.abc_kcomp(v1, v2)?;
+            let c1 = ck.abc_kcomp(a, a2)?;
+            let c2 = ck.abc_kcomp(b, b2)?;
+            let r = ck.abc_vcmv(c1, c2)?;
+            ck.eqv_of(l, r)
+        })?;
+        let mut args = ins;
+        args.extend([out, f, f2, kf, h, h2, km, s1, s1p, a, g, g2, kg, s2, s2p, b, f3, kf2, h3, km2, s1pp, a2, g3, kg2, s2pp, b2]);
+        self.coh_at(hd, args)
+    }
+
+    /// MVINVC : MVINV(ks) ≡ MVINV(ks′) from S : ks ≡ ks′
+    pub(crate) fn abc_mvinvc(&mut self, sa: TmId) -> R<TmId> {
+        let (_, ks, ksp) = self.eq_ends(sa)?;
+        let (_, l, s2) = self.eq_ends(ks)?;
+        let Tm::Coh(_, la) = self.st.tmd(l).clone() else { return Err("MVINVC".into()) };
+        let (s, kf, kg) = (la[la.len() - 1], la[la.len() - 5], la[la.len() - 2]);
+        let (mt, f, f2) = self.eq_ends(kf)?;
+        let (_, g, g2) = self.eq_ends(kg)?;
+        let (ins, out) = self.io(mt)?;
+        let n = ins.len();
+        let hd = self.mf_head(&format!("abc_mvinvc{}", n), &mut |ck, gn| {
+            let (_, _, mt) = ck.gmaps(gn, n);
+            let f = gn.v(ck, "f", mt);
+            let (f2, kf) = ck.abc_kv(gn, mt, f, "f");
+            let g = gn.v(ck, "g", mt);
+            let (g2, kg) = ck.abc_kv(gn, mt, g, "g");
+            let ct = ck.st.arr(mt, f, g);
+            let s = gn.v(ck, "s", ct);
+            let ct2 = ck.st.arr(mt, f2, g2);
+            let (_, ks) = ck.abc_mvv(gn, s, kf, kg, ct2, "s")?;
+            let tks = ck.infer(ks)?;
+            let ksp = gn.v(ck, "ksp", tks);
+            let t = ck.st.ty(Ty::Eqv(tks, ks, ksp));
+            gn.v(ck, "S", t);
+            let l = ck.abc_mvinv(ks)?;
+            let r = ck.abc_mvinv(ksp)?;
+            ck.eqv_of(l, r)
+        })?;
+        let mut a = ins;
+        a.extend([out, f, f2, kf, g, g2, kg, s, s2, ks, ksp, sa]);
+        self.coh_at(hd, a)
+    }
+
+    /// MVINVV : MVINV(VCMV(a, b)) ≡ VCMV(MVINV(a), MVINV(b))
+    pub(crate) fn abc_mvinvv(&mut self, a: TmId, b: TmId) -> R<TmId> {
+        let (_, al, s1p) = self.eq_ends(a)?;
+        let (_, bl, s2p) = self.eq_ends(b)?;
+        let Tm::Coh(_, aa) = self.st.tmd(al).clone() else { return Err("MVINVV".into()) };
+        let Tm::Coh(_, ba) = self.st.tmd(bl).clone() else { return Err("MVINVV".into()) };
+        let (s1, kf, km) = (aa[aa.len() - 1], aa[aa.len() - 5], aa[aa.len() - 2]);
+        let (s2, kg) = (ba[ba.len() - 1], ba[ba.len() - 2]);
+        let (mt, f, f2) = self.eq_ends(kf)?;
+        let (_, h, h2) = self.eq_ends(km)?;
+        let (_, g, g2) = self.eq_ends(kg)?;
+        let (ins, out) = self.io(mt)?;
+        let n = ins.len();
+        let hd = self.mf_head(&format!("abc_mvinvv{}", n), &mut |ck, gn| {
+            let (_, _, mt) = ck.gmaps(gn, n);
+            let f = gn.v(ck, "f", mt);
+            let (f2, kf) = ck.abc_kv(gn, mt, f, "f");
+            let h = gn.v(ck, "h", mt);
+            let (h2, km) = ck.abc_kv(gn, mt, h, "h");
+            let t = ck.st.arr(mt, f, h);
+            let s1 = gn.v(ck, "s1", t);
+            let t = ck.st.arr(mt, f2, h2);
+            let (_, a) = ck.abc_mvv(gn, s1, kf, km, t, "s1")?;
+            let g = gn.v(ck, "g", mt);
+            let (g2, kg) = ck.abc_kv(gn, mt, g, "g");
+            let t = ck.st.arr(mt, h, g);
+            let s2 = gn.v(ck, "s2", t);
+            let t = ck.st.arr(mt, h2, g2);
+            let (_, b) = ck.abc_mvv(gn, s2, km, kg, t, "s2")?;
+            let v = ck.abc_vcmv(a, b)?;
+            let l = ck.abc_mvinv(v)?;
+            let ia = ck.abc_mvinv(a)?;
+            let ib = ck.abc_mvinv(b)?;
+            let r = ck.abc_vcmv(ia, ib)?;
+            ck.eqv_of(l, r)
+        })?;
+        let mut args = ins;
+        args.extend([out, f, f2, kf, h, h2, km, s1, s1p, a, g, g2, kg, s2, s2p, b]);
+        self.coh_at(hd, args)
+    }
+
+    fn abc_hname(&self, k: TmId) -> Option<String> {
+        let Tm::Coh(h, _) = self.st.tmd(k) else { return None };
+        self.st.head_names.get(h).cloned()
+    }
+
+    /// split a forward ks (a KCOMP nest of step moves) as (A, B, ks ≡ VCMV(A, B))
+    pub(crate) fn abc_split_rec(&mut self, k: TmId) -> R<(TmId, TmId, TmId)> {
+        // KCOMP(ks1, ks2) = (mvmv⁻¹ ; mvcong(ks1)) ; ks2
+        if let Ok((x, ks2)) = self.etr_parts(k) {
+            if let Ok((_, cong)) = self.etr_parts(x) {
+                if let Tm::Coh(_, ca) = self.st.tmd(cong).clone() {
+                    if self.abc_hname(cong).is_some_and(|s| s.starts_with("acs_mvcong")) {
+                        let ks1 = ca[ca.len() - 5];
+                        if self.abc_kcomp(ks1, ks2)? == k {
+                            let (a1, b1, s1) = self.abc_split_rec(ks1)?;
+                            let (a2, b2, s2) = self.abc_split_rec(ks2)?;
+                            let e1 = self.abc_kcompc(s1, s2)?;
+                            let e2 = self.abc_vcmvc(a1, b1, a2, b2)?;
+                            let a = self.abc_kcomp(a1, a2)?;
+                            let b = self.abc_kcomp(b1, b2)?;
+                            let e = self.mf_etr(e1, e2)?;
+                            return Ok((a, b, e));
+                        }
+                    }
+                }
+            }
+        }
+        // MVR(a ; g) ; vwl(a, e)⁻¹ (an mvh step collapsed)
+        if let Ok((m, inv)) = self.etr_parts(k) {
+            if self.abc_hname(m).is_some_and(|s| s.starts_with("abc_mvr")) {
+                if let Ok(v) = self.esym_arg_pub(inv) {
+                    if self.abc_hname(v).as_deref() == Some("mf_vwl") && self.mf_esym(v)? == inv {
+                        return self.abc_mvrvwl(v);
+                    }
+                    if self.abc_hname(v).as_deref() == Some("ac_vwr") && self.mf_esym(v)? == inv {
+                        return self.abc_mvrvwr(v);
+                    }
+                }
+            }
+        }
+        let nm = self.abc_hname(k).ok_or_else(|| format!("split: not a step: {}", self.pp(k).chars().take(200).collect::<String>()))?;
+        if nm.starts_with("abc_mvinv") {
+            let Tm::Coh(_, a) = self.st.tmd(k).clone() else { unreachable!() };
+            let inner = *a.last().unwrap();
+            let (a, b, s) = self.abc_split_rec(inner)?;
+            let c1 = self.abc_mvinvc(s)?;
+            let c2 = self.abc_mvinvv(a, b)?;
+            let ia = self.abc_mvinv(a)?;
+            let ib = self.abc_mvinv(b)?;
+            let e = self.mf_etr(c1, c2)?;
+            return Ok((ia, ib, e));
+        }
+        type Km = fn(&mut Checker, &[TmId]) -> R<TmId>;
+        let km: Km = if nm.starts_with("abc_l1k") && nm.ends_with('s') {
+            |ck, v| { let n = v.len() - 12; ck.cone_apl_pub(v[n + 3], v[n + 10]) }
+        } else if nm.starts_with("abc_l1k") && nm.ends_with('t') {
+            |ck, v| { let n = v.len() - 12; ck.cone_apl_pub(v[n + 6], v[n + 9]) }
+        } else if nm.starts_with("abc_pa") && nm.ends_with('s') {
+            |ck, v| { let n = v.len() - 10; ck.adf_za(v[n + 5], v[n + 8], &v[..n], v[n + 1]) }
+        } else if nm.starts_with("abc_pa") && nm.ends_with('t') {
+            |ck, v| { let n = v.len() - 10; ck.adf_za(v[n + 5], v[n + 7], &v[..n], v[n + 2]) }
+        } else if nm.starts_with("abc_sqe_k") && nm.ends_with('s') {
+            |ck, v| { let n = v.len() - 14; ck.ept_at(v[n + 8], v[n + 11]) }
+        } else if nm.starts_with("abc_sqe_k") && nm.ends_with('t') {
+            |ck, v| { let n = v.len() - 14; ck.ept_at(v[n + 6], v[n + 12]) }
+        } else if nm == "rvs" {
+            |ck, v| { let n = v.len() - 10; ck.reo_pub(&v[..n].to_vec(), [v[n], v[n + 1], v[n + 2]], v[n + 3], v[n + 7], v[n + 9]) }
+        } else if nm == "rvt" {
+            |ck, v| { let n = v.len() - 10; ck.reo_pub(&v[..n].to_vec(), [v[n], v[n + 1], v[n + 2]], v[n + 4], v[n + 6], v[n + 9]) }
+        } else if nm == "Kc1" {
+            |ck, v| { let n = v.len() - 14; ck.ept_at(v[n + 6], v[n + 12]) }
+        } else if nm == "Kc2" {
+            |ck, v| { let n = v.len() - 14; ck.ept_at(v[n + 8], v[n + 11]) }
+        } else if nm == "Ks" {
+            |ck, v| { let b = v.len() - 13; ck.esym1(v[b + 6]) }
+        } else if nm == "Kt" {
+            |ck, v| { let b = v.len() - 13; ck.esym1(v[b + 5]) }
+        } else {
+            return Err(format!("split: unknown step {} = {}", nm, self.abc_tree(k, 0)));
+        };
+        let tag = format!("{}_{:?}", nm, match self.st.tmd(k) { Tm::Coh(h, _) => *h, _ => unreachable!() });
+        self.abc_split(k, &tag, &km).map_err(|e| format!("[split {}] {}", nm, e))
+    }
+}
+
+impl Checker {
+    /// for V = vwl(a, e) : a ; f ≡ a ; g: (MVR(a), MVR(g) ; e⁻¹, MVR(a ; g) ; V⁻¹ ≡ VCMV(…))
+    pub(crate) fn abc_mvrvwl(&mut self, v: TmId) -> R<(TmId, TmId, TmId)> {
+        let Tm::Coh(_, va) = self.st.tmd(v).clone() else { return Err("MVRVWL".into()) };
+        let hd = self.mf_head("abc_mvrvwl", &mut |ck, gn| {
+            let s = ck.st.star;
+            let p = gn.v(ck, "P", s);
+            let q = gn.v(ck, "Q", s);
+            let mt = ck.st.arr(s, p, q);
+            let x = gn.v(ck, "x", mt);
+            let y = gn.v(ck, "y", mt);
+            let at = ck.st.arr(mt, x, y);
+            let a = gn.v(ck, "a", at);
+            let z = gn.v(ck, "z", mt);
+            let ft = ck.st.arr(mt, y, z);
+            let f = gn.v(ck, "f", ft);
+            let g = gn.v(ck, "g", ft);
+            let et = ck.st.ty(Ty::Eqv(ft, f, g));
+            let e = gn.v(ck, "e", et);
+            let (l, r) = ck.abc_mvrvwl_sides(x, y, z, a, g, e)?;
+            ck.eqv_of(l, r)
+        })?;
+        let (x, y, z, a, g, e) = (va[2], va[3], va[5], va[4], va[7], va[8]);
+        let (l, _) = self.abc_mvrvwl_sides(x, y, z, a, g, e)?;
+        let (_, ra, rb) = self.abc_mvrvwl_parts(x, y, z, a, g, e)?;
+        let _ = l;
+        let s = self.coh_at(hd, va)?;
+        Ok((ra, rb, s))
+    }
+
+    fn abc_mvrvwl_parts(&mut self, x: TmId, y: TmId, z: TmId, a: TmId, g: TmId, e: TmId) -> R<(TmId, TmId, TmId)> {
+        let rx = self.refl_any(x)?;
+        let ry = self.refl_any(y)?;
+        let rz = self.refl_any(z)?;
+        let ma = self.abc_mvr(a, rx, ry)?;
+        let mg = self.abc_mvr(g, ry, rz)?;
+        let ei = self.mf_esym(e)?;
+        let b = self.mf_etr(mg, ei)?;
+        let ag = self.vc(a, g)?;
+        let mag = self.abc_mvr(ag, rx, rz)?;
+        Ok((mag, ma, b))
+    }
+
+    fn abc_mvrvwl_sides(&mut self, x: TmId, y: TmId, z: TmId, a: TmId, g: TmId, e: TmId) -> R<(TmId, TmId)> {
+        let (mag, ma, b) = self.abc_mvrvwl_parts(x, y, z, a, g, e)?;
+        let v = self.mf_vwl(a, e)?;
+        let vi = self.mf_esym(v)?;
+        let l = self.mf_etr(mag, vi)?;
+        let r = self.abc_vcmv(ma, b)?;
+        Ok((l, r))
+    }
+}
+
+impl Checker {
+    /// for V = vwr(e, a) : f ; a ≡ g ; a: (MVR(g) ; e⁻¹, MVR(a), MVR(g ; a) ; V⁻¹ ≡ VCMV(…))
+    pub(crate) fn abc_mvrvwr(&mut self, v: TmId) -> R<(TmId, TmId, TmId)> {
+        let Tm::Coh(_, va) = self.st.tmd(v).clone() else { return Err("MVRVWR".into()) };
+        let hd = self.mf_head("abc_mvrvwr", &mut |ck, gn| {
+            let s = ck.st.star;
+            let p = gn.v(ck, "P", s);
+            let q = gn.v(ck, "Q", s);
+            let mt = ck.st.arr(s, p, q);
+            let x = gn.v(ck, "x", mt);
+            let y = gn.v(ck, "y", mt);
+            let ft = ck.st.arr(mt, x, y);
+            let f = gn.v(ck, "f", ft);
+            let g = gn.v(ck, "g", ft);
+            let et = ck.st.ty(Ty::Eqv(ft, f, g));
+            let e = gn.v(ck, "e", et);
+            let z = gn.v(ck, "z", mt);
+            let at = ck.st.arr(mt, y, z);
+            let a = gn.v(ck, "a", at);
+            let (l, r, _, _) = ck.abc_mvrvwr_sides(x, y, z, g, e, a)?;
+            ck.eqv_of(l, r)
+        })?;
+        let (x, y, g, e, z, a) = (va[2], va[3], va[5], va[6], va[7], va[8]);
+        let (_, _, pa, pb) = self.abc_mvrvwr_sides(x, y, z, g, e, a)?;
+        let s = self.coh_at(hd, va)?;
+        Ok((pa, pb, s))
+    }
+
+    fn abc_mvrvwr_sides(&mut self, x: TmId, y: TmId, z: TmId, g: TmId, e: TmId, a: TmId) -> R<(TmId, TmId, TmId, TmId)> {
+        let rx = self.refl_any(x)?;
+        let ry = self.refl_any(y)?;
+        let rz = self.refl_any(z)?;
+        let mg = self.abc_mvr(g, rx, ry)?;
+        let ei = self.mf_esym(e)?;
+        let pa = self.mf_etr(mg, ei)?;
+        let pb = self.abc_mvr(a, ry, rz)?;
+        let ga = self.vc(g, a)?;
+        let mga = self.abc_mvr(ga, rx, rz)?;
+        let v = self.ac_vwr(e, a)?;
+        let vi = self.mf_esym(v)?;
+        let l = self.mf_etr(mga, vi)?;
+        let r = self.abc_vcmv(pa, pb)?;
+        Ok((l, r, pa, pb))
     }
 }

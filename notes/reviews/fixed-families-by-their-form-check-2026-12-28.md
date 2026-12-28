@@ -16,6 +16,8 @@
 
 ## 1. The Proposition (question 1; F-1)
 
+> *Update, same day:* F-1 is **closed.** `first-structures-restrict-over-groupoids.md` proves the case inside the rules, by taking the value from Y (read in `first-structures-restrict-over-groupoids-check-2026-12-28.md`). The text below explains why the first proof failed.
+
 *(leaf)* and *(total)* are right. ✓ *(structure), last*, is right: maps into k\*Y′ are maps into Y′ over S′. Ψ is last, so its carrier is not over ⋆. ✓
 
 *(structure), first.* The proof says that k\* has a right adjoint k\_\* that "lifts to structures, since every entry lies over S and first structures are closed under limits". That holds when the carrier Y of Ψ lies over S only. **It fails when Y also lies over ⋆**, which is the case of `next`, whose inner universe is a carrier over S and over ⋆.

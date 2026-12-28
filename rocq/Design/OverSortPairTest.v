@@ -6,7 +6,7 @@
    do not mention e or o_e follows from their scope. *)
 From Stdlib Require Import Arith.PeanoNat Bool.Bool Lists.List Lia.
 From CaTTExp Require Core.Kernel.
-From CaTTExp Require Import Core.Syntax Core.Typing Core.Subst Core.Contract Core.Cells Core.Brep Core.StructureNames Core.Structures Core.Telescope Core.FibData Core.Desc Core.StructuresExamples Core.EquationCells Core.Equations Design.OverSort Design.Remembering Design.OverSortExamples Design.OverSortGenerators Design.OverSortFull Design.OverSortPair.
+From CaTTExp Require Import Core.Syntax Core.Typing Core.Subst Core.Contract Core.Cells Core.Brep Core.StructureNames Core.Structures Core.Telescope Core.FibData Core.Desc Core.StructuresExamples Core.EquationCells Core.Equations Design.OverSort Core.CheckOnce Design.OverSortExamples Design.OverSortGenerators Design.OverSortFull Design.OverSortPair.
 From CaTTExp Require Core.TransportBaseChange Core.TransportOverBase Core.TransportCells Core.ContractSteps.
 Import ListNotations.
 Local Notation v := (@var name).

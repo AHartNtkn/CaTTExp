@@ -238,4 +238,3 @@ Proof.
 Qed.
 End Back.
 End Typed.
-Print Assumptions h_inverse_ok.

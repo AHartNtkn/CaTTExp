@@ -188,5 +188,3 @@ Proof.
   assert (b : ok_tm name T M2a SUv (SU_ty (pf SQv))) by (apply ctm_sound; vmc).
   split; [refine (put _ _ _ _ _ _ M2a_ok aM2a_ok a _)|refine (put _ _ _ _ _ _ M2a_ok aM2a_ok b _)]; vmc.
 Qed.
-
-Print Assumptions transport_natural. Print Assumptions square.

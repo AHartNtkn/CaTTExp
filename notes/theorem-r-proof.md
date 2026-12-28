@@ -6,9 +6,9 @@
 
 ### S.1 The kernel and the models
 
-**Kernel.** `spec/kernel-summary.md` §§1–9, with §6 the first-or-last rule, and with set B of `ad-hoc-primitives.md` §2.4 in the slot of (full) if it is adopted.
+**Kernel.** `spec/kernel-summary.md` §§1–10 as of 2026-12-28, with its nine assumptions. S.3 has a row for each of them.
 
-**Models.** 𝒱 is C, Loubaton's inductive (∞,ω)-categories, or D, the coinductively complete ones. The diagram models are 𝒱^{(J)} for J in the cube category □ of §1, with Λ and 𝔼 factors, and strong naturality (H2(b)). The gluing Gl is covered only in the relative form of §0, and only once T5 holds (S.6, item 2).
+**Models.** 𝒱 is C, Loubaton's inductive (∞,ω)-categories, or D, the coinductively complete ones. The diagram models are 𝒱^{(J)} for J in the cube category □ of §1, with Λ and 𝔼 factors, and strong naturality (H2(b), proved in `diagram-models.md`). The gluing Gl is covered only in the relative form of §0, and only once T5 holds (S.6, item 2).
 
 > **Theorem R.** Fix the sections s_h of Lemma S for the packages of S.3, in the order of §4. By structural recursion on terms, every term t over Γ has an interpretation ⟦t⟧, a map of presheaves on □ from points of Γ to values in Y_•. It satisfies:
 > - **(E)** ⟦t⟧ commutes strictly with every end face;
@@ -27,46 +27,53 @@ The old theorem was about BREP with an open body, and its main clause was (B), �
 
 ### S.3 Each rule, with its package and its readers
 
+*Brought up to the sheet of 2026-12-28.* **The assumptions and their rows:** 1 (coh): the rows of §§2, 4 and 5. 2, 3 (con), (con-β): the rows (con) at (≡), and (unit) and (nat), which are its cases at (lift) and (mor). 4: (eqv). 5: first structures, over ⋆, full over B, and (arrow). 6: last structures and residuals on lists. 7: (prod). 8: (img). 9: (fill). Rows marked *derived* are for terms whose bodies Theorem R already covers. They are kept as checks. The names (coh′), (coh-β), (unit) and (nat) in the rows are those of `kernel-summary.md` before 2026-12-28 (`three-simplifications.md` §§2, 5).
+
 | Sheet | Rule | Package (where) | Readers |
 |---|---|---|---|
 | §1 | structural rules, substitution, (op) | §5 definition: data are values, so (S) is literal | rev. 3 check (PR 2284); second reading (PR 2344) |
 | §2 | (coh′) over a globular pasting context, without ≡-variables | P1 (§4.1) | rev. 3 check; second reading |
 | §2, §4 | (coh′) with ≡-variables, contracted: patterns | the complex of Δ with an identification (P1 notes) | design: `reviews/theorem-r-new-packages-check-2026-12-23.md` §3. Planar Δ (PR 3107): read (`reviews/theorem-r-remaining-rows-check-2026-12-23.md`, H-3) |
-| §2, §4 | (coh′), general form (A with any former) | P10a, P10b (§4.10), with d the pattern's coherence | the same check §3 |
-| §4 | (coh-β) | comp of P10: the path is constant at κ | the same check §3 |
+| §§2, 4, 5 | (coh) with the side condition "exactly one cell of 𝔉(Δ₀)" (S149) | P1 with the complex of Δ. The proof uses that the cell is one of the free object on Δ₀, and not that it is total or uses every variable (`three-simplifications.md` §5). So the three rows for (coh′) without the general form serve it | read (`reviews/three-simplifications-check-2026-12-28.md`, Update 2) |
+| §4 | (con), (con-β) at (≡) (S149) | P10 with one based path space: a path from (u, refl) to (y, c), and an element of C over it. For (con-β) the path is constant (`three-simplifications.md` §5). It replaces the next row, whose rule is derived now | read (same review) |
+| §2, §4 | *derived* (sheet §11): (coh′), general form (A with any former) | P10a, P10b (§4.10), with d the pattern's coherence | the same check §3 |
+| §4 | *derived:* (coh-β) | comp of P10: the path is constant at κ | the same check §3 |
 | §4 | (eqv), (eqv°), two inverses; entry forms (i)–(iii) | the type is a proposition, pointwise; the solution space is contractible once inhabited, and inhabited by soundness in 𝒱 | argued here; no separate reading |
 | §5 | opaque definitions | their bodies (§4.10) | — |
 | §6 | (form), (lift), (unit): **first**, by the table of places (S122) | P4 with the **weak H4′(b)** only: restriction to end faces and p* have right adjoints that lift to algebras, so they are left adjoints on algebras and preserve initial objects. No vertex-pointwise H5 is used, since a first source K\X with K varying is not pointwise at vertices (H-1); the former class had the same sources. Existence in the syntactic diagrams 𝒮^{(J)}: the finite signature Δ^J (M-2 of `reviews/s122-s123-metatheory-check-2026-12-23.md`). A carrier over an object is the former displayed base, computed | read (`reviews/s122-s123-metatheory-check-2026-12-23.md` §2, `reviews/pr-3639-rows-check-2026-12-23.md` A-1); M-2 read twice (`kernel-soundness.md` §62.2) |
 | §6 | (form), (lift), (unit): **last**, by the table of places (S122), without the `grpd_k` clause | P4 with the lemma on last structures (P1 notes); (lift) at cells is P3 | lemma read (`reviews/theorem-r-remaining-rows-check-2026-12-23.md`, H-2) |
+| §6 | first structures **over ⋆** (S139): carriers over ⋆, with fixed values | *[2026-12-28: directed entries of dimension ≥ 2 are covered only in the repaired form of PR 4263, as an arrow with a further disk input (`reviews/cells-over-the-sort-soundness-recheck-2026-12-28.md`).]* P4 with the base V_J, V_J(j) := Fun(j/J, V), V the classifier of small families. It classifies the small families over a diagram, so the row of first structures applies with this base. End faces: a right adjoint built from the comma object of Lemma 1 there. Projections: the part where the fibres do not vary. (nat) at w ≡ w′ for w fixed: the last paragraph of §3 (`structures-over-the-sort-canonicity.md` §§2, 3). Cardinals: P14 in S.4, H7 | read (`reviews/structures-over-the-sort-canonicity-check-2026-12-27.md`, S-1 to S-4) |
+| §8 | **full over B**, B an object or ⋆: entries d over g and e over κ; universes | two more entries of a first signature over a base, so the row above, and the row of first structures for B an object. For B = ⋆ the data say that arrows of X are the maps between the fibres, which Fun(j/J, V) has at each j (`structures-over-the-sort-canonicity.md` Prop. 2) | read (the same; the entry e: `reviews/full-over-a-base-entry-e-check-2026-12-28.md`) |
 | §6 | (nat), (nat-β) in the contraction form (PR 3488) | `contraction-nat-metatheory.md` §2: C is a left fibration over σ/Str_J(Δ)^{str}, and the solutions are the cocartesian lifts at p, with Gr(1_σ) := p*σ. The old §5.0 package is history; its step "Comparison of T" drops out | read (`reviews/contraction-nat-metatheory-check-2026-12-23.md`) |
 | §6 | (unit), (unit-β) in the contraction form (S117) | `contraction-unit-metatheory.md` §2: P10's package with base M_{J′}(τ), contractible in 𝒱^{J′} by P4 at every shape. (unit-β) is the comp of P10, the constant path. P4's uniqueness clause at carriers goes | read (`reviews/contraction-unit-metatheory-check-2026-12-23.md`) |
 | §6 | (arrow) (S123; replaces (tensor) and the disk case, now derived) | After currying (§4.12 (a)), the parameters X⃗, Y⃗, A enter through R := X⃗\A/Y⃗ only, and (s, t, p, q, r) is one map ⟦Q_j⟧ → R, with Q_j the Steiner polygraph of Dʲ ⊗ D¹ with its top cell. (arrow) says that restriction along c_j : ⟦Q_j⟧ → ⟦Dʲ⟧ ⊗ I, the old (tensor) comparison at (Dʲ, D¹), is an equivalence relative to ∂Dʲ ⊗ I. c_j is a map of constant diagrams and an equivalence (`shape-form-metatheory.md` §2), so (S-contr), (S-face), (S-deg) and (unit-β) follow. In Gl: a pullback of three equivalences, which uses CN §17.3 for c_j as a map of Gl. *One row for the two write-ups* (A-2 of `reviews/pr-3639-rows-check-2026-12-23.md`; M-1 of `reviews/s122-s123-metatheory-check-2026-12-23.md`). §4.13 is history | read (`reviews/s122-s123-metatheory-check-2026-12-23.md` §1, `reviews/shape-form-metatheory-check-2026-12-23.md`) |
-| §6 | inputs beside the carrier: the residuals on lists (the arrow case is the row above) | §4.12 (a): currying into the residual, then P4/P3. The general structures in multimaps are derived | argued here, **unread** |
-| §6 | \|W\|, Core (S122: an ordinary last structure with sources X, X × I, (X, I)) | the first and last rows. In 𝒱^J it is pointwise, P8′: it is the old Core, since (core-grpd) is a derived term and so holds in 𝒱^J | the check §2 for the old Core; the new form written out in `kernel-soundness.md` S.5, **unread** |
+| §6 | inputs beside the carrier: the residuals on lists (the arrow case is the row above) | §4.12 (a): currying into the residual, then P4/P3. The general structures in multimaps are derived. Cells in the other gaps: `multimap-presentation.md` | §4.12 (a): read, holds (`reviews/diagram-models-independent-reading-2026-12-28.md`). The other gaps: read, holds (`reviews/multimap-presentation-reading-2026-12-28.md`) |
+| §6 | \|W\|, Core (S122: an ordinary last structure with sources X, X × I, (X, I)) | the first and last rows. In 𝒱^J it is pointwise, P8′: it is the old Core, since (core-grpd) is a derived term and so holds in 𝒱^J | the check §2 for the old Core; the new form written out in `kernel-soundness.md` S.5, read (`reviews/pr-3639-rows-check-2026-12-23.md` §1) |
 | §6 | first and last structures under the one condition; carriers over an object; Core (S122) | `s122-s123-metatheory.md` §§2–4 ((arrow): the row above): P4 for first structures uses only the weak H4′(b) (end faces and p* are left adjoints on algebras), so no vertex-pointwise H5 | argued, read (`reviews/s122-s123-metatheory-check-2026-12-23.md`) |
 | §6 | Img, (full) both directions | P4 and P8′: Img pointwise by Ran_j; (full) a proposition, pointwise | the check §2 |
-| §6, set B | D, Cell, (img), (cells) | P8′: Cell pointwise because its sources use only the constant ℕ and D | read (`reviews/theorem-r-remaining-rows-check-2026-12-23.md`, H-4) |
-| §7 | Fib(X) (S124: j is Inv(χ(ℓ)), ℓ cocartesian), maps of fibrations, map objects | *S124:* χ(ℓ) is a map between limits built from the constant ⟦D¹⟧ and a generic apex, as P was, so it is pointwise, and Inv(χ(ℓ)) is pointwise (`kernel-soundness.md` S.5, **unread**). The rest as for the ℓ-form, §4.9′ (a): T E, α ↓ E and M are limits by the constant ⟦D¹⟧, so they are pointwise. P is pointwise and Inv(P) is pointwise, so Fib_J(S) is the sections of §4.9 (b). That Fib is a property is a derivation in the kernel (`fibrations-by-lifts.md` §2), so it needs no package | read, R-3 and R-4 applied |
-| §7 | **(effective)** at → and ≡, with G_T(h) a plain pushout (sheet after PRs 3389, 3395) | `descent-single-rule-soundness.md` §2: G_T(h) is pointwise; the fibration structure is a property, each transition is Φ(u₀, u₁, σ) and preserves lifts; Inv of the ends is pointwise. (universal) and v = − are derived terms of sheet §11 and need no package | read (`reviews/descent-single-rule-soundness-check-2026-12-23.md`) |
+| §8 | (img); *history:* D, Cell, (cells) | P8′: Cell pointwise because its sources use only the constant ℕ and D | read (`reviews/theorem-r-remaining-rows-check-2026-12-23.md`, H-4) |
+| §8 | **(fill)** (S137) | componentwise: Cube, Lifts and Im are pointwise, the premise at j is that of the fibre at j, and Inv is a proposition, pointwise (`reviews/whitehead-by-coinduction-soundness-canonicity-2026-12-23.md` §6) | the review is by a reader of S137; no second reading |
+| §7 | Fib(X) (S124: j is Inv(χ(ℓ)), ℓ cocartesian), maps of fibrations, map objects | *S124:* χ(ℓ) is a map between limits built from the constant ⟦D¹⟧ and a generic apex, as P was, so it is pointwise, and Inv(χ(ℓ)) is pointwise (`kernel-soundness.md` S.5, read: `reviews/pr-3639-rows-check-2026-12-23.md` §2). The rest as for the ℓ-form, §4.9′ (a): T E, α ↓ E and M are limits by the constant ⟦D¹⟧, so they are pointwise. P is pointwise and Inv(P) is pointwise, so Fib_J(S) is the sections of §4.9 (b). That Fib is a property is a derivation in the kernel (`fibrations-by-lifts.md` §2), so it needs no package | read, R-3 and R-4 applied |
+| §7 | *derived since S139* from (lift) into ⋆ (`structures-over-a-base.md` §7a; read, `reviews/lift-into-the-sort-derived-check-2026-12-28.md`): **(effective)** at → and ≡, with G_T(h) a plain pushout (sheet after PRs 3389, 3395) | `descent-single-rule-soundness.md` §2: G_T(h) is pointwise; the fibration structure is a property, each transition is Φ(u₀, u₁, σ) and preserves lifts; Inv of the ends is pointwise. (universal) and v = − are derived terms of sheet §11 and need no package | read (`reviews/descent-single-rule-soundness-check-2026-12-23.md`) |
 | §5 | (DESC), (DESC-maps), now opaque definitions | their bodies, from `descent-forms-translation.md` §1 (read: `reviews/descent-forms-translation-argued-lines-check-2026-12-23.md`), by Theorem′. The old P9 (§4.9) is kept as a consistency check. It computes the same values | translation read |
-| §8 | planar trees in (coh′); composition of multimaps | P11 for composites, P2 for ⊗ and the residuals, the complex of Δ for coherences | §4.11 agreed with `kernel-soundness.md` §52 and read there (R1–R3) |
-| §8 | (prod) at every n, with (A1) at n = 0 and (C1′) at n = 2 | §4.12 (b): P(A⃗) pointwise by Ran_j; Inv of the canonical map is a proposition, pointwise | n = 0, 2: `kernel-soundness.md` §52. General n: read (`reviews/theorem-r-4-12-check-2026-12-23.md`, PR 3251) |
+| §5 | planar trees in (coh); composition of multimaps | P11 for composites, P2 for ⊗ and the residuals, the complex of Δ for coherences | §4.11 agreed with `kernel-soundness.md` §52 and read there (R1–R3) |
+| §6 | (prod) at n = 0, (A1), and n = 2, (C1′). Every other n is derived | §4.12 (b): P(A⃗) pointwise by Ran_j; Inv of the canonical map is a proposition, pointwise | n = 0, 2: `kernel-soundness.md` §52. General n: read (`reviews/theorem-r-4-12-check-2026-12-23.md`, PR 3251) |
 | §9 | `trunc n`, `grpd_k` | data: entries of signatures (first ones only, for `grpd_k`, since S122); nothing to interpret | — |
 | — | (Core_J), for every head | Theorem 7.1, with H6a only | rev. 3 check |
 
 ### S.4 The exact inputs
 
 - **H1** (presentation by an algebraically fibrant Y; Theorem L for the coherence fragment).
-- **H2** (a) 𝓜_or, combinatorial, left proper, simplicial, with completeness; (b) J ↦ 𝒱^{(J)} with strong naturality, an ∞-functor with the product law. *(b) is sketched* (the ⊠J right adjoint).
+- **H2** (a) 𝓜_or, combinatorial, left proper, simplicial, with completeness; (b) J ↦ 𝒱^{(J)} with strong naturality, an ∞-functor with the product law. *Both are proved in `diagram-models.md` (2026-12-28, argued, read).* For (a), 𝓜_or is localised further than in `models-comparison-extensions.md` §B.2, which gave categories that need not be univalent (§1 there). (b) is Theorem 5 there.
 - **H3**, restated for this kernel. In 𝒱^J:
-  - limits, colimits, ⊗ and the residuals exist and are pointwise (P2);
+  - limits, colimits and ⊗ exist and are pointwise, and the residuals exist and are ends over j/J (P2; `diagram-models.md`, Propositions 8 and 9);
   - first structures exist (H5), and last structures exist (presentability of 𝒱^J and linear sources, P1 notes);
   - Img exists and is pointwise (P8′);
   - descent row 12: R_S an equivalence of categories in 𝒱, natural in base change (§4.9 (c), (d); in C by Loubaton Thm 4.1.4.2, Cor. 4.1.4.3, Prop. 4.1.3.28, Cor. 4.1.3.30; in D by `kernel-soundness.md` §61.3).
 - **H4′** (§5.0): each source and target is a functor of the structure so far on strong morphisms, and pointwise in 𝒱^{(J)}. This replaces H4. Accessibility is used only for existence (H3, H5).
 - **H5**: initial models in Mod_J(Δ) with contractible mapping spaces.
 - **H6a** (the interval 𝔼), true in every model. **H6b** (an ≡-cell extends to 𝔼), used only in P10 and at the ≡-variables of the coherence rule. It holds in D and in Gl, and in C for every ≡-cell, since t ≡ u is a type read as a path.
-- **H7**: a Grothendieck universe in the metatheory only.
+- **H7**: a Grothendieck universe in the metatheory only. For signatures over ⋆ also **P14**: for each finite d, a d-good cardinal above any cardinal, where d bounds the nesting of such structures (`reviews/structures-over-the-sort-strength-reading-2026-12-27.md` §3).
 - The section lemma (§3), the cube category (§1), Lemmas 1.2, 1.3, 2.1, 2.3, the graph lemma 4.6′.
 
 ### S.5 Removed packages (their rules are gone)
@@ -113,7 +120,8 @@ The proposal is Core(Y) := ∀(e : X → Y; the datum Inv(ev_k) on the carrier),
 | Item | Owner |
 |---|---|
 | ~~A reading of S.3's unread rows~~: done (`reviews/theorem-r-remaining-rows-check-2026-12-23.md`). H-1 (H4′(b) is too strong for nested last expressions with a varying object source; the weaker form used holds), H-2 to H-4: **written in** (§§4.1, 4.8, 5.0). (DESC-maps) is derived and needs no package | this thread, for the write-ins |
-| H2(b) written out beyond the sketch | this thread |
+| ~~H2(b) written out beyond the sketch~~: **written** (2026-12-28, `diagram-models.md`), with a correction to H2(a), and **read, holds** (`reviews/diagram-models-independent-reading-2026-12-28.md`) | done |
+| ~~`multimap-presentation.md`, with the gluing for lists of inputs (§7)~~: **read, holds** (`reviews/multimap-presentation-reading-2026-12-28.md`) | done |
 | A reading of T5, `kernel-soundness.md` §62 | a thread other than "Prove the whole kernel sound" and this one |
 | The opaque unfolding with transports at morphisms (S.6, item 1) | written and read (§4.5); (nat) at cells in the sheet: the sheet's thread |
 
@@ -161,9 +169,9 @@ For values in C itself, (I) is strict as written.
 - **H1** (presentation). 𝒱 is presented by an algebraically fibrant object Y of 𝓜_or. Theorem L interprets the coherence fragment in S_L(Y) for every algebraically fibrant Y, functorially along maps preserving the chosen fillers (`models-comparison-extensions.md` §B.3; second reading §2, step 3).
 - **H2** (the model category).
   - (a) 𝓜_or is the left Bousfield localisation of the injective model structure on simplicial presheaves on Θ^or that presents **oriented categories**, i.e. categories enriched in ∞Cat with the lax Gray tensor (`models-comparison-extensions.md` §B.2). It is combinatorial, left proper and simplicial (Lurie, HTT Prop. A.3.7.3), and its cofibrations are the monomorphisms.
-  - *Completeness.* Fibrant objects are nerves of complete oriented categories. So for fibrant B, a path in Map(R, B) is the same as an equivalence of R-shaped tuples in B (check §1).
+  - *Completeness.* Fibrant objects are nerves of complete oriented categories. *[Corrected 2026-12-28: this needs the further localisation of `diagram-models.md` §1. The definition in §B.2 of the comparison note gives categories that need not be univalent, and there it is false.]* So for fibrant B, a path in Map(R, B) is the same as an equivalence of R-shaped tuples in B (check §1).
   - (b) J ↦ 𝒱^{(J)}, J-diagrams with strong naturality, is an ∞-functor on the shapes of §1, with 𝒱^{(J×K)} ≃ (𝒱^{(J)})^{(K)}.
-    - *Proof sketch (check §1).* For an ordinary category J, let C ⊠ J be the oriented category with objects Ob C × Ob J and homs C(a, a′) × J(j, j′). It is defined because spaces act centrally on (∞Cat, Gray). It preserves colimits in C, so it has a right adjoint 𝒱 ↦ 𝒱^{(J)}, functorial in J. (C ⊠ K) ⊠ J ≃ C ⊠ (J × K) gives the product law. A map D ⊠ [1] → 𝒱 is a pseudo-natural transformation, because the arrow of J commutes strictly with the cells of D.
+    - ***Proved in `diagram-models.md`, Theorem 5** (2026-12-28, read): 𝒱^{(J)} is the exponential by J, presented by Y^{NJ}.* The sketch it replaces (check §1): for an ordinary category J, let C ⊠ J be the oriented category with objects Ob C × Ob J and homs C(a, a′) × J(j, j′). It is defined because spaces act centrally on (∞Cat, Gray). It preserves colimits in C, so it has a right adjoint 𝒱 ↦ 𝒱^{(J)}, functorial in J. (C ⊠ K) ⊠ J ≃ C ⊠ (J × K) gives the product law. A map D ⊠ [1] → 𝒱 is a pseudo-natural transformation, because the arrow of J commutes strictly with the cells of D.
     - *Not to be confused with:* the marked-nerve power of PR 2273, which presents diagrams with every arrow inverted. For Λ that is a path object, not spans. Marking is right for 𝔼 and wrong for Λ.
 - **H3** (formers in 𝒱^J). 𝒱^J is presentable, and the formers exist in it:
   - limits, colimits, ⊗ and the residuals;
@@ -215,6 +223,8 @@ There are no diagonals, symmetries or connections. Proving everything over this 
 - *FULL, SUB and DESC:* pointwise. ∎
 
 ## 2. The presentation
+
+*[2026-12-28: Lemma 2.1 is replaced by Theorem 6 of `diagram-models.md`: Y_J := Y^{NJ} is already strict and Reedy fibrant, with Y_pt = Y and Y_{J×K} = (Y_J)^{NK}. No rectification or replacement is needed.]*
 
 **Lemma 2.1 (a strict Reedy fibrant presentation).** There is a strict Reedy fibrant Y_• : □^op → 𝓜_or presenting J ↦ 𝒱^{(J)} (H2(b)), with Y_pt ≃ Y.
 

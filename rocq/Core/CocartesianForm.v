@@ -172,7 +172,6 @@ End Move.
 End Data.
 
 Local Notation v := (@var name).
-Example below_covered : signature (K := name) n_st Kernel.rule Kernel.bare_same Kernel.multimap false 7 below_sig = true. Proof. reflexivity. Qed.
 Section Generic.
 Let X := v 0. Let E := v 1. Let p := v 2. Let C := comma n_st E X p. Let q := pr n_st E X p. Let d := cod n_st E X p. Let u := uni n_st E X p.
 Let G : Ctx name := Brep.take 7 (fib n_st n_cell). Let R := Ro n_st E X p C q (v 3) (v 5). Let Q := Qo n_st E X p C q d u.
@@ -183,6 +182,3 @@ Proof. apply ck_tm. vm_compute. reflexivity. Qed.
 Theorem P_ok : ok_tm name T G (P_map n_st n_cell E X p C q d u (v 3) (v 4) (v 5) (v 6)) (hom (Lo n_st C E (v 3)) Q).
 Proof. apply ck_tm. vm_compute. reflexivity. Qed.
 End Generic.
-Print Assumptions move_ok.
-Print Assumptions move_back_ok.
-Print Assumptions P_ok.

@@ -65,8 +65,3 @@ Proof.
 Qed.
 End Surface.
 End Composites.
-Print Assumptions kernel_composite.
-Print Assumptions kernel_join.
-Print Assumptions kernel_equal_words.
-Print Assumptions kernel_read_typed.
-Print Assumptions kernel_read_equal.

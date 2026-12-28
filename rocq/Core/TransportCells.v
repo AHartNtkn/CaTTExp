@@ -65,4 +65,3 @@ Theorem Dmo_ok : ok_ctx name T (ctx_of Dmo). Proof. apply closed_sound. vmc. Qed
 Theorem Dla_ok : ok_ctx name T (ctx_of Dla). Proof. apply closed_sound. vmc. Qed.
 Theorem along_o_ok : ok_tm name T (ctx_of Dmo) (along_o (Row 0 13)) (eqv (eq_ty (yc (v 4) (v 9))) (v 9) (pf (hc (v 11) (yc (v 5) (v 7))))). Proof. apply ctm_sound. vmc. Qed.
 Theorem over_kappa_ok : ok_tm name T (ctx_of Dla) (over_kappa (Row 0 25)) (eqv (eq_ty (ko 0 17 13 19)) (v 19) (pf (path (post_ kappa kp) [ko 0 17 21 23]))). Proof. apply ctm_sound. vmc. Qed.
-Print Assumptions over_cell_ok. Print Assumptions over_kappa_ok.

@@ -991,5 +991,3 @@ Proof.
   now rewrite globular_half_relabel, classic_relabel, tree_side_relabel.
 Qed.
 End Renaming.
-
-Print Assumptions kernel_accept_relabel.

@@ -216,5 +216,3 @@ Proof.
     now rewrite <- alpha_ctx_relabel, relabel_len.
 Qed.
 End Renaming.
-
-Print Assumptions shape_row_relabel.

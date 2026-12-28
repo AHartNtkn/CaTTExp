@@ -15,7 +15,7 @@
 ## 2. The steps, in every dimension
 
 - *Steps 2 and 3* hold: U′ without El′ and the o′ is a structure of Δ, (lift) at the object U′ gives u, and υ_d ; u ; El′ ≡ d′ ; El′ ≡ σ_d.
-- *Step 4, at a cell r of any dimension k.* The cell (υ_r ▹ u) ▹ El′ ≡ υ_r ▹ (u ; El′) is a coherence of whiskering. υ_r ▹ u is r′, moved along the cells of lower dimension of the lift. Those are of type ≡, and ▹ El′ carries them to cells of type ≡ between families. Then o′_r gives σ_r, moved along the o′ of lower dimension. The induction on k is the one for the w_u of a structure on ⋆, so nothing new happens at k ≥ 2. *Write in:* "moved along" in step 4 is along the images under ▹ El′ of the lift cells of lower dimension.
+- *Step 4, at a cell r of any dimension k.* *[2026-12-28: for directed cells of dimension ≥ 2 this did not hold on the sheet as it stood, whose values there made it inconsistent. It holds for the repaired rule of PR 4263, under which such a cell is an arrow with a further disk input (`reviews/cells-over-the-sort-soundness-recheck-2026-12-28.md`).]* The cell (υ_r ▹ u) ▹ El′ ≡ υ_r ▹ (u ; El′) is a coherence of whiskering. υ_r ▹ u is r′, moved along the cells of lower dimension of the lift. Those are of type ≡, and ▹ El′ carries them to cells of type ≡ between families. Then o′_r gives σ_r, moved along the o′ of lower dimension. The induction on k is the one for the w_u of a structure on ⋆, so nothing new happens at k ≥ 2. *Write in:* "moved along" in step 4 is along the images under ▹ El′ of the lift cells of lower dimension.
 
 ## 3. What cites (lift) into ⋆, and (unit) at ⋆
 

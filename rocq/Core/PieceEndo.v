@@ -38,4 +38,3 @@ Theorem endo_cell : ok_tm name T OF pw (eq_ty pwe).
 Proof. refine (put _ _ _ _ _ _ (fst WB_ok) pwb_ok vw_ok _). vm_compute. reflexivity. Qed.
 Theorem endo_cell_at : ok_tm name T OF pwt (eqt_ (post_ pwe acn) (path (assoc ain pf_ acn) [pre_ ain pz])).
 Proof. refine (put _ _ _ _ _ _ (fst WB_ok) pwb_ok (snd WB_ok) _). vm_compute. reflexivity. Qed.
-Print Assumptions endo_cell_at.

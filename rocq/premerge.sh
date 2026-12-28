@@ -27,6 +27,7 @@ for attempt in 1 2 3 4 5; do
   git fetch -q origin main
   main=$(git rev-parse FETCH_HEAD)
   git merge --no-edit "$main" || { echo "resolve the conflict, commit, and run this again"; exit 1; }
+  python3 check_project.py || exit 1
   rocq makefile -f _RocqProject -o Makefile.rocq 2>/dev/null
   make -s -j"$jobs" -f Makefile.rocq > "$log" 2>&1 ||
     { grep -A12 '^File .*' "$log" | tail -40; echo "the branch does not build with main at $main; log in $log"; exit 1; }

@@ -91,4 +91,3 @@ Definition lkd ps sg k F : eq_ := let e := lk 5 PS ps sg k F in eqn (from e) (to
 Definition lsd ps sg := sub_ lsd0 (ps ++ sg).
 Definition lkSd ps sg i : eq_ (K := name) := let e := lkS ps sg i in eqn (from e) (to e) (lhs e) (rhs e) (sub_ (wkl (6 + i)) (ps ++ sg)).
 Definition lkS_same ps sg i := sub_ (wulk (6 + i)) (ps ++ sg).
-Print Assumptions lift_condition. Print Assumptions same_cell_l. Print Assumptions same_cell_r.

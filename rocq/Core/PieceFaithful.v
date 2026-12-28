@@ -66,4 +66,3 @@ Lemma a13_ok : ok_sub name T UN (list_sub a13) (ctx_of D13).
 Proof. apply (args_known _ _ [5; 6; 7; 8; 11; 12]); [vmc|exact (pe_ok, (pk17, (pk18, (rsp_ok, (eta17, (eta18, tt))))))]. Qed.
 Theorem unique_in_piece : ok_tm name T UN (sub_ c13 a13) (eqv (eqv (ob 11 5) ax (v 16)) (v 17) (v 18)).
 Proof. refine (put _ _ _ _ _ _ (fst c13_ok) a13_ok (snd c13_ok) _). vm_compute. reflexivity. Qed.
-Print Assumptions unique_in_piece.

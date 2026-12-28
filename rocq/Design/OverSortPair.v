@@ -10,7 +10,7 @@
    That the signature passes the test of Design/OverSort.v is in Design/OverSortPairTest.v. (lift), (unit) and (nat) are not checked for it. *)
 From Stdlib Require Import Arith.PeanoNat Bool.Bool Lists.List Lia.
 From CaTTExp Require Core.Kernel.
-From CaTTExp Require Import Core.Syntax Core.Typing Core.Subst Core.Contract Core.Cells Core.Brep Core.StructureNames Core.Structures Core.Telescope Core.FibData Core.Desc Core.StructuresExamples Core.EquationCells Core.Equations Design.OverSort Design.Remembering Design.OverSortExamples Design.OverSortGenerators Design.OverSortFull.
+From CaTTExp Require Import Core.Syntax Core.Typing Core.Subst Core.Contract Core.Cells Core.Brep Core.StructureNames Core.Structures Core.Telescope Core.FibData Core.Desc Core.StructuresExamples Core.EquationCells Core.Equations Design.OverSort Core.CheckOnce Design.OverSortExamples Design.OverSortGenerators Design.OverSortFull.
 From CaTTExp Require Core.TransportBaseChange Core.TransportOverBase Core.TransportCells.
 Import ListNotations.
 Local Notation v := (@var name).
@@ -45,7 +45,7 @@ End Entry.
 Definition gen_types := types (v 9) (v 10) (v 11) (v 12) (v 13) (v 14) (v 15) (v 16) (v 17) (v 18) (v 19) (v 20) (v 21) (v 22) (v 23).
 Definition Gall : Ctx name := fold_left extend gen_types (over_star_ (ctx [])).
 Theorem Gall_ok : ok_ctx name star_table Gall.
-Proof. assert (h : remembers star_table [is_ctx Gall] = true) by vm_cast_no_check (eq_refl true). apply remembers_sound in h. inversion h as [|? ? p _]; subst. now inversion p. Qed.
+Proof. assert (h : all_once star_table [is_ctx Gall] = true) by vm_cast_no_check (eq_refl true). apply all_once_sound in h. inversion h as [|? ? p _]; subst. now inversion p. Qed.
 
 (* 2. With the last structures H and E in the place of the variables *)
 Definition s1 : list (Tm name) := map v (seq 0 9) ++ [Hx 0; gx 0 10; gx 0 11; gx 0 12; gx 0 13; v 9; v 10; v 11].
@@ -56,22 +56,20 @@ Lemma E_entries (t9 t10 t11 t12 t13 : Tm name) : let t := [t9; t10; t11; t12; t1
   map (fun i => subst_ty (nth (8 + i) gen_types star) (subs (s1 ++ firstn i t))) (seq 0 5) = map (fun i => match lookup arrows_sig (9 + i) with Some A => subst_ty A (subs (map v (seq 0 9) ++ t)) | None => star end) (seq 0 5).
 Proof. intros t. vm_cast_no_check (eq_refl (map (fun i => match lookup arrows_sig (9 + i) with Some A => subst_ty A (subs (map v (seq 0 9) ++ t)) | None => star end) (seq 0 5))). Qed.
 Lemma arrows_params : Brep.take 9 arrows_sig = over_star_ (ctx []). Proof. vm_cast_no_check (eq_refl (over_star_ (ctx []))). Qed.
-Lemma context_of T G : remembers T [is_ctx G] = true -> ok_ctx name T G.
-Proof. intros h. apply remembers_sound in h. inversion h as [|? ? p _]; subst. now inversion p. Qed.
+Lemma context_of T G : all_once T [is_ctx G] = true -> ok_ctx name T G.
+Proof. intros h. apply all_once_sound in h. inversion h as [|? ? p _]; subst. now inversion p. Qed.
 Lemma context_star G : ok_ctx_ G = true -> ok_ctx name star_table G. Proof. exact (context_of star_table G). Qed.
 Lemma last_direction q E : last_signature q E = true -> any_direction false q E = true. Proof. exact (fun h => h). Qed.
 Lemma both a b : a && b = true -> a = true /\ b = true. Proof. apply andb_true_iff. Qed.
 Lemma arrows_both : ok_ctx_ arrows_sig = true /\ last_signature 9 arrows_sig = true. Proof. exact (both (ok_ctx_ arrows_sig) (last_signature 9 arrows_sig) arrows_signature). Qed.
 Lemma arrows_ok : ok_ctx name star_table arrows_sig. Proof. exact (context_star arrows_sig (proj1 arrows_both)). Qed.
 Lemma arrows_last : any_direction false 9 arrows_sig = true. Proof. exact (last_direction 9 arrows_sig (proj2 arrows_both)). Qed.
-Lemma arrows_apart k i : k = s_form \/ k = s_gen -> term_rows name Kernel.bare_kernel (n_st (mk_st k false 9 i)) (sig_ix arrows_sig) = None.
-Proof. intros [->| ->]; vm_cast_no_check (eq_refl (@None (row name))). Qed.
 Lemma arrows_generators : ok_sub name star_table (over_star_ (ctx [])) (gens false 9 arrows_sig) arrows_sig.
-Proof. rewrite <- arrows_params. exact (generators_ok false 9 arrows_sig arrows_ok arrows_last arrows_apart). Qed.
+Proof. rewrite <- arrows_params. exact (generators_ok false 9 arrows_sig arrows_ok arrows_last). Qed.
 Lemma first_part : ok_ctx name star_table Dfull * ok_sub name star_table Dfull (subs s1) (Brep.take 17 Gall).
 Proof.
-  assert (h : remembers star_table [is_sub Dfull (subs s1) (Brep.take 17 Gall)] = true) by vm_cast_no_check (eq_refl true).
-  apply remembers_sound in h. inversion h as [|? ? p _]; subst. now inversion p.
+  assert (h : all_once star_table [is_sub Dfull (subs s1) (Brep.take 17 Gall)] = true) by vm_cast_no_check (eq_refl true).
+  apply all_once_sound in h. inversion h as [|? ? p _]; subst. now inversion p.
 Qed.
 Lemma gens_14 ix E : len E = 14 -> gen_sub n_st false 9 ix E = subs (map v (seq 0 9) ++ map (gen_term n_st false 9 ix E) [9; 10; 11; 12; 13]).
 Proof. intros l. unfold gen_sub. rewrite l. cbn [seq fold_left Nat.sub map app]. reflexivity. Qed.
@@ -129,4 +127,3 @@ Proof. exact (fst (instantiate_ok name star_table Dfull 22 sE Gall (fst first_pa
 Lemma full_pair_is (H a b g gX d o o' W h r k k' : Tm name) : instantiate Dfull 22 (subs (map v (seq 0 9) ++ [H; a; b; g; gX; d; o; o'; W; h; r; k; k'])) Gall =
   fold_left extend (map (fun i => nth (13 + i) (types H a b g gX d o o' W h r k k' (v 12) (v 13)) star) (seq 0 3)) Dfull.
 Proof. vm_cast_no_check (eq_refl (fold_left extend (map (fun i => nth (13 + i) (types H a b g gX d o o' W h r k k' (v 12) (v 13)) star) (seq 0 3)) Dfull)). Qed.
-Print Assumptions full_pair_context.

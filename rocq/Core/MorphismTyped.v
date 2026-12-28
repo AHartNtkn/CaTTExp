@@ -612,4 +612,3 @@ Definition all_direct : Prop := forall e A, q <= e -> lookup E e = Some A -> dir
 Theorem direct_all : all_direct -> all_act. Proof. intros d e A qe le _ gd. apply direct_acts; auto. now apply (d e). Qed.
 End Signature.
 End Typed.
-Print Assumptions nat_facts. Print Assumptions direct_all.

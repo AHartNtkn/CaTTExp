@@ -25,7 +25,7 @@
 
 **Presentability.** Accessible and cocomplete is presentable (HTT 5.5.0.1, by definition), so the last case is settled.
 
-**W.** The first case uses "accessible with all small limits is presentable". That is Adámek–Rosický 2.47 for 1-categories. The ∞-version should be pinned as a citation, or avoided: the initial object of an accessible ∞-category with small limits also follows from the adjoint functor theorem applied to Str(Δ) → ⊤, in a form that needs only accessibility and limits.
+**W.** The first case uses "accessible with all small limits is presentable". That is Adámek–Rosický 2.47 for 1-categories. The ∞-version should be pinned as a citation, or avoided: the initial object of an accessible ∞-category with small limits also follows from the adjoint functor theorem applied to Str(Δ) → ⊤, in a form that needs only accessibility and limits. *[Done 2026-12-28: `accessible-with-limits.md`.]*
 
 **Models.**
 - D is the localisation of C at a small set (ORW Lemma 5.23), so it is presentable, and its ⊗ preserves colimits in each variable by Q0′ as repaired in PR 3145. ✓

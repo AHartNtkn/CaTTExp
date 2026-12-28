@@ -92,4 +92,3 @@ Lemma suc_ok : ok_tm name T empty (tm suc) (hom Z_ Z_). Proof. apply ctm_sound. 
 Definition gen_suc := sub_ (pf cg_) [Z_; loops; tm suc; gmap; gLift; gmap_cell; go_round; lift_suc].
 Theorem successor_goes_round : ok_tm name T empty gen_suc (eqv (hom Z_ loops) (comp Z_ Z_ (tm suc) loops gmap) (comp Z_ loops gmap loops go_round)).
 Proof. exact (join_suc _ _ _ _ _ _ _ _ zz_ok (snd obs_ok) suc_ok go_round_ok gmap_is suc_of_lift). Qed.
-Print Assumptions successor_goes_round.

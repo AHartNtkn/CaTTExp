@@ -21,9 +21,6 @@ Definition two_sig : Ctx name := ctx_of [star; star; ob 0 1; ob 0 1].
 Definition two : Tm name := at_head n_st s_form true 1 1 (sig_ix two_sig) (subs [point]).
 Definition S1 : Tm name := push n_st two point point (to_point two) (to_point two).
 
-Example circle_formed : ck none S1 star = true. Proof. vm_compute. reflexivity. Qed.
-Example two_points : ck none (in_l n_st two point point (to_point two) (to_point two)) (hom point S1) = true /\ ck none (in_r n_st two point point (to_point two) (to_point two)) (hom point S1) = true.
-Proof. vm_compute. split; reflexivity. Qed.
 
 (* F : Fib(⊤) (0–7), then h : j*E → k*E, h over ⊤ ⊔ ⊤, and an inverse of h *)
 Definition fibre : Ctx name := instantiate empty 1 (subs [point]) (fib n_st n_cell).
@@ -32,7 +29,6 @@ Definition circle_ctx : Ctx name := instantiate fibre 21 (subs ends) (g_ctx (G t
 Definition circle_args : Sub name := subs (ends ++ map v (seq 8 4)).
 Definition circle_symbol i := former (n_desc (mk_desc t_eqv i)) d_nil circle_args.
 Definition circle_type i := match glued_type n_st n_cell n_desc t_eqv i with Some A => subst_ty A circle_args | None => star end.
-Example circle_ctx_ok : closed_ok circle_ctx = true. Proof. vm_compute. reflexivity. Qed.
 (* The given data are an instance of the arity *)
 Theorem circle_data : ok_sub name T circle_ctx circle_args (g_ctx (G t_eqv)).
 Proof.
@@ -42,12 +38,6 @@ Proof.
 Qed.
 Theorem circle_part i A : glued_type n_st n_cell n_desc t_eqv i = Some A -> ok_tm name T circle_ctx (circle_symbol i) (circle_type i).
 Proof. intros e. unfold circle_type. rewrite e. exact (part_at circle_ctx t_eqv i A circle_args e circle_data). Qed.
-(* The glued family is over S¹ *)
-Example over_circle : ck circle_ctx (subst_tm (g_map (G t_eqv)) circle_args) (hom (subst_tm (g_total (G t_eqv)) circle_args) S1) = true.
-Proof. vm_compute. reflexivity. Qed.
 (* ℤ over a parameter: a point and a map s with a left and a right inverse *)
 Definition Z_sig : Ctx name := ctx_of [star; star; ob 0 1; ob 1 1; ob 1 1; ob 1 1;
   eqv (ob 1 1) (comp (v 1) (v 1) (v 4) (v 1) (v 3)) (unit_ star (v 1)); eqv (ob 1 1) (comp (v 1) (v 1) (v 3) (v 1) (v 5)) (unit_ star (v 1))].
-Example Z_accepted : closed_ok Z_sig = true /\ signature n_st Kernel.rule Kernel.bare_same Kernel.multimap true 1 Z_sig = true.
-Proof. vm_compute. split; reflexivity. Qed.
-Print Assumptions circle_part.

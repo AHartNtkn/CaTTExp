@@ -138,4 +138,3 @@ Qed.
 Definition gen_zero := sub_ (pf czz) [top_; Z_; loops; ptz; gmap; gLift; gmap_cell; constant_ Sc base_; lift_zero].
 Theorem zero_is_constant : ok_tm name T empty gen_zero (eqv (hom top_ loops) (comp top_ Z_ ptz loops gmap) (constant_ Sc base_)).
 Proof. exact (join_zero _ _ _ _ _ _ _ _ _ tp_ok zz_ok (snd obs_ok) ptz_ok gmap_is zero_of_lift). Qed.
-Print Assumptions zero_is_constant.

@@ -96,4 +96,3 @@ Theorem WA_ok : ok_ctx name T (ctx_of WAl) * ok_tm name T (ctx_of WAl) wts (eqt_
 Theorem WB_ok : ok_ctx name T (ctx_of WBl) * ok_tm name T (ctx_of WBl) vt (eqt_ (post_ vw vk) (path (assoc vi vf vk) [pre_ vi vz])). Proof. split; [apply closed_sound|apply ctm_sound]; vmc. Qed.
 Theorem WD_ok : ok_ctx name T (ctx_of WDl) * ok_tm name T (ctx_of WDl) dt (eqt_ (dbk 10) (dbk 11)). Proof. split; [apply closed_sound|apply ctm_sound]; vmc. Qed.
 Theorem Dcn_ok : ok_ctx name T (ctx_of Dcn) * ok_tm name T (ctx_of Dcn) cn_t (eqv (eqv (ob 0 1) (v 3) (v 5)) (v 6) (v 7)). Proof. split; [apply closed_sound|apply ctm_sound]; vmc. Qed.
-Print Assumptions WA_ok. Print Assumptions WB_ok. Print Assumptions WD_ok. Print Assumptions Dcn_ok.

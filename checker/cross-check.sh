@@ -1,4 +1,7 @@
 #!/bin/sh
+# This compares with the older kernel, which is archived. It says nothing about
+# the rules added since: the signature rules of the sheet's section 6 and the
+# rules for cells of type ≡ are not exported (README.md).
 # Cross-check the native 𝔉 port against the certified Agda checker (ledger
 # S62(b)): export every coherence head of the vignettes and of two bench
 # files, with this checker's verdicts, and let Agda prove each verdict by

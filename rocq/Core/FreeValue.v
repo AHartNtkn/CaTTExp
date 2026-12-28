@@ -148,5 +148,3 @@ Proof.
   f_equal. exact (approx_sound T rule_name rule_rows surface comparable sound G C l r e w a f).
 Qed.
 End Free.
-Print Assumptions free_related.
-Print Assumptions free_sound.

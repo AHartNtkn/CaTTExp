@@ -286,11 +286,14 @@ Read in this order. The first five are the present rules and what follows from t
 - [universe-as-last-family.md](universe-as-last-family.md): our design of a universe, as the last object with a small family, where "small" is read off an expression (S139; attacked once, holds after small repairs).
 - [universe-as-last-family-canonicity.md](universe-as-last-family-canonicity.md): soundness in open contexts and canonicity for that design (S139; read, holds with four repairs: `reviews/universe-as-last-family-canonicity-check-2026-12-27.md`).
 - [families-as-maps-to-the-sort.md](families-as-maps-to-the-sort.md): a family over B read as a map from B to ⋆; then descent is a case of first structures and the universe a case of last ones (S139; read).
+- [duality-over-the-sort.md](duality-over-the-sort.md): the total dual D with carriers over ⋆. Not closed as the sheet stands; closed when every place over ⋆ takes a family of any variance (S153 (b); argued, unread).
 - [structures-over-the-sort.md](structures-over-the-sort.md): first structures over ⋆, a generalization in which a universe is an example like ℕ and descent is a case (S139; rules and strength read, hold).
 - [fixed-families-by-their-form.md](fixed-families-by-their-form.md): a simpler check on the value of an operation over ⋆, with no evidence at a generic point (S139; read, holds).
 - [structures-over-the-sort-sheet-text.md](structures-over-the-sort-sheet-text.md): that design as one paragraph of the sheet (S139; draft, read).
 - [structures-over-a-base.md](structures-over-a-base.md): those rules unified. A base is an object or ⋆, and descent is (lift) into ⋆ (S139; read, on the sheet).
 - [structures-over-the-sort-canonicity.md](structures-over-the-sort-canonicity.md): soundness in open contexts and canonicity for first structures over ⋆ (S139; read, holds: `reviews/structures-over-the-sort-canonicity-check-2026-12-27.md`, whose §5 derives the base as a list).
+- [rules-typed-at-every-signature.md](rules-typed-at-every-signature.md): every rule is well typed at every signature, with several sources and with carriers over ⋆ (S153 (d); theorem and proof read, hold: `reviews/rules-typed-check-2026-12-28.md`). Six sentences on the sheet come from it.
+- [directed-cells-over-the-sort.md](directed-cells-over-the-sort.md): transport along a cell of any dimension, why a directed cell of dimension ≥ 2 over ⋆ is written as an arrow with a disk as further input, and the inconsistency without that (S155; read, holds: `reviews/directed-cells-check-2026-12-28.md`).
 - [first-structures-restrict-over-groupoids.md](first-structures-restrict-over-groupoids.md): over a groupoid, a first structure over ⋆ restricts to the first structure on each fibre, proved from the rules (S139; read, holds).
 - [universe-as-hypothesis.md](universe-as-hypothesis.md): a closed family over a groupoid as a context, so that a universe can be assumed without a new rule (S139; unread).
 - [universe-by-small-places.md](universe-by-small-places.md): a universe rule as a condition on (form): if every fixed place holds a small object, the result is small, with a unique code. No finite list, no entry "closed under formation"; equivalent to the researchers' unique classification (S139, unread).
@@ -347,6 +350,9 @@ Read in this order. The first five are the present rules and what follows from t
 - [probe-fragment.md](probe-fragment.md): The probe fragment 𝒞 for Lemma P_𝒞: definition, closure, and the site.
 - [syn-pair-algebraic-gluing.md](syn-pair-algebraic-gluing.md): (Syn-Pair) clause 1 by algebraic gluing: a route with no Pair target for Gl.
 - [theorem-r-proof.md](theorem-r-proof.md): Theorem R: every term is strictly natural in diagram models.
+- [diagram-models.md](diagram-models.md): the diagram models 𝒱^{(J)} of Theorem R, built and proved functorial with the product law (H2(b)); the corrected model category 𝓜_or (E11; read, holds).
+- [multimap-presentation.md](multimap-presentation.md): the same presentation for lists of inputs and cells in every gap, on a site of planar trees, with strict substitution and diagram shapes (S153 (a); read, holds), and the gluing over the syntax (§7; read, holds).
+- [accessible-with-limits.md](accessible-with-limits.md): an accessible ∞-category with small limits has an initial object and is presentable, for first structures (E11; unread).
 
 ## The surface
 

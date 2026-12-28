@@ -58,4 +58,3 @@ Definition over_base_change := over_coh over_args.
 Definition over_ty := eqv (eq_ty (over_ sC)) (pf (over_ sC)) (pf via).
 Theorem dov_ok : ok_ctx name T (ctx_of Dov). Proof. apply closed_sound. vmc. Qed.
 Theorem over_base_change_ok : ok_tm name T Bc over_base_change over_ty. Proof. apply ctm_sound. vmc. Qed.
-Print Assumptions over_base_change_ok.

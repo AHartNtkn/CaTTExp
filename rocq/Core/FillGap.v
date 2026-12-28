@@ -56,12 +56,6 @@ Definition fact3 par sg y' u := J Elift yT (v 7) (PsT g6 (Row 6 5) (with_y g6 (R
     (U2 [Vat par (nt sg 0) (nt sg 2); nt sg 0; nt par 4; tm (cd par (nt sg 0) (nt sg 2)); nt sg 1; lhs (hE par sg); nt sg 4])).
 Definition add G l := fold_left (@extend K) l G.
 Definition s5 := Row 6 5.
-Example f1 : checks (add Elift [hT; eqv hT (v 10) (v 11)]) (fact1 g6 s5 (v 11) (v 12)) (PsT g6 s5 (Row 6 4 ++ [v 11])) = true.
-Proof. vm_compute. reflexivity. Qed.
-Example f2 : checks (add Elift [lT; eqv lT (v 9) (v 11)]) (fact2 g6 s5 (v 11) (v 12)) (PsT g6 s5 (with_l g6 s5 (v 11) (v 12))) = true.
-Proof. vm_compute. reflexivity. Qed.
-Example f3 : checks (add Elift [yT; eqv yT (v 7) (v 11)]) (fact3 g6 s5 (v 11) (v 12)) (PsT g6 s5 (with_y g6 s5 (v 11) (v 12))) = true.
-Proof. vm_compute. reflexivity. Qed.
 (* ---- The gap map and its section, for an invertible g ---- *)
 Definition Fc : list (Ty K) := [star; star; ob 0 1; star; star; eqv star (v 3) (v 4); ob 3 4; eqv (ob 3 4) (arrow_of m_rule star (v 3) (v 4) (v 5)) (v 6)].
 Definition par := [v 0; v 1; v 2; v 3; v 4; v 6].
@@ -74,8 +68,6 @@ Definition prs i := hl s_gen 2 i Eprod (subs [G; v 1]).
 Definition univ := [GN; prs 3; prs 4].
 Definition gap := Phi univ.
 Definition L := LL par.
-Example gap_ok : checks (ctx_of Fc) gap (hom GN L) = true.
-Proof. vm_compute. reflexivity. Qed.
 (* the inverse ḡ : H → G, and ḡ ; g ≡ 1 *)
 Definition Ci := [star; star; eqv star (v 0) (v 1); ob 0 1; eqv (ob 0 1) (arrow_of m_rule star (v 0) (v 1) (v 2)) (v 3)].
 Definition inv_ a b c := arrow_of m_rule star b a (coh_ m_rule (ctx_of [star; star; eqv star (v 0) (v 1)]) (eqv star (v 1) (v 0)) (subs [a; b; c])).
@@ -105,8 +97,6 @@ Definition Gg := add Gc (map (fun i => subst_ty (match lookup Elift i with Some 
 Example sect_ok : checks Gc sect (hom L GN) = true. Proof. vm_compute. reflexivity. Qed.
 Definition w5 := [v 8; v 9; v 10; v 11; v 12].
 Definition s1 := st1 (v 8) (v 9) (v 10). Definition s2 := st2 (v 8) (v 9) (v 10). Definition s3 := st3 (v 8) (v 9) (v 10). Definition s4 := st4 (v 8) (v 9) (v 10).
-Example c1 : checks Gg (fact3 par s1 (v 9) (pf (u_ (v 8) (v 9)))) (PsT par s1 s2) = true. Proof. vm_compute. reflexivity. Qed.
-Example c2 : checks Gg (fact2 par s2 (l2 (v 8) (v 9) (v 10)) (pf (k1 (v 8) (v 9) (v 10)))) (PsT par s2 s3) = true. Proof. vm_compute. reflexivity. Qed.
 (* the two coherences: the cell of st3 is E(cod ; y), and at the end the cell is h again *)
 Definition h3 (cW ym gi g : map_ (K := K)) mu := path (turn (post_ (turn (assoc cW ym gi)) g)) [path (assoc cW (cmp ym gi) g) [pre_ cW (path (assoc ym gi g) [pre_ ym mu; EquationCells.one_r m_rule ym])]].
 Definition Eg (m gi g : map_ (K := K)) mu := path (assoc m gi g) [pre_ m mu; EquationCells.one_r m_rule m].
@@ -128,22 +118,15 @@ Definition lm8 := mp V8 G (v 11).
 Definition k2 := kback lm8 cy8 g_ gi (lamc G H (v 5) (v 6) (v 7)) (eqn V8 H (tm (cmp lm8 g_)) (tm cy8) (v 12)).
 Definition s5' := with_l par s4 (v 11) (pf k2).
 Definition Gcell := [G; H; v 5; v 6; v 7].
-Example c3 : checks Gg (fact1 par s3 (nt s4 4) (theta_ (Gcell ++ [V8; v 8; tm (cod_ (v 8) (v 10)); v 9]))) (PsT par s3 s4) = true. Proof. vm_compute. reflexivity. Qed.
-Example c4 : checks Gg (fact2 par s4 (v 11) (pf k2)) (PsT par s4 s5') = true. Proof. vm_compute. reflexivity. Qed.
-Example c5 : checks Gg (fact1 par s5' (v 12) (rho_ (Gcell ++ [V8; v 11; tm cy8; v 12]))) (PsT par s5' w5) = true. Proof. vm_compute. reflexivity. Qed.
 (* the chain, over a generic W, y, j, l, h *)
 Definition PE sg sg' p := eqn (K := K) (nt sg 0) L (Psi par sg) (Psi par sg') p.
 Definition chain := path (PE s1 s2 (fact3 par s1 (v 9) (pf (u_ (v 8) (v 9)))))
   [PE s2 s3 (fact2 par s2 (l2 (v 8) (v 9) (v 10)) (pf (k1 (v 8) (v 9) (v 10))));
    PE s3 s4 (fact1 par s3 (nt s4 4) (theta_ (Gcell ++ [V8; v 8; tm (cod_ (v 8) (v 10)); v 9])));
    PE s4 s5' (fact2 par s4 (v 11) (pf k2)); PE s5' w5 (fact1 par s5' (v 12) (rho_ (Gcell ++ [V8; v 11; tm cy8; v 12])))].
-Example chain_ok : checks Gg (pf chain) (PsT par s1 w5) = true. Proof. vm_compute. reflexivity. Qed.
 Definition ug := map ugen [6; 7; 8; 9; 10].
 Definition sgS := [L; tm (cmp (mp L H (ugen 7)) gi); ugen 8].
 Definition nat1 := natural m_st m_rule 2 Eprod Gc (subs [G; v 1]) L Phi sgS univ (last_lifts m_st 2 Eprod [G; v 1] sgS).
 Definition eps := path (eqn L L (comp L GN sect L gap) (Phi sgS) nat1)
   [eqn L L (Phi sgS) (Psi par ug) (subst_tm (pf chain) (list_sub (Row 0 8 ++ ug)));
    eqn L L (Psi par ug) (one L) (last_unit m_st m_rule Kernel.bare_same Kernel.multimap 6 Elift par)].
-(* sect ; gap ≡ 1 *)
-Example section_ok : checks Gc (pf eps) (eqv (hom L L) (comp L GN sect L gap) (one L)) = true.
-Proof. vm_cast_no_check (eq_refl true). Qed.

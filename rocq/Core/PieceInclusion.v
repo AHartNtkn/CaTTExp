@@ -58,4 +58,3 @@ Definition onC : Tm name := let m := om in let P e := post_ e acn in let ic := c
 Definition onci := LoopOverCover.faith ol om olm (post_ on1 acn) onR onC.
 Theorem OSe_ok : ok_ctx name T (ctx_of OSe). Proof. apply closed_sound. vmc. Qed.
 Theorem inclusion_value : ok_tm name T (ctx_of OSe) onci (eqt_ (post_ on1 acn) onR). Proof. apply ctm_sound. vmc. Qed.
-Print Assumptions inclusion_value.

@@ -2,15 +2,35 @@
 
 The plan and status of the formalization are in [port-scope.md](../notes/port-scope.md). `Design/` holds the
 prototype of the kernel with formers ([rocq-kernel-design.md](../notes/rocq-kernel-design.md)); it only computes,
-and nothing may depend on it. `Design/SplitFirstSets.v` is a theorem about sets and not about the kernel (S143). `Design/OverSort.v` has the rows of first structures over ⋆, among them universes (S139), beside the kernel's table and not in it; its header says what is checked. Universes with sums and with dependent function objects are in `OverSortSum.v` and `OverSortFunction.v`. "Full over ⋆" by the two entries d and e is in `OverSortPair.v`, and the test accepts it in `OverSortPairTest.v`. `OverSortDescent.v` has two cases of descent, derived from first structures over ⋆. `OverSortEveryType.v` shows that (unit) and (nat) are well typed at every type C once two facts about the signature are checked; `OverSortEveryTypeExamples.v` checks them for examples. The project pins
+and nothing may depend on it. `Design/SplitFirstSets.v` is a theorem about sets and not about the kernel (S143). `Design/OverSort.v` has the rows of first structures over ⋆, among them universes (S139), beside the kernel's table and not in it; its header says what is checked. Universes with sums and with dependent function objects are in `OverSortSum.v` and `OverSortFunction.v`. "Full over ⋆" by the two entries d and e is in `OverSortPair.v`, and the test accepts it in `OverSortPairTest.v`. `OverSortDescent.v` has two cases of descent, derived from first structures over ⋆. `OverSortRowsTyped.v` shows that (form), (gen) and (lift) at a carrier are well typed at every accepted signature. `OverSortEveryType.v` shows that (unit) and (nat) are well typed at every type C once two facts about the signature are checked; `OverSortEveryTypeExamples.v` checks them for examples, and `OverSortCoreFirst.v` for a signature where they failed until the test of (nat) was repaired. `OverSortComponents.v`, `OverSortSubst.v` and `OverSortSquare.v` have lemmas for the induction that would prove these facts for every signature (S151), which is not proved. The project pins
 Rocq 9.3.1 and its standard library 9.2.0 in `cattexp.opam`:
 
 ```sh
 cd rocq
 opam install --deps-only .
 rocq makefile -f _RocqProject -o Makefile.rocq
-make -f Makefile.rocq
+make -j4 -f Makefile.rocq
 ```
+
+**What is in the default build.** There are three lists of files, built in this order:
+
+- `_RocqProject`, the default: the kernel, its checker and the theorems about them.
+- `_RocqDerived`: constructions inside the kernel, such as families over a circle, (cubes) from (fill), and structures
+  over ⋆. Each is a particular term, and most of the proofs run the checker on it, which is slow. No theorem of the
+  default build uses them.
+- `_RocqExamples`: examples, tables of computed cases, refused terms and the axiom audit (`Examples/Assumptions.v`).
+  Nothing depends on them.
+
+The last two are not checked by a default build or by `premerge.sh`. Build them when a rule, or a checker that they run,
+has changed:
+
+```sh
+rocq makefile -f _RocqDerived -o Makefile.derived && make -j4 -f Makefile.derived
+rocq makefile -f _RocqExamples -o Makefile.examples && make -j4 -f Makefile.examples
+```
+
+`python3 check_project.py` checks this split, and that there is no axiom and no unfinished proof. `premerge.sh` runs it.
+An `Example` may stay outside `_RocqExamples` only if a proof uses it.
 
 **Before merging a pull request that touches `rocq/`**, run `./premerge.sh` right before the merge, with the
 branch checked out and committed. Two pull requests that each build alone can break `main` together. The script
@@ -389,6 +409,8 @@ are listed by decreasing level, as for coherence rows.
 | `PlanarWordFuel.v` | the fuel of the word reading is enough: at any two fuels at least the depth of the type or term read, `wty` and `wtm` agree (`enough`, `wfuel_enough`), and `word_reading` calls `wty` only on the types of the context and the type, all within `wfuel`, so `word_case` refuses nothing for want of fuel (S140) |
 | `WhiskerReading.v` | S141, toward it: the globular rule accepts every disk of dimension at least 1 with the type of its top cell (`top_accepted`), which is what the input word reads on the whiskering pattern at height 1; and with a type like that of its top cell, cell by cell of the same support (`like_top_accepted`), which is what it reads at height 2 (checked for 2 and 3 places) |
 | `WhiskerShape.v` | S141 at every height, for every list: for every n, every nonempty set of places that carry and every gap g ≤ n, the input word reads the whiskering pattern at height k + 1 (`patk`) as the disk of dimension k + 2 with a type like that of its top cell (`reading_patk`, `reads_disk_every`; at height 1 the type of its top cell, `reads_disk`), so `Kernel.accept` holds on it (`accept_every`, `accept_pat`); that `patk` is a type is checked by computation up to height 5 |
+| `WhiskerLevels.v` | S86 (a): the whiskering pattern `wpat` of `Structures.v`, written in the structure rules' own terms, equals `patk` of `WhiskerShape.v` at lists `ps_of cs` (`wpat_ps`), so `Kernel.accept` at heads with no names holds on it for every gap g ≤ n (`accept_wpat`); it reads only which places carry (`wpat_c`), so the same holds at every list of parts with a place that carries (`accept_wpat_any`) |
+| `WhiskerLevelsKernel.v` | The same at every set of names, by renaming (`kernel_accepts_wpat`): one of the two hypotheses (`accept_w`) that the naturality of the levels of → at a list source needs, at the kernel |
 | `GapDefect.v` | a defect of the kernel's table (S127): the types of cells between multimaps record no gap, so for m : (X, Y ▸ T) the interchange square of a directed cell at X and one at Y is typed in both directions (`total_accepted`, `reversed_accepted`). The models have one direction only. The cells of type ≡ between the two ways of writing the boundary are not written out |
 | `LastEntries.v` | what a last structure's signature may contain, for every signature of the kernel's table: if any row fires, (unit) and (unit-β) included, its index is a signature, followed by nothing or by a displayed type C, possibly over a frame, and each entry after the parameters is a carrier, starts at a carrier, at a carrier extended (N ↓ X, X ↓ N) or (an operation) at a list with one carrier and the other places fixed, or belongs to a grpd_k (any k) pair (`kernel_last_entries`, for a table whose test of equal names is sound), so never the datum of trunc n; `kernel_last_operations` reads the second context of an index as data only when `data_ok` holds, since it may also be a frame |
 | `CarrierData.v`, `CarrierDataRows.v`, `CarrierDataExamples.v`, `StructuresGrpd.v`, `StructuresGrpdExamples.v` | the data a grade adds to a carrier X, as entries a first signature displays after X: `grpd_k` = Inv(ev_k) over the k-globe C_k X for every k ≥ 1, and `trunc n` (s : P_{n+2}X → C_mX, ε : δ_n ∘ s ≡ 1) for every n ≥ −2. The rows read a pair's grade from its first entry (`grade_of`) and compare it with the computed datum; a last signature takes none (`no_last_data`: the old core last(W; e; grpd_k of W) is refused at every k, and Core(Y) is in `CoreCan.v`). `CarrierDataRows.v`: the k-globe and its parallel pairs are signatures with rows at every k. Unfolding fixes every datum (`GrpdNatural.v`, `datum_fixed`). Examples: C₃X, δ₂, grpd₃, trunc 2, \|W\|₃ |

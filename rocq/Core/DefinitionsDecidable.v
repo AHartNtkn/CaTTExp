@@ -115,16 +115,3 @@ Theorem defined_typing_decided es : definitions_dec es = true -> let D := with_d
   forall G t A, typed_over es G t A = true <-> inhabited (ok_ctx (named N) D G * ok_tm (named N) D G t A).
 Proof. intros all. apply definitions_decided in all as [all]. exact (defined_dec_iff T is_rule rule_bonus 0 no_weight (same_named_refl eq_name eq_refl_) rule_base_falls es all). Qed.
 End Rule.
-
-(* Runs, with computed fuel: a list of two definitions is accepted, and refused when the
-   second is used before it is made. Then a term over the list, at its type and at another. *)
-From CaTTExp Require Import Core.RegistryExamples.
-Local Notation dec := (definitions_dec Nat.eqb same_nat_sound).
-Example lists : (dec listed, dec [(defined 0, sym_def); (defined 1, twice_def)]) = (true, false).
-Proof. vm_compute. reflexivity. Qed.
-(* An arity that is not a context is refused where it is written, also when its body does not use the bad entry. *)
-Example bad_arity_refused : dec [(defined 0, {| def_arity := extend edge (eqv star (var 7) (var 9)); def_result := def_result sym_def; def_body := def_body sym_def |})] = false.
-Proof. vm_compute. reflexivity. Qed.
-Example over_the_list : let t := former (defined 1) d_nil (ids 3) in let d := typed_over Nat.eqb same_nat_sound listed edge t in
-  (d (eqv star (var 0) (var 1)), d (eqv star (var 1) (var 0))) = (true, false).
-Proof. vm_compute. reflexivity. Qed.

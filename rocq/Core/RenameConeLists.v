@@ -217,5 +217,3 @@ Proof.
       unfold cone_unit_arity, cone_unit_sub; now rewrite ?length_map.
 Qed.
 End Renaming.
-
-Print Assumptions cone_list_row_relabel.

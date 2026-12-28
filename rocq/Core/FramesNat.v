@@ -34,7 +34,7 @@ Lemma stars_ok G m : ok_ctx H T G -> ok_ctx H T (stars G m).
 Proof. intros w. induction m; cbn [stars]; [exact w|]. constructor; [assumption|constructor]. Qed.
 Lemma stars_instantiate Γ G g m : instantiate G (len Γ) g (stars Γ m) = stars G m.
 Proof. induction m as [|m IH]; cbn [stars]; [now apply instantiate_nothing|]. rewrite instantiate_snoc by (rewrite stars_len; lia). now rewrite IH. Qed.
-Lemma stars_any G m : any_signature structure (same_head eq_name) (Kernel.multimap (N := N)) true (len G) (stars G m) = true.
+Lemma stars_any G m : any_signature structure (same_head eq_name) (Kernel.multimap (N := N)) (len G) (stars G m) = true.
 Proof. unfold any_signature. rewrite stars_len. apply andb_true_iff. split; [apply Nat.leb_le; lia|]. apply forallb_forall. intros j inj. apply in_seq in inj. now rewrite stars_at by lia. Qed.
 
 (* Two copies of the carriers and the maps between them *)

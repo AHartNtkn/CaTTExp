@@ -608,6 +608,24 @@ impl Checker {
         Ok((l, self.etr_any(ds, l1)?))
     }
 
+    /// The type of component j (0-based, the apex entry left out) of Λ on
+    /// cells into a cone with arrows, given the components at j's ends: a leg's
+    /// is c_j → c′_j, an arrow's c_f ; (m_x ▹ θ) → m_y ; c′_f. None while an
+    /// end is not set.
+    pub(crate) fn ac_lamc_entry_ty(&mut self, b: BrepId, c: &[TmId], c2: &[TmId], m: &[Option<TmId>], j: usize) -> R<Option<TyId>> {
+        if self.cone_legs_at(b, j + 1).is_some() {
+            let t = self.infer(c[j])?;
+            return Ok(Some(self.st.arr(t, c[j], c2[j])));
+        }
+        let (ix, iy, th) = self.ac_arrow_ends(b, j + 1)?;
+        let (Some(mx), Some(my)) = (m[ix - 1], m[iy - 1]) else { return Ok(None) };
+        let mxt = self.whisk_r(mx, th)?;
+        let src = self.comp(c[j], mxt)?;
+        let tgt = self.comp(my, c2[j])?;
+        let t = self.infer(src)?;
+        Ok(Some(self.st.arr(t, src, tgt)))
+    }
+
     /// the arrow component of the cone over T: â_f : â_y → â_x ; θ, as
     /// Cut(σ_f) moved along T's (unit) at [T; A_y, θ ∘ p_x] ≡ â_x ; θ
     #[allow(clippy::too_many_arguments)]

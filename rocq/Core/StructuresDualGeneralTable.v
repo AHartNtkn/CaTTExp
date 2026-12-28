@@ -56,11 +56,10 @@ Definition dix (Dm : @table_map name name) (k : name) (ix0 : Data name) : Data n
   match k, ix with
   | n_st b, d_ctx E [] rest =>
       match s_kind b with s_unit | s_unit_beta =>
-        let '(base, rest') := unit_parts rest in
-        match rest' with
+        match rest with
         | d_ty C d_nil =>
-            let Ux := ucx (K := name) n_st n_cell bare_same Kernel.multimap (s_first b) (s_q b) (d_ctx E [] base) E in
-            d_ctx E [] (match base with d_sub t _ => d_sub t (d_ty (subst_ty C (turn Ux (len E))) d_nil) | _ => d_ty (subst_ty C (turn Ux (len E))) d_nil end)
+            let Ux := ucx (K := name) n_st n_cell bare_same Kernel.multimap (s_first b) (s_q b) (d_ctx E [] d_nil) E in
+            d_ctx E [] (d_ty (subst_ty C (turn Ux (len E))) d_nil)
         | _ => ix end
       | _ => ix end
   | _, _ => ix end.

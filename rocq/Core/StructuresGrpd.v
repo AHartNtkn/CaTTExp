@@ -41,7 +41,8 @@
    linear signatures with the datum, at argument level, not proved here.
 
    Refused: every grade on a carrier of a last signature ([allowed], `no_last_data`),
-   data on a first signature with a base, data at an entry that is not a carrier
+   data on a first signature with a carrier over an object (its map p : X → B need not extend
+   to the graded object that U is), data at an entry that is not a carrier
    of E₀, a pair of entries that is no grade's datum, and an empty D. *)
 From Stdlib Require Import Arith.PeanoNat Bool.Bool Lists.List.
 From CaTTExp Require Import Core.Syntax Core.Typing Core.Cells Core.Contract Core.Brep Core.StructureNames Core.Structures Core.CarrierData.
@@ -83,7 +84,7 @@ Definition datum_at first q (E0 E : Ctx K) (l : nat) : bool :=
 Fixpoint app_ctx (G D : Ctx K) : Ctx K := match D with empty => G | extend D A => extend (app_ctx G D) A end.
 Definition data_ok first q (E0 D : Ctx K) : bool :=
   let n0 := len E0 in let m := len D in
-  Nat.ltb 0 m && (Nat.even m && (signature st eqK mm first q E0 &&
+  Nat.ltb 0 m && (Nat.even m && (unbased st eqK mm first q E0 &&
   forallb (fun k => datum_at first q E0 (app_ctx E0 D) (n0 + 2 * k)) (seq 0 (Nat.div2 m)))).
 (* A last signature has no data: Core(Y) is now the last structure of Core/CoreCan.v
    (`core_with_can`), with the entries k, k′ and its two cells, so the old grpd_k datum on a

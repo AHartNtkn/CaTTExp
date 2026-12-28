@@ -30,14 +30,29 @@ fail coh a_multimap (A B C : *) : (A, B |> C)
 fail coh diagonal (A B : *) (m : (A, A |> B)) : A -> B
 fail coh beside_a_loop (A B : *) (f : A -> B) (e : A -> A) : A -> B
 
+-- no ≡ between two objects as a coherence; A ≡ A is one
+fail coh obj_eq (A B : *) : A == B
+coh obj_refl (A : *) : A == A
+
 -- gaps: a type in a gap that does not exist
 fail "gap 2 of a map with one input" (A B : *) (f f' : A -> B) (a : f ->[2] f') : * := A
 check "gap 1 of a map with one input" (A B : *) (f f' : A -> B) (a : f ->[1] f') : * := A
+-- a gap named at a ≡ cell or at a 2-cell
+fail "a gap at a ≡ cell" (A B : *) (f : A -> B) (e e' : f == f) (x : e ->[1] e') : * := A
+fail "a gap at a 2-cell" (A B : *) (f f' : A -> B) (a a' : f -> f') (x : a ->[0] a') : * := A
 
 -- signatures (vignette 69 has the rest of the rows for a carrier over a base)
 check "a carrier over a base, with its value" (A : *) (f : A -> A) : * := First{ (X : *) (p : X -> A) (s : X -> X) (os : comp(s, p) == comp(p, f)) }
 -- over a base, an operation must lie over it
 fail "no value over a base" (A : *) : * := First{ (X : *) (p : X -> A) (s : X -> X) }
+-- a last entry starts from exactly one carrier (vignette 61 has these too)
+check "one carrier among the inputs of a last entry" (A : *) : * := Last{ (X : *) (s : X -> A) }
+fail "two carriers among the inputs of a last entry" (A : *) : * := Last{ (X : *) (s : (X, X |> A)) }
+fail "no carrier among the inputs of a last entry" (A : *) : * := Last{ (X : *) (s : A -> A) }
+-- Refused.v's First [carrier; op X → A] has no counterpart either: in this
+-- syntax that entry is the base p, and First{ (X : *) (s : X -> A) } is
+-- accepted as a carrier over A. The rows on the variance of X in function
+-- objects wait for function objects in signatures (S156).
 -- Refused.v's "no base in a last signature" has no counterpart here: in a
 -- last signature an entry X → A right after X is a destructor (streams'
 -- hd), and a carrier over a base is a first-signature form only

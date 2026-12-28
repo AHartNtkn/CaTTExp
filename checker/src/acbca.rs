@@ -1156,6 +1156,17 @@ impl Checker {
                             Err(e) => eprintln!("KT: MID failed: {}", e.chars().take(1500).collect::<String>()),
                         }
                     }
+                    if std::env::var("KBCA_KTA").is_ok() {
+                        let (xi, yi, th) = self.ac_arrow_ends(b, g)?;
+                        let sgm = self.ac_sigma(th, m[xi - 1], m[yi - 1], c[g - 1], c2[g - 1], m[g - 1])?;
+                        for (nm, k) in [("ky", 0usize), ("U1", 1), ("Uθ", 2)] {
+                            let a = sgm.aks[k].clone();
+                            match self.rt_ai_at(a[0], a[1], a[2], a[3], a[4], a[5], a[6]) {
+                                Ok(x) => { let t = self.infer(x)?; eprintln!("KT: Ai at {} ok ({})", nm, self.pp_ty(t).len()); }
+                                Err(e) => eprintln!("KT: Ai at {} failed: {}", nm, e.chars().take(1200).collect::<String>()),
+                            }
+                        }
+                    }
                     let mut lv = vec![]; self.abc_leaves(bn, &mut lv)?;
                     eprintln!("KT: B has {} leaves", lv.len());
                     for x in &lv {

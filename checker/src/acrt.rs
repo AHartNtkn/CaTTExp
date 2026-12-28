@@ -46,6 +46,15 @@ impl Checker {
             (Ty::Arr(pb, ps, pt), Ty::Arr(ab, as_, at)) | (Ty::Eqv(pb, ps, pt), Ty::Eqv(ab, as_, at)) => {
                 self.pmatch(ps, as_, metas, sol) && self.pmatch(pt, at, metas, sol) && self.rt_mty(pb, ab, metas, sol)
             }
+            (Ty::Multi(pw, pc), Ty::Multi(aw, ac)) => {
+                pw.len() == aw.len() && pw.iter().zip(aw.iter()).all(|(x, y)| self.pmatch(*x, *y, metas, sol)) && self.pmatch(pc, ac, metas, sol)
+            }
+            (Ty::Multi(pw, pc), Ty::Arr(ab, as_, at)) if pw.len() == 1 && matches!(self.st.tyd(ab), Ty::Star) => {
+                self.pmatch(pw[0], as_, metas, sol) && self.pmatch(pc, at, metas, sol)
+            }
+            (Ty::Arr(pb, ps, pt), Ty::Multi(aw, ac)) if aw.len() == 1 && matches!(self.st.tyd(pb), Ty::Star) => {
+                self.pmatch(ps, aw[0], metas, sol) && self.pmatch(pt, ac, metas, sol)
+            }
             _ => false,
         }
     }
@@ -75,6 +84,20 @@ impl Checker {
                     let pt = self.st.inst_ty(es[i].ty, &gens);
                     let at = self.infer(a)?;
                     if !self.rt_mty(pt, at, &vids, &mut sol) {
+                        if std::env::var("KINST_DBG").is_ok() {
+                            if let (Ty::Eqv(pb, ps, pt2), Ty::Eqv(ab, as_, at2)) = (self.st.tyd(pt).clone(), self.st.tyd(at).clone()) {
+                                let mut s2 = sol.clone();
+                                let a1 = self.pmatch(ps, as_, &vids, &mut s2);
+                                let a2 = self.pmatch(pt2, at2, &vids, &mut s2);
+                                let a3 = self.rt_mty(pb, ab, &vids, &mut s2);
+                                eprintln!("rt_inst parts: lhs {} rhs {} base {}; base pattern {} actual {}", a1, a2, a3, self.pp_ty(pb), self.pp_ty(ab).chars().take(300).collect::<String>());
+                                if let (Tm::Coh(ph, pa), Tm::Coh(ah, aa)) = (self.st.tmd(ps).clone(), self.st.tmd(as_).clone()) {
+                                    eprintln!("   heads same {} arity {} {}", ph == ah, pa.len(), aa.len());
+                                    let mut s3 = sol.clone();
+                                    for (k, (x, y)) in pa.iter().zip(aa.iter()).enumerate() { let ok = self.pmatch(*x, *y, &vids, &mut s3); if !ok { eprintln!("   arg {} fails: {} vs {}", k, self.pp(*x), self.pp(*y).chars().take(200).collect::<String>()); break; } }
+                                }
+                            }
+                        }
                         if std::env::var("KINST_DBG").is_ok() { eprintln!("rt_inst mismatch:\n  pattern {}\n  actual  {}", self.pp_ty(pt).chars().take(1500).collect::<String>(), self.pp_ty(at).chars().take(1500).collect::<String>()); }
                         return Err(format!("rt_inst: entry {} does not match", names.get(i).cloned().unwrap_or_default()));
                     }

@@ -1347,6 +1347,26 @@ impl Checker {
                                                 let mut ex: Vec<(&str, TmId)> = vec![("!ea", ea), ("!eb", eb), ("!ka", ka), ("!kb", kb), ("!Ya", ya), ("!Yb", yb)];
                                                 if std::env::var("KFIN_CELL").is_ok() { ex.push(("!cell", sgm.cell)); }
                                                 if std::env::var("K5MID").is_ok() { ex.push(("!MID", mid)); ex.push(("!KMB", kgbf)); ex.push(("!KGB", kgbg)); }
+                                                let mut fx3s: Vec<(String, TmId)> = vec![];
+                                                if std::env::var("K5X3").is_ok() {
+                                                    let (ab5, k2) = self.etr_parts(b5)?;
+                                                    let (_, mc) = self.etr_parts(ab5)?;
+                                                    let Tm::Coh(_, ca) = self.st.tmd(mc).clone() else { return Err("K5: mvcong".into()) };
+                                                    let s5 = *b5a.last().unwrap();
+                                                    let mut k1o = None;
+                                                    for &x in &ca {
+                                                        if let Ok((_, xl, _)) = self.eq_ends(x) { if let Tm::Coh(_, xa) = self.st.tmd(xl).clone() { if xa.last() == Some(&s5) && xa.len() >= 9 { k1o = Some(x); } } }
+                                                    }
+                                                    let _ = k1o;
+                                                    let k1 = ca[ca.len() - 5];
+                                                    { let (_, _, tr) = self.eq_ends(thi)?; let y2 = self.abc_mvinv(tr)?; eprintln!("KT: Y′ is mvinv(THI's rhs): {}", y2 == k1); }
+                                                    let fx3 = self.rt_x3(k1, k2).map_err(|e| format!("[X3] {}", e))?;
+                                                    let (_, x3l, _) = self.eq_ends(fx3)?;
+                                                    eprintln!("KT: X3 lhs is XC(B⁵): {}", x3l == x5);
+                                                    let xk1 = self.rt_xc(k1)?; let xk2 = self.rt_xc(k2)?;
+                                                    fx3s = vec![("!X5".into(), x5), ("!FX3".into(), fx3), ("!kf0".into(), km5), ("!kg0".into(), kg5), ("!XK1".into(), xk1), ("!XK2".into(), xk2)];
+                                                }
+                                                for (nm, x) in &fx3s { ex.push((nm.as_str(), *x)); }
                                                 if std::env::var("K5OCC").is_ok() {
                                                     let pr = |ck: &mut Self, root: TmId, pat: &str| -> Vec<String> {
                                                         let mut out = vec![];

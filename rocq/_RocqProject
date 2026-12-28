@@ -129,6 +129,8 @@ Design/OverSortRows.v
 Design/OverSortMoreRows.v
 Design/OverSortGenerators.v
 Design/OverSortFull.v
+Design/OverSortPair.v
+Design/OverSortPairTest.v
 Design/OverSortSum.v
 Design/OverSortFunction.v
 Schemes/Tower.v
@@ -315,6 +317,8 @@ Core/PointMorphisms.v
 Core/PullLifts.v
 Core/CommaMaps.v
 Core/TransportBaseChange.v
+Core/TransportOverBase.v
+Core/TransportCells.v
 Core/PointTransport.v
 Core/PointLifts.v
 Core/PushMaps.v

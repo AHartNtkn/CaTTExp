@@ -230,9 +230,16 @@ Fixpoint run (n : nat) (known : list ty) (J : judgment) : result_ := match n wit
   | j_tm Γ t A => match rule_tm Σ Γ t with None => no_rule J
       | Some (ps, B) => if eqty A B then all_fine (fun J => match J with
           | j_ty Δ _ => match run n known (j_ctx Δ) with fine => run n Δ J | r => r end | _ => run n known J end) ps else other_type t B A end
+  | j_args Γ s Δ => match subst_ok Γ s Δ with Some ps => all_fine (run n known) ps | None => no_rule J end
+  | j_sub Γ s Δ => all_fine (run n known) [j_ctx Δ; j_args Γ s Δ]
   | j_side s => if side_b s then fine else side_fails J
   | j_natural _ P C => if natural_ok P C then fine else side_fails J end end.
 Definition check (Γ : list ty) (t : tm) (A : ty) : result_ := match run 400 [] (j_ctx Γ) with fine => run 400 Γ (j_tm Γ t A) | r => r end.
-Definition infer (Γ : list ty) (t : tm) : option ty := option_map snd (rule_tm Σ Γ t).
+Definition premise_arity (J : judgment) : bool := match J with
+  | j_args _ s Δ | j_sub _ s Δ => length s =? length Δ
+  | _ => true end.
+Definition infer (Γ : list ty) (t : tm) : option ty := match rule_tm Σ Γ t with
+  | Some (ps, A) => if forallb premise_arity ps then Some A else None
+  | None => None end.
 Definition check_ (Γ : list ty) (t : tm) : result_ := match infer Γ t with Some A => check Γ t A | None => no_rule (j_tm Γ t star) end.
 End Run.

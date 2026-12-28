@@ -24,6 +24,7 @@ Facts/CounitUnique.v
 Facts/FiniteSubstitution.v
 Facts/SplitFirstSets.v
 Facts/Substitution.v
+Facts/SubstitutionJudgment.v
 FreeStructure/CheckWith.v
 FreeStructure/DerivedWithBase.v
 FreeStructure/DirectedComplex.v

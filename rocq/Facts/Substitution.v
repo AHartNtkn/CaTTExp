@@ -210,6 +210,15 @@ Proof.
   intros f' g' h' agree n. apply agree.
 Qed.
 
+Lemma ren_ty_as_sub f A : ren_ty f A = sub_ty (fun i => var (f i)) A.
+Proof.
+  transitivity (sub_ty var (ren_ty f A)).
+  - symmetry. apply sub_ty_identity. intros i. reflexivity.
+  - apply (traverse_ty_comp rename_var subst_var subst_var up_ren up_sub up_sub
+      (fun f g h => forall n, g (f n) = h n)); [|exact up_ren_sub|reflexivity].
+    intros f' g' h' agree n. apply agree.
+Qed.
+
 Local Lemma shift_lookup m g n : up_ren m g (m + n) = m + g n.
 Proof.
   unfold up_ren. assert (above : (m + n <? m) = false) by (apply Nat.ltb_ge; lia).

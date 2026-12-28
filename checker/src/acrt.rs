@@ -2546,7 +2546,16 @@ impl Checker {
     pub(crate) fn rt_gen_auto(&mut self, l: TmId, r: TmId, extra: &[(&str, TmId)]) -> R<TmId> {
         let mut found: Vec<TmId> = vec![];
         let mut seen: std::collections::HashSet<TmId> = std::collections::HashSet::new();
-        let ex: Vec<TmId> = extra.iter().map(|x| x.1).collect();
+        let mut ex: Vec<TmId> = extra.iter().map(|x| x.1).collect();
+        // a '+' atom's ends are atoms too (as `rt_gen_k_in` forces them)
+        for &(nm, a) in extra {
+            if nm.starts_with('+') {
+                if let Ok((_, x, y)) = self.eq_ends(a) {
+                    for e in [x, y] { if matches!(self.st.tmd(e), Tm::Coh(..)) && !self.abc_hname(e).map(|h| h == "comp").unwrap_or(false) && !ex.contains(&e) { ex.push(e); } }
+                }
+            }
+        }
+        let ex = ex;
         let mut stack: Vec<TmId> = vec![l, r];
         stack.extend(ex.iter().copied());
         while let Some(t) = stack.pop() {
@@ -2556,7 +2565,7 @@ impl Checker {
                 let ty = self.infer(t)?; let mut ws = vec![]; self.tms_in_ty_c(ty, &mut ws); stack.extend(ws);
                 // a coherence atom that is not forced is still looked into
                 let free = extra.iter().any(|x| x.1 == t && !x.0.starts_with('!') && !x.0.starts_with('+'));
-                if free { if let Tm::Coh(_, a) = self.st.tmd(t).clone() { stack.extend(a); } }
+                if free && std::env::var("KGEN_OLD").is_err() { if let Tm::Coh(_, a) = self.st.tmd(t).clone() { stack.extend(a); } }
                 continue;
             }
             let ty = self.infer(t)?;
@@ -2580,7 +2589,7 @@ impl Checker {
                             if ex.contains(&w) { hit = true; break; }
                             if let Tm::Coh(_, a) | Tm::MM(_, a) | Tm::Sg(_, _, a) = self.st.tmd(w).clone() { st2.extend(a); }
                         }
-                        if !hit { continue; }
+                        if !hit || std::env::var("KGEN_OLD").is_ok() { continue; }
                     }
                     if !found.contains(&t) { found.push(t); }
                     let mut ws = vec![];

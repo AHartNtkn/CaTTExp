@@ -1331,6 +1331,8 @@ impl Checker {
                                                 let exr: Vec<(&str, TmId)> = ex.iter().map(|(n, t)| (n.as_str(), *t)).collect();
                                                 match self.rt_gen_auto(ikg, rg, &exr) { Ok(g) => { let _ = self.infer(g)?; eprintln!("KT: IKG ≡ R_g ok"); } Err(e) => eprintln!("KT: IKG ≡ R_g failed: {}", e.chars().take(900).collect::<String>()) }
                                             }
+                                            let mut k5_out: Option<(TmId, TmId, TmId, TmId, TmId)> = None;
+                                            let mut kth_out: Vec<(char, TmId)> = vec![];
                                             if std::env::var("KBCA_K5G").is_ok() {
                                                 let (xi, _, th) = self.ac_arrow_ends(b, g)?;
                                                 let chx = self.ac_betac_leg(b, w, c, c2, m, xi)?;
@@ -1604,7 +1606,7 @@ impl Checker {
                                                 let drop = std::env::var("K5X").unwrap_or_default();
                                                 ex.retain(|x| !drop.split(',').any(|d| d == x.0));
                                                 match self.rt_gen_auto(x5, r5, &ex) {
-                                                    Ok(g) => { let t = self.infer(g)?; eprintln!("KT: K5 ok ({})", self.pp_ty(t).len()); }
+                                                    Ok(g) => { let t = self.infer(g)?; eprintln!("KT: K5 ok ({})", self.pp_ty(t).len()); k5_out = Some((g, r5, mid, br, *bla.last().unwrap())); }
                                                     Err(e) => eprintln!("KT: K5 failed: {}", e.chars().take(3000).collect::<String>()),
                                                 }
                                             }
@@ -1612,7 +1614,7 @@ impl Checker {
                                                 Ok(g) => { let t = self.infer(g)?; eprintln!("KT: IKM ≡ R_f auto ok ({})", self.pp_ty(t).len()); }
                                                 Err(e) => eprintln!("KT: IKM ≡ R_f auto failed: {}", e.chars().take(1500).collect::<String>()),
                                             }
-                                            for (ikf, rf, side) in [(ikf, rf, 'M'), (ikg, rg, 'G')] { if side == 'G' && std::env::var("KIKG2").is_err() { continue; } if side == 'M' && std::env::var("KIKG2").is_ok() { continue; } eprintln!("KT: side {}", side);
+                                            for (ikf, rf, side) in [(ikf, rf, 'M'), (ikg, rg, 'G')] { let both = std::env::var("KIKG3").is_ok(); if !both && side == 'G' && std::env::var("KIKG2").is_err() { continue; } if !both && side == 'M' && std::env::var("KIKG2").is_ok() { continue; } eprintln!("KT: side {}", side);
                                             if std::env::var("KIKM").is_ok() {
                                                 let mut ex: Vec<(&str, TmId)> = ex14.iter().take(4).cloned().collect();
                                                 let mut found: Vec<TmId> = vec![];
@@ -1769,6 +1771,7 @@ impl Checker {
                                                                             let kth = self.mf_etr(g, t)?;
                                                                             let (_, l, r) = self.eq_ends(kth)?;
                                                                             eprintln!("KT: IKM ≡ R_f assembled: ends {} {}", l == ikf, r == rf);
+                                                                            kth_out.push((side, kth));
                                                                         }
                                                                     }
                                                                     Err(e) => { let n = e.chars().count(); eprintln!("KT: IKM ≡ W(Y_I) failed: {} ... {}", e.chars().take(300).collect::<String>(), e.chars().skip(n.saturating_sub(700)).collect::<String>()) }
@@ -1815,6 +1818,123 @@ impl Checker {
                                                     Err(e) => { let n = e.chars().count(); eprintln!("KT: IKM ≡ R_f (objects) failed: {} ... {}", e.chars().take(300).collect::<String>(), e.chars().skip(n.saturating_sub(1500)).collect::<String>()) }
                                                 }
                                             } }
+
+                                            if let (Some((k5, _r5, mid, br5, s2l)), 2) = (k5_out, kth_out.len()) {
+                                                let r = (|| -> R<()> {
+                                                    let em = kth_out.iter().find(|x| x.0 == 'M').unwrap().1;
+                                                    let eg = kth_out.iter().find(|x| x.0 == 'G').unwrap().1;
+                                                    let wl = |ck: &mut Checker, pp_: TmId, l: TmId| -> R<TmId> { let (_, ls, _) = ck.eq_ends(l)?; let t = ck.mf_etr(pp_, ls)?; let Tm::Coh(_, ta) = ck.st.tmd(t).clone() else { return Err("wl".into()) }; ck.rt_hcong(t, ta.len() - 1, l) };
+                                                    let wr = |ck: &mut Checker, l: TmId, q: TmId| -> R<TmId> { let (_, ls, _) = ck.eq_ends(l)?; let t = ck.mf_etr(ls, q)?; let Tm::Coh(_, ta) = ck.st.tmd(t).clone() else { return Err("wr".into()) }; ck.rt_hcong(t, ta.len() - 3, l) };
+                                                    let cong = |ck: &mut Checker, t: TmId, x: TmId, e: TmId| -> R<TmId> { let Tm::Coh(_, ta) = ck.st.tmd(t).clone() else { return Err("cong: not a coherence".into()) }; let i = ta.iter().rposition(|a| *a == x).ok_or("cong: no such argument")?; ck.rt_hcong(t, i, e) };
+                                                    let s1 = self.rt_xcc(bs2)?;
+                                                    let (_, _, b2r) = self.eq_ends(bs2)?;
+                                                    let (mvk, b5) = self.etr_parts(b2r)?;
+                                                    let (rf, rg) = self.rt_mvk_parts(mvk)?;
+                                                    let s2 = self.rt_x1(rf, rg, b5)?;
+                                                    { let (_, _, a) = self.eq_ends(s1)?; let (_, b, _) = self.eq_ends(s2)?; eprintln!("KT: glue X1 lhs is XCC's rhs: {}", a == b); }
+                                                    let (_, _, s2r) = self.eq_ends(s2)?;
+                                                    let (t1, v2s) = self.etr_parts(s2r)?;
+                                                    let (v1, _xc5) = self.etr_parts(t1)?;
+                                                    let s3 = { let a = wl(self, v1, k5)?; wr(self, a, v2s)? };
+                                                    let (_, _, s3r) = self.eq_ends(s3)?;
+                                                    let (ikf, kmb) = self.etr_parts(kmid_out)?;
+                                                    let (ikg, kgb) = self.etr_parts(kgid)?;
+                                                    let fm = self.mf_etr(rf, kmb)?;
+                                                    let fg = self.mf_etr(rg, kgb)?;
+                                                    let rtp = self.rt_kt_target(fm, fg, mid, br5, s2l)?;
+                                                    let rth = self.rt_kt_target(kmid_out, kgid, mid, br5, s2l)?;
+                                                    let mut at: Vec<(String, TmId)> = vec![];
+                                                    if std::env::var("KGLUE_E").is_ok() {
+                                                        for (nm, x) in [("f", rf), ("g", rg)] { let (t, a, _) = self.eq_ends(x)?; if let Ty::Eqv(_, cx_, yy) = self.st.tyd(t).clone() { at.push((format!("!CX{}", nm), cx_)); if std::env::var("KGLUE_Y").is_ok() { at.push((format!("!Y{}", nm), yy)); } if let Tm::Coh(_, ya) = self.st.tmd(yy).clone() { if std::env::var("KGLUE_G").is_ok() { at.push((format!("!G{}", nm), *ya.last().unwrap())); } } let _ = a; } }
+                                                    }
+                                                    if std::env::var("KGLUE_S5").is_ok() {
+                                                        let (_, b5l, b5r) = self.eq_ends(b5)?;
+                                                        let Tm::Coh(_, ma) = self.st.tmd(b5l).clone() else { return Err("B5 lhs".into()) };
+                                                        let sm = *ma.last().unwrap();
+                                                        eprintln!("KT: glue s's: B⁵ rhs = S2P {} = S2 {}; move s = S2 {} = S2P {}", b5r == br5, b5r == s2l, sm == s2l, sm == br5);
+                                                        for (n, x) in [("!S5", b5r), ("!SM", sm)] { if !at.iter().any(|e| e.1 == x) && x != s2l && x != br5 { at.push((n.into(), x)); } }
+                                                    }
+                                                    if std::env::var("KGLUE_S").is_ok() { at.push(("!S2".into(), s2l)); }
+                                                    if std::env::var("KGLUE_SP").is_ok() { at.push(("!S2P".into(), br5)); }
+                                                    at.extend([("+Rf".to_string(), rf), ("+Rg".into(), rg), ("+KMB".into(), kmb), ("+KGB".into(), kgb), ("!MID".into(), mid)]);
+                                                    let atr: Vec<(&str, TmId)> = at.iter().map(|(n, t)| (n.as_str(), *t)).collect();
+                                                    if let Ok(pat) = std::env::var("KGLUE_PATH") {
+                                                        let stop: std::collections::HashSet<TmId> = at.iter().map(|x| x.1).collect();
+                                                        for (nm0, root) in [("L", s3r), ("R", rtp)] {
+                                                            let mut st = vec![(root, String::new())]; let mut sn = std::collections::HashSet::new(); let mut hits = 0;
+                                                            while let Some((t, path)) = st.pop() {
+                                                                if stop.contains(&t) || !sn.insert(t) || hits > 3 { continue; }
+                                                                if self.pp(t).starts_with(pat.as_str()) { eprintln!("KT: glue path {} {}", nm0, path); hits += 1; continue; }
+                                                                let hn = self.abc_hname(t).unwrap_or_else(|| self.pp(t).chars().take(12).collect());
+                                                                if let Tm::Coh(_, a) | Tm::Sg(_, _, a) | Tm::MM(_, a) = self.st.tmd(t).clone() { for (i, x) in a.iter().enumerate() { st.push((*x, format!("{}/{}[{}]", path, hn, i))); } }
+                                                            }
+                                                        }
+                                                    }
+                                                    let s4 = if std::env::var("KGLUE_SPLIT").is_ok() {
+                                                        // s3r = (v1 ; (a1 ; (MID ; a3))) ; v2s, rtp = a1′ ; (MID ; a3′)
+                                                        let (t1_, v2s_) = self.etr_parts(s3r)?;
+                                                        let (v1_, r5_) = self.etr_parts(t1_)?;
+                                                        let (a1_, t2_) = self.etr_parts(r5_)?;
+                                                        let (m_, a3_) = self.etr_parts(t2_)?;
+                                                        eprintln!("KT: glue MID in place: {}", m_ == mid);
+                                                        let (a1p, t3_) = self.etr_parts(rtp)?;
+                                                        let (_, a3p) = self.etr_parts(t3_)?;
+                                                        let l = |i: usize| Br::L(i);
+                                                        let c = |a: Br, b: Br| Br::C(Box::new(a), Box::new(b));
+                                                        let ta = c(c(l(0), c(l(1), c(l(2), l(3)))), l(4));
+                                                        let tb = c(c(l(0), l(1)), c(l(2), c(l(3), l(4))));
+                                                        let asc = self.abc_eassoc(&[v1_, a1_, m_, a3_, v2s_], &ta, &tb)?;
+                                                        let mut at2 = at.clone(); at2.retain(|x| x.0 != "!MID");
+                                                        let occf = |ck: &mut Checker, l: TmId, r: TmId, ats: &Vec<(String, TmId)>| -> Vec<(String, TmId)> {
+                                                            let stop: std::collections::HashSet<TmId> = ats.iter().map(|x| x.1).collect();
+                                                            let mut occ = std::collections::HashSet::new();
+                                                            let mut st = vec![l, r];
+                                                            while let Some(t) = st.pop() {
+                                                                if !occ.insert(t) { continue; }
+                                                                if stop.contains(&t) { if let Ok(ty) = ck.infer(t) { let mut ws = vec![]; ck.tms_in_ty_c(ty, &mut ws); st.extend(ws); } continue; }
+                                                                if let Tm::Coh(_, a) | Tm::Sg(_, _, a) | Tm::MM(_, a) = ck.st.tmd(t).clone() { st.extend(a); }
+                                                            }
+                                                            ats.iter().filter(|x| occ.contains(&x.1)).cloned().collect()
+                                                        };
+                                                        let la = self.mf_etr(v1_, a1_)?;
+                                                        let mut at2a = occf(self, la, a1p, &at2);
+                                                        if let Ok(d) = std::env::var("KGLUE_DA") { at2a.retain(|x| !d.split(',').any(|q| q == x.0)); }
+                                                        let at2r: Vec<(&str, TmId)> = at2a.iter().map(|(n, t)| (n.as_str(), *t)).collect();
+                                                        let ga = self.rt_gen_auto(la, a1p, &at2r).map_err(|e| format!("[glue Ga] {}", e.chars().take(1200).collect::<String>()))?;
+                                                        let _ = self.infer(ga)?; eprintln!("KT: glue Ga ok");
+                                                        let lb = self.mf_etr(a3_, v2s_)?;
+                                                        let mut at2b = occf(self, lb, a3p, &at2);
+                                                        if let Ok(d) = std::env::var("KGLUE_DB") { at2b.retain(|x| !d.split(',').any(|q| q == x.0)); }
+                                                        let at2r: Vec<(&str, TmId)> = at2b.iter().map(|(n, t)| (n.as_str(), *t)).collect();
+                                                        let gb = self.rt_gen_auto(lb, a3p, &at2r).map_err(|e| format!("[glue Gb] {}", e.chars().take(1200).collect::<String>()))?;
+                                                        let _ = self.infer(gb)?; eprintln!("KT: glue Gb ok");
+                                                        let tl = self.mf_etr(m_, lb)?;
+                                                        let w1 = wr(self, ga, tl)?;
+                                                        let w2 = { let t = wl(self, m_, gb)?; wl(self, a1p, t)? };
+                                                        self.mf_chain(vec![asc, w1, w2])?
+                                                    } else { self.rt_gen_auto(s3r, rtp, &atr).map_err(|e| format!("[glue GEN] {}", e.chars().take(1200).collect::<String>()))? };
+                                                    let _ = self.infer(s4)?; eprintln!("KT: glue GEN ok");
+                                                    // R_θ′ ≡ R_θ by congruence along R_f ≡ IKM, R_g ≡ IKG
+                                                    let ems = self.mf_esym(em)?; let egs = self.mf_esym(eg)?;
+                                                    let qf = wr(self, ems, kmb)?; let qg = wr(self, egs, kgb)?;
+                                                    let acg0 = self.rt_ac(fg)?; let acg = cong(self, acg0, fg, qg)?;
+                                                    let a1p = self.evcr_at(br5, acg0)?; let ca1 = cong(self, a1p, acg0, acg)?;
+                                                    let acf0 = self.rt_ac(fm)?; let acf = cong(self, acf0, fm, qf)?;
+                                                    let esf0 = self.mf_esym(acf0)?; let esf = cong(self, esf0, acf0, acf)?;
+                                                    let a3p = self.evcl_at(esf0, s2l)?; let ca3 = cong(self, a3p, esf0, esf)?;
+                                                    let xin = self.mf_etr(mid, a3p)?;
+                                                    let s5 = wr(self, ca1, xin)?;
+                                                    let (_, _, a1) = self.eq_ends(ca1)?;
+                                                    let s6 = { let t = wl(self, mid, ca3)?; wl(self, a1, t)? };
+                                                    let kt = self.mf_chain(vec![s1, s2, s3, s4, s5, s6])?;
+                                                    let _ = self.infer(kt)?;
+                                                    let (_, l, r) = self.eq_ends(kt)?;
+                                                    let xb = self.rt_xc(bn)?;
+                                                    eprintln!("KT: Kθ assembled: XC(B) ≡ R_θ: ends {} {}", l == xb, r == rth);
+                                                    Ok(())
+                                                })();
+                                                if let Err(e) = r { eprintln!("KT: glue failed: {}", e); }
+                                            }
                                             match self.rt_gen_k(None, ikf, rf, &ex14) {
                                                 Ok(g) => { let t = self.infer(g)?; eprintln!("KT: IKM ≡ R_f ex14 ok ({})", self.pp_ty(t).len()); }
                                                 Err(e) => eprintln!("KT: IKM ≡ R_f ex14 failed: {}", e.chars().take(1500).collect::<String>()),
@@ -5784,6 +5904,47 @@ impl Checker {
         args.push(f0);
         for &x in xs {
             let (_, _, y) = self.cell_of(x)?;
+            args.push(y);
+            args.push(x);
+        }
+        self.coh_at(hd, args)
+    }
+
+    fn abc_ebr_build(&mut self, xs: &[TmId], t: &Br) -> R<TmId> {
+        match t {
+            Br::L(i) => Ok(xs[*i]),
+            Br::C(a, b) => {
+                let x = self.abc_ebr_build(xs, a)?;
+                let y = self.abc_ebr_build(xs, b)?;
+                self.mf_etr(x, y)
+            }
+        }
+    }
+
+    /// t₁(xs) ≡ t₂(xs) for a chain of ≡'s between 2-cells and two bracketings
+    pub(crate) fn abc_eassoc(&mut self, xs: &[TmId], t1: &Br, t2: &Br) -> R<TmId> {
+        let n = xs.len();
+        let key = format!("abc_eassoc_{}_{:?}_{:?}", n, t1, t2);
+        let (t1c, t2c) = (t1.clone(), t2.clone());
+        let hd = self.mf_head(&key, &mut |ck, gn| {
+            let ct = ck.abc_h2(gn);
+            let mut cur = gn.v(ck, "f0", ct);
+            let mut es = vec![];
+            for i in 0..n {
+                let nx = gn.v(ck, &format!("f{}", i + 1), ct);
+                let t = ck.st.ty(Ty::Eqv(ct, cur, nx));
+                es.push(gn.v(ck, &format!("e{}", i), t));
+                cur = nx;
+            }
+            let l = ck.abc_ebr_build(&es, &t1c)?;
+            let r = ck.abc_ebr_build(&es, &t2c)?;
+            ck.eqv_of(l, r)
+        })?;
+        let (_, f0, _) = self.eq_ends(xs[0])?;
+        let mut args = self.abc_h2_args(f0)?;
+        args.push(f0);
+        for &x in xs {
+            let (_, _, y) = self.eq_ends(x)?;
             args.push(y);
             args.push(x);
         }

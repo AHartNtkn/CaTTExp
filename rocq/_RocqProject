@@ -230,6 +230,7 @@ Core/MultimapDecidable.v
 Core/StructuresDecidable.v
 Core/ShapeInputsDecidable.v
 Core/KernelDecidable.v
+Core/PremiseTypes.v
 Core/Multimap.v
 Core/MultimapExamples.v
 Core/ShapeInputs.v

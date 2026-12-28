@@ -56,7 +56,9 @@ with entry :=                                    (* §6. A declaration "d over w
                                                  (* o : d ; El ≡ w, for the operation d before it: a map from the total object of w
                                                     to E with its cell over X, and inverse data. One entry of four parts.
                                                     r records the total object of w *)
-| over_cell (w c : tm) (r : option nat) (n : nat) (* o : r ▹ El ≡ (w, c), for the cell r before it: two parts *)
+| over_cell (w c : tm) (i : list tm) (r : option nat) (n : nat)
+                                                 (* o : r ▹ El ≡ (w, c), for the cell r before it: two parts. If r is u ≡ v
+                                                    between multimaps, i is inverse data for the value (w, c) *)
 | star_cell (k : kind) (F G : value) (r : option nat) (bs : list (tm * tm)) (n : nat)
                                                  (* a cell between families over the apex of a cone: a map of total objects with
                                                     its cell over the apex, and inverse data if k is ≡. If bs is not empty it is
@@ -73,11 +75,11 @@ with family :=
 (* ** Sizes *)
 Definition fib_size := 8.                        (* E, p, α, o, ℓ, c and the two entries of j (§7) *)
 Definition entry_size (e : entry) : nat := match e with
-  | el _ _ n | over_value _ _ n | over_cell _ _ _ n | star_cell _ _ _ _ _ n => n | _ => 1 end.
+  | el _ _ n | over_value _ _ n | over_cell _ _ _ _ n | star_cell _ _ _ _ _ n => n | _ => 1 end.
 (* the components of a morphism at an entry. At El it has two and the inverse data of the square, and none at the lifts;
    there is none at inverse data *)
 Definition mor_size (e : entry) : nat := match e with
-  | el _ _ n => if n <=? 2 then n else 4 | over_value _ _ n | over_cell _ _ _ n | star_cell _ _ _ _ _ n => Nat.min n 2 | _ => 1 end.
+  | el _ _ n => if n <=? 2 then n else 4 | over_value _ _ n | over_cell _ _ _ _ n | star_cell _ _ _ _ _ n => Nat.min n 2 | _ => 1 end.
 Definition entries (P : sg) : list entry := let '(Sg _ es) := P in es.
 Definition dir_of (P : sg) : dir := let '(Sg d _) := P in d.
 Fixpoint total (f : entry -> nat) (es : list entry) : nat := match es with [] => 0 | e :: es => f e + total f es end.
@@ -117,7 +119,7 @@ with tr_entry (f : V) (e : entry) {struct e} : entry := match e with
   | carrier => carrier | proj B => proj (tr_tm f B) | el v s n => el v s n
   | field A r => field (tr_ty f A) r | over w => over (tr_tm f w)
   | over_value w r n => over_value (tr_value f w) r n
-  | over_cell w c r n => over_cell (tr_tm f w) (tr_tm f c) r n
+  | over_cell w c i r n => over_cell (tr_tm f w) (tr_tm f c) (map (tr_tm f) i) r n
   | star_cell k F G r bs n => star_cell k (tr_value f F) (tr_value f G) r (map (fun b => (tr_tm f (fst b), tr_tm f (snd b))) bs) n end
 with tr_value (f : V) (w : value) {struct w} : value := match w with
   | pulled X t N F => pulled (tr_tm f X) (tr_tm f t) (tr_tm f N) (tr_fam f F)

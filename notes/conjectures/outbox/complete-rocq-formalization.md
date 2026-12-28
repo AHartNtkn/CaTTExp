@@ -4,7 +4,7 @@ This document says when the formalization is finished. It lists every definition
 
 **The subject.** The *kernel* is a type theory for (∞,ω)-categories in the style of CaTT (Finster–Mimram). Its objects are read as (∞,ω)-categories, its maps as functors, and its higher cells as lax transformations. It has one coherence rule, one contraction rule, invertible cells, and first and last structures (initial and terminal models of finite signatures). Equality of terms is syntactic identity.
 
-**The normative text** is §§1–10 of `spec/kernel-summary.md` at commit `23e0fa97d` of <https://github.com/ahartntkn/cattexp>, called *the sheet* below. "§6" without a file name is a section of the sheet. If a chapter in `spec/`, a note, or existing code differs from the sheet, the sheet wins. Where Part A says that it replaces a wording of the sheet (ω in Def 14), Part A wins. Where the sheet leaves something open, Part A of this document fixes it. §11 of the sheet lists derived rules. They are not part of the kernel. Of these, and of the statements that §§1–10 mark as derived, only those named in Part E are required.
+**The normative text** is §§1–10 of `spec/kernel-summary.md` at commit `7e881b5ad` of <https://github.com/ahartntkn/cattexp>, called *the sheet* below. The notes and the code in `rocq/` are cited at the same commit. The paragraph *What is implemented* in §10 is a status report and no part of the requirement. "§6" without a file name is a section of the sheet. If a chapter in `spec/`, a note, or existing code differs from the sheet, the sheet wins. Where Part A says that it replaces a wording of the sheet (ω in Def 14, and the initial parts at (mor) in Defs 11 and 14), Part A wins. Where the sheet leaves something open, Part A of this document fixes it. §11 of the sheet lists derived rules. They are not part of the kernel. Of these, and of the statements that §§1–10 mark as derived, only those named in Part E are required.
 
 **What the result is for.**
 1. *Soundness* (Part C) is the most important theorem. It shows that everything proved in the kernel is true of (∞,ω)-categories.
@@ -25,7 +25,7 @@ Each item is complete when the Rocq definition expresses exactly the cited text,
 ### A.1 Syntax and judgments
 
 **Def 1. Raw syntax (§1).** Contexts, types, terms and substitutions as inductive types, with the formers of §1 and no others. Terms are taken up to renaming of bound variables. Every former carries the data that the paragraph *Displayed boundaries* of §1 asks for.
-- Signatures and the expressions `F ::= K | X | μΔ′ | ∀Δ′` have their own inductive type. There is one encoding of them into contexts and one decoder, with the theorem that `decode d = Some S` iff `d = encode S`. No definition or proof recognizes a signature by inspecting a raw context.
+- Signatures and the expressions `F ::= K | X | μΔ′ | ∀Δ′` have their own inductive type. The context of a signature is computed from it by one function. No definition or proof recognizes a signature by inspecting a raw context.
 - The syntax has no object standing for a list of objects, and no separate former for planar substitution. Multimaps are a type (Def 3), and a planar composite is a coherence (§5).
 - No term stores a part that can be computed from its other parts without typing, such as Θ₀ or κ in a coherence.
 
@@ -60,9 +60,11 @@ Each item is complete when the Rocq definition expresses exactly the cited text,
 **Def 11. Γ ⊢ E ▷ δ, (con) and (con-β) (§§4, 6),** with the three forms of E, and nothing else:
 - (≡), at both orientations of c, for objects, multimaps and cells, in every gap;
 - (lift), for first and last structures, and the two forms with inputs beside the carrier (Def 16);
-- (mor), with the condition on C of §6: all sources are over Γ, and the target is a covariant expression in the carriers B, or C is a type w ≡ w′ with sources over Γ, where w and w′ are terms of ⋆ (Def 14) or such terms after a map. If a source of w and w′ could contain a carrier, (nat) would be inconsistent. Here w ≡ w′ is two entries: an equivalence of the total objects, and a cell of type ≡ between maps over S⃗. (con) gives one term for each. The second type mentions the first term, and at the point it is moved along (con-β) of the first.
+- (mor), with the condition on C of §6: all sources are over Γ, and the target is a covariant expression in the carriers B, or C is a type of cells between families: w → w′, w ≡ w′, or a type of cells ≡ of any dimension over one of these. Here w and w′ are terms of ⋆ (Def 14), or such terms after a map, with the same list of sources S⃗ over Γ, the same variance and the same side. A term U(Ψ) → Core(Z) counts as having every variance and side, since Core(Z) is a groupoid. If a source of w and w′ could contain a carrier, (nat) would be inconsistent. Such a type is several entries: a map, an equivalence or a cell ≡ of total objects, and the cell that says that it lies over S⃗ (Def 14). (con) gives one term for each. A later type mentions the earlier terms, and at the point it is moved along their (con-β). A directed cell of dimension 2 or more between families is not allowed.
 
-E is always the last part of the context. Later entries are handled by Thm 20. C is displayed and may contain any former. At (≡) it is any type but ⋆. At (lift) and (mor) it is a type of multimaps, or of cells → or ≡ of any dimension between multimaps, apart from the case w ≡ w′ of (mor). The type (con-β) is con(p)[δ] ≡ p, with p itself on the right.
+At (mor) the signature is any initial part Δ′ of a signature. It may also end with the first part alone of a cell o over ⋆ or of a cell between families, which is a map or a cell of total objects. The types of the later components use this. No other incomplete entry is allowed.
+
+E is always the last part of the context. Later entries are handled by Thm 20. C is displayed and may contain any former. At (≡) it is any type but ⋆. At (lift) and (mor) it is a type of multimaps, or of cells → or ≡ of any dimension between multimaps, apart from the types between families at (mor). The type (con-β) is con(p)[δ] ≡ p, with p itself on the right.
 
 **Def 12. (eqv) and (eqv°) (§4),** for t between objects, between parallel multimaps in any gap, and between cells of any dimension. Refl, |c| and Inv(t) are definitions, not formers.
 
@@ -71,9 +73,9 @@ E is always the last part of the context. Later entries are handled by Thm 20. C
 **Def 13. Signatures (§6):** carriers, operations with any number of sources, cells → and ≡ of every dimension in every gap between multimaps, and the three-line table that defines *first* and *last*, with nested signatures to any depth. The expressions X.N are included for every base P, every n : N → P, both directions N ↓ X and X ↓ N, and both gaps of r. *`lim` targets*, *tensor sources* and the object data of Def 17 are notations. Each has an explicit translation into entries, and the rules see only the result. A signature records with each source S the initial part of Δ over which S is typed, or that S is over Γ. This record is data of the signature, and nothing is computed from which entries S mentions. It is a choice and is not determined by the rest of the signature. An elaborator would choose the shortest part.
 
 **Def 14. Bases and terms of ⋆ (§§6, 8):**
-- a base is an object over Γ, or ⋆ with a variance v ∈ {+, −} and a side ◁ or ▷. ⋆ without a mark is ⋆⁺ at ◁. A family (S⃗ ▸ ⋆ᵛ) is a context of the form Fib of this variance and side (Def 18), cocartesian for + and cartesian for −. A cell F → G is a map of the total objects over S⃗, from F to G at ⋆⁺ and from G to F at ⋆⁻. Every place that takes ⋆ takes each of the four bases: under a carrier, as the test object in (lift), as P in X.N, and for the values of entries. The carriers of one signature may have different variances and sides. The variance and the side are data of the base, and the rules are stated once. In the rest of this document ⋆ in such a place stands for any of the four. Cells between families, ≡ between families and pullback of families are as in §6;
-- carriers over a base in a first signature, with p and the cells o_d : d ; p ≡ w and o_r. A cell entry r : u → v is declared with ω : u ; p → v ; p, and o_r is r ▹ p ≡ ω. If u and v are cells, ω is u ▹ p → v ▹ p, and for r : u ≡ v it has type ≡. The sheet writes ω : w_u → w_v, where w_u is u ; p moved along the cells o. That is notation for the ω here, moved along these cells. It is not part of the rule, because w_u depends on the body of u, and then unfolding an opaque definition would change the type of o_r. For the entry e of "full over" (Def 19), ω is the composite (h ◃ d) ▹ p ≡ h ◃ (d ▹ p) ≡ h ◃ g ≡ r ▹ p of associativity, h ◃ o_d and κ, with the moves along associativity that the types of h ◃ g and r ▹ p need. For B = ⋆, t ; p stands for the pullback t ; El and r ▹ p for transport of El along r (from El_u to El_v at ⋆⁺, from El_v to El_u at ⋆⁻), and the first step is the derived cell of §8 that says that transport commutes with base change along h. For B = ⋆ the family El, with all its lift data, is **one** entry of the signature. Each cell o with its inverse data is one entry too. An initial part of a signature never cuts such an entry. An entry may use part of the data, for example the lift map of El in one of its sources;
-- the two forms of terms of ⋆ of §8: t ; G and U(Ψ) → Core(Z). A term of ⋆ of any other form is refused. In particular "constantly X" for a carrier X is refused. Inside U(Ψ) → Core(Z) a carrier of Ψ may lie over Core(Z) and over ⋆ at once, with p : X → Core(Z) and El : (X ▸ ⋆). Its entries are then declared over a pair. A universe inside a value is an example;
+- a base is an object over Γ, or ⋆ with a variance v ∈ {+, −} and a side ◁ or ▷. ⋆ without a mark is ⋆⁺ at ◁. A family (S⃗ ▸ ⋆ᵛ) is a context of the form Fib of this variance and side (Def 18), cocartesian for + and cartesian for −. A cell F → G is a map of the total objects over S⃗, from F to G at ⋆⁺ and from G to F at ⋆⁻. Every place that takes ⋆ takes each of the four bases: under a carrier, as the test object in (lift), as P in X.N, and for the values of entries. The carriers of one signature may have different variances and sides. The variance and the side are data of the base, and the rules are stated once. In the rest of this document ⋆ in such a place stands for any of the four. Cells between families, ≡ between families and pullback of families are as in §6. A cell of type ≡ between two cells m, m′ : F → G of families, with their cells o, o′ over S⃗, is a cell θ : m ≡ m′ of total objects together with a cell (θ ▹ p_G) · o′ ≡ o (at ⋆⁻, with p_F for p_G), and the same in every dimension. So it lies over the identity of S⃗. Without the second part the kernel is inconsistent (`notes/reviews/sheet-hypotheses-audit-2026-12-28.md` §1);
+- carriers over a base in a first signature, with p and the cells o_d : d ; p ≡ w and o_r. A cell entry r : u → v is declared with ω : u ; p → v ; p, and o_r is r ▹ p ≡ ω. If u and v are cells, ω is u ▹ p → v ▹ p, and for r : u ≡ v it has type ≡. Over ⋆ the ω of an entry r : u ≡ v between multimaps is then an equivalence over S⃗, given with its inverse data. A map without them is refused, since otherwise the kernel is inconsistent. The sheet writes ω : w_u → w_v, where w_u is u ; p moved along the cells o. That is notation for the ω here, moved along these cells. It is not part of the rule, because w_u depends on the body of u, and then unfolding an opaque definition would change the type of o_r. For the entry e of "full over" (Def 19), ω is the composite (h ◃ d) ▹ p ≡ h ◃ (d ▹ p) ≡ h ◃ g ≡ r ▹ p of associativity, h ◃ o_d and κ, with the moves along associativity that the types of h ◃ g and r ▹ p need. For B = ⋆, t ; p stands for the pullback t ; El and r ▹ p for transport of El along r (from El_u to El_v at ⋆⁺, from El_v to El_u at ⋆⁻), and the first step is the derived cell of §8 that says that transport commutes with base change along h. Over ⋆ an entry → goes between multimaps, and an entry ≡ between multimaps, arrows, or cells ≡. So transport of El is needed along arrows and cells ≡ only. A directed cell of dimension k ≥ 2 over ⋆ is refused. It is written as an arrow with the further input ⟦Dᵏ⁻¹⟧ after S⃗ (before S⃗ at ▷, with its two ends exchanged) and entries ≡ for its boundary. Without this condition the kernel is inconsistent (`notes/directed-cells-over-the-sort.md` §2). An entry → or ≡ over ⋆ between multimaps, and every cell over it, stands in the gap after S⃗, or before S⃗ at ▷. In any other gap it is refused. An entry → there is written as an operation with the further input ⟦D¹⟧ in that gap, over a family over the source with this input, and with entries ≡ for its two ends. The same condition holds for the cells of a cone that lie in ⋆. The family El, with all its lift data, is **one** entry of the signature. Each cell o with its inverse data is one entry too. An initial part of a signature never cuts such an entry, with the one exception at (mor) in Def 11. An entry may use part of the data, for example the lift map of El in one of its sources. The total object E of El stands for ⊤ ↓ X at ⋆⁺ and for X ↓ ⊤ at ⋆⁻, up to ≡, and may be written for it in a source. In Hom_⋆ and ∫_F G at ⋆⁻ the cells go in the other direction, r : G → F and b : a ; G → ⊤. No entry ends in E;
+- the two forms of terms of ⋆ of §8: t ; G and U(Ψ) → Core(Z). A term of ⋆ of any other form is refused. In t ; G with G over Γ, it is a premise that G : Fib(N) holds, with all its data and with the variance and side of the base. The same premise stands wherever a family over Γ is used. In U(Ψ) → Core(Z), Ψ is a signature in the objects over Core(Z), as the three clauses *Places*, *Sources* and *Entries* of §8 say. A place holds K × Core(Z), the total object of a term of ⋆ over Core(Z), or a carrier of Ψ. Every source is a fibre product of these over Core(Z), possibly followed by a disk, or an expression of §6 formed over Core(Z). Every operation is declared over the projection of its source, and every cell lies over the identity of that projection. No entry compares the projection with another map. This is a condition on the signature and is checked by its judgment. In particular "constantly X" for a carrier X is refused. A carrier has at most one base. Only the carrier of a first Ψ may lie over ⋆ in addition to Core(Z), with p : X → Core(Z) and El : (X ▸ ⋆). Its entries are then declared over a pair. A universe inside a value is an example;
 - ⋆ is never a source, and no entry of a last signature ends in ⋆.
 
 **Def 15. Structures and morphisms (§6).** A structure of Δ. The type of each component h_X and h_e of a morphism, by recursion on the length of Δ. The expressions S(1) and S(h) and the morphism 1_σ. S(h) is h_X at a carrier X, is left out if S is recorded as over Γ, and is (nat) over the recorded initial part otherwise. Over ⋆ a morphism has at El an equivalence El_σ ≡ h_X ; El_τ over σ_X, components at the cells o as at entries between total objects, and none at lifts and inverse data. For a value w = U(Ψ), W(h) is w[σ] ≡ S(h) ; w[τ], given by (nat), followed by the projection. The details are in `notes/rules-typed-at-every-signature.md` §4. No part of this reads the body of a term in Δ.
@@ -258,7 +260,7 @@ None of these may be an assumption, in the record or elsewhere. Each is proved a
 | S3 | *Contraction.* If Θ ⊢ct Θ₀ by κ, then restriction along κ is an equivalence between spaces of diagrams. (con) at (≡): the space of pairs (y, c : u ≡ y) is contractible. (eqv): two one-sided inverses give an equivalence, and having them is a property, in every gap | P2; `notes/kernel-soundness.md` §S.2 |
 | S4 | *Size and form of structures.* For every first signature the ∞-category of structures is accessible, with limits computed on carriers. For every last one it is accessible, with colimits computed on carriers. This includes nested signatures, X.N in both directions and gaps, cells of every dimension, and carriers over an object. So the initial and terminal structures exist, and (form), (lift) and (con) at (lift) hold | P1, P3, P10, P11; `notes/reviews/section-6-and-last-structures-check-2026-12-23.md` §4, `notes/reviews/first-and-last-comparison-check-2026-12-23.md`, `notes/extension-by-comma.md`, `notes/contraction-unit-metatheory.md` |
 | S5 | *Families.* The data Fib(X) on a map p : E → X form a contractible space if p is a cocartesian fibration, and an empty one otherwise. The cartesian form and the side ▷ likewise | P7, P9, P13; `notes/fib-by-a-cocartesian-arrow.md` |
-| S6 | *Structures over ⋆.* A small full part of ⋆ closed under the values of the entries exists. The first structure over it is initial among all structures, whatever their size. This covers carriers full over ⋆ and universes, and signatures whose carriers have different variances, with one classifying object for each variance and side. It holds when the objects over Γ vary along J | S4, S5, P9, P14; `notes/structures-over-the-sort.md` §4, `notes/structures-over-the-sort-canonicity.md` §3; `notes/duality-over-the-sort.md` §4 |
+| S6 | *Structures over ⋆,* for the signatures that Def 14 allows. A small full part of ⋆ closed under the values of the entries exists. The first structure over it is initial among all structures, whatever their size. This covers carriers full over ⋆ and universes, and signatures whose carriers have different variances, with one classifying object for each variance and side. It holds when the objects over Γ vary along J | S4, S5, P9, P14; `notes/structures-over-the-sort.md` §4, `notes/structures-over-the-sort-canonicity.md` §3; `notes/duality-over-the-sort.md` §4; for cells of dimension ≥ 2 `notes/reviews/cells-over-the-sort-soundness-recheck-2026-12-28.md` with its reading |
 | S7 | *Morphisms mean what they should.* The syntactic data of a morphism of Def 15 correspond exactly to strong morphisms of structures, for every signature | Thm S at shorter signatures; `notes/morphisms-by-contraction.md` |
 | S8 | *(con) at (mor).* For C as in Def 11, the values of C form a left fibration over the structures under σ, in which 1_σ is initial | S7, O2; `notes/contraction-nat-metatheory.md`, `notes/reviews/morphisms-by-contraction-soundness-2026-12-23.md` |
 | S9 | *(arrow).* For every j, a map out of Dʲ ⊗ D¹ is the same as its values at the two ends and at the cell between them, relative to the boundary of Dʲ. *Residuals:* currying on lists | P3, P4; `notes/conjectures/answered/free-arrow-proof-2026-12-23.md`, `notes/theorem-r-proof.md` S.3 and §4.12 (a) |
@@ -287,7 +289,7 @@ None of these may be an assumption, in the record or elsewhere. Each is proved a
 
 "Closed term" ranges over the full kernel, with opaque definitions. Thm 13 reduces that case to terms without them.
 
-**Method and sources.** The proof glues the model C with the closed syntax: Gl is the comma ∞-category C ↓ G, where G sends an object of the syntax to its closed points and cells. Thm S has to hold in Gl in a relative form, in which the syntactic component of a term is the term itself. The arguments are in `notes/canonicity-new-kernel-assembled.md`, `notes/canonicity-one-coherence-rule.md`, `notes/canonicity-descent-and-image.md`, `notes/structures-over-the-sort-canonicity.md` §§4–5, `notes/three-simplifications.md` §5, `notes/theorem-r-proof.md` §S.6, `notes/syn-pair-algebraic-gluing.md` `notes/kernel-soundness.md` §62, and `notes/multimap-presentation.md` §7 for the gluing over lists of inputs. Any other proof of the theorem is equally acceptable. No assumption beyond `StandardModel` is allowed. A verified evaluation program is not required.
+**Method and sources.** The proof glues the model C with the closed syntax: Gl is the comma ∞-category C ↓ G, where G sends an object of the syntax to its closed points and cells. Thm S has to hold in Gl in a relative form, in which the syntactic component of a term is the term itself. The arguments are in `notes/canonicity-new-kernel-assembled.md`, `notes/canonicity-one-coherence-rule.md`, `notes/canonicity-descent-and-image.md`, `notes/structures-over-the-sort-canonicity.md` §§4–5, `notes/three-simplifications.md` §5, `notes/theorem-r-proof.md` §S.6, `notes/syn-pair-algebraic-gluing.md`, `notes/kernel-soundness.md` §62, and `notes/multimap-presentation.md` §7 for the gluing over lists of inputs. Any other proof of the theorem is equally acceptable. No assumption beyond `StandardModel` is allowed. A verified evaluation program is not required.
 
 *Not claimed, and false:* that G preserves last structures. A closed point of a coinductive object need not have a finite normal form.
 
@@ -319,8 +321,8 @@ Statements about fibrations are required in the cocartesian and the cartesian fo
 
 **Thm 26. Sources N ×_P X.** (ext) of §11, for fibrations N → P of both variances and at both sides.
 
-**Thm 27. Descent (§§7, 11).** For bases B ⊔_A C (at ≡), and A ⊗ I, or I ⊗ A at ▷ (at →):
-1. (lift) into ⋆: gluing of families, with the restrictions and transport stated in §7, and uniqueness up to ≡. For ⋆⁻ the cell h : F₀ → F₁ is a map of total objects F₁ → F₀;
+**Thm 27. Descent (§§7, 11).** 2 and 3 are for the bases B ⊔_A C (at ≡), and A ⊗ I, or I ⊗ A at ▷ (at →):
+1. (lift) into ⋆, for every first signature with all sources over Γ whose cells are of the kinds allowed over ⋆ (Def 14): gluing of families, with the restrictions and transport stated in §7, and uniqueness up to ≡. For ⋆⁻ the cell h : F₀ → F₁ is a map of total objects F₁ → F₀;
 2. (universal): for every family F over the base, the canonical map G_∼(t) → E is invertible. No other fibration data are assumed;
 3. (effective), and (effective⁻).
 
@@ -344,7 +346,7 @@ Statements about fibrations are required in the cocartesian and the cartesian fo
 |---|---|---|
 | F1 | No single paper proof covers all rules in one text. `notes/kernel-soundness.md` §S.2 and `notes/theorem-r-proof.md` §S.3 have one row for each rule, and each row points to the note with the argument | Thm S |
 | F2 | P6 and P10 are used in a slightly different form than the source has: the localization is derived from the density of cubes, and the pullback theorem is stated for marked slices. P13 passes from Steiner complexes to C by density | P6, P10, P13 |
-| F3 | Later entries (Thm 20) are proved in Rocq for one orientation of c, with later entries in the last gap. Other gaps have not been written out | Thm 20 |
+| F3 | Later entries (Thm 20) were proved in the earlier Rocq code (G.4) for one orientation of c, with later entries in the last gap. Other gaps have not been written out | Thm 20 |
 | F4 | The decidability argument is for the sheet of 2026-12-23. The condition "exactly one cell" needs a finite search in some cases (`notes/three-simplifications.md` §1.5), and its cost is unknown. The test for terms of ⋆ is described in `notes/structures-over-a-base.md` §4 | Thms 11, 12 |
 | F5 | Duality D: the images of the components of morphisms, (con), lift cells, (arrow), and the symbols (prod), (img) and (fill) are not written out in general. The argument is rule by rule and does not give these terms | Thm 15 |
 | F6 | Canonicity: (arrow) for j ≥ 1 and structures over ⋆ were added after the main proof was read, and their arguments are relative to it. The proof uses a finite list of overlapping cases that was checked by a script (`scripts/lemma-p/critical_pairs.py`), and it needs a proof in Rocq. Signatures with carriers at both sides are not treated separately | Thm K |
@@ -354,47 +356,92 @@ Statements about fibrations are required in the cocartesian and the cartesian fo
 
 ## Part G: the existing Rocq code
 
-`rocq/` has about 96,000 lines for Rocq 9.3.1 with standard library 9.2.0. `rocq/Core/` is the current development, with one table of rules in `Core/Kernel.v`. It is axiom-free. It has no soundness or canonicity proof. A comparison with the sheet, rule by rule, is in `notes/rocq-kernel-against-sheet.md`. The team may keep the code or start again. What counts is Parts A–E and the standards of Part H.
+`rocq/` has about 11,400 lines for Rocq 9.3.1 with standard library 9.2.0, pinned in `rocq/cattexp.opam`. It is axiom-free. The default build takes about 15 seconds. `rocq/README.md` explains the layout and the build.
 
-**Worth keeping, or reusing as a template**
+**In short.** The kernel is defined, in `rocq/Kernel/` (about 1,780 lines), with every rule of §§1–10 in one table. Of its theorems only uniqueness of types (Thm 5) is proved. There is no soundness or canonicity proof. The team may keep this code or start again. What counts is Parts A–E and the standards of Part H.
 
-| Code | Why |
+### G.1 The definitions of Part A in the current kernel
+
+`notes/rocq-kernel-against-sheet.md` compares the kernel with the sheet rule by rule and gives the file and the name for each rule.
+
+| Def | Where, in `rocq/Kernel/` | State |
+|---|---|---|
+| 1, 2 | `Syntax.v` | written |
+| 3, 4 | `Syntax.v`, `Rules.v` (`rule_tm`, `rule`, `derivable`) | written |
+| 5–8 | `Coherence.v` (`globular`, `planar`, `pasting`, `the_cell`, `SC`) | in part, see G.2 |
+| 9–12 | `Coherence.v` (`ct`), `Rules.v` (`contracts_to`, cases `coh`, `con`, `conb`, `inv`), `Places.v` (`natural`) | written |
+| 13 | `Syntax.v` (`sg`, `entry`), `Places.v` | written, without the notations, see G.2 |
+| 14 | `Syntax.v` (`value`, `family`), `Places.v` (`star_term`, `lies_over`, `sliced`), `Rules.v` (`families_ok`) | written, with the differences in G.2 |
+| 15, 16 | `Morphisms.v`, `Structures.v`, `SelfPull.v`, `Cones.v`, `Rules.v` | written |
+| 17 | `Notions.v` (`grpd`, `grpd_over`, `trunc`, `trunc_over`, `pseudo`) | in part, see G.2 |
+| 18 | `Limits.v`, section `Fib`; `Notions.v` (`fib_map`) | written |
+| 19 | `Core.v`, `Operations.v`, `Notions.v` (`free_groupoid_sg`) | "full over" is written over an object only |
+| 20 | `Operations.v`, `Rules.v` (`symbol`, `opaque`, `definitions_ok`) | written |
+| 21 | `Named.v`, `Limits.v`, `Operations.v` | in part, see G.2 |
+| 22 | `Notions.v`, `Tests/` | in part, see G.2 |
+| 23, 24, 25 | | missing |
+
+### G.2 What differs from Part A, or is missing
+
+This list was made by reading. It is no proof that nothing else differs.
+
+1. **Defs 5 and 6.** The input word w(T) and the total cell τ_T are not defined. Neither are the complexes λΘ, their tensor and ν(K) as objects. The code has chains of generators instead: a cell between given ends is a list of generators z with ∂z = b − a. That these are the cells of ν(K) has to be proved with Thms 8–10.
+2. **Def 13.** `lim` targets and tensor sources have no translation into entries. A first entry must end in a carrier.
+3. **Def 11, C at (mor).** The code checks the type of each entry by itself. So a map W → W′ between the total objects of terms of ⋆ is accepted without the cell that says that it lies over S⃗. This adds no strength, by the proof of Lemma F in `notes/morphisms-by-contraction.md` §8a, which applies to such maps as it stands.
+4. **Def 14, cones in ⋆.** A cell ≡ between two cells F ≡ G is written between their maps, since inverse data are a property. The sign of a cell between two terms U(Ψ) is read as ⋆⁺, so at ⋆⁻ it is written with its ends exchanged.
+5. **Def 14, sources over ⋆.** An entry over ⋆ has one source S. A list S₁, …, Sₙ is written as S₁ ⊗ … ⊗ Sₙ. Part A allows the list.
+6. **Def 14, terms of ⋆.** There is a third form, `itself N F`, for t ; F with t the identity of N. Its total object is that of F and not a pullback.
+7. **Def 14, values U(Ψ).** "Is a fibre product over Core(Z)" is a relation `lies_over` on expressions, which accepts a fixed list of forms and compares projections by syntactic equality. The team has to show that it accepts every form that Def 14 allows, or extend it.
+8. **Def 17.** The relative form of `grpd_k` for p : S → T is stated by k-cells a of S with a cell u ▹ p ≡ v ▹ p that is a ▹ p, in place of a pullback. As entries of a signature, `grpd_k` exists for a carrier without a base only, and `trunc n` not at all. mix(P|Q) is written for two inputs only, and *pseudo* for cells in the first gap only. The labels `inv` and `ps` are missing.
+9. **Def 19.** "X is full over ⋆" is missing.
+10. **Def 20.** The second symbol of (prod) at two factors states its equation for the composite with the universal multimap of A ⊗ B, and not for the two projections. By (unit) this is the same up to ≡.
+11. **Def 21.** Pullback of a family gives the total object and its map, without the rest of the Fib data. The comparison of lifts and the canonical map of descent (§7) are missing.
+12. **Def 22.** lim_Θ and colim_Θ are missing. ⟦Θ⟧ is right only for contexts Θ in which the ends of cells are variables. The example universe has El, one point and function objects. It has no sums and is not full.
+13. **Data in the syntax.** The entries over ⋆ carry the number of their parts, which is constant in every signature that a rule accepts. This has no effect on what is derivable. It has to be removed if Def 1 is read strictly.
+
+Where the current code and Part A differ, Part A is the requirement. A different but equivalent form is acceptable only with a proof of the equivalence in the library, or if Part A leaves the choice open.
+
+### G.3 Other files in the current tree
+
+| Files | What they are | At completion |
+|---|---|---|
+| `rocq/Checker/` | a program that decides the side conditions and runs the table. It is **not proved correct**, and only the tests use it. It is not the decision procedure of Thm 12 | proved correct and complete, or replaced |
+| `rocq/Tests/` | tests of accepted and refused terms, among them many of the list in H.6. `Tests/run.sh` runs them in about one minute | extended to H.6, behind `make tests` |
+| `rocq/FreeStructure/` | theorems on the strict ω-categories of globular pasting contexts: the complex of a context, chains, tensors, values of terms, and duality. They cover much of the globular case of Thms 8–11. They use a syntax of their own (`FreeStructure/Syntax.v`), which still has invertibility marks that the sheet does not have | moved to the kernel's syntax, or removed (H.4) |
+| `rocq/Facts/` | uniqueness of types (Thm 5), and two single results | Thm 5 kept. The other two are used by no item here, so they are removed |
+
+### G.4 Earlier code that a proof can follow
+
+An earlier development, about 98,000 lines, was removed on 2026-12-28. Its last commit is `ead440351`, and `git show ead440351:rocq/Core/Typing.v` shows a file. It is about an earlier form of the kernel, so its theorems do not count for Parts B–E. The methods carry over.
+
+| Files at `ead440351`, in `rocq/` | Use |
 |---|---|
 | `Core/Typing.v`, `Core/Subst.v` | substitution, presupposition and uniqueness of types for *any* table of rules. A rule is a function from a name and closed data to its premises, arity and result. Adding a rule needs no new proof (Thms 1–5) |
 | `Core/CheckerComplete.v`, `Core/RuleDecidable.v`, `Core/KernelDecidable.v` | the checker is correct and total for any table with a decreasing rank (Thm 12) |
-| `Core/ContractRun.v`, `ContractOrder.v`, `ContractComplete.v`, `KernelContraction.v` | contraction does not depend on the order (Thm 7) |
+| `Core/ContractRun.v`, `Core/ContractOrder.v`, `Core/ContractComplete.v`, `Core/KernelContraction.v` | contraction does not depend on the order (Thm 7) |
 | `Core/Definitions.v`, `Core/Registry.v` | unfolding of opaque definitions (Thm 13) |
-| `Strict*.v`, `Gray*.v`, `Paste*.v` in `rocq/` | the free structure 𝔉(Δ) and values of terms for globular contexts (Thms 8–11) |
-| `Core/MorphismTyped.v`, `Core/RowsTyped.v`, `Core/RowsTypedData.v` | the only proof of Thm 6 so far, for signatures without lists of sources and without carriers over ⋆. The method (induction on the signature) is right, and `notes/rules-typed-at-every-signature.md` extends it to all signatures |
-| `Core/InductionEvery.v`, `LaterEntries.v`, `ContractLater.v`, `ArrowProperty.v`, `PropertyEvery.v`, `SameArrow.v` | much of Thms 17 and 20 |
-| `Core/FibData.v`, `FullOver.v`, `Image.v`, `CoreCan.v`, `FillFormers.v`, `FillGap.v`, `ImageSource.v`, `ImgRows.v`, `FillRows.v`, `FillCubes.v`, `Universal.v`, `CocartesianEquiv.v`, `TransportBaseChange.v` | terms and definitions of §§7–8 as on the sheet, and parts of Thms 25, 27 and 30 |
+| `Core/MorphismTyped.v`, `Core/RowsTyped.v`, `Core/RowsTypedData.v` | Thm 6 for signatures without lists of sources and without carriers over ⋆. The method (induction on the signature) is right, and `notes/rules-typed-at-every-signature.md` extends it to all signatures |
+| `Core/InductionEvery.v`, `Core/LaterEntries.v`, `Core/ContractLater.v`, `Core/ArrowProperty.v`, `Core/PropertyEvery.v`, `Core/SameArrow.v` | much of Thms 17 and 20 |
+| `Core/FibData.v`, `Core/FullOver.v`, `Core/Image.v`, `Core/CoreCan.v`, `Core/FillFormers.v`, `Core/FillGap.v`, `Core/ImageSource.v`, `Core/ImgRows.v`, `Core/FillRows.v`, `Core/FillCubes.v`, `Core/Universal.v`, `Core/CocartesianEquiv.v`, `Core/TransportBaseChange.v` | constructions of §§7–8, and parts of Thms 25, 27 and 30 |
 
-**To be replaced**
-
-| Code | By |
-|---|---|
-| the side condition as a program with two cases (`Core/Side.v`, `PlanarTree.v`, `PlanarRule.v`, reading terms into the older syntax of `rocq/Syntax.v`). | Def 8 as a proposition, and Thm 11 beside it |
-| two formers for coherence (the constructor `coh` and the row `plain_name`), and `via_name`, a contraction rule for sets of cells | the one rule of Def 10, and (con) |
-| `mm_list` and `mm_psub` in `Core/Multimap.v`: a list of objects as an object, and planar substitution as a former | the type of multimaps (Def 3), and coherences over trees |
-| recognition of signatures from raw contexts in `Core/Structures.v`, `StructuresGrpd.v` | the inductive type of Def 1 |
-| `Core/Desc.v`: descent as an assumption | carriers over ⋆ (Def 14) and Thm 27 |
-| `Core/Arrow.v` (j = 0 and part of j = 1), `Core/Products.v` (no factors only), `Core/CarrierData.v` (`trunc n` for n ≤ 1), rules given at the last gap only | the general rules of Part A |
-| `Design/OverSort*.v`: rules over ⋆ beside the kernel's table. Two kinds of signature have ill-typed rules there, because the encoding cuts El into parts | the same rules in the one kernel |
-| `Core/StructuresDual*.v`, `ContractDual*.v`: the dual on part of the rules | Thm 15 |
-
-**To be removed:** `rocq/Kernel/` (an earlier kernel) and the files that exist for it (`DesInterfaces.v`, `DagOperations.v`, `ExtractReference.v`); `Core/Brep*.v`, `CoreLimit.v`, `ConeCells.v`; and every other file about a rule that the sheet does not have. Some of these files hold helper lemmas that kept files import: `Core/Side.v` uses lemmas about disks from `Des*.v`, and `Core/Structures.v`, `MorphismTyped.v` and `RowsTyped*.v` use helpers from `Core/Brep.v` and `BrepNatural.v`. Those have to move first, if they are still used.
-
-**Work that is not in the current tree and may be copied from.** None of it needs to be used.
+Some unfinished work is in the history and may also be copied from. The last commit is on the branch `claude/project-thread-nqvw83`, the others are in the history of `main`.
 
 | Commit | Content |
 |---|---|
-| `f46ad8177` | "exactly one cell" as the side condition, with a certificate that finds it, and removal of `via_name`. Not everything compiles |
+| `f46ad8177` | "exactly one cell" as the side condition, with a certificate that finds it. Not everything compiles |
 | `966bf5604` | `Core/Model.v`: interpretation at points for any table, with one obligation for each rule. It is a template for J = one point only, which is not enough for Thm S |
 | `2a0fc6ae3` | steps of Thm 6 for carriers over ⋆ |
 | `b0994fa69` | directed cells with a list of sources |
 | `e28070261` | base change of fibrations (Thm 25), against an earlier version of the kernel |
 
-**Lessons from this code.** Test cases at chosen signatures missed three defects that a general proof found. A first version whose cells did not record their gap was unsound: it typed the interchanger in both directions. Checking large closed terms by computation took from minutes to hours, while lemmas in a small generic context, instantiated by typed substitution, are fast. For Part E a tactic that finds the coherence between two composites of the same cells is worth having first, since associativity and units are not definitional. Each construction needs its lemmas on renaming, substitution, duality and typing together.
+### G.5 Lessons
+
+- Test cases at chosen signatures missed three defects that a general proof found. A first version whose cells did not record their gap was unsound: it typed the interchanger in both directions.
+- Four side conditions of the current kernel were too weak in its first versions, and each made the rules inconsistent: a family over Γ was not required to be a fibration, a signature could contain a part of El, a value U(Ψ) was not required to lie over Core(Z), and the value of an entry r : u ≡ v over ⋆ was not required to be invertible. Readers found them, not the tests. The refused tests of H.6 contain all of them.
+- In (arrow), the type of κᵢ was no type when I was not the last input, because one named term had its cells in the wrong gap. The tests had checked that a term has the type that is asked for, and not that this type is a type. Thm 6 excludes such errors.
+- Checking large closed terms by computation took from minutes to hours. Lemmas in a small generic context, instantiated by typed substitution, are fast.
+- For Part E a tactic that finds the coherence between two composites of the same cells is worth having first, since associativity and units are not definitional.
+- Each construction needs its lemmas on renaming, substitution, duality and typing together.
 
 ---
 
@@ -405,7 +452,7 @@ Statements about fibrations are required in the cocartesian and the cartesian fo
 3. **General theorems.** Each theorem is proved for all parameters that its statement names. A finite table of cases checked by computation is not a proof of a statement with infinitely many instances. Computation is fine in a proof by reflection whose checker is proved correct.
 4. **One kernel.** There is one definition of the syntax and one of the judgments. All theorems are about it. There is no second version, compatibility layer, superseded file or unused rule.
 5. **No examples in the library.** The default build has definitions and theorems only, and no library file imports a test.
-6. **Tests.** A separate target `make tests` runs the checker of Thm 12 on terms and signatures. *Accepted:* every row of the table *Instances* in §6, streams, the universe of §8, Img, Core, (prod), (img), (fill), the interchangers of cells at two inputs of a map with three inputs, (nat) at an entry with source T ×_E T along the lift map of El, for a carrier over ⋆, (lift) at m for X over ⋆, Y : ⋆ and m : (Y, Y ▸ Y), the component of a morphism at the entry `fun` of the universe, the signature (T full over ⋆⁻; a : ⊤ → T over ⊤; c : Core(T) → T over x ↦ El_x ⊗ I), a signature with one carrier over ⋆⁺ and one over ⋆⁻, a cell entry in a middle gap between multimaps with three sources, one over Γ and two with carriers, unfolding of o(x, y) := x ; 1_X in the signature (X; a, b : ⊤ → X; e : F → X) with F := ∀(W; r : ! ; o(a, b) ≡ ! ; a), (arrow) at j = 0, 1, 2. *Refused:* the reverse interchangers; a coherence f ; g → f′ ; g′ over two horizontally composable 2-cells; a last entry with source X ⊗ X; a first entry p : X → A outside a base declaration; a first entry with a coinductive target; (con) at (mor) with target B\A, and with C := (const ∅ ≡ const ⊤) over Core(Z), for a carrier Z and ∅ the empty object, where only the source is at fault; c : p → q for p, q : x ≡ y; `trunc n` or `grpd_k` at a last carrier; "constantly X" as a value over ⋆; an opaque definition whose body is a variable.
+6. **Tests.** A separate target `make tests` runs the checker of Thm 12 on terms and signatures. *Accepted:* every row of the table *Instances* in §6, streams, the universe of §8, Img, Core, (prod), (img), (fill), the interchangers of cells at two inputs of a map with three inputs, (nat) at an entry with source T ×_E T along the lift map of El, for a carrier over ⋆, (lift) at m for X over ⋆, Y : ⋆ and m : (Y, Y ▸ Y), the component of a morphism at the entry `fun` of the universe, the signature (T full over ⋆⁻; a : ⊤ → T over ⊤; c : Core(T) → T over x ↦ El_x ⊗ I), a signature with one carrier over ⋆⁺ and one over ⋆⁻, a cell entry in a middle gap between multimaps with three sources, one over Γ and two with carriers, unfolding of o(x, y) := x ; 1_X in the signature (X; a, b : ⊤ → X; e : F → X) with F := ∀(W; r : ! ; o(a, b) ≡ ! ; a), (arrow) at j = 0, 1, 2 with I as the first, a middle and the last input, where the type of every part has to be a type, (lift) and (con) at (lift) for ⊤ ↓ X with X over ⋆⁺ and for X ↓ ⊤ with X over ⋆⁻. *Refused:* the reverse interchangers; a coherence f ; g → f′ ; g′ over two horizontally composable 2-cells; a last entry with source X ⊗ X; a first entry p : X → A outside a base declaration; a first entry with a coinductive target; (con) at (mor) with target B\A, and with C := (const ∅ ≡ const ⊤) over Core(Z), for a carrier Z and ∅ the empty object, where only the source is at fault; c : p → q for p, q : x ≡ y; `trunc n` or `grpd_k` at a last carrier; "constantly X" as a value over ⋆; the signature (X over ⋆; x : ⊤ → X over ⟦D¹⟧; y : ⊤ → X over ⟦D¹⟧ ⊗ ⟦D¹⟧; s, t : x → y over the two ends; r : s → t over the universal multimap (⟦D¹⟧, ⟦D¹⟧ ▸ ⟦D¹⟧ ⊗ ⟦D¹⟧)), because r is a directed 2-cell over ⋆; d : S → X over (E, p) for a map p : E → S without Fib data; (con) at (mor) over a part of the entry El, such as E, p and α without the rest; (con) at (mor) for the signature (X : ⋆; c : ⊤ → Core(X)), which is neither first nor last, at C := (w ≡ w) with w = U(Ψ) → Core(X), for Ψ = (W over Core(X); k : ⊤ → W over c) and for Ψ = (W; p : W → Core(X); r : p ≡ ! ; c), where the same with k and r left out is accepted; an entry d : S → E into the total object of El; over the circle S¹ with loop ℓ and its identity family G, the signature (X over ⋆; a : S¹ → X over 1 ; G; r : a → a over 1_G; s : r ≡ 1_a over (θ, c)), where θ : 1_G ≡ 1_G is ℓ at every point and c is the cell that belongs to the value 1 in place of θ, while the same signature with 1 in place of θ is accepted; a carrier over an object and over ⋆ at once outside a value U(Ψ); the signature (X over ⋆; a : ⊤ → X over ⊤; b : ⊤ → X over ⊤ ⊔ ⊤; r : a ≡ b over a map ⊤ → ⊤ ⊔ ⊤), while the same signature with r : a → b is accepted; a coherence f → f′ in the gap 0 over α : f → f′ in the gap 1; an opaque definition whose body is a variable.
 7. **Build.** Fast builds are a requirement of the project, and slow files are defects.
    - No proof in the library rests on evaluating a large closed term. `vm_compute` and `native_compute` occur only in tests and in proofs by reflection (H.3) that stay within the limits below.
    - All times are wall times of a clean build with `make -j4` on 4 cores and 16 GB of memory, without the pinned published libraries. Parts A and B take at most 2 minutes. Parts C and D together take at most 2 minutes more, and Part E at most 2 minutes more. Each of the three is a target of its own, and the default target builds all three.
@@ -413,7 +460,7 @@ Statements about fibrations are required in the cocartesian and the cartesian fo
    - `make tests` takes at most 2 minutes more.
    - The Rocq version and all libraries are pinned.
 
-   *Why these limits are attainable.* General lemmas about an inductive syntax are checked in milliseconds. An earlier stage of this project's Rocq code built in 28 seconds on 4 cores (`notes/archive/port-scope.md`). It had syntax and typing, and no soundness or canonicity proof. The build became slow through tables of examples, computed closed terms, and case analysis over large tables of rules. This document rules out the first two, and the third is avoided by general lemmas about all rules.
+   *Why these limits are attainable.* General lemmas about an inductive syntax are checked in milliseconds. The current definitions of the whole kernel, with the files of Part G, build in about 15 seconds. An earlier development became slow, up to an hour, through tables of examples, computed closed terms, and case analysis over large tables of rules. This document rules out the first two, and the third is avoided by general lemmas about all rules.
 8. **Readable statements.** One file, `Statements.v`, states every theorem of Parts B–E as a definition of type `Prop` or `Type`, under its number in this document. It imports definitions only. Each definition of Part A has a comment with its number and the section of the sheet. Each field of `StandardModel` has its label (P1–P14, O1, O2) and its source.
 
 ---
@@ -432,7 +479,7 @@ The formalization is complete when all of the following hold for one commit.
    - the meanings in C.3 with the definition of ⟦–⟧ in Rocq.
 5. The written proofs of O1 and O2 are in the repository with a reader's report, unless O1 and O2 are proved in Rocq.
 6. A table in the repository gives the file and name of each Def and Thm of this document.
-7. The code named under *To be removed* in Part G is gone.
+7. Nothing is left of code that no definition or theorem of this document uses. `rocq/FreeStructure/` in particular is about the kernel's own syntax, or is gone.
 
 A definition or theorem that is present in a restricted form counts as missing.
 

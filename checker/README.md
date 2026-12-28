@@ -2,12 +2,9 @@
 
 `kcheck` type-checks files of kernel terms for a concrete slice of the
 two-tier L kernel (spec chapters 1–3, 6 and 9). It is a **native, untrusted**
-implementation in the sense of `notes/trust-policy.md`. **Its present rules
-have no independent second check.** `cross-check.sh` compares it with the older
-kernel (`archive/agda`), so it covers only the rules that the two share: coherence
-heads, marks and (DES), but not the signature rules of the sheet's §6 or the
-rules for cells of type ≡. The Rocq kernel for the present rules is
-`rocq/Kernel/`; there is no export to it yet. Findings and measurements are in
+implementation in the sense of `notes/trust-policy.md`. `cross-check.sh` runs
+its test files a second time with the rules of the Rocq kernel, see "The second
+check" below. Findings and measurements are in
 `notes/kernel-checker.md`.
 
 ```
@@ -15,7 +12,7 @@ cargo build --release
 ./target/release/kcheck vignettes/05-nat.ktt          # one line per item
 ./target/release/kcheck --quiet vignettes/*.ktt       # failures and totals only
 ./target/release/kcheck --md FILE                     # a markdown table
-./target/release/kcheck --agda OUT.agda FILE...       # export heads for the cross-check
+./target/release/kcheck --rocq OUT.rx FILE...          # export the items for the second check
 ./target/release/kcheck --no-lam-inv FILE                # without the (LAM-inv) clause
 ./target/release/kcheck --lint-marks FILE                # marks a passing item does not need (Q3.3)
 ./target/release/kcheck --infer-marks FILE               # all minimal markings of each check (Q3.3 B, simulated)
@@ -28,9 +25,48 @@ cargo build --release
 ./target/release/kcheck --goals FILE                     # a goal display for every hole, a calc trace for every rw (S75)
 ./target/release/kcheck --rw-sweep FILE                  # re-prove each cell proof by rw over its non-coherence cells (S75)
 ./target/release/kcheck --serve                          # goal queries on stdin: FILE:LINE -> the item's goals, then --END--
-./cross-check.sh                                      # compare with the archived Agda checker of the older kernel (≈ 2.5 min)
+./cross-check.sh                                      # check the exported items with the rules of rocq/Kernel (about 1 min)
 python3 bench/gen.py bench/gen                        # generate the scaling benchmarks
 ```
+
+## The second check
+
+`cross-check.sh` exports every check and every coherence of the numbered
+vignettes, with its context and its type, as terms of the Rocq kernel
+(`src/rexport.rs`). `rocq/Tests/replay.ml` then runs the table of
+`rocq/Kernel/Rules.v`, extracted to OCaml, on them. An item passes if the table
+gives the term the same type and all its premises hold, or if both refuse it.
+Two types count as the same if they differ only in the order of the entries in
+the context of a coherence.
+
+Result on 2026-12-28: 6,746 items accepted by both, 138 refused by both, 21
+known differences (10 different ones, `rocq/Tests/replay-known.txt`), 16 without
+an answer in 5 seconds, and no other. A coherence that several files import is
+counted in each.
+
+**What it shows.** `kcheck` and the Rocq table were written separately from the
+sheet, and on these terms they agree. A slip in one of them that these terms
+reach would show. The first run found two in the Rocq table: the type of mv was
+ill formed when the free arrow is not the last input, and X ↓ N had its two
+legs in another order than on the sheet.
+
+**What it does not show.**
+
+- It does not show that the rules are sound, or that `kcheck` is right on other
+  terms.
+- The program that decides the side conditions, `rocq/Checker/`, is not proved,
+  and it is run after extraction. So an accepted item is not a theorem of Rocq.
+- The export is not proved either. A wrong translation of an accepted item is
+  refused by the table, but an item that both refuse can be refused for two
+  different reasons.
+- Two of the checker's coherences are translated to other terms of the table,
+  c[i] and mv(c[i]; κ₀, κ₁). For j ≥ 1 the table writes mv with (con), as on the
+  sheet, and `kcheck` has one coherence (S160).
+- Opaque definitions are unfolded, so opacity is not checked.
+- What the Rocq kernel does not have is not exported, about 380 items, and the
+  script prints how many for each reason: limits and initial models of the old
+  formers, Full, inverses that are read off a label, and refused items with
+  labels.
 
 ## The slice
 
@@ -379,7 +415,7 @@ end S
 - `src/`: `syntax.rs` (hash-consed store, substitution, binders by
   de Bruijn depth), `gray.rs` (𝔉 side condition), `pasting.rs`,
   `check.rs` (typing, marks, BREP), `elab.rs` (surface of this tool), `insert.rs` (T₁, congruence heads), `fill.rs` (holes, β on paths, strict normal forms), `rewrite.rs` and `elab/rw.rs` (`rw`, `--goals`, `--rw-sweep`),
-  `parse.rs`, `stats.rs` (DAG and tree sizes), `agda.rs` (export).
+  `parse.rs`, `stats.rs` (DAG and tree sizes), `rexport.rs` (export to the Rocq kernel).
 - `vignettes/`: seven proof files (coherence; lax naturality; the Gray cube and
   Eckmann–Hilton; limits; ℕ; ℤ; the circle, with uniqueness out of S¹), the
   mark rules one at a time (`08-marks`), (LAM-inv) (`09-lam-inv`), the
@@ -390,4 +426,4 @@ end S
   surface producers (`17-producers`: holes, `match`, `fam`), truncation as data (`18-trunc-defined`, S74(a)), opaque definitions (`19-opaque`, and `20-opaque-refactor`, the same client over a second implementation of addition; shared files in `vignettes/opaque/`) and directed rewriting (`21-rewrite`), each with negative controls
 - `bench/gen.py`: scaling families (n-ary associativity, padded interchanger,
   ℕ addition by b β-steps).
-- `agda/`: the Agda library for the generated cross-check module.
+

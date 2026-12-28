@@ -128,7 +128,7 @@ Definition Im_sg (G H a : tm) : sg :=
   sig First 3 [carrier; proj (v 1); op_ (maps [v 0] M); over (v 2); op_ (eqT (maps [MM] M) (gen P 1) (gen P 2)); over (gen P 3)] [G; H; a].
 (* gap(g) : G × ℕ → Lifts(g), (x, j) ↦ g x with the constant sphere at x *)
 Definition gap_map (G H g : tm) : tm :=
-  let P := times_sg G N_ in let GN := gen P 0 in let x := gen P 2 in let j := gen P 1 in
+  let P := times_sg G N_ in let GN := gen P 0 in let x := gen P 1 in let j := gen P 2 in
   let R := S_over GN j in let SW := gen R 0 in let q := gen R 2 in
   lft (Lifts_sg G H g) [glue (H1 SW H) [thenm SW GN H q (thenm GN G H x g); comp3 SW GN G H q x g] [(0, 1, assoc SW GN G H q x g)] 1 0;
                         thenm SW GN G q x; j; thenm GN G H x g; GN] 0.

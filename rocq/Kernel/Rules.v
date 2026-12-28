@@ -32,8 +32,11 @@ Fixpoint subst_ok (Γ : list ty) (s : list tm) (Δ : list ty) : option (list jud
 (* Γ ⊢ Δ: the entries are well typed, and the families in them are fibrations *)
 Definition families_ok (Γ : list ty) (fs : list fibration) : list judgment := flat_map (fun f =>
   map (fun i => j_tm Γ (part_of (data f) i) (fib_ty_at (variance f) (its_side f) (base f) (data f) i)) (seq 0 fib_size)) fs.
+(* the inverse data of the value of a cell u ≡ v over ⋆ *)
+Definition inverse_ok (Γ : list ty) (es : list entry) (e : entry) : list judgment := match e with
+  | over_cell w c [i2; i1] _ _ => let '(P, Q, m) := value_map es w c in [j_tm Γ i1 (Inv1 P Q); j_tm Γ i2 (Inv2 P Q m i1)] | _ => [] end.
 Fixpoint entry_premises (Γ : list ty) (es : list entry) : list judgment := match es with [] => []
-  | e :: es => families_ok (sg_ctx es ++ Γ) (entry_families e) ++ entry_premises Γ es end.
+  | e :: es => families_ok (sg_ctx es ++ Γ) (entry_families e) ++ inverse_ok (sg_ctx es ++ Γ) es e ++ entry_premises Γ es end.
 Definition sg_ok (Γ : list ty) (P : sg) : list judgment := j_ctx (sg_ctx (entries P) ++ Γ) :: entry_premises Γ (entries P).
 
 (* ** (arrow): the type of the part i of (c, κ₀, κ₁, κᵢ), where c is the cell with one more input I (§6) *)

@@ -21,7 +21,7 @@
 | §8 | the two forms of terms of ⋆; every source and entry of Ψ over Core(Z) | `value`, `family`; `Places.v` : `star_term`, `lies_over`, `sliced` | see (f) |
 | §6 | structures, morphisms, S(h), 1_σ | `Structures.v` : `sg_ctx`, `mor_ctx`, `one_mor`; `Morphisms.v` : `source_map` | see (g) |
 | §6 | (form), (lift) | cases `gen`, `lft` | no |
-| §6 | (con) at (lift) and at (mor), with the condition on C | `contracts_to`, cases `eLift`, `eMor`; `Places.v` : `natural` | no |
+| §6 | (con) at (lift) and at (mor), with the condition on C | `contracts_to`, cases `eLift`, `eMor`; `Places.v` : `natural` | see (i) |
 | §6 | (arrow), for every j | cases `arr` and `eArr`; `Named.v` : `tens`, `mv` | no |
 | §6 | residuals on lists | cases `res` and `eRes` | no |
 | §6 | (prod), at no factors and at two | `Operations.v` : symbols 0 to 3 | see (d) |
@@ -46,18 +46,22 @@
 
 (h) The sheet declares a cell r over ω with ω : w_u → w_v, moved along the cells o of u and v. Here ω goes from u ; p to v ; p, which is the same datum after the move.
 
+(i) In the condition on C at (mor), a cell w → w′ of families is a map W → W′ of the total objects with a cell that says that it lies over S. So the condition admits the type of maps W → W′, and types of cells ≡ between maps W → W′ or W → S (`natural_cells`, `natural_over`), and w ≡ w′ with all types of cells ≡ over it (`natural_values`). It does not ask that a map W → W′ in C lies over S. By conjugation with W ≡ w₀, which is Lemma F of `morphisms-by-contraction.md` §8a for the objects alone, this too is derived. The component of a morphism at a cell of a cone does not need this clause: its C is a type of maps from an object over Γ to the total object W′, which is covariant.
+
 A family over Γ is given by the eight terms of Fib(N). They are premises of the rules for signatures and of (con) at (mor) (`entry_premises`, `families_ok`), since the types of the entries mention only the total object and its map.
 
 ## What was checked
 
-`rocq/Tests/run.sh` runs a checker extracted from the table. The checker is not proved. Its answer "yes" on a term means that every type that the table writes for this term, at any depth, is a type and equals the one that is asked for.
+`rocq/Tests/run.sh` runs a checker extracted from the table. The checker is not proved. Its answer "yes" on a term means that the premises hold at any depth, that every type that is found equals the one that is asked for, and (since 2026-12-28) that the type of the term is a type.
+
+`checker/cross-check.sh` runs the same table on the checks and coherences of the native checker's vignettes, about 6,900 items (`Tests/replay.ml`; `checker/README.md`, "The second check"). It found that the type of mv was ill formed when the free arrow is not the last input, and that X ↓ N had its two legs in the other order than on the sheet. Both are repaired. What is left is in S160.
 
 - **The named terms:** composites and whiskerings in dimensions 0 to 3, cells at the free arrow, mv.
 - **Every former:** (arrow) at j = 0 and 1 with (con) along it, residuals on both sides, (eqv) between objects and between multimaps, the types of all eight operation symbols.
 - **Signatures over objects:** ℕ, monoids with associativity, cells up to dimension 2, a list source that contains a tensor, a carrier over an object, two commas. For each: all components of 1_υ and of [υ], and the telescopes of (lift) and (mor).
-- **Signatures over ⋆:** a point over a family, an arrow between points in each of the four variances, and ≡ between points, between arrows and between cells ≡. Cones with cells → and ≡ between families, and ≡ between those. A carrier beside a carrier over ⋆ with a binary operation. A small universe with a function object, Core(X × X) → X over (a, b) ↦ Hom_⋆(El_a, El_b).
+- **Signatures over ⋆:** a point over a family, an arrow between points in each of the four variances, and ≡ between points (with inverse data), between arrows and between cells ≡. Cones with cells → and ≡ between families, and ≡ between those, also between two cells F ≡ G. A carrier beside a carrier over ⋆ with a binary operation. A small universe with a function object, Core(X × X) → X over (a, b) ↦ Hom_⋆(El_a, El_b).
 - **The identity morphism at El** (`SelfPull.v`). A morphism has at El an equivalence of the total objects over the base. For 1_σ this is E ≡ E ×_X X, and its term was only described in `rules-typed-at-every-signature.md` §4. It is now written, with (unit) and (nat) for the pullback.
-- **55 judgments that must fail,** among them the interchanger in the wrong direction, two cells f ; g → f′ ; g′, contravariant places, a base in a last signature, "constantly X", a directed 2-cell over ⋆, a wrong record, and the examples of the next section.
+- **69 judgments that must fail,** among them the interchanger in the wrong direction, two cells f ; g → f′ ; g′, contravariant places, a base in a last signature, "constantly X", a directed 2-cell over ⋆, a wrong record, and the examples of the next section.
 
 ## Found by the check
 
@@ -69,6 +73,8 @@ A family over Γ is given by the eight terms of Fib(N). They are premises of the
 A second reading found that a term of ⋆ used as a source inside another one was not checked in the same way. It is now (`lies_value`).
 
 *The sheet against its proofs* (S158) named three more places where the text over ⋆ allowed too much. The kernel has none of them, and there are tests. A value of a cell ≡ between cells of families is θ with the cell that says that θ lies over the source (`over_cell`, `star_cell`). A cell F → G at ⋆⁻ is a map from G to F (`star_ends`). A cell over ⋆ stands in the gap of its side only (`ok_over_cell`).
+
+A third gap was found by the thread that writes the specification for the external team. An entry r : u ≡ v between multimaps into a carrier over ⋆ has a value ω, a map of total objects over the source. The sheet says that F ≡ G is an equivalence over S⃗, but the kernel took any map ω, as it does for u → v. The signature is then inconsistent: with a point whose family is ⊤ and one whose family is ⊤ ⊔ ⊤, both over ⊤, a cell ≡ between them over a map ⊤ → ⊤ ⊔ ⊤ gives ⊤ ≡ ⊤ ⊔ ⊤. The entry `over_cell` now carries inverse data for the map S ×_u E → S ×_v E that ω gives, exchanged for cartesian families, and `inverse_ok` types them. They are terms given with ω and not new variables, which would only assert that ω is invertible. Cells of higher dimension have none, since their values are cells already. The tests accept z ≡ z over the identity of its family with the inverse data of an identity, and refuse it with none and with those of another map.
 
 Also settled with it: a carrier has one base, apart from Core(Z) in Ψ, and an entry may start from E and not end in it. The condition on C at (mor) does admit a type C that ends in E, which the components at the entries over ⋆ need.
 

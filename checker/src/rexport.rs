@@ -1,0 +1,669 @@
+//! Export of checked items to the Rocq kernel (`rocq/Kernel/`), for
+//! `cross-check.sh`: `rocq/Tests/replay.ml` reads the file and runs the table
+//! of `rocq/Kernel/Rules.v` on it.
+//!
+//! The export is not trusted. A wrong translation gives a term that the Rocq
+//! table refuses, or a term of another type, and both count as a failure.
+//! What this file does decide is which statement is checked: the context and
+//! the type of an item are translated by the same functions as its term.
+//!
+//! The file has one line for each node, and a line refers to earlier lines by
+//! their numbers. Contexts and argument lists are in the order of the checker;
+//! the reader reverses them. Terms:
+//!
+//! ```text
+//! v n                 a variable, as a de Bruijn index
+//! c k T₁…T_k A a₁…    coh_{Θ,A}[a]
+//! g S i   l S i a₁…   the entry i of the universal structure, and of a lift
+//! n S C k σ₁…σ_k p e…       (con) at (mor); N … p for conβ
+//! u S C k σ₁…σ_k p e…       (con) at (lift); U … p for conβ
+//! w T f g₁…           f with multimaps in its slots; g is "-" or "T/g"
+//! x n T f T′ g        a cell g in the slot n of f
+//! y T c k J a b e     c with the arrow e : a → b of J in the slot k
+//! M T c k p κ₀ q κ₁   mv(c[i]; κ₀, κ₁) for a cell c with the input I in the slot k
+//! ```
+//!
+//! Types are `*`, `m Z X₁…` and `t g A x y`, `e g A x y`; a signature is
+//! `S first|last e₁…` with entries `X`, `P/B`, `V/w`, `F/A`. The items are
+//! `K` (accepted) and `R` (refused).
+//!
+//! Opaque definitions are unfolded: inside its block a definition may use the
+//! bodies of the others, and the rule of the sheet's §10 has no blocks.
+//!
+//! A coherence between cells in the last gap is applied by the checker to
+//! cells in any gap. In the Rocq kernel these are two coherences, and the
+//! gap of the arguments gives the one that is meant.
+//!
+//! Labels are not in the Rocq kernel. An entry labelled `inv` is followed by
+//! its two cells c and d, and an inverse is read off them (`Checker::des`).
+
+use crate::check::Checker;
+use crate::syntax::*;
+use std::collections::{BTreeMap, HashMap, HashSet};
+use std::fmt::Write;
+
+type R<T> = Result<T, String>;
+
+/// Where the free variables stand: the levels of each, more than one for an
+/// object that stands for a list of inputs.
+#[derive(Clone, Default)]
+struct Scope {
+    at: HashMap<VarId, Vec<usize>>,
+    size: usize,
+    id: usize,
+    /// the gap of the cells of a coherence that the checker writes in the last gap
+    gap: Option<usize>,
+}
+
+#[derive(Default)]
+pub struct RExport {
+    pub out: String,
+    lines: HashMap<String, usize>,
+    memo: HashMap<(usize, usize, TmId), usize>,
+    heads: HashMap<(HeadId, Vec<usize>, Option<usize>), (String, Vec<VarId>)>,
+    scopes: usize,
+    /// a label was met, in the item or in a coherence it uses
+    labels: bool,
+    labelled_heads: HashSet<HeadId>,
+    /// an opaque definition was unfolded in the item
+    unfolded: bool,
+    pub accepted: usize,
+    pub refused: usize,
+    pub skipped: BTreeMap<String, usize>,
+    pub skipped_items: Vec<(String, String)>,
+}
+
+fn join(xs: &[usize]) -> String {
+    xs.iter().map(|x| format!(" {}", x)).collect()
+}
+
+/// the name of a term's former
+fn kind(ck: &Checker, t: TmId) -> String {
+    format!("{:?}", ck.st.tmd(t)).split(|c: char| !c.is_alphanumeric()).next().unwrap_or("").to_string()
+}
+
+impl RExport {
+    /// Nodes are numbered in one file, but the arenas of two files are not one
+    pub fn begin_file(&mut self) {
+        self.memo.clear();
+        self.heads.clear();
+        self.labelled_heads.clear();
+        self.out.push_str("file\n");
+    }
+
+    fn line(&mut self, s: String) -> usize {
+        if let Some(&i) = self.lines.get(&s) {
+            return i;
+        }
+        let i = self.lines.len();
+        writeln!(self.out, "{}", s).unwrap();
+        self.lines.insert(s, i);
+        i
+    }
+
+    fn scope(&mut self) -> Scope {
+        self.scopes += 1;
+        Scope { id: self.scopes, ..Default::default() }
+    }
+
+    fn push(&mut self, sc: &mut Scope, v: VarId, n: usize) {
+        sc.at.insert(v, (sc.size..sc.size + n).collect());
+        sc.size += n;
+    }
+
+    /// The objects that a source stands for: a list of inputs or one object
+    fn sources(&mut self, ck: &mut Checker, sc: &Scope, x: TmId) -> R<Vec<usize>> {
+        match ck.st.tmd(x).clone() {
+            Tm::MM(Mm::Lst, xs) => {
+                let mut r = vec![];
+                for y in xs {
+                    r.extend(self.sources(ck, sc, y)?);
+                }
+                Ok(r)
+            }
+            Tm::Var(v) => {
+                let ls = sc.at.get(&v).cloned().ok_or("a variable that is not in the context")?;
+                Ok(ls.iter().map(|l| self.line(format!("v {}", sc.size - 1 - l))).collect())
+            }
+            _ => Ok(vec![self.tm(ck, sc, x)?]),
+        }
+    }
+
+    fn args(&mut self, ck: &mut Checker, sc: &Scope, a: &[TmId]) -> R<Vec<usize>> {
+        a.iter().map(|&x| self.tm(ck, sc, x)).collect()
+    }
+
+    /// The type; for a type of multimaps or of cells between them also the
+    /// number of inputs before each of the checker's input slots, and the gap
+    /// of the cells over it
+    fn ty_slots(&mut self, ck: &mut Checker, sc: &Scope, a: TyId) -> R<(usize, Option<(Vec<usize>, usize)>)> {
+        let star = ck.st.star;
+        let (k, gap, b, x, y) = match ck.st.tyv(a) {
+            Ty::Star => return Ok((self.line("*".into()), None)),
+            Ty::Arr(b, x, z) if b == star => return self.maps(ck, sc, &[x], z),
+            Ty::Multi(xs, z) => return self.maps(ck, sc, &xs, z),
+            Ty::Arr(b, x, y) => ("t", None, b, x, y),
+            Ty::Gap(g, b, x, y) => ("t", Some(g), b, x, y),
+            Ty::Eqv(b, x, y) => ("e", None, b, x, y),
+        };
+        let (bi, slots) = self.ty_slots(ck, sc, b)?;
+        let slots = slots.map(|(s, last)| {
+            let g = match (gap, sc.gap) {
+                (Some(g), _) => s[g as usize],
+                (None, Some(g)) => g.min(last),
+                _ => last,
+            };
+            (s, g)
+        });
+        let g = slots.as_ref().map_or(0, |s| s.1);
+        let (x, y) = (self.tm(ck, sc, x)?, self.tm(ck, sc, y)?);
+        Ok((self.line(format!("{} {} {} {} {}", k, g, bi, x, y)), slots))
+    }
+
+    fn maps(&mut self, ck: &mut Checker, sc: &Scope, xs: &[TmId], z: TmId) -> R<(usize, Option<(Vec<usize>, usize)>)> {
+        let mut ins = vec![];
+        let mut slots = vec![0];
+        for &x in xs {
+            ins.extend(self.sources(ck, sc, x)?);
+            slots.push(ins.len());
+        }
+        let z = self.tm(ck, sc, z)?;
+        Ok((self.line(format!("m {}{}", z, join(&ins))), Some((slots, ins.len()))))
+    }
+
+    fn ty(&mut self, ck: &mut Checker, sc: &Scope, a: TyId) -> R<usize> {
+        Ok(self.ty_slots(ck, sc, a)?.0)
+    }
+
+    /// A closed context, opened with variables. `lens` gives the number of
+    /// objects that each entry stands for; with `cells`, an entry labelled
+    /// `inv` is followed by its cells c and d
+    fn open_ctx(&mut self, ck: &mut Checker, c: CtxId, lens: &[usize], gap: Option<usize>, cells: bool) -> R<(Scope, Vec<usize>, Vec<TmId>, Vec<VarId>)> {
+        let es = ck.st.ctxs.get(c).clone();
+        let mut sc = Scope { gap, ..self.scope() };
+        let (mut tys, mut ts, mut labelled) = (vec![], vec![], vec![]);
+        for (i, e) in es.iter().enumerate() {
+            let t = ck.st.inst_ty(e.ty, &ts);
+            let v = ck.st.fresh_var(&format!("x{}", i), t, e.marks);
+            ts.push(ck.st.var(v));
+            self.entry(ck, &mut sc, &mut tys, v, lens[i], cells, &mut labelled)?;
+        }
+        Ok((sc, tys, ts, labelled))
+    }
+
+    fn entry(&mut self, ck: &mut Checker, sc: &mut Scope, tys: &mut Vec<usize>, v: VarId, len: usize, cells: bool, labelled: &mut Vec<VarId>) -> R<()> {
+        let a = ck.st.vars[v as usize].ty;
+        let marks = ck.st.vars[v as usize].marks;
+        self.labels |= !marks.is_empty();
+        for _ in 0..len {
+            tys.push(self.ty(ck, sc, a)?);
+            if len != 1 && a != ck.st.star {
+                return Err("a list of inputs at an entry that is not an object".into());
+            }
+        }
+        self.push(sc, v, len);
+        if cells && marks.inv {
+            let x = ck.st.var(v);
+            let (c, d) = ck.inv_coh(x)?;
+            for y in [c, d] {
+                let Tm::Var(w) = ck.st.tmd(y).clone() else { return Err("Inv of a labelled entry is not a pair of variables".into()) };
+                let b = ck.st.vars[w as usize].ty;
+                tys.push(self.ty(ck, sc, b)?);
+                self.push(sc, w, 1);
+            }
+            // they are in the context, so an inverse may mention them
+            ck.inv_unbound.clear();
+            labelled.push(v);
+        }
+        Ok(())
+    }
+
+    /// A head applied to arguments
+    fn coh(&mut self, ck: &mut Checker, sc: &Scope, h: HeadId, a: &[TmId]) -> R<usize> {
+        if let Some(i) = self.at_arrow(ck, sc, h, a)? {
+            return Ok(i);
+        }
+        let lens: Vec<usize> = a
+            .iter()
+            .map(|&x| match ck.st.tmd(x).clone() {
+                Tm::MM(Mm::Lst, _) => Ok(self.sources(ck, sc, x)?.len()),
+                Tm::Var(v) => Ok(sc.at.get(&v).map_or(1, |l| l.len())),
+                _ => Ok(1),
+            })
+            .collect::<R<_>>()?;
+        let c = ck.st.heads.get(h).ctx;
+        let gap = match ck.sub_gap(c, a)? {
+            None => sc.gap,
+            Some(_) => {
+                let x = *a.iter().find(|&&x| ck.infer(x).map_or(false, |t| ck.ty_has_gap(t))).unwrap();
+                let t = ck.infer(x)?;
+                self.ty_slots(ck, sc, t)?.1.map(|s| s.1)
+            }
+        };
+        let gap = if self.has_cells(ck, c) { gap } else { None };
+        let key = (h, lens.clone(), gap);
+        if !self.heads.contains_key(&key) {
+            let hd = ck.st.heads.get(h).clone();
+            let before = std::mem::take(&mut self.labels);
+            // the cells of the labelled entries only if the type needs them
+            let mut r = Err(String::new());
+            for cells in [false, true] {
+                r = self.open_ctx(ck, hd.ctx, &lens, gap, cells).and_then(|(s, tys, ts, lab)| {
+                    let t = ck.st.inst_ty(hd.ty, &ts);
+                    let t = self.ty(ck, &s, t)?;
+                    let pos: Vec<VarId> = lab.iter().map(|v| ts.iter().position(|&t| t == ck.st.var(*v)).unwrap() as VarId).collect();
+                    Ok((format!("c {}{} {}", tys.len(), join(&tys), t), pos))
+                });
+                if r.is_ok() {
+                    break;
+                }
+            }
+            if std::mem::replace(&mut self.labels, before) {
+                self.labelled_heads.insert(h);
+            }
+            self.heads.insert(key.clone(), r?);
+        }
+        self.labels |= self.labelled_heads.contains(&h);
+        let (s, lab) = self.heads[&key].clone();
+        let xs = self.closed_args(ck, sc, a, &lab)?;
+        Ok(self.line(format!("{}{}", s, join(&xs))))
+    }
+
+    /// A context without multimap types and with cells between maps, which is
+    /// one coherence for each gap
+    fn has_cells(&mut self, ck: &mut Checker, c: CtxId) -> bool {
+        let es = ck.st.ctxs.get(c).clone();
+        es.iter().all(|e| ck.ty_globular(e.ty)) && es.iter().any(|e| ck.st.ty_dim(e.ty) >= 1)
+    }
+
+    /// The checker's coherences c[e] and mv(c[i]; κ₀, κ₁) for a cell c
+    /// (`arrow_head`). They have names in the Rocq kernel, and there the
+    /// second one is (con) along κ₀ and κ₁, as on the sheet
+    fn at_arrow(&mut self, ck: &mut Checker, sc: &Scope, h: HeadId, a: &[TmId]) -> R<Option<usize>> {
+        let moved = match ck.st.head_names.get(&h).map(|n| n.as_str()) {
+            Some("ci") => false,
+            Some("mvi") => true,
+            _ => return Ok(None),
+        };
+        let n = a.len() - if moved { 8 } else { 4 };
+        let tc = ck.infer(a[n])?;
+        let (c, e) = (a[n], &a[n + 1..n + 4]);
+        let (tc2, slots) = self.ty_slots(ck, sc, tc)?;
+        let k = slots.ok_or("c[i] at a cell between objects")?.1;
+        let c = self.tm(ck, sc, c)?;
+        if moved {
+            let bi = ck.interval()?;
+            if e[2] != ck.st.tm(Tm::Sg(SgK::Up(3), bi, vec![])) {
+                return Ok(None);
+            }
+            let xs = self.args(ck, sc, &a[n + 4..])?;
+            return Ok(Some(self.line(format!("M {} {} {}{}", tc2, c, k, join(&xs)))));
+        }
+        let te = ck.infer(e[0])?;
+        let j = ck.op_parts(te).ok_or("c[e] at a cell that is not between points")?.1;
+        let mut xs = vec![self.tm(ck, sc, j)?];
+        xs.extend(self.args(ck, sc, e)?);
+        Ok(Some(self.line(format!("y {} {} {}{}", tc2, c, k, join(&xs)))))
+    }
+
+    /// Arguments for a closed context, with Inv at the labelled entries
+    fn closed_args(&mut self, ck: &mut Checker, sc: &Scope, a: &[TmId], lab: &[VarId]) -> R<Vec<usize>> {
+        let mut xs = vec![];
+        for (i, &x) in a.iter().enumerate() {
+            xs.extend(self.sources(ck, sc, x)?);
+            if lab.contains(&(i as VarId)) {
+                let (c, d) = ck.inv_coh(x)?;
+                xs.push(self.tm(ck, sc, c)?);
+                xs.push(self.tm(ck, sc, d)?);
+            }
+        }
+        Ok(xs)
+    }
+
+    /// A signature. The first signature's X with p : X → B is `P`, and the
+    /// cell o after an entry that ends in such an X is `V`
+    fn sig(&mut self, ck: &mut Checker, sc: &Scope, b: BrepId) -> R<usize> {
+        let Brep::Sig(last, es) = ck.st.breps.get(b).clone() else { return Err("a limit or initial model of the old formers".into()) };
+        let star = ck.st.star;
+        let mut sc = Scope { id: self.scope().id, ..sc.clone() };
+        let mut s = format!("S {}", if last { "last" } else { "first" });
+        let mut gens: Vec<TmId> = vec![];
+        let mut based: Vec<TmId> = vec![];
+        let mut over = false;
+        for (j, e) in es.iter().enumerate() {
+            let a = ck.st.open_ty(e.ty, &gens);
+            let v = ck.st.fresh_var(&format!("s{}", j), a, Marks::default());
+            let proj = match ck.st.tyd(a).clone() {
+                Ty::Arr(b0, x, z) if !last && b0 == star && j > 0 && es[j - 1].ty == star && gens.last() == Some(&x) => Some(z),
+                _ => None,
+            };
+            if a == star {
+                s.push_str(" X");
+            } else if let Some(z) = proj {
+                write!(s, " P/{}", self.tm(ck, &sc, z)?).unwrap();
+                based.push(gens[j - 1]);
+            } else if over {
+                let Ty::Eqv(_, _, w) = ck.st.tyd(a).clone() else { return Err("a carrier over an object without its cell".into()) };
+                write!(s, " V/{}", self.tm(ck, &sc, w)?).unwrap();
+                over = false;
+            } else {
+                write!(s, " F/{}", self.ty(ck, &sc, a)?).unwrap();
+                let mut t = a;
+                while ck.op_parts(t).is_none() {
+                    t = match ck.st.tyd(t) {
+                        Ty::Arr(b, _, _) | Ty::Gap(_, b, _, _) | Ty::Eqv(b, _, _) => *b,
+                        _ => return Err("a signature entry between objects".into()),
+                    };
+                }
+                over = based.contains(&ck.op_parts(t).unwrap().1);
+            }
+            gens.push(ck.st.var(v));
+            self.push(&mut sc, v, 1);
+        }
+        Ok(self.line(s))
+    }
+
+    /// C, displayed over the variables vs
+    fn displayed(&mut self, ck: &mut Checker, sc: &Scope, c: TyId, vs: &[VarId]) -> R<usize> {
+        let mut sc = Scope { id: self.scope().id, ..sc.clone() };
+        let ts: Vec<TmId> = vs.iter().map(|&v| ck.st.var(v)).collect();
+        for &v in vs {
+            self.push(&mut sc, v, 1);
+        }
+        let c = ck.st.open_ty(c, &ts);
+        self.ty(ck, &sc, c)
+    }
+
+    fn tm(&mut self, ck: &mut Checker, sc: &Scope, t: TmId) -> R<usize> {
+        if let Some(&i) = self.memo.get(&(sc.id, sc.size, t)) {
+            return Ok(i);
+        }
+        let i = self.tm_(ck, sc, t)?;
+        self.memo.insert((sc.id, sc.size, t), i);
+        Ok(i)
+    }
+
+    fn tm_(&mut self, ck: &mut Checker, sc: &Scope, t: TmId) -> R<usize> {
+        match ck.st.tmd(t).clone() {
+            Tm::Var(_) => match self.sources(ck, sc, t)?[..] {
+                [x] => Ok(x),
+                _ => Err("a list of inputs as an object".into()),
+            },
+            Tm::Coh(h, a) => self.coh(ck, sc, h, &a),
+            Tm::Ev(x, ..) => self.tm(ck, sc, x),
+            Tm::Des(k, x) => {
+                let r = match k {
+                    DesKind::GivC => ck.inv_coh(x)?.0,
+                    DesKind::GivD => ck.inv_coh(x)?.1,
+                    _ => ck.des(k, x)?,
+                };
+                if r == t || matches!(ck.st.tmd(r), Tm::Des(..)) {
+                    return Err(format!("Inv is read off a label, not built ({})", kind(ck, x)));
+                }
+                self.tm(ck, sc, r)
+            }
+            Tm::Opq(o, a) => self.opq(ck, sc, o, &a),
+            Tm::Sg(k, b, a) => self.sg(ck, sc, k, b, &a),
+            Tm::Res(k, a) => self.res(ck, sc, k, &a),
+            Tm::MM(k, a) => self.mm(ck, sc, k, &a),
+            // ⊤ and the maps to it, which the checker still has as the limit
+            // of the empty diagram
+            Tm::Obj(b) | Tm::Lam(b, ..) if matches!(ck.st.breps.get(b), Brep::Lim(c, _) if ck.st.ctxs.get(*c).is_empty()) => {
+                let top = self.line("S last X".into());
+                match ck.st.tmd(t).clone() {
+                    Tm::Lam(_, w, _) => {
+                        let w = self.tm(ck, sc, w)?;
+                        Ok(self.line(format!("l {} 0 {}", top, w)))
+                    }
+                    _ => Ok(self.line(format!("g {} 0", top))),
+                }
+            }
+            _ => Err(format!("a former that the Rocq kernel does not have ({})", kind(ck, t))),
+        }
+    }
+
+    fn opq(&mut self, ck: &mut Checker, sc: &Scope, o: OpqId, a: &[TmId]) -> R<usize> {
+        let d = ck.st.opqs[o as usize].clone();
+        if d.prim {
+            if d.name != "eqv" && d.name != "eqvo" {
+                return Err(format!("a primitive head ({})", d.name));
+            }
+            // the arguments are the sphere, then x, y, t, s, l, s′, r
+            let ty = ck.infer(a[a.len() - 5])?;
+            let (b, _, _) = match ck.st.tyd(ty).clone() {
+                Ty::Arr(b, x, y) | Ty::Gap(_, b, x, y) => (b, x, y),
+                _ => return Err("(eqv) at a cell of another type".into()),
+            };
+            let (b2, slots) = self.ty_slots(ck, sc, b)?;
+            // between multimaps the gap is the one of t
+            let g = match slots {
+                None => 0,
+                Some(_) => self.ty_slots(ck, sc, ty)?.1.map_or(0, |s| s.1),
+            };
+            let xs = self.args(ck, sc, &a[a.len() - 7..])?;
+            return Ok(self.line(format!("i {} {} {}{}", (d.name == "eqvo") as u8, g, b2, join(&xs))));
+        }
+        self.unfolded = true;
+        let t = ck.st.inst_tm1(d.body, a);
+        self.tm(ck, sc, t)
+    }
+
+    fn sg(&mut self, ck: &mut Checker, sc: &Scope, k: SgK, b: BrepId, a: &[TmId]) -> R<usize> {
+        match k {
+            SgK::ArrL | SgK::ArrK0 | SgK::ArrK1 | SgK::ArrKi | SgK::ArrU(_) | SgK::ArrUB(_) => return self.arrow(ck, sc, k, a),
+            _ => {}
+        }
+        let n = ck.sig_entries(b)?.1.len();
+        let s = self.sig(ck, sc, b)?;
+        let (l, c, vars) = match k {
+            SgK::Car(j) | SgK::Up(j) => return Ok(self.line(format!("g {} {}", s, j))),
+            SgK::Lift(j) => {
+                let xs = self.args(ck, sc, a)?;
+                return Ok(self.line(format!("l {} {}{}", s, j, join(&xs))));
+            }
+            SgK::Nat(c) => ("n", c, ck.sig_generic(b, &a[..n], n)?.0),
+            SgK::NatB(c) => ("N", c, ck.sig_generic(b, &a[..n], n)?.0),
+            SgK::Unit(c) => ("u", c, self.lift_generic(ck, b, &a[..n])?),
+            SgK::UnitB(c) => ("U", c, self.lift_generic(ck, b, &a[..n])?),
+            _ => unreachable!(),
+        };
+        let c = self.displayed(ck, sc, c, &vars)?;
+        let xs = self.args(ck, sc, a)?;
+        let p = xs[xs.len() - 1];
+        Ok(self.line(format!("{} {} {} {}{} {}{}", l, s, c, n, join(&xs[..n]), p, join(&xs[n..xs.len() - 1]))))
+    }
+
+    /// generic h : υ → σ (h : σ → υ for a last signature)
+    fn lift_generic(&mut self, ck: &mut Checker, b: BrepId, s: &[TmId]) -> R<Vec<VarId>> {
+        let (last, es) = ck.sig_entries(b)?;
+        let up = ck.sig_upsilon(b)?;
+        let (from, to) = if last { (s, &up[..]) } else { (&up[..], s) };
+        let (mut vs, mut ts) = (vec![], vec![]);
+        for j in 0..es.len() {
+            let a = ck.sig_mor_ty(b, from, to, &ts, j)?;
+            let v = ck.st.fresh_var(&format!("h{}", j), a, Marks::default());
+            vs.push(v);
+            ts.push(ck.st.var(v));
+        }
+        Ok(vs)
+    }
+
+    fn arrow(&mut self, ck: &mut Checker, sc: &Scope, k: SgK, a: &[TmId]) -> R<usize> {
+        // the frame: p, q, r, and before them the ends of the cell c
+        let nf = match k {
+            SgK::ArrU(_) => a.len() - 5,
+            SgK::ArrUB(_) => a.len() - 1,
+            _ => a.len(),
+        };
+        let tr = ck.infer(a[nf - 1])?;
+        let gap = self.ty_slots(ck, sc, tr)?.1.ok_or("(arrow): r is a cell between multimaps")?.1;
+        let bi = ck.interval()?;
+        let lift = ck.st.tm(Tm::Sg(SgK::ArrL, bi, a[..nf].to_vec()));
+        let tc = ck.infer(lift)?;
+        let tc = self.ty(ck, sc, tc)?;
+        let head = format!("{} {}{}", tc, gap, join(&self.args(ck, sc, &a[nf - 3..nf])?));
+        match k {
+            SgK::ArrL | SgK::ArrK0 | SgK::ArrK1 | SgK::ArrKi => {
+                let i = match k { SgK::ArrL => 0, SgK::ArrK0 => 1, SgK::ArrK1 => 2, _ => 3 };
+                Ok(self.line(format!("a {} {}", i, head)))
+            }
+            SgK::ArrU(c) | SgK::ArrUB(c) => {
+                let names: Vec<String> = ["c", "k0", "k1", "ki"].iter().map(|s| s.to_string()).collect();
+                let vars = if nf == 3 { ck.arrow_generic(a[0], a[1], a[2], &names)? } else { ck.arrow_generic1(&a[..nf], &names)? };
+                let c = self.displayed(ck, sc, c, &vars)?;
+                let xs = self.args(ck, sc, &a[nf..])?;
+                let l = if matches!(k, SgK::ArrU(_)) { "q" } else { "Q" };
+                Ok(self.line(format!("{} {} {} {}{}", l, head, c, xs[xs.len() - 1], join(&xs[..xs.len() - 1]))))
+            }
+            _ => unreachable!(),
+        }
+    }
+
+    /// `r l|r i T t`: [t] and [t] ; υ ≡ t; T is the type of t
+    fn res(&mut self, ck: &mut Checker, sc: &Scope, k: ResK, a: &[TmId]) -> R<usize> {
+        let row = |r: Row| -> R<&'static str> {
+            match r { Row::L => Ok("l"), Row::R => Ok("r"), _ => Err("a residual at another row".into()) }
+        };
+        let t = ck.infer(a[0])?;
+        let (t, x) = (self.ty(ck, sc, t)?, self.tm(ck, sc, a[0])?);
+        match k {
+            ResK::Cell(r) => Ok(self.line(format!("r {} 1 {} {}", row(r)?, t, x))),
+            ResK::U(r, c) | ResK::UB(r, c) => {
+                let vars = ck.res_generic(r, a[0], &["f".into(), "k".into()])?;
+                let c = self.displayed(ck, sc, c, &vars)?;
+                let xs = self.args(ck, sc, &a[1..])?;
+                let l = if matches!(k, ResK::U(..)) { "z" } else { "Z" };
+                Ok(self.line(format!("{} {} {} {} {} {}{}", l, row(r)?, t, x, c, xs[xs.len() - 1], join(&xs[..xs.len() - 1]))))
+            }
+        }
+    }
+
+    fn mm(&mut self, ck: &mut Checker, sc: &Scope, k: Mm, a: &[TmId]) -> R<usize> {
+        // ⟨name⟩ X Y: the objects and maps that rocq/Kernel/Core.v names
+        let named = |me: &mut Self, ck: &mut Checker, s: &str, x: TmId, y: TmId| -> R<usize> {
+            let (x, y) = (me.tm(ck, sc, x)?, me.tm(ck, sc, y)?);
+            Ok(me.line(format!("{} {} {}", s, x, y)))
+        };
+        match k {
+            Mm::Tensor => named(self, ck, "tensor", a[0], a[1]),
+            Mm::Pair => named(self, ck, "pair", a[0], a[1]),
+            Mm::LRes => named(self, ck, "lres", a[0], a[1]),
+            Mm::RRes => named(self, ck, "rres", a[1], a[0]),
+            Mm::EvL => named(self, ck, "evl", a[0], a[1]),
+            Mm::EvR => named(self, ck, "evr", a[0], a[1]),
+            Mm::CutC(r @ (Row::L | Row::R)) => {
+                let t = ck.infer(a[0])?;
+                let (t, x) = (self.ty(ck, sc, t)?, self.tm(ck, sc, a[0])?);
+                Ok(self.line(format!("r {} 0 {} {}", if r == Row::L { "l" } else { "r" }, t, x)))
+            }
+            Mm::Comp => self.comp(ck, sc, a),
+            _ => Err(format!("a former that the Rocq kernel does not have ({})", format!("{:?}", k).split('(').next().unwrap())),
+        }
+    }
+
+    /// Planar substitution. An identity in a slot is no plug, as in the types
+    /// of the Rocq table
+    fn comp(&mut self, ck: &mut Checker, sc: &Scope, a: &[TmId]) -> R<usize> {
+        let id0 = ck.canon["id0"];
+        let tys: Vec<TyId> = a.iter().map(|&x| ck.infer(x)).collect::<R<_>>()?;
+        let plain = |ck: &Checker, i: usize| matches!(ck.st.tmd(a[i]), Tm::Coh(h, _) if *h == id0);
+        let cell = (1..a.len()).find(|&i| ck.op_parts(tys[i]).is_none());
+        let f = (self.ty(ck, sc, tys[0])?, self.tm(ck, sc, a[0])?);
+        if let Some(p) = cell {
+            if (1..a.len()).any(|i| i != p && !plain(ck, i)) {
+                return Err("a cell in a slot beside other maps".into());
+            }
+            let g = (self.ty(ck, sc, tys[p])?, self.tm(ck, sc, a[p])?);
+            if let Ok((pt, x, y)) = ck.cell_parts(tys[p], "") {
+                if let Some((ins, j)) = ck.op_parts(pt).filter(|(ins, _)| ins.is_empty()) {
+                    debug_assert!(ins.is_empty());
+                    let (j, e) = (self.tm(ck, sc, j)?, self.args(ck, sc, &[x, y, a[p]])?);
+                    let slots = self.ty_slots(ck, sc, tys[0])?.1.unwrap().0;
+                    return Ok(self.line(format!("y {} {} {} {}{}", f.0, f.1, slots[p - 1], j, join(&e))));
+                }
+            }
+            let slots = self.ty_slots(ck, sc, tys[0])?.1.unwrap().0;
+            return Ok(self.line(format!("x {} {} {} {} {}", slots[p - 1], f.0, f.1, g.0, g.1)));
+        }
+        let mut s = format!("w {} {}", f.0, f.1);
+        for i in 1..a.len() {
+            if plain(ck, i) {
+                s.push_str(" -");
+            } else {
+                write!(s, " {}/{}", self.ty(ck, sc, tys[i])?, self.tm(ck, sc, a[i])?).unwrap();
+            }
+        }
+        Ok(self.line(s))
+    }
+
+    fn item(&mut self, ck: &mut Checker, vs: &[VarId], a: TyId, w: TmId) -> R<String> {
+        let mut sc = self.scope();
+        let mut tys = vec![];
+        self.labels = false;
+        self.unfolded = false;
+        for &v in vs {
+            self.entry(ck, &mut sc, &mut tys, v, 1, true, &mut vec![])?;
+        }
+        let (a, w) = (self.ty(ck, &sc, a)?, self.tm(ck, &sc, w)?);
+        Ok(format!("{} {}{}", w, a, join(&tys)))
+    }
+
+    pub fn check(&mut self, ck: &mut Checker, label: &str, vs: &[VarId], a: TyId, w: TmId) {
+        match self.item(ck, vs, a, w) {
+            Ok(s) => {
+                writeln!(self.out, "K {} {}", label, s).unwrap();
+                self.accepted += 1;
+            }
+            Err(e) => self.skip(label, e),
+        }
+    }
+
+    /// A coherence, over its own context
+    pub fn head(&mut self, ck: &mut Checker, name: &str, h: HeadId, accepted: bool) {
+        // what is left of a coherence after its cells of type ≡ are contracted.
+        // The checker reads the side condition there, and writes a type t ≡ u
+        // as t → u; the coherence itself is an item
+        if accepted && name.ends_with('₀') && ck.st.mixed.values().any(|m| m.0 == h) {
+            return;
+        }
+        let hd = ck.st.heads.get(h).clone();
+        let (mut vs, mut ts) = (vec![], vec![]);
+        for (i, e) in ck.st.ctxs.get(hd.ctx).clone().iter().enumerate() {
+            let t = ck.st.inst_ty(e.ty, &ts);
+            let v = ck.st.fresh_var(&format!("x{}", i), t, e.marks);
+            vs.push(v);
+            ts.push(ck.st.var(v));
+        }
+        let a = ck.st.inst_ty(hd.ty, &ts);
+        let t = ck.st.tm(Tm::Coh(h, ts));
+        let label = format!("coherence:{}", name.replace(' ', "_"));
+        if accepted {
+            self.check(ck, &label, &vs, a, t);
+        } else {
+            self.reject(ck, &label, &vs, a, t);
+        }
+    }
+
+    /// An item that the checker refuses. With labels in the context the
+    /// refusal can be about a label, and the Rocq kernel has none
+    pub fn reject(&mut self, ck: &mut Checker, label: &str, vs: &[VarId], a: TyId, w: TmId) {
+        if vs.iter().any(|&v| !ck.st.vars[v as usize].marks.is_empty()) {
+            return self.skip(label, "a refused item with labels".into());
+        }
+        match self.item(ck, vs, a, w) {
+            Ok(_) if self.labels => self.skip(label, "a refused item with labels".into()),
+            // the refusal can be about what the definition hides
+            Ok(_) if self.unfolded => self.skip(label, "a refused item with an opaque definition".into()),
+            Ok(s) => {
+                writeln!(self.out, "R {} {}", label, s).unwrap();
+                self.refused += 1;
+            }
+            Err(e) => self.skip(label, format!("a refused item: {}", e)),
+        }
+    }
+
+    fn skip(&mut self, label: &str, why: String) {
+        *self.skipped.entry(why.clone()).or_default() += 1;
+        self.skipped_items.push((label.to_string(), why));
+    }
+}

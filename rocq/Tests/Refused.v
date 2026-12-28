@@ -67,12 +67,13 @@ Definition lies : list (list entry) :=
    with_value Last (loop (v 3));
    with_value Last (f_ (maps (on_disk false (v 1) 2) (v 20)) :: W_); with_value Last (f_ (maps (on_disk true (v 1) 1) (v 20)) :: W_);         (* K over Γ, with a disk *)
    with_value First (over (disk_proj false (CX 3) 2 (CX 3) (id_ob (CX 3))) :: f_ (maps [with_disk false (CX 2) 2] (v 1)) :: P_) ].
+(* the same outer signature with W over Core(X) and nothing else, which is accepted *)
+Definition from_outside_ok : list entry := from_outside (Last, [f_ (maps [v 0] (core (v 11))); carrier]).
 Definition does_not_lie : list (list entry) :=
  [ with_value Last (f_ (maps [v 1] (val_total (TX 2))) :: W_);                                                                              (* a map to T that need not be over Core(X) *)
    with_value First (over (lft point_sg [v 0; v 0] 0) :: f_ (maps [top] (v 1)) :: P_);                                                      (* a source that has no projection *)
    with_value First (over (gen (W_and_X 3) 1) :: f_ (maps [gen (W_and_X 2) 0] (v 1)) :: P_);                                                (* a source over the wrong projection *)
-   with_value Last (f_ (maps [v 1; v 1] (CX 2)) :: W_); with_value First (f_ (maps [] (v 0)) :: [carrier]) ]                                (* two sources, and W not over Core(X) *)
- ++ map from_outside one_point.
+   with_value Last (f_ (maps [v 1; v 1] (CX 2)) :: W_); with_value First (f_ (maps [] (v 0)) :: [carrier]) ]                                (* two sources, and W not over Core(X) *).
 (* a family whose lifts are missing, and signatures with a part of the data of El or of a cell o *)
 Definition not_fibration : list test :=
   let F := pulled (v 1) (v 0) (v 3) (Fam Cocart After [v 2; v 2; v 2; v 2; v 2; v 2; v 2; v 4]) in                                          (* p : E → X in the place of every lift *)
@@ -83,6 +84,20 @@ Definition parts_missing : list side_condition := let es := over_star (maps [v 8
 Definition point_again : list entry := let P0 k := Sg Last (fold_right (fun e es => record es e :: es) [] (let C j := core (v (j + k + 10)) in
     [f_ (eqT (maps [v 1] (C 2)) (v 0) (thenm (v 1) top (C 2) (bang (v 1)) (v (k + 3)))); f_ (maps [v 0] (C 1)); carrier])) in
   from_outside (First, [over (gen (P0 3) 1); f_ (maps [gen (P0 2) 0] (v 1)); proj (core (v 11)); carrier]).
+Definition outside_refused : list side_condition := map (fun es => s_any (Sg First es)) (point_again :: map from_outside one_point).
+
+(* The condition on C for cells between terms of ⋆. Γ has S and S′, and P is a carrier X over ⋆. After the five components of h,
+   El is v 5 to v 12 and X is v 13. [at_ S f] is the family f ; El over S *)
+Definition PX := Sg First [el Cocart After 8; carrier].
+Definition Eq0 A := cell Eq 0 A (v 0) (v 1). Definition To0 A := cell To 0 A (v 0) (v 1).
+Definition cell_types : list (bool * ty) :=
+  let w := itself (v 13) (fam Cocart After 5) in let S_ := v 14 in let S' := v 15 in let at_ S_ f := pull (val_total w) S_ (v 13) (val_map w) f in
+  let W := at_ S_ (v 0) in let W' := at_ S_ (v 1) in let A := maps [W] W' in let To_ A := cell To 1 A (v 0) (v 0) in let Eq_ A := cell Eq 1 A (v 0) (v 0) in
+  let E := eqT star W W' in
+  [(true, E); (true, Eq0 E); (true, Eq0 (Eq0 E)); (false, To0 E); (false, Eq0 (To0 E)); (true, A); (true, Eq_ A); (true, Eq_ (Eq_ A)); (true, Eq_ (maps [W] S_));
+   (false, eqT star W (at_ S' (v 1))); (false, maps [W] (at_ S' (v 1))); (false, To_ A); (false, Eq_ (To_ A)); (false, maps [W] S');    (* another source, and a directed cell *)
+   (false, maps [val_total w] (val_total w)); (false, eqT star (val_total w) (val_total w)); (false, maps [W] (v 13))].                (* a source that is not over Γ *)
+Definition cell_types_that (ok : bool) : list test := map (fun p => J (j_natural [] PX (snd p))) (filter (fun p => Bool.eqb (fst p) ok) cell_types).
 
 (* A cell ≡ between cells of families lies over the source: its value is θ with a cell c that says so. For the cell s : r ≡ r
    between arrows over ⋆, [T] is the pair of s ▹ El, and θ is a variable. With a variable c of the right type the value is
@@ -101,3 +116,7 @@ Definition right_way : list test := [cone_map Cocart left_ right_; cone_map Cart
 Definition wrong_way : list test := [cone_map Cocart right_ left_; cone_map Cart left_ right_].
 (* a cell over ⋆ in the gap of the other side *)
 Definition other_gap : list side_condition := [sg0 First (over_itself (fld (point Cocart After) (cell To 0 (maps [v 22] (v 13)) (v 4) (v 4))))].
+(* z ≡ z over a map with no inverse data, and with inverse data for another map: |refl(P)| ≡ 1 in the place of |refl(P)| ≡ [υ] *)
+Definition no_inverse : list side_condition := [s_any (Sg First (eq_points_with (fun _ => []) Cocart After)); sg0 First (eq_points_with (fun _ => []) Cart Before)].
+Definition wrong_inverse : list test := both (fun o s => [T (FC o s) (gen (Sg First (eq_points_with inverse_of_other o s)) 0)]).
+Definition equal_points : list side_condition := [s_any (Sg First (eq_points Cocart After)); sg0 First (eq_points Cart Before)].

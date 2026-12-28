@@ -53,6 +53,8 @@ Three generated families (`checker/bench/gen.py`). Times are wall clock for the 
 
 ## 4. Cross-check against the certified checker (S62(b))
 
+*This export and the ones of the later sections (`--agda`, `--agda-kernel`, `--dagjson`, `checker/agda/`) were removed on 2026-12-28. They compared with the archived Agda kernel, which does not have the present rules. The last commit with them is `0b53d34a4`. The present second check runs the rules of `rocq/Kernel/`: see `checker/README.md`, "The second check".*
+
 `kcheck --agda OUT` exports every coherence head of a run, as Agda syntax with nested heads named, together with the native checker's verdicts. `checker/cross-check.sh` generates the module from all seven vignettes and two bench files and type-checks it. Each head gets two claims, each proved by `refl`:
 
 - `SV.sideG Θ A t u ≡ b` (the side condition alone), with SV = `Gray/SupportG ∅ ccV`: the variable-form coherence case, nested coherence-case cohs read as identities, closure-form operation case; its strict-model soundness is `CohCaseVarSound.soundV`;

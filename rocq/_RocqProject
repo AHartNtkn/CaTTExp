@@ -160,6 +160,7 @@ Core/Abbreviations.v
 Core/CellsNatural.v
 Core/Registry.v
 DesUnits.v
+WhiskerSide.v
 DesUnitLaws.v
 Core/Contract.v
 Core/Variables.v
@@ -262,6 +263,8 @@ Core/Structures.v
 Core/StructuresExamples.v
 Core/CommaSourcesExamples.v
 Core/ImageSource.v
+Core/FullOver.v
+Core/FullOverExamples.v
 Core/OverObjectExamples.v
 Core/FirstExamples.v
 Core/CoinductiveExamples.v
@@ -411,6 +414,7 @@ Core/PlanarRule.v
 Core/PlanarRuleExamples.v
 Core/PlanarTree.v
 Core/PlanarTreeExamples.v
+Core/PlanarComparison.v
 Core/PlanarWordExamples.v
 Core/PlanarCover.v
 Core/GapExamples.v
@@ -418,6 +422,7 @@ Core/ComparisonExamples.v
 Core/PlanarChain.v
 Core/PlanarCellCheck.v
 Core/ContractDualPlanar.v
+Core/FlatDual.v
 Core/ContractDualPlanarCases.v
 Core/ContractDualWord.v
 Core/ContractDualWordExamples.v

@@ -346,7 +346,7 @@ Hypothesis cells_n : Forall (cell_n view_ n) cs.
 Hypothesis gaps_g : Forall (fun B => wgap B = Some g) cs.
 Hypothesis some_cell : cs <> [].
 Hypothesis valid : gap_valid n g = true.
-Hypothesis middle : 2 <= g.
+Hypothesis middle : 1 <= g.
 Hypothesis rb_cs : Forall (rb mm n cs) cs.
 Local Abbreviation G := (vctx n (hom_n mm n :: hom_n mm n :: cs)).
 Variable A0 : Ty K.
@@ -367,7 +367,7 @@ Proof.
   induction D as [|D IH C]; cbn [lookup cdepth]; [discriminate|]. destruct (Nat.eqb i (len D)); [intros e; injection e as <-; lia|intros e; specialize (IH e); lia].
 Qed.
 Lemma gap_pos_le : gap_pos n g <= n.
-Proof. unfold gap_valid in valid. destruct g as [|[|j]]; [lia|lia|]. cbn [gap_pos]. apply orb_true_iff in valid as [v|v]; apply Nat.leb_le in v || apply Nat.ltb_lt in v; lia. Qed.
+Proof. unfold gap_valid in valid. destruct g as [|[|j]]; [cbn; lia|cbn; lia|]. cbn [gap_pos]. apply orb_true_iff in valid as [v|v]; apply Nat.leb_le in v || apply Nat.ltb_lt in v; lia. Qed.
 
 Theorem tower_word : let Ts := star :: star :: map (rd n) (hom_n mm n :: hom_n mm n :: cs) in
   globular_accept (fst (fst (sorted_reading (fold_left extend Ts empty) (rd n A0)))) (snd (fst (sorted_reading (fold_left extend Ts empty) (rd n A0)))) = true ->
@@ -407,7 +407,7 @@ Context {K : Type} (view_ : K -> option mm_name) (mm : mm_name -> K) (view_mm : 
 Context (rule_ : Contract.coh_name -> K) (same : K -> K -> bool).
 Variables (n g : nat).
 Hypothesis valid : gap_valid n g = true.
-Hypothesis middle : 2 <= g.
+Hypothesis middle : 1 <= g.
 Fixpoint twr (k : nat) : list (Ty K) * Ty K := match k with
   | 0 => ([], hom_n mm n)
   | S k => let '(l, A) := twr k in (l ++ [A; A], arrg A (var (S n + length l)) (var (S (S n + length l))) g) end.

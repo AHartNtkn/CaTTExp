@@ -116,7 +116,7 @@ since a cell from the constant family ⊤ to a ; G is a section of G along a. Ho
 
 ### 4a. What "over Core(Z)" means
 
-*2026-12-28, ledger S157. Found by "Review the Rocq port" in the review of the new Rocq kernel. Not read yet.*
+*2026-12-28, ledger S157. Found by "Review the Rocq port" in the review of the new Rocq kernel. **Read against the soundness proofs, holds** (`reviews/core-base-fibrewise-soundness-reading-2026-12-28.md`): no step of the proofs changes, and no other entry gets through.*
 
 The sheet asked that Ψ is over Core(Z), and that its sources are fibre products over Core(Z). That is half of the condition of Lemma T-1 (`reviews/structures-over-the-sort-two-bases-check-2026-12-27.md` §3). The other half is that every entry lies over the projection of its source. It was in `fixed-families-by-their-form.md` §1 ("every other entry lies over S") and was lost in the shorter text.
 

@@ -10,10 +10,23 @@ exception Slow
 (* the equality of the type that is found and the type that is asked for. replay.ml sets a wider one *)
 let same : (ty -> ty -> bool) ref = ref (fun a b -> fst (shared a) = fst (shared b))
 let known : (int, unit) Hashtbl.t = Hashtbl.create 100000
+(* Weakening. If t and A do not use the last m entries of Γ, then Γ ⊢ t : A is checked in the shorter context, and Γ itself is checked
+   as a context. So a term is checked once and not again in every context where it is used. That a judgment holds in a longer context
+   is taken for granted here *)
+let unused n traverse x = let m = ref n in ignore (traverse (fun d k -> if k >= d then m := min !m (k - d); Var k) (fun k d -> d + k) 0 x); !m
+let lower m traverse x = traverse (fun f k -> Var (f k)) up_ren (fun k -> k - m) x
+let strengthen j = match j with
+  | J_tm (g, t, a) -> let n = List.length g in let m = min (unused n tr_tm t) (unused n tr_ty a) in
+      if m = 0 then None else Some (g, J_tm (skipn m g, lower m tr_tm t, lower m tr_ty a))
+  | J_ty (_, Star) -> None
+  | J_ty (g, a) -> let m = unused (List.length g) tr_ty a in if m = 0 then None else Some (g, J_ty (skipn m g, lower m tr_ty a))
+  | _ -> None
+(* frees the memory between two tests, if it is large *)
+let tidy () = if K.length nodes > 3000000 then begin Hashtbl.reset known; forget () end
 let rec run (j : judgment) : unit =
   let (k, j) = shared j in
   if not (Hashtbl.mem known k) then begin
-    (match j with
+    (match strengthen j with Some (g, j) -> run (J_ctx g); run j | None -> match j with
     | J_ctx [] -> () | J_ctx (a :: g) -> run (J_ty (g, a))
     | J_ty (g, Star) -> run (J_ctx g)
     | J_ty (g, Maps (xs, z)) -> run (J_ctx g); List.iter (fun x -> run (J_tm (g, x, Star))) (z :: xs)

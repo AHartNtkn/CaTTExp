@@ -13,6 +13,7 @@ let names = ["identities, composites, whiskerings and cells at the free arrow"; 
   "signatures over objects"; "entries over the sort"; "cones of families"; "a small universe"; "morphisms over the sort"; "notions that no rule mentions"; "side conditions that hold"; "side conditions that fail"]
 let slow_names = ["(img) and (fill)"; "more morphisms over the sort"; "morphisms with an arrow over the sort"; "morphisms of the small universe"]
 let verdict limit t =
+  tidy ();
   Sys.set_signal Sys.sigalrm (Sys.Signal_handle (fun _ -> raise Slow)); ignore (Unix.alarm limit);
   let r = (try run_test t; Ok () with Bad e -> Error (show e) | Slow -> Error "stopped at the time limit") in ignore (Unix.alarm 0); r
 let () =

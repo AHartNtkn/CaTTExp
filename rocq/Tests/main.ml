@@ -2,7 +2,8 @@
 
      main            the groups of tests, with the total time of each group. Exits with 1 if a verdict is wrong
      main slow       the slow groups
-     main one G I    the test I of the group G, with the first difference of the types if it fails. "slow" may stand before "one" *)
+     main group G    the group G only
+     main one G I    the test I of the group G, with the first difference of the types if it fails. "slow" may stand before "group" and "one" *)
 open Kernel
 open Run
 
@@ -22,8 +23,8 @@ let () =
   match args with
   | "one" :: g :: i :: r -> (match r with d :: _ -> pd := int_of_string d | [] -> ());
       print_endline (match verdict limit (List.nth (snd (snd (List.nth groups (int_of_string g))) ()) (int_of_string i)) with Ok () -> "ok" | Error e -> e)
-  | _ -> let wrong = ref 0 in
-      List.iteri (fun k (name, (expected, tests)) -> let t0 = Unix.gettimeofday () in let tests = tests () in let bad = ref 0 in
+  | _ -> let wrong = ref 0 in let only = match args with ["group"; g] -> Some (int_of_string g) | _ -> None in
+      List.iteri (fun k (name, (expected, tests)) -> if only = None || only = Some k then let t0 = Unix.gettimeofday () in let tests = tests () in let bad = ref 0 in
         List.iteri (fun i t -> let r = verdict limit t in if (r = Ok ()) <> expected then begin incr bad;
           Printf.printf "  %d, test %d: %s\n%!" k i (match r with Ok () -> "accepted, and it must be refused" | Error e -> String.sub e 0 (min 300 (String.length e))) end) tests;
         wrong := !wrong + !bad;

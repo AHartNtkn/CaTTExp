@@ -2,23 +2,7 @@
    sharing, so that a judgment is known by the number of its term. For main.ml, the tests, and replay.ml, the items of kcheck *)
 open Kernel
 
-(* ** Sharing. Every value is a tree of blocks; [share] gives its number and the shared copy. A shared block has two more fields, its
-   number and a mark, which the extracted functions do not read. So [share] stops at the parts that are shared already *)
-module K = Hashtbl.Make (struct type t = int * int array let equal (a : t) b = a = b
-  let hash (t, a) = Array.fold_left (fun h x -> (h * 1000003) lxor x) t a land max_int end)
-let nodes : (int * Obj.t) K.t = K.create 1000000
-let count = ref 0
-let mark = Obj.repr (ref 0)
-let rec share (x : Obj.t) : int * Obj.t =
-  if Obj.is_int x then (2 * (Obj.obj x : int) + 1, x) else begin
-    let n = Obj.size x in if n > 2 && Obj.field x (n - 1) == mark then ((Obj.obj (Obj.field x (n - 2)) : int), x) else begin
-    let ids = Array.make n 0 in let y = Obj.new_block (Obj.tag x) (n + 2) in
-    for i = 0 to n - 1 do let (k, c) = share (Obj.field x i) in ids.(i) <- k; Obj.set_field y i c done;
-    let key = (Obj.tag x, ids) in
-    match K.find_opt nodes key with Some r -> r | None -> incr count; let k = 2 * !count in
-      Obj.set_field y n (Obj.repr k); Obj.set_field y (n + 1) mark; K.add nodes key (k, y); (k, y) end end
-let shared (x : 'a) : int * 'a = let (k, y) = share (Obj.repr x) in (k, Obj.obj y)
-
+open Share
 (* ** The checker *)
 type error = No_rule of judgment | Other_type of tm * ty * ty | Side_fails of judgment
 exception Bad of error

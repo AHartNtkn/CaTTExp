@@ -167,8 +167,22 @@ with sliced_b (n : nat) (hid : list entry) (Z : tm) (vis es : list entry) : bool
   | _ => false end end.
 Definition dir_mode (P : sg) := match dir_of P with First => FirstOnly | Last => LastOnly end.
 (* It finds only the families El of carriers in C, and these are well typed since they are variables. For an object over Γ it
-   does not look for the term of ⋆ whose total object it is, so there it says yes to w ≡ w′
-   without a source, and no to a cell between w and w′ *)
+   looks for one term of ⋆ whose total object it is, S ×_z E for the family El of a first structure μP and z : S → X
+   ([generated]). For the others it says yes to w ≡ w′ without a source, and no to a cell between w and w′ *)
+(* the place of the carrier under an entry El with the total object j, and the variance and side *)
+Fixpoint el_place (es : list entry) (j : nat) : option (nat * (sign * side)) := match es with [] => None
+  | el v s 8 :: es' => if j =? total entry_size es' then Some (j - (match es' with proj _ :: _ => 2 | _ => 1 end), (v, s)) else el_place es' j
+  | _ :: es' => el_place es' j end.
+Definition generated (k : nat) (W : tm) : option (tm * option (sign * side)) := match W with
+  | gen Q 0 => match rev (entries Q) with
+      | carrier :: field (maps _ B) _ :: field (maps _ S_) _ :: field (cell Eq _ _ _ xf) _ :: [] =>
+          match unwk 1 B, xf with gen P j, coh _ _ (z :: _) => let S_ := unwk 2 S_ in
+              match el_place (entries P) j with
+              | Some (x, sg) => if eqtm W (pull (gen P j) S_ (gen P x) (gen P (S j)) (unwk 3 z)) && over_last k S_ then Some (S_, Some sg) else None
+              | None => None end
+          | _, _ => None end
+      | _ => None end
+  | _ => None end.
 Fixpoint only_eq_b (A : ty) : bool := match A with maps _ _ => true | cell Eq _ A _ _ => only_eq_b A | _ => false end.
 Definition natural_b (n : nat) (P : sg) (C : ty) : bool :=
   let vis := dummies (sg_mor P) ++ entries P in let k := total entry_size vis in
@@ -184,12 +198,13 @@ Definition natural_b (n : nat) (P : sg) (C : ty) : bool :=
     match itself_, after with Some a, _ | None, Some a => Some a | None, None => if over_last k W then Some None else None end in
   let same a b := match a, b with
     | Some (S_, g), Some (S_', g') => eqtm S_ S_' && match g, g' with Some (v, s), Some (v', s') => sign_beq v v' && side_beq s s' | _, _ => true end | _, _ => true end in
+  let family W := match value W with Some None => Some (generated k W) | r => r end in
   let both W W' := match value W, value W' with Some a, Some b => same a b | _, _ => false end in
   match equality_of C with
   | Some (W, W') => both W W'
   | None => of_maps_b C && forallb (over_last k) (fst (base_type C)) && cov_b n vis [] None (snd (base_type C))
       || only_eq_b C && match base_type C with
-         | ([W], W') => match value W, value W' with Some (Some _ as a), Some (Some _ as b) => same a b | _, _ => false end
+         | ([W], W') => match family W, family W' with Some (Some _ as a), Some (Some _ as b) => same a b | _, _ => false end
              || match value W with Some (Some (S_, _)) => eqtm W' S_ | _ => false end | _ => false end end.
 Definition depth := 60.
 Definition natural_ok := natural_b depth.

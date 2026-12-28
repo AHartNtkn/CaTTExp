@@ -59,7 +59,7 @@ The cell r may go either way between El and a fixed family, or between two pullb
 (total)      ∫_F G              F fixed over S,  G fixed over ∫F
 (structure)  U_Y(Ψ) → S         S a core,  Ψ first or last over S,  its places hold totals of fixed families over S
 ```
-The outer carrier does not occur otherwise. The values of Ψ's own entries are fixed in the same sense. *(An earlier version asked for an expression E at a generic point of S, with a cell e : E ≡ w_s. That is no longer needed.)* So a value such as Fun(El_a, El_b) needs a core as its source, and it may be written `over (a, b). Fun(El_a, El_b)` in the surface language.
+The outer carrier does not occur otherwise. The values of Ψ's own entries are fixed in the same sense, and "full in ⋆" for Y is read over S, with Y ×_S Y in place of Y × Y. *(An earlier version asked for an expression E at a generic point of S, with a cell e : E ≡ w_s. That is no longer needed.)* So a value such as Fun(El_a, El_b) needs a core as its source, and it may be written `over (a, b). Fun(El_a, El_b)` in the surface language.
 
 *Reason for the condition.* A morphism h : (X, El) → (Y, F) satisfies El ≡ h ; F. So it does not change El_t, and it does not change anything built from the El_t. It does change X. The family "constantly X" is not fixed: a morphism would have to be an equivalence X ≡ Y.
 

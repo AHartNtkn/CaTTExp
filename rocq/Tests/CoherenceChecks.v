@@ -38,3 +38,21 @@ Definition accepted_coherences (_ : unit) : list test :=
 Definition refused_coherences (_ : unit) : list test :=
   map (fun A => J (j_side (s_coherent [star] A)))
     [malformed_type; nested_identity [star; star] [var 0; var 0]].
+
+Local Definition arrow_map_type := maps [var 0] (var 1).
+Local Definition arrow_context := tel_ctx [star; star; arrow_map_type; arrow_map_type;
+  cell To 0 arrow_map_type (var 2) (var 3)].
+Local Definition arrow_lookup := tyat arrow_context.
+Local Definition arrow_names := seq 0 (length arrow_context).
+Local Definition arrow_candidate := GN 0 [GE 4].
+Local Definition arrow_sources := repeat (GN 2 [GE 4]) 3.
+Local Definition arrow_targets := repeat (GN 1 [GE 4]) 3.
+Example repeated_arrow_context_is_pasting : pasting_b arrow_lookup arrow_names = true.
+Proof. reflexivity. Qed.
+(* There is only one generator, so the old search limit was two steps. *)
+Example one_arrow_candidate_requires_three_copies :
+  filter (fun G => (degree arrow_lookup G =? 1) && stands_b arrow_lookup 0 0 G)
+    (gens_of arrow_lookup arrow_names 3 [4]) = [arrow_candidate] /\
+  find_cell arrow_lookup arrow_names 0 [4] 3 1 arrow_sources arrow_targets =
+    Some (repeat arrow_candidate 3).
+Proof. split; reflexivity. Qed.

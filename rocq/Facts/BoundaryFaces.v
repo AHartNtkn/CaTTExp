@@ -89,3 +89,51 @@ Proof.
         destruct faces as [[-> ->]|[-> ->]]; [now left|now right; left]. }
   now rewrite head_spec.
 Qed.
+
+Local Definition sign_count b (faces : list (bool * gcell)) : nat :=
+  length (filter (fun p => eqb (fst p) b) faces).
+
+Local Lemma sign_count_app b left right :
+  sign_count b (left ++ right) = sign_count b left + sign_count b right.
+Proof. unfold sign_count. now rewrite filter_app, length_app. Qed.
+
+Local Lemma sign_count_map b q f faces :
+  sign_count b (map (fun '(s, G) => (xorb s q, f G)) faces) =
+    sign_count (xorb b q) faces.
+Proof.
+  unfold sign_count.
+  induction faces as [|[s G] faces IH]; [reflexivity|].
+  destruct b, q, s; cbn [map filter fst xorb eqb length] in *; now rewrite IH.
+Qed.
+
+Local Lemma boundary_sign_count D G :
+  sign_count false (boundary D G) = sign_count true (boundary D G).
+Proof.
+  revert G. fix balanced 1. intros [X|c Gs]; cbn [boundary]; [reflexivity|].
+  set (h := gap_of (view (D c))).
+  set (d := dim (view (D c))).
+  lazymatch goal with
+  | |- sign_count _ (_ ++ ?walk 0 [] 0 Gs) = _ => set (go := walk)
+  end.
+  rewrite !sign_count_app. apply f_equal2.
+  - destruct (rev (faces (view (D c)))) as [|[[k a] b] tail]; [reflexivity|].
+    destruct a; try reflexivity. destruct b; try reflexivity.
+    destruct (Nat.odd (sum (degree D) (firstn h Gs))); reflexivity.
+  - assert (all : forall i pre p, sign_count false (go i pre p Gs) = sign_count true (go i pre p Gs)).
+    { induction Gs as [|G Gs IH]; intros i pre p; [reflexivity|].
+      set (q := Nat.odd (if i <? h then p else p + d)).
+      change (go i pre p (G :: Gs)) with
+        (map (fun '(b,H) => (xorb b q, GN c (pre ++ H :: Gs))) (boundary D G)
+         ++ go (S i) (pre ++ [G]) (p + degree D G) Gs).
+      rewrite !sign_count_app. apply f_equal2.
+      - rewrite !sign_count_map. destruct q; [symmetry|]; apply balanced.
+      - apply IH. }
+    apply all.
+Qed.
+
+Lemma boundary_packet_balance D G :
+  length (part D false [G]) = length (part D true [G]).
+Proof.
+  cbn [part flat_map]. rewrite !app_nil_r, !length_map.
+  apply boundary_sign_count.
+Qed.

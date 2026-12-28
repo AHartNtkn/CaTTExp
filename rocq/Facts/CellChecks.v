@@ -1,53 +1,6 @@
 (* The positive-dimensional search on pastings, and the finite boundary-order argument. *)
-From CaTTExp.Checker Require Import Decide.
-From CaTTExp.Facts Require Import BoundaryOrder CellSolver GeneratorChecks TreeChecks TreeEnumeration.
-
-Theorem find_cell_sound_with_no_positive_cycles
-    (no_cycle : forall D xs g Xs Z n z, NoDup xs -> pasting D xs ->
-      Forall (fun G => piece D xs G Xs Z /\ degree D G = S n /\ stands D g 0 G) z ->
-      Permutation (part D false z) (part D true z) -> z = [])
-    D xs g Xs Z n a b z :
-  NoDup xs -> pasting D xs -> find_cell D xs g Xs Z (S n) a b = Some z ->
-  exactly_one (is_cell D xs g Xs Z (S n) a b) z.
-Proof.
-  intros distinct pasted accepted. eapply find_cell_sound_with_candidates; [| |exact accepted].
-  - intros G. rewrite filter_In, andb_true_iff, Nat.eqb_eq, stands_b_reflect.
-    split; intros [recognized checked]; split; [now apply gens_of_sound|exact checked|
-      now apply gens_of_complete|exact checked].
-  - exact (fun chain => no_cycle D xs g Xs Z n chain distinct pasted).
-Qed.
-
-Local Lemma face_in_part D s H z : In H (part D s z) <->
-  exists G, In G z /\ In (s, H) (boundary D G).
-Proof.
-  unfold part. rewrite in_flat_map.
-  split.
-  - intros (G & occurs & selected).
-    apply in_map_iff in selected as ([sign face] & <- & selected).
-    apply filter_In in selected as [inside checked]. cbn [fst] in checked.
-    apply (proj1 (eqb_true_iff sign s)) in checked. subst sign. now exists G.
-  - intros (G & occurs & inside). exists G. split; [exact occurs|].
-    apply in_map_iff. exists (s, H). split; [reflexivity|].
-    apply filter_In. split; [exact inside|apply eqb_reflx].
-Qed.
-
-Local Lemma finite_minimal {A} (R : A -> A -> Prop)
-    (decide : forall x y, R x y \/ ~ R x y)
-    (irreflexive : forall x, ~ R x x)
-    (transitive : forall x y z, R x y -> R y z -> R x z)
-    xs : xs <> [] -> exists x, In x xs /\ forall y, In y xs -> ~ R y x.
-Proof.
-  induction xs as [|x xs IH]; [contradiction|].
-  intros _. destruct xs as [|head tail].
-  - exists x. split; [now left|]. intros y [<-|[]]. apply irreflexive.
-  - destruct (IH ltac:(discriminate)) as (best & occurs & minimal).
-    destruct (decide x best) as [before | not_before].
-    + exists x. split; [now left|].
-      intros y [<-|inside] smaller; [now apply (irreflexive x)|].
-      apply (minimal y inside). now apply (transitive y x best).
-    + exists best. split; [now right|].
-      intros y [<-|inside]; [exact not_before | now apply minimal].
-Qed.
+From CaTTExp.Checker Require Import Decide CellOrder CellSearch.
+From CaTTExp.Facts Require Import BoundaryOrder CellOrderChecks CellSolver CheckerLists GeneratorChecks TreeChecks TreeEnumeration.
 
 Theorem zero_boundary_empty_under_order D (admissible : gcell -> Prop) (R : gcell -> gcell -> Prop)
     (decide : forall G H, R G H \/ ~ R G H)
@@ -87,7 +40,91 @@ Proof.
     rewrite dimension. apply Nat.lt_0_succ.
 Qed.
 
-Theorem find_cell_sound D xs g Xs Z n a b z :
-  NoDup xs -> pasting D xs -> find_cell D xs g Xs Z (S n) a b = Some z ->
-  exactly_one (is_cell D xs g Xs Z (S n) a b) z.
-Proof. apply (find_cell_sound_with_no_positive_cycles positive_chain_zero_boundary). Qed.
+Section PositiveCells.
+Context (D : look) (xs : list nat) (g : nat) (Xs : list nat) (Z n : nat) (a b : list gcell).
+Context (distinct : NoDup xs) (pasted : pasting D xs).
+
+Local Abbreviation generators :=
+  (filter (fun G => (degree D G =? S n) && stands_b D g 0 G) (gens_of D xs Z Xs)).
+Local Abbreviation chains := (cell_solutions (map (candidate_of D) generators) a b).
+Local Abbreviation admissible := (fun G => piece D xs G Xs Z /\ degree D G = S n /\ stands D g 0 G).
+
+Local Lemma generators_reflect G : In G generators <-> admissible G.
+Proof.
+  rewrite filter_In, andb_true_iff, Nat.eqb_eq, stands_b_reflect.
+  split; intros [recognized checked]; split; [now apply gens_of_sound|exact checked|
+    now apply gens_of_complete|exact checked].
+Qed.
+
+Local Lemma names_checked :
+  mem Z xs && forallb (fun X => mem X xs) Xs = true <->
+  Forall (fun X => In X xs) Xs /\ In Z xs.
+Proof.
+  rewrite andb_true_iff, mem_true_iff, forallb_forall, Forall_forall.
+  setoid_rewrite mem_true_iff. tauto.
+Qed.
+
+Local Lemma checked_chain_sound z :
+  Forall (fun X => In X xs) Xs -> In Z xs -> In z chains -> is_cell D xs g Xs Z (S n) a b z.
+Proof.
+  intros inputs target found.
+  apply cell_solutions_sound in found as [identified balance].
+  repeat split; try assumption.
+  eapply Forall_impl; [|exact identified]. intros G listed. now apply generators_reflect.
+Qed.
+
+Local Lemma checked_chain_complete z :
+  is_cell D xs g Xs Z (S n) a b z -> exists out, In out chains /\ Permutation out z.
+Proof.
+  intros (_ & _ & formed & balance).
+  assert (identified : Forall (fun G => In G generators) z).
+  { eapply Forall_impl; [|exact formed]. intros G shape. now apply generators_reflect. }
+  assert (all_formed : Forall admissible generators).
+  { apply Forall_forall. intros G listed. now apply generators_reflect. }
+  apply cell_solutions_complete; [| |exact identified|exact balance].
+  - apply (order_candidates_pasting_complete D xs Xs Z); try assumption.
+    eapply Forall_impl; [|exact all_formed]. intros G [piece_ok _]. exact piece_ok.
+  - destruct (pasting_boundary_order D xs distinct pasted) as (R & _ & _ & _ & _ & faces).
+    eapply Forall_impl; [|exact all_formed]. intros G [piece_ok [dimension _]] absent.
+    destruct (faces Xs Z G true piece_ok ltac:(rewrite dimension; apply Nat.lt_0_succ)) as (H & face).
+    assert (occurs : In H (part D true [G])) by (apply face_in_part; exists G; now split; [left|]).
+    now rewrite absent in occurs.
+Qed.
+
+Theorem find_cell_sound z :
+  find_cell D xs g Xs Z (S n) a b = Some z -> exactly_one (is_cell D xs g Xs Z (S n) a b) z.
+Proof.
+  unfold find_cell.
+  destruct (mem Z xs && forallb (fun X => mem X xs) Xs) eqn:present; [|discriminate].
+  apply names_checked in present as [inputs target].
+  assert (accepted_search : all_same chains = Some z ->
+    In z chains /\ forall w, In w chains -> Permutation z w).
+  { unfold all_same. destruct chains as [|head tail]; [discriminate|].
+    destruct (forallb (perm head) tail) eqn:same; [|discriminate].
+    injection 1 as <-. split; [now left|].
+    intros w [<-|inside]; [reflexivity|].
+    apply perm_sound. rewrite forallb_forall in same. now apply same. }
+  intros accepted. apply accepted_search in accepted as [found same].
+  split; [now apply checked_chain_sound|].
+  intros z' valid. destruct (checked_chain_complete z' valid) as (out & listed & permuted).
+  transitivity out; [now apply same|exact permuted].
+Qed.
+
+Theorem find_cell_complete z :
+  exactly_one (is_cell D xs g Xs Z (S n) a b) z ->
+  exists out, find_cell D xs g Xs Z (S n) a b = Some out /\ Permutation z out.
+Proof.
+  intros [valid unique]. destruct valid as (inputs & target & formed & balance).
+  assert (valid : is_cell D xs g Xs Z (S n) a b z) by (repeat split; assumption).
+  destruct (checked_chain_complete z valid) as (out & listed & _).
+  assert (all_valid : forall w, In w chains -> Permutation z w).
+  { intros w present. apply unique. now apply checked_chain_sound. }
+  unfold find_cell. rewrite (proj2 names_checked (conj inputs target)).
+  unfold all_same. destruct chains as [|head tail]; [contradiction|].
+  exists head. split; [|apply all_valid; now left].
+  assert (same : forallb (perm head) tail = true).
+  { rewrite forallb_forall. intros w inside. apply perm_complete.
+    transitivity z; [symmetry|]; apply all_valid; [now left|now right]. }
+  now rewrite same.
+Qed.
+End PositiveCells.

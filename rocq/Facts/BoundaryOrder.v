@@ -166,3 +166,35 @@ Proof.
     destruct s; [now apply signed_lex_reverse in compared|exact compared].
   - intros ins Z G s formed high. exact (proj2 (order _ _ _ formed) s high).
 Qed.
+
+Lemma face_in_part D s H z : In H (part D s z) <->
+  exists G, In G z /\ In (s, H) (boundary D G).
+Proof.
+  unfold part. rewrite in_flat_map.
+  split.
+  - intros (G & occurs & selected).
+    apply in_map_iff in selected as ([sign face] & <- & selected).
+    apply filter_In in selected as [inside checked]. cbn [fst] in checked.
+    apply (proj1 (eqb_true_iff sign s)) in checked. subst sign. now exists G.
+  - intros (G & occurs & inside). exists G. split; [exact occurs|].
+    apply in_map_iff. exists (s, H). split; [reflexivity|].
+    apply filter_In. split; [exact inside|apply eqb_reflx].
+Qed.
+
+Lemma finite_minimal {A} (R : A -> A -> Prop)
+    (decide : forall x y, R x y \/ ~ R x y)
+    (irreflexive : forall x, ~ R x x)
+    (transitive : forall x y z, R x y -> R y z -> R x z)
+    xs : xs <> [] -> exists x, In x xs /\ forall y, In y xs -> ~ R y x.
+Proof.
+  induction xs as [|x xs IH]; [contradiction|].
+  intros _. destruct xs as [|head tail].
+  - exists x. split; [now left|]. intros y [<-|[]]. apply irreflexive.
+  - destruct (IH ltac:(discriminate)) as (best & occurs & minimal).
+    destruct (decide x best) as [before | not_before].
+    + exists x. split; [now left|].
+      intros y [<-|inside] smaller; [now apply (irreflexive x)|].
+      apply (minimal y inside). now apply (transitive y x best).
+    + exists best. split; [now right|].
+      intros y [<-|inside]; [exact not_before | now apply minimal].
+Qed.

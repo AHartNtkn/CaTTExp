@@ -46,7 +46,7 @@ Run `make -j4 audit` from `rocq/`. An audited row gives a proof checked against 
 | 4 | Open · `Facts/Presupposition.v` · `term_context`, `type_context`, `arguments_context`, `substitution_contexts` and `context_suffix` prove context formation. Formation of the result type and typing of displayed parts remain open. |
 | 5 | Audited · `Facts/UniqueTypes.v` · `unique_types` proves `Statements.Thm5` |
 | 6 | Open · `Facts/InverseFormation.v` · `inverse_rule_formation` proves the (eqv) case. `inverse_comparison_formation_iff` reduces (eqv°) to typing the associated arrow. |
-| 7 | Open · `Facts/ContractionChecks.v` · `contract_sound` proves that successful runs contract according to Def 9. `contracts_rest_nodup` and `contracts_rest_in_range` cover all declarative contractions. Independence of choices remains open. |
+| 7 | Open · `Facts/ContractionChecks.v` · `contract_sound` proves that successful runs contract according to Def 9. `contracts_rest_nodup` and `contracts_rest_in_range` cover all declarative contractions. The raw relation admits [distinct outcomes](#theorem-7-and-the-domain-of-contraction). Choice independence on well-formed contexts remains open. |
 | 8 | Open · freeness |
 | 9 | Open · term values |
 | 10 | Open · named cases and refusals |
@@ -99,10 +99,33 @@ Theorem 12 remains open. The checker uses a fixed depth for signature checks. Th
 
 For pasting contexts with distinct names, `Facts/TreeEnumeration.v` · `gens_of_complete` proves that enumeration reaches every piece. Its recursion bound comes from the order of the declarations in a planar tree. `Facts/TreeChecks.v` · `gens_of_sound` and `find_map_sound` show that the returned generators are pieces and a successful map search gives a unique solution.
 
-`Facts/CellSolver.v` · `find_cell_sound_with_candidates` proves uniqueness for accepted searches given exact enumeration of admissible generators and absence of nonempty chains with zero boundary. An exhausted branch returns two lists of different lengths, so the consistency test rules out such branches on success. `Facts/PastingOrder.v` · `pasting_label_order` places a positive-dimensional declaration between its immediate faces.
+`Facts/MapCompleteness.v` · `trees_nodup` shows that a generator appears at most once in prefix enumeration, and `find_map_complete` proves that the checker returns the unique map when one exists.
 
-`Facts/BoundaryOrder.v` · `pasting_boundary_order` extends this order to generators, reversing the comparison after prefixes of odd degree. A minimal generator in a nonempty positive-dimensional chain has a negative face. If the boundary were zero, that face would be a positive face of a smaller generator. `Facts/CellChecks.v` · `find_cell_sound` uses this argument to discharge the last condition on successful cell searches in a pasting context with distinct names.
+`Facts/PastingOrder.v` · `pasting_label_order` places a positive-dimensional declaration between its immediate faces. `Facts/BoundaryOrder.v` · `pasting_boundary_order` extends this order to generators, reversing the comparison after prefixes of odd degree. A negative face of a minimal generator in a nonempty positive-dimensional chain cannot be a positive face of another generator in the chain.
+
+The checker orders candidate generators so that each producer comes before any consumer of its output faces. At each step it tries every multiplicity supported by the remaining input faces. `Facts/PacketChecks.v` · `packet_replacement_size` shows that replacing these input faces with the corresponding output faces preserves the length of the residual list. The number of branches can still grow combinatorially. `Facts/CellSolver.v` · `cell_solutions_sound` and `cell_solutions_complete` justify the enumeration. For positive dimensions and pasting contexts with distinct names, `Facts/CellChecks.v` · `find_cell_sound` and `find_cell_complete` characterize successful unique-cell search up to permutation. `Tests/CoherenceChecks.v` · `one_arrow_candidate_requires_three_copies` exercises a case where the old cutoff of twice the candidate count was insufficient.
 
 `Facts/CoherenceSound.v` · `coherent_b_sound` and `Facts/SideChecks.v` · `side_b_sound` prove soundness of the coherence and side-condition checks. `Facts/RunSound.v` · `run_sound` applies to every fuel and judgment, provided the cached context has a derivation. The wrappers check the context themselves. `check_sound` shows that a successful type check gives the specified typing judgment, and `check__sound` gives a typing derivation for the inferred type on success.
 
 These theorems concern the Rocq functions and current kernel relations. They do not certify the separate OCaml runner, establish agreement with every clause of the sheet, or show that every derivable input is accepted.
+
+## Theorem 7 and the domain of contraction
+
+The first sentence of [Theorem 7](../notes/conjectures/outbox/complete-rocq-formalization.md#part-b-metatheory) fails if its contraction judgment is read as the current raw `Kernel/Coherence.v` relation `ct`. Part B ranges over raw expressions, and the next sentence of Theorem 7 separately requires context formation for typing the substitution. The following example distinguishes those two readings.
+
+Let `u = coh [] star []`. In declaration order take the raw list
+
+```text
+Y : ⋆,  X : ⋆,  f : X → Y,  c : f ≡_⋆ u,  d : c ≡_⋆ X
+```
+
+The checker uses indices 4, 3, 2, 1, 0 for these declarations, respectively. Both equality entries have dimension one. Both of the following choices obey the highest-dimension and later-variable conditions.
+
+| First choice | Removed in order | Remaining names | Pasting context |
+| --- | --- | --- | --- |
+| d | d and c | 2, 3, 4 | the arrow f from X to Y |
+| c | c and f, then d and X | 4 | the single object Y |
+
+In the first run c is the later of the two variables compared by d. In the second run the first step replaces c by a reflexivity term at u. The comparison in d then allows the removal of X. Even the numbers of surviving entries differ, so reordering cannot reconcile the results.
+
+In `Tests/ContractionChoices.v`, `scoped_raw_contraction_choices` verifies both runs and `raw_contraction_context_ill_typed` proves that the scoped list is ill typed under every opaque registry. In particular f is a map, and the declaration of c uses it as an object. The [paper proof audit](../notes/reviews/contraction-without-display-check-2026-12-23.md) starts from a well-formed context. The example leaves choice independence on that domain open. A resolution must specify the domain of the public judgment and account for malformed inputs to the decision procedure. No typing premise has been added to the raw relation.

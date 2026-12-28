@@ -1,5 +1,7 @@
 (* Contraction, pasting and coherence checks for the executable rule checker. *)
 From CaTTExp.Kernel Require Export Coherence Equal.
+From CaTTExp.Checker Require Export GeneratorEquality.
+From CaTTExp.Checker Require Import CellOrder CellSearch.
 
 (* ** Contraction *)
 Definition drop_var (y n : nat) : nat := if n <=? y then n else n - 1.
@@ -78,14 +80,6 @@ Fixpoint all_to_b (A : ty) : bool := match A with
   end.
 
 (* ** Generators and the one cell *)
-Fixpoint eqg (G H : gcell) : bool := match G, H with GE X, GE Y => X =? Y
-  | GN c Gs, GN d Hs => if c =? d then leqb eqg Gs Hs else false | _, _ => false end.
-Fixpoint remove1 (G : gcell) (l : list gcell) : option (list gcell) := match l with [] => None
-  | H :: l => if eqg G H then Some l else option_map (cons H) (remove1 G l) end.
-Fixpoint minus (l m : list gcell) : list gcell := match m with [] => l | G :: m => match remove1 G l with Some l => minus l m | None => minus l m end end.
-Fixpoint perm (l m : list gcell) : bool := match l with [] => match m with [] => true | _ => false end
-  | G :: l => match remove1 G m with Some m => perm l m | None => false end end.
-
 Definition tree_arguments (parse : nat -> list nat -> list (gcell * list nat))
     (ins Xs : list nat) : list (list gcell * list nat) :=
   fold_right (fun Y k Xs =>
@@ -108,20 +102,11 @@ Definition gens_of (Z : nat) (Xs : list nat) : list gcell :=
 Fixpoint stands_b (g o : nat) (G : gcell) : bool := match G with GE _ => true | GN c Gs =>
   let h := gap_of (view (D c)) in ((levels (D c) =? 0) || (o + sum leaves (firstn h Gs) =? g)) &&
   (fix go o Gs := match Gs with [] => true | G :: Gs => stands_b g o G && go (o + leaves G) Gs end) o Gs end.
-(* all z with ∂z = b − a. A generator that ends in a part of a that b does not have, or starts there, is in every z *)
-Fixpoint solve (n : nat) (Gs : list (gcell * list gcell * list gcell)) (a b : list gcell) (z : list gcell) : list (list gcell) :=
-  let a' := minus a b in let b' := minus b a in
-  match a', b' with
-  | [], [] => [z]
-  | x :: _, _ => match n with 0 => [z; GE 0 :: z] | S n =>                    (* some G starts at x *)
-      flat_map (fun '(G, s, t) => match remove1 x s with Some _ => solve n Gs (a' ++ t) (b' ++ s) (G :: z) | None => [] end) Gs end
-  | [], y :: _ => match n with 0 => [z; GE 0 :: z] | S n =>
-      flat_map (fun '(G, s, t) => match remove1 y t with Some _ => solve n Gs (a' ++ t) (b' ++ s) (G :: z) | None => [] end) Gs end end.
 Definition all_same (zs : list (list gcell)) : option (list gcell) := match zs with z :: zs => if forallb (perm z) zs then Some z else None | [] => None end.
 Definition find_cell (g : nat) (Xs : list nat) (Z n : nat) (a b : list gcell) : option (list gcell) :=
   if mem Z xs && forallb (fun X => mem X xs) Xs then
   let Gs := filter (fun G => (degree D G =? n) && stands_b g 0 G) (gens_of Z Xs) in
-  all_same (solve (length Gs * 2) (map (fun G => (G, part D true [G], part D false [G])) Gs) a b []) else None.
+  all_same (cell_solutions (map (candidate_of D) Gs) a b) else None.
 Definition find_map (Xs : list nat) (Z : nat) : option (list gcell) := match filter (fun G => degree D G =? 0) (gens_of Z Xs) with [G] => Some [G] | _ => None end.
 End Find.
 Fixpoint eval (n : nat) (D : look) (xs : list nat) (t : tm) : option (list gcell) := match n with 0 => None | S n => match t with

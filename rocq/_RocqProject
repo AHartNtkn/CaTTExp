@@ -18,12 +18,17 @@ Kernel/Operations.v
 Kernel/Rules.v
 Kernel/Notions.v
 Statements.v
+Checker/GeneratorEquality.v
+Checker/CellOrder.v
+Checker/PacketOptions.v
+Checker/CellSearch.v
 Checker/Decide.v
 Checker/Check.v
 Facts/NaturalityPremises.v
 Facts/BoundaryFaces.v
 Facts/BoundaryOrder.v
 Facts/CellChecks.v
+Facts/CellOrderChecks.v
 Facts/CellSolver.v
 Facts/CheckerLists.v
 Facts/CoherenceChecks.v
@@ -38,6 +43,8 @@ Facts/FiniteSubstitution.v
 Facts/GeneratorChecks.v
 Facts/GeneratorOrder.v
 Facts/InverseFormation.v
+Facts/MapCompleteness.v
+Facts/PacketChecks.v
 Facts/PastingChecks.v
 Facts/PlaceChecks.v
 Facts/PlaceDecoders.v

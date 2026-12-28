@@ -1488,8 +1488,8 @@ impl Elab {
                 let (ws, _) = self.ck.op_parts(mty).ok_or("tlkt")?;
                 let (tb, _, _) = self.ck.ac_tsig(&ws)?;
                 let (_, _, k0, _) = self.ck.ac_cut(tb, sc)?;
-                let tu = self.ck.esym_arg_pub(k0)?;
-                return self.ck.ac_tlk(tb, tu);
+                let _ = k0;
+                return self.ck.acc_cutbeta(tb, sc);
             }
             "acuniqt" => {
                 // slice 2 step 2c probe: uniq at Λ(σ) from its own β's

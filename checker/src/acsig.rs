@@ -37,6 +37,14 @@ pub(crate) struct AcSigma {
 }
 
 impl Checker {
+    pub(crate) fn acs_sg_pub(&mut self, k: SgK, a: Vec<TmId>) -> R<TmId> {
+        self.acs_sg(k, a)
+    }
+
+    pub(crate) fn acs_mvcong_pub(&mut self, k: TmId, ka: TmId, kb: TmId) -> R<TmId> {
+        self.acs_mvcong(k, ka, kb)
+    }
+
     fn acs_sg(&mut self, k: SgK, a: Vec<TmId>) -> R<TmId> {
         let bi = self.interval()?;
         let t = self.st.tm(Tm::Sg(k, bi, a));
@@ -77,6 +85,10 @@ impl Checker {
     }
 
     /// k ▹ (1⃗, z) for k : u ≡ v between (W⃗, K ▸ C), z a point of K
+    pub(crate) fn acs_wz_pub(&mut self, k: TmId, ws: &[TmId], z: TmId) -> R<TmId> {
+        self.acs_wz(k, ws, z)
+    }
+
     fn acs_wz(&mut self, k: TmId, ws: &[TmId], z: TmId) -> R<TmId> {
         let n = ws.len();
         let h = self.mf_head(&format!("acs_wz{}", n), &mut |ck, g| {

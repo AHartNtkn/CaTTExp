@@ -486,7 +486,7 @@ impl Checker {
     }
 
     /// the e of coh_abs(e)
-    fn abs_arg(&mut self, t: TmId) -> R<TmId> {
+    pub(crate) fn abs_arg(&mut self, t: TmId) -> R<TmId> {
         let Tm::Coh(_, a) = self.st.tmd(t).clone() else { return Err("internal: abs_arg".into()) };
         Ok(*a.last().unwrap())
     }

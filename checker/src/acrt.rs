@@ -1441,6 +1441,15 @@ impl Checker {
     /// instances are matched against it by the atoms' names, so an instance
     /// whose atoms coincide (two objects equal) still uses the general head
     pub(crate) fn rt_gen_k(&mut self, key: Option<&str>, l: TmId, r: TmId, atoms: &[(&str, TmId)]) -> R<TmId> {
+        // atoms ordered by their raw types first; if that head is refused,
+        // by their types as abstracted (an atom inside another doesn't count)
+        match self.rt_gen_k_in(key, l, r, atoms, false) {
+            Ok(x) => Ok(x),
+            Err(e) => self.rt_gen_k_in(key, l, r, atoms, true).map_err(|e2| if std::env::var("KGEN_DEBUG").is_ok() { format!("{} / abstracted order: {}", e, e2) } else { e }),
+        }
+    }
+
+    fn rt_gen_k_in(&mut self, key: Option<&str>, l: TmId, r: TmId, atoms: &[(&str, TmId)], abs_order: bool) -> R<TmId> {
         if let Some(k) = key {
             if let Some(&h) = self.cone_heads.get(&format!("rt_genk_{}", k)) {
                 // reuse the general head when it matches; otherwise build afresh
@@ -1452,7 +1461,7 @@ impl Checker {
                     }
                     Err(e) => if std::env::var("KGEN_DEBUG").is_ok() { eprintln!("GEN reuse {}: {}", k, e.chars().take(600).collect::<String>()); }
                 }
-                return self.rt_gen_k(None, l, r, atoms);
+                return self.rt_gen_k_in(None, l, r, atoms, abs_order);
             }
         }
         // order the atoms so that each comes after the atoms in its type
@@ -1512,14 +1521,21 @@ impl Checker {
         let tys: Vec<TyId> = uniq.iter().map(|x| self.infer(x.1)).collect::<R<Vec<_>>>()?;
         let dummy = { let st = self.st.star; let v = self.st.fresh_var("_occ", st, Marks::default()); self.st.var(v) };
         let mut dep = vec![vec![false; n]; n];
+        // j occurs in i's type outside the other atoms (as it will after
+        // abstraction)
+        let dummy2 = { let st = self.st.star; let v = self.st.fresh_var("_occ2", st, Marks::default()); self.st.var(v) };
         for j in 0..n {
             let mut seed1: HashMap<(TmId, u32), TmId> = HashMap::new();
-            seed1.insert((uniq[j].1, 0), dummy);
+            if abs_order { for k in 0..n { if k != j { seed1.insert((uniq[k].1, 0), dummy2); } } }
+            let mut seed2 = seed1.clone();
+            seed2.insert((uniq[j].1, 0), dummy);
             for i in 0..n {
                 if i == j { continue; }
                 let mut memo = seed1.clone();
+                let t1 = self.st.map_ty(tys[i], 0, &mut |_, _, _| None, &mut memo);
+                let mut memo = seed2.clone();
                 let t2 = self.st.map_ty(tys[i], 0, &mut |_, _, _| None, &mut memo);
-                if t2 != tys[i] { dep[i][j] = true; }
+                if t2 != t1 { dep[i][j] = true; }
             }
         }
         let mut done = vec![false; n];
@@ -2160,5 +2176,265 @@ impl Checker {
         };
         let x = self.mf_etr(bbk, s5)?;
         self.mf_etr(s1, x)
+    }
+
+    /// Kθ's middle: (Φ ▹ (π ; θ)) ; |K′⁻¹| ≡ |K⁻¹| ; (m ▹ θ), from betaC at x
+    /// (chx : (Φ ▹ π) ; |e′| ≡ |e| ; m) by one GEN, with S := solve(chx)
+    /// contracting m and chx ≡ unsolve(S) contracting chx; K, K′ are the
+    /// K-forms (e ▹ θ)⁻¹ ; as given by the ends of `km` and `kg`
+    pub(crate) fn rt_kt_mid(&mut self, chx: TmId, km: TmId, kg: TmId, phi: TmId, pix: TmId, th: TmId) -> R<TmId> {
+        let (_, _, kk) = self.eq_ends(km)?;
+        let (_, _, kp) = self.eq_ends(kg)?;
+        let q = self.comp(pix, th)?;
+        let wq = self.whisk_r(phi, q)?;
+        let a = { let x = self.esym1(kp)?; self.coh_abs(x)? };
+        let l = self.comp(wq, a)?;
+        let (_, cl, cr) = self.eq_ends(chx)?;
+        let Tm::Coh(_, cra) = self.st.tmd(cr).clone() else { return Err("Kθ: chx rhs".into()) };
+        let mx = *cra.last().unwrap();
+        let Tm::Coh(_, cla) = self.st.tmd(cl).clone() else { return Err("Kθ: chx lhs".into()) };
+        let abe2 = *cla.last().unwrap();
+        let abe = cra[cra.len() - 3];
+        let mt = self.whisk_r(mx, th)?;
+        let b = { let x = self.esym1(kk)?; self.coh_abs(x)? };
+        let r = self.comp(b, mt)?;
+        let (abe, abe2) = (self.st.strip_ev(abe), self.st.strip_ev(abe2));
+        if std::env::var("KGEN_DEBUG").is_ok() { eprintln!("KT mid: abe = {:?} {}\n abe2 = {:?} {}", std::mem::discriminant(self.st.tmd(abe)), self.pp(abe).chars().take(200).collect::<String>(), std::mem::discriminant(self.st.tmd(abe2)), self.pp(abe2).chars().take(200).collect::<String>()); }
+        let ex = self.abs_arg(abe)?;
+        let ex2 = self.abs_arg(abe2)?;
+        let (_, lw, cx) = self.eq_ends(ex)?;
+        let (_, lw2, cx2) = self.eq_ends(ex2)?;
+        let (_, l1, l2) = { let t = self.infer(phi)?; match self.st.tyd(t).clone() { Ty::Arr(b, x, y) => (b, x, y), _ => return Err("Kθ: Φ".into()) } };
+        if std::env::var("KGEN_DEBUG").is_ok() {
+            for (nm, k, e) in [("K", kk, ex), ("K'", kp, ex2)] {
+                let (a, _) = self.etr_parts(k)?;
+                let a = self.esym_arg_pub(a)?;
+                let Tm::Coh(_, aa) = self.st.tmd(a).clone() else { continue };
+                let ek = aa[aa.len() - 3];
+                let (_, x1, y1) = self.eq_ends(ek)?;
+                let (_, x2, y2) = self.eq_ends(e)?;
+                eprintln!("KT mid: {}'s e is chx's: {} (ends {} {})", nm, ek == e, x1 == x2, y1 == y2);
+            }
+        }
+        let (ww, tt) = { let t = self.infer(l1)?; let (i, c) = self.io(t)?; (i[0], c) };
+        let aa = { let t = self.infer(pix)?; let (_, c) = self.io(t)?; c };
+        let bb = { let t = self.infer(th)?; let (_, c) = self.io(t)?; c };
+        let s = self.abc_solve(chx)?;
+        let rts = self.rt_rts(chx)?;
+        let _ = (lw, lw2);
+        self.rt_gen_k(Some("kt_mid"), l, r, &[("W", ww), ("T", tt), ("l1", l1), ("l2", l2), ("!Phi", phi), ("A", aa), ("pix", pix), ("cx", cx), ("!ex", ex), ("cx2", cx2), ("!ex2", ex2), ("mx", mx), ("B", bb), ("th", th), ("!chx", chx), ("!S", s), ("!RTS", rts)])
+    }
+
+    /// R_θ : s₂′ ; |kg⁻¹| ≡ |km⁻¹| ; s₂ (XC(B)'s type), from MID and the
+    /// move identities km ≡ K, kg ≡ K′
+    pub(crate) fn rt_kt_target(&mut self, kmid: TmId, kgid: TmId, mid: TmId, s2p: TmId, s2: TmId) -> R<TmId> {
+        let a1 = { let q = self.rt_ac(kgid)?; self.evcr_at(s2p, q)? };
+        let a3 = { let q = self.rt_ac(kmid)?; let qs = self.mf_esym(q)?; self.evcl_at(qs, s2)? };
+        let x = self.mf_etr(mid, a3)?;
+        self.mf_etr(a1, x)
+    }
+
+    /// GEN with its atoms found automatically: every maximal subterm of l, r
+    /// (and of the atoms' types) that is not a coherence instance, a variable
+    /// or an object, and has free variables; `extra` atoms (forced) first
+    pub(crate) fn rt_gen_auto(&mut self, l: TmId, r: TmId, extra: &[(&str, TmId)]) -> R<TmId> {
+        let mut found: Vec<TmId> = vec![];
+        let mut seen: std::collections::HashSet<TmId> = std::collections::HashSet::new();
+        let ex: Vec<TmId> = extra.iter().map(|x| x.1).collect();
+        let mut stack: Vec<TmId> = vec![l, r];
+        stack.extend(ex.iter().copied());
+        while let Some(t) = stack.pop() {
+            if !seen.insert(t) { continue; }
+            let t = self.st.strip_ev(t);
+            if ex.contains(&t) { let ty = self.infer(t)?; let mut ws = vec![]; self.tms_in_ty_c(ty, &mut ws); stack.extend(ws); continue; }
+            let ty = self.infer(t)?;
+            let is_obj = matches!(self.st.tyd(ty), Ty::Star);
+            match self.st.tmd(t).clone() {
+                Tm::Var(_) | Tm::Lvl(_) | Tm::BVar(..) => {}
+                Tm::Coh(_, args) | Tm::MM(_, args) => stack.extend(args),
+                Tm::Sg(_, _, a) if is_obj => stack.extend(a),
+                _ if is_obj => {}
+                _ => {
+                    let mut vs = vec![];
+                    self.st.vars_in(t, &mut vs);
+                    if vs.is_empty() { continue; }
+                    if !found.contains(&t) { found.push(t); }
+                    let mut ws = vec![];
+                    self.tms_in_ty_c(ty, &mut ws);
+                    stack.extend(ws);
+                }
+            }
+        }
+        let names: Vec<String> = (0..found.len()).map(|i| format!("a{}", i)).collect();
+        let mut atoms: Vec<(&str, TmId)> = extra.to_vec();
+        for (i, &t) in found.iter().enumerate() { atoms.push((names[i].as_str(), t)); }
+        if std::env::var("KGEN_DEBUG").is_ok() {
+            eprintln!("GEN auto: {} atoms", atoms.len());
+            for (n, a) in &atoms { let s = self.pp(*a); eprintln!("   {} = {}", n, s.chars().take(200).collect::<String>()); }
+        }
+        self.rt_gen_k(None, l, r, &atoms)
+    }
+
+    fn tms_in_ty_c(&self, t: TyId, out: &mut Vec<TmId>) {
+        match self.st.tyd(t).clone() {
+            Ty::Star => {}
+            Ty::Arr(b, x, y) | Ty::Eqv(b, x, y) | Ty::Gap(_, b, x, y) => { out.push(x); out.push(y); self.tms_in_ty_c(b, out); }
+            Ty::Multi(ws, z) => { out.extend(ws); out.push(z); }
+        }
+    }
+
+    /// MVW : mv(u[i]; U ▹ x₀, U ▹ x₁) ≡ v[i] for U : u ≡ v over (W⃗, K ▸ C)
+    /// and i : x₀ → x₁ a cell between points of K
+    pub(crate) fn rt_mvw(&mut self, uu: TmId, ws: &[TmId], z0: TmId, z1: TmId, zi: TmId) -> R<TmId> {
+        let n = ws.len();
+        let hd = self.mf_head(&format!("rt_mvw{}", n), &mut |ck, g| {
+            let s = ck.st.star;
+            let ws = ck.objs_n(g, n, "W");
+            let kk = g.v(ck, "K", s);
+            let c = g.v(ck, "C", s);
+            let mtk = ck.st.multi([ws.clone(), vec![kk]].concat(), c);
+            let u = g.v(ck, "u", mtk);
+            let v = g.v(ck, "v", mtk);
+            let t = ck.st.ty(Ty::Eqv(mtk, u, v));
+            let uu = g.v(ck, "U", t);
+            let pk = ck.st.multi(vec![], kk);
+            let z0 = g.v(ck, "z0", pk);
+            let z1 = g.v(ck, "z1", pk);
+            let it = ck.st.arr(pk, z0, z1);
+            let zi = g.v(ck, "zi", it);
+            let ui = ck.plug(u, &ws, &[zi])?;
+            let vi = ck.plug(v, &ws, &[zi])?;
+            let w0 = ck.acs_wz(uu, &ws, z0)?;
+            let w1 = ck.acs_wz(uu, &ws, z1)?;
+            let l = ck.mv(ui, w0, w1)?;
+            ck.eqv_of(l, vi)
+        })?;
+        let (mtk, u, v) = self.eq_ends(uu)?;
+        let (ins, c) = self.io(mtk)?;
+        let mut args = ws.to_vec();
+        args.extend([ins[n], c, u, v, uu, z0, z1, zi]);
+        self.coh_at(hd, args)
+    }
+
+    /// G : e ; d ≡ k from A : e⁻¹ ; k ≡ d (≡'s of maps)
+    pub(crate) fn rt_ak2g(&mut self, a: TmId) -> R<TmId> {
+        let (_, l, d) = self.eq_ends(a)?;
+        let (es, k) = self.etr_parts(l)?;
+        let e = self.esym_arg_pub(es)?;
+        let (mt, x, y) = self.eq_ends(e)?;
+        let (_, _, z) = self.eq_ends(k)?;
+        let n = self.rt_n_of_move(e)?;
+        let hd = self.rt_head(&format!("rt_ak2g{}", n), &mut |ck, gn| {
+            let (_, _, mt) = ck.gmaps(gn, n);
+            let x = gn.v(ck, "x", mt);
+            let y = gn.v(ck, "y", mt);
+            let t = ck.st.ty(Ty::Eqv(mt, x, y));
+            let e = gn.v(ck, "e", t);
+            let z = gn.v(ck, "z", mt);
+            let t = ck.st.ty(Ty::Eqv(mt, x, z));
+            let k = gn.v(ck, "k", t);
+            let t = ck.st.ty(Ty::Eqv(mt, y, z));
+            let d = gn.v(ck, "d", t);
+            let es = ck.esym1(e)?;
+            let l = ck.etr_any(es, k)?;
+            let at = ck.eqv_of(l, d)?;
+            gn.v(ck, "A", at);
+            let ed = ck.etr_any(e, d)?;
+            ck.eqv_of(ed, k)
+        })?;
+        let _ = (mt, x, y, z);
+        self.rt_inst(hd, &[("e", e), ("k", k), ("d", d), ("A", a)])
+    }
+
+    /// L(d, d₀, d₁, dᵢ) : mv(d[i]; d₀, d₁) ≡ r, κᵢ of the lift moved along
+    /// U(d…) : lift ≡ d and the ends' Ak: MVW⁻¹, then MVMV, then the moves
+    /// G_ε : (U ▹ x_ε) ; d_ε ≡ κ_ε(lift) from Ak_ε, then κᵢ(lift)
+    fn rt_ai_l(&mut self, f: &[TmId], ins: &[TmId], d: TmId, d0: TmId, d1: TmId, di: TmId, ud: TmId, ak0: TmId, ak1: TmId) -> R<TmId> {
+        let bi = self.interval()?;
+        let ups: Vec<TmId> = (1..=3).map(|x| self.st.tm(Tm::Sg(SgK::Up(x), bi, vec![]))).collect();
+        let _ = (d, di);
+        let lift = self.acs_sg_pub(SgK::ArrL, f.to_vec())?;
+        let kli = self.acs_sg_pub(SgK::ArrKi, f.to_vec())?;
+        let w0 = self.acs_wz(ud, ins, ups[0])?;
+        let w1 = self.acs_wz(ud, ins, ups[1])?;
+        let mvw = self.rt_mvw(ud, ins, ups[0], ups[1], ups[2])?;
+        let c1 = { let x = self.acs_mvcong_pub(mvw, d0, d1)?; self.mf_esym(x)? };
+        let li = self.plug(lift, ins, &[ups[2]])?;
+        let c2 = self.acc_mvmv(li, w0, w1, d0, d1)?;
+        let g0 = self.rt_ak2g(ak0)?;
+        let g1 = self.rt_ak2g(ak1)?;
+        let c3 = self.abc_mvk(li, g0, g1)?;
+        self.mf_chain(vec![c1, c2, c3, kli])
+    }
+
+    /// Ai : L(c, k₀, k₁, kᵢ) ≡ kᵢ, the interior-point companion of `arr_ak_at`:
+    /// (unit) at the family C″ := L(d…) ≡ dᵢ, with its base at the lift from
+    /// (unit-β) of U and of both Ak's (one GEN)
+    pub(crate) fn rt_ai_at(&mut self, p: TmId, q: TmId, r: TmId, c: TmId, k0: TmId, k1: TmId, ki: TmId) -> R<TmId> {
+        let bi = self.interval()?;
+        let (ins, out, g, tp, tr) = self.arrow_parts(p, q, r)?;
+        if g as usize != ins.len() { return Err("Ai: at the last slot only".into()); }
+        let u = self.st.tm(Tm::Sg(SgK::Car(0), bi, vec![]));
+        let mut ins2 = ins.clone();
+        ins2.push(u);
+        let cty = self.st.multi(ins2, out);
+        let f = vec![p, q, r];
+        let lift = self.acs_sg_pub(SgK::ArrL, f.clone())?;
+        let kl0 = self.acs_sg_pub(SgK::ArrK0, f.clone())?;
+        let kl1 = self.acs_sg_pub(SgK::ArrK1, f.clone())?;
+        let kli = self.acs_sg_pub(SgK::ArrKi, f.clone())?;
+        let m0 = Marks::default();
+        let mk = |ck: &mut Checker| -> R<(Vec<VarId>, Vec<TmId>)> {
+            let dv = ck.st.fresh_var("d", cty, m0);
+            let d = ck.st.var(dv);
+            let c0 = ck.arrow_end(bi, d, g, 1)?;
+            let c1 = ck.arrow_end(bi, d, g, 2)?;
+            let t0 = ck.st.ty(Ty::Eqv(tp, c0, p));
+            let t1 = ck.st.ty(Ty::Eqv(tp, c1, q));
+            let d0v = ck.st.fresh_var("d0", t0, m0);
+            let d1v = ck.st.fresh_var("d1", t1, m0);
+            let (d0, d1) = (ck.st.var(d0v), ck.st.var(d1v));
+            let (_, _, ti) = ck.arrow_cells_ty(bi, d, g, p, q, r, tp, tr, d0, d1)?;
+            let div = ck.st.fresh_var("di", ti, m0);
+            let di = ck.st.var(div);
+            Ok((vec![dv, d0v, d1v, div], vec![d, d0, d1, di]))
+        };
+        let (v0, t0v) = mk(self)?;
+        let body0 = self.st.ty(Ty::Eqv(cty, lift, t0v[0]));
+        let cc = self.st.close_ty(body0, &v0);
+        let pc = self.refl_any(lift)?;
+        // the family C″
+        let (v1, t1v) = mk(self)?;
+        let ud = self.acs_sg_pub(SgK::ArrU(cc), [f.clone(), t1v.clone(), vec![pc]].concat())?;
+        let ak0 = self.arr_ak_at(p, q, r, t1v[0], t1v[1], t1v[2], t1v[3], 0)?;
+        let ak1 = self.arr_ak_at(p, q, r, t1v[0], t1v[1], t1v[2], t1v[3], 1)?;
+        let l = self.rt_ai_l(&f, &ins, t1v[0], t1v[1], t1v[2], t1v[3], ud, ak0, ak1)?;
+        let lt = self.infer(l)?;
+        let body1 = self.st.ty(Ty::Eqv(lt, l, t1v[3]));
+        let c1 = self.st.close_ty(body1, &v1);
+        // the base at the lift
+        let ul = self.acs_sg_pub(SgK::ArrU(cc), [f.clone(), vec![lift, kl0, kl1, kli, pc]].concat())?;
+        let ub = self.acs_sg_pub(SgK::ArrUB(cc), [f.clone(), vec![pc]].concat())?;
+        let akl0 = self.arr_ak_at(p, q, r, lift, kl0, kl1, kli, 0)?;
+        let akl1 = self.arr_ak_at(p, q, r, lift, kl0, kl1, kli, 1)?;
+        let akb0 = self.rt_akb(akl0)?;
+        let akb1 = self.rt_akb(akl1)?;
+        let ll = self.rt_ai_l(&f, &ins, lift, kl0, kl1, kli, ul, akl0, akl1)?;
+        let mut atoms: Vec<(String, TmId)> = vec![];
+        for (i, &w) in ins.iter().enumerate() { atoms.push((format!("W{}", i), w)); }
+        let ups: Vec<TmId> = (1..=3).map(|x| self.st.tm(Tm::Sg(SgK::Up(x), bi, vec![]))).collect();
+        atoms.extend([("K".into(), u), ("z0".into(), ups[0]), ("z1".into(), ups[1]), ("zi".into(), ups[2]), ("C".into(), out), ("!p".into(), p), ("!q".into(), q), ("!r".into(), r), ("s".into(), lift), ("k0".into(), kl0), ("k1".into(), kl1), ("ki".into(), kli), ("X".into(), ul), ("!UB".into(), ub), ("A0".into(), akl0), ("!AB0".into(), akb0), ("A1".into(), akl1), ("!AB1".into(), akb1)]);
+        let atr: Vec<(&str, TmId)> = atoms.iter().map(|(n, t)| (n.as_str(), *t)).collect();
+        let base = self.rt_gen_k(Some(&format!("ai_base{}", ins.len())), ll, kli, &atr).map_err(|e| format!("[Ai base] {}", e))?;
+        self.acs_sg_pub(SgK::ArrU(c1), [f, vec![c, k0, k1, ki, base]].concat())
+    }
+
+    /// Ak at the lift ≡ its base, by (unit-β) of Ak's family
+    fn rt_akb(&mut self, ak: TmId) -> R<TmId> {
+        let Tm::Sg(SgK::ArrU(c1), _, a) = self.st.tmd(ak).clone() else { return Err("Ak: not an arrunit".into()) };
+        let base = *a.last().unwrap();
+        let mut b = a[..3].to_vec();
+        b.push(base);
+        self.acs_sg_pub(SgK::ArrUB(c1), b)
     }
 }

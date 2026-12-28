@@ -161,7 +161,7 @@ At ≡ the same, with (universal) at ≡ (`universality-from-last-structures.md`
 1. *Δ′ is legal.* Every value σ_d is a family over Γ, so it is a leaf. Every σ_r is a cell of families in the gap of the side, since that is what a structure on ⋆ is. The value w_u of a term u is computed as for a structure on ⋆.
 2. Let (U′, El′, d′, o′, …) be its first structure. Without El′ and the o′ it is a structure of Δ. So (lift) at the object U′ gives u : μΔ → U′ with cells υ_d ; u ≡ d′, and υ_r ▹ u ≡ r′, moved along them.
 3. Put [σ] := u ; El′. Then υ_d ; [σ] ≡ d′ ; El′ ≡ σ_d, by o′.
-4. Transport of u ; El′ along υ_r is transport of El′ along υ_r ▹ u (base change, §2). That is transport along r′, and so σ_r, by o′. For a cell of dimension 2 or more this goes by induction on the dimension, and "moved along" means along the images under ▹ El′ of the cells for the lower entries. ∎
+4. Transport of u ; El′ along υ_r is transport of El′ along υ_r ▹ u (base change, §2). That is transport along r′, and so σ_r, by o′. For a cell ≡ of dimension 2 or more this goes by induction on the dimension (a directed one is first written as an arrow, `directed-cells-over-the-sort.md`), and "moved along" means along the images under ▹ El′ of the cells for the lower entries. ∎
 
 *Uniqueness.* Let F be a family over μΔ with the cells of a morphism to σ. Then (μΔ, F) is a structure of Δ′. So there is v : U′ → μΔ with v ; F ≡ El′, and u ; v ≡ 1 by (unit) at μΔ. So F ≡ u ; El′ = [σ], also at every entry. This is all that (effective) and §11 of the sheet use. (unit) at ⋆ for an arbitrary type C is not claimed: it would need one more lemma, and nothing uses it (U-1 of the reading).
 

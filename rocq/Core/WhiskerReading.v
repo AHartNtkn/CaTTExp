@@ -1,11 +1,12 @@
 (* Toward S141 (notes/open-issues.md), whether the kernel's coherence rule accepts the
    whiskering S(h) ◃ c of a cell by planar substitution. On the whiskering pattern of
    height 1 the input word ([word_reading], Core/PlanarTree.v) reads the column of the
-   cell alone, a disk, with the type of its top cell (checked on the patterns of
-   Core/PlanarWhiskerExamples.v); from height 2 on the ends of the type are unary
-   coherences instead, which this file does not cover. Proved here: the globular rule
-   accepts every disk of dimension at least 1 with the type of its top cell
-   ([top_accepted]). *)
+   cell alone, a disk, with the type of its top cell; at height 2 the ends of the type
+   are unary coherences instead (both checked on the patterns of
+   Core/PlanarWhiskerExamples.v, [reads_one], [reads_two]). Proved here: the globular
+   rule accepts every disk of dimension at least 1 with the type of its top cell
+   ([top_accepted]), and with any type like that one, cell by cell of the same support
+   ([like_top_accepted], by WhiskerSide.v). *)
 From Stdlib Require Import Arith.PeanoNat Bool.Bool Lists.List Lia.
 From CaTTExp Require Import Core.Syntax Core.Typing Core.Cells Core.CellsTyped Core.Pure Core.Side Core.Contract Core.ContractInverse Core.ContractInduction.
 From CaTTExp Require DesArity DesUnits WhiskerSide.

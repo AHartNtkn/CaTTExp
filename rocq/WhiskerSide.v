@@ -1,11 +1,12 @@
 (* The Gray side condition reads a term only through its support (S141,
    notes/open-issues.md). Two types that agree at the objects and whose cells above
-   have the same supports ([sim]) have the same side condition ([gray_side_sim]) and
-   give coherences of the same support ([coh_top_sim]). A unary coherence of the top
-   cell of a disk has the support of its argument there ([unary_image]). So the disk
-   with a type whose ends are such coherences passes as the disk with the bare cells
-   ([disk_side_sim]): that is what the input word reads on the whiskering pattern from
-   height 2 on (Core/WhiskerReading.v). *)
+   have the same supports ([sim]), with ends of the same supports, have the same side
+   condition ([gray_side_sim]); such types give coherences of the same support
+   ([coh_top_sim]). So the disk with a type like that of its top cell passes as the
+   disk with the bare cells ([disk_side_sim], used by Core/WhiskerReading.v). A unary
+   coherence of the top cell of a disk has the support of its argument there
+   ([unary_image]): the tool for showing, for every height, that the type the input
+   word reads on the whiskering pattern is like that; not yet used. *)
 From Stdlib Require Import Arith.PeanoNat Bool.Bool Lists.List Lia.
 From CaTTExp Require Import Syntax GraySupport DesArity DesUnits.
 Import ListNotations.

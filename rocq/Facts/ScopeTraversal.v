@@ -137,6 +137,14 @@ Lemma rename_tm_scope t n m f :
   (forall i, i < n -> f i < m) -> scoped_tm n t -> scoped_tm m (ren f t).
 Proof. exact (proj1 (proj2 (renaming_scope false)) t n m f). Qed.
 
+Lemma rename_entry_scope e n m f :
+  (forall i, i < n -> f i < m) -> scoped_entry n e ->
+  scoped_entry m (tr_entry (nat -> nat) (fun f i => var (f i)) up_ren f e).
+Proof.
+  destruct (renaming_scope false) as (_ & _ & _ & _ & entry_scope & _).
+  exact (entry_scope e n m f).
+Qed.
+
 Lemma wk_ty_scope_iff A n d : scoped_ty (d + n) (wk_ty d A) <-> scoped_ty n A.
 Proof.
   split.

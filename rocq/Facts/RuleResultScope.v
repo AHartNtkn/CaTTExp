@@ -1,6 +1,6 @@
 (* Scope of several computed result types, independent of signature recovery. *)
 From CaTTExp.Kernel Require Import Rules Scope.
-From CaTTExp.Facts Require Import RuleWidths ScopePremises ScopeTraversal SubstitutionJudgment.
+From CaTTExp.Facts Require Import NamedScope RuleWidths ScopePremises ScopeTraversal SubstitutionJudgment.
 Import ListNotations.
 
 Definition term_row_result_scope Σ Γ t :=
@@ -97,4 +97,48 @@ Proof.
     apply (arguments_length Σ Γ e).
     exact (Forall_inv (Forall_inv_tail (Forall_inv_tail (Forall_inv_tail tail)))). }
   now rewrite width.
+Qed.
+
+Local Lemma scoped_inverse_hom n g A :
+  scoped_ty n A -> scoped_hom n (inverse_hom g A).
+Proof.
+  intro scoped. pose proof (view_scope n A scoped) as shape.
+  unfold inverse_hom. destruct (faces (view A));
+    [now apply scoped_view_unchanged_gap|exact shape].
+Qed.
+
+Lemma inverse_result_scope Σ Γ b g B x y t s s' l r :
+  term_row_result_scope Σ Γ (inv b g B x y t s s' l r).
+Proof.
+  unfold term_row_result_scope. intros A ps row _ _ raw.
+  assert (arg : scoped_tm (length Γ) (inv false g B x y t s s' l r)) by exact raw.
+  destruct raw as (base & left & right & term & _).
+  destruct B, b; cbn [rule_tm] in row; injection row as _ <-;
+    try solve [exact (conj base (conj left right))].
+  { apply eqT_scope.
+    - exact (conj (conj left I) right).
+    - change (scoped_tm (length Γ) (arrow_of (view star) x y (inv false g star x y t s s' l r))).
+      apply arrow_of_scope; [now apply view_scope|exact left|exact right|exact arg].
+    - exact term. }
+  all: split; [exact (conj base (conj left right))|]; split; [|exact term].
+  all: apply arrow_of_scope; [now apply scoped_inverse_hom|exact left|exact right|exact arg].
+Qed.
+
+Lemma contraction_beta_result_scope Σ Γ E C p :
+  (forall K, contracts_to Γ E = Some K ->
+    Forall (derivable Σ) (premises K) -> Forall full_premise_scope (premises K) ->
+    scoped_tel (length Γ) E -> scoped_args (length Γ) (point_ K)) ->
+  term_row_result_scope Σ Γ (conb E C p).
+Proof.
+  intros point A ps row derived scoped [display [motive body]].
+  cbn [rule_tm] in row. destruct (contracts_to Γ E) as [K|] eqn:contracted; [|discriminate].
+  injection row as <- <-.
+  apply Forall_app in derived as [premises_derived _].
+  apply Forall_app in scoped as [premises_scoped _].
+  pose proof (point K eq_refl premises_derived premises_scoped display) as args.
+  apply eqT_scope.
+  - apply (Logic.proj2 (partial_substitution_ty_scope _ _ _ args)).
+    now rewrite (contraction_point_length Γ E K contracted).
+  - exact (conj display (conj motive (conj body args))).
+  - exact body.
 Qed.

@@ -95,3 +95,201 @@ Proof.
         [lia|exact annotation].
     + apply scoped_all_iff_Forall, Forall_rev, scoped_all_iff_Forall. exact args.
 Qed.
+
+Lemma levels_scope_app n D E :
+  levels_scope n D -> levels_scope (n + length D) E -> levels_scope n (D ++ E).
+Proof.
+  intros left right i A declared.
+  destruct (Nat.lt_ge_cases i (length D)) as [before|after].
+  - rewrite nth_error_app1 in declared by exact before. exact (left i A declared).
+  - rewrite nth_error_app2 in declared by exact after.
+    replace (n + i) with (n + length D + (i - length D)) by lia.
+    exact (right _ A declared).
+Qed.
+
+Lemma scoped_variable_list n first count :
+  first + count <= n -> scoped_args n (vs first count).
+Proof.
+  intros width. unfold vs, scoped_args.
+  apply scoped_all_iff_Forall, Forall_forall.
+  intros t present. apply in_map_iff in present as (i & <- & inside).
+  apply in_seq in inside. cbn [scoped_tm]. lia.
+Qed.
+
+Local Definition object_count H :=
+  match base_of H with Some (Xs, _) => S (length Xs) | None => 0 end.
+
+Local Lemma scoped_generic_base n H :
+  object_count H <= n -> scoped_ty n (base_ty (base_of (generic 0 H))).
+Proof.
+  destruct H as [[[Xs Z]|] gap faces]; [|intros _; exact I].
+  cbn [object_count generic base_of base_ty inputs scoped_ty scoped_tm].
+  intro width. split; [apply scoped_variable_list|]; lia.
+Qed.
+
+Local Lemma numbered_prefix_bound {A} j first count (entries : list A) i v :
+  In (i,v) (firstn j (combine (seq first count) entries)) -> i < first + j.
+Proof.
+  revert first count entries. induction j as [|j IH]; intros first [|count] [|x xs];
+    cbn [firstn seq combine In]; try contradiction.
+  intros [same|inside].
+  - injection same as -> _. lia.
+  - specialize (IH (S first) count xs inside). lia.
+Qed.
+
+Local Lemma generic_prefix_scope H j :
+  scoped_hom (object_count H + 2*j) (upto j (generic 0 H)).
+Proof.
+  split.
+  - apply scoped_generic_base. lia.
+  - cbn [upto generic faces]. rewrite firstn_map, scoped_all_map.
+    apply scoped_all_iff_Forall, Forall_forall.
+    intros [i [[k t] u]] occurs.
+    apply numbered_prefix_bound in occurs.
+    cbn [fst snd scoped_tm].
+    unfold object_count, inputs. destruct (base_of H) as [[Xs Z]|]; lia.
+Qed.
+
+Lemma generic_hom_scope H : scoped_hom (shape_size H) (generic 0 H).
+Proof.
+  pose proof (generic_prefix_scope H (dim H)) as scoped.
+  assert (same : upto (dim H) (generic 0 H) = generic 0 H).
+  { unfold upto. destruct (generic 0 H) as [b g fs] eqn:shape.
+    cbn [base_of gap_of faces]. f_equal. apply firstn_all2.
+    change (length (faces (Hom b g fs)) <= dim H). rewrite <- shape.
+    unfold generic. cbn [faces]. rewrite length_map, length_combine, length_seq. unfold dim. lia. }
+  now rewrite same in scoped.
+Qed.
+
+Local Lemma scoped_pair_levels n A :
+  scoped_ty n A -> levels_scope n [A; A].
+Proof.
+  intros scoped [|[|i]] B found.
+  - injection found as <-. now rewrite Nat.add_0_r.
+  - injection found as <-. eapply scoped_ty_weaken_depth; [|exact scoped]. lia.
+  - destruct i; discriminate.
+Qed.
+
+Local Lemma generic_faces_levels H start count :
+  levels_scope (object_count H + 2*start)
+    (flat_map (fun i => [ty_of (upto i (generic 0 H)); ty_of (upto i (generic 0 H))])
+      (seq start count)).
+Proof.
+  revert start. induction count as [|count IH]; intros start; [now intros [|i]|].
+  cbn [seq flat_map]. apply levels_scope_app.
+  - apply scoped_pair_levels, ty_of_scope, generic_prefix_scope.
+  - cbn [length]. replace (object_count H + 2*start + 2) with (object_count H + 2*S start) by lia.
+    apply IH.
+Qed.
+
+Lemma repeat_star_levels n count : levels_scope n (repeat star count).
+Proof.
+  intros i A declared. assert (In A (repeat star count)) by now apply nth_error_In in declared.
+  now apply repeat_spec in H as ->.
+Qed.
+
+Lemma generic_ctx_levels H : levels_scope 0 (generic_ctx 0 H).
+Proof.
+  assert (decomposition :
+    generic_ctx 0 H = repeat star (object_count H) ++ generic_faces 0 H).
+  { unfold generic_ctx, object_count. now destruct (base_of H) as [[Xs Z]|]. }
+  rewrite decomposition. apply levels_scope_app; [apply repeat_star_levels|].
+  unfold generic_faces. rewrite repeat_length.
+  replace (0 + object_count H) with (object_count H + 2*0) by lia.
+  apply generic_faces_levels.
+Qed.
+
+Local Lemma pair_levels_length {A B} (f : A -> B) xs :
+  length (flat_map (fun i => [f i; f i]) xs) = 2 * length xs.
+Proof. induction xs; cbn [flat_map app length]; [reflexivity|lia]. Qed.
+
+Lemma generic_ctx_length H : length (generic_ctx 0 H) = shape_size H.
+Proof.
+  unfold generic_ctx, generic_faces, shape_size.
+  destruct (base_of H) as [[Xs Z]|] eqn:base.
+  - rewrite length_app, repeat_length, pair_levels_length, length_seq.
+    reflexivity.
+  - cbn [app Nat.add]. now rewrite pair_levels_length, length_seq.
+Qed.
+
+Local Lemma scoped_face_arguments n (faces : list (kind * tm * tm)) :
+  scoped_all (fun '(_,t,u) => scoped_tm n t /\ scoped_tm n u) faces ->
+  scoped_args n (flat_map (fun '(_,t,u) => [t;u]) faces).
+Proof.
+  induction faces as [|[[k t] u] faces IH]; [exact (fun _ => I)|].
+  intros [[left right] tail]. exact (conj left (conj right (IH tail))).
+Qed.
+
+Lemma scoped_shape_arguments n H :
+  scoped_hom n H -> scoped_args n (shape_args H).
+Proof.
+  intros [base boundary]. unfold shape_args, face_args.
+  destruct (base_of H); [destruct p as [Xs Z]|now apply scoped_face_arguments].
+  apply scoped_all_app. split; [|now apply scoped_face_arguments].
+  cbn [base_ty scoped_ty] in base. destruct base as [inputs output].
+  apply scoped_all_app. now split.
+Qed.
+
+Lemma scoped_hom_weaken_depth n m H :
+  n <= m -> scoped_hom n H -> scoped_hom m H.
+Proof.
+  intros smaller scoped. apply ty_of_scope.
+  apply (scoped_ty_weaken_depth n m); [exact smaller|now apply ty_of_scope].
+Qed.
+
+Local Lemma scoped_arrow_type n H x y :
+  scoped_hom n H -> scoped_tm n x -> scoped_tm n y -> scoped_ty n (arrow_ty H x y).
+Proof.
+  intros hom left right. unfold arrow_ty. destruct (base_of H), (faces H);
+    try solve [unfold to_; cbn [scoped_ty]; split; [now apply ty_of_scope|now split]].
+  cbn [scoped_ty scoped_all]. tauto.
+Qed.
+
+Local Lemma arrow_extension_levels H :
+  let G := generic 0 H in
+  let d := shape_size H in
+  levels_scope d [ty_of G; ty_of G; eq_ G (var d) (var (S d))].
+Proof.
+  cbn zeta. intros [|[|[|i]]] A declared.
+  - injection declared as <-. rewrite Nat.add_0_r. apply ty_of_scope, generic_hom_scope.
+  - injection declared as <-.
+    apply ty_of_scope, (scoped_hom_weaken_depth (shape_size H)); [lia|apply generic_hom_scope].
+  - injection declared as <-. unfold eq_. cbn [scoped_ty scoped_tm].
+    split; [|lia].
+    apply ty_of_scope, (scoped_hom_weaken_depth (shape_size H)); [lia|apply generic_hom_scope].
+  - destruct i; discriminate.
+Qed.
+
+Lemma arrow_in_scope n g H x y c :
+  scoped_hom n H -> scoped_tm n x -> scoped_tm n y -> scoped_tm n c ->
+  scoped_tm n (arrow_in g H x y c).
+Proof.
+  intros typed left right proof. unfold arrow_in. apply gencoh_scope.
+  - apply levels_scope_app; [apply generic_ctx_levels|].
+    rewrite generic_ctx_length. apply arrow_extension_levels.
+  - rewrite length_app, generic_ctx_length. cbn [length].
+    apply scoped_arrow_type; [|cbn [scoped_tm]; lia|cbn [scoped_tm]; lia].
+    apply scoped_view_unchanged_gap, (scoped_hom_weaken_depth (shape_size H));
+      [lia|apply generic_hom_scope].
+  - apply scoped_all_app. split; [now apply scoped_shape_arguments|].
+    cbn [scoped_all]. tauto.
+Qed.
+
+Lemma arrow_of_scope n H x y c :
+  scoped_hom n H -> scoped_tm n x -> scoped_tm n y -> scoped_tm n c ->
+  scoped_tm n (arrow_of H x y c).
+Proof. apply arrow_in_scope. Qed.
+
+Lemma refl_scope n H x :
+  scoped_hom n H -> scoped_tm n x -> scoped_tm n (refl H x).
+Proof.
+  intros typed term_scope. unfold refl, over_generic. apply gencoh_scope.
+  - apply levels_scope_app; [apply generic_ctx_levels|].
+    rewrite generic_ctx_length, Nat.add_0_l.
+    intros [|i] A declared; [|destruct i; discriminate].
+    injection declared as <-. rewrite Nat.add_0_r. apply ty_of_scope, generic_hom_scope.
+  - unfold eq_. rewrite length_app, generic_ctx_length. cbn [length scoped_ty scoped_tm].
+    split; [|lia]. apply ty_of_scope, (scoped_hom_weaken_depth (shape_size H));
+      [lia|apply generic_hom_scope].
+  - apply scoped_all_app. split; [now apply scoped_shape_arguments|now split].
+Qed.

@@ -145,6 +145,17 @@ For X := ⊤ ⊔ ⊤ and X′ := ⊤ this is ⊤ ≡ Core(⊤ ⊔ ⊤) on total 
 
 **E as a source.** The total object of El is ⊤ ↓ X, which the clause X.N allows. A morphism acts on it by the cell El ≡ h ; El′. So writing E for it adds nothing. As a target it would be a leg into X and a cell of ⋆, which is an entry that ends in a base, and so it is refused.
 
+### 4b. Every cell between families lies over the source
+
+*2026-12-28, ledger S158, from `reviews/sheet-hypotheses-audit-2026-12-28.md`.* The same kind of omission as in §4a occurred one step earlier. The text said that a map F → G of families over S⃗ is a map over S⃗. It did not say it for a cell ≡ between two such maps. With the loop at every point of the circle as a value this gives 1 ≡ 0 in ℤ (A-1 there). Both omissions are repaired by one principle:
+
+> *A family over S⃗ is an object over S⃗. Whatever is built from families over S⃗ is built in the objects over S⃗: maps, cells of every dimension, products, and signatures.*
+
+In §4a S⃗ is Core(Z). The proofs read everything in this way.
+
+- *The variance* (A-2). At ⋆⁻ a cell F → G is a map from the total object of G to that of F. So the total object of El is ⊤ ↓ X at ⋆⁺ and X ↓ ⊤ at ⋆⁻. §3 above is written for ⋆⁺.
+- *The gaps* (A-3). A cell in another gap than that of the side is written as an operation with the further input ⟦D¹⟧ in that gap, over a family over the larger source.
+
 ## 5. (nat)
 
 The sheet asks that the target of C is a covariant expression. Now: *a covariant expression, or a base.* For an object over Γ this is the present text. For ⋆ the ends of C are terms of ⋆, so C is a cell between two of them, and the restriction "of type ≡" has to stay: w[σ] → w[τ] with other ends would carry a map h covariantly into a contravariant place of w. So the clause reads "or it is ≡ between terms of ⋆". This is not shorter than the accepted text. It only stands in one sentence with the condition on objects.

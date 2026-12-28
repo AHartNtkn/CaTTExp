@@ -595,6 +595,19 @@ impl Checker {
         }
         let _ = kgi;
         if std::env::var("KBCA_DBG").is_ok() {
+            for (nm, off) in [("ks", 9usize), ("kt", 12usize)] {
+                eprintln!("{}N tree = {}", nm, self.abc_tree(ca[nn + off], 0));
+                for (q, st) in [s1, s2, sqe, sqe2, s12i, cyi].iter().enumerate() {
+                    let k = kf_of(self, *st, off)?;
+                    let (_, l, r) = self.eq_ends(k)?;
+                    eprintln!("  step {} {} tree = {}   [{} ≡ {}]", q + 1, nm, self.abc_tree(k, 0), self.pp(l).len(), self.pp(r).len());
+                }
+                let Tm::Coh(_, ra) = self.st.tmd(rp[7]).clone() else { return Err("x".into()) };
+                eprintln!("  r′ {} tree = {}", nm, self.abc_tree(ra[ra.len() - 14 + off], 0));
+            }
+            for (nm, off) in [("s", 8usize), ("s2", 9usize), ("t", 11), ("t2", 12)] { eprintln!("  {} = {}", nm, self.abc_tree(ca[nn + off - 1], 0)); let x = ca[nn + off - 1]; let mut fs = vec![]; self.abc_cfactors(x, &mut fs); eprintln!("     comp factors: {}", fs.join(" ; ")); }
+        }
+        if std::env::var("KBCA_DBG").is_ok() {
             let k3 = kf_of(self, sqe, 6)?;
             let Tm::Coh(_, a) = self.st.tmd(k3).clone() else { return Err("x".into()) };
             let x3 = a[a.len() - 2];
@@ -1866,5 +1879,22 @@ impl Checker {
         let mut args = ws.to_vec();
         args.extend([ins[n], t, um, ll, l, a, p, bb, th, z, ah, el, pp, beta, c, kap, s, uu, ej, lk, ap, unit, betap, tk, ev, he]);
         self.coh_at(h, args)
+    }
+}
+
+impl Checker {
+    /// debug: the comp-factors of a cell, by head
+    pub(crate) fn abc_cfactors(&mut self, x: TmId, out: &mut Vec<String>) {
+        let s = self.pp(x);
+        let hd: String = s.chars().take_while(|c| *c != '[' && *c != '(').collect();
+        if hd == "comp" {
+            if let Tm::Coh(_, a) = self.st.tmd(x).clone() {
+                let (f, g) = (a[a.len() - 2], a[a.len() - 1]);
+                self.abc_cfactors(f, out);
+                self.abc_cfactors(g, out);
+                return;
+            }
+        }
+        out.push(if hd == "lift0" || hd == "mv" || hd == "mv2" { format!("{}<{}>", hd, s.len()) } else { s.chars().take(60).collect() });
     }
 }

@@ -23,6 +23,8 @@ Facts/CounitUnique.v
 Facts/SplitFirstSets.v
 FreeStructure/CheckWith.v
 FreeStructure/DerivedWithBase.v
+FreeStructure/DirectedComplex.v
+FreeStructure/Nu.v
 FreeStructure/Duality.v
 FreeStructure/GrayDual.v
 FreeStructure/GraySupport.v

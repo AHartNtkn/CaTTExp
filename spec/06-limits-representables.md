@@ -105,15 +105,15 @@ A *full sub-object* of L is the full subcategory on some of its objects. It has 
 
 **The full image** Img(g) of g : G → L is the first object X over L with a map j : G → X over g, such that X → L is fully faithful. "Fully faithful" is stated by two entries (sheet §8), for p : X → L:
 - d gives, for a and b in X and an arrow g : p a → p b, an arrow a → b *over* g;
-- e says that an arrow r : a → b of X is joined to the arrow that d gives over p r, by a cell *over* the identity of p r.
+- e says that every arrow r : a → b with a cell κ : g ≡ p r is joined to the arrow that d gives over g, by a cell *over* κ.
 
-In words: *every arrow of L between two images has a chosen arrow over it, and every arrow of X is the chosen one over its image.* Together they say that the map
+In words: *every arrow g of L between two images has a chosen arrow over it, and every arrow over g is the chosen one.* Together they say that the map
 ```
 c : [⟦D¹⟧, X]  →  (X × X) ×_{L×L} [⟦D¹⟧, L]
 ```
 is invertible. It sends an arrow of X to its ends and its image in L. An object X with these entries is called **full over L**.
 
-*Why e lies over the identity.* The map d with two unrelated equations is not a property of X (chapter 3, §3.3), and the first structure would get an extra cell. That e lies over the identity relates the two equations, and then the data are a property (`notes/structures-over-a-base.md` §2).
+*Why e lies over κ.* The map d with two unrelated equations is not a property of X (chapter 3, §3.3), and the first structure would get an extra cell. That e lies over κ says that the arrows over g, as arrows with a cell κ, are one point up to ≡. That is a property (`notes/structures-over-a-base.md` §2).
 
 By the rule for first structures, maps from Img(g) into a fully faithful X → L are the same as maps from G to X over L. But the rule does not say what the objects of Img(g) are. That is an assumption:
 

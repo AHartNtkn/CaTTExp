@@ -2,6 +2,8 @@
 
 *2026-12-27, ledger S143. By "Check the researchers' universe formalization". The branches are `rocq/directed-universes` (head 9bf7111f, 88 commits) and `rocq/context-extensions` (head 3bae559f, 24 commits). The notes behind them are read in [directed-universe-answers-reading-2026-12-27.md](directed-universe-answers-reading-2026-12-27.md).*
 
+**The branches were deleted on 2026-12-28**, with Anthony's agreement. Their last commits were `9bf7111ff6f79027d7a382e2f10072439a547697` (`rocq/directed-universes`) and `8a2d15c23813a20587010659e0e3d18b4a927861` (`rocq/context-extensions`). The second has four commits after the head audited here. By their text and file headers they are more of the same: whole families, constant positions and iterated paths in their own checker, with typing results only. They change nothing below. No open pull request or other branch contained either one. File names below refer to these commits. A git bundle of both is in the project files, `archive/researchers-rocq-branches.bundle`.
+
 **Neither branch is merged, and none of their rules or signature forms is adopted.** This note says what they prove, so that nobody has to read them again to find out.
 
 ## 0. Verdict
@@ -83,6 +85,6 @@ Nothing from this table is merged. A lemma goes to main when a result we want us
 
 | Item | Owner |
 |---|---|
-| The reusable proofs of §6: which wanted results use them, then port those with an independent review | "Check the researchers' universe formalization" |
+| The reusable proofs of §6 | Closed 2026-12-28: no wanted result uses one now. If one does later, the proofs are at the commits above |
 | Sources with carriers in map parameters, and Im | S138, "Move the formalization to Rocq" |
 | Whether a universe rule should exist, and which | S139, "Design a universe of ω-categories" |

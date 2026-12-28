@@ -255,10 +255,10 @@ Theorem dual_coh_case G0 B s t : ok_ctx K T G0 -> ok_ty K T G0 B -> ok_tm K T G0
   Generic.coh_case rule_ same view_ G0 B s t = true -> Generic.coh_case rule_ same view_ (D_ctx G0) (D_ty B) (D_tm t) (D_tm s) = true.
 Proof.
   intros w dB ds dt h. unfold Generic.coh_case in *. destruct B as [|C x y [|g]|C x y]; try discriminate h; destruct C; try discriminate h.
-  destruct (Generic.value rule_ same view_ 50 G0 s) as [v|] eqn:ev; [|discriminate h]. destruct (Generic.value rule_ same view_ 50 G0 t) as [u|] eqn:eu; [|discriminate h].
+  destruct (Generic.vvalue rule_ same view_ G0 s) as [v|] eqn:ev; [|discriminate h]. destruct (Generic.vvalue rule_ same view_ G0 t) as [u|] eqn:eu; [|discriminate h].
   rewrite !andb_true_iff in h. destruct h as [[[tr eq] nodes] objs]. pose proof (tr_eqb_sound _ _ eq) as <-.
   rewrite (dual_fixed G0 w (trees_entries G0 tr)). change (D_ty (arr star x y)) with (arr star (D_tm x) (D_tm y)).
-  rewrite (value_dual 50 G0 t _ v dt eu), (value_dual 50 G0 s _ v ds ev). rewrite tr, eq, nodes. cbn [andb].
+  rewrite (Generic.vvalue_of _ _ _ _ _ _ _ (value_dual _ G0 t _ v dt eu)), (Generic.vvalue_of _ _ _ _ _ _ _ (value_dual _ G0 s _ v ds ev)). rewrite tr, eq, nodes. cbn [andb].
   destruct (Generic.node_io view_ (arr star x y)) as [io|] eqn:en.
   - change (arr star (D_tm x) (D_tm y)) with (D_ty (arr star x y)). now rewrite (dual_node G0 _ io dB en), en.
   - rewrite forallb_forall in objs |- *. intros z i. specialize (objs z i). apply orb_true_iff in objs as [o|o]; [now rewrite o|discriminate].
@@ -511,9 +511,9 @@ Proof.
   rewrite !(total_same (D_ctx G0) G0 _ (nodes_dual G0 w kinds) (objs_dual G0)), tl_rev, removelast_rev.
   rewrite (total_mem G0 (rev (removelast p)) (removelast p) (fun x => mem_rev x _)), (total_mem G0 (rev (tl p)) (tl p) (fun x => mem_rev x _)).
   destruct (Generic.total view_ G0 (tl p)) as [[[ts ls] r]|]; [|discriminate rest]. destruct (Generic.total view_ G0 (removelast p)) as [[[tg ls'] r']|]; [|discriminate rest].
-  destruct (Generic.value rule_ same view_ 50 G0 s) as [v|] eqn:ev; [|discriminate rest]. destruct (Generic.value rule_ same view_ 50 G0 t) as [u|] eqn:eu; [|discriminate rest].
+  destruct (Generic.vvalue rule_ same view_ G0 s) as [v|] eqn:ev; [|discriminate rest]. destruct (Generic.vvalue rule_ same view_ G0 t) as [u|] eqn:eu; [|discriminate rest].
   assert (back_ : forall n, node_at G0 n = node_at (D_ctx G0) n) by (intros n; symmetry; exact (node_at_dual G0 w kinds n)).
-  rewrite (value_ctx 50 G0 (D_ctx G0) _ u back_ (value_dual 50 G0 t B u dt eu)), (value_ctx 50 G0 (D_ctx G0) _ v back_ (value_dual 50 G0 s B v ds ev)).
+  rewrite (Generic.vvalue_of _ _ _ _ _ _ _ (value_ctx _ G0 (D_ctx G0) _ u back_ (value_dual _ G0 t B u dt eu))), (Generic.vvalue_of _ _ _ _ _ _ _ (value_ctx _ G0 (D_ctx G0) _ v back_ (value_dual _ G0 s B v ds ev))).
   rewrite !andb_true_iff in rest |- *. tauto.
 Qed.
 (* tree_side also asks that the cells stand in the gap g of the type ([cell_gap], S127);

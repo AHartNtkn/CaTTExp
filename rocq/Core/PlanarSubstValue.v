@@ -4,7 +4,7 @@
    f ∘ (g, 1) ≡ f ∘ (g, g) (and the same with →), which fails in Set. It now puts g
    into the a-th leaf only. *)
 From Stdlib Require Import Bool.Bool Lists.List.
-From CaTTExp Require Import Core.Syntax Core.Typing Core.Cells Core.Contract Core.Multimap Core.Structures Core.MultimapStructures Core.Kernel.
+From CaTTExp Require Import Core.Syntax Core.Typing Core.Cells Core.Contract Core.Multimap Core.StructureNames Core.Structures Core.MultimapStructures Core.Kernel.
 Import ListNotations.
 
 Local Abbreviation K := mhead.
@@ -37,3 +37,12 @@ Proof. vm_compute. split; reflexivity. Qed.
 Definition right_eqv := eqv XX g_both g_both_tree.
 Example right_accepted : checks U (c_ right_eqv) right_eqv = true.
 Proof. vm_compute. reflexivity. Qed.
+
+(* The reading takes as much fuel as the term is deep (Core/PlanarTree.v, [vvalue]); before
+   2026-12-27 it took 50, so a composite of 50 or more planar substitutions had no value and
+   a true coherence on it was refused. Here f with the identity put into each of 52 places
+   is f (Structures.v, [ucell] at 0), and at 49 places, which was accepted before too *)
+Definition many_ids n := let ps := repeat (p_sort 0) n in
+  checks (uctx m_rule m_mm ps 0) (ucell m_rule m_mm ps 0) (uty m_rule m_mm ps 0 (fun i => pid m_rule (var i))).
+Example deep_accepted : many_ids 49 = true /\ many_ids 52 = true.
+Proof. split; vm_compute; reflexivity. Qed.

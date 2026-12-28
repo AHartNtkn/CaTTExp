@@ -172,16 +172,27 @@ impl Checker {
     /// kernel verifies it in `contract_head`). Each ≡-entry in order; of
     /// the two ends, the later variable is removed. The entries left keep
     /// their order, or are put in dependency order when that breaks one.
+    ///
+    /// Three orders are tried: the greedy one, the reversed one, and the
+    /// sheet's (spec/kernel-summary.md §4: always a ≡-entry of the highest
+    /// dimension left). Every order that ends in a pasting context gives the
+    /// same Θ₀ up to renaming (contraction-without-display.md §§2, 3: which
+    /// end of a step survives depends on the order), so a success of any of
+    /// them is ⊢ct, and the last one accepts every context the sheet's
+    /// order contracts. The first two come first because producers
+    /// (cohinv's inverses) build their arguments against the variables that
+    /// the greedy order keeps; the kernel checks whichever display is used.
     pub fn plan_contraction(&mut self, h: HeadId) -> R<Disp> {
-        match self.plan_contraction_dir(h, false) {
+        match self.plan_contraction_dir(h, 0) {
             Ok(d) => Ok(d),
             // the greedy order can strand an entry (x ≡ y, x ≡ y, and a ≡
             // between them); the other order then contracts the top first
-            Err(e) => self.plan_contraction_dir(h, true).map_err(|_| e),
+            Err(e) => self.plan_contraction_dir(h, 1).or_else(|_| self.plan_contraction_dir(h, 2)).map_err(|_| e),
         }
     }
 
-    fn plan_contraction_dir(&mut self, h: HeadId, rev: bool) -> R<Disp> {
+    /// mode 0: greedy, 1: reversed, 2: the sheet's (highest dimension first)
+    fn plan_contraction_dir(&mut self, h: HeadId, mode: u8) -> R<Disp> {
         let hd = self.st.heads.get(h).clone();
         let es = self.st.ctxs.get(hd.ctx).clone();
         let gens = self.head_gens_pub(h);
@@ -192,9 +203,12 @@ impl Checker {
         let mut steps = vec![];
         loop {
             let mut step = None;
-            let js: Vec<usize> = if rev { (0..n).rev().collect() } else { (0..n).collect() };
+            // mode 2: only the ≡-entries of the highest dimension left
+            let top = (0..n).filter(|&j| alive[j] && matches!(self.st.tyd(es[j].ty), Ty::Eqv(..))).map(|j| self.st.ty_dim(es[j].ty)).max();
+            let Some(top) = top else { break };
+            let js: Vec<usize> = if mode == 1 { (0..n).rev().collect() } else { (0..n).collect() };
             for j in js {
-                if !alive[j] || !matches!(self.st.tyd(es[j].ty), Ty::Eqv(..)) {
+                if !alive[j] || !matches!(self.st.tyd(es[j].ty), Ty::Eqv(..)) || (mode == 2 && self.st.ty_dim(es[j].ty) != top) {
                     continue;
                 }
                 let mut best: Option<(usize, TmId)> = None;
@@ -461,13 +475,13 @@ impl Checker {
         if eqv {
             if let Ty::Arr(b, t0, u0) = self.st.tyd(h0.ty).clone() {
                 if b == self.st.star {
-                    let es0 = self.st.ctxs.get(h0.ctx).clone();
-                    if t0 == u0 && es0.len() == 1 {
+                    // (coh!): SC(t ≡ u) iff ⟦t⟧ = ⟦u⟧, at objects t = u
+                    if t0 == u0 {
                         let info = HeadInfo { coh_case: true };
                         self.heads.insert(h, info);
                         return Ok(info);
                     }
-                    return Err("after contraction the type is not x ≡ x over a point".into());
+                    return Err("after contraction the type is x ≡ y with x and y different objects".into());
                 }
             }
         }

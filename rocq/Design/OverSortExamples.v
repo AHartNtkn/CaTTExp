@@ -3,7 +3,7 @@
    Design/OverSortRows.v and Design/OverSortMoreRows.v. *)
 From Stdlib Require Import Arith.PeanoNat Bool.Bool Lists.List.
 From CaTTExp Require Core.Kernel.
-From CaTTExp Require Import Core.Syntax Core.Typing Core.Contract Core.Cells Core.Brep Core.StructureNames Core.Structures Core.Telescope Core.FibData Core.Desc Core.StructuresExamples Core.Equations Core.TopGroupoid Design.OverSort Design.Remembering.
+From CaTTExp Require Import Core.Syntax Core.Typing Core.Contract Core.Cells Core.Brep Core.StructureNames Core.Structures Core.Telescope Core.FibData Core.Desc Core.StructuresExamples Core.EquationCells Core.Equations Core.TopGroupoid Design.OverSort Design.Remembering.
 Import ListNotations.
 Local Notation v := (@var name).
 (* 1. Writing signatures *)
@@ -13,16 +13,20 @@ Definition op_ (E : Ctx name) x (S_ W pw : Tm name) := let j := len E in let e :
   let P := pull n_st e X p S_ (v j) in
   fold_left extend [arr star S_ X; arr star W e; eqv (arr star W X) (comp W e (v (1 + j)) X p) (comp W S_ pw X (v j)); inverse1 W P;
     inverse2 n_cell W P (pair_ n_st e X p S_ (v j) W (v (1 + j)) pw (v (2 + j))) (v (3 + j))] E.
-(* r : z → z (or z ≡ z) over the identity, for z : S → X. With around the cell over X goes once around r itself *)
+(* r : z → z (or z ≡ z) over the identity, for z : S → X. For z ≡ z the identity is given by the cell refl of objects. With around
+   the cell over X goes once around r itself *)
 Definition loop_ (d around : bool) (E : Ctx name) x (S_ z : Tm name) : Ctx name :=
   let j := len E in let e := v (S x) in let p := v (2 + x) in let X := v x in
   let P := pull n_st e X p S_ z in let up := p_up n_st e X p S_ z in let dn := p_down n_st e X p S_ z in
   let t := transport x d S_ z z (v j) in let w := comp P S_ dn X z in
-  let c1 := eqn P X (comp P e t X p) w (transport_over x d S_ z z (v j)) in
-  let c2 := turn n_cell (eqn P X (comp P e up X p) w (p_cell n_st e X p S_ z)) in
-  let c2 := if around then thn n_cell (pre_ n_cell (mp P S_ dn) (eqn S_ X z z (v j))) c2 else c2 in
-  fold_left extend [if d then arr (arr star S_ X) z z else eqv (arr star S_ X) z z; eqv (arr star P e) t up;
-    eqv (eqv (arr star P X) (comp P e t X p) (comp P e up X p)) (whisk_at n_cell false [false] [P; e; X; p] [(t, up)] (v (1 + j))) (pf (thn n_cell c1 c2))] E.
+  let one_ := eqn P P (arrow_of n_cell star P P (refl_ n_cell star P)) (unit_ star P)
+    (FibData.under n_cell [star] (hom (v 0) (v 0)) (arrow_of n_cell star (v 0) (v 0) (refl_ n_cell star (v 0))) (unit_ star (v 0)) [P]) in
+  let om := if d then up else tm (glue_map x S_ z z (refl_ n_cell star P)) in
+  let c := if d then eqn P X (comp P e up X p) w (p_cell n_st e X p S_ z)
+    else glue_over x S_ z z (refl_ n_cell star P) (pf (path n_cell (post_ n_cell one_ (mp P S_ dn)) [one_l n_cell (mp P S_ dn)])) in
+  let c := if around then thn n_cell c (pre_ n_cell (mp P S_ dn) (eqn S_ X z z (v j))) else c in
+  fold_left extend [if d then arr (arr star S_ X) z z else eqv (arr star S_ X) z z; eqv (arr star P e) t om;
+    eqv (eqv (arr star P X) (comp P e t X p) w) (transport_over x d S_ z z (v j)) (over_by x P t om (v (1 + j)) w (pf c))] E.
 (* the row k at i for the signature (or index) ix, with its head, is well typed at the row's own arity *)
 Definition row_premises k i q ix : list (premise name) := match star_rows (mk_st k true q i) ix with
   | Some r => [is_tm (arity r) (former (n_st (mk_st k true q i)) ix (ids (len (arity r)))) (result r)]
@@ -65,6 +69,32 @@ Proof. vm_cast_no_check (eq_refl true). Qed.
 (* o_r that goes around r itself: it would compare the ends of the transport after a turn along r, so a first
    structure would have a monodromy with two different values (found by the independent reading of this file) *)
 Example refused_around : refused 2 (loop_ false true E1 2 top0 (v 11)) = true. Proof. vm_cast_no_check (eq_refl true). Qed.
+(* r : z ≡ z, or r : z → z, over an arbitrary map f : N → N. z → z is accepted. For z ≡ z it is refused: the transport along r is
+   invertible, so a first structure would give an inverse of f (found when descent was written with these entries) *)
+Definition over_map (d : bool) : Ctx name :=
+  let E := op_ (over_star_ (ctx [star; arr star (v 0) (v 0)])) 2 top0 (v 0) (bang_ (v 0)) in
+  let P := pull n_st (v 3) (v 2) (v 4) top0 (v 11) in let dn := p_down n_st (v 3) (v 2) (v 4) top0 (v 11) in
+  let i_ := mp P (v 0) (arrow_of n_cell star P (v 0) (FibData.under n_cell [star; star; eqv star (v 0) (v 1)] star (v 1) (v 0) [v 0; P; v 14])) in
+  let f := cmp i_ (mp (v 0) (v 0) (v 1)) in let k := mp (v 0) (v 3) (v 12) in let p := mp (v 3) (v 2) (v 4) in
+  let b := mp (v 0) top0 (bang_ (v 0)) in let z := mp top0 (v 2) (v 11) in let w := tm (cmp (mp P top0 dn) z) in let om := tm (cmp f k) in
+  let be := path n_cell (assoc n_cell f k p) [pre_ n_cell f (eqn (v 0) (v 2) (tm (cmp k p)) (tm (cmp b z)) (v 13));
+     turn n_cell (assoc n_cell f b z); post_ n_cell (eqn P top0 (tm (cmp f b)) dn (top_cc P (tm (cmp f b)) dn)) z] in
+  let t := transport 2 d top0 (v 11) (v 11) (v 16) in
+  fold_left extend [(if d then arr (arr star top0 (v 2)) (v 11) (v 11) else eqv (arr star top0 (v 2)) (v 11) (v 11)); eqv (arr star P (v 3)) t om;
+    eqv (eqv (arr star P (v 2)) (comp P (v 3) t (v 2) (v 4)) w) (transport_over 2 d top0 (v 11) (v 11) (v 16)) (over_by 2 P t om (v 17) w (pf be))] E.
+Example refused_not_invertible : ok_ctx_ (over_map true) && star_signature 2 (over_map true) && refused 2 (over_map false) = true. Proof. vm_cast_no_check (eq_refl true). Qed.
+(* r : u ≡ u for u : N → ⊤ → X, over an equivalence u ; El ≡ u ; El of objects that need not be over N (16). u ; El is N × N, and for
+   the swap the transport at s would be the constant map s : N → N (found by the independent reading) *)
+Definition over_swap : Ctx name :=
+  let N := v 0 in let X := v 2 in let bN := mp N top0 (bang_ N) in let z := mp top0 X (v 11) in let u := tm (cmp bN z) in
+  let P := pull n_st (v 3) X (v 4) N u in let up := mp P (v 3) (p_up n_st (v 3) X (v 4) N u) in let dn := mp P N (p_down n_st (v 3) X (v 4) N u) in
+  let a := mp P P (arrow_of n_cell star P P (v 16)) in let om := tm (cmp a up) in let w := tm (cmp dn (mp N X u)) in let f := cmp dn bN in
+  let be := path n_cell (assoc n_cell a up (mp (v 3) X (v 4))) [pre_ n_cell a (eqn P X (tm (cmp up (mp (v 3) X (v 4)))) w (p_cell n_st (v 3) X (v 4) N u));
+    pre_ n_cell a (turn n_cell (assoc n_cell dn bN z)); turn n_cell (assoc n_cell a f z); post_ n_cell (eqn P top0 (tm (cmp a f)) (tm f) (top_cc P (tm (cmp a f)) (tm f))) z; assoc n_cell dn bN z] in
+  let t := transport 2 false N u u (v 17) in
+  fold_left extend [eqv star P P; eqv (arr star N X) u u; eqv (arr star P (v 3)) t om; eqv (eqv (arr star P X) (comp P (v 3) t X (v 4)) w) (transport_over 2 false N u u (v 17)) (over_by 2 P t om (v 18) w (pf be))] E1.
+Example refused_not_over : cell_over 2 over_swap 17 = false. Proof. vm_cast_no_check (eq_refl false). Qed.
+Example over_swap_context : ok_ctx_ over_swap = true. Proof. vm_cast_no_check (eq_refl true). Qed.
 (* a point of the total object of El *)
 Example refused_total : refused 2 (extend (over_star_ G1) (arr star top0 (v 3))) = true. Proof. vm_cast_no_check (eq_refl true). Qed.
 (* a map out of X into an object over Γ *)

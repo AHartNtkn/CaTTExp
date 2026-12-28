@@ -42,6 +42,6 @@ fail coh inner (x y z W : *) (h : (y, z |> W)) (f f' : x -> y) (a : f -> f')
   : mcomp(h; f, id(z)) -> mcomp(h; f', id(z))
 -- two parallel directed cells
 fail coh par (A B C : *) (f f' : (A, B |> C)) (a a' : f -> f') : a -> a'
--- an unused cell
-fail coh unusedc (D A B C E : *) (h h' : (D, C |> E)) (b : h -> h') (f f' : (A, B |> C)) (a : f -> f')
+-- an unused cell: (coh!) accepts it, the one cell is the whisker of a
+coh unusedc (D A B C E : *) (h h' : (D, C |> E)) (b : h -> h') (f f' : (A, B |> C)) (a : f -> f')
   : mcomp(h; id(D), f) -> mcomp(h; id(D), f')

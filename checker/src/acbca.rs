@@ -1456,7 +1456,23 @@ impl Checker {
                                                     let lkx = ga[ng + 19];
                                                     let th = ga[ng + 8];
                                                     match self.rt_kmx(qq, cxm, lkx, th) {
-                                                        Ok(k) => { let (_, l, r) = self.eq_ends(k)?; let (_, kl, kr) = self.eq_ends(kmid_out)?; eprintln!("KA: KM″ ok; same type as KM: {} {}", l == kl, r == kr); }
+                                                        Ok(k) => {
+                                                            let (_, l, r) = self.eq_ends(k)?; let (_, kl, kr) = self.eq_ends(kmid_out)?; eprintln!("KA: KM″ ok; same type as KM: {} {}", l == kl, r == kr);
+                                                            let Tm::Coh(_, fa) = self.st.tmd(kfb).clone() else { return Err("x".into()) };
+                                                            let kfp = self.rt_kfp(pp, cym, *fa.last().unwrap())?;
+                                                            let mut sg1 = vec![w]; sg1.extend_from_slice(c);
+                                                            let bbl = self.ac_beta_arrow(b, &sg1, g)?;
+                                                            let xca = self.rt_xc(an)?;
+                                                            match self.rt_ka_target(kfp, k, bbl, th) {
+                                                                Ok(ra) => {
+                                                                    let (_, a1, a2) = self.eq_ends(xca)?; let (_, b1, b2) = self.eq_ends(ra)?;
+                                                                    eprintln!("KA: R_α ok; parallel to XC(A): {} {}", a1 == b1, a2 == b2);
+                                                                    if a1 != b1 { eprintln!("   XC(A) lhs {}\n   R_α lhs {}", self.pp(a1).chars().take(600).collect::<String>(), self.pp(b1).chars().take(600).collect::<String>()); }
+                                                                    if a2 != b2 { eprintln!("   XC(A) rhs {}\n   R_α rhs {}", self.pp(a2).chars().take(600).collect::<String>(), self.pp(b2).chars().take(600).collect::<String>()); }
+                                                                }
+                                                                Err(e) => eprintln!("KA: R_α failed: {}", e.chars().take(1500).collect::<String>()),
+                                                            }
+                                                        }
                                                         Err(e) => eprintln!("KA: KM″ failed: {}", e.chars().take(1500).collect::<String>()),
                                                     }
                                                     match self.rt_kmp(qq, cxm, lkx, th) {

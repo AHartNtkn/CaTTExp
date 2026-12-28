@@ -781,7 +781,7 @@ impl Checker {
     }
 
     /// AC : |G⁻¹| ≡ |G′⁻¹| from Q : G ≡ G′ (moves)
-    fn rt_ac(&mut self, q: TmId) -> R<TmId> {
+    pub(crate) fn rt_ac(&mut self, q: TmId) -> R<TmId> {
         let (_, g, _) = self.eq_ends(q)?;
         let n = self.rt_n_of_move(g)?;
         let hd = self.rt_head(&format!("rt_ac{}", n), &mut |ck, gn| {
@@ -1843,5 +1843,66 @@ impl Checker {
         let mut atoms: Vec<(&str, TmId)> = wins.iter().enumerate().map(|(i, w)| (wn[i].as_str(), *w)).collect();
         atoms.extend([("L", ll), ("S", ss), ("!k0", k0), ("U", uu), ("B", tb), ("!G", g), ("!CX", cx_), ("!KL", kl), ("!K0", k0t), ("!XREL", xrel), ("!kmA", kma), ("!km0", km0), ("!QA", qa), ("!CXM", cxm)]);
         self.rt_gen_k(Some("rt_kmx"), kma, kl, &atoms)
+    }
+
+    /// Kα's right side R_α : W ; |km_A⁻¹| ≡ |kf_A⁻¹| ; c_g, βB at the lifts moved
+    /// by KF′ (kf_A ≡ e_y⁻¹) and KM″ (km_A ≡ KL): (W ◃ AC(KM″)) ; (W ◃ ABSK) ;
+    /// RA ; βB ; ((AC(KF′) ; ESS)⁻¹ ▹ c_g), RA : W ; (as ; X) ≡ comp3(W, as, X)
+    pub(crate) fn rt_ka_target(&mut self, kfp: TmId, kmx: TmId, bb: TmId, th: TmId) -> R<TmId> {
+        let (_, bl, br) = self.eq_ends(bb)?;
+        let Tm::Coh(_, la) = self.st.tmd(bl).clone() else { return Err("Kα: βB lhs".into()) };
+        let (wl, asl, xl) = (la[la.len() - 5], la[la.len() - 3], la[la.len() - 1]);
+        let Tm::Coh(_, ra) = self.st.tmd(br).clone() else { return Err("Kα: βB rhs".into()) };
+        let cg = ra[ra.len() - 1];
+        let (_, _, kl) = self.eq_ends(kmx)?;
+        let (_, kla, _) = { let k = kl; let (t, a, b2) = self.eq_ends(k)?; let _ = t; (0, a, b2) };
+        let _ = kla;
+        // ABSK needs e_x: KL = (e_x ▹ θ)⁻¹ ; as
+        let (wxs, _) = self.etr_parts(kl)?;
+        let wx = self.esym_arg_pub(wxs)?;
+        let Tm::Coh(_, wxa) = self.st.tmd(wx).clone() else { return Err("Kα: e_x ▹ θ".into()) };
+        let ex = wxa[wxa.len() - 3];
+        let absk = self.abc_absk(ex, th)?;
+        let s1 = { let q = self.rt_ac(kmx)?; self.evcr_at(wl, q)? };
+        let s2 = self.evcr_at(wl, absk)?;
+        let (_, _, s2r) = self.eq_ends(s2)?;
+        let s3 = self.rt_gen_hom(s2r, bl, &[wl, asl, xl]).map_err(|e| format!("[RA] {}", e))?;
+        let s5 = {
+            let q = self.rt_ac(kfp)?;
+            let (_, _, e2) = self.eq_ends(q)?;
+            let Tm::Coh(_, ea) = self.st.tmd(e2).clone() else { return Err("Kα: ESS".into()) };
+            let eyls = *ea.last().unwrap();
+            let eyl = self.esym_arg_pub(eyls)?;
+            let eyl = self.esym_arg_pub(eyl)?;
+            let ae = self.coh_abs(eyl)?;
+            let ess = self.rt_gen_hom(e2, ae, &[eyl]).map_err(|e| format!("[ESS] {}", e))?;
+            let c = self.mf_etr(q, ess)?;
+            let cs = self.mf_esym(c)?;
+            self.evcl_at(cs, cg)?
+        };
+        self.mf_chain(vec![s1, s2, s3, bb, s5])
+    }
+
+    /// a coherence l ≡ r in one hom, over the given 2-cells (or ≡'s of 1-cells),
+    /// with their 1-cell ends and the hom's objects abstracted too
+    pub(crate) fn rt_gen_hom(&mut self, l: TmId, r: TmId, cells: &[TmId]) -> R<TmId> {
+        let mut objs: Vec<TmId> = vec![];
+        let mut rest: Vec<(String, TmId)> = vec![];
+        let mut seen: Vec<TmId> = vec![];
+        for (i, &c) in cells.iter().enumerate() {
+            let t = self.infer(c)?;
+            let (mt, f, g) = match self.st.tyd(t).clone() {
+                Ty::Eqv(mt, f, g) => (mt, f, g),
+                _ => self.cell_of(c)?,
+            };
+            let (_, x, y) = self.arr_parts(mt, "GENH")?;
+            for o in [x, y] { if !objs.contains(&o) { objs.push(o); } }
+            for o in [f, g] { if !seen.contains(&o) { seen.push(o); rest.push((format!("!f{}", seen.len()), o)); } }
+            rest.push((format!("!c{}", i), c));
+        }
+        let mut atoms: Vec<(String, TmId)> = objs.iter().enumerate().map(|(i, o)| (format!("O{}", i), *o)).collect();
+        atoms.extend(rest);
+        let atoms: Vec<(&str, TmId)> = atoms.iter().map(|(n, t)| (n.as_str(), *t)).collect();
+        self.rt_gen(l, r, &atoms)
     }
 }

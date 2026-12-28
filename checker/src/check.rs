@@ -45,12 +45,38 @@ pub struct Counters {
     pub reports: u64,
 }
 
+/// Copy variables of GEN's linearization: each copy's base variable, and a
+/// union-find over the copies
+#[derive(Default, Clone)]
+pub(crate) struct LinUf {
+    pub base: HashMap<VarId, VarId>,
+    pub parent: HashMap<VarId, VarId>,
+    /// debugging: pairs of copies that must stay apart, and whether a merge
+    /// of one was reported
+    pub watch: Vec<(VarId, VarId)>,
+    pub fired: bool,
+}
+
+impl LinUf {
+    pub(crate) fn find(&self, mut v: VarId) -> VarId {
+        while let Some(&p) = self.parent.get(&v) {
+            if p == v { break; }
+            v = p;
+        }
+        v
+    }
+}
+
 pub struct Checker {
     pub st: Store,
     pub gray: Gray,
     pub heads: HashMap<HeadId, HeadInfo>,
     pub head_gens: HashMap<HeadId, Vec<TmId>>,
     pub ty_memo: HashMap<TmId, TyId>,
+    /// GEN's linearization (elaborator only): while set, a type mismatch
+    /// at an argument is retried as a unification of copy variables
+    /// (`acrt.rs`, `gen_linearize`); never set while the kernel checks
+    pub(crate) lin: Option<LinUf>,
     pub mark_memo: HashMap<(TmId, MK), bool>,
     /// some ι of a Full/Sub object was inferred (enables the FULL/SUB-mark hooks)
     pub cm_used: bool,
@@ -166,6 +192,7 @@ impl Checker {
             heads: HashMap::new(),
             head_gens: HashMap::new(),
             ty_memo: HashMap::new(),
+            lin: None,
             mark_memo: HashMap::new(),
             cm_used: false,
             contracted: HashMap::new(),
@@ -1192,7 +1219,13 @@ impl Checker {
         }
         let mut ins = vec![];
         for j in 1..a.len() {
-            if parts[j].1 != fins[j - 1] {
+            if parts[j].1 != fins[j - 1] && self.lin.is_some() && std::env::var("KGEN_DEBUG").is_ok() {
+                let ok = self.lin_unify_tm(parts[j].1, fins[j - 1]);
+                let m = format!("mcomp{:?} arg {}", a.iter().map(|x| self.pp(*x)).collect::<Vec<_>>(), j);
+                self.lin_watch("an mcomp", m);
+                if !ok { return Err("lin: mcomp mismatch".into()); }
+            }
+            if parts[j].1 != fins[j - 1] && !self.lin_unify_tm(parts[j].1, fins[j - 1]) {
                 return Err(format!(
                     "mcomp: argument {} has output {}, f's input {} is {}",
                     j,
@@ -1534,6 +1567,33 @@ impl Checker {
         // allowed heads only
         let mut seen = std::collections::HashSet::new();
         self.slot_allowed_ty(ty, &mut seen)?;
+        // dimension 1 (S160 (vi)): the type is a type of multimaps, and the
+        // one cell is the composite of the tree, from its input word to its
+        // root's output (sheet §2.2, the operation case)
+        if self.st.tyv(ty) != Ty::Star {
+            if let Some((ins, out)) = self.op_parts(ty) {
+                let f = self.slot_tree_img(&es, &gens)?;
+                let tt = {
+                    let mut lv = vec![];
+                    fn leaves(t: &STree, out: &mut Vec<TmId>) { match t { STree::Leaf(x) => out.push(*x), STree::Node(_, ch) => ch.iter().for_each(|c| leaves(c, out)) } }
+                    f.iter().for_each(|t| leaves(t, &mut lv));
+                    lv
+                };
+                let root_out = match &f[..] {
+                    [STree::Node(v, _)] => { let tv = self.infer(*v)?; self.op_parts(tv).map(|x| x.1) }
+                    [STree::Leaf(x)] => Some(*x),
+                    _ => None,
+                };
+                if tt != ins || root_out != Some(out) {
+                    return Err("side condition fails for (SLOT-coh): the type is not the tree's input word to its root's output".into());
+                }
+                self.cnt.heads_checked += 1;
+                let info = HeadInfo { coh_case: false };
+                self.heads.insert(h, info);
+                self.slot_heads.insert(h);
+                return Ok(info);
+            }
+        }
         // the lowest maps
         let mut a = ty;
         let (s0, u0) = loop {
@@ -1656,6 +1716,11 @@ impl Checker {
                 }
                 Self::forest_subst(f, gs)
             }
+            Tm::Coh(h, args) if self.slot_heads.contains(&h) && self.op_parts(self.st.heads.get(h).ty).is_some() && self.st.tyv(self.st.heads.get(h).ty) != Ty::Star => {
+                // a (SLOT-coh) head of dimension 1: the composite of its tree
+                let es = self.st.ctxs.get(self.st.heads.get(h).ctx).clone();
+                self.slot_tree_img(&es, &args)
+            }
             Tm::Coh(h, args) => {
                 let hd = self.st.heads.get(h).clone();
                 if !matches!(self.st.tyv(hd.ty), Ty::Arr(b, _, _) if b == self.st.star) {
@@ -1683,6 +1748,45 @@ impl Checker {
             }
             _ => Err(format!("(SLOT-coh): {} has no image in the free planar multicategory", self.pp(t))),
         }
+    }
+
+    /// The image of the tree of a bare planar context (objects and nodes,
+    /// one tree) at the arguments `args`: the root's image with each input
+    /// replaced by the image of the subtree that produces it.
+    fn slot_tree_img(&mut self, es: &[Entry], args: &[TmId]) -> R<Vec<STree>> {
+        let lv = |ck: &Checker, t: TmId| match ck.st.tmd(t) { Tm::Lvl(j) => Some(*j as usize), _ => None };
+        let mut produced: HashMap<usize, usize> = HashMap::new();
+        let mut consumed: std::collections::HashSet<usize> = std::collections::HashSet::new();
+        let mut nodes = vec![];
+        for (i, e) in es.iter().enumerate() {
+            if let Some((ins, out)) = self.op_parts(e.ty) {
+                if let Some(o) = lv(self, out) { produced.insert(o, i); }
+                for x in ins { if let Some(j) = lv(self, x) { consumed.insert(j); } }
+                nodes.push(i);
+            }
+        }
+        if nodes.is_empty() {
+            let objs: Vec<usize> = (0..es.len()).filter(|&i| self.st.tyv(es[i].ty) == Ty::Star).collect();
+            if objs.len() != 1 { return Err("(SLOT-coh): a context with no node must be one object".into()); }
+            return Ok(vec![STree::Leaf(args[objs[0]])]);
+        }
+        let roots: Vec<usize> = nodes.iter().copied().filter(|&v| { let (_, out) = self.op_parts(es[v].ty).unwrap(); !lv(self, out).map(|o| consumed.contains(&o)).unwrap_or(false) }).collect();
+        if roots.len() != 1 { return Err("(SLOT-coh): the context is not one tree".into()); }
+        fn go(ck: &mut Checker, v: usize, es: &[Entry], args: &[TmId], produced: &HashMap<usize, usize>, depth: usize) -> R<Vec<STree>> {
+            if depth > es.len() { return Err("(SLOT-coh): the context is not a tree".into()); }
+            let (ins, _) = ck.op_parts(es[v].ty).unwrap();
+            let f = ck.slot_img(args[v])?;
+            let mut gs = vec![];
+            for x in ins {
+                let j = match ck.st.tmd(x) { Tm::Lvl(j) => *j as usize, _ => return Err("(SLOT-coh): a node between non-entries".into()) };
+                match produced.get(&j) {
+                    Some(&c) => gs.extend(go(ck, c, es, args, produced, depth + 1)?),
+                    None => gs.push(STree::Leaf(args[j])),
+                }
+            }
+            Checker::forest_subst(f, gs)
+        }
+        go(self, roots[0], es, args, &produced, 0)
     }
 
     /// f's leaves, in order, replaced by the trees of gs.
@@ -1896,6 +2000,49 @@ impl Checker {
         }
     }
 
+    /// GEN's linearization: unify two types whose only differences are
+    /// copies of one variable (merging the copies); false outside it
+    pub(crate) fn lin_unify_ty(&mut self, a: TyId, b: TyId) -> bool {
+        if a == b { return true; }
+        if self.lin.is_none() { return false; }
+        match (self.st.tyd(a).clone(), self.st.tyd(b).clone()) {
+            (Ty::Star, Ty::Star) => true,
+            (Ty::Arr(x, s, u), Ty::Arr(y, s2, u2)) | (Ty::Eqv(x, s, u), Ty::Eqv(y, s2, u2)) => self.lin_unify_ty(x, y) && self.lin_unify_tm(s, s2) && self.lin_unify_tm(u, u2),
+            (Ty::Gap(g, x, s, u), Ty::Gap(g2, y, s2, u2)) => g == g2 && self.lin_unify_ty(x, y) && self.lin_unify_tm(s, s2) && self.lin_unify_tm(u, u2),
+            (Ty::Multi(i1, o1), Ty::Multi(i2, o2)) => i1.len() == i2.len() && i1.iter().zip(i2.iter()).all(|(p, q)| self.lin_unify_tm(*p, *q)) && self.lin_unify_tm(o1, o2),
+            _ => false,
+        }
+    }
+
+    pub(crate) fn lin_watch(&mut self, what: &str, a: String) {
+        let Some(l) = self.lin.as_ref() else { return };
+        if l.fired { return; }
+        if l.watch.iter().any(|&(x, y)| l.find(x) == l.find(y)) {
+            self.lin.as_mut().unwrap().fired = true;
+            eprintln!("GEN linearize: copies merged at {}: {}", what, a.chars().take(3000).collect::<String>());
+        }
+    }
+
+    pub(crate) fn lin_unify_tm(&mut self, a: TmId, b: TmId) -> bool {
+        if a == b { return true; }
+        if self.lin.is_none() { return false; }
+        match (self.st.tmd(a).clone(), self.st.tmd(b).clone()) {
+            (Tm::Var(x), Tm::Var(y)) => {
+                let lin = self.lin.as_ref().unwrap();
+                let (Some(&bx), Some(&by)) = (lin.base.get(&x), lin.base.get(&y)) else { return false };
+                if bx != by { return false; }
+                let (rx, ry) = (lin.find(x), lin.find(y));
+                if rx == ry { return true; }
+                self.lin.as_mut().unwrap().parent.insert(ry, rx);
+                let (tx, ty) = (self.st.vars[x as usize].ty, self.st.vars[y as usize].ty);
+                self.lin_unify_ty(tx, ty)
+            }
+            (Tm::Coh(h, p), Tm::Coh(h2, q)) => h == h2 && p.len() == q.len() && p.iter().zip(q.iter()).all(|(x, y)| self.lin_unify_tm(*x, *y)),
+            (Tm::MM(k, p), Tm::MM(k2, q)) => k == k2 && p.len() == q.len() && p.iter().zip(q.iter()).all(|(x, y)| self.lin_unify_tm(*x, *y)),
+            _ => false,
+        }
+    }
+
     pub fn check_sub(&mut self, c: CtxId, sig: &[TmId], marks: bool) -> R<()> {
         let es = self.st.ctxs.get(c).clone();
         if es.len() != sig.len() {
@@ -1909,7 +2056,13 @@ impl Checker {
             let exp = match gap { Some(g) => self.regap(exp, g), None => exp };
             let got = self.infer(sig[i])?;
             let nm = names.get(i).cloned().unwrap_or(format!("#{}", i));
-            if got != exp {
+            if got != exp && self.lin.is_some() && std::env::var("KGEN_DEBUG").is_ok() {
+                let ok = self.lin_unify_ty(got, exp);
+                let m = format!("{} for {} in {}: got {} / expected {}", self.pp(sig[i]), names.get(i).cloned().unwrap_or_default(), self.st.head_names.values().next().map(|_| "").unwrap_or(""), self.pp_ty(got), self.pp_ty(exp));
+                self.lin_watch("an argument", m);
+                if !ok { return Err(format!("lin: argument {} mismatch", i)); }
+            }
+            if got != exp && !self.lin_unify_ty(got, exp) {
                 if std::env::var("KDIFF_DBG").is_ok() {
                     eprintln!("KDIFF {}: {}", nm, self.ty_diff(got, exp));
                 }

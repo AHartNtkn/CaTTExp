@@ -72,6 +72,40 @@ impl Checker {
                 kind[i] = 2;
             }
         }
+        // nodes the type does not mention, and the cells over them, stand
+        // outside the tree: the one cell of the side condition need not use
+        // every generator (sheet §2.2), and such a coherence is the one over
+        // the rest of the context. Kind 3: an unused node or cell.
+        {
+            let ty0 = self.st.inst_ty(hd.ty, &gens);
+            let mut ws = vec![];
+            self.tms_in_ty_pub(ty0, &mut ws);
+            let mut vs = vec![];
+            for w in ws { self.st.vars_in(w, &mut vs); }
+            let inty: std::collections::HashSet<TmId> = vs.iter().map(|v| self.st.var(*v)).collect();
+            let mut dropped: std::collections::HashSet<TmId> = std::collections::HashSet::new();
+            let kind0 = kind.clone();
+            for i in 0..n {
+                if kind[i] == 1 && !inty.contains(&gens[i]) {
+                    kind[i] = 3;
+                    dropped.insert(gens[i]);
+                } else if kind[i] == 2 {
+                    let mut ws = vec![];
+                    self.tms_in_ty_pub(tys[i], &mut ws);
+                    let mut vs = vec![];
+                    for w in ws { self.st.vars_in(w, &mut vs); }
+                    if vs.iter().any(|v| { let t = self.st.var(*v); dropped.contains(&t) }) {
+                        kind[i] = 3;
+                        dropped.insert(gens[i]);
+                    }
+                }
+            }
+            // with no cell left the coherence is a unit (an empty cell); the
+            // tree with its cells reads it as before
+            if !kind.contains(&2) {
+                kind = kind0;
+            }
+        }
         // vertices: union of nodes joined by cells (the lowest ends of a cell)
         let mut rep: HashMap<TmId, TmId> = HashMap::new();
         for i in 0..n {
@@ -239,7 +273,9 @@ impl Checker {
                 // a ≡ left in the type after contraction is a cell like any
                 // other here, as in the bare form (check_slot_head)
                 Ty::Eqv(b, _, _) if self.op_parts(b).is_none() => a = b,
-                Ty::Arr(b, s, u) | Ty::Gap(_, b, s, u) => {
+                // the lowest level may itself be a ≡ between the maps (an
+                // invertible cell over them), as in the bare form
+                Ty::Arr(b, s, u) | Ty::Gap(_, b, s, u) | Ty::Eqv(b, s, u) => {
                     if self.op_parts(b).is_some() && b != star {
                         let tg = self.cell_gap(a)?;
                         if let Some(wg) = word_gap {

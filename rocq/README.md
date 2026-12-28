@@ -14,7 +14,7 @@ make -j4 audit   # theorem types, assumptions and independent library checking
 Tests/run.sh slow
 ```
 
-`Statements.v` records Thm 5 (uniqueness of types). The audit checks that its proof has exactly the stated type and no global assumptions, then runs `rocq check` on the compiled library and audit module.
+`Statements.v` records Thm 5 (uniqueness of types). The audit checks that its proof has exactly the stated type and no global assumptions. It runs `rocq check` on the compiled library and audit module, and requires the context summary to report no axioms or disabled kernel checks.
 
 The larger tests take about 7 minutes and less than 2 GB: 343 tests in four groups, none wrong on 2026-12-28. The program shares equal parts of terms (`Tests/share.ml`, `Tests/sharing.sh`), and it checks a term in the shortest context that it needs. For the second it takes for granted that a judgment also holds in a longer context (`Tests/run.ml`, *Weakening*).
 

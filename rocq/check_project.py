@@ -6,6 +6,7 @@
   3. The default build has no Example, no Compute and no Print Assumptions.
   4. No file declares an axiom, leaves a proof unfinished or bypasses kernel checks.
   5. Audit.v supplies a proof and an assumption report for every statement.
+  6. The compiled library has no axioms or disabled kernel checks.
 """
 import argparse
 from pathlib import Path
@@ -65,10 +66,28 @@ def check_compiled(library, count):
         return 1
 
     modules = ["CaTTExp." + path.removesuffix(".v").replace("/", ".") for path in [*library, AUDIT]]
-    checked = subprocess.run(["rocq", "check", "-silent", *load_path, *modules], cwd=ROOT)
-    if not checked.returncode:
-        print(f"{AUDIT}: no global assumptions. rocq check accepted the compiled library.")
-    return checked.returncode
+    checked = subprocess.run(
+        ["rocq", "check", "-silent", "-o", *load_path, *modules],
+        cwd=ROOT, stdout=subprocess.PIPE, stderr=subprocess.STDOUT, text=True,
+    )
+    print(checked.stdout, end="", flush=True)
+    if checked.returncode:
+        return checked.returncode
+    summary = {line.strip() for line in checked.stdout.splitlines()}
+    expected = {
+        "CONTEXT SUMMARY",
+        "* Theory: Set is predicative",
+        "* Theory: Rewrite rules are not allowed",
+        "* Axioms: <none>",
+        "* Constants/Inductives relying on type-in-type: <none>",
+        "* Constants/Inductives relying on unsafe (co)fixpoints: <none>",
+        "* Inductives whose positivity is assumed: <none>",
+    }
+    if not expected.issubset(summary):
+        print("rocq check: expected a library context with no axioms or disabled kernel checks", file=sys.stderr)
+        return 1
+    print(f"{AUDIT}: rocq check accepted the compiled library without axioms or disabled kernel checks.")
+    return 0
 
 
 def main():

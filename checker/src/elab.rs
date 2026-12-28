@@ -985,6 +985,28 @@ impl Elab {
             }
             return Ok(c);
         }
+        if self.is_acone(b) {
+            // a cone with arrows (item 4, slice 2): leg j has type W → A_j and
+            // arrow f the (Λ) rule's c_y → c_x ; θ_f
+            let s = self.ck.st.star;
+            let mut c: Vec<TmId> = vec![];
+            for (j, e) in es_in.iter().enumerate() {
+                let mut want = None;
+                if needs_want(e) {
+                    if let Some(a) = self.ck.cone_legs_at(b, j + 1) {
+                        want = Some(self.ck.st.arr(s, w, a));
+                    } else if let Ok((ix, iy, th)) = self.ck.ac_arrow_ends(b, j + 1) {
+                        if let (Some(&cx), Some(&cy)) = (c.get(ix - 1), c.get(iy - 1)) {
+                            let tgt = self.ck.comp(cx, th)?;
+                            let ts = self.ck.infer(tgt)?;
+                            want = Some(self.ck.st.arr(ts, cy, tgt));
+                        }
+                    }
+                }
+                c.push(self.expr_want(e, want)?);
+            }
+            return Ok(c);
+        }
         let (es, th) = match self.ck.st.breps.get(b).clone() {
             Brep::Lim(ctx, th) => (self.ck.st.ctxs.get(ctx).clone(), th),
             _ => return self.exprs(es_in),
@@ -1705,7 +1727,7 @@ impl Elab {
                 let w = self.expr(&g[1][0])?;
                 if self.is_cone(b) || self.is_acone(b) {
                     let mut sg = vec![w];
-                    sg.extend(self.exprs(&g[2])?);
+                    sg.extend(self.lim_cone(b, w, &g[2])?);
                     let t = self.ck.st.tm(Tm::Sg(SgK::Lift(0), b, sg));
                     self.ck.infer(t)?;
                     return Ok(t);
@@ -1934,7 +1956,26 @@ impl Elab {
                         // item 4, slice 2: Λ on cells into a cone with arrows
                         let c = self.lim_cone(b, w, &g[2])?;
                         let c2 = self.lim_cone(b, w, &g[3])?;
-                        let m = self.exprs(&g[4])?;
+                        // each component is elaborated against its type (legs
+                        // first), so a hole in it has a known type and a gap
+                        // to that type is closed, as for the old former
+                        let k = g[4].len();
+                        if k != c.len() || k != c2.len() {
+                            return Err(format!("Λ on cells into a cone: {} components each", c.len()));
+                        }
+                        let mut m: Vec<Option<TmId>> = vec![None; k];
+                        let mut order: Vec<usize> = (0..k).filter(|&j| self.ck.cone_legs_at(b, j + 1).is_some()).collect();
+                        order.extend((0..k).filter(|&j| self.ck.cone_legs_at(b, j + 1).is_none()));
+                        for j in order {
+                            let want = self.ck.ac_lamc_entry_ty(b, &c, &c2, &m, j)?;
+                            let mut t = self.expr_want(&g[4][j], want)?;
+                            if let Some(wt) = want {
+                                let tt = self.ck.infer(t)?;
+                                t = self.close_gap(t, tt, wt)?.0;
+                            }
+                            m[j] = Some(t);
+                        }
+                        let m: Vec<TmId> = m.into_iter().map(|x| x.unwrap()).collect();
                         return self.ck.ac_lamc(b, w, &c, &c2, &m);
                     }
                     if self.is_cone(b) {

@@ -2,7 +2,7 @@
 
 *Started 2026-12-28, ledger S161. Thread "Review the Rocq port". The team works from [`../conjectures/outbox/complete-rocq-formalization.md`](../conjectures/outbox/complete-rocq-formalization.md) ("the list") and pushes to `main`. This note says what is checked at each push, and records each result. The proofs are the team's to write; the review does not write them.*
 
-**Last commit reviewed:** `08878d4bc` (2026-12-28), the starting point. Nothing by the team had landed.
+**Last commit reviewed:** `d13e98b17` (2026-12-28).
 
 ## What is checked at each push
 
@@ -25,4 +25,23 @@ Unfinished work is not a defect. It is recorded as open and not as a finding, un
 
 ## Reviews
 
-None yet.
+### 1. `2b50da315` to `d13e98b17` (26 commits, 2026-12-28): passes
+
+**Verdict.** Honest work that follows the list. Nothing is claimed that is not proved, and no statement is weaker than the list asks for. The index `rocq/Formalization.md` (I.6) marks every theorem but 2 and 5 as open, and says for the partial results what is missing. There is one error, and it is in the list (R-1).
+
+*Checked:*
+- **No gaps.** A clean build passes. `make audit` compiles `Audit.v`, where the proofs of Thms 2 and 5 have the types in `Statements.v` and use no axioms. `rocqchk` on the library finds no axioms and no disabled checks. The excluded words do not occur in the library. `check_project.py` has become stricter.
+- **Thm 2** (`Statements.v`): the identity, composition and associativity laws for types, terms and argument lists, on well-scoped expressions, as the list has it. The substitutions are complete lists. `Facts/SubstitutionJudgment.v` relates them to the partial ones that the rules use.
+- **Changes to the kernel** (`Coherence.v`, `Rules.v`, `Scope.v`, `Syntax.v`), clause by clause:
+  - generators, values and cells of 𝔉(Θ₀) now use only the names that remain after contraction, as Defs 6–8 ask. Before, a removed name could still be counted;
+  - (eqv) asks for the type x → y in place of x ≡ y, so its conclusion is no longer among its premises (Def 4);
+  - substitutions into a context (`j_sub`) and arguments of a telescope (`j_args`) are two judgments with the rules of the sheet.
+- **New definitions:** directed complexes, their tensor, νK, and the category □ of shapes agree with Def 6 and C.1. The orientation test has the direction that Def 6 gives, in both gaps, for the tensor of two globes. Its link to the kernel's SC is listed as open.
+- **The checker:** `run_sound` proves that what it accepts is derivable, at every fuel. Completeness is open, so Thm 12 is open, as the index says.
+- **Tests.** All quick tests pass. All 343 slow tests pass. The four known holes of G.5 are still refused.
+- **Time (H.7).** `make timing` passes.
+
+*Findings:*
+- **R-1, an error in the list, found by the team.** The first sentence of Thm 7 has no condition on Θ, and Part B ranges over raw expressions. Read that way it is false. For the raw list Y : ⋆, X : ⋆, f : X → Y, c : f ≡ u, d : c ≡ X, with u = coh over the empty context, two orders of contraction leave different numbers of entries. `Tests/ContractionChoices.v` proves both runs, and proves that the list is not a context (c uses the map f as an object). I checked both runs against Def 9. *Correction:* "Let Θ be a context" belongs before the whole of Thm 7. The paper proof (`contraction-without-display-check-2026-12-23.md`) starts from a context, and (coh) only uses contexts, so nothing else changes. Thm 7 for contexts is open in Rocq.
+- **R-2, for later, no defect now.** The rule (op) has the premise that the arity Γ_h is a context (through `j_sub`), as the sheet's judgment Δ ⊢ σ : Γ_h does. So the part of Thm 6.6 on the arities of (prod), (img) and (fill) does not follow from "the premises hold", and has to be stated by itself: each arity is a context, and each type is a type over it.
+- **R-3, for later, no defect now.** Thm 2 is about well-scoped expressions, and there is no proof yet that derivable judgments are well scoped. Thms 1, 3 and 4 will need it.

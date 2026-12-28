@@ -123,9 +123,11 @@ Definition fun_sig : Ctx K := let B := core_of (v 0) in let P := pull n_st (v 1)
   fold_left extend [star; star; arr star (v 1) B; star; arr star (v 3) (v 1); star; arr star (v 5) B; arr star P (v 3);
     eqv (arr star P (v 1)) (comp P (v 3) (v 7) (v 1) (v 4)) (p_up n_st (v 1) B (v 2) (v 5) (v 6))] empty.
 Definition fun_head k i (l : list (Tm K)) : Tm K := at_head n_st k false 5 i (sig_ix fun_sig) (subs l).
-(* w, given by its total W and its map pw, is a term t ; G of ⋆ over S, from entries before j *)
+(* w, given by its total W and its map pw, is a term t ; G of ⋆ over S, from entries before j. G is a family over Γ or the El of a
+   carrier over ⋆: a morphism is an equivalence on the fibres of no other *)
 Fixpoint family_f (n : nat) q (E : Ctx K) j (S_ W pw : Tm K) {struct n} : bool :=
-  let base g := match lookup E (S g) with Some (arr star _ B) => if Nat.leb (g + 8) j && fam_at E g B then Some B else None | _ => None end in
+  let base g := match lookup E (S g) with Some (arr star _ B) => if Nat.leb (g + 8) j && fam_at E g B &&
+    (Nat.leb (g + 8) q || Nat.leb 1 g && over_star q E (g - 1)) then Some B else None | _ => None end in
   match W, pw with
   | var g, var g' => Nat.eqb g' (S g) && match base g with Some B => eqt B S_ | None => false end      (* G itself *)
   | _, _ => match args_of W with

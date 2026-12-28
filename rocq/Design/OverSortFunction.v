@@ -5,7 +5,9 @@
       The value is the last structure [fun_sig] at the two families of Design/OverSortSum.v.
    2. The map of a morphism at such a value, on the smaller example a ↦ (El_a → El_a) over Core(X). El stands in a source
       there. A morphism preserves El, so (nat) at C := (W[σ] ≡ S(h)*W[τ]), a type ≡ between terms of ⋆, gives an equivalence, and W(h) is its
-      arrow followed by the projection. No rule is added for it. [value_map_ok] is its typing. *)
+      arrow followed by the projection. No rule is added for it. [value_map_ok] is its typing.
+   Not checked, because the terms are too large: (lift), (unit) and (nat) at pi, and W(1) ≡ 1 ([value_one]) as a whole. Its parts were
+   checked in review: the ends of its two cells fit together and give W(h) at 1_σ ≡ 1. *)
 From Stdlib Require Import Arith.PeanoNat Bool.Bool Lists.List.
 From CaTTExp Require Core.Kernel.
 From CaTTExp Require Import Core.Syntax Core.Typing Core.Subst Core.Contract Core.Cells Core.Brep Core.StructureNames Core.Structures Core.Telescope Core.FibData Core.Desc Core.StructuresExamples Core.EquationCells Core.Equations Design.OverSort Design.Remembering Design.OverSortExamples Design.OverSortGenerators Design.OverSortFull Design.OverSortSum.

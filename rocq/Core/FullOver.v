@@ -1,7 +1,6 @@
 (* "Full over a base" (spec/kernel-summary.md §8), the part shared by the full image
    Img(g) := μ(X full over L; j : G → X over g) and the universes over ⋆
-   (on the branch of "Check the researchers' universe formalization", Design/OverSort.v, not on
-   main yet), over any heads:
+   (Design/OverSort.v), over any heads:
      (1) the arrow object A(X) := ∀(W; s, t : W → X; r : s → t), entries in this order; it is the
          repo's [⟦D¹⟧, X] at the side ◁, the same object as C₁X of Core/CarrierData.v (`cot`), and
          the source of e and of c;

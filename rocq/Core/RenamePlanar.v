@@ -148,9 +148,10 @@ Proof.
       fold (relabel_ctx label) (relabel_ty label) (relabel_sub label).
       rewrite tree_head_relabel, op_case_relabel, total_relabel.
       destruct (_ && _); [|reflexivity].
-      destruct (Generic.total vw C []) as [[[tree xs] root]|]; [|reflexivity].
-      rewrite sub_terms_relabel. apply replace_ext. intros i. rewrite nth_error_map.
-      destruct (nth_error (Generic.sub_terms s) i); cbn [option_map]; [apply IH|reflexivity].
+      destruct (Generic.total vw C' []) as [[[tree xs] root]|]; [|reflexivity].
+      apply replace_ext. intros i. unfold Generic.kept. rewrite sub_terms_relabel, nth_error_map.
+      destruct (nth_error (Generic.sub_terms keep) i) as [[m| |]|]; cbn [option_map relabel_tm]; try reflexivity.
+      rewrite sub_terms_relabel, nth_error_map. destruct (nth_error (Generic.sub_terms s) m); cbn [option_map]; [apply IH|reflexivity].
 Qed.
 Local Lemma depth_relabel : (forall t, Generic.tdepth (rtm t) = Generic.tdepth t) /\ (forall r, Generic.sdepth (relabel_sub label r) = Generic.sdepth r).
 Proof.

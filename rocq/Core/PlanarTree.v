@@ -7,9 +7,11 @@
    with one root. [total] reads the tree off the context. The operation case
    at (X⃗ ▸ Z) asks that X⃗ be the leaves in order and Z the root, with every
    entry used; the tree with no vertex is the identity of its one object. A
-   coherence of the operation case has, as its value, its tree with each
-   vertex replaced by the value of its argument ([value]), so composites
-   written as coherences are read like planar substitutions. The coherence
+   coherence whose contraction (Γ₀, A₀) is of the operation case has, as its
+   value, the tree of Γ₀ with each vertex replaced by the value of its argument
+   ([value]), so composites written as coherences are read like planar
+   substitutions, and transport along cells ≡ of objects has the value of the
+   map that it moves (Core/PlanarComparison.v). The coherence
    case asks for equal values, every node used on both sides, and every
    object used.
 
@@ -132,17 +134,20 @@ Fixpoint replace (f : nat -> option tr) (t : tr) : option tr := match t with
       | _, _ => None end end.
 
 Definition is_plain (k : K) := same k (rule_ plain_name).
-(* The value of a map term over G: a planar tree whose vertices are G's nodes *)
+(* The argument at entry n of Γ₀, which is an entry of Δ *)
+Definition kept (keep s : Sub K) (n : nat) : option (Tm K) := match nth_error (sub_terms keep) n with Some (var m) => nth_error (sub_terms s) m | _ => None end.
+(* The value of a map term over G: a planar tree whose vertices are G's nodes. A coherence is
+   read at its contraction (Γ₀, A₀), as on the sheet (§5): Δ may have entries of type ≡, and
+   the terms for them have the value of an identity, so they are not in the tree (S146). *)
 Fixpoint value (fuel : nat) (G : Ctx K) (t : Tm K) {struct fuel} : option tr := match fuel with 0 => None | S f =>
   match t with
   | var n => match lookup G n with
       | Some B => match node_io B with Some (xs, _) => Some (Nd n (repeat Lf (length xs))) | None => None end
       | None => None end
   | former k (d_ctx D [] (d_ty A (d_ctx G0 [] (d_ty A0 (d_sub keep d_nil))))) s =>
-      if is_plain k && op_case D A then
-        match total D [] with
-        | Some (tree, _, _) => let args := sub_terms s in
-            replace (fun n => match nth_error args n with Some a => value f G a | None => None end) tree
+      if is_plain k && op_case G0 A0 then
+        match total G0 [] with
+        | Some (tree, _, _) => replace (fun n => match kept keep s n with Some a => value f G a | None => None end) tree
         | None => None end
       else None
   | former k0 d_nil s => match view_ k0 with Some (mm_psub a b c) => let args := sub_terms s in
@@ -173,6 +178,8 @@ Fixpoint tdepth (t : Tm K) : nat := match t with former _ _ s => S (sdepth s) | 
 with sdepth (s : Sub K) : nat := match s with sub_empty => 0 | sub_extend r t => Nat.max (sdepth r) (tdepth t) end.
 Definition vvalue (G : Ctx K) (t : Tm K) : option tr := value (tdepth t) G t.
 
+Lemma kept_in keep s n a : kept keep s n = Some a -> In a (sub_terms s).
+Proof. unfold kept. destruct (nth_error (sub_terms keep) n) as [[m| |]|]; try discriminate. apply nth_error_In. Qed.
 Lemma sub_terms_depth s a : In a (sub_terms s) -> tdepth a <= sdepth s.
 Proof.
   induction s as [|r IH t]; cbn [sub_terms sdepth]; [intros []|]. rewrite in_app_iff. intros [i|[<-|[]]]; [specialize (IH i)|]; lia.
@@ -209,8 +216,8 @@ Proof.
             destruct (nth_error (sub_terms s) (a + c + b + 4)) as [gt|] eqn:ng; [|discriminate e];
             destruct (value f G ft) as [fv|] eqn:vf; [|discriminate e]; destruct (value f G gt) as [gv|] eqn:vg; [|discriminate e];
             rewrite (sub ft fv (nth_error_In _ _ nf) vf), (sub gt gv (nth_error_In _ _ ng) vg); exact e).
-all: revert e; destruct (is_plain k && op_case D A); [|discriminate]; destruct (total D []) as [[[tree ?] ?]|]; [|discriminate]; apply replace_more.
-  all: intros nn w; destruct (nth_error (sub_terms s) nn) as [aa|] eqn:na; [apply sub; exact (nth_error_In _ _ na)|auto].
+all: revert e; destruct (is_plain k && op_case G0 A0); [|discriminate]; destruct (total G0 []) as [[[tree ?] ?]|]; [|discriminate]; apply replace_more.
+  all: intros nn w; destruct (kept keep s nn) as [aa|] eqn:na; [apply sub; exact (kept_in _ _ _ _ na)|auto].
 Qed.
 Lemma vvalue_of f G t v : value f G t = Some v -> vvalue G t = Some v.
 Proof. intros e. apply (value_more f G t v (tdepth t) e). now right. Qed.

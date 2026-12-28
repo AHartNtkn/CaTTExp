@@ -22,6 +22,19 @@
    comparing-translations.md §5, and an entry whose arguments agree while its two types differ
    needs the unit cell there, so both are refused.
 
+   Exchanged ends (notes/s129-dd-reading.md, step 4). When a head's comparison does not apply, because
+   an untripled entry has different arguments at this use, it is retried with those entries tripled
+   too (the masks of the kept mode; such comparisons are keyed apart). A head is compared only with
+   the same head at the dual index. Two via terms whose arguments match only up to an exchange are
+   compared as wholes ([xwhole]: contract the marked cell, (coh-β) on each side, and one coherence
+   joining the two values, which the reader of cells over a tree without shapes, S148, accepts),
+   also over the arity of the D side ([xwhole_abs]), with the later arguments written over the
+   earlier ones ([xwhole_m]) or with the marked cells compared first ([xwhole_tri]). These and
+   [xhat] are checked by the kernel against Dside ≡ Pside before they are used ([ok]); [flip], for
+   a turned component, is only asked to be typed. Which of them a passing row uses is not
+   recorded. With them the last lift cell at Ep2 passes ([last_rows_tb], index 2). The
+   heuristics can only make a row fail, never pass: each row is checked by svD.
+
    The dual index ([dix]) is map_data of the index, except at (unit) and (unit-β), whose index
    holds a type C over the components of h. D reverses the components of type ≡, and the row at
    the dual index does not; there the dual index holds D(C)[e], with e turning each such
@@ -30,12 +43,14 @@
 
    Results, each row checked by svD of Core/StructuresDualSurvey.v at D of its table: the image
    has the dual type at the 9 rows of [Linv], at the lift cell at z, at the same 12 of the 19
-   rows of [Lmv] as before, and at 5 of the 9 lift cells of last structures of [Llast] (2 of
-   which pass with no move, [last_lift_cells]). It is refused at (nat-β) at Ep3, at (unit) at
-   C := the type of the lift cell at s, and at two lift cells of last structures. At each of
-   these (traced in debug runs, not checked here), a via head of the row has two arguments
-   exchanged at the dual index, which a comparison that pairs arguments by place cannot match;
-   at (unit) the entry C also needs T(x) ≡ x′⁻¹ at a turned component
+   rows of [Lmv] as before, and at 6 of the 9 lift cells of last structures of [Llast] (2 of
+   which pass with no move, [last_lift_cells]); Ep2 is the one added by the exchanged ends. It is
+   refused at (nat-β) at Ep3, at (unit) at C := the type of the lift cell at s, and at the lift
+   cell of last structures at Ep3 (the build checks indexes 0 to 6 of [Llast]; Q 11 and Q 12 are
+   separate runs; Q 12 is still refused in a run with this change, 111 s). Before the exchanged ends, a via head of these rows had
+   two arguments exchanged at the dual index (traced in debug runs, not checked here); why Ep3
+   is still refused is not yet traced. At (unit) the entry C also needs T(x) ≡ x′⁻¹ at
+   a turned component and the (D, D) reading
    (notes/structures-duality-d.md §3). The globe rows ((nat-β) at E3 and EG, the lift cells at
    E3 and EG) and the rows at Q are not here: measured separately, the table is built in
    seconds, but the image grows about tenfold for each level of the order (620,000 nodes at the
@@ -46,6 +61,171 @@ From Stdlib Require Import Lists.List.
 From CaTTExp Require Import Core.Syntax Core.Typing Core.Maps Core.StructureNames Core.Structures Core.Kernel Core.Contract Core.ContractDual Core.Cells Core.StructuresExamples Core.StructuresDualExamples Core.StructuresDualSurvey Core.StructuresDualGeneral.
 Import ListNotations.
 Open Scope bool_scope.
+Definition subsL (ts : list (Tm name)) : Sub name := fold_left (@sub_extend name) ts sub_empty.
+Definition is_via (k : name) := eqt (former k d_nil sub_empty) (former (n_cell (via_name false)) d_nil sub_empty).
+Definition labels_of (ix : Data name) := match ix with d_ctx _ ls _ => ls | _ => [] end.
+(* pi j = the entry of DG for the entry j of AP *)
+Fixpoint pairing (AP DG : Ctx name) (n j : nat) (used : list nat) (acc : list (Tm name)) : option (list nat) :=
+  match n with 0 => Some [] | S n =>
+    let T := subst_ty (entryT AP j) (subsL acc) in
+    let fix try (cs : list nat) := match cs with [] => None | i :: cs =>
+      if negb (existsb (Nat.eqb i) used) && eqT (entryT DG i) T then
+        match pairing AP DG n (S j) (i :: used) (acc ++ [var i]) with Some p => Some (i :: p) | None => try cs end
+      else try cs end in
+    try (seq 0 (len DG)) end.
+(* the kept entries as variables; 1000 marks an entry that is not a variable, so it matches none *)
+Definition keep_vars (keep : Sub name) := map (fun t => match t with var i => i | _ => 1000 end) (sub_terms keep).
+Definition beta_at (keepD : list nat) (pos : list nat) (t : Tm name) : Tm name := match t with
+  | former _ ix s => former (n_cell (via_name true)) ix (subsL (map snd (filter (fun p => existsb (Nat.eqb (fst p)) keepD) (combine pos (sub_terms s)))))
+  | t => t end.
+Definition xhat (Dm : @table_map name name) (k : name) (ix0 : Data name) (k' : name) (ixP : Data name) : option (Tm name * list nat) :=
+  if negb (is_via k && is_via k') then None else
+  match term_rows name T k ix0, term_rows name T k' ixP with
+  | Some r0, Some rP =>
+    let n := len (arity r0) in let DG := map_ctx Dm (arity r0) in let ls := labels_of ix0 in
+    match pairing (arity rP) DG (len (arity rP)) 0 [] [] with None => None | Some pi =>
+      let X0 := map_tm Dm (former k ix0 (ids n)) in let Y0 := former k' ixP (subsL (map var pi)) in
+      match ty_of2 DG X0, ty_of2 DG Y0, contraction n_cell (marked ls) DG with
+      | Some A, Some A', Some (G0, kap, keep) => if negb (eqT A A') then None else
+        let kv := keep_vars keep in
+        let b1 := beta_at kv (seq 0 n) (subst_tm X0 kap) in let b2 := beta_at kv pi (subst_tm Y0 kap) in
+        match ty_of2 G0 b1, ty_of2 G0 b2 with
+        | Some (eqv Tv _ vX), Some (eqv _ _ vY) =>
+          let joinV := cc G0 (eqv Tv vX vY) (ids (len G0)) in
+          let Ak := subst_ty A kap in
+          let Three := ext_all (poles Ak) [Gm Ak; Gm Ak; Gm Ak; Gm Ak; eqv (Gm Ak) (W Ak 0) (W Ak 1); eqv (Gm Ak) (W Ak 1) (W Ak 2); eqv (Gm Ak) (W Ak 3) (W Ak 2)] in
+          let val := cc Three (eqv (Gm Ak) (W Ak 0) (W Ak 3)) (withb Ak [subst_tm X0 kap; vX; vY; subst_tm Y0 kap; b1; joinV; b2]) in
+          Some (via n_cell false DG ls (eqv A X0 Y0) (ext_all (poles A) [Gm A; Gm A; eqv (Gm A) (W A 0) (W A 1)]) (eqv (Gm A) (W A 0) (W A 1))
+                  (withb Ak [subst_tm X0 kap; subst_tm Y0 kap; val]) (ids n), pi)
+        | _, _ => None end
+      | _, _, _ => None end end
+  | _, _ => None end.
+(* the turned entry at (unit): with c : T(y) ≡ y′ for the crossed transport, the comparison of y
+   with y′⁻¹ for the transport in order is one coherence (turned_ok of Core/ComparisonExamples.v) *)
+Definition flipC M := let G := Gm M in let w i := W M i in
+  ext_all (poles M) [G; G; G; G; eqv G (w 0) (w 1); eqv G (w 2) (w 3); eqv G (w 2) (w 0); eqv G (w 1) (w 3);
+    eqv (eqv G (w 1) (w 3)) (fwdT true G (w 0) (w 2) (w 1) (w 3) (w 4) (w 5) (w 6)) (w 7)].
+Definition flipT M := let G := Gm M in let w i := W M i in
+  eqv (eqv G (w 3) (w 1)) (fwdT false G (w 2) (w 0) (w 3) (w 1) (w 5) (w 4) (w 6)) (inv_ G (w 1) (w 3) (w 7)).
+Definition flip M Du u' Dw w' cu cw y y' c := cc (flipC M) (flipT M) (withb M [Du; u'; Dw; w'; cu; cw; y; y'; c]).
+Definition lastn {X} n (l : list X) := skipn (List.length l - n) l.
+Definition last_arg (t : Tm name) := match t with coh _ _ s | former _ _ s => List.last (sub_terms s) dflt | t => t end.
+(* from c : c3(u′, Du, Dw, w′, cu⁻¹, y⁻¹, cw) ≡ y′, the flip at Pside, if Pside is y′⁻¹ *)
+Definition flip_from (G : Ctx name) (Dside Pside c : Tm name) : option (Tm name) :=
+  match ty_of2 G c with
+  | Some (eqv _ (coh _ _ sl) y') => match lastn 7 (sub_terms sl) with
+      | [u'; Du; Dw; w'; icu; _; cw] => match ty_of2 G Du with
+          | Some M => if eqt Pside (inv_ M u' w' y') then Some (flip M Du u' Dw w' (last_arg icu) cw Dside y' c) else None
+          | None => None end
+      | _ => None end
+  | _ => None end.
+(* Two via terms whose arguments differ by exchanged ends (Core/ExchangedEnds.v): compared as wholes over Δ̂. The marked
+   cell c of the D-side via is a variable of Δ̂; contracting it leaves both terms at refl, where
+   (coh-β) gives each value; the two values are one coherence over their pattern; one (coh′)
+   that marks c finishes it. *)
+Definition row_arity (k : name) (ix : Data name) := match term_rows name T k ix with Some r => arity r | None => empty end.
+Definition keep_of (k : name) (ix : Data name) := match contraction n_cell (marked (labels_of ix)) (row_arity k ix) with
+  | Some (_, _, keep) => Some (keep_vars keep) | None => None end.
+Definition xwhole (G : Ctx name) (Dside Pside : Tm name) : option (Tm name) :=
+  match Dside, Pside with
+  | former kD ixD sD, former kP ixP sP => if negb (is_via kD && is_via kP) then None else
+    match labels_of ixD, keep_of kD ixD, keep_of kP ixP with
+    | [pc], Some keD, Some keP => match nth pc (sub_terms sD) dflt with
+      | var cv => match contraction n_cell (marked [cv]) G, ty_of2 G Dside, ty_of2 G Pside with
+        | Some (G0, kap, _), Some A, Some A' => if negb (eqT A A') then None else
+          let Dk := subst_tm Dside kap in let Pk := subst_tm Pside kap in
+          let b1 := beta_at keD (seq 0 (sub_len sD)) Dk in let b2 := beta_at keP (seq 0 (sub_len sP)) Pk in
+          match ty_of2 G0 b1, ty_of2 G0 b2 with
+          | Some (eqv _ _ v1), Some (eqv _ _ v2) =>
+            match v1, v2 with former k1 ix1 _, former _ _ _ =>
+              match (if eqt v1 v2 then option_map (fun B => rfl B v1) (ty_of2 G0 v1)
+                     else option_map (fun Tv => cc G0 (eqv Tv v1 v2) (ids (len G0))) (ty_of2 G0 v1)) with None => None | Some vj =>
+              let Ak := subst_ty A kap in
+              let Three := ext_all (poles Ak) [Gm Ak; Gm Ak; Gm Ak; Gm Ak; eqv (Gm Ak) (W Ak 0) (W Ak 1); eqv (Gm Ak) (W Ak 1) (W Ak 2); eqv (Gm Ak) (W Ak 3) (W Ak 2)] in
+              let val := cc Three (eqv (Gm Ak) (W Ak 0) (W Ak 3)) (withb Ak [Dk; v1; v2; Pk; b1; vj; b2]) in
+              Some (via n_cell false G [cv] (eqv A Dside Pside) (ext_all (poles A) [Gm A; Gm A; eqv (Gm A) (W A 0) (W A 1)]) (eqv (Gm A) (W A 0) (W A 1))
+                      (withb Ak [Dk; Pk; val]) (ids (len G))) end
+            | _, _ => None end
+          | _, _ => None end
+        | _, _, _ => None end
+      | _ => None end
+    | _, _, _ => None end
+  | _, _ => None end.
+
+(* the same, with the arguments of the D side abstracted: over the arity of the D side's row,
+   with the P side at the entries that carry its arguments, then substituted back *)
+Fixpoint pairing_at (sD sP : list (Tm name)) (AP DG : Ctx name) (n j : nat) (used : list nat) (acc : list (Tm name)) : option (list nat) :=
+  match n with 0 => Some [] | S n =>
+    let T := subst_ty (entryT AP j) (subsL acc) in
+    let fix try (cs : list nat) := match cs with [] => None | i :: cs =>
+      if negb (existsb (Nat.eqb i) used) && eqt (nth i sD dflt) (nth j sP dflt) && eqT (entryT DG i) T then
+        match pairing_at sD sP AP DG n (S j) (i :: used) (acc ++ [var i]) with Some p => Some (i :: p) | None => try cs end
+      else try cs end in
+    try (seq 0 (len DG)) end.
+Definition xwhole_abs (Dside Pside : Tm name) : option (Tm name) :=
+  match Dside, Pside with
+  | former kD ixD sD, former kP ixP sP =>
+    let PD := row_arity kD ixD in let PP := row_arity kP ixP in
+    if negb (Nat.eqb (len PD) (sub_len sD)) then None else
+    match pairing_at (sub_terms sD) (sub_terms sP) PP PD (len PP) 0 [] [] with
+    | Some pi => match xwhole PD (former kD ixD (ids (len PD))) (former kP ixP (subsL (map var pi))) with
+      | Some b0 => Some (subst_tm b0 sD) | None => None end
+    | None => None end
+  | _, _ => None end.
+
+(* the same when the last arguments (the cells that are contracted) differ, with a comparison
+   ch : c_D ≡ c_P of them: over the arity of the D side with c′ and k : c ≡ c′ added, contract k
+   (so c′ := c), compare as wholes there, and substitute c_P and ch *)
+Definition xwhole_tri (Dside Pside ch : Tm name) : option (Tm name) :=
+  match Dside, Pside with
+  | former kD ixD sD, former kP ixP sP =>
+    let PD := row_arity kD ixD in let PP := row_arity kP ixP in let n := len PD in
+    if negb (Nat.eqb n (sub_len sD)) || Nat.eqb n 0 then None else
+    let Ac := entryT PD (n - 1) in
+    let PDx := extend (extend PD Ac) (eqv Ac (var (n - 1)) (var n)) in
+    let sDl := firstn (n - 1) (sub_terms sD) ++ [List.last (sub_terms sP) dflt] in
+    match pairing_at sDl (sub_terms sP) PP PD (len PP) 0 [] [] with None => None | Some pi =>
+    let D0 := former kD ixD (ids n) in
+    let P0 := former kP ixP (subsL (map (fun i => if Nat.eqb i (n - 1) then var n else var i) pi)) in
+    match contraction n_cell (marked [S n]) PDx, ty_of2 PDx D0, ty_of2 PDx P0 with
+    | Some (G0, kap, _), Some A, Some A' => if negb (eqT A A') then None else
+      let Dk := subst_tm D0 kap in let Pk := subst_tm P0 kap in let Ak := subst_ty A kap in
+      match xwhole G0 Dk Pk with None => None | Some inner =>
+        let outer := via n_cell false PDx [S n] (eqv A D0 P0) (ext_all (poles A) [Gm A; Gm A; eqv (Gm A) (W A 0) (W A 1)]) (eqv (Gm A) (W A 0) (W A 1))
+                      (withb Ak [Dk; Pk; inner]) (ids (len PDx)) in
+        Some (subst_tm outer (subsL (sub_terms sD ++ [List.last (sub_terms sP) dflt; ch]))) end
+    | _, _, _ => None end end
+  | _, _ => None end.
+
+(* abstraction against the first m arguments of the D side: each subterm equal to one of them
+   becomes its variable; fails if a variable of the context is left *)
+Fixpoint abs_in (sD : list (Tm name)) (m f : nat) (t : Tm name) : option (Tm name) := match f with 0 => None | S f =>
+  match List.find (fun i => eqt (nth i sD dflt) t) (seq 0 m) with Some i => Some (var i) | None =>
+  match t with
+  | var _ => None
+  | former k ix s => option_map (fun l => former k ix (subsL l)) (abs_l sD m f (sub_terms s))
+  | coh D A s => option_map (fun l => coh D A (subsL l)) (abs_l sD m f (sub_terms s)) end end end
+with abs_l (sD : list (Tm name)) (m f : nat) (l : list (Tm name)) : option (list (Tm name)) := match f with 0 => None | S f =>
+  match l with [] => Some [] | t :: l => match abs_in sD m f t, abs_l sD m f l with Some a, Some b => Some (a :: b) | _, _ => None end end end.
+Definition prefix (G : Ctx name) (m : nat) : Ctx name := fold_left (fun H i => extend H (entryT G i)) (seq 0 m) empty.
+(* the whole comparison over the first m entries of the D side's arity, the later arguments of both
+   sides written over the first m *)
+Fixpoint xwhole_m (Dside Pside : Tm name) (m : nat) (fuel : nat) : option (Tm name) := match fuel with 0 => None | S fuel =>
+  match Dside, Pside with
+  | former kD ixD sD, former kP ixP sP =>
+    let PD := row_arity kD ixD in let n := len PD in
+    if negb (Nat.eqb n (sub_len sD)) || Nat.ltb n m then None else
+    let l := sub_terms sD in
+    match abs_l l m 200 (skipn m l), abs_l l m 200 (sub_terms sP) with
+    | Some restD, Some argsP =>
+      let G := prefix PD m in
+      let D0 := former kD ixD (subsL (map var (seq 0 m) ++ restD)) in
+      let P0 := former kP ixP (subsL argsP) in
+      match (match ty_of2 G D0, ty_of2 G P0 with Some A, Some A' => if eqT A A' then match xwhole G D0 P0 with Some b0 => if checks G b0 (eqv A D0 P0) then Some b0 else None | None => None end else None | _, _ => None end) with
+      | Some b0 => Some (subst_tm b0 (subsL (firstn m l)))
+      | None => match m with 0 => None | S m' => xwhole_m Dside Pside m' fuel end end
+    | _, _ => match m with 0 => None | S m' => xwhole_m Dside Pside m' fuel end end
+  | _, _ => None end end.
 Definition tbl := list (Tm name * Tm name * hat).
 Fixpoint find (tb : tbl) (a b : Tm name) : option hat := match tb with [] => None
   | (x, y, h) :: tb => if eqt x a && eqt y b then Some h else find tb a b end.
@@ -82,10 +262,10 @@ Definition M X := tbl -> option X * tbl.
 (* md: the D side is read with D (the images), or with no D (kept heads, notes/s129-dd-reading.md) *)
 Definition DT (md : bool) (tb : tbl) (t : Tm name) := if md then map_tm (Dof tb) t else t.
 Definition DY (md : bool) (tb : tbl) (A : Ty name) := if md then map_ty (Dof tb) A else A.
-Definition subsL (ts : list (Tm name)) : Sub name := fold_left (@sub_extend name) ts sub_empty.
 (* a kept comparison is keyed by its head and the arguments that differ at its use *)
 Definition key (md : bool) (mask : list bool) (a : Tm name) :=
-  if md then a else coh empty star (subsL (map (fun b : bool => if b then var 1 else var 0) mask ++ [a])).
+  if md && negb (existsb (fun b => b) mask) then a else
+  coh empty (if md then eqv star (var 0) (var 0) else star) (subsL (map (fun b : bool => if b then var 1 else var 0) mask ++ [a])).
 Section S.
 Variable md : bool.
 Variable rec : list bool -> Tm name -> Tm name -> M hat. (* the comparison of a pair of heads, computed and stored *)
@@ -99,7 +279,8 @@ Fixpoint cmpS (f : nat) (q : st) (t0 t0' : Tm name) (tb : tbl) : option (Tm name
       | None => (option_map (fun B => rfl B Dside) (ty_of2 (s_G q) Dside), tb) end else (None, tb)
   | former _ _ s, former _ _ s' | coh _ _ s, coh _ _ s' =>
       if eqt Dside Pside then (option_map (fun B => rfl B Dside) (ty_of2 (s_G q) Dside), tb) else
-      let mask := if md then [] else map (fun p => negb (eqt (subst_tm (fst p) (s_D q)) (subst_tm (snd p) (s_P q)))) (combine (sub_terms s) (sub_terms s')) in
+      let dif := map (fun p => negb (eqt (subst_tm (DT md tb (fst p)) (s_D q)) (subst_tm (snd p) (s_P q)))) (combine (sub_terms s) (sub_terms s')) in
+      let use (mask : list bool) (tb : tbl) : option (Tm name) * tbl :=
       let '(oh, tb) := match find tb (key md mask (hd t0)) (hd t0') with Some h => (Some h, tb) | None => rec mask (hd t0) (hd t0') tb end in
       match oh with None => (None, tb) | Some h =>
         let tbm := tb in (* D as it stands once the head's comparison is made *)
@@ -111,7 +292,29 @@ Fixpoint cmpS (f : nat) (q : st) (t0 t0' : Tm name) (tb : tbl) : option (Tm name
               | (Some c, tb) => inst l ss ss' (sub_extend (sub_extend (sub_extend acc (subst_tm (DT md tbm x) (s_D q))) (subst_tm x' (s_P q))) c) tb
               | (None, tb) => (None, tb) end
           | _, _, _ => (None, tb) end in
-        match inst (h_lay h) (sub_terms s) (sub_terms s') sub_empty tb with (Some r, tb) => (Some (subst_tm (h_term h) r), tb) | (None, tb) => (None, tb) end end
+        match inst (h_lay h) (sub_terms s) (sub_terms s') sub_empty tb with (Some r, tb) => (Some (subst_tm (h_term h) r), tb) | (None, tb) => (None, tb) end end in
+      let '(res, tb) := use (if md then [] else dif) tb in
+      let '(res, tb) := match res with Some c => (Some c, tb) | None =>
+        if md && existsb (fun b => b) dif then use dif tb else (None, tb) end in
+      match res with Some c => (Some c, tb) | None => if negb md then (None, tb) else
+        let xc := match t0, t0' with
+          | former k ix0 s, former k' ixP s' => match xhat (Dof tb) k ix0 k' ixP with
+                | Some (b, pi) => let sD := map (fun x => subst_tm (map_tm (Dof tb) x) (s_D q)) (sub_terms s) in
+                    if forallb (fun p => eqt (subst_tm (snd p) (s_P q)) (nth (fst p) sD dflt)) (combine pi (sub_terms s')) then Some (subst_tm b (subsL sD)) else None
+                | None => None end
+          | _, _ => None end in
+        let ok (c : Tm name) := match ty_of2 (s_G q) Dside with Some A => checks (s_G q) c (eqv A Dside Pside) | None => false end in
+        match xc with Some c => if ok c then (Some c, tb) else (None, tb) | None => match xwhole (s_G q) Dside Pside with Some c => if ok c then (Some c, tb) else (None, tb) | None =>
+          match xwhole_abs Dside Pside with Some c => if ok c then (Some c, tb) else (None, tb) | None =>
+          match (match Dside with former _ _ sD => xwhole_m Dside Pside (sub_len sD) 3 | _ => None end) with Some c => if ok c then (Some c, tb) else (None, tb) | None =>
+          match t0, t0' with
+          | former _ _ s, former _ _ s' => match cmpS f q (List.last (sub_terms s) dflt) (List.last (sub_terms s') dflt) tb with
+              | (Some ch, tb) => match xwhole_tri Dside Pside ch with Some c => if ok c then (Some c, tb) else (None, tb) | None => (None, tb) end
+              | (None, tb) => (None, tb) end
+          | _, _ => (None, tb) end end end end end end
+  | _, coh _ _ _ => if negb md then (None, tb) else match cmpS f q t0 (last_arg t0') tb with
+      | (Some c, tb) => match flip_from (s_G q) Dside Pside c with Some r => (match ty_of2 (s_G q) r with Some _ => (Some r, tb) | None => (None, tb) end) | None => (None, tb) end
+      | (None, tb) => (None, tb) end
   | _, _ => (None, tb) end end.
 End S.
 Section S2.
@@ -216,7 +419,7 @@ Definition make_genS (D0 : Ctx name) (R0 : Ty name) (D' : Ctx name) (R' : Ty nam
    for coherence heads only so far *)
 Definition makeS (mask : list bool) (t t' : Tm name) (tb : tbl) : option hat * tbl :=
   if negb md && negb (eqt t t') then (None, tb) else match t, t' with
-  | former k ix0 _, former _ ix _ => if negb md && negb (is_coh k) then (None, tb) else
+  | former k ix0 _, former k' ix _ => if negb (eqt (former k d_nil sub_empty) (former k' d_nil sub_empty)) then (None, tb) else if negb md && negb (is_coh k) then (None, tb) else
       match term_rows name T k ix0, term_rows name T k ix with
       | Some r0, Some r' => make_genS (arity r0) (result r0) (arity r') (result r') (former k ix)
           (if is_coh k then Some (fun tb => DT md tb (former k ix0 (ids (len (arity r0))))) else None) mask tb
@@ -240,7 +443,7 @@ Example inv_rows_tb : map (fun p => svT 8 (fst p) (snd p)) Linv = repeat (true, 
 Example lift_z_tb : svT 8 (lc true 1 2) (sig Enat) = (true, true). Proof. vm_compute. reflexivity. Qed.
 Example move_rows_tb : at_ Lmv [0; 1; 2; 3; 4; 9; 10; 11; 14; 15; 16; 17] = repeat true 12. Proof. vm_compute. reflexivity. Qed.
 Example move_rows_refused : at_ Lmv [6; 13] = [false; false]. Proof. vm_compute. reflexivity. Qed.
-Example last_rows_tb : at_ Llast [0; 1; 2; 3; 4; 5; 6] = [true; true; false; true; false; true; true]. Proof. vm_compute. reflexivity. Qed.
+Example last_rows_tb : at_ Llast [0; 1; 2; 3; 4; 5; 6] = [true; true; true; true; false; true; true]. Proof. vm_compute. reflexivity. Qed.
 (* the dual index at (unit) at C := the type of the lift cell at s: the row at map_data of the
    index is found, but its arity is not a context; the row at [dix] has a context *)
 Definition un : name := n_st (mk_st s_unit true 1 0).

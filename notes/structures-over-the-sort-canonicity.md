@@ -134,4 +134,3 @@ Bases of this form are derived from the base ⋆ (`reviews/structures-over-the-s
 | | Owner |
 |---|---|
 | K1, the row of ordinary first structures relative to X_s, residuals as sources | S107 |
-| A reading of the derivation of lists | "Check kernel derivations and decidability" |

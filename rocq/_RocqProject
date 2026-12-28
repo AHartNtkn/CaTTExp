@@ -182,6 +182,7 @@ WhiskerSide.v
 DesUnitLaws.v
 Core/Contract.v
 Core/Variables.v
+Core/ContractPoint.v
 Core/ContractRun.v
 Core/ContractDeep.v
 Core/ContractSteps.v
@@ -193,6 +194,9 @@ Core/ContractStrict.v
 Core/ContractTable.v
 Core/ContractShapes.v
 Core/InductionEvery.v
+Core/LaterPaths.v
+Core/LaterPoint.v
+Core/LaterEntries.v
 Core/ContractLater.v
 Core/ArrowLaws.v
 Core/SameArrow.v

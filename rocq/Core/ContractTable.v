@@ -25,7 +25,7 @@ Definition same_named (a b : named N) : bool := match a, b with
 Lemma same_named_sound a b : same_named a b = true -> a = b.
 Proof. destruct a, b; cbn; try discriminate; intros e; f_equal; auto using coh_name_eqb_sound. Qed.
 Lemma same_named_refl a : same_named a a = true.
-Proof. destruct a as [c|n]; cbn; auto. now destruct c as [|[]|[]]. Qed.
+Proof. destruct a as [c|n]; cbn; auto. now destruct c as [|[]|[]|[]]. Qed.
 Definition kernel_table : table (named N) := {|
   term_rows := fun k ix => match k with rule c => coh_rows rule same_named c ix | defined _ => None end;
   same_name := same_named; same_name_sound := same_named_sound;

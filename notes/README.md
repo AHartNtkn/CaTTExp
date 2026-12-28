@@ -348,7 +348,8 @@ Read in this order. The first five are the present rules and what follows from t
 - [probe-fragment.md](probe-fragment.md): The probe fragment 𝒞 for Lemma P_𝒞: definition, closure, and the site.
 - [syn-pair-algebraic-gluing.md](syn-pair-algebraic-gluing.md): (Syn-Pair) clause 1 by algebraic gluing: a route with no Pair target for Gl.
 - [theorem-r-proof.md](theorem-r-proof.md): Theorem R: every term is strictly natural in diagram models.
-- [diagram-models.md](diagram-models.md): the diagram models 𝒱^{(J)} of Theorem R, built and proved functorial with the product law (H2(b)); the corrected model category 𝓜_or (E11; unread).
+- [diagram-models.md](diagram-models.md): the diagram models 𝒱^{(J)} of Theorem R, built and proved functorial with the product law (H2(b)); the corrected model category 𝓜_or (E11; read, holds).
+- [multimap-presentation.md](multimap-presentation.md): the same presentation for lists of inputs and cells in every gap, on a site of planar trees, with strict substitution and diagram shapes (S153 (a); unread).
 - [accessible-with-limits.md](accessible-with-limits.md): an accessible ∞-category with small limits has an initial object and is presentable, for first structures (E11; unread).
 
 ## The surface

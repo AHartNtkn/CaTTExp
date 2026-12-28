@@ -43,7 +43,7 @@ Definition unx g (x : map_) (h x' : map_) (hx : Tm name) : eq_ :=
   let V := dom x in let p := tm (p1 V x) in let a := along1 g V (cod_ h) (tm h) p in
   path (turn (one_l x)) [turn (eqn V (pP g) a p (const1 g V (cod_ h) (tm h) p)); eqn V (pP g) a (tm (cmp h x')) hx].
 (* S(φ) : N ↓ V → N ↓ V′ *)
-Definition Sidx := ext_index 4 Ep 5 (ext_head n_st true (v 0) (v 1) (v 2) (v 4) (v 5)).
+Definition Sidx := open_index 4 Ep (ext_head n_st true (v 0) (v 1) (v 2) (v 4) (v 5)).
 Definition Sl g (x h x' : map_) hx : list (Tm name) := pl g ++ [dom x; tm x] ++ [dom x'; tm x'] ++ [tm h; hx].
 Definition Smap g (x h x' : map_) hx : map_ :=
   mp (Cm g (dom x) (tm x)) (Cm g (dom x') (tm x')) (former (n_st (mk_st s_nat true 4 0)) Sidx (list_sub (Sl g x h x' hx ++ [one1 (Cm g (dom x) (tm x))]))).

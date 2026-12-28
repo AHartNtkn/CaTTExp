@@ -80,7 +80,6 @@ Proof.
   - apply (graded_fall structure rule (same_head eq_name) multimap b 1 kernel_weight (own (rule plain_name) eq_refl) (own (rule (via_name false)) eq_refl)) with (T := with_definitions KT defs); try reflexivity; try exact found; try exact all.
     + intros n. now rewrite own.
     + intros a' b' c'. now rewrite own.
-    + exact (same_head_sound eq_name eq_sound).
     + intros s'. now rewrite own.
   - assert (ix = d_nil) as -> by (destruct ix; [reflexivity|discriminate found..]). exact (closed_falls b own _ r (descent_run b d) found).
   - apply (shapes_fall structure multimap rule shape b 1 kernel_weight) in found; [exact found|try apply le_n; try reflexivity; intros; now rewrite own..].

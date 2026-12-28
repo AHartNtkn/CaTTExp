@@ -104,13 +104,14 @@ Proof.
   destruct t as [x| |]; try discriminate. rewrite !andb_true_iff. intros [[c d] _]. split; [split; assumption|].
   apply Nat.leb_le in c. apply Nat.ltb_lt in d. unfold sort_at. rewrite stars_at by lia. rewrite andb_true_r. apply Nat.leb_le. lia.
 Qed.
+Lemma entry_stars Γ G m t : tau_entry (len G) (len Γ) (len Γ) (stars Γ m) t = true -> tau_entry (len G) (len G) (len G) (stars G m) t = true.
+Proof. unfold tau_entry. rewrite !stars_len. replace (len Γ + m - len Γ) with m by lia. now replace (len G + m - len G) with m by lia. Qed.
 Lemma cov_stars Γ G m C : c_covariant structure (same_head eq_name) (Kernel.multimap (N := N)) (len G) (len Γ) (len Γ) (stars Γ m) C = true -> c_covariant structure (same_head eq_name) (Kernel.multimap (N := N)) (len G) (len G) (len G) (stars G m) C = true.
 Proof.
   unfold c_covariant. rewrite !stars_len. replace (len Γ + m - len Γ) with m by lia. replace (len G + m - len G) with m by lia.
-  destruct (bottom_of C) as [[s t]|]; [|discriminate]. rewrite !andb_true_iff, !orb_true_iff. intros [a [[[b|b]|b]|b]]; split; auto.
-  - left. left. right. now apply (tau_stars Γ).
-  - left. right. destruct (ext_args _ _ t) as [[[[[N0 P0] n0] X0] x0]|]; [|discriminate]. apply andb_true_iff in b as [b1 b2]. apply andb_true_iff. split; [exact b1|now apply (tau_stars Γ)].
-  - right. revert b. apply open_head_mono; [exact (fun a h => h)|]. apply oleaf_mono; [|exact (fun a h => h)]. intros k h. now apply (tau_stars Γ).
+  destruct (bottom_of C) as [[s t]|]; [|discriminate]. rewrite !andb_true_iff, !orb_true_iff. intros [a [[b|b]|b]]; split; auto.
+  - left. right. now apply (tau_stars Γ).
+  - right. revert b. apply open_head_mono; [exact (fun a h => h)|]. apply oleaf_mono; [|exact (fun a h => h)]. intros k h. now apply (entry_stars Γ).
 Qed.
 Definition frame_ix Γ m G g C : Data H := d_ctx (stars Γ m) [] (d_ctx G [] (d_sub g (d_ty C d_nil))).
 Definition plain_ix G m C : Data H := d_ctx (stars G m) [] (d_ty C d_nil).

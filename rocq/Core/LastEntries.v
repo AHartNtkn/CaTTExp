@@ -22,7 +22,7 @@
    That entries of these forms give a forgetful functor that creates
    colimits is an argument on paper, not proved here (for the extended sources,
    notes/extension-by-comma.md §1). The table's test of equal heads is assumed sound, which is
-   needed to read N ↓ X off [classify]. *)
+   needed to read N ↓ X off [ext_source]. *)
 From Stdlib Require Import Arith.PeanoNat Bool.Bool Lists.List Lia.
 From CaTTExp Require Import Core.Syntax Core.Typing Core.Cells Core.Contract Core.Brep Core.StructureNames Core.Structures Core.CarrierData Core.StructuresGrpd Core.Kernel.
 Import ListNotations.
@@ -51,7 +51,7 @@ Lemma parts_fixed q (E : Ctx K) ts ps : all_parts st eqK mm q E ts = Some ps -> 
 Proof.
   revert ps. induction ts as [|t ts IH]; intros ps h f no u i; [destruct i|]. cbn [all_parts] in h.
   destruct (classify st eqK mm q E t) as [p|] eqn:c; [|discriminate]; destruct (all_parts st eqK mm q E ts) as [ps'|] eqn:a; [|destruct p; discriminate].
-  destruct p as [k|k d| |]; try discriminate; injection h as <-; cbn [filter is_sort forallb is_open negb andb] in f, no; try discriminate.
+  destruct p as [k| |]; try discriminate; injection h as <-; cbn [filter is_sort forallb is_open negb andb] in f, no; try discriminate.
   destruct i as [<-|i]; [exact (const_uses _ _ _ c)|exact (IH _ eq_refl f no _ i)].
 Qed.
 Lemma parts_one q (E : Ctx K) ts ps : all_parts st eqK mm q E ts = Some ps -> length (filter is_sort ps) = 1 -> forallb (fun p => negb (is_open p)) ps = true ->
@@ -59,7 +59,7 @@ Lemma parts_one q (E : Ctx K) ts ps : all_parts st eqK mm q E ts = Some ps -> le
 Proof.
   revert ps. induction ts as [|t ts IH]; intros ps h f no; cbn [all_parts] in h; [injection h as <-; discriminate f|].
   destruct (classify st eqK mm q E t) as [p|] eqn:c; [|discriminate]; destruct (all_parts st eqK mm q E ts) as [ps'|] eqn:a; [|destruct p; discriminate].
-  destruct p as [k|k d| |]; try discriminate; injection h as <-; cbn [filter is_sort length forallb is_open negb andb] in f, no; try discriminate.
+  destruct p as [k| |]; try discriminate; injection h as <-; cbn [filter is_sort length forallb is_open negb andb] in f, no; try discriminate.
   - destruct (classify_sort st eqK mm _ _ _ _ c) as [-> sk]. exists k, 0. split; [exact sk|split; [reflexivity|]].
     intros [|j] t' nj e; [lia|]. cbn [nth_error] in e. apply nth_error_In in e.
     destruct (filter is_sort ps') eqn:fe; [|discriminate f]. exact (parts_fixed _ _ _ _ a fe no _ e).
@@ -87,14 +87,18 @@ Qed.
 Lemma ends_src q (E : Ctx K) S T : ends_ok st eqK mm false q E S T = true -> exists k, at_carrier q E S k.
 Proof. unfold ends_ok. destruct (classify st eqK mm q E S) as [c|] eqn:e; [|discriminate].
   destruct (classify st eqK mm q E T) as [ct|]; [|destruct c; discriminate]. intros h.
-  destruct c as [k|k d| |].
+  destruct c as [k| |].
   - destruct (classify_sort st eqK mm _ _ _ _ e) as [-> sk]. exists k. split; auto.
-  - destruct (classify_ext st eqK mm eqK_sound _ _ _ _ _ e) as (dir & N & P & n & -> & uN & uP & un & sk & kd & qd & l).
-    exists k. split; [exact sk|right; left]. exists dir, N, P, n, d. repeat split; auto.
   - destruct ct; discriminate h.
-  - cbn [negb andb] in h. destruct (classify_open st eqK mm _ _ _ e) as [_ oh].
+  - assert (h' : prod_source st eqK q E S || ext_source st eqK q E S = true) by (destruct ct; exact h). clear h. apply orb_true_iff in h' as [h|h].
+    2:{ unfold ext_source in h. destruct (ext_args st eqK S) as [[[[[N P] n] [k| |]] [d| |]]|] eqn:a; try discriminate.
+      destruct (ext_args_sound st eqK eqK_sound _ _ _ _ _ _ a) as [dir ->]. rewrite !andb_true_iff, negb_true_iff, !orb_false_iff in h.
+      destruct h as [[[[[[uN uP] un] sk] kd] qd] l]. apply Nat.ltb_lt in kd. apply Nat.leb_le in qd.
+      exists k. split; [exact sk|right; left]. exists dir, N, P, n, d. repeat split; auto.
+      destruct (lookup E d) as [[|[] [k'| |] P' [|g]|]|]; try discriminate. apply andb_true_iff in l as [ek eP].
+      apply Nat.eqb_eq in ek as <-. apply (proj1 (proj2 (eqb_sound K eqK eqK_sound))) in eP as ->. reflexivity. }
+    destruct (classify_open st eqK mm _ _ _ e) as [_ oh].
     destruct (open_head_elim st eqK mm eqK_sound _ _ _ oh) as (f & i & E' & s & -> & _ & _ & oa).
-    assert (h' : prod_source st eqK q E (former (st (mk_st s_form f (sub_len s) i)) (d_ctx E' [] d_nil) s) = true) by (destruct ct; [exact h|discriminate|exact h|exact h]). clear h. rename h' into h.
     cbn [prod_source] in h. rewrite !andb_true_iff in h. destruct h as [[[hs es] n1] fl]. apply eqK_sound in hs. rewrite hs.
     apply (proj1 (proj2 (proj2 (eqb_sound K eqK eqK_sound)))) in es as ->.
     apply Nat.eqb_eq in n1. destruct (one_true _ _ n1) as (i0 & a & ea & la & others). destruct a as [k| |]; try discriminate. cbn [carrier_leaf] in la.

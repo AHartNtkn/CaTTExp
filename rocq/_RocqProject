@@ -393,8 +393,8 @@ Core/ConeCellsExamples.v
 Core/PlanarRule.v
 Core/PlanarRuleExamples.v
 Core/PlanarTree.v
-Core/PlanarComparison.v
 Core/PlanarTreeExamples.v
+Core/PlanarComparison.v
 Core/PlanarWordExamples.v
 Core/PlanarCover.v
 Core/GapExamples.v

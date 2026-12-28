@@ -5,6 +5,7 @@
    The same for cells between multimaps: T of a cell, and T of a vertical composite ([cells_vertical]). *)
 From Stdlib Require Import Arith.PeanoNat Lists.List Bool.Bool.
 From CaTTExp Require Import Core.Syntax Core.Typing Core.Contract Core.Multimap Core.PlanarRule Core.PlanarTree.
+From CaTTExp Require Core.PlanarTreeExamples.
 Import ListNotations.
 Local Notation v := (@var pname). Local Notation Tm := (Tm pname). Local Notation Ty := (Ty pname).
 Definition ctx (l : list Ty) := fold_left (@extend pname) l empty. Definition subs (l : list Tm) := fold_left (@sub_extend pname) l sub_empty.
@@ -55,8 +56,11 @@ Definition shapes := [ {| inputs := 1; into := 0; inner := 1 |}; {| inputs := 2;
 Example composites : map (fun s => accepted (Copies s) (hat s)) shapes = repeat true 6.
 Proof. vm_compute. reflexivity. Qed.
 
-(* What the rule must refuse, at well-typed types. Reading a coherence at its contraction leaves out the
-   arguments of type ≡, so these are the types that differ from a valid one only there or in one map. *)
+(* What the rule must refuse, at well-typed types. The next four and [two_cells] below are refused because of
+   their contexts: two parallel maps or cells, a loop, or no contraction. Over these contexts the rule refuses
+   every coherence, also T(m) ≡ T(m), so they say nothing about how the terms are read. The refusals that do
+   are [carry_order] and [transported_square], where another type over the same context is accepted.
+   (Found by "Review the Rocq port".) *)
 Definition refused G A : bool * bool := (typed G A, accepted G A).
 (* two maps with nothing between them *)
 Example two_maps : let G := ctx (obs 3 ++ [mor [x 0; x 1] (x 2); mor [x 0; x 1] (x 2)]) in
@@ -106,4 +110,26 @@ Proof. vm_compute. reflexivity. Qed.
 Example cells_vertical : map (fun n => accepted (Two n) (cells_hat n)) (seq 0 4) = repeat true 4.
 Proof. vm_compute. reflexivity. Qed.
 Example two_cells : map (fun n => refused (Pair n) (pair_hat n)) (seq 0 4) = repeat (true, false) 4.
+Proof. vm_compute. reflexivity. Qed.
+
+(* Every coherence of a type replaced by its transport: its context gets a copy n of the target t and a cell
+   t ≡ n, and the arguments there are t and refl. So each term in the type is read at a contraction.
+   (By "Review the Rocq port", who used it to test the rule on more shapes.) *)
+Fixpoint transport_ty (A : Ty) : Ty := match A with
+  | star => star | arrg B t u g => arrg (transport_ty B) (transport_tm t) (transport_tm u) g | eqv B t u => eqv (transport_ty B) (transport_tm t) (transport_tm u) end
+with transport_tm (t : Tm) : Tm := match t with
+  | var i => var i | coh D A s => coh D A (transport_sub s)
+  | former k ix s => match k, ix with
+     | rule plain_name, d_ctx D _ (d_ty A _) => let D := transport_ctx D in let A := transport_ty A in let s := transport_sub s in let n := var (len D) in
+        let given B t := sub_extend (sub_extend s (subst_tm t s)) (refl_ rule (subst_ty B s) (subst_tm t s)) in
+        match A with
+        | star => former k ix s
+        | arrg B a t g => coh_ rule (extend (extend D B) (eqv B t n)) (arrg B a n g) (given B t)
+        | eqv B a t => coh_ rule (extend (extend D B) (eqv B t n)) (eqv B a n) (given B t) end
+     | _, _ => former k ix (transport_sub s) end end
+with transport_sub (s : Sub pname) : Sub pname := match s with sub_empty => sub_empty | sub_extend s t => sub_extend (transport_sub s) (transport_tm t) end
+with transport_ctx (G : Ctx pname) : Ctx pname := match G with empty => empty | extend G A => extend (transport_ctx G) (transport_ty A) end.
+(* Cells α and β at two vertices of a tree, whiskered in the two orders: the interchanger goes one way only, and it is no ≡ *)
+Example transported_square : let G := PlanarTreeExamples.Sq in let q A := refused G (transport_ty A) in
+  (q PlanarTreeExamples.square, q PlanarTreeExamples.square_back, q PlanarTreeExamples.square_eqv) = ((true, true), (true, false), (true, false)).
 Proof. vm_compute. reflexivity. Qed.

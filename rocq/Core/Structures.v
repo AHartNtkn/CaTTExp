@@ -1370,6 +1370,21 @@ Fixpoint wAk (ps : list part) (g k : nat) (cl : list (Ty K)) {struct k} : Ty K :
 (* The pattern at height k + 1 *)
 Definition wpat (ps : list part) (g k : nat) : Ctx K * Ty K := (cx (wbase ps (wcol ps g k)), wAk ps g k (wcol ps g k)).
 
+(* Levels of → at a list source, over [lslots] and the pairs of the levels: level j + 1
+   whiskers its cell t by the coherence over [wpat] at height j + 1, at the slots of the
+   list, the pairs below and t ([wargs]). *)
+Definition wargs (ps : list part) (j : nat) (t : Tm K) : list (Tm K) :=
+  let n := length ps in let m := length (wcar ps) in
+  map var (seq 0 n) ++ map (fun i => var (n + nth i (wcar ps) 0)) (seq 0 m) ++ [var (3 * n)] ++
+  map var (seq (S (3 * n)) (2 + 2 * j)) ++ [t] ++ map (fun i => var (2 * n + nth i (wcar ps) 0)) (seq 0 m).
+Definition lcoh (ps : list part) (j : nat) (t : Tm K) : Tm K :=
+  coh_ cell (fst (wpat ps 0 j)) (snd (wpat ps 0 j)) (sb (wargs ps j t)).
+Fixpoint alvl (ps : list part) (k : nat) : Ty K * (Tm K -> Tm K) := match k with
+  | 0 => llvl ps 0
+  | S j => let '(R, W) := alvl ps j in
+      let u := var (S (3 * length ps) + 2 * j) in let v := var (S (S (3 * length ps) + 2 * j)) in
+      (arr R (W u) (W v), lcoh ps j) end.
+
 (* The levels of a tower with their ends moved along τ *)
 Definition at_tgt (tgt : Sub K) (ds : list (bool * Tm K * Tm K)) : list (bool * Tm K * Tm K) :=
   map (fun '(d, u, v) => (d, subst_tm u tgt, subst_tm v tgt)) ds.

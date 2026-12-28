@@ -57,6 +57,7 @@ Run `make -j4 audit` from `rocq/`. An audited row gives a proof checked against 
 | 15 | Open · duality |
 | 16 | Open · mirror |
 | C.1 | `Soundness/Shapes.v` · `Shape`, `ShapeMap`, `shape_maps_generated`, `shape_factorization_unique` give the diagram shapes, generation by elementary maps and the projection–face factorization. |
+| C.5, S1 | `Soundness/ShapeReedy.v` · `shape_projection_section` splits projections. `Soundness/ShapeEZ.v` · `nondegenerate_decomposition_unique` proves uniqueness for every presheaf. `choose_degeneracy_root_by_equality` computes a root given decidable equality at each shape. General strict sections remain open. |
 | S1–S13 | Open · all intermediate claims at every shape, Part C.5 |
 | S, S′, S″ | Open · soundness, consequences and adequacy. The model interface is also open. |
 | K, K′ | Open · canonicity and conservativity |

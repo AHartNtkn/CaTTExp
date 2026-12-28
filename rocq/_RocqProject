@@ -78,3 +78,5 @@ FreeStructure/TypingWith.v
 FreeStructure/Weakening.v
 Facts/UniqueTypes.v
 Soundness/Shapes.v
+Soundness/ShapeReedy.v
+Soundness/ShapeEZ.v

@@ -605,6 +605,20 @@ impl Checker {
                 let Tm::Coh(_, ra) = self.st.tmd(rp[7]).clone() else { return Err("x".into()) };
                 eprintln!("  r′ {} tree = {}", nm, self.abc_tree(ra[ra.len() - 14 + off], 0));
             }
+            {
+                let mut sg1 = vec![w]; sg1.extend_from_slice(c);
+                let mut sg2 = vec![w]; sg2.extend_from_slice(c2);
+                let b1f = self.ac_beta_arrow(b, &sg1, g)?;
+                let b2f = self.ac_beta_arrow(b, &sg2, g)?;
+                let bcx = self.ac_betac_leg(b, w, c, c2, m, xi)?;
+                let bcy = self.ac_betac_leg(b, w, c, c2, m, yi)?;
+                for (nm, t) in [("ksN", ca[nn + 9]), ("ktN", ca[nn + 12]), ("b1f", b1f), ("b2f", b2f), ("bcx", bcx), ("bcy", bcy)] {
+                    let mut seen = std::collections::HashSet::new();
+                    let mut out = std::collections::BTreeMap::new();
+                    self.abc_atoms(t, &mut seen, &mut out);
+                    eprintln!("ATOMS {}: {:?}", nm, out.keys().collect::<Vec<_>>());
+                }
+            }
             for (nm, off) in [("s", 8usize), ("s2", 9usize), ("t", 11), ("t2", 12)] { eprintln!("  {} = {}", nm, self.abc_tree(ca[nn + off - 1], 0)); let x = ca[nn + off - 1]; let mut fs = vec![]; self.abc_cfactors(x, &mut fs); eprintln!("     comp factors: {}", fs.join(" ; ")); }
         }
         if std::env::var("KBCA_DBG").is_ok() {
@@ -1896,5 +1910,22 @@ impl Checker {
             }
         }
         out.push(if hd == "lift0" || hd == "mv" || hd == "mv2" { format!("{}<{}>", hd, s.len()) } else { s.chars().take(60).collect() });
+    }
+}
+
+impl Checker {
+    /// debug: the Sg atoms (by kind and brep) under a term, with the heads seen
+    pub(crate) fn abc_atoms(&mut self, x: TmId, seen: &mut std::collections::HashSet<TmId>, out: &mut std::collections::BTreeMap<String, usize>) {
+        if !seen.insert(x) { return; }
+        match self.st.tmd(x).clone() {
+            Tm::Coh(_, a) => { for y in a { self.abc_atoms(y, seen, out); } }
+            Tm::Sg(k, b, a) => {
+                let key = format!("{:?}@{:?}", k, b).chars().take(40).collect::<String>();
+                *out.entry(key).or_insert(0) += 1;
+                for y in a { self.abc_atoms(y, seen, out); }
+            }
+            Tm::MM(_, a) => { for y in a { self.abc_atoms(y, seen, out); } }
+            _ => {}
+        }
     }
 }

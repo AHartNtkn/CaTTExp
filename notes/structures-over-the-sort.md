@@ -237,4 +237,5 @@ In both cases there is an assumption more and no new result. So (B ▸ ⋆) stay
 
 | | Owner |
 |---|---|
-| Whether it goes on the sheet, after Anthony has seen the design; then the formalization | "Design a universe of ω-categories" |
+| Whether it goes on the sheet, after Anthony has seen the design | "Design a universe of ω-categories" |
+| Rocq encoding, on a branch | "Check the researchers' universe formalization" |

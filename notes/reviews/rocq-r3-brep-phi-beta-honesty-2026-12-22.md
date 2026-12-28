@@ -79,7 +79,7 @@ No example has D ≠ P (F3).
 
 ## Fixes
 
-- **F1 (ledger).** `notes/open-issues.md` S86 (line 178) and `notes/port-scope.md` R3 (line 35) still list β as "Next"/open. `BrepPhi.v:136` refers to "ledger S86" for the open higher-Θ case, but S86 does not mention it. Record in both: "β (BREP-β) at a general Φ for Θ of dimension ≤ 1, as the cylinder of the cone context (`k1`), `inv`, with `natural` and `result_typed` extended; β for higher Θ open."
+- **F1 (ledger).** `notes/open-issues.md` S86 (line 178) and `notes/archive/port-scope.md` R3 (line 35) still list β as "Next"/open. `BrepPhi.v:136` refers to "ledger S86" for the open higher-Θ case, but S86 does not mention it. Record in both: "β (BREP-β) at a general Φ for Θ of dimension ≤ 1, as the cylinder of the cone context (`k1`), `inv`, with `natural` and `result_typed` extended; β for higher Θ open."
 - **F2 (examples state their types).**
   - Replace `product_beta_0` (`BrepPhiExamples.v:202`) by a full check, which I verified holds (`= true`): `checks [] PW (pβ 0) (arr (obs 2 0) (whisker 0 0 (arr star (var 2) prodU) Lp (arr star prodU (var 0)) fstl) (var 3))`, with `Lp` the pairing Λ and `prodU`, `fstl` the product and its first leg at (var 0, var 1).
   - Add a check for `aβ 2` that its plus end is `β₁ ∗₁ α` and its minus end begins with `(L ∗₀ π_h) ∗₁ assoc`, for example by matching the outer composite and comparing the inner pieces with `eqb_tm`.

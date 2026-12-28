@@ -414,7 +414,7 @@ Statements about fibrations are required in the cocartesian and the cartesian fo
    - `make tests` takes at most 2 minutes more.
    - The Rocq version and all libraries are pinned.
 
-   *Why these limits are attainable.* General lemmas about an inductive syntax are checked in milliseconds. An earlier stage of this project's Rocq code built in 28 seconds on 4 cores (`notes/port-scope.md`). It had syntax and typing, and no soundness or canonicity proof. The build became slow through tables of examples, computed closed terms, and case analysis over large tables of rules. This document rules out the first two, and the third is avoided by general lemmas about all rules.
+   *Why these limits are attainable.* General lemmas about an inductive syntax are checked in milliseconds. An earlier stage of this project's Rocq code built in 28 seconds on 4 cores (`notes/archive/port-scope.md`). It had syntax and typing, and no soundness or canonicity proof. The build became slow through tables of examples, computed closed terms, and case analysis over large tables of rules. This document rules out the first two, and the third is avoided by general lemmas about all rules.
 8. **Readable statements.** One file, `Statements.v`, states every theorem of Parts B–E as a definition of type `Prop` or `Type`, under its number in this document. It imports definitions only. Each definition of Part A has a comment with its number and the section of the sheet. Each field of `StandardModel` has its label (P1–P14, O1, O2) and its source.
 
 ---

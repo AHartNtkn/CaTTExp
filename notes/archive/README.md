@@ -391,3 +391,6 @@ What each question asked and what the answer showed is in `conjectures/README.md
   - `reviews/universe-free-deloopings-2026-12-22.md`
   - `reviews/whisker-distribution-check-2026-12-22.md`
 - [truncation-descent-derivation.md](truncation-descent-derivation.md): (DESC-tr) in the old kernel, by an explicit tower; replaced by `../wanted-rows-second-batch.md` §5.1.
+- [port-scope.md](port-scope.md): The plan and status of the move to Rocq, and what happened to each part of the Agda.
+- [rocq-kernel-design.md](rocq-kernel-design.md): How the formers entered the earlier Rocq kernel.
+- [rocq-desc-plan.md](rocq-desc-plan.md): (DESC) and the finite fibration data in the earlier Rocq kernel.

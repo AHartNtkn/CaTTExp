@@ -1,7 +1,7 @@
 -- kcheck: surface
 -- Vignette 49. The surface relation ≈ (spec Q0.3) as a gate on insertion:
 -- a gap is closed only when its two ends have one normal form (NF′ of
--- rocq/Surface/NormalForm.v, approx.rs). Each check below is written as a
+-- rocq/Surface/NormalForm.v at commit ead440351, approx.rs). Each check below is written as a
 -- user would write it, with no associator, unitor or whisker distribution.
 -- The fails are the places where ≈ correctly refuses (interchange), or
 -- where the elaborator cannot yet produce the cell (marked LIMIT).

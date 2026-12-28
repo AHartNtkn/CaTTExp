@@ -1,0 +1,103 @@
+(* Side conditions that must fail, each beside a similar one that holds *)
+From CaTTExp.Tests Require Export OverStar.
+Definition sc D A := s_coherent (tel_ctx D) (lower_ty (length D) A).
+Definition m1 := maps [v 0] (v 1). Definition m2 := maps [v 1] (v 2).
+Definition two2 := [star; star; star; m1; m1; cell To 1 m1 (v 3) (v 4); m2; m2; cell To 1 m2 (v 6) (v 7)].        (* α : f → f′ and β : g → g′ *)
+Definition α := Cel (view (cell To 1 m1 (v 3) (v 4))) (v 5). Definition β := Cel (view (cell To 1 m2 (v 6) (v 7))) (v 8).
+Definition fb f := pre (v 0) f β. Definition ag g := postc α (v 2) g.
+Definition l1 := term (seqc (fb (v 3)) (ag (v 7))). Definition l2 := term (seqc (ag (v 6)) (fb (v 4))).
+Definition fg f g := thenm (v 0) (v 1) (v 2) f g. Definition HH := cell To 1 (maps [v 0] (v 2)) (fg (v 3) (v 6)) (fg (v 4) (v 7)).
+Definition sg0 d es := s_signature (Sg d es).
+Definition sig_ d n es := s_signature (sig d n es (map v (rev (seq 0 n)))).
+Definition fn A C := gen (functions_sg A C) 0.
+Definition over_star A := fld [el Cocart After 8; carrier] A.
+Definition two_cell := let es := arrow1 Cocart After in field (cell To 1 (cell To 1 (maps [v 25] (v 16)) (v 7) (v 7)) (v 2) (v 2)) [None] :: es.
+Definition accepted : list side_condition :=
+ [ s_any (Sg First (fld [el Cocart After 8; carrier] (maps [v 7] (v 8)))); sc two2 (cell To 1 HH l1 l2);
+   sig_ First 1 [carrier; op_ (maps [fn (v 0) (v 1)] (v 1))]; sig_ Last 1 [carrier; op_ (maps [v 1] (fn (v 0) (v 1)))]; sg0 First (valued (over_star (maps [v 8] (v 8))) (itself (v 9) (fam Cocart After 1)))].
+Definition natural_types := [maps [top] (v 5); maps [top] (fn top (v 5))].
+Definition unnatural_types := [maps [v 5] (v 5); maps [top] (fn (v 5) top)].
+Definition refused : list side_condition :=
+ [ sc two2 HH; sc two2 (maps [v 0] (v 2));                                                                                    (* two cells f ; g → f′ ; g′ *)
+   sc two2 (cell To 1 HH l2 l1);                                                                 (* the interchanger in the other direction *)
+   sc [star; star; m1] (maps [v 1] (v 0)); sc [star; star; m1; m1] (cell Eq 1 m1 (v 2) (v 3));
+   sc [star; star] (eqT star (v 0) (v 1)); sc [star; star; m1; m1; cell To 1 m1 (v 2) (v 3)] (cell To 1 m1 (v 3) (v 2));
+   sc [star; star; m1; m1; cell To 1 m1 (v 2) (v 3)] (cell To 0 m1 (v 2) (v 3));                    (* the other gap *)
+   sc [star; star; star] (maps [v 0; v 1] (v 2)); sc [star; star; maps [v 0; v 0] (v 1)] (maps [v 0] (v 1));
+   sc [star; star; m1; maps [v 0] (v 0)] m1; s_coherent [star] star;
+   sig_ First 1 [carrier; op_ (maps [fn (v 1) (v 0)] (v 1))];                               (* X contravariant in a source of a first signature *)
+   sig_ Last 1 [carrier; op_ (maps [v 1] (fn (v 1) (v 0)))];                                (* and in a target of a last one *)
+   sig_ Last 1 [carrier; proj (v 0)];                                                        (* no base in a last signature *)
+   sig_ First 1 [carrier; op_ (maps [v 1] (v 0))]; sig_ Last 1 [carrier; op_ (maps [v 0] (v 0))];
+   sig_ Last 1 [carrier; op_ (maps [v 1; v 1] (v 0))];                                      (* X twice in a last signature *)
+   sg0 First (over_star (maps [v 8] (v 8)));                                                 (* no value over ⋆ *)
+   sig_ First 1 [carrier; proj (v 0); op_ (maps [v 0] (v 1))];                              (* no value over a base *)
+   sg0 First two_cell; sg0 First (over_itself two_cell);                                      (* a directed 2-cell over ⋆ *)
+   sg0 First (valued (over_star (maps [v 8; v 8] (v 8))) (itself (v 9) (fam Cocart After 1)));       (* two sources over ⋆ *)
+   sg0 First (valued (over_star (maps [v 8] (v 8))) (itself (v 9) (Fam Cart After (vs 1 8))));          (* the other variance *)
+   sg0 First (valued (over_star (maps [Core.core (v 8)] (v 8))) (structure (v 9) (Sg Last [field (maps [times (v 0) (v 11)] (v 11)) [Some 1]; field (maps [v 0] (wk 1 (Core.core (v 9)))) [Some 1]; carrier])));
+   s_signature (Sg First [el Cocart After 8; proj (v 0); carrier]);                                              (* two bases *)
+   s_any (Sg First (fld [el Cocart After 8; carrier] (maps [v 8] (v 7))));                   (* an entry that ends in E *)
+   sg0 First [field (maps [v 0] (v 0)) [None]; carrier];                                      (* a wrong record *)
+   s_gap To 0 star; s_gap To 2 (maps [v 0] (v 1)); s_gap To 1 (cell Eq 1 (maps [v 0] (v 1)) (v 2) (v 2)); s_gap To 0 (cell To 1 (maps [v 0] (v 1)) (v 2) (v 2)) ].
+(* Terms U(Ψ) of ⋆ over Core(X), for a carrier X over ⋆, as the value of d : Core(X) → X. After k entries of Ψ the carrier X is
+   v (k + 9). [T] is the family a ↦ El_a over Core(X) *)
+Definition X_ (k : nat) : tm := v (k + 9). Definition CX k := Core.core (X_ k). Definition TX k := pulled (CX k) (Core.incl (X_ k)) (X_ k) (fam Cocart After (k + 1)).
+Definition with_value (d : dir) (es : list entry) : list entry :=
+  valued (over_star (maps [Core.core (v 8)] (v 8))) (structure (X_ 0) (Sg d (fold_right (fun e es => record es e :: es) [] es))).
+Definition f_ A := field A []. Definition W_ := [f_ (maps [v 0] (CX 1)); carrier]. Definition P_ := [proj (CX 1); carrier].
+Definition cell_at k (S_ : tm) q := f_ (eqT (maps [S_] (CX k)) (thenm S_ (val_total (TX k)) (CX k) (v 0) (val_map (TX k))) q).
+Definition W_and_X k := comma_ob_sg true 1 (CX k) (v (k - 1)) top (bang (CX k)) (bang (v (k - 1))).                                       (* W × Core(X), not over Core(X) *)
+(* r : a ≡ a, over the identity of a ; T → Core(X), with the cell o_a : a ; T ≡ p *)
+Definition loop (based_on : tm) := let A := maps [v 3] (val_total (TX 4)) in let H k := last_gap (view (maps [v k] (CX k))) in
+  let at_ k a := thenm (v k) (val_total (TX (S k))) (CX (S k)) (v a) (val_map (TX (S k))) in
+  let r := field (eqT A (v 1) (v 1)) [Some 1] in
+  let c := followed (eqT A (v 1) (v 1)) (CX 4) (val_map (TX 4)) in
+  let w := refl (last_gap (view (maps [v 4] (CX 5)))) (src (hom_of c) 0) in
+  [f_ (eqT (ty_of (hom_of c)) (term c) (based (hom_of c) w based_on (v 1))); r; cell_at 3 (v 2) (v 1); f_ (maps [v 1] (val_total (TX 2)))] ++ W_.
+Definition from_outside (es : dir * list entry) : list entry :=                                                (* U(Ψ) for a point x : ⊤ → Core(X) *)
+  valued (fld (over_star (maps [top] (Core.core (v 8)))) (maps [Core.core (v 9)] (v 9))) (structure (v 10) (Sg (fst es) (fold_right (fun e es => record es e :: es) [] (snd es)))).
+Definition one_point : list (dir * list entry) := let C k := Core.core (v (k + 10)) in
+ [ (Last, [f_ (eqT (maps [v 1] (C 2)) (v 0) (thenm (v 1) top (C 2) (bang (v 1)) (v 3))); f_ (maps [v 0] (C 1)); carrier]);
+   (First, [over (v 4); f_ (maps [top] (v 1)); proj (C 1); carrier]) ].
+Definition lies : list (list entry) :=
+ [ with_value Last (cell_at 3 (v 2) (v 1) :: f_ (maps [v 1] (val_total (TX 2))) :: W_);                                                    (* a : W → T over Core(X) *)
+   with_value First (over (id_ob (CX 3)) :: f_ (maps [CX 2] (v 1)) :: P_);                                                                  (* a point of W over each point *)
+   with_value First (over (wk 1 (val_map (TX 2))) :: f_ (maps [val_total (TX 2)] (v 1)) :: P_);
+   with_value Last (loop (v 3));
+   with_value Last (f_ (maps (on_disk false (v 1) 2) (v 20)) :: W_); with_value Last (f_ (maps (on_disk true (v 1) 1) (v 20)) :: W_);         (* K over Γ, with a disk *)
+   with_value First (over (disk_proj false (CX 3) 2 (CX 3) (id_ob (CX 3))) :: f_ (maps [with_disk false (CX 2) 2] (v 1)) :: P_) ].
+Definition does_not_lie : list (list entry) :=
+ [ with_value Last (f_ (maps [v 1] (val_total (TX 2))) :: W_);                                                                              (* a map to T that need not be over Core(X) *)
+   with_value First (over (lft point_sg [v 0; v 0] 0) :: f_ (maps [top] (v 1)) :: P_);                                                      (* a source that has no projection *)
+   with_value First (over (gen (W_and_X 3) 1) :: f_ (maps [gen (W_and_X 2) 0] (v 1)) :: P_);                                                (* a source over the wrong projection *)
+   with_value Last (f_ (maps [v 1; v 1] (CX 2)) :: W_); with_value First (f_ (maps [] (v 0)) :: [carrier]) ]                                (* two sources, and W not over Core(X) *)
+ ++ map from_outside one_point.
+(* a family whose lifts are missing, and signatures with a part of the data of El or of a cell o *)
+Definition not_fibration : list test :=
+  let F := pulled (v 1) (v 0) (v 3) (Fam Cocart After [v 2; v 2; v 2; v 2; v 2; v 2; v 2; v 4]) in                                          (* p : E → X in the place of every lift *)
+  [T (G [star; star; maps [v 0] (v 1)]) (gen (Sg Last [star_cell To F F (Some 2) [] 2; field (maps [v 0] (v 2)) [Some 1]; carrier]) 0)].
+Definition parts_missing : list side_condition := let es := over_star (maps [v 8] (v 8)) in let w := itself (v 9) (fam Cocart After 1) in
+  map (fun n => s_any (Sg First [el Cocart After n; carrier])) [1; 2; 3; 5; 7] ++ map (fun n => s_any (Sg First (over_value w (Some 2) n :: es))) [2; 3].
+(* A term of ⋆ as a source must be one itself: W over Core(X) with an operation from U(Ψ₀), for the refused Ψ₀ of [one_point] *)
+Definition point_again : list entry := let P0 k := Sg Last (fold_right (fun e es => record es e :: es) [] (let C j := core (v (j + k + 10)) in
+    [f_ (eqT (maps [v 1] (C 2)) (v 0) (thenm (v 1) top (C 2) (bang (v 1)) (v (k + 3)))); f_ (maps [v 0] (C 1)); carrier])) in
+  from_outside (First, [over (gen (P0 3) 1); f_ (maps [gen (P0 2) 0] (v 1)); proj (core (v 11)); carrier]).
+
+(* A cell ≡ between cells of families lies over the source: its value is θ with a cell c that says so. For the cell s : r ≡ r
+   between arrows over ⋆, [T] is the pair of s ▹ El, and θ is a variable. With a variable c of the right type the value is
+   accepted, and with the c of another cell it is refused *)
+Definition value_over (o : sign) (s : side) : pair * list ty :=
+  let es := fld (arrow1 o s) (cell Eq (gap_at s) (cell To (gap_at s) (maps [v 25] (v 16)) (v 7) (v 7)) (v 2) (v 2)) in (fst (cell_over es (v 0) (v 0)), sg_ctx es ++ FC o s).
+Definition theta_over : list test := both (fun o s => let '(T, Δ) := value_over o s in let T1 := wk_pair 1 T in let T2 := wk_pair 2 T in let T3 := wk_pair 3 T in
+  let V := Pair (pT T2) (pS T2) (v 1) (v 0) in let D := ty_at (pS T1) (v 0) :: pT T :: Δ in
+  [J (j_ty D (eq_fst T2 V)); J (j_ty (eq_fst T2 V :: D) (eq_snd_over T2 V))]).
+Definition theta_not_over : list test := both (fun o s => let '(T, Δ) := value_over o s in let T1 := wk_pair 1 T in let V := Pair (pT T1) (pS T1) (v 0) (snd_ T1) in
+  [J (j_ty (eq_fst T1 V :: pT T :: Δ) (eq_snd_over T1 V))]).
+(* a cell F → G of families is a map from F to G at ⋆⁺ and from G to F at ⋆⁻, so E is ⊤ ↓ X at ⋆⁺ and X ↓ ⊤ at ⋆⁻ *)
+Definition cone_map (o : sign) (F G : sign -> side -> nat -> value) : test :=
+  let s := After in J (j_tm (sg_ctx (cone To o s) ++ F2 o s) (v 1) (maps [val_total (F o s 2)] (val_total (G o s 2)))).
+Definition right_way : list test := [cone_map Cocart left_ right_; cone_map Cart right_ left_].
+Definition wrong_way : list test := [cone_map Cocart right_ left_; cone_map Cart left_ right_].
+(* a cell over ⋆ in the gap of the other side *)
+Definition other_gap : list side_condition := [sg0 First (over_itself (fld (point Cocart After) (cell To 0 (maps [v 22] (v 13)) (v 4) (v 4))))].

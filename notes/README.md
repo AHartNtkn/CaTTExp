@@ -374,11 +374,8 @@ Read in this order. The first five are the present rules and what follows from t
 
 - [kernel-checker.md](kernel-checker.md): the native checker, with findings from using it.
 - [trust-policy.md](trust-policy.md): trust comes from the kernel checker.
-- [port-scope.md](port-scope.md): the plan and status of the move to Rocq, and what happens to each part of the Agda.
-- [rocq-kernel-design.md](rocq-kernel-design.md): how the formers enter the Rocq kernel (proposed).
 - [rocq-evidence-substitution.md](rocq-evidence-substitution.md): evidence under substitution in the Rocq kernel.
 - [g-abs-rocq.md](g-abs-rocq.md): (G-abs) in Rocq: the former side.
-- [rocq-desc-plan.md](rocq-desc-plan.md): Plan: (DESC) and the finite fibration data in Rocq `Core/`.
 - [rocq-kernel-against-sheet.md](rocq-kernel-against-sheet.md): The Rocq kernel against the kernel summary sheet.
 
 ## Subfolders

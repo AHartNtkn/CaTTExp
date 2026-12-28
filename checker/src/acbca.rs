@@ -1288,6 +1288,12 @@ impl Checker {
                             })();
                             if let Err(e) = r { eprintln!("KT: L14 failed: {}", e); }
                         }
+                        if std::env::var("KBCA_THI").is_ok() {
+                            match self.rt_thi(a2[6]) {
+                                Ok(x) => { let t = self.infer(x)?; eprintln!("KT: THI ok ({})", self.pp_ty(t).len()); }
+                                Err(e) => eprintln!("KT: THI failed: {}", e.chars().take(2500).collect::<String>()),
+                            }
+                        }
                         match self.rt_fkx(&a1, &a2, lv[4]) {
                             Ok((_, _, f)) => { let t = self.infer(f)?; eprintln!("KT: F_kx ok ({})", self.pp_ty(t).len()); }
                             Err(e) => eprintln!("KT: F_kx failed: {}", e.chars().take(2500).collect::<String>()),

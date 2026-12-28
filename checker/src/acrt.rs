@@ -2682,6 +2682,56 @@ impl Checker {
     /// H_ε : kx ▹ x_ε ≡ c_ε ; d_ε⁻¹. Each piece is one keyed GEN over ℓ's data,
     /// U₁ and U₂ (contracting c and d), their Ak's and Ai's; nothing of how c
     /// or d is built is visible. Returns (H₀, H₁, F_kx).
+    /// a ▹ h ≡ b ▹ h from e : a ≡ b, for cells a, b : f → g between maps
+    /// x → y and h : y → z (an ≡ whiskered by a map)
+    pub(crate) fn rt_ewr(&mut self, e: TmId, h: TmId) -> R<TmId> {
+        let hd = self.mf_head("rt_ewr", &mut |ck, gn| {
+            let s = ck.st.star;
+            let x = gn.v(ck, "x", s);
+            let y = gn.v(ck, "y", s);
+            let ft = ck.st.arr(s, x, y);
+            let f = gn.v(ck, "f", ft);
+            let g = gn.v(ck, "g", ft);
+            let ct = ck.st.arr(ft, f, g);
+            let a = gn.v(ck, "a", ct);
+            let b = gn.v(ck, "b", ct);
+            let et = ck.st.ty(Ty::Eqv(ct, a, b));
+            gn.v(ck, "e", et);
+            let z = gn.v(ck, "z", s);
+            let ht = ck.st.arr(s, y, z);
+            let h = gn.v(ck, "h", ht);
+            let l = ck.whisk_r(a, h)?;
+            let r = ck.whisk_r(b, h)?;
+            ck.eqv_of(l, r)
+        })?;
+        let (ct, a, b) = self.eq_ends(e)?;
+        let (ft, f, g) = self.arr_parts(ct, "rt_ewr")?;
+        let (_, x, y) = self.arr_parts(ft, "rt_ewr")?;
+        let (_, z) = self.ends3(h)?;
+        self.coh_at(hd, vec![x, y, f, g, a, b, e, z, h])
+    }
+
+    /// (b3) THI : tᵢ ≡ tᵢ° ; (κᵢ ▹ θ), for tᵢ = acs_thi(θ, p, z, κ₀, κ₁, κᵢ)
+    /// with κᵢ : mv(p[i]; κ₀, κ₁) ≡ m, and tᵢ° the same head at m :=
+    /// mv(p[i]; κ₀, κ₁), κᵢ := refl (one GEN; κᵢ contracts m)
+    pub(crate) fn rt_thi(&mut self, ti: TmId) -> R<TmId> {
+        let Tm::Coh(h, a) = self.st.tmd(ti).clone() else { return Err("THI: tᵢ".into()) };
+        let n = a.len();
+        let (th, p, z0, z1, ze, k0, k1, m, ki) = (a[n - 11], a[n - 10], a[n - 9], a[n - 8], a[n - 7], a[n - 5], a[n - 3], a[n - 2], a[n - 1]);
+        let (_, mvp, _) = self.eq_ends(ki)?;
+        let rf = self.refl_any(mvp)?;
+        let mut b = a.clone();
+        b[n - 2] = mvp;
+        b[n - 1] = rf;
+        let t0 = self.coh_at(h, b)?;
+        let w = self.rt_ewr(ki, th)?;
+        let rhs = self.etr_any(t0, w)?;
+        let kk = a[n - 14];
+        let _ = m;
+        let atoms: Vec<(&str, TmId)> = vec![("K", kk), ("z0", z0), ("z1", z1), ("zi", ze), ("th", th), ("p", p), ("k0", k0), ("k1", k1), ("ki", ki)];
+        self.rt_gen_k(None, ti, rhs, &atoms)
+    }
+
     pub(crate) fn rt_fkx(&mut self, a1: &[TmId], a2: &[TmId], l5: TmId) -> R<(TmId, TmId, TmId)> {
         let bi = self.interval()?;
         let (p, q, r) = (a1[0], a1[1], a1[2]);

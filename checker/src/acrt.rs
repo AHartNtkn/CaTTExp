@@ -1733,4 +1733,63 @@ impl Checker {
         for (nm, i) in fnames { more.push((nm, fa[n + i])); }
         self.rt_inst_prefix(hd, &ia[..n], &more)
     }
+
+    /// KF′ : kf_A ≡ ej⁻¹ from PA : kf_A ≡ kf₀ ; w, CYM : kf₀ ≡ ek⁻¹ and
+    /// LK : ej ≡ (U ▹ p) ; ek (one keyed GEN; PA contracts kf_A)
+    pub(crate) fn rt_kfp(&mut self, pa: TmId, cym: TmId, lk: TmId) -> R<TmId> {
+        let (_, kfa, _) = self.eq_ends(pa)?;
+        let (_, kf0, _) = self.eq_ends(cym)?;
+        let (_, ej, lkr) = self.eq_ends(lk)?;
+        let (up, ek) = self.etr_parts(lkr)?;
+        let uu = self.cone_apl_arg(up)?;
+        let Tm::Coh(_, ua) = self.st.tmd(up).clone() else { return Err("KF′: apl".into()) };
+        let p = *ua.last().unwrap();
+        let (lt, ss, k0) = self.eq_ends(uu)?;
+        let (wins, ll) = self.io(lt)?;
+        let pt = self.infer(p)?;
+        let (_, _, pb) = self.arr_parts(pt, "KF′")?;
+        let (_, _, c) = self.eq_ends(ej)?;
+        let rhs = self.esym1(ej)?;
+        let gen = matches!(self.st.tmd(uu), Tm::Var(_));
+        let wn: Vec<String> = (0..wins.len()).map(|i| format!("W{}", i)).collect();
+        let mut atoms: Vec<(&str, TmId)> = wins.iter().enumerate().map(|(i, w)| (wn[i].as_str(), *w)).collect();
+        atoms.extend([("L", ll), ("S", ss)]);
+        if !gen { atoms.push(("!k0", k0)); }
+        atoms.extend([("U", uu), ("B", pb), ("p", p), ("c", c)]);
+        if !gen { atoms.push(("!ek", ek)); }
+        atoms.extend([("!ej", ej), ("!LK", lk), ("!kfA", kfa), ("!kf0", kf0), ("!PA", pa), ("!CYM", cym)]);
+        self.rt_gen_k(if gen { None } else { Some("rt_kfp") }, kfa, rhs, &atoms)
+    }
+
+    /// KM′ : km_A ≡ (ej ▹ θ)⁻¹ ; as(S, p, θ) from QA : km_A ≡ km₀ ; w,
+    /// CXM : km₀ ≡ (ek ▹ θ)⁻¹ ; as(k₀, p, θ) and LK : ej ≡ (U ▹ p) ; ek
+    pub(crate) fn rt_kmp(&mut self, qa: TmId, cxm: TmId, lk: TmId, th: TmId) -> R<TmId> {
+        let (_, kma, _) = self.eq_ends(qa)?;
+        let (_, km0, _) = self.eq_ends(cxm)?;
+        let (_, ej, lkr) = self.eq_ends(lk)?;
+        let (up, ek) = self.etr_parts(lkr)?;
+        let uu = self.cone_apl_arg(up)?;
+        let Tm::Coh(_, ua) = self.st.tmd(up).clone() else { return Err("KM′: apl".into()) };
+        let p = *ua.last().unwrap();
+        let (lt, ss, k0) = self.eq_ends(uu)?;
+        let (wins, ll) = self.io(lt)?;
+        let pt = self.infer(p)?;
+        let (_, _, pa_) = self.arr_parts(pt, "KM′")?;
+        let tht = self.infer(th)?;
+        let (_, _, tb) = self.arr_parts(tht, "KM′")?;
+        let (_, _, c) = self.eq_ends(ej)?;
+        let w = self.mf_wr(ej, th)?;
+        let ws_ = self.esym1(w)?;
+        let asx = self.mf_as(ss, p, th)?;
+        let rhs = self.mf_etr(ws_, asx)?;
+        let gen = matches!(self.st.tmd(uu), Tm::Var(_));
+        let wn: Vec<String> = (0..wins.len()).map(|i| format!("W{}", i)).collect();
+        let mut atoms: Vec<(&str, TmId)> = wins.iter().enumerate().map(|(i, w)| (wn[i].as_str(), *w)).collect();
+        atoms.extend([("L", ll), ("S", ss)]);
+        if !gen { atoms.push(("!k0", k0)); }
+        atoms.extend([("U", uu), ("A", pa_), ("p", p), ("c", c)]);
+        if !gen { atoms.push(("!ek", ek)); }
+        atoms.extend([("!ej", ej), ("!LK", lk), ("B", tb), ("th", th), ("!kmA", kma), ("!km0", km0), ("!QA", qa), ("!CXM", cxm)]);
+        self.rt_gen_k(if gen { None } else { Some("rt_kmp") }, kma, rhs, &atoms)
+    }
 }

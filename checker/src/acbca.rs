@@ -1440,10 +1440,30 @@ impl Checker {
                                                     for (i, y) in a.iter().enumerate() { if !matches!(self.st.tmd(*y), Tm::Sg(..)) { deep.push((format!("{}{}", tag, i), *y)); } else { eprintln!("KA: YR skips Sg atom {}{} = {}", tag, i, self.pp(*y).chars().take(80).collect::<String>()); } }
                                                 }
                                                 let dr: Vec<(&str, TmId)> = deep.iter().map(|(n, t)| (n.as_str(), *t)).collect();
-                                                match self.rt_yr(ika, kfb) {
+                                                {
+                                                    let Tm::Coh(_, fa) = self.st.tmd(kfb).clone() else { return Err("x".into()) };
+                                                    let lkk = *fa.last().unwrap();
+                                                    match self.rt_kfp(pp, cym, lkk) {
+                                                        Ok(k) => { let (_, l, r) = self.eq_ends(k)?; let (_, kl, kr) = self.eq_ends(kfid)?; eprintln!("KA: KF′ ok; same type as KF: {} {}", l == kl, r == kr); }
+                                                        Err(e) => eprintln!("KA: KF′ failed: {}", e.chars().take(1500).collect::<String>()),
+                                                    }
+                                                }
+                                                {
+                                                    let cxm = mka[mka.len() - 2];
+                                                    let (_, kgb) = self.etr_parts(kmid_out)?;
+                                                    let Tm::Coh(_, ga) = self.st.tmd(kgb).clone() else { return Err("x".into()) };
+                                                    let ng = ga.len() - 26;
+                                                    let lkx = ga[ng + 19];
+                                                    let th = ga[ng + 8];
+                                                    match self.rt_kmp(qq, cxm, lkx, th) {
+                                                        Ok(k) => { let (_, l, r) = self.eq_ends(k)?; let (_, kl, kr) = self.eq_ends(kmid_out)?; eprintln!("KA: KM′ ok; same type as KM: {} {}", l == kl, r == kr); }
+                                                        Err(e) => eprintln!("KA: KM′ failed: {}", e.chars().take(1500).collect::<String>()),
+                                                    }
+                                                }
+                                                if std::env::var("KBCA_YRHEAD").is_ok() { match self.rt_yr(ika, kfb) {
                                                     Ok(y) => { let (_, l, r) = self.eq_ends(y)?; eprintln!("KA: YR head ok; lhs is PA: {}; rhs = {}", l == pp, self.abc_hname(r).unwrap_or_default()); }
                                                     Err(e) => eprintln!("KA: YR head failed: {}", e.chars().take(2500).collect::<String>()),
-                                                }
+                                                } }
                                                 // retry, unforcing an atom that the abstraction shows to be recomputed
                                                 let mut dv: Vec<(String, TmId)> = deep.clone();
                                                 let mut res = Err("none".to_string());

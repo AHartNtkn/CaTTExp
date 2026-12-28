@@ -234,6 +234,9 @@ impl Checker {
         let mut a = ty;
         let (s0, u0) = loop {
             match self.st.tyv(a) {
+                // a ≡ left in the type after contraction is a cell like any
+                // other here, as in the bare form (check_slot_head)
+                Ty::Eqv(b, _, _) if self.op_parts(b).is_none() => a = b,
                 Ty::Arr(b, s, u) | Ty::Gap(_, b, s, u) => {
                     if self.op_parts(b).is_some() && b != star {
                         let tg = self.cell_gap(a)?;

@@ -254,7 +254,7 @@ impl Checker {
             return Err("internal: mf_unit".into());
         }
         let ups = self.sig_upsilon(b)?;
-        self.sig_morphism(b, &ups, tau, k, "(unit) at a morphism out of υ")?;
+        self.sig_morphism(b, &ups, tau, k, "(con) at (lift) at a morphism out of υ")?;
         let mut hv: Vec<VarId> = vec![];
         let mut ht: Vec<TmId> = vec![];
         for j in 0..n {
@@ -909,7 +909,7 @@ impl Checker {
         let Ty::Eqv(_, lhs, _) = self.st.tyd(lhs_ty).clone() else { return Err("internal: det_cell".into()) };
         let (c, bj, pj) = match self.st.tmd(lhs).clone() {
             Tm::Sg(SgK::Nat(c), bj, a) => (c, bj, *a.last().unwrap()),
-            _ => return Err("internal: det_cell, not a (nat) term".into()),
+            _ => return Err("internal: det_cell, not a (con) at (mor) term".into()),
         };
         // C′ over generic (τ⃗, k⃗) of the first j entries
         let mut tv: Vec<VarId> = vec![];

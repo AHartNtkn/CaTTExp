@@ -100,6 +100,14 @@ impl Checker {
                     bf.push(None);
                 } else {
                     let (ix, iy, th) = arrows[j].ok_or("internal: Λ on cells, arrows")?;
+                    if std::env::var("KLAMC_W2").is_ok() {
+                        let cx = crate::acbca::W2Ctx { b, sgt: sgt.clone(), l2, um, ws: ws.clone(), tl: tl.clone(), tb, g: j };
+                        let bfw = self.abc_bf_w2(&cx, c, c2, m, &e, eps).map_err(|x| format!("[B_f (W2) {}] {}", j, x))?;
+                        e.push(None);
+                        bf.push(Some(bfw));
+                        continue;
+                    }
+                    let _ = (ix, iy, th);
                     let (df, gx, gy) = self.adf_df(tb, th, m[ix - 1], m[iy - 1], c[j - 1], c2[j - 1], m[j - 1], eps).map_err(|x| format!("[D_f {}] {}", j, x))?;
                     e.push(None);
                     bf.push(Some(self.acb_bf(b, u, &sgt, j, gx, gy, Some(df)).map_err(|x| format!("[B_f {}] {}", j, x))?));

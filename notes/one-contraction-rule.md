@@ -2,7 +2,7 @@
 
 *2026-12-23, "Make the kernel uniform in CaTT style", at the coordinator's request. Argument level. §§3 and 4 are read (`reviews/one-contraction-rule-check-2026-12-23.md`): §3 holds, and §4 holds with K-1 there. Examined and not adopted (§§7, 8). Background: `morphisms-by-contraction.md` §§2, 9.*
 
-> **Reopened 2026-12-28** ([three-simplifications.md](three-simplifications.md) §2, ledger S149, unread). The end of §7 compares "both together" with the pure (con) system. Against the sheet, (coh) over ⊢ct with (con) has three rules in place of six, and it keeps examples 1 to 3 as single coherences.
+> **Reopened 2026-12-28** ([three-simplifications.md](three-simplifications.md) §2, ledger S149). The end of §7 compares "both together" with the pure (con) system. Against the sheet, (coh) over ⊢ct with (con) has three rules in place of six, and it keeps examples 1 to 3 as single coherences. *Later the same day:* the mixed form is read and on the sheet, as the current choice.
 
 ## 0. Answer
 

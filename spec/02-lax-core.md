@@ -29,21 +29,28 @@ The interchanger is the naturality cell of the lax transformation β at the arro
 
 ## 2.2 The side condition
 
-**Statement** (sheet §2). SC(Γ, t →_A u) holds in either of two cases:
-- *coherence:* ⟦t⟧ = ⟦u⟧, and t and u, with their types, both use every variable of Γ;
-- *operation:* ⟦t⟧ = ∂⁻τ_Γ and ⟦u⟧ = ∂⁺τ_Γ.
+**Statement** (sheet §2). SC(Γ, t →_A u) holds iff 𝔉(Γ) has *exactly one* cell from ⟦t⟧ to ⟦u⟧. This cell is the value of the coherence. SC(Γ, t ≡_A u) holds iff ⟦t⟧ = ⟦u⟧.
 
-So a coherence joins two ways to write one cell, and an operation is a name for the total cell of the diagram.
+This is the idea behind CaTT's rule: a type has a coherence when the space of cells of that type, in the free structure on the diagram, is contractible. The spaces of cells of 𝔉(Γ) are discrete, so contractible means exactly one.
 
-**The same condition as one sentence.** SC holds iff 𝔉(Γ) has a cell from ⟦t⟧ to ⟦u⟧ that uses every generator of Γ, or an identity between terms that use every variable. A cell of 𝔉(Γ) is determined by the generators that it uses, so there is at most one, and it is the value of the coherence.
+**Two cases have names.**
+- *Coherence:* ⟦t⟧ = ⟦u⟧. The one cell is an identity. Such a coherence joins two ways to write one cell.
+- *Operation:* ⟦t⟧ = ∂⁻τ_Γ and ⟦u⟧ = ∂⁺τ_Γ. The one cell is τ_Γ. Such a coherence is a name for the total cell of the diagram.
 
-**With the free strict ω-category ν(λΓ) in place of 𝔉(Γ)** the condition is CaTT's variable check. There ⟦t⟧ = ⟦u⟧ holds automatically for parallel terms that use every variable. In 𝔉(Γ) it is a real condition: "β first" and "α first" use the same variables and are different cells.
+There are others, whose cell is not an identity and does not use every generator. Each of them has the same type as a composite of coherences of the two named cases (`notes/three-simplifications.md`, Proposition 1). So the rule could be restricted to the two cases and would prove the same.
+
+**Why exactly one, and not at least one.** If there are two cells, the type does not say which one is meant, and Γ and the type no longer determine the coherence. One then writes the composite that is meant (example (b)).
+
+**With the free strict ω-category ν(λΓ) in place of 𝔉(Γ)** the two named cases are CaTT's variable check. For types whose terms use every variable, there ⟦t⟧ = ⟦u⟧ holds automatically for parallel terms that use every variable. In 𝔉(Γ) it is a real condition: "β first" and "α first" use the same variables and are different cells.
 
 **Planar contexts.** Over a tree of maps with several inputs (chapter 8, §8.1), τ is the total cell of Θ₁ ⊗ … ⊗ Θₘ, where the Θᵢ are the shapes of the vertices in the order in which they stand in the input word. With one input this is the condition above.
 
-**Decision.** A cell of 𝔉(Γ) is given by integer chains on the basis, so comparing ⟦t⟧ with ⟦u⟧, ∂⁻τ or ∂⁺τ is a finite computation.
+**Decision.** A cell of 𝔉(Γ) is given by chains on the basis, with coefficients 0 and 1. ⟦t⟧ and ⟦u⟧ agree below their top dimension n, so a cell between them is a set w of generators of dimension n + 1 with ∂w = ⟦u⟧ₙ − ⟦t⟧ₙ.
+1. If ⟦t⟧ = ⟦u⟧, the empty set is the only one.
+2. If the hom has no generator of dimension n + 2, there is at most one, the solution of a linear system. The total cell is of this kind.
+3. Otherwise there are finitely many sets to try. No better bound is known for this step (`notes/three-simplifications.md` §1.5). It is needed for none of the types of the two named cases.
 
-**Why it is sound.** 𝔉(Γ) is strict, and 𝒦 is not. The test is trusted because every coherence that it accepts exists in weak models. An operation names a lift of the total cell of Γ, and a coherence names an invertible cell between two composites with the same strict image. Both exist in every oriented (∞,ω)-category, in particular in 𝒦 (`notes/pseudo-vs-gray.md`, Theorem 2). This works because a pasting context has no loops and no parallel generators, so the strict and the weak object on it agree. Other diagrams are not read in a strict object (chapter 4).
+**Why it is sound.** 𝔉(Γ) is strict, and 𝒦 is not. The test is trusted because every coherence that it accepts exists in weak models: it names a lift of one cell of 𝔉(Γ), and an invertible one if that cell is an identity. Such lifts exist in every oriented (∞,ω)-category, in particular in 𝒦 (`notes/pseudo-vs-gray.md`, Theorem 2). This works because a pasting context has no loops and no parallel generators, so the strict and the weak object on it agree. Other diagrams are not read in a strict object (chapter 4).
 
 **It is complete on pasting contexts.** Every cell of 𝔉(Γ) between the values of two terms is the value of a term of that type (`notes/lax-sc-completeness.md`, Theorem 1). So no larger condition on pasting contexts would be sound in 𝔉.
 
@@ -51,11 +58,11 @@ So a coherence joins two ways to write one cell, and an operation is a name for 
 
 **(a) The interchanger.** Over the context of the example, coh at "β first" → "α first" is accepted as an operation. The reverse type is refused, and no term has it.
 
-**(b) No horizontal composite.** A single cell f ; g → f′ ; g′ that is a coherence over this context would be a cell of dimension 2 that uses α ⊗ β, of dimension 3. There is none. One writes one of the two composites.
+**(b) No horizontal composite.** A single cell f ; g → f′ ; g′ that is a coherence over this context would be a cell of dimension 2 that uses α ⊗ β, of dimension 3. There is none. The type has two cells, the two composites, so it has no coherence. One writes one of the two.
 
 **(c) Inside an object.** For two 2-cells a, b of an ω-category C, composable along an arrow of C, the context is Σ(ΣD¹ ∨ ΣD¹). Both composites have the same value, so the cell between them is a coherence, and it is invertible. For a, b : 1 → 1 this gives the Eckmann–Hilton cell b ∗ a ≅ a ∗ b.
 
-**(d) Padding.** Let βα be "β first", and βα₂ the same composite with an identity inserted. They have the same value and use every variable, so coherences in both directions are accepted.
+**(d) Padding.** Let βα be "β first", and βα₂ the same composite with an identity inserted. They have the same value, so coherences in both directions are accepted.
 
 **(e) The cube.** Over ΣD¹ ∨ ΣD¹ ∨ ΣD¹, the total cell is the interior of a 3-cube of 2-cells. It goes from one hexagon of whiskered interchangers to the other, and it is one operation. The reverse is refused.
 
@@ -70,7 +77,7 @@ So a coherence joins two ways to write one cell, and an operation is a name for 
 
 ## 2.5 Computing the condition
 
-The support of a term, the set of generators that it uses, can have 3ⁿ elements for a term of size n. So a checker should represent supports symbolically, as unions of products of intervals. This is done and proved correct for a slightly stronger condition, which asks in the coherence case that both terms use every *generator* of 𝔉(Γ). That condition refuses example (d) as one coherence, but accepts composites with the same type, so it derives the same types. For the condition of §2.2 the fast form is open (`notes/spec-status.md`).
+The support of a term, the set of generators that it uses, can have 3ⁿ elements for a term of size n. So a checker should represent supports symbolically, as unions of products of intervals. This is done and proved correct for the two named cases under a slightly stronger condition, which asks in the coherence case that both terms use every *generator* of 𝔉(Γ). That condition refuses example (d) as one coherence, but accepts composites with the same type, so it derives the same types. For the condition of §2.2 the fast form is open (`notes/spec-status.md`).
 
 ## 2.6 L and P
 

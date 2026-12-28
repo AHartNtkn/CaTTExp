@@ -601,7 +601,7 @@ impl Checker {
                 let Tm::Coh(_, fa) = self.st.tmd(kfb).clone() else { return Err("KF′: KFB".into()) };
                 self.rt_kfp(pp, cym, *fa.last().unwrap())
             })();
-            match r { Ok(k) => { let (_, a1, b1) = self.eq_ends(k)?; let (_, a2, b2) = self.eq_ends(kfid)?; eprintln!("KF′ early: same type as KF: {} {}", a1 == a2, b1 == b2); k } Err(e) => { eprintln!("KF′ early failed: {}", e.chars().take(300).collect::<String>()); kfid } }
+            match r { Ok(k) => { let (_, a1, b1) = self.eq_ends(k)?; let (_, a2, b2) = self.eq_ends(kfid)?; eprintln!("KF′ early: same type as KF: {} {}", a1 == a2, b1 == b2); k } Err(e) => { eprintln!("KF′ early failed: {}", e.chars().take(3000).collect::<String>()); kfid } }
         };
         // X′ : ich(Φ, π_g) ≡ mv2(e_y⁻¹, (e′_x ▹ θ)⁻¹ ; as, ks′, kt′; m_g)
         let xp = {

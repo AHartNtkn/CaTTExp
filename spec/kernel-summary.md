@@ -315,7 +315,7 @@ So h may be any map at →, and is an equivalence at ≡. The statement at ▷ h
 
 ## 8. The core and the full image (ch. 6 §§6.8–6.9)
 
-This section comes after descent because its rules need that Core(Y) and ℕ are groupoids, and that rests on (effective) at → (§11, *What rests on what*).
+This section comes after descent because its rules need that Core(Y) and ℕ are groupoids, and that rests on descent at → (§11, *What rests on what*).
 
 ### The core (ch. 6 §6.9)
 
@@ -355,13 +355,14 @@ Derived (ch. 6 §6.8): (E′), f fully faithful with s : Core(B) → P and f s �
 
 Over the entries of a signature a term of ⋆ has one of two forms:
 ```
-t ; G : (S⃗ ▸ ⋆)              t : (S⃗ ▸ N) a term,  G a family over N, both over Γ, or G := El of a carrier over ⋆
+t ; G : (S⃗ ▸ ⋆)              t : (S⃗ ▸ N) a term,  N and G over Γ, or G := El of a carrier over ⋆
 U(Ψ) : (Core(Z) ▸ ⋆)          Ψ a first or last signature over Core(Z), whose places hold objects over Γ and terms of ⋆
 ```
-An object over Γ is the first form at N := ⊤. In the second form the carrier of Ψ has a map to Core(Z), all sources are fibre products over it, and "full" is read over it. A map into a groupoid is a fibration without further data. *Reason for the condition:* a morphism preserves El, and so everything built from it, but not X. If "constantly X" were allowed as a value, a first structure need not exist. Core is there because El may stand in a contravariant place of Ψ. Two terms in the second form are the Hom of §6 at C := ⋆ and the total object:
+An object over Γ is the first form at N := ⊤. In the second form the carrier of Ψ has a map to Core(Z), all sources are fibre products over it, and "full" is read over it. A map into a groupoid is a fibration without further data. *Reason for the condition:* a morphism preserves El, and so everything built from it, but not X. If "constantly X" were allowed as a value, a first structure need not exist. Core is there because El may stand in a contravariant place of Ψ. Two terms in the second form are the Hom of §6 at C := ⋆ and the total object, for F and G terms of ⋆ over Core(Z), with W a carrier over Core(Z):
 ```
-Hom_⋆(F, G) := ∀(W;  r : F → G)                      ∫_F G := ∀(W;  a : W → F;  b : ⊤ → a ; G)
+Hom_⋆(F, G) := ∀(W;  r : F → G)                      ∫_F G := ∀(W;  a : W → F over Core(Z);  b : ⊤ → a ; G)
 ```
+In examples, a value written (a, b) ↦ E at a point is notation for the term of the second form that the elaborator writes. The checker reads only that term.
 A **universe** is a first full part of ⋆ with chosen entries, for example
 ```
 U := μ( X full over ⋆;   nat : ⊤ → X  over ℕ;

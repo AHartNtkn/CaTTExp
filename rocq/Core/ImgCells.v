@@ -3,7 +3,7 @@
 
      (img)    L, G : ⋆,  g₀ : G → Core(L),  i : Inv(G → G ×_{Core L} G)   ⟹   Inv(G → Core(Img(ι ∘ g₀)))
 
-   The other symbol of §8, (fill), is in Core/Fill.v, over the real formers.
+   The other symbol of §8, (fill), is in the kernel's table (Core/FillRows.v).
 
    Inv(t) for t : a → b is the pair c : a ≡ b, d : |c| ≡ t, with |c| the
    arrow coherence `arrow_of` of Core/Contract.v. The rule is one operation

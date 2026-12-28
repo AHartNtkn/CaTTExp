@@ -1,5 +1,5 @@
 (* Cube detection from (fill) (spec/kernel-summary.md §11): Inv(Cube(f)) ⟹ Inv(f), for f : X → Y
-   ([cubes_from_fill]), as two terms over X, Y, f, c : Cube(X) ≡ Cube(Y), r : |c| ≡ Cube(f), in the table of Core/Fill.v.
+   ([cubes_from_fill]), as two terms over X, Y, f, c : Cube(X) ≡ Cube(Y), r : |c| ≡ Cube(f), in the kernel's table.
    So (cubes), which was assumption 10 before, is not a rule of its own.
    Proof. gap(Cube(f)) has a section (Core/FillGap.v), so the map from its image is invertible
    (Core/FillImage.v), which is the premise of (fill). *)
@@ -20,11 +20,11 @@ Proof. intros w ds d <-. exact (tm_subst K T D G s ds (ctx_scope K T D w) t A d)
 Definition same_ty (A B : Ty K) := is_type K T (Some A) B.
 Lemma ok_as G t A B : okt G t A -> same_ty A B = true -> okt G t B.
 Proof. intros d e. unfold same_ty in e. apply is_type_sound in e. injection e as <-. exact d. Qed.
-Definition Fc : Ctx K := in_ctx (ctx_of FillGap.Fc).
-Definition eps := in_tm (pf FillGap.eps).
-Definition epsT : Ty K := in_ty (eqv (hom FillGap.L FillGap.L) (comp FillGap.L FillGap.GN FillGap.sect FillGap.L FillGap.gap) (unit_ star FillGap.L)).
+Definition Fc : Ctx K := ctx_of FillGap.Fc.
+Definition eps := pf FillGap.eps.
+Definition epsT : Ty K := (eqv (hom FillGap.L FillGap.L) (comp FillGap.L FillGap.GN FillGap.sect FillGap.L FillGap.gap) (unit_ star FillGap.L)).
 Lemma eps_ok : checks Fc eps epsT = true. Proof. vmc. Qed.
-Lemma sect_ok : checks Fc (in_tm FillGap.sect) (in_ty (hom FillGap.L FillGap.GN)) = true. Proof. vmc. Qed.
+Lemma sect_ok : checks Fc FillGap.sect (hom FillGap.L FillGap.GN) = true. Proof. vmc. Qed.
 Definition Gam : Ctx K := ctx [star; star; ob 0 1; eqv star CX CY; eqv (hom CX CY) (bar_ CX CY (v 3)) Cf].
 Lemma Gam_ok : ok_ctx K T Gam.
 Proof. apply (check_ctx_sound K T (check_premises K T 60) (check_premises_sound K T 60)). vmc. Qed.
@@ -33,12 +33,12 @@ Lemma snoc G s D t A : ok_sub K T G s D -> okt G t (subst_ty A s) -> ok_sub K T 
 Proof. intros. now constructor. Qed.
 Lemma toF_ok : ok_sub K T Gam toF Fc.
 Proof.
-  unfold toF, SN, Fc, FillGap.Fc. cbn [map app subs fold_left ctx_of in_ctx].
+  unfold toF, SN, Fc, FillGap.Fc. cbn [map app subs fold_left ctx_of].
   repeat (apply snoc; [|apply ctm_sound; vmc]). constructor.
 Qed.
 Lemma Fc_ok : ok_ctx K T Fc. Proof. exact (fst (accepted _ _ _ eps_ok)). Qed.
-Definition sectC := subst_tm (in_tm FillGap.sect) toF. Definition epsC := subst_tm eps toF.
-Definition GNC := GN CX CY Cf. Definition LC := Lifts CX CY Cf. Definition gapC := gap CX CY Cf.
+Definition sectC := subst_tm FillGap.sect toF. Definition epsC := subst_tm eps toF.
+Definition GNC := GN CX. Definition LC := Lifts CX CY Cf. Definition gapC := gap CX CY Cf.
 Lemma sectC_ok : okt Gam sectC (hom LC GNC).
 Proof. refine (at_ _ _ _ _ _ _ Fc_ok toF_ok (snd (accepted _ _ _ sect_ok)) _). vm_compute. reflexivity. Qed.
 Lemma epsC_ok : okt Gam epsC (eqv (hom LC LC) (comp LC GNC sectC LC gapC) (unit_ star LC)).

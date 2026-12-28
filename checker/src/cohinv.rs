@@ -478,7 +478,21 @@ impl Checker {
             eprintln!("KCONTR {} entries {}: {}", hd.disp, es0.len(), self.pp_ty(t0));
         }
         self.plain_heads.insert(c.h0);
-        let info = self.check_head(c.h0).map_err(|e| format!("after contraction: {}", e))?;
+        let info = match self.check_head(c.h0) {
+            Ok(i) => i,
+            Err(e) => {
+                if std::env::var("KPLAN_DBG").is_ok() {
+                    let es0 = self.st.ctxs.get(h0.ctx).clone();
+                    let g0 = self.head_gens_pub(c.h0);
+                    for (i, en) in es0.iter().enumerate() {
+                        let t = self.st.inst_ty(en.ty, &g0);
+                        eprintln!("  h0 entry {}: {}", i, self.pp_ty(t));
+                    }
+                    eprintln!("  steps {:?}", self.st.disps.get(hd.disp).steps);
+                }
+                return Err(format!("after contraction: {}", e));
+            }
+        };
         if eqv && !info.coh_case {
             return Err("after contraction the type is accepted by the operation case only; a type ≡ needs the coherence case".into());
         }

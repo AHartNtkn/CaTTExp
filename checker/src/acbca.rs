@@ -519,7 +519,7 @@ impl Checker {
             ikg
         };
         // the parts of kg's rest
-        {
+        let kgid = {
             let (_, _, ir) = self.eq_ends(kgi)?;
             let (t1s, rest) = self.etr_parts(ir)?;
             let t1 = self.esym_arg_pub(t1s)?;
@@ -592,8 +592,24 @@ impl Checker {
                 return Err("internal: KGB's left end".into());
             }
             if std::env::var("KBCA_DBG").is_ok() { eprintln!("KGB ok"); }
+            self.mf_etr(kgi, kgb)?
+        };
+        // X′ : ich(Φ, π_g) ≡ mv2(e_y⁻¹, (e′_x ▹ θ)⁻¹ ; as, ks′, kt′; m_g)
+        let xp = {
+            let (kfn, kgn, ksn, ktn) = (ca[nn + 3], ca[nn + 6], ca[nn + 9], ca[nn + 12]);
+            let k = self.abc_mv2k(kfn, kgn, ksn, ktn, m[g - 1], kfid, kgid).map_err(|x| format!("[MV2K] {}", x))?;
+            self.mf_etr(c1, k)?
+        };
+        if std::env::var("KBCA_DBG").is_ok() { let t = self.infer(xp)?; eprintln!("X′ ok: {}", self.pp_ty(t).len()); }
+        if std::env::var("KBCA_ASM").is_ok() {
+            let (_, _, xr) = self.eq_ends(xp)?;
+            let Tm::Coh(_, xa) = self.st.tmd(xr).clone() else { return Err("x".into()) };
+            let k = xa.len() - 14;
+            let (kf2, kg2, ks2, kt2) = (xa[k + 3], xa[k + 6], xa[k + 9], xa[k + 12]);
+            let mx = self.abc_mv2x(kf2, kg2, ks2, kt2, m[g - 1]).map_err(|x| format!("[MV2X] {}", x))?;
+            let t = self.infer(mx)?;
+            eprintln!("MV2X ok: {}", self.pp_ty(t).len());
         }
-        let _ = kgi;
         if std::env::var("KBCA_LKF").is_ok() {
             let mut sg1 = vec![w]; sg1.extend_from_slice(c);
             let b1f = self.ac_beta_arrow(b, &sg1, g)?;
@@ -2702,5 +2718,242 @@ impl Checker {
                 s.chars().take(80).collect()
             }
         }
+    }
+}
+
+impl Checker {
+    /// MVK : mv(x; ka, kb) ≡ mv(x; ka′, kb′) from A : ka ≡ ka′, B : kb ≡ kb′
+    pub(crate) fn abc_mvk(&mut self, x: TmId, a: TmId, b: TmId) -> R<TmId> {
+        let (_, ka, ka2) = self.eq_ends(a)?;
+        let (_, kb, kb2) = self.eq_ends(b)?;
+        let (mt, f, f2) = self.eq_ends(ka)?;
+        let (_, g, g2) = self.eq_ends(kb)?;
+        let (ins, out) = self.io(mt)?;
+        let n = ins.len();
+        let h = self.mf_head(&format!("abc_mvk{}", n), &mut |ck, gn| {
+            let (_, _, mt) = ck.gmaps(gn, n);
+            let f = gn.v(ck, "f", mt);
+            let f2 = gn.v(ck, "f2", mt);
+            let t = ck.st.ty(Ty::Eqv(mt, f, f2));
+            let ka = gn.v(ck, "ka", t);
+            let ka2 = gn.v(ck, "ka2", t);
+            let tt = ck.eqv_of(ka, ka2)?;
+            let a = gn.v(ck, "A", tt);
+            let g = gn.v(ck, "g", mt);
+            let g2 = gn.v(ck, "g2", mt);
+            let t = ck.st.ty(Ty::Eqv(mt, g, g2));
+            let kb = gn.v(ck, "kb", t);
+            let kb2 = gn.v(ck, "kb2", t);
+            let tt = ck.eqv_of(kb, kb2)?;
+            let b = gn.v(ck, "B", tt);
+            let _ = (a, b);
+            let xt = ck.st.arr(mt, f, g);
+            let x = gn.v(ck, "x", xt);
+            let l = ck.mv(x, ka, kb)?;
+            let r = ck.mv(x, ka2, kb2)?;
+            ck.eqv_of(l, r)
+        })?;
+        let mut args = ins;
+        args.extend([out, f, f2, ka, ka2, a, g, g2, kb, kb2, b, x]);
+        self.coh_at(h, args)
+    }
+
+    /// MV2K : mv2(kf, kg, ks, kt; m) ≡ mv2(kf′, kg′, MVK_s⁻¹ ; ks, MVK_t⁻¹ ; kt; m)
+    /// from A : kf ≡ kf′, B : kg ≡ kg′
+    pub(crate) fn abc_mv2k(&mut self, kf: TmId, kg: TmId, ks: TmId, kt: TmId, m: TmId, a: TmId, b: TmId) -> R<TmId> {
+        let args0 = self.mv2_args(kf, kg, ks, kt, m)?;
+        let n = args0.len() - 14;
+        let h = self.mf_head(&format!("abc_mv2k{}", n), &mut |ck, gn| {
+            let v = ck.mv2_ctx(gn, n)?;
+            let (kf, kg, ks, kt, m) = (v[0], v[1], v[2], v[3], v[4]);
+            let kft = ck.infer(kf)?;
+            let kf2 = gn.v(ck, "kf2", kft);
+            let tt = ck.eqv_of(kf, kf2)?;
+            let a = gn.v(ck, "A", tt);
+            let kgt = ck.infer(kg)?;
+            let kg2 = gn.v(ck, "kg2", kgt);
+            let tt = ck.eqv_of(kg, kg2)?;
+            let b = gn.v(ck, "B", tt);
+            let l = ck.mv2_at(kf, kg, ks, kt, m)?;
+            let (_, s, t) = ck.cell_of(m)?;
+            let ms = ck.abc_mvk(s, a, b)?;
+            let mt_ = ck.abc_mvk(t, a, b)?;
+            let ms = ck.mf_esym(ms)?;
+            let mt_ = ck.mf_esym(mt_)?;
+            let ks2 = ck.mf_etr(ms, ks)?;
+            let kt2 = ck.mf_etr(mt_, kt)?;
+            let r = ck.mv2_at(kf2, kg2, ks2, kt2, m)?;
+            ck.eqv_of(l, r)
+        })?;
+        let (_, _, kf2) = self.eq_ends(a)?;
+        let (_, _, kg2) = self.eq_ends(b)?;
+        let mut args = args0;
+        args.extend([kf2, a, kg2, b]);
+        self.coh_at(h, args)
+    }
+}
+
+impl Checker {
+    /// MVE : mv(s; e⁻¹, kb) ≡ comp3(|e|, s, |kb|) for e : f₂ ≡ f, kb : g ≡ g₂, s : f → g
+    pub(crate) fn abc_mve(&mut self, s: TmId, e: TmId, kb: TmId) -> R<TmId> {
+        let (mt, f2, f) = self.eq_ends(e)?;
+        let (_, g, g2) = self.eq_ends(kb)?;
+        let (ins, out) = self.io(mt)?;
+        let n = ins.len();
+        let h = self.mf_head(&format!("abc_mve{}", n), &mut |ck, gn| {
+            let (_, _, mt) = ck.gmaps(gn, n);
+            let f2 = gn.v(ck, "f2", mt);
+            let f = gn.v(ck, "f", mt);
+            let t = ck.st.ty(Ty::Eqv(mt, f2, f));
+            let e = gn.v(ck, "e", t);
+            let g = gn.v(ck, "g", mt);
+            let g2 = gn.v(ck, "g2", mt);
+            let t = ck.st.ty(Ty::Eqv(mt, g, g2));
+            let kb = gn.v(ck, "kb", t);
+            let st = ck.st.arr(mt, f, g);
+            let s = gn.v(ck, "s", st);
+            let es = ck.esym1(e)?;
+            let l = ck.mv(s, es, kb)?;
+            let ae = ck.coh_abs(e)?;
+            let ak = ck.coh_abs(kb)?;
+            let r = ck.comp3(ae, s, ak)?;
+            ck.eqv_of(l, r)
+        })?;
+        let mut args = ins;
+        args.extend([out, f2, f, e, g, g2, kb, s]);
+        self.coh_at(h, args)
+    }
+
+    /// GC : comp3(a, s, |kb|) ; |kb⁻¹| ≡ a ; s
+    pub(crate) fn abc_gc(&mut self, a: TmId, s: TmId, kb: TmId) -> R<TmId> {
+        let (_, f2, f) = { let t = self.infer(a)?; self.arr_parts(t, "GC")? };
+        let (mt, g, g2) = self.eq_ends(kb)?;
+        let (ins, out) = self.io(mt)?;
+        let n = ins.len();
+        let h = self.mf_head(&format!("abc_gc{}", n), &mut |ck, gn| {
+            let (_, _, mt) = ck.gmaps(gn, n);
+            let f2 = gn.v(ck, "f2", mt);
+            let f = gn.v(ck, "f", mt);
+            let at = ck.st.arr(mt, f2, f);
+            let a = gn.v(ck, "a", at);
+            let g = gn.v(ck, "g", mt);
+            let g2 = gn.v(ck, "g2", mt);
+            let t = ck.st.ty(Ty::Eqv(mt, g, g2));
+            let kb = gn.v(ck, "kb", t);
+            let st = ck.st.arr(mt, f, g);
+            let s = gn.v(ck, "s", st);
+            let ak = ck.coh_abs(kb)?;
+            let x = ck.comp3(a, s, ak)?;
+            let ks = ck.esym1(kb)?;
+            let aks = ck.coh_abs(ks)?;
+            let l = ck.comp(x, aks)?;
+            let r = ck.comp(a, s)?;
+            ck.eqv_of(l, r)
+        })?;
+        let mut args = ins;
+        args.extend([out, f2, f, a, g, g2, kb, s]);
+        self.coh_at(h, args)
+    }
+
+    /// XS : s₂ ; |kb⁻¹| ≡ |e| ; s from ks : mv(s; e⁻¹, kb) ≡ s₂
+    pub(crate) fn abc_xs(&mut self, e: TmId, kb: TmId, ks: TmId) -> R<TmId> {
+        let (_, ml, _) = self.eq_ends(ks)?;
+        let Tm::Coh(_, ma) = self.st.tmd(ml).clone() else { return Err("XS: ks's left end".into()) };
+        let s = *ma.last().unwrap();
+        let kbs = self.esym1(kb)?;
+        let akbs = self.coh_abs(kbs)?;
+        let kss = self.mf_esym(ks)?;
+        let x1 = self.ac_vwr(kss, akbs)?;
+        let mve = self.abc_mve(s, e, kb)?;
+        let x2 = self.ac_vwr(mve, akbs)?;
+        let ae = self.coh_abs(e)?;
+        let x3 = self.abc_gc(ae, s, kb)?;
+        self.mf_chain(vec![x1, x2, x3])
+    }
+
+    /// XT : |e| ; t ≡ t₂ ; |kb⁻¹| from kt : mv(t; e⁻¹, kb) ≡ t₂
+    pub(crate) fn abc_xt(&mut self, e: TmId, kb: TmId, kt: TmId) -> R<TmId> {
+        let (_, ml, _) = self.eq_ends(kt)?;
+        let Tm::Coh(_, ma) = self.st.tmd(ml).clone() else { return Err("XT: kt's left end".into()) };
+        let t = *ma.last().unwrap();
+        let kbs = self.esym1(kb)?;
+        let akbs = self.coh_abs(kbs)?;
+        let ae = self.coh_abs(e)?;
+        let x3 = self.abc_gc(ae, t, kb)?;
+        let x3 = self.mf_esym(x3)?;
+        let mve = self.abc_mve(t, e, kb)?;
+        let x2 = self.ac_vwr(mve, akbs)?;
+        let x2 = self.mf_esym(x2)?;
+        let x1 = self.ac_vwr(kt, akbs)?;
+        self.mf_chain(vec![x3, x2, x1])
+    }
+
+    /// MV2X : wr3v(mv2(kf, kb, ks, kt; m), |kb⁻¹|) ≡ |XS| ; (wl3(|kf⁻¹|, m) ; |XT|)
+    /// (XS, XT at e := kf⁻¹)
+    pub(crate) fn abc_mv2x(&mut self, kf: TmId, kb: TmId, ks: TmId, kt: TmId, m: TmId) -> R<TmId> {
+        self.betacl_lib()?;
+        let args0 = self.mv2_args(kf, kb, ks, kt, m)?;
+        let n = args0.len() - 14;
+        let h = self.mf_head(&format!("abc_mv2x{}", n), &mut |ck, gn| {
+            let v = ck.mv2_ctx(gn, n)?;
+            let (kf, kb, ks, kt, m) = (v[0], v[1], v[2], v[3], v[4]);
+            let x = ck.mv2_at(kf, kb, ks, kt, m)?;
+            let kbs = ck.esym1(kb)?;
+            let akbs = ck.coh_abs(kbs)?;
+            let l = ck.lib_app("bcl_wr3v", &[x, akbs])?;
+            let e = ck.esym1(kf)?;
+            let (ks2, kt2) = ck.abc_kss(e, kb, ks, kt)?;
+            let xs = ck.abc_xs(e, kb, ks2)?;
+            let xt = ck.abc_xt(e, kb, kt2)?;
+            let axs = ck.coh_abs(xs)?;
+            let axt = ck.coh_abs(xt)?;
+            let ae = ck.coh_abs(e)?;
+            let w = ck.lib_app("bcl_wl3", &[ae, m])?;
+            let r1 = ck.comp(w, axt)?;
+            let r = ck.comp(axs, r1)?;
+            ck.eqv_of(l, r)
+        })?;
+        self.coh_at(h, args0)
+    }
+
+    /// ks, kt restated over e⁻¹ for e := kf⁻¹: mv(s; kf, kb) ≡ mv(s; e⁻¹, kb) by
+    /// MVK along kf ≡ e⁻¹⁻¹
+    pub(crate) fn abc_kss(&mut self, e: TmId, kb: TmId, ks: TmId, kt: TmId) -> R<(TmId, TmId)> {
+        let (_, kf, _) = self.eq_ends(e).map(|(a, _, _)| (a, 0, 0)).and_then(|_| { let kf = self.esym_arg_pub(e)?; Ok((0, kf, 0)) })?;
+        let es = self.esym1(e)?;
+        let a = self.abc_ess(kf)?;
+        let rb = self.refl_any(kb)?;
+        let (_, ml, _) = self.eq_ends(ks)?;
+        let Tm::Coh(_, ma) = self.st.tmd(ml).clone() else { return Err("KSS".into()) };
+        let s = *ma.last().unwrap();
+        let (_, ml, _) = self.eq_ends(kt)?;
+        let Tm::Coh(_, ma) = self.st.tmd(ml).clone() else { return Err("KSS".into()) };
+        let t = *ma.last().unwrap();
+        let _ = es;
+        let ms = self.abc_mvk(s, a, rb)?;
+        let mt = self.abc_mvk(t, a, rb)?;
+        let ms = self.mf_esym(ms)?;
+        let mt = self.mf_esym(mt)?;
+        Ok((self.mf_etr(ms, ks)?, self.mf_etr(mt, kt)?))
+    }
+
+    /// ESS : k ≡ (k⁻¹)⁻¹ for k : f ≡ g between maps
+    pub(crate) fn abc_ess(&mut self, k: TmId) -> R<TmId> {
+        let (mt, f, g) = self.eq_ends(k)?;
+        let (ins, out) = self.io(mt)?;
+        let n = ins.len();
+        let h = self.mf_head(&format!("abc_ess{}", n), &mut |ck, gn| {
+            let (_, _, mt) = ck.gmaps(gn, n);
+            let f = gn.v(ck, "f", mt);
+            let g = gn.v(ck, "g", mt);
+            let t = ck.st.ty(Ty::Eqv(mt, f, g));
+            let k = gn.v(ck, "k", t);
+            let a = ck.esym1(k)?;
+            let b = ck.esym1(a)?;
+            ck.eqv_of(k, b)
+        })?;
+        let mut args = ins;
+        args.extend([out, f, g, k]);
+        self.coh_at(h, args)
     }
 }

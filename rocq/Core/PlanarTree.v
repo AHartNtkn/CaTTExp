@@ -231,8 +231,11 @@ Fixpoint tr_eqb (t u : tr) : bool := match t, u with
    PlanarRule.v's [extra_with] only, and each object is the output of at most one node and an
    input of at most one. So a map from the leaves to the root is the tree of the context, with
    every node used once; and a cell is an identity, because there is no cell to build another
-   from. Before 2026-12-28 the case was for two maps only, with their values compared, and it
-   refused every coherence between cells (notes/open-issues.md S148). *)
+   from. Before 2026-12-28 the case was for two maps only, with their values compared. It refused
+   every coherence between cells. It also read contexts where an object is the edge of several
+   places, such as x, y, z, f : x → y, m : (x, y ▸ z), which are no pasting contexts of the
+   sheet and are refused now; a cell there is a coherence over the linear tree at repeated
+   arguments (Core/PlanarSubstValue.v; notes/open-issues.md S148). *)
 Fixpoint maps_under (B : Ty K) : Ty K := match B with
   | arrg star _ _ _ | star => B | arrg C _ _ _ | eqv C _ _ => maps_under C end.
 Definition coh_case (G0 : Ctx K) (B : Ty K) : bool := op_case G0 (maps_under B).

@@ -1317,6 +1317,71 @@ impl Checker {
         self.cone_etr(raw, l2)
     }
 
+    /// Lk for a cone with arrows, at a leg j: (ac_uniq(σ, k, e⃗, B⃗) ▹ π_j)⁻¹ ;
+    /// e_j(σ) ≡ e_j, the same (unit) argument as cone_lk
+    pub(crate) fn ac_lk(&mut self, b: BrepId, sg: &[TmId], k: TmId, e: &[Option<TmId>], bf: &[Option<TmId>], j: usize) -> R<TmId> {
+        let n = self.sig_entries(b)?.1.len();
+        let ej = e[j - 1].ok_or("internal: Lk at a leg")?;
+        let (_, c0, h) = self.ac_uniq_parts(b, sg, k, e, bf)?;
+        let (lifts, ups) = self.cone_lifts(b, sg, n);
+        let bj = self.cone_beta_eq(b, sg, j)?;
+        let mut hv: Vec<VarId> = vec![];
+        let mut ht: Vec<TmId> = vec![];
+        for i in 0..n {
+            let ty = self.sig_mor_ty(b, sg, &ups, &ht, i)?;
+            let v = self.st.fresh_var(&format!("h{}", i), ty, Marks::default());
+            hv.push(v);
+            ht.push(self.st.var(v));
+        }
+        let rl = self.refl_any(lifts[0])?;
+        let mut ua = sg.to_vec();
+        ua.extend(ht.iter().copied());
+        ua.push(rl);
+        let uh = self.st.tm(Tm::Sg(SgK::Unit(c0), b, ua));
+        self.infer(uh)?;
+        let au = self.cone_apl(uh, ups[j])?;
+        let aus = self.esym1(au)?;
+        let lhs = self.etr_any(aus, bj)?;
+        let hjs = self.esym1(ht[j])?;
+        let dj = self.cone_det(b, sg, &ups, &ht, j)?;
+        let lam = self.cone_lueq(sg[j])?;
+        let dl = self.etr_any(dj, lam)?;
+        let rhs = self.etr_any(hjs, dl)?;
+        let lt = self.infer(lhs)?;
+        let body = self.st.ty(Ty::Eqv(lt, lhs, rhs));
+        let cj = self.st.close_ty(body, &hv);
+        let mut ul = sg.to_vec();
+        ul.extend(lifts.iter().copied());
+        ul.push(rl);
+        let ulift = self.st.tm(Tm::Sg(SgK::Unit(c0), b, ul));
+        self.infer(ulift)?;
+        let mut ub = sg.to_vec();
+        ub.push(rl);
+        let ubeta = self.st.tm(Tm::Sg(SgK::UnitB(c0), b, ub));
+        self.infer(ubeta)?;
+        let base = self.cone_l1b(lifts[0], ups[j], bj, ulift, ubeta)?;
+        let mut a = sg.to_vec();
+        a.extend(h.iter().copied());
+        a.push(base);
+        let raw = self.st.tm(Tm::Sg(SgK::Unit(cj), b, a));
+        self.infer(raw)?;
+        let d = self.cone_det(b, sg, &ups, &h, j)?;
+        let l2 = self.cone_l2(d, lam, ej)?;
+        self.cone_etr(raw, l2)
+    }
+
+    pub(crate) fn cone_apl_pub(&mut self, t: TmId, gm: TmId) -> R<TmId> {
+        self.cone_apl(t, gm)
+    }
+
+    /// the t of apl(t, g)
+    pub(crate) fn cone_apl_arg(&mut self, a: TmId) -> R<TmId> {
+        match self.st.tmd(a).clone() {
+            Tm::Coh(_, v) if v.len() >= 3 => Ok(v[v.len() - 3]),
+            _ => Err("internal: apl expected".into()),
+        }
+    }
+
     /// betaC at leg j (an entry of the cone, from 1), as a cell of type ≡:
     /// vcomp(LamC ▹ π_j, β_j(c⃗′)) ≡ vcomp(β_j(c⃗), m_j)
     pub(crate) fn cone_betac_eq(&mut self, b: BrepId, w: TmId, c: &[TmId], c2: &[TmId], m: &[TmId], j: usize) -> R<TmId> {

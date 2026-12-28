@@ -42,7 +42,7 @@ impl Checker {
     }
 
     /// x with identities at ws, then the given slot arguments
-    fn plug(&mut self, x: TmId, ws: &[TmId], extra: &[TmId]) -> R<TmId> {
+    pub(crate) fn plug(&mut self, x: TmId, ws: &[TmId], extra: &[TmId]) -> R<TmId> {
         let mut a = vec![x];
         for &w in ws {
             a.push(self.id(w)?);
@@ -53,12 +53,12 @@ impl Checker {
         Ok(r)
     }
 
-    fn eqv_of(&mut self, a: TmId, b: TmId) -> R<TyId> {
+    pub(crate) fn eqv_of(&mut self, a: TmId, b: TmId) -> R<TyId> {
         let t = self.infer(a)?;
         Ok(self.st.ty(Ty::Eqv(t, a, b)))
     }
 
-    fn eq_ends(&mut self, k: TmId) -> R<(TyId, TmId, TmId)> {
+    pub(crate) fn eq_ends(&mut self, k: TmId) -> R<(TyId, TmId, TmId)> {
         let t = self.infer(k)?;
         match self.st.tyd(t).clone() {
             Ty::Eqv(b, x, y) => Ok((b, x, y)),
@@ -66,13 +66,13 @@ impl Checker {
         }
     }
 
-    fn cell_of(&mut self, x: TmId) -> R<(TyId, TmId, TmId)> {
+    pub(crate) fn cell_of(&mut self, x: TmId) -> R<(TyId, TmId, TmId)> {
         let t = self.infer(x)?;
         self.cell_parts(t, "use₁ at level 2")
     }
 
     /// the inputs and output of a map type
-    fn io(&mut self, mt: TyId) -> R<(Vec<TmId>, TmId)> {
+    pub(crate) fn io(&mut self, mt: TyId) -> R<(Vec<TmId>, TmId)> {
         self.op_parts(mt).ok_or_else(|| "internal: use₁ at level 2: a map type expected".to_string())
     }
 
@@ -83,7 +83,7 @@ impl Checker {
     // ---------------------------------------------------------------
     // generic heads, over maps (W⃗ ▸ C) with n inputs
 
-    fn gmaps(&mut self, g: &mut Gen, n: usize) -> (Vec<TmId>, TmId, TyId) {
+    pub(crate) fn gmaps(&mut self, g: &mut Gen, n: usize) -> (Vec<TmId>, TmId, TyId) {
         let ws = self.objs_n(g, n, "W");
         let star = self.st.star;
         let c = g.v(self, "C", star);
@@ -197,7 +197,7 @@ impl Checker {
         Ok(args)
     }
 
-    fn mv2_at(&mut self, kf: TmId, kg: TmId, ks: TmId, kt: TmId, m: TmId) -> R<TmId> {
+    pub(crate) fn mv2_at(&mut self, kf: TmId, kg: TmId, ks: TmId, kt: TmId, m: TmId) -> R<TmId> {
         let args = self.mv2_args(kf, kg, ks, kt, m)?;
         let n = args.len() - 14;
         let h = self.h_mv2(n)?;
@@ -205,7 +205,7 @@ impl Checker {
     }
 
     /// Ks : mv(u ; a; κ₀(P)⁻¹, κ₁(Q)⁻¹) ≡ P[i] ; mv(a; κ₁(P)⁻¹, κ₁(Q)⁻¹)
-    fn h_ks(&mut self, n: usize) -> R<HeadId> {
+    pub(crate) fn h_ks(&mut self, n: usize) -> R<HeadId> {
         let mut g = Gen { vs: vec![] };
         let (_, _, mt) = self.gmaps(&mut g, n);
         let x0 = g.v(self, "x0", mt);
@@ -241,7 +241,7 @@ impl Checker {
     }
 
     /// Kt : mv(b ; v; κ₀(P)⁻¹, κ₁(Q)⁻¹) ≡ mv(b; κ₀(P)⁻¹, κ₀(Q)⁻¹) ; Q[i]
-    fn h_kt(&mut self, n: usize) -> R<HeadId> {
+    pub(crate) fn h_kt(&mut self, n: usize) -> R<HeadId> {
         let mut g = Gen { vs: vec![] };
         let (_, _, mt) = self.gmaps(&mut g, n);
         let x0 = g.v(self, "x0", mt);
@@ -289,7 +289,7 @@ impl Checker {
         (ws, j, c, mt, mj)
     }
 
-    fn points(&mut self, g: &mut Gen, j: TmId, nm: &str) -> (TmId, TmId, TmId) {
+    pub(crate) fn points(&mut self, g: &mut Gen, j: TmId, nm: &str) -> (TmId, TmId, TmId) {
         let pt = self.st.multi(vec![], j);
         let p0 = g.v(self, &format!("{}0", nm), pt);
         let p1 = g.v(self, &format!("{}1", nm), pt);

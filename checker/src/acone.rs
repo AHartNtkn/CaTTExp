@@ -1162,6 +1162,14 @@ impl Checker {
         let (_, _, r) = self.arr_parts(gt, "Cut")?;
         let a = self.eq_rhs_of(rc)?;
         let hh = self.coh_at(hd, [ws.clone(), vec![icar, z, t0, r, ups[1], g, ev, mp, gb, a, rc, xe, e, ke]].concat())?;
+        self.ac_tuniq(tb, &tau, h0, hh)
+    }
+
+    /// [τ] ≡ h0 for τ = (Z, e) over T, from H : h0 ∘ υ_m ≡ e, by T's (unit)
+    /// at C := ([τ] ≡ k_X) with the morphism (h0, det_m ; H)
+    pub(crate) fn ac_tuniq(&mut self, tb: BrepId, tau: &[TmId], h0: TmId, hh: TmId) -> R<TmId> {
+        let ups = self.sig_upsilon(tb)?;
+        let tau = tau.to_vec();
         // the morphism υ → τ: (h0, det_m(h) ; H)
         let mut k = vec![h0];
         let d = self.cone_det_at(tb, &ups, &tau, &k, 1, true)?;

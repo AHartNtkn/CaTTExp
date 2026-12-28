@@ -18,7 +18,7 @@ Import ListNotations.
 Local Notation v := (@var name).
 Local Notation under := (FibData.under n_cell).
 Local Notation cmp := (@cmp name). Local Notation mp := (@mp name).
-Local Notation thn := (thn n_cell). Local Notation path := (path n_cell). Local Notation turn := (turn n_cell). Local Notation same := (Equations.same n_cell).
+Local Notation thn := (thn n_cell). Local Notation path := (path n_cell). Local Notation turn := (turn n_cell). Local Notation same := (EquationCells.same n_cell).
 Local Notation pre_ := (pre_ n_cell). Local Notation post_ := (post_ n_cell). Local Notation assoc := (assoc n_cell). Local Notation one_l := (one_l n_cell). Local Notation one_r := (one_r n_cell).
 Definition Row a k : list (Tm name) := map v (seq a k).
 Definition ok (D : list (Ty name)) (e : eq_ (K := name)) := ck (ctx_of D) (pf e) (eq_ty e).

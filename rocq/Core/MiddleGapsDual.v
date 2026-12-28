@@ -37,7 +37,7 @@ Qed.
    the premises under D included (from the review of PR 4096) *)
 Definition terms : K -> Data K -> Data K -> option (nat * Tm K) := fun k _ ix => match k with multimap (mm_list n) => Some (S (S n), former k ix (ids (S (S n)))) | _ => None end.
 Lemma solid : forall k a b n t, terms k a b = Some (n, t) -> is_var t = false.
-Proof. intros k a b n t. unfold terms. destruct k as [|m| | | | | |]; try discriminate. destruct m; try discriminate. now intros [= _ <-]. Qed.
+Proof. intros k a b n t. unfold terms. destruct k as [|m| | | | | | |]; try discriminate. destruct m; try discriminate. now intros [= _ <-]. Qed.
 Definition du := ContractDual.dual rule T kernel_name_of terms.
 Definition rw co := match coh_rows rule (same_name K T) (via_name co) ix with Some r => r | None => {| premises := []; arity := empty; result := star |} end.
 Lemma found_ co : coh_rows rule (same_name K T) (via_name co) ix = Some (rw co).

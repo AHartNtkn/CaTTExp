@@ -34,7 +34,7 @@ Qed.
 Example pi_signature : star_signature 2 V3 = true. Proof. vm_cast_no_check (eq_refl true). Qed.
 Theorem pi_generators : ok_sub name star_table G1 (gens true 2 V3) V3.
 Proof.
-  apply (generators_ok true 2 V3); [exact pi_context|exact pi_signature|]. intros k i [->| ->]; vm_compute; reflexivity.
+  apply (generators_ok true 2 V3); [exact pi_context|exact pi_signature].
 Qed.
 
 (* 2. *)

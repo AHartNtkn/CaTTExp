@@ -2,7 +2,7 @@
    Its type is the type of the top cell, so it is a coherence of the operation
    case, and its support is the support of that cell. *)
 From Stdlib Require Import Arith.PeanoNat Bool.Bool Lists.List Lia.
-From CaTTExp Require Import Syntax GraySupport GraySupportFacts DesArity DesIdentity DesComposition StrictReach StrictHomIndex StrictRowAttachment StrictTensorRows.
+From CaTTExp Require Import Syntax GrayBasis GraySupport GraySupportFacts DesArity DesIdentity DesComposition StrictReach StrictHomIndex StrictRowAttachment StrictTensorRows.
 Import ListNotations.
 
 Section Units.
@@ -42,8 +42,8 @@ Proof.
   change (arr (disk_ty (K:=K) n) (var (n + n)) (var (S (n + n)))) with (disk_ty (K:=K) (S n)). rewrite !andb_true_iff. split; [|split].
   - unfold ends_ok. rewrite disk_endpoints, disk_objects. reflexivity.
   - apply Nat.eqb_eq. rewrite disk_height. exact (disk_dim (K:=K) (S n)).
-  - assert (formula : forall sign, GraySupport.boundary sign (homs (D (S n))) = type_support (disk_ty (K:=K) (S n)) ++ [[2 + (n + n) + if sign then 1 else 0]]).
-    { intros sign. unfold GraySupport.boundary. rewrite disk_height, Nat.sub_1_r. cbn [Nat.pred]. rewrite disk_lower by lia.
+  - assert (formula : forall sign, GrayBasis.boundary sign (homs (D (S n))) = type_support (disk_ty (K:=K) (S n)) ++ [[2 + (n + n) + if sign then 1 else 0]]).
+    { intros sign. unfold GrayBasis.boundary. rewrite disk_height, Nat.sub_1_r. cbn [Nat.pred]. rewrite disk_lower by lia.
       rewrite disk_homs, chain_single_hom, disk_row_formula. unfold disk_levels. now destruct (Nat.ltb_spec n (S n)); [|lia]. }
     change (S (n + S n)) with (S n + S n). rewrite !formula. replace (S n + S n) with (2 + (n + n)) by lia.
     replace (2 + (n + n) + 0) with (2 + (n + n)) by lia. replace (2 + (n + n) + 1) with (S (2 + (n + n))) by lia.

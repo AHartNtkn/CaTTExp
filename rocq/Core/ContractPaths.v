@@ -2,31 +2,31 @@
    arrow of a coherence cell is CaTT's coherence. Both have the value of an
    identity, so CaTT's condition accepts the cell between them. *)
 From Stdlib Require Import Arith.PeanoNat Bool.Bool Lists.List Lia.
-From CaTTExp Require Syntax GraySupport GraySupportFacts GrayDual.
+From CaTTExp Require Syntax GrayBasis GraySupport GraySupportFacts GrayDual.
 From CaTTExp Require Import Core.Syntax Core.Typing Core.Subst Core.Cells Core.CellsTyped Core.Pure Core.Side Core.Contract Core.Variables Core.ContractRun Core.ContractSteps Core.ContractDeep Core.ContractInduction Core.ContractInverse Core.ContractNatural Core.ContractDualSide Core.ContractDualImages Core.ContractDuality.
 Import ListNotations.
 Local Notation E := Empty_set.
 
 (* The closure under faces is monotone. *)
-Lemma close_faces_mono fuel cs X Y : incl X Y -> incl (GraySupport.close_faces fuel cs X) (GraySupport.close_faces fuel cs Y).
+Lemma close_faces_mono fuel cs X Y : incl X Y -> incl (GrayBasis.close_faces fuel cs X) (GrayBasis.close_faces fuel cs Y).
 Proof.
-  revert X Y. induction fuel as [|fuel IH]; intros X Y inc; cbn [GraySupport.close_faces]; [exact inc|]. apply IH. intros w. rewrite !GraySupportFacts.dedup_in, !in_app_iff, !in_flat_map.
+  revert X Y. induction fuel as [|fuel IH]; intros X Y inc; cbn [GrayBasis.close_faces]; [exact inc|]. apply IH. intros w. rewrite !GraySupportFacts.dedup_in, !in_app_iff, !in_flat_map.
   intros [h|[x [h1 h2]]]; [left; now apply inc|right; exists x; split; [now apply inc|exact h2]].
 Qed.
-Lemma down_mono (D : Old.Ctx E) X Y : incl X Y -> incl (GraySupport.down D X) (GraySupport.down D Y).
+Lemma down_mono (D : Old.Ctx E) X Y : incl X Y -> incl (GrayBasis.down D X) (GrayBasis.down D Y).
 Proof. intros inc. apply close_faces_mono. intros w. rewrite !GraySupportFacts.dedup_in. apply inc. Qed.
-Lemma full_mono (D : Old.Ctx E) X Y : incl X Y -> GraySupport.variable_full D X = true -> GraySupport.variable_full D Y = true.
+Lemma full_mono (D : Old.Ctx E) X Y : incl X Y -> GrayBasis.variable_full D X = true -> GrayBasis.variable_full D Y = true.
 Proof.
-  intros inc. unfold GraySupport.variable_full. rewrite !forallb_forall. intros h i r. specialize (h i r). apply orb_true_iff in h as [h|h]; apply orb_true_iff; [now left|right].
+  intros inc. unfold GrayBasis.variable_full. rewrite !forallb_forall. intros h i r. specialize (h i r). apply orb_true_iff in h as [h|h]; apply orb_true_iff; [now left|right].
   apply GraySupportFacts.uses_variable_spec in h as [x [h1 h2]]. apply GraySupportFacts.uses_variable_spec. exists x. split; [now apply inc|exact h2].
 Qed.
 (* Two terms of the type t → u with the same support are joined where t and u are. *)
 Lemma join_above (D : Old.Ctx E) C a b t u X Y : let B := Old.arr C a b in GraySupport.gray_coherence D B t u = true -> GraySupport.top_support X = GraySupport.top_support Y ->
   GraySupport.gray_coherence D (Old.arr B t u) X Y = true.
 Proof.
-  intros B h e. unfold GraySupport.gray_coherence, GraySupport.coherence_case in *. cbn [B] in h. apply andb_true_iff in h as [ends h]. apply andb_true_iff in h as [_ h]. apply andb_true_iff in h as [full _].
+  intros B h e. unfold GraySupport.gray_coherence, GrayBasis.coherence_case in *. cbn [B] in h. apply andb_true_iff in h as [ends h]. apply andb_true_iff in h as [_ h]. apply andb_true_iff in h as [full _].
   unfold GraySupport.term_support in *. rewrite <- e. rewrite !andb_true_iff. split; [exact ends|]. split; [apply GraySupportFacts.support_eqb_spec; tauto|].
-  assert (f : GraySupport.variable_full D (GraySupport.down D (GraySupport.top_support X ++ GraySupport.type_support (Old.arr B t u))) = true); [|now split].
+  assert (f : GrayBasis.variable_full D (GrayBasis.down D (GraySupport.top_support X ++ GraySupport.type_support (Old.arr B t u))) = true); [|now split].
   refine (full_mono _ _ _ _ full). apply down_mono. intros w. cbn [GraySupport.type_support B]. rewrite !in_app_iff. tauto.
 Qed.
 
@@ -60,7 +60,7 @@ Proof.
     pose proof (deep_last _ dt) as lB. cbn [deep_ty] in dt. apply andb_true_iff in dt as [d1 dt]. apply andb_true_iff in dt as [d2 d3]. destruct (read_plain (K := K)) as [ty [tm [cx _]]].
     unfold side. cbn [last_gaps Nat.eqb andb] in lB |- *. rewrite lB. cbn [andb]. unfold side_cells. cbn [read_ty]. rewrite (cx D dc), (ty B d1), (tm t d2), (tm u d3). unfold gray_coherence in case. destruct B as [|C a b [|gg]|]; [now destruct pos| |(cbn in lB; discriminate)|discriminate].
     cbn [plain_ty] in *. apply join_above; [exact case|]. rewrite e, value. unfold g. cbn [read_tm read_ty]. rewrite (cx D dc). cbn [deep_ty] in d1. apply andb_true_iff in d1 as [d4 d5]. apply andb_true_iff in d5 as [d5 d6].
-    rewrite (ty C d4), (tm a d5), (tm b d6), (tm t d2), (tm u d3), GrayDual.top_coh_arr. unfold GraySupport.gray_coherence, GraySupport.term_support in case. rewrite case. cbn [dim identity_value]. unfold GraySupport.image_support. reflexivity.
+    rewrite (ty C d4), (tm a d5), (tm b d6), (tm t d2), (tm u d3), GrayDual.top_coh_arr. unfold GraySupport.gray_coherence, GraySupport.term_support in case. rewrite case. cbn [dim identity_value]. unfold GrayBasis.image_support. reflexivity.
 Qed.
 (* Between objects a coherence x ≡ x is refl over a point, and its arrow is 1_x. *)
 Theorem path_object G x : ok_ctx G -> ok_tm G x star -> let A := eqv (arr star (var 0) (var 0)) (arrow_of cell star (var 0) (var 0) (refl_ cell star (var 0))) (unit_ star (var 0)) in

@@ -1,5 +1,5 @@
 From Stdlib Require Import Arith.PeanoNat Bool.Bool Lists.List Sorting.Permutation Lia.
-From CaTTExp Require Import Syntax Pasting Weakening Subst GraySupport GraySupportFacts StrictCell StrictComplex
+From CaTTExp Require Import Syntax Pasting Weakening Subst GrayBasis GraySupport GraySupportFacts StrictCell StrictComplex
   StrictInterpret StrictSubstitution StrictFaces StrictReach StrictHomIndex StrictTensorRows StrictIntervals Surface.Words Surface.Composites.
 Import ListNotations.
 
@@ -117,25 +117,25 @@ Qed.
 (* ** Closed supports *)
 Lemma conclude (G : Ctx) (C : Ty) a b t u d x y : let B := arr C a b in
   pasting_invariant G -> tensor_dim (homs G) = S d -> dim K B = S d -> ends_ok G B = true ->
-  (forall w, In w (term_support t B) <-> In w (GraySupport.boundary false (homs G))) ->
-  (forall w, In w (term_support u B) <-> In w (GraySupport.boundary true (homs G))) ->
-  bounded_support G x y d (GraySupport.boundary true (homs G)) ->
-  (exists w, degree G w = d /\ In w (GraySupport.boundary false (homs G)) /\ ~ In w (GraySupport.boundary true (homs G))) ->
+  (forall w, In w (term_support t B) <-> In w (GrayBasis.boundary false (homs G))) ->
+  (forall w, In w (term_support u B) <-> In w (GrayBasis.boundary true (homs G))) ->
+  bounded_support G x y d (GrayBasis.boundary true (homs G)) ->
+  (exists w, degree G w = d /\ In w (GrayBasis.boundary false (homs G)) /\ ~ In w (GrayBasis.boundary true (homs G))) ->
   gray_operation G B t u = true /\ coherence_case G B (top_support t ++ type_support B) (top_support u ++ type_support B) = false.
 Proof.
   intros B inv height dB ends src tgt bound (w & deg & here & away).
-  assert (src' : support_eqb (down G (term_support t B)) (down G (GraySupport.boundary false (homs G))) = true)
+  assert (src' : support_eqb (down G (term_support t B)) (down G (GrayBasis.boundary false (homs G))) = true)
     by (apply support_eqb_spec, down_congr; exact src).
-  assert (tgt' : support_eqb (down G (term_support u B)) (down G (GraySupport.boundary true (homs G))) = true)
+  assert (tgt' : support_eqb (down G (term_support u B)) (down G (GrayBasis.boundary true (homs G))) = true)
     by (apply support_eqb_spec, down_congr; exact tgt).
   split.
   - unfold gray_operation. cbn [B]. fold B. rewrite ends, src', tgt', dB, height, Nat.eqb_refl. reflexivity.
   - unfold coherence_case. rewrite ends. cbn [andb]. fold (term_support t B) (term_support u B).
     destruct (support_eqb (down G (term_support t B)) (down G (term_support u B))) eqn:same; [exfalso|reflexivity].
     rewrite support_eqb_spec in same, src', tgt'. apply away.
-    assert (valid : bounded_support G x y d (dedup (GraySupport.boundary true (homs G)))) by (intros v; rewrite dedup_in; apply bound).
+    assert (valid : bounded_support G x y d (dedup (GrayBasis.boundary true (homs G)))) by (intros v; rewrite dedup_in; apply bound).
     rewrite <- dedup_in. apply (proj2 (face_closure_grade G inv x y (tensor_dim (homs G)) d _ valid) w deg).
-    fold (down G (GraySupport.boundary true (homs G))). apply tgt', same, src'. now apply down_contains.
+    fold (down G (GrayBasis.boundary true (homs G))). apply tgt', same, src'. now apply down_contains.
 Qed.
 
 (* ** Renaming *)
@@ -387,9 +387,9 @@ Proof.
         rewrite (proj2 (Nat.eqb_neq k 0)) by lia; eauto.
 Qed.
 Lemma boundary_at k p q s w : k < p -> k < q -> p = S k \/ q = S k -> 2 <= Nat.max p q ->
-  In w (GraySupport.boundary s (homs (glued k p q))) <-> low k p q (Nat.max p q - 1) w \/ surface s k p q w.
+  In w (GrayBasis.boundary s (homs (glued k p q))) <-> low k p q (Nat.max p q - 1) w \/ surface s k p q w.
 Proof.
-  intros lt lt' thin big. unfold GraySupport.boundary. rewrite in_app_iff, glued_tensor by assumption.
+  intros lt lt' thin big. unfold GrayBasis.boundary. rewrite in_app_iff, glued_tensor by assumption.
   rewrite low_chains, chain_at by (auto; lia). replace (S (Nat.max p q - 1 - 1)) with (Nat.max p q - 1) by lia. unfold surface.
   destruct (Nat.eqb_spec k 0) as [->|ne]; [|tauto]. split; (intros [here|here]; [now left|right]).
   - destruct here as (_ & e & w' & pr & side). now rewrite <- side by lia.
@@ -662,7 +662,7 @@ Proof.
   intros lt lt' thin enough big eq sa st su. pose proof (dim_composite (K := K) fuel k p q lt lt' enough) as dA. rewrite eq in dA. cbn [dim] in dA.
   pose proof (composite_ends fuel k p q lt lt' thin enough) as ends. rewrite eq in ends.
   destruct A as [|C a b]; [cbn in dA; lia|].
-  assert (all : forall s w, (surface s k p q w \/ low k p q (Nat.max p q - 1) w) <-> In w (GraySupport.boundary s (homs (glued k p q))))
+  assert (all : forall s w, (surface s k p q w \/ low k p q (Nat.max p q - 1) w) <-> In w (GrayBasis.boundary s (homs (glued k p q))))
     by (intros s w; rewrite boundary_at by assumption; tauto).
   apply (conclude (glued k p q) C a b t u (Nat.max p q - 2) 0 (right_variable k p 1)).
   - now apply glued_invariant.

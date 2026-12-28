@@ -4,7 +4,7 @@
    says that the reading of D t is, for supports, the reading of t with its
    variables renamed. *)
 From Stdlib Require Import Arith.PeanoNat Bool.Bool Lists.List Lia.
-From CaTTExp Require Syntax TypingWith Pasting PastingCheck GraySupport Duality PasteDual GrayDual GrayDualRaw DualShapes Pure.
+From CaTTExp Require Syntax TypingWith Pasting PastingCheck GrayBasis GraySupport Duality PasteDual GrayDual GrayDualRaw DualShapes Pure.
 From CaTTExp Require Import Core.Syntax Core.Typing Core.Subst Core.Cells Core.CellsTyped Core.Pure Core.Side Core.Maps Core.CellsNatural Core.DualCoh Core.Contract Core.Variables Core.ContractRun Core.ContractSteps Core.ContractArrange Core.ContractInduction Core.ContractInverse Core.ContractNatural Core.ContractStrict Core.ContractDual.
 Import ListNotations.
 Local Notation E := Empty_set.
@@ -195,7 +195,7 @@ Proof.
   intros _ h other_. destruct B as [|C a b [|g]|C a b]; [congruence| | |]; try (unfold side in h; cbn [last_gaps] in h; discriminate h);
     cbn [read_ty]; rewrite GrayDual.top_coh_arr; unfold side in h; apply andb_true_iff in h as [_ h]; unfold side_cells in h; unfold GraySupport.gray_coherence, GraySupport.term_support in h; cbn [read_ty] in h; now rewrite h.
 Qed.
-Definition identity_value (n : nat) : GraySupport.support := match n with 0 => [[]] | _ => [] end.
+Definition identity_value (n : nat) : GrayBasis.support := match n with 0 => [[]] | _ => [] end.
 Lemma refl_value A u ix s0 : proper A = true -> refl_ A u = former (cell plain_name) ix s0 -> forall s, top_ (read_tm (former (cell plain_name) ix s)) = identity_value (dim A).
 Proof.
   intros shape e s. destruct (Nat.eq_dec (dim A) 0) as [zero|pos].
@@ -275,7 +275,7 @@ Lemma sub_reads_at q : sub_reads q -> good_sub q -> forall r s, names_to r s -> 
 Proof.
   intros all good r s names_ inj i. induction q as [|q IH t]; [now apply var_reads|]. destruct all as [a1 a2], good as [g1 g2]. cbn [sub_lookup]. destruct (Nat.eqb i (sub_len q)); [now apply a2|now apply IH].
 Qed.
-Lemma refl_former A u : proper A = true -> exists ix s0, refl_ A u = former (cell plain_name) ix s0 /\ forall q o, GraySupport.var_at (read_tm (former (cell plain_name) ix q)) o = false.
+Lemma refl_former A u : proper A = true -> exists ix s0, refl_ A u = former (cell plain_name) ix s0 /\ forall q o, GrayBasis.var_at (read_tm (former (cell plain_name) ix q)) o = false.
 Proof.
   intros shape. pose proof (shape_refl cell T facts A shape) as typed. unfold refl_good in typed. revert typed. unfold Contract.refl_. rewrite generic_dim. cbn [refl_at]. destruct (generic_shape A) as [-> [-> ->]].
   set (D := extend (poles A) (generic A)). set (v := var (len (poles A))). unfold coherence.
@@ -283,13 +283,13 @@ Proof.
   - intros _. eexists. eexists. split; [reflexivity|]. intros q o. reflexivity.
   - intros typed. exfalso. inversion typed; subst.
 Qed.
-Lemma arrow_former A a b c : all_arrows A = true -> exists ix s0, arrow_of A a b c = former (cell plain_name) ix s0 /\ forall q o, GraySupport.var_at (read_tm (former (cell plain_name) ix q)) o = false.
+Lemma arrow_former A a b c : all_arrows A = true -> exists ix s0, arrow_of A a b c = former (cell plain_name) ix s0 /\ forall q o, GrayBasis.var_at (read_tm (former (cell plain_name) ix q)) o = false.
 Proof.
   intros arrows. pose proof (proper_arrows A arrows) as shape. pose proof (shape_refl cell T facts A shape) as good.
   assert (has : has_arrows A = true) by (now destruct A as [|? ? ? []|]). destruct (shape_poles cell T facts A shape) as [wP dH].
   rewrite (arrow_term cell T A arrows good wP dH). eexists. eexists. split; [reflexivity|]. intros q o. reflexivity.
 Qed.
-Lemma dual_values (t' t : Old.Tm E) s : (forall o, GraySupport.var_at t' o = false) -> (forall o, GraySupport.var_at t o = false) -> seteq (top_ t') (ren s (top_ t)) -> dual_cells s t' t.
+Lemma dual_values (t' t : Old.Tm E) s : (forall o, GrayBasis.var_at t' o = false) -> (forall o, GrayBasis.var_at t o = false) -> seteq (top_ t') (ren s (top_ t)) -> dual_cells s t' t.
 Proof. intros a b c. split; [exact c|]. intros o _. now rewrite a, b. Qed.
 Lemma identity_ren s n : seteq (identity_value n) (ren s (identity_value n)). Proof. destruct n; apply GrayDual.seteq_refl. Qed.
 Theorem reads_dual : (forall A, type_reads A) /\ (forall t, cell_reads t) /\ (forall G : Ctx K, True) /\ (forall q, sub_reads q) /\ (forall d, data_reads d).
@@ -319,7 +319,7 @@ Proof.
       rewrite e in e1, e2 |- *. rewrite eD in L. rewrite (arrow_image cell T name_of name_of_cell terms H _ ls' _ q (last_low _ (all_last H pH)) e1 e2 g L), <- e.
       pose proof (proj1 (proper_dual H) pH) as pH'.
       assert (form : exists ix' q', turned_arrow cell (D_ty H) (var (len (poles H))) (var (S (len (poles H)))) (var (S (S (len (poles H))))) = former (cell plain_name) ix' q' /\
-        (forall q'' o, GraySupport.var_at (read_tm (former (cell plain_name) ix' q'')) o = false) /\ forall q'', top_ (read_tm (former (cell plain_name) ix' q'')) = identity_value (dim (D_ty H))).
+        (forall q'' o, GrayBasis.var_at (read_tm (former (cell plain_name) ix' q'')) o = false) /\ forall q'', top_ (read_tm (former (cell plain_name) ix' q'')) = identity_value (dim (D_ty H))).
       { unfold turned_arrow. destruct (back (dim (D_ty H))); match goal with |- context [arrow_of _ ?a ?b ?c] => destruct (arrow_former (D_ty H) a b c pH') as [ix' [q' [e3 there]]]; exists ix', q'; split; [exact e3|]; split; [exact there|exact (arrow_value _ _ _ _ _ _ pH' e3)] end. }
       destruct form as [ix' [q' [e3 [there value]]]]. rewrite e3. cbn [subst_tm].
       apply dual_values; [exact (there _)|intros o; reflexivity|]. rewrite value, (arrow_value _ _ _ _ _ _ pH f), dim_D. apply identity_ren.

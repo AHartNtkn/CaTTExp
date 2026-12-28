@@ -161,13 +161,7 @@ Proof.
     + cbn [subst_tm top_support image_support image_tuple flat_map].
       now rewrite product_right_unit, app_nil_r, (sub_tops_lookup s v scope).
     + cbn [subst_tm]. destruct A as [|A t u]; [reflexivity|].
-      cbn [top_support]. set (C := match A with
-        | star => top_chain (homs D)
-        | arr _ _ _ =>
-            if coherence_case D A (top_support t ++ type_support A)
-                                  (top_support u ++ type_support A)
-            then [] else top_chain (homs D)
-        end).
+      cbn [top_support]. set (C := match only_cell D A t u (top_support t) (top_support u) with Some c => c | None => [] end).
       transitivity (image_support (map (image_support (sub_tops s)) (sub_tops r)) C).
       * now apply image_support_congr, tops_substitution.
       * symmetry. apply image_support_fuse.

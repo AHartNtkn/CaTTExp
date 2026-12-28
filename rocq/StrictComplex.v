@@ -1,19 +1,13 @@
 From Stdlib Require Import Arith.PeanoNat Bool.Bool Lists.List Lia.
-From CaTTExp Require Import Syntax GraySupport StrictCell.
+From CaTTExp Require Import Syntax GrayBasis GraySupport StrictCell.
 Import ListNotations.
 
 Section TensorComplex.
 Context {K : Type}.
 Context (G : Ctx K).
-
-Definition hom_degree v :=
-  match lookup G v with Some A => dim K A - 1 | None => 0 end.
-
-Fixpoint degree (xs : tuple) :=
-  match xs with [] => 0 | v :: rest => hom_degree v + degree rest end.
-
-Fixpoint flip n sign :=
-  match n with 0 => sign | S k => negb (flip k sign) end.
+Local Abbreviation hom_degree := (GrayBasis.hom_degree G). Local Abbreviation degree := (GrayBasis.degree G).
+Local Abbreviation variable_endpoints := (GrayBasis.variable_endpoints G).
+Local Abbreviation coordinate_face := (GrayBasis.coordinate_face G). Local Abbreviation tensor_boundary := (GrayBasis.tensor_boundary G).
 
 Lemma flip_not n sign : flip n (negb sign) = negb (flip n sign).
 Proof. induction n; simpl; congruence. Qed.
@@ -25,13 +19,6 @@ Definition after_tuple xs sign := flip (degree xs) sign.
 
 Lemma degree_app xs ys : degree (xs ++ ys) = degree xs + degree ys.
 Proof. induction xs; simpl; [reflexivity|]. rewrite IHxs. lia. Qed.
-
-Definition variable_endpoints v :=
-  match lookup G v with
-  | Some A =>
-      match endpoints A with Some (var a, var b) => Some (a, b) | _ => None end
-  | None => None
-  end.
 
 Fixpoint composable src dst (xs : tuple) : Prop :=
   match xs with
@@ -57,19 +44,6 @@ Proof.
   intros [left dl] [right dr]. split; [eauto using composable_app|].
   now rewrite degree_app, dl, dr.
 Qed.
-
-Definition coordinate_face (sign : bool) v (tail : tuple) : bag :=
-  match lookup G v with
-  | Some (arr (arr _ _ _) (var s) (var t)) => [(if sign then t else s) :: tail]
-  | _ => []
-  end.
-
-Fixpoint tensor_boundary sign (xs : tuple) : bag :=
-  match xs with
-  | [] => []
-  | v :: rest =>
-      coordinate_face sign v rest ++ map (cons v) (tensor_boundary (flip (hom_degree v) sign) rest)
-  end.
 
 Definition tensor_complex src dst : complex :=
   {| basis := tensor_basis src dst; boundary_piece := tensor_boundary |}.

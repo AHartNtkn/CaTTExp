@@ -8,7 +8,7 @@
    the disk, and the type becomes T_k, with T_{k+1} = (ρ_k ≡ ρ_k). *)
 From Stdlib Require Import Arith.PeanoNat Bool.Bool Lists.List Lia.
 From CaTTExp Require Import Core.Syntax Core.Typing Core.Subst Core.Cells Core.CellsTyped Core.Side Core.Contract Core.Variables Core.ContractRun Core.ContractDeep Core.ContractInduction.
-From CaTTExp Require GraySupport GraySupportFacts StrictReach DesArity DesIdentity DesUnits.
+From CaTTExp Require GrayBasis GraySupport GraySupportFacts StrictReach DesArity DesIdentity DesUnits.
 Import ListNotations.
 
 Section Tower.
@@ -296,12 +296,12 @@ Proof.
 Qed.
 Lemma read_step m k : read_ty (T_ m (S k)) = Old.arr (read_ty (T_ m k)) (read_tm (rho m k)) (read_tm (rho m k)).
 Proof. now rewrite type_step. Qed.
-Lemma read_ends m k : m + k <> 0 -> GraySupport.ends_ok (DesArity.disk m) (read_ty (T_ m k)) = true.
+Lemma read_ends m k : m + k <> 0 -> GrayBasis.ends_ok (DesArity.disk m) (read_ty (T_ m k)) = true.
 Proof.
-  intros pos. unfold GraySupport.ends_ok. destruct m as [|m].
-  - destruct k as [|k]; [lia|]. replace (GraySupport.endpoints (read_ty (T_ 0 (S k)))) with (Some (Old.var (K := E) 0, Old.var (K := E) 0)); [reflexivity|]. clear pos.
+  intros pos. unfold GrayBasis.ends_ok. destruct m as [|m].
+  - destruct k as [|k]; [lia|]. replace (GrayBasis.endpoints (read_ty (T_ 0 (S k)))) with (Some (Old.var (K := E) 0, Old.var (K := E) 0)); [reflexivity|]. clear pos.
     induction k as [|k IH]; [reflexivity|]. rewrite read_step. destruct (read_ty (T_ 0 (S k))) eqn:e; [discriminate IH|exact IH].
-  - replace (GraySupport.endpoints (read_ty (T_ (S m) k))) with (Some (Old.var (K := E) 0, Old.var (K := E) 1)); [now rewrite DesIdentity.disk_objects|]. clear pos.
+  - replace (GrayBasis.endpoints (read_ty (T_ (S m) k))) with (Some (Old.var (K := E) 0, Old.var (K := E) 1)); [now rewrite DesIdentity.disk_objects|]. clear pos.
     induction k as [|k IH]; [unfold type_at; cbn [tower fst]; now rewrite read_arrows, DesIdentity.disk_endpoints|].
     rewrite read_step. destruct (read_ty (T_ (S m) k)) eqn:e; [discriminate IH|exact IH].
 Qed.
@@ -323,7 +323,7 @@ Proof.
   { destruct k as [|k]; [|rewrite read_step; eauto]. unfold type_at. cbn [tower fst]. rewrite read_arrows. destruct m; [lia|]. cbn. eauto. }
   unfold GraySupport.gray_coherence. unfold GraySupport.term_support. rewrite <- same. destruct cells as (A & a & b & e). rewrite e at 1. rewrite GraySupportFacts.coherence_case_one_full, (read_ends m k pos).
   cbn [andb]. rewrite andb_true_iff. split; [apply GraySupportFacts.support_eqb_spec; tauto|].
-  unfold GraySupport.variable_full. apply forallb_forall. intros i present. apply in_seq in present as [_ high]. rewrite DesArity.disk_len, Nat.max_r in high by lia. apply orb_true_iff.
+  unfold GrayBasis.variable_full. apply forallb_forall. intros i present. apply in_seq in present as [_ high]. rewrite DesArity.disk_len, Nat.max_r in high by lia. apply orb_true_iff.
   destruct m as [|m]; [left; replace i with 0 by lia; reflexivity|]. rewrite DesIdentity.disk_objects. destruct i as [|[|i]]; [now left|now left|]. right.
   apply GraySupportFacts.uses_variable_spec. exists [S (S i)]. split; [|now left]. apply StrictReach.down_contains, in_app_iff.
   destruct (Nat.eq_dec (S (S i)) (S m + S m)) as [->|other]; [|right; apply read_type_cells; lia].

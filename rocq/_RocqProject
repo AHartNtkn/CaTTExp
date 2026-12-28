@@ -13,6 +13,8 @@ PasteDual.v
 PasteRigid.v
 PasteOrder.v
 Suspension.v
+GrayBasis.v
+GrayChain.v
 GraySupport.v
 GrayMarks.v
 Pure.v
@@ -48,7 +50,11 @@ StrictSigned.v
 StrictTensorMap.v
 StrictSupports.v
 StrictTypedMap.v
+OneCell.v
+OneCellSearch.v
+OneCellTest.v
 StrictSoundness.v
+OneCellCases.v
 StrictOrder.v
 StrictFaces.v
 StrictCut.v

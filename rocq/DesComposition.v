@@ -1,5 +1,5 @@
 From Stdlib Require Import Arith.PeanoNat Arith.Compare_dec Bool.Bool Lists.List Lia.
-From CaTTExp Require Import Syntax Pasting GraySupport GraySupportFacts DesArity
+From CaTTExp Require Import Syntax Pasting GrayBasis GraySupport GraySupportFacts DesArity
   DesIdentity StrictCell StrictComplex StrictSubstitution StrictTensorRows StrictRowAttachment StrictHomAttachment StrictHomIndex
   StrictIntervals StrictCut StrictPieceUpdate.
 Import ListNotations.
@@ -225,9 +225,9 @@ Proof.
   - split.
     + apply Nat.eqb_eq. rewrite height. exact (disk_dim (K:=K) (S n)).
     + assert (boundary_formula : forall sign,
-        GraySupport.boundary sign (homs (composition_context (K:=K) (S n))) =
+        GrayBasis.boundary sign (homs (composition_context (K:=K) (S n))) =
         type_support (disk_ty (K:=K) (S n)) ++ [[(if sign then 5 else 2)+(n+n)]]).
-      { intros sign. unfold GraySupport.boundary. rewrite height, Nat.sub_1_r.
+      { intros sign. unfold GrayBasis.boundary. rewrite height, Nat.sub_1_r.
         cbn [Nat.pred]. rewrite composition_lower by lia.
         rewrite composition_homs, chain_single_hom, composition_row_formula.
         unfold composition_levels. now rewrite Nat.ltb_irrefl, Nat.eqb_refl. }

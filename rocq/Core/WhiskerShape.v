@@ -17,7 +17,7 @@
    [patk] is a type is checked by computation up to height 5 only. *)
 From Stdlib Require Import Bool.Bool Lists.List Arith.PeanoNat Lia.
 From CaTTExp Require Import Core.Syntax Core.Typing Core.Cells Core.Contract Core.ContractRun Core.Multimap Core.Structures Core.MultimapStructures Core.Kernel Core.PlanarTree Core.PlanarWhiskerExamples.
-From CaTTExp Require Core.Side Core.ContractInduction Core.ContractInverse Core.CellsTyped Core.WhiskerReading WhiskerSide DesArity Core.Variables PasteOrder Core.CarrierData Core.CarrierDataRows Core.Pure GraySupport.
+From CaTTExp Require Core.Side Core.ContractInduction Core.ContractInverse Core.CellsTyped Core.WhiskerReading WhiskerSide DesArity Core.Variables PasteOrder Core.CarrierData Core.CarrierDataRows Core.Pure GrayBasis GraySupport.
 Import ListNotations.
 
 Local Abbreviation K := mhead.
@@ -1315,7 +1315,7 @@ Proof.
   assert (top : forall x, x = k + 2 + (k + 2) \/ x = S (k + 2 + (k + 2)) -> GraySupport.top_support (read_tm (coh_ m_rule (Thk k) (Rk k) (arguments (map var (seq 0 (4 + 2 * k)) ++ [var x])))) = GraySupport.top_support (OldS.var (K := Empty_set) x)).
   { intros x hx. rewrite coh_paste by (apply togo_Thk || apply pasting_Thk). cbn [read_tm]. rewrite read_Thk, (proj1 (subst_ids _)).
     replace (k + 2) with (S (k + 1)) by lia. rewrite (WhiskerSide.unary_sim (k + 1)) by (replace (S (k + 1)) with (k + 2) by lia; exact IH).
-    rewrite tops_pick, len_Thk, read_args. unfold GraySupport.image_support. cbn [flat_map GraySupport.image_tuple].
+    rewrite tops_pick, len_Thk, read_args. unfold GrayBasis.image_support. cbn [flat_map GrayBasis.image_tuple].
     rewrite nth_indep with (d' := GraySupport.top_support (OldS.sub_lookup _ (OldS.sub_extend (read_sub (arguments (map (@var K) (seq 0 (4 + 2 * k))))) (OldS.var x)) (S (k + 1) + S (k + 1)))) by (rewrite length_map, length_seq; lia).
     rewrite map_nth with (f := fun i => GraySupport.top_support (OldS.sub_lookup _ _ i)). rewrite seq_nth by lia.
     cbn [OldS.sub_lookup]. rewrite read_args_len. replace (Nat.eqb (0 + (S (k + 1) + S (k + 1))) (4 + 2 * k)) with true by (symmetry; apply Nat.eqb_eq; lia).

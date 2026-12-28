@@ -1,6 +1,6 @@
 # First structures over ⋆: the text for the sheet
 
-*2026-12-28, ledger S139. Thread "Design a universe of ω-categories". Draft, **unread**. Nothing here is on the sheet. It shows what `structures-over-the-sort.md` costs in the sheet (`../spec/kernel-summary.md`), with the repairs of all its readings written in.*
+*2026-12-28, ledger S139. Thread "Design a universe of ω-categories". Draft, **read** by "Check kernel derivations and decidability" (`reviews/structures-over-the-sort-sheet-text-check-2026-12-28.md`), with its points D-1 to D-4 written in. Nothing here is on the sheet. It shows what `structures-over-the-sort.md` costs in the sheet (`../spec/kernel-summary.md`), with the repairs of all its readings written in.*
 
 ## 0. The cost
 
@@ -20,33 +20,35 @@
 > d : S⃗ → X  over w          w : (S⃗ ▸ ⋆) a fixed family                stands for  d  and  o_d : d ; El ≡ w
 > r : u → v  over ω          ω : w_u → w_v a cell between families      stands for  r  and  o_r : r ▹ El ≡ ω, moved along the cells o of u and v
 > ```
-> and the same with ≡. Here r ▹ El is the transport of El along r. A morphism preserves El by a cell El ≡ h ; El′. (form), (lift), (unit) and (nat) are those of §6.
+> and the same with ≡. Here r ▹ El is the transport of El along r, and r stands after the whole source or before it. A morphism preserves El by a cell El ≡ h ; El′. (form), (lift), (unit) and (nat) are those of §6.
 >
 > *Fixed families* are the least class that contains t ; G, for G a family over Γ or El and t a term, and that is closed under the formers of objects and of families, (effective) and first structures over ⋆ with their El included. The carrier X does not occur in them otherwise. An entry displays such an expression E at a generic point s of S⃗, and e : E ≡ w_s. *Reason:* a morphism preserves El, so it preserves what is built from it. It does not preserve X, and an entry with value X has no first structure.
 >
-> *Places.* In a signature over ⋆, the object K beside a carrier in a source K\X may be El_t. In an extension X.N the object P may be ⋆: for a fixed family n : (N ▸ ⋆), a point of N ↓ X is a point z of N, a point x of X, and a map n_z → El_x, or a map El_x → n_z. The target of C in (nat) may be a cell of type ≡ between fixed families.
+> *Places.* In a signature over ⋆, the object K beside a carrier in a source K\X may be El_t. For X a carrier over ⋆ and a fixed family n : (N ▸ ⋆), N ↓ X and X ↓ N (§6) may stand in a source, with ⋆ for P and El for x. So a point of N ↓ X is a point z of N, a point x of X, and a map n_z → El_x, or, in X ↓ N, a map El_x → n_z. *No entry of a last signature ends in ⋆.* The target of C in (nat) may be a cell of type ≡ between fixed families.
 >
 > *Full parts of ⋆.* X is **full in ⋆** if it has the entries d, d′ of Img (§8) with ⋆ for L:
 > ```
 > Arr(X)  :=  ∀(W;  a, b : W → X;  g : a ; El → b ; El)
 > d, d′ : Arr(X) → [⟦D¹⟧, X]  over X × X,     c ∘ d ≡ 1,   d′ ∘ c ≡ 1          c sends an arrow to its transport
 > ```
-> So the arrows of X are the maps between its objects. A **universe** is a first full part of ⋆ with given entries, for example
+> These two entries are not declared over a family. The cells that relate them to El are derived from c ∘ d ≡ 1 and d′ ∘ c ≡ 1. So the arrows of X are the maps between its objects. A **universe** is a first full part of ⋆ with given entries, for example
 > ```
 > U  :=  μ( X full in ⋆;   nat : ⊤ → X over ℕ;   fun : Core X × Core X → X over (a, b) ↦ Fun(El_a, El_b);
 >                          sum : {a in Core X, c : El_a → X} → X over (a, c) ↦ ∫(c ; El) )
 > ```
-> There is no last structure over ⋆: it would be ⋆.
+> There is no last structure over ⋆: it would be an object of all objects.
 
 ## 2. The other changes
 
 | Where | Change |
 |---|---|
 | The assumptions, 4 | add: "The object may lie over another object, or over ⋆. Then each of its points stands for an object. Examples of this are universes." |
-| §6, "Carriers over an object" | add: "Over ⋆: §8." |
+| §6, "Carriers over an object" | add: "Over ⋆: §8. There El and its cells o are the only parts that end in ⋆." |
 | §11 | derived: a first structure over a list (k : B; W : ⋆; v : W → D_k), as a named former; Img(F) for a family F; ∫F; the uniqueness of the map from one universe to another over ⋆ |
 
-*Is (img) needed for full parts of ⋆ too?* No. Let F be a family over a groupoid K that is monic on cores into ⋆, that is, K → K ×_⋆ K is invertible, where K ×_⋆ K has the points (k, k′, F_k ≡ F_k′). Img(F) is an object, so call it L. The map j : K → L is monic into Core(L), since a cell j k ≡ j k′ is an equivalence F_k ≡ F_k′. (img) for j : K → Core(L) and the full image of ι ∘ j, which is L again, gives K ≡ Core(L).
+*Is (img) needed for full parts of ⋆ too?* No. Let F be a family over a groupoid K that is monic on cores into ⋆, that is, K → K ×_⋆ K is invertible, where K ×_⋆ K has the points (k, k′, F_k ≡ F_k′). Img(F) is an object, so call it L. The map j : K → L is monic into Core(L), since a cell j k ≡ j k′ is an equivalence F_k ≡ F_k′. (img) for j : K → Core(L) gives K ≡ Core(Img(ι ∘ j)). And Img(ι ∘ j) ≡ L: it is fully faithful over L, so it is full in ⋆, and it contains the fibres of F. So (lift) gives a map L → Img(ι ∘ j), and by (unit) its composite with the inclusion is 1_L. A fully faithful map with a section is invertible. So K ≡ Core(L).
+
+*For a universe* no such rule is needed either. That it has no objects beyond those that its entries make is (unit), as induction for properties.
 
 ## 3. What the user sees
 
@@ -56,6 +58,5 @@ A universe is declared by its list. The checker does not need to know that a dec
 
 | | Owner |
 |---|---|
-| A reading of §1 against `structures-over-the-sort.md` and its readings, and of the remark on (img) | "Check kernel derivations and decidability" |
 | Whether it goes on the sheet: after Anthony has seen the design (standard 5 is met relative to S107) | "Design a universe of ω-categories" |
-| Formalization of the grammar and of (form), (lift), (unit) over ⋆ in Rocq, on the repaired kernel | after the first and last structures of S138 are merged. "Design a universe of ω-categories" asks for it then |
+| Rocq encoding, on a branch, after carriers over an object are in `Structures.v` in the form of the sheet | "Check the researchers' universe formalization" |

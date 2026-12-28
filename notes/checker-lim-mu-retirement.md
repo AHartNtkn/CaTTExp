@@ -171,6 +171,8 @@ A shorter route to the same cell, tried first: path_B and path_A are what evalua
 - N ≡ A as in Cut-β (E), so dcyl(N(1⃗, i, –)) ≡ dcyl(A(1⃗, i, –)) moved; κᵢ(A) gives σ_f, and σ_f = M(1⃗, 1, i) with M := [P, Q, R] from (arrow) at j = 0, so its square at i is R(i), and κᵢ(R) gives r′ = mv2(K_s, K_t; m_g);
 - the ≡'s collected are identified by Ak, Lk and the legs' betaC, and path_B ≡ path_A is the assembly (associators and `betacl.rs`'s bracketing heads).
 
+Most of the square machinery exists in `grpd2.rs` (use₁ at level 2): `sqa`, the Gray cell x ⊗ e of a cell x in the last gap (after the I) with a cell e of that I, and S12, which identifies sqa at one I of M : (W⃗, J, K ▸ C), moved by `reo`, with `gcyl` (the cell before the other I) at the other. So the after-I square of υ_m ◃ â_g is sqa, and S12 turns it into the before-I square that κᵢ(R) evaluates. What is new: ich(plug(F, e), π) against sqa(F ◃ π, e) for a map F over (W⃗, I) and a 2-cell π out of its target, sqa across ≡'s and composites, and the assembly.
+
 Progress on point 2 (local, not merged yet): `acsig.rs` builds σ_f : [c_y, c′_y, m_y] → θ ∘ [c_x, c′_x, m_x] from the old arrow component (the same derivation shape as `grpd2.rs`: P, Q, p′, q′, r′ := mv2(Ks, Kt; m_f), R by (arrow) at j = 1, M := [P, Q, R], σ_f := M[–, i], and its ends identified by (arrow)'s (unit) at j = 0 through the heads acs_ki, acs_mvcong, acs_mvcancel, acs_thz, acs_thi), and â_f : â_y → â_x ; θ as Cut(σ_f) moved along T's (unit) (`ac_tuniq`, `acs_tas`). All heads pass the rule.
 
 ## Status (slice 5, step 4)

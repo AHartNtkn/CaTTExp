@@ -5,7 +5,8 @@
    disk. This file: the one-vertex contexts, n + 1 objects and then nodes and cells
    over the vertex of output n. *)
 From Stdlib Require Import Arith.PeanoNat Bool.Bool Lists.List Lia.
-From CaTTExp Require Import Core.Syntax Core.Contract Core.Multimap Core.PlanarTree.
+From CaTTExp Require PasteOrder.
+From CaTTExp Require Import Core.Syntax Core.Cells Core.Side Core.Variables Core.ContractRun Core.Contract Core.ContractInduction Core.ContractShapes Core.Multimap Core.PlanarTree.
 Import ListNotations.
 Import PlanarTree.Generic.
 
@@ -391,3 +392,118 @@ Proof.
       replace (S n + j - S n) with j by lia. now apply nth_error_nth'.
 Qed.
 End Reading.
+
+(* The reading of a globular pasting context is itself, in its order *)
+Lemma sorted_pasting {K : Type} (Th : Ctx K) (A : Ty K) : is_pasting Th = true -> sorted_reading Th A = (Th, A, seq 0 (len Th)).
+Proof.
+  intros h. unfold sorted_reading. rewrite PasteOrder.canonical_pasting by exact h. rewrite plain_length.
+  rewrite (arguments_ids (len Th)) by (intros i l; f_equal; pose proof (index_nth (seq 0 (len Th)) i (seq_NoDup _ _)) as e; rewrite length_seq, seq_nth in e by lia; now apply e).
+  rewrite (proj1 (subst_ids _)). rewrite (map_ext _ (entry Th)) by (intros x; apply (proj1 (subst_ids _))). now rewrite context_entries.
+Qed.
+
+(* Towers of cells in gap g over the map (X_0, …, X_{n-1} ▸ X_n) *)
+Section Towers.
+Context {K : Type} (view_ : K -> option mm_name) (mm : mm_name -> K) (view_mm : forall m, view_ (mm m) = Some m).
+Context (rule_ : Contract.coh_name -> K) (same : K -> K -> bool).
+Variables (n g : nat).
+Hypothesis valid : gap_valid n g = true.
+Hypothesis middle : 2 <= g.
+Fixpoint twr (k : nat) : list (Ty K) * Ty K := match k with
+  | 0 => ([], hom_n mm n)
+  | S k => let '(l, A) := twr k in (l ++ [A; A], arrg A (var (S n + length l)) (var (S (S n + length l))) g) end.
+Definition tl_ k := fst (twr k). Definition tA k := snd (twr k).
+Lemma twr_S k : twr (S k) = (tl_ k ++ [tA k; tA k], arrg (tA k) (var (S n + length (tl_ k))) (var (S (S n + length (tl_ k)))) g).
+Proof. unfold tl_, tA. cbn [twr]. now destruct (twr k). Qed.
+Lemma tl_len k : length (tl_ k) = 2 * k.
+Proof. induction k as [|k IH]; [reflexivity|]. unfold tl_ at 1. rewrite twr_S. cbn [fst]. rewrite length_app, IH. cbn. lia. Qed.
+Lemma tA_S k : tA (S k) = arrg (tA k) (var (S n + 2 * k)) (var (S (S n + 2 * k))) g.
+Proof. unfold tA at 1. rewrite twr_S. cbn [snd]. now rewrite tl_len. Qed.
+Lemma tl_S k : tl_ (S k) = tl_ k ++ [tA k; tA k].
+Proof. unfold tl_ at 1. now rewrite twr_S. Qed.
+(* the disk without its top: the two maps, and then cells *)
+Definition tcs k := skipn 2 (tl_ k ++ [tA k]).
+Lemma tl_head k : 1 <= k -> exists rest, tl_ k = hom_n mm n :: hom_n mm n :: rest.
+Proof.
+  induction k as [|k IH]; intros l; [lia|]. rewrite tl_S. destruct k as [|k]; [now exists []|]. destruct (IH ltac:(lia)) as [rest ->]. now eexists.
+Qed.
+Lemma tower_disk k : 1 <= k -> tl_ k ++ [tA k] = hom_n mm n :: hom_n mm n :: tcs k.
+Proof. intros l. destruct (tl_head k l) as [rest e]. unfold tcs. now rewrite e. Qed.
+Lemma tcs_1 : tcs 1 = [tA 1]. Proof. reflexivity. Qed.
+Lemma tcs_S k : 1 <= k -> tcs (S k) = tcs k ++ [tA k; tA (S k)].
+Proof.
+  intros l. unfold tcs. rewrite tl_S, <- app_assoc. destruct (tl_head k l) as [rest e]. rewrite e. cbn [app skipn]. now rewrite <- app_assoc.
+Qed.
+Lemma tcs_len k : 1 <= k -> length (tcs k) = 2 * k - 1.
+Proof. intros l. unfold tcs. rewrite length_skipn, length_app, tl_len. cbn. lia. Qed.
+Lemma tcs_in k B : 1 <= k -> In B (tcs k) -> exists j, 1 <= j <= k /\ B = tA j.
+Proof.
+  induction k as [|k IH]; intros l i; [lia|]. destruct k as [|k]; [rewrite tcs_1 in i; destruct i as [<-|[]]; now exists 1|].
+  rewrite tcs_S in i by lia. apply in_app_or in i as [i|[<-|[<-|[]]]].
+  - destruct (IH ltac:(lia) i) as (j & lj & ->). exists j. split; [lia|reflexivity].
+  - exists (S k). split; [lia|reflexivity].
+  - exists (S (S k)). split; [lia|reflexivity].
+Qed.
+Lemma tA_form j : exists C t u h, tA j = arrg C t u h.
+Proof. destruct j as [|j]; [now do 4 eexists|]. rewrite tA_S. now do 4 eexists. Qed.
+Lemma tA_base j : wbase view_ (tA j) = Some (io_n n).
+Proof. induction j as [|j IH]; [exact (wbase_hom view_ mm view_mm n)|]. rewrite tA_S. destruct (tA_form j) as (C & t & u & h & e). rewrite e in *. exact IH. Qed.
+Lemma wgap_step (C : Ty K) t u h : wgap (arrg C t u h) = match C with arrg star _ _ _ => Some h | _ => wgap C end.
+Proof. reflexivity. Qed.
+Lemma tA_gap j : 1 <= j -> wgap (tA j) = Some g.
+Proof.
+  induction j as [|j IH]; intros l; [lia|]. rewrite tA_S. destruct j as [|j]; [reflexivity|].
+  destruct (tA_form (S j)) as (C & t & u & h & e). rewrite wgap_step, e. destruct C; cbv beta iota; [|rewrite <- e; apply IH; lia|rewrite <- e; apply IH; lia].
+  pose proof (tA_S j) as e'. rewrite e in e'. injection e' as e1 _ _ _. destruct (tA_form j) as (C' & t' & u' & h' & e2). rewrite e2 in e1. discriminate.
+Qed.
+Lemma tA_cell j : 1 <= j -> cell_n view_ n (tA j).
+Proof.
+  intros l. split; [|apply tA_base]. destruct j as [|j]; [lia|]. rewrite tA_S. destruct (tA_form j) as (C & t & u & h & e). now rewrite e.
+Qed.
+Lemma tA_rd j : rd n (tA j) = arrows (S j).
+Proof.
+  induction j as [|j IH]; [reflexivity|]. rewrite tA_S.
+  transitivity (arr (rd n (tA j)) (rdt n (var (S n + 2 * j))) (rdt n (var (S (S n + 2 * j))))).
+  - destruct (tA_form j) as (C & t & u & h & e). rewrite e. reflexivity.
+  - rewrite IH. cbn [arrows]. unfold rdt. f_equal; f_equal; lia.
+Qed.
+Lemma tA_rb k j : j <= k -> rb mm n (tcs k) (tA j).
+Proof.
+  induction j as [|j IH]; intros l; [reflexivity|]. rewrite tA_S. destruct (tA_form j) as (C & t & u & h & e). cbn [rb]. rewrite e in *. cbn [rb] in IH.
+  assert (L : length (tcs k) = 2 * k - 1) by (apply tcs_len; lia).
+  split; [apply IH; lia|]. split; [exists (S n + 2 * j)|exists (S (S n + 2 * j))]; (split; [reflexivity|]); rewrite L; lia.
+Qed.
+(* refl at the top of the tower *)
+Definition top_ k := var (S n + 2 * k) : Tm K.
+Definition reflT k := eqv (tA k) (top_ k) (top_ k).
+Lemma reflT_rd k : rd n (reflT k) = eqv (arrows (S k)) (var (S k + S k)) (var (S k + S k)).
+Proof. unfold reflT. cbn [rd]. rewrite tA_rd. unfold rdt, top_. f_equal; f_equal; lia. Qed.
+Lemma disk_poles k : fold_left extend (star :: star :: map (rd n) (tl_ k)) empty = poles (arrows (K := K) (S k)).
+Proof.
+  induction k as [|k IH]; [reflexivity|]. rewrite tl_S, map_app. cbn [map]. rewrite app_comm_cons, app_comm_cons, fold_left_app, IH. cbn [fold_left].
+  rewrite tA_rd. unfold poles at 2. change (arrows (S (S k))) with (arr (arrows (K := K) (S k)) (var (S k + S k)) (var (S (S k + S k)))). cbn [sphere_at].
+  rewrite (proj1 (sphere_arrows (S k))). reflexivity.
+Qed.
+Lemma disk_read k : 1 <= k -> fold_left extend (star :: star :: map (rd n) (hom_n mm n :: hom_n mm n :: tcs k)) empty = tower_ctx (S k) 0.
+Proof.
+  intros l. rewrite <- tower_disk by exact l. rewrite map_app, app_comm_cons, app_comm_cons, fold_left_app, disk_poles. cbn [map fold_left]. rewrite tA_rd.
+  cbn [tower_ctx]. unfold disk. pose proof (generic_of (K := K) (S k) 0) as e. cbn [shape] in e. now rewrite e.
+Qed.
+Theorem refl_word k : 1 <= k -> word_case rule_ same view_ (vctx n (tl_ k ++ [tA k])) (reflT k) = true.
+Proof.
+  intros l. rewrite (tower_disk k l). apply (tower_word view_ mm view_mm rule_ same n g (tcs k)).
+  - apply Forall_forall. intros B i. destruct (tcs_in k B l i) as (j & lj & ->). apply tA_cell. lia.
+  - apply Forall_forall. intros B i. destruct (tcs_in k B l i) as (j & lj & ->). apply tA_gap. lia.
+  - destruct k as [|[|k]]; [lia|discriminate|]. rewrite tcs_S by lia. intros e. now destruct (tcs (S k)).
+  - exact valid.
+  - exact middle.
+  - apply Forall_forall. intros B i. destruct (tcs_in k B l i) as (j & lj & ->). apply tA_rb. lia.
+  - reflexivity.
+  - apply tA_base.
+  - apply tA_gap. exact l.
+  - unfold reflT. cbn [rb]. split; [apply tA_rb; lia|]. assert (L : length (tcs k) = 2 * k - 1) by (apply tcs_len; lia).
+    split; exists (S n + 2 * k); (split; [reflexivity|]); rewrite L; lia.
+  - cbn zeta. rewrite disk_read by exact l. rewrite reflT_rd, sorted_pasting by apply base_pasting. cbn [fst snd].
+    unfold globular_accept. rewrite tower_pure, base_pasting. cbn [andb].
+    exact (refl_side rule_ (S k) 0).
+Qed.
+End Towers.

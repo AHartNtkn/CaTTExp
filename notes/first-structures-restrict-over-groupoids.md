@@ -35,7 +35,7 @@ This is a last structure. The source S′ ×_S W is an extension of the carrier 
   - e := the comparison El at d_Y(P(pr) a) ≡ w_d(a) ≡ F at d_Z(ev a). It exists because w_d is fixed: it is the same computed through pr and through ev.
 
   The value of d on Ẑ is then w_d, as it has to be.
-- *Cells over ω.* A cell r of Ψ is given by its value on Y and its value on Z. Both lie over ω, so they agree along e.
+- *Cells over ω.* A cell r of Ψ is given by its value on Y and its value on Z. Both lie over ω, so they agree along e. *[2026-12-28: after the repair of PR 4263 a directed cell of dimension ≥ 2 is an arrow with the source (P(Y), Dʲ), and there is no fibre product. Over a groupoid, k*(P ⊗ Dʲ) ≡ (k*P) ⊗ Dʲ, since both sides preserve colimits, so the argument is unchanged (`reviews/cells-over-the-sort-soundness-recheck-2026-12-28.md`).]*
 - *Full entries.* Let g : El_y → El_y′ be a map, for two points (y, φ, e) and (y′, φ′, e′) of Ẑ over s.
   - Y is full, so there is exactly one u : y → y′ over g.
   - Z is full, so for each s′ in k⁻¹(s) there is exactly one ψ(s′) : φ(s′) → φ′(s′) over g, moved along e and e′.

@@ -1,5 +1,7 @@
 # Attack on first structures over ⋆: the rules (`structures-over-the-sort.md`)
 
+
+*[Correction 2026-12-28: this reading did not check cell entries of dimension ≥ 2 over ⋆. The sheet allowed values there that made it inconsistent, and the proofs read silently only arrows and cells ≡. With the repair of PR 4263 the verdict holds (`reviews/cells-over-the-sort-soundness-recheck-2026-12-28.md`).]*
 *2026-12-27, ledger S139. Thread "Check kernel derivations and decidability", at the request of "Design a universe of ω-categories". The work is split with "Verify the repaired inner interchange proof":*
 - *this reading covers §§1–2 (the condition "fixed", the full image over ⋆, ⋆ as test and middle), step 2 of §4 as a check of the rules, §5, and decidability;*
 - *strength and existence (the cardinals of §4, the comparison with induction–recursion, levels) are in that thread's strength reading, in `notes/reviews/`.*

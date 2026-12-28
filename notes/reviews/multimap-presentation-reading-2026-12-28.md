@@ -49,3 +49,26 @@ Holds: it is Theorem L with Ω^or for Θ^or, and the only new inputs are Theorem
 - O2's clauses on strict restriction and Kan fibrations onto faces are proved by Theorem 5.2.
 - The strict product law is not needed. If the external file states it, it should say "up to equivalence" for multimaps (M-2).
 - F3 can become "written and read" with a pointer to this review, with M-1 (open Steiner) and M-3 (the gluing) left.
+
+## 8. Addendum: the Lemma (slices) and §7, the gluing (read the same day)
+
+*At the author's request. I did not write either. **Both hold.** G-1 and G-2 below make explicit the input of Theorem 7 that the author asked me to push on. With them it holds.*
+
+**Lemma (slices).** It holds.
+- Step 1: the tensor of total cells has the components Σ_i z_i^α ⊗ z′_{n−i}^{(−1)^i α}, and a maximal x ⊗ x′ of dimension n lies in both ends, because z_i^± and z′_{n−i}^± each contain all maximal generators. That x ⊗ x′ is maximal only if x and x′ are follows because ∂b ⊗ x′ and b ⊗ ∂x′ have disjoint supports (the first factors differ in dimension), and x lies in exactly one of b^±.
+- Step 2: when b is the only top generator of Y, Y_j^+ − Y_j^− = b^+ − b^− with both sides nonnegative, so x lies in the source or the target of Y. The case of several top generators is Steiner's Proposition 5.4 at decomposition index j, as stated. The cell y₀ → y is Y, or the part of Y₁ #_j … #_j Y_k up to and including Yᵢ.
+
+**Theorem 6 (if E is a target).** It holds, with its stated condition that each GS is complete.
+- (a): G is the restriction along ι_E, the right adjoint of a strong monoidal left Kan extension for Day convolution, followed by the monoidal localisation.
+- (b): ev₁ is cocartesian over C^⊗, and so is its pullback along G^⊗, which is only a map of operads, since a pullback of a cocartesian fibration along any map is cocartesian.
+- (c): slices of the Reedy structure present slices.
+- *The restriction to a class of triples:* the vertices of J include the apex of each Λ, which lies in no proper end face. So the class is not seen by the matching objects there. The subpresheaf is still fibrant, by the argument of `kernel-soundness.md` §48.1 item 2: a trivial cofibration does not leave the class, because each object of its target is equivalent to one of its source.
+
+**Theorem 7, and its input.** The theorem is formal once the span E_• ← Ẽ_• → S(C_•) is given, as the author says. I checked the proof: ev₁ is a strict morphism of strict 𝕋-models, limits of these are computed on underlying sets, and the fibres and Kan fibrations come from SM7 for P_• → C_•. The input is where the work is, and Lemma L as written (`syn-pair-algebraic-gluing.md` §4) gives it at J = pt only. Two steps take it to every J:
+- **G-1 (the identification).** "Σ assigned on generators, relative to the boundary" is a weak morphism in the sense of Garner (*Homomorphisms of higher categories*, arXiv:0810.4450, already cited in `syn-pair-algebraic-gluing.md` §1). For a theory presented cellularly by the boundary inclusions F_𝕋(∂D) → F_𝕋(D), as 𝕋 is, weak morphisms E → S are the strict morphisms Q E → S out of the cofibrant replacement, and Q E → E has the lifting property against those inclusions. So take Ẽ_J := Q(E_J). Q is a functor, so Ẽ_• is strict along end faces wherever E_• is, and Q(E_J) → E_J is natural.
+- **G-2 (Lemma L at every J, relative to the faces).** Choose Q(E_J) → S(C_J) by induction over the end faces of J and then over the generators of Q(E_J). Q sends generators to generators, so at a generator g the value is prescribed on the boundary of g and on each face of J, by the earlier choices. It must lie in the fibre of S(C_J)(D) → S(C_J)(∂D) ×_{S(C_{∂J})(∂D)} S(C_{∂J})(D), which is a Kan fibration by the Reedy fibrancy of C_• (and of P_•). The space of Σ_k at J with given boundary is contractible by step 5 of Lemma L, run for E_J → C^J: (L1) to (L3) hold vertex by vertex in C^J, and the coherence case holds in E_J, which is a strict model of the theory along end faces. A contractible space over a Kan fibration has nonempty fibres, so the choice exists.
+- **G-1 and G-2 should be written into §7.2**, in place of "Input: Lemma L in this form, over all J". Lemma L itself needs no change.
+
+**One question, not a defect.** Gl_• is strict along end faces only, as (G-c) of `kernel-soundness.md` §40.1 already was for the syntactic side. Theorem R in Gl is in its relative form, with (I) up to a path. Before this, the strict exponential of §48.1 gave strictness along projections for the semantic side as well. I found no place in `kernel-soundness.md` §47 or in the canonicity rows that uses strict projections in Gl, and (G-c) says end faces are all that the syntax gives. The author should say so in §7.2, so that the external team does not look for it.
+
+*Verdict for the specification:* the gluing case (M-3) is settled for canonicity by Theorem 7, with G-1 and G-2. "Gl is a target" holds when E is one and each GS is complete (Theorem 6). Nothing uses that E is one.

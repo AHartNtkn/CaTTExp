@@ -1,6 +1,6 @@
 # The presentation of C for lists of inputs and cells in every gap
 
-*2026-12-28, ledger S153 (a). Thread "Prove the kernel sound in Rocq". By hand, argument level. §§1 to 6 are **read, hold** (`reviews/multimap-presentation-reading-2026-12-28.md`), with M-1, M-2 and M-4 written in; the Lemma (slices) and §7 came later and are **unread**. It extends `diagram-models.md` and Theorem L (`models-comparison-extensions.md` §B.3) from maps with one input and cells on one side to multimaps (X₁, …, Xₙ ▸ Z) and cells in any gap. It proves the assumption O1 of `conjectures/outbox/complete-rocq-formalization.md`, and the part of O2 on functoriality, restriction and faces.*
+*2026-12-28, ledger S153 (a). Thread "Prove the kernel sound in Rocq". By hand, argument level. **Read, holds** (`reviews/multimap-presentation-reading-2026-12-28.md`; §8 there is on the Lemma (slices) and §7). M-1 to M-4, G-1 and G-2 are written in. It extends `diagram-models.md` and Theorem L (`models-comparison-extensions.md` §B.3) from maps with one input and cells on one side to multimaps (X₁, …, Xₙ ▸ Z) and cells in any gap. It proves the assumption O1 of `conjectures/outbox/complete-rocq-formalization.md`, and the part of O2 on functoriality, restriction and faces.*
 
 ## 0. Outcome
 
@@ -162,7 +162,7 @@ Let 𝕋 be the raw theory of (coh) over planar pasting contexts without entries
 
 ## 7. The gluing
 
-*Added 2026-12-28, for M-3 of `reviews/multimap-presentation-reading-2026-12-28.md`. Argument level, **unread**. It is needed for canonicity and not for soundness in C.*
+*Added 2026-12-28, for M-3 of `reviews/multimap-presentation-reading-2026-12-28.md`. Argument level, read there (§8). It is needed for canonicity and not for soundness in C.*
 
 `kernel-soundness.md` §48.1 presents the gluing with literal powers Y^{NJ}, so that (Y_Gl)_J is literally a comma and π_• is a Reedy fibration over the syntax. For trees the literal power is not available. A relative Reedy replacement does the same work. There are two forms. The first assumes that the syntactic side E is a target. The second does not, and it is the one that the canonicity proof uses.
 
@@ -192,11 +192,17 @@ So nothing has to be chosen on the syntactic side: E_• is fixed first, and fac
 
 That the category of closed terms is a monoidal ∞-category is clause 1 of (Syn-Pair) (`kernel-soundness.md` §57.1). It is not proved in that form. `syn-pair-algebraic-gluing.md` replaces it by Lemma L: G is a morphism of models of the coherence theory, up to coherent cells. That is enough here.
 
-*Setting.* 𝕋 is the theory of Theorem 4. For J in □ let E_J be the strict 𝕋-model of syntactic J-diagrams, given by the span translation. It is strict along end faces, which is all that is claimed for it (`kernel-soundness.md` §40.1, (G-c)). So in this section E_•, Ẽ_• and Gl_• are diagrams over the end faces in □. C_• and P_• are strict over all of □. A morphism up to coherent cells from E_• to the 𝕋-models S(C_•) is a strict morphism
+*Setting.* 𝕋 is the theory of Theorem 4. For J in □ let E_J be the strict 𝕋-model of syntactic J-diagrams, given by the span translation. It is strict along end faces, which is all that is claimed for it (`kernel-soundness.md` §40.1, (G-c)). So in this section E_•, Ẽ_• and Gl_• are diagrams over the end faces in □. C_• and P_• are strict over all of □. *So Gl_• is strict along end faces only, and nothing is claimed for projections.* No step of `kernel-soundness.md` §47 or of the canonicity rows uses strict projections in Gl (`reviews/multimap-presentation-reading-2026-12-28.md` §8). A morphism up to coherent cells from E_• to the 𝕋-models S(C_•) is a strict morphism
 ```
 E_•  ←  Ẽ_•  →  S(C_•),
 ```
-where Ẽ_• → E_• lifts against F_𝕋(∂D) → F_𝕋(D) for all disks D, relative to the faces of J. This is what an assignment of comparison cells by recursion on the generators gives, each relative to the ones on its boundary. *Input:* Lemma L in this form, over all J in □. It is `syn-pair-algebraic-gluing.md` §§1–3 and 10 (read), and for the present coherence rule `canonicity-new-kernel-assembled.md` §§4 and 14 (read).
+where Ẽ_J → E_J lifts against F_𝕋(∂D) → F_𝕋(D) for all disks D. *Input:* Lemma L, at J = pt: `syn-pair-algebraic-gluing.md` §§1–4 and 10 (read), and for the present coherence rule `canonicity-new-kernel-assembled.md` §§4 and 14 (read). It gives the comparison cells Σ of G, each relative to the ones on its boundary. Two steps (G-1 and G-2 of the reading) take it to all J.
+1. *The object Ẽ_J.* Let Q be the universal cofibrant replacement for the inclusions F_𝕋(∂D) → F_𝕋(D) (Garner, *Homomorphisms of higher categories*, arXiv:0810.4450, §2). Weak morphisms E → S in his sense are the strict morphisms QE → S. QE is built up by dimension, with one generator for each cell of E together with a lift of its boundary to QE. So a strict morphism out of QE is an assignment on generators, each relative to its boundary. Put Ẽ_J := Q(E_J). Q is a functor, so Ẽ_• is strict along end faces because E_• is, and Q sends generators to generators.
+2. *The map Ẽ_J → S(C_J).* Choose it by induction over the end faces of J, and then over the generators of Q(E_J). At a generator the value is prescribed on its boundary, and on each end face of J by the earlier choices. It has to lie in a fibre of
+   ```
+   S(C_J)(D)  →  S(C_J)(∂D) ×_{S(C_{∂J})(∂D)} S(C_{∂J})(D),
+   ```
+   the points of a Kan fibration, since C_• is Reedy fibrant. The space of comparison cells with a given boundary is contractible, by step 5 of Lemma L for G^J : E_J → C^J: its inputs (L1) to (L3) hold at each vertex of J, and the coherence case holds in E_J, which is a strict model. The same holds over the faces. So the prescribed values extend.
 
 > **Theorem 7.** Let P_• → C_• × C_• be a Reedy fibration between Reedy fibrant diagrams that presents J ↦ [ Y_{(C^{[1]})^J} → Y_{C^J} × Y_{C^J} ]. Its algebraic structures can be chosen so that ends and restrictions preserve them. Put
 > ```
@@ -218,5 +224,6 @@ A cell of Gl_J in gap g is by definition a syntactic cell f, a cell φ of C^J in
 | The Gray tensor on (∞,ω)-categories: strict on shapes, preserves colimits in each variable, compatible with completion | Campion arXiv:2311.00205v1, Cor. 3.5, Thm 3.14, Cor. 3.15 | yes |
 | Monoidal ∞-categories as monoids in a model category; rectification of diagrams; localisation | HA 4.1.8.4, HTT 4.2.4.4, A.3.7.3 | from memory |
 | Decomposition of a cell into cells with one top generator (Prop. 5.4, with Def. 5.3); strongly loop-free unital bases are closed under ⊗ (Example 3.10, Prop. 7.2) | Steiner, *Omega-categories and chain complexes*, arXiv:math/0403237v2 | yes |
+| The universal cofibrant replacement Q, and weak morphisms as strict maps out of QE | Garner, arXiv:0810.4450v3, §2 | yes |
 | The right adjoint of a strong monoidal functor is lax monoidal | HA 7.3.2.7 | from memory |
 | Algebraically fibrant objects | Nikolaus, as in `models-comparison-extensions.md` §B.2 | as cited there |

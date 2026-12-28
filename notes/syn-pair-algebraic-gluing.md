@@ -35,7 +35,7 @@ This is CaTT's own setting. Benjamin–Finster–Mimram (arXiv:2106.04475) show 
 - a generator is (Π, A) with SC_mm(Π, A);
 - generators are attached in order of the dimension of A, which is well founded because A's terms use only lower heads.
 
-This is the sense of "cellular" in Garner's *Homomorphisms of higher categories* (arXiv:1008.1291) and in Bourke's *Iterated algebraic injectivity and the faithfulness conjecture* (arXiv:1811.09532). There, a cellular globular theory is a coherator, and models are algebraically injective objects.
+This is the sense of "cellular" in Garner's *Homomorphisms of higher categories* (arXiv:0810.4450) and in Bourke's *Iterated algebraic injectivity and the faithfulness conjecture* (arXiv:1811.09532). There, a cellular globular theory is a coherator, and models are algebraically injective objects.
 
 **What follows from cellularity.**
 - A model of T_slot in a structure M consists of the base's interpretation, together with, for each generator and each Π-shaped datum in M, a cell with the interpreted boundary. There are no equations beyond substitution.

@@ -1,6 +1,6 @@
 # The rules are well typed at every signature
 
-*2026-12-28, ledger S153, thread "Encode structures over ⋆ in Rocq". Argument level. The theorem and its proof (§§1 to 4) are read independently (`reviews/rules-typed-check-2026-12-28.md`). Its corrections R-1 to R-4 are written in, and the corrected text got a second look. It is the paper proof of Thm 6 of `conjectures/outbox/complete-rocq-formalization.md` (gap F4 there). f ; g is f first.*
+*2026-12-28, ledger S153, thread "Encode structures over ⋆ in Rocq". Argument level. The theorem and its proof (§§1 to 4) are read independently (`reviews/rules-typed-check-2026-12-28.md`). Its corrections R-1 to R-4 are written in, and the corrected text got a second look. It is the paper proof of Thm 6 of `conjectures/outbox/complete-rocq-formalization.md` (a gap there before). f ; g is f first.*
 
 ## 0. Result
 

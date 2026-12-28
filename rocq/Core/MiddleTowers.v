@@ -6,7 +6,7 @@
    over the vertex of output n. *)
 From Stdlib Require Import Arith.PeanoNat Bool.Bool Lists.List Lia.
 From CaTTExp Require PasteOrder.
-From CaTTExp Require Import Core.Syntax Core.Cells Core.Side Core.Variables Core.ContractRun Core.Contract Core.ContractInduction Core.ContractShapes Core.Multimap Core.PlanarTree.
+From CaTTExp Require Import Core.Syntax Core.Cells Core.Side Core.Variables Core.ContractRun Core.Contract Core.ContractInduction Core.ContractShapes Core.Multimap Core.PlanarTree Core.CellsTyped Core.Pure Core.ContractInverse.
 Import ListNotations.
 Import PlanarTree.Generic.
 
@@ -346,7 +346,7 @@ Hypothesis cells_n : Forall (cell_n view_ n) cs.
 Hypothesis gaps_g : Forall (fun B => wgap B = Some g) cs.
 Hypothesis some_cell : cs <> [].
 Hypothesis valid : gap_valid n g = true.
-Hypothesis middle : 2 <= g.
+Hypothesis middle : 1 <= g.
 Hypothesis rb_cs : Forall (rb mm n cs) cs.
 Local Abbreviation G := (vctx n (hom_n mm n :: hom_n mm n :: cs)).
 Variable A0 : Ty K.
@@ -367,7 +367,7 @@ Proof.
   induction D as [|D IH C]; cbn [lookup cdepth]; [discriminate|]. destruct (Nat.eqb i (len D)); [intros e; injection e as <-; lia|intros e; specialize (IH e); lia].
 Qed.
 Lemma gap_pos_le : gap_pos n g <= n.
-Proof. unfold gap_valid in valid. destruct g as [|[|j]]; [lia|lia|]. cbn [gap_pos]. apply orb_true_iff in valid as [v|v]; apply Nat.leb_le in v || apply Nat.ltb_lt in v; lia. Qed.
+Proof. unfold gap_valid in valid. destruct g as [|[|j]]; [cbn; lia|cbn; lia|]. cbn [gap_pos]. apply orb_true_iff in valid as [v|v]; apply Nat.leb_le in v || apply Nat.ltb_lt in v; lia. Qed.
 
 Theorem tower_word : let Ts := star :: star :: map (rd n) (hom_n mm n :: hom_n mm n :: cs) in
   globular_accept (fst (fst (sorted_reading (fold_left extend Ts empty) (rd n A0)))) (snd (fst (sorted_reading (fold_left extend Ts empty) (rd n A0)))) = true ->
@@ -402,12 +402,27 @@ Proof.
 Qed.
 
 (* Towers of cells in gap g over the map (X_0, …, X_{n-1} ▸ X_n) *)
+(* The unit cell over the globular disk of dimension m is accepted by the globular rule *)
+Lemma unit_globular {K : Type} m : globular_accept (tower_ctx (K := K) m 0) (arr (arrows m) (var (m + m)) (var (m + m))) = true.
+Proof.
+  assert (below : all_arrows (arrows (K := K) m) = true) by (induction m; cbn; auto).
+  destruct (sphere_arrows (K := K) m) as [sa la].
+  assert (ge : generic (arrows (K := K) m) = arrows m) by (unfold generic; now rewrite sa).
+  destruct (Side.unit_shape (arrows (K := K) m) below) as [ps op]. cbv zeta in op. rewrite ge, la in op.
+  destruct (deep_sphere (arrows (K := K) m) below) as [dc dt]. rewrite ge in dt.
+  destruct (pure_sphere (K := K) (arrows m) below) as [pc pt].
+  assert (dD : deep_ctx (tower_ctx (K := K) m 0) = true) by (cbn [tower_ctx]; unfold disk; cbn [deep_ctx]; now rewrite dc, ge, dt).
+  unfold globular_accept. rewrite tower_pure, base_pasting. cbn [andb].
+  unfold side. cbn [last_gaps]. rewrite (all_last _ below). cbn [andb]. unfold side_cells. destruct (read_plain (K := K)) as [ty [_ [cx _]]]. rewrite (cx _ dD), (ty _ dt).
+  cbn [tower_ctx] in *. unfold disk. rewrite ge. exact op.
+Qed.
+
 Section Towers.
 Context {K : Type} (view_ : K -> option mm_name) (mm : mm_name -> K) (view_mm : forall m, view_ (mm m) = Some m).
 Context (rule_ : Contract.coh_name -> K) (same : K -> K -> bool).
 Variables (n g : nat).
 Hypothesis valid : gap_valid n g = true.
-Hypothesis middle : 2 <= g.
+Hypothesis middle : 1 <= g.
 Fixpoint twr (k : nat) : list (Ty K) * Ty K := match k with
   | 0 => ([], hom_n mm n)
   | S k => let '(l, A) := twr k in (l ++ [A; A], arrg A (var (S n + length l)) (var (S (S n + length l))) g) end.
@@ -506,4 +521,32 @@ Proof.
     unfold globular_accept. rewrite tower_pure, base_pasting. cbn [andb].
     exact (refl_side rule_ (S k) 0).
 Qed.
+(* |c| at gap g over the tower: its contracted type, a unit cell over the disk *)
+Definition unitT k := arrg (tA k) (top_ k) (top_ k) g.
+Lemma unitT_rd k : rd n (unitT k) = arr (arrows (S k)) (var (S k + S k)) (var (S k + S k)).
+Proof.
+  unfold unitT. destruct (tA_form k) as (C & t & u & h & e). transitivity (arr (rd n (tA k)) (rdt n (top_ k)) (rdt n (top_ k))); [rewrite e; reflexivity|].
+  rewrite tA_rd. unfold rdt, top_. f_equal; f_equal; lia.
+Qed.
+Theorem unit_word k : 1 <= k -> word_case rule_ same view_ (vctx n (tl_ k ++ [tA k])) (unitT k) = true.
+Proof.
+  intros l. rewrite (tower_disk k l). apply (tower_word view_ mm view_mm rule_ same n g (tcs k)).
+  - apply Forall_forall. intros B i. destruct (tcs_in k B l i) as (j & lj & ->). apply tA_cell. lia.
+  - apply Forall_forall. intros B i. destruct (tcs_in k B l i) as (j & lj & ->). apply tA_gap. lia.
+  - destruct k as [|[|k]]; [lia|discriminate|]. rewrite tcs_S by lia. intros e. now destruct (tcs (S k)).
+  - exact valid.
+  - exact middle.
+  - apply Forall_forall. intros B i. destruct (tcs_in k B l i) as (j & lj & ->). apply tA_rb. lia.
+  - unfold unitT. destruct (tA_form k) as (C & t0 & u0 & h & e). rewrite e. reflexivity.
+  - unfold unitT. transitivity (wbase view_ (tA k)); [|apply tA_base]. destruct (tA_form k) as (C & t0 & u0 & h & e). rewrite e. reflexivity.
+  - unfold unitT. destruct k as [|k]; [lia|]. rewrite (wgap_step (tA (S k))). rewrite tA_S at 1. destruct (tA_form k) as (C & t0 & u0 & h & e). rewrite e. cbv iota.
+    apply tA_gap. lia.
+  - unfold unitT. assert (step : forall cs C t u h t' u' g', rb mm n cs (arrg (arrg C t u h) t' u' g') = (rb mm n cs (arrg C t u h) /\ inslot n cs t' /\ inslot n cs u')) by reflexivity.
+    destruct (tA_form k) as (C & t0 & u0 & h & e). rewrite e, step, <- e.
+    split; [apply tA_rb; lia|]. assert (L : length (tcs k) = 2 * k - 1) by (apply tcs_len; lia).
+    split; exists (S n + 2 * k); (split; [reflexivity|]); rewrite L; lia.
+  - cbn zeta. rewrite disk_read by exact l. rewrite unitT_rd, sorted_pasting by apply base_pasting. cbn [fst snd].
+    apply unit_globular.
+Qed.
+
 End Towers.

@@ -160,7 +160,7 @@ Lemma k_rowsT defs (apart : separate KT defs) ix : term_rows H (with_definitions
 Proof. destruct (Kernel.some_row eq_name eq_sound) as [iy [r' here]]. cbn [term_rows with_definitions]. now rewrite (proj1 apart _ _ _ here). Qed.
 Lemma k_extra_fixed defs (apart : separate KT defs) k ix r s : in_patterns k = true -> term_rows H (with_definitions KT defs) k ix = Some r -> sub_len s = len (arity r) ->
   map_tm (unfold KT defs) (former k ix s) = former k ix (map_sub (unfold KT defs) s).
-Proof. intros e here length. destruct k as [c'|n| | | | | | |]; try discriminate e. exact (mm_image KT multimap (fun _ _ => eq_refl) defs apart n ix r s here length). Qed.
+Proof. intros e here length. destruct k as [c'|n| | | | | | | |]; try discriminate e. exact (mm_image KT multimap (fun _ _ => eq_refl) defs apart n ix r s here length). Qed.
 
 Theorem structure_natural_plain b : forall defs, separate KT defs -> forall ix r, shows_data ix = false ->
   kernel_rows eq_name (structure b) ix = Some r -> ok_all H (with_definitions KT defs) (given r) ->

@@ -98,7 +98,7 @@ Lemma shapeH : has_arrows H = true.
 Proof. now rewrite has_arrows_generic. Qed.
 Lemma lowH : low_gaps H = true. Proof. rewrite low_generic. now apply last_low, all_last. Qed.
 Lemma into_disk : ok_sub (disk A) (start cell (disk A) H (var n)) D.
-Proof. exact (start_ok cell T (disk A) H (var n) wdisk ddisk dtop good_generic lowH). Qed.
+Proof. exact (start_ok cell T (disk A) H (var n) wdisk ddisk dtop (refl_typed_at cell T (disk A) H (var n) good_generic lowH ddisk dtop)). Qed.
 Lemma wD : ok_ctx D. Proof. apply motive_ok; [exact wdisk|exact ddisk|exact dtop]. Qed.
 Lemma dB : ok_ty D B.
 Proof.

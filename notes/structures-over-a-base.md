@@ -64,7 +64,7 @@ Both are covariant expressions, so both entries are entries of the grammar, a ce
 (h ◃ d) ▹ p  ≡  h ◃ (d ▹ p)
 ```
 - *For an object B* it is a coherence. No lift cell and no (nat) occur.
-- *For B = ⋆* it says that transport commutes with base change along h. It is **derived**, and not a rule that comes with ▹. By (tr) of the sheet, §11, d ▹ El is α after the map (e, w) ↦ (e, the arrow of X at w) into the comma object T E. For h ◃ d the map is the same one after h, up to the uniqueness of lifts into T E, which is (unit) for a last structure. The proof uses no property of d and no descent, so there is no circle. The same cell is used for every entry over ⋆ whose ends contain a whiskered cell: it is part of "what u lies over, computed from u", and has to be written once. *(Found by "Encode the universe rules in Rocq", 2026-12-28. An earlier version of this section said that coherences are enough at every base.)*
+- *For B = ⋆* it says that transport commutes with base change along h. It is **derived**, and not a rule that comes with ▹. Rocq has a proof in the kernel's table, for any cell and any h, without the cell over X (`rocq/Core/TransportBaseChange.v`, [base_change_ok]). By (tr) of the sheet, §11, d ▹ El is α after the map (e, w) ↦ (e, the arrow of X at w) into the comma object T E. For h ◃ d the map is the same one after h, up to the uniqueness of lifts into T E, which is (unit) for a last structure. The proof uses no property of d and no descent, so there is no circle. The same cell is used for every entry over ⋆ whose ends contain a whiskered cell: it is part of "what u lies over, computed from u", and has to be written once. *(Found by "Encode the universe rules in Rocq", 2026-12-28. An earlier version of this section said that coherences are enough at every base.)*
 
 > **Claim.** The data (d, o_d, e, o_e) are a property. They exist iff the comparison c : [⟦D¹⟧, X] → H, which sends r to (its ends, r ▹ p), is invertible. So they are equivalent to the data (d, d′, c ∘ d ≡ 1, d′ ∘ c ≡ 1) that the sheet had.
 
@@ -143,6 +143,29 @@ At ≡ the same, with (universal) at ≡ (`universality-from-last-structures.md`
 - *One idea less.* Assumption 11 becomes a sentence of assumption 4: "it also has a morphism to ⋆, if its entries start from fixed objects". It is still an assumption with two independent cases, and it is as strong as before. Only the number of ideas goes down.
 - *What it costs.* The total object of [σ] is a new expression of type ⋆, where (effective) speaks about an object that is already there. For canonicity and soundness nothing is new: read [σ] as G_∼ with the structure of (effective). This is a translation into the present kernel, term by term, since no rule here has a definitional equality.
 - An earlier draft kept (effective), because "its text says which object the glued family is, and that has to stand somewhere". It does not have to: (universal) proves it.
+
+### 7a. The clause at ⋆ is derived from carriers over ⋆
+
+*Found by "Encode the universe rules in Rocq", 2026-12-28. **Read, holds** (`reviews/lift-into-the-sort-derived-check-2026-12-28.md`). The clause is off the sheet.*
+
+> **Proposition.** (lift) with ⋆ for A follows from first structures with a carrier over ⋆. So ⋆ is needed in one place only: as a base.
+
+*Proof.* Let Δ be a first signature with all sources over Γ, and σ a structure of it on ⋆: families σ_d over S⃗_d, and cells σ_r. Put
+```
+Δ′  :=  ( X over ⋆;   d : S⃗_d → X  over σ_d;   r  over σ_r )                 the entries of Δ, each over its part of σ
+```
+1. *Δ′ is legal.* Every value σ_d is a family over Γ, so it is a leaf. Every σ_r is a cell of families in the gap of the side, since that is what a structure on ⋆ is. The value w_u of a term u is computed as for a structure on ⋆.
+2. Let (U′, El′, d′, o′, …) be its first structure. Without El′ and the o′ it is a structure of Δ. So (lift) at the object U′ gives u : μΔ → U′ with cells υ_d ; u ≡ d′, and υ_r ▹ u ≡ r′, moved along them.
+3. Put [σ] := u ; El′. Then υ_d ; [σ] ≡ d′ ; El′ ≡ σ_d, by o′.
+4. Transport of u ; El′ along υ_r is transport of El′ along υ_r ▹ u (base change, §2). That is transport along r′, and so σ_r, by o′. For a cell of dimension 2 or more this goes by induction on the dimension, and "moved along" means along the images under ▹ El′ of the cells for the lower entries. ∎
+
+*Uniqueness.* Let F be a family over μΔ with the cells of a morphism to σ. Then (μΔ, F) is a structure of Δ′. So there is v : U′ → μΔ with v ; F ≡ El′, and u ; v ≡ 1 by (unit) at μΔ. So F ≡ u ; El′ = [σ], also at every entry. This is all that (effective) and §11 of the sheet use. (unit) at ⋆ for an arbitrary type C is not claimed: it would need one more lemma, and nothing uses it (U-1 of the reading).
+
+*Is descent used in forming Δ′?* No. Its values are leaves, so no core occurs, and nothing about Core(Z) being a groupoid is needed. (form), the generators, (lift) at objects, pullback and transport do not use descent. In the model, that Δ′ has a first structure is as strong as descent, so the strength has moved and is not gone. The two cases ≡ and → are still independent of each other: they are now two kinds of signatures over ⋆.
+
+*Both sides.* This gives descent for families at ◁, with cells after the source. For ▷ the base ⋆ has to be read with families at ▷ and cells before the source. So the text on bases has to say that ⋆ may be read at either side.
+
+*What goes.* The sentence of (lift) on ⋆, and one of the two sentences that assumption 4 has on ⋆.
 
 ## 8. What does not go
 

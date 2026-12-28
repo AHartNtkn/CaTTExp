@@ -4,7 +4,7 @@
    Its two symbols are typed at their arity ([fill_c_ok], [fill_d_ok]), and the image
      Im(a) := μ(M over H; η : G → M over a; t : pr₁ ≡ pr₂ : M ×_H M → M over H),   a : G → H,
    has its entries, of the types that are read off below ([im_ok]; its lift is in Core/ImageSource.v).
-   Not here: a validity test beyond typing, soundness (argument level, S137), and D. *)
+   Not here: soundness (argument level, S137), and D. *)
 From Stdlib Require Import Arith.PeanoNat Bool.Bool Lists.List.
 From CaTTExp Require Import Core.Syntax Core.Typing Core.Cells Core.Contract Core.Brep Core.Multimap Core.StructureNames Core.Structures Core.Kernel Core.Desc Core.FibData Core.EquationCells.
 From CaTTExp Require Core.FillRows Core.FillFormers.

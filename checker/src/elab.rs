@@ -4020,6 +4020,20 @@ impl Elab {
     /// (no pattern). Both are primitive heads with no body (Store::opqs
     /// with `prim`).
     fn con(&mut self, name: &str, ctx: &[Binder], ty: &Type, body: &Expr) -> R<(Option<TmId>, Option<TyId>)> {
+        // review C-1: y and c are plain entries (a mark's data entries
+        // would come after them, so E would not be last)
+        let mut tail: Vec<&Binder> = vec![];
+        let mut cnt = 0;
+        for b in ctx.iter().rev() {
+            if cnt >= 2 {
+                break;
+            }
+            cnt += b.names.len();
+            tail.push(b);
+        }
+        if tail.iter().any(|b| !b.marks.is_empty()) {
+            return Err("(con): y and c carry no marks".into());
+        }
         let (vs, _imp) = self.open_ctx(ctx)?;
         let res = self.con_in(name, &vs, ty, body);
         self.scopes.pop();

@@ -62,7 +62,7 @@ One change is needed in any form: S(h) is (nat) over a prefix with *every* entry
 
 **Replacing later constants by variables: false for the formal syntax.** Indices of structures are closed data. A constant h can stand inside one, as in the last signature (W; W → h), and an ambient variable cannot. The checker accepts this example and reads h as its external slot. The paper proof now renames constants to constants instead. The formal statement it needs is: *an injective renaming of declared constants, compatible with their types, preserves every ordinary judgment.*
 
-**Proved on main's kernel, except for one kind of row** (`rocq/Core/RenameKernel.v`, no axioms). The source and target are the kernel with any rows for declared constants. The map of names has to preserve their equality test and send the row of a constant to the renamed row of its image. Then contexts, types, terms and substitutions are preserved, and indices are renamed along. Coherence with the planar test, multimaps, descent, shapes, products and cone lists are proved. For first and last structures the same statement is a **hypothesis** of the theorem (`structure_rows_rename`), because their rows change under S138. **So the lemma that the paper proof needs is open until this hypothesis is proved**, since it is about signatures that contain constants. "Verify the repaired inner interchange proof" computed the hypothesis for (W; W → h) and (X; h → X; X → X), and it agrees in all 10 cases where a row applies. That is evidence and not a proof. Renaming back gives the original (`relabel_comp`, `relabel_id` in `Relabel.v`). The proofs generalize those on `rocq/directed-universes`, which cover only the inclusion of the kernel without declared names.
+**Proved on main's kernel** (`rocq/Core/RenameKernel.v`, no axioms; completed 2026-12-28). The source and target are the kernel with any rows for declared constants. The map of names has to preserve their equality test and send the row of a constant to the renamed row of its image. Then contexts, types, terms and substitutions are preserved, and indices are renamed along. All rows are covered: coherence with the planar test, multimaps, first and last structures, descent, shapes, products and cone lists. This is the lemma that the paper proof needs, also for signatures that contain constants. Renaming back gives the original (`relabel_comp`, `relabel_id` in `Relabel.v`). The proofs generalize those on `rocq/directed-universes`, which cover only the inclusion of the kernel without declared names.
 
 ## 6. What can be reused
 
@@ -83,7 +83,6 @@ Nothing from this table is merged. A lemma goes to main when a result we want us
 
 | Item | Owner |
 |---|---|
-| Renaming of declared constants: the rows of first and last structures, after S138 (§5) | "Check the researchers' universe formalization" |
 | The reusable proofs of §6: which wanted results use them, then port those with an independent review | "Check the researchers' universe formalization" |
 | Sources with carriers in map parameters, and Im | S138, "Move the formalization to Rocq" |
 | Whether a universe rule should exist, and which | S139, "Design a universe of ω-categories" |

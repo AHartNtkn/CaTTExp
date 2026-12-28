@@ -1,0 +1,19 @@
+# Items of checker/vignettes where kcheck and the table of rocq/Kernel/ are known to differ: the name of the item, then the reason.
+# checker/cross-check.sh fails if one of them agrees, so that the line is removed. The ledger row is S160 in notes/open-issues.md.
+
+# kcheck accepts a coherence whose planar context uses an object at two places, and the sheet asks for a tree (section 5)
+coherence:pt an object at two places
+coherence:p4 an object at two places, after its cell of type ≡ is contracted
+coherence:onePlace an object at two places
+coherence:onePlaceR an object at two places
+coherence:bothPlaces an object at two places
+79-planar-places.ktt:17 uses onePlace
+
+# kcheck refuses a coherence that the sheet has
+coherence:43-slot-coh.ktt:48 the type is a type of multimaps, and kcheck wants cells there
+coherence:73-s136-first-node.ktt:26 the cell does not use all shapes of the tree, and kcheck reads only the composite of all
+
+# rocq/Kernel has another form than the sheet
+68-extended-carriers.ktt:16 the sheet writes X ↓ N with the leg to X first, and the table with the leg to N first
+69-carriers-over.ktt:14 a cell r over ω: kcheck moves r along the cells o of its ends as the sheet does, and in the table ω has moved ends
+70-lim-targets.ktt:29 the same

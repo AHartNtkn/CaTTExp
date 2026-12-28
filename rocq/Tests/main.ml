@@ -7,7 +7,7 @@ open Kernel
 open Run
 
 let run_test t = match t () with Inl j -> run j
-  | Inr (g, t) -> run (J_ctx g); (match rule_tm [] g t with None -> raise (Bad (No_rule (J_tm (g, t, Star)))) | Some (_, a) -> run (J_tm (g, t, a)))
+  | Inr (g, t) -> run (J_ctx g); (match rule_tm [] g t with None -> raise (Bad (No_rule (J_tm (g, t, Star)))) | Some (_, a) -> run (J_tm (g, t, a)); run (J_ty (g, a)))
 let names = ["identities, composites, whiskerings and cells at the free arrow"; "(arrow), and (con) along it"; "residuals"; "(eqv)"; "objects named by the rules, and (prod)";
   "signatures over objects"; "entries over the sort"; "cones of families"; "a small universe"; "morphisms over the sort"; "notions that no rule mentions"; "side conditions that hold"; "side conditions that fail"]
 let slow_names = ["(img) and (fill)"; "more morphisms over the sort"; "morphisms with an arrow over the sort"; "morphisms of the small universe"]

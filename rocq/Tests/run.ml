@@ -23,6 +23,8 @@ let shared (x : 'a) : int * 'a = let (k, y) = share (Obj.repr x) in (k, Obj.obj 
 type error = No_rule of judgment | Other_type of tm * ty * ty | Side_fails of judgment
 exception Bad of error
 exception Slow
+(* the equality of the type that is found and the type that is asked for. replay.ml sets a wider one *)
+let same : (ty -> ty -> bool) ref = ref (fun a b -> fst (shared a) = fst (shared b))
 let known : (int, unit) Hashtbl.t = Hashtbl.create 100000
 let rec run (j : judgment) : unit =
   let (k, j) = shared j in
@@ -33,7 +35,7 @@ let rec run (j : judgment) : unit =
     | J_ty (g, Maps (xs, z)) -> run (J_ctx g); List.iter (fun x -> run (J_tm (g, x, Star))) (z :: xs)
     | J_ty (g, Cell (k, n, b, t, u)) -> List.iter run [J_ty (g, b); J_tm (g, t, b); J_tm (g, u, b); J_side (S_gap (k, n, b))]
     | J_tm (g, t, a) -> (match rule_tm [] g t with None -> raise (Bad (No_rule j))
-       | Some (ps, b) -> if fst (shared a) <> fst (shared b) then raise (Bad (Other_type (t, b, a))); List.iter run ps)
+       | Some (ps, b) -> if not (!same a b) then raise (Bad (Other_type (t, b, a))); List.iter run ps)
     | J_side s -> if not (side_b s) then raise (Bad (Side_fails j))
     | J_natural (_, p, c) -> if not (natural_ok p c) then raise (Bad (Side_fails j)));
     Hashtbl.replace known k () end

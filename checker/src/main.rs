@@ -8,10 +8,7 @@ mod gray;
 mod parse;
 mod pasting;
 mod stats;
-mod agda;
-mod kexport;
 mod rexport;
-mod dagx;
 mod insert;
 mod fill;
 mod cohinv;
@@ -57,7 +54,7 @@ fn main() {
 fn real_main() -> i32 {
     let args: Vec<String> = std::env::args().skip(1).collect();
     if args.is_empty() {
-        eprintln!("usage: kcheck [--quiet] [--md] [--no-lam-inv] [--pseudo-default] [--lint-marks] [--infer-marks] [--hole-sweep] [--goals] [--rw-sweep] [--rw-auto-inverse] [--serve] [--section-all] [--raw-print] [--unfold-opaque] [--opaque-all] [--agda OUT] [--dagjson DIR] FILE.ktt ...");
+        eprintln!("usage: kcheck [--quiet] [--md] [--no-lam-inv] [--pseudo-default] [--lint-marks] [--infer-marks] [--hole-sweep] [--goals] [--rw-sweep] [--rw-auto-inverse] [--serve] [--section-all] [--raw-print] [--unfold-opaque] [--opaque-all] [--rocq OUT] FILE.ktt ...");
         return 2;
     }
     if args.iter().any(|a| a == "--serve") {
@@ -66,16 +63,10 @@ fn real_main() -> i32 {
     let quiet = args.iter().any(|a| a == "--quiet");
     let md = args.iter().any(|a| a == "--md");
     let lam_inv = !args.iter().any(|a| a == "--no-lam-inv");
-    let agda_out = args.iter().position(|a| a == "--agda").and_then(|i| args.get(i + 1).cloned());
-    let mut export = agda::Export::new();
-    let kagda_out = args.iter().position(|a| a == "--agda-kernel").and_then(|i| args.get(i + 1).cloned());
-    let mut kexport = kexport::KExport::new();
     let rocq_out = args.iter().position(|a| a == "--rocq").and_then(|i| args.get(i + 1).cloned());
     let mut rexport = rexport::RExport::default();
-    let dag_dir = args.iter().position(|a| a == "--dagjson").and_then(|i| args.get(i + 1).cloned());
-    let mut sources: Vec<String> = vec![];
     let mut all_ok = true;
-    for (fi, f) in args.iter().enumerate().filter(|(i, a)| !a.starts_with("--") && !(*i > 0 && (args[*i - 1] == "--agda" || args[*i - 1] == "--agda-kernel" || args[*i - 1] == "--rocq" || args[*i - 1] == "--dagjson"))).map(|(_, a)| a).enumerate() {
+    for f in args.iter().enumerate().filter(|(i, a)| !a.starts_with("--") && !(*i > 0 && args[*i - 1] == "--rocq")).map(|(_, a)| a) {
         let path = std::path::Path::new(f);
         let mut el = elab::Elab::new();
         el.ck.lam_inv = lam_inv;
@@ -112,48 +103,6 @@ fn real_main() -> i32 {
                 if l.contains("rejected") || l.contains("unfolded term has type") {
                     all_ok = false;
                 }
-            }
-        }
-        if let Some(dir) = &dag_dir {
-            let mut j = dagx::Json::default();
-            let nh = j.heads(&mut el.ck, f);
-            let checks = el.checks.clone();
-            let mut nc = 0;
-            for (label, vs, a, w) in &checks {
-                if j.check(&mut el.ck, label, vs, *a, *w) {
-                    nc += 1;
-                } else {
-                    nc += j.des_premises(&mut el.ck, label, vs, *w);
-                }
-            }
-            let stem = path.file_stem().unwrap().to_string_lossy().to_string();
-            let out = std::path::Path::new(dir).join(format!("{}.json", stem));
-            std::fs::write(&out, j.render()).expect("cannot write the JSON export");
-            eprintln!("wrote {}: {} heads, {} pure checks", out.display(), nh, nc);
-        }
-        if agda_out.is_some() {
-            sources.push(f.clone());
-            let prefix = format!("f{}", fi);
-            for h in 0..el.ck.st.heads.len() as u32 {
-                if let Err(e) = export.head(&mut el.ck, &prefix, h, true) {
-                    eprintln!("{}: head {} not exported: {}", f, h, e);
-                }
-            }
-            for (label, vs, _, w) in el.checks.clone() {
-                export.marks(&mut el.ck, &prefix, &label, &vs, w);
-            }
-        }
-        if kagda_out.is_some() {
-            if agda_out.is_none() {
-                sources.push(f.clone());
-            }
-            let prefix = format!("f{}", fi);
-            kexport.begin_file();
-            for (label, vs, a, w) in el.checks.clone() {
-                kexport.check(&mut el.ck, &prefix, &label, &vs, a, w);
-            }
-            for (label, vs, a, w) in el.rejected.clone() {
-                kexport.reject(&mut el.ck, &prefix, &label, &vs, a, w);
             }
         }
         if rocq_out.is_some() {
@@ -284,14 +233,6 @@ fn real_main() -> i32 {
             all_ok = false;
         }
     }
-    if let Some(out) = agda_out {
-        let stem = std::path::Path::new(&out).file_stem().unwrap().to_string_lossy().to_string();
-        std::fs::write(&out, export.module(&stem, &sources)).expect("cannot write the Agda module");
-        eprintln!(
-            "wrote {}: {} heads, {} accepted, {} mark claims ({} checks skipped: context not pure)",
-            out, export.n_heads, export.n_accepted, export.n_marks, export.n_mark_skipped
-        );
-    }
     if let Some(out) = rocq_out {
         std::fs::write(&out, &rexport.out).expect("cannot write the export");
         eprintln!("wrote {}: {} accepted items, {} refused items; not exported:", out, rexport.accepted, rexport.refused);
@@ -300,16 +241,6 @@ fn real_main() -> i32 {
         }
         if std::env::var("KEXPORT_VERBOSE").is_ok() {
             for (l, w) in &rexport.skipped_items {
-                eprintln!("  skipped {}: {}", l, w);
-            }
-        }
-    }
-    if let Some(out) = kagda_out {
-        let stem = std::path::Path::new(&out).file_stem().unwrap().to_string_lossy().to_string();
-        std::fs::write(&out, kexport.module(&stem, &sources)).expect("cannot write the Agda module");
-        eprintln!("wrote {}: {} checks, {} inv claims, {} negative controls; not exported: {:?}", out, kexport.n_checks, kexport.n_marks, kexport.n_rejects, kexport.skipped);
-        if std::env::var("KEXPORT_VERBOSE").is_ok() {
-            for (l, w) in &kexport.skipped_items {
                 eprintln!("  skipped {}: {}", l, w);
             }
         }

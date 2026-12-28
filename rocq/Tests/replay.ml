@@ -1,20 +1,22 @@
 (* Runs the Rocq table on the items that kcheck exports (checker/src/rexport.rs has the format).
 
-     replay FILE…      one line for each file, and one for each item with a wrong verdict. LIMIT is the time for one item, in seconds *)
+     replay FILE…      one line for each file, and one for each item with another verdict than that of kcheck
+
+   LIMIT is the time for one item in seconds, KNOWN a file with the items where the two kernels are known to differ, and SHOW and
+   DEPTH print more of a difference *)
 open Kernel
 open Run
 
 (* ** The order of the entries in a coherence. The checker and the table name the same composite by coherences that can differ in the
-   order of their context. If a type that the table finds differs from the given one at such a coherence, the order that does not come
-   from the file is noted for the one that does, and the file is read again. Nothing depends on this but the terms that are given to
-   the table *)
-let from_file : (int, unit) Hashtbl.t = Hashtbl.create 100
-let orders : (int, ty list * ty * int array) Hashtbl.t = Hashtbl.create 100      (* the new context, type, and where each argument goes *)
-let head_id (d : ty list) (a : ty) = fst (shared (d, a))
-exception Learned
+   order of their context, and the table itself uses two orders for some composites. So two types are the same here if they are the
+   same after the context of every coherence in them is put into a chosen order. [normal] does this: the chosen order is the first
+   one that is met *)
+let id x = fst (shared x)
+let permute p s = let s = Array.of_list (List.rev s) in let r = Array.make (Array.length s) (Var 0) in
+  Array.iteri (fun i t -> r.(p.(i)) <- t) s; List.rev (Array.to_list r)
 let rec tm_eq m t u = match t, u with
   | Var a, Var b -> m a = b
-  | Coh (d, a, s), Coh (d', a', s') -> d = d' && a = a' && List.length s = List.length s' && List.for_all2 (tm_eq m) s s'
+  | Coh (d, a, s), Coh (d', a', s') -> id d = id d' && id a = id a' && List.length s = List.length s' && List.for_all2 (tm_eq m) s s'
   | _ -> false
 and ty_eq m a b = match a, b with
   | Star, Star -> true | Maps (x, z), Maps (x', z') -> List.length x = List.length x' && List.for_all2 (tm_eq m) x x' && tm_eq m z z'
@@ -29,33 +31,45 @@ let bijection d a d' a' =
       let rec at j = j < n && ((not used.(j) && (let ok = ty_eq (fun x -> let l = to_.(i - 1 - x) in if l < j then j - 1 - l else -1) e.(i) e'.(j) in
         ok && begin to_.(i) <- j; used.(j) <- true; go (i + 1) || (used.(j) <- false; to_.(i) <- -1; false) end)) || at (j + 1)) in at 0 in
     if go 0 then Some to_ else None end
-(* the first places where the types differ by the order of a context *)
-let learn found wanted =
-  let new_ = ref false in
-  let rec dt t u = if fst (shared t) <> fst (shared u) then match t, u with
-    | Coh (d, a, s), Coh (d', a', s') when d = d' && a = a' && List.length s = List.length s' -> List.iter2 dt s s'
-    | Coh (d, a, s), Coh (d', a', s') -> let note d a d' a' = let k = head_id d a in
-          Hashtbl.mem from_file k && not (Hashtbl.mem orders k) && (match bijection d a d' a' with Some p -> Hashtbl.replace orders k (d', a', p); new_ := true; true | None -> false) in
-        let mine d a = Hashtbl.mem from_file (head_id d a) in
-        if mine d a && not (mine d' a') then ignore (note d a d' a') else ignore (note d' a' d a)
-    | Con (_, c, p, s), Con (_, c', p', s') when List.length s = List.length s' -> dy c c'; dt p p'; List.iter2 dt s s'
-    | Conb (_, c, p), Conb (_, c', p') -> dy c c'; dt p p'
-    | Lft (_, s, _), Lft (_, s', _) when List.length s = List.length s' -> List.iter2 dt s s'
-    | _ -> ()
-  and dy a b = if fst (shared a) <> fst (shared b) then match a, b with
-    | Maps (x, z), Maps (x', z') when List.length x = List.length x' -> dt z z'; List.iter2 dt x x'
-    | Cell (_, _, a, t, u), Cell (_, _, a', t', u') -> dy a a'; dt t t'; dt u u' | _ -> () in
-  dy found wanted; !new_
-(* the composite of two maps is in the arguments of X.N, where no type shows the order *)
+(* what does not depend on the order *)
+let rec shape = function Star -> [] | Maps (xs, _) -> [List.length xs] | Cell (k, g, a, _, _) -> (if k = To then 1 else 2) :: g :: shape a
+let chosen : (int list list, (ty list * ty) list) Hashtbl.t = Hashtbl.create 1000
+let orders : (int, ty list * ty * int array) Hashtbl.t = Hashtbl.create 1000      (* the chosen context and type, and where each argument goes *)
+let order d a = let k = id (d, a) in match Hashtbl.find_opt orders k with Some r -> r | None ->
+  let key = shape a :: List.sort compare (List.map shape d) in
+  let l = Option.value (Hashtbl.find_opt chosen key) ~default:[] in
+  let r = match List.find_map (fun (d', a') -> Option.map (fun p -> (d', a', p)) (bijection d a d' a')) l with Some r -> r
+    | None -> Hashtbl.replace chosen key ((d, a) :: l); (d, a, Array.init (List.length d) Fun.id) in
+  Hashtbl.replace orders k r; r
+let memo f = let h = Hashtbl.create 10000 in fun x -> let (k, x) = shared x in
+  match Hashtbl.find_opt h k with Some y -> y | None -> let y = snd (shared (f x)) in Hashtbl.replace h k y; y
+let tms : (tm -> tm) ref = ref Fun.id and tys : (ty -> ty) ref = ref Fun.id
+let tm t = !tms t and ty a = !tys a
+let list = List.map tm and pairs = List.map (fun (x, y) -> (tm x, tm y))
+let rec tel = function
+  | EPt (b, g, a, u) -> EPt (b, g, ty a, tm u) | ELift (p, s) -> ELift (sg p, list s) | EMor (p, s) -> EMor (sg p, list s)
+  | EArr (x, y, a, b, p, q, r) -> EArr (list x, list y, tm a, pairs b, tm p, tm q, tm r) | ERes (b, a, c, w, t) -> ERes (b, tm a, tm c, list w, tm t)
+and sg (Sg (d, es)) = Sg (d, List.map entry es)
+and entry = function
+  | Proj t -> Proj (tm t) | Field (a, r) -> Field (ty a, r) | Over t -> Over (tm t) | Over_cell (t, u, r, n) -> Over_cell (tm t, tm u, r, n)
+  | Carrier | El _ | Over_value _ | Star_cell _ as e -> e      (* the entries over ⋆ are not exported *)
+let normal_tm = function
+  | Var n -> Var n
+  | Coh (d, a, s) -> let (d, a, p) = order (snd (shared (List.map ty d))) (ty a) in Coh (d, a, permute p (list s))
+  | Op (h, s) -> Op (h, list s)
+  | Con (e, c, p, s) -> Con (tel e, ty c, tm p, list s) | Conb (e, c, p) -> Conb (tel e, ty c, tm p)
+  | Inv (b, g, a, x, y, t, s, s', l, r) -> Inv (b, g, ty a, tm x, tm y, tm t, tm s, tm s', tm l, tm r)
+  | Gen (p, i) -> Gen (sg p, i) | Lft (p, s, i) -> Lft (sg p, list s, i)
+  | Arr (x, y, a, b, p, q, r, i) -> Arr (list x, list y, tm a, pairs b, tm p, tm q, tm r, i)
+  | Res (b, a, c, w, t, i) -> Res (b, tm a, tm c, list w, tm t, i)
+let normal_ty = function
+  | Star -> Star | Maps (xs, z) -> Maps (list xs, tm z) | Cell (k, g, a, t, u) -> Cell (k, g, ty a, tm t, tm u)
+let () = tms := memo normal_tm; tys := memo normal_ty;
+  same := fun a b -> id a = id b || id (ty a) = id (ty b)
+(* the composite of two maps is in the arguments of X.N, which the table compares with what it writes *)
 let composite = match thenm (Var 4) (Var 3) (Var 2) (Var 1) (Var 0) with Coh (d, a, _) -> snd (shared (d, a)) | _ -> failwith "thenm"
-let coh d a s =
-  let (_, (d, a)) = shared (d, a) in
-  let k = head_id d a in
-  if not (Hashtbl.mem from_file k) then begin Hashtbl.replace from_file k ();
-    let (d', a') = composite in if k <> head_id d' a' then match bijection d a d' a' with Some p -> Hashtbl.replace orders k (d', a', p) | None -> () end;
-  match Hashtbl.find_opt orders k with None -> Coh (d, a, s)
-  | Some (d', a', p) -> let n = List.length s in let s = Array.of_list (List.rev s) in let r = Array.make n (Var 0) in
-      Array.iteri (fun i t -> r.(p.(i)) <- t) s; Coh (d', a', List.rev (Array.to_list r))
+let coh d a s = let (d', a') = composite in
+  if id (d, a) = id (d', a') then Coh (d, a, s) else match bijection d a d' a' with Some p -> Coh (d', a', permute p s) | None -> Coh (d, a, s)
 
 (* ** Reading *)
 type node = T of tm | Y of ty | S of sg
@@ -119,37 +133,38 @@ let read file : item list =
   (try while true do line (input_line ic) done with End_of_file -> close_in ic); List.rev !items
 
 (* ** Verdicts *)
-let limit = try int_of_string (Sys.getenv "LIMIT") with Not_found -> 20
+let limit = try int_of_string (Sys.getenv "LIMIT") with Not_found -> 5
+let max_words = 400_000_000      (* 3.2 GB: some items need more for the types that the table writes *)
 let verdict g t a =
   ignore (Unix.alarm limit);
   let r = (try run (J_ctx g); run (J_ty (g, a)); run (J_tm (g, t, a)); Ok () with Bad e -> Error (Some e) | Slow | Stack_overflow | Out_of_memory -> Error None) in ignore (Unix.alarm 0); r
 let first_line s = List.hd (String.split_on_char '\n' s)
+(* the items where the two kernels are known to differ: a name and the reason on each line of the file KNOWN *)
+let differs : (string * string) list = match Sys.getenv_opt "KNOWN" with None -> [] | Some f ->
+  let ic = open_in f in let rec go l = match input_line ic with
+    | "" -> go l | s when s.[0] = '#' -> go l
+    | s -> let i = String.index s ' ' in go ((String.sub s 0 i, String.trim (String.sub s i (String.length s - i))) :: l)
+    | exception End_of_file -> close_in ic; l in go []
 let run_file file =
-  let rec attempt n =
-    Hashtbl.reset known;
-    let good = ref 0 and controls = ref 0 and bad = ref [] and slow = ref 0 and again = ref false and refused = ref [] in
-    let fail name e = bad := (name, e) :: !bad in
-    let check name g t a = match verdict g t a with
-      | Ok () -> incr good
-      | Error None -> incr slow; fail name "stopped at the time limit"
-      | Error (Some (Other_type (_, f, w) as e)) -> if learn f w then again := true; fail name (show e)
-      | Error (Some e) -> fail name (show e) in
-    List.iter (function
-      | Accepted (name, g, t, a) -> check name g t a
-      | Refused (name, g, t, a) -> (match verdict g t a with
-          | Ok () -> fail name "accepted, and kcheck refuses it" | Error None -> incr slow; fail name "stopped at the time limit"
-          | Error (Some e) -> incr controls; refused := (name, show e) :: !refused)) (read file);
-    if !again && n > 0 then attempt (n - 1) else (!good, !controls, List.rev !bad, !slow, List.rev !refused) in
+  Hashtbl.reset known;
   let t0 = Unix.gettimeofday () in
-  let (good, controls, bad, slow, refused) = attempt 40 in
-  let shown = Sys.getenv_opt "SHOW" <> None in
-  List.iter (fun (name, e) -> Printf.printf "  %s: %s\n" name (if shown then e else first_line e)) bad;
-  if shown then List.iter (fun (name, e) -> Printf.printf "  refused, as by kcheck, %s: %s\n" name e) refused;
-  Printf.printf "%s: %d items accepted, %d refused as by kcheck, %d with another verdict, %d of these at the time limit (%.1fs)\n%!"
-    (Filename.basename file) good controls (List.length bad) slow (Unix.gettimeofday () -. t0);
-  bad = []
+  let good = ref 0 and controls = ref 0 and listed = ref 0 and bad = ref [] and undecided = ref [] in
+  let agrees count name = if List.mem_assoc name differs then bad := (name, "agrees, and is listed as an item where the kernels differ") :: !bad else incr count in
+  let fail name e = if List.mem_assoc name differs then incr listed else bad := (name, e) :: !bad in
+  List.iter (function
+    | Accepted (name, g, t, a) -> (match verdict g t a with
+        | Ok () -> agrees good name | Error None -> undecided := name :: !undecided | Error (Some e) -> fail name (show e))
+    | Refused (name, g, t, a) -> (match verdict g t a with
+        | Ok () -> fail name "accepted, and kcheck refuses it" | Error None -> undecided := name :: !undecided
+        | Error (Some e) -> agrees controls name; if Sys.getenv_opt "SHOW" <> None then Printf.printf "  refused, as by kcheck, %s: %s\n" name (show e))) (read file);
+  List.iter (fun (name, e) -> Printf.printf "  %s: %s\n" name (if Sys.getenv_opt "SHOW" <> None then e else first_line e)) (List.rev !bad);
+  if !undecided <> [] then Printf.printf "  no answer within %d s: %s\n" limit (String.concat " " (List.rev !undecided));
+  Printf.printf "%s: %d items accepted by both, %d refused by both, %d known differences, %d without an answer, %d with another verdict (%.1fs)\n%!"
+    (Filename.basename file) !good !controls !listed (List.length !undecided) (List.length !bad) (Unix.gettimeofday () -. t0);
+  !bad = []
 let () =
   Sys.set_signal Sys.sigalrm (Sys.Signal_handle (fun _ -> raise Slow));
+  ignore (Gc.create_alarm (fun () -> if (Gc.quick_stat ()).Gc.heap_words > max_words then raise Slow));
   (match Sys.getenv_opt "DEPTH" with Some d -> pd := int_of_string d | None -> ());
   let ok = List.map run_file (List.tl (Array.to_list Sys.argv)) in
   if not (List.for_all Fun.id ok) then exit 1

@@ -3839,7 +3839,9 @@ impl Elab {
                 self.ck.st.ctx_names.entry(c).or_insert(names.clone());
                 let h = self.ck.st.heads.intern(Head { ctx: c, ty: lty, disp: 0 });
                 self.ck.st.head_names.insert(h, name.clone());
-                self.pending_head = Some(h);
+                // a contraction that the user writes can be refused where the
+                // coherence is not; the Rocq kernel finds its own
+                self.pending_head = Some(h).filter(|_| disp.is_none());
                 // a head with ≡-entries carries its contraction, displayed
                 // (the elaborator chooses it; the kernel verifies it)
                 let h = match disp {

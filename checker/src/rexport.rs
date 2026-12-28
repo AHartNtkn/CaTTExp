@@ -39,7 +39,7 @@
 
 use crate::check::Checker;
 use crate::syntax::*;
-use std::collections::{BTreeMap, HashMap};
+use std::collections::{BTreeMap, HashMap, HashSet};
 use std::fmt::Write;
 
 type R<T> = Result<T, String>;
@@ -64,6 +64,9 @@ pub struct RExport {
     scopes: usize,
     /// a label was met, in the item or in a coherence it uses
     labels: bool,
+    labelled_heads: HashSet<HeadId>,
+    /// an opaque definition was unfolded in the item
+    unfolded: bool,
     pub accepted: usize,
     pub refused: usize,
     pub skipped: BTreeMap<String, usize>,
@@ -84,6 +87,7 @@ impl RExport {
     pub fn begin_file(&mut self) {
         self.memo.clear();
         self.heads.clear();
+        self.labelled_heads.clear();
         self.out.push_str("file\n");
     }
 
@@ -240,6 +244,7 @@ impl RExport {
         let key = (h, lens.clone(), gap);
         if !self.heads.contains_key(&key) {
             let hd = ck.st.heads.get(h).clone();
+            let before = std::mem::take(&mut self.labels);
             // the cells of the labelled entries only if the type needs them
             let mut r = Err(String::new());
             for cells in [false, true] {
@@ -253,8 +258,12 @@ impl RExport {
                     break;
                 }
             }
+            if std::mem::replace(&mut self.labels, before) {
+                self.labelled_heads.insert(h);
+            }
             self.heads.insert(key.clone(), r?);
         }
+        self.labels |= self.labelled_heads.contains(&h);
         let (s, lab) = self.heads[&key].clone();
         let xs = self.closed_args(ck, sc, a, &lab)?;
         Ok(self.line(format!("{}{}", s, join(&xs))))
@@ -434,6 +443,7 @@ impl RExport {
             let xs = self.args(ck, sc, &a[a.len() - 7..])?;
             return Ok(self.line(format!("i {} {} {}{}", (d.name == "eqvo") as u8, g, b2, join(&xs))));
         }
+        self.unfolded = true;
         let t = ck.st.inst_tm1(d.body, a);
         self.tm(ck, sc, t)
     }
@@ -590,6 +600,7 @@ impl RExport {
         let mut sc = self.scope();
         let mut tys = vec![];
         self.labels = false;
+        self.unfolded = false;
         for &v in vs {
             self.entry(ck, &mut sc, &mut tys, v, 1, true, &mut vec![])?;
         }
@@ -609,6 +620,12 @@ impl RExport {
 
     /// A coherence, over its own context
     pub fn head(&mut self, ck: &mut Checker, name: &str, h: HeadId, accepted: bool) {
+        // what is left of a coherence after its cells of type ≡ are contracted.
+        // The checker reads the side condition there, and writes a type t ≡ u
+        // as t → u; the coherence itself is an item
+        if accepted && name.ends_with('₀') && ck.st.mixed.values().any(|m| m.0 == h) {
+            return;
+        }
         let hd = ck.st.heads.get(h).clone();
         let (mut vs, mut ts) = (vec![], vec![]);
         for (i, e) in ck.st.ctxs.get(hd.ctx).clone().iter().enumerate() {
@@ -635,6 +652,8 @@ impl RExport {
         }
         match self.item(ck, vs, a, w) {
             Ok(_) if self.labels => self.skip(label, "a refused item with labels".into()),
+            // the refusal can be about what the definition hides
+            Ok(_) if self.unfolded => self.skip(label, "a refused item with an opaque definition".into()),
             Ok(s) => {
                 writeln!(self.out, "R {} {}", label, s).unwrap();
                 self.refused += 1;

@@ -1658,21 +1658,6 @@ impl Checker {
         self.pure_head_in(h, &mut std::collections::HashSet::new())
     }
 
-    /// The head's context entries and type are well formed (no marks).
-    pub fn head_type_wf(&mut self, h: HeadId) -> bool {
-        let gens = self.head_gens(h);
-        let hd = self.st.heads.get(h).clone();
-        let es = self.st.ctxs.get(hd.ctx).clone();
-        for (i, e) in es.iter().enumerate() {
-            let ty = self.st.inst_ty(e.ty, &gens[..i]);
-            if self.check_ty(ty).is_err() {
-                return false;
-            }
-        }
-        let ty = self.st.inst_ty(hd.ty, &gens);
-        self.check_ty(ty).is_ok()
-    }
-
     pub fn head_gens_pub(&mut self, h: HeadId) -> Vec<TmId> {
         self.head_gens(h)
     }

@@ -83,8 +83,3 @@ Theorem sub_renames G s D : ok_sub K S G s D ->
   ok_sub L T (relabel_ctx label G) (relabel_sub label s) (relabel_ctx label D).
 Proof. exact (relabel_sub_ok label S T rows_rename pasting_renames coherence_renames width_renames G s D). Qed.
 End Renaming.
-Print Assumptions rows_rename.
-Print Assumptions ctx_renames.
-Print Assumptions ty_renames.
-Print Assumptions tm_renames.
-Print Assumptions sub_renames.

@@ -73,4 +73,3 @@ Theorem unit_args : ok_sub name T P5 (list_sub jea) PSe.
 Proof. apply (args_known _ _ [6]); [vmc|exact (jful_ok, tt)]. Qed.
 (* its composite with up is the cell of the lift *)
 Theorem unit_value : ok_tm name T PSe jet (eqt_ (post_ jeps jup) jR). Proof. apply ctm_sound. vmc. Qed.
-Print Assumptions unit_args. Print Assumptions unit_value.

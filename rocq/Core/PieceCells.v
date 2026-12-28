@@ -43,4 +43,3 @@ Lemma qcn8 : ok_tm name T OG (sub_ (sub_ c13 a13) qun) (typ (ctx_of Dcn) 8 qcn).
 Lemma qcn_ok : ok_sub name T OG (list_sub qcn) (ctx_of Dcn). Proof. apply (args_known _ _ [8]); [vmc|exact (qcn8, tt)]. Qed.
 Theorem cells_over_E : ok_tm name T OG (sub_ cn_t qcn) (eqv (eq_ty (qg 22)) (v 22) (v 23)).
 Proof. refine (put _ _ _ _ _ _ (fst Dcn_ok) qcn_ok (snd Dcn_ok) _). vm_compute. reflexivity. Qed.
-Print Assumptions cells_over_E.

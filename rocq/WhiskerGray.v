@@ -165,4 +165,3 @@ Proof.
     + intros x [<-|ix]; [repeat (apply Forall_cons; [lia|]); apply Forall_nil|]. eapply Forall_impl; [|exact (below_in _ _ ix)]. cbn. lia.
 Qed.
 End Whisker.
-Print Assumptions whisker_side. Print Assumptions whisker_top. Print Assumptions wd_pasting.

@@ -84,4 +84,3 @@ Theorem Md_ok : ok_ctx name T (ctx_of Md). Proof. apply closed_sound. vmc. Qed.
 Theorem comma_fuse_ok : good (ctx_of Md) CF. Proof. apply good_sound. vmc. Qed.
 Theorem cod_at_ok : ok_tm name T (ctx_of Md) (cod_at (Row 0 3) (Row 3 4) (Row 7 4) (v 11) UEd UXd (v 14)) (cod_ty (Row 0 3) (Row 3 4) (Row 7 4) (v 11) UEd UXd (v 14)).
 Proof. apply ctm_sound. vmc. Qed.
-Print Assumptions comma_fuse_ok.

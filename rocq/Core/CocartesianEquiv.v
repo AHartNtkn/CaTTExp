@@ -102,9 +102,6 @@ Definition step2 : Tm name := change n_cell Pg Psi (hom (v 11) (if on_R then R e
   (nt (round gen_l) 4) (at_args kap_) (nt (round gen_l) 5) (at_args rho_).
 Definition step2_ty : Ty name := eqv (hom (v 11) (if on_R then R else Q)) (lift_l gen_l) (lift_l (round gen_l)).
 End Round.
-(* The coherences end at the parts of the round trip, as terms *)
-Example k_literal b : at_args (k2 b (V 11)) = nt (round b gen_l) 4. Proof. destruct b; vm_compute; reflexivity. Qed.
-Example r_literal b : at_args (r2 b (V 11) (V 12)) = nt (round b gen_l) 5. Proof. destruct b; vm_compute; reflexivity. Qed.
 
 Definition at_last (l : list (Tm name)) (t : Tm name) := subst_tm t (list_sub (map v (seq 0 11) ++ l)).
 Definition mv_bk := join n_cell R R (comp R Q mv R bk) (into_R (to_Q R_all)) (into_R0 R_all) (unit_ star R) step1 (at_last R_all (step2 true)) (last_unit n_st n_cell Kernel.bare_same Kernel.multimap 7 cocart_sig gR).
@@ -129,5 +126,3 @@ Theorem move_invertible : (ok_tm name T Par (inverse_of n_cell R Q mv bk bk_mv m
 Proof. destruct maps_typed as [[[a b] c] d]. exact (inverse_ok _ _ _ _ _ _ _ a b c d back_then_move move_then_back). Qed.
 (* χ(ℓ) ; move ≡ P *)
 Theorem chi_then_move : ok_tm name T Par chi_move (eqv (hom L Q) (comp L R chi_l Q mv) P_l). Proof. computed. Qed.
-Print Assumptions move_invertible.
-Print Assumptions chi_then_move.

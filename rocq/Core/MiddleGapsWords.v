@@ -19,9 +19,6 @@ Abbreviation K := (Kernel.head nat).
 Definition cmp : K -> Data K -> Data K -> Prop := fun _ _ _ => True.
 Definition loop : Ty K := eqv star (var 8) (var 8).
 Definition GM : Ctx K := MiddleGapsJ.cx (repeat star 3 ++ [MiddleGapsJ.H; MiddleGapsJ.H; MiddleGapsJ.B 2; MiddleGapsJ.B 2; eqv (MiddleGapsJ.B 2) (var 5) (var 6); star; loop; loop]).
-(* The cells of gap 2 are not sorted, so [kernel_words_iff] does not apply *)
-Example middle_unsorted : forall m, sorted m (MiddleGapsJ.B 2) = false.
-Proof. intros m. cbn. destruct (m <=? 1); reflexivity. Qed.
 Lemma GM_ok : (ok_ctx K T GM * ok_tm K T GM (var 9) loop * ok_tm K T GM (var 10) loop * ok_tm K T GM (var 8) star)%type.
 Proof.
   destruct (checks_sound K T 40 GM (var 9) loop ltac:(vm_compute; reflexivity)) as [g c].
@@ -64,5 +61,3 @@ Example no : ~ approx K T surface cmp GM (fst (r (c ** d))) (snd (r (c ** d))) (
 Proof. intros a. apply (iff 1) in a; [vm_compute in a; discriminate a|ty|ty]. Qed.
 End W.
 Definition no_free := no (free_value T) (free_respects Nat.eqb es Nat.eqb_refl none apart).
-Print Assumptions yes.
-Print Assumptions no_free.

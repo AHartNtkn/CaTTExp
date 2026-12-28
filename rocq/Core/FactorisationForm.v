@@ -100,5 +100,3 @@ Proof.
   destruct from_P as [w d], cancel_ok as [[wD a] b]. destruct (cancel_at L R Q (v 11) mvi P_l (v 12) mv mva chi_l chi_move) as [e1 [e2 e3]].
   split; [exact (cast _ _ _ _ _ (Kernel.kernel_subst _ _ _ _ _ _ _ wD d a) e1 eq_refl)|exact (cast _ _ _ _ _ (Kernel.kernel_subst _ _ _ _ _ _ _ wD d b) e2 e3)].
 Qed.
-Print Assumptions chi_gives_P.
-Print Assumptions P_gives_chi.

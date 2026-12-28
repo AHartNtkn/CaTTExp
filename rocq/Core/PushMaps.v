@@ -124,5 +124,3 @@ Theorem push_fuse : (ok_ctx name T MS * good MS SFv)%type.
 Proof. split; [apply closed_sound|apply good_sound]; vmc. Qed.
 Theorem push_section : (ok_ctx name T Gs * ok_tm name T Gs Phi (hom Sp (v 5)) * ok_tm name T Gs (pf sig_) (eqv (hom Sp Sp) (tm Phx) (unit_ star Sp)))%type.
 Proof. repeat split; [apply closed_sound|apply ctm_sound|apply ctm_sound]; vmc. Qed.
-
-Print Assumptions push_fuse. Print Assumptions push_section.

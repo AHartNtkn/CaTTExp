@@ -55,12 +55,3 @@ Theorem cell_inverse_property G B a b t c h c' h' : ok_ctx G -> has_arrows B = t
   { p & { k & ok_tm G p (eqv (eqv B a b) c c') * ok_tm G k (eqv (eqv (arr B a b) (arrow_of cell B a b c') t) (div cell (arr B a b) (arrow_of cell B a b c) (arrow_of cell B a b c') t (arrow_cell cell B a b c c' p) h) h') }%type }.
 Proof. intros w hB dB da db dt dc dh dc' dh'. exact (inverse_property cell T rows name_refl unit_shape then_shape G B a w hB dB da b t c h c' h' db dt dc dh dc' dh'). Qed.
 End Cells.
-Print Assumptions cell_refl.
-Print Assumptions cell_induction.
-Print Assumptions cell_induction_at_refl.
-Print Assumptions cell_arrow.
-Print Assumptions cell_eqv.
-Print Assumptions cell_eqv_arrow.
-Print Assumptions cell_same_arrow.
-Print Assumptions cell_inverse_property_every.
-Print Assumptions cell_inverse_property.

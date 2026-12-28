@@ -159,5 +159,3 @@ Proof.
       fold (relabel_ty label) (relabel_tm label) (relabel_ctx label) (relabel_sub label); now rewrite cv, e, ?relabel_len.
 Qed.
 End Renaming.
-
-Print Assumptions coherence_row_relabel.

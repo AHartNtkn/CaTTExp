@@ -108,4 +108,3 @@ Proof. split; [exact (snd (eqv_ends _ _ _ _ fibre_is_Z))|exact (snd (eqv_ends _ 
 Definition gmap_cell := sub_ (pf j3) [Z_; fibE; loops; arO Z_ fibE c1; lE; arO fibE loops c23; Mloop; gmap; gLift; sub_ ar3 l3; Z_family 7; sub_ bca [zE_; Sc; top_; base_; piE; top_; toP; base_; kbZ]; gfus].
 Theorem gmap_is : ok_tm name T empty gmap_cell (eqv (hom Z_ loops) gmap gLift).
 Proof. exact (join3 _ _ _ _ _ _ _ _ _ _ _ _ _ zz_ok (fst obs_ok) (snd obs_ok) (puts _ _ _ _ _ _ (fst Tr_ok) l3_ok ar3_ok eq_refl) c1_ok c23_ok gfus_ok). Qed.
-Print Assumptions gmap_is.

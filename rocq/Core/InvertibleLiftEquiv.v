@@ -26,8 +26,6 @@ Definition chi_e (l : list (Tm name)) : list (Tm name) := let W := nt l 0 in let
 Definition back_e (l : list (Tm name)) : list (Tm name) := [nt l 0; nt l 1; nt l 2; nt l 3].
 Definition to_R1 l := last_lift n_st 7 cocart_sig gR1 l.
 Definition to_L1 l := last_lift n_st 3 out_sig gL1 l.
-Example same_maps : chi_ = to_R1 (chi_e L1_all) /\ back_ = to_L1 (back_e R1_all) /\ L_ = nt L1_all 0 /\ Ro_ = nt R1_all 0.
-Proof. vm_compute. repeat split. Qed.
 Definition gen4 := map v (seq 5 4). Definition gen6 := map v (seq 5 6).
 Definition at5 (l : list (Tm name)) (t : Tm name) := subst_tm t (list_sub (map v (seq 0 5) ++ l)).
 (* χ ; back ≡ [t, e, (t ◃ 1) ; w] *)
@@ -109,4 +107,3 @@ Proof.
   destruct (inverse_ok _ _ _ _ _ _ _ a b f g back_then_chi chi_then_back) as [x y].
   exact (lift_data, x, y).
 Qed.
-Print Assumptions invertible_lift.

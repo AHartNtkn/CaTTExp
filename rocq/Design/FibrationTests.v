@@ -354,8 +354,3 @@ Theorem endo_lift_at_points : onto_arrows endo_lift tt tt (one (b := one_x) tt).
 Proof. intros [] [] q a b y. exists y. destruct q, a, b; cbn in *; try destruct y; reflexivity. Qed.
 Theorem endo_lift_refused : onto_arrows endo_lift tt tt true -> False.
 Proof. intros h. destruct (h tt tt true false false true) as [z e]. destruct z; discriminate e. Qed.
-Print Assumptions old_form_not_a_property.
-Print Assumptions comma_component_refuses.
-Print Assumptions P_onto_arrows.
-Print Assumptions P_onto_cells.
-Print Assumptions endo_lift_refused.

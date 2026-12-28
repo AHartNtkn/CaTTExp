@@ -55,7 +55,6 @@ Theorem uga_ok : ok_sub name T UA (list_sub uga) G0. Proof. apply (args_known _ 
 (* a map f : L → L over E is the identity *)
 Theorem over_E_is_one : ok_tm name T UA ures (eqv (hom uL uL) (v 31) (unit_ star uL)).
 Proof. refine (put _ _ _ _ _ _ G0_ok uga_ok endo_is_one _). vm_compute. reflexivity. Qed.
-Print Assumptions over_E_is_one.
 (* so a section back of can (31 back : E → L, 32 back ; can ≡ 1) is its inverse *)
 Definition UBl := firstn 31 UAl ++ [hom (v 0) uL; eqv (hom (v 0) (v 0)) (tm (cmp (mp (v 0) uL (v 31)) ucan_)) (unit_ star (v 0))]. Definition UB := ctx_of UBl.
 Definition ubk := mp (v 0) uL (v 31).
@@ -65,4 +64,3 @@ Lemma UB_ok : ok_ctx name T UB. Proof. apply closed_sound. vmc. Qed.
 Lemma uba_ok : ok_sub name T UB (list_sub uba) UA. Proof. apply (args_known _ _ []); [vmc|exact tt]. Qed.
 Theorem section_is_inverse : ok_tm name T UB (sub_ ures uba) (eqv (hom uL uL) (tm (cmp ucan_ ubk)) (unit_ star uL)).
 Proof. refine (put _ _ _ _ _ _ UA_ok uba_ok over_E_is_one _). vm_compute. reflexivity. Qed.
-Print Assumptions section_is_inverse.

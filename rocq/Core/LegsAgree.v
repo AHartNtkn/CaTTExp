@@ -138,4 +138,3 @@ Lemma yfC_ok : ok_tm name T (ctx_of LBl) (pf yfC) (eq_ty yfC). Proof. apply ctm_
 Lemma GV_ok : ok_ctx name T GV. Proof. apply closed_sound. vmc. Qed.
 Lemma gvq_ok : ok_tm name T GV (pf (gvq 0)) (eq_ty (gvq 0)) * ok_tm name T GV (pf (gvq 1)) (eq_ty (gvq 1)). Proof. split; apply ctm_sound; vmc. Qed.
 Theorem gvt_ok : ok_tm name T GV gvt (eqt_ gvc gvR). Proof. apply ctm_sound. vmc. Qed.
-Print Assumptions zpf_ok. Print Assumptions ypB_ok. Print Assumptions ypC_ok. Print Assumptions gvt_ok.

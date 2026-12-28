@@ -119,5 +119,3 @@ Proof.
   intros; repeat match goal with |- context [?t] => match type of t with unit => is_var t; destruct t end end;
   try reflexivity; match goal with |- ?a = _ => destruct a; reflexivity end.
 Defined.
-
-Print Assumptions counit_unique.

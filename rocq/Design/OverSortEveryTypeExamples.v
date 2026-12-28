@@ -4,13 +4,13 @@
    Not checked: signatures with a cell r and its o_r, and larger ones. *)
 From Stdlib Require Import Arith.PeanoNat Bool.Bool Lists.List.
 From CaTTExp Require Core.Kernel.
-From CaTTExp Require Import Core.Syntax Core.Typing Core.Brep Core.StructureNames Core.Structures Core.Telescope Core.FibData Core.Desc Core.StructuresExamples Design.OverSort Design.Remembering Design.OverSortExamples Design.OverSortFull Design.OverSortEveryType.
+From CaTTExp Require Import Core.Syntax Core.Typing Core.Brep Core.StructureNames Core.Structures Core.Telescope Core.FibData Core.Desc Core.StructuresExamples Design.OverSort Core.CheckOnce Design.OverSortExamples Design.OverSortFull Design.OverSortEveryType.
 Import ListNotations.
 Definition row_at k first q E C := star_rows (mk_st k first q 0) (d_ctx E [] (d_ty C d_nil)).
-Definition ready (E M : Ctx name) (L : Sub name) : bool := remembers star_table [is_ctx E; is_ctx M; is_sub E L M].
+Definition ready (E M : Ctx name) (L : Sub name) : bool := all_once star_table [is_ctx E; is_ctx M; is_sub E L M].
 Lemma ready_sound E M L : ready E M L = true -> ok_ctx name star_table E * ok_ctx name star_table M * ok_sub name star_table E L M.
 Proof.
-  intros h%remembers_sound. inversion h as [|? ? a l1]; subst. inversion l1 as [|? ? b l2]; subst. inversion l2 as [|? ? c _]; subst.
+  intros h%all_once_sound. inversion h as [|? ? a l1]; subst. inversion l1 as [|? ? b l2]; subst. inversion l2 as [|? ? c _]; subst.
   inversion a; inversion b; inversion c; subst. repeat split; assumption.
 Qed.
 (* the kernel has no row at the signature, whatever C is *)

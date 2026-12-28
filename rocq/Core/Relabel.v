@@ -140,9 +140,3 @@ Proof.
   apply syntax_data_ind; intros;
     cbn [relabel_ty relabel_tm relabel_ctx relabel_sub relabel_data]; try rewrite fixes; f_equal; auto.
 Qed.
-
-Print Assumptions relabel_substitution.
-Print Assumptions relabel_eqb.
-Print Assumptions plain_relabel.
-Print Assumptions relabel_comp.
-Print Assumptions relabel_id.

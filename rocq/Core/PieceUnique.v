@@ -42,4 +42,3 @@ Proof.
   intros G s y g hs hy hg. refine (ind_rule UP (ob 11 5) ax UM UP_ok oax_ok ax_ok eq_refl UM_ok eq_refl eq_refl G s _ y g hs _ hy hg).
   exact (Kernel.kernel_subst _ _ UP G _ _ _ UP_ok hs ud_ok).
 Qed.
-Print Assumptions unique_eta.

@@ -204,4 +204,3 @@ Definition eqt (e e' : eq_ (K := name)) := eqv (eq_ty e) (pf e) (pf e').
 Lemma VC_ok : ok_ctx name T (ctx_of VC). Proof. apply closed_sound. vmc. Qed.
 Theorem value_at_point : ok_tm name T (ctx_of VC) iVp (eqt (pre_ ip (post_ iga ipi)) (pre_ ip iVR)).
 Proof. apply ctm_sound. vmc. Qed.
-Print Assumptions value_at_point.

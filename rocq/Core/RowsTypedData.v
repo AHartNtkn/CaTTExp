@@ -260,4 +260,3 @@ Proof.
   intros j l e. discriminate (data_entry eq_name eq_sound true q E0 D j star ok l e).
 Qed.
 End KernelData.
-Print Assumptions kernel_data_typed.

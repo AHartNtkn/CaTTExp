@@ -95,4 +95,3 @@ Theorem UE_ok : ok_ctx name T (ctx_of UEl). Proof. apply closed_sound. vmc. Qed.
 Theorem UF_ok : ok_ctx name T (ctx_of UF). Proof. apply closed_sound. vmc. Qed.
 Theorem same_in_piece : ok_tm name T (ctx_of UF) (pf aphi) (eqv (ob 11 5) (tm (cmp ax0 ain)) (v 15)). Proof. apply ctm_sound. vmc. Qed.
 Theorem same_in_piece_at : ok_tm name T (ctx_of UEl) aefT (eqt_ (back_of aphi) aal). Proof. apply ctm_sound. vmc. Qed.
-Print Assumptions same_in_piece_at.

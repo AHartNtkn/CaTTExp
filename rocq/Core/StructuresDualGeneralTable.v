@@ -32,7 +32,9 @@
    earlier ones ([xwhole_m]) or with the marked cells compared first ([xwhole_tri]). These and
    [xhat] are checked by the kernel against Dside ≡ Pside before they are used ([ok]); [flip], for
    a turned component, is only asked to be typed. Which of them a passing row uses is not
-   recorded. With them the last lift cell at Ep2 passes ([last_rows_tb], index 2). The
+   recorded. With them the last lift cell at Ep2 passed until 2026-12-28, when the
+   comparison of two contraction values became a (con) term, which these comparisons of via
+   terms do not match; it is refused again ([last_rows_tb], index 2). The
    heuristics can only make a row fail, never pass: each row is checked by svD.
 
    The dual index ([dix]) is map_data of the index, except at (unit) and (unit-β), whose index
@@ -43,9 +45,9 @@
 
    Results, each row checked by svD of Core/StructuresDualSurvey.v at D of its table: the image
    has the dual type at the 9 rows of [Linv], at the lift cell at z, at the same 12 of the 19
-   rows of [Lmv] as before, and at 6 of the 9 lift cells of last structures of [Llast] (2 of
-   which pass with no move, [last_lift_cells]); Ep2 is the one added by the exchanged ends. It is
-   refused at (nat-β) at Ep3, at (unit) at C := the type of the lift cell at s, and at the lift
+   rows of [Lmv] as before, and at 5 of the 9 lift cells of last structures of [Llast] (2 of
+   which pass with no move, [last_lift_cells]). It is refused at the lift cell of last structures
+   at Ep2 (above), at (nat-β) at Ep3, at (unit) at C := the type of the lift cell at s, and at the lift
    cell of last structures at Ep3 (the build checks indexes 0 to 6 of [Llast]; Q 11 and Q 12 are
    separate runs; Q 12 is still refused in a run with this change, 111 s). Before the exchanged ends, a via head of these rows had
    two arguments exchanged at the dual index (traced in debug runs, not checked here); why Ep3
@@ -443,7 +445,7 @@ Example inv_rows_tb : map (fun p => svT 8 (fst p) (snd p)) Linv = repeat (true, 
 Example lift_z_tb : svT 8 (lc true 1 2) (sig Enat) = (true, true). Proof. vm_compute. reflexivity. Qed.
 Example move_rows_tb : at_ Lmv [0; 1; 2; 3; 4; 9; 10; 11; 14; 15; 16; 17] = repeat true 12. Proof. vm_compute. reflexivity. Qed.
 Example move_rows_refused : at_ Lmv [6; 13] = [false; false]. Proof. vm_compute. reflexivity. Qed.
-Example last_rows_tb : at_ Llast [0; 1; 2; 3; 4; 5; 6] = [true; true; true; true; false; true; true]. Proof. vm_compute. reflexivity. Qed.
+Example last_rows_tb : at_ Llast [0; 1; 2; 3; 4; 5; 6] = [true; true; false; true; false; true; true]. Proof. vm_compute. reflexivity. Qed.
 (* the dual index at (unit) at C := the type of the lift cell at s: the row at map_data of the
    index is found, but its arity is not a context; the row at [dix] has a context *)
 Definition un : name := n_st (mk_st s_unit true 1 0).

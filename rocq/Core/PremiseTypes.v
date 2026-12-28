@@ -58,4 +58,3 @@ Theorem kernel_premises_low es : ok_list KT own_name es -> let T := with_definit
   forall k ix r, term_rows _ T k ix = Some r -> ok_all _ T (given r) -> Forall (fun h => whole_premise b 1 kernel_weight h < rank b 1 kernel_weight k ix) (premises r).
 Proof. intros all T b k ix r. apply premises_low. eapply defined_falls; [exact (kernel_falls eq_name eq_sound)|exact all]. Qed.
 End Kernel_premises.
-Print Assumptions kernel_premises_low.

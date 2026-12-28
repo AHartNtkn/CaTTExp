@@ -135,4 +135,3 @@ Definition mth0 := mtx ueS uaS ubS. Definition mup0 := sub_ mv6 (mpx ueS uaS ubS
 Lemma ueS_ok : ok_tm name T S0 ueS (typ SM 11 (mpx ueS uaS ubS)). Proof. refine (puts _ P5 _ _ _ _ P5_ok ps0_ok jeps0_ok _). vm_compute. reflexivity. Qed.
 Theorem same_components : ok_tm name T S0 (pf mth0) (eqv (hom (v 5) jP) (v 6) (v 7)) * ok_tm name T S0 mup0 (eqt_ (post_ mth0 jup) mdu) * ok_tm name T S0 mdn0 (eqt_ (post_ mth0 jdn) mdd).
 Proof. pose proof (unit_values _ _ jeps0_ok jful_ok) as [da db]. exact (fill_unit _ _ _ ueS_ok da db). Qed.
-Print Assumptions same_components.

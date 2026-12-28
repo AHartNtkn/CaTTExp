@@ -76,4 +76,3 @@ Theorem KA_ok : ok_ctx name T KA. Proof. apply closed_sound. vmc. Qed.
 Lemma yms_ok : ok_sub name T KA (list_sub yms) MS. Proof. apply (args_known _ _ []); [vmc|exact tt]. Qed.
 Theorem can_over_base : ok_tm name T KA (pf ykc) (eq_ty ykc). Proof. apply ctm_sound. vmc. Qed.
 Theorem can_over_base_at : (ok_tm name T KA (yct 0) (eqt_ (yay 0) (lkS ygp ykS 0)) * ok_tm name T KA (yct 1) (eqt_ (yay 1) (lkS ygp ykS 1)))%type. Proof. split; apply ctm_sound; vmc. Qed.
-Print Assumptions can_over_base. Print Assumptions can_over_base_at.

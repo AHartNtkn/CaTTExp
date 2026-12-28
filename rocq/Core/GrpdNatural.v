@@ -9,26 +9,26 @@
    - At an index with data, d_ctx E₀ [] (d_ctx D [] rest): the computed data are
      fixed by unfolding ([kfixed_all], [datum_fixed], at every grade), so the pairs that pass stay
      data and [data_ok] holds at the unfolded index ([map_data_ok]). No entry of D
-     is a carrier or an operation from a variable ([data_entry]), so the entry x : X → P
-     of an extended source N ↓ X is never in D, and the constructions of Core/Structures.v at an
+     is a carrier ([data_entry]), and the constructions of Core/Structures.v at an
      entry of E₀ are those over E₀ (section Prefix). Then (form), (gen), (lift)
      ([data_rows_fgl]), the lift cell ([data_rows_lcell]), (unit) and (unit-β) over any frame that [framed] accepts
      ([data_rows_unit]) at the unfolded index are the unfolded rows:
      [structure_natural_data].
    - [structures_natural]: both together, for every structure head. *)
 From Stdlib Require Import Arith.PeanoNat Bool.Bool Lists.List Lia.
-From CaTTExp Require Core.ContractDualSide Core.ContractDuality.
+From CaTTExp Require Core.ContractDualSide Core.ContractDuality Core.Variables.
 From CaTTExp Require Import Core.Syntax Core.Typing Core.Subst Core.Pure Core.Maps Core.Definitions Core.Contract Core.ContractNatural Core.Brep Core.BrepNatural Core.LastEntries Core.Structures Core.CarrierData Core.StructuresGrpd Core.StructuresNatural Core.Registry Core.Kernel Core.ShapeNatural Core.ProductsNatural Core.Cells Core.CellsTyped Core.ContractInduction Core.ContractInverse Core.CarrierDataRows Core.MultimapNatural.
 From CaTTExp Require Core.ConeListsNatural.
 Import ListNotations.
 
-(* Over E = E₀ ++ D, where no entry of D is a carrier or an operation from a variable, the
-   constructions of Core/Structures.v at an entry of E₀ are those over E₀. The second
-   condition is for the extended sources N ↓ X: [classify] reads the entry x : X → P *)
-Definition plain_entry {K : Type} (A : Ty K) : bool := match A with star => false | arr star (var _) _ => false | _ => true end.
+(* Over E = E₀ ++ D, where no entry of D is a carrier, the constructions of Core/Structures.v
+   at an entry of E₀ are those over E₀. The types and terms are over E₀ ([tm_in (len E0)]):
+   an entry of D is a leaf of a former over E and not over E₀ *)
+Definition plain_entry {K : Type} (A : Ty K) : bool := match A with star => false | _ => true end.
 Section Prefix.
 Context {K : Type} (st : st_name -> K) (cell : coh_name -> K) (same : K -> K -> bool) (same_sound : forall a b, same a b = true -> a = b) (mm : Multimap.mm_name -> K) (E0 D : Ctx K).
 Hypothesis no_carrier : forall j A, len E0 <= j -> lookup (app_ctx E0 D) j = Some A -> plain_entry A = true.
+Hypothesis inside : ctx_in E0 = true.
 Local Notation E := (app_ctx E0 D).
 Lemma lookup_none_above (G : Ctx K) j : len G <= j -> lookup G j = None.
 Proof. induction G as [|G IH A]; cbn; [reflexivity|]. intros l. destruct (Nat.eqb_spec j (len G)); [lia|]. apply IH. lia. Qed.
@@ -38,24 +38,6 @@ Proof.
   rewrite (lookup_none_above E0 j ge). destruct (lookup E j) as [A|] eqn:lk; [|reflexivity].
   destruct A; [discriminate (no_carrier j star ge lk)|reflexivity..].
 Qed.
-Lemma ext_lookup_app (k : nat) (P : Tm K) j : match lookup E j with Some (arr star (var k') P') => Nat.eqb k k' && eqb_tm K same P' P | _ => false end =
-  match lookup E0 j with Some (arr star (var k') P') => Nat.eqb k k' && eqb_tm K same P' P | _ => false end.
-Proof.
-  destruct (Nat.ltb_spec j (len E0)) as [lt|ge]; [now rewrite lookup_app|].
-  rewrite (lookup_none_above E0 j ge). destruct (lookup E j) as [A|] eqn:lk; [|reflexivity].
-  pose proof (no_carrier j A ge lk) as pl. destruct A as [|B a b [|g]|B a b]; try reflexivity; destruct B; try reflexivity; destruct a; try reflexivity; discriminate pl.
-Qed.
-Lemma classify_app q t : classify st same mm q E t = classify st same mm q E0 t.
-Proof.
-  destruct t; cbn [classify]; [now rewrite sort_at_app|..];
-    (destruct (negb _); [reflexivity|]);
-    (rewrite (open_head_ext st same mm (open_leaf st same mm q E) (open_leaf st same mm q E0)) by (intros a _; apply oleaf_ext; intros j _; cbn [carrier_leaf]; apply sort_at_app));
-    (destruct (open_head _ _ _ _ _ _); [reflexivity|]);
-    destruct (ext_args st same _) as [[[[[N P] n] [kk| |]] [dd| |]]|]; try reflexivity;
-    now rewrite sort_at_app, ext_lookup_app.
-Qed.
-Lemma ext_below q t k d : classify st same mm q E0 t = Some (p_ext k d) -> d < len E0.
-Proof. intros c. destruct (classify_ext st same mm same_sound _ _ _ _ _ c) as (? & ? & ? & ? & _ & _ & _ & _ & _ & _ & _ & lk). exact (lookup_lt _ _ _ lk). Qed.
 Lemma take_app e : e <= len E0 -> Brep.take e E = Brep.take e E0.
 Proof.
   intros le. induction D as [|D' IH A]; [reflexivity|]. cbn [app_ctx Brep.take len]. rewrite len_app.
@@ -63,6 +45,12 @@ Proof.
   intros j B lj lk. apply (no_carrier j B lj). cbn [app_ctx lookup]. rewrite len_app.
   destruct (Nat.eqb_spec j (len E0 + len D')); [|exact lk]. exfalso. subst j. rewrite (lookup_none_above (app_ctx E0 D') (len E0 + len D') ltac:(rewrite len_app; lia)) in lk. discriminate.
 Qed.
+Lemma take_E0 : Brep.take (len E0) E = E0.
+Proof. rewrite take_app by lia. apply take_all. lia. Qed.
+Lemma classify_app q t : tm_in (len E0) t = true -> classify st same mm q E t = classify st same mm q E0 t.
+Proof. intros h. rewrite <- (classify_take st same mm q E (len E0) t h). now rewrite take_E0. Qed.
+Lemma list_parts_app q t : tm_in (len E0) t = true -> list_parts st same mm q E t = list_parts st same mm q E0 t.
+Proof. intros h. rewrite <- (list_parts_take st same mm same_sound q E (len E0) t h). now rewrite take_E0. Qed.
 Lemma fold_eq (f g : nat -> Tm K) l s0 : (forall j, In j l -> f j = g j) ->
   fold_left (fun s j => sub_extend s (f j)) l s0 = fold_left (fun s j => sub_extend s (g j)) l s0.
 Proof. revert s0. induction l as [|j l IH]; intros s0 h; [reflexivity|]. cbn [fold_left]. rewrite (h j (or_introl eq_refl)). apply IH. intros; apply h; now right. Qed.
@@ -74,36 +62,19 @@ Proof.
   destruct (hh k ltac:(lia)) as [-> ->]. reflexivity.
 Qed.
 Definition agree (f g : nat -> Tm K) := forall k, k < len E0 -> f k = g k.
-Lemma shat_app q src tgt hm hc hm' hc' t : agree hm hm' -> agree hc hc' ->
+Lemma shat_app q src tgt hm hc hm' hc' t : tm_in (len E0) t = true -> agree hm hm' -> agree hc hc' ->
   shat st same mm q E src tgt hm hc t = shat st same mm q E0 src tgt hm' hc' t.
 Proof.
-  intros am ac. unfold shat. rewrite classify_app. destruct (classify st same mm q E0 t) as [[k|k d| |]|] eqn:c; try reflexivity.
+  intros it am ac. unfold shat. rewrite (classify_app q t it). destruct (classify st same mm q E0 t) as [[k| |]|] eqn:c; try reflexivity.
   - apply classify_sort in c as [_ so]. unfold sort_at in so. destruct (lookup E0 k) eqn:lk; [|now rewrite andb_false_r in so].
     now rewrite (am k (lookup_lt _ _ _ lk)).
-  - pose proof (ext_below _ _ _ _ c) as dl. unfold ext_index. rewrite take_app by lia.
-    rewrite (prefix_args_app q (S d) src tgt hm hc hm' hc') by (lia || (intros; split; [apply am|apply ac]; lia)). reflexivity.
-  - destruct (classify_open st same mm _ _ _ c) as [u oh].
-    destruct (open_head_elim st same mm same_sound _ _ _ oh) as (f & i & E' & s & et & _ & _ & oa).
-    assert (tops : open_top q E t = open_top q E0 t).
-    { apply Nat.le_antisymm; apply open_top_lub; intros k ik so; (split; [exact ik|]); [now rewrite <- sort_at_app|now rewrite sort_at_app]. }
-    assert (qe : q <= len E0).
-    { assert (ol : oleaf st same mm (carrier_leaf q E0) (fun a => negb (uses_from q a)) t = true) by (rewrite et in oh |- *; rewrite oleaf_former; exact oh).
-      rewrite (proj1 (proj2 (uses_vars q))) in u. apply existsb_exists in u as [k [ik qk]]. apply Nat.leb_le in qk.
-      assert (hv : forall j, carrier_leaf q E0 (var j) = true -> j < q \/ sort_at q E0 j = true) by (intros j l; now right).
-      assert (hf : forall (a : Tm K) j, negb (uses_from q a) = true -> In j (tm_vars a) -> j < q \/ sort_at q E0 j = true).
-      { intros a j fa ja. left. apply negb_true_iff in fa. rewrite (proj1 (proj2 (uses_vars q))) in fa. apply Nat.leb_gt. destruct (Nat.leb q j) eqn:e; [|reflexivity].
-        assert (existsb (Nat.leb q) (tm_vars a) = true) as e' by (apply existsb_exists; now exists j). rewrite e' in fa. discriminate. }
-      destruct (oleaf_vars st same mm _ _ (fun j => j < q \/ sort_at q E0 j = true) hv hf t ol k ik) as [l|l]; [lia|].
-      pose proof (sort_at_len _ _ _ l). lia. }
-    pose proof (open_top_le q E0 t qe) as je. pose proof (open_top_ge q E0 t) as qj.
-    unfold open_index. rewrite tops, take_app by lia.
-    rewrite (prefix_args_app q (open_top q E0 t) src tgt hm hc hm' hc'); [reflexivity|exact je|].
+  - assert (qe : q <= len E0).
+    { destruct (classify_open st same mm _ _ _ c) as [u _]. destruct (Nat.leb_spec q (len E0)) as [l|l]; [exact l|].
+      rewrite (in_not_uses q t) in u; [discriminate|]. exact (proj1 (proj2 (in_more (len E0) q ltac:(lia))) t it). }
+    pose proof (open_top_len st same mm q E0 t c qe) as je. unfold open_index. rewrite take_app by exact je.
+    rewrite (prefix_args_app q (open_top q t) src tgt hm hc hm' hc'); [reflexivity|exact je|].
     intros k kj. split; [apply am|apply ac]; lia.
 Qed.
-Lemma all_parts_app q ts : all_parts st same mm q E ts = all_parts st same mm q E0 ts.
-Proof. induction ts as [|t ts IH]; [reflexivity|]. cbn [all_parts]. now rewrite classify_app, IH. Qed.
-Lemma list_parts_app q t : list_parts st same mm q E t = list_parts st same mm q E0 t.
-Proof. unfold list_parts. destruct (list_args same mm t); [apply all_parts_app|reflexivity]. Qed.
 (* planar substitution and the slots of the tower of ≡ at a list source read the maps of the places only *)
 Lemma lpre_ext ps sa sb_ hs hs' Z g : (forall i, hs i = hs' i) -> lpre mm ps sa sb_ hs Z g = lpre mm ps sa sb_ hs' Z g.
 Proof.
@@ -112,43 +83,58 @@ Proof.
 Qed.
 Lemma linst_ext ps (sa sb_ : list (Tm K)) hs hs' Z : (forall i, hs i = hs' i) -> linst ps sa sb_ hs Z = linst ps sa sb_ hs' Z.
 Proof. intros h. unfold linst. f_equal. f_equal. f_equal. apply map_ext. intros i. now rewrite h. Qed.
-Lemma lmaps_app q src tgt hm hc hm' hc' ts : agree hm hm' -> agree hc hc' ->
+Lemma lmaps_app q src tgt hm hc hm' hc' t ts : list_args same mm t = Some ts -> tm_in (len E0) t = true -> agree hm hm' -> agree hc hc' ->
   forall i, lmaps st same mm q E src tgt hm hc ts i = lmaps st same mm q E0 src tgt hm' hc' ts i.
-Proof. intros am ac i. unfold lmaps. now rewrite (shat_app _ _ _ _ _ hm' hc'). Qed.
-Lemma whisk_app q src tgt hm hc hm' hc' A c : agree hm hm' -> agree hc hc' ->
+Proof.
+  intros la it am ac i. unfold lmaps. destruct (Nat.ltb_spec i (length ts)) as [l|g].
+  - rewrite (shat_app _ _ _ _ _ hm' hc'); [reflexivity| |exact am|exact ac].
+    destruct (list_args_form same mm same_sound _ _ la) as (s & -> & _ & ->). cbn [tm_in] in it. rewrite sub_in_list, forallb_forall in it.
+    apply it, nth_In, l.
+  - rewrite nth_overflow by exact g. unfold shat. cbn [classify]. rewrite sort_at_app.
+    destruct (sort_at q E0 0) eqn:so; [|destruct (Nat.ltb 0 q); reflexivity].
+    unfold sort_at in so. destruct (lookup E0 0) eqn:lk; [|now rewrite andb_false_r in so]. now rewrite (am 0 (lookup_lt _ _ _ lk)).
+Qed.
+Lemma ends_in (A : Ty K) sh : cshape_of A = Some sh -> ty_in (len E0) A = true ->
+  match sh with c_sort => True | c_op Sr Tg | c_cells _ Sr Tg => tm_in (len E0) Sr = true /\ tm_in (len E0) Tg = true end.
+Proof. intros e i. pose proof (cshape_ends A sh e) as h. destruct sh; [exact I|destruct h as [ds0 t]; exact (tower_in _ _ _ _ _ t i)..]. Qed.
+Lemma whisk_app q src tgt hm hc hm' hc' A c : ty_in (len E0) A = true -> agree hm hm' -> agree hc hc' ->
   whisk st cell same mm q E src tgt hm hc A c = whisk st cell same mm q E0 src tgt hm' hc' A c.
 Proof.
-  intros am ac. unfold whisk. destruct (cshape_of A) as [[|Sr Tg|ds Sr Tg]|]; rewrite ?(shat_app _ _ _ _ _ hm' hc') by assumption; try reflexivity;
-  rewrite classify_app, list_parts_app; destruct (classify st same mm q E0 Sr); try reflexivity;
+  intros iA am ac. unfold whisk. destruct (cshape_of A) as [sh|] eqn:e; [|reflexivity]. pose proof (ends_in A sh e iA) as es.
+  destruct sh as [|Sr Tg|ds Sr Tg]; [reflexivity|..]; destruct es as [iS iT]; rewrite ?(shat_app _ _ _ _ _ hm' hc') by assumption;
+  rewrite classify_app, list_parts_app by assumption; destruct (classify st same mm q E0 Sr); try reflexivity;
   destruct (list_parts st same mm q E0 Sr) as [ps|] eqn:lp; try reflexivity; destruct (list_args same mm Sr) as [ts|] eqn:la; try reflexivity.
-  - apply lpre_ext. exact (lmaps_app _ _ _ _ _ _ _ _ am ac).
-  - unfold lwhisk. now rewrite (linst_ext _ _ _ _ _ _ (lmaps_app _ _ _ _ _ hm' hc' ts am ac)).
+  - apply lpre_ext. exact (lmaps_app _ _ _ _ _ _ _ _ _ la iS am ac).
+  - unfold lwhisk. now rewrite (linst_ext _ _ _ _ _ _ (lmaps_app _ _ _ _ _ hm' hc' _ ts la iS am ac)).
 Qed.
-Lemma ctype_app q src tgt hm hc hm' hc' A : agree hm hm' -> agree hc hc' ->
+Lemma ctype_app q src tgt hm hc hm' hc' A : ty_in (len E0) A = true -> agree hm hm' -> agree hc hc' ->
   ctype st cell same mm q E src tgt hm hc A = ctype st cell same mm q E0 src tgt hm' hc' A.
 Proof.
-  intros am ac. unfold ctype. destruct (cshape_of A) as [[|Sr Tg|ds Sr Tg]|]; rewrite ?(shat_app _ _ _ _ _ hm' hc') by assumption; try reflexivity.
-  rewrite classify_app, list_parts_app; destruct (classify st same mm q E0 Sr); try reflexivity;
+  intros iA am ac. unfold ctype. destruct (cshape_of A) as [sh|] eqn:e; [|reflexivity]. pose proof (ends_in A sh e iA) as es.
+  destruct sh as [|Sr Tg|ds Sr Tg]; [reflexivity|..]; destruct es as [iS iT]; rewrite ?(shat_app _ _ _ _ _ hm' hc') by assumption; try reflexivity.
+  rewrite classify_app, list_parts_app by assumption; destruct (classify st same mm q E0 Sr); try reflexivity;
   destruct (list_parts st same mm q E0 Sr) as [ps|] eqn:lp; try reflexivity; destruct (list_args same mm Sr) as [ts|] eqn:la; try reflexivity.
-  cbv zeta. unfold ltype. now rewrite (linst_ext _ _ _ _ _ _ (lmaps_app _ _ _ _ _ hm' hc' ts am ac)).
+  cbv zeta. unfold ltype. now rewrite (linst_ext _ _ _ _ _ _ (lmaps_app _ _ _ _ _ hm' hc' _ ts la iS am ac)).
 Qed.
 Lemma nat_head_app q e A : e <= len E0 -> nat_head st cell same mm q E e A = nat_head st cell same mm q E0 e A.
 Proof. intros le. unfold nat_head. now rewrite take_app. Qed.
 Lemma one_f_app f q k : k < len E0 -> one_f st cell same mm f q E k = one_f st cell same mm f q E0 k.
 Proof.
   revert k. induction f as [|f IH]; intros k kl; [reflexivity|]. cbn [one_f]. rewrite lookup_app by exact kl.
-  destruct (lookup E0 k) as [[| |]|]; try reflexivity; rewrite nat_head_app by lia; f_equal; f_equal;
-    apply whisk_app; intros j jl; [reflexivity|apply IH, jl| reflexivity | apply IH, jl].
+  destruct (lookup E0 k) as [A|] eqn:lk; [|reflexivity].
+  assert (iA : ty_in (len E0) A = true) by exact (proj1 (in_more k (len E0) ltac:(lia)) A (lookup_in _ _ _ inside lk)).
+  destruct A; try reflexivity; rewrite nat_head_app by lia; f_equal; f_equal;
+    (apply whisk_app; [exact iA|..]; intros j jl; [reflexivity|apply IH, jl]).
 Qed.
-Lemma comp_ty_app q e A src tgt hm hc : e <= len E0 ->
+Lemma comp_ty_app q e A src tgt hm hc : ty_in (len E0) A = true -> e <= len E0 ->
   comp_ty st cell same mm q E e A src tgt hm hc = comp_ty st cell same mm q E0 e A src tgt hm hc.
 Proof.
-  intros le. unfold comp_ty. rewrite nat_head_app by exact le.
+  intros iA le. unfold comp_ty. rewrite nat_head_app by exact le.
   assert (agree (fun k => subst_tm (one_at st cell same mm q E k) src) (fun k => subst_tm (one_at st cell same mm q E0 k) src)) as a1
     by (intros k kl; unfold one_at; now rewrite one_f_app).
   assert (agree hm hm /\ agree hc hc) as [r1 r2] by (split; intros ? ?; reflexivity).
-  rewrite (ctype_app q src tgt hm hc hm hc A r1 r2), (whisk_app q src tgt hm hc hm hc A _ r1 r2).
-  rewrite (whisk_app q src src _ _ _ _ A _ (fun _ _ => eq_refl) a1).
+  rewrite (ctype_app q src tgt hm hc hm hc A iA r1 r2), (whisk_app q src tgt hm hc hm hc A _ iA r1 r2).
+  rewrite (whisk_app q src src _ _ _ _ A _ iA (fun _ _ => eq_refl) a1).
   rewrite (prefix_args_app q e src tgt hm hc hm hc) by (lia || (intros; split; reflexivity)). reflexivity.
 Qed.
 End Prefix.
@@ -657,10 +643,19 @@ Lemma no_carrier0 : forall j A, len E0 <= j -> lookup (app_ctx E0 D) j = Some A 
 Proof. intros j A l lk. exact (data_entry first q E0 D j A ok l lk). Qed.
 Lemma no_carrier_m : forall j A, len (map_ctx m E0) <= j -> lookup (app_ctx (map_ctx m E0) (map_ctx m D)) j = Some A -> plain_entry A = true.
 Proof. intros j A l lk. exact (data_entry first q _ _ j A (map_data_ok _ _ _ _ ok) l lk). Qed.
+Lemma map_ty_in n (A : Ty H) : ty_in n A = true -> ty_in n (map_ty m A) = true.
+Proof.
+  rewrite !(proj1 Variables.vars_below), !Forall_forall. intros h k ik. apply h. exact (map_ty_vars m (fun _ _ _ _ _ => eq_refl) A k ik).
+Qed.
+Lemma ctx_in_m (F : Ctx H) : ctx_in F = true -> ctx_in (map_ctx m F) = true.
+Proof.
+  induction F as [|F IH A]; [reflexivity|]. change (map_ctx m (extend F A)) with (extend (map_ctx m F) (map_ty m A)). cbn [ctx_in].
+  rewrite map_len, !andb_true_iff. intros [h i]. split; [exact (IH h)|]. exact (map_ty_in _ _ i).
+Qed.
 Lemma m_ucx : ctx_in E = true -> map_ctx m (ucx_d structure rule (same_head eq_name) (Kernel.multimap (N := N)) first q ix E (len E0)) = ucx_d structure rule (same_head eq_name) (Kernel.multimap (N := N)) first q mix mE (len E0).
 Proof.
   intros sc. pose proof (signature_any structure (same_head eq_name) (Kernel.multimap (N := N)) _ _ _ sig0) as sg. pose proof (ctx_in_app E0 D sc) as sc0. pose proof m_gen_sub as gs.
-  pose proof no_carrier0 as nc0. pose proof no_carrier_m as ncm. pose proof lenE as le.
+  pose proof no_carrier0 as nc0. pose proof no_carrier_m as ncm. pose proof lenE as le. pose proof (ctx_in_m E0 sc0) as scm.
   unfold ucx_d. rewrite (m_fold_ctx _ (fun k => match lookup mE k with
     | Some star => if first then arr star (at_head structure s_form first q k mix (ids q)) (var k) else arr star (var k) (at_head structure s_form first q k mix (ids q))
     | Some A => if first then comp_ty structure rule (same_head eq_name) (Kernel.multimap (N := N)) q mE k A (gen_sub structure first q mix mE) (ids (len mE)) (uh mE q) (uh mE q)
@@ -670,16 +665,18 @@ Proof.
   rewrite (lookup_E k ltac:(lia)), (lookup_mE k ltac:(lia)), lk. cbn [option_map].
   assert (hm : forall k', sort_at q E0 k' = true -> map_tm m (uh E q k') = uh mE q k') by (intros; unfold uh; now rewrite lenE).
   assert (hc : forall k', q <= k' < len E0 -> lookup E0 k' <> Some star -> map_tm m (uh E q k') = uh mE q k') by (intros; unfold uh; now rewrite lenE).
+  assert (iA : ty_in (len E0) A = true) by exact (proj1 (in_more k (len E0) ltac:(lia)) A (lookup_in _ _ _ sc0 lk)).
+  assert (iAm : ty_in (len (map_ctx m E0)) (map_ty m A) = true) by (rewrite map_len; exact (map_ty_in _ _ iA)).
   destruct A as [|B a b gA|B a b].
   - assert (se : sort_entry q E0 k = true) by (unfold sort_entry; rewrite lk, (proj2 (Nat.leb_le q k) ltac:(lia)); reflexivity).
     pose proof (m_form k (ids q) se (ids_len q)) as fm. rewrite map_ids in fm.
     destruct first; change (map_ty m (arr star ?x ?y)) with (arr star (map_tm m x) (map_tm m y)); now rewrite fm.
   - assert (g : entry_guard structure (same_head eq_name) (Kernel.multimap (N := N)) q E0 k (arrg B a b gA)) by (repeat split; auto; [lia|discriminate]).
-    destruct gA; destruct first; rewrite (comp_ty_app _ _ _ (same_head_sound eq_name eq_sound) _ E0 D nc0) by lia; rewrite (k_comp_ty q E0 _ _ _ _ _ _ sg sc0 hm k _ g hc), gs, map_ids;
-      unfold mE in *; rewrite (comp_ty_app _ _ _ (same_head_sound eq_name eq_sound) _ (map_ctx m E0) (map_ctx m D) ncm) by (rewrite map_len; lia); now rewrite le.
+    destruct gA; destruct first; rewrite (comp_ty_app _ _ _ (same_head_sound eq_name eq_sound) _ E0 D nc0 sc0) by (exact iA || lia); rewrite (k_comp_ty q E0 _ _ _ _ _ _ sg sc0 hm k _ g hc), gs, map_ids;
+      unfold mE in *; rewrite (comp_ty_app _ _ _ (same_head_sound eq_name eq_sound) _ (map_ctx m E0) (map_ctx m D) ncm scm) by (exact iAm || (rewrite map_len; lia)); now rewrite le.
   - assert (g : entry_guard structure (same_head eq_name) (Kernel.multimap (N := N)) q E0 k (eqv B a b)) by (repeat split; auto; [lia|discriminate]).
-    destruct first; rewrite (comp_ty_app _ _ _ (same_head_sound eq_name eq_sound) _ E0 D nc0) by lia; rewrite (k_comp_ty q E0 _ _ _ _ _ _ sg sc0 hm k _ g hc), gs, map_ids;
-      unfold mE in *; rewrite (comp_ty_app _ _ _ (same_head_sound eq_name eq_sound) _ (map_ctx m E0) (map_ctx m D) ncm) by (rewrite map_len; lia); now rewrite le.
+    destruct first; rewrite (comp_ty_app _ _ _ (same_head_sound eq_name eq_sound) _ E0 D nc0 sc0) by (exact iA || lia); rewrite (k_comp_ty q E0 _ _ _ _ _ _ sg sc0 hm k _ g hc), gs, map_ids;
+      unfold mE in *; rewrite (comp_ty_app _ _ _ (same_head_sound eq_name eq_sound) _ (map_ctx m E0) (map_ctx m D) ncm scm) by (exact iAm || (rewrite map_len; lia)); now rewrite le.
 Qed.
 Lemma m_st_at b iy s r : kernel_rows eq_name (structure b) (map_data m iy) = Some r -> sub_len s = len (arity r) ->
   map_tm m (former (structure b) iy s) = former (structure b) (map_data m iy) (map_sub m s).

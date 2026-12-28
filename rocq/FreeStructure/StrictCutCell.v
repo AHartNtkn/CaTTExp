@@ -17,7 +17,7 @@ Hypothesis square_zero : forall n w, basis K (S n) w ->
           boundary_bag K false (boundary_piece K false w))
          (boundary_bag K false (boundary_piece K true w) ++
           boundary_bag K true (boundary_piece K false w)).
-Local Notation count := (count_occ tuple_eq_dec).
+Local Abbreviation count := (count_occ tuple_eq_dec).
 
 Lemma square_zero_bag n c a : Forall (basis K (S n)) c ->
   count (boundary_bag K true (boundary_bag K true c)) a +

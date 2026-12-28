@@ -48,7 +48,7 @@ Proof.
   exact (suffix_spec pivot c x selected (trans x a pivot (later_positive x a face) earlier)).
 Qed.
 
-Local Notation count := (count_occ tuple_eq_dec).
+Local Abbreviation count := (count_occ tuple_eq_dec).
 
 Lemma cut_nonnegative pivot c s u :
   chain_equation K c s u ->
@@ -122,7 +122,7 @@ Hypothesis trans : forall x y z, lt x y -> lt y z -> lt x z.
 Hypothesis irrefl : forall a, ~ lt a a.
 Hypothesis earlier_negative : forall x a, In a (boundary_piece K false x) -> lt a x.
 Hypothesis later_positive : forall x a, In a (boundary_piece K true x) -> lt x a.
-Local Notation count := (count_occ tuple_eq_dec).
+Local Abbreviation count := (count_occ tuple_eq_dec).
 
 Definition cut_chain a c s :=
   let selected := prefix lt lt_dec a c in

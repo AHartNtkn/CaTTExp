@@ -597,8 +597,8 @@ Section DualContext.
 Context {K : Type} (D : Ctx K).
 Hypothesis p : inhabited (pasting D).
 
-Local Notation sg := (pcq (pcd D)).
-Local Notation pi := (pcq D).
+Local Abbreviation sg := (pcq (pcd D)).
+Local Abbreviation pi := (pcq D).
 
 Lemma pp : inhabited (pasting (pcd D)).
 Proof. exact (inhabits (pcd_pasting D)). Qed.
@@ -671,9 +671,9 @@ End DualContext.
 Section Terms.
 Context {K : Type} (dk : K -> K).
 
-Local Notation dty := (dual_ty dk (@pcd K) (@pct K) (@pcq K)).
-Local Notation dtm := (dual_tm dk (@pcd K) (@pct K) (@pcq K)).
-Local Notation dsub := (dual_sub dk (@pcd K) (@pct K) (@pcq K)).
+Local Abbreviation dty := (dual_ty dk (@pcd K) (@pct K) (@pcq K)).
+Local Abbreviation dtm := (dual_tm dk (@pcd K) (@pct K) (@pcq K)).
+Local Abbreviation dsub := (dual_sub dk (@pcd K) (@pct K) (@pcq K)).
 
 Definition renames (r : Sub K) (s : nat -> nat) := forall i, sub_lookup K r i = var (s i).
 
@@ -888,7 +888,7 @@ End Terms.
 (* Well-typed terms have well-formed coherences. *)
 Section WellFormed.
 Context (sig : Signature).
-Local Notation K := (constants sig).
+Local Abbreviation K := (constants sig).
 Context (side : Ctx K -> Ty K -> Tm K -> Tm K -> bool).
 Hypothesis const_args : forall k, coh_args_ty (const_ty sig k).
 
@@ -939,13 +939,13 @@ End WellFormed.
 (* Theorem D2 for gray_side. *)
 Section GrayDualTheorem.
 Context (sig : Signature).
-Local Notation K := (constants sig).
+Local Abbreviation K := (constants sig).
 Context (side : Ctx K -> Ty K -> Tm K -> Tm K -> bool).
 Hypothesis const_args : forall k, coh_args_ty (const_ty sig k).
 Context (dk : K -> K).
 
-Local Notation dty := (dual_ty dk (@pcd K) (@pct K) (@pcq K)).
-Local Notation dtm := (dual_tm dk (@pcd K) (@pct K) (@pcq K)).
+Local Abbreviation dty := (dual_ty dk (@pcd K) (@pct K) (@pcq K)).
+Local Abbreviation dtm := (dual_tm dk (@pcd K) (@pct K) (@pcq K)).
 
 Theorem gray_side_dual : forall D A t u A' t' u',
   pasting D -> wf_ctx sig side D -> wf_ty sig side D (arr A t u) -> gray_side D A t u = true ->
@@ -1002,7 +1002,7 @@ End GrayDualTheorem.
 (* D preserves the typing of Gray CaTT. *)
 Section GrayTyping.
 Context (sig : Signature).
-Local Notation K := (constants sig).
+Local Abbreviation K := (constants sig).
 Hypothesis closed : forall k, scoped_ty 0 (const_ty sig k).
 Hypothesis const_ty_wf : forall k, valid sig k -> wf_ty sig gray_side empty (const_ty sig k).
 Hypothesis const_args : forall k, coh_args_ty (const_ty sig k).

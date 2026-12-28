@@ -121,7 +121,7 @@ End Scope.
 
 Section Typed.
 Context (sig : Signature).
-Local Notation K := (constants sig).
+Local Abbreviation K := (constants sig).
 Context (side : Ctx K -> Ty K -> Tm K -> Tm K -> bool).
 Hypothesis closed : forall k, scoped_ty 0 (const_ty sig k).
 

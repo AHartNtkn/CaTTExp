@@ -19,9 +19,9 @@ Qed.
 
 Section Attach.
 Context {K : Type} (G : Ctx K).
-Local Notation B := (tensor_boundary G).
-Local Notation C := (tensor_complex G 0 0).
-Local Notation count := (count_occ tuple_eq_dec).
+Local Abbreviation B := (tensor_boundary G).
+Local Abbreviation C := (tensor_complex G 0 0).
+Local Abbreviation count := (count_occ tuple_eq_dec).
 
 Definition attach_rows (W : rows) h old new f sign k :=
   if Nat.eqb k (S h) then W sign k ++ [f]

@@ -98,7 +98,7 @@ Fix F : Fib(X). Write y for the point (ℓ, |o|⁻¹, r_c) of Q at t := 1, e := 
 | `universality-new-kernel.md` lines 7 and 59 | "(E, p, α, a, Inv(α·ρ))"; "by the invertible cell α·ρ and the unit a" | "(E, p, α, o, ℓ, c, Inv(P))"; "by (tr-ps)" |
 | `descent-from-algebras.md` §§1–2 | the old entries throughout | superseded. Add a line at the top that points to `fibrations-by-lifts.md` §§4, 6 and this note. The derived-rules entries for tr, tr-lift, base-change and DJ-* get new quotes from those places |
 | `lost-results-triage.md` §5, tr-comp, tr-map | "from i", "j : Inv(α′ ∘ T_b h ⇒ h ∘ α)" | §2 above; "Inv(c_h)" |
-| `rocq-desc-plan.md` D1, D2 | `rho`, the entries a, t, i; j : Inv(α′ · T_b h · ρ) | D1: `lax_comma` with `pr`, `cod`, `uni`; `fib_ctx` := E, p, α, o, ℓ, c, j : Inv(P), with L and Q as last structures. D2: h, s, Inv(c_h), or "h ▹ ℓ is a lift" |
+| `archive/rocq-desc-plan.md` D1, D2 | `rho`, the entries a, t, i; j : Inv(α′ · T_b h · ρ) | D1: `lax_comma` with `pr`, `cod`, `uni`; `fib_ctx` := E, p, α, o, ℓ, c, j : Inv(P), with L and Q as last structures. D2: h, s, Inv(c_h), or "h ▹ ℓ is a lift" |
 
 **Proposition B with lifts.** The proof is in `reviews/descent-proof-with-lifts-check-2026-12-23.md` §3. It glues α, o, ℓ, c, the unit a and its cell t. The cell θ_P is then invertible because its restrictions are, and Lemma R gives j_P. Two earlier versions here were wrong and are removed:
 - The first version reduced j_P to the pieces in the variable e. It fails, because an arrow of a colimit need not lie in one piece (§1 there).

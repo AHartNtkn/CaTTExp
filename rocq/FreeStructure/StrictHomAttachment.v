@@ -15,10 +15,10 @@ Qed.
 Section HomAttachment.
 Context {K : Type} (G : Ctx K) (i : nat) (A : Ty K) (t u : Tm K).
 Context (d : dangling G i (arr A t u)).
-Local Notation D := (add_pair G i (arr A t u)).
-Local Notation y := (len G).
-Local Notation f := (S (len G)).
-Local Notation r := (dim K A).
+Local Abbreviation D := (add_pair G i (arr A t u)).
+Local Abbreviation y := (len G).
+Local Abbreviation f := (S (len G)).
+Local Abbreviation r := (dim K A).
 
 Lemma prefix_pair j B : lookup G j = Some B -> lookup D j = Some B.
 Proof. intros lookup_j. now apply lookup_extend, lookup_extend. Qed.

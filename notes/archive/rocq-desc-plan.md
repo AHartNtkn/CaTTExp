@@ -1,5 +1,7 @@
 # Plan: (DESC) and the finite fibration data in Rocq `Core/`
 
+**Archived 2026-12-28.** It describes the kernels in Rocq before `rocq/Kernel/` was written from the sheet. The code is at commit `ead440351`. What is there now: [rocq/README.md](../../rocq/README.md).
+
 *2026-12-23, "Settle the kernel mark judgment". Start from the form of D4, the comparison of map objects, as the coordinator asked, for "Move the formalization to Rocq" (the coordinator's request: "the finite fibration data first, then the rule"). It is a plan, not a proof. The rule is `kernel-summary.md` §7. The argument-level sources are `descent-from-algebras.md` §§1–2, `descent-and-what-it-gives.md` §1 and `descent-finite-colimits.md`. Nothing here uses `Kernel/` or `Descent/`. Those stay as records of the old rules (`port-scope.md`, N12/N14 note).*
 
 **Later the same day:** the sheet has one rule, (effective), for cocartesian families, with a plain pushout and two clauses (sheet §7, `descent-one-rule.md`). D3 onward should encode that, and (universal), (DESC), (DESC-maps) as derived.

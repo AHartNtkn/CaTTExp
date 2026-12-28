@@ -94,7 +94,7 @@ End TensorBoundaryMap.
 
 Section TensorChainMap.
 Context {K L : Type} (D : Ctx K) (G : Ctx L) (vertices : nat -> nat) (tops : list bag).
-Local Notation F := (image_tuple tops).
+Local Abbreviation F := (image_tuple tops).
 
 Hypothesis generator_basis : forall i x y,
   variable_endpoints D i = Some (x, y) ->

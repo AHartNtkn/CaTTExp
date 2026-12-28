@@ -30,5 +30,5 @@
 
 ## 3. For Rocq
 
-- D1–D2 of `rocq-desc-plan.md`, the context builders for Fib(X), maps and map objects, are needed by both forms. Start there.
+- D1–D2 of `archive/rocq-desc-plan.md`, the context builders for Fib(X), maps and map objects, are needed by both forms. Start there.
 - Hold D3–D4, the table entries, until the case → is written out and Proposition B is read. If those hold, the entries are (universal) and (effective) at T = ≡ and at the cylinder. (universal)'s type is Inv of a canonical map out of a colimit term, so it needs no map object. That is simpler than D4.

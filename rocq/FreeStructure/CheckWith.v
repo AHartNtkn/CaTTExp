@@ -3,7 +3,7 @@ From CaTTExp.FreeStructure Require Import TypingWith PastingCheck.
 
 Section Check.
 Context (sig : Signature).
-Local Notation K := (constants sig).
+Local Abbreviation K := (constants sig).
 Context (side : Ctx K -> Ty K -> Tm K -> Tm K -> bool).
 
 Definition type_matches (inferred : option (Ty K)) (expected : Ty K) :=
@@ -122,7 +122,7 @@ End Check.
 
 Section Completeness.
 Context (sig : Signature).
-Local Notation K := (constants sig).
+Local Abbreviation K := (constants sig).
 Context (side : Ctx K -> Ty K -> Tm K -> Tm K -> bool).
 
 Hypothesis eqb_const_refl : forall k, eqb_const sig k k = true.

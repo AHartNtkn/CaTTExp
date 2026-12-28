@@ -81,9 +81,9 @@ Qed.
 
 Section Update.
 Context (old right f : cell) (cs : list cell).
-Local Notation h := (hom_dim old).
-Local Notation c := (level old).
-Local Notation r := (level right).
+Local Abbreviation h := (hom_dim old).
+Local Abbreviation c := (level old).
+Local Abbreviation r := (level right).
 Hypothesis in_old : In old cs.
 Hypothesis unique : NoDup (map level cs).
 Hypothesis match_rank : hom_dim right = h.

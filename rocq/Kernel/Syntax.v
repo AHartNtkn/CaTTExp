@@ -140,6 +140,6 @@ Definition wk_sg (m : nat) := tr_sg (nat -> nat) (fun f n => var (f n)) up_ren (
 Definition wk_value (m : nat) := tr_value (nat -> nat) (fun f n => var (f n)) up_ren (Nat.add m).
 (* A list s for the last entries, before the rest of the context *)
 Definition at_ (s : list tm) (n : nat) : tm := nth n s (var (n - length s)).
-Notation "t [! s ]" := (sub (at_ s) t) (at level 8, left associativity, format "t [! s ]").
-Notation "A [^ s ]" := (sub_ty (at_ s) A) (at level 8, left associativity, format "A [^ s ]").
+Notation "t [! s ]" := (sub (at_ s) t) (at level 1, left associativity, format "t [! s ]").
+Notation "A [^ s ]" := (sub_ty (at_ s) A) (at level 1, left associativity, format "A [^ s ]").
 Definition ids (n : nat) : list tm := map var (seq 0 n).

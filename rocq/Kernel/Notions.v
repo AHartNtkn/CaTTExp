@@ -1,7 +1,7 @@
 (* Notions that the sheet defines and that no rule mentions: maps of fibrations (§7), object data (§§6, 9), the free groupoid (§8) and
    the instances of §6 *)
 From CaTTExp.Kernel Require Export Operations.
-Local Notation v := var.
+Local Abbreviation v := var.
 Definition idc (c : cel) : cel := Cel (with_face (hom_of c) To (term c) (term c)) (idt (hom_of c) (term c)).
 
 (* ** Instances. Pullbacks, commas and the residuals are in Limits.v and Core.v *)

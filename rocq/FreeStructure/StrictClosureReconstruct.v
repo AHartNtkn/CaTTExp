@@ -17,9 +17,9 @@ Proof. now destruct X. Qed.
 Section TensorCells.
 Context {T : Type} (G : Ctx T) (inv : pasting_invariant G) (x y : nat) (order : nat -> nat).
 Hypothesis oriented : orients G order.
-Local Notation K := (tensor_complex G x y).
-Local Notation Cell := (is_cell K).
-Local Notation count := (count_occ tuple_eq_dec).
+Local Abbreviation K := (tensor_complex G x y).
+Local Abbreviation Cell := (is_cell K).
+Local Abbreviation count := (count_occ tuple_eq_dec).
 
 Lemma tensor_cut_cell n s u c a :
   Cell (S n) (cell_step s u c) ->

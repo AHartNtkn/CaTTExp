@@ -441,8 +441,8 @@ End Instance.
 Section RawLaws.
 Context {K : Type} (dk : K -> K).
 
-Local Notation dty := (dual_ty dk (@pcd K) (@pct K) (@pcq K)).
-Local Notation dsub := (dual_sub dk (@pcd K) (@pct K) (@pcq K)).
+Local Abbreviation dty := (dual_ty dk (@pcd K) (@pct K) (@pcq K)).
+Local Abbreviation dsub := (dual_sub dk (@pcd K) (@pct K) (@pcq K)).
 
 Lemma lookup_beyond (s : Sub K) i : sub_len K s <= i -> sub_lookup K s i = var i.
 Proof.
@@ -519,16 +519,16 @@ End Involution.
    condition. *)
 Section Typing.
 Context (sig : Signature).
-Local Notation K := (constants sig).
+Local Abbreviation K := (constants sig).
 Context (side : Ctx K -> Ty K -> Tm K -> Tm K -> bool).
 Hypothesis closed : forall k, scoped_ty 0 (const_ty sig k).
 Hypothesis const_ty_wf : forall k, valid sig k -> wf_ty sig side empty (const_ty sig k).
 Context (dk : K -> K).
 
-Local Notation dty := (dual_ty dk (@pcd K) (@pct K) (@pcq K)).
-Local Notation dtm := (dual_tm dk (@pcd K) (@pct K) (@pcq K)).
-Local Notation dctx := (dual_ctx dk (@pcd K) (@pct K) (@pcq K)).
-Local Notation dsub := (dual_sub dk (@pcd K) (@pct K) (@pcq K)).
+Local Abbreviation dty := (dual_ty dk (@pcd K) (@pct K) (@pcq K)).
+Local Abbreviation dtm := (dual_tm dk (@pcd K) (@pct K) (@pcq K)).
+Local Abbreviation dctx := (dual_ctx dk (@pcd K) (@pct K) (@pcq K)).
+Local Abbreviation dsub := (dual_sub dk (@pcd K) (@pct K) (@pcq K)).
 
 Hypothesis dk_ty : forall k, const_ty sig (dk k) = dty (const_ty sig k).
 Hypothesis dk_valid : forall k, valid sig k -> valid sig (dk k).

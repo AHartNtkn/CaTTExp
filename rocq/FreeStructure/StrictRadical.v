@@ -5,8 +5,8 @@ Import ListNotations.
 Section Radical.
 Context {T : Type} (G : Ctx T) (x y : nat) (order : nat -> nat).
 Hypothesis oriented : orients G order.
-Local Notation K := (tensor_complex G x y).
-Local Notation count := (count_occ tuple_eq_dec).
+Local Abbreviation K := (tensor_complex G x y).
+Local Abbreviation count := (count_occ tuple_eq_dec).
 
 Hypothesis cut_is_cell : forall n s u c a,
   is_cell K (S n) (cell_step s u c) ->

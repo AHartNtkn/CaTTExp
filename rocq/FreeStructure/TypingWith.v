@@ -13,7 +13,7 @@ Record Signature := {
 
 Section Typing.
 Context (sig : Signature).
-Local Notation K := (constants sig).
+Local Abbreviation K := (constants sig).
 Context (side : Ctx K -> Ty K -> Tm K -> Tm K -> bool).
 
 Inductive wf_ctx : Ctx K -> Type :=
@@ -44,7 +44,7 @@ End Typing.
 
 Section TypeUniqueness.
 Context (sig : Signature).
-Local Notation K := (constants sig).
+Local Abbreviation K := (constants sig).
 Context (side : Ctx K -> Ty K -> Tm K -> Tm K -> bool).
 
 (* The candidate type is determined by the raw term. This function only

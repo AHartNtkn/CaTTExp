@@ -294,15 +294,15 @@ End Dual.
    condition under D_{2,3,...} (Theorem D2, spec 2.7) enter. *)
 Section DualTyping.
 Context (sig : Signature).
-Local Notation K := (constants sig).
+Local Abbreviation K := (constants sig).
 Context (side : Ctx K -> Ty K -> Tm K -> Tm K -> bool).
 Context (dk : K -> K) (cd : Ctx K -> Ctx K) (ct : Ctx K -> Ty K -> Ty K)
         (cq : Ctx K -> nat -> nat).
 
-Local Notation dty := (dual_ty dk cd ct cq).
-Local Notation dtm := (dual_tm dk cd ct cq).
-Local Notation dctx := (dual_ctx dk cd ct cq).
-Local Notation dsub := (dual_sub dk cd ct cq).
+Local Abbreviation dty := (dual_ty dk cd ct cq).
+Local Abbreviation dtm := (dual_tm dk cd ct cq).
+Local Abbreviation dctx := (dual_ctx dk cd ct cq).
+Local Abbreviation dsub := (dual_sub dk cd ct cq).
 
 Hypothesis dk_ty : forall k, const_ty sig (dk k) = dty (const_ty sig k).
 Hypothesis dk_valid : forall k, valid sig k -> valid sig (dk k).

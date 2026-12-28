@@ -32,7 +32,7 @@ End Identity.
 
 Section Derived.
 Context (sig : Signature).
-Local Notation K := (constants sig).
+Local Abbreviation K := (constants sig).
 Context (side : Ctx K -> Ty K -> Tm K -> Tm K -> bool).
 Hypothesis closed : forall k, scoped_ty 0 (const_ty sig k).
 Hypothesis const_ty_wf : forall k, valid sig k -> wf_ty sig side empty (const_ty sig k).

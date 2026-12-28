@@ -8,7 +8,7 @@ Import ListNotations.
 Inductive mark := inv | ps_mark | grpd (grade : nat) | scheme (name : positive)
 (* Chapter 8's gap mark mix(P|Q) on a multimap ⟪x₀ … x_{n-1}⟫ → Z, with
    P = inputs lo .. gap-1 and Q = inputs gap .. hi-1 (spec 08 §8.1). Like
-   scheme, it comes only from the context's marks for now (Kernel/Marks.v). *)
+   scheme, it comes only from the context's marks for now. *)
 | mix (lo gap hi : nat).
 Definition marks := list (nat * mark).
 
@@ -58,7 +58,7 @@ Qed.
 
 (* Indices are de Bruijn levels, counted from the left. A former k⟨I⟩[σ] is a
    closed head applied to a substitution. K names the kind of former and the
-   index I is a list of closed data (notes/rocq-kernel-design.md). Substitution
+   index I is a list of closed data (notes/archive/rocq-kernel-design.md). Substitution
    stops at an index, as it stops at the context and type of a coherence. *)
 Section Syntax.
 Context (K : Type).

@@ -4,7 +4,7 @@
      0, 1  (prod) without factors     2, 3  (prod) with two factors     4, 5  (img)     6, 7  (fill)
    and the opaque definitions follow. *)
 From CaTTExp.Kernel Require Export Core.
-Local Notation v := var.
+Local Abbreviation v := var.
 
 Definition comp3 (W X Y Z f g h : tm) : tm := thenm W Y Z (thenm W X Y f g) h.
 (* f ; (g ; h) ≡ (f ; g) ; h, and f ◃ c for c : g ≡ g′ *)

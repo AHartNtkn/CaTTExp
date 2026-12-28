@@ -3,11 +3,11 @@ From CaTTExp.FreeStructure Require Import TypingWith Subst DerivedWithBase GrayS
   StrictCell StrictComplex StrictInterpret StrictSubstitution StrictSupports StrictTypedMap StrictClosureReconstruct StrictTensorRows StrictHomAttachment.
 Import ListNotations.
 
-Local Notation K := (constants pure).
-Local Notation typed_tm := (wf_tm pure gray_side).
-Local Notation typed_ty := (wf_ty pure gray_side).
-Local Notation typed_ctx := (wf_ctx pure gray_side).
-Local Notation typed_sub := (wf_sub pure gray_side).
+Local Abbreviation K := (constants pure).
+Local Abbreviation typed_tm := (wf_tm pure gray_side).
+Local Abbreviation typed_ty := (wf_ty pure gray_side).
+Local Abbreviation typed_ctx := (wf_ctx pure gray_side).
+Local Abbreviation typed_sub := (wf_sub pure gray_side).
 
 Definition pure_closed k : scoped_ty 0 (const_ty pure k) := match k with end.
 

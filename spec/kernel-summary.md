@@ -405,27 +405,21 @@ A user cannot add an assumption to the signature. Assumptions are context variab
 
 Coherence insertion, tactics and every other producer of kernel terms are untrusted, and the checker checks what they output.
 
-**What is implemented.** No program checks the whole kernel yet. Both programs have the coherence rule, (con) and (prod) in their form before 2026-12-28, which has the same strength (`notes/three-simplifications.md`): SC with the coherence case and the operation case only, and in place of (con) three rules, (coh′) with (coh-β), (unit) and (nat). "Yes" in these rows refers to that form. *Rocq* is `rocq/Core/`. "Yes" means that the rule is in its one table, `Core/Kernel.v`, for which substitution and uniqueness of types are proved. "Own table" means that a file states the rule over a table of its own, which is not joined yet. *Native* is `checker/`, which is not proved. The status of every rule, with the owner of what is left, is in `notes/rocq-kernel-against-sheet.md` and ledger S86 for Rocq, and in ledger S94 for the native checker.
+**What is implemented.** *Rocq* is `rocq/Kernel/`. It has every rule of §§1–10 in one table, in the form given here, since 2026-12-28. That types are unique is proved, and no other theorem about the table. `notes/rocq-kernel-against-sheet.md` says where each rule is, what differs from the wording, and what was checked at examples. *Native* is `checker/`, which is not proved. It has the coherence rule and (con) at (≡) as here. For the other rules it has slices or earlier forms (ledger S94):
 
-The types of `rocq/Core/` record the gap of a cell between multimaps, as here (§5). Some rules are given at the last gap only (ledger S127 lists them).
-
-| Rules | Rocq | Native |
-|---|---|---|
-| §§1–2: syntax, (coh) | yes, earlier form; the index of a coherence also stores Γ₀, its order and A₀, which (Δ, A) determine | yes |
-| §4: (coh) over ⊢ct, (con) at (≡), (eqv) | yes, as (coh′), (coh-β), (eqv); (eqv) between objects, cells and multimaps, in the last gap | yes |
-| §5: multimaps, coherences over planar trees | yes: maps in every dimension of the trees, and cells in every gap by the input word, one gap at each vertex; not yet a context where two vertices share an object; a multimap is a map out of a list of objects, and planar substitution is still a head of its own | cells in every gap |
-| §6: signatures, (form), (lift) | yes, for operations with one source or a list of sources, cells of every dimension between maps with one source, carriers over an object, and formers in open places; sources N ↓ X and X ↓ N, with the arrow not in a planar gap; the test on places is an earlier form | first slices |
-| §6: (con) at (lift) and (mor) | yes, as (unit) and (nat), for these signatures; (nat) for first structures, with a syntactic test on C | first slices |
-| §6: coinductive objects | one example, streams | no |
-| §6: inputs beside the carrier | (shape) and cones over a list, yes; (arrow) at j = 1 in an own table | no |
-| §6: object data `grpd_k` | yes, at every k | no: decided as a judgment |
-| §6: (prod) | (A1) | no |
-| §7: Fib(X), and descent | descent as a rule, in the equivalent form (effective), on one side of ⊗ | no: it has an earlier rule |
-| §8: carriers over ⋆, "full" as two entries, universes | no | no |
-| §8: Core | yes, as a last structure | no |
-| §8: Img, (img), (fill) | (fill), with the kernel's own Im, and (cubes) derived from it; Img as a first structure, its lift cells and (unit) not checked; (img) | no: it has a rule for full subobjects in their place |
-| §9: `trunc n` | yes, after a carrier of a first structure, n ≤ 1 | no: a mark with a filler, in a few cases |
-| §10: opaque definitions | yes | yes |
+| Rules | Native |
+|---|---|
+| §§1–2: syntax, (coh) | yes |
+| §4: (coh) over ⊢ct, (con) at (≡), (eqv) | yes |
+| §5: multimaps, coherences over planar trees | cells in every gap |
+| §6: signatures, (form), (lift), (con) at (lift) and (mor) | first slices |
+| §6: coinductive objects, inputs beside the carrier, (prod) | no |
+| §6: object data `grpd_k` | no: decided as a judgment |
+| §7: Fib(X), and descent | no: it has an earlier rule |
+| §8: carriers over ⋆, "full" as two entries, universes, Core | no |
+| §8: Img, (img), (fill) | no: it has a rule for full subobjects in their place |
+| §9: `trunc n` | no: a mark with a filler, in a few cases |
+| §10: opaque definitions | yes |
 
 What the native checker accepts beyond the kernel is listed in `checker/README.md`.
 

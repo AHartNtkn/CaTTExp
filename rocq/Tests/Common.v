@@ -1,7 +1,7 @@
 (* What the tests have in common. A test is a judgment, or a term over a context whose type the table finds *)
 From CaTTExp.Kernel Require Export Notions.
 From CaTTExp.Checker Require Export Check.
-Notation v := var.
+Abbreviation v := var.
 Definition test := unit -> judgment + (list ty * tm).
 Definition J (J : judgment) : test := fun _ => inl J.
 Definition T (Γ : list ty) (t : tm) : test := fun _ => inr (Γ, t).

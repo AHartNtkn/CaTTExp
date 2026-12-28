@@ -1,5 +1,6 @@
 -Q . CaTTExp
 -native-compiler no
+-arg -w -arg -register-all
 
 Kernel/Syntax.v
 Kernel/Equal.v
@@ -64,3 +65,4 @@ FreeStructure/Subst.v
 FreeStructure/Syntax.v
 FreeStructure/TypingWith.v
 FreeStructure/Weakening.v
+Facts/UniqueTypes.v

@@ -1,5 +1,5 @@
 //! The surface relation ≈ (spec Q0.3, notes/surface-faithfulness.md §1),
-//! decided by the normal form (NF′) of `rocq/Surface/NormalForm.v`, ported
+//! decided by the normal form (NF′) of `rocq/Surface/NormalForm.v at commit ead440351`, ported
 //! here verbatim (`nf_equal`: words equal by (A), (U), (D₀) have literally
 //! equal normal forms; `equal_iff_nf`: typed words with one normal form are
 //! equal). The algorithm is notes/surface-decision-procedure.md.

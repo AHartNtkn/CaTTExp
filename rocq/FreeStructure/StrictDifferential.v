@@ -5,8 +5,8 @@ Import ListNotations.
 
 Section Differential.
 Context {K : Type} (G : Ctx K) (inv : pasting_invariant G).
-Local Notation bd := (linear_boundary G).
-Local Notation count := (count_occ tuple_eq_dec).
+Local Abbreviation bd := (linear_boundary G).
+Local Abbreviation count := (count_occ tuple_eq_dec).
 
 Lemma linear_boundary_cons sign i ws :
   bag_eq (bd sign (map (cons i) ws))

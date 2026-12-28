@@ -1,7 +1,7 @@
 (* ⊤, discarding an input, tensors, homs, and the core (spec/kernel-summary.md §§6, 8). Definitions only: (prod) enters as the
    operation symbols 0 and 1, whose types are in Operations.v. *)
 From CaTTExp.Kernel Require Export Structures.
-Local Notation v := var.
+Local Abbreviation v := var.
 
 Definition top_sg : sg := Sg Last [carrier].
 Definition top : tm := gen top_sg 0.

@@ -4,8 +4,8 @@ Import ListNotations.
 
 Section Reconstruction.
 Context {T : Type} (G : Ctx T) (x y : nat).
-Local Notation K := (tensor_complex G x y).
-Local Notation count := (count_occ tuple_eq_dec).
+Local Abbreviation K := (tensor_complex G x y).
+Local Abbreviation count := (count_occ tuple_eq_dec).
 
 Hypothesis radical : forall n X, is_cell K n X -> forall a, count (top X) a <= 1.
 

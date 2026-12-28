@@ -13,8 +13,8 @@ From CaTTExp.FreeStructure Require Import Syntax Pasting PastingCheck.
 Section Rigid.
 Context {K : Type} (eqb : K -> K -> bool).
 Hypothesis eqb_sound : forall k l, eqb k l = true -> k = l.
-Local Notation Ctx := (Ctx K). Local Notation Ty := (Ty K).
-Local Notation dim := (dim K).
+Local Abbreviation Ctx := (Ctx K). Local Notation Ty := (Ty K).
+Local Abbreviation dim := (dim K).
 Implicit Types (F G H : Ctx) (A B C : Ty).
 
 Definition attached (G : Ctx) (z : nat) (B : Ty) : Ctx := extend (extend G B) (arr B (var z) (var (len G))).

@@ -7,7 +7,7 @@
                    composite [paste] of i with two cells for the projections, and by the cell of the lift the same holds for
                    m ◃ i and i₀. The rest is coherence. *)
 From CaTTExp.Kernel Require Export Cones.
-Local Notation v := var.
+Local Abbreviation v := var.
 
 Definition mapT (W Z : tm) : ty := maps [W] Z.
 Definition eqm (W Z f g : tm) : ty := eqT (mapT W Z) f g.

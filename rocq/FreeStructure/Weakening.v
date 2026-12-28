@@ -25,7 +25,7 @@ End Lookup.
 
 Section Weakening.
 Context (sig : Signature).
-Local Notation K := (constants sig).
+Local Abbreviation K := (constants sig).
 Context (side : Ctx K -> Ty K -> Tm K -> Tm K -> bool).
 
 (* Extending a context preserves all older levels. Coherence bodies

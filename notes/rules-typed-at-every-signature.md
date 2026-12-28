@@ -1,6 +1,6 @@
 # The rules are well typed at every signature
 
-*2026-12-28, ledger S153, thread "Encode structures over ⋆ in Rocq". Argument level. The theorem and its proof (§§1 to 4) are read independently (`reviews/rules-typed-check-2026-12-28.md`). Its corrections R-1 to R-4 are written in, and the corrected text got a second look. It is the paper proof of Thm 6 of `conjectures/outbox/complete-rocq-formalization.md` (a gap there before). f ; g is f first.*
+*2026-12-28, ledger S153, thread "Encode structures over ⋆ in Rocq". Argument level. The theorem and its proof (§§1 to 4) are read independently (`reviews/rules-typed-check-2026-12-28.md`). Its corrections R-1 to R-4 are written in, and the corrected text got a second look. §4.6 (cells of a cone in ⋆, F7) was added later the same day by "Verify the repaired inner interchange proof", whose reading had missed the case. It is **not read yet**. The note is the paper proof of Thm 6 of `conjectures/outbox/complete-rocq-formalization.md` (a gap there before). f ; g is f first.*
 
 ## 0. Result
 
@@ -12,7 +12,7 @@
 
 For signatures without ⋆ this is an induction on the length of Δ. It never looks into a term (§§2, 3). `morphisms-by-contraction.md` §2 has its main step. Over ⋆ the same induction works once the parts of a morphism at El and at the cells o are written out (§4).
 
-**The sheet had to say six things for this**, and since 2026-12-28 it does. Each is judged by standard 14: does it make explicit what the sheet means, or does it change the kernel?
+**The sheet has to say seven things for this.** Since 2026-12-28 it says F1 to F6. The sentence for F7 is proposed in §6. Each is judged by standard 14: does it make explicit what the sheet means, or does it change the kernel?
 
 | | What | Where it is used | Kind |
 |---|---|---|---|
@@ -22,6 +22,7 @@ For signatures without ⋆ this is an induction on the length of Δ. It never lo
 | F4 | El with its lifts is one entry, and so is each cell o with its inverse data. An initial part of Δ never cuts them | §4.1 | explicit. El is one family, and o is one equivalence |
 | F5 | S(h) is (nat) over the initial part that the signature *records* with S. Before, it was the shortest part that has the entries S mentions | §§2, 5 | a better definition of the same strength. With it, unfolding an opaque definition commutes with the type of a morphism |
 | F6 | mv in (arrow) at j ≥ 1 is (con) along its two cells. The sheet called it one coherence, but for j ≥ 2 the type ∂ᵢ need not be operation-free | §3 | a correction |
+| F7 | (nat) at w → w′, and at cells ≡ between two elements of w → w′ or w ≡ w′, for terms of ⋆ with sources over Γ. A cell r : u → v of a cone in ⋆ has a component of this type | §4.6 | allows more types C and proves nothing new: derived from F2 (Lemma 2) |
 
 ## 1. Whiskering by a list of maps
 
@@ -67,7 +68,7 @@ Here ⟨h⟩ in S(h) is (nat) at (S(σ) ▸ S(τ)), over the initial part Δ_S t
 
 So S(h) : S(σ) → S(τ), and S(1_σ) : S(σ) → S(σ) is its instance.
 
-*h_e has a type.* C_e is a type over G, M(Δ_{<e}), τ_e: A[τ] is a type by substitution, and Lemma 1 gives the rest. It does not mention τ_e. It is allowed for (nat): all its multimaps have the sources S⃗(σ), over G, and the target T(τ), and T is covariant or over Γ. The term S⃗(1) ◃ σ_e has the type S⃗(1) ◃ A[σ] by Lemma 1, and this is C_e[σ, 1_σ] literally, by (c) and since S⃗(1) is S⃗(h) at 1_σ. So the left side has type C_e. The right side has type C_e by Lemma 1. C_e is a type of cells or of multimaps, so ≡ over it is formed.
+*h_e has a type.* C_e is a type over G, M(Δ_{<e}), τ_e: A[τ] is a type by substitution, and Lemma 1 gives the rest. It does not mention τ_e. It is allowed for (nat): all its multimaps have the sources S⃗(σ), over G, and the target T(τ), and T is covariant or over Γ. (A cell of a cone in ⋆ has T = ⋆. That case is §4.6.) The term S⃗(1) ◃ σ_e has the type S⃗(1) ◃ A[σ] by Lemma 1, and this is C_e[σ, 1_σ] literally, by (c) and since S⃗(1) is S⃗(h) at 1_σ. So the left side has type C_e. The right side has type C_e by Lemma 1. C_e is a type of cells or of multimaps, so ≡ over it is formed.
 
 *1_σ.* The type of h_e at (σ, 1_σ) is (S⃗(1) ◃ σ_e)⟨1_σ⟩ ≡ S⃗(1) ◃ σ_e, literally the type of (nat-β) at C_e.
 
@@ -77,7 +78,7 @@ So S(h) : S(σ) → S(τ), and S(1_σ) : S(σ) → S(σ) is its instance.
 - *The ends u and v of a cell* may be any terms, also with (con) in them. They occur only as u[τ] and v[τ].
 - *Several sources, any gap.* Only Lemma 1 sees them.
 - *Nested signatures.* S is μΔ₁ or ∀Δ₁ with carriers of Δ in its open places. The proof uses only that S is an object over Δ_S and covariant. Nothing is computed inside Δ₁.
-- *X.N* is a last structure whose cell r ends in P, and which mentions the entry x : X → P. So S(h) is over an initial part with X and x.
+- *X.N* is a last structure whose cell r ends in P, and which mentions the entry x : X → P. So S(h) is over an initial part with X and x. The morphisms of X.N's own signature, for P = ⋆, are in §4.6.
 - *A carrier X over an object B.* The entries p : X → B and o_d : d ; p ≡ w are entries with a target over Γ, and the text above covers them. An initial part may end between X and p.
 - *`lim` targets, tensor sources, `grpd_k`, `trunc n`* are notations for entries.
 
@@ -159,6 +160,29 @@ The source H of the entry d in "X full over ⋆" is ∀(W; a, b : W → X; g : a
 - *X over ⋆, S := T ×_E T along the lift map α, and an entry S → Y.* S(h) is (nat) over (X, El). ✓
 - *X over ⋆, Y : ⋆, m : (Y, Y ▸ Y).* h_m : ((1, 1) ◃ σ_m)⟨h⟩ ≡ (h_Y, h_Y) ◃ τ_m, by Lemma 1. ✓
 
+### 4.6 Cells of a cone that lie in ⋆ (F7)
+
+*Added 2026-12-28 (M-2 of `reviews/morphisms-over-a-base-reading-2026-12-28.md`). §4.4 shows that such a cone is covariant as a source. It did not treat the morphisms of the cone's own signature.*
+
+A last signature has no carrier over ⋆. But a cell r : u → v or u ≡ v of it may stand between families over its carrier W, such as u = a ; F for an earlier a : W → N and F over N. Examples are N ↓ X with P := ⋆, and so the total object E = ⊤ ↓ X at ⋆⁺ and X ↓ ⊤ at ⋆⁻. By §2 a morphism h : σ → τ has at r
+```
+h_r : (S⃗(1) ◃ σ_r)⟨h⟩  ≡  S⃗(h) ◃ τ_r            C_r := ( S⃗(h) ; u[τ]  →  S⃗(h) ; v[τ] )
+```
+Here S⃗(h) ; F is the pullback, and S⃗(h) ◃ m the pullback of a map m of total objects, with its cell over the source. *It is a type:* pullback along S⃗(h) is a term, so C_r[σ, 1_σ] is literally the type of S⃗(1) ◃ σ_r, as in §2. *Is C_r allowed for (nat)?* Its sources are over G. But ⋆ is no covariant expression, and the clause for terms of ⋆ had only w ≡ w′. So at → it was refused, and h_r, (lift), (unit) and (nat) had no type at these cones.
+
+> **Lemma 2.** Let w and w′ be terms of ⋆ over G, M(Δ), or such terms after a map, with sources S⃗ over G. Let C be w → w′ or w ≡ w′, or a type of cells ≡ between two elements of such a type, of any dimension. From p : C[σ, 1_σ] one derives a term p⟨h⟩ : C with p⟨1_σ⟩ ≡ p, by (nat) at the types that F2 allows. So two elements of C that are ≡ at 1_σ are ≡ at every h.
+
+*Proof.* Let w₀ := w[σ, 1_σ], a family over S⃗ that does not vary. F2 allows w₀ ≡ w, so there is c_w := refl⟨h⟩ : w₀ ≡ w, with c_w ≡ refl at 1_σ by (nat-β). The same for w′.
+- *C = (w → w′) or (w ≡ w′).* Put p⟨h⟩ := c_w⁻¹ · p · c_{w′}. At 1_σ it is ≡ p by (nat-β) and units.
+- *Two elements t, t′ of such a C, with q : t ≡ t′ at 1_σ.* Put t₀ := c_w · t · c_{w′}⁻¹ and t₀′ := c_w · t′ · c_{w′}⁻¹. They are maps w₀ → w₀′ over S⃗, so maps between total objects over G (from w₀′ to w₀ at ⋆⁻), with a cell over S⃗. The type t₀ ≡ t₀′ is a cell θ between these maps and a cell that says that θ lies over S⃗. Each is a type of cells between multimaps with sources and target over G, so (nat) applies to them as it stands, first to θ and then to the second, moved along (con-β). At 1_σ they are given by q. So t₀ ≡ t₀′ at every h, and conjugating back gives t ≡ t′. At h = 1_σ this is q, by (nat-β). For ≡ in place of →, the inverse data are a property.
+- *Higher cells ≡.* The same conjugation, at the type between t₀ and t₀′. ∎
+
+*So F7 is no new strength,* and it is sound because F2 is. Directed cells of dimension 2 and higher between w and w′ do not occur: they are written as arrows over S⃗ ⊗ ⟦Dʲ⟧ (`directed-cells-over-the-sort.md`), where the lemma applies with that source.
+
+*Why the text should have it.* Without F7 the type of h_r has to be written with c_u and c_v. Then there are moves in the type of a morphism again, and only at this one kind of entry. With F7 the formula of §2 holds at every entry of a last signature. The second half of F7, cells ≡ over C, is what determination uses (`morphisms-by-contraction.md` §8a).
+
+*The restriction to ≡ was not needed.* `structures-over-a-base.md` §5 kept it because a map w[σ] → w[τ] might carry h covariantly into a contravariant place of w. But every w that is allowed here satisfies w₀ ≡ w, so no direction is left in it.
+
 ## 5. Opaque definitions
 
 `opaque-definitions.md` §4.1 and Thm 13 of the outbox file say: (i) replacing every opaque symbol o by its body b_o sends derivable judgments to derivable ones; (ii) so a judgment that mentions no opaque symbol is derivable with definitions iff it is derivable without. `morphisms-by-contraction.md` §3 (3) says that the type of a morphism commutes with unfolding literally. **(i) fails literally if a definition drops a parameter,** if S(h) depends on which entries S mentions, as on the sheet until 2026-12-28.
@@ -176,6 +200,8 @@ The condition on the sheet that a body is not a single variable stays. Contracti
 ## 6. Where the sheet says it
 
 `../spec/kernel-summary.md`: F3 in §1; F1, F4 and F5 in §6, "Structures and morphisms"; F2 in the condition on C in §6; F6 after (arrow).
+
+*Proposed for F7,* in place of the sentence for F2: "C may also be a type w → w′ or w ≡ w′, or a type of cells ≡ between such cells, with sources over Γ, where w and w′ are terms of ⋆ (§8), or such terms after a map. A morphism preserves them." The sheet's thread, "Design a universe of ω-categories", has it.
 
 ## 7. What this does not show
 

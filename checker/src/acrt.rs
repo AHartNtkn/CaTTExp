@@ -31,9 +31,10 @@ impl Checker {
         let lty = self.st.subst_ty(ty, &map, &mut memo);
         let names: Vec<String> = g.vs.iter().map(|&v| self.st.vars[v as usize].name.clone()).collect();
         let c = self.st.ctxs.intern(es.clone());
-        self.st.ctx_names.entry(c).or_insert(names);
+        self.st.ctx_names.entry(c).or_insert(names.clone());
         let h = self.mk_head(es, lty, key);
         self.check_head(h).map_err(|e| format!("head {}: {}", key, e))?;
+        self.head_entry_names.insert(h, names);
         self.cone_heads.insert(key.to_string(), h);
         Ok(h)
     }
@@ -56,11 +57,11 @@ impl Checker {
         let gens = self.head_gens_pub(h);
         let hd = self.st.heads.get(h).clone();
         let es = self.st.ctxs.get(hd.ctx).clone();
-        let names = self.st.ctx_names.get(&hd.ctx).cloned().unwrap_or_default();
+        let names = self.head_entry_names.get(&h).cloned().or_else(|| self.st.ctx_names.get(&hd.ctx).cloned()).unwrap_or_default();
         let vids: Vec<VarId> = gens.iter().map(|&g| match self.st.tmd(g) { Tm::Var(v) => *v, _ => unreachable!() }).collect();
         let mut sol: HashMap<VarId, TmId> = HashMap::new();
         for &(nm, t) in known {
-            let i = names.iter().position(|x| x == nm).ok_or(format!("rt_inst: no entry {}", nm))?;
+            let i = names.iter().position(|x| x == nm).ok_or(format!("rt_inst: no entry {} (head {:?}, names {:?})", nm, self.st.head_names.get(&h), names))?;
             sol.insert(vids[i], t);
         }
         loop {
@@ -89,7 +90,7 @@ impl Checker {
     /// head whose context is a prefix of h's), and more entries by name
     fn rt_inst_prefix(&mut self, h: HeadId, pre: &[TmId], more: &[(&str, TmId)]) -> R<TmId> {
         let hd = self.st.heads.get(h).clone();
-        let names = self.st.ctx_names.get(&hd.ctx).cloned().unwrap_or_default();
+        let names = self.head_entry_names.get(&h).cloned().or_else(|| self.st.ctx_names.get(&hd.ctx).cloned()).unwrap_or_default();
         let mut known: Vec<(String, TmId)> = names.iter().take(pre.len()).cloned().zip(pre.iter().copied()).collect();
         for &(n, t) in more { known.push((n.to_string(), t)); }
         let k2: Vec<(&str, TmId)> = known.iter().map(|(n, t)| (n.as_str(), *t)).collect();
@@ -1417,5 +1418,70 @@ impl Checker {
             ck.eqv_of(l, r)
         })?;
         self.rt_inst_prefix(hd, &a, &[])
+    }
+
+    /// GEN: l ≡ r by one coherence over the given atoms. Each atom (in
+    /// dependency order) becomes a fresh variable whose type is the atom's
+    /// type with the earlier atoms abstracted; l and r are abstracted the same
+    /// way, and the head is over every free variable left, the atom variables
+    /// included (an atom that is an ≡ is a hypothesis that may contract a
+    /// variable end). The kernel checks the head; the result is its instance
+    /// at the atoms, checked to have type l ≡ r. Heads are cached by shape.
+    pub(crate) fn rt_gen(&mut self, l: TmId, r: TmId, atoms: &[(&str, TmId)]) -> R<TmId> {
+        let mut seed: HashMap<(TmId, u32), TmId> = HashMap::new();
+        let mut avs: Vec<VarId> = vec![];
+        let mut sub: HashMap<VarId, TmId> = HashMap::new();
+        for &(nm, a) in atoms {
+            let at = self.infer(a).map_err(|e| format!("GEN: atom {}: {}", nm, e))?;
+            let mut memo = seed.clone();
+            let atab = self.st.map_ty(at, 0, &mut |_, _, _| None, &mut memo);
+            let v = self.st.fresh_var(nm, atab, Marks::default());
+            let vt = self.st.var(v);
+            seed.insert((a, 0), vt);
+            avs.push(v);
+            sub.insert(v, a);
+        }
+        let mut memo = seed.clone();
+        let la = self.st.map_tm(l, 0, &mut |_, _, _| None, &mut memo);
+        let ra = self.st.map_tm(r, 0, &mut |_, _, _| None, &mut memo);
+        let t = self.infer(la).map_err(|e| format!("GEN: abstracted lhs: {}", e))?;
+        let ty = self.st.ty(Ty::Eqv(t, la, ra));
+        let mut vs = vec![];
+        self.st.vars_in_ty(ty, &mut vs);
+        vs.extend(avs.iter().copied());
+        let mut all: Vec<VarId> = vec![];
+        let mut stack = vs.clone();
+        while let Some(v) = stack.pop() {
+            if all.contains(&v) { continue; }
+            all.push(v);
+            let vt = self.st.vars[v as usize].ty;
+            let mut ws = vec![];
+            self.st.vars_in_ty(vt, &mut ws);
+            stack.extend(ws);
+        }
+        all.sort();
+        let map: HashMap<VarId, TmId> = all.iter().enumerate().map(|(i, &v)| (v, self.st.lvl(i as u32))).collect();
+        let mut memo = HashMap::new();
+        let mut es = vec![];
+        for &v in &all {
+            let vt = self.st.vars[v as usize].ty;
+            let lt = self.st.subst_ty(vt, &map, &mut memo);
+            es.push(Entry { ty: lt, marks: Marks::default() });
+        }
+        let lty = self.st.subst_ty(ty, &map, &mut memo);
+        let c = self.st.ctxs.intern(es.clone());
+        let key = format!("rt_gen_{}_{}", c, lty);
+        let hd = if let Some(&h) = self.cone_heads.get(&key) { h } else {
+            let h = self.mk_head(es, lty, &key);
+            let names: Vec<String> = all.iter().map(|&v| self.st.vars[v as usize].name.clone()).collect();
+            self.check_head(h).map_err(|e| format!("GEN head over {:?}: {}", names, e))?;
+            self.cone_heads.insert(key.clone(), h);
+            h
+        };
+        let args: Vec<TmId> = all.iter().map(|&v| sub.get(&v).copied().unwrap_or_else(|| self.st.var(v))).collect();
+        let res = self.coh_at(hd, args)?;
+        let (_, l2, r2) = self.eq_ends(res)?;
+        if l2 != l || r2 != r { return Err("GEN: instance has the wrong ends".into()); }
+        Ok(res)
     }
 }

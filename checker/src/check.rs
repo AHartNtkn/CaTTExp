@@ -114,6 +114,8 @@ pub struct Checker {
     /// K6: the definition each node came from, with its explicit arguments,
     /// so that error messages print what the author wrote
     pub fold: HashMap<TmId, (String, Vec<TmId>)>,
+    /// entry names of local heads (per head: two heads may share a context)
+    pub head_entry_names: HashMap<HeadId, Vec<String>>,
     /// explicit (locally maximal) argument positions of each named head
     pub head_explicit: HashMap<HeadId, Vec<u32>>,
     /// print elaborated terms in full (no folding), as before K6
@@ -208,6 +210,7 @@ impl Checker {
             cnt: Counters::default(),
             reports: vec![],
             fold: HashMap::new(),
+            head_entry_names: HashMap::new(),
             head_explicit: HashMap::new(),
             raw_print: false,
             rw_explicit: false,

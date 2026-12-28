@@ -9,16 +9,16 @@
 | t ≡_B u, for any type B | `Ty::Eqv(B, t, u)` | `t == u` |
 | refl_a, a definition | the coherence over the generic cell of a's shape, at x ≡ x (`refl`) | `refl(a)` |
 | \|c\|, a definition | the coherence over (x, y, c : x ≡ y), at x → y (`coh_abs`) | `abs(c)` |
-| contraction (E) | `contract_head` (patterns), `gcoh` (with a list) | — |
+| contraction (E) | `contract_head` (patterns) | — |
 | (coh), the pattern case | a head whose context or type has ≡ is contracted, and SC is asked of the contracted type. For ≡, only its coherence case counts | `coh h (Δ) : A` |
-| (coh′), with (coh-β) | `coh G (Δ) : A via [c₁, …] p(ρ)` registers G[σ] : A[σ] and G_beta over Γ₀ : G[κ] ≡ p(ρ) | as left |
+| (con) at (≡), with (con-β) (2026-12-28, in place of (coh′) and `via`) | `con J (Γ) (y : B) (c : u == y) : C := p` registers J[σ, e] : C[σ, e] and J_beta over Γ : J[Γ, u, refl u] ≡ p | as left |
 | (eqv), two inverses | `eqv(t, s, l, s′, r)` : x ≡ y, `eqvo(…)` : \|eqv(…)\| ≡ t | as left |
 | values in SC | every term of type ≡ and every \|c\| has the value of an identity. A mixed coherence has the value of its contraction (`eqv_value`, and gray's supports) | — |
 
 **Contraction.** For an entry c : u ≡ y or y ≡ u, with y a variable, the step is y := u, c := refl_u.
 - "u does not depend on y" is read transitively over the supports of u and B, and c may not occur in u or B.
 - The contraction is **displayed in the head** (`Head::disp`, spec §4 "Displayed boundaries"): the steps in order, each with its ≡-entry and the end it removes, then the order of the entries left. The kernel verifies the display and chooses nothing. The surface may write it (`contract [c y, …] order [x, …]`). When it is omitted, the elaborator writes it: each ≡-entry in turn, removing the later variable, in the inherited order when that is a context and in dependency order otherwise.
-- What is left keeps the order it inherits. In `via` it may be permuted when that order breaks a dependency. The order used is reported, and it is the context of G_beta, so the term displays it.
+- What is left keeps the order it inherits. (The old `via` form could permute it; (con) contracts only its last pair, so nothing is permuted.)
 - A listed cell that cannot be contracted is an error. In a pattern every ≡-entry is contracted.
 
 **(coh′).** p(ρ) is read over Γ₀, and p must be a pattern: a checked head of variables and coherences only. A[κ] = A₀[ρ] is compared as nodes, so the comparison is syntactic. G and G_beta are primitive heads (`OpqDef` with `prim`): they have no body and are never unfolded.

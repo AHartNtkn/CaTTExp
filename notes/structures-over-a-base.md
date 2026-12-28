@@ -68,7 +68,7 @@ Two points that the notation hides, both found when E was checked in Rocq (`rocq
 (h ◃ d) ▹ p  ≡  h ◃ (d ▹ p)
 ```
 - *For an object B* it is a coherence. No lift cell and no (nat) occur.
-- *For B = ⋆* it says that transport commutes with base change along h. It is **derived**, and not a rule that comes with ▹. Rocq has a proof in the kernel's table, for any cell and any h, without the cell over X (`rocq/Core/TransportBaseChange.v`, [base_change_ok]). By (tr) of the sheet, §11, d ▹ El is α after the map (e, w) ↦ (e, the arrow of X at w) into the comma object T E. For h ◃ d the map is the same one after h, up to the uniqueness of lifts into T E, which is (unit) for a last structure. The proof uses no property of d and no descent, so there is no circle. The same cell is used for every entry over ⋆ whose ends contain a whiskered cell: it is part of "what u lies over, computed from u", and has to be written once. *(Found by "Encode the universe rules in Rocq", 2026-12-28. An earlier version of this section said that coherences are enough at every base.)*
+- *For B = ⋆* it says that transport commutes with base change along h. It is **derived**, and not a rule that comes with ▹. Rocq has a proof in the kernel's table, for any cell and any h (`rocq/Core/TransportBaseChange.v`, [base_change_ok]), also for the cells over X (`rocq/Core/TransportOverBase.v`). With it the signature with d, o_d, e and o_e is well typed there (`rocq/Design/OverSortPair.v`). By (tr) of the sheet, §11, d ▹ El is α after the map (e, w) ↦ (e, the arrow of X at w) into the comma object T E. For h ◃ d the map is the same one after h, up to the uniqueness of lifts into T E, which is (unit) for a last structure. The proof uses no property of d and no descent, so there is no circle. The same cell is used for every entry over ⋆ whose ends contain a whiskered cell: it is part of "what u lies over, computed from u", and has to be written once. *(Found by "Encode the universe rules in Rocq", 2026-12-28. An earlier version of this section said that coherences are enough at every base.)*
 
 > **Claim.** The data (d, o_d, e, o_e) are a property. They exist iff the comparison c : [⟦D¹⟧, X] → H, which sends r to (its ends, r ▹ p), is invertible. So they are equivalent to the data (d, d′, c ∘ d ≡ 1, d′ ∘ c ≡ 1) that the sheet had.
 
@@ -168,6 +168,8 @@ At ≡ the same, with (universal) at ≡ (`universality-from-last-structures.md`
 *Is descent used in forming Δ′?* No. Its values are leaves, so no core occurs, and nothing about Core(Z) being a groupoid is needed. (form), the generators, (lift) at objects, pullback and transport do not use descent. In the model, that Δ′ has a first structure is as strong as descent, so the strength has moved and is not gone. The two cases ≡ and → are still independent of each other: they are now two kinds of signatures over ⋆.
 
 *Both sides.* This gives descent for families at ◁, with cells after the source. For ▷ the base ⋆ has to be read with families at ▷ and cells before the source. So the text on bases has to say that ⋆ may be read at either side.
+
+*In Rocq.* `rocq/Design/OverSortDescent.v` has two cases, the cylinder A ⊗ I with any map F₀ → F₁ and its form at ≡ with an equivalence: Δ′ is accepted, and steps 2 and 3 are typed there. Its header lists what is not written out.
 
 *What goes.* The sentence of (lift) on ⋆, and one of the two sentences that assumption 4 has on ⋆.
 

@@ -24,7 +24,6 @@ type R<T> = Result<T, String>;
 /// the pieces of Λ on cells into a cone, for its β
 struct LamcParts {
     phi: TmId,
-    w: TmId,
     c: Vec<TmId>,
     c2: Vec<TmId>,
     ci: TmId,
@@ -592,7 +591,7 @@ impl Checker {
         let ci = self.mcomp_canon([vec![sig], iws.clone(), vec![ii]].concat())?;
         self.infer(ci)?;
         let phi = self.mv(ci, kap[0], kap[1])?;
-        Ok(LamcParts { phi, w, c: c.to_vec(), c2: c2.to_vec(), ci, kap, us, steps, es, icar, tcar, um, ii, iws, ws: ws.clone(), l2, lt, p, bi })
+        Ok(LamcParts { phi, c: c.to_vec(), c2: c2.to_vec(), ci, kap, us, steps, es, icar, tcar, um, ii, iws, ws: ws.clone(), l2, lt, p, bi })
     }
 
     /// σ[i] of `cone_lamc`: the legs m⃗ it was built from

@@ -389,7 +389,7 @@ impl Checker {
         // chain u → … → v, re-bracketing between the steps
         let mut cur = u;
         let mut acc: Option<TmId> = None;
-        let mut push = |me: &mut Checker, c: TmId, acc: &mut Option<TmId>| -> R<()> {
+        let push = |me: &mut Checker, c: TmId, acc: &mut Option<TmId>| -> R<()> {
             *acc = Some(match *acc {
                 None => c,
                 Some(a) => me.comp(a, c)?,

@@ -118,7 +118,9 @@ impl Checker {
         let reps: HashMap<TmId, TmId> = rep.keys().map(|&k| (k, find(&rep, k))).collect();
         let mut has_cells: std::collections::HashSet<TmId> = std::collections::HashSet::new();
         let mut vgap: HashMap<TmId, u32> = HashMap::new();
-        for (c, nd) in &cell_node {
+        let mut by_entry: Vec<_> = cell_node.iter().collect();
+        by_entry.sort(); // so that a refusal names the same vertex in every run
+        for (c, nd) in by_entry {
             has_cells.insert(reps[nd]);
             let g = cell_gap[c];
             if let Some(g0) = vgap.insert(reps[nd], g) {
@@ -162,7 +164,7 @@ impl Checker {
         // the input word: objects and the shapes of the vertices with cells,
         // left to right; a vertex's shape stands after the subwords of its
         // first g_v inputs
-        enum W { Obj(TmId), Shape(TmId) }
+        enum W { Obj, Shape(TmId) }
         fn word(v: TmId, vins: &HashMap<TmId, Vec<TmId>>, produced: &HashMap<TmId, TmId>, vgap: &HashMap<TmId, u32>, out: &mut Vec<W>) {
             let g = vgap.get(&v).map(|g| *g as usize);
             for (k, &x) in vins[&v].iter().enumerate() {
@@ -171,7 +173,7 @@ impl Checker {
                 }
                 match produced.get(&x) {
                     Some(&c) => word(c, vins, produced, vgap, out),
-                    None => out.push(W::Obj(x)),
+                    None => out.push(W::Obj),
                 }
             }
             if g == Some(vins[&v].len()) {

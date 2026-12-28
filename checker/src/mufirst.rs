@@ -23,13 +23,6 @@ use crate::check::{Checker, R};
 use crate::syntax::*;
 use std::collections::HashMap;
 
-/// A `Mu{…}` in the sheet's class elaborates as a first structure (slice 5,
-/// the default); `KMU_LEGACY` turns the old former back on, for comparison
-pub fn mu_sheet() -> bool {
-    static ON: std::sync::OnceLock<bool> = std::sync::OnceLock::new();
-    *ON.get_or_init(|| std::env::var("KMU_LEGACY").is_err())
-}
-
 impl Checker {
     /// generic variables for the entries of a first signature (X first)
     pub(crate) fn mf_gens(&mut self, b: BrepId) -> R<Vec<VarId>> {

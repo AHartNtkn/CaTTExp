@@ -6,7 +6,12 @@
    identity or the value of its factors, which are at home too ([join_has], [unit_has],
    [bar_has]). A word is a variable or a term of the coherence rule, and so are its factors
    ([wordy]), so each has one home. Hence the laws of [word_eq] keep the value
-   ([law_value], [word_eq_value]). *)
+   ([law_value], [word_eq_value]).
+
+   This holds in every gap. The generic type of a cell in a middle gap keeps the list
+   former, so its poles are not those of a disk, but their dimensions never descend
+   ([sphere_rises]), so the value of refl and of |·| over them reads only the top
+   argument ([refl_has], [bar_has]). *)
 From Stdlib Require Import Arith.PeanoNat Bool.Bool Lists.List Lia.
 From CaTTExp Require Import Core.Syntax Core.Typing Core.Cells Core.Dag Core.Contract Core.ContractDeep Core.ContractOrder Core.PairContexts Core.Words Core.SortedWords Core.SortedComposites Core.SortedTyped.
 From CaTTExp Require Surface.Words.
@@ -39,22 +44,6 @@ Lemma flat_globe m name n : flat_ty (lift_ty (W.globe name n)) = flat_ty (globe 
 Proof. induction n as [|n IH]; [reflexivity|]. cbn [globe W.globe lift_ty lift_tm flat_ty]. unfold cell_ty. destruct (m <=? S n); cbn [flat_ty]; now rewrite IH. Qed.
 Lemma flat_disk m n : flat_ctx (lift_ctx (W.disk n)) = flat_ctx (disk (K := K) m n).
 Proof. induction n as [|n IH]; [reflexivity|]. cbn [disk W.disk lift_ctx flat_ctx]. now rewrite IH, !(flat_globe m). Qed.
-(* A cell of low gaps: in a middle gap the generic type keeps the list of inputs
-   (Cells.v, sphere_at), and its poles are not those of a disk *)
-Lemma flat_generic m (B : Ty K) : low_gaps B = true -> flat_ctx (extend (poles B) (Cells.generic B)) = flat_ctx (disk m (dim B)) /\ flat_ty (Cells.generic B) = flat_ty (globe m id (dim B)) /\ len (poles B) = 2 * dim B.
-Proof.
-  unfold poles, Cells.generic. induction B as [|B IH t u g|B IH t u]; intros lw; [now cbn|..].
-  - cbn [low_gaps] in lw. apply andb_true_iff in lw as [lg lw]. rewrite sphere_step by (intros [h _]; discriminate). specialize (IH lw).
-    replace (match g with S (S _) => true | _ => false end) with false by (destruct g as [|[|g]]; [reflexivity|reflexivity|discriminate]).
-    destruct (Cells.sphere B) as [[P G] s]; cbn [fst snd dim] in *; destruct IH as (e & g' & l).
-    split; [|split; [|cbn; lia]]; cbn [disk globe flat_ctx flat_ty]; unfold cell_ty.
-    + cbn [flat_ctx] in e; rewrite <- e, g'; f_equal; destruct (m <=? S (dim B)); cbn [flat_ty]; do 2 f_equal; lia.
-    + destruct (m <=? S (dim B)); cbn [flat_ty]; rewrite g'; do 2 f_equal; lia.
-  - cbn [low_gaps] in lw. specialize (IH lw). cbn [Cells.sphere_at]. destruct (Cells.sphere B) as [[P G] s]; cbn [fst snd dim] in *; destruct IH as (e & g & l).
-    split; [|split; [|cbn; lia]]; cbn [disk globe flat_ctx flat_ty]; unfold cell_ty.
-    + cbn [flat_ctx] in e; rewrite <- e, g; f_equal; destruct (m <=? S (dim B)); cbn [flat_ty]; do 2 f_equal; lia.
-    + destruct (m <=? S (dim B)); cbn [flat_ty]; rewrite g; do 2 f_equal; lia.
-Qed.
 (* A context of the shape of a disk *)
 Definition is_disk D n : Prop := flat_ctx D = flat_ctx (disk 1 n).
 Lemma is_disk_fits D n r : is_disk D n -> fits D r -> exists x, hd_error r = Some x /\ vdim x = n /\ named r id x /\ good x.
@@ -67,6 +56,79 @@ Proof. intros e. rewrite <- flat_dims, e, flat_dims. apply tree_disk. Qed.
 Lemma is_disk_shape D n : is_disk D n -> shape (dims D) = None.
 Proof. intros e. rewrite <- flat_dims, e, flat_dims. apply shape_disk. Qed.
 End Flat.
+
+(* ** Dimensions that never descend: a disk, and the sphere of a cell in any gap *)
+Fixpoint rises (a : nat) (l : list nat) : bool := match l with [] => true | k :: l => (a <=? k) && rises k l end.
+Lemma rises_descent i a l : rises a l = true -> descent i a l = None.
+Proof.
+  revert i a. induction l as [|k l IH]; intros i a; cbn [descent descents rises]; [reflexivity|]. intros h. apply andb_true_iff in h as [le h]. apply Nat.leb_le in le.
+  destruct (Nat.ltb_spec k a); [lia|]. now apply IH.
+Qed.
+Lemma rises_descents i a l : rises a l = true -> descents i a l = [].
+Proof.
+  revert i a. induction l as [|k l IH]; intros i a; cbn [descent descents rises]; [reflexivity|]. intros h. apply andb_true_iff in h as [le h]. apply Nat.leb_le in le.
+  destruct (Nat.ltb_spec k a); [lia|]. now apply IH.
+Qed.
+Lemma rises_snoc a l x : rises a l = true -> a <= x -> forallb (fun k => k <=? x) l = true -> rises a (l ++ [x]) = true.
+Proof.
+  revert a. induction l as [|k l IH]; intros a; cbn; intros h ax all.
+  - rewrite andb_true_r. now apply Nat.leb_le.
+  - apply andb_true_iff in h as [le h]. apply andb_true_iff in all as [kx all]. rewrite le. apply IH; auto. now apply Nat.leb_le.
+Qed.
+Lemma rising_shape l : rises 0 l = true -> shape l = None /\ tree_of l = Leaf (length l - 1).
+Proof.
+  destruct l as [|a l]; [now split|]. cbn [rises]. intros h. apply andb_true_iff in h as [_ h]. unfold shape, tree_of.
+  rewrite (rises_descent 0 a l h), (rises_descents 0 a l h). cbn. split; [reflexivity|]. f_equal. lia.
+Qed.
+
+Lemma forallb_le d d' l : d <= d' -> forallb (fun k => k <=? d) l = true -> forallb (fun k => k <=? d') l = true.
+Proof. intros le. rewrite !forallb_forall. intros h k hk. specialize (h k hk). apply Nat.leb_le in h. apply Nat.leb_le. lia. Qed.
+
+Section Spheres.
+Context {K : Type}.
+Lemma dims_stars n (G : Ctx K) : dims (fold_left extend (repeat star n) G) = dims G ++ repeat 0 n.
+Proof.
+  revert G. induction n as [|n IH]; intros G; cbn [repeat fold_left]; [now rewrite app_nil_r|]. rewrite IH. cbn [dims]. now rewrite <- app_assoc.
+Qed.
+Lemma ty_in_mono :
+  (forall (A : Ty K) n n', n <= n' -> ty_in n A = true -> ty_in n' A = true) /\
+  (forall (t : Tm K) n n', n <= n' -> tm_in n t = true -> tm_in n' t = true) /\
+  (forall (s : Sub K) n n', n <= n' -> sub_in n s = true -> sub_in n' s = true).
+Proof.
+  apply syntax_ind; intros; cbn [ty_in tm_in sub_in] in *; rewrite ?andb_true_iff in *; try easy.
+  - destruct H3 as [a [b c]]. split; [eauto|split; eauto].
+  - destruct H3 as [a [b c]]. split; [eauto|split; eauto].
+  - apply Nat.ltb_lt in H0. apply Nat.ltb_lt. lia.
+  - eauto.
+  - eauto.
+  - destruct H2 as [a b]. split; eauto.
+Qed.
+(* The sphere of a type, read in a middle gap or not: its dimensions never descend, and the
+   generic type has the dimension of the type and only the variables of the poles *)
+Lemma sphere_rises mid (A : Ty K) : let '(P, G, s) := sphere_at mid A in
+  dim G = dim A /\ ty_in (len P) G = true /\ rises 0 (dims P) = true /\ forallb (fun k => k <=? dim A) (dims P) = true.
+Proof.
+  revert mid. induction A as [|B IH t u g|B IH t u]; intros mid; [cbn; auto|..].
+  - assert (step : forall mid', (let '(P, G, s) := sphere_at mid' B in
+        dim G = dim B /\ ty_in (len P) G = true /\ rises 0 (dims P) = true /\ forallb (fun k => k <=? dim B) (dims P) = true) ->
+      let '(P, G, s) := (let '(P, G, s) := sphere_at mid' B in (extend (extend P G) G, arrg G (var (len P)) (var (S (len P))) g, sub_extend (sub_extend s t) u)) in
+      dim G = dim (arrg B t u g) /\ ty_in (len P) G = true /\ rises 0 (dims P) = true /\ forallb (fun k => k <=? dim (arrg B t u g)) (dims P) = true).
+    { intros mid' h. destruct (sphere_at mid' B) as [[P G] s]. destruct h as (d & i & r & b). cbn [dim len dims ty_in tm_in]. rewrite d. split; [reflexivity|]. split.
+      - rewrite (proj1 ty_in_mono G (len P) (S (S (len P))) ltac:(lia) i). cbn [andb]. rewrite !(proj2 (Nat.ltb_lt _ _)) by lia. reflexivity.
+      - assert (b' : forallb (fun k => k <=? dim B) (dims P ++ [dim B]) = true) by (rewrite forallb_app, b; cbn; now rewrite Nat.leb_refl).
+        split; [apply rises_snoc; [apply rises_snoc; auto; lia|lia|exact b']|].
+        apply (forallb_le (dim B)); [lia|]. rewrite !forallb_app, b. cbn. now rewrite Nat.leb_refl. }
+    cbn [sphere_at]. destruct mid; [destruct B as [|B' t' u' g'|B' t' u']; [destruct t as [i|D A0 s0|k ix l]|..]|]; try apply step; try apply IH.
+    cbn [dim len ty_in tm_in sub_in]. split; [reflexivity|]. rewrite len_fold_stars, ids_in by lia. split; [now rewrite (proj2 (Nat.ltb_lt _ _)) by lia|].
+    rewrite dims_stars. cbn [dims app]. split; [induction (S (sub_len l)) as [|n IHn]; cbn; auto|]. induction (S (sub_len l)) as [|n IHn]; cbn; auto.
+  - cbn [sphere_at]. specialize (IH mid). destruct (sphere_at mid B) as [[P G] s]. destruct IH as (d & i & r & b). cbn [dim len dims ty_in tm_in]. rewrite d. split; [reflexivity|]. split.
+    + rewrite (proj1 ty_in_mono G (len P) (S (S (len P))) ltac:(lia) i). cbn [andb]. rewrite !(proj2 (Nat.ltb_lt _ _)) by lia. reflexivity.
+    + assert (b' : forallb (fun k => k <=? dim B) (dims P ++ [dim B]) = true) by (rewrite forallb_app, b; cbn; now rewrite Nat.leb_refl).
+      split; [apply rises_snoc; [apply rises_snoc; auto; lia|lia|exact b']|].
+      apply (forallb_le (dim B)); [lia|]. rewrite !forallb_app, b. cbn. now rewrite Nat.leb_refl.
+Qed.
+End Spheres.
+
 
 (* ** Terms whose top arguments are again variables or terms of the coherence rule *)
 Section Words.
@@ -149,50 +211,107 @@ Proof.
 Qed.
 Lemma one_sub (c : cell) : of_list (tower c) sub_empty = sub_extend (of_list (boundary (fst c)) sub_empty) (snd c).
 Proof. unfold tower. now rewrite of_list_app. Qed.
-Lemma unit_home u (c : cell) r z : (u = false -> low_gaps (fst c) = true) -> goods r -> tm_home (snd (unit_ rule u c)) r (fst z) -> snd z = tm_value (snd (unit_ rule u c)) r (fst z) -> exists x, has r c x /\ z = unit x.
+(* ** Identities. In any gap: the poles of a cell in a middle gap are not those of a disk,
+   but the value of refl reads only the top argument (refl_has). *)
+Lemma sphere_of (B : Ty K) : dim (Cells.generic B) = dim B /\ ty_in (len (poles B)) (Cells.generic B) = true /\ rises 0 (dims (poles B)) = true /\ forallb (fun k => k <=? dim B) (dims (poles B)) = true.
+Proof. unfold poles, Cells.generic. pose proof (sphere_rises false B) as h. destruct (sphere_at false B) as [[P G] s]. exact h. Qed.
+Lemma coherence_rises f D A s t : shape (dims D) = None -> wordy (coherence rule f D A (sub_extend s t)) <-> wordy t.
+Proof. intros sh. unfold coherence. destruct (option_map _ _) as [[[G0 k] l]|]; cbn; [rewrite plain_is|]; unfold two; [rewrite sh|cbn [shape]]; cbn [sub_wordy hd]; tauto. Qed.
+Lemma refl_wordy (c : cell) : wordy (snd (refl_cell rule c)) <-> wordy (snd c).
 Proof.
-  intros lc g home val. destruct u; cbn [unit_] in *.
-  - unfold one in home, val. cbv zeta in home, val. cbn [snd] in home, val. rewrite one_sub in home, val.
+  unfold refl_cell, refl_. cbn [snd refl_at]. apply coherence_rises. destruct (sphere_of (fst c)) as (dG & _ & r & b). cbn [dims]. apply rising_shape. apply rises_snoc; [exact r|lia|now rewrite dG].
+Qed.
+Lemma refl_has (c : cell) r z : goods r -> tm_home (snd (refl_cell rule c)) r (fst z) -> snd z = tm_value (snd (refl_cell rule c)) r (fst z) -> exists x, has r c x /\ z = unit x.
+Proof.
+  intros g home val. unfold refl_cell, refl_ in home, val. cbn [snd refl_at] in home, val.
+  destruct (sphere_of (fst c)) as (dG & iG & _ & _). set (P := poles (fst c)) in *. set (G := Cells.generic (fst c)) in *.
+  pose proof (coherence_head _ _ _ _ _ _ home) as h.
+  apply (home_head rule_name _ _ _ _ _ _ _ h) in home. rewrite (value_head rule_name _ _ _ _ _ _ _ h) in val. clear h.
+  destruct home as (_ & _ & _ & a & e). pose proof (args_fits rule_name _ _ r g a) as f.
+  set (E := bind P (sub_value (Cells.boundary (fst c)) r)) in *. set (x := (ty_value G E, tm_value (snd c) r (ty_value G E))) in *.
+  assert (bE : bind (extend P G) (sub_value (sub_extend (Cells.boundary (fst c)) (snd c)) r) = x :: E) by reflexivity.
+  rewrite bE in f, e, val. destruct a as [_ hc].
+  destruct f as (fE & _ & gx). pose proof (fits_len rule_name _ _ fE) as lenE.
+  assert (weak : ty_value G (x :: E) = ty_value G E) by (apply (proj1 (value_weaken rule_name x E)); now rewrite lenE).
+  assert (vA : ty_value (eqv G (var (len P)) (var (len P))) (x :: E) = fst x ++ [(snd x, snd x)]).
+  { rewrite value_eqv, weak. destruct (var_value rule_name (len P) (x :: E) x (ty_value G E)) as [-> _]; [cbn [entry]; now rewrite lenE, Nat.eqb_refl|reflexivity|reflexivity]. }
+  exists x. split.
+  - split; [exact hc|]. split; [reflexivity|]. split; [|exact gx]. unfold Values.cdim, Words.cdim, x. cbn [fst]. now rewrite value_dim, dG.
+  - destruct z as [p v]. cbn [fst snd] in *. rewrite vA in e. subst p. rewrite val. unfold head_value. rewrite vA, fit_pair. unfold coherence_value.
+    rewrite value_eqv, agree_snoc, (proj2 (same_value_iff _ _) eq_refl). unfold fill. now rewrite ends_snoc, (proj2 (same_value_iff _ _) eq_refl).
+Qed.
+Lemma unit_home u (c : cell) r z : goods r -> tm_home (snd (unit_ rule u c)) r (fst z) -> snd z = tm_value (snd (unit_ rule u c)) r (fst z) -> exists x, has r c x /\ z = unit x.
+Proof.
+  intros g home val. destruct u; cbn [unit_] in *; [|exact (refl_has c r z g home val)].
+  unfold one in home, val. cbv zeta in home, val. cbn [snd] in home, val. rewrite one_sub in home, val.
     apply (identity_has (coh (lift_ctx (W.disk (cdim c))) (lift_ty (W.unit_type (cdim c))) (sub_extend (of_list (boundary (fst c)) sub_empty) (snd c))) (lift_ctx (W.disk (cdim c))) (lift_ty (W.globe id (cdim c))) (cdim c) (lift_ty (W.unit_type (cdim c))) (of_list (boundary (fst c)) sub_empty)); auto.
-    + apply flat_disk.
-    + apply flat_globe.
-  - unfold refl_cell, refl_ in home, val. cbn [snd refl_at] in home, val. destruct (flat_generic 1 (fst c) (lc eq_refl)) as (fD & fG & l). rewrite l in home, val.
-    eapply identity_has; [exact fD|exact fG|right; reflexivity|apply (coherence_head _ _ _ _ _ _ home)|reflexivity|exact g|exact home|exact val].
+  + apply flat_disk.
+  + apply flat_globe.
 Qed.
-Lemma unit_has u (c : cell) r z : (u = false -> low_gaps (fst c) = true) -> goods r -> has r (unit_ rule u c) z -> exists x, has r c x /\ z = unit x.
-Proof. intros lc g (home & val & _). now apply (unit_home u c r z lc g). Qed.
-Lemma unit_wordy u (c : cell) : (u = false -> low_gaps (fst c) = true) -> wordy (snd (unit_ rule u c)) <-> wordy (snd c).
+Lemma unit_has u (c : cell) r z : goods r -> has r (unit_ rule u c) z -> exists x, has r c x /\ z = unit x.
+Proof. intros g (home & val & _). now apply (unit_home u c r z g). Qed.
+Lemma unit_wordy u (c : cell) : wordy (snd (unit_ rule u c)) <-> wordy (snd c).
 Proof.
-  intros lc. destruct u; cbn [unit_].
-  - unfold one. cbv zeta. cbn [snd wordy]. rewrite one_sub. unfold two. rewrite (is_disk_shape _ (cdim c)) by apply flat_disk. cbn. tauto.
-  - unfold refl_cell, refl_. cbn [snd refl_at]. apply (coherence_last _ _ _ _ _ (dim (fst c))). apply (flat_generic 1 (fst c) (lc eq_refl)).
+  destruct u; cbn [unit_]; [|apply refl_wordy].
+  unfold one. cbv zeta. cbn [snd wordy]. rewrite one_sub. unfold two. rewrite (is_disk_shape _ (cdim c)) by apply flat_disk. cbn. tauto.
 Qed.
-(* ** |·| *)
-Lemma bar_disk (B : Ty K) : low_gaps B = true -> is_disk (extend (extend (extend (poles B) (Cells.generic B)) (Cells.generic B)) (eqv (Cells.generic B) (var (len (poles B))) (var (S (len (poles B)))))) (S (dim B)).
+(* ** |·|, in any gap *)
+Lemma dims_len (D : Ctx K) : length (dims D) = len D.
+Proof. induction D as [|D IH A]; cbn [dims len]; [reflexivity|]. rewrite length_app, IH. cbn. lia. Qed.
+Lemma bar_rises (B : Ty K) : rises 0 (dims (extend (extend (extend (poles B) (Cells.generic B)) (Cells.generic B)) (eqv (Cells.generic B) (var (len (poles B))) (var (S (len (poles B))))))) = true.
 Proof.
-  intros lB. destruct (flat_generic 1 B lB) as (fD & fG & l). unfold is_disk. cbn [flat_ctx disk globe flat_ty] in *. rewrite fD, l. f_equal; [now rewrite fG|]. unfold cell_ty. destruct (1 <=? S (dim B)); cbn [flat_ty]; rewrite fG; do 2 f_equal; lia.
+  destruct (sphere_of B) as (dG & _ & r & b). cbn [dims dim]. rewrite dG.
+  assert (b1 : forallb (fun k => k <=? dim B) (dims (poles B) ++ [dim B]) = true) by (rewrite forallb_app, b; cbn; now rewrite Nat.leb_refl).
+  apply rises_snoc; [apply rises_snoc; [apply rises_snoc; [exact r|lia|exact b]|lia|exact b1]|lia|].
+  apply (forallb_le (dim B)); [lia|]. rewrite forallb_app, b1. cbn. now rewrite Nat.leb_refl.
 Qed.
-Lemma bar_has (c : cell) r z : low_gaps (fst c) = true -> goods r -> has r (bar rule c) z -> has r c z.
+Lemma bar_wordy (c : cell) : wordy (snd (bar rule c)) <-> wordy (snd c).
 Proof.
-  intros lc g. destruct c as [[|B a b|B a b] x]; try (intros h; exact h). intros (home & val & dz & gz). cbn [fst low_gaps] in lc. unfold bar in home, val. cbn [fst snd] in home, val. unfold arrow_of, coh_ in home, val. cbv zeta in home, val.
-  pose proof (coherence_head _ _ _ _ _ _ home) as h. apply (home_head rule_name _ _ _ _ _ _ _ h) in home. rewrite (value_head rule_name _ _ _ _ _ _ _ h) in val. clear h. pose proof (bar_disk B lc) as isD. destruct (flat_generic 1 B lc) as (_ & fG & l).
-  set (D := extend _ (eqv _ _ _)) in *. set (n := dim B) in *. set (A := arr _ _ _) in *. set (s := sub_extend _ x) in *. destruct home as (_ & _ & _ & ah & e).
-  pose proof (args_fits rule_name _ _ r g ah) as f. destruct (is_disk_fits rule_name D (S n) _ isD f) as (w & hw & dw & nw & gw). set (E := bind D (sub_value s r)) in *.
-  assert (vA : forall q y, named q id y -> vdim y = S n -> ty_value A q = fst y /\ exists v v', fst y = firstn n (fst y) ++ [(v, v')] /\ v = at_ y false n /\ v' = at_ y true n).
-  { intros q y ny dy. destruct (globe_value rule_name 1 id q y (S n) ny ltac:(lia)) as [v _]. split.
-    - rewrite <- flat_value in v |- *. unfold A. cbn [flat_ty]. rewrite fG, l. transitivity (firstn (S n) (fst y)); [|rewrite <- dy; apply firstn_cdim]. rewrite <- v. cbn [globe flat_ty]. unfold cell_ty. destruct (1 <=? S n); cbn [flat_ty]; f_equal; do 2 f_equal; lia.
-    - eexists _, _. split; [|split; reflexivity]. rewrite <- firstn_at by lia. rewrite <- dy. symmetry. apply firstn_cdim. }
-  destruct (vA E w nw dw) as [vw _]. rewrite vw in e.
-  assert (z = w) as ->.
-  { destruct z as [p v], w as [q v']. cbn [fst snd] in *. subst p v. f_equal. unfold head_value. rewrite vw, fit_pair. unfold coherence_value.
-    destruct (is_disk_fits rule_name D (S n) _ isD (generic_fits rule_name D)) as (y & _ & dy & ny & _). destruct (vA _ y ny dy) as [-> (v0 & v1 & -> & e0 & e1)]. rewrite agree_snoc.
-    pose proof (proj1 ny false n ltac:(lia)) as i0. pose proof (proj1 ny true n ltac:(lia)) as i1. apply generic_entry in i0, i1. cbn [Values.face snd] in i0, i1. subst v0 v1. rewrite i0, i1.
-    rewrite leaf_differ by lia. unfold composite. rewrite (is_disk_tree D (S n) isD). cbn [eval]. pose proof (proj2 nw) as top. cbn beta in top. rewrite dw in top. rewrite top. apply fit_pair. }
-  apply (argument_has D s r (2 * S n)); auto; [rewrite <- dw; apply nw|].
-  pose proof (args_len _ _ _ _ ah) as [size _]. rewrite sub_value_len in size. subst s D. cbn [sub_len sub_lookup len] in *. now rewrite (proj2 (Nat.eqb_eq _ _)) by lia.
+  destruct c as [[|B a b|B a b] x]; try reflexivity. unfold bar. cbn [fst snd]. unfold arrow_of, coh_. cbv zeta. apply coherence_rises.
+  apply rising_shape, bar_rises.
 Qed.
-Lemma bar_wordy (c : cell) : low_gaps (fst c) = true -> wordy (snd (bar rule c)) <-> wordy (snd c).
-Proof. intros lc. destruct c as [[|B a b|B a b] x]; try reflexivity. unfold bar. cbn [fst snd]. unfold arrow_of, coh_. cbv zeta. apply (coherence_last _ _ _ _ _ (S (dim B))), bar_disk, lc. Qed.
+Lemma bar_has (c : cell) r z : goods r -> has r (bar rule c) z -> has r c z.
+Proof.
+  intros g. destruct c as [[|B a b|B a b] x]; try (intros h; exact h). intros (home & val & dz & gz). unfold bar in home, val. cbn [fst snd] in home, val. unfold arrow_of, coh_ in home, val. cbv zeta in home, val.
+  pose proof (bar_rises B) as rD. destruct (sphere_of B) as (dG & iG & _ & _). set (P := poles B) in *. set (G := Cells.generic B) in *. set (n := len P) in *.
+  pose proof (coherence_head _ _ _ _ _ _ home) as h.
+  apply (home_head rule_name _ _ _ _ _ _ _ h) in home. rewrite (value_head rule_name _ _ _ _ _ _ _ h) in val. clear h.
+  destruct home as (_ & _ & _ & ah & e). pose proof (args_fits rule_name _ _ r g ah) as f.
+  set (E := bind P (sub_value (Cells.boundary B) r)) in *.
+  set (y0 := (ty_value G E, tm_value a r (ty_value G E))) in *.
+  set (y1 := (ty_value G (y0 :: E), tm_value b r (ty_value G (y0 :: E)))) in *.
+  set (w := (ty_value (eqv G (var n) (var (S n))) (y1 :: y0 :: E), tm_value x r (ty_value (eqv G (var n) (var (S n))) (y1 :: y0 :: E)))) in *.
+  set (D := extend (extend (extend P G) G) (eqv G (var n) (var (S n)))) in *.
+  assert (bE : bind D (sub_value (sub_extend (sub_extend (sub_extend (Cells.boundary B) a) b) x) r) = w :: y1 :: y0 :: E) by reflexivity.
+  rewrite bE in f, e, val. destruct ah as [_ hx].
+  destruct f as (f1 & _ & gw). destruct f1 as (f2 & _ & _). destruct f2 as (fE & _ & _). pose proof (fits_len rule_name _ _ fE) as lenE.
+  assert (wk : forall q R, n <= length R -> ty_value G (q :: R) = ty_value G R).
+  { intros q R le. apply (proj1 (value_weaken rule_name q R)). apply (proj1 ty_in_mono G n); [exact le|exact iG]. }
+  assert (inA : ty_in (length (y1 :: y0 :: E)) (arr G (var n) (var (S n))) = true).
+  { assert (l2 : length (y1 :: y0 :: E) = S (S n)) by (cbn [length]; f_equal; f_equal; exact lenE). rewrite l2. cbn [ty_in tm_in].
+    rewrite (proj1 ty_in_mono G n (S (S n)) ltac:(lia) iG). cbn [andb]. rewrite !(proj2 (Nat.ltb_lt _ _)) by lia. reflexivity. }
+  assert (vA : ty_value (arr G (var n) (var (S n))) (w :: y1 :: y0 :: E) = fst w) by (etransitivity; [apply (proj1 (proj1 (value_weaken rule_name w _) _ inA))|reflexivity]).
+  destruct z as [p v]. cbn [fst snd] in *. rewrite vA in e. subst p.
+  assert (v = snd w) as ->.
+  { rewrite val. unfold head_value. rewrite vA, fit_pair. unfold coherence_value.
+    set (g0 := generic_env P). pose proof (fits_len rule_name _ _ (generic_fits rule_name P)) as lg. fold g0 in lg.
+    set (c0 := (ty_value G g0, leaf (generic (length g0) (length (ty_value G g0))))).
+    set (c1 := (ty_value G (c0 :: g0), leaf (generic (length (c0 :: g0)) (length (ty_value G (c0 :: g0)))))).
+    set (c2 := (ty_value (eqv G (var n) (var (S n))) (c1 :: c0 :: g0), leaf (generic (length (c1 :: c0 :: g0)) (length (ty_value (eqv G (var n) (var (S n))) (c1 :: c0 :: g0)))))).
+    assert (gE : generic_env D = c2 :: c1 :: c0 :: g0) by reflexivity. rewrite gE.
+    assert (pG : ty_value G (c2 :: c1 :: c0 :: g0) = ty_value G g0) by (rewrite !wk by (cbn [length]; lia); reflexivity).
+    rewrite value_arr, pG.
+    destruct (var_value rule_name n (c2 :: c1 :: c0 :: g0) c0 (ty_value G g0)) as [-> _].
+    { cbn [entry length]. repeat (match goal with |- context [Nat.eqb ?a ?b] => destruct (Nat.eqb_spec a b) end); try (exfalso; lia). reflexivity. }
+    { reflexivity. }
+    destruct (var_value rule_name (S n) (c2 :: c1 :: c0 :: g0) c1 (ty_value G g0)) as [-> _].
+    { cbn [entry length]. repeat (match goal with |- context [Nat.eqb ?a ?b] => destruct (Nat.eqb_spec a b) end); try (exfalso; lia). reflexivity. }
+    { cbn [fst]. apply wk. lia. }
+    rewrite agree_snoc. cbn [snd c0 c1]. rewrite leaf_differ by (cbn [length]; apply Nat.neq_succ_diag_r).
+    unfold composite. rewrite (proj2 (rising_shape _ rD)), dims_len. cbn [eval len D]. cbn [entry length].
+    replace (S (S (S n)) - 1) with (S (S n)) by lia. rewrite lenE, Nat.eqb_refl. apply fit_same. }
+  split; [exact hx|]. split; [reflexivity|]. split; [exact dz|exact gz].
+Qed.
 End Words.
 
 (* ** Composites *)
@@ -290,28 +409,27 @@ Lemma joins_wordy k (c d : cell) : SortedWords.composable k c d -> wordy (snd (S
 Proof. intros (lt & lt' & _). destruct (join_is k c d) as (m & pos & e). rewrite e. now apply join_wordy. Qed.
 Lemma on_values k (c d : cell) r x y : has r c x -> has r d y -> SortedWords.composable k c d -> Values.composable k x y.
 Proof. intros (_ & _ & dx & _) (_ & _ & dy & _) (a & b & e). unfold Values.composable. now rewrite dx, dy. Qed.
-Lemma word_wordy G (c : cell) : low_ctx G = true -> word rule G c -> wordy (snd c).
+Lemma word_wordy G (c : cell) : word rule G c -> wordy (snd c).
 Proof.
-  intros lG. induction 1 as [i A h|u c w IH|c e w IH|k c d on w IH w' IH']; [exact I|now apply (unit_wordy rule rule_name plain_is _ _ (fun _ => word_low rule G c (fun i A => low_lookup G i A lG) w))|now apply (bar_wordy rule rule_name plain_is _ (word_low rule G c (fun i A => low_lookup G i A lG) w))|].
+  induction 1 as [i A h|u c w IH|c e w IH|k c d on w IH w' IH']; [exact I|now apply (unit_wordy rule rule_name plain_is)|now apply (bar_wordy rule rule_name plain_is)|].
   now apply joins_wordy.
 Qed.
-Local Ltac lst := first [intros _; lst | assumption | apply last_low; assumption | eapply word_low; [intros ? ?; eapply low_lookup; eassumption|eassumption] | apply (face_low _ _ _); lst | apply (unit_low rule); lst | rewrite (bar_low rule); lst | apply last_low, (join_last rule)].
 Local Ltac open := repeat match goal with
   | g : goods ?r, on : SortedWords.composable ?k ?c ?d, h : has ?r (SortedWords.join rule ?k ?c ?d) _ |- _ => let x := fresh "x" in let y := fresh "y" in pose proof (proj1 (proj2 (proj2 h))); destruct (joins k c d r _ g on h) as (x & y & ? & ? & ? & ->); clear h
-  | g : goods ?r, h : has ?r (unit_ rule ?u ?c) _ |- _ => let x := fresh "x" in pose proof (proj1 (proj2 (proj2 h))); destruct (unit_has rule rule_name plain_is u c r _ ltac:(lst) g h) as (x & ? & ->); clear h
-  | g : goods ?r, h : has ?r (bar rule ?c) _ |- _ => apply (bar_has rule rule_name plain_is c r _ ltac:(lst) g) in h end.
+  | g : goods ?r, h : has ?r (unit_ rule ?u ?c) _ |- _ => let x := fresh "x" in pose proof (proj1 (proj2 (proj2 h))); destruct (unit_has rule rule_name plain_is u c r _ g h) as (x & ? & ->); clear h
+  | g : goods ?r, h : has ?r (bar rule ?c) _ |- _ => apply (bar_has rule rule_name plain_is c r _ g) in h end.
 Local Ltac words := repeat match goal with
   | on : SortedWords.composable ?k ?c ?d, h : wordy (snd (SortedWords.join rule ?k ?c ?d)) |- _ => apply (proj1 (joins_wordy k c d on)) in h; destruct h
-  | h : wordy (snd (unit_ rule ?u ?c)) |- _ => apply (proj1 (unit_wordy rule rule_name plain_is u c ltac:(lst))) in h
-  | h : wordy (snd (bar rule ?c)) |- _ => apply (proj1 (bar_wordy rule rule_name plain_is c ltac:(lst))) in h end.
+  | h : wordy (snd (unit_ rule ?u ?c)) |- _ => apply (proj1 (unit_wordy rule rule_name plain_is u c)) in h
+  | h : wordy (snd (bar rule ?c)) |- _ => apply (proj1 (bar_wordy rule rule_name plain_is c)) in h end.
 Local Ltac same := repeat match goal with
   | w : wordy (snd ?c), a : has ?r ?c ?x, b : has ?r ?c ?y |- _ => first [constr_eq x y; fail 1|let e := fresh in pose proof (has_one rule_name r c x y w a b) as e; first [subst y|subst x|rewrite <- e in *; clear e]; clear b] end.
 Local Ltac sizes := repeat match goal with h : has _ _ ?x |- _ => lazymatch goal with _ : good x |- _ => fail | _ => pose proof (proj1 (proj2 (proj2 h))); pose proof (proj2 (proj2 (proj2 h))) end end.
 Local Ltac good_ := assumption.
 Local Ltac fits_ := first [solve [eapply on_values; [eassumption|eassumption|eassumption]]|congruence|idtac]; unfold Values.composable, SortedWords.composable in *; rewrite ?Values.join_dim, ?unit_dim in *; lia.
-Theorem law_value r c d : low_gaps (fst c) = true -> low_gaps (fst d) = true -> goods r -> law rule c d -> wordy (snd c) -> wordy (snd d) -> full r c -> full r d -> valof r c = valof r d.
+Theorem law_value r c d : goods r -> law rule c d -> wordy (snd c) -> wordy (snd d) -> full r c -> full r d -> valof r c = valof r d.
 Proof.
-  intros lc0 ld0 g l wc wd fc fd. pose proof (full_has rule_name r c g fc) as hc. pose proof (full_has rule_name r d g fd) as hd. revert hc hd. generalize (valof r c) as v. generalize (valof r d) as w. intros w v hc hd.
+  intros g l wc wd fc fd. pose proof (full_has rule_name r c g fc) as hc. pose proof (full_has rule_name r d g fd) as hd. revert hc hd. generalize (valof r c) as v. generalize (valof r d) as w. intros w v hc hd.
   destruct l as [k c d e cd de l l'|u k c ok|u k c ok|u k c d lc cd ok le|u k c d ld cd ok le|k f a b pos one_ ab|k f a b pos one_ ab|c lc|k c d lc ld cd e|k c d ld cd lt|k c d lc cd lt].
   - words. open. same. sizes. apply join_assoc; try good_; try fits_.
   - words. open. same. destruct (face_full r false k c fd ltac:(destruct ok; lia)) as (ff & vf & _). pose proof (full_has rule_name r _ g ff) as hf. pose proof (full_has rule_name r _ g fd) as hc'. rewrite vf in hf. same. sizes. apply join_unit_left; [assumption|fits_].
@@ -329,22 +447,22 @@ Proof.
   - assert (o : SortedWords.composable k c (bar rule d)) by (unfold SortedWords.composable in *; rewrite !sorted_bar_dim; exact cd). words. open. same. reflexivity.
   - assert (o : SortedWords.composable k (bar rule c) d) by (unfold SortedWords.composable in *; rewrite !sorted_bar_dim; exact cd). words. open. same. reflexivity.
 Qed.
-Theorem word_eq_value G (ok : cell -> Prop) r c d : low_ctx G = true -> goods r -> (forall c, ok c -> full r c) -> word_eq rule G ok c d -> valof r c = valof r d.
+Theorem word_eq_value G (ok : cell -> Prop) r c d : goods r -> (forall c, ok c -> full r c) -> word_eq rule G ok c d -> valof r c = valof r d.
 Proof.
-  intros lG g fulls e. induction e as [c w o|c d _ IH|c d e _ IH _ IH'|c d wc wd oc od l|u c d e IH oc od|c d ec ed e IH oc od|k c d c' d' on on' oc od e IH e' IH'].
+  intros g fulls e. induction e as [c w o|c d _ IH|c d e _ IH _ IH'|c d wc wd oc od l|u c d e IH oc od|c d ec ed e IH oc od|k c d c' d' on on' oc od e IH e' IH'].
   - reflexivity.
   - now symmetry.
   - congruence.
-  - apply law_value; auto; first [eapply word_low; [intros ? ?; eapply low_lookup; eassumption|eassumption] | eapply word_wordy; eassumption].
+  - apply law_value; auto; eapply word_wordy; eassumption.
   - pose proof (full_has rule_name r _ g (fulls _ oc)) as hc. pose proof (full_has rule_name r _ g (fulls _ od)) as hd. destruct (word_eq_ends rule G ok _ _ e) as [[wc kc] [wd kd]].
-    pose proof (word_wordy _ _ lG wc) as yc. pose proof (word_wordy _ _ lG wd) as yd. revert hc hd. generalize (valof r (unit_ rule u c)) as v. generalize (valof r (unit_ rule u d)) as w. intros w v hc hd. open.
+    pose proof (word_wordy _ _ wc) as yc. pose proof (word_wordy _ _ wd) as yd. revert hc hd. generalize (valof r (unit_ rule u c)) as v. generalize (valof r (unit_ rule u d)) as w. intros w v hc hd. open.
     pose proof (full_has rule_name r _ g (fulls _ kc)) as hc'. pose proof (full_has rule_name r _ g (fulls _ kd)) as hd'. match goal with a : has r c ?x, b : has r d ?y |- unit ?x = unit ?y => rewrite (has_one rule_name _ _ _ _ yc a hc'), (has_one rule_name _ _ _ _ yd b hd') end. now rewrite IH.
   - pose proof (full_has rule_name r _ g (fulls _ oc)) as hc. pose proof (full_has rule_name r _ g (fulls _ od)) as hd. destruct (word_eq_ends rule G ok _ _ e) as [[wc kc] [wd kd]].
-    pose proof (word_wordy _ _ lG wc) as yc. pose proof (word_wordy _ _ lG wd) as yd. apply (bar_has rule rule_name plain_is c _ _ ltac:(lst) g) in hc; apply (bar_has rule rule_name plain_is d _ _ ltac:(lst) g) in hd.
+    pose proof (word_wordy _ _ wc) as yc. pose proof (word_wordy _ _ wd) as yd. apply (bar_has rule rule_name plain_is c _ _ g) in hc; apply (bar_has rule rule_name plain_is d _ _ g) in hd.
     pose proof (full_has rule_name r _ g (fulls _ kc)) as hc'. pose proof (full_has rule_name r _ g (fulls _ kd)) as hd'. rewrite (has_one rule_name _ _ _ _ yc hc hc'), (has_one rule_name _ _ _ _ yd hd hd'). exact IH.
   - pose proof (full_has rule_name r _ g (fulls _ oc)) as hc. pose proof (full_has rule_name r _ g (fulls _ od)) as hd. destruct (word_eq_ends rule G ok _ _ e) as [[wc kc] [wd kd]]. destruct (word_eq_ends rule G ok _ _ e') as [[wc' kc'] [wd' kd']].
     destruct (joins k c d r _ g on hc) as (x & y & hx & hy & _ & ->). destruct (joins k c' d' r _ g on' hd) as (x' & y' & hx' & hy' & _ & ->).
-    rewrite (has_one rule_name _ _ _ _ (word_wordy _ _ lG wc) hx (full_has rule_name r _ g (fulls _ kc))), (has_one rule_name _ _ _ _ (word_wordy _ _ lG wc') hy (full_has rule_name r _ g (fulls _ kc'))).
-    rewrite (has_one rule_name _ _ _ _ (word_wordy _ _ lG wd) hx' (full_has rule_name r _ g (fulls _ kd))), (has_one rule_name _ _ _ _ (word_wordy _ _ lG wd') hy' (full_has rule_name r _ g (fulls _ kd'))). now rewrite IH, IH'.
+    rewrite (has_one rule_name _ _ _ _ (word_wordy _ _ wc) hx (full_has rule_name r _ g (fulls _ kc))), (has_one rule_name _ _ _ _ (word_wordy _ _ wc') hy (full_has rule_name r _ g (fulls _ kc'))).
+    rewrite (has_one rule_name _ _ _ _ (word_wordy _ _ wd) hx' (full_has rule_name r _ g (fulls _ kd))), (has_one rule_name _ _ _ _ (word_wordy _ _ wd') hy' (full_has rule_name r _ g (fulls _ kd'))). now rewrite IH, IH'.
 Qed.
 End Joins.

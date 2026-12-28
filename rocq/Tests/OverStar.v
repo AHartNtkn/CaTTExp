@@ -1,0 +1,49 @@
+(* Carriers over ⋆ and cells between families. Γ has an object S and a family over it *)
+From CaTTExp.Tests Require Export Common.
+Definition FC (o : sign) (s : side) := sg_ctx [el o s 8; carrier].
+Definition fam o s k := Fam o s (vs k 8).
+Definition fld (es : list entry) (A : ty) : list entry := record es (field A []) :: es.
+Definition valued es w := over_value w (shortest es (val_total w)) 4 :: es.
+Definition point o s : list entry := valued (fld [el o s 8; carrier] (maps [v 17] (v 8))) (itself (v 18) (fam o s 10)).           (* z : S → X over the family *)
+(* the cell declared last, over its own transport *)
+Definition over_itself (es : list entry) : list entry :=
+  let '(T, _) := cell_over es (v 0) (v 0) in over_cell (fst_ T) (snd_ T) (hd None (map (shortest es) (inputs (view (pT T))))) 2 :: es.
+Definition arrow1 o s := let g := gap_at s in over_itself (fld (point o s) (cell To g (maps [v 22] (v 13)) (v 4) (v 4))).                 (* r : z → z *)
+Definition eq_arrows o s := let g := gap_at s in over_itself (fld (arrow1 o s) (cell Eq g (cell To g (maps [v 25] (v 16)) (v 7) (v 7)) (v 2) (v 2))).   (* r ≡ r *)
+Definition eq_points o s := over_itself (fld (arrow1 o s) (cell Eq (gap_at s) (maps [v 25] (v 16)) (v 7) (v 7))).                            (* z ≡ z *)
+Definition eq_eqs o s := let g := gap_at s in
+  over_itself (fld (eq_arrows o s) (cell Eq g (cell Eq g (cell To g (maps [v 28] (v 19)) (v 10) (v 10)) (v 5) (v 5)) (v 2) (v 2))).
+Definition wrap o s es := [signature_ok (Sg First es); context_ok (sg_ctx es ++ FC o s)].
+Definition entries_over_star (_ : unit) : list test := all_four (fun o s => context_ok (FC o s) :: wrap o s (point o s) ++ wrap o s (arrow1 o s)) ++
+  both (fun o s => wrap o s (eq_arrows o s) ++ wrap o s (eq_points o s)).
+(* an unbased carrier Y beside X, with m : (Y, Y ▸ Y) and an operation with sources from both *)
+Definition two_carriers o s := fld (fld (carrier :: point o s) (maps [v 0; v 0] (v 0))) (maps [v 1; v 15; v 1] (v 1)).
+
+(* cones: cells between two families over the apex, of type → and ≡, and a cell ≡ between two of them *)
+Definition F2 o s := sg_ctx [el o s 8; carrier; el o s 8; carrier].                    (* N and F are 17 and 9..16, M and G are 8 and 0..7 *)
+Definition left_ o s k := pulled (v (k + 2)) (v (k + 1)) (v (k + 20)) (fam o s (k + 12)).
+Definition right_ o s k := pulled (v (k + 2)) (v k) (v (k + 11)) (fam o s (k + 3)).
+Definition rec_ (o : sign) : option nat := match o with Cocart => Some 2 | Cart => Some 3 end.
+Definition cone k o s := [star_cell k (left_ o s 0) (right_ o s 0) (rec_ o) [] match k with To => 2 | Eq => 4 end; field (maps [v 1] (v 10)) [Some 1]; field (maps [v 0] (v 18)) [Some 1]; carrier].
+Definition cone_eq o s := star_cell Eq (left_ o s 4) (right_ o s 4) (rec_ o) [(v 3, v 2); (v 1, v 0)] 2 :: star_cell To (left_ o s 2) (right_ o s 2) (rec_ o) [] 2 :: cone To o s.
+Definition cone_eq_eq o s := star_cell Eq (left_ o s 8) (right_ o s 8) (rec_ o) [(v 7, v 6); (v 5, v 4); (v 3, v 2); (v 1, v 0)] 2 ::
+  star_cell Eq (left_ o s 6) (right_ o s 6) (rec_ o) [(v 5, v 4); (v 3, v 2)] 2 :: cone_eq o s.
+Definition cones (_ : unit) : list test := both (fun o s => flat_map (fun es => [context_ok (sg_ctx es ++ F2 o s); signature_ok (Sg Last es)]) [cone To o s; cone Eq o s; cone_eq o s; cone_eq_eq o s]
+  ++ mor_ok (F2 o s) (Sg Last (cone To o s)) ++ lift_ok (F2 o s) (Sg Last (cone To o s)) ++ lifts_ok (F2 o s) (Sg Last (cone Eq o s)) (gens (Sg Last (cone Eq o s)))).
+
+(* a small universe: a point over a family, and fun : Core(X × X) → X over (a, b) ↦ Hom_⋆(El_a, El_b). X has the index x, and its El x - 8 *)
+Definition homs o s (Z : tm) (x : nat) (a b : tm) : sg :=                                              (* over Core(Z), for maps a, b : Z → X *)
+  let es := fld [carrier] (maps [v 0] (wk 1 (core Z))) in let w := wk 2 in
+  let to f := thenm (v 1) (w (core Z)) (v (x + 2)) (v 0) (thenm (w (core Z)) (w Z) (v (x + 2)) (Core.incl (w Z)) (w f)) in
+  let F f := pulled (v 1) (to f) (v (x + 2)) (fam o s (x - 6)) in
+  Sg Last (star_cell To (F a) (F b) (shortest es (val_total (fst (star_ends (F a) (F b))))) [] 2 :: es).
+Definition universe o s : list entry := let P := times_sg (v 14) (v 14) in
+  valued (fld (point o s) (maps [Core.core (times (v 13) (v 13))] (v 13))) (structure (gen P 0) (homs o s (gen P 0) 14 (gen P 2) (gen P 1))).
+Definition universes (_ : unit) : list test := wrap Cocart After (universe Cocart After) ++ [signature_ok (Sg First (universe Cart Before))].
+(* the components of the morphisms *)
+Definition lifts_at o s (es : list entry) := let P := Sg First es in lifts_ok (FC o s) P (gens P).
+Definition morphisms_over_star (_ : unit) : list test := lifts_at Cocart After (point Cocart After).
+Definition larger (_ : unit) : list test := lifts_at Cart Before (point Cart Before) ++ lifts_at Cocart After (two_carriers Cocart After) ++ mor_ok (FC Cocart After) (Sg First (point Cocart After))
+  ++ wrap Cart Before (eq_eqs Cart Before) ++ both (fun o s => mor_ok (F2 o s) (Sg Last (cone Eq o s)) ++ mor_ok (F2 o s) (Sg Last (cone_eq o s))).
+Definition arrow_morphisms (_ : unit) : list test := both (fun o s => lifts_at o s (arrow1 o s)).
+Definition universe_morphisms (_ : unit) : list test := lifts_at Cocart After (universe Cocart After).

@@ -1025,5 +1025,8 @@ impl Checker {
     pub(crate) fn mvh_pub(&mut self, ks: TmId, kt: TmId, m: TmId) -> R<TmId> {
         self.mvh_at(ks, kt, m)
     }
-}
 
+    pub(crate) fn reo_pub(&mut self, ws: &[TmId], jkc: [TmId; 3], p: TmId, q: TmId, m: TmId) -> R<TmId> {
+        self.reo(ws, jkc, p, q, m)
+    }
+}

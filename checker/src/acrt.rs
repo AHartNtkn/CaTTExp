@@ -2832,6 +2832,131 @@ impl Checker {
         self.mf_etr(kreg, c)
     }
 
+    /// H_ε : kx ▹ x_ε ≡ c_ε ; d_ε⁻¹ (ε = 0, 1), F_kx's move identities, each
+    /// one GEN over ℓ's data, U₁, U_θ, their Ak's and Ai's
+    pub(crate) fn rt_fkx_h(&mut self, a1: &[TmId], a2: &[TmId]) -> R<(TmId, TmId)> {
+        let bi = self.interval()?;
+        let (p, q, r) = (a1[0], a1[1], a1[2]);
+        let (c, c0, c1, ci) = (a1[3], a1[4], a1[5], a1[6]);
+        let (d, d0, d1, di) = (a2[3], a2[4], a2[5], a2[6]);
+        let u1 = self.arr_uniq0(p, q, r, c, c0, c1, ci)?;
+        let u2 = self.arr_uniq0(p, q, r, d, d0, d1, di)?;
+        let e1 = self.esym1(u1)?;
+        let kx = self.etr_any(e1, u2)?;
+        let ct = self.infer(c)?;
+        let (ins, out) = self.io(ct)?;
+        let ws = ins[..ins.len() - 1].to_vec();
+        let kk = ins[ins.len() - 1];
+        let ups: Vec<TmId> = (1..=3).map(|x| self.st.tm(Tm::Sg(SgK::Up(x), bi, vec![]))).collect();
+        let f = vec![p, q, r];
+        let lift = self.acs_sg_pub(SgK::ArrL, f.clone())?;
+        let kl0 = self.acs_sg_pub(SgK::ArrK0, f.clone())?;
+        let kl1 = self.acs_sg_pub(SgK::ArrK1, f.clone())?;
+        let kli = self.acs_sg_pub(SgK::ArrKi, f.clone())?;
+        let a10 = self.arr_ak_at(p, q, r, c, c0, c1, ci, 0)?;
+        let a11 = self.arr_ak_at(p, q, r, c, c0, c1, ci, 1)?;
+        let a20 = self.arr_ak_at(p, q, r, d, d0, d1, di, 0)?;
+        let a21 = self.arr_ak_at(p, q, r, d, d0, d1, di, 1)?;
+        let ai1 = self.rt_ai_at(p, q, r, c, c0, c1, ci)?;
+        let ai2 = self.rt_ai_at(p, q, r, d, d0, d1, di)?;
+        let mut atoms: Vec<(String, TmId)> = vec![];
+        for (i, &w) in ws.iter().enumerate() { atoms.push((format!("W{}", i), w)); }
+        atoms.extend([("K".into(), kk), ("z0".into(), ups[0]), ("z1".into(), ups[1]), ("zi".into(), ups[2]), ("C".into(), out), ("!p".into(), p), ("!q".into(), q), ("!r".into(), r), ("s".into(), lift), ("k0".into(), kl0), ("k1".into(), kl1), ("ki".into(), kli), ("!c".into(), c), ("U1".into(), u1), ("!d".into(), d), ("U2".into(), u2), ("!c0".into(), c0), ("A10".into(), a10), ("!c1".into(), c1), ("A11".into(), a11), ("!ci".into(), ci), ("Ai1".into(), ai1), ("!d0".into(), d0), ("A20".into(), a20), ("!d1".into(), d1), ("A21".into(), a21), ("!di".into(), di), ("Ai2".into(), ai2)]);
+        let atr: Vec<(&str, TmId)> = atoms.iter().map(|(n, t)| (n.as_str(), *t)).collect();
+        let n = ws.len();
+        let mut hs = vec![];
+        for (e, (z, ce, de)) in [(ups[0], c0, d0), (ups[1], c1, d1)].into_iter().enumerate() {
+            let w = self.acs_wz(kx, &ws, z)?;
+            let ds = self.esym1(de)?;
+            let r = self.etr_any(ce, ds)?;
+            hs.push(self.rt_gen_k(Some(&format!("fkx_h{}_{}", e, n)), w, r, &atr).map_err(|x| format!("[H{}] {}", e, x))?);
+        }
+        Ok((hs[0], hs[1]))
+    }
+
+    /// Ω : KCOMP(MVK(s; P₀, P₁) ; mvinv(cᵢ), MVK(c[i]; H₀, H₁) ; MVMV⁻¹ ; mvcong(cᵢ) ; Y)
+    ///   ≡ MVK(s; Q₀, Q₁) ; Y
+    /// for cᵢ : mv(c[i]; c₀, c₁) ≡ s, P_ε : k_ε ≡ c_ε⁻¹, H_ε : e_ε ≡ c_ε ; d_ε⁻¹
+    /// and Y : mv(s; d₀⁻¹, d₁⁻¹) ≡ s₂, with Q_ε : k_ε ; e_ε ≡ d_ε⁻¹ (P_ε, H_ε
+    /// and the cancellation); one generic head: leaves 1–5 collapse to one
+    /// move change through c[i]
+    pub(crate) fn rt_omega(&mut self, p0: TmId, p1: TmId, ci: TmId, h0: TmId, h1: TmId, y: TmId) -> R<TmId> {
+        let (_, mvc, _) = self.eq_ends(ci)?;
+        let Tm::Coh(_, ma) = self.st.tmd(mvc).clone() else { return Err("Ω: cᵢ".into()) };
+        let n = self.rt_n_of_move(ma[ma.len() - 5])?;
+        let hd = self.rt_head(&format!("rt_omega{}", n), &mut |ck, g| {
+            let s_ = ck.st.star;
+            let ws = ck.objs_n(g, n, "W");
+            let kk = g.v(ck, "K", s_);
+            let cc = g.v(ck, "C", s_);
+            let mtk = ck.st.multi([ws.clone(), vec![kk]].concat(), cc);
+            let c = g.v(ck, "c", mtk);
+            let (z0, z1, zi) = ck.points(g, kk, "z");
+            let mt = ck.st.multi(ws.clone(), cc);
+            let cz0 = ck.plug(c, &ws, &[z0])?;
+            let cz1 = ck.plug(c, &ws, &[z1])?;
+            let czi = ck.plug(c, &ws, &[zi])?;
+            let f0 = g.v(ck, "f0", mt);
+            let t = ck.st.ty(Ty::Eqv(mt, cz0, f0));
+            let c0 = g.v(ck, "c0", t);
+            let f1 = g.v(ck, "f1", mt);
+            let t = ck.st.ty(Ty::Eqv(mt, cz1, f1));
+            let c1 = g.v(ck, "c1", t);
+            let st = ck.st.arr(mt, f0, f1);
+            let s = g.v(ck, "s", st);
+            let mvc = ck.mv(czi, c0, c1)?;
+            let t = ck.eqv_of(mvc, s)?;
+            let ci = g.v(ck, "ci", t);
+            let hh0 = g.v(ck, "h0", mt);
+            let t = ck.st.ty(Ty::Eqv(mt, hh0, f0));
+            let d0 = g.v(ck, "d0", t);
+            let hh1 = g.v(ck, "h1", mt);
+            let t = ck.st.ty(Ty::Eqv(mt, hh1, f1));
+            let d1 = g.v(ck, "d1", t);
+            let c0s = ck.esym1(c0)?;
+            let c1s = ck.esym1(c1)?;
+            let d0s = ck.esym1(d0)?;
+            let d1s = ck.esym1(d1)?;
+            let t = ck.st.ty(Ty::Eqv(mt, f0, cz0));
+            let kf = g.v(ck, "kf", t);
+            let tt = ck.eqv_of(kf, c0s)?;
+            let pp0 = g.v(ck, "P0", tt);
+            let t = ck.st.ty(Ty::Eqv(mt, f1, cz1));
+            let kg = g.v(ck, "kg", t);
+            let tt = ck.eqv_of(kg, c1s)?;
+            let pp1 = g.v(ck, "P1", tt);
+            let t = ck.st.ty(Ty::Eqv(mt, cz0, hh0));
+            let ke0 = g.v(ck, "ke0", t);
+            let r0 = ck.etr_any(c0, d0s)?;
+            let tt = ck.eqv_of(ke0, r0)?;
+            let hv0 = g.v(ck, "H0", tt);
+            let t = ck.st.ty(Ty::Eqv(mt, cz1, hh1));
+            let ke1 = g.v(ck, "ke1", t);
+            let r1 = ck.etr_any(c1, d1s)?;
+            let tt = ck.eqv_of(ke1, r1)?;
+            let hv1 = g.v(ck, "H1", tt);
+            let st2 = ck.st.arr(mt, hh0, hh1);
+            let s2 = g.v(ck, "s2", st2);
+            let mvs = ck.mv(s, d0s, d1s)?;
+            let t = ck.eqv_of(mvs, s2)?;
+            let yv = g.v(ck, "Y", t);
+            let a = { let m = ck.abc_mvk(s, pp0, pp1)?; let i = ck.abc_mvinv(ci)?; ck.mf_etr(m, i)? };
+            let b = {
+                let m = ck.abc_mvk(czi, hv0, hv1)?;
+                let x = ck.acc_mvmv(czi, c0, c1, d0s, d1s)?;
+                let x = ck.mf_esym(x)?;
+                let cg = ck.acs_mvcong_pub(ci, d0s, d1s)?;
+                ck.mf_chain(vec![m, x, cg, yv])?
+            };
+            let l = ck.abc_kcomp(a, b)?;
+            let q0 = { let k = ck.etr_any(kf, ke0)?; ck.rt_cohq_x("rt_omega_q0", n, k, d0s, &[pp0, hv0])? };
+            let q1 = { let k = ck.etr_any(kg, ke1)?; ck.rt_cohq_x("rt_omega_q1", n, k, d1s, &[pp1, hv1])? };
+            let r = { let m = ck.abc_mvk(s, q0, q1)?; ck.mf_etr(m, yv)? };
+            ck.eqv_of(l, r)
+        })?;
+        self.rt_inst(hd, &[("P0", p0), ("P1", p1), ("ci", ci), ("H0", h0), ("H1", h1), ("Y", y)])
+    }
+
     pub(crate) fn rt_fkx(&mut self, a1: &[TmId], a2: &[TmId], l5: TmId) -> R<(TmId, TmId, TmId)> {
         let bi = self.interval()?;
         let (p, q, r) = (a1[0], a1[1], a1[2]);

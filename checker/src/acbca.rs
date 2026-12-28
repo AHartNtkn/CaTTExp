@@ -1288,6 +1288,11 @@ impl Checker {
                                     let rhs = self.mf_etr(mk, mi)?;
                                     let l14b = self.rt_gen_k(None, k14, rhs, &ex14).map_err(|e| format!("[L14″] {}", e.chars().take(1500).collect::<String>()))?;
                                     let t = self.infer(l14b)?; eprintln!("KT: L14″ ok ({})", self.pp_ty(t).len());
+                                    let (h0, h1) = self.rt_fkx_h(&a1, &a2)?;
+                                    eprintln!("KT: H ok");
+                                    let y = self.abc_mvinv(a2[6])?;
+                                    let om = self.rt_omega(p0, p1, ci, h0, h1, y).map_err(|e| format!("[Ω] {}", e.chars().take(1500).collect::<String>()))?;
+                                    let t = self.infer(om)?; eprintln!("KT: Ω ok ({})", self.pp_ty(t).len());
                                 }
                                 let gp = self.rt_gen_k(None, ml, gr, &ex14).map_err(|e| format!("[G′] {}", e.chars().take(1500).collect::<String>()))?;
                                 eprintln!("KT: L14's G′ ok");

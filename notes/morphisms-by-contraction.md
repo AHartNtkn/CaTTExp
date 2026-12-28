@@ -165,7 +165,7 @@ The induction of §8 uses three things about an entry e: the type of h_e, (b) an
 
 *Proof.* Let w₀ := w[A, σ, 1_σ], a family over Γ. The present clause at w₀ ≡ w gives c_w := refl⟨h⟩ : w₀ ≡ w, with c_w ≡ refl at 1_σ by (nat-β), and the same for w′. For p : w₀ → w₀′ put p⟨h⟩ := c_w⁻¹ · p · c_{w′}, which is ≡ p at 1_σ. For t, t′ : C put t₀ := c_w · t · c_{w′}⁻¹, and t₀′ in the same way. These are maps w₀ → w₀′ over S⃗, so multimaps between total objects over Γ, where (nat) applies as it stands. So t₀ ≡ t₀′ if they agree at 1_σ, and then t ≡ t′. The cell that says that t₀ ≡ t₀′ lies over S⃗ has its target over Γ too. Higher cells ≡ go the same way. At ⋆⁻ the maps go from w₀′ to w₀. ∎
 
-*For the sheet:* the type of h_r (M-2) needs the condition on C to say "C may also be a type w → w′ or w ≡ w′, or a type of cells ≡ between such cells, with sources over Γ, …". By Lemma F this adds no strength.
+*On the sheet since 2026-12-28:* the type of h_r (M-2) needs the condition on C to say "C may also be a type w → w′ or w ≡ w′, or a type of cells ≡ between such cells, with sources over Γ, …". By Lemma F this adds no strength.
 
 So (a), (b), (c) and (c′) hold for every signature of the sheet. With them, the consequences at the end of §8 (nat_c(f ; h), change of structure, uniqueness) and determination (§3) hold as stated in sheet §11.
 

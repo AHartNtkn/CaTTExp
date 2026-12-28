@@ -8,7 +8,7 @@
 - **Soundness** is stated in the inductive model C (Loubaton's (∞,ω)-categories, with the Gray tensor). Strictness of substitution comes from the strict-substitution model (Theorem L, `kernel-soundness.md` §0).
 - The coinductive model D is a second model, for the rules that S.2 marks D, with descent by §61.3.
 - **Canonicity** is in the gluing Gl = C ↓ G over the inductive C, because K1 needs finite depth (`canonicity-new-kernel-assembled.md` §0.4).
-- **Theorem R** is the relative form in 𝒱^J and Gl^J. The diagram models 𝒱^J are constructed in `diagram-models.md` (argued, read), and for lists of inputs and cells in every gap in `multimap-presentation.md` (argued, unread). Every entry of the Theorem R column uses them.
+- **Theorem R** is the relative form in 𝒱^J and Gl^J. The diagram models 𝒱^J are constructed in `diagram-models.md` (argued, read), and for lists of inputs and cells in every gap in `multimap-presentation.md` (argued, read). Every entry of the Theorem R column uses them.
 - So the reference model is **C**. D is used only where a rule is about coinductive objects. The choice is the one S.1 and the canonicity note already make, and here it is written in one place.
 
 **Columns.**
@@ -50,7 +50,7 @@
 | Item | Owner |
 |---|---|
 | TR write-ins H-1 to H-4 (`rv/theorem-r-remaining-rows-check-2026-12-23`) | "Review the conservativity reduction proof" |
-| **`multimap-presentation.md`**: lists of inputs and cells in every gap, for every Theorem R entry. (`diagram-models.md` and `accessible-with-limits.md` are read, `reviews/diagram-models-independent-reading-2026-12-28.md`) | "Prove the whole kernel sound" |
+| **`multimap-presentation.md` §7**: the gluing over the syntax for lists of inputs, for canonicity, and the Lemma (slices) in §3. (§§1 to 6 there, `diagram-models.md` and `accessible-with-limits.md` are read, `reviews/diagram-models-independent-reading-2026-12-28.md`) | "Prove the whole kernel sound" |
 | ~~Core by X ⊗ I (S122) in Theorem R and canonicity, written out in `KS` S.5~~ **read** (`rv/pr-3639-rows-check-2026-12-23` §1) | — |
 | ~~Fib(X) by a cocartesian arrow (S124): a second reading of the equivalence, and the TR line of `KS` S.5~~ **read** (`rv/pr-3639-rows-check-2026-12-23` §2) | — |
 | `s122-s123-metatheory.md` §5, items 1–3: the reduction of (arrow) to (Dʲ, D¹) and its Gl row (the main item); Theorem R for first structures with the weak H4′(b); K1 under the new Core. KS S.5 and these are two write-ups of overlapping rows | a reader, as that note asks |

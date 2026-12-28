@@ -1,6 +1,6 @@
 # Directed cells of dimension 2 and higher over ⋆
 
-*2026-12-28, ledger S154, thread "Prove every rule is well typed", on a question of "Update the Rocq kernel to the sheet". Argument level, **not read**. f ; g is f first. Dʲ stands for the shape ⟦Dʲ⟧.*
+*2026-12-28, ledger S155, thread "Prove every rule is well typed", on a question of "Update the Rocq kernel to the sheet". Argument level, **read, holds** (`reviews/directed-cells-check-2026-12-28.md`, with D-1 to D-4 written in). f ; g is f first. Dʲ stands for the shape ⟦Dʲ⟧.*
 
 ## 0. Result
 
@@ -55,7 +55,7 @@ has only values over Γ. In its first structure o_x, o_y and o_r say that tr_r i
 ```
 ω̂  :  (S ⊗ Dʲ) ×_S W_a  →  W_b        W_a, W_b the total objects over the 0-ends,  S := S₁ ⊗ … ⊗ Sₙ
 ```
-For S = ⊤ this is a map Dʲ × W_a → W_b, with × and not ⊗. So it is pseudo in the fibre by its form, and no condition has to be stated. It is the clause of §4 of the review of 2026-12-22, with the disk after S, where the cells stand.
+For S = ⊤ this is a map Dʲ × W_a → W_b, with × and not ⊗. So it is pseudo in the fibre by its form (for general S⃗, at the arrows of the fibre), and no condition has to be stated. It is the clause of §4 of the review of 2026-12-22, with the disk after S, where the cells stand. At ▷ everything is mirrored: the disk stands before S⃗, and the ends are exchanged, so that below β₀ : r̂[0] ≡ t and β₁ : r̂[1] ≡ s.
 
 **In the kernel.** Let the ends of a cell entry over ⋆ be maps or arrows:
 
@@ -66,7 +66,11 @@ A directed k-cell, k ≥ 2, is then written as r̂, with entries ≡ for its bou
 r̂ : [1_a] → [1_b]  over ω̂          source (S⃗, D¹)
 β₀ : r̂[0] ≡ s,   β₁ : r̂[1] ≡ t     moved along [1_a][0] ≡ a, and so on
 ```
-For k = 3 one has r̂ with the source (S⃗, D²), a cell ≡ for each of its two faces, now arrows with the source (S⃗, D¹), and at each of the two points a cell ≡ that says that these two agree there. In general the entries are the cells of the sphere ∂Dʲ, a finite list. The elaborator writes it. All of these are entries that the rule allows. An entry ≡ between directed 2-cells is written in the same way, as a cell ≡ between arrows with the input D¹.
+For k = 3 one has r̂ with the source (S⃗, D²), a cell ≡ for each of its two faces, now arrows with the source (S⃗, D¹), and at each of the two points a cell ≡ that says that these two agree there. In general the entries are the cells of the sphere ∂Dʲ, a finite list.
+
+*Ends that are composites.* For k ≥ 3 an end u of r can be a composite, such as α ; α′ for two entries of dimension 2. Its face of r̂ is compared with an arrow û with the input Dᵏ⁻². For α ; α′ this is [α̂, α̂′], an arrow with the input ⟦• → • → •⟧ (sheet §6, *Diagrams as inputs*), after the long arrow D¹ → ⟦• → • → •⟧. For a pasting over Θ take the input ⟦Θ⟧ and its total cell, and for any other term take û from (shape). û ; El is a term, so ω̂ can be declared between the transports themselves, moved along the cells o where they apply.
+
+The elaborator writes these entries. All of these are entries that the rule allows. An entry ≡ between directed 2-cells is written in the same way, as a cell ≡ between arrows with the input D¹.
 
 **What this costs and gives, by standard 14.**
 - It removes entries, and an equivalent signature remains for each one that has a meaning. No new rule and no new kind of value.
@@ -74,12 +78,8 @@ For k = 3 one has r̂ with the source (S⃗, D²), a cell ≡ for each of its tw
 - Nothing wanted uses the entries that go: universes need d, an arrow, and e, a cell ≡ between arrows. The cases of descent in the sheet are a pushout and a cylinder. (lift) into ⋆ for a Δ with directed cells of dimension ≥ 2 holds for the Δ in which they are rewritten.
 - Over a base B that is an object nothing changes. There r ▹ p is a whiskering in every dimension.
 
-**The other direction, that an old entry with a value of the right form is one of the new ones,** is (shape) and (tensor) for (S⃗, Dʲ, D¹). It is not written out beyond §1.
+**r̂ says the same as r,** apart from the values. For k = 2: by (arrow) at j = 1, for the other side of I (sheet §11), r̂ : [1_a] → [1_b] is the same as r̂[0], r̂[1] and a cell r̂[0] → r̂[1], up to units. Contract r̂[0] and r̂[1] along β₀ and β₁. What is left is r : s → t. For general k this is the step in the proof of (shape): Dʲ⁺¹ is Dʲ ⊗ I with its ends collapsed.
 
-## 4. Text for the sheet
+## 4. Where the sheet says it
 
-*1 and 2 are in the pull request of this note. 3 needs no change of wording.*
-
-1. §6, *Carriers over a base*, after "and the same with ≡": "*Over ⋆* an entry → goes between multimaps, and an entry ≡ between multimaps, arrows, or cells ≡. A k-cell →, k ≥ 2, is written as an arrow with the further input ⟦Dᵏ⁻¹⟧, and entries ≡ for its boundary. So its value is a map over S ⊗ ⟦Dᵏ⁻¹⟧, and is pseudo in the fibre. With all cells between maps of total objects as values the kernel would be inconsistent (`notes/directed-cells-over-the-sort.md`)."
-2. §6, *Bases*: "as the object in which the cells of a cone lie, of any dimension" becomes "as the object in which the cells of a cone lie, with the same condition on their ends".
-3. §7, *Descent*: "a cell σ_r between families for each cell r" is read with the same condition on Δ.
+`../spec/kernel-summary.md` §6, *Carriers over a base* (the entries) and *Bases* (cells of a cone in ⋆, with the same condition), and §7, *Descent* (the condition on Δ).

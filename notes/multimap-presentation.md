@@ -1,6 +1,6 @@
 # The presentation of C for lists of inputs and cells in every gap
 
-*2026-12-28, ledger S153 (a). Thread "Prove the kernel sound in Rocq". By hand, argument level, **unread**. It extends `diagram-models.md` and Theorem L (`models-comparison-extensions.md` §B.3) from maps with one input and cells on one side to multimaps (X₁, …, Xₙ ▸ Z) and cells in any gap. It proves the assumption O1 of `conjectures/outbox/complete-rocq-formalization.md`, and the part of O2 on functoriality, restriction and faces.*
+*2026-12-28, ledger S153 (a). Thread "Prove the kernel sound in Rocq". By hand, argument level. §§1 to 6 are **read, hold** (`reviews/multimap-presentation-reading-2026-12-28.md`), with M-1, M-2 and M-4 written in; the Lemma (slices) and §7 came later and are **unread**. It extends `diagram-models.md` and Theorem L (`models-comparison-extensions.md` §B.3) from maps with one input and cells on one side to multimaps (X₁, …, Xₙ ▸ Z) and cells in any gap. It proves the assumption O1 of `conjectures/outbox/complete-rocq-formalization.md`, and the part of O2 on functoriality, restriction and faces.*
 
 ## 0. Outcome
 
@@ -14,6 +14,7 @@
 | O1: the sets of objects, multimaps and cells in gap g, as points of Kan complexes | Corollary 3 |
 | A strict-substitution model of (coh) over planar trees, in all gaps | Theorem 4 |
 | Diagram shapes: strict restriction, Kan fibrations onto faces, product law, 𝔼 a point | Theorem 5 |
+| The gluing: strict diagrams over the syntax, with Kan fibrations of displayed data | Theorems 6 and 7 |
 
 *Why the one-input presentation is not enough.* In a category enriched in (∞,ω)-categories the homs are the cells on one side only. Currying gives an equivalent object for the other gaps, but the residuals are chosen up to equivalence, so it gives no strict substitution. The remedy is to present the tensor itself and not the enrichment: a cell in gap g is a map out of a word with a disk at place g, so all gaps are treated alike.
 
@@ -26,7 +27,7 @@
 > (∗)    D(A ⊗ ι(Θ) ⊗ B, Z)  →  lim over the spine of D(A ⊗ ι(Dᵏ) ⊗ B, Z)       is an equivalence.
 > ```
 
-**Examples.** (a) C, and D, the coinductively complete categories: Θ is the colimit of its spine there, and ⊗ preserves colimits in each variable. ι is strong monoidal by Campion, Cor. 3.5 and Cor. 3.15. D is a monoidal localisation of C, and the shapes lie in it: they are gaunt and finite-dimensional, so a coinductive equivalence in them is an identity. (b) Fun(J, D) for a target D, with ⊗ taken at each j and ι(w) constant. Maps of diagrams are an end of maps in D, so (∗) is a limit of equivalences. (c) A gluing Gl, when its tensor and its shapes are defined and its shapes are the colimits of their spines, preserved by ⊗. For the marked gluing this is a condition to check there, and this note does not claim it.
+**Examples.** (a) C, and D, the coinductively complete categories: Θ is the colimit of its spine there, and ⊗ preserves colimits in each variable. ι is strong monoidal by Campion, Cor. 3.5 and Cor. 3.15. D is a monoidal localisation of C, and the shapes lie in it: they are gaunt and finite-dimensional, so a coinductive equivalence in them is an identity. (b) Fun(J, D) for a target D, with ⊗ taken at each j and ι(w) constant. Maps of diagrams are an end of maps in D, so (∗) is a limit of equivalences. (c) The gluing C ↓ G of a target E along its global sections: Theorem 6. Presentability and colimits in E are not needed.
 
 ## 2. The free monoidal category on a labelled tree
 
@@ -52,11 +53,11 @@ Q_n × M^{n+1}  →  Lⁿ × M^{n+1},           Q_n the union of the subobjects 
 
 *Free object.* K = ∅, L = ∗, Q_n = ∅. So the result is ⨆ₙ M^{n+1}: words in M and the new object e, with maps between words with the same number of e, letter by letter. This is the formula for a new edge without a vertex.
 
-*An object under a.* K = {0}, L = [1]. In [1]ⁿ the part Q_n consists of all vertices but (1, …, 1). It is a sieve: a full part closed under maps into it. Write m̲[J], for m̲ in M^{n+1} and J ⊆ {1, …, n}, for the word m₀ x₁ m₁ … xₙ mₙ with xᵢ = e for i in J and xᵢ = a otherwise. A pushout of A_{n−1} along a sieve inclusion Q → P has the objects of A_{n−1}, as a full part, and those of P outside Q. The maps from an old object b to a new object p are the colimit of A_{n−1}(b, φ(q)) over the maps q → p with q in Q. There are no maps back, and maps between new objects are those of P. Here p = m̲[all], and by the Yoneda lemma in the variable M^{n+1} the colimit is
+*An object under a.* K = {0}, L = [1]. In [1]ⁿ the part Q_n consists of all vertices but (1, …, 1). It is a sieve: a full part closed under maps into it. Write m̲[J], for m̲ in M^{n+1} and J ⊆ {1, …, n}, for the word m₀ x₁ m₁ … xₙ mₙ with xᵢ = e for i in J and xᵢ = a otherwise. A pushout of A_{n−1} along a sieve inclusion Q → P has the objects of A_{n−1}, as a full part, and those of P outside Q. The maps from an old object b to a new object p are the homotopy colimit of A_{n−1}(b, φ(q)) over the maps q → p with q in Q. There are no maps back, and maps between new objects are those of P. Here p = m̲[all], and by the Yoneda lemma in the variable M^{n+1} the homotopy colimit is
 ```
-colim over the proper subsets J of {1, …, n}  of  A_{n−1}(b, m̲[J]).
+hocolim over the proper subsets J of {1, …, n}  of  A_{n−1}(b, m̲[J]).
 ```
-*Claim.* For a word b and any J, A(b, m̲[J]) = ⨆ over I ⊆ J of h(I), where h(I) consists of the maps for which the e at a place i comes from an e of b exactly for i in I, and otherwise through a → e. h(I) does not depend on J. Assume this for A_{n−1}. Then the colimit is the sum over proper I of h(I) times the classifying space of the poset of the proper J ⊇ I. This poset has a least element, so the classifying space is a point. The result is ⨆ over proper I of h(I), a set. The maps between new objects give h(all) = ∏ᵢ M(m′ᵢ, mᵢ), since every e is matched with an e. So the claim holds for A_n, and the category stays an ordinary one.
+*Claim.* For a word b and any J, A(b, m̲[J]) = ⨆ over I ⊆ J of h(I), where h(I) consists of the maps for which the e at a place i comes from an e of b exactly for i in I, and otherwise through a → e. h(I) does not depend on J. Assume this for A_{n−1}. Then the homotopy colimit is the sum over proper I of h(I) times the classifying space of the poset of the proper J ⊇ I. This poset has a least element, so the classifying space is a point. The result is ⨆ over proper I of h(I), a set. The maps between new objects give h(all) = ∏ᵢ M(m′ᵢ, mᵢ), since every e is matched with an e. So the claim holds for A_n, and the category stays an ordinary one.
 
 *The formula.* A map into a word with places f_j = e is, by the claim, a choice at each such place of the trivial subtree e or of the vertex v with a map into a. By induction the latter is a choice of a subtree on each input of v. Together these are the subtrees with root e, and the labels multiply as in the statement. ∎
 
@@ -80,7 +81,17 @@ colim over the proper subsets J of {1, …, n}  of  A_{n−1}(b, m̲[J]).
 
 *Proof.* A subtree of a corolla is an edge or the whole corolla. So an element of y c_{n,g}(Dᵏ) at T is an edge of the corolla, or it sends exactly one vertex of T to the whole corolla, by a label map u → Dᵏ with u in W_Θ. The two maps D^{k−1} → Dᵏ are monomorphisms, so each copy is embedded. For k = 0 the edges are distinct. For k = 1 the two images meet only in edges, since u is not empty. Let k ≥ 2, and let u → Dᵏ factor through both copies of D^{k−1}. Then it factors through their intersection, the category S^m with two parallel m-cells p and q on top, m = k − 2. It must be shown that it reaches at most one of p and q, for then it factors through one Dᵐ and is an element of ∂c_{n,g}(D^{k−1}).
 - For m = 0, u is connected and S⁰ is discrete.
-- For m ≥ 1, u is a strongly loop-free complex, and it is a pasting diagram: its cells have one total composite. Every generating m-cell x of u occurs in an m-cell y of u that is parallel to the m-source y₀ of the total composite and is joined to y₀ by an (m+1)-cell y₀ → y. (Write the total composite as a composite of cells with one top generator each: Steiner, arXiv:math/0403237, Theorem 5.6 with Proposition 4.2, or directly Proposition 5.4. For a d-cell with at least two top generators, r = d − 1 there. The slices between them contain every generator of one dimension less that is a face of a top generator, and a generator that is not such a face occurs in every slice. Repeat this down to dimension m.) S^m has only identities in dimension m + 1. So y and y₀ have the same image. The image of y₀ is one m-cell of S^m, that is p, q or an identity, and p and q are indecomposable. So no x goes to the other one. ∎
+- For m ≥ 1, use the lemma on slices below. Every generating m-cell x of u occurs in an m-cell y of u with an (m+1)-cell y₀ → y, where y₀ does not depend on x. S^m has only identities in dimension m + 1. So y and y₀ have the same image. The image of y₀ is one m-cell of S^m, that is p, q or an identity, and p and q are indecomposable. So no x goes to the other one. ∎
+
+> **Lemma (slices).** Let u be in W_Θ. For each j there is a j-cell y₀ of u such that every generating j-cell x of u occurs in some j-cell y with a (j+1)-cell y₀ → y.
+
+*Proof.* u = νK for an augmented directed complex K with a strongly loop-free unital basis. This holds for globes, and the class is closed under ⊗ (Steiner, Example 3.10 and Prop. 7.2) and under the gluings that build Θ. Call a generator of dimension j *maximal* if it does not occur in the boundary of a generator of dimension j + 1.
+1. *u has a total cell z,* a cell such that z_j^− and z_j^+ both contain every maximal generator of dimension j, for every j. For a disk it is the top cell. For a gluing along Dⁿ it is the composite #ₙ of the total cells: above n the components add, and a maximal n-generator of the result lies in both ends of the factors that contain it. For ⊗ it is the cell z ⊗ z′ with components
+   ```
+   (z ⊗ z′)_n^α  =  Σ_i  z_i^α ⊗ z′_{n−i}^{(−1)^i α}.
+   ```
+   The equation ∂(z ⊗ z′)_{n+1}^α = (z ⊗ z′)_n^+ − (z ⊗ z′)_n^− is a direct check, separately for (−1)^i = 1 and −1. A generator x ⊗ x′ is maximal only if x and x′ are, since the terms of ∂(b ⊗ x′) = ∂b ⊗ x′ ± b ⊗ ∂x′ do not cancel.
+2. Let y₀ be the j-source of z. *The claim, by downward induction on j.* If x is maximal, it occurs in y₀. Otherwise x is a face of a generator b of dimension j + 1. By induction b occurs in a (j+1)-cell Y parallel to the (j+1)-source of z, so the source of Y is y₀. If b is the only top generator of Y, then x occurs in the source or the target of Y. If Y has more, it is congruent to a sum of (j+1)-dimensional atoms modulo cells of dimension ≤ j, and not to 0 or one atom. So its decomposition index is j, and Steiner's Proposition 5.4 gives Y = Y₁ #_j … #_j Y_k, where each Yᵢ has one top generator. Say b is that of Yᵢ. Then x occurs in the source or the target of Yᵢ, and Y₁ #_j … #_j Yᵢ, or the part before Yᵢ, is a cell from y₀ to it. ∎
 
 A planar pasting context Γ (sheet §5) is a tree with a globular pasting context Θ_v in one gap g_v at each vertex. It gives a labelled tree, also written Γ. Its spine Sp Γ → yΓ is glued from its disks: the edges, and at each v the disks c_{n,g}(Dᵏ) of the globular spine of Θ_v, each attached along a lower disk, or along edges. So Sp Γ is a finite iterated pushout along monomorphisms, hence a homotopy colimit.
 
@@ -146,14 +157,66 @@ Let 𝕋 be the raw theory of (coh) over planar pasting contexts without entries
 - **Theorem R:** H1 and H2 are to be read for Y_• of Theorem 5. Lemma 2.3 and Lemma S use only that Y_• is Reedy fibrant and that the boundary inclusions are monomorphisms.
 - **Theorem L** is the case of chains with the shapes in the last gap.
 - **The mirror** (`kernel-soundness.md` S.6) reverses trees and labels. It is an automorphism of the site if co is applied to the labels. So the sets of Corollary 3 for X and X^M correspond, gap g to gap n − g.
-- *Not covered:* that the marked gluing Gl is a target (§1, example (c)). It is needed for canonicity and not for soundness in C.
+- **Strict product law.** Y_{J×K} is equivalent to the K-diagrams in Y_J and not equal to them, and Y_pt is a replacement of Y_D. `diagram-models.md` Theorem 6 has equalities, for one input. Theorem R uses only Reedy fibrancy, so nothing is lost.
+- **The gluing** (canonicity): §7.
 
-## 7. The published statements used
+## 7. The gluing
+
+*Added 2026-12-28, for M-3 of `reviews/multimap-presentation-reading-2026-12-28.md`. Argument level, **unread**. It is needed for canonicity and not for soundness in C.*
+
+`kernel-soundness.md` §48.1 presents the gluing with literal powers Y^{NJ}, so that (Y_Gl)_J is literally a comma and π_• is a Reedy fibration over the syntax. For trees the literal power is not available. A relative Reedy replacement does the same work. There are two forms. The first assumes that the syntactic side E is a target. The second does not, and it is the one that the canonicity proof uses.
+
+### 7.1 If E is a target
+
+Let E be a target with ι_E, and let GS be the presheaf w ↦ E(ι_E w, S) on W_Θ. By (∗) with A = B = ∗ it is local for the spines. Assume also that it is complete, so that GS lies in C; this is a condition on E.
+
+> **Theorem 6.** (a) G : E → C is lax monoidal. (b) Gl := C ↓ G, with objects (X, S, s : X → GS), is a target, and the projections to C and to E are strong monoidal and preserve the shapes. (c) Let C_• and E_• be Reedy fibrant diagrams □^op → 𝓜_pl that present J ↦ Y_{C^J} and J ↦ Y_{E^J}. Then there is a **strict** diagram Gl_• with a **Reedy fibration** Gl_• → C_• × E_• that presents J ↦ Y_{Gl^J}, and Gl^J ≃ C^J ↓ G^J.
+
+*Proof.* (a) ι_E extends to a colimit-preserving strong monoidal functor from presheaves on W_Θ to presheaves on E, both with Day convolution. Its right adjoint is lax monoidal (HA 7.3.2.7), and on E it is G with values in presheaves on W_Θ. C is a monoidal localisation of these presheaves (Campion, Thm 3.4, Cor. 3.15), so G is lax monoidal into C.
+
+(b) ev₁ : C^{[1]} → C is a strong monoidal functor, and on the categories of operators C^{[1],⊗} → C^⊗ it is a cocartesian fibration, because C has cocartesian lifts for ev₁ by composition and ⊗ preserves them. The pullback along G^⊗ : E^⊗ → C^⊗ is a cocartesian fibration over E^⊗, and E^⊗ is one over Δ^op. So Gl is monoidal, with
+```
+(X, S, s) ⊗ (X′, S′, s′)  =  (X ⊗ X′,  S ⊗ S′,  X ⊗ X′ → GS ⊗ GS′ → G(S ⊗ S′)),
+```
+and both projections are strong. The shapes are ι(w) = (w, ι_E w, η_w), with η the unit of the adjunction in (a). η is a monoidal transformation, so ι is lax monoidal, and it is strong because its two projections are, and they detect equivalences. For (∗): a map into (X, S, s) out of a tensor is a point of
+```
+C(X₁ ⊗ … , X)  ×_{C(X₁ ⊗ … , GS)}  E(S₁ ⊗ … , S),
+```
+and with ι(Θ) in the source, each of the three terms is a limit over the spine of Θ, by (∗) for C and for E.
+
+(c) Fun(J, –) preserves the pullback in (b), so Gl^J ≃ C^J ↓ G^J, and by Theorem 5.1 it is a target. By (b) the projections give a map of ∞-functors from J ↦ Y_{Gl^J} to J ↦ Y_{C^J} × Y_{E^J}. The Reedy model structure on diagrams □^op → 𝓜_pl presents the functor ∞-category, and its slice over the fibrant object C_• × E_• presents the slice. So the map is presented by a fibration over C_• × E_• itself. ∎
+
+So nothing has to be chosen on the syntactic side: E_• is fixed first, and faces and degeneracies of Gl_• are strict over it. If only some triples are allowed, a class closed under equivalence, take the components of Gl_J(T) whose edges are in the class at each vertex of J. The result is again Reedy fibrant over C_• × E_•: the condition is on the values at η, and it selects unions of components there.
+
+### 7.2 Without assuming that E is a target
+
+That the category of closed terms is a monoidal ∞-category is clause 1 of (Syn-Pair) (`kernel-soundness.md` §57.1). It is not proved in that form. `syn-pair-algebraic-gluing.md` replaces it by Lemma L: G is a morphism of models of the coherence theory, up to coherent cells. That is enough here.
+
+*Setting.* 𝕋 is the theory of Theorem 4. For J in □ let E_J be the strict 𝕋-model of syntactic J-diagrams, given by the span translation. It is strict along end faces, which is all that is claimed for it (`kernel-soundness.md` §40.1, (G-c)). So in this section E_•, Ẽ_• and Gl_• are diagrams over the end faces in □. C_• and P_• are strict over all of □. A morphism up to coherent cells from E_• to the 𝕋-models S(C_•) is a strict morphism
+```
+E_•  ←  Ẽ_•  →  S(C_•),
+```
+where Ẽ_• → E_• lifts against F_𝕋(∂D) → F_𝕋(D) for all disks D, relative to the faces of J. This is what an assignment of comparison cells by recursion on the generators gives, each relative to the ones on its boundary. *Input:* Lemma L in this form, over all J in □. It is `syn-pair-algebraic-gluing.md` §§1–3 and 10 (read), and for the present coherence rule `canonicity-new-kernel-assembled.md` §§4 and 14 (read).
+
+> **Theorem 7.** Let P_• → C_• × C_• be a Reedy fibration between Reedy fibrant diagrams that presents J ↦ [ Y_{(C^{[1]})^J} → Y_{C^J} × Y_{C^J} ]. Its algebraic structures can be chosen so that ends and restrictions preserve them. Put
+> ```
+> Gl_J  :=  Ẽ_J ×_{S(C_J)} S(P_J)          along ev₁.
+> ```
+> Then Gl_• is a strict diagram of strict 𝕋-models over the end faces, and Gl_• → Ẽ_• is a strict morphism. For a syntactic datum e in Ẽ_J(Γ), the displayed data over e are the points of a Kan complex, the fibre of Map(Sp Γ, P_J) → Map(Sp Γ, C_J) over the image of e. The map from displayed data over e to displayed data over the faces of J, and over a part of Γ, is a Kan fibration.
+
+*Proof.* C^{[1]} is a target, by example (b) of §1 at J = [1], so Theorem 5 applies to it, and P_• exists by Reedy replacement relative to C_• × C_•. The structures are chosen first on C_•, then on P_• over it, by the relative form of Lemma S: the relative matching maps of P_• are fibrations. Then S(P_•) → S(C_•) is a strict morphism of strict 𝕋-models by Theorem 4, and limits of 𝕋-models are computed on underlying sets. The last two statements are SM7 for the monomorphisms between the Sp Γ and for the relative matching maps of ev₁ : P_• → C_•. ∎
+
+A cell of Gl_J in gap g is by definition a syntactic cell f, a cell φ of C^J in the same gap, and a path y ∘ φ ≃ G(f) ∘ (x₁, …, x_n). This is the glued multimap of `syn-pair-algebraic-gluing.md` §2, now for all gaps and with strict faces. The formers choose displayed parts over the given syntactic part. They use the last two statements of the theorem and nothing else about the presentation.
+
+**What this settles.** M-3 is settled by the relative replacement, and no literal exponential for trees is needed. "Gl is a target" holds whenever E is one (Theorem 6), and canonicity does not need it (Theorem 7). What stays unproved is only that E itself is a target, and nothing uses it.
+
+## 8. The published statements used
 
 | Statement | Source | Opened |
 |---|---|---|
 | Pushouts of monoids along free maps, by a filtration with punctured cubes | Schwede–Shipley arXiv:math/9801082, proof of Lemma 5.2 | yes |
 | The Gray tensor on (∞,ω)-categories: strict on shapes, preserves colimits in each variable, compatible with completion | Campion arXiv:2311.00205v1, Cor. 3.5, Thm 3.14, Cor. 3.15 | yes |
 | Monoidal ∞-categories as monoids in a model category; rectification of diagrams; localisation | HA 4.1.8.4, HTT 4.2.4.4, A.3.7.3 | from memory |
-| Strict ω-categories of strongly loop-free complexes: decomposition of cells into cells with one top generator; Gray products of pasting diagrams are pasting diagrams | Steiner, *Omega-categories and chain complexes* | from memory |
+| Decomposition of a cell into cells with one top generator (Prop. 5.4, with Def. 5.3); strongly loop-free unital bases are closed under ⊗ (Example 3.10, Prop. 7.2) | Steiner, *Omega-categories and chain complexes*, arXiv:math/0403237v2 | yes |
+| The right adjoint of a strong monoidal functor is lax monoidal | HA 7.3.2.7 | from memory |
 | Algebraically fibrant objects | Nikolaus, as in `models-comparison-extensions.md` §B.2 | as cited there |

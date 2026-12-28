@@ -263,6 +263,8 @@ Core/Structures.v
 Core/StructuresExamples.v
 Core/CommaSourcesExamples.v
 Core/ImageSource.v
+Core/FullOver.v
+Core/FullOverExamples.v
 Core/OverObjectExamples.v
 Core/FirstExamples.v
 Core/CoinductiveExamples.v

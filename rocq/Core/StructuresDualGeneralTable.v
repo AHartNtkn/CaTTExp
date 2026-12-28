@@ -5,8 +5,14 @@
    the heads in its arity and result (the order of comparing-translations.md §3); [mk] builds a
    missing one by [makeS], which is [make] of Core/StructuresDualGeneral.v with the comparisons
    it needs taken from the table, or built and added. D at the table ([Dof]) sends a former to
-   its image there. Nothing is iterated, so no number of levels has to be chosen; the fuels
-   (8 for [mk], 200 for [ens_tm], [fuel] for [cmpS]) only bound nesting.
+   its image there. Nothing is iterated, so no number of levels has to be chosen. The fuels of
+   [ens_tm] and [cmpS] are the sizes of their inputs, which each recursion makes smaller, so
+   they never run out. The fuel of [mk] bounds the nesting of missing heads: a head is built
+   inside the build of one whose arity, result or index holds it. The order on heads of
+   [order_ok] (Core/StructuresDualGeneral.v, chains of length at most 6) leaves out heads inside
+   indexes, so it does not bound this nesting, and 8 is not shown to be enough, even on the
+   survey's rows (S145). At the refused rows a fuel of 16 refuses them too (a run outside the
+   build). The typing inside the construction ([ty_of2]) also takes the size as its fuel.
 
    The dual index ([dix]) is map_data of the index, except at (unit) and (unit-β), whose index
    holds a type C over the components of h. D reverses the components of type ≡, and the row at
@@ -17,17 +23,17 @@
    Results, each row checked by svD of Core/StructuresDualSurvey.v at D of its table: the image
    has the dual type at the 9 rows of [Linv], at the lift cell at z, at the same 12 of the 19
    rows of [Lmv] as before, and at 5 of the 9 lift cells of last structures of [Llast] (2 of
-   which pass with no move, [last_lift_cells]). It is refused at (nat-β) at Ep3, at (unit) at C := the type of the lift cell
-   at s, and at two lift cells of last structures. At each of these (seen in a debug run, not checked here), the first pair that the
-   construction cannot compare is a variable or a coherence on one side and (nat) on the other:
-   the term of the row at the index and the term of the row at the dual index are not read head
-   by head, because the dual index holds D-images (notes/comparing-translations.md §5, the
-   reading by (D, D)). The globe rows ((nat-β) at E3 and EG, the lift cells at E3 and EG) and
-   (nat-β) at Q and two lift cells at Q are not here: measured separately, the table is built in
-   seconds, but the image grows about tenfold for each level of the order (620,000 nodes at the lift cell at
-   E3), and checking it is slow. The lift cell at E3, which four levels of
-   Core/StructuresDualGeneral.v refused, passes in about ten minutes,
-   [svT 8 (lc true 1 6) (sig E3)], too slow for the build. *)
+   which pass with no move, [last_lift_cells]). It is refused at (nat-β) at Ep3, at (unit) at
+   C := the type of the lift cell at s, and at two lift cells of last structures. At each of
+   these (traced in debug runs, not checked here), a via head of the row has two arguments
+   exchanged at the dual index, which a comparison that pairs arguments by place cannot match;
+   at (unit) the entry C also needs T(x) ≡ x′⁻¹ at a turned component
+   (notes/structures-duality-d.md §3). The globe rows ((nat-β) at E3 and EG, the lift cells at
+   E3 and EG) and the rows at Q are not here: measured separately, the table is built in
+   seconds, but the image grows about tenfold for each level of the order (620,000 nodes at the
+   lift cell at E3), and checking it is slow. In separate runs, the lift cell at E3, which four
+   levels of Core/StructuresDualGeneral.v refused, and (nat-β) at E3, EG and Q pass, in 8 to 16
+   minutes each ([svT 8 k ix] at those rows of [Lmv]). *)
 From Stdlib Require Import Lists.List.
 From CaTTExp Require Import Core.Syntax Core.Typing Core.Maps Core.StructureNames Core.Structures Core.Kernel Core.Contract Core.ContractDual Core.Cells Core.StructuresExamples Core.StructuresDualExamples Core.StructuresDualSurvey Core.StructuresDualGeneral.
 Import ListNotations.
@@ -114,7 +120,7 @@ with ens_sub (f : nat) (s : Sub name) (tb : tbl) : tbl := match f with 0 => tb |
 with ens_data (f : nat) (d : Data name) (tb : tbl) : tbl := match f with 0 => tb | S f =>
   match d with d_nil => tb | d_ctx G _ d => ens_data f d (ens_ctx f G tb) | d_ty A d => ens_data f d (ens_ty f A tb)
   | d_tm t d => ens_data f d (ens_tm f t tb) | d_sub s d => ens_data f d (ens_sub f s tb) end end.
-Definition cmpT := cmpS rec fuel.
+Definition cmpT q t0 t0' := cmpS rec (szT t0) q t0 t0'.
 Definition tdataS (q : st) (A0 A' : Ty name) (tb : tbl) : option (bool * Ty name * bool * Tm name * Tm name * Tm name * Tm name * Tm name * Tm name) * tbl :=
   let Dm := Dof tb in let AD := subst_ty (map_ty Dm A0) (s_D q) in
   let go (dir : bool) (M0 : Ty name) (u0 w0 : Tm name) (M0' : Ty name) (u0' w0' : Tm name) :=
@@ -159,7 +165,7 @@ Fixpoint stepsS (q : st) (n i : nat) (D0 D' : Ctx name) (tb : tbl) : option st *
   match stepS q (entryT D0 i) (entryT D' i) tb with (Some q, tb) => stepsS q n (S i) D0 D' tb | (None, tb) => (None, tb) end end.
 Definition make_genS (D0 : Ctx name) (R0 : Ty name) (D' : Ctx name) (R' : Ty name) (F' : Sub name -> Tm name)
     (fixed : option (@table_map name name -> Tm name)) (tb : tbl) : option hat * tbl :=
-  let tb := ens_ty 200 R0 (ens_ctx 200 D0 tb) in
+  let tb := ens_ty (szY R0) R0 (ens_ctx (szC D0) D0 tb) in
   let n := len D0 in
   let q0 := {| s_G := empty; s_D := sub_empty; s_P := sub_empty; s_hats := []; s_marks := []; s_lay := [] |} in
   match stepsS q0 n 0 D0 D' tb with (None, tb) => (None, tb) | (Some q, tb) =>
@@ -195,14 +201,14 @@ Definition makeS (t t' : Tm name) (tb : tbl) : option hat * tbl := match t, t' w
   | coh D0 A0 _, coh D' A' _ => make_genS D0 A0 D' A' (coh D' A') (Some (fun Dm => map_tm Dm (coh D0 A0 (ids (len D0))))) tb
   | _, _ => (None, tb) end.
 End S2.
-(* the recursion: compute the pair and store it; fuel bounds the nesting *)
+(* the recursion: compute the pair and store it; n bounds the nesting of missing heads *)
 Fixpoint mk (n : nat) (a b : Tm name) (tb : tbl) : option hat * tbl := match n with 0 => (None, tb) | S n =>
   match find tb a b with Some h => (Some h, tb) | None =>
     let '(oh, tb) := makeS (mk n) a b tb in
     match oh with Some h => (Some h, (a, b, h) :: tb) | None => (None, tb) end end end.
 (* the table for a row, and the test of the survey with it *)
 Definition table_for (n : nat) (k : name) (ix : Data name) : tbl :=
-  ens_tm (mk n) 200 (former k ix sub_empty) [].
+  ens_tm (mk n) (szT (former k ix sub_empty)) (former k ix sub_empty) [].
 Definition svT n k ix := svD (Dof (table_for n k ix)) k ix.
 
 (* the rows *)

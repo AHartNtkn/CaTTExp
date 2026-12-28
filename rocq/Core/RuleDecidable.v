@@ -10,7 +10,7 @@
    are bounded is a condition on the table ([typed_calm] in [rule_falls]). It holds with
    cap = 0 when every source has one input, since then no gap is a middle one. *)
 From Stdlib Require Import Arith.PeanoNat Bool.Bool Lists.List Lia.
-From CaTTExp Require Import Core.Syntax Core.Typing Core.Cells Core.CellsTyped Core.Contract Core.ContractSteps Core.ContractTable Core.CheckerComplete.
+From CaTTExp Require Import Core.Syntax Core.Typing Core.Cells Core.CellsTyped Core.Contract Core.ContractPoint Core.ContractSteps Core.ContractTable Core.CheckerComplete.
 Import ListNotations.
 
 Section Rank.
@@ -195,8 +195,9 @@ Ltac inside := first [exact (le_n _) | eapply Nat.le_trans; [|apply Nat.le_max_l
 (* The rows of the rule fall, for any condition on the pattern. (coh-β) names (coh′) at
    the same index, and (eqv) has cells up to two dimensions above its type. *)
 Hypothesis via_low : bonus (cell (via_name true)) = S (bonus (cell (via_name false))).
+Hypothesis con_low : bonus (cell (con_name true)) = S (bonus (cell (con_name false))).
 Hypothesis eqv_low : 2 <= bonus (cell (eqv_name false)) /\ bonus (cell (eqv_name true)) = S (bonus (cell (eqv_name false))).
-Context (same : K -> K -> bool) (extra : K -> bool) (accept : Ctx K -> Ty K -> bool).
+Context (same : K -> K -> bool) (extra : K -> bool) (accept : Ctx K -> Ty K -> bool) (same_sound : forall k l, same k l = true -> k = l).
 Definition falls_at (k : K) (ix : Data K) (r : row K) : Prop := high_ctx K rank (arity r) < rank k ix /\ high_ty K rank (result r) < rank k ix /\
   Forall (fun h => high_premise K rank h < rank k ix) (premises r).
 (* The premises of a typed row say that Δ, or the type of (eqv), is calm, if typed types are. *)
@@ -206,7 +207,7 @@ Proof. induction 1 as [|G A g IH a]; [intros x A; discriminate|apply calm_extend
 Theorem rule_falls c ix r : coh_rows_with cell same extra accept c ix = Some r -> ok_all K T (given r) -> falls_at (cell c) ix r.
 Proof.
   destruct high_is as (h1 & h2 & h3 & h4 & _). unfold falls_at, high_premise. rewrite h3, h1.
-  destruct c as [|co|co]; cbn [coh_rows_with].
+  destruct c as [|co|co|co]; cbn [coh_rows_with].
   - destruct ix as [|D [|] [| |A [|G0 [|] [| |A0 [| | | |keep [| | | |]]| |]| | |]| |]| | |]; try discriminate.
     destruct (full_contraction cell D) as [[[G k] l]|] eqn:c; [|discriminate]. destruct (_ && _); [|discriminate]. intros [= <-] all. cbn [arity result premises] in *.
     assert (qD : calm_ctx D) by (inversion all as [|? ? here _]; inversion here; subst; now apply typed_calm_ctx).
@@ -238,6 +239,26 @@ Proof.
     pose proof (h_arrow_of G (var (len (poles G))) (var (len (poles G) + 1)) (former (cell (eqv_name false)) (d_ty G d_nil) (ids (len (poles G) + 7))) qG) as s1.
     cbn [h_tm h_data size] in s1. rewrite h_ids, light in s1.
     split; [|split]; [| |repeat apply Forall_cons; [|apply Forall_nil]; rewrite h1, h3]; unfold rank; rewrite ?light; cbn [h_data size]; try lia. destruct co; cbn [h_ty h_tm]; rewrite ?light; lia.
+  - destruct ix as [|D [|] [| |C [| | | |]| |]| | |]; try discriminate. destruct (contractible same D) as [[[P B] u]|] eqn:c; [|discriminate]. destruct (negb _); [|discriminate].
+    apply (contractible_sound same same_sound) in c as [_ [d ->]]. intros found all. set (C0 := subst_ty C (start cell P B u)) in *. set (D := pair_ctx d P B u) in *.
+    assert (qB : calm B).
+    { assert (qD : calm_ctx D) by (destruct co; injection found as <-; inversion all as [|? ? _ more]; inversion more as [|? ? here _]; inversion here; subst; now apply typed_calm_ctx).
+      refine (qD (len P) B _). unfold D, pair_ctx. cbn [lookup len]. rewrite Nat.eqb_refl. destruct (Nat.eqb_spec (len P) (S (len P))); [lia|reflexivity]. }
+    set (M := Nat.max (h_data (con_ix D C)) (size (con_ix D C))). assert (R : forall co, rank (cell (con_name co)) (con_ix D C) = S M + bonus (cell (con_name co))) by (intros; unfold rank, M; rewrite light; lia).
+    assert (m : h_ctx P <= M /\ h_ty B <= M /\ h_tm u <= M /\ S (cap + dim B) <= M /\ h_ctx D <= M /\ h_ty C <= M).
+    { unfold M, con_ix, D, pair_ctx, towards. destruct d; cbn [h_data size h_ctx h_ty h_tm dims dim]; lia. }
+    clearbody M. destruct m as (m1 & m2 & m3 & m4 & m5 & m6). pose proof (refl_height B u qB) as r1.
+    assert (hs : h_sub (start cell P B u) <= M) by (unfold start; cbn [h_sub]; rewrite h_ids; lia).
+    assert (hC : h_ty C0 <= M) by (unfold C0; eapply Nat.le_trans; [apply h_subst|lia]).
+    change (d_ctx D [] (d_ty C d_nil)) with (con_ix D C) in *. rewrite R.
+    assert (two : Forall (fun h => high_premise K rank h <= M) [is_ty D C; is_sub P (start cell P B u) D])
+      by (repeat apply Forall_cons; try apply Forall_nil; cbn [high_premise]; rewrite ?h1, ?h2, ?h3, ?h4; lia).
+    destruct co; injection found as <-; cbn [arity result premises]; rewrite ?h1, ?h3; (split; [|split; [|revert two; apply Forall_impl; intros h; unfold high_premise; lia]]).
+    + cbn [h_ctx]. lia.
+    + change (h_ty (eqv C0 (former (cell (con_name false)) (con_ix D C) (sub_extend (start cell P B u) (var (len P)))) (var (len P)))) with
+        (Nat.max (h_ty C0) (Nat.max (Nat.max (rank (cell (con_name false)) (con_ix D C)) (Nat.max (h_sub (start cell P B u)) 0)) 0)). rewrite (R false), con_low. lia.
+    + cbn [h_ctx]. lia.
+    + lia.
 Qed.
 End Rank.
 
@@ -246,13 +267,13 @@ End Rank.
 Section Table.
 Context {N : Type} (eq_name : N -> N -> bool) (eq_sound : forall a b, eq_name a b = true -> a = b) (eq_refl_ : forall a, eq_name a a = true).
 Local Notation T := (kernel_table eq_name eq_sound).
-Definition rule_bonus (k : named N) : nat := match k with rule (via_name true) => 1 | rule (eqv_name co) => if co then 3 else 2 | _ => 0 end.
+Definition rule_bonus (k : named N) : nat := match k with rule (via_name true) | rule (con_name true) => 1 | rule (eqv_name co) => if co then 3 else 2 | _ => 0 end.
 Definition no_weight {K} (k : K) (ix : Data K) (a b : nat) : nat := 0.
 Definition typed_dec : Ctx (named N) -> Tm (named N) -> Ty (named N) -> bool := decide (named N) T (rank rule_bonus 0 no_weight).
 Theorem typing_decided G t A : typed_dec G t A = true <-> inhabited (ok_ctx (named N) T G * ok_tm (named N) T G t A).
 Proof.
   apply decide_iff; [exact (same_named_refl eq_name eq_refl_)|]. intros [c|n] ix r; [|discriminate].
-  apply (rule_falls rule rule_bonus 0 no_weight); [reflexivity|reflexivity|reflexivity|split; [apply le_n|reflexivity]|].
+  apply (rule_falls rule rule_bonus 0 no_weight); [reflexivity|reflexivity|reflexivity|reflexivity|split; [apply le_n|reflexivity]|exact (same_name_sound _ T)|].
   intros G' A' d. apply low_calm. exact (typed_low T (fun _ => le_n 1) G' A' d).
 Qed.
 End Table.

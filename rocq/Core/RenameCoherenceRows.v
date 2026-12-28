@@ -90,12 +90,21 @@ Qed.
 Local Lemma has_arrows_relabel A : has_arrows (rty A) = has_arrows A.
 Proof. destruct A as [|? ? ? []|]; reflexivity. Qed.
 
+Local Lemma relabel_tm_in n t : tm_in n (rtm t) = tm_in n t.
+Proof. apply Bool.eq_iff_eq_true. now rewrite !(proj1 (proj2 Variables.vars_below)), (proj1 (RenameContraction.variables_relabel (rho := rho))). Qed.
+Local Lemma contractible_relabel D : contractible same' (rctx D) = option_map (fun '(P, B, u) => (rctx P, rty B, rtm u)) (contractible same D).
+Proof.
+  destruct D as [|[|P B] [|? ? ? ?|B' l r]]; try reflexivity. cbn [relabel_ctx relabel_ty contractible]. rewrite relabel_len, cmp_ty.
+  change (@var L (len P)) with (rtm (@var K (len P))). rewrite !(proj1 (proj2 equality)), !relabel_tm_in.
+  repeat match goal with |- context [if ?b then _ else _] => destruct b end; reflexivity.
+Qed.
+
 Lemma coherence_row_relabel accept accept' :
   (forall D A, accept' (rctx D) (rty A) = accept D A) -> forall c ix,
   coh_rows_with rc' same' in_patterns accept' c (rdata ix) =
     option_map (relabel_row label) (coh_rows_with rc same in_patterns accept c ix).
 Proof.
-  intros accepts c ix. destruct c as [|comparison|comparison].
+  intros accepts c ix. destruct c as [|comparison|comparison|comparison].
   - destruct ix as [|D [|x xs] rest| | |]; try reflexivity.
     destruct rest as [| |A rest| |]; try reflexivity.
     destruct rest as [|D0 [|x xs] rest| | |]; try reflexivity.
@@ -138,6 +147,16 @@ Proof.
       rewrite <- (inverse_context_relabel (rho := rho)); try reflexivity.
     rewrite (arrow_of_relabel (rho := rho)). try rewrite (RenameContraction.poles_relabel (rho := rho)), relabel_len.
     cbn [relabel_tm relabel_data]. now rewrite (RenameContraction.ids_relabel (rho := rho)).
+  - destruct ix as [|D [|x xs] rest| | |]; try reflexivity.
+    destruct rest as [| |C rest| |]; try reflexivity.
+    destruct rest; try reflexivity.
+    cbn [coh_rows_with relabel_data]. rewrite contractible_relabel.
+    destruct (contractible same D) as [[[P B] u]|]; cbn [option_map]; [|reflexivity].
+    change (@star L) with (rty (@star K)). rewrite cmp_ty. destruct (negb _); [|reflexivity].
+    assert (e : rsub (start rc P B u) = start rc' (rctx P) (rty B) (rtm u)).
+    { unfold start. cbn [relabel_sub]. now rewrite (refl_relabel (rho := rho)), (RenameContraction.ids_relabel (rho := rho)), relabel_len. }
+    destruct comparison; unfold relabel_row; cbn [option_map arity result premises map relabel_premise relabel_ty relabel_tm relabel_data relabel_ctx relabel_sub];
+      fold (relabel_ty label) (relabel_tm label) (relabel_ctx label) (relabel_sub label); now rewrite cv, e, ?relabel_len.
 Qed.
 End Renaming.
 

@@ -120,18 +120,27 @@ Proof. vm_compute. reflexivity. Qed.
 Example inverse_data_stays : refused Inv (e (v 0) (v 1)) = true. Proof. vm_compute. reflexivity. Qed.
 Example no_move_backwards : refused Mv (o (v 1) (v 3)) = true. Proof. vm_compute. reflexivity. Qed.
 
-(* The second form: the inverse through the pattern y ≡ x over (x, y, c) itself, and
-   f : x → z moved along c : x ≡ y through the pattern x → z over (x, z, f), with
-   the comparison cells. *)
-Definition point_sub := args [v 0; v 0; rf star (v 0)].
-Definition through co := via rule_ co C1 [2] (e (v 1) (v 0)) C1 (e (v 1) (v 0)) point_sub.
-Example second_form : in_ C1 (through false (ids 3)) (e (v 1) (v 0)) = true. Proof. vm_compute. reflexivity. Qed.
-Example second_form_value : in_ (ctx [star]) (through true (ids 1)) (eqv (e (v 0) (v 0)) (through false point_sub) (inverse (v 0) (v 0) (rf star (v 0)))) = true.
+(* (con): contraction of y and c at the end of a context, for c in either direction. The
+   inverse of c : x ≡ y from refl_x : x ≡ x, and |c|⁻¹ for c : y ≡ x from 1_x. *)
+Definition C1' := ctx [star; star; e (v 1) (v 0)].
+Definition inv_ co s := con rule_ co C1 (e (v 1) (v 0)) s.
+Definition arrow_' co s := con rule_ co C1' (o (v 0) (v 1)) s.
+Example con_inverse : in_ C1 (inv_ false (args [v 0; v 1; v 2; rf star (v 0)])) (e (v 1) (v 0)) = true. Proof. vm_compute. reflexivity. Qed.
+Example con_reversed : in_ C1' (arrow_' false (args [v 0; v 1; v 2; one (v 0)])) (o (v 0) (v 1)) = true. Proof. vm_compute. reflexivity. Qed.
+(* (con-β): at y := x and c := refl_x the value is p *)
+Example con_value : in_ (ctx [star; e (v 0) (v 0)]) (inv_ true (ids 2)) (eqv (e (v 0) (v 0)) (inv_ false (args [v 0; v 0; rf star (v 0); v 1])) (v 1)) = true. Proof. vm_compute. reflexivity. Qed.
+Example con_value_reversed : in_ (ctx [star; o (v 0) (v 0)]) (arrow_' true (ids 2)) (eqv (o (v 0) (v 0)) (arrow_' false (args [v 0; v 0; rf star (v 0); v 1])) (v 1)) = true. Proof. vm_compute. reflexivity. Qed.
+(* The row is there when the last two entries are y and a cell between y and a term without y,
+   and the type is not ⋆ *)
+Definition con_row D C := match coh_rows rule_ name_eqb (con_name false) (con_ix D C) with Some _ => true | None => false end.
+Example con_reads : [con_row C1 (e (v 1) (v 0)); con_row C1 star; con_row C2 (e (v 0) (v 3)); con_row (ctx [star; star; e (v 0) (v 1); star]) (o (v 0) (v 1));
+  con_row (ctx [star; e (v 0) (v 0)]) (o (v 0) (v 0)); con_row (ctx [star; star; o (v 0) (v 1)]) (o (v 0) (v 1))] = [true; false; true; false; false; false].
 Proof. vm_compute. reflexivity. Qed.
-Definition moved P B r := via rule_ false Mv [4] (o (v 3) (v 1)) P B r (ids 5).
-Example second_form_moves : in_ Mv (moved F1 H (ids 3)) (o (v 3) (v 1)) = true. Proof. vm_compute. reflexivity. Qed.
-(* Refused: 1_x : x → x over a point, taken at z and at x. The type has to be x → z. *)
-Example wrong_instance : map (fun i => in_ Mv (moved (ctx [star]) (o (v 0) (v 0)) (args [v i])) (o (v 3) (v 1))) [0; 1] = [false; false]. Proof. vm_compute. reflexivity. Qed.
+(* f : x → z moved along c : x ≡ y *)
+Definition Mv_f p := con rule_ false Mv (o (v 3) (v 1)) (args [v 0; v 1; v 2; v 3; v 4; p]).
+Example con_moves : in_ Mv (Mv_f (v 2)) (o (v 3) (v 1)) = true. Proof. vm_compute. reflexivity. Qed.
+(* Refused: 1_x and 1_z, whose types are not x → z *)
+Example wrong_instance : map (fun i => in_ Mv (Mv_f (one (v i))) (o (v 3) (v 1))) [0; 1] = [false; false]. Proof. vm_compute. reflexivity. Qed.
 (* What is left is listed in the order in which it is a pasting context, if there is one, whatever
    its order in Δ. x, z, h : x → z, y, f, g, c : f ; g ≡ h leaves x, z, y, f, g, a pasting context in
    the order x, y, f, z, g. [listed_as order] is the coherence with what is left in a given order:
@@ -165,7 +174,7 @@ Definition shape_checks hs m k : bool := let A := shape (K := name) m k in let h
   (Nat.eqb (m + k) 0 || is_pattern rule_ name_eqb (disk A) (pattern rule_ A) && has (pattern rule_ A) (generic A)).
 Definition shapes n := flat_map (fun d => map (fun m => (m, d - m)) (seq 0 (S d))) (seq 0 (S n)).
 Lemma shapes_checked hs : forallb (fun p => shape_checks hs (fst p) (snd p)) (shapes 6) = true. Proof. vm_compute. reflexivity. Qed.
-Lemma name_eqb_refl a : name_eqb a a = true. Proof. destruct a as [[|[]|[]]|n]; cbn; auto using Nat.eqb_refl. Qed.
+Lemma name_eqb_refl a : name_eqb a a = true. Proof. destruct a as [[|[]|[]|[]]|n]; cbn; auto using Nat.eqb_refl. Qed.
 Lemma shape_ok hs m k : m + k <= 6 -> refl_good rule_ (table_with hs) (shape m k) * (m + k <> 0 -> pattern_good rule_ (table_with hs) (shape m k)).
 Proof.
   intros le. pose proof (proj1 (forallb_forall _ _) (shapes_checked hs) (m, k)) as here.
@@ -192,9 +201,9 @@ Proof.
   split; [exact (to_r r)|]. intros other. apply to_p, p. rewrite <- f. now destruct A.
 Qed.
 Context (P : Ctx name) (B : Ty name) (a : Tm name) (A : Ty name) (wP : ok_ctx name S P) (dB : ok_ty name S P B) (da : ok_tm name S P a B)
-  (sA : is_star A = false) (dA : ok_ty name S (motive_ctx P B a) A) (lB : last_gaps B = true) (lA : last_gaps A = true) (sB6 : dim B <= 6) (sA6 : dim A <= 6).
-Definition induction := ind_ok rule_ S (fun _ _ _ e _ => e) name_eqb_refl P B a A wP dB da sA dA (refl_typed_at rule_ S P B a (fst (shape_of P B dB lB sB6)) (last_low B lB) dB da) (snd (shape_of _ A dA lA sA6) sA) lA.
-Definition induction_at_base := ind_at_base rule_ S (fun _ _ _ e _ => e) name_eqb_refl P B a A wP dB da sA dA (refl_typed_at rule_ S P B a (fst (shape_of P B dB lB sB6)) (last_low B lB) dB da) (snd (shape_of _ A dA lA sA6) sA) lA.
+  (sA : is_star A = false) (dA : ok_ty name S (motive_ctx P B a) A) (lB : last_gaps B = true) (sB6 : dim B <= 6).
+Definition induction := ind_ok rule_ S (fun _ _ _ e _ => e) name_eqb_refl P B a A wP dB da sA dA (refl_typed_at rule_ S P B a (fst (shape_of P B dB lB sB6)) (last_low B lB) dB da).
+Definition induction_at_base := ind_at_base rule_ S (fun _ _ _ e _ => e) name_eqb_refl P B a A wP dB da sA dA (refl_typed_at rule_ S P B a (fst (shape_of P B dB lB sB6)) (last_low B lB) dB da).
 End Six.
 
 (* |c| and (eqv), at types of dimension up to 6, over any heads *)

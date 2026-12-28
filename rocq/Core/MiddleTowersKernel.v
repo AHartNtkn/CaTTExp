@@ -45,4 +45,36 @@ Lemma dk_len k : len (dk k) = S (S n + 2 * k).
 Proof. unfold dk. rewrite vctx_len, length_app, (tl_len mm n g middle). cbn. lia. Qed.
 Lemma disk_tA k : 1 <= k -> disk (tA k) = dk k.
 Proof. intros l. unfold disk, dk, vctx. rewrite poles_tA, generic_tA by exact l. unfold vctx. now rewrite app_assoc, (fold_left_app _ (repeat star (S n) ++ tl_ k) [tA k]). Qed.
+Lemma tl_in k B : In B (tl_ k ++ [tA k]) -> exists j, B = tA j.
+Proof.
+  induction k as [|k IH]; intros i; [destruct i as [<-|[]]; now exists 0|]. rewrite tl_S, <- app_assoc in i. apply in_app_or in i as [i|[<-|[<-|[<-|[]]]]].
+  - apply IH. apply in_or_app. now left.
+  - now exists k.
+  - now exists k.
+  - now exists (S k).
+Qed.
+Lemma dk_lookup k c B : lookup (dk k) c = Some B -> B = star \/ exists j, B = tA j.
+Proof.
+  unfold dk, vctx. rewrite MiddleTowers.lookup_fold. cbn [len]. destruct (Nat.ltb_spec c 0); [lia|]. intros e. apply nth_error_In in e. apply in_app_or in e as [e|e].
+  - left. now apply repeat_spec in e.
+  - right. now apply (tl_in k).
+Qed.
+Lemma dk_pure k : 1 <= k -> pure_ctx (dk k) = false.
+Proof.
+  intros l. unfold dk, vctx. rewrite app_assoc, fold_left_app. cbn [fold_left pure_ctx]. destruct k as [|k]; [lia|]. rewrite (tA_S mm n g middle).
+  destruct g as [|[|g']]; [lia|lia|]. cbn [pure_ty]. apply andb_false_r.
+Qed.
+Lemma refl_at_S (r : nat) (cell : coh_name -> K) B u : refl_at cell (S r) B u =
+  coherence cell (refl_at cell r) (extend (poles B) (generic B)) (eqv (generic B) (var (len (poles B))) (var (len (poles B)))) (sub_extend (boundary B) u).
+Proof. reflexivity. Qed.
+Theorem refl_tA (cell : coh_name -> K) k : 1 <= k ->
+  refl_ cell (generic (tA k)) (top (tA k)) = former (cell plain_name) (index (dk k) (reflT mm n g k) (dk k) (reflT mm n g k) (ids (len (dk k)))) (ids (len (dk k))).
+Proof.
+  intros l. unfold top. rewrite (poles_len_tA k l), (generic_tA k l). unfold Contract.refl_. rewrite refl_at_S, (poles_len_tA k l), (poles_tA k l), (generic_tA k l), (boundary_tA k l).
+  change (extend (vctx n (tl_ k)) (tA k)) with (fold_left extend [tA k] (vctx n (tl_ k))). unfold vctx. rewrite <- fold_left_app, <- app_assoc. fold (vctx n (tl_ k ++ [tA k])). fold (dk k).
+  unfold coherence. rewrite contract_nothing.
+  - cbn [option_map]. unfold arranged. rewrite (dk_pure k l), orb_true_r. rewrite (proj1 (subst_ids _)), dk_len. reflexivity.
+  - intros c lc. destruct (to_go _ (dk k) _ c) eqn:t; [|reflexivity]. apply to_go_ok in t as (_ & _ & B & a & b & e).
+    destruct (dk_lookup k c _ e) as [d|[j d]]; [discriminate|]. destruct (tA_form mm n g middle j) as (C & t' & u' & h & e'). congruence.
+Qed.
 End Spheres.

@@ -1,25 +1,10 @@
-From CaTTExp.Checker Require Import Check.
-From CaTTExp.Facts Require Import Equality.
+From CaTTExp.Facts Require Import Equality PlaceChecks PlacesSound.
 Import ListNotations.
-
-(* The witness validator is sound given the soundness of the place checks. *)
-Section PremiseSoundness.
-Variable fuel : nat.
-Hypothesis term_places_sound : forall vis w, term_b fuel vis [] None w = true -> star_term vis [] None w.
-
-Local Lemma over_last_sound k t : over_last k t = true -> over_ctx k t.
-Proof. intro H. exists (unwk k t). now apply eqtm_eq. Qed.
-
-Local Lemma maps_test_sound A : of_maps_b A = true -> of_maps A.
-Proof. induction A as [|Xs Z|k g A IH t u]; cbn; try discriminate; auto. Qed.
 
 Local Lemma equality_test_sound A : only_eq_b A = true -> only_eq A.
 Proof. induction A as [|Xs Z|k g A IH t u]; cbn; try discriminate; auto. destruct k; cbn; auto; discriminate. Qed.
 
-Local Lemma sign_test_sound a b : same_sign_b a b = true -> same_sign a b.
-Proof. destruct a as [[[] []]|], b as [[[] []]|]; cbn; auto; discriminate. Qed.
-
-Local Lemma witness_at_sound P W w S variance fs :
+Local Lemma witness_at_sound fuel P W w S variance fs :
   witness_at fuel (dummies (sg_mor P) ++ entries P) W w = Some (S, variance, fs) ->
   value_at P S W variance fs.
 Proof.
@@ -31,21 +16,17 @@ Proof.
     apply andb_true_iff in valid as [valid term].
     apply andb_true_iff in valid as [same fixed].
     apply eqtm_eq in same. subst W.
-    apply value_itself; [now apply term_places_sound|now apply over_last_sound].
+    apply value_itself; [now apply (term_places_sound fuel)|now apply over_last_sound].
   - destruct (eqtm W (pull (val_total w) S' (val_source w) (val_map w) f) && over_last k S'
       && term_b fuel vis [] None w) eqn:valid;
       intro H; inversion H; subst; clear H.
     apply andb_true_iff in valid as [valid term].
     apply andb_true_iff in valid as [same fixed].
     apply eqtm_eq in same. subst W.
-    apply value_after; [now apply term_places_sound|now apply over_last_sound].
+    apply value_after; [now apply (term_places_sound fuel)|now apply over_last_sound].
 Qed.
 
-End PremiseSoundness.
-
-Theorem natural_premises_from_sound fuel Σ Γ P A choose ps
-    (term_places_sound : forall vis w, term_b fuel vis [] None w = true -> star_term vis [] None w)
-    (covariant_places_sound : forall vis t, cov_b fuel vis [] None t = true -> cov vis [] None t) :
+Theorem natural_premises_from_sound fuel Σ Γ P A choose ps :
   In ps (natural_premises_from fuel Γ P A choose) -> rule Σ (j_natural Γ P A) ps.
 Proof.
   set (vis := dummies (sg_mor P) ++ entries P).
@@ -69,7 +50,7 @@ Proof.
     apply andb_true_iff in good as [same sign].
     apply eqtm_eq in same. subst T.
     cbn in H. destruct H as [<-|[]].
-    exists S, g, h, fs, gs. repeat split; eauto using witnesses_sound, sign_test_sound. }
+    exists S, g, h, fs, gs. repeat split; eauto using witnesses_sound, same_sign_b_sound. }
   unfold natural_premises_from. fold vis witnesses both.
   destruct (base_type A) as [Xs Z] eqn:base.
   destruct (of_maps_b A && forallb (over_last (total entry_size vis)) Xs && cov_b fuel vis [] None Z) eqn:maps.
@@ -77,10 +58,9 @@ Proof.
     apply andb_true_iff in maps as [maps target].
     apply andb_true_iff in maps as [maps sources].
     apply natural_maps.
-    + now apply maps_test_sound.
-    + rewrite base. apply Forall_forall. intros W belongs. apply over_last_sound.
-      rewrite forallb_forall in sources. now apply sources.
-    + rewrite base. now apply covariant_places_sound.
+    + now apply of_maps_b_sound.
+    + rewrite base. eapply forallb_sound; [apply over_last_sound|exact sources].
+    + rewrite base. now apply (covariant_places_sound fuel).
   - destruct (equality_of A) as [[W W']|] eqn:ends.
     + intro H. apply both_sound in H as (S & g & g' & fs & fs' & w & w' & sign & ->).
       apply r_natural. eapply natural_values; eassumption.

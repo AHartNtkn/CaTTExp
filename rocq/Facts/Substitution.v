@@ -184,7 +184,7 @@ Proof.
   now rewrite comp.
 Qed.
 
-Local Lemma ren_ren f g h : (forall n, g (f n) = h n) ->
+Lemma ren_ren f g h : (forall n, g (f n) = h n) ->
   forall t, ren g (ren f t) = ren h t.
 Proof.
   intros comp t. apply (traverse_tm_comp rename_var rename_var rename_var up_ren up_ren up_ren
@@ -219,7 +219,7 @@ Proof.
     intros f' g' h' agree n. apply agree.
 Qed.
 
-Local Lemma shift_lookup m g n : up_ren m g (m + n) = m + g n.
+Lemma shift_lookup m g n : up_ren m g (m + n) = m + g n.
 Proof.
   unfold up_ren. assert (above : (m + n <? m) = false) by (apply Nat.ltb_ge; lia).
   rewrite above. replace (m + n - m) with n by lia. reflexivity.

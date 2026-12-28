@@ -43,6 +43,14 @@ Example the_checker_rejects_the_unbound_total :
   run [] 4 [] (j_natural [] P C) = side_fails (j_natural [] P C).
 Proof. reflexivity. Qed.
 
+(* Both pulls use the projection of the hidden El. Only the second uses its total object. *)
+Local Definition hidden_el := [el Cocart After fib_size; carrier].
+
+Example fixed_pull_requires_the_total_of_the_detected_family :
+  fixed_b 3 [] hidden_el (Some top) (pull top top (var 8) (var 6) (var 9)) = false /\
+  fixed_b 3 [] hidden_el (Some top) (pull (var 7) top (var 8) (var 6) (var 9)) = true.
+Proof. vm_compute. auto. Qed.
+
 Local Definition ambient_family := FC Cocart After.
 Local Definition ambient_equality := eqT star (var 7) (var 7).
 Local Definition malformed_family := ambient_family ++ [maps [var 0] (var 0)].

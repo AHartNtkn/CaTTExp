@@ -1,6 +1,7 @@
-(* A checker for the table of Rules.v, for the tests. It runs [rule_tm] itself, so a term is accepted with the type that the table
-   gives. The side conditions are decided by Decide.v and by the functions below. None of this is proved: an accepted test says
-   that the programs accept it, and the relation [derivable] is the definition. *)
+(* The executable checker for Rules.v uses [rule_tm] to find a term's type and
+   premises. Facts/PlacesSound.v proves soundness of the place checks, and
+   Facts/NaturalityPremises.v validates the returned naturality premises.
+   The kernel relation [derivable] defines derivability. *)
 From CaTTExp.Kernel Require Export Rules.
 From CaTTExp.Checker Require Export Decide.
 
@@ -41,17 +42,20 @@ Definition value_of_total (hid : list entry) (t : tm) : option value := match t 
           option_map (fun p => pulled S_ f (var (fst p)) (snd p)) (find (fun p => eqtm t (pull E S_ (var (fst p)) (fam_map (snd p)) f)) (els hid))
       | carrier :: field (maps _ B) _ :: _ | carrier :: proj B :: _ => structure_over P B | _ => None end
   | _ => None end.
+Definition star_comma_at (P : sg) (X : tm) (r : option nat) (flip : bool) (F G : value)
+    : option (bool * tm * family * option tm * tm * family) :=
+  let un := tr_fam (nat -> nat) (fun f n => var (f n)) up_ren (fun n => n - 3) in
+  match F, G with
+  | pulled _ (var _) N F, pulled _ x M G =>
+      let x' := match x with coh _ _ (g :: _) => Some (unwk 3 g) | _ => None end in
+      let N := unwk 3 N in let M := unwk 3 M in let F := un F in let G := un G in
+      if eqsg P (star_comma_sg flip N X F x' M G r) then Some (flip, N, F, x', M, G) else None
+  | _, _ => None end.
+
 (* N ↓ X and X ↓ N over ⋆: the arguments flip, N, F, x, M, G, r of [star_comma_sg], for the carrier X = var i *)
 Definition star_comma_args (P : sg) (X : tm) : option (bool * tm * family * option tm * tm * family) := match entries P with
   | [star_cell To F G r [] 2; field _ _; field _ _; carrier] =>
-      let un := tr_fam (nat -> nat) (fun f n => var (f n)) up_ren (fun n => n - 3) in
-      let try flip F G := match F, G with
-        | pulled _ (var _) N F, pulled _ x M G =>
-            let x' := match x with coh _ _ (g :: _) => Some (unwk 3 g) | _ => None end in
-            let N := unwk 3 N in let M := unwk 3 M in let F := un F in let G := un G in
-            if eqsg P (star_comma_sg flip N X F x' M G r) then Some (flip, N, F, x', M, G) else None
-        | _, _ => None end in
-      match try false F G with Some a => Some a | None => try true G F end
+      match star_comma_at P X r false F G with Some a => Some a | None => star_comma_at P X r true G F end
   | _ => None end.
 
 (* signatures over Core(Z): the projection of a source, and [sliced] *)
@@ -98,7 +102,9 @@ Definition cov_step (vis hid : list entry) (bz : option tm) (t : tm) : bool :=
 
 Definition fixed_step (vis hid : list entry) (bz : option tm) (t : tm) : bool :=
   over_last (total entry_size (vis ++ hid)) t || match bz with None => false | _ => let k := total entry_size vis in over_last k t && let t := unwk k t in
-    match bz with Some Z => eqtm t (core Z) | None => false end || match value_of_total hid t with Some w => check_term previous [] hid bz w | None => false end end.
+    match bz with Some Z => eqtm t (core Z) | None => false end ||
+    (* Decoding a candidate is enough only after checking its actual total. *)
+    match value_of_total hid t with Some w => eqtm t (val_total w) && check_term previous [] hid bz w | None => false end end.
 
 Definition placed_step (m : mode) (vis hid : list entry) (bz : option tm) (P : sg) : bool :=
   check_entries previous m vis hid bz (entries P) && forallb full_entry_b (entries P) && closed_b (entries P).
@@ -152,7 +158,35 @@ Definition family_step (vis hid : list entry) (bz : option tm) (N : tm) (F : fam
   | Val w => match bz with None => false | _ => let j := total entry_size vis in let w' := tr_value (nat -> nat) (fun f n => var (f n)) up_ren (fun n => n - j) w in
       eqvalue w (wkv j w') && eqtm N (val_source w) && check_term previous [] hid bz w' end end.
 
-Definition lies_step (hid : list entry) (Z : tm) (vis : list entry) (S_ : tm) : option tm := let S0 := S_ in
+Definition lies_leg (hid : list entry) (Z : tm) (vis : list entry) (P : sg) (S0 : tm) (flip : bool) (X : tm) : option tm :=
+  option_map (thenm S0 X (core_at vis Z) (gen P (comma_leg flip)))
+    (check_lies previous hid Z vis X).
+
+Definition lies_comma_test (hid : list entry) (Z : tm) (vis : list entry) (P : sg) (S0 : tm) (flip : bool) : option tm :=
+  match comma_args flip P with
+  | Some (g, N, X, Q, a, x) =>
+      if forallb (fixed_in_b vis hid) [N; Q; a] || (eqtm Q (core_at vis Z) &&
+        match check_lies previous hid Z vis X, check_lies previous hid Z vis N with
+        | Some q, Some q' => eqtm x q && eqtm a q'
+        | _, _ => false end)
+      then lies_leg hid Z vis P S0 flip X else None
+  | None => None end.
+
+Definition lies_star_test (hid : list entry) (Z : tm) (vis : list entry) (P : sg) (S0 : tm) (flip : bool) (X : tm) : option tm :=
+  match star_comma_args P X with
+  | Some (flip', N, _, _, _, _) =>
+      if Bool.eqb flip flip' && fixed_in_b vis hid N then lies_leg hid Z vis P S0 flip X else None
+  | None => None end.
+
+Definition lies_disk_test (hid : list entry) (Z : tm) (vis : list entry) (S0 : tm) (flip : bool) (S_ D : tm) : option tm :=
+  match D with
+  | gen Q 0 => let k := (length (entries Q) - 1) / 2 in
+      if eqtm S0 (with_disk flip S_ k)
+      then option_map (disk_proj flip S_ k (core_at vis Z)) (check_lies previous hid Z vis S_)
+      else None
+  | _ => None end.
+
+Definition lies_step (hid : list entry) (Z : tm) (vis : list entry) (S_ : tm) : option tm :=
   let C := core_at vis Z in let k := total entry_size vis in
   if eqtm S_ C then Some (id_ob C) else
   let value := if over_last k S_ then match value_of_total hid (unwk k S_) with
@@ -164,36 +198,48 @@ Definition lies_step (hid : list entry) (Z : tm) (vis : list entry) (S_ : tm) : 
       else match find (fun p => eqtm (fam_total (snd p)) S_) (els vis) with
         | Some (i, F) => option_map (thenm S_ (var i) C (fam_map F)) (check_lies previous hid Z vis (var i)) | None => None end
   | gen P 0 =>
-      let leg flip X := option_map (thenm S_ X C (gen P (comma_leg flip))) (check_lies previous hid Z vis X) in
-      let comma flip := match comma_args flip P with
-        | Some (g, N, X, Q, a, x) => if (forallb (fixed_in_b vis hid) [N; Q; a] || (eqtm Q C && match check_lies previous hid Z vis X, check_lies previous hid Z vis N with Some q, Some q' => eqtm x q && eqtm a q' | _, _ => false end))
-             then leg flip X else None | None => None end in
+      let comma := lies_comma_test hid Z vis P S_ in
       let star := match entries P with
         | [star_cell _ _ _ _ _ _; field (maps _ L') _; field (maps _ L) _; _] =>
-            let try flip X := match star_comma_args P X with
-              | Some (flip', N, _, _, _, _) => if Bool.eqb flip flip' && fixed_in_b vis hid N then leg flip X else None | None => None end in
+            let try := lies_star_test hid Z vis P S_ in
             match try false (unwk 2 L') with Some q => Some q | None => try true (unwk 1 L) end
         | _ => None end in
       let disk_ := match entries P with
         | [field (maps [a; b] _) _; carrier] => let a := unwk 1 a in let b := unwk 1 b in
-            let try flip S_ D := match D with gen Q 0 => let k := (length (entries Q) - 1) / 2 in
-              if eqtm S0 (with_disk flip S_ k) then option_map (disk_proj flip S_ k C) (check_lies previous hid Z vis S_) else None | _ => None end in
+            let try := lies_disk_test hid Z vis S_ in
             match try false a b with Some q => Some q | None => try true b a end
         | _ => None end in
       match (match (match comma false with Some q => Some q | None => comma true end) with Some q => Some q | None => match star with Some q => Some q | None => disk_ end end) with Some q => Some q | None =>
         if over_core_b (wk k Z) (entries P) && check_sliced previous hid Z vis (entries P) then Some (gen P 1) else None end
   | _ => None end end.
 
+Definition slice_disk_test (hid : list entry) (Z : tm) (vis : list entry) (flip : bool) (S_ D : tm) : option tm :=
+  match D with
+  | gen Q 0 => let k := (length (entries Q) - 1) / 2 in
+      if eqtm D (disk k)
+      then option_map (list_proj flip S_ k (core_at vis Z)) (check_lies previous hid Z vis S_)
+      else None
+  | _ => None end.
+
+Definition slice_list_test (hid : list entry) (Z : tm) (vis : list entry) (A : ty) : option tm :=
+  match fst (base_type A) with
+  | [S_] => check_lies previous hid Z vis S_
+  | [a; b] => let try := slice_disk_test hid Z vis in
+      match try false a b with Some q => Some q | None => try true b a end
+  | _ => None end.
+
+Definition slice_right_test (A : ty) (C q' q w : tm) : bool :=
+  match A with
+  | maps _ _ => eqtm w (wk 1 q)
+  | _ => match w with
+      | coh _ _ (o :: _ :: w' :: _) => eqtm w (based (hom_of (followed A C q')) w' (wk 1 q) o)
+      | _ => false end
+  end.
+
 Definition sliced_step (hid : list entry) (Z : tm) (vis es : list entry) : bool :=
   let rec := check_sliced previous hid Z vis in let lies es := check_lies previous hid Z (es ++ vis) in let C es := core_at (es ++ vis) Z in
-  let list_ es A := match fst (base_type A) with
-    | [S_] => lies es S_
-    | [a; b] => let try flip S_ D := match D with gen Q 0 => let k := (length (entries Q) - 1) / 2 in
-          if eqtm D (disk k) then option_map (list_proj flip S_ k (C es)) (lies es S_) else None | _ => None end in
-        match try false a b with Some q => Some q | None => try true b a end
-    | _ => None end in let target A := snd (base_type A) in
-  let right A C q' q w := match A with maps _ _ => eqtm w (wk 1 q) | _ => match w with
-    | coh _ _ (o :: _ :: w' :: _) => eqtm w (based (hom_of (followed A C q')) w' (wk 1 q) o) | _ => false end end in
+  let list_ es := slice_list_test hid Z (es ++ vis) in let target A := snd (base_type A) in
+  let right := slice_right_test in
   match es with
   | [] => true
   | el _ _ _ :: es | over_value _ _ _ :: es | over_cell _ _ _ _ _ :: es => rec es

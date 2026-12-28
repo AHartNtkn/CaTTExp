@@ -23,10 +23,15 @@ Checker/Check.v
 Facts/NaturalityPremises.v
 Facts/CoherenceDomain.v
 Facts/CounitUnique.v
+Facts/EntryChecks.v
 Facts/Equality.v
 Facts/FiniteSubstitution.v
 Facts/InverseFormation.v
+Facts/PlaceChecks.v
+Facts/PlaceDecoders.v
+Facts/PlacesSound.v
 Facts/Presupposition.v
+Facts/SliceChecks.v
 Facts/SplitFirstSets.v
 Facts/Substitution.v
 Facts/SubstitutionJudgment.v

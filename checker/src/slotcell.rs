@@ -344,7 +344,18 @@ impl Checker {
             self.st.head_names.entry(h0).or_insert(format!("{}ᴸ", nm));
         }
         self.plain_heads.insert(h0);
-        let info = self.check_head_internal(h0).map_err(|e| format!("(planar), read over the chain of shapes: {}", e))?;
+        let info = match self.check_head_internal(h0) {
+            Ok(i) => i,
+            Err(e) => {
+                if std::env::var("KSLOT_DBG").is_ok() {
+                    let es = self.st.ctxs.get(c0).clone();
+                    let g = self.head_gens_pub(h0);
+                    for (i, en) in es.iter().enumerate() { let ty = self.st.inst_ty(en.ty, &g[..i]); eprintln!("  chain {} {} : {}", i, self.pp(g[i]), self.pp_ty(ty).chars().take(160).collect::<String>()); }
+                    let t0 = self.st.inst_ty(ty0, &g); eprintln!("  chain ⊢ {}", self.pp_ty(t0).chars().take(400).collect::<String>());
+                }
+                return Err(format!("(planar), read over the chain of shapes: {}", e));
+            }
+        };
         self.cnt.heads_checked += 1;
         self.heads.insert(h, info);
         self.slot_heads.insert(h);
@@ -639,6 +650,28 @@ impl Checker {
                                 }
                             }
                         }
+                        // a coherence (context of lower dimension) at identity
+                        // values whose two ends agree once composites with
+                        // identities are read as the other factor (the strict
+                        // units used above) is the identity on that end.
+                        // Justification (reviews/checker-unit-nf-check-2026-12-28.md):
+                        // ends equal in the free strict model on the chain (a
+                        // loop-free Steiner complex) ⇒ the value is the identity.
+                        // Judge any widening of this clause against that.
+                        if a2.iter().any(|x| self.is_id_val(*x)) {
+                            let hd = self.st.heads.get(h).clone();
+                            let dt = self.st.ty_dim(hd.ty);
+                            let low = self.st.ctxs.get(hd.ctx).iter().all(|e| self.st.ty_dim(e.ty) < dt);
+                            if let (true, Ty::Arr(_, x, y)) = (low, self.st.tyd(hd.ty).clone()) {
+                                let (xv, yv) = (self.st.inst_tm1(x, &a2), self.st.inst_tm1(y, &a2));
+                                let (xn, yn) = (self.unit_nf(xv)?, self.unit_nf(yv)?);
+                                if xn == yn {
+                                    let r = self.id(xn)?;
+                                    d.val.insert(t, r);
+                                    return Ok(r);
+                                }
+                            }
+                        }
                         let r = self.st.tm(Tm::Coh(h, a2));
                         self.infer(r).map_err(|e| format!("(planar): the value of {} is not well typed: {}", self.pp(t), e))?;
                         r
@@ -673,6 +706,24 @@ impl Checker {
         }
         let dt = self.st.ty_dim(hd.ty);
         self.st.ctxs.get(hd.ctx).iter().all(|e| self.st.ty_dim(e.ty) < dt)
+    }
+
+    /// a value with its binary composites with identities read as the other
+    /// factor (strict units), innermost first
+    fn unit_nf(&mut self, t: TmId) -> R<TmId> {
+        let Tm::Coh(h, args) = self.st.tmd(t).clone() else { return Ok(t) };
+        for k in 0..4usize {
+            let ck = ["comp0", "comp1", "comp2", "comp3"][k];
+            if self.canon.get(ck) == Some(&h) && args.len() == 2 * k + 5 {
+                let (f, g) = (args[2 * k + 2], args[2 * k + 4]);
+                let (f2, g2) = (self.unit_nf(f)?, self.unit_nf(g)?);
+                if self.is_id_val(f2) { return Ok(g2); }
+                if self.is_id_val(g2) { return Ok(f2); }
+                if f2 == f && g2 == g { return Ok(t); }
+                return self.comp(f2, g2);
+            }
+        }
+        Ok(t)
     }
 
     fn is_id_val(&self, v: TmId) -> bool {

@@ -182,6 +182,7 @@ impl Checker {
             let Some((j, i, a2, s2)) = step else { break };
             alive = a2;
             sub = s2;
+            if std::env::var("KPLAN_TRACE").is_ok() { eprintln!("plan1 step: {} removes {}", j, i); }
             steps.push((j as u32, i as u32));
         }
         if (0..n).any(|j| alive[j] && matches!(self.st.tyd(es[j].ty), Ty::Eqv(..))) {

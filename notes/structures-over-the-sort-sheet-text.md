@@ -67,4 +67,4 @@ A universe is declared by its list. The checker does not need to know that a dec
 | | Owner |
 |---|---|
 | Whether it goes on the sheet: after Anthony has seen the design (standard 5 is met relative to S107) | "Design a universe of ω-categories" |
-| Rocq encoding, on a branch, after carriers over an object are in `Structures.v` in the form of the sheet | "Check the researchers' universe formalization" |
+| Rocq encoding, on a branch, after carriers over an object are in `Structures.v` in the form of the sheet | "Encode the universe rules in Rocq" |

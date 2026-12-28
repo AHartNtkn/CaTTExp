@@ -363,8 +363,8 @@ Definition sorted_reading (Th : Ctx K) (A : Ty K) : Ctx K * Ty K * list nat :=
    globular rule judges its contraction, as for an outer coherence *)
 Definition contracted_accept (Th : Ctx K) (A : Ty K) : bool :=
   match full_contraction rule_ Th with Some (G, k, _) => globular_accept G (subst_ty A k) | None => false end.
-(* The fuel that [wty] needs: each step of [wty] or [wtm] goes to a part of a type or
-   term of smaller [ydepth]/[mdepth]. A former or a coherence counts its index and its
+(* The fuel that [wty] needs: each step of [wty] or [wtm] goes to a part, or to a type built
+   from parts, of smaller [ydepth]/[mdepth]. A former or a coherence counts its index and its
    arguments together, so a type of its context with the arguments put in
    ([subst_ty Bn s]) is still smaller; Core/PlanarWordFuel.v proves that this fuel is enough. Before 2026-12-28 the fuel
    was 60, which refused a reading nested about 59 deep (notes/open-issues.md S140). *)

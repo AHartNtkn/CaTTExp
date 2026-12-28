@@ -1146,19 +1146,49 @@ impl Checker {
                     let s3 = self.rt_xcc(spt).map_err(|x| format!("[XCC t] {}", x))?;
                     let s4 = self.rt_x2(ant, bnt).map_err(|x| format!("[X2 t] {}", x))?;
                     let mut cur = xst;
+                    let mut chs = vec![];
                     for (nm, st) in [("XSXC", s0), ("X1I a", s1), ("X1I b", s2), ("XCC", s3), ("X2", s4)] {
                         let r = self.rt_rewrite(cur, st).map_err(|x| format!("[rewrite {}] {}", nm, x))?;
                         cur = self.eq_rhs_of(r)?;
+                        chs.push(r);
                     }
+                    let xsch = self.mf_chain(chs)?;
+                    self.slots.insert("OTXS0", xsch);
                     eprintln!("OT: XS_t rewritten down to XC(A′), XC(B′)");
                     for (nm, t) in [("A′", ant), ("B′", bnt)] {
                         let (_, l, r) = self.eq_ends(t)?;
                         eprintln!("OT: {} : {}\n     ≡ {}", nm, self.abc_tree(l, 0).chars().take(1500).collect::<String>(), self.pp(r).chars().take(600).collect::<String>());
                     }
                     self.slots.insert("OTA", ant); self.slots.insert("OTB", bnt); self.slots.insert("OTXS", cur);
+                    // VS_t = v1_t ; (XS_t ; vas_t)
+                    let vst = {
+                        let (xi, _, theta) = self.ac_arrow_ends(b, g)?;
+                        let bu = self.sig_upsilon(b)?;
+                        let mut sg2 = vec![w]; sg2.extend_from_slice(c2);
+                        let l2 = self.st.tm(Tm::Sg(SgK::Lift(0), b, sg2.clone()));
+                        let (_, ich, _) = self.eq_ends(xp)?;
+                        let ej = self.esym_arg_pub(kf2)?;
+                        let e2x = self.cone_beta_eq(b, &sg2, xi)?;
+                        let rk = self.abc_rk(l2, bu[xi], theta, e2x)?;
+                        let (_, _, t2) = self.cell_of(ich)?;
+                        let (_, _, tt) = self.cell_of(m[g - 1])?;
+                        let ess = self.abc_ess(ej)?;
+                        let esss = self.mf_esym(ess)?;
+                        let ae = self.abc_absc1(esss)?;
+                        let vas_t = self.ac_vwr(ae, tt)?;
+                        let v1_t = self.mf_vwl(t2, rk)?;
+                        let r0 = self.etr_any(xst, vas_t)?;
+                        self.etr_any(v1_t, r0)?
+                    };
+                    let (_, vl, vr) = self.eq_ends(vst)?;
+                    let (xip0, _, _) = self.abc_xip(b, w, c, c2, m, g)?;
+                    let (_, pl, pr) = self.eq_ends(xip0)?;
+                    eprintln!("OT: VS_t parallel to Ξ_P: {} {}", vl == pl, vr == pr);
+                    let vsr = self.rt_rewrite(vst, self.slots["OTXS0"])?; let _ = vsr;
                     if std::env::var("KOT_VT").is_ok() {
                         let (xip, _, _) = self.abc_xip(b, w, c, c2, m, g)?;
-                        let mut fs = vec![]; self.abc_etr_factors(cur, &mut fs);
+                        let (_, _, vsc) = self.eq_ends(vsr)?;
+                        let mut fs = vec![]; self.abc_etr_factors(vsc, &mut fs);
                         let mut xs = vec![]; self.abc_etr_factors(xip, &mut xs);
                         let mut lv: Vec<TmId> = vec![];
                         for (nm, list) in [("f", fs.clone()), ("x", xs.clone())] {
@@ -1171,6 +1201,17 @@ impl Checker {
                         }
                         let nmm = HashMap::new();
                         for (i, l) in lv.iter().enumerate() { let sh = self.rt_shape(*l, 2, &nmm, 4); eprintln!("OT:   L{} = {}", i, sh.chars().take(220).collect::<String>()); }
+                        if let Ok(ix) = std::env::var("KOT_TREE") {
+                            for spec in ix.split(',') {
+                                let (k, i) = spec.split_at(1); let i: usize = i.parse().unwrap_or(1);
+                                let f = if k == "f" { fs[i - 1] } else { xs[i - 1] };
+                                let Tm::Coh(_, fa) = self.st.tmd(f).clone() else { continue };
+                                let h = self.abc_hname(f).unwrap_or_default();
+                                let kk = if h == "evcr" { fa[fa.len() - 1] } else if h == "evcl" { fa[fa.len() - 3] } else { f };
+                                let dd: usize = std::env::var("KOT_D").ok().and_then(|x| x.parse().ok()).unwrap_or(4);
+                                eprintln!("OT: tree {} ({}): {}", spec, h, self.abc_dtree(kk, dd).chars().take(5000).collect::<String>());
+                            }
+                        }
                     }
                     Ok(())
                 })();
@@ -3866,6 +3907,22 @@ impl Checker {
 
 impl Checker {
     /// debug: the etr tree of an ≡, leaves by head name
+    /// debug: an ≡'s tree, looking through evcl/evcr (k-arg) and esym/etr, to depth d
+    pub(crate) fn abc_dtree(&mut self, k: TmId, d: usize) -> String {
+        let s = self.pp(k);
+        let head: String = s.chars().take_while(|c| *c != '[' && *c != '(').collect();
+        if d == 0 { return head; }
+        if head.starts_with("etr") { if let Ok((a, b)) = self.etr_parts(k) { return format!("({} ; {})", self.abc_dtree(a, d), self.abc_dtree(b, d)); } }
+        if head.starts_with("esym") { if let Ok(a) = self.esym_arg_pub(k) { return format!("{}⁻¹", self.abc_dtree(a, d)); } }
+        let Tm::Coh(_, fa) = self.st.tmd(k).clone() else { return head };
+        if head == "evcr" { let w = fa[fa.len() - 5]; let ws: String = self.pp(w).chars().take(40).collect(); return format!("[{} ◃ {}]", ws, self.abc_dtree(fa[fa.len() - 1], d - 1)); }
+        if head == "evcl" { let w = fa[fa.len() - 1]; let ws: String = self.pp(w).chars().take(40).collect(); return format!("[{} ▹ {}]", self.abc_dtree(fa[fa.len() - 3], d - 1), ws); }
+        // other heads: show ≡-typed args
+        let mut parts = vec![];
+        for x in fa.iter() { if matches!(self.infer(*x).map(|t| self.st.tyd(t).clone()), Ok(Ty::Eqv(..))) { parts.push(self.abc_dtree(*x, d - 1)); } }
+        if parts.is_empty() { head } else { format!("{}{{{}}}", head, parts.join(", ")) }
+    }
+
     pub(crate) fn abc_tree(&mut self, k: TmId, depth: usize) -> String {
         let s = self.pp(k);
         let head: String = s.chars().take_while(|c| *c != '[' && *c != '(').collect();

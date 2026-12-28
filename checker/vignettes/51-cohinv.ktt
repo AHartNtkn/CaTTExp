@@ -48,9 +48,9 @@ fail coh adv4f (y z : *) (f : y -> z) (x : *) (c : x == y) : f -> f contract [c 
 fail coh adv4none (y z : *) (f : y -> z) (x : *) (c : x == y) : f -> f contract []
 
 -- operation-freeness: a pattern is built from variables and coherences
--- only. G is (coh′), an operation, so G(c) == G(c) is refused although
+-- only. G is (con), an operation, so G(c) == G(c) is refused although
 -- both sides have the value of an identity; the same type with a
 -- coherence in G's place is accepted
-coh G (x y : *) (c : x == y) : x == y via [c] rfl(x)
+con G (x y : *) (c : x == y) : x == y := rfl(x)
 coh opfree_ok (x y : *) (c : x == y) : inv(c) == inv(c)
 fail coh opfree (x y : *) (c : x == y) : G(c) == G(c)

@@ -14,7 +14,9 @@
 //! There is no entry S ≡ T between objects.
 //!
 //! This slice has (form): U at each carrier (`car(Δ; X)`) and υ at each
-//! other entry (`ups(Δ; e)`), with (lift), (unit), (nat) and morphisms. An
+//! other entry (`ups(Δ; e)`), with (lift), (unit), (nat) and morphisms
+//! ((unit) and (nat) are the contraction rule (con) at (lift) and at (mor),
+//! spec/kernel-summary.md §6, and the messages use those names). An
 //! open place may also be A\F, F/A (A fixed), F ⊗ G, or a nested signature,
 //! with carriers in its open places (`covariant`), and S(h) there is 1⟨h⟩
 //! (`place_nat`). A last entry may start from X.N (`extended_carrier`).
@@ -718,16 +720,16 @@ impl Checker {
         let dv: Vec<VarId> = (0..2 * n).map(|i| self.st.fresh_var(&format!("δ{}", i), star, Marks::default())).collect();
         let dt: Vec<TmId> = dv.iter().map(|&v| self.st.var(v)).collect();
         let co = self.st.open_ty(c, &dt);
-        let (ins, out) = self.sig_entry_parts(co).map_err(|_| "(nat): C is a type of multimaps or of cells between multimaps".to_string())?;
+        let (ins, out) = self.sig_entry_parts(co).map_err(|_| "(con) at (mor): C is a type of multimaps or of cells between multimaps".to_string())?;
         for x in ins {
             if self.st.mentions_var(x, &dv) {
-                return Err(format!("(nat): the source {} of C is not over Γ", self.pp(x)));
+                return Err(format!("(con) at (mor): the source {} of C is not over Γ", self.pp(x)));
             }
         }
         let car: Vec<VarId> = (0..n).filter(|&i| es[i].ty == star).map(|i| dv[i]).collect();
         let ok = self.covariant(out, &car, &dv);
         if !ok {
-            return Err(format!("(nat): the target {} of C is not covariant in the carriers B", self.pp(out)));
+            return Err(format!("(con) at (mor): the target {} of C is not covariant in the carriers B", self.pp(out)));
         }
         Ok(())
     }
@@ -776,11 +778,11 @@ impl Checker {
                 let nat = matches!(k, SgK::Nat(_));
                 let want = if nat { 3 * n + 1 } else { n + 1 };
                 if a.len() != want {
-                    return Err(format!("(nat): {} arguments, expected {}", a.len(), want));
+                    return Err(format!("(con) at (mor): {} arguments, expected {}", a.len(), want));
                 }
                 self.nat_condition(c, &es)?;
                 let sg = &a[..n];
-                self.sig_structure(b, sg, "(nat), σ")?;
+                self.sig_structure(b, sg, "(con) at (mor), σ")?;
                 let one = self.sig_id(b, sg)?;
                 let mut blk1 = sg.to_vec();
                 blk1.extend(one.iter().copied());
@@ -788,13 +790,13 @@ impl Checker {
                 let p = a[a.len() - 1];
                 let tp = self.infer(p)?;
                 if tp != exp {
-                    return Err(format!("(nat): p = {} has type {}, expected C[σ, 1_σ] = {}", self.pp(p), self.pp_ty(tp), self.pp_ty(exp)));
+                    return Err(format!("(con) at (mor): p = {} has type {}, expected C[σ, 1_σ] = {}", self.pp(p), self.pp_ty(tp), self.pp_ty(exp)));
                 }
                 if nat {
                     let tau = &a[n..2 * n];
                     let h = &a[2 * n..3 * n];
-                    self.sig_structure(b, tau, "(nat), τ")?;
-                    self.sig_morphism(b, sg, tau, h, "(nat), h")?;
+                    self.sig_structure(b, tau, "(con) at (mor), τ")?;
+                    self.sig_morphism(b, sg, tau, h, "(con) at (mor), h")?;
                     let mut blk = tau.to_vec();
                     blk.extend_from_slice(h);
                     Ok(self.st.open_ty(c, &blk))
@@ -812,26 +814,26 @@ impl Checker {
                 let unit = matches!(k, SgK::Unit(_));
                 let want = if unit { 2 * n + 1 } else { n + 1 };
                 if a.len() != want {
-                    return Err(format!("(unit): {} arguments, expected {}", a.len(), want));
+                    return Err(format!("(con) at (lift): {} arguments, expected {}", a.len(), want));
                 }
                 self.sig_table(b)?;
                 let tau = &a[..n];
-                self.sig_structure(b, tau, "(unit), τ")?;
+                self.sig_structure(b, tau, "(con) at (lift), τ")?;
                 let lc: Vec<TmId> = (0..n).map(|i| self.st.tm(Tm::Sg(SgK::Lift(i as u32), b, tau.to_vec()))).collect();
                 let exp = self.st.open_ty(c, &lc);
                 self.check_ty(exp)?;
                 let p = a[a.len() - 1];
                 let tp = self.infer(p)?;
                 if tp != exp {
-                    return Err(format!("(unit): p = {} has type {}, expected C[[τ]] = {}", self.pp(p), self.pp_ty(tp), self.pp_ty(exp)));
+                    return Err(format!("(con) at (lift): p = {} has type {}, expected C[[τ]] = {}", self.pp(p), self.pp_ty(tp), self.pp_ty(exp)));
                 }
                 if unit {
                     let h = &a[n..2 * n];
                     let up = self.sig_upsilon(b)?;
                     if last {
-                        self.sig_morphism(b, tau, &up, h, "(unit), h")?;
+                        self.sig_morphism(b, tau, &up, h, "(con) at (lift), h")?;
                     } else {
-                        self.sig_morphism(b, &up, tau, h, "(unit), h")?;
+                        self.sig_morphism(b, &up, tau, h, "(con) at (lift), h")?;
                     }
                     Ok(self.st.open_ty(c, h))
                 } else {

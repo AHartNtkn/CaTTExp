@@ -1514,11 +1514,24 @@ impl Elab {
                 }
                 return self.ck.ac_uniq(b, &sg, k, &e, &bf);
             }
-            "acsig" | "acsigy" | "acsigx" => {
+            "acsig" | "acsigy" | "acsigx" | "acdf" | "acea" => {
                 // slice 2 step 2b probe: σ_f from (θ; m_x; m_y; c_f; c′_f; m_f)
                 one(g, 6)?;
                 let v: Vec<TmId> = (0..6).map(|j| self.expr(&g[j][0])).collect::<Result<_, _>>()?;
                 let r = self.ck.ac_sigma(v[0], v[1], v[2], v[3], v[4], v[5])?;
+                if n == "acea" {
+                    let (mt, _, _) = self.ck.cell_of(v[3])?;
+                    let (ws, _) = self.ck.io(mt)?;
+                    return self.ck.adf_ea(v[0], v[1], &r, &ws);
+                }
+                if n == "acdf" {
+                    let (mt, _, _) = self.ck.cell_of(v[3])?;
+                    let (mut ws, _) = self.ck.io(mt)?;
+                    let bi = self.ck.interval()?;
+                    ws.push(self.ck.st.tm(Tm::Sg(SgK::Car(0), bi, vec![])));
+                    let (tb, _, _) = self.ck.ac_tsig(&ws)?;
+                    return Ok(self.ck.adf_df(tb, v[0], v[1], v[2], v[3], v[4], v[5])?.0);
+                }
                 if n == "acsigx" {
                     // â_f over T := First{X; m : (W, I ▸ X)}
                     let (mt, _, _) = self.ck.cell_of(v[3])?;

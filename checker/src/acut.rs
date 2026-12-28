@@ -20,7 +20,7 @@ type R<T> = Result<T, String>;
 
 impl Checker {
     /// whisk_l(υ, mv(m, ka, kb)) ≡ mv(whisk_l(υ, m), ka ▹ υ, kb ▹ υ)
-    fn acc_wmv(&mut self, um: TmId, m: TmId, ka: TmId, kb: TmId) -> R<TmId> {
+    pub(crate) fn acc_wmv(&mut self, um: TmId, m: TmId, ka: TmId, kb: TmId) -> R<TmId> {
         let ut = self.infer(um)?;
         let (vs, t0) = self.io(ut)?;
         let n = vs.len();
@@ -28,9 +28,9 @@ impl Checker {
             let st = ck.st.star;
             let vs = ck.objs_n(g, n, "V");
             let t0 = g.v(ck, "T0", st);
-            let z = g.v(ck, "Z", st);
             let ut = ck.st.multi(vs.clone(), t0);
             let um = g.v(ck, "um", ut);
+            let z = g.v(ck, "Z", st);
             let mt = ck.st.arr(st, t0, z);
             let a = g.v(ck, "a", mt);
             let a2 = g.v(ck, "a2", mt);
@@ -54,7 +54,7 @@ impl Checker {
         let (_, b, b2) = self.eq_ends(kb)?;
         let (_, _, z) = self.arr_parts(mt, "WMV")?;
         let mut args = vs;
-        args.extend([t0, z, um, a, a2, ka, b, b2, kb, m]);
+        args.extend([t0, um, z, a, a2, ka, b, b2, kb, m]);
         self.coh_at(h, args)
     }
 
@@ -126,7 +126,7 @@ impl Checker {
     }
 
     /// CC : mv(N(1⃗, ke), E(k₀), E(k₁)) ≡ A(1⃗, ke) from E : N ≡ A
-    fn acc_cc(&mut self, e: TmId, ws: &[TmId], ke: TmId) -> R<TmId> {
+    pub(crate) fn acc_cc(&mut self, e: TmId, ws: &[TmId], ke: TmId) -> R<TmId> {
         let n = ws.len();
         let h = self.mf_head(&format!("acc_cc{}", n), &mut |ck, g| {
             let st = ck.st.star;
@@ -155,7 +155,7 @@ impl Checker {
     }
 
     /// MVI : x ≡ mv(y, ka⁻¹, kb⁻¹) from K : mv(x, ka, kb) ≡ y (last gap)
-    fn acc_mvi(&mut self, kk: TmId) -> R<TmId> {
+    pub(crate) fn acc_mvi(&mut self, kk: TmId) -> R<TmId> {
         let (ct, l, y) = self.eq_ends(kk)?;
         let Tm::Coh(_, la) = self.st.tmd(l).clone() else { return Err("internal: MVI".into()) };
         let (x, ka, kb) = (la[la.len() - 1], la[la.len() - 5], la[la.len() - 2]);
@@ -192,7 +192,7 @@ impl Checker {
     }
 
     /// MVMV : mv(mv(x, a, b), c, d) ≡ mv(x, a ; c, b ; d)
-    fn acc_mvmv(&mut self, x: TmId, ka: TmId, kb: TmId, kc: TmId, kd: TmId) -> R<TmId> {
+    pub(crate) fn acc_mvmv(&mut self, x: TmId, ka: TmId, kb: TmId, kc: TmId, kd: TmId) -> R<TmId> {
         let (mt, a, a2) = self.eq_ends(ka)?;
         let (_, b, b2) = self.eq_ends(kb)?;
         let (_, _, a3) = self.eq_ends(kc)?;
@@ -230,7 +230,7 @@ impl Checker {
     }
 
     /// MVC2 : mv(x, ka, kb) ≡ mv(x, ka′, kb′) from P : ka ≡ ka′, Q : kb ≡ kb′
-    fn acc_mvc2(&mut self, x: TmId, p: TmId, q: TmId) -> R<TmId> {
+    pub(crate) fn acc_mvc2(&mut self, x: TmId, p: TmId, q: TmId) -> R<TmId> {
         let (_, ka, ka2) = self.eq_ends(p)?;
         let (_, kb, kb2) = self.eq_ends(q)?;
         let (mt, a, a2) = self.eq_ends(ka)?;
@@ -339,9 +339,9 @@ impl Checker {
             let st = ck.st.star;
             let vs = ck.objs_n(g, n, "V");
             let t0 = g.v(ck, "T0", st);
-            let z = g.v(ck, "Z", st);
             let ut = ck.st.multi(vs.clone(), t0);
             let um = g.v(ck, "um", ut);
+            let z = g.v(ck, "Z", st);
             let mt = ck.st.arr(st, t0, z);
             let a = g.v(ck, "a", mt);
             let b = g.v(ck, "b", mt);
@@ -354,7 +354,7 @@ impl Checker {
             ck.eqv_of(l, r)
         })?;
         let mut args = vs;
-        args.extend([t0, z, um, a, b, k]);
+        args.extend([t0, um, z, a, b, k]);
         self.coh_at(h, args)
     }
 

@@ -34,6 +34,11 @@ pub(crate) struct AcSigma {
     pub kx: TmId,
     /// σ_f moved: [c_y, c′_y, m_y] → θ ∘ [c_x, c′_x, m_x]
     pub cell: TmId,
+    /// for the evaluation at x₀: [M, κ₀(M), P, κ₀(P), κ₁(P), κᵢ(P), U₁, U_θ]
+    /// with U₁ := ends[1], U_θ : [θ c_x, θ c′_x, m_x ▹ θ] ≡ θ ∘ p_x
+    pub ev: Vec<TmId>,
+    /// the arguments (p, q, r, c, k₀, k₁, kᵢ) of arr_uniq0 for ky, U₁, U_θ
+    pub aks: Vec<Vec<TmId>>,
 }
 
 impl Checker {
@@ -55,7 +60,7 @@ impl Checker {
     /// (M ∘ (1⃗, 1_J, z)) ∘ (1⃗, a) ≡ (M ∘ (1⃗, a, 1_K)) ∘ (1⃗, z), over
     /// (W⃗, J, K, C, M, a, z) with a, z points (or cells between points: a
     /// is given as a term of J's points)
-    fn acs_xc(&mut self, ws: &[TmId], m: TmId, a: TmId, z: TmId) -> R<TmId> {
+    pub(crate) fn acs_xc(&mut self, ws: &[TmId], m: TmId, a: TmId, z: TmId) -> R<TmId> {
         let n = ws.len();
         let h = self.mf_head(&format!("acs_xc{}", n), &mut |ck, g| {
             let s = ck.st.star;
@@ -89,7 +94,7 @@ impl Checker {
         self.acs_wz(k, ws, z)
     }
 
-    fn acs_wz(&mut self, k: TmId, ws: &[TmId], z: TmId) -> R<TmId> {
+    pub(crate) fn acs_wz(&mut self, k: TmId, ws: &[TmId], z: TmId) -> R<TmId> {
         let n = ws.len();
         let h = self.mf_head(&format!("acs_wz{}", n), &mut |ck, g| {
             let s = ck.st.star;
@@ -218,7 +223,7 @@ impl Checker {
     }
 
     /// mv(mv(m; ka⁻¹, kb⁻¹); ka, kb) ≡ m for m : a′ → b′, ka : a ≡ a′, kb : b ≡ b′
-    fn acs_mvcancel(&mut self, m: TmId, ka: TmId, kb: TmId) -> R<TmId> {
+    pub(crate) fn acs_mvcancel(&mut self, m: TmId, ka: TmId, kb: TmId) -> R<TmId> {
         let (mt, a, a2) = self.eq_ends(ka)?;
         let (_, b, b2) = self.eq_ends(kb)?;
         let (ws, c) = self.io(mt)?;
@@ -276,7 +281,7 @@ impl Checker {
     }
 
     /// (θ ∘ p)(1⃗, z) ≡ θ ∘ f from k : p(1⃗, z) ≡ f, p : (W⃗, K ▸ A), θ : A → B
-    fn acs_thz(&mut self, th: TmId, p: TmId, z: TmId, k: TmId) -> R<TmId> {
+    pub(crate) fn acs_thz(&mut self, th: TmId, p: TmId, z: TmId, k: TmId) -> R<TmId> {
         let tp = self.infer(p)?;
         let (ins, a) = self.io(tp)?;
         let n = ins.len() - 1;
@@ -517,6 +522,7 @@ impl Checker {
         let idi = self.id(iu)?;
         let sigma = self.plug(m, &ws, &[idi, i])?;
         let mut ends = vec![];
+        let mut aks = vec![];
         for (z, kp, kq, kr, f, g, mm) in [(x0, k0p, k0q, k0r, cy, cy2, my), (x1, k1p, k1q, k1r, tcx, tcx2, mxt)] {
             let cz = self.plug(m, &ws, &[idi, z])?;
             let kz0 = self.acs_kend(&ws, m, x0, z, k0m, kp)?;
@@ -527,9 +533,7 @@ impl Checker {
             let h23 = self.etr_any(h2, h3)?;
             let kzi = self.etr_any(h1, h23)?;
             ends.push(self.arr_uniq0(f, g, mm, cz, kz0, kz1, kzi)?);
-            if std::env::var("KPROBE_AK").is_ok() && ends.len() == 1 {
-                return Ok(AcSigma { sigma, ky: self.arr_ak(f, g, mm, cz, kz0, kz1, kzi)?, kx: sigma, cell: sigma });
-            }
+            aks.push(vec![f, g, mm, cz, kz0, kz1, kzi]);
         }
         // [θ c_x, θ c′_x, m_x ▹ θ] ≡ θ ∘ [c_x, c′_x, m_x]
         let (_, cx, cx2) = self.cell_of(mx)?;
@@ -544,15 +548,17 @@ impl Checker {
         let t1 = self.acs_thz(th, px, x1, k1x)?;
         let ti = self.acs_thi(th, px, i, k0x, k1x, kix)?;
         let uth = self.arr_uniq0(tcx, tcx2, mxt, tpx, t0, t1, ti)?;
+        aks.push(vec![tcx, tcx2, mxt, tpx, t0, t1, ti]);
         let ekx = self.esym1(ends[1])?;
         let kx = self.etr_any(ekx, uth)?;
         let eky = self.esym1(ends[0])?;
         let cell = self.mv(sigma, eky, kx)?;
-        Ok(AcSigma { sigma, ky: ends[0], kx: ends[1], cell })
+        let ev = vec![m, k0m, pf, k0p, k1p, kip, ends[1], uth];
+        Ok(AcSigma { sigma, ky: ends[0], kx: ends[1], cell, ev, aks })
     }
 
     /// (a ; θ) ∘ u ≡ θ ∘ p from k : a ∘ u ≡ p, u : (V⃗ ▸ T₀), a : T₀ → A, θ : A → B
-    fn acs_tas(&mut self, u: TmId, a: TmId, th: TmId, k: TmId) -> R<TmId> {
+    pub(crate) fn acs_tas(&mut self, u: TmId, a: TmId, th: TmId, k: TmId) -> R<TmId> {
         let tu = self.infer(u)?;
         let (vs, t0) = self.io(tu)?;
         let n = vs.len();

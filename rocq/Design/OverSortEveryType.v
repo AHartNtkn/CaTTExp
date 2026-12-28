@@ -6,7 +6,11 @@
      - the point of it, that is [τ] or (σ, 1_σ), is a substitution into it,
    then the four rows are well typed at every type C over that context that the row accepts ([unit_typed], [unit_beta_typed],
    [nat_typed], [nat_beta_typed]). So for a signature it is enough to check these two for (unit) and these two for (nat), once.
-   They are checked for examples in Design/OverSortEveryTypeExamples.v. That they hold for every accepted signature is not proved. *)
+   They are checked for examples in Design/OverSortEveryTypeExamples.v. That they hold for every accepted signature is not proved.
+   Two more hypotheses: the signature E is a well-formed context, which is the row's own premise; and, for the two β theorems only, the
+   kernel's own table has no row (unit) or (nat) at this signature and C ([apart], [apart_nat]), since the result of β is typed by the row
+   over ⋆. The examples prove the second for every C. The kernel's own rows (unit) and (nat), which also have a form with a frame, are not
+   treated here. *)
 From Stdlib Require Import Arith.PeanoNat Bool.Bool Lists.List Lia.
 From CaTTExp Require Core.Kernel.
 From CaTTExp Require Import Core.Syntax Core.Typing Core.Subst Core.CellsTyped Core.Brep Core.StructureNames Core.Structures Core.Telescope Core.Desc Core.StructuresExamples Design.OverSort.

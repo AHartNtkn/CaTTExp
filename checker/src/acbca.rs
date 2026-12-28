@@ -1122,6 +1122,60 @@ impl Checker {
                 })();
                 match r { Ok(_) => eprintln!("OS: xs down to XC(A), XC(B): pieces ok"), Err(x) => eprintln!("OS: failed: {}", x) }
             }
+            if std::env::var("KBCA_OT").is_ok() {
+                // end 1: VS_t := v1_t ; XS_t ; vas_t, with XS_t down to XC(A′), XC(B′)
+                let (_, _, xr) = self.eq_ends(xp)?;
+                let Tm::Coh(_, xa) = self.st.tmd(xr).clone() else { return Err("x".into()) };
+                let k = xa.len() - 14;
+                let (kf2, kg2, ks2_, kt2_) = (xa[k + 3], xa[k + 6], xa[k + 9], xa[k + 12]);
+                let e = self.esym1(kf2)?;
+                let (_, ktss) = self.abc_kss(e, kg2, ks2_, kt2_)?;
+                let r = (|| -> R<()> {
+                    let xst = self.abc_xs(e, kg2, ktss)?;
+                    let s0 = self.rt_xsxc(e, kg2, ktss).map_err(|x| format!("[XSXC t] {}", x))?;
+                    let (m1s, ktp) = self.etr_parts(ktss)?;
+                    let m1 = self.esym_arg_pub(m1s)?;
+                    let Tm::Coh(_, m1a) = self.st.tmd(m1).clone() else { return Err("m1".into()) };
+                    let s1 = self.rt_x1i(m1a[m1a.len() - 7], m1a[m1a.len() - 2], ktp).map_err(|x| format!("[X1I a t] {}", x))?;
+                    let (m2s, ktn0) = self.etr_parts(ktp)?;
+                    let m2 = self.esym_arg_pub(m2s)?;
+                    let Tm::Coh(_, m2a) = self.st.tmd(m2).clone() else { return Err("m2".into()) };
+                    let s2 = self.rt_x1i(m2a[m2a.len() - 7], m2a[m2a.len() - 2], ktn0).map_err(|x| format!("[X1I b t] {}", x))?;
+                    eprintln!("OT: ktN is X′'s: {}", ktn0 == ca[nn + 12]);
+                    let (ant, bnt, spt) = self.abc_split_rec(ktn0).map_err(|x| format!("[split ktN] {}", x))?;
+                    let s3 = self.rt_xcc(spt).map_err(|x| format!("[XCC t] {}", x))?;
+                    let s4 = self.rt_x2(ant, bnt).map_err(|x| format!("[X2 t] {}", x))?;
+                    let mut cur = xst;
+                    for (nm, st) in [("XSXC", s0), ("X1I a", s1), ("X1I b", s2), ("XCC", s3), ("X2", s4)] {
+                        let r = self.rt_rewrite(cur, st).map_err(|x| format!("[rewrite {}] {}", nm, x))?;
+                        cur = self.eq_rhs_of(r)?;
+                    }
+                    eprintln!("OT: XS_t rewritten down to XC(A′), XC(B′)");
+                    for (nm, t) in [("A′", ant), ("B′", bnt)] {
+                        let (_, l, r) = self.eq_ends(t)?;
+                        eprintln!("OT: {} : {}\n     ≡ {}", nm, self.abc_tree(l, 0).chars().take(1500).collect::<String>(), self.pp(r).chars().take(600).collect::<String>());
+                    }
+                    self.slots.insert("OTA", ant); self.slots.insert("OTB", bnt); self.slots.insert("OTXS", cur);
+                    if std::env::var("KOT_VT").is_ok() {
+                        let (xip, _, _) = self.abc_xip(b, w, c, c2, m, g)?;
+                        let mut fs = vec![]; self.abc_etr_factors(cur, &mut fs);
+                        let mut xs = vec![]; self.abc_etr_factors(xip, &mut xs);
+                        let mut lv: Vec<TmId> = vec![];
+                        for (nm, list) in [("f", fs.clone()), ("x", xs.clone())] {
+                            for (i, f) in list.iter().enumerate() {
+                                let (_, a, b) = self.eq_ends(*f)?;
+                                let sa = self.rt_vleaves(a, &mut lv);
+                                let sb = self.rt_vleaves(b, &mut lv);
+                                eprintln!("OT: {}{} {}: {}  ≡  {}", nm, i + 1, self.abc_hname(*f).unwrap_or_default(), sa, sb);
+                            }
+                        }
+                        let nmm = HashMap::new();
+                        for (i, l) in lv.iter().enumerate() { let sh = self.rt_shape(*l, 2, &nmm, 4); eprintln!("OT:   L{} = {}", i, sh.chars().take(220).collect::<String>()); }
+                    }
+                    Ok(())
+                })();
+                match r { Ok(_) => eprintln!("OT: pieces ok"), Err(x) => eprintln!("OT: failed: {}", x.chars().take(1500).collect::<String>()) }
+            }
             if std::env::var("KBCA_KT").is_ok() {
                 let r = (|| -> R<()> {
                     let xb = self.rt_xc(bn)?;

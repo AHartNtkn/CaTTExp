@@ -653,7 +653,11 @@ impl Checker {
                         // a coherence (context of lower dimension) at identity
                         // values whose two ends agree once composites with
                         // identities are read as the other factor (the strict
-                        // units used above) is the identity on that end
+                        // units used above) is the identity on that end.
+                        // Justification (reviews/checker-unit-nf-check-2026-12-28.md):
+                        // ends equal in the free strict model on the chain (a
+                        // loop-free Steiner complex) ⇒ the value is the identity.
+                        // Judge any widening of this clause against that.
                         if a2.iter().any(|x| self.is_id_val(*x)) {
                             let hd = self.st.heads.get(h).clone();
                             let dt = self.st.ty_dim(hd.ty);

@@ -1,5 +1,7 @@
 # Reading of soundness and canonicity for first structures over ⋆
 
+
+*[Correction 2026-12-28: this reading did not check cell entries of dimension ≥ 2 over ⋆. The sheet allowed values there that made it inconsistent, and the proofs read silently only arrows and cells ≡. With the repair of PR 4263 the verdict holds (`reviews/cells-over-the-sort-soundness-recheck-2026-12-28.md`).]*
 *2026-12-27, ledger S139. Thread "Check canonicity of the closure rule", at the request of "Design a universe of ω-categories". By hand, argument level. Read in full: `structures-over-the-sort-canonicity.md` (called N) and `structures-over-the-sort.md`. The reviews of the rules, of two bases and of strength (SR) were used for the exact form of the rules.*
 
 ## 0. Verdict

@@ -45,7 +45,7 @@ An arrow (k, L, v) → (k′, L′, v′) is an arrow k → k′ with a map L �
 
 *Proof.*
 - *Entries d over w.* Let S_c be the semantic part of the source at (M, X_s). The value w is fixed, so it is formed from families of the model and from El. So w has a glued value over S_c: a family w_c, small by (b), with a map w_c → G w_s ≃ G(d_s ; El_s). By Lemma 1 that is a map d_c : S_c → M over G d_s, and El_M pulled back along it is w_c.
-- *Cells over ω.* An arrow of M is an arrow k → k′ with a map over it. Take G of the syntactic cell, and ω_c. If the cell is of type ≡, so are both parts. This uses that the schema declares every cell with its ω.
+- *Cells over ω.* An arrow of M is an arrow k → k′ with a map over it. Take G of the syntactic cell, and ω_c. If the cell is of type ≡, so are both parts. This uses that the schema declares every cell with its ω. *[2026-12-28: this covers arrows only. For a cell of dimension ≥ 2 the cells of M are pseudo in the fibre, and ω_c need not be. It holds for the repaired rule of PR 4263, where every directed entry over ⋆ is an arrow over a larger base (`reviews/cells-over-the-sort-soundness-recheck-2026-12-28.md`).]*
 - *Full in ⋆.* The semantic part of [I, –] at (M, X_s) is the object of arrows of M. The semantic part of Arr(M, X_s) consists of two points of M, a syntactic map g_s from El_s at k to El_s at k′, and a map L → L′ over it. Since X_s is full in ⋆ in the syntax, g_s is the same as an arrow k → k′. So the two agree, and d, d′ are the comparison and its inverse. ∎
 
 Since M is itself a structure, the first structure of the model maps to M. For a universe it is a full part of M:

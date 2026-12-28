@@ -2781,6 +2781,57 @@ impl Checker {
         self.rt_inst(hd, &known)
     }
 
+    /// ETRC : a ; e₁ ≡ a ; e₂ from E : e₁ ≡ e₂, for ≡'s between cells over
+    /// maps (W⃗ ▸ C) (a : x ≡ y, e₁, e₂ : y ≡ z)
+    pub(crate) fn rt_etrc(&mut self, a: TmId, ee: TmId) -> R<TmId> {
+        let (ct, _, _) = self.eq_ends(a)?;
+        let (mt, _, _) = self.arr_parts(ct, "ETRC")?;
+        let (ins, _) = self.io(mt)?;
+        let n = ins.len();
+        let hd = self.rt_head(&format!("rt_etrc{}", n), &mut |ck, gn| {
+            let (_, _, mt) = ck.gmaps(gn, n);
+            let f = gn.v(ck, "f", mt);
+            let g = gn.v(ck, "g", mt);
+            let ct = ck.st.arr(mt, f, g);
+            let x = gn.v(ck, "x", ct);
+            let y = gn.v(ck, "y", ct);
+            let t = ck.st.ty(Ty::Eqv(ct, x, y));
+            let a = gn.v(ck, "a", t);
+            let z = gn.v(ck, "z", ct);
+            let t = ck.st.ty(Ty::Eqv(ct, y, z));
+            let e1 = gn.v(ck, "e1", t);
+            let e2 = gn.v(ck, "e2", t);
+            let tt = ck.st.ty(Ty::Eqv(t, e1, e2));
+            gn.v(ck, "E", tt);
+            let l = ck.mf_etr(a, e1)?;
+            let r = ck.mf_etr(a, e2)?;
+            ck.eqv_of(l, r)
+        })?;
+        self.rt_inst(hd, &[("a", a), ("E", ee)])
+    }
+
+    /// B ≡ B″ := MVK(s; P_f, P_g) ; KCOMP(k₁₄′, KCOMP(E′, k₆₈)): KREG at 4,
+    /// then L14 at k₁₄ and F_kx with THI (inside E, by MVINVC) at leaf 5
+    pub(crate) fn rt_bsub(&mut self, lv: &[TmId], l14: TmId, fkx: TmId, thi: TmId) -> R<TmId> {
+        let kreg = self.rt_kreg(lv, 4)?;
+        let (_, _, kr) = self.eq_ends(kreg)?;
+        let (mk, rr) = self.etr_parts(kr)?;
+        let (_, e, _) = { let (t, a, b) = self.eq_ends(fkx)?; (t, b, a) };
+        // E = ((x1 ; x2) ; x3) ; x4 with x4 = MVINV(tᵢ)
+        let (x123, _x4) = self.etr_parts(e)?;
+        let thc = self.abc_mvinvc(thi)?;
+        let ec = self.rt_etrc(x123, thc)?;
+        let l5c = self.mf_etr(fkx, ec)?;
+        let k68 = self.abc_kcomp_n(&lv[5..])?;
+        let r68 = self.refl_any(k68)?;
+        let k58c = self.abc_kcompc(l5c, r68)?;
+        let rc = self.abc_kcompc(l14, k58c)?;
+        let (_, rr2, _) = self.eq_ends(rc)?;
+        if rr2 != rr { return Err("BSUB: KREG's right part is not KCOMP(k₁₄, k₅₈)".into()); }
+        let c = self.rt_etrc(mk, rc)?;
+        self.mf_etr(kreg, c)
+    }
+
     pub(crate) fn rt_fkx(&mut self, a1: &[TmId], a2: &[TmId], l5: TmId) -> R<(TmId, TmId, TmId)> {
         let bi = self.interval()?;
         let (p, q, r) = (a1[0], a1[1], a1[2]);

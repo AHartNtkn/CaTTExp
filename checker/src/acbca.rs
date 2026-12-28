@@ -1227,6 +1227,7 @@ impl Checker {
                         let (xi, yi, th) = self.ac_arrow_ends(b, g)?;
                         let sgm = self.ac_sigma(th, m[xi - 1], m[yi - 1], c[g - 1], c2[g - 1], m[g - 1])?;
                         let (a1, a2) = (sgm.aks[1].clone(), sgm.aks[2].clone());
+                        let mut l14o: Option<TmId> = None;
                         if std::env::var("KBCA_L14").is_ok() {
                             let r = (|| -> R<()> {
                                 let k14 = self.abc_kcomp_n(&lv[0..4])?;
@@ -1284,6 +1285,7 @@ impl Checker {
                                 let ex2 = ex14.clone();
                                 let l14 = self.rt_gen_k(None, k14, rhs, &ex2).map_err(|e| format!("[L14] {}", e.chars().take(1500).collect::<String>()))?;
                                 let t = self.infer(l14)?; eprintln!("KT: L14 ok ({})", self.pp_ty(t).len());
+                                l14o = Some(l14);
                                 Ok(())
                             })();
                             if let Err(e) = r { eprintln!("KT: L14 failed: {}", e); }
@@ -1301,7 +1303,20 @@ impl Checker {
                             }
                         }
                         match self.rt_fkx(&a1, &a2, lv[4]) {
-                            Ok((_, _, f)) => { let t = self.infer(f)?; eprintln!("KT: F_kx ok ({})", self.pp_ty(t).len()); }
+                            Ok((_, _, f)) => {
+                                let t = self.infer(f)?; eprintln!("KT: F_kx ok ({})", self.pp_ty(t).len());
+                                if let (Some(l14), true) = (l14o, std::env::var("KBCA_BSUB").is_ok()) {
+                                    let r = (|| -> R<TmId> {
+                                        let thi = self.rt_thi(a2[6])?;
+                                        let bs = self.rt_bsub(&lv, l14, f, thi)?;
+                                        let t = self.infer(bs)?;
+                                        let (_, l, _) = self.eq_ends(bs)?;
+                                        eprintln!("KT: BSUB ok ({}); lhs is B: {}", self.pp_ty(t).len(), l == bn);
+                                        Ok(bs)
+                                    })();
+                                    if let Err(e) = r { eprintln!("KT: BSUB failed: {}", e.chars().take(2500).collect::<String>()); }
+                                }
+                            }
                             Err(e) => eprintln!("KT: F_kx failed: {}", e.chars().take(2500).collect::<String>()),
                         }
                     }

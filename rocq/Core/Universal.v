@@ -34,13 +34,13 @@ Qed.
 Lemma round_ok : ok_tm name T VS (sub_ ch_ vci) (eqv (hom zU zU) (unit_ star zU) (comp zU zV zh zU zh')) * ok_tm name T VS (sub_ ch_' vci) (eqv (hom zV zV) (unit_ star zV) (comp zV zU zh' zV zh)).
 Proof. split; [refine (put VS CI vci ch_ _ _ CI_ok vci_ok comparison_round _)|refine (put VS CI vci ch_' _ _ CI_ok vci_ok comparison_back _)]; vm_compute; reflexivity. Qed.
 (* the inverse of a cell of type ≡, for a cell with a known type *)
-Definition tnc x y f g q := under (Equations.cells (K := name)) (ob 0 1) (v 3) (v 2) [x; y; f; g; q].
+Definition tnc x y f g q := under (EquationCells.cells (K := name)) (ob 0 1) (v 3) (v 2) [x; y; f; g; q].
 Lemma tnc_ok G x y f g q : ok_tm name T G x star -> ok_tm name T G y star -> ok_tm name T G f (hom x y) -> ok_tm name T G g (hom x y) -> ok_tm name T G q (eqv (hom x y) f g) -> ok_tm name T G (tnc x y f g q) (eqv (hom x y) g f).
 Proof.
   intros a b l r p.
-  assert (d : ok_ctx name T (ctx_of (Equations.cells (K := name))) * ok_tm name T (ctx_of (Equations.cells (K := name))) (tnc (v 0) (v 1) (v 2) (v 3) (v 4)) (eqv (ob 0 1) (v 3) (v 2))) by (split; [apply closed_sound; vmc|apply ctm_sound; vmc]).
+  assert (d : ok_ctx name T (ctx_of (EquationCells.cells (K := name))) * ok_tm name T (ctx_of (EquationCells.cells (K := name))) (tnc (v 0) (v 1) (v 2) (v 3) (v 4)) (eqv (ob 0 1) (v 3) (v 2))) by (split; [apply closed_sound; vmc|apply ctm_sound; vmc]).
   refine (puts G _ [x; y; f; g; q] _ _ _ (fst d) _ (snd d) eq_refl).
-  unfold ctx_of, Equations.cells, list_sub. cbn [fold_left]. repeat (apply ok_snoc; [|assumption]). constructor.
+  unfold ctx_of, EquationCells.cells, list_sub. cbn [fold_left]. repeat (apply ok_snoc; [|assumption]). constructor.
 Qed.
 Definition cuU := tnc zU zU uzU ruU (sub_ ch_ vci). Definition cuV := tnc zV zV uzV ruV (sub_ ch_' vci).
 Definition hd := inverse_of n_cell zU zV zh zh' cuV cuU. Definition he := inverse_arrow n_cell zU zV zh zh' cuV cuU.

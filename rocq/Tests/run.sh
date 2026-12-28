@@ -5,7 +5,7 @@ cd "$(dirname "$0")"
 [ ! -f ../env.sh ] || . ../env.sh
 out=${OUT:-_build}; mkdir -p "$out"
 fresh=1                                    # once a file is compiled, the later ones are compiled too
-for f in Common Terms Structures OverStar NotionCases Refused ContractionDomain; do
+for f in Common Terms Structures OverStar NotionCases Refused ContractionDomain Naturality; do
   if [ $fresh = 0 ] || [ ! $f.vo -nt $f.v ] || [ ! $f.vo -nt ../Checker/Check.vo ]; then
     rocq compile -native-compiler no -w none -Q .. CaTTExp $f.v; fresh=0; fi
 done

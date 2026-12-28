@@ -77,10 +77,10 @@ Run `make -j4 audit` from `rocq/`. An audited row gives a proof checked against 
 | 30 | Open · equivalences on cubes and cells |
 | 31 | Open · products of arbitrary finite arity |
 
-## Open checker discrepancy for Theorem 12
+## Naturality checks and Theorem 12
 
-At `ee50f8cbd`, take `P = Sg First []` and `C = cell Eq 0 star (var 0) (var 0)`. The result of `run [] 4 [] (j_natural [] P C)` is `fine`, although the kernel cannot derive that judgment. The reviewer checked both results in Rocq.
+At `ee50f8cbd`, `run [] 4 [] (j_natural [] P C)` returned `fine` for `P = Sg First []` and `C = cell Eq 0 star (var 0) (var 0)`. The kernel rejects this standalone judgment. A witnessing family would have to supply the unbound variable as its total object. `Tests/Naturality.v` now proves that rejection and checks the corrected verdict.
 
-The checker treats both endpoints as fixed. The kernel's `r_natural` requires the judgments in `families_ok` for the witnessing family data. Here the family would have to supply `var 0` as its total object in the empty context. The variable rule cannot type that object. Both the Rocq checker and the extracted test runner currently skip the family premises. The counterexample concerns a standalone judgment. The rules for (con) and (con-β) separately check the displayed type.
+Both runners now use `Checker/Check.v` · `natural_premises`. For a comparison between families they look for witnesses, then check the corresponding `families_ok` judgments in the supplied context. The ordinary map case retains its separate rule without family premises. The rules for (con) and (con-β) also check the displayed type.
 
-A repair needs to account for the witnesses that the syntax of a total object leaves implicit. In particular, finding matching endpoints does not recover the lift data of a family. A proof of completeness must explain why the checker can find adequate witnesses whenever the kernel admits them.
+`Facts/NaturalityPremises.v` · `natural_premises_from_sound` relates a returned list of premises to the kernel rule. Its hypotheses concern the correctness of term equality, the test for terms of ⋆ and the covariance test. Theorem 12 remains open. In particular, the syntax of a total object can omit lift data, and the finite search has no completeness proof. `Tests/Naturality.v` · `no_rank_for_all_rule_premises` exhibits a cycle in the unrestricted premise relation. A termination proof for a chosen search procedure must account for which witnesses it actually explores.

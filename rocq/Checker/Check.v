@@ -30,6 +30,8 @@ Definition comma_args (flip : bool) (P : sg) : option (nat * tm * tm * tm * tm *
 (* the term of ⋆ whose total object is t, over the entries hid: a pullback of El, El, or a structure over Core(Z) *)
 Definition core_arg (t : tm) : option tm := match t with gen (Sg Last es) 0 => match rev es with
   | carrier :: field (maps _ Y) _ :: _ => if eqtm t (core (unwk 1 Y)) then Some (unwk 1 Y) else None | _ => None end | _ => None end.
+Definition structure_over (P : sg) (B : tm) : option value :=
+  option_map (fun Z => structure Z P) (core_arg (unwk 1 B)).
 Definition els (hid : list entry) : list (nat * family) := flat_map (fun i => match el_of hid i with Some F => [(i, F)] | None => [] end) (seq 0 (total entry_size hid)).
 Definition value_of_total (hid : list entry) (t : tm) : option value := match t with
   | var _ => option_map (fun p => itself (var (fst p)) (snd p)) (find (fun p => eqtm (fam_total (snd p)) t) (els hid))
@@ -37,7 +39,7 @@ Definition value_of_total (hid : list entry) (t : tm) : option value := match t 
       | carrier :: field (maps _ B) _ :: field (maps _ S_) _ :: field (cell Eq _ _ _ xf) _ :: [] =>
           let f := match xf with coh _ _ (g :: _) => unwk 3 g | _ => var 0 end in let E := unwk 1 B in let S_ := unwk 2 S_ in
           option_map (fun p => pulled S_ f (var (fst p)) (snd p)) (find (fun p => eqtm t (pull E S_ (var (fst p)) (fam_map (snd p)) f)) (els hid))
-      | carrier :: field (maps _ B) _ :: _ | carrier :: proj B :: _ => option_map (fun Z => structure Z P) (core_arg (unwk 1 B)) | _ => None end
+      | carrier :: field (maps _ B) _ :: _ | carrier :: proj B :: _ => structure_over P B | _ => None end
   | _ => None end.
 (* N ↓ X and X ↓ N over ⋆: the arguments flip, N, F, x, M, G, r of [star_comma_sg], for the carrier X = var i *)
 Definition star_comma_args (P : sg) (X : tm) : option (bool * tm * family * option tm * tm * family) := match entries P with
@@ -240,48 +242,164 @@ Definition lies_b n := check_lies (checks_at n).
 Definition sliced_b n := check_sliced (checks_at n).
 
 Definition dir_mode (P : sg) := match dir_of P with First => FirstOnly | Last => LastOnly end.
-(* It finds only the families El of carriers in C, and these are well typed since they are variables. For an object over Γ it
-   looks for one term of ⋆ whose total object it is, S ×_z E for the family El of a first structure μP and z : S → X
-   ([generated], which is only right for a W that is over Γ as a whole; [family] below asks for that). For the others it says yes to w ≡ w′ without a source, and no to a cell between w and w′ *)
-(* the place of the carrier under an entry El with the total object j, and the variance and side *)
+(* The place of the carrier under an entry El with the total object j, and its variance and side. *)
 Fixpoint el_place (es : list entry) (j : nat) : option (nat * (sign * side)) := match es with [] => None
   | el v s 8 :: es' => if j =? total entry_size es' then Some (j - (match es' with proj _ :: _ => 2 | _ => 1 end), (v, s)) else el_place es' j
   | _ :: es' => el_place es' j end.
-Definition generated (k : nat) (W : tm) : option (tm * option (sign * side)) := match W with
+
+Definition generated_family (W : tm) : list (tm * family) :=
+  match W with
+  | gen P j => match el_place (entries P) j with
+      | Some (i, (v, s)) => [(gen P i, Fam v s (map (gen P) (rev (seq j fib_size))))]
+      | None => []
+      end
+  | _ => []
+  end.
+
+Definition pull_args (W : tm) : option (tm * tm * tm * tm * tm) :=
+  match W with
   | gen Q 0 => match rev (entries Q) with
-      | carrier :: field (maps _ B) _ :: field (maps _ S_) _ :: field (cell Eq _ _ _ xf) _ :: [] =>
-          match unwk 1 B, xf with gen P j, coh _ _ (z :: _) => let S_ := unwk 2 S_ in
-              match el_place (entries P) j with
-              | Some (x, sg) => if eqtm W (pull (gen P j) S_ (gen P x) (gen P (S j)) (unwk 3 z)) && over_last k S_ then Some (S_, Some sg) else None
-              | None => None end
-          | _, _ => None end
-      | _ => None end
-  | _ => None end.
+      | [carrier; field (maps _ B) _; field (maps _ S_) _;
+         field (cell Eq _ (maps _ N) (coh _ _ (p :: _)) (coh _ _ (f :: _))) _] =>
+          let '(B, S_, N, p, f) := (unwk 1 B, unwk 2 S_, unwk 3 N, unwk 3 p, unwk 3 f) in
+          if eqtm W (pull B S_ N p f) then Some (B, S_, N, p, f) else None
+      | _ => None
+      end
+  | _ => None
+  end.
+
+(* The type of a lift α remembers the projection in the cell of its comma. *)
+Definition lift_comma (T : tm) : option (tm * tm * tm * sign * side) :=
+  match T with
+  | gen Q 0 => match rev (entries Q) with
+      | [carrier; field (maps _ E) _; field (maps _ N) _; field (cell To g _ a b) _] =>
+          let E := unwk 1 E in let N := unwk 2 N in
+          let s := if g =? 0 then Before else After in
+          let decode v t := match t with
+            | coh _ _ (p :: _) =>
+                let p := unwk 3 p in
+                if eqtm T (comma v s E N p 0) then Some (E, N, p, v, s) else None
+            | _ => None
+            end in
+          match decode Cocart a with Some data => Some data | None => decode Cart b end
+      | _ => None
+      end
+  | _ => None
+  end.
+
+(* Reconstruct fibration data from declarations whose types match successive parts of Fib(N).
+   Begin with a declared projection or the projection displayed in a lift's type. *)
+Definition context_families (decls : list (nat * ty)) (W : tm) : list (tm * family) :=
+  let parts N v s := fix more remaining G :=
+    match remaining with
+    | 0 => [G]
+    | S remaining =>
+        let A := fib_ty_at v s N (repeat (var 0) (S remaining) ++ G) (fib_size - S remaining) in
+        flat_map (fun '(i, B) => if eqty A (wk_ty (S i) B) then more remaining (var i :: G) else []) decls
+    end in
+  let complete N v s remaining G := map (fun G => (N, Fam v s G)) (parts N v s remaining G) in
+  flat_map (fun '(i, A) => match A with
+    | maps [E] N =>
+        (if eqtm W (wk (S i) E) then
+           flat_map (fun '(v, s) => complete (wk (S i) N) v s (fib_size - 2) [var i; W])
+             [(Cocart, After); (Cart, Before); (Cocart, Before); (Cart, After)]
+         else []) ++
+        (if eqtm W (wk (S i) N) then
+           match lift_comma E with
+           | Some (E', N', p, v, s) =>
+               if eqtm E' N then
+                 (* Variable projections are already recovered from their declarations. *)
+                 match p with
+                 | var _ => []
+                 | _ => complete (wk (S i) N') v s (fib_size - 3) [var i; wk (S i) p; W]
+                 end
+               else []
+           | None => []
+           end
+         else [])
+    | _ => []
+    end) decls.
+
+Definition family_witnesses (vis : list entry) (Γ : list ty) (W : tm) : list (tm * family) :=
+  let k := total entry_size vis in
+  if over_last k W then
+    generated_family W ++ context_families (combine (seq k (length Γ - k)) (skipn k Γ)) W
+  else filter (fun '(_, F) => eqtm W (fam_total F)) (map (fun '(i, F) => (var i, F)) (els vis)).
+
+Definition structure_witness (W : tm) : option value :=
+  match W with
+  | gen P 0 => match rev (entries P) with
+      | carrier :: field (maps _ B) _ :: _ | carrier :: proj B :: _ =>
+          structure_over P B
+      | _ => None
+      end
+  | _ => None
+  end.
+
+Definition direct_values (vis : list entry) (Γ : list ty) (W : tm) : list value :=
+  map (fun '(N, F) => itself N F) (family_witnesses vis Γ W) ++
+  match structure_witness W with Some w => [w] | None => [] end.
+
+Definition pulled_values (vis : list entry) (Γ : list ty) (W : tm) : list value :=
+  match pull_args W with
+  | Some (E, S_, N, p, f) =>
+      map (fun '(X, F) => pulled S_ f X F)
+        (filter (fun '(X, F) => eqtm X N && eqtm (fam_map F) p) (family_witnesses vis Γ E))
+  | None => []
+  end.
+
+(* A witness for either constructor of [value_at]. *)
+Inductive natural_witness := direct_value (w : value) | after_value (w : value) (S_ f : tm).
+Definition witness_at (n : nat) (vis : list entry) (W : tm) (w : natural_witness)
+    : option (tm * option (sign * side) * list fibration) :=
+  let '(w, S_, T) := match w with
+    | direct_value w => (w, val_source w, val_total w)
+    | after_value w S_ f => (w, S_, pull (val_total w) S_ (val_source w) (val_map w) f)
+    end in
+  if eqtm W T && over_last (total entry_size vis) S_ && term_b n vis [] None w
+  then Some (S_, value_sign w, value_families w)
+  else None.
+
+Definition value_witnesses (vis : list entry) (Γ : list ty) (W : tm) : list natural_witness :=
+  map direct_value (direct_values vis Γ W) ++
+  match pull_args W with
+  | Some (E, S_, N, p, f) =>
+      map (fun w => after_value w S_ f)
+        (filter (fun w => eqtm (val_source w) N && eqtm (val_map w) p)
+          (direct_values vis Γ E ++ pulled_values vis Γ E))
+  | None => []
+  end.
+
+Definition same_sign_b (a b : option (sign * side)) : bool :=
+  match a, b with Some (v, s), Some (v', s') => sign_beq v v' && side_beq s s' | _, _ => true end.
 Fixpoint only_eq_b (A : ty) : bool := match A with maps _ _ => true | cell Eq _ A _ _ => only_eq_b A | _ => false end.
-Definition natural_b (n : nat) (P : sg) (C : ty) : bool :=
-  let vis := dummies (sg_mor P) ++ entries P in let k := total entry_size vis in
-  let value W : option (option (tm * option (sign * side))) :=
-    let after := match W with gen Q 0 => match rev (entries Q) with
-        | carrier :: field (maps _ B) _ :: field (maps _ S_) _ :: field (cell Eq _ (maps _ X) ep xf) _ :: [] =>
-            let arg t := match t with coh _ _ (g :: _) => unwk 3 g | _ => var 0 end in let S_ := unwk 2 S_ in
-            match value_of_total vis (unwk 1 B) with
-            | Some w => if eqtm W (pull (val_total w) S_ (val_source w) (val_map w) (arg xf)) && term_b n vis [] None w && over_last k S_ then Some (Some (S_, value_sign w)) else None | None => None end
-        | _ => None end | _ => None end in
-    let itself_ := match value_of_total vis W with
-      | Some w => if term_b n vis [] None w && over_last k (val_source w) && eqtm W (val_total w) then Some (Some (val_source w, value_sign w)) else None | None => None end in
-    match itself_, after with Some a, _ | None, Some a => Some a | None, None => if over_last k W then Some None else None end in
-  let same a b := match a, b with
-    | Some (S_, g), Some (S_', g') => eqtm S_ S_' && match g, g' with Some (v, s), Some (v', s') => sign_beq v v' && side_beq s s' | _, _ => true end | _, _ => true end in
-  let family W := match value W with Some None => Some (generated k W) | r => r end in
-  let both W W' := match value W, value W' with Some a, Some b => same a b | _, _ => false end in
+
+(* Validate candidate witnesses and compute the premises of each matching [r_natural] instance. *)
+Definition natural_premises_from (n : nat) (Γ : list ty) (P : sg) (C : ty)
+    (choose : list entry -> tm -> list natural_witness) : list (list judgment) :=
+  let vis := dummies (sg_mor P) ++ entries P in
+  let '(Xs, Z) := base_type C in
+  if of_maps_b C && forallb (over_last (total entry_size vis)) Xs && cov_b n vis [] None Z then [[]] else
+  let witnesses W := flat_map (fun w => match witness_at n vis W w with
+    | Some data => [data] | None => [] end) (choose vis W) in
+  let both l r := flat_map (fun '(S_, g, fs) =>
+    flat_map (fun '(T, h, gs) =>
+      if eqtm S_ T && same_sign_b g h then [families_ok Γ (fs ++ gs)] else []) r) l in
   match equality_of C with
-  | Some (W, W') => both W W'
-  | None => of_maps_b C && forallb (over_last k) (fst (base_type C)) && cov_b n vis [] None (snd (base_type C))
-      || only_eq_b C && match base_type C with
-         | ([W], W') => match family W, family W' with Some (Some _ as a), Some (Some _ as b) => same a b | _, _ => false end
-             || match value W with Some (Some (S_, _)) => eqtm W' S_ | _ => false end | _ => false end end.
+  | Some (W, W') => both (witnesses W) (witnesses W')
+  | None =>
+      if only_eq_b C then match Xs with
+      | [W] =>
+          let l := witnesses W in
+          flat_map (fun '(S_, _, fs) => if eqtm S_ Z then [families_ok Γ fs] else []) l ++
+          both l (witnesses Z)
+      | _ => []
+      end else []
+  end.
 Definition depth := 60.
-Definition natural_ok := natural_b depth.
+(* General family terms are not determined by their total objects. This search can miss witnesses. *)
+Definition natural_premises Γ P C :=
+  natural_premises_from depth Γ P C (fun vis => value_witnesses vis Γ).
 Fixpoint directed_b (A : ty) : bool := match A with cell k _ A _ _ => eqk k To && directed_b A | _ => true end.
 Definition side_b (s : side_condition) : bool := match s with
   | s_gap k g A => (eqk k Eq || directed_b A) && match A with star => eqk k Eq && (g =? 0) | maps Xs _ => g <=? length Xs | cell _ g' _ _ _ => g =? g' end
@@ -295,6 +413,15 @@ Definition ctx_eqb := leqb eqty.
 Section Run.
 Context (Σ : list opaque).
 Fixpoint all_fine (f : judgment -> result_) (Js : list judgment) : result_ := match Js with [] => fine | J :: Js => match f J with fine => all_fine f Js | r => r end end.
+Fixpoint any_fine (f : list judgment -> result_) (options : list (list judgment)) (failure : result_) : result_ :=
+  match options with
+  | [] => failure
+  | ps :: options => match f ps, failure with
+      | fine, _ => fine
+      | out_of_fuel, _ | _, out_of_fuel => any_fine f options out_of_fuel
+      | r, _ => any_fine f options r
+      end
+  end.
 (* [known] is a context that has been checked *)
 Fixpoint run (n : nat) (known : list ty) (J : judgment) : result_ := match n with 0 => out_of_fuel | S n => match J with
   | j_ctx Γ => if ctx_eqb Γ known then fine else (fix go Γ := match Γ with [] => fine | A :: Γ' => if ctx_eqb Γ known then fine else match go Γ' with fine => run n Γ' (j_ty Γ' A) | r => r end end) Γ
@@ -307,7 +434,7 @@ Fixpoint run (n : nat) (known : list ty) (J : judgment) : result_ := match n wit
   | j_args Γ s Δ => match subst_ok Γ s Δ with Some ps => all_fine (run n known) ps | None => no_rule J end
   | j_sub Γ s Δ => all_fine (run n known) [j_ctx Δ; j_args Γ s Δ]
   | j_side s => if side_b s then fine else side_fails J
-  | j_natural _ P C => if natural_ok P C then fine else side_fails J end end.
+  | j_natural Γ P C => any_fine (all_fine (run n known)) (natural_premises Γ P C) (side_fails J) end end.
 Definition check (Γ : list ty) (t : tm) (A : ty) : result_ := match run 400 [] (j_ctx Γ) with fine => run 400 Γ (j_tm Γ t A) | r => r end.
 Definition premise_arity (J : judgment) : bool := match J with
   | j_args _ s Δ | j_sub _ s Δ => length s =? length Δ

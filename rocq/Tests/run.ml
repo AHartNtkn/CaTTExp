@@ -37,7 +37,14 @@ let rec run (j : judgment) : unit =
         | Some ps -> List.iter run ps)
     | J_sub (g, s, d) -> run (J_ctx d); run (J_args (g, s, d))
     | J_side s -> if not (side_b s) then raise (Bad (Side_fails j))
-    | J_natural (_, p, c) -> if not (natural_ok p c) then raise (Bad (Side_fails j)));
+    | J_natural (g, p, c) ->
+        let rec try_premises failure = function
+          | [] -> raise (Bad failure)
+          | ps :: rest ->
+              (match List.iter run ps with
+               | () -> ()
+               | exception Bad error -> try_premises error rest)
+        in try_premises (Side_fails j) (natural_premises g p c));
     Hashtbl.replace known k () end
 
 (* ** Printing, to a given depth *)

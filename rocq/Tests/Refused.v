@@ -90,16 +90,32 @@ Definition outside_refused : list side_condition := map (fun es => s_any (Sg Fir
 (* The condition on C for cells between terms of ⋆. Γ has S and S′, and P is a carrier X over ⋆. After the five components of h,
    El is v 5 to v 12 and X is v 13. [at_ S f] is the family f ; El over S *)
 Definition PX := Sg First [el Cocart After 8; carrier].
+Definition cell_ambient : list ty :=
+  [maps [v 2] (gen PX 0); maps [v 1] (gen PX 0); maps [v 1] (gen PX 0); star; star].
+Definition cell_context : list ty :=
+  match contracts_to cell_ambient (eMor PX (gens PX)) with
+  | Some K => telescope K ++ cell_ambient
+  | None => []
+  end.
 Definition Eq0 A := cell Eq 0 A (v 0) (v 1). Definition To0 A := cell To 0 A (v 0) (v 1).
+Definition cell_pull (S_ z : tm) : tm :=
+  let w := itself (v 13) (fam Cocart After 5) in
+  let f := thenm S_ (gen PX 0) (v 13) z (v 4) in
+  pull (val_total w) S_ (v 13) (val_map w) f.
+Definition cell_pull_equality := eqT star (cell_pull (v 17) (v 14)) (cell_pull (v 17) (v 15)).
 Definition cell_types : list (bool * ty) :=
-  let w := itself (v 13) (fam Cocart After 5) in let S_ := v 14 in let S' := v 15 in let at_ S_ f := pull (val_total w) S_ (v 13) (val_map w) f in
-  let W := at_ S_ (v 0) in let W' := at_ S_ (v 1) in let A := maps [W] W' in let To_ A := cell To 1 A (v 0) (v 0) in let Eq_ A := cell Eq 1 A (v 0) (v 0) in
-  let E := eqT star W W' in
-  let given S_ := let El := Sg First [el Cocart After 8; carrier] in pull (gen El 1) S_ (gen El 0) (gen El 2) (v 16) in                          (* a family over Γ: that of the first structure *)
-  [(true, E); (true, Eq0 E); (true, Eq0 (Eq0 E)); (false, To0 E); (false, Eq0 (To0 E)); (true, A); (true, Eq_ A); (true, Eq_ (Eq_ A)); (true, Eq_ (maps [W] S_)); (true, maps [given S_] W'); (false, maps [given S'] W');
-   (false, eqT star W (at_ S' (v 1))); (false, maps [W] (at_ S' (v 1))); (false, To_ A); (false, Eq_ (To_ A)); (false, maps [W] S');    (* another source, and a directed cell *)
+  let w := itself (v 13) (fam Cocart After 5) in let S_ := v 17 in let S' := v 18 in
+  let W := cell_pull S_ (v 14) in let W' := cell_pull S_ (v 15) in let A := maps [W] W' in
+  let To_ A := cell To 1 A (v 0) (v 0) in let Eq_ A := cell Eq 1 A (v 0) (v 0) in
+  let E := cell_pull_equality in
+  let given S_ z := pull (gen PX 1) S_ (gen PX 0) (gen PX 2) z in                           (* a family over Γ: that of the first structure *)
+  [(true, E); (true, Eq0 E); (true, Eq0 (Eq0 E)); (false, To0 E); (false, Eq0 (To0 E)); (true, A); (true, Eq_ A); (true, Eq_ (Eq_ A)); (true, Eq_ (maps [W] S_)); (true, maps [given S_ (v 14)] W'); (false, maps [given S' (v 16)] W');
+   (false, eqT star W (cell_pull S' (v 16))); (false, maps [W] (cell_pull S' (v 16))); (false, To_ A); (false, Eq_ (To_ A)); (false, maps [W] S');    (* another source, and a directed cell *)
    (false, maps [val_total w] (val_total w)); (false, eqT star (val_total w) (val_total w)); (false, maps [W] (v 13))].                (* a source that is not over Γ *)
-Definition cell_types_that (ok : bool) : list test := map (fun p => J (j_natural [] PX (snd p))) (filter (fun p => Bool.eqb (fst p) ok) cell_types).
+Definition cell_types_that (ok : bool) : list test :=
+  map (fun p => J (j_natural cell_context PX (snd p))) (filter (fun p => Bool.eqb (fst p) ok) cell_types).
+
+Definition cell_pulls_form_a_type : test := J (j_ty cell_context cell_pull_equality).
 
 (* A cell ≡ between cells of families lies over the source: its value is θ with a cell c that says so. For the cell s : r ≡ r
    between arrows over ⋆, [T] is the pair of s ▹ El, and θ is a variable. With a variable c of the right type the value is

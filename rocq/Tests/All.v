@@ -1,6 +1,6 @@
 (* The groups of tests, as an OCaml program. main.ml has the names of the groups *)
 From CaTTExp.Tests Require Import Terms Structures OverStar NotionCases Refused.
-From CaTTExp.Tests Require Import ContractionDomain.
+From CaTTExp.Tests Require Import ContractionDomain Naturality.
 From Stdlib Require Extraction.
 From Stdlib Require Import ExtrOcamlBasic ExtrOcamlNatInt.
 Local Definition substitution_context := [maps [v 0] (v 0); star].
@@ -13,11 +13,11 @@ Local Definition refused_substitutions (_ : unit) :=
    J (j_sub substitution_context [v 0] substitution_context)].
 Definition groups (_ : unit) : list (bool * (unit -> list test)) := [(true, fun _ => named tt); (true, fun _ => arrows tt); (true, fun _ => residuals tt); (true, fun _ => inverses tt); (true, fun _ => objects tt); (true, fun _ => structures tt);
   (true, fun _ => entries_over_star tt ++ value_maps tt); (true, fun _ => cones tt); (true, fun _ => universes tt); (true, fun _ => morphisms_over_star tt); (true, fun _ => notions tt);
-  (true, fun _ => map (fun s => J (j_side s)) (accepted ++ equal_points) ++ map (fun C => J (j_natural [] nat_sg C)) natural_types ++ flat_map (wrap Cocart After) lies ++ theta_over ++ right_way ++ J (j_side (s_any (Sg First from_outside_ok))) :: cell_types_that true);
-  (false, fun _ => map (fun s => J (j_side s)) refused ++ map (fun C => J (j_natural [] nat_sg C)) unnatural_types ++ map (fun es => signature_ok (Sg First es)) does_not_lie ++ theta_not_over ++ wrong_way ++ not_fibration ++ map (fun s => J (j_side s)) (parts_missing ++ other_gap ++ outside_refused ++ no_inverse) ++ wrong_inverse ++ not_moved ++ cell_types_that false);
+  (true, fun _ => map (fun s => J (j_side s)) (accepted ++ equal_points) ++ map (fun C => J (j_natural [] nat_sg C)) natural_types ++ flat_map (wrap Cocart After) lies ++ theta_over ++ right_way ++ J (j_side (s_any (Sg First from_outside_ok))) :: complete_family_naturality :: cell_pulls_form_a_type :: cell_types_that true ++ identity_family_naturality tt);
+  (false, fun _ => map (fun s => J (j_side s)) refused ++ map (fun C => J (j_natural [] nat_sg C)) unnatural_types ++ map (fun es => signature_ok (Sg First es)) does_not_lie ++ theta_not_over ++ wrong_way ++ not_fibration ++ map (fun s => J (j_side s)) (parts_missing ++ other_gap ++ outside_refused ++ no_inverse) ++ wrong_inverse ++ not_moved ++ cell_types_that false ++ missing_family_naturality);
   (true, accepted_substitutions); (false, refused_substitutions); (true, contraction_domain_tests);
   (false, wrong_inverse_gaps)].
 Definition slow_groups (_ : unit) : list (bool * (unit -> list test)) := [(true, fun _ => large tt); (true, fun _ => larger tt); (true, fun _ => arrow_morphisms tt);
   (true, fun _ => universe_morphisms tt)].
 Set Warnings "-extraction".
-Extraction "kernel.ml" groups slow_groups rule_tm side_b natural_ok eqty eqtm.
+Extraction "kernel.ml" groups slow_groups rule_tm side_b natural_premises eqty eqtm.

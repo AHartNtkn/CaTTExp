@@ -103,13 +103,17 @@ A *full sub-object* of L is the full subcategory on some of its objects. It has 
 
 *A monic family is a groupoid.* Let a : x → y be the universal arrow of G. Its image in Core(L) is |c| for some c : g₀x ≡ g₀y, since Core(L) is a groupoid. As g₀ is monic, c lifts to c′ : x ≡ y. After contracting c′, the arrow a and the constant arrow at x agree over Core(L). So they are joined, and a is invertible.
 
-**The full image** Img(g) of g : G → L is the first object X over L with a map j : G → X over g, such that X → L is fully faithful. "Fully faithful" is stated by an inverse on each side of the comparison
+**The full image** Img(g) of g : G → L is the first object X over L with a map j : G → X over g, such that X → L is fully faithful. "Fully faithful" is stated by two entries (sheet §8), for p : X → L:
+- d gives, for a and b in X and an arrow g : p a → p b, an arrow a → b *over* g;
+- e says that an arrow r : a → b of X is joined to the arrow that d gives over p r, by a cell *over* the identity of p r.
+
+In words: *every arrow of L between two images has a chosen arrow over it, and every arrow of X is the chosen one over its image.* Together they say that the map
 ```
 c : [⟦D¹⟧, X]  →  (X × X) ×_{L×L} [⟦D¹⟧, L]
 ```
-which sends an arrow of X to its ends and its image in L. The signature is in sheet §8.
+is invertible. It sends an arrow of X to its ends and its image in L. An object X with these entries is called **full over L**.
 
-*Why two inverses and not one.* One map d with both equations is not a property of X (chapter 3, §3.3), and the first structure would get an extra cell.
+*Why e lies over the identity.* The map d with two unrelated equations is not a property of X (chapter 3, §3.3), and the first structure would get an extra cell. That e lies over the identity relates the two equations, and then the data are a property (`notes/structures-over-a-base.md` §2).
 
 By the rule for first structures, maps from Img(g) into a fully faithful X → L are the same as maps from G to X over L. But the rule does not say what the objects of Img(g) are. That is an assumption:
 

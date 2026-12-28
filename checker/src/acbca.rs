@@ -1559,6 +1559,13 @@ impl Checker {
                                                             let mut sg1 = vec![w]; sg1.extend_from_slice(c);
                                                             let bbl = self.ac_beta_arrow(b, &sg1, g)?;
                                                             let xca = self.rt_xc(an)?;
+                                                            if std::env::var("KBCA_KAG").is_ok() {
+                                                                let (k0_, e0_, bfs0_, _) = lp.ends[0].clone();
+                                                                match self.abc_kalpha(b, &sg1, g, k0_, &e0_, &bfs0_, an, k1, pp, qq, hp, lc, kcr, cym, cxm, kfp, k, lkx) {
+                                                                    Ok(x) => { let t = self.infer(x)?; eprintln!("KA: Kα GEN ok ({})", self.pp_ty(t).len()); }
+                                                                    Err(e) => eprintln!("KA: Kα failed: {}", e.chars().take(3000).collect::<String>()),
+                                                                }
+                                                            }
                                                             match self.rt_ka_target(kfp, k, bbl, th) {
                                                                 Ok(ra) => {
                                                                     let (_, a1, a2) = self.eq_ends(xca)?; let (_, b1, b2) = self.eq_ends(ra)?;
@@ -6535,5 +6542,174 @@ impl Checker {
         let mut atoms: Vec<(&str, TmId)> = wins.iter().enumerate().map(|(i, w)| (wn[i].as_str(), *w)).collect();
         atoms.extend([("T", tt), ("l1", lifts[0]), ("U", u), ("UB", ub), ("B", bt), ("uy", ups[iy]), ("!G", gg), ("ug", ups[g]), ("cy", sg[iy]), ("!eyL", eyl), ("!CX", cxx), ("!KL", kl), ("!Jy", jy), ("!JBy", jby), ("!XRJ", xrj), ("!BXR", bxr)]);
         self.rt_gen(rw, rr, &atoms).map_err(|x| format!("[RWB′] {}", x))
+    }
+}
+
+impl Checker {
+    /// Kα : XC(A) ≡ R_α, one GEN over the K-form facts (υ_g side; every θ-part
+    /// inside an atom)
+    #[allow(clippy::too_many_arguments)]
+    pub(crate) fn abc_kalpha(&mut self, b: BrepId, sg1: &[TmId], g: usize, k0: TmId, e0: &[Option<TmId>], bfs0: &[Option<TmId>], an: TmId, k1: TmId, pa: TmId, qa: TmId, hp: TmId, lc: TmId, kcr: TmId, cym: TmId, cxm: TmId, kfp: TmId, kmx: TmId, lkxs: TmId) -> R<TmId> {
+        let dbg = std::env::var("KBCA_KAD").is_ok();
+        let (xi, yi, th) = self.ac_arrow_ends(b, g)?;
+        let ups = self.sig_upsilon(b)?;
+        let n = ups.len();
+        let lifts: Vec<TmId> = (0..n).map(|q| self.st.tm(Tm::Sg(SgK::Lift(q as u32), b, sg1.to_vec()))).collect();
+        let l1 = lifts[0];
+        let (_, _, hm) = self.ac_uniq_parts(b, sg1, k0, e0, bfs0)?;
+        let c0 = self.ac_c0(b, sg1)?;
+        let rl = self.refl_any(l1)?;
+        let mut ua = sg1.to_vec(); ua.extend(hm.iter().copied()); ua.push(rl);
+        let uu = self.st.tm(Tm::Sg(SgK::Unit(c0), b, ua));
+        let lky = self.ac_lk(b, sg1, k0, e0, bfs0, yi)?;
+        let lkx = self.ac_lk(b, sg1, k0, e0, bfs0, xi)?;
+        let (jy, l2y) = self.etr_parts(lky)?;
+        let (jx, l2x) = self.etr_parts(lkx)?;
+        let (_, jyl, eyp) = self.eq_ends(jy)?;
+        let (_, eyl) = self.etr_parts(jyl)?;
+        let (_, jxl, exp_) = self.eq_ends(jx)?;
+        let (_, exl) = self.etr_parts(jxl)?;
+        let ey0 = e0[yi - 1].ok_or("Kα: e_y(k₀)")?;
+        let ex0 = e0[xi - 1].ok_or("Kα: e_x(k₀)")?;
+        let lt = self.infer(l1)?;
+        let (wins, tt) = self.io(lt)?;
+        let wn: Vec<String> = (0..wins.len()).map(|i| format!("W{}", i)).collect();
+        let base_atoms = |wn: &Vec<String>| -> Vec<(String, TmId)> { wins.iter().enumerate().map(|(i, w)| (wn[i].clone(), *w)).collect() };
+        let bt = { let t = self.infer(ups[yi])?; let (_, _, x) = self.arr_parts(t, "Kα")?; x };
+        let at = { let t = self.infer(ups[xi])?; let (_, _, x) = self.arr_parts(t, "Kα")?; x };
+        let tb = { let t = self.infer(th)?; let (_, _, x) = self.arr_parts(t, "Kα")?; x };
+        let ugt = self.infer(ups[g])?;
+        let (_, _, gg) = self.arr_parts(ugt, "Kα")?;
+        let cg = sg1[g];
+        // RT and RT′
+        let (bbh, rt) = self.abc_rt_at(b, sg1, k0, e0, bfs0, g)?;
+        let (_, _, rr) = self.eq_ends(rt)?;
+        let mut fs = vec![]; self.abc_etr_factors(rr, &mut fs);
+        let last = |ck: &mut Checker, x: TmId| -> R<TmId> { let Tm::Coh(_, a) = ck.st.tmd(x).clone() else { return Err("Kα: last".into()) }; Ok(*a.last().unwrap()) };
+        let thp = last(self, fs[1])?;
+        let q = self.esym_arg_pub(fs[3])?;
+        let mut qs = vec![]; self.abc_etr_factors(q, &mut qs);
+        let th0 = last(self, qs[1])?;
+        let ap = self.abc_absk(exp_, th)?;
+        let a0 = self.abc_absk(ex0, th)?;
+        let kp = self.rt_kform(exp_, th)?;
+        let k0x = self.rt_kform(ex0, th)?;
+        let mut ax = base_atoms(&wn);
+        ax.extend([("T".to_string(), tt), ("!k0".into(), k0), ("A".into(), at), ("ux".into(), ups[xi]), ("B".into(), tb), ("th".into(), th), ("cx".into(), sg1[xi]), ("!exP".into(), exp_), ("!ex0".into(), ex0), ("!L2x".into(), l2x)]);
+        let axr: Vec<(&str, TmId)> = ax.iter().map(|(n, t)| (n.as_str(), *t)).collect();
+        let xrl2 = self.rt_gen(kp, k0x, &axr).map_err(|x| format!("[XRELL2] {}", x))?;
+        let acx = self.rt_ac(xrl2)?;
+        let txc = self.rt_tx_chain(ap, thp, th0, a0)?;
+        let hx = hm[xi];
+        let (_, nn, _) = self.eq_ends(hx)?;
+        let (_, rest) = self.etr_parts(exp_)?;
+        let (nb, _) = self.etr_parts(rest)?;
+        let mut at2: Vec<(String, TmId)> = ax.iter().filter(|(n, _)| n != "!exP" && n != "!L2x" && n != "!ex0").cloned().collect();
+        at2.extend([("!N".to_string(), nn), ("!NB".into(), nb), ("!ex0".into(), ex0)]);
+        let at2r: Vec<(&str, TmId)> = at2.iter().map(|(n, t)| (n.as_str(), *t)).collect();
+        let tx = self.rt_gen(acx, txc, &at2r).map_err(|x| format!("[TX] {}", x))?;
+        let (_, rtr) = self.etr_parts(rr)?;
+        let (rsx, t5) = self.etr_parts(rtr)?;
+        let r_ = self.esym_arg_pub(rsx)?;
+        let bf = bfs0[g - 1].ok_or("Kα: no B_f")?;
+        let rtk = self.rt_rtk(thp, th0, ap, a0, fs[0], qs[0], fs[2], bf, r_, t5, rt, tx).map_err(|x| format!("[RT′] {}", x))?;
+        let bbhk = self.abc_bbk(bbh, th)?;
+        if dbg { eprintln!("Kα: RT′'s lhs is βB′(h⃗₀): {}", self.eq_ends(rtk)?.1 == bbhk); }
+        // T_right's y-part: t5 ≡ r ; (X ▹ c_g), X : |e_y(k₀)| ≡ |e′_y|
+        let f0 = { let (_, a, _) = self.eq_ends(ey0)?; a };
+        let mut xa = base_atoms(&wn);
+        xa.extend([("Bo".to_string(), bt), ("!f0".into(), f0), ("cy".into(), sg1[yi]), ("!eyP".into(), eyp), ("!ey0".into(), ey0), ("!L2y".into(), l2y)]);
+        let xar: Vec<(&str, TmId)> = xa.iter().map(|(n, t)| (n.as_str(), *t)).collect();
+        let ay0 = self.coh_abs(ey0)?;
+        let ayp = self.coh_abs(eyp)?;
+        let xx = self.rt_gen(ay0, ayp, &xar).map_err(|x| format!("[X] {}", x))?;
+        let tyr = { let w = self.evcl_at(xx, cg)?; self.mf_etr(r_, w)? };
+        let hy = hm[yi];
+        let (_, ny, _) = self.eq_ends(hy)?;
+        let (_, resty) = self.etr_parts(eyp)?;
+        let (nby, _) = self.etr_parts(resty)?;
+        let mut ya = base_atoms(&wn);
+        let cxth = { let t = self.infer(cg)?; let (_, _, x) = self.arr_parts(t, "Kα")?; x };
+        ya.extend([("Bo".to_string(), bt), ("!f0".into(), f0), ("cy".into(), sg1[yi]), ("!CX".into(), cxth), ("%cg".into(), cg), ("!N".into(), ny), ("!NB".into(), nby), ("!ey0".into(), ey0)]);
+        let yar: Vec<(&str, TmId)> = ya.iter().map(|(n, t)| (n.as_str(), *t)).collect();
+        let tyf = self.rt_gen(t5, tyr, &yar).map_err(|x| format!("[TY] {}", x))?;
+        if dbg { eprintln!("Kα: TY ok"); }
+        // LKF′, RWB′, LKF‴
+        let lkf = self.abc_lkf_k(b, sg1, &hm, g)?;
+        let rwb = self.abc_rwb_k(b, sg1, g)?;
+        let lkf3 = self.rt_lkf3(lkf, rwb).map_err(|x| format!("[LKF‴] {}", x))?;
+        let bbl = self.ac_beta_arrow(b, sg1, g)?;
+        let bblk = self.abc_bbk(bbl, th)?;
+        let syl = self.abc_solve(bblk)?;
+        let rtsl = self.rt_rts(bblk)?;
+        // XRELs
+        let (xrel, _, _) = self.rt_xrel(lkxs, th)?;
+        if dbg { eprintln!("Kα: KGB's LK_x = {}", self.abc_tree(lkxs, 0).chars().take(300).collect::<String>()); }
+        let xrj = self.rt_xrelj(jx, th)?;
+        let mut ca = base_atoms(&wn);
+        ca.extend([("L".to_string(), tt), ("S".into(), l1), ("!k0".into(), k0), ("U".into(), uu), ("A".into(), at), ("p".into(), ups[xi]), ("c".into(), sg1[xi]), ("!ej".into(), exl), ("!ek".into(), exp_), ("!J".into(), jx), ("!ex0".into(), ex0), ("!L2x".into(), l2x), ("B".into(), tb), ("th".into(), th)]);
+        let car: Vec<(&str, TmId)> = ca.iter().map(|(n, t)| (n.as_str(), *t)).collect();
+        let xrcr = { let a = self.mf_esym(xrl2)?; self.mf_etr(a, xrj)? };
+        let xrelc = self.rt_gen(xrel, xrcr, &car).map_err(|x| format!("[XRELC] {}", x))?;
+        if dbg { eprintln!("Kα: XRELC ok"); }
+        // the A side
+        let xca = self.rt_xc(an)?;
+        let fxcc = self.rt_xcc(k1)?;
+        let fx1 = self.rt_x1(pa, qa, kcr)?;
+        let fx3 = self.rt_x3(hp, lc)?;
+        let (_, _, fxccr) = self.eq_ends(fxcc)?;
+        let (_, _, fx1l) = { let (t, l, r) = self.eq_ends(fx1)?; (t, l, r) };
+        let _ = fx1l;
+        let (_, xcmk, _) = self.eq_ends(fx1)?;
+        let (_, xckc, _) = self.eq_ends(fx3)?;
+        if dbg { eprintln!("Kα: XCC rhs is X1 lhs: {}", fxccr == xcmk); }
+        let xchp = self.rt_xc(hp)?;
+        let shp = self.abc_solve(xchp)?;
+        let rtshp = self.rt_rts(xchp)?;
+        // B_f(0)'s XS, XSXC, X1I
+        let (_, xs0) = self.etr_parts(bf)?;
+        let (x12b, _) = self.etr_parts(xs0)?;
+        let (x1b, _) = self.etr_parts(x12b)?;
+        let Tm::Coh(_, x1ba) = self.st.tmd(x1b).clone() else { return Err("Kα: XS".into()) };
+        let hq = self.esym_arg_pub(x1ba[6])?;
+        let (_, ml, _) = self.eq_ends(hq)?;
+        let Tm::Coh(_, ma) = self.st.tmd(ml).clone() else { return Err("Kα: hq".into()) };
+        let (kf_, kb_) = (ma[ma.len() - 5], ma[ma.len() - 2]);
+        let e_ = self.esym_arg_pub(kf_)?;
+        let xsxc = self.rt_xsxc(e_, kb_, hq)?;
+        let x1i = self.rt_x1i(cym, cxm, hp)?;
+        let xchq = self.rt_xc(hq)?;
+        if dbg { eprintln!("Kα: XSXC lhs is XS₀: {}; X1I lhs is XC(hq): {}", self.eq_ends(xsxc)?.1 == xs0, self.eq_ends(x1i)?.1 == xchq); }
+        // R_α in this form
+        let ralpha = self.rt_ka_target2(kfp, kmx, bblk)?;
+        if dbg { let (_, a1, a2) = self.eq_ends(xca)?; let (_, b1, b2) = self.eq_ends(ralpha)?; eprintln!("Kα: R_α parallel {} {}", a1 == b1, a2 == b2); }
+        // the move atoms
+        let (_, kfa, _) = self.eq_ends(pa)?;
+        let (_, kma, _) = self.eq_ends(qa)?;
+        let (_, kf0, _) = self.eq_ends(cym)?;
+        let (_, km0, _) = self.eq_ends(cxm)?;
+        let kl = self.rt_kform(exl, th)?;
+        let (_, cxx, _) = self.eq_ends(kl)?;
+        let (_, i0, _) = { let (t, _, r) = self.eq_ends(a0)?; (t, r, 0) };
+        let (_, _, i0) = { let _ = i0; self.eq_ends(a0)? };
+        let v30 = qs[0];
+        let (_, v0, _) = self.eq_ends(v30)?;
+        let (_, yy, _) = self.eq_ends(r_)?;
+        let mut atoms = base_atoms(&wn);
+        atoms.extend([
+            ("T".to_string(), tt), ("l1".into(), l1), ("!k0".into(), k0), ("U".into(), uu), ("Bo".into(), bt), ("uy".into(), ups[yi]), ("!G".into(), gg), ("ug".into(), ups[g]),
+            ("cy".into(), sg1[yi]), ("!eyL".into(), eyl), ("!CX".into(), cxx), ("!KL".into(), kl), ("%cg".into(), cg),
+            ("!eyP".into(), eyp), ("!Jy".into(), jy), ("!ey0".into(), ey0), ("!L2y".into(), l2y),
+            ("!KP".into(), kp), ("!XRJ".into(), xrj), ("!K0".into(), k0x), ("!XRELL2".into(), xrl2), ("!XREL".into(), xrel), ("!XRELC".into(), xrelc),
+            ("!kfA".into(), kfa), ("!PA".into(), pa), ("!kf0".into(), kf0), ("!CYM".into(), cym), ("!kmA".into(), kma), ("!QA".into(), qa), ("!km0".into(), km0), ("!CXM".into(), cxm),
+            ("!XChp".into(), xchp), ("!Shp".into(), shp), ("!RTShp".into(), rtshp),
+            ("!XCKC".into(), xckc), ("!FX3".into(), fx3), ("!XCMK".into(), xcmk), ("!FX1".into(), fx1), ("!XCA".into(), xca), ("!FXCC".into(), fxcc),
+            ("!XChq".into(), xchq), ("!X1I".into(), x1i), ("!XS0".into(), xs0), ("!XSXC".into(), xsxc),
+            ("!I0".into(), i0), ("!A0".into(), a0), ("!V0".into(), v0), ("!v30".into(), v30), ("!Y".into(), yy), ("!r".into(), r_), ("!t5".into(), t5), ("!TY".into(), tyf),
+            ("!BBH".into(), bbhk), ("!RTK".into(), rtk),
+            ("!BBL".into(), bblk), ("!SYL".into(), syl), ("!RTSL".into(), rtsl), ("!LKF3".into(), lkf3),
+        ]);
+        let atr: Vec<(&str, TmId)> = atoms.iter().map(|(n, t)| (n.as_str(), *t)).collect();
+        self.rt_gen(xca, ralpha, &atr).map_err(|x| format!("[Kα GEN] {}", x))
     }
 }

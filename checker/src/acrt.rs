@@ -1545,6 +1545,16 @@ impl Checker {
             let at = self.infer(a).map_err(|e| format!("GEN: atom {}: {}", nm, e))?;
             let mut memo = seed.clone();
             let atab = self.st.map_ty(at, 0, &mut |_, _, _| None, &mut memo);
+            if std::env::var("KGEN_DEBUG").is_ok() {
+                let bad = match self.st.tyd(atab).clone() {
+                    Ty::Eqv(t, x, y) | Ty::Arr(t, x, y) => {
+                        let tx = self.infer(x); let ty_ = self.infer(y);
+                        match (tx, ty_) { (Ok(a1), Ok(a2)) => if a1 != t || a2 != t { Some(format!("ends' types differ from {}", self.pp_ty(t).chars().take(200).collect::<String>())) } else { None }, (Err(e), _) | (_, Err(e)) => Some(e) }
+                    }
+                    _ => None,
+                };
+                if let Some(e) = bad { eprintln!("GEN atom {} has an ill-formed abstracted type: {}", nm, e.chars().take(400).collect::<String>()); }
+            }
             let v = self.st.fresh_var(nm, atab, Marks::default());
             let vt = self.st.var(v);
             seed.insert((a, 0), vt);
@@ -2038,5 +2048,117 @@ impl Checker {
         let mut atoms: Vec<(&str, TmId)> = wins.iter().enumerate().map(|(i, w)| (wn[i].as_str(), *w)).collect();
         atoms.extend([("L", ll), ("S", ss), ("%k0", k0), ("U", uu), ("A", pa_), ("p", p), ("c", c), ("!ej", ej), ("!ek", ek), ("!J", j), ("B", tb), ("th", th)]);
         self.rt_gen_k(Some("xrelj"), kk, rhs, &atoms)
+    }
+
+    /// the SOLVE context: x, z, g, h, γ : g ⇒ h, f, e : f ≡ g, A : f ⇒ h
+    fn rt_solve_ctx(ck: &mut Checker, gn: &mut crate::grpd::Gen) -> (TyId, [TmId; 7]) {
+        let s = ck.st.star;
+        let x = gn.v(ck, "x", s);
+        let z = gn.v(ck, "z", s);
+        let at = ck.st.arr(s, x, z);
+        let g = gn.v(ck, "g", at);
+        let hh = gn.v(ck, "h", at);
+        let gt = ck.st.arr(at, g, hh);
+        let gm = gn.v(ck, "gm", gt);
+        let f = gn.v(ck, "f", at);
+        let et = ck.st.ty(Ty::Eqv(at, f, g));
+        let e = gn.v(ck, "e", et);
+        let ft = ck.st.arr(at, f, hh);
+        let a = gn.v(ck, "A", ft);
+        (at, [g, hh, gm, f, e, a, x])
+    }
+
+    /// UNSOLVE : A ≡ |e| ; γ from S : γ ≡ |e⁻¹| ; A
+    pub(crate) fn rt_unsolve(&mut self, sy: TmId) -> R<TmId> {
+        let hd = self.rt_head("rt_unsolve", &mut |ck, gn| {
+            let (_, v) = Self::rt_solve_ctx(ck, gn);
+            let (gm, e, a) = (v[2], v[4], v[5]);
+            let es = ck.esym1(e)?;
+            let aes = ck.coh_abs(es)?;
+            let r = ck.comp(aes, a)?;
+            let gt = ck.infer(gm)?;
+            let t = ck.st.ty(Ty::Eqv(gt, gm, r));
+            gn.v(ck, "S", t);
+            let ae = ck.coh_abs(e)?;
+            let r2 = ck.comp(ae, gm)?;
+            let ft = ck.infer(a)?;
+            Ok(ck.st.ty(Ty::Eqv(ft, a, r2)))
+        })?;
+        self.rt_inst(hd, &[("S", sy)])
+    }
+
+    /// RTS : Y ≡ UNSOLVE(SOLVE(Y)) for Y : A ≡ |e| ; γ
+    pub(crate) fn rt_rts(&mut self, y: TmId) -> R<TmId> {
+        let hd = self.rt_head("rt_rts", &mut |ck, gn| {
+            let (_, v) = Self::rt_solve_ctx(ck, gn);
+            let (gm, e, a) = (v[2], v[4], v[5]);
+            let ae = ck.coh_abs(e)?;
+            let r = ck.comp(ae, gm)?;
+            let ft = ck.infer(a)?;
+            let t = ck.st.ty(Ty::Eqv(ft, a, r));
+            let y = gn.v(ck, "Y", t);
+            let s = ck.abc_solve(y)?;
+            let u = ck.rt_unsolve(s)?;
+            ck.eqv_of(y, u)
+        })?;
+        self.rt_inst(hd, &[("Y", y)])
+    }
+
+    /// LKF‴ : x ≡ z from L : x ; y ≡ z and B : y ≡ refl (≡'s between 2-cells)
+    pub(crate) fn rt_lkf3(&mut self, l: TmId, bq: TmId) -> R<TmId> {
+        let (_, xy, _) = self.eq_ends(l)?;
+        let (x, _) = self.etr_parts(xy)?;
+        let (ct, _, _) = self.eq_ends(x)?;
+        let (mt, _, _) = self.arr_parts(ct, "LKF‴")?;
+        let n = self.io(mt)?.0.len();
+        let hd = self.rt_head(&format!("rt_lkf3_{}", n), &mut |ck, gn| {
+            let (_, _, mt) = ck.gmaps(gn, n);
+            let a = gn.v(ck, "a", mt);
+            let b = gn.v(ck, "b", mt);
+            let ct = ck.st.arr(mt, a, b);
+            let c = gn.v(ck, "c", ct);
+            let q = gn.v(ck, "Q", ct);
+            let t = ck.st.ty(Ty::Eqv(ct, c, q));
+            let x = gn.v(ck, "x", t);
+            let t = ck.st.ty(Ty::Eqv(ct, q, q));
+            let y = gn.v(ck, "y", t);
+            let rq = ck.refl_any(q)?;
+            let yt = ck.infer(y)?;
+            let t = ck.st.ty(Ty::Eqv(yt, y, rq));
+            gn.v(ck, "B", t);
+            let t = ck.st.ty(Ty::Eqv(ct, c, q));
+            let z = gn.v(ck, "z", t);
+            let xy = ck.mf_etr(x, y)?;
+            let xt = ck.infer(xy)?;
+            let t = ck.st.ty(Ty::Eqv(xt, xy, z));
+            gn.v(ck, "L", t);
+            ck.eqv_of(x, z)
+        })?;
+        self.rt_inst(hd, &[("L", l), ("B", bq)])
+    }
+
+    /// R_α from βB′(lifts): (W ◃ AC(KM″)) ; (βB′ ; ((AC(KF′) ; ESS)⁻¹ ▹ c_g))
+    pub(crate) fn rt_ka_target2(&mut self, kfp: TmId, kmx: TmId, bbk: TmId) -> R<TmId> {
+        let (_, bl, br) = self.eq_ends(bbk)?;
+        let Tm::Coh(_, la) = self.st.tmd(bl).clone() else { return Err("Kα: βB′ lhs".into()) };
+        let wl = la[la.len() - 3];
+        let Tm::Coh(_, ra) = self.st.tmd(br).clone() else { return Err("Kα: βB′ rhs".into()) };
+        let cg = ra[ra.len() - 1];
+        let s1 = { let q = self.rt_ac(kmx)?; self.evcr_at(wl, q)? };
+        let s5 = {
+            let q = self.rt_ac(kfp)?;
+            let (_, _, e2) = self.eq_ends(q)?;
+            let Tm::Coh(_, ea) = self.st.tmd(e2).clone() else { return Err("Kα: ESS".into()) };
+            let eyls = *ea.last().unwrap();
+            let eyl = self.esym_arg_pub(eyls)?;
+            let eyl = self.esym_arg_pub(eyl)?;
+            let ae = self.coh_abs(eyl)?;
+            let ess = self.rt_gen_hom(e2, ae, &[eyl]).map_err(|e| format!("[ESS] {}", e))?;
+            let c = self.mf_etr(q, ess)?;
+            let cs = self.mf_esym(c)?;
+            self.evcl_at(cs, cg)?
+        };
+        let x = self.mf_etr(bbk, s5)?;
+        self.mf_etr(s1, x)
     }
 }

@@ -191,7 +191,7 @@ impl Checker {
             Ok(d) => Ok(d),
             // the greedy order can strand an entry (x ≡ y, x ≡ y, and a ≡
             // between them); the other order then contracts the top first
-            Err(e) => self.plan_contraction_dir(h, 1).or_else(|_| self.plan_contraction_dir(h, 2)).map_err(|_| e),
+            Err(e) => self.plan_contraction_dir(h, 1).or_else(|e1| { if std::env::var("KPLAN_DBG").is_ok() { eprintln!("plan mode 1 failed: {}", e1); } self.plan_contraction_dir(h, 2) }).map_err(|e2| { if std::env::var("KPLAN_DBG").is_ok() { eprintln!("plan mode 2 failed: {}", e2); } e }),
         }
     }
 
@@ -232,7 +232,9 @@ impl Checker {
             steps.push((j as u32, i as u32));
         }
         if (0..n).any(|j| alive[j] && matches!(self.st.tyd(es[j].ty), Ty::Eqv(..))) {
-            return Err("an entry of type ≡ is left uncontracted".into());
+            let left: Vec<usize> = (0..n).filter(|&j| alive[j] && matches!(self.st.tyd(es[j].ty), Ty::Eqv(..))).collect();
+            let alive_v: Vec<usize> = (0..n).filter(|&j| alive[j]).collect();
+            return Err(format!("an entry of type ≡ is left uncontracted (mode {}: ≡'s left {:?}; alive {:?})", mode, left, alive_v));
         }
         // the order of what is left
         let kept: Vec<usize> = (0..n).filter(|&j| alive[j]).collect();

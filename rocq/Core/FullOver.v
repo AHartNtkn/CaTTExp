@@ -1,11 +1,14 @@
 (* "Full over a base" (spec/kernel-summary.md §8), the part shared by the full image
    Img(g) := μ(X full over L; j : G → X over g) and the universes over ⋆
-   (Design/OverSort.v, "Check the researchers' universe formalization"), over any heads:
-     (1) the arrow object A(X) := ∀(W; s, t : W → X; r : s → t), entries in this order;
+   (on the branch of "Check the researchers' universe formalization", Design/OverSort.v, not on
+   main yet), over any heads:
+     (1) the arrow object A(X) := ∀(W; s, t : W → X; r : s → t), entries in this order; it is the
+         repo's [⟦D¹⟧, X] at the side ◁, the same object as C₁X of Core/CarrierData.v (`cot`), and
+         the source of e and of c;
      (2) X ↓ X over a base map p : X → B, the last structure ∀(W; a, b : W → X; γ : a ; p → b ; p);
      (3) c : A(X) → X ↓ X, the lift at (s, t, r ▹ p), which sends an arrow of X to its image;
-     (4) the two forms of "full": the inverse of a map c : A → H ([full_inverse], the form the
-         universe uses, with H its own X ↓ X over ⋆), and the sheet's first entry d : a → b over γ
+     (4) the two forms of "full": the inverse of a map c : A → H ([full_inverse], the form of the
+         universe branch, with H its own X ↓ X over ⋆), and the sheet's first entry d : a → b over γ
          with its cell ([d_entry], [d_over]).
    The sheet's second entry e : d(r ▹ p) ≡ r over 1 and its cell are not here yet, nor the
    statement that the two forms agree (notes/structures-over-a-base.md §2 has it on paper).

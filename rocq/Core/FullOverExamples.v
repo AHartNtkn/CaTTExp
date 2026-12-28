@@ -1,6 +1,7 @@
 (* Checks of Core/FullOver.v in the kernel's table (Core/Kernel.v's bare_kernel). *)
 From Stdlib Require Import Lists.List Bool.Bool.
 From CaTTExp Require Import Core.Syntax Core.Typing Core.Contract Core.StructureNames Core.Structures Core.Kernel Core.Brep Core.Desc Core.StructuresExamples Core.FullOver.
+From CaTTExp Require Core.CarrierData.
 Import ListNotations.
 Local Abbreviation v := (@var name).
 Local Abbreviation arrows := (arrows n_st). Local Abbreviation a_src := (a_src n_st). Local Abbreviation a_tgt := (a_tgt n_st).
@@ -8,13 +9,16 @@ Local Abbreviation a_cell := (a_cell n_st).
 Local Abbreviation comma_over := (comma_over n_st). Local Abbreviation co_a := (co_a n_st). Local Abbreviation co_b := (co_b n_st).
 Local Abbreviation co_cell := (co_cell n_st).
 
-(* (1) and (2) are last signatures with all their rows, at their own arities *)
+(* (1) and (2) are last signatures with their (form), (gen) and (lift) rows, at their own arities *)
 Example arrow_rows : ctx_ok (arrow_sig (K := name)) && at_arity (n_st (mk_st s_form false 1 1)) (sig arrow_sig) &&
   forallb (fun i => at_arity (n_st (mk_st s_gen false 1 i)) (sig arrow_sig)) [2; 3; 4] && at_arity (n_st (mk_st s_lift false 1 1)) (sig arrow_sig) = true.
 Proof. vm_compute. reflexivity. Qed.
 Example over_rows : ctx_ok (over_sig (K := name)) && at_arity (n_st (mk_st s_form false 3 3)) (sig over_sig) &&
   forallb (fun i => at_arity (n_st (mk_st s_gen false 3 i)) (sig over_sig)) [4; 5; 6] && at_arity (n_st (mk_st s_lift false 3 3)) (sig over_sig) = true.
 Proof. vm_compute. reflexivity. Qed.
+
+(* A(X) is C₁X of Core/CarrierData.v *)
+Example arrows_cot (Y : Tm name) : arrows Y = CarrierData.cot n_st Y. Proof. reflexivity. Qed.
 
 (* Over the prefix of Img(g): 0 G, 1 L, 2 g : G → L, 3 X, 4 p : X → L, 5 j : G → X, 6 j ; p ≡ g *)
 Definition Ej := ctx [star; star; ar 0 1; star; ar 3 1; ar 0 3; eqv (ar 0 1) (comp (v 0) (v 3) (v 5) (v 1) (v 4)) (v 2)].
@@ -27,7 +31,7 @@ Example to_comma_typed : checks Ej (to_comma n_st n_cell X L p) (arr star (arrow
 Proof. vm_compute. reflexivity. Qed.
 
 (* (4), the sheet's form: d : a → b over γ at 7 and its cell at 8 make a first signature over L
-   with the prefix above; the first structure is formed *)
+   with the prefix above (d stands after j here); the first structure is formed *)
 Definition Ed := fold_left extend [d_entry n_st X L p; d_over n_st n_cell X L p 7] Ej.
 Example d_signature : ctx_ok Ed && signature (K := name) n_st n_cell bare_same Kernel.multimap true 3 Ed && at_arity (n_st (mk_st s_form true 3 3)) (sig Ed) = true.
 Proof. vm_compute. reflexivity. Qed.

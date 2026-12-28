@@ -1455,6 +1455,10 @@ impl Checker {
                                                     let ng = ga.len() - 26;
                                                     let lkx = ga[ng + 19];
                                                     let th = ga[ng + 8];
+                                                    match self.rt_kmx(qq, cxm, lkx, th) {
+                                                        Ok(k) => { let (_, l, r) = self.eq_ends(k)?; let (_, kl, kr) = self.eq_ends(kmid_out)?; eprintln!("KA: KM″ ok; same type as KM: {} {}", l == kl, r == kr); }
+                                                        Err(e) => eprintln!("KA: KM″ failed: {}", e.chars().take(1500).collect::<String>()),
+                                                    }
                                                     match self.rt_kmp(qq, cxm, lkx, th) {
                                                         Ok(k) => { let (_, l, r) = self.eq_ends(k)?; let (_, kl, kr) = self.eq_ends(kmid_out)?; eprintln!("KA: KM′ ok; same type as KM: {} {}", l == kl, r == kr); }
                                                         Err(e) => eprintln!("KA: KM′ failed: {}", e.chars().take(1500).collect::<String>()),

@@ -1792,4 +1792,56 @@ impl Checker {
         atoms.extend([("!ej", ej), ("!LK", lk), ("B", tb), ("th", th), ("!kmA", kma), ("!km0", km0), ("!QA", qa), ("!CXM", cxm)]);
         self.rt_gen_k(if gen { None } else { Some("rt_kmp") }, kma, rhs, &atoms)
     }
+
+    /// XREL : K₀ ≡ KL ; (U ▹ (p ; θ)), K₀ = (ek ▹ θ)⁻¹ ; as(k₀, p, θ) and
+    /// KL = (ej ▹ θ)⁻¹ ; as(S, p, θ), from LK : ej ≡ (U ▹ p) ; ek (keyed GEN)
+    pub(crate) fn rt_xrel(&mut self, lk: TmId, th: TmId) -> R<(TmId, TmId, TmId)> {
+        let (_, ej, lkr) = self.eq_ends(lk)?;
+        let (up, ek) = self.etr_parts(lkr)?;
+        let uu = self.cone_apl_arg(up)?;
+        let Tm::Coh(_, ua) = self.st.tmd(up).clone() else { return Err("XREL: apl".into()) };
+        let p = *ua.last().unwrap();
+        let (lt, ss, k0) = self.eq_ends(uu)?;
+        let (wins, ll) = self.io(lt)?;
+        let pt = self.infer(p)?;
+        let (_, _, pa_) = self.arr_parts(pt, "XREL")?;
+        let tht = self.infer(th)?;
+        let (_, _, tb) = self.arr_parts(tht, "XREL")?;
+        let (_, _, c) = self.eq_ends(ej)?;
+        let kl = { let w = self.mf_wr(ej, th)?; let w = self.esym1(w)?; let a = self.mf_as(ss, p, th)?; self.mf_etr(w, a)? };
+        let k0t = { let w = self.mf_wr(ek, th)?; let w = self.esym1(w)?; let a = self.mf_as(k0, p, th)?; self.mf_etr(w, a)? };
+        let g = self.comp(p, th)?;
+        let ug = self.mf_wr(uu, g)?;
+        let rhs = self.mf_etr(kl, ug)?;
+        let wn: Vec<String> = (0..wins.len()).map(|i| format!("W{}", i)).collect();
+        let mut atoms: Vec<(&str, TmId)> = wins.iter().enumerate().map(|(i, w)| (wn[i].as_str(), *w)).collect();
+        atoms.extend([("L", ll), ("S", ss), ("!k0", k0), ("U", uu), ("A", pa_), ("p", p), ("c", c), ("!ek", ek), ("!ej", ej), ("!LK", lk), ("B", tb), ("th", th)]);
+        let x = self.rt_gen_k(Some("rt_xrel"), k0t, rhs, &atoms)?;
+        Ok((x, kl, k0t))
+    }
+
+    /// KM″ : km_A ≡ KL from QA : km_A ≡ km₀ ; (U⁻¹ ▹ G), CXM : km₀ ≡ K₀ and
+    /// XREL : K₀ ≡ KL ; (U ▹ G), G = p ; θ: θ occurs only inside K₀, KL, XREL
+    pub(crate) fn rt_kmx(&mut self, qa: TmId, cxm: TmId, lk: TmId, th: TmId) -> R<TmId> {
+        let (xrel, kl, k0t) = self.rt_xrel(lk, th)?;
+        let (_, kma, _) = self.eq_ends(qa)?;
+        let (_, km0, k0c) = self.eq_ends(cxm)?;
+        if k0c != k0t { return Err("KM″: cx's right end is not K₀".into()); }
+        let (_, ej, lkr) = self.eq_ends(lk)?;
+        let (up, _) = self.etr_parts(lkr)?;
+        let uu = self.cone_apl_arg(up)?;
+        let (lt, ss, k0) = self.eq_ends(uu)?;
+        let (wins, ll) = self.io(lt)?;
+        let Tm::Coh(_, ua) = self.st.tmd(up).clone() else { return Err("KM″: apl".into()) };
+        let p = *ua.last().unwrap();
+        let g = self.comp(p, th)?;
+        let (_, cx_, _) = self.eq_ends(kl)?;
+        let tht = self.infer(th)?;
+        let (_, _, tb) = self.arr_parts(tht, "KM″")?;
+        let _ = ej;
+        let wn: Vec<String> = (0..wins.len()).map(|i| format!("W{}", i)).collect();
+        let mut atoms: Vec<(&str, TmId)> = wins.iter().enumerate().map(|(i, w)| (wn[i].as_str(), *w)).collect();
+        atoms.extend([("L", ll), ("S", ss), ("!k0", k0), ("U", uu), ("B", tb), ("!G", g), ("!CX", cx_), ("!KL", kl), ("!K0", k0t), ("!XREL", xrel), ("!kmA", kma), ("!km0", km0), ("!QA", qa), ("!CXM", cxm)]);
+        self.rt_gen_k(Some("rt_kmx"), kma, kl, &atoms)
+    }
 }

@@ -95,7 +95,7 @@ Local Notation kap zs := (later_kap cell P B a zs).
 Lemma later_kap_ok zs : ok_ctx (D zs) -> ok_ctx (base zs) * ok_sub (base zs) (kap zs) (D zs).
 Proof.
   induction zs as [|A zs IH]; intros w.
-  - split; [exact wP|]. exact (start_ok cell T P B a wP dB da (refl_any cell T rows name_refl P B dB lB) (last_low B lB)).
+  - split; [exact wP|]. exact (start_ok cell T P B a wP dB da (refl_typed_at cell T P B a (refl_any cell T rows name_refl P B dB lB) (last_low B lB) dB da)).
   - cbn [later_ctx] in w. inversion w as [|? ? w1 t1]; subst. destruct (IH w1) as [wb k]. pose proof (ty_subst K T _ _ _ k (ctx_scope K T _ w1) _ t1) as t2. cbn [later_base later_kap later_ctx].
     assert (w2 : ok_ctx (extend (base zs) (subst_ty A (kap zs)))) by now constructor. split; [exact w2|]. constructor; [now apply wk_sub_any|]. rewrite <- (later_base_len cell P B a zs). apply last_ok.
 Qed.

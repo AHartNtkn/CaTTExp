@@ -193,8 +193,8 @@ Proof.
 Qed.
 Context (P : Ctx name) (B : Ty name) (a : Tm name) (A : Ty name) (wP : ok_ctx name S P) (dB : ok_ty name S P B) (da : ok_tm name S P a B)
   (sA : is_star A = false) (dA : ok_ty name S (motive_ctx P B a) A) (lB : last_gaps B = true) (lA : last_gaps A = true) (sB6 : dim B <= 6) (sA6 : dim A <= 6).
-Definition induction := ind_ok rule_ S (fun _ _ _ e _ => e) name_eqb_refl P B a A wP dB da sA dA (fst (shape_of P B dB lB sB6)) (snd (shape_of _ A dA lA sA6) sA) (last_low B lB) lA.
-Definition induction_at_base := ind_at_base rule_ S (fun _ _ _ e _ => e) name_eqb_refl P B a A wP dB da sA dA (fst (shape_of P B dB lB sB6)) (snd (shape_of _ A dA lA sA6) sA) (last_low B lB) lA.
+Definition induction := ind_ok rule_ S (fun _ _ _ e _ => e) name_eqb_refl P B a A wP dB da sA dA (refl_typed_at rule_ S P B a (fst (shape_of P B dB lB sB6)) (last_low B lB) dB da) (snd (shape_of _ A dA lA sA6) sA) lA.
+Definition induction_at_base := ind_at_base rule_ S (fun _ _ _ e _ => e) name_eqb_refl P B a A wP dB da sA dA (refl_typed_at rule_ S P B a (fst (shape_of P B dB lB sB6)) (last_low B lB) dB da) (snd (shape_of _ A dA lA sA6) sA) lA.
 End Six.
 
 (* |c| and (eqv), at types of dimension up to 6, over any heads *)

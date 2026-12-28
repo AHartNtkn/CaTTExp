@@ -1,6 +1,6 @@
 # Structures over a base: the rules for ⋆, unified
 
-*2026-12-28, ledger S139. Thread "Design a universe of ω-categories". Argument level, **not read**. Anthony accepted the typing rules of `structures-over-the-sort-sheet-text.md` and asked for an effort to unify and simplify them. This is one attempt. "Check kernel derivations and decidability" made another, independently: `reviews/universe-rules-simplification-attempt-2026-12-28.md`. They are compared in §10. Nothing here is on the sheet. f ; g is f first.*
+*2026-12-28, ledger S139. Thread "Design a universe of ω-categories". Argument level, **read** (`reviews/structures-over-a-base-check-2026-12-28.md`): it holds, and the citations that the reading asks for are written in. Anthony accepted the typing rules of `structures-over-the-sort-sheet-text.md` and asked for an effort to unify and simplify them. This is one attempt. "Check kernel derivations and decidability" made another, independently: `reviews/universe-rules-simplification-attempt-2026-12-28.md`. They are compared in §10. It is on the sheet (§§6 to 8). f ; g is f first.*
 
 ## 0. Result
 
@@ -55,7 +55,7 @@ In X.N the middle object P is a base. In a cone, a cell between terms of a base 
 
 > **Claim.** For any base, the data (d, o_d, e, o_e) are equivalent to the data (d, d′, c ∘ d ≡ 1, d′ ∘ c ≡ 1) of the sheet.
 
-*Proof.* Let c : [⟦D¹⟧, X] → X ↓ X send r to (ends, r ▹ p). A cell d : a → b on X ↓ X is a map D : X ↓ X → [⟦D¹⟧, X] over X × X. The cell o_d : d ▹ p ≡ g is D ; c ≡ 1 over X × X. The entry e is c ; D ≡ 1 over X × X. The cell o_e says that e ▹ p, moved along o_d, is the identity, that is, e ▹ c is the cell o_d at c. So (D, o_d, e, o_e) is a half adjoint inverse of c. Such data are unique if c is invertible, and they exist iff it is. The same is true of a section with a retraction. ∎
+*Proof.* Let c : [⟦D¹⟧, X] → X ↓ X send r to (ends, r ▹ p). A cell d : a → b on X ↓ X is a map D : X ↓ X → [⟦D¹⟧, X] over X × X. The cell o_d : d ▹ p ≡ g is D ; c ≡ 1 over X × X. The entry e is c ; D ≡ 1 over X × X. The cell o_e says that e ▹ p, moved along o_d, is the identity, that is, e ▹ c is the cell o_d at c. So (D, o_d, e, o_e) is a half adjoint inverse of c. Such data form a proposition: they are unique if c is invertible, and they exist iff it is. (This is the standard argument for half adjoint equivalences, in the hom-groupoids of cells of type ≡.) The same is true of a section with a retraction. ∎
 
 *The free loop.* `structures-over-the-sort.md` §2 warns that "d over g" may not be added to the old entries. That is right: it would repeat c ∘ d ≡ 1. Here it is that equation. Without o_e there would be a free loop, and it is the "over 1" of e that removes it.
 
@@ -65,7 +65,7 @@ So one map d takes the place of d and d′, and Img and U use the same two lines
 
 For P := ⋆, N := ⊤ and n := ⊤, a point of N ↓ X is a point x of X and a map ⊤ → El_x. So ⊤ ↓ X is the total object of El, and a map "c : El_a → Y for a in W" is an entry with source ⊤ ↓ W, over a ; El. So the place El_t beside a carrier is an instance of X.N.
 
-*Sound.* In a last entry one needs that X ↦ N ↓ X preserves colimits over P. For P := ⋆ and x : X → ⋆ the projection N ↓ X → X is a cocartesian fibration: an arrow x → x′ sends n_z → El_x to its composite with transport. X ↓ N → X is a cartesian one. Base change along either preserves colimits, which is the theorem that the clause rests on now. In a first signature these are covariant sources, as already read.
+*Sound.* In a last entry one needs that X ↦ N ↓ X preserves colimits over P. For P := ⋆ and x : X → ⋆ the projection N ↓ X → X is a cocartesian fibration: an arrow x → x′ sends n_z → El_x to its composite with transport. X ↓ N → X is a cartesian one. So the total over a colimit is the colimit of the totals, by (universal) and (universal)⁻, both derived. The variance of n plays no part, since N is fixed. Note that x := a ; El is an earlier entry a followed by El. It is not an entry that ends in ⋆. In a first signature these are covariant sources, as already read.
 
 ## 4. Terms of ⋆
 
@@ -81,7 +81,7 @@ since a cell from the constant family ⊤ to a ; G is a section of G along a. Ho
 - *For X full over ⋆ nothing is lost.* Let w be a family over any S whose fibres over Core(S) are in X by a map s : Core(S) → X over w. Let P := {s in S, x in X, El_x ≡ w_s}, made of invertible cells. P → S is fully faithful since X is full, and s gives a section over Core(S). By (E′) it is invertible, so w is classified by a map S → X.
 - *For X not full* an entry like `sum` is not functorial in c. Every example of `structures-over-the-sort.md` other than U has core sources already. If a result wants the other form, it is one more line in the list of terms of ⋆.
 
-**One head.** ⊤ → Core(⊤) and Core(X) × Core(Y) ← Core(X × Y) are invertible, and so is the map for a fibre product, since Core is a last structure. A family over ⊤ whose value is an object over Γ is a leaf. So the check reads one head, Core.
+**One head.** ⊤ → Core(⊤) and Core(X) × Core(Y) ← Core(X × Y) are invertible, and so is the map for a fibre product, since Core is a last structure. For a fibre product over a directed K this uses that ι : Core(K) → K is monic. A family over ⊤ whose value is an object over Γ is a leaf. So the check reads one head, Core.
 
 **One grammar.** The places of Ψ hold objects over Γ and terms of ⋆. This is the condition "fixed" of the sheet, with terms of ⋆ allowed. The check is the check of a signature.
 
@@ -130,12 +130,11 @@ At ≡ the same, with (universal) at ≡ (`universality-from-last-structures.md`
 | the condition on terms of ⋆ | "constantly X" is not preserved. Without the condition a first structure need not exist |
 | Core in `fun` | El_a stands in a contravariant place |
 
-## 9. To check
+## 9. Open
 
-1. §2, that o_e is the triangle cell of a half adjoint inverse.
-2. §3 for last entries with P := ⋆ and N not ⊤.
-3. §4, the total as a cone, and that `sum` from Core{a, c} loses nothing for a full carrier.
-4. §7, both directions, with the gap: at → the cell stands after A, for families at ◁.
+| | Owner |
+|---|---|
+| Rocq: the present form of descent and of "full", and carriers over ⋆ | "Check the researchers' universe formalization" |
 
 ## 10. The two attempts compared
 

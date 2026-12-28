@@ -93,9 +93,9 @@ Qed.
 (* The two rows of (fill) have no index and no declared constant in them: both sides compute *)
 Local Abbreviation fill_at_ N := (@fill_rows (head N) (@structure N) (@rule N) (@multimap N) (@shape N) (@product N) (@cone_list N) (@filling N)).
 Lemma fill_row_relabel f ix : fill_at_ N f (rix ix) = option_map (relabel_row label) (fill_at_ M f ix).
-Proof. destruct ix; try reflexivity. destruct f; vm_compute; reflexivity. Qed.
+Proof. destruct ix; try reflexivity. destruct f; match goal with |- _ = ?b => vm_cast_no_check (eq_refl b) end. Qed.
 (* and so do those of (img) *)
 Local Abbreviation image_at_ N := (@image_rows (head N) (@structure N) (@rule N) (@multimap N) (@shape N) (@product N) (@cone_list N) (@image N)).
 Lemma image_row_relabel b ix : image_at_ N b (rix ix) = option_map (relabel_row label) (image_at_ M b ix).
-Proof. destruct ix; try reflexivity. destruct b; vm_compute; reflexivity. Qed.
+Proof. destruct ix; try reflexivity. destruct b; match goal with |- _ = ?b => vm_cast_no_check (eq_refl b) end. Qed.
 End Renaming.

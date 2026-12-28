@@ -1677,13 +1677,27 @@ impl Checker {
                                                     let Tm::Coh(_, ia) = self.st.tmd(ikf).clone() else { return Err("IKM".into()) };
                                                     for ix in fs.split(',').filter_map(|x| x.parse::<usize>().ok()) { ex.push((Box::leak(format!("!G{}", ix).into_boxed_str()), ia[ix])); }
                                                 }
+                                                if std::env::var("KIKMD").is_ok() {
+                                                    for (j, x) in [a2[3], a2[4], a2[5], a2[6]].iter().enumerate() { if !ex.iter().any(|e| e.1 == *x) { ex.push((Box::leak(format!("!D{}", j).into_boxed_str()), *x)); } }
+                                                }
+                                                if let Ok(hs) = std::env::var("KIKMH") {
+                                                    // force every maximal subterm of R_f and IKM headed by one of these heads
+                                                    let hs: Vec<String> = hs.split(',').map(|x| x.to_string()).collect();
+                                                    let mut fnd: Vec<TmId> = vec![];
+                                                    let mut st = vec![rf, ikf]; let mut sn = std::collections::HashSet::new();
+                                                    while let Some(t) = st.pop() { if !sn.insert(t) { continue; }
+                                                        if self.abc_hname(t).map(|h| hs.iter().any(|x| h.starts_with(x.as_str()))).unwrap_or(false) { if !fnd.contains(&t) { fnd.push(t); } continue; }
+                                                        match self.st.tmd(t).clone() { Tm::Coh(_, a) | Tm::Sg(_, _, a) | Tm::MM(_, a) => st.extend(a), _ => {} } }
+                                                    eprintln!("KT: KIKMH forces {} terms", fnd.len());
+                                                    for (j, x) in fnd.iter().enumerate() { if !ex.iter().any(|e| e.1 == *x) { ex.push((Box::leak(format!("!H{}", j).into_boxed_str()), *x)); } }
+                                                }
                                                 let fk = if std::env::var("KIKMF").is_ok() { self.rt_fkx_atoms(&a1, &a2)?.0 } else { vec![] };
                                                 if !fk.is_empty() { ex.retain(|x| !["K", "z0", "z1", "zi"].contains(&x.0)); }
                                                 let drop = std::env::var("KIKMX").unwrap_or_default();
                                                 for (n_, x) in &fk { if !drop.split(',').any(|d| d == n_) { ex.push((n_.as_str(), *x)); } }
                                                 match self.rt_gen_auto(ikf, rf, &ex) {
                                                     Ok(g) => { let t = self.infer(g)?; eprintln!("KT: IKM ≡ R_f (objects) ok ({})", self.pp_ty(t).len()); }
-                                                    Err(e) => eprintln!("KT: IKM ≡ R_f (objects) failed: {}", e.chars().take(600).collect::<String>()),
+                                                    Err(e) => { let n = e.chars().count(); eprintln!("KT: IKM ≡ R_f (objects) failed: {} ... {}", e.chars().take(300).collect::<String>(), e.chars().skip(n.saturating_sub(1500)).collect::<String>()) }
                                                 }
                                             }
                                             match self.rt_gen_k(None, ikf, rf, &ex14) {
@@ -2250,6 +2264,25 @@ impl Checker {
                                                     match self.rt_kmx(qq, cxm, lkx, th) {
                                                         Ok(k) => {
                                                             let (_, l, r) = self.eq_ends(k)?; let (_, kl, kr) = self.eq_ends(kmid_out)?; eprintln!("KA: KM″ ok; same type as KM: {} {}", l == kl, r == kr);
+                                                            if std::env::var("KA_KMCMP").is_ok() {
+                                                                let mut ex: Vec<(&str, TmId)> = vec![];
+                                                                let mut found: Vec<TmId> = vec![];
+                                                                let mut st = vec![k, kmid_out]; let mut seen = std::collections::HashSet::new();
+                                                                while let Some(t) = st.pop() {
+                                                                    if !seen.insert(t) { continue; }
+                                                                    if let Ok(ty) = self.infer(t) {
+                                                                        if matches!(self.st.tyd(ty), Ty::Star) && !matches!(self.st.tmd(t), Tm::Var(_)) && !self.pp(t).starts_with("lst(") && !self.pp(t).starts_with("(B/") && !found.contains(&t) && !std::env::var("KA_KMX_EX").unwrap_or_default().split(',').any(|x| !x.is_empty() && self.pp(t).starts_with(x)) { found.push(t); }
+                                                                    }
+                                                                    match self.st.tmd(t).clone() { Tm::Sg(_, _, a) | Tm::Coh(_, a) | Tm::MM(_, a) => st.extend(a), _ => {} }
+                                                                }
+                                                                for f_ in &found { eprintln!("KA: KMCMP object {}", self.pp(*f_)); }
+                                                                let names: Vec<String> = (0..found.len()).map(|i| format!("K{}", i + 10)).collect();
+                                                                for (i, x) in found.iter().enumerate() { ex.push((names[i].as_str(), *x)); }
+                                                                match self.rt_gen_auto(k, kmid_out, &ex) {
+                                                                    Ok(_) => eprintln!("KA: KM″ ≡ KM ok"),
+                                                                    Err(e) => eprintln!("KA: KM″ ≡ KM failed: {}", e.chars().take(300).collect::<String>()),
+                                                                }
+                                                            }
                                                             let Tm::Coh(_, fa) = self.st.tmd(kfb).clone() else { return Err("x".into()) };
                                                             let kfp = self.rt_kfp(pp, cym, *fa.last().unwrap())?;
                                                             let mut sg1 = vec![w]; sg1.extend_from_slice(c);

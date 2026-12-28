@@ -138,6 +138,30 @@ Proof. induction l as [|x l IH]; cbn; [reflexivity|]. now rewrite Nat.eqb_refl, 
 Lemma io_eqb_refl' io : Generic.io_eqb io io = true.
 Proof. destruct io. unfold Generic.io_eqb. cbn [fst snd]. now rewrite list_eqb_refl', Nat.eqb_refl. Qed.
 
+Lemma rebracket_le {X : Type} (a : nat -> list X) (b : nat -> X) K k : k <= K ->
+  b 0 :: concat (map (fun j => a j ++ [b (S j)]) (seq 0 k)) = concat (map (fun j => b j :: (if Nat.ltb j K then a j else [])) (seq 0 k)) ++ [b k].
+Proof.
+  induction k as [|k IH]; intros le; [reflexivity|]. rewrite !seq_S, !map_app, !concat_app. cbn [map concat]. rewrite !app_nil_r.
+  rewrite app_comm_cons, IH by lia. replace (Nat.ltb (0 + k) K) with true by (symmetry; apply Nat.ltb_lt; lia).
+  rewrite <- !app_assoc. reflexivity.
+Qed.
+Lemma rebracket {X : Type} (a : nat -> list X) (b : nat -> X) k :
+  b 0 :: concat (map (fun j => a j ++ [b (S j)]) (seq 0 k)) = concat (map (fun j => b j :: (if Nat.ltb j k then a j else [])) (seq 0 (S k))).
+Proof.
+  rewrite (rebracket_le a b k k) by lia. rewrite seq_S, map_app, concat_app. cbn [map concat]. rewrite Nat.ltb_irrefl. reflexivity.
+Qed.
+
+Lemma unique_pos {X : Type} (P : X -> bool) A x B d : P x = true -> (forall y, In y A \/ In y B -> P y = false) ->
+  filter (fun i => P (nth i (A ++ x :: B) d)) (seq 0 (length (A ++ x :: B))) = [length A].
+Proof.
+  intros px others. rewrite length_app. cbn [length]. replace (length A + S (length B)) with (length A + 1 + length B) by lia.
+  rewrite !seq_app, !filter_app. cbn [seq filter]. rewrite filter_none, (filter_none _ (seq _ _)).
+  - cbn [Nat.add app]. rewrite nth_middle, px. reflexivity.
+  - intros i ii. apply in_seq in ii. rewrite app_nth2 by lia. replace (i - length A) with (S (i - length A - 1)) by lia. cbn [nth].
+    apply others. right. apply nth_In. lia.
+  - intros i ii. apply in_seq in ii. rewrite app_nth1 by lia. apply others. left. apply nth_In. lia.
+Qed.
+
 Section Pat.
 Variables (cs : list bool) (g : nat).
 Let n := length cs.
@@ -377,6 +401,82 @@ Proof.
   2:{ apply forallb_forall. intros x i. apply in_map_iff in i as (j & <- & ij). apply in_seq in ij. rewrite out_h.
       apply mem_iff. right. apply nth_In. unfold m in ij. lia. }
   cbn [filter length]. rewrite out_H, out_C. cbn [Generic.mem existsb]. rewrite Nat.eqb_refl. cbn [orb]. unfold Hty, Cty. cbn [length]. rewrite !length_map, !length_seq. lia.
+Qed.
+
+Definition child i : Generic.tr := if nth i cs false then Generic.Nd (Z + 4 + rk cs i) [Generic.Lf] else Generic.Lf.
+Definition blk j : list Generic.witem := Generic.w_gap (Z + 1) j :: (if Nat.ltb j n then Generic.word_of (child j) else []).
+Lemma word_go (l : list Generic.tr) k : (fix go (cs : list Generic.tr) (k : nat) : list Generic.witem := match cs with
+      | [] => [] | c :: cs => Generic.word_of c ++ Generic.w_gap (Z + 1) (S k) :: go cs (S k) end) l k =
+  concat (map (fun j => Generic.word_of (nth (j - k) l Generic.Lf) ++ [Generic.w_gap (Z + 1) (S j)]) (seq k (length l))).
+Proof.
+  revert k. induction l as [|c l IH]; intros k; [reflexivity|]. cbn [length seq map concat]. rewrite IH, Nat.sub_diag. cbn [nth].
+  rewrite <- app_assoc. cbn [app]. f_equal. f_equal. f_equal. apply map_ext_in. intros j ij. apply in_seq in ij.
+  replace (j - k) with (S (j - S k)) by lia. reflexivity.
+Qed.
+Lemma word_pat : Generic.word_of ptree = concat (map blk (seq 0 (S n))).
+Proof.
+  unfold ptree. cbn [Generic.word_of]. rewrite word_go, length_map, length_seq.
+  rewrite (map_ext_in _ (fun j => Generic.word_of (child j) ++ [Generic.w_gap (Z + 1) (S j)])).
+  2:{ intros j ij. apply in_seq in ij. rewrite Nat.sub_0_r, (nth_indep _ Generic.Lf (child 0)) by (rewrite length_map, length_seq; lia).
+      rewrite map_nth, seq_nth by lia. reflexivity. }
+  exact (rebracket (fun j => Generic.word_of (child j)) (Generic.w_gap (Z + 1)) n).
+Qed.
+
+Lemma child_word i : Generic.word_of (child i) = if nth i cs false then [Generic.w_gap (Z + 4 + rk cs i) 0; Generic.w_obj; Generic.w_gap (Z + 4 + rk cs i) 1] else [Generic.w_obj].
+Proof. unfold child. destruct (nth i cs false); reflexivity. Qed.
+Lemma in_blk j y : In y (blk j) -> y = Generic.w_gap (Z + 1) j \/ y = Generic.w_obj \/ exists k, y = Generic.w_gap (Z + 4 + rk cs j) k.
+Proof.
+  unfold blk. intros [<-|i]; [now left|]. right. destruct (Nat.ltb j n); [|destruct i]. rewrite child_word in i.
+  destruct (nth j cs false); cbn in i; repeat destruct i as [<-|i]; try contradiction; eauto.
+Qed.
+Lemma objs_blk j : length (filter Generic.is_obj (blk j)) = if Nat.ltb j n then 1 else 0.
+Proof. unfold blk. cbn [filter Generic.is_obj]. destruct (Nat.ltb j n); [rewrite child_word; destruct (nth j cs false)|]; reflexivity. Qed.
+Lemma objs_blks a b : length (filter Generic.is_obj (concat (map blk (seq a b)))) = length (filter (fun j => Nat.ltb j n) (seq a b)).
+Proof.
+  revert a. induction b as [|b IH]; intros a; [reflexivity|]. cbn [seq map concat filter]. rewrite filter_app, length_app, objs_blk, IH.
+  destruct (Nat.ltb a n); reflexivity.
+Qed.
+Lemma count_tail d : forall k, k + d = n -> length (filter (fun j => Nat.ltb j n) (seq k (S d))) = d.
+Proof.
+  induction d as [|d IH]; intros k e.
+  - change (seq k 1) with [k]. cbn [filter]. replace (Nat.ltb k n) with false by (symmetry; apply Nat.ltb_ge; lia). reflexivity.
+  - change (seq k (S (S d))) with (k :: seq (S k) (S d)). cbn [filter]. replace (Nat.ltb k n) with true by (symmetry; apply Nat.ltb_lt; lia). cbn [length]. rewrite IH by lia. reflexivity.
+Qed.
+
+Lemma word_split kk : kk <= n -> Generic.word_of ptree = concat (map blk (seq 0 kk)) ++ Generic.w_gap (Z + 1) kk :: ((if Nat.ltb kk n then Generic.word_of (child kk) else []) ++ concat (map blk (seq (S kk) (n - kk)))).
+Proof.
+  intros le. rewrite word_pat. replace (S n) with (kk + S (n - kk)) by lia. rewrite seq_app. cbn [seq]. rewrite map_app, concat_app. cbn [map concat].
+  unfold blk at 2. cbn [Nat.add app]. reflexivity.
+Qed.
+Lemma wcolumns_pat p kk : Generic.w_tree p = ptree -> kk <= n -> Generic.wcolumns as_multimap G p [(Z + 1, kk)] = Some ([Z], n - kk, n).
+Proof.
+  intros tp le. unfold Generic.wcolumns. rewrite tp. cbv zeta. pose proof (word_split kk le) as ws.
+  set (A := concat (map blk (seq 0 kk))) in ws. set (B := (if Nat.ltb kk n then Generic.word_of (child kk) else []) ++ concat (map blk (seq (S kk) (n - kk)))) in ws.
+  assert (others : forall y, In y A \/ In y B -> Generic.shape_at [(Z + 1, kk)] y = false).
+  { intros y iy. assert (h : exists j, j <> kk /\ In y (blk j) \/ (In y (Generic.word_of (child kk)))).
+    { destruct iy as [iy|iy].
+      - unfold A in iy. apply in_concat in iy as (l & il & iy). apply in_map_iff in il as (j & <- & ij). apply in_seq in ij. exists j. left. split; [lia|exact iy].
+      - unfold B in iy. apply in_app_iff in iy as [iy|iy].
+        + exists 0. right. destruct (Nat.ltb kk n); [exact iy|destruct iy].
+        + apply in_concat in iy as (l & il & iy). apply in_map_iff in il as (j & <- & ij). apply in_seq in ij. exists j. left. split; [lia|exact iy]. }
+    clear iy. destruct h as (j & [[ne iy]|iy]).
+    - destruct (in_blk j y iy) as [->|[->|[k ->]]]; cbn [Generic.shape_at existsb]; [|reflexivity|].
+      + rewrite Nat.eqb_refl. cbn [andb]. rewrite orb_false_r. now apply Nat.eqb_neq.
+      + replace (Z + 4 + rk cs j =? Z + 1) with false by (symmetry; apply Nat.eqb_neq; lia). reflexivity.
+    - rewrite child_word in iy. destruct (nth kk cs false); cbn in iy; repeat destruct iy as [<-|iy]; try contradiction;
+      cbn [Generic.shape_at existsb]; try reflexivity; replace (Z + 4 + rk cs kk =? Z + 1) with false by (symmetry; apply Nat.eqb_neq; lia); reflexivity. }
+  rewrite ws, (unique_pos _ A _ B Generic.w_obj); [|cbn [Generic.shape_at existsb]; now rewrite !Nat.eqb_refl|exact others]. cbn [List.last].
+  replace (existsb _ _) with false.
+  2:{ symmetry. apply Bool.not_true_iff_false. rewrite existsb_exists. intros (i & _ & h). apply andb_true_iff in h as [h _].
+      apply andb_true_iff in h as [h1 h2]. apply Nat.ltb_lt in h1, h2. lia. }
+  rewrite Nat.sub_diag. cbn [seq flat_map]. rewrite nth_middle, vout_f. cbn [Generic.shape_at existsb orb]. rewrite !Nat.eqb_refl. cbn [andb orb app Generic.firsts Generic.mem existsb].
+  rewrite skipn_app, skipn_all, Nat.sub_diag. cbn [app skipn filter Generic.is_obj].
+  rewrite <- ws, word_pat, objs_blks. rewrite (count_tail n 0) by lia.
+  unfold B. rewrite filter_app, length_app, objs_blks. f_equal. f_equal.
+  destruct (Nat.ltb_spec kk n).
+  - rewrite child_word. replace (n - kk) with (S (n - S kk)) by lia. rewrite (count_tail (n - S kk) (S kk)) by lia.
+    destruct (nth kk cs false); cbn [filter Generic.is_obj length]; reflexivity.
+  - replace (n - kk) with 0 by lia. reflexivity.
 Qed.
 
 End Pat.

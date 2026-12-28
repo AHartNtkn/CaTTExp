@@ -77,11 +77,11 @@ Proof. intros wG lA dc. pose proof (typed_type K T _ _ _ wG dc) as d. inversion 
 Lemma unit_shape_ : forall A, all_arrows A = true -> let n := len (@poles K A) in
   pasting K T (extend (poles A) (generic A)) = true /\
   operation_case K T (extend (poles A) (generic A)) (generic A) (var n) (var n) = true.
-Proof. destruct sides as [-> [-> ->]]. exact Side.unit_shape. Qed.
+Proof. destruct sides as [-> [_ ->]]. exact Side.unit_shape. Qed.
 Lemma then_shape_ : forall A, all_arrows A = true -> let n := len (@poles K A) in
   pasting K T (then_ctx A) = true /\
   operation_case K T (then_ctx A) (generic A) (var n) (var (n + 3)) = true.
-Proof. destruct sides as [-> [-> ->]]. exact Side.then_shape. Qed.
+Proof. destruct sides as [-> [_ ->]]. exact Side.then_shape. Qed.
 Lemma ty_arr_dual A t u : D_ty (arr A t u) = if back (dim A) then arr (D_ty A) (D_tm u) (D_tm t) else arr (D_ty A) (D_tm t) (D_tm u). Proof. reflexivity. Qed.
 Definition swapped (G : Ty K) (co : bool) : Tm K := eqv_dual cell co G (D_ty G).
 Theorem eqv_image_w co G r : coh_rows cell same (eqv_name co) (d_ty G d_nil) = Some r -> ok_all K T (given r) -> ok_all K T (map (map_premise dual) (given r)) ->

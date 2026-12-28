@@ -2,6 +2,7 @@
 From Stdlib Require Import Arith.PeanoNat Lists.List ZArith.BinInt ZArith.Znat
   setoid_ring.ZArithRing Lia.
 From CaTTExp.FreeStructure Require Import DirectedComplex Nu TensorTables.
+From CaTTExp.FreeStructure Require Import TensorComposition.
 Import ListNotations.
 Open Scope Z_scope.
 
@@ -64,19 +65,24 @@ Proof.
     cbn [point_table positive_chain map evaluate]. rewrite arrow_faces. cbn [evaluate]. ring.
 Qed.
 
+Definition basis_point K (p : dc_basis K)
+    (degree : dc_degree p = O) (augmentation : dc_augmentation p = 1) : nu K 0 :=
+  exist _ (point_table K p) (point_table_cell K p degree augmentation).
+
+Definition basis_arrow K (a : single_arrow_basis K) : nu K 1 :=
+  exist _ (arrow_table K a) (arrow_table_cell K a).
+
 Section TensorSquare.
 Context (K L : directed_complex) (a : single_arrow_basis K) (b : single_arrow_basis L).
 Local Abbreviation M := (tensor_complex K L).
 
-Local Definition second_arrow_at x
+Definition second_arrow_at x
     (degree : dc_degree (d := K) x = O) (aug : dc_augmentation x = 1) : nu M 1 :=
-  exist _ (tensor_table K L (point_table K x) (arrow_table L b))
-    (tensor_table_cell K L 0 1 _ _ (point_table_cell K x degree aug) (arrow_table_cell L b)).
+  nu_tensor K L 0 1 (basis_point K x degree aug) (basis_arrow L b).
 
-Local Definition first_arrow_at y
+Definition first_arrow_at y
     (degree : dc_degree (d := L) y = O) (aug : dc_augmentation y = 1) : nu M 1 :=
-  exist _ (tensor_table K L (arrow_table K a) (point_table L y))
-    (tensor_table_cell K L 1 0 _ _ (arrow_table_cell K a) (point_table_cell L y degree aug)).
+  nu_tensor K L 1 0 (basis_arrow K a) (basis_point L y degree aug).
 
 Local Lemma second_arrow_zero x degree aug side :
   proj1_sig (second_arrow_at x degree aug) O side =
@@ -105,13 +111,13 @@ Proof.
   - now rewrite !face_above by lia.
 Qed.
 
-Local Lemma second_first_match :
+Lemma second_first_match :
   matches M 0
     (proj1_sig (second_arrow_at (arrow_source a) (source_degree_zero a) (source_augmentation_one a)))
     (proj1_sig (first_arrow_at (arrow_target b) (target_degree_zero b) (target_augmentation_one b))).
 Proof. apply match_zero. now rewrite second_arrow_zero, first_arrow_zero. Qed.
 
-Local Lemma first_second_match :
+Lemma first_second_match :
   matches M 0
     (proj1_sig (first_arrow_at (arrow_source b) (source_degree_zero b) (source_augmentation_one b)))
     (proj1_sig (second_arrow_at (arrow_target a) (target_degree_zero a) (target_augmentation_one a))).
@@ -189,6 +195,32 @@ Definition tensor_interchanger : nu M 2 :=
   exist _ (fill M 1 (proj1_sig second_then_first) (proj1_sig first_then_second) [square])
     (fill_cell M 1 _ _ _ (proj2_sig second_then_first) (proj2_sig first_then_second)
       paths_parallel square_admissible).
+
+Theorem tensor_interchanger_is_tensor :
+  nu_equal M 2 tensor_interchanger (nu_tensor K L 1 1 (basis_arrow K a) (basis_arrow L b)).
+Proof.
+  set (box := nu_tensor K L 1 1 (basis_arrow K a) (basis_arrow L b)).
+  assert (middle : forall side, proj1_sig box 1%nat side =
+    if side then [(arrow_target a, arrow_label b); (arrow_label a, arrow_source b)]
+    else [(arrow_source a, arrow_label b); (arrow_label a, arrow_target b)])
+    by (intros [|]; reflexivity).
+  intros [|[|[|i]]] side test.
+  - unfold tensor_interchanger. cbn [proj1_sig].
+    rewrite fill_row_below, compose_below by lia.
+    unfold row at 1. unfold second_then_first. cbn [nu_compose proj1_sig compose Nat.compare].
+    destruct side; rewrite ?second_arrow_zero, ?first_arrow_zero; reflexivity.
+  - unfold tensor_interchanger. cbn [proj1_sig].
+    rewrite fill_row_below by lia. rewrite compose_at. unfold row.
+    rewrite middle. destruct side.
+    + rewrite first_then_second_top, !evaluate_positive_cons. ring.
+    + now rewrite second_then_first_top.
+  - unfold tensor_interchanger. cbn [proj1_sig]. unfold row. rewrite fill_at.
+    destruct side; reflexivity.
+  - pose proof (proj2_sig tensor_interchanger) as filled.
+    pose proof (proj2_sig box) as tensor.
+    unfold row. rewrite (nu_truncate _ _ _ filled) by lia.
+    now rewrite (nu_truncate _ _ _ tensor) by lia.
+Qed.
 
 Lemma tensor_interchanger_faces :
   nu_filler M 1 second_then_first first_then_second tensor_interchanger.

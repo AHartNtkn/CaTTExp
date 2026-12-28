@@ -60,6 +60,8 @@ Facts/TreeEnumeration.v
 Facts/PastingOrder.v
 Facts/TreeChecks.v
 Facts/KernelPieces.v
+Facts/PieceGapLabels.v
+Facts/GeneratorWord.v
 FreeStructure/CheckWith.v
 FreeStructure/DerivedWithBase.v
 FreeStructure/DirectedComplex.v
@@ -73,6 +75,7 @@ FreeStructure/TensorTables.v
 FreeStructure/TensorComposition.v
 FreeStructure/TensorInterchanger.v
 FreeStructure/GlobeInterchanger.v
+FreeStructure/PieceInterchanger.v
 FreeStructure/TensorAtoms.v
 FreeStructure/GlobeOrder.v
 FreeStructure/GlobeAtoms.v

@@ -69,3 +69,41 @@ Lemma map_table_face K L (f : dc_basis K -> dc_basis L) k s x :
 Proof.
   intros i side test. unfold row, map_table, face. now destruct (Nat.compare i k).
 Qed.
+
+Lemma basis_map_compose K L M (f : dc_basis K -> dc_basis L) (g : dc_basis L -> dc_basis M) :
+  basis_map K L f -> basis_map L M g -> basis_map K M (fun a => g (f a)).
+Proof.
+  intros [degree_f aug_f boundary_f] [degree_g aug_g boundary_g]. constructor.
+  - intro a. now rewrite degree_g, degree_f.
+  - intro a. now rewrite aug_g, aug_f.
+  - intros a test. now rewrite boundary_g, boundary_f.
+Qed.
+
+Lemma transport_nu_respects K L f (preserves : basis_map K L f) n (x y : nu K n) :
+  nu_equal K n x y ->
+  nu_equal L n (transport_nu K L f preserves n x) (transport_nu K L f preserves n y).
+Proof. apply map_table_respects. Qed.
+
+Lemma map_table_matches K L (f : dc_basis K -> dc_basis L) k x y :
+  matches K k x y -> matches L k (map_table K L f x) (map_table K L f y).
+Proof.
+  intros same. unfold matches in *.
+  eapply table_eq_trans; [apply table_eq_sym, map_table_face|].
+  eapply table_eq_trans; [now apply map_table_respects|apply map_table_face].
+Qed.
+
+Lemma map_table_compose K L (f : dc_basis K -> dc_basis L) k x y :
+  table_eq L (map_table K L f (compose K k x y))
+    (compose L k (map_table K L f x) (map_table K L f y)).
+Proof.
+  intros i side test. unfold row, map_table, compose.
+  destruct (Nat.compare i k); [now destruct side|reflexivity|now rewrite map_app].
+Qed.
+
+Lemma transport_nu_compose K L f (preserves : basis_map K L f) n k below
+    (x y : nu K n) (matching : matches K k (proj1_sig x) (proj1_sig y)) :
+  nu_equal L n
+    (transport_nu K L f preserves n (nu_compose K n k below x y matching))
+    (nu_compose L n k below (transport_nu K L f preserves n x) (transport_nu K L f preserves n y)
+      (map_table_matches K L f k _ _ matching)).
+Proof. apply map_table_compose. Qed.

@@ -50,6 +50,15 @@ Proof.
     + apply Permutation_app_swap_app.
 Qed.
 
+Lemma vertex_roots_nodup T :
+  NoDup (tree_vars T) -> NoDup (map root (tree_vertices T)).
+Proof.
+  intros distinct.
+  destruct (vertex_roots_permutation T) as (rest & keep).
+  apply Permutation_NoDup in keep; [|exact distinct].
+  now apply NoDup_app_remove_r in keep.
+Qed.
+
 Local Lemma find_vertex_root Ts T :
   NoDup (map root Ts) -> In T Ts ->
   find (fun V => root V =? root T) Ts = Some T.
@@ -103,10 +112,7 @@ Proof.
   intros distinct (T & typed & permutation).
   assert (distinct_tree : NoDup (tree_vars T)).
   { eapply Permutation_NoDup; [apply Permutation_sym, permutation|exact distinct]. }
-  assert (distinct_roots : NoDup (map root (tree_vertices T))).
-  { destruct (vertex_roots_permutation T) as (rest & keep).
-    apply Permutation_NoDup in keep; [|exact distinct_tree].
-    now apply NoDup_app_remove_r in keep. }
+  pose proof (vertex_roots_nodup T distinct_tree) as distinct_roots.
   exists (fun x => length (tree_vars T) - declaration_rank (tree_vars T) x), (gap_at_vertex T).
   intros c k h B t u belongs type.
   apply (Permutation_in c (Permutation_sym permutation)) in belongs.

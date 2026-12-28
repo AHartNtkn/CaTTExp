@@ -54,8 +54,7 @@ Lemma arrow_cell_subst x y c c' p s : subst_tm (arrow_cell W x y c c' p) s = arr
 Proof.
   destruct image_facts as [[[[w dQ] vp] dM] hH]. pose proof (arrow_subst_any cell W x y c s ltac:(lists_tac)) as ea. pose proof (refl_subst cell (arr W x y) (arrow_of cell W x y c) s ltac:(lists_tac)) as er. cbn [subst_ty] in er. rewrite ea in er.
   assert (e1 : image_ctx (subst_ty W s) = F) by (unfold image_ctx; now rewrite generic_subst, poles_subst by lists_tac). assert (e2 : image_ty (subst_ty W s) = image_ty W) by (unfold image_ty; now rewrite generic_subst, poles_subst by lists_tac).
-  unfold arrow_cell. rewrite e1, e2. rewrite generic_subst, poles_subst, boundary_subst by lists_tac. unfold J, ind, via.
-  rewrite (contracted cell T F Q (var (n + 2)) (image_ty W) w dQ vp dM (refl_typed_at cell T F Q (var (n + 2)) (refl_any cell T rows name_refl F Q dQ lH) (last_low _ lH) dQ vp)). cbn [subst_tm compose]. now rewrite er.
+  unfold arrow_cell. rewrite e1, e2. rewrite generic_subst, poles_subst, boundary_subst by lists_tac. unfold J, ind, con. cbn [subst_tm compose]. now rewrite er.
 Qed.
 (* |·| takes refl to refl *)
 Theorem arrow_cell_refl x y c : ok_ctx G -> ok_tm G x W -> ok_tm G y W -> ok_tm G c (eqv W x y) ->
@@ -132,7 +131,7 @@ Ltac push := unfold jn, inv in *; repeat first [ progress cbn [subst_ty] | match
   | |- context [subst_tm (left_cell cell ?W ?x ?y ?z) ?s] => rewrite (left_cell_subst cell W x y z s) by lists_tac
   | |- context [subst_tm (eqv_at ?W ?a ?b ?t ?s ?s' ?l ?r) ?q] => rewrite (eqv_at_subst cell W a b t s s' l r q) by lists_tac
   | |- context [subst_tm (arrow_at ?W ?a ?b ?t ?s ?s' ?l ?r) ?q] => rewrite (arrow_at_subst W a b t s s' l r q) by lists_tac
-  | dW : Typing.ok_ty _ _ ?G ?W |- context [subst_tm (div ?W ?x ?y ?z ?p ?q) ?s] => rewrite (div_subst cell T rows name_refl G W dW ltac:(solve_last) x y z p q s)
+  | dW : Typing.ok_ty _ _ ?G ?W |- context [subst_tm (div ?W ?x ?y ?z ?p ?q) ?s] => rewrite (div_subst cell T G W dW ltac:(solve_last) x y z p q s)
   | h : has_arrows ?W = true, dW : Typing.ok_ty _ _ ?G ?W |- context [subst_tm (arrow_cell ?W ?x ?y ?c ?d ?p) ?s] => rewrite (arrow_cell_subst cell T rows name_refl G W h dW x y c d p s)
   | f : SameArrow.fixes _ ?G ?s, d : Typing.ok_tm _ _ ?G ?t ?A |- context [subst_tm ?t ?s] => rewrite (fst f t A d)
   | f : SameArrow.fixes _ ?G ?s, d : Typing.ok_ty _ _ ?G ?A |- context [subst_ty ?A ?s] => rewrite (snd f A d)
@@ -351,8 +350,7 @@ Proof.
 Qed.
 Lemma turn_subst q y c : fixes G q -> subst_tm (turn y c) q = turn (subst_tm y q) (subst_tm c q).
 Proof.
-  intros f. unfold turn, J, ind, via.
-  rewrite (contracted cell T G B x _ wG dB dx turn_ty_ok (refl_typed_at cell T G B x (refl_any cell T rows name_refl G B dB (all_last B (arrows_below T G B hB dB))) (last_low _ (all_last B (arrows_below T G B hB dB))) dB dx)). cbn [subst_tm compose]. now rewrite (ids_fixed G q wG f), (fst f _ _ d0).
+  intros f. unfold turn, J, ind, con. cbn [subst_tm compose]. now rewrite (ids_fixed G q wG f), (fst f _ _ d0).
 Qed.
 Lemma turn_at : { t & ok_tm G t (eqv (eqv U w w) (turn x (refl_ B x)) w0) }.
 Proof.
@@ -381,7 +379,7 @@ Lemma link_subst M q y c t h s s' l r p : above G M -> ok_tm M y B -> fixes G q 
   subst_ty (link y c t h s s' l r p) q = link (subst_tm y q) (subst_tm c q) (subst_tm t q) (subst_tm h q) (subst_tm s q) (subst_tm s' q) (subst_tm l q) (subst_tm r q) (subst_tm p q).
 Proof.
   intros a dy f. assert (dA : ok_ty M (arr B x y)) by typ. unfold link. cbv zeta. cbn [subst_ty].
-  rewrite !(div_subst cell T rows name_refl M (arr B x y) dA (all_last B (arrows_below T G B hB dB))), turn_subst by exact f. rewrite (arrow_cell_subst cell T rows name_refl G B hB dB). now push.
+  rewrite !(div_subst cell T M (arr B x y) dA (all_last B (arrows_below T G B hB dB))), turn_subst by exact f. rewrite (arrow_cell_subst cell T rows name_refl G B hB dB). now push.
 Qed.
 
 (* The pair at c = refl, t the identity and its two standard inverses, moved to every one *)
@@ -458,7 +456,7 @@ Proof.
     { apply motive_sub; rewrite ?(proj1 (subst_ids _)), ?(proj1 (proj2 (subst_ids _))); auto. now apply ids_into. }
     assert (g := fixes_two T N t h).
     constructor; [constructor; [constructor; [constructor; [exact base|]|]|]|]; repeat match goal with |- context [subst_ty _ ?z] => let fz := fresh in assert (fz : fixes N z) by (repeat apply (fixes_more T); [apply (fixes_ids T)|..]; cbn [sub_len]; rewrite ids_len; lia); push end; try assumption; look; assumption. }
-  destruct (later_pair cell T rows name_refl N U w wN dU dw ltac:(solve_last) zs A S_ d e wD eq_refl dA (join_last _ _ _ _ _ _ _) eq_refl dS (link_last _ _ _ _ _ _ _ _ _) dd de N args into) as [p [q' [dp dq]]].
+  destruct (later_pair cell T rows name_refl N U w wN dU dw ltac:(solve_last) zs A S_ d e wD ltac:(unfold zs, inverses_at_t; cbn [forallb]; rewrite ?andb_true_iff; repeat split; solve_last) eq_refl dA (join_last _ _ _ _ _ _ _) eq_refl dS (link_last _ _ _ _ _ _ _ _ _) dd de N args into) as [p [q' [dp dq]]].
   exists p, q'. unfold A in dp. rewrite join_subst in dp by exact (up_fixes N args a fa). unfold S_ in dq. assert (fp := fixes_more T N args p fa ltac:(lia)). rewrite (link_subst D) in dq by (auto; exact (up_fixes N _ a fp)). rewrite !skip, last in dq by lia.
   assert (n0 : subst_tm (v (len N)) args = t) by (unfold args; now look). assert (n1 : subst_tm (v (S (len N))) args = h) by (unfold args; now look). assert (n2 : subst_tm (v (S (S (len N)))) args = s) by (unfold args; now look). assert (n3 : subst_tm (v (S (S (S (len N))))) args = s') by (unfold args; now look). assert (n4 : subst_tm (v (S (S (S (S (len N)))))) args = l) by (unfold args; now look). assert (n5 : subst_tm (v (S (S (S (S (S (len N))))))) args = r) by (unfold args; now look).
   rewrite n0, n2, n3, n4, n5 in dp. rewrite n0, n1, n2, n3, n4, n5 in dq. rewrite (fst fa _ _ dxN), (fst fa _ _ dc) in dp. rewrite (fst fp _ _ dxN), (fst fp _ _ dc) in dq. now split.
@@ -496,7 +494,7 @@ Proof.
   { unfold args, D, zs, inverses_at_c. cbn [later_ctx]. assert (base : ok_sub G (sub_extend (sub_extend (ids n) y) c) (motive_ctx G B x)).
     { apply motive_sub; rewrite ?(proj1 (subst_ids _)), ?(proj1 (proj2 (subst_ids _))); auto. now apply ids_into. }
     constructor; [constructor; [constructor; [constructor; [constructor; [constructor; [exact base|]|]|]|]|]|]; repeat match goal with |- context [subst_ty _ ?z] => let fz := fresh in assert (fz : fixes G z) by (repeat apply (fixes_more T); [apply (fixes_ids T)|..]; cbn [sub_len]; rewrite ids_len; lia); push end; try assumption; look; assumption. }
-  destruct (later_pair cell T rows name_refl G B x wG dB dx ltac:(solve_last) zs A S_ d e wD eq_refl dA (join_last _ _ _ _ _ _ _) eq_refl dS (link_last _ _ _ _ _ _ _ _ _) dd de G args into) as [p [q' [dp dq]]].
+  destruct (later_pair cell T rows name_refl G B x wG dB dx ltac:(solve_last) zs A S_ d e wD ltac:(unfold zs, inverses_at_c; cbn [forallb]; rewrite ?andb_true_iff; repeat split; solve_last) eq_refl dA (join_last _ _ _ _ _ _ _) eq_refl dS (link_last _ _ _ _ _ _ _ _ _) dd de G args into) as [p [q' [dp dq]]].
   exists p, q'. unfold A in dp. rewrite join_subst in dp by exact fa. unfold S_ in dq. assert (fp := fixes_more T G args p fa ltac:(lia)). rewrite (link_subst D) in dq by auto. rewrite !skip, last in dq by lia.
   assert (n0 : subst_tm (v n) args = y) by (unfold args; now look).
   assert (n1 : subst_tm (v (S n)) args = c) by (unfold args; now look).

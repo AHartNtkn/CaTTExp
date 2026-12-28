@@ -34,7 +34,7 @@
    Core/GrpdSeesDefinitions.v. At an index with no data they are the rows here. *)
 From Stdlib Require Import Arith.PeanoNat Bool.Bool Lists.List Lia.
 From CaTTExp Require Core.CellsNatural Core.ContractShapes Core.ContractDualSide Core.ContractDuality.
-From CaTTExp Require Import Core.Variables Core.ContractRun Core.Syntax Core.Typing Core.Subst Core.Pure Core.Side Core.Maps Core.Definitions Core.Registry Core.Cells Core.CellsTyped Core.ContractInduction Core.Contract Core.ContractNatural Core.ContractTable Core.ContractDeep Core.Brep Core.BrepNatural Core.Multimap Core.MultimapNatural Core.Structures.
+From CaTTExp Require Import Core.Variables Core.ContractRun Core.Syntax Core.Typing Core.Subst Core.Pure Core.Side Core.Maps Core.Definitions Core.Registry Core.Cells Core.CellsTyped Core.ContractInduction Core.Contract Core.ContractPoint Core.ContractNatural Core.ContractTable Core.ContractDeep Core.Brep Core.BrepNatural Core.Multimap Core.MultimapNatural Core.Structures.
 Import ListNotations.
 
 Section Natural.
@@ -146,7 +146,7 @@ Proof.
     + exfalso. cbn [upright] in up. apply forallb_forall with (x := true) in up; [discriminate|]. rewrite <- nj. apply nth_In. cbn in jl. lia.
 Qed.
 Lemma ind_former P B a A co s s' : (exists k ix s0, ind cell P B a A co s = former k ix s0) -> exists k ix, ind cell P B a A co s = former k ix s /\ ind cell P B a A co s' = former k ix s'.
-Proof. unfold ind, via. destruct (contraction cell _ _) as [[[? ?] ?]|]; [eauto|]. intros (? & ? & ? & e). discriminate. Qed.
+Proof. intros _. unfold ind, con. eauto. Qed.
 (* The whiskering of Core/Structures.v at every dimension. Its levels of → are raw
    coherences, which the map fixes as they are; its levels of ≡ are inductions on ≡
    (Core/ContractInduction.v), whose rows need no side condition. *)
@@ -194,7 +194,7 @@ Qed.
 Lemma vars_in n (i0 l : nat) : i0 + l <= n -> forallb (tm_in n) (map (@var K) (seq i0 l)) = true.
 Proof. intros h. apply forallb_forall. intros x hx. apply in_map_iff in hx as (i & <- & hi). apply in_seq in hi. apply Nat.ltb_lt. lia. Qed.
 Lemma ind_in P B a A co s n : sub_in n s = true -> tm_in n (ind cell P B a A co s) = true.
-Proof. intros h. unfold ind, via. now destruct (contraction cell _ _) as [[[? ?] ?]|]. Qed.
+Proof. intros h. exact h. Qed.
 Lemma wtys_in sd dirs j : ty_in (4 + 2 * j) (@wtys K sd dirs j) = true.
 Proof.
   induction j as [|j IH]; [now destruct sd|]. cbn [wtys]. unfold rel. destruct (nth j dirs true); cbn [ty_in tm_in];
@@ -219,9 +219,6 @@ Proof.
     rewrite (ty_more (4 + 2 * k) (S (4 + 2 * k)) _ ltac:(lia) (wtys_in sd dirs k)), wtys_in. split; [reflexivity|lia]. }
   unfold wctx. fold f. rewrite app_assoc, cx_snoc. destruct (pre (length dirs)) as [i l]. cbn [ctx_in len]. rewrite i, l, wtys_in. split; [reflexivity|lia].
 Qed.
-Lemma map_via_ix D ls A G0 P B b r : map_data m (via_ix D ls A G0 P B b r) = via_ix (mC D) ls (mT A) (mC G0) (mC P) (mT B) (mt b) (mS r).
-Proof. reflexivity. Qed.
-(* The induction at a level of ≡: its index is fixed, and it has a row *)
 (* Induction on ≡ at the last entry u of a context P, into eqv R (W u) (W v): its index is
    fixed, and it has a row *)
 Lemma ind_level P B R W s : ctx_in P = true -> 1 <= len P -> proper B = true -> mC P = P -> mT B = B -> ty_in (len P) B = true ->
@@ -232,39 +229,11 @@ Proof.
   intros inP lP pB mP mB inB pR mR mW iR iW.
   set (a := @var K (len P - 1)). set (A := eqv R (W a) (W (var (len P)))).
   assert (ina : tm_in (len P) a = true) by (apply Nat.ltb_lt; lia).
-  assert (inr : tm_in (len P) (refl_ cell B a) = true) by (apply ContractShapes.refl_in; [lia|now apply boundary_in|exact ina]).
-  assert (inA : ty_in (S (S (len P))) A = true).
-  { unfold A. cbn [ty_in]. rewrite (ty_more (len P) (S (S (len P))) _ ltac:(lia) iR), !iW; [reflexivity|lia|apply Nat.ltb_lt; lia|lia|apply Nat.ltb_lt; lia]. }
-  pose proof (contraction_ind cell P B a A inP inB ina inr inA) as con.
-  destruct (ContractDualSide.shape_pattern cell T shapesT A pR eq_refl) as [isp dp]. rewrite same_T in isp. unfold pattern in isp, dp.
-  set (base := subst_ty A (start cell P B a)).
-  set (ix := via_ix (ind_ctx cell P B a A) (ind_labels P) A (extend P base) (ContractInduction.disk A) (generic A) (coh_ cell (ContractInduction.disk A) (generic A) (ids (len (ContractInduction.disk A)))) (sub_extend (boundary base) (var (len P)))).
-  assert (e : ind cell P B a A false s = former (cell (via_name false)) ix s) by (unfold ind, via; rewrite con; reflexivity).
-  rewrite e. cbn [via_fixed].
-  assert (mA : mT A = A) by (unfold A; rewrite m_eqv, mR, !mW; reflexivity).
-  assert (mr : mt (refl_ cell B a) = refl_ cell B a) by (rewrite (map_refl cell same accept extra m kept to_coherence cell_image) by (now apply refl_settled); now rewrite mB).
-  assert (ms : mS (start cell P B a) = start cell P B a) by (unfold start; rewrite !m_subx, map_ids, mr; reflexivity).
-  assert (mbase : mT base = base) by (unfold base; now rewrite map_subst, mA, ms).
-  assert (kap : subst_ty A (sub_extend (start cell P B a) (var (len P))) = base).
-  { unfold base. rewrite (proj1 unused); [reflexivity|]. unfold start. cbn [sub_len]. rewrite ids_len. exact inA. }
-  assert (rho : subst_ty (generic A) (sub_extend (boundary base) (var (len P))) = base).
-  { destruct (sphere_subst A (start cell P B a) (low_lists A ltac:(unfold A; cbn [low_gaps]; now apply ContractDualSide.proper_low))) as [ep eg]. fold base in ep, eg. rewrite <- eg. destruct (sphere_facts base ltac:(unfold base; rewrite low_subst; unfold A; cbn [low_gaps]; now apply ContractDualSide.proper_low)) as (l & g & b).
-    rewrite (proj1 unused); [exact b|]. now rewrite l. }
-  pose proof (typed_settled cell same same_refl same_sound accept extra m kept to_coherence cell_image T rowsT paste_empty extra_fixed _ _ _ dp) as sp.
-  assert (lowA : low_gaps A = true) by (unfold A; cbn [low_gaps]; now apply ContractDualSide.proper_low).
-  exists (via_name false). eexists. split; [reflexivity|]. split; [|split].
-  - assert (mD : mC (ind_ctx cell P B a A) = ind_ctx cell P B a A)
-      by (unfold ind_ctx, motive_ctx; fold base; rewrite !m_ext, mP, mB, m_eqv, mB, mbase; unfold a; rewrite !m_var; reflexivity).
-    assert (mdisk : mC (ContractInduction.disk A) = ContractInduction.disk A)
-      by (unfold ContractInduction.disk; rewrite m_ext, (proj1 (CellsNatural.low_fixed m kept A lowA)), (proj2 (CellsNatural.low_fixed m kept A lowA)); reflexivity).
-    assert (mpat : mt (coh_ cell (ContractInduction.disk A) (generic A) (ids (len (ContractInduction.disk A)))) = coh_ cell (ContractInduction.disk A) (generic A) (ids (len (ContractInduction.disk A))))
-      by (unfold coh_; rewrite (map_coherence cell same accept extra m cell_image); [now rewrite map_ids|exact sp|now rewrite ids_len]).
-    unfold ix. rewrite map_via_ix, mD, mA, mdisk, m_ext, mP, mbase, (proj2 (CellsNatural.low_fixed m kept A lowA)), mpat, m_subx, <- (CellsNatural.map_boundary m kept to_coherence base (CellsNatural.low_plain m base ltac:(unfold base; rewrite low_subst; exact lowA))), mbase, m_var. reflexivity.
-  - unfold ix, via_ix. cbn [coh_rows_with]. rewrite con. cbn beta iota zeta. rewrite kap, rho.
-    assert (ns : eqb_ty K same A star = false) by reflexivity.
-    pose proof (listed_one (ind_ctx cell P B a A) (S (len P)) B a (var (len P)) (lookup_up _ _ _ _ (lookup_top (extend P B) _))) as lC. change [S (len P)] with (ind_labels P) in lC.
-    rewrite (proj1 (proj2 (proj2 (eqb_refl K same same_refl)))), (proj1 (eqb_refl K same same_refl)), ns, lC, isp. reflexivity.
-  - cbn [arity]. unfold ind_ctx, motive_ctx. cbn [len]. lia.
+  unfold ind, con. cbn [via_fixed]. exists (con_name false). eexists. split; [reflexivity|]. split; [|split].
+  - change (map_data m (con_ix (motive_ctx P B a) A)) with (con_ix (mC (motive_ctx P B a)) (mT A)).
+    unfold A, motive_ctx, a. now rewrite !m_ext, !m_eqv, mP, mB, mR, !mW, !m_var.
+  - unfold con_ix. cbn [coh_rows_with]. change (motive_ctx P B a) with (pair_ctx true P B a). rewrite (contractible_pair same same_refl) by exact ina. reflexivity.
+  - unfold pair_ctx. cbn [arity len]. lia.
 Qed.
 Lemma level_via sd dirs j R W s : upright dirs = true -> j < length dirs -> proper R = true -> mT R = R -> (forall t, mt (W t) = W (mt t)) ->
   ty_in (4 + 2 * j) R = true -> (forall n t, 4 + 2 * j <= n -> tm_in n t = true -> tm_in n (W t) = true) ->
@@ -2224,7 +2193,7 @@ Definition same_snamed (a b : snamed N) : bool := match a, b with
 Lemma same_snamed_sound a b : same_snamed a b = true -> a = b.
 Proof. destruct a, b; cbn; try discriminate; intros e; f_equal; auto using coh_name_eqb_sound, st_eqb_sound, Multimap.mm_eqb_sound. Qed.
 Lemma same_snamed_refl a : same_snamed a a = true.
-Proof. destruct a as [c|b|m|n]; cbn; [now destruct c as [|[]|[]]| |apply Multimap.mm_eqb_refl|apply eq_refl_]. destruct b; unfold st_eqb; now rewrite ?eqb_reflx, !Nat.eqb_refl. Qed.
+Proof. destruct a as [c|b|m|n]; cbn; [now destruct c as [|[]|[]|[]]| |apply Multimap.mm_eqb_refl|apply eq_refl_]. destruct b; unfold st_eqb; now rewrite ?eqb_reflx, !Nat.eqb_refl. Qed.
 Definition st_table : table (snamed N) := {|
   term_rows := fun k ix => match k with srule c => coh_rows srule same_snamed c ix | sstruct b => st_rows sstruct srule same_snamed smm b ix | smm p => Multimap.mm_rows smm p ix | sdefined _ => None end;
   same_name := same_snamed; same_name_sound := same_snamed_sound;

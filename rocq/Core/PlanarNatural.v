@@ -13,7 +13,7 @@ Import ListNotations.
 Local Abbreviation K := pname.
 
 Lemma pname_eqb_refl k : pname_eqb k k = true.
-Proof. destruct k as [[|[]|[]]|[n| |a b c]]; cbn; rewrite ?Nat.eqb_refl; reflexivity. Qed.
+Proof. destruct k as [[|[]|[]|[]]|[n| |a b c]]; cbn; rewrite ?Nat.eqb_refl; reflexivity. Qed.
 
 Section Table.
 Variables (E : K -> bool) (A : Ctx K -> Ty K -> bool).

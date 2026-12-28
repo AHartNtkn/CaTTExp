@@ -3,7 +3,7 @@
    (spec chapter 3, Proposition 3.3.1). A and B may contain any formers of the
    table. Nothing is assumed but that the table has the rows of the rule. *)
 From Stdlib Require Import Arith.PeanoNat Bool.Bool Lists.List Lia.
-From CaTTExp Require Import Core.Syntax Core.Typing Core.Subst Core.Cells Core.CellsTyped Core.Contract Core.ContractDeep Core.ContractInduction Core.ContractShapes.
+From CaTTExp Require Import Core.Syntax Core.Typing Core.Subst Core.Cells Core.CellsTyped Core.Contract Core.ContractPoint Core.ContractDeep Core.ContractInduction Core.ContractShapes.
 Import ListNotations.
 
 Section Every.
@@ -46,8 +46,7 @@ Hypothesis wP : ok_ctx P. Hypothesis dB : ok_ty P B. Hypothesis da : ok_tm P a B
 Hypothesis sA : is_star A = false. Hypothesis dA : ok_ty (motive_ctx P B a) A.
 (* refl is typed at a: by refl_ok when B is in the last gaps, and at middle gaps by
    MiddleTowersKernel.refl_middle *)
-Hypothesis reflB : ok_tm P (refl_ B a) (eqv B a a). Hypothesis lA : last_gaps A = true.
-Let lowA := last_low A lA.
+Hypothesis reflB : ok_tm P (refl_ B a) (eqv B a a).
 Local Notation n := (len P).
 (* A at a, refl_a *)
 Definition at_refl : Ty K := subst_ty A (sub_extend (sub_extend (ids n) a) (refl_ B a)).
@@ -57,7 +56,6 @@ Theorem J_ok_at G s d b c : ok_sub G s P -> ok_tm G d (subst_ty at_refl s) -> ok
   ok_tm G (J s d b c) (subst_ty A (sub_extend (sub_extend s b) c)).
 Proof.
   intros args dd db dc. pose proof (motive_sub T G P B a s b c dB da args db dc) as into. pose proof (sub_length T _ _ _ args) as L.
-  assert (goodA := pattern_any _ A sA dA lA).
   assert (inA := ty_scope K T _ _ dA). cbn [motive_ctx len] in inA.
   rewrite <- (proj1 unused A (sub_extend (sub_extend s b) c) d) by (cbn [sub_len]; rewrite L; exact inA).
   apply (ind_ok cell T rows name_refl); auto. unfold ind_ctx. constructor; [exact into|]. fold at_refl.
@@ -68,7 +66,7 @@ End Induction.
 Theorem J_ok P B a A : ok_ctx P -> ok_ty P B -> ok_tm P a B -> is_star A = false -> ok_ty (motive_ctx P B a) A -> last_gaps B = true -> last_gaps A = true ->
   forall G s d b c, ok_sub G s P -> ok_tm G d (subst_ty (at_refl P B a A) s) -> ok_tm G b (subst_ty B s) -> ok_tm G c (eqv (subst_ty B s) (subst_tm a s) b) ->
   ok_tm G (J P B a A s d b c) (subst_ty A (sub_extend (sub_extend s b) c)).
-Proof. intros wP dB da sA dA lB lA. exact (J_ok_at P B a A wP dB da sA dA (refl_ok P B a wP dB lB da) lA). Qed.
+Proof. intros wP dB da sA dA lB lA. exact (J_ok_at P B a A wP dB da sA dA (refl_ok P B a wP dB lB da)). Qed.
 
 (* p ≡ q and q ≡ r give p ≡ r, by induction *)
 Definition then_eqv (G : Ctx K) (W : Ty K) (x p r c1 c2 : Tm K) : Tm K := J G W p (eqv W x (var (len G))) (ids (len G)) c1 r c2.
@@ -93,51 +91,25 @@ Hypothesis wP : ok_ctx P. Hypothesis dB : ok_ty P B. Hypothesis da : ok_tm P a B
 Hypothesis sA : is_star A = false. Hypothesis dA : ok_ty (motive_ctx P B a) A.
 (* refl is typed at a: by refl_ok when B is in the last gaps, and at middle gaps by
    MiddleTowersKernel.refl_middle *)
-Hypothesis reflB : ok_tm P (refl_ B a) (eqv B a a). Hypothesis lA : last_gaps A = true.
-Let lowA := last_low A lA.
+Hypothesis reflB : ok_tm P (refl_ B a) (eqv B a a).
 Local Notation n := (len P).
 Local Notation W := (at_refl P B a A).
-(* Over P, d : A at a, refl_a: (coh-β), then the composite of the one cell d is joined to d *)
-Definition instance : Sub K := sub_extend (boundary W) (var n).
-Definition J_base : Tm K := J P B a A (ids n) (var n) a (refl_ B a).
-Definition J_comp_at : Tm K := then_eqv (extend P W) W J_base (subst_tm (pattern cell A) instance) (var n)
-  (ind cell P B a A true (ids (S n))) (subst_tm (unit_cell cell A) instance).
-Definition J_comp (s : Sub K) (d : Tm K) : Tm K := subst_tm J_comp_at (sub_extend s d).
-Lemma J_comp_at_ok : ok_tm (extend P W) J_comp_at (eqv W J_base (var n)).
-Proof.
-  assert (goodA := pattern_any _ A sA dA lA). assert (base := base_ok cell T P B a A wP dB da dA reflB). change (ok_ty P W) in base.
-  assert (wd := wD0 cell T P B a A wP dB da dA reflB). change (ok_ctx (extend P W)) in wd.
-  destruct (rho_ok cell T P B a A wP dB da dA reflB lA) as [into back]. change (ok_sub (extend P W) instance (disk A)) in into. change (subst_ty (generic A) instance = W) in back.
-  destruct (sphere_ok T _ A dA lowA) as [[[wp tp] _] _]. assert (wdisk : ok_ctx (disk A)) by now constructor. pose proof (ctx_scope K T _ wdisk) as indisk.
-  pose proof (tm_subst K T _ _ _ into indisk _ _ (snd goodA)) as dp. rewrite back in dp.
-  pose proof (tm_subst K T _ _ _ into indisk _ _ (unit_any _ A sA dA lA)) as du. cbn [subst_ty] in du. rewrite back in du.
-  assert (top_ : subst_tm (top A) instance = var n).
-  { unfold top, instance. cbn [subst_tm]. apply sub_last. destruct (sphere_ok T _ W base (eq_trans (low_subst _ _) lowA)) as [[_ b] _]. rewrite (sub_length T _ _ _ b). unfold at_refl. now rewrite (proj1 (sphere_subst A _ (low_lists A lowA))). }
-  rewrite top_ in du. pose proof (ind_at_base cell T rows name_refl P B a A wP dB da sA dA reflB goodA lA (extend P W) (ids (S n)) (ids_into K T (extend P W) _ (fun _ _ h => h) wd)) as d1.
-  rewrite (proj1 (subst_ids _)) in d1. change (ok_tm (extend P W) (ind cell P B a A true (ids (S n))) (eqv W J_base (subst_tm (pattern cell A) instance))) in d1.
-  assert (dv : ok_tm (extend P W) (var n) W) by apply last_ok.
-  unfold J_comp_at. apply then_eqv_ok; auto; [now apply wk_ty|unfold at_refl; now rewrite last_subst|].
-  unfold J_base. assert (ty_ : W = subst_ty A (sub_extend (sub_extend (ids n) a) (refl_ B a))) by reflexivity. rewrite ty_ at 2. apply J_ok_at; auto; rewrite ?(proj1 (subst_ids _)), ?(proj1 (proj2 (subst_ids _))); auto.
-  - now apply wk_sub_any, ids_into.
-  - now apply wk_tm.
-  - apply wk_tm; [exact wP|exact reflB].
-Qed.
+(* (con-β) *)
+Definition J_comp (s : Sub K) (d : Tm K) : Tm K := ind cell P B a A true (sub_extend s d).
 (* The comparison cell of induction: at a, refl_a the term is joined to d. *)
 Theorem J_comp_ok_at G s d : ok_sub G s P -> ok_tm G d (subst_ty W s) -> ok_tm G (J_comp s d) (eqv (subst_ty W s) (J P B a A s d (subst_tm a s) (subst_tm (refl_ B a) s)) d).
 Proof.
   intros args dd. assert (base := base_ok cell T P B a A wP dB da dA reflB). change (ok_ty P W) in base. pose proof (sub_length T _ _ _ args) as L.
-  assert (into : ok_sub G (sub_extend s d) (extend P W)) by now constructor. assert (wd := wD0 cell T P B a A wP dB da dA reflB). change (ok_ctx (extend P W)) in wd.
-  pose proof (tm_subst K T _ _ _ into (ctx_scope K T _ wd) _ _ J_comp_at_ok) as moved. unfold J_comp. cbn [subst_ty subst_tm] in moved.
-  rewrite (sub_last _ _ _ L) in moved. rewrite (proj1 unused) in moved by (rewrite L; exact (ty_scope K T _ _ base)).
-  replace (J P B a A s d (subst_tm a s) (subst_tm (refl_ B a) s)) with (subst_tm J_base (sub_extend s d)); [exact moved|].
-  unfold J_base, J, ind, via. destruct (contraction _ _ _) as [[[G0 k] l]|] eqn:e.
-  - cbn [subst_tm compose]. rewrite (sub_last _ _ _ L), ids_past, (ids_through _ _ L) by lia.
-    rewrite !(proj1 (proj2 unused)); [reflexivity|..]; rewrite L; [exact (tm_scope K T _ _ _ reflB)|exact (tm_scope K T _ _ _ da)].
-  - unfold ind_labels in e. pose proof (contracted cell T P B a A wP dB da dA reflB) as c. unfold ind_labels in c. rewrite c in e. discriminate e.
+  assert (into : ok_sub G (sub_extend s d) (extend P W)) by now constructor.
+  pose proof (ind_at_base cell T rows name_refl P B a A wP dB da sA dA reflB G _ into) as moved. cbn [subst_ty subst_tm] in moved. rewrite (sub_last _ _ _ L) in moved.
+  change (base_ty cell P B a A) with W in moved. rewrite (proj1 unused) in moved by (rewrite L; exact (ty_scope K T _ _ base)).
+  replace (J P B a A s d (subst_tm a s) (subst_tm (refl_ B a) s)) with (subst_tm (ind cell P B a A false (sub_extend (start cell P B a) (var n))) (sub_extend s d)); [exact moved|].
+  unfold J, ind, con, start. cbn [subst_tm compose]. rewrite (sub_last _ _ _ L), ids_past, (ids_through _ _ L) by lia.
+  rewrite !(proj1 (proj2 unused)); [reflexivity|..]; rewrite L; [exact (tm_scope K T _ _ _ reflB)|exact (tm_scope K T _ _ _ da)].
 Qed.
 End Comparison.
 Theorem J_comp_ok P B a A : ok_ctx P -> ok_ty P B -> ok_tm P a B -> is_star A = false -> ok_ty (motive_ctx P B a) A -> last_gaps B = true -> last_gaps A = true ->
   forall G s d, ok_sub G s P -> ok_tm G d (subst_ty (at_refl P B a A) s) ->
   ok_tm G (J_comp P B a A s d) (eqv (subst_ty (at_refl P B a A) s) (J P B a A s d (subst_tm a s) (subst_tm (refl_ B a) s)) d).
-Proof. intros wP dB da sA dA lB lA. exact (J_comp_ok_at P B a A wP dB da sA dA (refl_ok P B a wP dB lB da) lA). Qed.
+Proof. intros wP dB da sA dA lB lA. exact (J_comp_ok_at P B a A wP dB da sA dA (refl_ok P B a wP dB lB da)). Qed.
 End Every.

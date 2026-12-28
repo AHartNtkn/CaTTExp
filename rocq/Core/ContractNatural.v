@@ -2,7 +2,7 @@
    contraction, does not see definitions: a row computed from mapped
    data is the mapped row (Core/Definitions.v, [natural]). *)
 From Stdlib Require Import Arith.PeanoNat Bool.Bool Lists.List Lia.
-From CaTTExp Require Import Core.Syntax Core.Typing Core.Subst Core.Cells Core.CellsTyped Core.Pure Core.Maps Core.CellsNatural Core.Contract Core.Variables Core.ContractRun Core.ContractInduction.
+From CaTTExp Require Import Core.Syntax Core.Typing Core.Subst Core.Cells Core.CellsTyped Core.Pure Core.Maps Core.CellsNatural Core.Contract Core.Variables Core.ContractPoint Core.ContractRun Core.ContractInduction.
 Import ListNotations.
 
 Section Lists.
@@ -397,7 +397,7 @@ Theorem coh_natural_with (T : table K) (rowsT : forall ix, term_rows K T (cell p
      map_tm m (former k ix s) = former k ix (map_sub m s)) c ix r :
   rows c ix = Some r -> ok_all K T (given r) -> rows c (map_data m ix) = Some (map_row m r).
 Proof.
-  intros found all. destruct c as [|co|co].
+  intros found all. destruct c as [|co|co|co].
   - destruct (index_fixed ix r found (typed_all T rowsT extra_fixed _ all)) as [-> ->]. exact found.
   - destruct ix as [|D ls [| |A [|G0 [|? ?] [|P [|? ?] [| |B [| | |b [| | | |q [| | | |]]|]| |]| | |]| | |]| |]| | |]; try discriminate.
     cbn [coh_rows_with] in found; rewrite ?mixed_none_ctx, ?mixed_none_ty in found. destruct (contraction cell (marked ls) D) as [[[G k] l]|] eqn:c; [|discriminate].
@@ -439,6 +439,29 @@ Proof.
       * change (map_data m (d_ty G d_nil)) with (d_ty (map_ty m G) d_nil). rewrite fG. cbn [coh_rows_with]; rewrite ?mixed_none_ctx, ?mixed_none_ty. rewrite e'. reflexivity.
       * cbn [arity]. rewrite ids_len. unfold inverse_ctx, data_ctx. cbn [len]. lia.
     + inversion all as [|? ? one _]; subst. inversion one as [|? ? _ ty| |]; subst. cbn [result] in ty. inversion ty; subst. eapply typed_settled; eassumption.
+  - destruct ix as [|D [|] [| |C [| | | |]| |]| | |]; try discriminate. cbn [coh_rows_with] in found. destruct (contractible same D) as [[[P B] u]|] eqn:c; [|discriminate].
+    destruct (negb (eqb_ty K same C star)) eqn:s; [|discriminate]. apply negb_true_iff in s. pose proof (star_map C s) as s'. apply (contractible_sound same name_sound) in c as [inu [d ->]].
+    set (C0 := subst_ty C (start cell P B u)) in *.
+    assert (mu : tm_in (len (map_ctx m P)) (map_tm m u) = true).
+    { rewrite map_len. apply (proj1 (proj2 vars_below)). apply (proj1 (proj2 vars_below)) in inu. rewrite Forall_forall in *. intros x hx. apply inu. exact (proj1 (map_vars m to_coherence) u x hx). }
+    assert (mD : map_ctx m (pair_ctx d P B u) = pair_ctx d (map_ctx m P) (map_ty m B) (map_tm m u)).
+    { change (extend (extend (map_ctx m P) (map_ty m B)) (map_ty m (towards d (len P) B u)) = pair_ctx d (map_ctx m P) (map_ty m B) (map_tm m u)).
+      unfold pair_ctx, towards. rewrite map_len. destruct d; now rewrite map_eqv. }
+    assert (ms : map_sub m (start cell P B u) = start cell (map_ctx m P) (map_ty m B) (map_tm m u)).
+    { assert (d1 : ok_sub K T P (start cell P B u) (pair_ctx d P B u)) by (destruct co; injection found as <-; inversion all as [|? ? _ a1]; inversion a1 as [|? ? _ a2]; inversion a2 as [|? ? a3 _]; inversion a3; assumption).
+      apply (sub_settled T rowsT paste_empty extra_fixed) in d1 as [_ f]. unfold start in *. change (sub_extend (sub_extend (map_sub m (ids (len P))) (map_tm m u)) (map_tm m (refl_ cell B u)) = sub_extend (sub_extend (ids (len (map_ctx m P))) (map_tm m u)) (refl_ cell (map_ty m B) (map_tm m u))).
+      now rewrite (map_refl _ _ f), map_len, map_ids. }
+    assert (mC : map_ty m C0 = subst_ty (map_ty m C) (start cell (map_ctx m P) (map_ty m B) (map_tm m u))) by (unfold C0; now rewrite map_subst, ms).
+    change (map_data m (d_ctx (pair_ctx d P B u) [] (d_ty C d_nil))) with (con_ix (map_ctx m (pair_ctx d P B u)) (map_ty m C)).
+    assert (row : forall co', rows (con_name co') (con_ix (map_ctx m (pair_ctx d P B u)) (map_ty m C)) =
+      let given := [is_ty (map_ctx m (pair_ctx d P B u)) (map_ty m C); is_sub (map_ctx m P) (map_sub m (start cell P B u)) (map_ctx m (pair_ctx d P B u))] in
+      Some (if co' then {| premises := given; arity := extend (map_ctx m P) (map_ty m C0);
+          result := eqv (map_ty m C0) (former (cell (con_name false)) (con_ix (map_ctx m (pair_ctx d P B u)) (map_ty m C)) (sub_extend (map_sub m (start cell P B u)) (var (len P)))) (var (len P)) |}
+        else {| premises := given; arity := extend (map_ctx m (pair_ctx d P B u)) (map_ty m C0); result := map_ty m C |})).
+    { intros co'. unfold con_ix. cbn [coh_rows_with]. rewrite mD, (contractible_pair same name_refl _ _ _ _ mu), s', <- mD, mC, ms, map_len. now destruct co'. }
+    rewrite row. injection found as <-. destruct co; [|reflexivity]. cbn zeta. unfold map_row. cbn [premises arity result map map_ctx]. rewrite map_eqv.
+    change (d_ctx (pair_ctx d P B u) [] (d_ty C d_nil)) with (con_ix (pair_ctx d P B u) C). erewrite (map_row_former (con_name false)); [reflexivity|exact (row false)|].
+    cbn [arity sub_len len]. unfold pair_ctx. cbn [len map_ctx]. rewrite start_len, map_len. lia.
 Qed.
 End Map.
 

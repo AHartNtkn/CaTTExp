@@ -318,7 +318,7 @@ Proof.
     f_equal; [apply dropT; exact (ty_scope H T _ _ (wk_ty T (P G) (C1 G g C) _ wP dC1))|apply drop; exact (tm_scope H T _ _ _ dje)|].
     unfold j, J.
     assert (moves : forall t r, subst_tm (ind cell (P G) B a C false t) r = ind cell (P G) B a C false (compose t r)).
-    { intros t r. unfold ind, via. now destruct (contraction _ _ _) as [[[G0 k0] keep0]|]. }
+    { reflexivity. }
     rewrite moves. f_equal. cbn [compose]. f_equal; [f_equal; [f_equal|]|].
     - rewrite ids_past by (cbn [sub_len]; rewrite ids_len; lia). rewrite ids_past by (rewrite ids_len; lia). apply (proj2 (proj2 (subst_ids m))).
     - apply drop. exact (tm_scope H T _ _ _ dL0).

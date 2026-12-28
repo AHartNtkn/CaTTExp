@@ -446,6 +446,9 @@ Core/PlanarRuleExamples.v
 Core/PlanarTree.v
 Core/MiddleTowers.v
 Core/MiddleTowersKernel.v
+Core/EqLevels.v
+Core/MiddleEqWord.v
+Core/MiddleEqKernel.v
 Core/PlanarTreeExamples.v
 Core/PlanarComparison.v
 Core/PlanarCellComparison.v

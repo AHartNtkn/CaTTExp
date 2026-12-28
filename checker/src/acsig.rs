@@ -355,7 +355,7 @@ impl Checker {
             let t0 = ck.acs_thz(th, p, z0, k0)?;
             let t1 = ck.acs_thz(th, p, z1, k1)?;
             let l = ck.mv(tpe, t0, t1)?;
-            let r = ck.mcomp_canon(vec![th, m])?;
+            let r = ck.whisk_r(m, th)?;
             ck.eqv_of(l, r)
         })?;
         let tth = self.infer(th)?;

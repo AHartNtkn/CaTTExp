@@ -1998,6 +1998,13 @@ impl Elab {
                 } else {
                     one(g, 5)?;
                     let w = self.expr(&g[1][0])?;
+                    if self.is_acone(b) {
+                        // item 4, slice 2: Λ on cells into a cone with arrows
+                        let c = self.lim_cone(b, w, &g[2])?;
+                        let c2 = self.lim_cone(b, w, &g[3])?;
+                        let m = self.exprs(&g[4])?;
+                        return self.ck.ac_lamc(b, w, &c, &c2, &m);
+                    }
                     if self.is_cone(b) {
                         // item 4, slices 0 and 3: (lift→) through (lift) in (V, I ▸ –)
                         let c = self.lim_cone(b, w, &g[2])?;

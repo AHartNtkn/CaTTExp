@@ -396,6 +396,8 @@ Core/ConeCellsExamples.v
 Core/PlanarRule.v
 Core/PlanarRuleExamples.v
 Core/PlanarTree.v
+Core/MiddleTowers.v
+Core/MiddleTowersKernel.v
 Core/PlanarTreeExamples.v
 Core/PlanarComparison.v
 Core/PlanarWordExamples.v

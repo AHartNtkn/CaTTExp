@@ -35,12 +35,16 @@ with eqtel (E F : tel) {struct E} : bool := match E, F with
 with eqsg (P Q : sg) {struct P} : bool := match P, Q with Sg d es, Sg d' es' => dir_beq d d' && leqb eqentry es es' end
 with eqentry (e f : entry) {struct e} : bool := match e, f with
   | carrier, carrier => true | proj B, proj B' => eqtm B B'
-  | el v s n, el v' s' n' => sign_beq v v' && side_beq s s' && (n =? n')
+  | el v s, el v' s' => sign_beq v v' && side_beq s s'
   | field A r, field A' r' => eqty A A' && leqb (oeqb Nat.eqb) r r' | over w, over w' => eqtm w w'
-  | over_value w r n, over_value w' r' n' => eqvalue w w' && oeqb Nat.eqb r r' && (n =? n')
-  | over_cell w c i r n, over_cell w' c' i' r' n' => eqtm w w' && eqtm c c' && leqb eqtm i i' && oeqb Nat.eqb r r' && (n =? n')
-  | star_cell k F G r bs n, star_cell k' F' G' r' bs' n' => eqk k k' && eqvalue F F' && eqvalue G G' && oeqb Nat.eqb r r' &&
-      leqb (fun a b => eqtm (fst a) (fst b) && eqtm (snd a) (snd b)) bs bs' && (n =? n')
+  | over_value w r, over_value w' r'
+  | over_value_first w r, over_value_first w' r' => eqvalue w w' && oeqb Nat.eqb r r'
+  | over_cell w c i r, over_cell w' c' i' r' => eqtm w w' && eqtm c c' && leqb eqtm i i' && oeqb Nat.eqb r r'
+  | star_cell k F G r bs, star_cell k' F' G' r' bs' => eqk k k' && eqvalue F F' && eqvalue G G' && oeqb Nat.eqb r r' &&
+      leqb (fun a b => eqtm (fst a) (fst b) && eqtm (snd a) (snd b)) bs bs'
+  | over_cell_first w r, over_cell_first w' r' => eqtm w w' && oeqb Nat.eqb r r'
+  | star_cell_first F G r bs, star_cell_first F' G' r' bs' => eqvalue F F' && eqvalue G G' && oeqb Nat.eqb r r' &&
+      leqb (fun a b => eqtm (fst a) (fst b) && eqtm (snd a) (snd b)) bs bs'
   | _, _ => false end
 with eqvalue (w w' : value) {struct w} : bool := match w, w' with
   | pulled X t N F, pulled X' t' N' F' => eqtm X X' && eqtm t t' && eqtm N N' && eqfam F F' | itself N F, itself N' F' => eqtm N N' && eqfam F F'

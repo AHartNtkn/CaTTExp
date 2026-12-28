@@ -1,5 +1,5 @@
 (* The side condition of the coherence rule (spec/kernel-summary.md §§2, 4, 5): pasting contexts, contraction of cells of
-   type ≡, the free structure 𝔉(T) of a tree, values, and SC. Everything here is a statement. Decide.v decides it.
+   type ≡, generators of the free structure 𝔉(T) of a tree, values, and SC. Decide.v implements the test checker's procedures.
 
    A context Θ with cells of type ≡ is contracted in place: κ gives a term over the variables that remain for every
    variable of Θ, and the variables that remain keep their names. So a pasting context is a lookup function on names
@@ -8,7 +8,7 @@ From CaTTExp.Kernel Require Export Named.
 From Stdlib Require Export Sorting.Permutation.
 
 Definition tyat (D : list ty) (x : nat) : ty := match nth_error D x with Some A => wk_ty (S x) A | None => star end.
-Definition look := nat -> ty.                    (* the types of the variables that remain *)
+Definition look := nat -> ty.                    (* a type lookup, used with a domain of available names *)
 
 (* ** Pasting contexts. A globular one is a sequence x₀ (P₁) x₁ (P₂) x₂ … with a globular context of cells xᵢ₋₁ → xᵢ between
    neighbours. It is what (pss), (pse), (psd) and (ps) generate, and it is stated for cells of any type A. *)
@@ -33,7 +33,7 @@ Inductive planar (D : look) : tree -> Prop :=
 (* the variables xs, with the types D, are a pasting context: each is used once *)
 Definition pasting (D : look) (xs : list nat) : Prop := exists T, planar D T /\ Permutation (tree_vars T) xs.
 
-(* ** Contraction, Θ ⊢ct Θ₀ by κ *)
+(* ** Contraction, Θ ⊢ct Θ₀ by κ (Def 9) *)
 Fixpoint levels (A : ty) : nat := match A with cell _ _ A _ _ => S (levels A) | _ => 0 end.
 Definition is_eq (A : ty) : Prop := match A with cell Eq _ _ _ _ => True | _ => False end.
 (* u does not mention y: it comes from the variables without y *)
@@ -57,18 +57,19 @@ Definition contracts (D : list ty) (st : state) : Prop :=
 (* Θ ⊢ct Θ₀, with Θ₀ on the names that remain *)
 Definition ct (D : list ty) (st : state) : Prop := contracts D st /\ pasting (now D st) (rest st).
 
-(* ** The free structure. A cell of dimension k in the gap g over the multimaps (X₁, …, Xₙ ▸ Z) is a list of generators
+(* ** Generators of the free structure (Def 6). A cell of dimension k in the gap g over the multimaps (X₁, …, Xₙ ▸ Z) is a list of generators
    (Steiner: a cell of νK is its boundary with a positive chain on top, so between given ends it is a chain z ≥ 0 with
    ∂z = u − t). A generator is a connected part of the tree with a generator of λΘ_v at each vertex v. In the piece of the gap g
    the vertices that do not stand in the gap g have a 0-cell. A map is a generator of degree 0, and a list with nothing
    in it is an identity. *)
 Inductive gcell := GE (X : nat) | GN (c : nat) (Gs : list gcell).
 Section Free.
-Context (D : look).
+Context (D : look) (xs : list nat).
 Fixpoint all_to (A : ty) : Prop := match A with cell k _ A _ _ => k = To /\ all_to A | star => False | maps _ _ => True end.
 Inductive piece : gcell -> list nat -> nat -> Prop :=
-| piece_edge X : D X = star -> piece (GE X) [X] X
-| piece_vertex c Xs Y Gs ins : base_of (view (D c)) = Some (map var Xs, var Y) -> all_to (D c) -> pieces Gs ins Xs -> piece (GN c Gs) ins Y
+| piece_edge X : In X xs -> D X = star -> piece (GE X) [X] X
+| piece_vertex c Xs Y Gs ins : In c xs -> In Y xs -> base_of (view (D c)) = Some (map var Xs, var Y) ->
+    all_to (D c) -> pieces Gs ins Xs -> piece (GN c Gs) ins Y
 with pieces : list gcell -> list nat -> list nat -> Prop :=
 | pieces_nil : pieces [] [] []
 | pieces_cons G Gs ins ins' X Xs : piece G ins X -> pieces Gs ins' Xs -> pieces (G :: Gs) (ins ++ ins') (X :: Xs).
@@ -91,7 +92,8 @@ Definition part (s : bool) (z : list gcell) : list gcell :=
   flat_map (fun G => map snd (filter (fun p => eqb (fst p) s) (boundary G))) z.
 Definition is_map (Xs : list nat) (Z : nat) (z : list gcell) : Prop := exists G, z = [G] /\ piece G Xs Z /\ degree G = 0.
 Definition is_cell (g : nat) (Xs : list nat) (Z n : nat) (a b z : list gcell) : Prop :=
-  Forall (fun G => piece G Xs Z /\ degree G = n /\ stands g 0 G) z /\ Permutation (part false z ++ a) (part true z ++ b).
+  Forall (fun X => In X xs) Xs /\ In Z xs /\ Forall (fun G => piece G Xs Z /\ degree G = n /\ stands g 0 G) z /\
+  Permutation (part false z ++ a) (part true z ++ b).
 End Free.
 Definition exactly_one (P : list gcell -> Prop) (z : list gcell) : Prop := P z /\ forall z', P z' -> Permutation z z'.
 
@@ -104,19 +106,20 @@ Fixpoint image (v : nat -> list gcell) (G : gcell) : list gcell := match G with 
   let args := fold_right (fun Ks Kss => flat_map (fun K => map (cons K) Kss) Ks) [[]] (map (image v) Gs) in
   flat_map (fun H => map (fun Ks => fst (graft H Ks)) args) (v c) end.
 
-(* ⟦t⟧ = z, and "z is the one cell of the type A". A cell of type ≡, and its arrow, has the value of an identity *)
-Inductive value_of (D : look) : tm -> list gcell -> Prop :=
-| value_ob X : D X = star -> value_of D (var X) [GE X]
-| value_var c Xs Y : base_of (view (D c)) = Some (map var Xs, var Y) -> all_to (D c) -> value_of D (var c) [GN c (map GE Xs)]
-| value_coh Θ A s st z v : ct Θ st -> the_cell (now Θ st) (sub_ty (kappa st) A) z ->
-    (forall x, In x (rest st) -> value_of D (nth x s (var 0)) (v x)) -> value_of D (coh Θ A s) (flat_map (image v) z)
-with the_cell (D : look) : ty -> list gcell -> Prop :=
-| one_map Xs Z z : exactly_one (is_map D Xs Z) z -> the_cell D (maps (map var Xs) (var Z)) z
-| one_cell g A t u Xs Z a b z : base_of (view A) = Some (map var Xs, var Z) -> value_of D t a -> value_of D u b ->
-    exactly_one (is_cell D g Xs Z (S (levels A)) a b) z -> the_cell D (cell To g A t u) z
-| one_eq g A t u a b : value_of D t a -> value_of D u b -> Permutation a b -> the_cell D (cell Eq g A t u) [].
+(* Values (Def 7) and unique cells (Def 8). A cell of type ≡, and its arrow, has the value of an identity. *)
+Inductive value_of : look -> list nat -> tm -> list gcell -> Prop :=
+| value_ob D xs X : In X xs -> D X = star -> value_of D xs (var X) [GE X]
+| value_var D xs c Xs Y : In c xs -> Forall (fun X => In X xs) Xs -> In Y xs ->
+    base_of (view (D c)) = Some (map var Xs, var Y) -> all_to (D c) -> value_of D xs (var c) [GN c (map GE Xs)]
+| value_coh D xs Θ A s st z v : ct Θ st -> the_cell (now Θ st) (rest st) (sub_ty (kappa st) A) z ->
+    (forall x, In x (rest st) -> value_of D xs (nth x s (var 0)) (v x)) -> value_of D xs (coh Θ A s) (flat_map (image v) z)
+with the_cell : look -> list nat -> ty -> list gcell -> Prop :=
+| one_map D xs Xs Z z : exactly_one (is_map D xs Xs Z) z -> the_cell D xs (maps (map var Xs) (var Z)) z
+| one_cell D xs g A t u Xs Z a b z : base_of (view A) = Some (map var Xs, var Z) -> value_of D xs t a -> value_of D xs u b ->
+    exactly_one (is_cell D xs g Xs Z (S (levels A)) a b) z -> the_cell D xs (cell To g A t u) z
+| one_eq D xs g A t u a b : value_of D xs t a -> value_of D xs u b -> Permutation a b -> the_cell D xs (cell Eq g A t u) [].
 (* SC(Θ₀, A) *)
-Definition SC (D : look) (A : ty) : Prop := exists z, the_cell D A z.
+Definition SC (D : look) (xs : list nat) (A : ty) : Prop := exists z, the_cell D xs A z.
 
 (* Built from variables and coherences only, at every depth *)
 Inductive operation_free : tm -> Prop :=
@@ -127,5 +130,6 @@ with operation_free_ty : ty -> Prop :=
 | free_maps Xs Z : Forall operation_free Xs -> operation_free Z -> operation_free_ty (maps Xs Z)
 | free_cell k g A t u : operation_free_ty A -> operation_free t -> operation_free u -> operation_free_ty (cell k g A t u).
 
+(* The side condition of (coh) (Def 10). *)
 Definition coherent (Θ : list ty) (A : ty) : Prop :=
-  A <> star /\ Forall operation_free_ty Θ /\ operation_free_ty A /\ exists st, ct Θ st /\ SC (now Θ st) (sub_ty (kappa st) A).
+  A <> star /\ Forall operation_free_ty Θ /\ operation_free_ty A /\ exists st, ct Θ st /\ SC (now Θ st) (rest st) (sub_ty (kappa st) A).

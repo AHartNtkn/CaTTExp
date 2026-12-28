@@ -37,7 +37,7 @@ Questions and answers that we no longer use, and prompts that were never sent, a
 
 Owners and status of the follow-up work these problems leave are tracked in `notes/open-issues.md`.
 
-- **Ready to send, to a formalization team (S152).** [The complete Rocq formalization](outbox/complete-rocq-formalization.md) says what has to be defined and proved. It is a specification of work on this repository, so unlike the prompts below it cites files here.
+- **Out since 2026-12-28, with a formalization team (S152).** [The complete Rocq formalization](outbox/complete-rocq-formalization.md) says what has to be defined and proved. It is a specification of work on this repository, so unlike the prompts below it cites files here.
 - **Answered on paper, partly read (S139).** [A directed universe](outbox/directed-universe.md) asks for the right notion of a universe of ω-categories. The answers are the files `outbox/directed-universe-*.md`, starting at [the answer](outbox/directed-universe-answer.md). [Reading of the prompt](../reviews/directed-universe-prompt-reading-2026-12-23.md). The [reading of the answers](../reviews/directed-universe-answers-reading-2026-12-27.md) says what they settle, lists the rules they propose, and says what is still to be checked. Our own design is [the last object with a small family](../universe-as-last-family.md).
 - **Parked, not for sending (S139, P-8).** [Finite basis for closure](finite-basis-for-closure.md) asks whether finitely many operations generate all first and last structures. It matters only for a universe that is the least one, and no result we want uses that. S139 says what would revive it. [What is known](../reviews/directed-universe-sheaf-model-check-2026-12-27.md).
 

@@ -1,4 +1,4 @@
-(* Raw syntax and substitution (spec/kernel-summary.md §1).
+(* Defs 1–3. Raw syntax, substitution and gaps (spec/kernel-summary.md §§1, 5).
 
    Variables are de Bruijn indices, and a context is the list of its types, the last entry first.
    There is one syntax. The mutual parts are types, terms, the telescopes E of contraction (§§4, 6),
@@ -45,25 +45,28 @@ with sg := Sg (d : dir) (es : list entry)        (* a signature; the last entry 
 with entry :=                                    (* §6. A declaration "d over w" is the entry d followed by the entry o_d *)
 | carrier                                        (* X : ⋆ *)
 | proj (B : tm)                                  (* p : X → B, for the carrier X just before it: X over B *)
-| el (v : sign) (s : side) (n : nat)             (* El : Fib(X), for the carrier X just before it: X over ⋆^v, with families at
-                                                    the side s. It is one entry of eight parts (§7), so n = 8 in every signature
-                                                    that a rule accepts. A smaller n occurs only while the components at El are computed *)
+| el (v : sign) (s : side)                       (* El : Fib(X), one entry of eight parts for the carrier X just before it *)
 | field (A : ty) (r : list (option nat))         (* an operation or a cell of type A. For each source of A, r records the
                                                     initial part of the signature over which it is typed, as a number of
                                                     entries, or None if it is over Γ *)
 | over (w : tm)                                  (* o : d ▹ p ≡ w, for the operation or cell d before it, over an object *)
-| over_value (w : value) (r : option nat) (n : nat)
+| over_value (w : value) (r : option nat)
                                                  (* o : d ; El ≡ w, for the operation d before it: a map from the total object of w
                                                     to E with its cell over X, and inverse data. One entry of four parts.
                                                     r records the total object of w *)
-| over_cell (w c : tm) (i : list tm) (r : option nat) (n : nat)
+| over_cell (w c : tm) (i : list tm) (r : option nat)
                                                  (* o : r ▹ El ≡ (w, c), for the cell r before it: two parts. If r is u ≡ v
                                                     between multimaps, i is inverse data for the value (w, c) *)
-| star_cell (k : kind) (F G : value) (r : option nat) (bs : list (tm * tm)) (n : nat)
+| star_cell (k : kind) (F G : value) (r : option nat) (bs : list (tm * tm))
                                                  (* a cell between families over the apex of a cone: a map of total objects with
                                                     its cell over the apex, and inverse data if k is ≡. If bs is not empty it is
                                                     a cell of type ≡ between two such cells, the last two of bs. r records the
                                                     total object of F *)
+(* First parts at the end of a morphism signature. Only the total-object data remain.
+   At each level [bs] gives the two total-object faces, from the bottom up. *)
+| over_value_first (w : value) (r : option nat)
+| over_cell_first (w : tm) (r : option nat)
+| star_cell_first (F G : value) (r : option nat) (bs : list (tm * tm))
 with value :=                                    (* terms of ⋆ (§8), over the object S *)
 | pulled (S t N : tm) (F : family)               (* t ; F for t : S → N and F over N *)
 | itself (N : tm) (F : family)                   (* F over N *)
@@ -75,11 +78,17 @@ with family :=
 (* ** Sizes *)
 Definition fib_size := 8.                        (* E, p, α, o, ℓ, c and the two entries of j (§7) *)
 Definition entry_size (e : entry) : nat := match e with
-  | el _ _ n | over_value _ _ n | over_cell _ _ _ _ n | star_cell _ _ _ _ _ n => n | _ => 1 end.
-(* the components of a morphism at an entry. At El it has two and the inverse data of the square, and none at the lifts;
-   there is none at inverse data *)
+  | el _ _ => fib_size
+  | over_value _ _ => 4
+  | over_cell _ _ _ _ => 2
+  | star_cell Eq _ _ _ [] => 4
+  | star_cell _ _ _ _ _ => 2
+  | _ => 1 end.
+(* At El a morphism has two components and the inverse data of the square. *)
 Definition mor_size (e : entry) : nat := match e with
-  | el _ _ n => if n <=? 2 then n else 4 | over_value _ _ n | over_cell _ _ _ _ n | star_cell _ _ _ _ _ n => Nat.min n 2 | _ => 1 end.
+  | el _ _ => 4
+  | over_value _ _ | over_cell _ _ _ _ | star_cell _ _ _ _ _ => 2
+  | _ => 1 end.
 Definition entries (P : sg) : list entry := let '(Sg _ es) := P in es.
 Definition dir_of (P : sg) : dir := let '(Sg d _) := P in d.
 Fixpoint total (f : entry -> nat) (es : list entry) : nat := match es with [] => 0 | e :: es => f e + total f es end.
@@ -116,11 +125,14 @@ with tr_tel (f : V) (E : tel) {struct E} : tel := let m := map (tr_tm f) in let 
 with tr_sg (f : V) (P : sg) {struct P} : sg := match P with Sg d es =>
   Sg d ((fix go (es : list entry) : list entry := match es with [] => [] | e :: es' => tr_entry (up (total entry_size es') f) e :: go es' end) es) end
 with tr_entry (f : V) (e : entry) {struct e} : entry := match e with
-  | carrier => carrier | proj B => proj (tr_tm f B) | el v s n => el v s n
+  | carrier => carrier | proj B => proj (tr_tm f B) | el v s => el v s
   | field A r => field (tr_ty f A) r | over w => over (tr_tm f w)
-  | over_value w r n => over_value (tr_value f w) r n
-  | over_cell w c i r n => over_cell (tr_tm f w) (tr_tm f c) (map (tr_tm f) i) r n
-  | star_cell k F G r bs n => star_cell k (tr_value f F) (tr_value f G) r (map (fun b => (tr_tm f (fst b), tr_tm f (snd b))) bs) n end
+  | over_value w r => over_value (tr_value f w) r
+  | over_cell w c i r => over_cell (tr_tm f w) (tr_tm f c) (map (tr_tm f) i) r
+  | star_cell k F G r bs => star_cell k (tr_value f F) (tr_value f G) r (map (fun b => (tr_tm f (fst b), tr_tm f (snd b))) bs)
+  | over_value_first w r => over_value_first (tr_value f w) r
+  | over_cell_first w r => over_cell_first (tr_tm f w) r
+  | star_cell_first F G r bs => star_cell_first (tr_value f F) (tr_value f G) r (map (fun b => (tr_tm f (fst b), tr_tm f (snd b))) bs) end
 with tr_value (f : V) (w : value) {struct w} : value := match w with
   | pulled X t N F => pulled (tr_tm f X) (tr_tm f t) (tr_tm f N) (tr_fam f F)
   | itself N F => itself (tr_tm f N) (tr_fam f F)
@@ -135,13 +147,24 @@ Definition wk_ty (m : nat) : ty -> ty := ren_ty (Nat.add m).
 Definition up_sub (m : nat) (f : nat -> tm) (n : nat) : tm := if Nat.ltb n m then var n else wk m (f (n - m)).
 Definition sub := tr_tm (nat -> tm) (fun f n => f n) up_sub.
 Definition sub_ty := tr_ty (nat -> tm) (fun f n => f n) up_sub.
+Definition sub_tel := tr_tel (nat -> tm) (fun f n => f n) up_sub.
 Definition sub_sg := tr_sg (nat -> tm) (fun f n => f n) up_sub.
 Definition sub_entry := tr_entry (nat -> tm) (fun f n => f n) up_sub.
 Definition sub_value := tr_value (nat -> tm) (fun f n => f n) up_sub.
+Definition sub_fam := tr_fam (nat -> tm) (fun f n => f n) up_sub.
 Definition wk_sg (m : nat) := tr_sg (nat -> nat) (fun f n => var (f n)) up_ren (Nat.add m).
 Definition wk_value (m : nat) := tr_value (nat -> nat) (fun f n => var (f n)) up_ren (Nat.add m).
+(* Each context entry binds a variable in the entries to its left. *)
+Fixpoint sub_ctx (f : nat -> tm) (Γ : list ty) : list ty := match Γ with
+  | [] => []
+  | A :: Δ => sub_ty (up_sub (length Δ) f) A :: sub_ctx f Δ
+  end.
+Definition sub_args (f : nat -> tm) (s : list tm) : list tm := map (sub f) s.
+Definition compose_sub (s t : nat -> tm) : nat -> tm := fun n => sub t (s n).
 (* A list s for the last entries, before the rest of the context *)
 Definition at_ (s : list tm) (n : nat) : tm := nth n s (var (n - length s)).
 Notation "t [! s ]" := (sub (at_ s) t) (at level 1, left associativity, format "t [! s ]").
 Notation "A [^ s ]" := (sub_ty (at_ s) A) (at level 1, left associativity, format "A [^ s ]").
 Definition ids (n : nat) : list tm := map var (seq 0 n).
+(* First apply [s], then [t]. Both are complete finite substitutions for their domains. *)
+Definition compose_args (s t : list tm) : list tm := sub_args (at_ t) s.

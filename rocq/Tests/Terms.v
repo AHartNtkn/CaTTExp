@@ -38,8 +38,11 @@ Definition cc a b t := Cel (with_face Hm To a b) t.
 Definition Gc := G [star; star; star; mm; mm; cell To 1 mm (v 3) (v 4); cell To 1 mm (v 4) (v 3); cell To 1 mm (v 4) (v 3);
   eq_ (with_face Hm To (v 4) (v 4)) (term (seqc (cc (v 4) (v 3) (v 6)) (cc (v 3) (v 4) (v 5)))) (idt Hm (v 4));
   eq_ (with_face Hm To (v 3) (v 3)) (term (seqc (cc (v 3) (v 4) (v 5)) (cc (v 4) (v 3) (v 7)))) (idt Hm (v 3))].
-Definition inverses (_ : unit) : list test := map (fun b => T Ge (inv b 0 star (v 6) (v 5) (v 4) (v 3) (v 2) (v 1) (v 0))) [false; true] ++
-  map (fun b => T Gc (inv b 1 (maps [v 9; v 8] (v 7)) (v 6) (v 5) (v 4) (v 3) (v 2) (v 1) (v 0))) [false; true].
+Definition inverse_examples (object_gap multimap_gap : nat) : list test :=
+  map (fun b => T Ge (inv b object_gap star (v 6) (v 5) (v 4) (v 3) (v 2) (v 1) (v 0))) [false; true] ++
+  map (fun b => T Gc (inv b multimap_gap (maps [v 9; v 8] (v 7)) (v 6) (v 5) (v 4) (v 3) (v 2) (v 1) (v 0))) [false; true].
+Definition inverses (_ : unit) : list test := inverse_examples 0 1.
+Definition wrong_inverse_gaps (_ : unit) : list test := inverse_examples 1 0.
 (* the identity morphism at El, and the objects of (prod), (img) and (fill). The type of the symbol h is formed over its arity *)
 Definition symbols hs : list test := map (fun h _ => inl (j_ty (fst (kernel_symbol h)) (snd (kernel_symbol h)))) hs.
 Definition objects (_ : unit) : list test :=

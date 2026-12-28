@@ -33,8 +33,18 @@ let rec run (j : judgment) : unit =
     | J_ty (g, Cell (k, n, b, t, u)) -> List.iter run [J_ty (g, b); J_tm (g, t, b); J_tm (g, u, b); J_side (S_gap (k, n, b))]
     | J_tm (g, t, a) -> (match rule_tm [] g t with None -> raise (Bad (No_rule j))
        | Some (ps, b) -> if not (!same a b) then raise (Bad (Other_type (t, b, a))); List.iter run ps)
+    | J_args (g, s, d) -> (match subst_ok g s d with None -> raise (Bad (No_rule j))
+        | Some ps -> List.iter run ps)
+    | J_sub (g, s, d) -> run (J_ctx d); run (J_args (g, s, d))
     | J_side s -> if not (side_b s) then raise (Bad (Side_fails j))
-    | J_natural (_, p, c) -> if not (natural_ok p c) then raise (Bad (Side_fails j)));
+    | J_natural (g, p, c) ->
+        let rec try_premises failure = function
+          | [] -> raise (Bad failure)
+          | ps :: rest ->
+              (match List.iter run ps with
+               | () -> ()
+               | exception Bad error -> try_premises error rest)
+        in try_premises (Side_fails j) (natural_premises g p c));
     Hashtbl.replace known k () end
 
 (* ** Printing, to a given depth *)
@@ -49,7 +59,7 @@ and py k t = if k = 0 then "_" else match t with Star -> "*" | Maps (xs, z) -> "
   | Cell (kk, g, a, t, u) -> pt (k-1) t ^ (match kk with To -> " ->" | Eq -> " =") ^ string_of_int g ^ " " ^ pt (k-1) u ^ " :" ^ py (k-1) a
 and pe k = function EPt (b, _, _, u) -> (if b then "pt" else "tp") ^ pt k u | ELift (s, _) -> "lift" ^ ps (min k 1) s | EMor (s, _) -> "mor" ^ ps (min k 1) s | EArr _ -> "arr" | ERes _ -> "res"
 and ps k (Sg (d, es)) = if k = 0 then "_" else (match d with First -> "mu " | Last -> "all ") ^ String.concat "; " (List.rev_map (pen k) es)
-and pen k = function Carrier -> "X" | Proj b -> "p:" ^ pt (k-1) b | El (_, _, n) -> "El" ^ string_of_int n | Field (a, r) -> py k a ^ "{" ^ String.concat "," (List.map (function None -> "-" | Some n -> string_of_int n) r) ^ "}" | Over w -> "over " ^ pt (k-1) w | Over_value _ -> "overval" | Over_cell _ -> "overcell" | Star_cell _ -> "starcell"
+and pen k = function Carrier -> "X" | Proj b -> "p:" ^ pt (k-1) b | El _ -> "El" | Field (a, r) -> py k a ^ "{" ^ String.concat "," (List.map (function None -> "-" | Some n -> string_of_int n) r) ^ "}" | Over w -> "over " ^ pt (k-1) w | Over_value _ -> "overval" | Over_cell _ -> "overcell" | Star_cell _ -> "starcell" | Over_value_first _ -> "overval-first" | Over_cell_first _ -> "overcell-first" | Star_cell_first _ -> "starcell-first"
 (* first differing subterms *)
 let rec dt t u = if eqtm t u then [] else let here = [ `T (t, u) ] in match t, u with
   | Coh (d, a, s), Coh (d', a', s') when d = d' && a = a' && List.length s = List.length s' -> List.concat (List.map2 dt s s')

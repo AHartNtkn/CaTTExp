@@ -2,19 +2,36 @@
 
 `Kernel/` is the kernel of [spec/kernel-summary.md](../spec/kernel-summary.md) §§1–10, called the sheet below, and the only kernel here. It was written from the sheet on 2026-12-28 and replaces three earlier ones. A comparison with the sheet, rule by rule, is in [rocq-kernel-against-sheet.md](../notes/rocq-kernel-against-sheet.md). What remains to be proved is listed in [complete-rocq-formalization.md](../notes/conjectures/outbox/complete-rocq-formalization.md).
 
+The [formalization index](Formalization.md) maps the numbered definitions and theorems to declarations and records open obligations.
+
 ## Build
 
 The project pins Rocq 9.3.1 and its standard library 9.2.0 in `cattexp.opam`. In a container without Rocq, `sh rocq/setup.sh` installs them, and `. rocq/env.sh` puts them on `PATH`.
 
 ```sh
 cd rocq
-rocq makefile -f _RocqProject -o Makefile.rocq
-make -j4 -f Makefile.rocq     # the default build, about 15 seconds
-Tests/run.sh                  # the tests, a few seconds more after compiling
-Tests/run.sh slow             # larger tests, not needed after every change
+make -j4         # the default build
+make -j4 tests   # the existing checker test suite
+make -j4 audit   # theorem types, assumptions and independent library checking
+make -j4 timing  # clean stage builds, file and command timings, fast tests
+Tests/run.sh slow
 ```
 
-The larger tests take about 7 minutes and less than 2 GB: 343 tests in four groups, none wrong on 2026-12-28. The program shares equal parts of terms (`Tests/share.ml`, `Tests/sharing.sh`), and it checks a term in the shortest context that it needs. For the second it takes for granted that a judgment also holds in a longer context (`Tests/run.ml`, *Weakening*).
+`Statements.v` records Thm 2 (finite substitution laws) and Thm 5 (uniqueness of types). The audit checks each proof against its stated type and requires it to have no global assumptions. It runs `rocq check` on the compiled library and audit module, and requires the context summary to report no axioms or disabled kernel checks.
+
+The default build runs the following targets in order. You can also run any one with `make -j4`. Its dependencies are built as needed.
+
+| Target | Modules |
+| --- | --- |
+| `parts-ab` | Kernel, Checker, Facts, FreeStructure and Statements |
+| `parts-cd` | Soundness and future Canonicity modules |
+| `part-e` | Derived results. This stage has no sources yet. |
+
+`_RocqProject` lists every library file. `build_stages.py` checks that earlier stages do not depend on later ones. The fast tests depend on Parts A and B. The audit covers the full library.
+
+Run `make timing` on four cores without competing builds. It verifies the pinned versions, builds in a fresh directory with four jobs, and runs the fast tests. Each nonempty stage has 120 seconds, and the fast tests have another 120 seconds. Each library file has 10 seconds and each command has 2 seconds. The check fails for missing timing data or a command reported at the limit where measurement precision cannot rule out an overrun. The independent proof audit and extended suite are separate.
+
+The separate slow suite passed all 343 cases in four groups with the ordered solver in `847954555`. The run took 18 minutes 37 seconds on the shared four-core machine, including pauses during other timing checks. The program shares equal parts of terms (`Tests/share.ml`, `Tests/sharing.sh`), and it checks a term in the shortest context that it needs. For the second it takes for granted that a judgment also holds in a longer context (`Tests/run.ml`, *Weakening*).
 
 **Before merging a pull request that touches `rocq/`**, run `./premerge.sh` with the branch checked out and committed. It merges current `main` into the branch, runs `check_project.py`, builds, and pushes the branch only if the build passes. If a file of `Kernel/` or `Checker/` has changed, run `Tests/run.sh` too.
 
@@ -38,16 +55,17 @@ There is one syntax, with de Bruijn indices, and one table of rules. A context, 
 | `Rules.v` | the judgments, the side conditions, the table, derivability, opaque definitions | §§1–10 |
 | `Notions.v` | defined notions that no rule mentions: instances, `grpd_k`, `trunc n`, pseudo cells, \|W\|, maps of fibrations | §§6–9 |
 
-`rule_tm Σ Γ t` in `Rules.v` gives the premises and the type of the term t. So a term has one rule and at most one type (`Facts/UniqueTypes.v`). `derivable` is the least relation closed under the table. Side conditions are premises of their own and are statements, not programs. No rule has a premise about its own conclusion.
+`rule_tm Σ Γ t` in `Rules.v` gives the premises and the type of the term t. So a term has one rule and at most one type (`Facts/UniqueTypes.v`). `derivable` is the least relation closed under the table. Side conditions have their own premises. The (eqv) row checks the displayed directed input type. `Facts/InverseFormation.v` derives formation of the equality type from these premises. The comparison (eqv°) still needs the typing of the arrow associated to that equality.
 
-`Checker/` decides the side conditions and runs the table. It is **not proved correct**, and no file of `Kernel/` uses it. It exists for the tests.
+`Checker/` implements the tests’ side-condition checks and runs the table with bounded fuel. No file of `Kernel/` uses it. `Facts/RunSound.v` proves that successful Rocq checks yield derivations in this kernel. Completeness and a total decision procedure remain open. See the [formalization index](Formalization.md) for the scope of the proof.
 
-`Tests/` runs the checker as an OCaml program. The tests cover every former, all kinds of entries of signatures, the components of the identity morphism and of the lift for each of a list of signatures, and side conditions that must fail. `Tests/replay.ml` runs the table on items that the native checker exports, see [checker/README.md](../checker/README.md), "The second check". A test says that one instance is well typed. That every accepted signature has well-typed rules is a theorem to be proved, not something the tests show.
+`Tests/` runs the checker as an OCaml program. The tests cover every former, all kinds of entries of signatures, the components of the identity morphism and of the lift for each of a list of signatures, and side conditions that must fail. `Tests/replay.ml` runs the table on items that the native checker exports, see [checker/README.md](../checker/README.md), "The second check". Each test compares a checker verdict with its expected outcome. Theorem 6 requires a separate proof of rule typing for every permitted signature.
 
 ## Other files
 
-- `FreeStructure/` has theorems about the strict ω-categories of globular pasting contexts: the complex of a context, chains, tensors, values of terms, and duality. They are about CaTT without equations between objects, in a syntax of their own (`FreeStructure/Syntax.v`), which still has marks. They are kept because the decision of SC needs these facts (Thms 8–11 of the list). They are not part of the kernel, and nothing in `Kernel/` uses them.
-- `Facts/` has single results: uniqueness of types, the counit of an adjunction in a strict 2-category (`CounitUnique.v`), and a fact about signatures split into two sorts, read in sets (`SplitFirstSets.v`).
+- `FreeStructure/DirectedComplex.v` and `FreeStructure/Nu.v` construct directed complexes, ordered tensors and ν. `GlobeComplex.v` and `PlanarPieces.v` use the kernel’s globes and planar trees. Connecting these constructions to the coherence condition remains open. Earlier files use a separate syntax with marks (`FreeStructure/Syntax.v`). Part I requires transferring the useful results and retiring that syntax.
+- `Facts/` contains the substitution laws, the relation between relative arguments and substitutions, support of coherence values after contraction, and uniqueness of types. It also contains earlier results on adjunctions and signatures in sets.
+- `Soundness/Shapes.v` defines the indexing category for Part C.1. A map keeps coordinates of each kind in order and can insert fixed ends. It factors uniquely as a projection followed by an end face. The semantic model and interpretation remain open.
 
 ## Earlier code
 

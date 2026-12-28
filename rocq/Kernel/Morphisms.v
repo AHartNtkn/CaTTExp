@@ -16,12 +16,12 @@ Definition is_carrier (es : list entry) (i : nat) : bool := match locate es i wi
 Definition proj_of (es : list entry) (i : nat) : option (tm * tm) := match locate es i with
   | Some (proj B :: _, carrier, _, _) => Some (var (i - 1), wk i B) | _ => None end.
 Definition el_of (es : list entry) (i : nat) : option family := match locate es i with
-  | Some (el v s n :: _, carrier, _, _) => Some (Fam v s (vs (i - n) n)) | Some (proj _ :: el v s n :: _, carrier, _, _) => Some (Fam v s (vs (i - 1 - n) n))
+  | Some (el v s :: _, carrier, _, _) => Some (Fam v s (vs (i - fib_size) fib_size)) | Some (proj _ :: el v s :: _, carrier, _, _) => Some (Fam v s (vs (i - 1 - fib_size) fib_size))
   | _ => None end.
 (* the component of a morphism at a carrier or at a total object E of El, the only variables that are objects in a source *)
 Definition comp_index (es : list entry) (i : nat) : option nat := match locate es i with
   | Some (later, carrier, _, _) => Some (total mor_size later)
-  | Some (later, el v s n, _, j) => if S j =? n then Some (total mor_size later + (mor_size (el v s n) - 1)) else None
+  | Some (later, el v s, _, j) => if S j =? fib_size then Some (total mor_size later + (mor_size (el v s) - 1)) else None
   | _ => None end.
 
 (* ** Terms of ⋆: the total object and its map to the source S *)
@@ -45,10 +45,25 @@ Definition wk_in (k n : nat) := up_ren k (Nat.add n).                           
 Definition wk_atom (k n : nat) (a : atom) : atom := Atom (ren_ty (wk_in k n) (atom_ty a))
   (map (fun s => match s with of_ty t r => of_ty (ren (wk_in k n) t) r | of_value w r => of_value (tr_value (nat -> nat) (fun f n => var (f n)) up_ren (wk_in k n) w) r end) (sources a)).
 
+Definition source_comp_index (es : list entry) (t : tm) : option nat :=
+  match t with var i => comp_index es i | _ => None end.
+
 Section Components.
 (* 1_σ at the inverse data of El: E ×_X X along 1_X is E, for p : E → X. Written in SelfPull.v *)
 Context (self : tm -> tm -> tm -> tm * tm).
 Context (d : dir).
+Definition object_source_map (es : list entry) (σ τ h : list tm) (t : tm) : list tm * tm :=
+  let tσ := sub (at_ σ) t in
+  let map_ := match source_comp_index es t with
+    | Some j => nth j h (var 0)
+    | None =>
+        (* An ambient variable still uses naturality over the recorded prefix.
+           Substitution for ambient variables can change the shape of the source. *)
+        let n := total entry_size es in let m := total mor_size es in
+        let body := sub (fun x => if x <? n then var (m + x) else var (x + m)) t in
+        con (eMor (Sg d es) σ) (maps [wk (n + m) tσ] body) (id_ob tσ) (h ++ τ)
+    end in ([tσ], map_).
+
 (* S(h) for a source S that is typed over the first m entries: h_X at a carrier, and 1⟨h⟩ otherwise. [ones] is 1_σ *)
 Definition source_map (es : list entry) (σ τ h ones : list tm) (s : source) : option (list tm * tm) :=
   let at_part (m : nat) (k : nat -> nat -> list entry -> list tm -> list tm -> list tm -> list tm -> option (list tm * tm)) :=
@@ -58,9 +73,7 @@ Definition source_map (es : list entry) (σ τ h ones : list tm) (s : source) : 
   match s with
   | of_ty _ None | of_value _ None => None
   | of_ty t (Some m) => at_part m (fun a _ es σ τ h _ =>
-      let t := unwk a t in let tσ := sub (at_ σ) t in let n := total entry_size es in let m := total mor_size es in
-      match t with var i => match comp_index es i with Some j => Some ([tσ], nth j h (var 0)) | None => None end
-      | _ => Some ([tσ], nat_ es σ (maps [wk (n + m) tσ] (sub (fun x => if x <? n then var (m + x) else var (x + m)) t)) (id_ob tσ) (h ++ τ)) end)
+      Some (object_source_map es σ τ h (unwk a t)))
   | of_value w (Some m) => match w with
     | structure _ _ => at_part m (fun a _ es σ τ h ones =>       (* κ : w[σ] ≡ S(h) ; w[τ], by (nat), and then the projection *)
         let w := tr_value (nat -> nat) (fun f n => var (f n)) up_ren (fun n => n - a) w in
@@ -79,9 +92,7 @@ Definition source_map (es : list entry) (σ τ h ones : list tm) (s : source) : 
         let B := pull_sg (val_total wτ) Y (val_source wτ) (val_map wτ) (Sh 0 (h ++ τ)) in
         Some ([W], thenm W (gen B 0) (val_total wτ) (cong_T star W (gen B 0) κ) (gen B 1)))
     | _ => at_part m (fun a _ es σ τ h _ =>
-        let t := unwk a (val_total w) in let tσ := sub (at_ σ) t in let n := total entry_size es in let m := total mor_size es in
-        match t with var i => match comp_index es i with Some j => Some ([tσ], nth j h (var 0)) | None => None end
-        | _ => Some ([tσ], nat_ es σ (maps [wk (n + m) tσ] (sub (fun x => if x <? n then var (m + x) else var (x + m)) t)) (id_ob tσ) (h ++ τ)) end) end end.
+        Some (object_source_map es σ τ h (unwk a (val_total w)))) end end.
 (* S⃗(h) ◃ x, for x : A[τ] *)
 Definition along (es : list entry) (a : atom) (σ τ h ones : list tm) (x : tm) : cel :=
   whisk (map (source_map es σ τ h ones) (sources a)) None (Cel (view (sub_ty (at_ τ) (atom_ty a))) x).

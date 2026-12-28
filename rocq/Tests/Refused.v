@@ -11,10 +11,10 @@ Definition fg f g := thenm (v 0) (v 1) (v 2) f g. Definition HH := cell To 1 (ma
 Definition sg0 d es := s_signature (Sg d es).
 Definition sig_ d n es := s_signature (sig d n es (map v (rev (seq 0 n)))).
 Definition fn A C := gen (functions_sg A C) 0.
-Definition over_star A := fld [el Cocart After 8; carrier] A.
+Definition over_star A := fld [el Cocart After; carrier] A.
 Definition two_cell := let es := arrow1 Cocart After in field (cell To 1 (cell To 1 (maps [v 25] (v 16)) (v 7) (v 7)) (v 2) (v 2)) [None] :: es.
 Definition accepted : list side_condition :=
- [ s_any (Sg First (fld [el Cocart After 8; carrier] (maps [v 7] (v 8)))); sc two2 (cell To 1 HH l1 l2);
+ [ s_any (Sg First (fld [el Cocart After; carrier] (maps [v 7] (v 8)))); sc two2 (cell To 1 HH l1 l2);
    sig_ First 1 [carrier; op_ (maps [fn (v 0) (v 1)] (v 1))]; sig_ Last 1 [carrier; op_ (maps [v 1] (fn (v 0) (v 1)))]; sg0 First (valued (over_star (maps [v 8] (v 8))) (itself (v 9) (fam Cocart After 1)))].
 Definition natural_types := [maps [top] (v 5); maps [top] (fn top (v 5))].
 Definition unnatural_types := [maps [v 5] (v 5); maps [top] (fn (v 5) top)].
@@ -37,8 +37,8 @@ Definition refused : list side_condition :=
    sg0 First (valued (over_star (maps [v 8; v 8] (v 8))) (itself (v 9) (fam Cocart After 1)));       (* two sources over ⋆ *)
    sg0 First (valued (over_star (maps [v 8] (v 8))) (itself (v 9) (Fam Cart After (vs 1 8))));          (* the other variance *)
    sg0 First (valued (over_star (maps [Core.core (v 8)] (v 8))) (structure (v 9) (Sg Last [field (maps [times (v 0) (v 11)] (v 11)) [Some 1]; field (maps [v 0] (wk 1 (Core.core (v 9)))) [Some 1]; carrier])));
-   s_signature (Sg First [el Cocart After 8; proj (v 0); carrier]);                                              (* two bases *)
-   s_any (Sg First (fld [el Cocart After 8; carrier] (maps [v 8] (v 7))));                   (* an entry that ends in E *)
+   s_signature (Sg First [el Cocart After; proj (v 0); carrier]);                                              (* two bases *)
+   s_any (Sg First (fld [el Cocart After; carrier] (maps [v 8] (v 7))));                   (* an entry that ends in E *)
    sg0 First [field (maps [v 0] (v 0)) [None]; carrier];                                      (* a wrong record *)
    s_gap To 0 star; s_gap To 2 (maps [v 0] (v 1)); s_gap To 1 (cell Eq 1 (maps [v 0] (v 1)) (v 2) (v 2)); s_gap To 0 (cell To 1 (maps [v 0] (v 1)) (v 2) (v 2)) ].
 (* Terms U(Ψ) of ⋆ over Core(X), for a carrier X over ⋆, as the value of d : Core(X) → X. After k entries of Ψ the carrier X is
@@ -78,9 +78,7 @@ Definition does_not_lie : list (list entry) :=
 (* a family whose lifts are missing, and signatures with a part of the data of El or of a cell o *)
 Definition not_fibration : list test :=
   let F := pulled (v 1) (v 0) (v 3) (Fam Cocart After [v 2; v 2; v 2; v 2; v 2; v 2; v 2; v 4]) in                                          (* p : E → X in the place of every lift *)
-  [T (G [star; star; maps [v 0] (v 1)]) (gen (Sg Last [star_cell To F F (Some 2) [] 2; field (maps [v 0] (v 2)) [Some 1]; carrier]) 0)].
-Definition parts_missing : list side_condition := let es := over_star (maps [v 8] (v 8)) in let w := itself (v 9) (fam Cocart After 1) in
-  map (fun n => s_any (Sg First [el Cocart After n; carrier])) [1; 2; 3; 5; 7] ++ map (fun n => s_any (Sg First (over_value w (Some 2) n :: es))) [2; 3].
+  [T (G [star; star; maps [v 0] (v 1)]) (gen (Sg Last [star_cell To F F (Some 2) []; field (maps [v 0] (v 2)) [Some 1]; carrier]) 0)].
 (* A term of ⋆ as a source must be one itself: W over Core(X) with an operation from U(Ψ₀), for the refused Ψ₀ of [one_point] *)
 Definition point_again : list entry := let P0 k := Sg Last (fold_right (fun e es => record es e :: es) [] (let C j := core (v (j + k + 10)) in
     [f_ (eqT (maps [v 1] (C 2)) (v 0) (thenm (v 1) top (C 2) (bang (v 1)) (v (k + 3)))); f_ (maps [v 0] (C 1)); carrier])) in
@@ -89,17 +87,33 @@ Definition outside_refused : list side_condition := map (fun es => s_any (Sg Fir
 
 (* The condition on C for cells between terms of ⋆. Γ has S and S′, and P is a carrier X over ⋆. After the five components of h,
    El is v 5 to v 12 and X is v 13. [at_ S f] is the family f ; El over S *)
-Definition PX := Sg First [el Cocart After 8; carrier].
+Definition PX := Sg First [el Cocart After; carrier].
+Definition cell_ambient : list ty :=
+  [maps [v 2] (gen PX 0); maps [v 1] (gen PX 0); maps [v 1] (gen PX 0); star; star].
+Definition cell_context : list ty :=
+  match contracts_to cell_ambient (eMor PX (gens PX)) with
+  | Some K => telescope K ++ cell_ambient
+  | None => []
+  end.
 Definition Eq0 A := cell Eq 0 A (v 0) (v 1). Definition To0 A := cell To 0 A (v 0) (v 1).
+Definition cell_pull (S_ z : tm) : tm :=
+  let w := itself (v 13) (fam Cocart After 5) in
+  let f := thenm S_ (gen PX 0) (v 13) z (v 4) in
+  pull (val_total w) S_ (v 13) (val_map w) f.
+Definition cell_pull_equality := eqT star (cell_pull (v 17) (v 14)) (cell_pull (v 17) (v 15)).
 Definition cell_types : list (bool * ty) :=
-  let w := itself (v 13) (fam Cocart After 5) in let S_ := v 14 in let S' := v 15 in let at_ S_ f := pull (val_total w) S_ (v 13) (val_map w) f in
-  let W := at_ S_ (v 0) in let W' := at_ S_ (v 1) in let A := maps [W] W' in let To_ A := cell To 1 A (v 0) (v 0) in let Eq_ A := cell Eq 1 A (v 0) (v 0) in
-  let E := eqT star W W' in
-  let given S_ := let El := Sg First [el Cocart After 8; carrier] in pull (gen El 1) S_ (gen El 0) (gen El 2) (v 16) in                          (* a family over Γ: that of the first structure *)
-  [(true, E); (true, Eq0 E); (true, Eq0 (Eq0 E)); (false, To0 E); (false, Eq0 (To0 E)); (true, A); (true, Eq_ A); (true, Eq_ (Eq_ A)); (true, Eq_ (maps [W] S_)); (true, maps [given S_] W'); (false, maps [given S'] W');
-   (false, eqT star W (at_ S' (v 1))); (false, maps [W] (at_ S' (v 1))); (false, To_ A); (false, Eq_ (To_ A)); (false, maps [W] S');    (* another source, and a directed cell *)
+  let w := itself (v 13) (fam Cocart After 5) in let S_ := v 17 in let S' := v 18 in
+  let W := cell_pull S_ (v 14) in let W' := cell_pull S_ (v 15) in let A := maps [W] W' in
+  let To_ A := cell To 1 A (v 0) (v 0) in let Eq_ A := cell Eq 1 A (v 0) (v 0) in
+  let E := cell_pull_equality in
+  let given S_ z := pull (gen PX 1) S_ (gen PX 0) (gen PX 2) z in                           (* a family over Γ: that of the first structure *)
+  [(true, E); (true, Eq0 E); (true, Eq0 (Eq0 E)); (false, To0 E); (false, Eq0 (To0 E)); (true, A); (true, Eq_ A); (true, Eq_ (Eq_ A)); (true, Eq_ (maps [W] S_)); (true, maps [given S_ (v 14)] W'); (false, maps [given S' (v 16)] W');
+   (false, eqT star W (cell_pull S' (v 16))); (false, maps [W] (cell_pull S' (v 16))); (false, To_ A); (false, Eq_ (To_ A)); (false, maps [W] S');    (* another source, and a directed cell *)
    (false, maps [val_total w] (val_total w)); (false, eqT star (val_total w) (val_total w)); (false, maps [W] (v 13))].                (* a source that is not over Γ *)
-Definition cell_types_that (ok : bool) : list test := map (fun p => J (j_natural [] PX (snd p))) (filter (fun p => Bool.eqb (fst p) ok) cell_types).
+Definition cell_types_that (ok : bool) : list test :=
+  map (fun p => J (j_natural cell_context PX (snd p))) (filter (fun p => Bool.eqb (fst p) ok) cell_types).
+
+Definition cell_pulls_form_a_type : test := J (j_ty cell_context cell_pull_equality).
 
 (* A cell ≡ between cells of families lies over the source: its value is θ with a cell c that says so. For the cell s : r ≡ r
    between arrows over ⋆, [T] is the pair of s ▹ El, and θ is a variable. With a variable c of the right type the value is

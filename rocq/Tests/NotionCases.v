@@ -6,7 +6,7 @@ Definition arrow := G [star; star; maps [v 0] (v 1)].
 Definition pr Γ (d : ty * (tm -> ty)) (d1 : ty * (tm -> ty)) := [Y Γ (fst d); Y (fst d :: Γ) (snd d1 (v 0))].
 Definition okg Γ P := [signature_ok P; context_ok (sg_ctx (entries P) ++ Γ)].
 Definition dsk := G [star; star; maps [v 0] (v 1); maps [v 0] (v 1); cell To 1 (maps [v 0] (v 1)) (v 2) (v 3)].
-Definition FF := let o := Cocart in let s := After in sg_ctx [el o s 8; carrier; el o s 8; carrier].  (* X' = 8, F' = 0..7, X = 17, F = 9..16 *)
+Definition FF := let o := Cocart in let s := After in sg_ctx [el o s; carrier; el o s; carrier].  (* X' = 8, F' = 0..7, X = 17, F = 9..16 *)
 Definition notions (_ : unit) : list test :=
   okg (G [star; maps [top] (v 0); maps [top] (v 0)]) (hom_sg (v 2) (v 1) (v 0)) ++ okg (G [star; star]) (functions_sg (v 1) (v 0)) ++ okg (G [star; star]) (sum_sg (v 1) (v 0))
   ++ okg (G [star; star; star; maps [v 0] (v 1); maps [v 0] (v 2)]) (pushout_sg (v 4) (v 3) (v 2) (v 1) (v 0)) ++ okg [] circle_sg ++ okg ob (streams_sg (v 0)) ++ okg [] (free_sg dsk)

@@ -1,0 +1,200 @@
+# Rocq formalization index
+
+The [completion criteria](../notes/conjectures/outbox/complete-rocq-formalization.md) give the full statements. The reference for §§1–10 is `spec/kernel-summary.md` at `7e881b5ad`, with the clarifications in Part A. The tables give entry points for reviewers. A location alone does not certify that the definition covers every instance. G.2 numbers refer to gaps in the completion criteria. The project records corrections to the circulated list in [S152](../notes/open-issues.md).
+
+## Definitions
+
+Paths are relative to `Kernel/` unless a directory is shown.
+
+| Def | File and declaration | Scope and outstanding work |
+| --- | --- | --- |
+| 1 | `Syntax.v` · `ty`, `tm`, `sg`, `entry` | Entry shapes determine part counts (G.2.13). See [morphism prefixes](#scope-and-partial-morphism-entries). |
+| 2 | `Syntax.v` · `sub`, `sub_ty`, `sub_ctx`, `sub_args`, `ids`, `compose_args` | Finite lists act by `at_`. An ambient suffix remains after a partial substitution. |
+| 3 | `Syntax.v` · `maps`, `cell` and `Rules.v` · `directed`, `side_holds` | Multimaps and gaps. |
+| 4 | `Rules.v` · `judgment`, `rule_tm`, `rule`, `derivable` | `j_sub` checks a context target and `j_args` handles a telescope. See `Facts/SubstitutionJudgment.v` · `substitution_telescope_iff` for the identity suffix. |
+| 5 | `Coherence.v` · `globular`, `planar`, `pasting` | `FreeStructure/PlanarPieces.v` · `input_word` orders inputs and vertices. Total cell open. |
+| 6 | `FreeStructure/DirectedComplex.v` · `directed_complex`, `tensor_complex` and `FreeStructure/Nu.v` · `nu`, `nu_compose` | `FreeStructure/GlobeComplex.v` · `lambda_complex` constructs λΘ from `globular`. `FreeStructure/PlanarPieces.v` · `connected_piece_cells` gives ν cells for a connected subtree. See [orders and atoms](#orders-and-atoms-of-the-free-structure). See [fillers in a connected piece](#fillers-in-a-connected-piece) for the chain comparison. The full interpretation of SC remains open. |
+| 7 | `Coherence.v` · `value_of` | `Facts/CoherenceDomain.v` · `values_supported` restricts generators to the surviving domain, including nested coherences. Interpretation in the free structure remains open. |
+| 8 | `Coherence.v` · `SC` | See [fillers in a connected piece](#fillers-in-a-connected-piece) for fixed endpoints. Full interpretation and decidability remain open. |
+| 9 | `Coherence.v` · `step`, `steps`, `ct` | Context contraction. |
+| 10 | `Coherence.v` · `coherent` and `Rules.v` · `rule_tm` | Coherence uses Def 8. |
+| 11 | `Rules.v` · `contracts_to` and `Places.v` · `natural` | Check the linked components of family cells at (mor), G.2.3. |
+| 12 | `Rules.v` · `rule_tm` (inv) and `Named.v` · `refl`, `arrow_of` | The (eqv) rule uses the displayed directed input type. |
+| 13 | `Syntax.v` · `sg` and `Places.v` · `first_or_last` | Translations of limit targets and tensor sources open. |
+| 14 | `Syntax.v` · `value`, `family` and `Rules.v` · `families_ok` | Cones, sources and forms of values need the comparisons in G.2.4–7. |
+| 15 | `Morphisms.v` · `source_map`, `comp_at` and `Structures.v` · `sg_ctx`, `mor_ctx`, `one_mor` | Structures and morphisms. |
+| 16 | `Rules.v` · `rule_tm`, `arr_part`, `res_part` | Formation and lifting. |
+| 17 | `Notions.v` · `grpd`, `trunc`, `pseudo` | Relative forms, signature entries, general mixes, gaps and labels open per G.2.8. |
+| 18 | `Limits.v` · `fib_ty` and `Notions.v` · `fib_map` | Fibration data and maps. |
+| 19 | `Core.v` · `core`, `Operations.v` · `full_entries`, `Img` and `Notions.v` · `free_groupoid_sg` | Fullness over ⋆ open. |
+| 20 | `Operations.v` · `kernel_symbol` and `Rules.v` · `symbol`, `definitions_ok` | Compare the binary product equation with the projections, G.2.10. |
+| 21 | `Named.v` · `idt`, `seqc`, `whisk`, `mv` and `Limits.v` · `pull` | Family pullback data, lift comparison and descent map open. |
+| 22 | `Notions.v` · `circle_sg`, `streams_sg`, `free_sg` | General shapes, limits, colimits and the full universe open. |
+| 23 | Open | Dual. |
+| 24 | Open | Mirror. |
+| 25 | Open | Free shapes. |
+
+## Theorems
+
+Run `make -j4 audit` from `rocq/`. An audited row gives a proof checked against a definition in `Statements.v` by `Audit.v`. The other rows track obligations for which the audit cannot yet certify completion.
+
+| Theorem | File and declaration or open obligation |
+| --- | --- |
+| 1 | Open · renaming and weakening |
+| 2 | Audited · `Facts/FiniteSubstitution.v` · `finite_substitution_laws` proves `Statements.Thm2` for well-scoped types, terms and substitutions. |
+| 3 | Open · substitution preserves judgments |
+| 4 | Open · `Facts/Presupposition.v` · `term_context`, `type_context`, `arguments_context`, `substitution_contexts` and `context_suffix` prove context formation. Formation of the result type and typing of displayed parts remain open. |
+| 5 | Audited · `Facts/UniqueTypes.v` · `unique_types` proves `Statements.Thm5` |
+| 6 | Open · `Facts/InverseFormation.v` · `inverse_rule_formation` proves the (eqv) case. `inverse_comparison_formation_iff` reduces (eqv°) to typing the associated arrow. |
+| 7 | Open · `Facts/ContractionChecks.v` · `contract_sound` proves that successful runs contract according to Def 9. `contracts_rest_nodup` and `contracts_rest_in_range` cover all declarative contractions. The [S152 correction](#theorem-7-and-the-domain-of-contraction) requires a well-formed source context throughout Theorem 7. Choice independence and typing of the resulting substitution remain open. |
+| 8 | Open · freeness |
+| 9 | Open · term values |
+| 10 | Open · named cases and refusals |
+| 11 | Open · decidability of SC. `FreeStructure/Nu.v` · `filler_top_iff` is a boundary criterion. |
+| 12 | Open · `Facts/RunSound.v` · `run_sound` proves that every successful run with a derivable cached context gives a derivation. Completeness and total decision procedures remain open. |
+| 13 | Open · unfolding |
+| 14 | Open · simultaneous coverage of 1–13 |
+| 15 | Open · duality |
+| 16 | Open · mirror |
+| C.1 | `Soundness/Shapes.v` · `Shape`, `ShapeMap`, `shape_maps_generated`, `shape_factorization_unique` give the diagram shapes, generation by elementary maps and the projection–face factorization. |
+| C.5, S1 | `Soundness/ShapeReedy.v` · `shape_projection_section` splits projections. `Soundness/ShapeEZ.v` · `nondegenerate_decomposition_unique` proves uniqueness for every presheaf. `choose_degeneracy_root_by_equality` computes a root given decidable equality at each shape. General strict sections remain open. |
+| S1–S13 | Open · all intermediate claims at every shape, Part C.5 |
+| S, S′, S″ | Open · soundness, consequences and adequacy. The model interface is also open. |
+| K, K′ | Open · canonicity and conservativity |
+| 17 | Open · calculus of ≡ |
+| 18 | Open · invertibility and pseudo cells |
+| 19 | Open · data are properties |
+| 20 | Open · contraction with later entries |
+| 21 | Open · uniqueness of universal structures |
+| 22 | Open · naturality and determination |
+| 23 | Open · shapes as inputs |
+| 24 | Open · cells into limits |
+| 25 | Open · fibrations |
+| 26 | Open · sources over a base |
+| 27 | Open · descent |
+| 28 | Open · core |
+| 29 | Open · full image |
+| 30 | Open · equivalences on cubes and cells |
+| 31 | Open · products of arbitrary finite arity |
+
+## Naturality checks and Theorem 12
+
+At `ee50f8cbd`, `run [] 4 [] (j_natural [] P C)` returned `fine` for `P = Sg First []` and `C = cell Eq 0 star (var 0) (var 0)`. The kernel rejects this standalone judgment. A witnessing family would have to supply the unbound variable as its total object. `Tests/Naturality.v` now proves that rejection and checks the corrected verdict.
+
+Both runners now use `Checker/Check.v` · `natural_premises`. For a comparison between families they look for witnesses, then check the corresponding `families_ok` judgments in the supplied context. The ordinary map case retains its separate rule without family premises. The rules for (con) and (con-β) also check the displayed type.
+
+`Facts/NaturalityPremises.v` · `natural_premises_from_sound` relates a returned list of premises to the kernel rule. `Facts/Equality.v` · `syntax_eqb_eq` proves that the kernel equality tests characterize syntactic identity. `Facts/PlacesSound.v` · `checks_at_sound` proves soundness of all ten mutually recursive signature checks at every fuel. In particular, this discharges the term and covariance hypotheses of the naturality lemma.
+
+When checking a fixed term, `fixed_step` compares the given term with the total object of the recovered value. The regression `fixed_pull_requires_the_total_of_the_detected_family` in `Tests/Naturality.v` holds the projection fixed and varies the total object.
+
+Theorem 12 remains open. The checker uses a fixed depth for signature checks. The syntax of a total object can omit lift data, and the finite search has no completeness proof. `Tests/Naturality.v` · `no_rank_for_all_rule_premises` exhibits a cycle in the unrestricted premise relation. A termination proof for a chosen search procedure must account for which witnesses it actually explores.
+
+## Contraction, pasting and coherence checks
+
+`Facts/PastingChecks.v` · `is_pasting_sound` proves that a successful tree search gives a planar tree whose names are a permutation of the supplied list. The checker now tests the type of each input edge and each globular successor. `Tests/Pasting.v` covers the two previously accepted malformed inputs and corresponding valid diagrams.
+
+`Facts/ContractionChecks.v` · `contract_sound` follows the kernel substitution at each step. The checker no longer tabulates the substitution after each contraction. This keeps the substitution identical to the one in `step_at`, at the cost of repeating substitutions on lookup. `Tests/ContractionDomain.v` includes a three-step contraction in dimensions 2, 1 and 1.
+
+`Facts/CoherenceChecks.v` · `free_tm_reflect` and `free_ty_reflect` characterize operation-free syntax. `Tests/CoherenceChecks.v` checks rejection of non-variable map inputs, a nested coherence over a non-pasting context and evaluation of an equality variable.
+
+For pasting contexts with distinct names, `Facts/TreeEnumeration.v` · `gens_of_complete` proves that enumeration reaches every piece. Its recursion bound comes from the order of the declarations in a planar tree. `Facts/TreeChecks.v` · `gens_of_sound` and `find_map_sound` show that the returned generators are pieces and a successful map search gives a unique solution.
+
+`Facts/MapCompleteness.v` · `trees_nodup` shows that a generator appears at most once in prefix enumeration, and `find_map_complete` proves that the checker returns the unique map when one exists.
+
+`Facts/PastingOrder.v` · `pasting_label_order` places a positive-dimensional declaration between its immediate faces. `Facts/BoundaryOrder.v` · `pasting_boundary_order` extends this order to generators, reversing the comparison after prefixes of odd degree. A negative face of a minimal generator in a nonempty positive-dimensional chain cannot be a positive face of another generator in the chain.
+
+The checker orders candidate generators so that each producer comes before any consumer of its output faces. At each step it tries every multiplicity supported by the remaining input faces. `Facts/PacketChecks.v` · `packet_replacement_size` shows that replacing these input faces with the corresponding output faces preserves the length of the residual list. The number of branches can still grow combinatorially. `Facts/CellSolver.v` · `cell_solutions_sound` and `cell_solutions_complete` justify the enumeration. For positive dimensions and pasting contexts with distinct names, `Facts/CellChecks.v` · `find_cell_sound` and `find_cell_complete` characterize successful unique-cell search up to permutation. `Tests/CoherenceChecks.v` · `one_arrow_candidate_requires_three_copies` exercises a case where the old cutoff of twice the candidate count was insufficient.
+
+`Facts/CoherenceSound.v` · `coherent_b_sound` and `Facts/SideChecks.v` · `side_b_sound` prove soundness of the coherence and side-condition checks. `Facts/RunSound.v` · `run_sound` applies to every fuel and judgment, provided the cached context has a derivation. The wrappers check the context themselves. `check_sound` shows that a successful type check gives the specified typing judgment, and `check__sound` gives a typing derivation for the inferred type on success.
+
+These theorems concern the Rocq functions and current kernel relations. They do not certify the separate OCaml runner, establish agreement with every clause of the sheet, or show that every derivable input is accepted.
+
+## Theorem 7 and the domain of contraction
+
+The project’s [S152 entry](../notes/open-issues.md) and [review finding R-1](../notes/reviews/rocq-formalization-review.md) require “Let Θ be a context” before the whole of Theorem 7. The raw step relation is unchanged. The following counterexample explains the correction.
+
+The first sentence of the circulated [Theorem 7](../notes/conjectures/outbox/complete-rocq-formalization.md#part-b-metatheory) fails if its contraction judgment is read as the current raw `Kernel/Coherence.v` relation `ct`. Part B ranges over raw expressions, and the next sentence of Theorem 7 separately requires context formation for typing the substitution. The following example distinguishes those two readings.
+
+Let `u = coh [] star []`. In declaration order take the raw list
+
+```text
+Y : ⋆,  X : ⋆,  f : X → Y,  c : f ≡_⋆ u,  d : c ≡_⋆ X
+```
+
+The checker uses indices 4, 3, 2, 1, 0 for these declarations, respectively. Both equality entries have dimension one. Both of the following choices obey the highest-dimension and later-variable conditions.
+
+| First choice | Removed in order | Remaining names | Pasting context |
+| --- | --- | --- | --- |
+| d | d and c | 2, 3, 4 | the arrow f from X to Y |
+| c | c and f, then d and X | 4 | the single object Y |
+
+In the first run c is the later of the two variables compared by d. In the second run the first step replaces c by a reflexivity term at u. The comparison in d then allows the removal of X. Even the numbers of surviving entries differ, so reordering cannot reconcile the results.
+
+In `Tests/ContractionChoices.v`, `scoped_raw_contraction_choices` verifies both runs and `raw_contraction_context_ill_typed` proves that the scoped list is ill typed under every opaque registry. In particular f is a map, and the declaration of c uses it as an object. The [paper proof audit](../notes/reviews/contraction-without-display-check-2026-12-23.md) starts from a well-formed context. The example leaves choice independence on that domain open.
+
+## Orders and atoms of the free structure
+
+For a globular pasting with distinct declaration names, `FreeStructure/GlobeOrder.v` · `lambda_strongly_loop_free` and `FreeStructure/GlobeAtoms.v` · `lambda_unital_basis` establish strong loop freeness and unitality of the basis of λΘ. `FreeStructure/BasisAtoms.v` · `basis_atom_unique` proves uniqueness of the atom table up to row equality under decidable basis equality.
+
+`FreeStructure/ComplexOrder.v` · `tensor_product_boundary_terms_ordered` and `FreeStructure/TensorAtoms.v` · `tensor_product_unital_basis` extend the constructions to finite ordered tensor products. For any gap of a planar tree with distinct declaration names, `FreeStructure/PlanarComplexOrder.v` · `piece_complex_strongly_loop_free` and `piece_complex_unital_basis` apply them to the tensor of the vertices in that gap.
+
+The comparison with the kernel must track the fixed zero-dimensional labels at the other vertices through the differential. In particular, an empty top chain alone does not determine the lower rows of an identity in ν.
+
+## Tensor composition and the orientation test in Def 6
+
+`FreeStructure/TensorComposition.v` · `nu_tensor_respects`, `nu_tensor_left_unit`, `nu_tensor_right_unit` and `nu_tensor_associative` give the tensor on ν cells, its compatibility with table equality and its unit and associativity laws after transporting the basis coordinates. The face laws `nu_tensor_face_left_zero` and `nu_tensor_face_right_zero` apply when one factor is zero-dimensional.
+
+For two typed single-arrow globes with distinct names in each, `FreeStructure/GlobeInterchanger.v` · `last_gap_globe_interchanger` and `first_gap_globe_interchanger` give a unique ν filler up to table equality in the specified direction and no filler in reverse. The last gap orders the two factors from input to output, so the path using the second arrow first is the source. The first gap reverses the order. `two_arrow_gap_factors` verifies the two orders in the planar input word.
+`FreeStructure/TensorInterchanger.v` · `tensor_interchanger_is_tensor` identifies the filler with the tensor of the arrow cells. `FreeStructure/PieceInterchanger.v` transports the result to the actual `piece_cells` of the two-vertex unary tree, including the trailing point factor. `two_arrow_piece_components_are_unit` identifies the component type. `two_arrow_piece_interchanger_source_face` and `two_arrow_piece_interchanger_target_face` give the composite paths. `two_arrow_piece_interchanger_unique` and `two_arrow_piece_interchanger_no_reverse` establish uniqueness and exclude the opposite direction for both gap choices. The comparison with the kernel’s side condition remains open.
+
+## From kernel generators to connected subtrees
+
+`FreeStructure/PlanarPieces.v` · `connected_subtree_nodup` shows that cutting a tree with distinct declaration names preserves distinctness. The results `connected_piece_complex_unital_basis` and `connected_piece_complex_strongly_loop_free` in `FreeStructure/PlanarComplexOrder.v` therefore require distinct names only in the ambient domain.
+
+For a planar tree covering that domain, `Facts/KernelPieces.v` · `kernel_piece_iff_connected_labels` characterizes a kernel generator by a connected subtree with one declaration chosen from each retained vertex’s globe. `connected_subtree_inputs_unique` shows that the output and ordered input list determine the subtree. `piece_on_connected_subtree` gives the resulting equivalence for a specified subtree. This identifies the support of the generator. The gap condition also depends on the input order within the cut.
+
+`Facts/GeneratorWord.v` · `stands_assignment_gap` identifies the kernel gap condition on a labelled planar tree with requiring degree zero away from that gap. For a tree with distinct declaration names, `generator_gap_decomposition` and `generator_gap_reconstruction` pass between the kernel generator and a fixed component together with a basis element of the active tensor, preserving degree. `Facts/PieceGapLabels.v` · `realized_bases_determined` shows that a given vertex assignment determines both tuples uniquely.
+`Facts/GeneratorGapUniqueness.v` · `piece_basis_realization` and `generator_basis_realization` prove existence and uniqueness in both directions. `connected_piece_generator_realization` states the correspondence for a connected subtree of a planar ambient context. These are relational statements about coordinates. Forming actual cells also requires a gap within the input arity.
+
+`Facts/BoundaryRelabel.v` · `kernel_boundary_word` expresses the signed boundary of a labelled tree as changes of individual labels in input-word order, up to permutation with multiplicity. `Facts/BoundaryCoordinates.v` · `tensor_boundary_coordinate` computes the tensor differential on lists of basis names. `Facts/PieceBoundary.v` · `piece_boundary_occurrences` matches the two lists after restriction to the chosen gap. Every face keeps the same component, and the correspondence preserves its sign and multiplicity.
+
+## Fillers in a connected piece
+
+Fix a connected subtree of a planar pasting with distinct declaration names and a valid gap on the subtree. Take two ν cells in one component and kernel chains representing their top rows. `Facts/PieceFillers.v` · `connected_piece_filler_iff` shows that a chain represents the top row of a filler exactly when the endpoints agree below their top dimension and the chain satisfies `is_cell`. The theorem `connected_piece_unique_filler_iff` gives the corresponding equivalence for uniqueness, with equality of piece cells on one side and permutation of chains on the other.
+
+The endpoint data matter even when a top chain is empty. For example, the identities on distinct parallel maps have empty top chains but different zero-dimensional rows. This comparison does not yet assign full ν values to operation-free terms or prove from typing that the required component and lower rows agree.
+
+`Facts/OperationFreeTyping.v` · `operation_free_object_variable` proves that a well-typed operation-free term of type ⋆ is a variable. `operation_free_base_variables` identifies the source and target object variables in the underlying multimap of a well-formed operation-free type. `operation_free_typed_term_base_variables` also recovers variable names from a typing derivation when both the term and its displayed type are operation-free. These results are independent of the checker’s extraction of names.
+
+## Scope and partial morphism entries
+
+[Review finding R-3](../notes/reviews/rocq-formalization-review.md) asks whether derivability supplies the scope premises of Theorem 2. With the former syntax the answer for terms was negative. In `Tests/CutScopeProbe.v` at `f1849fa4b`, `derivable_cut_term_unscoped` proves that the kernel derives a type for a term that is out of scope and changes under the finite identity substitution on its ambient context.
+
+The historical example uses a carrier, eight fibration parts, a map f from the total object to itself, and an equality from f to f. This gives 11 ambient declarations. The last entry of a morphism prefix displays only the first part of a higher cell between families. Each boundary stores a pair. The displayed type uses the first projection f of each pair. Substitution also acts on the second projections, which both contain the unbound variable 11. Replacing the unobserved variables by variable 0 gives the well-scoped derivable control `scoped_cut_control`.
+
+The current syntax represents the first part of an entry by `over_value_first`, `over_cell_first` or `star_cell_first`. Only the latest declaration of a morphism prefix may have this form. Full entries retain their inverse checks. The new `Tests/CutScopeProbe.v` proves that the first part discards the unused proof faces, that the resulting example is scoped and unchanged by finite identity, and that the checker refuses the same example with an out-of-scope total-object face.
+
+`Facts/SignaturePrefixes.v` · `first_part_type` and `first_part_sources` preserve the first displayed type and its sources. For entries with at most two morphism components and a valid component index, `cut_context`, `cut_signature` and `cut_signature_premises` describe the context suffix and preserve signature admissibility and derivability of the signature premises. `cut_scoped` preserves raw scope. `Facts/ScopeTraversal.v` proves scope laws for renaming, weakening and substitution under binders. The general implication from typing to scope remains open.
+
+An independent issue concerns structural side judgments. `Tests/NaturalityScope.v` · `standalone_natural_type_unscoped` shows that the isolated naturality judgment accepts the target variable 0 in the empty context for an ordinary map with no inputs. The enclosing term rule also checks type formation. A scope theorem for typing judgments must distinguish these premises.
+
+## Recorded sources and substitution
+
+At `6d828177d`, `Tests/LiftSubstitution.v` · `lift_substitution_counterexample` derives a lift and a substitution and proves that the substituted term cannot have the substituted type. The source was an ambient variable with record `Some 0`. Its map was omitted. Substitution of the terminal object introduced a naturality term, changing the computed lift type.
+
+For ordinary sources and non-structure family totals, `Kernel/Morphisms.v` · `object_source_map` now uses the component when one exists and naturality over the recorded prefix otherwise. A record of `None` still omits the source map. This follows the [recorded-source convention](../notes/rules-typed-at-every-signature.md).
+
+`Facts/SourceMap.v` · `source_comp_index_substituted_signature` proves stability of component selection under simultaneous substitution in the signature and the source. `Tests/LiftSubstitution.v` · `lift_substitution_regression` derives the expected substituted judgment and proves formation of both the original and substituted result types in the example.
+`Facts/SourceSubstitution.v` · `recorded_object_source_map_substitution` proves commutation for an ordinary source recorded over a prefix, given a valid record and structure and morphism argument lists of the required lengths. `recorded_value_source_map_substitution` extends this to family totals for non-structure values with complete fibration data.
+
+`Facts/StructureSourceSubstitution.v` · `structure_source_map_substitution_with_self` treats a structure weakened from its recorded prefix. It requires the core condition, the two structure lengths and commutation of the first self-pull component at the instantiated triple. `Tests/LiftSubstitution.v` · `self_pull_first_substitution_at_top` checks one nonidentity substitution. The general self-pull law and Theorem 3 remain open.
+
+## From rule premises to scope
+
+`Facts/ScopePremises.v` · `full_premise_scope` includes the result type of each term premise. This matters for a family whose base appears in the type of its projection. `Facts/SignatureScope.v` · `any_signature_scoped` and `first_or_last_scoped` recover scope of the entire signature from its structural conditions and scope of the `sg_ok` premises.
+
+`Facts/RuleWidths.v` gives telescope and argument lengths. `Facts/NamedScope.v` treats hom types and generated coherences. `Facts/RuleScope.v` · `rule_inputs_scope` uses derivability and full scope of the premises to recover scope of the inputs of a rule. Its derivation induction yields context, type, term, argument and substitution scope **conditional on** `term_result_scope Σ`. This hypothesis requires the computed result type of each term rule to be scoped given the scoped inputs and scoped, derivable premises.
+
+`Facts/RuleResultScope.v` covers variables, coherences, generators, inverses, contractions with explicit arguments and operations. The contraction β case requires scope of the contraction point. `Facts/ContractionPointScope.v` establishes this for equality, lift, arrow and residual telescopes. `Facts/ResidualResultScope.v` proves scope of the residual result. `Facts/WhiskScope.v` proves scope for insertion at one input. `Facts/ArrowResultScope.v` covers the cell and the two endpoint results. The comparison result still requires scope of the generated comparison term. Scope for the morphism point and lift result remains open. These results make no scope assertion for isolated side or naturality judgments.
+
+The operation case assumes scoped built-in and registry result types. `Facts/SymbolScope.v` · `kernel_symbols_scoped` proves scope of all eight built-in result types at their respective arity lengths. This does not establish formation of the arities. `definitions_ok_scoped_registry` proves scope of the results in a checked registry by induction, assuming the term-result scope property for registries whose results are scoped. The induction uses that property only for the preceding registry.

@@ -18,11 +18,11 @@ Proof. unfold three. rewrite subst_glue. reflexivity. Qed.
 Lemma subst_mH f W Z : sub_hom f (mH W Z) = mH (sub f W) (sub f Z).
 Proof. reflexivity. Qed.
 
-Local Lemma subst_thenm f X Y Z p q :
+Lemma subst_thenm f X Y Z p q :
   sub f (thenm X Y Z p q) = thenm (sub f X) (sub f Y) (sub f Z) (sub f p) (sub f q).
 Proof. reflexivity. Qed.
 
-Local Lemma subst_identity f X : sub f (id_ob X) = id_ob (sub f X).
+Lemma subst_identity f X : sub f (id_ob X) = id_ob (sub f X).
 Proof. reflexivity. Qed.
 
 Lemma sub_nth_inside f xs i :

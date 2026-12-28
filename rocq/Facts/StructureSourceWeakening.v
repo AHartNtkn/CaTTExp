@@ -112,18 +112,37 @@ Proof.
   injection projected as lifted. exact (ambient_weakening_target _ _ _ lifted).
 Qed.
 
-Local Lemma core_weakening a Z : wk a (core Z) = core (wk a Z).
+Local Lemma core_substitution f Z : sub f (core Z) = core (sub f Z).
 Proof.
-  assert (as_sub : forall t, wk a t = sub (fun i => var (a+i)) t).
-  { intro t. pose proof (ren_ty_as_sub (Nat.add a) (maps [] t)) as same. now injection same. }
-  rewrite !as_sub.
   unfold core, core_sg, sig, sig_with.
   match goal with
   | |- sub _ (gen (sub_sg _ ?P) 0) = _ => set (template := P)
   end.
-  change ((sub (fun i => var (a+i)) ((gen template 0)[! [Z]])) =
-    (gen template 0)[! sub_args (fun i => var (a+i)) [Z]]).
+  change (sub f ((gen template 0)[! [Z]]) =
+    (gen template 0)[! sub_args f [Z]]).
   apply subst_scoped_macro, check_tm_scope_sound. vm_compute. reflexivity.
+Qed.
+
+Local Lemma core_renaming f Z : ren f (core Z) = core (ren f Z).
+Proof.
+  assert (as_sub : forall t, ren f t = sub (fun i => var (f i)) t).
+  { intro t. pose proof (ren_ty_as_sub f (maps [] t)) as same. now injection same. }
+  rewrite !as_sub. apply core_substitution.
+Qed.
+
+Local Lemma core_weakening a Z : wk a (core Z) = core (wk a Z).
+Proof. apply core_renaming. Qed.
+
+Lemma over_core_renaming f Z P :
+  over_core Z (entries P) ->
+  over_core (ren f Z) (entries (tr_sg (nat -> nat) (fun f i => var (f i)) up_ren f P)).
+Proof.
+  rewrite !over_core_projection, rename_signature_projection.
+  intros projected. rewrite projected. cbn [option_map].
+  f_equal. rewrite <- core_renaming.
+  unfold wk. transitivity (ren (fun i => 1 + f i) (core Z)).
+  - apply ren_ren, shift_lookup.
+  - symmetry. now apply ren_ren.
 Qed.
 
 Local Lemma lifted_target_injective a B C :

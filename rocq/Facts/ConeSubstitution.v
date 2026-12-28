@@ -8,7 +8,7 @@ Definition sub_hom (f : nat -> tm) (H : hom) : hom :=
   Hom (option_map (fun '(Xs, Z) => (sub_args f Xs, sub f Z)) (base_of H))
     (gap_of H) (map (fun '(k, x, y) => (k, sub f x, sub f y)) (faces H)).
 
-Local Lemma view_substitution f A :
+Lemma view_substitution f A :
   view (sub_ty f A) = sub_hom f (view A).
 Proof.
   induction A as [|Xs Z|k g A IH x y]; try reflexivity.
@@ -81,7 +81,7 @@ Proof.
   destruct base as [[Xs Z]|]; [exact (fold_sub (maps Xs Z))|exact (fold_sub star)].
 Qed.
 
-Local Lemma last_gap_substitution f H :
+Lemma last_gap_substitution f H :
   last_gap (sub_hom f H) = sub_hom f (last_gap H).
 Proof.
   destruct H as [[(Xs,Z)|] g [|[[k x] y] fs]]; try reflexivity.
@@ -115,7 +115,7 @@ Proof. reflexivity. Qed.
 Local Lemma ren_as_sub f t : ren f t = sub (fun i => var (f i)) t.
 Proof. pose proof (ren_ty_as_sub f (maps [] t)) as same. now injection same. Qed.
 
-Local Lemma subst_wk_ty f n A :
+Lemma subst_wk_ty f n A :
   sub_ty (up_sub n f) (wk_ty n A) = wk_ty n (sub_ty f A).
 Proof.
   unfold wk_ty. rewrite !ren_ty_as_sub.
@@ -219,7 +219,7 @@ Proof.
   now injection same.
 Qed.
 
-Local Lemma map_last_nonempty {A B : Type} (f : A -> B) xs a b :
+Lemma map_last_nonempty {A B : Type} (f : A -> B) xs a b :
   xs <> [] -> last (map f xs) b = f (last xs a).
 Proof.
   induction xs as [|x [|y xs] IH]; intros nonempty; [contradiction|reflexivity|].
@@ -297,7 +297,7 @@ Proof.
   rewrite hom in size_f. cbn [faces] in size_f. now rewrite size_f.
 Qed.
 
-Local Lemma carrier_signature_width last_fields measure :
+Lemma carrier_signature_width last_fields measure :
   total measure (last_fields ++ [carrier]) = total measure last_fields + measure carrier.
 Proof.
   induction last_fields as [|e later IH]; [cbn [app total]; lia|].
@@ -322,7 +322,7 @@ Proof.
   now rewrite index.
 Qed.
 
-Local Lemma subst_vs_local f K start n :
+Lemma subst_vs_local f K start n :
   start + n <= K -> sub_args (up_sub K f) (vs start n) = vs start n.
 Proof.
   unfold sub_args, vs. rewrite map_map. intros range. apply map_ext_in.

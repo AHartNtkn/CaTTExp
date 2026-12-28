@@ -145,6 +145,14 @@ Proof.
   exact (entry_scope e n m f).
 Qed.
 
+Lemma rename_value_scope w n m f :
+  (forall i, i < n -> f i < m) -> scoped_value n w ->
+  scoped_value m (tr_value (nat -> nat) (fun f i => var (f i)) up_ren f w).
+Proof.
+  destruct (renaming_scope false) as (_ & _ & _ & _ & _ & value_scope & _).
+  exact (value_scope w n m f).
+Qed.
+
 Lemma wk_ty_scope_iff A n d : scoped_ty (d + n) (wk_ty d A) <-> scoped_ty n A.
 Proof.
   split.

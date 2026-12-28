@@ -1,11 +1,19 @@
-(* All typing judgments are scoped once the two local morphism obligations hold. *)
+(* Scope of derivable context, type, term, argument-list, and substitution judgments. *)
 From CaTTExp.Kernel Require Import Rules Scope.
 From CaTTExp.Facts Require Import ArrowResultScope ContractionPointScope MorphismScope
-  ResidualResultScope RuleResultScope RuleScope SymbolScope.
+  MorphismComponentScope PartSourceScope ResidualResultScope RuleResultScope RuleScope
+  SelfPullSubstitution SymbolScope.
 Import ListNotations.
 
-Section Typing.
-Context (identity : identity_component_scope) (component : morphism_component_scope).
+Local Lemma checked_identity_components : identity_component_scope.
+Proof. exact (identity_component_scope_from_sources ordinary_component_sources_scoped self_pull_scope). Qed.
+
+Local Lemma checked_morphism_components : morphism_component_scope.
+Proof.
+  apply morphism_component_scope_from_sources; [exact ordinary_component_sources_scoped|].
+  intros n E X p E_scope X_scope p_scope.
+  exact (Logic.proj1 (self_pull_scope n E X p E_scope X_scope p_scope)).
+Qed.
 
 Theorem scoped_registry_term_results Σ : scoped_opaque_registry Σ -> term_result_scope Σ.
 Proof.
@@ -19,12 +27,12 @@ Proof.
     destruct E as [lf g A u|P s|P s|Xs Ys A bs p' q r|lf A B Ws t].
     + intros K row _ _. exact (equality_point_scope Γ lf g A u K row).
     + intros K row _ _. exact (lift_point_scope Γ P s K row).
-    + exact (morphism_point_scope identity Σ Γ P s).
+    + exact (morphism_point_scope checked_identity_components Σ Γ P s).
     + intros K row _ _. exact (arrow_point_scope Γ Xs Ys A bs p' q r K row).
     + intros K row _ _. exact (residual_point_scope Γ lf A B Ws t K row).
   - apply inverse_result_scope.
   - apply generator_result_scope.
-  - apply (lift_result_scope identity component).
+  - apply (lift_result_scope checked_identity_components checked_morphism_components).
   - apply arrow_result_scope.
   - apply residual_result_scope.
 Qed.
@@ -60,4 +68,3 @@ Theorem checked_substitution_scope Γ s Δ :
   scoped_args (length Γ) s /\ length s = length Δ.
 Proof. exact (derivable_substitution_scope Σ (checked_registry_term_results Σ defined) Γ s Δ). Qed.
 End CheckedRegistry.
-End Typing.

@@ -18,7 +18,7 @@ Proof.
   cbn [fold_left]. now rewrite IH.
 Qed.
 
-Local Lemma view_ty_of_base H :
+Lemma view_ty_of_base H :
   base_of (view (ty_of H)) = base_of H.
 Proof.
   unfold ty_of. rewrite view_fold_base. now destruct (base_of H) as [[Xs Z]|].

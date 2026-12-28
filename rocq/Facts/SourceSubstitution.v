@@ -5,7 +5,7 @@ From CaTTExp.Facts Require Import NamedScope SourceMap Substitution FiniteSubsti
 From CaTTExp.Kernel Require Import Scope.
 Import ListNotations.
 
-Local Lemma wk_as_sub a t : wk a t = sub (fun i => var (a + i)) t.
+Lemma wk_as_sub a t : wk a t = sub (fun i => var (a + i)) t.
 Proof.
   pose proof (ren_ty_as_sub (Nat.add a) (maps [] t)) as same.
   now injection same.

@@ -1,13 +1,36 @@
 (* Scope of the displayed arrow result types and their computed terms. *)
 From CaTTExp.Kernel Require Import Rules Scope.
-From CaTTExp.Facts Require Import ArrowMoveScope ArrowTensorScope CompositeScope NamedScope RuleResultScope WhiskScope.
+From CaTTExp.Facts Require Import ArrowMoveScope ArrowTensorScope CompositeScope NamedScope RuleResultScope ScopePremises WhiskScope.
 Import ListNotations.
+
+Local Lemma arrow_row_scope_inputs Σ Γ Xs Ys Z bs p q r i ps A :
+  rule_tm Σ Γ (arr Xs Ys Z bs p q r i) = Some (ps,A) ->
+  let H := arr_hom Xs Ys Z bs in let n := length Xs in
+  let a := arr Xs Ys Z bs p q r in
+  ps = [j_ty Γ (ty_of H); j_tm Γ p (ty_of (arr_end n H false));
+        j_tm Γ q (ty_of (arr_end n H true)); j_tm Γ r (ty_of (tens (the_I n) H p q))] /\
+  A = arr_part Xs Ys Z bs p q r i (a 0) (a 1) (a 2).
+Proof.
+  cbn [rule_tm]. destruct (i <? 4); [|discriminate].
+  intros row. split.
+  - exact (f_equal (fun slot => match slot with Some (premises,_) => premises | None => [] end) (eq_sym row)).
+  - exact (f_equal (fun slot => match slot with Some (_,result) => result | None => star end) (eq_sym row)).
+Qed.
+
+Local Lemma arrow_display_scope Σ Γ Xs Ys Z bs p q r i ps A :
+  rule_tm Σ Γ (arr Xs Ys Z bs p q r i) = Some (ps,A) ->
+  Forall full_premise_scope ps ->
+  scoped_hom (length Γ) (arr_hom Xs Ys Z bs).
+Proof.
+  intros row scopes. destruct (arrow_row_scope_inputs _ _ _ _ _ _ _ _ _ _ _ _ row) as [-> _].
+  apply ty_of_scope. exact (Logic.proj2 (Logic.proj1 (Forall_inv scopes))).
+Qed.
 
 Lemma arrow_cell_result_scope Σ Γ Xs Ys Z bs p q r :
   term_row_result_scope Σ Γ (arr Xs Ys Z bs p q r 0).
 Proof.
   unfold term_row_result_scope. intros A ps row _ scoped _.
-  cbn [rule_tm Nat.ltb Nat.leb arr_part] in row. injection row as <- <-.
+  destruct (arrow_row_scope_inputs _ _ _ _ _ _ _ _ _ _ _ _ row) as [-> ->].
   exact (Logic.proj2 (Logic.proj1 (Forall_inv scoped))).
 Qed.
 
@@ -18,8 +41,9 @@ Lemma arrow_end_result_scope Σ Γ Xs Ys Z bs p q r b :
   term_row_result_scope Σ Γ (arr Xs Ys Z bs p q r (if b then 2 else 1)).
 Proof.
   cbn zeta. intros endpoint. unfold term_row_result_scope.
-  destruct b; intros A ps row _ scoped _; cbn [rule_tm Nat.ltb Nat.leb arr_part] in row;
-    injection row as <- <-.
+  intros A ps row _ scoped _.
+  destruct (arrow_row_scope_inputs _ _ _ _ _ _ _ _ _ _ _ _ row) as [-> ->].
+  destruct b; cbn [arr_part].
   - apply eqT_scope; [|exact endpoint|].
     all: destruct (Forall_inv (Forall_inv_tail (Forall_inv_tail scoped))) as [q_scope type_scope]; assumption.
   - apply eqT_scope; [|exact endpoint|].
@@ -31,9 +55,7 @@ Theorem arrow_endpoint_result_scope Σ Γ Xs Ys Z bs p q r (b : bool) :
 Proof.
   intros A ps row derived scoped display.
   assert (shape : scoped_hom (length Γ) (arr_hom Xs Ys Z bs)).
-  { apply ty_of_scope. destruct b; cbn [rule_tm Nat.ltb Nat.leb] in row;
-      injection row as <- _;
-      exact (Logic.proj2 (Logic.proj1 (Forall_inv scoped))). }
+  { exact (arrow_display_scope _ _ _ _ _ _ _ _ _ _ _ _ row scoped). }
   assert (endpoint : scoped_tm (length Γ)
     (term (at_end (the_I (length Xs)) b (Cel (arr_hom Xs Ys Z bs) (arr Xs Ys Z bs p q r 0))))).
   { apply (arrow_endpoint_scope (length Γ) Xs Ys Z); [reflexivity|exact shape|exact display]. }
@@ -50,7 +72,7 @@ Lemma arrow_comparison_result_scope Σ Γ Xs Ys Z bs p q r :
   term_row_result_scope Σ Γ (a 3).
 Proof.
   cbn zeta. intros move. unfold term_row_result_scope. intros A ps row _ scoped _.
-  cbn [rule_tm Nat.ltb Nat.leb arr_part] in row. injection row as <- <-.
+  destruct (arrow_row_scope_inputs _ _ _ _ _ _ _ _ _ _ _ _ row) as [-> ->].
   destruct (Forall_inv (Forall_inv_tail (Forall_inv_tail (Forall_inv_tail scoped)))) as [r_scope type_scope].
   cbn [eq_ scoped_ty]. exact (conj type_scope (conj move r_scope)).
 Qed.
@@ -64,8 +86,7 @@ Proof.
   set (a := arr Xs Ys Z bs p q r).
   set (c := Cel H (a 0)).
   assert (H_scope : scoped_hom (length Γ) H).
-  { apply ty_of_scope. unfold H. cbn [rule_tm Nat.ltb Nat.leb] in row.
-    injection row as <- _. exact (Logic.proj2 (Logic.proj1 (Forall_inv scoped))). }
+  { exact (arrow_display_scope _ _ _ _ _ _ _ _ _ _ _ _ row scoped). }
   assert (located : valid_slot I H).
   { unfold valid_slot, I, H, arr_hom, the_I. cbn [base_of I_at].
     split; [discriminate|]. cbn [inputs base_of]. unfold n. rewrite length_app. cbn [length]. lia. }

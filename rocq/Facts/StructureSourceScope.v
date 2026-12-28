@@ -204,3 +204,48 @@ Proof.
   { exact (thenm_scope n W Y0 (val_total wτ) along Y1 W_scope Y0_scope τ_total along_scope Y1_scope). }
   exact (scoped_source_pair n result W f mapped W_scope f_scope).
 Qed.
+
+(* Scope is needed only for a source that contributes a map. Its record must
+   certify which initial part is used to build that map. *)
+Definition scoped_recorded_source n es source :=
+  let depth := total entry_size es + n in
+  match source with
+  | of_ty t (Some r) => scoped_tm depth t /\ recorded es t (Some r)
+  | of_value w (Some r) =>
+    scoped_value depth w /\ recorded es (val_total w) (Some r) /\
+    match w with
+    | structure Z P => over_core Z (entries P)
+    | _ => Forall (fun F => length (data F) = fib_size) (value_families w)
+    end
+  | _ => True
+  end.
+
+Lemma recorded_source_map_scope
+    (self : tm -> tm -> tm -> tm * tm)
+    (self_scope : forall n E Y q, scoped_tm n E -> scoped_tm n Y -> scoped_tm n q ->
+      scoped_tm n (fst (self E Y q)))
+    n d es σ τ h ones source result :
+  scoped_sg n (Sg d es) ->
+  length σ = total entry_size es -> scoped_args n σ ->
+  length τ = total entry_size es -> scoped_args n τ ->
+  length h = total mor_size es -> scoped_args n h -> scoped_args n ones ->
+  scoped_recorded_source n es source ->
+  source_map self d es σ τ h ones source = Some result ->
+  scoped_args n (fst result) /\ scoped_tm n (snd result).
+Proof.
+  intros signature σ_width σ_scope τ_width τ_scope h_width h_scope ones_scope source_scope mapped.
+  destruct source as [t [r|]|w [r|]]; try discriminate.
+  - destruct source_scope as [scope record].
+    exact (recorded_object_source_scope n self d es σ τ h ones t r result
+      signature σ_width σ_scope τ_scope h_width h_scope scope record mapped).
+  - destruct source_scope as [scope [record extras]].
+    destruct w as [S t X F|X F|Z P].
+    + refine (recorded_nonstructure_source_scope n self d es σ τ h ones _ r result _
+        signature σ_width σ_scope τ_scope h_width h_scope scope extras record mapped).
+      discriminate.
+    + refine (recorded_nonstructure_source_scope n self d es σ τ h ones _ r result _
+        signature σ_width σ_scope τ_scope h_width h_scope scope extras record mapped).
+      discriminate.
+    + exact (recorded_structure_source_scope self self_scope n d es σ τ h ones Z P r result
+        signature σ_width σ_scope τ_width τ_scope h_scope ones_scope scope extras record mapped).
+Qed.

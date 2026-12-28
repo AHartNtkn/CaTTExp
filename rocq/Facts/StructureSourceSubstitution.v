@@ -134,7 +134,7 @@ Local Lemma subst_cong_star f X Y q :
   sub f (cong_T star X Y q) = cong_T star (sub f X) (sub f Y) (sub f q).
 Proof. reflexivity. Qed.
 
-Local Lemma subst_args_app f xs ys : sub_args f (xs ++ ys) = sub_args f xs ++ sub_args f ys.
+Lemma subst_args_app f xs ys : sub_args f (xs ++ ys) = sub_args f xs ++ sub_args f ys.
 Proof. unfold sub_args. apply map_app. Qed.
 
 Local Lemma subst_vs k f : sub_args (up_sub k f) (vs 0 k) = vs 0 k.
@@ -197,12 +197,12 @@ Proof.
   now apply sub_ty_comp.
 Qed.
 
-Local Lemma subst_mor_con f P σ C p e :
+Lemma subst_mor_con f P σ C p e :
   sub f (con (eMor P σ) C p e) =
   con (eMor (sub_sg f P) (sub_args f σ)) (sub_ty (up_sub (sg_size P + sg_mor P) f) C) (sub f p) (sub_args f e).
 Proof. reflexivity. Qed.
 
-Local Lemma subst_mor_conb f P σ C p :
+Lemma subst_mor_conb f P σ C p :
   sub f (conb (eMor P σ) C p) =
   conb (eMor (sub_sg f P) (sub_args f σ)) (sub_ty (up_sub (sg_size P + sg_mor P) f) C) (sub f p).
 Proof. reflexivity. Qed.

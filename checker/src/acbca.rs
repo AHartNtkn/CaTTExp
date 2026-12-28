@@ -1227,6 +1227,31 @@ impl Checker {
                         let (xi, yi, th) = self.ac_arrow_ends(b, g)?;
                         let sgm = self.ac_sigma(th, m[xi - 1], m[yi - 1], c[g - 1], c2[g - 1], m[g - 1])?;
                         let (a1, a2) = (sgm.aks[1].clone(), sgm.aks[2].clone());
+                        if std::env::var("KBCA_L14").is_ok() {
+                            let r = (|| -> R<()> {
+                                let k14 = self.abc_kcomp_n(&lv[0..4])?;
+                                let (_, ml, _) = self.eq_ends(k14)?;
+                                let Tm::Coh(_, ma) = self.st.tmd(ml).clone() else { return Err("L14: lhs".into()) };
+                                let s0 = ma[ma.len() - 1];
+                                let (c0, c1, ci) = (a1[4], a1[5], a1[6]);
+                                let e0 = self.esym1(c0)?; let e1 = self.esym1(c1)?;
+                                let gr = self.mv(s0, e0, e1)?;
+                                let rp = sgm.rparts.clone();
+                                let bi = self.interval()?;
+                                let kk = self.st.tm(Tm::Sg(SgK::Car(0), bi, vec![]));
+                                let upz: Vec<TmId> = (1..=3).map(|x| self.st.tm(Tm::Sg(SgK::Up(x), bi, vec![]))).collect();
+                                let ex14: Vec<(&str, TmId)> = vec![("K", kk), ("z0", upz[0]), ("z1", upz[1]), ("zi", upz[2]), ("!tcx", a1[0]), ("!tcx2", a1[1]), ("!mxt", a1[2]), ("!pp", rp[4]), ("!qq", rp[5]), ("!rr", rp[7]), ("!rl", rp[0])];
+                                let gp = self.rt_gen_auto(ml, gr, &ex14).map_err(|e| format!("[G′] {}", e.chars().take(1500).collect::<String>()))?;
+                                eprintln!("KT: L14's G′ ok");
+                                let mi = self.abc_mvinv(ci)?;
+                                let rhs = self.mf_etr(gp, mi)?;
+                                let mut ex2 = ex14.clone(); ex2.push(("!Gp", gp));
+                                let l14 = self.rt_gen_auto(k14, rhs, &ex2).map_err(|e| format!("[L14] {}", e.chars().take(1500).collect::<String>()))?;
+                                let t = self.infer(l14)?; eprintln!("KT: L14 ok ({})", self.pp_ty(t).len());
+                                Ok(())
+                            })();
+                            if let Err(e) = r { eprintln!("KT: L14 failed: {}", e); }
+                        }
                         match self.rt_fkx(&a1, &a2, lv[4]) {
                             Ok((_, _, f)) => { let t = self.infer(f)?; eprintln!("KT: F_kx ok ({})", self.pp_ty(t).len()); }
                             Err(e) => eprintln!("KT: F_kx failed: {}", e.chars().take(2500).collect::<String>()),

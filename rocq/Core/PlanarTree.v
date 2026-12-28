@@ -35,7 +35,7 @@
    α : f ⇒ f′ gives no f ; h ⇒ f′ ; h here): a tree context has a variable
    for each edge, as for the operation case, so these are refused
    (incomplete, not unsound). *)
-From Stdlib Require Import Arith.PeanoNat Bool.Bool Lists.List.
+From Stdlib Require Import Arith.PeanoNat Bool.Bool Lists.List Lia.
 From CaTTExp Require PasteOrder.
 From CaTTExp Require Import Core.Syntax Core.Typing Core.Cells Core.Side Core.Contract Core.Multimap Core.PlanarRule.
 From CaTTExp Require Core.ContractStrict.
@@ -165,6 +165,55 @@ Fixpoint value (fuel : nat) (G : Ctx K) (t : Tm K) {struct fuel} : option tr := 
       | _ => None end
   | _ => None end end.
 
+(* The depth of a term, the fuel that [value] needs: each step of [value] goes into the
+   arguments of a former, and a variable takes one step. [vvalue] reads a term with that
+   fuel, so no term is refused for its depth (before 2026-12-27 the fuel was 50, and a
+   composite of 50 or more planar substitutions had no value). *)
+Fixpoint tdepth (t : Tm K) : nat := match t with former _ _ s => S (sdepth s) | _ => 1 end
+with sdepth (s : Sub K) : nat := match s with sub_empty => 0 | sub_extend r t => Nat.max (sdepth r) (tdepth t) end.
+Definition vvalue (G : Ctx K) (t : Tm K) : option tr := value (tdepth t) G t.
+
+Lemma sub_terms_depth s a : In a (sub_terms s) -> tdepth a <= sdepth s.
+Proof.
+  induction s as [|r IH t]; cbn [sub_terms sdepth]; [intros []|]. rewrite in_app_iff. intros [i|[<-|[]]]; [specialize (IH i)|]; lia.
+Qed.
+Lemma all_some_more (g h : tr -> option tr) cs cs' : (forall c w, In c cs -> g c = Some w -> h c = Some w) ->
+  all_some (map g cs) = Some cs' -> all_some (map h cs) = Some cs'.
+Proof.
+  revert cs'. induction cs as [|c cs IH]; intros cs' e; cbn; [auto|]. destruct (g c) as [w|] eqn:gc; [|discriminate].
+  rewrite (e c w (or_introl eq_refl) gc). destruct (all_some (map g cs)) as [l|] eqn:a; [|discriminate]. cbn. intros [= <-].
+  now rewrite (IH l (fun c' w' i => e c' w' (or_intror i)) eq_refl).
+Qed.
+Lemma replace_more (g h : nat -> option tr) : (forall n w, g n = Some w -> h n = Some w) -> forall t v, replace g t = Some v -> replace h t = Some v.
+Proof.
+  intros e. fix IH 1. intros [|n cs] v; cbn; [auto|]. destruct (g n) as [u|] eqn:gn; [|discriminate]. rewrite (e n u gn).
+  destruct (all_some (map (replace g) cs)) as [cs'|] eqn:a; [|discriminate].
+  assert (a' : all_some (map (replace h) cs) = Some cs').
+  { revert cs' a. induction cs as [|c cs IHc]; intros cs' a; cbn in *; [exact a|]. destruct (replace g c) as [w|] eqn:rc; [|discriminate].
+    rewrite (IH c w rc). destruct (all_some (map (replace g) cs)) as [l|] eqn:al; [|discriminate]. cbn in a. injection a as <-.
+    now rewrite (IHc l eq_refl). }
+  now rewrite a'.
+Qed.
+(* More fuel, or fuel at least the depth, gives the same value *)
+Lemma value_more f : forall G t v f', value f G t = Some v -> f <= f' \/ tdepth t <= f' -> value f' G t = Some v.
+Proof.
+  induction f as [|f IH]; intros G t v f' e le; [discriminate e|]. destruct f' as [|f'].
+  { exfalso. destruct le as [le|le]; [lia|destruct t; cbn in le; lia]. }
+  destruct t as [i| |k ix s]; cbn [value] in *; [exact e|discriminate e|].
+  assert (sub : forall a w, In a (sub_terms s) -> value f G a = Some w -> value f' G a = Some w).
+  { intros a w i ea. apply (IH G a w f' ea). destruct le as [le|le]; [left; lia|right]. cbn [tdepth] in le. pose proof (sub_terms_depth s a i). lia. }
+  destruct ix as [|D [|? ?] [| |A [|G0 [|? ?] [| |A0 [| | | |keep [| | | |]]| |]| | |]| |]| | |];
+    try (destruct (view_ k) as [[| |a b c]|]; try discriminate e).
+  all: try discriminate e.
+  all: try (destruct (nth_error (sub_terms s) (a + c + b + 3)) as [ft|] eqn:nf; [|discriminate e];
+            destruct (nth_error (sub_terms s) (a + c + b + 4)) as [gt|] eqn:ng; [|discriminate e];
+            destruct (value f G ft) as [fv|] eqn:vf; [|discriminate e]; destruct (value f G gt) as [gv|] eqn:vg; [|discriminate e];
+            rewrite (sub ft fv (nth_error_In _ _ nf) vf), (sub gt gv (nth_error_In _ _ ng) vg); exact e).
+all: revert e; destruct (is_plain k && op_case D A); [|discriminate]; destruct (total D []) as [[[tree ?] ?]|]; [|discriminate]; apply replace_more.
+  all: intros nn w; destruct (nth_error (sub_terms s) nn) as [aa|] eqn:na; [apply sub; exact (nth_error_In _ _ na)|auto].
+Qed.
+Lemma vvalue_of f G t v : value f G t = Some v -> vvalue G t = Some v.
+Proof. intros e. apply (value_more f G t v (tdepth t) e). now right. Qed.
 Fixpoint tr_eqb (t u : tr) : bool := match t, u with
   | Lf, Lf => true
   | Nd n cs, Nd m ds => Nat.eqb n m && (fix go cs ds := match cs, ds with
@@ -174,7 +223,7 @@ Fixpoint tr_eqb (t u : tr) : bool := match t, u with
 (* The coherence case between two maps: equal trees, every node used on both
    sides, every object of the context in some type *)
 Definition coh_case (G0 : Ctx K) (B : Ty K) (s t : Tm K) : bool :=
-  match B, value 50 G0 s, value 50 G0 t with
+  match B, vvalue G0 s, vvalue G0 t with
   | arr star _ _, Some v, Some w =>
       only_trees G0 && tr_eqb v w &&
       forallb (fun '(n, _) => mem n (tr_nodes v) && mem n (tr_nodes w)) (all_nodes G0) &&
@@ -203,7 +252,7 @@ Definition cell_case (G0 : Ctx K) (B : Ty K) (s t : Tm K) : bool :=
       forallb (fun '(_, (a, _)) => Nat.leb (count a (map (fun '(_, (a', _)) => a') cs)) 1) cs &&
       forallb (fun '(_, (_, b)) => Nat.leb (count b (map (fun '(_, (_, b')) => b') cs)) 1) cs &&
       Nat.eqb (length (objs G0) + length (all_nodes G0) + length cs) (length (es G0)) &&
-      match node_io B, total G0 (tl path), total G0 (removelast path), value 50 G0 s, value 50 G0 t with
+      match node_io B, total G0 (tl path), total G0 (removelast path), vvalue G0 s, vvalue G0 t with
       | Some (xs, z), Some (ts, ls, r), Some (tg, ls', r'), Some v, Some w =>
           list_eqb xs ls && list_eqb xs ls' && Nat.eqb z r && Nat.eqb z r' && tr_eqb v ts && tr_eqb w tg
       | _, _, _, _, _ => false end
@@ -329,7 +378,7 @@ with wtm (fuel : nat) (G : Ctx K) (env : wenv) (t : Tm K) {struct fuel} : option
   match t with
   | var p => option_map var (e_slot env p)
   | _ =>
-    match value 50 G t with
+    match vvalue G t with
     | Some v =>
         (* a map: the tree of the context, and its nodes at the columns in order *)
         let p := e_parts env in

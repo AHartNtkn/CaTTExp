@@ -114,6 +114,8 @@ Proof. unfold Generic.op_case. now rewrite only_trees_relabel, node_io_relabel, 
 
 Local Abbreviation val := (Generic.value (@rule M) (same_head eqM) vw).
 Local Abbreviation val' := (Generic.value (@rule N) (same_head eqN) vw').
+Local Abbreviation vval := (Generic.vvalue (@rule M) (same_head eqM) vw).
+Local Abbreviation vval' := (Generic.vvalue (@rule N) (same_head eqN) vw').
 Local Lemma tree_head_relabel k :
   Generic.is_plain (@rule N) (same_head eqN) (label k) =
     Generic.is_plain (@rule M) (same_head eqM) k.
@@ -150,16 +152,23 @@ Proof.
       rewrite sub_terms_relabel. apply replace_ext. intros i. rewrite nth_error_map.
       destruct (nth_error (Generic.sub_terms s) i); cbn [option_map]; [apply IH|reflexivity].
 Qed.
+Local Lemma depth_relabel : (forall t, Generic.tdepth (rtm t) = Generic.tdepth t) /\ (forall r, Generic.sdepth (relabel_sub label r) = Generic.sdepth r).
+Proof.
+  apply (syntax_ind K (fun _ => True) (fun t => Generic.tdepth (rtm t) = Generic.tdepth t) (fun r => Generic.sdepth (relabel_sub label r) = Generic.sdepth r));
+    intros; cbn [relabel_tm relabel_sub Generic.tdepth Generic.sdepth]; auto; congruence.
+Qed.
+Local Lemma vvalue_relabel D t : vval' (rctx D) (rtm t) = vval D t.
+Proof. unfold Generic.vvalue. rewrite (proj1 depth_relabel). apply value_relabel. Qed.
 
 Local Lemma coh_case_relabel D B s t :
   Generic.coh_case (@rule N) (same_head eqN) vw' (rctx D) (rty B) (rtm s) (rtm t) =
     Generic.coh_case (@rule M) (same_head eqM) vw D B s t.
 Proof.
-  unfold Generic.coh_case. rewrite !value_relabel.
+  unfold Generic.coh_case. rewrite !vvalue_relabel.
   destruct B as [|B x y [|g]|]; try reflexivity.
   all: destruct B; try reflexivity.
   cbn [relabel_ty]. fold (relabel_tm label).
-  destruct (val 50 D s), (val 50 D t); try reflexivity.
+  destruct (vval D s), (vval D t); try reflexivity.
   rewrite only_trees_relabel, all_nodes_relabel, objs_relabel.
   pose proof (node_io_relabel (arr star x y)) as io.
   change (Generic.node_io vw' (arr star (rtm x) (rtm y)) = Generic.node_io vw (arr star x y)) in io.
@@ -172,7 +181,7 @@ Proof.
   unfold Generic.cell_case. rewrite cells_relabel.
   destruct (Generic.cells vw D) as [|[n [a b]] cs]; [reflexivity|].
   destruct (filter _ ((n,(a,b))::cs)) as [|[p [i j]] [|x xs]]; try reflexivity.
-  now rewrite objs_relabel, all_nodes_relabel, es_relabel, map_length, node_io_relabel, !total_relabel, !value_relabel.
+  now rewrite objs_relabel, all_nodes_relabel, es_relabel, map_length, node_io_relabel, !total_relabel, !vvalue_relabel.
 Qed.
 Local Lemma wbase_relabel B : Generic.wbase vw' (rty B) = Generic.wbase vw B.
 Proof.
@@ -590,14 +599,14 @@ Local Lemma raw_word_coh_relabel f D p' p :
     wty' f (rctx G) q' (rty B) = option_map rty (wty f G q B)) ->
   (forall G q' q t, env_agree q' q ->
     wtm' f (rctx G) q' (rtm t) = option_map rtm (wtm f G q t)) ->
-  forall F A s, val 50 D (coh F A s) = None ->
+  forall F A s, vval D (coh F A s) = None ->
   wtm' (S f) (rctx D) p' (rtm (coh F A s)) = option_map rtm (wtm (S f) D p (coh F A s)).
 Proof.
   intros env ty tm F A s none.
   cbn [relabel_tm Generic.wtm].
   fold (relabel_ctx label) (relabel_ty label) (relabel_sub label) val val'.
-  pose proof (value_relabel 50 D (coh F A s)) as ve.
-  change (val' 50 (rctx D) (coh (rctx F) (rty A) (rsub s)) = val 50 D (coh F A s)) in ve.
+  pose proof (vvalue_relabel D (coh F A s)) as ve.
+  change (vval' (rctx D) (coh (rctx F) (rty A) (rsub s)) = vval D (coh F A s)) in ve.
   rewrite ve, none.
   change (option_map (fun ts => coh (rctx F) (rty A) (fold_left sub_extend ts sub_empty))
     (Generic.all_some (map (word_coh_spec (fun _ => wty' f (rctx D) p') (wtm' f (rctx D) p')
@@ -829,14 +838,14 @@ Proof.
   destruct t as [i|F A s|k ix s].
   - pose proof env as [_ [_ [_ [_ [_ [slot _]]]]]].
     cbn [relabel_tm Generic.wtm]. rewrite slot. now destruct (Generic.e_slot p i).
-  - destruct (val 50 D (coh F A s)) as [tree|] eqn:reading;
+  - destruct (vval D (coh F A s)) as [tree|] eqn:reading;
       [|now apply raw_word_coh_relabel].
-    pose proof (value_relabel 50 D (coh F A s)) as values.
+    pose proof (vvalue_relabel D (coh F A s)) as values.
     cbn [Generic.wtm].
     fold (relabel_tm label) val val'. rewrite values, reading.
     apply word_map_branch_relabel, env.
-  - pose proof (value_relabel 50 D (former k ix s)) as values.
-    destruct (val 50 D (former k ix s)) as [tree|] eqn:reading.
+  - pose proof (vvalue_relabel D (former k ix s)) as values.
+    destruct (vval D (former k ix s)) as [tree|] eqn:reading.
     + cbn [Generic.wtm].
       fold (relabel_tm label) val val'. rewrite values, reading.
       apply word_map_branch_relabel, env.

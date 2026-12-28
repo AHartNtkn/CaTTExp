@@ -3,11 +3,13 @@
    Words of arrows and cells of type ≡ over the variables of a context G of T_≈ that are
    typed in T_≈ and related by ≈ have one normal form ([kernel_surface_words]). For words
    that are typed in the sense of Surface/TwoSorts.v the converse is [kernel_read_equal],
-   so for them ≈ is equality of normal forms ([kernel_words_iff]). These assume that [same_value] in
+   so for them ≈ is equality of normal forms ([kernel_words_iff]), also for words over a chosen
+   set of variables, so that a cell whose type is not sorted, such as one in a middle gap, can be left
+   out ([kernel_words_chosen]). These assume that [same_value] in
    clause (i′) respects values. The equality of V_∞ does ([free_respects]), so with it nothing is
    assumed of clause (i′) ([kernel_words_free]). *)
 From Stdlib Require Import Bool.Bool Lists.List.
-From CaTTExp Require Core.Subst Surface.NormalForm Surface.NormalFormSound Surface.WordTerms Surface.TwoSorts.
+From CaTTExp Require Core.Subst Surface.NormalForm Surface.NormalFormSound Surface.WordTerms Surface.TwoSorts Surface.RenameAtoms.
 From CaTTExp Require Import Core.Syntax Core.Typing Core.Contract Core.ContractDeep Core.ContractOrder Core.PlanarTree Core.Definitions Core.Words Core.SortedWords Core.SortedTyped Core.SortedForms Core.SurfaceTheory Core.SurfaceClauses Core.SortedSurface Core.Kernel Core.KernelContraction Core.KernelComposites.
 From CaTTExp Require Import Surface.Values Core.SurfaceValue Core.SurfaceFaithful Core.FreeValue.
 Import ListNotations.
@@ -55,6 +57,65 @@ Proof.
   intros cv cw [_ tv] [_ tw] a. rewrite <- !(nf_same _ _ _ d).
   exact (surface_words T comparable same_value rule rule_name eq_refl eq_refl rule_rows (defined_globular eq_name eq_sound defs apart) (kernel_reads eq_name eq_sound defs apart) (same_head_refl eq_name eq_refl_) values G v w A G_ok (c _ cv) (c _ cw) tv tw a).
 Qed.
+
+(* ** Words over a chosen set of variables.
+   The atoms are variables picked from G, so the hypotheses on atoms below need not hold at
+   every variable of G: a cell in a middle gap, whose type is not of the last gap and so not
+   [sorted], can be left out. *)
+Section Chosen.
+Context {Atom : Type} (pick : Atom -> variable_of G) (pick_inj : forall x y, pick x = pick y -> x = y).
+Context (comparable_refl' : forall k ix, comparable k ix ix) (comparable_sym' : forall k ix iy, comparable k ix iy -> comparable k iy ix).
+Local Abbreviation at_c := (fun x : Atom => at_ (pick x)). Local Abbreviation adim_c := (SortedSurface.adim at_c).
+Local Abbreviation read_c := (SortedSurface.read rule at_c). Local Abbreviation nf_c := (NormalForm.nf adim_c).
+Fixpoint wmap (w : TwoSorts.word (Atom := Atom)) : TwoSorts.word (Atom := variable_of G) := match w with
+  | TwoSorts.WLeaf x => TwoSorts.WLeaf (pick x) | TwoSorts.WOne e => TwoSorts.WOne (wmap e) | TwoSorts.WRefl e => TwoSorts.WRefl (wmap e)
+  | TwoSorts.WComp a b => TwoSorts.WComp (wmap a) (wmap b) | TwoSorts.WBar e => TwoSorts.WBar (wmap e) end.
+Fixpoint emap (e : @NormalForm.expr Atom) : @NormalForm.expr (variable_of G) := match e with
+  | NormalForm.Leaf x => NormalForm.Leaf (pick x) | NormalForm.One e => NormalForm.One (emap e) | NormalForm.Comp a b => NormalForm.Comp (emap a) (emap b) end.
+Lemma read_wmap w : read (wmap w) = read_c w.
+Proof. induction w as [x|e IH|e IH|a IHa b IHb|e IH]; cbn [wmap SortedSurface.read]; first [reflexivity|congruence]. Qed.
+Lemma erase_wmap w : TwoSorts.erase (wmap w) = emap (TwoSorts.erase w).
+Proof. induction w; cbn [wmap TwoSorts.erase emap]; first [reflexivity|congruence]. Qed.
+Lemma edim_emap e : NormalForm.edim adim (emap e) = NormalForm.edim adim_c e.
+Proof. induction e; cbn [emap NormalForm.edim]; first [reflexivity|congruence]. Qed.
+Lemma composites_emap e : NormalFormSound.composites adim_c e -> NormalFormSound.composites adim (emap e).
+Proof. induction e as [x|e IH|a IHa b IHb]; cbn [emap NormalFormSound.composites]; auto. rewrite !edim_emap. intros (ca & cb & pa & pb). auto. Qed.
+Lemma nf_emap e : nf (emap e) = RenameAtoms.map_value pick (nf_c e).
+Proof.
+  induction e as [x|e IH|a IHa b IHb]; cbn [emap NormalForm.nf].
+  - symmetry. now apply RenameAtoms.map_leaf.
+  - now rewrite IH.
+  - rewrite RenameAtoms.map_cmp. congruence.
+Qed.
+Context (asort : Atom -> nat) (aface : bool -> Atom -> TwoSorts.word (Atom := Atom)).
+Local Abbreviation eface_c := (TwoSorts.eface aface).
+Hypothesis at_typed_c : forall x, typed_cell (at_c x).
+Hypothesis at_sorted_c : forall x, sorted (asort x) (fst (at_c x)) = true.
+Hypothesis asort_bounds_c : forall x, 1 <= asort x <= S (adim_c x).
+Hypothesis at_faces_c : forall l x, 1 <= adim_c x -> same_cell T surface comparable G (end_ l (at_c x)) (read_c (aface l x)).
+Hypothesis aface_sorted_c : forall l x, 1 <= adim_c x -> TwoSorts.sorted adim_c asort (Nat.min (asort x) (adim_c x)) (aface l x).
+Hypothesis eface_dim_c : forall l x, NormalForm.edim adim_c (eface_c l x) = pred (adim_c x).
+Hypothesis eface_typed_c : forall l x, 1 <= adim_c x -> NormalFormSound.typed adim_c eface_c (eface_c l x).
+Hypothesis eface_globular_c : forall l x, 2 <= adim_c x -> nf_c (NormalForm.face adim_c eface_c l (eface_c true x)) = nf_c (NormalForm.face adim_c eface_c l (eface_c false x)).
+Local Abbreviation typed_c := (TwoSorts.typed adim_c asort aface).
+(* ≈ is equality of normal forms for typed words over the chosen variables *)
+Theorem kernel_words_chosen m v w : typed_c m v -> typed_c m w ->
+  (approx K T surface comparable G (fst (read_c v)) (snd (read_c v)) (snd (read_c w)) <-> nf_c (TwoSorts.erase v) = nf_c (TwoSorts.erase w)).
+Proof.
+  assert (at_word : forall x, word rule G (at_c x)).
+  { intros x. destruct (pick x) as [i lt]. unfold typed_var, entry_of. cbn. apply PeanoNat.Nat.ltb_lt in lt. destruct (lookup_some G i lt) as [B e]. rewrite e. now constructor. }
+  pose proof (fun m v tv => kernel_read_typed eq_name eq_sound eq_refl_ defs apart comparable comparable_refl' comparable_sym' same_value G G_ok at_c asort aface at_word at_typed_c at_sorted_c asort_bounds_c at_faces_c aface_sorted_c eface_dim_c eface_typed_c eface_globular_c m v tv) as rt.
+  intros tv tw. split.
+  - intros a. apply (RenameAtoms.map_injective pick pick_inj). rewrite <- !nf_emap, <- !erase_wmap.
+    apply (kernel_surface_words (wmap v) (wmap w) (fst (read_c v))); rewrite ?erase_wmap, ?read_wmap.
+    + apply composites_emap, NormalFormSound.typed_composites with eface_c, (proj2 tv).
+    + apply composites_emap, NormalFormSound.typed_composites with eface_c, (proj2 tw).
+    + exact (rt m v tv).
+    + exact (rt m w tw).
+    + exact a.
+  - intros e. apply (kernel_read_equal eq_name eq_sound eq_refl_ defs apart comparable comparable_refl' comparable_sym' same_value G G_ok at_c asort aface at_word at_typed_c at_sorted_c asort_bounds_c at_faces_c aface_sorted_c eface_dim_c eface_typed_c eface_globular_c m v w tv tw e).
+Qed.
+End Chosen.
 
 (* Both directions *)
 Context (comparable_refl : forall k ix, comparable k ix ix) (comparable_sym : forall k ix iy, comparable k ix iy -> comparable k iy ix).

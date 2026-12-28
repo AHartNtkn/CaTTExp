@@ -27,7 +27,7 @@ Definition cell_case_old (G0 : Ctx K) (B : Ty K) (s t : Tm K) : bool :=
       Nat.eqb (length path) (S (length cs)) &&
       forallb (fun '(_, (a, _)) => Nat.leb (Generic.count a (map (fun '(_, (a', _)) => a') cs)) 1) cs &&
       Nat.eqb (length (Generic.objs G0) + length (Generic.all_nodes view_ G0) + length cs) (length (Generic.es G0)) &&
-      match Generic.node_io view_ B, Generic.total view_ G0 (tl path), Generic.total view_ G0 (removelast path), Generic.value rule_ same view_ 50 G0 s, Generic.value rule_ same view_ 50 G0 t with
+      match Generic.node_io view_ B, Generic.total view_ G0 (tl path), Generic.total view_ G0 (removelast path), Generic.vvalue rule_ same view_ G0 s, Generic.vvalue rule_ same view_ G0 t with
       | Some (xs, z), Some (ts, ls, r), Some (tg, ls', r'), Some v, Some w =>
           Generic.list_eqb xs ls && Generic.list_eqb xs ls' && Nat.eqb z r && Nat.eqb z r' && Generic.tr_eqb v ts && Generic.tr_eqb w tg
       | _, _, _, _, _ => false end
@@ -136,7 +136,7 @@ Proof.
   { intros j lj eq. apply andb_true_iff in cm as [_ M].
     destruct (Generic.node_io view_ B) as [[xs z]|]; [|discriminate M].
     destruct (Generic.total view_ G0 (tl p)) as [[[ts ls] r]|] eqn:T1; [|discriminate M]. destruct (Generic.total view_ G0 (removelast p)) as [[[tg ls'] r']|] eqn:T2; [|discriminate M].
-    destruct (Generic.value rule_ same view_ 50 G0 s); [|discriminate M]. destruct (Generic.value rule_ same view_ 50 G0 t); [|discriminate M].
+    destruct (Generic.vvalue rule_ same view_ G0 s); [|discriminate M]. destruct (Generic.vvalue rule_ same view_ G0 t); [|discriminate M].
     rewrite !andb_true_iff in M. destruct M as [[[[[e1 e2] _] _] _] _]. apply list_eqb_sound in e1, e2. subst ls'. subst ls.
     destruct (chain_steps (length cs) cs n0 L 0 ltac:(cbn; lia)) as [[i [a b]] [ie [se _]]]. fold p in se. cbn [src fst snd] in se. unfold p in se. rewrite chain_head in se. subst a.
     destruct (cell_node G0 i n0 b w ltac:(rewrite <- ecs; exact ie)) as [xs0 [y [inn iy]]].

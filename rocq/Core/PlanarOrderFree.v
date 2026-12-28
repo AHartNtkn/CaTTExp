@@ -362,6 +362,13 @@ Proof.
       rewrite sub_terms_compose, <- replace_map. apply replace_ext. intros p. rewrite nth_error_map. destruct (nth_error _ p); cbn; [apply IH|reflexivity].
 Qed.
 
+Lemma depth_ren : (forall t, Generic.tdepth (subst_tm t sg) = Generic.tdepth t) /\ (forall r, Generic.sdepth (compose r sg) = Generic.sdepth r).
+Proof.
+  apply (syntax_ind K (fun _ => True) (fun t => Generic.tdepth (subst_tm t sg) = Generic.tdepth t) (fun r => Generic.sdepth (compose r sg) = Generic.sdepth r));
+    intros; cbn [subst_tm compose Generic.tdepth Generic.sdepth]; try rewrite sg_var; auto; congruence.
+Qed.
+Lemma vvalue_free t : Generic.vvalue rule_ same view_ G' (subst_tm t sg) = option_map (mapt f) (Generic.vvalue rule_ same view_ G t).
+Proof. unfold Generic.vvalue. rewrite (proj1 depth_ren). apply value_free. Qed.
 (* The coherence case between two maps *)
 Hypothesis f_inj : forall a b, f a = f b -> a = b.
 Lemma tr_eqb_true t : forall u, Generic.tr_eqb t u = true <-> t = u.
@@ -394,9 +401,9 @@ Proof.
 Qed.
 Theorem coh_case_free B s t : Generic.coh_case rule_ same view_ G' (subst_ty B sg) (subst_tm s sg) (subst_tm t sg) = Generic.coh_case rule_ same view_ G B s t.
 Proof.
-  unfold Generic.coh_case. rewrite !value_free.
+  unfold Generic.coh_case. rewrite !vvalue_free.
   destruct B as [|C x y [|g]|C x y]; try reflexivity. 2: { destruct C; reflexivity. } destruct C; try reflexivity. cbn [subst_ty option_map].
-  destruct (Generic.value rule_ same view_ 50 G s) as [v|]; [|reflexivity]. destruct (Generic.value rule_ same view_ 50 G t) as [w|]; [|reflexivity]. cbn -[Generic.node_io mem tr_nodes Generic.only_trees].
+  destruct (Generic.vvalue rule_ same view_ G s) as [v|]; [|reflexivity]. destruct (Generic.vvalue rule_ same view_ G t) as [w|]; [|reflexivity]. cbn -[Generic.node_io mem tr_nodes Generic.only_trees].
   rewrite only_trees_free, tr_eqb_map. f_equal; [f_equal|].
   - rewrite (forallb_perm _ _ _ pn), forallb_map_. apply forallb_ext. intros [n [xs z]]. cbn. now rewrite !tr_nodes_free, !(mem_map f f_inj).
   - rewrite (forallb_perm _ _ _ po), forallb_map_. apply forallb_ext. intros z. rewrite (mem_perm _ _ _ ends_perm), (mem_map f f_inj).
@@ -506,13 +513,13 @@ Proof.
     change (forallb (fun '(_, (_, b)) => Nat.leb (count b (map (fun '(_, (_, b')) => b') (c0 :: r))) 1) (c0 :: r)) with (uniqt (c0 :: r)).
     rewrite uf, lc, (uniqt_free _ _ pc).
     destruct (uniq (c0 :: r)) eqn:u; [|now rewrite !andb_false_r, !andb_false_l].
-    rewrite (chain_free _ _ u pc), length_map, tl_map, removelast_map, !total_d_free, node_io_ren, !value_free.
+    rewrite (chain_free _ _ u pc), length_map, tl_map, removelast_map, !total_d_free, node_io_ren, !vvalue_free.
     rewrite (Permutation_length po), (Permutation_length pn), !length_map, les. apply f_equal.
     destruct (Generic.node_io view_ B) as [[xs z]|]; cbn [option_map]; [|reflexivity].
     destruct (Generic.total view_ G (tl _)) as [[[ts ls] r0]|]; cbn [option_map]; [|reflexivity].
     destruct (Generic.total view_ G (removelast _)) as [[[tg ls'] r1]|]; cbn [option_map]; [|reflexivity].
-    destruct (Generic.value rule_ same view_ 50 G s) as [v|]; cbn [option_map]; [|reflexivity].
-    destruct (Generic.value rule_ same view_ 50 G t) as [w|]; cbn [option_map]; [|reflexivity].
+    destruct (Generic.vvalue rule_ same view_ G s) as [v|]; cbn [option_map]; [|reflexivity].
+    destruct (Generic.vvalue rule_ same view_ G t) as [w|]; cbn [option_map]; [|reflexivity].
     now rewrite !(list_eqb_map f f_inj), !eqb_f, !tr_eqb_map.
   - destruct st' as [|? [|? ?]]; apply Permutation_length in ps; cbn in ps; try discriminate. now destruct p as [? [? ?]], p0 as [? [? ?]].
 Qed.

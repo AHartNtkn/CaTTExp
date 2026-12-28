@@ -64,10 +64,8 @@ Lemma both a b : a && b = true -> a = true /\ b = true. Proof. apply andb_true_i
 Lemma arrows_both : ok_ctx_ arrows_sig = true /\ last_signature 9 arrows_sig = true. Proof. exact (both (ok_ctx_ arrows_sig) (last_signature 9 arrows_sig) arrows_signature). Qed.
 Lemma arrows_ok : ok_ctx name star_table arrows_sig. Proof. exact (context_star arrows_sig (proj1 arrows_both)). Qed.
 Lemma arrows_last : any_direction false 9 arrows_sig = true. Proof. exact (last_direction 9 arrows_sig (proj2 arrows_both)). Qed.
-Lemma arrows_apart k i : k = s_form \/ k = s_gen -> term_rows name Kernel.bare_kernel (n_st (mk_st k false 9 i)) (sig_ix arrows_sig) = None.
-Proof. intros [->| ->]; vm_cast_no_check (eq_refl (@None (row name))). Qed.
 Lemma arrows_generators : ok_sub name star_table (over_star_ (ctx [])) (gens false 9 arrows_sig) arrows_sig.
-Proof. rewrite <- arrows_params. exact (generators_ok false 9 arrows_sig arrows_ok arrows_last arrows_apart). Qed.
+Proof. rewrite <- arrows_params. exact (generators_ok false 9 arrows_sig arrows_ok arrows_last). Qed.
 Lemma first_part : ok_ctx name star_table Dfull * ok_sub name star_table Dfull (subs s1) (Brep.take 17 Gall).
 Proof.
   assert (h : all_once star_table [is_sub Dfull (subs s1) (Brep.take 17 Gall)] = true) by vm_cast_no_check (eq_refl true).

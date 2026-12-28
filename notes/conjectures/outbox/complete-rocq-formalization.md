@@ -60,7 +60,7 @@ Each item is complete when the Rocq definition expresses exactly the cited text,
 **Def 11. Γ ⊢ E ▷ δ, (con) and (con-β) (§§4, 6),** with the three forms of E, and nothing else:
 - (≡), at both orientations of c, for objects, multimaps and cells, in every gap;
 - (lift), for first and last structures, and the two forms with inputs beside the carrier (Def 16);
-- (mor), with the condition on C of §6: all sources are over Γ, and the target is a covariant expression in the carriers B, or C is a type w ≡ w′ with sources over Γ, where w and w′ are terms of ⋆ (Def 14) or such terms after a map. If a source of w and w′ could contain a carrier, (nat) would be inconsistent.
+- (mor), with the condition on C of §6: all sources are over Γ, and the target is a covariant expression in the carriers B, or C is a type w ≡ w′ with sources over Γ, where w and w′ are terms of ⋆ (Def 14) or such terms after a map. If a source of w and w′ could contain a carrier, (nat) would be inconsistent. Here w ≡ w′ is two entries: an equivalence of the total objects, and a cell of type ≡ between maps over S⃗. (con) gives one term for each. The second type mentions the first term, and at the point it is moved along (con-β) of the first.
 
 E is always the last part of the context. Later entries are handled by Thm 20. C is displayed and may contain any former. At (≡) it is any type but ⋆. At (lift) and (mor) it is a type of multimaps, or of cells → or ≡ of any dimension between multimaps, apart from the case w ≡ w′ of (mor). The type (con-β) is con(p)[δ] ≡ p, with p itself on the right.
 
@@ -68,7 +68,7 @@ E is always the last part of the context. Later entries are handled by Thm 20. C
 
 ### A.4 First and last structures
 
-**Def 13. Signatures (§6):** carriers, operations with any number of sources, cells → and ≡ of every dimension in every gap between multimaps, and the three-line table that defines *first* and *last*, with nested signatures to any depth. The expressions X.N are included for every base P, every n : N → P, both directions N ↓ X and X ↓ N, and both gaps of r. *`lim` targets*, *tensor sources* and the object data of Def 17 are notations. Each has an explicit translation into entries, and the rules see only the result. A signature records with each source S the initial part of Δ over which S is typed, or that S is over Γ. This record is data of the signature, and nothing is computed from which entries S mentions.
+**Def 13. Signatures (§6):** carriers, operations with any number of sources, cells → and ≡ of every dimension in every gap between multimaps, and the three-line table that defines *first* and *last*, with nested signatures to any depth. The expressions X.N are included for every base P, every n : N → P, both directions N ↓ X and X ↓ N, and both gaps of r. *`lim` targets*, *tensor sources* and the object data of Def 17 are notations. Each has an explicit translation into entries, and the rules see only the result. A signature records with each source S the initial part of Δ over which S is typed, or that S is over Γ. This record is data of the signature, and nothing is computed from which entries S mentions. It is a choice and is not determined by the rest of the signature. An elaborator would choose the shortest part.
 
 **Def 14. Bases and terms of ⋆ (§§6, 8):**
 - a base is an object over Γ, or ⋆ with a variance v ∈ {+, −} and a side ◁ or ▷. ⋆ without a mark is ⋆⁺ at ◁. A family (S⃗ ▸ ⋆ᵛ) is a context of the form Fib of this variance and side (Def 18), cocartesian for + and cartesian for −. A cell F → G is a map of the total objects over S⃗, from F to G at ⋆⁺ and from G to F at ⋆⁻. Every place that takes ⋆ takes each of the four bases: under a carrier, as the test object in (lift), as P in X.N, and for the values of entries. The carriers of one signature may have different variances and sides. The variance and the side are data of the base, and the rules are stated once. In the rest of this document ⋆ in such a place stands for any of the four. Cells between families, ≡ between families and pullback of families are as in §6;
@@ -154,14 +154,14 @@ Here Γ, t, A, σ range over all raw expressions, and ⊢ is derivability in the
 **Thm 15. The dual D preserves derivability.** There is a function D as in Def 23, on the whole kernel, such that:
 1. Γ ⊢ t : A implies DΓ ⊢ Dt : DA, and the same for contexts, types and substitutions;
 2. D(t[σ]) = (Dt)[Dσ] literally;
-3. at each former, Dt is either the same former at the dual data, or an explicitly written term. The second case is needed where the ends of a cell of type ≡ are exchanged ((eqv), (con-β), lift cells, components of morphisms). It may also use the dual order of a pasting context.
+3. at each former, Dt is either the same former at the dual data, or an explicitly written term. The second case is needed where the ends of a cell of type ≡ are exchanged ((eqv), (con-β), lift cells, components of morphisms, the cells o_d and o_r), and at ⟦D¹⟧, whose two points are exchanged: at (arrow), and at the definitions and operation symbols that contain ⟦D¹⟧. It may also use the dual order of a pasting context.
 
 It is not required that DDt = t.
 *For:* a statement in Part E that is dual to one proved needs no second proof.
 
 **Thm 16. The mirror M preserves derivability.** The same as Thm 15 for M and the whole kernel. The explicitly written terms are needed at the places named in Thm 15.3, since M also exchanges ends, at (arrow), where the free arrow stands on the other side of the gap of the cell, and where §8 refers to a definition that has a side.
 In Thms 15 and 16 the list of opaque definitions is replaced by its image.
-*For:* every result proved at the side ◁ holds at ▷. Thms 23 and 30 are proved without Thm 16, since it uses them.
+*For:* every result proved at the side ◁ holds at ▷. Thms 23 and 30, and everything their proofs use, are proved without Thm 16.
 
 **Sources.** Thm 6: `notes/rules-typed-at-every-signature.md`. Thms 1–5, 7, 11–14: `notes/decidability-new-kernel.md`, `notes/opaque-definitions.md` §4, `notes/contraction-without-display.md`, `notes/three-simplifications.md` §1. Thms 8–10: `notes/lax-sc-completeness.md`, `notes/pseudo-vs-gray.md`, `notes/one-pasting-rule.md`, `notes/three-simplifications.md` §§1.2–1.5. Thm 15: `notes/kernel-soundness.md` §S.3, `notes/duality-over-the-sort.md` §3 with its reading, `notes/reviews/self-duality-check-2026-12-23.md`, `notes/reviews/self-duality-new-rules-check-2026-12-23.md`. Thm 16: `notes/kernel-soundness.md` §S.6 with its review, `notes/reviews/coherence-rule-mirror-check-2026-12-23.md`. (This review uses the dual X^op, which exchanges the ends in the other dimensions. Def 24 has the convention to use.)
 
@@ -196,7 +196,7 @@ The record has the three groups of fields below. **A field is admissible only if
 | P6 | For A, W in C, the comparison A ⊗ W → A × W is the localization at the cells x ⊗ y with x a cell of A and y a cell of W, both of positive dimension | Campion, *Cubes are dense*, 2209.09376; derivation `notes/conjectures/gray-vs-cartesian.md`, (C1′) |
 | P7 | A map in C is an equivalence iff it is essentially surjective and fully faithful, iff it induces equivalences on spaces of k-cells for every k | Loubaton 2307.11931 |
 | P8 | The groupoids in C are the spaces. Their inclusion has a left and a right adjoint. Whitehead's theorem holds for spaces | Loubaton 2307.11931; HTT |
-| P9 | Straightening: small cocartesian fibrations over X are the maps from X to a classifying object V. Lax cells between maps X → V are the maps of total objects over X. All this is natural in X, by pullback of one universal family. The same for cartesian fibrations and for the side ▷, each with its own V | Loubaton, *Categorical theory of (∞,ω)-categories*, 2406.05425, Thm 4.1.4.2, Prop. 4.1.3.28, Cor. 4.1.3.30; Gepner–Heine 2608.02592 |
+| P9 | Straightening: small cocartesian fibrations over X are the maps from X to a classifying object V. Lax cells F → G between maps X → V, in the gap after X, are the maps of total objects F → G over X. All this is natural in X, by pullback of one universal family. For cartesian fibrations the same holds with its own classifying object, and a cell F → G is a map of total objects G → F. At the side ▷ the cells stand in the gap before X | Loubaton, *Categorical theory of (∞,ω)-categories*, 2406.05425, Thm 4.1.4.2, Prop. 4.1.3.28, Cor. 4.1.3.30; Gepner–Heine 2608.02592 |
 | P10 | Pullback along a cocartesian fibration preserves colimits, and the same for cartesian ones | Loubaton 2406.05425, Thm 3.2.3.15, Prop. 3.2.5.9 |
 | P11 | Accessible ∞-categories are closed under limits along accessible functors, and under inserters and equifiers of accessible functors. An accessible ∞-category with small limits has an initial object. One with small colimits has a terminal object | Lurie, HTT §§5.4–5.5; Nguyen–Raptis–Schrade 1803.01664, Prop. 2.3.2, with `notes/accessible-with-limits.md` for the initial object. For ∞-categories, inserters and equifiers are pullbacks of functor categories, so HTT 5.4.4.3 and 5.4.6.6 cover them |
 | P12 | In a presentable ∞-category a small set of maps generates a factorization system | HTT Prop. 5.5.5.7 |
@@ -221,7 +221,7 @@ The statement has to fix what each former means. "The kernel has a model" is wor
 | Γ | the set of tuples of values, one for each entry, of the types given |
 | ⋆, (X⃗ ▸ Z), t →_A u in gap g, t ≡ u | an object; a map X₁ ⊗ … ⊗ Xₙ → Z; a cell in gap g with these ends, by O1; a path from t to u |
 | a family (S⃗ ▸ ⋆) | the data Fib of §7 over S₁ ⊗ … ⊗ Sₙ, that is, by S5 of C.5, a fibration of the variance and side of the family |
-| coh_{Θ,A}[σ] | by S3 there is a diagram ρ of Θ₀ with a path from κ ∘ ρ to σ. The value is the image under ρ of the one cell of 𝔉(Θ₀) that SC gives, moved along this path to the type A[σ]. If Θ has no entries of type ≡, ρ is σ |
+| coh_{Θ,A}[σ] | S3 gives a diagram ρ of Θ₀, chosen by S1, with a path from κ ∘ ρ to σ. The value is the image under ρ of the one cell of 𝔉(Θ₀) that SC gives, moved along this path to the type A[σ]. If Θ has no entries of type ≡, ρ is σ |
 | con_{E,C}(p)[e] | a value of C at e, as follows. At (≡) and (lift), a value chosen from the contractible space of values with a path to p over the path from δ to e. At (mor), the target of the cocartesian lift, starting at p, of the arrow h from (σ, 1_σ) to (τ, h), in the left fibration of values of C (S8). conβ is the path to p at δ |
 | eqv, eqv° | the path that corresponds to the equivalence t, and the cell that joins its arrow to t |
 | U_X(μΔ), υ, [σ] | an initial object of the ∞-category of ⟦Δ⟧-structures and strong morphisms, its structure, and the morphism to σ. Its carriers may lie over an object or over ⋆ |
@@ -269,7 +269,7 @@ None of these may be an assumption, in the record or elsewhere. Each is proved a
 
 **Meaning of the defined notions.** The following are also required, since a reader interprets kernel theorems through them:
 
-> **Thm S″ (adequacy).** In every `StandardModel`: Core(Y) means the largest groupoid with a map to Y that is monic; Img(g) the full subobject on the image; Fib(X) the cocartesian fibrations over X; `grpd_k` the property that all cells of dimension ≥ k are invertible; `trunc n` the property that the map δ_n of §9 is an equivalence, that is: for n ≥ 0, every cell of dimension > n is invertible and the space of cells between two parallel cells of dimension n is empty or contractible; for n = −1, C is empty or the point; for n = −2, C is the point; and the instances of §6 (products, pullbacks, commas, Hom, residuals, tensors, coproducts, pushouts, free objects, ℕ) the constructions of C with these names.
+> **Thm S″ (adequacy).** In every `StandardModel`: Core(Y) means the largest groupoid with a map to Y that is monic; Img(g) the full subobject on the image; Fib(X), for each variance and side, the fibrations over X of this variance and side; `grpd_k` the property that all cells of dimension ≥ k are invertible; `trunc n` the property that the map δ_n of §9 is an equivalence, that is: for n ≥ 0, every cell of dimension > n is invertible and the space of cells between two parallel cells of dimension n is empty or contractible; for n = −1, C is empty or the point; for n = −2, C is the point; and the instances of §6 (products, pullbacks, commas, Hom, residuals, tensors, coproducts, pushouts, free objects, ℕ) the constructions of C with these names.
 
 ---
 
@@ -287,7 +287,7 @@ None of these may be an assumption, in the record or elsewhere. Each is proved a
 
 "Closed term" ranges over the full kernel, with opaque definitions. Thm 13 reduces that case to terms without them.
 
-**Method and sources.** The proof glues the model C with the closed syntax: Gl is the comma ∞-category C ↓ G, where G sends an object of the syntax to its closed points and cells. Thm S has to hold in Gl in a relative form, in which the syntactic component of a term is the term itself. The arguments are in `notes/canonicity-new-kernel-assembled.md`, `notes/canonicity-one-coherence-rule.md`, `notes/canonicity-descent-and-image.md`, `notes/structures-over-the-sort-canonicity.md` §§4–5, `notes/three-simplifications.md` §5, `notes/theorem-r-proof.md` §S.6, `notes/syn-pair-algebraic-gluing.md` and `notes/kernel-soundness.md` §62. Any other proof of the theorem is equally acceptable. No assumption beyond `StandardModel` is allowed. A verified evaluation program is not required.
+**Method and sources.** The proof glues the model C with the closed syntax: Gl is the comma ∞-category C ↓ G, where G sends an object of the syntax to its closed points and cells. Thm S has to hold in Gl in a relative form, in which the syntactic component of a term is the term itself. The arguments are in `notes/canonicity-new-kernel-assembled.md`, `notes/canonicity-one-coherence-rule.md`, `notes/canonicity-descent-and-image.md`, `notes/structures-over-the-sort-canonicity.md` §§4–5, `notes/three-simplifications.md` §5, `notes/theorem-r-proof.md` §S.6, `notes/syn-pair-algebraic-gluing.md` `notes/kernel-soundness.md` §62, and `notes/multimap-presentation.md` §7 for the gluing over lists of inputs. Any other proof of the theorem is equally acceptable. No assumption beyond `StandardModel` is allowed. A verified evaluation program is not required.
 
 *Not claimed, and false:* that G preserves last structures. A closed point of a coinductive object need not have a finite normal form.
 
@@ -297,7 +297,7 @@ None of these may be an assumption, in the record or elsewhere. Each is proved a
 
 These are theorems about derivability in the kernel, so they need neither the model nor Part C. "There is a term of type A over Γ" means a term given by a Rocq function of the parameters, with a typing proof that covers all values of the parameters. The maps and objects that a statement names are fixed terms (Def 21). A statement that some other map of the same type exists does not count. A *property* is a telescope P over Γ such that for two elements of it there are terms of type ≡ that join them entry by entry, each moved along the earlier ones.
 
-Statements about fibrations are required in the cocartesian and the cartesian form and at both sides, Thm 27.1 included. Thm 15 transfers a statement from one variance to the other, and Thm 16 from one side to the other.
+Statements about fibrations are required in the cocartesian and the cartesian form and at both sides, Thm 27.1 included. Thm 15 transfers a statement from one variance to the other, and Thm 16 from one side to the other. The image of a term named in Def 21 is joined by a cell of type ≡, or by a canonical equivalence, to the term that the dual statement names. This comparison is part of the transfer.
 
 **Thm 17. Calculus of ≡.** In every gap and dimension, and between objects: inverses, composites, whiskerings and their laws, as terms. |c| is invertible. Inv(t) is a property, and it holds iff t has the inverse data of (eqv). If t ≡ t′ and t is invertible, so is t′. (§11, *Closure*: (DES), (DES-inv), (COMP), (S-conj).)
 
@@ -319,8 +319,8 @@ Statements about fibrations are required in the cocartesian and the cartesian fo
 
 **Thm 26. Sources N ×_P X.** (ext) of §11, for fibrations N → P of both variances and at both sides.
 
-**Thm 27. Descent (§§7, 11).** For bases B ⊔_A C (at ≡) and A ⊗ I (at →):
-1. (lift) into ⋆: gluing of families, with the restrictions and transport stated in §7, and uniqueness up to ≡;
+**Thm 27. Descent (§§7, 11).** For bases B ⊔_A C (at ≡), and A ⊗ I, or I ⊗ A at ▷ (at →):
+1. (lift) into ⋆: gluing of families, with the restrictions and transport stated in §7, and uniqueness up to ≡. For ⋆⁻ the cell h : F₀ → F₁ is a map of total objects F₁ → F₀;
 2. (universal): for every family F over the base, the canonical map G_∼(t) → E is invertible. No other fibration data are assumed;
 3. (effective), and (effective⁻).
 
@@ -346,8 +346,9 @@ Statements about fibrations are required in the cocartesian and the cartesian fo
 | F2 | P6 and P10 are used in a slightly different form than the source has: the localization is derived from the density of cubes, and the pullback theorem is stated for marked slices. P13 passes from Steiner complexes to C by density | P6, P10, P13 |
 | F3 | Later entries (Thm 20) are proved in Rocq for one orientation of c, with later entries in the last gap. Other gaps have not been written out | Thm 20 |
 | F4 | The decidability argument is for the sheet of 2026-12-23. The condition "exactly one cell" needs a finite search in some cases (`notes/three-simplifications.md` §1.5), and its cost is unknown. The test for terms of ⋆ is described in `notes/structures-over-a-base.md` §4 | Thms 11, 12 |
-| F5 | Duality D: the images of the components of morphisms, (con) and lift cells are not written out in general. The argument is rule by rule and does not give these terms | Thm 15 |
-| F6 | Canonicity: (arrow) for j ≥ 1 and structures over ⋆ were added after the main proof was read, and their arguments are relative to it. The proof uses a finite list of overlapping cases that was checked by a script (`scripts/lemma-p/critical_pairs.py`), and it needs a proof in Rocq. The presentation of O1 is proved for C. For the glued model of the canonicity proof, its form for lists of inputs is not written out: there is no strict product law for multimaps, so the diagrams need a replacement relative to the syntax (`notes/reviews/multimap-presentation-reading-2026-12-28.md`, M-3) | Thm K |
+| F5 | Duality D: the images of the components of morphisms, (con), lift cells, (arrow), and the symbols (prod), (img) and (fill) are not written out in general. The argument is rule by rule and does not give these terms | Thm 15 |
+| F6 | Canonicity: (arrow) for j ≥ 1 and structures over ⋆ were added after the main proof was read, and their arguments are relative to it. The proof uses a finite list of overlapping cases that was checked by a script (`scripts/lemma-p/critical_pairs.py`), and it needs a proof in Rocq. Signatures with carriers at both sides are not treated separately | Thm K |
+| F7 | The proof of Thm 6 is written for cocartesian families at ◁. For the other three bases the clauses have to be read with the cells reversed or in the other gap. The recursion for ∂ᵢ is taken from `spec/05-derived-constructions.md` §5.3.1 and not proved again | Thm 6 |
 
 ---
 
@@ -404,15 +405,15 @@ Statements about fibrations are required in the cocartesian and the cartesian fo
 3. **General theorems.** Each theorem is proved for all parameters that its statement names. A finite table of cases checked by computation is not a proof of a statement with infinitely many instances. Computation is fine in a proof by reflection whose checker is proved correct.
 4. **One kernel.** There is one definition of the syntax and one of the judgments. All theorems are about it. There is no second version, compatibility layer, superseded file or unused rule.
 5. **No examples in the library.** The default build has definitions and theorems only, and no library file imports a test.
-6. **Tests.** A separate target `make tests` runs the checker of Thm 12 on terms and signatures. *Accepted:* every row of the table *Instances* in §6, streams, the universe of §8, Img, Core, (prod), (img), (fill), the interchangers of cells at two inputs of a map with three inputs, (nat) at an entry with source T ×_E T along the lift map of El, for a carrier over ⋆, (lift) at m for X over ⋆, Y : ⋆ and m : (Y, Y ▸ Y), the component of a morphism at the entry `fun` of the universe, the signature (T full over ⋆⁻; a : ⊤ → T over ⊤; c : Core(T) → T over x ↦ El_x ⊗ I), a signature with one carrier over ⋆⁺ and one over ⋆⁻, an operation with a cell in a middle gap that has one source over Γ and two that move, unfolding of o(x, y) := x ; 1_X in the signature (X; a, b : ⊤ → X; e : F → X) with F := ∀(W; r : ! ; o(a, b) ≡ ! ; a), (arrow) at j = 0, 1, 2. *Refused:* the reverse interchangers; a coherence f ; g → f′ ; g′ over two horizontally composable 2-cells; a last entry with source X ⊗ X; a first entry p : X → A outside a base declaration; a first entry with a coinductive target; (con) at (mor) with target B\A, and with C := (const Z ≡ const ⊤) over Core(Z) for a carrier Z; c : p → q for p, q : x ≡ y; `trunc n` or `grpd_k` at a last carrier; "constantly X" as a value over ⋆; an opaque definition whose body is a variable.
+6. **Tests.** A separate target `make tests` runs the checker of Thm 12 on terms and signatures. *Accepted:* every row of the table *Instances* in §6, streams, the universe of §8, Img, Core, (prod), (img), (fill), the interchangers of cells at two inputs of a map with three inputs, (nat) at an entry with source T ×_E T along the lift map of El, for a carrier over ⋆, (lift) at m for X over ⋆, Y : ⋆ and m : (Y, Y ▸ Y), the component of a morphism at the entry `fun` of the universe, the signature (T full over ⋆⁻; a : ⊤ → T over ⊤; c : Core(T) → T over x ↦ El_x ⊗ I), a signature with one carrier over ⋆⁺ and one over ⋆⁻, a cell entry in a middle gap between multimaps with three sources, one over Γ and two with carriers, unfolding of o(x, y) := x ; 1_X in the signature (X; a, b : ⊤ → X; e : F → X) with F := ∀(W; r : ! ; o(a, b) ≡ ! ; a), (arrow) at j = 0, 1, 2. *Refused:* the reverse interchangers; a coherence f ; g → f′ ; g′ over two horizontally composable 2-cells; a last entry with source X ⊗ X; a first entry p : X → A outside a base declaration; a first entry with a coinductive target; (con) at (mor) with target B\A, and with C := (const ∅ ≡ const ⊤) over Core(Z), for a carrier Z and ∅ the empty object, where only the source is at fault; c : p → q for p, q : x ≡ y; `trunc n` or `grpd_k` at a last carrier; "constantly X" as a value over ⋆; an opaque definition whose body is a variable.
 7. **Build.** Fast builds are a requirement of the project, and slow files are defects.
-   - A clean default build takes at most 2 minutes of wall time with `make -j4` on 4 cores and 16 GB of memory. The build of pinned published libraries is not counted.
-   - No file takes more than 10 seconds, and no single command (a definition, a tactic step or a `Qed`) more than 2 seconds. `make timing` prints both, and fails if a limit is exceeded.
-   - No proof in the library rests on evaluating a large closed term. `vm_compute` and `native_compute` occur only in tests and in proofs by reflection (H.3) that stay within these limits.
+   - No proof in the library rests on evaluating a large closed term. `vm_compute` and `native_compute` occur only in tests and in proofs by reflection (H.3) that stay within the limits below.
+   - All times are wall times of a clean build with `make -j4` on 4 cores and 16 GB of memory, without the pinned published libraries. Parts A and B take at most 2 minutes. Parts C and D together take at most 2 minutes more, and Part E at most 2 minutes more. Each of the three is a target of its own, and the default target builds all three.
+   - In these targets no file takes more than 10 seconds, and no single command (a definition, a tactic step or a `Qed`) more than 2 seconds. `make timing` prints both, and fails if a limit is exceeded.
    - `make tests` takes at most 2 minutes more.
    - The Rocq version and all libraries are pinned.
 
-   *Why these limits are attainable.* General lemmas about an inductive syntax are checked in milliseconds. The Rocq code of this project built in 28 seconds on 4 cores on 22 December 2026 (`notes/port-scope.md`). The build became slow through tables of examples, computed closed terms and repeated conversion of large terms, and this document rules out all three.
+   *Why these limits are attainable.* General lemmas about an inductive syntax are checked in milliseconds. An earlier stage of this project's Rocq code built in 28 seconds on 4 cores (`notes/port-scope.md`). It had syntax and typing, and no soundness or canonicity proof. The build became slow through tables of examples, computed closed terms, and case analysis over large tables of rules. This document rules out the first two, and the third is avoided by general lemmas about all rules.
 8. **Readable statements.** One file, `Statements.v`, states every theorem of Parts B–E as a definition of type `Prop` or `Type`, under its number in this document. It imports definitions only. Each definition of Part A has a comment with its number and the section of the sheet. Each field of `StandardModel` has its label (P1–P14, O1, O2) and its source.
 
 ---
@@ -457,10 +458,10 @@ Def 1–4  syntax, judgments
               S7, S8 use Thm S at shorter signatures, in one induction
               S9–S13
                  └─ Thm S ─┬─ Corollary S′, Thm S″
-                           └─ Def 25, Thm K
+                           └─ Def 25, Thm K   (in the notes' proof also Thm 15, 16)
 ```
 
 - Def 14 uses Def 18 and the pullback of a family (Def 21), and Def 18 uses the last structures of Def 16. These definitions are mutually recursive on the size of the signature. A universe inside a value of another universe is an example.
 - Def 7, 9 and 10 are mutually recursive as well, since a coherence may contain coherences over smaller contexts.
 - Thm S uses Thms 1–9 and 13, and nothing from Part E. So Part C and Part E can be done independently.
-- Thm K uses Thm S and Thms 9–11 and 13.
+- Thm K uses Thm S and Thms 9–11 and 13. The proof in the notes also uses Thms 15 and 16, for carriers over ⋆⁻ and at ▷, and through them part of Part E. A proof that treats the four bases directly does not need them.

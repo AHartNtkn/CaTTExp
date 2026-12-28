@@ -121,7 +121,7 @@ The proposal is Core(Y) := ∀(e : X → Y; the datum Inv(ev_k) on the carrier),
 |---|---|
 | ~~A reading of S.3's unread rows~~: done (`reviews/theorem-r-remaining-rows-check-2026-12-23.md`). H-1 (H4′(b) is too strong for nested last expressions with a varying object source; the weaker form used holds), H-2 to H-4: **written in** (§§4.1, 4.8, 5.0). (DESC-maps) is derived and needs no package | this thread, for the write-ins |
 | ~~H2(b) written out beyond the sketch~~: **written** (2026-12-28, `diagram-models.md`), with a correction to H2(a), and **read, holds** (`reviews/diagram-models-independent-reading-2026-12-28.md`) | done |
-| `multimap-presentation.md` §7: the gluing over the syntax for lists of inputs, argued and unread. (§§1 to 6 there, and §4.12 (a), are read) | "Prove the whole kernel sound" |
+| ~~`multimap-presentation.md`, with the gluing for lists of inputs (§7)~~: **read, holds** (`reviews/multimap-presentation-reading-2026-12-28.md`) | done |
 | A reading of T5, `kernel-soundness.md` §62 | a thread other than "Prove the whole kernel sound" and this one |
 | The opaque unfolding with transports at morphisms (S.6, item 1) | written and read (§4.5); (nat) at cells in the sheet: the sheet's thread |
 

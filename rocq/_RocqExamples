@@ -97,6 +97,7 @@ Examples/MiddleGapsDualExamples.v
 Examples/MiddleGapsWordsExamples.v
 Examples/MultimapStructuresExamplesRuns.v
 Examples/OverIdentityExamples.v
+Examples/OverSortCoreFirst.v
 Examples/OverSortDescentExamples.v
 Examples/OverSortExamplesRuns.v
 Examples/OverSortFullExamples.v

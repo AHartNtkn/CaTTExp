@@ -109,7 +109,7 @@ Theorem glued_generators d : ok_sub name star_table (Par d) (gens true 19 (Glued
 Proof.
   destruct (proj1 (andb_true_iff _ _) glued_context) as [w1 w2]. destruct (proj1 (andb_true_iff _ _) glued_signature) as [s1 s2].
   assert (e : Par d = Brep.take 19 (Glued d)) by (destruct d; vm_compute; reflexivity). rewrite e.
-  apply generators_ok; [destruct d; now apply context_of|destruct d; assumption|intros k i [->| ->]; destruct d; vm_compute; reflexivity].
+  apply generators_ok; [destruct d; now apply context_of|destruct d; assumption].
 Qed.
 Example lift_ok : forallb (fun d => holds (Base d) (lift_types d)) [true; false] = true. Proof. vm_cast_no_check (eq_refl true). Qed.
 Lemma onto_ok : forallb (fun d => all_once star_table [is_sub (Par d) (onto d) (Base d)]) [true; false] = true. Proof. vm_cast_no_check (eq_refl true). Qed.

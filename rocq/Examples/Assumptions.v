@@ -5,6 +5,8 @@ Require CaTTExp.Design.InvertibleCells.
 Require CaTTExp.Design.FibrationTests.
 Require CaTTExp.Design.SplitFirstSets.
 Require CaTTExp.Design.OverSortGenerators.
+Require CaTTExp.Design.OverSortRowsTyped.
+Require CaTTExp.Design.OverSortComponents.
 Require CaTTExp.Design.OverSortPair.
 Require CaTTExp.Design.OverSortDescent.
 Require CaTTExp.Design.OverSortEveryType.
@@ -133,6 +135,8 @@ Print Assumptions CaTTExp.Design.SplitFirstSets.comparison_unique.
 Print Assumptions CaTTExp.Design.SplitFirstSets.comparison.
 Print Assumptions CaTTExp.Design.SplitFirstSets.M_least.
 Print Assumptions CaTTExp.Design.OverSortGenerators.generators_ok.
+Print Assumptions CaTTExp.Design.OverSortRowsTyped.star_form_typed.
+Print Assumptions CaTTExp.Design.OverSortComponents.second_component.
 Print Assumptions CaTTExp.Design.OverSortPair.full_pair_context.
 Print Assumptions CaTTExp.Design.OverSortDescent.restrict_ok.
 Print Assumptions CaTTExp.Design.OverSortEveryType.unit_beta_typed.
@@ -347,3 +351,4 @@ Print Assumptions CaTTExp.Core.RowsTyped.kernel_nat_typed.
 Print Assumptions CaTTExp.Core.RowsTyped.kernel_form_typed.
 Print Assumptions CaTTExp.Core.RowsTyped.kernel_unit_typed.
 Print Assumptions CaTTExp.Core.RowsTypedData.kernel_data_typed.
+Print Assumptions CaTTExp.Core.RowsTypedData.all_rows.

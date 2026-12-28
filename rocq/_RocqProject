@@ -276,6 +276,8 @@ Core/CommaSourcesExamples.v
 Core/ImageSource.v
 Core/FullOver.v
 Core/FullOverExamples.v
+Core/Image.v
+Core/ImageExamples.v
 Core/OverObjectExamples.v
 Core/FirstExamples.v
 Core/CoinductiveExamples.v
@@ -311,6 +313,8 @@ Core/OverIdentity.v
 Core/Retraction.v
 Core/PointMorphisms.v
 Core/PullLifts.v
+Core/CommaMaps.v
+Core/TransportBaseChange.v
 Core/PointTransport.v
 Core/PointLifts.v
 Core/PushMaps.v

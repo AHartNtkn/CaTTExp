@@ -629,6 +629,11 @@ impl Checker {
             let asm = self.abc_assemble(&gl, os, ot, ty.path_a).map_err(|x| format!("[assemble] {}", x))?;
             let t = self.infer(asm)?;
             eprintln!("ASSEMBLY ok (with test hypotheses): {}", self.pp_ty(t).len());
+            // split step 1's ks: L1s at the middle move ka ▹ q
+            let k1 = kf_of(self, s1, 9)?;
+            let (_, _, sp1) = self.abc_split(k1, "l1s", &|ck, v| { let n = v.len() - 12; ck.cone_apl_pub(v[n + 3], v[n + 10]) }).map_err(|x| format!("[split l1s] {}", x))?;
+            self.infer(sp1)?;
+            eprintln!("split l1s ok");
         }
         if std::env::var("KBCA_LKF").is_ok() {
             let mut sg1 = vec![w]; sg1.extend_from_slice(c);
@@ -3797,4 +3802,175 @@ pub(crate) struct AbcGoals {
     pub wl: TmId,
     pub leaves: Vec<TmId>,
     pub p1: TmId,
+}
+
+/// splitting a step's ks at its middle move: ks ≡ VCMV(a, b)
+impl Checker {
+    /// VCMV : mv(s₁ ; s₂; kf, kg) ≡ s₁′ ; s₂′ from a : mv(s₁; kf, km) ≡ s₁′, b : mv(s₂; km, kg) ≡ s₂′
+    pub(crate) fn abc_vcmv(&mut self, a: TmId, b: TmId) -> R<TmId> {
+        let (_, al, s1p) = self.eq_ends(a)?;
+        let (_, bl, s2p) = self.eq_ends(b)?;
+        let Tm::Coh(_, aa) = self.st.tmd(al).clone() else { return Err("VCMV: a".into()) };
+        let Tm::Coh(_, ba) = self.st.tmd(bl).clone() else { return Err("VCMV: b".into()) };
+        let (s1, kf, km) = (aa[aa.len() - 1], aa[aa.len() - 5], aa[aa.len() - 2]);
+        let (s2, kg) = (ba[ba.len() - 1], ba[ba.len() - 2]);
+        let (mt, f, f2) = self.eq_ends(kf)?;
+        let (_, h, h2) = self.eq_ends(km)?;
+        let (_, g, g2) = self.eq_ends(kg)?;
+        let (ins, out) = self.io(mt)?;
+        let n = ins.len();
+        let hd = self.mf_head(&format!("abc_vcmv{}", n), &mut |ck, gn| {
+            let (_, _, mt) = ck.gmaps(gn, n);
+            let f = gn.v(ck, "f", mt);
+            let f2 = gn.v(ck, "f2", mt);
+            let t = ck.st.ty(Ty::Eqv(mt, f, f2));
+            let kf = gn.v(ck, "kf", t);
+            let h = gn.v(ck, "h", mt);
+            let h2 = gn.v(ck, "h2", mt);
+            let t = ck.st.ty(Ty::Eqv(mt, h, h2));
+            let km = gn.v(ck, "km", t);
+            let t1 = ck.st.arr(mt, f, h);
+            let s1 = gn.v(ck, "s1", t1);
+            let t1p = ck.st.arr(mt, f2, h2);
+            let s1p = gn.v(ck, "s1p", t1p);
+            let m1 = ck.mv(s1, kf, km)?;
+            let tt = ck.eqv_of(m1, s1p)?;
+            gn.v(ck, "a", tt);
+            let g = gn.v(ck, "g", mt);
+            let g2 = gn.v(ck, "g2", mt);
+            let t = ck.st.ty(Ty::Eqv(mt, g, g2));
+            let kg = gn.v(ck, "kg", t);
+            let t2 = ck.st.arr(mt, h, g);
+            let s2 = gn.v(ck, "s2", t2);
+            let t2p = ck.st.arr(mt, h2, g2);
+            let s2p = gn.v(ck, "s2p", t2p);
+            let m2 = ck.mv(s2, km, kg)?;
+            let tt = ck.eqv_of(m2, s2p)?;
+            gn.v(ck, "b", tt);
+            let v = ck.vc(s1, s2)?;
+            let l = ck.mv(v, kf, kg)?;
+            let r = ck.vc(s1p, s2p)?;
+            ck.eqv_of(l, r)
+        })?;
+        let mut args = ins;
+        args.extend([out, f, f2, kf, h, h2, km, s1, s1p, a, g, g2, kg, s2, s2p, b]);
+        self.coh_at(hd, args)
+    }
+
+    fn abc_head_vars(&mut self, gn: &mut crate::grpd::Gen, h: HeadId) -> Vec<TmId> {
+        let hd = self.st.heads.get(h).clone();
+        let es = self.st.ctxs.get(hd.ctx).clone();
+        let mut vars: Vec<TmId> = vec![];
+        for (i, en) in es.iter().enumerate() {
+            let ty = self.st.inst_ty(en.ty, &vars);
+            let x = gn.v(self, &format!("v{}", i), ty);
+            vars.push(x);
+        }
+        vars
+    }
+
+    /// (S₁, S₂, KF, KG, S₁′, S₂′) of a step statement mv(S₁ ; S₂; KF, KG) ≡ S₁′ ; S₂′
+    fn abc_step_parts(&mut self, h: HeadId, vars: &[TmId]) -> R<[TmId; 6]> {
+        let hd = self.st.heads.get(h).clone();
+        let ty = self.st.inst_ty(hd.ty, vars);
+        let Ty::Eqv(_, l, r) = self.st.tyd(ty).clone() else { return Err("step: not ≡".into()) };
+        let Tm::Coh(_, la) = self.st.tmd(l).clone() else { return Err("step: lhs".into()) };
+        let (x, kf, kg) = (la[la.len() - 1], la[la.len() - 5], la[la.len() - 2]);
+        let Tm::Coh(_, xa) = self.st.tmd(x).clone() else { return Err("step: vc".into()) };
+        let (s1, s2) = (xa[xa.len() - 3], xa[xa.len() - 1]);
+        let Tm::Coh(_, ra) = self.st.tmd(r).clone() else { return Err("step: rhs".into()) };
+        let (s1p, s2p) = (ra[ra.len() - 3], ra[ra.len() - 1]);
+        Ok([s1, s2, kf, kg, s1p, s2p])
+    }
+
+    /// the entries of h's context that a statement built by `f` over them uses
+    fn abc_used(&mut self, h: HeadId, f: &dyn Fn(&mut Checker, &[TmId]) -> R<TyId>) -> R<Vec<usize>> {
+        let mut gn = crate::grpd::Gen { vs: vec![] };
+        let vars = self.abc_head_vars(&mut gn, h);
+        let ty = f(self, &vars)?;
+        let mut vs = vec![];
+        self.st.vars_in_ty(ty, &mut vs);
+        let ids: Vec<VarId> = vars.iter().map(|&t| match self.st.tmd(t) { Tm::Var(v) => *v, _ => unreachable!() }).collect();
+        let mut used = vec![false; ids.len()];
+        for v in vs {
+            if let Some(p) = ids.iter().position(|w| *w == v) {
+                used[p] = true;
+            }
+        }
+        // close under types
+        for k in (0..ids.len()).rev() {
+            if used[k] {
+                let t = self.st.vars[ids[k] as usize].ty;
+                let mut ws = vec![];
+                self.st.vars_in_ty(t, &mut ws);
+                for w in ws {
+                    if let Some(p) = ids.iter().position(|x| *x == w) {
+                        used[p] = true;
+                    }
+                }
+            }
+        }
+        Ok((0..ids.len()).filter(|&k| used[k]).collect())
+    }
+
+    /// a head over the entries `keep` of h's context (others filled by a
+    /// placeholder that the statement must not use)
+    fn abc_pruned_head(&mut self, name: &str, h: HeadId, keep: &[usize], f: &dyn Fn(&mut Checker, &[TmId]) -> R<TyId>) -> R<HeadId> {
+        let keep = keep.to_vec();
+        self.mf_head(name, &mut |ck, gn| {
+            let hd = ck.st.heads.get(h).clone();
+            let es = ck.st.ctxs.get(hd.ctx).clone();
+            let mut vars: Vec<TmId> = vec![];
+            for (i, en) in es.iter().enumerate() {
+                if keep.contains(&i) {
+                    let ty = ck.st.inst_ty(en.ty, &vars);
+                    let x = gn.v(ck, &format!("v{}", i), ty);
+                    vars.push(x);
+                } else {
+                    let ph = *vars.first().unwrap_or(&ck.st.lvl(0));
+                    vars.push(ph);
+                }
+            }
+            f(ck, &vars)
+        })
+    }
+
+    /// split the step instance ks (a coherence over its head's context) at the
+    /// middle move km(vars): returns (a, b, ks ≡ VCMV(a, b))
+    pub(crate) fn abc_split(&mut self, ks: TmId, tag: &str, km: &dyn Fn(&mut Checker, &[TmId]) -> R<TmId>) -> R<(TmId, TmId, TmId)> {
+        let Tm::Coh(h, args) = self.st.tmd(ks).clone() else { return Err("split: not a coherence".into()) };
+        let fa = |ck: &mut Checker, vars: &[TmId]| -> R<TyId> {
+            let [s1, _, kf, _, s1p, _] = ck.abc_step_parts(h, vars)?;
+            let k = km(ck, vars)?;
+            let l = ck.mv(s1, kf, k)?;
+            ck.eqv_of(l, s1p)
+        };
+        let fb = |ck: &mut Checker, vars: &[TmId]| -> R<TyId> {
+            let [_, s2, _, kg, _, s2p] = ck.abc_step_parts(h, vars)?;
+            let k = km(ck, vars)?;
+            let l = ck.mv(s2, k, kg)?;
+            ck.eqv_of(l, s2p)
+        };
+        let ka = self.abc_used(h, &fa)?;
+        let kb = self.abc_used(h, &fb)?;
+        let ha = self.abc_pruned_head(&format!("abc_spA_{}", tag), h, &ka, &fa)?;
+        let hb = self.abc_pruned_head(&format!("abc_spB_{}", tag), h, &kb, &fb)?;
+        let (ka2, kb2) = (ka.clone(), kb.clone());
+        let hs = self.mf_head(&format!("abc_spS_{}", tag), &mut |ck, gn| {
+            let vars = ck.abc_head_vars(gn, h);
+            let va: Vec<TmId> = ka2.iter().map(|&i| vars[i]).collect();
+            let vb: Vec<TmId> = kb2.iter().map(|&i| vars[i]).collect();
+            let a = ck.coh_at(ha, va)?;
+            let b = ck.coh_at(hb, vb)?;
+            let v = ck.abc_vcmv(a, b)?;
+            let k = ck.st.tm(Tm::Coh(h, vars.clone()));
+            ck.eqv_of(k, v)
+        })?;
+        let aa: Vec<TmId> = ka.iter().map(|&i| args[i]).collect();
+        let ba: Vec<TmId> = kb.iter().map(|&i| args[i]).collect();
+        let a = self.coh_at(ha, aa)?;
+        let b = self.coh_at(hb, ba)?;
+        let s = self.coh_at(hs, args)?;
+        Ok((a, b, s))
+    }
 }

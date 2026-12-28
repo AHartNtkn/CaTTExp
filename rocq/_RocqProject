@@ -16,6 +16,7 @@ Kernel/Places.v
 Kernel/Operations.v
 Kernel/Rules.v
 Kernel/Notions.v
+Statements.v
 Checker/Decide.v
 Checker/Check.v
 Facts/CounitUnique.v

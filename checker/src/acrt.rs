@@ -2499,7 +2499,14 @@ impl Checker {
                 }
             }
         }
-        let names: Vec<String> = (0..found.len()).map(|i| format!("a{}", i)).collect();
+        let plusnat = std::env::var("KGEN_PLUSNAT").is_ok();
+        let mut names: Vec<String> = (0..found.len()).map(|i| format!("a{}", i)).collect();
+        if plusnat {
+            for (i, &t) in found.iter().enumerate() {
+                let ty = self.infer(t)?;
+                if matches!(self.st.tyd(ty), Ty::Eqv(..)) && self.pp(t).starts_with("nat(") { names[i] = format!("+a{}", i); }
+            }
+        }
         let mut atoms: Vec<(&str, TmId)> = extra.to_vec();
         for (i, &t) in found.iter().enumerate() { atoms.push((names[i].as_str(), t)); }
         if std::env::var("KGEN_DEBUG").is_ok() {
@@ -3102,7 +3109,7 @@ impl Checker {
     }
 
     /// MVK's two moves' cells, A and B, from MVK(s; A, B)
-    fn rt_mvk_parts(&mut self, mk: TmId) -> R<(TmId, TmId)> {
+    pub(crate) fn rt_mvk_parts(&mut self, mk: TmId) -> R<(TmId, TmId)> {
         let Tm::Coh(_, a) = self.st.tmd(mk).clone() else { return Err("not an MVK".into()) };
         Ok((a[a.len() - 7], a[a.len() - 2]))
     }

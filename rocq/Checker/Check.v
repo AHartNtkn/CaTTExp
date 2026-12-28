@@ -7,9 +7,9 @@ From CaTTExp.Checker Require Export Decide.
 
 Definition opt {A} (o : option A) : bool := match o with Some _ => true | None => false end.
 Definition over_b (k : nat) (t : tm) : bool := over_last k t.
-Definition full_entry_b (e : entry) : bool := match e with el _ _ n => n =? 8 | over_value _ _ n => n =? 4 | over_cell _ _ _ _ n => n =? 2
-  | star_cell k _ _ _ bs n => n =? match k, bs with Eq, [] => 4 | _, _ => 2 end | _ => true end.
-Definition cut_entry_b (e : entry) : bool := match e with over_value _ _ 1 | over_cell _ _ _ _ 1 | star_cell _ _ _ _ _ 1 => true | _ => full_entry_b e end.
+Definition full_entry_b (e : entry) : bool := match e with
+  | over_value_first _ _ | over_cell_first _ _ | star_cell_first _ _ _ _ => false
+  | _ => true end.
 Definition closed_b (es : list entry) : bool := match es with
   | field A _ :: es => negb (opt (proj_of es (target_of A))) && negb (opt (el_of es (target_of A)))
   | over _ :: field A _ :: es => negb (opt (el_of es (target_of A))) | _ => true end.
@@ -54,7 +54,7 @@ Definition star_comma_at (P : sg) (X : tm) (r : option nat) (flip : bool) (F G :
 
 (* N ↓ X and X ↓ N over ⋆: the arguments flip, N, F, x, M, G, r of [star_comma_sg], for the carrier X = var i *)
 Definition star_comma_args (P : sg) (X : tm) : option (bool * tm * family * option tm * tm * family) := match entries P with
-  | [star_cell To F G r [] 2; field _ _; field _ _; carrier] =>
+  | [star_cell To F G r []; field _ _; field _ _; carrier] =>
       match star_comma_at P X r false F G with Some a => Some a | None => star_comma_at P X r true G F end
   | _ => None end.
 
@@ -112,29 +112,42 @@ Definition placed_step (m : mode) (vis hid : list entry) (bz : option tm) (P : s
 Definition entries_step (m : mode) (vis hid : list entry) (bz : option tm) (es : list entry) : bool :=
   match es with [] => true | e :: es => check_entries previous m vis hid bz es && check_entry previous m vis hid bz es e end.
 
+Definition value_fits_step (vis hid : list entry) (bz : option tm) (es : list entry) (w : value) (r : option nat) : bool :=
+  match fst (fst (declared es)) with maps [S_] (var X) => eqtm S_ (val_source w) &&
+    match el_of es X with Some (Fam v s _) => match value_sign w with None => true | Some (v', s') => sign_beq v v' && side_beq s s' end | _ => false end | _ => false end
+  && check_term previous (es ++ vis) hid bz w && recorded_b es (val_total w) r.
+
+Definition cell_fits (es : list entry) (i : option (list tm)) (r : option nat) : bool :=
+  let A := fst (fst (declared es)) in match A with cell k g A' _ _ =>
+    (match i with Some inverse => length inverse =? match k, A' with Eq, maps _ _ => 2 | _, _ => 0 end | None => true end) &&
+    match el_of es (target_of A) with Some (Fam _ s _) => g =? gap_at s | _ => false end | _ => false end
+  && forallb (fun t => recorded_b es t r) (inputs (view (pT (cell_transport es)))).
+
+Definition star_fits_step (vis hid : list entry) (bz : option tm) (es : list entry) (F G : value) : bool :=
+  closed_b es && check_term previous (es ++ vis) hid bz F && check_term previous (es ++ vis) hid bz G && eqtm (val_source F) (val_source G) &&
+  match value_sign F, value_sign G with Some (a, b), Some (a', b') => sign_beq a a' && side_beq b b' | _, _ => true end.
+
 Definition entry_step (m : mode) (vis hid : list entry) (bz : option tm) (es : list entry) (e : entry) : bool :=
   let alone := match es with field A _ :: es => negb (opt (proj_of es (target_of A))) | _ => true end in
   match e with
   | carrier => closed_b es
   | proj B => negb (mode_eqb m LastOnly) && match es with carrier :: _ => check_fixed previous (es ++ vis) hid bz B | _ => false end
-  | el _ _ _ => negb (mode_eqb m LastOnly) && match es with carrier :: _ => true | proj _ :: _ => opt bz | _ => false end
+  | el _ _ => negb (mode_eqb m LastOnly) && match es with carrier :: _ => true | proj _ :: _ => opt bz | _ => false end
   | field A r => closed_b es && of_maps_b A && let '(Xs, Z) := base_type A in zipb (recorded_b es) Xs r &&
       (if opt (el_of es (target_of A)) then star_type_b A && (length Xs =? 1) else true) && match m with
       | AnySignature => forallb (check_cov previous (es ++ vis) hid bz) Xs && check_cov previous (es ++ vis) hid bz Z && not_total_b (es ++ vis) Z
       | FirstOnly => forallb (check_cov previous (es ++ vis) hid bz) Xs && match Z with var i => is_carrier es i | _ => false end
       | LastOnly => check_cov previous (es ++ vis) hid bz Z && not_total_b (es ++ vis) Z && existsb (fun i => check_from previous vis hid bz es (nth i Xs (var 0)) && forallb (check_fixed previous (es ++ vis) hid bz) (firstn i Xs ++ skipn (S i) Xs)) (seq 0 (length Xs)) end
   | over _ => negb (mode_eqb m LastOnly) && match es with field A _ :: es => opt (proj_of es (target_of A)) | _ => false end
-  | over_value w r _ => negb (mode_eqb m LastOnly) && alone && match fst (fst (declared es)) with maps [S_] (var X) => eqtm S_ (val_source w) &&
-        match el_of es X with Some (Fam v s _) => match value_sign w with None => true | Some (v', s') => sign_beq v v' && side_beq s s' end | _ => false end | _ => false end
-      && check_term previous (es ++ vis) hid bz w && recorded_b es (val_total w) r
-  | over_cell w c i r _ => negb (mode_eqb m LastOnly) && alone && let A := fst (fst (declared es)) in match A with cell k g A' _ _ =>
-        (length i =? match k, A' with Eq, maps _ _ => 2 | _, _ => 0 end) &&
-        match el_of es (target_of A) with Some (Fam _ s _) => g =? gap_at s | _ => false end | _ => false end
-      && forallb (fun t => recorded_b es t r) (inputs (view (pT (fst (cell_over es w c)))))
-  | star_cell k F G r bs _ => negb (mode_eqb m FirstOnly) && closed_b es && check_term previous (es ++ vis) hid bz F && check_term previous (es ++ vis) hid bz G && eqtm (val_source F) (val_source G) &&
-      match value_sign F, value_sign G with Some (a, b), Some (a', b') => sign_beq a a' && side_beq b b' | _, _ => true end &&
+  | over_value w r => negb (mode_eqb m LastOnly) && alone && value_fits_step vis hid bz es w r
+  | over_cell _ _ i r => negb (mode_eqb m LastOnly) && alone && cell_fits es (Some i) r
+  | star_cell k F G r bs => negb (mode_eqb m FirstOnly) && star_fits_step vis hid bz es F G &&
       (if mode_eqb m LastOnly then check_from previous vis hid bz es (val_source F) else check_cov previous (es ++ vis) hid bz (val_source F)) &&
-      match bs with [] => true | _ => eqk k Eq && Nat.even (length bs) end && recorded_b es (val_total (fst (star_ends F G))) r end.
+      match bs with [] => true | _ => eqk k Eq && Nat.even (length bs) end && recorded_b es (val_total (fst (star_ends F G))) r
+  | over_value_first w r => mode_eqb m AnySignature && alone && value_fits_step vis hid bz es w r
+  | over_cell_first _ r => mode_eqb m AnySignature && alone && cell_fits es None r
+  | star_cell_first F G r _ => mode_eqb m AnySignature && star_fits_step vis hid bz es F G &&
+      check_cov previous (es ++ vis) hid bz (val_source F) && recorded_b es (val_total (fst (star_ends F G))) r end.
 
 Definition from_step (vis hid : list entry) (bz : option tm) (es : list entry) (t : tm) : bool := match t with
   | var i => is_carrier es i
@@ -200,7 +213,7 @@ Definition lies_step (hid : list entry) (Z : tm) (vis : list entry) (S_ : tm) : 
   | gen P 0 =>
       let comma := lies_comma_test hid Z vis P S_ in
       let star := match entries P with
-        | [star_cell _ _ _ _ _ _; field (maps _ L') _; field (maps _ L) _; _] =>
+        | [star_cell _ _ _ _ _; field (maps _ L') _; field (maps _ L) _; _] =>
             let try := lies_star_test hid Z vis P S_ in
             match try false (unwk 2 L') with Some q => Some q | None => try true (unwk 1 L) end
         | _ => None end in
@@ -242,8 +255,8 @@ Definition sliced_step (hid : list entry) (Z : tm) (vis es : list entry) : bool 
   let right := slice_right_test in
   match es with
   | [] => true
-  | el _ _ _ :: es | over_value _ _ _ :: es | over_cell _ _ _ _ _ :: es => rec es
-  | star_cell _ F _ _ _ _ :: es => opt (lies es (val_source F)) && rec es
+  | el _ _ :: es | over_value _ _ :: es | over_cell _ _ _ _ :: es => rec es
+  | star_cell _ F _ _ _ :: es => opt (lies es (val_source F)) && rec es
   | over w :: field A _ :: es => match target A with
       | var i => is_carrier es i && match list_ es A, lies es (target A) with Some q, Some q' => right A (C es) q' q w | _, _ => false end | _ => false end && rec es
   | proj B :: carrier :: es => eqtm B (C (carrier :: es)) && rec es
@@ -290,7 +303,7 @@ Definition sliced_b n := check_sliced (checks_at n).
 Definition dir_mode (P : sg) := match dir_of P with First => FirstOnly | Last => LastOnly end.
 (* The place of the carrier under an entry El with the total object j, and its variance and side. *)
 Fixpoint el_place (es : list entry) (j : nat) : option (nat * (sign * side)) := match es with [] => None
-  | el v s 8 :: es' => if j =? total entry_size es' then Some (j - (match es' with proj _ :: _ => 2 | _ => 1 end), (v, s)) else el_place es' j
+  | el v s :: es' => if j =? total entry_size es' then Some (j - (match es' with proj _ :: _ => 2 | _ => 1 end), (v, s)) else el_place es' j
   | _ :: es' => el_place es' j end.
 
 Definition generated_family (W : tm) : list (tm * family) :=
@@ -451,7 +464,7 @@ Definition side_b (s : side_condition) : bool := match s with
   | s_gap k g A => (eqk k Eq || directed_b A) && match A with star => eqk k Eq && (g =? 0) | maps Xs _ => g <=? length Xs | cell _ g' _ _ _ => g =? g' end
   | s_coherent Θ A => coherent_b depth Θ A | s_cells A => match A with star => false | _ => true end | s_maps A => of_maps_b A
   | s_signature P => placed_b depth (dir_mode P) [] [] None P
-  | s_any P => entries_b depth AnySignature [] [] None (entries P) && match entries P with [] => true | e :: es => cut_entry_b e && forallb full_entry_b es end end.
+  | s_any P => entries_b depth AnySignature [] [] None (entries P) && match entries P with [] => true | _ :: es => forallb full_entry_b es end end.
 
 (* What went wrong: the first judgment that fails, with the type that the table gives *)
 Inductive result_ := fine | no_rule (J : judgment) | other_type (t : tm) (found wanted : ty) | side_fails (J : judgment) | out_of_fuel.

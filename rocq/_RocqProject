@@ -50,11 +50,13 @@ Facts/PlaceChecks.v
 Facts/PlaceDecoders.v
 Facts/PlacesSound.v
 Facts/Presupposition.v
+Facts/SignaturePrefixes.v
 Facts/RunSound.v
 Facts/SideChecks.v
 Facts/SliceChecks.v
 Facts/SplitFirstSets.v
 Facts/Substitution.v
+Facts/ScopeTraversal.v
 Facts/SubstitutionJudgment.v
 Facts/TreeEnumeration.v
 Facts/PastingOrder.v

@@ -8,12 +8,6 @@ Proof.
   rewrite andb_true_iff, eqk_eq. intros [kind checked]. split; [exact kind|now apply IH].
 Qed.
 
-Lemma cut_entry_b_sound e : cut_entry_b e = true -> cut_entry e.
-Proof.
-  destruct e; try solve [apply full_entry_b_sound];
-    destruct n as [|[|n]]; try solve [apply full_entry_b_sound]; exact (fun _ => I).
-Qed.
-
 Theorem side_b_sound s : side_b s = true -> side_holds s.
 Proof.
   destruct s as [k g A|Θ A|A|A|P|P]; cbn [side_b side_holds].
@@ -31,7 +25,5 @@ Proof.
   - rewrite andb_true_iff. intros [checked complete]. split.
     + exact (check_entries_sound _ (checks_at_sound depth) AnySignature [] [] None (entries P) checked).
     + destruct (entries P) as [|e es]; [exact I|].
-      apply andb_true_iff in complete as [cut full].
-      split; [now apply cut_entry_b_sound|].
-      exact (forallb_sound full_entry_b full_entry full_entry_b_sound es full).
+      exact (forallb_sound full_entry_b full_entry full_entry_b_sound es complete).
 Qed.

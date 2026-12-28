@@ -74,6 +74,41 @@ Proof. apply leqb_eq, oeqb_eq, Nat.eqb_eq. Qed.
 Local Lemma oeqb_nat_eq x y : oeqb Nat.eqb x y = true <-> x = y.
 Proof. apply oeqb_eq, Nat.eqb_eq. Qed.
 
+Local Lemma andb_reflect a b P Q :
+  (a = true <-> P) -> (b = true <-> Q) -> (a && b = true <-> P /\ Q).
+Proof. now intros left right; rewrite andb_true_iff, left, right. Qed.
+
+(* Build the conjunction of field equalities by following the comparison.
+   Each leaf uses its own reflection lemma or structural induction hypothesis. *)
+Local Ltac reflect_fields :=
+  lazymatch goal with
+  | |- (if _ then _ else false) = true <-> _ =>
+      apply andb_reflect; reflect_fields
+  | |- (_ && _) = true <-> _ =>
+      apply andb_reflect; reflect_fields
+  | |- Nat.eqb ?x ?y = true <-> _ => exact (Nat.eqb_eq x y)
+  | |- Bool.eqb ?x ?y = true <-> _ => exact (eqb_true_iff x y)
+  | |- eqk ?x ?y = true <-> _ => exact (eqk_eq x y)
+  | |- dir_beq ?x ?y = true <-> _ => exact (dir_beq_eq x y)
+  | |- sign_beq ?x ?y = true <-> _ => exact (sign_beq_eq x y)
+  | |- side_beq ?x ?y = true <-> _ => exact (side_beq_eq x y)
+  | |- leqb (oeqb Nat.eqb) ?xs ?ys = true <-> _ =>
+      exact (leqb_option_nat_eq xs ys)
+  | |- oeqb Nat.eqb ?x ?y = true <-> _ => exact (oeqb_nat_eq x y)
+  | |- leqb (peqb ?e) ?xs ?ys = true <-> _ =>
+      match goal with
+      | H : list_all _ _ xs |- _ => exact (leqb_pairs_eq e xs H ys)
+      end
+  | |- leqb ?e ?xs ?ys = true <-> _ =>
+      match goal with
+      | H : list_all _ _ xs |- _ => exact (leqb_eq_all e xs H ys)
+      end
+  | |- ?e ?x ?y = true <-> _ =>
+      match goal with
+      | H : forall z, e x z = true <-> _ |- _ => exact (H y)
+      end
+  end.
+
 Lemma syntax_eqb_eq :
   (forall A B, eqty A B = true <-> A = B) /\
   (forall t u, eqtm t u = true <-> t = u) /\
@@ -98,22 +133,7 @@ Proof.
   (* The comparisons of boundary pairs use the body of [peqb] inline. *)
   all: change (fun a b : tm * tm =>
     if eqtm (fst a) (fst b) then eqtm (snd a) (snd b) else false) with (peqb eqtm).
-  all: repeat rewrite andb_true_iff.
-  all: repeat first
-    [ progress rewrite Nat.eqb_eq
-    | progress rewrite eqb_true_iff
-    | progress rewrite eqk_eq
-    | progress rewrite dir_beq_eq
-    | progress rewrite sign_beq_eq
-    | progress rewrite side_beq_eq
-    | progress rewrite leqb_option_nat_eq
-    | progress rewrite oeqb_nat_eq
-    | match goal with H : forall y, ?e ?x y = true <-> _
-                      |- context [?e ?x ?y = true] => rewrite (H y) end
-    | match goal with H : list_all _ _ ?xs |- context [leqb ?e ?xs ?ys = true] =>
-        rewrite (leqb_eq_all e xs H ys) end
-    | match goal with H : list_all _ _ ?xs |- context [leqb (peqb ?e) ?xs ?ys = true] =>
-        rewrite (leqb_pairs_eq e xs H ys) end ].
+  all: eapply iff_trans; [reflect_fields|].
   all: split;
     [ intros same; decompose [and] same; now subst
     | injection 1; intros; repeat split; assumption ].

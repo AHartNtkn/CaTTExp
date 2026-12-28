@@ -75,16 +75,26 @@ Definition target_fam (es : list entry) (A : ty) : family := match el_of es (tar
 Definition star_sign (F G : value) : sign := match value_sign F, value_sign G with Some (v, _), _ | None, Some (v, _) => v | _, _ => Cocart end.
 (* a map of ⋆⁺ from F to G goes from the total object of F, and one of ⋆⁻ from that of G *)
 Definition star_ends (F G : value) : value * value := match star_sign F G with Cocart => (F, G) | Cart => (G, F) end.
+Fixpoint star_boundary_types (T S_ : ty) (bs : list (tm * tm)) : ty * ty := match bs with
+  | a :: b :: bs => let a := Pair T S_ (fst a) (snd a) in let b := Pair T S_ (fst b) (snd b) in
+      star_boundary_types (eq_fst a b) (eq_snd_over a b) bs
+  | _ => (T, S_) end.
 Definition star_types (F G : value) (bs : list (tm * tm)) : ty * ty :=
   let '(F, G) := star_ends F G in
-  let fix go T S_ bs := match bs with
-    | a :: b :: bs => let a := Pair T S_ (fst a) (snd a) in let b := Pair T S_ (fst b) (snd b) in go (eq_fst a b) (eq_snd_over a b) bs
-    | _ => (T, S_) end in
   let F' := wkv 1 F in let G' := wkv 1 G in
-  go (maps [val_total F] (val_total G))
+  star_boundary_types (maps [val_total F] (val_total G))
      (eqT (maps [val_total F'] (val_source F')) (thenm (val_total F') (val_total G') (val_source F') (var 0) (val_map G')) (val_map F')) bs.
-Definition cell_over (es : list entry) (w c : tm) : pair * pair :=               (* r ▹ El and its value *)
-  let '(A, _, o) := declared es in let T := transport (dim (view A)) (target_fam es A) (view A) (var o) in (T, Pair (pT T) (pS T) w c).
+Fixpoint first_star_faces (bs : list (tm * tm)) : list (tm * tm) := match bs with
+  | a :: b :: bs => (fst a, fst b) :: first_star_faces bs
+  | _ => [] end.
+Definition star_first_type (F G : value) (bs : list (tm * tm)) : ty :=
+  let '(F, G) := star_ends F G in
+  fold_left (fun T ab => eqT T (fst ab) (snd ab)) bs (maps [val_total F] (val_total G)).
+(* The transport r ▹ El and its value. Only the former is needed at the first part. *)
+Definition cell_transport (es : list entry) : pair :=
+  let '(A, _, o) := declared es in transport (dim (view A)) (target_fam es A) (view A) (var o).
+Definition cell_over (es : list entry) (w c : tm) : pair * pair :=
+  let T := cell_transport es in (T, Pair (pT T) (pS T) w c).
 (* F ≡ G for families over S⃗ is an equivalence over S⃗. So the value (w, c) of a cell r : u ≡ v comes with inverse data for the
    map S ×_u E → S ×_v E that it gives (from S ×_v E to S ×_u E for cartesian families) *)
 Definition value_map (es : list entry) (w c : tm) : tm * tm * tm :=
@@ -95,42 +105,55 @@ Definition value_map (es : list entry) (w c : tm) : tm * tm * tm :=
 Definition part_ty (es : list entry) (e : entry) (j : nat) : ty := let v := var in match e with
   | carrier => star
   | proj B => maps [v 0] B
-  | el s o _ => let x := match es with proj _ :: _ => 1 | _ => 0 end in fib_ty s o (v (x + j)) (v (j - 1)) (v (j - 2)) j (v (j - 3)) (v (j - 4)) (v (j - 5)) (v (j - 6)) (v (j - 7))
+  | el s o => let x := match es with proj _ :: _ => 1 | _ => 0 end in fib_ty s o (v (x + j)) (v (j - 1)) (v (j - 2)) j (v (j - 3)) (v (j - 4)) (v (j - 5)) (v (j - 6)) (v (j - 7))
   | field A _ => A
   | over w => let '(A, _, o) := declared es in match proj_of es (target_of A) with
       | Some (p, B) => let q := postc (Cel (view A) (v o)) B p in eqT (ty_of (hom_of q)) (term q) w | None => star end
-  | over_value w _ _ => let '(A, _, o) := declared es in let F := wk_fam j (target_fam es A) in let w := wkv j w in
+  | over_value w _ => let '(A, _, o) := declared es in let F := wk_fam j (target_fam es A) in let w := wkv j w in
       let So := val_source w in let X := v (target_of A + j) in let d := v (o + j) in let E := fam_total F in let p := fam_map F in
       let W := val_total w in let f := val_map w in let PB := pull E So X p d in
       match j with 0 => maps [W] E | 1 => eqT (maps [W] X) (thenm W E X (v 0) p) (thenm W So X f d) | 2 => Inv1 W PB
       | _ => Inv2 W PB (into_pull E So X p d W (v 2) f (v 1)) (v 0) end
-  | over_cell w c _ _ _ => let '(T, V) := cell_over es w c in match j with 0 => eq_fst T V | _ => eq_snd_over T V end
-  | star_cell _ F G _ bs _ => let '(T, S_) := star_types F G bs in let '(F, G) := star_ends F G in
-      match j with 0 => T | 1 => S_ | 2 => Inv1 (wk 2 (val_total F)) (wk 2 (val_total G)) | _ => Inv2 (wk 3 (val_total F)) (wk 3 (val_total G)) (v 2) (v 0) end end.
+  | over_cell w c _ _ => let '(T, V) := cell_over es w c in match j with 0 => eq_fst T V | _ => eq_snd_over T V end
+  | star_cell _ F G _ bs => let '(T, S_) := star_types F G bs in let '(F, G) := star_ends F G in
+      match j with 0 => T | 1 => S_ | 2 => Inv1 (wk 2 (val_total F)) (wk 2 (val_total G)) | _ => Inv2 (wk 3 (val_total F)) (wk 3 (val_total G)) (v 2) (v 0) end
+  | over_value_first w _ => let '(A, _, _) := declared es in
+      maps [val_total (wkv 0 w)] (fam_total (wk_fam 0 (target_fam es A)))
+  | over_cell_first w _ => let T := cell_transport es in eqT (pT T) (fst_ T) w
+  | star_cell_first F G _ bs => star_first_type F G bs end.
 Definition with_records (Ss : list tm) (r : list (option nat)) : list source := map (fun p => of_ty (fst p) (snd p)) (combine Ss r).
 Definition part_sources (es : list entry) (e : entry) (j : nat) : list source := match e with
   | field A r => with_records (inputs (view A)) r
   | over _ => let '(A, r, _) := declared es in with_records (inputs (view A)) r
-  | over_value w r _ => [of_value (wkv j w) r]
-  | over_cell w c _ r _ => with_records (map (wk j) (inputs (view (pT (fst (cell_over es w c)))))) [r]
-  | star_cell _ F G r _ _ => [of_value (wkv j (fst (star_ends F G))) r]
+  | over_value w r | over_value_first w r => [of_value (wkv j w) r]
+  | over_cell _ _ _ r | over_cell_first _ r =>
+      with_records (map (wk j) (inputs (view (pT (cell_transport es))))) [r]
+  | star_cell _ F G r _ | star_cell_first F G r _ => [of_value (wkv j (fst (star_ends F G))) r]
   | proj _ => [of_ty (var 0) (Some (length es))] | _ => [] end.
 Fixpoint sg_ctx (es : list entry) : list ty := match es with [] => []
   | e :: es => map (part_ty es e) (rev (seq 0 (entry_size e))) ++ sg_ctx es end.
 
 (* ** The types of the components, and 1_σ *)
-Definition cut (e : entry) (j : nat) (es : list entry) : list entry := match j with 0 => es | _ => match e with
-  | el v s _ => el v s j | over_value w r _ => over_value w r j | over_cell w c i r _ => over_cell w c i r j | star_cell k F G r bs _ => star_cell k F G r bs j
-  | e => e end :: es end.
+Definition first_part (e : entry) : entry := match e with
+  | over_value w r => over_value_first w r
+  | over_cell w _ _ r => over_cell_first w r
+  | star_cell _ F G r bs => star_cell_first F G r (first_star_faces bs)
+  | _ => e end.
+(* The general component rule calls this for j < mor_size e after handling El separately. *)
+Definition cut (e : entry) (j : nat) (es : list entry) : list entry := match j with
+  | 0 => es
+  | 1 => first_part e :: es
+  | _ => e :: es end.
 Section Mor.
 Context (d : dir).
 (* the component j at the last entry e, for structures σ, τ of e :: es and the earlier components h. If [one] is set, it is
    the component of 1_σ itself *)
-Definition el_at (es : list entry) (n : nat) (σ : list tm) : tm * tm * tm :=
-  (nth (n + match es with proj _ :: _ => 1 | _ => 0 end) σ (var 0), nth (n - 1) σ (var 0), nth (n - 2) σ (var 0)).
+Definition el_at (es : list entry) (σ : list tm) : tm * tm * tm :=
+  (nth (fib_size + match es with proj _ :: _ => 1 | _ => 0 end) σ (var 0),
+   nth (fib_size - 1) σ (var 0), nth (fib_size - 2) σ (var 0)).
 Definition comp_ty (es : list entry) (e : entry) (j : nat) (σ τ h ones : list tm) : ty := let v := var in match e with
   | carrier => maps [nth 0 σ (v 0)] (nth 0 τ (v 0))
-  | el _ _ n => let '(X, E, p) := el_at es n σ in let '(X', E', p') := el_at es n τ in
+  | el _ _ => let '(X, E, p) := el_at es σ in let '(X', E', p') := el_at es τ in
       let hX := nth (match es with proj _ :: _ => 1 | _ => 0 end + j) h (v 0) in let hE := nth (j - 1) h (v 0) in
       let PB := pull E' X X' p' hX in
       match j with 0 => maps [E] E' | 1 => eqT (maps [E] X') (thenm E E' X' hE p') (thenm E X X' p hX) | 2 => Inv1 E PB
@@ -139,7 +162,7 @@ Definition comp_ty (es : list entry) (e : entry) (j : nat) (σ τ h ones : list 
       comp_at self_pull d (cut e j es) (Atom (part_ty es e j) (part_sources es e j)) (skipn k σ) (skipn k τ) h ones (nth (k - 1) σ (v 0)) (nth (k - 1) τ (v 0)) end.
 Definition one_comp (es : list entry) (e : entry) (j : nat) (σ ones : list tm) : tm := let v := var in match e with
   | carrier => id_ob (nth 0 σ (v 0))
-  | el _ _ n => let '(X, E, p) := el_at es n σ in match j with 0 => id_ob E
+  | el _ _ => let '(X, E, p) := el_at es σ in match j with 0 => id_ob E
       | 1 => swap_one E X p
       | 2 => fst (self_pull E X p) | _ => snd (self_pull E X p) end
   | _ => let k := entry_size e - j in one_at self_pull d (cut e j es) (Atom (part_ty es e j) (part_sources es e j)) (skipn k σ) ones (nth (k - 1) σ (v 0)) end.

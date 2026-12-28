@@ -7,15 +7,15 @@ Lemma comma_args_sound flip P g N X Q a x :
 Proof.
   unfold comma_args.
   destruct (entries P) as [|e1 es]; [discriminate|].
-  destruct e1 as [| | |A r| | | |]; try discriminate.
+  destruct e1 as [| | |A r| | | | | | |]; try discriminate.
   destruct A as [| |k h A u v]; try discriminate.
   destruct k; try discriminate.
   destruct A as [|Ws R|]; try discriminate.
   destruct es as [|e2 es]; [discriminate|].
-  destruct e2 as [| | |B s| | | |]; try discriminate.
+  destruct e2 as [| | |B s| | | | | | |]; try discriminate.
   destruct B as [|Ys L'|]; try discriminate.
   destruct es as [|e3 es]; [discriminate|].
-  destruct e3 as [| | |D t| | | |]; try discriminate.
+  destruct e3 as [| | |D t| | | | | | |]; try discriminate.
   destruct D as [|Xs L|]; try discriminate.
   destruct es as [|e4 es]; [discriminate|].
   destruct e4; try discriminate.
@@ -50,10 +50,9 @@ Lemma star_comma_args_sound P X flip N F x M G :
 Proof.
   unfold star_comma_args.
   destruct (entries P) as [|e1 es]; [discriminate|].
-  destruct e1 as [| | | | | | |k U V r bs n]; try discriminate.
+  destruct e1 as [| | | | | | |k U V r bs| | |]; try discriminate.
   destruct k; try discriminate.
   destruct bs; try discriminate.
-  destruct n as [|[|[|n]]]; try discriminate.
   destruct es as [|e2 es]; [discriminate|].
   destruct e2; try discriminate.
   destruct es as [|e3 es]; [discriminate|].

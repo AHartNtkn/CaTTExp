@@ -28,7 +28,10 @@ Context {V : Type} (at_var : V -> nat -> tm) (up : nat -> V -> V).
 Local Definition tr_entries f es := entries (tr_sg V at_var up f (Sg First es)).
 
 Lemma entry_size_tr f e : entry_size (tr_entry V at_var up f e) = entry_size e.
-Proof. destruct e; reflexivity. Qed.
+Proof.
+  destruct e; try reflexivity.
+  destruct k, bs; reflexivity.
+Qed.
 
 Lemma mor_size_tr f e : mor_size (tr_entry V at_var up f e) = mor_size e.
 Proof. destruct e; reflexivity. Qed.

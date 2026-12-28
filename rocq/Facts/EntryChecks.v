@@ -36,11 +36,68 @@ Proof.
   intros H. now apply negb_true_iff, opt_false_iff in H.
 Qed.
 
+Local Lemma value_fits_step_sound previous (sound : signature_checks_sound previous) vis hid bz es w r :
+  value_fits_step previous vis hid bz es w r = true ->
+  exists X v s data,
+    (let '(A, _, _) := declared es in A = maps [val_source w] (var X) /\ el_of es X = Some (Fam v s data)) /\
+    star_term (es ++ vis) hid bz w /\
+    (value_sign w = None \/ value_sign w = Some (v, s)) /\
+    recorded es (val_total w) r.
+Proof.
+  unfold value_fits_step. repeat rewrite andb_true_iff.
+  intros [[H term] recorded].
+  destruct (declared es) as [[D rs] j]. cbn [fst snd] in H.
+  destruct D as [|[|S_ [|S' Xs]] [X| | | | | | | | |]|]; try discriminate.
+  apply andb_true_iff in H as [source H].
+  destruct (el_of es X) as [[v s data|w']|] eqn:family; try discriminate.
+  apply eqtm_eq in source. subst S_.
+  exists X, v, s, data. repeat split; try assumption.
+  - now apply (check_term_sound _ sound).
+  - destruct (value_sign w) as [[v' s']|] eqn:variance; [right | now left].
+    change (same_sign_b (Some (v, s)) (Some (v', s')) = true) in H.
+    apply same_sign_b_sound in H. cbn [same_sign] in H. now rewrite H.
+  - now apply recorded_b_sound.
+Qed.
+
+Local Lemma cell_fits_sound es ir r :
+  cell_fits es ir r = true ->
+  exists k g A t u v s data,
+    fst (fst (declared es)) = cell k g A t u /\
+    el_of es (target_of A) = Some (Fam v s data) /\
+    g = gap_at s /\
+    (forall i, ir = Some i -> length i = match k, A with Eq, maps _ _ => 2 | _, _ => 0 end) /\
+    Forall (fun S_ => recorded es S_ r) (inputs (view (pT (cell_transport es)))).
+Proof.
+  unfold cell_fits. rewrite andb_true_iff. intros [H records].
+  destruct (fst (fst (declared es))) as [| |k g A t u] eqn:declaration; try discriminate.
+  apply andb_true_iff in H as [arity H].
+  change (target_of (cell k g A t u)) with (target_of A) in H.
+  destruct (el_of es (target_of A)) as [[v s data|w']|] eqn:family; try discriminate.
+  exists k, g, A, t, u, v, s, data. repeat split; try assumption.
+  - now apply Nat.eqb_eq.
+  - intros i ->. now apply Nat.eqb_eq.
+  - eapply forallb_sound; [intros S_; apply recorded_b_sound | exact records].
+Qed.
+
+Local Lemma star_fits_step_sound previous (sound : signature_checks_sound previous) vis hid bz es F G :
+  star_fits_step previous vis hid bz es F G = true ->
+  closed es /\ star_term (es ++ vis) hid bz F /\ star_term (es ++ vis) hid bz G /\
+    val_source F = val_source G /\ same_sign (value_sign F) (value_sign G).
+Proof.
+  unfold star_fits_step. repeat rewrite andb_true_iff.
+  intros [[[[closed left] right] source] variance]. repeat split.
+  - now apply closed_b_sound.
+  - now apply (check_term_sound _ sound).
+  - now apply (check_term_sound _ sound).
+  - now apply eqtm_eq.
+  - exact (same_sign_b_sound _ _ variance).
+Qed.
+
 Lemma entry_step_sound previous : signature_checks_sound previous ->
   forall m vis hid bz es e, entry_step previous m vis hid bz es e = true -> entry_ok m vis hid bz es e.
 Proof.
   intros sound m vis hid bz es e.
-  destruct e as [|B|v s n|A r|w|w r n|w c i r n|k F G r bs n]; cbn [entry_step];
+  destruct e as [|B|v s|A r|w|w r|w c i r|k F G r bs|w r|w r|F G r bs]; cbn [entry_step];
     intros H; repeat rewrite andb_true_iff in H.
   - apply ok_carrier. now apply closed_b_sound.
   - destruct H as [mode H]. destruct es as [|[] es]; try discriminate.
@@ -84,47 +141,49 @@ Proof.
       apply andb_true_iff in star_typed as [star_kind arity].
       split; [now apply star_type_b_sound | now apply Nat.eqb_eq].
   - destruct H as [mode H].
-    destruct es as [|[| | |A r| | | |] es]; try discriminate.
+    destruct es as [|[| | |A r| | | | | | |] es]; try discriminate.
     apply ok_over.
     + now apply negb_true_iff, mode_eqb_false in mode.
     + now apply opt_true_iff.
-  - destruct H as [[[[mode alone] H] term] recorded].
-    destruct (declared es) as [[D rs] j] eqn:declaration. cbn [fst snd] in H.
-    destruct D as [|[|S_ [|S' Xs]] [X| | | | | | | | |]|]; try discriminate.
-    apply andb_true_iff in H as [source H].
-    destruct (el_of es X) as [[v s data|w']|] eqn:family; try discriminate.
-    apply (ok_over_value _ _ _ _ _ _ _ _ X v s data).
+  - destruct H as [[mode alone] checked].
+    destruct (value_fits_step_sound _ sound _ _ _ _ _ _ checked)
+      as (X & v & s & data & declaration & term & variance & recorded).
+    eapply ok_over_value; try eassumption.
     + now apply negb_true_iff, mode_eqb_false in mode.
     + now apply alone_sound.
-    + apply eqtm_eq in source. now rewrite declaration, source.
-    + now apply (check_term_sound _ sound).
-    + destruct (value_sign w) as [[v' s']|] eqn:variance; [right | now left].
-      change (same_sign_b (Some (v, s)) (Some (v', s')) = true) in H.
-      apply same_sign_b_sound in H. cbn [same_sign] in H. now rewrite H.
-    + now apply recorded_b_sound.
-  - destruct H as [[mode alone] [H records]].
-    destruct (fst (fst (declared es))) as [| |k g A t u] eqn:declaration; try discriminate.
-    apply andb_true_iff in H as [arity H].
-    change (target_of (cell k g A t u)) with (target_of A) in H.
-    destruct (el_of es (target_of A)) as [[v s data|w']|] eqn:family; try discriminate.
-    eapply ok_over_cell; [| | exact declaration | exact family | | |].
+  - destruct H as [[mode alone] checked].
+    destruct (cell_fits_sound _ _ _ checked)
+      as (k & g & A & t & u & v & s & data & declaration & family & gap & arity & records).
+    eapply ok_over_cell; try eassumption.
     + now apply negb_true_iff, mode_eqb_false in mode.
     + now apply alone_sound.
-    + now apply Nat.eqb_eq.
-    + now apply Nat.eqb_eq.
-    + apply (forallb_sound (fun t => recorded_b es t r)); [intros S_; apply recorded_b_sound | exact records].
-  - destruct H as [[[[[[[[mode closed] left] right] source] variance] place] cells] recorded].
-    apply ok_star_cell.
+    + now apply arity.
+  - destruct H as [[[[mode checked] place] cells] recorded].
+    destruct (star_fits_step_sound _ sound _ _ _ _ _ _ checked)
+      as (closed & left & right & source & variance).
+    apply ok_star_cell; try assumption.
     + now apply negb_true_iff, mode_eqb_false in mode.
-    + now apply closed_b_sound.
-    + now apply (check_term_sound _ sound).
-    + now apply (check_term_sound _ sound).
-    + now apply eqtm_eq.
-    + exact (same_sign_b_sound _ _ variance).
     + intros ->. now apply (check_from_sound _ sound).
     + destruct m; intros mode_ok; try contradiction; now apply (check_cov_sound _ sound).
     + destruct bs; [contradiction | intros _].
       apply andb_true_iff in cells as [kind parity]. split; [now apply eqk_eq | exact parity].
+    + now apply recorded_b_sound.
+  - destruct H as [[mode alone] checked].
+    destruct m; try discriminate.
+    destruct (value_fits_step_sound _ sound _ _ _ _ _ _ checked)
+      as (X & v & s & data & declaration & term & variance & recorded).
+    eapply ok_over_value_first; try eassumption. now apply alone_sound.
+  - destruct H as [[mode alone] checked].
+    destruct m; try discriminate.
+    destruct (cell_fits_sound _ _ _ checked)
+      as (k & g & A & t & u & v & s & data & declaration & family & gap & _ & records).
+    eapply ok_over_cell_first; try eassumption. now apply alone_sound.
+  - destruct H as [[[mode checked] place] recorded].
+    destruct m; try discriminate.
+    destruct (star_fits_step_sound _ sound _ _ _ _ _ _ checked)
+      as (closed & left & right & source & variance).
+    apply ok_star_cell_first; try assumption.
+    + now apply (check_cov_sound _ sound).
     + now apply recorded_b_sound.
 Qed.
 

@@ -8,7 +8,7 @@ Paths are relative to `Kernel/` unless a directory is shown.
 
 | Def | File and declaration | Scope and outstanding work |
 | --- | --- | --- |
-| 1 | `Syntax.v` · `ty`, `tm`, `sg`, `entry` | Raw syntax. Remove stored part counts per G.2.13. |
+| 1 | `Syntax.v` · `ty`, `tm`, `sg`, `entry` | Entry shapes determine part counts (G.2.13). See [morphism prefixes](#scope-and-partial-morphism-entries). |
 | 2 | `Syntax.v` · `sub`, `sub_ty`, `sub_ctx`, `sub_args`, `ids`, `compose_args` | Finite lists act by `at_`. An ambient suffix remains after a partial substitution. |
 | 3 | `Syntax.v` · `maps`, `cell` and `Rules.v` · `directed`, `side_holds` | Multimaps and gaps. |
 | 4 | `Rules.v` · `judgment`, `rule_tm`, `rule`, `derivable` | `j_sub` checks a context target and `j_args` handles a telescope. See `Facts/SubstitutionJudgment.v` · `substitution_telescope_iff` for the identity suffix. |
@@ -168,8 +168,12 @@ The endpoint data matter even when a top chain is empty. For example, the identi
 
 ## Scope and partial morphism entries
 
-[Review finding R-3](../notes/reviews/rocq-formalization-review.md) asks whether derivability supplies the scope premises of Theorem 2. At `f72d7e174` the answer for terms is negative. In `Tests/CutScopeProbe.v`, `derivable_cut_term_unscoped` proves that the kernel derives a type for a term that is out of scope and changes under the finite identity substitution on its ambient context.
+[Review finding R-3](../notes/reviews/rocq-formalization-review.md) asks whether derivability supplies the scope premises of Theorem 2. With the former syntax the answer for terms was negative. In `Tests/CutScopeProbe.v` at `f1849fa4b`, `derivable_cut_term_unscoped` proves that the kernel derives a type for a term that is out of scope and changes under the finite identity substitution on its ambient context.
 
-The example uses a carrier, eight fibration parts, a map f from the total object to itself, and an equality from f to f. This gives 11 ambient declarations. The last entry of a morphism prefix displays only the first part of a higher cell between families. Each boundary stores a pair. The displayed type uses the first projection f of each pair. Substitution also acts on the second projections, which both contain the unbound variable 11. Replacing the unobserved variables by variable 0 gives the well-scoped derivable control `scoped_cut_control`.
+The historical example uses a carrier, eight fibration parts, a map f from the total object to itself, and an equality from f to f. This gives 11 ambient declarations. The last entry of a morphism prefix displays only the first part of a higher cell between families. Each boundary stores a pair. The displayed type uses the first projection f of each pair. Substitution also acts on the second projections, which both contain the unbound variable 11. Replacing the unobserved variables by variable 0 gives the well-scoped derivable control `scoped_cut_control`.
+
+The current syntax represents the first part of an entry by `over_value_first`, `over_cell_first` or `star_cell_first`. Only the latest declaration of a morphism prefix may have this form. Full entries retain their inverse checks. The new `Tests/CutScopeProbe.v` proves that the first part discards the unused proof faces, that the resulting example is scoped and unchanged by finite identity, and that the checker refuses the same example with an out-of-scope total-object face.
+
+`Facts/SignaturePrefixes.v` · `first_part_type` and `first_part_sources` preserve the first displayed type and its sources. For entries with at most two morphism components and a valid component index, `cut_context`, `cut_signature` and `cut_signature_premises` describe the context suffix and preserve signature admissibility and derivability of the signature premises. `cut_scoped` preserves raw scope. `Facts/ScopeTraversal.v` proves scope laws for renaming, weakening and substitution under binders. The general implication from typing to scope remains open.
 
 An independent issue concerns structural side judgments. `Tests/NaturalityScope.v` · `standalone_natural_type_unscoped` shows that the isolated naturality judgment accepts the target variable 0 in the empty context for an ordinary map with no inputs. The enclosing term rule also checks type formation. A scope theorem for typing judgments must distinguish these premises.

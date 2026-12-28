@@ -44,7 +44,7 @@ Example the_checker_rejects_the_unbound_total :
 Proof. reflexivity. Qed.
 
 (* Both pulls use the projection of the hidden El. Only the second uses its total object. *)
-Local Definition hidden_el := [el Cocart After fib_size; carrier].
+Local Definition hidden_el := [el Cocart After; carrier].
 
 Example fixed_pull_requires_the_total_of_the_detected_family :
   fixed_b 3 [] hidden_el (Some top) (pull top top (var 8) (var 6) (var 9)) = false /\
@@ -133,7 +133,7 @@ Qed.
 
 (* The context declares the six lift terms. The total object, base and projection are terms. *)
 Local Definition identity_family_context v s :=
-  sub_ctx (at_ [id_ob top; top; top]) (firstn 6 (sg_ctx [el v s 8; carrier])).
+  sub_ctx (at_ [id_ob top; top; top]) (firstn 6 (sg_ctx [el v s; carrier])).
 Local Definition identity_family v s :=
   itself top (Fam v s (vs 0 6 ++ [id_ob top; top])).
 Local Definition identity_equality := eqT star top top.

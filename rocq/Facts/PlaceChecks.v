@@ -86,7 +86,7 @@ Qed.
 
 Lemma full_entry_b_sound e : full_entry_b e = true -> full_entry e.
 Proof.
-  destruct e; cbn [full_entry_b full_entry]; try exact (fun _ => I); apply Nat.eqb_eq.
+  destruct e; cbn [full_entry_b full_entry]; intros; try discriminate; exact I.
 Qed.
 
 Lemma cov_step_sound previous : signature_checks_sound previous ->
@@ -214,7 +214,7 @@ Proof.
   { rewrite es_shape. apply wk_sg_last_two. }
   destruct wk_shape as [rest' wk_ends].
   cbn [val_source]. rewrite wk_ends. cbn [entries]. rewrite ends.
-  destruct f as [|B| |A records| | | |]; try contradiction; rewrite core_P;
+  destruct f as [|B| |A records| | | | | | |]; try contradiction; rewrite core_P;
     cbn [tr_entry tr_ty nth_error]; rewrite unwk_wk; apply unwk_under_one.
 Qed.
 

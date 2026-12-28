@@ -1,53 +1,49 @@
-(* A one-part morphism signature keeps face data its telescope does not type. *)
-From CaTTExp.Facts Require Import RunSound.
-From CaTTExp.Checker Require Import Check.
+(* First parts of morphism signatures carry only the data their telescope checks. *)
+From CaTTExp.Tests Require Import OverStar.
 From CaTTExp.Kernel Require Import Scope.
-Import ListNotations.
+From Stdlib Require Import Lia.
 
-Definition base_fib : list ty := sg_ctx [el Cocart After 8; carrier].
-Definition ambient : list ty :=
-  eqT (maps [var 8] (var 8)) (var 0) (var 0) :: maps [var 7] (var 7) :: base_fib.
-Definition F := itself (var 10) (Fam Cocart After (vs 2 8)).
-Definition dangling := var 11.
-Definition P := Sg Last [star_cell Eq F F None [(var 1, dangling); (var 1, dangling)] 1].
-Definition E := eMor P [var 0].
-Definition C := maps [var 11] (var 11).
-Definition probe := conb E C (id_ob (var 9)).
+Local Definition prefix_ambient :=
+  eqT (maps [v 8] (v 8)) (v 0) (v 0) :: maps [v 7] (v 7) :: FC Cocart After.
+Local Definition prefix_family := itself (v 10) (fam Cocart After 2).
+Local Definition prefix_term_with (left : tm) :=
+  let P := Sg Last [star_cell_first prefix_family prefix_family None [(left, v 1)]] in
+  conb (eMor P [v 0]) (maps [v 11] (v 11)) (id_ob (v 9)).
+Local Definition prefix_term := prefix_term_with (v 1).
+Local Definition value_entries := fld [el Cocart After; carrier] (maps [v 8] (v 8)).
+Local Definition prefix_value := itself (v 9) (fam Cocart After 1).
+Local Definition first_value := over_value_first prefix_value (Some 2).
 
-Example cut_probe_accepted : check_ [] ambient probe = fine.
+Definition accepted_prefixes (_ : unit) :=
+  [T prefix_ambient prefix_term;
+   J (j_side (s_any (Sg First (first_value :: value_entries))));
+   J (j_side (s_any (Sg First (carrier :: valued value_entries prefix_value))));
+   signature_ok (Sg First (valued value_entries prefix_value));
+   J (j_side (s_any (Sg First (match eq_points Cocart After with
+     | e :: es => first_part e :: es | [] => [] end))))].
+
+Definition refused_prefixes (_ : unit) :=
+  [T prefix_ambient (prefix_term_with (v 11));
+   J (j_side (s_any (Sg First (carrier :: first_value :: value_entries))));
+   signature_ok (Sg First (first_value :: value_entries))].
+
+Example first_star_part_forgets_proof_faces :
+  first_part (star_cell Eq prefix_family prefix_family None [(v 1, v 11); (v 1, v 11)]) =
+  star_cell_first prefix_family prefix_family None [(v 1, v 1)].
+Proof. reflexivity. Qed.
+
+Example first_star_morphism_is_scoped :
+  scoped_tm (length prefix_ambient) prefix_term.
+Proof. vm_compute. repeat split; lia. Qed.
+
+Example first_star_morphism_preserves_finite_identity :
+  prefix_term [! ids (length prefix_ambient)] = prefix_term.
 Proof. vm_compute. reflexivity. Qed.
 
-Example cut_probe_unscoped : ~ scoped_tm (length ambient) probe.
-Proof.
-  intros [[signature_scope _] _].
-  destruct signature_scope as [[_ [_ [[_ bad] _]]] _].
-  change (11 < 11) in bad. lia.
-Qed.
+Example first_star_morphism_accepted :
+  check_ [] prefix_ambient prefix_term = fine.
+Proof. vm_compute. reflexivity. Qed.
 
-Example cut_probe_finite_identity_fails : probe [! ids (length ambient)] <> probe.
+Example first_star_morphism_rejects_unscoped_total_face :
+  check_ [] prefix_ambient (prefix_term_with (v 11)) <> fine.
 Proof. vm_compute. discriminate. Qed.
-
-Theorem derivable_cut_term_unscoped :
-  (exists A, derivable [] (j_tm ambient probe A)) /\
-  ~ scoped_tm (length ambient) probe /\
-  probe [! ids (length ambient)] <> probe.
-Proof.
-  destruct (check__sound [] ambient probe cut_probe_accepted) as (A & _ & derivation).
-  split; [now exists A|]. split; [exact cut_probe_unscoped|exact cut_probe_finite_identity_fails].
-Qed.
-
-(* A scoped control with the same family, declared first part and motive. *)
-Definition scoped_signature :=
-  Sg Last [star_cell Eq F F None [(var 1, var 0); (var 1, var 0)] 1].
-Definition scoped_control := conb (eMor scoped_signature [var 0]) C (id_ob (var 9)).
-
-Example scoped_cut_control :
-  (exists A, derivable [] (j_tm ambient scoped_control A)) /\
-  scoped_tm (length ambient) scoped_control.
-Proof.
-  split.
-  - assert (accepted : check_ [] ambient scoped_control = fine) by (vm_compute; reflexivity).
-    destruct (check__sound [] ambient scoped_control accepted) as (A & _ & checked).
-    now exists A.
-  - vm_compute. repeat split; lia.
-Qed.

@@ -11,10 +11,10 @@ Definition fg f g := thenm (v 0) (v 1) (v 2) f g. Definition HH := cell To 1 (ma
 Definition sg0 d es := s_signature (Sg d es).
 Definition sig_ d n es := s_signature (sig d n es (map v (rev (seq 0 n)))).
 Definition fn A C := gen (functions_sg A C) 0.
-Definition over_star A := fld [el Cocart After 8; carrier] A.
+Definition over_star A := fld [el Cocart After; carrier] A.
 Definition two_cell := let es := arrow1 Cocart After in field (cell To 1 (cell To 1 (maps [v 25] (v 16)) (v 7) (v 7)) (v 2) (v 2)) [None] :: es.
 Definition accepted : list side_condition :=
- [ s_any (Sg First (fld [el Cocart After 8; carrier] (maps [v 7] (v 8)))); sc two2 (cell To 1 HH l1 l2);
+ [ s_any (Sg First (fld [el Cocart After; carrier] (maps [v 7] (v 8)))); sc two2 (cell To 1 HH l1 l2);
    sig_ First 1 [carrier; op_ (maps [fn (v 0) (v 1)] (v 1))]; sig_ Last 1 [carrier; op_ (maps [v 1] (fn (v 0) (v 1)))]; sg0 First (valued (over_star (maps [v 8] (v 8))) (itself (v 9) (fam Cocart After 1)))].
 Definition natural_types := [maps [top] (v 5); maps [top] (fn top (v 5))].
 Definition unnatural_types := [maps [v 5] (v 5); maps [top] (fn (v 5) top)].
@@ -37,8 +37,8 @@ Definition refused : list side_condition :=
    sg0 First (valued (over_star (maps [v 8; v 8] (v 8))) (itself (v 9) (fam Cocart After 1)));       (* two sources over ⋆ *)
    sg0 First (valued (over_star (maps [v 8] (v 8))) (itself (v 9) (Fam Cart After (vs 1 8))));          (* the other variance *)
    sg0 First (valued (over_star (maps [Core.core (v 8)] (v 8))) (structure (v 9) (Sg Last [field (maps [times (v 0) (v 11)] (v 11)) [Some 1]; field (maps [v 0] (wk 1 (Core.core (v 9)))) [Some 1]; carrier])));
-   s_signature (Sg First [el Cocart After 8; proj (v 0); carrier]);                                              (* two bases *)
-   s_any (Sg First (fld [el Cocart After 8; carrier] (maps [v 8] (v 7))));                   (* an entry that ends in E *)
+   s_signature (Sg First [el Cocart After; proj (v 0); carrier]);                                              (* two bases *)
+   s_any (Sg First (fld [el Cocart After; carrier] (maps [v 8] (v 7))));                   (* an entry that ends in E *)
    sg0 First [field (maps [v 0] (v 0)) [None]; carrier];                                      (* a wrong record *)
    s_gap To 0 star; s_gap To 2 (maps [v 0] (v 1)); s_gap To 1 (cell Eq 1 (maps [v 0] (v 1)) (v 2) (v 2)); s_gap To 0 (cell To 1 (maps [v 0] (v 1)) (v 2) (v 2)) ].
 (* Terms U(Ψ) of ⋆ over Core(X), for a carrier X over ⋆, as the value of d : Core(X) → X. After k entries of Ψ the carrier X is
@@ -78,9 +78,7 @@ Definition does_not_lie : list (list entry) :=
 (* a family whose lifts are missing, and signatures with a part of the data of El or of a cell o *)
 Definition not_fibration : list test :=
   let F := pulled (v 1) (v 0) (v 3) (Fam Cocart After [v 2; v 2; v 2; v 2; v 2; v 2; v 2; v 4]) in                                          (* p : E → X in the place of every lift *)
-  [T (G [star; star; maps [v 0] (v 1)]) (gen (Sg Last [star_cell To F F (Some 2) [] 2; field (maps [v 0] (v 2)) [Some 1]; carrier]) 0)].
-Definition parts_missing : list side_condition := let es := over_star (maps [v 8] (v 8)) in let w := itself (v 9) (fam Cocart After 1) in
-  map (fun n => s_any (Sg First [el Cocart After n; carrier])) [1; 2; 3; 5; 7] ++ map (fun n => s_any (Sg First (over_value w (Some 2) n :: es))) [2; 3].
+  [T (G [star; star; maps [v 0] (v 1)]) (gen (Sg Last [star_cell To F F (Some 2) []; field (maps [v 0] (v 2)) [Some 1]; carrier]) 0)].
 (* A term of ⋆ as a source must be one itself: W over Core(X) with an operation from U(Ψ₀), for the refused Ψ₀ of [one_point] *)
 Definition point_again : list entry := let P0 k := Sg Last (fold_right (fun e es => record es e :: es) [] (let C j := core (v (j + k + 10)) in
     [f_ (eqT (maps [v 1] (C 2)) (v 0) (thenm (v 1) top (C 2) (bang (v 1)) (v (k + 3)))); f_ (maps [v 0] (C 1)); carrier])) in
@@ -89,7 +87,7 @@ Definition outside_refused : list side_condition := map (fun es => s_any (Sg Fir
 
 (* The condition on C for cells between terms of ⋆. Γ has S and S′, and P is a carrier X over ⋆. After the five components of h,
    El is v 5 to v 12 and X is v 13. [at_ S f] is the family f ; El over S *)
-Definition PX := Sg First [el Cocart After 8; carrier].
+Definition PX := Sg First [el Cocart After; carrier].
 Definition cell_ambient : list ty :=
   [maps [v 2] (gen PX 0); maps [v 1] (gen PX 0); maps [v 1] (gen PX 0); star; star].
 Definition cell_context : list ty :=

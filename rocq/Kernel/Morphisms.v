@@ -16,12 +16,12 @@ Definition is_carrier (es : list entry) (i : nat) : bool := match locate es i wi
 Definition proj_of (es : list entry) (i : nat) : option (tm * tm) := match locate es i with
   | Some (proj B :: _, carrier, _, _) => Some (var (i - 1), wk i B) | _ => None end.
 Definition el_of (es : list entry) (i : nat) : option family := match locate es i with
-  | Some (el v s n :: _, carrier, _, _) => Some (Fam v s (vs (i - n) n)) | Some (proj _ :: el v s n :: _, carrier, _, _) => Some (Fam v s (vs (i - 1 - n) n))
+  | Some (el v s :: _, carrier, _, _) => Some (Fam v s (vs (i - fib_size) fib_size)) | Some (proj _ :: el v s :: _, carrier, _, _) => Some (Fam v s (vs (i - 1 - fib_size) fib_size))
   | _ => None end.
 (* the component of a morphism at a carrier or at a total object E of El, the only variables that are objects in a source *)
 Definition comp_index (es : list entry) (i : nat) : option nat := match locate es i with
   | Some (later, carrier, _, _) => Some (total mor_size later)
-  | Some (later, el v s n, _, j) => if S j =? n then Some (total mor_size later + (mor_size (el v s n) - 1)) else None
+  | Some (later, el v s, _, j) => if S j =? fib_size then Some (total mor_size later + (mor_size (el v s) - 1)) else None
   | _ => None end.
 
 (* ** Terms of ⋆: the total object and its map to the source S *)

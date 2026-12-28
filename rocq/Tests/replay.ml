@@ -53,7 +53,7 @@ let rec tel = function
 and sg (Sg (d, es)) = Sg (d, List.map entry es)
 and entry = function
   | Proj t -> Proj (tm t) | Field (a, r) -> Field (ty a, r) | Over t -> Over (tm t)
-  | Carrier | El _ | Over_value _ | Over_cell _ | Star_cell _ as e -> e      (* the entries over ⋆ are not exported *)
+  | Carrier | El _ | Over_value _ | Over_cell _ | Star_cell _ | Over_value_first _ | Over_cell_first _ | Star_cell_first _ as e -> e      (* the entries over ⋆ are not exported *)
 let normal_tm = function
   | Var n -> Var n
   | Coh (d, a, s) -> let (d, a, p) = order (snd (shared (List.map ty d))) (ty a) in Coh (d, a, permute p (list s))

@@ -113,17 +113,17 @@ Proof.
               destruct (entries P) as [|e1 es]; [discriminate|].
               destruct e1; try discriminate.
               destruct es as [|e2 es]; [discriminate|].
-              destruct e2 as [| | |A t| | | |]; try discriminate.
+              destruct e2 as [| | |A t| | | | | | |]; try discriminate.
               destruct A; try discriminate.
               destruct es as [|e3 es]; [discriminate|].
-              destruct e3 as [| | |A t'| | | |]; try discriminate.
+              destruct e3 as [| | |A t'| | | | | | |]; try discriminate.
               destruct A; try discriminate.
               destruct es as [|e4 [|e5 es]]; try discriminate.
               eapply (first_some_sound (lies_over hid Z vis (gen P 0)));
                 apply lies_star_test_sound.
            ++ intros candidate.
               destruct (entries P) as [|e1 es]; [discriminate|].
-              destruct e1 as [| | |A t| | | |]; try discriminate.
+              destruct e1 as [| | |A t| | | | | | |]; try discriminate.
               destruct A as [|Xs T|]; try discriminate.
               destruct Xs as [|a [|b [|c Xs]]]; try discriminate.
               destruct es as [|e2 es]; [discriminate|].
@@ -191,7 +191,7 @@ Lemma sliced_step_sound hid Z vis es :
 Proof.
   unfold sliced_step. cbn beta iota zeta.
   destruct es as [|e es]; [intros; apply sliced_nil|].
-  destruct e as [|B|v s n|A r|w|w r n|w c i r n|k F G r bs n]; try discriminate.
+  destruct e as [|B|v s|A r|w|w r|w c i r|k F G r bs|w r|w r|F G r bs]; try discriminate.
   - destruct es as [|e es]; [discriminate|].
     destruct e; try discriminate.
     intros H. apply andb_true_iff in H as [same rest].
@@ -218,7 +218,7 @@ Proof.
         destruct (base_type A) as [Xs T] eqn:base.
         eapply sliced_fixed; [eapply check_sliced_sound; eassumption|exact base|exact target|exact projection].
     + destruct es as [|e es]; [discriminate last|].
-      destruct e as [| | |A' r'| | | |]; try discriminate last.
+      destruct e as [| | |A' r'| | | | | | |]; try discriminate last.
       destruct A as [| |k g A a w]; try discriminate last.
       destruct k; try discriminate last.
       destruct (slice_list_test previous hid Z (es ++ vis) A') as [q|] eqn:source; [|discriminate last].
@@ -234,7 +234,7 @@ Proof.
       destruct (base_type A') as [Xs T] eqn:base.
       eapply sliced_last; [eapply check_sliced_sound; eassumption|exact base|exact source|exact target|exact right_base].
   - destruct es as [|e es]; [discriminate|].
-    destruct e as [| | |A r| | | |]; try discriminate.
+    destruct e as [| | |A r| | | | | | |]; try discriminate.
     intro H. apply andb_true_iff in H as [H rest].
     destruct (base_type A) as [Xs [i| | | | | | | | |]] eqn:base; try discriminate H.
     apply andb_true_iff in H as [carrier_case check].

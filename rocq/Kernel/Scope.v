@@ -46,13 +46,14 @@ with scoped_sg (n : nat) (P : sg) {struct P} : Prop := match P with
   | Sg _ es => scoped_bindings (total entry_size) scoped_entry n es
   end
 with scoped_entry (n : nat) (e : entry) {struct e} : Prop := match e with
-  | carrier | el _ _ _ => True
+  | carrier | el _ _ => True
   | proj B => scoped_tm n B
   | field A _ => scoped_ty n A
   | over w => scoped_tm n w
-  | over_value w _ _ => scoped_value n w
-  | over_cell w c i _ _ => scoped_tm n w /\ scoped_tm n c /\ scoped_all (scoped_tm n) i
-  | star_cell _ F G _ bs _ => scoped_value n F /\ scoped_value n G /\ scoped_faces scoped_tm n bs
+  | over_value w _ | over_value_first w _ => scoped_value n w
+  | over_cell_first w _ => scoped_tm n w
+  | over_cell w c i _ => scoped_tm n w /\ scoped_tm n c /\ scoped_all (scoped_tm n) i
+  | star_cell _ F G _ bs | star_cell_first F G _ bs => scoped_value n F /\ scoped_value n G /\ scoped_faces scoped_tm n bs
   end
 with scoped_value (n : nat) (w : value) {struct w} : Prop := match w with
   | pulled X t N F => scoped_tm n X /\ scoped_tm n t /\ scoped_tm n N /\ scoped_fam n F

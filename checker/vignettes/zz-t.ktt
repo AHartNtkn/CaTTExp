@@ -1,0 +1,2 @@
+import "prelude.ktt"
+check "Tk" (U V Z : *) (b c : (U, V |> Z)) (s : b -> c) : * := tlkt(s)

@@ -1,0 +1,4 @@
+import "prelude.ktt"
+let arr {A B : *} (F : A -> B) := Last{ (W : *) (x : W -> A) (y : W -> B) (f : y -> comp(x, F)) }
+check "bf" {A B T V : *} (F : A -> B) (a : T -> A) (b : T -> B) (c : b -> comp(a, F)) (u : V -> T) (cx : V -> A) (cy : V -> B)
+  (gx : comp(u, a) == cx) (gy : comp(u, b) == cy) : * := acbfp(arr(F); T; a, b, c; u; gx; gy; 3)

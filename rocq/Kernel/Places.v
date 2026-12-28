@@ -176,14 +176,28 @@ with family_data (N : tm) (F : family) : list fibration := match F with Fam v s 
 Definition entry_families (e : entry) : list fibration := match e with
   | over_value w _ _ => value_families w | star_cell _ F G _ _ _ => value_families F ++ value_families G | _ => [] end.
 
-(* The condition on C at (mor): C is a type over Γ, τ, h with sources over Γ and a covariant target, or w ≡ w′ for terms of ⋆ with
-   sources over Γ, maybe after a map. The n components of h are not places. [fs] are the families in w and w′ *)
+(* The condition on C at (mor). C is a type over Γ, τ, h. The n components of h are not places.
+   1. C is a type of multimaps, or of cells between them, with sources over Γ and a covariant target.
+   2. C is w ≡ w′ for terms of ⋆, maybe after a map, with the same source S over Γ, or a type of cells ≡ over it.
+   3. C is w → w′ for such w and w′, or a type of cells ≡ over it. A cell w → w′ is a map W → W′ of the total
+      objects with a cell that says that it lies over S (§6). So C is a type of cells ≡ between maps W → W′, or between maps
+      W → S, or it is the type of these maps. A directed cell between two elements of w → w′ is refused.
+   [value_at P S W sg fs] says that W is the total object of such a term over S, where sg is its variance and side. [fs] are the
+   families in w and w′ *)
 Definition dummies (n : nat) : list entry := repeat (field star []) n.
+Fixpoint only_eq (A : ty) : Prop := match A with maps _ _ => True | cell Eq _ A _ _ => only_eq A | _ => False end.
+(* W and W′ for the type W ≡ W′ and for every type of cells ≡ over it *)
+Fixpoint equality_of (A : ty) : option (tm * tm) := match A with cell Eq _ star W W' => Some (W, W') | cell Eq _ A _ _ => equality_of A | _ => None end.
+Definition same_sign (a b : option (sign * side)) : Prop := match a, b with Some a, Some b => a = b | _, _ => True end.
 Inductive natural (P : sg) : ty -> list fibration -> Prop :=
 | natural_maps C : let vis := dummies (sg_mor P) ++ entries P in of_maps C ->
     Forall (over_ctx (total entry_size vis)) (fst (base_type C)) -> cov vis [] None (snd (base_type C)) -> natural P C []
-| natural_values W W' fs fs' : value_at P W fs -> value_at P W' fs' -> natural P (eqT star W W') (fs ++ fs')
-with value_at (P : sg) : tm -> list fibration -> Prop :=
-| value_itself w : let vis := dummies (sg_mor P) ++ entries P in star_term vis [] None w -> over_ctx (total entry_size vis) (val_source w) -> value_at P (val_total w) (value_families w)
+| natural_values S_ W W' sg sg' fs fs' C : equality_of C = Some (W, W') -> value_at P S_ W sg fs -> value_at P S_ W' sg' fs' -> same_sign sg sg' -> natural P C (fs ++ fs')
+| natural_cells S_ W W' sg sg' fs fs' C : base_type C = ([W], W') -> only_eq C -> value_at P S_ W sg fs -> value_at P S_ W' sg' fs' -> same_sign sg sg' ->
+    natural P C (fs ++ fs')
+| natural_over S_ W sg fs C : base_type C = ([W], S_) -> only_eq C -> value_at P S_ W sg fs -> natural P C fs
+with value_at (P : sg) : tm -> tm -> option (sign * side) -> list fibration -> Prop :=
+| value_itself w : let vis := dummies (sg_mor P) ++ entries P in star_term vis [] None w -> over_ctx (total entry_size vis) (val_source w) ->
+    value_at P (val_source w) (val_total w) (value_sign w) (value_families w)
 | value_after w S_ f : let vis := dummies (sg_mor P) ++ entries P in star_term vis [] None w -> over_ctx (total entry_size vis) S_ ->
-    value_at P (pull (val_total w) S_ (val_source w) (val_map w) f) (value_families w).
+    value_at P S_ (pull (val_total w) S_ (val_source w) (val_map w) f) (value_sign w) (value_families w).

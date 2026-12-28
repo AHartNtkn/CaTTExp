@@ -1088,6 +1088,99 @@ impl Checker {
                 })();
                 match r { Ok(_) => eprintln!("OS: xs down to XC(A), XC(B): pieces ok"), Err(x) => eprintln!("OS: failed: {}", x) }
             }
+            if std::env::var("KBCA_KT").is_ok() {
+                let r = (|| -> R<()> {
+                    let xb = self.rt_xc(bn)?;
+                    let t = self.infer(xb)?;
+                    eprintln!("KT: XC(B) ok: {}", self.pp_ty(t).len());
+                    let (_, l, _) = self.eq_ends(bn)?;
+                    let Tm::Coh(_, la) = self.st.tmd(l).clone() else { return Err("x".into()) };
+                    let (s2, km, kg) = (la[la.len() - 1], la[la.len() - 5], la[la.len() - 2]);
+                    eprintln!("KT: s2 = {}\n  km = {}\n  kg = {}", self.pp(s2).chars().take(200).collect::<String>(), self.abc_tree(km, 0), self.abc_tree(kg, 0));
+                    if std::env::var("KBCA_KTL").is_ok() {
+                        let (xi, _, _) = self.ac_arrow_ends(b, g)?;
+                        let chx = self.ac_betac_leg(b, w, c, c2, m, xi)?;
+                        let mut fs = vec![]; self.abc_etr_factors(chx, &mut fs);
+                        eprintln!("KT: betaC at x has {} factors", fs.len());
+                        for f in &fs {
+                            let (_, x, y) = self.eq_ends(*f)?;
+                            let mut a = String::new(); self.pp_into_pub(x, &mut a);
+                            let mut bb = String::new(); self.pp_into_pub(y, &mut bb);
+                            eprintln!("   {} :\n      {}\n    ≡ {}", self.abc_tree(*f, 0), a.chars().take(900).collect::<String>(), bb.chars().take(900).collect::<String>());
+                        }
+                    }
+                    {
+                        let (xi, _, th) = self.ac_arrow_ends(b, g)?;
+                        let chx = self.ac_betac_leg(b, w, c, c2, m, xi)?;
+                        let (_, _, br) = self.eq_ends(bn)?;
+                        let Tm::Coh(_, bra) = self.st.tmd(br).clone() else { return Err("KT: B rhs".into()) };
+                        let (phi, q) = (bra[bra.len() - 3], bra[bra.len() - 1]);
+                        let pix = bu[xi];
+                        let q2 = self.comp(pix, th)?;
+                        eprintln!("KT: q is π_x ; θ: {}", q == q2);
+                        let (_, kml, kmr) = self.eq_ends(kmid_out)?;
+                        let (_, kgl, kgr) = self.eq_ends(kgid)?;
+                        eprintln!("KT: kmid : {} ≡ {}\n  kgid : {} ≡ {}\n  km is B's: {}; kg is B's: {}", self.abc_tree(kml, 0), self.abc_tree(kmr, 0), self.abc_tree(kgl, 0), self.abc_tree(kgr, 0), kml == km, kgl == kg);
+                        match self.rt_kt_mid(chx, kmid_out, kgid, phi, pix, th) {
+                            Ok(x) => {
+                                let t = self.infer(x)?; eprintln!("KT: MID ok ({})", self.pp_ty(t).len());
+                                let (_, bl, _) = self.eq_ends(bn)?;
+                                let Tm::Coh(_, bla) = self.st.tmd(bl).clone() else { return Err("KT: B lhs".into()) };
+                                let s2 = *bla.last().unwrap();
+                                match self.rt_kt_target(kmid_out, kgid, x, br, s2) {
+                                    Ok(rt) => {
+                                        let xb = self.rt_xc(bn)?;
+                                        let t1 = self.infer(xb)?; let t2 = self.infer(rt)?;
+                                        eprintln!("KT: R_θ ok; parallel to XC(B): {}", t1 == t2);
+                                        if std::env::var("KGEN_AUTO").is_ok() {
+                                            let (xi, _, _) = self.ac_arrow_ends(b, g)?;
+                                            let chx = self.ac_betac_leg(b, w, c, c2, m, xi)?;
+                                            let (_, fb) = self.etr_parts(chx)?;
+                                            let Tm::Coh(_, fba) = self.st.tmd(fb).clone() else { return Err("KT: fb".into()) };
+                                            let (ya, yb) = (fba[fba.len() - 5], fba[fba.len() - 1]);
+                                            let ex: Vec<(&str, TmId)> = if std::env::var("KGEN_AUTO0").is_ok() { vec![] } else { {
+                                                let (ea, ka, eb, kb) = (fba[fba.len() - 7], fba[fba.len() - 6], fba[fba.len() - 3], fba[fba.len() - 2]);
+                                                let (_, kml, _) = self.eq_ends(kmid_out)?;
+                                                let (_, kgl, _) = self.eq_ends(kgid)?;
+                                                vec![("!ea", ea), ("!eb", eb), ("!kma", kml), ("!kga", kgl), ("!ka", ka), ("!kb", kb), ("!KM", kmid_out), ("!KG", kgid), ("!Ya", ya), ("!Yb", yb)]
+                                            } };
+                                            match self.rt_gen_auto(xb, rt, &ex) {
+                                                Ok(_) => eprintln!("KT: Kθ by auto GEN ok"),
+                                                Err(e) => eprintln!("KT: Kθ auto GEN failed: {}", e.chars().take(1500).collect::<String>()),
+                                            }
+                                        }
+                                    }
+                                    Err(e) => eprintln!("KT: R_θ failed: {}", e.chars().take(600).collect::<String>()),
+                                }
+                            }
+                            Err(e) => eprintln!("KT: MID failed: {}", e.chars().take(1500).collect::<String>()),
+                        }
+                    }
+                    if std::env::var("KBCA_KTA").is_ok() {
+                        let (xi, yi, th) = self.ac_arrow_ends(b, g)?;
+                        let sgm = self.ac_sigma(th, m[xi - 1], m[yi - 1], c[g - 1], c2[g - 1], m[g - 1])?;
+                        for (nm, k) in [("ky", 0usize), ("U1", 1), ("Uθ", 2)] {
+                            let a = sgm.aks[k].clone();
+                            match self.rt_ai_at(a[0], a[1], a[2], a[3], a[4], a[5], a[6]) {
+                                Ok(x) => { let t = self.infer(x)?; eprintln!("KT: Ai at {} ok ({})", nm, self.pp_ty(t).len()); }
+                                Err(e) => eprintln!("KT: Ai at {} failed: {}", nm, e.chars().take(1200).collect::<String>()),
+                            }
+                        }
+                    }
+                    let mut lv = vec![]; self.abc_leaves(bn, &mut lv)?;
+                    eprintln!("KT: B has {} leaves", lv.len());
+                    for x in &lv {
+                        let (_, l, rr) = self.eq_ends(*x)?;
+                        let Tm::Coh(_, la) = self.st.tmd(l).clone() else { eprintln!("   {} (not a move)", self.abc_hname(*x).unwrap_or_default()); continue };
+                        let (s1, kf, kmv) = (la[la.len() - 1], la[la.len() - 5], la[la.len() - 2]);
+                        let mut a = String::new(); self.pp_into_pub(s1, &mut a);
+                        let mut b = String::new(); self.pp_into_pub(rr, &mut b);
+                        eprintln!("   {} : mv(s; {}, {}) ≡ s'\n      s  = {}\n      s' = {}", self.abc_hname(*x).unwrap_or_default(), self.abc_tree(kf, 0), self.abc_tree(kmv, 0), a.chars().take(700).collect::<String>(), b.chars().take(700).collect::<String>());
+                    }
+                    Ok(())
+                })();
+                if let Err(x) = r { eprintln!("KT failed: {}", x); }
+            }
             if std::env::var("KBCA_KA").is_ok() {
                 let bf0 = lp.ends[0].2.iter().flatten().next().copied().ok_or("KA: no B_f")?;
                 let mut f = vec![]; self.abc_etr_factors(bf0, &mut f);

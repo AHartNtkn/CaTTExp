@@ -163,19 +163,31 @@ with sliced_b (n : nat) (hid : list entry) (Z : tm) (vis es : list entry) : bool
          | _, _ => false end
   | _ => false end end.
 Definition dir_mode (P : sg) := match dir_of P with First => FirstOnly | Last => LastOnly end.
-(* it finds only the families El of carriers in C, and these are well typed since they are variables *)
+(* It finds only the families El of carriers in C, and these are well typed since they are variables. For an object over Γ it
+   does not look for the term of ⋆ whose total object it is, so there it says yes to w ≡ w′
+   without a source, and no to a cell between w and w′ *)
+Fixpoint only_eq_b (A : ty) : bool := match A with maps _ _ => true | cell Eq _ A _ _ => only_eq_b A | _ => false end.
 Definition natural_b (n : nat) (P : sg) (C : ty) : bool :=
   let vis := dummies (sg_mor P) ++ entries P in let k := total entry_size vis in
-  match C with
-  | cell Eq 0 star W W' =>
-      let at_ W := match value_of_total vis W with
-        | Some w => term_b n vis [] None w && over_last k (val_source w) && eqtm W (val_total w)
-        | None => over_last k W || match W with gen Q 0 => match rev (entries Q) with
-            | carrier :: field (maps _ B) _ :: field (maps _ S_) _ :: field (cell Eq _ (maps _ X) ep xf) _ :: [] =>
-                let arg t := match t with coh _ _ (g :: _) => unwk 3 g | _ => var 0 end in let S_ := unwk 2 S_ in
-                match value_of_total vis (unwk 1 B) with Some w => eqtm W (pull (val_total w) S_ (val_source w) (val_map w) (arg xf)) && term_b n vis [] None w && over_last k S_ | None => false end
-            | _ => false end | _ => false end end in at_ W && at_ W'
-  | _ => of_maps_b C && forallb (over_last k) (fst (base_type C)) && cov_b n vis [] None (snd (base_type C)) end.
+  let value W : option (option (tm * option (sign * side))) :=
+    let after := match W with gen Q 0 => match rev (entries Q) with
+        | carrier :: field (maps _ B) _ :: field (maps _ S_) _ :: field (cell Eq _ (maps _ X) ep xf) _ :: [] =>
+            let arg t := match t with coh _ _ (g :: _) => unwk 3 g | _ => var 0 end in let S_ := unwk 2 S_ in
+            match value_of_total vis (unwk 1 B) with
+            | Some w => if eqtm W (pull (val_total w) S_ (val_source w) (val_map w) (arg xf)) && term_b n vis [] None w && over_last k S_ then Some (Some (S_, value_sign w)) else None | None => None end
+        | _ => None end | _ => None end in
+    let itself_ := match value_of_total vis W with
+      | Some w => if term_b n vis [] None w && over_last k (val_source w) && eqtm W (val_total w) then Some (Some (val_source w, value_sign w)) else None | None => None end in
+    match itself_, after with Some a, _ | None, Some a => Some a | None, None => if over_last k W then Some None else None end in
+  let same a b := match a, b with
+    | Some (S_, g), Some (S_', g') => eqtm S_ S_' && match g, g' with Some (v, s), Some (v', s') => sign_beq v v' && side_beq s s' | _, _ => true end | _, _ => true end in
+  let both W W' := match value W, value W' with Some a, Some b => same a b | _, _ => false end in
+  match equality_of C with
+  | Some (W, W') => both W W'
+  | None => of_maps_b C && forallb (over_last k) (fst (base_type C)) && cov_b n vis [] None (snd (base_type C))
+      || only_eq_b C && match base_type C with
+         | ([W], W') => match value W, value W' with Some (Some _ as a), Some (Some _ as b) => same a b | _, _ => false end
+             || match value W with Some (Some (S_, _)) => eqtm W' S_ | _ => false end | _ => false end end.
 Definition depth := 60.
 Definition natural_ok := natural_b depth.
 Fixpoint directed_b (A : ty) : bool := match A with cell k _ A _ _ => eqk k To && directed_b A | _ => true end.

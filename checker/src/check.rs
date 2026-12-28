@@ -546,6 +546,7 @@ impl Checker {
             s
         }
     }
+    pub fn pp_into_pub(&self, t: TmId, out: &mut String) { self.pp_into(t, out, 0) }
     fn pp_into(&self, t: TmId, out: &mut String, depth: u32) {
         if out.len() > 2000 {
             return;

@@ -285,6 +285,7 @@ Core/DescExamples.v
 Core/DescUniversalExamples.v
 Core/CircleExamples.v
 Core/ConstantTargets.v
+Core/EquationCells.v
 Core/Equations.v
 Core/FamilyCases.v
 Core/FamilyMaps.v
@@ -323,6 +324,7 @@ Core/ConeCells.v
 Core/CarrierData.v
 Core/CarrierDataRows.v
 Core/StructuresGrpd.v
+Core/FillRows.v
 Core/Kernel.v
 Core/MiddleGaps.v
 Core/MiddleGapsJ.v

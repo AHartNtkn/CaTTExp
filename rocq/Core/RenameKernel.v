@@ -44,14 +44,15 @@ Hypothesis structure_rows_rename : forall b ix r, kernel_rows eqM (structure b) 
 Lemma rows_rename k ix r : term_rows K S k ix = Some r ->
   term_rows L T (label k) (relabel_data label ix) = Some (relabel_row label r).
 Proof.
-  destruct k as [c|m|b|d|b|p|b|n]; cbn [with_constants kernel term_rows rename_head]; intros row;
-    [| |now apply structure_rows_rename| | | | |now apply constants_rename]; cbn [kernel_rows] in *.
+  destruct k as [c|m|b|d|b|p|b|f|n]; cbn [with_constants kernel term_rows rename_head]; intros row;
+    [| |now apply structure_rows_rename| | | | | |now apply constants_rename]; cbn [kernel_rows] in *.
   - rewrite (coherence_row_relabel (rho := rho) (accept eqM) (accept eqN) kernel_accept_relabel), row. reflexivity.
   - rewrite (multimap_row_relabel (rho := rho)), row. reflexivity.
   - rewrite (descent_row_relabel (rho := rho)), row. reflexivity.
   - rewrite (shape_row_relabel (rho := rho)), row. reflexivity.
   - rewrite (product_row_relabel (rho := rho)), row. reflexivity.
   - rewrite (cone_list_row_relabel (rho := rho)), row. reflexivity.
+  - rewrite (fill_row_relabel (rho := rho)), row. reflexivity.
 Qed.
 
 Lemma pasting_renames D : pasting K S D = true -> pasting L T (relabel_ctx label D) = true.

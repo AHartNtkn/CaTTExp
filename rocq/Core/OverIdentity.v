@@ -93,7 +93,7 @@ Definition test q S0 iE iT ic := ck (gen_mor q S0) (cell_n q S0 iE iT ic (gv q S
 
 (* 3. Every (t, e, m : t ; u → e, k, r) factors through t ◃ a *)
 Local Notation cmp := (@cmp name). Local Notation mp := (@mp name).
-Local Notation path := (path n_cell). Local Notation turn := (Equations.turn n_cell).
+Local Notation path := (path n_cell). Local Notation turn := (EquationCells.turn n_cell).
 Local Notation pre_ := (pre_ n_cell). Local Notation post_ := (post_ n_cell). Local Notation assoc := (assoc n_cell). Local Notation one_l := (one_l n_cell). Local Notation one_r := (one_r n_cell).
 Definition ok (e : eq_ (K := name)) := ck Pa (pf e) (eq_ty e).
 Definition Lall := last_all n_st 3 out_sig gL. Definition Rall := last_all n_st 7 cocart_sig gR.

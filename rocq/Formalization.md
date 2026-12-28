@@ -165,3 +165,11 @@ Fix a connected subtree of a planar pasting with distinct declaration names and 
 The endpoint data matter even when a top chain is empty. For example, the identities on distinct parallel maps have empty top chains but different zero-dimensional rows. This comparison does not yet assign full ν values to operation-free terms or prove from typing that the required component and lower rows agree.
 
 `Facts/OperationFreeTyping.v` · `operation_free_object_variable` proves that a well-typed operation-free term of type ⋆ is a variable. `operation_free_base_variables` identifies the source and target object variables in the underlying multimap of a well-formed operation-free type. `operation_free_typed_term_base_variables` also recovers variable names from a typing derivation when both the term and its displayed type are operation-free. These results are independent of the checker’s extraction of names.
+
+## Scope and partial morphism entries
+
+[Review finding R-3](../notes/reviews/rocq-formalization-review.md) asks whether derivability supplies the scope premises of Theorem 2. At `f72d7e174` the answer for terms is negative. In `Tests/CutScopeProbe.v`, `derivable_cut_term_unscoped` proves that the kernel derives a type for a term that is out of scope and changes under the finite identity substitution on its ambient context.
+
+The example uses a carrier, eight fibration parts, a map f from the total object to itself, and an equality from f to f. This gives 11 ambient declarations. The last entry of a morphism prefix displays only the first part of a higher cell between families. Each boundary stores a pair. The displayed type uses the first projection f of each pair. Substitution also acts on the second projections, which both contain the unbound variable 11. Replacing the unobserved variables by variable 0 gives the well-scoped derivable control `scoped_cut_control`.
+
+An independent issue concerns structural side judgments. `Tests/NaturalityScope.v` · `standalone_natural_type_unscoped` shows that the isolated naturality judgment accepts the target variable 0 in the empty context for an ordinary map with no inputs. The enclosing term rule also checks type formation. A scope theorem for typing judgments must distinguish these premises.

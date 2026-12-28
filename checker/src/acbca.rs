@@ -1281,6 +1281,60 @@ impl Checker {
                             let (_, rt) = self.abc_rt_at(b, &sg1, k0, &e0, &bfs0, g)?;
                             let (_, _, rr) = self.eq_ends(rt)?;
                             let mut fs = vec![]; self.abc_etr_factors(rr, &mut fs);
+                            {
+                                // TX : ABSK_P ; Θ_P ; Θ₀⁻¹ ; ABSK₀⁻¹ ≡ AC(XRELL2), θ-only
+                                let last = |ck: &mut Checker, x: TmId| -> R<TmId> { let Tm::Coh(_, a) = ck.st.tmd(x).clone() else { return Err("TX1".into()) }; Ok(*a.last().unwrap()) };
+                                let thp = last(self, fs[1])?;
+                                let q = self.esym_arg_pub(fs[3])?;
+                                let mut qs = vec![]; self.abc_etr_factors(q, &mut qs);
+                                let th0 = last(self, qs[1])?;
+                                let (_, l0, _) = self.eq_ends(thp)?;
+                                let Tm::Coh(_, l0a) = self.st.tmd(l0).clone() else { return Err("TX2".into()) };
+                                let xp = l0a[l0a.len() - 1];
+                                let Tm::Coh(_, xpa) = self.st.tmd(xp).clone() else { return Err("TX3".into()) };
+                                let exp_ = { let a = xpa[xpa.len() - 3]; let Tm::Coh(_, aa) = self.st.tmd(a).clone() else { return Err("TX4".into()) }; *aa.last().unwrap() };
+                                let (xi, _, th) = self.ac_arrow_ends(b, g)?;
+                                let ex0 = e0[xi - 1].unwrap();
+                                let lkx = self.ac_lk(b, &sg1, k0, &e0, &bfs0, xi)?;
+                                let (_, l2x) = self.etr_parts(lkx)?;
+                                eprintln!("TX: exP is L2x's lhs: {}", self.eq_ends(l2x)?.1 == exp_);
+                                let ap = self.abc_absk(exp_, th)?;
+                                let a0 = self.abc_absk(ex0, th)?;
+                                let lhs = { let x = self.mf_esym(th0)?; let y = self.mf_esym(a0)?; self.mf_chain(vec![ap, thp, x, y])? };
+                                // XRELL2 : K_P ≡ K₀
+                                let kk = |ck: &mut Checker, e: TmId| -> R<TmId> { let (_, kux, _) = ck.eq_ends(e)?; let Tm::Coh(_, ka) = ck.st.tmd(kux).clone() else { return Err("TX5".into()) }; let (k, ux) = (ka[ka.len() - 3], ka[ka.len() - 1]); let w = ck.mf_wr(e, th)?; let w = ck.esym1(w)?; let a = ck.mf_as(k, ux, th)?; ck.etr_any(w, a) };
+                                let kp = kk(self, exp_)?;
+                                let k0x = kk(self, ex0)?;
+                                let ux = ups[xi];
+                                let aa = { let t = self.infer(ux)?; let (_, _, a) = self.arr_parts(t, "x")?; a };
+                                let bb = { let t = self.infer(th)?; let (_, _, a) = self.arr_parts(t, "x")?; a };
+                                let tt = { let t = self.infer(k0)?; let (_, _, a) = self.arr_parts(t, "x")?; a };
+                                let cx = sg1[xi];
+                                let atoms = [("W", w), ("T", tt), ("!k0", k0), ("A", aa), ("ux", ux), ("B", bb), ("th", th), ("cx", cx), ("!exP", exp_), ("!ex0", ex0), ("!L2x", l2x)];
+                                match self.rt_gen(kp, k0x, &atoms) {
+                                    Ok(xr) => {
+                                        eprintln!("TX: XRELL2 ok");
+                                        let rhs = self.rt_ac(xr)?;
+                                        let (_, a1, a2) = self.eq_ends(lhs)?; let (_, b1, b2) = self.eq_ends(rhs)?;
+                                        eprintln!("TX: parallel {} {}", a1 == b1, a2 == b2);
+                                        let mut at2: Vec<(String, TmId)> = atoms.iter().map(|(n, t)| (n.to_string(), *t)).collect();
+                                        let hx = hm[xi];
+                                        eprintln!("TX: hx = {}", self.abc_tree(hx, 0).chars().take(300).collect::<String>());
+                                        let (_, nn, _) = self.eq_ends(hx)?;
+                                        let (_, rest) = self.etr_parts(exp_)?;
+                                        let (nb, _) = self.etr_parts(rest)?;
+                                        at2.retain(|(n, _)| n != "!exP" && n != "!L2x" && n != "!ex0");
+                                        at2.push(("!N".into(), nn));
+                                        at2.push(("!NB".into(), nb));
+                                        at2.push(("!ex0".into(), ex0));
+                                        if std::env::var("KBCA_TXH").is_ok() { at2.push(("!hx".into(), hx)); }
+                                        if std::env::var("KBCA_TXL").is_ok() { at2.push(("!L2x".into(), l2x)); }
+                                        let at2r: Vec<(&str, TmId)> = at2.iter().map(|(n, t)| (n.as_str(), *t)).collect();
+                                        match self.rt_gen(lhs, rhs, &at2r) { Ok(_) => eprintln!("TX: ok"), Err(e) => eprintln!("TX: failed: {}", e.chars().take(2500).collect::<String>()) }
+                                    }
+                                    Err(e) => eprintln!("TX: XRELL2 failed: {}", e.chars().take(1500).collect::<String>()),
+                                }
+                            }
                             for (i, f) in fs.iter().enumerate() {
                                 let mut gs = vec![]; self.abc_etr_factors(*f, &mut gs);
                                 eprintln!("RTF.{} {} : {} factors {:?}", i, self.abc_hname(*f).unwrap_or_default(), gs.len(), gs.iter().map(|x| self.abc_hname(*x).unwrap_or_default()).collect::<Vec<_>>());

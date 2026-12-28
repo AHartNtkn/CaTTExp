@@ -1,6 +1,6 @@
 # Three simplifications: one cell, one coherence; one contraction rule; two products
 
-*2026-12-28, "Consider three simplifications to the checker's rules". Anthony passed on an outside report on the sheet at commit 0fd2f0d with three proposals. This note tests each one. Argument level. The first version was checked by "Check kernel derivations and decidability" (`reviews/three-simplifications-check-2026-12-28.md`): no counterexample, and a better form of proposal 1, which is now §1. Its points W-1 to W-6 are worked in. The same thread then read §§1 to 4 in their present form, and they hold. **§5 is unread.** Nothing here is on the sheet yet.*
+*2026-12-28, "Consider three simplifications to the checker's rules". Anthony passed on an outside report on the sheet at commit 0fd2f0d with three proposals. This note tests each one. Argument level. The first version was checked by "Check kernel derivations and decidability" (`reviews/three-simplifications-check-2026-12-28.md`): no counterexample, and a better form of proposal 1, which is now §1. Its points W-1 to W-6 are worked in. The same thread then read §§1 to 5, and they hold with G-1 and G-2, which are worked into §5.1. **(prod) of §3 is on the sheet** (2026-12-28). The rules of §§1 and 2 are not: they change the central rule, so they are shown to Anthony first.*
 
 ## 0. Answer
 
@@ -208,7 +208,7 @@ The paragraphs of §6 that explain the two rules, the condition on C and the cas
 
 ## 5. Theorem R and canonicity
 
-*Added 2026-12-28, unread. Theorem R needs no new package, and Lemma P_𝒞 needs one new step.*
+*Added 2026-12-28, read (same review, Update 2). Theorem R needs no new package, and Lemma P_𝒞 needs one new step.*
 
 **(con) at (lift) and (mor)** is (unit) and (nat), so the rows of `contraction-unit-metatheory.md` and `contraction-nat-metatheory.md` (both read) apply as they stand.
 
@@ -229,9 +229,13 @@ The paragraphs of §6 that explain the two rules, the condition on C and the cas
 
 The lemma joins every term T of the fragment 𝒞 to a normal cell, by a square ⟦T⟧ that is defined by recursion on T (`syn-pair-algebraic-gluing.md` §§10.2, 10.13 and 10.14; for the present rules `canonicity-new-kernel-assembled.md` §§4 and 14). These are the clauses and arguments that mention a coherence.
 
-**(coh) with (coh!).** Let T = coh_{Δ,A}[σ] be a coherence that today's rule refuses, and let v : A\* be the term of Proposition 1, step 4. It is closed over Δ and built with today's rule only.
-- *Clause 2 (a coherence).* Add one step in front of it, of the kind of clause 4: e : T ≡ v[σ], where the ends of v are moved along the squares of the ends of A. This is one coherence, since the values are equal. Then ⟦T⟧ is e followed by the square of v in the environment ⟦σ⟧.
-- *Termination.* v is not a subterm of T, so this needs a word. v has no refused coherence in it, and the recursion for such terms is the present one, which is complete. So first define the square for terms of today's rule. Then define it for all terms by recursion on T, which calls the first one at v, and itself only at σ and at the ends of A.
+**(coh) with (coh!).** Let T = coh_{Δ,A}[σ] be a coherence that is not literally a term of today's system. There are two kinds (G-1 of the review):
+  - *(a)* today's rule refuses (Δ, A\*). Then v : A\* is the term of Proposition 1, step 4.
+  - *(b)* today's rule accepts (Δ, A\*), but A ≠ A\*, because the ends of A contain such coherences themselves. Then v := coh_{Δ,A\*}.
+
+  In both kinds v is a term over Δ built with today's rule only. The new clause applies to exactly these coherences, and the present clause to the others. So the two never apply to the same term.
+- *Clause 2 (a coherence).* Add one step in front of it, of the kind of clause 4: e : T ≡ v[σ], where the ends of v are moved to those of A by cells that are defined already (G-2 of the review): the squares ⟦t⟧ and ⟦t\*⟧ of an end t of A and its translation, joined at their normal cells by (NF-coh). No new coherence t ≡ t\* is used for this, because it would be of kind (b) and would need the clause again. With the ends in place, e is one coherence, since the values are equal. Then ⟦T⟧ is e followed by the square of v in the environment ⟦σ⟧.
+- *Termination.* v is not a subterm of T, so this needs a word. v has no refused coherence in it, and the recursion for such terms is the present one, which is complete. So first define the square for terms of today's rule. Then define it for all terms by recursion on T, which calls the first one at v and at the translations t\* of the ends of A, and itself only at σ and at the ends. The measure is (stage, size of T).
 - *Boundary and substitution (L1).* The ends of e are chosen at the given squares of the ends, so ∂⟦T⟧ = ⟦∂T⟧ literally. v depends only on the head (Δ, A), which is closed, so the clause commutes with substitution literally.
 - *Clause 5 (a map applied to a coherence).* The order of evaluation normalizes arguments first. So a map meets v[σ] and not T, and its present clause applies.
 - *Critical pairs.* e fires only at the new heads, and no other clause fires there. The one overlap is a map applied to T, with e inside. Its filler is the action of the map on e, the first kind of the list. The run of the clash script stands, since the heads that it knows are unchanged.
@@ -246,12 +250,12 @@ The lemma joins every term T of the fragment 𝒞 to a normal cell, by a square 
 
 **(con) at (lift) and (mor)** has the clauses of (nat) and (unit) in §14 there, under new names.
 
-*Result:* one new step, e, and no new kind of filler. [argued, unread]
+*Result:* one new step, e, and no new kind of filler. [argued, read]
 
 ## 6. What is left
 
-1. A reading of §5.
-2. Then the sheet, the checker (S94) and Rocq (S86).
+1. Anthony sees the rules of §§1 and 2 first. The edit of the sheet and of chapters 1, 2, 3, 6, 8 and 9 is written and waits for that.
+2. Then the checker (S94) and Rocq (S86).
 3. The converse of §1.5, for speed only.
 
 The owner of each is on ledger row S149.

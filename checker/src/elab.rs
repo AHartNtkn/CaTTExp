@@ -32,6 +32,13 @@ pub fn lim_sheet() -> bool {
     *ON.get_or_init(|| std::env::var("KLIM_LEGACY").is_err())
 }
 
+/// slice 2 under development: limits with lax arrows as cones
+/// (KLIM_ARROWS=1 turns it on until every former over them is built)
+pub fn lim_arrows() -> bool {
+    static ON: std::sync::OnceLock<bool> = std::sync::OnceLock::new();
+    *ON.get_or_init(|| std::env::var("KLIM_ARROWS").is_ok())
+}
+
 pub struct Elab {
     pub ck: Checker,
     /// `via` declarations whose contracted context was permuted: the order used
@@ -1153,6 +1160,20 @@ impl Elab {
                     let b = self.ck.cone_brep(&th, &names)?;
                     return Ok(self.ck.st.tm(Tm::Sg(SgK::Car(0), b, vec![])));
                 }
+                if lim_sheet() && lim_arrows() && es.iter().all(|e| e.marks == Marks::default() && (e.ty == star || matches!(self.ck.st.tyd(e.ty), Ty::Arr(a0, _, _) if *a0 == star))) {
+                    // slice 2: a diagram with lax arrows is the cone with a
+                    // cell entry per arrow
+                    let th = self.exprs(args)?;
+                    if th.len() != es.len() {
+                        return Err(format!("Lim{{ Θ | θ }}: {} entries and {} objects", es.len(), th.len()));
+                    }
+                    let c = self.ck.st.ctxs.intern(es.clone());
+                    self.ck.st.name_ctx(c, names.clone());
+                    let lb = self.ck.st.breps.intern(Brep::Lim(c, th.clone()));
+                    self.ck.check_brep(lb)?;
+                    let b = self.ck.cone_brep_arrows(&es, &th, &names)?;
+                    return Ok(self.ck.st.tm(Tm::Sg(SgK::Car(0), b, vec![])));
+                }
                 let c = self.ck.st.ctxs.intern(es);
                 self.ck.st.name_ctx(c, names);
                 let th = self.exprs(args)?;
@@ -1646,7 +1667,7 @@ impl Elab {
                     Expr::Id(s, _) => s.clone(),
                     _ => return Err("pi(B; g) takes the name of a diagram entry".into()),
                 };
-                if self.is_cone(b) {
+                if self.is_cone(b) || self.is_acone(b) {
                     let j = self.cone_entry(b, &g[1][0])?;
                     return Ok(self.ck.st.tm(Tm::Sg(SgK::Up(j as u32), b, vec![])));
                 }
@@ -1670,7 +1691,7 @@ impl Elab {
                 one(g, 3)?;
                 let b = self.brep_of(&g[0][0])?;
                 let w = self.expr(&g[1][0])?;
-                if self.is_cone(b) {
+                if self.is_cone(b) || self.is_acone(b) {
                     let mut sg = vec![w];
                     sg.extend(self.exprs(&g[2])?);
                     let t = self.ck.st.tm(Tm::Sg(SgK::Lift(0), b, sg));
@@ -1695,13 +1716,17 @@ impl Elab {
             "beta" | "beta'" => {
                 let inv = n == "beta'";
                 let b = self.brep_of(&g[0][0])?;
-                if self.is_cone(b) {
+                if self.is_cone(b) || self.is_acone(b) {
                     one(g, 4)?;
                     let mut sg = vec![self.expr(&g[1][0])?];
                     sg.extend(self.exprs(&g[2])?);
                     let j = self.cone_entry(b, &g[3][0])?;
-                    let e = self.ck.cone_beta_eq(b, &sg, j)?;
-                    let e = if inv { self.ck.esym1(e)? } else { e };
+                    let e = if self.is_acone(b) && self.ck.cone_legs_at(b, j).is_none() {
+                        self.ck.ac_beta_arrow(b, &sg, j)?
+                    } else {
+                        self.ck.cone_beta_eq(b, &sg, j)?
+                    };
+                    let e = if inv { self.ck.mf_esym(e)? } else { e };
                     return self.ck.coh_abs(e);
                 }
                 if self.is_first(b) {
@@ -2781,6 +2806,11 @@ impl Elab {
     /// a limit read as a cone (slice 1): its signature
     fn is_cone(&self, b: BrepId) -> bool {
         self.ck.cone_legs(b).is_some()
+    }
+
+    /// a limit with arrows read as a cone (slice 2)
+    fn is_acone(&mut self, b: BrepId) -> bool {
+        self.ck.is_arrow_cone(b)
     }
 
     /// the entry of a cone a vertex name stands for (1 + its index)

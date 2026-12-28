@@ -81,7 +81,7 @@ The rule is (coh) of sheet §2. A pasting context Δ, a type t →_A u over it t
 (coherence)   Var(t : A) = Var(u : A) = Var(Δ)
 (operation)   Var(t : A) = Var(∂⁻Δ)   and   Var(u : A) = Var(∂⁺Δ),   with dim A + 2 = dim Δ
 ```
-Var(t : A) is the set of variables of t and of the terms in A. The operation case gives composites: over x, y, f, z, g the type x → z passes, and coh[x, y, f, z, g] is f ; g. The coherence case gives cells such as associators, between two composites that use the whole diagram. The type y → x over (x, y, f) is refused, since y is not the source boundary. The kernel's condition differs from this one in dimension 3 and higher (chapter 2).
+Var(t : A) is the set of variables of t and of the terms in A. The operation case gives composites: over x, y, f, z, g the type x → z passes, and coh[x, y, f, z, g] is f ; g. The coherence case gives cells such as associators, between two composites that use the whole diagram. The type y → x over (x, y, f) is refused, since y is not the source boundary. The kernel's condition does not look at variables. It asks that the free structure on Δ has exactly one cell of the type (chapter 2). It accepts what CaTT accepts in dimension 2 and lower, and also types whose cell does not use all of Δ. In dimension 3 and higher it treats interchange differently.
 
 **Types must be operation-free.** Δ and t →_A u are built from variables and coherences only, at every depth. Operation symbols and binding formers may occur in σ.
 

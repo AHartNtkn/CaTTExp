@@ -70,7 +70,7 @@ A context is read as a tree from its entries, and any order of the entries is al
 
 *Example.* Take f, f′ : (x, y ▸ z) with β : f → f′ in the last gap, and g, g′ : (w ▸ y) with α : g → g′ in the last gap. The word is x, w, ⟦D¹⟧, ⟦D¹⟧, with α before β. So the tree pastes to the interchanger of α and β, a cell in gap 2.
 
-**The side condition** is that of chapter 2, with this total cell: a type is accepted if its two sides are the source and the target of the total cell, or if they have the same value and both use every variable. It is decided in the same way. Over a tree the value of a map is the tree that one gets by grafting. A vertex without cells counts as a vertex whose shape is a point.
+**The side condition** is that of chapter 2, with this total cell: a type is accepted if there is exactly one cell, or one map, from the value of its first side to that of the second. The total cell is one case, and equal values are the other named one. It is decided in the same way. Over a tree the value of a map is the tree that one gets by grafting. A vertex without cells counts as a vertex whose shape is a point.
 
 *With one input,* a tree is a chain. If its cells stand in the last gap, this is the rule of chapter 2. If they stand in the first gap, the word lists the shapes in the opposite order, so the interchanger of α and β points the other way: from "α first" to "β first". The mirror (§8.7) exchanges the two (`notes/reviews/coherence-rule-mirror-check-2026-12-23.md`).
 

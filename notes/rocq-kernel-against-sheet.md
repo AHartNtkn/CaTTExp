@@ -2,6 +2,8 @@
 
 *2026-12-23 (§7 row updated the same day for `FibData.v` and PR 3425; updated again for the joined table `Kernel.v` (PR 3441), for PRs 3431, 3442, 3450 and 3478, and for the sheet of PR 3488: (nat) by contraction, (tensor) in place of the clause for arrows into a limit; and for PRs 3485, 3519, 3535 and the sheet of PR 3526: (unit) by contraction; and for the sheet of S122–S127 (PR 3729): see "What the sheet changed on 2026-12-23"), thread "Audit the Agda formalization's honesty", asked by the coordinator. Read against main at 7bbfb65d: `spec/kernel-summary.md` §§1–9 and `rocq/Core/` (each file's header, its rows, and the tables that use them). `rocq/Kernel/` is the earlier kernel with marks. It is not compared rule by rule, since the plan removes it as a whole (`port-scope.md`, "Kernel without marks").*
 
+> **Since 2026-12-28 the sheet has (con) in place of (coh′), (nat) and (unit), and one condition, exactly one cell, in place of the two cases of SC** (`three-simplifications.md`, ledger S149). The rows on §§2, 4 and 6 below compare Rocq with the sheet before this change. The strength is the same. What has to move, and in what order, is in §6 of that note.
+
 ## What "the kernel" is in Rocq today
 
 `Core/Kernel.v` (PR 3441) is **one table** whose heads are the sum of the formers' names: the coherence rule (plain, via, eqv), the rows of `Structures.v`, descent (`Desc.v`), and opaque definitions. `bare_kernel` is that table with no definitions. `StructuresExamples.v` and the files built on it (`CotensorsExamples.v`, `CoinductiveExamples.v`) run in it.

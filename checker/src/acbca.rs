@@ -1124,6 +1124,21 @@ impl Checker {
                                 let (_, cg) = self.etr_parts(ab)?;
                                 let Tm::Coh(_, cga) = self.st.tmd(cg).clone() else { return Err("x".into()) };
                                 eprintln!("KA: step 1's middle is hp: {}", cga[cga.len() - 5] == hp);
+                                // X1 at step 1's MVK
+                                let (mkp, _) = self.etr_parts(r)?;
+                                let Tm::Coh(_, mka) = self.st.tmd(mkp).clone() else { return Err("x".into()) };
+                                let (pp, qq) = (mka[mka.len() - 7], mka[mka.len() - 2]);
+                                let _ = (pp, qq);
+                                let (_, kcr) = self.etr_parts(r)?;
+                                let lc = self.etr_parts(kcr)?.1;
+                                let r2 = (|| -> R<TmId> {
+                                    let a = self.rt_xcc(k1).map_err(|x| format!("[XCC] {}", x))?;
+                                    let b = self.rt_x1(pp, qq, kcr).map_err(|x| format!("[X1] {}", x))?;
+                                    let c = self.rt_x3(hp, lc).map_err(|x| format!("[X3] {}", x))?;
+                                    let _ = c;
+                                    self.mf_etr(a, b)
+                                })();
+                                match r2 { Ok(_) => eprintln!("KA: XC(A) ≡ … ≡ X3 parts ok"), Err(x) => eprintln!("KA: XC chain failed: {}", x) }
                             }
                             Err(x) => eprintln!("KA: step 1 failed: {}", x),
                         }

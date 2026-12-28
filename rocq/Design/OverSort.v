@@ -23,8 +23,9 @@
    false equations. So the inverse is part of a morphism, and the identity has one (Design/CartesianIdentity.v).
 
    "Full over ⋆" is one inverse of the map from the arrows of X to X ↓ X ([full_at]). The sheet has two entries instead,
-   d : a → b over g and e : h ◃ d ≡ r. They are the same data on paper (notes/structures-over-a-base.md §2), and they are
-   not here yet. X ↓ X is a last structure with an entry out of ⊤ ↓ W, the total object of
+   d : a → b over g and e : h ◃ d ≡ r over κ. They are the same data on paper (notes/structures-over-a-base.md §2). d is accepted as an
+   entry like every other (Design/OverSortFull.v), and what h ◃ d lies over is computed there. e is a cell of dimension 2 and is not here yet.
+   X ↓ X is a last structure with an entry out of ⊤ ↓ W, the total object of
    a ; G for a : W → B. That is X.N with P := ⋆ and N := ⊤, and the only case of X.N over ⋆ here ([last_signature]).
 
    Terms of ⋆: t ; G for G a family over Γ or El ([family_at]); over a core also the total object of a family over a family (sums)
@@ -42,7 +43,7 @@
 From Stdlib Require Import Arith.PeanoNat Bool.Bool Lists.List.
 From CaTTExp Require Core.Kernel.
 From CaTTExp Require Import Core.Syntax Core.Typing Core.Subst Core.Contract Core.Cells Core.Brep Core.StructureNames Core.Structures Core.Telescope Core.FibData Core.Desc Core.StructuresExamples Core.Equations Core.CoreCan.
-From CaTTExp Require Design.CartesianIdentity Design.AlongIdentity.
+From CaTTExp Require Core.FullOver Design.CartesianIdentity Design.AlongIdentity.
 Import ListNotations.
 Local Abbreviation K := name.
 Local Notation v := (@var K).
@@ -200,16 +201,14 @@ Definition cell_over q (E : Ctx K) j : bool :=
     | _ => false end
   | None => false end.
 (* X is full over ⋆, by the entries 9 and 10 after X: the map c : [⟦D¹⟧, X] → X ↓ X that sends an arrow of X to its
-   transport has an inverse. The sheet has two entries d and e here. They are the same data: d with o_d, and e with
+   transport has an inverse (Core/FullOver.v). The sheet has two entries d and e here. They are the same data: d with o_d, and e with
    o_e, are a half adjoint inverse of c (notes/structures-over-a-base.md §2) *)
-Definition arrow_sig : Ctx K := fold_left extend [star; star; arr star (v 1) (v 0); arr star (v 1) (v 0); arr (arr star (v 1) (v 0)) (v 2) (v 3)] empty.
-Definition arrow_head k i (X : Tm K) : Tm K := at_head n_st k false 1 i (sig_ix arrow_sig) (subs [X]).
 Definition to_hom (x : nat) : Tm K :=
-  let X := v x in let A := arrow_head s_form 1 X in let s := arrow_head s_gen 2 X in let t := arrow_head s_gen 3 X in let r := arrow_head s_gen 4 X in
+  let X := v x in let A := FullOver.arrows n_st X in let s := FullOver.a_src n_st X in let t := FullOver.a_tgt n_st X in let r := FullOver.a_cell n_st X in
   hom_head s_lift 9 (map v (seq x 9) ++ [A; s; t; transport x true A s t r; transport_over x true A s t r]).
 Definition full_types (x : nat) : list (Ty K) :=
-  let A := arrow_head s_form 1 (v x) in let H := hom_head s_form 9 (map v (seq x 9)) in
-  [inverse1 A H; inverse2 n_cell A H (to_hom x) (v (9 + x))].
+  let A := FullOver.arrows n_st (v x) in let H := hom_head s_form 9 (map v (seq x 9)) in
+  FullOver.full_inverse n_cell A H (to_hom x) (9 + x).
 Definition full_at q (E : Ctx K) x : bool :=
   over_star q E x && match lookup E (9 + x), lookup E (10 + x) with
     | Some A, Some B => forallb (fun '(a, b) => eqT a b) (combine [A; B] (full_types x)) | _, _ => false end.

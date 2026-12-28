@@ -51,7 +51,7 @@ In X.N the middle object P is a base. In a cone, a cell between terms of a base 
 
 ## 2. Full
 
-*Changed on 2026-12-28, after the first encoding in Rocq. The first version of e was "d(r ▹ p) ≡ r over 1, for r : a → b in X". It is in §2a, with the reason for the change. The new e is not read yet.*
+*Changed on 2026-12-28, after the first encoding in Rocq. The first version of e was "d(r ▹ p) ≡ r over 1, for r : a → b in X". It is in §2a, with the reason for the change. The new e is **read and holds** (`reviews/full-over-a-base-entry-e-check-2026-12-28.md`).*
 
 **Sources.** That of d is H := X ↓ X := ∀(W; a, b : W → X; g : a ; p → b ; p). That of e is
 ```
@@ -64,7 +64,7 @@ Both are covariant expressions, so both entries are entries of the grammar, a ce
 > **Claim.** The data (d, o_d, e, o_e) are a property. They exist iff the comparison c : [⟦D¹⟧, X] → H, which sends r to (its ends, r ▹ p), is invertible. So they are equivalent to the data (d, d′, c ∘ d ≡ 1, d′ ∘ c ≡ 1) that the sheet had.
 
 *Proof.* Let π : E → H be the generator h.
-1. A pair (d, o_d) is a section s of π: s := [1, d, o_d⁻¹]. A pair (e, o_e) is a cell π ; s ≡ 1 of maps E → E over H: its part at r is e, and its part at κ is o_e. So the data say that E is contractible over H, by a center and a contraction. That is a property, and it holds iff π is invertible.
+1. A pair (d, o_d) is a section s of π: s := [1, d, o_d⁻¹]. A pair (e, o_e) is a cell π ; s ≡ 1 of maps E → E over H: its part at r is e, and its part at κ is o_e. So the data say that E is contractible over H, by a center and a contraction. That is a property, since being contractible is one, and it holds iff π is invertible.
 2. The map j : [⟦D¹⟧, X] → E, r ↦ (c r, r, the lift cell of c), has the inverse (h, r, κ) ↦ r. For the composite on E, κ joins g to r ▹ p, so h is joined to c(r), and the pair (h, κ) is contracted. And j ; π ≡ c. So π is invertible iff c is. ∎
 
 *The free loop.* `structures-over-the-sort.md` §2 warns that "d over g" may not be added to the old entries. That is right: it would repeat c ∘ d ≡ 1. Here it is that equation. Without o_e there would be a free loop, and declaring e over κ removes it.

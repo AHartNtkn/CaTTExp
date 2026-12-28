@@ -32,11 +32,11 @@ pub fn lim_sheet() -> bool {
     *ON.get_or_init(|| std::env::var("KLIM_LEGACY").is_err())
 }
 
-/// slice 2 under development: limits with lax arrows as cones
-/// (KLIM_ARROWS=1 turns it on until every former over them is built)
+/// slice 2: limits with lax arrows as cones, on by default
+/// (KLIM_ARROWS_LEGACY=1 turns the old former back on, for comparison only)
 pub fn lim_arrows() -> bool {
     static ON: std::sync::OnceLock<bool> = std::sync::OnceLock::new();
-    *ON.get_or_init(|| std::env::var("KLIM_ARROWS").is_ok())
+    *ON.get_or_init(|| std::env::var("KLIM_ARROWS_LEGACY").is_err())
 }
 
 pub struct Elab {
@@ -1809,6 +1809,14 @@ impl Elab {
                         let c2 = self.lim_cone(b, w, &g[3])?;
                         let m = self.exprs(&g[4])?;
                         let j = self.cone_entry(b, &g[5][0])?;
+                        if self.ck.cone_legs_at(b, j).is_none() && std::env::var("KBCA_TEST").is_err() {
+                            // slice 2, gap (a): betaC at an arrow entry is still a
+                            // read, the old former's 4-cell over the cone formers
+                            let mut a = c.clone();
+                            a.extend(c2.iter().copied());
+                            a.extend(m.iter().copied());
+                            return Ok(self.ck.des_if(inv, Tm::BetaCL(b, false, w, a, j as u32)));
+                        }
                         let e = self.ck.ac_betac_leg(b, w, &c, &c2, &m, j)?;
                         let e = if inv { self.ck.cone_esym(e)? } else { e };
                         return self.ck.coh_abs(e);

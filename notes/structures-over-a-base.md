@@ -116,7 +116,7 @@ since a cell from the constant family ⊤ to a ; G is a section of G along a. Ho
 
 ### 4a. What "over Core(Z)" means
 
-*2026-12-28, ledger S157. Found by "Review the Rocq port" in the review of the new Rocq kernel. Not read yet.*
+*2026-12-28, ledger S157. Found by "Review the Rocq port" in the review of the new Rocq kernel. **Read against the soundness proofs, holds** (`reviews/core-base-fibrewise-soundness-reading-2026-12-28.md`): no step of the proofs changes, and no other entry gets through.*
 
 The sheet asked that Ψ is over Core(Z), and that its sources are fibre products over Core(Z). That is half of the condition of Lemma T-1 (`reviews/structures-over-the-sort-two-bases-check-2026-12-27.md` §3). The other half is that every entry lies over the projection of its source. It was in `fixed-families-by-their-form.md` §1 ("every other entry lies over S") and was lost in the shorter text.
 
@@ -144,6 +144,17 @@ For X := ⊤ ⊔ ⊤ and X′ := ⊤ this is ⊤ ≡ Core(⊤ ⊔ ⊤) on total 
 **One base.** A carrier has one base. In Ψ the object Core(Z) stands for ⊤, so a first Ψ may have its carrier over ⋆. This is what a family of universes needs, and it is the case that the two-bases reading was made for. X over a general object and over ⋆ is the derived list (`structures-over-the-sort.md` §1).
 
 **E as a source.** The total object of El is ⊤ ↓ X, which the clause X.N allows. A morphism acts on it by the cell El ≡ h ; El′. So writing E for it adds nothing. As a target it would be a leg into X and a cell of ⋆, which is an entry that ends in a base, and so it is refused.
+
+### 4b. Every cell between families lies over the source
+
+*2026-12-28, ledger S158, from `reviews/sheet-hypotheses-audit-2026-12-28.md`.* The same kind of omission as in §4a occurred one step earlier. The text said that a map F → G of families over S⃗ is a map over S⃗. It did not say it for a cell ≡ between two such maps. With the loop at every point of the circle as a value this gives 1 ≡ 0 in ℤ (A-1 there). Both omissions are repaired by one principle:
+
+> *A family over S⃗ is an object over S⃗. Whatever is built from families over S⃗ is built in the objects over S⃗: maps, cells of every dimension, products, and signatures.*
+
+In §4a S⃗ is Core(Z). The proofs read everything in this way.
+
+- *The variance* (A-2). At ⋆⁻ a cell F → G is a map from the total object of G to that of F. So the total object of El is ⊤ ↓ X at ⋆⁺ and X ↓ ⊤ at ⋆⁻. §3 above is written for ⋆⁺.
+- *The gaps* (A-3). A cell in another gap than that of the side is written as an operation with the further input ⟦D¹⟧ in that gap, over a family over the larger source.
 
 ## 5. (nat)
 

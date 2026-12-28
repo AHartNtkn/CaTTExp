@@ -234,7 +234,7 @@ both sorts in any well-typed order, including dependence on
 proofs. In particular a *new variable* of directed type
 may depend on an identification in the prefix.
 
-Proof by inversion of [the kernel typing rules](../../../rocq/Core/Typing.v).
+Proof by inversion of [the kernel typing rules](https://github.com/AHartNtkn/CaTTExp/blob/ead440351/rocq/Core/Typing.v).
 The zero-gap rule ok_arr requires has_arrows. This accepts
 ⋆ and a zero-gap arrow only. The positive-gap rule ok_gap
 requires gap_ok at S g. On an identification this reduces
@@ -253,7 +253,7 @@ is ill typed. The grammar of pre-expressions in
 [chapter 1](../../../spec/01-core-syntax.md) alone could
 suggest otherwise. See S130 in the [ledger](../../open-issues.md)
 and the checked negative examples mixed_globe_refused and
-mixed_globe_no_context in [StructuresExamples](../../../rocq/Core/StructuresExamples.v).
+mixed_globe_no_context in [StructuresExamples](https://github.com/AHartNtkn/CaTTExp/blob/ead440351/rocq/Core/StructuresExamples.v).
 No operation comparing this proposed type with |c| → |d|
 is required. The latter type has an ordinary directed spine.
 

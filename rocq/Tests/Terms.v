@@ -1,0 +1,48 @@
+(* The terms that the rules name, (con), (eqv), (arrow), the residuals and the operation symbols *)
+From CaTTExp.Tests Require Export Common.
+(* identities, composites, whiskerings and cells at the free arrow, for cells of the dimensions 0 to 3 between maps with three inputs. The side
+   condition of each coherence is decided *)
+Definition side_of (t : tm) : test := match t with coh D A _ => J (j_side (s_coherent D A)) | _ => J (j_tm [] (v 0) star) end.
+Definition H (n : nat) := Hom (Some ([v 0; v 1; v 2], v 3)) 1 (map (fun i => (To, v (2 * i + 4), v (2 * i + 5))) (seq 0 n)).
+Definition cell_of n := Cel (H n) (v 9).
+Definition after n m := Cel (with_face (upto m (H n)) To (tgt (H n) m) (v 20)) (v 21).
+Definition before n m := Cel (with_face (upto m (H n)) To (v 20) (src (H n) m)) (v 21).
+Definition plug : plugs := [Some ([v 30; v 31], v 32); None; Some ([], v 33)].
+Definition named (_ : unit) : list test := map side_of
+  ([refl (H 2) (v 9); idt (H 2) (v 9); idt (H 0) (v 9); id_ob (v 3); arrow_of (H 1) (v 6) (v 6) (v 7); arrow_of (Hom None 0 []) (v 0) (v 1) (v 3);
+    mv 1 (H 0) (v 9) (v 9) (v 9) (v 9) (v 9) (v 9) (v 9)]
+   ++ map term ([cmp 0 (cell_of 1) (after 1 0); cmp 0 (cell_of 2) (after 2 0); pcmp 0 (before 3 0) (cell_of 3); cmp 1 (cell_of 3) (after 3 1); cmp 2 (cell_of 3) (after 3 2)]
+   ++ map (fun n => whisk plug None (cell_of n)) [0; 1; 2; 3]
+   ++ map (fun n => whisk plug (Some (Post [v 1] [v 2; v 3] (v 7) (v 8))) (cell_of n)) [0; 1; 2]
+   ++ flat_map (fun n => map (fun k => at_arrow (the_I k) (Cel (set_gap k (H n)) (v 9))) [0; 1; 2]) [0; 1; 2] ++ [at_arrow (the_I 1) (cell_of 3)])).
+
+(* (arrow) at j = 0 and j = 1, with (con) and (con-β) along its telescope *)
+Definition G0 := G [star; star; star; star; star; maps [v 0; v 1; v 2] (v 3); maps [v 0; v 1; v 2] (v 3); cell To 1 (maps [v 0; v 1; v 2] (v 3)) (v 5) (v 6)].
+Definition a0 := arr [v 7] [v 6; v 5] (v 4) [] (v 2) (v 1) (v 0).
+Definition H1 := arr_hom [v 0] [v 1] (v 2) [(v 3, v 4)].
+Definition G1 := G [star; star; star; maps [v 0; I_; v 1] (v 2); maps [v 0; I_; v 1] (v 2); ty_of (arr_end 1 H1 false); ty_of (arr_end 1 H1 true); ty_of (tens (the_I 1) H1 (v 5) (v 6))].
+Definition a1 := arr [v 7] [v 6] (v 5) [(v 4, v 3)] (v 2) (v 1) (v 0).
+Definition arrows (_ : unit) : list test := map (T G0) (map a0 [0; 1; 2; 3]) ++ map (T G1) (map a1 [0; 1; 2; 3] ++
+  let E := eArr [v 7] [v 6] (v 5) [(v 4, v 3)] (v 2) (v 1) (v 0) in let H := arr_hom [v 7] [v 6] (v 5) [(v 4, v 3)] in
+  let C := cell Eq 1 (wk_ty 4 (ty_of H)) (wk 4 (a1 0)) (v 3) in let p := refl H (a1 0) in [con E C p [a1 3; a1 2; a1 1; a1 0]; conb E C p]).
+Definition Gr := G [star; star; star; star; maps [v 0; v 1; v 2] (v 3)].
+Definition residuals (_ : unit) : list test := map (T Gr) (map (res true (v 4) (v 1) [v 3; v 2] (v 0)) [0; 1] ++ map (res false (v 2) (v 1) [v 4; v 3] (v 0)) [0; 1] ++
+  let E := eRes true (v 4) (v 1) [v 3; v 2] (v 0) in let A := maps [v 3; v 2] (resid true (v 4) (v 1)) in let r := res true (v 4) (v 1) [v 3; v 2] (v 0) in
+  let C := eqT (wk_ty 2 A) (wk 2 (r 0)) (v 1) in let p := reflT A (r 0) in [con E C p [r 1; r 0]; conb E C p]).
+(* (eqv) between objects and between multimaps *)
+Definition Ge := G [star; star; maps [v 0] (v 1); maps [v 1] (v 0); maps [v 1] (v 0); eqT (maps [v 1] (v 1)) (thenm (v 1) (v 0) (v 1) (v 3) (v 2)) (id_ob (v 1));
+  eqT (maps [v 0] (v 0)) (thenm (v 0) (v 1) (v 0) (v 2) (v 4)) (id_ob (v 0))].
+Definition mm := maps [v 0; v 1] (v 2).
+Definition Hm := Hom (Some ([v 0; v 1], v 2)) 1 [].
+Definition cc a b t := Cel (with_face Hm To a b) t.
+Definition Gc := G [star; star; star; mm; mm; cell To 1 mm (v 3) (v 4); cell To 1 mm (v 4) (v 3); cell To 1 mm (v 4) (v 3);
+  eq_ (with_face Hm To (v 4) (v 4)) (term (seqc (cc (v 4) (v 3) (v 6)) (cc (v 3) (v 4) (v 5)))) (idt Hm (v 4));
+  eq_ (with_face Hm To (v 3) (v 3)) (term (seqc (cc (v 3) (v 4) (v 5)) (cc (v 4) (v 3) (v 7)))) (idt Hm (v 3))].
+Definition inverses (_ : unit) : list test := map (fun b => T Ge (inv b 0 star (v 6) (v 5) (v 4) (v 3) (v 2) (v 1) (v 0))) [false; true] ++
+  map (fun b => T Gc (inv b 1 (maps [v 9; v 8] (v 7)) (v 6) (v 5) (v 4) (v 3) (v 2) (v 1) (v 0))) [false; true].
+(* the identity morphism at El, and the objects of (prod), (img) and (fill). The type of the symbol h is formed over its arity *)
+Definition symbols hs : list test := map (fun h _ => inl (j_ty (fst (kernel_symbol h)) (snd (kernel_symbol h)))) hs.
+Definition objects (_ : unit) : list test :=
+  (let Γ := G [star; star; maps [v 0] (v 1)] in [T Γ (fst (self_pull (v 2) (v 1) (v 0))); T Γ (snd (self_pull (v 2) (v 1) (v 0)))]) ++
+  map (T (G [star; star])) [proj1 (v 1) (v 0); proj2 (v 1) (v 0); can (v 1) (v 0)] ++ gens_ok (G [star]) (core_sg (v 0)) ++ gens_ok [] S_sg ++ gens_ok [] Q_sg ++ symbols [0; 1; 2; 3].
+Definition large (_ : unit) : list test := symbols [4; 5; 6; 7].

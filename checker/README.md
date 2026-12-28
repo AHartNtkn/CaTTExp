@@ -3,12 +3,11 @@
 `kcheck` type-checks files of kernel terms for a concrete slice of the
 two-tier L kernel (spec chapters 1–3, 6 and 9). It is a **native, untrusted**
 implementation in the sense of `notes/trust-policy.md`. **Its present rules
-have no independent second check.** `cross-check.sh` and `cross-check-rocq.sh`
-compare it with the older kernel (`archive/agda`, and its port in
-`rocq/Kernel/`), so they cover only the rules that the two share: coherence
+have no independent second check.** `cross-check.sh` compares it with the older
+kernel (`archive/agda`), so it covers only the rules that the two share: coherence
 heads, marks and (DES), but not the signature rules of the sheet's §6 or the
 rules for cells of type ≡. The Rocq kernel for the present rules is
-`rocq/Core/`; there is no export to it yet. Findings and measurements are in
+`rocq/Kernel/`; there is no export to it yet. Findings and measurements are in
 `notes/kernel-checker.md`.
 
 ```
@@ -30,7 +29,6 @@ cargo build --release
 ./target/release/kcheck --rw-sweep FILE                  # re-prove each cell proof by rw over its non-coherence cells (S75)
 ./target/release/kcheck --serve                          # goal queries on stdin: FILE:LINE -> the item's goals, then --END--
 ./cross-check.sh                                      # compare with the archived Agda checker of the older kernel (≈ 2.5 min)
-./cross-check-rocq.sh                                 # replay the coherence, mark and (DES) verdicts in the Rocq port of the older kernel (≈ 2 min)
 python3 bench/gen.py bench/gen                        # generate the scaling benchmarks
 ```
 

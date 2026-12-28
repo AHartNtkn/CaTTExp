@@ -2,7 +2,7 @@
 
 Scope: `git diff 00c96b65 r3-beta -- rocq`, the commits db6df962 (Λ on cells), 30f89654 (fuel ranks,
 `upto`), 9ea2b8e4 (Names.v), and the ledger rows S86 (`notes/open-issues.md`) and R3
-(`notes/port-scope.md`). β itself (89451aac, 6a348e96) was reviewed in
+(`notes/archive/port-scope.md`). β itself (89451aac, 6a348e96) was reviewed in
 `rocq-r3-brep-phi-beta-honesty-2026-12-22.md`. Spec: `spec/09-ordinary-math.md` §9.3; handoff table
 `rocq-handoff/brep-general-diagrams.md` §1, row "Λ on cells (higher)".
 

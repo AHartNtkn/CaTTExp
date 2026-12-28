@@ -1,6 +1,6 @@
 # Choosing declarations: canonical closing commutes with substitution (R11, proof attempt)
 
-*Thread "Build comparison cells for closed binders" (CCB), 2026-12-22. Port part R11; ledger S86. Kernel: `notes/rocq-kernel-design.md`, with the change to the hooks from `reviews/rocq-kernel-design-closed-binders-2026-12-22.md` §4. Status: an argument with four lemmas. L1 and L2 are argued in full. L3's marks part is proved in Rocq for every table of formers with a stable hook (`rocq/Closing/Reading.v`, `judge_factors`, `body_factors`), so the per-rule check is not needed for marks; its typing part (the pattern is typed at the instance) is open. L4 is checked for BREP at Φ = X_i only.*
+*Thread "Build comparison cells for closed binders" (CCB), 2026-12-22. Port part R11; ledger S86. Kernel: `notes/archive/rocq-kernel-design.md`, with the change to the hooks from `reviews/rocq-kernel-design-closed-binders-2026-12-22.md` §4. Status: an argument with four lemmas. L1 and L2 are argued in full. L3's marks part is proved in Rocq for every table of formers with a stable hook (`rocq/Closing/Reading.v`, `judge_factors`, `body_factors`), so the per-rule check is not needed for marks; its typing part (the pattern is typed at the instance) is open. L4 is checked for BREP at Φ = X_i only.*
 
 ## Statement
 

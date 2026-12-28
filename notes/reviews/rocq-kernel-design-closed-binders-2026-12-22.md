@@ -1,6 +1,6 @@
 # Independent reading of the Rocq kernel design: closed formers, declarations and marks
 
-*Thread "Build comparison cells for closed binders" (CCB), 2026-12-22. Ledger S86, port part R0. Reads `notes/rocq-kernel-design.md` and `rocq/Design/HeadKernel.v`, `rocq/Design/HeadExamples.v` at main as of 2026-12-22. No Rocq toolchain was available in this container, so the prototype was read, not run; its `vm_compute` examples are taken as stated.*
+*Thread "Build comparison cells for closed binders" (CCB), 2026-12-22. Ledger S86, port part R0. Reads `notes/archive/rocq-kernel-design.md` and `rocq/Design/HeadKernel.v`, `rocq/Design/HeadExamples.v` at main as of 2026-12-22. No Rocq toolchain was available in this container, so the prototype was read, not run; its `vm_compute` examples are taken as stated.*
 
 ## Verdict
 

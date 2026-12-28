@@ -1,262 +1,51 @@
-From Stdlib Require Import Arith.PeanoNat Bool.Bool Lists.List Lia.
-From CaTTExp Require Import Syntax DesArity.
-Import ListNotations.
+(* Cones all of whose sources are the apex: the cells of a lift, in the form in which they are used. Only terms are defined here. *)
+From CaTTExp.Kernel Require Export Morphisms.
+Definition no_self (E X p : tm) : tm * tm := (var 0, var 0).              (* these cones have no carrier over ⋆ *)
 
-(* Cones over a diagram context Θ (spec 05 §5.4), computed on closed contexts
-   and checked where they are used (notes/rocq-kernel-design.md §5).
+(* A composite of cells of type ≡ between points x₀, …, xₙ of one type of cells: cs lists (i, j, c) with c : xᵢ ≡ xⱼ. It is one
+   coherence, since its context contracts to a point *)
+Definition glue (H : hom) (xs : list tm) (cs : list (nat * nat * tm)) (i j : nat) : tm :=
+  let G := generic 0 H in let o := shape_size H in
+  gencoh (generic_ctx 0 H ++ repeat (ty_of G) (length xs) ++ map (fun c => eq_ G (var (o + fst (fst c))) (var (o + snd (fst c)))) cs)
+         (eq_ G (var (o + i)) (var (o + j))) (shape_args H ++ xs ++ map snd cs).
+(* 1 ; f ≡ f, for f : X → Z *)
+Definition unit_l (X Z f : tm) : tm := let v := var in
+  gencoh [star; star; maps [v 0] (v 1)] (eqT (maps [v 0] (v 1)) (thenm (v 0) (v 0) (v 1) (id_ob (v 0)) (v 2)) (v 2)) [X; Z; f].
 
-   cone_ctx fs Θ is Cone(Θ; c): Θ, then the apex c : ⋆ at level len Θ, then
-   one variable p_t per entry t of Θ, at level len Θ + 1 + t, with Mikhail's
-   formula (spec §5.4.1)
-     p_x : c → x                                       (dim x = 0)
-     p_t : P(τt) → p_{σt} ∗_{m−1} ( … (p_{σᵐt} ∗₀ t))  (dim t = m ≥ 1).
-   The composites are iterated whiskers, one coherence each (whisker below).
-   Boundaries may be composite (spec §5.4.2): P(coh_{Q,B}[γ]) is the filler
-   Π(Q, B) substituted along Cone(γ). The fillers are data from the index
-   (fillers), so no search enters the kernel. The table of fillers has exactly
-   the heads that occur (exact_keys below), so none is missing where a rule
-   uses it.
+(* ** Cones all of whose sources are the apex: 1_σ, and the cells t ; υ_e ≡ σ_e at an operation e for the lift t := [σ].
+   The cell of (lift) at e is (1 ; σ_e)⟨t⟩ ≡ t ; υ_e, and (1 ; σ_e)⟨t⟩ ≡ σ_e is (nat) at this type, whose target is over Γ. *)
+Definition atom_of (A : ty) (r : list (option nat)) : atom := Atom A (map (fun p => of_ty (fst p) (snd p)) (combine (inputs (view A)) r)).
+Fixpoint cone_ones (es : list entry) (σ : list tm) : list tm := match es, σ with
+  | field A r :: es, x :: σ => let ones := cone_ones es σ in one_at no_self Last es (atom_of A r) σ ones x :: ones
+  | _ :: _, X :: _ => [id_ob X] | _, _ => [] end.
+(* (1 ; σ_e)⟨h⟩ for a morphism h from σ, at the entry after the first n. The list e has the components of h at those entries, and
+   then the structure in which h ends *)
+Record cone_part := Part { carried_ : list tm -> tm; drop_ : list tm -> tm; drop_val : tm; drop_one : tm;
+  carried_one : tm; type_ : hom }.
+Definition part_at (P : sg) (σ : list tm) (n : nat) : cone_part :=
+  let k := length (entries P) - n in let es := skipn k (entries P) in let s := skipn k σ in
+  match nth (k - 1) (entries P) carrier with field A r =>
+    let a := atom_of A r in let x := nth (k - 1) σ (var 0) in let W := last σ (var 0) in let Z := output (view (sub_ty (at_ s) A)) in
+    let ones := cone_ones es s in let H := last_gap (view (sub_ty (at_ s) A)) in
+    let K := total entry_size es + total mor_size es in
+    let C := gen_C no_self Last es a s ones in let pt := point_of no_self Last es a s ones x in
+    let gen_carried := con (eMor (wk_sg K (Sg Last es)) (map (wk K) s)) (ren_ty (wk_in K K) C) (wk K pt) (vs 0 K) in
+    let q := con (eMor (Sg Last es) s) C pt in
+    let dC := eqT (maps [wk K W] (wk K Z)) gen_carried (wk K x) in let E := eMor (Sg Last es) s in
+    let dp := glue H [q (ones ++ s); pt; x] [(0, 1, conb E C pt); (1, 2, unit_l W Z x)] 0 2 in
+    Part q (con E dC dp) dp (conb E dC dp) (conb E C pt) H
+  | _ => Part (fun _ => var 0) (fun _ => var 0) (var 0) (var 0) (var 0) (Hom None 0 []) end.
+(* the cell t ; υ_e ≡ σ_e *)
+Definition cone_beta (P : sg) (σ : list tm) (n : nat) : tm :=
+  let e := map (lft P σ) (rev (seq 0 n)) ++ map (gen P) (rev (seq 0 n)) in let D := part_at P σ n in
+  let W := last σ (var 0) in let x := nth (length (entries P) - n - 1) σ (var 0) in
+  glue (type_ D) [carried_ D e; thenm W (gen P 0) (output (type_ D)) (lft P σ 0) (gen P n); x] [(0, 1, lft P σ n); (0, 2, drop_ D e)] 1 2.
 
-   No typing theorem is claimed here. The heads that use a cone carry it in
-   a has_ctx premise, so the kernel checks every cone it uses
-   (Kernel/BrepPhi.v). That every cone over a well-formed Θ passes is the
-   completeness statement, which is open in general (ledger S86). *)
-
-Section Cones.
-Context {K : Type}.
-
-(* The k-th iterated source/target of a type tower, read off the type. *)
-(* disk_sub T x : the substitution into disk (dim T) for x : T *)
-Fixpoint disk_sub (T : Ty K) (x : Tm K) : Sub K :=
-  match T with
-  | star => sub_extend sub_empty x
-  | arr T' s t => sub_extend (sub_extend (disk_sub T' s) t) x
-  end.
-
-(* The source of x at dimension j, for x of type T with dim T = m > j. *)
-Fixpoint src_at (j : nat) (T : Ty K) (x : Tm K) : Tm K :=
-  match T with
-  | star => x
-  | arr T' s _ => if Nat.eqb (dim K T') j then s else src_at j T' s
-  end.
-Fixpoint tgt_at (j : nat) (T : Ty K) (x : Tm K) : Tm K :=
-  match T with
-  | star => x
-  | arr T' s t => if Nat.eqb (dim K T') j then t else tgt_at j T' s
-  end.
-Fixpoint ty_at (j : nat) (T : Ty K) : Ty K :=
-  match T with
-  | star => star
-  | arr T' _ _ => if Nat.eqb (dim K T') j then T' else ty_at j T'
-  end.
-
-(* Wh k e : the whisker context of a (k+1)-cell a followed by an
-   (k+1+e)-cell X along dimension k.  It is disk (k+1) then e+1 pse steps
-   from the dangling k-target of a.  Returns the context, its top
-   variable (X) and X's type. *)
-Fixpoint wh_ctx (k e : nat) : Ctx K * nat * Ty K :=
-  match e with
-  | 0 =>
-      let G := disk (S k) in
-      let A := disk_ty k in
-      (extend (extend G A) (arr A (var (S (k + k))) (var (len G))), S (len G),
-       arr A (var (S (k + k))) (var (len G)))
-  | S e' =>
-      match wh_ctx k e' with
-      | (G, x, A) =>
-          (extend (extend G A) (arr A (var x) (var (len G))), S (len G), arr A (var x) (var (len G)))
-      end
-  end.
-
-(* Substituting the top variable x of a prefix by t, identity elsewhere. *)
-Fixpoint replace_top (n x : nat) (t : Tm K) : Sub K :=
-  match n with
-  | 0 => sub_empty
-  | S n' => sub_extend (replace_top n' x t) (if Nat.eqb n' x then t else var n')
-  end.
-
-(* The type of the whisker composite over wh_ctx k e, and the composite. *)
-Fixpoint wh_ty (k e : nat) : Ty K :=
-  match e with
-  | 0 => arr (disk_ty k) (var (k + k)) (var (S (S (S (k + k)))))
-  | S e' =>
-      match wh_ctx k e', wh_ctx k e with
-      | (G', x', _), (G, _, _) =>
-          let c := coh G' (wh_ty k e') (id_sub K G') in
-          arr (wh_ty k e') c (subst_tm K c (replace_top (len G') x' (var (len G'))))
-      end
-  end.
-
-
-(* The substitution into wh_ctx k e for a and X. *)
-Fixpoint wh_pairs (k e : nat) (TX : Ty K) (X : Tm K) (acc : Sub K) : Sub K :=
-  match e with
-  | 0 => sub_extend (sub_extend acc (tgt_at k TX X))
-           (if Nat.eqb (S k) (dim K TX) then X else src_at (S k) TX X)
-  | S e' =>
-      let acc' := wh_pairs k e' TX X acc in
-      let j := S (k + e') in
-      sub_extend (sub_extend acc' (tgt_at j TX X))
-        (if Nat.eqb (S j) (dim K TX) then X else src_at (S j) TX X)
-  end.
-
-Definition wh_ctx_of k e := match wh_ctx k e with (G, _, _) => G end.
-
-Definition whisker (k e : nat) (Ta : Ty K) (a : Tm K) (TX : Ty K) (X : Tm K) : Tm K :=
-  coh (wh_ctx_of k e) (wh_ty k e) (wh_pairs k e TX X (disk_sub Ta a)).
-
-Definition ty_of (G : Ctx K) (t : Tm K) : Ty K :=
-  match t with
-  | var i => match lookup G i with Some A => A | None => star end
-  | coh _ A s => subst_ty A s
-  | _ => star
-  end.
-
-(* Fillers Π(Q, B) for the coherences in Θ's boundaries: a term over
-   Cone(Q; c) of type P(τ c₀) → T_{c₀}, for c₀ = coh Q B [id] (spec §5.4.2).
-   They are data, checked by the kernel where the cone is used. *)
-Definition fillers := list (Ctx K * Ty K * Tm K).
-
-(* The coherence heads that occur in a type, a term, a context or a
-   substitution. A head's own Q and B are not entered: they are read when the
-   head's entry is. *)
-Definition key := (Ctx K * Ty K)%type.
-Fixpoint heads_tm (t : Tm K) : list key :=
-  match t with coh Q B γ => (Q, B) :: heads_sub γ | _ => [] end
-with heads_sub (s : Sub K) : list key :=
-  match s with sub_empty => [] | sub_extend s t => heads_sub s ++ heads_tm t end.
-Fixpoint heads_ty (A : Ty K) : list key :=
-  match A with star => [] | arr B s t => heads_ty B ++ heads_tm s ++ heads_tm t end.
-Fixpoint heads_ctx (G : Ctx K) : list key :=
-  match G with empty => [] | extend G A => heads_ctx G ++ heads_ty A end.
-
-(* Clauses 3 and 4 of (FIL). The type of the entry at (Q, B) is the cone's type
-   at coh Q B [id], so the heads in it are those of Q and B. The keys of the
-   table are exactly the heads of Θ and of the keys themselves, each once. The
-   heads in B have smaller dimension than coh Q B, so no key is there only on
-   its own account. A context Q is a pasting context with levels for variables,
-   so equality of keys does not depend on names. *)
-Definition key_eqb (eqbK : K -> K -> bool) (a b : key) : bool :=
-  eqb_ctx K eqbK (fst a) (fst b) && eqb_ty K eqbK (snd a) (snd b).
-Definition needed_keys (Θ : Ctx K) (fs : fillers) : list key :=
-  heads_ctx Θ ++ flat_map (fun '(Q, B, _) => heads_ctx Q ++ heads_ty B) fs.
-Fixpoint distinct_keys (eqbK : K -> K -> bool) (ks : list key) : bool :=
-  match ks with [] => true | k :: rest => negb (existsb (key_eqb eqbK k) rest) && distinct_keys eqbK rest end.
-Definition exact_keys (eqbK : K -> K -> bool) (Θ : Ctx K) (fs : fillers) : bool :=
-  let keys := map fst fs in
-  let needed := needed_keys Θ fs in
-  distinct_keys eqbK keys &&
-  forallb (fun k => existsb (key_eqb eqbK k) keys) needed &&
-  forallb (fun k => existsb (key_eqb eqbK k) needed) keys.
-
-Section Lift.
-Context (eqbK : K -> K -> bool) (fs : fillers) (n : nat).
-
-Fixpoint find_filler (Q : Ctx K) (B : Ty K) (l : fillers) : option (Tm K) :=
-  match l with
-  | [] => None
-  | (Q', B', Π) :: rest =>
-      if eqb_ctx K eqbK Q Q' && eqb_ty K eqbK B B' then Some Π else find_filler Q B rest
-  end.
-
-(* P on terms of Θ, over Cone(Θ; c) with c at level n. *)
-Fixpoint lift (t : Tm K) : Tm K :=
-  match t with
-  | var x => var (S (n + x))
-  | coh Q B γ =>
-      match find_filler Q B fs with
-      | Some Π => subst_tm K Π (cone_sub (len Q) γ (sub_extend γ (var n)))
-      | None => var n          (* no filler: junk; the has_ctx premise of the head that uses the cone decides *)
-      end
-  | _ => var n
-  end
-(* Cone(γ) : Cone(Q; c) → Cone(Θ; c), q ↦ γ q, c ↦ c, p_q ↦ P(γ q). *)
-with cone_sub (q : nat) (γ : Sub K) (acc : Sub K) : Sub K :=
-  match γ with
-  | sub_empty => acc
-  | sub_extend γ' t => sub_extend (cone_sub q γ' acc) (lift t)
-  end.
-End Lift.
-Section ConeOf.
-Context (eqbK : K -> K -> bool) (fs : fillers).
-
-(* The right side of p_t, over the cone context C built so far, for the
-   m-cell t of type T, with c at level n. *)
-Fixpoint rhs (C : Ctx K) (n : nat) (T : Ty K) (t : Tm K) (m j : nat) (R : Tm K) : Tm K :=
-  match j with
-  | 0 => R
-  | S j' =>
-      let a := lift eqbK fs n (src_at (m - j) T t) in
-      let R' := whisker (m - j) j' (ty_of C a) a (ty_of C R) R in
-      rhs C n T t m j' R'
-  end.
-
-Definition p_ty (C : Ctx K) (n i : nat) (T : Ty K) : Ty K :=
-  match T with
-  | star => arr star (var n) (var i)
-  | arr A s u =>
-      let pu := lift eqbK fs n u in
-      arr (ty_of C pu) pu (rhs C n T (var i) (dim K T) (dim K T) (var i))
-  end.
-
-Fixpoint ctx_list (G : Ctx K) : list (Ty K) :=
-  match G with empty => [] | extend G' A => ctx_list G' ++ [A] end.
-
-Definition cone_ctx (Θ : Ctx K) : Ctx K :=
-  let n := len Θ in
-  let base := extend Θ star in
-  fst (fold_left (fun '(C, i) T => (extend C (p_ty C n i T), S i)) (ctx_list Θ) (base, 0)).
-
-(* The table of fillers (premise (FIL) of spec §5.4.2). The entry at the
-   coherence head (Q, B) is a term over Cone(Q; c) of type P(τc₀) → T_{c₀},
-   for c₀ = coh Q B [id]: that is filler_ty. *)
-Definition filler_ty (Q : Ctx K) (B : Ty K) : Ty K :=
-  let n := len Q in
-  let C := cone_ctx Q in
-  let c0 := coh Q B (id_sub_n K n) in
-  match B with
-  | star => star
-  | arr _ _ u =>
-      let pu := lift eqbK fs n u in
-      arr (ty_of C pu) pu (rhs C n B c0 (dim K B) (dim K B) c0)
-  end.
-
-(* Precomposition of a cone with a map (spec 09 §9.3, π_σ ∘ Λc). Over
-   PC(Θ) := Cone(Θ; c), c′ : ⋆, f : c′ → c, the generic precomposite is a
-   cone with apex c′: q_x := f ∗₀ p_x at objects, and at an entry t of
-   dimension ≥ 1 a term q_t : Q(τt) → RHS_t(q), which is (f ∗₀ p_t) with
-   boundary corrections. Those corrections are coherences over the join,
-   found by relative coherence (spec §5.4.2), so the q_t of positive
-   dimension are data from the index, in the order of Θ's entries. A head
-   that precomposes checks, as a premise, that precomp_sub is a substitution
-   from PC(Θ) into Cone(Θ; c); a precomposite at a cone (θ′, W, c) and a
-   map g : W′ → W is then precomp_sub substituted along (θ′, W, c, W′, g). *)
-Definition precomp_ctx (Θ : Ctx K) : Ctx K :=
-  let C := cone_ctx Θ in
-  extend (extend C star) (arr star (var (len C)) (var (len Θ))).
-
-Fixpoint precomp_terms (C : Ctx K) (n f : nat) (Ts : list (Ty K)) (i : nat) (qs : list (Tm K))
-  : list (Tm K) :=
-  match Ts with
-  | [] => []
-  | T :: rest =>
-      match T with
-      | star =>
-          let p := var (S (n + i)) in
-          whisker 0 0 (ty_of C (var f)) (var f) (ty_of C p) p
-            :: precomp_terms C n f rest (S i) qs
-      | _ => match qs with
-             | q :: qs' => q :: precomp_terms C n f rest (S i) qs'
-             | [] => var f :: precomp_terms C n f rest (S i) []
-             end
-      end
-  end.
-
-Definition precomp_sub (Θ : Ctx K) (qs : list (Tm K)) : Sub K :=
-  let C := precomp_ctx Θ in
-  let n := len Θ in
-  let ts := precomp_terms C n (S (S (n + n))) (ctx_list Θ) 0 qs in
-  fold_left (@sub_extend K) ts (sub_extend (id_sub_n K n) (var (S (n + n)))).
-
-End ConeOf.
-End Cones.
+(* The telescopes (y, c : u ≡ y) and (y, c : y ≡ u) *)
+Definition path_from (T : ty) (u : tm) : tel := ePt true (gap_of (last_gap (view T))) T u.
+Definition path_to (T : ty) (u : tm) : tel := ePt false (gap_of (last_gap (view T))) T u.
+(* F[u] ≡ F[y] from c : u ≡ y, or from c : y ≡ u if [flip] is set. F : ty_of H is over one more variable, of type T *)
+Definition cong (H : hom) (F : tm) (flip : bool) (T : ty) (u y c : tm) : tm :=
+  let Fu := sub (at_ [u]) F in
+  con (if flip then path_to T u else path_from T u)
+      (eq_ (view (wk_ty 2 (ty_of H))) (wk 2 Fu) (ren (fun n => match n with 0 => 1 | S n => n + 2 end) F)) (refl H Fu) [c; y].

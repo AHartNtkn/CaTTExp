@@ -1371,6 +1371,21 @@ impl Checker {
                                                 let iky = match self.rt_ika_y(ika, ika0) { Ok(x) => x, Err(e) => { eprintln!("KA: GEN YR failed: IKY {}", e); return Err(e) } };
                                                 let kfr = match self.rt_kfbr(kfb) { Ok(x) => x, Err(e) => { eprintln!("KA: GEN YR failed: KFBR {}", e); return Err(e) } };
                                                 for (n, t) in [("!IKA", ika), ("!IKA0", ika0), ("!KFB0", kfb0), ("!KFB", kfb), ("!IKY", iky), ("!KFBR", kfr)] { deep.push((n.into(), t)); }
+                                                if std::env::var("KBCA_YRKS").is_ok() {
+                                                    fn walk(ck: &Checker, t: TmId, path: &mut Vec<String>, seen: &mut std::collections::HashSet<TmId>, out: &mut Vec<String>) {
+                                                        if !seen.insert(t) { return; }
+                                                        let Tm::Coh(_, a) = ck.st.tmd(t).clone() else { return };
+                                                        let h = ck.abc_hname(t).unwrap_or_default();
+                                                        if h == "Ks" { out.push(path.join(" > ")); return; }
+                                                        path.push(h);
+                                                        for (i, x) in a.iter().enumerate() { path.push(format!("#{}", i)); walk(ck, *x, path, seen, out); path.pop(); }
+                                                        path.pop();
+                                                    }
+                                                    for (n, t) in [("PA", pp), ("R", rr), ("IKA", ika), ("KFB", kfb), ("IKY", iky), ("KFBR", kfr), ("leaf0", la[0])] {
+                                                        let mut out = vec![]; walk(self, t, &mut vec![], &mut std::collections::HashSet::new(), &mut out);
+                                                        for o in out.iter().take(3) { eprintln!("KA: KS in {}: {}", n, o); }
+                                                    }
+                                                }
                                                 if std::env::var("KBCA_YRWHO").is_ok() {
                                                     let dummy = { let st = self.st.star; let v = self.st.fresh_var("_occ", st, crate::syntax::Marks::default()); self.st.var(v) };
                                                     for (li, leaf) in la.iter().enumerate() {
@@ -1379,6 +1394,43 @@ impl Checker {
                                                             memo.insert((*leaf, 0), dummy);
                                                             let t2 = self.st.map_tm(t, 0, &mut |_, _, _| None, &mut memo);
                                                             if t2 != t { eprintln!("KA: YRWHO leaf {} occurs in {}", li, n); }
+                                                        }
+                                                    }
+                                                }
+                                                if std::env::var("KBCA_YRCTX").is_ok() {
+                                                    for (tag, x) in [("y", iky), ("r", kfr)] {
+                                                        let Tm::Coh(_, a) = self.st.tmd(x).clone() else { return Err("x".into()) };
+                                                        for (i, y) in a.iter().enumerate() {
+                                                            let t = self.infer(*y)?;
+                                                            let hn = self.abc_hname(*y).unwrap_or_default();
+                                                            let skip: Vec<String> = std::env::var("KBCA_YRSKIP").unwrap_or("etr,esym,refl".into()).split(',').map(|x| x.to_string()).collect();
+                                                            let eq = matches!(self.st.tyd(t), Ty::Eqv(..)) && !skip.iter().any(|x| hn.starts_with(x.as_str()));
+                                                            if matches!(self.st.tmd(*y), Tm::Sg(..)) && std::env::var("KBCA_YRSG").is_err() { continue; }
+                                                            deep.push((format!("{}{}{}", if eq { "!" } else { "" }, tag, i), *y));
+                                                        }
+                                                    }
+                                                    deep.retain(|(n, _)| !["!IKA", "!IKA0", "!KFB0", "!KFB", "!IKY", "!KFBR", "!zs", "!za", "!k0"].contains(&n.as_str()));
+                                                    deep.push(("!IKY".into(), iky)); deep.push(("!KFBR".into(), kfr));
+                                                    if std::env::var("KBCA_YRSG").is_err() { let st = &self.st; deep.retain(|(_, t)| !matches!(st.tmd(*t), Tm::Sg(..) | Tm::Pi(..))); }
+                                                }
+                                                if std::env::var("KBCA_YRKS2").is_ok() {
+                                                    let mut found: Vec<TmId> = vec![];
+                                                    for t in [pp, rr, ika, ika0, kfb, kfb0, iky, kfr] {
+                                                        let mut memo: std::collections::HashMap<(TmId, u32), TmId> = std::collections::HashMap::new();
+                                                        let _ = self.st.map_tm(t, 0, &mut |_, _, _| None, &mut memo);
+                                                        for &(k, _) in memo.keys() { if self.abc_hname(k).map(|h| std::env::var("KBCA_YRNAMES").unwrap_or("Ks".into()).split(",").any(|x| x == h)).unwrap_or(false) && !found.contains(&k) { found.push(k); } }
+                                                    }
+                                                    eprintln!("KA: YR found {} Ks cells", found.len());
+                                                    for (i, k) in found.iter().enumerate() { deep.push((format!("*Ks{}", i), *k)); }
+                                                }
+                                                if std::env::var("KBCA_YRMV").is_ok() {
+                                                    for (tag, x) in [("ia", ika), ("ib", ika0), ("fa", kfb), ("fb", kfb0)] {
+                                                        let Tm::Coh(_, a) = self.st.tmd(x).clone() else { return Err("x".into()) };
+                                                        for (i, y) in a.iter().enumerate() {
+                                                            let Ok(t) = self.infer(*y) else { continue };
+                                                            if let Ty::Eqv(_, l, _) = self.st.tyd(t).clone() {
+                                                                if self.abc_hname(l).map(|h| h == "mv").unwrap_or(false) { eprintln!("KA: YR forces move cell {}{} ({})", tag, i, self.abc_hname(*y).unwrap_or_default()); deep.push((format!("*{}{}", tag, i), *y)); }
+                                                            }
                                                         }
                                                     }
                                                 }

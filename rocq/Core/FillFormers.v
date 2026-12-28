@@ -11,7 +11,7 @@
    same since ℕ is a groupoid (that fact is not used or proved here). Im(a), the last former of (fill),
    is in Core/Fill.v. The section of the gap map is in Core/FillGap.v. *)
 From Stdlib Require Import Arith.PeanoNat Bool.Bool Lists.List.
-From CaTTExp Require Import Core.Syntax Core.Typing Core.Cells Core.Contract Core.Brep Core.Multimap Core.StructureNames Core.Structures Core.ShapeInputs Core.MultimapStructures Core.Kernel Core.MultimapStructuresExamples Core.CoreCan Core.FibData.
+From CaTTExp Require Import Core.Syntax Core.Typing Core.Cells Core.Contract Core.Brep Core.Multimap Core.StructureNames Core.Structures Core.ShapeInputs Core.MultimapStructures Core.Kernel Core.MultimapStructuresExamples Core.CoreCan Core.FibData Core.Equations.
 Import ListNotations.
 Local Abbreviation K := mhead.
 Local Notation v := (@var K).
@@ -23,12 +23,16 @@ Definition zero := hd s_gen 1 2 Enat (subs [Top]).
 Definition suc := hd s_gen 1 3 Enat (subs [Top]).
 Example nat_ok : (checks G0 NN star, checks G0 zero (hom Top NN), checks G0 suc (hom NN NN)) = (true,true,true).
 Proof. vm_compute. reflexivity. Qed.
-(* S over (N, suc) *)
-Definition hb k q i E t s : Tm K := former (m_st (mk_st k true q i)) (d_ctx E [] (d_sub t d_nil)) s.
-Definition Esph := ctx_of (K := K) [star; ob 0 0; star; ob 2 0; ob 0 2; ob 0 2; eqv (ob 2 2) (comp (v 2) (v 0) (v 3) (v 2) (v 4)) (comp (v 2) (v 0) (v 3) (v 2) (v 5))].
-Definition tsph := subs [v 0; v 1; v 0; one (v 0); v 1; v 1; refl_ m_rule (ob 0 0) (comp (v 0) (v 0) (one (v 0)) (v 0) (v 1))].
-Definition Sph N su := hb s_form 2 2 Esph tsph (subs [N; su]).
-Definition pS N su := hb s_gen 2 3 Esph tsph (subs [N; su]).
+(* S over (N, suc): c is over ℕ since both its ends are suc there, c ▹ p ≡ base_c *)
+Definition Esph0 := ctx_of (K := K) [star; ob 0 0; star; ob 2 0; ob 0 2; eqv (ob 0 0) (comp (v 0) (v 2) (v 4) (v 0) (v 3)) (v 1); ob 0 2;
+  eqv (ob 0 0) (comp (v 0) (v 2) (v 6) (v 0) (v 3)) (v 1); eqv (ob 2 2) (comp (v 2) (v 0) (v 3) (v 2) (v 4)) (comp (v 2) (v 0) (v 3) (v 2) (v 6))].
+Definition base_c : eq_ (K := K) := let p := mp (v 2) (v 0) (v 3) in let n := mp (v 0) (v 2) (v 4) in let s := mp (v 0) (v 2) (v 6) in
+  let e x o := pre_ m_rule p (eqn (v 0) (v 0) (tm (cmp x p)) (v 1) (v o)) in
+  path m_rule (assoc m_rule p n p) [e n 5; turn m_rule (e s 7); turn m_rule (assoc m_rule p s p)].
+Definition over_c : Tm K := whisk_at m_rule false [false] [v 2; v 2; v 0; v 3] [(comp (v 2) (v 0) (v 3) (v 2) (v 4), comp (v 2) (v 0) (v 3) (v 2) (v 6))] (v 8).
+Definition Esph := extend Esph0 (eqv (eq_ty base_c) over_c (pf base_c)).
+Definition Sph N su := hd s_form 2 2 Esph (subs [N; su]).
+Definition pS N su := hd s_gen 2 3 Esph (subs [N; su]).
 Example sph_ok : (checks G0 (Sph NN suc) star, checks G0 (pS NN suc) (hom (Sph NN suc) NN)) = (true, true).
 Proof. vm_compute. reflexivity. Qed.
 
@@ -48,13 +52,11 @@ Example lifts_lift : checks Elift (hl s_lift 6 6 Elift (ids 11)) (hom (v 6) (hl 
 Proof. vm_compute. reflexivity. Qed.
 (* Q *)
 Definition m1at x := subst_tm (sh_ 1 1 0) (subs [x; x; one x; one x; unit_ (hom x x) (one x)]).
-Definition Eq0 := ctx_of (K := K) [star; star; ob 0 1; ob 1 1; star; ob 4 1; ob 0 4; arr star (tl_ [v 4; D1]) (v 4)].
-Definition fst_suc := comp (tl_ [v 1; D1]) (v 1) (m1at (v 1)) (v 1) (v 3).
-Definition tq := subs [v 0; v 1; v 2; v 3; v 1; one (v 1); v 2; fst_suc].
-Example fst_suc_ok : checks (Brep.take 4 Eq0) fst_suc (arr star (tl_ [v 1; D1]) (v 1)) = true.
-Proof. vm_compute. reflexivity. Qed.
-Definition QQ := hb s_form 4 4 Eq0 tq (subs [Top; NN; zero; suc]).
-Definition pQ := hb s_gen 4 5 Eq0 tq (subs [Top; NN; zero; suc]).
+Definition fst_at x p := comp (tl_ [x; D1]) x (m1at x) (v 1) p.
+Definition Eq := ctx_of (K := K) [star; star; ob 0 1; ob 1 1; star; ob 4 1; ob 0 4; eqv (ob 0 1) (comp (v 0) (v 4) (v 6) (v 1) (v 5)) (v 2);
+  arr star (tl_ [v 4; D1]) (v 4); eqv (arr star (tl_ [v 4; D1]) (v 1)) (comp (tl_ [v 4; D1]) (v 4) (v 8) (v 1) (v 5)) (comp (tl_ [v 4; D1]) (v 1) (fst_at (v 4) (v 5)) (v 1) (v 3))].
+Definition QQ := hd s_form 4 4 Eq (subs [Top; NN; zero; suc]).
+Definition pQ := hd s_gen 4 5 Eq (subs [Top; NN; zero; suc]).
 Example q_ok : (checks G0 QQ star, checks G0 pQ (hom QQ NN)) = (true, true).
 Proof. vm_compute. reflexivity. Qed.
 (* [Q, X] over Q N p X *)

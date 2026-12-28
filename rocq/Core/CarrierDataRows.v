@@ -55,19 +55,19 @@ Proof.
     rewrite up. cbn [seq map]. unfold cell_source_ok, op_ends_ok. rewrite (classify1 E l). now apply ends01.
 Qed.
 Lemma sig_of As : (forall A, In A As -> A = star \/ exists p, A = ghom p) -> 2 <= length As -> nth_error As 1 = Some star ->
-  signature st same mm false 1 (cxs As) = true.
+  unbased st same mm false 1 (cxs As) = true.
 Proof.
-  intros all two one. unfold signature. rewrite len_cxs. apply andb_true_iff. split; [apply Nat.leb_le; lia|].
+  intros all two one. unfold unbased. rewrite len_cxs. apply andb_true_iff. split; [apply Nat.leb_le; lia|].
   apply forallb_forall. intros j hj. apply in_seq in hj. rewrite lookup_cxs.
   destruct (nth_error As j) as [A|] eqn:e; [|apply nth_error_None in e; lia].
   destruct (all A (nth_error_In _ _ e)) as [->|[p ->]]; [reflexivity|]. apply entry_ghom. now rewrite lookup_cxs.
 Qed.
-Lemma globe_sig k : signature st same mm false 1 (@Eglobe K k) = true.
+Lemma globe_sig k : unbased st same mm false 1 (@Eglobe K k) = true.
 Proof.
   apply sig_of; [|rewrite length_app, gpre_len; cbn; lia|reflexivity].
   intros A h. apply in_app_or in h as [h|[<-|[]]]; [exact (in_gpre k A h)|right; eauto].
 Qed.
-Lemma par_sig j : signature st same mm false 1 (@Epar K j) = true.
+Lemma par_sig j : unbased st same mm false 1 (@Epar K j) = true.
 Proof. apply sig_of; [apply in_gpre|rewrite gpre_len; lia|reflexivity]. Qed.
 Lemma take_len n (G : Ctx K) : n <= len G -> len (take n G) = n.
 Proof.
@@ -81,7 +81,7 @@ Lemma par_len j : len (@Epar K j) = 2 + 2 * j. Proof. unfold Epar. now rewrite l
 Lemma globe_form k : exists r, rows (mk_st s_form false 1 1) (ix (Eglobe k)) = Some r /\ len (arity r) = 1.
 Proof.
   eexists. split.
-  - unfold st_rows. cbn [s_kind s_first s_q s_i]. unfold structure_sig. rewrite globe_sig. unfold sort_entry. unfold Eglobe. rewrite lookup_cxs. reflexivity.
+  - unfold st_rows. cbn [s_kind s_first s_q s_i]. unfold structure_sig. rewrite (unbased_signature st cell same mm _ _ _ (globe_sig _)). unfold sort_entry. unfold Eglobe. rewrite lookup_cxs. reflexivity.
   - cbn [arity mk_row]; apply take_len; try unfold Eglobe; rewrite len_cxs, length_app, gpre_len; cbn; lia.
 Qed.
 Lemma upper_ghom (rest : list (Ty K)) j i A : 2 <= i -> (forall B, In B rest -> exists p, B = ghom p) -> nth_error (gpre j ++ rest) i = Some A -> exists p, A = ghom p.
@@ -96,7 +96,7 @@ Proof.
     - destruct (upper_ghom [ghom k] k i A ltac:(lia) ltac:(intros B [<-|[]]; eauto) e) as [p ->]. eauto.
     - apply nth_error_None in e. rewrite length_app, gpre_len in e. cbn in e. lia. }
   destruct l as [p l]. assert (ns : exists B t u, @ghom K p = arr B t u) by (destruct p; do 3 eexists; reflexivity). destruct ns as (B & t & u & e).
-  eexists. unfold st_rows. cbn [s_kind s_first s_q s_i]. unfold structure_sig. rewrite globe_sig. rewrite l.
+  eexists. unfold st_rows. cbn [s_kind s_first s_q s_i]. unfold structure_sig. rewrite (unbased_signature st cell same mm _ _ _ (globe_sig _)). rewrite l.
   unfold op_entry. rewrite l. rewrite e.
   replace (Nat.leb 1 i) with true by (symmetry; apply Nat.leb_le; lia). cbn [andb]. split; [reflexivity|]. cbn [arity mk_row].
   apply take_len. rewrite globe_len. lia.
@@ -104,13 +104,13 @@ Qed.
 Lemma par_form j : exists r, rows (mk_st s_form false 1 1) (ix (Epar j)) = Some r /\ len (arity r) = 1.
 Proof.
   eexists. split.
-  - unfold st_rows. cbn [s_kind s_first s_q s_i]. unfold structure_sig. rewrite par_sig. unfold sort_entry. unfold Epar. rewrite lookup_cxs. reflexivity.
+  - unfold st_rows. cbn [s_kind s_first s_q s_i]. unfold structure_sig. rewrite (unbased_signature st cell same mm _ _ _ (par_sig _)). unfold sort_entry. unfold Epar. rewrite lookup_cxs. reflexivity.
   - cbn [arity mk_row]; apply take_len; try unfold Epar; rewrite len_cxs, gpre_len; lia.
 Qed.
 Lemma par_lift j : exists r, rows (mk_st s_lift false 1 1) (ix (Epar j)) = Some r /\ len (arity r) = 2 + 2 * j.
 Proof.
   eexists. split.
-  - unfold st_rows. cbn [s_kind s_first s_q s_i]. unfold structure_sig. rewrite par_sig. unfold sort_entry. unfold Epar. rewrite lookup_cxs. reflexivity.
+  - unfold st_rows. cbn [s_kind s_first s_q s_i]. unfold structure_sig. rewrite (unbased_signature st cell same mm _ _ _ (par_sig _)). unfold sort_entry. unfold Epar. rewrite lookup_cxs. reflexivity.
   - cbn [arity mk_row]; try unfold Epar; rewrite len_cxs, gpre_len; lia.
 Qed.
 End Rows.

@@ -134,7 +134,10 @@ Proof. vm_compute. reflexivity. Qed.
 Definition E_at_param := with_data Ef [(0, grpd1 st_ rl_)].
 Example data_at_parameter : rows (structure (mk_st s_form true 1 1)) (dx E_at_param d_nil) = None.
 Proof. vm_compute. reflexivity. Qed.
-(* (Y; W; e : W → Y) with data is not a first signature: e's target is not a carrier *)
+(* (Y; W; e : W → Y) is a first signature, W over the object Y, but with data at W it is not
+   (Core/StructuresGrpd.v, [data_ok]) *)
+Example over_object_formed : at_arity (structure (mk_st s_form true 1 1)) (d_ctx Ec [] d_nil) = true.
+Proof. vm_compute. reflexivity. Qed.
 Example data_on_first : rows (structure (mk_st s_form true 1 1)) (dx Eg d_nil) = None.
 Proof. vm_compute. reflexivity. Qed.
 (* half a datum: only c, not r *)
@@ -152,7 +155,4 @@ Definition Eprop := with_data Ef [(1, trunc_m1 st_)].
 Example set_truncation : checks Y1 (hf s_form 1 Eset (ids 1)) star = true. Proof. vm_compute. reflexivity. Qed.
 Example prop_truncation : checks Y1 (hf s_form 1 Eprop (ids 1)) star = true. Proof. vm_compute. reflexivity. Qed.
 Example set_truncation_lift : checks Eset (hf s_lift 1 Eset (ids 5)) (arr star (hf s_form 1 Eset (ids 1)) (var 1)) = true.
-Proof. vm_compute. reflexivity. Qed.
-(* data with a base is refused *)
-Example data_with_base : rows (structure (mk_st s_form true 1 1)) (dx Efg (d_sub (ids 5) d_nil)) = None.
 Proof. vm_compute. reflexivity. Qed.

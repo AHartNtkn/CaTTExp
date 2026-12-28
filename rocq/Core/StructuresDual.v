@@ -2,9 +2,9 @@
    S129), first part. For any map that keeps the direction of maps between
    objects ([rev0]) and whose coherence images bring in no variables
    ([coh_vars]), and so for D of Core/DualCoh.v:
-   - the signature checks are kept ([r_signature], [r_any_signature]): an entry
+   - the signature checks are kept ([r_unbased], [r_any_signature]): an entry
      keeps its shape, with the ends of its cells swapped where the map reverses;
-   - at an index with no base, d_ctx E [] d_nil, the rows (form), (gen) and
+   - at a signature with no carrier over an object ([unbased]), the rows (form), (gen) and
      (lift) at the mapped index are the mapped rows ([r_rows], [dual_rows]),
      when (form) and (gen) at such indexes go to the formers at the mapped
      index and the list formers ⟪…⟫ of Core/Multimap.v go to themselves (nothing is
@@ -18,8 +18,8 @@
    N ↓ X to the former at the dual index ([D_ext_image], [ext_sig_dual]).
    Operations with a list source ⟪…⟫ keep it, when the map sends the list formers of
    Core/Multimap.v to themselves ([list_image], for D [mm_list_image]).
-   Not here: the index with a base, d_ctx E [] (d_sub t d_nil), whose signature
-   [based] is built with [comp_ty], whose D-image is not [comp_ty] at the
+   Not here: a signature with a carrier over an object, whose entries o_d : d ; p ≡ w hold
+   composites ([over_map]), and the D-image of a composite is not the composite at the
    dual entries (the obstacle of the note, §2), and the lift cell, (unit), (unit-β), (nat) and
    (nat-β) (notes/open-issues.md, S129). *)
 From Stdlib Require Import Arith.PeanoNat Bool.Bool Lists.List Lia.
@@ -320,12 +320,12 @@ Proof.
   - destruct (list_parts st same mm q E Sr) as [ps|] eqn:lp; [|discriminate]. rewrite (r_classify_none _ _ _ _ lp c1), (r_list_parts _ _ _ _ lp).
     destruct (classify st same mm q E Tg) as [p2|] eqn:c2; [|discriminate]. now rewrite (r_classify _ _ _ _ c2).
 Qed.
-Lemma r_covariant_ends ext q E Sr Tg : covariant_ends st same mm ext q E Sr Tg = true -> covariant_ends st same mm ext q (mC E) (mt Sr) (mt Tg) = true.
+Lemma r_covariant_ends q E Sr Tg : covariant_ends st same mm q E Sr Tg = true -> covariant_ends st same mm q (mC E) (mt Sr) (mt Tg) = true.
 Proof.
   unfold covariant_ends. destruct (classify st same mm q E Sr) eqn:c1; [|destruct (classify st same mm q E Tg) as [[]|]; discriminate].
   destruct (classify st same mm q E Tg) eqn:c2; [now rewrite (r_classify _ _ _ _ c1), (r_classify _ _ _ _ c2)|destruct p; discriminate].
 Qed.
-Lemma r_op_covariant_ends ext q E Sr Tg : op_covariant_ends st same mm ext q E Sr Tg = true -> op_covariant_ends st same mm ext q (mC E) (mt Sr) (mt Tg) = true.
+Lemma r_op_covariant_ends q E Sr Tg : op_covariant_ends st same mm q E Sr Tg = true -> op_covariant_ends st same mm q (mC E) (mt Sr) (mt Tg) = true.
 Proof.
   unfold op_covariant_ends. destruct (classify st same mm q E Sr) as [p1|] eqn:c1.
   - rewrite (r_classify _ _ _ _ c1). apply r_covariant_ends.
@@ -349,26 +349,26 @@ Proof.
   destruct sh as [|Sr Tg|ds Sr Tg]; cbn [r_cshape]; [reflexivity|apply r_op_ends_ok|].
   rewrite !andb_true_iff. intros [h1 h2]. split; [now apply r_cell_source_ok|now apply r_op_ends_ok].
 Qed.
-Theorem r_signature first q E : signature st same mm first q E = true -> signature st same mm first q (mC E) = true.
+Theorem r_unbased first q E : unbased st same mm first q E = true -> unbased st same mm first q (mC E) = true.
 Proof.
-  unfold signature. rewrite map_len, !andb_true_iff, !forallb_forall. intros [l h]. split; [exact l|].
+  unfold unbased. rewrite map_len, !andb_true_iff, !forallb_forall. intros [l h]. split; [exact l|].
   intros j inj. specialize (h j inj). rewrite r_lookup. destruct (lookup E j); [|discriminate]. now apply r_entry_ok.
 Qed.
-Lemma r_covariant_entry q E A : covariant_entry st same mm true q E A = true -> covariant_entry st same mm true q (mC E) (mT A) = true.
+Lemma r_covariant_entry q E A : covariant_entry st same mm q E A = true -> covariant_entry st same mm q (mC E) (mT A) = true.
 Proof.
   unfold covariant_entry. destruct (cshape_of A) as [sh|] eqn:e; [|discriminate]. rewrite (r_cshape_of _ _ e).
   destruct sh as [|Sr Tg|ds Sr Tg]; cbn [r_cshape]; [reflexivity|apply r_op_covariant_ends|].
   rewrite !andb_true_iff. intros [h1 h2]. split; [now apply r_cell_source_ok|now apply r_op_covariant_ends].
 Qed.
-Theorem r_any_signature q E : any_signature st same mm true q E = true -> any_signature st same mm true q (mC E) = true.
+Theorem r_any_signature q E : any_signature st same mm q E = true -> any_signature st same mm q (mC E) = true.
 Proof.
   unfold any_signature. rewrite map_len, !andb_true_iff, !forallb_forall. intros [l h]. split; [exact l|].
   intros j inj. specialize (h j inj). rewrite r_lookup. destruct (lookup E j); [|discriminate]. now apply r_covariant_entry.
 Qed.
 
-(* The rows (form), (gen) and (lift) at an index with no base *)
+(* The rows (form), (gen) and (lift) at a signature with no carrier over an object *)
 Context (cell : coh_name -> K).
-(* Only (form) and (gen), and only at indexes with no base, are read *)
+(* Only (form) and (gen), and only at indexes that are a signature alone, are read *)
 Hypothesis st_image : forall (b : st_name) ix0 E r, s_kind b = s_form \/ s_kind b = s_gen ->
   st_rows st cell same mm b (d_ctx E [] d_nil) = Some r ->
   tm_image m (st b) ix0 (d_ctx E [] d_nil) = Some (len (arity r), former (st b) (d_ctx E [] d_nil) (ids (len (arity r)))).
@@ -388,11 +388,11 @@ Proof.
   revert s0. induction l as [|j l IH]; intros s0 fg; [reflexivity|]. cbn [fold_left]. rewrite IH by (intros; apply fg; now right).
   change (mS (sub_extend s0 (f j))) with (sub_extend (mS s0) (mt (f j))). now rewrite (fg j (or_introl eq_refl)).
 Qed.
-Lemma sig_len first q E : signature st same mm first q E = true -> q <= len E.
-Proof. unfold signature. rewrite andb_true_iff. intros [l _]. now apply Nat.leb_le. Qed.
-Lemma sig_entry first q E j B : signature st same mm first q E = true -> q <= j -> lookup E j = Some B -> exists sh, cshape_of B = Some sh.
+Lemma sig_len first q E : unbased st same mm first q E = true -> q <= len E.
+Proof. unfold unbased. rewrite andb_true_iff. intros [l _]. now apply Nat.leb_le. Qed.
+Lemma sig_entry first q E j B : unbased st same mm first q E = true -> q <= j -> lookup E j = Some B -> exists sh, cshape_of B = Some sh.
 Proof.
-  unfold signature. rewrite andb_true_iff, forallb_forall. intros [l h] qj lk. assert (j < len E) as jl.
+  unfold unbased. rewrite andb_true_iff, forallb_forall. intros [l h] qj lk. assert (j < len E) as jl.
   { clear -lk. revert j lk. induction E as [|G IH A]; cbn; intros j lk; [discriminate|]. destruct (Nat.eqb_spec j (len G)); [lia|]. specialize (IH j lk). lia. }
   apply Nat.leb_le in l. assert (In j (seq q (len E - q))) as inj by (apply in_seq; lia). specialize (h j inj). rewrite lk in h. unfold Structures.entry_ok in h.
   destruct (cshape_of B); [now eexists|discriminate].
@@ -407,12 +407,12 @@ Proof.
 Qed.
 Section Plain.
 Context (first : bool) (q : nat) (E : Ctx K).
-Hypothesis sg : signature st same mm first q E = true.
+Hypothesis sg : unbased st same mm first q E = true.
 Let ix := d_ctx E [] d_nil.
 Lemma r_plain : structure_sig st cell same mm first q (map_data m ix) = Some (mC E).
-Proof. change (map_data m ix) with (d_ctx (mC E) [] (@d_nil K)). cbn [structure_sig]. now rewrite (r_signature _ _ _ sg). Qed.
+Proof. change (map_data m ix) with (d_ctx (mC E) [] (@d_nil K)). cbn [structure_sig]. now rewrite (unbased_signature st cell same mm _ _ _ (r_unbased _ _ _ sg)). Qed.
 Lemma plain_sig : structure_sig st cell same mm first q ix = Some E.
-Proof. unfold ix. cbn [structure_sig]. now rewrite sg. Qed.
+Proof. unfold ix. cbn [structure_sig]. now rewrite (unbased_signature st cell same mm _ _ _ sg). Qed.
 Lemma r_op_entry k : op_entry q E k = true -> op_entry q (mC E) k = true.
 Proof.
   unfold op_entry. rewrite !andb_true_iff. intros [qk h]. split; [exact qk|]. apply Nat.leb_le in qk.
@@ -526,7 +526,7 @@ Proof.
 Qed.
 (* the former of a nested signature goes to the former at the dual index: first when its
    dual is a signature, then (by the levels) always *)
-Lemma D_open_image_sig f i E' s : signature st same mm f (sub_len s) (map_ctx D E') = true -> sub_len s <= len E' -> sort_entry (sub_len s) E' i = true ->
+Lemma D_open_image_sig f i E' s : signature st cell same mm f (sub_len s) (map_ctx D E') = true -> sub_len s <= len E' -> sort_entry (sub_len s) E' i = true ->
   map_tm D (former (st (mk_st s_form f (sub_len s) i)) (d_ctx E' [] d_nil) s) =
   former (st (mk_st s_form f (sub_len s) i)) (d_ctx (map_ctx D E') [] d_nil) (map_sub D s).
 Proof.
@@ -545,7 +545,7 @@ Lemma D_himg f i E' s : nested_sig st same mm f (sub_len s) E' = true -> nested_
     sub_list s' = map (map_tm D) (sub_list s).
 Proof.
   intros n n' se. exists (map_sub D s). split; [|apply r_sub_list].
-  exact (D_open_image_sig f i E' s (nested_signature st same mm _ _ _ n') (nested_sig_len st same mm _ _ _ n) se).
+  exact (D_open_image_sig f i E' s (nested_signature st cell same mm _ _ _ n') (nested_sig_len st cell same mm _ _ _ n) se).
 Qed.
 Lemma D_nested_sig f q E : nested_sig st same mm f q E = true -> nested_sig st same mm f q (map_ctx D E) = true.
 Proof.
@@ -556,11 +556,11 @@ Qed.
 Lemma D_open_image f i E' s : nested_sig st same mm f (sub_len s) E' = true -> sort_entry (sub_len s) E' i = true ->
   map_tm D (former (st (mk_st s_form f (sub_len s) i)) (d_ctx E' [] d_nil) s) =
   former (st (mk_st s_form f (sub_len s) i)) (d_ctx (map_ctx D E') [] d_nil) (map_sub D s).
-Proof. intros n se. exact (D_open_image_sig f i E' s (nested_signature st same mm _ _ _ (D_nested_sig _ _ _ n)) (nested_sig_len st same mm _ _ _ n) se). Qed.
-(* D carries (form), (gen) and (lift) at a signature E to the same rows at D E,
+Proof. intros n se. exact (D_open_image_sig f i E' s (nested_signature st cell same mm _ _ _ (D_nested_sig _ _ _ n)) (nested_sig_len st cell same mm _ _ _ n) se). Qed.
+(* D carries (form), (gen) and (lift) at a signature E with no carrier over an object to the same rows at D E,
    when it sends the structure formers to the formers at the dual index, for any sound and
    reflexive test of heads: the kernel's [same_head] included, and so extended carriers *)
-Theorem dual_rows first q E (b : st_name) r : signature st same mm first q E = true ->
+Theorem dual_rows first q E (b : st_name) r : unbased st same mm first q E = true ->
   s_kind b = s_form \/ s_kind b = s_gen \/ s_kind b = s_lift -> s_first b = first -> s_q b = q ->
   st_rows st cell same mm b (d_ctx E [] d_nil) = Some r ->
   st_rows st cell same mm b (map_data D (d_ctx E [] d_nil)) = Some (map_row D r).
@@ -577,35 +577,28 @@ Hypothesis st_image : forall (b : st_name) ix0 E r, s_kind b = s_form \/ s_kind 
   tms (structure b) ix0 (d_ctx E [] d_nil) = Some (len (arity r), former (structure b) (d_ctx E [] d_nil) (ids (len (arity r)))).
 Hypothesis mm_list_image : forall n ix0, tms (Kernel.multimap (Multimap.mm_list n)) ix0 d_nil =
   Some (S (S n), former (Kernel.multimap (Multimap.mm_list n)) d_nil (ids (S (S n)))).
-(* at an index with no base the kernel's rows are these *)
+(* at an index that is a signature alone the kernel's rows are these *)
 Lemma kernel_rows_plain b E : kernel_rows eq_name (structure b) (d_ctx E [] d_nil) = st_rows structure rule (same_head eq_name) Kernel.multimap b (d_ctx E [] d_nil).
 Proof. reflexivity. Qed.
-Theorem kernel_dual_rows first q E (b : st_name) r : signature structure (same_head eq_name) Kernel.multimap first q E = true ->
+Theorem kernel_dual_rows first q E (b : st_name) r : unbased structure (same_head eq_name) Kernel.multimap first q E = true ->
   s_kind b = s_form \/ s_kind b = s_gen \/ s_kind b = s_lift -> s_first b = first -> s_q b = q ->
   st_rows structure rule (same_head eq_name) Kernel.multimap b (d_ctx E [] d_nil) = Some r ->
   st_rows structure rule (same_head eq_name) Kernel.multimap b (map_data (dual_map tms) (d_ctx E [] d_nil)) = Some (map_row (dual_map tms) r).
 Proof. exact (dual_rows tms (same_head eq_name) (same_head_sound eq_name eq_sound) (same_head_refl eq_name eq_refl_) structure rule Kernel.multimap st_image mm_list_image first q E b r). Qed.
 (* So the premise [others] of Core/ContractDuality.v holds at these rows, when the images of
-   (form), (gen) and (lift) at an index with no base are the formers there, and those of the
+   (form), (gen) and (lift) at a signature are the formers there, and those of the
    list formers are the list formers ([mm_list_image], above) *)
 Hypothesis lift_image : forall (b : st_name) ix0 E r, s_kind b = s_lift ->
   st_rows structure rule (same_head eq_name) Kernel.multimap b (d_ctx E [] d_nil) = Some r ->
   tms (structure b) ix0 (d_ctx E [] d_nil) = Some (len (arity r), former (structure b) (d_ctx E [] d_nil) (ids (len (arity r)))).
 Local Notation KT := (kernel eq_name eq_sound).
 Local Notation D := (dual_map tms).
-Lemma plain_signature b E r : s_kind b = s_form \/ s_kind b = s_gen \/ s_kind b = s_lift ->
-  st_rows structure rule (same_head eq_name) Kernel.multimap b (d_ctx E [] d_nil) = Some r -> signature structure (same_head eq_name) Kernel.multimap (s_first b) (s_q b) E = true.
-Proof.
-  intros kd found. destruct b as [k f q i]; cbn [s_kind s_first s_q] in *. unfold st_rows in found. cbn [s_kind s_first s_q s_i] in found.
-  destruct kd as [->|[->| ->]]; unfold structure_sig in found; destruct (signature structure (same_head eq_name) Kernel.multimap f q E); now try discriminate found.
-Qed.
-Theorem kernel_others_plain b E r : s_kind b = s_form \/ s_kind b = s_gen \/ s_kind b = s_lift ->
+Theorem kernel_others_plain b E r : unbased structure (same_head eq_name) Kernel.multimap (s_first b) (s_q b) E = true -> s_kind b = s_form \/ s_kind b = s_gen \/ s_kind b = s_lift ->
   term_rows (head N) KT (structure b) (d_ctx E [] d_nil) = Some r -> ok_all (head N) KT (map (map_premise D) (given r)) ->
   { t & (tms (structure b) (d_ctx E [] d_nil) (map_data D (d_ctx E [] d_nil)) = Some (len (arity r), t)) *
         ok_tm (head N) KT (map_ctx D (arity r)) t (map_ty D (result r)) }%type.
 Proof.
-  intros kd found all'. change (term_rows (head N) KT (structure b) (d_ctx E [] d_nil)) with (st_rows structure rule (same_head eq_name) Kernel.multimap b (d_ctx E [] d_nil)) in found.
-  pose proof (plain_signature b E r kd found) as sg.
+  intros sg kd found all'. change (term_rows (head N) KT (structure b) (d_ctx E [] d_nil)) with (st_rows structure rule (same_head eq_name) Kernel.multimap b (d_ctx E [] d_nil)) in found.
   pose proof (kernel_dual_rows (s_first b) (s_q b) E b r sg kd eq_refl eq_refl found) as dr.
   change (map_data D (d_ctx E [] d_nil)) with (d_ctx (map_ctx D E) [] (@d_nil (head N))) in dr |- *.
   exists (former (structure b) (d_ctx (map_ctx D E) [] d_nil) (ids (len (arity r)))). split.

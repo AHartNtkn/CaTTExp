@@ -36,7 +36,8 @@ Example loop_formed : checks P1 Ul star = true. Proof. vm_compute. reflexivity. 
 Example loop_cell : checks P1 (hd s_gen true 1 3 Eloop (ids 1)) (arr (arr star (var 0) Ul) uloop uloop) = true. Proof. vm_compute. reflexivity. Qed.
 
 (* Refusals *)
-(* An operation into a parameter is refused without its base: (X, x : P → X, f : X → P).
+(* An operation into a parameter is refused after other entries: (X, x : P → X, f : X → P).
+   Only a map right after X puts X over an object (Core/OverObjectExamples.v).
    No term is formed at this index, of any type. *)
 Definition Epar := ctx [star; star; ar 0 1; ar 1 0].
 Example into_parameter_refused G s A : ok_tm name T G (former (n_st (mk_st s_form true 1 1)) (d_ctx Epar [] d_nil) s) A -> False.

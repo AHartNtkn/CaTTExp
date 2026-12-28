@@ -161,11 +161,11 @@ Example gen_not_at_sort : rows (n_st (mk_st s_gen true 1 1)) (d_ctx Enat [] d_ni
 Proof. vm_compute. reflexivity. Qed.
 (* The conditions of notes/reviews/sheet-section-6-draft-check-2026-12-23.md §1.
    First, with a target over Γ: (X, z : P → X, p : X → A) has no first
-   structure without its base, so it is refused without one (with one, see based_formed). *)
+   structure, so it is refused (with p first and z over A, see Core/OverObjectExamples.v). *)
 Definition Ebase := ctx [star; star; star; ar 0 2; ar 2 1].
-Example no_first_without_base : rows (n_st (mk_st s_form true 2 2)) (d_ctx Ebase [] d_nil) = None.
+Example no_first_into_object : rows (n_st (mk_st s_form true 2 2)) (d_ctx Ebase [] d_nil) = None.
 Proof. vm_compute. reflexivity. Qed.
-Example no_first_gen_without_base : rows (n_st (mk_st s_gen true 2 4)) (d_ctx Ebase [] d_nil) = None.
+Example no_first_gen_into_object : rows (n_st (mk_st s_gen true 2 4)) (d_ctx Ebase [] d_nil) = None.
 Proof. vm_compute. reflexivity. Qed.
 (* Covariance is a grammar. A source that is a former at the carrier in an open place, here
    ℕ over X (U at the parameter of Enat), is in it, F ::= μΔ′: a first entry may start from it,
@@ -204,7 +204,8 @@ Proof. vm_compute. reflexivity. Qed.
 Example no_nat_outside_grammar : rows (nat_ 1) (cix Eexp (arr star (var 0) (var 3))) = None.
 Proof. vm_compute. reflexivity. Qed.
 Definition Ep := ctx [star; star; ar 1 0].
-Example no_first_p : rows (n_st (mk_st s_form true 1 1)) (d_ctx Ep [] d_nil) = None.
+(* X over the object P alone: the first structure is the first object over P *)
+Example first_p : at_arity (n_st (mk_st s_form true 1 1)) (d_ctx Ep [] d_nil) = true.
 Proof. vm_compute. reflexivity. Qed.
 (* The sides of the lift cells are ordered *)
 Example lift_zero_sides : swapped (lc true 1 2) (sig Enat) Enat.
@@ -382,7 +383,7 @@ Proof. vm_compute. reflexivity. Qed.
    (W, t, e, m : t ; u → e, k : (t ; v) ; p → e ; p, r : m ▹ p ≡ ((t ◃ a) ▹ p) ; k) *)
 Definition Q : Ctx name := FibData.cocart_sig (K := name).
 Definition rQ : Ty name := match lookup Q 12 with Some A => A | None => star end.
-Example Q_signature : signature n_st bare_same Kernel.multimap false 7 Q = true.
+Example Q_signature : signature n_st n_cell bare_same Kernel.multimap false 7 Q = true.
 Proof. vm_compute. reflexivity. Qed.
 Example Q_context : ctx_ok (ncx 7 Q 13) = true.
 Proof. vm_compute. reflexivity. Qed.
@@ -390,63 +391,6 @@ Example Q_lift_cells : map (fun i => at_row (lc false 7 i) (sig Q) Q (ids 13)) [
 Proof. vm_compute. reflexivity. Qed.
 Example Q_nat_beta_r : at_arity (natb 7) (nat_head 7 Q 12 rQ) = true.
 Proof. vm_compute. reflexivity. Qed.
-
-(* A first signature with a base: the disks D of spec §6 without their cell c, over
-   Γ = (P, N, zero : P → N, suc : N → N): μ(X; p : X → N; a : P → X; s, t : N → X)
-   with base (N; 1; zero; suc, suc). With c, below. *)
-Definition Gd := ctx [star; star; ar 0 1; ar 1 1].
-Definition Ed := ctx [star; star; ar 0 1; ar 1 1; star; ar 4 1; ar 0 4; ar 1 4; ar 1 4].
-Definition one1 := one (var 1).
-Definition base_d := subs [var 0; var 1; var 2; var 3; var 1; one1; var 2; var 3; var 3].
-Definition dix := d_ctx Ed [] (d_sub base_d d_nil).
-Definition Ebd := based n_st n_cell bare_same Kernel.multimap 4 Ed base_d.
-Example disks_formed : at_row (n_st (mk_st s_form true 4 4)) dix Gd (ids 4) = true.
-Proof. vm_compute. reflexivity. Qed.
-Example disks_gen_s : at_row (n_st (mk_st s_gen true 4 7)) dix Gd (ids 4) = true.
-Proof. vm_compute. reflexivity. Qed.
-(* The entries of ! are entries of the universal structure too: its map to N, and a ; ! ≡ zero *)
-Example disks_bang_map : at_row (n_st (mk_st s_gen true 4 9)) dix Gd (ids 4) = true.
-Proof. vm_compute. reflexivity. Qed.
-Example disks_bang_a : at_row (n_st (mk_st s_gen true 4 11)) dix Gd (ids 4) = true.
-Proof. vm_compute. reflexivity. Qed.
-Example disks_lift : at_row (n_st (mk_st s_lift true 4 4)) dix Ebd (ids 14) = true.
-Proof. vm_compute. reflexivity. Qed.
-Example disks_lift_cell_s : at_row (n_st (mk_st s_lift_cell true 4 7)) dix Ebd (ids 14) = true.
-Proof. vm_compute. reflexivity. Qed.
-Example disks_lift_cell_bang : at_row (n_st (mk_st s_lift_cell true 4 11)) dix Ebd (ids 14) = true.
-Proof. vm_compute. reflexivity. Qed.
-Definition UD := former (n_st (mk_st s_form true 4 4)) dix (ids 4).
-Example disks_unit : checks Gd (uunit true 4 4 dix)
-  (eqv (arr star UD UD) (former (n_st (mk_st s_lift true 4 4)) dix (gen_sub n_st true 4 dix Ebd)) (one UD)) = true.
-Proof. vm_compute. reflexivity. Qed.
-(* (X, z : P → X, p : X → A) over (P, A, f : P → A): refused without a base, accepted with one *)
-Definition base_e := subs [var 0; var 1; var 2; var 0; unit_ star (var 0); var 2].
-Definition Gb := ctx [star; star; ar 0 1].
-Definition Eb := ctx [star; star; ar 0 1; star; ar 0 3; ar 3 1].
-Example no_first_Eb : rows (n_st (mk_st s_form true 3 3)) (d_ctx Eb [] d_nil) = None.
-Proof. vm_compute. reflexivity. Qed.
-Example based_formed : at_row (n_st (mk_st s_form true 3 3)) (d_ctx Eb [] (d_sub base_e d_nil)) Gb (ids 3) = true.
-Proof. vm_compute. reflexivity. Qed.
-(* A base is for the first direction only, and must be over Γ and fix the parameters *)
-Example no_last_base : rows (n_st (mk_st s_form false 3 3)) (d_ctx Eb [] (d_sub base_e d_nil)) = None.
-Proof. vm_compute. reflexivity. Qed.
-Example no_base_moving_parameters : rows (n_st (mk_st s_form true 3 3)) (d_ctx Eb [] (d_sub (subs [var 1; var 1; var 2; var 0; unit_ star (var 0); var 2]) d_nil)) = None.
-Proof. vm_compute. reflexivity. Qed.
-Example no_base_with_entries : rows (n_st (mk_st s_form true 3 3)) (d_ctx Eb [] (d_sub (subs [var 0; var 1; var 2; var 3; var 4; var 5]) d_nil)) = None.
-Proof. vm_compute. reflexivity. Qed.
-(* The disks with their cell c : p ; s ⇒ p ; t, base 1_{1 ; suc} at c. The entry of ! at c is
-   a cell of type ≡ between 2-cells, which is in now that ends are any terms. *)
-Definition one_suc := comp (var 1) (var 1) one1 (var 1) (var 3).
-Definition Edc := ctx [star; star; ar 0 1; ar 1 1; star; ar 4 1; ar 0 4; ar 1 4; ar 1 4;
-                       arr (ar 4 4) (comp (var 4) (var 1) (var 5) (var 4) (var 7)) (comp (var 4) (var 1) (var 5) (var 4) (var 8))].
-Definition base_dc := subs [var 0; var 1; var 2; var 3; var 1; one1; var 2; var 3; var 3; unit_ (ar 1 1) one_suc].
-Definition dcix := d_ctx Edc [] (d_sub base_dc d_nil).
-Definition Ebdc := based n_st n_cell bare_same Kernel.multimap 4 Edc base_dc.
-Example disks_c_formed : at_row (n_st (mk_st s_form true 4 4)) dcix Gd (ids 4) = true.
-Proof. vm_compute. reflexivity. Qed.
-Example disks_c_lift_cell_c : at_row (n_st (mk_st s_lift_cell true 4 9)) dcix Ebdc (ids (len Ebdc)) = true.
-Proof. vm_compute. reflexivity. Qed.
-(* The cell of (lift) at the last entry takes minutes: Core/StructuresSlowExamples.v *)
 
 (* The cells of (lift) in their usual form, derived by determination *)
 Definition usual first q i ix := usual_lift_cell (K := name) n_st n_cell bare_same Kernel.multimap first q i ix.
@@ -480,11 +424,10 @@ Proof. vm_compute. reflexivity. Qed.
 Example no_old_unit : rows (n_st (mk_st s_unit true 1 1)) (sig Enat) = None.
 Proof. vm_compute. reflexivity. Qed.
 
-(* An entry of a first signature ends in a carrier, or over Γ where the base gives its value
-   (S144). Over V, B and b : B → B × V, the signature (X, d : X → X × V) with the base (B, b)
-   has an entry that ends in X × V, and it is refused, as it is without a base. *)
+(* An entry of a first signature ends in a carrier, or puts a carrier over an object
+   (Core/OverObjectExamples.v). (X, d : X → X × V) has an entry that ends in X × V and is
+   refused (S144). *)
 Definition over_prod (a b : Tm name) : Tm name := hd s_form false 2 2 (prod_sig (K := name)) (subs [a; b]).
-Definition Eend := ctx [star; star; arr star (var 1) (over_prod (var 1) (var 0)); star; arr star (var 3) (over_prod (var 3) (var 0))].
-Example open_end_refused : ctx_ok Eend = true /\ rows (n_st (mk_st s_form true 3 3)) (sig Eend) = None /\
-  rows (n_st (mk_st s_form true 3 3)) (d_ctx Eend [] (d_sub (subs [var 0; var 1; var 2; var 1; var 2]) d_nil)) = None.
+Definition Eend := ctx [star; star; arr star (var 1) (over_prod (var 1) (var 0))].
+Example open_end_refused : ctx_ok Eend = true /\ rows (n_st (mk_st s_form true 1 1)) (sig Eend) = None.
 Proof. vm_compute. repeat split; reflexivity. Qed.

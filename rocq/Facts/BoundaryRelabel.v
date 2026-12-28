@@ -1,7 +1,7 @@
 (* Each kernel face changes exactly one vertex label in the input word. *)
 From CaTTExp.Kernel Require Import Coherence.
 From CaTTExp.FreeStructure Require Import GlobeComplex PlanarPieces.
-From CaTTExp.Facts Require Import BoundaryFaces BoundarySlots BoundaryWord GeneratorWord GeneratorGapUniqueness PieceGapLabels.
+From CaTTExp.Facts Require Import BoundaryFaces BoundarySlots BoundaryWord GeneratorWord PieceGapLabels.
 Import ListNotations.
 
 Definition apply_change label T (change : signed_change) :=

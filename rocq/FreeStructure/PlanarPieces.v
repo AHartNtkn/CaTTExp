@@ -355,6 +355,16 @@ Definition piece_cells D T (typed : planar D T) g
     (_ : g <= length (tree_inputs T)) n : Type :=
   (piece_components D T typed g * nu (piece_complex D T typed g) n)%type.
 
+Definition piece_cell_equal D T (typed : planar D T) g bound n
+    (x y : piece_cells D T typed g bound n) : Prop :=
+  fst x = fst y /\ nu_equal (piece_complex D T typed g) n (snd x) (snd y).
+
+Definition piece_cell_filler D T (typed : planar D T) g bound k
+    (x y : piece_cells D T typed g bound k)
+    (z : piece_cells D T typed g bound (S k)) : Prop :=
+  fst z = fst x /\ fst z = fst y /\
+  nu_filler (piece_complex D T typed g) k (snd x) (snd y) (snd z).
+
 Definition piece_basis_names D T (typed : planar D T) g
     (a : dc_basis (piece_complex D T typed g)) : list nat :=
   tensor_basis_names D (gap_factors T g) (gap_factors_typed D T g typed) a.

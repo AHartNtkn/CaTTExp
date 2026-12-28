@@ -410,6 +410,10 @@ Definition nu_equal n (x y : nu n) : Prop := table_eq (proj1_sig x) (proj1_sig y
 Definition nu_face n k side (x : nu n) : nu k :=
   exist _ (face k side (proj1_sig x)) (face_cell n k side _ (proj2_sig x)).
 
+Definition nu_filler k (x y : nu k) (z : nu (S k)) : Prop :=
+  nu_equal k (nu_face (S k) k false z) x /\
+  nu_equal k (nu_face (S k) k true z) y.
+
 Definition nu_identity n (x : nu n) : nu (S n) :=
   exist _ (proj1_sig x) (identity_cell n _ (proj2_sig x)).
 

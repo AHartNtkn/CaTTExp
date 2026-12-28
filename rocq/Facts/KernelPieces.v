@@ -229,6 +229,21 @@ Proof.
     + now apply IHtail.
 Qed.
 
+Theorem pasting_lookup_classification D xs :
+  pasting D xs -> forall c, In c xs ->
+  D c = star \/ exists Xs Y, base_of (view (D c)) = Some (map var Xs, var Y) /\ all_to (D c).
+Proof.
+  intros (T & typed & names) c belongs.
+  apply (Permutation_in c (Permutation_sym names)) in belongs.
+  destruct (planar_declaration_site D T c typed belongs)
+    as [object|(P & g & Y & Ts & _ & globe & inside & _)].
+  - now left.
+  - right. exists (map root Ts), Y. split.
+    + rewrite (proj1 (globe_bases D g) _ P globe c inside).
+      cbn [view base_of]. now rewrite map_map.
+    + exact (proj1 (globe_labels_directed D g) _ P globe I c inside).
+Qed.
+
 Local Lemma labelled_cut_piece_mutual D xs :
   (forall S G, generator_labels S G -> planar D S -> incl (tree_vars S) xs ->
     piece D xs G (tree_inputs S) (root S)) /\
@@ -282,7 +297,7 @@ Proof.
     intros x occurs. exact (Permutation_in x names occurs).
 Qed.
 
-Local Lemma tree_inputs_declared T : incl (tree_inputs T) (tree_vars T).
+Lemma tree_inputs_declared T : incl (tree_inputs T) (tree_vars T).
 Proof.
   induction T as [X|P g Y Ts IH] using nested_tree_ind; [apply incl_refl|].
   intros x inside. cbn [tree_inputs] in inside.

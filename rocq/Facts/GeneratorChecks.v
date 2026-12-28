@@ -49,6 +49,13 @@ Proof.
     + apply Nat.eqb_neq in same. split; congruence.
 Qed.
 
+Definition gcell_eq_dec (G H : gcell) : {G = H} + {G <> H}.
+Proof.
+  destruct (eqg G H) eqn:compared.
+  - left. now apply eqg_eq.
+  - right. intros same. apply eqg_eq in same. congruence.
+Defined.
+
 Lemma remove1_sound G xs ys :
   remove1 G xs = Some ys -> Permutation xs (G :: ys).
 Proof.

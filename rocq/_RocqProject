@@ -67,6 +67,11 @@ Facts/BoundarySlots.v
 Facts/BoundaryCoordinates.v
 Facts/BoundaryWord.v
 Facts/BoundaryRelabel.v
+Facts/PieceBoundary.v
+Facts/ChainCorrespondence.v
+Facts/KernelChainBridge.v
+Facts/PieceFillers.v
+Facts/OperationFreeTyping.v
 FreeStructure/CheckWith.v
 FreeStructure/DerivedWithBase.v
 FreeStructure/DirectedComplex.v
@@ -74,6 +79,7 @@ FreeStructure/ComplexOrder.v
 FreeStructure/DeclarationOrder.v
 FreeStructure/GlobeComplex.v
 FreeStructure/Nu.v
+FreeStructure/ChainFillers.v
 FreeStructure/BasisTransport.v
 FreeStructure/BasisAtoms.v
 FreeStructure/TensorTables.v

@@ -250,3 +250,16 @@ Proof.
   split; [exact represents|].
   rewrite relabel_degree. now apply (piece_labels_degree D T typed g label fixed).
 Qed.
+
+Lemma relabel_agrees T label label' :
+  (forall V, In V (tree_vertices T) -> label (root V) = label' (root V)) ->
+  relabel label T = relabel label' T.
+Proof.
+  induction T as [X|P g Y Ts IH] using nested_tree_ind; intros agrees; cbn [relabel].
+  - reflexivity.
+  - f_equal.
+    + exact (agrees (Vertex P g Y Ts) (or_introl eq_refl)).
+    + apply map_ext_in. intros T child.
+      rewrite Forall_forall in IH. apply (IH T child).
+      intros V descendant. apply agrees. right. apply in_flat_map. now exists T.
+Qed.

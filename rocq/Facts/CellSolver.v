@@ -1,13 +1,6 @@
 (* Correctness of the boundary search on a list of admissible generators. *)
 From CaTTExp.Checker Require Import Decide CellOrder CellSearch PacketOptions.
-From CaTTExp.Facts Require Import BoundaryOrder CellOrderChecks CheckerLists GeneratorChecks PacketChecks.
-
-Local Definition gcell_eq_dec (G H : gcell) : {G = H} + {G <> H}.
-Proof.
-  destruct (eqg G H) eqn:compared.
-  - left. now apply eqg_eq.
-  - right. intros same. apply eqg_eq in same. congruence.
-Defined.
+From CaTTExp.Facts Require Import BoundaryFaces BoundaryOrder CellOrderChecks CheckerLists GeneratorChecks PacketChecks.
 
 Local Abbreviation count := (count_occ gcell_eq_dec).
 
@@ -36,15 +29,9 @@ Proof.
     rewrite !minus_count in *; lia.
 Qed.
 
-Local Lemma part_cons D s G z : part D s (G :: z) = part D s [G] ++ part D s z.
-Proof. unfold part. cbn [flat_map]. now rewrite app_nil_r. Qed.
-
 Local Lemma balances_perm D a b z z' :
   Permutation z z' -> balances D a b z -> balances D a b z'.
 Proof. unfold balances, part. now intros ->. Qed.
-
-Local Lemma part_app D s xs ys : part D s (xs ++ ys) = part D s xs ++ part D s ys.
-Proof. unfold part. apply flat_map_app. Qed.
 
 Local Lemma part_repeat D s G k : part D s (repeat G k) = concat (repeat (part D s [G]) k).
 Proof.

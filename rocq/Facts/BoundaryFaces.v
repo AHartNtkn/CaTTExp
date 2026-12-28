@@ -2,6 +2,12 @@
 From CaTTExp.Kernel Require Import Coherence.
 Import ListNotations.
 
+Lemma part_app D s a b : part D s (a ++ b) = part D s a ++ part D s b.
+Proof. unfold part. apply flat_map_app. Qed.
+
+Lemma part_cons D s a b : part D s (a :: b) = part D s [a] ++ part D s b.
+Proof. now rewrite <- part_app. Qed.
+
 Lemma view_dimension A : dim (view A) = levels A.
 Proof.
   induction A as [|Xs Z|k h A IH t u]; [reflexivity|reflexivity|].

@@ -1,6 +1,6 @@
 # Rocq formalization index
 
-The [completion criteria](../notes/conjectures/outbox/complete-rocq-formalization.md) give the full statements. The reference for §§1–10 is `spec/kernel-summary.md` at `7e881b5ad`, with the clarifications in Part A. The tables give entry points for reviewers. A location alone does not certify that the definition covers every instance. G.2 numbers refer to gaps in the completion criteria.
+The [completion criteria](../notes/conjectures/outbox/complete-rocq-formalization.md) give the full statements. The reference for §§1–10 is `spec/kernel-summary.md` at `7e881b5ad`, with the clarifications in Part A. The tables give entry points for reviewers. A location alone does not certify that the definition covers every instance. G.2 numbers refer to gaps in the completion criteria. The project records corrections to the circulated list in [S152](../notes/open-issues.md).
 
 ## Definitions
 
@@ -13,9 +13,9 @@ Paths are relative to `Kernel/` unless a directory is shown.
 | 3 | `Syntax.v` · `maps`, `cell` and `Rules.v` · `directed`, `side_holds` | Multimaps and gaps. |
 | 4 | `Rules.v` · `judgment`, `rule_tm`, `rule`, `derivable` | `j_sub` checks a context target and `j_args` handles a telescope. See `Facts/SubstitutionJudgment.v` · `substitution_telescope_iff` for the identity suffix. |
 | 5 | `Coherence.v` · `globular`, `planar`, `pasting` | `FreeStructure/PlanarPieces.v` · `input_word` orders inputs and vertices. Total cell open. |
-| 6 | `FreeStructure/DirectedComplex.v` · `directed_complex`, `tensor_complex` and `FreeStructure/Nu.v` · `nu`, `nu_compose` | `FreeStructure/GlobeComplex.v` · `lambda_complex` constructs λΘ from `globular`. `FreeStructure/PlanarPieces.v` · `connected_piece_cells` gives ν cells for a connected subtree. See [orders and atoms](#orders-and-atoms-of-the-free-structure). Comparison with SC remains open. |
+| 6 | `FreeStructure/DirectedComplex.v` · `directed_complex`, `tensor_complex` and `FreeStructure/Nu.v` · `nu`, `nu_compose` | `FreeStructure/GlobeComplex.v` · `lambda_complex` constructs λΘ from `globular`. `FreeStructure/PlanarPieces.v` · `connected_piece_cells` gives ν cells for a connected subtree. See [orders and atoms](#orders-and-atoms-of-the-free-structure). See [fillers in a connected piece](#fillers-in-a-connected-piece) for the chain comparison. The full interpretation of SC remains open. |
 | 7 | `Coherence.v` · `value_of` | `Facts/CoherenceDomain.v` · `values_supported` restricts generators to the surviving domain, including nested coherences. Interpretation in the free structure remains open. |
-| 8 | `Coherence.v` · `SC` | The connection to ν and decidability remain open. |
+| 8 | `Coherence.v` · `SC` | See [fillers in a connected piece](#fillers-in-a-connected-piece) for fixed endpoints. Full interpretation and decidability remain open. |
 | 9 | `Coherence.v` · `step`, `steps`, `ct` | Context contraction. |
 | 10 | `Coherence.v` · `coherent` and `Rules.v` · `rule_tm` | Coherence uses Def 8. |
 | 11 | `Rules.v` · `contracts_to` and `Places.v` · `natural` | Check the linked components of family cells at (mor), G.2.3. |
@@ -46,7 +46,7 @@ Run `make -j4 audit` from `rocq/`. An audited row gives a proof checked against 
 | 4 | Open · `Facts/Presupposition.v` · `term_context`, `type_context`, `arguments_context`, `substitution_contexts` and `context_suffix` prove context formation. Formation of the result type and typing of displayed parts remain open. |
 | 5 | Audited · `Facts/UniqueTypes.v` · `unique_types` proves `Statements.Thm5` |
 | 6 | Open · `Facts/InverseFormation.v` · `inverse_rule_formation` proves the (eqv) case. `inverse_comparison_formation_iff` reduces (eqv°) to typing the associated arrow. |
-| 7 | Open · `Facts/ContractionChecks.v` · `contract_sound` proves that successful runs contract according to Def 9. `contracts_rest_nodup` and `contracts_rest_in_range` cover all declarative contractions. The raw relation admits [distinct outcomes](#theorem-7-and-the-domain-of-contraction). Choice independence on well-formed contexts remains open. |
+| 7 | Open · `Facts/ContractionChecks.v` · `contract_sound` proves that successful runs contract according to Def 9. `contracts_rest_nodup` and `contracts_rest_in_range` cover all declarative contractions. The [S152 correction](#theorem-7-and-the-domain-of-contraction) requires a well-formed source context throughout Theorem 7. Choice independence and typing of the resulting substitution remain open. |
 | 8 | Open · freeness |
 | 9 | Open · term values |
 | 10 | Open · named cases and refusals |
@@ -111,7 +111,9 @@ These theorems concern the Rocq functions and current kernel relations. They do 
 
 ## Theorem 7 and the domain of contraction
 
-The first sentence of [Theorem 7](../notes/conjectures/outbox/complete-rocq-formalization.md#part-b-metatheory) fails if its contraction judgment is read as the current raw `Kernel/Coherence.v` relation `ct`. Part B ranges over raw expressions, and the next sentence of Theorem 7 separately requires context formation for typing the substitution. The following example distinguishes those two readings.
+The project’s [S152 entry](../notes/open-issues.md) and [review finding R-1](../notes/reviews/rocq-formalization-review.md) require “Let Θ be a context” before the whole of Theorem 7. The raw step relation is unchanged. The following counterexample explains the correction.
+
+The first sentence of the circulated [Theorem 7](../notes/conjectures/outbox/complete-rocq-formalization.md#part-b-metatheory) fails if its contraction judgment is read as the current raw `Kernel/Coherence.v` relation `ct`. Part B ranges over raw expressions, and the next sentence of Theorem 7 separately requires context formation for typing the substitution. The following example distinguishes those two readings.
 
 Let `u = coh [] star []`. In declaration order take the raw list
 
@@ -128,7 +130,7 @@ The checker uses indices 4, 3, 2, 1, 0 for these declarations, respectively. Bot
 
 In the first run c is the later of the two variables compared by d. In the second run the first step replaces c by a reflexivity term at u. The comparison in d then allows the removal of X. Even the numbers of surviving entries differ, so reordering cannot reconcile the results.
 
-In `Tests/ContractionChoices.v`, `scoped_raw_contraction_choices` verifies both runs and `raw_contraction_context_ill_typed` proves that the scoped list is ill typed under every opaque registry. In particular f is a map, and the declaration of c uses it as an object. The [paper proof audit](../notes/reviews/contraction-without-display-check-2026-12-23.md) starts from a well-formed context. The example leaves choice independence on that domain open. A resolution must specify the domain of the public judgment and account for malformed inputs to the decision procedure. No typing premise has been added to the raw relation.
+In `Tests/ContractionChoices.v`, `scoped_raw_contraction_choices` verifies both runs and `raw_contraction_context_ill_typed` proves that the scoped list is ill typed under every opaque registry. In particular f is a map, and the declaration of c uses it as an object. The [paper proof audit](../notes/reviews/contraction-without-display-check-2026-12-23.md) starts from a well-formed context. The example leaves choice independence on that domain open.
 
 ## Orders and atoms of the free structure
 
@@ -136,7 +138,7 @@ For a globular pasting with distinct declaration names, `FreeStructure/GlobeOrde
 
 `FreeStructure/ComplexOrder.v` · `tensor_product_boundary_terms_ordered` and `FreeStructure/TensorAtoms.v` · `tensor_product_unital_basis` extend the constructions to finite ordered tensor products. For any gap of a planar tree with distinct declaration names, `FreeStructure/PlanarComplexOrder.v` · `piece_complex_strongly_loop_free` and `piece_complex_unital_basis` apply them to the tensor of the vertices in that gap.
 
-The comparison with the kernel still needs to account for the fixed zero-dimensional labels at the other vertices and to identify the boundaries of kernel generators with those in the ordered tensor. In particular, an empty top chain alone does not determine the lower rows of an identity in ν.
+The comparison with the kernel must track the fixed zero-dimensional labels at the other vertices through the differential. In particular, an empty top chain alone does not determine the lower rows of an identity in ν.
 
 ## Tensor composition and the orientation test in Def 6
 
@@ -154,4 +156,12 @@ For a planar tree covering that domain, `Facts/KernelPieces.v` · `kernel_piece_
 `Facts/GeneratorWord.v` · `stands_assignment_gap` identifies the kernel gap condition on a labelled planar tree with requiring degree zero away from that gap. For a tree with distinct declaration names, `generator_gap_decomposition` and `generator_gap_reconstruction` pass between the kernel generator and a fixed component together with a basis element of the active tensor, preserving degree. `Facts/PieceGapLabels.v` · `realized_bases_determined` shows that a given vertex assignment determines both tuples uniquely.
 `Facts/GeneratorGapUniqueness.v` · `piece_basis_realization` and `generator_basis_realization` prove existence and uniqueness in both directions. `connected_piece_generator_realization` states the correspondence for a connected subtree of a planar ambient context. These are relational statements about coordinates. Forming actual cells also requires a gap within the input arity.
 
-`Facts/BoundaryRelabel.v` · `kernel_boundary_word` expresses the signed boundary of a labelled tree as changes of individual labels in input-word order, up to permutation with multiplicity. `Facts/BoundaryCoordinates.v` · `tensor_boundary_coordinate` computes the tensor differential on lists of basis names. Matching the lists after restriction to the chosen gap and lifting the result to chains remain open.
+`Facts/BoundaryRelabel.v` · `kernel_boundary_word` expresses the signed boundary of a labelled tree as changes of individual labels in input-word order, up to permutation with multiplicity. `Facts/BoundaryCoordinates.v` · `tensor_boundary_coordinate` computes the tensor differential on lists of basis names. `Facts/PieceBoundary.v` · `piece_boundary_occurrences` matches the two lists after restriction to the chosen gap. Every face keeps the same component, and the correspondence preserves its sign and multiplicity.
+
+## Fillers in a connected piece
+
+Fix a connected subtree of a planar pasting with distinct declaration names and a valid gap on the subtree. Take two ν cells in one component and kernel chains representing their top rows. `Facts/PieceFillers.v` · `connected_piece_filler_iff` shows that a chain represents the top row of a filler exactly when the endpoints agree below their top dimension and the chain satisfies `is_cell`. The theorem `connected_piece_unique_filler_iff` gives the corresponding equivalence for uniqueness, with equality of piece cells on one side and permutation of chains on the other.
+
+The endpoint data matter even when a top chain is empty. For example, the identities on distinct parallel maps have empty top chains but different zero-dimensional rows. This comparison does not yet assign full ν values to operation-free terms or prove from typing that the required component and lower rows agree.
+
+`Facts/OperationFreeTyping.v` · `operation_free_object_variable` proves that a well-typed operation-free term of type ⋆ is a variable. `operation_free_base_variables` identifies the source and target object variables in the underlying multimap of a well-formed operation-free type. `operation_free_typed_term_base_variables` also recovers variable names from a typing derivation when both the term and its displayed type are operation-free. These results are independent of the checker’s extraction of names.

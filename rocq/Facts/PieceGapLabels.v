@@ -208,6 +208,16 @@ Proof.
   intros aligned q [<-|inside]; inversion aligned; subst; auto.
 Qed.
 
+Lemma gap_roots_nodup T :
+  NoDup (tree_vars T) ->
+  NoDup (map (fun iv => root (snd iv)) (gap_vertices T)).
+Proof.
+  intros distinct. rewrite <- map_map. unfold gap_vertices.
+  rewrite gap_vertices_exact.
+  apply (Permutation_NoDup (l := map root (tree_vertices T))); [|now apply vertex_roots_nodup].
+  apply Permutation_map, Permutation_sym, word_vertices_exact.
+Qed.
+
 Theorem merge_piece_labels D T (typed : planar D T) g fixed active :
   NoDup (tree_vars T) ->
   exists label, vertex_assignment T label /\ assignment_gap D T g label /\
@@ -219,10 +229,7 @@ Proof.
   assert (typed_entries : forall i V, In (i,V) (gap_vertices T) -> vertex_globular D V)
     by (intros i V seen; now apply (gap_vertex_typed D T i)).
   destruct (merge_names D g _ _ _ typed_entries out inside) as (labels & fits & chose_out & chose_in).
-  assert (distinct_keys : NoDup (map (fun p => root (snd p)) (gap_vertices T))).
-  { rewrite <- map_map. unfold gap_vertices. rewrite gap_vertices_exact.
-    apply (Permutation_NoDup (Permutation_map root (Permutation_sym (word_vertices_exact T)))).
-    now apply vertex_roots_nodup. }
+  pose proof (gap_roots_nodup T distinct) as distinct_keys.
   destruct (indexed_labels _ _ _ distinct_keys (Forall2_length fits)) as (label & assigned).
   rewrite <- assigned in fits, chose_out, chose_in.
   assert (chosen : forall i V, In (i,V) (gap_vertices T) ->

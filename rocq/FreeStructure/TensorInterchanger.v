@@ -1,7 +1,8 @@
 (* The orientation of the interchanger for two single-arrow bases. *)
 From Stdlib Require Import Arith.PeanoNat Lists.List ZArith.BinInt ZArith.Znat
   setoid_ring.ZArithRing Lia.
-From CaTTExp.FreeStructure Require Import DirectedComplex Nu TensorTables.
+From CaTTExp.FreeStructure Require Import DirectedComplex TensorTables.
+From CaTTExp.FreeStructure Require Export Nu.
 From CaTTExp.FreeStructure Require Import TensorComposition.
 Import ListNotations.
 Open Scope Z_scope.
@@ -32,10 +33,6 @@ Arguments arrow_faces {K} _.
 Arguments endpoints_distinct {K} _.
 Arguments only_positive_label {K} _ _ _.
 Arguments single_arrow_eq_dec {K} _ _ _.
-
-Definition nu_filler K k (x y : nu K k) (z : nu K (S k)) : Prop :=
-  nu_equal K k (nu_face K (S k) k false z) x /\
-  nu_equal K k (nu_face K (S k) k true z) y.
 
 Local Definition point_table K (p : dc_basis K) : table K :=
   fun i _ => match i with O => [p] | S _ => [] end.

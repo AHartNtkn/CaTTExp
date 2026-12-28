@@ -443,14 +443,6 @@ Local Abbreviation wty' := (Generic.wty rc' rk vw').
 Local Abbreviation wtm := (Generic.wtm rc (same_head eqM) vw).
 Local Abbreviation wtm' := (Generic.wtm rc' rk vw').
 
-Local Lemma contracted_accept_relabel D A :
-  Generic.contracted_accept rc' (rctx D) (rty A) = Generic.contracted_accept rc D A.
-Proof.
-  unfold Generic.contracted_accept. rewrite (full_contraction_relabel (rho := rho)).
-  destruct (full_contraction rc D) as [[[G k] l]|];
-    cbn [option_map RenameContraction.mapped_cone]; [|reflexivity].
-  now rewrite <- (proj1 (relabel_substitution label)), globular_accept_relabel.
-Qed.
 
 Local Lemma map_columns_relabel D p' p v : env_agree p' p ->
   Generic.all_some (map (fun y =>
@@ -742,7 +734,7 @@ Local Definition candidate {N : Type}
         Generic.all_some (map (word_layout_term U s env starts) ls) with
   | Some Ts, Some A', Some ts =>
     let '(Th, A'', xs) := Generic.sorted_reading (fold_left extend Ts empty) A' in
-    if globular_accept Th A'' || Generic.contracted_accept cell Th A'' then
+    if globular_accept Th A'' then
       Some (coh_ cell Th A''
         (arguments (map (fun x => match nth_error ts x with Some a => a | None => var 0 end) xs)))
     else None
@@ -771,8 +763,8 @@ Proof.
   change (rctx (fold_left extend Ts empty) = fold_left extend (map rty Ts) empty) in read_context.
   rewrite <- read_context, sorted_reading_relabel.
   destruct (Generic.sorted_reading (fold_left extend Ts empty) B) as [[Th C] xs].
-  cbn [sorted]. rewrite globular_accept_relabel, contracted_accept_relabel.
-  destruct (_ || _); cbn [option_map]; [|reflexivity].
+  cbn [sorted]. rewrite globular_accept_relabel.
+  destruct (globular_accept Th C); cbn [option_map]; [|reflexivity].
   f_equal. rewrite (coh_relabel (rho := rho)), (RenameContraction.arguments_relabel (rho := rho)), map_map.
   f_equal. apply f_equal, map_ext. intros i.
   rewrite nth_error_map. now destruct (nth_error ts i).
@@ -838,6 +830,13 @@ Proof.
   now apply candidate_relabel.
 Qed.
 
+Local Lemma kept_relabel keep s n : Generic.kept (rsub keep) (rsub s) n = option_map rtm (Generic.kept keep s n).
+Proof.
+  unfold Generic.kept. rewrite !sub_terms_relabel, !nth_error_map. destruct (nth_error (Generic.sub_terms keep) n) as [[m| |]|]; cbn [option_map relabel_tm]; try reflexivity.
+  now rewrite nth_error_map.
+Qed.
+Local Lemma args_relabel l r : rsub (fold_left sub_extend l r) = fold_left sub_extend (map rtm l) (rsub r).
+Proof. revert r. induction l as [|a l IH]; intros r; [reflexivity|]. exact (IH (sub_extend r a)). Qed.
 Lemma word_relabel f :
   (forall D p' p B, env_agree p' p ->
     wty' f (rctx D) p' (rty B) = option_map rty (wty f D p B)) /\
@@ -863,13 +862,17 @@ Proof.
       apply word_map_branch_relabel, env.
     + cbn [Generic.wtm].
       fold (relabel_tm label) val val'. rewrite values, reading.
-      destruct ix as [|F [|x xs] rest| | |]; try reflexivity.
-      destruct rest as [| |A rest| |]; try reflexivity.
+      destruct ix as [|F1 [|? ?] [| | A1 [|F [|? ?] [| | A [| | | |keep [| | | |]]| |]| | |]| |]| | |]; try reflexivity.
       cbn [relabel_tm relabel_data].
+      fold (relabel_ctx label) (relabel_ty label) (relabel_sub label).
       rewrite tree_head_relabel. destruct (Generic.is_plain rc (same_head eqM) k); [|reflexivity].
-      change (nested_word_branch rc' (wty' f) (wtm' f (rctx D) p') vw' (rctx D) (rctx F) p' (rty A) (rsub s) =
-      option_map rtm (nested_word_branch rc (wty f) (wtm f D p) vw D F p A s)).
-      apply (nested_word_relabel f D p' p F A s env ty). intros. now apply tm.
+      rewrite relabel_sub_len, (list_map_agree rtm (Generic.kept keep s)) by (intros n; apply kept_relabel).
+      destruct (Generic.all_some (map (Generic.kept keep s) (seq 0 (sub_len keep)))) as [args|]; [|reflexivity]. cbn [option_map].
+      change (fold_left sub_extend (map rtm args) sub_empty) with (fold_left sub_extend (map rtm args) (rsub sub_empty)). rewrite <- args_relabel.
+      set (s1 := fold_left sub_extend args sub_empty).
+      change (nested_word_branch rc' (wty' f) (wtm' f (rctx D) p') vw' (rctx D) (rctx F) p' (rty A) (rsub s1) =
+      option_map rtm (nested_word_branch rc (wty f) (wtm f D p) vw D F p A s1)).
+      apply (nested_word_relabel f D p' p F A s1 env ty). intros. now apply tm.
 Qed.
 
 Local Definition reading_result (r : Ctx K * Ty K * list (option nat)) :=

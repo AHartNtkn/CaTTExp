@@ -7,11 +7,9 @@
    with one root. [total] reads the tree off the context. The operation case
    at (X⃗ ▸ Z) asks that X⃗ be the leaves in order and Z the root, with every
    entry used; the tree with no vertex is the identity of its one object. A
-   coherence whose contraction (Γ₀, A₀) is of the operation case has, as its
-   value, the tree of Γ₀ with each vertex replaced by the value of its argument
-   ([value]), so composites written as coherences are read like planar
-   substitutions, and transport along cells ≡ of objects has the value of the
-   map that it moves (Core/PlanarComparison.v). The coherence
+   coherence of the operation case has, as its value, its tree with each
+   vertex replaced by the value of its argument ([value]), so composites
+   written as coherences are read like planar substitutions. The coherence
    case asks for equal values, every node used on both sides, and every
    object used.
 
@@ -366,10 +364,6 @@ Definition sorted_reading (Th : Ctx K) (A : Ty K) : Ctx K * Ty K * list nat :=
   let xs := PasteOrder.canonical no_name (plain_ctx Th) in
   let ren := arguments (map (fun i => var (index_in i xs)) (seq 0 (len Th))) in
   (context (map (fun x => subst_ty (entry Th x) ren) xs), subst_ty A ren, xs).
-(* An inner coherence's Δ may hold cells ≡, as the Δ of the move MV_l does; the
-   globular rule judges its contraction, as for an outer coherence *)
-Definition contracted_accept (Th : Ctx K) (A : Ty K) : bool :=
-  match full_contraction rule_ Th with Some (G, k, _) => globular_accept G (subst_ty A k) | None => false end.
 (* The fuel that [wty] needs: each step of [wty] or [wtm] goes to a part, or to a type built
    from parts, of smaller [ydepth]/[mdepth]. A former or a coherence counts its index and its
    arguments together, so a type of its context with the arguments put in
@@ -411,8 +405,11 @@ with wtm (fuel : nat) (G : Ctx K) (env : wenv) (t : Tm K) {struct fuel} : option
         else None
     | None =>
     match t with
-    | former k (d_ctx D [] (d_ty A _)) s =>
+    (* read at its contraction (Γ₀, A₀), as [value] does: D and A are those, and s the arguments that are kept *)
+    | former k (d_ctx _ [] (d_ty _ (d_ctx D [] (d_ty A (d_sub keep d_nil))))) s0 =>
         if is_plain k then
+          match all_some (map (kept keep s0) (seq 0 (sub_len keep))) with None => None | Some given =>
+          let s := fold_left sub_extend given sub_empty in
           let args := sub_terms s in
           let objs_here := map (e_obj env) (seq 0 (S (e_m env))) in
           match wparts_of D with
@@ -457,13 +454,13 @@ with wtm (fuel : nat) (G : Ctx K) (env : wenv) (t : Tm K) {struct fuel} : option
                              | ws_entry e => match nth_error args e with Some a => wtm f G env a | None => None end end) lD) with
                     | Some Ts, Some A', Some args' =>
                         let '(Th, A'', xs) := sorted_reading (fold_left extend Ts empty) A' in
-                        if globular_accept Th A'' || contracted_accept Th A'' then
+                        if globular_accept Th A'' then
                           Some (coh_ rule_ Th A'' (arguments (map (fun x => match nth_error args' x with Some a => a | None => var 0 end) xs)))
                         else None
                     | _, _, _ => None end
                   else None
               | None => None end
-          | None => None end
+          | None => None end end
         else None
     (* a CaTT coherence, such as a composite of cells: read its arguments. An object
        argument is read off a map of D that has it as an end. *)

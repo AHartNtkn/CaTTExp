@@ -1,7 +1,8 @@
 (* The comparison of notes/comparing-translations.md §§2 and 4 at multimaps, in the kernel's table.
    Every object x has a second one x′ and x̂ : x ≡ x′. T transports a multimap (X₁, …, Xₙ ▸ Z) along
    the comparisons of its objects ([carry]). The comparison of a planar composite with the composite
-   of the second copies is one coherence of the first form, at objects of any place ([composites]). *)
+   of the second copies is one coherence of the first form, at objects of any place ([composites]).
+   The same for cells between multimaps: T of a cell, and T of a vertical composite ([cells_vertical]). *)
 From Stdlib Require Import Arith.PeanoNat Lists.List Bool.Bool.
 From CaTTExp Require Import Core.Syntax Core.Typing Core.Contract Core.Multimap Core.PlanarRule Core.PlanarTree.
 Import ListNotations.
@@ -77,4 +78,32 @@ Example without_comparison : let G := ctx (obs 3 ++ [mor [x 0] (x 1); mor [x 1] 
   let Two := ctx [star; star; star; mor [v 0] (v 1); mor [v 1] (v 2)] in
   let comp a b c f g := c_ Two (mor [v 0] (v 2)) [a; b; c; f; g] in
   refused G (eqv (mor [x' 0] (x' 2)) (carry [0] 2 (comp (x 0) (x 1) (x 2) (v 9) (v 10))) (comp (x' 0) (x' 1) (x' 2) (v 11) (v 12))) = (true, false).
+Proof. vm_compute. reflexivity. Qed.
+
+(* Cells between multimaps, over the same comparisons. T(α) : T(m) → T(m′) for α : m → m′, and
+   T(β ∘ α) ≡ T(β) ∘ T(α) *)
+Section Cells.
+Variable n : nat.
+Let M := mor (map x (seq 0 n)) (x n). Let M' := mor (map x' (seq 0 n)) (x' n). Let N := mor (map v (seq 0 n)) (v n).
+Let T := carry (seq 0 n) n.
+Let a := 3 * n + 3.
+Definition Cell := ctx (obs (S n) ++ [M; M; arr M (v a) (v (a + 1))]).
+Definition carried := arr M' (T (v a)) (T (v (a + 1))).
+Definition carry_cell f g c := c_ Cell carried (flat_map triple (seq 0 (S n)) ++ [f; g; c]).
+(* α : m → m′ and β : m′ → m″ *)
+Definition Two := ctx (obs (S n) ++ [M; M; arr M (v a) (v (a + 1)); M; arr M (v (a + 1)) (v (a + 3))]).
+Definition Two0 := let b := S n in ctx (repeat star b ++ [N; N; arr N (v b) (v (b + 1)); N; arr N (v (b + 1)) (v (b + 3))]).
+Definition vertical (y : nat -> Tm) l := let b := S n in c_ Two0 (arr N (v b) (v (b + 3))) (map y (seq 0 b) ++ l).
+Definition cells_hat := eqv (arr M' (T (v a)) (T (v (a + 3))))
+  (carry_cell (v a) (v (a + 3)) (vertical x [v a; v (a + 1); v (a + 2); v (a + 3); v (a + 4)]))
+  (vertical x' [T (v a); T (v (a + 1)); carry_cell (v a) (v (a + 1)) (v (a + 2)); T (v (a + 3)); carry_cell (v (a + 1)) (v (a + 3)) (v (a + 4))]).
+(* two cells α, α₁ : m → m′ with nothing between them *)
+Definition Pair := ctx (obs (S n) ++ [M; M; arr M (v a) (v (a + 1)); arr M (v a) (v (a + 1))]).
+Definition pair_hat := eqv carried (carry_cell (v a) (v (a + 1)) (v (a + 2))) (carry_cell (v a) (v (a + 1)) (v (a + 3))).
+End Cells.
+Example cells_carried : map (fun n => accepted (Cell n) (carried n)) (seq 0 4) = repeat true 4.
+Proof. vm_compute. reflexivity. Qed.
+Example cells_vertical : map (fun n => accepted (Two n) (cells_hat n)) (seq 0 4) = repeat true 4.
+Proof. vm_compute. reflexivity. Qed.
+Example two_cells : map (fun n => refused (Pair n) (pair_hat n)) (seq 0 4) = repeat (true, false) 4.
 Proof. vm_compute. reflexivity. Qed.

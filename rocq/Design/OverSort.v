@@ -22,8 +22,9 @@
    A morphism that has the components at E and p only does not preserve lifts, and (nat) would then prove
    false equations. So the inverse is part of a morphism, and the identity has one (Design/CartesianIdentity.v).
 
-   "Full over ⋆" is one inverse of the map from the arrows of X to X ↓ X ([full_at]), in place of the entries d and e of
-   the sheet, which are the same data. X ↓ X is a last structure with an entry out of ⊤ ↓ W, the total object of
+   "Full over ⋆" is one inverse of the map from the arrows of X to X ↓ X ([full_at]). The sheet has two entries instead,
+   d : a → b over g and e : h ◃ d ≡ r. They are the same data on paper (notes/structures-over-a-base.md §2), and they are
+   not here yet. X ↓ X is a last structure with an entry out of ⊤ ↓ W, the total object of
    a ; G for a : W → B. That is X.N with P := ⋆ and N := ⊤, and the only case of X.N over ⋆ here ([last_signature]).
 
    Terms of ⋆: t ; G for G a family over Γ or El ([family_at]); over a core also the total object of a family over a family (sums)
@@ -34,7 +35,10 @@
    terms of ⋆ over a core; X.N over ⋆ for N other than ⊤; (lift) into ⋆; frames of (nat) and (unit); other types ≡ between terms of ⋆ as C.
    That a morphism has no component at α, o, ℓ, c, and none at an inverse, relies on Fib(X) being a property of (E, p). This
    is argued in the notes and not proved in Rocq (Core/FibData.v).
-   The rows are assumptions. Nothing in this file says that they are sound. *)
+   The rows are assumptions. That they are sound is a paper argument (notes/structures-over-the-sort-canonicity.md) and not
+   proved here. What is checked: that the rows are well typed, on the examples of the files OverSort*.v; for every accepted signature, that
+   the carriers and generators have their types (OverSortGenerators.v). Not checked: the types of (lift) at the entries of o_r,
+   and (lift), (unit) and (nat) at sums and function objects, which are too large to be written out. *)
 From Stdlib Require Import Arith.PeanoNat Bool.Bool Lists.List.
 From CaTTExp Require Core.Kernel.
 From CaTTExp Require Import Core.Syntax Core.Typing Core.Subst Core.Contract Core.Cells Core.Brep Core.StructureNames Core.Structures Core.Telescope Core.FibData Core.Desc Core.StructuresExamples Core.Equations Core.CoreCan.

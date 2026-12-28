@@ -1,6 +1,6 @@
 # Soundness in open contexts and canonicity for first structures over ⋆
 
-*2026-12-27, ledger S139. Thread "Design a universe of ω-categories". Argument level, **unread**. The rules are those of `structures-over-the-sort.md` §1. "Check canonicity of the closure rule" is asked to read it. The strength reading (`reviews/structures-over-the-sort-strength-reading-2026-12-27.md`) is called **SR**.*
+*2026-12-27, ledger S139. Thread "Design a universe of ω-categories". Argument level, **read** by "Check canonicity of the closure rule" (`reviews/structures-over-the-sort-canonicity-check-2026-12-27.md`): it holds relative to S107, with S-1 to S-4 written in. The rules are those of `structures-over-the-sort.md` §1. The strength reading (`reviews/structures-over-the-sort-strength-reading-2026-12-27.md`) is called **SR**.*
 
 ## 0. Outcome
 
@@ -8,9 +8,9 @@
 |---|---|
 | Soundness when the objects over Γ vary along J (§3) | argued. It is the proof for C, with another object in the place of V |
 | Canonicity, closed instances (§4) | argued, relative to the inputs of S107 |
-| Canonicity, open instances (§5) | argued **if the base of a carrier may be a short list** (k : B; W : ⋆; v : W → D_k), and not only ⋆ |
+| Canonicity, open instances (§5) | argued. They use a base that is a short list (k : B; W : ⋆; v : W → D_k), and this is derived from the base ⋆ |
 
-The last line is a finding about the rules. The strength reading needs a part of the same list for another reason: a carrier over an object and over ⋆ at once (SR, E-2). So one change covers both.
+The strength reading needs a part of the same list for another reason: a carrier over an object and over ⋆ at once (SR, E-2). The same derivation covers it.
 
 One construction does all the work, the object M of §2. In C it is V. In diagrams it is the universe of Hofmann and Streicher. In the gluing it is the U_c of `universe-as-last-family-canonicity.md` §3.
 
@@ -62,7 +62,7 @@ V_J(j)  :=  Fun(j/J, V),      with the family whose fibre at a functor is its va
 ```
 > **Lemma 4.** Natural maps B → V_J are the families with small fibres over the diagram B.
 
-*Proof.* Families over all B_j with compatible maps are the same as lax cones of families, and those are the maps B_j → Fun(j/J, V), natural in j. For J = (0 → 1), V_J is Fun(I, V) → V, the M of §2 for G = 1. The other shapes follow by adding vertices one at a time, since J has no loops. At each step the new vertex is glued along a finite limit of the earlier ones. ∎
+*Proof.* A family over the diagram B is a family over each B_j with maps along the arrows of J. That is one family over the total ∫B → J. And ∫B is the coend of B_j × (j/J). So the maps ∫B → V are the natural maps B_j → Fun(j/J, V). ∎ For J = (0 → 1), V_J is Fun(I, V) → V, the M of §2 for G = 1.
 
 For sets this is the lifting of a universe to presheaves (Hofmann and Streicher).
 
@@ -77,7 +77,9 @@ So (form), (lift) and (unit) hold in Fun(J, C), with no condition on the objects
 - *End faces.* V_J restricted to U is V_U, since j/J lies in U for j in U. It remains that restriction has a right adjoint on structures. For the vertex r outside U, a structure Y over U is extended by the triples of §2, with G the limit over the arrows r → u: a point k of the limit, a small L, and maps L → F_{k(u)}. By Lemma 1 this is the right adjoint on carriers over V_J. An entry d has at r the value (d at the u, w_r), as in Proposition 2. So it is a structure, and restriction is a left adjoint on structures. It preserves first ones.
 - *Constant diagrams.* The parameters are constant. The right adjoint of p\* takes the limit of Y and the part where the diagram of fibres consists of equivalences. That part is full, since Fun(J, V) has V as a full part, J having a contractible nerve. It is closed under the entries: at arguments with constant fibres and constant parameters a *fixed* value is constant. So p\* is a left adjoint on structures too.
 
-*Here "fixed" is used, and only here and in step 3 of §1.* For w := X the last step fails.
+The same proof gives p\* for every projection J × K → J: take the limit along K, and the part where the fibres do not vary along K.
+
+*Where "fixed" is used:* at the end faces, for constant diagrams, and in step 3 of §4. For w := X the last step fails.
 
 *(nat) at ⋆,* for a fixed w along a morphism h: both structures give a family over the arrow h whose fibres do not change. So w does not change, by induction on E (`reviews/structures-over-the-sort-check-2026-12-27.md` §1).
 
@@ -101,7 +103,7 @@ This is the ordinary row for a first structure, relative to X_s, with base M. Th
 
 **No condition is hidden.** X_c is generated inside M, whose points are *all* triples. So nothing is defined by induction on codes, and no code is looked up. Each instance of (lift) is glued at its own place in the derivation.
 
-**Descent,** (lift) at the test ⋆ itself: a glued family is given by its parts, as in `canonicity-descent-and-image.md` §1.1. That row exists.
+**Descent,** (lift) at the test ⋆ itself: a glued family is given by its parts, as in `canonicity-descent-and-image.md` §1.1. That row treats the two cases of (effective). For any signature that the test ⋆ allows, the semantic data are a structure on Fun(I, V) over the one on V given by G F_s. By the universal property of P_c this is one map P_c → Fun(I, V), so a family with a map to G F_s.
 
 **Conclusion.** With the inputs of S107, a closed term of a free shape or of ℕ has a canonical value, also if it uses first structures over ⋆ through closed instances.
 
@@ -117,33 +119,19 @@ If an instance stands under a binder, the objects over Γ may be carriers of ano
 ```
 (k : B;   W : ⋆;   v : W → D_k)            B := the limit of the X_u,   D the families El_u, already formed
 ```
-> **Finding.** With base ⋆ alone, the first structures over ⋆ are not closed under diagrams in the syntax. With bases of this form they are.
+Bases of this form are derived from the base ⋆ (`reviews/structures-over-the-sort-canonicity-check-2026-12-27.md` §5; `structures-over-the-sort.md` §1). So the first structure of Δ exists in the J-diagrams of the syntax, and the grammar needs no list.
 
 *Why they are closed.* For a signature whose base is already such a list, the vertex r has W_r → D_r and W_r → W_u, and D_r → D_u is a map of families over Γ. So W_r is again given with maps to families that are formed earlier, and the commuting squares are part of the list. The list stays finite, since J is.
 
-*Can the smaller rule do it?* Take Δ := Img(F), and let F vary along r → u by a map F_r → F_u that is not invertible. The arrows a → b at r have to be pairs of maps F_r(a) → F_r(b) and F_u(a) → F_u(b) with a square. With base ⋆, the carrier generated by F_r alone has only the first of the two, and no map to X_u, since a map of values F_r(a) → F_r(b) need not come from one on F_u. So the plain first structure at r is the wrong object. I see no detour, and I have not proved that there is none.
+*The base ⋆ used directly gives the wrong object.* Take Δ := Img(F), and let F vary along r → u by a map F_r → F_u that is not invertible. The arrows a → b at r have to be pairs of maps F_r(a) → F_r(b) and F_u(a) → F_u(b) with a square. The plain first structure on F_r has only the first of the two. The derived one first collects the objects F_r(k) in a full part T of ⋆, and then takes the full image over the triples. It has the pairs.
 
-### The base as a list
+*Constant data.* The apex over constant parameters is the constant one, by lifts in both directions and (unit). Theorem R's clause for projections needs this on the syntactic side.
 
-So the schema should read:
-
-> **Base.** A carrier X lies over a finite list (k : B; W : ⋆; v : W → D_k), with B an object and D families over B. Each part may be missing.
-
-- (k : B) alone is the base of the sheet.
-- (W : ⋆) alone is the base of `structures-over-the-sort.md` §1.
-- (k : B; W : ⋆) is SR's E-2.
-
-*Meaning.* A structure is an object A with p : A → B, a family F over A, and a map of families F → p ; D. A morphism preserves all three by cells of type ≡. An entry over the list gives a value for each part.
-
-*Is it in the style?* The list is the middle ⋆ of an extension read as a base: an arrow of ⋆ whose target is fixed. No new judgment occurs, since "a family with a map to D" is a cell F → p ; D, which the schema has. *What it can say that ⋆ cannot:* the first full part of the *slice* of ω-categories over a fixed D, so a universe of objects with a map to D.
-
-*Soundness.* The object M of §2 with D over B in place of G El_s is an object of C, and Lemma 1 is its universal property. So (a) to (c) hold with M for V.
-
-*What it costs.* Three sentences in (form) (`structures-over-the-sort.md` §1). It is decidable with unique types, and the reason for it is the reason for bases on the sheet (`reviews/structures-over-the-sort-two-bases-check-2026-12-27.md` §4). Without it, canonicity holds as in §4, for closed instances.
+*One condition.* The recursion of `naturality-from-bodies.md` translates its own output and counts nested signatures. The derivation of the list adds the structure T, so it raises the depth. So a first structure over a list has to be a *named* derived former there. It is not unfolded, and it has its own clause, which exists since lists are closed under diagrams.
 
 ## 6. Inputs and open points
 
 | | Owner |
 |---|---|
 | K1, the row of ordinary first structures relative to X_s, residuals as sources | S107 |
-| A reading of §§2–5, first Lemma 4, the right adjoints in §3, and step 4 of §4 | "Check canonicity of the closure rule" |
+| A reading of the derivation of lists | "Check kernel derivations and decidability" |

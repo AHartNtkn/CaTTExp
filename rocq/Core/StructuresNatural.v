@@ -900,6 +900,20 @@ Lemma list_lgen t ts : list_args same mm t = Some ts -> t = lgen mm (length ts) 
 Proof. intros h. destruct (list_args_form _ _ h) as (s & -> & _ & ->). unfold lgen. now rewrite length_sub_list, sb_sub_list. Qed.
 Lemma linst_len ps (sa sb_ : list (Tm K)) hm Z : length (linst ps sa sb_ hm Z) = S (3 * length ps).
 Proof. unfold linst. rewrite !length_app, !length_map, length_seq. cbn [length]. lia. Qed.
+Lemma alvl_bottom ps k : fst (alvl cell mm ps k) <> star /\ bottom_of (fst (alvl cell mm ps k)) = bottom_of (fst (llvl cell mm ps 0)).
+Proof.
+  induction k as [|j [IH1 IH2]]; [split; [discriminate|reflexivity]|]. cbn [alvl]. destruct (alvl cell mm ps j) as [R W]. cbn [fst] in *.
+  split; [discriminate|]. rewrite <- IH2. destruct R; [now contradiction IH1|reflexivity..].
+Qed.
+Lemma plvl_bottom ps p k : bottom_of (fst (plvl cell mm ps p k)) = bottom_of (fst (llvl cell mm ps k)).
+Proof.
+  assert (lb : bottom_of (fst (llvl cell mm ps k)) = bottom_of (fst (llvl cell mm ps 0))) by (unfold llvl; exact (proj2 (elvl_bottom _ _ (arr star (lgen mm (length ps) (lsrc ps)) (var (3 * length ps))) _ _ ltac:(discriminate)))).
+  rewrite lb. unfold plvl. destruct (Nat.leb k p).
+  - apply alvl_bottom.
+  - destruct (alvl_bottom ps p) as [a1 a2]. rewrite (proj2 (elvl_bottom _ _ _ _ _ a1)). exact a2.
+Qed.
+Lemma ltypeP_ltype_bottom ps p sa sb_ hm Z uvs : bottom_of (ltypeP cell mm ps p sa sb_ hm Z uvs) = bottom_of (ltype cell mm ps sa sb_ hm Z uvs).
+Proof. unfold ltypeP, ltype. now rewrite !bottom_subst, plvl_bottom. Qed.
 Lemma ltype_bottom Sr ts ps src tgt hm Z uvs : list_args same mm Sr = Some ts -> length ps = length ts ->
   bottom_of (ltype cell mm ps (map (fun t => subst_tm t src) ts) (map (fun t => subst_tm t tgt) ts) hm Z uvs) = Some (subst_tm Sr src, Z).
 Proof.
@@ -932,7 +946,7 @@ Proof.
   { intros Sa Sb hS Tb rest. induction rest as [|[[d a] b] rest IH]; intros done R W nr; [reflexivity|]. cbn [wtower].
     rewrite IH by (destruct d; discriminate). destruct d, R; cbn [rel bottom_of]; try reflexivity; now contradiction nr. }
   destruct (classify st same mm q E Sr), (list_parts st same mm q E Sr) as [ps|] eqn:lp, (list_args same mm Sr) as [ts|] eqn:la; cbv zeta;
-    try (apply (ltype_bottom _ _ _ _ _ _ _ _ la); unfold list_parts in lp; rewrite la in lp; exact (all_parts_len _ _ _ _ lp)).
+    try (destruct (all_eqv ds); [|rewrite ltypeP_ltype_bottom]; apply (ltype_bottom _ _ _ _ _ _ _ _ la); unfold list_parts in lp; rewrite la in lp; exact (all_parts_len _ _ _ _ lp)).
   all: rewrite wb by discriminate; reflexivity.
 Qed.
 Lemma ctype_covariant q E A : len E = len E -> q <= len E -> ty_in (len E) A = true -> covariant_entry st same mm q E A = true -> A <> star ->
@@ -1533,15 +1547,94 @@ Lemma map_lcoh j t : mt (lcoh cell mm ps j t) = lcoh cell mm ps j (mt t).
 Proof.
   unfold lcoh. rewrite (proj2 (wAk_fixed j)), map_sb, wargs_fixed; [reflexivity|]. rewrite sb_len, wargs_len, wpat_len. reflexivity.
 Qed.
-Lemma fixed_alvl k : mT (fst (alvl cell mm ps k)) = fst (alvl cell mm ps k) /\ (forall t, mt (snd (alvl cell mm ps k) t) = snd (alvl cell mm ps k) (mt t)).
+End Heights.
+Lemma fixed_alvl (extra_mm : forall p, extra (mm p) = true) (accept_w : wcar ps <> [] -> forall j, accept (fst (wpat cell mm ps 0 j)) (snd (wpat cell mm ps 0 j)) = true) k :
+  mT (fst (alvl cell mm ps k)) = fst (alvl cell mm ps k) /\ (forall t, mt (snd (alvl cell mm ps k) t) = snd (alvl cell mm ps k) (mt t)).
 Proof.
   induction k as [|j [mR mW]].
   - cbn [alvl]. destruct (fixed_llvl 0) as (_ & mR & mW & _). split; [exact mR|exact mW].
   - cbn [alvl]. destruct (alvl cell mm ps j) as [R W]. cbn [fst snd] in *. split.
     + rewrite m_arr, mR, !mW. reflexivity.
-    + apply map_lcoh.
+    + match goal with |- context [match ?w with [] => _ | _ :: _ => _ end] => destruct w as [|c0 cs0] eqn:wc end; [reflexivity|]. intros t. exact (map_lcoh extra_mm (accept_w ltac:(discriminate)) j t).
 Qed.
-End Heights.
+Lemma W0_in' n0 t : S (3 * n) <= n0 -> tm_in n0 t = true -> tm_in n0 (snd (llvl cell mm ps 0) t) = true.
+Proof.
+  intros le it. cbn [llvl elvl snd]. apply lpre_in; [rewrite lsrc_len, gparts_len; reflexivity|rewrite gparts_len; now rewrite length_map, length_seq| | | | |exact it].
+  + apply forallb_forall. intros x hx. apply (proj1 (proj2 (in_more (2 * n) n0 ltac:(lia)))). exact (proj1 (forallb_forall _ _) lsrc_in x hx).
+  + apply vars_in. lia.
+  + apply Nat.ltb_lt. lia.
+  + intros i pi. pose proof (gparts_carries _ pi). apply Nat.ltb_lt. lia.
+Qed.
+Lemma lcoh_in j t n0 : S (3 * n) + 2 * S j <= n0 -> tm_in n0 t = true -> tm_in n0 (lcoh cell mm ps j t) = true.
+Proof.
+  intros le it. unfold lcoh. cbn [wpat fst snd]. rewrite coh_form by (apply togo_w, wcol_no_eqv || apply pure_w). cbn [tm_in]. rewrite sb_in.
+  unfold wargs. rewrite !forallb_app. cbn [forallb]. rewrite it, !vars_in by lia. cbn [tm_in andb].
+  assert (cl : forall i, i < length (wcar ps) -> nth i (wcar ps) 0 < n).
+  { intros i li. assert (hi : In (nth i (wcar ps) 0) (wcar ps)) by (apply nth_In; exact li). revert hi. generalize (nth i (wcar ps) 0). intros x hx. unfold wcar in hx. apply filter_In in hx as [hx _]. apply in_seq in hx. lia. }
+  assert (e : forall c0 : nat, c0 + n <= n0 -> forallb (tm_in n0) (map (fun i => @var K (c0 + nth i (wcar ps) 0)) (seq 0 (length (wcar ps)))) = true).
+  { intros c0 hc. apply forallb_forall. intros x hx. apply in_map_iff in hx as (i & <- & hi). apply in_seq in hi. apply Nat.ltb_lt. pose proof (cl i ltac:(lia)). lia. }
+  rewrite !e by lia. replace (Nat.ltb (3 * n) n0) with true by (symmetry; apply Nat.ltb_lt; lia). reflexivity.
+Qed.
+Lemma alvl_in k : CellsTyped.all_arrows (fst (alvl cell mm ps k)) = true /\ ty_in (S (3 * n) + 2 * k) (fst (alvl cell mm ps k)) = true /\
+  (forall n0 t, S (3 * n) + 2 * k <= n0 -> tm_in n0 t = true -> tm_in n0 (snd (alvl cell mm ps k) t) = true).
+Proof.
+  induction k as [|j (aR & iR & iW)].
+  - cbn [alvl]. split; [reflexivity|split; [exact (proj2 (proj2 (proj2 (fixed_llvl 0))))|intros n0 t le; apply W0_in'; lia]].
+  - cbn [alvl]. destruct (alvl cell mm ps j) as [R W]. cbn [fst snd] in *. split; [exact aR|split].
+    + cbn [ty_in]. rewrite (ty_more (S (3 * n) + 2 * j) (S (3 * n) + 2 * S j) R ltac:(lia) iR), !iW by (lia || (apply Nat.ltb_lt; lia)). reflexivity.
+    + intros n0 t le it. destruct (wcar ps); [exact it|]. apply lcoh_in; [lia|exact it].
+Qed.
+Lemma aty_facts j : mT (aty (K := K) mm n j) = aty mm n j /\ CellsTyped.all_arrows (aty (K := K) mm n j) = true /\ ty_in (S (3 * n) + 2 * j) (aty (K := K) mm n j) = true.
+Proof.
+  induction j as [|j (mA & aA & iA)]; cbn [aty].
+  - split; [rewrite m_arr, m_star, map_lgen, map_map by (exact two || now rewrite length_map, length_seq); reflexivity|split; [reflexivity|]].
+    cbn [ty_in]. rewrite tm_in_lgen, vars_in by lia. cbn [andb tm_in]. apply Nat.ltb_lt. lia.
+  - split; [rewrite m_arr, mA; reflexivity|split; [exact aA|]]. cbn [ty_in]. rewrite (ty_more (S (3 * n) + 2 * j) (S (3 * n) + 2 * S j) _ ltac:(lia) iA).
+    cbn [andb tm_in]. apply andb_true_iff. split; apply Nat.ltb_lt; lia.
+Qed.
+Lemma apre_len p : length (apre (K := K) mm n p) = S (3 * n) + 2 * p.
+Proof. unfold apre. rewrite length_app, lslots_len, flat_len2 by reflexivity. rewrite length_seq. lia. Qed.
+Lemma cx_app_in (l : list (Ty K)) A : ctx_in (cx (l ++ [A])) = ctx_in (cx l) && ty_in (length l) A.
+Proof. unfold cx. rewrite fold_left_app. cbn [fold_left ctx_in]. fold (cx l). now rewrite cx_len. Qed.
+Lemma apre_in p : ctx_in (cx (apre (K := K) mm n p)) = true.
+Proof.
+  induction p as [|p IH]; [unfold apre; cbn [seq flat_map]; rewrite ?app_nil_r; apply lslots_in|].
+  unfold apre in *. rewrite seq_S, flat_map_app. cbn [flat_map app]. rewrite ?app_nil_r. rewrite Nat.add_0_l.
+  replace (lslots n ++ flat_map (fun j => [aty mm n j; aty mm n j]) (seq 0 p) ++ [aty mm n p; aty mm n p])
+    with (((lslots n ++ flat_map (fun j => [aty mm n j; aty mm n j]) (seq 0 p)) ++ [aty mm n p]) ++ [aty mm n p]) by (now rewrite <- !app_assoc).
+  change (lslots n ++ flat_map (fun j => [aty mm n j; aty mm n j]) (seq 0 p)) with (apre (K := K) mm n p) in IH |- *.
+  rewrite !cx_app_in, IH, length_app, apre_len. destruct (aty_facts p) as (_ & _ & iA). cbn [length].
+  rewrite iA, (ty_more (S (3 * n) + 2 * p) (S (3 * n) + 2 * p + 1) _ ltac:(lia) iA). reflexivity.
+Qed.
+Lemma apre_fixed p : Forall (fun A => mT A = A) (apre (K := K) mm n p).
+Proof.
+  unfold apre. apply Forall_app. split; [apply lslots_fixed|]. apply Forall_forall. intros A hA. apply in_flat_map in hA as (j & _ & [<-|[<-|[]]]); apply aty_facts.
+Qed.
+Section Plvl.
+Hypothesis extra_mm : forall p, extra (mm p) = true.
+Hypothesis accept_w : wcar ps <> [] -> forall j, accept (fst (wpat cell mm ps 0 j)) (snd (wpat cell mm ps 0 j)) = true.
+Lemma fixed_plvl p k : mT (fst (plvl cell mm ps p k)) = fst (plvl cell mm ps p k) /\ (forall t, mt (snd (plvl cell mm ps p k) t) = snd (plvl cell mm ps p k) (mt t)).
+Proof.
+  unfold plvl. destruct (Nat.leb k p); [exact (fixed_alvl extra_mm accept_w k)|].
+  destruct (fixed_alvl extra_mm accept_w p) as [mR mW]. destruct (alvl_in p) as (aR & iR & iW). destruct (aty_facts p) as (mA & aA & iA).
+  destruct (fixed_elvl (apre mm n p) (aty mm n p) (fst (alvl cell mm ps p)) (snd (alvl cell mm ps p)) (apre_in p) (apre_fixed p)
+    ltac:(rewrite apre_len; exact iA) mA (ContractDualSide.proper_arrows _ aA) (ContractDualSide.proper_arrows _ aR) mR mW
+    ltac:(rewrite apre_len; exact iR) ltac:(rewrite apre_len; exact iW) (k - p)) as (_ & mR' & mW' & _).
+  split; [exact mR'|exact mW'].
+Qed.
+Lemma map_lwhiskP p sa sb_ hm hm' Z uvs c : (forall i, carries (nth i ps p_const) = true -> mt (hm i) = hm' i) ->
+  mt (lwhiskP cell mm ps p sa sb_ hm Z uvs c) = lwhiskP cell mm ps p (map mt sa) (map mt sb_) hm' (mt Z) (map map_pair uvs) (mt c).
+Proof.
+  intros hmap. unfold lwhiskP. rewrite map_subst_tm, (proj2 (fixed_plvl p (length uvs))), m_var, map_sb, length_map.
+  f_equal. f_equal. rewrite !map_app, (map_linst _ _ _ hm'), map_flat_pairs by exact hmap. reflexivity.
+Qed.
+Lemma map_ltypeP p sa sb_ hm hm' Z uvs : (forall i, carries (nth i ps p_const) = true -> mt (hm i) = hm' i) ->
+  mT (ltypeP cell mm ps p sa sb_ hm Z uvs) = ltypeP cell mm ps p (map mt sa) (map mt sb_) hm' (mt Z) (map map_pair uvs).
+Proof.
+  intros hmap. unfold ltypeP. rewrite map_subst, (proj1 (fixed_plvl p (length uvs))), map_sb, length_map.
+  f_equal. rewrite map_app, (map_linst _ _ _ hm'), map_flat_pairs by exact hmap. reflexivity.
+Qed.
+End Plvl.
 End Lbase.
 (* S(h) ; c and its type commute with the map *)
 Section Whisk.
@@ -1618,7 +1711,7 @@ Proof.
       apply cshape_upright in up. destruct (shat st same mm q E src tgt hm hc Sr); cbn [option_map]; [|reflexivity].
       rewrite map_whiskN by (exact up || (unfold ends_of, dirs_of, at_tgt; now rewrite !length_map)). rewrite map_levels_dirs, !map_subst_tm.
       f_equal. exact ends.
-    + destruct cS as [cS|[cS _]]; [easy|]. destruct (list_parts st same mm q E Sr) as [ps|] eqn:lp; [clear cS|easy].
+    + destruct cS as [cS|[cS ae]]; [easy|]. rewrite ae, map_all_eqv, ae. destruct (list_parts st same mm q E Sr) as [ps|] eqn:lp; [clear cS|easy].
       rewrite (map_classify_none _ _ _ _ lp c1), (map_list_parts _ _ _ _ lp).
       assert (lps := lp). unfold list_parts in lps. destruct (list_args same mm Sr) as [ts|] eqn:la; [|discriminate].
       rewrite (proj1 (map_list_args _ _ la)).
@@ -1638,7 +1731,7 @@ Proof.
       * rewrite m_arr, m_star, !map_subst_tm, (map_shat Sr cS'). f_equal. unfold map_levels, at_tgt. rewrite !map_map. apply map_ext. intros [[d a] b]. now rewrite !map_subst_tm.
       * cbn [app]. unfold at_tgt, dirs_of in *. rewrite map_map. rewrite <- up. f_equal. apply map_ext. now intros [[? ?] ?].
       * intros. apply map_pre.
-    + destruct cS as [cS|[cS _]]; [easy|]. destruct (list_parts st same mm q E Sr) as [ps|] eqn:lp; [clear cS|easy].
+    + destruct cS as [cS|[cS ae]]; [easy|]. rewrite ae, map_all_eqv, ae. destruct (list_parts st same mm q E Sr) as [ps|] eqn:lp; [clear cS|easy].
       rewrite (map_classify_none _ _ _ _ lp c1), (map_list_parts _ _ _ _ lp).
       assert (lps := lp). unfold list_parts in lps. destruct (list_args same mm Sr) as [ts|] eqn:la; [|discriminate].
       rewrite (proj1 (map_list_args _ _ la)). cbv zeta.

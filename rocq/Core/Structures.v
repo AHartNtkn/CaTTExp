@@ -1383,7 +1383,22 @@ Fixpoint alvl (ps : list part) (k : nat) : Ty K * (Tm K -> Tm K) := match k with
   | 0 => llvl ps 0
   | S j => let '(R, W) := alvl ps j in
       let u := var (S (3 * length ps) + 2 * j) in let v := var (S (S (3 * length ps) + 2 * j)) in
-      (arr R (W u) (W v), lcoh ps j) end.
+      (arr R (W u) (W v), match wcar ps with [] => fun t => t | _ => lcoh ps j end) end.
+(* A tower at a list source whose first p levels are of type → and the rest of type ≡: the
+   levels of ≡ above are those of [elvl], over the slots and the pairs of the levels of → *)
+Fixpoint lead (ds : list bool) : nat := match ds with true :: ds => S (lead ds) | _ => 0 end.
+Fixpoint aty (n j : nat) : Ty K := match j with
+  | 0 => arr star (lgen n (map var (seq 0 n))) (var (3 * n))
+  | S j => arr (aty n j) (var (S (3 * n) + 2 * j)) (var (S (S (3 * n)) + 2 * j)) end.
+Definition apre (n p : nat) : list (Ty K) := lslots n ++ flat_map (fun j => [aty n j; aty n j]) (seq 0 p).
+Definition plvl (ps : list part) (p k : nat) : Ty K * (Tm K -> Tm K) :=
+  if Nat.leb k p then alvl ps k
+  else elvl (apre (length ps) p) (aty (length ps) p) (fst (alvl ps p)) (snd (alvl ps p)) (k - p).
+Definition lwhiskP (ps : list part) (p : nat) (sa sb_ : list (Tm K)) (hs : nat -> Tm K) (Z : Tm K) (uvs : list (Tm K * Tm K)) (c : Tm K) : Tm K :=
+  subst_tm (snd (plvl ps p (length uvs)) (var (S (3 * length ps) + 2 * length uvs)))
+    (sb (linst ps sa sb_ hs Z ++ flat_map (fun '(u, v) => [u; v]) uvs ++ [c])).
+Definition ltypeP (ps : list part) (p : nat) (sa sb_ : list (Tm K)) (hs : nat -> Tm K) (Z : Tm K) (uvs : list (Tm K * Tm K)) : Ty K :=
+  subst_ty (fst (plvl ps p (length uvs))) (sb (linst ps sa sb_ hs Z ++ flat_map (fun '(u, v) => [u; v]) uvs)).
 
 (* The levels of a tower with their ends moved along τ *)
 Definition at_tgt (tgt : Sub K) (ds : list (bool * Tm K * Tm K)) : list (bool * Tm K * Tm K) :=
@@ -1462,7 +1477,9 @@ Definition whisk q E (src tgt : Sub K) (hm hc : nat -> Tm K) (A : Ty K) (c : Tm 
   | Some (c_cells ds Sr Tg) =>
       match classify q E Sr, list_parts q E Sr, list_args Sr with
       | None, Some ps, Some ts =>
+          if all_eqv ds then
           lwhisk ps (map (fun t => subst_tm t src) ts) (map (fun t => subst_tm t tgt) ts) (lmaps q E src tgt hm hc ts) (subst_tm Tg tgt) (ends_of (at_tgt tgt ds)) c
+          else lwhiskP ps (lead (dirs_of ds)) (map (fun t => subst_tm t src) ts) (map (fun t => subst_tm t tgt) ts) (lmaps q E src tgt hm hc ts) (subst_tm Tg tgt) (ends_of (at_tgt tgt ds)) c
       | _, _, _ =>
       match shat q E src tgt hm hc Sr with
       | Some h => whiskN (dirs_of ds) (subst_tm Sr src) (subst_tm Sr tgt) h (subst_tm Tg tgt) (ends_of (at_tgt tgt ds)) c
@@ -1487,7 +1504,9 @@ Definition ctype q E (src tgt : Sub K) (hm hc : nat -> Tm K) (A : Ty K) : Ty K :
   | Some (c_cells ds Sr Tg) =>
       match classify q E Sr, list_parts q E Sr, list_args Sr with
       | None, Some ps, Some ts =>
+          if all_eqv ds then
           ltype ps (map (fun t => subst_tm t src) ts) (map (fun t => subst_tm t tgt) ts) (lmaps q E src tgt hm hc ts) (subst_tm Tg tgt) (ends_of (at_tgt tgt ds))
+          else ltypeP ps (lead (dirs_of ds)) (map (fun t => subst_tm t src) ts) (map (fun t => subst_tm t tgt) ts) (lmaps q E src tgt hm hc ts) (subst_tm Tg tgt) (ends_of (at_tgt tgt ds))
       | _, _, _ =>
       let '(Sa, Sb, hS, Tb) := ends Sr Tg in wtower Sa Sb hS Tb [] (at_tgt tgt ds) (arr star Sa Tb) (pre Sa Sb hS Tb) end
   | _ => star

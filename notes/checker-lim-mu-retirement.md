@@ -160,6 +160,8 @@ Until these land, `Lim{ … }` with arrows stays the old former by default.
 4. *The ends.* κ_ε ◃ π_g through Ak (acsig.rs), as Lk at the legs, which identifies the moved ≡'s with β_c(g), β_{c′}(g) and the legs' betaC (already built).
 5. *Assembly.* One generic head over the ≡'s collected in 1–4 and m_g gives path_B ≡ path_A, as acl_fb does at a leg.
 
+A shorter route to the same cell, tried first: path_B and path_A are what evaluating at the generator i does to the two sides of step 1's β at g for the cone M̂ := σ ; π⃗ over the apex (W⃗, I) (a list apex, so it needs (e)). Evaluation at i turns Λ_{M̂} into Φ (up to κ₀, κ₁ and η), β_{M̂}(x), β_{M̂}(y) into betaC at x and y (as built), M̂_g into m_g (step 3 above), and a composite or whisker into the interchange-laden composites of `betacl.rs` (ich, anat, brk, va), by generic heads that distribute evaluation at i over composites. So betaC(g) is the evaluation at i of β_{M̂}(g), moved by those heads.
+
 Progress on point 2 (local, not merged yet): `acsig.rs` builds σ_f : [c_y, c′_y, m_y] → θ ∘ [c_x, c′_x, m_x] from the old arrow component (the same derivation shape as `grpd2.rs`: P, Q, p′, q′, r′ := mv2(Ks, Kt; m_f), R by (arrow) at j = 1, M := [P, Q, R], σ_f := M[–, i], and its ends identified by (arrow)'s (unit) at j = 0 through the heads acs_ki, acs_mvcong, acs_mvcancel, acs_thz, acs_thi), and â_f : â_y → â_x ; θ as Cut(σ_f) moved along T's (unit) (`ac_tuniq`, `acs_tas`). All heads pass the rule.
 
 ## Status (slice 5, step 4)

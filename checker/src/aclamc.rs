@@ -362,8 +362,13 @@ impl Checker {
 
     /// betaC at a leg j: Λ(m) ▹ π_j ; β_j(c⃗′) ≡ β_j(c⃗) ; m_j
     pub(crate) fn ac_betac_leg(&mut self, b: BrepId, w: TmId, c: &[TmId], c2: &[TmId], m: &[TmId], j: usize) -> R<TmId> {
-        if j == 0 || self.cone_legs_at(b, j).is_none() {
-            return Err("betaC at an arrow entry of a cone with arrows: not yet (slice 2, gap (a))".into());
+        if j == 0 {
+            return Err("betaC: not at the apex".into());
+        }
+        if self.cone_legs_at(b, j).is_none() {
+            let ty = self.ac_bca_type(b, w, c, c2, m, j)?;
+            let t = self.infer(ty.path_b)?;
+            return Err(format!("betaC at an arrow entry of a cone with arrows: not yet (slice 2, gap (a)); its type would be {} -> {} over {}", self.pp(ty.path_b).len(), self.pp(ty.path_a).len(), self.pp_ty(t).len()));
         }
         let lp = self.ac_lamc_parts(b, w, c, c2, m)?;
         let bi = self.interval()?;

@@ -45,7 +45,7 @@ There is one syntax, with de Bruijn indices, and one table of rules. A context, 
 | `Rules.v` | the judgments, the side conditions, the table, derivability, opaque definitions | §§1–10 |
 | `Notions.v` | defined notions that no rule mentions: instances, `grpd_k`, `trunc n`, pseudo cells, \|W\|, maps of fibrations | §§6–9 |
 
-`rule_tm Σ Γ t` in `Rules.v` gives the premises and the type of the term t. So a term has one rule and at most one type (`Facts/UniqueTypes.v`). `derivable` is the least relation closed under the table. Side conditions have their own premises. The (eqv) row still needs review against Def 4 because it asks for formation of its result type.
+`rule_tm Σ Γ t` in `Rules.v` gives the premises and the type of the term t. So a term has one rule and at most one type (`Facts/UniqueTypes.v`). `derivable` is the least relation closed under the table. Side conditions have their own premises. The (eqv) row checks the displayed directed input type. `Facts/InverseFormation.v` derives formation of the equality type from these premises. The comparison (eqv°) still needs the typing of the arrow associated to that equality.
 
 `Checker/` implements the tests’ side-condition checks and runs the table with bounded fuel. No file of `Kernel/` uses it. **Checker correctness and completeness remain open.**
 

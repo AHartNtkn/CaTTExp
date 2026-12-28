@@ -81,6 +81,9 @@ Definition contracts_to (Γ : list ty) (E : tel) : option contraction := match E
       Some (Contraction [j_ty Γ T; j_tm Γ t T] [res_part lf (wk 1 A) (wk 1 C) (wks 1 Ws) (wk 1 t) 1 (var 0); maps Ws (resid lf A C)]
         [res lf A C Ws t 1; res lf A C Ws t 0] (fun C => j_side (s_maps C))) end.
 
+Definition inverse_hom (g : nat) (A : ty) : hom :=
+  match faces (view A) with [] => set_gap g (view A) | _ => view A end.
+
 (* ** The rules for terms: the premises and the type *)
 Section Table.
 Context (Σ : list opaque).
@@ -96,16 +99,16 @@ Definition rule_tm (Γ : list ty) (t : tm) : option (list judgment * ty) := matc
   | conb E C p => match contracts_to Γ E with None => None | Some K =>
       Some (premises K ++ [j_ty (telescope K ++ Γ) C; condition K C; j_tm Γ p (C[^ point_ K])], eqT (C[^ point_ K]) (con E C p (point_ K)) p) end
   | inv b g A x y t s s' l r =>                  (* (eqv), between objects, multimaps and cells *)
-      let H := match faces (view A) with [] => set_gap g (view A) | _ => view A end in let e := inv false g A x y t s s' l r in
+      let H := inverse_hom g A in let e := inv false g A x y t s s' l r in
       match A with
-      | star => Some ([j_ty Γ (eqT star x y); j_side (s_gap Eq g star); j_tm Γ t (maps [x] y); j_tm Γ s (maps [y] x); j_tm Γ s' (maps [y] x);
+      | star => Some ([j_ty Γ (maps [x] y); j_side (s_gap Eq g star); j_tm Γ t (maps [x] y); j_tm Γ s (maps [y] x); j_tm Γ s' (maps [y] x);
                        j_tm Γ l (eqT (maps [y] y) (thenm y x y s t) (id_ob y)); j_tm Γ r (eqT (maps [x] x) (thenm x y x t s') (id_ob x))],
                       if b then eqT (maps [x] y) (cong_T star x y e) t else cell Eq g star x y)
       | _ => let c a b t := Cel (with_face H To a b) t in
-             Some ([j_ty Γ (cell Eq g A x y); j_tm Γ t (to_ H x y); j_tm Γ s (to_ H y x); j_tm Γ s' (to_ H y x);
+             Some ([j_ty Γ (cell To g A x y); j_tm Γ t (cell To g A x y); j_tm Γ s (cell To g A y x); j_tm Γ s' (cell To g A y x);
                     j_tm Γ l (eq_ (with_face H To y y) (term (seqc (c y x s) (c x y t))) (idt H y));
                     j_tm Γ r (eq_ (with_face H To x x) (term (seqc (c x y t) (c y x s'))) (idt H x))],
-                   if b then eq_ (with_face H To x y) (arrow_of H x y e) t else cell Eq g A x y) end
+                   if b then cell Eq g (cell To g A x y) (arrow_of H x y e) t else cell Eq g A x y) end
   | gen P i => if i <? sg_size P then                                                                   (* (form) *)
       Some (j_side (s_signature P) :: sg_ok Γ P, (nth (sg_size P - 1 - i) (sg_ctx (entries P)) star)[^ map (gen P) (rev (seq 0 i))]) else None
   | lft P s i => if i <? sg_mor P then                                                                  (* (lift) *)

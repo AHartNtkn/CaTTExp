@@ -15,7 +15,8 @@ Definition groups (_ : unit) : list (bool * (unit -> list test)) := [(true, fun 
   (true, fun _ => entries_over_star tt ++ value_maps tt); (true, fun _ => cones tt); (true, fun _ => universes tt); (true, fun _ => morphisms_over_star tt); (true, fun _ => notions tt);
   (true, fun _ => map (fun s => J (j_side s)) (accepted ++ equal_points) ++ map (fun C => J (j_natural [] nat_sg C)) natural_types ++ flat_map (wrap Cocart After) lies ++ theta_over ++ right_way ++ J (j_side (s_any (Sg First from_outside_ok))) :: cell_types_that true);
   (false, fun _ => map (fun s => J (j_side s)) refused ++ map (fun C => J (j_natural [] nat_sg C)) unnatural_types ++ map (fun es => signature_ok (Sg First es)) does_not_lie ++ theta_not_over ++ wrong_way ++ not_fibration ++ map (fun s => J (j_side s)) (parts_missing ++ other_gap ++ outside_refused ++ no_inverse) ++ wrong_inverse ++ not_moved ++ cell_types_that false);
-  (true, accepted_substitutions); (false, refused_substitutions); (true, contraction_domain_tests)].
+  (true, accepted_substitutions); (false, refused_substitutions); (true, contraction_domain_tests);
+  (false, wrong_inverse_gaps)].
 Definition slow_groups (_ : unit) : list (bool * (unit -> list test)) := [(true, fun _ => large tt); (true, fun _ => larger tt); (true, fun _ => arrow_morphisms tt);
   (true, fun _ => universe_morphisms tt)].
 Set Warnings "-extraction".

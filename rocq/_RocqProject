@@ -23,6 +23,7 @@ Checker/Check.v
 Facts/CoherenceDomain.v
 Facts/CounitUnique.v
 Facts/FiniteSubstitution.v
+Facts/InverseFormation.v
 Facts/SplitFirstSets.v
 Facts/Substitution.v
 Facts/SubstitutionJudgment.v

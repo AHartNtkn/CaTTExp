@@ -19,7 +19,7 @@ Paths are relative to `Kernel/` unless a directory is shown.
 | 9 | `Coherence.v` · `step`, `steps`, `ct` | Context contraction. |
 | 10 | `Coherence.v` · `coherent` and `Rules.v` · `rule_tm` | Coherence uses Def 8. |
 | 11 | `Rules.v` · `contracts_to` and `Places.v` · `natural` | Check the linked components of family cells at (mor), G.2.3. |
-| 12 | `Rules.v` · `rule_tm` (inv) and `Named.v` · `refl`, `arrow_of` | Review the formation premise for (eqv). |
+| 12 | `Rules.v` · `rule_tm` (inv) and `Named.v` · `refl`, `arrow_of` | The (eqv) rule uses the displayed directed input type. |
 | 13 | `Syntax.v` · `sg` and `Places.v` · `first_or_last` | Translations of limit targets and tensor sources open. |
 | 14 | `Syntax.v` · `value`, `family` and `Rules.v` · `families_ok` | Cones, sources and forms of values need the comparisons in G.2.4–7. |
 | 15 | `Morphisms.v` · `source_map`, `comp_at` and `Structures.v` · `sg_ctx`, `mor_ctx`, `one_mor` | Structures and morphisms. |
@@ -45,7 +45,7 @@ Run `make -j4 audit` from `rocq/`. An audited row gives a proof checked against 
 | 3 | Open · substitution preserves judgments |
 | 4 | Open · presupposition |
 | 5 | Audited · `Facts/UniqueTypes.v` · `unique_types` proves `Statements.Thm5` |
-| 6 | Open · rule typing at every signature |
+| 6 | Open · `Facts/InverseFormation.v` · `inverse_rule_formation` proves the (eqv) case. `inverse_comparison_formation_iff` reduces (eqv°) to typing the associated arrow. |
 | 7 | Open · independence of contraction choices |
 | 8 | Open · freeness |
 | 9 | Open · term values |

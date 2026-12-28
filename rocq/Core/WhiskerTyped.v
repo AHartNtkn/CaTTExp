@@ -75,31 +75,26 @@ Record plain_level j : Prop := {
   p_all : all_arrows (Rl j) = true;
   p_B : pure_ty (B j) = true /\ plain_ty (B j) = W.wd_ty j;
   p_Q : pure_ctx (extend (Q j) (B j)) = true /\ plain_ctx (extend (Q j) (B j)) = W.wd j;
-  p_R : pure_ty (Rl j) = true /\ W.over_wy (plain_ty (Rl j)) /\ CaTTExp.Syntax.dim _ (plain_ty (Rl j)) = S j /\ GraySupport.type_support (plain_ty (Rl j)) = W.below j;
-  p_W : forall i, pure_tm (Wl j (v i)) = true /\ GraySupport.top_support (plain_tm (Wl j (v i))) = [[2; i]] }.
+  p_R : pure_ty (Rl j) = true /\ plain_ty (Rl j) = W.wr j;
+  p_W : forall i, pure_tm (Wl j (v i)) = true /\ plain_tm (Wl j (v i)) = W.ww j i }.
 Lemma plain_ids n : plain_sub (@ids K n) = CaTTExp.Syntax.id_sub_n _ n. Proof. induction n as [|n IH]; [reflexivity|]. cbn. now rewrite IH. Qed.
 Lemma pure_ids n : pure_sub (@ids K n) = true. Proof. induction n as [|n IH]; [reflexivity|]. cbn. now rewrite IH. Qed.
 Lemma plain_levels j : j <= length dirs -> (forall i, i < j -> nth i dirs true = true) -> plain_level j.
 Proof.
   induction j as [|j IH]; intros l all.
   - split; repeat split; reflexivity.
-  - specialize (IH ltac:(lia) ltac:(intros; apply all; lia)). destruct IH as [a [b1 b2] [q1 q2] (r1 & r2 & r3 & r4) w]. pose proof (all j ltac:(lia)) as d.
+  - specialize (IH ltac:(lia) ltac:(intros; apply all; lia)). destruct IH as [a [b1 b2] [q1 q2] [r1 r2] w]. pose proof (all j ltac:(lia)) as d.
     destruct (w (4 + 2 * j)) as [wl1 wl2], (w (5 + 2 * j)) as [wh1 wh2].
     assert (B' : B (S j) = arr (B j) (low j) (high j)) by (cbn [wtys]; now rewrite d).
     assert (pB : pure_ty (B (S j)) = true /\ plain_ty (B (S j)) = W.wd_ty (S j)) by (rewrite B'; cbn [pure_ty pure_tm plain_ty plain_tm W.wd_ty]; rewrite b1, b2; now split).
     assert (pQ : pure_ctx (extend (Q (S j)) (B (S j))) = true /\ plain_ctx (extend (Q (S j)) (B (S j))) = W.wd (S j)).
     { rewrite Q_S. cbn [pure_ctx plain_ctx] in *. rewrite q1, b1, (proj1 pB), q2, b2, (proj2 pB). split; [reflexivity|]. cbn [W.wd W.wd_ty]. unfold StrictHomIndex.add_pair. rewrite W.wd_len. reflexivity. }
     assert (R' : Rl (S j) = arr (Rl j) (Wl j (low j)) (Wl j (high j))) by (rewrite R_S, d; reflexivity).
-    assert (ns : match plain_ty (Rl j) with CaTTExp.Syntax.star => False | _ => True end) by (unfold W.over_wy in r2; now destruct (plain_ty (Rl j))).
-    split; [rewrite R'; exact a|exact pB|exact pQ| |].
-    + rewrite R'. cbn [pure_ty plain_ty]. rewrite r1, wl1, wh1. split; [reflexivity|]. cbn [CaTTExp.Syntax.dim]. rewrite r3. split; [|split; [reflexivity|]].
-      * unfold W.over_wy in *. cbn [GraySupport.endpoints]. now destruct (plain_ty (Rl j)).
-      * cbn [GraySupport.type_support W.below]. rewrite <- r4, wl2, wh2. now destruct (plain_ty (Rl j)).
-    + intros i. rewrite W_arrow by (exact l || exact d). split.
-      * cbn [pure_tm pure_sub]. now rewrite pure_ids.
-      * cbn [plain_tm]. rewrite (proj2 pQ), R'. cbn [plain_ty plain_sub plain_tm].
-        rewrite W.whisker_top by (exact r4 || exact wl2 || (rewrite r2; discriminate)). rewrite plain_ids. cbn [GraySupport.sub_tops]. unfold GraySupport.image_support. cbn [flat_map GraySupport.image_tuple].
-        rewrite app_nth1 by (rewrite DesUnits.tops_length; lia). rewrite DesUnits.tops_ids by lia. rewrite app_nth2 by (rewrite DesUnits.tops_length; lia). rewrite DesUnits.tops_length. replace (4 + 2 * S j - (6 + 2 * j)) with 0 by lia. reflexivity.
+    assert (pR : pure_ty (Rl (S j)) = true /\ plain_ty (Rl (S j)) = W.wr (S j)) by (rewrite R'; cbn [pure_ty plain_ty]; rewrite r1, wl1, wh1, r2, wl2, wh2; now split).
+    split; [rewrite R'; exact a|exact pB|exact pQ|exact pR|].
+    intros i. rewrite W_arrow by (exact l || exact d). split.
+    + cbn [pure_tm pure_sub]. now rewrite pure_ids.
+    + cbn [plain_tm plain_sub]. rewrite (proj2 pQ), (proj2 pR), plain_ids. unfold W.ww. now replace (4 + 2 * S j) with (6 + 2 * j) by lia.
 Qed.
 
 (* 3. The levels are typed *)
@@ -149,13 +144,13 @@ Proof.
       assert (fs : forall i, i < 6 + 2 * j -> sub_lookup s i = v i).
       { intros i ii. unfold s. cbn [sub_lookup]. rewrite ids_len. destruct (Nat.eqb_spec i (6 + 2 * j)); [lia|apply ids_lookup]. }
       rewrite <- (fix_ty _ s _ fs iR) at 2. rewrite R_S. fold d. rewrite ed. cbn [rel]. destruct sides as (s1 & s2 & s3).
-      pose proof (plain_levels (S j) l ltac:(intros i ii; destruct (Nat.eq_dec i j) as [->|]; [exact ed|apply all; auto; lia])) as [_ _ [p1 p2] (p3 & _) _].
-      destruct (pl eq_refl) as [_ _ _ (_ & e1 & e2 & e3) tops]. rewrite R_S in p3. fold d in p3. rewrite ed in p3.
+      pose proof (plain_levels (S j) l ltac:(intros i ii; destruct (Nat.eq_dec i j) as [->|]; [exact ed|apply all; auto; lia])) as [_ _ [p1 p2] [p3 _] _].
+      destruct (pl eq_refl) as [_ _ _ [_ e1] tops]. rewrite R_S in p3. fold d in p3. rewrite ed in p3.
       constructor.
       * rewrite s1. unfold is_pasting. rewrite p2. apply PastingCheck.check_pasting_complete, W.wd_pasting.
       * exact p1.
       * exact p3.
-      * rewrite s2, s3. unfold gray_coherence, gray_operation. rewrite p2. apply W.whisker_side; auto; apply tops.
+      * rewrite s3. unfold gray_operation. rewrite p2, e1, (proj2 (tops _)), (proj2 (tops _)). apply W.whisker_side.
       * now constructor.
       * apply wk_ty; [exact q'|]. rewrite R_S in r'. fold d in r'. rewrite ed in r'. exact r'.
       * constructor; [exact (ids_ok _ _ _ q' g len')|]. rewrite <- len'. now rewrite (proj1 (subst_ids _)).

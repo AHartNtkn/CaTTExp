@@ -98,9 +98,9 @@ These hold for the core of this chapter with any operation symbols and any side 
 
 ## 1.6 Operation symbols and opaque definitions
 
-**Operation symbols of the kernel.** There are four: (img) and (fill) (chapter 6, §6.8), (prod) (chapter 8, §8.0), and (effective) (chapter 9, §9.2). Each says that a map which the other rules can write down is invertible, or that a family over a glued object exists. They are assumptions about 𝒦, and each chapter says what its assumption is for.
+**Operation symbols of the kernel.** There are three: (img) and (fill) (chapter 6, §6.8), and (prod) (chapter 8, §8.0). Each says that a map which the other rules can write down is invertible. They are assumptions about 𝒦, and each chapter says what its assumption is for.
 
-Limits, colimits, free objects and function objects are not operation symbols. They are terms of the one rule for signatures (chapter 9, §9.3). Lax functors are substitutions into a computed context (chapter 9, §9.8).
+Limits, colimits, free objects and function objects are not operation symbols. They are terms of the one rule for signatures (chapter 9, §9.3). So is a family over a glued object (chapter 9, §9.2). Lax functors are substitutions into a computed context (chapter 9, §9.8).
 
 **Users cannot add assumptions to this list.** What a development assumes is a variable of its context, so a theorem always shows its hypotheses.
 

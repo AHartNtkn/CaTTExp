@@ -8106,6 +8106,53 @@ impl Checker {
             let (sa, sb) = (ta.strip0().ok_or("strip")?, tb.strip0().ok_or("strip")?);
             ck.rt_rebr(&la[1..], &sa, &sb)
         };
+        if std::env::var("KOS_TU").is_ok() {
+            // the θ part unstripped: f1 … f6, evcl(s1 ; wab, q) against x1 … x5
+            let mut ep: Vec<TmId> = fs[..6].to_vec();
+            let a = args(self, fs[6])?;
+            let (ra, q) = (a[a.len() - 3], a[a.len() - 1]);
+            let (s1, rest) = self.etr_parts(ra)?;
+            let (bbk, _) = self.etr_parts(rest)?;
+            let (wab, ybb) = self.etr_parts(bbk)?;
+            let (y, _) = self.etr_parts(ybb)?;
+            if std::env::var("KOS_TUSHOW").is_ok() {
+                let mut o = vec![];
+                for (nm, z) in [("s1", s1), ("wab", wab), ("y", y)] {
+                    let (_, a, b) = self.eq_ends(z)?;
+                    let va = self.rt_vleaves(a, &mut o); let vb = self.rt_vleaves(b, &mut o);
+                    let Tm::Coh(_, za) = self.st.tmd(z).clone() else { continue };
+                    let last: Vec<String> = za.iter().rev().take(3).map(|x| self.abc_hname(*x).unwrap_or_else(|| self.pp(*x).chars().take(30).collect())).collect();
+                    eprintln!("OS TU {} = {} : {} ≡ {}   last args {:?}", nm, self.abc_hname(z).unwrap_or_default(), va, vb, last);
+                }
+                for (i, l) in o.iter().enumerate() { eprintln!("  leaf {}: {}", i, self.pp(*l).chars().take(200).collect::<String>()); }
+            }
+            let r = if std::env::var("KOS_TUY").is_ok() { let wy = self.mf_etr(wab, y)?; self.mf_etr(s1, wy)? } else { self.mf_etr(s1, wab)? };
+            ep.push(self.evcl_at(r, q)?);
+            {
+                // close the bracketing gap to x5's target
+                let (_, _, b1) = self.eq_ends(*ep.last().unwrap())?;
+                let (_, _, b2) = self.eq_ends(xs[4])?;
+                if b1 != b2 {
+                    let mut l1 = vec![]; let t1 = self.rt_vtree(b1, &mut l1);
+                    let mut l2 = vec![]; let t2 = self.rt_vtree(b2, &mut l2);
+                    if l1 != l2 { return Err("OS θ part: targets differ beyond bracketing".into()); }
+                    ep.push(self.rt_rebr(&l1, &t1, &t2)?);
+                }
+            }
+            let el = self.mf_chain(ep)?;
+            let xl = self.mf_chain(xs[..5].to_vec())?;
+            let (_, a1, b1) = self.eq_ends(el)?; let (_, a2, b2) = self.eq_ends(xl)?;
+            eprintln!("OS: θ part chains parallel: {} {}", a1 == a2, b1 == b2);
+            if std::env::var("KOS_ST").is_ok() { self.slots.insert("TUE", el); self.slots.insert("TUX", xl); }
+            else {
+            if b1 != b2 { let mut o = vec![]; let v1 = self.rt_vleaves(b1, &mut o); let v2 = self.rt_vleaves(b2, &mut o);
+                eprintln!("OS: θ targets {} vs {}", v1, v2);
+                for (i, l) in o.iter().enumerate() { eprintln!("  leaf {}: {}", i, self.pp(*l).chars().take(250).collect::<String>()); } }
+            return Ok((el, xl));
+            }
+        }
+        let mut eqs_e: Vec<Vec<TmId>> = vec![];
+        let mut eqs_x: Vec<Vec<TmId>> = vec![];
         let mut ep = vec![];
         // f1 … f3: evcr((W ; y), X) ↦ evcr(y, X)
         for i in 0..3 {
@@ -8114,10 +8161,11 @@ impl Checker {
             let mut lv = vec![]; let _ = self.rt_vtree(p, &mut lv);
             if lv.len() != 2 { return Err("OS core: f1–f3's whisker".into()); }
             ep.push(self.evcr_at(lv[1], x)?);
+            eqs_e.push(vec![x]);
         }
-        ep.push(rebr(self, fs[3])?);
-        { let a = args(self, fs[4])?; ep.push(a[a.len() - 1]); }
-        ep.push(rebr(self, fs[5])?);
+        ep.push(rebr(self, fs[3])?); eqs_e.push(vec![]);
+        { let a = args(self, fs[4])?; ep.push(a[a.len() - 1]); eqs_e.push(vec![a[a.len() - 1]]); }
+        ep.push(rebr(self, fs[5])?); eqs_e.push(vec![]);
         {
             let a = args(self, fs[6])?;
             let (ra, q) = (a[a.len() - 3], a[a.len() - 1]);
@@ -8128,17 +8176,19 @@ impl Checker {
             let absk = *args(self, wab)?.last().unwrap();
             let r = self.mf_etr(acm, absk)?;
             ep.push(self.evcl_at(r, q)?);
+            eqs_e.push(vec![acm, absk]);
         }
         let mut xp = vec![];
-        xp.push(rebr(self, xs[0])?);
+        xp.push(rebr(self, xs[0])?); eqs_x.push(vec![]);
         {
             let a = args(self, xs[1])?;
             let mi = self.abc_lib_midx("bcl_mid3")?;
             let (_, src, _) = self.eq_ends(xs[1])?;
             let mut lv = vec![]; let _ = self.rt_vtree(src, &mut lv);
             xp.push(self.evcl_at(a[mi], *lv.last().unwrap())?);
+            eqs_x.push(vec![a[mi]]);
         }
-        xp.push(rebr(self, xs[2])?);
+        xp.push(rebr(self, xs[2])?); eqs_x.push(vec![]);
         {
             let a = args(self, xs[3])?;
             let mi = self.abc_lib_midx("bcl_lst3")?;
@@ -8149,16 +8199,269 @@ impl Checker {
             let cells: Vec<TmId> = sa.iter().copied().filter(|x| self.infer(*x).map(|ty| self.st.ty_dim(ty) == d).unwrap_or(false)).collect();
             let b = cells[cells.len() - 2];
             xp.push(self.evcr_at(b, a[mi])?);
+            eqs_x.push(vec![a[mi]]);
         }
-        xp.push(rebr(self, xs[4])?);
+        xp.push(rebr(self, xs[4])?); eqs_x.push(vec![]);
         for (nm, v) in [("E′", &ep), ("X′", &xp)] {
             for (i, f) in v.iter().enumerate() { if let Err(e) = self.infer(*f) { return Err(format!("OS core: {}[{}] ill typed: {}", nm, i, e.chars().take(300).collect::<String>())); } }
         }
+        let (epv, xpv) = (ep.clone(), xp.clone());
         let el = self.mf_chain(ep)?;
         let xl = self.mf_chain(xp)?;
         let (_, a1, b1) = self.eq_ends(el)?; let (_, a2, b2) = self.eq_ends(xl)?;
         eprintln!("OS: core chains parallel: {} {}", a1 == a2, b1 == b2);
+        if std::env::var("KOS_ST").is_ok() {
+            for (nm, full, core, eqs) in [("E", "TUE", epv.clone(), eqs_e.clone()), ("X", "TUX", xpv.clone(), eqs_x.clone())] {
+                let f = self.slots.get(full).copied().ok_or("TU slot")?;
+                if std::env::var("KOS_STONLY").map(|v| v != nm).unwrap_or(false) { continue; }
+                match self.abc_os_strip_fac(f, core, &eqs) { Ok(_) => eprintln!("OS: strip {} GEN ok", nm), Err(e) => eprintln!("OS: strip {} failed: {}", nm, e.chars().take(1500).collect::<String>()) }
+            }
+        }
         Ok((el, xl))
+    }
+
+    /// strip lemma: a chain whose every 2-cell has the arrow cell W as its
+    /// leftmost leaf, against its W-stripped chain: full ≡ ρs ; evcr(W, core) ; ρt⁻¹,
+    /// by GEN with the leaves (and their ends) and the given ≡'s opaque
+    pub(crate) fn abc_os_strip(&mut self, full: TmId, core: TmId, eqs: &[TmId]) -> R<TmId> {
+        let (_, s, t) = self.eq_ends(full)?;
+        let mut lv = vec![];
+        let ts = self.rt_vtree(s, &mut lv);
+        let tt = self.rt_vtree(t, &mut lv);
+        let w = lv[0];
+        let mut fs = vec![]; self.abc_etr_factors(full, &mut fs);
+        let mut fc = vec![]; self.abc_etr_factors(core, &mut fc);
+        for f in fs.iter().chain(fc.iter()) { let (_, a, b) = self.eq_ends(*f)?; let _ = self.rt_vtree(a, &mut lv); let _ = self.rt_vtree(b, &mut lv); }
+        let (_, cs, ct) = self.eq_ends(core)?;
+        let ws = self.vc(w, cs)?;
+        let wt = self.vc(w, ct)?;
+        let mut l2 = vec![]; let ts2 = self.rt_vtree(ws, &mut l2);
+        let mut l3 = vec![]; let tt2 = self.rt_vtree(wt, &mut l3);
+        let rs = if ws == s { None } else {
+            let mut la = vec![]; let ta = self.rt_vtree(s, &mut la);
+            if la != l2 { return Err("strip: source leaves".into()); }
+            Some(self.rt_rebr(&la, &ta, &ts2)?) };
+        let rt = if wt == t { None } else {
+            let mut la = vec![]; let ta = self.rt_vtree(t, &mut la);
+            if la != l3 { return Err("strip: target leaves".into()); }
+            Some(self.rt_rebr(&la, &ta, &tt2)?) };
+        let _ = (ts, tt);
+        let mut ch = vec![];
+        if let Some(r) = rs { ch.push(r); }
+        ch.push(self.evcr_at(w, core)?);
+        if let Some(r) = rt { ch.push(self.mf_esym(r)?); }
+        let rhs = self.mf_chain(ch)?;
+        let (_, a1, b1) = self.eq_ends(rhs)?;
+        eprintln!("OS: strip rhs parallel: {} {}", a1 == s, b1 == t);
+        // atoms: the objects, then per leaf its ends and itself, then the ≡'s
+        let mut ex: Vec<(String, TmId)> = vec![];
+        let (mt, _, _) = self.cell_of(w)?;
+        let (_, p, q) = self.arr_parts(mt, "strip")?;
+        ex.push(("P".into(), p)); ex.push(("Q".into(), q));
+        let mut nodes: Vec<TmId> = vec![];
+        for (i, &l) in lv.iter().enumerate() {
+            let (_, x, y) = self.cell_of(l)?;
+            for e in [x, y] { if !nodes.contains(&e) { nodes.push(e); ex.push((format!("!n{}", nodes.len() - 1), e)); } }
+            ex.push((format!("!L{}", i), l));
+        }
+        for (i, &e) in eqs.iter().enumerate() { ex.push((format!("{}e{}", std::env::var("KST_EP").unwrap_or("!".into()), i), e)); }
+        if let Ok(d) = std::env::var("KST_DROP") { ex.retain(|x| !d.split(',').any(|q| q == x.0)); }
+        let exr: Vec<(&str, TmId)> = ex.iter().map(|(n, t)| (n.as_str(), *t)).collect();
+        let g = self.rt_gen_auto(full, rhs, &exr)?;
+        self.infer(g)?;
+        Ok(g)
+    }
+
+    /// a 2-cell's leaves under vcomp/vcomp3, stopping at the given cells
+    fn abc_leaves_stop(&mut self, t: TmId, stop: &[TmId], out: &mut Vec<TmId>) {
+        if !stop.contains(&t) {
+            let h = self.abc_hname(t).unwrap_or_default();
+            if h == "vcomp" || h == "vcomp3" {
+                if let Tm::Coh(_, xs) = self.st.tmd(t).clone() {
+                    let n = if h == "vcomp" { 2 } else { 3 };
+                    let d = { let ty = self.infer(t).unwrap(); self.st.ty_dim(ty) };
+                    let cells: Vec<TmId> = xs.iter().copied().filter(|x| self.infer(*x).map(|ty| self.st.ty_dim(ty) == d).unwrap_or(false)).collect();
+                    for c in cells[cells.len() - n..].to_vec() { self.abc_leaves_stop(c, stop, out); }
+                    return;
+                }
+            }
+        }
+        if !out.contains(&t) { out.push(t); }
+    }
+
+    /// a 2-cell's vcomp/vcomp3 tree, the given cells kept as leaves
+    fn abc_vtree_stop(&mut self, t: TmId, stop: &[TmId], out: &mut Vec<TmId>) -> crate::acrt::VT {
+        use crate::acrt::VT;
+        let h = self.abc_hname(t).unwrap_or_default();
+        if !stop.contains(&t) && (h == "vcomp" || h == "vcomp3") {
+            if let Tm::Coh(_, xs) = self.st.tmd(t).clone() {
+                let n = if h == "vcomp" { 2 } else { 3 };
+                let d = { let ty = self.infer(t).unwrap(); self.st.ty_dim(ty) };
+                let cells: Vec<TmId> = xs.iter().copied().filter(|x| self.infer(*x).map(|ty| self.st.ty_dim(ty) == d).unwrap_or(false)).collect();
+                let cells: Vec<TmId> = cells[cells.len() - n..].to_vec();
+                let mut ps: Vec<VT> = cells.iter().map(|c| self.abc_vtree_stop(*c, stop, out)).collect();
+                return if n == 2 { let b = ps.pop().unwrap(); let a = ps.pop().unwrap(); VT::c2(a, b) }
+                       else { let c = ps.pop().unwrap(); let b = ps.pop().unwrap(); let a = ps.pop().unwrap(); VT::C3(Box::new(a), Box::new(b), Box::new(c)) };
+            }
+        }
+        out.push(t);
+        VT::L(out.len() - 1)
+    }
+
+    /// ρ : T ≡ W ; T′ (None when literally equal); the stop cells kept whole
+    fn abc_os_rho(&mut self, w: TmId, t: TmId, tp: TmId, stop: &[TmId]) -> R<Option<TmId>> {
+        let wt = self.vc(w, tp)?;
+        if wt == t { return Ok(None); }
+        let stop: Vec<TmId> = stop.iter().copied().filter(|c| { let mut m = HashMap::new(); !self.rt_contains_pub(*c, w, &mut m) }).collect();
+        let stop = &stop[..];
+        let mut la = vec![]; let mut ta = self.abc_vtree_stop(t, stop, &mut la);
+        let mut lb = vec![]; let mut tb = self.abc_vtree_stop(wt, stop, &mut lb);
+        if la != lb {
+            la.clear(); lb.clear();
+            ta = self.abc_vtree_stop(t, &[], &mut la);
+            tb = self.abc_vtree_stop(wt, &[], &mut lb);
+        }
+        if la != lb {
+            if std::env::var("KST_RHO").is_ok() {
+                let mut o = vec![]; let v1 = self.rt_vleaves(t, &mut o); let v2 = self.rt_vleaves(wt, &mut o);
+                eprintln!("OS ρ: {}  vs  {}", v1, v2);
+                for (i, l) in o.iter().enumerate() { eprintln!("  leaf {}: {}", i, self.pp(*l).chars().take(300).collect::<String>()); }
+            }
+            return Err("OS ρ: leaves differ".into());
+        }
+        Ok(Some(self.rt_rebr(&la, &ta, &tb)?))
+    }
+
+    /// per factor: f ≡ ρ ; evcr(W, f′) ; ρ′⁻¹, by GEN with the factor's ≡'s,
+    /// their ends, the leaves and their ends opaque
+    pub(crate) fn abc_os_strip1(&mut self, w: TmId, f: TmId, fp: TmId, eqs: &[TmId], tc: bool) -> R<TmId> {
+        let (_, s, t) = self.eq_ends(f)?;
+        let (_, sp, tp) = self.eq_ends(fp)?;
+        let mut stop = vec![];
+        for &e in eqs { let (_, a, b) = self.eq_ends(e)?; stop.push(a); stop.push(b); }
+        let ri = self.abc_os_rho(w, s, sp, &stop)?;
+        let ro = self.abc_os_rho(w, t, tp, &stop)?;
+        let mut ch = vec![];
+        if let Some(r) = ri { ch.push(r); }
+        ch.push(self.evcr_at(w, fp)?);
+        if let Some(r) = ro { ch.push(self.mf_esym(r)?); }
+        let rhs = self.mf_chain(ch)?;
+        let mut lv = vec![];
+        for x in if tc { [t, s] } else { [s, t] } { self.abc_leaves_stop(x, &stop, &mut lv); }
+        let mut ex: Vec<(String, TmId)> = vec![];
+        let (mt, _, _) = self.cell_of(w)?;
+        let (_, p, q) = self.arr_parts(mt, "strip")?;
+        ex.push(("P".into(), p)); ex.push(("Q".into(), q));
+        let mut nodes: Vec<TmId> = vec![];
+        let mut done: Vec<TmId> = vec![];
+        let pre = std::env::var("KST_EP").unwrap_or("!".into());
+        for (i, &l) in lv.iter().enumerate() {
+            let (_, x, y) = self.cell_of(l)?;
+            for e in [x, y] { if !nodes.contains(&e) { nodes.push(e); done.push(e); ex.push((format!("!n{}", nodes.len() - 1), e)); } }
+            if !eqs.iter().any(|e| { let mut m = HashMap::new(); self.rt_contains_pub(l, *e, &mut m) }) { ex.push((format!("!L{}", i), l)); }
+            done.push(l);
+            // a ≡ whose source is now complete comes next, with its target
+            loop {
+                let mut moved = false;
+                for (j, &e) in eqs.iter().enumerate() {
+                    if done.contains(&e) { continue; }
+                    let (_, a, b) = self.eq_ends(e)?;
+                    let cmp = tc && self.abc_hname(b).map(|h| h == "vcomp" || h == "vcomp3").unwrap_or(false);
+                    let bready = !cmp || { let mut bl = vec![]; self.abc_leaves_stop(b, &[], &mut bl); bl.iter().all(|x| done.contains(x)) };
+                    if done.contains(&a) && bready {
+                        if !done.contains(&b) { if !cmp { ex.push((format!("!t{}", j), b)); } done.push(b); }
+                        ex.push((format!("{}e{}", pre, j), e)); done.push(e);
+                        moved = true;
+                    }
+                }
+                if !moved { break; }
+            }
+        }
+        if let Ok(d) = std::env::var("KST_DROP") { ex.retain(|x| !d.split(',').any(|q| q == x.0)); }
+        if std::env::var("KST_ARGS").is_ok() {
+            for (nm, tm) in [("f", f), ("rhs", rhs)] {
+                let mut fs = vec![]; self.abc_etr_factors(tm, &mut fs);
+                for (k, fx) in fs.iter().enumerate() {
+                    let Tm::Coh(_, a) = self.st.tmd(*fx).clone() else { continue };
+                    let names: Vec<String> = a.iter().map(|x| ex.iter().find(|e| e.1 == *x).map(|e| e.0.clone()).unwrap_or_else(|| self.pp(*x).chars().take(60).collect())).collect();
+                    eprintln!("KST {} {} {}: {}", nm, k, self.abc_hname(*fx).unwrap_or_default(), names.join(" | "));
+                }
+            }
+        }
+        if std::env::var("KST_EX").is_ok() { for (n, t) in &ex { eprintln!("KSTX {} = {}", n, self.pp(*t).chars().take(160).collect::<String>()); } for (i, l) in lv.iter().enumerate() { eprintln!("KSTL {} = {}", i, self.pp(*l).chars().take(160).collect::<String>()); } }
+        let exr: Vec<(&str, TmId)> = ex.iter().map(|(n, t)| (n.as_str(), *t)).collect();
+        let g = self.rt_gen_auto(f, rhs, &exr)?;
+        self.infer(g)?;
+        Ok(g)
+    }
+
+    /// evcr((W ; y), X) ≡ ρ ; evcr(W, evcr(y, X)) ; ρ′⁻¹, a generic coherence
+    /// (X may be a loop, which GEN cannot contract)
+    pub(crate) fn abc_os_strip_evcr2(&mut self, w: TmId, y: TmId, x: TmId) -> R<TmId> {
+        use crate::acrt::VT;
+        let hd = self.mf_head("abc_os_strip_evcr2", &mut |ck, gn| {
+            let s = ck.st.star;
+            let p = gn.v(ck, "P", s);
+            let q = gn.v(ck, "Q", s);
+            let mt = ck.st.arr(s, p, q);
+            let n0 = gn.v(ck, "n0", mt); let n1 = gn.v(ck, "n1", mt);
+            let t = ck.st.arr(mt, n0, n1); let w = gn.v(ck, "w", t);
+            let n2 = gn.v(ck, "n2", mt);
+            let t = ck.st.arr(mt, n1, n2); let y = gn.v(ck, "y", t);
+            let n3 = gn.v(ck, "n3", mt);
+            let t = ck.st.arr(mt, n2, n3); let b = gn.v(ck, "b", t); let b2 = gn.v(ck, "b'", t);
+            let t = ck.eqv_of(b, b2)?; let x = gn.v(ck, "x", t);
+            let wy = ck.vc(w, y)?;
+            let l = ck.evcr_at(wy, x)?;
+            let tl = VT::c2(VT::c2(VT::L(0), VT::L(1)), VT::L(2));
+            let tr = VT::c2(VT::L(0), VT::c2(VT::L(1), VT::L(2)));
+            let r1 = ck.rt_rebr(&[w, y, b], &tl, &tr)?;
+            let r2 = ck.rt_rebr(&[w, y, b2], &tl, &tr)?;
+            let yx = ck.evcr_at(y, x)?;
+            let m = ck.evcr_at(w, yx)?;
+            let r2i = ck.mf_esym(r2)?;
+            let r = ck.mf_chain(vec![r1, m, r2i])?;
+            ck.eqv_of(l, r)
+        })?;
+        let (mt, n0, n1) = self.cell_of(w)?;
+        let (_, p, q) = self.arr_parts(mt, "evcr2")?;
+        let (_, _, n2) = self.cell_of(y)?;
+        let (_, b, b2) = self.eq_ends(x)?;
+        let (_, _, n3) = self.cell_of(b)?;
+        self.coh_at(hd, vec![p, q, n0, n1, w, n2, y, n3, b, b2, x])
+    }
+
+    pub(crate) fn abc_os_strip_fac(&mut self, full: TmId, fc: Vec<TmId>, eqs: &[Vec<TmId>]) -> R<Vec<TmId>> {
+        let mut fs = vec![]; self.abc_etr_factors(full, &mut fs);
+        if fs.len() != fc.len() || fs.len() != eqs.len() { return Err(format!("strip: {} full factors, {} core, {} eq lists", fs.len(), fc.len(), eqs.len())); }
+        let (_, s, _) = self.eq_ends(full)?;
+        let mut lv = vec![]; let _ = self.rt_vtree(s, &mut lv);
+        let w = lv[0];
+        let mut out = vec![];
+        let mut bad = vec![];
+        for i in 0..fs.len() {
+            if std::env::var("KST_ONLY").map(|v| v.split(',').all(|x| x != i.to_string())).unwrap_or(false) { continue; }
+            let ev2 = if std::env::var("KST_EV2").is_ok() && self.abc_hname(fs[i]).map(|h| h == "evcr").unwrap_or(false) {
+                let Tm::Coh(_, a) = self.st.tmd(fs[i]).clone() else { unreachable!() };
+                let (pp, x) = (a[a.len() - 5], a[a.len() - 1]);
+                let mut lp = vec![]; let _ = self.rt_vtree(pp, &mut lp);
+                if lp.len() == 2 && lp[0] == w { Some((lp[1], x)) } else { None }
+            } else { None };
+            let res = if let Some((y, x)) = ev2 {
+                self.abc_os_strip_evcr2(w, y, x).and_then(|g| { let (_, l, _) = self.eq_ends(g)?; if l == fs[i] { Ok(g) } else { Err("evcr2: lhs differs".into()) } })
+            } else {
+                // a coherence factor's ≡ arguments are opaque too
+                let mut eq = eqs[i].clone();
+                if eq.is_empty() { if let Tm::Coh(_, a) = self.st.tmd(fs[i]).clone() { for x in a { if matches!(self.infer(x).map(|t| self.st.tyd(t).clone()), Ok(Ty::Eqv(..))) { eq.push(x); } } } }
+                self.abc_os_strip1(w, fs[i], fc[i], &eq, false).or_else(|e0| self.abc_os_strip1(w, fs[i], fc[i], &eq, true).map_err(|e1| format!("{} / composite ends: {}", e0, e1)))
+            };
+            match res {
+                Ok(g) => { eprintln!("OS: strip factor {} ok", i); out.push(g); }
+                Err(e) => { eprintln!("OS: strip factor {} failed: {}", i, e.chars().take(900).collect::<String>()); bad.push(i); }
+            }
+        }
+        if !bad.is_empty() { return Err(format!("strip factors failed: {:?}", bad)); }
+        Ok(out)
     }
 
     /// OS : VS ≡ Ξ_Q from the probes' pieces (slots): XS down to XC(A), XC(B)

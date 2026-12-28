@@ -811,6 +811,7 @@ impl Checker {
         self.rt_rewrite_in(t, a, e, &mut memo)
     }
 
+    pub(crate) fn rt_contains_pub(&self, t: TmId, a: TmId, memo: &mut HashMap<TmId, bool>) -> bool { self.rt_contains(t, a, memo) }
     fn rt_contains(&self, t: TmId, a: TmId, memo: &mut HashMap<TmId, bool>) -> bool {
         if t == a { return true; }
         if let Some(b) = memo.get(&t) { return *b; }

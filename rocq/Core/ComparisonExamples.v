@@ -201,3 +201,18 @@ Definition moved_goal := eqv (e (v 12) (v 9)) (path3 (v 12) (v 3) (v 0) (v 9) (i
 Definition Joins := [eqv (e (v 0) (v 9)) (trans (v 0) (v 1) (v 2) (v 9) (v 10)) (v 11); eqv (e (v 3) (v 12)) (trans (v 3) (v 4) (v 5) (v 12) (v 13)) (v 14)].
 Example turned_unjoined : (typed (ctx Moved) moved_goal, accepted (ctx Moved) moved_goal) = (true, false). Proof. vm_compute. reflexivity. Qed.
 Example turned_joined : accepted (ctx (Moved ++ Joins)) moved_goal = true. Proof. vm_compute. reflexivity. Qed.
+
+(* A cell ω : a → b, or a ≡ b, moves along cells a ≡ a′ and b ≡ b′ of its ends, there and back, and comes back up to ≡.
+   So a 1-cell over an object (S138), whose rows have it as ω : u ; p → v ; p, gives the sheet's w_u → w_v
+   along d_u : u ; p ≡ w_u and d_v : v ; p ≡ w_v, and every w_u → w_v comes from one. *)
+Module Sides.
+Definition Sides (d : Ty name) := ctx [star; star; H01; H01; eqv H01 (v 2) (v 3); H01; H01; eqv H01 (v 5) (v 6); d].
+Definition moved (c : Ty name -> Tm name -> Tm name -> Ty name) := c H01 (v 3) (v 6).
+Definition given (c : Ty name -> Tm name -> Tm name -> Ty name) := c H01 (v 2) (v 5).
+Definition eight := [v 0; v 1; v 2; v 3; v 4; v 5; v 6; v 7].
+Definition there c x := c_ (Sides (given c)) (moved c) (args (eight ++ [x])).
+Definition back c x := c_ (Sides (moved c)) (given c) (args (eight ++ [x])).
+Definition sides_ok c := (accepted (Sides (given c)) (moved c), accepted (Sides (moved c)) (given c),
+  accepted (Sides (given c)) (eqv (given c) (back c (there c (v 8))) (v 8)), accepted (Sides (moved c)) (eqv (moved c) (there c (back c (v 8))) (v 8))).
+Example sides_move : (sides_ok (fun A t u => arr A t u), sides_ok eqv) = ((true, true, true, true), (true, true, true, true)). Proof. vm_compute. reflexivity. Qed.
+End Sides.

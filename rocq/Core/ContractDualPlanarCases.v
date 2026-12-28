@@ -9,7 +9,7 @@
    - the operation case: D keeps the pattern itself (dual_op, dual_op_side);
    - a plain coherence over a tree at a node type goes to a plain coherence
      over the same tree and type, at the mapped arguments (dual_plain_op), in
-     both branches of plain_dual_planar; so D keeps the value of a typed map
+     each branch of plain_dual_planar; so D keeps the value of a typed map
      term (value_dual);
    - the coherence case: D swaps the two sides s, t of the type, and the check
      is symmetric (dual_coh_case, dual_coh_side);
@@ -30,7 +30,7 @@
    accept). *)
 From Stdlib Require Import Arith.PeanoNat Bool.Bool Lists.List Lia.
 From CaTTExp Require PasteDual.
-From CaTTExp Require Import Core.Syntax Core.Typing Core.CellsTyped Core.Pure Core.Side Core.Maps Core.DualCoh Core.Contract Core.Multimap Core.PlanarTree Core.PlanarChain Core.PlanarCellCheck Core.ContractDual Core.ContractDualPlanar.
+From CaTTExp Require Import Core.Syntax Core.Typing Core.Subst Core.Cells Core.CellsTyped Core.Pure Core.Side Core.Maps Core.DualCoh Core.Contract Core.Multimap Core.PlanarTree Core.PlanarChain Core.PlanarCellCheck Core.ContractDual Core.FlatDual Core.ContractDualPlanar.
 Import ListNotations.
 
 Section Cases.
@@ -165,31 +165,65 @@ Proof. intros h. unfold reading, Generic.word_reading. now rewrite h. Qed.
 Lemma low_perms G0 A0 : Generic.wcell A0 = false -> perms rule_ T view_ G0 A0 = (fun e => e, fun i => i).
 Proof. intros h. unfold perms. now rewrite low_reading. Qed.
 
-Theorem dual_plain_op G Dl A G0 A0 keep a B : ok_tm K T G (former (rule_ plain_name) (index Dl A G0 A0 keep) a) B -> Generic.op_case view_ Dl A = true ->
-  exists G1 A1 keep1, D_tm (former (rule_ plain_name) (index Dl A G0 A0 keep) a) = former (rule_ plain_name) (index Dl A G1 A1 keep1) (D_sub a).
+Hypothesis name_refl : forall k, same k k = true.
+Lemma plain_not_mm k : Generic.is_plain rule_ same k = true -> view_ k = None.
+Proof.
+  intros h. apply (same_name_sound K T) in h. subst k. destruct (view_ (rule_ plain_name)) as [m|] eqn:e; [|reflexivity].
+  pose proof (mm_unnamed _ _ e) as n. rewrite name_of_cell in n. discriminate n.
+Qed.
+Lemma mixed_source x xs : mixed_tm rule_ same x = true -> Generic.objects view_ x = Some xs -> exists i, x = var i /\ xs = [i].
+Proof.
+  destruct x as [i|D0 A0 s|k ix s]; intros m h; cbn [Generic.objects] in h; [injection h as <-; now exists i|discriminate|].
+  exfalso. destruct ix; try discriminate. cbn [mixed_tm] in m. apply andb_true_iff in m as [m _]. rewrite (plain_not_mm k m) in h. discriminate.
+Qed.
+Lemma mixed_node B io : mixed_ty rule_ same B = true -> Generic.node_io view_ B = Some io -> simple B = true /\ length (fst io) = 1.
+Proof.
+  intros m h. destruct B as [|C x y [|g]|C x y]; try discriminate; [|destruct C, y; discriminate h]. destruct C; try discriminate. destruct y as [j| |]; try discriminate.
+  cbn [Generic.node_io] in h. destruct (Generic.objects view_ x) as [xs|] eqn:e; [|discriminate]. injection h as <-. cbn [mixed_ty] in m. rewrite !andb_true_iff in m.
+  destruct (mixed_source x xs (proj1 (proj2 m)) e) as [i [-> ->]]. split; reflexivity.
+Qed.
+Lemma mixed_trees G0 : (forall i B, In (i, B) (Multimap.entries G0) -> B = star \/ Generic.node_io view_ B <> None) -> mixed_ctx rule_ same G0 = true -> simple_ctx G0 = true.
+Proof.
+  induction G0 as [|G IH B]; intros h m; [reflexivity|]. cbn [mixed_ctx] in m. apply andb_true_iff in m as [m1 m2]. cbn [Multimap.entries] in h. cbn [simple_ctx].
+  rewrite IH; [|intros i C inn; apply (h i C), in_or_app; now left|exact m1].
+  destruct (h (len G) B ltac:(apply in_or_app; right; now left)) as [->|n]; [reflexivity|]. destruct (Generic.node_io view_ B) as [io|] eqn:e; [|contradiction]. exact (proj1 (mixed_node B io m2 e)).
+Qed.
+(* keep is a list of variables of Δ *)
+Lemma keep_fixed Dl G0 k keep : full_contraction rule_ Dl = Some (G0, k, keep) -> D_sub keep = keep.
+Proof.
+  intros f. destruct (ContractRun.full_ok rule_ Dl G0 k keep f) as (G & k1 & l & _ & _ & ys & xs & _ & _ & _ & -> & _).
+  enough (all : forall s : Sub K, D_sub s = s -> D_sub (fold_left sub_extend (map var xs) s) = fold_left sub_extend (map var xs) s) by (now apply (all sub_empty)). clear f.
+  induction xs as [|x xs IH]; intros s h; [exact h|]. cbn [map fold_left]. apply IH. change (sub_extend (D_sub s) (var x) = sub_extend s (var x)). now rewrite h.
+Qed.
+(* A coherence that is read at its contraction as an operation goes to one with the same contraction *)
+Theorem dual_plain_op G Dl A G0 A0 keep a B : ok_tm K T G (former (rule_ plain_name) (index Dl A G0 A0 keep) a) B -> Generic.op_case view_ G0 A0 = true ->
+  exists Dl' A', D_tm (former (rule_ plain_name) (index Dl A G0 A0 keep) a) = former (rule_ plain_name) (index Dl' A' G0 A0 keep) (D_sub a).
 Proof.
   intros d op. inversion d as [| |? ? ? r ? row all da]; subst. rewrite rows in row. destruct (row_parts _ _ _ _ _ _ row) as [k [f [eA er]]]. subst r.
-  inversion all as [|? ? one _]; subst. inversion one as [| ? ? wD dA | |]; subst. cbn [arity result] in *.
-  destruct (dual_op Dl A wD dA op) as [eD eA']. pose proof (sub_length T _ _ _ da) as La. cbn [arity] in La.
+  inversion all as [|? ? one more]; subst. inversion one as [| ? ? wD dA | |]; subst. inversion more as [|? ? two _]; subst. inversion two as [| | |? ? ? w0 dk]; subst. cbn [arity result] in *.
+  pose proof (sub_length T _ _ _ da) as La. cbn [arity] in La. pose proof (ty_subst K T _ _ _ dk (ctx_scope K T Dl wD) _ dA) as d0.
+  destruct (dual_op G0 (subst_ty A k) w0 d0 op) as [e0 eA0]. pose proof (keep_fixed Dl G0 k keep f) as ek.
   set (ix := index Dl A G0 (subst_ty A k) keep).
+  assert (eix : map_data D ix = index (D_ctx Dl) (D_ty A) G0 (subst_ty A k) keep) by (transitivity (index (D_ctx Dl) (D_ty A) (D_ctx G0) (D_ty (subst_ty A k)) (D_sub keep)); [reflexivity|now rewrite e0, eA0, ek]).
   change (D_tm (former (rule_ plain_name) ix a)) with (put_tm (planar_image rule_ T view_ name_of terms (rule_ plain_name) ix (map_data D ix)) (D_sub a)).
-  unfold planar_image. rewrite name_of_cell. change (arity_of (map_data D ix)) with (D_ctx Dl). rewrite eD.
-  assert (hA : Generic.wcell (subst_ty A k) = false).
-  { unfold Generic.op_case in op. destruct A as [|C x y|C x y]; try (rewrite andb_false_r in op; discriminate). destruct C; [reflexivity|..]; cbn [Generic.node_io] in op; rewrite andb_false_r in op; discriminate. }
-  unfold plain_dual_planar. change (map_data D ix) with (index (D_ctx Dl) (D_ty A) (D_ctx G0) (D_ty (subst_ty A k)) (D_sub keep)). rewrite eD, eA'.
-  unfold ix at 1. unfold index at 1 2. cbv beta iota. fold (index Dl A G0 (subst_ty A k) keep). fold ix. fold (index Dl A (D_ctx G0) (D_ty (subst_ty A k)) (D_sub keep)).
-  destruct (mixed_ctx rule_ same G0).
-  - unfold plain_dual. destruct (refl_shape rule_ T ix) eqn:e1.
-    { exfalso. destruct (refl_shape_spec rule_ T ix e1) as [H [ls [rest [e _]]]]. unfold ix, index in e. injection e as _ _ eA2 _. subst A. unfold Generic.op_case in op. now rewrite andb_false_r in op. }
+  unfold planar_image. rewrite name_of_cell, eix. change (arity_of (index (D_ctx Dl) (D_ty A) G0 (subst_ty A k) keep)) with (D_ctx Dl).
+  assert (node : exists C x y io, subst_ty A k = arr C x y /\ C = star /\ Generic.node_io view_ (subst_ty A k) = Some io).
+  { unfold Generic.op_case in op. apply andb_true_iff in op as [_ op]. destruct (Generic.node_io view_ (subst_ty A k)) as [io|] eqn:en; [|discriminate]. destruct (subst_ty A k) as [|C x y [|g]|C x y]; try discriminate en; [|destruct C, y; discriminate en]. destruct C; try discriminate en. now exists star, x, y, io. }
+  assert (hA : Generic.wcell (subst_ty A k) = false) by (destruct node as (C & x & y & io & -> & -> & _); reflexivity).
+  assert (tr : Generic.only_trees view_ G0 = true) by (unfold Generic.op_case in op; now apply andb_true_iff in op).
+  unfold plain_dual_planar. unfold ix at 1. unfold index at 1 2. cbv beta iota. fold (index Dl A G0 (subst_ty A k) keep). fold ix. fold (index (D_ctx Dl) (D_ty A) G0 (subst_ty A k) keep). rewrite hA.
+  destruct (mixed_ctx rule_ same G0 && is_pasting G0) eqn:mp.
+  - apply andb_true_iff in mp as [mx ps]. unfold plain_dual. destruct (refl_shape rule_ T ix) eqn:e1.
+    { exfalso. destruct (refl_shape_spec rule_ T ix e1) as [H [ls [rest [e _]]]]. unfold ix, index in e. injection e as _ _ eA2 _. destruct node as (C & x & y & io & en & _). rewrite eA2 in en. discriminate en. }
     destruct (arrow_shape rule_ T ix) eqn:e2.
-    { exfalso. destruct (arrow_shape_spec rule_ T ix e2) as [H [ls [rest [e _]]]]. unfold ix, index in e. injection e as eD2 _ _ _. unfold Generic.op_case in op. apply andb_true_iff in op as [tr _].
-      destruct (trees_entries _ tr _ _ ltac:(rewrite eD2; cbn [Multimap.entries]; apply in_or_app; right; now left)) as [h|h]; [discriminate|now apply h]. }
-    exists (dual_ctx G0), (subst_ty (D_ty (subst_ty A k)) (turned G0)), (reorder (PasteDual.pcq (plain_ctx G0)) keep).
-    unfold general_dual, ix, index. cbn [arity_of]. rewrite put_former by (now rewrite map_sub_len). reflexivity.
-  - rewrite low_perms by exact hA. unfold index. cbv beta iota. rewrite (re_ctx_id Dl _ _ (lift_id keep) (lift_id keep)), (renaming_ext _ (fun i => i)), renaming_id by exact (lift_id keep).
-    rewrite (proj1 (subst_ids _)). unfold coh_, coherence. unfold full_contraction, contraction in f. rewrite f. exists G0, (subst_ty A k), keep. rewrite put_former by (now rewrite map_sub_len). reflexivity.
+    { destruct (arrow_shape_spec rule_ T ix e2) as [H [ls [rest [e [_ e3]]]]]. cbn zeta in e, e3. pose proof e as e'. unfold ix, index in e'. injection e' as eD2 _ eA2 _. destruct node as (C & x & y & io & en & -> & _). rewrite eA2 in en. cbn [subst_ty] in en. injection en as eH _ _.
+      destruct H; try discriminate eH. change (arrow_of rule_ star (var 0) (var 1) (var 2) = former (rule_ plain_name) ix (ids 3)) in e3. exists Dl, A. match goal with |- _ = ?r => set (rhs := r) end. rewrite eD2.
+      match goal with |- put_tm (Some (_, ?t)) _ = _ => change t with (arrow_of rule_ star (var 0) (var 1) (var 2)) end. rewrite e3. unfold rhs.
+      apply put_former. rewrite map_sub_len, La, eD2. reflexivity. }
+    destruct (flat_dual G0 ps (mixed_trees G0 (trees_entries G0 tr) mx)) as (f1 & f2 & f3).
+    exists (D_ctx Dl), (D_ty A). unfold general_dual, ix, index. cbv beta iota. cbn [arity_of]. rewrite f1, f2, (proj1 (subst_ids _)), (reorder_id _ keep f3). apply put_former. now rewrite !map_sub_len, map_len.
+  - exists (D_ctx Dl), (D_ty A). apply put_former. now rewrite map_sub_len, map_len.
 Qed.
-
 (* ---- D keeps the value of a typed map term ---- *)
 Fixpoint tr_ind' (P : Generic.tr -> Prop) (lf : P Generic.Lf) (nd : forall n cs, Forall P cs -> P (Generic.Nd n cs)) (t : Generic.tr) {struct t} : P t :=
   match t with
@@ -219,7 +253,6 @@ Proof.
   - rewrite nth_error_app1 in e by exact lt. exact (IH n a e).
   - rewrite nth_error_app2 in e by exact ge. destruct (n - length (Generic.sub_terms s)) as [|m]; cbn [nth_error] in e; [|destruct m; discriminate]. injection e as <-. exact (ex_intro _ _ (inhabits dt)).
 Qed.
-Hypothesis name_refl : forall k, same k k = true.
 Lemma typed_args G k ix s B : ok_tm K T G (former k ix s) B -> forall n a, nth_error (Generic.sub_terms s) n = Some a -> exists B, inhabited (ok_tm K T G a B).
 Proof. intros d. inversion d as [| |? ? ? r ? _ _ ds]; subst. exact (args_typed G s _ ds). Qed.
 Theorem value_dual fuel : forall G t B v, ok_tm K T G t B -> Generic.value rule_ same view_ fuel G t = Some v -> Generic.value rule_ same view_ fuel G (D_tm t) = Some v.
@@ -238,10 +271,10 @@ Proof.
     rewrite (IH G ft B1 fv d1 v1), (IH G gt B2 gv d2 v2). exact e.
   - destruct ls; [|discriminate e]. destruct rest as [| |A rest| |]; try discriminate e. destruct rest as [|G0 ms rest| | |]; try discriminate e. destruct ms; [|discriminate e].
     destruct rest as [| |A0 rest| |]; try discriminate e. destruct rest as [| | | |keep rest]; try discriminate e. destruct rest; try discriminate e.
-    destruct (Generic.is_plain rule_ same k) eqn:pk; [|discriminate e]. destruct (Generic.op_case view_ Dl A) eqn:op; [|discriminate e]. cbn [andb] in e.
+    destruct (Generic.is_plain rule_ same k) eqn:pk; [|discriminate e]. destruct (Generic.op_case view_ G0 A0) eqn:op; [|discriminate e]. cbn [andb] in e.
     apply (same_name_sound K T) in pk. subst k. change (d_ctx Dl [] (d_ty A (d_ctx G0 [] (d_ty A0 (d_sub keep d_nil))))) with (index Dl A G0 A0 keep) in *.
-    destruct (dual_plain_op G Dl A G0 A0 keep s B d op) as (G1 & A1 & keep1 & ->). unfold index. cbn [Generic.value]. unfold Generic.is_plain. rewrite name_refl, op. cbn [andb].
-    destruct (Generic.total view_ Dl []) as [[[tree ls] r]|]; [|discriminate e]. exact (replace_mono _ _ tree v pt e).
+    destruct (dual_plain_op G Dl A G0 A0 keep s B d op) as (Dl' & A' & ->). unfold index. cbn [Generic.value]. unfold Generic.is_plain. rewrite name_refl, op. cbn [andb].
+    destruct (Generic.total view_ G0 []) as [[[tree ls] r]|]; [|discriminate e]. refine (replace_mono _ _ tree v _ e). intros n w. unfold Generic.kept. destruct (nth_error (Generic.sub_terms keep) n) as [[m| |]|]; try discriminate. exact (pt m w).
 Qed.
 
 (* ---- The coherence case: D swaps the two sides, and the check is symmetric ---- *)
@@ -394,9 +427,9 @@ Proof.
       rewrite (IH G1 G2 ft fv h v1), (IH G1 G2 gt gv h v2). exact e.
     + destruct ls; [|discriminate e]. destruct rest as [| |A rest| |]; try discriminate e. destruct rest as [|G0 ms rest| | |]; try discriminate e. destruct ms; [|discriminate e].
       destruct rest as [| |A0 rest| |]; try discriminate e. destruct rest as [| | | |keep rest]; try discriminate e. destruct rest; try discriminate e.
-      destruct (Generic.is_plain rule_ same k && Generic.op_case view_ Dl A); [|discriminate e].
-      destruct (Generic.total view_ Dl []) as [[[tree ls] r]|]; [|discriminate e]. refine (replace_mono _ _ tree v _ e).
-      intros n w hw. destruct (nth_error (Generic.sub_terms s) n) as [a|]; [|discriminate]. exact (IH G1 G2 a w h hw).
+      destruct (Generic.is_plain rule_ same k && Generic.op_case view_ G0 A0); [|discriminate e].
+      destruct (Generic.total view_ G0 []) as [[[tree ls] r]|]; [|discriminate e]. refine (replace_mono _ _ tree v _ e).
+      intros n w hw. destruct (Generic.kept keep s n) as [a|]; [|discriminate]. exact (IH G1 G2 a w h hw).
 Qed.
 Lemma lookup_entries (G : Ctx K) n B : lookup G n = Some B -> In (n, B) (Multimap.entries G).
 Proof.

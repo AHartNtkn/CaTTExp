@@ -7,7 +7,8 @@
    ([lpre] of Core/Structures.v); [pat2] the same one level up. Each check also checks
    that the type is a type. The theorem for every n is open (S141). *)
 From Stdlib Require Import Bool.Bool Lists.List Arith.PeanoNat.
-From CaTTExp Require Import Core.Syntax Core.Typing Core.Cells Core.Contract Core.Brep Core.Multimap Core.StructureNames Core.Structures Core.MultimapStructures Core.Kernel.
+From CaTTExp Require Import Core.Syntax Core.Typing Core.Cells Core.Contract Core.Brep Core.Multimap Core.StructureNames Core.Structures Core.MultimapStructures Core.Kernel Core.PlanarTree Core.ContractInduction Core.Side.
+From CaTTExp Require WhiskerSide.
 Import ListNotations.
 Local Abbreviation K := mhead.
 Local Abbreviation T := mtable.
@@ -53,3 +54,21 @@ Definition ok2 (cs : list bool) g := let '(D, A) := pat2 cs g in
 Definition all_ok2 n := forallb (fun cs => if existsb (fun b => b) cs then forallb (ok2 cs) (seq 0 (S n)) else true) (bools n).
 Example height_two : map all_ok2 [2; 3] = [true; true].
 Proof. vm_compute. reflexivity. Qed.
+
+(* What the input word reads on these patterns, and that it meets the hypotheses of the
+   globular theorems of Core/WhiskerReading.v: at height 1 the disk of dimension 2 with
+   the type of its top cell ([top_accepted]); at height 2 the disk of dimension 3 with a
+   type whose ends are unary coherences, like that of its top cell cell by cell
+   ([like_top_accepted]). *)
+Definition reading (DA : Ctx K * Ty K) := let '(D, A) := DA in Generic.word_reading rule (same_head (fun (e : Empty_set) _ => match e with end)) as_multimap D A.
+Definition cases n := flat_map (fun cs => if existsb (fun b => b) cs then map (fun g => (cs, g)) (seq 0 (S n)) else []) (bools n).
+Definition B2 : Ty K := arr (arr star (var 0) (var 1)) (var 2) (var 3).
+Definition B3 : Ty K := arr B2 (var 4) (var 5).
+Definition read_one '(cs, g) := match reading (pat cs g) with Some (Th, R, _) => Th = disk B2 /\ R = generic B2 | None => False end.
+Definition read_two '(cs, g) := match reading (pat2 cs g) with
+  | Some (Th, arrg C t u 0, _) => Th = disk B3 /\ last_gaps C = true /\ WhiskerSide.sim (read_ty (arr C t u)) (plain_ty (generic B3))
+  | _ => False end.
+Example reads_one : Forall read_one (cases 2 ++ cases 3 ++ cases 4).
+Proof. apply Forall_forall. intros x i. vm_compute in i. repeat (destruct i as [<-|i]; [vm_compute; repeat split|]). destruct i. Qed.
+Example reads_two : Forall read_two (cases 2 ++ cases 3).
+Proof. apply Forall_forall. intros x i. vm_compute in i. repeat (destruct i as [<-|i]; [vm_compute; repeat split|]). destruct i. Qed.

@@ -2,6 +2,7 @@
    Every pattern that PlanarTreeExamples.v accepts is sent to a typed term at the
    dual type, in the dual context. *)
 From Stdlib Require Import Bool.Bool Lists.List.
+From CaTTExp Require Core.PlanarComparison.
 From CaTTExp Require Import Core.Syntax Core.Typing Core.Cells Core.Contract Core.Multimap Core.PlanarRule Core.PlanarTree Core.Maps Core.ContractDual Core.ContractDualPlanar Core.ContractDualPlanarCases Core.PlanarTreeExamples.
 Import ListNotations.
 
@@ -96,4 +97,20 @@ Definition C1 : Ty K := arr (h1 0 1) (var 2) (var 5).
 Definition planar_comp : Tm K := cs G3 C3 [var 0; var 1; var 2; var 3; var 5; var 4; var 6].
 Definition E1 : Ty K := eqv C1 planar_comp (c_ P3 C1).
 Example nested_planar : (accepts P3 planar_comp C1, globular_accept P3 E1, accepts P3 (c_ P3 E1) E1, dual_accepts P3 (c_ P3 E1) E1) = (true, true, true, true).
+Proof. vm_compute. reflexivity. Qed.
+
+(* The accepted types of Core/PlanarComparison.v, whose terms are read at their contractions, and the transports of
+   the patterns of Core/PlanarTreeExamples.v: D(t) is typed at D(A), and D(D(t)) at D(D(A)). (By "Review the Rocq port".) *)
+Definition dual_twice G A := let t := c_ G A in (accepts G t A, check_ctx K tree_table (check_premises K tree_table 40) (map_ctx D G), dual_accepts G t A,
+  accepts G (map_tm D (map_tm D t)) (map_ty D (map_ty D A))).
+Definition yes := (true, true, true, true).
+Module PC := PlanarComparison.
+Example comparisons_dual : let ns := seq 0 4 in
+  (map (fun n => dual_twice (PC.Carry n) (PC.mor (map PC.x' (seq 0 n)) (PC.x' n))) ns,
+   map (fun n => dual_twice (PC.One n) (eqv (PC.mor (map var (seq 0 n)) (var n)) (PC.at_one n (var (S n))) (var (S n)))) ns,
+   map (fun s => dual_twice (PC.Copies s) (PC.hat s)) PC.shapes, map (fun n => dual_twice (PC.Cell n) (PC.carried n)) ns, map (fun n => dual_twice (PC.Two n) (PC.cells_hat n)) ns)
+  = (repeat yes 4, repeat yes 4, repeat yes 6, repeat yes 4, repeat yes 4).
+Proof. vm_compute. reflexivity. Qed.
+Example transported_dual : map (fun '(G, A) => dual_twice G (PC.transport_ty A))
+  [(W, whisker); (V, vwhisker); (H, hwhisker); (Dl, Tl); (Dr, Tr); (Sq, square); (Da, Ta); (Dal, Tal); (RL, root_leaf); (P, interchange); (three, assoc)] = repeat yes 11.
 Proof. vm_compute. reflexivity. Qed.

@@ -468,8 +468,7 @@ Example shape2_cells : forall a c, In (a, c) [(1, 0); (2, 0)] ->
 Proof. intros a c [e|[e|[]]]; injection e as <- <-; split; vm_compute; reflexivity. Qed.
 (* In another gap (c ≥ 1) too: the top cell's move, at level 2 over maps with an input
    after the gap, is a coherence over cells of type ≡ in that gap. The input word reads
-   it as an inner coherence whose Δ the globular rule contracts (PlanarTree.v,
-   [contracted_accept]; S127 (ii)) *)
+   it as an inner coherence, at its contraction (PlanarTree.v, [wtm]; S127 (ii)) *)
 Example shape2_other_gap : forall a c, In (a, c) [(1, 1); (0, 1); (0, 2); (1, 2); (2, 1)] ->
   checks (actx 2 a c) (sh_ 2 a c) (fmap m_st m_mm 2 a c) = true /\
   forallb (fun e => checks (actx 2 a c) (shc 2 a c e)

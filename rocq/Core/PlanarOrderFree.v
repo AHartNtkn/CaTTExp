@@ -359,7 +359,8 @@ Proof.
       destruct (Generic.value rule_ same view_ fu G gt) as [gv|]; cbn; [|reflexivity].
       fold (nl (mapt f gv)). fold (nl gv). rewrite nl_map. destruct (nl gv (S a) fv) as [[v ?]|]; reflexivity.
     + cbn -[Generic.replace Generic.op_case Generic.total]. destruct (_ && _); [|reflexivity]. destruct (Generic.total _ _ _) as [[[tree ?] ?]|]; [|reflexivity].
-      rewrite sub_terms_compose, <- replace_map. apply replace_ext. intros p. rewrite nth_error_map. destruct (nth_error _ p); cbn; [apply IH|reflexivity].
+      rewrite <- replace_map. apply replace_ext. intros p. unfold Generic.kept. destruct (nth_error (Generic.sub_terms keep) p) as [[m| |]|]; try reflexivity.
+      rewrite sub_terms_compose, nth_error_map. destruct (nth_error _ m); cbn; [apply IH|reflexivity].
 Qed.
 
 Lemma depth_ren : (forall t, Generic.tdepth (subst_tm t sg) = Generic.tdepth t) /\ (forall r, Generic.sdepth (compose r sg) = Generic.sdepth r).

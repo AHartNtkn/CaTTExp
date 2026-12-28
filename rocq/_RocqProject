@@ -131,6 +131,7 @@ Design/OverSortGenerators.v
 Design/OverSortFull.v
 Design/OverSortPair.v
 Design/OverSortPairTest.v
+Design/OverSortDescent.v
 Design/OverSortSum.v
 Design/OverSortFunction.v
 Schemes/Tower.v

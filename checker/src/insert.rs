@@ -426,12 +426,8 @@ impl Checker {
             }
         }
         let mut todo = leaves;
-        let mut rounds = 0;
+        // terminates: a term enters `todo` only when it first enters `out`
         while let Some(t) = todo.pop() {
-            rounds += 1;
-            if rounds > 10_000 {
-                break;
-            }
             let Ok(ty) = self.infer(t) else { continue };
             for b in self.bnd(ty) {
                 let mut st = vec![b];

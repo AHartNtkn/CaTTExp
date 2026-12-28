@@ -73,7 +73,7 @@ impl Checker {
         Ok(self.st.subst_tm(t, &m, &mut HashMap::new()))
     }
 
-    fn mf_lift(&mut self, b: BrepId, sg: &[TmId]) -> TmId {
+    pub(crate) fn mf_lift(&mut self, b: BrepId, sg: &[TmId]) -> TmId {
         self.st.tm(Tm::Sg(SgK::Lift(0), b, sg.to_vec()))
     }
 
@@ -98,18 +98,18 @@ impl Checker {
 
     // ---- ≡ coherences between composites of maps
 
-    fn mf_head(&mut self, key: &str, build: &mut dyn FnMut(&mut Checker, &mut crate::grpd::Gen) -> R<TyId>) -> R<HeadId> {
+    pub(crate) fn mf_head(&mut self, key: &str, build: &mut dyn FnMut(&mut Checker, &mut crate::grpd::Gen) -> R<TyId>) -> R<HeadId> {
         self.cone_gen_head(key, build)
     }
 
-    fn ends3(&mut self, f: TmId) -> R<(TmId, TmId)> {
+    pub(crate) fn ends3(&mut self, f: TmId) -> R<(TmId, TmId)> {
         let t = self.infer(f)?;
         let (_, x, y) = self.arr_parts(t, "a composite")?;
         Ok((x, y))
     }
 
     /// (f ; g) ; h ≡ f ; (g ; h)
-    fn mf_as(&mut self, f: TmId, g: TmId, h: TmId) -> R<TmId> {
+    pub(crate) fn mf_as(&mut self, f: TmId, g: TmId, h: TmId) -> R<TmId> {
         let hd = self.mf_head("mf_as", &mut |ck, gn| {
             let s = ck.st.star;
             let x = gn.v(ck, "x", s);
@@ -136,7 +136,7 @@ impl Checker {
     }
 
     /// f ; u ≡ f ; v from e : u ≡ v
-    fn mf_wl(&mut self, f: TmId, e: TmId) -> R<TmId> {
+    pub(crate) fn mf_wl(&mut self, f: TmId, e: TmId) -> R<TmId> {
         let hd = self.mf_head("mf_wl", &mut |ck, gn| {
             let s = ck.st.star;
             let x = gn.v(ck, "x", s);
@@ -162,7 +162,7 @@ impl Checker {
     }
 
     /// u ; h ≡ v ; h from e : u ≡ v
-    fn mf_wr(&mut self, e: TmId, h: TmId) -> R<TmId> {
+    pub(crate) fn mf_wr(&mut self, e: TmId, h: TmId) -> R<TmId> {
         let hd = self.mf_head("mf_wr", &mut |ck, gn| {
             let s = ck.st.star;
             let x = gn.v(ck, "x", s);
@@ -188,7 +188,7 @@ impl Checker {
     }
 
     /// f ; 1 ≡ f
-    fn mf_ru(&mut self, f: TmId) -> R<TmId> {
+    pub(crate) fn mf_ru(&mut self, f: TmId) -> R<TmId> {
         let hd = self.mf_head("mf_ru", &mut |ck, gn| {
             let s = ck.st.star;
             let x = gn.v(ck, "x", s);
@@ -203,7 +203,7 @@ impl Checker {
         self.coh_at(hd, vec![x, y, f])
     }
 
-    fn mf_chain(&mut self, steps: Vec<TmId>) -> R<TmId> {
+    pub(crate) fn mf_chain(&mut self, steps: Vec<TmId>) -> R<TmId> {
         let mut it = steps.into_iter();
         let mut cur = it.next().ok_or("internal: mf_chain")?;
         for s in it {
@@ -213,20 +213,20 @@ impl Checker {
     }
 
     /// etr and esym at any type (cells of type ≡ between cells too)
-    fn mf_etr(&mut self, k: TmId, l: TmId) -> R<TmId> {
+    pub(crate) fn mf_etr(&mut self, k: TmId, l: TmId) -> R<TmId> {
         match self.etr_any(k, l) {
             Ok(t) => Ok(t),
             Err(_) => self.cone_etr(k, l),
         }
     }
-    fn mf_esym(&mut self, k: TmId) -> R<TmId> {
+    pub(crate) fn mf_esym(&mut self, k: TmId) -> R<TmId> {
         match self.esym1(k) {
             Ok(t) => Ok(t),
             Err(_) => self.cone_esym(k),
         }
     }
 
-    fn eq_rhs_of(&mut self, k: TmId) -> R<TmId> {
+    pub(crate) fn eq_rhs_of(&mut self, k: TmId) -> R<TmId> {
         let t = self.infer(k)?;
         match self.st.tyd(t).clone() {
             Ty::Eqv(_, _, r) => Ok(r),
@@ -234,7 +234,7 @@ impl Checker {
         }
     }
 
-    fn mf_expect(&mut self, what: &str, k: TmId, l: TmId, r: TmId) -> R<()> {
+    pub(crate) fn mf_expect(&mut self, what: &str, k: TmId, l: TmId, r: TmId) -> R<()> {
         let t = self.infer(k)?;
         let Ty::Eqv(_, a, c) = self.st.tyd(t).clone() else { return Err(format!("internal: {}", what)) };
         if a != l || c != r {
@@ -290,7 +290,7 @@ impl Checker {
 
     /// p_j ; [σ]_X ≡ S_j([σ]_X) ; σ_j, from (lift) at j and (nat) at the
     /// lift (p_j := S_j(1) ; υ_j, the left side of a morphism's cell at j)
-    fn mf_beta_p(&mut self, b: BrepId, sg: &[TmId], j: usize) -> R<TmId> {
+    pub(crate) fn mf_beta_p(&mut self, b: BrepId, sg: &[TmId], j: usize) -> R<TmId> {
         let n = self.sig_entries(b)?.1.len();
         let ups = self.sig_upsilon(b)?;
         let lifts: Vec<TmId> = (0..n).map(|k| self.st.tm(Tm::Sg(SgK::Lift(k as u32), b, sg.to_vec()))).collect();
@@ -334,7 +334,7 @@ impl Checker {
 
     /// S(h) : S(N) → S(A) for a place S over X (opened at the generic
     /// variables), the sheet's action 1_{S(N)}⟨h⟩ by (nat) over the carrier
-    fn mf_act(&mut self, b: BrepId, y: TmId, h: TmId) -> R<TmId> {
+    pub(crate) fn mf_act(&mut self, b: BrepId, y: TmId, h: TmId) -> R<TmId> {
         let gens = self.mf_gens(b)?;
         let ups = self.sig_upsilon(b)?;
         let ht = self.infer(h)?;
@@ -361,7 +361,7 @@ impl Checker {
 
     /// (nat) over the carrier: from base : C′(N, 1_N), the cell C′(A, h)
     /// for h : N → A; C′ is built over (t, k : N → t)
-    fn mf_carry(&mut self, b: BrepId, h: TmId, base: TmId, build: &mut dyn FnMut(&mut Checker, TmId, TmId) -> R<TyId>) -> R<TmId> {
+    pub(crate) fn mf_carry(&mut self, b: BrepId, h: TmId, base: TmId, build: &mut dyn FnMut(&mut Checker, TmId, TmId) -> R<TyId>) -> R<TmId> {
         let ups = self.sig_upsilon(b)?;
         let ht = self.infer(h)?;
         let (_, _, a) = self.arr_parts(ht, "carry")?;
@@ -381,7 +381,7 @@ impl Checker {
 
     /// the legs of a cone place S over X: (its brep, the legs opened at the
     /// generic variables)
-    fn mf_cone_place(&mut self, y: TmId) -> Option<(BrepId, Vec<TmId>)> {
+    pub(crate) fn mf_cone_place(&mut self, y: TmId) -> Option<(BrepId, Vec<TmId>)> {
         let Tm::Sg(SgK::Car(0), cb, a0) = self.st.tmd(y).clone() else { return None };
         if !a0.is_empty() {
             return None;
@@ -391,7 +391,7 @@ impl Checker {
 
     /// S(h) ; π_k ≡ π_k ; ℓ_k(h) at a leg k of a cone place S (ℓ_k(h) := h
     /// at a leg X, nothing at a fixed leg)
-    fn mf_act_leg(&mut self, b: BrepId, y: TmId, k: usize, h: TmId) -> R<TmId> {
+    pub(crate) fn mf_act_leg(&mut self, b: BrepId, y: TmId, k: usize, h: TmId) -> R<TmId> {
         let gens = self.mf_gens(b)?;
         let x = self.st.var(gens[0]);
         let (cb, legs) = self.mf_cone_place(y).ok_or("internal: mf_act_leg")?;
@@ -440,13 +440,13 @@ impl Checker {
     }
 
     /// mf_act with the target carrier given (for a variable map k : N → t)
-    fn mf_act_at(&mut self, b: BrepId, y: TmId, h: TmId, _t: TmId) -> R<TmId> {
+    pub(crate) fn mf_act_at(&mut self, b: BrepId, y: TmId, h: TmId, _t: TmId) -> R<TmId> {
         self.mf_act(b, y, h)
     }
 
     /// the action of [σ] on a side Y of a body map: none at a fixed object,
     /// [σ] at X, S([σ]) at a place S over X
-    fn mf_side(&mut self, b: BrepId, y: TmId, lift: TmId) -> R<Option<TmId>> {
+    pub(crate) fn mf_side(&mut self, b: BrepId, y: TmId, lift: TmId) -> R<Option<TmId>> {
         let gens = self.mf_gens(b)?;
         let x = self.st.var(gens[0]);
         if y == x {
@@ -529,7 +529,7 @@ impl Checker {
 
     /// nat at a pairing c = [W; c⃗] into a cone place S: c[υ] ; S([σ]) ≡
     /// c[σ], by uniq at S(A) with e_k : c[υ] ; S([σ]) ; π_k ≡ c_k[σ]
-    fn mf_nat_pair(&mut self, b: BrepId, sg: &[TmId], t: TmId, y: TmId, a: &[TmId], lift: TmId) -> R<TmId> {
+    pub(crate) fn mf_nat_pair(&mut self, b: BrepId, sg: &[TmId], t: TmId, y: TmId, a: &[TmId], lift: TmId) -> R<TmId> {
         let gens = self.mf_gens(b)?;
         let x = self.st.var(gens[0]);
         let ups = self.sig_upsilon(b)?;
@@ -565,7 +565,7 @@ impl Checker {
     }
 
     #[allow(clippy::too_many_arguments)]
-    fn mf_nat_comp(&mut self, b: BrepId, sg: &[TmId], m: TmId, f: TmId, g: TmId, sa: Option<TmId>, ta: Option<TmId>, lift: TmId) -> R<TmId> {
+    pub(crate) fn mf_nat_comp(&mut self, b: BrepId, sg: &[TmId], m: TmId, f: TmId, g: TmId, sa: Option<TmId>, ta: Option<TmId>, lift: TmId) -> R<TmId> {
         let gens = self.mf_gens(b)?;
         let ma = self.mf_side(b, m, lift)?;
         let ups = self.sig_upsilon(b)?;
@@ -775,7 +775,7 @@ impl Checker {
 
     /// two maps u, v into a cone are ≡ when their legs are: eu_k : u ; π_k
     /// ≡ w_k and ev_k : v ; π_k ≡ w_k give u ≡ v (uniq twice)
-    fn mf_cone_ext(&mut self, cb: BrepId, u: TmId, v: TmId, w: &[TmId], eu: &[TmId], ev: &[TmId]) -> R<TmId> {
+    pub(crate) fn mf_cone_ext(&mut self, cb: BrepId, u: TmId, v: TmId, w: &[TmId], eu: &[TmId], ev: &[TmId]) -> R<TmId> {
         let ut = self.infer(u)?;
         let (_, src, _) = self.arr_parts(ut, "a map into a cone")?;
         let mut sg = vec![src];
@@ -789,7 +789,7 @@ impl Checker {
     /// S([σ]) ; q ≡ S([σ] ; h) for the user's action q : S(A) → S(B) of a
     /// cone place S on h (a pairing whose legs are π_k ; h, or π_k at a
     /// fixed leg)
-    fn mf_act_comp(&mut self, b: BrepId, y: TmId, lift: TmId, h: TmId, q: TmId) -> R<TmId> {
+    pub(crate) fn mf_act_comp(&mut self, b: BrepId, y: TmId, lift: TmId, h: TmId, q: TmId) -> R<TmId> {
         let gens = self.mf_gens(b)?;
         let x = self.st.var(gens[0]);
         let (_, legs) = self.mf_cone_place(y).ok_or("internal")?;
@@ -862,7 +862,7 @@ impl Checker {
 
     /// conj(e, w, e′) := (|e⁻¹| ; w) ; |e′| for e : f ≡ g, e′ : f′ ≡ g′,
     /// w : f → f′
-    fn mf_conj(&mut self, e: TmId, w: TmId, e2: TmId) -> R<TmId> {
+    pub(crate) fn mf_conj(&mut self, e: TmId, w: TmId, e2: TmId) -> R<TmId> {
         let es = self.esym1(e)?;
         let a = self.coh_abs(es)?;
         let b = self.coh_abs(e2)?;
@@ -871,7 +871,7 @@ impl Checker {
     }
 
     /// k′_i(τ, k) := det_i(k)⁻¹ ; k_i : υ_i ; k_X ≡ τ_i at a point entry i
-    fn mf_kprime(&mut self, b: BrepId, tau: &[TmId], k: &[TmId], i: usize) -> R<TmId> {
+    pub(crate) fn mf_kprime(&mut self, b: BrepId, tau: &[TmId], k: &[TmId], i: usize) -> R<TmId> {
         let ups = self.sig_upsilon(b)?;
         let d = self.cone_det_at(b, &ups, tau, k, i, true)?;
         let ds = self.esym1(d)?;
@@ -879,7 +879,7 @@ impl Checker {
     }
 
     /// the point entries a cell entry j : u → v sits between
-    fn mf_cell_ends(&mut self, b: BrepId, j: usize) -> R<(usize, usize)> {
+    pub(crate) fn mf_cell_ends(&mut self, b: BrepId, j: usize) -> R<(usize, usize)> {
         let (_, es) = self.sig_entries(b)?;
         let gens = self.mf_gens(b)?;
         let gt: Vec<TmId> = gens.iter().map(|&v| self.st.var(v)).collect();
@@ -961,13 +961,13 @@ impl Checker {
     }
 
     /// m(u) : u ≡ u ; 1 (cone_munit) at a map u
-    fn mf_munit_s(&mut self, u: TmId) -> R<TmId> {
+    pub(crate) fn mf_munit_s(&mut self, u: TmId) -> R<TmId> {
         let m = self.cone_munit_pub(u)?;
         self.esym1(m)
     }
 
     /// H1 : c ≡ conj(m(u)⁻¹, c ▹ 1, m(v)⁻¹) for c : u → v
-    fn mf_h1(&mut self, c: TmId) -> R<TmId> {
+    pub(crate) fn mf_h1(&mut self, c: TmId) -> R<TmId> {
         let hd = self.mf_head("mf_h1", &mut |ck, gn| {
             let s = ck.st.star;
             let p = gn.v(ck, "P", s);
@@ -991,7 +991,7 @@ impl Checker {
     }
 
     /// G3 : m(υ_i)⁻¹ ≡ k′_i(υ, 1_υ), from (nat-β) of det_i's C′
-    fn mf_g3(&mut self, b: BrepId, ups: &[TmId], one: &[TmId], i: usize) -> R<TmId> {
+    pub(crate) fn mf_g3(&mut self, b: BrepId, ups: &[TmId], one: &[TmId], i: usize) -> R<TmId> {
         let d = self.cone_det_at(b, ups, ups, one, i, true)?; // det_i(1)
         let Tm::Sg(SgK::Nat(c2), bj, da) = self.st.tmd(d).clone() else { return Err("internal: g3".into()) };
         let base = *da.last().unwrap();
@@ -1034,14 +1034,14 @@ impl Checker {
     }
 
     /// the two halves of etr_any(k, l)
-    fn etr_parts(&mut self, t: TmId) -> R<(TmId, TmId)> {
+    pub(crate) fn etr_parts(&mut self, t: TmId) -> R<(TmId, TmId)> {
         let Tm::Coh(_, a) = self.st.tmd(t).clone() else { return Err("internal: etr_parts".into()) };
         let n = a.len();
         Ok((a[n - 3], a[n - 1]))
     }
 
     /// H3 : conj(ks, w, kt) ≡ conj(ks′, w, kt′) from Gs : ks ≡ ks′, Gt : kt ≡ kt′
-    fn mf_h3(&mut self, gs: TmId, w: TmId, gt: TmId) -> R<TmId> {
+    pub(crate) fn mf_h3(&mut self, gs: TmId, w: TmId, gt: TmId) -> R<TmId> {
         let hd = self.mf_head("mf_h3", &mut |ck, gn| {
             let s = ck.st.star;
             let p = gn.v(ck, "P", s);
@@ -1074,7 +1074,7 @@ impl Checker {
     }
 
     /// G : k ≡ k′ with k, k′ : u ≡ u′ between maps P → N
-    fn mf_eq2_parts(&mut self, g: TmId) -> R<(TmId, TmId, TmId, TmId, TmId, TmId)> {
+    pub(crate) fn mf_eq2_parts(&mut self, g: TmId) -> R<(TmId, TmId, TmId, TmId, TmId, TmId)> {
         let gt = self.infer(g)?;
         let Ty::Eqv(kt, k, k2) = self.st.tyd(gt).clone() else { return Err("internal: eq2".into()) };
         let Ty::Eqv(mt, u, u2) = self.st.tyd(kt).clone() else { return Err("internal: eq2".into()) };
@@ -1146,7 +1146,7 @@ impl Checker {
     /// carry betaC of σ at j and the user's cell d_j (review N-2's (unit)
     /// at the composite morphism, at a cell entry)
     #[allow(clippy::too_many_arguments)]
-    fn mf_cone_cell(&mut self, b: BrepId, sg: &[TmId], tau: &[TmId], h: TmId, k: &[TmId], j: usize, de: TmId, pts: &HashMap<usize, (TmId, TmId)>, cs: &[TmId]) -> R<TmId> {
+    pub(crate) fn mf_cone_cell(&mut self, b: BrepId, sg: &[TmId], tau: &[TmId], h: TmId, k: &[TmId], j: usize, de: TmId, pts: &HashMap<usize, (TmId, TmId)>, cs: &[TmId]) -> R<TmId> {
         let (iu, iv) = self.mf_cell_ends(b, j)?;
         let (&(ceu, du), &(cev, dv)) = match (pts.get(&iu), pts.get(&iv)) {
             (Some(a), Some(c)) => (a, c),
@@ -1194,7 +1194,7 @@ impl Checker {
     }
 
     /// k′_i(τ, k) ≡ r_i for k_i = det_i(k) ; r_i
-    fn mf_cancel(&mut self, b: BrepId, tau: &[TmId], k: &[TmId], i: usize) -> R<TmId> {
+    pub(crate) fn mf_cancel(&mut self, b: BrepId, tau: &[TmId], k: &[TmId], i: usize) -> R<TmId> {
         let ups = self.sig_upsilon(b)?;
         let d = self.cone_det_at(b, &ups, tau, k, i, true)?;
         let (_, r) = self.etr_parts(k[i])?;
@@ -1231,7 +1231,7 @@ impl Checker {
     /// r_i := α⁻¹ ; (e_i ▹ h) ; ce_i, over X : conj(e_u, j0 ▹ L, e_v) ≡ s_j and
     /// D_v : |ce_v| ≡ c_v
     #[allow(clippy::too_many_arguments)]
-    fn mf_h6(&mut self, j0: TmId, l: TmId, h: TmId, eu: TmId, ev: TmId, sj: TmId, x: TmId, ceu: TmId, cev: TmId, cv: TmId, dv: TmId) -> R<TmId> {
+    pub(crate) fn mf_h6(&mut self, j0: TmId, l: TmId, h: TmId, eu: TmId, ev: TmId, sj: TmId, x: TmId, ceu: TmId, cev: TmId, cv: TmId, dv: TmId) -> R<TmId> {
         let hd = self.mf_head("mf_h6", &mut |ck, gn| {
             let s = ck.st.star;
             let p = gn.v(ck, "P", s);
@@ -1310,7 +1310,7 @@ impl Checker {
 
     /// T : |ce_u⁻¹| ; ((s_j ▹ h) ; c_v) ≡ τ_j from d's ≡ De : (s_j ▹ h) ; c_v ≡
     /// c_u ; τ_j and D_u : |ce_u| ≡ c_u
-    fn mf_cone_t(&mut self, ceu: TmId, du: TmId, de: TmId) -> R<TmId> {
+    pub(crate) fn mf_cone_t(&mut self, ceu: TmId, du: TmId, de: TmId) -> R<TmId> {
         let ceus = self.esym1(ceu)?;
         let a = self.coh_abs(ceus)?;
         let w = self.mf_vwl(a, de)?; // a ; ((s_j▹h) ; c_v) ≡ a ; (c_u ; τ_j)
@@ -1351,7 +1351,7 @@ impl Checker {
     }
 
     /// a ; f ≡ a ; g from e : f ≡ g, for 2-cells a : x → y, f, g : y → z
-    fn mf_vwl(&mut self, a: TmId, e: TmId) -> R<TmId> {
+    pub(crate) fn mf_vwl(&mut self, a: TmId, e: TmId) -> R<TmId> {
         let hd = self.mf_head("mf_vwl", &mut |ck, gn| {
             let s = ck.st.star;
             let p = gn.v(ck, "P", s);

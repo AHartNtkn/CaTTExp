@@ -358,6 +358,7 @@ Core/PlanarSubstValue.v
 Core/PlanarWhiskerExamples.v
 Core/PlanarWordFuel.v
 Core/WhiskerReading.v
+Core/WhiskerShape.v
 Core/Relabel.v
 Core/RenameHeads.v
 Core/RelabelTyping.v
@@ -396,6 +397,8 @@ Core/ConeCellsExamples.v
 Core/PlanarRule.v
 Core/PlanarRuleExamples.v
 Core/PlanarTree.v
+Core/MiddleTowers.v
+Core/MiddleTowersKernel.v
 Core/PlanarTreeExamples.v
 Core/PlanarComparison.v
 Core/PlanarWordExamples.v

@@ -1320,6 +1320,17 @@ impl Checker {
                                             eprintln!("KT: R_f = IKM: {}; types equal: {}; R_g = IKG: {}; types equal: {}", rf == ikf, tr == ti, rg == ikg, tr2 == ti2);
                                             eprintln!("   R_f: {}", self.abc_tree(rf, 0));
                                             eprintln!("   IKM: {}", self.abc_tree(ikf, 0));
+                                            if std::env::var("KIKG").is_ok() {
+                                                eprintln!("   R_g: {}", self.abc_tree(rg, 0));
+                                                eprintln!("   IKG: {}", self.abc_tree(ikg, 0));
+                                                let (h1, h2) = (match self.st.tmd(ikf) { Tm::Coh(h, _) => *h, _ => 0 }, match self.st.tmd(ikg) { Tm::Coh(h, _) => *h, _ => 0 });
+                                                eprintln!("   IKG head = IKM head: {}", h1 == h2);
+                                                let Tm::Coh(_, ga) = self.st.tmd(ikg).clone() else { return Err("IKG".into()) };
+                                                let mut ex: Vec<(String, TmId)> = vec![];
+                                                for (i, t) in ga.iter().enumerate() { if ex.iter().any(|e| e.1 == *t) { continue; } let ty = self.infer(*t)?; if matches!(self.st.tyd(ty), Ty::Star) { continue; } ex.push((format!("!G{}", i), *t)); }
+                                                let exr: Vec<(&str, TmId)> = ex.iter().map(|(n, t)| (n.as_str(), *t)).collect();
+                                                match self.rt_gen_auto(ikg, rg, &exr) { Ok(g) => { let _ = self.infer(g)?; eprintln!("KT: IKG ≡ R_g ok"); } Err(e) => eprintln!("KT: IKG ≡ R_g failed: {}", e.chars().take(900).collect::<String>()) }
+                                            }
                                             if std::env::var("KBCA_K5G").is_ok() {
                                                 let (xi, _, th) = self.ac_arrow_ends(b, g)?;
                                                 let chx = self.ac_betac_leg(b, w, c, c2, m, xi)?;
@@ -1601,6 +1612,7 @@ impl Checker {
                                                 Ok(g) => { let t = self.infer(g)?; eprintln!("KT: IKM ≡ R_f auto ok ({})", self.pp_ty(t).len()); }
                                                 Err(e) => eprintln!("KT: IKM ≡ R_f auto failed: {}", e.chars().take(1500).collect::<String>()),
                                             }
+                                            for (ikf, rf, side) in [(ikf, rf, 'M'), (ikg, rg, 'G')] { if side == 'G' && std::env::var("KIKG2").is_err() { continue; } if side == 'M' && std::env::var("KIKG2").is_ok() { continue; } eprintln!("KT: side {}", side);
                                             if std::env::var("KIKM").is_ok() {
                                                 let mut ex: Vec<(&str, TmId)> = ex14.iter().take(4).cloned().collect();
                                                 let mut found: Vec<TmId> = vec![];
@@ -1802,7 +1814,7 @@ impl Checker {
                                                     Ok(g) => { let t = self.infer(g)?; eprintln!("KT: IKM ≡ R_f (objects) ok ({})", self.pp_ty(t).len()); }
                                                     Err(e) => { let n = e.chars().count(); eprintln!("KT: IKM ≡ R_f (objects) failed: {} ... {}", e.chars().take(300).collect::<String>(), e.chars().skip(n.saturating_sub(1500)).collect::<String>()) }
                                                 }
-                                            }
+                                            } }
                                             match self.rt_gen_k(None, ikf, rf, &ex14) {
                                                 Ok(g) => { let t = self.infer(g)?; eprintln!("KT: IKM ≡ R_f ex14 ok ({})", self.pp_ty(t).len()); }
                                                 Err(e) => eprintln!("KT: IKM ≡ R_f ex14 failed: {}", e.chars().take(1500).collect::<String>()),

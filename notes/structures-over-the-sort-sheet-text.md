@@ -2,6 +2,8 @@
 
 *2026-12-28, ledger S139. Thread "Design a universe of ω-categories". Draft, **read** by "Check kernel derivations and decidability" (`reviews/structures-over-the-sort-sheet-text-check-2026-12-28.md`), with its points D-1 to D-4 written in. The text on fixed families is newer (`reviews/fixed-families-by-their-form-check-2026-12-28.md`). Nothing here is on the sheet. It shows what `structures-over-the-sort.md` costs in the sheet (`../spec/kernel-summary.md`), with the repairs of all its readings written in.*
 
+*A shorter text for the same rules is in `structures-over-a-base.md` (2026-12-28).*
+
 ## 0. The cost
 
 - **One paragraph,** §1 below, as a new part of sheet §8, after descent and the full image.

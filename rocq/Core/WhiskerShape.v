@@ -1,5 +1,12 @@
-(* S141 (notes/open-issues.md): the shape of the input word's reading of the generic
-   whiskering pattern ([pat] of Core/PlanarWhiskerExamples.v), for every list. *)
+(* S141 (notes/open-issues.md) at height 1: the input word reads the generic whiskering
+   pattern ([pat] of Core/PlanarWhiskerExamples.v), for every list of n places, every
+   nonempty set of places that carry and every gap g ≤ n, as the disk of dimension 2 with
+   the type of its top cell ([reading_pat], [reads_disk]), so the kernel's coherence rule
+   accepts it ([accept_pat]). The steps follow [Generic.word_reading]: the entries and
+   nodes of the context, its tree (the node f with h_j above the places that carry), its
+   parts, the input word and the columns of the shape placed in gap g, the vertices,
+   the value of f with h put in (the tree itself), the layout o₀, o₁, f, f′, c and the
+   reading of each type. Height 2 and up is open (S141). *)
 From Stdlib Require Import Bool.Bool Lists.List Arith.PeanoNat Lia.
 From CaTTExp Require Import Core.Syntax Core.Typing Core.Cells Core.Contract Core.Multimap Core.Structures Core.MultimapStructures Core.Kernel Core.PlanarTree Core.PlanarWhiskerExamples.
 Import ListNotations.

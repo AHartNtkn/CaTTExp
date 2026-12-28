@@ -24,6 +24,8 @@ The sheet has "X : ⋆ over B" with entries over a term w : (S⃗ ▸ B), stated
 
 > A carrier may be declared X : ⋆ over B, with B an object over Γ or ⋆. This gives p : (X ▸ B), written El when B = ⋆. An entry that ends in X is declared over a term w : (S⃗ ▸ B), and stands for d and o_d : d ; p ≡ w. A cell is declared over ω, and stands for r and r ▹ p ≡ ω. When B = ⋆, a term is a *fixed family* (S4), and a cell stands after the whole source or before it.
 
+> *Correction, same day:* "after or before" is too much. For a fixed side of El only its own gap gives a map of total objects. The other gap fails for the reason of D-3. Read "in the gap of the side of the families" (`structures-over-a-base-check-2026-12-28.md` §4).
+
 *Why the difference is not a second idea.* For B over Γ, *every* term into B is preserved by morphisms, by (nat). For ⋆, the fixed families are exactly the terms for which (nat) holds. So "fixed" is the meaning of "a term into ⋆", and the sentence on (nat) ("the target of C may be a cell of type ≡ between fixed families") is (nat) at the target B, read at B = ⋆. It needs no sentence of its own.
 
 ### S2. Full over the base

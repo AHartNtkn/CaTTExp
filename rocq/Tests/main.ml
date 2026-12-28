@@ -12,10 +12,11 @@ let run_test t = match t () with Inl j -> run j
 let names = ["identities, composites, whiskerings and cells at the free arrow"; "(arrow), and (con) along it"; "residuals"; "(eqv)"; "objects named by the rules, and (prod)";
   "signatures over objects"; "entries over the sort"; "cones of families"; "a small universe"; "morphisms over the sort"; "notions that no rule mentions"; "side conditions that hold"; "side conditions that fail"]
 let slow_names = ["(img) and (fill)"; "more morphisms over the sort"; "morphisms with an arrow over the sort"; "morphisms of the small universe"]
+let stopped = "stopped at the time limit"                 (* wrong in every group, also where a test must be refused *)
 let verdict limit t =
   tidy ();
   Sys.set_signal Sys.sigalrm (Sys.Signal_handle (fun _ -> raise Slow)); ignore (Unix.alarm limit);
-  let r = (try run_test t; Ok () with Bad e -> Error (show e) | Slow -> Error "stopped at the time limit") in ignore (Unix.alarm 0); r
+  let r = (try run_test t; Ok () with Bad e -> Error (show e) | Slow -> Error stopped) in ignore (Unix.alarm 0); r
 let () =
   let args = List.tl (Array.to_list Sys.argv) in
   let (slow, args) = match args with "slow" :: r -> (true, r) | r -> (false, r) in
@@ -26,7 +27,7 @@ let () =
       print_endline (match verdict limit (List.nth (snd (snd (List.nth groups (int_of_string g))) ()) (int_of_string i)) with Ok () -> "ok" | Error e -> e)
   | _ -> let wrong = ref 0 in let only = match args with ["group"; g] -> Some (int_of_string g) | _ -> None in
       List.iteri (fun k (name, (expected, tests)) -> if only = None || only = Some k then let t0 = Unix.gettimeofday () in let tests = tests () in let bad = ref 0 in
-        List.iteri (fun i t -> let r = verdict limit t in if (r = Ok ()) <> expected then begin incr bad;
+        List.iteri (fun i t -> let r = verdict limit t in if (r = Ok ()) <> expected || r = Error stopped then begin incr bad;
           Printf.printf "  %d, test %d: %s\n%!" k i (match r with Ok () -> "accepted, and it must be refused" | Error e -> String.sub e 0 (min 300 (String.length e))) end) tests;
         wrong := !wrong + !bad;
         Printf.printf "%2d %-66s %3d tests, %d wrong (%.1fs)\n%!" k name (List.length tests) !bad (Unix.gettimeofday () -. t0)) groups;

@@ -168,7 +168,7 @@ with sliced_b (n : nat) (hid : list entry) (Z : tm) (vis es : list entry) : bool
 Definition dir_mode (P : sg) := match dir_of P with First => FirstOnly | Last => LastOnly end.
 (* It finds only the families El of carriers in C, and these are well typed since they are variables. For an object over Γ it
    looks for one term of ⋆ whose total object it is, S ×_z E for the family El of a first structure μP and z : S → X
-   ([generated]). For the others it says yes to w ≡ w′ without a source, and no to a cell between w and w′ *)
+   ([generated], which is only right for a W that is over Γ as a whole; [family] below asks for that). For the others it says yes to w ≡ w′ without a source, and no to a cell between w and w′ *)
 (* the place of the carrier under an entry El with the total object j, and the variance and side *)
 Fixpoint el_place (es : list entry) (j : nat) : option (nat * (sign * side)) := match es with [] => None
   | el v s 8 :: es' => if j =? total entry_size es' then Some (j - (match es' with proj _ :: _ => 2 | _ => 1 end), (v, s)) else el_place es' j

@@ -404,6 +404,16 @@ impl Checker {
         let l2 = lk(self, cyi, mhi)?;
         let t = self.infer(mhi)?;
         let out0 = format!("CY/MVI links {} {} rr {}", l1, l2, self.pp_ty(t).len());
+        let (_, _, mr) = self.eq_ends(cyi)?;
+        let _ = mr;
+        let x6 = self.abc_fold(cyi, mhi).map_err(|x| format!("[fold 6] {}", x))?;
+        let x5 = self.abc_fold(s12i, x6).map_err(|x| format!("[fold 5] {}", x))?;
+        let x4 = self.abc_fold(sqe2, x5).map_err(|x| format!("[fold 4] {}", x))?;
+        let x3 = self.abc_fold(sqe, x4).map_err(|x| format!("[fold 3] {}", x))?;
+        let x2 = self.abc_fold(s2, x3).map_err(|x| format!("[fold 2] {}", x))?;
+        let x1 = self.abc_fold(s1, x2).map_err(|x| format!("[fold 1] {}", x))?;
+        let tx = self.infer(x1)?;
+        let out0 = out0 + &format!(" FOLD {}", self.pp_ty(tx).len());
         let t = self.infer(s12i)?;
         let out = out0 + &format!("s1 {} s2 {} SQE {} links: {} {}", self.pp(s1).len(), self.pp(s2).len(), self.pp_ty(t).len(), { let Tm::Coh(_, a) = self.st.tmd(sqer).clone() else { return Err("x".into()) }; *a.last().unwrap() == sq2l }, { let (_, _, r) = self.eq_ends(sqe2)?; let Tm::Coh(_, a) = self.st.tmd(r).clone() else { return Err("x".into()) }; *a.last().unwrap() == s12l });
         Ok(out)
@@ -758,5 +768,70 @@ impl Checker {
         let mut a = ins;
         a.extend([out, f, g, s, s2, ks, t, t2, kt, m, y, k]);
         self.coh_at(h, a)
+    }
+}
+
+impl Checker {
+    /// MV2C : mv2(kf, kg, ks, kt; m) ≡ mv2(kf, kg, ks, kt; m′) from E : m ≡ m′
+    pub(crate) fn abc_mv2c(&mut self, kf: TmId, kg: TmId, ks: TmId, kt: TmId, e: TmId) -> R<TmId> {
+        let (_, m, m2) = self.eq_ends(e)?;
+        let args0 = self.mv2_args(kf, kg, ks, kt, m)?;
+        let n = args0.len() - 14;
+        let h = self.mf_head(&format!("abc_mv2c{}", n), &mut |ck, gn| {
+            let v = ck.mv2_ctx(gn, n)?;
+            let (kf, kg, ks, kt, m) = (v[0], v[1], v[2], v[3], v[4]);
+            let mt = ck.infer(m)?;
+            let m2 = gn.v(ck, "m2", mt);
+            let t = ck.eqv_of(m, m2)?;
+            gn.v(ck, "E", t);
+            let l = ck.mv2_at(kf, kg, ks, kt, m)?;
+            let r = ck.mv2_at(kf, kg, ks, kt, m2)?;
+            ck.eqv_of(l, r)
+        })?;
+        let mut a = args0;
+        a.extend([m2, e]);
+        self.coh_at(h, a)
+    }
+
+    /// MVHC : mvh(ks, kt; m) ≡ mvh(ks, kt; m′) from E : m ≡ m′
+    pub(crate) fn abc_mvhc(&mut self, ks: TmId, kt: TmId, e: TmId) -> R<TmId> {
+        let (_, m, m2) = self.eq_ends(e)?;
+        let l0 = self.mvh_pub(ks, kt, m)?;
+        let Tm::Coh(_, la) = self.st.tmd(l0).clone() else { return Err("internal: MVHC".into()) };
+        let n = la.len() - 10;
+        let h = self.mf_head(&format!("abc_mvhc{}", n), &mut |ck, gn| {
+            let (_, _, mt) = ck.gmaps(gn, n);
+            let f = gn.v(ck, "f", mt);
+            let g = gn.v(ck, "g", mt);
+            let ct = ck.st.arr(mt, f, g);
+            let s = gn.v(ck, "s", ct);
+            let s2 = gn.v(ck, "s2", ct);
+            let tt = ck.st.ty(Ty::Eqv(ct, s, s2));
+            let ks = gn.v(ck, "ks", tt);
+            let t = gn.v(ck, "t", ct);
+            let t2 = gn.v(ck, "t2", ct);
+            let tt = ck.st.ty(Ty::Eqv(ct, t, t2));
+            let kt = gn.v(ck, "kt", tt);
+            let mty = ck.st.arr(ct, s, t);
+            let m = gn.v(ck, "m", mty);
+            let m2 = gn.v(ck, "m2", mty);
+            let tt = ck.eqv_of(m, m2)?;
+            gn.v(ck, "E", tt);
+            let l = ck.mvh_pub(ks, kt, m)?;
+            let r = ck.mvh_pub(ks, kt, m2)?;
+            ck.eqv_of(l, r)
+        })?;
+        let mut a = la.clone();
+        a.extend([m2, e]);
+        self.coh_at(h, a)
+    }
+
+    /// fold A ≡ mv2(K; B) with B ≡ C into A ≡ mv2(K; C)
+    pub(crate) fn abc_fold(&mut self, a: TmId, b: TmId) -> R<TmId> {
+        let (_, _, r) = self.eq_ends(a)?;
+        let Tm::Coh(_, la) = self.st.tmd(r).clone() else { return Err("fold: not a move".into()) };
+        let nn = la.len() - 14;
+        let c = self.abc_mv2c(la[nn + 3], la[nn + 6], la[nn + 9], la[nn + 12], b)?;
+        self.mf_etr(a, c)
     }
 }

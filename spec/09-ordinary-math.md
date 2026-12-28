@@ -205,9 +205,9 @@ A **structure** of Δ on A, or **model**, gives a value to each entry, with A fo
 
 - **(form)** gives the object and its structure υ. For a first signature it is written μΔ, with structure η, and it is called the **initial model**. For a last one it is ∀Δ, with structure π.
 - **(lift)** gives, for a structure σ on A, a morphism [σ]: from υ to σ, or from σ to υ. It is written rec_σ and Λσ in the two cases. If all sources of a first signature are over Γ, there is also a [σ] for a structure σ on ⋆, that is, a family for each operation and a map of families for each cell. It is a family over μΔ, and it is derived (§9.2, descent).
-- **(unit)** says: *to give a cell for every morphism between a structure τ and υ, give it for the lift.* So let C be a type that depends on a morphism h, from υ to τ or from τ to υ. From p : C[[τ]] one gets p⦃h⦄ : C, for all h.
+- **(unit)** is the case (lift) of (con) (chapter 3, §3.2). It says: *to give a cell for every morphism between a structure τ and υ, give it for the lift.* So let C be a type that depends on a morphism h, from υ to τ or from τ to υ. From p : C[[τ]] one gets p⦃h⦄ : C, for all h.
 - **(unit-β)** says that p⦃[τ]⦄ ≡ p.
-- **(nat)** says: *to give a cell for every morphism h out of σ, give it for the identity of σ.* So let C be a type that depends on a structure τ and a morphism h : σ → τ. From p : C[σ, 1_σ] one gets p⟨h⟩ : C, for all τ and h.
+- **(nat)** is the case (mor) of (con). It says: *to give a cell for every morphism h out of σ, give it for the identity of σ.* So let C be a type that depends on a structure τ and a morphism h : σ → τ. From p : C[σ, 1_σ] one gets p⟨h⟩ : C, for all τ and h.
 - **(nat-β)** says that p⟨1_σ⟩ ≡ p.
 
 *The idea of (nat)* is that of contraction in chapter 3. There a pair (y, c : u ≡ y) is contracted to (u, refl). Here a pair (τ, h : σ → τ) is contracted to (σ, 1_σ). The reason is the same: σ with its identity is the first among the structures with a morphism from σ.
@@ -220,7 +220,7 @@ A **structure** of Δ on A, or **model**, gives a value to each entry, with A fo
 - *Every term is natural.* Let c : S → T be a term over the entries of Δ. Then c[σ] ; T(h) ≡ S(h) ; c[τ] for every morphism h, since this holds at the identity. Here c may contain opaque definitions (chapter 1, §1.6). So a library can hide the body of a definition, and its users can still use that it is natural.
 - *Lifts are unique.* This is (unit): at the type [τ] ≡ h it is enough to give refl at h = [τ]. (nat) adds that lifts change with the structure in the expected way. For h : σ → τ one gets [σ] ; h ≡ [τ] for first structures, and h ; [τ] ≡ [σ] for last ones.
 
-*Why (nat-β) and (unit-β) are needed.* Without them nothing says which cells p⟨h⟩ and p⦃h⦄ are. For example, refl⦃h⦄ could be a loop that no rule decides. They play the role of (coh-β).
+*Why (nat-β) and (unit-β) are needed.* Without them nothing says which cells p⟨h⟩ and p⦃h⦄ are. For example, refl⦃h⦄ could be a loop that no rule decides. They are (con-β) at these two cases.
 
 **Inputs beside the carrier.** A multimap has several inputs, and the rule has to say what it means that a first or last structure is one of them. It says so in two cases.
 - *The free arrow,* (arrow): for I := ⟦D¹⟧, a j-cell between multimaps (X, I, Y ▸ A), in the gap before I, is the same as a j-cell at each end of I and a (j+1)-cell between them (chapter 8, §8.0). It follows that a k-cell between multimaps (X, Y ▸ A) is the same as a multimap with one more input, (X, ⟦Dᵏ⟧, Y ▸ A). This is (shape). So everything that the rule says about maps holds for cells of every dimension.

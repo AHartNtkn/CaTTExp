@@ -2275,6 +2275,8 @@ impl Checker {
         self.rt_gen_k(None, l, r, &atoms)
     }
 
+    pub(crate) fn tms_in_ty_pub(&self, t: TyId, out: &mut Vec<TmId>) { self.tms_in_ty_c(t, out) }
+
     fn tms_in_ty_c(&self, t: TyId, out: &mut Vec<TmId>) {
         match self.st.tyd(t).clone() {
             Ty::Star => {}

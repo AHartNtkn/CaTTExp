@@ -1250,10 +1250,33 @@ impl Checker {
                                 eprintln!("KT: MVSOLVE ok");
                                 let _ = a0;
                                 let ex14: Vec<(&str, TmId)> = vec![("K", kk), ("z0", upz[0]), ("z1", upz[1]), ("zi", upz[2]),
-                                    ("cy", pfa[0]), ("!tcx", pfa[1]), ("cf", pfa[2]), ("cy2", pga[0]), ("!tcx2", pga[1]), ("cf2", pga[2]),
+                                    ("cy", pfa[0]), ("!tcx", pfa[1]), ("%cf", pfa[2]), ("cy2", pga[0]), ("!tcx2", pga[1]), ("%cf2", pga[2]),
                                     ("P", pf), ("k0P", k0p), ("k1P", k1p), ("kiP", kip), ("Q", pg), ("k0Q", k0q), ("k1Q", k1q), ("kiQ", kiq),
                                     ("!mxt", a1[2]), ("my", sgm.aks[0][2]), ("!rr", rp[7]), ("!rl", rp[0]), ("!k0r", rp[1]), ("!k1r", rp[2]), ("kir", rp[3]),
                                     ("!Z0", z0k), ("!RTS0", rts0), ("!Z1", z1k), ("!RTS1", rts1), ("m", mm_), ("k0m", k0m), ("k1m", k1m), ("kim", rp[6])];
+                                if std::env::var("KBCA_L14W").is_ok() {
+                                    let stop: std::collections::HashSet<TmId> = ex14.iter().map(|x| x.1).collect();
+                                    let target = { let Tm::Coh(_, a) = self.st.tmd(pfa[1]).clone() else { return Err("tcx".into()) }; a.clone() };
+                                    let _ = target;
+                                    fn walk(ck: &mut Checker, t: TmId, stop: &std::collections::HashSet<TmId>, u: TmId, path: &mut Vec<String>, seen: &mut std::collections::HashSet<TmId>, hits: &mut usize) {
+                                        if stop.contains(&t) || !seen.insert(t) || *hits > 6 { return; }
+                                        if t == u { *hits += 1; eprintln!("L14W: {}", path.join(" > ")); return; }
+                                        let ch: Vec<TmId> = match ck.st.tmd(t).clone() { Tm::Coh(_, a) | Tm::MM(_, a) | Tm::Sg(_, _, a) => a, Tm::Des(_, a) => vec![a], _ => vec![] };
+                                        let nm = ck.abc_hname(t).unwrap_or_else(|| ck.pp(t).chars().take(30).collect());
+                                        for (i, c) in ch.into_iter().enumerate() { path.push(format!("{}#{}", nm, i)); walk(ck, c, stop, u, path, seen, hits); path.pop(); }
+                                    }
+                                    let u1x = { let Tm::Coh(_, a) = self.st.tmd(pfa[1]).clone() else { return Err("tcx".into()) }; a[a.len() - 3] };
+                                    eprintln!("L14W: u1x = {}", self.pp(u1x));
+                                    let mut seen = Default::default(); let mut hits = 0;
+                                    walk(self, k14, &stop, u1x, &mut vec![], &mut seen, &mut hits);
+                                    walk(self, gr, &stop, u1x, &mut vec!["gr".into()], &mut seen, &mut hits);
+                                    for (nm, at) in ex14.clone() {
+                                        let ty = self.infer(at)?;
+                                        let mut ws = vec![]; self.tms_in_ty_pub(ty, &mut ws);
+                                        let mut seen = Default::default(); let mut hits = 0;
+                                        for w in ws { walk(self, w, &stop, u1x, &mut vec![format!("type of {}", nm)], &mut seen, &mut hits); }
+                                    }
+                                }
                                 let gp = self.rt_gen_k(None, ml, gr, &ex14).map_err(|e| format!("[G′] {}", e.chars().take(1500).collect::<String>()))?;
                                 eprintln!("KT: L14's G′ ok");
                                 let mi = self.abc_mvinv(ci)?;

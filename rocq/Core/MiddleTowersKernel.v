@@ -572,7 +572,8 @@ Theorem cells_induction_at_refl P B a A : ok_ctx _ T P -> ok_ty _ T P B -> ok_tm
   forall G s d, ok_sub _ T G s P -> ok_tm _ T G d (subst_ty (at_refl R P B a A) s) ->
   ok_tm _ T G (J_comp R P B a A s d) (eqv (subst_ty (at_refl R P B a A) s) (J R P B a A s d (subst_tm a s) (subst_tm (refl_ R B a) s)) d).
 Proof. intros wP dB da sA dA co lA. exact (J_comp_ok_at R T rows_d name_refl_d P B a A wP dB da sA dA (refl_cells P B a wP dB co da) lA). Qed.
-(* |c| at every cell type with no ≡ level and its cells in a gap g ≥ 1, every dimension *)
+(* |c| at every cell type with no ≡ level and its cells in a gap g ≥ 1, every dimension:
+   between cells, not between maps (a map type has last_gaps true) *)
 Theorem arrow_cells G B a b c : ok_ty _ T G B -> cells_only B = true -> last_gaps B = false ->
   ok_tm _ T G a B -> ok_tm _ T G b B -> ok_tm _ T G c (eqv B a b) -> ok_tm _ T G (arrow_gap (top_gap B) B a b c) (arrg B a b (top_gap B)).
 Proof.

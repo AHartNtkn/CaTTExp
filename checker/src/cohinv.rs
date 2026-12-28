@@ -168,9 +168,9 @@ impl Checker {
                         // a step whose substitution is ill typed is skipped
                         // (the kernel checks the display in any case)
                         let (mut a2, mut s2) = (alive.clone(), sub.clone());
-                        if self.apply_step(&vids, &mut a2, &mut s2, j, i, u).is_ok() {
-                            best = Some((i, a2, s2));
-                            break;
+                        match self.apply_step(&vids, &mut a2, &mut s2, j, i, u) {
+                            Ok(()) => { best = Some((i, a2, s2)); break; }
+                            Err(e) => { if std::env::var("KPLAN_DBG2").is_ok() { eprintln!("plan: step {} removes {} is ill typed: {}", j, i, e.chars().take(600).collect::<String>()); } }
                         }
                     }
                 }

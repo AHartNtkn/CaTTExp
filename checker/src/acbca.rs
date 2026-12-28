@@ -1482,6 +1482,78 @@ impl Checker {
                                                         }
                                                     }
                                                 }
+                                                if std::env::var("K5LK2").is_ok() {
+                                                    let mut st = vec![x5, r5]; st.extend(ex.iter().map(|x| x.1));
+                                                    let mut seen = std::collections::HashSet::new(); let mut k = 0;
+                                                    let mut found: Vec<TmId> = vec![];
+                                                    while let Some(t) = st.pop() {
+                                                        if !seen.insert(t) { continue; }
+                                                        match self.st.tmd(t).clone() {
+                                                            Tm::Sg(SgK::Unit(c), bb, a) => {
+                                                                if let Ok(n) = self.cone_check(bb) { if a.len() == 2 * n + 1 { let c0 = self.ac_c0(bb, &a[..n])?; if c != c0 && !found.contains(&t) { found.push(t); } } }
+                                                                st.extend(a);
+                                                            }
+                                                            Tm::Sg(_, _, a) | Tm::Coh(_, a) | Tm::MM(_, a) => st.extend(a),
+                                                            _ => {}
+                                                        }
+                                                        if let Ok(ty) = self.infer(t) { let mut ws = vec![]; self.tms_in_ty_pub(ty, &mut ws); st.extend(ws); }
+                                                    }
+                                                    for x in found {
+                                                        match (self.rt_lkr(x), self.rt_lkrt(x)) {
+                                                            (Ok(l), Ok(t)) => { lkn.push((format!("!LKX{}", k), x)); lkn.push((format!("!LKR{}", k), l)); lkn.push((format!("!LKT{}", k), t)); eprintln!("KT: LKR/LKRT {} ok", k); k += 1; }
+                                                            (a, b) => eprintln!("KT: LKR/LKRT failed: {:?} {:?}", a.err().map(|e| e.chars().take(200).collect::<String>()), b.err().map(|e| e.chars().take(300).collect::<String>())),
+                                                        }
+                                                    }
+                                                }
+                                                if std::env::var("K5BRT").is_ok() {
+                                                    let mut st = vec![x5, r5]; st.extend(ex.iter().map(|x| x.1)); st.extend(lkn.iter().map(|x| x.1));
+                                                    let mut seen = std::collections::HashSet::new();
+                                                    let mut taus: Vec<(BrepId, Vec<TmId>)> = vec![];
+                                                    let mut lktaus: Vec<Vec<TmId>> = vec![];
+                                                    let mut tus: Vec<TmId> = vec![];
+                                                    while let Some(t) = st.pop() {
+                                                        if !seen.insert(t) { continue; }
+                                                        match self.st.tmd(t).clone() {
+                                                            Tm::Sg(SgK::Lift(0), bb, a) => { if self.cone_check(bb).is_ok() && !taus.iter().any(|x| x.0 == bb && x.1 == a) { taus.push((bb, a.clone())); } st.extend(a); }
+                                                            Tm::Sg(SgK::Unit(c), bb, a) => {
+                                                                if let Ok(n) = self.cone_check(bb) { if a.len() == 2 * n + 1 { let c0 = self.ac_c0(bb, &a[..n])?; if c != c0 { lktaus.push(a[..n].to_vec()); } } }
+                                                                else if a.len() == 5 && std::env::var("K5TLK").is_ok() && !tus.contains(&t) { tus.push(t); }
+                                                                st.extend(a);
+                                                            }
+                                                            Tm::Sg(_, _, a) | Tm::Coh(_, a) | Tm::MM(_, a) => st.extend(a),
+                                                            _ => {}
+                                                        }
+                                                        if let Ok(ty) = self.infer(t) { let mut ws = vec![]; self.tms_in_ty_pub(ty, &mut ws); st.extend(ws); }
+                                                    }
+                                                    let mut k = 0;
+                                                    for tu in tus.clone() {
+                                                        let Tm::Sg(_, tb, _) = self.st.tmd(tu).clone() else { continue };
+                                                        let r: R<(TmId, TmId, TmId)> = (|| { let tk = self.ac_tlk(tb, tu)?; Ok((tk, self.rt_lkr(tk)?, self.rt_lkrt(tk)?)) })();
+                                                        match r {
+                                                            Ok((x, l, t_)) => {
+                                                                let ptu = self.pp(tu);
+                                                                eprintln!("KT: TLK {} ok at {}", k, ptu.chars().take(160).collect::<String>());
+                                                                if let Ok(f) = std::env::var("K5TLKF") { if !f.split(';').any(|q| ptu.chars().take(160).collect::<String>().contains(q)) { continue; } } lkn.push((format!("!TKX{}", k), x)); lkn.push((format!("!TKR{}", k), l)); lkn.push((format!("!TKT{}", k), t_)); k += 1; }
+                                                            Err(e) => eprintln!("KT: TLK at {}: {}", self.pp(tu).chars().take(60).collect::<String>(), e.chars().take(200).collect::<String>()),
+                                                        }
+                                                    }
+                                                    for (bb, tau) in taus {
+                                                        if lktaus.contains(&tau) { continue; }
+                                                        let n = self.cone_check(bb)?;
+                                                        for j in 1..n {
+                                                            let r: R<(TmId, TmId)> = (|| {
+                                                                let beta = self.cone_beta_eq(bb, &tau, j)?;
+                                                                let (ls, d) = self.etr_parts(beta)?;
+                                                                let l = self.esym_arg_pub(ls)?;
+                                                                Ok((beta, self.rt_brt(l, d)?))
+                                                            })();
+                                                            match r {
+                                                                Ok((b_, t_)) => { eprintln!("KT: BRT at {} leg {} ok", self.pp(tau[0]), j); lkn.push((format!("!BB{}", k), b_)); lkn.push((format!("!BRT{}", k), t_)); k += 1; }
+                                                                Err(e) => eprintln!("KT: BRT at {} leg {}: {}", self.pp(tau[0]), j, e.chars().take(150).collect::<String>()),
+                                                            }
+                                                        }
+                                                    }
+                                                }
                                                 for (nm, x) in &lkn { ex.push((nm.as_str(), *x)); }
                                                 let nbn: Vec<String> = (0..nbs.len()).map(|i| format!("!nb{}", i)).collect();
                                                 for (i, &x) in nbs.iter().enumerate() { ex.push((nbn[i].as_str(), x)); }

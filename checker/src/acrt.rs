@@ -2576,6 +2576,99 @@ impl Checker {
         self.coh_at(hd, args)
     }
 
+    /// LKRT : X ≡ UNLKR(LKR(X)), the round trip of `rt_lkr` (a coherence
+    /// over LKR's context), so that a GEN can take Λ := LKR(X) as an atom
+    /// that contracts the lift's equation and LKRT as one that contracts X
+    pub(crate) fn rt_lkrt(&mut self, x: TmId) -> R<TmId> {
+        let lam = self.rt_lkr(x)?;
+        let (_, l, r) = self.eq_ends(x)?;
+        let (as_, b) = self.etr_parts(l)?;
+        let a = self.esym_arg_pub(as_)?;
+        let (ls, d) = self.etr_parts(b)?;
+        let ll = self.esym_arg_pub(ls)?;
+        let (mt, nn, pp) = self.eq_ends(ll)?;
+        let (_, _, uu) = self.eq_ends(d)?;
+        let (_, _, hh) = self.eq_ends(a)?;
+        let (ws, c) = self.io(mt)?;
+        let n = ws.len();
+        // UNLKR : A⁻¹ ; (L⁻¹ ; D) ≡ R from Λ : L ≡ D ; (R⁻¹ ; A⁻¹)
+        let un = self.mf_head(&format!("rt_unlkr{}", n), &mut |ck, gn| {
+            let st = ck.st.star;
+            let ws = ck.objs_n(gn, n, "W");
+            let c = gn.v(ck, "C", st);
+            let mt = ck.st.multi(ws.clone(), c);
+            let nn = gn.v(ck, "N", mt);
+            let pp = gn.v(ck, "P", mt);
+            let uu = gn.v(ck, "U", mt);
+            let hh = gn.v(ck, "H", mt);
+            let t = ck.st.ty(Ty::Eqv(mt, nn, pp)); let ll = gn.v(ck, "L", t);
+            let t = ck.st.ty(Ty::Eqv(mt, nn, uu)); let d = gn.v(ck, "D", t);
+            let t = ck.st.ty(Ty::Eqv(mt, pp, hh)); let a = gn.v(ck, "A", t);
+            let t = ck.st.ty(Ty::Eqv(mt, hh, uu)); let r = gn.v(ck, "R", t);
+            let as_ = ck.esym1(a)?; let rs = ck.esym1(r)?;
+            let y = ck.etr_any(rs, as_)?; let z = ck.etr_any(d, y)?;
+            let t = ck.eqv_of(ll, z)?; gn.v(ck, "Lam", t);
+            let ls = ck.esym1(ll)?;
+            let b = ck.etr_any(ls, d)?; let l = ck.etr_any(as_, b)?;
+            ck.eqv_of(l, r)
+        })?;
+        let mut args = ws.clone();
+        args.extend([c, nn, pp, uu, hh, ll, d, a, r, lam]);
+        let unl = self.coh_at(un, args)?;
+        let hd = self.mf_head(&format!("rt_lkrt{}", n), &mut |ck, gn| {
+            let st = ck.st.star;
+            let ws = ck.objs_n(gn, n, "W");
+            let c = gn.v(ck, "C", st);
+            let mt = ck.st.multi(ws.clone(), c);
+            let nn = gn.v(ck, "N", mt);
+            let pp = gn.v(ck, "P", mt);
+            let uu = gn.v(ck, "U", mt);
+            let hh = gn.v(ck, "H", mt);
+            let t = ck.st.ty(Ty::Eqv(mt, nn, pp)); let ll = gn.v(ck, "L", t);
+            let t = ck.st.ty(Ty::Eqv(mt, nn, uu)); let d = gn.v(ck, "D", t);
+            let t = ck.st.ty(Ty::Eqv(mt, pp, hh)); let a = gn.v(ck, "A", t);
+            let t = ck.st.ty(Ty::Eqv(mt, hh, uu)); let r = gn.v(ck, "R", t);
+            let as_ = ck.esym1(a)?; let ls = ck.esym1(ll)?;
+            let b = ck.etr_any(ls, d)?; let l = ck.etr_any(as_, b)?;
+            let t = ck.eqv_of(l, r)?; let x = gn.v(ck, "X", t);
+            let lam = ck.rt_lkr(x)?;
+            let mut args = ws.clone();
+            args.extend([c, nn, pp, uu, hh, ll, d, a, r, lam]);
+            let unl = ck.coh_at(un, args)?;
+            ck.eqv_of(x, unl)
+        })?;
+        let _ = unl;
+        let mut args = ws;
+        args.extend([c, nn, pp, uu, hh, ll, d, a, r, x]);
+        self.coh_at(hd, args)
+    }
+
+    /// BRT : L ≡ D ; (L⁻¹ ; D)⁻¹ for L : N ≡ P, D : N ≡ U (≡'s between maps):
+    /// with β := L⁻¹ ; D as an atom (contracting U), BRT contracts L
+    pub(crate) fn rt_brt(&mut self, ll: TmId, d: TmId) -> R<TmId> {
+        let (mt, nn, pp) = self.eq_ends(ll)?;
+        let (_, _, uu) = self.eq_ends(d)?;
+        let (ws, c) = self.io(mt)?;
+        let n = ws.len();
+        let hd = self.mf_head(&format!("rt_brt{}", n), &mut |ck, gn| {
+            let st = ck.st.star;
+            let ws = ck.objs_n(gn, n, "W");
+            let c = gn.v(ck, "C", st);
+            let mt = ck.st.multi(ws.clone(), c);
+            let nn = gn.v(ck, "N", mt);
+            let pp = gn.v(ck, "P", mt);
+            let uu = gn.v(ck, "U", mt);
+            let t = ck.st.ty(Ty::Eqv(mt, nn, pp)); let ll = gn.v(ck, "L", t);
+            let t = ck.st.ty(Ty::Eqv(mt, nn, uu)); let d = gn.v(ck, "D", t);
+            let ls = ck.esym1(ll)?; let b = ck.etr_any(ls, d)?; let bs = ck.esym1(b)?;
+            let r = ck.etr_any(d, bs)?;
+            ck.eqv_of(ll, r)
+        })?;
+        let mut args = ws;
+        args.extend([c, nn, pp, uu, ll, d]);
+        self.coh_at(hd, args)
+    }
+
     pub(crate) fn tms_in_ty_pub(&self, t: TyId, out: &mut Vec<TmId>) { self.tms_in_ty_c(t, out) }
 
     fn tms_in_ty_c(&self, t: TyId, out: &mut Vec<TmId>) {

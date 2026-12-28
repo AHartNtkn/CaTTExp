@@ -8,7 +8,7 @@
       arrow followed by the projection. No rule is added for it. [value_map_ok] is its typing. *)
 From Stdlib Require Import Arith.PeanoNat Bool.Bool Lists.List.
 From CaTTExp Require Core.Kernel.
-From CaTTExp Require Import Core.Syntax Core.Typing Core.Subst Core.Contract Core.Cells Core.Brep Core.StructureNames Core.Structures Core.Telescope Core.FibData Core.Desc Core.StructuresExamples Core.Equations Design.OverSort Design.Remembering Design.OverSortExamples Design.OverSortGenerators Design.OverSortFull Design.OverSortSum.
+From CaTTExp Require Import Core.Syntax Core.Typing Core.Subst Core.Contract Core.Cells Core.Brep Core.StructureNames Core.Structures Core.Telescope Core.FibData Core.Desc Core.StructuresExamples Core.EquationCells Core.Equations Design.OverSort Design.Remembering Design.OverSortExamples Design.OverSortGenerators Design.OverSortFull Design.OverSortSum.
 From CaTTExp Require Design.CartesianIdentity Design.AlongIdentity.
 Import ListNotations.
 Local Notation v := (@var name).
@@ -51,7 +51,7 @@ Definition N0 := ncx_x 0 B0.
 Definition C1 := subst_ty Vc (one_sub_x 0 B0).
 Example C_accepted : value_covariant 0 B0 Vc = true. Proof. vm_cast_no_check (eq_refl true). Qed.
 Definition S1 := get (shat_e 0 B0 (ids 9) (ids 9) (fun k => one (v k)) (one_x 0 B0) S0).
-Definition cl1 := pf (Equations.turn n_cell (eqn S0 S0 S1 (one S0) (get (one_cell_e 0 B0 S0)))).
+Definition cl1 := pf (EquationCells.turn n_cell (eqn S0 S0 S1 (one S0) (get (one_cell_e 0 B0 S0)))).
 Definition al : Sub name := subs [W0; S0; w0; S1; cl1].
 Lemma tm_of G t A : remembers star_table [is_tm G t A] = true -> ok_ctx name star_table G * ok_tm name star_table G t A.
 Proof. intros h%remembers_sound. inversion h as [|? ? p _]; subst. inversion p; subst. now split. Qed.

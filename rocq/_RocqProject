@@ -117,7 +117,12 @@ Facts/TypedRenaming.v
 Facts/RenamingStructural.v
 Facts/RenamingClosedTerms.v
 Facts/RenamingSubstitution.v
+Facts/RenamingInduction.v
+Facts/RenamingContractions.v
+Facts/RenamingInductionRows.v
 Facts/NaturalityAmbient.v
+Facts/PlacesAmbientSyntax.v
+Facts/PlacesAmbientNaturality.v
 Facts/TreeEnumeration.v
 Facts/PastingOrder.v
 Facts/TreeChecks.v

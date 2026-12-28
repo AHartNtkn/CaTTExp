@@ -961,7 +961,7 @@ Proof.
   destruct A as [|B a b].
   - (* 1-cells *)
     cbn [dual_ty dim Nat.eqb subst_ty] in eq. injection eq as <- <- <-.
-    revert ok. unfold gray_side, gray_coherence, gray_operation. simpl orb.
+    revert ok. cbn [gray_side gray_coherence gray_operation orb].
     rewrite (tensor_dim_dual _ _ _ (homs_rel D p)), (objects_pcd D p).
     destruct (objects_shape D p) as [rest e]. rewrite e.
     assert (inos : forall o, In o (0 :: rest) -> pcq (pcd D) o = o) by (intros o i; apply sg_objects; [exact p|now rewrite e]).

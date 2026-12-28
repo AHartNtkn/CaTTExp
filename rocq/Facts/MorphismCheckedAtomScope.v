@@ -72,14 +72,15 @@ Lemma comp_at_scope_from_records n self d es a σ τ h ones x y Xs Z :
 Proof.
   intros self_scope signature base width annotation σ_width σ_scope τ_width τ_scope
     h_width h_scope ones_width ones_scope x_scope y_scope sources_scope.
-  assert (along_τ : scoped_hom n (hom_of (along self d es a σ τ h ones y)) /\
-    scoped_tm n (term (along self d es a σ τ h ones y))).
+  assert (scoped_hom n (hom_of (along self d es a σ τ h ones y)) /\
+    scoped_tm n (term (along self d es a σ τ h ones y))) as [along_hom along_term].
   {
     eapply along_scope; [exact base|exact width| |exact τ_scope|exact y_scope|].
     - now rewrite τ_width.
     - now apply atom_source_maps_scope.
   }
-  apply comp_at_scope; try assumption; try apply along_τ.
+  refine (comp_at_scope n self d es a σ τ h ones x y
+    signature σ_scope τ_scope h_scope _ _ along_hom along_term).
   - eapply gen_C_scope; [exact base|exact width|exact annotation|].
     now apply scoped_generic_sources_from_records.
   - eapply point_of_scope; [exact base|exact width| |exact σ_scope|exact x_scope|].

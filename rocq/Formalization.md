@@ -21,7 +21,7 @@ Paths are relative to `Kernel/` unless a directory is shown.
 | 11 | `Rules.v` · `contracts_to` and `Places.v` · `natural` | Check the linked components of family cells at (mor), G.2.3. |
 | 12 | `Rules.v` · `rule_tm` (inv) and `Named.v` · `refl`, `arrow_of` | The (eqv) rule uses the displayed directed input type. |
 | 13 | `Syntax.v` · `sg` and `Places.v` · `first_or_last` | Translations of limit targets and tensor sources open. |
-| 14 | `Syntax.v` · `value`, `family` and `Rules.v` · `families_ok` | Cones, sources and forms of values need the comparisons in G.2.4–7. |
+| 14 | `Syntax.v` · `value`, `family` and `Rules.v` · `families_ok` | Cones, sources and forms of values need the comparisons in G.2.4–7. See the [slice witness issue](#slice-witnesses-and-placement). |
 | 15 | `Morphisms.v` · `source_map`, `comp_at` and `Structures.v` · `sg_ctx`, `mor_ctx`, `one_mor` | Structures and morphisms. |
 | 16 | `Rules.v` · `rule_tm`, `arr_part`, `res_part` | Formation and lifting. |
 | 17 | `Notions.v` · `grpd`, `trunc`, `pseudo` | Relative forms, signature entries, general mixes, gaps and labels open per G.2.8. |
@@ -187,6 +187,16 @@ An independent issue concerns structural side judgments. `Tests/NaturalityScope.
 `Tests/NaturalityRenaming.v` swaps two object variables. Both standalone motives are formed, yet renaming the entire motive loses naturality. In the morphism rule the signature and morphism components bind a prefix. Lifting the swap under that prefix preserves the carrier variable and moves the ambient source.
 
 `Facts/NaturalityAmbient.v` proves naturality after ambient renaming for maps with fixed sources and a fixed or carrier-place target, and for `natural_over` with fixed family data in either variance. Theorem 1 still needs the other naturality cases, including generated covariant signatures, and transport of the typing premises throughout the rules.
+
+`Facts/RenamingInduction.v` defines the action under a relative prefix. `Facts/RenamingContractions.v` proves the steps for contraction and its β rule at equality, arrows and residuals. `Facts/RenamingInductionRows.v` · `derivable_renaming_induction` reduces preservation over a checked registry to seven remaining steps. These are (form), (lift), contraction and its β rule at both lift and morphism telescopes, and the protected naturality rule. The induction reuses closed side conditions. The relevant signature guards must be proved for the renamed signatures at the rules that use them.
+
+## Slice witnesses and placement
+
+`Tests/PlacesAmbientCounterexample.v` · `raw_sliced_ambient_substitution_fails` exhibits a cone whose structure value has an El entry where a carrier is required. A shift of ambient variables preserves the malformed projection while changing its base. `raw_slice_counterexample_violates_placement` shows that `all_entries` rules this out in every mode. A preservation proof for legitimate signatures needs to account for placement when it treats slices.
+
+A separate problem affects the comparison with Def 14. `Kernel/Places.v` · `lies_value` can introduce a family witness whose fibration data appear only in the proof of the side condition. `Kernel/Rules.v` · `entry_premises` checks families in the displayed entries. The test `raw_lies_over_allows_an_unbound_projection` gives a raw witness whose projection has no typing derivation in the empty context. Whether this gap admits a full ill-typed signature remains open.
+
+`Facts/PlacesAmbientSyntax.v` proves substitution laws for protected lookups, recorded sources, core projections and displayed families. `Facts/PlacesAmbientNaturality.v` · `natural_ambient_substitution` handles all four naturality constructors given transport of `cov` and `star_term` under the visible entries. These two hypotheses and preservation of the family typing premises are separate obligations.
 
 ## Substitution in rules with local premises
 

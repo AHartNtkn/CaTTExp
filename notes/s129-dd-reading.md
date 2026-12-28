@@ -16,7 +16,7 @@ Next, for (unit) at Cs: entry C of the row at the dual index holds the D-image m
 Needed in code: a flag on cmpS/make_genS for "no D on the D side" (D-side map = identity), kept hats keyed apart from D-hats, and kept hats built from the arguments that actually differ at each use.
 
 Steps, each its own PR:
-1. Kept comparisons of coherence heads: the D side read with no D, entries tripled where the arguments of that use differ, and the unit cell η_A(a) as the comparison of equal arguments over objects.
+1. Kept comparisons of coherence heads: the D side read with no D, entries tripled where the arguments of that use differ, and the unit cell η_A(a) as the comparison of equal arguments over objects. Built in `rocq/Core/StructuresDualGeneralTable.v` (the mode `md` = false, keyed by `key`), checked on f ; h ≡ g ; h from c : f ≡ g (`kept_comp`). The unit cell part is not built yet: an entry whose arguments agree while its two types differ is refused.
 2. The trade of x̂ for w (θ/w) in the build of a kept structure former, with the value η_R(G(x)) at the diagonal.
 3. The reading of u = the image of a head on both sides in `cmpS`, with `flip` at turned components; then (unit) at Cs.
 4. `xwhole` once the reader accepts cells over a tree without shapes; then the exchanged rows, with c abstracted to a variable at the second pair.

@@ -6,7 +6,8 @@
    disk with the bare cells ([disk_side_sim], used by Core/WhiskerReading.v). A unary
    coherence of the top cell of a disk has the support of its argument there
    ([unary_image]): the tool for showing, for every height, that the type the input
-   word reads on the whiskering pattern is like that; not yet used. *)
+   word reads on the whiskering pattern is like that, used in Core/WhiskerShape.v
+   ([Rk_sim]). *)
 From Stdlib Require Import Arith.PeanoNat Bool.Bool Lists.List Lia.
 From CaTTExp Require Import Syntax GraySupport DesArity DesUnits.
 Import ListNotations.

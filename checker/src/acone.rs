@@ -925,6 +925,11 @@ impl Checker {
     /// uniq into a cone with arrows: [σ] ≡ k from e_v : k ; υ_v ≡ σ_v at
     /// the legs and the β-shaped B_f at the arrows (`e` by entry, from 1)
     pub(crate) fn ac_uniq(&mut self, b: BrepId, sg: &[TmId], k: TmId, e: &[Option<TmId>], bf: &[Option<TmId>]) -> R<TmId> {
+        Ok(self.ac_uniq_parts(b, sg, k, e, bf)?.0)
+    }
+
+    /// ac_uniq's (unit) term, its type family C and the morphism h⃗
+    pub(crate) fn ac_uniq_parts(&mut self, b: BrepId, sg: &[TmId], k: TmId, e: &[Option<TmId>], bf: &[Option<TmId>]) -> R<(TmId, TyId, Vec<TmId>)> {
         let n = self.sig_entries(b)?.1.len();
         if e.len() + 1 != n || bf.len() + 1 != n {
             return Err("internal: ac_uniq".into());
@@ -964,7 +969,7 @@ impl Checker {
         a.push(p);
         let u = self.st.tm(Tm::Sg(SgK::Unit(c), b, a));
         self.infer(u)?;
-        Ok(u)
+        Ok((u, c, hm))
     }
 
     // ---- η: (unit) with a cell at each arrow entry

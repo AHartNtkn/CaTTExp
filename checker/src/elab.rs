@@ -1859,6 +1859,16 @@ impl Elab {
                     // betaC(L; W; c; c'; m; g), S74(a)
                     one(g, 6)?;
                     let w = self.expr(&g[1][0])?;
+                    if self.is_acone(b) {
+                        // item 4, slice 2: at a leg of a cone with arrows
+                        let c = self.lim_cone(b, w, &g[2])?;
+                        let c2 = self.lim_cone(b, w, &g[3])?;
+                        let m = self.exprs(&g[4])?;
+                        let j = self.cone_entry(b, &g[5][0])?;
+                        let e = self.ck.ac_betac_leg(b, w, &c, &c2, &m, j)?;
+                        let e = if inv { self.ck.cone_esym(e)? } else { e };
+                        return self.ck.coh_abs(e);
+                    }
                     if self.is_cone(b) {
                         // item 4: the β cell of (lift→) at a leg
                         let c = self.exprs(&g[2])?;

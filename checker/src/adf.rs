@@ -158,6 +158,10 @@ impl Checker {
         self.etr_any(s1, s2)
     }
 
+    pub(crate) fn adf_mvk_pub(&mut self, t: TmId) -> R<(TmId, TmId)> {
+        self.adf_mvk(t)
+    }
+
     /// the a, b of a term mv(y, a, b)
     fn adf_mvk(&mut self, t: TmId) -> R<(TmId, TmId)> {
         let ra = match self.st.tmd(t).clone() {

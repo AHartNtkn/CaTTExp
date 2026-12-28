@@ -1,6 +1,6 @@
 From Stdlib Require Import Arith.PeanoNat Bool.Bool Lists.List Sorting.Permutation Lia.
 From CaTTExp Require Import Syntax Pasting TypingWith Weakening Subst DerivedWithBase
-  PasteTree PasteDual Duality GraySupport GraySupportFacts Pure.
+  PasteTree PasteDual Duality GraySupport GraySupportFacts Pure StrictCell StrictComplex OneCellSearch OneCellTest OneCellCases.
 Import ListNotations.
 
 (* Theorem D2 for the Gray side condition, in Rocq: gray_side is symmetric
@@ -241,6 +241,7 @@ Definition dcell (s : nat -> nat) (c : cell) : cell :=
   {| level := s (level c); hom_index := hom_index c; hom_dim := hom_dim c;
      cell_src := s (cell_tgt c); cell_tgt := s (cell_src c) |}.
 
+Local Notation flip := (PasteDual.flip (K := K)).
 Lemma flip_invol (A : Ty K) : flip (flip A) = A.
 Proof.
   induction A as [|B IH t u]; [reflexivity|]. simpl.
@@ -667,6 +668,160 @@ Qed.
 
 End DualContext.
 
+(* ** The one cell between two values, over two contexts whose generators correspond
+   s sends the variables of G to those of G′, and exchanges sources and targets. Then the chains
+   from X to Y over G are the chains from Y to X over G′. *)
+Section Moved.
+Context {K : Type} (G G' : Ctx K) (d : pasting G) (d' : pasting G') (s : nat -> nat) (inj : injective s) (sur : forall v', exists v, s v = v').
+Hypothesis ends_ : forall v, variable_endpoints G' (s v) = option_map (fun e => (s (fst e), s (snd e))) (variable_endpoints G v).
+Hypothesis deg : forall v, hom_degree G' (s v) = hom_degree G v.
+Hypothesis face : forall b v tl, coordinate_face G' b (s v) (map s tl) = ren s (coordinate_face G (negb b) v tl).
+Lemma moved_composable w : forall x y, composable G' (s x) (s y) (map s w) <-> composable G x y w.
+Proof.
+  induction w as [|v w IH]; intros x y; cbn; [split; [apply inj|congruence]|]. rewrite ends_. split.
+  - intros (m & e & p). destruct (variable_endpoints G v) as [[a b]|]; [|discriminate]. cbn in e. injection e as e <-. apply inj in e as ->. exists b. split; [reflexivity|now apply IH].
+  - intros (m & -> & p). exists (s m). split; [reflexivity|now apply IH].
+Qed.
+Lemma moved_degree w : degree G' (map s w) = degree G w.
+Proof. induction w as [|v w IH]; cbn; [reflexivity|]. now rewrite deg, IH. Qed.
+Lemma moved_basis x y k w : tensor_basis G' (s x) (s y) k (map s w) <-> tensor_basis G x y k w.
+Proof. unfold tensor_basis. now rewrite moved_composable, moved_degree. Qed.
+Lemma flip_negb n b : GrayBasis.flip n (negb b) = negb (GrayBasis.flip n b).
+Proof. induction n as [|n IH]; cbn; [reflexivity|now rewrite IH]. Qed.
+Lemma moved_boundary w : forall b, tensor_boundary G' b (map s w) = ren s (tensor_boundary G (negb b) w).
+Proof.
+  induction w as [|v w IH]; intros b; [reflexivity|]. cbn [map tensor_boundary]. rewrite face, deg, IH, flip_negb, ren_app. f_equal. unfold ren. now rewrite !map_map.
+Qed.
+Lemma moved_bag b c : boundary_bag (tensor_complex G' 0 0) b (ren s c) = ren s (boundary_bag (tensor_complex G 0 0) (negb b) c).
+Proof.
+  unfold boundary_bag. induction c as [|w c IH]; [reflexivity|]. change (ren s (w :: c)) with (map s w :: ren s c). cbn [flat_map]. rewrite IH, ren_app. f_equal. exact (moved_boundary w b).
+Qed.
+Lemma tuple_back (w' : tuple) : exists w, map s w = w'.
+Proof. induction w' as [|v w' [w <-]]; [now exists []|]. destruct (sur v) as [u <-]. now exists (u :: w). Qed.
+Lemma bag_back (c' : support) : exists c, ren s c = c'.
+Proof. induction c' as [|w' c' [c <-]]; [now exists []|]. destruct (tuple_back w') as [w <-]. now exists (w :: c). Qed.
+Lemma ren_bags a b : bag_eq (ren s a) (ren s b) <-> bag_eq a b.
+Proof.
+  split; [|apply Permutation_map]. intros h. apply Permutation_map_inv in h as (c & e & h). enough (a = c) as -> by now symmetry.
+  clear h. revert c e. induction a as [|x a IH]; intros [|y c] e; try discriminate; [reflexivity|]. injection e as e f. apply (map_injective s inj) in e as ->. f_equal. now apply IH.
+Qed.
+Lemma ren_nodup a : NoDup (ren s a) <-> NoDup a.
+Proof. split; [apply NoDup_map_inv|]. induction 1 as [|w a out nd IH]; cbn; constructor; [|exact IH]. intros h. apply in_map_iff in h as (v & e & h). apply (map_injective s inj) in e as ->. contradiction. Qed.
+Lemma ren_dedup X X' : X' ≈ ren s X -> bag_eq (dedup X') (ren s (dedup X)).
+Proof.
+  intros h. apply NoDup_Permutation; [apply dedup_nodup|apply ren_nodup, dedup_nodup|].
+  intros w. rewrite (dedup_seteq X' w), (h w). apply ren_seteq, seteq_sym, dedup_seteq.
+Qed.
+Lemma moved_solution x y n S_ T_ S' T' c : S' ≈ ren s T_ -> T' ≈ ren s S_ -> solution G' (s x) (s y) n S' T' (ren s c) <-> solution G x y n S_ T_ c.
+Proof.
+  intros hs ht. unfold solution. rewrite ren_nodup. apply and_iff_compat_l. rewrite !Forall_forall. match goal with |- (?a /\ ?b) <-> (?c /\ ?e) => enough ((a <-> c) /\ (b <-> e)) by tauto end. split.
+  - split; intros h w i; [apply moved_basis, h; now apply in_map|]. apply in_map_iff in i as (v & <- & i). now apply moved_basis, h.
+  - unfold chain_equation. change (boundary_bag (tensor_complex G' (s x) (s y))) with (boundary_bag (tensor_complex G' 0 0)). change (boundary_bag (tensor_complex G x y)) with (boundary_bag (tensor_complex G 0 0)).
+    rewrite !moved_bag. cbn [negb]. unfold bag_eq. rewrite (ren_dedup _ _ hs), (ren_dedup _ _ ht), <- !ren_app. change (@Permutation tuple) with bag_eq. rewrite ren_bags. split; intros; now symmetry.
+Qed.
+Definition same_option (o' o : option support) : Prop := match o', o with Some c', Some c => c' ≈ ren s c | None, None => True | _, _ => False end.
+Theorem moved_chain x y n S_ T_ S' T' : S' ≈ ren s T_ -> T' ≈ ren s S_ -> same_option (one_chain G' (s x) (s y) n S' T') (one_chain G x y n S_ T_).
+Proof.
+  intros hs ht. pose proof (fun c => moved_solution x y n S_ T_ S' T' c hs ht) as same.
+  destruct (one_chain G x y n S_ T_) as [c|] eqn:e.
+  - apply (one_chain_solution G d) in e as [sol only]. destruct (solution_one_chain G' d' (s x) (s y) n S' T' (ren s c)) as (c' & -> & h); [now apply same| |now apply seteq_perm].
+    intros a h. destruct (bag_back a) as [b <-]. now apply ren_bags, only, same.
+  - destruct (one_chain G' (s x) (s y) n S' T') as [c'|] eqn:e'; [|exact I]. apply (one_chain_solution G' d') in e' as [sol only]. destruct (bag_back c') as [c <-].
+    destruct (solution_one_chain G d x y n S_ T_ c) as (a & h & _); [now apply same| |congruence]. intros a h. now apply ren_bags, only, same.
+Qed.
+Lemma moved_paths x y : match generators G' (s x) (s y) 0, generators G x y 0 with [a'], [a] => a' = map s a | [_], _ | _, [_] => False | _, _ => True end.
+Proof.
+  assert (same : Permutation (generators G' (s x) (s y) 0) (ren s (generators G x y 0))).
+  { apply NoDup_Permutation; [now apply tuples_nodup|apply ren_nodup; now apply tuples_nodup|]. intros w'. destruct (tuple_back w') as [w <-].
+    assert (e : In (map s w) (ren s (generators G x y 0)) <-> In w (generators G x y 0)).
+    { split; [|apply in_map]. intros h. apply in_map_iff in h as (v & e & h). now apply (map_injective s inj) in e as ->. }
+    rewrite e. unfold generators. rewrite !tuples_spec by (assumption || lia). apply moved_basis. }
+  pose proof (Permutation_length same) as l. unfold ren in l. rewrite length_map in l. destruct (generators G x y 0) as [|a [|b r]], (generators G' (s x) (s y) 0) as [|a' [|b' r']]; try discriminate; try exact I.
+  cbn in same. now apply Permutation_length_1 in same.
+Qed.
+(* t′ is the variable s x when t is x, and no variable when t is none *)
+Definition same_var (t' t : Tm K) := forall o, var_at t' (s o) = var_at t o.
+Lemma var_at_spec (t : Tm K) o : var_at t o = true <-> t = var o.
+Proof. destruct t; cbn; try (split; discriminate). rewrite Nat.eqb_eq. split; congruence. Qed.
+Lemma same_var_spec t' t : same_var t' t -> (exists x, t = var x /\ t' = var (s x)) \/ ((forall x, t <> var x) /\ forall x, t' <> var x).
+Proof.
+  intros h. destruct t as [x| | |]; [left; exists x; split; [reflexivity|]; apply var_at_spec; rewrite h; now apply var_at_spec|..];
+    (right; split; [discriminate|]; intros x' ->; destruct (sur x') as [x <-]; specialize (h x); cbn in h; rewrite Nat.eqb_refl in h; discriminate).
+Qed.
+Definition ends_read (A' A : Ty K) := match endpoints A, endpoints A' with
+  | Some (t, u), Some (t', u') => same_var t' t /\ same_var u' u | None, None => True | _, _ => False end.
+Theorem moved_cell A' A t' t u' u st su st' su' : (A' = star <-> A = star) -> dim K A' = dim K A -> ends_read A' A -> match A with star => same_var t' t /\ same_var u' u | _ => True end ->
+  (A <> star -> st' ≈ ren s su /\ su' ≈ ren s st) -> same_option (only_cell G' A' t' u' st' su') (only_cell G A t u st su).
+Proof.
+  intros stars dims ends0 low sup. destruct A as [|B a b].
+  - rewrite (proj2 stars eq_refl). destruct low as [ht hu]. unfold only_cell. destruct (same_var_spec _ _ ht) as [(x & -> & ->)|[n1 n2]]; [|destruct t, t'; try exact I; exfalso; (eapply n1; reflexivity) || (eapply n2; reflexivity)].
+    destruct (same_var_spec _ _ hu) as [(y & -> & ->)|[n1 n2]]; [|destruct u, u'; try exact I; exfalso; (eapply n1; reflexivity) || (eapply n2; reflexivity)].
+    pose proof (moved_paths x y) as h. destruct (generators G' (s x) (s y) 0) as [|a' [|? ?]], (generators G x y 0) as [|a_ [|? ?]]; try easy. subst a'. apply seteq_refl.
+  - destruct A' as [|B' a' b']; [pose proof (proj1 stars eq_refl); discriminate|]. destruct sup as [hs ht]; [discriminate|]. unfold only_cell. unfold ends_read in ends0. rewrite dims.
+    destruct (endpoints (arr B a b)) as [[p q]|], (endpoints (arr B' a' b')) as [[p' q']|]; try (now destruct ends0); try exact I. destruct ends0 as [hp hq].
+    destruct (same_var_spec _ _ hp) as [(x & -> & ->)|[n1 n2]]; [|destruct p, p'; try exact I; exfalso; (eapply n1; reflexivity) || (eapply n2; reflexivity)].
+    destruct (same_var_spec _ _ hq) as [(y & -> & ->)|[n1 n2]]; [|destruct q, q'; try exact I; exfalso; (eapply n1; reflexivity) || (eapply n2; reflexivity)].
+    now apply moved_chain.
+Qed.
+Theorem moved_same A' A t' t u' u st su st' su' : (A' = star <-> A = star) -> match A with star => same_var t' t /\ same_var u' u | _ => True end -> (A <> star -> st' ≈ ren s su /\ su' ≈ ren s st) ->
+  same_cell A' t' u' st' su' = same_cell A t u st su.
+Proof.
+  intros stars low sup. destruct A as [|B a b].
+  - rewrite (proj2 stars eq_refl). destruct low as [ht hu]. unfold same_cell. destruct (same_var_spec _ _ ht) as [(x & -> & ->)|[n1 n2]]; [|destruct t, t'; try reflexivity; exfalso; (eapply n1; reflexivity) || (eapply n2; reflexivity)].
+    destruct (same_var_spec _ _ hu) as [(y & -> & ->)|[n1 n2]]; [|destruct u, u'; try reflexivity; exfalso; (eapply n1; reflexivity) || (eapply n2; reflexivity)].
+    apply Bool.eq_true_iff_eq. rewrite !Nat.eqb_eq. split; [apply inj|congruence].
+  - destruct A' as [|B' a' b']; [pose proof (proj1 stars eq_refl); discriminate|]. destruct sup as [hs ht]; [discriminate|]. unfold same_cell.
+    apply Bool.eq_true_iff_eq. rewrite !difference_zero. unfold bag_eq. rewrite (ren_dedup _ _ hs), (ren_dedup _ _ ht). change (@Permutation tuple) with bag_eq. rewrite ren_bags. split; intros; now symmetry.
+Qed.
+End Moved.
+
+(* ** The dual of a pasting context *)
+Section DualGenerators.
+Context {K : Type} (D : Ctx K) (p : inhabited (pasting D)).
+Local Notation sg := (pcq (pcd D)).
+Lemma dual_lookup v A : lookup D v = Some A -> lookup (pcd D) (sg v) = Some (PasteDual.flip (vren sg A)).
+Proof.
+  intros h. apply ents_lookup. apply (Permutation_in _ (Permutation_sym (ents_pcd D p))). apply in_map_iff. exists (v, A). split; [reflexivity|now apply ents_lookup].
+Qed.
+Lemma sg_beyond v : len D <= v -> sg v = v.
+Proof. intros h. apply pcq_beyond; [exact (pp D)|now rewrite (len_pcd D p)]. Qed.
+Lemma dual_lookup_option v : lookup (pcd D) (sg v) = option_map (fun A => PasteDual.flip (vren sg A)) (lookup D v).
+Proof.
+  destruct (lookup D v) as [A|] eqn:e; [now apply dual_lookup|]. destruct (Nat.lt_ge_cases v (len D)) as [low|high].
+  - exfalso. assert (h : In v (map fst (ents D))) by (rewrite ents_fst; apply in_seq; lia). apply in_map_iff in h as ([v' A] & <- & h). apply ents_lookup in h. cbn in e. congruence.
+  - rewrite sg_beyond by exact high. destruct (lookup (pcd D) v) as [A|] eqn:f; [|reflexivity]. apply ents_lookup, ents_bound in f. rewrite (len_pcd D p) in f. lia.
+Qed.
+Lemma dual_vars v A : lookup D v = Some A -> vo A.
+Proof. intros h. destruct p as [q]. rewrite <- (pasting_parse D q) in h. exact (ctx_of_vo _ _ _ h). Qed.
+Lemma sg_onto v' : exists v, sg v = v'.
+Proof.
+  destruct (Nat.lt_ge_cases v' (len D)) as [low|high]; [exists (pcq D v'); now apply sg_pi|exists v'; now apply sg_beyond].
+Qed.
+Lemma dual_ends v : variable_endpoints (pcd D) (sg v) = option_map (fun e => (sg (fst e), sg (snd e))) (variable_endpoints D v).
+Proof.
+  unfold variable_endpoints. rewrite dual_lookup_option. destruct (lookup D v) as [A|]; [|reflexivity]. cbn [option_map]. rewrite endpoints_flip, endpoints_vren.
+  destruct (endpoints A) as [[a b]|]; [|reflexivity]. now destruct a, b.
+Qed.
+Lemma dual_degree v : hom_degree (pcd D) (sg v) = hom_degree D v.
+Proof. unfold hom_degree. rewrite dual_lookup_option. destruct (lookup D v) as [A|]; [|reflexivity]. cbn [option_map]. now rewrite flip_dim, vren_dim. Qed.
+Lemma dual_face b v tl : coordinate_face (pcd D) b (sg v) (map sg tl) = ren sg (coordinate_face D (negb b) v tl).
+Proof.
+  unfold coordinate_face. rewrite dual_lookup_option. destruct (lookup D v) as [A|] eqn:e; [|reflexivity]. pose proof (dual_vars v A e) as h. cbn [option_map].
+  destruct A as [|[|B a b'] t u]; [reflexivity|reflexivity|]. destruct h as [_ [[x ->] [y ->]]].
+  change (PasteDual.flip (vren sg (arr (arr B a b') (var x) (var y)))) with (arr (PasteDual.flip (vren sg (arr B a b'))) (var (sg y)) (var (sg x))).
+  destruct (flip_arr (vren sg B) (vren_tm sg a) (vren_tm sg b')) as (X & m & n & f). change (vren sg (arr B a b')) with (arr (vren sg B) (vren_tm sg a) (vren_tm sg b')). rewrite f. now destruct b.
+Qed.
+End DualGenerators.
+(* The one cell, and the equality of values, over the dual context *)
+Theorem dual_cell {K : Type} (D : Ctx K) (p : pasting D) (s := pcq (pcd D)) A' A t' t u' u st su st' su' : (A' = star <-> A = star) -> dim K A' = dim K A -> ends_read s A' A -> match A with star => same_var s t' t /\ same_var s u' u | _ => True end ->
+  (A <> star -> st' ≈ ren s su /\ su' ≈ ren s st) -> same_option s (only_cell (pcd D) A' t' u' st' su') (only_cell D A t u st su).
+Proof.
+  apply (moved_cell D (pcd D) p (pcd_pasting D) s (sg_inj D) (sg_onto D (inhabits p)) (dual_ends D (inhabits p)) (dual_degree D (inhabits p)) (dual_face D (inhabits p))).
+Qed.
+Theorem dual_same {K : Type} (D : Ctx K) (p : pasting D) (s := pcq (pcd D)) (A' A : Ty K) t' t u' u st su st' su' : (A' = star <-> A = star) -> match A with star => same_var s t' t /\ same_var s u' u | _ => True end ->
+  (A <> star -> st' ≈ ren s su /\ su' ≈ ren s st) -> same_cell A' t' u' st' su' = same_cell A t u st su.
+Proof. apply (moved_same s (sg_inj D) (sg_onto D (inhabits p))). Qed.
+
 (* Supports of dual terms. *)
 Section Terms.
 Context {K : Type} (dk : K -> K).
@@ -698,54 +853,22 @@ Qed.
 Lemma subst_dty_arr (B : Ty K) a b r : exists X y z, subst_ty (dty (arr B a b)) r = arr X y z.
 Proof. destruct (dty_arr B a b) as (X & y & z & ->). simpl. eauto. Qed.
 
-Lemma var_at_dual r s (t : Tm K) o : renames r s -> injective s -> s o = o ->
-  var_at (subst_tm K (dtm t) r) o = var_at t o.
+Lemma var_at_dual r s (t : Tm K) : renames r s -> injective s -> same_var s (subst_tm K (dtm t) r) t.
 Proof.
-  intros rn inj so. destruct t as [i|G A q|k|k ix q]; simpl; try reflexivity.
-  rewrite rn. simpl. rewrite <- so at 1.
-  destruct (Nat.eqb_spec (s i) (s o)) as [e|e]; destruct (Nat.eqb_spec i o); try apply inj in e; congruence.
+  intros rn inj o. destruct t as [i|G A q|k|k ix q]; simpl; try reflexivity.
+  rewrite rn. simpl. destruct (Nat.eqb_spec (s i) (s o)) as [e|e]; destruct (Nat.eqb_spec i o); try apply inj in e; congruence.
 Qed.
 
-Lemma last_in (l : list nat) d : l <> [] -> In (List.last l d) l.
+Lemma dual_arr (B : Ty K) a b r : exists y z, subst_ty (dty (arr B a b)) r = arr (subst_ty (dty B) r) y z.
+Proof. simpl. destruct (Nat.eqb (dim K B) 0); cbn; do 2 eexists; reflexivity. Qed.
+Lemma star_dual (A : Ty K) r : subst_ty (dty A) r = star <-> A = star.
+Proof. destruct A as [|B a b]; [split; reflexivity|]. destruct (subst_dty_arr B a b r) as (X & y & z & ->). split; discriminate. Qed.
+Lemma ends_dual (A : Ty K) r s : renames r s -> injective s -> ends_read s (subst_ty (dty A) r) A.
 Proof.
-  induction l as [|a l IH]; [congruence|]. intros _. destruct l as [|b l]; [now left|].
-  right. apply IH. discriminate.
+  intros rn inj. unfold ends_read. rewrite endpoints_subst, endpoints_dty. destruct (endpoints A) as [[a b]|]; [|exact I]. split; now apply var_at_dual.
 Qed.
-
-Section InContext.
-Variable D : Ctx K.
-Hypothesis p : inhabited (pasting D).
-
-Lemma objects_shape : exists rest, objects D = 0 :: rest.
-Proof.
-  destruct p as [q]. rewrite <- (pasting_parse D q), objects_ctx_of. eauto.
-Qed.
-
-Lemma ends_ok_dual (A : Ty K) r : renames r (pcq (pcd D)) ->
-  ends_ok (pcd D) (subst_ty (dty A) r) = ends_ok D A.
-Proof.
-  intros rn. unfold ends_ok. rewrite (objects_pcd D p), endpoints_subst, endpoints_dty.
-  destruct (endpoints A) as [[a b]|]; [|reflexivity]. simpl.
-  destruct objects_shape as [rest e]. rewrite e.
-  assert (inos : forall o, In o (0 :: rest) -> pcq (pcd D) o = o) by (intros o i; apply sg_objects; [exact p|now rewrite e]).
-  pose proof (sg_inj D) as inj.
-  assert (h0 : pcq (pcd D) (hd 0 (0 :: rest)) = hd 0 (0 :: rest)) by (apply inos; now left).
-  assert (h1 : pcq (pcd D) (List.last (0 :: rest) 0) = List.last (0 :: rest) 0).
-  { apply inos. apply last_in. discriminate. }
-  rewrite (var_at_dual r _ a _ rn inj h0), (var_at_dual r _ b _ rn inj h1). reflexivity.
-Qed.
-
-Lemma coherence_case_dual (A : Ty K) r st st' su su' : renames r (pcq (pcd D)) ->
-  st' ≈ ren (pcq (pcd D)) su -> su' ≈ ren (pcq (pcd D)) st ->
-  coherence_case (pcd D) (subst_ty (dty A) r) st' su' = coherence_case D A st su.
-Proof.
-  intros rn h1 h2. unfold coherence_case. rewrite (ends_ok_dual A r rn). f_equal.
-  pose proof (down_dual D p su st' h1) as d1. pose proof (down_dual D p st su' h2) as d2.
-  rewrite (support_eqb_seteq _ _ _ _ d1 d2), (support_eqb_ren _ _ _ (sg_inj D)), support_eqb_comm.
-  f_equal. rewrite (variable_full_dual D p _ _ d1), (variable_full_dual D p _ _ d2). apply andb_comm.
-Qed.
-
-End InContext.
+Lemma dim_dual (A : Ty K) r : dim K (subst_ty (dty A) r) = dim K A.
+Proof. rewrite subst_ty_dim. apply dual_ty_dim. Qed.
 
 Lemma renames_pct (G : Ctx K) : inhabited (pasting G) ->
   renames (reorder (pcq (pcd G)) (id_sub_n K (len G))) (pcq (pcd G)).
@@ -797,17 +920,20 @@ Definition ty_terms_ok (A : Ty K) (r : Sub K) (s : nat -> nat) : Prop :=
                  top_support (subst_tm K (dtm u) r) ≈ ren s (top_support u)
   end.
 
-Lemma top_coh_star (G : Ctx K) v w q :
-  top_support (coh G (arr star v w) q) = image_support (sub_tops q) (top_chain (homs G)).
+Lemma top_coh (G : Ctx K) A v w q : top_support (coh G (arr A v w) q) = image_support (sub_tops q) (value_between G A v w).
 Proof. reflexivity. Qed.
-
-Lemma top_coh_arr (G : Ctx K) B a b v w q :
-  top_support (coh G (arr (arr B a b) v w) q) =
-  image_support (sub_tops q)
-    (if coherence_case G (arr B a b) (top_support v ++ type_support (arr B a b))
-                                     (top_support w ++ type_support (arr B a b))
-     then [] else top_chain (homs G)).
-Proof. reflexivity. Qed.
+Lemma same_value s o' o : same_option s o' o -> match o' with Some c => c | None => [] end ≈ ren s (match o with Some c => c | None => [] end).
+Proof. destruct o, o'; cbn; intros h; try easy; apply seteq_refl. Qed.
+(* A type over D and its dual, from the values of the two ends *)
+Lemma cell_dual (D : Ctx K) (p : pasting D) (r := reorder (pcq (pcd D)) (id_sub_n K (len D))) (s := pcq (pcd D)) (A : Ty K) v w v' w' : subst_ty (dty (arr A v w)) r = arr (subst_ty (dty A) r) v' w' ->
+  top_support (subst_tm K (dtm v) r) ≈ ren s (top_support v) -> top_support (subst_tm K (dtm w) r) ≈ ren s (top_support w) ->
+  same_option s (only_cell (pcd D) (subst_ty (dty A) r) v' w' (top_support v') (top_support w')) (only_cell D A v w (top_support v) (top_support w)).
+Proof.
+  intros e hv hw. pose proof (renames_pct D (inhabits p)) as rn. fold r s in rn. pose proof (sg_inj D) as inj.
+  apply dual_cell; [exact p|apply star_dual|apply dim_dual|now apply ends_dual|..]; destruct A as [|B a b]; try easy.
+  - injection e as <- <-. split; now apply var_at_dual.
+  - intros _. change (subst_ty (dty (arr (arr B a b) v w)) r) with (arr (subst_ty (dty (arr B a b)) r) (subst_tm K (dtm w) r) (subst_tm K (dtm v) r)) in e. injection e as <- <-. now split.
+Qed.
 
 Theorem supports_dual :
   (forall A : Ty K, coh_args_ty A -> forall r s, renames r s ->
@@ -852,28 +978,9 @@ Proof.
     change (pct G (dty A)) with (subst_ty (dty A) rg).
     cbn [subst_tm].
     destruct A as [|B v w]; [apply seteq_refl|].
-    destruct (IA hA rg (pcq (pcd G)) rng) as [_ [IB [Iv Iw]]].
-    destruct hA as [hB [hv hw]].
-    destruct B as [|B' a b].
-    + change (top_support (coh (pcd G) (subst_ty (dty (arr star v w)) rg)
-                (compose K (reorder (pcq G) (dsub q)) r)))
-        with (image_support (sub_tops (compose K (reorder (pcq G) (dsub q)) r)) (top_chain (homs (pcd G)))).
-      apply (image_support_dual s (pcq (pcd G))); [|exact tops].
-      apply maximal_chain_dual; [exact (sg_inj G)|exact (homs_rel G (inhabits pg))].
-    + assert (e1 : dty (arr (arr B' a b) v w) = arr (dty (arr B' a b)) (dtm w) (dtm v)) by reflexivity.
-      rewrite e1. cbn [subst_ty].
-      destruct (subst_dty_arr B' a b rg) as (X & y & z & e). rewrite e.
-      assert (cc : coherence_case (pcd G) (arr X y z)
-          (top_support (subst_tm K (dtm w) rg) ++ type_support (arr X y z))
-          (top_support (subst_tm K (dtm v) rg) ++ type_support (arr X y z)) =
-        coherence_case G (arr B' a b) (top_support v ++ type_support (arr B' a b))
-                                     (top_support w ++ type_support (arr B' a b))).
-      { rewrite <- e. apply (coherence_case_dual G (inhabits pg) (arr B' a b) rg _ _ _ _ rng);
-          rewrite ren_app; apply seteq_app; assumption. }
-      rewrite !top_coh_arr, cc.
-      apply (image_support_dual s (pcq (pcd G))); [|exact tops].
-      destruct (coherence_case G _ _ _); [apply seteq_refl|].
-      apply maximal_chain_dual; [exact (sg_inj G)|exact (homs_rel G (inhabits pg))].
+    destruct (IA hA rg (pcq (pcd G)) rng) as [_ [_ [Iv Iw]]].
+    destruct (dual_arr B v w rg) as (v' & w' & e). rewrite e, !top_coh.
+    apply (image_support_dual s (pcq (pcd G))); [|exact tops]. apply same_value. exact (cell_dual G pg B v w v' w' e Iv Iw).
   - intros k _ r s _. apply seteq_refl.
   - intros k ix q _ _ r s _. apply seteq_refl.
   - exact I.
@@ -958,42 +1065,9 @@ Proof.
   change (pct D (dty (arr A t u))) with (subst_ty (dty (arr A t u)) r) in eq.
   destruct (wf_ty_args sig side const_args _ _ wA) as [hA [ht hu]].
   destruct (supports_dual dk) as [STy [STm _]].
-  destruct A as [|B a b].
-  - (* 1-cells *)
-    cbn [dual_ty dim Nat.eqb subst_ty] in eq. injection eq as <- <- <-.
-    revert ok. unfold gray_side, gray_coherence, gray_operation. simpl orb.
-    rewrite (tensor_dim_dual _ _ _ (homs_rel D p)), (objects_pcd D p).
-    destruct (objects_shape D p) as [rest e]. rewrite e.
-    assert (inos : forall o, In o (0 :: rest) -> pcq (pcd D) o = o) by (intros o i; apply sg_objects; [exact p|now rewrite e]).
-    rewrite (var_at_dual dk r _ t _ rn (sg_inj D)), (var_at_dual dk r _ u _ rn (sg_inj D)).
-    + auto.
-    + apply inos. apply last_in. discriminate.
-    + apply inos. now left.
-  - assert (e1 : dty (arr (arr B a b) t u) = arr (dty (arr B a b)) (dtm u) (dtm t)) by reflexivity.
-    rewrite e1 in eq.
-    change (subst_ty (arr (dty (arr B a b)) (dtm u) (dtm t)) r) with
-      (arr (subst_ty (dty (arr B a b)) r) (subst_tm K (dtm u) r) (subst_tm K (dtm t) r)) in eq.
-    remember (subst_ty (dty (arr B a b)) r) as Y eqn:eY.
-    injection eq as eA <- <-. subst A'.
-    destruct (STy (arr B a b) hA r (pcq (pcd D)) rn) as [TB _].
-    rewrite <- eY in TB.
-    assert (h1 : term_support (subst_tm K (dtm u) r) Y ≈ ren (pcq (pcd D)) (term_support u (arr B a b))).
-    { unfold term_support. rewrite ren_app. apply seteq_app; [now apply STm|exact TB]. }
-    assert (h2 : term_support (subst_tm K (dtm t) r) Y ≈ ren (pcq (pcd D)) (term_support t (arr B a b))).
-    { unfold term_support. rewrite ren_app. apply seteq_app; [now apply STm|exact TB]. }
-    pose proof (coherence_case_dual dk D p (arr B a b) r _ _ _ _ rn h1 h2) as cc. rewrite <- eY in cc.
-    pose proof (ends_ok_dual dk D p (arr B a b) r rn) as en. rewrite <- eY in en.
-    assert (dA : dim K Y = dim K (arr B a b)).
-    { rewrite eY, subst_ty_dim. apply dual_ty_dim. }
-    destruct (subst_dty_arr dk B a b r) as (X & y & z & ex). rewrite ex in eY. subst Y.
-    revert ok. unfold gray_side, gray_coherence, gray_operation. rewrite cc, en, dA.
-    rewrite (tensor_dim_dual _ _ _ (homs_rel D p)).
-    pose proof (down_dual D p _ _ h1) as d1. pose proof (down_dual D p _ _ h2) as d2.
-    pose proof (down_dual D p _ _ (boundary_dual _ (sg_inj D) _ _ (homs_rel D p) false)) as b1.
-    pose proof (down_dual D p _ _ (boundary_dual _ (sg_inj D) _ _ (homs_rel D p) true)) as b2.
-    simpl negb in b1, b2.
-    rewrite (support_eqb_seteq _ _ _ _ d1 b1), (support_eqb_seteq _ _ _ _ d2 b2), !support_eqb_ren by exact (sg_inj D).
-    rewrite (andb_comm (support_eqb (down D (term_support u _)) _)). auto.
+  destruct (STy (arr A t u) (conj hA (conj ht hu)) r (pcq (pcd D)) rn) as [_ [_ [ct cu]]].
+  destruct (dual_arr dk A t u r) as (v' & w' & e). rewrite e in eq. injection eq as <- <- <-.
+  pose proof (cell_dual dk D pd A t u v' w' e ct cu) as h. revert ok. unfold gray_side, gray_operation. fold r in h. destruct (only_cell D A t u _ _), (only_cell (pcd D) _ _ _ _ _); easy.
 Qed.
 
 (* So D preserves Gray typing at pasting contexts. *)

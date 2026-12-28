@@ -39,22 +39,20 @@ Proof.
   - intros [e ->]. exists v. split; [|rewrite e; now left]. apply in_seq. unfold variable_endpoints in e.
     destruct (lookup G v) as [A|] eqn:found; [|discriminate]. pose proof (lookup_bound G v A found). lia.
 Qed.
-Lemma tuples_spec fuel : forall x y k w, len G < fuel + x -> x <= len G -> In w (tuples (steps G) fuel x y k) <-> tensor_basis G x y k w.
+Lemma tuples_spec fuel : forall x y k w, len G < fuel + x -> 0 < fuel -> In w (tuples (steps G) fuel x y k) <-> tensor_basis G x y k w.
 Proof.
   pose proof (ends_grow_in G diagram) as grow.
   induction fuel as [|fuel IH]; intros x y k w enough low; [lia|]. cbn [tuples]. rewrite in_app_iff, in_flat_map. split.
   - intros [h|([v [[a b] e]] & here & h)].
     + destruct (Nat.eqb x y) eqn:xy; [|easy]. destruct (Nat.eqb k 0) eqn:k0; [|easy]. apply Nat.eqb_eq in xy, k0. destruct h as [<-|[]]. now split.
     + apply steps_spec in here as [ends ->]. destruct (Nat.eqb a x) eqn:ax; [|easy]. apply Nat.eqb_eq in ax as ->. destruct (Nat.leb _ k) eqn:dk; [|easy]. apply Nat.leb_le in dk.
-      apply in_map_iff in h as (w' & <- & h). pose proof (grow v x b ends). apply IH in h; [|lia|].
-      * destruct h as [c g]. split; [exists b; now split|]. cbn [degree]. lia.
-      * pose proof (end_below v x b ends). lia.
+      apply in_map_iff in h as (w' & <- & h). pose proof (grow v x b ends). pose proof (end_below v x b ends). apply IH in h; [|lia|lia].
+      destruct h as [c g]. split; [exists b; now split|]. cbn [degree]. lia.
   - intros [c g]. destruct w as [|v w]; cbn [composable degree] in *.
     + left. subst. rewrite Nat.eqb_refl. now left.
     + right. destruct c as (b & ends & c). exists (v, (x, b, hom_degree G v)). split; [now apply steps_spec|].
       rewrite Nat.eqb_refl. replace (Nat.leb (hom_degree G v) k) with true by (symmetry; apply Nat.leb_le; lia). cbn [andb]. apply in_map.
-      pose proof (grow v x b ends). apply IH; [lia| |split; [exact c|lia]].
-      pose proof (end_below v x b ends). lia.
+      pose proof (grow v x b ends). pose proof (end_below v x b ends). apply IH; [lia|lia|split; [exact c|lia]].
 Qed.
 Lemma steps_nodup : NoDup (map fst (steps G)).
 Proof.
@@ -90,12 +88,11 @@ Context (x y n : nat).
 Local Notation C := (tensor_complex G x y).
 Local Notation gs := (map (gen_of G) (last_first G (generators G x y (S n)))).
 Local Notation count := (count_occ tuple_eq_dec).
-Hypothesis low : x <= len G.
 Lemma gen_in g : In g gs <-> g = gen_of G (gen_name g) /\ tensor_basis G x y (S n) (gen_name g).
 Proof.
   rewrite in_map_iff. split.
-  - intros (w & <- & h). split; [reflexivity|]. apply (Permutation_in _ (sorted_perm _)) in h. apply tuples_spec in h; [exact h|lia|exact low].
-  - intros [e b]. exists (gen_name g). split; [now symmetry|]. apply (Permutation_in _ (Permutation_sym (sorted_perm _))). apply tuples_spec; [lia|exact low|exact b].
+  - intros (w & <- & h). split; [reflexivity|]. apply (Permutation_in _ (sorted_perm _)) in h. apply tuples_spec in h; [exact h|lia|lia].
+  - intros [e b]. exists (gen_name g). split; [now symmetry|]. apply (Permutation_in _ (Permutation_sym (sorted_perm _))). apply tuples_spec; [lia|lia|exact b].
 Qed.
 Lemma gens_nodup : NoDup gs.
 Proof.
@@ -155,7 +152,7 @@ Proof. unfold difference. apply add_all_nodup, add_all_nodup. constructor. Qed.
 Lemma parts_agree c d : part c gs -> part d gs -> bag_eq (map gen_name c) (map gen_name d) -> c = d.
 Proof.
   intros p q e. apply (part_same c d gs gens_nodup p q). assert (one : forall c d, part c gs -> part d gs -> bag_eq (map gen_name c) (map gen_name d) -> forall g, In g c -> In g d); [|intros g; split; apply one; auto; now symmetry].
-  clear - diagram low. intros c d p q e g h. pose proof (part_in _ _ p _ h) as ig. apply gen_in in ig as [eg _]. apply (in_map gen_name) in h. apply (Permutation_in _ e) in h.
+  clear - diagram. intros c d p q e g h. pose proof (part_in _ _ p _ h) as ig. apply gen_in in ig as [eg _]. apply (in_map gen_name) in h. apply (Permutation_in _ e) in h.
   apply in_map_iff in h as (k & ek & h). pose proof (part_in _ _ q _ h) as ik. apply gen_in in ik as [ek' _]. rewrite eg, <- ek, <- ek'. exact h.
 Qed.
 
@@ -187,6 +184,33 @@ Proof.
   replace (search gs (difference (top Y) (top X))) with [e]; [reflexivity|]. symmetry. apply (search_one gs _ e gens_nodup (difference_names _ _)). split.
   - split; [exact q|]. apply (part_solves e _ _ nX nY q). exact (moved e c _ _ same eq).
   - intros d p s. apply (parts_agree d e p q). rewrite same. apply only. cbn [is_cell]. repeat (split; [assumption|]). split; [now apply (part_solves _ _ _ nX nY)|now apply part_names].
+Qed.
+
+(* The same without a cell: the test for any two supports, read as sets *)
+Definition solution (s u : support) (d : bag) := NoDup d /\ Forall (tensor_basis G x y (S n)) d /\ chain_equation C d (dedup s) (dedup u).
+Lemma dedup_nodup (u : support) : NoDup (dedup u).
+Proof.
+  induction u as [|w u IH]; [constructor|]. cbn [dedup]. destruct (tuple_member w u) eqn:e; [exact IH|]. constructor; [|exact IH].
+  intros h. enough (tuple_member w u = true) by congruence. apply member_in. clear - h. induction u as [|v u IH]; [easy|]. cbn [dedup] in h. destruct (tuple_member v u); [right; auto|destruct h; [now left|right; auto]].
+Qed.
+Lemma part_solution c s u : part c gs -> solves c (difference u s) <-> solution s u (map gen_name c).
+Proof.
+  intros p. assert (e : difference u s = difference (dedup u) (dedup s)) by (unfold difference; now rewrite !(dedup_same (dedup _)) by apply dedup_nodup).
+  rewrite e, (part_solves c _ _ (dedup_nodup s) (dedup_nodup u) p). destruct (part_names c p) as [graded nd]. unfold solution. tauto.
+Qed.
+Theorem one_chain_solution s u c : one_chain G x y n s u = Some c -> solution s u c /\ forall d, solution s u d -> bag_eq d c.
+Proof.
+  unfold one_chain. destruct (search gs (difference u s)) as [|c' [|? ?]] eqn:found; try discriminate. intros [= <-].
+  apply (search_one gs _ c' gens_nodup (difference_names _ _)) in found as [[p e] only]. split; [now apply part_solution|].
+  intros d (nd & graded & eq). destruct (part_of d graded nd) as (c & q & same). rewrite <- same, (only c q); [reflexivity|]. apply (part_solution c s u q).
+  split; [now apply part_names|]. split; [now apply part_names|exact (moved c d _ _ same eq)].
+Qed.
+Theorem solution_one_chain s u c : solution s u c -> (forall d, solution s u d -> bag_eq d c) -> exists d, one_chain G x y n s u = Some d /\ bag_eq d c.
+Proof.
+  intros (nd & graded & eq) only. destruct (part_of c graded nd) as (e & q & same). exists (map gen_name e). split; [|exact same]. unfold one_chain.
+  replace (search gs (difference u s)) with [e]; [reflexivity|]. symmetry. apply (search_one gs _ e gens_nodup (difference_names _ _)). split.
+  - split; [exact q|]. apply (part_solution e s u q). split; [now apply part_names|]. split; [now apply part_names|exact (moved e c _ _ same eq)].
+  - intros d p h. apply (parts_agree d e p q). rewrite same. now apply only, part_solution.
 Qed.
 End Chains.
 End Correct.

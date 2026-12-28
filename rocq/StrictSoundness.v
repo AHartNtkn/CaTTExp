@@ -44,8 +44,7 @@ Proof.
   rewrite ends in *. cbn [dim] in *. rewrite Nat.sub_succ, Nat.sub_0_r in *.
   destruct (one_chain D x y (dim K B) (top_support t) (top_support u)) as [c|] eqn:found; [|discriminate].
   rewrite <- (top_tower_of t B a b), <- (top_tower_of u B a b) in found.
-  refine (proj1 (one_chain_sound D pasting_D x y (dim K B) _ _ _ cell_t cell_u (same_type_parallel t u B a b) c found)).
-  exact (Nat.lt_le_incl _ _ (lookup_bound D x star found_x)).
+  refine (proj1 (one_chain_sound D pasting_D x y (dim K B) _ _ cell_t cell_u (same_type_parallel t u B a b) c found)).
 Qed.
 
 Lemma transport_coherence D G A t u s :

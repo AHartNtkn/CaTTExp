@@ -116,9 +116,8 @@ Proof.
   - intros (x & -> & fx) (y & -> & _). unfold gray_coherence, same_cell. intros e. apply Nat.eqb_eq in e as <-. unfold only_cell. now rewrite (loop_generators x (lookup_bound G x _ fx)).
   - intros (x & y & ends & fx & _ & ct) (x' & y' & ends' & _ & _ & cu) same. rewrite ends in ends'. injection ends' as <- <-.
     unfold gray_coherence, same_cell in same. apply difference_zero in same. unfold only_cell. rewrite ends. cbn [dim]. rewrite Nat.sub_succ, Nat.sub_0_r.
-    pose proof (Nat.lt_le_incl _ _ (lookup_bound G x star fx)) as low.
     pose proof (cell_nodup G diagram x y (dim K A) _ ct) as nt. pose proof (cell_nodup G diagram x y (dim K A) _ cu) as nu. rewrite !top_tower_of in *. rewrite !dedup_same in same by assumption.
-    destruct (one_chain_complete G diagram x y (dim K A) low _ _ ct cu (same_type_parallel t u A a b) []) as (d & e & h).
+    destruct (one_chain_complete G diagram x y (dim K A) _ _ ct cu (same_type_parallel t u A a b) []) as (d & e & h).
     + cbn [is_cell]. split; [exact ct|]. split; [exact cu|]. split; [apply same_type_parallel|]. split; [|constructor]. unfold chain_equation. cbn [boundary_bag flat_map app]. rewrite !top_tower_of. now symmetry.
     + intros d (_ & _ & _ & eq & graded). apply (alone_empty G x y diagram (dim K A) d (top (tower_of t (arr A a b))) (top (tower_of u (arr A a b)))) in eq; [now subst| |exact graded]. rewrite !top_tower_of. now symmetry.
     + rewrite !top_tower_of in e. rewrite e. apply Permutation_sym, Permutation_nil in h. now subst.
@@ -154,7 +153,7 @@ Proof.
     pose proof (side t false ct source) as es. pose proof (side u true cu target) as et.
     assert (whole : is_cell (C x y) (S n) (cell_step (tower_of t (arr A a b)) (tower_of u (arr A a b)) (chain true (S n) (homs G)))).
     { eapply is_cell_invariant; [|exact (tensor_tower_cell G x y _ path true (S n))]. cbn [tower_eq tensor_tower]. split; [exact es|]. split; [exact et|reflexivity]. }
-    destruct (one_chain_complete G diagram x y n (Nat.lt_le_incl _ _ (lookup_bound G x star fx)) _ _ ct cu (same_type_parallel t u A a b) _ whole) as (d & e & h).
+    destruct (one_chain_complete G diagram x y n _ _ ct cu (same_type_parallel t u A a b) _ whole) as (d & e & h).
     { intros d cell. exact (total_alone G diagram n _ _ d grade whole cell). }
     exists d. split; [|rewrite <- grade; exact h]. unfold only_cell. rewrite ends. cbn [dim]. rewrite Nat.sub_succ, Nat.sub_0_r. rewrite !top_tower_of in e. exact e.
 Qed.

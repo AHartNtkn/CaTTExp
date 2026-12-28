@@ -103,7 +103,7 @@ This is the ordinary row for a first structure, relative to X_s, with base M. Th
 
 **No condition is hidden.** X_c is generated inside M, whose points are *all* triples. So nothing is defined by induction on codes, and no code is looked up. Each instance of (lift) is glued at its own place in the derivation.
 
-**Descent,** (lift) at the test ⋆ itself: a glued family is given by its parts, as in `canonicity-descent-and-image.md` §1.1. That row treats the two cases of (effective). For any signature that the test ⋆ allows, the semantic data are a structure on Fun(I, V) over the one on V given by G F_s. By the universal property of P_c this is one map P_c → Fun(I, V), so a family with a map to G F_s.
+**Descent,** (lift) at the test ⋆ itself: *[2026-12-28: this holds with the repaired condition of PR 4263 on the cells of Δ (`reviews/cells-over-the-sort-soundness-recheck-2026-12-28.md`).]* a glued family is given by its parts, as in `canonicity-descent-and-image.md` §1.1. That row treats the two cases of (effective). For any signature that the test ⋆ allows, the semantic data are a structure on Fun(I, V) over the one on V given by G F_s. By the universal property of P_c this is one map P_c → Fun(I, V), so a family with a map to G F_s.
 
 **Conclusion.** With the inputs of S107, a closed term of a free shape or of ℕ has a canonical value, also if it uses first structures over ⋆ through closed instances.
 

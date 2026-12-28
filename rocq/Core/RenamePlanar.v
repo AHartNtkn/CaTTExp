@@ -172,20 +172,13 @@ Proof. unfold Generic.wfuel. now rewrite (proj1 (proj2 (proj2 wdepth_relabel))),
 Local Lemma vvalue_relabel D t : vval' (rctx D) (rtm t) = vval D t.
 Proof. unfold Generic.vvalue. rewrite (proj1 depth_relabel). apply value_relabel. Qed.
 
-Local Lemma coh_case_relabel D B s t :
-  Generic.coh_case (@rule N) (same_head eqN) vw' (rctx D) (rty B) (rtm s) (rtm t) =
-    Generic.coh_case (@rule M) (same_head eqM) vw D B s t.
+Local Lemma maps_under_relabel B : Generic.maps_under (rty B) = rty (Generic.maps_under B).
 Proof.
-  unfold Generic.coh_case. rewrite !vvalue_relabel.
-  destruct B as [|B x y [|g]|]; try reflexivity.
-  all: destruct B; try reflexivity.
-  cbn [relabel_ty]. fold (relabel_tm label).
-  destruct (vval D s), (vval D t); try reflexivity.
-  rewrite only_trees_relabel, all_nodes_relabel, objs_relabel.
-  pose proof (node_io_relabel (arr star x y)) as io.
-  change (Generic.node_io vw' (arr star (rtm x) (rtm y)) = Generic.node_io vw (arr star x y)) in io.
-  now rewrite io.
+  induction B as [|C IH x y [|g]|C IH x y]; [reflexivity|..]; cbn [relabel_ty Generic.maps_under]; fold (relabel_ty label) (relabel_tm label).
+  all: destruct C; first [reflexivity | exact IH].
 Qed.
+Local Lemma coh_case_relabel D B : Generic.coh_case vw' (rctx D) (rty B) = Generic.coh_case vw D B.
+Proof. unfold Generic.coh_case. now rewrite maps_under_relabel, op_case_relabel. Qed.
 Local Lemma cell_case_relabel D B s t :
   Generic.cell_case (@rule N) (same_head eqN) vw' (rctx D) (rty B) (rtm s) (rtm t) =
     Generic.cell_case (@rule M) (same_head eqM) vw D B s t.
@@ -970,13 +963,13 @@ Proof.
   destruct A as [|B s t [|g]|B s t]; [reflexivity|..].
   - destruct B as [|B b0 b1 g|B b0 b1].
     + exact (op_case_relabel D (arr star s t)).
-    + pose proof (coh_case_relabel D (arrg B b0 b1 g) s t) as coh_eq.
+    + pose proof (coh_case_relabel D (arrg B b0 b1 g)) as coh_eq.
       pose proof (cell_case_relabel D (arrg B b0 b1 g) s t) as cell_eq.
       pose proof (word_case_relabel D (arr (arrg B b0 b1 g) s t)) as word_eq.
       cbn [Generic.tree_side relabel_ty] in *.
       fold (relabel_ty label) (relabel_tm label) in *.
       now rewrite coh_eq, cell_eq, cell_gap_relabel, word_eq.
-    + pose proof (coh_case_relabel D (eqv B b0 b1) s t) as coh_eq.
+    + pose proof (coh_case_relabel D (eqv B b0 b1)) as coh_eq.
       pose proof (cell_case_relabel D (eqv B b0 b1) s t) as cell_eq.
       pose proof (word_case_relabel D (arr (eqv B b0 b1) s t)) as word_eq.
       cbn [Generic.tree_side relabel_ty] in *.

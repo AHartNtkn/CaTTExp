@@ -89,9 +89,12 @@ Definition produce_with {K} (fuel : nat) (base : table K) es G t A : certificate
   let '((qs, q), m) := bind (produce_list fuel base es) (fun qs => bind (claims_of (same_name K base) (over base es) fuel G t A) (fun q => ret (qs, q))) blank in
   ({| rows := rev (map fst (made_rows m)); defines := qs; root := q |}, starved m).
 (* No fixed depth (ledger S145): a run that ran out of fuel is repeated with
-   twice as much. Each run's work is bounded by its fuel, so the total is at
-   most twice the last run's. The 64 doublings from 200 are far beyond any
-   depth a run can reach in memory. *)
+   twice as much, so a job of depth d takes about log₂(d/200) + 1 runs. Fuel
+   bounds the depth of a run, not its work. The 64 doublings from 200 are far
+   beyond any depth a run can reach in memory. On a table whose premises never
+   bottom out the doubling goes on and in practice does not return, where the
+   old fixed depth stopped at 200; the kernel's rows fall in rank
+   (Core/RuleDecidable.v), so its tables are not of that kind. *)
 Fixpoint produce_from {K} (k fuel : nat) (base : table K) es G t A : certificate :=
   let '(c, s) := produce_with fuel base es G t A in
   match k with 0 => c | S k => if s then produce_from k (fuel + fuel) base es G t A else c end.

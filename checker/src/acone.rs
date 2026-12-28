@@ -614,7 +614,7 @@ impl Checker {
     }
 
     /// f ; a ≡ g ; a from e : f ≡ g, for 2-cells
-    fn ac_vwr(&mut self, e: TmId, a: TmId) -> R<TmId> {
+    pub(crate) fn ac_vwr(&mut self, e: TmId, a: TmId) -> R<TmId> {
         let hd = self.mf_head("ac_vwr", &mut |ck, gn| {
             let s = ck.st.star;
             let p = gn.v(ck, "P", s);
@@ -1291,7 +1291,7 @@ impl Checker {
     }
 
     /// w ; 1 ≡ w for a 2-cell w
-    fn ac_ru2(&mut self, w: TmId) -> R<TmId> {
+    pub(crate) fn ac_ru2(&mut self, w: TmId) -> R<TmId> {
         let hd = self.mf_head("ac_ru2", &mut |ck, gn| {
             let s = ck.st.star;
             let p = gn.v(ck, "P", s);

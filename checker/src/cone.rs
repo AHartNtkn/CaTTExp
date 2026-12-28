@@ -1192,7 +1192,7 @@ impl Checker {
     }
 
     /// L1b : (apl(X, pa))⁻¹ ; b ≡ b from u : X ≡ refl(s)
-    fn cone_l1b(&mut self, s: TmId, pa: TmId, b: TmId, x: TmId, u: TmId) -> R<TmId> {
+    pub(crate) fn cone_l1b(&mut self, s: TmId, pa: TmId, b: TmId, x: TmId, u: TmId) -> R<TmId> {
         let (v, p) = self.ends_of(s)?;
         let (_, a) = self.ends_of(pa)?;
         let sa = self.eq_rhs(b)?;

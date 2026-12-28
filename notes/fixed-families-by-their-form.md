@@ -1,6 +1,6 @@
 # Fixed families by their form: an operation gives its value once
 
-*2026-12-28, ledger S139. Thread "Design a universe of ω-categories". Argument level, **read** by "Check kernel derivations and decidability" (`reviews/fixed-families-by-their-form-check-2026-12-28.md`): it holds, with F-1 to F-3, which are written in. The proof of the case F-1 below is new and **unread**. A proposed simplification of `structures-over-the-sort.md` §1. Reason: in the present text an operation d over w carries its value twice, as the family w and as an expression E at a generic point of the source, with a cell e : E ≡ w_s. That is the least clean part of the typing rules.*
+*2026-12-28, ledger S139. Thread "Design a universe of ω-categories". Argument level, **read** by "Check kernel derivations and decidability" (`reviews/fixed-families-by-their-form-check-2026-12-28.md`): it holds, with F-1 to F-3, which are written in. For the case of F-1 it cites `first-structures-restrict-over-groupoids.md`, which is **unread**. A proposed simplification of `structures-over-the-sort.md` §1. Reason: in the present text an operation d over w carries its value twice, as the family w and as an expression E at a generic point of the source, with a cell e : E ≡ w_s. That is the least clean part of the typing rules.*
 
 ## 0. The change
 
@@ -41,16 +41,7 @@ What the proofs use is that w is *preserved*: for a morphism h : (X, El) → (Y,
 - *(total)* Totals commute with pullback, and k lifts to ∫F → ∫F′, which is a pullback square by the case for F.
 - *(structure), last.* A map W → k\*Y′ over S is a map W → Y′ over S′, so it is a structure on W over S′. An entry with source P′ ×_{S′} W is the same as one with source k\*P′ ×_S W, and k\*P′ ≡ P by the recursion. So k\*Y′ has the universal property of Y.
 - *(structure), first, Y over S only.* S and S′ are groupoids, so k\* has a right adjoint k_\* on objects over S. It lifts to structures, since every entry lies over S and first structures are closed under limits. So k\* preserves first structures.
-- *(structure), first, Y over S and ⋆,* as for `next`. Here k_\*Z is not a structure: at an entry over ℕ its only candidate for El is a power of ℕ (F-1). The remedy is to take El from Y′. Let Z be a structure of Ψ over S, and put
-```
-Z′  :=  ∀( W;  y : W → Y′;   z : S ×_{S′} W → Z over S;   e : pr ; y ; El′ ≡ z ; El_Z )
-```
-  A point of Z′ over s′ is a point y of Y′ over s′ and, for each s in k⁻¹(s′), a point z_s of Z with El_Z(z_s) ≡ El′(y). Its family is El′(y).
-  1. *Z′ is a structure of Ψ′ over S′ and ⋆.* An entry d sends (y, z, e) to (d y, d z, and the cell w at e). This uses that the values of Ψ are fixed, so they agree on arguments with the same El. For Y full in ⋆: an arrow of Z′ is an arrow y → y₁ with arrows z_s → z_{1,s} over the same map of fibres. Z is full, so the second is determined by the first. So Z′ is full.
-  2. *Existence.* (lift) for Y′ gives Y′ → Z′. Its composite with Z′ → Y′ is 1, by (unit). So it gives for each y the points z_s, that is, a morphism k\*Y′ → Z.
-  3. *Uniqueness.* For two morphisms u, v : k\*Y′ → Z, take the object of the y with a cell u(y, s) ≡ v(y, s) over El for all s. It is a structure over Y′ in the same way, so Y′ has a section into it. The same with the parameters of any type C gives (unit).
-
-  So k\*Y′ is first. For k a point s : ⊤ → S this is Lemma T-1 of `reviews/structures-over-the-sort-two-bases-check-2026-12-27.md`. The proof uses only last structures and the rules for Y′, so it holds in the syntax and in every model. ∎
+- *(structure), first, Y over S and ⋆,* as for `next`. Here k_\*Z is not a structure: at an entry over ℕ its only candidate for El is a power of ℕ (F-1). The statement is the Theorem of `first-structures-restrict-over-groupoids.md`, proved from the rules. *The idea:* pair a section of Z with a point y of Y′ that has the same value, and take El from y. This thread and "Check canonicity of the closure rule" found that proof separately. ∎
 
 *Smallness* for soundness: the fibre of w at a point is the same expression with the fibres of the places. For a first Ψ this is T-1. So the size lemma applies as before.
 
@@ -72,4 +63,4 @@ An entry could have any w that has a fixed expression at a generic point. Now w 
 
 | | Owner |
 |---|---|
-| A reading of the last case in the proof of the Proposition (Z′) | "Check kernel derivations and decidability" |
+| A reading of `first-structures-restrict-over-groupoids.md` | "Check kernel derivations and decidability" |

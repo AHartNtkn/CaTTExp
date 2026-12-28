@@ -287,6 +287,7 @@ Read in this order. The first five are the present rules and what follows from t
 - [fixed-families-by-their-form.md](fixed-families-by-their-form.md): a simpler check on the value of an operation over ⋆, with no evidence at a generic point (S139; read, holds).
 - [structures-over-the-sort-sheet-text.md](structures-over-the-sort-sheet-text.md): that design as one paragraph of the sheet (S139; draft, read).
 - [structures-over-the-sort-canonicity.md](structures-over-the-sort-canonicity.md): soundness in open contexts and canonicity for first structures over ⋆ (S139; read, holds: `reviews/structures-over-the-sort-canonicity-check-2026-12-27.md`, whose §5 derives the base as a list).
+- [first-structures-restrict-over-groupoids.md](first-structures-restrict-over-groupoids.md): over a groupoid, a first structure over ⋆ restricts to the first structure on each fibre, proved from the rules (S139; unread).
 - [universe-as-hypothesis.md](universe-as-hypothesis.md): a closed family over a groupoid as a context, so that a universe can be assumed without a new rule (S139; unread).
 - [universe-by-small-places.md](universe-by-small-places.md): a universe rule as a condition on (form): if every fixed place holds a small object, the result is small, with a unique code. No finite list, no entry "closed under formation"; equivalent to the researchers' unique classification (S139, unread).
 - [universe-cost.md](universe-cost.md): what "no universes" costs.

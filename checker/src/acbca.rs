@@ -1278,6 +1278,17 @@ impl Checker {
                                         for w in ws { walk(self, w, &stop, u1x, &mut vec![format!("type of {}", nm)], &mut seen, &mut hits); }
                                     }
                                 }
+                                if std::env::var("KBCA_P14").is_ok() {
+                                    let (kf14, kg14) = (ma[ma.len() - 5], ma[ma.len() - 2]);
+                                    let p0 = self.rt_gen_k(None, kf14, e0, &ex14).map_err(|e| format!("[P′₀] {}", e.chars().take(1500).collect::<String>()))?;
+                                    let p1 = self.rt_gen_k(None, kg14, e1, &ex14).map_err(|e| format!("[P′₁] {}", e.chars().take(1500).collect::<String>()))?;
+                                    eprintln!("KT: P′ ok");
+                                    let mk = self.abc_mvk(s0, p0, p1)?;
+                                    let mi = self.abc_mvinv(ci)?;
+                                    let rhs = self.mf_etr(mk, mi)?;
+                                    let l14b = self.rt_gen_k(None, k14, rhs, &ex14).map_err(|e| format!("[L14″] {}", e.chars().take(1500).collect::<String>()))?;
+                                    let t = self.infer(l14b)?; eprintln!("KT: L14″ ok ({})", self.pp_ty(t).len());
+                                }
                                 let gp = self.rt_gen_k(None, ml, gr, &ex14).map_err(|e| format!("[G′] {}", e.chars().take(1500).collect::<String>()))?;
                                 eprintln!("KT: L14's G′ ok");
                                 let mi = self.abc_mvinv(ci)?;

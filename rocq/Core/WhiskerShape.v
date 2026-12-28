@@ -300,6 +300,9 @@ Qed.
 Lemma map_seq_shift {A : Type} k : forall (f : nat -> A) s, map f (seq s k) = map (fun i => f (s + i)) (seq 0 k).
 Proof. induction k as [|k IH]; intros f s; [reflexivity|]. cbn [seq map]. rewrite Nat.add_0_r. f_equal. rewrite IH, (IH _ 1). apply map_ext. intros i. f_equal. lia. Qed.
 
+Lemma map_nth_error_all {A : Type} (l : list A) d : map (fun y => match nth_error l y with Some a => a | None => d end) (seq 0 (length l)) = l.
+Proof. rewrite <- (map_nth_seq_any l d) at 2. apply map_ext_in. intros y [_ ly]%in_seq. rewrite (nth_error_nth' l d) by exact ly. reflexivity. Qed.
+
 Section Pat.
 Variables (cs : list bool) (g : nat) (cl : list (Ty K)).
 Let n := length cs.
@@ -1088,11 +1091,93 @@ Fixpoint Ak cs g (k : nat) (cl : list (Ty K)) {struct k} : Ty K :=
   match k with
   | 0 => A1 cs g cl
   | S k => let W x := coh_ m_rule (cx (pbase cs (col cs g k))) (Ak cs g k (col cs g k))
-                        (sbs (map var (seq 0 (Z + 3 + 2 * k)) ++ [x] ++ map (fun j => var (Z + 3 + length cl + j)) (seq 0 (length (car cs))))) in
+                        (sbs (map var (seq 0 (Z + 2 + length (col cs g k))) ++ [x] ++ map (fun j => var (Z + 3 + length cl + j)) (seq 0 (length (car cs))))) in
            arrg (Ak cs g k cl) (W (var (Z + 3 + 2 * k))) (W (var (Z + 4 + 2 * k))) g end.
 Definition patk cs g k := (cx (pbase cs (col cs g k)), Ak cs g k (col cs g k)).
 Example patk_two : forall cs, In cs [[true; false]; [false; true]; [true; true]; [true; false; true]] -> forall g, g <= 3 -> patk cs g 1 = pat2 cs g.
 Proof. intros cs i g lg. destruct i as [<-|[<-|[<-|[<-|[]]]]]; (destruct g as [|[|[|[|g]]]]; [| | | |lia]); vm_compute; reflexivity. Qed.
+
+Section Heights.
+Variables (cs : list bool) (g : nat).
+Local Abbreviation Z := (length cs + length (car cs)).
+Hypothesis some_carry : 1 <= length (car cs).
+Hypothesis gvalid : Generic.gap_valid (length cs) g = true.
+Lemma Ck_shape i : exists C x y k, Ck cs g i = arrg C x y k /\ match C with star => False | _ => True end.
+Proof. destruct i as [|i]; cbn [Ck]; [unfold Cty, Hty; do 4 eexists; split; [reflexivity|exact I]|]. destruct (Ck_arrg cs g i) as (C & x & y & k & ->). do 4 eexists; split; [reflexivity|exact I]. Qed.
+Lemma Ck_cell i : Generic.wcell (Ck cs g i) = true /\ Generic.wgap (Ck cs g i) = Some g /\ Generic.node_io as_multimap (Ck cs g i) = None /\ Generic.out_of as_multimap (Ck cs g i) = Some Z.
+Proof.
+  induction i as [|i IH].
+  - cbn [Ck]. split; [reflexivity|split; [reflexivity|split; [reflexivity|apply out_C]]].
+  - destruct (Ck_shape i) as (C & x & y & k & e & nC). cbn [Ck]. rewrite e in *. destruct IH as (w & gp & io & o).
+    destruct C; [contradiction| |]; cbn [Generic.wcell Generic.wgap Generic.node_io] in *; (split; [reflexivity|split; [exact gp|split; [reflexivity|]]]);
+    unfold Generic.out_of in *; cbn [Generic.wbase] in *; exact o.
+Qed.
+Lemma col_S k : col cs g (S k) = col cs g k ++ [Ck cs g k; Ck cs g (S k)].
+Proof. unfold col. rewrite seq_S, flat_map_app. cbn [flat_map app]. rewrite <- !app_assoc. reflexivity. Qed.
+Lemma col_length k : length (col cs g k) = 2 * k + 1.
+Proof. induction k as [|k IH]; [reflexivity|]. rewrite col_S, length_app, IH. cbn [length]. lia. Qed.
+Lemma col_in k B : In B (col cs g k) -> exists i, i <= k /\ B = Ck cs g i.
+Proof.
+  induction k as [|k IH]; intros h.
+  - destruct h as [<-|[]]. now exists 0.
+  - rewrite col_S, in_app_iff in h. destruct h as [h|[<-|[<-|[]]]]; [destruct (IH h) as (i & li & ->); exists i; split; [lia|reflexivity]|exists k; split; [lia|reflexivity]|exists (S k); split; [lia|reflexivity]].
+Qed.
+Lemma col_cell k B : In B (col cs g k) -> Generic.wcell B = true /\ Generic.wgap B = Some g /\ Generic.node_io as_multimap B = None /\ Generic.out_of as_multimap B = Some Z.
+Proof. intros h. destruct (col_in k B h) as (i & _ & ->). apply Ck_cell. Qed.
+Lemma col_plain k B : In B (col cs g k) -> match B with eqv _ _ _ => False | _ => True end.
+Proof. intros h. destruct (col_in k B h) as (i & _ & ->). destruct (Ck_arrg cs g i) as (C & x & y & k' & ->). exact I. Qed.
+Definition Tck k : list (Ty K) := flat_map (fun i => [Bk i; Bk i]) (seq 0 k) ++ [Bk k].
+Lemma Tck_S k : Tck (S k) = Tck k ++ [Bk k; Bk (S k)].
+Proof. unfold Tck. rewrite seq_S, flat_map_app. cbn [flat_map app]. rewrite <- !app_assoc. reflexivity. Qed.
+Lemma col_read cl k f : (forall B, In B cl -> Generic.wcell B = true /\ Generic.wgap B = Some g /\ Generic.node_io as_multimap B = None /\ Generic.out_of as_multimap B = Some Z) ->
+  1 <= length cl -> 2 * k <= length cl -> k + 1 <= f ->
+  Generic.all_some (map (wty (S f) (cx (pbase cs cl)) (env cs cl)) (col cs g k)) = Some (Tck k).
+Proof.
+  intros cc c1 lk lf. induction k as [|k IH].
+  - cbn [col Tck seq flat_map app map Generic.all_some]. rewrite (wty_Ck cs g cl) by (assumption || lia). reflexivity.
+  - rewrite col_S, Tck_S, map_app. apply all_some_app; [apply IH; lia|]. cbn [map Generic.all_some].
+    rewrite !(wty_Ck cs g cl) by (assumption || lia). reflexivity.
+Qed.
+Definition Thk k : Ctx K := fold_left (@extend K) (star :: star :: arr star (var 0) (var 1) :: arr star (var 0) (var 1) :: Tck k) empty.
+Fixpoint Rk k : Ty K := match k with
+  | 0 => Bk 0
+  | S k => arr (Rk k) (coh_ m_rule (Thk k) (Rk k) (arguments (map var (seq 0 (4 + 2 * k)) ++ [var (4 + 2 * k)])))
+                      (coh_ m_rule (Thk k) (Rk k) (arguments (map var (seq 0 (4 + 2 * k)) ++ [var (5 + 2 * k)]))) end.
+(* What the induction needs of the reading at each height below: in pasting order already, and accepted *)
+Definition sorted_ok k := Generic.sorted_reading (Thk k) (Rk k) = (Thk k, Rk k, seq 0 (5 + 2 * k)) /\ globular_accept (Thk k) (Rk k) = true.
+Lemma Ak_arrg k cl : exists C x y k', Ak cs g k cl = arrg C x y k' /\ match C with star => False | _ => True end.
+Proof.
+  induction k as [|k IH]; cbn [Ak]; [unfold A1; do 4 eexists; split; [reflexivity|exact I]|].
+  destruct IH as (C & x & y & k' & e & _). cbv zeta. rewrite e. do 4 eexists; split; [reflexivity|exact I].
+Qed.
+
+Lemma read_Ak k : (forall j, j < k -> sorted_ok j) -> forall cl f,
+  (forall B, In B cl -> Generic.wcell B = true /\ Generic.wgap B = Some g /\ Generic.node_io as_multimap B = None /\ Generic.out_of as_multimap B = Some Z) ->
+  2 * k + 1 <= length cl -> 2 * k + 2 <= f -> wty (S f) (cx (pbase cs cl)) (env cs cl) (Ak cs g k cl) = Some (Rk k).
+Proof.
+  induction k as [|k IH]; intros ok cl f cc lc lf.
+  - destruct f as [|f]; [lia|]. cbn [Ak Rk]. apply (wty_A cs g cl); assumption || lia.
+  - destruct f as [|[|f2]]; [lia|lia|]. cbn [Ak Rk]. cbv zeta.
+    destruct (Ak_arrg k cl) as (C & x & y & k' & e & _). rewrite e, wty_arrg, <- e.
+    rewrite (IH (fun j lj => ok j ltac:(lia)) cl (S f2) cc ltac:(lia) ltac:(lia)).
+    rewrite (wtm_W cs g (col cs g k) cl) with (R := Rk k) (Tc := Tck k) (x' := var (4 + 2 * k)).
+    rewrite (wtm_W cs g (col cs g k) cl) with (R := Rk k) (Tc := Tck k) (x' := var (5 + 2 * k)).
+    all: cycle 1.
+    all: try first [exact (col_cell k) | exact cc | exact (col_plain k) | exact some_carry | exact gvalid | (rewrite col_length; lia) | lia].
+    all: try (destruct (Ak_arrg k (col cs g k)) as (C' & ? & ? & ? & -> & h); destruct C'; [contradiction|exact I|exact I]).
+    all: try exact (IH (fun j lj => ok j ltac:(lia)) (col cs g k) f2 (col_cell k) ltac:(rewrite col_length; lia) ltac:(lia)).
+    all: try (apply col_read; [exact (col_cell k)|rewrite col_length; lia|rewrite col_length; lia|lia]).
+    all: try (replace (Z + 3 + 2 * k) with (Z + 1 + (2 + 2 * k)) by lia; rewrite (wtm_slot cs g cl) by (assumption || lia); f_equal; f_equal; lia).
+    all: try (replace (Z + 4 + 2 * k) with (Z + 1 + (3 + 2 * k)) by lia; rewrite (wtm_slot cs g cl) by (assumption || lia); f_equal; f_equal; lia).
+    fold (Thk k). destruct (ok k (Nat.lt_succ_diag_r k)) as [so ga]. rewrite so. cbv beta iota zeta. rewrite ga.
+    rewrite col_length. replace (3 + (2 * k + 1)) with (4 + 2 * k) by lia.
+    replace (seq 0 (5 + 2 * k)) with (seq 0 (length (map var (seq 0 (4 + 2 * k)) ++ [@var K (4 + 2 * k)]))) at 1 by (rewrite length_app, length_map, length_seq; f_equal; cbn [length]; lia).
+    rewrite map_nth_error_all.
+    replace (seq 0 (5 + 2 * k)) with (seq 0 (length (map var (seq 0 (4 + 2 * k)) ++ [@var K (5 + 2 * k)]))) by (rewrite length_app, length_map, length_seq; f_equal; cbn [length]; lia).
+    rewrite map_nth_error_all. reflexivity.
+Qed.
+
+End Heights.
 (* Height 1: the column of cells over f, f′ is c alone *)
 Lemma cl_Cty cs g : forall B, In B [Cty cs g] -> Generic.wcell B = true /\ Generic.wgap B = Some g /\ Generic.node_io as_multimap B = None /\ Generic.out_of as_multimap B = Some (length cs + length (car cs)).
 Proof. intros B [<-|[]]. split; [reflexivity|split; [reflexivity|split; [reflexivity|apply out_C]]]. Qed.

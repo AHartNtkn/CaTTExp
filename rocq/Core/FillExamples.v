@@ -20,8 +20,10 @@ Definition forget := last_lift m_st 6 Eweak FillGap.par [FillGap.L; FillGap.ugen
 Example weak_parts : (MultimapStructuresExamples.checks FillGap.Gc Lw star, MultimapStructuresExamples.checks FillGap.Gc gapw (hom FillGap.GN Lw),
   MultimapStructuresExamples.checks FillGap.Gc forget (hom FillGap.L Lw)) = (true, true, true).
 Proof. vm_compute. reflexivity. Qed.
+(* a term of Core/FillGap.v at S, ℕ, p and g : G → H *)
+Definition at_g (t G H g : Tm K) : Tm K := subst_tm t (subs (SN ++ [G; H; v 0; g])).
 Definition LwC := at_g Lw CX CY Cf. Definition gapwC := at_g gapw CX CY Cf. Definition forgetC := at_g forget CX CY Cf.
-Definition GNC := GN CX CY Cf. Definition LC := Lifts CX CY Cf.
+Definition GNC := GN CX. Definition LC := Lifts CX CY Cf.
 Definition ImW := Im GNC LwC gapwC. Definition toW := im im_to GNC LwC gapwC.
 (* a premise Inv(t : A → B) in place of the one of (fill), and the rule applied to it *)
 Definition with_premise (A B t : Tm K) : Ctx K := ctx [star; star; ob 0 1; eqv star A B; eqv (hom A B) (bar_ A B (v 3)) t].
@@ -33,7 +35,7 @@ Proof. refused. Qed.
    base change of Im(gap_w) → Lifts_w(g) along Lifts(g) → Lifts_w(g). It holds at
    ⊤ → S¹, which is not invertible: two cubes of ⊤ of one dimension are joined, and every cube of S¹ is merely
    a constant one. (This last sentence is argued here, not checked.) *)
-Notation st := (@structure fill_name).
+Notation st := (@structure Empty_set).
 Definition Pw := pull st ImW LwC toW LC forgetC. Definition prw := p_down st ImW LwC toW LC forgetC.
 Example weak_wording_refused : (ctx_ok (with_premise Pw LC prw), rule_at (with_premise Pw LC prw)) = (true, false).
 Proof. refused. Qed.

@@ -21,6 +21,9 @@ Statements.v
 Checker/Decide.v
 Checker/Check.v
 Facts/NaturalityPremises.v
+Facts/BoundaryFaces.v
+Facts/BoundaryOrder.v
+Facts/CellChecks.v
 Facts/CellSolver.v
 Facts/CheckerLists.v
 Facts/CoherenceChecks.v
@@ -33,6 +36,7 @@ Facts/EntryChecks.v
 Facts/Equality.v
 Facts/FiniteSubstitution.v
 Facts/GeneratorChecks.v
+Facts/GeneratorOrder.v
 Facts/InverseFormation.v
 Facts/PastingChecks.v
 Facts/PlaceChecks.v

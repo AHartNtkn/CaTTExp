@@ -29,7 +29,6 @@ Proof.
 Qed.
 
 Section RunSoundness.
-Context (coherent_test_sound : forall Θ A, coherent_b depth Θ A = true -> coherent Θ A).
 Context (Σ : list opaque).
 
 Theorem run_sound fuel known J :
@@ -75,7 +74,7 @@ Proof.
   - intro accepted. eapply derive; [apply r_sub|].
     eapply all_fine_sound; [exact (fun J => IH known J known_ok)|exact accepted].
   - destruct (side_b s) eqn:checked; [|discriminate].
-    intros _. apply side_b_sound in checked; [|exact coherent_test_sound].
+    intros _. apply side_b_sound in checked.
     eapply derive; [now apply r_side|constructor].
   - intro accepted.
     apply any_fine_sound in accepted as (ps & returned & fine_ps); [|discriminate].

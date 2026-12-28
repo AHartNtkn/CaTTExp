@@ -1,5 +1,5 @@
 (* The side-condition tests for the kernel rule table. *)
-From CaTTExp.Facts Require Import Equality PlaceChecks PlacesSound.
+From CaTTExp.Facts Require Import CoherenceSound Equality PlaceChecks PlacesSound.
 Import ListNotations.
 
 Local Lemma directed_b_sound A : directed_b A = true -> directed A.
@@ -14,9 +14,7 @@ Proof.
     destruct n as [|[|n]]; try solve [apply full_entry_b_sound]; exact (fun _ => I).
 Qed.
 
-Theorem side_b_sound
-    (coherent_test_sound : forall Θ A, coherent_b depth Θ A = true -> coherent Θ A) s :
-  side_b s = true -> side_holds s.
+Theorem side_b_sound s : side_b s = true -> side_holds s.
 Proof.
   destruct s as [k g A|Θ A|A|A|P|P]; cbn [side_b side_holds].
   - rewrite andb_true_iff, orb_true_iff. intros [direction gap]. split.
@@ -26,7 +24,7 @@ Proof.
       * now rewrite andb_true_iff, eqk_eq, Nat.eqb_eq in gap.
       * now apply Nat.leb_le.
       * now apply Nat.eqb_eq.
-  - apply coherent_test_sound.
+  - apply coherent_b_sound.
   - destruct A; discriminate.
   - apply of_maps_b_sound.
   - exact (check_placed_sound _ (checks_at_sound depth) (dir_mode P) [] [] None P).

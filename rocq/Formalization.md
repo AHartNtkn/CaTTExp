@@ -51,7 +51,7 @@ Run `make -j4 audit` from `rocq/`. An audited row gives a proof checked against 
 | 9 | Open · term values |
 | 10 | Open · named cases and refusals |
 | 11 | Open · decidability of SC. `FreeStructure/Nu.v` · `filler_top_iff` is a boundary criterion. |
-| 12 | Open · `Facts/RunSound.v` · `run_sound` assumes a derivable cached context and soundness of the coherence check. The latter and total decision procedures remain open. |
+| 12 | Open · `Facts/RunSound.v` · `run_sound` proves that every successful run with a derivable cached context gives a derivation. Completeness and total decision procedures remain open. |
 | 13 | Open · unfolding |
 | 14 | Open · simultaneous coverage of 1–13 |
 | 15 | Open · duality |
@@ -101,4 +101,8 @@ For pasting contexts with distinct names, `Facts/TreeEnumeration.v` · `gens_of_
 
 `Facts/CellSolver.v` · `find_cell_sound_with_candidates` proves uniqueness for accepted searches given exact enumeration of admissible generators and absence of nonempty chains with zero boundary. An exhausted branch returns two lists of different lengths, so the consistency test rules out such branches on success. `Facts/PastingOrder.v` · `pasting_label_order` places a positive-dimensional declaration between its immediate faces.
 
-`Facts/CoherenceSound.v` · `coherent_b_sound` uses `Facts/CoherenceEvaluation.v` · `one_sound` and the map search proof. The remaining premise concerns positive-dimensional cell search on pasting contexts with distinct names. `Facts/SideChecks.v` · `side_b_sound` and `Facts/RunSound.v` · `check_sound` and `check__sound` depend on coherence soundness at the checker’s chosen depth. These implications leave completeness and the search bounds open.
+`Facts/BoundaryOrder.v` · `pasting_boundary_order` extends this order to generators, reversing the comparison after prefixes of odd degree. A minimal generator in a nonempty positive-dimensional chain has a negative face. If the boundary were zero, that face would be a positive face of a smaller generator. `Facts/CellChecks.v` · `find_cell_sound` uses this argument to discharge the last condition on successful cell searches in a pasting context with distinct names.
+
+`Facts/CoherenceSound.v` · `coherent_b_sound` and `Facts/SideChecks.v` · `side_b_sound` prove soundness of the coherence and side-condition checks. `Facts/RunSound.v` · `run_sound` applies to every fuel and judgment, provided the cached context has a derivation. The wrappers check the context themselves. `check_sound` shows that a successful type check gives the specified typing judgment, and `check__sound` gives a typing derivation for the inferred type on success.
+
+These theorems concern the Rocq functions and current kernel relations. They do not certify the separate OCaml runner, establish agreement with every clause of the sheet, or show that every derivable input is accepted.

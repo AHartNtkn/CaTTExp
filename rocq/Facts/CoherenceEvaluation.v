@@ -1,6 +1,6 @@
 (* Sound evaluation of terms and types in the coherence checker. *)
 From CaTTExp.Checker Require Import Decide.
-From CaTTExp.Facts Require Import CheckerLists Equality ContractionChecks PastingChecks GeneratorChecks.
+From CaTTExp.Facts Require Import CellChecks CheckerLists Equality ContractionChecks PastingChecks GeneratorChecks TreeChecks.
 Import ListNotations.
 
 Lemma pasting_b_sound D xs : pasting_b D xs = true -> pasting D xs.
@@ -18,14 +18,6 @@ Proof.
   rewrite map_nth, seq_nth by exact bound. cbn [Nat.add].
   destruct (get x) as [v|]; [now exists v|discriminate].
 Qed.
-
-Section Evaluation.
-Context (find_map_sound : forall D xs Xs Z z,
-  NoDup xs -> pasting D xs -> find_map D xs Xs Z = Some z ->
-  exactly_one (is_map D xs Xs Z) z).
-Context (find_cell_sound : forall D xs g Xs Z n a b z,
-  NoDup xs -> pasting D xs -> find_cell D xs g Xs Z (S n) a b = Some z ->
-  exactly_one (is_cell D xs g Xs Z (S n) a b) z).
 
 Local Lemma eval_one_sound fuel :
   (forall D xs t z, NoDup xs -> pasting D xs -> eval fuel D xs t = Some z -> value_of D xs t z) /\
@@ -98,5 +90,3 @@ Proof. exact (proj1 (eval_one_sound fuel) D xs t z). Qed.
 Lemma one_sound fuel D xs A z :
   NoDup xs -> pasting D xs -> one fuel D xs A = Some z -> the_cell D xs A z.
 Proof. exact (proj2 (eval_one_sound fuel) D xs A z). Qed.
-
-End Evaluation.

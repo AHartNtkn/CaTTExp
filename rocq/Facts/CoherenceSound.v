@@ -1,6 +1,6 @@
 (* Coherence checking reduces to soundness of the unique-cell search on pastings. *)
 From CaTTExp.Checker Require Import Decide.
-From CaTTExp.Facts Require Import CoherenceChecks ContractionChecks CoherenceEvaluation TreeChecks.
+From CaTTExp.Facts Require Import CoherenceChecks ContractionChecks CoherenceEvaluation.
 
 Theorem coherent_b_sound_with_one fuel
     (one_sound : forall D xs A z, NoDup xs -> pasting D xs -> one fuel D xs A = Some z -> the_cell D xs A z)
@@ -23,11 +23,7 @@ Proof.
     + exists z. apply one_sound; [now apply (contract_rest_nodup Θ) | exact tree | exact cell].
 Qed.
 
-Theorem coherent_b_sound fuel
-    (find_cell_sound : forall D xs g Xs Z n a b z,
-      NoDup xs -> pasting D xs -> find_cell D xs g Xs Z (S n) a b = Some z ->
-      exactly_one (is_cell D xs g Xs Z (S n) a b) z)
-    Θ A : coherent_b fuel Θ A = true -> coherent Θ A.
+Theorem coherent_b_sound fuel Θ A : coherent_b fuel Θ A = true -> coherent Θ A.
 Proof.
-  apply coherent_b_sound_with_one, (one_sound find_map_sound find_cell_sound).
+  apply coherent_b_sound_with_one, one_sound.
 Qed.

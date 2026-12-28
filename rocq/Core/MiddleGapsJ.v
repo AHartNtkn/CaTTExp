@@ -70,3 +70,6 @@ Definition refl_tower n g k := let '(D, A) := tower_at n g k in ck D (refl_ (@ru
 Lemma refl_towers : map (fun '(n, g, k) => refl_tower n g k)
   [(2, 2, 1); (2, 2, 2); (2, 2, 3); (3, 2, 1); (3, 3, 1); (3, 2, 2); (3, 3, 2); (3, 3, 3); (4, 4, 2); (4, 4, 3)] = repeat true 10.
 Proof. vm_compute. reflexivity. Qed.
+(* In high dimension: before 2026-12-28 the planar reading had a fixed fuel of 60
+   (PlanarTree.v, [wsize_ty]), and refl was refused here from k = 59 on *)
+Lemma refl_high : refl_tower 2 2 60 = true. Proof. vm_compute. reflexivity. Qed.

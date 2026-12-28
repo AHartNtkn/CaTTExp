@@ -176,16 +176,6 @@ Lemma composable_of (v w : TwoSorts.word (Atom := variable_of G)) : composites (
 Proof.
   cbn [TwoSorts.erase NormalFormSound.composites]. intros (cv & cw & pv & pw). rewrite <- (term_dim rule T rows plain name_refl G v cv) in pv. rewrite <- (term_dim rule T rows plain name_refl G w cw) in pw. unfold SortedWords.composable. lia.
 Qed.
-(* The words over a context of low gaps are of low gaps (SortedWords.v, word_low) *)
-Lemma term_low (lG : low_ctx G = true) (w : TwoSorts.word (Atom := variable_of G)) : low_gaps (fst (term_of rule G w)) = true.
-Proof.
-  induction w as [x|w IH|w IH|a IHa b IHb|w IH]; cbn [term_of].
-  - destruct x as [i lt]. unfold typed_var, entry_of. cbn [fst proj1_sig]. destruct (Core.Syntax.lookup G i) eqn:e; [exact (low_lookup G i _ lG e)|reflexivity].
-  - exact (unit_low rule true _ IH).
-  - exact (unit_low rule false _ IH).
-  - apply last_low, join_last.
-  - now rewrite bar_low.
-Qed.
 Lemma term_wordy (w : TwoSorts.word (Atom := variable_of G)) : composites (TwoSorts.erase w) -> wordy (snd (term_of rule G w)).
 Proof.
   induction w as [x|w IH|w IH|a IHa b IHb|w IH]; intros cp.

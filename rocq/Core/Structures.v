@@ -1633,10 +1633,12 @@ Definition place (E : Ctx K) (G : Ctx K) (g : Sub K) (s : Sub K) : Sub K :=
   let m := len E - sub_len g in let v := extend_sub g (len G) m in
   fold_left (fun r j => sub_extend r (subst_tm (sub_lookup s j) v)) (seq (len E) (sub_len s - len E)) (ids (len G + m)).
 (* The target of C is covariant in B: the bottom source is over Γ, σ, and the bottom target
-   is a carrier of τ or over Γ, σ. The frame has p entries, in the place of the first r of E. *)
+   is a carrier of τ or over Γ, σ. The frame has p entries, in the place of the first r of E.
+   An equivalence S ≡ T of objects has no bottom: h : A → B carries maps S → A to maps S → B, but no S ≡ A to
+   S ≡ B. With C := (A ≡ B), (nat) would make every map an equivalence (S147). *)
 Fixpoint bottom_of (A : Ty K) : option (Tm K * Tm K) :=
   match A with
-  | arr star s t | eqv star s t => Some (s, t)
+  | arr star s t => Some (s, t)
   | arr B _ _ | eqv B _ _ => bottom_of B
   | _ => None
   end.

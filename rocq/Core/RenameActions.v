@@ -302,6 +302,99 @@ Proof.
   now rewrite sb_relabel, !map_app, (linst_relabel _ _ _ _ _ _ hs_eq), flat_pairs_relabel.
 Qed.
 
+Local Lemma arrg_relabel A t u g : rty (arrg A t u g) = arrg (rty A) (rtm t) (rtm u) g.
+Proof. reflexivity. Qed.
+Local Lemma wsrc_relabel ps : map rtm (@wsrc K ps) = @wsrc L ps.
+Proof. unfold wsrc. rewrite map_map. apply map_ext. intros i. now destruct (carries _). Qed.
+Local Lemma wH_relabel ps : rty (wH mm ps) = wH mm' ps.
+Proof. unfold wH. cbn [relabel_ty]. fold (relabel_tm label). now rewrite lgen_relabel, map_var_relabel. Qed.
+Local Lemma wCk_relabel ps g i : rty (wCk mm ps g i) = wCk mm' ps g i.
+Proof. induction i; cbn [wCk]; rewrite arrg_relabel; [now rewrite wH_relabel|now rewrite IHi]. Qed.
+Local Lemma wcol_relabel ps g k : map rty (wcol mm ps g k) = wcol mm' ps g k.
+Proof.
+  unfold wcol. rewrite map_app, map_flat_relabel. cbn [map]. rewrite wCk_relabel. f_equal.
+  apply RenamePlanar.flat_map_ext. intros i. cbn [map]. now rewrite wCk_relabel.
+Qed.
+Local Lemma wbase_relabel ps cl : map rty (Structures.wbase mm ps cl) = Structures.wbase mm' ps (map rty cl).
+Proof.
+  unfold Structures.wbase. rewrite !map_app, map_map. cbn [map]. rewrite wH_relabel.
+  assert (stars : forall n, map rty (repeat (@star K) n) = repeat star n) by (induction n; cbn [map repeat relabel_ty]; congruence).
+  now rewrite !stars.
+Qed.
+Local Lemma wL_relabel ps cl t : rtm (wL mm ps cl t) = wL mm' ps (map rty cl) (rtm t).
+Proof.
+  unfold wL. rewrite length_map. rewrite (lpre_relabel _ _ _ _ (fun i => var (wZ ps + (3 + length cl) + wrk ps i))) by reflexivity.
+  now rewrite wsrc_relabel, map_var_relabel.
+Qed.
+Local Lemma wA1_relabel ps g cl : rty (wA1 mm ps g cl) = wA1 mm' ps g (map rty cl).
+Proof.
+  unfold wA1. rewrite arrg_relabel, !wL_relabel. cbn [relabel_ty]. fold (relabel_tm label).
+  now rewrite lgen_relabel, wsrc_relabel.
+Qed.
+Local Lemma wAk_relabel ps g k : forall cl, rty (wAk cell mm ps g k cl) = wAk cell' mm' ps g k (map rty cl).
+Proof.
+  induction k as [|k IH]; intros cl; [apply wA1_relabel|].
+  cbn [wAk]. rewrite arrg_relabel, IH. cbn [relabel_tm]. fold (relabel_ctx label) (relabel_ty label) (relabel_sub label).
+  rewrite !(RenameContraction.coh_relabel (rho := rho)), !cx_relabel, !wbase_relabel, wcol_relabel, IH, wcol_relabel, !sb_relabel, !map_app, !map_var_relabel, !length_map.
+  assert (lw : length (wcol mm ps g k) = length (wcol mm' ps g k)) by now rewrite <- wcol_relabel, length_map.
+  cbn [map relabel_tm]. rewrite !map_map, lw. reflexivity.
+Qed.
+Lemma wpat_relabel ps g k : rctx (fst (wpat cell mm ps g k)) = fst (wpat cell' mm' ps g k) /\ rty (snd (wpat cell mm ps g k)) = snd (wpat cell' mm' ps g k).
+Proof. unfold wpat. cbn [fst snd]. now rewrite cx_relabel, wbase_relabel, wAk_relabel, !wcol_relabel. Qed.
+Local Lemma wargs_relabel ps j t : map rtm (@wargs K ps j t) = @wargs L ps j (rtm t).
+Proof. unfold wargs. rewrite !map_app, !map_map. reflexivity. Qed.
+Local Lemma lcoh_relabel ps j t : rtm (lcoh cell mm ps j t) = lcoh cell' mm' ps j (rtm t).
+Proof.
+  unfold lcoh, wpat. cbn [fst snd]. rewrite (RenameContraction.coh_relabel (rho := rho)).
+  now rewrite cx_relabel, wbase_relabel, wAk_relabel, !wcol_relabel, sb_relabel, wargs_relabel.
+Qed.
+Local Lemma alvl_relabel ps k : action_agree (alvl cell mm ps k) (alvl cell' mm' ps k).
+Proof.
+  induction k as [|k [type move]]; [apply llvl_relabel|].
+  cbn [alvl]. destruct (alvl cell mm ps k) as [R W], (alvl cell' mm' ps k) as [R' W'].
+  cbn [fst snd] in type, move. split; cbn [fst snd].
+  - cbn [relabel_ty]. fold (relabel_ty label) (relabel_tm label). now rewrite type, !move.
+  - intros a. destruct (wcar ps); [reflexivity|apply lcoh_relabel].
+Qed.
+Local Lemma aty_relabel n j : rty (aty mm n j) = aty mm' n j.
+Proof.
+  induction j; cbn [aty relabel_ty]; fold (relabel_ty label) (relabel_tm label); [|now rewrite IHj].
+  now rewrite lgen_relabel, map_var_relabel.
+Qed.
+Local Lemma apre_relabel n p : map rty (apre mm n p) = apre mm' n p.
+Proof.
+  unfold apre. rewrite map_app, lslots_relabel, map_flat_relabel. f_equal.
+  apply RenamePlanar.flat_map_ext. intros i. cbn [map]. now rewrite aty_relabel.
+Qed.
+Local Lemma plvl_relabel ps p k : action_agree (plvl cell mm ps p k) (plvl cell' mm' ps p k).
+Proof.
+  unfold plvl. destruct (Nat.leb k p); [apply alvl_relabel|].
+  pose proof (alvl_relabel ps p) as [type move].
+  pose proof (elvl_relabel (apre mm (length ps) p) (aty mm (length ps) p) (fst (alvl cell mm ps p))
+    (snd (alvl cell mm ps p)) (snd (alvl cell' mm' ps p)) move (k - p)) as e.
+  now rewrite apre_relabel, aty_relabel, type in e.
+Qed.
+Local Lemma lwhiskP_relabel ps p sa sb0 hs hs' Z uvs c :
+  (forall i, rtm (hs i) = hs' i) ->
+  rtm (lwhiskP cell mm ps p sa sb0 hs Z uvs c) =
+    lwhiskP cell' mm' ps p (map rtm sa) (map rtm sb0) hs' (rtm Z) (map pair_rename uvs) (rtm c).
+Proof.
+  intros hs_eq. unfold lwhiskP. rewrite length_map, cast_tm.
+  rewrite (proj2 (plvl_relabel ps p (length uvs))).
+  now rewrite sb_relabel, !map_app, (linst_relabel _ _ _ _ _ _ hs_eq), flat_pairs_relabel.
+Qed.
+Local Lemma ltypeP_relabel ps p sa sb0 hs hs' Z uvs :
+  (forall i, rtm (hs i) = hs' i) ->
+  rty (ltypeP cell mm ps p sa sb0 hs Z uvs) =
+    ltypeP cell' mm' ps p (map rtm sa) (map rtm sb0) hs' (rtm Z) (map pair_rename uvs).
+Proof.
+  intros hs_eq. unfold ltypeP. rewrite length_map, cast_ty.
+  rewrite (proj1 (plvl_relabel ps p (length uvs))).
+  now rewrite sb_relabel, !map_app, (linst_relabel _ _ _ _ _ _ hs_eq), flat_pairs_relabel.
+Qed.
+Local Lemma all_eqv_relabel ds : all_eqv (map (RenameSignatures.level_relabel (rho := rho)) ds) = all_eqv ds.
+Proof. unfold all_eqv. induction ds as [|[[d x] y] ds IH]; cbn [map forallb RenameSignatures.level_relabel]; [reflexivity|now rewrite IH]. Qed.
+
 Local Lemma dirs_of_relabel ds :
   dirs_of (map (RenameSignatures.level_relabel (rho := rho)) ds) = dirs_of ds.
 Proof. unfold dirs_of. now rewrite map_map; apply map_ext; intros [[d u] v]. Qed.
@@ -381,8 +474,8 @@ Proof.
       (Structures.list_args same mm S0); cbn [option_map];
       try (rewrite (shat_relabel _ _ _ _ _ _ _ _ _ hm_eq hc_eq); destruct (shat st same mm q D src tgt hm hc S0);
         cbn [option_map]; try reflexivity; now rewrite whiskN_relabel, !cast_tm, dirs_of_relabel, at_tgt_relabel, ends_of_relabel).
-    rewrite !mapped_subst, <- cast_tm, at_tgt_relabel, ends_of_relabel.
-    apply lwhisk_relabel. intros i. now apply lmaps_relabel.
+    rewrite !mapped_subst, <- cast_tm, at_tgt_relabel, ends_of_relabel, all_eqv_relabel, dirs_of_relabel.
+    destruct (all_eqv ds); [apply lwhisk_relabel|apply lwhiskP_relabel]; intros i; now apply lmaps_relabel.
 Qed.
 Lemma ctype_relabel q D src tgt hm hc hm' hc' A :
   (forall i, rtm (hm i) = hm' i) -> (forall i, rtm (hc i) = hc' i) ->
@@ -399,8 +492,8 @@ Proof.
       (Structures.list_args same mm S0); cbn [option_map];
       try (rewrite (shat_relabel _ _ _ _ _ _ _ _ _ hm_eq hc_eq), <- !cast_tm, at_tgt_relabel;
         apply wtower_relabel; intros; apply pre_relabel).
-    rewrite !mapped_subst, <- cast_tm, at_tgt_relabel, ends_of_relabel.
-    apply ltype_relabel. intros i. now apply lmaps_relabel.
+    rewrite !mapped_subst, <- cast_tm, at_tgt_relabel, ends_of_relabel, all_eqv_relabel, dirs_of_relabel.
+    destruct (all_eqv ds); [apply ltype_relabel|apply ltypeP_relabel]; intros i; now apply lmaps_relabel.
 Qed.
 
 Local Lemma hv_term q j k : rtm (@hv K q j k) = @hv L q j k.

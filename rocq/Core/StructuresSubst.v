@@ -111,6 +111,38 @@ Proof.
     + apply Nat.ltb_lt. lia.
     + intros i pi. pose proof (N.gparts_carries ps two i pi). apply Nat.ltb_lt. lia.
 Qed.
+(* The levels of → at a list source (S86 (a)) *)
+Lemma wcar_lt ps i : i < length (wcar ps) -> nth i (wcar ps) 0 < length ps.
+Proof. intros il. assert (h : In (nth i (wcar ps) 0) (wcar ps)) by now apply nth_In. revert h. generalize (nth i (wcar ps) 0). intros x h. unfold wcar in h. apply filter_In in h as [h _]. apply in_seq in h. lia. Qed.
+Lemma alvl_scope ps k : 2 <= length ps -> ty_in (S (3 * length ps) + 2 * k) (fst (alvl cell mm ps k)) = true /\
+  (forall n t, S (3 * length ps) + 2 * k <= n -> tm_in n t = true -> tm_in n (snd (alvl cell mm ps k) t) = true).
+Proof.
+  intros two. induction k as [|j (iR & iW)]; [exact (llvl_scope ps 0 two)|].
+  cbn [alvl]. destruct (alvl cell mm ps j) as [R W]. cbn [fst snd] in *. set (l := S (3 * length ps) + 2 * j) in *.
+  split.
+  - cbn [ty_in]. rewrite (ty_more l (S (3 * length ps) + 2 * S j) _ ltac:(unfold l; lia) iR).
+    assert (iu : forall x, x < S (S l) -> tm_in (S (3 * length ps) + 2 * S j) (W (var x)) = true) by (intros x lx; apply iW; [unfold l; lia|cbn [tm_in]; apply Nat.ltb_lt; unfold l in *; lia]).
+    rewrite !iu by lia. reflexivity.
+  - intros n t le it. destruct (wcar ps) as [|w ws] eqn:wc; [exact it|]. unfold lcoh. apply ContractShapes.coherence_in.
+    rewrite N.sb_in. unfold wargs. cbv zeta. rewrite !forallb_app. cbn [forallb]. rewrite it.
+    assert (vs : forall a b, a + b <= n -> forallb (tm_in n) (map (@var K) (seq a b)) = true).
+    { intros a b ab. apply forallb_forall. intros x hx. apply in_map_iff in hx as (y & <- & hy). apply in_seq in hy. cbn. apply Nat.ltb_lt. lia. }
+    assert (cs : forall o, o + length ps <= n -> forallb (tm_in n) (map (fun i => @var K (o + nth i (wcar ps) 0)) (seq 0 (length (wcar ps)))) = true).
+    { intros o lo. apply forallb_forall. intros x hx. apply in_map_iff in hx as (y & <- & hy). apply in_seq in hy. pose proof (wcar_lt ps y ltac:(lia)). cbn. apply Nat.ltb_lt. lia. }
+    rewrite (vs 0 (length ps)), (vs (S (3 * length ps)) (2 + 2 * j)), (cs (length ps)), (cs (2 * length ps)) by (unfold l in *; lia). cbn [tm_in andb]. rewrite ?andb_true_r. apply Nat.ltb_lt. unfold l in *. lia.
+Qed.
+Lemma pairs_len2 (f : nat -> Ty K) p : forall a, length (flat_map (fun j => [f j; f j]) (seq a p)) = 2 * p.
+Proof. induction p as [|p IH]; intros a; [reflexivity|]. cbn [seq flat_map app length]. rewrite IH. lia. Qed.
+Lemma plvl_scope ps p k : 2 <= length ps -> ty_in (S (3 * length ps) + 2 * k) (fst (plvl cell mm ps p k)) = true /\
+  (forall n t, S (3 * length ps) + 2 * k <= n -> tm_in n t = true -> tm_in n (snd (plvl cell mm ps p k) t) = true).
+Proof.
+  intros two. unfold plvl. destruct (Nat.leb_spec k p) as [le|gt]; [exact (alvl_scope ps k two)|].
+  assert (len : length (apre mm (length ps) p) = S (3 * length ps) + 2 * p) by (unfold apre; rewrite length_app, N.lslots_len, pairs_len2; lia).
+  destruct (alvl_scope ps p two) as [iR iW].
+  pose proof (elvl_scope (apre mm (length ps) p) (aty mm (length ps) p) (fst (alvl cell mm ps p)) (snd (alvl cell mm ps p))
+    ltac:(now rewrite len) ltac:(intros n t l it; apply iW; [lia|exact it]) (k - p)) as h.
+  rewrite len in h. replace (S (3 * length ps) + 2 * p + 2 * (k - p)) with (S (3 * length ps) + 2 * k) in h by lia. exact h.
+Qed.
 Lemma linst_subst ps sa sb_ hs hs' Z s : length sa = length ps -> length sb_ = length ps -> (forall i, i < length ps -> carries (nth i ps p_const) = true -> subst_tm (hs i) s = hs' i) ->
   map (fun t => subst_tm t s) (linst ps sa sb_ hs Z) = linst ps (map (fun t => subst_tm t s) sa) (map (fun t => subst_tm t s) sb_) hs' (subst_tm Z s).
 Proof.
@@ -150,6 +182,20 @@ Proof.
   - rewrite N.compose_sb, !map_app, pairs_subst, (linst_subst _ _ _ _ _ _ _ la lb hh), length_map. reflexivity.
   - rewrite N.sb_len, !length_app, linst_length, pairs_length. apply (llvl_scope ps (length uvs) two).
 Qed.
+Lemma lwhiskP_subst p c s : (forall i, i < length ps -> carries (nth i ps p_const) = true -> subst_tm (hs i) s = hs' i) ->
+  subst_tm (lwhiskP cell mm ps p sa sb_ hs Z uvs c) s = lwhiskP cell mm ps p (map (fun t => subst_tm t s) sa) (map (fun t => subst_tm t s) sb_) hs' (subst_tm Z s) (map (both s) uvs) (subst_tm c s).
+Proof.
+  intros hh. unfold lwhiskP. rewrite tm_assoc.
+  - rewrite N.compose_sb, !map_app, pairs_subst, (linst_subst _ _ _ _ _ _ _ la lb hh), length_map. reflexivity.
+  - rewrite N.sb_len, !length_app, linst_length, pairs_length. cbn [length]. apply (plvl_scope ps p (length uvs) two); [lia|apply Nat.ltb_lt; lia].
+Qed.
+Lemma ltypeP_subst p s : (forall i, i < length ps -> carries (nth i ps p_const) = true -> subst_tm (hs i) s = hs' i) ->
+  subst_ty (ltypeP cell mm ps p sa sb_ hs Z uvs) s = ltypeP cell mm ps p (map (fun t => subst_tm t s) sa) (map (fun t => subst_tm t s) sb_) hs' (subst_tm Z s) (map (both s) uvs).
+Proof.
+  intros hh. unfold ltypeP. rewrite (proj1 assoc).
+  - rewrite N.compose_sb, !map_app, pairs_subst, (linst_subst _ _ _ _ _ _ _ la lb hh), length_map. reflexivity.
+  - rewrite N.sb_len, !length_app, linst_length, pairs_length. apply (plvl_scope ps p (length uvs) two).
+Qed.
 Context (n : nat).
 Hypothesis ia : all n sa = true. Hypothesis ib : all n sb_ = true. Hypothesis iZ : tm_in n Z = true.
 Hypothesis ih : forall i, i < length ps -> carries (nth i ps p_const) = true -> tm_in n (hs i) = true.
@@ -164,6 +210,18 @@ Lemma ltype_scope : ty_in n (ltype cell mm ps sa sb_ hs Z uvs) = true.
 Proof.
   unfold ltype. apply ty_scope.
   - rewrite N.sb_len, !length_app, linst_length, pairs_length. apply (llvl_scope ps (length uvs) two).
+  - rewrite N.sb_in, !forallb_app, linst_scope, pairs_scope by auto. reflexivity.
+Qed.
+Lemma lwhiskP_scope p c : tm_in n c = true -> tm_in n (lwhiskP cell mm ps p sa sb_ hs Z uvs c) = true.
+Proof.
+  intros ic. unfold lwhiskP. apply tm_scope.
+  - rewrite N.sb_len, !length_app, linst_length, pairs_length. cbn [length]. apply (plvl_scope ps p (length uvs) two); [lia|apply Nat.ltb_lt; lia].
+  - rewrite N.sb_in, !forallb_app, linst_scope, pairs_scope by auto. cbn [forallb]. now rewrite ic.
+Qed.
+Lemma ltypeP_scope p : ty_in n (ltypeP cell mm ps p sa sb_ hs Z uvs) = true.
+Proof.
+  unfold ltypeP. apply ty_scope.
+  - rewrite N.sb_len, !length_app, linst_length, pairs_length. apply (plvl_scope ps p (length uvs) two).
   - rewrite N.sb_in, !forallb_app, linst_scope, pairs_scope by auto. reflexivity.
 Qed.
 End List.
@@ -346,7 +404,8 @@ Proof.
     destruct (classify st same mm q E Sr); [exact easy_|]. destruct (list_parts st same mm q E Sr) as [ps|] eqn:lp; [|exact easy_]. unfold list_parts in lp.
     destruct (list_args same mm Sr) as [ts|] eqn:la; [|exact easy_]. destruct (args_in _ _ _ la iS) as [its two].
     pose proof (N.all_parts_len _ _ _ _ _ _ _ lp) as lps.
-    rewrite (lwhisk_subst _ _ _ _ (lmaps st same mm q E (compose src s) (compose tgt s) hm' hc' ts)) by (rewrite ?length_map; auto; try lia; intros; now apply (lmaps_subst ts ps)).
+    destruct (all_eqv ds); [rewrite (lwhisk_subst _ _ _ _ (lmaps st same mm q E (compose src s) (compose tgt s) hm' hc' ts)) by (rewrite ?length_map; auto; try lia; intros; now apply (lmaps_subst ts ps))
+      |rewrite (lwhiskP_subst _ _ _ _ (lmaps st same mm q E (compose src s) (compose tgt s) hm' hc' ts)) by (rewrite ?length_map; auto; try lia; intros; now apply (lmaps_subst ts ps))];
     now rewrite !each_subst, ends_subst, at_tgt_subst, tm_assoc by first [assumption|eapply tm_more; eassumption].
 Qed.
 Theorem ctype_subst A : ty_in e A = true ->
@@ -363,7 +422,8 @@ Proof.
     destruct (classify st same mm q E Sr); [exact easy_|]. destruct (list_parts st same mm q E Sr) as [ps|] eqn:lp; [|exact easy_]. unfold list_parts in lp.
     destruct (list_args same mm Sr) as [ts|] eqn:la; [|exact easy_]. destruct (args_in _ _ _ la iS) as [its two].
     pose proof (N.all_parts_len _ _ _ _ _ _ _ lp) as lps.
-    rewrite (ltype_subst _ _ _ _ (lmaps st same mm q E (compose src s) (compose tgt s) hm' hc' ts)) by (rewrite ?length_map; auto; try lia; intros; now apply (lmaps_subst ts ps)).
+    destruct (all_eqv ds); [rewrite (ltype_subst _ _ _ _ (lmaps st same mm q E (compose src s) (compose tgt s) hm' hc' ts)) by (rewrite ?length_map; auto; try lia; intros; now apply (lmaps_subst ts ps))
+      |rewrite (ltypeP_subst _ _ _ _ (lmaps st same mm q E (compose src s) (compose tgt s) hm' hc' ts)) by (rewrite ?length_map; auto; try lia; intros; now apply (lmaps_subst ts ps))];
     now rewrite !each_subst, ends_subst, at_tgt_subst, tm_assoc by first [assumption|eapply tm_more; eassumption].
 Qed.
 End Move.
@@ -417,8 +477,7 @@ Proof.
     destruct (classify st same mm q E Sr); [exact easy_|]. destruct (list_parts st same mm q E Sr) as [ps|] eqn:lp; [|exact easy_]. unfold list_parts in lp.
     destruct (list_args same mm Sr) as [ts|] eqn:la; [|exact easy_]. destruct (args_in _ _ _ la iS) as [its two].
     pose proof (N.all_parts_len _ _ _ _ _ _ _ lp) as lps.
-    apply lwhisk_scope; rewrite ?length_map; auto; [lia|apply each_scope; auto using at_src|apply each_scope; auto using at_tgt_in|now apply at_tgt_in|].
-    intros i il ci. now apply (lmaps_scope ts ps).
+    destruct (all_eqv ds); [apply lwhisk_scope|apply lwhiskP_scope]; rewrite ?length_map; auto; first [lia|solve [apply each_scope; auto using at_src]|solve [apply each_scope; auto using at_tgt_in]|now apply at_tgt_in|intros i il ci; now apply (lmaps_scope ts ps)].
 Qed.
 Theorem ctype_scope A : ty_in e A = true -> ty_in n (ctype st cell same mm q E src tgt hm hc A) = true.
 Proof.
@@ -432,8 +491,7 @@ Proof.
     destruct (classify st same mm q E Sr); [exact easy_|]. destruct (list_parts st same mm q E Sr) as [ps|] eqn:lp; [|exact easy_]. unfold list_parts in lp.
     destruct (list_args same mm Sr) as [ts|] eqn:la; [|exact easy_]. destruct (args_in _ _ _ la iS) as [its two].
     pose proof (N.all_parts_len _ _ _ _ _ _ _ lp) as lps.
-    apply ltype_scope; rewrite ?length_map; auto using ends_in; [lia|apply each_scope; auto using at_src|apply each_scope; auto using at_tgt_in|now apply at_tgt_in|].
-    intros i il ci. now apply (lmaps_scope ts ps).
+    destruct (all_eqv ds); [apply ltype_scope|apply ltypeP_scope]; rewrite ?length_map; auto using ends_in; first [lia|solve [apply each_scope; auto using at_src]|solve [apply each_scope; auto using at_tgt_in]|now apply at_tgt_in|intros i il ci; now apply (lmaps_scope ts ps)].
 Qed.
 End Scope.
 End Act.

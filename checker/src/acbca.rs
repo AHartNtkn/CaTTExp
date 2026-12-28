@@ -421,6 +421,13 @@ impl Checker {
         let (_, _, cr) = self.eq_ends(c1)?;
         let Tm::Coh(_, ca) = self.st.tmd(cr).clone() else { return Err("x".into()) };
         let inner_last = *ca.last().unwrap();
+        if std::env::var("KBCA_DBG").is_ok() {
+            let nn = ca.len() - 14;
+            let kf = ca[nn + 3];
+            let mut fs = vec![];
+            self.abc_etr_factors(kf, &mut fs);
+            for f in fs { let t = self.infer(f)?; eprintln!("kf factor: {} \n    : {}", self.pp(f).chars().take(150).collect::<String>(), self.pp_ty(t).chars().take(400).collect::<String>()); }
+        }
         if inner_last != m[g - 1] { return Err(format!("collapse did not reach m_f: {}", self.pp(inner_last).chars().take(300).collect::<String>())); }
         let tc = self.infer(c1)?;
         let out0 = out0 + &format!(" MV2MV2 {}", self.pp_ty(tc).len());
@@ -987,6 +994,18 @@ impl Checker {
                 Ok(e) => cur = self.mf_etr(cur, e)?,
                 Err(_) => return Ok(cur),
             }
+        }
+    }
+}
+
+impl Checker {
+    /// the factors of a right- or left-nested etr chain
+    pub(crate) fn abc_etr_factors(&mut self, k: TmId, out: &mut Vec<TmId>) {
+        if let Ok((a, b)) = self.etr_parts(k) {
+            self.abc_etr_factors(a, out);
+            self.abc_etr_factors(b, out);
+        } else {
+            out.push(k);
         }
     }
 }

@@ -1771,7 +1771,7 @@ impl Checker {
     /// with cells in an inner gap g: the cells between multimaps with fixed
     /// inputs and output in gap g form an ω-category, and the instance
     /// stands in it. Returns g when some argument is such a cell.
-    fn sub_gap(&mut self, c: CtxId, sig: &[TmId]) -> R<Option<u32>> {
+    pub(crate) fn sub_gap(&mut self, c: CtxId, sig: &[TmId]) -> R<Option<u32>> {
         let es = self.st.ctxs.get(c).clone();
         if !es.iter().all(|e| self.ty_globular(e.ty)) {
             return Ok(None);
@@ -1790,7 +1790,7 @@ impl Checker {
         Ok(gap)
     }
 
-    fn ty_globular(&self, a: TyId) -> bool {
+    pub(crate) fn ty_globular(&self, a: TyId) -> bool {
         match self.st.tyd(a) {
             Ty::Star => true,
             Ty::Multi(..) | Ty::Gap(..) => false,

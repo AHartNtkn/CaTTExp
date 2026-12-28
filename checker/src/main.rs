@@ -10,6 +10,7 @@ mod pasting;
 mod stats;
 mod agda;
 mod kexport;
+mod rexport;
 mod dagx;
 mod insert;
 mod fill;
@@ -69,10 +70,12 @@ fn real_main() -> i32 {
     let mut export = agda::Export::new();
     let kagda_out = args.iter().position(|a| a == "--agda-kernel").and_then(|i| args.get(i + 1).cloned());
     let mut kexport = kexport::KExport::new();
+    let rocq_out = args.iter().position(|a| a == "--rocq").and_then(|i| args.get(i + 1).cloned());
+    let mut rexport = rexport::RExport::default();
     let dag_dir = args.iter().position(|a| a == "--dagjson").and_then(|i| args.get(i + 1).cloned());
     let mut sources: Vec<String> = vec![];
     let mut all_ok = true;
-    for (fi, f) in args.iter().enumerate().filter(|(i, a)| !a.starts_with("--") && !(*i > 0 && (args[*i - 1] == "--agda" || args[*i - 1] == "--agda-kernel" || args[*i - 1] == "--dagjson"))).map(|(_, a)| a).enumerate() {
+    for (fi, f) in args.iter().enumerate().filter(|(i, a)| !a.starts_with("--") && !(*i > 0 && (args[*i - 1] == "--agda" || args[*i - 1] == "--agda-kernel" || args[*i - 1] == "--rocq" || args[*i - 1] == "--dagjson"))).map(|(_, a)| a).enumerate() {
         let path = std::path::Path::new(f);
         let mut el = elab::Elab::new();
         el.ck.lam_inv = lam_inv;
@@ -151,6 +154,24 @@ fn real_main() -> i32 {
             }
             for (label, vs, a, w) in el.rejected.clone() {
                 kexport.reject(&mut el.ck, &prefix, &label, &vs, a, w);
+            }
+        }
+        if rocq_out.is_some() {
+            rexport.begin_file();
+            for (label, vs, a, w) in el.checks.clone() {
+                rexport.check(&mut el.ck, &label, &vs, a, w);
+            }
+            for (label, vs, a, w) in el.rejected.clone() {
+                rexport.reject(&mut el.ck, &label, &vs, a, w);
+            }
+            let mut hs: Vec<_> = el.ck.heads.keys().copied().collect();
+            hs.sort();
+            for h in hs {
+                let name = el.ck.st.head_names.get(&h).cloned().unwrap_or(format!("#{}", h));
+                rexport.head(&mut el.ck, &name, h, true);
+            }
+            for (label, h) in el.rejected_heads.clone() {
+                rexport.head(&mut el.ck, &label, h, false);
             }
         }
         if md {
@@ -270,6 +291,18 @@ fn real_main() -> i32 {
             "wrote {}: {} heads, {} accepted, {} mark claims ({} checks skipped: context not pure)",
             out, export.n_heads, export.n_accepted, export.n_marks, export.n_mark_skipped
         );
+    }
+    if let Some(out) = rocq_out {
+        std::fs::write(&out, &rexport.out).expect("cannot write the export");
+        eprintln!("wrote {}: {} accepted items, {} refused items; not exported:", out, rexport.accepted, rexport.refused);
+        for (why, n) in &rexport.skipped {
+            eprintln!("  {:4} {}", n, why);
+        }
+        if std::env::var("KEXPORT_VERBOSE").is_ok() {
+            for (l, w) in &rexport.skipped_items {
+                eprintln!("  skipped {}: {}", l, w);
+            }
+        }
     }
     if let Some(out) = kagda_out {
         let stem = std::path::Path::new(&out).file_stem().unwrap().to_string_lossy().to_string();

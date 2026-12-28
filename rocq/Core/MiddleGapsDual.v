@@ -26,8 +26,6 @@ Proof. vm_compute. reflexivity. Qed.
 (* So kernel_con_image applies here, in both directions: every premise is discharged,
    the premises under D and refl at the value included (from the review of PR 4096) *)
 Definition terms : K -> Data K -> Data K -> option (nat * Tm K) := fun k _ ix => match k with multimap (mm_list n) => Some (S (S n), former k ix (ids (S (S n)))) | _ => None end.
-Lemma solid : forall k a b n t, terms k a b = Some (n, t) -> is_var t = false.
-Proof. intros k a b n t. unfold terms. destruct k as [|m| | | | | | | |]; try discriminate. destruct m; try discriminate. now intros [= _ <-]. Qed.
 Definition du := ContractDual.dual rule T kernel_name_of terms.
 Definition rw co := match coh_rows rule (same_name K T) (con_name co) ix with Some r => r | None => {| premises := []; arity := empty; result := star |} end.
 Lemma found_ co : coh_rows rule (same_name K T) (con_name co) ix = Some (rw co).
@@ -44,5 +42,5 @@ Lemma refl_here co : co = true -> forall A p a, map_ty du (result (rw co)) = eqv
 Proof.
   intros -> A p a e _. pose proof refl_checked as ok. unfold ends in ok. rewrite e in ok. exact (snd (checks_sound _ _ _ _ _ _ ok)).
 Qed.
-Definition at_example co := kernel_con_image Nat.eqb (fun a b => proj1 (Nat.eqb_eq a b)) Nat.eqb_refl terms solid co ix (rw co) low_here (found_ co)
+Definition at_example co := kernel_con_image Nat.eqb (fun a b => proj1 (Nat.eqb_eq a b)) Nat.eqb_refl terms co ix (rw co) low_here (found_ co)
   (check_premises_sound K T 20 _ (pa co)) (check_premises_sound K T 20 _ (pb co)) (refl_here co).

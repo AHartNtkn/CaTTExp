@@ -121,6 +121,7 @@ Design/InvertibleCells.v
 Design/FibrationTests.v
 Design/SplitFirstSets.v
 Design/CartesianIdentity.v
+Design/AlongIdentity.v
 Design/OverSort.v
 Design/Remembering.v
 Design/OverSortExamples.v
@@ -129,6 +130,7 @@ Design/OverSortMoreRows.v
 Design/OverSortGenerators.v
 Design/OverSortFull.v
 Design/OverSortSum.v
+Design/OverSortFunction.v
 Schemes/Tower.v
 Schemes/Declarations.v
 Schemes/EvidenceSubstModel.v

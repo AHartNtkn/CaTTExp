@@ -82,6 +82,12 @@ Example refused_power : let F := over_star_ (ctx [star]) in
   negb (covariant_x 1 F (arr star (power_ 1 0) (power_ (1 + 9) 0))) = true.
 Proof. vm_cast_no_check (eq_refl true). Qed.
 
+(* (nat) at an equivalence of objects: every morphism would give X ≡ Y and El_X ≡ El_Y, and with them S(X) ≡ S(Y) *)
+Example refused_equivalences : let q := 2 in let E := over_star_ G1 in let tau k := v (k + 9) in
+  existsb (covariant_x q E) [eqv star (v 2) (tau 2); eqv star (v 3) (tau 3); eqv star (core_of (v 2)) (core_of (tau 2));
+    eqv (eqv star (v 2) (tau 2)) (v 20) (v 20)] = false.
+Proof. vm_cast_no_check (eq_refl false). Qed.
+
 (* 4. Rows of E1: 2 X, 3 E, 4 p, 5–8 lifts, 9 10 ℓ is cocartesian, 11 z, 12–15 o_z *)
 Example forms : forallb (fun i => ok_row s_form i 2 (sig E1)) [2; 3] = true. Proof. vm_cast_no_check (eq_refl true). Qed.
 Example generators : forallb (fun i => ok_row s_gen i 2 (sig E1)) (seq 4 12) = true. Proof. vm_cast_no_check (eq_refl true). Qed.

@@ -26,16 +26,19 @@
    the sheet, which are the same data. X ↓ X is a last structure with an entry out of ⊤ ↓ W, the total object of
    a ; G for a : W → B. That is X.N with P := ⋆ and N := ⊤, and the only case of X.N over ⋆ here ([last_signature]).
 
-   Terms of ⋆: only the first form of the sheet, t ; G, for G a family over Γ or El ([family_at]).
-   Not here: cells of X above dimension 1, such as r → r′; entries with a list source beside a carrier over ⋆, terms of ⋆ over a core, X.N over ⋆ for N other
-   than ⊤, and (lift) into ⋆; frames of (nat) and (unit), and C a type ≡ between terms of ⋆.
+   Terms of ⋆: t ; G for G a family over Γ or El ([family_at]); over a core also the total object of a family over a family (sums)
+   and a function object of two families ([fun_sig]). The sheet allows any first or last signature over Core(Z) here.
+   (nat) is also allowed at C := w ≡ u ; w_τ, for w such a term over Core(Z) ([value_covariant]). It gives the map of a morphism at a
+   function object, where El stands in a source ([value_hat], Design/OverSortFunction.v).
+   Not here: cells of X above dimension 1, such as r → r′; entries with a list source beside a carrier over ⋆; other
+   terms of ⋆ over a core; X.N over ⋆ for N other than ⊤; (lift) into ⋆; frames of (nat) and (unit); other types ≡ between terms of ⋆ as C.
    That a morphism has no component at α, o, ℓ, c, and none at an inverse, relies on Fib(X) being a property of (E, p). This
    is argued in the notes and not proved in Rocq (Core/FibData.v).
    The rows are assumptions. Nothing in this file says that they are sound. *)
 From Stdlib Require Import Arith.PeanoNat Bool.Bool Lists.List.
 From CaTTExp Require Core.Kernel.
 From CaTTExp Require Import Core.Syntax Core.Typing Core.Subst Core.Contract Core.Cells Core.Brep Core.StructureNames Core.Structures Core.Telescope Core.FibData Core.Desc Core.StructuresExamples Core.Equations Core.CoreCan.
-From CaTTExp Require Design.CartesianIdentity.
+From CaTTExp Require Design.CartesianIdentity Design.AlongIdentity.
 Import ListNotations.
 Local Abbreviation K := name.
 Local Notation v := (@var K).
@@ -110,6 +113,12 @@ Definition ends_read q (E : Ctx K) (to_carrier : bool) (A : Ty K) : bool := matc
   | Some c_sort => true
   | Some (c_op Sr Tg) | Some (c_cells _ Sr Tg) => match classify q E Sr, classify q E Tg with Some _, Some c => negb to_carrier || is_sort c | _, _ => false end
   | None => false end.
+(* Function objects over a core: for families F over B := Core(Z) and G over F, by total objects and maps, the sections
+     ∀(W; c : W → B; r : c*F → G; r′ : r ; p_G ≡ up),    whose fibre at a point z of Z is ∏(F_z; G) *)
+Definition fun_sig : Ctx K := let B := core_of (v 0) in let P := pull n_st (v 1) B (v 2) (v 5) (v 6) in
+  fold_left extend [star; star; arr star (v 1) B; star; arr star (v 3) (v 1); star; arr star (v 5) B; arr star P (v 3);
+    eqv (arr star P (v 1)) (comp P (v 3) (v 7) (v 1) (v 4)) (p_up n_st (v 1) B (v 2) (v 5) (v 6))] empty.
+Definition fun_head k i (l : list (Tm K)) : Tm K := at_head n_st k false 5 i (sig_ix fun_sig) (subs l).
 (* w, given by its total W and its map pw, is a term t ; G of ⋆ over S, from entries before j *)
 Fixpoint family_f (n : nat) q (E : Ctx K) j (S_ W pw : Tm K) {struct n} : bool :=
   let base g := match lookup E (S g) with Some (arr star _ B) => if Nat.leb (g + 8) j && fam_at E g B then Some B else None | _ => None end in
@@ -125,8 +134,19 @@ Fixpoint family_f (n : nat) q (E : Ctx K) j (S_ W pw : Tm K) {struct n} : bool :
   (* the total ∫_F G over Core(Z): G over the total object F of a family over Core(Z) *)
   match n, is_core S_, args_of pw with
   | S n, Some _, [_; F; a; _; b] => eqt pw (comp W F a S_ b) && family_f n q E j S_ F b && family_f n q E j F W a
+  | _, _, _ => false end ||
+  (* a function object over Core(Z) *)
+  match n, is_core S_, args_of W with
+  | S n, Some Z, [Z'; F; b; G; a] => eqt Z Z' && eqt W (fun_head s_form 5 [Z; F; b; G; a]) && eqt pw (fun_head s_gen 6 [Z; F; b; G; a]) &&
+      family_f n q E j S_ F b && family_f n q E j F G a
   | _, _, _ => false end.
 Definition family_at := family_f 4.
+(* t is a function object over Core(Z): Core(Z) and the map *)
+Definition fun_value q (E : Ctx K) (t : Tm K) : option (Tm K * Tm K) := match args_of t with
+  | [Z; F; b; G; a] => let S_ := core_of Z in let pw := fun_head s_gen 6 [Z; F; b; G; a] in
+      if eqt t (fun_head s_form 5 [Z; F; b; G; a]) && family_at q E (len E) S_ t pw && match classify q E S_ with Some _ => true | None => false end
+      then Some (S_, pw) else None
+  | _ => None end.
 (* o_d at the entries j + 1, …, j + 4, for j : S → X *)
 Definition op_over q (E : Ctx K) j : bool :=
   match lookup E j with
@@ -205,12 +225,17 @@ Definition ends_at q (E : Ctx K) (A : Ty K) : end_ := match match cshape_of A wi
   | Some k => if over_star q E k then at_base k else if Nat.leb 1 k && over_star q E (k - 1) then at_total else elsewhere
   | None => elsewhere end.
 Definition after j b (f : nat -> bool) : bool := Nat.leb b j && f (j - b).
+(* the same, where the source may be a function object W: at the entries k : W → E and k ; p ≡ p_W ; j of o_j only *)
+Definition value_read q (E : Ctx K) (A : Ty K) : bool := match cshape_of A with
+  | Some (c_op Sr Tg) | Some (c_cells _ Sr Tg) => match fun_value q E Sr, classify q E Tg with Some _, Some _ => true | _, _ => false end
+  | _ => false end.
 Definition star_entry q (E : Ctx K) j (A : Ty K) : bool :=
   match role_at q E j with
   | plain => match ends_at q E A with
       | at_base x => ends_read q E true A &&
-          (Nat.eqb j (2 + x) || op_over q E j || after j 2 (op_over q E) || cell_over q E j || after j 2 (cell_over q E))
-      | at_total => ends_read q E true A && (after j 1 (op_over q E) || after j 1 (cell_over q E))
+          (Nat.eqb j (2 + x) || op_over q E j || after j 2 (op_over q E) || cell_over q E j || after j 2 (cell_over q E)) ||
+          value_read q E A && after j 2 (op_over q E)
+      | at_total => ends_read q E true A && (after j 1 (op_over q E) || after j 1 (cell_over q E)) || value_read q E A && after j 1 (op_over q E)
       | elsewhere => entry_at n_st n_cell same mm true q E j A end
   | _ => true end.
 Definition star_signature q (E : Ctx K) : bool :=
@@ -220,7 +245,7 @@ Definition any_direction (first : bool) q E := if first then star_signature q E 
 (* what (nat) reads *)
 Definition star_any q (E : Ctx K) : bool :=
   Nat.leb q (len E) && existsb (over_star q E) (seq q (len E - q)) &&
-  forallb (fun j => match lookup E j with Some A => negb (is_plain (role_at q E j)) || ends_read q E false A | None => false end) (seq q (len E - q)).
+  forallb (fun j => match lookup E j with Some A => negb (is_plain (role_at q E j)) || ends_read q E false A || value_read q E A | None => false end) (seq q (len E - q)).
 
 (* 3. Morphisms. As in Core/Structures.v, with the components counted by [comps] *)
 Definition hvx q E j k : Tm K := v (j + (j - q) + nth_comp q E k).
@@ -228,52 +253,89 @@ Definition prefix_x q (E : Ctx K) e (src tgt : Sub K) (hm hc : nat -> Tm K) (p :
   let at_ s k := subst_tm (v k) s in
   subs (map v (seq 0 q) ++ map (at_ src) (seq q (e - q)) ++ map (at_ tgt) (seq q (e - q)) ++
         map (fun k => match lookup E k with Some star => hm k | _ => hc k end) (comps q E e) ++ [p]).
-Definition shat_x q E (src tgt : Sub K) (hm hc : nat -> Tm K) (t : Tm K) : option (Tm K) :=
+(* S(h) and S(1) ≡ 1 where S is a carrier or an expression. (nat) is used over the shortest initial part of E that has the
+   entries of S and, with a carrier over ⋆, all of its family *)
+Definition top_x q (E : Ctx K) (t : Tm K) : nat := match Structures.classify n_st same mm q E t with
+  | Some _ => open_top q t
+  | None => fold_left (fun n x => if over_star q E x && Nat.ltb x n then Nat.max n (x + 9) else n) (seq q (len E - q)) (open_top q t) end.
+Definition index_x q (E : Ctx K) (t : Tm K) : Data K :=
+  let j := top_x q E t in d_ctx (Brep.take j E) [] (d_ty (arr star t (subst_tm t (tsub q j))) d_nil).
+Definition shat_e q E (src tgt : Sub K) (hm hc : nat -> Tm K) (t : Tm K) : option (Tm K) :=
   match classify q E t with
   | Some (p_sort k) => Some (hm k)
-  | Some p_open => Some (former (st_ s_nat true q 0) (open_index q E t) (prefix_x q E (open_top q t) src tgt hm hc (one (subst_tm t src))))
+  | Some p_open => Some (former (st_ s_nat true q 0) (index_x q E t) (prefix_x q E (top_x q E t) src tgt hm hc (one (subst_tm t src))))
   | _ => None end.
-Definition one_cell_x q (E : Ctx K) (t : Tm K) : option (Tm K) := match classify q E t with
-  | Some p_open => Some (former (st_ s_nat_beta true q 0) (open_index q E t) (sub_extend (ids (open_top q t)) (one t))) | _ => None end.
-Definition whisk_x q E (src tgt : Sub K) (hm hc : nat -> Tm K) (A : Ty K) (c : Tm K) : Tm K :=
+Definition one_cell_e q (E : Ctx K) (t : Tm K) : option (Tm K) := match classify q E t with
+  | Some p_open => Some (former (st_ s_nat_beta true q 0) (index_x q E t) (sub_extend (ids (top_x q E t)) (one t))) | _ => None end.
+Definition get (o : option (Tm K)) : Tm K := match o with Some t => t | None => v 0 end.
+(* At a function object W over S := Core(Z), with map p_W, El stands in a source. A morphism preserves El, so W is the base
+   change of its value at τ: (nat) at C := (W[σ] ≡ S(h)*W[τ]), which is a type ≡ between terms of ⋆, from W ≡ S(1)*W.
+   Then W(h) is its arrow followed by the projection. on are the components of 1_σ *)
+Section Value.
+Context (q : nat) (E : Ctx K) (on : nat -> Tm K) (t S_ pw : Tm K).
+Let n := top_x q E t. Let En := Brep.take n E. Let one_ k := one (v k).
+Let base_change (src tgt : Sub K) (u : Tm K) := pull n_st (subst_tm t tgt) (subst_tm S_ tgt) (subst_tm pw tgt) (subst_tm S_ src) u.
+Definition value_C : Ty K := eqv star t (base_change (ids n) (tsub q n) (get (shat_e q En (ids n) (tsub q n) (hvx q En n) (hvx q En n) S_))).
+Let index := d_ctx En [] (d_ty value_C d_nil).
+Let S1 := get (shat_e q En (ids n) (ids n) one_ on S_).
+(* W, S, p_W, S(1), 1 ≡ S(1) *)
+Let along_args := subs [t; S_; pw; S1; pf (turn n_cell (eqn S_ S_ S1 (one S_) (get (one_cell_e q En S_))))].
+Definition value_base : Tm K := subst_tm CartesianIdentity.along along_args.
+(* W(h) from the value p : C[1_σ] of the recursion *)
+Definition value_eqv (p : Tm K) (src tgt : Sub K) (hm hc : nat -> Tm K) : Tm K := former (st_ s_nat true q 0) index (prefix_x q E n src tgt hm hc p).
+Definition value_from (p : Tm K) (src tgt : Sub K) (hm hc : nat -> Tm K) : Tm K :=
+  let W := subst_tm t src in let u := get (shat_e q E src tgt hm hc S_) in let P := base_change src tgt u in
+  comp W P (arrow_of n_cell star W P (value_eqv p src tgt hm hc)) (subst_tm t tgt) (p_up n_st (subst_tm t tgt) (subst_tm S_ tgt) (subst_tm pw tgt) (subst_tm S_ src) u).
+Definition value_hat (src tgt : Sub K) := value_from (subst_tm value_base src) src tgt.
+(* W(1) ≡ 1: by (nat-β), and [along] followed by the projection is 1 *)
+Definition value_one : Tm K :=
+  let P := pull n_st t S_ pw S_ S1 in let up := p_up n_st t S_ pw S_ S1 in
+  pf (thn n_cell (AlongIdentity.move_ t P (value_eqv value_base (ids n) (ids n) one_ on) value_base up (former (st_ s_nat_beta true q 0) index (sub_extend (ids n) value_base)))
+                 (eqn t t (v 0) (one t) (subst_tm AlongIdentity.along_up along_args))).
+End Value.
+Definition shat_x q E on (src tgt : Sub K) (hm hc : nat -> Tm K) (t : Tm K) : option (Tm K) := match fun_value q E t with
+  | Some (S_, pw) => Some (value_hat q E on t S_ pw src tgt hm hc) | None => shat_e q E src tgt hm hc t end.
+Definition one_cell_x q (E : Ctx K) on (t : Tm K) : option (Tm K) := match fun_value q E t with
+  | Some (S_, pw) => Some (value_one q E on t S_ pw) | None => one_cell_e q E t end.
+Definition whisk_x q E on (src tgt : Sub K) (hm hc : nat -> Tm K) (A : Ty K) (c : Tm K) : Tm K :=
   match cshape_of A with
-  | Some (c_op Sr Tg) => pre (subst_tm Sr src) (subst_tm Sr tgt) (shat_x q E src tgt hm hc Sr) (subst_tm Tg tgt) c
-  | Some (c_cells ds Sr Tg) => match shat_x q E src tgt hm hc Sr with
+  | Some (c_op Sr Tg) => pre (subst_tm Sr src) (subst_tm Sr tgt) (shat_x q E on src tgt hm hc Sr) (subst_tm Tg tgt) c
+  | Some (c_cells ds Sr Tg) => match shat_x q E on src tgt hm hc Sr with
       | Some h => whiskN n_cell (dirs_of ds) (subst_tm Sr src) (subst_tm Sr tgt) h (subst_tm Tg tgt) (ends_of (at_tgt tgt ds)) c
       | None => c end
   | _ => c end.
-Definition ctype_x q E (src tgt : Sub K) (hm hc : nat -> Tm K) (A : Ty K) : Ty K :=
+Definition ctype_x q E on (src tgt : Sub K) (hm hc : nat -> Tm K) (A : Ty K) : Ty K :=
   match cshape_of A with
   | Some (c_op Sr Tg) => arr star (subst_tm Sr src) (subst_tm Tg tgt)
   | Some (c_cells ds Sr Tg) =>
-      let Sa := subst_tm Sr src in let Sb := subst_tm Sr tgt in let hS := shat_x q E src tgt hm hc Sr in let Tb := subst_tm Tg tgt in
+      let Sa := subst_tm Sr src in let Sb := subst_tm Sr tgt in let hS := shat_x q E on src tgt hm hc Sr in let Tb := subst_tm Tg tgt in
       wtower n_cell Sa Sb hS Tb [] (at_tgt tgt ds) (arr star Sa Tb) (pre Sa Sb hS Tb)
   | _ => star end.
-Definition nat_head_x q (E : Ctx K) e (A : Ty K) : Data K :=
-  let Ee := Brep.take e E in d_ctx Ee [] (d_ty (ctype_x q Ee (ids e) (tsub q e) (hvx q Ee e) (hvx q Ee e) A) d_nil).
+Definition nat_head_x q (E : Ctx K) on e (A : Ty K) : Data K :=
+  let Ee := Brep.take e E in d_ctx Ee [] (d_ty (ctype_x q Ee on (ids e) (tsub q e) (hvx q Ee e) (hvx q Ee e) A) d_nil).
 (* the cell of a morphism at an operation in its usual form, σ_e ; T(h) ≡ S(h) ; τ_e: [usual_cell], for one source.
    ones are the components of 1_σ at the entries before e *)
 Definition usual_x q (E : Ctx K) e (A : Ty K) (ones : nat -> Tm K) (src tgt : Sub K) (hm hc : nat -> Tm K) : Tm K :=
   match A with
   | arr star Sr Tg =>
       let n := S e in let Ee := Brep.take n E in let one_ k := one (v k) in
-      let beta := former (st_ s_nat_beta true q 0) (nat_head_x q Ee e A) (sub_extend (ids e) (whisk_x q Ee (ids n) (ids n) one_ ones A (v e))) in
+      let beta := former (st_ s_nat_beta true q 0) (nat_head_x q Ee ones e A) (sub_extend (ids e) (whisk_x q Ee ones (ids n) (ids n) one_ ones A (v e))) in
       let one_e k := if Nat.eqb k e then beta else ones k in
-      let p := whisk_x q Ee (ids n) (ids n) one_ ones A (v e) in
-      let S1 := shat_x q Ee (ids n) (ids n) one_ one_e Sr in let T1 := shat_x q Ee (ids n) (ids n) one_ one_e Tg in
-      let p1 := former (st_ s_nat true q 0) (nat_head_x q Ee e A) (prefix_x q Ee e (ids n) (ids n) one_ ones p) in
-      let sw := unit_swap_at n_cell S1 T1 (one_cell_x q Ee Sr) (one_cell_x q Ee Tg) Sr Tg (v e) in
+      let p := whisk_x q Ee ones (ids n) (ids n) one_ ones A (v e) in
+      let S1 := shat_x q Ee one_e (ids n) (ids n) one_ one_e Sr in let T1 := shat_x q Ee one_e (ids n) (ids n) one_ one_e Tg in
+      let p1 := former (st_ s_nat true q 0) (nat_head_x q Ee ones e A) (prefix_x q Ee e (ids n) (ids n) one_ ones p) in
+      let sw := unit_swap_at n_cell S1 T1 (one_cell_x q Ee one_e Sr) (one_cell_x q Ee one_e Tg) Sr Tg (v e) in
       let w := trans_eq n_cell Sr Tg p1 p (post Sr Tg (v e) Tg T1) beta sw in
       let h := hvx q Ee n in
-      let ix := d_ctx Ee [] (d_ty (eqv (ctype_x q Ee (ids n) (tsub q n) h h A)
-        (former (st_ s_nat true q 0) (nat_head_x q Ee e A) (prefix_x q Ee e (ids n) (tsub q n) h h p))
-        (post Sr Tg (v e) (subst_tm Tg (tsub q n)) (shat_x q Ee (ids n) (tsub q n) h h Tg))) d_nil) in
+      let ix := d_ctx Ee [] (d_ty (eqv (ctype_x q Ee one_e (ids n) (tsub q n) h h A)
+        (former (st_ s_nat true q 0) (nat_head_x q Ee ones e A) (prefix_x q Ee e (ids n) (tsub q n) h h p))
+        (post Sr Tg (v e) (subst_tm Tg (tsub q n)) (shat_x q Ee one_e (ids n) (tsub q n) h h Tg))) d_nil) in
       let F := former (st_ s_nat true q 0) ix (prefix_x q Ee n src tgt hm hc (subst_tm w src)) in
       let Sa := subst_tm Sr src in let Tb := subst_tm Tg tgt in
-      back_eq n_cell Sa Tb (post Sa (subst_tm Tg src) (subst_tm (v e) src) Tb (shat_x q E src tgt hm hc Tg))
-        (former (st_ s_nat true q 0) (nat_head_x q E e A) (prefix_x q E e src tgt hm hc
-           (whisk_x q E src src (fun k => one (subst_tm (v k) src)) (fun k => subst_tm (ones k) src) A (subst_tm (v e) src))))
-        (whisk_x q E src tgt hm hc A (subst_tm (v e) tgt)) F (hc e)
+      back_eq n_cell Sa Tb (post Sa (subst_tm Tg src) (subst_tm (v e) src) Tb (shat_x q E ones src tgt hm hc Tg))
+        (former (st_ s_nat true q 0) (nat_head_x q E ones e A) (prefix_x q E e src tgt hm hc
+           (whisk_x q E ones src src (fun k => one (subst_tm (v k) src)) (fun k => subst_tm (ones k) src) A (subst_tm (v e) src))))
+        (whisk_x q E ones src tgt hm hc A (subst_tm (v e) tgt)) F (hc e)
   | _ => hc e end.
 (* h_E ; p_τ ≡ p_σ ; h_X, for the family of the carrier x *)
 Definition square q (E : Ctx K) x (ones : nat -> Tm K) (src tgt : Sub K) (hm hc : nat -> Tm K) : Tm K :=
@@ -291,8 +353,8 @@ Fixpoint one_fx (fuel : nat) q (E : Ctx K) k : Tm K := match fuel with
       | cartesian1 x, _ => subst_tm CartesianIdentity.id_inv (subs [v (1 + x); v x; v (2 + x); sq x])
       | cartesian2 x, _ => subst_tm CartesianIdentity.id_arrow (subs [v (1 + x); v x; v (2 + x); sq x])
       | _, Some star => one (v k)
-      | _, Some A => former (st_ s_nat_beta true q 0) (nat_head_x q E k A)
-                       (sub_extend (ids k) (whisk_x q E (ids k) (ids k) one_ (one_fx f q E) A (v k)))
+      | _, Some A => former (st_ s_nat_beta true q 0) (nat_head_x q E (one_fx f q E) k A)
+                       (sub_extend (ids k) (whisk_x q E (one_fx f q E) (ids k) (ids k) one_ (one_fx f q E) A (v k)))
       | _, None => v k end end.
 Definition one_x q (E : Ctx K) k : Tm K := one_fx (S k) q E k.
 (* the type of the component at the entry e *)
@@ -305,8 +367,8 @@ Definition comp_x q (E : Ctx K) e (src tgt : Sub K) (hm hc : nat -> Tm K) : Ty K
       (pair_ n_st (t (1 + x)) (t x) (t (2 + x)) (s x) (hm x) (s (1 + x)) (hm (1 + x)) (s (2 + x)) (square q E x (one_x q E) src tgt hm hc)) (hc (7 + x))
   | _, Some star => arr star (s e) (t e)
   | _, Some A =>
-      let p := whisk_x q E src src (fun k => one (s k)) (fun k => subst_tm (one_x q E k) src) A (s e) in
-      eqv (ctype_x q E src tgt hm hc A) (former (st_ s_nat true q 0) (nat_head_x q E e A) (prefix_x q E e src tgt hm hc p)) (whisk_x q E src tgt hm hc A (t e))
+      let p := whisk_x q E (one_x q E) src src (fun k => one (s k)) (fun k => subst_tm (one_x q E k) src) A (s e) in
+      eqv (ctype_x q E (one_x q E) src tgt hm hc A) (former (st_ s_nat true q 0) (nat_head_x q E (one_x q E) e A) (prefix_x q E e src tgt hm hc p)) (whisk_x q E (one_x q E) src tgt hm hc A (t e))
   | _, None => star end.
 (* the context of (nat): Γ, σ, τ, h *)
 (* C as in Core/Structures.v, or with a target F(X) for one of the expressions of [classify]: the target is read back
@@ -314,11 +376,23 @@ Definition comp_x q (E : Ctx K) e (src tgt : Sub K) (hm hc : nat -> Tm K) : Ty K
 Definition far : Tm K := v (10 * 10 * 10).
 Definition from_tau q (E : Ctx K) (t : Tm K) : Tm K :=
   let n := len E in subst_tm t (subs (map v (seq 0 q) ++ map (fun _ => far) (seq q (n - q)) ++ map v (seq q (n - q)))).
+(* C := (w ≡ w′) between terms of ⋆, for w′ := u ; w_τ with w a family over Core(Z): a morphism preserves w, so w′ goes to
+   itself along it (§8 of the sheet, "which a morphism preserves"). w does not mention τ. u is any map into Core(Z[τ]) *)
+Definition value_covariant q (E : Ctx K) (C : Ty K) : bool := let n := len E in match C with
+  | eqv star w w' => negb (uses_from n w) && match args_of w' with
+      | [W; B; pw; S_; u] => let back := from_tau q E in let there t := eqt t (subst_tm (back t) (tsub q n)) in
+          eqt w' (pull n_st W B pw S_ u) && negb (uses_from n S_) && there W && there B && there pw &&
+          match is_core (back B), classify q E (back B) with Some _, Some _ => family_at q E n (back B) (back W) (back pw) | _, _ => false end
+      | _ => false end
+  | _ => false end.
+(* an equivalence S ≡ T, or a cell above one. A morphism h : X → Y carries no S ≡ X to S ≡ Y (S147), so the last test is
+   only for types of maps and of cells between maps *)
+Fixpoint over_objects (C : Ty K) : bool := match C with eqv star _ _ => true | arrg B _ _ _ | eqv B _ _ => over_objects B | star => false end.
 Definition covariant_x q (E : Ctx K) (C : Ty K) : bool :=
-  c_covariant n_st same mm q q q E C || match bottom_of C with
+  value_covariant q E C || negb (over_objects C) && (c_covariant n_st same mm q q q E C || match bottom_of C with
   | Some (s, t) => let t0 := from_tau q E t in negb (uses_from (len E) s) && eqt t (subst_tm t0 (tsub q (len E))) &&
       match classify q E t0 with Some _ => true | None => false end
-  | None => false end.
+  | None => false end).
 Definition ncx_x q (E : Ctx K) : Ctx K :=
   let n := len E in fold_left (fun G k => extend G (comp_x q E k (ids n) (tsub q n) (hvx q E n) (hvx q E n))) (comps q E n) (instantiate E q (ids q) E).
 Definition one_sub_x q (E : Ctx K) : Sub K := let n := len E in subs (map v (seq 0 n ++ seq q (n - q)) ++ map (one_x q E) (comps q E n)).

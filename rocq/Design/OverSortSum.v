@@ -3,7 +3,9 @@
      μ( X full over ⋆;   z : ⊤ → X  over N;   sum : Core{a : X, c : El_a → X} → X  over (a, c) ↦ ∫(c ; El) )
 
    {a : X, c : El_a → X} is the last structure Pairs below, with c an entry out of ⊤ ↓ W. The value of sum is the total
-   object of a family over the total object of a family over the core, both of the form t ; El. *)
+   object of a family over the total object of a family over the core, both of the form t ; El.
+   Checked: the rows of Pairs, and for the universe its context, its signature and its generators. Not checked: (lift), (unit) and (nat)
+   at sum. Their types are too large to be written out. *)
 From Stdlib Require Import Arith.PeanoNat Bool.Bool Lists.List.
 From CaTTExp Require Core.Kernel.
 From CaTTExp Require Import Core.Syntax Core.Typing Core.Subst Core.Contract Core.Cells Core.Brep Core.StructureNames Core.Structures Core.Telescope Core.FibData Core.Desc Core.StructuresExamples Core.Equations Design.OverSort Design.Remembering Design.OverSortExamples Design.OverSortGenerators Design.OverSortFull.

@@ -1,4 +1,5 @@
 (* Side conditions that must fail, each beside a similar one that holds *)
+From CaTTExp.Tests Require Import Structures.
 From CaTTExp.Tests Require Export OverStar.
 Definition sc D A := s_coherent (tel_ctx D) (lower_ty (length D) A).
 Definition m1 := maps [v 0] (v 1). Definition m2 := maps [v 1] (v 2).
@@ -120,3 +121,5 @@ Definition other_gap : list side_condition := [sg0 First (over_itself (fld (poin
 Definition no_inverse : list side_condition := [s_any (Sg First (eq_points_with (fun _ => []) Cocart After)); sg0 First (eq_points_with (fun _ => []) Cart Before)].
 Definition wrong_inverse : list test := both (fun o s => [T (FC o s) (gen (Sg First (eq_points_with inverse_of_other o s)) 0)]).
 Definition equal_points : list side_condition := [s_any (Sg First (eq_points Cocart After)); sg0 First (eq_points Cart Before)].
+(* ω has the ends d ; p, and not the maps w that d is declared over *)
+Definition not_moved : list test := [T Gmw (gen (cell_over_base (v 5)) 0)].

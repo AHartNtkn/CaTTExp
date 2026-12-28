@@ -1380,6 +1380,48 @@ impl Checker {
                                                     }
                                                     eprintln!("KT: natβ bases: {}", nbs.iter().map(|x| self.pp(*x)).collect::<Vec<_>>().join(" | ").chars().take(600).collect::<String>());
                                                 }
+                                                let mut lkn: Vec<(String, TmId)> = vec![];
+                                                if std::env::var("K5LK").is_ok() {
+                                                    let mut units: Vec<TmId> = vec![];
+                                                    let mut st = vec![x5, r5]; st.extend(ex.iter().map(|x| x.1));
+                                                    let mut seen = std::collections::HashSet::new();
+                                                    while let Some(t) = st.pop() {
+                                                        if !seen.insert(t) { continue; }
+                                                        match self.st.tmd(t).clone() {
+                                                            Tm::Sg(SgK::Unit(_), _, a) => { if !units.contains(&t) { units.push(t); } st.extend(a); }
+                                                            Tm::Sg(_, _, a) | Tm::Coh(_, a) | Tm::MM(_, a) => st.extend(a),
+                                                            _ => {}
+                                                        }
+                                                        if let Ok(ty) = self.infer(t) { let mut ws = vec![]; self.tms_in_ty_pub(ty, &mut ws); st.extend(ws); }
+                                                    }
+                                                    eprintln!("KT: {} unit terms", units.len());
+                                                    let mut k = 0;
+                                                    for u in units {
+                                                        let Tm::Sg(SgK::Unit(c), bb, a) = self.st.tmd(u).clone() else { continue };
+                                                        let n = match self.cone_check(bb) { Ok(n) => n, Err(e) => { eprintln!("   not a cone: {}", e); continue } };
+                                                        if a.len() != 2 * n + 1 { eprintln!("   arity {}", a.len()); continue; }
+                                                        let tau = a[..n].to_vec(); let h = a[n..2 * n].to_vec();
+                                                        let c0 = self.ac_c0(bb, &tau)?;
+                                                        eprintln!("   unit at {}: family is c0: {}", self.pp(tau[0]), c == c0);
+                                                        if c != c0 { continue; }
+                                                        for j in 1..n {
+                                                            let r: R<(TmId, TmId)> = (|| {
+                                                                let beta = self.cone_beta_eq(bb, &tau, j)?;
+                                                                let (cj, base) = self.ac_lk_fam(bb, &tau, j)?;
+                                                                let mut la = tau.clone(); la.extend(h.iter().copied()); la.push(base);
+                                                                let lk = self.st.tm(Tm::Sg(SgK::Unit(cj), bb, la));
+                                                                self.infer(lk)?;
+                                                                let lam = if std::env::var("K5LKR").is_ok() { self.rt_lkr(lk)? } else { self.abc_mvl2(lk)? };
+                                                                Ok((beta, lam))
+                                                            })();
+                                                            match r {
+                                                                Ok((beta, lam)) => { if std::env::var("K5LKR").is_err() { lkn.push((format!("!bK{}", k), beta)); } lkn.push((format!("!LK{}", k), lam)); k += 1; eprintln!("   leg {}: Λ ok", j); }
+                                                                Err(e) => eprintln!("   leg {}: {}", j, e.chars().take(300).collect::<String>()),
+                                                            }
+                                                        }
+                                                    }
+                                                }
+                                                for (nm, x) in &lkn { ex.push((nm.as_str(), *x)); }
                                                 let nbn: Vec<String> = (0..nbs.len()).map(|i| format!("!nb{}", i)).collect();
                                                 for (i, &x) in nbs.iter().enumerate() { ex.push((nbn[i].as_str(), x)); }
                                                 let drop = std::env::var("K5X").unwrap_or_default();

@@ -2516,6 +2516,43 @@ impl Checker {
         self.rt_gen_k(None, l, r, &atoms)
     }
 
+    /// LKR : L ≡ D ; (R⁻¹ ; A⁻¹) from X : A⁻¹ ; (L⁻¹ ; D) ≡ R (≡'s between
+    /// maps W⃗ ▸ C): an Lk with the lift's own equation L at one end
+    pub(crate) fn rt_lkr(&mut self, x: TmId) -> R<TmId> {
+        let (_, l, r) = self.eq_ends(x)?;
+        let (as_, b) = self.etr_parts(l)?;
+        let a = self.esym_arg_pub(as_)?;
+        let (ls, d) = self.etr_parts(b)?;
+        let ll = self.esym_arg_pub(ls)?;
+        let (mt, nn, pp) = self.eq_ends(ll)?;
+        let (_, _, uu) = self.eq_ends(d)?;
+        let (_, _, hh) = self.eq_ends(a)?;
+        let (ws, c) = self.io(mt)?;
+        let n = ws.len();
+        let hd = self.mf_head(&format!("rt_lkr{}", n), &mut |ck, gn| {
+            let st = ck.st.star;
+            let ws = ck.objs_n(gn, n, "W");
+            let c = gn.v(ck, "C", st);
+            let mt = ck.st.multi(ws.clone(), c);
+            let nn = gn.v(ck, "N", mt);
+            let pp = gn.v(ck, "P", mt);
+            let uu = gn.v(ck, "U", mt);
+            let hh = gn.v(ck, "H", mt);
+            let t = ck.st.ty(Ty::Eqv(mt, nn, pp)); let ll = gn.v(ck, "L", t);
+            let t = ck.st.ty(Ty::Eqv(mt, nn, uu)); let d = gn.v(ck, "D", t);
+            let t = ck.st.ty(Ty::Eqv(mt, pp, hh)); let a = gn.v(ck, "A", t);
+            let t = ck.st.ty(Ty::Eqv(mt, hh, uu)); let r = gn.v(ck, "R", t);
+            let as_ = ck.esym1(a)?; let ls = ck.esym1(ll)?;
+            let b = ck.etr_any(ls, d)?; let l = ck.etr_any(as_, b)?;
+            let t = ck.eqv_of(l, r)?; gn.v(ck, "X", t);
+            let rs = ck.esym1(r)?; let y = ck.etr_any(rs, as_)?; let z = ck.etr_any(d, y)?;
+            ck.eqv_of(ll, z)
+        })?;
+        let mut args = ws;
+        args.extend([c, nn, pp, uu, hh, ll, d, a, r, x]);
+        self.coh_at(hd, args)
+    }
+
     pub(crate) fn tms_in_ty_pub(&self, t: TyId, out: &mut Vec<TmId>) { self.tms_in_ty_c(t, out) }
 
     fn tms_in_ty_c(&self, t: TyId, out: &mut Vec<TmId>) {

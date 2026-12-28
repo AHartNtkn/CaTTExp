@@ -180,7 +180,7 @@ impl Checker {
     }
 
     /// a discrete cone: a last signature W, a_1 : W → A_1, …, a_n : W → A_n
-    fn cone_check(&mut self, b: BrepId) -> R<usize> {
+    pub(crate) fn cone_check(&mut self, b: BrepId) -> R<usize> {
         let (last, es) = self.sig_entries(b)?;
         let star = self.st.star;
         if !last || es.is_empty() || es[0].ty != star {

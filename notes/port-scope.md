@@ -20,7 +20,7 @@ The formalization is in Rocq, in `rocq/`. The Agda development was archived in `
 | The compiled checker agrees with the one inside Rocq | Yes: all 2,901 verdicts of the `kcheck --agda` export |
 | No axioms | `Print Assumptions` is empty for 37 main theorems. The packed certificates also use Rocq's primitive integers, strings and arrays |
 
-A full build took 28 seconds on four cores when this was written, for the small kernel of that time. `rocq/README.md` has the commands, and `rocq/setup.sh` installs Rocq in a container that lacks it. A reviewer of Rocq work installs it and builds, and does not rely on the author's build.
+A full build took 28 seconds on four cores when this was written, for the small kernel of that time. On 2026-12-28 a clean default build took 4 min 57 s with `make -j4` on four cores, and 92 seconds after a change to `Core/Structures.v`. `rocq/README.md` has the commands, and `rocq/setup.sh` installs Rocq in a container that lacks it. A reviewer of Rocq work installs it and builds, and does not rely on the author's build.
 
 ## Plan
 

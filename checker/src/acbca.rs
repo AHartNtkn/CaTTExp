@@ -1270,6 +1270,29 @@ impl Checker {
                             match self.rt_gen_k(Some("xrel"), k0r, rhs, &atoms) { Ok(_) => eprintln!("KA: GEN XREL ok"), Err(e) => eprintln!("KA: GEN XREL failed: {}", e) }
                         }
                         for (n, t) in nm.clone() { show(self, &n, t); }
+                        if std::env::var("KBCA_BF").is_ok() {
+                            let mut fs = vec![]; self.abc_etr_factors(bf0, &mut fs);
+                            for (i, f) in fs.iter().enumerate() { show(self, &format!("BF0.{} {}", i, self.abc_hname(*f).unwrap_or_default()), *f); }
+                            let bbh = self.ac_beta_arrow_at(b, &sg1, &hm, g)?;
+                            let mut fs = vec![]; self.abc_etr_factors(bbh, &mut fs);
+                            for (i, f) in fs.iter().enumerate() { show(self, &format!("BBH.{} {}", i, self.abc_hname(*f).unwrap_or_default()), *f); }
+                            let bbl = self.ac_beta_arrow(b, &sg1, g)?;
+                            show(self, "BBL", bbl);
+                            let (_, rt) = self.abc_rt_at(b, &sg1, k0, &e0, &bfs0, g)?;
+                            let (_, _, rr) = self.eq_ends(rt)?;
+                            let mut fs = vec![]; self.abc_etr_factors(rr, &mut fs);
+                            for (i, f) in fs.iter().enumerate() {
+                                let mut gs = vec![]; self.abc_etr_factors(*f, &mut gs);
+                                eprintln!("RTF.{} {} : {} factors {:?}", i, self.abc_hname(*f).unwrap_or_default(), gs.len(), gs.iter().map(|x| self.abc_hname(*x).unwrap_or_default()).collect::<Vec<_>>());
+                                show(self, &format!("RTF.{}", i), *f);
+                                if self.abc_hname(*f).as_deref() == Some("esym") {
+                                    let a = self.esym_arg_pub(*f)?;
+                                    let mut hs = vec![]; self.abc_etr_factors(a, &mut hs);
+                                    eprintln!("RTF.{} inside esym: {:?}", i, hs.iter().map(|x| self.abc_hname(*x).unwrap_or_default()).collect::<Vec<_>>());
+                                    for (j, h) in hs.iter().enumerate() { show(self, &format!("RTF.{}.{}", i, j), *h); }
+                                }
+                            }
+                        }
                         show(self, "LKy", lk0); show(self, "LKx", lkx); show(self, "RW", rw);
                     }
                 }
@@ -6239,5 +6262,31 @@ impl Checker {
         let tt = ck.eqv_of(ev, e2)?;
         let he = gn.v(ck, "HE", tt);
         Ok(KgbCtx { ws, um, l, p, th, z, el, beta, kap, s, uu, ej, lk, ek, unit, betap, tk, ev, he })
+    }
+}
+
+impl Checker {
+    /// RT at the end-0 morphism: (βB(h⃗₀), RT : βB(h⃗₀) ≡ T_left ; B_f ; T_right⁻¹)
+    pub(crate) fn abc_rt_at(&mut self, b: BrepId, sg1: &[TmId], k0: TmId, e0: &[Option<TmId>], bf0: &[Option<TmId>], g: usize) -> R<(TmId, TmId)> {
+        let (_, _, hm) = self.ac_uniq_parts(b, sg1, k0, e0, bf0)?;
+        let bbh = self.ac_beta_arrow_at(b, sg1, &hm, g)?;
+        let ups = self.sig_upsilon(b)?;
+        let dc = self.ac_det_cell(b, sg1, &ups, &hm, g)?;
+        let (_, xps) = self.etr_parts(hm[g])?;
+        let xpa = self.esym_arg_pub(xps)?;
+        let e = self.ac_rt1(dc, xpa)?;
+        let (_, c6) = self.etr_parts(xpa)?;
+        let Tm::Coh(_, c6a) = self.st.tmd(c6).clone() else { return Err("RT: c6".into()) };
+        let (ky, kk, xx) = (c6a[4], c6a[7], *c6a.last().unwrap());
+        let (_, _, p) = self.eq_ends(xx)?;
+        let (c5s, _) = self.etr_parts(xpa)?;
+        let c5 = self.esym_arg_pub(c5s)?;
+        let Tm::Coh(_, c5a) = self.st.tmd(c5).clone() else { return Err("RT: c5".into()) };
+        let w = *c5a.last().unwrap();
+        let kys = self.esym1(ky)?;
+        let kks = self.esym1(kk)?;
+        let h4a = self.ac_h4_pub(kys, w, kks, p, xx)?;
+        let rt = self.ac_rt(bbh, e, h4a)?;
+        Ok((bbh, rt))
     }
 }

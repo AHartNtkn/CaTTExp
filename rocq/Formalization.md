@@ -13,7 +13,7 @@ Paths are relative to `Kernel/` unless a directory is shown.
 | 3 | `Syntax.v` · `maps`, `cell` and `Rules.v` · `directed`, `side_holds` | Multimaps and gaps. |
 | 4 | `Rules.v` · `judgment`, `rule_tm`, `rule`, `derivable` | `j_sub` checks a context target and `j_args` handles a telescope. See `Facts/SubstitutionJudgment.v` · `substitution_telescope_iff` for the identity suffix. |
 | 5 | `Coherence.v` · `globular`, `planar`, `pasting` | `FreeStructure/PlanarPieces.v` · `input_word` orders inputs and vertices. Total cell open. |
-| 6 | `FreeStructure/DirectedComplex.v` · `directed_complex`, `tensor_complex` and `FreeStructure/Nu.v` · `nu`, `nu_compose` | `FreeStructure/GlobeComplex.v` · `lambda_complex` constructs λΘ from `globular`. `FreeStructure/PlanarPieces.v` · `connected_piece_cells` gives ν cells for a connected subtree. Comparison with SC remains open. |
+| 6 | `FreeStructure/DirectedComplex.v` · `directed_complex`, `tensor_complex` and `FreeStructure/Nu.v` · `nu`, `nu_compose` | `FreeStructure/GlobeComplex.v` · `lambda_complex` constructs λΘ from `globular`. `FreeStructure/PlanarPieces.v` · `connected_piece_cells` gives ν cells for a connected subtree. See [orders and atoms](#orders-and-atoms-of-the-free-structure). Comparison with SC remains open. |
 | 7 | `Coherence.v` · `value_of` | `Facts/CoherenceDomain.v` · `values_supported` restricts generators to the surviving domain, including nested coherences. Interpretation in the free structure remains open. |
 | 8 | `Coherence.v` · `SC` | The connection to ν and decidability remain open. |
 | 9 | `Coherence.v` · `step`, `steps`, `ct` | Context contraction. |
@@ -129,3 +129,11 @@ The checker uses indices 4, 3, 2, 1, 0 for these declarations, respectively. Bot
 In the first run c is the later of the two variables compared by d. In the second run the first step replaces c by a reflexivity term at u. The comparison in d then allows the removal of X. Even the numbers of surviving entries differ, so reordering cannot reconcile the results.
 
 In `Tests/ContractionChoices.v`, `scoped_raw_contraction_choices` verifies both runs and `raw_contraction_context_ill_typed` proves that the scoped list is ill typed under every opaque registry. In particular f is a map, and the declaration of c uses it as an object. The [paper proof audit](../notes/reviews/contraction-without-display-check-2026-12-23.md) starts from a well-formed context. The example leaves choice independence on that domain open. A resolution must specify the domain of the public judgment and account for malformed inputs to the decision procedure. No typing premise has been added to the raw relation.
+
+## Orders and atoms of the free structure
+
+For a globular pasting with distinct declaration names, `FreeStructure/GlobeOrder.v` · `lambda_strongly_loop_free` and `FreeStructure/GlobeAtoms.v` · `lambda_unital_basis` establish strong loop freeness and unitality of the basis of λΘ. `FreeStructure/BasisAtoms.v` · `basis_atom_unique` proves uniqueness of the atom table up to row equality under decidable basis equality.
+
+`FreeStructure/ComplexOrder.v` · `tensor_product_boundary_terms_ordered` and `FreeStructure/TensorAtoms.v` · `tensor_product_unital_basis` extend the constructions to finite ordered tensor products. For any gap of a planar tree with distinct declaration names, `FreeStructure/PlanarComplexOrder.v` · `piece_complex_strongly_loop_free` and `piece_complex_unital_basis` apply them to the tensor of the vertices in that gap.
+
+The comparison with the kernel still needs to account for the fixed zero-dimensional labels at the other vertices and to identify the boundaries of kernel generators with those in the ordered tensor. In particular, an empty top chain alone does not determine the lower rows of an identity in ν.

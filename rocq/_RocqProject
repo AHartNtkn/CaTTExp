@@ -62,9 +62,17 @@ Facts/TreeChecks.v
 FreeStructure/CheckWith.v
 FreeStructure/DerivedWithBase.v
 FreeStructure/DirectedComplex.v
+FreeStructure/ComplexOrder.v
+FreeStructure/DeclarationOrder.v
 FreeStructure/GlobeComplex.v
 FreeStructure/Nu.v
+FreeStructure/BasisAtoms.v
+FreeStructure/TensorTables.v
+FreeStructure/TensorAtoms.v
+FreeStructure/GlobeOrder.v
+FreeStructure/GlobeAtoms.v
 FreeStructure/PlanarPieces.v
+FreeStructure/PlanarComplexOrder.v
 FreeStructure/Duality.v
 FreeStructure/GrayDual.v
 FreeStructure/GraySupport.v

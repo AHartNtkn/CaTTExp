@@ -2,47 +2,7 @@
    The vertex fixes a single gap even for the maps among its labels. *)
 From CaTTExp.Kernel Require Import Coherence.
 From CaTTExp.Facts Require Import TreeEnumeration.
-From CaTTExp.FreeStructure Require Import GlobeComplex PlanarPieces.
-
-Local Definition ordered_globe D g A names :=
-  forall c, In c names -> D c = A \/
-    exists B a b, D c = cell To g B (var a) (var b) /\
-      occurs_after names a c /\ occurs_after names c b.
-
-Local Lemma globular_declaration_order D g :
-  (forall A P, globular D g A P -> ordered_globe D g A (globe_vars P)) /\
-  (forall A x Ps, globulars D g A x Ps -> D x = A -> ordered_globe D g A (globe_vars (Glob x Ps))).
-Proof.
-  apply (local_globular_mutind D g).
-  - intros A x Ps type _ IH. now apply IH.
-  - intros A x type c [<-|[]]. now left.
-  - intros A x P y Ps _ inside ty_y _ tail ty_x c occurs.
-    apply local_faces_cons in occurs as [->|[occurs|occurs]].
-    + now left.
-    + right. destruct (inside c occurs) as [type|(B & a & b & type & lo & hi)].
-      * exists A, x, y. split; [exact type|].
-        destruct (in_split _ _ occurs) as (pre & post & inside_c).
-        change (occurs_after (x :: globe_vars P ++ globe_vars (Glob y Ps)) x c /\
-          occurs_after (x :: globe_vars P ++ globe_vars (Glob y Ps)) c y).
-        rewrite inside_c. split.
-        -- exists [], pre, (post ++ globe_vars (Glob y Ps)). cbn [app].
-           now rewrite <- app_assoc.
-        -- destruct (globe_vars (Glob y Ps)) as [|y' suffix] eqn:rest.
-           ++ discriminate.
-           ++ assert (y' = y) by now injection rest. subst y'.
-              exists (x :: pre), post, suffix. cbn [app]. now rewrite <- app_assoc.
-      * exists B, a, b. split; [exact type|].
-        change (occurs_after ([x] ++ globe_vars P ++ globe_vars (Glob y Ps)) a c /\
-          occurs_after ([x] ++ globe_vars P ++ globe_vars (Glob y Ps)) c b).
-        split; now apply occurs_after_app.
-    + destruct (tail ty_y c occurs) as [type|(B & a & b & type & lo & hi)]; [now left|].
-      right. exists B, a, b. split; [exact type|].
-      change (occurs_after (x :: globe_vars P ++ globe_vars (Glob y Ps)) a c /\
-        occurs_after (x :: globe_vars P ++ globe_vars (Glob y Ps)) c b).
-      replace (x :: globe_vars P ++ globe_vars (Glob y Ps)) with
-        ((x :: globe_vars P) ++ globe_vars (Glob y Ps) ++ []) by now rewrite app_nil_r.
-      split; now apply occurs_after_app.
-Qed.
+From CaTTExp.FreeStructure Require Import GlobeComplex GlobeOrder PlanarPieces.
 
 Local Lemma planar_declaration_site D T c :
   planar D T -> In c (tree_vars T) -> D c = star \/

@@ -935,12 +935,21 @@ impl Checker {
             if d1.len() != m.len() || d2.len() != m.len() {
                 return Ok(None);
             }
-            let mut m2 = vec![];
-            for j in 0..m.len() {
+            // the legs first; an arrow component's type (into a cone with
+            // arrows) mentions the new components at its ends
+            let k = m.len();
+            let mut m2: Vec<Option<TmId>> = vec![None; k];
+            let mut order: Vec<usize> = (0..k).filter(|&j| self.cone_legs_at(b, j + 1).is_some()).collect();
+            let arrows = order.len() < k;
+            order.extend((0..k).filter(|&j| self.cone_legs_at(b, j + 1).is_none()));
+            for j in order {
                 let got = self.infer(m[j])?;
-                let tb = self.infer(d1[j])?;
-                let exp = self.st.arr(tb, d1[j], d2[j]);
-                m2.push(self.coerce(m[j], got, exp)?);
+                let Some(exp) = self.ac_lamc_entry_ty(b, &d1, &d2, &m2, j)? else { return Ok(None) };
+                m2[j] = Some(self.coerce(m[j], got, exp)?);
+            }
+            let m2: Vec<TmId> = m2.into_iter().map(|x| x.unwrap()).collect();
+            if arrows {
+                return Ok(Some(self.ac_lamc(b, w, &d1, &d2, &m2)?));
             }
             return Ok(Some(self.cone_lamc(b, w, &d1, &d2, &m2)?));
         }

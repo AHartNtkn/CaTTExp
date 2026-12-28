@@ -286,6 +286,7 @@ Read in this order. The first five are the present rules and what follows from t
 - [structures-over-the-sort.md](structures-over-the-sort.md): first structures over ⋆, a generalization in which a universe is an example like ℕ and descent is a case (S139; rules and strength read, hold).
 - [fixed-families-by-their-form.md](fixed-families-by-their-form.md): a simpler check on the value of an operation over ⋆, with no evidence at a generic point (S139; read, holds).
 - [structures-over-the-sort-sheet-text.md](structures-over-the-sort-sheet-text.md): that design as one paragraph of the sheet (S139; draft, read).
+- [structures-over-a-base.md](structures-over-a-base.md): those rules unified. A base is an object or ⋆, and descent is (lift) into ⋆ (S139; read, on the sheet).
 - [structures-over-the-sort-canonicity.md](structures-over-the-sort-canonicity.md): soundness in open contexts and canonicity for first structures over ⋆ (S139; read, holds: `reviews/structures-over-the-sort-canonicity-check-2026-12-27.md`, whose §5 derives the base as a list).
 - [first-structures-restrict-over-groupoids.md](first-structures-restrict-over-groupoids.md): over a groupoid, a first structure over ⋆ restricts to the first structure on each fibre, proved from the rules (S139; read, holds).
 - [universe-as-hypothesis.md](universe-as-hypothesis.md): a closed family over a groupoid as a context, so that a universe can be assumed without a new rule (S139; unread).

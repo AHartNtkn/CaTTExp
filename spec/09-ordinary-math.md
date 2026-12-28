@@ -288,7 +288,7 @@ The function object A\ᵐB of chapter 8 has as points the functors A → B, and 
 - For f : I → J, the left Kan extension has over a point b of J the object E ×_I (f ↓ b), with the lifts over arrows of f ↓ b made invertible.
 - A sequence E₀ → E₁ → … is a fibration over the free object on the graph 0 → 1 → 2 → …, and its colimit is computed in this way. Homs and fibres of sequential colimits are computed step by step.
 
-**Families by recursion (R-U).** There is no universe, so "define an object U_t for each tree t by recursion on t" is not a map into an object of objects. It is a first structure over the object Θ₀ of trees: U := μ(X over Θ₀; a : Φ(X) → X over Θ₀), where Φ(X) has over the tree node(t₁, …, tₙ) the object that is to be built from X_{t₁}, …, X_{tₙ}. Its fibres are then as wanted, because a : Φ(U) → U and node are equivalences. *Example.* The family of all pasting shapes ⟦Θ⟧, over the set of pasting contexts, is defined like this.
+**Families by recursion (R-U).** There is no object of all objects, so "define an object U_t for each tree t by recursion on t" is not a map into an object of objects. It is a first structure over the object Θ₀ of trees: U := μ(X over Θ₀; a : Φ(X) → X over Θ₀), where Φ(X) has over the tree node(t₁, …, tₙ) the object that is to be built from X_{t₁}, …, X_{tₙ}. Its fibres are then as wanted, because a : Φ(U) → U and node are equivalences. *Example.* The family of all pasting shapes ⟦Θ⟧, over the set of pasting contexts, is defined like this.
 
 *What cannot be done.* The object that is built at a node has to be given by one covariant expression in the earlier ones (§9.3). A recursion such as T_{n+1} = T_n → T_n is not of this form (chapter 0, §0.2).
 

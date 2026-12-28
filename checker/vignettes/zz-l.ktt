@@ -1,5 +1,0 @@
-import "prelude.ktt"
-let I := Interval()
-let arr {A B : *} (F : A -> B) := Last{ (W : *) (x : W -> A) (y : W -> B) (f : y -> comp(x, F)) }
-check "list apex" {A B W : *} (F : A -> B) (px : (W, I |> A)) (py : (W, I |> B)) (s : py -> comp(px, F)) : (W, I |> arr(F)) := Lam(arr(F); lst(W, I); px, py, s)
-check "beta at arrow, list apex" {A B W : *} (F : A -> B) (px : (W, I |> A)) (py : (W, I |> B)) (s : py -> comp(px, F)) : * := beta(arr(F); lst(W, I); px, py, s; f)

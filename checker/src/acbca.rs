@@ -1293,6 +1293,12 @@ impl Checker {
                                     let y = self.abc_mvinv(a2[6])?;
                                     let om = self.rt_omega(p0, p1, ci, h0, h1, y).map_err(|e| format!("[Ω] {}", e.chars().take(1500).collect::<String>()))?;
                                     let t = self.infer(om)?; eprintln!("KT: Ω ok ({})", self.pp_ty(t).len());
+                                    let fk2 = self.rt_fkx2(&a1, &a2, lv[4], h0, h1)?;
+                                    eprintln!("KT: F_kx″ ok");
+                                    let thi = self.rt_thi(a2[6])?;
+                                    let bs2 = self.rt_bsub2(&lv, l14b, fk2, om, thi).map_err(|e| format!("[BSUB2] {}", e.chars().take(1500).collect::<String>()))?;
+                                    let t = self.infer(bs2)?; let (_, l, _) = self.eq_ends(bs2)?;
+                                    eprintln!("KT: BSUB2 ok ({}); lhs is B: {}", self.pp_ty(t).len(), l == bn);
                                 }
                                 let gp = self.rt_gen_k(None, ml, gr, &ex14).map_err(|e| format!("[G′] {}", e.chars().take(1500).collect::<String>()))?;
                                 eprintln!("KT: L14's G′ ok");

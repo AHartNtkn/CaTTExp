@@ -763,6 +763,12 @@ Proof.
     (destruct B as [|B' u' v' [|g']|B' u' v']; [rewrite m_star; cbn [bottom_of]; now intros [= <- <-]
       |rewrite m_arr in IH |- *|destruct B'; discriminate|rewrite m_eqv in IH |- *]); cbn [bottom_of] in IH |- *; exact IH.
 Qed.
+Lemma map_bottom_map C : bottom_map C = true -> bottom_map (mT C) = true.
+Proof.
+  induction C as [|B IH u v [|g]|B IH u v]; try discriminate; try (destruct B; discriminate); [rewrite m_arr|rewrite m_eqv];
+    (destruct B as [|B' u' v' [|g']|B' u' v']; [rewrite m_star; now intros e
+      |rewrite m_arr in IH |- *|destruct B'; discriminate|rewrite m_eqv in IH |- *]); cbn [bottom_map] in IH |- *; exact IH.
+Qed.
 
 Lemma map_open_head leaf fixed leaf' fixed' t : (forall a, fixed a = true -> fixed' (mt a) = true) ->
   (forall a, leaf a = true -> leaf' (mt a) = true) -> open_head st same mm leaf fixed t = true -> open_head st same mm leaf' fixed' (mt t) = true.
@@ -782,10 +788,10 @@ Qed.
 Lemma map_c_covariant p r q E C : c_covariant st same mm p r q E C = true -> c_covariant st same mm p r q (mC E) (mT C) = true.
 Proof.
   unfold c_covariant. rewrite map_len. destruct (bottom_of C) as [[a b]|] eqn:bt; [|discriminate]. rewrite (map_bottom_of _ _ _ bt).
-  rewrite !andb_true_iff, !orb_true_iff, !negb_true_iff. intros [ua ub]. split; [now apply (map_uses m to_coherence)|].
+  rewrite !andb_true_iff, !orb_true_iff, !andb_true_iff, !orb_true_iff, !negb_true_iff. intros [ua ub]. split; [now apply (map_uses m to_coherence)|].
   assert (fx : forall a0, negb (uses_from p a0) = true -> negb (uses_from p (mt a0)) = true)
     by (intros a0 fa; apply negb_true_iff in fa; apply negb_true_iff; now apply (map_uses m to_coherence)).
-  destruct ub as [[ub|ub]|ub]; [left; left; now apply (map_uses m to_coherence)|left; right|right].
+  destruct ub as [ub|[bm [ub|ub]]]; [left; now apply (map_uses m to_coherence)|right; split; [now apply map_bottom_map|left]|right; split; [now apply map_bottom_map|right]].
   - destruct b as [x| |]; try discriminate. rewrite m_var. unfold tau_carrier in *. rewrite map_len.
     rewrite !andb_true_iff in ub |- *. destruct ub as [[l1 l2] so]. repeat split; [exact l1|exact l2|now apply map_sort_at].
   - revert ub. apply map_open_head; [exact fx|]. apply m_oleaf; [|exact fx]. intros x. unfold tau_entry. now rewrite map_len.
@@ -935,6 +941,27 @@ Proof.
     try (apply (ltype_bottom _ _ _ _ _ _ _ _ la); unfold list_parts in lp; rewrite la in lp; exact (all_parts_len _ _ _ _ lp)).
   all: rewrite wb by discriminate; reflexivity.
 Qed.
+Lemma elvl_bottom_map pre B0 R0 W0 k : R0 <> star -> bottom_map (fst (elvl cell pre B0 R0 W0 k)) = bottom_map R0.
+Proof.
+  intros nr. induction k as [|j IH]; [reflexivity|]. pose proof (proj1 (elvl_bottom pre B0 R0 W0 j nr)) as nt. cbn [elvl]. destruct (elvl cell pre B0 R0 W0 j) as [R W]. cbn [fst] in *.
+  rewrite <- IH. destruct R; [now contradiction nt|reflexivity..].
+Qed.
+Lemma bottom_map_subst (A : Ty K) r : bottom_map (subst_ty A r) = bottom_map A.
+Proof.
+  induction A as [|B IH t u [|g]|B IH t u]; [reflexivity|..];
+    destruct B as [|B' t' u' [|g']|B' t' u']; cbn [subst_ty bottom_map] in *; try reflexivity; exact IH.
+Qed.
+Lemma ctype_bottom_map q E src tgt hm hc A : cshape_of A <> None -> A <> star -> bottom_map (ctype st cell same mm q E src tgt hm hc A) = true.
+Proof.
+  intros e ns. unfold ctype. destruct (cshape_of A) as [[|Sr Tg|ds Sr Tg]|] eqn:es; [|reflexivity| |now contradiction e].
+  { pose proof (cshape_ends _ _ es) as en. now contradiction ns. }
+  assert (wb : forall Sa Sb hS Tb rest done R W, R <> star -> bottom_map (wtower cell Sa Sb hS Tb done rest R W) = bottom_map R).
+  { intros Sa Sb hS Tb rest. induction rest as [|[[d a] b] rest IH]; intros done R W nr; [reflexivity|]. cbn [wtower].
+    rewrite IH by (destruct d; discriminate). destruct d, R; cbn [rel bottom_map]; try reflexivity; now contradiction nr. }
+  destruct (classify st same mm q E Sr), (list_parts st same mm q E Sr) as [ps|], (list_args same mm Sr) as [ts|]; cbv zeta;
+    try (rewrite wb by discriminate; reflexivity).
+  all: unfold ltype, llvl; rewrite bottom_map_subst, elvl_bottom_map by discriminate; reflexivity.
+Qed.
 Lemma ctype_covariant q E A : len E = len E -> q <= len E -> ty_in (len E) A = true -> covariant_entry st same mm q E A = true -> A <> star ->
   c_covariant st same mm q q q E (ctype st cell same mm q E (ids (len E)) (tsub q (len E)) (hv q (len E)) (hv q (len E)) A) = true.
 Proof.
@@ -946,6 +973,7 @@ Proof.
   { pose proof (cshape_ends _ _ es) as en. destruct sh as [|Sr Tg|ds Sr Tg]; [now contradiction ns|..]; exists Sr, Tg;
       destruct en as [ds' t]; destruct (tower_in _ _ _ _ _ t sc) as [i1 i2]; repeat split; try exact bt; try apply parts; assumption. }
   unfold c_covariant. replace (q + (len E - q)) with e by lia. rewrite b. rewrite (proj1 (proj2 (subst_ids e))), (in_not_uses _ _ iS). cbn [negb andb].
+  rewrite (ctype_bottom_map q E) by (rewrite ?es; congruence). cbn [andb].
   assert (tcar : forall k, sort_at q E k = true -> tau_carrier q q q E (subst_tm (var k) (tsub q e)) = true).
   { intros k so. unfold tsub. cbn [subst_tm].
     assert (q <= k < e) as kr by (unfold sort_at in so; apply andb_true_iff in so as [l so]; apply Nat.leb_le in l;
@@ -958,11 +986,11 @@ Proof.
   { intros k kr. unfold tsub. cbn [subst_tm]. rewrite extend_sub_lookup_high; rewrite ids_len; [|lia]. unfold tau_entry.
     replace (q + (len E - q)) with e by lia. rewrite !andb_true_iff. split; [apply Nat.leb_le; lia|apply Nat.ltb_lt; lia]. }
   destruct (classify st same mm q E Tg) as [[k| |]|] eqn:c; [|clear cT|clear cT|easy].
-  - destruct (classify_sort _ _ _ _ c) as [-> so]. apply orb_true_iff. left. apply orb_true_iff. right. exact (tcar k so).
+  - destruct (classify_sort _ _ _ _ c) as [-> so]. apply orb_true_iff. right. apply orb_true_iff. left. exact (tcar k so).
   - assert (tm_in q Tg = true) as iq by (apply not_uses_in; exact (classify_const_uses _ _ _ c)).
-    unfold tsub. rewrite (subst_extend_ids _ _ _ _ iq). apply orb_true_iff. left. apply orb_true_iff. left. apply negb_true_iff, in_not_uses.
+    unfold tsub. rewrite (subst_extend_ids _ _ _ _ iq). apply orb_true_iff. left. apply negb_true_iff, in_not_uses.
     apply (proj1 (proj2 (in_more q e qe))), iq.
-  - destruct (classify_open st same mm _ _ _ c) as [_ oh]. apply orb_true_iff. right.
+  - destruct (classify_open st same mm _ _ _ c) as [_ oh]. apply orb_true_iff. right. apply orb_true_iff. right.
     destruct (open_head_elim st same mm same_sound _ _ _ oh) as (f & i & E' & s & et & _). rewrite et in oh |- *. cbn [subst_tm].
     revert oh. apply (open_head_map st same mm _ _ _ _ (fun t => subst_tm t (tsub q e))); [apply sub_list_compose| |].
     + intros a fa. cbv beta in fa |- *. apply negb_true_iff in fa. apply not_uses_in in fa as ia. unfold tsub. rewrite (subst_extend_ids _ _ _ _ ia). now apply negb_true_iff.
@@ -1142,11 +1170,11 @@ Proof.
   assert (vj : forall k, In k (tm_vars t) -> k < j) by (intros k ik; exact (open_top_in q t k ik)).
   destruct (open_head_elim st same mm same_sound _ _ _ oh) as (f & i & E' & s & et & _ & _ & oa). rewrite et in oh, vs, vj |- *. fold j.
   assert (le : len (Brep.take j E) = j) by (apply BrepNatural.take_len; lia).
-  unfold c_covariant. rewrite le. replace (q + (j - q)) with j by lia. cbn [bottom_of].
+  unfold c_covariant. rewrite le. replace (q + (j - q)) with j by lia. cbn [bottom_of bottom_map andb].
   apply andb_true_iff. split.
   - apply negb_true_iff. rewrite (proj1 (proj2 (uses_vars j))). apply not_true_iff_false. intros u. apply existsb_exists in u as [k [ik uk]].
     specialize (vj k ik). apply Nat.leb_le in uk. lia.
-  - apply orb_true_iff. right. cbn [subst_tm]. revert oh.
+  - apply orb_true_iff. right. apply orb_true_iff. right. cbn [subst_tm]. revert oh.
     apply (open_head_map st same mm _ _ _ _ (fun a => subst_tm a (tsub q j))); [apply sub_list_compose| |].
     + intros a fa. cbv beta in fa |- *. apply negb_true_iff in fa. apply not_uses_in in fa as ia. unfold tsub. rewrite (subst_extend_ids _ _ _ _ ia). now apply negb_true_iff.
     + intros a ia la. cbv beta.

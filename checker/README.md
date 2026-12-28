@@ -279,6 +279,9 @@ following, which the kernel does not have (ledger E32; each is owned there):
   arrows) and `eta`, built from (lift), (nat) and (unit). `Lim{ … }` with
   arrows is still the old former unless `KLIM_ARROWS=1`, until Λ and β on
   cells over such cones are built.
+- **2-cells out of a free object on a multimap** (`tcut(s)`, vignette 80):
+  derived through the residual (curry, lift, evaluate), for Λ on cells
+  into cones with arrows.
 - **Initial models are partly the sheet's first structures** (rebuild item
   4, slice 5, `src/mufirst.rs`, vignette 76). On a `First{…}` structure,
   `rec`, `Lam`, `beta`, `eta`, `etaTri`, `cone` and `LamC` are notation
